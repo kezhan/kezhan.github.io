@@ -170,6 +170,7 @@ function bulleMot(ancre, m, {ms = 3000} = {}){
   if (!m) return null;
   const b = el("div", "bulle-mot"), mot = el("b"), s = el("small");
   mot.textContent = m.mot; s.textContent = m.sens; mot.lang = m.langue; s.lang = "fr";
+  b.dataset.ecran = typeof ecranCourant === "string" ? ecranCourant : "";
   b.append(mot, s); document.body.append(b);
   const r = ancre && ancre.isConnected ? ancre.getBoundingClientRect() : null;
   if (r && r.width) {
@@ -182,3 +183,6 @@ function bulleMot(ancre, m, {ms = 3000} = {}){
   setTimeout(() => b.remove(), ms);
   return b;
 }
+// a bubble belongs to the screen it was shown on: leaving that screen takes it away (the evening greeting stayed over
+// the Kleeschen's screen opened from the village)
+document.addEventListener("ecran", e => document.querySelectorAll(".bulle-mot").forEach(b => { if (b.dataset.ecran !== e.detail) b.remove(); }));
