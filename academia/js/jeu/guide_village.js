@@ -7,6 +7,9 @@
    3. Une porte vient de s'ouvrir (js/jeu/portes_village.js) : sans toucher pendant 10 s, la voix le redit.
    Sur l'Île des Bâtisseurs, la main montre d'abord la cheffe de chantier, tant que l'enfant ne lui a pas parlé
    (js/jeu/ile_village.js, cibleGuide).
+   Dans une salle ou un quartier, la flèche se pose sur l'étincelle de la chose montrée ; quand la barre du haut la
+   couvrirait, au-dessus d'une chose haute, elle se pose à côté de la chose, tournée vers elle (cote, bord :
+   js/jeu/interieur_maison.js).
    Un quartier choisi sur le plan du village (js/plan_village.js) : la flèche puis la main montrent son chemin
    (montrerChemin), jusqu'au prochain toucher.
    La voix ne coupe jamais un habitant qui parle dans sa bulle (js/jeu/histoire_village.js) : la main montre seule.
@@ -67,6 +70,8 @@ class GuideVillage {
   poserFleche(c, t){
     const f = this.fleche; if (!f) return;
     const v = this.vue(), saut = calme() ? 0 : Math.abs(Math.sin(t / 230)) * 3.5;
+    // over a thing high in a room (js/jeu/interieur_maison.js) it would bounce under the top bar: beside it, pointing at its side
+    if (c.bord != null && this.dansLaVue(c) && c.haut - 19 < v.y0) return f.setPosition(c.bord + c.cote * (6 + saut), c.y).setAngle(c.cote > 0 ? 90 : -90).setVisible(true);
     if (this.dansLaVue(c)) return f.setPosition(c.x, (c.haut != null ? c.haut : c.y - 8) - 9 - saut).setAngle(0).setVisible(true);
     const x = Math.min(v.x1 - 7, Math.max(v.x0 + 7, c.x)), y = Math.min(v.y1 - 7, Math.max(v.y0 + 7, c.y));
     const a = Math.atan2(c.y - y, c.x - x);

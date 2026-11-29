@@ -23,3 +23,38 @@
   #btnExerciceChose.image .icone{width:46px; height:46px}
 }
 @media (max-width:440px){ #btnExerciceChose{font-size:22px; padding:6px 18px} }
+
+/* the album's page « Maisons » (js/album_maisons.js): a row per house, its picture, name and count, then its four
+   things, in colour once touched in the room, in silhouette before (the cases of the album's finds, style_lieux.css);
+   the name over the things on a narrow screen, two houses side by side on a low one */
+.feuille-album.maisons .grille-album{grid-template-columns:repeat(auto-fill, minmax(min(100%, 500px), 1fr)); gap:8px}
+.ligne-maison{display:flex; align-items:stretch; gap:6px; min-width:0}
+.tete-maison{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; width:104px; flex:none; padding:4px;
+  border-radius:16px; background:var(--papier2); box-shadow:0 3px 0 rgba(29,22,64,.12); color:var(--encre); cursor:pointer}
+.tete-maison .icone{width:38px; height:38px; vertical-align:0}
+.tete-maison b{font:700 14px/1.1 var(--titre); text-align:center; overflow-wrap:anywhere}
+.choses-maison{flex:1; min-width:0; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px}
+.case-chose{display:flex; flex-direction:column; align-items:center; gap:1px; min-width:0; padding:4px 3px 6px; border-radius:16px; background:#fff;
+  box-shadow:0 3px 0 rgba(29,22,64,.12); color:var(--encre); cursor:pointer}
+.case-chose .cadre{height:64px; width:100%; display:grid; place-items:center} .case-chose .cadre img{height:62px; width:auto; max-width:100%}
+/* a name always takes two lines, found or not (« ??? »): a row keeps its height (js/album.js measures the leaves once) */
+.case-chose b{font:700 13px/1.1 var(--titre); text-align:center; overflow-wrap:anywhere; min-height:2.2em; max-height:2.2em; overflow:hidden;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2}
+.case-chose .mot-chose{font:700 12px/1.1 var(--titre); color:var(--nuit2); text-align:center; overflow-wrap:anywhere}
+.case-chose:not(.vue) .cadre img{filter:brightness(0) opacity(.25)} .case-chose:not(.vue) b{color:#9a93b8}
+.case-chose.vue{background:radial-gradient(circle at 50% 40%, #FFFDF0, #FFF1C2 80%)}
+@media (max-width:560px){
+  .ligne-maison{flex-direction:column; gap:4px}
+  .tete-maison{width:auto; flex-direction:row; justify-content:flex-start; min-height:44px; padding:3px 10px 3px 6px}
+  .tete-maison .icone{width:32px; height:32px} .tete-maison b{text-align:left; flex:1}
+  .case-chose .cadre{height:52px} .case-chose .cadre img{height:50px}
+}
+/* a phone held sideways: two houses side by side, each name on one line */
+@media (max-height:500px){
+  .feuille-album.maisons .grille-album{grid-template-columns:repeat(auto-fill, minmax(min(100%, 360px), 1fr)); column-gap:16px}
+  .tete-maison{width:84px; gap:2px; padding:3px} .tete-maison .icone{width:28px; height:28px} .tete-maison b{font-size:11px}
+  .tete-maison .compte-page{font-size:12px; padding:2px 6px}
+  .case-chose{padding:3px 2px 4px} .case-chose .cadre{height:48px} .case-chose .cadre img{height:46px}
+  .case-chose b, .case-chose .mot-chose{display:block; max-width:100%; min-height:0; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .case-chose .mot-chose{font-size:11px}
+}

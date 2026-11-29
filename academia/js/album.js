@@ -8,6 +8,7 @@
       lieux réservés aux compagnons (P().reserves, js/lieux.js ; sa case : js/lieu_vue.js). Le combat et les
       missions remplissent ces champs ; un album vide montre les places qui attendent. Un autocollant dont le nom est
       enregistré dans les trois langues l'écrit dessous, et chaque toucher le dit dans la suivante.
+   La dernière page, « Maisons », montre les choses touchées dans les salles des maisons (js/album_maisons.js).
    Rien ne défile : une page trop pleine pour l'écran se tourne avec deux flèches. Toucher un dessin le fait dire. */
 const regionLue = id => (P().regions || {})[id] || {niveau: 1, etape: 0, badges: 0};   // read only: nothing written
 // a badge's stars: the best kept by the region (js/progression.js), or the best of its boss fights (older games)
@@ -88,6 +89,7 @@ function dessinerAlbum(v){
     autocollants: String(autocollants.length), carnet: String(reparees.length),
     mots: typeof comptesMots === "function" ? (m => `${m.trouves}/${m.total}`)(comptesMots()) : "0",
     trouvailles: (t => `${t.filter(x => x.gagnee).length}/${t.length}`)(toutesTrouvaillesAlbum())};
+  PAGES_ALBUM.forEach(pg => { if (pg.compte) comptes[pg.id] = pg.compte(); });   // a page another file adds (js/album_maisons.js)
   v.replaceChildren();
   const tete = el("div", "tete-album"), nav = el("div", "pages-album");
   nav.setAttribute("role", "tablist");
@@ -109,6 +111,7 @@ function dessinerAlbum(v){
   else if (pageAlbum === "autocollants") paginer(feuille, fleches, v, autocollants, caseAutocollant, videAutocollants);
   else if (pageAlbum === "mots" && typeof pageMots === "function") pageMots(feuille, fleches, v);
   else if (pageAlbum === "trouvailles") paginer(feuille, fleches, v, toutesTrouvaillesAlbum(), caseTrouvailleAlbum);   // js/surprises.js, js/lieu_vue.js
+  else if (pageAlbum === "maisons") paginer(feuille, fleches, v, maisonsAlbum(), ligneMaisonAlbum);   // js/album_maisons.js
   else paginer(feuille, fleches, v, reparees, caseReparee, videCarnet);
 }
 // the items of the open leaf that fit whole in the page (measured on the screen), and two arrows when there are more

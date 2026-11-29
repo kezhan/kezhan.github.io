@@ -10,11 +10,31 @@
       la sortie, devant la maison (sortirMaison).
    3. HistoireMaison : ce que la salle dit d'elle-même. À l'entrée, l'habitant d'une maison de langue salue dans sa
       langue (js/jeu/langues_habitants.js) ; sans habitant, la voix nomme la maison à la première visite. Les missions
-      du jour tenues ici y sont annoncées. La main du guide montre une chose qui a encore son étincelle.
+      du jour tenues ici y sont annoncées. La main du guide montre une chose qui a encore son étincelle (une basse
+      d'abord), la flèche se pose sur cette étincelle, qui flotte juste au-dessus du dessin (bordsDessin) ; près du
+      haut de l'écran, sous la barre, elle se pose à côté de la chose, du côté du milieu de la salle.
    Ce que le village a et que la salle n'a pas (la place, le jardin, le marchand, la barque, les petites bêtes) est
    absent : lieuAbsent() répond à leur place (js/jeu/ile_village.js). */
 const dossierInterieurs = () => `${DOSSIER_HD}/interieurs/`;
 const IMAGES_INTERIEUR = ["porte_chef_fermee", "porte_chef_ouverte"];
+// where a drawing stops inside its box, in fractions of it (haut: its top; gauche, droite: its sides), read once from
+// its pixels; an image the browser will not read back counts as filling its box
+const BORDS_DESSIN = new Map();
+function bordsDessin(scene, cle){
+  if (!BORDS_DESSIN.has(cle)) {
+    let b = {haut: 0, gauche: 0, droite: 1};
+    try {
+      const n = 64, toile = document.createElement("canvas"); toile.width = toile.height = n;
+      const ctx = toile.getContext("2d", {willReadFrequently: true}); ctx.drawImage(scene.textures.get(cle).getSourceImage(), 0, 0, n, n);
+      const a = ctx.getImageData(0, 0, n, n).data;
+      let haut = n, gauche = n, droite = -1;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (a[(y * n + x) * 4 + 3] > 40) { haut = Math.min(haut, y); gauche = Math.min(gauche, x); droite = Math.max(droite, x); }
+      if (droite >= 0) b = {haut: haut / n, gauche: gauche / n, droite: (droite + 1) / n};
+    } catch (e) {}
+    BORDS_DESSIN.set(cle, b);
+  }
+  return BORDS_DESSIN.get(cle);
+}
 
 function chargerMaisonHD(load, region){
   const charger = (cle, fichier) => { if (!load.textureManager.exists(cle)) load.image(cle, dossierInterieurs() + fichier + ".png"); };
@@ -44,14 +64,17 @@ class InterieurMaison {
       scene.textures.get(cle).setFilter(Phaser.Textures.FilterMode.LINEAR);
       return scene.add.image(x, y, cle).setOrigin(.5, 1).setDisplaySize(w, h).setDepth(prof);
     };
-    // the four things, each 2 x 2 tiles over its two tiles of floor; a little étincelle floats over it
+    // the four things, each 2 x 2 tiles over its two tiles of floor; a little étincelle floats over what is drawn (a
+    // low thing, the book on its little table, stands at the bottom of its box: the étincelle comes down onto it)
     this.choses = scene.carte.choses.map(c => {
-      const x = (c.x + 1) * CASE, y = (c.y + 1) * CASE;
-      const im = image(`mi_chose_${c.region}_${c.id}`, x, y, 2 * CASE, 2 * CASE, profondeur(c.y, 0));
+      const x = (c.x + 1) * CASE, y = (c.y + 1) * CASE, cle = `mi_chose_${c.region}_${c.id}`;
+      const im = image(cle, x, y, 2 * CASE, 2 * CASE, profondeur(c.y, 0));
       if (im) { im.bornes = im.getBounds(); scene.villageHD.ecrans.push(im); }
-      const bulle = image("ico_etincelle", x, y - 2 * CASE + 5, 9, 9, 9000);
+      const b = im ? bordsDessin(scene, cle) : {haut: 0, gauche: 0, droite: 1}, dessus = y - 2 * CASE * (1 - b.haut);   // the top of the drawing
+      const bulle = image("ico_etincelle", x, dessus + 4, 9, 9, 9000);
       if (bulle && !calme()) scene.tweens.add({targets: bulle, y: bulle.y - 2.5, duration: 700 + c.x * 20, yoyo: true, repeat: -1, ease: "Sine.easeInOut"});
-      return {c, im, bulle};
+      return {c, im, bulle, dessus, gauche: x - CASE + 2 * CASE * b.gauche, droite: x - CASE + 2 * CASE * b.droite,
+        haut: bulle ? bulle.y - bulle.displayHeight : dessus};   // haut: the top of the étincelle at rest
     });
     // the door of the chief's room, in the back wall
     // (a quarter of the village has none: js/jeu/carte_quartier.js)
@@ -132,9 +155,15 @@ class HistoireMaison extends HistoireVillage {
     return dire(petit ? "Touche les choses de la salle : elles ont des secrets pour toi !"
       : `Te voici dans ${{"du ": "le ", "de la ": "la ", "de l'": "l'"}[DE_REGION[r.id]] || ""}${r.nom} ! Touche les choses de la salle : chacune a un secret, et une étincelle pour toi.`);
   }
-  // what the guide's hand shows here: a thing that still has its étincelle today
+  // what the guide's hand shows here: a thing that still has its étincelle today. The arrow's tip comes down onto that
+  // étincelle (the guide sets the tip 3.8 over haut), the hand taps the middle of the drawing: aimed at the top of its
+  // 2 x 2 tiles box, the arrow floated a tile over a low drawing, in the gap between the two rows of things, against
+  // the corner of the thing above. Under the top bar, the arrow points at its side (bord) from the room's middle
+  // (cote: 1, from its right)
   cibleGuide(){
     const q = this.s.maison.choses.filter(x => x.im && etincelleChose(x.c)).sort((a, b) => b.c.y - a.c.y)[0];   // a low one first: clear of the top bar
-    return q ? {x: q.im.x, y: q.im.y - CASE, haut: q.im.y - 2 * CASE - 6, dit: `Touche ${q.c.nom} !`} : null;
+    if (!q) return null;
+    const S = this.s.carte.salle, cote = q.im.x < (S.x + S.w / 2) * CASE ? 1 : -1;
+    return {x: q.im.x, y: (q.dessus + q.im.y) / 2, haut: q.haut + 3, cote, bord: cote > 0 ? q.droite : q.gauche, dit: `Touche ${q.c.nom} !`};
   }
 }
