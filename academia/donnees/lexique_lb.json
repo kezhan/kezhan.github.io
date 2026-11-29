@@ -67,6 +67,17 @@
    "dit": "Apel",
    "coupe": true
   },
+  "bam": {
+   "forme": "Bam",
+   "lod": "BAM1",
+   "lemme": "Bam",
+   "categorie": "SUBST+M",
+   "sens": "arbre",
+   "audio": "assets/audio/lb/bam1.m4a",
+   "audio_lod": "https://lod.lu/uploads/AAC/bam1.m4a",
+   "dit": "Bam",
+   "coupe": true
+  },
   "banann": {
    "forme": "Banann",
    "lod": "BANANN1",
@@ -111,6 +122,17 @@
    "dit": "Bier",
    "coupe": true
   },
+  "blat": {
+   "forme": "Blat",
+   "lod": "BLAT1",
+   "lemme": "Blat",
+   "categorie": "SUBST+N",
+   "sens": "feuille",
+   "audio": "assets/audio/lb/blat1.m4a",
+   "audio_lod": "https://lod.lu/uploads/AAC/blat1.m4a",
+   "dit": "Blat",
+   "coupe": true
+  },
   "blo": {
    "forme": "blo",
    "lod": "BLO1",
@@ -121,6 +143,17 @@
    "audio_lod": "https://lod.lu/uploads/AAC/blo1.m4a",
    "dit": "blo",
    "coupe": false
+  },
+  "blumm": {
+   "forme": "Blumm",
+   "lod": "BLUMM1",
+   "lemme": "Blumm",
+   "categorie": "SUBST+F",
+   "sens": "fleur, bouquet",
+   "audio": "assets/audio/lb/blumm1.m4a",
+   "audio_lod": "https://lod.lu/uploads/AAC/blumm1.m4a",
+   "dit": "Blumm",
+   "coupe": true
   },
   "bläistëft": {
    "forme": "Bläistëft",
@@ -883,6 +916,17 @@
    "dit": "Lineal",
    "coupe": true
   },
+  "luucht": {
+   "forme": "Luucht",
+   "lod": "LUUCHT1",
+   "lemme": "Luucht",
+   "categorie": "SUBST+F",
+   "sens": "lampe, luminaire",
+   "audio": "assets/audio/lb/luucht1.m4a",
+   "audio_lod": "https://lod.lu/uploads/AAC/luucht1.m4a",
+   "dit": "Luucht",
+   "coupe": true
+  },
   "léiw": {
    "forme": "Léiw",
    "lod": "LEIW1",
@@ -1481,6 +1525,17 @@
    "audio_lod": "https://lod.lu/uploads/AAC/tomat1.m4a",
    "dit": "Tomat",
    "coupe": true
+  },
+  "uebst": {
+   "forme": "Uebst",
+   "lod": "UEBST1",
+   "lemme": "Uebst",
+   "categorie": "SUBST+N",
+   "sens": "fruits, fruit",
+   "audio": "assets/audio/lb/uebst1.m4a",
+   "audio_lod": "https://lod.lu/uploads/AAC/uebst1.m4a",
+   "dit": "Uebst",
+   "coupe": false
   },
   "uechtzéng": {
    "forme": "uechtzéng",

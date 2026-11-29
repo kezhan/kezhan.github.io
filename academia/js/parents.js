@@ -9,6 +9,8 @@
       compteur ; les combats, les bonnes réponses.
    4. Réglages : images (le jeu redémarre après accord), musique de ce Gardien (js/sons.js), sauvegarde dans un
       fichier et reprise, état des images.
+   5. Mots, entre Temps et Réglages (js/parents_mots.js) : les mots de langue de la semaine et les phrases de tous les
+      jours, chacun avec son enregistrement à faire entendre.
    Tout vient de la partie enregistrée (js/etat.js) : ce coin ne note rien de nouveau. */
 const APPUI_PARENTS_MS = 3000, SEANCE_PAUSE_MS = 15 * 60000, SEANCE_COMBAT_MS = 3 * 60000;
 if (!ECRANS.includes("parents")) ECRANS.push("parents");   // one more screen for montrer() (js/outils.js)
@@ -47,7 +49,7 @@ function fermerParents(){ window.__calme = performance.now() + 250; montrer("mon
 function ongletParents(nom){
   document.querySelectorAll("#ongletsParents button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.onglet === nom)));
   const v = $("vueParents"); v.innerHTML = ""; v.scrollTop = 0;
-  ({matieres: vueMatieres, erreurs: vueErreurs, temps: vueTemps, reglages: vueReglages})[nom](v);
+  ({matieres: vueMatieres, erreurs: vueErreurs, temps: vueTemps, mots: v => typeof vueMots === "function" ? vueMots(v) : null, reglages: vueReglages})[nom](v);
 }
 
 // a table: headers, then rows of cells (text, or an element); `nombres`: the columns aligned right; `secondaires`: the

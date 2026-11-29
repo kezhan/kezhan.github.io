@@ -11,7 +11,9 @@
    Chez le chef, la revanche s'annonce, et chaque erreur réparée reçoit son tampon et sa ligne dans le carnet du sac.
    Chaque bonne réponse rapporte des étincelles tout de suite : « +n » vole jusqu'au compteur, en haut à gauche sous la
    case de l'Ombre (à la place de la barre du village, cachée pendant le combat). Consolée, l'Ombre dit merci dans la
-   langue de sa maison (« Thank you! », « Danke! », « Merci »), pendant qu'elle s'envole : le combat n'en dure pas plus. */
+   langue de sa maison (« Thank you! », « Danke! », « Merci »), pendant qu'elle s'envole : le combat n'en dure pas plus.
+   À son arrivée, une Ombre d'une couleur franche (bleue à Germania et à l'Observatoire, verte au Jardin) a sa couleur
+   dite dans la langue de sa maison, ou celle du jour (« blau »), et écrite : une seconde de plus. */
 const COMBO_PLEIN = 3;
 // questions before the end (shields and combo questions count): the companion then finishes the fight
 const plafondQuestions = boss => P().age <= 5 ? (boss ? 7 : 5) : (boss ? 12 : 7);
@@ -52,8 +54,17 @@ async function lancerCombat(regionId, boss, vue0 = null){
     await messageCombat(`✨ Oh ! Une Ombre brillante : ${o.nom} ! ` + (petit ? "Comme elle scintille !" : `Pour la toucher, choisis 💥 ${attaquesDe(c)[1]} !`),
       2000, petit ? 4500 : 6000);
   } else {
-    const intro = boss ? `${region.icone} ${o.nom} apparaît ! C'est le chef de la maison !` : `${region.icone} ${region.nom} : une Ombre approche, ${o.nom} !`;
-    dire(intro); await bulle(intro, 1800);
+    // a franc colour (js/jeu/ombres_regions.js, couleurOmbre): « … une Ombre bleue approche », then « blau » by its
+    // recording, written in the text box with its meaning in small, one second more. The word waits for the sentence,
+    // and the reading of the attacks for the word, in turn (js/question_vue.js, apresRedit: 6 s at most each); the
+    // word is left out when something else has been said meanwhile (the Sage's tip)
+    const couleur = boss || typeof couleurOmbre !== "function" ? null : couleurOmbre(regionId);
+    const intro = boss ? `${region.icone} ${o.nom} apparaît ! C'est le chef de la maison !`
+      : `${region.icone} ${region.nom} : une Ombre ${couleur ? couleur.elle + " " : ""}approche, ${o.nom} !`;
+    const voix = dire(intro), dite = generation;
+    if (couleur) { apresRedit(() => voix); apresRedit(() => generation === dite ? dire(couleur.mot, couleur.langue) : null); }
+    await bulle(intro, 1800);
+    if (couleur && !abandon()) await montrerMot(couleur, 1000);
   }
   if (abandon()) return;
   const astuce = astuceFaiblesse(c, region);   // the region's companion waits in the bag: the Sage whispers it, sometimes
@@ -255,6 +266,14 @@ function remercier(o, region, bilan){
   $("panneau").classList.add("cache");
   b.classList.remove("sage", "parle"); b.replaceChildren(mot, " ", sens); b.hidden = false;
   setTimeout(() => { if (b.firstChild === mot) b.hidden = true; }, TEST ? 0 : 1900);
+}
+// a foreign word in the text box, its meaning in small, for `ms` (the colour of the Ombre as the fight begins)
+function montrerMot(m, ms){
+  const b = $("bulleCombat"), mot = el("b", "mot-etranger"), sens = el("small", "sens-mot");
+  mot.lang = m.langue; mot.textContent = m.mot; sens.textContent = m.sens;
+  $("panneau").classList.add("cache");
+  b.classList.remove("sage", "parle"); b.replaceChildren(mot, " ", sens); b.hidden = false;
+  return wait(ms).then(() => { if (b.firstChild === mot) b.hidden = true; });
 }
 // the album of the bag (js/etat.js keeps its shape)
 const albumDe = p => p.album = p.album && typeof p.album === "object" ? p.album : {ombres: {}, brillantes: {}, autocollants: [], reparees: []};

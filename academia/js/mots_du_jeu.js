@@ -94,7 +94,17 @@ const MOTS_DU_JEU = {
   ciseaux: {fr: "les ciseaux", en: "scissors", de: "die Schere", lb: "d'Schéier"},
   livre: {fr: "le livre", en: "book", de: "das Buch", lb: "d'Buch"},
   // what the gardener of the island's greenhouse grows (js/habitants_ile.js)
-  tomate: {fr: "la tomate", de: "die Tomate"}
+  tomate: {fr: "la tomate", de: "die Tomate"},
+  // the colour of an Ombre, said as a fight begins when it is a franc one (js/jeu/ombres_regions.js, TEINTES)
+  bleu: {fr: "bleu", en: "blue", de: "blau", lb: "blo"},
+  vert: {fr: "vert", en: "green", de: "grün", lb: "gréng"},
+  // what grows on the Arbre-Monde, named in Luxembourgish at each awakening (js/jeu/histoire_village.js; not « fleur »,
+  // the key of a sticker of the missions, js/missions.js)
+  feuille: {fr: "la feuille", lb: "d'Blat"},
+  fleur_arbre: {fr: "la fleur", lb: "d'Blumm"},
+  lampe: {fr: "la lampe", lb: "d'Luucht"},
+  fruits: {fr: "les fruits", lb: "d'Uebst"},
+  arbre: {fr: "l'arbre", lb: "de Bam"}
 };
 // </mots>
 const NOMS_LANGUES = {en: "anglais", de: "allemand", lb: "luxembourgeois"};

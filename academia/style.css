@@ -411,6 +411,23 @@ button:focus-visible{outline:4px solid var(--or); outline-offset:3px}
 .dernieres i{width:11px; height:11px; border-radius:50%; flex:none}
 .dernieres i.juste{background:var(--vert)} .dernieres i.rate{background:var(--rouge)}
 .note-parents{margin:8px 4px; color:#5d5585; font-size:15px}
+/* grown-ups' corner, the words (js/parents_mots.js): each word after the button that plays its recording */
+.titre-langue{display:flex; align-items:center; gap:8px} .titre-langue .icone{width:32px; height:32px}
+.mot-parents{display:inline-flex; align-items:center; gap:8px; min-height:44px}
+.mot-parents .mot-etranger{font-size:18px; overflow-wrap:anywhere}
+.ecouter-mot{flex:none; width:44px; height:44px; border-radius:50%; background:#EDE8FA; display:inline-flex; align-items:center; justify-content:center;
+  padding:0; box-shadow:0 3px 0 rgba(29,22,64,.2)}
+.ecouter-mot .icone{width:62%; height:62%; vertical-align:0}
+.ecouter-mot:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(29,22,64,.2)}
+.tableau.mots-parents{table-layout:fixed}   /* the three languages' tables in the same columns */
+.mots-parents th:nth-child(1){width:36%} .mots-parents th:nth-child(2){width:30%} .mots-parents th:nth-child(3){width:18%}
+.vue-parents .phrases-maison .titre-parents{margin-top:18px}
+@media (max-width:560px){
+  .onglets{gap:0} .onglets button{padding:8px 4px; font-size:15px}   /* the five tabs on one line */
+  .tableau.phrases-parents td:not(:first-child){flex-basis:100%; display:flex; align-items:center; gap:8px}
+  .tableau.phrases-parents td:not(:first-child)::before{min-width:112px}
+  .tableau.phrases-parents td:empty{display:none}   /* a phrase without its recording in a language: no lone column name */
+}
 
 /* phone upright: the tabs' words under their pictures, everything a little smaller */
 @media (max-width:560px){

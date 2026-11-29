@@ -3,7 +3,8 @@
       (js/accueil.js) ; la petite, et une partie d'avant la place, l'entendent après un premier combat (la caméra va
       montrer l'arbre s'il n'est pas à l'écran). Puis, chaque jour, les trois missions du Sage (js/missions.js), et
       chaque mission tenue annoncée avec son autocollant.
-   2. Un chef consolé : la caméra glisse jusqu'à l'Arbre-Monde qui reverdit, puis jusqu'à ce que le chef rend à la place
+   2. Un chef consolé : la caméra glisse jusqu'à l'Arbre-Monde qui reverdit et nomme en luxembourgeois ce qui pousse
+      (« d'Blumm », par son enregistrement), puis jusqu'à ce que le chef rend à la place
       (js/jeu/arbre_monde.js), et revient au héros. Plusieurs cadeaux à rendre d'un coup (une partie d'avant la place) :
       un seul regard sur la place, une seule phrase. Au sixième badge, la fête sur la place.
    3. Les habitants parlent de la partie : le Sage montre la prochaine maison (la caméra y va pendant qu'il en parle) et
@@ -25,6 +26,8 @@ const AU_REGION = {dojo: "au ", albion: "au ", germania: "à la ", duche: "à la
 // the gifts said together (several given back at once)
 const CADEAUX_COURTS = {dojo: "les lanternes se rallument", albion: "la fontaine coule", germania: "l'horloge repart",
   duche: "les oiseaux reviennent", jardin: "les bacs fleurissent", observatoire: "des étoiles brillent autour de l'Arbre-Monde"};
+// what grows at each awakening (js/mots_du_jeu.js), said in Luxembourgish: « tree », « der Baum »… have no recording
+const MOTS_ARBRE = ["", "feuille", "vert", "fleur_arbre", "lampe", "fruits", "arbre"];
 const histoireDe = (p = P()) => { if (p && (!p.histoire || typeof p.histoire !== "object")) p.histoire = {}; return p ? p.histoire : {}; };
 const noterHistoire = id => { histoireDe()[id] = new Date().toISOString(); sauver(); };
 const vuAujourdhui = id => duJour(histoireDe()[id]);
@@ -185,9 +188,13 @@ class HistoireVillage {
         if (k > pl.etat) {
           await this.regarder(pl.arbrePied.x, pl.arbrePied.y - 28);
           pl.grandir(k); noterHistoire("arbre_" + k);
-          await this.parole("arbre", ["", "L'Arbre-Monde se réveille : de nouvelles feuilles poussent !", "L'Arbre-Monde est tout vert !",
-            "Des fleurs s'ouvrent sur l'Arbre-Monde !", "Des lumières s'allument dans l'Arbre-Monde !", "Des fruits d'or poussent sur l'Arbre-Monde !",
-            "L'Arbre-Monde est tout à fait réveillé !"][k]);
+          const phrase = ["", "L'Arbre-Monde se réveille : de nouvelles feuilles poussent !", "L'Arbre-Monde est tout vert !",
+            "Des fleurs s'ouvrent sur l'Arbre-Monde !", "Des lampes s'allument dans l'Arbre-Monde !", "Des fruits d'or poussent sur l'Arbre-Monde !",
+            "L'Arbre-Monde est tout à fait réveillé !"][k];
+          // then what grows, in a bubble of its own (each bubble 9 s at most): its recording, its meaning written in
+          // small, and said to the little one the first times (direMot)
+          const m = typeof motDuJeu === "function" && MOTS_ARBRE[k] ? motDuJeu(MOTS_ARBRE[k], "lb") : null;
+          await this.parole("arbre", phrase); if (m) await bulleMotVillage("arbre", "L'Arbre-Monde", m);
         }
         for (const r of cadeaux) {
           const l = pl.lieuCadeau(r);

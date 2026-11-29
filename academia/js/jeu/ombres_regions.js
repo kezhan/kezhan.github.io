@@ -11,21 +11,33 @@
    2. Une Ombre brillante (une sur vingt environ) : sa teinte plus claire, un reflet et des éclats peints, une lueur
       dorée et des étincelles qui scintillent autour d'elle, au village comme au combat.
    Contrat : ombreTeinte(cle, region, {brillante, petit, ensuite}) rend la clé (sans « hd_ ») de la texture teinte, ou `cle`
-   quand le dessin d'origine n'est pas encore là ; scintillerOmbre(scene, sprite) ; tirerBrillante(). */
+   quand le dessin d'origine n'est pas encore là ; scintillerOmbre(scene, sprite) ; tirerBrillante() ; couleurOmbre(region),
+   le nom de la couleur d'une maison quand elle est franche, dans sa langue (« blau » à Germania). */
 const CHANCE_BRILLANTE = 1 / 20;
 // window.__brillantes, set by the recette before the page loads (tests/recette_ombres.py), forces the draw: 1 or 0
 const tirerBrillante = () => Math.random() < (typeof window.__brillantes === "number" ? window.__brillantes : CHANCE_BRILLANTE);
 const OR_BRILLANT = 0xFFD45C;
 
-// each house: the body's colour (hue, saturation, lightness; null keeps the Ombre's own violet) and its parure
+// each house: the body's colour (hue, saturation, lightness; null keeps the Ombre's own violet) and its parure; and,
+// when that colour is a franc one, its name (a key of js/mots_du_jeu.js, then « une Ombre bleue »), said as a fight
+// begins (js/combat.js). Seen on the five Ombres drawn in each house: Germania and the Observatoire blue, the Jardin
+// green; the light sand of Albion and the salmon pink of the Grand-Duché have no sure name, and the Dojo keeps the
+// Ombres' own violet (pale lavender on two of them): nothing said there (conception/apprendre_lot_d_rapport.md)
 const TEINTES = {
   dojo:         {corps: null,             parure: "bandeau"},
   albion:       {corps: [38, .7, .72],    parure: "mariniere"},
-  germania:     {corps: [212, .42, .62],  parure: "neige"},
+  germania:     {corps: [212, .42, .62],  parure: "neige",     couleur: {cle: "bleu", elle: "bleue"}},
   duche:        {corps: [354, .66, .71],  parure: "ceinture"},
-  jardin:       {corps: [104, .44, .6],   parure: "fleurs"},
-  observatoire: {corps: [232, .52, .52],  parure: "etoiles"}
+  jardin:       {corps: [104, .44, .6],   parure: "fleurs",    couleur: {cle: "vert", elle: "verte"}},
+  observatoire: {corps: [232, .52, .52],  parure: "etoiles",   couleur: {cle: "bleu", elle: "bleue"}}
 };
+// the colour of a house's Ombres in its language (the day's one elsewhere) when it has a franc name and its recording:
+// {cle, langue, mot, sens, nom, elle} (« blau », « bleu », « bleue »), else null
+function couleurOmbre(region){
+  const c = TEINTES[region] && TEINTES[region].couleur;
+  const m = c && typeof motDuJeu === "function" ? motDuJeu(c.cle, langueDeMaison(region)) : null;
+  return m ? {...m, elle: c.elle} : null;
+}
 const TRAIT = "rgba(42,30,69,.85)";   // the characters' outline (outils/personnages/scripts/exporter.py)
 const DORE = [45, .92, .64];          // the body of a shining Ombre
 
