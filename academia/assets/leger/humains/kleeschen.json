@@ -4,7 +4,7 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -12,11 +12,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -26,9 +26,9 @@
   },
   "dos": {
    "frame": {
-    "x": 92,
+    "x": 98,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -36,11 +36,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -50,9 +50,9 @@
   },
   "profil": {
    "frame": {
-    "x": 184,
+    "x": 196,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -60,11 +60,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -74,9 +74,9 @@
   },
   "marche0": {
    "frame": {
-    "x": 276,
+    "x": 294,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -84,11 +84,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -98,9 +98,9 @@
   },
   "marche1": {
    "frame": {
-    "x": 368,
+    "x": 392,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -108,11 +108,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -122,9 +122,9 @@
   },
   "marche2": {
    "frame": {
-    "x": 460,
+    "x": 490,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -132,11 +132,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -146,9 +146,9 @@
   },
   "marche3": {
    "frame": {
-    "x": 552,
+    "x": 588,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -156,11 +156,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -172,7 +172,7 @@
    "frame": {
     "x": 0,
     "y": 130,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -180,11 +180,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -194,9 +194,9 @@
   },
   "marche5": {
    "frame": {
-    "x": 92,
+    "x": 98,
     "y": 130,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -204,11 +204,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -218,9 +218,9 @@
   },
   "marche6": {
    "frame": {
-    "x": 184,
+    "x": 196,
     "y": 130,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -228,11 +228,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -242,9 +242,9 @@
   },
   "marche7": {
    "frame": {
-    "x": 276,
+    "x": 294,
     "y": 130,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -252,11 +252,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -266,9 +266,9 @@
   },
   "joie": {
    "frame": {
-    "x": 368,
+    "x": 392,
     "y": 130,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -276,11 +276,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -290,9 +290,9 @@
   },
   "parle": {
    "frame": {
-    "x": 460,
+    "x": 490,
     "y": 130,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -300,11 +300,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -314,9 +314,9 @@
   },
   "face_marche0": {
    "frame": {
-    "x": 552,
+    "x": 588,
     "y": 130,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -324,11 +324,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -340,7 +340,7 @@
    "frame": {
     "x": 0,
     "y": 260,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -348,11 +348,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -362,9 +362,9 @@
   },
   "face_marche2": {
    "frame": {
-    "x": 92,
+    "x": 98,
     "y": 260,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -372,11 +372,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -386,9 +386,9 @@
   },
   "face_marche3": {
    "frame": {
-    "x": 184,
+    "x": 196,
     "y": 260,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -396,11 +396,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -410,9 +410,9 @@
   },
   "dos_marche0": {
    "frame": {
-    "x": 276,
+    "x": 294,
     "y": 260,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -420,11 +420,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -434,9 +434,9 @@
   },
   "dos_marche1": {
    "frame": {
-    "x": 368,
+    "x": 392,
     "y": 260,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -444,11 +444,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -458,9 +458,9 @@
   },
   "dos_marche2": {
    "frame": {
-    "x": 460,
+    "x": 490,
     "y": 260,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -468,11 +468,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -482,9 +482,9 @@
   },
   "dos_marche3": {
    "frame": {
-    "x": 552,
+    "x": 588,
     "y": 260,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "rotated": false,
@@ -492,11 +492,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "sourceSize": {
-    "w": 90,
+    "w": 96,
     "h": 128
    },
    "pivot": {
@@ -508,7 +508,7 @@
  "meta": {
   "image": "kleeschen.png",
   "size": {
-   "w": 644,
+   "w": 686,
    "h": 390
   },
   "scale": "1",
