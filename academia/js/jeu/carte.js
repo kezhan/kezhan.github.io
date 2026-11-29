@@ -122,7 +122,7 @@ function construireCarte(){
     {x: 25, y: 15, cle: "hugo", nom: "Hugo", dir: 2, dit: ["Chaque bonne réponse rend ton compagnon plus fort.", "Au niveau 15, il évolue !"]},
     {x: 22, y: 18, cle: "paco", nom: "Paco", dir: 1, dit: ["Touche l'endroit où tu veux aller, ton héros y marche tout seul. Touche une maison pour y entrer.", "Ton équipe est dans le sac 🎒, en haut de l'écran.", "Le potager, à côté de la Montagne de Germania, est ton jardin : touche-le pour planter, arroser et récolter !",
       "Le village a grandi ! Des chemins mènent à la ferme, au marché, à l'école, à la forêt et à la plage : regarde le plan, sous la place."]},
-    {x: 32, y: 14, cle: "marchand", nom: "Le marchand", dir: 0, boutique: true, dit: ["Bonjour ! Touche mon étal : mes jokers et mes accessoires t'attendent."]}   // his shop: js/marchand.js
+    {x: 32, y: 14, cle: "marchand", nom: "Le marchand", dir: 0, boutique: true, dit: [() => `${bonjourFr()} ! Touche mon étal : mes jokers et mes accessoires t'attendent.`]}   // his shop: js/marchand.js; his greeting made when said
   ];
   if (typeof habitantsDeFete === "function") pnj.push(...habitantsDeFete());   // the Kleeschen and the Houseker, in December (js/jeu/fetes_village.js)
   pnj.forEach(n => { bloque[n.y][n.x] = true; });

@@ -6,9 +6,9 @@
       les premières fois, jamais deux fois dans la minute ; ensuite le mot seul.
    3. Ce que l'île raconte d'elle-même (HistoireIle, comme HistoireVillage au village, une chose à la fois, quand rien ne
       se passe) : les missions du jour tenues sur l'île y sont comptées et annoncées, l'autocollant gagné le jour même ;
-      le soir vient sur l'île comme au village (le crépuscule, le compagnon qui bâille), et c'est le passeur qui dit au
-      revoir (« Gutt Nuecht ») et propose de rentrer. À la première arrivée, la main du guide montre la cheffe jusqu'à
-      ce que l'enfant lui ait parlé (js/jeu/guide_village.js), puis les Ombres comme ailleurs.
+      la fin de séance vient sur l'île comme au village (le compagnon qui bâille, le crépuscule le soir) ; le passeur
+      dit au revoir (« Gutt Nuecht », « Äddi » le jour) et propose de rentrer. À la première arrivée, la main du guide
+      montre la cheffe jusqu'à ce que l'enfant lui ait parlé (js/jeu/guide_village.js), puis les Ombres comme ailleurs.
    4. Ce que suppose le premier village (la place de l'Arbre-Monde et son panneau, le jardin, le marchand) est absent :
       lieuAbsent() répond à leur place, sans rien faire. Une porte qui s'ouvre au village pendant que l'enfant est sur
       l'île (la quatrième Ombre battue ici) : le passeur le dit. */
@@ -51,14 +51,15 @@ class HistoireIle extends HistoireVillage {
     if (m) return this.raconter(() => annoncerMission(m));
     if (s.enMarche || now - s.guide.dernier < 1500) return;
     if (!vuAujourdhui("soir") && tempsJoue() >= SOIR_MS) return this.raconter(() => this.coucher());
-    if (this.voile && now > this.baille) { this.baille = now + BAILLE_MS; this.bailler(); }
+    if ((this.voile || vuAujourdhui("soir")) && now > this.baille) { this.baille = now + BAILLE_MS; this.bailler(); }
   }
   // the evening on the island: the dusk falls, the companion yawns, then the ferryman says good night and offers to take
-  // the child home (the game stays playable: « Pas maintenant », or a touch on the island, and the child stays)
+  // the child home (the game stays playable: « Pas maintenant », or a touch on the island, and the child stays); by day,
+  // no dusk: the ferryman invites the child to a pause (js/jeu/voyage.js)
   coucher(){
     noterHistoire("soir");
     const s = this.s, n = s.pnj.find(q => q.passeur);
-    this.crepuscule(true);
+    if (momentDuJour() === "soir") this.crepuscule(true);
     return wait(2400).then(() => { this.baille = performance.now() + BAILLE_MS; return Promise.all([this.bailler(true), wait(1200)]); })
       .then(() => {
         if (!s.sys.isActive() || ecranCourant !== "monde" || dialogueOuvert() || !n) return;

@@ -77,8 +77,8 @@ function ouvrirBoutique(){
   const n = p.etincelles;
   const compte = n ? `Tu as ${n} étincelle${n > 1 ? "s" : ""}.` : "Tu n'as pas encore d'étincelles : tu en gagnes en battant des Ombres.";
   return dire(premiere
-    ? `Bonjour, ${p.nom} ! Je suis le marchand. Ici, tes étincelles s'échangent contre des jokers et de jolis accessoires pour ton compagnon. ${compte} Touche un objet pour le voir !`
-    : `Bonjour, ${p.nom} ! ${compte} Touche un objet pour le voir !`);
+    ? `${bonjourFr()}, ${p.nom} ! Je suis le marchand. Ici, tes étincelles s'échangent contre des jokers et de jolis accessoires pour ton compagnon. ${compte} Touche un objet pour le voir !`
+    : `${bonjourFr()}, ${p.nom} ! ${compte} Touche un objet pour le voir !`);
 }
 function fermerBoutique(){
   if (performance.now() - BOUTIQUE.ouverte < OUVERTURE_MS) return;   // the second tap of the double tap that opened it

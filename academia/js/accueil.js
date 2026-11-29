@@ -7,14 +7,20 @@
    disent un mot de leur langue quand on les touche (js/mots_du_jeu.js). */
 const STARTERS = ["poussik", "matty", "plumix", "leiwchen"];
 
+// the time of day of every greeting of the game, by the game's clock (maintenantJeu, js/fetes.js): "matin" until
+// noon, "jour", then "soir" from HEURE_SOIR (the village's evening too, js/jeu/histoire_village.js); in French
+// « Bonjour », « Bonsoir » in the evening (bonjourFr), in a language its recorded word (js/mots_du_jeu.js)
+const HEURE_SOIR = 18;
+function momentDuJour(){ const h = new Date(maintenantJeu()).getHours(); return h < 12 ? "matin" : h < HEURE_SOIR ? "jour" : "soir"; }
+const bonjourFr = () => momentDuJour() === "soir" ? "Bonsoir" : "Bonjour";
 // the greeting of the time of day in the day's language (its recording only), then the child's first name; the
-// meaning for the little one, the first times. Without a recorded word: « Bonjour Sam ! », as before
+// meaning for the little one, the first times. Without a recorded word: « Bonjour Sam ! » (« Bonsoir » in the evening)
 function saluerGardien(p){
-  const h = new Date().getHours(), cle = h < 12 ? "bonjour_matin" : h < 18 ? "bonjour" : "bonsoir";
+  const cle = {matin: "bonjour_matin", jour: "bonjour", soir: "bonsoir"}[momentDuJour()];
   return motsPrets().then(() => {
     if (P() !== p) return;
     const m = motDuJeu(cle, langueDuJour());
-    if (!m) return dire(`Bonjour ${p.nom} !`);
+    if (!m) return dire(`${bonjourFr()} ${p.nom} !`);
     bulleMot(null, m, {ms: 3500});
     const sens = sensADire(m);
     return suiteDeVoix([() => dire(m.mot, m.langue), () => dire(`${p.nom} !`), ...(sens ? [() => dire(phraseSens(m))] : [])]);

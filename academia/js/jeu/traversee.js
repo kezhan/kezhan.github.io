@@ -55,7 +55,7 @@ class Traversee extends Phaser.Scene {
       [.34, .24].forEach((h, i) => this.time.delayedCall(300 + i * 900, () => this.mouette(h)));
     }
     // the evening seen today: the same warm dusk as over the villages (js/jeu/histoire_village.js, crepuscule)
-    if (typeof vuAujourdhui === "function" && vuAujourdhui("soir")) {
+    if (typeof vuAujourdhui === "function" && vuAujourdhui("soir") && momentDuJour() === "soir") {
       this.soir = this.add.rectangle(0, 0, 100, 100, 0xE89E8E).setScrollFactor(0).setDepth(9990).setBlendMode(Phaser.BlendModes.MULTIPLY);
       this.cadrer();
     }

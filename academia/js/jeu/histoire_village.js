@@ -10,9 +10,9 @@
    3. Les habitants parlent de la partie : le Sage montre la prochaine maison (la caméra y va pendant qu'il en parle) et
       ouvre les missions, Hugo fête la dernière évolution, Paco dit qui reste à libérer. Une visite sur deux, Hugo et
       Paco posent plutôt une petite question dans leur langue (js/jeu/conversations.js).
-   4. Après une vingtaine de minutes de jeu dans la journée (P().temps, compté ici), le soleil se couche doucement, le
-      compagnon bâille et dit qu'il est fatigué dans une langue (« I'm tired… »), le Sage dit au revoir et finit par
-      « Gutt Nuecht » ; le jeu reste jouable.
+   4. Après une vingtaine de minutes de jeu dans la journée (P().temps, compté ici), le compagnon bâille et dit qu'il
+      est fatigué dans une langue (« I'm tired… »), le Sage invite à une pause et finit par « Äddi » ; le soir (dès
+      HEURE_SOIR, js/accueil.js), le soleil se couche doucement et il finit par « Gutt Nuecht ». Le jeu reste jouable.
    Les annonces passent dans une bulle qui ne bloque rien (#bulleVillage) : la voix la lit, le jeu continue dessous.
    Un mot étranger y passe aussi (bulleMotVillage : le mot en gras, son sens en petit, le dessin de qui le dit) ; ce que
    le village raconte de lui-même attend qu'une voix ait fini (js/mots_du_jeu.js, voixEnCours).
@@ -105,7 +105,7 @@ class HistoireVillage {
     this.s = scene; this.anim = !calme(); this.occupee = false; this.prochain = performance.now() + 1200; this.baille = 0;
     preparerMissions();
     this.evolutions();   // what evolved while the village was away is noted (Hugo talks about it)
-    if (vuAujourdhui("soir")) this.crepuscule(false);
+    if (vuAujourdhui("soir") && momentDuJour() === "soir") this.crepuscule(false);
     scene.events.once("shutdown", () => { if ($("bulleVillage")) $("bulleVillage").hidden = true; });
   }
   // every frame (Monde.update); what the village has to tell comes one thing at a time, when nothing else happens
@@ -129,7 +129,7 @@ class HistoireVillage {
     if (!vuAujourdhui("missions")) return this.raconter(() => this.annoncerMissions());
     if (s.surprises && s.surprises.aDire && s.surprises.aDire()) return this.raconter(() => s.surprises.dire(this));   // the day's visitor, what shines (js/jeu/surprises_village.js)
     if (!vuAujourdhui("soir") && tempsJoue() >= SOIR_MS) return this.raconter(() => this.coucher());
-    if (this.voile && now > this.baille) { this.baille = now + BAILLE_MS; this.bailler(); }
+    if ((this.voile || vuAujourdhui("soir")) && now > this.baille) { this.baille = now + BAILLE_MS; this.bailler(); }
   }
   raconter(f){
     this.occupee = true;
@@ -162,7 +162,7 @@ class HistoireVillage {
     const p = P(), restent = missionsDuJour().filter(m => !m.fait).length;
     if (!restent) return Promise.resolve();
     const attend = restent > 1 ? `${EN_LETTRES[restent]} missions t'attendent` : "une mission t'attend";
-    return this.parole("sage", `${vuAujourdhui("but") ? `${p.nom}, ${attend}` : `Bonjour, ${p.nom} ! ${majuscule(attend)}`} aujourd'hui sur mon panneau, à côté de moi. Touche-le pour les voir !`);
+    return this.parole("sage", `${vuAujourdhui("but") ? `${p.nom}, ${attend}` : `${bonjourFr()}, ${p.nom} ! ${majuscule(attend)}`} aujourd'hui sur mon panneau, à côté de moi. Touche-le pour les voir !`);
   }
   // ---------- a chief consoled: the tree grows, the square gets its gift back ----------
   aReveiller(){ const pl = this.s.place; return !!pl && !!pl.im && (etatArbre() > pl.etat || chefsConsoles().some(r => !pl.rendus.has(r))); }
@@ -173,41 +173,50 @@ class HistoireVillage {
   }
   async reveiller(){
     const s = this.s, pl = s.place, k = etatArbre(), cadeaux = chefsConsoles().filter(r => !pl.rendus.has(r));
+    const enFete = k >= ARBRE_ETATS - 1 && !histoireDe().fete, arret = new AbortController();
+    // the camera shows the square to the end of each line; the child's first arrow or touch brings it back to the hero
+    // and frees him, the rest is told in the bubble while he walks (not before the party of the six badges, where the
+    // hero jumps for joy too). A look already started ends first: two pans at once would lose the first one's end
+    let libre = false;
+    const bouge = new Promise(ok => ["keydown", "pointerdown"].forEach(t => addEventListener(t, e => { if (t === "pointerdown" || /^Arrow/.test(e.key)) ok(); }, {capture: true, signal: arret.signal})));
+    const rendre = async () => { if (libre) return; libre = true; arret.abort(); await this.regarder(s.heros.x, s.heros.y - 8); s.moment = false; s.suivreHeros(); if (s.guide) s.guide.retour(); };
+    const regarder = (x, y) => libre ? null : this.regarder(x, y);
+    const parler = async (qui, texte) => { const dit = this.parole(qui, texte); if (!libre && !enFete && await Promise.race([dit.then(() => false), bouge.then(() => true)])) await rendre(); return dit; };
     s.moment = true; s.chemin = []; s.cameras.main.stopFollow();
     try {
       if (cadeaux.length > 1) {   // a game from before the square: the tree and all the gifts at once, one look, one word
         const ps = [{x: pl.arbrePied.x, y: pl.arbrePied.y - 28}, ...cadeaux.map(r => pl.lieuCadeau(r))], moy = c => ps.reduce((t, q) => t + q[c], 0) / ps.length;
-        await this.regarder(moy("x"), moy("y"));
+        await regarder(moy("x"), moy("y"));
         const h = histoireDe(), t = new Date().toISOString(), arbre = k > pl.etat;
         if (arbre) { pl.grandir(k); h["arbre_" + k] = t; }
         cadeaux.forEach(r => { pl.rendre(r); h["cadeau_" + r] = t; });
         sauver();
         const l = cadeaux.map(r => CADEAUX_COURTS[r]), fin = l.pop();
-        await this.parole("sage", `Grâce à tes badges, ${arbre ? "l'Arbre-Monde se réveille et " : ""}la place revit : ${l.join(", ")} et ${fin} !`);
+        await parler("sage", `Grâce à tes badges, ${arbre ? "l'Arbre-Monde se réveille et " : ""}la place revit : ${l.join(", ")} et ${fin} !`);
       } else {
         if (k > pl.etat) {
-          await this.regarder(pl.arbrePied.x, pl.arbrePied.y - 28);
+          await regarder(pl.arbrePied.x, pl.arbrePied.y - 28);
           pl.grandir(k); noterHistoire("arbre_" + k);
           const phrase = ["", "L'Arbre-Monde se réveille : de nouvelles feuilles poussent !", "L'Arbre-Monde est tout vert !",
             "Des fleurs s'ouvrent sur l'Arbre-Monde !", "Des lampes s'allument dans l'Arbre-Monde !", "Des fruits d'or poussent sur l'Arbre-Monde !",
             "L'Arbre-Monde est tout à fait réveillé !"][k];
           // then what grows, in a bubble of its own (each bubble 9 s at most): its recording, its meaning written in
-          // small, and said to the little one the first times (direMot)
+          // small, and said to the little one the first times (direMot); the look holds through both bubbles, until
+          // the child's first arrow or touch
           const m = typeof motDuJeu === "function" && MOTS_ARBRE[k] ? motDuJeu(MOTS_ARBRE[k], "lb") : null;
-          await this.parole("arbre", phrase); if (m) await bulleMotVillage("arbre", "L'Arbre-Monde", m);
+          await parler("arbre", phrase);
+          if (m) { const dit = bulleMotVillage("arbre", "L'Arbre-Monde", m); if (!libre && !enFete && await Promise.race([dit.then(() => false), bouge.then(() => true)])) await rendre(); await dit; }
         }
         for (const r of cadeaux) {
           const l = pl.lieuCadeau(r);
-          await this.regarder(l.x, l.y);
+          await regarder(l.x, l.y);
           pl.rendre(r); noterHistoire("cadeau_" + r);
-          await this.parole("sage", CADEAUX[r]);
+          await parler("sage", CADEAUX[r]);
         }
       }
       if (k >= ARBRE_ETATS - 1 && !histoireDe().fete) await this.fete();
     } finally {
-      await this.regarder(s.heros.x, s.heros.y - 8);
-      s.moment = false; s.suivreHeros();
-      if (s.guide) s.guide.retour();
+      await rendre();
     }
   }
   // the six badges: a party on the square (confetti, fireworks over the tree, everybody jumps for joy)
@@ -289,7 +298,7 @@ class HistoireVillage {
       return {lignes: [...l, n.dit[0]]};
     }
     if (n.cle === "paco") return {lignes: [this.ligneLiberer(), ...n.dit]};
-    return {lignes: n.dit};
+    return {lignes: n.dit.map(l => typeof l === "function" ? l() : l)};   // a line made when said: the merchant's greeting
   }
   // Hugo: where the companion is on its way to the next evolution
   ligneNiveau(){
@@ -337,15 +346,17 @@ class HistoireVillage {
   }
   // ---------- the evening ----------
   // the companion's first yawn says « I'm tired… » or « Ich bin müde… » (its house's language, else the day's one of
-  // the two); the Sage ends with « Gutt Nuecht », his language (each by its recording only, js/mots_du_jeu.js)
+  // the two); the Sage ends with « Gutt Nuecht », his language (each by its recording only, js/mots_du_jeu.js). By day
+  // (before HEURE_SOIR), no sunset: the Sage invites the child to a pause and ends with « Äddi »
   coucher(){
     noterHistoire("soir");
-    const p = P(), c = actif();
-    this.crepuscule(true);
+    const p = P(), c = actif(), soir = momentDuJour() === "soir";
+    if (soir) this.crepuscule(true);
     return wait(2400).then(() => { this.baille = performance.now() + BAILLE_MS; return Promise.all([this.bailler(true), wait(1200)]); })
       .then(() => {
-        const fin = `Le soleil se couche sur Académia. Bravo pour aujourd'hui, ${p.nom} !${c ? ` ${nomCompagnon(c)} bâille : il va bientôt dormir.` : ""} À demain !`;
-        const m = typeof motDuJeu === "function" ? motDuJeu("bonne_nuit", "lb") : null;
+        const fin = soir ? `Le soleil se couche sur Académia. Bravo pour aujourd'hui, ${p.nom} !${c ? ` ${nomCompagnon(c)} bâille : il va bientôt dormir.` : ""} À demain !`
+          : `Bravo pour aujourd'hui, ${p.nom} ! Tu as bien joué.${c ? ` ${nomCompagnon(c)} bâille : il a besoin de se reposer.` : ""} C'est le moment de faire une pause. À bientôt !`;
+        const m = typeof motDuJeu === "function" ? motDuJeu(soir ? "bonne_nuit" : "au_revoir", "lb") : null;
         if (!m) return this.parole("sage", fin);
         const sens = sensADire(m);   // said for the little one, written in small for the big one
         return this.parole("sage", `${fin} « ${m.mot} » !` + (sens ? ` ${phraseSens(m)}` : ""), "lb", sens ? "" : m.sens);

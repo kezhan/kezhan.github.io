@@ -185,7 +185,7 @@ button:focus-visible{outline:4px solid var(--or); outline-offset:3px}
 
 /* grown-ups' corner (js/parents.js): tabs, then a table */
 .coin-parents > .entete{flex:none}
-.coin-parents{display:flex; flex-direction:column; max-height:calc(100vh - 6vh - 16px); max-height:calc(100dvh - 6vh - 16px)}
+.coin-parents{display:flex; flex-direction:column; max-height:calc(100vh - 6vh - 24px); max-height:calc(100dvh - 6vh - 24px)}   /* the screen's padding (.ecran, .ecran.voile): nothing scrolls */
 .coin-parents > .entete{display:grid; grid-template-columns:1fr auto auto; gap:10px; align-items:center}
 #btnChanger{white-space:nowrap}
 .onglets{display:flex; flex:none; gap:4px; border-bottom:3px solid #E7E1FF; margin-bottom:8px; overflow-x:auto}

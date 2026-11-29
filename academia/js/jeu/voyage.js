@@ -74,9 +74,10 @@ function lignesPasseur(scene, n){
   const p = P(), petit = p.age <= 5, ile = !!(scene && scene.ile), h = histoireDe(p);
   const fin = () => { if (scene && scene.passage) scene.passage.apresDialogue(); };
   let l = [], langue = null;
-  if (n.soir) {
-    const c = actif(), m = typeof motDuJeu === "function" ? motDuJeu("bonne_nuit", "lb") : null;
-    l.push(`Le soleil se couche sur l'île. Bravo pour aujourd'hui, ${p.nom} !${c ? ` ${nomCompagnon(c)} bâille : il va bientôt dormir.` : ""}`);
+  if (n.soir) {   // the end of a long sitting: good night in the evening, a pause and « Äddi » by day
+    const c = actif(), soir = momentDuJour() === "soir", m = typeof motDuJeu === "function" ? motDuJeu(soir ? "bonne_nuit" : "au_revoir", "lb") : null;
+    l.push(soir ? `Le soleil se couche sur l'île. Bravo pour aujourd'hui, ${p.nom} !${c ? ` ${nomCompagnon(c)} bâille : il va bientôt dormir.` : ""}`
+      : `Bravo pour aujourd'hui, ${p.nom} ! Tu as bien joué.${c ? ` ${nomCompagnon(c)} bâille : il a besoin de se reposer.` : ""} C'est le moment de faire une pause.`);
     if (m) { langue = "lb"; l.push(petit && !sensADire(m) ? `« ${m.mot} » !` : `« ${m.mot} » : c'est « ${m.sens} », en luxembourgeois !`); }
   } else {
     const salut = typeof salutIle === "function" ? salutIle(n) : null;

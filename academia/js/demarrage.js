@@ -37,17 +37,10 @@ async function demarrer(){
   $("parents").onclick = e => { if (e.target === e.currentTarget) { sfx.tap(); fermerParents(); } };
   document.querySelectorAll("#ongletsParents button").forEach(b => { b.onclick = () => { sfx.tap(); ongletParents(b.dataset.onglet); }; });
   $("btnChanger").onclick = () => { sfx.tap(); taire(); fermerDialogue(); JEU.scene.stop("monde"); ouvrirAccueil(); };
-  // on a PC: Escape closes the bag or the grown-ups' corner, Enter or Space moves a dialogue on (never through its choice buttons)
+  // on a PC: Escape closes what is open on top (fermerOuvert; not from the first-name field), Enter or Space moves a
+  // dialogue on (never through its choice buttons)
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && !$("equipe").hidden) { sfx.tap(); return fermerEquipe(); }
-    if (e.key === "Escape" && !$("parents").hidden) { sfx.tap(); return fermerParents(); }
-    if (e.key === "Escape" && !$("jardin").hidden) { sfx.tap(); return fermerJardin(); }
-    if (e.key === "Escape" && !$("chantier").hidden) { sfx.tap(); return fermerChantier(); }
-    if (e.key === "Escape" && !$("coupole").hidden) { sfx.tap(); return fermerCoupole(); }
-    if (e.key === "Escape" && !$("chose").hidden) { sfx.tap(); return fermerChose(); }
-    if (e.key === "Escape" && !$("kleeschen").hidden) { sfx.tap(); return fermerKleeschen(); }
-    if (e.key === "Escape" && !$("missions").hidden) { sfx.tap(); return fermerMissions(); }   // the day's missions (js/missions.js)
-    if (e.key === "Escape" && !$("boutique").hidden) { sfx.tap(); return fermerBoutique(); }
+    if (e.key === "Escape" && !e.repeat && e.target.id !== "nomGardien" && fermerOuvert()) return sfx.tap();
     const d = $("dialogue");
     if ((e.key === "Enter" || e.key === " ") && !e.repeat && !d.hidden && d.onclick && !e.target.closest("button, input")) { e.preventDefault(); d.onclick(); }
   });
@@ -57,19 +50,22 @@ async function demarrer(){
   if (!window.__jeuPret) await new Promise(r => document.addEventListener("jeu-pret", r, {once: true}));
   window.__pret = true;
 }
-// the Android app's back button (android/): closes what is open and says so, else the app steps aside
-window.retourAndroid = () => {
-  if (!$("grainesJardin").hidden) { $("grainesJardin").hidden = true; return true; }
-  if (!$("jardin").hidden) { fermerJardin(); return true; }
-  if (!$("chantier").hidden) { fermerChantier(); return true; }
-  if (!$("coupole").hidden) { fermerCoupole(); return true; }
-  if (!$("chose").hidden) { fermerChose(); return true; }
-  if (!$("kleeschen").hidden) { fermerKleeschen(); return true; }
-  if (!$("missions").hidden) { fermerMissions(); return true; }
-  if (!$("boutique").hidden) { fermerBoutique(); return true; }
-  if (!$("parents").hidden) { fermerParents(); return true; }
-  if (!$("equipe").hidden) { fermerEquipe(); return true; }
+// what Escape (on a PC) and the Android app's back button close, the one on top first: a dialogue (its next line, the
+// last one closed as if the child walked away, no choice made), the garden's seeds, then the screen open over the
+// village; every screen of ECRANS (js/outils.js) is here, or has nothing to close (the village, a fight, its end card,
+// the crossing, the home screen; the new Guardian's two screens go back home), as tests/recette_clavier.py checks
+const FERMETURES = [["dialogue", () => { if (!avancerDialogue()) fermerDialogue(); }], ["grainesJardin", () => { $("grainesJardin").hidden = true; }],
+  ["jardin", () => fermerJardin()], ["chantier", () => fermerChantier()], ["reserve", () => fermerLieu()], ["coupole", () => fermerCoupole()],
+  ["chose", () => fermerChose()], ["plan", () => fermerPlan()], ["kleeschen", () => fermerKleeschen()], ["missions", () => fermerMissions()],
+  ["boutique", () => fermerBoutique()], ["parents", () => fermerParents()], ["equipe", () => fermerEquipe()]];
+// true when something was open (a screen busy with its exercise stays, the key or the button does nothing more)
+function fermerOuvert(){
+  const f = FERMETURES.find(([id]) => $(id) && !$(id).closest("[hidden]"));
+  if (f) { f[1](); return true; }
+  if (ecranCourant === "choix" && P() && P().compagnons.length) return true;   // the companion just chosen: the village comes
   if (ecranCourant === "creation" || ecranCourant === "choix") { ouvrirAccueil(); return true; }
   return false;
-};
+}
+// the Android app's back button (android/): closes what is open, else the app steps aside
+window.retourAndroid = () => fermerOuvert();
 demarrer().catch(e => { console.error(e); if (typeof ecranIncomplet === "function") ecranIncomplet(); });
