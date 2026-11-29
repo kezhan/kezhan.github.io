@@ -33,7 +33,12 @@ const ESSAIS_MAX = 3;
 
 // atlases: one per character, frames named by pose (outils/personnages/scripts/exporter.py)
 const ATLAS = {};   // key -> {frames: {...}, meta} once fetched (for the menus outside Phaser)
-async function atlasJSON(cle, type){
+const ATLAS_EN_ROUTE = {};   // key -> its request on the way: asked twice meanwhile (a menu, js/prechargement.js), one request
+function atlasJSON(cle, type){
+  if (ATLAS[cle]) return Promise.resolve(ATLAS[cle]);
+  return ATLAS_EN_ROUTE[cle] || (ATLAS_EN_ROUTE[cle] = demanderAtlas(cle, type).finally(() => { delete ATLAS_EN_ROUTE[cle]; }));
+}
+async function demanderAtlas(cle, type){
   if (ATLAS[cle]) return ATLAS[cle];
   for (let n = 0; n < ESSAIS_MAX; n++) {   // a network hiccup: asked again, under a new address
     try {

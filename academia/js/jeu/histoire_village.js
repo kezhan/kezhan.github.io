@@ -63,7 +63,7 @@ function portraitBulle(qui){
   im.hidden = typeof qui === "object";
   b.dataset.qui = typeof qui === "object" ? "compagnon" : qui;
   if (typeof qui === "object") { const s = spriteCompagnon(qui, 60); s.classList.add("bv-sprite"); im.after(s); }
-  else if (qui === "arbre") im.src = `${dossierPlace()}arbre_monde_${Math.max(0, etatArbre())}.png`;
+  else if (qui === "arbre") imageReessayee(im, `${dossierPlace()}arbre_monde_${Math.max(0, etatArbre())}.png`);   // its waiting drawing too
   else imageReessayee(im, `${DOSSIER_HD}/portraits/${qui}.png`);
 }
 // the bubble stays while its voice speaks (9 s at most), and 3.5 s at least

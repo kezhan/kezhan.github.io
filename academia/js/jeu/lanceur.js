@@ -61,11 +61,14 @@ function retourMonde(resultat){
   if (JEU.scene.isSleeping("monde")) JEU.scene.wake("monde");
   if (m && m.apresCombat) m.apresCombat(resultat || {gagne: false});
 }
-// a face in the interface: asked again twice (slow network) under a new address
+// a face in the interface: asked again twice (slow network) under a new address; its waiting drawing until it comes
+// (.dessin-attente, style.css)
 function imageReessayee(img, url){
   let n = 0;
-  img.onerror = () => { if (++n < ESSAIS_MAX) img.src = `${url}?essai=${n}`; else { img.onerror = null; ECHECS.add(url.split("/").pop()); } };
+  img.classList.add("dessin-attente"); img.onload = () => img.classList.remove("dessin-attente");
+  img.onerror = () => { if (++n < ESSAIS_MAX) img.src = `${url}?essai=${n}`; else { img.onerror = null; img.classList.remove("dessin-attente"); ECHECS.add(url.split("/").pop()); } };
   img.src = url;
+  if (img.complete && img.naturalWidth) img.classList.remove("dessin-attente");
 }
 function majBarre(){
   const p = P(); if (!p) return;

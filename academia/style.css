@@ -64,6 +64,13 @@ button:focus-visible{outline:4px solid var(--or); outline-offset:3px}
 /* drawings in menus (js/sprite_dom.js): a pose cut from its atlas, breathing gently */
 .sprite{flex:none; background-repeat:no-repeat; height:var(--h); aspect-ratio:.8}
 .sprite-hd.vivant{animation:respire 2.4s ease-in-out infinite; transform-origin:50% 100%}
+/* a drawing or a face not decoded yet: a soft shape in its place, never an empty frame (js/sprite_dom.js, imageReessayee);
+   an img used again (a bubble, a thing) hides the face before while the next one comes */
+.dessin-attente:is(.sprite-hd, img){background-image:radial-gradient(closest-side, rgba(124,108,190,.3) 76%, rgba(124,108,190,0));
+  background-size:76% 88%; background-position:50% 80%; background-repeat:no-repeat}
+img.dessin-attente{object-position:-10000px 0}
+.plan-lieu > img.dessin-attente{background-color:#FFF8EC; background-size:64% 64%; background-position:center}   /* a round of the map (style_quartiers.css) */
+.plan-carte > img.dessin-attente{background-image:none}   /* the map itself: its green until it comes */
 @keyframes respire{50%{transform:scale(.985, 1.03)}}
 .saute, .sprite-hd.vivant.saute{animation:saute-menu .5s ease-out}
 @keyframes saute-menu{40%{transform:translateY(-18px) scale(1.05)}}
