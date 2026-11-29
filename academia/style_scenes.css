@@ -15,6 +15,15 @@
   background:var(--ico-couronne) center/contain no-repeat}   /* the drawn crown (js/icones.js) */
 .etat.fache{border-color:#E8743B; animation:fache .55s ease-in-out infinite alternate}
 @keyframes fache{to{box-shadow:0 4px 0 rgba(29,22,64,.3), 0 0 0 5px rgba(232,116,59,.45)}}
+/* each box next to its creature (js/jeu/cases_combat.js), its point toward it: under the box over the creature's head,
+   on its side when it stands against the head */
+.etat[data-cote]::after{content:""; position:absolute; width:12px; height:12px; background:inherit; border:0 solid; border-color:inherit;
+  border-width:0 4px 4px 0; border-radius:0 0 4px 0; pointer-events:none}
+.etat[data-cote="dessus"]::after{left:var(--pointe, 50%); bottom:-9px; transform:translateX(-50%) rotate(45deg)}
+.etat[data-cote="gauche"]::after{right:-9px; top:50%; transform:translateY(-50%) rotate(-45deg)}
+.etat[data-cote="droite"]::after{left:-9px; top:50%; transform:translateY(-50%) rotate(135deg)}
+#combat[data-mode="cote"] .etat[data-cote]::after{width:9px; height:9px; border-width:0 3px 3px 0}
+#combat[data-mode="cote"] .etat[data-cote="dessus"]::after{bottom:-7px}
 
 /* ---------- where the scene goes (data-mode set by js/jeu/scene_combat.js) ---------- */
 /* portrait: the choice fills the bottom half (no empty meadow under the stands), its buttons grow with it */

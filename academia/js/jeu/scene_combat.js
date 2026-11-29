@@ -2,8 +2,9 @@
    le compagnon de dos en bas à gauche, chacun sur son estrade, devant le décor de la région. La scène se calcule sur
    la place que laisse le panneau des questions : au-dessus de lui (paysage, portrait), ou à sa gauche sur un écran
    bas (téléphone en paysage) ; une créature n'est jamais plus large que 45 % de l'écran, son estrade fait 1,3 fois
-   sa largeur. Coordonnées en pixels de la toile (RATIO par pixel CSS). Les cases de vie sont en HTML ; la mise en
-   scène des coups, de l'entrée du boss et de l'attaque ultime est dans js/jeu/combat_spectacle.js. */
+   sa largeur. Coordonnées en pixels de la toile (RATIO par pixel CSS). Les cases de vie sont en HTML, chacune collée
+   à sa créature (js/jeu/cases_combat.js) ; la mise en scène des coups, de l'entrée du boss et de l'attaque ultime est
+   dans js/jeu/combat_spectacle.js. */
 class SceneCombat extends Phaser.Scene {
   constructor(){ super("combat"); }
   init(d){ this.d = d; }
@@ -30,6 +31,7 @@ class SceneCombat extends Phaser.Scene {
     this.colere = null; this.phase2Faite = !!this.d.phase2;   // the same scene serves every fight
     this.pret = true;
     this.preparerEntree();   // js/jeu/combat_spectacle.js: who comes in, and how
+    placerCasesCombat(this);   // each life box next to its creature (js/jeu/cases_combat.js)
     // a touch on a creature: the Ombre sulks, the companion jumps
     this.input.on("pointerdown", ptr => {
       if (this.d.fige) return;
@@ -63,6 +65,7 @@ class SceneCombat extends Phaser.Scene {
       s.base = Math.min(hauteur / s.height, largeur / s.width); s.setScale(s.base); s.vue = s.frame.name;
       ombre.clear().fillStyle(0x000000, .18).fillEllipse(p.x, p.y + p.ry * .3, s.displayWidth * .75, p.ry * .7);
       if (!TEST) s.souffle = this.tweens.add({targets: s, scaleY: s.base * 1.03, scaleX: s.base * .985, duration: 1000, yoyo: true, repeat: -1, ease: "Sine.easeInOut"});
+      if (this.pret) placerCasesCombat(this);   // a drawing come late (slow network): its box moves next to it
     });
     return s;
   }
@@ -170,6 +173,7 @@ function dispositionCombat(S, w, h, o, c){
 
 // the arena seen by js/combat.js: life boxes in HTML, the rest drawn by the Phaser scene
 function monterArene(c, o, region){
+  ["etatLui", "etatMoi"].forEach(id => { $(id).style.visibility = "hidden"; delete $(id).dataset.cote; });   // shown once next to their creature (js/jeu/cases_combat.js)
   JEU.scene.start("combat", {c, o, region: region.id});
   const S = () => { const s = JEU.scene.getScene("combat"); return s && s.pret ? s : null; };
   const boite = (id, nom, niv, pv, max, segments) => {
@@ -182,7 +186,7 @@ function monterArene(c, o, region){
   $("etatLui").classList.toggle("chef", !!o.boss);
   $("etatLui").classList.remove("fache");
   return spectacle(S, {   // js/jeu/combat_spectacle.js: entrance, blows, ultimate attack, boss getting cross
-    maj(){ boite("etatLui", o.nom, o.niveau, o.pv, o.pvMax, o.coups); boite("etatMoi", nomCompagnon(c), c.niveau, c.pv, pvMax(c)); },
+    maj(){ boite("etatLui", o.nom, o.niveau, o.pv, o.pvMax, o.coups); boite("etatMoi", nomCompagnon(c), c.niveau, c.pv, pvMax(c)); placerCasesCombat(S()); },
     // a message in the text box at the bottom; the question panel steps aside meanwhile
     bulle(texte, ms = 1400){
       $("panneau").classList.add("cache");

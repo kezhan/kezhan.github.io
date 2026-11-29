@@ -123,6 +123,7 @@ SceneCombat.prototype.preparerEntree = function(){
     if (!TEST) s.souffle = this.tweens.add({targets: s, scaleY: s.base * 1.03, scaleX: s.base * .985, duration: 1000, yoyo: true, repeat: -1, ease: "Sine.easeInOut"});
     halo(this, s, OR_BRILLANT, 1.12, .7);
     scintillerOmbre(this, s, {cadence: 300, taille: .16});
+    if (this.pret) placerCasesCombat(this);   // bigger: its box steps aside (js/jeu/cases_combat.js)
   });
   if (TEST || this.d.vu) return;
   this.moi.x = -this.moi.displayWidth - 200 * RATIO;

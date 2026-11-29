@@ -94,9 +94,13 @@ const FONDS_HD = (() => {
     D.marge = Math.ceil(.03 * Math.max(L.w, L.h));   // painted beyond each edge: the arena shakes without showing an edge
     D.entre = (m, n) => m + (n - m) * rnd();
     D.choix = t => t[Math.floor(rnd() * t.length)];
-    // the region's landmark, on the left: under the Ombre's life box on a tall screen or beside the panel, just right
-    // of it otherwise (the box: 12 CSS pixels from the left, min(300, 50vw - 20) wide, style_combat.css)
-    D.x0 = D.portrait || D.cote ? Math.max(.14 * L.w, .56 * u) : Math.max(.14 * L.w, r * (12 + Math.min(300, L.w / r / 2 - 20)) + .48 * u);
+    // the region's landmark, where no life box hides it (js/jeu/cases_combat.js): on a wide screen, between the
+    // companion's box (over its head, min(300, 50vw - 20) CSS pixels wide) and the Ombre when the Ombre's box stands over
+    // its head, else left of the companion's box; behind the middle on a tall screen; on the left beside the panel
+    const bw = r * Math.min(300, L.w / r / 2 - 20) / 2, entre = [L.moi.x + bw + .3 * u, L.lui.x - L.lui.rx / 1.3 - .3 * u];
+    const gauche = L.moi.x - bw - .32 * u, dessus = typeof caseOmbreDessus === "function" && caseOmbreDessus(L, S.d && S.d.o && S.d.o.brillante ? 1.2 : 1);
+    D.x0 = D.cote ? Math.max(.14 * L.w, .56 * u) : D.portrait ? .5 * L.w
+      : dessus && entre[0] < entre[1] ? (entre[0] + entre[1]) / 2 : gauche >= .32 * u ? gauche : Math.max(.14 * L.w, .56 * u);
     // a piece standing on (x, y) (or centred with oy .5), `haut` canvas pixels tall, tinted by the light unless told
     D.img = (nom, x, y, haut, prof, o = {}) => {
       const cle = "fd_" + nom;

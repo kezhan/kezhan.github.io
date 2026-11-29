@@ -72,6 +72,7 @@ class Monde extends Phaser.Scene {
     this.portes = new PortesVillage(this);   // closed doors in violet mist, open doors in golden light
     this.guide = new GuideVillage(this);     // the arrow before the first fight, the hand when nothing happens
     this.silhouettes = new SilhouettesHD(this);   // the hero and the companion seen through what hides them
+    this.cameraDialogue = new CameraDialogue(this);   // the hero lifted above an open dialogue box (js/jeu/camera_dialogue.js)
     // the first village's places; on the island they are absent and answer nothing (js/jeu/ile_village.js)
     this.jardin = absent ? lieuAbsent() : new JardinVillage(this);   // the vegetable garden opens the child's garden
     this.place = absent ? lieuAbsent() : new ArbreMonde(this);       // the Arbre-Monde, the chiefs' gifts, the missions' board
@@ -277,6 +278,7 @@ class Monde extends Phaser.Scene {
     this.silhouettes.suivre([this.heros, this.compagnon]);           // what hides them: their silhouette shows through
     cadrerPanneauxHD(this, this.panneaux);   // signs never under the top bar nor cut by an edge
     this.portes.update(time); this.guide.update(time); this.histoire.update(time);
+    this.cameraDialogue.update();   // the hero above an open dialogue box (js/jeu/camera_dialogue.js)
     if (this.enMarche || this.occupe() || !this.touches) return;
     const t = this.touches, d = t.left.isDown ? [-1, 0] : t.right.isDown ? [1, 0] : t.up.isDown ? [0, -1] : t.down.isDown ? [0, 1] : null;
     if (d && this.libre(this.case.x + d[0], this.case.y + d[1])) { this.guide.toucher(); this.chemin = [[this.case.x + d[0], this.case.y + d[1]]]; this.pas(); }

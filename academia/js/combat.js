@@ -9,8 +9,8 @@
    joue sa petite musique et scintille ; à partir de 6 ans, l'attaque rapide glisse sur elle : la frappe massive la
    touche. Au début d'un combat, le Sage souffle parfois quel compagnon du sac est super efficace ici (son élément).
    Chez le chef, la revanche s'annonce, et chaque erreur réparée reçoit son tampon et sa ligne dans le carnet du sac.
-   Chaque bonne réponse rapporte des étincelles tout de suite : « +n » vole jusqu'au compteur, en haut à gauche sous la
-   case de l'Ombre (à la place de la barre du village, cachée pendant le combat). Consolée, l'Ombre dit merci dans la
+   Chaque bonne réponse rapporte des étincelles tout de suite : « +n » vole jusqu'au compteur, en haut à gauche (à la
+   place de la barre du village, cachée pendant le combat). Consolée, l'Ombre dit merci dans la
    langue de sa maison (« Thank you! », « Danke! », « Merci »), pendant qu'elle s'envole : le combat n'en dure pas plus.
    À son arrivée, une Ombre d'une couleur franche (bleue à Germania et à l'Observatoire, verte au Jardin) a sa couleur
    dite dans la langue de sa maison, ou celle du jour (« blau »), et écrite : une seconde de plus. */
@@ -278,15 +278,15 @@ function montrerMot(m, ms){
 }
 // the album of the bag (js/etat.js keeps its shape)
 const albumDe = p => p.album = p.album && typeof p.album === "object" ? p.album : {ombres: {}, brillantes: {}, autocollants: [], reparees: []};
-// the étincelles counter of the fight, top left like the village's bar (hidden during a fight): just under the Ombre's
-// box, which it follows when a long name wraps or the screen turns (never over a creature)
+// the étincelles counter of the fight, top left like the village's bar (hidden during a fight), under a life box that
+// would be there (js/jeu/cases_combat.js): placed again when a box changes or the screen turns (never over a creature)
 function compteurCombat(p){
   let c = $("etincellesCombat");
   if (!c) {
     c = el("div", "pastille etincelles-combat"); c.id = "etincellesCombat";
     c.setAttribute("aria-label", "Étincelles"); c.append(iconeDom("etincelle"), el("b"));
     $("combat").append(c);
-    const lui = $("etatLui"), placer = () => { if (lui.offsetHeight) Object.assign(c.style, {top: lui.offsetTop + lui.offsetHeight + 8 + "px", left: lui.offsetLeft + "px"}); };
+    const lui = $("etatLui"), placer = () => placerCompteurCombat();
     if (window.ResizeObserver) new ResizeObserver(placer).observe(lui);
     addEventListener("resize", () => { placer(); setTimeout(placer, 400); });   // and once the arena has its new layout
     requestAnimationFrame(placer);

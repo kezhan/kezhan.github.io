@@ -10,19 +10,19 @@
 /* life boxes */
 .etat{position:fixed; z-index:2; width:min(300px, calc(50vw - 20px)); background:var(--papier); border:4px solid var(--encre); border-radius:16px;
   padding:6px 12px 8px; box-shadow:0 4px 0 rgba(29,22,64,.3); display:grid; grid-template-columns:auto 1fr; gap:2px 8px; align-items:center;
-  animation:glisse-g .45s ease-out both}
+  animation:pose-case .35s ease-out both}
 .etat b{grid-column:1/-1; font:700 20px/1.15 var(--titre)}
 .etat .niv{font:700 15px var(--titre); color:var(--nuit2)}
 .etat .pv{height:12px; border-radius:999px; background:#F3D9DD; border:2px solid var(--encre); overflow:hidden}
 .etat .pv i{display:block; height:100%; width:100%; background:var(--vert); transition:width .5s ease-out}
 .etat .pv i.bas{background:var(--rouge)}
 .etat .pvtxt{grid-column:2; justify-self:end; font:700 14px var(--titre); color:#5d5585}
+/* a place to start from: js/jeu/cases_combat.js puts each box next to its creature (hidden until then) and it appears there */
 .etat.lui{top:12px; left:12px}
-.etat.moi{right:12px; top:calc(var(--scene, 58vh) - 96px); animation-name:glisse-d}
+.etat.moi{right:12px; top:calc(var(--scene, 58vh) - 96px)}
 /* a panel that rises higher (an exercise, a big drawing): the companion's box steps aside, never cut in two by its top */
 #combat:not([data-mode="cote"]):has(> .panneau:not(.cache) .exercice, > .panneau.haute:not(.cache) .visuel.figure) .etat.moi{visibility:hidden}
-@keyframes glisse-g{from{transform:translateX(-120%)}}
-@keyframes glisse-d{from{transform:translateX(120%)}}
+@keyframes pose-case{from{opacity:0; transform:translateY(-10px)}}
 
 /* messages: the text box at the bottom, as in the creature games */
 .bulle{position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:6; width:min(720px, calc(100% - 24px));
@@ -68,6 +68,7 @@
 .ecouter.parle::after{animation-delay:.6s}
 @keyframes onde{from{transform:scale(1); opacity:.8} to{transform:scale(1.7); opacity:0}}
 .question .enonce{font:700 clamp(22px, 4.6vw, 34px)/1.15 var(--titre); margin:0; text-align:left}
+#combat .question .enonce.courte{font-size:clamp(30px, 6vw, 46px); white-space:nowrap}   /* in a fight, a calculation or a word: the question first */
 .minuteur{height:12px; border-radius:999px; background:#E7E1FF; overflow:hidden; margin:2px 0 4px}
 .minuteur i{display:block; height:100%; background:linear-gradient(90deg, var(--vert), var(--or), var(--rouge)); transform-origin:left}
 
@@ -144,6 +145,7 @@
 /* after a mistake: the sentence and the picture shrink, the explanation stands next to the answers on a wide screen */
 .question.corrige{--case:clamp(14px, 2.6vmin, 22px)}
 .question.corrige .enonce{font-size:clamp(18px, 3.2vw, 24px)}
+#combat .question.corrige .enonce.courte{font-size:clamp(22px, 4vw, 30px)}
 .question.corrige .ecouter{width:48px; height:48px}
 .question.corrige .q-tete{min-height:36px}
 @media (min-width:700px){
@@ -166,11 +168,11 @@
   .q-milieu > .q-corps{flex:1 1 0; min-width:0}
   .question.corrige .q-milieu > .visuel{max-width:30%}
 }
-/* ombres : le compteur d'étincelles du combat (en haut à gauche comme la barre du village, cachée pendant le combat :
-   juste sous la case de l'Ombre, placé par js/combat.js) et les « +n » dessinés qui volent jusqu'à lui
+/* ombres : le compteur d'étincelles du combat (en haut à gauche comme la barre du village, cachée pendant le combat ;
+   sous une case de vie qui y viendrait, placé par js/jeu/cases_combat.js) et les « +n » dessinés qui volent jusqu'à lui
    (js/effets_dom.js) ; le tampon « Erreur réparée ! » ; l'astuce du Sage dans la boîte de texte, avec le compagnon
    qu'il conseille, et le visage du chef devant sa revanche ; la frappe massive qui brille devant une Ombre brillante, sa case dorée, sa ligne sur la carte de fin. */
-.etincelles-combat{position:fixed; z-index:4; top:96px; left:12px; display:flex; align-items:center; gap:4px;
+.etincelles-combat{position:fixed; z-index:4; top:12px; left:12px; display:flex; align-items:center; gap:4px;
   padding:3px 14px 3px 8px; background:rgba(29,22,64,.62); color:#fff; font:700 22px/1.2 var(--titre); pointer-events:none}
 .etincelles-combat .icone{width:30px; height:30px; vertical-align:0}
 #combat[data-mode="cote"] .etincelles-combat{font-size:18px}
@@ -208,6 +210,7 @@
   .outil{min-width:44px; height:40px; font-size:16px} .outil .icone{width:26px; height:26px} .ecouter{width:48px; height:48px} .titre-bouclier{font-size:17px}
   .attaque .ico{width:34px; height:34px}
   .question{--case:clamp(13px, 3.4vmin, 18px); --img:44px} .question .enonce{font-size:21px} .question .visuel{margin:0 0 4px}
+  #combat .question .enonce.courte{font-size:28px}
   .reponses.n4{grid-template-columns:repeat(2, minmax(0, 1fr))}   /* four answers two by two, never three then one */
   .reponse{min-height:52px; font-size:24px; padding:2px; --case:11px; flex-direction:row; gap:8px} .q-de{grid-template-columns:repeat(3, 5px); grid-template-rows:repeat(3, 5px); padding:3px}
   .question.corrige .reponses{grid-template-columns:repeat(auto-fit, minmax(64px, 1fr)); gap:6px} .question.corrige .reponse{min-height:44px; --img:34px}

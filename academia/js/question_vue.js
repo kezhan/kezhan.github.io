@@ -113,6 +113,7 @@ function poserQuestion(panneau, q, {titre = "", limite = 0, jokers = true} = {})
     ecoute.setAttribute("aria-label", "Écouter"); ecoute.title = "Écouter";
     if (/[\d?]\/\d/.test(q.question) && typeof ecrireTexteQ === "function") ecrireTexteQ(enonce, typo(q.question));   // 3/4 as at school
     else enonce.textContent = typo(q.question);
+    if (enonce.textContent.length <= 16) enonce.classList.add("courte");   // « 7 − 1 = ? », a word: big in a fight (style_combat.css)
     ligne.append(ecoute, enonce); haut.append(tete, ligne); boite.append(haut);
     let anim = null, reste = limite, depart = 0, cachee = false;
     const lancer = () => { depart = Date.now(); chrono = setTimeout(() => repondre(null), TEST ? 600000 : reste); if (anim) anim.play(); };
