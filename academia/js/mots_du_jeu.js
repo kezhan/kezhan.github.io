@@ -92,7 +92,9 @@ const MOTS_DU_JEU = {
   pomme_de_terre: {fr: "la pomme de terre", en: "potato", de: "die Kartoffel", lb: "d'Gromper"},
   regle: {fr: "la règle", en: "ruler", de: "das Lineal", lb: "de Lineal"},
   ciseaux: {fr: "les ciseaux", en: "scissors", de: "die Schere", lb: "d'Schéier"},
-  livre: {fr: "le livre", en: "book", de: "das Buch", lb: "d'Buch"}
+  livre: {fr: "le livre", en: "book", de: "das Buch", lb: "d'Buch"},
+  // what the gardener of the island's greenhouse grows (js/habitants_ile.js)
+  tomate: {fr: "la tomate", de: "die Tomate"}
 };
 // </mots>
 const NOMS_LANGUES = {en: "anglais", de: "allemand", lb: "luxembourgeois"};

@@ -143,5 +143,6 @@ function feterChantier(id){
   sfx.victoire();
   const r = $("chantierDessin").getBoundingClientRect();
   jaillir(r.left + r.width / 2, r.top + r.height * .4, {pieces: ["etoile", "etincelle", "etoile_p"], n: 26});
-  return annoncerChantier(`Bravo ! ${majuscule(CHANTIERS[id].nom)} est ${CHANTIERS[id].nom.startsWith("la ") ? "finie" : "fini"} ! ${PROMESSES_CHANTIER[id]}`);
+  const habitant = typeof annonceHabitantIle === "function" ? annonceHabitantIle(id) : "";   // its islander comes (js/habitants_ile.js)
+  return annoncerChantier(`Bravo ! ${majuscule(CHANTIERS[id].nom)} est ${CHANTIERS[id].nom.startsWith("la ") ? "finie" : "fini"} ! ${PROMESSES_CHANTIER[id]}${habitant}`);
 }

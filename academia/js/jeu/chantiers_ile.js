@@ -12,6 +12,8 @@
       s'allume quand on le touche, et toute seule quand le soir tombe sur l'île ; les ailes du moulin tournent, et plus
       vite quand on le touche ; le kiosque joue son air, des notes s'envolent ; la serre et la bibliothèque brillent.
    4. Au retour de l'écran du chantier, l'étape bâtie apparaît sur l'île, et la cheffe lève les bras.
+   5. Devant chaque bâtiment fini, son habitant (js/jeu/habitants_ile.js, HabitantsIle, à qui passent le toucher et
+      l'arrivée du héros) ; la dernière étape bâtie le fait arriver en marchant.
    Rien ne bouge quand l'enfant demande le calme. Dessins : outils/village/scripts/ile_chantiers.py (table :
    js/jeu/chantiers_ile_pieces.js). Chaque terrain vu est noté dans P().histoire (terrain_<id>). */
 const uniteChantier = () => (QUALITE === "leger" ? 2 : 1) / 8;   // world units per pixel of the buildings' drawings
@@ -37,6 +39,7 @@ class ChantiersIle {
     this.terrains.forEach(t => this.maj(t.id));
     this.recoltes = new RecoltesIle(this);   // what the finished buildings have made, in a bubble over them
     this.reserves = new ReservesIle(this);   // the places kept for the companions: touched and reached like a lot (js/jeu/lieux_ile.js)
+    this.habitants = new HabitantsIle(this);   // the finished buildings' islanders, touched and reached like a lot (js/jeu/habitants_ile.js)
     // the lighthouse lights up by itself when the evening falls on the island (js/jeu/histoire_village.js)
     scene.time.addEvent({delay: 1500, loop: true, callback: () => { if (scene.histoire && scene.histoire.voile && !this.allume) this.allumer(0); }});
   }
@@ -74,6 +77,7 @@ class ChantiersIle {
     b.etape = k;
     if (k >= CHANTIER_FINI) this.vivre(id);
     if (neuf) this.feter(id);
+    if (this.habitants) this.habitants.maj(id, neuf);   // finished just now: its islander walks in
   }
   // a new step on the island: sparkles, the building pops, the cheffe raises her arms
   feter(id){
@@ -116,11 +120,12 @@ class ChantiersIle {
       || (this.batiments[t.id] && typeof sousLeDoigt === "function" && sousLeDoigt(this.s, this.batiments[t.id].im, wx, wy))) || null;
   }
   touche(wx, wy){
-    const bulle = this.recoltes.sous(wx, wy), t = bulle ? this.terrain(bulle) : this.terrainSous(wx, wy) || this.reserves.sous(wx, wy), s = this.s;
+    const bulle = this.recoltes.sous(wx, wy), s = this.s;
+    const t = this.habitants.sous(wx, wy) || (bulle ? this.terrain(bulle) : this.terrainSous(wx, wy) || this.reserves.sous(wx, wy));
     this.vise = null;
     if (!t) return false;
     s.marquer(t.devant.x, t.devant.y);
-    (t.reserve ? this.reserves : this).fremir(t);
+    (t.habitant ? this.habitants : t.reserve ? this.reserves : this).fremir(t);
     if (s.case.x === t.devant.x && s.case.y === t.devant.y) { this.ouvrir(t); return true; }
     s.allerVers(t.devant.x, t.devant.y);
     this.vise = t;
@@ -145,6 +150,7 @@ class ChantiersIle {
   // in front of the sign: the building site opens, or the finished building gives its little pleasure
   ouvrir(t){
     const s = this.s;
+    if (t.habitant) return this.habitants.parler(t);
     if (t.reserve) return this.reserves.ouvrir(t);
     if (!CHANTIERS[t.id]) return;
     s.chemin = []; s.pnjVise = null; s.arreter();

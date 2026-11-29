@@ -48,3 +48,7 @@
   #btnConstruire{font-size:22px; padding:6px 16px} #btnConstruire .vignette{height:50px}
 }
 @media (prefers-reduced-motion:reduce){ .chantier-dessin .ailes, .etape-chantier.prochaine{animation:none} }
+/* an islander's question (js/habitants_ile.js): the screen of a thing (style_maison.css) on the island's sky, sea and
+   sand, his building whole (the mill with its turning sails, as on its building site) */
+#chose[data-region="ile"]{background:linear-gradient(180deg, #8FD3F4 0, #CDEFFC 42%, #58BFE6 42%, #46AEDB 54%, #F2D79E 54%, #E9C98A 100%)}
+.chose-dessin .chantier-dessin{width:100%; height:auto}

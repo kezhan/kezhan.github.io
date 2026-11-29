@@ -16,6 +16,13 @@ const LANGUES_HABITANTS = {
   // the Île des Bâtisseurs (js/jeu/carte_ile.js): the cheffe de chantier speaks English, the ferryman Luxembourgish
   cheffe: {langue: "en", nom: "anglais", mots: ["bonjour", "bienvenue", "bonne_chance", "bravo", "merci", "au_revoir"]},
   passeur: {langue: "lb", nom: "luxembourgeois", mots: ["bonjour", "bienvenue", "eau", "bonne_journee", "bonne_chance", "au_revoir"]},
+  // the islanders the finished buildings bring (js/habitants_ile.js): the first word is the hello of their arrival
+  boulanger: {langue: "de", nom: "allemand", mots: ["bonjour", "bonjour_matin", "pain", "bon_appetit", "merci", "au_revoir"]},
+  gardienne: {langue: "en", nom: "anglais", mots: ["bonjour", "bienvenue", "eau", "bonsoir", "bonne_nuit", "au_revoir"]},
+  meunier: {langue: "lb", nom: "luxembourgeois", mots: ["bonjour", "bonjour_matin", "vent", "bonne_journee", "merci", "au_revoir"]},
+  bibliothecaire: {langue: "lb", nom: "luxembourgeois", mots: ["bonjour", "bienvenue", "livre", "bonne_chance", "merci", "au_revoir"]},
+  jardiniere: {langue: "de", nom: "allemand", mots: ["bonjour", "bienvenue", "tomate", "soleil", "merci", "au_revoir"]},
+  musicien: {langue: "en", nom: "anglais", mots: ["bonjour", "bienvenue", "bravo", "bonne_journee", "merci", "au_revoir"]},
   // the residents of the three language houses (js/jeu/carte_maison.js): each greets in the house's language
   marin: {langue: "en", nom: "anglais", mots: ["bienvenue", "bonjour", "bonne_journee", "bonne_chance", "bravo", "merci"]},
   horlogere: {langue: "de", nom: "allemand", mots: ["bienvenue", "bonjour", "bonne_journee", "bonne_chance", "bravo", "merci"]},
