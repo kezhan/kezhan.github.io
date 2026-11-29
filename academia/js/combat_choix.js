@@ -9,8 +9,9 @@ function choisirAttaque(panneau, c, {boss = false, premier = false, brillante = 
     const p = P(), A = attaquesDe(c), nom = nomCompagnon(c), pret = (c.charge || 0) >= COMBO_PLEIN;
     panneau.innerHTML = ""; panneau.classList.remove("cache"); panneau.classList.add("choix");
     let choisi = false, sablier = false;
+    const t0 = Date.now();   // the second touch of a double touch on the text box before it chooses nothing
     const choisir = (action, parole) => {   // the voice reading the buttons stops at once
-      if (choisi) return; choisi = true;
+      if (choisi || (!TEST && Date.now() - t0 < 400)) return; choisi = true;
       sfx.tap(); if (typeof jouerSon === "function") jouerSon("bouton");
       if (parole) dire(parole); else taire();
       fin({action, sablier: action === "combo" && sablier});

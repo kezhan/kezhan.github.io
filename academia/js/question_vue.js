@@ -10,7 +10,8 @@
    4. Une erreur montre la bonne réponse et l'explication, lue à voix haute (les mots étrangers avec leur voix), à côté
       des réponses sur un écran large ; une bonne réponse dit le nom écrit sous l'image (« Hiver ! »), et à une
       question de langue le mot étranger trouvé, par sa voix enregistrée, puis son sens pour la petite (« pig… le
-      cochon ! ») : outils/voix/decoupage.py le refait (mot_reussi).
+      cochon ! ») : outils/voix/decoupage.py le refait (mot_reussi). La question qui suit attend qu'ils aient été
+      dits (6 s au plus) avant d'être lue.
    5. Le minuteur du combo s'arrête quand la page est cachée et repart au retour, la question relue. */
 let erreurAvant = false;   // the potion blinks at the question that follows a mistake
 
@@ -56,6 +57,17 @@ function redire(etapes){
   fileRedit = fin; fin.then(() => { if (fileRedit === fin) fileRedit = null; });
   return v;
 }
+// the line of voices said to its end, 6 s at most, or as soon as nothing is said any more (js/mots_du_jeu.js,
+// voixEnCours: a voice cut by a touch need not tell its own end)
+function apresFile(){
+  if (!fileRedit) return Promise.resolve();
+  let v = null;
+  const calme = new Promise(ok => { v = setInterval(() => { if (!fileRedit || !(typeof voixEnCours === "function" && voixEnCours())) ok(); }, 100); });
+  return Promise.race([fileRedit, wait(6000), calme]).then(() => clearInterval(v));
+}
+// the question's own foreign word not heard in time (js/voix.js, NON_ENTENDU): its reading goes on all the same, the
+// little one hears the rest of her question
+const malgreSilence = p => Promise.resolve(p).then(v => typeof NON_ENTENDU !== "undefined" && v === NON_ENTENDU ? undefined : v);
 // voices one after the other; stops as soon as something else is said (an answer, « J'ai compris », the speaker again).
 // A step that is itself a chain (direMot: the word, then its meaning; direMixte) tells by its result whether it was cut:
 // its own voices are not something else
@@ -63,6 +75,7 @@ async function suiteDeVoix(etapes){
   for (const e of etapes) {
     const r = e(), g = typeof generation !== "undefined" ? generation : 0;
     const v = await r;
+    if (typeof NON_ENTENDU !== "undefined" && v === NON_ENTENDU) return true;   // a recording not heard in time (js/voix.js): what follows it is not said
     if (v === false) return false;
     if (v !== true && typeof generation !== "undefined" && generation !== g) return false;
   }
@@ -106,7 +119,7 @@ function poserQuestion(panneau, q, {titre = "", limite = 0, jokers = true} = {})
     if (limite) {
       const m = el("div", "minuteur", "<i></i>"); haut.append(m);
       if (!TEST) anim = m.firstChild.animate([{transform: "scaleX(1)"}, {transform: "scaleX(0)"}], {duration: limite, fill: "forwards"});
-      lancer();
+      if (anim) anim.pause();   // the time starts with the reading of the question (lire)
     }
     // the picture and the answers: one above the other, side by side on a wide and low screen
     const milieu = el("div", "q-milieu"), vis = dessinVisuel(q); if (vis) milieu.append(vis);
@@ -125,7 +138,7 @@ function poserQuestion(panneau, q, {titre = "", limite = 0, jokers = true} = {})
     corps.append(grille); milieu.append(corps); boite.append(milieu);
     // a language question: the answers wait for the foreign word (they look the same, they just do not answer yet)
     const ouvrir = () => { if (ouvert || fini) return; ouvert = true; grille.classList.remove("attend"); [...grille.children].forEach(x => { x.disabled = false; }); };
-    if (!ouvert) { grille.classList.add("attend"); [...grille.children].forEach(x => { x.disabled = true; }); setTimeout(ouvrir, TEST ? 0 : 2500); }
+    if (!ouvert) { grille.classList.add("attend"); [...grille.children].forEach(x => { x.disabled = true; }); }
 
     if (jokers && !vf && boutons.length >= 3 && p) {
       const joker = (ico, nom, n) => { const b = el("button", "outil", "<b></b>"); b.prepend(iconeDom(ico)); b.title = nom; b.setAttribute("aria-label", nom); b.lastChild.textContent = n; return b; };
@@ -158,9 +171,9 @@ function poserQuestion(panneau, q, {titre = "", limite = 0, jokers = true} = {})
       ecoute.classList.add("parle");
       const etapes = [];
       if (mot) {
-        etapes.push(() => dire(`${mot.mot}, ${mot.mot} !`, mot.lang, {lent: true}), () => ouvrir());   // a comma: the Luxembourgish recordings play word by word
+        etapes.push(() => malgreSilence(dire(`${mot.mot}, ${mot.mot} !`, mot.lang, {lent: true})), () => ouvrir());   // a comma: the Luxembourgish recordings play word by word
         if (mot.avant) etapes.push(() => dire(mot.avant, "fr"));
-        if (mot.dans) etapes.push(() => dire(mot.mot, mot.lang, {lent: true}));
+        if (mot.dans) etapes.push(() => malgreSilence(dire(mot.mot, mot.lang, {lent: true})));
         if (mot.apres) etapes.push(() => dire(mot.apres, "fr"));
       } else etapes.push(() => dire(q.dire || q.question, lang));
       if (q.propose != null) etapes.push(() => dire("C'est ça ?", "fr"));
@@ -175,14 +188,21 @@ function poserQuestion(panneau, q, {titre = "", limite = 0, jokers = true} = {})
     }
     let reecoute = 0;   // the voice asked again (the game journal, js/journal.js)
     ecoute.onclick = () => { reecoute++; son("bouton"); sfx.tap(); ecouter(!!q.oreille || petit); };
-    ecouter(!!q.oreille);
+    // the word found at the question before (the combo's questions in a row), and what waits for it, said to their
+    // end first (apresFile): then the reading, the combo's time, and the answers' 2.5 s at most until they open
+    const lire = () => {
+      if (limite && !fini && !depart && !cachee) lancer();
+      if (!ouvert) setTimeout(ouvrir, TEST ? 0 : 2500);
+      if (!fini && !lecture) ecouter(!!q.oreille);
+    };
+    if (fileRedit) apresFile().then(lire); else lire();
 
     // the page hidden (another app on the tablet): the combo timer waits; back on the page, the question is said again
     function vu(){
       if (fini || !boite.isConnected) return document.removeEventListener("visibilitychange", vu);
       if (document.hidden && !cachee) {
         cachee = true;
-        if (limite) { clearTimeout(chrono); reste -= Date.now() - depart; if (anim) anim.pause(); }
+        if (limite && depart) { clearTimeout(chrono); reste -= Date.now() - depart; if (anim) anim.pause(); }
       } else if (!document.hidden && cachee) { cachee = false; if (limite) lancer(); ecouter(!!q.oreille); }
     }
     document.addEventListener("visibilitychange", vu);

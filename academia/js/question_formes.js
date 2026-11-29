@@ -24,9 +24,11 @@ function poserForme(panneau, q, {titre = ""} = {}){
     ligne.append(ecoute, enonce); haut.append(tete, ligne);
     const corps = el("div", "f-corps");
     boite.append(haut, corps); panneau.append(boite);
-    const parler = () => direMixte(q.dire || q.question, q);
+    // read once the word found at the question before has been said (js/question_vue.js, apresFile), never over it
+    let lu = false;
+    const parler = () => { lu = true; return direMixte(q.dire || q.question, q); };
     ecoute.onclick = () => { son("bouton"); sfx.tap(); parler(); };
-    parler();
+    if (typeof fileRedit !== "undefined" && fileRedit) apresFile().then(() => { if (!fini && !lu) parler(); }); else parler();
 
     const nom = v => (q.legendes && q.legendes[v]) || sansEmoji(v);
     const o = {

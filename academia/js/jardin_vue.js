@@ -213,7 +213,7 @@ async function recolterParcelle(i){
   if (compte) { compte.lang = "de"; $("panierJardin").append(compte); $("bulleJardin").hidden = true; }   // the old message goes: eyes on the fruits
   let volees = 0;
   const reste = () => { for (; volees < r.n; volees++) voler(volees); };   // the voice cut by another one: the rest fly at once
-  const comptage = compte ? nombres.map((m, k) => () => { voler(k); volees = k + 1; compte.textContent = m.mot; return Promise.all([dire(m.mot, "de"), wait(450)]); })
+  const comptage = compte ? nombres.map((m, k) => () => { voler(k); volees = k + 1; compte.textContent = m.mot; return Promise.all([dire(m.mot, "de"), wait(450)]).then(([v]) => v); })
     : [() => { for (let k = 0; k < r.n; k++) setTimeout(() => voler(k), k * 160); volees = r.n; }];
   const nombre = `${r.n} ${r.n > 1 ? c.pluriel : c.nom} !`;
   const bulle = () => {
@@ -223,7 +223,7 @@ async function recolterParcelle(i){
   // German first: the garden is the Montagne de Germania's
   const voix = [...comptage, () => { bulle(); return dire(`Tu as cueilli ${nombre} En allemand :`); }, () => dire(c.de, "de"), () => dire("En anglais :"), () => dire(c.en, "en")];
   if (c.lb && couvertLb(c.lb)) voix.push(() => dire("En luxembourgeois :"), () => dire(c.lb, "lb"));   // its recording, nothing else
-  if (!(await suiteDeVoix(voix))) reste();
+  if (!(await suiteDeVoix(voix)) || volees < r.n) reste();   // cut, or a number not heard (js/voix.js): the rest fly at once
 }
 
 // ---- the basket: the crops, and the companion who eats them

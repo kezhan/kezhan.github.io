@@ -1,7 +1,8 @@
 /* Académia : les astuces du Sage, montrées en vrai et une fois pour toutes. La potion de clarté : à la question qui
    suit une erreur, le Sage la montre (une bulle à son portrait, la potion qui brille) et le dit, quand la question a
    été lue : « Touche la potion : deux mauvaises réponses s'envolent ! ». L'astuce part dès que l'enfant touche la
-   potion (alors elle est apprise) ou répond ; elle revient au plus trois fois. Rien en mode recette (TEST). */
+   potion (alors elle est apprise) ou répond, sans être dite si la question n'avait pas fini d'être lue ; elle revient
+   au plus trois fois. Rien en mode recette (TEST). */
 const ASTUCE_POTION = "Touche la potion : deux mauvaises réponses s'envolent !";
 
 function astucePotion(panneau){
@@ -24,20 +25,27 @@ function astucePotion(panneau){
     bulle.style.bottom = Math.max(12, innerHeight - r.top + 14) + "px";
     bulle.style.setProperty("--queue", (r.left + r.width / 2 - parseFloat(bulle.style.left)) + "px");
   };
+  let veille = null;
   const fermer = () => {
-    if (fini) return; fini = true;
+    if (fini) return; fini = true; clearInterval(veille);
     bulle.remove(); potion.classList.remove("montree");
     removeEventListener("resize", placer);
   };
+  // answered (the right answer turns green, js/question_vue.js), even while the question is read: the tip goes at
+  // once, unsaid (the answer's own voice goes on)
+  const repondue = () => !potion.isConnected || !!panneau.querySelector(".reponse.juste");
+  veille = setInterval(() => { if (repondue()) fermer(); }, 150);
   potion.addEventListener("click", () => { vu.potion = true; sauver(); fermer(); }, {once: true});
   addEventListener("resize", placer);
-  // the panel slides up first; the Sage speaks once the question has been read
+  // the panel slides up first; the Sage speaks once the question has been read (the game's voice, its recordings
+  // too: js/mots_du_jeu.js, voixEnCours)
   setTimeout(() => { if (fini) return; placer(); bulle.hidden = false; potion.classList.add("montree"); }, 400);
+  const parle = () => typeof voixEnCours === "function" ? voixEnCours() : "speechSynthesis" in window && speechSynthesis.speaking;
   (async () => {
     const debut = Date.now();
     await wait(900);
-    while (!fini && Date.now() - debut < 7000 && "speechSynthesis" in window && speechSynthesis.speaking) await wait(200);
-    if (!fini) dire(ASTUCE_POTION);
+    while (!fini && Date.now() - debut < 7000 && parle()) await wait(200);
+    if (!fini && !repondue()) dire(ASTUCE_POTION);
   })();
   return {fermer};
 }

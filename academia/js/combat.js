@@ -54,24 +54,25 @@ async function lancerCombat(regionId, boss, vue0 = null){
     await messageCombat(`✨ Oh ! Une Ombre brillante : ${o.nom} ! ` + (petit ? "Comme elle scintille !" : `Pour la toucher, choisis 💥 ${attaquesDe(c)[1]} !`),
       2000, petit ? 4500 : 6000);
   } else {
-    // a franc colour (js/jeu/ombres_regions.js, couleurOmbre): « … une Ombre bleue approche », then « blau » by its
-    // recording, written in the text box with its meaning in small, one second more. The word waits for the sentence,
-    // and the reading of the attacks for the word, in turn (js/question_vue.js, apresRedit: 6 s at most each); the
-    // word is left out when something else has been said meanwhile (the Sage's tip)
+    // a franc colour (js/jeu/ombres_regions.js, couleurOmbre): « … une Ombre bleue approche », said to its end like
+    // the other messages of the fight (6 s at most, or a touch), then « blau » by its recording, written in the text
+    // box with its meaning in small, one second more; the reading of the attacks waits for the word (apresRedit), and
+    // the Sage's tip waits 3 s at most so that it does not cut it
     const couleur = boss || typeof couleurOmbre !== "function" ? null : couleurOmbre(regionId);
     const intro = boss ? `${region.icone} ${o.nom} apparaît ! C'est le chef de la maison !`
       : `${region.icone} ${region.nom} : une Ombre ${couleur ? couleur.elle + " " : ""}approche, ${o.nom} !`;
-    const voix = dire(intro), dite = generation;
-    if (couleur) { apresRedit(() => voix); apresRedit(() => generation === dite ? dire(couleur.mot, couleur.langue) : null); }
-    await bulle(intro, 1800);
-    if (couleur && !abandon()) await montrerMot(couleur, 1000);
+    await messageCombat(intro, 1800, 6000);   // said to its end before the choice is read (6 s at most, or a touch)
+    if (couleur && !abandon()) {
+      const mot = apresRedit(() => dire(couleur.mot, couleur.langue));
+      await Promise.all([montrerMot(couleur, 1000), Promise.race([mot, wait(3000)])]);
+    }
   }
   if (abandon()) return;
   const astuce = astuceFaiblesse(c, region);   // the region's companion waits in the bag: the Sage whispers it, sometimes
   if (astuce) { await soufflerAstuce(astuce); if (abandon()) return; }
   if (c.charge >= COMBO_PLEIN) {           // the combo charged in an earlier fight is ready at once
     const t = `🌟 ${nomCompagnon(c)} peut lancer ${attaquesDe(c)[2]} !`;
-    dire(t); await bulle(t, 1500);
+    await messageCombat(t, 1500, 5000);    // to its end too, before « L'étoile brille ! »
     if (abandon()) return;
   }
 
