@@ -265,6 +265,28 @@
    "dit": "Bëbee",
    "coupe": true
   },
+  "chrëschtbeemchen": {
+   "forme": "Chrëschtbeemchen",
+   "lod": "CHRESCHTBEEMCHEN1",
+   "lemme": "Chrëschtbeemchen",
+   "categorie": "SUBST+M",
+   "sens": "sapin de Noël",
+   "audio": "assets/audio/lb/chreschtbeemchen1.m4a",
+   "audio_lod": "https://lod.lu/uploads/AAC/chreschtbeemchen1.m4a",
+   "dit": "Chrëschtbeemchen",
+   "coupe": true
+  },
+  "chrëschtdag": {
+   "forme": "Chrëschtdag",
+   "lod": "CHRESCHTDAG1",
+   "lemme": "Chrëschtdag",
+   "categorie": "SUBST+M",
+   "sens": "(jour de) Noël",
+   "audio": "assets/audio/lb/chreschtdag1.m4a",
+   "audio_lod": "https://lod.lu/uploads/AAC/chreschtdag1.m4a",
+   "dit": "Chrëschtdag",
+   "coupe": false
+  },
   "computer": {
    "forme": "Computer",
    "lod": "COMPUTER1",
@@ -828,6 +850,17 @@
    "dit": "Joffer",
    "coupe": true
   },
+  "kaddo": {
+   "forme": "Kaddo",
+   "lod": "KADDO1",
+   "lemme": "Kaddo",
+   "categorie": "SUBST+M",
+   "sens": "cadeau",
+   "audio": "assets/audio/lb/kaddo1.m4a",
+   "audio_lod": "https://lod.lu/uploads/AAC/kaddo1.m4a",
+   "dit": "Kaddo",
+   "coupe": true
+  },
   "kanéngchen": {
    "forme": "Kanéngchen",
    "lod": "KANENGCHEN1",
@@ -881,6 +914,17 @@
    "audio": "assets/audio/lb/kuch1.m4a",
    "audio_lod": "https://lod.lu/uploads/AAC/kuch1.m4a",
    "dit": "Kuch",
+   "coupe": true
+  },
+  "kugel": {
+   "forme": "Kugel",
+   "lod": "KUGEL1",
+   "lemme": "Kugel",
+   "categorie": "SUBST+F",
+   "sens": "boule, balle",
+   "audio": "assets/audio/lb/kugel1.m4a",
+   "audio_lod": "https://lod.lu/uploads/AAC/kugel1.m4a",
+   "dit": "Kugel",
    "coupe": true
   },
   "kéis": {
@@ -1502,6 +1546,17 @@
    "audio": "assets/audio/lb/sonndeg1.m4a",
    "audio_lod": "https://lod.lu/uploads/AAC/sonndeg1.m4a",
    "dit": "Sonndeg",
+   "coupe": true
+  },
+  "stär": {
+   "forme": "Stär",
+   "lod": "STAR1",
+   "lemme": "Stär",
+   "categorie": "SUBST+M",
+   "sens": "étoile, voir des étoiles",
+   "audio": "assets/audio/lb/star1.m4a",
+   "audio_lod": "https://lod.lu/uploads/AAC/star1.m4a",
+   "dit": "Stär",
    "coupe": true
   },
   "tiger": {

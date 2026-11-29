@@ -28,6 +28,7 @@ const AUTOCOLLANTS = {};
  ["chat", "Le chat", "du chat"], ["trefle", "Le trèfle", "du trèfle"], ["cadeau", "Le cadeau", "du cadeau"],
  ["dino", "Le dinosaure", "du dinosaure"], ["hibou", "Le hibou", "du hibou"],
  ["kleeschen", "Le Kleeschen", "du Kleeschen", true],   // the gift of the 6th of December (js/fetes.js): never drawn by a mission
+ ["sapin", "Le sapin de Noël", "du sapin de Noël", true],   // the Christmas tree's gift, from the 25th of December (js/fetes.js)
  ["tresor", "Le trésor", "du trésor", true], ["jumelles", "Les jumelles", "des jumelles", true]   // the three treasures of a place, the five visitors (js/surprises.js)
 ].forEach(([id, titre, nom, fete]) => { AUTOCOLLANTS[id] = {nom, titre, fete: !!fete}; Object.defineProperty(AUTOCOLLANTS[id], "image", {enumerable: true, get: () => srcAutocollant(id)}); });
 // a sticker's name in a language, when it is recorded (js/mots_du_jeu.js: the same key), else null; the languages

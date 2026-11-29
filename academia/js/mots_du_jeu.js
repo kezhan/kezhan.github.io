@@ -79,6 +79,20 @@ const MOTS_DU_JEU = {
   kleeschen: {fr: "saint Nicolas", lb: "Kleeschen"},
   housecker: {fr: "le père Fouettard", lb: "Houseker"},
   boxemannchen: {fr: "le bonhomme en brioche", lb: "Boxemännchen"},
+  // Christmas at the village, from the 20th of December to the 6th of January (js/noel.js): the tree and its sticker
+  // (the same key), its star, its balls named by their colour, the gift, the wishes
+  sapin: {fr: "le sapin de Noël", lb: "de Chrëschtbeemchen"},
+  noel: {fr: "Noël", lb: "Chrëschtdag"},
+  etoile_sapin: {fr: "l'étoile", lb: "de Stär"},
+  boule: {fr: "la boule", lb: "d'Kugel"},
+  cadeau_noel: {fr: "le cadeau", lb: "de Kaddo"},
+  joyeux_noel: {fr: "joyeux Noël", en: "Merry Christmas!", de: "Frohe Weihnachten!", lb: "Schéi Chrëschtdeeg!"},
+  bonne_annee: {fr: "bonne année", en: "Happy new year!", de: "Frohes neues Jahr!", lb: "Vill Gléck am neie Joer!"},
+  rouge: {fr: "rouge", en: "red", de: "rot", lb: "rout"},
+  bleu: {fr: "bleu", en: "blue", de: "blau", lb: "blo"},
+  jaune: {fr: "jaune", en: "yellow", de: "gelb", lb: "giel"},
+  violet: {fr: "violet", en: "purple", de: "lila", lb: "mof"},
+  blanc: {fr: "blanc", en: "white", de: "weiß", lb: "wäiss"},
   // the finds that shine in the grass and the day's visitors (js/surprises_donnees.js)
   renard: {fr: "le renard", en: "fox", de: "der Fuchs", lb: "de Fuuss"},
   grenouille: {fr: "la grenouille", en: "frog", de: "der Frosch", lb: "de Fräsch"},

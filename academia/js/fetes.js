@@ -71,3 +71,66 @@ function donnerCadeauKleeschen(p = P()){
   sauver();
   return {etincelles: n, chaussons: k.chaussons.length};
 }
+
+/* Noël au village, du 20 décembre au 6 janvier (js/jeu/noel_village.js, js/noel.js) : un sapin décoré au bas de la place.
+   1. Du 20 au 24 décembre, une bonne réponse par jour y accroche la boule du jour (P().fetes.noel.boules, la liste des
+      jours), chacune de sa couleur (COULEURS_BOULES, nommée dans une langue par son enregistrement, js/mots_du_jeu.js).
+   2. Du 25 décembre au 6 janvier, le cadeau du sapin, une seule fois par Noël (P().fetes.noel.cadeau, le jour où il a
+      été donné) : des étincelles selon les boules accrochées et l'autocollant du sapin. Le sapin reste jusqu'au 6.
+   Le Noël d'une partie est celui de son année : les jours de janvier comptent pour le Noël de l'année d'avant. */
+const NOEL = {debut: "12-20", veille: "12-24", jour: "12-25", fin: "01-06", base: 10, parBoule: 10, autocollant: "sapin"};
+const JOURS_BOULES = ["12-20", "12-21", "12-22", "12-23", "12-24"];
+const COULEURS_BOULES = ["rouge", "bleu", "jaune", "violet", "blanc"];   // keys of js/mots_du_jeu.js, and the drawings boule_<couleur>
+const dansNoel = j => !!j && (j >= NOEL.debut || j <= NOEL.fin);   // j: « 12-24 »
+const noelIci = () => dansNoel(moisJourFete());
+// the year of this Christmas: « 2026 » from the 20th of December 2026 to the 6th of January 2027
+const anNoel = () => { const d = jourFete(); return d ? String(Number(d.slice(0, 4)) - (d.slice(5) <= NOEL.fin ? 1 : 0)) : ""; };
+
+// this Christmas in the child's game (a later Christmas starts again, empty). A clock set back to an earlier Christmas
+// gets a state that is never saved, its gift already given: the game kept is not lost, and nothing is given twice
+function etatNoel(p = P()){
+  const an = anNoel();
+  if (!p.fetes || typeof p.fetes !== "object" || Array.isArray(p.fetes)) p.fetes = {};
+  const n = p.fetes.noel, valide = !!n && typeof n === "object" && Array.isArray(n.boules) && /^\d{4}$/.test(String(n.an));
+  if (valide && Number(an) < Number(n.an)) return {an, boules: [], cadeau: jourFete(), annonce: jourFete()};
+  if (!valide || n.an !== an) p.fetes.noel = {an, boules: [], cadeau: null};
+  return p.fetes.noel;
+}
+// where Christmas is today: "boules" (20th to 24th), "cadeau" (from the 25th to the 6th of January, the gift not taken
+// yet), "fete" (the gift taken: the tree stays until the 6th), or null. Without a child: the dates alone
+function momentNoel(p = P()){
+  const j = moisJourFete();
+  if (!dansNoel(j)) return null;
+  if (j >= NOEL.debut && j <= NOEL.veille) return "boules";
+  if (!p) return "fete";
+  return etatNoel(p).cadeau ? "fete" : "cadeau";
+}
+// the five balls: {jour: 20..24, cle: « 12-20 », couleur, accrochee, aujourdhui, passe (a day gone by, left empty)}
+function boulesNoel(p = P()){
+  const n = etatNoel(p), j = moisJourFete(), finies = momentNoel(p) !== "boules";
+  return JOURS_BOULES.map((d, i) => ({jour: Number(d.slice(3)), cle: d, couleur: COULEURS_BOULES[i], accrochee: n.boules.includes(d),
+    aujourdhui: d === j, passe: finies || d < j}));
+}
+const bouleDuJour = () => { const i = JOURS_BOULES.indexOf(moisJourFete()); return i < 0 ? null : {cle: JOURS_BOULES[i], couleur: COULEURS_BOULES[i], index: i}; };
+const bouleDuJourAccrochee = (p = P()) => etatNoel(p).boules.includes(moisJourFete());
+// a right answer: today's ball is hung (once a day, from the 20th to the 24th); true when it was just hung
+function accrocherBoule(p = P()){
+  const j = moisJourFete(), n = etatNoel(p);
+  if (momentNoel(p) !== "boules" || n.boules.includes(j)) return false;
+  n.boules.push(j); sauver();
+  if (typeof noterJournal === "function") noterJournal("noel", {boule: j});
+  return true;
+}
+const etincellesNoel = (p = P()) => NOEL.base + NOEL.parBoule * etatNoel(p).boules.length;
+// the tree's gift, once a Christmas: the étincelles and the sticker in the album; null when it cannot be given
+function donnerCadeauNoel(p = P()){
+  if (momentNoel(p) !== "cadeau") return null;
+  const n = etatNoel(p), e = etincellesNoel(p);
+  n.cadeau = jourFete();
+  p.etincelles += e;
+  if (!Array.isArray(p.album.autocollants)) p.album.autocollants = [];
+  p.album.autocollants.push({id: NOEL.autocollant, jour: jourFete(), texte: ""});
+  sauver();
+  if (typeof noterJournal === "function") noterJournal("noel", {cadeau: e, boules: n.boules.length});
+  return {etincelles: e, boules: n.boules.length};
+}

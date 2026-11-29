@@ -54,7 +54,7 @@ async function demarrer(){
 // last one closed as if the child walked away, no choice made), the garden's seeds, then the screen open over the
 // village; every screen of ECRANS (js/outils.js) is here, or has nothing to close (the village, a fight, its end card,
 // the crossing, the home screen; the new Guardian's two screens go back home), as tests/recette_clavier.py checks
-const FERMETURES = [["dialogue", () => { if (!avancerDialogue()) fermerDialogue(); }], ["grainesJardin", () => { $("grainesJardin").hidden = true; }],
+const FERMETURES = [["dialogue", () => { if (!avancerDialogue()) fermerDialogue(); }], ["grainesJardin", () => { $("grainesJardin").hidden = true; }], ["noel", () => fermerNoel()],
   ["jardin", () => fermerJardin()], ["chantier", () => fermerChantier()], ["reserve", () => fermerLieu()], ["coupole", () => fermerCoupole()],
   ["chose", () => fermerChose()], ["plan", () => fermerPlan()], ["kleeschen", () => fermerKleeschen()], ["missions", () => fermerMissions()],
   ["boutique", () => fermerBoutique()], ["parents", () => fermerParents()], ["equipe", () => fermerEquipe()]];

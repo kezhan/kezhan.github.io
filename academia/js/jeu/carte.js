@@ -125,6 +125,7 @@ function construireCarte(){
     {x: 32, y: 14, cle: "marchand", nom: "Le marchand", dir: 0, boutique: true, dit: [() => `${bonjourFr()} ! Touche mon étal : mes jokers et mes accessoires t'attendent.`]}   // his shop: js/marchand.js; his greeting made when said
   ];
   if (typeof habitantsDeFete === "function") pnj.push(...habitantsDeFete());   // the Kleeschen and the Houseker, in December (js/jeu/fetes_village.js)
+  if (typeof lieuxDeFete === "function") lieuxDeFete().forEach(l => lieu(l.type, l.x, l.y, l.w, l.h));   // the Christmas tree, from the 20th of December (js/jeu/noel_village.js)
   pnj.forEach(n => { bloque[n.y][n.x] = true; });
   portes.forEach(p => { bloque[p.y][p.x] = false; });
   // a sign above each house: the subject's icon and name

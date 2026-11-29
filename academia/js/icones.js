@@ -20,6 +20,8 @@ const ICONES = [
   // the bag: the album, the stamp of a mistake repaired, a sticker, and one symbol per companions' element
   "album", "tampon", "autocollant", "element_geometrie", "element_vent", "element_pierre", "element_lumiere",
   "element_strategie", "element_nature",
+  // the ball hung on the Christmas tree (js/noel.js)
+  "boule",
   // the feasts of the calendar: the slipper put out for the Kleeschen, empty and filled (js/kleeschen.js)
   "chausson", "chausson_plein"
 ];
