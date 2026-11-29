@@ -7,7 +7,9 @@
    3. Échecs : un petit échiquier (5 ou 6 cases de côté), ses pièces blanches et noires, les ronds de couleur des
       cases à choisir et l'étoile visée ; chaque pièce est aussi dessinée dans les boutons.
    4. Jour et nuit : le Soleil et la Terre qui tourne, sa moitié dans la nuit, des petits bonshommes posés dessus ;
-      l'arbre, le Soleil haut ou bas, et son ombre. */
+      l'arbre, le Soleil haut ou bas, et son ombre.
+   5. Machines simples : une planche posée sur son point d'appui (un levier, une bascule), un rocher à soulever, des
+      cubes posés dessus, les ronds de couleur où l'on pourrait appuyer. */
 (() => {
   const ENCRE = "#1D1640";
   const COULEURS_RONDS = {"🔴": "#E53935", "🔵": "#1E88E5", "🟡": "#FDD835", "🟣": "#8E24AA", "🟢": "#43A047"};
@@ -194,6 +196,32 @@
     return svgQ("q-ombre", "0 0 250 140", corps, "un arbre et son ombre");
   }
 
+  /* ---- simple machines: a plank lying on its fulcrum; d.appui, d.rocher, the cubes (d.charges [[place, how many]]) and
+     the discs where one could press (d.marques [[disc, place]]) at places 0 to 10 along the plank, from left to right;
+     a small mark on the plank at each place, so that the big one can count them */
+  function levierQ(d){
+    const X = p => 20 + p * 22, sol = 116, pointe = 92, dessus = pointe - 9, a = X(d.appui);
+    let corps = `<rect x="0" y="0" width="260" height="140" rx="14" fill="#DFF1FF"/>`
+      + `<path d="M0,${sol} L260,${sol} L260,126 Q260,140 246,140 L14,140 Q0,140 0,126 Z" fill="#8FD18B"/><path d="M0,${sol} L260,${sol}" stroke="${ENCRE}" stroke-width="3"/>`
+      + `<path d="M${a},${pointe} L${a - 17},${sol} L${a + 17},${sol} Z" fill="#B8A8F0" stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"/>`
+      + `<rect x="${X(0) - 10}" y="${dessus}" width="${X(10) - X(0) + 20}" height="12" rx="3" fill="#C98A5E" stroke="${ENCRE}" stroke-width="3"/>`
+      + Array.from({length: 11}, (_, p) => `<path d="M${X(p)},${dessus + 3.5} L${X(p)},${dessus + 8.5}" stroke="${ENCRE}" stroke-width="2" stroke-linecap="round"/>`).join("");
+    if (d.rocher != null) {
+      const x = X(d.rocher);
+      corps += `<path d="M${x - 19},${dessus} C${x - 22},${dessus - 18} ${x - 8},${dessus - 31} ${x + 5},${dessus - 28} C${x + 19},${dessus - 25} ${x + 23},${dessus - 10} ${x + 19},${dessus} Z" fill="#A7A4B5" stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"/>`
+        + `<path d="M${x - 9},${dessus - 21} C${x - 4},${dessus - 25} ${x + 2},${dessus - 25} ${x + 6},${dessus - 23}" fill="none" stroke="#E3E0EE" stroke-width="3" stroke-linecap="round"/>`;
+    }
+    (d.charges || []).forEach(([p, n]) => {
+      for (let i = 0; i < n; i++) corps += `<rect x="${X(p) - 9}" y="${dessus - 18 * (i + 1)}" width="18" height="18" rx="3" fill="#FFD45C" stroke="${ENCRE}" stroke-width="2.5"/>`;
+    });
+    (d.marques || []).forEach(([m, p]) => {   // a disc on the plank, an arrow above it: « press here? »
+      const x = X(p);
+      corps += `<path d="M${x},${dessus - 40} L${x},${dessus - 23} M${x - 6},${dessus - 29} L${x},${dessus - 22} L${x + 6},${dessus - 29}" fill="none" stroke="${ENCRE}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`
+        + `<circle cx="${x}" cy="${dessus - 10}" r="9" fill="${COULEURS_RONDS[sansSel(m)] || "#fff"}" stroke="${ENCRE}" stroke-width="2.6"/>`;
+    });
+    return svgQ("q-levier", "0 0 260 140", corps, "une planche posée sur son point d'appui");
+  }
+
   /* ---- what js/question_dessin.js asks for */
   // the drawing under the sentence for d.type, or null when the type is not one of these
   function figureQ(d){
@@ -213,6 +241,7 @@
       case "echiquier": return echiquierQ(d);
       case "terre": return terreQ(d);
       case "ombre": return ombreQ(d);
+      case "levier": return levierQ(d);
       default: return null;
     }
   }

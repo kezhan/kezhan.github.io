@@ -74,13 +74,14 @@ function suivreCoupole(){
   if (e) { n.style.left = e[0] + "px"; n.style.top = e[1] + "px"; }
 }
 
-// a question of sciences about the sky (the child's own level for the little ones); right, an étincelle
+// a question of sciences about the sky: day or night up to 5 years, day and night or space from 7 years, else the
+// child's own level; right, an étincelle
 async function exerciceCoupole(){
   if (COUPOLE.occupe) return;
   sfx.tap();
-  const p = P(), ciel = COUPOLE.vue === "terre" ? ["sc_jour_nuit", "sc_espace"] : ["sc_espace", "sc_jour_nuit"];
+  const p = P(), ciel = p.age <= 5 ? ["sc_jour_ou_nuit"] : p.age < 7 ? [] : COUPOLE.vue === "terre" ? ["sc_jour_nuit", "sc_espace"] : ["sc_espace", "sc_jour_nuit"];
   let q = null;
-  if (p.age >= 7) for (const n of ciel) { q = questionPour(n, "rapide"); if (q) break; }
+  for (const n of ciel) { q = unique("sciences", () => questionPour(notionDe(n), "rapide")); if (q) break; }   // the notion itself, never twice in a row
   if (!q) q = tirer("sciences", "rapide");
   if (!q) return annoncerCoupole("Pas de question pour l'instant : reviens dans un moment !");
   COUPOLE.occupe = true;

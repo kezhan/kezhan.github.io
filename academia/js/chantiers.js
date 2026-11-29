@@ -33,8 +33,8 @@ const HEURE_MS = 3600000;
 // three when the child has them: known, of the moment, or a discovery of their age), and the names of its own steps
 const SUJETS_CHANTIER = {
   boulangerie: {matieres: ["maths"]},
-  phare: {matieres: ["sciences"], notions: ["sc_jour_nuit", "sc_ocean", "sc_meteo", "sc_espace"], etapes: {toit: "la lanterne"}},
-  moulin: {matieres: ["sciences"], notions: ["sc_meteo", "sc_eau", "sc_matiere", "sc_alimentation"]},
+  phare: {matieres: ["sciences"], notions: ["sc_jour_nuit", "sc_ocean", "sc_meteo", "sc_espace", "sc_jour_ou_nuit"], etapes: {toit: "la lanterne"}},
+  moulin: {matieres: ["sciences"], notions: ["sc_meteo", "sc_eau", "sc_matiere", "sc_alimentation", "sc_machines", "sc_pousser_rouler"]},
   bibliotheque: {matieres: ["anglais", "allemand", "luxembourgeois"]},
   serre: {matieres: ["sciences"], notions: ["sc_plantes", "sc_vivant", "sc_saisons", "sc_insectes"], etapes: {murs: "la charpente", toit: "le toit de verre"}},
   kiosque: {matieres: ["logique"], notions: ["lo_suites", "lo_suites_nombres", "lo_suites_longues"], etapes: {murs: "les colonnes"}}
@@ -112,7 +112,7 @@ function questionChantier(id){
   const tour = c.tour++, m = l[tour % l.length], age = ageDuJour(p), courante = toutSu(m) ? null : notionCourante(m);
   const siennes = (s.notions || []).map(notionDe).filter(n => n && n.matiere === m && (maitrisee(n) || n === courante || (n.decouverte && ageMin(n) <= age)));
   if (siennes.length && tour % 3 !== 2) {
-    const n = pick(siennes, 1)[0], q = unique(m, () => questionPour(n, "rapide"));
+    const haut = siennes.filter(n => ageMin(n) >= age - 2), n = pick(haut.length ? haut : siennes, 1)[0], q = unique(m, () => questionPour(n, "rapide"));   // of its age first, as in js/maison_chose.js
     if (q) return q;
   }
   return tirer(m, "rapide");

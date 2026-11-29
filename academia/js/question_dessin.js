@@ -7,7 +7,7 @@
    4. La roue des saisons, l'objet à compter montré à part quand d'autres l'entourent (« on compte : 🎈 »), la réponse
       proposée d'un Vrai/Faux fabriqué (« C'est ça ? »), le nom sous une image (q.legendes).
    5. Les figures du grand (js/question_figures.js) : pizzas, tablette, multiplication posée, échiquier et pièces,
-      Terre et Soleil, ombre ; une fraction écrite l'une sur l'autre ; une rangée d'images (« Premier, deuxième »)
+      Terre et Soleil, ombre, levier ; une fraction écrite l'une sur l'autre ; une rangée d'images (« Premier, deuxième »)
       d'un seul tenant, grande même sur un téléphone. */
 const POINTS_DE = {1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9]};
 const PASTILLES = {"🔴": "#E53935", "🟠": "#FB8C00", "🟡": "#FDD835", "🟢": "#43A047", "🔵": "#1E88E5", "🟣": "#8E24AA",

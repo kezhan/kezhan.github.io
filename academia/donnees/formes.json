@@ -246,6 +246,94 @@
   }
  },
  {
+  "id": "F_sc_jour_ou_nuit_01",
+  "matiere": "sciences",
+  "notion": "sc_jour_ou_nuit",
+  "niveau": 2,
+  "mecaniques": [
+   "rapide",
+   "massive"
+  ],
+  "forme": "tri",
+  "question": "C'est pour le jour, ou pour la nuit ?",
+  "dire": "C'est pour le jour, ou pour la nuit ?",
+  "langue": "fr",
+  "explication": "Le jour, on va à l'école, on joue au ballon, on met ses lunettes de soleil. La nuit, on dort dans son lit, et les étoiles brillent.",
+  "reponse": "☀️ Jour : aller à l'école, jouer au ballon, les lunettes de soleil ; 🌙 Nuit : dormir, le lit, l'étoile",
+  "distracteurs": [],
+  "lecture": false,
+  "paniers": [
+   {
+    "nom": "☀️ Jour",
+    "items": [
+     "🏫",
+     "⚽",
+     "🕶️"
+    ]
+   },
+   {
+    "nom": "🌙 Nuit",
+    "items": [
+     "😴",
+     "🛏️",
+     "⭐"
+    ]
+   }
+  ],
+  "legendes": {
+   "🏫": "aller à l'école",
+   "⚽": "jouer au ballon",
+   "🕶️": "les lunettes de soleil",
+   "😴": "dormir",
+   "🛏️": "le lit",
+   "⭐": "l'étoile"
+  }
+ },
+ {
+  "id": "F_sc_pousser_rouler_01",
+  "matiere": "sciences",
+  "notion": "sc_pousser_rouler",
+  "niveau": 2,
+  "mecaniques": [
+   "rapide",
+   "massive"
+  ],
+  "forme": "tri",
+  "question": "Dans l'eau, ça flotte ou ça coule ?",
+  "dire": "Dans l'eau, ça flotte ou ça coule ?",
+  "langue": "fr",
+  "explication": "Le canard, la feuille et la pomme flottent. La clé, le caillou et le boulon coulent au fond.",
+  "reponse": "🛟 Flotte : le canard, la feuille, la pomme ; ⚓ Coule : la clé, le caillou, le boulon",
+  "distracteurs": [],
+  "lecture": false,
+  "paniers": [
+   {
+    "nom": "🛟 Flotte",
+    "items": [
+     "🦆",
+     "🍃",
+     "🍎"
+    ]
+   },
+   {
+    "nom": "⚓ Coule",
+    "items": [
+     "🔑",
+     "🪨",
+     "🔩"
+    ]
+   }
+  ],
+  "legendes": {
+   "🦆": "le canard",
+   "🍃": "la feuille",
+   "🍎": "la pomme",
+   "🔑": "la clé",
+   "🪨": "le caillou",
+   "🔩": "le boulon"
+  }
+ },
+ {
   "id": "F_sc_vivant_01",
   "matiere": "sciences",
   "notion": "sc_vivant",
@@ -1410,6 +1498,46 @@
    "🎁": "le cadeau",
    "📦": "le carton",
    "📕": "le livre"
+  }
+ },
+ {
+  "id": "F_lo_pieces_echecs_01",
+  "matiere": "logique",
+  "notion": "lo_pieces_echecs",
+  "niveau": 2,
+  "mecaniques": [
+   "rapide",
+   "massive"
+  ],
+  "forme": "paires",
+  "question": "Relie chaque pièce blanche à la pièce noire pareille.",
+  "dire": "Relie chaque pièce blanche à la pièce noire pareille.",
+  "langue": "fr",
+  "explication": "Le roi blanc va avec le roi noir, la tour blanche avec la tour noire, le cavalier blanc avec le cavalier noir.",
+  "reponse": "le roi blanc ➜ le roi noir ; la tour blanche ➜ la tour noire ; le cavalier blanc ➜ le cavalier noir",
+  "distracteurs": [],
+  "lecture": false,
+  "paires": [
+   [
+    "♔",
+    "♚"
+   ],
+   [
+    "♖",
+    "♜"
+   ],
+   [
+    "♘",
+    "♞"
+   ]
+  ],
+  "legendes": {
+   "♔": "le roi blanc",
+   "♚": "le roi noir",
+   "♖": "la tour blanche",
+   "♜": "la tour noire",
+   "♘": "le cavalier blanc",
+   "♞": "le cavalier noir"
   }
  },
  {

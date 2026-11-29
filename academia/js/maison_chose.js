@@ -106,7 +106,7 @@ function questionChose(c){
   if (!notionsDe(m).length) return null;
   const siennes = (c.notions || []).map(notionDe).filter(n => n && n.matiere === m && (maitrisee(n) || n === courante || (n.decouverte && ageMin(n) <= age)));
   if (siennes.length && CHOSE.tour++ % 3 !== 2) {
-    const n = pick(siennes, 1)[0], q = unique(m, () => questionPour(n, "rapide"));
+    const haut = siennes.filter(n => ageMin(n) >= age - 2), n = pick(haut.length ? haut : siennes, 1)[0], q = unique(m, () => questionPour(n, "rapide"));   // of its age (the little ones' notions, placed as known, not for the big one), else as before
     if (q) return q;
   }
   return tirer(m, "rapide");

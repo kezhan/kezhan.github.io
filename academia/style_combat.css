@@ -228,7 +228,7 @@
 .q-tablette{width:min(calc(var(--img) * 2.7), 86vw)}
 .q-posee{width:calc(var(--img) * 2.2)}
 .q-echiquier{width:clamp(150px, calc(var(--img) * 3.3), 300px)}
-.q-terre,.q-ombre{width:min(calc(var(--img) * 4.6), 100%); max-width:420px}
+.q-terre,.q-ombre,.q-levier{width:min(calc(var(--img) * 4.6), 100%); max-width:420px}
 /* a fraction written as at school, one above the other: in the sentence, in a button, under a pizza */
 .q-frac{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1; margin:0 .08em}
 .q-frac b{font-weight:700; padding:0 .14em}
@@ -246,7 +246,7 @@
 .question.corrige .visuel.figure .q-figure{max-width:100%}
 .question.corrige .q-pizza, .question.corrige .q-pizza-legende .q-pizza{width:calc(var(--img) * 1.2); height:calc(var(--img) * 1.2)}
 .question.corrige .q-echiquier{width:clamp(120px, calc(var(--img) * 2.4), 220px)}
-.question.corrige .q-terre, .question.corrige .q-ombre{width:min(calc(var(--img) * 3.2), 100%)}
+.question.corrige .q-terre, .question.corrige .q-ombre, .question.corrige .q-levier{width:min(calc(var(--img) * 3.2), 100%)}
 @media (orientation:landscape) and (min-width:700px) and (max-height:820px){
   .question .visuel.rangee .q-rang{font-size:min(var(--img), calc(44vw / (var(--n, 4) * 1.2)))}
   .q-milieu > .visuel.figure{max-width:52%}
