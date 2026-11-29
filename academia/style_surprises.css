@@ -1,0 +1,12 @@
+/* Académia : les trouvailles qui brillent et le visiteur du jour (js/surprises.js). Leur écran est celui d'une chose
+   (style_maison.css), au village sur le ciel et le pré ; leurs cases de l'album sont celles des trouvailles de l'île
+   (style_lieux.css). Sur le plan du village (style_quartiers.css), une étincelle marque le quartier où quelque chose
+   brille aujourd'hui, des pattes celui où passe l'animal du jour. */
+#chose[data-region="village"]{--mur:#BFE6F7; --mur2:#DDF2D2; --plinthe:#5DAE4E; --sol:#86CB68; --sol2:#6FB957}
+.plan-lieu img.plan-brille, .plan-lieu img.plan-visiteur{position:absolute; width:28%; aspect-ratio:auto; border-radius:0; animation:none; height:auto; filter:drop-shadow(0 2px 0 rgba(29,22,64,.3))}
+.plan-lieu img.plan-brille{top:-4%; left:-4%}
+.plan-lieu img.plan-visiteur{bottom:16%; left:-8%; padding:3%; border-radius:50%; background:#FFF; border:2px solid var(--encre); box-sizing:border-box}
+@media (prefers-reduced-motion:no-preference){
+  .plan-lieu img.plan-brille{animation:plan-brille 1.2s ease-in-out infinite}
+  @keyframes plan-brille{0%, 100%{transform:scale(1) rotate(0)} 50%{transform:scale(1.25) rotate(12deg)}}
+}
