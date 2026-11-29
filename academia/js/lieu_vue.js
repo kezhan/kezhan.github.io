@@ -134,6 +134,7 @@ async function boutonLieu(){
   if (!q) return annoncerLieu("Pas de question pour l'instant : reviens dans un moment !");
   RESERVE.occupe = true;
   const panneau = $("panneauReserve"), ecran = $("reserve");
+  const focus = document.activeElement;   // the big button, hidden under the question (style_chantier.css), gets it back
   ecran.classList.add("question");
   try {
     const r = await poserQuestion(panneau, q, {titre: majuscule(LIEUX_RESERVES[id].nom), jokers: false});
@@ -157,6 +158,7 @@ async function boutonLieu(){
     });
   } finally {
     RESERVE.occupe = false; panneau.classList.add("cache"); ecran.classList.remove("question");
+    if (focus && focus.isConnected && (document.activeElement === document.body || panneau.contains(document.activeElement))) focus.focus();
   }
 }
 // a find pops over the place's drawing, then flies away (it stays in its vignette)

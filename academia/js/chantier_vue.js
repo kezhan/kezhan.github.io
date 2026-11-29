@@ -97,6 +97,7 @@ async function construireEtape(){
   if (!q) return annoncerChantier("Pas de question pour l'instant : reviens dans un moment !");
   CHANTIER.occupe = true;
   const panneau = $("panneauChantier"), ecran = $("chantier");
+  const focus = document.activeElement;   // the big button, hidden under the question (style_chantier.css), gets it back
   ecran.classList.add("question");
   try {
     const r = await poserQuestion(panneau, q, {titre: `Construire ${e.nom}`, jokers: false});
@@ -117,6 +118,7 @@ async function construireEtape(){
     });
   } finally {
     CHANTIER.occupe = false; panneau.classList.add("cache"); ecran.classList.remove("question");
+    if (focus && focus.isConnected && (document.activeElement === document.body || panneau.contains(document.activeElement))) focus.focus();
   }
 }
 // the hammers knock, the drawing shakes, dust rises

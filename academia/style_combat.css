@@ -19,6 +19,8 @@
 .etat .pvtxt{grid-column:2; justify-self:end; font:700 14px var(--titre); color:#5d5585}
 .etat.lui{top:12px; left:12px}
 .etat.moi{right:12px; top:calc(var(--scene, 58vh) - 96px); animation-name:glisse-d}
+/* a panel that rises higher (an exercise, a big drawing): the companion's box steps aside, never cut in two by its top */
+#combat:not([data-mode="cote"]):has(> .panneau:not(.cache) .exercice, > .panneau.haute:not(.cache) .visuel.figure) .etat.moi{visibility:hidden}
 @keyframes glisse-g{from{transform:translateX(-120%)}}
 @keyframes glisse-d{from{transform:translateX(120%)}}
 

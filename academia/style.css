@@ -227,7 +227,7 @@ img.dessin-attente{object-position:-10000px 0}
 /* compact screens: a phone, or a phone held sideways (low screen) */
 @media (max-width:560px){
   .heros{grid-template-columns:repeat(4, minmax(0, 92px))} .ages{grid-template-columns:repeat(5, minmax(0, 64px))}
-  .gardien{padding:4px} .gardien #gNom, .gardien .pastille{display:none}   /* the bar keeps the portrait only */
+  .gardien{padding:4px 12px 4px 4px; gap:8px} .gardien #gNom{display:none}   /* the bar keeps the portrait and the étincelles */
   .profils{grid-template-columns:1fr} .profil b{font-size:24px}
   .decor-accueil{height:118px} .coucou{width:84px; height:90px}
   .version{display:none}   /* on a phone, the version is in the grown-ups' corner (Réglages) */

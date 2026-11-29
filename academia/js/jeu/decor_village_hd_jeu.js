@@ -224,7 +224,24 @@ const VILLAGE_HD_JEU = (() => {
     // where it stands when nothing is in the way, its size, and where it goes when the top of the screen hides it:
     // under the sign, or under the house, in front of the door
     const dessous = s ? {x: s.x + dx, y: s.y + h / 2 + 2} : m ? {x: m.x, y: m.y + h / 2 + 3} : null;
-    Object.assign(p, {ideal: {x: p.x, y: p.y}, largeur: w, hauteur: h, dessous});
+    // never over the board of a quarter's path (js/jeu/sorties_village.js): a name that crosses it takes the smaller
+    // move that clears it, sideways on its own side or up over it, never onto its house's door, the door's stars or its
+    // arrow (js/jeu/portes_village.js): the Port d'Albion rises over the board of the beach (sliding would put it on the
+    // meadow where one walks north), the Jardin des Éclats slides off the foot of the school's, the Montagne de
+    // Germania rises over the forest's (sliding would cover its door)
+    const d = m && typeof PORTES_DESSIN !== "undefined" && PORTES_DESSIN[p.region], pt = q => d && VILLAGE_HD.point(`porte_${p.region}_brume`, q, m.x, m.y);
+    const c = pt("centre"), hp = pt("haut"), porte = d && {x: c ? c.x : m.x, haut: hp ? hp.y : m.y + d.y - d.h / 2, bas: (c ? c.y : m.y + d.y) + d.h / 2, w: d.w};
+    const surPorte = q => !!porte && Math.abs(q.x - porte.x) < (w + porte.w) / 2 && q.y + h / 2 > porte.haut - 17 && q.y - h / 2 < porte.bas;
+    const ecarter = q => q && ((r && r.carte && r.carte.sorties) || []).reduce((q, o) => {
+      const bx = (o.panneau.x + .5) * CASE, pied = (o.panneau.y + 1) * CASE, haut = pied - 2.5 * CASE, demi = .875 * CASE + 2;
+      if (!(Math.abs(q.x - bx) < w / 2 + demi && q.y + h / 2 > haut && q.y - h / 2 < pied)) return q;
+      const cote = {x: q.x < bx ? bx - demi - w / 2 : bx + demi + w / 2, y: q.y}, dessus = {x: q.x, y: haut - h / 2 - 1};
+      const l = [cote, dessus].filter(c => !surPorte(c)), loin = c => Math.hypot(c.x - q.x, c.y - q.y);
+      return l.length ? l.reduce((a, b) => loin(a) <= loin(b) ? a : b) : dessus;
+    }, q);
+    const ideal = ecarter({x: p.x, y: p.y});
+    p.setPosition(ideal.x, ideal.y);
+    Object.assign(p, {ideal, largeur: w, hauteur: h, dessous: ecarter(dessous)});
     if (r) r.devoile = null;   // the next devoilerHD looks again
   }
 

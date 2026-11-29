@@ -31,6 +31,7 @@ function dessinerQuartierHD(scene, carte){
   if (scene.textures.exists(cle)) {
     scene.textures.get(cle).setFilter(Phaser.Textures.FilterMode.LINEAR);
     scene.add.image((Z.x - B.x) * CASE, (Z.y - B.y) * CASE, cle).setOrigin(0).setDisplaySize((Z.w + 2 * B.x) * CASE, (Z.h + 2 * B.y) * CASE).setDepth(1);
+    bandesSalle(scene, cle, (Z.x - B.x) * CASE, (Z.y - B.y) * CASE, (Z.w + 2 * B.x) * CASE, (Z.h + 2 * B.y) * CASE);   // js/jeu/interieur_maison.js
   }
   scene.villageHD = rendu;
   if (typeof VILLAGE_HD.herbes === "function" && IMAGES_VILLAGE.every(i => scene.textures.exists(i.cle))) {

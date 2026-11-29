@@ -2,6 +2,9 @@
    paires, trier dans des paniers. Les tuiles reprennent le bouton de réponse (.reponse, style_combat.css). */
 .exercice .f-corps{display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:6px}
 .exercice .f-tuile{min-width:clamp(72px, 16vw, 132px); min-height:clamp(64px, 12vmin, 104px); padding:6px 10px}
+/* a number from 7 to 10 has two dice (js/question_dessin.js): its tile, whose width never follows its content (a
+   number's button, style_combat.css), is made wide enough for both */
+.exercice-ordre .f-tuile:has(.q-de + .q-de){min-width:max(clamp(72px, 16vw, 132px), 108px)}   /* in order only: pairs hide their dice */
 .exercice .f-tuile.choisie{outline:5px solid #7B4DFF; outline-offset:2px; transform:translateY(-3px)}
 .exercice .f-tuile.juste{opacity:1}
 .exercice .f-vignette{display:inline-flex; flex-direction:column; align-items:center; justify-content:center; font:700 18px/1.15 var(--titre); padding:2px 6px}

@@ -128,6 +128,7 @@ async function exerciceChose(){
   if (!q) return annoncerChose("Pas de question pour l'instant : reviens dans un moment !");
   CHOSE.occupe = true;
   const panneau = $("panneauChose"), ecran = $("chose");
+  const focus = document.activeElement;   // the big button, hidden under the question (style_chantier.css), gets it back
   ecran.classList.add("question");
   try {
     const r = await poserQuestion(panneau, q, {titre: majuscule(c.nom), jokers: false});
@@ -148,5 +149,6 @@ async function exerciceChose(){
         : "Bravo ! Tu as déjà gagné mon étincelle aujourd'hui : reviens demain pour la prochaine !"));
   } finally {
     CHOSE.occupe = false; panneau.classList.add("cache"); ecran.classList.remove("question");
+    if (focus && focus.isConnected && (document.activeElement === document.body || panneau.contains(document.activeElement))) focus.focus();
   }
 }

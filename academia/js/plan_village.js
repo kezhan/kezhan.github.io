@@ -22,7 +22,7 @@ function ouvrirPlan(){
   imageReessayee($("planPortrait"), `${DOSSIER_HD}/portraits/sage.png`);
   $("planLieux").replaceChildren(...Object.keys(PLAN_LIEUX).map(id => {
     const Q = QUARTIERS[id], [x, y] = PLAN_LIEUX[id], b = el("button", "plan-lieu" + (vus[id] ? " vu" : ""));
-    b.type = "button"; b.dataset.quartier = id; b.style.left = x + "%"; b.style.top = y + "%";
+    b.type = "button"; b.dataset.quartier = id; b.style.setProperty("--x", x); b.style.setProperty("--y", y);   // placed by style_quartiers.css
     b.setAttribute("aria-label", majuscule(Q.nom));
     const i = document.createElement("img");
     i.alt = ""; i.draggable = false; imageReessayee(i, `${dossierQuartiers()}picto_${id}.png`);

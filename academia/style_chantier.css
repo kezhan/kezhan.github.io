@@ -33,6 +33,11 @@
 #btnConstruire .prix .icone{width:26px; height:26px}
 
 #chantier .panneau{--scene:26vh; z-index:6}
+/* a question up (the screen takes the class « question »: here, in a house's thing, a place, the Kleeschen; the garden
+   and the dome too): the bubble and the big button wait under the panel, never cut by its top edge (as the dome's,
+   style_coupole.css; the button gets its focus back after, js/maison_chose.js and the others), and every one of these
+   screens keeps its alignment (.question, style_combat.css, centres the panel's question only: the title stays put) */
+.ecran.question{text-align:start} .ecran.question .chantier-bas{visibility:hidden}
 
 /* a low screen (a phone held sideways, the father's PC window when it is short): two columns */
 @media (orientation:landscape) and (max-height:560px){

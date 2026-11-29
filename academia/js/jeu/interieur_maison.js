@@ -51,9 +51,26 @@ function dessinerMaisonHD(scene, carte){
   if (scene.textures.exists(cle)) {
     scene.textures.get(cle).setFilter(Phaser.Textures.FilterMode.LINEAR);
     scene.add.image(S.x * CASE, S.y * CASE, cle).setOrigin(0).setDisplaySize(S.w * CASE, S.h * CASE).setDepth(1);
+    bandesSalle(scene, cle, S.x * CASE, S.y * CASE, S.w * CASE, S.h * CASE);
   }
   scene.villageHD = rendu;
   return rendu;
+}
+// above and below a room or a quarter held whole on an upright screen (the view is taller than the grid): bands of the
+// colours of its drawing's very edge rows (their median, a doormat or a flower does not count; half a percent in, the
+// same row in both qualities: a beam stays a beam), as if the wall and the floor went on, never the empty grid's dark
+// nor the game's violet (js/jeu/quartier_village.js too)
+function bandesSalle(scene, cle, x, y, w, h){
+  const t = scene.textures, src = t.get(cle).getSourceImage(), bord = Math.max(1, Math.round(src.height * .005)), loin = 4 * HAUT * CASE;
+  const couleur = ligne => {
+    const l = [...Array(9)].map((_, i) => t.getPixel(Math.floor((i + .5) * src.width / 9), ligne, cle)).filter(Boolean);
+    const med = k => l.map(c => c[k]).sort((a, b) => a - b)[l.length >> 1] || 0;
+    return Phaser.Display.Color.GetColor(med("red"), med("green"), med("blue"));
+  };
+  let haut, bas;
+  try { haut = couleur(bord); bas = couleur(src.height - 1 - bord); } catch (e) { return; }   // a picture the browser will not read back: no bands
+  scene.add.rectangle(x, y, w, loin, haut).setOrigin(0, 1).setDepth(.5);
+  scene.add.rectangle(x, y + h, w, loin, bas).setOrigin(0).setDepth(.5);
 }
 
 class InterieurMaison {
