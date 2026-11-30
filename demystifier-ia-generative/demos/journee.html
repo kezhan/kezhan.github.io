@@ -548,5 +548,245 @@ ECRANS.anonymisation = main => {
   refaire();
 };
 </script>
+<script>window.VISITE = {"titre": "la démo de la journée", "depart": [], "etapes": [{"titre": "Mot suivant", "faire": ["ouvrir #/mot"], "zone": "#corps", "texte": "Premier écran : ce que fait un modèle de langage. Il calcule le mot suivant. Après « Le réassureur a accepté », il envisage « la » à 49 %, « de » à 23 %, « les » à 18 %. Ce sont les vraies probabilités d'un modèle.", "son": "son/visite-journee-1-01b4332e.mp3"}, {"titre": "Un mot peu probable", "faire": ["clic .mot[data-i=\"3\"]"], "zone": "#corps", "texte": "Choisissons un mot peu probable, « l'offre », à 5 %. Le modèle continue, tout aussi sûr de lui. Il ne cherche pas une vérité : il prolonge le texte de la façon la plus probable.", "son": "son/visite-journee-2-e6f6bf84.mp3"}, {"titre": "Chercher dans les traités", "faire": ["ouvrir #/chercher"], "zone": "#gauche", "texte": "Deuxième écran : un assistant qui cherche dans trois traités de réassurance. La question : la priorité du traité incendie 2026. À gauche, ce qu'il a fait : il a appelé un outil de recherche, qui lui a rendu des articles.", "son": "son/visite-journee-3-31dee2c4.mp3"}, {"titre": "La réponse et sa source", "faire": ["clic .citation[data-i=\"0\"]"], "zone": "#doc", "texte": "À droite, sa réponse, avec sa source. La page revérifie la citation, sans modèle : retrouvée mot pour mot. Un clic ouvre le traité, l'extrait surligné. C'est le geste à prendre : ouvrir la source avant de croire la réponse.", "son": "son/visite-journee-4-14a28c2e.mp3"}, {"titre": "Savoir s'abstenir", "faire": ["clic .question[data-q=\"5\"]"], "zone": "#droite", "texte": "Et quand la réponse n'est pas dans les traités ? Le taux de commission n'y figure pas. L'assistant le dit, et s'abstient. Un assistant bien réglé sait dire qu'il ne sait pas.", "son": "son/visite-journee-5-619c155d.mp3"}, {"titre": "Ce qui part vers le modèle", "faire": ["ouvrir #/contexte"], "zone": "#envoye", "texte": "Troisième écran : ce qui part vers le modèle à chaque échange. Au premier échange, la consigne de l'outil, que vous ne voyez pas d'habitude, puis votre question.", "son": "son/visite-journee-6-f594cf7b.mp3"}, {"titre": "Le deuxième échange", "faire": ["clic #tours>[data-id=\"1\"]"], "zone": "#envoye", "texte": "Au deuxième échange, tout repart : la consigne, la première question, la réponse précédente, puis la nouvelle question. Le modèle ne se souvient de rien. C'est l'outil qui lui renvoie la conversation, à chaque fois.", "son": "son/visite-journee-7-6269cce5.mp3"}, {"titre": "Une nouvelle conversation", "faire": ["clic #tours>[data-id=\"2\"]"], "zone": "#envoye", "texte": "Une nouvelle conversation repart de zéro. Ce qui a été dit avant n'existe plus pour le modèle.", "son": "son/visite-journee-8-47640a3d.mp3"}, {"titre": "Sinistres : la demande vague", "faire": ["ouvrir #/sinistres", "clic #niveaux>[data-id=\"vague\"]"], "zone": "#rep", "texte": "Les ateliers par métier. D'abord les sinistres : un rapport d'expertise et des mails. Avec une demande vague, le modèle écrit un résumé en prose. Il se lit bien, mais il est difficile à vérifier.", "son": "son/visite-journee-9-d52e06bf.mp3"}, {"titre": "Sinistres : la demande précise", "faire": ["clic #niveaux>[data-id=\"precis\"]"], "zone": "#rep", "texte": "Avec une demande précise, il rend un tableau : chaque date, chaque montant, avec l'extrait qui le prouve. La page revérifie chaque extrait, sans modèle.", "son": "son/visite-journee-10-27886971.mp3"}, {"titre": "Remonter à la source", "faire": ["clic tr.clic[data-i=\"7\"]"], "zone": "#doc", "texte": "Un clic sur une ligne surligne sa source : l'évaluation totale des dommages, 4 700 000 euros, dans le rapport d'expertise.", "son": "son/visite-journee-11-3e1e5c5b.mp3"}, {"titre": "Ce que le tableau rate", "faire": [], "zone": "#rep tr.clic[data-i=\"11\"]", "texte": "Deux lignes sont marquées introuvables : l'extrait cité n'est pas mot pour mot dans les mails. Et le tableau oublie la part provisoire de Norvane Ré, 2 650 000 euros, dans le dernier mail. C'est au gestionnaire de le voir.", "son": "son/visite-journee-12-23b58dc6.mp3"}, {"titre": "Juridique : l'écart mot à mot", "faire": ["ouvrir #/juridique"], "zone": "#ecart", "texte": "Juridique : deux versions de l'article 9. À gauche, l'écart mot à mot, calculé sans IA. Il voit tous les mots changés, mais pas ce qu'ils changent.", "son": "son/visite-journee-13-360ff40f.mp3"}, {"titre": "Juridique : la lecture du modèle", "faire": ["clic #niveaux>[data-id=\"precis\"]", "clic tr.clic[data-a=\"9.5\"]"], "zone": "#ecart .alinea.choisi", "texte": "Le modèle, lui, lit le sens de chaque écart. À l'alinéa 9.5, il voit le délai passé de 45 à 60 jours. Mais il ne signale pas « intervient » devenu « est effectué », que la demande lui faisait relever. Le juriste vérifie et décide.", "son": "son/visite-journee-14-2d5c09ab.mp3"}, {"titre": "Tarification médicale", "faire": ["ouvrir #/medical", "clic #niveaux>[data-id=\"precis\"]"], "zone": "#rep", "texte": "Tarification médicale, sur un compte rendu fictif : un vrai ne va jamais dans un outil public. Avec une demande précise, le modèle remplit chaque champ, et dit ce qui manque, comme la date de l'épreuve d'effort ou l'HbA1c.", "son": "son/visite-journee-15-e0e4f744.mp3"}, {"titre": "L'incohérence qu'il ne voit pas", "faire": ["clic tr.clic[data-i=\"8\"]"], "zone": "#doc", "texte": "Mais il ne voit pas l'incohérence : un stent dans les antécédents, deux dans la conclusion. Il note deux, présent. La décision reste au médecin conseil.", "son": "son/visite-journee-16-ee7edb23.mp3"}, {"titre": "Anonymiser par règles", "faire": ["ouvrir #/anonymisation"], "zone": "#masque", "texte": "Dernier écran : l'anonymisation par règles. Les numéros, l'IBAN, le mail, les dates sont masqués. Une règle attrape une forme.", "son": "son/visite-journee-17-50cd3ff9.mp3"}, {"titre": "Ce qui reste en clair", "faire": ["clic #dico"], "zone": "#masque", "texte": "On ajoute une liste de prénoms. Mais le nom de famille, l'adresse, et surtout « le seul conducteur d'engins de la carrière » restent en clair. On reconnaît la personne sans son nom.", "son": "son/visite-journee-18-65ece7a7.mp3"}]};</script>
+<script>
+/* La visite guidée d'une démo : une barre en bas de la fenêtre, la voix, la zone dont on parle cerclée.
+ *
+ * Posé dans la démo au build par visites/visites.py, avec window.VISITE = {titre, depart, etapes} lu dans
+ * visites/<demo>.md. Méthode reprise de la compétence visite-guidee d'assurance-360 : la visite joue dans la
+ * démo elle-même, son texte dans la barre du bas, ni caméra ni zoom ; chaque étape fait son geste (un clic, une
+ * saisie), amène sa zone à l'écran, dit son texte.
+ *
+ * Gestes : « ouvrir #/écran », « clic SEL », « choisir SEL VALEUR », « taper SEL TEXTE »,
+ * « remplacer SEL ANCIEN => NOUVEAU ».
+ * Le sélecteur d'un geste s'écrit sans espace (« #reponse>q ») ; celui d'une zone peut en avoir.
+ * La visite s'ouvre par ?visite dans l'adresse, ou par le bouton « Visite guidée ».
+ */
+(function () {
+  const V = window.VISITE;
+  if (!V || !V.etapes || !V.etapes.length) return;
+
+  const css = `
+  .vg-lancer{position:fixed;right:18px;bottom:18px;z-index:9000;display:flex;align-items:center;gap:8px;
+    background:#13264A;color:#fff;border:0;border-radius:999px;padding:10px 16px 10px 12px;cursor:pointer;
+    font:600 14px/1 Inter,'Segoe UI',sans-serif;box-shadow:0 6px 20px rgba(19,38,74,.3)}
+  .vg-lancer:hover{background:#1c3563}
+  .vg-lancer .vg-rond{width:22px;height:22px;border-radius:50%;background:#BA1C3A;display:grid;place-items:center;font-size:10px}
+  .vg-barre{position:fixed;left:0;right:0;bottom:0;z-index:9001;background:#13264A;color:#e9eef6;
+    font:15px/1.5 Inter,'Segoe UI',sans-serif;box-shadow:0 -6px 24px rgba(19,38,74,.25)}
+  .vg-jauge{height:3px;background:rgba(255,255,255,.12)}
+  .vg-jauge i{display:block;height:100%;width:0;background:#BA1C3A;transition:width .4s}
+  .vg-corps{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;padding:12px 18px}
+  .vg-ou{font:800 12px/1.3 Manrope,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9fb3cf;min-width:150px;max-width:210px}
+  .vg-ou b{display:block;color:#fff;font-size:14px;letter-spacing:0;text-transform:none;margin-top:2px}
+  .vg-texte{margin:0;color:#fff}
+  .vg-boutons{display:flex;gap:6px}
+  .vg-boutons button{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;
+    min-width:38px;height:36px;padding:0 10px;cursor:pointer;font:600 14px/1 Inter,'Segoe UI',sans-serif}
+  .vg-boutons button:hover{background:rgba(255,255,255,.2)}
+  .vg-boutons button:disabled{opacity:.35;cursor:default}
+  .vg-boutons .vg-jouer{background:#BA1C3A;border-color:#BA1C3A;min-width:46px}
+  .vg-anneau{position:fixed;z-index:8999;pointer-events:none;border:3px solid #BA1C3A;border-radius:12px;
+    box-shadow:0 0 0 4px rgba(186,28,58,.18);transition:all .35s ease}
+  .vg-debut{display:flex;align-items:center;gap:14px}
+  .vg-debut button{background:#BA1C3A;color:#fff;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;font:700 15px/1 Inter,sans-serif}
+  @media (max-width:760px){.vg-corps{grid-template-columns:1fr}.vg-ou{max-width:none}.vg-texte{font-size:14px}}
+  `;
+  const style = document.createElement("style");
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  const $ = s => document.querySelector(s);
+  const attendre = ms => new Promise(r => setTimeout(r, ms));
+  let i = -1, enCours = false, jeton = 0, son = null, minuteur = null, barre, anneau, zone = null;
+
+  // ---------- les gestes ----------
+  async function geste(g, vite) {
+    const m = g.match(/^(\S+)\s+(\S+)\s*(.*)$/);
+    if (!m) return;
+    const [, verbe, sel, reste] = m;
+    if (verbe === "remplacer") {
+      const [ancien, nouveau] = reste.split("=>").map(s => s.trim());
+      const el = [...document.querySelectorAll(sel)].find(e => e.textContent.includes(ancien));
+      if (el) { el.textContent = el.textContent.replace(ancien, nouveau); el.dispatchEvent(new Event("input", {bubbles: true})); }
+      else console.warn("visite : rien à remplacer", sel, ancien);
+      return;
+    }
+    if (verbe === "ouvrir") {          // un écran de la démo, par son adresse (#/sinistres)
+      if (location.hash !== sel) { location.hash = sel; await attendre(vite ? 150 : 700); }
+      return;
+    }
+    const el = $(sel);
+    if (!el) { console.warn("visite : introuvable", sel); return; }
+    if (verbe === "clic") el.click();
+    else if (verbe === "choisir") { el.value = reste; el.dispatchEvent(new Event("change", {bubbles: true})); }
+    else if (verbe === "taper") {
+      el.value = "";
+      for (const c of reste) { el.value += c; if (!vite) await attendre(45); }
+      el.dispatchEvent(new Event("input", {bubbles: true}));
+    }
+    if (!vite) await attendre(450);
+  }
+
+  // ---------- la zone ----------
+  function hauteurBarre() { return barre ? barre.offsetHeight : 0; }
+  function placerAnneau() {
+    if (!zone || !anneau) return;
+    const r = zone.getBoundingClientRect();
+    Object.assign(anneau.style, {left: r.left - 6 + "px", top: r.top - 6 + "px", width: r.width + 12 + "px", height: r.height + 12 + "px", display: "block"});
+  }
+  function amener(el) {
+    el.scrollIntoView({block: "nearest", inline: "nearest"});   // d'abord dans son volet, s'il défile à part
+    const r = el.getBoundingClientRect();
+    const libre = window.innerHeight - hauteurBarre();
+    const cible = r.height > libre - 40 ? r.top - 20 : r.top - (libre - r.height) / 2;
+    window.scrollBy({top: cible, behavior: "smooth"});
+  }
+  (function suivre() { placerAnneau(); requestAnimationFrame(suivre); })();
+
+  // ---------- la barre ----------
+  function construire() {
+    barre = document.createElement("div");
+    barre.className = "vg-barre";
+    barre.setAttribute("role", "region");
+    barre.setAttribute("aria-label", "Visite guidée");
+    barre.innerHTML = `<div class="vg-jauge"><i></i></div><div class="vg-corps">
+      <div class="vg-ou">Visite guidée<b></b></div>
+      <p class="vg-texte" aria-live="polite"></p>
+      <div class="vg-boutons">
+        <button class="vg-prec" title="Étape précédente">◀</button>
+        <button class="vg-jouer" title="Pause">❚❚</button>
+        <button class="vg-suiv" title="Étape suivante">▶</button>
+        <button class="vg-fermer" title="Fermer la visite">✕</button>
+      </div></div>`;
+    document.body.appendChild(barre);
+    anneau = document.createElement("div");
+    anneau.className = "vg-anneau";
+    anneau.style.display = "none";
+    document.body.appendChild(anneau);
+    barre.querySelector(".vg-prec").onclick = () => aller(i - 1);
+    barre.querySelector(".vg-suiv").onclick = () => aller(i + 1);
+    barre.querySelector(".vg-jouer").onclick = () => basculer();
+    barre.querySelector(".vg-fermer").onclick = fermer;
+  }
+  // une démo à pleine hauteur (main{height:100vh}) se raccourcit de la barre, sinon la barre cache son bas
+  let pleins = [];
+  function marge() {
+    const h = hauteurBarre();
+    document.body.style.paddingBottom = h + 16 + "px";
+    if (!pleins.length)
+      pleins = [...document.querySelectorAll("body > *, body > * > *")]
+        .filter(e => !e.closest(".vg-barre, .vg-anneau") && getComputedStyle(e).position !== "fixed" && Math.abs(e.offsetHeight - window.innerHeight) < 3)
+        .map(e => [e, e.style.height]);
+    pleins.forEach(([e]) => e.style.height = `calc(100vh - ${h}px)`);
+    if (pleins.length) document.body.style.paddingBottom = "";
+  }
+
+  function couper() {
+    clearTimeout(minuteur);
+    if (son) { son.onended = null; son.pause(); son = null; }
+  }
+
+  function dire(e, j) {
+    couper();
+    const suite = () => { if (enCours && j === jeton) minuteur = setTimeout(() => aller(i + 1), 900); };
+    const parTemps = () => { if (enCours && j === jeton) minuteur = setTimeout(() => aller(i + 1), Math.max(4000, e.texte.split(/\s+/).length * 380)); };
+    if (!enCours) return;
+    if (!e.son) return parTemps();
+    son = new Audio(e.son);
+    son.onended = suite;
+    son.play().catch(parTemps);
+  }
+
+  async function aller(k) {
+    if (k < 0 || k >= V.etapes.length) { if (k >= V.etapes.length) { enCours = false; majBoutons(); } return; }
+    const j = ++jeton;
+    couper();
+    // revenir en arrière : on rejoue la démo depuis son départ, sans attendre, jusqu'à l'étape d'avant
+    if (k <= i) {
+      for (const g of V.depart || []) await geste(g, true);
+      for (let n = 0; n < k; n++) for (const g of V.etapes[n].faire || []) await geste(g, true);
+    }
+    i = k;
+    const e = V.etapes[k];
+    barre.querySelector(".vg-ou b").textContent = `${k + 1} / ${V.etapes.length} · ${e.titre}`;
+    barre.querySelector(".vg-texte").textContent = e.texte;
+    barre.querySelector(".vg-jauge i").style.width = (100 * (k + 1) / V.etapes.length) + "%";
+    majBoutons(); marge();
+    for (const g of e.faire || []) { if (j !== jeton) return; await geste(g, false); }
+    zone = e.zone ? $(e.zone) : null;
+    if (zone) amener(zone); else anneau.style.display = "none";
+    await attendre(500);
+    if (j === jeton) dire(e, j);
+  }
+
+  function majBoutons() {
+    barre.querySelector(".vg-prec").disabled = i <= 0;
+    barre.querySelector(".vg-suiv").disabled = i >= V.etapes.length - 1;
+    const b = barre.querySelector(".vg-jouer");
+    b.textContent = enCours ? "❚❚" : "▶";
+    b.title = enCours ? "Pause" : "Lire";
+  }
+  function basculer() {
+    enCours = !enCours;
+    majBoutons();
+    if (enCours) { if (son && !son.ended && son.currentTime > 0) son.play(); else dire(V.etapes[i], jeton); }
+    else { clearTimeout(minuteur); if (son) son.pause(); }
+  }
+
+  // ouverte sur un écran (journee.html?visite#/sinistres), la visite part de l'étape qui ouvre cet écran
+  function debut() {
+    const k = V.etapes.findIndex(e => (e.faire || []).includes("ouvrir " + location.hash));
+    return k < 0 ? 0 : k;
+  }
+
+  async function ouvrir() {
+    lanceur.remove();
+    construire();
+    const k = debut();
+    for (const g of V.depart || []) await geste(g, true);
+    enCours = true;
+    aller(k);
+  }
+  function fermer() {
+    couper(); jeton++; enCours = false;
+    barre.remove(); anneau.remove(); barre = null; zone = null;
+    document.body.style.paddingBottom = "";
+    pleins.forEach(([e, h]) => e.style.height = h); pleins = [];
+    history.replaceState(null, "", location.pathname + location.hash);
+    document.body.appendChild(lanceur);
+  }
+
+  // ---------- l'entrée ----------
+  const lanceur = document.createElement("button");
+  lanceur.className = "vg-lancer";
+  lanceur.innerHTML = `<span class="vg-rond">▶</span>Visite guidée`;
+  lanceur.onclick = ouvrir;
+  // un navigateur piloté (les captures du support, outils/capture_demos.py) ne montre pas le bouton
+  if (!navigator.webdriver) document.body.appendChild(lanceur);
+
+  document.addEventListener("keydown", ev => {
+    if (!barre || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
+    if (ev.key === "ArrowRight") aller(i + 1);
+    else if (ev.key === "ArrowLeft") aller(i - 1);
+    else if (ev.key === " ") { ev.preventDefault(); basculer(); }
+    else if (ev.key === "Escape") fermer();
+  });
+
+  // ?visite : la visite s'ouvre arrêtée sur sa première étape ; le navigateur ne laisse partir la voix qu'après
+  // un clic, donc on attend le premier « Lire ».
+  if (/[?&]visite\b/.test(location.search)) {
+    lanceur.remove();
+    construire();
+    (async () => {
+      const k = debut();
+      for (const g of V.depart || []) await geste(g, true);
+      i = -1; enCours = false;
+      await aller(k);
+      majBoutons();
+    })();
+  }
+})();
+</script>
 </body>
 </html>
