@@ -1,0 +1,78 @@
+/* Les démos d'atelier par métier (atelier.js). Mêmes jetons et mêmes composants que les démos de nlp/site/demos. */
+:root{
+  --navy:#13264A; --crimson:#BA1C3A; --steel:#3B547D; --teal:#1F6F6B; --amber:#92661D;
+  --sand:#E9E4E1; --sand-l:#F7F4F2; --line:#dcd8d4; --ink:#1f2733; --soft:#4a5567; --muted:#78828f;
+  --display:"Manrope","Segoe UI",sans-serif; --sans:"Inter","Segoe UI",Arial,sans-serif;
+  --mono:"JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--sand-l);padding:14px 14px 26px;font-size:14.5px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--navy);color:#fff;border-radius:12px;padding:11px 16px;margin-bottom:12px}
+.top .logo{width:30px;height:30px;border-radius:8px;background:var(--crimson);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:.95rem;flex:none}
+.top .qui{display:flex;align-items:center;gap:10px}
+.top b{font-family:var(--display);font-size:.98rem;display:block;line-height:1.15}
+.top .qui span{font-size:.76rem;color:#a9b7cc}
+.top .vers-demo{margin-left:auto;font-size:.8rem;font-weight:600;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:5px 11px;text-decoration:none}
+.top .vers-demo:hover{background:rgba(255,255,255,.1)}
+.tag{display:inline-flex;align-items:center;font-size:.68rem;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;vertical-align:1px}
+.tag.ok{background:#e8f3f2;color:var(--teal)}
+.tag.ecart{background:#fdf3e2;color:var(--amber)}
+.tag.absent{background:#fbeef1;color:var(--crimson)}
+.grille{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px;align-items:start}
+@media(max-width:900px){.grille{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:12px;align-content:start;min-width:0}
+.carte{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(19,38,74,.05),0 6px 18px rgba(19,38,74,.045);min-width:0}
+.carte h2{font-family:var(--display);font-size:.95rem;margin:0 0 3px;color:var(--navy)}
+.carte .sub{font-size:.8rem;color:var(--muted);margin:0 0 10px}
+button{font:inherit;cursor:pointer}
+.btn{font-size:.8rem;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px;padding:5px 11px}
+.btn:hover{border-color:var(--steel)}
+.btn.plein{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.ligne-btn{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px}
+.onglets{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+.onglets button{font-size:.78rem;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 10px;color:var(--soft)}
+.onglets button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.doc{font-size:.84rem;line-height:1.62;background:var(--sand-l);border:1px solid var(--line);border-radius:9px;padding:13px 15px;max-height:590px;overflow:auto;white-space:pre-wrap}
+.doc .titre{display:block;font-family:var(--display);font-weight:800;color:var(--navy);margin-bottom:6px}
+.doc mark{background:#fde7c2;color:var(--navy);border-radius:3px;padding:0 2px}
+.demande{font-family:var(--mono);font-size:.78rem;line-height:1.55;background:var(--sand-l);border-left:3px solid var(--steel);border-radius:0 9px 9px 0;padding:10px 13px;white-space:pre-wrap;margin:0}
+.revient{font-size:.84rem;background:#fff;border:1px dashed var(--line);border-radius:9px;padding:10px 13px;margin:9px 0 0;white-space:pre-wrap}
+.revient b{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.conseil{font-size:.82rem;color:var(--soft);margin:9px 0 0}
+.tab-grille{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:8px}
+.tab-grille th{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;font-weight:700;padding:4px 7px;border-bottom:2px solid var(--line)}
+.tab-grille td{padding:6px 7px;border-bottom:1px solid var(--sand);vertical-align:top}
+.tab-grille tr.ligne{cursor:pointer}
+.tab-grille tr.ligne:hover td{background:var(--sand-l)}
+.tab-grille tr.choisie td{background:#fdf6e9}
+.tab-grille .champ{font-weight:600;color:var(--navy)}
+.detail{font-size:.83rem;background:#fdf6e9;border:1px solid #f0dfbd;border-radius:9px;padding:9px 12px;margin-top:9px}
+.bilan{font-size:.82rem;color:var(--soft);margin-top:9px}
+.bilan b{color:var(--navy)}
+.vide-note{font-size:.84rem;color:var(--muted);font-style:italic;margin:6px 0 0}
+.copie-ok{font-size:.76rem;color:var(--teal);font-weight:600}
+
+/* la clause : deux versions, alignées alinéa par alinéa */
+.table-clause{width:100%;border-collapse:collapse;font-size:.84rem;table-layout:fixed}
+.table-clause th{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;font-weight:700;padding:4px 8px;border-bottom:2px solid var(--line)}
+.table-clause td{padding:9px 8px;border-bottom:1px solid var(--sand);vertical-align:top;line-height:1.55}
+.table-clause col.n{width:34px}
+.table-clause col.q{width:300px}
+.un-ecart + .un-ecart{border-top:1px solid var(--sand);margin-top:8px;padding-top:8px}
+.nom-ecart{font-size:.8rem;font-weight:600;color:var(--navy);margin-bottom:4px}
+.table-clause .num{font-family:var(--display);font-weight:800;color:var(--steel)}
+del.ecart{background:#fbeef1;color:var(--crimson);text-decoration:line-through;border-radius:3px;padding:0 2px}
+ins.ecart{background:#d5ebe9;color:#0f4b48;text-decoration:none;border-radius:3px;padding:0 2px}
+.choix{display:flex;gap:5px}
+.choix button{flex:1;font-size:.78rem;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 6px;color:var(--navy)}
+.choix button.bon{background:#e8f3f2;border-color:var(--teal);color:var(--teal)}
+.choix button.faux{background:#fbeef1;border-color:var(--crimson);color:var(--crimson)}
+.choix button:disabled{cursor:default}
+.commentaire{font-size:.79rem;color:var(--soft);margin-top:7px;line-height:1.45}
+.deux-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.deux-col{grid-template-columns:minmax(0,1fr)}.table-clause col.q{width:190px}}
+.note{font-size:.76rem;color:var(--muted);margin:12px 4px 0}
+.note b{color:var(--soft)}

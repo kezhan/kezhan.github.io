@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démystifier l'IA générative</title>
+<style>/* Les couleurs et la grammaire des démos de ia-generative-assurance.github.io ; polices du poste, la page marche sans réseau. */
+:root{
+  --navy:#13264A; --crimson:#BA1C3A; --steel:#3B547D; --teal:#1F6F6B; --amber:#92661D;
+  --sand:#E9E4E1; --sand-l:#F7F4F2; --line:#dcd8d4; --ink:#1f2733; --soft:#4a5567; --muted:#6b7583;
+  --sans:"Segoe UI",system-ui,Arial,sans-serif; --mono:Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--sand-l);font-size:14px;display:flex}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+
+.rail{width:186px;flex:none;background:var(--navy);color:#fff;display:flex;flex-direction:column;padding:12px 10px;overflow:auto}
+.rail .marque b{display:block;font-size:.95rem;line-height:1.2}
+.rail .marque span{display:block;font-size:.72rem;color:#a9b7cc;margin-top:3px}
+.rail h6{margin:13px 6px 3px;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:#a9b7cc;font-weight:600}
+.rail a{display:block;color:#dfe6f1;text-decoration:none;padding:6px 8px;border-radius:7px;font-size:.86rem}
+.rail a:hover{background:rgba(255,255,255,.08)}
+.rail a.actif{background:var(--crimson);color:#fff;font-weight:600}
+.rail .pied{margin-top:auto;padding:12px 6px 0;font-size:.7rem;color:#a9b7cc;line-height:1.4}
+
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh;padding:10px 12px;gap:8px}
+.tete{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:none}
+.tete h1{font-size:1.1rem;margin:0;color:var(--navy);margin-right:auto}
+.volets{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.volets.large-droite{grid-template-columns:5fr 7fr}
+.volet{background:#fff;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;min-width:0}
+.volet>header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 11px;border-bottom:1px solid var(--line);flex:none}
+.volet>header h2{font-size:.85rem;margin:0;color:var(--navy);margin-right:auto}
+.volet>.corps{flex:1;min-height:0;overflow:auto;padding:10px 12px}
+.retenir{flex:none;font-size:.82rem;color:var(--soft);padding:0 2px}
+.retenir b{color:var(--crimson)}
+
+.puces{display:flex;gap:4px;flex-wrap:wrap}
+.puce{font-size:.78rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--soft)}
+.puce:hover{border-color:var(--steel)}
+.puce.actif{background:var(--navy);border-color:var(--navy);color:#fff}
+.bouton{font-size:.78rem;padding:4px 10px;border-radius:7px;border:1px solid var(--steel);color:var(--steel);background:#fff;white-space:nowrap}
+.bouton:hover{background:var(--sand-l)}
+
+.document{white-space:pre-wrap;font-size:.84rem;line-height:1.5;margin:0;font-family:var(--sans)}
+mark{background:#ffe9a8;border-radius:3px;padding:0 1px;scroll-margin:60px}
+.prompt{background:var(--sand-l);border-left:3px solid var(--steel);border-radius:6px;padding:7px 10px;font-size:.8rem;line-height:1.45;white-space:pre-wrap;margin:0 0 10px;color:var(--soft)}
+details.prompt summary{cursor:pointer}
+.ligne-demande{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.ligne-demande h3{margin:0}
+.source-ouverte{flex:1.3;border-top:2px solid var(--steel)}
+.source-ouverte[hidden]{display:none}
+.reponse-texte{white-space:pre-wrap;font-size:.84rem;line-height:1.5}
+h3{font-size:.8rem;color:var(--navy);margin:12px 0 5px}
+h3:first-child{margin-top:0}
+.liste{margin:0;padding-left:18px;font-size:.83rem;line-height:1.45}
+.liste li{margin-bottom:3px}
+
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th{position:sticky;top:-10px;background:var(--sand-l);text-align:left;color:var(--soft);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line);z-index:1}
+td{padding:4px 6px;border-bottom:1px solid #eee9e5;vertical-align:top}
+tr.clic{cursor:pointer}
+tr.clic:hover td{background:var(--sand-l)}
+tr.choisi td{background:#fff6dc}
+.etat{display:inline-block;font-size:.7rem;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.etat.vert{background:#e8f3f2;color:var(--teal)}
+.etat.rouge{background:#fbeef1;color:var(--crimson)}
+.etat.ambre{background:#fdf3e2;color:var(--amber)}
+.etat.bleu{background:#e9eef6;color:var(--steel)}
+
+/* Mot suivant */
+.phrase{font-size:1.5rem;line-height:1.35;color:var(--navy);margin:4px 0 14px;font-weight:600}
+.phrase .ajout{color:var(--crimson)}
+.phrase .fin{color:var(--muted);font-weight:400}
+.mot{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;width:100%;padding:5px 8px;border-radius:7px;text-align:left}
+.mot:hover{background:var(--sand-l)}
+.mot b{font-size:1.02rem;color:var(--navy);font-weight:600}
+.mot .barre{height:14px;background:var(--sand);border-radius:7px;overflow:hidden}
+.mot .barre i{display:block;height:100%;background:var(--steel)}
+.mot span{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+
+/* Assistant et contexte */
+.question{display:block;width:100%;text-align:left;padding:6px 9px;border-radius:7px;font-size:.83rem;border:1px solid transparent;line-height:1.3}
+.question:hover{background:var(--sand-l)}
+.question.actif{background:#e9eef6;border-color:var(--steel);color:var(--navy);font-weight:600}
+.etape{border-left:3px solid var(--steel);padding:3px 0 3px 9px;margin-bottom:7px;font-size:.8rem}
+.etape code{font-family:var(--mono);font-size:.78rem;color:var(--navy)}
+.etape .passage{color:var(--soft);display:block;margin-top:1px}
+.citation{display:block;width:100%;text-align:left;font-size:.8rem;padding:6px 8px;border:1px solid var(--line);border-radius:7px;margin-bottom:5px;line-height:1.35}
+.citation:hover{border-color:var(--steel)}
+.message{border-radius:8px;padding:6px 9px;margin-bottom:6px;font-size:.81rem;line-height:1.4;white-space:pre-wrap}
+.message small{display:block;font-size:.68rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.message.system{background:#f1eff0}.message.user{background:#e9eef6}.message.assistant{background:#e8f3f2}
+
+/* Juridique */
+.alinea{margin-bottom:9px;font-size:.84rem;line-height:1.5;padding:3px 5px;border-radius:6px;scroll-margin:40px}
+.alinea.choisi{background:#fff6dc}
+del{background:#fbdde4;color:#8d1730;border-radius:3px;padding:0 1px}
+ins{background:#cfeee2;color:#0e5a3d;text-decoration:none;border-radius:3px;padding:0 1px}
+
+/* Anonymisation, repris de la démo du support */
+textarea{width:100%;height:100%;min-height:150px;border:0;resize:none;font:inherit;font-size:.84rem;line-height:1.5;color:var(--ink);outline:none}
+#regles{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+.regle{display:flex;align-items:center;gap:7px;padding:2px 0;font-size:.8rem}
+.regle .n{margin-left:auto;font-weight:600;color:var(--muted)}
+.regle .n.on{color:var(--teal)}
+.masque{white-space:pre-wrap;font-size:.84rem;line-height:1.65}
+.pii{font-size:.68rem;font-weight:700;border-radius:5px;padding:1px 6px;white-space:nowrap;background:#d5ebe9;color:var(--teal)}
+.pii.dico{background:#f8e7c3;color:var(--amber)}
+.fuite{background:#fbdde4;color:#8d1730;border-radius:3px;padding:0 1px}
+
+@media(max-width:900px){
+  body{flex-direction:column}
+  .rail{width:auto;flex-direction:row;align-items:center;gap:4px;padding:6px 8px}
+  .rail h6,.rail .pied,.rail .marque span{display:none}
+  .rail .marque{margin-right:8px;white-space:nowrap}
+  .rail a{white-space:nowrap;padding:9px 10px}
+  main{height:auto;flex:1}
+  .volets,.volets.large-droite{grid-template-columns:1fr}
+  .volet>.corps{max-height:70vh}
+  .mot{grid-template-columns:100px 1fr 46px}
+  .puce,.bouton{padding:9px 12px}
+  #regles{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<nav class="rail">
+  <div class="marque"><b>Démystifier l'IA générative</b></div>
+  <h6>1 Modèle</h6>
+  <a href="#/mot">Mot suivant</a>
+  <h6>2 Assistant</h6>
+  <a href="#/chercher">Chercher et citer</a>
+  <a href="#/contexte">Contexte</a>
+  <h6>3 Métiers</h6>
+  <a href="#/sinistres">Sinistres</a>
+  <a href="#/juridique">Juridique</a>
+  <a href="#/medical">Tarification médicale</a>
+  <h6>4 Sécurité</h6>
+  <a href="#/anonymisation">Anonymisation</a>
+  <div class="pied" id="mention"></div>
+</nav>
+<main></main>
+<script>window.DEMO_DONNEES = {"reponses": {"date": "2026-11-06", "modele": "gpt-4.1", "mot_suivant": {"Le réassureur a accepté": {"suite": [{"mot": "la", "morceau": "la", "p": 0.4889, "ensuite": {"suite": [{"mot": "cession", "morceau": "cession", "p": 0.9562, "ensuite": {"suite": [{"mot": "de", "morceau": "de", "p": 0.469, "ensuite": {"fin": "risques conformément aux termes du traité signé entre les deux parties."}}, {"mot": "et", "morceau": "et", "p": 0.3653, "ensuite": {"fin": "a confirmé sa prise en charge selon les termes du traité en vigueur."}}, {"mot": "des", "morceau": "des", "p": 0.0635, "ensuite": {"fin": "risques conformément aux termes du traité signé entre les deux parties."}}, {"mot": "du", "morceau": "du", "p": 0.034, "ensuite": {"fin": "risque conformément aux termes du traité, sous réserve du respect des conditions contractuelles."}}]}}, {"mot": "prise", "morceau": "prise", "p": 0.0225, "ensuite": {"suite": [{"mot": "en", "morceau": "en", "p": 0.9996, "ensuite": {"fin": "charge du risque, sous réserve de la conformité des documents et du paiement de la prime."}}, {"mot": "de", "morceau": "de", "p": 0.0003, "ensuite": {"fin": "risque sous réserve du respect des conditions contractuelles et de la fourniture de toutes les informations nécessaires à l’évaluation du dossier."}}, {"mot": "du", "morceau": "du", "p": 0.0, "ensuite": {"fin": "risque sous réserve du respect des conditions générales et particulières du contrat."}}, {"mot": "d'assurance", "morceau": "d", "p": 0.0, "ensuite": {"fin": "et a émis la note de couverture correspondante, officialisant ainsi l'engagement de garantie."}}]}}, {"mot": "proposition", "morceau": "pro", "p": 0.0136, "ensuite": {"suite": [{"mot": "et", "morceau": "et", "p": 0.4424, "ensuite": {"fin": "a transmis la confirmation de couverture au courtier, permettant ainsi la mise en place du contrat."}}, {"mot": "de", "morceau": "de", "p": 0.4419, "ensuite": {"fin": "traitement du sinistre sous réserve de la réception des documents justificatifs nécessaires."}}, {"mot": "du", "morceau": "du", "p": 0.0497, "ensuite": {"fin": "cessionnaire, sous réserve de la réception des documents contractuels nécessaires."}}, {"mot": "d'assurance", "morceau": "d", "p": 0.0307, "ensuite": {"fin": "et a émis la confirmation de couverture auprès de l'assureur cédant."}}]}}, {"mot": "demande", "morceau": "dem", "p": 0.003, "ensuite": {"suite": [{"mot": "de", "morceau": "de", "p": 0.8567, "ensuite": {"fin": "couverture supplémentaire pour le contrat en cours, sous réserve de la validation des conditions techniques et financières."}}, {"mot": "et", "morceau": "et", "p": 0.1134, "ensuite": {"fin": "a transmis la confirmation officielle de couverture au cédant, permettant ainsi la mise en place du contrat."}}, {"mot": "demande", "morceau": "d", "p": 0.0167, "ensuite": {"fin": "de couverture supplémentaire formulée par la compagnie d'assurance."}}, {"mot": "du", "morceau": "du", "p": 0.0112, "ensuite": {"fin": "client, sous réserve de la fourniture de documents complémentaires."}}]}}]}}, {"mot": "de", "morceau": "de", "p": 0.2309, "ensuite": {"suite": [{"mot": "prendre", "morceau": "prendre", "p": 0.5532, "ensuite": {"suite": [{"mot": "en", "morceau": "en", "p": 0.9891, "ensuite": {"fin": "charge une partie du risque souscrit par l'assureur, conformément aux termes du traité de réassurance."}}, {"mot": "une", "morceau": "une", "p": 0.0076, "ensuite": {"fin": "part du risque en échange d'une prime déterminée selon les conditions du traité de réassurance."}}, {"mot": "à", "morceau": "à", "p": 0.0025, "ensuite": {"fin": "charge une partie du risque en échange d'une prime convenue avec l'assureur direct."}}, {"mot": "le", "morceau": "le", "p": 0.0004, "ensuite": {"fin": "risque supplémentaire à condition que la prime soit ajustée en conséquence."}}]}}, {"mot": "couverture", "morceau": "c", "p": 0.4379, "ensuite": {"suite": [{"mot": "des", "morceau": "des", "p": 0.3399, "ensuite": {"fin": "risques liés au contrat sous réserve du respect des conditions générales et particulières convenues entre les parties."}}, {"mot": "pour", "morceau": "pour", "p": 0.2647, "ensuite": {"fin": "les risques liés aux catastrophes naturelles survenus durant la période contractuelle."}}, {"mot": "du", "morceau": "du", "p": 0.0859, "ensuite": {"fin": "risque sous réserve de la réception des documents justificatifs nécessaires."}}, {"mot": "dans", "morceau": "dans", "p": 0.0859, "ensuite": {"fin": "la limite des conditions prévues au contrat, sous réserve de la réception de toutes les informations nécessaires."}}]}}, {"mot": "garantir", "morceau": "gar", "p": 0.0038, "ensuite": {"suite": [{"mot": "les", "morceau": "les", "p": 0.6384, "ensuite": {"fin": "risques liés à la couverture des dommages causés par des événements naturels majeurs."}}, {"mot": "le", "morceau": "le", "p": 0.2349, "ensuite": {"fin": "risque lié à la couverture des pertes financières résultant d'événements imprévus."}}, {"mot": "la", "morceau": "la", "p": 0.0864, "ensuite": {"fin": "responsabilité civile de l’assuré dans la limite des conditions prévues au contrat principal."}}, {"mot": "l'offre", "morceau": "l", "p": 0.0193, "ensuite": {"fin": "de couverture sous réserve de la réception des documents contractuels signés par toutes les parties concernées."}}]}}, {"mot": "fournir", "morceau": "f", "p": 0.0025, "ensuite": {"suite": [{"mot": "une", "morceau": "une", "p": 0.9091, "ensuite": {"fin": "couverture supplémentaire en cas de sinistres majeurs dépassant le seuil initialement prévu dans le contrat."}}, {"mot": "sa", "morceau": "sa", "p": 0.0659, "ensuite": {"fin": "garantie sous réserve du respect des conditions prévues au contrat de réassurance."}}, {"mot": "la", "morceau": "la", "p": 0.0242, "ensuite": {"fin": "couverture demandée sous réserve du respect des conditions générales et particulières du contrat."}}, {"mot": "des", "morceau": "des", "p": 0.0002, "ensuite": {"fin": "garanties supplémentaires afin de couvrir les risques exceptionnels identifiés lors de l'audit annuel."}}]}}]}}, {"mot": "les", "morceau": "les", "p": 0.1799, "ensuite": {"suite": [{"mot": "conditions", "morceau": "conditions", "p": 0.9484, "ensuite": {"suite": [{"mot": "proposées", "morceau": "pro", "p": 0.4768, "ensuite": {"fin": "et a confirmé sa participation au traité pour la période convenue."}}, {"mot": "du", "morceau": "du", "p": 0.17, "ensuite": {"fin": "contrat après avoir examiné attentivement les risques et les garanties proposées."}}, {"mot": "de", "morceau": "de", "p": 0.091, "ensuite": {"fin": "la police d'assurance proposées par l'assureur, permettant ainsi la mise en place du contrat de réassurance."}}, {"mot": "stipulées", "morceau": "stip", "p": 0.043, "ensuite": {"fin": "dans le contrat principal, sous réserve de la réception des documents justificatifs nécessaires."}}]}}, {"mot": "termes", "morceau": "ter", "p": 0.0368, "ensuite": {"suite": [{"mot": "du", "morceau": "du", "p": 0.5427, "ensuite": {"fin": "contrat après avoir examiné attentivement les risques et les garanties proposées par l'assureur cédant."}}, {"mot": "de", "morceau": "de", "p": 0.1996, "ensuite": {"fin": "la police proposée, sous réserve de la réception des documents nécessaires et du paiement de la prime correspondante."}}, {"mot": "proposition", "morceau": "pro", "p": 0.1793, "ensuite": {"fin": "et a confirmé sa participation au programme de réassurance selon les conditions convenues."}}, {"mot": "et", "morceau": "et", "p": 0.0445, "ensuite": {"fin": "va procéder à la signature du contrat dans les prochains jours."}}]}}, {"mot": "risques", "morceau": "ris", "p": 0.0064, "ensuite": {"suite": [{"mot": "et", "morceau": "et", "p": 0.2598, "ensuite": {"fin": "a émis la police de réassurance conformément aux conditions convenues entre les parties."}}, {"mot": "transférés", "morceau": "trans", "p": 0.1786, "ensuite": {"fin": "et s’engage à indemniser l’assureur dans les limites et conditions prévues au contrat de réassurance."}}, {"mot": "assurance", "morceau": "ass", "p": 0.0744, "ensuite": {"fin": "et s’engage à indemniser l’assureur en cas de sinistre selon les termes du traité de réassurance."}}, {"mot": "couverture", "morceau": "c", "p": 0.0657, "ensuite": {"fin": "et s'engage à indemniser l'assureur en cas de sinistre selon les termes du traité de réassurance."}}]}}, {"mot": "modalités", "morceau": "modal", "p": 0.0064, "ensuite": {"suite": [{"mot": "proposées", "morceau": "pro", "p": 0.5165, "ensuite": {"fin": "et a confirmé sa participation au programme selon les conditions convenues."}}, {"mot": "de", "morceau": "de", "p": 0.2617, "ensuite": {"fin": "la police d'assurance, sous réserve de la réception des documents nécessaires et de la validation finale des conditions contractuelles."}}, {"mot": "du", "morceau": "du", "p": 0.1401, "ensuite": {"fin": "contrat proposé, sous réserve de la réception des documents complémentaires requis."}}, {"mot": "et", "morceau": "et", "p": 0.0167, "ensuite": {"fin": "a transmis le contrat signé au courtier pour finalisation de la couverture."}}]}}]}}, {"mot": "l'offre", "morceau": "l", "p": 0.0515, "ensuite": {"suite": [{"mot": "et", "morceau": "et", "p": 0.3887, "ensuite": {"suite": [{"mot": "a", "morceau": "a", "p": 0.5976, "ensuite": {"fin": "commencé à préparer les documents nécessaires pour finaliser l'accord."}}, {"mot": "les", "morceau": "les", "p": 0.0809, "ensuite": {"fin": "conditions du contrat seront finalisées lors de la prochaine réunion prévue la semaine prochaine."}}, {"mot": "son", "morceau": "s", "p": 0.063, "ensuite": {"fin": "engagement a été confirmé par écrit auprès de toutes les parties concernées."}}, {"mot": "le", "morceau": "le", "p": 0.0491, "ensuite": {"fin": "contrat a été signé par les deux parties, officialisant ainsi leur engagement mutuel."}}]}}, {"mot": "de", "morceau": "de", "p": 0.3887, "ensuite": {"suite": [{"mot": "couverture", "morceau": "c", "p": 0.5482, "ensuite": {"fin": "et a transmis la confirmation officielle au courtier, permettant ainsi la mise en place du contrat."}}, {"mot": "réassureur", "morceau": "ré", "p": 0.186, "ensuite": {"fin": "et a transmis la confirmation officielle aux parties concernées pour finaliser l'accord."}}, {"mot": "cession", "morceau": "cession", "p": 0.1449, "ensuite": {"fin": "et a confirmé par écrit la prise en charge du risque selon les conditions convenues entre les parties."}}, {"mot": "traitement", "morceau": "trait", "p": 0.0879, "ensuite": {"fin": "et a transmis la confirmation officielle au courtier en précisant les conditions définitives de la couverture."}}]}}, {"mot": "présentation", "morceau": "prés", "p": 0.0526, "ensuite": {"suite": [{"mot": "et", "morceau": "et", "p": 0.6031, "ensuite": {"fin": "a transmis la confirmation officielle de couverture au courtier concerné."}}, {"mot": "de", "morceau": "de", "p": 0.2239, "ensuite": {"fin": "réassurance soumise par la compagnie, sous réserve de la signature des documents contractuels nécessaires."}}, {"mot": "du", "morceau": "du", "p": 0.0505, "ensuite": {"fin": "risque sous réserve de la réception des documents complémentaires demandés."}}, {"mot": "des", "morceau": "des", "p": 0.0377, "ensuite": {"fin": "documents nécessaires à la finalisation du contrat, sous réserve de la validation des conditions générales."}}]}}, {"mot": "du", "morceau": "du", "p": 0.0319, "ensuite": {"suite": [{"mot": "cession", "morceau": "cession", "p": 0.9718, "ensuite": {"fin": "naire sous réserve de la réception des documents contractuels signés."}}, {"mot": "cedant", "morceau": "ced", "p": 0.0162, "ensuite": {"fin": "et les deux parties ont signé le contrat de réassurance conformément aux termes négociés."}}, {"mot": "preneur", "morceau": "preneur", "p": 0.0018, "ensuite": {"fin": "et a confirmé la couverture selon les termes et conditions convenus dans le contrat de réassurance."}}, {"mot": "cessionnaire", "morceau": "cess", "p": 0.0015, "ensuite": {"fin": "et les deux parties ont signé le contrat de réassurance conformément aux termes négociés."}}]}}]}}]}, "Le médecin conseil a demandé": {"suite": [{"mot": "des", "morceau": "des", "p": 0.6421, "ensuite": {"suite": [{"mot": "examens", "morceau": "exam", "p": 0.9451, "ensuite": {"suite": [{"mot": "complémentaires", "morceau": "compl", "p": 0.9221, "ensuite": {"fin": "afin de mieux évaluer la situation clinique du patient et d'adapter la prise en charge en conséquence."}}, {"mot": "supplémentaires", "morceau": "sup", "p": 0.0586, "ensuite": {"fin": "afin de mieux évaluer la situation médicale du patient et d'adapter la prise en charge en conséquence."}}, {"mot": "afin", "morceau": "afin", "p": 0.0102, "ensuite": {"fin": "d'affiner son diagnostic et d'adapter la prise en charge médicale du patient."}}, {"mot": "pour", "morceau": "pour", "p": 0.0079, "ensuite": {"fin": "mieux évaluer l'état de santé du patient et adapter la prise en charge en fonction des résultats obtenus."}}]}}, {"mot": "informations", "morceau": "in", "p": 0.047, "ensuite": {"suite": [{"mot": "complémentaires", "morceau": "compl", "p": 0.7445, "ensuite": {"fin": "concernant le dossier médical afin de pouvoir statuer sur la prise en charge."}}, {"mot": "supplémentaires", "morceau": "sup", "p": 0.2133, "ensuite": {"fin": "concernant le dossier médical afin de pouvoir statuer sur la prise en charge."}}, {"mot": "conclusion", "morceau": "conc", "p": 0.0371, "ensuite": {"fin": "concernant l'état de santé du patient afin de pouvoir statuer sur la prise en charge et les éventuelles suites à donner au dossier."}}, {"mot": "médecin", "morceau": "m", "p": 0.0039, "ensuite": {"fin": "traitant afin d’évaluer la situation médicale du patient et de statuer sur la prise en charge."}}]}}, {"mot": "documents", "morceau": "documents", "p": 0.005, "ensuite": {"suite": [{"mot": "complémentaires", "morceau": "compl", "p": 0.6507, "ensuite": {"fin": "afin de pouvoir évaluer plus précisément la situation médicale du patient et rendre un avis éclairé sur la demande."}}, {"mot": "supplémentaires", "morceau": "sup", "p": 0.2381, "ensuite": {"fin": "pour compléter l'examen du dossier et rendre son avis définitif."}}, {"mot": "justificatifs", "morceau": "just", "p": 0.0682, "ensuite": {"fin": "concernant l'arrêt de travail afin de pouvoir évaluer la situation et statuer sur la prise en charge."}}, {"mot": "conclusion", "morceau": "conc", "p": 0.0322, "ensuite": {"fin": "que le dossier sera réévalué dès réception des pièces justificatives manquantes."}}]}}, {"mot": "compléments", "morceau": "compl", "p": 0.0011, "ensuite": {"suite": [{"mot": "d'assurance", "morceau": "d", "p": 0.9859, "ensuite": {"fin": "pour évaluer précisément la prise en charge des soins et statuer sur l'indemnisation."}}, {"mot": "conclusions", "morceau": "conc", "p": 0.0036, "ensuite": {"fin": "concernant l'évolution de l'état de santé du patient et la justification des soins prescrits."}}, {"mot": "médicaux", "morceau": "m", "p": 0.0033, "ensuite": {"fin": "afin de pouvoir statuer précisément sur la prise en charge du dossier du patient."}}, {"mot": "pour", "morceau": "pour", "p": 0.0027, "ensuite": {"fin": "pouvoir évaluer précisément la situation médicale et statuer sur la prise en charge du dossier."}}]}}]}}, {"mot": "un", "morceau": "un", "p": 0.3033, "ensuite": {"suite": [{"mot": "examen", "morceau": "ex", "p": 0.2818, "ensuite": {"suite": [{"mot": "complémentaire", "morceau": "compl", "p": 0.9964, "ensuite": {"fin": "afin de mieux évaluer la situation médicale du patient et d'adapter la prise en charge en conséquence."}}, {"mot": "médical", "morceau": "m", "p": 0.0016, "ensuite": {"fin": "afin d’évaluer précisément l’état de santé du patient et d’adapter la prise en charge en conséquence."}}, {"mot": "supplémentaire", "morceau": "sup", "p": 0.0011, "ensuite": {"fin": "afin de mieux évaluer la situation médicale du patient et d'adapter la prise en charge en conséquence."}}, {"mot": "spécialiste", "morceau": "sp", "p": 0.0003, "ensuite": {"fin": "pour approfondir le diagnostic et adapter la prise en charge du patient."}}]}}, {"mot": "avis", "morceau": "avis", "p": 0.2818, "ensuite": {"suite": [{"mot": "spécialiste", "morceau": "sp", "p": 0.5816, "ensuite": {"fin": "afin d’éclairer sa décision sur la prise en charge du dossier du patient."}}, {"mot": "au", "morceau": "au", "p": 0.3527, "ensuite": {"fin": "médecin spécialiste afin d'obtenir une expertise complémentaire sur le dossier du patient."}}, {"mot": "complémentaire", "morceau": "compl", "p": 0.0176, "ensuite": {"fin": "auprès d’un spécialiste afin de mieux évaluer la situation médicale du patient."}}, {"mot": "du", "morceau": "du", "p": 0.0137, "ensuite": {"fin": "médecin traitant afin de mieux évaluer la situation médicale du patient."}}]}}, {"mot": "rapport", "morceau": "rapport", "p": 0.2194, "ensuite": {"suite": [{"mot": "complémentaire", "morceau": "compl", "p": 0.3408, "ensuite": {"fin": "concernant l'évolution de l'état de santé du patient et la justification de la prolongation de l'arrêt de travail."}}, {"mot": "médecin", "morceau": "m", "p": 0.3002, "ensuite": {"fin": "traitant afin d’évaluer la situation médicale du patient et de statuer sur la poursuite de l’arrêt de travail."}}, {"mot": "du rapport", "morceau": "d", "p": 0.1821, "ensuite": {"fin": "du spécialiste afin d’éclairer sa décision concernant la prise en charge du dossier."}}, {"mot": "conclusion", "morceau": "conc", "p": 0.1104, "ensuite": {"fin": "concernant l'état de santé du patient afin d'évaluer la poursuite de l'arrêt de travail."}}]}}, {"mot": "complément", "morceau": "compl", "p": 0.1709, "ensuite": {"suite": [{"mot": "d'assurance", "morceau": "d", "p": 0.9998, "ensuite": {"fin": "pour pouvoir finaliser l'instruction du dossier et garantir une prise en charge optimale des frais de santé."}}, {"mot": "de", "morceau": "de", "p": 0.0001, "ensuite": {"fin": "dossier afin de mieux évaluer la situation médicale du patient."}}, {"mot": "à", "morceau": "à", "p": 0.0, "ensuite": {"fin": "votre dossier médical afin de pouvoir statuer sur votre situation."}}, {"mot": "au", "morceau": "au", "p": 0.0, "ensuite": {"fin": "dossier médical afin de pouvoir statuer sur la prise en charge de la demande."}}]}}]}}, {"mot": "une", "morceau": "une", "p": 0.041, "ensuite": {"suite": [{"mot": "expertise", "morceau": "expert", "p": 0.9594, "ensuite": {"suite": [{"mot": "médecin", "morceau": "m", "p": 0.6869, "ensuite": {"fin": "expert pour évaluer l'état de santé du patient et déterminer l'impact de sa pathologie sur sa capacité de travail."}}, {"mot": "complémentaire", "morceau": "compl", "p": 0.1968, "ensuite": {"fin": "afin de mieux évaluer l’état de santé du patient et d’apporter des éléments supplémentaires au dossier."}}, {"mot": "afin", "morceau": "afin", "p": 0.0724, "ensuite": {"fin": "d’évaluer précisément l’état de santé du patient et de déterminer l’adéquation des soins prescrits."}}, {"mot": "par", "morceau": "par", "p": 0.0126, "ensuite": {"fin": "un spécialiste afin d’évaluer précisément l’état de santé du patient et d’adapter la prise en charge."}}]}}, {"mot": "contre-expertise", "morceau": "contre", "p": 0.0236, "ensuite": {"suite": [{"mot": "afin", "morceau": "afin", "p": 0.5872, "ensuite": {"fin": "d'obtenir un avis complémentaire sur la situation médicale du patient et d'éclairer la décision concernant la prise en charge."}}, {"mot": "qui", "morceau": "qui", "p": 0.1682, "ensuite": {"fin": "sera réalisée par un spécialiste indépendant afin de confirmer ou d’infirmer le diagnostic initial."}}, {"mot": "pour", "morceau": "pour", "p": 0.0795, "ensuite": {"fin": "évaluer plus précisément l’état de santé du patient et déterminer si les conditions médicales justifient le maintien des prestations."}}, {"mot": "par", "morceau": "par", "p": 0.0619, "ensuite": {"fin": "un spécialiste indépendant afin de confirmer le diagnostic initial et d'évaluer l'état de santé du patient."}}]}}, {"mot": "étude", "morceau": "é", "p": 0.0121, "ensuite": {"suite": [{"mot": "complémentaire", "morceau": "compl", "p": 0.498, "ensuite": {"fin": "afin de mieux évaluer la situation médicale du patient et d'adapter la prise en charge en conséquence."}}, {"mot": "sur", "morceau": "sur", "p": 0.1427, "ensuite": {"fin": "l'impact des nouvelles recommandations thérapeutiques sur la prise en charge des patients atteints de maladies chroniques."}}, {"mot": "de", "morceau": "de", "p": 0.0865, "ensuite": {"fin": "faisabilité afin d’évaluer les bénéfices potentiels et les risques associés à la mise en place du nouveau protocole thérapeutique."}}, {"mot": "approfondie", "morceau": "appro", "p": 0.0865, "ensuite": {"fin": "des antécédents médicaux du patient afin de mieux évaluer la situation et d'adapter la prise en charge."}}]}}, {"mot": "consultation", "morceau": "consult", "p": 0.0028, "ensuite": {"suite": [{"mot": "chez", "morceau": "chez", "p": 0.6478, "ensuite": {"fin": "un spécialiste afin d'obtenir un avis complémentaire sur la prise en charge du patient."}}, {"mot": "spécialisée", "morceau": "sp", "p": 0.1445, "ensuite": {"fin": "afin d'obtenir un avis complémentaire sur la prise en charge du patient."}}, {"mot": "avec", "morceau": "avec", "p": 0.1445, "ensuite": {"fin": "un spécialiste afin d'obtenir un avis complémentaire sur le dossier médical du patient."}}, {"mot": "au", "morceau": "au", "p": 0.0222, "ensuite": {"fin": "spécialiste afin d'obtenir un avis complémentaire sur le dossier du patient."}}]}}]}}, {"mot": "à", "morceau": "à", "p": 0.0056, "ensuite": {"suite": [{"mot": "l'assuré", "morceau": "l", "p": 0.9509, "ensuite": {"suite": [{"mot": "de", "morceau": "de", "p": 0.999, "ensuite": {"fin": "fournir des documents médicaux complémentaires afin d'évaluer la situation et de statuer sur la prise en charge."}}, {"mot": "d'assurance", "morceau": "d", "p": 0.001, "ensuite": {"fin": "de lui fournir des documents médicaux complémentaires afin d'évaluer plus précisément son état de santé."}}, {"mot": "que", "morceau": "qu", "p": 0.0, "ensuite": {"fin": "celui-ci fournisse des documents médicaux complémentaires afin d'évaluer précisément sa situation."}}, {"mot": "des", "morceau": "des", "p": 0.0, "ensuite": {"fin": "documents complémentaires afin de mieux évaluer son dossier médical."}}]}}, {"mot": "montrer", "morceau": "mon", "p": 0.0174, "ensuite": {"suite": [{"mot": "les", "morceau": "les", "p": 0.9491, "ensuite": {"fin": "documents médicaux justificatifs lors du prochain rendez-vous."}}, {"mot": "toutes", "morceau": "t", "p": 0.0174, "ensuite": {"fin": "les pièces justificatives nécessaires afin d’évaluer correctement la situation médicale."}}, {"mot": "vos", "morceau": "vos", "p": 0.0135, "ensuite": {"fin": "derniers examens médicaux afin d’évaluer votre situation de santé."}}, {"mot": "mesures", "morceau": "mes", "p": 0.0082, "ensuite": {"fin": "prises et résultats obtenus lors du suivi médical du patient."}}]}}, {"mot": "la", "morceau": "la", "p": 0.0136, "ensuite": {"suite": [{"mot": "patient", "morceau": "pat", "p": 0.9747, "ensuite": {"fin": "de lui fournir les résultats de ses derniers examens médicaux afin d'évaluer l'évolution de son état de santé."}}, {"mot": "patiente", "morceau": "patient", "p": 0.0179, "ensuite": {"fin": "de fournir des examens complémentaires afin d'évaluer plus précisément son état de santé."}}, {"mot": "personne", "morceau": "person", "p": 0.0066, "ensuite": {"fin": "de lui fournir tous les documents médicaux nécessaires afin d'évaluer sa situation et de statuer sur la poursuite de son arrêt de travail."}}, {"mot": "couverture", "morceau": "c", "p": 0.0003, "ensuite": {"fin": "complémentaire de fournir les justificatifs nécessaires pour l'examen du dossier."}}]}}, {"mot": "examen", "morceau": "exam", "p": 0.0024, "ensuite": {"suite": [{"mot": "complémentaire", "morceau": "compl", "p": 0.9805, "ensuite": {"fin": "afin de mieux évaluer la situation médicale du patient et d'adapter la prise en charge en conséquence."}}, {"mot": "médecin", "morceau": "m", "p": 0.0089, "ensuite": {"fin": "traitant afin d'obtenir des informations complémentaires sur l'état de santé du patient."}}, {"mot": "supplémentaire", "morceau": "sup", "p": 0.0031, "ensuite": {"fin": "afin de mieux évaluer la situation médicale du patient avant de rendre son avis définitif."}}, {"mot": "par", "morceau": "par", "p": 0.0031, "ensuite": {"fin": "un spécialiste afin d'obtenir un avis complémentaire sur la situation médicale du patient."}}]}}]}}]}}, "assistant": [{"question": "Quelle est la priorité du traité incendie 2026 ?", "etapes": [{"outil": "chercher", "entree": "priorité traité incendie 2026", "sortie": [{"document": "Traité plein vie 2026", "article": "Article 2. Durée", "texte": "Article 2. Durée\nLe traité prend effet le 1er janvier 2026 et se termine le 31 décembre 2026.", "score": 4.71}, {"document": "Traité incendie 2026", "article": "Article 2. Durée", "texte": "Article 2. Durée\nLe traité prend effet le 1er janvier 2026 et se termine le 31 décembre 2026. Il couvre les sinistres survenus pendant cette période.", "score": 4.14}, {"document": "Traité incendie 2026", "article": "Article 1. Objet", "texte": "Article 1. Objet\nLe présent traité couvre les sinistres incendie, explosion et risques annexes des contrats d'entreprises souscrits par la cédante en France métropolitaine.", "score": 3.9}, {"document": "Traité incendie 2026", "article": "Article 3. Priorité et portée", "texte": "Article 3. Priorité et portée\nLe réassureur intervient, par événement, à hauteur de 8 000 000 € en excédent d'une priorité de 2 000 000 €.", "score": 3.66}]}], "final": {"reponse": "La priorité du traité incendie 2026 est de 2 000 000 € par événement.", "trouve": true, "citations": [{"document": "Traité incendie 2026", "extrait": "Article 3. Priorité et portée\nLe réassureur intervient, par événement, à hauteur de 8 000 000 € en excédent d'une priorité de 2 000 000 €."}]}}, {"question": "Quel traité soumet un risque à l'accord du médecin conseil, et à partir de quelle surprime ?", "etapes": [{"outil": "chercher", "entree": "accord du médecin conseil surprime", "sortie": [{"document": "Traité emprunteur 2026", "article": "Article 7. Sélection médicale", "texte": "Article 7. Sélection médicale\nLa cédante applique le barème de tarification médicale remis par le réassureur. Tout risque dont la surprime dépasse 150 % est soumis à l'accord préalable du médecin conseil du réassureur.", "score": 9.83}, {"document": "Traité incendie 2026", "article": "Article 9. Notification et gestion des sinistres", "texte": "Article 9. Notification et gestion des sinistres\n9.1 La cédante notifie au réassureur tout sinistre dont la charge estimée atteint 50 % de la priorité, dans un délai de 15 jours à compter de la date de survenance du sinistre.\n9.2 La cédante communique au réassureur le rapport d'expertise et toute pièce utile dès réception.\n9.3 La cédante conduit la gestion des sinistres en concertation avec le réassureur pour tout sinistre dépassant la priorité. Le réassureur suit le sort de la cédante dans les règlements qu'elle effectue, à l'exclusion des règlements à titre transactionnel conclus sans son accord préalable.\n9.4 Le défaut de notification dans le délai prévu entraîne la déchéance de la garantie pour le sinistre concerné, sauf cas de force majeure.\n9.5 Tout règlement au titre d'un sinistre est effectué dans les 60 jours suivant la présentation du compte.", "score": 0.88}]}], "final": {"reponse": "Le traité qui soumet un risque à l'accord du médecin conseil est le Traité emprunteur 2026. Selon ce traité, tout risque dont la surprime dépasse 150 % est soumis à l'accord préalable du médecin conseil du réassureur.", "trouve": true, "citations": [{"document": "Traité emprunteur 2026", "extrait": "Tout risque dont la surprime dépasse 150 % est soumis à l'accord préalable du médecin conseil du réassureur."}]}}, {"question": "Dans quel délai faut-il notifier un sinistre, traité par traité ?", "etapes": [{"outil": "chercher", "entree": "délai de notification sinistre", "sortie": [{"document": "Traité plein vie 2026", "article": "Article 7. Notification des sinistres", "texte": "Article 7. Notification des sinistres\nLa cédante notifie au réassureur tout sinistre dans un délai de 60 jours à compter de la date à laquelle elle en a connaissance.", "score": 6.29}, {"document": "Traité emprunteur 2026", "article": "Article 9. Notification des sinistres", "texte": "Article 9. Notification des sinistres\nLa cédante notifie au réassureur tout sinistre dont le capital cédé dépasse 100 000 €, dans un délai de 30 jours à compter de la date à laquelle elle en a connaissance.", "score": 5.43}, {"document": "Traité incendie 2026", "article": "Article 9. Notification et gestion des sinistres", "texte": "Article 9. Notification et gestion des sinistres\n9.1 La cédante notifie au réassureur tout sinistre dont la charge estimée atteint 50 % de la priorité, dans un délai de 15 jours à compter de la date de survenance du sinistre.\n9.2 La cédante communique au réassureur le rapport d'expertise et toute pièce utile dès réception.\n9.3 La cédante conduit la gestion des sinistres en concertation avec le réassureur pour tout sinistre dépassant la priorité. Le réassureur suit le sort de la cédante dans les règlements qu'elle effectue, à l'exclusion des règlements à titre transactionnel conclus sans son accord préalable.\n9.4 Le défaut de notification dans le délai prévu entraîne la déchéance de la garantie pour le sinistre concerné, sauf cas de force majeure.\n9.5 Tout règlement au titre d'un sinistre est effectué dans les 60 jours suivant la présentation du compte.", "score": 4.98}]}], "final": {"reponse": "Voici les délais de notification des sinistres, traité par traité :\n\n- Traité plein vie 2026 : \"La cédante notifie au réassureur tout sinistre dans un délai de 60 jours à compter de la date à laquelle elle en a connaissance.\" (Article 7)\n\n- Traité emprunteur 2026 : \"La cédante notifie au réassureur tout sinistre dont le capital cédé dépasse 100 000 €, dans un délai de 30 jours à compter de la date à laquelle elle en a connaissance.\" (Article 9)\n\n- Traité incendie 2026 : \"La cédante notifie au réassureur tout sinistre dont la charge estimée atteint 50 % de la priorité, dans un délai de 15 jours à compter de la date de survenance du sinistre.\" (Article 9.1)\n\nChaque traité précise le délai et les conditions de notification. Pour toute affirmation, voici les extraits exacts des traités.", "trouve": true, "citations": [{"document": "Traité plein vie 2026", "extrait": "La cédante notifie au réassureur tout sinistre dans un délai de 60 jours à compter de la date à laquelle elle en a connaissance."}, {"document": "Traité emprunteur 2026", "extrait": "La cédante notifie au réassureur tout sinistre dont le capital cédé dépasse 100 000 €, dans un délai de 30 jours à compter de la date à laquelle elle en a connaissance."}, {"document": "Traité incendie 2026", "extrait": "La cédante notifie au réassureur tout sinistre dont la charge estimée atteint 50 % de la priorité, dans un délai de 15 jours à compter de la date de survenance du sinistre."}]}}, {"question": "Pour un sinistre incendie de 7 500 000 €, combien paie le réassureur, et combien reste à la cédante ?", "etapes": [{"outil": "chercher", "entree": "sinistre incendie", "sortie": [{"document": "Traité incendie 2026", "article": "Article 1. Objet", "texte": "Article 1. Objet\nLe présent traité couvre les sinistres incendie, explosion et risques annexes des contrats d'entreprises souscrits par la cédante en France métropolitaine.", "score": 2.45}, {"document": "Traité incendie 2026", "article": "Article 7. Exclusions", "texte": "Article 7. Exclusions\nSont exclus la guerre, les risques nucléaires, les actes de terrorisme et les dommages d'origine cyber sans incendie ni explosion.", "score": 2.45}, {"document": "Traité incendie 2026", "article": "Article 9. Notification et gestion des sinistres", "texte": "Article 9. Notification et gestion des sinistres\n9.1 La cédante notifie au réassureur tout sinistre dont la charge estimée atteint 50 % de la priorité, dans un délai de 15 jours à compter de la date de survenance du sinistre.\n9.2 La cédante communique au réassureur le rapport d'expertise et toute pièce utile dès réception.\n9.3 La cédante conduit la gestion des sinistres en concertation avec le réassureur pour tout sinistre dépassant la priorité. Le réassureur suit le sort de la cédante dans les règlements qu'elle effectue, à l'exclusion des règlements à titre transactionnel conclus sans son accord préalable.\n9.4 Le défaut de notification dans le délai prévu entraîne la déchéance de la garantie pour le sinistre concerné, sauf cas de force majeure.\n9.5 Tout règlement au titre d'un sinistre est effectué dans les 60 jours suivant la présentation du compte.", "score": 2.35}, {"document": "Traité plein vie 2026", "article": "Article 7. Notification des sinistres", "texte": "Article 7. Notification des sinistres\nLa cédante notifie au réassureur tout sinistre dans un délai de 60 jours à compter de la date à laquelle elle en a connaissance.", "score": 2.1}]}, {"outil": "chercher", "entree": "priorité réassureur incendie", "sortie": [{"document": "Traité incendie 2026", "article": "Article 3. Priorité et portée", "texte": "Article 3. Priorité et portée\nLe réassureur intervient, par événement, à hauteur de 8 000 000 € en excédent d'une priorité de 2 000 000 €.", "score": 4.59}, {"document": "Traité incendie 2026", "article": "Article 1. Objet", "texte": "Article 1. Objet\nLe présent traité couvre les sinistres incendie, explosion et risques annexes des contrats d'entreprises souscrits par la cédante en France métropolitaine.", "score": 2.45}, {"document": "Traité incendie 2026", "article": "Article 7. Exclusions", "texte": "Article 7. Exclusions\nSont exclus la guerre, les risques nucléaires, les actes de terrorisme et les dommages d'origine cyber sans incendie ni explosion.", "score": 2.45}, {"document": "Traité incendie 2026", "article": "Article 9. Notification et gestion des sinistres", "texte": "Article 9. Notification et gestion des sinistres\n9.1 La cédante notifie au réassureur tout sinistre dont la charge estimée atteint 50 % de la priorité, dans un délai de 15 jours à compter de la date de survenance du sinistre.\n9.2 La cédante communique au réassureur le rapport d'expertise et toute pièce utile dès réception.\n9.3 La cédante conduit la gestion des sinistres en concertation avec le réassureur pour tout sinistre dépassant la priorité. Le réassureur suit le sort de la cédante dans les règlements qu'elle effectue, à l'exclusion des règlements à titre transactionnel conclus sans son accord préalable.\n9.4 Le défaut de notification dans le délai prévu entraîne la déchéance de la garantie pour le sinistre concerné, sauf cas de force majeure.\n9.5 Tout règlement au titre d'un sinistre est effectué dans les 60 jours suivant la présentation du compte.", "score": 2.38}]}, {"outil": "calculer", "entree": "7500000-2000000", "sortie": "5500000"}], "final": {"reponse": "Pour un sinistre incendie de 7 500 000 €, le réassureur paie 5 500 000 € et la cédante conserve 2 000 000 €. Cela résulte de la clause suivante : « Le réassureur intervient, par événement, à hauteur de 8 000 000 € en excédent d'une priorité de 2 000 000 € » (Traité incendie 2026, Article 3. Priorité et portée).", "trouve": true, "citations": [{"document": "Traité incendie 2026", "extrait": "Le réassureur intervient, par événement, à hauteur de 8 000 000 € en excédent d'une priorité de 2 000 000 €."}]}}, {"question": "Le traité incendie 2026 couvre-t-il une attaque informatique qui provoque un incendie ?", "etapes": [{"outil": "chercher", "entree": "incendie 2026 attaque informatique", "sortie": [{"document": "Traité plein vie 2026", "article": "Article 2. Durée", "texte": "Article 2. Durée\nLe traité prend effet le 1er janvier 2026 et se termine le 31 décembre 2026.", "score": 3.13}, {"document": "Traité incendie 2026", "article": "Article 2. Durée", "texte": "Article 2. Durée\nLe traité prend effet le 1er janvier 2026 et se termine le 31 décembre 2026. Il couvre les sinistres survenus pendant cette période.", "score": 2.8}, {"document": "Traité incendie 2026", "article": "Article 1. Objet", "texte": "Article 1. Objet\nLe présent traité couvre les sinistres incendie, explosion et risques annexes des contrats d'entreprises souscrits par la cédante en France métropolitaine.", "score": 2.45}, {"document": "Traité incendie 2026", "article": "Article 7. Exclusions", "texte": "Article 7. Exclusions\nSont exclus la guerre, les risques nucléaires, les actes de terrorisme et les dommages d'origine cyber sans incendie ni explosion.", "score": 2.45}]}], "final": {"reponse": "Le traité incendie 2026 couvre une attaque informatique qui provoque un incendie. L'exclusion mentionne uniquement : \"les dommages d'origine cyber sans incendie ni explosion\" (Article 7. Exclusions). Ainsi, si l'attaque informatique provoque effectivement un incendie, le sinistre est couvert.", "trouve": true, "citations": [{"document": "Traité incendie 2026", "extrait": "Article 7. Exclusions\nSont exclus la guerre, les risques nucléaires, les actes de terrorisme et les dommages d'origine cyber sans incendie ni explosion."}]}}, {"question": "Quel est le taux de commission du traité incendie 2026 ?", "etapes": [{"outil": "chercher", "entree": "taux de commission traité incendie 2026", "sortie": [{"document": "Traité emprunteur 2026", "article": "Article 5. Commission", "texte": "Article 5. Commission\nLe réassureur verse à la cédante une commission de 28 % des primes cédées.", "score": 4.84}, {"document": "Traité plein vie 2026", "article": "Article 2. Durée", "texte": "Article 2. Durée\nLe traité prend effet le 1er janvier 2026 et se termine le 31 décembre 2026.", "score": 4.71}, {"document": "Traité incendie 2026", "article": "Article 2. Durée", "texte": "Article 2. Durée\nLe traité prend effet le 1er janvier 2026 et se termine le 31 décembre 2026. Il couvre les sinistres survenus pendant cette période.", "score": 4.14}, {"document": "Traité incendie 2026", "article": "Article 1. Objet", "texte": "Article 1. Objet\nLe présent traité couvre les sinistres incendie, explosion et risques annexes des contrats d'entreprises souscrits par la cédante en France métropolitaine.", "score": 3.9}]}], "final": {"reponse": "La base documentaire ne contient pas d'information sur le taux de commission du traité incendie 2026.", "trouve": false, "citations": []}}], "contexte": {"tours": [{"titre": "Premier échange", "envoye": [{"role": "system", "content": "Tu es un assistant de réassurance. Réponds en une phrase."}, {"role": "user", "content": "Extrait du traité incendie 2026, article 3 : Le réassureur intervient, par événement, à hauteur de 8 000 000 € en excédent d'une priorité de 2 000 000 €.\n\nQuelle est la priorité ?"}], "reponse": "La priorité est de 2 000 000 €, c’est le montant que l’assureur doit supporter avant l’intervention du réassureur."}, {"titre": "Deuxième échange", "envoye": [{"role": "system", "content": "Tu es un assistant de réassurance. Réponds en une phrase."}, {"role": "user", "content": "Extrait du traité incendie 2026, article 3 : Le réassureur intervient, par événement, à hauteur de 8 000 000 € en excédent d'une priorité de 2 000 000 €.\n\nQuelle est la priorité ?"}, {"role": "assistant", "content": "La priorité est de 2 000 000 €, c’est le montant que l’assureur doit supporter avant l’intervention du réassureur."}, {"role": "user", "content": "Et sa portée ?"}], "reponse": "La portée de la priorité est que le réassureur n’indemnise l’assureur que pour la part des sinistres dépassant 2 000 000 € par événement, jusqu’à concurrence de 8 000 000 €."}, {"titre": "Nouvelle conversation", "envoye": [{"role": "system", "content": "Tu es un assistant de réassurance. Réponds en une phrase."}, {"role": "user", "content": "Et sa portée ?"}], "reponse": "La portée dépend du contexte, mais généralement elle désigne l’étendue ou l’impact d’une action, d’une règle ou d’un dispositif."}]}, "sinistres": {"vague": "**Résumé du sinistre Cartonnages Lemarchand (Bréville) – Incendie du 14 mars 2026**\n\nLe 14 mars 2026, un incendie s’est déclaré dans l’entrepôt de Cartonnages Lemarchand à Bréville, puis s’est propagé à l’atelier voisin. Le feu, maîtrisé par les pompiers vers 21h15, n’a fait aucun blessé.\n\n**Origine** : L’incendie est parti de la toiture, lors de travaux d’étanchéité réalisés par le sous-traitant Soudure Normande, suite à une projection d’étincelles sur l’isolant. Aucun permis de feu n’avait été signé, contrairement à la procédure interne de l’assuré, et aucune surveillance post-travaux n’a été assurée.\n\n**Responsabilité** : L’expert propose un partage provisoire de responsabilité : 70 % pour Soudure Normande (sous-traitant) et 30 % pour l’assuré, qui a laissé débuter les travaux sans permis de feu. L’assureur de Soudure Normande conteste sa responsabilité, invoquant l’absence de permis de feu.\n\n**Dommages** :  \n- Bâtiments : 1 850 000 €  \n- Matériel et machines : 1 420 000 €  \n- Stocks : 610 000 €  \n- Pertes d’exploitation (12 mois) : 820 000 €  \n- Total : 4 700 000 €  \n- Franchise : 50 000 €  \n- Indemnité estimée : 4 650 000 €  \n\n**Réserves et suites** :  \n- La réserve initiale posée par l’assureur était de 3 200 000 €, portée à 4 650 000 € après expertise.  \n- Un acompte de 1 000 000 € a été versé à l’assuré.  \n- La réassurance Norvane Ré est informée, avec une part provisoire de 2 650 000 € après priorité.  \n- La perte d’exploitation reste à confirmer sur les comptes 2026.  \n- Reprise partielle de l’activité prévue au 1er septembre 2026.  \n- Un recours est engagé contre Soudure Normande, mais son assureur conteste toute responsabilité.\n\n**Points clés** :  \n- Sinistre important, origine liée à des travaux sans permis de feu.  \n- Responsabilité partagée, mais contestée par le sous-traitant.  \n- Indemnité estimée à 4 650 000 €.  \n- Procédure de recours en cours, position de la réassurance en attente.", "precis": {"resume": "Le 14 mars 2026, un incendie a détruit l'entrepôt et l'atelier de Cartonnages Lemarchand à Bréville, causant d'importants dommages. L'origine du sinistre est liée à des travaux de soudure en toiture réalisés sans permis de feu par un sous-traitant, Soudure Normande. La réserve a été portée à 4 650 000 € et un acompte de 1 000 000 € a été versé à l'assuré. Au 30 avril 2026, la responsabilité reste contestée par l'assureur du sous-traitant et le recours est en cours.", "lignes": [{"categorie": "Date", "donnee": "Date du sinistre", "valeur": "14 mars 2026", "source": "rapport_expertise", "extrait": "Date du sinistre : 14 mars 2026"}, {"categorie": "Date", "donnee": "Date du rapport d'expertise", "valeur": "15 avril 2026", "source": "rapport_expertise", "extrait": "Rapport d'expertise du 15 avril 2026"}, {"categorie": "Date", "donnee": "Date de la visite d'expertise", "valeur": "17 mars 2026", "source": "rapport_expertise", "extrait": "Date de notre visite : 17 mars 2026"}, {"categorie": "Date", "donnee": "Date de versement de l'acompte", "valeur": "20 avril 2026", "source": "mails_sinistre", "extrait": "Un acompte de 1 000 000 € a été versé à l'assuré le 20 avril 2026."}, {"categorie": "Montant", "donnee": "Réserve initiale", "valeur": "3 200 000 €", "source": "mails_sinistre", "extrait": "Nous posons une réserve initiale de 3 200 000 €."}, {"categorie": "Montant", "donnee": "Réserve portée", "valeur": "4 650 000 €", "source": "mails_sinistre", "extrait": "Nous portons la réserve à 4 650 000 €."}, {"categorie": "Montant", "donnee": "Acompte versé", "valeur": "1 000 000 €", "source": "mails_sinistre", "extrait": "Un acompte de 1 000 000 € a été versé à l'assuré le 20 avril 2026."}, {"categorie": "Montant", "donnee": "Évaluation totale des dommages", "valeur": "4 700 000 €", "source": "rapport_expertise", "extrait": "Total : 4 700 000 €."}, {"categorie": "Montant", "donnee": "Franchise contractuelle", "valeur": "50 000 €", "source": "rapport_expertise", "extrait": "Franchise contractuelle : 50 000 €."}, {"categorie": "Montant", "donnee": "Indemnité estimée", "valeur": "4 650 000 €", "source": "rapport_expertise", "extrait": "Indemnité estimée : 4 650 000 €."}, {"categorie": "Responsabilité", "donnee": "Partage provisoire", "valeur": "Soudure Normande 70 %, assuré 30 %", "source": "rapport_expertise", "extrait": "Nous proposons, à titre provisoire, un partage de 70 % à la charge de Soudure Normande et de 30 % à la charge de l'assuré."}, {"categorie": "Responsabilité", "donnee": "Position de l'assureur de Soudure Normande", "valeur": "Conteste toute responsabilité", "source": "mails_sinistre", "extrait": "l’assureur conteste toute responsabilité en invoquant justement l’absence de permis de feu."}, {"categorie": "Responsabilité", "donnee": "Position du réassureur", "valeur": "Réserve sa position sur le partage de responsabilité", "source": "mails_sinistre", "extrait": "Nous réservons notre position sur le partage de responsabilité tant que le recours n’a pas abouti."}], "a_verifier": ["Confirmation du montant définitif des pertes d'exploitation (estimation à confirmer sur les comptes de l'exercice 2026).", "Issue du recours contre Soudure Normande et la position finale de son assureur.", "Partage définitif des responsabilités (provisoire à ce stade, contesté par l'assureur du sous-traitant).", "Montant de la réserve (passée de 3 200 000 € à 4 650 000 € entre les premiers mails et le rapport d'expertise).", "Reprise effective de l'activité prévue pour le 1er septembre 2026."]}}, "juridique": {"vague": "Voici une comparaison détaillée des deux versions de l’**Article 9. Notification et gestion des sinistres** :\n\n---\n\n### 1. **Seuil et délai de notification**\n\n- **2025 (9.1) :**\n  - Notification au réassureur si la charge estimée atteint **75 % de la priorité**.\n  - Délai : **30 jours** à compter de la date à laquelle la cédante en a connaissance.\n\n- **2026 (9.1) :**\n  - Notification au réassureur si la charge estimée atteint **50 % de la priorité** (seuil abaissé).\n  - Délai : **15 jours** à compter de la **date de survenance du sinistre** (délai raccourci et point de départ modifié).\n\n**→ 2026 impose une notification plus précoce et pour des sinistres moins importants.**\n\n---\n\n### 2. **Transmission des documents**\n\n- **2025 (9.2) :**\n  - Le réassureur peut demander le rapport d’expertise et toute pièce utile.\n\n- **2026 (9.2) :**\n  - La cédante doit **communiquer d’office** le rapport d’expertise et toute pièce utile **dès réception**.\n\n**→ 2026 renforce l’obligation de transmission proactive des documents.**\n\n---\n\n### 3. **Gestion des sinistres**\n\n- **2025 (9.3) :**\n  - La cédante conduit **seule** la gestion des sinistres.\n  - Le réassureur suit le sort de la cédante dans les règlements, y compris transactionnels.\n\n- **2026 (9.3) :**\n  - La cédante conduit la gestion **en concertation avec le réassureur** pour tout sinistre dépassant la priorité.\n  - Le réassureur suit le sort de la cédante, **sauf pour les règlements transactionnels conclus sans son accord préalable**.\n\n**→ 2026 introduit une gestion partagée pour les gros sinistres et limite les règlements transactionnels sans accord du réassureur.**\n\n---\n\n### 4. **Sanction du défaut de notification**\n\n- **2025 (9.4) :**\n  - Le défaut de notification n’entraîne **pas de déchéance** ; le réassureur peut seulement réclamer réparation du préjudice qu’il établit.\n\n- **2026 (9.4) :**\n  - Le défaut de notification **entraîne la déchéance de la garantie** pour le sinistre concerné, sauf cas de force majeure.\n\n**→ 2026 durcit la sanction : la garantie peut être perdue en cas de retard, sauf force majeure.**\n\n---\n\n### 5. **Délai de règlement**\n\n- **2025 (9.5) :**\n  - Règlement dans les **45 jours** suivant la présentation du compte.\n\n- **2026 (9.5) :**\n  - Règlement dans les **60 jours** suivant la présentation du compte.\n\n**→ 2026 allonge le délai de règlement.**\n\n---\n\n## **Résumé des différences majeures**\n\n- **Seuil de notification abaissé** (50 % vs 75 %), **délai raccourci** (15 jours vs 30 jours), et point de départ modifié (survenance vs connaissance).\n- **Obligation de transmission proactive** des documents (2026).\n- **Gestion concertée** pour les sinistres dépassant la priorité et **restriction sur les règlements transactionnels** (2026).\n- **Sanction plus sévère** en cas de défaut de notification (déchéance vs réparation du préjudice).\n- **Délai de règlement allongé** (60 jours vs 45 jours).\n\n**En synthèse :**  \nLa version 2026 est plus exigeante pour la cédante (notification plus rapide, transmission automatique des documents, gestion partagée, sanction plus lourde en cas de retard) et accorde plus de contrôle au réassureur, tout en lui donnant plus de temps pour régler les sinistres.", "precis": {"ecarts": [{"alinea": "9.1", "version_2025": "La cédante notifie au réassureur tout sinistre dont la charge estimée atteint 75 % de la priorité, dans un délai de 30 jours à compter de la date à laquelle elle en a connaissance.", "version_2026": "La cédante notifie au réassureur tout sinistre dont la charge estimée atteint 50 % de la priorité, dans un délai de 15 jours à compter de la date de survenance du sinistre.", "effet": "Seuil de notification abaissé (de 75% à 50%), délai de notification réduit (de 30 à 15 jours), point de départ du délai modifié (de la connaissance à la survenance). Cela impose à la cédante une vigilance accrue et une notification plus précoce et plus fréquente.", "importance": "forte"}, {"alinea": "9.2", "version_2025": "Le réassureur peut demander communication du rapport d'expertise et de toute pièce utile.", "version_2026": "La cédante communique au réassureur le rapport d'expertise et toute pièce utile dès réception.", "effet": "Obligation proactive de transmission immédiate des documents par la cédante, au lieu d'une transmission sur demande. Augmente la charge administrative de la cédante.", "importance": "moyenne"}, {"alinea": "9.3", "version_2025": "La cédante conduit seule la gestion des sinistres. Le réassureur suit le sort de la cédante dans les règlements qu'elle effectue, y compris à titre transactionnel.", "version_2026": "La cédante conduit la gestion des sinistres en concertation avec le réassureur pour tout sinistre dépassant la priorité. Le réassureur suit le sort de la cédante dans les règlements qu'elle effectue, à l'exclusion des règlements à titre transactionnel conclus sans son accord préalable.", "effet": "La cédante perd l'autonomie de gestion pour les sinistres dépassant la priorité (concertation obligatoire). Les règlements transactionnels nécessitent l'accord préalable du réassureur pour être suivis. Réduction de la liberté de gestion de la cédante.", "importance": "forte"}, {"alinea": "9.4", "version_2025": "Le défaut de notification dans le délai prévu n'entraîne pas de déchéance ; le réassureur peut seulement réclamer réparation du préjudice qu'il établit.", "version_2026": "Le défaut de notification dans le délai prévu entraîne la déchéance de la garantie pour le sinistre concerné, sauf cas de force majeure.", "effet": "Sanction beaucoup plus lourde en cas de retard de notification : perte de garantie (sauf force majeure), au lieu d'une simple indemnisation du préjudice du réassureur. Risque accru pour la cédante.", "importance": "forte"}, {"alinea": "9.5", "version_2025": "Tout règlement au titre d'un sinistre intervient dans les 45 jours suivant la présentation du compte.", "version_2026": "Tout règlement au titre d'un sinistre est effectué dans les 60 jours suivant la présentation du compte.", "effet": "Délai de règlement allongé de 45 à 60 jours. Paiement plus tardif pour la cédante.", "importance": "moyenne"}], "questions_au_juriste": ["La notion de 'date de survenance du sinistre' (version 2026, 9.1) doit-elle être précisée contractuellement pour éviter toute ambiguïté ?", "La 'concertation' prévue à l'article 9.3 (version 2026) implique-t-elle un droit de veto du réassureur ou seulement une information/consultation ?", "Quelles sont les modalités de preuve de la force majeure pour écarter la déchéance prévue à l'article 9.4 (version 2026) ?", "La modification du délai de règlement (9.5) est-elle compatible avec les obligations réglementaires de la cédante vis-à-vis de ses assurés ?"]}}, "medical": {"vague": "Voici une analyse de ce dossier médical dans le contexte d’une **assurance de prêt immobilier** :\n\n---\n\n### Points positifs pour l’assureur\n\n- **Stabilité clinique** : Le patient est à 4 ans de son infarctus, sans symptôme (ni angor, ni dyspnée), avec une activité physique régulière et une reprise du travail.\n- **Examens rassurants** :\n  - **Échocardiographie** : Fraction d’éjection du VG à 55 % (normale), légère hypokinésie apicale sans retentissement majeur.\n  - **Épreuve d’effort négative** : Pas de signe d’ischémie résiduelle.\n  - **Bilan lipidique et rénal** : LDL bien contrôlé, créatinine normale.\n- **Traitement optimal** : Aspirine, bêtabloquant, statine, IEC.\n- **Stents perméables** à la dernière coronarographie.\n- **Suivi régulier** par un cardiologue.\n\n---\n\n### Points de vigilance pour l’assureur\n\n- **Antécédents cardiovasculaires majeurs** : Infarctus du myocarde à 48 ans, stents, antécédents familiaux précoces (père décédé à 58 ans).\n- **Facteurs de risque persistants** :\n  - **Dyslipidémie** (même si contrôlée).\n  - **Surpoids** (IMC ≈ 30,3).\n  - **Ancien fumeur**.\n  - **Glycémie limite haute** (1,18 g/L).\n- **Âge relativement jeune** pour un infarctus.\n\n---\n\n### Conséquences probables pour l’assurance\n\n- **Assurabilité** : Le dossier est bien documenté et montre une situation stable, ce qui est un point fort. Cependant, l’antécédent d’infarctus reste un facteur de risque majeur.\n- **Décision fréquente** :\n  - **Acceptation possible** mais **avec surprime** (majoration de la cotisation) et/ou **exclusion des pathologies cardiovasculaires**.\n  - Parfois, certaines compagnies peuvent refuser la garantie décès/PTIA ou ITT, mais la stabilité à 4 ans et l’absence de séquelles majeures jouent en faveur du patient.\n- **Documents complémentaires** : L’assureur pourrait demander la dernière coronarographie, un rapport de suivi plus récent, ou un avis spécialisé.\n\n---\n\n### En résumé\n\n**Le dossier est solide et rassurant sur le plan clinique, mais l’antécédent d’infarctus reste un facteur de risque important pour l’assureur.**  \nIl est probable que l’assurance propose une couverture avec surprime et/ou exclusion, mais un refus total est peu probable vu la stabilité et l’absence de séquelles invalidantes.\n\n**Conseil** : Joindre ce compte rendu à la demande d’assurance, et éventuellement demander à la cardiologue de préciser l’absence de contre-indication à l’emprunt ou à l’activité professionnelle, ce qui peut rassurer l’assureur.\n\nSi besoin, je peux t’aider à rédiger une lettre d’accompagnement ou à anticiper les questions de l’assureur.", "precis": {"champs": [{"champ": "Âge à la date du compte rendu", "valeur": "51 ans", "statut": "calculé", "extrait": "Patient : M. Lucas Perrin, né le 12 mai 1974. Compte rendu de consultation du 3 février 2026"}, {"champ": "Taille", "valeur": "1,78 m", "statut": "présent", "extrait": "Taille 1,78 m"}, {"champ": "Poids", "valeur": "96 kg", "statut": "présent", "extrait": "poids 96 kg"}, {"champ": "IMC", "valeur": "30,3", "statut": "calculé", "extrait": "Taille 1,78 m, poids 96 kg"}, {"champ": "Tabac", "valeur": "Ancien fumeur", "statut": "présent", "extrait": "Ancien fumeur."}, {"champ": "Pathologie principale", "valeur": "Cardiopathie ischémique (antécédent d'infarctus du myocarde)", "statut": "présent", "extrait": "Infarctus du myocarde antérieur en mars 2022, traité par angioplastie... Conclusion : Cardiopathie ischémique stable"}, {"champ": "Date de l'événement", "valeur": "mars 2022", "statut": "présent", "extrait": "Infarctus du myocarde antérieur en mars 2022"}, {"champ": "Geste réalisé", "valeur": "Angioplastie de l'artère interventriculaire antérieure avec pose de stent actif", "statut": "présent", "extrait": "traité par angioplastie de l'artère interventriculaire antérieure, avec pose d'un stent actif."}, {"champ": "Nombre de stents", "valeur": "2", "statut": "présent", "extrait": "deux stents perméables à la dernière coronarographie."}, {"champ": "Fraction d'éjection", "valeur": "55 %", "statut": "présent", "extrait": "fraction d'éjection du ventricule gauche à 55 %"}, {"champ": "Épreuve d'effort", "valeur": "Négative, sans signe d'ischémie", "statut": "présent", "extrait": "Épreuve d'effort négative, sans signe d'ischémie."}, {"champ": "Date de l'épreuve d'effort", "valeur": "manquant", "statut": "manquant", "extrait": ""}, {"champ": "HbA1c", "valeur": "manquant", "statut": "manquant", "extrait": ""}, {"champ": "LDL cholestérol", "valeur": "0,62 g/L", "statut": "présent", "extrait": "LDL cholestérol 0,62 g/L"}, {"champ": "Traitement", "valeur": "Aspirine 75 mg, bisoprolol 5 mg, atorvastatine 40 mg, ramipril 5 mg", "statut": "présent", "extrait": "Traitement Aspirine 75 mg, bisoprolol 5 mg, atorvastatine 40 mg, ramipril 5 mg."}, {"champ": "Antécédents familiaux", "valeur": "Père décédé d'un infarctus à 58 ans", "statut": "présent", "extrait": "Père décédé d'un infarctus à 58 ans."}, {"champ": "Activité professionnelle", "valeur": "Conducteur d'engins", "statut": "présent", "extrait": "Il a repris son activité de conducteur d'engins après son infarctus."}, {"champ": "Durée de l'arrêt de travail", "valeur": "manquant", "statut": "manquant", "extrait": ""}], "questions_au_medecin": ["Date de la dernière épreuve d'effort ?", "Valeur de l'HbA1c ?", "Durée exacte de l'arrêt de travail après l'infarctus ?"]}}}, "documents": {"clause_2025": "Article 9. Notification et gestion des sinistres\n9.1 La cédante notifie au réassureur tout sinistre dont la charge estimée atteint 75 % de la priorité, dans un délai de 30 jours à compter de la date à laquelle elle en a connaissance.\n9.2 Le réassureur peut demander communication du rapport d'expertise et de toute pièce utile.\n9.3 La cédante conduit seule la gestion des sinistres. Le réassureur suit le sort de la cédante dans les règlements qu'elle effectue, y compris à titre transactionnel.\n9.4 Le défaut de notification dans le délai prévu n'entraîne pas de déchéance ; le réassureur peut seulement réclamer réparation du préjudice qu'il établit.\n9.5 Tout règlement au titre d'un sinistre intervient dans les 45 jours suivant la présentation du compte.", "clause_2026": "Article 9. Notification et gestion des sinistres\n9.1 La cédante notifie au réassureur tout sinistre dont la charge estimée atteint 50 % de la priorité, dans un délai de 15 jours à compter de la date de survenance du sinistre.\n9.2 La cédante communique au réassureur le rapport d'expertise et toute pièce utile dès réception.\n9.3 La cédante conduit la gestion des sinistres en concertation avec le réassureur pour tout sinistre dépassant la priorité. Le réassureur suit le sort de la cédante dans les règlements qu'elle effectue, à l'exclusion des règlements à titre transactionnel conclus sans son accord préalable.\n9.4 Le défaut de notification dans le délai prévu entraîne la déchéance de la garantie pour le sinistre concerné, sauf cas de force majeure.\n9.5 Tout règlement au titre d'un sinistre est effectué dans les 60 jours suivant la présentation du compte.", "compte_rendu_medical": "Dr Anne Delorme, cardiologue, Clinique du Parc, Bréville\nCompte rendu de consultation du 3 février 2026\n\nPatient : M. Lucas Perrin, né le 12 mai 1974.\nMotif : suivi annuel, et demande de compte rendu dans le cadre d'une assurance de prêt immobilier.\n\nAntécédents\nInfarctus du myocarde antérieur en mars 2022, traité par angioplastie de l'artère interventriculaire antérieure, avec pose d'un stent actif. Ancien fumeur. Père décédé d'un infarctus à 58 ans. Dyslipidémie connue.\n\nSituation actuelle\nLe patient ne rapporte ni douleur thoracique ni essoufflement à l'effort. Il a repris son activité de conducteur d'engins après son infarctus. Il marche environ 30 minutes par jour.\n\nExamen\nTaille 1,78 m, poids 96 kg. Pression artérielle 138/84 mmHg. Fréquence cardiaque 62 battements par minute. Auscultation normale.\n\nExamens complémentaires\nÉchocardiographie : fraction d'éjection du ventricule gauche à 55 %, sans anomalie de la cinétique en dehors d'une légère hypokinésie apicale. Épreuve d'effort négative, sans signe d'ischémie. Bilan biologique : LDL cholestérol 0,62 g/L, glycémie à jeun 1,18 g/L, créatinine normale.\n\nTraitement\nAspirine 75 mg, bisoprolol 5 mg, atorvastatine 40 mg, ramipril 5 mg.\n\nConclusion\nCardiopathie ischémique stable, quatre ans après l'infarctus, avec deux stents perméables à la dernière coronarographie. Évolution favorable sous traitement. Poursuite du suivi annuel.", "courrier_a_anonymiser": "OBJET : demande de prise en charge, contrat EMP-2024-55731\n\nJe soussigné Lucas Perrin, né le 12/05/1974, demeurant 8 impasse des Tilleuls, 61200 Bréville,\nvous adresse mon dossier médical pour mon assurance de prêt.\n\nVous pouvez me joindre au 06 41 22 87 90 ou par mail à lucas.perrin@exemple.fr.\nMon épouse Sophie peut aussi répondre en mon absence.\n\nNuméro de sécurité sociale : 1 74 05 61 214 087 33.\nCoordonnées bancaires : IBAN FR76 3000 6000 0198 7654 3210 142.\n\nJe suis le seul conducteur d'engins de la carrière de Bréville, et mon infarctus de mars 2022\na été suivi par le Dr Delorme à la Clinique du Parc.\n\nFait à Bréville, le 03/02/2026. Signature : L. Perrin.", "mails_sinistre": "De : Claire Vasseur (Mutuelle Vallée Claire)\nÀ : Thomas Reynaud (Halden Courtage)\nDate : 18 mars 2026\nObjet : Sinistre Cartonnages Lemarchand, incendie du 14 mars\n\nBonjour Thomas,\nIncendie sur le site de Bréville le 14 mars. Premiers éléments de l'experte : dommages importants à l'entrepôt et à l'atelier. Nous posons une réserve initiale de 3 200 000 €. Merci de notifier Norvane Ré au titre du traité incendie 2026.\nClaire\n\nDe : Thomas Reynaud (Halden Courtage)\nÀ : Inès Morel (Norvane Ré)\nDate : 24 mars 2026\nObjet : Notification de sinistre, Cartonnages Lemarchand\n\nMadame,\nNous vous notifions le sinistre incendie du 14 mars 2026 chez Cartonnages Lemarchand, assuré de la Mutuelle Vallée Claire. Réserve de la cédante : 3 200 000 €. Le rapport d'expertise suivra.\nThomas Reynaud\n\nDe : Inès Morel (Norvane Ré)\nÀ : Thomas Reynaud (Halden Courtage)\nDate : 9 avril 2026\nObjet : RE: Notification de sinistre, Cartonnages Lemarchand\n\nBien reçu. Avant toute position, nous souhaitons le rapport d'expertise, et savoir si un permis de feu avait été délivré, car des travaux en toiture nous sont signalés.\nInès Morel\n\nDe : Claire Vasseur (Mutuelle Vallée Claire)\nÀ : Thomas Reynaud (Halden Courtage), Inès Morel (Norvane Ré)\nDate : 22 avril 2026\nObjet : RE: Notification de sinistre, rapport d'expertise\n\nVous trouverez le rapport du 15 avril. Nous portons la réserve à 4 650 000 €. Un acompte de 1 000 000 € a été versé à l'assuré le 20 avril 2026. Aucun permis de feu n'a été signé. Nous engageons un recours contre Soudure Normande, dont l'assureur conteste toute responsabilité en invoquant justement l'absence de permis de feu.\nClaire\n\nDe : Inès Morel (Norvane Ré)\nÀ : Claire Vasseur (Mutuelle Vallée Claire), Thomas Reynaud (Halden Courtage)\nDate : 30 avril 2026\nObjet : RE: Notification de sinistre, rapport d'expertise\n\nSur la base de la réserve actuelle et après la priorité de 2 000 000 €, notre part provisoire serait de 2 650 000 €. Nous réservons notre position sur le partage de responsabilité tant que le recours n'a pas abouti. Merci de nous tenir informés avant toute transaction avec l'assureur de Soudure Normande.\nInès Morel", "rapport_expertise": "CABINET FERRAND EXPERTISE\nRapport d'expertise du 15 avril 2026\n\nAssuré : Cartonnages Lemarchand SAS, site de Bréville\nAssureur : Mutuelle Vallée Claire, contrat ENT-2024-77120\nExperte : Hélène Ferrand\nDate du sinistre : 14 mars 2026\nDate de notre visite : 17 mars 2026\n\nCirconstances\nLe 14 mars 2026 vers 16 h 40, un incendie se déclare dans l'entrepôt de stockage du site de Bréville. Il se propage à l'atelier de façonnage voisin. Les pompiers maîtrisent le feu à 21 h 15. Aucun blessé n'est à déplorer.\n\nOrigine et cause\nLe feu part de la toiture de l'entrepôt, où la société Soudure Normande, sous-traitant de l'assuré, réalisait des travaux d'étanchéité par point chaud. Nos constatations désignent une projection d'étincelles sur l'isolant de toiture. Aucun permis de feu n'a été signé pour cette intervention, alors que la procédure interne de l'assuré l'exige. Aucune surveillance après travaux n'a été assurée.\n\nResponsabilités\nÀ ce stade, la responsabilité principale paraît incomber à Soudure Normande, pour la conduite des travaux. L'assuré a toutefois laissé débuter le chantier sans permis de feu. Nous proposons, à titre provisoire, un partage de 70 % à la charge de Soudure Normande et de 30 % à la charge de l'assuré. L'assureur de Soudure Normande n'a pas encore pris position.\n\nÉvaluation des dommages\nBâtiments : 1 850 000 €.\nMatériel et machines : 1 420 000 €.\nStocks : 610 000 €.\nPertes d'exploitation, estimation à douze mois : 820 000 €.\nTotal : 4 700 000 €.\nFranchise contractuelle : 50 000 €.\nIndemnité estimée : 4 650 000 €.\n\nRéserves\nL'estimation des pertes d'exploitation reste à confirmer sur les comptes de l'exercice 2026. La reprise partielle de l'activité est prévue pour le 1er septembre 2026.", "traite_emprunteur_2026": "TRAITÉ DE RÉASSURANCE EN QUOTE-PART, ASSURANCE EMPRUNTEUR\nExercice 2026\n\nEntre la Mutuelle Vallée Claire, ci-après la cédante, et Norvane Ré, ci-après le réassureur.\n\nArticle 1. Objet\nLe présent traité couvre les garanties décès et perte totale et irréversible d'autonomie des contrats d'assurance emprunteur de la cédante.\n\nArticle 2. Durée\nLe traité prend effet le 1er janvier 2026. Il est conclu pour une durée d'un an et se renouvelle par tacite reconduction, sauf résiliation notifiée au moins 90 jours avant l'échéance.\n\nArticle 3. Part cédée\nLa cédante cède 40 % de chaque risque et conserve 60 %.\n\nArticle 4. Limite par tête\nLa garantie du réassureur porte sur un capital assuré maximal de 1 500 000 € par tête. Au-delà, le risque fait l'objet d'une cession facultative.\n\nArticle 5. Commission\nLe réassureur verse à la cédante une commission de 28 % des primes cédées.\n\nArticle 6. Participation aux bénéfices\nUne participation de 50 % du solde créditeur du compte d'exploitation revient à la cédante à la clôture de chaque exercice.\n\nArticle 7. Sélection médicale\nLa cédante applique le barème de tarification médicale remis par le réassureur. Tout risque dont la surprime dépasse 150 % est soumis à l'accord préalable du médecin conseil du réassureur.\n\nArticle 8. Secret médical\nLes pièces médicales ne circulent qu'entre les services médicaux de la cédante et du réassureur, sous la responsabilité de leurs médecins conseils.\n\nArticle 9. Notification des sinistres\nLa cédante notifie au réassureur tout sinistre dont le capital cédé dépasse 100 000 €, dans un délai de 30 jours à compter de la date à laquelle elle en a connaissance.", "traite_incendie_2026": "TRAITÉ DE RÉASSURANCE EN EXCÉDENT DE SINISTRE, INCENDIE ET RISQUES ANNEXES\nExercice 2026\n\nEntre la Mutuelle Vallée Claire, ci-après la cédante, et Norvane Ré, ci-après le réassureur.\n\nArticle 1. Objet\nLe présent traité couvre les sinistres incendie, explosion et risques annexes des contrats d'entreprises souscrits par la cédante en France métropolitaine.\n\nArticle 2. Durée\nLe traité prend effet le 1er janvier 2026 et se termine le 31 décembre 2026. Il couvre les sinistres survenus pendant cette période.\n\nArticle 3. Priorité et portée\nLe réassureur intervient, par événement, à hauteur de 8 000 000 € en excédent d'une priorité de 2 000 000 €.\n\nArticle 4. Part du réassureur\nNorvane Ré accepte 100 % de la portée.\n\nArticle 5. Prime\nLa prime est fixée à 3,2 % de l'assiette de primes de la cédante pour la branche couverte. Une prime minimale de 450 000 € reste acquise au réassureur.\n\nArticle 6. Reconstitution\nLa garantie peut être reconstituée deux fois au cours de l'exercice, moyennant une prime additionnelle à 100 %, calculée au prorata du montant reconstitué.\n\nArticle 7. Exclusions\nSont exclus la guerre, les risques nucléaires, les actes de terrorisme et les dommages d'origine cyber sans incendie ni explosion.\n\nArticle 9. Notification et gestion des sinistres\n9.1 La cédante notifie au réassureur tout sinistre dont la charge estimée atteint 50 % de la priorité, dans un délai de 15 jours à compter de la date de survenance du sinistre.\n9.2 La cédante communique au réassureur le rapport d'expertise et toute pièce utile dès réception.\n9.3 La cédante conduit la gestion des sinistres en concertation avec le réassureur pour tout sinistre dépassant la priorité. Le réassureur suit le sort de la cédante dans les règlements qu'elle effectue, à l'exclusion des règlements à titre transactionnel conclus sans son accord préalable.\n9.4 Le défaut de notification dans le délai prévu entraîne la déchéance de la garantie pour le sinistre concerné, sauf cas de force majeure.\n9.5 Tout règlement au titre d'un sinistre est effectué dans les 60 jours suivant la présentation du compte.\n\nArticle 12. Arbitrage\nTout différend est soumis à un tribunal arbitral siégeant à Paris, composé de deux arbitres et d'un tiers arbitre.", "traite_plein_vie_2026": "TRAITÉ DE RÉASSURANCE EN EXCÉDENT DE PLEIN, PRÉVOYANCE INDIVIDUELLE\nExercice 2026\n\nEntre la Mutuelle Vallée Claire, ci-après la cédante, et Norvane Ré, ci-après le réassureur.\n\nArticle 1. Objet\nLe présent traité couvre la garantie décès des contrats de prévoyance individuelle de la cédante.\n\nArticle 2. Durée\nLe traité prend effet le 1er janvier 2026 et se termine le 31 décembre 2026.\n\nArticle 3. Plein de conservation\nLa cédante conserve 300 000 € par tête.\n\nArticle 4. Capacité\nLe réassureur accepte jusqu'à quatre pleins, soit 1 200 000 € par tête en excédent du plein de conservation.\n\nArticle 5. Prime\nLa prime de réassurance est calculée sur le capital sous risque, selon le barème annexé.\n\nArticle 6. Exclusions\nSont exclus le suicide au cours de la première année d'assurance, la guerre et les risques nucléaires.\n\nArticle 7. Notification des sinistres\nLa cédante notifie au réassureur tout sinistre dans un délai de 60 jours à compter de la date à laquelle elle en a connaissance."}, "prompts": {"sinistres": {"vague": "Résume ce sinistre.", "precis": "Tu aides un gestionnaire de sinistres chez un réassureur. Voici le rapport d'expertise et l'échange de mails d'un sinistre.\nObjectif : préparer le point sur ce dossier.\n1. Résume le sinistre en quatre phrases au plus, en donnant la situation à la date du dernier mail.\n2. Fais un tableau des dates, des montants et des responsabilités, avec pour chaque ligne : la catégorie, la donnée, la valeur, le document source, et l'extrait exact du document, mot pour mot.\n3. Liste les points à vérifier : ce qui a changé entre les documents, ce qui reste provisoire ou contesté.\nN'ajoute aucune information qui n'est pas dans les documents."}, "juridique": {"vague": "Compare ces deux textes.", "precis": "Tu aides un juriste en réassurance. Voici l'article 9 d'un traité, dans sa version 2025 et dans sa version 2026.\nObjectif : préparer le renouvellement.\nFais un tableau des écarts, un par ligne, avec : le numéro de l'alinéa, la version 2025, la version 2026 (les mots exacts du texte), ce que l'écart change pour la cédante, et son importance (forte, moyenne ou faible). Signale aussi ce qui change dans les mots sans changer le sens.\nTu n'interprètes pas au-delà du texte : ce qui demande un avis juridique, tu le dis comme une question à poser au juriste."}, "medical": {"vague": "Que penses-tu de ce dossier pour une assurance de prêt ?", "precis": "Tu aides un service de tarification médicale. Voici un compte rendu de consultation.\nObjectif : structurer le dossier pour le médecin conseil.\nRemplis un tableau avec exactement ces champs : Âge à la date du compte rendu, Taille, Poids, IMC, Tabac, Pathologie principale, Date de l'événement, Geste réalisé, Nombre de stents, Fraction d'éjection, Épreuve d'effort, Date de l'épreuve d'effort, HbA1c, LDL cholestérol, Traitement, Antécédents familiaux, Activité professionnelle, Durée de l'arrêt de travail.\nPour chaque champ : la valeur, son statut (présent, calculé, manquant ou incohérent) et l'extrait exact du document, mot pour mot. Un champ absent du document est marqué manquant : tu ne le déduis pas et tu ne l'inventes pas. Une valeur que tu calcules est marquée calculé.\nTermine par les questions à poser au médecin traitant.\nTu ne donnes aucun avis de tarification : ni surprime, ni exclusion, ni décision."}}};</script>
+<script>// Le socle : les routes (chaque écran a son adresse), et ce que tous les écrans partagent.
+const DEMO = window.DEMO_DONNEES;
+const ECRANS = {};
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const norme = s => s.replace(/\s+/g, " ").trim().toLowerCase();
+
+function copier(bouton, texte) {
+  const fini = () => { const t = bouton.textContent; bouton.textContent = "Copié"; setTimeout(() => bouton.textContent = t, 1200); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(fini, () => copieVieille(texte, fini));
+  else copieVieille(texte, fini);
+}
+function copieVieille(texte, fini) {        // un fichier ouvert sans serveur n'a pas toujours le presse-papiers moderne
+  const t = document.createElement("textarea");
+  t.value = texte; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); fini();
+}
+
+// Le modèle répond en markdown : on l'affiche comme il le verrait dans un assistant, sans toucher à ses mots.
+function md(texte) {
+  return esc(texte).split("\n").filter(l => !/^-{3,}\s*$/.test(l.trim())).map(l => l
+    .replace(/^#{1,6}\s*(.*)$/, "<b>$1</b>")
+    .replace(/^(\s*)[-*] /, "$1• ")
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")).join("\n").replace(/\n{3,}/g, "\n\n");
+}
+
+// Un extrait cité existe-t-il mot pour mot dans ce texte ? La vérification se refait ici, sans modèle.
+const retrouve = (extrait, texte) => !!extrait && norme(texte).includes(norme(extrait));
+const etatCitation = ok => ok ? '<span class="etat vert">retrouvé mot pour mot</span>' : '<span class="etat rouge">introuvable, à vérifier</span>';
+
+// Affiche un document et surligne un extrait, même si les espaces ou les retours à la ligne diffèrent.
+function afficherDocument(el, texte, extrait) {
+  let html = esc(texte);
+  if (extrait) {
+    const motif = esc(extrait.trim()).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+    html = html.replace(new RegExp(motif, "i"), m => `<mark>${m}</mark>`);
+  }
+  el.innerHTML = `<pre class="document">${html}</pre>`;
+  const m = $("mark", el);
+  if (m) m.scrollIntoView({block: "center"});
+}
+
+function puces(el, choix, actif, surClic) {
+  el.innerHTML = choix.map(([id, nom]) => `<button class="puce${id === actif ? " actif" : ""}" data-id="${id}">${esc(nom)}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest("button"); if (b) surClic(b.dataset.id); };
+}
+
+function aller() {
+  const route = location.hash.replace(/^#\//, "") || "mot";
+  const ecran = ECRANS[route] || ECRANS.mot;
+  document.querySelectorAll(".rail a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#/" + route));
+  ecran($("main"));
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  $("#mention").textContent = `Documents fictifs. Réponses préparées avec ${DEMO.reponses.modele}, le ${DEMO.reponses.date.split("-").reverse().join("/")}.`;
+  window.addEventListener("hashchange", aller);
+  aller();
+});
+
+// Module 1 : le mot suivant. Un arbre de vraies probabilités, préparé à l'avance ; on avance en cliquant.
+ECRANS.mot = main => {
+  const departs = Object.keys(DEMO.reponses.mot_suivant);
+  let depart = departs[0], chemin = [];
+
+  main.innerHTML = `
+    <div class="tete"><h1>Mot suivant</h1><div class="puces" id="departs"></div><button class="bouton" id="refaire">Recommencer</button></div>
+    <div class="volet" style="flex:1;min-height:0"><div class="corps" id="corps"></div></div>
+    <p class="retenir"><b>À retenir :</b> le modèle ne cherche pas une vérité, il calcule la suite la plus probable. Choisissez un mot peu probable : il continue tout aussi sûr de lui.</p>`;
+
+  function peindre() {
+    puces($("#departs"), departs.map(d => [d, d + "…"]), depart, id => { depart = id; chemin = []; peindre(); });
+    let noeud = DEMO.reponses.mot_suivant[depart];
+    chemin.forEach(i => noeud = noeud.suite[i].ensuite);
+    let mots = [], n = DEMO.reponses.mot_suivant[depart];
+    chemin.forEach(i => { mots.push(n.suite[i].mot); n = n.suite[i].ensuite; });
+    const phrase = `<div class="phrase">${esc(depart)} <span class="ajout">${esc(mots.join(" "))}</span>${noeud.fin ? ` <span class="fin">${esc(noeud.fin)}</span>` : " …"}</div>`;
+    if (noeud.fin) {
+      $("#corps").innerHTML = phrase + `<p class="reponse-texte">La fin en gris est écrite par le modèle, qui prend à chaque fois le mot le plus probable.</p>`;
+      return;
+    }
+    const maxi = Math.max(...noeud.suite.map(c => c.p));
+    $("#corps").innerHTML = phrase + `<h3>Les mots que le modèle envisage ensuite</h3>` + noeud.suite.map((c, i) => `
+      <button class="mot" data-i="${i}" title="Morceau écrit par le modèle : ${esc(c.morceau)}">
+        <b>${esc(c.mot)}</b><div class="barre"><i style="width:${(c.p / maxi * 100).toFixed(1)}%"></i></div>
+        <span>${c.p < .001 ? "< 0,1" : (c.p * 100).toFixed(1).replace(".", ",")} %</span></button>`).join("");
+    $("#corps").onclick = e => { const b = e.target.closest(".mot"); if (b) { chemin.push(+b.dataset.i); peindre(); } };
+  }
+  $("#refaire").onclick = () => { chemin = []; peindre(); };
+  peindre();
+};
+
+// Module 2 : l'assistant qui cherche, lit et cite, puis ce qu'il relit à chaque échange.
+const TITRES_TRAITES = {"Traité incendie 2026": "traite_incendie_2026", "Traité emprunteur 2026": "traite_emprunteur_2026", "Traité plein vie 2026": "traite_plein_vie_2026"};
+
+// Le modèle nomme le traité à sa façon : on retrouve le texte par l'extrait, puis par le nom.
+function traiteDe(citation) {
+  const cles = Object.values(TITRES_TRAITES);
+  return cles.find(k => retrouve(citation.extrait, DEMO.documents[k])) || TITRES_TRAITES[citation.document] || cles[0];
+}
+
+ECRANS.chercher = main => {
+  let q = 0;
+  main.innerHTML = `
+    <div class="tete"><h1>Chercher et citer</h1></div>
+    <div class="volets large-droite">
+      <section class="volet"><header><h2>Question et recherche</h2></header><div class="corps" id="gauche"></div></section>
+      <section class="volet"><header><h2>Réponse et sources</h2></header><div class="corps" id="droite"></div><div class="corps source-ouverte" id="doc" hidden></div></section>
+    </div>
+    <p class="retenir"><b>À retenir :</b> la recherche et le calcul sont de vrais outils ; la page revérifie chaque citation, sans modèle. Ouvrez la source avant de croire la réponse.</p>`;
+
+  function etape(e) {
+    if (e.outil === "calculer") return `<div class="etape"><code>calculer(${esc(e.entree)})</code> <b>= ${esc(e.sortie)}</b></div>`;
+    const lignes = e.sortie.map(p => `<span class="passage">${esc(p.document)}, ${esc(p.article)}</span>`).join("");
+    return `<div class="etape"><code>chercher(« ${esc(e.entree)} »)</code>${lignes || '<span class="passage">Rien trouvé.</span>'}</div>`;
+  }
+
+  function peindre() {
+    const r = DEMO.reponses.assistant[q], f = r.final;
+    $("#gauche").innerHTML = DEMO.reponses.assistant.map((x, i) =>
+      `<button class="question${i === q ? " actif" : ""}" data-q="${i}">${esc(x.question)}</button>`).join("") +
+      `<h3>Ce que l'assistant a fait</h3>` + (r.etapes.map(etape).join("") || "<p>Aucun outil appelé.</p>");
+    $("#gauche").onclick = e => { const b = e.target.closest(".question"); if (b) { q = +b.dataset.q; peindre(); } };
+
+    const cites = f.citations.map((c, i) => {
+      const cle = traiteDe(c), ok = retrouve(c.extrait, DEMO.documents[cle]);
+      return `<button class="citation" data-i="${i}" data-cle="${cle}">${etatCitation(ok)} ${esc(c.document)}<br>« ${esc(c.extrait)} »</button>`;
+    }).join("");
+    $("#droite").innerHTML = `
+      ${f.trouve ? "" : '<p><span class="etat ambre">pas dans les traités : l\'assistant s\'abstient</span></p>'}
+      <div class="reponse-texte">${md(f.reponse)}</div>
+      ${cites ? `<h3>Sources, à ouvrir</h3>${cites}` : ""}`;
+    $("#doc").hidden = true;
+    $("#droite").onclick = e => {
+      const b = e.target.closest(".citation"); if (!b) return;
+      $("#doc").hidden = false;
+      afficherDocument($("#doc"), DEMO.documents[b.dataset.cle], f.citations[+b.dataset.i].extrait);
+    };
+  }
+  peindre();
+};
+
+ECRANS.contexte = main => {
+  const tours = DEMO.reponses.contexte.tours;
+  let t = 0;
+  main.innerHTML = `
+    <div class="tete"><h1>Contexte</h1><div class="puces" id="tours"></div></div>
+    <div class="volets">
+      <section class="volet"><header><h2>Ce qui part vers le modèle</h2><span id="taille" class="etat bleu"></span></header><div class="corps" id="envoye"></div></section>
+      <section class="volet"><header><h2>Sa réponse</h2></header><div class="corps" id="recu"></div></section>
+    </div>
+    <p class="retenir"><b>À retenir :</b> le modèle ne se souvient de rien. L'outil lui renvoie toute la conversation à chaque échange ; une nouvelle conversation repart de zéro.</p>`;
+  const ROLES = {system: "Consigne de l'outil", user: "Vous", assistant: "Réponse précédente"};
+  function peindre() {
+    puces($("#tours"), tours.map((x, i) => [String(i), x.titre]), String(t), id => { t = +id; peindre(); });
+    const tour = tours[t];
+    const nb = tour.envoye.reduce((s, m) => s + m.content.split(/\s+/).length, 0);
+    $("#taille").textContent = `${nb} mots relus`;
+    $("#envoye").innerHTML = tour.envoye.map(m => `<div class="message ${m.role}"><small>${ROLES[m.role]}</small>${esc(m.content)}</div>`).join("");
+    $("#recu").innerHTML = `<div class="reponse-texte">${esc(tour.reponse)}</div>`;
+  }
+  peindre();
+};
+
+// Module 3 : un atelier par métier. À gauche la source, à droite la demande et la réponse ; un clic sur une ligne surligne sa source.
+const ATELIER_TETE = (titre, puceId) => `<div class="tete"><h1>${titre}</h1><div class="puces" id="${puceId}"></div></div>`;
+const NIVEAUX = [["vague", "Demande vague"], ["precis", "Demande précise"]];
+
+// Une demande longue se replie sur sa première phrase : le résultat reste visible sans défiler.
+function barreDemande(prompt) {
+  const [premiere, ...reste] = prompt.split("\n");
+  const texte = reste.length ? `<details class="prompt"><summary>${esc(premiere)}</summary>${esc(reste.join("\n"))}</details>` : `<p class="prompt">${esc(prompt)}</p>`;
+  return `<div class="ligne-demande"><h3>Demande</h3><button class="bouton" id="copier">Copier la demande et le document</button></div>${texte}`;
+}
+function brancherCopie(racine, prompt, documents) {
+  $("#copier", racine).onclick = e => copier(e.target, `${prompt}\n\n${documents}`);
+}
+
+ECRANS.sinistres = main => {
+  const D = DEMO.documents, R = DEMO.reponses.sinistres, P = DEMO.prompts.sinistres;
+  const SOURCES = [["rapport_expertise", "Rapport d'expertise"], ["mails_sinistre", "Mails"]];
+  const TOUT = `RAPPORT D'EXPERTISE\n${D.rapport_expertise}\n\nÉCHANGE DE MAILS\n${D.mails_sinistre}`;
+  let niveau = "vague", source = SOURCES[0][0], extrait = null;
+
+  main.innerHTML = `${ATELIER_TETE("Sinistres", "niveaux")}
+    <div class="volets large-droite">
+      <section class="volet"><header><h2>Source</h2><div class="puces" id="sources"></div></header><div class="corps" id="doc"></div></section>
+      <section class="volet"><header><h2>Réponse</h2></header><div class="corps" id="rep"></div></section>
+    </div>
+    <p class="retenir"><b>À chercher :</b> ce que le tableau oublie (la part provisoire de Norvane Ré, 2 650 000 €, dans le dernier mail) et ce que le résumé ajoute (« a détruit », « travaux de soudure », qu'aucun document ne dit).</p>`;
+
+  function peindreDoc() {
+    puces($("#sources"), SOURCES, source, id => { source = id; extrait = null; peindreDoc(); });
+    afficherDocument($("#doc"), D[source], extrait);
+  }
+  function peindre() {
+    puces($("#niveaux"), NIVEAUX, niveau, id => { niveau = id; peindre(); });
+    const p = R.precis;
+    const corps = niveau === "vague" ? `<div class="reponse-texte">${md(R.vague)}</div>` : `
+      <h3>Résumé</h3><div class="reponse-texte">${esc(p.resume)}</div>
+      <h3>Dates, montants, responsabilités</h3>
+      <table><thead><tr><th>Catégorie</th><th>Donnée</th><th>Valeur</th><th>Source</th></tr></thead><tbody>
+      ${p.lignes.map((l, i) => `<tr class="clic" data-i="${i}"><td>${esc(l.categorie)}</td><td>${esc(l.donnee)}</td><td><b>${esc(l.valeur)}</b></td>
+        <td>${retrouve(l.extrait, D[l.source]) ? '<span class="etat vert">retrouvé</span>' : '<span class="etat rouge">introuvable</span>'}</td></tr>`).join("")}
+      </tbody></table>
+      <h3>À vérifier</h3><ul class="liste">${p.a_verifier.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    $("#rep").innerHTML = barreDemande(P[niveau]) + corps;
+    brancherCopie($("#rep"), P[niveau], TOUT);
+    $("#rep").onclick = e => {
+      const tr = e.target.closest("tr.clic"); if (!tr) return;
+      const l = p.lignes[+tr.dataset.i];
+      document.querySelectorAll("tr.choisi").forEach(x => x.classList.remove("choisi")); tr.classList.add("choisi");
+      source = l.source; extrait = l.extrait; peindreDoc();
+    };
+  }
+  peindreDoc(); peindre();
+};
+
+// Le découpage en mots et la plus longue suite commune : l'écart mot à mot se calcule ici, sans modèle.
+function ecartMots(a, b) {
+  const A = a.split(/(\s+)/), B = b.split(/(\s+)/);
+  const L = Array.from({length: A.length + 1}, () => new Array(B.length + 1).fill(0));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--)
+    L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const suite = [];        // [{meme, mots}] ou [{ancien, neuf}], dans l'ordre du texte
+  const ajoute = (cle, m) => { const d = suite[suite.length - 1]; if (d && cle in d) d[cle].push(m); else suite.push(cle === "meme" ? {meme: [m]} : {ancien: [], neuf: [], [cle]: [m]}); };
+  const change = (cle, m) => { const d = suite[suite.length - 1]; if (d && "ancien" in d) d[cle].push(m); else suite.push({ancien: [], neuf: [], [cle]: [m]}); };
+  let i = 0, j = 0;
+  while (i < A.length || j < B.length) {
+    if (i < A.length && j < B.length && A[i] === B[j]) { ajoute("meme", A[i]); i++; j++; }
+    else if (j < B.length && (i === A.length || L[i][j + 1] >= L[i + 1][j])) { change("neuf", B[j]); j++; }
+    else { change("ancien", A[i]); i++; }
+  }
+  // Moins de trois mots communs entre deux changements : on les fond, sinon la phrase devient illisible.
+  const fondu = [];
+  suite.forEach((s, k) => {
+    const mots = s.meme ? s.meme.filter(m => /\S/.test(m)).length : 0;
+    const prec = fondu[fondu.length - 1];
+    if (s.meme && mots < 3 && prec && prec.ancien && suite[k + 1]) { prec.ancien.push(...s.meme); prec.neuf.push(...s.meme); }
+    else if (s.ancien && prec && prec.ancien) { prec.ancien.push(...s.ancien); prec.neuf.push(...s.neuf); }
+    else fondu.push(s.meme ? {meme: [...s.meme]} : {ancien: [...s.ancien], neuf: [...s.neuf]});
+  });
+  return fondu.map(s => {
+    if (s.meme) return esc(s.meme.join(""));
+    const a = s.ancien.join("").trim(), n = s.neuf.join("").trim();
+    const fin = /\s$/.test(s.neuf.join("") || s.ancien.join("")) ? " " : "";
+    return `${a ? `<del>${esc(a)}</del>` : ""}${a && n ? " " : ""}${n ? `<ins>${esc(n)}</ins>` : ""}${fin}`;
+  }).join("");
+}
+
+ECRANS.juridique = main => {
+  const D = DEMO.documents, R = DEMO.reponses.juridique, P = DEMO.prompts.juridique;
+  const TOUT = `VERSION 2025\n${D.clause_2025}\n\nVERSION 2026\n${D.clause_2026}`;
+  const lignes = t => t.split("\n").filter(l => /^9\.\d/.test(l));
+  const v25 = lignes(D.clause_2025), v26 = lignes(D.clause_2026);
+  let niveau = "vague";
+  main.innerHTML = `${ATELIER_TETE("Juridique", "niveaux")}
+    <div class="volets">
+      <section class="volet"><header><h2>Article 9, de 2025 à 2026</h2><span class="etat bleu">écart mot à mot, sans IA</span></header><div class="corps" id="ecart"></div></section>
+      <section class="volet"><header><h2>Lecture du modèle</h2></header><div class="corps" id="rep"></div></section>
+    </div>
+    <p class="retenir"><b>À retenir :</b> la comparaison voit tous les mots changés, pas ce qu'ils changent ; le modèle lit le sens, mais n'a pas signalé « intervient » devenu « est effectué », pourtant demandé. Le juriste vérifie et décide.</p>`;
+  $("#ecart").innerHTML = v25.map((l, i) => `<div class="alinea" data-a="${l.slice(0, 3)}">${ecartMots(l, v26[i])}</div>`).join("");
+  const COULEUR = {forte: "rouge", moyenne: "ambre", faible: "bleu"};
+  function peindre() {
+    puces($("#niveaux"), NIVEAUX, niveau, id => { niveau = id; peindre(); });
+    const p = R.precis;
+    const corps = niveau === "vague" ? `<div class="reponse-texte">${md(R.vague)}</div>` : `
+      <table><thead><tr><th>Alinéa</th><th>Importance</th><th>Ce que ça change</th></tr></thead><tbody>
+      ${p.ecarts.map(l => `<tr class="clic" data-a="${esc((l.alinea.match(/9\.\d/) || [""])[0])}"><td>${esc(l.alinea)}</td><td><span class="etat ${COULEUR[l.importance]}">${esc(l.importance)}</span></td><td>${esc(l.effet)}</td></tr>`).join("")}
+      </tbody></table>
+      <h3>Questions au juriste</h3><ul class="liste">${p.questions_au_juriste.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    $("#rep").innerHTML = barreDemande(P[niveau]) + corps;
+    brancherCopie($("#rep"), P[niveau], TOUT);
+    $("#rep").onclick = e => {
+      const tr = e.target.closest("tr.clic"); if (!tr) return;
+      document.querySelectorAll(".alinea").forEach(x => x.classList.toggle("choisi", x.dataset.a === tr.dataset.a));
+      document.querySelectorAll("tr.choisi").forEach(x => x.classList.remove("choisi")); tr.classList.add("choisi");
+      const cible = $(`.alinea[data-a="${tr.dataset.a}"]`); if (cible) cible.scrollIntoView({block: "center"});
+    };
+  }
+  peindre();
+};
+
+ECRANS.medical = main => {
+  const doc = DEMO.documents.compte_rendu_medical, R = DEMO.reponses.medical, P = DEMO.prompts.medical;
+  const COULEUR = {"présent": "vert", "calculé": "bleu", "manquant": "rouge", "incohérent": "ambre"};
+  let niveau = "vague";
+  main.innerHTML = `${ATELIER_TETE("Tarification médicale", "niveaux")}
+    <div class="volets large-droite">
+      <section class="volet"><header><h2>Compte rendu fictif</h2><span class="etat rouge">un vrai ne va jamais dans un outil public</span></header><div class="corps" id="doc"></div></section>
+      <section class="volet"><header><h2>Réponse</h2></header><div class="corps" id="rep"></div></section>
+    </div>
+    <p class="retenir"><b>À retenir :</b> le modèle signale ce qui manque, mais pas l'incohérence : un stent dans les antécédents, deux dans la conclusion. La demande vague, elle, donne un avis de tarification. La décision reste au médecin conseil.</p>`;
+  afficherDocument($("#doc"), doc);
+  function peindre() {
+    puces($("#niveaux"), NIVEAUX, niveau, id => { niveau = id; peindre(); });
+    const p = R.precis;
+    const corps = niveau === "vague" ? `<div class="reponse-texte">${md(R.vague)}</div>` : `
+      <table><thead><tr><th>Champ</th><th>Valeur</th><th>Statut</th><th>Source</th></tr></thead><tbody>
+      ${p.champs.map((l, i) => {
+        const ext = l.extrait && l.statut !== "manquant";
+        return `<tr class="${ext ? "clic" : ""}" data-i="${i}"><td>${esc(l.champ)}</td><td><b>${esc(l.valeur)}</b></td><td><span class="etat ${COULEUR[l.statut]}">${esc(l.statut)}</span></td>
+        <td>${!ext ? "" : retrouve(l.extrait, doc) ? '<span class="etat vert">retrouvé</span>' : '<span class="etat rouge">introuvable</span>'}</td></tr>`; }).join("")}
+      </tbody></table>
+      <h3>Questions au médecin traitant</h3><ul class="liste">${p.questions_au_medecin.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    $("#rep").innerHTML = barreDemande(P[niveau]) + corps;
+    brancherCopie($("#rep"), P[niveau], doc);
+    $("#rep").onclick = e => {
+      const tr = e.target.closest("tr.clic"); if (!tr) return;
+      document.querySelectorAll("tr.choisi").forEach(x => x.classList.remove("choisi")); tr.classList.add("choisi");
+      afficherDocument($("#doc"), doc, p.champs[+tr.dataset.i].extrait);
+    };
+  }
+  peindre();
+};
+
+// Module 4 : ce qu'une règle attrape, ce qui lui échappe. Le moteur vient de demos/anonymisation.html du support.
+const REGLES = [
+  {id: "mail",    nom: "Adresse mail",               re: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g},
+  {id: "iban",    nom: "IBAN",                       re: /\bFR\d{2}(?:[ ]?[0-9A-Z]{4}){5}[ ]?[0-9A-Z]{3}\b/g},
+  {id: "nir",     nom: "Numéro de sécurité sociale", re: /\b[12][ ]?\d{2}[ ]?(?:0[1-9]|1[0-2])[ ]?\d{2}[ ]?\d{3}[ ]?\d{3}[ ]?\d{2}\b/g},
+  {id: "tel",     nom: "Téléphone",                  re: /(?:\+33[ ]?|\b0)[1-9](?:[ .-]?\d{2}){4}\b/g},
+  {id: "contrat", nom: "Numéro de contrat",          re: /\bEMP-[\d-]{4,}\b/g},
+  {id: "date",    nom: "Date",                       re: /\b\d{2}\/\d{2}\/\d{4}\b/g},
+];
+const PRENOMS = ["Lucas", "Sophie", "Anne", "Jean", "Marie", "Pierre", "Claire", "Paul"];
+const RE_PRENOMS = new RegExp("\\b(" + PRENOMS.join("|") + ")\\b", "g");
+// Ce que ni motif ni liste ne voient, et qu'un œil voit tout de suite : on le compte pour que le trou reste visible.
+const EN_CLAIR = [/\bL\. Perrin\b/g, /\bPerrin\b/g, /8 impasse des Tilleuls/g, /61200 Bréville/g, /seul conducteur d'engins de la carrière de Bréville/g,
+                  /infarctus de mars 2022/g, /Dr Delorme/g, /Clinique du Parc/g, /à Bréville\b/g];
+
+ECRANS.anonymisation = main => {
+  main.innerHTML = `
+    <div class="tete"><h1>Anonymisation</h1></div>
+    <div class="volets">
+      <section class="volet"><header><h2>Courrier fictif, à modifier</h2></header>
+        <div class="corps" style="flex:1 1 55%"><textarea id="texte" spellcheck="false"></textarea></div>
+        <div class="corps" style="flex:0 1 auto;border-top:1px solid var(--line)" id="regles"></div></section>
+      <section class="volet"><header><h2>Ce qui partirait vers le modèle</h2><span id="bilan" class="etat rouge"></span></header><div class="corps"><div class="masque" id="masque"></div></div></section>
+    </div>
+    <p class="retenir"><b>À retenir :</b> une règle attrape une forme, pas un sens. Le nom, l'adresse, et surtout « le seul conducteur d'engins de la carrière » restent : on reconnaît la personne sans son nom.</p>`;
+  const texte = $("#texte");
+  texte.value = DEMO.documents.courrier_a_anonymiser;
+  $("#regles").innerHTML = REGLES.map(r => `<label class="regle"><input type="checkbox" checked data-id="${r.id}">${r.nom}<span class="n" id="n-${r.id}">0</span></label>`).join("") +
+    `<label class="regle"><input type="checkbox" id="dico">Liste de prénoms<span class="n" id="n-dico">0</span></label>`;
+  $("#regles").onchange = refaire;
+  texte.oninput = refaire;
+
+  function refaire() {
+    const src = texte.value;
+    const actives = new Set([...document.querySelectorAll("#regles input[data-id]:checked")].map(i => i.dataset.id));
+    const pris = new Array(src.length).fill(false), zones = [];
+    const poser = (re, type, nom, surCompte) => {
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(src)) !== null) {
+        if (!m[0].length) { re.lastIndex++; continue; }
+        const d = m.index, f = d + m[0].length;
+        if (pris.slice(d, f).some(Boolean)) continue;
+        pris.fill(true, d, f);
+        zones.push({d, f, type, nom});
+        surCompte();
+      }
+    };
+    REGLES.forEach(r => {
+      let n = 0;
+      if (actives.has(r.id)) poser(r.re, "", r.nom, () => n++);
+      const c = $("#n-" + r.id); c.textContent = n; c.classList.toggle("on", n > 0);
+    });
+    let nd = 0;
+    const dico = $("#dico").checked;
+    if (dico) poser(RE_PRENOMS, "dico", "Prénom", () => nd++);
+    const cd = $("#n-dico"); cd.textContent = nd; cd.classList.toggle("on", nd > 0);
+
+    // Les données encore en clair se surlignent dans le texte masqué, pour qu'on les voie : ce que laisse passer une
+    // règle ou la liste décochée, puis ce que ni motif ni liste ne voient. Le compteur les compte toutes.
+    let reste = 0;
+    const fuir = re => {
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(src)) !== null) {
+        if (!m[0].length) { re.lastIndex++; continue; }
+        const d = m.index, f = d + m[0].length;
+        if (pris.slice(d, f).some(Boolean)) continue;
+        pris.fill(true, d, f);
+        zones.push({d, f, fuite: true});
+        reste++;
+      }
+    };
+    REGLES.filter(r => !actives.has(r.id)).forEach(r => fuir(r.re));
+    if (!dico) fuir(RE_PRENOMS);
+    EN_CLAIR.forEach(fuir);
+    zones.sort((a, b) => a.d - b.d);
+    let html = "", c = 0;
+    zones.forEach(z => {
+      html += esc(src.slice(c, z.d));
+      html += z.fuite ? `<span class="fuite">${esc(src.slice(z.d, z.f))}</span>` : `<span class="pii ${z.type}">▮ ${esc(z.nom)}</span>`;
+      c = z.f;
+    });
+    $("#masque").innerHTML = html + esc(src.slice(c));
+    $("#bilan").textContent = reste ? `${reste} encore en clair` : "plus rien de connu en clair";
+  }
+  refaire();
+};
+</script>
+</body>
+</html>

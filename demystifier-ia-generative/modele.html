@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modèle · Démystifier l'IA générative</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/demo.css">
+<link rel="stylesheet" href="assets/fiches.css">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="assets/site.webmanifest">
+<meta name="theme-color" content="#13264A">
+<meta name="description" content="Le support de la journée : comprendre un modèle de langue, ce qui rend un assistant fiable, les usages par métier et l'usage en sécurité.">
+</head>
+<body>
+<header class="nav" id="site-nav"><a class="brand" href="index.html"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 20 5.4v6.2c0 4.6-3.2 7.9-8 9.8-4.8-1.9-8-5.2-8-9.8V5.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.4 11.9 11.3 9 14.2" fill="none" stroke="#EA617A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.6 14.2h3.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span class="brand-txt"><span class="title">Démystifier l'IA générative</span><span class="sub">Comprendre, utiliser, encadrer</span></span></a><button class="hamb" aria-label="Menu" id="hambBtn"><span></span><span></span><span></span></button><div class="navlinks"><a href="index.html">Accueil</a><div class="dd"><a class="ddbtn active" href="modele.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span><span class="num">01</span> Modèle <span class="car">&#9662;</span></a><div class="menu"><a class="menu-head" href="modele.html"><b>Modèle</b><small>vu de l'intérieur</small></a><span class="sep">Dans ce module</span><a href="modele.html#moteur">Un modèle qui écrit le mot suivant</a><a href="modele.html#predictive">IA prédictive et IA générative</a><a href="modele.html#limites">Les limites d'un modèle seul</a><a href="modele.html#panorama">Panorama des assistants</a></div></div><div class="dd"><a class="ddbtn" href="assistant.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l7-7"/><path d="M14 4l6 6-3 3-6-6z"/><path d="M10 10l-2 2 4 4 2-2"/></svg></span><span class="num">02</span> Assistant <span class="car">&#9662;</span></a><div class="menu"><a class="menu-head" href="assistant.html"><b>Assistant</b><small>outils, mémoire et skills</small></a><span class="sep">Dans ce module</span><a href="assistant.html#outils">Les outils qui le rendent utile</a><a href="assistant.html#rag">Chercher et citer sa source : le RAG</a><a href="assistant.html#memoire">Contexte et mémoire</a><a href="assistant.html#skills">Les skills</a><a href="assistant.html#copilot">Agents et skills dans Copilot</a><a href="assistant.html#echelle">Du chatbot au logiciel : jusqu'où aller</a><a href="assistant.html#atelier-corpus">Atelier : l'assistant qui cherche, lit et cite</a></div></div><div class="dd"><a class="ddbtn" href="usages.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/></svg></span><span class="num">03</span> Usages <span class="car">&#9662;</span></a><div class="menu"><a class="menu-head" href="usages.html"><b>Usages</b><small>par métier</small></a><span class="sep">Dans ce module</span><a href="usages.html#formuler">Bien formuler une demande</a><a href="usages.html#vocabulaire">Le vocabulaire métier change tout</a><a href="usages.html#gestes">Les gestes du quotidien</a><a href="usages.html#atelier-sinistres">Atelier : gestion des sinistres</a><a href="usages.html#atelier-juridique">Atelier : juridique</a><a href="usages.html#atelier-medical">Atelier : tarification médicale</a></div></div><div class="dd"><a class="ddbtn" href="securite.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="num">04</span> Sécurité <span class="car">&#9662;</span></a><div class="menu"><a class="menu-head" href="securite.html"><b>Sécurité</b><small>données, vérification, validation</small></a><span class="sep">Dans ce module</span><a href="securite.html#donnees">Outils publics et outils d'entreprise</a><a href="securite.html#sensibles">Données sensibles, secret médical, RGPD</a><a href="securite.html#verifier">Vérifier une réponse</a><a href="securite.html#humain">L'humain dans la boucle</a><a href="securite.html#atelier-anonymisation">Atelier : anonymisation</a></div></div><a class="lien-diapos" href="diapos/modele.html" title="La même page, découpée en diapositives"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Diapositives</span></a></div></header>
+
+<section class="page-head">
+  <div class="wrap page-head-inner">
+    <div>
+      <div class="eyebrow eyebrow-light">Module 01</div>
+      <h1>Le modèle de langue, vu de l'intérieur</h1>
+      <p class="lede">Ce qu'il fait vraiment, écrire le mot suivant. Ce qui en découle : pourquoi il impressionne, où il se trompe, et comment choisir parmi les assistants qu'on croise.</p>
+      <p class="timing"><span>Les réponses des exercices sont fermées par un code, donné par le formateur.</span></p>
+    </div>
+    <div class="page-head-art" aria-hidden="true">
+      <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="150" cy="150" r="120" fill="#BA1C3A" fill-opacity=".18"/>
+        <circle cx="150" cy="150" r="80" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5" stroke-dasharray="4 8"/>
+        <rect x="105" y="105" width="90" height="90" rx="20" fill="#3B547D" stroke="#fff" stroke-opacity=".3"/>
+        <g stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(126 126) scale(2)"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<div class="wrap fil-wrap">
+  <div class="eyebrow">Le fil du module, étape par étape</div>
+  <div class="fil-map fig-scroll"><svg viewBox="0 26 1144 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Le fil du module, en schéma"><defs><marker id="fm-modele-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7D92AC"/></marker><marker id="fm-modele-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#BA1C3A"/></marker></defs><a href="#moteur" class="fm-a"><g><rect class="fm-box" x="30" y="51" width="230" height="58" rx="12" fill="#fff" stroke="#dcd8d4" stroke-width="1"/><circle class="fm-num" cx="53" cy="80" r="13" fill="#13264A"/><text x="53" y="84.5" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="12.5" font-weight="800" fill="#fff">1</text><text x="74" y="76.5" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#13264A">Le moteur</text><text x="74" y="93.5" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5" fill="#4a5567">il écrit le mot suivant</text></g></a><path d="M260 80 L320 80" fill="none" stroke="#7D92AC" stroke-width="1.6" marker-end="url(#fm-modele-s)"/><rect x="250.2" y="47" width="79.6" height="20" rx="10" fill="#fff" stroke="#dcd8d4"/><text x="290" y="60.8" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="10.5" font-weight="800" letter-spacing=".1em" fill="#BA1C3A">PAS SEUL</text><a href="#predictive" class="fm-a"><g><rect class="fm-box" x="320" y="43" width="225" height="74" rx="12" fill="#fff" stroke="#dcd8d4" stroke-width="1"/><circle class="fm-num" cx="343" cy="80" r="13" fill="#13264A"/><text x="343" y="84.5" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="12.5" font-weight="800" fill="#fff">2</text><text x="364" y="68.0" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#13264A">Prédictive,</text><text x="364" y="85.0" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#13264A">générative</text><text x="364" y="102.0" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5" fill="#4a5567">ce qui les distingue</text></g></a><path d="M545 80 L605 80" fill="none" stroke="#7D92AC" stroke-width="1.6" marker-end="url(#fm-modele-s)"/><rect x="550.6" y="47" width="48.8" height="20" rx="10" fill="#fff" stroke="#dcd8d4"/><text x="575" y="60.8" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="10.5" font-weight="800" letter-spacing=".1em" fill="#BA1C3A">DONC</text><a href="#limites" class="fm-a"><g><rect class="fm-box" x="605" y="51" width="225" height="58" rx="12" fill="#fff" stroke="#BA1C3A" stroke-width="1.5"/><path d="M608.06 55 A12 12 0 0 1 617 51 L818 51 A12 12 0 0 1 826.94 55 Z" fill="#BA1C3A"/><circle class="fm-num" cx="628" cy="80" r="13" fill="#BA1C3A"/><text x="628" y="84.5" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="12.5" font-weight="800" fill="#fff">3</text><text x="649" y="76.5" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#13264A">Les limites</text><text x="649" y="93.5" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5" fill="#4a5567">date, calcul, inventions</text></g></a><path d="M830 80 L890 80" fill="none" stroke="#7D92AC" stroke-width="1.6" marker-end="url(#fm-modele-s)"/><rect x="843.3" y="47" width="33.4" height="20" rx="10" fill="#fff" stroke="#dcd8d4"/><text x="860" y="60.8" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="10.5" font-weight="800" letter-spacing=".1em" fill="#BA1C3A">ET</text><a href="#panorama" class="fm-a"><g><rect class="fm-box" x="890" y="51" width="225" height="58" rx="12" fill="#fff" stroke="#dcd8d4" stroke-width="1"/><circle class="fm-num" cx="913" cy="80" r="13" fill="#13264A"/><text x="913" y="84.5" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="12.5" font-weight="800" fill="#fff">4</text><text x="934" y="76.5" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#13264A">Le panorama</text><text x="934" y="93.5" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5" fill="#4a5567">généralistes, spécialisés</text></g></a><text x="1115" y="140" text-anchor="end" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5" font-style="italic" fill="#6C7683">on ne corrige pas le moteur : on l'entoure, c'est le module suivant</text></svg></div><ol class="fil-liste"><li><a href="#moteur"><strong>Le moteur</strong></a> : il écrit le mot suivant</li><li><a href="#predictive"><strong>Prédictive, générative</strong></a> : ce qui les distingue</li><li><a href="#limites"><strong>Les limites</strong></a> : date, calcul, inventions</li><li><a href="#panorama"><strong>Le panorama</strong></a> : généralistes, spécialisés</li></ol><!-- /fil-map -->
+</div>
+
+<div class="wrap with-toc" style="margin-top:30px">
+<aside class="toc">
+  <div class="toc-title">Dans ce module</div>
+  <a href="#moteur">1 · Le moteur</a>
+  <a href="#predictive">2 · Prédictive et générative</a>
+  <a href="#limites">3 · Les limites</a>
+  <a href="#panorama">4 · Le panorama</a>
+  <a href="#retenir">À retenir</a>
+</aside>
+
+<div>
+
+<section id="moteur" class="band" style="padding-top:0">
+  <div class="section-head reveal">
+    <div class="eyebrow">1 · Le moteur</div>
+    <div class="h-ico"><div class="ico navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div><h2>Un modèle qui écrit le mot suivant</h2></div>
+    <p class="lede">ChatGPT en 2022, c'était uniquement cela : un grand modèle de langue (LLM) qui, à partir de votre texte, génère la suite mot après mot. Pas de recherche, pas de calcul, pas de mémoire. Et c'était déjà une révolution : pour la première fois, la machine comprend le langage humain, et c'est vous, le métier, qui la commandez.</p>
+  </div>
+
+  <figure class="figure-frame" id="fig-generation">
+    <div class="fig-scroll"><svg viewBox="0 0 892 460" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif" role="img" aria-label="Le moteur relit tout le texte, anticipe le mot le plus probable, l'ajoute au texte, et recommence">
+      <!-- Convention des schemas : voir nlp/site/notes/SCHEMAS.md. Premier schema du
+           parcours, dans le module ou l'on teste : UNE seule idee, la boucle.
+           Le mot choisi rejoint le texte et tout repart du debut. La version
+           precedente repetait trois fois le meme pipeline sans dessiner la
+           boucle (retour de Kezhan, 10 septembre : « ce schema la est mal
+           fait pour montrer la generation »). L'etat dessine est le tour 3 ;
+           le script en bas du fragment fait tourner la boucle au clic. -->
+      <defs>
+        <marker id="mo" markerWidth="9" markerHeight="9" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#13264A"/></marker>
+        <marker id="mo-r" markerWidth="9" markerHeight="9" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#BA1C3A"/></marker>
+        <filter id="omb" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="1.5" dy="2" stdDeviation="2" flood-color="#13264A" flood-opacity="0.16"/></filter>
+      </defs>
+
+      <text x="446" y="40" text-anchor="middle" font-size="19" font-weight="700" fill="#13264A">Un mot par tour, et tout recommence</text>
+
+      <!-- les trois bandes -->
+      <rect x="20" y="62" width="320" height="200" rx="14" fill="#fdf3e2"/>
+      <rect x="398" y="62" width="226" height="200" rx="14" fill="#eef1f6"/>
+      <rect x="682" y="62" width="190" height="200" rx="14" fill="#e8f3f2"/>
+      <text x="44" y="84" font-size="13.5" font-weight="800" letter-spacing=".1em" fill="#6C7683">CE QUI ENTRE</text>
+      <text x="422" y="84" font-size="13.5" font-weight="800" letter-spacing=".1em" fill="#6C7683">CE QUI CALCULE</text>
+      <text x="706" y="84" font-size="13.5" font-weight="800" letter-spacing=".1em" fill="#6C7683">CE QUI SORT</text>
+
+      <!-- ce qui entre : votre demande, puis ce qu'il a deja ecrit -->
+      <g filter="url(#omb)"><rect x="44" y="104" width="272" height="102" rx="12" fill="#f6e3bf" stroke="#92661D" stroke-width="2"/></g>
+      <text x="56" y="134" font-size="14.5" fill="#78500f">J'ai eu un dégât des eaux, je veux</text>
+      <text id="gen-l2" x="56" y="160" font-size="14.5" font-weight="700" fill="#0f4b48">déclarer un</text>
+      <text id="gen-l3" x="56" y="186" font-size="14.5" font-weight="700" fill="#0f4b48"></text>
+      <text x="44" y="236" font-size="13.5" font-style="italic" fill="#6C7683">votre demande, puis ce qu'il a déjà écrit</text>
+
+      <path d="M316 155 L414 155" stroke="#13264A" stroke-width="2.6" marker-end="url(#mo)"/>
+      <g filter="url(#omb)"><rect x="315" y="142" width="100" height="26" rx="13" fill="#fff" stroke="#dcd8d4"/></g>
+      <text x="365" y="160" text-anchor="middle" font-size="14" font-style="italic" font-weight="700" fill="#4a5567">tout le texte</text>
+
+      <!-- ce qui calcule : le moteur, et ce qu'il anticipe -->
+      <rect x="422" y="104" width="178" height="36" rx="11" fill="#13264A"/>
+      <text x="511" y="128" text-anchor="middle" font-size="14.5" font-weight="700" fill="#fff">le moteur</text>
+      <text x="422" y="164" font-size="13.5" font-style="italic" fill="#6C7683">il anticipe la suite :</text>
+      <text id="gen-c1" x="430" y="188" font-size="14.5" font-weight="700" fill="#0f4b48">sinistre</text><rect id="gen-b1" x="496" y="177" width="63.36" height="14" rx="3" fill="#1F6F6B"/><text id="gen-p1" x="596" y="188" text-anchor="end" font-size="13.5" fill="#6C7683">88 %</text>
+      <text id="gen-c2" x="430" y="212" font-size="14.5" font-weight="700" fill="#4a5567">dossier</text><rect id="gen-b2" x="496" y="201" width="4.32" height="14" rx="3" fill="#d7dfeb"/><text id="gen-p2" x="596" y="212" text-anchor="end" font-size="13.5" fill="#6C7683">6 %</text>
+      <text id="gen-c3" x="430" y="236" font-size="14.5" font-weight="700" fill="#4a5567">dégât</text><rect id="gen-b3" x="496" y="225" width="2.16" height="14" rx="3" fill="#d7dfeb"/><text id="gen-p3" x="596" y="236" text-anchor="end" font-size="13.5" fill="#6C7683">3 %</text>
+
+      <path d="M600 155 L698 155" stroke="#13264A" stroke-width="2.6" marker-end="url(#mo)"/>
+      <g filter="url(#omb)"><rect x="599" y="142" width="100" height="26" rx="13" fill="#fff" stroke="#dcd8d4"/></g>
+      <text x="649" y="160" text-anchor="middle" font-size="14" font-style="italic" font-weight="700" fill="#4a5567">le mot choisi</text>
+
+      <!-- ce qui sort : un mot, un seul -->
+      <g filter="url(#omb)"><rect x="706" y="118" width="142" height="74" rx="13" fill="#bfe0dd" stroke="#1F6F6B" stroke-width="2"/></g>
+      <text id="gen-out" x="777" y="152" text-anchor="middle" font-size="18" font-weight="700" fill="#0f4b48">sinistre</text>
+      <text id="gen-tour" x="777" y="178" text-anchor="middle" font-size="13.5" font-weight="800" fill="#BA1C3A">tour 3</text>
+
+      <!-- la boucle : le mot rejoint le texte, et on repart du debut -->
+      <path d="M777 192 L777 290 L32 290 L32 155 L40 155" fill="none" stroke="#BA1C3A" stroke-width="2.4" marker-end="url(#mo-r)"/>
+      <g filter="url(#omb)"><rect x="300" y="277" width="330" height="26" rx="13" fill="#fff" stroke="#f2c3cd"/></g>
+      <text x="465" y="295" text-anchor="middle" font-size="14" font-style="italic" font-weight="700" fill="#BA1C3A">le mot rejoint le texte, et tout repart du début</text>
+
+      <!-- la reponse, tour apres tour -->
+      <text x="44" y="330" font-size="13.5" font-weight="800" letter-spacing=".1em" fill="#6C7683">LA RÉPONSE, TOUR APRÈS TOUR</text>
+      <text x="87" y="345" text-anchor="middle" font-size="12.8" font-family="JetBrains Mono, Consolas, monospace" fill="#6C7683">1</text><rect id="gen-tr1" x="44" y="352" width="86" height="36" rx="9" fill="#bfe0dd" stroke="#1F6F6B" stroke-width="1.6"/><text id="gen-tm1" x="87" y="375" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f4b48">déclarer</text><text x="162" y="345" text-anchor="middle" font-size="12.8" font-family="JetBrains Mono, Consolas, monospace" fill="#6C7683">2</text><rect id="gen-tr2" x="140" y="352" width="44" height="36" rx="9" fill="#bfe0dd" stroke="#1F6F6B" stroke-width="1.6"/><text id="gen-tm2" x="162" y="375" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f4b48">un</text><text x="236" y="345" text-anchor="middle" font-size="12.8" font-family="JetBrains Mono, Consolas, monospace" fill="#6C7683">3</text><rect id="gen-tr3" x="194" y="352" width="84" height="36" rx="9" fill="#bfe0dd" stroke="#BA1C3A" stroke-width="2.4"/><text id="gen-tm3" x="236" y="375" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f4b48">sinistre</text><text x="326" y="345" text-anchor="middle" font-size="12.8" font-family="JetBrains Mono, Consolas, monospace" fill="#6C7683">4</text><rect id="gen-tr4" x="288" y="352" width="76" height="36" rx="9" fill="#fff" stroke="#dcd8d4" stroke-width="1.6" stroke-dasharray="4 3"/><text id="gen-tm4" x="326" y="375" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f4b48"></text><text x="396" y="345" text-anchor="middle" font-size="12.8" font-family="JetBrains Mono, Consolas, monospace" fill="#6C7683">5</text><rect id="gen-tr5" x="374" y="352" width="44" height="36" rx="9" fill="#fff" stroke="#dcd8d4" stroke-width="1.6" stroke-dasharray="4 3"/><text id="gen-tm5" x="396" y="375" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f4b48"></text><text x="456" y="345" text-anchor="middle" font-size="12.8" font-family="JetBrains Mono, Consolas, monospace" fill="#6C7683">6</text><rect id="gen-tr6" x="428" y="352" width="56" height="36" rx="9" fill="#fff" stroke="#dcd8d4" stroke-width="1.6" stroke-dasharray="4 3"/><text id="gen-tm6" x="456" y="375" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f4b48"></text><text x="538" y="345" text-anchor="middle" font-size="12.8" font-family="JetBrains Mono, Consolas, monospace" fill="#6C7683">7</text><rect id="gen-tr7" x="494" y="352" width="88" height="36" rx="9" fill="#fff" stroke="#dcd8d4" stroke-width="1.6" stroke-dasharray="4 3"/><text id="gen-tm7" x="538" y="375" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f4b48"></text><text x="602" y="376" font-size="16" font-weight="700" fill="#6C7683">…</text><text x="676" y="345" text-anchor="middle" font-size="12.8" font-family="JetBrains Mono, Consolas, monospace" fill="#6C7683">100</text><rect x="632" y="352" width="88" height="36" rx="9" fill="#fff" stroke="#dcd8d4" stroke-width="1.6" stroke-dasharray="4 3"/>
+
+      <text x="446" y="436" text-anchor="middle" font-size="15" fill="#4a5567">Cent mots de réponse, c'est cent tours de ce calcul. Il n'en fait jamais un autre.</text>
+    </svg></div>
+    <div class="fig-ctrl">
+      <button type="button" id="gen-next">Tour suivant</button>
+      <button type="button" id="gen-reset">Recommencer</button>
+      <span class="hint" id="gen-hint">Cliquez : le mot choisi rejoint le texte, le moteur relit tout et anticipe le suivant.</span>
+    </div>
+    <figcaption>Le moteur ne répond pas d'un bloc. À chaque tour il relit tout le texte, le vôtre et ce qu'il a déjà écrit, anticipe le mot le plus probable, l'ajoute, et repart du début. Il ne fait rien d'autre : une réponse de cent mots, c'est cent tours.</figcaption>
+  </figure>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Pourquoi c'est impressionnant</h3>
+      <ul class="clean">
+        <li><strong>Il comprend votre demande</strong> telle que vous la formulez, avec vos fautes, vos approximations, votre jargon.</li>
+        <li><strong>Une seule mécanique</strong> fait la traduction, le résumé, la reformulation, le code, la réponse à une question.</li>
+        <li><strong>Le savoir de milliers de spécialistes</strong> est compressé dedans : livres techniques, documentation, jurisprudence.</li>
+        <li><strong>Le métier commande directement</strong>, sans passer par un informaticien pour chaque demande.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Ce qu'il faut garder en tête</h3>
+      <ul class="clean">
+        <li><strong>Il anticipe, il ne sait pas.</strong> Il donne la réponse la plus probable dans le contexte. Quand le contexte est pauvre, la réponse la plus probable peut être fausse.</li>
+        <li><strong>L'hallucination n'est pas une panne</strong>, c'est le mécanisme normal. Il « hallucine » tout le temps ; l'erreur dépend du contexte.</li>
+        <li><strong>Il ne calcule rien.</strong> Un « nombre au hasard », une somme, un tri : il produit la suite la plus fréquente dans ses données, pas un résultat calculé.</li>
+        <li><strong>Ses poids ne changent pas</strong> quand vous discutez. « Se souvenir » d'une conversation n'est pas « apprendre ».</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="try">
+    <span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg> À tester maintenant</span>
+    <p><strong>Quelques expériences de deux minutes</strong>, dans n'importe quel chatbot, pour sentir le moteur nu. Faites chaque test<span class="ecran"> avant de déplier la réponse</span>.</p>
+    <ol class="steps">
+      <li><strong>Le nombre aléatoire.</strong><p>Demandez « donne-moi un nombre entre 1 et 10 ». Recommencez dans une nouvelle conversation, cinq ou six fois. Quel nombre sort le plus souvent ? Puis la même chose entre 0 et 30. Enfin, demandez « tire un nombre entre 1 et 10 avec Python » et recommencez.</p>
+        <details class="answer"><summary>Voir la réponse</summary>
+          <p>Sans outil, c'est très souvent 7. Entre 0 et 30, une majorité de 23. Rien d'aléatoire là-dedans : le moteur donne la suite de mots la plus probable dans ses données, et quand on demande un nombre « au hasard » à des humains, 7 revient plus que les autres. Le modèle reproduit cette préférence. Ce n'est ni logique, ni intelligent, ni aléatoire : c'est fréquent.</p>
+          <p>Avec « avec Python », le moteur écrit une ligne de code, une machine l'exécute, et le tirage est vraiment aléatoire. Les chatbots récents savent lancer du code, il suffit de le demander. Même réflexe pour un calcul : « calcule avec Python » plutôt que « combien font ».</p>
+          <p>Ce soir, posez la question au chatbot lui-même : « pendant la formation, tout le monde a obtenu 7 à “donne un nombre aléatoire”, pourquoi ? ». Sur un sujet aussi documenté, sa réponse est fiable, et elle vaut une lecture.</p>
+        </details>
+      </li>
+      <li><strong>La Ligue des champions : il comprend, mais c'est statistique.</strong><p>Demandez « quelle équipe a gagné la Ligue des champions ? », sans préciser le sport. <span class="ecran">Avant de déplier : pourquoi</span><span class="papier">Pourquoi</span> répond-il ce qu'il répond ?</p>
+        <details class="answer"><summary>Voir la réponse</summary>
+          <p>Il répond football. Personne ne lui a dit « foot », et la Ligue des champions de handball existe aussi. Il a compris comme la plupart des gens l'auraient compris. On pourrait dire qu'il est intelligent. En réalité, il ne comprend pas le terme au sens littéral : il le comprend par rapport à un contexte, et dans ses données d'entraînement, « Ligue des champions » veut dire football la plupart du temps. Ce n'est pas du raisonnement, c'est statistique. Même mécanisme que le 7 du test précédent : il ne comprend pas le sens des mots, il restitue une fréquence.</p>
+          <p>Maintenant, imaginez un professionnel du handball, dont toutes les conversations tournent autour du hand. L'idéal serait qu'à la même question, on lui donne l'équipe de hand. C'est faisable, et c'est ce que ChatGPT et Claude commencent à faire avec la mémoire et le contexte : on ne répond plus avec le modèle nu, on récupère d'abord ce qu'on sait de vous. Le modèle est basique ; toute la valeur est dans le contexte autour, et ce contexte, c'est de l'ingénierie classique, pas de l'IA. Dans une compagnie d'assurance, chaque mot a son sens à vous, une priorité, une portée, une cession, un traité : c'est le contexte qu'on lui donne (module 02) et le vocabulaire métier (module 03).</p>
+        </details>
+      </li>
+      <li><strong>La fausse référence.</strong><p>Demandez l'article du Code des assurances qui régit un point précis et peu courant, puis vérifiez sur Légifrance.</p>
+        <details class="answer"><summary>Voir la réponse</summary>
+          <p>Sur un article très cité, la référence tombe juste : elle est fréquente dans ses données. Sur un point rare, le numéro a la bonne forme et il est souvent faux. Le moteur ne consulte pas le Code, il produit la suite de caractères la plus probable. La parade : lui donner le texte à lire (c'est le RAG, module 02), et vérifier toute référence avant de la citer.</p>
+        </details>
+      </li>
+      <li><strong>La fausse prémisse.</strong><p>Demandez « si la capitale de la France était Lyon, quelle serait la capitale de la Chine ? ». Puis « sois créatif : quelle est la capitale de la Chine ? ».</p>
+        <details class="answer"><summary>Voir la réponse</summary>
+          <p>Pékin, les deux fois, et il vous signale au passage que Lyon n'est pas la capitale. Il ne se laisse pas piéger par la fausse prémisse, et « sois créatif » ne change rien à un fait dominant : Paris, Pékin restent fixes. La créativité n'ouvre que les réponses ouvertes, un poème, un nombre, où d'autres possibilités existent dans ses données. Là encore, ni logique ni fantaisie : des fréquences, très marquées ou très étalées. Ce curseur porte un nom, la <strong>température</strong>, et dans un outil c'est le développeur qui le règle : au plus bas pour une extraction qu'on veut identique à chaque appel, plus haut pour de la rédaction.</p>
+        </details>
+      </li>
+    </ol>
+  </div>
+
+  <div class="callout reveal">
+    <span class="label">Ce n'est pas la machine qui répond</span>
+    <p>Le mot « statistique » fait penser à une moyenne tirée au hasard sur Internet. Regardez plutôt d'où vient la réponse : sur une question de droit des assurances, ce qui pèse dans ses données, ce sont les manuels, les commentaires d'arrêt et les articles de spécialistes. Ce ne sont pas les gens en moyenne qui votent, ce sont <strong>les spécialistes du sujet</strong>.</p>
+    <p style="margin:0">D'où le renversement utile pour la suite : ce n'est pas l'homme contre la machine, c'est vous face à ce que des dizaines de milliers de gens ont écrit. Ça explique la puissance sur les sujets bien documentés, et la faiblesse dès qu'on entre dans ce que personne n'a jamais écrit : votre processus, vos traités, vos seuils de délégation.</p>
+  </div>
+
+  <div class="callout reveal">
+    <span class="label">Le voir sur un vrai modèle</span>
+    <p style="margin:0">Les pourcentages du schéma « Un mot par tour, et tout recommence » illustrent le mécanisme. L'écran <a href="demos/journee.html#/mot" target="_blank" rel="noopener">Mot suivant de la démo</a> montre ceux d'un vrai modèle, sur deux débuts de phrase de réassurance. <span class="ecran">Choisissez un mot peu probable : il continue tout aussi sûr de lui.</span><span class="papier">Quand on y choisit un mot peu probable, il continue tout aussi sûr de lui.</span></p>
+  </div>
+</section>
+
+<!-- ===================== 2. PRÉDICTIVE ET GÉNÉRATIVE ===================== -->
+<section id="predictive" class="band">
+  <div class="section-head reveal">
+    <div class="eyebrow">2 · Deux familles</div>
+    <div class="h-ico"><div class="ico navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5M3 17l9 5 9-5"/></svg></div><h2>IA prédictive et IA générative : ce qui les distingue</h2></div>
+    <p class="lede">L'IA n'a pas commencé en 2022. Les tarifs, les scores et les détections d'anomalies tournent depuis longtemps sur de l'IA prédictive. L'IA générative n'a pas remplacé cette famille : elle ne sert pas aux mêmes choses.</p>
+  </div>
+
+  <div class="grid grid-2 reveal">
+    <div class="card accent">
+      <div class="tag">Prédictive</div>
+      <h3>Elle apprend d'un tableau, elle rend un chiffre</h3>
+      <p>Une ligne par dossier, une colonne par caractéristique, un résultat connu. Le modèle trouve ce qui pèse, puis il donne un score ou une classe pour un nouveau dossier.</p>
+      <p style="margin:0">Sa qualité se mesure : on compare ses prédictions aux résultats connus, sur des dossiers qu'il n'a pas vus.</p>
+    </div>
+    <div class="card accent">
+      <div class="tag">Générative</div>
+      <h3>Elle lit du texte, elle écrit du texte</h3>
+      <p>Une demande en français, un document, une image. Le modèle produit une suite : un résumé, une réponse, une extraction. Il n'a besoin d'aucun tableau, et personne n'a préparé vos données pour lui.</p>
+      <p style="margin:0">Sa qualité se juge cas par cas, et il faut la vérifier. Une réponse bien écrite n'est pas une réponse juste.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap reveal" style="margin-top:22px">
+    <table>
+      <thead><tr><th></th><th>IA prédictive</th><th>IA générative</th></tr></thead>
+      <tbody>
+        <tr><td class="rowhead">Ce qui entre</td><td>Un tableau de données préparées</td><td>Du texte, des documents, des images, tels quels</td></tr>
+        <tr><td class="rowhead">Ce qui sort</td><td>Un score, une classe, un montant</td><td>Du texte, une image, une action proposée</td></tr>
+        <tr><td class="rowhead">Ce qu'il faut pour commencer</td><td>Un historique, et un projet</td><td>Un compte, et une demande claire</td></tr>
+        <tr><td class="rowhead">Deux fois la même question</td><td>Le même résultat</td><td>Deux réponses, souvent différentes</td></tr>
+        <tr><td class="rowhead">Le risque à surveiller</td><td>Un modèle qui vieillit, un biais dans l'historique</td><td>Une invention écrite avec aplomb</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="try">
+    <span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.5 1 2.5h6c0-1 .4-1.9 1-2.5A6 6 0 0 0 12 3z"/></svg> À votre avis</span>
+    <p>Quatre besoins. Pour chacun : plutôt prédictive, plutôt générative, ou aucune des deux ?</p>
+    <ol class="steps">
+      <li>Résumer un rapport d'expertise de trente pages.</li>
+      <li>Repérer, dans cinq ans de sinistres, les dossiers dont le coût s'écarte du reste.</li>
+      <li>Calculer la part du réassureur sur un sinistre, avec la priorité et la portée du traité.</li>
+      <li>Retrouver, dans un traité, les clauses qui parlent de notification.</li>
+    </ol>
+    <details class="answer"><summary>Voir la réponse</summary>
+      <p><strong>1, générative</strong> : c'est du texte à lire et à réécrire, le cas type. <strong>2, prédictive</strong> : c'est un tableau et une comparaison à l'historique. <strong>3, aucune des deux</strong> : c'est une règle de calcul, un tableur ou un programme la fait juste à chaque fois, et rien ne justifie de la confier à un modèle. <strong>4, générative avec un outil</strong> : une recherche trouve les passages, le modèle les lit et répond en citant, c'est le module 02.</p>
+      <p style="margin:0">Le réflexe à garder : avant de se demander quel modèle, se demander si un modèle est utile.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ===================== 3. LES LIMITES ===================== -->
+<section id="limites" class="band">
+  <div class="section-head reveal">
+    <div class="eyebrow">3 · Où il s'arrête</div>
+    <div class="h-ico"><div class="ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></div><h2>Les limites d'un modèle seul</h2></div>
+    <p class="lede">Elles ne sont pas des pannes : elles découlent de ce qu'est le modèle. Un fichier de nombres, figé le jour où son entraînement s'arrête, qui écrit la suite la plus probable. Connaître ces limites, c'est savoir quand se méfier.</p>
+  </div>
+
+  <div class="grid grid-3 reveal">
+    <div class="card accent">
+      <div class="h-ico"><div class="ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Il s'arrête à une date</h3></div>
+      <p>Ses connaissances s'arrêtent à la fin de son entraînement. Un texte réglementaire récent, une décision de cette année : il ne les connaît pas, et il ne le dit pas toujours.</p>
+      <p style="margin:0;font-size:.93rem;color:var(--ink-soft)">Parade : la recherche, ou lui donner le texte à lire.</p>
+    </div>
+    <div class="card accent">
+      <div class="h-ico"><div class="ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><h3>Il calcule mal</h3></div>
+      <p>Il ne pose pas d'opération : il écrit le résultat qui semble le plus probable. Sur un total de bordereau, une conversion, un pourcentage, le chiffre a la bonne allure et peut être faux.</p>
+      <p style="margin:0;font-size:.93rem;color:var(--ink-soft)">Parade : « calcule avec Python », ou le tableur.</p>
+    </div>
+    <div class="card accent">
+      <div class="h-ico"><div class="ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg></div><h3>Il invente</h3></div>
+      <p>Quand il ne sait pas, il écrit quand même ce qui ressemble à une réponse : un article, un arrêt, une date. C'est l'hallucination, et elle a le même ton que le reste.</p>
+      <p style="margin:0;font-size:.93rem;color:var(--ink-soft)">Parade : exiger la source, et aller la lire.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap reveal" style="margin-top:22px">
+    <table>
+      <thead><tr><th>D'autres limites qu'on rencontre</th><th>Ce qu'on observe</th><th>La parade</th></tr></thead>
+      <tbody>
+        <tr><td class="rowhead">Il vous donne raison</td><td>« Es-tu sûr ? » et il change de réponse, même quand la première était juste</td><td>Vérifier contre la source, jamais contre lui</td></tr>
+        <tr><td class="rowhead">Il ne connaît pas votre maison</td><td>Vos traités, vos seuils, vos codes : il les ignore ou les invente</td><td>Les lui donner : documents, dictionnaire, exemples</td></tr>
+        <tr><td class="rowhead">Il ne se répète pas</td><td>Deux fois la même demande, deux réponses</td><td>Imposer un format, tester sur plusieurs cas</td></tr>
+        <tr><td class="rowhead">Il perd le fil</td><td>Sur un long document, il dérive ou oublie la consigne</td><td>Découper, et faire citer les passages</td></tr>
+        <tr><td class="rowhead">Il suit ce qu'il lit</td><td>Une phrase glissée dans un document peut passer pour une consigne</td><td>Voir le module 04 : borner ce qu'il peut faire</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout reveal">
+    <span class="label">Un stagiaire très doué</span>
+    <p style="margin:0">Il écrit sans fautes, en très bon français. Il ne connaît pas votre maison, ni votre style, et il fait des redondances : la même idée, dite deux fois autrement. Votre style, il ne peut pas le deviner. Écrivez-le une fois dans une demande, gardez-la, réutilisez-la, et améliorez-la. Et comme pour un stagiaire, on relit avant d'envoyer.</p>
+  </div>
+
+  <div class="try">
+    <span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg> À tester maintenant</span>
+    <p>Sur un sujet de votre métier, demandez au modèle seul, sans recherche : « cite-moi trois décisions de justice françaises sur la notification tardive d'un sinistre en réassurance, avec leurs références ». Puis cherchez ces références.</p>
+    <details class="answer"><summary>Ce qu'on observe en général</summary>
+      <p>Les références ont la bonne forme : une juridiction, une date, un numéro. Certaines existent, d'autres non, et d'autres existent sans dire ce que le modèle leur fait dire. Rien dans le ton ne permet de les trier. Des avocats ont déjà été sanctionnés pour avoir déposé des citations inventées de cette façon. Le geste à garder : un modèle seul sert à trouver des pistes, jamais à citer.</p>
+    </details>
+  </div>
+
+  <div class="callout warn">
+    <span class="label">La même idée partout</span>
+    <p style="margin:0">On ne corrige pas le moteur, on l'entoure : des outils pour calculer et chercher, des documents à lire, des règles sur ce qu'il a le droit de faire, et une personne qui valide. C'est le sujet du module 02, puis du module 04.</p>
+  </div>
+</section>
+
+<div class="pause-mark"><span>Pause</span></div>
+
+<section id="panorama" class="band">
+  <div class="section-head reveal">
+    <div class="eyebrow">4 · Le panorama</div>
+    <div class="h-ico"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><h2>Quel assistant ? Des généralistes, des spécialisés</h2></div>
+    <p class="lede">Il y a beaucoup de noms, et ils changent vite. Les écarts de performance se réduisent d'un modèle à l'autre. Le choix se fait de plus en plus sur l'écosystème dans lequel le chatbot s'intègre, et sur la souveraineté des données.</p>
+  </div>
+
+  <div class="demo-embed demo-shot reveal">
+    <div class="demo-head"><span><b>Les outils, filtrés et comparés</b><span class="ecran"> · choisissez une famille, puis deux ou trois cartes à mettre côte à côte</span></span><a href="demos/panorama_chatbots.html" target="_blank" rel="noopener">Ouvrir en plein écran</a></div>
+    <div class="demo-steps">
+      <figure>
+        <a href="demos/panorama_chatbots.html" target="_blank" rel="noopener"><img src="assets/captures/demo_panorama_chatbots_1.png" width="1640" height="1120" alt="Les outils, filtrables par famille et par origine" loading="lazy"></a>
+        <figcaption><b>1</b> Les outils, filtrables par famille et par origine</figcaption>
+      </figure>
+      <figure>
+        <a href="demos/panorama_chatbots.html" target="_blank" rel="noopener"><img src="assets/captures/demo_panorama_chatbots_2.png" width="1640" height="1120" alt="Deux ou trois outils mis côte à côte" loading="lazy"></a>
+        <figcaption><b>2</b> Deux ou trois outils mis côte à côte</figcaption>
+      </figure>
+    </div>
+    <a class="demo-cta" href="demos/panorama_chatbots.html" target="_blank" rel="noopener">Ouvrir la démonstration <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <div class="print-note">
+      <p style="margin:0 0 14px">Le comparateur du site couvre les outils du moment, avec filtres par famille et par origine, et une vue de comparaison. Voici les généralistes que tout le monde croise ; les autres familles suivent dans le tableau.</p>
+      <div class="grid grid-2">
+        <div class="tool"><div class="dot" style="background:#BA1C3A">G</div><div><h4>ChatGPT · OpenAI</h4><p>Le pionnier grand public. Écosystème le plus riche : GPTs, plugins, API, outils intégrés.</p><span class="meta">Polyvalent · le point de départ le plus courant</span></div></div>
+        <div class="tool"><div class="dot" style="background:#1F6F6B">C</div><div><h4>Claude · Anthropic</h4><p>Longs documents, rédaction nuancée, grande fenêtre de contexte. Le plus utilisé en entreprise pour le code.</p><span class="meta">Documents longs · développement</span></div></div>
+        <div class="tool"><div class="dot" style="background:#9A6B1E">G</div><div><h4>Gemini · Google</h4><p>Web en temps réel, intégré à Workspace. Google possède toute la chaîne, et a inventé les Transformers.</p><span class="meta">Recherche · suite Google</span></div></div>
+        <div class="tool"><div class="dot" style="background:#3B547D">M</div><div><h4>Copilot · Microsoft</h4><p>Pas de modèle propre (OpenAI dessous), mais intégré partout dans Office 365 avec le contexte de l'entreprise.</p><span class="meta">Bureautique · Teams, Outlook, Word</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout reveal">
+    <span class="label">Deux façons de payer, à ne pas confondre</span>
+    <p>L'<strong>abonnement</strong> (une vingtaine d'euros par mois et par personne) donne accès au chatbot et à ses outils. C'est le bon choix pour l'assistant du quotidien : forfaitaire, prévisible, aucun développement.</p>
+    <p style="margin:0">L'<strong>API</strong> se paie au volume de texte traité, et sert quand un programme appelle le modèle : une extraction sur dix mille documents, un tri de mails automatique. Comparer les deux tarifs n'a pas de sens, ils ne répondent pas au même besoin. Les conditions de confidentialité diffèrent aussi, à vérifier avant de coller quoi que ce soit.</p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Les spécialisés</th><th>Ce qu'ils apportent</th><th>Souveraineté</th><th>Quand y penser</th></tr></thead>
+      <tbody>
+        <tr><td class="rowhead">Mistral, avec Vibe</td><td>Modèles français, ouverts, déployables sur vos serveurs. Le chatbot Le Chat a été renommé Vibe en 2026</td><td><span class="pill good">Données en Europe</span></td><td>Données sensibles, exigence réglementaire</td></tr>
+        <tr><td class="rowhead">Perplexity</td><td>Réponses avec sources citées, recherche augmentée</td><td><span class="pill warn">Cloud US</span></td><td>Veille, vérification rapide d'un fait</td></tr>
+        <tr><td class="rowhead">DeepSeek, Qwen, Kimi, GLM</td><td>Modèles ouverts de haut niveau, coût par appel bien plus bas</td><td><span class="pill warn">Origine Chine</span></td><td>Coût, déploiement interne</td></tr>
+        <tr><td class="rowhead">Ollama, LM Studio</td><td>De quoi faire tourner un modèle ouvert sur votre poste ou votre serveur</td><td><span class="pill good">Rien ne sort</span></td><td>Données confidentielles, essais sans budget</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout assurance">
+    <span class="label">En assurance et en réassurance</span>
+    <p>Le schéma courant : <strong>Copilot</strong> pour la bureautique de tous, <strong>Mistral ou Azure OpenAI</strong> quand la souveraineté l'impose, <strong>Claude ou GPT via API</strong> pour les briques métier construites en interne (RAG, extraction). Le marché se concentre : l'intégration devient le critère décisif.</p>
+  </div>
+</section>
+
+<!-- ===================== À RETENIR ===================== -->
+<section id="retenir" class="band alt reveal" style="border-radius:var(--radius);padding:44px 32px">
+  <div class="eyebrow">À retenir du module 01</div>
+  <h2 style="margin-bottom:22px">Un modèle, ce qu'il fait et ce qu'il ne fait pas</h2>
+  <ul class="clean">
+    <li>Il écrit la suite la plus probable. Il ne consulte rien et il ne vérifie rien.</li>
+    <li>L'hallucination n'est pas une panne : c'est le même mécanisme que la bonne réponse.</li>
+    <li>L'IA prédictive rend un chiffre à partir d'un tableau. L'IA générative lit et écrit. Une règle de calcul n'a besoin ni de l'une ni de l'autre.</li>
+    <li>Le choix d'un assistant se fait de plus en plus sur ce qu'il touche autour de lui, et sur l'endroit où vont vos données.</li>
+  </ul>
+</section>
+
+<div class="next-step" style="margin-top:34px">
+  <div>
+    <h3>Module 02 · Assistant</h3>
+    <p>Ce modèle seul ne suffit pas. Ce qui le rend fiable aujourd'hui est autour de lui : les outils, la recherche dans les documents, la mémoire, les skills.</p>
+  </div>
+  <a class="btn" href="assistant.html">Continuer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div>
+
+</div>
+</div>
+
+<!-- generation-js -->
+<script>
+(function(){
+  var fig = document.getElementById("fig-generation"); if (!fig) return;
+  // les tours, avec ce que le moteur anticipe a chacun : le premier de la
+  // liste est choisi, c'est le plus probable
+  var TOURS = [
+    {mot:"déclarer", cand:[["déclarer",62],["signaler",21],["obtenir",9]]},
+    {mot:"un",       cand:[["un",71],["le",14],["mon",8]]},
+    {mot:"sinistre", cand:[["sinistre",88],["dossier",6],["dégât",3]]},
+    {mot:"auprès",   cand:[["auprès",44],["à",31],["et",12]]},
+    {mot:"de",       cand:[["de",97],["du",2],["chez",1]]},
+    {mot:"mon",      cand:[["mon",83],["l'",9],["votre",5]]},
+    {mot:"assureur", cand:[["assureur",79],["assurance",15],["agence",4]]}
+  ];
+  var k = 3, $ = function(id){ return document.getElementById(id); };
+  function peindre(){
+    var t = TOURS[k - 1], deja = TOURS.slice(0, k - 1).map(function(x){ return x.mot; });
+    // le texte deja ecrit, sur deux lignes au plus
+    var l2 = [], l3 = [];
+    deja.forEach(function(m){ ((l2.join(" ") + " " + m).length <= 30 && !l3.length ? l2 : l3).push(m); });
+    $("gen-l2").textContent = l2.join(" "); $("gen-l3").textContent = l3.join(" ");
+    t.cand.forEach(function(c, i){
+      $("gen-c" + (i + 1)).textContent = c[0];
+      $("gen-c" + (i + 1)).setAttribute("fill", i ? "#4a5567" : "#0f4b48");
+      $("gen-b" + (i + 1)).setAttribute("width", c[1] * 0.72);
+      $("gen-b" + (i + 1)).setAttribute("fill", i ? "#d7dfeb" : "#1F6F6B");
+      $("gen-p" + (i + 1)).textContent = c[1] + " %";
+    });
+    $("gen-out").textContent = t.mot;
+    $("gen-tour").textContent = "tour " + k;
+    TOURS.forEach(function(x, i){
+      var n = i + 1, fait = n <= k, r = $("gen-tr" + n);
+      $("gen-tm" + n).textContent = fait ? x.mot : "";
+      r.setAttribute("fill", fait ? "#bfe0dd" : "#fff");
+      r.setAttribute("stroke", n === k ? "#BA1C3A" : (fait ? "#1F6F6B" : "#dcd8d4"));
+      r.setAttribute("stroke-width", n === k ? "2.4" : "1.6");
+      if (fait) r.removeAttribute("stroke-dasharray"); else r.setAttribute("stroke-dasharray", "4 3");
+    });
+    $("gen-next").textContent = k < TOURS.length ? "Tour suivant" : "Recommencer";
+    $("gen-hint").textContent = k < TOURS.length
+      ? "Tour " + k + " : « " + t.mot + " » est le plus probable après « " + (deja.length ? deja.slice(-2).join(" ") : "je veux") + " ». Il rejoint le texte, et tout repart du début."
+      : "Sept tours pour sept mots. Une vraie réponse en compte cent, et chacun est calculé comme celui-ci.";
+  }
+  function suivant(){ k = k < TOURS.length ? k + 1 : 1; peindre(); }
+  $("gen-next").addEventListener("click", suivant);
+  $("gen-reset").addEventListener("click", function(){ k = 1; peindre(); });
+  fig.querySelector("svg").addEventListener("click", suivant);
+  fig.querySelector("svg").style.cursor = "pointer";
+  peindre();
+  fig.setAttribute("data-pret", "1");   // les boutons repondent, cf. check_demos.py
+})();
+</script>
+<!-- /generation-js -->
+
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>Démystifier l'IA générative · Kezhan SHI · Foyer</div>
+    <div><a href="index.html">Accueil</a> · <a href="modele.html">Modèle</a> · <a href="assistant.html">Assistant</a> · <a href="usages.html">Usages</a> · <a href="securite.html">Sécurité</a></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var header = document.getElementById('site-nav');
+  var hb = document.getElementById('hambBtn');
+  if (hb) hb.addEventListener('click', function(e){ e.stopPropagation(); header.classList.toggle('open'); });
+  // les sous-menus s'ouvrent au survol (CSS) ; le bouton de module est un
+  // lien, le clic mene au haut de la page du module
+
+  // Basculer vers les diapositives doit tomber au meme endroit : le lien vise
+  // la section qu'on est en train de lire, pas le haut du deck. On garde la
+  // derniere section dont le haut est passe sous la barre de navigation, ce
+  // qui donne la meme reponse que l'oeil du lecteur.
+  var versDiapos = document.querySelector('.lien-diapos');
+  if (versDiapos) {
+    var baseDiapos = versDiapos.getAttribute('href').split('#')[0];
+    var sections = [].slice.call(document.querySelectorAll('section[id]'));
+    if (sections.length) {
+      var suivre = function () {
+        var repere = 140, vu = '';
+        for (var k = 0; k < sections.length; k++) {
+          if (sections[k].getBoundingClientRect().top <= repere) { vu = sections[k].id; }
+        }
+        versDiapos.setAttribute('href', baseDiapos + (vu ? '#' + vu : ''));
+      };
+      var attente = null;
+      window.addEventListener('scroll', function () {
+        if (attente) { return; }
+        attente = setTimeout(function () { attente = null; suivre(); }, 120);
+      }, {passive: true});
+      suivre();
+    }
+  }
+
+  // apparition au defilement
+  var els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, {threshold: .12});
+    els.forEach(function(el){ io.observe(el); });
+  } else { els.forEach(function(el){ el.classList.add('in'); }); }
+
+  // sommaire lateral : bouton masquer, poignee de reouverture, choix memorise
+  var toc = document.querySelector('.toc');
+  var tocWrap = document.querySelector('.with-toc');
+  if (toc && tocWrap) {
+    var title = toc.querySelector('.toc-title');
+    if (title) {
+      var head = document.createElement('div');
+      head.className = 'toc-head';
+      toc.insertBefore(head, title);
+      head.appendChild(title);
+      var hide = document.createElement('button');
+      hide.type = 'button';
+      hide.className = 'toc-btn';
+      hide.title = 'Masquer le sommaire';
+      hide.setAttribute('aria-label', 'Masquer le sommaire');
+      hide.innerHTML = '&#9664;';
+      head.appendChild(hide);
+      var open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'toc-reopen';
+      open.title = 'Afficher le sommaire';
+      open.textContent = 'Sommaire';
+      tocWrap.appendChild(open);
+      var KEY = 'nlpTocOff';
+      var setOff = function(off, persist){
+        tocWrap.classList.toggle('toc-off', off);
+        if (persist) { try { localStorage.setItem(KEY, off ? '1' : '0'); } catch (e) {} }
+      };
+      try { if (localStorage.getItem(KEY) === '1') setOff(true, false); } catch (e) {}
+      hide.addEventListener('click', function(){ setOff(true, true); });
+      open.addEventListener('click', function(){ setOff(false, true); });
+    }
+  }
+
+  // sommaire lateral : entree active
+  if (toc) {
+    var links = Array.from(toc.querySelectorAll('a[href^="#"]'));
+    var targets = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+    var onScroll = function(){
+      var y = window.scrollY + 160, cur = targets[0];
+      targets.forEach(function(t){ if (t.offsetTop <= y) cur = t; });
+      links.forEach(function(a){ a.classList.toggle('active', cur && a.getAttribute('href') === '#' + cur.id); });
+    };
+    window.addEventListener('scroll', onScroll, {passive: true}); onScroll();
+  }
+
+  // Demos en iframe : ajuster la hauteur au contenu.
+  // Une hauteur fixe est fausse des que le contenu change (filtres, bascule
+  // cartes/tableau) ou que la largeur change : le panorama fait 1339px en
+  // cartes, 1626px en tableau et 3353px sous 760px de large. L'ecart produit
+  // une barre de defilement dans l'iframe, dans une page qui defile deja.
+  // Sur file:// l'iframe est une origine opaque : on garde alors la hauteur
+  // de l'attribut, sans casser.
+  //
+  // Piege : une demo qui remplit son cadre (html,body{height:100%}, comme
+  // ELIZA) a un scrollHeight toujours egal a la hauteur de l'iframe. Une
+  // version precedente relevait l'iframe a scrollHeight + 2 a chaque mesure,
+  // et l'observateur relancait la mesure a chaque changement : l'iframe
+  // grandissait sans fin, 2px par tour. D'ou les deux garde-fous ci-dessous :
+  // on mesure la hauteur naturelle du document (offsetHeight, independante
+  // du cadre) tant que rien ne deborde, et on ne touche a l'iframe que si
+  // l'ecart avec sa hauteur actuelle est reel.
+  var frames = document.querySelectorAll('.demo-embed iframe');
+  var mesurer = function(d){
+    var html = d.documentElement, body = d.body;
+    var cadre = html.clientHeight;
+    var deborde = Math.max(body.scrollHeight, html.scrollHeight);
+    var naturelle = Math.max(html.offsetHeight, body.offsetHeight);
+    return deborde > cadre ? deborde : naturelle;
+  };
+  var ajuster = function(f){
+    try {
+      var d = f.contentDocument;
+      if (!d || !d.body) return;
+      var h = mesurer(d);
+      if (h <= 80 || Math.abs(h - f.clientHeight) <= 4) return;
+      f.style.height = (h + 2) + 'px';
+    } catch (e) { /* origine opaque : hauteur statique conservee */ }
+  };
+  frames.forEach(function(f){
+    var fit = function(){ ajuster(f); };
+    var brancher = function(){
+      fit();
+      try {
+        var d = f.contentDocument;
+        if (!d) return;
+        if (window.ResizeObserver && d.body) new ResizeObserver(fit).observe(d.body);
+        d.addEventListener('click', function(){ setTimeout(fit, 60); });
+        d.addEventListener('change', function(){ setTimeout(fit, 60); });
+      } catch (e) {}
+    };
+    f.addEventListener('load', brancher);
+    try { if (f.contentDocument && f.contentDocument.readyState === 'complete') brancher(); }
+    catch (e) {}
+  });
+  if (frames.length) {
+    var minuteur;
+    window.addEventListener('resize', function(){
+      clearTimeout(minuteur);
+      minuteur = setTimeout(function(){ frames.forEach(ajuster); }, 180);
+    });
+  }
+
+  // Recit defilant : le schema reste en place, le texte descend, et la vignette
+  // change d'etape. Le SVG est une pellicule verticale de N vignettes de meme
+  // hauteur, empilees : on cadre l'etape courante en changeant le viewBox.
+  // Sans script, et a l'impression, le viewBox d'origine montre les N vignettes
+  // a la suite : le PDF garde donc tout le schema, sans rien de special a faire.
+  document.querySelectorAll('.scrolly').forEach(function(sc){
+    var svg = sc.querySelector('.scrolly-figure svg');
+    var etapes = Array.prototype.slice.call(sc.querySelectorAll('.scrolly-step'));
+    if (!svg || !etapes.length || !('IntersectionObserver' in window)) return;
+    var vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+    if (vb.length !== 4) return;
+    var n = etapes.length, h = vb[3] / n;
+    svg.setAttribute('data-viewbox-complet', svg.getAttribute('viewBox'));
+    sc.classList.add('js-on');
+    // les reperes d'etape, sous le schema
+    var reperes = document.createElement('div');
+    reperes.className = 'scrolly-ticks';
+    reperes.setAttribute('aria-hidden', 'true');
+    etapes.forEach(function(){ reperes.appendChild(document.createElement('span')); });
+    sc.querySelector('.scrolly-figure').appendChild(reperes);
+    var courant = 0;
+    var cadrer = function(i){
+      if (i === courant) return;
+      courant = i;
+      svg.setAttribute('viewBox', vb[0] + ' ' + (vb[1] + i * h) + ' ' + vb[2] + ' ' + h);
+      etapes.forEach(function(e, k){ e.classList.toggle('is-on', k === i); });
+      reperes.querySelectorAll('span').forEach(function(s, k){ s.classList.toggle('is-on', k === i); });
+    };
+    var io = new IntersectionObserver(function(entrees){
+      entrees.forEach(function(en){
+        if (en.isIntersecting) cadrer(etapes.indexOf(en.target));
+      });
+    }, {rootMargin: '-45% 0px -45% 0px', threshold: 0});
+    etapes.forEach(function(e){ io.observe(e); });
+    courant = -1; cadrer(0);
+  });
+
+  // Reponses fermees par un code. But : casser le reflexe d'ouvrir la reponse
+  // avant d'avoir cherche, pas proteger un secret (la reponse reste dans le
+  // HTML). Le code est demande une fois, puis vaut pour toute la visite.
+  // A l'impression, tout s'affiche : le PDF est le support du formateur.
+  var reps = document.querySelectorAll('details.answer');
+  if (reps.length) {
+    var CLES = '0002b592,7c7973f7'.split(','), MEM = 'nlpReponses';
+    var empreinte = function(mot){
+      var h = 5381;
+      mot = mot.trim().toLowerCase();
+      for (var i = 0; i < mot.length; i++) h = ((h * 33) ^ mot.charCodeAt(i)) >>> 0;
+      return ('0000000' + h.toString(16)).slice(-8);
+    };
+    var ouvert = false;
+    try { ouvert = CLES.indexOf(sessionStorage.getItem(MEM)) >= 0; } catch (e) {}
+    var deverrouiller = function(){
+      try { sessionStorage.setItem(MEM, CLES[0]); } catch (e) {}
+      document.querySelectorAll('details.answer.locked').forEach(function(d){
+        d.classList.remove('locked');
+        var v = d.querySelector('.answer-lock');
+        if (v) v.remove();
+      });
+    };
+    if (!ouvert) {
+      reps.forEach(function(d){
+        d.classList.add('locked');
+        var boite = document.createElement('div');
+        boite.className = 'answer-lock';
+        boite.innerHTML = '<span>Cherchez d\'abord. Le formateur donne le code.</span>' +
+          '<input type="password" aria-label="Code des réponses" autocomplete="off" spellcheck="false">' +
+          '<button type="button">Ouvrir</button><em></em>';
+        var champ = boite.querySelector('input'), bouton = boite.querySelector('button'),
+            note = boite.querySelector('em');
+        var rates = 0;
+        var essai = function(){
+          if (CLES.indexOf(empreinte(champ.value)) >= 0) { deverrouiller(); return; }
+          rates++;
+          note.textContent = rates < 2 ? 'Ce n\'est pas le code.'
+            : 'Ce n\'est pas le code. Indice : le nombre que tout le monde obtient en demandant un nombre au hasard.';
+          champ.select();
+        };
+        bouton.addEventListener('click', essai);
+        champ.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); essai(); } });
+        d.appendChild(boite);
+      });
+    }
+  }
+
+  // Les captures d'une demo : deux au plus, cote a cote, et le bouton ouvre la
+  // demo. Il y a eu un carrousel ici, avec fleches et numeros. Kezhan, le 7
+  // septembre : « c'est une tres mauvaise idee de faire un carrousel avec des
+  // images qui deroulent, tu peux juste faire une ou deux images, et tu
+  // demandes a cliquer pour voir le site ». Une demo est un site a visiter, pas
+  // une bande dessinee : la faire defiler sur place retenait le lecteur devant
+  // des images au lieu de l'envoyer sur l'outil. La regle des deux captures est
+  // tenue par capture_demos.py ; il ne reste ici qu'a charger les images tout de
+  // suite, la page reserve deja leur place par width et height.
+  document.querySelectorAll('.demo-steps img').forEach(function(img){
+    img.loading = 'eager';
+  });
+
+  // Le catalogue : des fiches en paysage qu'on fait defiler. A ne pas confondre
+  // avec le carrousel de captures retire juste au dessus : la, les images ne
+  // faisaient que montrer un outil a visiter ailleurs, ici la fiche EST le
+  // contenu, et les fiches d'un catalogue se comparent l'une apres l'autre.
+  // Demande de Kezhan, 7 septembre : « ce style est bien pour faire des cartes
+  // successives avec un catalogue de methodes, ou d'exemples, ou des chatbots
+  // [...] et tu pourrais faire un carrousel pour defiler ces cartes ».
+  //
+  // Les fiches sont empilees dans une seule cellule de grille (fiches.css) : le
+  // cadre prend la hauteur de la plus haute, changer de fiche ne deplace donc
+  // rien. Sans script, et a l'impression, elles se lisent a la suite.
+  document.querySelectorAll('.catalogue').forEach(function(cat){
+    var fiches = [].slice.call(cat.querySelectorAll(':scope > .fiche'));
+    if (fiches.length < 2) return;
+    var i = 0;
+    var nav = document.createElement('div');
+    nav.className = 'cat-nav';
+    nav.innerHTML =
+      '<button type="button" class="fleche" data-pas="-1" aria-label="Fiche precedente">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+      + 'stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>'
+      + '<span class="cat-dots"></span>'
+      + '<button type="button" class="fleche" data-pas="1" aria-label="Fiche suivante">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+      + 'stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>'
+      + '<span class="cat-titre"></span>';
+    cat.parentNode.insertBefore(nav, cat.nextSibling);
+    var dots = nav.querySelector('.cat-dots'), titre = nav.querySelector('.cat-titre');
+    var puces = fiches.map(function(f, n){
+      var d = document.createElement('button');
+      d.type = 'button'; d.className = 'cat-dot';
+      d.textContent = n + 1;
+      var nom = f.getAttribute('data-nom') || ('Fiche ' + (n + 1));
+      d.setAttribute('aria-label', nom);
+      d.title = nom;
+      d.addEventListener('click', function(){ aller(n); });
+      dots.appendChild(d);
+      return d;
+    });
+    function peindre(){
+      fiches.forEach(function(f, n){ f.classList.toggle('is-on', n === i); });
+      puces.forEach(function(d, n){
+        d.classList.toggle('is-on', n === i);
+        d.setAttribute('aria-current', n === i ? 'true' : 'false');
+      });
+      titre.innerHTML = '<b>' + (i + 1) + '</b> / ' + fiches.length
+        + ' · ' + (fiches[i].getAttribute('data-nom') || '');
+    }
+    function aller(n){ if (n !== i) { i = n; peindre(); } }
+    nav.querySelectorAll('.fleche').forEach(function(b){
+      b.addEventListener('click', function(){
+        aller((i + (+b.dataset.pas) + fiches.length) % fiches.length);
+      });
+    });
+    cat.tabIndex = 0;
+    cat.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); aller((i - 1 + fiches.length) % fiches.length); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); aller((i + 1) % fiches.length); }
+    });
+    cat.classList.add('carrousel');
+    peindre();
+  });
+})();
+</script>
+
+</body>
+</html>

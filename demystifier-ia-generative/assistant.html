@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant · Démystifier l'IA générative</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/demo.css">
+<link rel="stylesheet" href="assets/fiches.css">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="assets/site.webmanifest">
+<meta name="theme-color" content="#13264A">
+<meta name="description" content="Le support de la journée : comprendre un modèle de langue, ce qui rend un assistant fiable, les usages par métier et l'usage en sécurité.">
+</head>
+<body>
+<header class="nav" id="site-nav"><a class="brand" href="index.html"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 20 5.4v6.2c0 4.6-3.2 7.9-8 9.8-4.8-1.9-8-5.2-8-9.8V5.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.4 11.9 11.3 9 14.2" fill="none" stroke="#EA617A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.6 14.2h3.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span class="brand-txt"><span class="title">Démystifier l'IA générative</span><span class="sub">Comprendre, utiliser, encadrer</span></span></a><button class="hamb" aria-label="Menu" id="hambBtn"><span></span><span></span><span></span></button><div class="navlinks"><a href="index.html">Accueil</a><div class="dd"><a class="ddbtn" href="modele.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span><span class="num">01</span> Modèle <span class="car">&#9662;</span></a><div class="menu"><a class="menu-head" href="modele.html"><b>Modèle</b><small>vu de l'intérieur</small></a><span class="sep">Dans ce module</span><a href="modele.html#moteur">Un modèle qui écrit le mot suivant</a><a href="modele.html#predictive">IA prédictive et IA générative</a><a href="modele.html#limites">Les limites d'un modèle seul</a><a href="modele.html#panorama">Panorama des assistants</a></div></div><div class="dd"><a class="ddbtn active" href="assistant.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l7-7"/><path d="M14 4l6 6-3 3-6-6z"/><path d="M10 10l-2 2 4 4 2-2"/></svg></span><span class="num">02</span> Assistant <span class="car">&#9662;</span></a><div class="menu"><a class="menu-head" href="assistant.html"><b>Assistant</b><small>outils, mémoire et skills</small></a><span class="sep">Dans ce module</span><a href="assistant.html#outils">Les outils qui le rendent utile</a><a href="assistant.html#rag">Chercher et citer sa source : le RAG</a><a href="assistant.html#memoire">Contexte et mémoire</a><a href="assistant.html#skills">Les skills</a><a href="assistant.html#copilot">Agents et skills dans Copilot</a><a href="assistant.html#echelle">Du chatbot au logiciel : jusqu'où aller</a><a href="assistant.html#atelier-corpus">Atelier : l'assistant qui cherche, lit et cite</a></div></div><div class="dd"><a class="ddbtn" href="usages.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/></svg></span><span class="num">03</span> Usages <span class="car">&#9662;</span></a><div class="menu"><a class="menu-head" href="usages.html"><b>Usages</b><small>par métier</small></a><span class="sep">Dans ce module</span><a href="usages.html#formuler">Bien formuler une demande</a><a href="usages.html#vocabulaire">Le vocabulaire métier change tout</a><a href="usages.html#gestes">Les gestes du quotidien</a><a href="usages.html#atelier-sinistres">Atelier : gestion des sinistres</a><a href="usages.html#atelier-juridique">Atelier : juridique</a><a href="usages.html#atelier-medical">Atelier : tarification médicale</a></div></div><div class="dd"><a class="ddbtn" href="securite.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="num">04</span> Sécurité <span class="car">&#9662;</span></a><div class="menu"><a class="menu-head" href="securite.html"><b>Sécurité</b><small>données, vérification, validation</small></a><span class="sep">Dans ce module</span><a href="securite.html#donnees">Outils publics et outils d'entreprise</a><a href="securite.html#sensibles">Données sensibles, secret médical, RGPD</a><a href="securite.html#verifier">Vérifier une réponse</a><a href="securite.html#humain">L'humain dans la boucle</a><a href="securite.html#atelier-anonymisation">Atelier : anonymisation</a></div></div><a class="lien-diapos" href="diapos/assistant.html" title="La même page, découpée en diapositives"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Diapositives</span></a></div></header>
+
+<section class="page-head">
+  <div class="wrap page-head-inner">
+    <div>
+      <div class="eyebrow eyebrow-light">Module 02</div>
+      <h1>Du modèle à l'assistant : outils, mémoire et skills</h1>
+      <p class="lede">Le modèle n'a presque pas changé de nature. Ce qui rend un assistant fiable aujourd'hui, c'est ce qu'on a mis autour de lui : des outils qui exécutent, des documents à lire, une mémoire, et des savoir-faire écrits.</p>
+      <p class="timing"><span>Les réponses des exercices sont fermées par un code, donné par le formateur.</span></p>
+    </div>
+    <div class="page-head-art" aria-hidden="true">
+      <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="150" cy="150" r="120" fill="#BA1C3A" fill-opacity=".18"/>
+        <circle cx="150" cy="150" r="88" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5" stroke-dasharray="4 8"/>
+        <rect x="108" y="108" width="84" height="84" rx="20" fill="#3B547D" stroke="#fff" stroke-opacity=".3"/>
+        <g stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(126 126) scale(2)"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.5-.6-.6-2.5z"/></g>
+        <g fill="#fff"><circle cx="150" cy="62" r="9"/><circle cx="238" cy="150" r="9"/><circle cx="150" cy="238" r="9"/><circle cx="62" cy="150" r="9"/></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<div class="wrap fil-wrap">
+  <div class="eyebrow">Le fil du module, étape par étape</div>
+  <div class="fil-map fig-scroll"><svg viewBox="0 20 1144 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Le fil du module, en schéma"><defs><marker id="fm-assistant-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7D92AC"/></marker><marker id="fm-assistant-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#BA1C3A"/></marker></defs><rect x="20" y="30" width="800" height="255" rx="16" fill="#F7F4F2" stroke="#7D92AC" stroke-dasharray="4 4"/><text x="36" y="48" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="10.5" font-weight="800" letter-spacing=".12em" fill="#3B547D">AUTOUR DU MODÈLE</text><a href="#outils" class="fm-a"><g><rect class="fm-box" x="40" y="61" width="365" height="58" rx="12" fill="#fff" stroke="#dcd8d4" stroke-width="1"/><circle class="fm-num" cx="63" cy="90" r="13" fill="#13264A"/><text x="63" y="94.5" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="12.5" font-weight="800" fill="#fff">1</text><text x="84" y="86.5" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#13264A">Les outils</text><text x="84" y="103.5" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5" fill="#4a5567">recherche, calcul, lecture d'images et de documents</text></g></a><a href="#rag" class="fm-a"><g><rect class="fm-box" x="435" y="61" width="365" height="58" rx="12" fill="#fff" stroke="#dcd8d4" stroke-width="1"/><circle class="fm-num" cx="458" cy="90" r="13" fill="#13264A"/><text x="458" y="94.5" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="12.5" font-weight="800" fill="#fff">2</text><text x="479" y="86.5" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#13264A">Le RAG</text><text x="479" y="103.5" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5" fill="#4a5567">chercher dans les documents, citer sa source</text></g></a><a href="#memoire" class="fm-a"><g><rect class="fm-box" x="40" y="136" width="365" height="58" rx="12" fill="#fff" stroke="#dcd8d4" stroke-width="1"/><circle class="fm-num" cx="63" cy="165" r="13" fill="#13264A"/><text x="63" y="169.5" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="12.5" font-weight="800" fill="#fff">3</text><text x="84" y="161.5" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#13264A">Contexte et mémoire</text><text x="84" y="178.5" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5" fill="#4a5567">ce qu'il relit à chaque échange</text></g></a><a href="#skills" class="fm-a"><g><rect class="fm-box" x="435" y="136" width="365" height="58" rx="12" fill="#fff" stroke="#dcd8d4" stroke-width="1"/><circle class="fm-num" cx="458" cy="165" r="13" fill="#13264A"/><text x="458" y="169.5" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="12.5" font-weight="800" fill="#fff">4</text><text x="479" y="161.5" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#13264A">Les skills</text><text x="479" y="178.5" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5" fill="#4a5567">des savoir-faire métier, écrits une fois</text></g></a><a href="#copilot" class="fm-a"><g><rect class="fm-box" x="40" y="211" width="365" height="58" rx="12" fill="#fff" stroke="#dcd8d4" stroke-width="1"/><circle class="fm-num" cx="63" cy="240" r="13" fill="#13264A"/><text x="63" y="244.5" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="12.5" font-weight="800" fill="#fff">5</text><text x="84" y="236.5" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#13264A">Dans Copilot</text><text x="84" y="253.5" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5" fill="#4a5567">agents et skills, comment faire</text></g></a><a href="#echelle" class="fm-a"><g><rect class="fm-box" x="435" y="211" width="365" height="58" rx="12" fill="#fff" stroke="#dcd8d4" stroke-width="1"/><circle class="fm-num" cx="458" cy="240" r="13" fill="#13264A"/><text x="458" y="244.5" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="12.5" font-weight="800" fill="#fff">6</text><text x="479" y="236.5" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#13264A">Jusqu'où aller</text><text x="479" y="253.5" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5" fill="#4a5567">du chatbot au logiciel</text></g></a><path d="M820 157 L890 157" fill="none" stroke="#7D92AC" stroke-width="1.6" marker-end="url(#fm-assistant-s)"/><rect x="830.6" y="124" width="48.8" height="20" rx="10" fill="#fff" stroke="#dcd8d4"/><text x="855" y="137.8" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="10.5" font-weight="800" letter-spacing=".1em" fill="#BA1C3A">PUIS</text><a href="#atelier-corpus" class="fm-a"><g><rect class="fm-box" x="890" y="120" width="235" height="74" rx="12" fill="#fff" stroke="#BA1C3A" stroke-width="1.5"/><path d="M893.06 124 A12 12 0 0 1 902 120 L1113 120 A12 12 0 0 1 1121.94 124 Z" fill="#BA1C3A"/><circle class="fm-num" cx="913" cy="157" r="13" fill="#BA1C3A"/><text x="913" y="161.5" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="12.5" font-weight="800" fill="#fff">7</text><text x="934" y="145.0" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#13264A">Atelier</text><text x="934" y="162.0" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5" fill="#4a5567">chercher, lire et citer</text><text x="934" y="179.0" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5" fill="#4a5567">sur un corpus de contrats</text></g></a></svg></div><ol class="fil-liste"><li><a href="#outils"><strong>Les outils</strong></a> : recherche, calcul, lecture d'images et de documents</li><li><a href="#rag"><strong>Le RAG</strong></a> : chercher dans les documents, citer sa source</li><li><a href="#memoire"><strong>Contexte et mémoire</strong></a> : ce qu'il relit à chaque échange</li><li><a href="#skills"><strong>Les skills</strong></a> : des savoir-faire métier, écrits une fois</li><li><a href="#copilot"><strong>Dans Copilot</strong></a> : agents et skills, comment faire</li><li><a href="#echelle"><strong>Jusqu'où aller</strong></a> : du chatbot au logiciel</li><li><a href="#atelier-corpus"><strong>Atelier</strong></a> : chercher, lire et citer sur un corpus de contrats</li></ol><!-- /fil-map -->
+</div>
+
+<div class="wrap with-toc" style="margin-top:30px">
+<aside class="toc">
+  <div class="toc-title">Dans ce module</div>
+  <a href="#outils">1 · Les outils</a>
+  <a href="#rag">2 · Le RAG</a>
+  <a href="#memoire">3 · Contexte et mémoire</a>
+  <a href="#skills">4 · Les skills</a>
+  <a href="#copilot">5 · Dans Copilot</a>
+  <a href="#echelle">6 · Jusqu'où aller</a>
+  <a href="#atelier-corpus">Atelier · Chercher, lire, citer</a>
+  <a href="#retenir">À retenir</a>
+</aside>
+
+<div>
+
+<section id="outils" class="band">
+  <div class="section-head reveal">
+    <div class="eyebrow">1 · Les outils</div>
+    <div class="h-ico"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l7-7"/><path d="M14 4l6 6-3 3-6-6z"/><path d="M10 10l-2 2 4 4 2-2"/></svg></div><h2>Les outils rendent le moteur utile</h2></div>
+    <p class="lede">Depuis 2023, le chatbot n'est plus seulement le moteur. Il détecte votre intention et route vers un outil : recherche sur le web, exécution de code Python, lecture de vos fichiers. C'est là que la plupart des usages quotidiens prennent leur valeur. Suivons une demande du début à la fin, avec deux contrats en pièce jointe. Le dessin avance d'un temps à chaque étape.</p>
+  </div>
+
+  <div class="scrolly reveal" data-step="1">
+    <div class="scrolly-figure">
+      <figure class="figure-frame">
+        <div class="fig-scroll"><svg viewBox="0 0 620 1650" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif" role="img" aria-label="Une demande traitée par le moteur et ses outils, en cinq temps">
+          <!-- pellicule de cinq vignettes de 620x330 : le script cadre l'etape
+               courante, le PDF montre les cinq a la suite. -->
+          <defs><marker id="ch" markerWidth="9" markerHeight="9" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#BA1C3A"/></marker></defs>
+
+          <!-- 1. la demande -->
+          <g data-step="1" transform="translate(0 0)">
+            <text x="20" y="26" font-size="12" font-weight="800" letter-spacing=".12em" fill="#BA1C3A">1 · CE QUE VOUS DEMANDEZ</text>
+            <line x1="20" y1="38" x2="600" y2="38" stroke="#dcd8d4"/>
+            <rect x="20" y="66" width="580" height="72" rx="12" fill="#F7F4F2" stroke="#dcd8d4"/>
+            <text x="38" y="92" font-size="14" fill="#13264A">« Voici deux contrats. Compare les franchises</text>
+            <text x="38" y="114" font-size="14" fill="#13264A">et calcule l'écart. »</text>
+            <text x="38" y="130" font-size="12" fill="#6C7683">deux PDF joints, 48 et 52 pages</text>
+            <g font-size="12.5" font-weight="700">
+              <rect x="20" y="160" width="110" height="32" rx="16" fill="#E9E4E1"/><text x="75" y="181" text-anchor="middle" fill="#13264A">texte</text>
+              <rect x="140" y="160" width="110" height="32" rx="16" fill="#E9E4E1"/><text x="195" y="181" text-anchor="middle" fill="#13264A">fichiers</text>
+              <rect x="260" y="160" width="110" height="32" rx="16" fill="#E9E4E1"/><text x="315" y="181" text-anchor="middle" fill="#13264A">image</text>
+              <rect x="380" y="160" width="110" height="32" rx="16" fill="#E9E4E1"/><text x="435" y="181" text-anchor="middle" fill="#13264A">voix</text>
+            </g>
+            <text x="20" y="240" font-size="14" font-style="italic" fill="#6C7683">Une demande en langage libre, comme à un collègue.</text>
+            <text x="20" y="264" font-size="14" font-style="italic" fill="#6C7683">Vous ne dites pas quel outil utiliser : c'est justement la question.</text>
+          </g>
+
+          <!-- 2. le moteur choisit -->
+          <g data-step="2" transform="translate(0 330)">
+            <text x="20" y="26" font-size="12" font-weight="800" letter-spacing=".12em" fill="#BA1C3A">2 · LE MOTEUR DÉCIDE, IL NE FAIT PAS</text>
+            <line x1="20" y1="38" x2="600" y2="38" stroke="#dcd8d4"/>
+            <rect x="20" y="62" width="200" height="96" rx="14" fill="#13264A"/>
+            <text x="120" y="98" text-anchor="middle" font-size="14.5" font-weight="700" fill="#fff">Le moteur</text>
+            <text x="120" y="120" text-anchor="middle" font-size="12.5" fill="#c6d1e2">lit la demande,</text>
+            <text x="120" y="138" text-anchor="middle" font-size="12.5" fill="#c6d1e2">choisit les outils</text>
+            <g font-size="12.5">
+              <path d="M228 82 L268 82" stroke="#BA1C3A" stroke-width="2.5" marker-end="url(#ch)"/>
+              <rect x="278" y="62" width="322" height="38" rx="9" fill="#fbeef1" stroke="#BA1C3A" stroke-width="1.5"/>
+              <text x="294" y="86" font-weight="700" fill="#BA1C3A">Lire les fichiers joints</text>
+              <path d="M228 128 L268 128" stroke="#BA1C3A" stroke-width="2.5" marker-end="url(#ch)"/>
+              <rect x="278" y="108" width="322" height="38" rx="9" fill="#fbeef1" stroke="#BA1C3A" stroke-width="1.5"/>
+              <text x="294" y="132" font-weight="700" fill="#BA1C3A">Exécuter du code pour calculer</text>
+              <rect x="278" y="154" width="322" height="38" rx="9" fill="#fff" stroke="#dcd8d4"/>
+              <text x="294" y="178" fill="#6C7683">Chercher sur le web : pas utile ici</text>
+            </g>
+            <text x="20" y="240" font-size="14" font-style="italic" fill="#6C7683">Il a compris l'intention : lire, puis calculer.</text>
+            <text x="20" y="264" font-size="14" font-style="italic" fill="#6C7683">C'est un chef d'orchestre, pas un musicien.</text>
+          </g>
+
+          <!-- 3. les outils executent -->
+          <g data-step="3" transform="translate(0 660)">
+            <text x="20" y="26" font-size="12" font-weight="800" letter-spacing=".12em" fill="#BA1C3A">3 · LES OUTILS EXÉCUTENT</text>
+            <line x1="20" y1="38" x2="600" y2="38" stroke="#dcd8d4"/>
+            <rect x="20" y="62" width="285" height="104" rx="12" fill="#fff" stroke="#3B547D" stroke-width="1.5"/>
+            <text x="36" y="86" font-size="13.5" font-weight="700" fill="#13264A">Lecture des PDF</text>
+            <text x="36" y="108" font-size="12.5" fill="#4a5567">le texte est extrait, page par page</text>
+            <text x="36" y="126" font-size="12.5" fill="#4a5567">contrat A : franchise 90 €</text>
+            <text x="36" y="144" font-size="12.5" fill="#4a5567">contrat B : franchise 150 €</text>
+            <rect x="315" y="62" width="285" height="104" rx="12" fill="#fff" stroke="#BA1C3A" stroke-width="1.5"/>
+            <text x="331" y="86" font-size="13.5" font-weight="700" fill="#BA1C3A">Code exécuté</text>
+            <text x="331" y="110" font-size="12.5" font-family="JetBrains Mono, Consolas, monospace" fill="#4a5567">ecart = 150 - 90</text>
+            <text x="331" y="132" font-size="12.5" font-family="JetBrains Mono, Consolas, monospace" fill="#4a5567">print(ecart)</text>
+            <text x="331" y="152" font-size="12.5" font-weight="700" fill="#13264A">→ 60</text>
+            <text x="20" y="212" font-size="14" font-style="italic" fill="#6C7683">Un PDF n'est pas lu comme par un humain : son texte est extrait.</text>
+            <text x="20" y="236" font-size="14" font-style="italic" fill="#6C7683">Un calcul n'est pas deviné : le moteur écrit le code,</text>
+            <text x="20" y="260" font-size="14" font-style="italic" fill="#6C7683">et une vraie machine l'exécute.</text>
+          </g>
+
+          <!-- 4. le retour -->
+          <g data-step="4" transform="translate(0 990)">
+            <text x="20" y="26" font-size="12" font-weight="800" letter-spacing=".12em" fill="#BA1C3A">4 · LE RÉSULTAT REVIENT AU MOTEUR</text>
+            <line x1="20" y1="38" x2="600" y2="38" stroke="#dcd8d4"/>
+            <rect x="330" y="66" width="270" height="76" rx="12" fill="#fff" stroke="#3B547D" stroke-width="1.5"/>
+            <text x="348" y="90" font-size="13" font-weight="700" fill="#13264A">Ce que les outils renvoient</text>
+            <text x="348" y="112" font-size="12.5" fill="#4a5567">deux montants, un écart de 60 €,</text>
+            <text x="348" y="130" font-size="12.5" fill="#4a5567">et les pages d'où ils viennent</text>
+            <path d="M322 104 L262 104" stroke="#BA1C3A" stroke-width="2.5" marker-end="url(#ch)"/>
+            <rect x="20" y="66" width="232" height="76" rx="14" fill="#13264A"/>
+            <text x="136" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Le moteur, à nouveau</text>
+            <text x="136" y="122" text-anchor="middle" font-size="12.5" fill="#c6d1e2">il relit tout, avec le résultat</text>
+            <text x="20" y="196" font-size="14" fill="#4a5567">Le résultat de l'outil rentre dans la conversation</text>
+            <text x="20" y="218" font-size="14" fill="#4a5567">comme un texte de plus. Rien d'autre.</text>
+            <text x="20" y="266" font-size="14" font-style="italic" fill="#6C7683">C'est pour cela qu'un outil qui se trompe ne se voit pas :</text>
+            <text x="20" y="290" font-size="14" font-style="italic" fill="#6C7683">le moteur reçoit son résultat comme une vérité.</text>
+          </g>
+
+          <!-- 5. la reponse -->
+          <g data-step="5" transform="translate(0 1320)">
+            <text x="20" y="26" font-size="12" font-weight="800" letter-spacing=".12em" fill="#BA1C3A">5 · LA RÉPONSE, MISE EN FORME</text>
+            <line x1="20" y1="38" x2="600" y2="38" stroke="#dcd8d4"/>
+            <rect x="20" y="62" width="580" height="96" rx="12" fill="#e8f3f2" stroke="#1F6F6B"/>
+            <text x="38" y="88" font-size="13.5" fill="#13264A">« Le contrat B a une franchise de 150 €, contre 90 € pour</text>
+            <text x="38" y="110" font-size="13.5" fill="#13264A">le contrat A : 60 € d'écart, soit 67 % de plus. »</text>
+            <text x="38" y="136" font-size="12.5" font-weight="700" fill="#1F6F6B">Article 5 des deux contrats, pages 13 et 15.</text>
+            <rect x="20" y="176" width="580" height="70" rx="12" fill="#fdf3e2" stroke="#92661D"/>
+            <text x="38" y="202" font-size="13" font-weight="700" fill="#92661D">Sans outil, la même question</text>
+            <text x="38" y="224" font-size="12.5" fill="#4a5567">un écart plausible, écrit avec le même aplomb, et faux</text>
+            <text x="20" y="292" font-size="14" font-style="italic" fill="#6C7683">La différence entre les deux réponses ne se voit pas à l'œil.</text>
+          </g>
+        </svg></div>
+        <figcaption>Une demande, du début à la fin. Le moteur comprend et coordonne, les outils exécutent, et la réponse revient mise en forme.</figcaption>
+      </figure>
+    </div>
+    <div class="scrolly-steps">
+      <div class="scrolly-step" data-step="1">
+        <h4>Vous demandez, en langage libre</h4>
+        <p>Deux contrats en pièce jointe, une phrase de consigne. Vous ne dites pas quel outil employer, ni comment lire un PDF, ni comment faire la soustraction. C'est le point de départ de tout usage quotidien.</p>
+        <p>La demande peut arriver en texte, en fichier, en photo ou à la voix. Ce sont les modalités : plusieurs portes d'entrée vers le même moteur.</p>
+      </div>
+      <div class="scrolly-step" data-step="2">
+        <h4>Le moteur décide, il ne fait pas</h4>
+        <p>Il lit la demande, reconnaît deux intentions, lire des fichiers et calculer, et appelle les outils correspondants. La recherche sur le web ne sert à rien ici, il ne l'appelle pas.</p>
+        <p>C'est le renversement de 2023. Le moteur n'est plus celui qui répond tout seul, il est celui qui coordonne. Un chef d'orchestre, pas un musicien.</p>
+      </div>
+      <div class="scrolly-step" data-step="3">
+        <h4>Les outils exécutent, chacun son métier</h4>
+        <p>La lecture de fichiers extrait le texte des PDF, page par page. Elle ne les comprend pas, elle les transcrit. Puis le moteur écrit trois lignes de code, et une vraie machine les exécute pour obtenir l'écart.</p>
+        <p>Un PDF n'est pas lu comme par un humain, son texte est extrait. Un Excel n'est pas analysé directement, c'est du code généré qui le traite. Un tableau scanné de travers casse ici, pas plus loin.</p>
+      </div>
+      <div class="scrolly-step" data-step="4">
+        <h4>Le résultat revient dans la conversation</h4>
+        <p>Ce que les outils renvoient rentre dans la conversation comme un texte de plus, et le moteur relit l'ensemble. Il n'y a pas de mémoire cachée ni de canal spécial.</p>
+        <p>Conséquence à connaître : le moteur reçoit le résultat d'un outil comme une vérité. Si l'extraction a mal lu un tableau, la réponse sera fausse, et rien dans son ton ne le signalera.</p>
+      </div>
+      <div class="scrolly-step" data-step="5">
+        <h4>La réponse est mise en forme, avec ses sources</h4>
+        <p>Le moteur rédige la réponse à partir du résultat, et cite les articles et les pages. C'est cette dernière étape qui donne l'impression qu'il a lu les contrats, alors qu'il a surtout su qui appeler.</p>
+        <p>Posez la même question sans les outils : vous obtiendrez un écart plausible, écrit avec le même aplomb, et faux. La différence entre les deux réponses ne se voit pas à l'œil, elle se vérifie par les sources.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin:34px 0 14px">L'expérience qui révèle tout : combien de « r » dans strawberry ?</h3>
+  <p style="margin:0 0 12px">Posez la question telle quelle à un chatbot. Puis recommencez en ajoutant « utilise Python pour compter ».<span class="ecran"> Dépliez ensuite.</span></p>
+  <details class="answer"><summary>Voir la réponse</summary>
+    <div class="ba">
+    <div class="before">
+      <div class="ba-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Le moteur seul</div>
+      <div class="ba-body">
+        <div class="prompt">Combien de lettres « r » dans le mot strawberry ?</div>
+        <p style="margin-top:14px">Réponse : <strong>2</strong>. Faux. Le mot est un seul « token » pour le moteur, pas une suite de lettres. Il n'a pas accès aux caractères, seulement à leur représentation.</p>
+      </div>
+      <div class="verdict">Même chose pour les sommes, les comparaisons, le tri, le hasard.</div>
+    </div>
+    <div class="after">
+      <div class="ba-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg> Le moteur + un outil</div>
+      <div class="ba-body">
+        <div class="prompt">Combien de lettres « r » dans le mot strawberry ? Utilise Python pour compter.</div>
+        <p style="margin-top:14px">Réponse : <strong>3</strong>. Juste. Le moteur écrit trois lignes de code, une machine les exécute, le moteur restitue. Le calcul est déterministe.</p>
+      </div>
+      <div class="verdict">Une phrase de prompt suffit à basculer sur l'outil.</div>
+    </div>
+  </div>
+  </details>
+  <div class="try reveal">
+    <span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg> Voir le mot tel que le moteur le voit</span>
+    <p><a href="https://tiktokenizer.vercel.app/" target="_blank" rel="noopener">Tiktokenizer</a> découpe un texte en tokens et donne leur numéro, dans le navigateur, sans rien installer. Tapez « strawberry » : le mot ne se découpe pas en lettres, et le moteur ne voit que deux ou trois numéros. Tapez ensuite une phrase française avec un mot rare, un nom propre, une référence de contrat : vous verrez le compte de tokens grimper. C'est la même unité qui sert à facturer un appel d'API, ce qui explique qu'un texte technique coûte plus cher qu'un texte courant de même longueur.</p>
+  </div>
+
+  <div class="callout">
+    <span class="label">Démystification</span>
+    <p>Ce n'est pas « l'IA qui sait compter maintenant ». C'est le moteur qui a appris à <strong>déléguer</strong> à un programme classique ce qu'il ne sait pas faire. Toute la suite de la formation tient dans ce geste : combiner le moteur avec les bons outils. Une astuce : formuler une <strong>commande</strong> (« calcule », « cherche ») plutôt qu'une question améliore le routage vers l'outil.</p>
+  </div>
+  <div class="callout">
+    <span class="label">Ce que ça change pour vous</span>
+    <p style="margin:0">Puisque c’est un vrai programme qui tourne, vous pouvez demander le résultat sous la forme qui vous arrange : un fichier Excel, un graphique, un tableau trié. À essayer sur le prochain calcul : « refais-moi ça en fichier Excel ».</p>
+  </div>
+
+  <div class="try">
+    <span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg> Un second outil à tester : la recherche</span>
+    <p>Demandez « qui a gagné la Ligue des champions cette année ? ». D'abord dans un chatbot sans accès au web (ou en désactivant la recherche), puis avec la recherche activée. Comparez.</p>
+    <details class="answer"><summary>Voir la réponse</summary>
+      <p>Sans outil, le moteur ne peut pas savoir : ses connaissances s'arrêtent à une date, celle de la fin de son entraînement. Un bon chatbot le dit ; un moins bon répond avec la dernière saison qu'il connaît, au présent, comme si c'était cette année. Avec la recherche web, il lit une page récente et répond avec la source. Même mécanisme que pour Python : il n'a pas appris la réponse, il a appris à aller la chercher. Réentraîner un modèle coûte des millions, on ne le refait pas pour un résultat de match.</p>
+    </details>
+  </div>
+
+  <div class="grid grid-2 reveal" style="margin-top:26px">
+    <div class="card accent">
+      <div class="h-ico"><div class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Lire une image</h3></div>
+      <p>Une photo de dégât, un document scanné, une capture d'écran : le modèle décrit et extrait. Sur un scan propre, c'est souvent très bon. Sur un tableau de travers, un tampon sur un chiffre, de l'écriture à la main, il peut lire faux et l'écrire avec le même aplomb.</p>
+      <p style="margin:0;font-size:.93rem;color:var(--ink-soft)">À vérifier sur l'original : tout montant et toute date lus sur une image.</p>
+    </div>
+    <div class="card accent">
+      <div class="h-ico"><div class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></div><h3>Lire un document</h3></div>
+      <p>Un PDF n'est pas lu comme par un humain : un outil en extrait le texte, puis le modèle lit ce texte. Un tableau peut y perdre ses colonnes, une note de bas de page peut se retrouver au milieu d'une phrase. Une réponse fausse sur un document vient souvent de là, pas du modèle.</p>
+      <p style="margin:0;font-size:.93rem;color:var(--ink-soft)">Le réflexe : demander au modèle de recopier le passage lu. On voit tout de suite ce qu'il a reçu.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. LE RAG ===================== -->
+<section id="rag" class="band">
+  <div class="section-head reveal">
+    <div class="eyebrow">2 · Chercher</div>
+    <div class="h-ico"><div class="ico navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div><h2>Chercher dans une base documentaire, et citer sa source : le principe du RAG</h2></div>
+    <p class="lede">Le modèle ne connaît pas vos traités. On ne les met pas dedans : on les garde à côté. À chaque question, un outil cherche les bons passages, et on les lui donne à lire au moment de répondre. C'est le RAG, et c'est ce qu'il y a derrière la plupart des assistants documentaires.</p>
+  </div>
+
+  <figure class="figure-frame reveal">
+    <div class="fig-scroll"><svg viewBox="0 0 1100 250" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif" role="img" aria-label="La question passe par une recherche dans les documents, les passages trouvés sont donnés au modèle, qui répond en citant">
+      <defs><marker id="rg-s" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#BA1C3A"/></marker></defs>
+      <g font-size="14">
+        <rect x="20" y="62" width="220" height="120" rx="14" fill="#F7F4F2" stroke="#dcd8d4"/>
+        <text x="130" y="94" text-anchor="middle" font-weight="800" fill="#13264A" font-size="15">La question</text>
+        <text x="130" y="122" text-anchor="middle" fill="#4a5567">« Faut-il notifier ce sinistre,</text>
+        <text x="130" y="142" text-anchor="middle" fill="#4a5567">et dans quel délai ? »</text>
+        <path d="M245 122 L287 122" stroke="#BA1C3A" stroke-width="3" marker-end="url(#rg-s)"/>
+        <rect x="295" y="62" width="240" height="120" rx="14" fill="#fff" stroke="#3B547D" stroke-width="2"/>
+        <text x="415" y="94" text-anchor="middle" font-weight="800" fill="#13264A" font-size="15">La recherche</text>
+        <text x="415" y="122" text-anchor="middle" fill="#4a5567">du code, dans vos documents</text>
+        <text x="415" y="142" text-anchor="middle" fill="#4a5567">rend les passages utiles</text>
+        <text x="415" y="164" text-anchor="middle" fill="#78828f" font-size="12.5">et non le document entier</text>
+        <path d="M540 122 L582 122" stroke="#BA1C3A" stroke-width="3" marker-end="url(#rg-s)"/>
+        <rect x="590" y="62" width="220" height="120" rx="14" fill="#13264A"/>
+        <text x="700" y="94" text-anchor="middle" font-weight="800" fill="#fff" font-size="15">Le modèle</text>
+        <text x="700" y="122" text-anchor="middle" fill="#c6d1e2">lit ces passages,</text>
+        <text x="700" y="142" text-anchor="middle" fill="#c6d1e2">et rien d'autre</text>
+        <path d="M815 122 L857 122" stroke="#BA1C3A" stroke-width="3" marker-end="url(#rg-s)"/>
+        <rect x="865" y="62" width="215" height="120" rx="14" fill="#e8f3f2" stroke="#1F6F6B"/>
+        <text x="972" y="94" text-anchor="middle" font-weight="800" fill="#0f4b48" font-size="15">La réponse</text>
+        <text x="972" y="122" text-anchor="middle" fill="#0f4b48">avec ses citations,</text>
+        <text x="972" y="142" text-anchor="middle" fill="#0f4b48">ou « je ne trouve pas »</text>
+      </g>
+      <text x="550" y="222" text-anchor="middle" font-size="13.5" fill="#78828f">Le savoir reste dans les documents. Le modèle n'apprend rien : il lit au moment de répondre.</text>
+    </svg></div>
+    <figcaption>Le principe du RAG : retrouver d'abord, générer ensuite. Une réponse fausse vient d'un de ces endroits : le document mal lu, la question mal comprise, le passage mal trouvé, la réponse mal écrite.</figcaption>
+  </figure>
+
+  <div class="card reveal">
+    <div class="h-ico"><div class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></div><h3>À quoi on reconnaît un bon assistant documentaire</h3></div>
+    <div class="feat cols-2">
+      <div><div class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg></div><div><strong>Il trace</strong><p>Chaque affirmation renvoie à un passage, avec le document et la page. On peut aller voir.</p></div></div>
+      <div><div class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div><strong>Il sait dire « je ne sais pas »</strong><p>Quand rien n'est trouvé, il le dit, au lieu d'écrire une réponse plausible.</p></div></div>
+      <div><div class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div><div><strong>Il comprend votre vocabulaire</strong><p>« Cyber » et « acte informatique malveillant » ne se ressemblent pas pour une recherche par mots. Un assistant métier le prévoit.</p></div></div>
+      <div><div class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><strong>Ses sources sont à jour</strong><p>Un traité sans son dernier avenant donne une réponse fausse et bien sourcée. C'est le point faible le plus courant, et il ne dépend pas du modèle.</p></div></div>
+    </div>
+  </div>
+
+  <div class="callout reveal">
+    <span class="label">Une citation ne prouve rien tant qu'on ne l'a pas vérifiée</span>
+    <p style="margin:0">Un modèle peut citer un passage qui n'existe pas, ou qui dit autre chose. La vérification ne se demande pas au modèle : elle se fait dans le document, à la main ou par un outil qui cherche la phrase telle quelle. C'est ce que fait l'atelier de ce module.</p>
+  </div>
+</section>
+
+<!-- ===================== 3. CONTEXTE ET MÉMOIRE ===================== -->
+<section id="memoire" class="band">
+  <div class="section-head reveal">
+    <div class="eyebrow">3 · Contexte et mémoire</div>
+    <div class="h-ico"><div class="ico navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5M3 17l9 5 9-5"/></svg></div><h2>Ce que l'assistant relit à chaque échange</h2></div>
+    <p class="lede">Le modèle ne retient rien : ses poids ne changent pas quand vous lui parlez. Ce qu'il « sait » de votre échange, c'est ce qu'on lui redonne à chaque tour. Tout l'historique est relu, à chaque message, dans la limite de ce qu'il peut lire d'un coup, sa fenêtre de contexte.</p>
+  </div>
+
+  <div class="jeu reveal" data-jeu="contexte">
+    <div class="ctx"></div>
+    <div class="ctx-jauge"><i></i></div>
+    <div class="jeu-ctrl">
+      <button type="button" class="plein" data-act="suivant">Envoyer le message suivant</button>
+      <button type="button" data-act="neuve">Nouvelle conversation</button>
+      <label><input type="checkbox" data-act="memoire"> Une mémoire activée</label>
+    </div>
+    <p class="jeu-note"></p>
+  </div>
+
+  <div class="grid grid-2 reveal">
+    <div class="card">
+      <div class="h-ico"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5M3 17l9 5 9-5"/></svg></div><h3>Ce qui entre à chaque appel</h3></div>
+      <div class="feat">
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><strong>Le prompt système</strong><p>Écrit par celui qui construit l'outil, placé avant tout, invisible pour vous : le rôle, les consignes, ce que l'outil fait et ce qu'il refuse.</p></div></div>
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div><div><strong>La conversation</strong><p>Les échanges précédents, redonnés à chaque tour. Plus elle s'allonge, plus elle prend de place. Après une heure, un simple « merci » fait relire toute l'heure, pour environ un centime. L'outil ne peut pas le sauter : un « merci » est parfois ironique.</p></div></div>
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></div><div><strong>Votre message</strong><p>La demande du moment, et les documents joints.</p></div></div>
+      </div>
+    </div>
+    <div class="card navy">
+      <h3>La mémoire, une couche ajoutée</h3>
+      <p style="color:#c6d1e2">Certains assistants gardent des informations d'une conversation à l'autre. Le modèle n'y est pour rien : c'est l'outil qui les range, et qui les redonne au bon moment.</p>
+      <div class="feat">
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></div><div><strong>Des instructions permanentes</strong><p>Vos préférences, un projet : lues au début de chaque conversation.</p></div></div>
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></div><div><strong>Un résumé</strong><p>Écrit par le modèle quand l'échange s'allonge, et redonné à la place des anciens tours.</p></div></div>
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div><div><strong>Une base de souvenirs</strong><p>On y cherche ce qui ressemble à la question, comme dans des documents.</p></div></div>
+      </div>
+      <p style="color:#c6d1e2;margin:12px 0 0">Conséquence pratique : une mémoire se lit et se corrige. Allez voir ce que l'outil a gardé de vous. Et ne lui confiez pas ce qui ne doit pas y rester.</p>
+    </div>
+  </div>
+
+  <div class="callout reveal">
+    <span class="label">Le voir sur un vrai échange</span>
+    <p style="margin:0">L'écran <a href="demos/journee.html#/contexte" target="_blank" rel="noopener">Contexte de la démo</a> montre ce qui a réellement été envoyé au modèle à chaque tour, et sa réponse : « Et sa portée ? » n'a de sens que parce que l'outil renvoie tout le reste.</p>
+  </div>
+
+  <div class="try">
+    <span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg> À tester maintenant</span>
+    <p>Dans un assistant sans mémoire activée, dites « je m'appelle Camille et je travaille en réassurance ». Posez une question, puis demandez « comment je m'appelle ? ». Ouvrez une nouvelle conversation, et reposez cette dernière question.</p>
+    <details class="answer"><summary>Voir la réponse</summary>
+      <p>Dans la même conversation, il répond Camille : il relit tout. Dans une nouvelle conversation, il ne sait pas, ou il invente. Rien n'a été appris, le modèle est le même qu'avant vous. Si un assistant répond quand même, c'est qu'une mémoire est active : regardez dans ses réglages ce qu'elle contient.</p>
+      <p style="margin:0">D'où deux réflexes. Une conversation qui part de travers ne se rattrape pas toujours : repartez d'une conversation neuve, avec une meilleure demande. Et une conversation très longue finit par faire sortir ses premiers tours de la fenêtre.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ===================== 4. LES SKILLS ===================== -->
+<section id="skills" class="band">
+  <div class="section-head reveal">
+    <div class="eyebrow">4 · Les skills</div>
+    <div class="h-ico"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/></svg></div><h2>Des savoir-faire métier confiés à l'assistant</h2></div>
+    <p class="lede">Un skill, c'est une fiche de mode d'emploi : comment on fait cette tâche ici. Écrite une fois, relue par l'assistant chaque fois que la tâche revient. Vous écrivez ce qu'un nouveau collègue devrait savoir, et vous le gardez. C'est du français, pas de l'informatique.</p>
+  </div>
+
+  <div class="grid grid-2 reveal">
+    <div class="card">
+      <p style="font-size:.93rem;margin:0 0 10px">Une fiche tient en une page.</p>
+      <div class="prompt" style="font-family:var(--mono);font-size:.82rem;line-height:1.6;background:var(--sand-l);border-left:3px solid var(--teal);padding:14px 16px;border-radius:0 10px 10px 0;white-space:pre-wrap">Nom : préparer une note de sinistre majeur
+Quand l'utiliser : un rapport d'expertise arrive sur un
+  dossier au-dessus du seuil de notification
+Ce qui entre : le rapport, les mails, le traité
+Ce qui sort : cinq lignes, puis un tableau date, montant,
+  source ; la liste des points à vérifier
+Comment faire : lis d'abord les montants, puis les
+  réserves de l'expert. Garde les mots « probablement »
+  et « provisoire ». N'attribue aucune responsabilité que
+  le rapport n'établit pas.
+Contrôles avant de rendre : le total se recalcule avec
+  un outil ; chaque montant a sa source ; ce qui manque
+  est écrit « non indiqué ».</div>
+    </div>
+    <div class="card">
+      <div class="h-ico"><div class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></div><h3>Ce que ça change</h3></div>
+      <div class="feat" style="gap:12px">
+        <div><div class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6.1L12 16.8 6.6 19.7l1.2-6.1L3.3 9.4l6.1-.8z"/></svg></div><div><strong>Le savoir-faire ne dépend plus de qui demande</strong><p>Le débutant obtient ce que l'expérimenté a appris à demander.</p></div></div>
+        <div><div class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><strong>Il s'améliore</strong><p>Une erreur constatée devient une ligne de plus dans la fiche, pour tout le monde.</p></div></div>
+        <div><div class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/></svg></div><div><strong>C'est le métier qui l'écrit</strong><p>Personne d'autre ne sait ce qui compte dans un rapport d'expertise, une clause ou un compte rendu médical.</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout reveal">
+    <span class="label">Votre outil ne gère pas les skills ? À faire quand même</span>
+    <p>Tous les postes n'ont pas un assistant qui charge les skills tout seul ; souvent, on n'a qu'un chatbot dans le navigateur. Le skill s'écrit quand même : un fichier texte par tâche, rangé dans un dossier. Quand le besoin revient, vous le déposez dans la conversation, ou vous le collez, avant de donner le document.</p>
+    <div class="prompt">Voici ma fiche : note_sinistre_majeur.md. Suis-la exactement, étape par étape, avec les documents joints. Arrête-toi si un contrôle échoue.</div>
+    <p style="margin:12px 0 0">Le jour où l'outil arrive, les fichiers sont prêts. En attendant, le processus est écrit, et c'est déjà beaucoup.</p>
+  </div>
+
+  <div class="try">
+    <span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg> À vous</span>
+    <p>Pensez à une tâche que vous refaites chaque semaine. Écrivez sa fiche en cinq lignes : quand l'utiliser, ce qui entre, ce qui sort, comment faire, ce qu'on contrôle avant de rendre. Vous pouvez demander à l'assistant de vous poser les questions qui manquent.</p>
+    <details class="answer"><summary>Ce qu'on y met souvent, et qu'on oublie</summary>
+      <p>Ce qu'on ne dit jamais parce que c'est évident pour soi : les mots à garder, les cas où il faut s'arrêter et demander, le format attendu par le destinataire, et surtout les contrôles que vous faites sans y penser. Ces contrôles sont ce qui vaut le plus dans la fiche.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ===================== 5. DANS COPILOT ===================== -->
+<section id="copilot" class="band">
+  <div class="section-head reveal">
+    <div class="eyebrow">5 · Dans Copilot</div>
+    <div class="h-ico"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5M3 17l9 5 9-5"/></svg></div><h2>Agents et skills avec Microsoft 365 Copilot</h2></div>
+    <p class="lede">Pour ceux qui ont la licence Microsoft 365 Copilot. La fiche écrite à la section précédente y devient un skill, et un agent peut la mettre à disposition de toute l'équipe.</p>
+  </div>
+
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Dans Copilot</th><th>Ce que c'est</th><th>Pour quoi</th><th>Où</th></tr></thead>
+      <tbody>
+        <tr><td class="rowhead">Skill</td><td>Une fiche de mode d'emploi pour une tâche : un fichier <code>SKILL.md</code>, avec parfois des fichiers joints</td><td>Une tâche qui revient, à faire toujours de la même façon</td><td>Cowork, Customize, Skills ; ou dans un agent</td></tr>
+        <tr><td class="rowhead">Agent</td><td>Un assistant préparé pour un sujet : ses instructions, ses documents, ses skills</td><td>Des questions sur un même ensemble de documents, posées par toute une équipe</td><td>Agents &amp; Skills, New agent</td></tr>
+        <tr><td class="rowhead">Cowork</td><td>Le mode où Copilot enchaîne lui-même les étapes d'un travail dans Microsoft 365</td><td>Un travail en plusieurs étapes, à travers les fichiers, les mails et l'agenda</td><td>Microsoft Copilot, Cowork</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="reveal" style="margin:14px 0 0;font-size:.93rem">Hors de Copilot, « agent » désigne plutôt un assistant qui décide lui-même des étapes et appelle des outils jusqu'au résultat. Dans Copilot, ce mode de travail s'appelle Cowork, et un « agent » est d'abord un assistant configuré.</p>
+
+  <h3 class="reveal" style="margin:30px 0 12px">Des exemples à adapter</h3>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Métier</th><th>Skill : comment faire</th><th>Agent : à qui demander</th></tr></thead>
+      <tbody>
+        <tr><td class="rowhead">Gestion des sinistres</td><td><strong>Note de sinistre majeur.</strong> L'avis de sinistre de la cédante et le rapport d'expertise : montants, réserves de l'expert, part à la charge du traité ; tableau date, montant, source ; ce qui manque est écrit « non indiqué »</td><td><strong>Traités en cours.</strong> Documents : les traités et leurs avenants, la procédure de notification. « Ce sinistre déclaré par la cédante dépasse-t-il la priorité ? Dans quel délai devait-il être notifié ? », avec l'article cité</td></tr>
+        <tr><td class="rowhead">Juridique</td><td><strong>Comparer le wording au renouvellement.</strong> La version proposée par la cédante face à celle de l'an passé : chaque écart cité des deux côtés, classé en forme ou fond, sans conclusion juridique</td><td><strong>Wordings et clauses.</strong> Documents : les wordings signés, la bibliothèque de clauses. « Quels traités ont une exclusion cyber modifiée par rapport à notre clause type ? », et il dit quand il ne trouve rien</td></tr>
+        <tr><td class="rowhead">Tarification médicale</td><td><strong>Lire un dossier facultatif.</strong> Le compte rendu transmis par la cédante, anonymisé, lu avec votre grille : ce qui est présent, ce qui manque, aucune surprime proposée</td><td><strong>Manuel de tarification.</strong> Documents : votre manuel de tarification médicale, jamais de dossier d'assuré. « Quelles pièces demander à la cédante pour ce type d'antécédent ? »</td></tr>
+        <tr><td class="rowhead">Tous</td><td><strong>Anonymiser avant d'envoyer.</strong> Noms des assurés, références de dossier, et la cédante quand elle est confidentielle ; le même pseudonyme partout</td><td><strong>Procédures de l'équipe.</strong> Documents : vos procédures, les contacts par cédante. Les nouveaux y trouvent qui fait quoi</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="reveal" style="margin:16px 0 8px;font-size:.93rem">Avec Cowork, qui enchaîne les étapes et vous demande votre accord avant d'envoyer un mail ou de poster dans Teams :</p>
+  <div class="prompt reveal">Retrouve l'avis de sinistre de la cédante, le rapport d'expertise et les mails du dossier fictif X dans ce dossier OneDrive, applique le skill note de sinistre majeur, enregistre la note dans Word, et prépare un mail au souscripteur du traité sans l'envoyer.</div>
+
+  <div class="grid grid-2 reveal" style="margin-top:22px">
+    <div class="card">
+      <div class="h-ico"><div class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><h3>Créer un agent</h3></div>
+      <ol style="margin:10px 0 0;padding-left:20px;font-size:.93rem;line-height:1.55;list-style:decimal">
+        <li style="margin-bottom:8px"><strong>Ouvrir.</strong> Dans Microsoft 365 Copilot : Agents &amp; Skills, puis New agent.</li>
+        <li style="margin-bottom:8px"><strong>Décrire.</strong> Dites en français ce que l'agent doit faire, et Copilot remplit le reste. Ou passez par Skip to configure pour remplir vous-même l'onglet Configure.</li>
+        <li style="margin-bottom:8px"><strong>Donner ses instructions.</strong> Son rôle, ce qu'il fait, les documents à utiliser, le format attendu, et ce qu'il répond quand il ne trouve pas.</li>
+        <li style="margin-bottom:8px"><strong>Donner ses documents.</strong> Dans Knowledge : un dossier SharePoint, des fichiers OneDrive, des fichiers déposés. Puis activez Only use specified sources.</li>
+        <li style="margin-bottom:8px"><strong>Tester.</strong> Dans l'onglet Try it : une question dont vous connaissez la réponse, et une dont la réponse n'est pas dans les documents.</li>
+        <li><strong>Partager.</strong> L'agent est d'abord privé. Share, puis Can chat pour l'utiliser, ou Can edit pour le modifier.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="h-ico"><div class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></div><h3>Créer un skill</h3></div>
+      <ol style="margin:10px 0 0;padding-left:20px;font-size:.93rem;line-height:1.55;list-style:decimal">
+        <li style="margin-bottom:8px"><strong>Ouvrir.</strong> Dans Cowork : Customize, onglet Skills, puis Add et Create new. Vous pouvez aussi écrire dans la conversation : « aide-moi à créer un skill à partir de cette fiche ».</li>
+        <li style="margin-bottom:8px"><strong>Remplir.</strong> Un nom, une description, une catégorie, les instructions : c'est votre fiche. Le skill s'enregistre dans votre OneDrive.</li>
+        <li style="margin-bottom:8px"><strong>Tester.</strong> Sur un dossier que vous avez déjà traité : ce qui manque ou ce qui est faux devient une ligne de plus dans la fiche.</li>
+        <li style="margin-bottom:8px"><strong>Partager.</strong> Share, puis Only you ou Specific users in your organization.</li>
+        <li><strong>L'ajouter à un agent.</strong> Dans Configure, Skills, Add : déposez un fichier <code>.zip</code> qui contient le <code>SKILL.md</code>, pas le <code>SKILL.md</code> seul.</li>
+      </ol>
+      <p style="font-size:.93rem;margin:14px 0 8px">Le fichier, si vous le créez vous-même dans OneDrive :</p>
+      <div class="prompt" style="font-family:var(--mono);font-size:.82rem;line-height:1.6;background:var(--sand-l);border-left:3px solid var(--teal);padding:14px 16px;border-radius:0 10px 10px 0;white-space:pre-wrap;overflow-wrap:anywhere">/Documents/Cowork/skills/note-sinistre-majeur/SKILL.md
+
+---
+name: note-sinistre-majeur
+description: Prépare une note de sinistre majeur quand un rapport d'expertise arrive sur un dossier au-dessus du seuil de notification.
+---
+Ce qui entre : le rapport, les mails, le traité.
+Ce qui sort : cinq lignes, puis un tableau date, montant, source.
+Comment faire : ...
+Contrôles avant de rendre : ...</div>
+    </div>
+  </div>
+
+  <div class="callout reveal">
+    <span class="label">À savoir avant de s'y fier</span>
+    <ul class="clean">
+      <li><strong>Vos documents passent d'abord, sans exclusivité.</strong> Only use specified sources donne la priorité à vos sources, sans bloquer les connaissances générales du modèle. Les citations restent à vérifier, comme au <a href="securite.html#verifier">module 04</a>.</li>
+      <li><strong>Un agent partagé répond à tous ses utilisateurs.</strong> Ne déposez pas dans un agent un document que certains d'entre eux n'ont pas le droit de lire, et jamais un dossier médical.</li>
+      <li><strong>Microsoft ne valide pas les skills que vous écrivez.</strong> Relisez ce qu'ils produisent, surtout au début.</li>
+      <li><strong>Cowork travaille sur OneDrive et SharePoint.</strong> Il ne lit pas les fichiers restés sur votre poste. Il a vos droits d'accès, ni plus ni moins.</li>
+      <li><strong>Un agent créé ainsi n'agit pas sur vos applications métier.</strong> Relier un système externe passe par Copilot Studio, donc en général par votre équipe informatique.</li>
+      <li><strong>Tout dépend de votre licence et de votre administrateur.</strong> Sans licence, Copilot Chat ne donne pas accès aux agents qui lisent vos mails ou Teams, et ceux qui lisent SharePoint ou des fichiers déposés demandent une licence ou un paiement à l'usage. Cowork est facturé à l'usage et peut être désactivé. Si un bouton manque, demandez à votre administrateur.</li>
+    </ul>
+    <p style="margin:12px 0 0;font-size:.85rem">Source : documentation Microsoft, lue le 7 novembre 2026 : <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agent-builder-build-agents" target="_blank" rel="noopener">créer un agent</a>, <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agent-builder-add-skills" target="_blank" rel="noopener">ajouter un skill à un agent</a>, <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/cowork/use-cowork" target="_blank" rel="noopener">utiliser Cowork</a>, <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/prerequisites" target="_blank" rel="noopener">licences</a>. Les libellés sont ceux de la documentation en anglais : ils peuvent être traduits sur votre écran, et ils changent souvent.</p>
+  </div>
+
+  <div class="try">
+    <span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg> À vous, si vous avez la licence</span>
+    <p>Reprenez la fiche écrite à la section précédente et créez-en un skill. Essayez-le sur un document fictif de l'atelier, puis corrigez la fiche d'après ce qui manque dans la réponse.</p>
+  </div>
+</section>
+
+<!-- ===================== 6. JUSQU'OÙ ALLER ===================== -->
+<section id="echelle" class="band">
+  <div class="section-head reveal">
+    <div class="eyebrow">6 · Jusqu'où aller</div>
+    <div class="h-ico"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div><h2>Du chatbot au logiciel : parler à l'ordinateur en français, et jusqu'où ça suffit</h2></div>
+    <p class="lede">Pour faire travailler un ordinateur, il fallait parler sa langue : un langage de programmation. C'était l'obstacle pour tous ceux qui ne programment pas. Avec un LLM, on lui parle en français. En échange, il faut comprendre ce qui se passe dans le contexte : ce que le modèle lit vraiment au moment de répondre.</p>
+  </div>
+
+  <figure class="figure-frame reveal">
+  <div class="fig-scroll"><svg viewBox="0 0 1100 560" xmlns="http://www.w3.org/2000/svg" font-family="Inter, 'Segoe UI', sans-serif" role="img" aria-label="Avant, il fallait parler à l'ordinateur en code ; avec un LLM, on lui parle en français. Puis une échelle en quatre marches : un chatbot, un agent avec ses skills dans Copilot, un processus découpé dans Copilot Studio, un logiciel avec le LLM dedans. Les deux premières s'écrivent en français, les deux dernières se programment, et le harnais du module 04 vaut à chaque marche.">
+    <!-- le message -->
+    <text x="30" y="52" font-size="13" fill="#6C7683">Avant : parler la langue de l'ordinateur</text>
+    <text x="30" y="80" font-size="15" fill="#8a929d" font-family="'JetBrains Mono', Consolas, monospace">for doc in dossiers: ...</text>
+    <line x1="28" y1="75" x2="246" y2="75" stroke="#BA1C3A" stroke-width="2"/>
+    <text x="30" y="124" font-family="Manrope, Inter, 'Segoe UI', sans-serif" font-size="23" font-weight="800" fill="#13264A">Avec un LLM : on lui parle en français</text>
+    <text x="30" y="150" font-size="14" fill="#4a5567">En échange : comprendre ce qu'il lit dans son contexte</text>
+
+    <!-- l'escalier sous les marches -->
+    <path d="M30 452 H275 V392 H540 V332 H805 V272 H1070" fill="none" stroke="#7D92AC" stroke-width="2"/>
+    <text x="1070" y="298" text-anchor="end" font-size="13" font-style="italic" fill="#BA1C3A">on monte quand ça bute</text>
+
+    <!-- marche 1 -->
+    <rect x="30" y="250" width="245" height="190" rx="14" fill="#fff" stroke="#dcd8d4"/>
+    <circle cx="54" cy="278" r="13" fill="#13264A"/><text x="54" y="282.5" text-anchor="middle" font-family="Manrope, Inter, sans-serif" font-size="12.5" font-weight="800" fill="#fff">1</text>
+    <text x="76" y="283" font-family="Manrope, Inter, sans-serif" font-size="15" font-weight="800" fill="#13264A">Un chatbot</text>
+    <text x="76" y="301" font-size="12" fill="#6C7683">une conversation</text>
+    <rect x="44" y="318" width="217" height="26" rx="8" fill="#fbeef1" stroke="#BA1C3A"/><text x="56" y="335.5" font-size="12.5" fill="#96162f">prompt : votre demande</text>
+    <rect x="44" y="350" width="217" height="26" rx="8" fill="#e9eef6" stroke="#3B547D"/><text x="56" y="367.5" font-size="12.5" fill="#1c3563">+ ce que vous lui collez</text>
+    <text x="44" y="428" font-size="12" font-weight="600" fill="#6C7683">modules 01 et 03</text>
+
+    <!-- marche 2 -->
+    <rect x="295" y="190" width="245" height="190" rx="14" fill="#fff" stroke="#13264A" stroke-width="1.5"/>
+    <circle cx="319" cy="218" r="13" fill="#13264A"/><text x="319" y="222.5" text-anchor="middle" font-family="Manrope, Inter, sans-serif" font-size="12.5" font-weight="800" fill="#fff">2</text>
+    <text x="341" y="223" font-family="Manrope, Inter, sans-serif" font-size="15" font-weight="800" fill="#13264A">Un agent, ses skills</text>
+    <text x="341" y="241" font-size="12" fill="#6C7683">dans Copilot</text>
+    <rect x="309" y="256" width="217" height="26" rx="8" fill="#e9eef6" stroke="#3B547D"/><text x="321" y="273.5" font-size="12.5" fill="#1c3563">+ contexte : vos fichiers</text>
+    <rect x="309" y="288" width="217" height="26" rx="8" fill="#e8f3f2" stroke="#1F6F6B"/><text x="321" y="305.5" font-size="12.5" fill="#0f4b48">+ boucle : skills, objectif</text>
+    <rect x="309" y="320" width="217" height="26" rx="8" fill="#fdf3e2" stroke="#92661D"/><text x="321" y="337.5" font-size="12.5" fill="#6e4c14">+ harnais : droits, accord</text>
+    <text x="309" y="368" font-size="12" font-weight="600" fill="#6C7683">module 02</text>
+    <text x="526" y="368" text-anchor="end" font-size="12" font-weight="800" fill="#BA1C3A">= un agent</text>
+
+    <!-- marche 3 -->
+    <rect x="560" y="130" width="245" height="190" rx="14" fill="#fff" stroke="#dcd8d4"/>
+    <circle cx="584" cy="158" r="13" fill="#13264A"/><text x="584" y="162.5" text-anchor="middle" font-family="Manrope, Inter, sans-serif" font-size="12.5" font-weight="800" fill="#fff">3</text>
+    <text x="606" y="163" font-family="Manrope, Inter, sans-serif" font-size="15" font-weight="800" fill="#13264A">Un processus découpé</text>
+    <text x="606" y="181" font-size="12" fill="#6C7683">dans Copilot Studio</text>
+    <rect x="574" y="196" width="217" height="26" rx="8" fill="#F7F4F2" stroke="#dcd8d4"/><text x="586" y="213.5" font-size="12.5" fill="#1f2733">les étapes, fixées à la main</text>
+    <rect x="574" y="228" width="217" height="26" rx="8" fill="#F7F4F2" stroke="#dcd8d4"/><text x="586" y="245.5" font-size="12.5" fill="#1f2733">connecté aux applications</text>
+    <text x="574" y="308" font-size="12" font-weight="600" fill="#6C7683">module 02, section 6</text>
+
+    <!-- marche 4 -->
+    <rect x="825" y="70" width="245" height="190" rx="14" fill="#fff" stroke="#dcd8d4"/>
+    <circle cx="849" cy="98" r="13" fill="#13264A"/><text x="849" y="102.5" text-anchor="middle" font-family="Manrope, Inter, sans-serif" font-size="12.5" font-weight="800" fill="#fff">4</text>
+    <text x="871" y="103" font-family="Manrope, Inter, sans-serif" font-size="15" font-weight="800" fill="#13264A">Un logiciel</text>
+    <text x="871" y="121" font-size="12" fill="#6C7683">avec le LLM dedans</text>
+    <rect x="839" y="136" width="217" height="26" rx="8" fill="#F7F4F2" stroke="#dcd8d4"/><text x="851" y="153.5" font-size="12.5" fill="#1f2733">un écran fait pour la tâche</text>
+    <rect x="839" y="168" width="217" height="26" rx="8" fill="#F7F4F2" stroke="#dcd8d4"/><text x="851" y="185.5" font-size="12.5" fill="#1f2733">le LLM fait une étape</text>
+    <text x="839" y="248" font-size="12" font-weight="600" fill="#6C7683">module 02, section 6</text>
+
+    <!-- qui écrit, et le harnais à chaque marche -->
+    <rect x="30" y="478" width="510" height="30" rx="8" fill="#e8f3f2"/>
+    <text x="285" y="498" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0f4b48">Marches 1 et 2 : écrites en français, par le métier</text>
+    <rect x="560" y="478" width="510" height="30" rx="8" fill="#e9eef6"/>
+    <text x="815" y="498" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1c3563">Marches 3 et 4 : on programme, avec l'informatique</text>
+    <rect x="30" y="518" width="1040" height="30" rx="8" fill="#fdf3e2" stroke="#92661D"/>
+    <text x="550" y="538" text-anchor="middle" font-size="13.5" font-weight="600" fill="#6e4c14">Module 04, à chaque marche : le harnais. Où vont les données, vérifier, qui valide.</text>
+  </svg></div>
+  <figcaption>Le fil de la journée. On parle à l'ordinateur en français ; on monte d'une marche quand la précédente bute. Chaque module éclaire une partie de l'échelle.</figcaption>
+</figure>
+
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Marche</th><th>Ce qu'on écrit</th><th>Ce que ça apporte</th><th>Où ça bute</th></tr></thead>
+      <tbody>
+        <tr><td class="rowhead">1 · Un chatbot</td><td>Une demande, en français</td><td>Une réponse tout de suite, sur ce qu'on lui donne à lire</td><td>Une demande longue n'est pas suivie en entier. Un modèle qui raisonne écrit d'abord ses étapes et suit mieux, sans garantie</td></tr>
+        <tr><td class="rowhead">2 · Un agent avec ses skills, dans Copilot</td><td>Des instructions et des fiches de mode d'emploi, toujours en français</td><td>Il lit vos fichiers SharePoint et OneDrive, vos mails, et refait la tâche de la même façon pour toute l'équipe</td><td>C'est lui qui choisit l'ordre des étapes ; on vérifie après coup</td></tr>
+        <tr><td class="rowhead">3 · Un processus découpé, dans Copilot Studio</td><td>Des étapes, des conditions, des connexions aux applications : on commence à programmer</td><td>Chaque étape est fixée, et l'agent agit dans vos applications métier</td><td>La logique grossit : il faut quelqu'un pour la tenir, souvent l'équipe informatique</td></tr>
+        <tr><td class="rowhead">4 · Un logiciel, avec le LLM dedans</td><td>Du code, et un écran fait pour la tâche</td><td>Le LLM fait une étape (lire, classer, extraire, résumer), l'écran guide et contrôle le reste</td><td>C'est un projet : construire, tester, maintenir</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="reveal" style="margin:14px 0 0;font-size:.93rem">On monte d'une marche quand la précédente bute. Les deux premières s'écrivent en français, par le métier ; à partir de la troisième, on programme, même avec des blocs.</p>
+
+  <div class="grid grid-2 reveal" style="margin-top:22px">
+    <div class="card">
+      <div class="h-ico"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5M3 17l9 5 9-5"/></svg></div><h3>Ce qu'on ajoute autour du modèle</h3></div>
+      <div class="feat">
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></div><div><strong>Le prompt</strong><p>La demande du moment.</p></div></div>
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></div><div><strong>Le contexte</strong><p>Tout ce qu'il relit avec elle : les documents trouvés, la conversation, la mémoire (sections 2 et 3).</p></div></div>
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/></svg></div><div><strong>La boucle</strong><p>Le processus : les étapes d'un skill, et l'objectif qui dit quand c'est fini.</p></div></div>
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div><strong>Le harnais</strong><p>Le programme qui fait tourner la boucle : il appelle le modèle, exécute l'outil demandé, lui rend le résultat. Il tient les droits et vous demande votre accord (section 1 et module 04).</p></div></div>
+      </div>
+    </div>
+    <div class="card navy">
+      <h3>Un agent, c'est tout cela réuni</h3>
+      <p style="color:#c6d1e2">Le modèle, dans un harnais, qui tourne en boucle vers un objectif. Chaque étage garde les précédents : le contexte contient le prompt, la boucle relit le contexte à chaque tour.</p>
+      <p style="color:#c6d1e2;margin:0">Deux sortes de points d'arrêt : l'objectif atteint, écrit dans le skill par le métier ; et les garde-fous, posés dans le harnais par l'outil et l'administrateur. Le skill est l'étage que vous écrivez vous-même.</p>
+    </div>
+  </div>
+
+  <!-- quatre-mots : repris par demystifier_ia/site (reprises.py, BLOCS) -->
+  <div class="card reveal" style="margin-top:22px">
+    <div class="h-ico"><div class="ico navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l7-7"/><path d="M14 4l6 6-3 3-6-6z"/><path d="M10 10l-2 2 4 4 2-2"/></svg></div><h3>Quatre mots pour lire un agent</h3></div>
+    <div class="feat cols-2">
+      <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><strong>Un outil est une fonction avec une signature typée.</strong><p>Un programme qui attend des entrées précises (un fichier, un montant, une date) et rend un résultat précis. Le modèle ne l'exécute pas : il demande qu'on l'appelle, avec ces entrées.</p></div></div>
+      <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></div><div><strong>Un skill est une fonction écrite en langage naturel.</strong><p>Une fiche en français : quand s'en servir, ce qui entre, ce qui sort, les étapes, les contrôles. Le modèle la lit au moment où la tâche se présente, et la suit.</p></div></div>
+      <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg></div><div><strong>MCP est la prise entre un client et ses outils.</strong><p>Model Context Protocol : une prise standard. Un outil écrit une fois se branche sur tout assistant qui la parle, comme Claude ou Copilot Studio, sans être réécrit pour chacun.</p></div></div>
+      <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5M3 17l9 5 9-5"/></svg></div><div><strong>Le harnais est le programme qui fait tourner la boucle autour du modèle.</strong><p>Il appelle le modèle, exécute l'outil que le modèle demande, et lui rend le résultat. C'est aussi lui qui tient les droits, compte les tours, et vous demande votre accord avant un envoi.</p></div></div>
+    </div>
+    <p style="margin:14px 0 0;font-size:.93rem">Le modèle ne fait qu'écrire du texte, y compris la demande d'appeler un outil. C'est le harnais qui agit.</p>
+  </div>
+  <!-- /quatre-mots -->
+
+  <div class="try">
+    <span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg> À vous</span>
+    <p>Reprenez la tâche de votre fiche. Sur quelle marche la placez-vous aujourd'hui, et qu'est-ce qui vous ferait monter d'une marche ?</p>
+    <details class="answer"><summary>Comment trancher</summary>
+      <p>Une tâche qu'on fait seul, de temps en temps, sur un document qu'on a sous la main : un chatbot suffit, avec une bonne demande. Une tâche qui revient, faite par plusieurs personnes sur les mêmes documents : un agent avec son skill. Une tâche qui doit écrire dans une application métier, ou suivre des étapes sans écart : Copilot Studio, avec l'équipe informatique.</p>
+      <p style="margin:0">Une tâche faite des centaines de fois par jour, où chaque erreur coûte, et qu'il faut pouvoir contrôler ligne à ligne : un logiciel, où le LLM ne fait qu'une étape. Le signe qu'on bute : on vérifie tout à la main après coup, ou on recolle les mêmes consignes à chaque fois.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ===================== ATELIER ===================== -->
+<section id="atelier-corpus" class="band">
+  <div class="section-head reveal">
+    <div class="eyebrow">Atelier</div>
+    <div class="h-ico"><div class="ico crimson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></div><h2>L'assistant qui cherche, lit et cite</h2></div>
+    <p class="lede">Une question posée à un corpus de contrats, la réponse et ses sources, vérifiées ensemble. La démo porte sur des traités fictifs, avec de vraies réponses d'un modèle gardées telles quelles. Elle revérifie chaque citation dans le traité, sans modèle : retrouvée mot pour mot, ou introuvable.</p>
+  </div>
+  <div class="demo-embed demo-shot reveal">
+    <div class="demo-head"><span><b>Des questions, un corpus de traités, la recherche tour par tour</b></span><a href="demos/journee.html#/chercher" target="_blank" rel="noopener">Ouvrir en plein écran</a></div>
+    <div class="demo-steps">
+      <figure>
+        <a href="demos/journee.html#/chercher" target="_blank" rel="noopener"><img src="assets/captures/demo_journee_chercher_1.png" width="1640" height="1120" alt="Des questions, un corpus de traités, la recherche tour par tour" loading="lazy"></a>
+        <figcaption><b>1</b> Des questions, un corpus de traités, la recherche tour par tour</figcaption>
+      </figure>
+      <figure>
+        <a href="demos/journee.html#/chercher" target="_blank" rel="noopener"><img src="assets/captures/demo_journee_chercher_2.png" width="1640" height="1120" alt="La réponse et ses sources, chaque citation revérifiée" loading="lazy"></a>
+        <figcaption><b>2</b> La réponse et ses sources, chaque citation revérifiée</figcaption>
+      </figure>
+    </div>
+    <a class="demo-cta" href="demos/journee.html#/chercher" target="_blank" rel="noopener">Ouvrir l'atelier <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <div class="print-note"><p style="margin:0">L'atelier se joue sur écran. Des questions sur des traités fictifs : une réponse directe, le bon traité à retrouver, une comparaison entre traités, un partage de sinistre à calculer, une question qui demande un raisonnement, et un taux à chercher.</p></div>
+  </div>
+  <div class="try">
+    <span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg> Ce qu'on fait ensemble</span>
+    <ol class="steps">
+      <li><strong>« Quelle est la priorité du traité incendie 2026 ? »</strong><p><span class="ecran">Ouvrez la source</span><span class="papier">Sur le site, un clic sur la source ouvre le traité, le passage cité surligné</span> : le passage existe-t-il, dit-il bien cela ?</p></li>
+      <li><strong>« Pour un sinistre incendie de 7 500 000 €, combien paie le réassureur, et combien reste à la cédante ? »</strong><p><span class="papier">Sur le site, sous « Ce que l'assistant a fait », on voit chaque recherche et chaque calcul. </span>Qui a fait le calcul, le modèle ou un outil ?</p></li>
+      <li><strong>« Le traité incendie 2026 couvre-t-il une attaque informatique qui provoque un incendie ? »</strong><p><span class="papier">Sur le site, l'assistant répond que le traité couvre ce cas. Il cite l'article 7, qui exclut « les dommages d'origine cyber sans incendie ni explosion ». </span>La réponse vous convainc-t-elle ? Regardez ce qu'elle cite, et ce qu'elle en déduit.</p></li>
+      <li><strong>« Quel est le taux de commission du traité incendie 2026 ? »</strong><p><span class="ecran">Que répond-il, et pourquoi est-ce une bonne réponse ? Regardez aussi ce que la recherche lui a rapporté.</span><span class="papier">Sur le site, il répond que la base documentaire ne contient pas d'information sur ce taux. Sa recherche lui avait pourtant rapporté l'article « Commission » du traité emprunteur. Pourquoi est-ce une bonne réponse ?</span></p></li>
+    </ol>
+    <details class="answer"><summary>Voir la réponse</summary>
+      <p><strong>La priorité.</strong> 2 000 000 €, citation à l'appui, et la démo retrouve la phrase mot pour mot. C'est le cas facile, et le geste est le même pour les autres : ouvrir la source avant de croire la réponse.</p>
+      <p><strong>Le calcul.</strong> 5 500 000 € pour le réassureur, 2 000 000 € pour la cédante. Il vient d'un outil, pas de la mémoire du modèle. L'outil a fait la soustraction, mais c'est le modèle qui l'a posée : elle est juste ici parce que la portée de 8 000 000 € n'est pas atteinte. L'opération reste à relire.</p>
+      <p><strong>L'attaque informatique.</strong> Le traité exclut « les dommages d'origine cyber sans incendie ni explosion ». Le modèle en déduit que l'incendie est couvert, et l'affirme sans réserve. La citation est exacte, le raisonnement est un a contrario : c'est aux juristes de la salle de le juger. Une citation vraie ne rend pas la conclusion vraie.</p>
+      <p style="margin:0"><strong>Le taux de commission.</strong> Le traité incendie n'en parle pas, et il le dit. Le piège était là : la recherche lui a rapporté la commission du traité emprunteur, 28 % des primes cédées, et il ne l'a pas reprise. Un assistant qui s'abstient vaut mieux qu'un chiffre plausible, et cela s'obtient par la consigne qu'on lui donne.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ===================== À RETENIR ===================== -->
+<section id="retenir" class="band alt reveal" style="border-radius:var(--radius);padding:44px 32px">
+  <div class="eyebrow">À retenir du module 02</div>
+  <h2 style="margin-bottom:22px">Le modèle est le même : c'est l'entourage qui rend fiable</h2>
+  <ul class="clean">
+    <li>Les outils exécutent ce que le modèle ne sait pas faire : chercher, calculer, lire un fichier. Il décide, ils font.</li>
+    <li>Le RAG garde le savoir dans les documents, et les donne à lire au moment de répondre. On peut alors citer et vérifier.</li>
+    <li>Il relit tout à chaque échange et ne retient rien d'une conversation à l'autre. Une mémoire est une couche que l'outil ajoute : elle se lit et se corrige.</li>
+    <li>Un skill, c'est votre savoir-faire écrit. Il se fait même sans outil dédié, avec un fichier qu'on dépose dans la conversation.</li>
+    <li>Dans Copilot, un skill dit comment faire une tâche, un agent porte les instructions et les documents d'un sujet, et Cowork enchaîne les étapes. Rien de cela ne dispense de relire.</li>
+  </ul>
+</section>
+
+<div class="next-step" style="margin-top:34px">
+  <div>
+    <h3>Module 03 · Usages</h3>
+    <p>Bien formuler une demande, et l'appliquer à votre métier : un atelier pour la gestion des sinistres, un pour le juridique, un pour la tarification médicale.</p>
+  </div>
+  <a class="btn" href="usages.html">Continuer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div>
+
+</div>
+</div>
+
+<style>
+/* Les petits jeux des pages (jeux.js) : le contexte relu, la demande qui se précise, où coller quoi. */
+.jeu { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; margin: 22px 0; }
+.jeu-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+.jeu-ctrl button { font: 600 .84rem var(--body, Inter, sans-serif); border: 1px solid var(--line); background: #fff; color: var(--navy); border-radius: 9px; padding: 7px 13px; cursor: pointer; }
+.jeu-ctrl button.plein { background: var(--navy); border-color: var(--navy); color: #fff; }
+.jeu-ctrl button:disabled { opacity: .45; cursor: default; }
+.jeu-ctrl label { font-size: .86rem; color: var(--ink-soft); display: inline-flex; gap: 6px; align-items: center; }
+.jeu-note { font-size: .88rem; color: var(--ink-soft); margin: 12px 0 0; }
+/* le contexte relu */
+.ctx { display: grid; gap: 6px; }
+.ctx-bloc { display: flex; gap: 10px; align-items: baseline; border-radius: 9px; padding: 7px 12px; font-size: .86rem; }
+.ctx-bloc b { font-family: var(--display); font-size: .78rem; flex: none; width: 118px; }
+.ctx-bloc.sys { background: #eef1f6; color: var(--navy); }
+.ctx-bloc.mem { background: #fdf3e2; color: #78500f; }
+.ctx-bloc.fil { background: #F7F4F2; color: var(--ink-soft); }
+.ctx-bloc.fil.perdu { opacity: .55; text-decoration: line-through; }
+.ctx-bloc.msg { background: #e8f3f2; color: #0f4b48; }
+.ctx-jauge { height: 12px; border-radius: 6px; background: var(--sand); overflow: hidden; margin-top: 12px; }
+.ctx-jauge i { display: block; height: 100%; background: var(--steel); transition: width .25s; }
+.ctx-jauge.pleine i { background: var(--crimson); }
+/* la demande qui se précise */
+.prec-etapes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.prec-etapes button { font: 600 .82rem var(--body, Inter, sans-serif); border: 1px solid var(--line); background: #fff; color: var(--ink-soft); border-radius: 20px; padding: 5px 12px; cursor: pointer; }
+.prec-etapes button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.prec-ajout { font-weight: 700; color: var(--crimson); }
+/* où coller quoi */
+.ou-liste { display: grid; gap: 8px; }
+.ou-ligne { border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; }
+.ou-haut { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+.ou-haut > span { font-size: .92rem; flex: 1 1 320px; }
+.ou-choix { display: flex; flex-wrap: wrap; gap: 5px; }
+.ou-choix button { font: 600 .78rem var(--body, Inter, sans-serif); border: 1px solid var(--line); background: #fff; color: var(--navy); border-radius: 8px; padding: 4px 9px; cursor: pointer; }
+.ou-choix button.bon { background: var(--teal-w, #e8f3f2); border-color: var(--teal); color: var(--teal); }
+.ou-choix button.faux { background: var(--crimson-w, #fbeef1); border-color: var(--crimson); color: var(--crimson); }
+.ou-choix button:disabled { cursor: default; }
+.ou-pourquoi { font-size: .86rem; color: var(--ink-soft); margin: 8px 0 0; }
+@media print {
+  .jeu-ctrl, .prec-etapes { display: none; }
+}
+</style>
+<script>
+// Les petits jeux des pages. Chacun se pose sur un élément [data-jeu], sans rien appeler d'extérieur.
+(function () {
+  var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+
+  // ---- Ce que l'assistant relit à chaque échange
+  var ctx = document.querySelector('[data-jeu="contexte"]');
+  if (ctx) {
+    var ECHANGES = [
+      ["Résume ce rapport d'expertise.", "Incendie du 14 mars 2026 à Bréville, 4,7 M€ de dommages estimés."],
+      ["Quel est le montant des pertes d'exploitation ?", "820 000 €, à confirmer sur les comptes 2026."],
+      ["Et la franchise ?", "50 000 €."],
+      ["Rédige un mail à mon responsable.", "Voici un projet de mail..."],
+      ["Raccourcis.", "Voici une version en trois lignes..."],
+      ["Merci !", "Avec plaisir."]
+    ];
+    var FENETRE = 5, tours = 0, memo = false;
+    var zone = ctx.querySelector(".ctx"), jauge = ctx.querySelector(".ctx-jauge"), note = ctx.querySelector(".jeu-note");
+    var dessiner = function () {
+      var h = '<div class="ctx-bloc sys"><b>Prompt système</b><span>Le rôle et les consignes, écrits par l\'éditeur de l\'outil.</span></div>';
+      if (memo) h += '<div class="ctx-bloc mem"><b>Mémoire</b><span>« Travaille en réassurance, préfère les réponses courtes. » Une note gardée par l\'outil, et redonnée.</span></div>';
+      var debut = Math.max(0, tours - FENETRE);
+      for (var i = 0; i < tours - 1; i++) {
+        h += '<div class="ctx-bloc fil' + (i < debut ? " perdu" : "") + '"><b>Tour ' + (i + 1) + '</b><span>' + esc(ECHANGES[i][0]) + " " + esc(ECHANGES[i][1]) + "</span></div>";
+      }
+      if (tours) h += '<div class="ctx-bloc msg"><b>Votre message</b><span>' + esc(ECHANGES[tours - 1][0]) + "</span></div>";
+      else h += '<div class="ctx-bloc msg"><b>Votre message</b><span>(rien encore : une conversation neuve)</span></div>';
+      zone.innerHTML = h;
+      var plein = Math.min(100, (tours / FENETRE) * 82 + (memo ? 10 : 6));
+      jauge.firstElementChild.style.width = plein + "%";
+      jauge.classList.toggle("pleine", tours > FENETRE - 1);
+      ctx.querySelector("[data-act=suivant]").disabled = tours >= ECHANGES.length;
+      note.textContent = !tours
+        ? (memo ? "Une conversation neuve : le fil précédent a disparu. Seule la note de mémoire revient, parce que l'outil la redonne." : "Une conversation neuve : le modèle ne sait rien de la précédente. Ses poids n'ont pas bougé.")
+        : tours > FENETRE ? "La fenêtre est pleine : les premiers tours sortent de ce qu'il relit, ou sont résumés. Il ne les « oublie » pas : ils ne lui sont plus redonnés."
+        : "Au tour " + tours + ", il relit tout ce qui est au-dessus, même pour un petit mot. C'est tout ce qu'il sait de vous en ce moment.";
+    };
+    ctx.querySelector("[data-act=suivant]").addEventListener("click", function () { tours++; dessiner(); });
+    ctx.querySelector("[data-act=neuve]").addEventListener("click", function () { tours = 0; dessiner(); });
+    ctx.querySelector("[data-act=memoire]").addEventListener("change", function (e) { memo = e.target.checked; dessiner(); });
+    dessiner();
+  }
+
+  // ---- La demande qui se précise
+  var prec = document.querySelector('[data-jeu="precision"]');
+  if (prec) {
+    var ETAPES = [
+      {nom: "Sans rien", ajout: "", demande: "Résume ce rapport.",
+       revient: "Un incendie a touché l'entrepôt et l'atelier d'une société de cartonnage. Les dommages sont importants, et un sous-traitant pourrait être en cause.",
+       dit: "Une réponse, et rien qu'on puisse utiliser : ni date, ni montant."},
+      {nom: "+ l'objectif", ajout: "Je dois dire à mon responsable combien provisionner.", demande: "Résume ce rapport. ",
+       revient: "Les dommages sont évalués à 4 700 000 €, soit 4 650 000 € après franchise. Les pertes d'exploitation, 820 000 €, restent à confirmer.",
+       dit: "Les montants arrivent : le modèle sait maintenant à quoi sert le résumé."},
+      {nom: "+ le contexte", ajout: "Je suis gestionnaire sinistres chez un réassureur. Le traité a une priorité de 2 M€, le rapport date du 15 avril.", demande: "Résume ce rapport. Je dois dire à mon responsable combien provisionner. ",
+       revient: "Indemnité estimée à 4 650 000 €, au-dessus de la priorité de 2 M€ : le traité est touché. Le chiffre date du 15 avril, et une partie reste à confirmer.",
+       dit: "Il répond à un réassureur, plus à n'importe qui. Le contexte, c'est ce que vous êtes seul à connaître."},
+      {nom: "+ la forme", ajout: "Cinq lignes au plus, puis un tableau : montant, source. Si une information manque, écris « non indiqué ». Garde les réserves de l'experte.", demande: "Résume ce rapport. Je dois dire à mon responsable combien provisionner. Je suis gestionnaire sinistres chez un réassureur. Le traité a une priorité de 2 M€, le rapport date du 15 avril. ",
+       revient: "Cinq lignes, puis un tableau : bâtiments 1 850 000 €, matériel 1 420 000 €, stocks 610 000 €, pertes d'exploitation 820 000 € (à confirmer), total 4 700 000 €. Partage de responsabilité : proposé à titre provisoire.",
+       dit: "La réponse se contrôle ligne à ligne, et le silence a sa place : « non indiqué »."}
+    ];
+    var bar = prec.querySelector(".prec-etapes"), dem = prec.querySelector(".prompt"), rev = prec.querySelector(".prec-revient"), dit = prec.querySelector(".jeu-note");
+    var aller = function (i) {
+      Array.prototype.forEach.call(bar.children, function (b, k) { b.classList.toggle("on", k === i); });
+      var e = ETAPES[i];
+      dem.innerHTML = esc(e.demande) + (e.ajout ? '<span class="prec-ajout">' + esc(e.ajout) + "</span>" : "");
+      rev.textContent = e.revient;
+      dit.textContent = e.dit;
+    };
+    ETAPES.forEach(function (e, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = e.nom;
+      b.addEventListener("click", function () { aller(i); });
+      bar.appendChild(b);
+    });
+    aller(0);
+  }
+
+  // ---- Où coller quoi
+  var ou = document.querySelector('[data-jeu="ou-coller"]');
+  if (ou) {
+    var CHOIX = {pub: "Outil public", ent: "Outil d'entreprise validé", avis: "Pas sans avis du DPO"};
+    var CAS = [
+      {t: "Un article de presse sur une tempête", r: "pub", p: "Rien de confidentiel : c'est déjà public."},
+      {t: "Une question de cours : « qu'est-ce qu'une HbA1c ? »", r: "pub", p: "Aucune donnée de dossier. Une question générale n'engage personne, et la réponse se vérifie."},
+      {t: "Une clause type, tirée d'un guide public, sans nom ni montant", r: "pub", p: "Le texte est public. Ce qui ne l'est pas, c'est la version négociée avec une cédante."},
+      {t: "Le texte d'un traité signé avec une cédante", r: "ent", p: "Confidentialité contractuelle : le traité engage aussi l'autre partie. Il ne va que dans un outil dont le contrat dit où vont les données."},
+      {t: "Un bordereau de sinistres, avec noms de sociétés et montants", r: "ent", p: "Données d'affaires, et parfois des personnes derrière les noms. Outil validé, et seulement ce qu'il faut."},
+      {t: "Un rapport d'expertise avec les noms de l'assuré et des témoins", r: "ent", p: "Des données personnelles et un dossier en cours. L'outil validé, avec une raison de le traiter, et rien de plus que le nécessaire."},
+      {t: "Un compte rendu médical nominatif", r: "avis", p: "Données de santé et secret médical. Même dans un outil d'entreprise, il faut que ce traitement soit prévu, avec le DPO et le médecin-conseil."},
+      {t: "Le même compte rendu sans le nom, mais avec l'âge, la commune, le métier et une maladie rare", r: "avis", p: "Retirer le nom ne suffit pas : ces éléments ensemble peuvent désigner une personne. Ce n'est pas anonyme, et les mêmes règles s'appliquent."}
+    ];
+    var liste = ou.querySelector(".ou-liste"), bilan = ou.querySelector(".jeu-note"), rep = 0, bons = 0;
+    CAS.forEach(function (c) {
+      var d = document.createElement("div");
+      d.className = "ou-ligne";
+      d.innerHTML = '<div class="ou-haut"><span>' + esc(c.t) + '</span><div class="ou-choix">' +
+        Object.keys(CHOIX).map(function (k) { return '<button type="button" data-k="' + k + '">' + esc(CHOIX[k]) + "</button>"; }).join("") +
+        '</div></div><p class="ou-pourquoi" hidden></p>';
+      d.querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var juste = b.getAttribute("data-k") === c.r;
+          b.classList.add(juste ? "bon" : "faux");
+          if (!juste) d.querySelector('[data-k="' + c.r + '"]').classList.add("bon");
+          d.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+          var p = d.querySelector(".ou-pourquoi"); p.hidden = false; p.textContent = c.p;
+          rep++; if (juste) bons++;
+          bilan.textContent = bons + " sur " + rep + (rep === CAS.length ? ". Ce classement est un point de départ : la règle qui vaut est celle de votre entreprise." : "");
+        });
+      });
+      liste.appendChild(d);
+    });
+  }
+})();
+</script>
+
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>Démystifier l'IA générative · Kezhan SHI · Foyer</div>
+    <div><a href="index.html">Accueil</a> · <a href="modele.html">Modèle</a> · <a href="assistant.html">Assistant</a> · <a href="usages.html">Usages</a> · <a href="securite.html">Sécurité</a></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var header = document.getElementById('site-nav');
+  var hb = document.getElementById('hambBtn');
+  if (hb) hb.addEventListener('click', function(e){ e.stopPropagation(); header.classList.toggle('open'); });
+  // les sous-menus s'ouvrent au survol (CSS) ; le bouton de module est un
+  // lien, le clic mene au haut de la page du module
+
+  // Basculer vers les diapositives doit tomber au meme endroit : le lien vise
+  // la section qu'on est en train de lire, pas le haut du deck. On garde la
+  // derniere section dont le haut est passe sous la barre de navigation, ce
+  // qui donne la meme reponse que l'oeil du lecteur.
+  var versDiapos = document.querySelector('.lien-diapos');
+  if (versDiapos) {
+    var baseDiapos = versDiapos.getAttribute('href').split('#')[0];
+    var sections = [].slice.call(document.querySelectorAll('section[id]'));
+    if (sections.length) {
+      var suivre = function () {
+        var repere = 140, vu = '';
+        for (var k = 0; k < sections.length; k++) {
+          if (sections[k].getBoundingClientRect().top <= repere) { vu = sections[k].id; }
+        }
+        versDiapos.setAttribute('href', baseDiapos + (vu ? '#' + vu : ''));
+      };
+      var attente = null;
+      window.addEventListener('scroll', function () {
+        if (attente) { return; }
+        attente = setTimeout(function () { attente = null; suivre(); }, 120);
+      }, {passive: true});
+      suivre();
+    }
+  }
+
+  // apparition au defilement
+  var els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, {threshold: .12});
+    els.forEach(function(el){ io.observe(el); });
+  } else { els.forEach(function(el){ el.classList.add('in'); }); }
+
+  // sommaire lateral : bouton masquer, poignee de reouverture, choix memorise
+  var toc = document.querySelector('.toc');
+  var tocWrap = document.querySelector('.with-toc');
+  if (toc && tocWrap) {
+    var title = toc.querySelector('.toc-title');
+    if (title) {
+      var head = document.createElement('div');
+      head.className = 'toc-head';
+      toc.insertBefore(head, title);
+      head.appendChild(title);
+      var hide = document.createElement('button');
+      hide.type = 'button';
+      hide.className = 'toc-btn';
+      hide.title = 'Masquer le sommaire';
+      hide.setAttribute('aria-label', 'Masquer le sommaire');
+      hide.innerHTML = '&#9664;';
+      head.appendChild(hide);
+      var open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'toc-reopen';
+      open.title = 'Afficher le sommaire';
+      open.textContent = 'Sommaire';
+      tocWrap.appendChild(open);
+      var KEY = 'nlpTocOff';
+      var setOff = function(off, persist){
+        tocWrap.classList.toggle('toc-off', off);
+        if (persist) { try { localStorage.setItem(KEY, off ? '1' : '0'); } catch (e) {} }
+      };
+      try { if (localStorage.getItem(KEY) === '1') setOff(true, false); } catch (e) {}
+      hide.addEventListener('click', function(){ setOff(true, true); });
+      open.addEventListener('click', function(){ setOff(false, true); });
+    }
+  }
+
+  // sommaire lateral : entree active
+  if (toc) {
+    var links = Array.from(toc.querySelectorAll('a[href^="#"]'));
+    var targets = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+    var onScroll = function(){
+      var y = window.scrollY + 160, cur = targets[0];
+      targets.forEach(function(t){ if (t.offsetTop <= y) cur = t; });
+      links.forEach(function(a){ a.classList.toggle('active', cur && a.getAttribute('href') === '#' + cur.id); });
+    };
+    window.addEventListener('scroll', onScroll, {passive: true}); onScroll();
+  }
+
+  // Demos en iframe : ajuster la hauteur au contenu.
+  // Une hauteur fixe est fausse des que le contenu change (filtres, bascule
+  // cartes/tableau) ou que la largeur change : le panorama fait 1339px en
+  // cartes, 1626px en tableau et 3353px sous 760px de large. L'ecart produit
+  // une barre de defilement dans l'iframe, dans une page qui defile deja.
+  // Sur file:// l'iframe est une origine opaque : on garde alors la hauteur
+  // de l'attribut, sans casser.
+  //
+  // Piege : une demo qui remplit son cadre (html,body{height:100%}, comme
+  // ELIZA) a un scrollHeight toujours egal a la hauteur de l'iframe. Une
+  // version precedente relevait l'iframe a scrollHeight + 2 a chaque mesure,
+  // et l'observateur relancait la mesure a chaque changement : l'iframe
+  // grandissait sans fin, 2px par tour. D'ou les deux garde-fous ci-dessous :
+  // on mesure la hauteur naturelle du document (offsetHeight, independante
+  // du cadre) tant que rien ne deborde, et on ne touche a l'iframe que si
+  // l'ecart avec sa hauteur actuelle est reel.
+  var frames = document.querySelectorAll('.demo-embed iframe');
+  var mesurer = function(d){
+    var html = d.documentElement, body = d.body;
+    var cadre = html.clientHeight;
+    var deborde = Math.max(body.scrollHeight, html.scrollHeight);
+    var naturelle = Math.max(html.offsetHeight, body.offsetHeight);
+    return deborde > cadre ? deborde : naturelle;
+  };
+  var ajuster = function(f){
+    try {
+      var d = f.contentDocument;
+      if (!d || !d.body) return;
+      var h = mesurer(d);
+      if (h <= 80 || Math.abs(h - f.clientHeight) <= 4) return;
+      f.style.height = (h + 2) + 'px';
+    } catch (e) { /* origine opaque : hauteur statique conservee */ }
+  };
+  frames.forEach(function(f){
+    var fit = function(){ ajuster(f); };
+    var brancher = function(){
+      fit();
+      try {
+        var d = f.contentDocument;
+        if (!d) return;
+        if (window.ResizeObserver && d.body) new ResizeObserver(fit).observe(d.body);
+        d.addEventListener('click', function(){ setTimeout(fit, 60); });
+        d.addEventListener('change', function(){ setTimeout(fit, 60); });
+      } catch (e) {}
+    };
+    f.addEventListener('load', brancher);
+    try { if (f.contentDocument && f.contentDocument.readyState === 'complete') brancher(); }
+    catch (e) {}
+  });
+  if (frames.length) {
+    var minuteur;
+    window.addEventListener('resize', function(){
+      clearTimeout(minuteur);
+      minuteur = setTimeout(function(){ frames.forEach(ajuster); }, 180);
+    });
+  }
+
+  // Recit defilant : le schema reste en place, le texte descend, et la vignette
+  // change d'etape. Le SVG est une pellicule verticale de N vignettes de meme
+  // hauteur, empilees : on cadre l'etape courante en changeant le viewBox.
+  // Sans script, et a l'impression, le viewBox d'origine montre les N vignettes
+  // a la suite : le PDF garde donc tout le schema, sans rien de special a faire.
+  document.querySelectorAll('.scrolly').forEach(function(sc){
+    var svg = sc.querySelector('.scrolly-figure svg');
+    var etapes = Array.prototype.slice.call(sc.querySelectorAll('.scrolly-step'));
+    if (!svg || !etapes.length || !('IntersectionObserver' in window)) return;
+    var vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+    if (vb.length !== 4) return;
+    var n = etapes.length, h = vb[3] / n;
+    svg.setAttribute('data-viewbox-complet', svg.getAttribute('viewBox'));
+    sc.classList.add('js-on');
+    // les reperes d'etape, sous le schema
+    var reperes = document.createElement('div');
+    reperes.className = 'scrolly-ticks';
+    reperes.setAttribute('aria-hidden', 'true');
+    etapes.forEach(function(){ reperes.appendChild(document.createElement('span')); });
+    sc.querySelector('.scrolly-figure').appendChild(reperes);
+    var courant = 0;
+    var cadrer = function(i){
+      if (i === courant) return;
+      courant = i;
+      svg.setAttribute('viewBox', vb[0] + ' ' + (vb[1] + i * h) + ' ' + vb[2] + ' ' + h);
+      etapes.forEach(function(e, k){ e.classList.toggle('is-on', k === i); });
+      reperes.querySelectorAll('span').forEach(function(s, k){ s.classList.toggle('is-on', k === i); });
+    };
+    var io = new IntersectionObserver(function(entrees){
+      entrees.forEach(function(en){
+        if (en.isIntersecting) cadrer(etapes.indexOf(en.target));
+      });
+    }, {rootMargin: '-45% 0px -45% 0px', threshold: 0});
+    etapes.forEach(function(e){ io.observe(e); });
+    courant = -1; cadrer(0);
+  });
+
+  // Reponses fermees par un code. But : casser le reflexe d'ouvrir la reponse
+  // avant d'avoir cherche, pas proteger un secret (la reponse reste dans le
+  // HTML). Le code est demande une fois, puis vaut pour toute la visite.
+  // A l'impression, tout s'affiche : le PDF est le support du formateur.
+  var reps = document.querySelectorAll('details.answer');
+  if (reps.length) {
+    var CLES = '0002b592,7c7973f7'.split(','), MEM = 'nlpReponses';
+    var empreinte = function(mot){
+      var h = 5381;
+      mot = mot.trim().toLowerCase();
+      for (var i = 0; i < mot.length; i++) h = ((h * 33) ^ mot.charCodeAt(i)) >>> 0;
+      return ('0000000' + h.toString(16)).slice(-8);
+    };
+    var ouvert = false;
+    try { ouvert = CLES.indexOf(sessionStorage.getItem(MEM)) >= 0; } catch (e) {}
+    var deverrouiller = function(){
+      try { sessionStorage.setItem(MEM, CLES[0]); } catch (e) {}
+      document.querySelectorAll('details.answer.locked').forEach(function(d){
+        d.classList.remove('locked');
+        var v = d.querySelector('.answer-lock');
+        if (v) v.remove();
+      });
+    };
+    if (!ouvert) {
+      reps.forEach(function(d){
+        d.classList.add('locked');
+        var boite = document.createElement('div');
+        boite.className = 'answer-lock';
+        boite.innerHTML = '<span>Cherchez d\'abord. Le formateur donne le code.</span>' +
+          '<input type="password" aria-label="Code des réponses" autocomplete="off" spellcheck="false">' +
+          '<button type="button">Ouvrir</button><em></em>';
+        var champ = boite.querySelector('input'), bouton = boite.querySelector('button'),
+            note = boite.querySelector('em');
+        var rates = 0;
+        var essai = function(){
+          if (CLES.indexOf(empreinte(champ.value)) >= 0) { deverrouiller(); return; }
+          rates++;
+          note.textContent = rates < 2 ? 'Ce n\'est pas le code.'
+            : 'Ce n\'est pas le code. Indice : le nombre que tout le monde obtient en demandant un nombre au hasard.';
+          champ.select();
+        };
+        bouton.addEventListener('click', essai);
+        champ.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); essai(); } });
+        d.appendChild(boite);
+      });
+    }
+  }
+
+  // Les captures d'une demo : deux au plus, cote a cote, et le bouton ouvre la
+  // demo. Il y a eu un carrousel ici, avec fleches et numeros. Kezhan, le 7
+  // septembre : « c'est une tres mauvaise idee de faire un carrousel avec des
+  // images qui deroulent, tu peux juste faire une ou deux images, et tu
+  // demandes a cliquer pour voir le site ». Une demo est un site a visiter, pas
+  // une bande dessinee : la faire defiler sur place retenait le lecteur devant
+  // des images au lieu de l'envoyer sur l'outil. La regle des deux captures est
+  // tenue par capture_demos.py ; il ne reste ici qu'a charger les images tout de
+  // suite, la page reserve deja leur place par width et height.
+  document.querySelectorAll('.demo-steps img').forEach(function(img){
+    img.loading = 'eager';
+  });
+
+  // Le catalogue : des fiches en paysage qu'on fait defiler. A ne pas confondre
+  // avec le carrousel de captures retire juste au dessus : la, les images ne
+  // faisaient que montrer un outil a visiter ailleurs, ici la fiche EST le
+  // contenu, et les fiches d'un catalogue se comparent l'une apres l'autre.
+  // Demande de Kezhan, 7 septembre : « ce style est bien pour faire des cartes
+  // successives avec un catalogue de methodes, ou d'exemples, ou des chatbots
+  // [...] et tu pourrais faire un carrousel pour defiler ces cartes ».
+  //
+  // Les fiches sont empilees dans une seule cellule de grille (fiches.css) : le
+  // cadre prend la hauteur de la plus haute, changer de fiche ne deplace donc
+  // rien. Sans script, et a l'impression, elles se lisent a la suite.
+  document.querySelectorAll('.catalogue').forEach(function(cat){
+    var fiches = [].slice.call(cat.querySelectorAll(':scope > .fiche'));
+    if (fiches.length < 2) return;
+    var i = 0;
+    var nav = document.createElement('div');
+    nav.className = 'cat-nav';
+    nav.innerHTML =
+      '<button type="button" class="fleche" data-pas="-1" aria-label="Fiche precedente">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+      + 'stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>'
+      + '<span class="cat-dots"></span>'
+      + '<button type="button" class="fleche" data-pas="1" aria-label="Fiche suivante">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+      + 'stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>'
+      + '<span class="cat-titre"></span>';
+    cat.parentNode.insertBefore(nav, cat.nextSibling);
+    var dots = nav.querySelector('.cat-dots'), titre = nav.querySelector('.cat-titre');
+    var puces = fiches.map(function(f, n){
+      var d = document.createElement('button');
+      d.type = 'button'; d.className = 'cat-dot';
+      d.textContent = n + 1;
+      var nom = f.getAttribute('data-nom') || ('Fiche ' + (n + 1));
+      d.setAttribute('aria-label', nom);
+      d.title = nom;
+      d.addEventListener('click', function(){ aller(n); });
+      dots.appendChild(d);
+      return d;
+    });
+    function peindre(){
+      fiches.forEach(function(f, n){ f.classList.toggle('is-on', n === i); });
+      puces.forEach(function(d, n){
+        d.classList.toggle('is-on', n === i);
+        d.setAttribute('aria-current', n === i ? 'true' : 'false');
+      });
+      titre.innerHTML = '<b>' + (i + 1) + '</b> / ' + fiches.length
+        + ' · ' + (fiches[i].getAttribute('data-nom') || '');
+    }
+    function aller(n){ if (n !== i) { i = n; peindre(); } }
+    nav.querySelectorAll('.fleche').forEach(function(b){
+      b.addEventListener('click', function(){
+        aller((i + (+b.dataset.pas) + fiches.length) % fiches.length);
+      });
+    });
+    cat.tabIndex = 0;
+    cat.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); aller((i - 1 + fiches.length) % fiches.length); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); aller((i + 1) % fiches.length); }
+    });
+    cat.classList.add('carrousel');
+    peindre();
+  });
+})();
+</script>
+
+</body>
+</html>

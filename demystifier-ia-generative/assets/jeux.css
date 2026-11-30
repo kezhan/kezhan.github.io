@@ -1,0 +1,39 @@
+/* Les petits jeux des pages (jeux.js) : le contexte relu, la demande qui se précise, où coller quoi. */
+.jeu { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; margin: 22px 0; }
+.jeu-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+.jeu-ctrl button { font: 600 .84rem var(--body, Inter, sans-serif); border: 1px solid var(--line); background: #fff; color: var(--navy); border-radius: 9px; padding: 7px 13px; cursor: pointer; }
+.jeu-ctrl button.plein { background: var(--navy); border-color: var(--navy); color: #fff; }
+.jeu-ctrl button:disabled { opacity: .45; cursor: default; }
+.jeu-ctrl label { font-size: .86rem; color: var(--ink-soft); display: inline-flex; gap: 6px; align-items: center; }
+.jeu-note { font-size: .88rem; color: var(--ink-soft); margin: 12px 0 0; }
+/* le contexte relu */
+.ctx { display: grid; gap: 6px; }
+.ctx-bloc { display: flex; gap: 10px; align-items: baseline; border-radius: 9px; padding: 7px 12px; font-size: .86rem; }
+.ctx-bloc b { font-family: var(--display); font-size: .78rem; flex: none; width: 118px; }
+.ctx-bloc.sys { background: #eef1f6; color: var(--navy); }
+.ctx-bloc.mem { background: #fdf3e2; color: #78500f; }
+.ctx-bloc.fil { background: #F7F4F2; color: var(--ink-soft); }
+.ctx-bloc.fil.perdu { opacity: .55; text-decoration: line-through; }
+.ctx-bloc.msg { background: #e8f3f2; color: #0f4b48; }
+.ctx-jauge { height: 12px; border-radius: 6px; background: var(--sand); overflow: hidden; margin-top: 12px; }
+.ctx-jauge i { display: block; height: 100%; background: var(--steel); transition: width .25s; }
+.ctx-jauge.pleine i { background: var(--crimson); }
+/* la demande qui se précise */
+.prec-etapes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.prec-etapes button { font: 600 .82rem var(--body, Inter, sans-serif); border: 1px solid var(--line); background: #fff; color: var(--ink-soft); border-radius: 20px; padding: 5px 12px; cursor: pointer; }
+.prec-etapes button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.prec-ajout { font-weight: 700; color: var(--crimson); }
+/* où coller quoi */
+.ou-liste { display: grid; gap: 8px; }
+.ou-ligne { border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; }
+.ou-haut { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+.ou-haut > span { font-size: .92rem; flex: 1 1 320px; }
+.ou-choix { display: flex; flex-wrap: wrap; gap: 5px; }
+.ou-choix button { font: 600 .78rem var(--body, Inter, sans-serif); border: 1px solid var(--line); background: #fff; color: var(--navy); border-radius: 8px; padding: 4px 9px; cursor: pointer; }
+.ou-choix button.bon { background: var(--teal-w, #e8f3f2); border-color: var(--teal); color: var(--teal); }
+.ou-choix button.faux { background: var(--crimson-w, #fbeef1); border-color: var(--crimson); color: var(--crimson); }
+.ou-choix button:disabled { cursor: default; }
+.ou-pourquoi { font-size: .86rem; color: var(--ink-soft); margin: 8px 0 0; }
+@media print {
+  .jeu-ctrl, .prec-etapes { display: none; }
+}
