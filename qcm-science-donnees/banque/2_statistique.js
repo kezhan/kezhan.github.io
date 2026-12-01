@@ -183,14 +183,8 @@ window.QUESTIONS.push(
   { c: "sta", q: "Sur 300 variables candidates, on veut un modèle linéaire qui n'en garde que quelques-unes. Quelle régularisation choisir ?",
     r: ["Lasso (pénalité L1)", "Ridge (pénalité L2)", "Aucune, avec des MCO", "Une normalisation min-max"],
     e: "La pénalité L1 annule exactement des coefficients et sélectionne donc des variables ; la L2 les réduit sans les annuler. Elastic Net combine les deux quand des variables sont corrélées.",
-    s: ["scikit-learn, Linear Models, Lasso", "https://scikit-learn.org/stable/modules/linear_model.html#lasso"] },
-  { c: "sta", q: "Pour évaluer un modèle de prévision mensuelle sur six ans de données, un analyste utilise une validation croisée à 5 plis tirés au hasard. Qu'en dire ?",
-    r: ["Les plis mélangent passé et futur : il faut une origine glissante",
-        "C'est correct, à condition de stratifier les plis par année civile",
-        "C'est correct, mais il faut passer à 10 plis pour réduire la variance",
-        "Les plis sont trop petits : il vaut mieux un seul découpage 50/50"],
-    e: "Un pli tiré au hasard laisse le modèle apprendre sur des mois postérieurs à ceux qu'il prédit, ce qui flatte l'erreur. On évalue sur une origine glissante : apprendre jusqu'au mois t, prévoir t+1 à t+h, puis avancer t.",
-    s: ["Hyndman et Athanasopoulos, Forecasting: Principles and Practice, Time series cross-validation", "https://otexts.com/fpp3/tscv.html"] },
+    s: ["scikit-learn, Linear Models, Lasso", "https://scikit-learn.org/stable/modules/linear_model.html#lasso"] }
+,
   { c: "sta", q: "Les ventes mensuelles montent chaque année, et l'amplitude des pics de décembre grandit avec le niveau des ventes. Quelle décomposition convient ?",
     r: ["Multiplicative, ou additive après passage au logarithme",
         "Additive, puisque la tendance est linéaire et régulière",
