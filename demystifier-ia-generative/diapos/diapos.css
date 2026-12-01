@@ -258,3 +258,6 @@ body { margin: 0; background: #0d1830; color: var(--ink);
      qui sortait rognee en haut et en bas ; deux par ligne, les quatre exemples restent */
   .diapo .an-panels { grid-template-columns: 1fr 1fr; }
 }
+
+/* La mini bio : le titre des domaines garde son air au-dessus, que le resserrement des titres lui retirait. */
+.diapo .bio-grille h3 { padding-top: 16px; }  /* la marge des titres y est forcée à 0 */
