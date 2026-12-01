@@ -50,11 +50,15 @@ body { margin: 0; background: #0d1830; color: var(--ink);
 .diapo-tete .sep { color: var(--line); }
 /* l'heure prevue, a droite du bandeau : on sait d'un coup d'oeil si on est en avance ou en retard
    (l'auteur, 28-11 : « à chaque fois, tu dois montrer le temps, pour couvrir tout le programme ») */
-.diapo-tete .heure { margin-left: auto; font-family: var(--mono); font-size: .8rem; font-weight: 500;
+.diapo-tete .quand { margin-left: auto; font-family: var(--mono); font-size: .8rem; font-weight: 500;
   color: var(--navy); background: #fff; border: 1px solid var(--line); border-radius: 999px;
   padding: 2px 10px; white-space: nowrap; }
-.diapo.sombre .diapo-tete .heure { color: #fff; background: rgba(255, 255, 255, .1);
+.diapo.sombre .diapo-tete .quand { color: #fff; background: rgba(255, 255, 255, .1);
   border-color: rgba(255, 255, 255, .25); }
+/* le temps a passer sur la diapositive (l'auteur, 01-12 : « le temps que je peux passer dessus ») : apres
+   l'heure, plus discret */
+.diapo-tete .duree { margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--line); opacity: .7; }
+.diapo.sombre .diapo-tete .duree { border-left-color: rgba(255, 255, 255, .25); }
 
 /* ---------- le plan d'un module, et celui de la formation a l'accueil ----------
    La structure d'abord : le numero et le titre de chaque section ; les pauses et les temps en lignes

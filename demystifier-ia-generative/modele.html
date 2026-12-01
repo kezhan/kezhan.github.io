@@ -349,10 +349,27 @@
     </div>
   </div>
 
+  <!-- L'auteur, 01-12, pendant la formation : « tout le business model des chatbots [...] On a deux façons d'utiliser.
+       Soit c'est les chatbots sur le web [...] via le forfait, donc le nombre de tokens n'est pas décompté [...]
+       presque toujours, il y a l'utilisation via une API [...] très souvent on paye par token », « Copilot, en fait,
+       ce n'est qu'un squelette qui permet d'utiliser l'API des modèles qui existent sur Azure », « on pourrait penser
+       que on triche en mettant automatiquement une réponse et on récupère automatiquement [...] les gens ne veulent
+       pas ». Son exemple chiffré « chez Anthropic » était coupé : ticket 067. -->
   <div class="callout reveal">
-    <span class="label">Deux façons de payer, à ne pas confondre</span>
-    <p>L'<strong>abonnement</strong> (une vingtaine d'euros par mois et par personne) donne accès au chatbot et à ses outils. C'est le bon choix pour l'assistant du quotidien : forfaitaire, prévisible, aucun développement.</p>
-    <p style="margin:0">L'<strong>API</strong> se paie au volume de texte traité, et sert quand un programme appelle le modèle : une extraction sur dix mille documents, un tri de mails automatique. Comparer les deux tarifs n'a pas de sens, ils ne répondent pas au même besoin. Les conditions de confidentialité diffèrent aussi, à vérifier avant de coller quoi que ce soit.</p>
+    <span class="label">Deux façons d'utiliser, deux modèles économiques</span>
+    <p>L'<strong>abonnement</strong> : le chatbot sur le web, au forfait (une vingtaine d'euros par mois et par personne). Les tokens ne sont pas décomptés un à un, seulement plafonnés. L'éditeur veut que vous veniez sur son interface, et c'est le bon choix pour l'assistant du quotidien : prévisible, aucun développement.</p>
+    <p style="margin:0">L'<strong>API</strong> : presque tous les éditeurs en proposent une. Un programme envoie le texte et récupère la réponse, pour une extraction sur dix mille documents ou un tri de mails automatique. Le modèle économique change : on paie au token, en entrée et en sortie. Pour un usage intensif, c'est bien plus cher que le forfait. Les conditions de confidentialité diffèrent aussi, à vérifier avant de coller quoi que ce soit.</p>
+  </div>
+
+  <div class="grid grid-2 reveal">
+    <div class="card flat">
+      <h4>Copilot n'est pas un modèle</h4>
+      <p style="font-size:.93rem;margin:0">C'est une interface intégrée à Office, posée sur des modèles hébergés par Azure (ceux d'OpenAI, entre autres). Pour appeler un modèle depuis un programme, on ne passe pas par Copilot : on passe par Azure, avec sa tarification au token.</p>
+    </div>
+    <div class="card flat">
+      <h4>Automatiser le chatbot, c'est tricher</h4>
+      <p style="font-size:.93rem;margin:0">Un robot qui colle les questions dans l'interface web et récupère les réponses, pour payer le forfait au lieu de l'API : les conditions d'utilisation l'interdisent, chez OpenAI comme chez Anthropic. Dès qu'un programme appelle le modèle, c'est l'API, et son prix.</p>
+    </div>
   </div>
 
   <div class="table-wrap">
