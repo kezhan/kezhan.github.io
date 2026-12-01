@@ -1,4 +1,5 @@
-/* Les calendriers de l'avent des enfants : le retour, la carte du mot du jour, et la page qui réunit les calendriers.
+/* Les calendriers de l'avent des enfants : le retour, la carte du mot du jour et ses jeux, et la page qui réunit les
+ * calendriers et les jeux.
  * Le reste (le ciel, la scène, les boutons du monde) est le style du moteur (`moteur/monde.css`). */
 :root { --cal-ink: #1d2340; --cal-paper: #fff8ec; --cal-gold: #f6c85f; --cal-red: #d8443a; --cal-green: #2f9e6e; }
 
@@ -11,12 +12,12 @@
   background: rgba(8, 12, 30, .72); color: var(--cal-gold); font: 700 15px/1.2 "Baloo 2", system-ui, sans-serif; }
 .cal-compte[hidden] { display: none; }
 
-.cal-carte { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; padding: 22px 22px 18px;
+.cal-carte { box-sizing: border-box; width: min(484px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; padding: 22px 22px 18px;
   border: 0; border-radius: 26px; background: var(--cal-paper); color: var(--cal-ink); text-align: center;
   box-shadow: 0 24px 60px rgba(0, 0, 0, .45); font-family: "Baloo 2", "Space Grotesk", system-ui, sans-serif; }
 .cal-carte::backdrop { background: rgba(6, 10, 28, .55); }
-.cal-jour { margin: 0; font: 800 15px/1 "Baloo 2", system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--cal-red); }
-.cal-image { width: 132px; height: 132px; margin: 10px auto 8px; display: grid; place-items: center; border-radius: 28px;
+.cal-jour { margin: 0 0 10px; font: 800 15px/1 "Baloo 2", system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--cal-red); }
+.cal-image { width: 132px; height: 132px; margin: 0 auto; display: grid; place-items: center; border-radius: 28px;
   font-size: 96px; line-height: 1; background: #fff; box-shadow: inset 0 0 0 4px var(--cal-gold); }
 .cal-langues { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .cal-langues li { display: grid; grid-template-columns: 48px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center;
@@ -34,11 +35,29 @@
   font: 800 17px/1 "Baloo 2", system-ui, sans-serif; }
 .cal-fermer:focus-visible { outline: 3px solid var(--cal-gold); outline-offset: 2px; }
 
-/* la page qui réunit les calendriers */
+/* sous le mot, les jeux : un bouton à image par jeu ; sur un écran large et bas, l'image et les jeux passent à gauche
+ * des langues, pour que la carte tienne sans défiler */
+.cal-corps { display: grid; gap: 10px; }
+.cal-jeux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cal-jeu { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--cal-ink); color: #fff;
+  text-decoration: none; box-shadow: 0 4px 0 rgba(29, 35, 64, .25); }
+.cal-jeu img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #0e1230; }
+.cal-jeu b { padding: 6px 8px 8px; font: 800 16px/1.1 "Baloo 2", system-ui, sans-serif; }
+.cal-jeu:hover, .cal-jeu:focus-visible { outline: 3px solid var(--cal-gold); outline-offset: 2px; }
+@media (min-width: 760px) and (max-height: 760px) {
+  .cal-carte { width: min(800px, calc(100vw - 32px)); }
+  .cal-corps { grid-template-columns: 290px 1fr; grid-template-rows: auto 1fr; grid-template-areas: "image langues" "jeux langues"; column-gap: 18px; align-items: start; }
+  .cal-image { grid-area: image; }
+  .cal-langues { grid-area: langues; }
+  .cal-jeux { grid-area: jeux; align-self: end; }
+}
+
+/* la page qui réunit les calendriers et les jeux */
 body.accueil { margin: 0; min-height: 100vh; background: radial-gradient(120% 80% at 50% 0%, #2a3470 0%, #121735 55%, #0a0d22 100%);
   color: #f4f1ff; font-family: "Baloo 2", "Space Grotesk", system-ui, sans-serif; }
 body.accueil header { padding: 28px 16px 8px; max-width: 1180px; margin: 0 auto; }
 body.accueil h1 { margin: 0 0 6px; font: 800 clamp(30px, 4.4vw, 46px)/1.05 "Baloo 2", system-ui, sans-serif; color: var(--cal-gold); }
+body.accueil h2 { max-width: 1180px; margin: 18px auto 0; padding: 0 16px; font: 800 26px/1.1 "Baloo 2", system-ui, sans-serif; color: var(--cal-gold); }
 body.accueil header p { margin: 0; font-size: 17px; line-height: 1.45; color: #d8dcf4; }
 .tuiles { list-style: none; margin: 0 auto; padding: 18px 16px 8px; max-width: 1180px; display: grid; gap: 16px;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }

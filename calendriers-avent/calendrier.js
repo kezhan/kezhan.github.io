@@ -1,4 +1,5 @@
-/* Un calendrier de l'avent des enfants : la scène 3D du moteur (`moteur/`), et derrière chaque fenêtre le mot du jour.
+/* Un calendrier de l'avent des enfants : la scène 3D du moteur (`moteur/`), et derrière chaque fenêtre le mot du jour,
+ * puis les jeux des enfants (Académia, l'Île aux Mots : `jeux` de mondes.json), un gros bouton à image chacun.
  *
  * Le jour vient de la date : rien ne s'ouvre avant le 1er décembre, la fenêtre N s'ouvre le N décembre (à minuit, sans
  * recharger la page, un minuteur la débloque et dit le temps jusqu'à la suivante), tout est ouvert après le 24, et le
@@ -52,7 +53,8 @@
     var tete = document.createElement('p'); tete.className = 'cal-jour'; tete.textContent = d + ' décembre'; carte.appendChild(tete);
     var img = document.createElement('div'); img.className = 'cal-image';
     if (/^#/.test(m.e)) img.style.background = m.e; else img.textContent = m.e;
-    carte.appendChild(img);
+    var corps = document.createElement('div'); corps.className = 'cal-corps'; carte.appendChild(corps);
+    corps.appendChild(img);
     var ol = document.createElement('ol'); ol.className = 'cal-langues';
     LANGUES.forEach(function (l, i) {
       var li = document.createElement('li'); if (!i) li.className = 'is-fr';
@@ -64,7 +66,20 @@
       var nom = document.createElement('span'); nom.textContent = l[1];
       li.appendChild(b); li.appendChild(mot); li.appendChild(nom); ol.appendChild(li);
     });
-    carte.appendChild(ol);
+    corps.appendChild(ol);
+    /* after the word, the games: one picture button each, to the game published beside the calendar */
+    if (data.jeux && data.jeux.length) {
+      var jeux = document.createElement('nav'); jeux.className = 'cal-jeux'; jeux.setAttribute('aria-label', 'Jeux');
+      data.jeux.forEach(function (j) {
+        var a = document.createElement('a'); a.className = 'cal-jeu'; a.href = j.url;
+        var vue = document.createElement('img'); vue.src = j.image; vue.alt = ''; vue.width = 640; vue.height = 360;
+        var nom = document.createElement('b'); nom.textContent = j.nom;
+        a.appendChild(vue); a.appendChild(nom);
+        a.addEventListener('click', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+        jeux.appendChild(a);
+      });
+      corps.appendChild(jeux);
+    }
     var fermer = document.createElement('button'); fermer.type = 'button'; fermer.className = 'cal-fermer'; fermer.textContent = 'Fermer';
     fermer.addEventListener('click', function () { carte.close(); });
     carte.appendChild(fermer);
