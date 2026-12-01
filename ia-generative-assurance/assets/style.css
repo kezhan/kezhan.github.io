@@ -756,3 +756,20 @@ ul.clean li::before { content: "\203A"; position: absolute; left: 4px; top: -1px
   .grid { gap: 14px; }
   .card { padding: 16px 18px; }
 }
+
+/* La mini bio du formateur, juste apres le titre de l'accueil (diapositive « Mini bio » du support v5) : a gauche
+   qui il est, a droite le parcours, le plus recent en haut. */
+.bio-grille { display: grid; grid-template-columns: 1fr 1.15fr; gap: 36px; align-items: start; margin-top: 14px; }
+.bio-grille p { margin: 10px 0 0; }
+.bio-grille h3 { margin: 20px 0 8px; font-size: 1rem; }
+.bio-domaines { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.bio-domaines li { background: var(--sand-l); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .86rem; color: var(--ink); }
+.bio-parcours { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--line); }
+.bio-parcours li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 0 0 14px 16px; position: relative; }
+.bio-parcours li::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--white); border: 2px solid var(--steel); }
+.bio-parcours li:first-child::before { background: var(--crimson); border-color: var(--crimson); }
+.bio-parcours .an { font-family: var(--display); font-weight: 800; color: var(--ink-soft); font-size: .9rem; }
+.bio-parcours b { display: block; color: var(--navy); }
+.bio-parcours i { display: block; font-style: normal; color: var(--ink); font-size: .92rem; }
+.bio-parcours small { display: block; color: var(--ink-mute); font-size: .82rem; margin-top: 2px; }
+@media (max-width: 760px) { .bio-grille { grid-template-columns: 1fr; } }

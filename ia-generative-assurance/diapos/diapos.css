@@ -48,6 +48,45 @@ body { margin: 0; background: #0d1830; color: var(--ink);
 .diapo-tete .sec { font-family: var(--display); font-size: .82rem; font-weight: 700;
   color: var(--navy); }
 .diapo-tete .sep { color: var(--line); }
+/* l'heure prevue, a droite du bandeau : on sait d'un coup d'oeil si on est en avance ou en retard
+   (l'auteur, 28-11 : « à chaque fois, tu dois montrer le temps, pour couvrir tout le programme ») */
+.diapo-tete .quand { margin-left: auto; font-family: var(--mono); font-size: .8rem; font-weight: 500;
+  color: var(--navy); background: #fff; border: 1px solid var(--line); border-radius: 999px;
+  padding: 2px 10px; white-space: nowrap; }
+.diapo.sombre .diapo-tete .quand { color: #fff; background: rgba(255, 255, 255, .1);
+  border-color: rgba(255, 255, 255, .25); }
+/* le temps a passer sur la diapositive (l'auteur, 01-12 : « le temps que je peux passer dessus ») : apres
+   l'heure, plus discret */
+.diapo-tete .duree { margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--line); opacity: .7; }
+.diapo.sombre .diapo-tete .duree { border-left-color: rgba(255, 255, 255, .25); }
+
+/* ---------- le plan d'un module, et celui de la formation a l'accueil ----------
+   La structure d'abord : le numero et le titre de chaque section ; les pauses et les temps en lignes
+   discretes ; l'heure en petit, en bout de ligne ; pas de duree (revue du 29-11). */
+.plan-diapo h2 { margin: 0 0 16px; }
+.plan { list-style: none; margin: 0; padding: 0; }
+.plan li { display: grid; grid-template-columns: 2em 1fr auto; align-items: baseline; gap: 0 14px;
+  padding: 7px 4px; border-bottom: 1px solid var(--line); }
+.plan li .n { font-family: var(--display, inherit); font-weight: 800; color: var(--crimson); font-size: 1.15rem; }
+.plan li .t { font-size: 1.05rem; color: var(--ink); }
+.plan li .h { font-size: .78rem; color: var(--ink-mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan .tag { font-style: normal; font-size: .68rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--crimson); margin-right: .7em; }
+.plan li.pause, .plan li.temps { padding: 3px 4px; border-bottom: 1px dashed var(--line); }
+.plan li.pause .t, .plan li.temps .t { font-size: .85rem; font-style: italic; color: var(--ink-mute); }
+/* l'accueil : une carte par module, ses sections dessous */
+.plan-diapo.formation h2 { margin-bottom: 8px; }
+.chapitres { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
+.chapitre { border-top: 3px solid var(--navy); padding-top: 6px; }
+.chap-tete { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 2px; }
+.chap-num { font-family: var(--display, inherit); font-weight: 800; font-size: 1.6rem; line-height: 1; color: var(--crimson); }
+.chap-tete b { display: block; font-family: var(--display, inherit); font-size: 1.05rem; color: var(--navy); }
+.chap-sous { font-size: .82rem; color: var(--ink-mute); }
+.chap-quand { font-size: .72rem; color: var(--navy-300); margin-left: 10px; }
+.chapitre .plan li { grid-template-columns: 1.6em 1fr; padding: 1px 2px; border-bottom: 0; }
+.chapitre .plan li .n { font-size: .85rem; }
+.chapitre .plan li .t { font-size: .84rem; line-height: 1.25; }
+.chapitre .plan .tag { font-size: .58rem; }
 
 /* Le corps prend presque toute la scene : sur un ecran de projection, une
    colonne de 946 comme sur le site laissait deux bandes blanches de chaque
@@ -163,6 +202,7 @@ body { margin: 0; background: #0d1830; color: var(--ink);
 .pilote button.suiv { background: var(--crimson); border-color: var(--crimson); }
 .pilote button.suiv:hover { background: #d42749; }
 .pilote button[disabled] { opacity: .3; cursor: default; }
+.pilote button.guide-btn.is-on { background: #fff; color: var(--navy); border-color: #fff; }
 .pilote svg { width: 13px; height: 13px; }
 .pilote .rang { font-family: var(--mono); font-size: .76rem; color: #fff; min-width: 5em;
   text-align: center; }
@@ -199,15 +239,29 @@ body { margin: 0; background: #0d1830; color: var(--ink);
 
 @media (max-width: 900px) { .pilote .ou { display: none; } }
 
-/* A l'impression, une diapositive par page paysage. Le PDF du support reste
-   celui de la version page (outils/export_pdf.py) : ceci n'est qu'un depannage
-   pour imprimer le deck tel quel. */
+/* A l'impression, une diapositive par page, a la taille de la scene : c'est le PDF des
+   diapositives (diapos/export_pdf.py), pour imprimer (l'auteur, 28-11 : « pdf, c'est juste
+   pour l'impression »). La reduction d'une diapositive qui deborde est posee par le script. */
 @media print {
-  @page { size: A4 landscape; margin: 8mm; }
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { height: auto; }
   body { display: block; background: #fff; overflow: visible; }
   .pilote, .jauge, .sommaire { display: none !important; }
   .pupitre { display: block; padding: 0; }
-  .scene { width: auto; height: auto; box-shadow: none; border-radius: 0; transform: none !important; }
-  .diapo { position: static; display: flex !important; break-after: page; height: 185mm; }
-  .diapo-corps { transform: none !important; }
+  .cadre { width: auto !important; height: auto !important; }
+  .scene { position: static; width: var(--scene-l); height: auto; box-shadow: none; border-radius: 0;
+    transform: none !important; overflow: visible; }
+  .diapo { position: relative; display: flex !important; width: var(--scene-l); height: var(--scene-h);
+    overflow: hidden; break-after: page; }
+  /* Le papier du site range le plan du module en liste et retire le repere d'exercices
+     (assets/style.css) ; la diapositive imprimee reste celle qu'on projette. Sans cela, le PDF
+     et le PowerPoint du 28-11 avaient une page blanche par plan de module et par repere. */
+  .fil-map { display: block !important; }
+  .exo-mark { display: flex !important; }
+  /* les analogies (comprendre) : le papier du site empile les quatre panneaux, trop haut pour une diapositive,
+     qui sortait rognee en haut et en bas ; deux par ligne, les quatre exemples restent */
+  .diapo .an-panels { grid-template-columns: 1fr 1fr; }
 }
+
+/* La mini bio : le titre des domaines garde son air au-dessus, que le resserrement des titres lui retirait. */
+.diapo .bio-grille h3 { padding-top: 16px; }  /* la marge des titres y est forcée à 0 */

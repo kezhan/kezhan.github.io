@@ -410,5 +410,245 @@ Sont exclus :
 
   recommencer(); chercherLibre();
 </script>
+<script>window.VISITE = {"titre": "l'agent au travail sur un contrat", "depart": ["choisir #question 0", "clic #recommencer"], "etapes": [{"titre": "Qui fait quoi", "faire": [], "zone": "header.top", "texte": "Un gestionnaire pose une question sur un contrat habitation de huit pages. On va regarder un agent y répondre, tour par tour. Les étiquettes disent qui fait quoi : l'IA décide quoi chercher et rédige, du code cherche et vérifie, l'humain relit.", "son": "son/visite-mrh-agentic-1-78a50f8a.mp3"}, {"titre": "La question", "faire": [], "zone": "#question", "texte": "La question : les denrées du congélateur ont été perdues après une coupure de courant. Est-ce couvert, à quel plafond, et avec quelles exclusions ? La réponse est quelque part dans les huit pages, en plusieurs morceaux.", "son": "son/visite-mrh-agentic-2-cd90097b.mp3"}, {"titre": "Premier tour : chercher les mots du client", "faire": ["clic #suivant"], "zone": "#etapes .tour:last-child", "texte": "Premier tour. Le modèle ne lit pas le contrat d'un coup : il décide d'appeler un outil, rechercher, avec les mots de la question, coupure de courant. Résultat : rien. Le contrat ne parle pas comme le client.", "son": "son/visite-mrh-agentic-3-f364ad3e.mp3"}, {"titre": "Deuxième tour : reformuler", "faire": ["clic #suivant"], "zone": "#etapes .tour:last-child", "texte": "Alors le modèle reformule, avec le mot qui ne peut pas manquer : congélateur. Cette fois l'outil trouve plusieurs endroits, dont la clause en page 5. À droite, le contrat s'ouvre sur le premier, le mot surligné.", "son": "son/visite-mrh-agentic-4-b38faec0.mp3"}, {"titre": "L'outil, c'est du code", "faire": ["taper #motif coupure", "clic #chercher"], "zone": "#resultats-libres", "texte": "L'outil n'est pas de l'IA. C'est une fonction ordinaire, et vous pouvez l'appeler vous-même, ici. Avec coupure de courant, rien ; avec coupure seul, il trouve. Il cherche des caractères, pas un sens : trouver les bons mots, c'est le travail du modèle.", "son": "son/visite-mrh-agentic-5-32b58e38.mp3"}, {"titre": "La boucle continue", "faire": ["clic #suivant", "clic #suivant", "clic #suivant", "clic #suivant"], "zone": "#etapes .tour:last-child", "texte": "La boucle continue. Le modèle lit la clause, voit que le plafond dépend d'un indice, cherche sa valeur dans les définitions, puis lit les exclusions. À chaque tour, une décision du modèle, un outil qui agit, un résultat qui revient dans son contexte. C'est cela, une boucle d'agent.", "son": "son/visite-mrh-agentic-6-37ec3980.mp3"}, {"titre": "Les pages lues", "faire": [], "zone": "#onglets", "texte": "En ambre, les pages que l'agent a ouvertes : la clause, les définitions et les exclusions. Il n'a pas tout lu, il a cherché, comme on le ferait avec le sommaire et la recherche du traitement de texte.", "son": "son/visite-mrh-agentic-7-bfce093c.mp3"}, {"titre": "La réponse", "faire": ["clic #suivant"], "zone": "#carte-reponse", "texte": "Tout est lu, le modèle rédige. Chaque affirmation porte sa citation entre guillemets et sa page. Le plafond de 550 euros se suit : la moitié de l'indice dans la clause, l'indice à 1 100 euros dans les définitions.", "son": "son/visite-mrh-agentic-8-a436dcb2.mp3"}, {"titre": "La vérification, hors du modèle", "faire": [], "zone": "#carte-verif", "texte": "La vérification ne passe pas par le modèle. Chaque citation est cherchée mot pour mot dans le contrat. Toutes sont retrouvées : chaque phrase de la réponse se remonte à une page.", "son": "son/visite-mrh-agentic-9-cc1b5a1c.mp3"}, {"titre": "Une citation inventée se voit", "faire": ["remplacer #reponse>q 24 heures => 48 heures"], "zone": "#carte-verif", "texte": "Changeons un mot dans une citation : 24 heures devient 48 heures. La vérification le signale aussitôt, la citation est introuvable telle quelle. Un modèle qui paraphrase ou invente se voit tout de suite.", "son": "son/visite-mrh-agentic-10-02d3ed12.mp3"}, {"titre": "À vous", "faire": [], "zone": "#question", "texte": "À retenir : le modèle décide quoi chercher et rédige, les outils cherchent et lisent pour de vrai, et une vérification hors du modèle rend la réponse auditable. À vous : choisissez la question du vélo volé, et déroulez la boucle vous-même.", "son": "son/visite-mrh-agentic-11-fc9aa3f3.mp3"}]};</script>
+<script>
+/* La visite guidée d'une démo : une barre en bas de la fenêtre, la voix, la zone dont on parle cerclée.
+ *
+ * Posé dans la démo au build par visites/visites.py, avec window.VISITE = {titre, depart, etapes} lu dans
+ * visites/<demo>.md. Méthode reprise de la compétence visite-guidee d'assurance-360 : la visite joue dans la
+ * démo elle-même, son texte dans la barre du bas, ni caméra ni zoom ; chaque étape fait son geste (un clic, une
+ * saisie), amène sa zone à l'écran, dit son texte.
+ *
+ * Gestes : « ouvrir #/écran », « clic SEL », « choisir SEL VALEUR », « taper SEL TEXTE »,
+ * « remplacer SEL ANCIEN => NOUVEAU ».
+ * Le sélecteur d'un geste s'écrit sans espace (« #reponse>q ») ; celui d'une zone peut en avoir.
+ * La visite s'ouvre par ?visite dans l'adresse, ou par le bouton « Visite guidée ».
+ */
+(function () {
+  const V = window.VISITE;
+  if (!V || !V.etapes || !V.etapes.length) return;
+
+  const css = `
+  .vg-lancer{position:fixed;right:18px;bottom:18px;z-index:9000;display:flex;align-items:center;gap:8px;
+    background:#13264A;color:#fff;border:0;border-radius:999px;padding:10px 16px 10px 12px;cursor:pointer;
+    font:600 14px/1 Inter,'Segoe UI',sans-serif;box-shadow:0 6px 20px rgba(19,38,74,.3)}
+  .vg-lancer:hover{background:#1c3563}
+  .vg-lancer .vg-rond{width:22px;height:22px;border-radius:50%;background:#BA1C3A;display:grid;place-items:center;font-size:10px}
+  .vg-barre{position:fixed;left:0;right:0;bottom:0;z-index:9001;background:#13264A;color:#e9eef6;
+    font:15px/1.5 Inter,'Segoe UI',sans-serif;box-shadow:0 -6px 24px rgba(19,38,74,.25)}
+  .vg-jauge{height:3px;background:rgba(255,255,255,.12)}
+  .vg-jauge i{display:block;height:100%;width:0;background:#BA1C3A;transition:width .4s}
+  .vg-corps{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;padding:12px 18px}
+  .vg-ou{font:800 12px/1.3 Manrope,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9fb3cf;min-width:150px;max-width:210px}
+  .vg-ou b{display:block;color:#fff;font-size:14px;letter-spacing:0;text-transform:none;margin-top:2px}
+  .vg-texte{margin:0;color:#fff}
+  .vg-boutons{display:flex;gap:6px}
+  .vg-boutons button{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;
+    min-width:38px;height:36px;padding:0 10px;cursor:pointer;font:600 14px/1 Inter,'Segoe UI',sans-serif}
+  .vg-boutons button:hover{background:rgba(255,255,255,.2)}
+  .vg-boutons button:disabled{opacity:.35;cursor:default}
+  .vg-boutons .vg-jouer{background:#BA1C3A;border-color:#BA1C3A;min-width:46px}
+  .vg-anneau{position:fixed;z-index:8999;pointer-events:none;border:3px solid #BA1C3A;border-radius:12px;
+    box-shadow:0 0 0 4px rgba(186,28,58,.18);transition:all .35s ease}
+  .vg-debut{display:flex;align-items:center;gap:14px}
+  .vg-debut button{background:#BA1C3A;color:#fff;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;font:700 15px/1 Inter,sans-serif}
+  @media (max-width:760px){.vg-corps{grid-template-columns:1fr}.vg-ou{max-width:none}.vg-texte{font-size:14px}}
+  `;
+  const style = document.createElement("style");
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  const $ = s => document.querySelector(s);
+  const attendre = ms => new Promise(r => setTimeout(r, ms));
+  let i = -1, enCours = false, jeton = 0, son = null, minuteur = null, barre, anneau, zone = null;
+
+  // ---------- les gestes ----------
+  async function geste(g, vite) {
+    const m = g.match(/^(\S+)\s+(\S+)\s*(.*)$/);
+    if (!m) return;
+    const [, verbe, sel, reste] = m;
+    if (verbe === "remplacer") {
+      const [ancien, nouveau] = reste.split("=>").map(s => s.trim());
+      const el = [...document.querySelectorAll(sel)].find(e => e.textContent.includes(ancien));
+      if (el) { el.textContent = el.textContent.replace(ancien, nouveau); el.dispatchEvent(new Event("input", {bubbles: true})); }
+      else console.warn("visite : rien à remplacer", sel, ancien);
+      return;
+    }
+    if (verbe === "ouvrir") {          // un écran de la démo, par son adresse (#/sinistres)
+      if (location.hash !== sel) { location.hash = sel; await attendre(vite ? 150 : 700); }
+      return;
+    }
+    const el = $(sel);
+    if (!el) { console.warn("visite : introuvable", sel); return; }
+    if (verbe === "clic") el.click();
+    else if (verbe === "choisir") { el.value = reste; el.dispatchEvent(new Event("change", {bubbles: true})); }
+    else if (verbe === "taper") {
+      el.value = "";
+      for (const c of reste) { el.value += c; if (!vite) await attendre(45); }
+      el.dispatchEvent(new Event("input", {bubbles: true}));
+    }
+    if (!vite) await attendre(450);
+  }
+
+  // ---------- la zone ----------
+  function hauteurBarre() { return barre ? barre.offsetHeight : 0; }
+  function placerAnneau() {
+    if (!zone || !anneau) return;
+    const r = zone.getBoundingClientRect();
+    Object.assign(anneau.style, {left: r.left - 6 + "px", top: r.top - 6 + "px", width: r.width + 12 + "px", height: r.height + 12 + "px", display: "block"});
+  }
+  function amener(el) {
+    el.scrollIntoView({block: "nearest", inline: "nearest"});   // d'abord dans son volet, s'il défile à part
+    const r = el.getBoundingClientRect();
+    const libre = window.innerHeight - hauteurBarre();
+    const cible = r.height > libre - 40 ? r.top - 20 : r.top - (libre - r.height) / 2;
+    window.scrollBy({top: cible, behavior: "smooth"});
+  }
+  (function suivre() { placerAnneau(); requestAnimationFrame(suivre); })();
+
+  // ---------- la barre ----------
+  function construire() {
+    barre = document.createElement("div");
+    barre.className = "vg-barre";
+    barre.setAttribute("role", "region");
+    barre.setAttribute("aria-label", "Visite guidée");
+    barre.innerHTML = `<div class="vg-jauge"><i></i></div><div class="vg-corps">
+      <div class="vg-ou">Visite guidée<b></b></div>
+      <p class="vg-texte" aria-live="polite"></p>
+      <div class="vg-boutons">
+        <button class="vg-prec" title="Étape précédente">◀</button>
+        <button class="vg-jouer" title="Pause">❚❚</button>
+        <button class="vg-suiv" title="Étape suivante">▶</button>
+        <button class="vg-fermer" title="Fermer la visite">✕</button>
+      </div></div>`;
+    document.body.appendChild(barre);
+    anneau = document.createElement("div");
+    anneau.className = "vg-anneau";
+    anneau.style.display = "none";
+    document.body.appendChild(anneau);
+    barre.querySelector(".vg-prec").onclick = () => aller(i - 1);
+    barre.querySelector(".vg-suiv").onclick = () => aller(i + 1);
+    barre.querySelector(".vg-jouer").onclick = () => basculer();
+    barre.querySelector(".vg-fermer").onclick = fermer;
+  }
+  // une démo à pleine hauteur (main{height:100vh}) se raccourcit de la barre, sinon la barre cache son bas
+  let pleins = [];
+  function marge() {
+    const h = hauteurBarre();
+    document.body.style.paddingBottom = h + 16 + "px";
+    if (!pleins.length)
+      pleins = [...document.querySelectorAll("body > *, body > * > *")]
+        .filter(e => !e.closest(".vg-barre, .vg-anneau") && getComputedStyle(e).position !== "fixed" && Math.abs(e.offsetHeight - window.innerHeight) < 3)
+        .map(e => [e, e.style.height]);
+    pleins.forEach(([e]) => e.style.height = `calc(100vh - ${h}px)`);
+    if (pleins.length) document.body.style.paddingBottom = "";
+  }
+
+  function couper() {
+    clearTimeout(minuteur);
+    if (son) { son.onended = null; son.pause(); son = null; }
+  }
+
+  function dire(e, j) {
+    couper();
+    const suite = () => { if (enCours && j === jeton) minuteur = setTimeout(() => aller(i + 1), 900); };
+    const parTemps = () => { if (enCours && j === jeton) minuteur = setTimeout(() => aller(i + 1), Math.max(4000, e.texte.split(/\s+/).length * 380)); };
+    if (!enCours) return;
+    if (!e.son) return parTemps();
+    son = new Audio(e.son);
+    son.onended = suite;
+    son.play().catch(parTemps);
+  }
+
+  async function aller(k) {
+    if (k < 0 || k >= V.etapes.length) { if (k >= V.etapes.length) { enCours = false; majBoutons(); } return; }
+    const j = ++jeton;
+    couper();
+    // revenir en arrière : on rejoue la démo depuis son départ, sans attendre, jusqu'à l'étape d'avant
+    if (k <= i) {
+      for (const g of V.depart || []) await geste(g, true);
+      for (let n = 0; n < k; n++) for (const g of V.etapes[n].faire || []) await geste(g, true);
+    }
+    i = k;
+    const e = V.etapes[k];
+    barre.querySelector(".vg-ou b").textContent = `${k + 1} / ${V.etapes.length} · ${e.titre}`;
+    barre.querySelector(".vg-texte").textContent = e.texte;
+    barre.querySelector(".vg-jauge i").style.width = (100 * (k + 1) / V.etapes.length) + "%";
+    majBoutons(); marge();
+    for (const g of e.faire || []) { if (j !== jeton) return; await geste(g, false); }
+    zone = e.zone ? $(e.zone) : null;
+    if (zone) amener(zone); else anneau.style.display = "none";
+    await attendre(500);
+    if (j === jeton) dire(e, j);
+  }
+
+  function majBoutons() {
+    barre.querySelector(".vg-prec").disabled = i <= 0;
+    barre.querySelector(".vg-suiv").disabled = i >= V.etapes.length - 1;
+    const b = barre.querySelector(".vg-jouer");
+    b.textContent = enCours ? "❚❚" : "▶";
+    b.title = enCours ? "Pause" : "Lire";
+  }
+  function basculer() {
+    enCours = !enCours;
+    majBoutons();
+    if (enCours) { if (son && !son.ended && son.currentTime > 0) son.play(); else dire(V.etapes[i], jeton); }
+    else { clearTimeout(minuteur); if (son) son.pause(); }
+  }
+
+  // ouverte sur un écran (journee.html?visite#/sinistres), la visite part de l'étape qui ouvre cet écran
+  function debut() {
+    const k = V.etapes.findIndex(e => (e.faire || []).includes("ouvrir " + location.hash));
+    return k < 0 ? 0 : k;
+  }
+
+  async function ouvrir() {
+    lanceur.remove();
+    construire();
+    const k = debut();
+    for (const g of V.depart || []) await geste(g, true);
+    enCours = true;
+    aller(k);
+  }
+  function fermer() {
+    couper(); jeton++; enCours = false;
+    barre.remove(); anneau.remove(); barre = null; zone = null;
+    document.body.style.paddingBottom = "";
+    pleins.forEach(([e, h]) => e.style.height = h); pleins = [];
+    history.replaceState(null, "", location.pathname + location.hash);
+    document.body.appendChild(lanceur);
+  }
+
+  // ---------- l'entrée ----------
+  const lanceur = document.createElement("button");
+  lanceur.className = "vg-lancer";
+  lanceur.innerHTML = `<span class="vg-rond">▶</span>Visite guidée`;
+  lanceur.onclick = ouvrir;
+  // un navigateur piloté (les captures du support, outils/capture_demos.py) ne montre pas le bouton
+  if (!navigator.webdriver) document.body.appendChild(lanceur);
+
+  document.addEventListener("keydown", ev => {
+    if (!barre || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
+    if (ev.key === "ArrowRight") aller(i + 1);
+    else if (ev.key === "ArrowLeft") aller(i - 1);
+    else if (ev.key === " ") { ev.preventDefault(); basculer(); }
+    else if (ev.key === "Escape") fermer();
+  });
+
+  // ?visite : la visite s'ouvre arrêtée sur sa première étape ; le navigateur ne laisse partir la voix qu'après
+  // un clic, donc on attend le premier « Lire ».
+  if (/[?&]visite\b/.test(location.search)) {
+    lanceur.remove();
+    construire();
+    (async () => {
+      const k = debut();
+      for (const g of V.depart || []) await geste(g, true);
+      i = -1; enCours = false;
+      await aller(k);
+      majBoutons();
+    })();
+  }
+})();
+</script>
 </body>
 </html>

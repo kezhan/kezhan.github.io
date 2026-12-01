@@ -132,6 +132,91 @@
   window.addEventListener('resize', function () { poserEchelle(); ajuster(diapos[i]); });
   window.addEventListener('load', function () { poserEchelle(); ajuster(diapos[i]); });
 
+  // 4. la presentation commentee : le son de chaque section, enregistre d'avance (diapos/narration.py),
+  //    fait avancer ses diapositives au rythme de la voix, puis passe a la section suivante, puis au
+  //    module suivant. Une section sans son reste quelques secondes. Un geste au clavier l'arrete.
+  //    L'auteur, 28-11 : « dans html, tu enregistre le son, ok ? ».
+  //    Une diapositive reste au moins SANS_SON_MS a l'ecran, le temps de la lire : quand la voix d'une
+  //    section est plus courte que ses diapositives, les dernieres passent apres elle, en silence (la revue
+  //    du 28-11 mesurait 2,7 s par diapositive dans « modeles »).
+  var bGuide = document.querySelector('.pilote .guide-btn');
+  var son = new Audio();
+  var guide = false, minuteur = null, fin = 0;
+  var SANS_SON_MS = 6000;
+  function groupe(n) {
+    var a = diapos[n].getAttribute('data-ancre'), d = n, f = n;
+    while (d > 0 && diapos[d - 1].getAttribute('data-ancre') === a) { d--; }
+    while (f < diapos.length - 1 && diapos[f + 1].getAttribute('data-ancre') === a) { f++; }
+    return { debut: d, fin: f };
+  }
+  function etatGuide(texte) { if (bGuide) { bGuide.textContent = texte; bGuide.classList.toggle('is-on', guide); } }
+  function arreterGuide() {
+    guide = false; son.pause(); clearTimeout(minuteur); etatGuide('▶ Commentée');
+  }
+  function apres() {
+    if (!guide) { return; }
+    if (fin + 1 < diapos.length) { jouer(fin + 1); }
+    else if (suivante) { location.href = suivante + '?guide=1'; }
+    else { arreterGuide(); }
+  }
+  function jouer(n) {
+    clearTimeout(minuteur);
+    var g = groupe(n), nb = g.fin - g.debut + 1, src = diapos[g.debut].getAttribute('data-son');
+    fin = g.fin;
+    montrer(n);
+    if (!src) {
+      var k = n;
+      (function pas() {
+        minuteur = setTimeout(function () {
+          if (!guide) { return; }
+          if (k < g.fin) { k++; montrer(k); pas(); } else { apres(); }
+        }, SANS_SON_MS);
+      })();
+      return;
+    }
+    // secondes par diapositive : au rythme de la voix, jamais moins que le temps de lecture
+    var pas = 0;
+    function mesurerPas() {
+      if (!pas && son.duration && isFinite(son.duration)) { pas = Math.max(son.duration / nb, SANS_SON_MS / 1000); }
+    }
+    son.onloadedmetadata = mesurerPas;
+    son.ontimeupdate = function () {
+      if (!guide) { return; }
+      mesurerPas();
+      if (!pas) { return; }
+      var k = g.debut + Math.min(nb - 1, Math.floor(son.currentTime / pas));
+      if (k !== i) { montrer(k); }
+    };
+    son.onended = function () {
+      if (!guide) { return; }
+      mesurerPas();
+      // la voix a fini : la diapositive en cours finit son temps, les suivantes gardent chacune le leur
+      var k = i, attente = pas ? ((k - g.debut + 1) * pas - son.duration) * 1000 : 0;
+      (function suite(ms) {
+        minuteur = setTimeout(function () {
+          if (!guide) { return; }
+          if (k < g.fin) { k++; montrer(k); suite(pas * 1000); } else { apres(); }
+        }, Math.max(0, ms));
+      })(attente);
+    };
+    son.src = src;
+    son.play().then(function () { etatGuide('■ Arrêter'); }, function () {
+      // le navigateur attend un geste avant de parler : un clic reprend
+      etatGuide('▶ Continuer');
+      guide = false;
+    });
+  }
+  function lancerGuide() { guide = true; etatGuide('■ Arrêter'); jouer(i); }
+  if (bGuide) {
+    bGuide.addEventListener('click', function () { if (guide) { arreterGuide(); } else { lancerGuide(); } });
+  }
+  [bPrec, bSuiv].forEach(function (b) { if (b) { b.addEventListener('click', function () { if (guide) { arreterGuide(); } }, true); } });
+  document.addEventListener('keydown', function (e) {
+    if (guide && ['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp', 'Home', 'End', ' '].indexOf(e.key) >= 0) {
+      arreterGuide();
+    }
+  }, true);
+
   // le numero dans l'adresse : #d12, ou #fin quand on arrive en marche arriere.
   // Une ancre de section (#embeddings) est acceptee aussi : c'est ce que la
   // page envoie quand on bascule depuis elle, et on ouvre alors la premiere
@@ -150,4 +235,5 @@
   }
   poserEchelle();
   montrer(depart, false);
+  if (/[?&]guide=1/.test(location.search) && bGuide) { lancerGuide(); }
 })();

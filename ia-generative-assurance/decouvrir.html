@@ -160,9 +160,24 @@
     </div>
   </div>
 
+  <!-- Question d'un participant, 1er décembre 2026 : l'entrée a une taille fixe, mais pourquoi limiter la sortie,
+       puisqu'on peut toujours continuer à générer ? -->
+  <div class="callout reveal">
+    <span class="label">Question de la salle : pourquoi limiter ce qu'il écrit ?</span>
+    <p>L'entrée a une taille fixe, c'est la limite du modèle. Mais la sortie ? En principe, la boucle peut toujours ajouter un mot. En pratique, elle s'arrête d'abord toute seule. Le modèle a appris un token spécial, « fin du texte », qu'il tire comme un autre mot quand la réponse lui semble finie, comme se terminent les textes de ses données. La plupart des réponses s'arrêtent ainsi.</p>
+    <p style="margin:0">Le plafond de sortie, fixé par le fournisseur (et par vous dans l'API, <code>max_tokens</code>), est un garde-fou. Chaque mot écrit rejoint le texte relu au tour suivant : la réponse prend sa place dans la même fenêtre que la question, l'entrée et la sortie se partagent la limite. Chaque mot écrit coûte aussi un passage complet dans le modèle, l'un après l'autre, alors que la question se lit d'un seul passage : c'est pour cela que les tokens de sortie se facturent plus cher. Sans plafond, un modèle qui boucle sur la même phrase tournerait, et facturerait, sans fin.</p>
+  </div>
+
+  <!-- Kezhan, 01-12 : « notion de tokens cachés, tu peux caser quelque part aussi » -->
+  <div class="callout warn reveal">
+    <span class="label">Les tokens cachés</span>
+    <p>Ce que vous lisez n'est pas tout ce que le modèle traite. En sortie, un modèle qui raisonne écrit d'abord un brouillon, ses <strong>tokens de raisonnement</strong>. Ils se facturent comme des tokens de sortie et comptent dans le plafond, mais l'interface n'en montre souvent qu'un résumé, ou rien. Une réponse de trois lignes peut en coûter des milliers. Le modèle local du formateur, lui, les affiche : c'est la longue réflexion qui précède même un simple « bonjour ».</p>
+    <p style="margin:0">En entrée, même chose : la consigne système de l'éditeur, l'historique de la conversation renvoyé à chaque tour, les documents et résultats de recherche qu'un outil ajoute. Vous ne les avez pas écrits, mais ils occupent la fenêtre, et en API ils sont facturés.</p>
+  </div>
+
   <div class="try">
     <span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg> À tester maintenant</span>
-    <p><strong>Quelques expériences de deux minutes</strong>, dans n'importe quel chatbot, pour sentir le moteur nu. Faites chaque test avant de déplier la réponse.</p>
+    <p><strong>Quelques expériences de deux minutes</strong>, dans n'importe quel chatbot, pour sentir le moteur nu. Faites chaque test<span class="ecran"> avant de déplier la réponse</span>.</p>
     <ol class="steps">
       <li><strong>Le nombre aléatoire.</strong><p>Demandez « donne-moi un nombre entre 1 et 10 ». Recommencez dans une nouvelle conversation, cinq ou six fois. Quel nombre sort le plus souvent ? Puis la même chose entre 0 et 30. Enfin, demandez « tire un nombre entre 1 et 10 avec Python » et recommencez.</p>
         <details class="answer"><summary>Voir la réponse</summary>
@@ -171,7 +186,7 @@
           <p>Ce soir, posez la question au chatbot lui-même : « pendant la formation, tout le monde a obtenu 7 à “donne un nombre aléatoire”, pourquoi ? ». Sur un sujet aussi documenté, sa réponse est fiable, et elle vaut une lecture.</p>
         </details>
       </li>
-      <li><strong>La Ligue des champions : il comprend, mais c'est statistique.</strong><p>Demandez « quelle équipe a gagné la Ligue des champions ? », sans préciser le sport. Avant de déplier : pourquoi répond-il ce qu'il répond ?</p>
+      <li><strong>La Ligue des champions : il comprend, mais c'est statistique.</strong><p>Demandez « quelle équipe a gagné la Ligue des champions ? », sans préciser le sport. <span class="ecran">Avant de déplier : pourquoi</span><span class="papier">Pourquoi</span> répond-il ce qu'il répond ?</p>
         <details class="answer"><summary>Voir la réponse</summary>
           <p>Il répond football. Personne ne lui a dit « foot », et la Ligue des champions de handball existe aussi. Il a compris comme la plupart des gens l'auraient compris. On pourrait dire qu'il est intelligent. En réalité, il ne comprend pas le terme au sens littéral : il le comprend par rapport à un contexte, et dans ses données d'entraînement, « Ligue des champions » veut dire football la plupart du temps. Ce n'est pas du raisonnement, c'est statistique. Même mécanisme que le 7 du test précédent : il ne comprend pas le sens des mots, il restitue une fréquence.</p>
           <p>Maintenant, imaginez un professionnel du handball, dont toutes les conversations tournent autour du hand. L'idéal serait qu'à la même question, on lui donne l'équipe de hand. C'est faisable, et c'est ce que ChatGPT et Claude commencent à faire avec la mémoire et le contexte : on ne répond plus avec le modèle nu, on récupère d'abord ce qu'on sait de vous. Le modèle est basique ; toute la valeur est dans le contexte autour, et ce contexte, c'est de l'ingénierie classique, pas de l'IA. Dans une compagnie d'assurance, chaque mot a son sens à vous, une prime, une police, une franchise, un CRM : c'est le dictionnaire métier (module 02) et le contexte du prompt (section 6).</p>
@@ -202,10 +217,8 @@
   <div class="section-head reveal">
     <div class="eyebrow">2 · Les outils</div>
     <div class="h-ico"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l7-7"/><path d="M14 4l6 6-3 3-6-6z"/><path d="M10 10l-2 2 4 4 2-2"/></svg></div><h2>Les outils rendent le moteur utile</h2></div>
-    <p class="lede">Depuis 2023, le chatbot n'est plus seulement le moteur. Il détecte votre intention et route vers un outil : recherche sur le web, exécution de code Python, lecture de vos fichiers. C'est là que la plupart des usages quotidiens prennent leur valeur.</p>
+    <p class="lede">Depuis 2023, le chatbot n'est plus seulement le moteur. Il détecte votre intention et route vers un outil. Les plus classiques : la recherche sur le web, l'exécution de code Python pour les petits calculs, la lecture des fichiers que vous lui donnez. Sans eux, un chatbot ne fonctionne pas correctement. C'est là que la plupart des usages quotidiens prennent leur valeur. Suivons une demande du début à la fin, avec deux contrats en pièce jointe. Le dessin avance d'un temps à chaque étape.</p>
   </div>
-
-  <p>Suivons une demande du début à la fin, avec deux contrats en pièce jointe. Le dessin avance d'un temps à chaque étape.</p>
 
   <div class="scrolly reveal" data-step="1">
     <div class="scrolly-figure">
@@ -339,7 +352,7 @@
   </div>
 
   <h3 style="margin:34px 0 14px">L'expérience qui révèle tout : combien de « r » dans strawberry ?</h3>
-  <p style="margin:0 0 12px">Posez la question telle quelle à un chatbot. Puis recommencez en ajoutant « utilise Python pour compter ». Dépliez ensuite.</p>
+  <p style="margin:0 0 12px">Posez la question telle quelle à un chatbot. Puis recommencez en ajoutant « utilise Python pour compter ».<span class="ecran"> Dépliez ensuite.</span></p>
   <details class="answer"><summary>Voir la réponse</summary>
     <div class="ba">
     <div class="before">
@@ -381,6 +394,17 @@
       <p>Sans outil, le moteur ne peut pas savoir : ses connaissances s'arrêtent à une date, celle de la fin de son entraînement. Un bon chatbot le dit ; un moins bon répond avec la dernière saison qu'il connaît, au présent, comme si c'était cette année. Avec la recherche web, il lit une page récente et répond avec la source. Même mécanisme que pour Python : il n'a pas appris la réponse, il a appris à aller la chercher. Réentraîner un modèle coûte des millions, on ne le refait pas pour un résultat de match.</p>
     </details>
   </div>
+
+  <!-- Kezhan, 01-12, en formation : « J'ai mis 3, mais non, après, il ne faut pas mettre 3 là. En fait, les outils [...]
+       il y en a plein [...] des connecteurs aussi [...] le plus classique. Sans ça, ça va être compliqué d'avoir un
+       chatbot qui fonctionne correctement [...] Claude Design, comme même Claude Finance, je crois que ça existe, Claude
+       Docs pour créer des documents comme Word, comme PDF [...] Design, c'est plutôt générer HTML ». Vérifié le 01-12 :
+       Claude Design (Anthropic Labs, avril 2026) et Claude for Financial Services (juillet 2025) ; « Claude Docs » et
+       « Slides » non confirmés, d'où la formulation générique. -->
+  <div class="callout reveal">
+    <span class="label">Et bien d'autres outils</span>
+    <p style="margin:0">Ceux-là sont les plus courants, pas les seuls. S'y ajoutent les <strong>connecteurs</strong> vers vos applications (messagerie, agenda, documents partagés) et des outils pour <strong>créer</strong> : un document Word ou PDF, un tableau, une présentation, une page. Chez Anthropic, Claude Design (2026) produit maquettes, prototypes et diapositives, et une offre dédiée à la finance (2025) ajoute des connecteurs de données de marché et un complément Excel.</p>
+  </div>
 </section>
 
 <!-- ===================== 3. MODALITÉS ===================== -->
@@ -388,27 +412,34 @@
   <div class="section-head reveal">
     <div class="eyebrow">3 · Les modalités</div>
     <div class="h-ico"><div class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h2>Le chatbot voit, dessine et parle</h2></div>
-    <p class="lede">Le texte n'est plus la seule porte d'entrée. Trois capacités se sont ajoutées au moteur, et deux d'entre elles vont par paire.</p>
+    <!-- Kezhan, 01-12, en formation : « il y a le texte [...] vision, l'analyse de l'image, et la voix. Donc, il y a une
+         petite erreur là, image et vision, c'est la même chose [...] à ne pas confondre avec la transcription [...] des
+         modèles [...] classiques [...] la transcription n'est pas comptée dans l'utilisation de tokens. Sauf le mode [...]
+         qui permet de répondre directement en analysant la voix sans passer par le texte [...] imiter une voix robotique
+         [...] même un animal [...] parfois ils reviennent [...] un peu en arrière [...] c'est aussi la génération de
+         vidéos. » Son avis sur la stratégie d'OpenAI (la vidéo) et d'Anthropic (Claude Code), et sur leur valorisation,
+         n'est pas repris (tri). -->
+    <p class="lede">Le texte n'est plus la seule porte d'entrée. S'y ajoutent la vision, la voix, et la vidéo en génération.</p>
   </div>
 
   <div class="grid grid-3">
     <div class="card accent">
       <div class="tag">Vision</div>
-      <h3>Lire une image</h3>
-      <p>Photo d'un sinistre, constat manuscrit, facture scannée, capture d'écran : le modèle décrit, extrait, compare. Le moteur et la vision sont un seul modèle (« multimodal »).</p>
-      <p style="font-size:.9rem;color:var(--ink-mute);margin:0">À tester : photographiez un ticket de caisse et demandez le total TTC et la date.</p>
-    </div>
-    <div class="card accent">
-      <div class="tag">Image</div>
-      <h3>Générer une image</h3>
-      <p>Décrire une scène, retoucher (« ajoute une cravate sans changer le visage »), décliner en variantes. La génération et la lecture convergent : on part d'une image existante et on la modifie en mots.</p>
+      <h3>Lire et générer une image</h3>
+      <p>Photo d'un sinistre, constat manuscrit, facture scannée : le modèle décrit, extrait, compare. Le même modèle (« multimodal ») génère et retouche aussi (« ajoute une cravate sans changer le visage ») : image et vision, c'est une seule modalité.</p>
       <p style="font-size:.9rem;color:var(--ink-mute);margin:0">Le revers : les faux documents deviennent bon marché. On y revient au module 04, avec la fraude documentaire.</p>
     </div>
     <div class="card accent">
       <div class="tag">Voix</div>
       <h3>Parler et écouter</h3>
-      <p>Le mode vocal n'est plus « dictée puis synthèse ». Les modèles récents traitent la voix directement, en entrée comme en sortie : l'intonation, l'hésitation, une forme d'émotion passent dans les deux sens.</p>
-      <p style="font-size:.9rem;color:var(--ink-mute);margin:0">Domaine encore en mouvement : les résultats varient beaucoup d'un outil à l'autre.</p>
+      <p>À ne pas confondre avec la dictée : la transcription passe par un modèle classique, à part, et seul le texte obtenu entre dans le chatbot. Le mode vocal, lui, traite la voix directement, en entrée comme en sortie, sans passer par le texte : l'intonation passe, et il peut prendre une voix de robot ou imiter un bruit.</p>
+      <p style="font-size:.9rem;color:var(--ink-mute);margin:0">Domaine encore en mouvement : les résultats varient d'un outil à l'autre, et les éditeurs reviennent parfois en arrière.</p>
+    </div>
+    <div class="card accent">
+      <div class="tag">Vidéo</div>
+      <h3>Générer une vidéo</h3>
+      <p>Une suite d'images, générée à partir d'une description : Sora chez OpenAI, Veo chez Google. Spectaculaire, et très coûteux en calcul.</p>
+      <p style="font-size:.9rem;color:var(--ink-mute);margin:0">Même revers que l'image : une fausse vidéo ne coûte presque plus rien.</p>
     </div>
   </div>
 
@@ -478,16 +509,16 @@
 <section id="panorama" class="band">
   <div class="section-head reveal">
     <div class="eyebrow">5 · Le panorama</div>
-    <div class="h-ico"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><h2>Quel chatbot ? Quatre généralistes, des spécialisés</h2></div>
+    <div class="h-ico"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><h2>Quel chatbot ? Des généralistes, des spécialisés</h2></div>
     <p class="lede">Le chatbot est démonté pièce par pièce ; reste à en choisir un pour s'exercer. Les écarts de performance se réduisent d'un modèle à l'autre. Le choix se fait de plus en plus sur l'écosystème dans lequel le chatbot s'intègre, et sur la souveraineté des données.</p>
   </div>
 
   <div class="demo-embed demo-shot reveal">
-    <div class="demo-head"><span><b>Vingt outils, filtrés et comparés</b><span class="ecran"> · choisissez une famille, puis deux ou trois cartes à mettre côte à côte</span></span><a href="demos/panorama_chatbots.html" target="_blank" rel="noopener">Ouvrir en plein écran</a></div>
+    <div class="demo-head"><span><b>Les outils, filtrés et comparés</b><span class="ecran"> · choisissez une famille, puis deux ou trois cartes à mettre côte à côte</span></span><a href="demos/panorama_chatbots.html" target="_blank" rel="noopener">Ouvrir en plein écran</a></div>
     <div class="demo-steps">
       <figure>
-        <a href="demos/panorama_chatbots.html" target="_blank" rel="noopener"><img src="assets/captures/demo_panorama_chatbots_1.png" width="1640" height="1120" alt="Vingt outils, filtrables par famille et par origine" loading="lazy"></a>
-        <figcaption><b>1</b> Vingt outils, filtrables par famille et par origine</figcaption>
+        <a href="demos/panorama_chatbots.html" target="_blank" rel="noopener"><img src="assets/captures/demo_panorama_chatbots_1.png" width="1640" height="1120" alt="Les outils, filtrables par famille et par origine" loading="lazy"></a>
+        <figcaption><b>1</b> Les outils, filtrables par famille et par origine</figcaption>
       </figure>
       <figure>
         <a href="demos/panorama_chatbots.html" target="_blank" rel="noopener"><img src="assets/captures/demo_panorama_chatbots_2.png" width="1640" height="1120" alt="Deux ou trois outils mis côte à côte" loading="lazy"></a>
@@ -496,7 +527,7 @@
     </div>
     <a class="demo-cta" href="demos/panorama_chatbots.html" target="_blank" rel="noopener">Ouvrir la démonstration <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     <div class="print-note">
-      <p style="margin:0 0 14px">Le comparateur du site couvre vingt outils, avec filtres par famille et par origine, et une vue de comparaison. Voici les quatre généralistes que tout le monde croise ; les autres familles suivent dans le tableau ci-dessous.</p>
+      <p style="margin:0 0 14px">Le comparateur du site couvre les outils du moment, avec filtres par famille et par origine, et une vue de comparaison. Voici les généralistes que tout le monde croise ; les autres familles suivent dans le tableau.</p>
       <div class="grid grid-2">
         <div class="tool"><div class="dot" style="background:#BA1C3A">G</div><div><h4>ChatGPT · OpenAI</h4><p>Le pionnier grand public. Écosystème le plus riche : GPTs, plugins, API, outils intégrés.</p><span class="meta">Polyvalent · le point de départ le plus courant</span></div></div>
         <div class="tool"><div class="dot" style="background:#1F6F6B">C</div><div><h4>Claude · Anthropic</h4><p>Longs documents, rédaction nuancée, grande fenêtre de contexte. Le plus utilisé en entreprise pour le code.</p><span class="meta">Documents longs · développement</span></div></div>
@@ -506,10 +537,29 @@
     </div>
   </div>
 
+  <!-- L'auteur, 01-12, pendant la formation : « tout le business model des chatbots [...] On a deux façons d'utiliser.
+       Soit c'est les chatbots sur le web [...] via le forfait, donc le nombre de tokens n'est pas décompté [...]
+       presque toujours, il y a l'utilisation via une API [...] très souvent on paye par token », « Copilot, en fait,
+       ce n'est qu'un squelette qui permet d'utiliser l'API des modèles qui existent sur Azure », « on pourrait penser
+       que on triche en mettant automatiquement une réponse et on récupère automatiquement [...] les gens ne veulent
+       pas ». Son exemple chiffré « chez Anthropic » était coupé : ticket 067. -->
+  <!-- L'auteur, 01-12, suite : « il y a deux usages effectivement distincts. C'est vraiment l'usage assistant IA qui nous
+       aide dans un travail ponctuel [...] Et de l'autre côté, c'est l'intégration de l'IA dans un processus métier [...]
+       si on reçoit automatiquement des millions de demandes par an [...] on ne va pas évidemment, chatter [...] il n'y a
+       pas d'abonnement parce que l'abonnement, c'est pour les gens qui utilisent dans un chatbot web [...] dans
+       l'assistant maintenant chatbot, les gens ont le choix et les gens choisissent d'utiliser l'API aussi pour une
+       question, de garder les données. » Le passage sur « triché » n'est pas repris, à sa demande. -->
   <div class="callout reveal">
-    <span class="label">Deux façons de payer, à ne pas confondre</span>
-    <p>L'<strong>abonnement</strong> (une vingtaine d'euros par mois et par personne) donne accès au chatbot et à ses outils. C'est le bon choix pour l'assistant du quotidien : forfaitaire, prévisible, aucun développement.</p>
-    <p style="margin:0">L'<strong>API</strong> se paie au volume de texte traité, et sert quand un programme appelle le modèle : une extraction sur dix mille documents, un tri de mails automatique. Comparer les deux tarifs n'a pas de sens, ils ne répondent pas au même besoin. Les conditions de confidentialité diffèrent aussi, à vérifier avant de coller quoi que ce soit.</p>
+    <span class="label">Deux usages, deux modèles économiques</span>
+    <p>L'<strong>assistant</strong>, pour un travail ponctuel : vous ouvrez le chatbot sur le web et vous lui parlez. Il se paie à l'<strong>abonnement</strong>, au forfait (une vingtaine d'euros par mois et par personne) : les tokens ne sont pas décomptés un à un, seulement plafonnés. L'éditeur veut que vous veniez sur son interface ; c'est prévisible, sans développement.</p>
+    <p>L'<strong>intégration dans un processus métier</strong> : des millions de demandes par an, chacune à analyser. Là, personne ne chatte. Un programme envoie le texte et récupère la réponse, pour une extraction sur dix mille documents ou un tri de mails automatique. Pas d'abonnement : l'<strong>API</strong>, que presque tous les éditeurs proposent, payée au token, en entrée et en sortie. Pour un usage intensif, c'est bien plus cher que le forfait.</p>
+    <p style="margin:0">Même pour l'assistant, certains choisissent l'API, pour garder la main sur leurs données : par défaut, ce qui passe par les API payantes des grands éditeurs ne sert pas à entraîner leurs modèles, alors que les offres grand public peuvent s'en servir selon les réglages. À vérifier avant de coller quoi que ce soit.</p>
+  </div>
+
+  <!-- Kezhan, 01-12, sur la carte « Automatiser le chatbot, c'est tricher » : « attention tu n'a pas besoin de dire ça ». Retirée. -->
+  <div class="card flat reveal">
+    <h4>Copilot n'est pas un modèle</h4>
+    <p style="font-size:.93rem;margin:0">C'est une interface intégrée à Office, posée sur des modèles hébergés par Azure (ceux d'OpenAI, entre autres). Pour appeler un modèle depuis un programme, on ne passe pas par Copilot : on passe par Azure, avec sa tarification au token.</p>
   </div>
 
   <div class="table-wrap">
@@ -585,14 +635,14 @@
   </div>
 
   <h3 style="margin:36px 0 10px">Un peu suffit à changer beaucoup</h3>
-  <p>Deux demandes, la même à cinq mots près. Un cas de la vie courante, vu du client.</p>
+  <p>Deux demandes, la même à six mots près. Un cas de la vie courante, vu du client.</p>
   <div class="grid grid-2">
     <div class="card">
       <h4>La demande</h4>
       <div class="prompt">Écris un message à Deliveroo, j'ai pas reçu ma commande.</div>
     </div>
     <div class="card">
-      <h4>La même, plus cinq mots</h4>
+      <h4>La même, plus six mots</h4>
       <div class="prompt">Écris un message à Deliveroo, j'ai pas reçu ma commande. <strong>Comme si tu étais un avocat.</strong></div>
     </div>
   </div>
@@ -602,7 +652,7 @@
     <p>Lancez les deux, l'une après l'autre, et comparez ce qui revient.</p>
     <details class="answer"><summary>Ce qu'on observe en général</summary>
       <p>Le premier message est court et poli, il pourrait être écrit par n'importe qui. Le second change de registre : il se structure, prend le ton d'une mise en demeure, et renvoie au droit applicable.</p>
-      <p>Aucun fait n'a été ajouté, aucune consigne de format, aucune longueur imposée. Cinq mots ont déplacé le ton, le vocabulaire et la structure. C'est le geste le moins cher du prompting : dire d'où l'on parle.</p>
+      <p>Aucun fait n'a été ajouté, aucune consigne de format, aucune longueur imposée. Six mots ont déplacé le ton, le vocabulaire et la structure. C'est le geste le moins cher du prompting : dire d'où l'on parle.</p>
     </details>
   </div>
 
@@ -630,6 +680,90 @@
     <details class="answer"><summary>Ce qu'on observe en général</summary>
       <p>La première version est un courrier passe-partout : elle s'excuse, ne dit rien du dossier, et ne répond pas à la contestation. La deuxième explique la vétusté, renvoie à la clause, et garde le client de onze ans dans le ton. La troisième est souvent la meilleure : le prompt écrit par le modèle pense à ce que vous aviez oublié, le délai de réponse réglementaire, le rappel des voies de recours, la proposition d'un second passage de l'expert, et vos corrections lui rendent votre pratique. Le gain ne vient pas d'un meilleur modèle, il vient du contexte que vous lui donnez.</p>
     </details>
+  </div>
+
+  <!-- Kezhan, 01-12, en formation, sur l'analyse d'un code R d'un participant : « Schéma de données, ontologie [...]
+       le dictionnaire, donner le sens des différentes variables [...] tout ça, c'est des mots-clés, il suffit de le dire
+       [...] l'IA est bien sûr capable de deviner déjà plein de concepts. Cette histoire d'ontologie, si vous ne le dites
+       pas, potentiellement, il va vous ressortir. Mais [...] si vous le connaissez, vaut mieux le dire [...] Il n'y a pas
+       d'ambiguïté [...] préciser le résultat en 2D, en 3D [...] l'utilisation [...] construire tout de suite des
+       requêtes [...] je ne suis pas sûr du tout [...] qu'un petit modèle OLAMA soit capable de faire tout ça [...] avec
+       Fable 5.2, avec un niveau de réflexion qui est assez élevé [...] À vous de tester [...] n'abandonnez pas tout de
+       suite [...] travailler avec l'IA, c'est aussi un processus [...] si vous connaissez le principe sous-jacent du
+       fonctionnement, eh ben ça va vous permettre de mieux travailler. » -->
+  <h3 style="margin:36px 0 10px">Les mots-clés techniques : un outil de données en une demande</h3>
+  <p>Un code R produit un fichier, et vous voulez un outil pour l'interroger. Deux façons de le demander.</p>
+  <div class="grid grid-2">
+    <div class="card">
+      <h4>Sans les mots</h4>
+      <div class="prompt">Voici un exemple de fichier. Construis-moi un outil qui me permet de faire plein de requêtes.</div>
+    </div>
+    <div class="card">
+      <h4>Avec les mots</h4>
+      <div class="prompt">Voici le code R qui produit ce fichier. Décris le <strong>schéma de données</strong>, écris le <strong>dictionnaire</strong> qui donne le sens de chaque variable, et construis l'<strong>ontologie</strong> qui relie les concepts. Montre-la en <strong>graphique 3D</strong>. Le but : <strong>construire tout de suite des requêtes</strong>.</div>
+    </div>
+  </div>
+  <div class="callout reveal">
+    <span class="label">Dire le mot, c'est fait</span>
+    <p>L'IA devine déjà beaucoup : sans le mot « ontologie », elle peut y venir seule. Si vous le connaissez, dites-le, et il n'y a plus d'ambiguïté. Le résultat attendu (un graphique, en 2D ou en 3D) et l'usage (des requêtes) lui donnent l'objectif.</p>
+    <p style="margin:0">Sans ces mots, tout dépend du modèle. Un petit modèle local n'y arrivera sans doute pas ; un grand modèle avec un niveau de réflexion élevé, selon le formateur, probablement. À tester, sans abandonner au premier résultat moyen : travailler avec l'IA est un processus. Et quand ça ne marche pas, le fonctionnement vu au module 02 dit pourquoi.</p>
+  </div>
+
+  <!-- Kezhan, suite : « L'ontologie, dans un premier temps, je pense que c'est déjà pour les humains [...] voir la
+       relation entre les données [...] un dictionnaire de données. C'est pour la data gouvernance [...] l'utilisation de
+       l'ontologie dans le chatbot, ça, du coup, c'est un outil pour l'IA [...] fuite dans l'ontologie pourrait être
+       associée aux dégâts des eaux [...] on va détecter les mots-clés de manière même déterministe [...] l'ontologie dit
+       voilà tout ce qu'il faut faire, et donc c'est l'expert qui doit aussi documenter [...] recherche, plafond [...]
+       exclusion [...] associé à des documents de CG [...] permet au chatbot d'avoir un contexte plus pertinent [...] au
+       final, on s'en fiche de ce mot ontologie [...] c'est ça la démarche la plus naturelle [...] si vous prononcez ce
+       mot ontologie, ça vous évite de décrire tout ce que je viens de décrire [...] ça ne veut pas dire que vous
+       économisez beaucoup de tokens [...] la réflexion que Olama a menée [...] je lui ai dit juste bonjour, il a dû
+       beaucoup chercher. » -->
+  <h3 style="margin:36px 0 10px">L'ontologie : pour les humains, puis pour l'IA</h3>
+  <div class="grid grid-2 reveal">
+    <div class="card">
+      <h4>Pour les humains</h4>
+      <p style="font-size:.93rem">Les concepts du métier et leurs liens, posés une fois : quelle donnée parle de quoi, et comment elles se relient. C'est un dictionnaire de données qui montre les relations, la base de la gouvernance des données.</p>
+      <p style="font-size:.93rem;margin:0">Et c'est l'expert métier qui le documente.</p>
+    </div>
+    <div class="card">
+      <h4>Pour l'IA, dans un chatbot</h4>
+      <ol class="steps">
+        <li><strong>« J'ai une fuite chez moi. »</strong><p>Le mot « fuite » est repéré, au besoin par une simple règle.</p></li>
+        <li><strong>L'ontologie le relie à la garantie dégât des eaux.</strong><p>Et la garantie déroule le reste : recherche de fuite, plafond, exclusions, les passages des conditions générales.</p></li>
+        <li><strong>Le chatbot répond avec ce contexte.</strong><p>Plus pertinent, donc une meilleure réponse.</p></li>
+      </ol>
+    </div>
+  </div>
+  <div class="callout reveal">
+    <span class="label">Le mot résume la démarche</span>
+    <p style="margin:0">Relier les concepts entre eux, c'est la démarche la plus naturelle ; on l'appelle ontologie. Dire le mot évite de tout décrire : « fais-moi l'ontologie de ce code R » tient en quelques tokens. La demande est courte, la réponse pas forcément moins chère : un modèle qui raisonne peut chercher longtemps, même sur un simple « bonjour ».</p>
+  </div>
+
+  <!-- Kezhan, suite : « face à de nouveaux outils, à des notions qu'on ne maîtrise pas forcément. Il vaut mieux, à mon
+       sens, ne pas dire même à l'IA de dire est-ce que je peux utiliser cette technique? Ça peut embrouiller un peu les
+       pistes [...] Il vaut mieux décrire parfaitement bien ce qu'on veut faire pour que l'IA puisse mieux vous aider,
+       pour que, en l'occurrence, moi, je puisse vous aider aussi [...] c'est vraiment l'importance de l'expertise
+       métier, c'est qu'est-ce que vous voulez faire [...] l'utilisation des mots-clés peuvent aider, peuvent accélérer,
+       bah ça, c'est parce que vous savez que les mots-clés sont pertinents. Parce que si les mots-clés sont pas
+       pertinents, et bah ça va embrouiller les pistes [...] vous n'allez pas dire merci de tenter d'utiliser du RAG pour
+       ce problème que j'ai. Ce serait pas pertinent. » -->
+  <h3 style="margin:36px 0 10px">Décrire le besoin, pas la technique</h3>
+  <div class="grid grid-2 reveal">
+    <div class="card">
+      <h4>À éviter</h4>
+      <div class="prompt">Merci de tenter d'utiliser du RAG pour ce problème.</div>
+      <p style="font-size:.93rem;margin:10px 0 0">Une technique qu'on ne maîtrise pas encore, imposée ou proposée en question (« est-ce que je peux utiliser ça ? »), brouille les pistes.</p>
+    </div>
+    <div class="card">
+      <h4>Mieux</h4>
+      <div class="prompt">Je reçois chaque jour des mails de clients : changements d'adresse, attestations, déclarations de sinistre. Je veux savoir combien il y en a de chaque type et, pour un sinistre, retrouver le dossier.</div>
+      <p style="font-size:.93rem;margin:10px 0 0">Ce que vous voulez faire, décrit précisément. La technique, c'est à l'IA de la proposer.</p>
+    </div>
+  </div>
+  <div class="callout reveal">
+    <span class="label">Le mot aide quand on sait qu'il est pertinent</span>
+    <p style="margin:0">Les mots-clés accélèrent parce que vous savez qu'ils conviennent ; un mot qui ne convient pas égare l'IA. Le plus important reste l'expertise métier : ce que vous voulez faire. La même description sert à l'IA, et à l'expert qui vous aide.</p>
   </div>
 </section>
 
@@ -666,7 +800,7 @@
 </section>
 
 <!-- ===================== À RETENIR ===================== -->
-<div class="exo-mark"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg>Exercices · on reprend les blocs « À vous » du module</span></div>
+<div class="exo-mark"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg>Exercices · on reprend les tests et les exercices du module</span></div>
 <section id="retenir" class="band alt reveal" style="border-radius:var(--radius);padding:44px 32px">
   <div class="eyebrow">À retenir du module 01</div>
   <h2 style="margin-bottom:22px">Le chatbot, pièce par pièce</h2>
