@@ -156,6 +156,14 @@
     </div>
   </div>
 
+  <!-- Question d'un participant, 1er décembre 2026 : l'entrée a une taille fixe, mais pourquoi limiter la sortie,
+       puisqu'on peut toujours continuer à générer ? -->
+  <div class="callout reveal">
+    <span class="label">Question de la salle : pourquoi limiter ce qu'il écrit ?</span>
+    <p>L'entrée a une taille fixe, c'est la limite du modèle. Mais la sortie ? En principe, la boucle peut toujours ajouter un mot. En pratique, elle s'arrête d'abord toute seule. Le modèle a appris un token spécial, « fin du texte », qu'il tire comme un autre mot quand la réponse lui semble finie, comme se terminent les textes de ses données. La plupart des réponses s'arrêtent ainsi.</p>
+    <p style="margin:0">Le plafond de sortie, fixé par le fournisseur (et par vous dans l'API, <code>max_tokens</code>), est un garde-fou. Chaque mot écrit rejoint le texte relu au tour suivant : la réponse prend sa place dans la même fenêtre que la question, l'entrée et la sortie se partagent la limite. Chaque mot écrit coûte aussi un passage complet dans le modèle, l'un après l'autre, alors que la question se lit d'un seul passage : c'est pour cela que les tokens de sortie se facturent plus cher. Sans plafond, un modèle qui boucle sur la même phrase tournerait, et facturerait, sans fin.</p>
+  </div>
+
   <div class="try">
     <span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg> À tester maintenant</span>
     <p><strong>Quelques expériences de deux minutes</strong>, dans n'importe quel chatbot, pour sentir le moteur nu. Faites chaque test<span class="ecran"> avant de déplier la réponse</span>.</p>
