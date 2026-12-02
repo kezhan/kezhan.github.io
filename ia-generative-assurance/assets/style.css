@@ -773,3 +773,11 @@ ul.clean li::before { content: "\203A"; position: absolute; left: 4px; top: -1px
 .bio-parcours i { display: block; font-style: normal; color: var(--ink); font-size: .92rem; }
 .bio-parcours small { display: block; color: var(--ink-mute); font-size: .82rem; margin-top: 2px; }
 @media (max-width: 760px) { .bio-grille { grid-template-columns: 1fr; } }
+/* En impression, la page est plus etroite que 760 px : la bio passait sur une colonne, deux fois plus haute, et se
+   coupait entre deux pages. Kezhan, 02-12, sur le PDF : « mini bio sur deux pages, c'est n'importe quoi ». Deux
+   colonnes gardees, et le bloc entier sur une page. */
+@media print {
+  .bio-grille { grid-template-columns: 1fr 1.15fr; gap: 22px; }
+  .bio-parcours li { grid-template-columns: 86px 1fr; padding-bottom: 10px; }
+  section.bio { break-inside: avoid; page-break-inside: avoid; }
+}
