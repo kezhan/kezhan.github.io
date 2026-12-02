@@ -132,6 +132,9 @@
       <button type="button" id="gen-reset">Recommencer</button>
       <span class="hint" id="gen-hint">Cliquez : le mot choisi rejoint le texte, le moteur relit tout et anticipe le suivant.</span>
     </div>
+    <!-- Kezhan, 02-12, sur ce schéma dans le PDF : « pour ça, faut la demo, !! qui est interactif ». Sur papier les
+         boutons disparaissent : le lien mène à la version qui tourne. -->
+    <p class="papier-bloc">La version interactive, tour par tour : <a href="https://kezhan.github.io/demystifier-ia-generative/modele.html#fig-generation">kezhan.github.io/demystifier-ia-generative/modele.html</a></p>
     <figcaption>Le moteur ne répond pas d'un bloc. À chaque tour il relit tout le texte, le vôtre et ce qu'il a déjà écrit, anticipe le mot le plus probable, l'ajoute, et repart du début. Il ne fait rien d'autre : une réponse de cent mots, c'est cent tours.</figcaption>
   </figure>
 
@@ -162,6 +165,13 @@
     <span class="label">Question de la salle : pourquoi limiter ce qu'il écrit ?</span>
     <p>L'entrée a une taille fixe, c'est la limite du modèle. Mais la sortie ? En principe, la boucle peut toujours ajouter un mot. En pratique, elle s'arrête d'abord toute seule. Le modèle a appris un token spécial, « fin du texte », qu'il tire comme un autre mot quand la réponse lui semble finie, comme se terminent les textes de ses données. La plupart des réponses s'arrêtent ainsi.</p>
     <p style="margin:0">Le plafond de sortie, fixé par le fournisseur (et par vous dans l'API, <code>max_tokens</code>), est un garde-fou. Chaque mot écrit rejoint le texte relu au tour suivant : la réponse prend sa place dans la même fenêtre que la question, l'entrée et la sortie se partagent la limite. Chaque mot écrit coûte aussi un passage complet dans le modèle, l'un après l'autre, alors que la question se lit d'un seul passage : c'est pour cela que les tokens de sortie se facturent plus cher. Sans plafond, un modèle qui boucle sur la même phrase tournerait, et facturerait, sans fin.</p>
+  </div>
+
+  <!-- Kezhan, 01-12 : « notion de tokens cachés, tu peux caser quelque part aussi » -->
+  <div class="callout warn reveal">
+    <span class="label">Les tokens cachés</span>
+    <p>Ce que vous lisez n'est pas tout ce que le modèle traite. En sortie, un modèle qui raisonne écrit d'abord un brouillon, ses <strong>tokens de raisonnement</strong>. Ils se facturent comme des tokens de sortie et comptent dans le plafond, mais l'interface n'en montre souvent qu'un résumé, ou rien. Une réponse de trois lignes peut en coûter des milliers. Le modèle local du formateur, lui, les affiche : c'est la longue réflexion qui précède même un simple « bonjour ».</p>
+    <p style="margin:0">En entrée, même chose : la consigne système de l'éditeur, l'historique de la conversation renvoyé à chaque tour, les documents et résultats de recherche qu'un outil ajoute. Vous ne les avez pas écrits, mais ils occupent la fenêtre, et en API ils sont facturés.</p>
   </div>
 
   <div class="try">
@@ -355,21 +365,23 @@
        ce n'est qu'un squelette qui permet d'utiliser l'API des modèles qui existent sur Azure », « on pourrait penser
        que on triche en mettant automatiquement une réponse et on récupère automatiquement [...] les gens ne veulent
        pas ». Son exemple chiffré « chez Anthropic » était coupé : ticket 067. -->
+  <!-- L'auteur, 01-12, suite : « il y a deux usages effectivement distincts. C'est vraiment l'usage assistant IA qui nous
+       aide dans un travail ponctuel [...] Et de l'autre côté, c'est l'intégration de l'IA dans un processus métier [...]
+       si on reçoit automatiquement des millions de demandes par an [...] on ne va pas évidemment, chatter [...] il n'y a
+       pas d'abonnement parce que l'abonnement, c'est pour les gens qui utilisent dans un chatbot web [...] dans
+       l'assistant maintenant chatbot, les gens ont le choix et les gens choisissent d'utiliser l'API aussi pour une
+       question, de garder les données. » Le passage sur « triché » n'est pas repris, à sa demande. -->
   <div class="callout reveal">
-    <span class="label">Deux façons d'utiliser, deux modèles économiques</span>
-    <p>L'<strong>abonnement</strong> : le chatbot sur le web, au forfait (une vingtaine d'euros par mois et par personne). Les tokens ne sont pas décomptés un à un, seulement plafonnés. L'éditeur veut que vous veniez sur son interface, et c'est le bon choix pour l'assistant du quotidien : prévisible, aucun développement.</p>
-    <p style="margin:0">L'<strong>API</strong> : presque tous les éditeurs en proposent une. Un programme envoie le texte et récupère la réponse, pour une extraction sur dix mille documents ou un tri de mails automatique. Le modèle économique change : on paie au token, en entrée et en sortie. Pour un usage intensif, c'est bien plus cher que le forfait. Les conditions de confidentialité diffèrent aussi, à vérifier avant de coller quoi que ce soit.</p>
+    <span class="label">Deux usages, deux modèles économiques</span>
+    <p>L'<strong>assistant</strong>, pour un travail ponctuel : vous ouvrez le chatbot sur le web et vous lui parlez. Il se paie à l'<strong>abonnement</strong>, au forfait (une vingtaine d'euros par mois et par personne) : les tokens ne sont pas décomptés un à un, seulement plafonnés. L'éditeur veut que vous veniez sur son interface ; c'est prévisible, sans développement.</p>
+    <p>L'<strong>intégration dans un processus métier</strong> : des millions de demandes par an, chacune à analyser. Là, personne ne chatte. Un programme envoie le texte et récupère la réponse, pour une extraction sur dix mille documents ou un tri de mails automatique. Pas d'abonnement : l'<strong>API</strong>, que presque tous les éditeurs proposent, payée au token, en entrée et en sortie. Pour un usage intensif, c'est bien plus cher que le forfait.</p>
+    <p style="margin:0">Même pour l'assistant, certains choisissent l'API, pour garder la main sur leurs données : par défaut, ce qui passe par les API payantes des grands éditeurs ne sert pas à entraîner leurs modèles, alors que les offres grand public peuvent s'en servir selon les réglages. À vérifier avant de coller quoi que ce soit.</p>
   </div>
 
-  <div class="grid grid-2 reveal">
-    <div class="card flat">
-      <h4>Copilot n'est pas un modèle</h4>
-      <p style="font-size:.93rem;margin:0">C'est une interface intégrée à Office, posée sur des modèles hébergés par Azure (ceux d'OpenAI, entre autres). Pour appeler un modèle depuis un programme, on ne passe pas par Copilot : on passe par Azure, avec sa tarification au token.</p>
-    </div>
-    <div class="card flat">
-      <h4>Automatiser le chatbot, c'est tricher</h4>
-      <p style="font-size:.93rem;margin:0">Un robot qui colle les questions dans l'interface web et récupère les réponses, pour payer le forfait au lieu de l'API : les conditions d'utilisation l'interdisent, chez OpenAI comme chez Anthropic. Dès qu'un programme appelle le modèle, c'est l'API, et son prix.</p>
-    </div>
+  <!-- Kezhan, 01-12, sur la carte « Automatiser le chatbot, c'est tricher » : « attention tu n'a pas besoin de dire ça ». Retirée. -->
+  <div class="card flat reveal">
+    <h4>Copilot n'est pas un modèle</h4>
+    <p style="font-size:.93rem;margin:0">C'est une interface intégrée à Office, posée sur des modèles hébergés par Azure (ceux d'OpenAI, entre autres). Pour appeler un modèle depuis un programme, on ne passe pas par Copilot : on passe par Azure, avec sa tarification au token.</p>
   </div>
 
   <div class="table-wrap">
@@ -656,6 +668,21 @@
     }, {rootMargin: '-45% 0px -45% 0px', threshold: 0});
     etapes.forEach(function(e){ io.observe(e); });
     courant = -1; cadrer(0);
+  });
+
+  // A l'impression depuis le navigateur, chaque reponse et chaque bloc « sous le capot » s'ouvre, puis se referme.
+  // Kezhan, 02-12, sur un PDF imprime ou les reponses restaient pliees : « dans un pdf, faut que tu donnes les
+  // réponses après ». Les exports Playwright (outils/export_pdf.py, diapos/export_pdf.py) les ouvrent deja.
+  var ouvertesPourImprimer = [];
+  window.addEventListener('beforeprint', function(){
+    ouvertesPourImprimer = [];
+    document.querySelectorAll('details.answer, details.deeper').forEach(function(d){
+      if (!d.open) { d.open = true; ouvertesPourImprimer.push(d); }
+    });
+  });
+  window.addEventListener('afterprint', function(){
+    ouvertesPourImprimer.forEach(function(d){ d.open = false; });
+    ouvertesPourImprimer = [];
   });
 
   // Reponses fermees par un code. But : casser le reflexe d'ouvrir la reponse

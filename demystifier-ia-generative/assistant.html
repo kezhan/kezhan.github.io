@@ -64,7 +64,7 @@
   <div class="section-head reveal">
     <div class="eyebrow">1 · Les outils</div>
     <div class="h-ico"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l7-7"/><path d="M14 4l6 6-3 3-6-6z"/><path d="M10 10l-2 2 4 4 2-2"/></svg></div><h2>Les outils rendent le moteur utile</h2></div>
-    <p class="lede">Depuis 2023, le chatbot n'est plus seulement le moteur. Il détecte votre intention et route vers un outil : recherche sur le web, exécution de code Python, lecture de vos fichiers. C'est là que la plupart des usages quotidiens prennent leur valeur. Suivons une demande du début à la fin, avec deux contrats en pièce jointe. Le dessin avance d'un temps à chaque étape.</p>
+    <p class="lede">Depuis 2023, le chatbot n'est plus seulement le moteur. Il détecte votre intention et route vers un outil. Les plus classiques : la recherche sur le web, l'exécution de code Python pour les petits calculs, la lecture des fichiers que vous lui donnez. Sans eux, un chatbot ne fonctionne pas correctement. C'est là que la plupart des usages quotidiens prennent leur valeur. Suivons une demande du début à la fin, avec deux contrats en pièce jointe. Le dessin avance d'un temps à chaque étape.</p>
   </div>
 
   <div class="scrolly reveal" data-step="1">
@@ -240,6 +240,17 @@
     <details class="answer"><summary>Voir la réponse</summary>
       <p>Sans outil, le moteur ne peut pas savoir : ses connaissances s'arrêtent à une date, celle de la fin de son entraînement. Un bon chatbot le dit ; un moins bon répond avec la dernière saison qu'il connaît, au présent, comme si c'était cette année. Avec la recherche web, il lit une page récente et répond avec la source. Même mécanisme que pour Python : il n'a pas appris la réponse, il a appris à aller la chercher. Réentraîner un modèle coûte des millions, on ne le refait pas pour un résultat de match.</p>
     </details>
+  </div>
+
+  <!-- Kezhan, 01-12, en formation : « J'ai mis 3, mais non, après, il ne faut pas mettre 3 là. En fait, les outils [...]
+       il y en a plein [...] des connecteurs aussi [...] le plus classique. Sans ça, ça va être compliqué d'avoir un
+       chatbot qui fonctionne correctement [...] Claude Design, comme même Claude Finance, je crois que ça existe, Claude
+       Docs pour créer des documents comme Word, comme PDF [...] Design, c'est plutôt générer HTML ». Vérifié le 01-12 :
+       Claude Design (Anthropic Labs, avril 2026) et Claude for Financial Services (juillet 2025) ; « Claude Docs » et
+       « Slides » non confirmés, d'où la formulation générique. -->
+  <div class="callout reveal">
+    <span class="label">Et bien d'autres outils</span>
+    <p style="margin:0">Ceux-là sont les plus courants, pas les seuls. S'y ajoutent les <strong>connecteurs</strong> vers vos applications (messagerie, agenda, documents partagés) et des outils pour <strong>créer</strong> : un document Word ou PDF, un tableau, une présentation, une page. Chez Anthropic, Claude Design (2026) produit maquettes, prototypes et diapositives, et une offre dédiée à la finance (2025) ajoute des connecteurs de données de marché et un complément Excel.</p>
   </div>
 
   <div class="grid grid-2 reveal" style="margin-top:26px">
@@ -1035,6 +1046,21 @@ Contrôles avant de rendre : ...</div>
     }, {rootMargin: '-45% 0px -45% 0px', threshold: 0});
     etapes.forEach(function(e){ io.observe(e); });
     courant = -1; cadrer(0);
+  });
+
+  // A l'impression depuis le navigateur, chaque reponse et chaque bloc « sous le capot » s'ouvre, puis se referme.
+  // Kezhan, 02-12, sur un PDF imprime ou les reponses restaient pliees : « dans un pdf, faut que tu donnes les
+  // réponses après ». Les exports Playwright (outils/export_pdf.py, diapos/export_pdf.py) les ouvrent deja.
+  var ouvertesPourImprimer = [];
+  window.addEventListener('beforeprint', function(){
+    ouvertesPourImprimer = [];
+    document.querySelectorAll('details.answer, details.deeper').forEach(function(d){
+      if (!d.open) { d.open = true; ouvertesPourImprimer.push(d); }
+    });
+  });
+  window.addEventListener('afterprint', function(){
+    ouvertesPourImprimer.forEach(function(d){ d.open = false; });
+    ouvertesPourImprimer = [];
   });
 
   // Reponses fermees par un code. But : casser le reflexe d'ouvrir la reponse

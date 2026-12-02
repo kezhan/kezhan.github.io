@@ -85,6 +85,32 @@
 .flux .fleche { display: flex; align-items: center; color: var(--ink-mute); }
 .flux .fleche svg { width: 18px; height: 14px; }
 
+/* le classement mesure : la question, puis plusieurs passages candidats et leur
+   rang sur quatre modeles. Kezhan, 02-12 : un seul « passage retrouve » ne dit
+   pas ce qu'on retrouve ; plusieurs candidats se comparent. Le bon passage est
+   la ligne marquee ; vert = premier, rouge = dernier de sa colonne. */
+.classement .q { background: #f6e3bf; border: 1px solid var(--amber); border-radius: 9px; padding: 6px 10px;
+  font-size: .84rem; font-weight: 700; color: #78500f; margin-bottom: 7px; }
+.classement .q > span { font-family: var(--display); font-size: .57rem; font-weight: 800; letter-spacing: .08em;
+  text-transform: uppercase; margin-right: 8px; opacity: .8; }
+.classement table { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; font-size: .74rem; }
+.classement th { background: none; border: none; font-family: var(--display); font-size: .58rem; font-weight: 800; letter-spacing: .04em;
+  color: var(--ink-mute); text-transform: uppercase; text-align: center; padding: 2px 1px; line-height: 1.2; }
+.classement th:first-child { text-align: left; width: 44%; }
+.classement th small { display: block; font-weight: 600; letter-spacing: 0; opacity: .8; }
+.classement td { padding: 4px 5px; border-radius: 6px; text-align: center; vertical-align: middle; line-height: 1.2; }
+.classement td:first-child { text-align: left; color: var(--ink-soft); padding-left: 7px; }
+.classement tr.cible td:first-child { color: var(--ink); font-weight: 700; border-left: 4px solid var(--teal);
+  background: #e8f4f2; }
+.classement td em { display: block; font-style: normal; font-family: var(--display); font-size: .55rem;
+  font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--teal); margin-top: 2px; }
+.classement td b { font-family: var(--display); font-weight: 800; margin-right: 4px; }
+.classement td small { font-family: var(--mono, monospace); font-size: .68rem; }
+.classement td.r1 { background: #cfe9e5; color: #0f4b48; }
+.classement td.rm { background: #f4ecd9; color: #6b4a12; }
+.classement td.rn { background: #f6d5dc; color: #8a1530; }
+.classement tr.cible td.r1, .classement tr.cible td.rm, .classement tr.cible td.rn { box-shadow: inset 0 0 0 1.5px var(--teal); }
+
 /* la colonne de droite : trois lignes et l'avertissement */
 .lignes { display: grid; gap: 0; }
 .lignes .l { display: grid; grid-template-columns: 30px 1fr; gap: 11px; padding: 9px 0;
@@ -157,6 +183,12 @@
   .flux .zone { padding: 6px 5px; }
   .flux .pilule { font-size: .66rem; padding: 4px 4px; }
   .flux .methode { font-size: .72rem; padding: 8px 5px; }
+  .classement table { font-size: .64rem; border-spacing: 2px; }
+  .classement .q { font-size: .72rem; padding: 4px 8px; }
+  .classement td { padding: 3px 2px; }
+  .classement td b { margin-right: 2px; }
+  .classement td small { font-size: .58rem; }
+  .classement th:first-child { width: 40%; }
   .lignes .l { padding: 6px 0; }
   .lignes p, .fiche .alerte p { font-size: .75rem; line-height: 1.35; }
   .fiche .alerte { margin-top: 8px; padding: 7px 11px; }
