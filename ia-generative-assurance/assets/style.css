@@ -415,6 +415,9 @@ figcaption { font-size: .86rem; color: var(--ink-mute); margin-top: 12px; }
 .fig-ctrl button:first-child { background: var(--navy); border-color: var(--navy); color: #fff; }
 .fig-ctrl .hint { font-size: .86rem; color: var(--ink-soft); line-height: 1.45; }
 @media print { .fig-ctrl { display: none; } }
+/* sur papier, le lien vers la version interactive d'une figure dont les boutons disparaissent */
+.papier-bloc { display: none; }
+@media print { .papier-bloc { display: block; margin: 10px 0 0; font-size: .86rem; color: var(--ink-soft); } .papier-bloc a { color: var(--crimson); } }
 .figure-frame.dark figcaption { color: #a9b7cc; }
 /* Il y avait ici deux regles qui bridaient un schema a 560 px et resserraient
    son cadre autour. Retirees le 7 septembre : la toile d'un schema fait

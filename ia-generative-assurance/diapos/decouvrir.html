@@ -116,6 +116,9 @@
       <button type="button" id="gen-reset">Recommencer</button>
       <span class="hint" id="gen-hint">Cliquez : le mot choisi rejoint le texte, le moteur relit tout et anticipe le suivant.</span>
     </div>
+    <!-- Kezhan, 02-12, sur ce schéma dans le PDF : « pour ça, faut la demo, !! qui est interactif ». Sur papier les
+         boutons disparaissent : le lien mène à la version qui tourne. -->
+    <p class="papier-bloc">La version interactive, tour par tour : <a href="https://kezhan.github.io/ia-generative-assurance/decouvrir.html#fig-generation">kezhan.github.io/ia-generative-assurance/decouvrir.html</a></p>
     <figcaption>Le moteur ne répond pas d'un bloc. À chaque tour il relit tout le texte, le vôtre et ce qu'il a déjà écrit, anticipe le mot le plus probable, l'ajoute, et repart du début. Il ne fait rien d'autre : une réponse de cent mots, c'est cent tours.</figcaption>
   </figure></div></div></section>
 <section class="diapo" data-ou="1 · Le moteur" data-ancre="moteur" data-heure="Jour 1 · 9 h 15" data-duree="2 min"><div class="diapo-tete"><span class="mod">01 · Je découvre</span><span class="sep">·</span><span class="sec">1 · Le moteur</span><span class="quand"><span class="heure">Jour 1 · 9 h 15</span><span class="duree">2 min</span></span></div><div class="diapo-cadre"><div class="diapo-corps"><div class="grid grid-2">
@@ -1291,6 +1294,21 @@
     }, {rootMargin: '-45% 0px -45% 0px', threshold: 0});
     etapes.forEach(function(e){ io.observe(e); });
     courant = -1; cadrer(0);
+  });
+
+  // A l'impression depuis le navigateur, chaque reponse et chaque bloc « sous le capot » s'ouvre, puis se referme.
+  // Kezhan, 02-12, sur un PDF imprime ou les reponses restaient pliees : « dans un pdf, faut que tu donnes les
+  // réponses après ». Les exports Playwright (outils/export_pdf.py, diapos/export_pdf.py) les ouvrent deja.
+  var ouvertesPourImprimer = [];
+  window.addEventListener('beforeprint', function(){
+    ouvertesPourImprimer = [];
+    document.querySelectorAll('details.answer, details.deeper').forEach(function(d){
+      if (!d.open) { d.open = true; ouvertesPourImprimer.push(d); }
+    });
+  });
+  window.addEventListener('afterprint', function(){
+    ouvertesPourImprimer.forEach(function(d){ d.open = false; });
+    ouvertesPourImprimer = [];
   });
 
   // Reponses fermees par un code. But : casser le reflexe d'ouvrir la reponse

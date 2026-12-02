@@ -2141,6 +2141,21 @@ similarité cosinus : 0,87</div>
     courant = -1; cadrer(0);
   });
 
+  // A l'impression depuis le navigateur, chaque reponse et chaque bloc « sous le capot » s'ouvre, puis se referme.
+  // Kezhan, 02-12, sur un PDF imprime ou les reponses restaient pliees : « dans un pdf, faut que tu donnes les
+  // réponses après ». Les exports Playwright (outils/export_pdf.py, diapos/export_pdf.py) les ouvrent deja.
+  var ouvertesPourImprimer = [];
+  window.addEventListener('beforeprint', function(){
+    ouvertesPourImprimer = [];
+    document.querySelectorAll('details.answer, details.deeper').forEach(function(d){
+      if (!d.open) { d.open = true; ouvertesPourImprimer.push(d); }
+    });
+  });
+  window.addEventListener('afterprint', function(){
+    ouvertesPourImprimer.forEach(function(d){ d.open = false; });
+    ouvertesPourImprimer = [];
+  });
+
   // Reponses fermees par un code. But : casser le reflexe d'ouvrir la reponse
   // avant d'avoir cherche, pas proteger un secret (la reponse reste dans le
   // HTML). Le code est demande une fois, puis vaut pour toute la visite.
