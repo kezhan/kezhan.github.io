@@ -57,6 +57,8 @@ const en64 = (u)=> btoa(String.fromCharCode.apply(null, Array.from(u)));
    publiée ; dans l'aperçu, que tout mot ouvre, un mot pour la forme. */
 const DONNEES = garde(()=> JSON.parse($("porteDonnees").textContent), null) || {};
 const MDP_DEMO = typeof DONNEES.mdp === "string" && DONNEES.mdp ? DONNEES.mdp : APERCU ? "apercu" : "";
+// L'accès complet, montré sur la porte : tout est fictif, la porte montre que la connexion existe (ticket 2026-12-03).
+const MDP_COMPLET = typeof DONNEES.complet === "string" ? DONNEES.complet : "";
 
 /* ---- Le temps d'utilisation, gardé deux fois ---- */
 const chemin = ()=> location.pathname.replace(/[^/]*$/, "") || "/";
@@ -367,6 +369,10 @@ function brancher(){
   $("porteMdp").addEventListener("input", majSaisi);
   // « Mot de passe oublié ? » n'a pas lieu d'être quand il est déjà saisi.
   $("porteOubli").hidden = !!MDP_DEMO;
+  if(MDP_COMPLET){
+    $("porteComplet").hidden = false; $("porteCompletB").textContent = MDP_COMPLET;
+    $("porteCompletB").addEventListener("click", ()=>{ $("porteMdp").value = MDP_COMPLET; majSaisi(); $("porteMdp").focus(); });
+  }
 }
 
 async function demarrer(){

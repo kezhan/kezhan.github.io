@@ -162,7 +162,9 @@ body.porte [hidden] { display:none !important; }
 @keyframes porte-tourne { to { transform:rotate(360deg); } }
 .porte-erreur { margin:14px 0 0; padding:10px 12px; border-radius:10px; background:#FFF0F0; color:var(--p-rouge); font-size:13.5px; }
 .porte-erreur.info { background:var(--p-bleu-w); color:var(--p-doux); }
-.porte-erreur[hidden], .porte-maj[hidden], .porte-note[hidden] { display:none; }
+.porte-erreur[hidden], .porte-maj[hidden], .porte-note[hidden], .porte-complet[hidden] { display:none; }
+.porte-complet { margin:6px 0 0; text-align:center; color:var(--p-pale); font-size:12.5px; }
+.porte-complet button { font:inherit; color:inherit; background:none; border:0; padding:0; text-decoration:underline dotted; cursor:pointer; }
 .porte-note { display:flex; align-items:center; justify-content:center; gap:7px; margin:20px 0 0; color:var(--p-pale); font-size:12.5px; }
 /* Sans durée à dire, la note garde sa hauteur, sans rien montrer (js/porte.js, montrer). */
 .porte-note-vide { visibility:hidden; min-height:17px; }
