@@ -52,7 +52,9 @@
     var cadre = d.querySelector('.diapo-cadre');
     if (!corps || !cadre) { return; }
     corps.style.transform = 'none';
-    var dispo = cadre.clientHeight;
+    // clientHeight compte le padding du cadre : on le retire, sinon le corps le remplit jusqu'au bord
+    var st = getComputedStyle(cadre);
+    var dispo = cadre.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom);
     var haut = corps.scrollHeight;
     if (haut > dispo && haut > 0) {
       var k = Math.max(0.5, dispo / haut);
