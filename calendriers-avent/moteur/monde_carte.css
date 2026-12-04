@@ -1,0 +1,119 @@
+/* The map under a scene (`monde_carte.js`): a dock of cards, the whole world first, then a card per part.
+ * The same look as the campus map (`scene_immeuble.css`, whose copy moves here: ticket
+ * `book_advent/_tickets/open/carte_commune_des_mondes.md`). The card of the place one looks at is lit (`aria-current`).
+ * Whole over the world and over a part; a slim row close to a door (`data-mode="house"`); gone in a room.
+ * Under 1280px the cards no longer fit side by side: a strip one slides. */
+.monde-carte { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); z-index: 2;
+  transform: translateX(-50%); width: min(1240px, calc(100% - 136px)); box-sizing: border-box; padding: 0 8px 8px; color: #eef2ff;
+  background: linear-gradient(180deg, rgba(15, 21, 48, .88), rgba(7, 10, 26, .92)); border: 1px solid rgba(255, 255, 255, .16); border-radius: 18px;
+  box-shadow: 0 18px 44px rgba(2, 4, 14, .5), inset 0 1px 0 rgba(255, 255, 255, .06);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* the colours of the parts, along the top of the dock */
+.monde-carte::before { content: ""; position: absolute; left: 26px; right: 26px; top: -1px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--c1, #ffbe4d) 14%, var(--c2, #6ea8ff) 38%, var(--c3, #f2b441) 62%, var(--c4, #4fe3a4) 86%, transparent);
+  opacity: .85; pointer-events: none; }
+.monde[data-mode="inside"] .monde-carte { display: none; }
+
+.monde-carte .monde-site-head { display: flex; align-items: center; gap: 16px; padding: 9px 8px 8px; white-space: nowrap;
+  font: 600 10.5px/1 "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: rgba(238, 242, 255, .7); }
+.monde-carte .monde-site-title { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: .22em; color: #eef2ff; }
+.monde-carte .monde-site-title::before { content: ""; width: 6px; height: 6px; transform: rotate(45deg); background: #eef2ff; box-shadow: 0 0 8px rgba(238, 242, 255, .7); }
+.monde-carte .monde-site-key { --tone: #eef2ff; display: inline-flex; gap: 14px; padding-left: 16px; border-left: 1px solid rgba(255, 255, 255, .18); }
+.monde-carte .monde-site-key span { display: inline-flex; align-items: center; gap: 6px; }
+.monde-carte .monde-site-hint { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; letter-spacing: .08em; color: rgba(238, 242, 255, .5); }
+
+.monde-carte .monde-site-list { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cards, 5), minmax(0, 1fr)); gap: 8px; }
+.monde-carte .monde-site-list li { display: flex; min-width: 0; }
+.monde-carte .monde-site-card { --tone: #eef2ff; position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch;
+  margin: 0; padding: 9px 10px 9px; text-align: left; color: #eef2ff; cursor: pointer; font: 400 12px/1.25 "Space Grotesk", system-ui, sans-serif;
+  background: rgba(255, 255, 255, .045); border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px; -webkit-tap-highlight-color: transparent;
+  transition: background .2s, border-color .2s, box-shadow .2s, transform .2s; }
+.monde-carte .monde-site-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--tone) 62%, transparent);
+  background: color-mix(in srgb, var(--tone) 9%, rgba(255, 255, 255, .05)); }
+.monde-carte .monde-site-card:active { transform: translateY(0); background: color-mix(in srgb, var(--tone) 17%, rgba(255, 255, 255, .05)); }
+.monde-carte .monde-site-card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* where one is: the card is lit in the colour of its part, a pin stands on it, the lights of its drawing come on */
+.monde-carte .monde-site-card[aria-current] { border-color: var(--tone);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 25%, rgba(10, 14, 34, .7)), color-mix(in srgb, var(--tone) 8%, rgba(10, 14, 34, .7)));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tone) 40%, transparent), 0 6px 22px color-mix(in srgb, var(--tone) 24%, transparent); }
+.monde-carte .monde-site-card[aria-current]::before { content: ""; position: absolute; left: 16px; top: -7px; border: 6px solid transparent;
+  border-bottom: 0; border-top-color: var(--tone); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--tone) 70%, transparent)); }
+
+.monde-carte .monde-site-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.monde-carte .monde-site-emblem { flex: none; display: block; width: 44px; height: 33px; }
+.monde-carte .monde-site-emblem svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.monde-carte .monde-site-emblem .b { fill: color-mix(in srgb, var(--tone) 20%, #0c1330); stroke: var(--tone); stroke-width: 1.3; stroke-linejoin: round; }
+.monde-carte .monde-site-emblem .d { fill: none; stroke: var(--tone); stroke-width: 1; stroke-linecap: round; opacity: .7; }
+.monde-carte .monde-site-emblem .w { fill: var(--tone); opacity: .5; transition: fill .2s, opacity .2s; }
+.monde-carte .monde-site-emblem .g { fill: none; stroke: rgba(238, 242, 255, .32); stroke-width: 1; stroke-linecap: round; }
+.monde-carte .monde-site-card:hover .w, .monde-carte .monde-site-card[aria-current] .w { fill: #fff3cf; opacity: 1; }
+.monde-carte .monde-site-stat { flex: 1; min-width: 0; display: grid; gap: 7px; }
+.monde-carte .monde-site-kick { font: 700 10px/1 "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--tone); white-space: nowrap; }
+.monde-carte .monde-site-meter { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 11px; }
+.monde-carte .monde-site-count { font: 600 11px/1 "JetBrains Mono", monospace; color: rgba(238, 242, 255, .85); white-space: nowrap; }
+.monde-carte .monde-site-pips { display: inline-flex; gap: 3px; }
+.monde-carte .monde-site-pips i, .monde-carte .monde-site-key i { box-sizing: border-box; width: 8px; height: 11px; border-radius: 2px;
+  border: 1px solid rgba(238, 242, 255, .22); background: rgba(238, 242, 255, .06); }
+.monde-carte i.is-open { background: var(--tone); border-color: var(--tone); box-shadow: 0 0 7px color-mix(in srgb, var(--tone) 65%, transparent); }
+/* may be opened: the amber of the hatch's lamp, which pulses */
+.monde-carte i.is-ready { border: 1.5px solid #ffd98a; background: #a3242b; animation: monde-carte-ready 2.6s ease-in-out infinite; }
+@keyframes monde-carte-ready { 50% { box-shadow: 0 0 7px color-mix(in srgb, var(--tone) 80%, transparent); } }
+.monde-carte .monde-site-bars { flex: 0 1 62px; display: inline-flex; gap: 3px; }
+.monde-carte .monde-site-bars i { flex: 1; height: 5px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--tone) calc(var(--k, 0) * 100%), rgba(238, 242, 255, .17) 0); }
+.monde-carte .monde-site-name { margin-top: 7px; font: 600 clamp(14px, 1.1vw, 15.5px)/1.2 Fraunces, Georgia, serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.monde-carte .monde-site-sub { margin-top: 3px; color: rgba(238, 242, 255, .7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* close to a door, or zoomed: a slim row, a drawing and a name each */
+.monde:is([data-mode="free"], [data-mode="house"]) .monde-carte { width: max-content; max-width: calc(100% - 136px); padding: 6px; border-radius: 14px; }
+.monde:is([data-mode="free"], [data-mode="house"]) .monde-carte :is(.monde-site-head, .monde-site-stat, .monde-site-sub) { display: none; }
+.monde:is([data-mode="free"], [data-mode="house"]) .monde-carte .monde-site-list { display: flex; gap: 4px; padding: 0; }
+.monde:is([data-mode="free"], [data-mode="house"]) .monde-carte .monde-site-list li { flex: none; min-width: 0; }
+.monde:is([data-mode="free"], [data-mode="house"]) .monde-carte .monde-site-card { flex-direction: row; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 9px; }
+.monde:is([data-mode="free"], [data-mode="house"]) .monde-carte .monde-site-card[aria-current]::before { display: none; }
+.monde:is([data-mode="free"], [data-mode="house"]) .monde-carte .monde-site-emblem { width: 30px; height: 22.5px; }
+.monde:is([data-mode="free"], [data-mode="house"]) .monde-carte .monde-site-name { margin: 0; font-size: 14px; }
+
+/* a low window: the cards lose the line that says what the part is about */
+@media (min-width: 1160px) and (max-height: 700px) {
+  .monde-carte .monde-site-sub { display: none; }
+}
+/* the cards no longer fit side by side: a strip one slides, the card of where one is brought into view */
+@media (max-width: 1279px) {
+  .monde-carte, .monde:is([data-mode="free"], [data-mode="house"]) .monde-carte { left: 10px; right: 10px; transform: none; width: auto; max-width: none; padding: 0; }
+  .monde-carte .monde-site-head { padding: 10px 14px 1px; }
+  .monde-carte .monde-site-key { margin-left: auto; padding-left: 0; border-left: 0; }
+  .monde-carte .monde-site-hint { display: none; }
+  .monde-carte .monde-site-list, .monde:is([data-mode="free"], [data-mode="house"]) .monde-carte .monde-site-list { display: flex; gap: 8px;
+    padding: 9px 10px 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 0 10px; scroll-behavior: smooth;
+    touch-action: pan-x; scrollbar-width: none; border-radius: 0 0 18px 18px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent); }
+  .monde-carte .monde-site-list::-webkit-scrollbar { display: none; }
+  .monde-carte .monde-site-list li { flex: 0 0 auto; min-width: 172px; scroll-snap-align: start; }
+  .monde:is([data-mode="free"], [data-mode="house"]) .monde-carte .monde-site-list { gap: 4px; padding: 6px; }
+  .monde:is([data-mode="free"], [data-mode="house"]) .monde-carte .monde-site-list li { flex: none; }
+  .monde-carte .monde-site-name { font-size: 15.5px; }
+  .monde-carte .monde-site-card:hover { transform: none; }
+}
+/* a little under the desk width the cards still share the strip, so that none is cut at its right edge */
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .monde:not([data-mode="free"], [data-mode="house"]) .monde-carte .monde-site-list li { flex: 1 1 0; min-width: 0; }
+}
+@media (max-width: 640px) {
+  .monde-carte, .monde:is([data-mode="free"], [data-mode="house"]) .monde-carte { left: 8px; right: 8px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); border-radius: 16px; }
+  .monde-carte .monde-site-head { gap: 10px; padding: 9px 12px 0; font-size: 9.5px; letter-spacing: .06em; }
+  .monde-carte .monde-site-title { letter-spacing: .18em; }
+  .monde-carte .monde-site-key { gap: 9px; min-width: 0; overflow: hidden; }
+  .monde-carte .monde-site-key span { gap: 4px; }
+  .monde-carte .monde-site-list li { min-width: 166px; }
+  .monde-carte .monde-site-card { padding: 9px 10px; }
+  .monde-carte .monde-site-top { gap: 8px; }
+  .monde-carte .monde-site-emblem { width: 38px; height: 28.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .monde-carte .monde-site-card, .monde-carte .monde-site-emblem .w { transition: none; }
+  .monde-carte i.is-ready { animation: none; }
+  .monde-carte .monde-site-list { scroll-behavior: auto; }
+}

@@ -27,6 +27,7 @@
   flex: 1; margin: 0; font: 700 clamp(17px, 2.2vw, 24px)/1.2 var(--st-font, Fraunces, Georgia, serif); color: var(--st-title, #1d2433);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+.st-in-title.two { white-space: normal; text-overflow: clip; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .st-in-shut, .st-in-btn {
   width: 40px; height: 40px; border-radius: 50%; border: 2px solid #9aa3b5; background: #fff; color: #1d2433;
   font: 700 22px/1 "Space Grotesk", system-ui, sans-serif; cursor: pointer; flex: none;
@@ -57,6 +58,18 @@
   font: 700 15px "Space Grotesk", system-ui, sans-serif; white-space: nowrap; flex: none;
 }
 .st-in-read:hover { background: #0b5e3f; }
+
+/* The room in three dimensions (`station_piece.js`): it fills the view, the board hangs on its wall, and the title
+   and the stops are two plaques as wide as the board. */
+.st-in-room { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.st-in.piece { background: #0b0e16; }
+.st-in.piece .st-in-shell { position: relative; background: none; border-color: transparent; box-shadow: none; pointer-events: none; }
+.st-in.piece .st-in-head, .st-in.piece .st-in-foot {
+  pointer-events: auto; align-self: center; box-sizing: border-box; width: min(100%, max(var(--st-board-w, 100%), 940px));
+  padding: 0 10px; border-radius: 14px; background: var(--st-bg, linear-gradient(180deg, #e9edf3 0%, #dfe4ec 100%));
+  box-shadow: 0 0 0 3px var(--st-frame, #9aa3b5), 0 8px 20px rgba(0, 0, 0, .45);
+}
+.st-in.piece .st-in-canvas { pointer-events: auto; box-shadow: 0 0 0 2px var(--st-edge, #c9d0dc), 0 10px 28px rgba(0, 0, 0, .4); }
 
 @media (max-width: 720px) {
   .st-in { padding: 8px; }

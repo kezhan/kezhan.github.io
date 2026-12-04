@@ -7,6 +7,11 @@
   padding: 10px 16px; border-radius: 999px; background: rgba(8, 12, 30, .72); color: #fff; text-decoration: none;
   font: 700 15px/1 "Baloo 2", "Space Grotesk", system-ui, sans-serif; }
 .cal-retour:hover, .cal-retour:focus-visible { background: rgba(8, 12, 30, .92); outline: 2px solid var(--cal-gold); }
+/* the ship keeps its map along the bottom of the page: the way back goes under the badge, top right */
+body[data-scene="vaisseau"] .cal-retour { left: auto; bottom: auto; right: 16px; top: 62px; }
+@media (max-width: 600px) {   /* a phone: the title takes the width, the way back goes under it */
+  body[data-scene="vaisseau"] .cal-retour { right: auto; left: 16px; top: calc(clamp(16px, 4vh, 44px) + 80px); }
+}
 
 .cal-compte { position: fixed; z-index: 6; right: 16px; top: 16px; margin: 0; padding: 8px 14px; border-radius: 999px;
   background: rgba(8, 12, 30, .72); color: var(--cal-gold); font: 700 15px/1.2 "Baloo 2", system-ui, sans-serif; }
@@ -50,6 +55,12 @@
   .cal-image { grid-area: image; }
   .cal-langues { grid-area: langues; }
   .cal-jeux { grid-area: jeux; align-self: end; }
+}
+/* a small phone: a smaller picture and less margin, so the games stay in view under the five languages */
+@media (max-width: 759px) and (max-height: 780px) {
+  .cal-carte { padding: 14px 16px 12px; }
+  .cal-image { width: 96px; height: 96px; border-radius: 22px; font-size: 70px; }
+  .cal-fermer { margin-top: 10px; }
 }
 
 /* la page qui réunit les calendriers et les jeux */
