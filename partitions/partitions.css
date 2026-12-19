@@ -15,8 +15,15 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
 .ages { display: flex; padding: 4px; border-radius: 999px; background: #fff; }
 .ages button { min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; background: none; font-size: 20px; font-weight: 800; cursor: pointer; }
 .ages button[aria-pressed="true"] { background: var(--encre); color: #fff; }
-.tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
-.tuile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100%; min-height: 112px; padding: 8px; border-radius: 20px;
+.rayons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+.rayons button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 4px 10px; border: 3px solid transparent; border-radius: 18px; background: #fff;
+  font-size: 19px; font-weight: 800; line-height: 1.1; cursor: pointer; }
+.rayons button[aria-pressed="true"] { background: var(--or); border-color: var(--encre); }
+.rayons span { font-size: 28px; line-height: 1; }
+.drapeau { width: 36px; height: 24px; flex: none; border-radius: 4px; box-shadow: 0 0 0 1px rgba(29, 35, 64, .25); }
+@media (max-width: 600px) { .rayons { grid-template-columns: 1fr 1fr; } }
+.tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.tuile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100%; min-height: 104px; padding: 6px 8px; border-radius: 20px;
   background: var(--papier); box-shadow: 0 4px 0 rgba(29, 35, 64, .16); text-align: center; text-decoration: none; font-size: 16px; font-weight: 800; line-height: 1.15; }
 .tuile:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 35, 64, .16); }
 .tuile.noel { background: #e3f5e6; }

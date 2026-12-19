@@ -7,56 +7,101 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
-<link rel="stylesheet" href="partitions.css?v=84440e69">
+<link rel="stylesheet" href="partitions.css?v=6b619f3f">
 </head>
 <body class="accueil">
 <main>
 <header><a class="retour" href="../jeux/">← Les jeux</a><h1>Choisis ta chanson</h1>
 <div class="ages" role="group" aria-label="Âge"><button type="button" data-age="4">J'ai 4 ans</button><button type="button" data-age="7">J'ai 7 ans</button></div></header>
+<div class="rayons" role="group" aria-label="Langue ou Noël">
+<button type="button" data-rayon="francais"><svg class="drapeau" viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#1f3fa0" d="M0 0h10v20H0z"/><path fill="#d8232f" d="M20 0h10v20H20z"/></svg>En français</button>
+<button type="button" data-rayon="anglais"><svg class="drapeau" viewBox="0 0 30 20" aria-hidden="true"><path fill="#1f3072" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l30 20M30 0L0 20"/><path stroke="#d8232f" stroke-width="1.6" d="M0 0l30 20M30 0L0 20"/><path fill="#fff" d="M11.5 0h7v20h-7zM0 6.5h30v7H0z"/><path fill="#d8232f" d="M13 0h4v20h-4zM0 8h30v4H0z"/></svg>En anglais</button>
+<button type="button" data-rayon="allemand"><svg class="drapeau" viewBox="0 0 30 20" aria-hidden="true"><path d="M0 0h30v7H0z"/><path fill="#d8232f" d="M0 6.7h30v7H0z"/><path fill="#f6c431" d="M0 13.3h30V20H0z"/></svg>En allemand</button>
+<button type="button" data-rayon="noel"><span aria-hidden="true">🎄</span>Noël</button>
+</div>
 <ul class="tuiles">
-<li><a class="tuile" href="au_clair_de_la_lune.html"><span class="dessin" aria-hidden="true">🌙</span>Au clair de la lune</a></li>
-<li><a class="tuile" href="frere_jacques.html"><span class="dessin" aria-hidden="true">🔔</span>Frère Jacques</a></li>
-<li><a class="tuile" href="ah_vous_dirai_je_maman.html"><span class="dessin" aria-hidden="true">⭐</span>Ah ! vous dirai-je, maman</a></li>
-<li><a class="tuile" href="ode_a_la_joie.html"><span class="dessin" aria-hidden="true">😊</span>Ode à la joie</a></li>
-<li><a class="tuile" href="promenons_nous_dans_les_bois.html"><span class="dessin" aria-hidden="true">🐺</span>Promenons-nous dans les bois</a></li>
-<li><a class="tuile" href="ainsi_font_font_font.html"><span class="dessin" aria-hidden="true">👐</span>Ainsi font, font, font</a></li>
-<li><a class="tuile" href="sur_le_pont_d_avignon.html"><span class="dessin" aria-hidden="true">🌉</span>Sur le pont d&#x27;Avignon</a></li>
-<li><a class="tuile" href="une_souris_verte.html"><span class="dessin" aria-hidden="true">🐭</span>Une souris verte</a></li>
-<li><a class="tuile" href="alouette.html"><span class="dessin" aria-hidden="true">🐦</span>Alouette</a></li>
-<li><a class="tuile" href="dansons_la_capucine.html"><span class="dessin" aria-hidden="true">💃</span>Dansons la capucine</a></li>
-<li><a class="tuile" href="dodo_l_enfant_do.html"><span class="dessin" aria-hidden="true">😴</span>Dodo, l&#x27;enfant do</a></li>
-<li><a class="tuile" href="le_bon_roi_dagobert.html"><span class="dessin" aria-hidden="true">👑</span>Le bon roi Dagobert</a></li>
-<li><a class="tuile" href="il_etait_un_petit_navire.html"><span class="dessin" aria-hidden="true">⛵</span>Il était un petit navire</a></li>
-<li><a class="tuile" href="a_la_claire_fontaine.html"><span class="dessin" aria-hidden="true">⛲</span>À la claire fontaine</a></li>
-<li><a class="tuile" href="il_pleut_il_pleut_bergere.html"><span class="dessin" aria-hidden="true">🐑</span>Il pleut, il pleut, bergère</a></li>
-<li><a class="tuile" href="malbrough_s_en_va_t_en_guerre.html"><span class="dessin" aria-hidden="true">🐴</span>Malbrough s&#x27;en va-t-en guerre</a></li>
-<li><a class="tuile" href="nous_n_irons_plus_au_bois.html"><span class="dessin" aria-hidden="true">🌳</span>Nous n&#x27;irons plus au bois</a></li>
-<li><a class="tuile" href="trois_petits_chats.html"><span class="dessin" aria-hidden="true">🐱</span>Trois p&#x27;tits chats</a></li>
-<li><a class="tuile" href="a_la_peche_aux_moules.html"><span class="dessin" aria-hidden="true">🐚</span>À la pêche aux moules</a></li>
-<li><a class="tuile" href="aupres_de_ma_blonde.html"><span class="dessin" aria-hidden="true">🌷</span>Auprès de ma blonde</a></li>
-<li><a class="tuile" href="joyeux_anniversaire.html"><span class="dessin" aria-hidden="true">🎂</span>Joyeux anniversaire</a></li>
-<li><a class="tuile" href="london_bridge.html"><span class="dessin" aria-hidden="true">🏰</span>London Bridge</a></li>
-<li><a class="tuile" href="row_row_row_your_boat.html"><span class="dessin" aria-hidden="true">🚣</span>Row, row, row your boat</a></li>
-<li><a class="tuile" href="hot_cross_buns.html"><span class="dessin" aria-hidden="true">🥐</span>Hot Cross Buns</a></li>
-<li><a class="tuile noel" href="vive_le_vent.html"><span class="dessin" aria-hidden="true">🛷</span>Vive le vent</a></li>
-<li><a class="tuile noel" href="douce_nuit.html"><span class="dessin" aria-hidden="true">🌟</span>Douce nuit</a></li>
-<li><a class="tuile noel" href="we_wish_you_a_merry_christmas.html"><span class="dessin" aria-hidden="true">🎁</span>We wish you a merry Christmas</a></li>
-<li><a class="tuile noel" href="il_est_ne_le_divin_enfant.html"><span class="dessin" aria-hidden="true">👶</span>Il est né, le divin enfant</a></li>
-<li><a class="tuile noel" href="les_anges_dans_nos_campagnes.html"><span class="dessin" aria-hidden="true">👼</span>Les anges dans nos campagnes</a></li>
-<li><a class="tuile noel" href="mon_beau_sapin.html"><span class="dessin" aria-hidden="true">🎄</span>Mon beau sapin</a></li>
+<li data-rayon="francais"><a class="tuile" href="au_clair_de_la_lune.html"><span class="dessin" aria-hidden="true">🌙</span>Au clair de la lune</a></li>
+<li data-rayon="francais"><a class="tuile" href="frere_jacques.html"><span class="dessin" aria-hidden="true">🔔</span>Frère Jacques</a></li>
+<li data-rayon="francais"><a class="tuile" href="ah_vous_dirai_je_maman.html"><span class="dessin" aria-hidden="true">⭐</span>Ah ! vous dirai-je, maman</a></li>
+<li data-rayon="allemand"><a class="tuile" href="ode_a_la_joie.html"><span class="dessin" aria-hidden="true">😊</span>Ode à la joie</a></li>
+<li data-rayon="francais"><a class="tuile" href="promenons_nous_dans_les_bois.html"><span class="dessin" aria-hidden="true">🐺</span>Promenons-nous dans les bois</a></li>
+<li data-rayon="francais"><a class="tuile" href="ainsi_font_font_font.html"><span class="dessin" aria-hidden="true">👐</span>Ainsi font, font, font</a></li>
+<li data-rayon="francais"><a class="tuile" href="sur_le_pont_d_avignon.html"><span class="dessin" aria-hidden="true">🌉</span>Sur le pont d&#x27;Avignon</a></li>
+<li data-rayon="francais"><a class="tuile" href="une_souris_verte.html"><span class="dessin" aria-hidden="true">🐭</span>Une souris verte</a></li>
+<li data-rayon="noel"><a class="tuile noel" href="vive_le_vent.html"><span class="dessin" aria-hidden="true">🛷</span>Vive le vent</a></li>
+<li data-rayon="noel"><a class="tuile noel" href="douce_nuit.html"><span class="dessin" aria-hidden="true">🌟</span>Douce nuit</a></li>
+<li data-rayon="noel"><a class="tuile noel" href="we_wish_you_a_merry_christmas.html"><span class="dessin" aria-hidden="true">🎁</span>We wish you a merry Christmas</a></li>
+<li data-rayon="francais"><a class="tuile" href="alouette.html"><span class="dessin" aria-hidden="true">🐦</span>Alouette</a></li>
+<li data-rayon="francais"><a class="tuile" href="dansons_la_capucine.html"><span class="dessin" aria-hidden="true">💃</span>Dansons la capucine</a></li>
+<li data-rayon="francais"><a class="tuile" href="dodo_l_enfant_do.html"><span class="dessin" aria-hidden="true">😴</span>Dodo, l&#x27;enfant do</a></li>
+<li data-rayon="francais"><a class="tuile" href="le_bon_roi_dagobert.html"><span class="dessin" aria-hidden="true">👑</span>Le bon roi Dagobert</a></li>
+<li data-rayon="francais"><a class="tuile" href="il_etait_un_petit_navire.html"><span class="dessin" aria-hidden="true">⛵</span>Il était un petit navire</a></li>
+<li data-rayon="francais"><a class="tuile" href="a_la_claire_fontaine.html"><span class="dessin" aria-hidden="true">⛲</span>À la claire fontaine</a></li>
+<li data-rayon="francais"><a class="tuile" href="il_pleut_il_pleut_bergere.html"><span class="dessin" aria-hidden="true">🐑</span>Il pleut, il pleut, bergère</a></li>
+<li data-rayon="francais"><a class="tuile" href="malbrough_s_en_va_t_en_guerre.html"><span class="dessin" aria-hidden="true">🐴</span>Malbrough s&#x27;en va-t-en guerre</a></li>
+<li data-rayon="francais"><a class="tuile" href="nous_n_irons_plus_au_bois.html"><span class="dessin" aria-hidden="true">🌳</span>Nous n&#x27;irons plus au bois</a></li>
+<li data-rayon="francais"><a class="tuile" href="trois_petits_chats.html"><span class="dessin" aria-hidden="true">🐱</span>Trois p&#x27;tits chats</a></li>
+<li data-rayon="francais"><a class="tuile" href="a_la_peche_aux_moules.html"><span class="dessin" aria-hidden="true">🐚</span>À la pêche aux moules</a></li>
+<li data-rayon="francais"><a class="tuile" href="aupres_de_ma_blonde.html"><span class="dessin" aria-hidden="true">🌷</span>Auprès de ma blonde</a></li>
+<li data-rayon="francais"><a class="tuile" href="joyeux_anniversaire.html"><span class="dessin" aria-hidden="true">🎂</span>Joyeux anniversaire</a></li>
+<li data-rayon="anglais"><a class="tuile" href="london_bridge.html"><span class="dessin" aria-hidden="true">🏰</span>London Bridge</a></li>
+<li data-rayon="anglais"><a class="tuile" href="row_row_row_your_boat.html"><span class="dessin" aria-hidden="true">🚣</span>Row, row, row your boat</a></li>
+<li data-rayon="anglais"><a class="tuile" href="hot_cross_buns.html"><span class="dessin" aria-hidden="true">🥐</span>Hot Cross Buns</a></li>
+<li data-rayon="noel"><a class="tuile noel" href="il_est_ne_le_divin_enfant.html"><span class="dessin" aria-hidden="true">👶</span>Il est né, le divin enfant</a></li>
+<li data-rayon="noel"><a class="tuile noel" href="les_anges_dans_nos_campagnes.html"><span class="dessin" aria-hidden="true">👼</span>Les anges dans nos campagnes</a></li>
+<li data-rayon="noel"><a class="tuile noel" href="mon_beau_sapin.html"><span class="dessin" aria-hidden="true">🎄</span>Mon beau sapin</a></li>
+<li data-rayon="francais"><a class="tuile" href="il_court_il_court_le_furet.html"><span class="dessin" aria-hidden="true">🦦</span>Il court, il court, le furet</a></li>
+<li data-rayon="francais"><a class="tuile" href="maman_les_p_tits_bateaux.html"><span class="dessin" aria-hidden="true">🚢</span>Maman, les p&#x27;tits bateaux</a></li>
+<li data-rayon="francais"><a class="tuile" href="il_etait_une_bergere.html"><span class="dessin" aria-hidden="true">👩‍🌾</span>Il était une bergère</a></li>
+<li data-rayon="francais"><a class="tuile" href="c_est_la_mere_michel.html"><span class="dessin" aria-hidden="true">🐈</span>C&#x27;est la mère Michel</a></li>
+<li data-rayon="francais"><a class="tuile" href="ah_les_crocodiles.html"><span class="dessin" aria-hidden="true">🐊</span>Ah ! Les crocodiles</a></li>
+<li data-rayon="francais"><a class="tuile" href="compere_guilleri.html"><span class="dessin" aria-hidden="true">🏹</span>Compère Guilleri</a></li>
+<li data-rayon="francais"><a class="tuile" href="le_carillon_de_vendome.html"><span class="dessin" aria-hidden="true">⛪</span>Le carillon de Vendôme</a></li>
+<li data-rayon="francais"><a class="tuile" href="en_passant_par_la_lorraine.html"><span class="dessin" aria-hidden="true">👞</span>En passant par la Lorraine</a></li>
+<li data-rayon="francais"><a class="tuile" href="aux_marches_du_palais.html"><span class="dessin" aria-hidden="true">🏛️</span>Aux marches du palais</a></li>
+<li data-rayon="anglais"><a class="tuile" href="itsy_bitsy_spider.html"><span class="dessin" aria-hidden="true">🕷️</span>Itsy Bitsy Spider</a></li>
+<li data-rayon="anglais"><a class="tuile" href="rain_rain_go_away.html"><span class="dessin" aria-hidden="true">🌧️</span>Rain, rain, go away</a></li>
+<li data-rayon="anglais"><a class="tuile" href="one_two_three_four_five.html"><span class="dessin" aria-hidden="true">🐟</span>One, two, three, four, five</a></li>
+<li data-rayon="anglais"><a class="tuile" href="pop_goes_the_weasel.html"><span class="dessin" aria-hidden="true">🎈</span>Pop! Goes the weasel</a></li>
+<li data-rayon="anglais"><a class="tuile" href="lavender_s_blue.html"><span class="dessin" aria-hidden="true">💜</span>Lavender&#x27;s blue</a></li>
+<li data-rayon="anglais"><a class="tuile" href="mulberry_bush.html"><span class="dessin" aria-hidden="true">🌿</span>Here we go round the mulberry bush</a></li>
+<li data-rayon="anglais"><a class="tuile" href="michael_row_the_boat_ashore.html"><span class="dessin" aria-hidden="true">🛶</span>Michael, row the boat ashore</a></li>
+<li data-rayon="anglais"><a class="tuile" href="auld_lang_syne.html"><span class="dessin" aria-hidden="true">🤝</span>Auld lang syne</a></li>
+<li data-rayon="anglais"><a class="tuile" href="amazing_grace.html"><span class="dessin" aria-hidden="true">🕊️</span>Amazing grace</a></li>
+<li data-rayon="allemand"><a class="tuile" href="alle_meine_entchen.html"><span class="dessin" aria-hidden="true">🦆</span>Alle meine Entchen</a></li>
+<li data-rayon="allemand"><a class="tuile" href="haenschen_klein.html"><span class="dessin" aria-hidden="true">👦</span>Hänschen klein</a></li>
+<li data-rayon="allemand"><a class="tuile" href="summ_summ_summ.html"><span class="dessin" aria-hidden="true">🐝</span>Summ, summ, summ</a></li>
+<li data-rayon="allemand"><a class="tuile" href="kuckuck_ruft_s_aus_dem_wald.html"><span class="dessin" aria-hidden="true">🌲</span>Kuckuck, ruft&#x27;s aus dem Wald</a></li>
+<li data-rayon="allemand"><a class="tuile" href="fuchs_du_hast_die_gans_gestohlen.html"><span class="dessin" aria-hidden="true">🦊</span>Fuchs, du hast die Gans gestohlen</a></li>
+<li data-rayon="allemand"><a class="tuile" href="alle_voegel_sind_schon_da.html"><span class="dessin" aria-hidden="true">🐤</span>Alle Vögel sind schon da</a></li>
+<li data-rayon="allemand"><a class="tuile" href="ich_geh_mit_meiner_laterne.html"><span class="dessin" aria-hidden="true">🏮</span>Ich geh&#x27; mit meiner Laterne</a></li>
+<li data-rayon="allemand"><a class="tuile" href="berceuse_de_brahms.html"><span class="dessin" aria-hidden="true">🛌</span>Berceuse de Brahms</a></li>
+<li data-rayon="noel"><a class="tuile noel" href="entre_le_boeuf_et_l_ane_gris.html"><span class="dessin" aria-hidden="true">🐮</span>Entre le bœuf et l&#x27;âne gris</a></li>
+<li data-rayon="noel"><a class="tuile noel" href="adeste_fideles.html"><span class="dessin" aria-hidden="true">🌠</span>Adeste fideles</a></li>
+<li data-rayon="noel"><a class="tuile noel" href="joy_to_the_world.html"><span class="dessin" aria-hidden="true">🎉</span>Joy to the world</a></li>
+<li data-rayon="noel"><a class="tuile noel" href="away_in_a_manger.html"><span class="dessin" aria-hidden="true">🌾</span>Away in a manger</a></li>
+<li data-rayon="noel"><a class="tuile noel" href="ihr_kinderlein_kommet.html"><span class="dessin" aria-hidden="true">🧒</span>Ihr Kinderlein, kommet</a></li>
+<li data-rayon="noel"><a class="tuile noel" href="alle_jahre_wieder.html"><span class="dessin" aria-hidden="true">🕯️</span>Alle Jahre wieder</a></li>
+<li data-rayon="noel"><a class="tuile noel" href="lasst_uns_froh_und_munter_sein.html"><span class="dessin" aria-hidden="true">🎅</span>Lasst uns froh und munter sein</a></li>
+<li data-rayon="noel"><a class="tuile noel" href="schneefloeckchen.html"><span class="dessin" aria-hidden="true">❄️</span>Schneeflöckchen, Weißröckchen</a></li>
 </ul>
 </main>
 <script>
 (function () {
-  var boutons = [].slice.call(document.querySelectorAll('.ages button')), age = '4';
-  try { age = localStorage.getItem('partitions-age') || age; } catch (e) { /* navigation privée */ }
-  function choisir(a) {
-    boutons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-age') === a ? 'true' : 'false'); });
-    document.querySelectorAll('.tuile').forEach(function (t) { t.hash = a; });
-    try { localStorage.setItem('partitions-age', a); } catch (e) { /* navigation privée */ }
+  // deux choix gardés d'une visite à l'autre : l'âge (le niveau ouvert dans la chanson) et le rayon (les tuiles montrées)
+  function choix(nom, defaut, appliquer) {
+    var boutons = [].slice.call(document.querySelectorAll('button[data-' + nom + ']')), valeur = defaut;
+    function choisir(v) {
+      boutons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-' + nom) === v ? 'true' : 'false'); });
+      appliquer(v);
+      try { localStorage.setItem('partitions-' + nom, v); } catch (e) { /* navigation privée */ }
+    }
+    try { valeur = localStorage.getItem('partitions-' + nom) || defaut; } catch (e) { /* navigation privée */ }
+    boutons.forEach(function (b) { b.addEventListener('click', function () { choisir(b.getAttribute('data-' + nom)); }); });
+    choisir(boutons.some(function (b) { return b.getAttribute('data-' + nom) === valeur; }) ? valeur : defaut);
   }
-  boutons.forEach(function (b) { b.addEventListener('click', function () { choisir(b.getAttribute('data-age')); }); });
-  choisir(age === '7' ? '7' : '4');
+  choix('age', '4', function (a) { document.querySelectorAll('.tuile').forEach(function (t) { t.hash = a; }); });
+  choix('rayon', 'francais', function (r) { document.querySelectorAll('.tuiles li').forEach(function (l) { l.hidden = l.getAttribute('data-rayon') !== r; }); });
 })();
 </script>
 </body>
