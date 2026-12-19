@@ -8,24 +8,28 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--or); outline-of
 h1 { margin: 0; font-size: 28px; line-height: 1.1; }
 .retour { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 999px; background: #fff; text-decoration: none; font-weight: 800; }
 
-/* l'accueil : une colonne par carnet, chaque chanson est un bouton */
-.accueil main { padding: 14px; max-width: 1280px; margin: 0 auto; }
-.accueil header { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; }
-.cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }
-.carte { padding: 14px 12px; border-radius: 22px; background: var(--papier); box-shadow: 0 6px 20px rgba(29, 35, 64, .14); }
-.carte h2 { margin: 0; font-size: 26px; line-height: 1.1; }
-.carte p { margin: 2px 0 12px; font-size: 16px; }
-.carte a { display: flex; align-items: center; min-height: 60px; margin-top: 10px; padding: 8px 16px; border-radius: 16px; background: var(--vert); color: #fff;
-  font-size: 19px; font-weight: 800; line-height: 1.15; text-decoration: none; box-shadow: 0 4px 0 rgba(0, 0, 0, .18); }
+/* l'accueil : l'âge en haut, une tuile par chanson avec son dessin */
+.accueil main { padding: 12px 14px; max-width: 1280px; margin: 0 auto; }
+.accueil header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 12px; }
+.accueil h1 { flex: 1; white-space: nowrap; }
+.ages { display: flex; padding: 4px; border-radius: 999px; background: #fff; }
+.ages button { min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; background: none; font-size: 20px; font-weight: 800; cursor: pointer; }
+.ages button[aria-pressed="true"] { background: var(--encre); color: #fff; }
+.tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.tuile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100%; min-height: 112px; padding: 8px; border-radius: 20px;
+  background: var(--papier); box-shadow: 0 4px 0 rgba(29, 35, 64, .16); text-align: center; text-decoration: none; font-size: 16px; font-weight: 800; line-height: 1.15; }
+.tuile:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 35, 64, .16); }
+.tuile.noel { background: #e3f5e6; }
+.dessin { font-size: 42px; line-height: 1.1; }
 
-/* un carnet : en hauteur (ou sur un téléphone), les commandes au-dessus de la partition */
-.carnet main { padding: 12px; }
+/* une chanson : en hauteur (ou sur un téléphone), les commandes au-dessus de la partition */
+.chanson main { padding: 12px; }
 .commandes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
 .commandes h1 { flex: 1; }
-.chansons { display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; }
-.chanson { min-height: 52px; padding: 6px 16px; border: 3px solid transparent; border-radius: 16px; background: #fff; font-size: 18px; font-weight: 800; line-height: 1.15;
+.niveaux { display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; }
+.niveau { min-height: 52px; padding: 6px 16px; border: 3px solid transparent; border-radius: 16px; background: #fff; font-size: 18px; font-weight: 800; line-height: 1.15;
   text-align: left; cursor: pointer; }
-.chanson[aria-pressed="true"] { background: var(--or); border-color: var(--encre); }
+.niveau[aria-pressed="true"] { background: var(--or); border-color: var(--encre); }
 .lancer { display: flex; gap: 8px; }
 .lancer button { flex: 1; min-height: 78px; padding: 6px 14px; border: 0; border-radius: 20px; color: #fff; font-size: 20px; font-weight: 800; line-height: 1.15; cursor: pointer;
   white-space: nowrap; box-shadow: 0 4px 0 rgba(0, 0, 0, .2); }
@@ -38,9 +42,6 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
 .tourner button { width: 60px; height: 56px; border: 0; border-radius: 16px; background: var(--encre); color: #fff; font-size: 22px; cursor: pointer; }
 .tourner button:disabled { opacity: .2; cursor: default; }
 .ou { font-size: 17px; font-weight: 800; white-space: nowrap; }
-.version { display: flex; padding: 4px; border-radius: 999px; background: #fff; }
-.version a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 14px; border-radius: 999px; text-decoration: none; font-weight: 800; white-space: nowrap; }
-.version a.on { background: var(--encre); color: #fff; }
 .feuille { position: relative; padding: 12px; border-radius: 22px; background: #fff; box-shadow: 0 10px 30px rgba(29, 35, 64, .18); }
 .feuille svg { display: block; width: 100%; height: auto; }
 
@@ -75,12 +76,11 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
 
 /* une tablette en paysage : les commandes à gauche, la partition sur toute la hauteur */
 @media (orientation: landscape) and (min-width: 820px) {
-  .carnet main { display: grid; grid-template-columns: 236px 1fr; gap: 12px; height: 100vh; height: 100dvh; padding: 10px; }
+  .chanson main { display: grid; grid-template-columns: 236px 1fr; gap: 12px; height: 100vh; height: 100dvh; padding: 10px; }
   .commandes { flex-flow: column; align-items: stretch; margin: 0; min-height: 0; overflow-y: auto; }
   .commandes h1 { flex: none; }
-  .chansons { flex: none; flex-direction: column; flex-wrap: nowrap; }
-  .lancer, .tourner, .version, .retour { flex: none; }
-  .version { margin-top: auto; }
+  .niveaux { flex: none; flex-direction: column; flex-wrap: nowrap; }
+  .lancer, .tourner, .retour { flex: none; }
   .feuille { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   .feuille .page { flex: 1; min-height: 0; }
   .feuille svg { height: 100%; }
@@ -89,8 +89,8 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
 @media (orientation: landscape) and (min-width: 820px) and (max-height: 640px) {
   .commandes { gap: 7px; }
   .commandes h1 { font-size: 22px; }
-  .chansons { gap: 6px; }
-  .chanson { min-height: 48px; font-size: 16px; padding: 2px 12px; }
+  .niveaux { gap: 6px; }
+  .niveau { min-height: 48px; font-size: 16px; padding: 2px 12px; }
   .lancer button { min-height: 62px; font-size: 17px; }
   .lancer .signe { font-size: 20px; }
   .tourner button { height: 48px; }

@@ -45,10 +45,10 @@ window.Oreille = function (quand) {
     if (rms > 0.004 && rms > creux * 1.09) { if (!attaque) tenue = 0; attaque = true; }   // une touche vient d'être enfoncée
     if (accompagnee) {
       analyseur.getFloatFrequencyData(spectre);
-      var b = bande(attendue), bas = Math.min.apply(null, bandes.length ? bandes : [b]), haut = -200;
+      var b = bande(attendue), bas = Math.min.apply(null, bandes.length ? bandes : [b]), haut = -200, voisin = attendue < 59 ? 2 : 1;   // dans le grave, deux notes à un demi-ton se confondent dans le spectre
       for (i = 20; i < 400; i++) haut = Math.max(haut, spectre[i]);
       bandes.push(b); if (bandes.length > 8) bandes.shift();
-      if (rms > 0.004 && b > haut - 26 && b > bas + 1.5 && b > bande(attendue - 1) + 4 && b > bande(attendue + 1) + 4) valider();
+      if (rms > 0.004 && b > haut - 26 && b > bas + 1.5 && b > bande(attendue - voisin) + 4 && b > bande(attendue + voisin) + 4) valider();
       return;
     }
     if (rms < 0.004) { suivie = null; tenue = 0; return; }
@@ -59,12 +59,13 @@ window.Oreille = function (quand) {
     if (tenue < 2) return;
     var neuve = attaque || (derniere !== null && ecart(m, derniere) >= 1);   // la même note ne compte deux fois que rejouée
     if (!neuve) return;
-    if (ecart(h, attendue) < 0.6) valider(m);
+    if (ecart(h, attendue) < 0.6) valider();
     else if (tenue >= (m === derniere ? 12 : 6) && jugee !== m && attaque) { jugee = m; attaque = false; derniere = m; quand.autre(m); }
   }
 
-  function valider(m) {
-    derniere = m === undefined ? attendue : m; attaque = false; jugee = null; tenue = 0; bandes = []; niveaux = [];
+  function valider() {
+    derniere = attendue;   // jamais la hauteur entendue : un peu haute à l'attaque, elle compterait ensuite pour une autre note
+    attaque = false; jugee = null; tenue = 0; bandes = []; niveaux = [];
     sourdJusqua = performance.now() + (accompagnee ? 170 : 110); attendue = null;
     quand.juste();
   }
