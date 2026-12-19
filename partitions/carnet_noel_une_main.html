@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
-<link rel="stylesheet" href="partitions.css?v=0583e601">
+<link rel="stylesheet" href="partitions.css?v=b4d3e090">
 </head>
 <body class="carnet">
 <main>
@@ -15,10 +15,9 @@
 <h1>Carnet de Noël, une main</h1>
 <p class="dit">Le même carnet de Noël, avec la main droite seule.</p>
 <div class="barre">
-  <button class="bouton" id="jouer" type="button">▶ Écouter</button>
+  <button class="bouton jouer" type="button" data-nom="Vive le vent">▶ Vive le vent</button><button class="bouton jouer" type="button" data-nom="Douce nuit">▶ Douce nuit</button><button class="bouton jouer" type="button" data-nom="We wish you a merry Christmas">▶ We wish you a merry Christmas</button>
   <a class="bouton autre" href="carnet_noel.html">Deux mains</a>
   <a class="bouton autre" href="carnet_noel_une_main.pdf">Imprimer (PDF)</a>
-  <a class="bouton autre" href="carnet_noel_une_main.mid" download>Le fichier MIDI</a>
 </div>
 <div class="barre" role="tablist"><button class="bouton autre onglet" type="button" role="tab" data-page="0">Page 1</button><button class="bouton autre onglet" type="button" role="tab" data-page="1">Page 2</button><button class="bouton autre onglet" type="button" role="tab" data-page="2">Page 3</button></div>
 <div class="feuille" role="img" aria-label="La partition : Carnet de Noël, une main">
@@ -3370,20 +3369,26 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 <p class="pied">Le numéro au-dessus de chaque note dit le doigt : 1 le pouce, 5 le petit doigt.</p>
 </main>
 <script>(function () {
-  var notes = [[0.0, 0.545, 64], [0.545, 0.545, 64], [1.091, 1.091, 64], [2.182, 0.545, 64], [2.727, 0.545, 64], [3.273, 1.091, 64], [4.364, 0.545, 64], [4.909, 0.545, 67], [5.455, 0.818, 60], [6.273, 0.273, 62], [6.545, 2.182, 64], [8.727, 0.545, 65], [9.273, 0.545, 65], [9.818, 0.818, 65], [10.636, 0.273, 65], [10.909, 0.545, 65], [11.455, 0.545, 64], [12.0, 0.545, 64], [12.545, 0.273, 64], [12.818, 0.273, 64], [13.091, 0.545, 64], [13.636, 0.545, 62], [14.182, 0.545, 62], [14.727, 0.545, 64], [15.273, 1.091, 62], [16.364, 1.091, 67], [17.455, 0.545, 64], [18.0, 0.545, 64], [18.545, 1.091, 64], [19.636, 0.545, 64], [20.182, 0.545, 64], [20.727, 1.091, 64], [21.818, 0.545, 64], [22.364, 0.545, 67], [22.909, 0.818, 60], [23.727, 0.273, 62], [24.0, 2.182, 64], [26.182, 0.545, 65], [26.727, 0.545, 65], [27.273, 0.545, 65], [27.818, 0.545, 65], [28.364, 0.545, 65], [28.909, 0.545, 64], [29.455, 0.545, 64], [30.0, 0.273, 64], [30.273, 0.273, 64], [30.545, 0.545, 67], [31.091, 0.545, 67], [31.636, 0.545, 65], [32.182, 0.545, 62], [32.727, 2.182, 60]], ctx = null, minuteries = [], joue = false, b = document.getElementById('jouer');
-  function arreter() { minuteries.forEach(clearTimeout); minuteries = []; joue = false; b.textContent = '▶ Écouter'; if (ctx) { ctx.close(); ctx = null; } }
-  b.addEventListener('click', function () {
-    if (joue) { arreter(); return; }
-    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ctx = new AC(); joue = true; b.textContent = '■ Arrêter';
-    var t0 = ctx.currentTime + 0.15, fin = 0;
-    notes.forEach(function (n) {
-      var o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + n[0], d = Math.max(n[1], 0.12);
-      o.type = 'triangle'; o.frequency.value = 440 * Math.pow(2, (n[2] - 69) / 12);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.28, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.25);
-      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.3); fin = Math.max(fin, n[0] + d + 0.4);
+  var chansons = [[[0.0, 0.545, 64], [0.545, 0.545, 64], [1.091, 1.091, 64], [2.182, 0.545, 64], [2.727, 0.545, 64], [3.273, 1.091, 64], [4.364, 0.545, 64], [4.909, 0.545, 67], [5.455, 0.818, 60], [6.273, 0.273, 62], [6.545, 2.182, 64], [8.727, 0.545, 65], [9.273, 0.545, 65], [9.818, 0.818, 65], [10.636, 0.273, 65], [10.909, 0.545, 65], [11.455, 0.545, 64], [12.0, 0.545, 64], [12.545, 0.273, 64], [12.818, 0.273, 64], [13.091, 0.545, 64], [13.636, 0.545, 62], [14.182, 0.545, 62], [14.727, 0.545, 64], [15.273, 1.091, 62], [16.364, 1.091, 67], [17.455, 0.545, 64], [18.0, 0.545, 64], [18.545, 1.091, 64], [19.636, 0.545, 64], [20.182, 0.545, 64], [20.727, 1.091, 64], [21.818, 0.545, 64], [22.364, 0.545, 67], [22.909, 0.818, 60], [23.727, 0.273, 62], [24.0, 2.182, 64], [26.182, 0.545, 65], [26.727, 0.545, 65], [27.273, 0.545, 65], [27.818, 0.545, 65], [28.364, 0.545, 65], [28.909, 0.545, 64], [29.455, 0.545, 64], [30.0, 0.273, 64], [30.273, 0.273, 64], [30.545, 0.545, 67], [31.091, 0.545, 67], [31.636, 0.545, 65], [32.182, 0.545, 62], [32.727, 2.182, 60]], [[0.0, 1.125, 67], [1.125, 0.375, 69], [1.5, 0.75, 67], [2.25, 2.25, 64], [4.5, 1.125, 67], [5.625, 0.375, 69], [6.0, 0.75, 67], [6.75, 2.25, 64], [9.0, 1.5, 74], [10.5, 0.75, 74], [11.25, 2.25, 71], [13.5, 1.5, 72], [15.0, 0.75, 72], [15.75, 2.25, 67], [18.0, 1.5, 69], [19.5, 0.75, 69], [20.25, 1.125, 72], [21.375, 0.375, 71], [21.75, 0.75, 69], [22.5, 1.125, 67], [23.625, 0.375, 69], [24.0, 0.75, 67], [24.75, 2.25, 64], [27.0, 1.5, 69], [28.5, 0.75, 69], [29.25, 1.125, 72], [30.375, 0.375, 71], [30.75, 0.75, 69], [31.5, 1.125, 67], [32.625, 0.375, 69], [33.0, 0.75, 67], [33.75, 2.25, 64], [36.0, 1.5, 74], [37.5, 0.75, 74], [38.25, 1.125, 77], [39.375, 0.375, 74], [39.75, 0.75, 71], [40.5, 2.25, 72], [42.75, 2.25, 76], [45.0, 0.75, 72], [45.75, 0.75, 67], [46.5, 0.75, 64], [47.25, 1.125, 67], [48.375, 0.375, 65], [48.75, 0.75, 62], [49.5, 2.25, 60]], [[0.0, 0.5, 55], [0.5, 0.5, 60], [1.0, 0.25, 60], [1.25, 0.25, 62], [1.5, 0.25, 60], [1.75, 0.25, 59], [2.0, 0.5, 57], [2.5, 0.5, 57], [3.0, 0.5, 57], [3.5, 0.5, 62], [4.0, 0.25, 62], [4.25, 0.25, 64], [4.5, 0.25, 62], [4.75, 0.25, 60], [5.0, 0.5, 59], [5.5, 0.5, 55], [6.0, 0.5, 55], [6.5, 0.5, 64], [7.0, 0.25, 64], [7.25, 0.25, 65], [7.5, 0.25, 64], [7.75, 0.25, 62], [8.0, 0.5, 60], [8.5, 0.5, 57], [9.0, 0.25, 55], [9.25, 0.25, 55], [9.5, 0.5, 57], [10.0, 0.5, 62], [10.5, 0.5, 59], [11.0, 1.5, 60]]], ctx = null, minuteries = [], actif = null, boutons = [].slice.call(document.querySelectorAll('.jouer'));
+  function arreter() {
+    minuteries.forEach(clearTimeout); minuteries = [];
+    boutons.forEach(function (b) { b.textContent = '▶ ' + b.getAttribute('data-nom'); });
+    actif = null; if (ctx) { ctx.close(); ctx = null; }
+  }
+  boutons.forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      var etait = actif; arreter(); if (etait === i) return;
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      ctx = new AC(); actif = i; b.textContent = '■ Arrêter';
+      var t0 = ctx.currentTime + 0.15, fin = 0;
+      chansons[i].forEach(function (n) {
+        var o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + n[0], d = Math.max(n[1], 0.12);
+        o.type = 'triangle'; o.frequency.value = 440 * Math.pow(2, (n[2] - 69) / 12);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.28, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.25);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.3); fin = Math.max(fin, n[0] + d + 0.4);
+      });
+      minuteries.push(setTimeout(arreter, (fin + 0.3) * 1000));
     });
-    minuteries.push(setTimeout(arreter, (fin + 0.3) * 1000));
   });
 })();
 (function () {

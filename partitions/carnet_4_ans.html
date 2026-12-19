@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
-<link rel="stylesheet" href="partitions.css?v=0583e601">
+<link rel="stylesheet" href="partitions.css?v=b4d3e090">
 </head>
 <body class="carnet">
 <main>
@@ -15,10 +15,9 @@
 <h1>Carnet pour les 4 ans</h1>
 <p class="dit">Une seule main, la droite, posée sur do ré mi fa sol. Au clair de la lune et l&#x27;Ode à la joie.</p>
 <div class="barre">
-  <button class="bouton" id="jouer" type="button">▶ Écouter</button>
+  <button class="bouton jouer" type="button" data-nom="Au clair de la lune">▶ Au clair de la lune</button><button class="bouton jouer" type="button" data-nom="Ode à la joie">▶ Ode à la joie</button>
   
   <a class="bouton autre" href="carnet_4_ans.pdf">Imprimer (PDF)</a>
-  <a class="bouton autre" href="carnet_4_ans.mid" download>Le fichier MIDI</a>
 </div>
 <div class="barre" role="tablist"><button class="bouton autre onglet" type="button" role="tab" data-page="0">Page 1</button><button class="bouton autre onglet" type="button" role="tab" data-page="1">Page 2</button></div>
 <div class="feuille" role="img" aria-label="La partition : Carnet pour les 4 ans">
@@ -1386,20 +1385,26 @@ c0 -25 -40 -29 -40 -54c0 -31 40 -36 76 -36c55 0 71 69 71 133c0 61 -16 125 -68 12
 <p class="pied">Le numéro au-dessus de chaque note dit le doigt : 1 le pouce, 5 le petit doigt.</p>
 </main>
 <script>(function () {
-  var notes = [[0.0, 0.667, 60], [0.667, 0.667, 60], [1.333, 0.667, 60], [2.0, 0.667, 62], [2.667, 1.333, 64], [4.0, 1.333, 62], [5.333, 0.667, 60], [6.0, 0.667, 64], [6.667, 0.667, 62], [7.333, 0.667, 62], [8.0, 2.667, 60], [10.667, 0.667, 60], [11.333, 0.667, 60], [12.0, 0.667, 60], [12.667, 0.667, 62], [13.333, 1.333, 64], [14.667, 1.333, 62], [16.0, 0.667, 60], [16.667, 0.667, 64], [17.333, 0.667, 62], [18.0, 0.667, 62], [18.667, 2.667, 60]], ctx = null, minuteries = [], joue = false, b = document.getElementById('jouer');
-  function arreter() { minuteries.forEach(clearTimeout); minuteries = []; joue = false; b.textContent = '▶ Écouter'; if (ctx) { ctx.close(); ctx = null; } }
-  b.addEventListener('click', function () {
-    if (joue) { arreter(); return; }
-    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ctx = new AC(); joue = true; b.textContent = '■ Arrêter';
-    var t0 = ctx.currentTime + 0.15, fin = 0;
-    notes.forEach(function (n) {
-      var o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + n[0], d = Math.max(n[1], 0.12);
-      o.type = 'triangle'; o.frequency.value = 440 * Math.pow(2, (n[2] - 69) / 12);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.28, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.25);
-      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.3); fin = Math.max(fin, n[0] + d + 0.4);
+  var chansons = [[[0.0, 0.667, 60], [0.667, 0.667, 60], [1.333, 0.667, 60], [2.0, 0.667, 62], [2.667, 1.333, 64], [4.0, 1.333, 62], [5.333, 0.667, 60], [6.0, 0.667, 64], [6.667, 0.667, 62], [7.333, 0.667, 62], [8.0, 2.667, 60], [10.667, 0.667, 60], [11.333, 0.667, 60], [12.0, 0.667, 60], [12.667, 0.667, 62], [13.333, 1.333, 64], [14.667, 1.333, 62], [16.0, 0.667, 60], [16.667, 0.667, 64], [17.333, 0.667, 62], [18.0, 0.667, 62], [18.667, 2.667, 60]], [[0.0, 0.667, 64], [0.667, 0.667, 64], [1.333, 0.667, 65], [2.0, 0.667, 67], [2.667, 0.667, 67], [3.333, 0.667, 65], [4.0, 0.667, 64], [4.667, 0.667, 62], [5.333, 0.667, 60], [6.0, 0.667, 60], [6.667, 0.667, 62], [7.333, 0.667, 64], [8.0, 1.333, 64], [9.333, 1.333, 62], [10.667, 0.667, 64], [11.333, 0.667, 64], [12.0, 0.667, 65], [12.667, 0.667, 67], [13.333, 0.667, 67], [14.0, 0.667, 65], [14.667, 0.667, 64], [15.333, 0.667, 62], [16.0, 0.667, 60], [16.667, 0.667, 60], [17.333, 0.667, 62], [18.0, 0.667, 64], [18.667, 1.333, 62], [20.0, 1.333, 60]]], ctx = null, minuteries = [], actif = null, boutons = [].slice.call(document.querySelectorAll('.jouer'));
+  function arreter() {
+    minuteries.forEach(clearTimeout); minuteries = [];
+    boutons.forEach(function (b) { b.textContent = '▶ ' + b.getAttribute('data-nom'); });
+    actif = null; if (ctx) { ctx.close(); ctx = null; }
+  }
+  boutons.forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      var etait = actif; arreter(); if (etait === i) return;
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      ctx = new AC(); actif = i; b.textContent = '■ Arrêter';
+      var t0 = ctx.currentTime + 0.15, fin = 0;
+      chansons[i].forEach(function (n) {
+        var o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + n[0], d = Math.max(n[1], 0.12);
+        o.type = 'triangle'; o.frequency.value = 440 * Math.pow(2, (n[2] - 69) / 12);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.28, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.25);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.3); fin = Math.max(fin, n[0] + d + 0.4);
+      });
+      minuteries.push(setTimeout(arreter, (fin + 0.3) * 1000));
     });
-    minuteries.push(setTimeout(arreter, (fin + 0.3) * 1000));
   });
 })();
 (function () {
