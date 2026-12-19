@@ -7,19 +7,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
-<link rel="stylesheet" href="partitions.css?v=b4d3e090">
+<link rel="stylesheet" href="partitions.css?v=2e5e335a">
 </head>
 <body class="carnet">
 <main>
+<aside class="commandes">
 <a class="retour" href="./">← Les partitions</a>
 <h1>Ode à la joie à deux mains</h1>
 <p class="dit">Un arrangement facile, avec des accords à la main gauche.</p>
-<div class="barre">
-  <button class="bouton jouer" type="button" data-nom="Ode à la joie">▶ Ode à la joie</button>
-  <a class="bouton autre" href="ode_a_la_joie_une_main.html">Une main</a>
-  <a class="bouton autre" href="ode_a_la_joie.pdf">Imprimer (PDF)</a>
-</div>
-<div class="barre" role="tablist"><button class="bouton autre onglet" type="button" role="tab" data-page="0">Page 1</button><button class="bouton autre onglet" type="button" role="tab" data-page="1">Page 2</button></div>
+<div class="version" role="group" aria-label="Version"><a class="on" href="ode_a_la_joie.html" aria-current=page>Deux mains</a><a class="" href="ode_a_la_joie_une_main.html">Une main</a></div>
+<div class="chansons"><button class="jouer" type="button" data-nom="Ode à la joie">▶ Ode à la joie</button></div>
+<div class="pages" role="tablist" aria-label="Pages"><button class="onglet" type="button" role="tab" data-page="0">1</button><button class="onglet" type="button" role="tab" data-page="1">2</button></div>
+<h2>Une couleur par note</h2>
+<ul class="notes"><li style="background:#d91a1a">do</li><li style="background:#ed7300">ré</li><li style="background:#bf9900">mi</li><li style="background:#1a9433">fa</li><li style="background:#0d8dcc">sol</li><li style="background:#3340bf">la</li><li style="background:#9433b3">si</li></ul>
+<p class="pied">Le numéro au-dessus de chaque note dit le doigt : 1 le pouce, 5 le petit doigt.</p>
+</aside>
 <div class="feuille" role="img" aria-label="La partition : Ode à la joie à deux mains">
 <div class="page" data-page="0"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2" viewBox="0.0000 -0.0000 135.2075 95.6013">
 <style type="text/css">
@@ -2592,23 +2594,22 @@ c0 -25 -40 -29 -40 -54c0 -31 40 -36 76 -36c55 0 71 69 71 133c0 61 -16 125 -68 12
 </g>
 </svg>
 </div>
+<button class="fleche av" type="button" aria-label="Page précédente">‹</button>
+<button class="fleche ap" type="button" aria-label="Page suivante">›</button>
 </div>
-<h2>Une couleur par note</h2>
-<ul class="notes"><li style="background:#d91a1a">do</li><li style="background:#ed7300">ré</li><li style="background:#bf9900">mi</li><li style="background:#1a9433">fa</li><li style="background:#0d8dcc">sol</li><li style="background:#3340bf">la</li><li style="background:#9433b3">si</li></ul>
-<p class="pied">Le numéro au-dessus de chaque note dit le doigt : 1 le pouce, 5 le petit doigt.</p>
 </main>
 <script>(function () {
   var chansons = [[[0.0, 0.6, 64], [0.0, 1.2, 48], [0.6, 0.6, 64], [1.2, 0.6, 65], [1.2, 1.2, 52], [1.2, 1.2, 55], [1.8, 0.6, 67], [2.4, 0.6, 67], [2.4, 1.2, 43], [3.0, 0.6, 65], [3.6, 0.6, 64], [3.6, 1.2, 47], [3.6, 1.2, 50], [4.2, 0.6, 62], [4.8, 0.6, 60], [4.8, 1.2, 48], [5.4, 0.6, 60], [6.0, 0.6, 62], [6.0, 1.2, 52], [6.0, 1.2, 55], [6.6, 0.6, 64], [7.2, 0.9, 64], [7.2, 1.2, 43], [8.1, 0.3, 62], [8.4, 1.2, 43], [8.4, 1.2, 62], [9.6, 0.6, 64], [9.6, 1.2, 48], [10.2, 0.6, 64], [10.8, 0.6, 65], [10.8, 1.2, 52], [10.8, 1.2, 55], [11.4, 0.6, 67], [12.0, 0.6, 67], [12.0, 1.2, 43], [12.6, 0.6, 65], [13.2, 0.6, 64], [13.2, 1.2, 47], [13.2, 1.2, 50], [13.8, 0.6, 62], [14.4, 0.6, 60], [14.4, 1.2, 48], [15.0, 0.6, 60], [15.6, 0.6, 62], [15.6, 1.2, 52], [15.6, 1.2, 55], [16.2, 0.6, 64], [16.8, 0.9, 62], [16.8, 1.2, 43], [17.7, 0.3, 60], [18.0, 1.2, 48], [18.0, 1.2, 60], [19.2, 0.6, 62], [19.2, 1.2, 43], [19.8, 0.6, 62], [20.4, 0.6, 64], [20.4, 1.2, 47], [20.4, 1.2, 50], [21.0, 0.6, 60], [21.6, 0.6, 62], [21.6, 1.2, 48], [22.2, 0.3, 64], [22.5, 0.3, 65], [22.8, 0.6, 64], [22.8, 1.2, 52], [22.8, 1.2, 55], [23.4, 0.6, 60], [24.0, 0.6, 62], [24.0, 1.2, 43], [24.6, 0.3, 64], [24.9, 0.3, 65], [25.2, 0.6, 64], [25.2, 1.2, 47], [25.2, 1.2, 50], [25.8, 0.6, 62], [26.4, 0.6, 60], [26.4, 1.2, 48], [27.0, 0.6, 62], [27.6, 1.2, 43], [27.6, 1.2, 55], [28.8, 0.6, 64], [28.8, 1.2, 48], [29.4, 0.6, 64], [30.0, 0.6, 65], [30.0, 1.2, 52], [30.0, 1.2, 55], [30.6, 0.6, 67], [31.2, 0.6, 67], [31.2, 1.2, 43], [31.8, 0.6, 65], [32.4, 0.6, 64], [32.4, 1.2, 47], [32.4, 1.2, 50], [33.0, 0.6, 62], [33.6, 0.6, 60], [33.6, 1.2, 48], [34.2, 0.6, 60], [34.8, 0.6, 62], [34.8, 1.2, 52], [34.8, 1.2, 55], [35.4, 0.6, 64], [36.0, 0.9, 62], [36.0, 1.2, 43], [36.9, 0.3, 60], [37.2, 1.2, 48], [37.2, 1.2, 60]]], ctx = null, minuteries = [], actif = null, boutons = [].slice.call(document.querySelectorAll('.jouer'));
   function arreter() {
     minuteries.forEach(clearTimeout); minuteries = [];
-    boutons.forEach(function (b) { b.textContent = '▶ ' + b.getAttribute('data-nom'); });
+    boutons.forEach(function (b) { b.textContent = '▶ ' + b.getAttribute('data-nom'); b.classList.remove('joue'); });
     actif = null; if (ctx) { ctx.close(); ctx = null; }
   }
   boutons.forEach(function (b, i) {
     b.addEventListener('click', function () {
       var etait = actif; arreter(); if (etait === i) return;
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      ctx = new AC(); actif = i; b.textContent = '■ Arrêter';
+      ctx = new AC(); actif = i; b.textContent = '■ ' + b.getAttribute('data-nom'); b.classList.add('joue');
       var t0 = ctx.currentTime + 0.15, fin = 0;
       chansons[i].forEach(function (n) {
         var o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + n[0], d = Math.max(n[1], 0.12);
@@ -2624,10 +2625,23 @@ c0 -25 -40 -29 -40 -54c0 -31 40 -36 76 -36c55 0 71 69 71 133c0 61 -16 125 -68 12
   var onglets = [].slice.call(document.querySelectorAll('.onglet')), pages = [].slice.call(document.querySelectorAll('.page'));
   function voir(i) {
     pages.forEach(function (p, j) { p.hidden = j !== i; });
-    onglets.forEach(function (o, j) { o.setAttribute('aria-selected', j === i ? 'true' : 'false'); o.style.background = j === i ? '#2f9e6e' : ''; });
+    onglets.forEach(function (o, j) { o.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+    var av = document.querySelector('.fleche.av'), ap = document.querySelector('.fleche.ap');
+    if (av) av.disabled = i === 0; if (ap) ap.disabled = i === pages.length - 1;
   }
-  onglets.forEach(function (o, j) { o.addEventListener('click', function () { voir(j); }); });
-  voir(0);
+  var cur = 0;
+  function aller(i) { if (!pages.length) return; cur = Math.max(0, Math.min(pages.length - 1, i)); voir(cur); }
+  onglets.forEach(function (o, j) { o.addEventListener('click', function () { aller(j); }); });
+  var av = document.querySelector('.fleche.av'), ap = document.querySelector('.fleche.ap'), f = document.querySelector('.feuille'), x0 = null;
+  if (av) av.addEventListener('click', function () { aller(cur - 1); });
+  if (ap) ap.addEventListener('click', function () { aller(cur + 1); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') aller(cur + 1); else if (e.key === 'ArrowLeft') aller(cur - 1); });
+  if (f) {
+    f.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, {passive: true});
+    f.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) aller(dx < 0 ? cur + 1 : cur - 1); }, {passive: true});
+  }
+  aller(0);
+  function voir_(){}
 })();</script>
 </body>
 </html>

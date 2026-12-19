@@ -7,19 +7,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
-<link rel="stylesheet" href="partitions.css?v=b4d3e090">
+<link rel="stylesheet" href="partitions.css?v=2e5e335a">
 </head>
 <body class="carnet">
 <main>
+<aside class="commandes">
 <a class="retour" href="./">← Les partitions</a>
 <h1>Carnet de Noël</h1>
 <p class="dit">Vive le vent, Douce nuit et We wish you a merry Christmas, au niveau du carnet de 7 ans.</p>
-<div class="barre">
-  <button class="bouton jouer" type="button" data-nom="Vive le vent">▶ Vive le vent</button><button class="bouton jouer" type="button" data-nom="Douce nuit">▶ Douce nuit</button><button class="bouton jouer" type="button" data-nom="We wish you a merry Christmas">▶ We wish you a merry Christmas</button>
-  <a class="bouton autre" href="carnet_noel_une_main.html">Une main</a>
-  <a class="bouton autre" href="carnet_noel.pdf">Imprimer (PDF)</a>
-</div>
-<div class="barre" role="tablist"><button class="bouton autre onglet" type="button" role="tab" data-page="0">Page 1</button><button class="bouton autre onglet" type="button" role="tab" data-page="1">Page 2</button><button class="bouton autre onglet" type="button" role="tab" data-page="2">Page 3</button><button class="bouton autre onglet" type="button" role="tab" data-page="3">Page 4</button><button class="bouton autre onglet" type="button" role="tab" data-page="4">Page 5</button></div>
+<div class="version" role="group" aria-label="Version"><a class="on" href="carnet_noel.html" aria-current=page>Deux mains</a><a class="" href="carnet_noel_une_main.html">Une main</a></div>
+<div class="chansons"><button class="jouer" type="button" data-nom="Vive le vent">▶ Vive le vent</button><button class="jouer" type="button" data-nom="Douce nuit">▶ Douce nuit</button><button class="jouer" type="button" data-nom="We wish you a merry Christmas">▶ We wish you a merry Christmas</button></div>
+<div class="pages" role="tablist" aria-label="Pages"><button class="onglet" type="button" role="tab" data-page="0">1</button><button class="onglet" type="button" role="tab" data-page="1">2</button><button class="onglet" type="button" role="tab" data-page="2">3</button><button class="onglet" type="button" role="tab" data-page="3">4</button><button class="onglet" type="button" role="tab" data-page="4">5</button></div>
+<h2>Une couleur par note</h2>
+<ul class="notes"><li style="background:#d91a1a">do</li><li style="background:#ed7300">ré</li><li style="background:#bf9900">mi</li><li style="background:#1a9433">fa</li><li style="background:#0d8dcc">sol</li><li style="background:#3340bf">la</li><li style="background:#9433b3">si</li></ul>
+<p class="pied">Le numéro au-dessus de chaque note dit le doigt : 1 le pouce, 5 le petit doigt.</p>
+</aside>
 <div class="feuille" role="img" aria-label="La partition : Carnet de Noël">
 <div class="page" data-page="0"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2" viewBox="0.0000 -0.0000 130.0072 91.9243">
 <style type="text/css">
@@ -5022,23 +5024,22 @@ s-7 -20 -20 -20h-61v-16h-110v16h-160c-32 0 -42 19 -42 31c0 4 0 7 2 9c78 90 146 1
 </g>
 </svg>
 </div>
+<button class="fleche av" type="button" aria-label="Page précédente">‹</button>
+<button class="fleche ap" type="button" aria-label="Page suivante">›</button>
 </div>
-<h2>Une couleur par note</h2>
-<ul class="notes"><li style="background:#d91a1a">do</li><li style="background:#ed7300">ré</li><li style="background:#bf9900">mi</li><li style="background:#1a9433">fa</li><li style="background:#0d8dcc">sol</li><li style="background:#3340bf">la</li><li style="background:#9433b3">si</li></ul>
-<p class="pied">Le numéro au-dessus de chaque note dit le doigt : 1 le pouce, 5 le petit doigt.</p>
 </main>
 <script>(function () {
   var chansons = [[[0.0, 0.545, 64], [0.0, 2.182, 48], [0.545, 0.545, 64], [1.091, 1.091, 64], [2.182, 0.545, 64], [2.182, 2.182, 48], [2.727, 0.545, 64], [3.273, 1.091, 64], [4.364, 0.545, 64], [4.364, 2.182, 48], [4.909, 0.545, 67], [5.455, 0.818, 60], [6.273, 0.273, 62], [6.545, 2.182, 48], [6.545, 2.182, 64], [8.727, 0.545, 65], [8.727, 2.182, 41], [9.273, 0.545, 65], [9.818, 0.818, 65], [10.636, 0.273, 65], [10.909, 0.545, 65], [10.909, 2.182, 48], [11.455, 0.545, 64], [12.0, 0.545, 64], [12.545, 0.273, 64], [12.818, 0.273, 64], [13.091, 0.545, 64], [13.091, 2.182, 43], [13.636, 0.545, 62], [14.182, 0.545, 62], [14.727, 0.545, 64], [15.273, 1.091, 62], [15.273, 2.182, 43], [16.364, 1.091, 67], [17.455, 0.545, 64], [17.455, 2.182, 48], [18.0, 0.545, 64], [18.545, 1.091, 64], [19.636, 0.545, 64], [19.636, 2.182, 48], [20.182, 0.545, 64], [20.727, 1.091, 64], [21.818, 0.545, 64], [21.818, 2.182, 48], [22.364, 0.545, 67], [22.909, 0.818, 60], [23.727, 0.273, 62], [24.0, 2.182, 48], [24.0, 2.182, 64], [26.182, 0.545, 65], [26.182, 2.182, 41], [26.727, 0.545, 65], [27.273, 0.545, 65], [27.818, 0.545, 65], [28.364, 0.545, 65], [28.364, 2.182, 48], [28.909, 0.545, 64], [29.455, 0.545, 64], [30.0, 0.273, 64], [30.273, 0.273, 64], [30.545, 0.545, 67], [30.545, 2.182, 43], [31.091, 0.545, 67], [31.636, 0.545, 65], [32.182, 0.545, 62], [32.727, 2.182, 48], [32.727, 2.182, 60]], [[0.0, 1.125, 67], [0.0, 2.25, 48], [1.125, 0.375, 69], [1.5, 0.75, 67], [2.25, 2.25, 48], [2.25, 2.25, 64], [4.5, 1.125, 67], [4.5, 2.25, 48], [5.625, 0.375, 69], [6.0, 0.75, 67], [6.75, 2.25, 48], [6.75, 2.25, 64], [9.0, 1.5, 74], [9.0, 2.25, 43], [10.5, 0.75, 74], [11.25, 2.25, 43], [11.25, 2.25, 71], [13.5, 1.5, 72], [13.5, 2.25, 48], [15.0, 0.75, 72], [15.75, 2.25, 48], [15.75, 2.25, 67], [18.0, 1.5, 69], [18.0, 2.25, 41], [19.5, 0.75, 69], [20.25, 1.125, 72], [20.25, 2.25, 41], [21.375, 0.375, 71], [21.75, 0.75, 69], [22.5, 1.125, 67], [22.5, 2.25, 48], [23.625, 0.375, 69], [24.0, 0.75, 67], [24.75, 2.25, 48], [24.75, 2.25, 64], [27.0, 1.5, 69], [27.0, 2.25, 41], [28.5, 0.75, 69], [29.25, 1.125, 72], [29.25, 2.25, 41], [30.375, 0.375, 71], [30.75, 0.75, 69], [31.5, 1.125, 67], [31.5, 2.25, 48], [32.625, 0.375, 69], [33.0, 0.75, 67], [33.75, 2.25, 48], [33.75, 2.25, 64], [36.0, 1.5, 74], [36.0, 2.25, 43], [37.5, 0.75, 74], [38.25, 1.125, 77], [38.25, 2.25, 43], [39.375, 0.375, 74], [39.75, 0.75, 71], [40.5, 2.25, 48], [40.5, 2.25, 72], [42.75, 2.25, 48], [42.75, 2.25, 76], [45.0, 0.75, 72], [45.0, 2.25, 48], [45.75, 0.75, 67], [46.5, 0.75, 64], [47.25, 1.125, 67], [47.25, 2.25, 43], [48.375, 0.375, 65], [48.75, 0.75, 62], [49.5, 2.25, 48], [49.5, 2.25, 60]], [[0.0, 0.5, 55], [0.5, 0.5, 60], [0.5, 1.5, 48], [1.0, 0.25, 60], [1.25, 0.25, 62], [1.5, 0.25, 60], [1.75, 0.25, 59], [2.0, 0.5, 57], [2.0, 1.5, 41], [2.5, 0.5, 57], [3.0, 0.5, 57], [3.5, 0.5, 62], [3.5, 1.5, 43], [4.0, 0.25, 62], [4.25, 0.25, 64], [4.5, 0.25, 62], [4.75, 0.25, 60], [5.0, 0.5, 59], [5.0, 1.5, 43], [5.5, 0.5, 55], [6.0, 0.5, 55], [6.5, 0.5, 64], [6.5, 1.5, 48], [7.0, 0.25, 64], [7.25, 0.25, 65], [7.5, 0.25, 64], [7.75, 0.25, 62], [8.0, 0.5, 60], [8.0, 1.5, 41], [8.5, 0.5, 57], [9.0, 0.25, 55], [9.25, 0.25, 55], [9.5, 0.5, 41], [9.5, 0.5, 57], [10.0, 0.5, 62], [10.0, 1.0, 43], [10.5, 0.5, 59], [11.0, 1.5, 48], [11.0, 1.5, 60]]], ctx = null, minuteries = [], actif = null, boutons = [].slice.call(document.querySelectorAll('.jouer'));
   function arreter() {
     minuteries.forEach(clearTimeout); minuteries = [];
-    boutons.forEach(function (b) { b.textContent = '▶ ' + b.getAttribute('data-nom'); });
+    boutons.forEach(function (b) { b.textContent = '▶ ' + b.getAttribute('data-nom'); b.classList.remove('joue'); });
     actif = null; if (ctx) { ctx.close(); ctx = null; }
   }
   boutons.forEach(function (b, i) {
     b.addEventListener('click', function () {
       var etait = actif; arreter(); if (etait === i) return;
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      ctx = new AC(); actif = i; b.textContent = '■ Arrêter';
+      ctx = new AC(); actif = i; b.textContent = '■ ' + b.getAttribute('data-nom'); b.classList.add('joue');
       var t0 = ctx.currentTime + 0.15, fin = 0;
       chansons[i].forEach(function (n) {
         var o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + n[0], d = Math.max(n[1], 0.12);
@@ -5054,10 +5055,23 @@ s-7 -20 -20 -20h-61v-16h-110v16h-160c-32 0 -42 19 -42 31c0 4 0 7 2 9c78 90 146 1
   var onglets = [].slice.call(document.querySelectorAll('.onglet')), pages = [].slice.call(document.querySelectorAll('.page'));
   function voir(i) {
     pages.forEach(function (p, j) { p.hidden = j !== i; });
-    onglets.forEach(function (o, j) { o.setAttribute('aria-selected', j === i ? 'true' : 'false'); o.style.background = j === i ? '#2f9e6e' : ''; });
+    onglets.forEach(function (o, j) { o.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+    var av = document.querySelector('.fleche.av'), ap = document.querySelector('.fleche.ap');
+    if (av) av.disabled = i === 0; if (ap) ap.disabled = i === pages.length - 1;
   }
-  onglets.forEach(function (o, j) { o.addEventListener('click', function () { voir(j); }); });
-  voir(0);
+  var cur = 0;
+  function aller(i) { if (!pages.length) return; cur = Math.max(0, Math.min(pages.length - 1, i)); voir(cur); }
+  onglets.forEach(function (o, j) { o.addEventListener('click', function () { aller(j); }); });
+  var av = document.querySelector('.fleche.av'), ap = document.querySelector('.fleche.ap'), f = document.querySelector('.feuille'), x0 = null;
+  if (av) av.addEventListener('click', function () { aller(cur - 1); });
+  if (ap) ap.addEventListener('click', function () { aller(cur + 1); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') aller(cur + 1); else if (e.key === 'ArrowLeft') aller(cur - 1); });
+  if (f) {
+    f.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, {passive: true});
+    f.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) aller(dx < 0 ? cur + 1 : cur - 1); }, {passive: true});
+  }
+  aller(0);
+  function voir_(){}
 })();</script>
 </body>
 </html>

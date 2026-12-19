@@ -7,19 +7,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
-<link rel="stylesheet" href="partitions.css?v=b4d3e090">
+<link rel="stylesheet" href="partitions.css?v=2e5e335a">
 </head>
 <body class="carnet">
 <main>
+<aside class="commandes">
 <a class="retour" href="./">← Les partitions</a>
 <h1>Carnet pour les 4 ans</h1>
 <p class="dit">Une seule main, la droite, posée sur do ré mi fa sol. Au clair de la lune et l&#x27;Ode à la joie.</p>
-<div class="barre">
-  <button class="bouton jouer" type="button" data-nom="Au clair de la lune">▶ Au clair de la lune</button><button class="bouton jouer" type="button" data-nom="Ode à la joie">▶ Ode à la joie</button>
-  
-  <a class="bouton autre" href="carnet_4_ans.pdf">Imprimer (PDF)</a>
-</div>
-<div class="barre" role="tablist"><button class="bouton autre onglet" type="button" role="tab" data-page="0">Page 1</button><button class="bouton autre onglet" type="button" role="tab" data-page="1">Page 2</button></div>
+
+<div class="chansons"><button class="jouer" type="button" data-nom="Au clair de la lune">▶ Au clair de la lune</button><button class="jouer" type="button" data-nom="Ode à la joie">▶ Ode à la joie</button></div>
+<div class="pages" role="tablist" aria-label="Pages"><button class="onglet" type="button" role="tab" data-page="0">1</button><button class="onglet" type="button" role="tab" data-page="1">2</button></div>
+<h2>Une couleur par note</h2>
+<ul class="notes"><li style="background:#d91a1a">do</li><li style="background:#ed7300">ré</li><li style="background:#bf9900">mi</li><li style="background:#1a9433">fa</li><li style="background:#0d8dcc">sol</li><li style="background:#3340bf">la</li><li style="background:#9433b3">si</li></ul>
+<p class="pied">Le numéro au-dessus de chaque note dit le doigt : 1 le pouce, 5 le petit doigt.</p>
+</aside>
 <div class="feuille" role="img" aria-label="La partition : Carnet pour les 4 ans">
 <div class="page" data-page="0"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2" viewBox="0.0000 -0.0000 99.4173 70.2950">
 <style type="text/css">
@@ -1379,23 +1381,22 @@ c0 -25 -40 -29 -40 -54c0 -31 40 -36 76 -36c55 0 71 69 71 133c0 61 -16 125 -68 12
 </g>
 </svg>
 </div>
+<button class="fleche av" type="button" aria-label="Page précédente">‹</button>
+<button class="fleche ap" type="button" aria-label="Page suivante">›</button>
 </div>
-<h2>Une couleur par note</h2>
-<ul class="notes"><li style="background:#d91a1a">do</li><li style="background:#ed7300">ré</li><li style="background:#bf9900">mi</li><li style="background:#1a9433">fa</li><li style="background:#0d8dcc">sol</li><li style="background:#3340bf">la</li><li style="background:#9433b3">si</li></ul>
-<p class="pied">Le numéro au-dessus de chaque note dit le doigt : 1 le pouce, 5 le petit doigt.</p>
 </main>
 <script>(function () {
   var chansons = [[[0.0, 0.667, 60], [0.667, 0.667, 60], [1.333, 0.667, 60], [2.0, 0.667, 62], [2.667, 1.333, 64], [4.0, 1.333, 62], [5.333, 0.667, 60], [6.0, 0.667, 64], [6.667, 0.667, 62], [7.333, 0.667, 62], [8.0, 2.667, 60], [10.667, 0.667, 60], [11.333, 0.667, 60], [12.0, 0.667, 60], [12.667, 0.667, 62], [13.333, 1.333, 64], [14.667, 1.333, 62], [16.0, 0.667, 60], [16.667, 0.667, 64], [17.333, 0.667, 62], [18.0, 0.667, 62], [18.667, 2.667, 60]], [[0.0, 0.667, 64], [0.667, 0.667, 64], [1.333, 0.667, 65], [2.0, 0.667, 67], [2.667, 0.667, 67], [3.333, 0.667, 65], [4.0, 0.667, 64], [4.667, 0.667, 62], [5.333, 0.667, 60], [6.0, 0.667, 60], [6.667, 0.667, 62], [7.333, 0.667, 64], [8.0, 1.333, 64], [9.333, 1.333, 62], [10.667, 0.667, 64], [11.333, 0.667, 64], [12.0, 0.667, 65], [12.667, 0.667, 67], [13.333, 0.667, 67], [14.0, 0.667, 65], [14.667, 0.667, 64], [15.333, 0.667, 62], [16.0, 0.667, 60], [16.667, 0.667, 60], [17.333, 0.667, 62], [18.0, 0.667, 64], [18.667, 1.333, 62], [20.0, 1.333, 60]]], ctx = null, minuteries = [], actif = null, boutons = [].slice.call(document.querySelectorAll('.jouer'));
   function arreter() {
     minuteries.forEach(clearTimeout); minuteries = [];
-    boutons.forEach(function (b) { b.textContent = '▶ ' + b.getAttribute('data-nom'); });
+    boutons.forEach(function (b) { b.textContent = '▶ ' + b.getAttribute('data-nom'); b.classList.remove('joue'); });
     actif = null; if (ctx) { ctx.close(); ctx = null; }
   }
   boutons.forEach(function (b, i) {
     b.addEventListener('click', function () {
       var etait = actif; arreter(); if (etait === i) return;
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      ctx = new AC(); actif = i; b.textContent = '■ Arrêter';
+      ctx = new AC(); actif = i; b.textContent = '■ ' + b.getAttribute('data-nom'); b.classList.add('joue');
       var t0 = ctx.currentTime + 0.15, fin = 0;
       chansons[i].forEach(function (n) {
         var o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + n[0], d = Math.max(n[1], 0.12);
@@ -1411,10 +1412,23 @@ c0 -25 -40 -29 -40 -54c0 -31 40 -36 76 -36c55 0 71 69 71 133c0 61 -16 125 -68 12
   var onglets = [].slice.call(document.querySelectorAll('.onglet')), pages = [].slice.call(document.querySelectorAll('.page'));
   function voir(i) {
     pages.forEach(function (p, j) { p.hidden = j !== i; });
-    onglets.forEach(function (o, j) { o.setAttribute('aria-selected', j === i ? 'true' : 'false'); o.style.background = j === i ? '#2f9e6e' : ''; });
+    onglets.forEach(function (o, j) { o.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+    var av = document.querySelector('.fleche.av'), ap = document.querySelector('.fleche.ap');
+    if (av) av.disabled = i === 0; if (ap) ap.disabled = i === pages.length - 1;
   }
-  onglets.forEach(function (o, j) { o.addEventListener('click', function () { voir(j); }); });
-  voir(0);
+  var cur = 0;
+  function aller(i) { if (!pages.length) return; cur = Math.max(0, Math.min(pages.length - 1, i)); voir(cur); }
+  onglets.forEach(function (o, j) { o.addEventListener('click', function () { aller(j); }); });
+  var av = document.querySelector('.fleche.av'), ap = document.querySelector('.fleche.ap'), f = document.querySelector('.feuille'), x0 = null;
+  if (av) av.addEventListener('click', function () { aller(cur - 1); });
+  if (ap) ap.addEventListener('click', function () { aller(cur + 1); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') aller(cur + 1); else if (e.key === 'ArrowLeft') aller(cur - 1); });
+  if (f) {
+    f.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, {passive: true});
+    f.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) aller(dx < 0 ? cur + 1 : cur - 1); }, {passive: true});
+  }
+  aller(0);
+  function voir_(){}
 })();</script>
 </body>
 </html>
