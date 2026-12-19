@@ -3,27 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carnet pour les 4 ans · Partitions de piano</title>
+<title>4 ans · Partitions de piano</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
-<link rel="stylesheet" href="partitions.css?v=2e5e335a">
+<link rel="stylesheet" href="partitions.css?v=4f223d40">
 </head>
 <body class="carnet">
 <main>
 <aside class="commandes">
-<a class="retour" href="./">← Les partitions</a>
-<h1>Carnet pour les 4 ans</h1>
-<p class="dit">Une seule main, la droite, posée sur do ré mi fa sol. Au clair de la lune et l&#x27;Ode à la joie.</p>
-
-<div class="chansons"><button class="jouer" type="button" data-nom="Au clair de la lune">▶ Au clair de la lune</button><button class="jouer" type="button" data-nom="Ode à la joie">▶ Ode à la joie</button></div>
-<div class="pages" role="tablist" aria-label="Pages"><button class="onglet" type="button" role="tab" data-page="0">1</button><button class="onglet" type="button" role="tab" data-page="1">2</button></div>
-<h2>Une couleur par note</h2>
-<ul class="notes"><li style="background:#d91a1a">do</li><li style="background:#ed7300">ré</li><li style="background:#bf9900">mi</li><li style="background:#1a9433">fa</li><li style="background:#0d8dcc">sol</li><li style="background:#3340bf">la</li><li style="background:#9433b3">si</li></ul>
-<p class="pied">Le numéro au-dessus de chaque note dit le doigt : 1 le pouce, 5 le petit doigt.</p>
+<a class="retour" href="./">← Toutes les chansons</a>
+<h1>4 ans</h1>
+<div class="chansons" role="group" aria-label="Chansons"><button class="chanson" type="button">Au clair de la lune</button><button class="chanson" type="button">Ode à la joie</button></div>
+<div class="lancer"><button class="ecouter" type="button"><span class="signe" aria-hidden="true">▶</span><span class="mot">Écouter</span></button>
+<button class="a_toi" type="button"><span class="signe" aria-hidden="true">🎹</span><span class="mot">À toi !</span></button></div>
+<div class="tourner" role="group" aria-label="Tourner la page"><button class="av" type="button" aria-label="Page précédente">◀</button><span class="ou" aria-live="polite"></span><button class="ap" type="button" aria-label="Page suivante">▶</button></div>
 </aside>
-<div class="feuille" role="img" aria-label="La partition : Carnet pour les 4 ans">
-<div class="page" data-page="0"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2" viewBox="0.0000 -0.0000 99.4173 70.2950">
+<div class="feuille">
+<div class="guide" hidden><p class="consigne" aria-live="polite"></p><p class="entendu"></p><button class="passer" type="button">Passer cette note</button></div>
+<div class="page" data-chansons="0" hidden><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2" viewBox="0.0000 -0.0000 99.4173 70.2950">
 <style type="text/css">
 <![CDATA[
 tspan { white-space: pre; }
@@ -139,7 +137,7 @@ tspan { white-space: pre; }
 <g transform="translate(63.7284, 36.8487)">
 <rect x="-0.0474" y="-1.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(93.0000%, 45.0000%, 0.0000%)">
+<g class="tete" data-c="0" data-n="8" color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(69.0903, 39.3487)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -150,14 +148,14 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 </g>
 <g color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(69.0903, 43.5419)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="8" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>ré</tspan>
 </text>
 </g>
 </g>
 <g color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(62.4700, 43.5419)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="7" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>mi</tspan>
 </text>
 </g>
@@ -165,12 +163,12 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 <g transform="translate(70.3487, 36.8487)">
 <rect x="-0.0474" y="-1.0000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(85.0000%, 10.0000%, 10.0000%)">
+<g class="tete" data-c="0" data-n="6" color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(55.5998, 39.8487)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
 </g>
-<g color="rgb(93.0000%, 45.0000%, 0.0000%)">
+<g class="tete" data-c="0" data-n="9" color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(75.7106, 39.3487)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -181,7 +179,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 </g>
 <g color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(75.7106, 43.5419)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="9" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>ré</tspan>
 </text>
 </g>
@@ -193,7 +191,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 </g>
 <g color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(55.5998, 43.5419)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="6" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>do</tspan>
 </text>
 </g>
@@ -213,7 +211,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 <g transform="translate(80.8507, 46.3419)">
 <rect x="0.0000" y="-0.5148" width="0.6600" height="0.0948" ry="0.0292" fill="currentColor"/>
 </g>
-<g color="rgb(75.0000%, 60.0000%, 0.0000%)">
+<g class="tete" data-c="0" data-n="7" color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(62.4700, 38.8487)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -228,7 +226,7 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 <g transform="translate(65.6411, 46.3419)">
 <rect x="0.0000" y="-0.5148" width="0.6600" height="0.0948" ry="0.0292" fill="currentColor"/>
 </g>
-<g color="rgb(85.0000%, 10.0000%, 10.0000%)">
+<g class="tete" data-c="0" data-n="10" color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(84.6319, 39.8487)">
 <path transform="scale(0.0040, -0.0040)" d="M215 114c-50 0 -71 -42 -71 -88c0 -79 60 -140 139 -140c50 0 70 42 70 88c0 79 -59 140 -138 140zM497 0c0 -43 -35 -74 -73 -95c-54 -29 -114 -40 -175 -40s-122 11 -176 40c-38 21 -73 52 -73 95s35 74 73 95c54 29 115 40 176 40s121 -11 175 -40
 c38 -21 73 -52 73 -95z" fill="currentColor"/>
@@ -240,7 +238,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 </g>
 <g color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(84.6319, 43.5419)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="10" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>do</tspan>
 </text>
 </g>
@@ -253,7 +251,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 <g transform="translate(76.9690, 36.8487)">
 <rect x="-0.0474" y="-1.0000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(85.0000%, 10.0000%, 10.0000%)">
+<g class="tete" data-c="0" data-n="1" color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(17.1066, 39.8487)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -264,7 +262,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 </g>
 <g color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(17.1066, 43.5419)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="1" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>do</tspan>
 </text>
 </g>
@@ -277,7 +275,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 <g transform="translate(18.3650, 36.8487)">
 <rect x="-0.0474" y="-0.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(85.0000%, 10.0000%, 10.0000%)">
+<g class="tete" data-c="0" data-n="2" color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(23.7269, 39.8487)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -288,7 +286,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 </g>
 <g color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(23.7269, 43.5419)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="2" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>do</tspan>
 </text>
 </g>
@@ -301,7 +299,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 <g transform="translate(24.9853, 36.8487)">
 <rect x="-0.0474" y="-0.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(93.0000%, 45.0000%, 0.0000%)">
+<g class="tete" data-c="0" data-n="3" color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(30.3471, 39.3487)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -313,7 +311,7 @@ c70 -84 132 -246 132 -359c0 -144 -87 -256 -183 -365c20 -69 39 -138 55 -208zM459 
 c0 -44 26 -92 82 -124c4 -4 7 -9 7 -14c0 -11 -9 -21 -20 -21c-3 0 -6 1 -9 2c-80 43 -116 114 -116 184c0 88 57 173 158 196c-14 60 -30 119 -46 178c-108 -121 -216 -242 -216 -402zM411 1050c-99 -50 -161 -151 -161 -262c0 -76 15 -137 33 -200c82 97 149 198 149 325
 c0 58 -4 84 -21 137z" fill="currentColor"/>
 </g>
-<g color="rgb(85.0000%, 10.0000%, 10.0000%)">
+<g class="tete" data-c="0" data-n="0" color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(10.4863, 39.8487)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -324,7 +322,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 </g>
 <g color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(10.4863, 43.5419)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="0" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>do</tspan>
 </text>
 </g>
@@ -342,12 +340,12 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 </g>
 <g color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(30.3471, 43.5419)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="3" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>ré</tspan>
 </text>
 </g>
 </g>
-<g color="rgb(93.0000%, 45.0000%, 0.0000%)">
+<g class="tete" data-c="0" data-n="5" color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(46.2836, 39.3487)">
 <path transform="scale(0.0040, -0.0040)" d="M316 67c0 25 -20 42 -42 42c-4 0 -9 -1 -13 -2c-31 -9 -79 -41 -117 -65s-86 -55 -107 -80c-7 -8 -10 -19 -10 -29c0 -25 20 -42 42 -42c4 0 9 1 13 2c31 9 79 41 117 65s86 55 107 80c7 8 10 19 10 29zM265 135c44 0 78 -21 78 -68c0 -19 -5 -39 -11 -57
 c-12 -37 -33 -71 -65 -93c-53 -36 -114 -52 -189 -52c-44 0 -78 21 -78 68c0 19 5 39 11 57c12 37 33 71 65 93c53 36 114 52 189 52z" fill="currentColor"/>
@@ -359,7 +357,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 </g>
 <g color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(46.2836, 43.5419)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="5" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>ré</tspan>
 </text>
 </g>
@@ -380,7 +378,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 <g transform="translate(31.6055, 36.8487)">
 <rect x="-0.0474" y="-1.0000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(75.0000%, 60.0000%, 0.0000%)">
+<g class="tete" data-c="0" data-n="4" color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(38.2685, 38.8487)">
 <path transform="scale(0.0040, -0.0040)" d="M316 67c0 25 -20 42 -42 42c-4 0 -9 -1 -13 -2c-31 -9 -79 -41 -117 -65s-86 -55 -107 -80c-7 -8 -10 -19 -10 -29c0 -25 20 -42 42 -42c4 0 9 1 13 2c31 9 79 41 117 65s86 55 107 80c7 8 10 19 10 29zM265 135c44 0 78 -21 78 -68c0 -19 -5 -39 -11 -57
 c-12 -37 -33 -71 -65 -93c-53 -36 -114 -52 -189 -52c-44 0 -78 21 -78 68c0 19 5 39 11 57c12 37 33 71 65 93c53 36 114 52 189 52z" fill="currentColor"/>
@@ -401,7 +399,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 </g>
 <g color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(38.2685, 43.5419)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="4" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>mi</tspan>
 </text>
 </g>
@@ -464,7 +462,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 <g transform="translate(63.3175, 57.8349)">
 <rect x="-0.0474" y="-1.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(93.0000%, 45.0000%, 0.0000%)">
+<g class="tete" data-c="0" data-n="19" color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(68.6259, 60.3349)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -475,14 +473,14 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 </g>
 <g color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(68.6259, 64.5281)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="19" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>ré</tspan>
 </text>
 </g>
 </g>
 <g color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(62.0591, 64.5281)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="18" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>mi</tspan>
 </text>
 </g>
@@ -490,12 +488,12 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 <g transform="translate(69.8843, 57.8349)">
 <rect x="-0.0474" y="-1.0000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(85.0000%, 10.0000%, 10.0000%)">
+<g class="tete" data-c="0" data-n="17" color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(55.2423, 60.8349)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
 </g>
-<g color="rgb(93.0000%, 45.0000%, 0.0000%)">
+<g class="tete" data-c="0" data-n="20" color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(75.1927, 60.3349)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -506,7 +504,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 </g>
 <g color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(75.1927, 64.5281)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="20" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>ré</tspan>
 </text>
 </g>
@@ -518,7 +516,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 </g>
 <g color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(55.2423, 64.5281)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="17" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>do</tspan>
 </text>
 </g>
@@ -535,7 +533,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 <path transform="scale(0.0063, -0.0063)" d="M164 487c14 0 23 14 37 14c9 0 17 -11 17 -24v-368c0 -41 29 -77 68 -77c11 0 16 -8 16 -16s-5 -16 -16 -16c-41 0 -81 13 -122 13s-82 -13 -123 -13c-11 0 -16 8 -16 16s5 16 16 16c39 0 68 36 68 77v192c0 16 -12 25 -22 25c-6 0 -11 -3 -14 -9l-37 -83
 c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13z" fill="currentColor"/>
 </g>
-<g color="rgb(75.0000%, 60.0000%, 0.0000%)">
+<g class="tete" data-c="0" data-n="18" color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(62.0591, 59.8349)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -556,7 +554,7 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 <g transform="translate(71.4038, 67.3281)">
 <rect x="0.0000" y="-0.5148" width="0.6600" height="0.0948" ry="0.0292" fill="currentColor"/>
 </g>
-<g color="rgb(85.0000%, 10.0000%, 10.0000%)">
+<g class="tete" data-c="0" data-n="21" color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(84.0556, 60.8349)">
 <path transform="scale(0.0040, -0.0040)" d="M215 114c-50 0 -71 -42 -71 -88c0 -79 60 -140 139 -140c50 0 70 42 70 88c0 79 -59 140 -138 140zM497 0c0 -43 -35 -74 -73 -95c-54 -29 -114 -40 -175 -40s-122 11 -176 40c-38 21 -73 52 -73 95s35 74 73 95c54 29 115 40 176 40s121 -11 175 -40
 c38 -21 73 -52 73 -95z" fill="currentColor"/>
@@ -568,7 +566,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 </g>
 <g color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(84.0556, 64.5281)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="21" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>do</tspan>
 </text>
 </g>
@@ -589,7 +587,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 <g transform="translate(11.7447, 57.8349)">
 <rect x="-0.0474" y="-0.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(85.0000%, 10.0000%, 10.0000%)">
+<g class="tete" data-c="0" data-n="12" color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(17.0531, 60.8349)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -600,7 +598,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 </g>
 <g color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(17.0531, 64.5281)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="12" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>do</tspan>
 </text>
 </g>
@@ -615,12 +613,12 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 </g>
 <g color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(10.4863, 64.5281)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="11" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>do</tspan>
 </text>
 </g>
 </g>
-<g color="rgb(85.0000%, 10.0000%, 10.0000%)">
+<g class="tete" data-c="0" data-n="13" color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(23.6200, 60.8349)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -631,7 +629,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 </g>
 <g color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(23.6200, 64.5281)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="13" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>do</tspan>
 </text>
 </g>
@@ -656,7 +654,7 @@ c0 58 -4 84 -21 137z" fill="currentColor"/>
 <g transform="translate(24.8783, 57.8349)">
 <rect x="-0.0474" y="-0.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(85.0000%, 10.0000%, 10.0000%)">
+<g class="tete" data-c="0" data-n="11" color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(10.4863, 60.8349)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -667,7 +665,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 </g>
 <g color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(38.0497, 64.5281)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="15" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>mi</tspan>
 </text>
 </g>
@@ -684,20 +682,20 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 <g transform="translate(39.3743, 57.8349)">
 <rect x="-0.0474" y="-1.5000" width="0.0948" height="3.2316" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(93.0000%, 45.0000%, 0.0000%)">
+<g class="tete" data-c="0" data-n="16" color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(45.9979, 60.3349)">
 <path transform="scale(0.0040, -0.0040)" d="M316 67c0 25 -20 42 -42 42c-4 0 -9 -1 -13 -2c-31 -9 -79 -41 -117 -65s-86 -55 -107 -80c-7 -8 -10 -19 -10 -29c0 -25 20 -42 42 -42c4 0 9 1 13 2c31 9 79 41 117 65s86 55 107 80c7 8 10 19 10 29zM265 135c44 0 78 -21 78 -68c0 -19 -5 -39 -11 -57
 c-12 -37 -33 -71 -65 -93c-53 -36 -114 -52 -189 -52c-44 0 -78 21 -78 68c0 19 5 39 11 57c12 37 33 71 65 93c53 36 114 52 189 52z" fill="currentColor"/>
 </g>
 </g>
-<g color="rgb(93.0000%, 45.0000%, 0.0000%)">
+<g class="tete" data-c="0" data-n="14" color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(30.1868, 60.3349)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
 </g>
 <g color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(30.1868, 64.5281)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="14" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>ré</tspan>
 </text>
 </g>
@@ -724,12 +722,12 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 </g>
 <g color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(45.9979, 64.5281)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="0" data-n="16" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>ré</tspan>
 </text>
 </g>
 </g>
-<g color="rgb(75.0000%, 60.0000%, 0.0000%)">
+<g class="tete" data-c="0" data-n="15" color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(38.0497, 59.8349)">
 <path transform="scale(0.0040, -0.0040)" d="M316 67c0 25 -20 42 -42 42c-4 0 -9 -1 -13 -2c-31 -9 -79 -41 -117 -65s-86 -55 -107 -80c-7 -8 -10 -19 -10 -29c0 -25 20 -42 42 -42c4 0 9 1 13 2c31 9 79 41 117 65s86 55 107 80c7 8 10 19 10 29zM265 135c44 0 78 -21 78 -68c0 -19 -5 -39 -11 -57
 c-12 -37 -33 -71 -65 -93c-53 -36 -114 -52 -189 -52c-44 0 -78 21 -78 68c0 19 5 39 11 57c12 37 33 71 65 93c53 36 114 52 189 52z" fill="currentColor"/>
@@ -741,7 +739,7 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 </g>
 </svg>
 </div>
-<div class="page" data-page="1"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2" viewBox="0.0000 -0.0000 99.4173 70.2950">
+<div class="page" data-chansons="1" hidden><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2" viewBox="0.0000 -0.0000 99.4173 70.2950">
 <style type="text/css">
 <![CDATA[
 tspan { white-space: pre; }
@@ -785,7 +783,7 @@ tspan { white-space: pre; }
 <g transform="translate(4.6863, 15.1623)">
 <rect x="52.4573" y="-0.0865" width="1.9587" height="0.1729" ry="0.0865" fill="currentColor"/>
 </g>
-<g color="rgb(85.0000%, 10.0000%, 10.0000%)">
+<g class="tete" data-c="1" data-n="9" color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(63.0332, 15.1623)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -796,7 +794,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 </g>
 <g color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(63.0332, 18.8555)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="9" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>do</tspan>
 </text>
 </g>
@@ -804,12 +802,12 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 <g transform="translate(64.2916, 12.1623)">
 <rect x="-0.0474" y="-0.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(93.0000%, 45.0000%, 0.0000%)">
+<g class="tete" data-c="1" data-n="7" color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(50.6654, 14.6623)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
 </g>
-<g color="rgb(93.0000%, 45.0000%, 0.0000%)">
+<g class="tete" data-c="1" data-n="10" color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(68.5962, 14.6623)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -820,7 +818,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 </g>
 <g color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(68.5962, 18.8555)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="10" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>ré</tspan>
 </text>
 </g>
@@ -834,7 +832,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 </g>
 <g color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(50.6654, 18.8555)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="7" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>ré</tspan>
 </text>
 </g>
@@ -842,7 +840,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 <g transform="translate(51.9238, 12.1623)">
 <rect x="-0.0474" y="-1.0000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(85.0000%, 10.0000%, 10.0000%)">
+<g class="tete" data-c="1" data-n="8" color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(57.4701, 15.1623)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -853,7 +851,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 </g>
 <g color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(57.4701, 18.8555)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="8" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>do</tspan>
 </text>
 </g>
@@ -861,7 +859,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 <g transform="translate(58.7285, 12.1623)">
 <rect x="-0.0474" y="-0.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(93.0000%, 45.0000%, 0.0000%)">
+<g class="tete" data-c="1" data-n="13" color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(87.6845, 14.6623)">
 <path transform="scale(0.0040, -0.0040)" d="M316 67c0 25 -20 42 -42 42c-4 0 -9 -1 -13 -2c-31 -9 -79 -41 -117 -65s-86 -55 -107 -80c-7 -8 -10 -19 -10 -29c0 -25 20 -42 42 -42c4 0 9 1 13 2c31 9 79 41 117 65s86 55 107 80c7 8 10 19 10 29zM265 135c44 0 78 -21 78 -68c0 -19 -5 -39 -11 -57
 c-12 -37 -33 -71 -65 -93c-53 -36 -114 -52 -189 -52c-44 0 -78 21 -78 68c0 19 5 39 11 57c12 37 33 71 65 93c53 36 114 52 189 52z" fill="currentColor"/>
@@ -873,7 +871,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 </g>
 <g color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(87.6845, 18.8555)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="13" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>ré</tspan>
 </text>
 </g>
@@ -887,7 +885,7 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 </g>
 <g color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(74.1592, 18.8555)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="11" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>mi</tspan>
 </text>
 </g>
@@ -895,7 +893,7 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 <g transform="translate(75.4176, 12.1623)">
 <rect x="-0.0474" y="-1.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(75.0000%, 60.0000%, 0.0000%)">
+<g class="tete" data-c="1" data-n="12" color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(80.9909, 14.1623)">
 <path transform="scale(0.0040, -0.0040)" d="M316 67c0 25 -20 42 -42 42c-4 0 -9 -1 -13 -2c-31 -9 -79 -41 -117 -65s-86 -55 -107 -80c-7 -8 -10 -19 -10 -29c0 -25 20 -42 42 -42c4 0 9 1 13 2c31 9 79 41 117 65s86 55 107 80c7 8 10 19 10 29zM265 135c44 0 78 -21 78 -68c0 -19 -5 -39 -11 -57
 c-12 -37 -33 -71 -65 -93c-53 -36 -114 -52 -189 -52c-44 0 -78 21 -78 68c0 19 5 39 11 57c12 37 33 71 65 93c53 36 114 52 189 52z" fill="currentColor"/>
@@ -905,14 +903,14 @@ c-12 -37 -33 -71 -65 -93c-53 -36 -114 -52 -189 -52c-44 0 -78 21 -78 68c0 19 5 39
 <path transform="scale(0.0063, -0.0063)" d="M147 468c-27 0 -55 -9 -55 -33c0 -22 35 -25 35 -47c0 -32 -25 -57 -57 -57s-57 25 -57 57c0 66 64 112 134 112c90 0 165 -35 165 -115c0 -40 -6 -76 -41 -92c-13 -6 -19 -17 -19 -29s6 -24 19 -30c38 -18 55 -51 55 -94c0 -91 -77 -140 -175 -140
 c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -26 31 -36 61 -36c47 0 66 55 66 108c0 59 -3 104 -54 104h-75c-13 0 -20 10 -20 20s7 20 20 20h75c50 0 54 43 54 101c0 51 -21 83 -70 83z" fill="currentColor"/>
 </g>
-<g color="rgb(75.0000%, 60.0000%, 0.0000%)">
+<g class="tete" data-c="1" data-n="11" color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(74.1592, 14.1623)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
 </g>
 <g color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(80.9909, 18.8555)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="12" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>mi</tspan>
 </text>
 </g>
@@ -922,12 +920,12 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 </g>
 <g color="rgb(10.0000%, 58.0000%, 20.0000%)">
 <g transform="translate(21.6124, 18.8555)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="2" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>fa</tspan>
 </text>
 </g>
 </g>
-<g color="rgb(75.0000%, 60.0000%, 0.0000%)">
+<g class="tete" data-c="1" data-n="1" color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(16.0494, 14.1623)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -938,7 +936,7 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 </g>
 <g color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(16.0494, 18.8555)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="1" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>mi</tspan>
 </text>
 </g>
@@ -946,7 +944,7 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 <g transform="translate(17.3078, 12.1623)">
 <rect x="-0.0474" y="-1.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(10.0000%, 58.0000%, 20.0000%)">
+<g class="tete" data-c="1" data-n="2" color="rgb(10.0000%, 58.0000%, 20.0000%)">
 <g transform="translate(21.6124, 13.6623)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -958,7 +956,7 @@ s-7 -20 -20 -20h-61v-16h-110v16h-160c-32 0 -42 19 -42 31c0 4 0 7 2 9c78 90 146 1
 <g transform="translate(22.8708, 12.1623)">
 <rect x="-0.0474" y="-2.0000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(5.0000%, 55.0000%, 80.0000%)">
+<g class="tete" data-c="1" data-n="3" color="rgb(5.0000%, 55.0000%, 80.0000%)">
 <g transform="translate(27.1754, 13.1623)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -972,12 +970,12 @@ c0 -25 -40 -29 -40 -54c0 -31 40 -36 76 -36c55 0 71 69 71 133c0 61 -16 125 -68 12
 </g>
 <g color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(10.4863, 18.8555)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="0" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>mi</tspan>
 </text>
 </g>
 </g>
-<g color="rgb(75.0000%, 60.0000%, 0.0000%)">
+<g class="tete" data-c="1" data-n="0" color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(10.4863, 14.1623)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -995,7 +993,7 @@ c0 58 -4 84 -21 137z" fill="currentColor"/>
 </g>
 <g color="rgb(5.0000%, 55.0000%, 80.0000%)">
 <g transform="translate(27.1754, 18.8555)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="3" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>sol</tspan>
 </text>
 </g>
@@ -1003,7 +1001,7 @@ c0 58 -4 84 -21 137z" fill="currentColor"/>
 <g transform="translate(11.7447, 12.1623)">
 <rect x="-0.0474" y="-1.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(10.0000%, 58.0000%, 20.0000%)">
+<g class="tete" data-c="1" data-n="5" color="rgb(10.0000%, 58.0000%, 20.0000%)">
 <g transform="translate(39.5393, 13.6623)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -1014,7 +1012,7 @@ s-7 -20 -20 -20h-61v-16h-110v16h-160c-32 0 -42 19 -42 31c0 4 0 7 2 9c78 90 146 1
 </g>
 <g color="rgb(10.0000%, 58.0000%, 20.0000%)">
 <g transform="translate(39.5393, 18.8555)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="5" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>fa</tspan>
 </text>
 </g>
@@ -1022,7 +1020,7 @@ s-7 -20 -20 -20h-61v-16h-110v16h-160c-32 0 -42 19 -42 31c0 4 0 7 2 9c78 90 146 1
 <g transform="translate(40.7977, 12.1623)">
 <rect x="-0.0474" y="-2.0000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(75.0000%, 60.0000%, 0.0000%)">
+<g class="tete" data-c="1" data-n="6" color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(45.1024, 14.1623)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -1033,7 +1031,7 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 </g>
 <g color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(45.1024, 18.8555)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="6" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>mi</tspan>
 </text>
 </g>
@@ -1041,7 +1039,7 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 <g transform="translate(46.3608, 12.1623)">
 <rect x="-0.0474" y="-1.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(5.0000%, 55.0000%, 80.0000%)">
+<g class="tete" data-c="1" data-n="4" color="rgb(5.0000%, 55.0000%, 80.0000%)">
 <g transform="translate(33.9763, 13.1623)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -1052,7 +1050,7 @@ c0 -25 -40 -29 -40 -54c0 -31 40 -36 76 -36c55 0 71 69 71 133c0 61 -16 125 -68 12
 </g>
 <g color="rgb(5.0000%, 55.0000%, 80.0000%)">
 <g transform="translate(33.9763, 18.8555)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="4" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>sol</tspan>
 </text>
 </g>
@@ -1099,7 +1097,7 @@ c0 -25 -40 -29 -40 -54c0 -31 40 -36 76 -36c55 0 71 69 71 133c0 61 -16 125 -68 12
 <g transform="translate(4.6863, 36.1485)">
 <rect x="52.0843" y="-0.0865" width="1.9587" height="0.1729" ry="0.0865" fill="currentColor"/>
 </g>
-<g color="rgb(85.0000%, 10.0000%, 10.0000%)">
+<g class="tete" data-c="1" data-n="23" color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(62.6136, 36.1485)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -1110,7 +1108,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 </g>
 <g color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(62.6136, 39.8417)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="23" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>do</tspan>
 </text>
 </g>
@@ -1121,7 +1119,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 <g transform="translate(69.3885, 33.1485)">
 <rect x="-0.0474" y="-1.0000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(93.0000%, 45.0000%, 0.0000%)">
+<g class="tete" data-c="1" data-n="24" color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(68.1301, 35.6485)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -1132,7 +1130,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 </g>
 <g color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(68.1301, 39.8417)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="24" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>ré</tspan>
 </text>
 </g>
@@ -1141,7 +1139,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 <path transform="scale(0.0063, -0.0063)" d="M164 487c14 0 23 14 37 14c9 0 17 -11 17 -24v-368c0 -41 29 -77 68 -77c11 0 16 -8 16 -16s-5 -16 -16 -16c-41 0 -81 13 -122 13s-82 -13 -123 -13c-11 0 -16 8 -16 16s5 16 16 16c39 0 68 36 68 77v192c0 16 -12 25 -22 25c-6 0 -11 -3 -14 -9l-37 -83
 c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13z" fill="currentColor"/>
 </g>
-<g color="rgb(93.0000%, 45.0000%, 0.0000%)">
+<g class="tete" data-c="1" data-n="21" color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(50.3398, 35.6485)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -1152,7 +1150,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 </g>
 <g color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(50.3398, 39.8417)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="21" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>ré</tspan>
 </text>
 </g>
@@ -1160,14 +1158,14 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 <g transform="translate(51.5982, 33.1485)">
 <rect x="-0.0474" y="-1.0000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(85.0000%, 10.0000%, 10.0000%)">
+<g class="tete" data-c="1" data-n="22" color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(57.0971, 36.1485)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
 </g>
 <g color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(57.0971, 39.8417)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="22" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>do</tspan>
 </text>
 </g>
@@ -1175,7 +1173,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 <g transform="translate(58.3555, 33.1485)">
 <rect x="-0.0474" y="-0.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(85.0000%, 10.0000%, 10.0000%)">
+<g class="tete" data-c="1" data-n="27" color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(87.1219, 36.1485)">
 <path transform="scale(0.0040, -0.0040)" d="M316 67c0 25 -20 42 -42 42c-4 0 -9 -1 -13 -2c-31 -9 -79 -41 -117 -65s-86 -55 -107 -80c-7 -8 -10 -19 -10 -29c0 -25 20 -42 42 -42c4 0 9 1 13 2c31 9 79 41 117 65s86 55 107 80c7 8 10 19 10 29zM265 135c44 0 78 -21 78 -68c0 -19 -5 -39 -11 -57
 c-12 -37 -33 -71 -65 -93c-53 -36 -114 -52 -189 -52c-44 0 -78 21 -78 68c0 19 5 39 11 57c12 37 33 71 65 93c53 36 114 52 189 52z" fill="currentColor"/>
@@ -1187,7 +1185,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 </g>
 <g color="rgb(85.0000%, 10.0000%, 10.0000%)">
 <g transform="translate(87.1219, 39.8417)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="27" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>do</tspan>
 </text>
 </g>
@@ -1195,7 +1193,7 @@ c-4 -9 -10 -12 -17 -12c-10 0 -21 8 -21 19c0 3 1 6 2 9l109 250c6 14 46 -13 55 -13
 <g transform="translate(88.4465, 33.1485)">
 <rect x="-0.0474" y="-0.5000" width="0.0948" height="3.2316" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(75.0000%, 60.0000%, 0.0000%)">
+<g class="tete" data-c="1" data-n="25" color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(73.6466, 35.1485)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -1206,7 +1204,7 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 </g>
 <g color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(73.6466, 39.8417)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="25" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>mi</tspan>
 </text>
 </g>
@@ -1214,7 +1212,7 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 <g transform="translate(74.9050, 33.1485)">
 <rect x="-0.0474" y="-1.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(93.0000%, 45.0000%, 0.0000%)">
+<g class="tete" data-c="1" data-n="26" color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(80.4865, 35.6485)">
 <path transform="scale(0.0040, -0.0040)" d="M316 67c0 25 -20 42 -42 42c-4 0 -9 -1 -13 -2c-31 -9 -79 -41 -117 -65s-86 -55 -107 -80c-7 -8 -10 -19 -10 -29c0 -25 20 -42 42 -42c4 0 9 1 13 2c31 9 79 41 117 65s86 55 107 80c7 8 10 19 10 29zM265 135c44 0 78 -21 78 -68c0 -19 -5 -39 -11 -57
 c-12 -37 -33 -71 -65 -93c-53 -36 -114 -52 -189 -52c-44 0 -78 21 -78 68c0 19 5 39 11 57c12 37 33 71 65 93c53 36 114 52 189 52z" fill="currentColor"/>
@@ -1226,7 +1224,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 </g>
 <g color="rgb(93.0000%, 45.0000%, 0.0000%)">
 <g transform="translate(80.4865, 39.8417)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="26" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>ré</tspan>
 </text>
 </g>
@@ -1238,7 +1236,7 @@ c-8 0 -16 6 -16 16c0 173 232 162 232 339c0 56 -22 113 -71 113c-24 0 -46 -15 -46 
 <path transform="scale(0.0063, -0.0063)" d="M200 109h110c0 -41 29 -77 68 -77c11 0 16 -8 16 -16s-5 -16 -16 -16c-41 0 -82 13 -123 13s-82 -13 -123 -13c-11 0 -16 8 -16 16s5 16 16 16c39 0 68 36 68 77zM212 198c20 12 41 21 53 41c7 12 10 45 27 45c8 0 18 -7 18 -19v-100h61c13 0 20 -10 20 -20
 s-7 -20 -20 -20h-61v-16h-110v16h-160c-32 0 -42 19 -42 31c0 4 0 7 2 9c78 90 146 193 146 312c0 13 8 24 18 24c1 0 2 -1 4 -1c19 -6 40 -13 60 -13s40 7 59 13c3 1 5 1 7 1c11 0 18 -8 18 -16c0 -3 0 -6 -2 -8l-270 -312h160v3c0 12 2 24 12 30z" fill="currentColor"/>
 </g>
-<g color="rgb(75.0000%, 60.0000%, 0.0000%)">
+<g class="tete" data-c="1" data-n="15" color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(16.0029, 35.1485)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -1249,7 +1247,7 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 </g>
 <g color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(16.0029, 39.8417)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="15" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>mi</tspan>
 </text>
 </g>
@@ -1257,14 +1255,14 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 <g transform="translate(17.2613, 33.1485)">
 <rect x="-0.0474" y="-1.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(10.0000%, 58.0000%, 20.0000%)">
+<g class="tete" data-c="1" data-n="16" color="rgb(10.0000%, 58.0000%, 20.0000%)">
 <g transform="translate(21.5194, 34.6485)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
 </g>
 <g color="rgb(10.0000%, 58.0000%, 20.0000%)">
 <g transform="translate(21.5194, 39.8417)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="16" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>fa</tspan>
 </text>
 </g>
@@ -1278,7 +1276,7 @@ c0 -25 -40 -29 -40 -54c0 -31 40 -36 76 -36c55 0 71 69 71 133c0 61 -16 125 -68 12
 </g>
 <g color="rgb(5.0000%, 55.0000%, 80.0000%)">
 <g transform="translate(27.0359, 39.8417)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="17" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>sol</tspan>
 </text>
 </g>
@@ -1298,12 +1296,12 @@ c0 58 -4 84 -21 137z" fill="currentColor"/>
 <tspan>5</tspan>
 </text>
 </g>
-<g color="rgb(5.0000%, 55.0000%, 80.0000%)">
+<g class="tete" data-c="1" data-n="17" color="rgb(5.0000%, 55.0000%, 80.0000%)">
 <g transform="translate(27.0359, 34.1485)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
 </g>
-<g color="rgb(75.0000%, 60.0000%, 0.0000%)">
+<g class="tete" data-c="1" data-n="14" color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(10.4863, 35.1485)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -1314,7 +1312,7 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 </g>
 <g color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(10.4863, 39.8417)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="14" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>mi</tspan>
 </text>
 </g>
@@ -1324,12 +1322,12 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 </g>
 <g color="rgb(10.0000%, 58.0000%, 20.0000%)">
 <g transform="translate(39.3067, 39.8417)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="19" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>fa</tspan>
 </text>
 </g>
 </g>
-<g color="rgb(10.0000%, 58.0000%, 20.0000%)">
+<g class="tete" data-c="1" data-n="19" color="rgb(10.0000%, 58.0000%, 20.0000%)">
 <g transform="translate(39.3067, 34.6485)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -1341,7 +1339,7 @@ s-7 -20 -20 -20h-61v-16h-110v16h-160c-32 0 -42 19 -42 31c0 4 0 7 2 9c78 90 146 1
 <g transform="translate(40.5651, 33.1485)">
 <rect x="-0.0474" y="-2.0000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(75.0000%, 60.0000%, 0.0000%)">
+<g class="tete" data-c="1" data-n="20" color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(44.8233, 35.1485)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -1352,7 +1350,7 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 </g>
 <g color="rgb(75.0000%, 60.0000%, 0.0000%)">
 <g transform="translate(44.8233, 39.8417)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="20" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>mi</tspan>
 </text>
 </g>
@@ -1360,7 +1358,7 @@ c-79 0 -151 49 -151 122c0 36 29 65 65 65s65 -29 65 -65c0 -25 -40 -29 -40 -54c0 -
 <g transform="translate(46.0817, 33.1485)">
 <rect x="-0.0474" y="-1.5000" width="0.0948" height="3.3033" ry="0.0235" fill="currentColor"/>
 </g>
-<g color="rgb(5.0000%, 55.0000%, 80.0000%)">
+<g class="tete" data-c="1" data-n="18" color="rgb(5.0000%, 55.0000%, 80.0000%)">
 <g transform="translate(33.7902, 34.1485)">
 <path transform="scale(0.0040, -0.0040)" d="M222 135c53 0 104 -27 104 -86c0 -71 -56 -120 -103 -148c-36 -22 -76 -36 -118 -36c-53 0 -105 27 -105 86c0 71 57 120 104 148c36 22 76 36 118 36z" fill="currentColor"/>
 </g>
@@ -1374,61 +1372,18 @@ c0 -25 -40 -29 -40 -54c0 -31 40 -36 76 -36c55 0 71 69 71 133c0 61 -16 125 -68 12
 </g>
 <g color="rgb(5.0000%, 55.0000%, 80.0000%)">
 <g transform="translate(33.7902, 39.8417)">
-<text font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
+<text class="nom" data-c="1" data-n="18" font-family="serif" font-weight="bold" font-size="3.4925" text-anchor="start" fill="currentColor">
 <tspan>sol</tspan>
 </text>
 </g>
 </g>
 </svg>
 </div>
-<button class="fleche av" type="button" aria-label="Page précédente">‹</button>
-<button class="fleche ap" type="button" aria-label="Page suivante">›</button>
+<div class="bravo" role="status" hidden></div>
 </div>
 </main>
-<script>(function () {
-  var chansons = [[[0.0, 0.667, 60], [0.667, 0.667, 60], [1.333, 0.667, 60], [2.0, 0.667, 62], [2.667, 1.333, 64], [4.0, 1.333, 62], [5.333, 0.667, 60], [6.0, 0.667, 64], [6.667, 0.667, 62], [7.333, 0.667, 62], [8.0, 2.667, 60], [10.667, 0.667, 60], [11.333, 0.667, 60], [12.0, 0.667, 60], [12.667, 0.667, 62], [13.333, 1.333, 64], [14.667, 1.333, 62], [16.0, 0.667, 60], [16.667, 0.667, 64], [17.333, 0.667, 62], [18.0, 0.667, 62], [18.667, 2.667, 60]], [[0.0, 0.667, 64], [0.667, 0.667, 64], [1.333, 0.667, 65], [2.0, 0.667, 67], [2.667, 0.667, 67], [3.333, 0.667, 65], [4.0, 0.667, 64], [4.667, 0.667, 62], [5.333, 0.667, 60], [6.0, 0.667, 60], [6.667, 0.667, 62], [7.333, 0.667, 64], [8.0, 1.333, 64], [9.333, 1.333, 62], [10.667, 0.667, 64], [11.333, 0.667, 64], [12.0, 0.667, 65], [12.667, 0.667, 67], [13.333, 0.667, 67], [14.0, 0.667, 65], [14.667, 0.667, 64], [15.333, 0.667, 62], [16.0, 0.667, 60], [16.667, 0.667, 60], [17.333, 0.667, 62], [18.0, 0.667, 64], [18.667, 1.333, 62], [20.0, 1.333, 60]]], ctx = null, minuteries = [], actif = null, boutons = [].slice.call(document.querySelectorAll('.jouer'));
-  function arreter() {
-    minuteries.forEach(clearTimeout); minuteries = [];
-    boutons.forEach(function (b) { b.textContent = '▶ ' + b.getAttribute('data-nom'); b.classList.remove('joue'); });
-    actif = null; if (ctx) { ctx.close(); ctx = null; }
-  }
-  boutons.forEach(function (b, i) {
-    b.addEventListener('click', function () {
-      var etait = actif; arreter(); if (etait === i) return;
-      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      ctx = new AC(); actif = i; b.textContent = '■ ' + b.getAttribute('data-nom'); b.classList.add('joue');
-      var t0 = ctx.currentTime + 0.15, fin = 0;
-      chansons[i].forEach(function (n) {
-        var o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + n[0], d = Math.max(n[1], 0.12);
-        o.type = 'triangle'; o.frequency.value = 440 * Math.pow(2, (n[2] - 69) / 12);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.28, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.25);
-        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.3); fin = Math.max(fin, n[0] + d + 0.4);
-      });
-      minuteries.push(setTimeout(arreter, (fin + 0.3) * 1000));
-    });
-  });
-})();
-(function () {
-  var onglets = [].slice.call(document.querySelectorAll('.onglet')), pages = [].slice.call(document.querySelectorAll('.page'));
-  function voir(i) {
-    pages.forEach(function (p, j) { p.hidden = j !== i; });
-    onglets.forEach(function (o, j) { o.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
-    var av = document.querySelector('.fleche.av'), ap = document.querySelector('.fleche.ap');
-    if (av) av.disabled = i === 0; if (ap) ap.disabled = i === pages.length - 1;
-  }
-  var cur = 0;
-  function aller(i) { if (!pages.length) return; cur = Math.max(0, Math.min(pages.length - 1, i)); voir(cur); }
-  onglets.forEach(function (o, j) { o.addEventListener('click', function () { aller(j); }); });
-  var av = document.querySelector('.fleche.av'), ap = document.querySelector('.fleche.ap'), f = document.querySelector('.feuille'), x0 = null;
-  if (av) av.addEventListener('click', function () { aller(cur - 1); });
-  if (ap) ap.addEventListener('click', function () { aller(cur + 1); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') aller(cur + 1); else if (e.key === 'ArrowLeft') aller(cur - 1); });
-  if (f) {
-    f.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, {passive: true});
-    f.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) aller(dx < 0 ? cur + 1 : cur - 1); }, {passive: true});
-  }
-  aller(0);
-  function voir_(){}
-})();</script>
+<script>window.CARNET = {"notes": [[[0.0, 0.667, 60, 0], [0.667, 0.667, 60, 0], [1.333, 0.667, 60, 0], [2.0, 0.667, 62, 0], [2.667, 1.333, 64, 0], [4.0, 1.333, 62, 0], [5.333, 0.667, 60, 0], [6.0, 0.667, 64, 0], [6.667, 0.667, 62, 0], [7.333, 0.667, 62, 0], [8.0, 2.667, 60, 0], [10.667, 0.667, 60, 0], [11.333, 0.667, 60, 0], [12.0, 0.667, 60, 0], [12.667, 0.667, 62, 0], [13.333, 1.333, 64, 0], [14.667, 1.333, 62, 0], [16.0, 0.667, 60, 0], [16.667, 0.667, 64, 0], [17.333, 0.667, 62, 0], [18.0, 0.667, 62, 0], [18.667, 2.667, 60, 0]], [[0.0, 0.667, 64, 0], [0.667, 0.667, 64, 0], [1.333, 0.667, 65, 0], [2.0, 0.667, 67, 0], [2.667, 0.667, 67, 0], [3.333, 0.667, 65, 0], [4.0, 0.667, 64, 0], [4.667, 0.667, 62, 0], [5.333, 0.667, 60, 0], [6.0, 0.667, 60, 0], [6.667, 0.667, 62, 0], [7.333, 0.667, 64, 0], [8.0, 1.333, 64, 0], [9.333, 1.333, 62, 0], [10.667, 0.667, 64, 0], [11.333, 0.667, 64, 0], [12.0, 0.667, 65, 0], [12.667, 0.667, 67, 0], [13.333, 0.667, 67, 0], [14.0, 0.667, 65, 0], [14.667, 0.667, 64, 0], [15.333, 0.667, 62, 0], [16.0, 0.667, 60, 0], [16.667, 0.667, 60, 0], [17.333, 0.667, 62, 0], [18.0, 0.667, 64, 0], [18.667, 1.333, 62, 0], [20.0, 1.333, 60, 0]]]};</script>
+<script src="oreille.js?v=4f223d40"></script>
+<script src="partitions.js?v=4f223d40"></script>
 </body>
 </html>
