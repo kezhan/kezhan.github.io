@@ -1,0 +1,118 @@
+:root { --encre: #1d2340; --papier: #fff8ec; --or: #f6c85f; --vert: #13796a; --orange: #b8500a; --fond: #e9eefc; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { background: var(--fond); }
+body { margin: 0; color: var(--encre); font-family: "Baloo 2", system-ui, sans-serif; }
+button, a { touch-action: manipulation; font-family: inherit; color: inherit; }
+a:focus-visible, button:focus-visible { outline: 4px solid var(--or); outline-offset: 2px; }
+h1 { margin: 0; font-size: 28px; line-height: 1.1; }
+.retour { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 999px; background: #fff; text-decoration: none; font-weight: 800; }
+
+/* l'accueil : l'âge en haut, une tuile par chanson avec son dessin */
+.accueil main { padding: 12px 14px; max-width: 1280px; margin: 0 auto; }
+.accueil header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 12px; }
+.accueil h1 { flex: 1; white-space: nowrap; }
+.ages { display: flex; padding: 4px; border-radius: 999px; background: #fff; }
+.ages button { min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; background: none; font-size: 20px; font-weight: 800; cursor: pointer; }
+.ages button[aria-pressed="true"] { background: var(--encre); color: #fff; }
+.rayons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+.rayons button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 4px 10px; border: 3px solid transparent; border-radius: 18px; background: #fff;
+  font-size: 19px; font-weight: 800; line-height: 1.1; cursor: pointer; }
+.rayons button[aria-pressed="true"] { background: var(--or); border-color: var(--encre); }
+.rayons span { font-size: 28px; line-height: 1; }
+.drapeau { width: 36px; height: 24px; flex: none; border-radius: 4px; box-shadow: 0 0 0 1px rgba(29, 35, 64, .25); }
+@media (max-width: 600px) { .rayons { grid-template-columns: 1fr 1fr; } }
+.tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.tuile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100%; min-height: 104px; padding: 6px 8px; border-radius: 20px;
+  background: var(--papier); box-shadow: 0 4px 0 rgba(29, 35, 64, .16); text-align: center; text-decoration: none; font-size: 16px; font-weight: 800; line-height: 1.15; }
+.tuile:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 35, 64, .16); }
+.tuile.noel { background: #e3f5e6; }
+.dessin { font-size: 42px; line-height: 1.1; }
+
+/* une chanson : en hauteur (ou sur un téléphone), les commandes au-dessus de la partition */
+.chanson main { padding: 12px; }
+.commandes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.commandes h1 { flex: 1; }
+.niveaux { display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; }
+.niveau { min-height: 52px; padding: 6px 16px; border: 3px solid transparent; border-radius: 16px; background: #fff; font-size: 18px; font-weight: 800; line-height: 1.15;
+  text-align: left; cursor: pointer; }
+.niveau[aria-pressed="true"] { background: var(--or); border-color: var(--encre); }
+.lancer { display: flex; flex-wrap: wrap; gap: 8px; }
+.lancer button { flex: 1; min-height: 78px; padding: 6px 14px; border: 0; border-radius: 20px; color: #fff; font-size: 20px; font-weight: 800; line-height: 1.15; cursor: pointer;
+  white-space: nowrap; box-shadow: 0 4px 0 rgba(0, 0, 0, .2); }
+.lancer span { display: block; }
+.lancer .signe { font-size: 26px; }
+.ecouter { background: var(--vert); }
+.a_toi { background: #6a35b8; }
+.en_rythme { background: #b3265e; }
+.lancer .joue { background: var(--orange); }
+.tourner { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tourner button { width: 60px; height: 56px; border: 0; border-radius: 16px; background: var(--encre); color: #fff; font-size: 22px; cursor: pointer; }
+.tourner button:disabled { opacity: .2; cursor: default; }
+.ou { font-size: 17px; font-weight: 800; white-space: nowrap; }
+.feuille { position: relative; padding: 12px; border-radius: 22px; background: #fff; box-shadow: 0 10px 30px rgba(29, 35, 64, .18); }
+.feuille svg { display: block; width: 100%; height: auto; }
+
+/* ce qu'il faut jouer, ce qui est entendu */
+.guide { display: flex; align-items: center; gap: 18px; min-height: 60px; margin-bottom: 8px; padding: 4px 8px 4px 20px; border-radius: 16px; background: #fff3cf; }
+.guide p { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.2; }
+.consigne b { font-size: 32px; font-weight: 800; }
+.battue { display: flex; gap: 6px; }
+.battue i { width: 20px; height: 20px; border: 3px solid #b3265e; border-radius: 50%; }
+.battue i.plein { background: #b3265e; }
+.entendu { flex: 1; color: #a03c00; }
+.entendu.bien { color: var(--vert); }
+@media (max-width: 600px) { .guide { flex-wrap: wrap; gap: 4px 14px; } .entendu { order: 1; flex: 0 0 100%; min-height: 24px; } .passer { margin-left: auto; } }
+.passer { min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: #fff; font-size: 16px; font-weight: 800; cursor: pointer; }
+
+/* les notes s'animent : celle à jouer saute, une note jouée se pose sur du vert, une note trouvée après une erreur sur de l'orange */
+.nom, .tete { transform-box: fill-box; transform-origin: center; }
+.nom { paint-order: stroke; stroke-linejoin: round; }
+.active { animation: saute .7s ease-in-out infinite alternate; }
+.nom.active { stroke: #ffd84d; stroke-width: 1.6px; }
+.nom.faite { stroke: #a9ebc0; stroke-width: 1.6px; }
+.nom.aidee { stroke: #ffcf9e; stroke-width: 1.6px; }
+.nom.prete { stroke: #ffeeb0; stroke-width: 1.6px; }
+.balle { position: absolute; z-index: 1; width: 26px; height: 26px; margin: -28px 0 0 -13px; border-radius: 50%; background: #e8336d; box-shadow: inset -4px -4px 0 rgba(0, 0, 0, .15); pointer-events: none; }
+.balle.attend { animation: attend .35s ease-out infinite alternate; }
+@keyframes attend { to { transform: translateY(-8px); } }
+.decompte { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; font-size: 200px; font-weight: 800; line-height: 1; color: #b3265e; pointer-events: none; }
+.tete.faite { animation: pose .3s ease-out; }
+.non { animation: non .4s linear; }
+@keyframes saute { from { transform: scale(1); } to { transform: scale(1.4); } }
+@keyframes pose { 50% { transform: scale(1.8); } }
+@keyframes non { 20%, 60% { transform: translateX(-.7px); } 40%, 80% { transform: translateX(.7px); } }
+.bravo { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 22px; background: rgba(255, 255, 255, .93); text-align: center; }
+.bravo b { font-size: 56px; line-height: 1; }
+.bravo p { margin: 8px 0; font-size: 22px; font-weight: 600; }
+.bravo .etoiles { font-size: 96px; line-height: 1; color: #f2b01e; }
+.bravo i { display: inline-block; font-style: normal; animation: etoile .5s backwards cubic-bezier(.2, 1.6, .4, 1); }
+.bravo i:nth-child(2) { animation-delay: .25s; } .bravo i:nth-child(3) { animation-delay: .5s; }
+.bravo .vide { color: #dfe3ef; }
+.bravo .paquet { display: inline-flex; align-items: center; min-height: 56px; padding: 0 26px; border-radius: 999px; background: #f6c85f; color: #1d2340; font-size: 22px; font-weight: 800; text-decoration: none; }
+@keyframes etoile { from { transform: scale(0) rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* une tablette en paysage : les commandes à gauche, la partition sur toute la hauteur */
+@media (orientation: landscape) and (min-width: 820px) {
+  .chanson main { display: grid; grid-template-columns: 236px 1fr; gap: 12px; height: 100vh; height: 100dvh; padding: 10px; }
+  .commandes { flex-flow: column; align-items: stretch; margin: 0; min-height: 0; overflow-y: auto; }
+  .commandes h1 { flex: none; }
+  .niveaux { flex: none; flex-direction: column; flex-wrap: nowrap; }
+  .lancer, .tourner, .retour { flex: none; }
+  .lancer .en_rythme { flex-basis: 100%; }
+  .feuille { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .feuille .page { flex: 1; min-height: 0; }
+  .feuille svg { height: 100%; }
+}
+/* une petite tablette : les mêmes commandes, plus serrées */
+@media (orientation: landscape) and (min-width: 820px) and (max-height: 640px) {
+  .commandes { gap: 7px; }
+  .commandes h1 { font-size: 22px; }
+  .niveaux { gap: 6px; }
+  .niveau { min-height: 48px; font-size: 16px; padding: 2px 12px; }
+  .lancer button { min-height: 62px; font-size: 17px; }
+  .lancer .en_rythme { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
+  .lancer .signe { font-size: 20px; }
+  .tourner button { height: 48px; }
+}
