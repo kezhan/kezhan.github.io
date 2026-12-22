@@ -1,0 +1,904 @@
+/* Noël autour du monde : le jeu.
+ * Un globe à faire tourner (projection orthographique sur un canvas), un ballon ou un traîneau qui vole d'étape en étape,
+ * une carte de découverte et un timbre par étape. Rien n'est envoyé nulle part : la progression reste dans localStorage. */
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const D = Math.PI / 180;
+  const { animaux, objets, vehicules, divers } = window.DESSINS;
+  const mouvement = matchMedia('(prefers-reduced-motion: reduce)');
+  let reduit = mouvement.matches;
+  mouvement.addEventListener && mouvement.addEventListener('change', e => { reduit = e.matches; });
+
+  /* ======================= Les voyages ======================= */
+  const DEPART = { lat: 48.9, lon: 2.3 };
+
+  // 4 ans : un animal par grande région. Chaque position est vérifiée au chargement (voir verifier()).
+  const VOYAGE4 = [
+    { id: 'renne', animal: 'renne', le: 'le renne', lat: 66.5, lon: 25.7, dans: 'Finlande', fond: '#cfe9ff', lieu: 'La Laponie', genre: 'noel', fete: 'Le pays de la neige',
+      recit: 'Voici la Laponie, tout au nord. Il y a beaucoup de neige et beaucoup de rennes. En Finlande, on raconte que le Père Noël habite ici.',
+      objet: 'grelot', nomObjet: 'Un grelot', teinte: '#d9efff' },
+    { id: 'ours', animal: 'ours', le: "l'ours blanc", lat: 76, lon: -66, dans: null, fond: '#8fd3ff', lieu: "L'Arctique", genre: 'nature', fete: 'Tout en haut du globe',
+      recit: "Voici l'Arctique, tout en haut du globe. La mer est gelée. Ici, en décembre, il fait nuit toute la journée !",
+      objet: 'flocon', nomObjet: 'Un flocon', teinte: '#24408f' },
+    { id: 'panda', animal: 'panda', le: 'le panda', lat: 31, lon: 103, dans: 'Chine', fond: '#bfeccb', lieu: 'La Chine', genre: 'autre', fete: 'Le Nouvel An chinois',
+      recit: "Voici la Chine. Ici, la plus grande fête, c'est le Nouvel An chinois. Il arrive un peu plus tard dans l'hiver. On accroche des lanternes rouges.",
+      objet: 'lanterne', nomObjet: 'Une lanterne rouge', teinte: '#ffe9b8' },
+    { id: 'elephant', animal: 'elephant', le: "l'éléphant", lat: 20, lon: 78, dans: 'Inde', fond: '#ffd9a8', lieu: "L'Inde", genre: 'autre', fete: 'Diwali, la fête des lumières',
+      recit: "Voici l'Inde. Ici, une très grande fête s'appelle Diwali, la fête des lumières. Elle a lieu en automne. On allume plein de petites lampes.",
+      objet: 'diya', nomObjet: 'Une petite lampe', teinte: '#3b2a7a' },
+    { id: 'kangourou', animal: 'kangourou', le: 'le kangourou', lat: -25, lon: 134, dans: 'Australie', fond: '#ffe08a', lieu: "L'Australie", genre: 'noel', fete: 'Noël en été',
+      recit: "Voici l'Australie. Ici, en décembre, c'est l'été ! Beaucoup de familles fêtent Noël dehors, et même à la plage.",
+      objet: 'coquillage', nomObjet: 'Un coquillage', teinte: '#bfeaf5' },
+    { id: 'manchot', animal: 'manchot', le: 'le manchot', lat: -73, lon: 10, dans: 'Antarctique', fond: '#bfe6ff', lieu: "L'Antarctique", genre: 'nature', fete: 'Tout en bas du globe',
+      recit: "Voici l'Antarctique, tout en bas du globe. Il y a de la glace partout. Ici, en décembre, le soleil ne se couche pas !",
+      objet: 'iceberg', nomObjet: 'Un iceberg', teinte: '#bfe6ff' },
+    { id: 'girafe', animal: 'girafe', le: 'la girafe', lat: -1, lon: 37.5, dans: 'Kenya', fond: '#c9eeb4', lieu: 'La savane', genre: 'noel', fete: 'Noël au Kenya',
+      recit: 'Voici la savane, au Kenya, en Afrique. Il fait chaud. À Noël, beaucoup de familles se retrouvent pour un grand repas.',
+      objet: 'acacia', nomObjet: 'Un acacia', teinte: '#ffe2b0' },
+    { id: 'ara', animal: 'ara', le: 'le perroquet', lat: -5, lon: -60, dans: 'Brésil', fond: '#b4f0dc', lieu: "L'Amazonie", genre: 'noel', fete: 'Noël au Brésil',
+      recit: "Voici la grande forêt d'Amazonie, au Brésil. Ici aussi, Noël tombe en été. Le Père Noël s'appelle Papai Noel.",
+      objet: 'plume', nomObjet: 'Une plume', teinte: '#d9f5c9' },
+  ];
+
+  // 7 ans : douze pays. Les indices 1 à 3 s'ajoutent à la boussole (calculée, elle).
+  const VOYAGE7 = [
+    { id: 'allemagne', pays: 'Allemagne', le: "l'Allemagne", lat: 51, lon: 10, avant: [['continent', 'EU']], genre: 'noel', fete: 'Les marchés de Noël',
+      indices: ["C'est un voisin de la France, du côté où le soleil se lève.", 'Ses autres voisins : la Pologne à l\'est, le Danemark au nord.', 'Au nord, il touche deux mers : la mer du Nord et la mer Baltique.'],
+      recit: "En décembre, les marchés de Noël illuminent les villes d'Allemagne. Le calendrier de l'Avent est né ici, il y a plus de cent ans. Et le 6 décembre, saint Nicolas apporte des friandises aux enfants.",
+      objet: 'calendrier', nomObjet: "Un calendrier de l'Avent", teinte: '#ffe9b8' },
+    { id: 'suede', pays: 'Suède', le: 'la Suède', lat: 62, lon: 15, genre: 'noel', fete: 'La Sainte-Lucie',
+      indices: ['Il faut traverser la mer Baltique.', "Ses voisins : la Norvège à l'ouest, la Finlande à l'est.", "C'est un long pays étiré du sud au nord, en Scandinavie."],
+      recit: "Le 13 décembre, la Suède fête la Sainte-Lucie, une fête de la lumière au cœur de l'hiver. Des enfants habillés de blanc chantent en cortège, et l'une d'elles porte une couronne de bougies. On mange des brioches au safran.",
+      objet: 'couronne', nomObjet: 'Une couronne de bougies', teinte: '#24408f' },
+    { id: 'egypte', pays: 'Égypte', le: "l'Égypte", lat: 27, lon: 30, avant: [['continent', 'AF']], genre: 'autre', fete: "L'Aïd et le Noël copte",
+      indices: ['Il faut traverser toute l\'Europe, puis la mer Méditerranée.', "Ses voisins : la Libye à l'ouest, le Soudan au sud.", "C'est le coin nord-est de l'Afrique. Un très long fleuve, le Nil, le traverse."],
+      recit: "En Égypte, la plupart des habitants sont musulmans. Leurs grandes fêtes sont les deux Aïd : leur date suit la lune et change chaque année. Pendant le mois du ramadan, on allume des lanternes appelées fanous. Les chrétiens coptes, eux, fêtent Noël le 7 janvier.",
+      objet: 'fanous', nomObjet: 'Une lanterne fanous', teinte: '#3b2a7a' },
+    { id: 'ethiopie', pays: 'Éthiopie', le: "l'Éthiopie", lat: 9, lon: 39.5, genre: 'noel', fete: 'Genna, le 7 janvier',
+      indices: ["C'est dans l'est de l'Afrique, un peu au-dessus de l'équateur.", "Ses voisins : le Soudan à l'ouest, le Kenya au sud, la Somalie à l'est.", "C'est dans la Corne de l'Afrique, cette pointe tournée vers l'est. Le pays ne touche pas la mer."],
+      recit: "En Éthiopie, Noël s'appelle Genna et se fête le 7 janvier, car le calendrier éthiopien n'est pas le même que le nôtre. Beaucoup de gens s'habillent de blanc pour aller à l'église. Genna, c'est aussi le nom d'un jeu de crosse qui ressemble au hockey.",
+      objet: 'crosse', nomObjet: 'Une crosse de genna', teinte: '#d9f5c9' },
+    { id: 'inde', pays: 'Inde', le: "l'Inde", lat: 22, lon: 79, avant: [['ocean', 'IND'], ['continent', 'AS']], genre: 'autre', fete: 'Diwali, la fête des lumières',
+      indices: ["Un océan porte son nom : l'océan Indien.", "Ses voisins : le Pakistan à l'ouest, le Népal et la Chine au nord.", "C'est un grand triangle qui pointe vers le sud, sous les montagnes de l'Himalaya."],
+      recit: "En Inde, la grande fête des lumières s'appelle Diwali. Elle a lieu en octobre ou en novembre : on allume des petites lampes à huile, les diyas. Noël aussi est fêté, par les chrétiens, qui sont une petite partie des habitants.",
+      objet: 'diya', nomObjet: 'Une diya', teinte: '#3b2a7a' },
+    { id: 'chine', pays: 'Chine', le: 'la Chine', lat: 35, lon: 103, genre: 'autre', fete: 'Le Nouvel An chinois',
+      indices: ["C'est de l'autre côté de l'Himalaya.", "Ses voisins : la Mongolie et la Russie au nord, l'Inde au sud-ouest.", "C'est le plus grand pays de l'est de l'Asie."],
+      recit: "En Chine, la plus grande fête de l'année est le Nouvel An chinois, qu'on appelle aussi la fête du Printemps. Elle tombe en janvier ou en février. On décore tout en rouge et les enfants reçoivent des enveloppes rouges porte-bonheur.",
+      objet: 'enveloppe', nomObjet: 'Une enveloppe rouge', teinte: '#ffe9b8' },
+    { id: 'japon', pays: 'Japon', le: 'le Japon', lat: 36, lon: 138, genre: 'autre', fete: 'Les 108 coups de cloche',
+      indices: ["Va jusqu'au bord de l'océan Pacifique.", "Pas de voisin collé : ce sont des îles. En face, de l'autre côté de la mer : la Corée et la Russie.", "Ses îles dessinent un arc allongé, tout à l'est de l'Asie."],
+      recit: "Au Japon, le 25 décembre n'est pas un jour férié. La grande fête, c'est le Nouvel An. Le soir du 31 décembre, les cloches des temples sonnent 108 fois pour accueillir la nouvelle année.",
+      objet: 'cloche', nomObjet: 'Une cloche de temple', teinte: '#ffd9d0' },
+    { id: 'philippines', pays: 'Philippines', le: 'les Philippines', lat: 16.5, lon: 121.3, genre: 'noel', fete: 'Les étoiles parol',
+      indices: ['Redescends vers les mers chaudes.', "Ce sont des îles : au nord, Taïwan ; au sud, l'Indonésie et la Malaisie.", "Plus de sept mille îles, entre la mer de Chine et l'océan Pacifique."],
+      recit: "Aux Philippines, Noël est une très grande fête. Du 16 au 24 décembre, beaucoup de familles vont à la messe avant le lever du jour : c'est Simbang Gabi. Les maisons se couvrent de lanternes en forme d'étoile, les parols.",
+      objet: 'parol', nomObjet: 'Un parol', teinte: '#24408f', sont: true },
+    { id: 'australie', pays: 'Australie', le: "l'Australie", lat: -25, lon: 134, avant: [['continent', 'OC']], genre: 'noel', fete: 'Noël en plein été', saison: 2,
+      indices: ["On passe l'équateur : cap sur l'autre moitié de la Terre !", "C'est une île immense. Tout près, au nord : l'Indonésie et la Papouasie-Nouvelle-Guinée.", "Là-bas, décembre est en été : c'est dans l'hémisphère Sud."],
+      recit: "L'Australie est dans l'hémisphère Sud : les saisons y sont inversées. En décembre, c'est l'été et ce sont les grandes vacances ! Beaucoup de familles fêtent Noël dehors, autour d'un pique-nique ou à la plage.",
+      objet: 'coquillage', nomObjet: 'Un coquillage', teinte: '#bfeaf5' },
+    { id: 'mexique', pays: 'Mexique', le: 'le Mexique', lat: 23, lon: -102, avant: [['ocean', 'PAC'], ['continent', 'AN']], genre: 'noel', fete: 'Las Posadas',
+      indices: ["Il faut traverser tout l'océan Pacifique.", 'Ses voisins : les États-Unis au nord, le Guatemala au sud.', "D'un côté l'océan Pacifique, de l'autre le golfe du Mexique."],
+      recit: "Au Mexique, du 16 au 24 décembre, on fête Las Posadas : chaque soir, voisins et amis vont de maison en maison en chantant. Puis les enfants cassent une piñata en forme d'étoile à sept pointes, pleine de fruits et de bonbons.",
+      objet: 'pinata', nomObjet: 'Une piñata', teinte: '#bfeaf5' },
+    { id: 'bresil', pays: 'Brésil', le: 'le Brésil', lat: -10, lon: -52, avant: [['continent', 'AM']], genre: 'noel', fete: 'Le réveillon en blanc', saison: 2,
+      indices: ["On repasse l'équateur.", "Il touche presque tous les pays d'Amérique du Sud : le Pérou à l'ouest, l'Argentine au sud…", "C'est le plus grand pays d'Amérique du Sud, dans l'hémisphère Sud : Noël y tombe en été."],
+      recit: "Au Brésil aussi, Noël tombe en été, et le Père Noël s'appelle Papai Noel. Le soir du 31 décembre, à Rio de Janeiro, une foule habillée de blanc regarde un immense feu d'artifice sur la plage.",
+      objet: 'feu', nomObjet: "Un feu d'artifice", teinte: '#ffe9b8' },
+    { id: 'canada', pays: 'Canada', le: 'le Canada', lat: 57, lon: -100, genre: 'noel', fete: 'Le courrier du Père Noël',
+      indices: ['Remonte tout en haut du continent américain.', 'Un seul voisin collé : les États-Unis, au sud.', "C'est le deuxième plus grand pays du monde. Il touche trois océans."],
+      recit: "Au Canada, l'hiver est long et très enneigé. La poste canadienne a donné une adresse au Père Noël, avec un drôle de code postal : H0H 0H0. Chaque année, il répond à un très grand nombre de lettres d'enfants !",
+      objet: 'lettre', nomObjet: 'Une lettre', teinte: '#d9efff' },
+  ];
+
+  const CONTINENTS = {
+    EU: { nom: 'Europe', le: "l'Europe", ref: [50, 15], indice: "C'est le continent où se trouve la France." },
+    AF: { nom: 'Afrique', le: "l'Afrique", ref: [5, 20], indice: "C'est le grand continent au sud de l'Europe, de l'autre côté de la mer Méditerranée." },
+    AS: { nom: 'Asie', le: "l'Asie", ref: [40, 90], indice: "C'est le plus grand des continents, à l'est de l'Europe." },
+    OC: { nom: 'Océanie', le: "l'Océanie", ref: [-25, 135], indice: "C'est le continent des îles, dans l'hémisphère Sud. La plus grande est l'Australie." },
+    AN: { nom: 'Amérique du Nord', le: "l'Amérique du Nord", ref: [45, -100], indice: "C'est de l'autre côté de l'océan Pacifique, au nord de l'équateur." },
+    AM: { nom: 'Amérique du Sud', le: "l'Amérique du Sud", ref: [-15, -58], indice: "C'est sous l'Amérique du Nord, de l'autre côté de l'équateur." },
+    AQ: { nom: 'Antarctique', le: "l'Antarctique", ref: [-85, 0] },
+  };
+  const OCEANS = {
+    IND: { nom: 'océan Indien', le: "l'océan Indien", ref: [-20, 80], indice: "Il s'étend entre l'Afrique, l'Asie et l'Australie." },
+    PAC: { nom: 'océan Pacifique', le: "l'océan Pacifique", ref: [0, -150], indice: "C'est le plus grand océan du monde, entre l'Asie et l'Amérique." },
+    ATL: { nom: 'océan Atlantique', le: "l'océan Atlantique", ref: [25, -40], indice: "Il sépare l'Amérique de l'Europe et de l'Afrique." },
+    ARC: { nom: 'océan Arctique', le: "l'océan Arctique", ref: [88, 0] },
+    AUS: { nom: 'océan Austral', le: "l'océan Austral", ref: [-65, 0] },
+  };
+  const GENRES = { noel: 'Noël', autre: 'Une autre grande fête', nature: 'Au bout du monde' };
+
+  /* ======================= Géométrie ======================= */
+  const vec = (lat, lon) => { const c = Math.cos(lat * D); return [c * Math.cos(lon * D), c * Math.sin(lon * D), Math.sin(lat * D)]; };
+  const geo = v => ({ lat: Math.asin(Math.max(-1, Math.min(1, v[2]))) / D, lon: Math.atan2(v[1], v[0]) / D });
+  const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
+  const slerp = (a, b, t) => {
+    const w = angle(a, b); if (w < 1e-6) return a.slice();
+    const s = Math.sin(w), ka = Math.sin((1 - t) * w) / s, kb = Math.sin(t * w) / s;
+    return [a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb];
+  };
+  const dLon = (de, vers) => { let d = (vers - de) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return d; };
+  // cap « de carte » (loxodromie) : celui qu'un enfant lit sur le globe, nord en haut
+  const cap = (a, b) => {
+    const psi = lat => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, lat)) * D / 2));
+    return (Math.atan2(dLon(a.lon, b.lon) * D, psi(b.lat) - psi(a.lat)) / D + 360) % 360;
+  };
+  const VENTS = [['nord', 'au nord'], ['nord-est', 'au nord-est'], ['est', "à l'est"], ['sud-est', 'au sud-est'], ['sud', 'au sud'], ['sud-ouest', 'au sud-ouest'], ['ouest', "à l'ouest"], ['nord-ouest', 'au nord-ouest']];
+  const vent = degres => VENTS[Math.round(degres / 45) % 8];
+
+  /* ======================= La carte ======================= */
+  const SABLE = new Set(['Algérie', 'Libye', 'Égypte', 'Mauritanie', 'Mali', 'Niger', 'Tchad', 'Soudan', 'Sahara occidental', 'Arabie saoudite', 'Yémen', 'Oman', 'Émirats arabes unis', 'Qatar', 'Koweït', 'Irak', 'Iran', 'Jordanie', 'Syrie',
+    'Namibie', 'Botswana', 'Australie', 'Turkménistan', 'Ouzbékistan', 'Kazakhstan', 'Mongolie', 'Afghanistan', 'Pakistan', 'Somalie', 'Érythrée', 'Djibouti', 'Maroc', 'Tunisie', 'Israël', 'Palestine']);
+  const NEIGE = new Set(['Antarctique', 'Groenland', 'Terres australes françaises']);
+  const TAIGA = new Set(['Russie', 'Canada', 'Norvège', 'Suède', 'Finlande', 'Islande']);
+  const TEINTES = { neige: '#f4faff', taiga: '#bfe6cf', sable: '#f0dba0', tropique: '#62bf7d', pre: '#93d488' };
+  const PAYS = window.MONDE.map(([nom, cont, anneaux]) => {
+    let x0 = 999, x1 = -999, y0 = 999, y1 = -999, sy = 0, n = 0;
+    const rings = anneaux.map(a => {
+      const m = a.length / 2, ll = new Float32Array(a.length), v = new Float32Array(m * 3);
+      let suivi = a[0] / 10;
+      for (let i = 0; i < m; i++) {
+        let lon = a[2 * i] / 10; const lat = a[2 * i + 1] / 10, p = vec(lat, lon);
+        v[3 * i] = p[0]; v[3 * i + 1] = p[1]; v[3 * i + 2] = p[2];
+        // pour savoir si un point est dans le pays : l'Antarctique se teste vu du pôle, les autres anneaux sont « déroulés »
+        // (la Russie et les Fidji passent le 180e méridien sans coupure)
+        if (nom === 'Antarctique') { ll[2 * i] = (90 + lat) * Math.cos(lon * D); ll[2 * i + 1] = (90 + lat) * Math.sin(lon * D); lon = 0; }
+        else { while (lon - suivi > 180) lon -= 360; while (lon - suivi < -180) lon += 360; suivi = lon; ll[2 * i] = lon; ll[2 * i + 1] = lat; }
+        if (lon < x0) x0 = lon; if (lon > x1) x1 = lon; if (lat < y0) y0 = lat; if (lat > y1) y1 = lat; sy += lat; n++;
+      }
+      return { ll, v };
+    });
+    const moy = sy / n;
+    const biome = NEIGE.has(nom) ? 'neige' : TAIGA.has(nom) ? 'taiga' : SABLE.has(nom) ? 'sable' : Math.abs(moy) < 23 ? 'tropique' : 'pre';
+    return { nom, cont, rings, bbox: [x0, x1, y0, y1], biome };
+  });
+  const dansAnneau = (ll, x, y) => {
+    let c = false;
+    for (let i = 0, j = ll.length - 2; i < ll.length; j = i, i += 2) {
+      const xi = ll[i], yi = ll[i + 1], xj = ll[j], yj = ll[j + 1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  const paysEn = (lat, lon) => {
+    for (const p of PAYS) {
+      const b = p.bbox; if (lat < b[2] || lat > b[3]) continue;
+      if (p.nom === 'Antarctique') { for (const r of p.rings) if (dansAnneau(r.ll, (90 + lat) * Math.cos(lon * D), (90 + lat) * Math.sin(lon * D))) return p; continue; }
+      for (const x of [lon, lon + 360, lon - 360]) {
+        if (x < b[0] || x > b[1]) continue;
+        for (const r of p.rings) if (dansAnneau(r.ll, x, lat)) return p;
+      }
+    }
+    return null;
+  };
+  // « la Pologne », « le Mexique », « l'Inde », « les Philippines », « Cuba » : l'article qui va devant un nom de pays
+  const SANS_ARTICLE = new Set(['Cuba', 'Haïti', 'Israël', 'Madagascar', 'Oman', 'Chypre', 'Taïwan', 'Porto Rico', 'Djibouti', 'Trinité-et-Tobago', 'Fidji', 'Vanuatu', 'Brunei']);
+  const MASCULINS_EN_E = new Set(['Mexique', 'Mozambique', 'Cambodge', 'Zimbabwe', 'Belize', 'Suriname', 'Royaume-Uni']);
+  const avecArticle = nom => {
+    if (SANS_ARTICLE.has(nom)) return nom;
+    if (/^(Îles|États|Émirats|Philippines|Pays-Bas|Bahamas|Terres)/.test(nom)) return 'les ' + nom;
+    if (/^[AEIOUYÉÈÎ]/.test(nom)) return "l'" + nom;
+    return (/e$/.test(nom.split(/[ -]/)[0]) && !MASCULINS_EN_E.has(nom) ? 'la ' : 'le ') + nom;
+  };
+  const continentDe = (p, lon) => p.cont === 'EU+AS' ? (lon < 60 && lon > 0 ? 'EU' : 'AS') : p.cont;
+  // à quel(s) océan(s) appartient ce point d'eau ? Les mers bordières douteuses répondent à deux noms, les mers fermées à aucun.
+  const oceansEn = (lat, lon) => {
+    if (lat > 66) return ['ARC'];
+    if (lat < -60) return ['AUS'];
+    if (lat > 30) {
+      if (lon > -6 && lon < 60 && lat < 48) return [];                       // Méditerranée, mer Noire, Caspienne
+      if (lon > -96 && lon < -75 && lat > 50) return ['ATL', 'ARC'];         // baie d'Hudson
+      return lon > -100 && lon < 60 ? ['ATL'] : ['PAC'];
+    }
+    if (lon >= 20 && lon < 100) return ['IND'];
+    if (lon >= 100 && lon < 147) return lat < -10 ? ['IND'] : ['IND', 'PAC'];  // mers d'Asie du Sud-Est
+    if (lat < 0) return lon > -70 && lon < 20 ? ['ATL'] : ['PAC'];
+    const bord = lat < 8 ? -77 : lat < 18 ? -77 - (lat - 8) * 2.1 : -100;     // l'isthme d'Amérique centrale
+    return lon > bord && lon < 20 ? ['ATL'] : ['PAC'];
+  };
+
+  /* ======================= Le globe ======================= */
+  const zone = $('#globe-zone'), cv = $('#globe'), ctx = cv.getContext('2d');
+  const vue = { lam: 5, phi: 28, zoom: 1, w: 0, h: 0, R0: 100, cx: 0, cy: 0, dpr: 1 };
+  let sale = true, base = null;
+  const trajets = [];            // [{a, b, t}] : les étapes déjà volées
+  let surligne = null;           // { pays:Set | cont:code, depuis }
+  const visites = new Set();     // noms des pays déjà visités (7 ans)
+  let clavier = false;
+
+  function mesurer() {
+    const r = zone.getBoundingClientRect();
+    vue.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    vue.w = r.width; vue.h = r.height; vue.cx = r.width / 2; vue.cy = r.height / 2;
+    vue.R0 = Math.max(50, Math.min(r.width, r.height) / 2 * 0.87);
+    cv.width = Math.round(r.width * vue.dpr); cv.height = Math.round(r.height * vue.dpr);
+    sale = true;
+  }
+  function repere() {
+    const cl = Math.cos(vue.lam * D), sl = Math.sin(vue.lam * D), cp = Math.cos(vue.phi * D), sp = Math.sin(vue.phi * D);
+    base = { e: [-sl, cl, 0], n: [-sp * cl, -sp * sl, cp], c: [cp * cl, cp * sl, sp], R: vue.R0 * vue.zoom };
+  }
+  const projeter = (lat, lon) => projeterV(vec(lat, lon));
+  function projeterV(p) {
+    const { e, n, c, R } = base;
+    return { x: vue.cx + R * (p[0] * e[0] + p[1] * e[1]), y: vue.cy - R * (p[0] * n[0] + p[1] * n[1] + p[2] * n[2]), z: p[0] * c[0] + p[1] * c[1] + p[2] * c[2] };
+  }
+  function ecranVersGeo(px, py) {
+    const { e, n, c, R } = base, x = (px - vue.cx) / R, y = -(py - vue.cy) / R, q = x * x + y * y;
+    if (q > 1) return null;
+    const z = Math.sqrt(1 - q);
+    return geo([x * e[0] + y * n[0] + z * c[0], x * e[1] + y * n[1] + z * c[1], y * n[2] + z * c[2]]);
+  }
+
+  function tracerAnneau(v) {
+    const { e, n, c, R } = base, m = v.length / 3;
+    let devant = false;
+    for (let i = 0; i < m; i++) if (v[3 * i] * c[0] + v[3 * i + 1] * c[1] + v[3 * i + 2] * c[2] > 0) { devant = true; break; }
+    if (!devant) return;
+    let derriereAvant = false, aAvant = 0;
+    for (let i = 0; i < m; i++) {
+      const px = v[3 * i], py = v[3 * i + 1], pz = v[3 * i + 2];
+      let x = px * e[0] + py * e[1], y = -(px * n[0] + py * n[1] + pz * n[2]);
+      const derriere = px * c[0] + py * c[1] + pz * c[2] < 0;
+      if (derriere) {                                   // un point caché est ramené sur le bord du disque
+        const l = Math.hypot(x, y) || 1; x /= l; y /= l;
+        const a = Math.atan2(y, x);
+        if (derriereAvant) {                            // et on suit le bord en arc entre deux points cachés
+          let d = a - aAvant; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+          const k = Math.ceil(Math.abs(d) / 0.12);
+          for (let j = 1; j < k; j++) { const t = aAvant + d * j / k; ctx.lineTo(vue.cx + R * Math.cos(t), vue.cy + R * Math.sin(t)); }
+        }
+        aAvant = a;
+      }
+      derriereAvant = derriere;
+      if (i) ctx.lineTo(vue.cx + R * x, vue.cy + R * y); else ctx.moveTo(vue.cx + R * x, vue.cy + R * y);
+    }
+    ctx.closePath();
+  }
+  function ligne(points, ferme) {                       // une ligne tracée seulement sur la face visible
+    let leve = true;
+    for (const p of points) {
+      const q = projeterV(p);
+      if (q.z < 0.02) { leve = true; continue; }
+      if (leve) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+      leve = false;
+    }
+  }
+  const PARALLELES = [-60, -30, 0, 30, 60].map(lat => Array.from({ length: 73 }, (_, i) => vec(lat, i * 5)));
+  const MERIDIENS = Array.from({ length: 12 }, (_, k) => Array.from({ length: 35 }, (_, i) => vec(-85 + i * 5, k * 30)));
+
+  function dessiner(temps) {
+    repere();
+    const { w, h, dpr, cx, cy } = vue, R = base.R;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    // la lueur de l'atmosphère
+    let g = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.145);
+    g.addColorStop(0, 'rgba(125,230,255,.55)'); g.addColorStop(0.35, 'rgba(110,200,255,.2)'); g.addColorStop(1, 'rgba(110,200,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.145, 0, 7); ctx.fill();
+    // l'océan
+    g = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.05, cx, cy, R * 1.05);
+    g.addColorStop(0, '#63bdf0'); g.addColorStop(0.5, '#2f86d1'); g.addColorStop(1, '#174a96');
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fillStyle = g; ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath(); PARALLELES.forEach(l => ligne(l)); MERIDIENS.forEach(l => ligne(l));
+    ctx.strokeStyle = 'rgba(255,255,255,.13)'; ctx.lineWidth = 1; ctx.stroke();
+    // les terres, par teinte
+    const sept = etat.age === 7;
+    for (const biome in TEINTES) {
+      ctx.beginPath();
+      for (const p of PAYS) if (p.biome === biome && !visites.has(p.nom)) for (const r of p.rings) tracerAnneau(r.v);
+      ctx.fillStyle = TEINTES[biome]; ctx.fill();
+      ctx.strokeStyle = sept ? 'rgba(29,35,64,.3)' : TEINTES[biome]; ctx.lineWidth = sept ? 0.9 : 1.2; ctx.stroke();
+    }
+    if (visites.size) {
+      ctx.beginPath(); for (const p of PAYS) if (visites.has(p.nom)) for (const r of p.rings) tracerAnneau(r.v);
+      ctx.fillStyle = '#ffcf6b'; ctx.fill(); ctx.strokeStyle = '#c9952b'; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+    if (surligne) {
+      const a = reduit ? 0.8 : 0.55 + 0.35 * Math.sin((temps - surligne.depuis) / 160);
+      ctx.beginPath();
+      for (const p of PAYS) if (surligne.pays ? surligne.pays.has(p.nom) : p.cont.includes(surligne.cont)) for (const r of p.rings) tracerAnneau(r.v);
+      ctx.fillStyle = `rgba(255,196,46,${a})`; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+    if (sept) {                                         // l'équateur, pour parler des saisons
+      ctx.beginPath(); ligne(PARALLELES[2]); ctx.setLineDash([7, 7]); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+      const q = projeter(0, vue.lam - 24);
+      if (q.z > 0.3) { ctx.font = `800 ${Math.max(12, R * 0.045)}px "Baloo 2", sans-serif`; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.textAlign = 'center'; ctx.fillText('équateur', q.x, q.y - 6); }
+    }
+    // la route déjà parcourue, en pointillés d'or
+    if (trajets.length) {
+      ctx.beginPath();
+      for (const t of trajets) {
+        const a = vec(t.a.lat, t.a.lon), b = vec(t.b.lat, t.b.lon), k = Math.max(2, Math.ceil(angle(a, b) / 0.05));
+        ligne(Array.from({ length: Math.floor(k * t.t) + 1 }, (_, i) => slerp(a, b, i / k)));
+      }
+      ctx.setLineDash([2, 9]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke();
+      ctx.strokeStyle = '#f6a81f'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.restore();
+    // l'ombre et le reflet de la sphère
+    g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.2, cx, cy, R);
+    g.addColorStop(0, 'rgba(255,255,255,.12)'); g.addColorStop(0.55, 'rgba(255,255,255,0)'); g.addColorStop(0.82, 'rgba(8,14,50,.12)'); g.addColorStop(1, 'rgba(8,14,50,.5)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(200,240,255,.7)'; ctx.lineWidth = 2; ctx.stroke();
+    if (clavier && document.activeElement === cv) {
+      ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 12, 0, 7); ctx.moveTo(cx - 20, cy); ctx.lineTo(cx + 20, cy); ctx.moveTo(cx, cy - 20); ctx.lineTo(cx, cy + 20); ctx.stroke();
+    }
+    placerCalque();
+  }
+
+  /* ----- ce qui est posé sur le globe : pastilles, véhicule, halo, flèche, bulle, étiquette ----- */
+  const elVeh = $('#vehicule'), elHalo = $('#halo'), elFleche = $('#fleche'), elBulle = $('#bulle'), elEtiq = $('#etiquette'), elPastilles = $('#pastilles');
+  const pastilles = [];          // [{el, lat, lon}]
+  let cible = null;              // { lat, lon } de la cible à montrer (halo + flèche)
+  let bulle = null, etiq = null, sensVeh = 1;
+  const poser = (el, q, extra = '') => { el.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)${extra}`; };
+  function placerCalque() {
+    for (const p of pastilles) {
+      const q = projeter(p.lat, p.lon), vis = q.z > 0.16;
+      p.el.style.opacity = vis ? 1 : 0; p.el.style.pointerEvents = vis ? 'auto' : 'none'; p.el.tabIndex = vis ? 0 : -1;
+      if (vis) poser(p.el, q, ` scale(${(0.62 + 0.38 * q.z).toFixed(3)})`);
+    }
+    if (!elVeh.hidden) {
+      const q = projeter(etat.pos.lat, etat.pos.lon);
+      elVeh.style.opacity = q.z > 0.05 ? 1 : 0;
+      poser(elVeh, q, ` scale(${(sensVeh * (0.7 + 0.3 * Math.max(0, q.z))).toFixed(3)},${(0.7 + 0.3 * Math.max(0, q.z)).toFixed(3)})`);
+    }
+    if (cible) {
+      const q = projeter(cible.lat, cible.lon), vis = q.z > 0.16;
+      elHalo.hidden = !vis || !cible.halo; elFleche.hidden = vis;
+      if (vis) poser(elHalo, q);
+      else {                                            // la cible est de l'autre côté : une flèche au bord dit par où tourner
+        // (jamais « par-dessus le pôle » : le globe tourne surtout de gauche à droite)
+        const versEst = dLon(vue.lam, cible.lon) > 0, pente = Math.max(-0.6, Math.min(0.6, (vue.phi - cible.lat) / 90));
+        const a = versEst ? pente : Math.PI - pente, r = Math.min(base.R, Math.min(vue.w, vue.h) / 2) - 38;
+        poser(elFleche, { x: vue.cx + r * Math.cos(a), y: vue.cy + r * Math.sin(a) }, ` rotate(${(a / D + 90).toFixed(1)}deg)`);
+      }
+    } else { elHalo.hidden = true; elFleche.hidden = true; }
+    for (const [el, o] of [[elBulle, bulle], [elEtiq, etiq]]) {
+      if (!o) { el.hidden = true; continue; }
+      const q = projeter(o.lat, o.lon);
+      el.hidden = q.z < 0.05;
+      poser(el, { x: Math.max(110, Math.min(vue.w - 110, q.x)), y: Math.max(el === elBulle ? 110 : 20, q.y) });
+    }
+  }
+  let minuteurBulle = 0, minuteurEtiq = 0;
+  function montrerBulle(html, lat, lon, ms = 4200) {
+    elBulle.innerHTML = html; bulle = { lat, lon }; sale = true;
+    clearTimeout(minuteurBulle); minuteurBulle = setTimeout(() => { bulle = null; sale = true; }, ms);
+  }
+  function montrerEtiquette(texte, lat, lon, ms = 2600) {
+    elEtiq.textContent = texte; etiq = { lat, lon }; sale = true;
+    clearTimeout(minuteurEtiq); minuteurEtiq = setTimeout(() => { etiq = null; sale = true; }, ms);
+  }
+
+  /* ----- animations ----- */
+  const lisse = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const attendre = ms => new Promise(r => setTimeout(r, ms));
+  const anims = new Set();
+  function animer(ms, pas) {
+    if (reduit || ms <= 0) { pas(1); sale = true; return attendre(reduit ? 120 : 0); }
+    return new Promise(fin => { const a = { t0: performance.now(), ms, pas, fin }; anims.add(a); });
+  }
+  let camAnim = 0;
+  function tourner(lat, lon, zoom, ms = 1100) {
+    const moi = ++camAnim, l0 = vue.lam, p0 = vue.phi, z0 = vue.zoom, dl = dLon(l0, lon), p1 = Math.max(-72, Math.min(72, lat)), z1 = zoom || z0;
+    vit.x = vit.y = 0;
+    return animer(ms, t => { if (moi !== camAnim) return; const k = lisse(t); vue.lam = l0 + dl * k; vue.phi = p0 + (p1 - p0) * k; vue.zoom = z0 + (z1 - z0) * k; });
+  }
+
+  /* ----- le doigt, la souris, le clavier ----- */
+  const doigts = new Map(), vit = { x: 0, y: 0 };
+  let geste = null, pince = 0;
+  const zoomMax = () => etat.age === 7 ? 3 : 1.5;
+  const borner = () => { vue.phi = Math.max(-78, Math.min(78, vue.phi)); vue.zoom = Math.max(1, Math.min(zoomMax(), vue.zoom)); vue.lam = ((vue.lam + 540) % 360) - 180; sale = true; };
+  const local = ev => { const r = cv.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
+  cv.addEventListener('pointerdown', ev => {
+    if (ecran !== 'jeu') return;
+    cv.setPointerCapture(ev.pointerId); clavier = false;
+    const p = local(ev); doigts.set(ev.pointerId, p);
+    if (doigts.size === 1) { geste = { x0: p.x, y0: p.y, t0: performance.now(), chemin: 0 }; vit.x = vit.y = 0; camAnim++; }
+    else if (doigts.size === 2) { const [a, b] = [...doigts.values()]; pince = Math.hypot(a.x - b.x, a.y - b.y); geste = null; }
+  });
+  cv.addEventListener('pointermove', ev => {
+    const avant = doigts.get(ev.pointerId); if (!avant) return;
+    const p = local(ev); doigts.set(ev.pointerId, p);
+    if (doigts.size === 2) {
+      const [a, b] = [...doigts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pince) { vue.zoom *= d / pince; borner(); } pince = d; return;
+    }
+    if (etat.occupe) return;
+    const dx = p.x - avant.x, dy = p.y - avant.y, k = 1 / (base.R * D);
+    if (geste) geste.chemin += Math.abs(dx) + Math.abs(dy);
+    vue.lam -= dx * k; vue.phi += dy * k; vit.x = dx; vit.y = dy; borner();
+    if (geste && geste.chemin > 40) $('#geste').hidden = true;
+  });
+  const lever = ev => {
+    if (!doigts.has(ev.pointerId)) return;
+    const p = doigts.get(ev.pointerId); doigts.delete(ev.pointerId); pince = 0;
+    if (geste && doigts.size === 0) {
+      const g = geste; geste = null;
+      if (g.chemin < 12 && performance.now() - g.t0 < 700 && ev.type === 'pointerup') { vit.x = vit.y = 0; toucherGlobe(p.x, p.y); }
+    }
+  };
+  cv.addEventListener('pointerup', lever); cv.addEventListener('pointercancel', lever);
+  cv.addEventListener('wheel', ev => { if (ecran !== 'jeu') return; ev.preventDefault(); vue.zoom *= ev.deltaY < 0 ? 1.12 : 0.89; borner(); }, { passive: false });
+  cv.tabIndex = 0;
+  cv.addEventListener('keydown', ev => {
+    if (ecran !== 'jeu') return;
+    const pas = 8 / vue.zoom; let pris = true;
+    if (ev.key === 'ArrowLeft') vue.lam -= pas; else if (ev.key === 'ArrowRight') vue.lam += pas;
+    else if (ev.key === 'ArrowUp') vue.phi += pas; else if (ev.key === 'ArrowDown') vue.phi -= pas;
+    else if (ev.key === '+' || ev.key === '=') vue.zoom *= 1.2; else if (ev.key === '-') vue.zoom /= 1.2;
+    else if (ev.key === 'Enter' || ev.key === ' ') toucherGlobe(vue.cx, vue.cy);
+    else pris = false;
+    if (pris) { ev.preventDefault(); clavier = true; camAnim++; borner(); }
+  });
+  $('#zoom-plus').onclick = () => { tourner(vue.phi, vue.lam, Math.min(zoomMax(), vue.zoom * 1.4), 300); };
+  $('#zoom-moins').onclick = () => { tourner(vue.phi, vue.lam, Math.max(1, vue.zoom / 1.4), 300); };
+
+  /* ======================= Les sons ======================= */
+  let ac = null, muet = false;
+  const audio = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); } if (ac.state === 'suspended') ac.resume(); return ac; };
+  function ton(f, quand, duree, type = 'sine', vol = 0.16, f2) {
+    const a = audio(); if (!a || muet) return;
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + quand;
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + duree);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + duree + 0.05);
+  }
+  const cloche = (f, quand, vol = 0.15, duree = 0.9) => { ton(f, quand, duree, 'sine', vol); ton(f * 2.76, quand, duree * 0.5, 'sine', vol * 0.35); ton(f * 5.4, quand, duree * 0.25, 'sine', vol * 0.15); };
+  function souffle(quand, duree, f0, f1, vol = 0.12) {
+    const a = audio(); if (!a || muet) return;
+    const n = Math.floor(a.sampleRate * duree), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = a.createBufferSource(), filtre = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + quand;
+    s.buffer = buf; filtre.type = 'bandpass'; filtre.Q.value = 1.2; filtre.frequency.setValueAtTime(f0, t); filtre.frequency.exponentialRampToValueAtTime(f1, t + duree);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + duree * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    s.connect(filtre).connect(g).connect(a.destination); s.start(t);
+  }
+  const sons = {
+    clic: () => ton(660, 0, 0.08, 'triangle', 0.08),
+    bon: () => [523, 659, 784, 1047].forEach((f, i) => cloche(f, i * 0.09, 0.13)),
+    presque: () => { ton(392, 0, 0.16, 'sine', 0.1); ton(330, 0.14, 0.24, 'sine', 0.1); },      // doux : ni buzzer ni reproche
+    vol: d => { souffle(0, d, 300, 1400, 0.09); [0, 0.3, 0.6].forEach(q => cloche(1568 + q * 400, q * d * 0.6, 0.04, 0.4)); },
+    tampon: () => { ton(150, 0, 0.18, 'sine', 0.3, 50); souffle(0, 0.07, 2000, 800, 0.1); cloche(1319, 0.12, 0.08, 0.5); },
+    fete: () => {
+      const n = { E: 659, G: 784, C: 523, D: 587, F: 698 }, air = 'E1 E1 E2 E1 E1 E2 E1 G1 C1 D1 E4 F1 F1 F1 F1 F1 E1 E1 E1 G1 G1 F1 D1 C4'.split(' ');
+      let t = 0.2; for (const x of air) { const d = +x[1] * 0.2; cloche(n[x[0]], t, 0.13, d + 0.5); souffle(t, 0.05, 6000, 5000, 0.03); t += d; }
+    },
+  };
+  let voixFr = null;
+  const chercherVoix = () => { try { const v = speechSynthesis.getVoices(); voixFr = v.find(x => /^fr[-_]FR/i.test(x.lang)) || v.find(x => /^fr/i.test(x.lang)) || null; } catch (e) { /* pas de synthèse */ } };
+  if ('speechSynthesis' in window) { chercherVoix(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', chercherVoix); }
+  function dire(html) {
+    dernierDit = html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+    if (muet || !('speechSynthesis' in window)) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(dernierDit); u.lang = 'fr-FR'; u.rate = etat.age === 4 ? 0.88 : 0.96; if (voixFr) u.voice = voixFr;
+      speechSynthesis.speak(u);
+    } catch (e) { /* tant pis : la consigne reste écrite et dessinée */ }
+  }
+  let dernierDit = '';
+
+  /* ======================= L'état et la sauvegarde ======================= */
+  const etat = { age: null, veh: 'ballon', pos: { ...DEPART }, questions: [], iq: 0, q: null, erreurs: 0, nbIndices: 1, occupe: false, faits: 0 };
+  let ecran = 'accueil';
+  const CLE = 'noel-autour-du-monde';
+  const lire = () => { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { return {}; } };
+  const ecrire = o => { try { localStorage.setItem(CLE, JSON.stringify({ ...lire(), ...o })); } catch (e) { /* navigation privée : on joue sans mémoire */ } };
+  const voyage = () => etat.age === 4 ? VOYAGE4 : VOYAGE7;
+
+  /* ======================= Le déroulé ======================= */
+  function construireQuestions() {
+    const qs = [];
+    voyage().forEach((s, i) => {
+      if (etat.age === 4) qs.push({ type: 'animal', etape: i, s });
+      else { (s.avant || []).forEach(([type, code]) => qs.push({ type, code, etape: i, s })); qs.push({ type: 'pays', etape: i, s }); }
+    });
+    if (etat.age === 4) qs.push({ type: 'maison', etape: voyage().length });
+    else qs.push({ type: 'ocean', code: 'ATL', etape: voyage().length, retour: true });
+    return qs;
+  }
+
+  function demarrer(age, reprendre = true) {
+    etat.age = age; document.body.dataset.age = age; document.body.dataset.ecran = ecran = 'jeu';
+    $('#accueil').hidden = true; $('#final').hidden = true; arreterFeux();
+    const sauve = lire(); etat.faits = reprendre ? Math.min(sauve['p' + age] || 0, voyage().length) : 0;
+    if (!reprendre) ecrire({ ['p' + age]: 0 });
+    etat.questions = construireQuestions();
+    etat.iq = etat.questions.findIndex(q => q.etape >= etat.faits);
+    trajets.length = 0; visites.clear(); surligne = null; cible = null; bulle = etiq = null;
+    let p = { ...DEPART };
+    voyage().slice(0, etat.faits).forEach(s => { const b = { lat: s.lat, lon: s.lon }; trajets.push({ a: p, b, t: 1 }); p = b; if (s.pays) visites.add(s.pays); });
+    etat.pos = { ...p };
+    // les pastilles d'animaux (4 ans)
+    elPastilles.innerHTML = ''; pastilles.length = 0;
+    if (age === 4) VOYAGE4.forEach((s, i) => ajouterPastille(s.animal, s.lat, s.lon, s.fond, s.le, () => toucherAnimal(i), i < etat.faits));
+    $('#zoom').hidden = age !== 7;
+    elVeh.hidden = false; $('#vehicule-dessin').innerHTML = vehicules[etat.veh];
+    $('#progres').innerHTML = Array.from({ length: voyage().length + 1 }, () => '<li></li>').join('');
+    majAlbum();
+    poserQuestion(true);
+    requestAnimationFrame(() => { mesurer(); vue.zoom = 1; tourner(etat.pos.lat * 0.8, etat.pos.lon, etat.q && etat.q.type === 'pays' ? 1.5 : 1, 900).then(() => { if (etat.faits === 0) $('#geste').hidden = false; }); });
+  }
+  function ajouterPastille(dessin, lat, lon, fond, nom, action, vu) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pastille' + (vu ? ' vu' : ''); b.style.setProperty('--fond', fond); b.setAttribute('aria-label', nom);
+    b.innerHTML = `<span>${animaux[dessin]}</span>`; b.onclick = action;
+    elPastilles.appendChild(b); const p = { el: b, lat, lon, dessin }; pastilles.push(p); sale = true; return p;
+  }
+
+  function majProgres() {
+    const lis = $('#progres').children, e = etat.q ? etat.q.etape : etat.faits;
+    for (let i = 0; i < lis.length; i++) { lis[i].classList.toggle('fait', i < etat.faits); lis[i].classList.toggle('ici', i === e && i >= etat.faits); }
+  }
+
+  function poserQuestion(premiere) {
+    const q = etat.q = etat.questions[etat.iq];
+    etat.erreurs = 0; etat.nbIndices = 1; cible = null; surligne = null; sale = true;
+    pastilles.forEach(p => p.el.classList.remove('cible'));
+    majProgres();
+    const total = voyage().length;
+    $('#etape').textContent = q.etape < total ? `Étape ${q.etape + 1} sur ${total}` : 'Le retour';
+    const vig = $('#vignette'); let consigne, parle;
+    if (q.type === 'animal') {
+      vig.innerHTML = `<div class="pastille-fixe" style="--fond:${q.s.fond}">${animaux[q.s.animal]}</div>`;
+      consigne = `Trouve <em>${q.s.le}</em>&nbsp;!`;
+      parle = (premiere && etat.faits === 0 ? 'Fais tourner le globe avec ton doigt. ' : '') + `Trouve ${q.s.le} !`;
+    } else if (q.type === 'maison') {
+      if (!pastilles.some(p => p.dessin === 'maison')) ajouterPastille('maison', DEPART.lat, DEPART.lon, '#ffe9b8', 'la maison', toucherMaison, false);
+      vig.innerHTML = `<div class="pastille-fixe" style="--fond:#ffe9b8">${animaux.maison}</div>`;
+      consigne = 'On rentre ! Trouve <em>la maison</em>.'; parle = 'Quel grand voyage ! Maintenant, on rentre. Trouve la maison !';
+    } else if (q.type === 'continent') {
+      vig.innerHTML = divers.globe; const c = CONTINENTS[q.code];
+      if (vue.zoom > 1.05) tourner(vue.phi, vue.lam, 1, 500);
+      consigne = `${q.s.le[0].toUpperCase() + q.s.le.slice(1)} ${q.s.sont ? 'sont' : 'est'} en ${c.nom}. Touche <em>${c.le}</em>&nbsp;!`;
+      parle = consigne;
+    } else if (q.type === 'ocean') {
+      vig.innerHTML = divers.vague; const o = OCEANS[q.code];
+      if (vue.zoom > 1.05) tourner(vue.phi, vue.lam, 1, 500);
+      consigne = q.retour ? `Pour rentrer en France, il reste un océan à traverser. Touche <em>${o.le}</em>&nbsp;!` : `En route, nous survolons ${o.le}. Touche <em>${o.le}</em>&nbsp;!`;
+      parle = consigne;
+    } else {
+      vig.innerHTML = divers.boussole;
+      consigne = `Trouve <em>${q.s.le}</em>&nbsp;!`; parle = consigne + ' ' + q.s.indices[0];
+      if (vue.zoom < 1.45 && !premiere) tourner(vue.phi, vue.lam, 1.5, 600);
+    }
+    $('#consigne').innerHTML = consigne;
+    majIndices();
+    dire(parle);
+  }
+
+  function indicesDe(q) {
+    if (q.type === 'pays') {
+      const v = vent(cap(etat.pos, q.s));
+      return [`La boussole dit : cap <b>${v[1]}</b>.`, ...q.s.indices];
+    }
+    if (q.type === 'continent') return [CONTINENTS[q.code].indice];
+    if (q.type === 'ocean') return [OCEANS[q.code].indice];
+    return [];
+  }
+  function majIndices() {
+    const q = etat.q, liste = indicesDe(q), ul = $('#indices');
+    const n = q.type === 'pays' ? Math.min(liste.length, etat.nbIndices + 1) : Math.min(liste.length, etat.nbIndices - 1);
+    ul.innerHTML = liste.slice(0, n).map((t, i) => `<li data-n="${q.type === 'pays' && i === 0 ? '➤' : (q.type === 'pays' ? i : i + 1)}"${q.type === 'pays' && q.s.saison === i - 1 ? ' class="saison"' : ''}><span>${t}</span></li>`).join('');
+    if (q.type === 'pays') { const a = ul.parentElement.querySelector('.aiguille'); if (a) a.style.transform = `rotate(${cap(etat.pos, q.s).toFixed(0)}deg)`; }
+    const reste = n < liste.length, quatre = etat.age === 4;
+    $('#txt-aide').textContent = quatre || !reste ? 'Montre-moi' : 'Un indice';
+    $('#btn-aide').dataset.mode = quatre || !reste ? 'montrer' : 'indice';
+  }
+
+  const lieuCible = q => q.type === 'continent' ? { lat: CONTINENTS[q.code].ref[0], lon: CONTINENTS[q.code].ref[1] }
+    : q.type === 'ocean' ? { lat: OCEANS[q.code].ref[0], lon: OCEANS[q.code].ref[1] }
+    : q.type === 'maison' ? DEPART : { lat: q.s.lat, lon: q.s.lon };
+
+  // l'aide visuelle : le globe tourne vers la bonne réponse et elle s'illumine
+  function montrer() {
+    const q = etat.q, l = lieuCible(q);
+    if (q.type === 'animal' || q.type === 'maison') {
+      cible = { ...l, halo: true };
+      const p = pastilles.find(x => x.dessin === (q.type === 'maison' ? 'maison' : q.s.animal)); if (p) p.el.classList.add('cible');
+      tourner(l.lat * 0.85, l.lon, vue.zoom, 1300);
+    } else if (q.type === 'pays') {
+      surligne = { pays: new Set([q.s.pays]), depuis: performance.now() }; cible = { ...l, halo: false };
+      tourner(l.lat, l.lon, Math.max(vue.zoom, 1.7), 1300);
+    } else if (q.type === 'continent') {
+      surligne = { cont: q.code, depuis: performance.now() }; cible = { ...l, halo: false };
+      tourner(l.lat, l.lon, 1, 1300);
+    } else {
+      cible = { ...l, halo: true }; montrerEtiquette(OCEANS[q.code].nom, l.lat, l.lon, 6000);
+      tourner(l.lat, l.lon, 1, 1300);
+    }
+    sale = true;
+  }
+  $('#btn-aide').onclick = () => {
+    if (etat.occupe || !etat.q) return; sons.clic();
+    if ($('#btn-aide').dataset.mode === 'indice') { etat.nbIndices++; majIndices(); const l = indicesDe(etat.q); dire(l[Math.min(l.length - 1, etat.q.type === 'pays' ? etat.nbIndices : etat.nbIndices - 2)]); }
+    else montrer();
+  };
+  $('#btn-dire').onclick = () => { audio(); const s = muet; muet = false; dire($('#consigne').innerHTML + ' ' + [...$('#indices').children].map(li => li.textContent).join(' ')); muet = s; };
+
+  /* ----- 4 ans : on touche les pastilles ----- */
+  async function toucherAnimal(i) {
+    const q = etat.q; if (etat.occupe || !q) return;
+    audio(); const s = VOYAGE4[i], p = pastilles[i];
+    if (q.type !== 'animal' || q.s !== s) {
+      const voulu = q.type === 'maison' ? 'la maison' : q.s.le;
+      sons.presque(); p.el.classList.remove('non'); void p.el.offsetWidth; p.el.classList.add('non');
+      etat.erreurs++;
+      dire(`Ça, c'est ${s.le}. Cherche ${voulu} !`);
+      montrerBulle(`C'est <b>${s.le}</b>.`, s.lat, s.lon, 2600);
+      setTimeout(() => { if (etat.q === q && !etat.occupe) montrer(); }, reduit ? 300 : 1500);
+      return;
+    }
+    etat.occupe = true; $('#geste').hidden = true; cible = null; p.el.classList.remove('cible');
+    sons.bon(); dire('Oui ! ' + s.le + ' !');
+    await attendre(reduit ? 200 : 600);
+    await voler(s);
+    p.el.classList.add('vu');
+    ouvrirCarte(s, false);
+  }
+  async function toucherMaison() {
+    const q = etat.q; if (etat.occupe || !q || q.type !== 'maison') return;
+    etat.occupe = true; cible = null; sons.bon(); dire('Oui ! À la maison !');
+    await attendre(reduit ? 200 : 500);
+    await voler(DEPART);
+    finDuVoyage();
+  }
+
+  /* ----- 7 ans : on touche la carte ----- */
+  function toucherGlobe(px, py) {
+    const q = etat.q; if (etat.occupe || !q || ecran !== 'jeu') return;
+    audio(); repere();
+    const g = ecranVersGeo(px, py); if (!g) return;
+    if (q.type === 'animal' || q.type === 'maison') {     // à 4 ans la carte ne juge pas : elle rappelle seulement quoi chercher
+      sons.clic(); return;
+    }
+    const autour = [[0, 0]]; for (let k = 0; k < 8; k++) autour.push([14 * Math.cos(k * Math.PI / 4), 14 * Math.sin(k * Math.PI / 4)]);
+    const lieux = autour.map(([dx, dy]) => ecranVersGeo(px + dx, py + dy)).filter(Boolean).map(l => ({ ...l, pays: paysEn(l.lat, l.lon) }));
+    const centre = lieux[0];
+    let ok = false, ici = '';
+    if (centre.pays) ici = q.type === 'continent' ? CONTINENTS[continentDe(centre.pays, centre.lon)].le : avecArticle(centre.pays.nom);
+    else { const o = oceansEn(g.lat, g.lon); ici = o.length ? OCEANS[o[0]].le : 'une mer'; }
+    if (q.type === 'pays') ok = lieux.some(l => l.pays && l.pays.nom === q.s.pays);
+    else if (q.type === 'continent') ok = centre.pays ? centre.pays.cont.includes(q.code) : lieux.filter(l => l.pays && l.pays.cont.includes(q.code)).length >= 3;
+    else ok = !centre.pays && oceansEn(g.lat, g.lon).includes(q.code);
+    if (ok) return reussir(q, g);
+    // pas encore : on dit où l'on est, dans quelle direction chercher, et l'indice suivant arrive
+    etat.erreurs++; sons.presque();
+    const l = lieuCible(q), nomCible = q.type === 'pays' ? q.s.le : q.type === 'continent' ? CONTINENTS[q.code].le : OCEANS[q.code].le;
+    const pres = angle(vec(g.lat, g.lon), vec(l.lat, l.lon)) < (q.type === 'pays' ? 9 : 0) * D;
+    const sens = vent(cap(g, l))[1], Nom = nomCible[0].toUpperCase() + nomCible.slice(1), verbe = q.type === 'pays' && q.s.sont ? 'sont' : 'est';
+    const phrase = `${pres ? 'Tu y es presque ! ' : ''}Ici, ${ici.startsWith('les ') ? 'ce sont' : "c'est"} <b>${ici}</b>. ${Nom} ${verbe} ${pres ? 'juste ' : 'plus '}${sens}.`;
+    montrerBulle(phrase, g.lat, g.lon, 5200); dire(phrase);
+    const liste = indicesDe(q), max = q.type === 'pays' ? liste.length - 1 : liste.length + 1;
+    if (etat.nbIndices < max) { etat.nbIndices++; majIndices(); }
+    else setTimeout(() => { if (etat.q === q && !etat.occupe) montrer(); }, reduit ? 300 : 1400);
+  }
+  async function reussir(q, g) {
+    etat.occupe = true; $('#geste').hidden = true; cible = null; bulle = null; sons.bon();
+    if (q.type === 'pays') {
+      surligne = { pays: new Set([q.s.pays]), depuis: performance.now() };
+      montrerEtiquette(q.s.pays, q.s.lat, q.s.lon, 3000); dire(`Bravo ! Voici ${q.s.le}.`);
+      await attendre(reduit ? 300 : 900);
+      await voler(q.s);
+      visites.add(q.s.pays); surligne = null;
+      ouvrirCarte(q.s, false);
+      return;
+    }
+    if (q.type === 'continent') { surligne = { cont: q.code, depuis: performance.now() }; const c = CONTINENTS[q.code]; montrerEtiquette(c.nom, c.ref[0], c.ref[1], 2400); dire(`Oui ! C'est ${c.le}.`); }
+    else { const o = OCEANS[q.code]; montrerEtiquette(o.nom, g.lat, g.lon, 2400); dire(`Oui ! C'est ${o.le}.`); }
+    await attendre(reduit ? 500 : 1700);
+    if (q.retour) { await tourner(40, -20, 1, 800); await voler(DEPART); return finDuVoyage(); }
+    etat.iq++; etat.occupe = false; poserQuestion();
+  }
+
+  /* ----- le vol ----- */
+  async function voler(dest) {
+    const a = vec(etat.pos.lat, etat.pos.lon), b = vec(dest.lat, dest.lon), w = angle(a, b);
+    const trajet = { a: { ...etat.pos }, b: { lat: dest.lat, lon: dest.lon }, t: 0 }; trajets.push(trajet);
+    const duree = 1500 + w * 1500, l0 = vue.lam, p0 = vue.phi, z0 = vue.zoom, zVol = Math.min(z0, 1.15);
+    sensVeh = dLon(etat.pos.lon, dest.lon) < 0 && etat.veh === 'traineau' ? -1 : 1;
+    elVeh.classList.add('vole'); sons.vol(reduit ? 0.3 : duree / 1000); camAnim++;
+    await animer(duree, t => {
+      const k = lisse(t), p = geo(slerp(a, b, k)), suit = Math.min(1, t * 3), s = suit * suit * (3 - 2 * suit);
+      etat.pos = p; trajet.t = k;
+      vue.lam = l0 + dLon(l0, p.lon) * s; vue.phi = p0 + (Math.max(-70, Math.min(70, p.lat * 0.85)) - p0) * s; vue.zoom = z0 + (zVol - z0) * s;
+    });
+    etat.pos = { lat: dest.lat, lon: dest.lon }; trajet.t = 1; elVeh.classList.remove('vole'); sensVeh = 1; sale = true;
+  }
+
+  /* ======================= Carte de découverte et album ======================= */
+  const timbre = (s, cls = '') => `<span class="timbre ${cls}" style="--teinte:${s.teinte}">${objets[s.objet]}</span>`;
+  let carteEnCours = null;
+  function ouvrirCarte(s, revoir) {
+    carteEnCours = { s, revoir };
+    $('#carte-timbre').style.setProperty('--teinte', s.teinte); $('#carte-timbre').innerHTML = objets[s.objet];
+    $('#carte-objet').textContent = s.nomObjet;
+    $('#carte-genre').textContent = GENRES[s.genre]; $('#carte-genre').dataset.genre = s.genre;
+    $('#carte-titre').textContent = s.pays || s.lieu; $('#carte-fete').textContent = s.fete; $('#carte-recit').textContent = s.recit;
+    $('#carte-ok').textContent = revoir ? 'Fermer' : "Dans l'album !";
+    $('#voile-carte').hidden = false; $('#carte-ok').focus({ preventScroll: true });
+    if (!revoir) { sons.tampon(); }
+    dire(`${s.pays || s.lieu}. ${s.recit}`);
+  }
+  $('#carte-dire').onclick = () => { const m = muet; muet = false; dire(`${$('#carte-titre').textContent}. ${$('#carte-fete').textContent}. ${$('#carte-recit').textContent}`); muet = m; };
+  $('#carte-ok').onclick = async () => {
+    if (!carteEnCours) return;
+    const { revoir } = carteEnCours; carteEnCours = null;
+    try { speechSynthesis.cancel(); } catch (e) { /* rien */ }
+    if (revoir) { $('#voile-carte').hidden = true; if (revoir === 'album') $('#voile-album').hidden = false; return; }
+    // le timbre s'envole vers l'album
+    const de = $('#carte-timbre').getBoundingClientRect(), vers = $('#btn-album').getBoundingClientRect();
+    if (!reduit) {
+      const f = document.createElement('div'); f.className = 'envol timbre'; f.style.cssText = `left:${de.left}px;top:${de.top}px;width:${de.width}px;--teinte:${$('#carte-timbre').style.getPropertyValue('--teinte')}`;
+      f.innerHTML = $('#carte-timbre').innerHTML; document.body.appendChild(f);
+      requestAnimationFrame(() => { f.style.transform = `translate(${vers.left + vers.width / 2 - de.left - de.width / 2}px,${vers.top + vers.height / 2 - de.top - de.height / 2}px) scale(.12) rotate(40deg)`; f.style.opacity = '.3'; });
+      setTimeout(() => f.remove(), 850);
+    }
+    $('#voile-carte').hidden = true; sons.tampon();
+    etat.faits++; ecrire({ ['p' + etat.age]: etat.faits });
+    setTimeout(() => { majAlbum(); const b = $('#btn-album'); b.classList.remove('saute'); void b.offsetWidth; b.classList.add('saute'); }, reduit ? 0 : 700);
+    etat.iq++; etat.occupe = false; poserQuestion();
+  };
+  function majAlbum() {
+    $('#compte-album').textContent = etat.faits;
+    $('#album-timbres').innerHTML = voyage().map((s, i) => i < etat.faits
+      ? `<li><button type="button" data-i="${i}" aria-label="Revoir ${s.pays || s.lieu}">${timbre(s)}</button>${s.pays || s.lieu}<small>${s.nomObjet}</small></li>`
+      : `<li><span class="vide">?</span><small>Étape ${i + 1}</small></li>`).join('');
+  }
+  $('#album-timbres').onclick = ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; $('#voile-album').hidden = true; ouvrirCarte(voyage()[+b.dataset.i], 'album'); };
+  $('#btn-album').onclick = () => { if (ecran !== 'jeu') return; sons.clic(); majAlbum(); $('#voile-album').hidden = false; $('#album-fermer').focus({ preventScroll: true }); };
+  $('#album-fermer').onclick = () => { $('#voile-album').hidden = true; };
+  $('#voile-album').onclick = ev => { if (ev.target === ev.currentTarget) $('#voile-album').hidden = true; };
+  $('#album-recommencer').onclick = () => { $('#voile-album').hidden = true; etat.occupe = false; demarrer(etat.age, false); };
+  $('#album-accueil').onclick = () => { $('#voile-album').hidden = true; versAccueil(); };
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if (!$('#voile-album').hidden) $('#voile-album').hidden = true; else if (carteEnCours && carteEnCours.revoir) $('#carte-ok').click(); } });
+
+  /* ======================= La fin du voyage ======================= */
+  function finDuVoyage() {
+    const v = voyage(); let km = 0, p = DEPART;
+    [...v, DEPART].forEach(s => { km += angle(vec(p.lat, p.lon), vec(s.lat, s.lon)) * 6371; p = s; });
+    const milliers = Math.round(km / 1000);
+    ecran = 'final'; document.body.dataset.ecran = 'final'; etat.occupe = false; etat.q = null;
+    ecrire({ ['p' + etat.age]: 0, ['fini' + etat.age]: true });
+    $('#final-chiffres').innerHTML = etat.age === 4
+      ? `<b>${v.length}</b> animaux retrouvés · <b>${v.length}</b> timbres · environ <b>${milliers} 000</b> kilomètres`
+      : `<b>${v.length}</b> pays · <b>6</b> continents · <b>3</b> océans · environ <b>${milliers} 000</b> kilomètres`;
+    const retour = { teinte: '#d9f5c9', objet: 'sapin' };
+    $('#final-timbres').innerHTML = [...v, retour].map((s, i) => `<li style="--d:${(0.5 + i * 0.16).toFixed(2)}s">${timbre(s)}${s.pays || s.lieu || 'La maison'}</li>`).join('');
+    const mot = etat.age === 4
+      ? "Bravo ! Tu as fait le tour de la Terre. Partout, les enfants font la fête : parfois dans la neige, parfois au soleil. Pas toujours la même fête, pas toujours le même jour. Et c'est ça qui est beau !"
+      : "Tu as fait le tour de la Terre ! Noël en hiver ou en été, Genna, Diwali, l'Aïd, le Nouvel An chinois ou japonais… et ailleurs encore Hanoukka, la fête juive des lumières. Chaque famille a ses fêtes, ses dates et ses lumières : toutes comptent autant.";
+    $('#final-mot').textContent = mot;
+    $('#guirlande').innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="--c:${['#ff5f5f', '#ffd23f', '#3ddbb4', '#7fb6ff', '#ff8fd0'][i % 5]};--d:${(i % 4) * 0.4}s;--y:${[20, 14, 8, 14][i % 4]}px"></i>`).join('');
+    $('#final-veh').innerHTML = vehicules[etat.veh]; $('#final-maison').innerHTML = animaux.maison;
+    $('#final').hidden = false; $('#final-rejouer').focus({ preventScroll: true });
+    sons.fete(); lancerFeux(); setTimeout(() => dire(mot), 5200);
+    if (!reduit) v.forEach((_, i) => setTimeout(() => { if (ecran === 'final') ton(880 + i * 40, 0, 0.08, 'triangle', 0.04); }, 500 + i * 160));
+  }
+  $('#final-dire').onclick = () => { const m = muet; muet = false; dire($('#final-mot').textContent); muet = m; };
+  $('#final-rejouer').onclick = () => versAccueil();
+  function versAccueil() {
+    try { speechSynthesis.cancel(); } catch (e) { /* rien */ }
+    arreterFeux(); ecran = 'accueil'; document.body.dataset.ecran = 'accueil'; delete document.body.dataset.age;
+    etat.age = null; etat.q = null; etat.occupe = false;
+    $('#final').hidden = true; $('#accueil').hidden = false; elVeh.hidden = true; elPastilles.innerHTML = ''; pastilles.length = 0;
+    trajets.length = 0; visites.clear(); surligne = null; cible = null; bulle = etiq = null; $('#geste').hidden = true; $('#zoom').hidden = true;
+    vue.zoom = 1; majAccueil(); requestAnimationFrame(mesurer);
+  }
+
+  /* ----- feux d'artifice de la fin ----- */
+  const feux = { on: false, parts: [], prochain: 0 };
+  function lancerFeux() { if (reduit) return; feux.on = true; feux.parts = []; feux.prochain = 0; }
+  function arreterFeux() { feux.on = false; const c = $('#feux'); c.getContext('2d').clearRect(0, 0, c.width, c.height); }
+  function animerFeux(t, dt) {
+    const c = $('#feux'), x = c.getContext('2d'), w = c.clientWidth, h = c.clientHeight;
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(0, 0, w, h);   // les traînées s'effacent doucement
+    if (t > feux.prochain) {
+      feux.prochain = t + 350 + Math.random() * 800;
+      const bord = Math.random() < 0.5, cx = w * (bord ? 0.04 + Math.random() * 0.2 : 0.76 + Math.random() * 0.2), cy = h * (0.1 + Math.random() * 0.5);
+      const coul = ['#ffd23f', '#ff5fa2', '#7fe3ff', '#3ddbb4', '#ff8f3f', '#fff'][Math.floor(Math.random() * 6)], n = 44, force = Math.min(w, h) * (0.16 + Math.random() * 0.12);
+      for (let i = 0; i < n; i++) { const a = i / n * 6.283, v = force * (i % 2 ? 1 : 0.55) * (0.9 + Math.random() * 0.2); feux.parts.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vie: 1, coul }); }
+      if (!muet && ac) souffle(0, 0.5, 900, 200, 0.035);
+    }
+    x.globalCompositeOperation = 'lighter';
+    feux.parts = feux.parts.filter(p => p.vie > 0);
+    for (const p of feux.parts) {
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt; p.vx *= 0.975; p.vy *= 0.975; p.vie -= dt * 0.55;
+      x.globalAlpha = Math.max(0, p.vie); x.fillStyle = p.coul; x.beginPath(); x.arc(p.x, p.y, 1.5 + 2.5 * p.vie, 0, 7); x.fill();
+    }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  }
+
+  /* ======================= Le ciel : étoiles et neige ======================= */
+  const cn = $('#neige'), xn = cn.getContext('2d');
+  let etoiles = [], flocons = [];
+  function semer() {
+    const w = cn.clientWidth, h = cn.clientHeight; cn.width = w; cn.height = h;
+    const hasard = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+    etoiles = Array.from({ length: Math.round(w * h / 9000) }, () => ({ x: hasard() * w, y: hasard() * h, r: 0.5 + hasard() * 1.4, p: hasard() * 6.28 }));
+    flocons = Array.from({ length: Math.round(w / 22) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 1.5 + Math.random() * 3, v: 14 + Math.random() * 26, p: Math.random() * 6.28 }));
+    dessinerCiel(0, 0);
+  }
+  function dessinerCiel(t, dt) {
+    const w = cn.width, h = cn.height; xn.clearRect(0, 0, w, h);
+    for (const e of etoiles) { xn.globalAlpha = reduit ? 0.7 : 0.45 + 0.4 * Math.sin(t / 900 + e.p); xn.fillStyle = '#fff'; xn.beginPath(); xn.arc(e.x, e.y, e.r, 0, 7); xn.fill(); }
+    if (reduit) { xn.globalAlpha = 1; return; }
+    xn.globalAlpha = 0.85; xn.fillStyle = '#fff';
+    for (const f of flocons) {
+      f.y += f.v * dt; f.x += Math.sin(t / 1300 + f.p) * 9 * dt; if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+      xn.beginPath(); xn.arc(f.x, f.y, f.r, 0, 7); xn.fill();
+    }
+    xn.globalAlpha = 1;
+  }
+
+  /* ======================= La boucle ======================= */
+  let avant = performance.now();
+  function boucle(t) {
+    const dt = Math.min(0.05, (t - avant) / 1000); avant = t;
+    for (const a of [...anims]) { const k = Math.min(1, (t - a.t0) / a.ms); a.pas(k); sale = true; if (k >= 1) { anims.delete(a); a.fin(); } }
+    if (ecran === 'accueil' && !reduit) { vue.lam += 5 * dt; sale = true; }
+    if (!doigts.size && (Math.abs(vit.x) > 0.2 || Math.abs(vit.y) > 0.2) && !reduit && base) {   // l'élan du globe
+      const k = 1 / (base.R * D); vue.lam -= vit.x * k; vue.phi += vit.y * k; vit.x *= 0.93; vit.y *= 0.93; borner();
+    }
+    if (surligne && !reduit) sale = true;
+    if (sale) { sale = false; dessiner(t); }
+    if (!reduit) dessinerCiel(t, dt);
+    if (feux.on) animerFeux(t, dt);
+    requestAnimationFrame(boucle);
+  }
+
+  /* ======================= L'accueil ======================= */
+  let ageChoisi = null;
+  function majAccueil() {
+    const s = lire();
+    document.querySelectorAll('.choix-age').forEach(b => {
+      const a = +b.dataset.age; b.setAttribute('aria-pressed', a === ageChoisi);
+    });
+    document.querySelectorAll('.veh').forEach(b => b.setAttribute('aria-pressed', b.dataset.veh === etat.veh));
+    const bp = $('#btn-partir'); bp.disabled = !ageChoisi;
+    bp.textContent = !ageChoisi ? 'Choisis ton voyage' : (s['p' + ageChoisi] > 0 ? 'Continuer le voyage' : 'Décoller !');
+  }
+  $('#choix-4').innerHTML = animaux.manchot; $('#choix-7').innerHTML = divers.globe;
+  document.querySelectorAll('.veh').forEach(b => { b.innerHTML = vehicules[b.dataset.veh]; b.onclick = () => { audio(); sons.clic(); etat.veh = b.dataset.veh; ecrire({ veh: etat.veh }); majAccueil(); }; });
+  document.querySelectorAll('.choix-age').forEach(b => { b.onclick = () => { audio(); sons.clic(); ageChoisi = +b.dataset.age; majAccueil(); dire(b.querySelector('span:last-child').textContent); }; });
+  $('#btn-partir').onclick = () => { if (!ageChoisi) return; audio(); sons.bon(); demarrer(ageChoisi); };
+  const majSon = () => { $('#btn-son').innerHTML = muet ? divers.muet : divers.hautParleur; $('#btn-son').setAttribute('aria-pressed', muet); };
+  $('#btn-son').onclick = () => { muet = !muet; ecrire({ muet }); if (muet) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } else { audio(); sons.clic(); } majSon(); };
+  $('#ico-album').innerHTML = divers.album; $('#ico-aide').innerHTML = divers.aide; $('#fleche').innerHTML = divers.fleche;
+  $('#cachet').innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="rond-cachet" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1-84 0"/></defs>
+    <g fill="none" stroke="#1d2340" stroke-width="3"><circle cx="60" cy="60" r="55"/><circle cx="60" cy="60" r="30"/><path d="M36 54q6-6 12 0t12 0 12 0 12 0M36 66q6-6 12 0t12 0 12 0 12 0" stroke-width="2.500"/></g>
+    <text font-family="Baloo 2,sans-serif" font-weight="800" font-size="13.5" letter-spacing="2" fill="#1d2340"><textPath href="#rond-cachet">TOUR DU MONDE ★ DÉCEMBRE ★ PAR AVION ★</textPath></text></svg>`;
+  for (const id of ['btn-dire', 'carte-dire', 'final-dire']) $('#' + id).innerHTML = divers.hautParleur;
+
+  /* ----- vérification des positions : chaque étape doit tomber dans le pays annoncé ----- */
+  function verifier() {
+    const soucis = [];
+    VOYAGE7.forEach(s => { const p = paysEn(s.lat, s.lon); if (!p || p.nom !== s.pays) soucis.push(`${s.pays} → ${p ? p.nom : 'mer'}`); });
+    VOYAGE4.forEach(s => { const p = paysEn(s.lat, s.lon); if ((p ? p.nom : null) !== s.dans) soucis.push(`${s.id} → ${p ? p.nom : 'mer'}`); });
+    const f = paysEn(DEPART.lat, DEPART.lon); if (!f || f.nom !== 'France') soucis.push('départ');
+    if (soucis.length) console.error('Positions à corriger :', soucis.join(' ; '));
+    return soucis;
+  }
+
+  /* ======================= Mise en route ======================= */
+  const s0 = lire(); muet = !!s0.muet; if (s0.veh && vehicules[s0.veh]) etat.veh = s0.veh;
+  majSon(); majAccueil(); verifier();
+  mesurer(); semer(); repere();
+  new ResizeObserver(() => { mesurer(); }).observe(zone);
+  addEventListener('resize', semer);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } });
+  requestAnimationFrame(boucle);
+
+  // pour les essais automatiques (aucun effet sur le jeu)
+  window.__jeu = { etat, vue, projeter: (lat, lon) => { repere(); return projeter(lat, lon); }, verifier, cap, vent, paysEn, oceansEn, VOYAGE4, VOYAGE7, DEPART, lieuCible, avecArticle, PAYS, dernier: () => dernierDit };
+})();

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noël autour du monde</title>
+<meta name="description" content="Un tour du monde en ballon pour découvrir les pays, les océans et les fêtes de fin d'année. Pour les enfants de 4 et 7 ans.">
+<meta name="theme-color" content="#0c1433">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<div class="ciel" aria-hidden="true">
+  <div class="aurore a1"></div><div class="aurore a2"></div><div class="aurore a3"></div>
+  <canvas id="neige"></canvas>
+</div>
+
+<header class="barre">
+  <a class="retour" href="../jeux/" aria-label="Retour aux jeux"><span aria-hidden="true">←</span> Jeux</a>
+  <ol class="progres" id="progres" aria-label="Étapes du voyage"></ol>
+  <button class="rond" id="btn-album" type="button" aria-label="Ouvrir l'album de voyage"><span id="ico-album"></span><b id="compte-album">0</b></button>
+  <button class="rond" id="btn-son" type="button" aria-label="Couper ou remettre le son" aria-pressed="false"></button>
+</header>
+
+<main class="scene" id="scene">
+  <div class="globe-zone" id="globe-zone">
+    <canvas id="globe" role="img" aria-label="Le globe terrestre. Fais-le tourner avec le doigt ou avec les flèches du clavier."></canvas>
+    <div class="calque" id="calque">
+      <div class="halo" id="halo" hidden></div>
+      <div class="pastilles" id="pastilles"></div>
+      <div class="etiquette" id="etiquette" hidden></div>
+      <div class="fleche" id="fleche" hidden></div>
+      <div class="vehicule" id="vehicule" hidden><div class="vehicule-dessin" id="vehicule-dessin"></div></div>
+      <div class="bulle" id="bulle" role="status" hidden></div>
+    </div>
+    <div class="zoom" id="zoom" hidden>
+      <button type="button" id="zoom-plus" aria-label="Agrandir la carte">+</button>
+      <button type="button" id="zoom-moins" aria-label="Réduire la carte">−</button>
+    </div>
+    <p class="geste" id="geste" hidden><span class="main" aria-hidden="true"></span>Fais tourner le globe</p>
+  </div>
+
+  <aside class="carnet" id="carnet" aria-live="polite">
+    <p class="etape" id="etape"></p>
+    <div class="vignette" id="vignette"></div>
+    <h2 class="consigne" id="consigne"></h2>
+    <ul class="indices" id="indices"></ul>
+    <div class="actions">
+      <button class="bouton son" id="btn-dire" type="button" aria-label="Écouter la consigne"></button>
+      <button class="bouton aide" id="btn-aide" type="button"><span id="ico-aide"></span><span id="txt-aide">Un indice</span></button>
+    </div>
+  </aside>
+</main>
+
+<!-- Accueil -->
+<section class="accueil" id="accueil">
+  <div class="accueil-carte">
+    <p class="sur-titre">Un grand voyage de décembre</p>
+    <h1><span>Noël</span> autour du monde</h1>
+    <p class="chapo">Fais tourner le globe, envole-toi de pays en pays et remplis ton album de voyage.</p>
+    <div class="choix" role="group" aria-label="Choisis ton voyage">
+      <button class="choix-age" type="button" data-age="4">
+        <span class="choix-dessin" id="choix-4"></span>
+        <b>4 ans</b><span>Les animaux du monde</span>
+      </button>
+      <button class="choix-age" type="button" data-age="7">
+        <span class="choix-dessin" id="choix-7"></span>
+        <b>7 ans</b><span>Les pays et les océans</span>
+      </button>
+    </div>
+    <div class="choix-veh" role="group" aria-label="Choisis ta monture">
+      <button type="button" class="veh" data-veh="ballon" aria-pressed="true" aria-label="Voyager en ballon"></button>
+      <button type="button" class="veh" data-veh="traineau" aria-pressed="false" aria-label="Voyager en traîneau"></button>
+    </div>
+    <button class="bouton grand" id="btn-partir" type="button" disabled>Choisis ton voyage</button>
+    <p class="note">Aucun compte, aucune donnée envoyée : l'album reste sur cet appareil.</p>
+  </div>
+</section>
+
+<!-- Carte de découverte -->
+<div class="voile" id="voile-carte" hidden>
+  <div class="carte" id="carte" role="dialog" aria-modal="true" aria-labelledby="carte-titre">
+    <div class="carte-timbre">
+      <div class="timbre grand" id="carte-timbre"></div>
+      <div class="cachet" id="cachet" aria-hidden="true"></div>
+      <p class="carte-objet" id="carte-objet"></p>
+    </div>
+    <div class="carte-texte">
+      <p class="carte-genre" id="carte-genre"></p>
+      <h2 id="carte-titre"></h2>
+      <p class="carte-fete" id="carte-fete"></p>
+      <p class="carte-recit" id="carte-recit"></p>
+      <div class="actions">
+        <button class="bouton son" id="carte-dire" type="button" aria-label="Écouter"></button>
+        <button class="bouton grand" id="carte-ok" type="button">Dans l'album !</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Album -->
+<div class="voile" id="voile-album" hidden>
+  <div class="album" id="album" role="dialog" aria-modal="true" aria-labelledby="album-titre">
+    <button class="fermer" id="album-fermer" type="button" aria-label="Fermer l'album">×</button>
+    <h2 id="album-titre">Mon album de voyage</h2>
+    <ul class="timbres" id="album-timbres"></ul>
+    <div class="album-pied">
+      <button class="lien" id="album-recommencer" type="button">Recommencer ce voyage</button>
+      <button class="lien" id="album-accueil" type="button">Changer de voyage</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fin du voyage -->
+<section class="final" id="final" hidden>
+  <canvas id="feux" aria-hidden="true"></canvas>
+  <div class="guirlande" id="guirlande" aria-hidden="true"></div>
+  <div class="final-contenu">
+    <p class="sur-titre">De retour à la maison</p>
+    <div class="final-titre"><span id="final-veh"></span><h2>Tour du monde réussi&nbsp;!</h2><span id="final-maison"></span></div>
+    <p class="final-chiffres" id="final-chiffres"></p>
+    <ul class="timbres final-timbres" id="final-timbres"></ul>
+    <p class="final-mot" id="final-mot"></p>
+    <div class="actions">
+      <button class="bouton son" id="final-dire" type="button" aria-label="Écouter"></button>
+      <button class="bouton grand" id="final-rejouer" type="button">Repartir en voyage</button>
+      <a class="bouton clair" href="../jeux/">← Jeux</a>
+    </div>
+  </div>
+</section>
+
+<footer class="source">Contours : <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a> (domaine public), échelle 1:110 m, simplifiés.</footer>
+
+<script src="monde.js"></script>
+<script src="dessins.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
