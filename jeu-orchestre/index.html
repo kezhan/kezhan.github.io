@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L'orchestre des lutins</title>
+<meta name="description" content="Un jeu de Noël pour écouter, mémoriser et composer avec un orchestre de lutins. Pour les enfants de 4 et 7 ans.">
+<meta name="theme-color" content="#0b1033">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+/* L'orchestre des lutins : tout est dans cette page (dessins en SVG, sons en Web Audio, rien n'est envoyé nulle part).
+ * --u est l'unité de la scène : elle suit la plus petite des deux dimensions de l'écran, tout le décor se cale dessus. */
+:root { --encre: #1d2340; --papier: #fff8ec; --or: #f6c85f; --rouge: #d8443a; --vert: #2f9e6e; --nuit: #0b1033;
+  --u: min(1vw, 1.42vh); }
+@media (orientation: portrait) { :root { --u: min(1.9vw, 1.1vh); } }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; overflow: hidden; background: var(--nuit); color: #fff; font-family: "Baloo 2", "Space Grotesk", system-ui, sans-serif;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
+
+/* ---------- le décor : la nuit, l'aurore, la clairière ---------- */
+#bg { position: fixed; inset: 0; z-index: 0; }
+#bg svg { width: 100%; height: 100%; display: block; }
+.aur { animation: aurore 14s ease-in-out infinite alternate; transform-origin: 50% 0; }
+.aur.b { animation-duration: 19s; animation-delay: -6s; }
+@keyframes aurore { from { opacity: .35; transform: translateX(-3%) skewX(-6deg) scaleY(.9); } to { opacity: .8; transform: translateX(3%) skewX(7deg) scaleY(1.08); } }
+.etoile { animation: scintille 3.2s ease-in-out infinite; }
+@keyframes scintille { 50% { opacity: .25; } }
+.fenetre { animation: feu 2.6s ease-in-out infinite; }
+@keyframes feu { 50% { opacity: .7; } }
+#fx { position: fixed; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; }
+
+.screen { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0); }
+
+/* ---------- boutons ronds et barre ---------- */
+.bar { display: flex; align-items: center; gap: calc(var(--u) * 1.2); padding: calc(var(--u) * .9) calc(var(--u) * 1.6); min-height: 60px; position: relative; z-index: 7; }
+.bar .sp { flex: 1; }
+.rond { flex: none; width: max(48px, calc(var(--u) * 6)); height: max(48px, calc(var(--u) * 6)); border-radius: 50%; border: 0; padding: 0;
+  display: grid; place-items: center; background: var(--papier); color: var(--encre); box-shadow: 0 4px 0 #d9c7a6, 0 8px 18px rgba(0, 0, 0, .35);
+  transition: transform .12s; text-decoration: none; }
+.rond:active { transform: translateY(3px) scale(.96); }
+.rond svg { width: 58%; height: 58%; }
+.rond.or { background: var(--or); box-shadow: 0 4px 0 #c79a2c, 0 8px 18px rgba(0, 0, 0, .35); }
+.rond[aria-pressed="false"] { background: #3a4170; color: #c9d0f5; box-shadow: 0 4px 0 #262c55, 0 8px 18px rgba(0, 0, 0, .35); }
+.rond[aria-pressed="false"] .barre { display: block; }
+.barre { display: none; }
+.pilule { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; background: rgba(8, 12, 30, .72); color: #fff;
+  text-decoration: none; font-weight: 800; font-size: 16px; line-height: 1; border: 0; }
+.pilule:hover { background: rgba(8, 12, 30, .92); }
+
+/* ---------- accueil ---------- */
+#home { align-items: center; justify-content: space-between; text-align: center; padding-bottom: calc(var(--u) * 3); }
+#home { padding-top: calc(var(--u) * 5); }
+#home .haut { position: absolute; left: 16px; top: calc(env(safe-area-inset-top, 0px) + 14px); z-index: 3; }
+@media (orientation: portrait) { #home { padding-top: 64px; } }
+h1.titre { margin: 0; font-weight: 800; font-size: calc(var(--u) * 7.4); line-height: .95; color: var(--or); letter-spacing: .01em;
+  text-shadow: 0 .06em 0 #b9771c, 0 .12em 0 #7a3d12, 0 .3em .5em rgba(0, 0, 0, .5); }
+h1.titre small { display: block; font-size: .36em; font-weight: 600; color: #e9eeff; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); margin-top: .5em; letter-spacing: .04em; }
+.trio { display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--u) * 2); margin-bottom: calc(var(--u) * 3.5); }
+.ages { display: flex; gap: calc(var(--u) * 6); justify-content: center; align-items: center; }
+.boule { position: relative; width: calc(var(--u) * 17); height: calc(var(--u) * 17); min-width: 84px; min-height: 84px; border-radius: 50%; border: 0;
+  background: radial-gradient(circle at 32% 28%, #ff9d8e, var(--rouge) 45%, #8f1f1f); color: #fff; font-weight: 800; line-height: .8;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .5), inset 0 -8px 16px rgba(0, 0, 0, .25); transition: transform .15s; animation: balance 3.4s ease-in-out infinite; transform-origin: 50% -20%; }
+.boule.v { background: radial-gradient(circle at 32% 28%, #9fe6c2, var(--vert) 45%, #145c3c); animation-delay: -1.7s; }
+.boule::before { content: ""; position: absolute; left: 50%; top: -9%; width: 26%; height: 14%; transform: translateX(-50%); border-radius: 20% 20% 8% 8%;
+  background: linear-gradient(90deg, #b9892a, #ffe39a, #b9892a); }
+.boule::after { content: ""; position: absolute; left: 50%; top: -22%; width: 12%; height: 14%; transform: translateX(-50%); border: 3px solid #ffe39a; border-radius: 50%; }
+.boule b { display: block; font-size: calc(var(--u) * 10); text-shadow: 0 4px 0 rgba(0, 0, 0, .25); }
+.boule span { font-size: calc(var(--u) * 3); }
+.boule:active { transform: scale(.94); }
+@keyframes balance { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+/* ---------- menu ---------- */
+#menu .bar h2 { margin: 0; font-size: calc(var(--u) * 3.6); font-weight: 800; color: var(--or); text-shadow: 0 2px 0 #7a3d12, 0 4px 10px rgba(0, 0, 0, .5); line-height: 1; }
+.cartes { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: 1fr 1fr; gap: calc(var(--u) * 2);
+  padding: calc(var(--u) * 1) calc(var(--u) * 4) calc(var(--u) * 3.4); max-width: calc(var(--u) * 128); width: 100%; margin: 0 auto; }
+.carte { grid-column: span 2; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * .4); min-height: 0;
+  border: 0; border-radius: calc(var(--u) * 3.4); padding: calc(var(--u) * 1.2); background: var(--papier); color: var(--encre);
+  box-shadow: 0 calc(var(--u) * .8) 0 #d9c7a6, 0 calc(var(--u) * 1.6) calc(var(--u) * 3) rgba(0, 0, 0, .4); transition: transform .14s; }
+.carte:active { transform: translateY(calc(var(--u) * .5)) scale(.98); }
+.carte.large { grid-column: span 3; flex-direction: row; gap: calc(var(--u) * 2); }
+.carte .picto { flex: 1; min-height: 0; width: 100%; position: relative; }
+.carte.large .picto { flex: 1 1 46%; align-self: stretch; }
+body[data-age="4"] .carte .txt { flex: 0 1 40%; }
+.carte .picto > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.carte b { font-size: calc(var(--u) * 2.9); font-weight: 800; line-height: 1.05; }
+.carte .txt { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * .6); }
+.carte .txt > span:not(.etoiles) { font-size: calc(var(--u) * 2.1); line-height: 1.1; }
+.etoiles { display: flex; gap: calc(var(--u) * .5); }
+.etoiles svg { width: calc(var(--u) * 3.6); height: calc(var(--u) * 3.6); fill: #e3d6bd; }
+.etoiles svg.ok { fill: #f3b41c; filter: drop-shadow(0 2px 0 #b9771c); }
+.etoiles.neuf svg { width: calc(var(--u) * 2.3); height: calc(var(--u) * 2.3); }
+.carte.concert { background: linear-gradient(160deg, #3b1d54, #1a2166); color: #fff; box-shadow: 0 calc(var(--u) * .8) 0 #0f1340, 0 calc(var(--u) * 1.6) calc(var(--u) * 3) rgba(0, 0, 0, .4); }
+.carte.concert .etoiles svg { fill: rgba(255, 255, 255, .18); }
+.carte.concert .etoiles svg.ok { fill: var(--or); }
+.carte.concert.ferme .picto { filter: saturate(.5) brightness(.8); }
+.carte.concert.ouvre { animation: appel 1.2s ease-in-out 3; }
+.carte.manque { animation: appel .7s ease-in-out 2; }
+@keyframes appel { 0%, 100% { transform: none; } 50% { transform: scale(1.05) rotate(-1.5deg); box-shadow: 0 0 0 calc(var(--u) * .8) var(--or), 0 calc(var(--u) * 1.6) calc(var(--u) * 3) rgba(0, 0, 0, .4); } }
+.secoue { animation: secoue .5s; }
+@keyframes secoue { 20% { transform: translateX(-6%) rotate(-3deg); } 50% { transform: translateX(5%) rotate(2deg); } 80% { transform: translateX(-3%); } }
+body[data-age="4"] .t7 { display: none; }
+body[data-age="7"] .pod { height: calc(var(--u) * (6.8 + var(--h, 0) * .55)); }
+@media (orientation: portrait) {
+  .cartes { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); }
+  .carte, .carte.large { grid-column: span 1; flex-direction: column; }
+  .carte.concert { grid-column: span 2; flex-direction: row; }
+}
+
+/* ---------- la scène de jeu ---------- */
+.lvl { display: flex; gap: 2px; }
+.lvl svg { width: max(26px, calc(var(--u) * 4)); height: max(26px, calc(var(--u) * 4)); fill: rgba(255, 255, 255, .22); }
+.lvl svg.ok { fill: var(--or); filter: drop-shadow(0 2px 0 #9a6412); }
+.lvl svg.now { fill: rgba(255, 255, 255, .5); animation: scintille 1.6s infinite; }
+.dots { display: flex; gap: 6px; padding: 8px 12px; border-radius: 999px; background: rgba(8, 12, 30, .6); }
+.dots i { width: max(14px, calc(var(--u) * 1.9)); height: max(14px, calc(var(--u) * 1.9)); border-radius: 50%; background: rgba(255, 255, 255, .22); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35); transition: background .3s, transform .3s; }
+.dots i.ok { background: #7df0b4; transform: scale(1.15); box-shadow: 0 0 10px #7df0b4; }
+.prompt { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px; padding: 6px 20px 6px 8px; border-radius: 999px;
+  background: rgba(8, 12, 30, .6); font-weight: 800; font-size: max(18px, calc(var(--u) * 2.8)); white-space: nowrap; }
+body[data-age="4"] .prompt { padding: 6px; }
+.prompt .p-ico { width: max(40px, calc(var(--u) * 5.2)); height: max(40px, calc(var(--u) * 5.2)); border-radius: 50%; display: grid; place-items: center; background: var(--or); color: var(--encre); }
+.prompt .p-ico svg { width: 66%; height: 66%; }
+.prompt[data-p="ear"] .p-ico { background: #8fd3ff; animation: pouls 1s ease-in-out infinite; }
+.prompt[data-p="hand"] .p-ico { background: #7df0b4; animation: tape .8s ease-in-out infinite; }
+.prompt[data-p="none"] { display: none; }
+@keyframes pouls { 50% { transform: scale(1.14); } }
+@keyframes tape { 50% { transform: translateY(12%); } }
+
+.scene { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.floor { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 6.5);
+  background: repeating-linear-gradient(90deg, #7a4a2b 0 calc(var(--u) * 9), #6b3f24 calc(var(--u) * 9) calc(var(--u) * 9.3)), #7a4a2b;
+  border-top: calc(var(--u) * 1.3) solid #f4f8ff; box-shadow: inset 0 calc(var(--u) * 1.2) 0 rgba(0, 0, 0, .22), 0 calc(var(--u) * -.6) calc(var(--u) * 2) rgba(180, 210, 255, .25); }
+.floor::before { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--u) * -2.2); height: calc(var(--u) * 1.6);
+  background: radial-gradient(ellipse at 50% 100%, #f4f8ff 60%, transparent 62%) 0 0 / calc(var(--u) * 7) 100% repeat-x; }
+
+.garland { position: absolute; left: 3%; right: 3%; top: 0; height: calc(var(--u) * 8); pointer-events: none; }
+.garland .wire { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bulb { position: absolute; width: calc(var(--u) * 3); height: calc(var(--u) * 3.8); margin-left: calc(var(--u) * -1.5); border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+  background: color-mix(in srgb, var(--c) 28%, #20264f); transition: background .15s, box-shadow .15s, transform .15s; }
+.bulb::before { content: ""; position: absolute; left: 30%; right: 30%; top: -18%; height: 24%; background: #2c3a2a; border-radius: 2px; }
+.bulb.on { background: var(--c); box-shadow: 0 0 calc(var(--u) * 2.4) var(--c), inset 0 0 calc(var(--u) * .8) rgba(255, 255, 255, .7); transform: scale(1.18); }
+.garland.deco .bulb { animation: guirlande 2.4s ease-in-out infinite; animation-delay: calc(var(--k) * -.37s); }
+@keyframes guirlande { 0%, 100% { background: color-mix(in srgb, var(--c) 28%, #20264f); box-shadow: none; } 50% { background: var(--c); box-shadow: 0 0 calc(var(--u) * 1.8) var(--c); } }
+
+.lantern { position: absolute; left: 50%; top: calc(var(--u) * 5.2); width: calc(var(--u) * 10); margin-left: calc(var(--u) * -5); --lc: #f6c85f; pointer-events: none; }
+.lantern svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lantern .l-star { fill: var(--lc); transition: fill .12s; filter: drop-shadow(0 0 calc(var(--u) * 1) var(--lc)); transform-origin: 50% 55%; transform-box: fill-box; }
+.lantern .l-sym { opacity: 0; }
+.lantern.sym .l-sym { opacity: 1; }
+.lantern.sym .l-face { opacity: 0; }
+.lantern.pulse .l-star { animation: lampion .55s ease-out; }
+.lantern.pulse::after { content: ""; position: absolute; left: 50%; top: 58%; width: 100%; aspect-ratio: 1; border-radius: 50%; border: calc(var(--u) * .5) solid var(--lc);
+  transform: translate(-50%, -50%); animation: onde .7s ease-out forwards; }
+@keyframes lampion { 0% { transform: scale(1); } 30% { transform: scale(1.32) rotate(8deg); } 100% { transform: scale(1); } }
+@keyframes onde { from { transform: translate(-50%, -50%) scale(.6); opacity: .9; } to { transform: translate(-50%, -50%) scale(2.1); opacity: 0; } }
+
+.ribbon { position: absolute; left: 50%; top: calc(var(--u) * 17); transform: translateX(-50%) rotate(-2deg); z-index: 6; padding: calc(var(--u) * .8) calc(var(--u) * 3.4);
+  background: var(--rouge); color: #fff; font-weight: 800; font-size: calc(var(--u) * 3.6); border-radius: calc(var(--u) * 1); white-space: nowrap;
+  box-shadow: 0 calc(var(--u) * .6) 0 #8f1f1f, 0 calc(var(--u) * 1.4) calc(var(--u) * 2.4) rgba(0, 0, 0, .4); animation: ruban .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes ruban { from { transform: translateX(-50%) rotate(-2deg) scale(.3); opacity: 0; } }
+
+/* les lutins */
+.elves { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 5.4); display: flex; justify-content: center; align-items: flex-end; gap: calc(var(--u) * .3); flex-wrap: wrap;
+  padding: 0 calc(var(--u) * 1); --ew: 13; z-index: 3; }
+@media (orientation: portrait) { .elves { max-width: calc(var(--u) * 50); margin: 0 auto; row-gap: calc(var(--u) * 2); --ewmax: 15.5; } }
+.elf { position: relative; flex: none; width: calc(var(--u) * min(var(--ew), var(--ewmax, 99))); padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; }
+.elf-clip { display: block; width: 100%; overflow: hidden; padding-top: calc(var(--u) * 3); margin-bottom: -1px; }
+.elf-svg { display: block; width: 100%; height: auto; overflow: visible; transition: transform .45s cubic-bezier(.3, 1.3, .5, 1); }
+.e-all { animation: dandine 2.6s ease-in-out infinite; animation-delay: calc(var(--h, 0) * -.33s); transform-origin: 50% 100%; transform-box: fill-box; }
+@keyframes dandine { 50% { transform: rotate(1.6deg) translateY(-1.2%); } }
+.e-eye { animation: cligne 4.4s infinite; animation-delay: calc(var(--h, 0) * -.7s); transform-origin: center; transform-box: fill-box; }
+@keyframes cligne { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.e-bell { transform-origin: 50% 0; transform-box: fill-box; }
+.e-m2 { opacity: 0; }
+.elf.ring .e-m2 { opacity: 1; }
+.elf.ring .e-m1 { opacity: 0; }
+.elf.ring .elf-svg { animation: saute .5s cubic-bezier(.3, 1.4, .5, 1); }
+.elf.ring .e-bell { animation: sonne .5s ease-in-out; }
+.elf.ring .pod { box-shadow: 0 0 calc(var(--u) * 3) var(--c), inset 0 calc(var(--u) * -.8) 0 rgba(0, 0, 0, .25); filter: brightness(1.25); }
+@keyframes saute { 35% { transform: translateY(-9%) scale(1.04, .98); } 70% { transform: translateY(1%) scale(.98, 1.02); } }
+@keyframes sonne { 20% { transform: rotate(24deg); } 50% { transform: rotate(-20deg); } 80% { transform: rotate(10deg); } }
+.elves.hide .elf-svg { transform: translateY(80%); }
+.elves.hide .elf { pointer-events: none; }
+.elf.hint .pod { animation: indice 1s ease-in-out infinite; }
+@keyframes indice { 50% { box-shadow: 0 0 0 calc(var(--u) * .7) #fff, 0 0 calc(var(--u) * 4) var(--c); filter: brightness(1.3); } }
+.elves.sway .elf-svg { animation: tangue 1s ease-in-out infinite alternate; animation-delay: calc(var(--h) * -.12s); }
+.elves.sway .elf.ring .elf-svg { animation: saute .5s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes tangue { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.pod { position: relative; width: 84%; height: calc(var(--u) * (4.4 + var(--h, 0) * .75)); border-radius: calc(var(--u) * 1) calc(var(--u) * 1) calc(var(--u) * .5) calc(var(--u) * .5);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 86%, #fff), color-mix(in srgb, var(--c) 70%, #000)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  box-shadow: inset 0 calc(var(--u) * -.8) 0 rgba(0, 0, 0, .25); transition: box-shadow .15s, filter .15s; color: #fff; font-weight: 800; font-size: calc(var(--u) * 2.1); line-height: 1; }
+.pod::before { content: ""; position: absolute; left: -5%; right: -5%; top: calc(var(--u) * -.9); height: calc(var(--u) * 1.8); border-radius: 999px; background: #f4f8ff; box-shadow: inset 0 -3px 0 #cfdcf5; }
+.pod svg { width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); margin-top: calc(var(--u) * .7); flex: none; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .3)); }
+.bulle { position: absolute; z-index: 6; width: calc(var(--u) * 5); height: calc(var(--u) * 5); margin: calc(var(--u) * -2.5) 0 0 calc(var(--u) * -2.5); border-radius: 50%; background: var(--c);
+  display: grid; place-items: center; pointer-events: none; box-shadow: 0 0 calc(var(--u) * 2) var(--c), inset 0 0 0 calc(var(--u) * .4) rgba(255, 255, 255, .6); animation: monte 1s ease-out forwards; }
+.bulle svg { width: 56%; height: 56%; }
+@keyframes monte { from { transform: translateY(40%) scale(.4); opacity: 0; } 25% { opacity: 1; transform: translateY(0) scale(1.1); } to { transform: translateY(-220%) scale(.9); opacity: 0; } }
+
+/* la trace des sons (aigu / grave, monte / descend) et les réponses */
+.trace { position: absolute; left: 14%; right: 14%; top: calc(var(--u) * 15.5); height: calc(var(--u) * 15.5); border-radius: calc(var(--u) * 2.4);
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .1) 0 2px, transparent 2px 25%), rgba(8, 12, 40, .5); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .16); }
+.trace .pt { position: absolute; width: calc(var(--u) * 5.2); height: calc(var(--u) * 5.2); margin: 0 0 calc(var(--u) * -2.6) calc(var(--u) * -2.6); border-radius: 50%; background: var(--c);
+  box-shadow: 0 0 calc(var(--u) * 2.2) var(--c), inset 0 0 0 calc(var(--u) * .4) rgba(255, 255, 255, .65); animation: pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes pop { from { transform: scale(.2); opacity: 0; } }
+.choices { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 7.6); height: calc(var(--u) * 19); display: flex; justify-content: center; align-items: center; gap: calc(var(--u) * 5); z-index: 3; }
+.choix { width: min(calc(var(--u) * 22), 29vw); height: calc(var(--u) * 18); border: 0; border-radius: calc(var(--u) * 3); background: var(--papier); color: var(--encre); padding: calc(var(--u) * .8);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: calc(var(--u) * 2.7); line-height: 1;
+  box-shadow: 0 calc(var(--u) * .8) 0 #d9c7a6, 0 calc(var(--u) * 1.6) calc(var(--u) * 3) rgba(0, 0, 0, .4); transition: transform .14s; }
+.choix svg { flex: 1; min-height: 0; max-width: 100%; }
+.choix:active { transform: scale(.95); }
+.choix.haut { transform: translateY(calc(var(--u) * -2.5)); }
+.choix.bas { transform: translateY(calc(var(--u) * 1.5)); }
+.choix.juste { animation: joie .6s; box-shadow: 0 0 0 calc(var(--u) * .8) #7df0b4, 0 calc(var(--u) * 1.6) calc(var(--u) * 3) rgba(0, 0, 0, .4); }
+.choix.hint { animation: appel 1s ease-in-out infinite; }
+@keyframes joie { 40% { transform: translateY(-12%) scale(1.06); } }
+
+/* le rythme */
+.rythme { position: absolute; inset: 0; z-index: 3; }
+.beads { position: absolute; left: 16%; right: 16%; height: calc(var(--u) * 6); top: calc(var(--u) * 15.5); border-radius: 999px; background: rgba(8, 12, 40, .5); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .16); }
+.beads.b { top: calc(var(--u) * 23); }
+.beads::before { content: ""; position: absolute; left: calc(var(--u) * -7.4); top: 50%; width: calc(var(--u) * 5); height: calc(var(--u) * 5); transform: translateY(-50%); border-radius: 50%;
+  background: #8fd3ff center / 64% no-repeat; }
+.beads.a::before { background-image: var(--ico-ear); }
+.beads.b::before { background-image: var(--ico-hand); background-color: #7df0b4; }
+.bead { position: absolute; top: 50%; width: calc(var(--u) * 3.6); height: calc(var(--u) * 3.6); margin: calc(var(--u) * -1.8) 0 0 calc(var(--u) * -1.8); border-radius: 50%;
+  background: rgba(255, 255, 255, .25); transition: background .1s, transform .1s, box-shadow .1s; }
+.bead.on { background: var(--or); transform: scale(1.25); box-shadow: 0 0 calc(var(--u) * 2) var(--or); }
+.beads.b .bead { background: #7df0b4; box-shadow: 0 0 calc(var(--u) * 1.6) #7df0b4; animation: pop .25s; }
+.drumrow { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 5.2); display: flex; justify-content: center; align-items: flex-end; gap: calc(var(--u) * 1); --ew: 17; }
+#drum { width: calc(var(--u) * 30); border: 0; background: none; padding: 0; }
+#drum svg { display: block; width: 100%; height: auto; overflow: visible; }
+#drum.hit svg { animation: frappe .16s ease-out; }
+@keyframes frappe { 40% { transform: scale(1.06, .9) translateY(5%); } }
+
+/* le concert */
+.curtain { position: absolute; top: 0; bottom: 0; width: 51%; z-index: 5; pointer-events: none; transition: transform 1.8s cubic-bezier(.6, 0, .3, 1);
+  background: repeating-linear-gradient(90deg, #a8242b 0, #d8443a 4%, #8f1b24 8%); box-shadow: inset 0 calc(var(--u) * -2) 0 var(--or), 0 0 calc(var(--u) * 4) rgba(0, 0, 0, .6); display: none; }
+.scene[data-game="concert"] .curtain { display: block; }
+.curtain.cl { left: 0; border-bottom-right-radius: 40% 12%; }
+.curtain.cr { right: 0; border-bottom-left-radius: 40% 12%; }
+.scene.ouvert .curtain.cl { transform: translateX(-95%) skewX(3deg); }
+.scene.ouvert .curtain.cr { transform: translateX(95%) skewX(-3deg); }
+.concertbar { position: absolute; left: 0; right: 0; top: calc(var(--u) * 16.5); z-index: 6; display: flex; justify-content: center; gap: calc(var(--u) * 1.6); flex-wrap: wrap; padding: 0 9%; }
+.air { display: flex; align-items: center; gap: calc(var(--u) * 1); border: 0; border-radius: 999px; background: var(--papier); color: var(--encre); font-weight: 800; font-size: max(15px, calc(var(--u) * 2.3));
+  padding: calc(var(--u) * .7) calc(var(--u) * 2.2) calc(var(--u) * .7) calc(var(--u) * .8); box-shadow: 0 4px 0 #d9c7a6, 0 8px 18px rgba(0, 0, 0, .35); line-height: 1; min-height: 52px; }
+body[data-age="4"] .air { padding: calc(var(--u) * .7); }
+.air svg { width: max(40px, calc(var(--u) * 6)); height: max(40px, calc(var(--u) * 6)); }
+.air[aria-pressed="true"] { background: var(--or); box-shadow: 0 4px 0 #c79a2c, 0 0 calc(var(--u) * 3) var(--or); }
+.air:active { transform: translateY(3px); }
+
+/* le bravo */
+#cheer { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: radial-gradient(circle, rgba(60, 40, 120, .75), rgba(6, 10, 28, .88)); border: 0; width: 100%; }
+.cheer-in { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.4); animation: ruban2 .6s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes ruban2 { from { transform: scale(.3) rotate(-12deg); opacity: 0; } }
+.cheer-in .gros { width: calc(var(--u) * 30); height: calc(var(--u) * 30); fill: var(--or); filter: drop-shadow(0 calc(var(--u) * .8) 0 #b9771c) drop-shadow(0 0 calc(var(--u) * 5) rgba(246, 200, 95, .7)); animation: tourne 2.4s ease-in-out infinite alternate; }
+@keyframes tourne { from { transform: rotate(-7deg) scale(1); } to { transform: rotate(7deg) scale(1.07); } }
+.cheer-in .etoiles svg { width: calc(var(--u) * 8); height: calc(var(--u) * 8); fill: rgba(255, 255, 255, .2); }
+.cheer-in .etoiles svg.ok { fill: var(--or); }
+.cheer-in p { margin: 0; font-size: calc(var(--u) * 6); font-weight: 800; color: #fff; text-shadow: 0 3px 0 rgba(0, 0, 0, .3); }
+
+/* ---------- l'atelier ---------- */
+#atelier .outils { display: flex; align-items: center; gap: calc(var(--u) * 1.2); }
+.cadeau { position: relative; flex: none; width: max(46px, calc(var(--u) * 6)); height: max(46px, calc(var(--u) * 6)); border: 0; background: none; padding: 0; transition: transform .15s; opacity: .7; }
+.cadeau svg { width: 100%; height: 100%; display: block; }
+.cadeau[aria-pressed="true"] { opacity: 1; transform: scale(1.18) translateY(-4%); filter: drop-shadow(0 0 8px #fff); }
+.cadeau .coeur { position: absolute; right: -8%; top: -10%; width: 44%; height: 44%; fill: #ff6b8a; opacity: 0; transform: scale(.3); transition: transform .25s cubic-bezier(.3, 1.8, .5, 1), opacity .2s; }
+.cadeau.plein .coeur { opacity: 1; transform: none; }
+.cadeau.garde .coeur { animation: joie .6s; }
+.rond .lab { position: absolute; }
+.grille-zone { flex: 1; min-height: 0; padding: calc(var(--u) * .6) calc(var(--u) * 2.4) calc(var(--u) * 2.4); display: flex; }
+.grille { flex: 1; display: grid; gap: calc(var(--u) * .5); padding: calc(var(--u) * 1.4); border-radius: calc(var(--u) * 3); background: rgba(10, 14, 46, .88);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .15), 0 calc(var(--u) * 1.4) calc(var(--u) * 3) rgba(0, 0, 0, .4); touch-action: none; }
+.tete { border: 0; border-radius: calc(var(--u) * 1.4); background: var(--c); display: grid; place-items: center; padding: 0; min-width: 0; min-height: 0; box-shadow: inset 0 calc(var(--u) * -.5) 0 rgba(0, 0, 0, .22); }
+.tete svg { width: 62%; height: 70%; }
+.tete.ring { filter: brightness(1.35); transform: scale(1.1); }
+.cell { border: 0; padding: 0; min-width: 0; min-height: 0; border-radius: calc(var(--u) * 1.1); background: rgba(255, 255, 255, .09); transition: transform .1s, background .1s; }
+.cell.t { background: rgba(255, 255, 255, .17); }
+.cell.on { background: var(--c); box-shadow: inset 0 calc(var(--u) * -.5) 0 rgba(0, 0, 0, .22), inset 0 0 0 2px rgba(255, 255, 255, .5); }
+.cell.now { background: rgba(255, 255, 255, .34); }
+.cell.on.now { background: #fff; transform: scale(1.16); box-shadow: 0 0 calc(var(--u) * 2.2) var(--c), inset 0 0 0 calc(var(--u) * .7) var(--c); }
+@media (max-width: 560px) { #atelier .bar { flex-wrap: wrap; row-gap: 8px; } #atelier .bar .sp { flex-basis: 100%; height: 0; } #atelier .outils { gap: 10px; } }
+@media (max-width: 560px) { .bar { gap: 6px; padding: 8px; } .rond { width: 44px; height: 44px; } .lvl svg { width: 20px; height: 20px; } .dots { padding: 6px 8px; gap: 4px; } .dots i { width: 11px; height: 11px; }
+  .prompt { position: static; transform: none; } .prompt .p-ico { width: 38px; height: 38px; } .prompt .p-txt { display: none; } }
+#at-efface.sur { background: var(--rouge); color: #fff; animation: secoue .5s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+  .bulle { animation: none; }
+  .lantern.pulse .l-star { transform: scale(1.25); }
+}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+
+<!-- accueil : on choisit son âge -->
+<section id="home" class="screen">
+  <div class="haut"><a class="pilule" href="../jeux/">← Les jeux</a></div>
+  <h1 class="titre">L'orchestre des lutins<small>écouter · mémoriser · composer</small></h1>
+  <div class="trio" id="trio"></div>
+  <div class="ages" role="group" aria-label="Quel âge as-tu ?">
+    <button class="boule" data-age="4" aria-label="J'ai 4 ans"><b>4</b><span>ans</span></button>
+    <button class="boule v" data-age="7" aria-label="J'ai 7 ans"><b>7</b><span>ans</span></button>
+  </div>
+</section>
+
+<!-- menu : les trois jeux, l'atelier, le concert -->
+<section id="menu" class="screen" hidden>
+  <header class="bar">
+    <button class="rond" id="m-home" aria-label="Changer d'âge"></button>
+    <h2>L'orchestre des lutins</h2>
+    <span class="sp"></span>
+    <a class="pilule" href="../jeux/">← Les jeux</a>
+  </header>
+  <div class="cartes" id="cartes"></div>
+</section>
+
+<!-- la scène : sert aux six jeux et au concert -->
+<section id="play" class="screen" hidden>
+  <header class="bar">
+    <button class="rond" id="b-menu" aria-label="Retour au menu"></button>
+    <div class="lvl" id="lvl" aria-hidden="true"></div>
+    <span class="sp"></span>
+    <div class="prompt" id="prompt" data-p="none" role="status"><span class="p-ico"></span><span class="p-txt t7"></span></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <button class="rond" id="b-eye" aria-pressed="true" aria-label="Voir les sons"></button>
+    <button class="rond or" id="b-replay" aria-label="Réécouter"></button>
+  </header>
+  <div class="scene" id="scene">
+    <div class="garland" id="garland"></div>
+    <div class="lantern" id="lantern"></div>
+    <div class="ribbon" id="ribbon" hidden></div>
+    <div class="trace" id="trace" hidden></div>
+    <div class="choices" id="choices" hidden></div>
+    <div class="rythme" id="rythme" hidden>
+      <div class="beads a" id="beads-a"></div><div class="beads b" id="beads-b"></div>
+      <div class="drumrow"><span id="batteur"></span><button id="drum" aria-label="Le tambour : tape le rythme"></button></div>
+    </div>
+    <div class="elves" id="elves"></div>
+    <div class="floor"></div>
+    <div class="curtain cl"></div><div class="curtain cr"></div>
+    <div class="concertbar" id="concertbar" hidden></div>
+  </div>
+</section>
+
+<!-- l'atelier : composer en boucle -->
+<section id="atelier" class="screen" hidden>
+  <header class="bar">
+    <button class="rond" id="at-menu" aria-label="Retour au menu"></button>
+    <div class="outils" id="at-slots" role="group" aria-label="Mes trois chansons"></div>
+    <span class="sp"></span>
+    <div class="outils">
+      <button class="rond" id="at-timbre" aria-label="Changer d'instrument"></button>
+      <button class="rond" id="at-tempo" aria-label="Changer la vitesse"></button>
+      <button class="rond" id="at-efface" aria-label="Tout effacer (appuie deux fois)"></button>
+      <button class="rond or" id="at-play" aria-label="Jouer ou arrêter"></button>
+    </div>
+  </header>
+  <div class="grille-zone"><div class="grille" id="grille"></div></div>
+</section>
+
+<button id="cheer" hidden aria-label="Bravo ! Continuer"><div class="cheer-in"><svg class="gros" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><div class="etoiles" id="cheer-stars"></div><p class="t7">Bravo !</p></div></button>
+<canvas id="fx" aria-hidden="true"></canvas>
+<noscript><p style="position:fixed;inset:auto 0 20px;text-align:center;z-index:10">Ce jeu a besoin de JavaScript.</p></noscript>
+
+<script>
+'use strict';
+/* ====================================================================================================
+ * L'orchestre des lutins
+ * Huit lutins, huit cloches (do ré mi fa sol la si do). Chaque cloche a sa couleur, sa forme et sa marche :
+ * tout ce qui s'entend se voit aussi. Rien n'est lu au micro, rien ne sort de la page ; la progression et
+ * les chansons de l'atelier restent dans le localStorage de l'appareil.
+ * ==================================================================================================== */
+const $ = s => document.querySelector(s);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NOTE = [
+  { n: 'do', m: 60, c: '#e8483f' }, { n: 'ré', m: 62, c: '#f58a2c' }, { n: 'mi', m: 64, c: '#eeb312' }, { n: 'fa', m: 65, c: '#3fb56b' },
+  { n: 'sol', m: 67, c: '#1fb3c4' }, { n: 'la', m: 69, c: '#4a78e0' }, { n: 'si', m: 71, c: '#9a5bd6' }, { n: 'do', m: 72, c: '#ec5fa0' }];
+const SHAPES = ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 3l10 18H2z', 'M4 4h16v16H4z', 'M12 2l10 10-10 10L2 12z',
+  'M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z', 'M12 21C5 15 2 11.5 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 3.5-3 7-10 13z',
+  'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z', 'M15 2a10 10 0 1 0 7 15A8.5 8.5 0 0 1 15 2z'];
+const STAR = SHAPES[4];
+const SKINS = ['#ffd9b8', '#f2c097', '#c98d62', '#ffe1c9', '#a8704a', '#f7cba4', '#e0a77c', '#ffd9b8'];
+const OR = '#f6c85f';
+
+/* ---------- la mémoire de l'appareil ---------- */
+const KEY = 'orchestre-lutins-v1';
+let S = { age: 0, eye: true, stars: { 4: { qui: 0, haut: 0, suite: 0 }, 7: { melodie: 0, rythme: 0, sens: 0 } }, songs: { 4: [null, null, null], 7: [null, null, null] }, slot: { 4: 0, 7: 0 } };
+try {
+  const o = JSON.parse(localStorage.getItem(KEY));
+  if (o && typeof o === 'object') {
+    for (const a of [4, 7]) {
+      Object.assign(S.stars[a], (o.stars || {})[a]);
+      if (Array.isArray((o.songs || {})[a])) S.songs[a] = [0, 1, 2].map(k => o.songs[a][k] || null);
+      if (o.slot && o.slot[a] >= 0 && o.slot[a] < 3) S.slot[a] = o.slot[a];
+    }
+    if (o.age === 4 || o.age === 7) S.age = o.age;
+    if (o.eye === false) S.eye = false;
+  }
+} catch (e) { /* stockage refusé : on joue sans mémoire */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* tant pis */ } };
+
+/* ---------- petits outils ---------- */
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+function shade(hex, k) { // k > 0 éclaircit, k < 0 fonce
+  const n = parseInt(hex.slice(1), 16), t = k < 0 ? 0 : 255, p = Math.abs(k);
+  const f = v => Math.round(v + (t - v) * p);
+  return '#' + [n >> 16, n >> 8 & 255, n & 255].map(v => f(v).toString(16).padStart(2, '0')).join('');
+}
+function kick(el, cls, ms) { // relance une animation portée par une classe
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  clearTimeout(el['_' + cls]); el['_' + cls] = setTimeout(() => el.classList.remove(cls), ms);
+}
+function tap(el, fn) { // réagit dès que le doigt se pose ; le clavier passe par click
+  el.addEventListener('pointerdown', e => { if (e.button > 0) return; fn(e); });
+  el.addEventListener('click', e => { if (e.detail === 0) fn(e); });
+}
+let run = 0; // chaque écoute a son numéro : changer de numéro annule les attentes en cours
+const wait = ms => new Promise(r => { const id = run; setTimeout(() => { if (id === run) r(); }, ms); });
+
+/* ====================================================================================================
+ * Les sons (Web Audio) : cloche, boîte à musique, flûte, cor, basse, grelots, tambour
+ * ==================================================================================================== */
+let AC = null, OUT = null, NOISE = null;
+function audio() {
+  if (!AC) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    AC = new C();
+    const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .004;
+    const vol = AC.createGain(); vol.gain.value = .85;
+    OUT = AC.createGain();
+    const wet = AC.createGain(); wet.gain.value = .26;
+    const cv = AC.createConvolver(), len = AC.sampleRate * 2.4 | 0, buf = AC.createBuffer(2, len, AC.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4); }
+    cv.buffer = buf; // une petite salle de bois, fabriquée ici
+    OUT.connect(comp); OUT.connect(cv); cv.connect(wet); wet.connect(comp); comp.connect(vol); vol.connect(AC.destination);
+    NOISE = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+    const nd = NOISE.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  }
+  if (AC.state === 'suspended') AC.resume().catch(() => {});
+  return AC;
+}
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+function partiel(type, f, t, dur, peak, att = .005) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(OUT); o.start(t); o.stop(t + dur + .05);
+}
+function tenu(type, f, t, dur, peak, att, cut, vib) { // un son soufflé : attaque douce, tenue, léger vibrato
+  const o = AC.createOscillator(), g = AC.createGain(), lp = AC.createBiquadFilter();
+  o.type = type; o.frequency.setValueAtTime(f, t); lp.type = 'lowpass'; lp.frequency.value = cut; lp.Q.value = .7;
+  if (vib) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = 5.2; lg.gain.value = f * .006; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + .3); }
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(peak, t + att); g.gain.setValueAtTime(peak, t + Math.max(att + .01, dur - .05)); g.gain.linearRampToValueAtTime(.0001, t + dur + .16);
+  o.connect(lp); lp.connect(g); g.connect(OUT); o.start(t); o.stop(t + dur + .3);
+}
+function souffle(t, dur, peak, type, freq, q) {
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = NOISE; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(OUT); s.start(t, Math.random() * .8); s.stop(t + dur + .05);
+}
+const TIMBRE = {
+  cloche(m, t, v, d = 1.7) { // clochette à main : partiels légèrement inharmoniques, le grave sonne plus longtemps
+    const f = hz(m), k = Math.min(1.5, Math.max(.6, 330 / f + .35));
+    partiel('sine', f, t, d * k, .4 * v); partiel('sine', f * 1.004, t, d * k * .9, .14 * v); partiel('sine', f * 2, t, d * .6, .17 * v);
+    partiel('sine', f * 3.01, t, d * .34, .1 * v); partiel('sine', f * 4.2, t, d * .2, .06 * v); partiel('sine', f * 5.43, t, d * .12, .04 * v);
+    if (f < 220) partiel('triangle', f * 2, t, d * .5, .12 * v); // pour les petits haut-parleurs
+  },
+  boite(m, t, v, d = 1.1) { const f = hz(m); partiel('sine', f, t, d, .4 * v, .003); partiel('triangle', f * 2, t, d * .5, .09 * v, .003); partiel('sine', f * 4, t, d * .16, .12 * v, .002); },
+  flute(m, t, v, d = .5) { const f = hz(m); tenu('triangle', f, t, d, .3 * v, .05, f * 3.2, true); tenu('sine', f * 2, t, d, .05 * v, .08, 9000, true); souffle(t, .09, .03 * v, 'bandpass', f * 2, 2); },
+  cor(m, t, v, d = .8) { const f = hz(m); tenu('sawtooth', f, t, d, .26 * v, .06, 620, false); tenu('square', f, t, d, .06 * v, .06, 900, false); },
+  basse(m, t, v, d = .7) { const f = hz(m); partiel('triangle', f, t, d, .5 * v, .008); partiel('sine', f * 2, t, d * .6, .12 * v, .008); }
+};
+function son(m, o = {}) { // joue une note ; o.in : dans combien de millisecondes
+  if (!audio()) return;
+  TIMBRE[o.t || 'cloche'](m, AC.currentTime + .012 + (o.in || 0) / 1000, o.v === undefined ? 1 : o.v, o.d);
+}
+function grelots(o = {}) { if (!audio()) return; const t = AC.currentTime + .012 + (o.in || 0) / 1000, v = o.v || 1; for (let i = 0; i < 3; i++) souffle(t + i * .028, .07, .11 * v, 'bandpass', 6200 + i * 1400, 9); }
+function tambour(o = {}) {
+  if (!audio()) return; const t = AC.currentTime + .012 + (o.in || 0) / 1000, v = o.v || 1;
+  const os = AC.createOscillator(), g = AC.createGain(); os.frequency.setValueAtTime(190, t); os.frequency.exponentialRampToValueAtTime(70, t + .16);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.8 * v, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + .3);
+  os.connect(g); g.connect(OUT); os.start(t); os.stop(t + .35); souffle(t, .09, .22 * v, 'highpass', 1800, .5);
+}
+const sfx = {
+  bravo() { [72, 76, 79, 84].forEach((m, i) => son(m, { t: 'boite', in: i * 85, v: .55 })); },
+  oups() { son(67, { t: 'flute', d: .13, v: .5 }); son(63, { t: 'flute', d: .26, v: .5, in: 180 }); },
+  fete() { [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => son(m, { in: i * 95, v: .5 })); for (let i = 0; i < 6; i++) grelots({ in: 700 + i * 130, v: .7 }); },
+  clic() { son(79, { t: 'boite', v: .3, d: .3 }); }
+};
+
+/* ====================================================================================================
+ * Les dessins
+ * ==================================================================================================== */
+const ICO = {
+  maison: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/></svg>',
+  oreille: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 9.5a5.5 5.5 0 0 1 11 0c0 3.6-3.2 4.2-3.8 7-.4 2-1.6 3.5-3.6 3.5a3.3 3.3 0 0 1-3.3-3"/><path d="M10 10a2.6 2.6 0 0 1 5 0c0 1.3-1.6 1.8-2 3"/><path d="M3 6.5q-1.4 3 0 6M20.500 2.500q2 2 2.500 5" opacity=".7"/></svg>',
+  main: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 12.500V6a1.800 1.800 0 0 1 3.600 0v5l4.300 1.100a2.500 2.500 0 0 1 1.900 2.700l-.6 4a3 3 0 0 1-3 2.700h-3.600a3 3 0 0 1-2.400-1.200L6 15.500a1.600 1.600 0 0 1 2.500-2z"/><path d="M6.500 4.500a5.500 5.500 0 0 1 9.500 0" opacity=".7"/></svg>',
+  oeil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path class="barre" d="M4 20L20 4" stroke-width="3"/></svg>',
+  etoile: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="${STAR}"/></svg>`,
+  jouer: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.500v15a1 1 0 0 0 1.500.9l12.500-7.500a1 1 0 0 0 0-1.800L8.500 3.600A1 1 0 0 0 7 4.500z"/></svg>',
+  stop: '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.500" fill="currentColor"/></svg>',
+  balai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>',
+  vitesse: n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${[0, 1, 2].map(k => `<path d="M${4.5 + k * 6} 6l5 6-5 6" opacity="${k <= n ? 1 : .2}"/>`).join('')}</svg>`,
+  cloche: c => `<svg viewBox="-26 -4 52 56">${cloche(c)}</svg>`,
+  boite: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="10" width="15" height="10" rx="2" fill="#f6c85f"/><path d="M3 10l3-5h9l3 5M18 15h3.500M21.500 12.500v5"/><circle cx="8" cy="15" r="1.2" fill="currentColor"/><circle cx="12.500" cy="15" r="1.2" fill="currentColor"/></svg>',
+  flute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 18.500L19 5.500l2.500 2.500L5.500 21z" fill="#c98d62" stroke-linejoin="round"/><circle cx="9.500" cy="15" r=".9" fill="currentColor"/><circle cx="12.500" cy="12.500" r=".9" fill="currentColor"/><circle cx="15.500" cy="10" r=".9" fill="currentColor"/></svg>'
+};
+document.documentElement.style.setProperty('--ico-ear', `url("data:image/svg+xml,${encodeURIComponent(ICO.oreille.replace(/currentColor/g, '#1d2340').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}")`);
+document.documentElement.style.setProperty('--ico-hand', `url("data:image/svg+xml,${encodeURIComponent(ICO.main.replace(/currentColor/g, '#1d2340').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}")`);
+
+function cloche(c) { // une cloche pendue à sa poignée, dessinée autour de (0,0)
+  return `<rect x="-3.500" y="-2" width="7" height="12" rx="3" fill="#7a4a2b"/><path d="M-5 9h10q13 5 13 22l5 9h-46l5-9q0-17 13-22z" fill="${c}"/>
+  <path d="M-23 40h46v3.500a3 3 0 0 1-3 3h-40a3 3 0 0 1-3-3z" fill="${OR}"/><path d="M-9 14q-6 5-6.500 15" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".55"/>
+  <circle cx="0" cy="48" r="4.500" fill="#b9771c"/>`;
+}
+function elfSVG(c, i, attrs = 'class="elf-svg"') { // un lutin : bonnet et tunique à la couleur de sa cloche
+  const d = shade(c, -.3), l = shade(c, .45), skin = SKINS[i % 8], bs = 1.14 - i * .055, hair = ['#7a4a2b', '#2a1d1a', '#d98a2b', '#f3d27a'][i % 4];
+  return `<svg ${attrs} viewBox="0 0 140 172" aria-hidden="true"><g class="e-all">
+  <rect x="45" y="126" width="11" height="30" rx="4" fill="#fff"/><rect x="64" y="126" width="11" height="30" rx="4" fill="#fff"/>
+  <path d="M45 134h11M45 142h11M45 150h11M64 134h11M64 142h11M64 150h11" stroke="${d}" stroke-width="3.500"/>
+  <path d="M57 158q0-9-10-9t-12 9q-7 0-9-5-1 12 10 13h21z" fill="${d}"/><path d="M63 158q0-9 10-9t12 9q7 0 9-5 1 12-10 13h-21z" fill="${d}"/>
+  <path d="M38 96q-13 9-13 27" stroke="${c}" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="25" cy="125" r="7" fill="${skin}"/>
+  <path d="M37 92q23-13 46 0l8 42q-31 11-62 0z" fill="${c}"/><path d="M30.500 120q29.500 10 59 0l1.800 9.500q-31.300 10.500-62.600 0z" fill="#2a1d33"/>
+  <rect x="53" y="121.500" width="14" height="11" rx="2.500" fill="${OR}"/><rect x="57" y="124.500" width="6" height="5" rx="1" fill="#2a1d33"/>
+  <path d="M38 91l7 9 7.500-7 7.500 8 7.500-8 7.500 7 7-9q-22-9-44 0z" fill="#fff"/>
+  <path d="M37 64l-15-9 12 20zM83 64l15-9-12 20z" fill="${skin}"/>
+  <circle cx="60" cy="66" r="25" fill="${skin}"/><path d="M36 60q4-16 24-18 20 2 24 18-10-10-24-9-14-1-24 9z" fill="${hair}"/>
+  <circle cx="45" cy="74" r="5.500" fill="#ff8f8f" opacity=".55"/><circle cx="75" cy="74" r="5.500" fill="#ff8f8f" opacity=".55"/>
+  <g class="e-eye"><ellipse cx="50" cy="66" rx="3.600" ry="4.600" fill="#1d2340"/><ellipse cx="70" cy="66" rx="3.600" ry="4.600" fill="#1d2340"/><circle cx="51.200" cy="64.300" r="1.300" fill="#fff"/><circle cx="71.200" cy="64.300" r="1.300" fill="#fff"/></g>
+  <path class="e-m1" d="M52 77q8 7 16 0" stroke="#7a2a2a" stroke-width="3" stroke-linecap="round" fill="none"/><ellipse class="e-m2" cx="60" cy="80" rx="6" ry="7" fill="#7a2a2a"/>
+  <path d="M36 47q6-36 44-43-8 15 4 43z" fill="${d}"/><path d="M48 30q8-14 22-20" stroke="${l}" stroke-width="4" stroke-linecap="round" fill="none" opacity=".5"/>
+  <rect x="31" y="42" width="58" height="13" rx="6.500" fill="#fff"/><circle cx="81" cy="5" r="7.500" fill="#fff"/>
+  <path d="M82 96q17-8 24-34" stroke="${c}" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="107" cy="60" r="7" fill="${skin}"/>
+  <g transform="translate(107 62) scale(${bs.toFixed(3)})"><g class="e-bell">${cloche(c)}</g></g>
+  </g></svg>`;
+}
+const forme = (i, fill = '#fff') => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SHAPES[i]}" fill="${fill}"/></svg>`;
+const etoiles = (n, sur = 3) => Array.from({ length: sur }, (_, k) => `<svg viewBox="0 0 24 24" class="${k < n ? 'ok' : ''}"><path d="${STAR}"/></svg>`).join('');
+const OISEAU = `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M8 100h104" stroke="#6b4a2f" stroke-width="9" stroke-linecap="round"/><path d="M14 95q46-9 92 0" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>
+<path d="M32 66l-24-12 8 26z" fill="#2f7fd0"/><ellipse cx="60" cy="62" rx="34" ry="31" fill="#4aa8ee"/><ellipse cx="67" cy="73" rx="20" ry="17" fill="#eaf6ff"/><path d="M38 58q14-13 27 4-13 15-27-4z" fill="#2f7fd0"/>
+<circle cx="75" cy="50" r="5.500" fill="#1d2340"/><circle cx="76.600" cy="48.300" r="1.800" fill="#fff"/><path d="M91 52l18 5-18 8z" fill="#f59a2c"/><path d="M54 92v6M68 92v6" stroke="#f59a2c" stroke-width="3.500" stroke-linecap="round"/>
+<path d="M42 38q13-24 38-9l-5 9q-16-7-33 0z" fill="#d8443a"/><circle cx="82" cy="27" r="6" fill="#fff"/><path d="M96 20v14M96 20l10-3v6" stroke="#1d2340" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="92" cy="35" rx="4.500" ry="3.500" fill="#1d2340"/></svg>`;
+const OURS = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="30" cy="32" r="14" fill="#8a5a3c"/><circle cx="90" cy="32" r="14" fill="#8a5a3c"/><circle cx="30" cy="32" r="7" fill="#e3b58f"/><circle cx="90" cy="32" r="7" fill="#e3b58f"/>
+<ellipse cx="60" cy="112" rx="48" ry="26" fill="#8a5a3c"/><circle cx="60" cy="58" r="40" fill="#9b6845"/><ellipse cx="60" cy="71" rx="20" ry="16" fill="#f0d2b4"/><ellipse cx="60" cy="63" rx="7.500" ry="5.500" fill="#2a1d1a"/>
+<path d="M60 68v6M51 77q9 7 18 0" stroke="#2a1d1a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="44" cy="50" r="4.800" fill="#2a1d1a"/><circle cx="76" cy="50" r="4.800" fill="#2a1d1a"/>
+<path d="M24 92q36 15 72 0l3 11q-39 15-78 0z" fill="#d8443a"/><path d="M70 100l6 18 10-3-5-17z" fill="#b8302b"/></svg>`;
+const marches = sens => { // un escalier de quatre marches qui monte, descend ou reste plat
+  const h = sens > 0 ? [18, 34, 50, 66] : sens < 0 ? [66, 50, 34, 18] : [42, 42, 42, 42];
+  const fl = sens > 0 ? 'M16 62L92 14M92 14h-16M92 14v16' : sens < 0 ? 'M16 14l76 48M92 62h-16M92 62V46' : 'M12 36h84M96 36l-12-10M96 36l-12 10';
+  return `<svg viewBox="0 0 110 100" aria-hidden="true">${h.map((v, k) => `<rect x="${10 + k * 23}" y="${96 - v}" width="20" height="${v}" rx="4" fill="${NOTE[sens < 0 ? 6 - k * 2 : sens > 0 ? k * 2 : 4].c}"/>`).join('')}
+  <path d="${fl}" stroke="#1d2340" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(0 ${sens ? -6 : 0})"/></svg>`;
+};
+const TAMBOUR = `<svg viewBox="0 0 200 140" aria-hidden="true"><path d="M18 42v62q0 26 82 26t82-26V42z" fill="#d8443a"/><path d="M18 50l27 62 27-66 28 70 28-70 27 66 27-62" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round" opacity=".9"/>
+<path d="M18 96q0 26 82 26t82-26v10q0 26-82 26t-82-26z" fill="${OR}"/><ellipse cx="100" cy="42" rx="82" ry="27" fill="${OR}"/><ellipse cx="100" cy="40" rx="74" ry="22" fill="#fff8ec"/><ellipse cx="100" cy="40" rx="30" ry="9" fill="#f1e3c8"/></svg>`;
+const cadeau = c => `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2" fill="${c}"/><rect x="2" y="6.500" width="20" height="4.500" rx="1.500" fill="${shade(c, .25)}"/><rect x="10.500" y="6.500" width="3" height="14.500" fill="#fff8ec"/><path d="M12 6.500c-1-4-6-4-5.500-1.500.3 1.500 3.500 1.500 5.500 1.500zm0 0c1-4 6-4 5.500-1.500-.3 1.500-3.500 1.500-5.500 1.500z" fill="#fff8ec"/></svg>`;
+const noteIco = c => `<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8" cy="18" rx="4.500" ry="3.500" fill="${c}"/><path d="M12 18V4l7 2.500v4L12 8" fill="none" stroke="${c}" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+const sapinIco = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="10.500" y="19" width="3" height="4" fill="#7a4a2b"/><path d="M12 2l5 7h-2.500l4.500 6h-3l4.500 5h-17l4.500-5H5l4.500-6H7z" fill="#2f9e6e"/><circle cx="12" cy="3" r="1.800" fill="${OR}"/><circle cx="10" cy="12" r="1.100" fill="#e8483f"/><circle cx="14" cy="16" r="1.100" fill="${OR}"/><circle cx="9" cy="17.500" r="1.100" fill="#4a78e0"/></svg>`;
+const luneIco = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2a10 10 0 1 0 7 15A8.500 8.500 0 0 1 15 2z" fill="${OR}"/><path d="M18 5l.8 1.800 1.800.8-1.800.8-.8 1.800-.8-1.800-1.800-.8 1.800-.8z" fill="#fff"/></svg>`;
+
+// les images des cartes du menu
+const PICTO = {
+  qui: () => `<svg viewBox="0 0 120 90">${elfSVG(NOTE[4].c, 4, 'x="4" y="2" width="72" height="88"')}<circle cx="94" cy="30" r="21" fill="#1d2340"/><path d="M80 46l-8 12 16-7z" fill="#1d2340"/><text x="94" y="42" text-anchor="middle" font-size="34" font-weight="800" fill="${OR}" font-family="inherit">?</text></svg>`,
+  haut: () => `<svg viewBox="0 0 120 90"><svg x="62" y="0" width="52" height="52" viewBox="0 0 120 120">${OISEAU.replace(/<\/?svg[^>]*>/g, '')}</svg><svg x="6" y="34" width="58" height="58" viewBox="0 0 120 120">${OURS.replace(/<\/?svg[^>]*>/g, '')}</svg>
+    <path d="M50 26V8m0 0l-7 8m7-8l7 8M84 62v18m0 0l-7-8m7 8l7-8" stroke="#1d2340" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+  suite: () => `<svg viewBox="0 0 120 90">${[0, 2, 4].map((n, k) => `<g transform="translate(${22 + k * 38} 12) scale(.82)">${cloche(NOTE[n].c)}</g>${Array.from({ length: k + 1 }, (_, j) => `<circle cx="${22 + k * 38 + (j - k / 2) * 9}" cy="74" r="3.600" fill="#1d2340"/>`).join('')}`).join('')}</svg>`,
+  melodie: () => `<svg viewBox="0 0 120 90"><path d="M6 60q18-40 36-14t36-14 36 4" stroke="#1d2340" stroke-width="3" fill="none" stroke-linecap="round" opacity=".35"/>${[[12, 50, 0], [28, 32, 2], [44, 46, 1], [60, 58, 4], [78, 34, 5], [96, 30, 7], [110, 38, 6]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="7.500" fill="${NOTE[p[2]].c}"/>`).join('')}
+    <ellipse cx="50" cy="78" rx="7" ry="5" fill="#1d2340"/><path d="M56 78V60l16-4v18" stroke="#1d2340" stroke-width="3.500" fill="none" stroke-linejoin="round"/><ellipse cx="66" cy="74" rx="7" ry="5" fill="#1d2340"/></svg>`,
+  rythme: () => `<svg viewBox="0 0 120 90"><svg x="14" y="18" width="92" height="66" viewBox="0 0 200 140">${TAMBOUR.replace(/<\/?svg[^>]*>/g, '')}</svg><path d="M28 6l24 26M92 6L68 32" stroke="#7a4a2b" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="6" r="5" fill="#f1e3c8"/><circle cx="92" cy="6" r="5" fill="#f1e3c8"/></svg>`,
+  sens: () => `<svg viewBox="0 0 120 90">${[20, 34, 48, 62, 48, 34, 20].map((h, k) => `<rect x="${6 + k * 16}" y="${86 - h}" width="13" height="${h}" rx="3.500" fill="${NOTE[[0, 2, 4, 7, 4, 2, 0][k]].c}"/>`).join('')}<path d="M8 50L40 18m0 0H28m12 0v12M80 18l32 32m0 0V38m0 12h-12" stroke="#1d2340" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+  atelier: () => { const on = ['0-1', '1-3', '2-0', '2-4', '3-2', '1-5', '3-6', '0-7', '2-7']; let s = ''; for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) s += `<rect x="${5 + c * 14}" y="${8 + r * 19}" width="11.500" height="16" rx="3.500" fill="${on.includes(r + '-' + c) ? NOTE[[7, 5, 2, 0][r]].c : 'rgba(29,35,64,.13)'}"/>`; return `<svg viewBox="0 0 120 90">${s}</svg>`; },
+  concert: ouvert => `<svg viewBox="0 0 120 90"><rect x="4" y="4" width="112" height="82" rx="8" fill="#0b1033"/>${ouvert ? [0, 2, 4, 7].map((n, k) => elfSVG(NOTE[n].c, n, `x="${24 + k * 19}" y="${40 - k * 3}" width="30" height="37"`)).join('') + `<path d="M60 10l3 6.500 7 1-5 5 1.200 7L60 26l-6.200 3.500 1.200-7-5-5 7-1z" fill="${OR}"/>` : ''}
+    <path d="${ouvert ? 'M4 12h24q4 40-10 74H4zM116 12H92q-4 40 10 74h14z' : 'M4 12h57v74H4zM116 12H59v74h57z'}" fill="#d8443a"/><path d="${ouvert ? 'M12 12q4 40-4 74M108 12q-4 40 4 74' : 'M18 12v74M32 12v74M46 12v74M74 12v74M88 12v74M102 12v74'}" stroke="#8f1b24" stroke-width="3" fill="none"/>
+    <path d="M4 4h112v14q-9 8-18.700 0-9.300 8-18.600 0-9.400 8-18.700 0-9.300 8-18.700 0-9.300 8-18.600 0Q13 26 4 18z" fill="#a8242b"/><path d="M4 18q9 8 18.700 0 9.300 8 18.600 0 9.400 8 18.700 0 9.300 8 18.700 0 9.300 8 18.600 0 9.700 8 18.700 0" stroke="${OR}" stroke-width="2.500" fill="none"/>
+    ${ouvert ? '' : `<rect x="48" y="46" width="24" height="20" rx="4" fill="${OR}"/><path d="M53 46v-6a7 7 0 0 1 14 0v6" stroke="${OR}" stroke-width="4" fill="none"/><circle cx="60" cy="56" r="3" fill="#1d2340"/>`}</svg>`
+};
+
+/* ---------- le décor de fond ---------- */
+(function decor() {
+  let st = ''; for (let i = 0; i < 70; i++) st += `<circle class="etoile" cx="${rnd(1200)}" cy="${rnd(430)}" r="${(Math.random() * 1.6 + .6).toFixed(1)}" fill="#fff" style="animation-delay:-${(Math.random() * 3).toFixed(2)}s" opacity="${(Math.random() * .6 + .4).toFixed(2)}"/>`;
+  const fir = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-5" y="-6" width="10" height="16" fill="#3b2415"/>${[[40, 0], [32, -30], [24, -58]].map((t, k) => `<path d="M${-t[0]} ${t[1]}L0 ${t[1] - 52}L${t[0]} ${t[1]}z" fill="${c}"/><path d="M${-t[0] * .46} ${t[1] - 28}L0 ${t[1] - 52}L${t[0] * .46} ${t[1] - 28}q-${t[0] * .2} 7-${t[0] * .46} 0-${t[0] * .26} 7-${t[0] * .46} 0z" fill="#eef4ff" opacity="${k ? .95 : .8}"/>`).join('')}</g>`;
+  $('#bg').innerHTML = `<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice"><defs>
+    <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060a26"/><stop offset=".5" stop-color="#162466"/><stop offset=".82" stop-color="#3a4aa3"/><stop offset="1" stop-color="#6d6fc4"/></linearGradient>
+    <linearGradient id="au1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ff0b8" stop-opacity="0"/><stop offset=".45" stop-color="#4ff0b8" stop-opacity=".55"/><stop offset="1" stop-color="#7b6cff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="au2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b56cff" stop-opacity="0"/><stop offset=".5" stop-color="#ff7bd0" stop-opacity=".35"/><stop offset="1" stop-color="#4ff0b8" stop-opacity="0"/></linearGradient>
+    <radialGradient id="lune"><stop offset="0" stop-color="#fff9dc"/><stop offset=".55" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#ffe9a8" stop-opacity=".28"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+    <filter id="flou"><feGaussianBlur stdDeviation="16"/></filter></defs>
+    <rect width="1200" height="800" fill="url(#ciel)"/>
+    <g filter="url(#flou)"><path class="aur" d="M-60 120q220-110 420-30t440-50 460 40v240q-240-90-460-30t-440 30-420-10z" fill="url(#au1)"/><path class="aur b" d="M-60 40q300 90 560 10t760 60v200q-380-90-700-20t-620-40z" fill="url(#au2)"/></g>
+    ${st}<circle cx="1010" cy="120" r="120" fill="url(#lune)"/>
+    <path d="M0 520q180-90 360-30t340-50 500 40v320H0z" fill="#1b2a6e"/><path d="M0 560q160-60 330-16t360-30 510 26v260H0z" fill="#31449a"/>
+    ${[[60, 590, 1.5], [150, 610, 1.1], [1130, 600, 1.6], [1040, 618, 1.15], [250, 600, .8], [960, 602, .85]].map(t => fir(t[0], t[1], t[2], '#12314b')).join('')}
+    <g transform="translate(600 566)"><path d="M-46 0v-34l46-30 46 30V0z" fill="#3b2415"/><path d="M-56-30L0-70l56 40-8 8L0-54l-48 32z" fill="#eef4ff"/><rect class="fenetre" x="-30" y="-26" width="18" height="16" rx="2" fill="#ffc94d"/><rect class="fenetre" x="12" y="-26" width="18" height="16" rx="2" fill="#ffc94d" style="animation-delay:-1.200s"/><rect x="-6" y="-22" width="12" height="22" rx="2" fill="#d8443a"/></g>
+    <path d="M0 610q200-50 420-20t380-22 400 30v202H0z" fill="#c4d3f7"/><path d="M0 660q260-56 560-22t640-14v176H0z" fill="#eef4ff"/>
+    ${[[20, 700, 2.1], [1180, 705, 2.2], [118, 716, 1.2], [1088, 720, 1.25]].map(t => fir(t[0], t[1], t[2], '#0e4a40')).join('')}</svg>`;
+})();
+
+/* ---------- la neige et les étincelles (canvas) ---------- */
+const fx = $('#fx'), cx = fx.getContext('2d'); let W = 0, H = 0; const flakes = [], parts = [];
+function taille() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; fx.width = W * d; fx.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+addEventListener('resize', taille); taille();
+function eclats(x, y, colors, n = 16, force = 1, conf = false) {
+  if (RM) return;
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (Math.random() * 220 + 90) * force;
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (conf ? 180 : 60), g: conf ? 420 : 240, life: 0, max: Math.random() * .6 + (conf ? 1.6 : .7), c: pick(colors), r: Math.random() * 3.5 + 2.5, conf, rot: Math.random() * 6 }); }
+}
+const COULEURS = NOTE.map(n => n.c).concat('#fff', OR);
+function feu(x, y) { eclats(x, y, [pick(COULEURS), '#fff'], 34, 1.25); }
+function confettis() { for (let k = 0; k < 6; k++) eclats(W * (k + .5) / 6, H * .2, COULEURS, 22, 1.2, true); }
+function eclatsSur(el, colors, n) { if (!el) return; const r = el.getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + r.height * .35, colors, n); }
+if (!RM) {
+  for (let i = 0; i < 64; i++) flakes.push({ x: Math.random(), y: Math.random(), r: Math.random() * 2.4 + .8, v: Math.random() * .035 + .015, p: Math.random() * 6.283 });
+  let last = performance.now();
+  (function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; cx.clearRect(0, 0, W, H);
+    cx.fillStyle = 'rgba(255,255,255,.85)';
+    for (const f of flakes) { f.y += f.v * dt; f.p += dt; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } cx.beginPath(); cx.arc(f.x * W + Math.sin(f.p) * 14, f.y * H, f.r, 0, 6.283); cx.fill(); }
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life += dt; if (p.life > p.max) { parts.splice(i, 1); continue; }
+      p.vy += p.g * dt; p.vx *= .985; p.x += p.vx * dt; p.y += p.vy * dt; cx.globalAlpha = Math.max(0, 1 - p.life / p.max); cx.fillStyle = p.c;
+      if (p.conf) { cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot + p.life * 6); cx.fillRect(-p.r, -p.r * .6, p.r * 2, p.r * 1.2); cx.restore(); } else { cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill(); } }
+    cx.globalAlpha = 1; requestAnimationFrame(frame);
+  })(last);
+}
+
+/* ====================================================================================================
+ * Écrans
+ * ==================================================================================================== */
+const scene = $('#scene'), elves = $('#elves'), lantern = $('#lantern'), garland = $('#garland'), trace = $('#trace'), choices = $('#choices'), ribbon = $('#ribbon');
+let G = null; // le jeu en cours
+function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; }
+$('#m-home').innerHTML = ICO.maison; $('#b-menu').innerHTML = ICO.maison; $('#at-menu').innerHTML = ICO.maison;
+$('#b-eye').innerHTML = ICO.oeil; $('#b-replay').innerHTML = ICO.oreille;
+lantern.innerHTML = `<svg viewBox="0 0 100 104"><path d="M50 -60V14" stroke="#2c3a2a" stroke-width="2"/><path class="l-star" d="M50 8l11.500 26 28.500 3-21.500 19 6.500 28L50 69.500 25 84l6.500-28L10 37l28.500-3z" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+  <g class="l-face"><circle cx="42" cy="46" r="3.200" fill="#1d2340"/><circle cx="58" cy="46" r="3.200" fill="#1d2340"/><path d="M43 55q7 6 14 0" stroke="#1d2340" stroke-width="2.600" fill="none" stroke-linecap="round"/></g>
+  <svg class="l-sym" x="36" y="36" width="28" height="28" viewBox="0 0 24 24"><path id="l-path" d="" fill="#fff" stroke="#1d2340" stroke-width="1.200"/></svg></svg>`;
+
+function buildElves(box, idxs) {
+  box.style.setProperty('--ew', idxs.length <= 3 ? 19 : idxs.length <= 5 ? 16.5 : idxs.length === 6 ? 14.5 : 11.4);
+  box.innerHTML = idxs.map(i => `<button class="elf" data-i="${i}" style="--c:${NOTE[i].c};--h:${i}" aria-label="Le lutin ${NOTE[i].n}${i === 7 ? ' aigu' : ''}"><span class="elf-clip">${elfSVG(NOTE[i].c, i)}</span><span class="pod">${forme(i)}<b class="t7">${NOTE[i].n}</b></span></button>`).join('');
+  for (const b of box.children) tap(b, () => elfTap(+b.dataset.i, b));
+}
+const elfEl = i => elves.querySelector(`.elf[data-i="${i}"]`);
+function anime(i, box = elves) { // le lutin sonne : il saute, sa cloche balance, une bulle à sa forme s'envole
+  const el = box.querySelector(`.elf[data-i="${i}"]`); if (!el) return;
+  kick(el, 'ring', 480);
+  const host = el.closest('.scene') || el.closest('.screen'), r = el.getBoundingClientRect(), h = host.getBoundingClientRect(), b = document.createElement('div');
+  b.className = 'bulle'; b.style.cssText = `--c:${NOTE[i].c};left:${r.left - h.left + r.width * .5}px;top:${r.top - h.top + r.height * .12}px`; b.innerHTML = forme(i);
+  host.appendChild(b); setTimeout(() => b.remove(), RM ? 600 : 1000);
+}
+function ring(i, o = {}) { son(NOTE[i].m, o); anime(i); }
+function lamp(color, shape) { // l'étoile-lanterne bat à chaque son ; elle prend la couleur et la forme de la cloche quand on « voit les sons »
+  lantern.style.setProperty('--lc', color || OR);
+  lantern.classList.toggle('sym', shape !== undefined);
+  if (shape !== undefined) $('#l-path').setAttribute('d', SHAPES[shape]);
+  kick(lantern, 'pulse', 700);
+  clearTimeout(lamp.t); lamp.t = setTimeout(() => { lantern.style.setProperty('--lc', OR); lantern.classList.remove('sym'); }, 1100);
+}
+function setGarland(n, deco) {
+  garland.classList.toggle('deco', !!deco);
+  let s = '<svg class="wire" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 1Q50 23 100 1" fill="none" stroke="#2c3a2a" stroke-width="2.500" vector-effect="non-scaling-stroke"/></svg>';
+  for (let k = 0; k < n; k++) { const t = (k + 1) / (n + 1), y = (1 - t) * (1 - t) + 46 * t * (1 - t) + t * t; s += `<i class="bulb" style="left:${(t * 100).toFixed(2)}%;top:${(y / 20 * 100).toFixed(1)}%;--c:${deco ? NOTE[k % 8].c : OR};--k:${k}"></i>`; }
+  garland.innerHTML = s;
+}
+function bulb(k, color, on = true) { const b = garland.querySelectorAll('.bulb')[k]; if (!b) return; if (color) b.style.setProperty('--c', color); b.classList.toggle('on', on); }
+function prompt(p) { const el = $('#prompt'); el.dataset.p = p;
+  el.querySelector('.p-ico').innerHTML = p === 'ear' ? ICO.oreille : p === 'hand' ? ICO.main : p === 'star' ? ICO.etoile : '';
+  el.querySelector('.p-txt').textContent = p === 'ear' ? 'Écoute…' : p === 'hand' ? 'À toi !' : p === 'star' ? 'Bravo !' : '';
+  el.setAttribute('aria-label', p === 'ear' ? 'Écoute' : p === 'hand' ? 'À toi' : p === 'star' ? 'Bravo' : ''); }
+function bandeau(txt, ms = 2200) { ribbon.textContent = txt; ribbon.hidden = false; clearTimeout(bandeau.t); bandeau.t = setTimeout(() => { ribbon.hidden = true; }, ms); }
+
+/* ---------- accueil et menu ---------- */
+buildElves($('#trio'), [0, 2, 4]); $('#trio').style.setProperty('--ew', 15);
+for (const b of document.querySelectorAll('.boule')) b.addEventListener('click', () => { audio(); sfx.clic(); S.age = +b.dataset.age; save(); menu(); });
+$('#m-home').addEventListener('click', () => { quitter(); show('home'); });
+const JEUX = { 4: [['qui', 'Qui a joué ?'], ['haut', 'Aigu ou grave ?'], ['suite', 'Refais la suite']], 7: [['melodie', 'La mélodie'], ['rythme', 'Le rythme'], ['sens', 'Monte ou descend ?']] };
+const concertOuvert = () => Object.values(S.stars[S.age]).every(v => v > 0);
+function menu(neuf) {
+  quitter(); document.body.dataset.age = S.age; show('menu');
+  const st = S.stars[S.age], total = Object.values(st).reduce((a, b) => a + b, 0), ouvert = concertOuvert();
+  $('#cartes').innerHTML = JEUX[S.age].map(([id, nom]) => `<button class="carte" data-go="${id}" aria-label="${nom}, ${st[id]} étoile${st[id] > 1 ? 's' : ''} sur 3"><span class="picto">${PICTO[id]()}</span><b class="t7">${nom}</b><span class="etoiles">${etoiles(st[id])}</span></button>`).join('') +
+    `<button class="carte large" data-go="atelier" aria-label="L'atelier : compose ta chanson"><span class="picto">${PICTO.atelier()}</span><span class="txt t7"><b>L'atelier</b><span>Compose ta chanson</span></span></button>
+     <button class="carte large concert ${ouvert ? '' : 'ferme'} ${neuf ? 'ouvre' : ''}" data-go="concert" aria-label="Le grand concert${ouvert ? '' : ' (gagne une étoile dans chaque jeu pour ouvrir le rideau)'}"><span class="picto">${PICTO.concert(ouvert)}</span><span class="txt"><b class="t7">Le grand concert</b><span class="etoiles neuf">${etoiles(total, 9)}</span></span></button>`;
+  for (const c of $('#cartes').children) c.addEventListener('click', () => {
+    audio(); const go = c.dataset.go;
+    if (go === 'atelier') return atelier();
+    if (go === 'concert') { if (!concertOuvert()) { sfx.oups(); kick(c, 'secoue', 520); for (const o of $('#cartes').children) if (st[o.dataset.go] === 0) kick(o, 'manque', 1500); return; } return concert(); }
+    sfx.clic(); startGame(go);
+  });
+}
+function quitter() { run++; stopPlayer(); atStop(); G = null; $('#cheer').hidden = true; }
+$('#b-menu').addEventListener('click', () => menu());
+
+/* ====================================================================================================
+ * Les jeux
+ * ==================================================================================================== */
+const B = 520; // une pulsation, en millisecondes
+const AIRS = { // petits bouts d'airs traditionnels, tous du domaine public ; [numéros de lutin], [durées en pulsations]
+  jacques1: ['Frère Jacques', [0, 1, 2, 0], [1, 1, 1, 1]], nuit: ['Douce nuit', [4, 5, 4, 2], [1.5, .5, 1, 2]],
+  vent: ['Vive le vent', [2, 4, 0, 1, 2], [1, 1, 1.5, .5, 2]], lune: ['Au clair de la lune', [0, 0, 0, 1, 2, 1], [1, 1, 1, 1, 2, 2]],
+  jacques2: ['Frère Jacques', [4, 5, 4, 3, 2, 0], [.5, .5, .5, .5, 1, 1]], maman: ['Ah ! vous dirai-je, maman', [0, 0, 4, 4, 5, 5, 4], [1, 1, 1, 1, 1, 1, 2]]
+};
+const DEF = {
+  qui: { rounds: 4, levels: [[0, 4, 7], [0, 2, 4, 7], [0, 1, 2, 4, 5]] },
+  haut: { rounds: 4 },
+  suite: { rounds: 3, levels: [{ e: [0, 2, 4], n: [2, 2, 3] }, { e: [0, 2, 4, 7], n: [3, 3, 3] }, { e: [0, 2, 4, 7], n: [3, 4, 4] }] },
+  melodie: { rounds: 3, levels: [{ e: [0, 1, 2, 3, 4, 5], r: [4, 'jacques1', 'nuit'] }, { e: [0, 1, 2, 3, 4, 5], r: ['vent', 5, 'lune'] }, { e: [0, 1, 2, 3, 4, 5, 6, 7], r: ['jacques2', 6, 'maman'] }] },
+  rythme: { rounds: 3, levels: [[[0, 1, 2, 3], [0, 2, 3, 4], [0, 1, 2, 4]], [[0, 1, 2, 2.5, 3], [0, .5, 1, 2, 3], [0, 1, 1.5, 2, 3]], [[0, 1, 2, 4, 5, 6], [0, 1.5, 2, 3, 4], [0, .5, 1, 2, 2.5, 3, 4]]] },
+  sens: { rounds: 4 }
+};
+const TOLERANCE = { 4: [.5, .46, .42], 7: [.4, .34, .3] }; // écart permis au rythme, en part de pulsation, selon l'âge et le niveau
+
+function startGame(id) {
+  quitter(); const st = S.stars[S.age][id] || 0;
+  G = { id, level: st >= 3 ? 0 : st, round: 0, err: 0, phase: 'idle', q: null, k: 0, last: null };
+  show('play'); scene.dataset.game = id; scene.classList.remove('ouvert');
+  for (const el of [trace, choices, $('#rythme'), $('#concertbar'), ribbon]) el.hidden = true;
+  for (const el of [$('#lvl'), $('#dots'), $('#b-replay'), $('#b-eye'), $('#prompt')]) el.hidden = false;
+  elves.hidden = false; elves.className = 'elves'; lantern.hidden = false;
+  $('#b-eye').setAttribute('aria-pressed', S.eye);
+  niveau();
+}
+function niveau() {
+  const d = DEF[G.id], L = G.level; G.round = 0; G.last = null;
+  $('#lvl').innerHTML = [0, 1, 2].map(k => `<svg viewBox="0 0 24 24" class="${k < S.stars[S.age][G.id] ? 'ok' : k === L ? 'now' : ''}"><path d="${STAR}"/></svg>`).join('');
+  if (G.id === 'qui') { buildElves(elves, d.levels[L]); setGarland(12, true); }
+  if (G.id === 'suite' || G.id === 'melodie') buildElves(elves, d.levels[L].e);
+  if (G.id === 'haut' || G.id === 'sens') {
+    elves.hidden = true; trace.hidden = false; choices.hidden = false; setGarland(12, true);
+    const opts = G.id === 'haut' ? [[-1, 'bas', OURS, 'Grave, comme l\'ours'], [1, 'haut', OISEAU, 'Aigu, comme l\'oiseau']]
+      : [[1, '', marches(1), 'Ça monte']].concat(L === 2 ? [[0, '', marches(0), 'Pareil']] : [], [[-1, '', marches(-1), 'Ça descend']]);
+    choices.innerHTML = opts.map(o => `<button class="choix ${o[1]}" data-v="${o[0]}" aria-label="${o[3]}">${o[2]}${G.id === 'sens' ? `<span class="t7">${o[3]}</span>` : ''}</button>`).join('');
+    for (const b of choices.children) tap(b, () => choix(+b.dataset.v, b));
+  }
+  if (G.id === 'rythme') {
+    elves.hidden = true; $('#rythme').hidden = false; setGarland(12, true);
+    $('#batteur').innerHTML = `<span class="elf" data-i="3" style="--c:${NOTE[3].c};--h:1"><span class="elf-clip">${elfSVG(NOTE[3].c, 3)}</span><span class="pod">${forme(3)}</span></span>`;
+    $('#drum').innerHTML = TAMBOUR;
+  }
+  question();
+}
+function question() {
+  const d = DEF[G.id], L = G.level, r = G.round; let q; G.err = 0;
+  do {
+    if (G.id === 'qui') q = { a: pick(d.levels[L]) };
+    else if (G.id === 'haut') { const up = Math.random() < .5; q = { a: up ? 1 : -1, t: L === 2 ? (up ? 'flute' : 'cor') : 'cloche', m: L === 0 ? (up ? 84 + rnd(5) : 48 + rnd(5)) : L === 1 ? (up ? 76 + rnd(6) : 55 + rnd(5)) : (up ? 84 + rnd(8) : 43 + rnd(8)) }; }
+    else if (G.id === 'suite') { const e = d.levels[L].e, n = d.levels[L].n[r]; let s; do { s = Array.from({ length: n }, () => pick(e)); } while (new Set(s).size < 2); q = { seq: s, dur: s.map(() => 1) }; }
+    else if (G.id === 'melodie') { const it = d.levels[L].r[r]; if (typeof it === 'string') q = { nom: AIRS[it][0], seq: AIRS[it][1], dur: AIRS[it][2] };
+      else { const e = d.levels[L].e; let p = rnd(e.length); const s = [p]; while (s.length < it) { p = Math.max(0, Math.min(e.length - 1, p + pick([-2, -1, -1, 1, 1, 2]))); if (p !== s[s.length - 1]) s.push(p); } q = { seq: s.map(k => e[k]), dur: s.map(() => 1) }; } }
+    else if (G.id === 'rythme') q = { on: d.levels[L][r] };
+    else { const a = L === 2 ? pick([1, -1, 0]) : pick([1, -1]), n = L === 0 ? 5 : L === 1 ? 3 : 2, pas = L === 0 ? 1 : L === 1 ? 2 : 1 + rnd(2);
+      const g = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24], d0 = a > 0 ? rnd(g.length - (n - 1) * pas) : a < 0 ? (n - 1) * pas + rnd(g.length - (n - 1) * pas) : rnd(g.length);
+      q = { a, ms: Array.from({ length: n }, (_, k) => 60 + g[d0 + a * k * pas]) }; }
+  } while (JSON.stringify(q) === G.last && G.id !== 'rythme' && G.id !== 'melodie');
+  G.last = JSON.stringify(q); G.q = q;
+  $('#dots').innerHTML = Array.from({ length: d.rounds }, (_, k) => `<i class="${k < G.round ? 'ok' : ''}"></i>`).join('');
+  ask();
+}
+// on écoute (et on regarde), puis c'est au tour de l'enfant
+async function ask() {
+  run++; const q = G.q; G.phase = 'listen'; G.k = 0; prompt('ear'); ribbon.hidden = true;
+  for (const e of scene.querySelectorAll('.hint')) e.classList.remove('hint');
+  await wait(500);
+  if (G.id === 'qui') { // les lutins se cachent, une cloche sonne, ils ressortent
+    elves.classList.add('hide'); await wait(700);
+    son(NOTE[q.a].m); S.eye ? lamp(NOTE[q.a].c, q.a) : lamp();
+    await wait(1300); elves.classList.remove('hide'); await wait(450);
+    if (G.err >= 2) elfEl(q.a).classList.add('hint');
+  } else if (G.id === 'suite' || G.id === 'melodie') {
+    setGarland(q.seq.length, false);
+    const lent = G.err >= 2 ? 1.35 : 1; await wait(200);
+    for (let k = 0; k < q.seq.length; k++) { const i = q.seq[k];
+      if (S.eye) { ring(i); lamp(NOTE[i].c); bulb(k, NOTE[i].c); } else { son(NOTE[i].m); lamp(); bulb(k, OR); }
+      await wait(B * q.dur[k] * lent); }
+    await wait(250); for (let k = 0; k < q.seq.length; k++) bulb(k, null, false);
+    if (G.err >= 2) elfEl(q.seq[0]).classList.add('hint');
+  } else if (G.id === 'haut') { // un seul son, très haut ou très bas
+    trace.innerHTML = ''; son(q.m, { t: q.t, d: q.t === 'cloche' ? 1.8 : .9 }); lamp(S.eye ? (q.a > 0 ? NOTE[7].c : NOTE[5].c) : OR);
+    point(50, S.eye ? (q.a > 0 ? 84 : 14) : 50, S.eye ? (q.a > 0 ? NOTE[7].c : NOTE[5].c) : OR); await wait(1200);
+    if (G.err >= 2) choices.querySelector(`[data-v="${q.a}"]`).classList.add('hint');
+  } else if (G.id === 'sens') {
+    trace.innerHTML = ''; const lo = Math.min(...q.ms), hi = Math.max(...q.ms);
+    for (let k = 0; k < q.ms.length; k++) { son(q.ms[k], { d: 1.1 }); lamp();
+      point((k + 1) / (q.ms.length + 1) * 100, S.eye ? (hi === lo ? 50 : 16 + (q.ms[k] - lo) / (hi - lo) * 68) : 50, S.eye ? NOTE[k % 8].c : OR); await wait(B * (G.err >= 2 ? 1.3 : 1)); }
+    await wait(200);
+    if (G.err >= 2) choices.querySelector(`[data-v="${q.a}"]`).classList.add('hint');
+  } else if (G.id === 'rythme') {
+    const span = q.on[q.on.length - 1] + 1, A = $('#beads-a'); $('#beads-b').innerHTML = ''; G.taps = [];
+    A.innerHTML = q.on.map(o => `<i class="bead" style="left:${((o + .5) / span * 100).toFixed(1)}%"></i>`).join('');
+    A.style.visibility = S.eye ? '' : 'hidden'; await wait(250);
+    for (let k = 0; k < q.on.length; k++) { tambour(); lamp(); kick($('#drum'), 'hit', 170); kick($('#batteur').firstChild, 'ring', 300); A.children[k].classList.add('on');
+      if (k < q.on.length - 1) await wait((q.on[k + 1] - q.on[k]) * B); }
+    await wait(B); for (const b of A.children) b.classList.remove('on');
+  }
+  G.phase = 'input'; prompt('hand');
+}
+function point(x, y, c) { const p = document.createElement('i'); p.className = 'pt'; p.style.cssText = `left:${x}%;bottom:${y}%;--c:${c}`; trace.appendChild(p); }
+
+function elfTap(i, el) {
+  audio(); if (!G) { son(NOTE[i].m); anime(i, el.parentNode); return; }
+  if (G.id === 'concert') { ring(i, { v: .8 }); eclatsSur(el, [NOTE[i].c, '#fff'], 8); return; }
+  if (G.phase !== 'input') return;
+  ring(i);
+  if (G.id === 'qui') return i === G.q.a ? juste(el) : faux(el);
+  const q = G.q; // refaire la suite : chaque bonne cloche rallume une ampoule
+  if (i !== q.seq[G.k]) return faux(el);
+  for (const e of elves.querySelectorAll('.hint')) e.classList.remove('hint');
+  bulb(G.k, NOTE[i].c); G.k++;
+  if (G.k === q.seq.length) return juste(el);
+  if (G.err >= 2) elfEl(q.seq[G.k]).classList.add('hint');
+}
+function choix(v, el) { audio(); if (!G || G.phase !== 'input') return; if (v === G.q.a) { el.classList.add('juste'); juste(el); } else faux(el); }
+tap($('#drum'), () => {
+  audio(); if (!G || G.id !== 'rythme') return;
+  tambour(); kick($('#drum'), 'hit', 170); if (G.phase !== 'input') return;
+  const now = performance.now(), q = G.q, span = (q.on[q.on.length - 1] + 1) * B; G.taps.push(now);
+  const b = document.createElement('i'); b.className = 'bead'; b.style.left = Math.min(98, (now - G.taps[0] + B / 2) / span * 100).toFixed(1) + '%'; $('#beads-b').appendChild(b);
+  clearTimeout(G.idle);
+  if (G.taps.length >= q.on.length) { G.phase = 'check'; G.idle = setTimeout(jugeRythme, 380); } else G.idle = setTimeout(jugeRythme, 2200);
+});
+function jugeRythme() { // on compare les écarts, en laissant l'enfant jouer un peu plus vite ou plus lentement
+  if (!G || G.id !== 'rythme' || G.phase === 'done' || G.phase === 'oops' || G.phase === 'listen') return;
+  const q = G.q, t = G.taps.map(x => x - G.taps[0]), e = q.on.map(o => o * B), n = e.length;
+  let ok = t.length === n;
+  if (ok) { const s = t[n - 1] / e[n - 1], tol = (TOLERANCE[S.age][G.level] + (G.err >= 2 ? .1 : 0)) * B; ok = s > .5 && s < 1.8 && t.every((x, k) => Math.abs(x / s - e[k]) <= tol); }
+  ok ? juste($('#drum')) : faux($('#drum'));
+}
+async function juste(el) {
+  G.phase = 'done'; prompt('star'); sfx.bravo(); eclatsSur(el, COULEURS, 22); clearTimeout(G.idle);
+  if (G.q.nom && S.age === 7) bandeau('♪ ' + G.q.nom, 1700);
+  G.round++; const ds = $('#dots').children; if (ds[G.round - 1]) ds[G.round - 1].classList.add('ok');
+  await wait(G.q.nom ? 1800 : 1200);
+  if (G.round >= DEF[G.id].rounds) return finNiveau();
+  question();
+}
+async function faux(el) { // pas de punition : un petit « oh ? », et on réécoute
+  G.phase = 'oops'; G.err++; clearTimeout(G.idle); if (el) kick(el, 'secoue', 520);
+  await wait(420); sfx.oups(); await wait(700); ask();
+}
+function finNiveau() {
+  const st = S.stars[S.age], avant = concertOuvert(); st[G.id] = Math.max(st[G.id], G.level + 1); save();
+  const c = $('#cheer'); $('#cheer-stars').innerHTML = etoiles(G.level + 1); c.hidden = false; sfx.fete(); confettis(); run++;
+  const neuf = !avant && concertOuvert(), id = run; // le rideau vient de s'ouvrir : on retourne le montrer au menu
+  const suite = () => { if (c.hidden || id !== run) return; c.hidden = true; c.onclick = null; if (G.level < 2 && !neuf) { G.level++; niveau(); } else menu(neuf); };
+  c.onclick = suite; setTimeout(suite, 3200);
+}
+$('#b-replay').addEventListener('click', () => { audio(); if (G && (G.phase === 'input' || G.phase === 'listen') && G.id !== 'concert') ask(); });
+$('#b-eye').addEventListener('click', () => { audio(); S.eye = !S.eye; save(); $('#b-eye').setAttribute('aria-pressed', S.eye); $('#b-eye').setAttribute('aria-label', S.eye ? 'Voir les sons (activé)' : 'Voir les sons (désactivé : avec les oreilles seulement)');
+  if (G && (G.phase === 'input' || G.phase === 'listen') && G.id !== 'concert') ask(); });
+
+/* ====================================================================================================
+ * Le grand concert
+ * ==================================================================================================== */
+const N = s => ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[s[0]] + 12 * (+s[1] + 1);
+const partition = s => s.trim().split(/\s*,\s*/).map(x => { const [n, d] = x.split(' '); return [n === 'R' ? null : N(n), +d]; });
+const V1 = 'E4 1,E4 1,E4 2,E4 1,E4 1,E4 2,E4 1,G4 1,C4 1.5,D4 .5,E4 4,F4 1,F4 1,F4 1.5,F4 .5,F4 1,E4 1,E4 1,E4 .5,E4 .5,';
+const SP = 'C4 .75,C4 .25,C4 1.5,D4 .5,E4 .75,E4 .25,E4 1.5,E4 .5,D4 .5,E4 .5,F4 1,B3 1,';
+const DN = 'A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,';
+const CHANTS = { // mélodies traditionnelles du domaine public (J. Pierpont 1857 ; air populaire allemand ; F. X. Gruber 1818)
+  vent: { nom: 'Vive le vent', ico: () => ICO.cloche(NOTE[0].c), bpm: 126, mes: 4, mel: V1 + 'E4 1,D4 1,D4 1,E4 1,D4 2,G4 2,' + V1 + 'G4 1,G4 1,F4 1,D4 1,C4 4', acc: 'C C C C F C D G C C C C F C G C' },
+  sapin: { nom: 'Mon beau sapin', ico: () => sapinIco, bpm: 104, mes: 3, mel: 'R 2,G3 1,' + SP + 'D4 1,C4 1,G3 1,' + SP + 'D4 1,C4 1,R .5,G4 .5,G4 .5,E4 .5,A4 1.5,G4 .5,G4 .5,F4 .5,F4 1.5,F4 .5,F4 .5,D4 .5,G4 1.5,F4 .5,F4 .5,E4 .5,E4 1,G3 1,' + SP + 'D4 1,C4 2', acc: '- C C G C C C G C A D G C C C G C' },
+  nuit: { nom: 'Douce nuit', ico: () => luneIco, bpm: 96, mes: 3, mel: 'G4 1.5,A4 .5,G4 1,E4 3,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,B4 3,C5 2,C5 1,G4 3,' + DN + DN + 'D5 2,D5 1,F5 1.5,D5 .5,B4 1,C5 3,E5 3,C5 1,G4 1,E4 1,G4 1.5,F4 .5,D4 1,C4 3', acc: 'C C C C G G C C F F C C F F C C G G C C C G C' }
+};
+let player = null;
+function stopPlayer() { if (player) { clearInterval(player.id); player = null; } }
+function jouer(evts, total, fin) { // un métronome sur l'horloge de la page : il prépare les sons un peu en avance
+  stopPlayer(); audio(); evts.sort((a, b) => a.t - b.t);
+  const p = { i: 0, t0: performance.now() + 250 }; player = p;
+  p.id = setInterval(() => { const now = performance.now();
+    while (p.i < evts.length && evts[p.i].t < now - p.t0 + 140) { const e = evts[p.i++], dt = Math.max(0, p.t0 + e.t - now); e.s && e.s(dt); if (e.v) setTimeout(() => { if (player === p) e.v(); }, dt); }
+    if (p.i >= evts.length && now - p.t0 > total) { stopPlayer(); fin && fin(); } }, 30);
+}
+const lutinDe = m => m >= 72 && m % 12 === 0 ? 7 : [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][m % 12];
+function concert() {
+  quitter(); G = { id: 'concert', phase: 'idle' }; show('play'); scene.dataset.game = 'concert'; scene.classList.remove('ouvert');
+  for (const el of [trace, choices, $('#rythme'), ribbon, $('#lvl'), $('#dots'), $('#b-replay'), $('#b-eye')]) el.hidden = true;
+  elves.hidden = false; elves.className = 'elves'; lantern.hidden = false; prompt('none'); buildElves(elves, [0, 1, 2, 3, 4, 5, 6, 7]); setGarland(16, true);
+  const ma = S.songs[S.age][S.slot[S.age]], aMoi = ma && ma.g.some(r => r.includes('1')), bar = $('#concertbar');
+  bar.innerHTML = Object.entries(CHANTS).map(([k, c]) => `<button class="air" data-k="${k}" aria-pressed="false" aria-label="${c.nom}">${c.ico()}<span class="t7">${c.nom}</span></button>`).join('') +
+    (aMoi ? `<button class="air" data-k="moi" aria-pressed="false" aria-label="Ma chanson">${cadeau(['#d8443a', '#2f9e6e', '#4a78e0'][S.slot[S.age]])}<span class="t7">Ma chanson</span></button>` : '');
+  bar.hidden = false;
+  for (const b of bar.children) b.addEventListener('click', () => chante(b.dataset.k));
+  sfx.fete(); setTimeout(() => { if (G && G.id === 'concert') scene.classList.add('ouvert'); }, 350);
+  const id = ++run; setTimeout(() => { if (id === run && G && G.id === 'concert' && !player) chante('vent'); }, 2600); // le concert commence tout seul
+}
+function chante(k) {
+  audio(); run++; ribbon.hidden = true; scene.classList.add('ouvert');
+  for (const b of $('#concertbar').children) b.setAttribute('aria-pressed', b.dataset.k === k);
+  const ev = [], bulbs = garland.querySelectorAll('.bulb'); let total = 0, nb = 0;
+  const note = (t, m, d, timbre = 'cloche') => ev.push({ t, s: dt => { son(m, { in: dt, t: timbre, d: timbre === 'flute' ? d / 1000 * .9 : Math.max(1.2, d / 1000 * 1.6) }); if (timbre === 'cloche') son(m + 12, { in: dt, t: 'boite', v: .3 }); },
+    v: () => { const i = lutinDe(m); anime(i); lamp(NOTE[i].c); const b = bulbs[nb++ % bulbs.length]; if (b) { b.style.setProperty('--c', NOTE[i].c); kick(b, 'on', 380); } } });
+  if (k === 'moi') {
+    const sg = S.songs[S.age][S.slot[S.age]], cfg = atCfg(sg), pas = cfg.pas[sg.tempo], tours = 32 / cfg.cols;
+    for (let L = 0; L < tours; L++) for (let c = 0; c < cfg.cols; c++) { const t = (L * cfg.cols + c) * pas;
+      cfg.rows.forEach((n, r) => { if (sg.g[r][c] === '1') { if (n < 0) ev.push({ t, s: dt => grelots({ in: dt }) }); else note(t, NOTE[n].m, pas * 2, sg.timbre); } });
+      if (c % (cfg.cols / 2) === 0) ev.push({ t, s: dt => { son(48, { in: dt, t: 'basse', v: .5 }); son(55, { in: dt, t: 'basse', v: .25 }); }, v: () => feu(W * (.15 + Math.random() * .7), H * (.2 + Math.random() * .25)) }); }
+    total = tours * cfg.cols * pas;
+  } else {
+    const c = CHANTS[k], b = 60000 / c.bpm; let t = 0;
+    for (const [m, d] of partition(c.mel)) { if (m !== null) note(t, m, d * b); t += d * b; }
+    c.acc.split(' ').forEach((ch, i) => { if (ch === '-') return; const r = N(ch + '3'), mineur = ch === 'D' || ch === 'A', t0 = i * c.mes * b;
+      ev.push({ t: t0, s: dt => { son(r, { in: dt, t: 'basse', v: .55, d: 1 }); grelots({ in: dt, v: .55 }); }, v: () => { if (i % 2 === 0) feu(W * (.12 + Math.random() * .76), H * (.18 + Math.random() * .25)); } });
+      for (let j = 1; j < c.mes; j++) ev.push({ t: t0 + j * b, s: dt => { son(r + 12 + (mineur ? 3 : 4), { in: dt, t: 'boite', v: .13, d: .5 }); son(r + 19, { in: dt, t: 'boite', v: .13, d: .5 }); if (c.mes === 4) grelots({ in: dt, v: .3 }); } }); });
+    total = Math.ceil(t / (c.mes * b)) * c.mes * b;
+  }
+  elves.classList.add('sway');
+  jouer(ev, total + 300, () => { // le salut final
+    elves.classList.remove('sway'); [0, 2, 4, 7].forEach((i, j) => son(NOTE[i].m, { in: j * 60 })); son(48, { t: 'basse' }); for (let i = 0; i < 8; i++) setTimeout(() => { if (G && G.id === 'concert') anime(i); }, i * 70);
+    confettis(); for (let i = 0; i < 5; i++) setTimeout(() => feu(W * (.15 + Math.random() * .7), H * (.15 + Math.random() * .3)), i * 260); for (let i = 0; i < 5; i++) grelots({ in: 200 + i * 140, v: .7 });
+    bandeau('Bravo les lutins !', 4000); for (const b of $('#concertbar').children) b.setAttribute('aria-pressed', false);
+  });
+}
+scene.addEventListener('pointerdown', e => { if (G && G.id === 'concert' && !e.target.closest('button')) { eclats(e.clientX, e.clientY, COULEURS, 14); grelots({ v: .6 }); } });
+
+/* ====================================================================================================
+ * L'atelier : une grille en boucle, trois chansons gardées dans l'appareil
+ * ==================================================================================================== */
+const AT = { on: false, step: 0, next: 0, id: 0, paint: null, cells: [] };
+// lignes du haut (aigu) vers le bas (grave) ; -1 est la ligne des grelots. À 4 ans : cinq notes qui sonnent toujours bien ensemble.
+function atCfg(sg) { const cols = sg ? sg.g[0].length : (S.age === 4 || innerWidth < 620 ? 8 : 16); return { cols, rows: S.age === 4 ? [7, 5, 4, 2, 1, 0, -1] : [7, 6, 5, 4, 3, 2, 1, 0, -1], pas: cols === 8 ? [460, 320, 230] : [300, 215, 160] }; }
+function chanson() { const a = S.age, k = S.slot[a]; let sg = S.songs[a][k]; const rows = atCfg().rows.length;
+  if (!sg || !Array.isArray(sg.g) || sg.g.length !== rows) { const c = atCfg().cols; sg = S.songs[a][k] = { g: Array.from({ length: rows }, () => '0'.repeat(c)), tempo: 1, timbre: 'cloche' }; }
+  return sg; }
+const CADEAUX = ['#d8443a', '#2f9e6e', '#4a78e0'], TIMBRES = ['cloche', 'boite', 'flute'];
+function atelier() {
+  quitter(); show('atelier'); const sg = chanson(), cfg = atCfg(sg), g = $('#grille');
+  $('#at-slots').innerHTML = CADEAUX.map((c, k) => { const s = S.songs[S.age][k], plein = s && s.g.some(r => r.includes('1'));
+    return `<button class="cadeau ${plein ? 'plein' : ''}" data-k="${k}" aria-pressed="${k === S.slot[S.age]}" aria-label="Chanson ${k + 1}${plein ? ' (gardée)' : ' (vide)'}">${cadeau(c)}<svg class="coeur" viewBox="0 0 24 24"><path d="${SHAPES[5]}"/></svg></button>`; }).join('');
+  for (const b of $('#at-slots').children) b.addEventListener('click', () => { S.slot[S.age] = +b.dataset.k; save(); sfx.clic(); atelier(); });
+  g.style.gridTemplateColumns = `minmax(38px, calc(var(--u) * 7)) repeat(${cfg.cols}, 1fr)`; g.style.gridTemplateRows = `repeat(${cfg.rows.length}, 1fr)`;
+  g.innerHTML = cfg.rows.map((n, r) => { const c = n < 0 ? '#b8c2e8' : NOTE[n].c;
+    return `<button class="tete" data-r="${r}" style="--c:${c}" aria-label="${n < 0 ? 'Les grelots' : 'La cloche ' + NOTE[n].n}">${n < 0 ? '<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="5" fill="#f6c85f"/><circle cx="16" cy="15" r="5" fill="#f6c85f"/><path d="M5 9h6M13 15h6" stroke="#7a4a2b" stroke-width="1.800"/></svg>' : forme(n)}</button>` +
+      Array.from({ length: cfg.cols }, (_, k) => `<button class="cell ${Math.floor(k / (cfg.cols / 4)) % 2 ? '' : 't'} ${sg.g[r][k] === '1' ? 'on' : ''}" data-r="${r}" data-c="${k}" style="--c:${c}" aria-pressed="${sg.g[r][k] === '1'}" aria-label="${n < 0 ? 'grelots' : NOTE[n].n}, case ${k + 1}"></button>`).join(''); }).join('');
+  AT.cells = cfg.rows.map((_, r) => [...g.querySelectorAll(`.cell[data-r="${r}"]`)]);
+  atBoutons();
+}
+function atBoutons() { const sg = chanson();
+  $('#at-timbre').innerHTML = sg.timbre === 'cloche' ? ICO.cloche(NOTE[0].c) : ICO[sg.timbre]; $('#at-tempo').innerHTML = ICO.vitesse(sg.tempo);
+  $('#at-efface').innerHTML = ICO.balai; $('#at-play').innerHTML = AT.on ? ICO.stop : ICO.jouer; $('#at-play').setAttribute('aria-pressed', AT.on); }
+function atSon(r, dt = 0) { const cfg = atCfg(chanson()), n = cfg.rows[r], sg = chanson(); if (n < 0) grelots({ in: dt }); else son(NOTE[n].m, { in: dt, t: sg.timbre, d: sg.timbre === 'flute' ? cfg.pas[sg.tempo] / 1000 * 1.5 : undefined }); }
+function atPose(cell, val) { // pose ou enlève une note ; tout changement est gardé aussitôt
+  const sg = chanson(), r = +cell.dataset.r, c = +cell.dataset.c, cur = sg.g[r][c] === '1'; if (val === undefined) val = !cur; if (val === cur) return val;
+  sg.g[r] = sg.g[r].slice(0, c) + (val ? '1' : '0') + sg.g[r].slice(c + 1); cell.classList.toggle('on', val); cell.setAttribute('aria-pressed', val); save();
+  if (val && !AT.on) atSon(r);
+  const b = $('#at-slots').children[S.slot[S.age]]; b.classList.toggle('plein', sg.g.some(x => x.includes('1'))); if (val) kick(b, 'garde', 600);
+  return val;
+}
+const gr = $('#grille');
+gr.addEventListener('pointerdown', e => { audio(); const t = e.target.closest('.cell, .tete'); if (!t) return;
+  if (t.classList.contains('tete')) { atSon(+t.dataset.r); kick(t, 'ring', 250); return; }
+  AT.paint = atPose(t); try { gr.setPointerCapture(e.pointerId); } catch (x) { /* rien */ } });
+gr.addEventListener('pointermove', e => { if (AT.paint === null) return; const t = document.elementFromPoint(e.clientX, e.clientY); if (t && t.classList.contains('cell')) atPose(t, AT.paint); });
+for (const ev of ['pointerup', 'pointercancel']) gr.addEventListener(ev, () => { AT.paint = null; });
+gr.addEventListener('click', e => { if (e.detail !== 0) return; const t = e.target.closest('.cell, .tete'); if (!t) return; if (t.classList.contains('tete')) atSon(+t.dataset.r); else atPose(t); }); // clavier
+function atStop() { if (!AT.on) return; AT.on = false; clearInterval(AT.id); for (const c of document.querySelectorAll('.cell.now')) c.classList.remove('now'); if (!$('#atelier').hidden) atBoutons(); }
+function atStart() {
+  audio(); AT.on = true; AT.step = 0; AT.next = performance.now() + 120; atBoutons();
+  AT.id = setInterval(() => { const now = performance.now(), sg = chanson(), cfg = atCfg(sg);
+    while (AT.next < now + 110) { const s = AT.step, dt = Math.max(0, AT.next - now);
+      cfg.rows.forEach((_, r) => { if (sg.g[r][s] === '1') atSon(r, dt); });
+      setTimeout(() => { if (!AT.on) return; for (const c of document.querySelectorAll('.cell.now')) c.classList.remove('now'); AT.cells.forEach((row, r) => { row[s].classList.add('now'); if (sg.g[r][s] === '1') kick(gr.querySelector(`.tete[data-r="${r}"]`), 'ring', 200); }); }, dt);
+      AT.step = (s + 1) % cfg.cols; AT.next += cfg.pas[sg.tempo]; } }, 30);
+}
+$('#at-play').addEventListener('click', () => AT.on ? atStop() : atStart());
+$('#at-tempo').addEventListener('click', () => { audio(); const sg = chanson(); sg.tempo = (sg.tempo + 1) % 3; save(); sfx.clic(); atBoutons(); });
+$('#at-timbre').addEventListener('click', () => { audio(); const sg = chanson(); sg.timbre = TIMBRES[(TIMBRES.indexOf(sg.timbre) + 1) % 3]; save(); atBoutons(); son(72, { t: sg.timbre, d: sg.timbre === 'flute' ? .4 : undefined }); });
+$('#at-efface').addEventListener('click', () => { const b = $('#at-efface'); audio(); // deux appuis pour effacer : pas de chanson perdue par mégarde
+  if (!b.classList.contains('sur')) { b.classList.add('sur'); clearTimeout(b.t); b.t = setTimeout(() => b.classList.remove('sur'), 2500); return; }
+  b.classList.remove('sur'); const sg = chanson(); sg.g = sg.g.map(r => '0'.repeat(r.length)); save(); atStop(); sfx.oups(); atelier(); });
+$('#at-menu').addEventListener('click', () => menu());
+
+/* ---------- départ ---------- */
+document.body.dataset.age = S.age || 4;
+if (S.age) menu();
+addEventListener('pointerdown', audio, { once: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { stopPlayer(); atStop(); } });
+window.orchestre = { get jeu() { return G; }, get etat() { return S; } }; // pour regarder où en est le jeu depuis la console
+</script>
+</body>
+</html>
