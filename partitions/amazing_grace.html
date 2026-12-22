@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
-<link rel="stylesheet" href="partitions.css?v=6b619f3f">
+<link rel="stylesheet" href="partitions.css?v=9a41750f">
 </head>
 <body class="chanson">
 <main>
@@ -20,11 +20,12 @@
 <button class="niveau" type="button" data-adresse="7-deux">7 ans, deux mains</button>
 </div>
 <div class="lancer"><button class="ecouter" type="button"><span class="signe" aria-hidden="true">▶</span><span class="mot">Écouter</span></button>
-<button class="a_toi" type="button"><span class="signe" aria-hidden="true">🎹</span><span class="mot">À toi !</span></button></div>
+<button class="a_toi" type="button"><span class="signe" aria-hidden="true">🎹</span><span class="mot">À toi !</span></button>
+<button class="en_rythme" type="button"><span class="signe" aria-hidden="true">🥁</span><span class="mot">En rythme</span></button></div>
 <div class="tourner" role="group" aria-label="Tourner la page"><button class="av" type="button" aria-label="Page précédente">◀</button><span class="ou" aria-live="polite"></span><button class="ap" type="button" aria-label="Page suivante">▶</button></div>
 </aside>
 <div class="feuille">
-<div class="guide" hidden><p class="consigne" aria-live="polite"></p><p class="entendu"></p><button class="passer" type="button">Passer cette note</button></div>
+<div class="guide" hidden><p class="consigne" aria-live="polite"></p><span class="battue" aria-hidden="true"></span><p class="entendu"></p><button class="passer" type="button">Passer cette note</button></div>
 <div class="page" data-niveau="0" hidden><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2" viewBox="0.0000 -0.0000 99.4173 70.2950">
 <style type="text/css">
 <![CDATA[
@@ -3916,11 +3917,13 @@ c-12 -37 -33 -71 -65 -93c-53 -36 -114 -52 -189 -52c-44 0 -78 21 -78 68c0 19 5 39
 </g>
 </svg>
 </div>
+<div class="balle" aria-hidden="true" hidden></div>
+<div class="decompte" aria-hidden="true" hidden></div>
 <div class="bravo" role="status" hidden></div>
 </div>
 </main>
 <script>window.CHANSON = {"notes":[[[0.0,0.706,60,0],[0.706,1.412,60,0],[2.118,0.353,64,0],[2.471,0.353,60,0],[2.824,1.412,64,0],[4.235,0.706,62,0],[4.941,1.412,60,0],[6.353,0.706,62,0],[7.059,1.412,60,0],[8.471,0.706,60,0],[9.176,1.412,60,0],[10.588,0.353,64,0],[10.941,0.353,60,0],[11.294,1.412,64,0],[12.706,0.706,62,0],[13.412,1.412,67,0],[14.824,0.706,64,0],[15.529,1.059,67,0],[16.588,0.353,64,0],[16.941,0.353,67,0],[17.294,0.353,64,0],[17.647,1.412,60,0],[19.059,0.706,60,0],[19.765,1.059,62,0],[20.824,0.353,60,0],[21.176,0.353,60,0],[21.529,0.353,62,0],[21.882,1.412,60,0],[23.294,0.706,60,0],[24.0,1.412,60,0],[25.412,0.353,64,0],[25.765,0.353,60,0],[26.118,1.412,64,0],[27.529,0.706,62,0],[28.235,1.412,60,0]],[[0.0,0.706,55,0],[0.706,1.412,60,0],[2.118,0.353,64,0],[2.471,0.353,60,0],[2.824,1.412,64,0],[4.235,0.706,62,0],[4.941,1.412,60,0],[6.353,0.706,57,0],[7.059,1.412,55,0],[8.471,0.706,55,0],[9.176,1.412,60,0],[10.588,0.353,64,0],[10.941,0.353,60,0],[11.294,1.412,64,0],[12.706,0.706,62,0],[13.412,1.412,67,0],[14.824,0.706,64,0],[15.529,1.059,67,0],[16.588,0.353,64,0],[16.941,0.353,67,0],[17.294,0.353,64,0],[17.647,1.412,60,0],[19.059,0.706,55,0],[19.765,1.059,57,0],[20.824,0.353,60,0],[21.176,0.353,60,0],[21.529,0.353,57,0],[21.882,1.412,55,0],[23.294,0.706,55,0],[24.0,1.412,60,0],[25.412,0.353,64,0],[25.765,0.353,60,0],[26.118,1.412,64,0],[27.529,0.706,62,0],[28.235,1.412,60,0]],[[0.0,0.706,55,0],[0.706,1.412,60,0],[0.706,2.118,48,1],[2.118,0.353,64,0],[2.471,0.353,60,0],[2.824,1.412,64,0],[2.824,2.118,48,1],[4.235,0.706,62,0],[4.941,1.412,60,0],[4.941,2.118,41,1],[6.353,0.706,57,0],[7.059,1.412,55,0],[7.059,2.118,48,1],[8.471,0.706,55,0],[9.176,1.412,60,0],[9.176,2.118,48,1],[10.588,0.353,64,0],[10.941,0.353,60,0],[11.294,1.412,64,0],[11.294,2.118,48,1],[12.706,0.706,62,0],[13.412,1.412,67,0],[13.412,2.118,48,1],[14.824,0.706,64,0],[15.529,1.059,67,0],[15.529,2.118,48,1],[16.588,0.353,64,0],[16.941,0.353,67,0],[17.294,0.353,64,0],[17.647,1.412,60,0],[17.647,2.118,48,1],[19.059,0.706,55,0],[19.765,1.059,57,0],[19.765,2.118,41,1],[20.824,0.353,60,0],[21.176,0.353,60,0],[21.529,0.353,57,0],[21.882,1.412,55,0],[21.882,2.118,48,1],[23.294,0.706,55,0],[24.0,1.412,60,0],[24.0,2.118,48,1],[25.412,0.353,64,0],[25.765,0.353,60,0],[26.118,1.412,64,0],[26.118,2.118,48,1],[27.529,0.706,62,0],[28.235,1.412,48,1],[28.235,1.412,60,0]]]};</script>
-<script src="oreille.js?v=6b619f3f"></script>
-<script src="partitions.js?v=6b619f3f"></script>
+<script src="oreille.js?v=9a41750f"></script>
+<script src="partitions.js?v=9a41750f"></script>
 </body>
 </html>

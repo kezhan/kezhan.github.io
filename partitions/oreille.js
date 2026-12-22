@@ -80,7 +80,9 @@ window.Oreille = function (quand) {
       if (ctx !== le) { f.getTracks().forEach(function (p) { p.stop(); }); throw new Error('arrêté'); }
       flux = f; analyseur = ctx.createAnalyser(); analyseur.fftSize = 8192; analyseur.smoothingTimeConstant = 0;
       son = new Float32Array(4096 * 2); spectre = new Float32Array(analyseur.frequencyBinCount);
-      ctx.createMediaStreamSource(f).connect(analyseur);
+      var bout = ctx.createMediaStreamSource(f);   // trois passe-bas : les battements du mode « En rythme », très aigus, n'arrivent pas à l'analyse
+      for (var i = 0; i < 3; i++) { var bas = ctx.createBiquadFilter(); bas.type = 'lowpass'; bas.frequency.value = 2000; bout.connect(bas); bout = bas; }
+      bout.connect(analyseur);
       minuterie = setInterval(ecouter, 25);
     });
   };

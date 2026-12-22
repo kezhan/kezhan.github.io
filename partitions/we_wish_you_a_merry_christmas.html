@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
-<link rel="stylesheet" href="partitions.css?v=6b619f3f">
+<link rel="stylesheet" href="partitions.css?v=9a41750f">
 </head>
 <body class="chanson">
 <main>
@@ -20,11 +20,12 @@
 <button class="niveau" type="button" data-adresse="7-deux">7 ans, deux mains</button>
 </div>
 <div class="lancer"><button class="ecouter" type="button"><span class="signe" aria-hidden="true">▶</span><span class="mot">Écouter</span></button>
-<button class="a_toi" type="button"><span class="signe" aria-hidden="true">🎹</span><span class="mot">À toi !</span></button></div>
+<button class="a_toi" type="button"><span class="signe" aria-hidden="true">🎹</span><span class="mot">À toi !</span></button>
+<button class="en_rythme" type="button"><span class="signe" aria-hidden="true">🥁</span><span class="mot">En rythme</span></button></div>
 <div class="tourner" role="group" aria-label="Tourner la page"><button class="av" type="button" aria-label="Page précédente">◀</button><span class="ou" aria-live="polite"></span><button class="ap" type="button" aria-label="Page suivante">▶</button></div>
 </aside>
 <div class="feuille">
-<div class="guide" hidden><p class="consigne" aria-live="polite"></p><p class="entendu"></p><button class="passer" type="button">Passer cette note</button></div>
+<div class="guide" hidden><p class="consigne" aria-live="polite"></p><span class="battue" aria-hidden="true"></span><p class="entendu"></p><button class="passer" type="button">Passer cette note</button></div>
 <div class="page" data-niveau="0" hidden><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2" viewBox="0.0000 -0.0000 99.4173 70.2950">
 <style type="text/css">
 <![CDATA[
@@ -3118,11 +3119,13 @@ s-7 -20 -20 -20h-61v-16h-110v16h-160c-32 0 -42 19 -42 31c0 4 0 7 2 9c78 90 146 1
 </g>
 </svg>
 </div>
+<div class="balle" aria-hidden="true" hidden></div>
+<div class="decompte" aria-hidden="true" hidden></div>
 <div class="bravo" role="status" hidden></div>
 </div>
 </main>
 <script>window.CHANSON = {"notes":[[[0.0,0.545,60,0],[0.545,0.545,65,0],[1.091,0.273,65,0],[1.364,0.273,67,0],[1.636,0.273,65,0],[1.909,0.273,64,0],[2.182,0.545,62,0],[2.727,0.545,62,0],[3.273,0.545,62,0],[3.818,0.545,67,0],[4.364,0.273,67,0],[4.636,0.273,69,0],[4.909,0.273,67,0],[5.182,0.273,65,0],[5.455,0.545,64,0],[6.0,0.545,60,0],[6.545,0.545,60,0],[7.091,0.545,69,0],[7.636,0.273,69,0],[7.909,0.273,69,0],[8.182,0.273,69,0],[8.455,0.273,67,0],[8.727,0.545,65,0],[9.273,0.545,62,0],[9.818,0.273,60,0],[10.091,0.273,60,0],[10.364,0.545,62,0],[10.909,0.545,67,0],[11.455,0.545,64,0],[12.0,1.091,65,0]],[[0.0,0.5,55,0],[0.5,0.5,60,0],[1.0,0.25,60,0],[1.25,0.25,62,0],[1.5,0.25,60,0],[1.75,0.25,59,0],[2.0,0.5,57,0],[2.5,0.5,57,0],[3.0,0.5,57,0],[3.5,0.5,62,0],[4.0,0.25,62,0],[4.25,0.25,64,0],[4.5,0.25,62,0],[4.75,0.25,60,0],[5.0,0.5,59,0],[5.5,0.5,55,0],[6.0,0.5,55,0],[6.5,0.5,64,0],[7.0,0.25,64,0],[7.25,0.25,65,0],[7.5,0.25,64,0],[7.75,0.25,62,0],[8.0,0.5,60,0],[8.5,0.5,57,0],[9.0,0.25,55,0],[9.25,0.25,55,0],[9.5,0.5,57,0],[10.0,0.5,62,0],[10.5,0.5,59,0],[11.0,1.5,60,0]],[[0.0,0.5,55,0],[0.5,0.5,60,0],[0.5,1.5,48,1],[1.0,0.25,60,0],[1.25,0.25,62,0],[1.5,0.25,60,0],[1.75,0.25,59,0],[2.0,0.5,57,0],[2.0,1.5,41,1],[2.5,0.5,57,0],[3.0,0.5,57,0],[3.5,0.5,62,0],[3.5,1.5,43,1],[4.0,0.25,62,0],[4.25,0.25,64,0],[4.5,0.25,62,0],[4.75,0.25,60,0],[5.0,0.5,59,0],[5.0,1.5,43,1],[5.5,0.5,55,0],[6.0,0.5,55,0],[6.5,0.5,64,0],[6.5,1.5,48,1],[7.0,0.25,64,0],[7.25,0.25,65,0],[7.5,0.25,64,0],[7.75,0.25,62,0],[8.0,0.5,60,0],[8.0,1.5,41,1],[8.5,0.5,57,0],[9.0,0.25,55,0],[9.25,0.25,55,0],[9.5,0.5,41,1],[9.5,0.5,57,0],[10.0,0.5,62,0],[10.0,1.0,43,1],[10.5,0.5,59,0],[11.0,1.5,48,1],[11.0,1.5,60,0]]]};</script>
-<script src="oreille.js?v=6b619f3f"></script>
-<script src="partitions.js?v=6b619f3f"></script>
+<script src="oreille.js?v=9a41750f"></script>
+<script src="partitions.js?v=9a41750f"></script>
 </body>
 </html>
