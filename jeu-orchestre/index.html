@@ -862,11 +862,11 @@ $('#b-eye').addEventListener('click', () => { audio(); S.eye = !S.eye; save(); $
 const N = s => ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[s[0]] + 12 * (+s[1] + 1);
 const partition = s => s.trim().split(/\s*,\s*/).map(x => { const [n, d] = x.split(' '); return [n === 'R' ? null : N(n), +d]; });
 const V1 = 'E4 1,E4 1,E4 2,E4 1,E4 1,E4 2,E4 1,G4 1,C4 1.5,D4 .5,E4 4,F4 1,F4 1,F4 1.5,F4 .5,F4 1,E4 1,E4 1,E4 .5,E4 .5,';
-const SP = 'C4 .75,C4 .25,C4 1.5,D4 .5,E4 .75,E4 .25,E4 1.5,E4 .5,D4 .5,E4 .5,F4 1,B3 1,';
+const SP = 'C4 .75,C4 .25,C4 1,D4 1,E4 .75,E4 .25,E4 1.5,E4 .5,D4 .5,E4 .5,F4 1,B3 1,';
 const DN = 'A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,';
 const CHANTS = { // mélodies traditionnelles du domaine public (J. Pierpont 1857 ; air populaire allemand ; F. X. Gruber 1818)
   vent: { nom: 'Vive le vent', ico: () => ICO.cloche(NOTE[0].c), bpm: 126, mes: 4, mel: V1 + 'E4 1,D4 1,D4 1,E4 1,D4 2,G4 2,' + V1 + 'G4 1,G4 1,F4 1,D4 1,C4 4', acc: 'C C C C F C D G C C C C F C G C' },
-  sapin: { nom: 'Mon beau sapin', ico: () => sapinIco, bpm: 104, mes: 3, mel: 'R 2,G3 1,' + SP + 'D4 1,C4 1,G3 1,' + SP + 'D4 1,C4 1,R .5,G4 .5,G4 .5,E4 .5,A4 1.5,G4 .5,G4 .5,F4 .5,F4 1.5,F4 .5,F4 .5,D4 .5,G4 1.5,F4 .5,F4 .5,E4 .5,E4 1,G3 1,' + SP + 'D4 1,C4 2', acc: '- C C G C C C G C A D G C C C G C' },
+  sapin: { nom: 'Mon beau sapin', ico: () => sapinIco, bpm: 104, mes: 3, mel: 'R 2.5,G3 .5,' + SP + 'D4 1,C4 1,R .5,G3 .5,' + SP + 'D4 1,C4 1,R .5,G4 .5,G4 .5,E4 .5,A4 1.5,G4 .5,G4 .5,F4 .5,F4 1.5,F4 .5,F4 .5,D4 .5,G4 1.5,F4 .5,F4 .5,E4 .5,E4 1,R .5,G3 .5,' + SP + 'D4 1,C4 2', acc: '- C C G C C C G C A D G C C C G C' },
   nuit: { nom: 'Douce nuit', ico: () => luneIco, bpm: 96, mes: 3, mel: 'G4 1.5,A4 .5,G4 1,E4 3,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,B4 3,C5 2,C5 1,G4 3,' + DN + DN + 'D5 2,D5 1,F5 1.5,D5 .5,B4 1,C5 3,E5 3,C5 1,G4 1,E4 1,G4 1.5,F4 .5,D4 1,C4 3', acc: 'C C C C G G C C F F C C F F C C G G C C C G C' }
 };
 let player = null;
