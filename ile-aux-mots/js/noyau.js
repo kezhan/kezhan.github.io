@@ -317,6 +317,10 @@ function endSession(completed){
   record("sessions", G.id, sessionDoc(G));
   saveProfile(G.kid);
 }
+// a game played well (60 % of its stars) drops a card pack in the child's album of the science cards: ../cartes/paquet.js
+// does it when the site carries that game (alone, the island plays without it), and the end screen links to the album
+document.head.appendChild(document.createElement("script")).src = "../cartes/paquet.js";
+const cardPack = g => window.Paquet && g.total && g.stars >= g.total * 0.6 ? window.Paquet.donner(g.kid === "p4" ? "4" : "7") : "";
 const fmtTime = s => s < 60 ? `${s} s` : s < 3600 ? `${Math.round(s/60)} min` : `${Math.floor(s/3600)} h ${Math.round((s%3600)/60)} min`;
 let lastLaunch = null;
 function finish(){
@@ -330,6 +334,7 @@ function finish(){
   else if (g.levelDown) toast(tx("levelDown", g.levelDown));
   $("endSub").textContent = g.rounds.length ? tx("endSub", ok, g.rounds.length, g.stars) : `⭐ ${g.stars}`;
   document.querySelectorAll(".face").forEach(f => f.setAttribute("aria-pressed","false"));
+  const pack = cardPack(g); $("endPack").hidden = !pack; if (pack) $("endPack").href = pack;
   show("end");
   if (typeof fx !== "undefined") fx.trophy($("endEmoji"));
   sayT($("endTitle").textContent).then(() => sayT(tx("didYouLike")));

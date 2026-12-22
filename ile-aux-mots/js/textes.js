@@ -27,6 +27,7 @@ const UI = {
   soso:         {en:"It was OK", de:"Geht so", lb:"Et geet", zh:"还行"},
   notLiked:     {en:"Not really", de:"Nicht so", lb:"Net sou", zh:"不太喜欢"},
   again:        {en:"🔁 Again", de:"🔁 Nochmal", lb:"🔁 Nach eng Kéier", zh:"🔁 再玩一次"},
+  cardPack:     {en:"🎁 Cards", de:"🎁 Karten", lb:"🎁 Kaarten", zh:"🎁 卡片"},
   islands:      {en:"🏝️ Islands", de:"🏝️ Inseln", lb:"🏝️ Inselen", zh:"🏝️ 小岛"},
   thanksLove:   {en:"Yay! Thank you!", de:"Juhu! Danke!", lb:"Juhu! Merci!", zh:"耶！谢谢！"},
   thanks:       {en:"Thank you!", de:"Danke!", lb:"Merci!", zh:"谢谢！"},
