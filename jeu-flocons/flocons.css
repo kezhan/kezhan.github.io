@@ -1,0 +1,270 @@
+/* La fabrique de flocons : une nuit de neige, du papier blanc, de l'or. */
+:root {
+  --encre: #1d2340; --papier: #fff8ec; --or: #f6c85f; --or-fonce: #c9962e; --rouge: #d8443a; --vert: #2f9e6e;
+  --nuit: #0e1230; --glace: #bfe6ff; --corail: #ff6b81;
+  --barre: 68px; --marge: clamp(10px, 1.8vw, 22px);
+  font-family: "Baloo 2", "Space Grotesk", system-ui, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body { margin: 0; overflow: hidden; background: var(--nuit); color: #fff; font-weight: 600; touch-action: manipulation;
+  -webkit-user-select: none; user-select: none; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+canvas { display: block; }
+
+#decor, #neige, #fete { position: fixed; inset: 0; width: 100%; height: 100%; }
+#neige, #fete { pointer-events: none; }
+#fete { z-index: 30; }
+#etoiles circle { fill: #fff; animation: scintille 3.2s ease-in-out infinite; }
+@keyframes scintille { 50% { opacity: .25; } }
+.aurore { animation: aurore 16s ease-in-out infinite alternate; transform-origin: 50% 40%; opacity: .5; }
+.aurore.a2 { animation-duration: 23s; animation-direction: alternate-reverse; opacity: .38; }
+@keyframes aurore { from { transform: translateX(-40px) skewX(-6deg) scaleY(.9); } to { transform: translateX(50px) skewX(7deg) scaleY(1.15); } }
+.fumee circle { animation: fumee 5s ease-in-out infinite; }
+.fumee circle:nth-child(2) { animation-delay: -1.6s; } .fumee circle:nth-child(3) { animation-delay: -3.2s; }
+@keyframes fumee { from { transform: translate(0, 8px); opacity: 0; } 40% { opacity: 1; } to { transform: translate(14px, -22px); opacity: 0; } }
+.guirlande circle { animation: guirlande 1.8s steps(1) infinite; }
+.guirlande circle:nth-child(2n) { animation-delay: -.9s; }
+@keyframes guirlande { 50% { opacity: .35; } }
+
+#app { position: fixed; inset: 0; display: grid; grid-template-rows: var(--barre) 1fr;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0); }
+.barre { display: flex; align-items: center; gap: 12px; padding: 0 var(--marge); }
+#barre-centre { flex: 1; display: flex; align-items: center; justify-content: center; gap: 14px; min-width: 0; font-size: 22px; font-weight: 800;
+  text-shadow: 0 2px 8px rgba(9, 12, 40, .6); }
+.rond { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 52px; height: 52px; padding: 0 12px; border: 0; border-radius: 999px;
+  background: rgba(9, 12, 40, .62); color: #fff; text-decoration: none; font-weight: 800; font-size: 18px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .18); }
+.rond svg { width: 26px; height: 26px; }
+.rond:hover, .rond:focus-visible { background: rgba(9, 12, 40, .9); outline: 3px solid var(--or); outline-offset: 2px; }
+.rond.clair { background: #efe3cb; color: var(--encre); box-shadow: none; }
+.rond[aria-pressed="true"].clair { background: var(--rouge); color: #fff; }
+#lien-jeux { padding: 0 18px 0 10px; }
+.points { display: flex; gap: 7px; align-items: center; }
+.points i { width: 13px; height: 13px; border-radius: 50%; background: rgba(255, 255, 255, .25); }
+.points i.fait { background: var(--or); box-shadow: 0 0 10px rgba(246, 200, 95, .8); }
+.points i.ici { background: #fff; transform: scale(1.35); box-shadow: 0 0 0 3px rgba(255, 255, 255, .3); }
+
+main { position: relative; min-height: 0; }
+.ecran { position: absolute; inset: 0; padding: 4px var(--marge) var(--marge); animation: entre .45s cubic-bezier(.2, .9, .3, 1.1) both; }
+@keyframes entre { from { opacity: 0; transform: translateY(16px) scale(.985); } }
+.sans-texte .txt { display: none !important; }
+
+.verre { background: rgba(14, 19, 58, .86); border: 2px solid rgba(255, 255, 255, .15); border-radius: 30px;
+  box-shadow: 0 18px 50px rgba(5, 8, 30, .45), inset 0 1px 0 rgba(255, 255, 255, .12); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+.panneau { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 14px 16px 16px; }
+.panneau h2 { margin: 0 0 4px; font-size: clamp(19px, 2.3vw, 26px); font-weight: 800; line-height: 1.15; text-align: center; }
+.panneau h2 em { display: inline-block; margin-left: 8px; padding: 2px 12px; border-radius: 999px; background: var(--or); color: var(--encre); font-style: normal; font-size: .7em; vertical-align: middle; }
+.cadre { position: relative; flex: 1; min-height: 0; }
+.cadre > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.bouton { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 8px 22px; border: 0; border-radius: 22px;
+  background: var(--papier); color: var(--encre); font-size: 21px; font-weight: 800; line-height: 1.1;
+  box-shadow: 0 6px 0 #d3c19c, 0 14px 22px rgba(5, 8, 30, .35); transition: transform .12s, box-shadow .12s, filter .12s; }
+.bouton svg { width: 30px; height: 30px; flex: none; }
+.bouton:hover { filter: brightness(1.05); }
+.bouton:focus-visible, .age:focus-visible, .carte-atelier:focus-visible, .outil:focus-visible, .pli:focus-visible, .piece:focus-visible, .boule:focus-visible, .teinte:focus-visible
+  { outline: 4px solid #fff; outline-offset: 3px; }
+.bouton:active { transform: translateY(4px); box-shadow: 0 2px 0 #d3c19c, 0 6px 12px rgba(5, 8, 30, .35); }
+.bouton.or { background: linear-gradient(#ffe69a, var(--or)); box-shadow: 0 6px 0 var(--or-fonce), 0 14px 26px rgba(5, 8, 30, .4); }
+.bouton.or:active { box-shadow: 0 2px 0 var(--or-fonce), 0 6px 12px rgba(5, 8, 30, .35); }
+.bouton.petit { align-self: center; min-height: 48px; font-size: 17px; padding: 6px 16px; border-radius: 18px; }
+.bouton.petit svg { width: 24px; height: 24px; }
+.bouton[aria-pressed="true"] { background: var(--or); }
+.bouton.geant { min-height: 84px; font-size: 26px; border-radius: 28px; }
+.bouton.geant svg { width: 44px; height: 44px; }
+.bouton:disabled { opacity: .45; }
+.bouton.or.geant { animation: appel 2.4s ease-in-out infinite; }
+@keyframes appel { 50% { filter: brightness(1.12) drop-shadow(0 0 14px rgba(246, 200, 95, .7)); } }
+
+/* Accueil */
+.accueil { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: clamp(8px, 3vw, 40px); max-width: 1180px; margin: 0 auto; }
+.heros { position: relative; height: min(100%, 560px); }
+.heros canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.accueil-texte { text-shadow: 0 3px 18px rgba(9, 12, 40, .7); }
+.sur-titre { margin: 0 0 4px; color: var(--or); font-size: clamp(16px, 2vw, 22px); letter-spacing: .14em; text-transform: uppercase; }
+h1 { margin: 0; font-size: clamp(40px, 6.6vw, 82px); font-weight: 800; line-height: .92; }
+h1 span { color: var(--or); }
+.devise { margin: 12px 0 clamp(14px, 3vh, 30px); font-size: clamp(18px, 2.3vw, 26px); color: #dfe6ff; }
+.ages { display: flex; gap: clamp(12px, 2vw, 24px); }
+.age { position: relative; flex: 1; max-width: 250px; min-height: 150px; padding: 12px 14px 14px; border: 0; border-radius: 32px; background: var(--papier); color: var(--encre); text-align: center; text-shadow: none;
+  box-shadow: 0 8px 0 #d3c19c, 0 22px 34px rgba(5, 8, 30, .45); transition: transform .14s, box-shadow .14s; }
+.age:hover { transform: translateY(-3px) rotate(-1deg); }
+.age:active { transform: translateY(5px); box-shadow: 0 3px 0 #d3c19c, 0 8px 14px rgba(5, 8, 30, .4); }
+.age b { font-size: clamp(64px, 9vw, 96px); line-height: .8; color: var(--rouge); font-weight: 800; }
+.age span { margin-left: 6px; font-size: 26px; font-weight: 800; }
+.age i { display: block; margin-top: 8px; font-style: normal; font-size: 16px; line-height: 1.15; color: #5a5f7c; }
+.age-7 b { color: var(--vert); }
+
+/* L'atelier d'un âge */
+.hub { height: 100%; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.25fr); gap: var(--marge); max-width: 1180px; margin: 0 auto; }
+.hub-gauche { display: flex; flex-direction: column; gap: var(--marge); min-height: 0; }
+.carte-atelier { position: relative; flex: 1; min-height: 0; border: 0; border-radius: 34px; overflow: hidden; color: var(--encre); text-align: center; padding: 0;
+  background: radial-gradient(120% 90% at 50% 20%, #fffdf6, #ffeec4 70%, #f6c85f); box-shadow: 0 8px 0 var(--or-fonce), 0 24px 40px rgba(5, 8, 30, .45); transition: transform .14s, box-shadow .14s; }
+.carte-atelier:hover { transform: translateY(-3px); }
+.carte-atelier:active { transform: translateY(5px); box-shadow: 0 3px 0 var(--or-fonce), 0 8px 16px rgba(5, 8, 30, .4); }
+.carte-atelier canvas { position: absolute; inset: 0 0 26% 0; width: 100%; height: 74%; }
+.sans-texte .carte-atelier canvas { inset: 0; height: 100%; }
+.carte-atelier .txt { position: absolute; left: 0; right: 0; bottom: 10px; display: block; padding: 0 12px; }
+.carte-atelier b { display: block; font-size: clamp(24px, 3vw, 34px); font-weight: 800; line-height: 1; }
+.carte-atelier i { font-style: normal; font-size: 17px; color: #6a5a2e; }
+.ciseaux-deco { position: absolute; right: 9%; top: 9%; width: clamp(54px, 7vw, 86px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--rouge); color: #fff;
+  box-shadow: 0 5px 0 #9d2b24; animation: coupe 2.6s ease-in-out infinite; }
+.ciseaux-deco svg { width: 60%; height: 60%; }
+@keyframes coupe { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(10deg) scale(1.06); } }
+#hub-galerie { position: relative; justify-content: flex-start; min-height: 72px; }
+#hub-galerie canvas { width: 50px; height: 50px; flex: none; }
+#hub-galerie em { margin-left: auto; min-width: 40px; padding: 2px 10px; border-radius: 999px; background: var(--encre); color: #fff; font-style: normal; text-align: center; }
+.sans-texte #hub-galerie { justify-content: center; }
+.sans-texte #hub-galerie em { margin-left: 8px; }
+.hub-droite { display: flex; flex-direction: column; min-height: 0; padding: 14px 18px 18px; }
+.hub-droite h2 { margin: 0 0 6px; text-align: center; font-size: clamp(22px, 2.8vw, 30px); font-weight: 800; }
+.hub-ico { display: none; width: 64px; height: 64px; margin: 0 auto 6px; color: var(--or); }
+.hub-ico svg { width: 100%; height: 100%; }
+.sans-texte .hub-ico { display: block; }
+.chemin { flex: 1; min-height: 0; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 150px)); align-content: center; gap: clamp(10px, 2.4vw, 30px) clamp(8px, 1.4vw, 18px);
+  place-items: center; }
+.boule { position: relative; width: min(100%, 118px); max-height: 100%; aspect-ratio: 1; border: 0; border-radius: 50%; padding: 0; color: var(--encre); font-size: clamp(26px, 3.6vw, 44px); font-weight: 800;
+  background: radial-gradient(circle at 34% 28%, #fff, #e4ecff 55%, #b4c3f2); box-shadow: 0 6px 0 #8494cf, 0 14px 22px rgba(5, 8, 30, .4); transition: transform .14s; }
+.boule:hover { transform: translateY(-3px) scale(1.04); }
+.boule:active { transform: translateY(4px); }
+.boule canvas { position: absolute; inset: 8%; width: 84%; height: 84%; }
+.boule.fait { background: radial-gradient(circle at 34% 28%, #33408f, #1b2366 60%, #121848); box-shadow: 0 6px 0 #0a0e33, 0 0 0 4px var(--or), 0 14px 22px rgba(5, 8, 30, .4); color: transparent; }
+.boule.fait::after { content: ""; position: absolute; right: -4%; top: -4%; width: 34%; height: 34%; border-radius: 50%; background: var(--or) center / 70% no-repeat
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5' fill='none' stroke='%231d2340' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.boule.prochain { animation: rebond 1.5s ease-in-out infinite; box-shadow: 0 6px 0 #8494cf, 0 0 0 5px var(--or), 0 0 30px rgba(246, 200, 95, .8); }
+@keyframes rebond { 50% { transform: translateY(-9px); } }
+.boule.plus-tard { opacity: .78; }
+
+/* Les défis (7 ans) */
+.defi { height: 100%; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--marge); max-width: 1240px; margin: 0 auto; }
+#defi-modele { animation: flotte 5s ease-in-out infinite; }
+@keyframes flotte { 50% { transform: translateY(-6px) rotate(1.2deg); } }
+.choix { position: absolute; inset: 0; display: grid; gap: 12px; grid-template-columns: repeat(var(--col, 2), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); padding: 6px 2px 2px; }
+.pliage { position: relative; min-width: 0; min-height: 0; border: 0; border-radius: 26px; padding: 0; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .2), 0 6px 0 rgba(5, 8, 30, .45);
+  transition: transform .14s, background .14s; animation: entre .5s both; }
+.pliage:nth-child(3):last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
+.pliage:nth-child(2) { animation-delay: .07s; } .pliage:nth-child(3) { animation-delay: .14s; } .pliage:nth-child(4) { animation-delay: .21s; }
+.pliage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pliage:hover, .pliage:focus-visible { background: rgba(255, 255, 255, .2); transform: translateY(-3px); outline: 3px solid var(--or); }
+.pliage:active { transform: translateY(3px); }
+.pliage:disabled { opacity: .36; transform: none; outline: 0; cursor: default; }
+.pliage:disabled::after { content: ""; position: absolute; right: 10px; top: 10px; width: 16px; height: 16px; border-radius: 50%; background: var(--corail); }
+.suite { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; min-height: 68px; padding-top: 8px; }
+.suite p { margin: 0; flex: 1 1 220px; font-size: clamp(16px, 1.9vw, 21px); line-height: 1.2; text-align: center; }
+.suite p:empty { display: none; }
+.suite p.bravo { color: var(--or); font-size: clamp(22px, 2.6vw, 30px); font-weight: 800; }
+
+/* Les miroirs (4 ans) */
+.miroir { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) clamp(150px, 26vw, 330px); gap: var(--marge); max-width: 1180px; margin: 0 auto; }
+.miroir-cote { display: flex; flex-direction: column; gap: var(--marge); min-height: 0; justify-content: center; }
+.pieces { display: grid; gap: clamp(10px, 1.6vw, 18px); grid-template-columns: repeat(var(--col, 1), minmax(0, 1fr)); justify-items: center; min-height: 0; }
+.piece { position: relative; width: min(100%, var(--cote, 168px)); aspect-ratio: 1; border: 0; border-radius: 30px; padding: 0; background: var(--papier);
+  box-shadow: 0 7px 0 #d3c19c, 0 16px 26px rgba(5, 8, 30, .4); transition: transform .14s, opacity .3s; animation: entre .5s both; }
+.piece:nth-child(2) { animation-delay: .08s; } .piece:nth-child(3) { animation-delay: .16s; } .piece:nth-child(4) { animation-delay: .24s; }
+.piece canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.piece:hover { transform: translateY(-3px) rotate(-2deg); }
+.piece:active { transform: translateY(5px); }
+.piece:disabled { opacity: .3; transform: scale(.86); cursor: default; }
+.piece.choisie { outline: 5px solid var(--or); outline-offset: 3px; }
+.miroir.attend .piece { pointer-events: none; }
+
+/* L'atelier libre */
+.atelier { height: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) clamp(150px, 19vw, 220px); gap: var(--marge); max-width: 1240px; margin: 0 auto; }
+.outils { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-content: center; }
+.outils { --o: clamp(58px, 7.4vw, 78px); }
+.outil { width: var(--o); height: var(--o); border: 0; border-radius: 22px; padding: 0; display: grid; place-items: center; background: var(--papier); color: var(--encre);
+  box-shadow: 0 5px 0 #d3c19c, 0 10px 18px rgba(5, 8, 30, .35); transition: transform .12s; }
+.outil svg { width: 62%; height: 62%; }
+.outil[aria-pressed="true"] { background: var(--or); box-shadow: 0 5px 0 var(--or-fonce), 0 0 0 4px #fff, 0 10px 18px rgba(5, 8, 30, .35); transform: translateY(-3px); }
+.outil:active { transform: translateY(3px); }
+.outil.o-ciseaux { grid-column: 1 / -1; width: 100%; color: var(--rouge); }
+.outil.o-ciseaux svg { width: 46%; height: 84%; }
+.atelier-centre { padding: 8px; }
+#atelier-scene { touch-action: none; cursor: crosshair; }
+.reglages { display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+.groupe { display: flex; flex-direction: column; gap: 12px; }
+.axes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.pli { position: relative; min-height: 54px; border: 0; border-radius: 18px; padding: 0; background: rgba(9, 12, 40, .6); color: #fff; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .2); }
+.pli svg { width: 100%; height: 100%; max-height: 54px; display: block; }
+.pli[aria-pressed="true"] { background: var(--papier); color: var(--encre); box-shadow: 0 0 0 3px var(--or); }
+.teintes { display: flex; justify-content: space-between; gap: 6px; }
+.teinte { flex: 1; aspect-ratio: 1; max-width: 46px; border: 3px solid rgba(255, 255, 255, .35); border-radius: 50%; padding: 0; }
+.teinte[aria-pressed="true"] { border-color: var(--or); box-shadow: 0 0 0 3px var(--or); transform: scale(1.1); }
+
+/* La galerie */
+.voile { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(6, 9, 30, .62); animation: voile .25s both; }
+@keyframes voile { from { opacity: 0; } }
+.feuille { width: min(860px, 100%); max-height: 100%; display: flex; flex-direction: column; padding: 16px 18px 18px; border-radius: 30px; background: var(--papier); color: var(--encre); box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
+.feuille-tete { display: flex; align-items: center; gap: 10px; }
+.feuille-tete h2 { flex: 1; margin: 0; font-size: 30px; font-weight: 800; }
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; overflow-y: auto; padding: 12px 4px 4px; -webkit-overflow-scrolling: touch; }
+.case { position: relative; aspect-ratio: 1; border-radius: 22px; background: radial-gradient(circle at 50% 30%, #2c3a94, #131a52); }
+.case canvas { position: absolute; inset: 6%; width: 88%; height: 88%; }
+.case button { position: absolute; right: -4px; top: -4px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--rouge); color: #fff; display: none; place-items: center; box-shadow: 0 3px 0 #9d2b24; }
+.case button svg { width: 22px; height: 22px; }
+.grille.tri .case button { display: grid; }
+.vide { margin: 22px 8px; font-size: 20px; text-align: center; color: #5a5f7c; }
+
+.envol { position: fixed; z-index: 25; pointer-events: none; transition: transform 1.1s cubic-bezier(.5, -.2, .6, 1), opacity 1.1s ease-in; }
+
+/* Tablette basse (1024 x 600) */
+@media (max-height: 640px) {
+  :root { --barre: 58px; }
+  .rond { height: 46px; min-width: 46px; }
+  .age { min-height: 124px; }
+  .bouton.geant { min-height: 70px; }
+  .panneau { padding: 10px 12px 12px; }
+  .suite { min-height: 60px; padding-top: 6px; }
+  .bouton { min-height: 52px; }
+}
+/* Téléphone ou tablette debout */
+@media (max-aspect-ratio: 1/1) {
+  .accueil { grid-template-columns: 1fr; grid-template-rows: minmax(0, .8fr) auto; text-align: center; gap: 4px; }
+  .heros { height: 100%; }
+  .ages { justify-content: center; }
+  .hub { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .defi { grid-template-columns: 1fr; grid-template-rows: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .miroir { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  .miroir-cote { flex-direction: row; align-items: center; }
+  .pieces { flex: 1; grid-template-columns: repeat(var(--nb, 2), minmax(0, 1fr)); }
+  .piece { width: min(100%, 120px); }
+  .miroir-cote .geant { min-height: 70px; }
+  .atelier { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto auto; }
+  .atelier-centre { order: -1; }
+  .outils { grid-template-columns: repeat(6, auto); justify-content: center; }
+  .outils { --o: clamp(42px, 12vw, 64px); }
+  .outil.o-ciseaux { grid-column: auto; width: var(--o); }
+  .outil.o-ciseaux svg { width: 62%; height: 62%; }
+  .groupe { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; }
+  .axes { grid-template-columns: repeat(4, 50px); }
+  .teintes { gap: 8px; } .teinte { width: 36px; flex: none; }
+  .groupe .bouton { min-height: 56px; }
+  .bouton.geant { min-height: 64px; font-size: 22px; }
+  .bouton.geant svg { width: 34px; height: 34px; }
+}
+@media (max-width: 560px) {
+  .bouton { font-size: 18px; padding: 6px 14px; }
+  .age i { font-size: 14px; } .age span { font-size: 20px; }
+  .chemin { gap: 6px; }
+  #lien-jeux span { display: none; } #lien-jeux { padding: 0 12px; }
+}
+/* Téléphone couché */
+@media (max-height: 460px) {
+  :root { --barre: 50px; --marge: 8px; }
+  .rond { height: 40px; min-width: 40px; }
+  h1 { font-size: clamp(30px, 6vw, 52px); }
+  .devise { margin: 4px 0 8px; font-size: 16px; }
+  .age { min-height: 96px; padding: 8px; border-radius: 24px; } .age b { font-size: 50px; } .age i { display: none; }
+  .bouton { min-height: 44px; font-size: 17px; } .bouton.geant { min-height: 56px; font-size: 20px; } .bouton.geant svg { width: 30px; height: 30px; }
+  .panneau { padding: 6px 8px 8px; border-radius: 20px; } .panneau h2 { font-size: 17px; }
+  .bouton.petit { min-height: 38px; font-size: 15px; }
+  .groupe { gap: 7px; } .pli { min-height: 40px; } .pli svg { max-height: 40px; }
+  .outils { --o: 48px; gap: 6px; } .outil { border-radius: 16px; }
+  .carte-atelier i { display: none; } .suite { min-height: 48px; padding-top: 4px; }
+  #hub-galerie { min-height: 52px; } #hub-galerie canvas { width: 36px; height: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
