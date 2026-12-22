@@ -1,0 +1,201 @@
+:root { --encre: #1d2340; --papier: #fff8ec; --or: #f6c85f; --vert: #13796a; --rouge: #c0392b; --fond: #e9eefc; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+html { background: var(--fond); }
+body { margin: 0; display: flex; flex-direction: column; color: var(--encre); font-family: "Baloo 2", system-ui, sans-serif; overflow: hidden; }
+button, a { touch-action: manipulation; font-family: inherit; color: inherit; }
+button { cursor: pointer; }
+a:focus-visible, button:focus-visible { outline: 4px solid var(--or); outline-offset: 2px; }
+p { margin: 0; }
+
+/* la barre du haut, la même partout : retour, titre, les quatre pages, l'âge */
+.barre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px 8px; }
+.barre h1 { margin: 0; font-size: 24px; line-height: 1.1; white-space: nowrap; }
+.retour { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; border-radius: 999px; background: #fff; text-decoration: none; font-size: 24px; font-weight: 800; }
+.barre nav { display: flex; flex: 1; gap: 6px; }
+.barre nav a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 999px; background: #fff; text-decoration: none; font-size: 19px; font-weight: 800; }
+.barre nav a[aria-current] { background: var(--encre); color: #fff; }
+.ages { display: flex; padding: 4px; border-radius: 999px; background: #fff; }
+.ages button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; font-size: 17px; font-weight: 800; }
+.ages button[aria-pressed="true"] { background: var(--or); }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4px 14px 12px; }
+.gros { min-height: 56px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--encre); color: #fff; font-size: 21px; font-weight: 800; }
+.gros.or { background: var(--or); color: var(--encre); }
+
+/* une carte : tout se mesure à sa largeur (cqw), elle se dessine pareil en vignette et en grand */
+.carte { container-type: inline-size; aspect-ratio: 5 / 7; width: 100%; margin: 0; --c1: #7b8794; --c2: #52606d; }
+.carte .face { display: flex; flex-direction: column; height: 100%; padding: 3.5cqw; border-radius: 6cqw; background: linear-gradient(160deg, var(--c1), var(--c2)); color: var(--encre);
+  box-shadow: 0 1.5cqw 4cqw rgba(29, 35, 64, .28); overflow: hidden; position: relative; }
+.carte header { display: flex; align-items: center; min-height: 12cqw; padding: 0 2cqw 1cqw; }
+.carte .nom { font-size: 8cqw; line-height: 1; color: #fff; text-shadow: 0 .4cqw .8cqw rgba(0, 0, 0, .45); }
+.carte.long .nom { font-size: 6.6cqw; }
+.carte .image { position: relative; aspect-ratio: 93 / 74; border-radius: 3.5cqw; overflow: hidden; background: #0e1230; border: .8cqw solid rgba(255, 255, 255, .85); flex: none; }
+.carte .image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.carte .pv { position: absolute; left: 2cqw; bottom: 2cqw; padding: .5cqw 3cqw; border-radius: 99cqw; background: var(--rouge); color: #fff; font-size: 7cqw; font-weight: 800; line-height: 1.25; }
+.carte .pv small { font-size: 4.4cqw; }
+.carte .type, .carte .stat, .carte .attaque { margin-top: 1.6cqw; padding: 0 2.5cqw; border-radius: 2.5cqw; line-height: 1.15; }
+.carte .type { align-self: flex-start; margin-left: 1cqw; padding: .6cqw 3cqw; border-radius: 99cqw; background: rgba(255, 255, 255, .88); font-size: 4.6cqw; font-weight: 800; }
+.carte .stat { flex: 1; display: flex; align-items: center; background: var(--papier); font-size: 5.6cqw; font-weight: 800; }
+.carte .stat.effet { font-size: 6.6cqw; justify-content: center; text-align: center; }
+.carte .attaque { padding: 1.4cqw 2.5cqw; background: var(--encre); color: #fff; font-size: 5.6cqw; font-weight: 800; }
+.carte footer { display: flex; justify-content: space-between; align-items: center; padding: 1cqw 2cqw 0; color: rgba(255, 255, 255, .92); font-size: 4.4cqw; font-weight: 800; }
+.carte .etoiles { color: var(--or); font-size: 5.6cqw; letter-spacing: .4cqw; }
+.carte .etoiles i { font-style: normal; color: rgba(255, 255, 255, .35); }
+.carte.r-rare .face { box-shadow: 0 0 0 1cqw #dfe6ee inset, 0 1.5cqw 4cqw rgba(29, 35, 64, .28); }
+.carte.r-legendaire .face { box-shadow: 0 0 0 1.2cqw var(--or) inset, 0 1.5cqw 5cqw rgba(246, 200, 95, .7); }
+.carte.r-legendaire .image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%); background-size: 250% 100%; animation: reflet 3.2s linear infinite; pointer-events: none; }
+@keyframes reflet { from { background-position: 120% 0; } to { background-position: -130% 0; } }
+.carte.cachee .face { background: linear-gradient(160deg, #a9b4d6, #7f8bb4); }
+.carte.cachee .image img { filter: blur(3.5cqw) grayscale(1) brightness(.7); transform: scale(1.2); }
+.carte.cachee .image { background: #5b6690; }
+.carte.cachee .image::before { content: "?"; position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 38cqw; font-weight: 800; line-height: 1; text-shadow: 0 1cqw 3cqw rgba(0, 0, 0, .5); }
+.carte .mystere { flex: 1; display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, .92); font-size: 7cqw; font-weight: 800; line-height: 1; }
+.carte.dos .face { align-items: center; justify-content: center; background: repeating-linear-gradient(45deg, #2a3162 0 6cqw, #1d2340 6cqw 12cqw); box-shadow: 0 0 0 2.5cqw var(--or) inset, 0 1.5cqw 4cqw rgba(29, 35, 64, .28); }
+.carte.dos span { display: flex; align-items: center; justify-content: center; width: 46cqw; height: 46cqw; border-radius: 50%; background: var(--or); font-size: 30cqw; font-weight: 800; }
+.carte.retournee { animation: retourne .55s ease-out; }
+@keyframes retourne { from { transform: rotateY(90deg) scale(.9); } to { transform: none; } }
+.f-feu { --c1: #f2784b; --c2: #c0392b; } .f-eau { --c1: #4aa3df; --c2: #1f5fa8; } .f-terre { --c1: #b08968; --c2: #7f5539; } .f-air { --c1: #7fc8f8; --c2: #3a86c8; }
+.f-electrique { --c1: #f7d046; --c2: #d99a06; } .f-cosmos { --c1: #6c5ce7; --c2: #2d2a6e; } .f-vivant { --c1: #58b368; --c2: #2d7d46; } .f-prehistoire { --c1: #c49a4a; --c2: #7d5a1e; }
+.f-tenebres { --c1: #5c5470; --c2: #2a2438; } .f-psy { --c1: #c77dff; --c2: #7b2cbf; } .f-corps { --c1: #f08fb0; --c2: #c2456e; } .f-savants { --c1: #3fa7a3; --c2: #1d6f78; }
+.f-histoire { --c1: #d9a441; --c2: #9c6b12; } .f-maths { --c1: #2ec4b6; --c2: #13796a; } .f-cuisine { --c1: #f4a259; --c2: #c96a12; } .f-joie { --c1: #ff9ebb; --c2: #e0527f; }
+.f-noel { --c1: #4f9d69; --c2: #a52a2a; } .f-invisible { --c1: #a8bcc8; --c2: #6c8291; }
+
+/* l'album : un classeur, une page de cartes à la fois */
+.outils { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.outils .sortes { display: flex; gap: 6px; flex: 1; }
+.outils .sortes button, .tourne button { min-height: 46px; padding: 0 16px; border: 3px solid transparent; border-radius: 16px; background: #fff; font-size: 18px; font-weight: 800; }
+.outils .sortes button[aria-pressed="true"] { background: var(--or); border-color: var(--encre); }
+.tourne { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
+.outils .imprime { display: flex; align-items: center; justify-content: center; min-width: 46px; min-height: 46px; border-radius: 16px; background: #fff; font-size: 20px; text-decoration: none; }
+.tourne button { min-width: 52px; font-size: 24px; }
+.tourne button:disabled { opacity: .35; }
+.classeur { flex: 1; min-height: 0; display: grid; gap: 10px; justify-content: center; align-content: center; }
+.classeur .carte { cursor: pointer; }
+.a-ouvrir { animation: bat 1.2s ease-in-out infinite; }
+@keyframes bat { 50% { transform: scale(1.06); } }
+
+/* la fiche d'une carte, l'ouverture d'un paquet : par-dessus la page */
+.fiche, .paquet { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 4vw; padding: 16px; background: rgba(20, 24, 50, .86); }
+.fiche .grande, .paquet .scene { width: min(42vw, 58vh); flex: none; }
+.fiche .savoir { max-width: 440px; padding: 22px; border-radius: 24px; background: var(--papier); font-size: 21px; line-height: 1.3; }
+.fiche .savoir h2 { margin: 0 0 6px; font-size: 26px; line-height: 1.1; }
+.fiche .savoir .boutons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.fiche .savoir a.source { font-size: 15px; }
+.rond { min-width: 56px; min-height: 56px; border: 0; border-radius: 50%; background: var(--or); font-size: 26px; }
+.paquet { flex-direction: column; gap: 12px; color: #fff; text-align: center; }
+.paquet .titre { font-size: 24px; font-weight: 800; }
+.paquet .dit { min-height: 30px; font-size: 22px; font-weight: 800; color: var(--or); }
+.paquet .scene { width: min(60vw, 46vh); cursor: pointer; }
+.paquet .gros { background: var(--or); color: var(--encre); }
+
+/* le défi : une question, trois réponses */
+.jeu { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+.points { display: flex; gap: 8px; }
+.points i { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid var(--encre); }
+.points i.juste { background: var(--vert); } .points i.faux { background: var(--rouge); } .points i.ici { background: var(--or); }
+.enonce { display: flex; align-items: center; gap: 12px; max-width: 900px; font-size: clamp(22px, 3.2vw, 34px); font-weight: 800; line-height: 1.15; }
+.indice { padding: 6px 20px; border-radius: 16px; background: var(--papier); font-size: clamp(20px, 2.8vw, 30px); font-weight: 800; }
+.choix { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; width: 100%; }
+.choix button { min-height: 68px; min-width: 200px; max-width: 420px; padding: 8px 22px; border: 4px solid transparent; border-radius: 22px; background: #fff; font-size: clamp(19px, 2.4vw, 26px); font-weight: 800; line-height: 1.15; }
+.choix button.image { width: min(26vw, 34vh); min-width: 0; padding: 8px; }
+body[data-age="4"] .choix button.image { width: min(28vw, 44vh); }
+.choix button.juste { border-color: var(--vert); background: #d9f3ea; }
+.choix button.faux { border-color: var(--rouge); background: #f9dfdb; opacity: .75; }
+.choix button:disabled { cursor: default; }
+.apres { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 64px; max-width: 900px; font-size: clamp(18px, 2.2vw, 23px); line-height: 1.25; }
+.apres b { color: var(--vert); } .apres b.non { color: var(--rouge); }
+.fin { display: flex; flex-direction: column; align-items: center; gap: 14px; font-size: 24px; font-weight: 800; }
+.fin .grand { font-size: clamp(34px, 6vw, 60px); line-height: 1; }
+
+/* le duel : la carte du robot, la mienne, ma main */
+.tapis { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vw, 40px); width: 100%; min-height: 0; }
+.camp { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.camp .qui { font-size: 20px; font-weight: 800; }
+.camp .place { width: min(24vw, 36vh); border: 5px solid transparent; border-radius: 22px; background: none; padding: 0; }
+.camp .place.choisir { border-color: var(--or); animation: bat 1.2s ease-in-out infinite; }
+.camp .total { min-width: 150px; padding: 2px 18px; border-radius: 16px; background: var(--encre); color: #fff; font-size: clamp(24px, 3.6vw, 38px); font-weight: 800; line-height: 1.2; }
+.camp .total.change { animation: bat .5s ease-in-out 2; background: var(--vert); }
+.milieu { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 26px; font-weight: 800; }
+.score { padding: 4px 16px; border-radius: 16px; background: #fff; font-size: 24px; white-space: nowrap; }
+.main { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.main button { min-height: 60px; padding: 6px 18px; border: 3px solid var(--encre); border-radius: 18px; background: #fff; font-size: 18px; font-weight: 800; line-height: 1.1; }
+.main button small { display: block; font-size: 15px; font-weight: 600; }
+.main button.attaque { background: var(--encre); color: #fff; }
+.question { position: fixed; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 16px; background: rgba(233, 238, 252, .96); text-align: center; }
+.question .calcul { font-size: clamp(34px, 6vw, 60px); font-weight: 800; line-height: 1.1; }
+
+/* les paires : des tuiles à retourner */
+.grille { display: grid; gap: 10px; justify-content: center; align-content: center; flex: 1; min-height: 0; width: 100%; }
+.tuile { padding: 0; border: 4px solid var(--or); border-radius: 16px; background: repeating-linear-gradient(45deg, #2a3162 0 10px, #1d2340 10px 20px); overflow: hidden; font-weight: 800; }
+.tuile img { display: block; width: 100%; height: 100%; object-fit: cover; visibility: hidden; }
+.tuile span { display: none; align-items: center; justify-content: center; height: 100%; padding: 6px; font-size: clamp(14px, 1.9vw, 21px); line-height: 1.1; }
+.tuile.vue, .tuile.trouvee { background: var(--papier); border-color: var(--encre); }
+.tuile.vue img, .tuile.trouvee img { visibility: visible; }
+.tuile.vue span, .tuile.trouvee span { display: flex; }
+.tuile.trouvee { border-color: var(--vert); opacity: .8; }
+.bandeau { min-height: 58px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: clamp(17px, 2.1vw, 22px); line-height: 1.2; }
+
+@media (max-width: 900px) {
+  .barre h1 { font-size: 21px; }
+  .barre nav a { padding: 0 13px; }
+}
+@media (max-width: 700px) {
+  .barre { gap: 8px; padding: 10px 10px 8px; }
+  .barre h1 { font-size: 18px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .ages button { padding: 0 10px; font-size: 15px; }
+  .barre nav { order: 3; flex-basis: 100%; }
+  .barre nav a { flex: 1; justify-content: center; padding: 0 8px; font-size: 17px; }
+  .fiche { flex-direction: column; overflow: auto; }
+  .fiche .grande { width: min(62vw, 40vh); }
+  .fiche .savoir { font-size: 18px; padding: 16px; }
+  .choix { gap: 8px; }
+  .choix button { min-width: 0; width: 100%; }
+  .choix button.image, body[data-age="4"] .choix button.image { width: calc((100% - 16px) / 3); padding: 5px; }
+  .apres { flex-direction: column; gap: 8px; }
+  .outils { flex-wrap: wrap; gap: 8px; }
+  .outils .sortes { flex-basis: 100%; }
+  .outils .sortes button { flex: 1; padding: 0 8px; font-size: 16px; }
+  .outils .tourne { margin-left: auto; }
+  .outils:has(.ouvrir:not([hidden])) .compte { display: none; }
+}
+
+/* une vignette de réponse : l'illustration, le nom, parfois les PV */
+.choix button.image img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
+.choix button.image b { display: block; margin-top: 4px; font-size: clamp(15px, 1.9vw, 21px); line-height: 1.1; }
+.choix button.image small { display: inline-block; margin-top: 2px; padding: 0 12px; border-radius: 99px; background: var(--rouge); color: #fff; font-size: clamp(15px, 1.9vw, 21px); }
+.compte { font-size: 17px; font-weight: 800; white-space: nowrap; }
+/* tenu debout (tablette ou téléphone) : le score passe au-dessus, les deux cartes prennent la largeur */
+@media (orientation: portrait) {
+  .tapis { flex-wrap: wrap; }
+  .milieu { order: -1; flex-basis: 100%; flex-direction: row; justify-content: center; }
+  .camp .place { width: min(40vw, 34vh); }
+}
+
+/* les planches à imprimer : neuf cartes de 63 x 88 mm par feuille A4, des traits fins pour découper */
+body.imprimer { display: block; overflow: auto; }
+body.imprimer main { display: block; }
+.planches { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.planche { display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; width: min(197mm, 100%); padding: 2%; border-radius: 10px; background: #fff; }
+.planche .carte { width: auto; aspect-ratio: 63 / 88; padding: 1.6cqw; outline: 1px dashed #9aa3bd; outline-offset: -.5px; }
+.planche .carte .face { box-shadow: none; border-radius: 3mm; }
+.planche .carte.r-rare .face { box-shadow: 0 0 0 1cqw #dfe6ee inset; }
+.planche .carte.r-legendaire .face { box-shadow: 0 0 0 1.2cqw var(--or) inset; }
+.planche .carte .image::after { display: none; }
+.planche .etoiles { visibility: hidden; }
+.carte.regles { --c1: #2a3162; --c2: #1d2340; }
+.carte .etapes { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; margin: 2cqw 0 0; padding: 2cqw 3.5cqw; border-radius: 2.5cqw; background: var(--papier); list-style: none; counter-reset: etape; font-size: 5.6cqw; font-weight: 700; line-height: 1.2; }
+.carte .etapes li { counter-increment: etape; position: relative; padding-left: 11cqw; }
+.carte .etapes li::before { content: counter(etape); position: absolute; left: 0; top: 0; width: 8.4cqw; height: 8.4cqw; border-radius: 50%; background: var(--or); font-size: 6cqw; font-weight: 800; line-height: 8.4cqw; text-align: center; }
+.carte .etapes b { display: block; font-size: 6.4cqw; font-weight: 800; }
+@media print {
+  @page { size: A4 portrait; margin: 14mm 10mm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body.imprimer { height: auto; background: #fff; }
+  .barre, .outils { display: none !important; }
+  body.imprimer main { padding: 0; }
+  .planches { display: block; }
+  .planche { grid-template-columns: repeat(3, 63mm); grid-auto-rows: 88mm; justify-content: center; width: auto; padding: 0; border-radius: 0; break-after: page; break-inside: avoid; }
+  .planche .carte { width: 63mm; height: 88mm; aspect-ratio: auto; padding: 1mm; outline: .2mm dashed #9aa3bd; outline-offset: -.1mm; }
+  .planche:last-child { break-after: auto; }
+}
