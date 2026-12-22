@@ -57,9 +57,6 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
 .guide { display: flex; align-items: center; gap: 18px; min-height: 60px; margin-bottom: 8px; padding: 4px 8px 4px 20px; border-radius: 16px; background: #fff3cf; }
 .guide p { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.2; }
 .consigne b { font-size: 32px; font-weight: 800; }
-.battue { display: flex; gap: 6px; }
-.battue i { width: 20px; height: 20px; border: 3px solid #b3265e; border-radius: 50%; }
-.battue i.plein { background: #b3265e; }
 .entendu { flex: 1; color: #a03c00; }
 .entendu.bien { color: var(--vert); }
 @media (max-width: 600px) { .guide { flex-wrap: wrap; gap: 4px 14px; } .entendu { order: 1; flex: 0 0 100%; min-height: 24px; } .passer { margin-left: auto; } }
@@ -73,10 +70,6 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
 .nom.faite { stroke: #a9ebc0; stroke-width: 1.6px; }
 .nom.aidee { stroke: #ffcf9e; stroke-width: 1.6px; }
 .nom.prete { stroke: #ffeeb0; stroke-width: 1.6px; }
-.balle { position: absolute; z-index: 1; width: 26px; height: 26px; margin: -28px 0 0 -13px; border-radius: 50%; background: #e8336d; box-shadow: inset -4px -4px 0 rgba(0, 0, 0, .15); pointer-events: none; }
-.balle.attend { animation: attend .35s ease-out infinite alternate; }
-@keyframes attend { to { transform: translateY(-8px); } }
-.decompte { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; font-size: 200px; font-weight: 800; line-height: 1; color: #b3265e; pointer-events: none; }
 .tete.faite { animation: pose .3s ease-out; }
 .non { animation: non .4s linear; }
 @keyframes saute { from { transform: scale(1); } to { transform: scale(1.4); } }
@@ -90,6 +83,118 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
 .bravo i:nth-child(2) { animation-delay: .25s; } .bravo i:nth-child(3) { animation-delay: .5s; }
 .bravo .vide { color: #dfe3ef; }
 @keyframes etoile { from { transform: scale(0) rotate(-90deg); } }
+
+/* « En rythme » : pendant la partie, il ne reste que le bouton d'arrêt, la partition et le sapin */
+.en-jeu .niveaux, .en-jeu .lancer .ecouter, .en-jeu .lancer .a_toi, .en-jeu .tourner { display: none; }
+.en-jeu .page { position: relative; z-index: 1; }
+.en-jeu .page text[font-size^="3.111"]:not(.nom), .en-jeu .medailles { visibility: hidden; } /* le titre est déjà dans les commandes ; la boule prend sa place */
+.en_rythme { position: relative; }
+.lancer .medailles { position: absolute; top: 4px; right: 10px; color: #ffd84d; font-size: 18px; line-height: 1; }
+.lancer .medailles[hidden] { display: none; }
+.jauge, .serie, .battue { display: none; }
+
+/* le bandeau : la note à jouer, les temps à tenir, puis l'aiguille entre le lièvre (trop tôt) et la tortue (trop tard) */
+.en-jeu .guide.partie { display: grid; grid-template: "note battue jauge serie passer" auto "note battue mot serie passer" 20px / auto auto 1fr 76px auto; gap: 0 16px; padding: 6px 8px; min-height: 76px; }
+.en-jeu .partie .consigne { grid-area: note; font-size: 0; }
+.en-jeu .partie .consigne b { display: block; min-width: 76px; padding: 4px 12px; border: 4px solid var(--note); border-radius: 16px; background: #fff; color: var(--note); font-size: 30px; line-height: 1.2; text-align: center; white-space: nowrap; }
+.en-jeu .partie .battue { grid-area: battue; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 104px; }
+.battue i { width: 20px; height: 20px; border: 3px solid #b3265e; border-radius: 50%; }
+.battue i.plein { background: #f6b21a; border-color: #b3265e; }
+.en-jeu .partie .entendu { grid-area: mot; font-size: 16px; line-height: 20px; text-align: center; white-space: nowrap; }
+.en-jeu .passer { grid-area: passer; width: 48px; padding: 0; font-size: 0; }
+.en-jeu .passer::before { content: "⏭"; font-size: 24px; }
+.partie .jauge { grid-area: jauge; position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 340px; height: 40px; margin: 0 auto; padding: 0 8px; border-radius: 999px; background: linear-gradient(90deg, #ffd3b0, #ffe9c9 36%, #b9ecc8 37% 63%, #ffe9c9 64%, #ffd3b0); font-size: 26px; line-height: 1; }
+.jauge .zone { opacity: .8; }
+.jauge b { position: absolute; top: -3px; width: 12px; height: 46px; margin-left: -6px; border: 3px solid #fff; border-radius: 8px; background: var(--orange); box-shadow: 0 2px 5px rgba(29, 35, 64, .4); animation: plante .35s cubic-bezier(.2, 1.8, .4, 1); }
+.jauge b.pile { background: var(--vert); }
+.partie .serie { grid-area: serie; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 26px; line-height: 1; }
+.serie b { min-width: 30px; font-size: 32px; }
+.serie span { transform-origin: 50% 0; animation: tinte .5s ease-out; }
+.serie.grande b { color: #b3265e; animation: grandit .6s; }
+@keyframes plante { from { transform: translateY(-16px) scale(1.4); } }
+@keyframes tinte { 25% { transform: rotate(24deg); } 60% { transform: rotate(-16deg); } }
+@keyframes grandit { 40% { transform: scale(1.7); } }
+
+/* la boule de Noël vole au-dessus des doigtés ; la colonne de la note à jouer est derrière la partition */
+.balle { --taille: 26px; position: absolute; z-index: 3; width: var(--taille); height: var(--taille); margin: calc(var(--taille) / -2) 0 0 calc(var(--taille) / -2); border-radius: 50%; background: radial-gradient(circle at 32% 28%, #ff9db8 0 9%, #e8336d 32%, #b3124a); color: #fff;
+  font-size: calc(var(--taille) * .72); font-weight: 800; line-height: var(--taille); text-align: center; pointer-events: none; }
+.balle::before { content: ""; position: absolute; left: 36%; top: -13%; width: 28%; height: 17%; border-radius: 3px 3px 0 0; background: #d99a12; }
+.balle.doree { background: radial-gradient(circle at 32% 28%, #fff7d1 0 9%, #f8c22e 36%, #c88400); box-shadow: 0 0 0 3px rgba(248, 194, 46, .3); }
+.balle.magique { background: radial-gradient(circle at 32% 28%, #fff 0 10%, transparent 30%), conic-gradient(#e8336d, #f8c22e, #2fb56a, #2b9be0, #9b5de5, #e8336d); box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(248, 194, 46, .7); }
+.balle.attend { animation: attend .35s ease-out infinite alternate; }
+.balle.dort { animation: none; opacity: .75; }
+.balle.dort::after { content: "💤"; position: absolute; left: 80%; top: -50%; font-size: 90%; line-height: 1; }
+.balle.refuse { animation: refuse .4s linear; }
+@keyframes attend { to { transform: translateY(-6px) scale(1.12); } }
+@keyframes refuse { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.vol, .traces { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.vol svg { position: absolute; width: 100%; height: 100%; }
+.vol path { fill: none; stroke-linecap: round; }
+.vol .route { stroke: #d5daea; stroke-width: 3px; stroke-dasharray: .1 8; }
+.vol .fait { stroke: #f29bb5; stroke-width: 4px; }
+.vol.doree .fait { stroke: #f8c22e; stroke-width: 6px; }
+.vol circle { fill: #fff; stroke: #b3265e; stroke-width: 2px; }
+.vol circle.plein { fill: #f6b21a; }
+.colonne { position: absolute; z-index: 0; border: 3px solid #f0e3b8; border-radius: 14px; background: #fffbee; pointer-events: none; }
+.colonne.maintenant { border-color: #f2a900; background: #fff6d2; box-shadow: 0 0 0 5px rgba(246, 200, 95, .45); }
+.traces div { position: absolute; width: 40px; margin: calc(var(--taille) * -.95) 0 0 -20px; font-size: calc(var(--taille) * .7); line-height: 1.2; text-align: center; }
+.traces .neuf { animation: trace .6s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes trace { 35% { transform: translateY(-4px) scale(1.5); } }
+
+/* le décompte recouvre le bandeau, jamais la partition */
+.decompte { position: absolute; z-index: 3; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; justify-content: center; gap: 20px; height: 76px; border-radius: 16px; background: #1b2a5c; pointer-events: none; }
+.decompte i { width: 52px; height: 52px; border: 3px solid #6f7fb8; border-radius: 50%; color: #aab6e0; font-size: 32px; font-style: normal; font-weight: 800; line-height: 48px; text-align: center; }
+.decompte .dit { border-color: #ffe08a; background: #f6b21a; color: var(--encre); }
+.decompte .ici { box-shadow: 0 0 0 6px rgba(255, 224, 138, .4); animation: grandit .3s; }
+
+/* le sapin */
+.foret { position: relative; display: flex; justify-content: center; height: 210px; margin-top: 12px; padding: 8px; overflow: hidden; border-radius: 22px; background: linear-gradient(#17244f, #34508f 91%, #f4f8ff 91.5%); }
+.foret::before, .noel .neige::before { content: ""; position: absolute; inset: -320px 0 0; background: radial-gradient(circle at 12% 9%, rgba(255, 255, 255, 0.9) 2.5px, transparent 3.5px), radial-gradient(circle at 67% 22%, rgba(255, 255, 255, 0.5) 1.5px, transparent 2.5px), radial-gradient(circle at 38% 37%, rgba(255, 255, 255, 0.7) 2px, transparent 3px), radial-gradient(circle at 88% 48%, rgba(255, 255, 255, 0.9) 3px, transparent 4px), radial-gradient(circle at 22% 63%, rgba(255, 255, 255, 0.5) 1.5px, transparent 2.5px), radial-gradient(circle at 56% 74%, rgba(255, 255, 255, 0.8) 2.5px, transparent 3.5px), radial-gradient(circle at 79% 91%, rgba(255, 255, 255, 0.5) 2px, transparent 3px); background-size: 230px 320px; animation: neige 18s linear infinite; }
+@keyframes neige { to { transform: translateY(320px); } }
+.sapin { position: relative; height: 100%; width: 100%; overflow: visible; }
+.tronc { fill: #7a4a2b; }
+.branche { fill: #1d7a4c; }
+.givre { fill: none; stroke: #eaf6ff; stroke-width: 4px; stroke-linecap: round; }
+.fils path { fill: none; stroke: #0f5533; stroke-width: 1.5px; }
+.sapin circle { fill: #125a38; stroke: #0c4429; stroke-width: 1px; }
+.sapin .luit { fill: var(--c); stroke: #fff; stroke-width: 1.2px; }
+.sapin .neige { fill: #cfdcec; stroke: none; }
+.cime { fill: #51618f; stroke: #8d9bc6; stroke-width: 1.5px; stroke-linejoin: round; transform-box: fill-box; transform-origin: center; }
+.gagne .cime { fill: #ffd84d; stroke: #fff3b8; animation: grandit .8s; }
+.scintille .luit { animation: scintille .25s 6 alternate; }
+@keyframes scintille { to { opacity: .7; } }
+.envol { position: fixed; z-index: 9; width: var(--taille); height: var(--taille); margin: calc(var(--taille) / -2) 0 0 calc(var(--taille) / -2); border: 2px solid #fff; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px 2px var(--c); pointer-events: none; }
+
+/* la fin : la nuit de Noël, le sapin tel que l'enfant l'a allumé */
+.bravo.noel { z-index: 4; flex-direction: row; gap: 24px; padding: 24px; overflow: hidden; background: linear-gradient(#121d44, #34508f 90%, #f4f8ff 90.3%); color: #fff; }
+.noel .neige { position: absolute; inset: 0; overflow: hidden; }
+.noel .sapin { flex: 1 1 0; min-width: 0; height: 100%; }
+.noel .mots { position: relative; flex: 1 1 0; min-width: 0; }
+.noel .mots > b { font-size: 64px; }
+.noel .etoiles { font-size: 84px; color: #ffd84d; white-space: nowrap; }
+.noel .etoiles i:nth-child(2) { transform: translateY(-14px); }
+.noel .vide { color: #51618f; }
+.noel .suite span { display: inline-block; padding: 0 12px; border-radius: 999px; background: #ffd84d; color: var(--encre); font-weight: 800; }
+.noel button { border: 0; cursor: pointer; font-weight: 800; }
+.noel .encore { min-height: 76px; margin-top: 8px; padding: 0 34px; border-radius: 24px; background: #d42a5f; color: #fff; font-size: 28px; box-shadow: 0 5px 0 rgba(0, 0, 0, .3); }
+.noel .fermer { position: absolute; top: 12px; right: 12px; width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, .2); color: #fff; font-size: 22px; }
+.noel.gagnee .luit { animation: scintille .7s infinite alternate; }
+.noel.gagnee .luit:nth-of-type(2n) { animation-delay: .35s; }
+
+@media (max-width: 819px), (orientation: portrait) {
+  .en-jeu .lancer { flex-basis: 100%; }
+  .en-jeu .lancer .en_rythme { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; }
+}
+@media (max-width: 700px) {
+  .en-jeu .guide.partie { grid-template: "note battue serie passer" auto "jauge jauge jauge jauge" 48px "mot mot mot mot" 20px / auto 1fr 70px auto; gap: 4px 8px; }
+  .en-jeu .partie .battue { width: auto; }
+  .decompte { height: 132px; }
+  .en-jeu .guide { min-height: 132px; }
+  .bravo.noel { position: fixed; z-index: 10; flex-direction: column; gap: 8px; border-radius: 0; background: linear-gradient(#121d44, #34508f); }
+  .noel .sapin { order: 1; width: 100%; height: auto; min-height: 0; }
+  .noel .mots { flex: none; }
+  .noel .etoiles { font-size: 72px; }
+}
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 
 /* une tablette en paysage : les commandes à gauche, la partition sur toute la hauteur */
@@ -100,6 +205,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
   .niveaux { flex: none; flex-direction: column; flex-wrap: nowrap; }
   .lancer, .tourner, .retour { flex: none; }
   .lancer .en_rythme { flex-basis: 100%; }
+  .foret { flex: 1 1 0; height: auto; min-height: 120px; max-height: 420px; margin: 0; }
   .feuille { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   .feuille .page { flex: 1; min-height: 0; }
   .feuille svg { height: 100%; }
