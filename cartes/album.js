@@ -1,0 +1,83 @@
+// L'album : un classeur dont on tourne les pages. Une carte gagnée se voit en entier, les autres en silhouette.
+(function () {
+  'use strict';
+  var A = Album, classeur = A.un('.classeur'), ou = A.un('.ou'), avant = A.un('.avant'), apres = A.un('.apres-page'), ouvrir = A.un('.ouvrir');
+  var sorte = 'perso', page = 0, parPage = 1;
+  try { sorte = sessionStorage.getItem('cartes-sorte') || 'perso'; } catch (e) { /* sans mémoire */ }
+
+  // Les cartes gagnées d'abord, puis celles qui restent à gagner, chacune dans l'ordre de son numéro.
+  function liste() {
+    var a = A.lire().cartes, t = sorte === 'perso' ? A.persos : A.atouts;
+    return t.filter(function (c) { return a[c.id]; }).concat(t.filter(function (c) { return !a[c.id]; }));
+  }
+
+  // Combien de cartes tiennent sur l'écran : la plus grande page dont les cartes restent lisibles (170 px de large,
+  // 130 sur un téléphone, où l'on ouvre la carte pour la lire).
+  function mesurer() {
+    var l = classeur.clientWidth, h = classeur.clientHeight, e = 10, mieux = { n: 0 }, mini = l < 500 ? 130 : 170;
+    for (var rangs = 1; rangs <= 5; rangs++) {
+      var haut = (h - (rangs - 1) * e) / rangs, large = Math.floor(haut * 5 / 7), cols = Math.floor((l + e) / (large + e));
+      if (cols < 1) { cols = 1; large = Math.min(large, l); }
+      if ((large >= mini || rangs === 1) && rangs * cols > mieux.n) mieux = { n: rangs * cols, cols: cols, large: large };
+    }
+    parPage = mieux.n;
+    classeur.style.gridTemplateColumns = 'repeat(' + mieux.cols + ', ' + mieux.large + 'px)';
+  }
+
+  function montrer() {
+    var a = A.lire(), cartes = liste(), pages = Math.ceil(cartes.length / parPage);
+    page = Math.max(0, Math.min(page, pages - 1));
+    classeur.innerHTML = cartes.slice(page * parPage, (page + 1) * parPage).map(function (c) { return A.carte(c, { cachee: !a.cartes[c.id] }); }).join('');
+    ou.textContent = (page + 1) + ' / ' + pages;
+    avant.disabled = page === 0; apres.disabled = page === pages - 1;
+    A.tous('.sortes button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.sorte === sorte)); });
+    A.un('.compte').textContent = Object.keys(a.cartes).length + ' sur ' + CARTES.length;
+    ouvrir.hidden = !a.paquets;
+    ouvrir.textContent = '🎁 Ouvrir' + (a.paquets > 1 ? ' (' + a.paquets + ')' : '');
+    ouvrir.classList.toggle('a-ouvrir', !!a.paquets);
+  }
+
+  function fiche(c) {
+    var gagnee = !!A.lire().cartes[c.id], f = document.createElement('div');
+    f.className = 'fiche';
+    f.innerHTML = '<div class="grande">' + A.carte(c, { cachee: !gagnee }) + '</div><div class="savoir">' +
+      (gagnee ? '<h2>' + A.echappe(c.nom) + (c.surnom ? ', ' + A.echappe(c.surnom) : '') + '</h2><p>' + A.echappe(c.fait) + '</p>'
+              : '<h2>Carte n° ' + c.numero + '</h2><p>Pas encore gagnée. Réussis un défi pour ouvrir un paquet !</p>') +
+      '<div class="boutons">' + (gagnee ? '<button type="button" class="rond ecoute" aria-label="Écouter">🔊</button>' : '<a class="gros or" href="defi.html" style="display:inline-flex;align-items:center;text-decoration:none">Défi</a>') +
+      '<button type="button" class="gros fermer">Fermer</button>' +
+      (gagnee ? '<a class="source" href="' + A.echappe(c.source) + '" target="_blank" rel="noopener">Source : Wikipédia</a>' : '') + '</div></div>';
+    document.body.appendChild(f);
+    f.addEventListener('click', function (e) {
+      if (e.target.closest('.ecoute')) A.dire(c.nom + '. ' + c.fait);
+      else if (e.target === f || e.target.closest('.fermer')) { if (window.speechSynthesis) speechSynthesis.cancel(); f.remove(); }
+    });
+  }
+
+  function tourner(d) { page += d; montrer(); }
+  avant.addEventListener('click', function () { tourner(-1); });
+  apres.addEventListener('click', function () { tourner(1); });
+  A.tous('.sortes button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      sorte = b.dataset.sorte; page = 0;
+      try { sessionStorage.setItem('cartes-sorte', sorte); } catch (e) { /* sans mémoire */ }
+      montrer();
+    });
+  });
+  var x0 = null, glisse = false;   // glisser du doigt tourne la page, sans ouvrir la carte touchée
+  classeur.addEventListener('click', function (e) {
+    var c = e.target.closest('.carte');
+    if (glisse) glisse = false; else if (c) fiche(A.parId[c.dataset.id]);
+  });
+  classeur.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+  classeur.addEventListener('pointerup', function (e) {
+    if (x0 !== null && Math.abs(e.clientX - x0) > 70) { glisse = true; if (e.clientX < x0 ? !apres.disabled : !avant.disabled) tourner(e.clientX < x0 ? 1 : -1); }
+    x0 = null;
+  });
+  ouvrir.addEventListener('click', function () { A.ouvrir(montrer); });
+  window.addEventListener('resize', function () { mesurer(); montrer(); });
+  document.addEventListener('age', function () { page = 0; montrer(); if (!A.lire().depart) A.ouvrir(montrer); });   // l'album de l'autre enfant
+
+  A.barre('index.html');
+  mesurer(); montrer();
+  if (!A.lire().depart) A.ouvrir(montrer);   // la première visite : le paquet de départ
+})();

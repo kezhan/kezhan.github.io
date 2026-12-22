@@ -82,6 +82,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
 .bravo i { display: inline-block; font-style: normal; animation: etoile .5s backwards cubic-bezier(.2, 1.6, .4, 1); }
 .bravo i:nth-child(2) { animation-delay: .25s; } .bravo i:nth-child(3) { animation-delay: .5s; }
 .bravo .vide { color: #dfe3ef; }
+.bravo .paquet { display: inline-flex; align-items: center; min-height: 56px; padding: 0 26px; border-radius: 999px; background: #f6c85f; color: #1d2340; font-size: 22px; font-weight: 800; text-decoration: none; }
 @keyframes etoile { from { transform: scale(0) rotate(-90deg); } }
 
 /* « En rythme » : pendant la partie, il ne reste que le bouton d'arrêt, la partition et le sapin */

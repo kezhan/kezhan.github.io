@@ -346,7 +346,7 @@
     bravo.classList.add('noel'); bravo.classList.toggle('gagnee', etoiles > 1);
     bravo.innerHTML = '<div class="neige" aria-hidden="true"></div>' + sapin() + '<div class="mots"><p class="etoiles" aria-label="' + etoiles + ' sur 3">' + '<i>★</i>'.repeat(etoiles) + '<i class="vide">★</i>'.repeat(3 - etoiles) + '</p><b>' + (etoiles > 1 ? 'Gagné !' : 'Presque !') + '</b><p>' +
       (n === etapes.length ? 'Toutes les notes en rythme.' : n + (n > 1 ? ' notes' : ' note') + ' sur ' + etapes.length + ' en rythme.') + (etoiles > 1 ? '' : '<br>Encore ' + manque + (manque > 1 ? ' lumières' : ' lumière') + ' et l’étoile du sapin s’allume.') + '</p>' +
-      (meilleure > 1 ? '<p class="suite">🔔 ' + meilleure + ' d’affilée' + (record ? ' <span>Record !</span>' : '') + '</p>' : '') + '<button class="encore" type="button"><span aria-hidden="true">🔁</span> Encore !</button>' + (etoiles > 1 ? '' : '<button class="reecouter" type="button"><span aria-hidden="true">▶</span> Écouter</button>') + '</div><button class="fermer" type="button" aria-label="Revoir la partition">✕</button>';
+      (meilleure > 1 ? '<p class="suite">🔔 ' + meilleure + ' d’affilée' + (record ? ' <span>Record !</span>' : '') + '</p>' : '') + '<button class="encore" type="button"><span aria-hidden="true">🔁</span> Encore !</button>' + (etoiles > 1 ? paquet() : '<button class="reecouter" type="button"><span aria-hidden="true">▶</span> Écouter</button>') + '</div><button class="fermer" type="button" aria-label="Revoir la partition">✕</button>';
     sonner(etoiles > 1);
   }
 
@@ -393,6 +393,14 @@
     un('.entendu').textContent = 'J’entends ' + NOMS[m % 12] + ', essaie encore.';
     etapes[rang].forEach(function (j) { dessins(j).forEach(function (e) { e.classList.remove('non'); void e.getBoundingClientRect(); e.classList.add('non'); }); });
   }
+  // Une chanson bien jouée (deux étoiles au moins) pose un paquet dans l'album des Cartes des sciences de l'enfant :
+  // ../cartes/paquet.js le fait (absent, la chanson se joue sans), et le bouton de la bannière emmène l'ouvrir.
+  document.head.appendChild(document.createElement('script')).src = '../cartes/paquet.js';
+  function paquet() {
+    var adresse = window.Paquet ? window.Paquet.donner(boutons[niveau].getAttribute('data-adresse').charAt(0)) : '';
+    return adresse ? '<p><a class="paquet" href="' + adresse + '">🎁 Tu gagnes un paquet de cartes</a></p>' : '';
+  }
+
   function feter() {
     oreille.fermer(); oreille = null; guide.hidden = true; balle.hidden = true;
     if (rythme) bouton(enRythme, '🥁', 'Encore !', false); else bouton(aToi, '🎹', 'Encore !', false);
@@ -400,7 +408,7 @@
     var justes = etapes.length - ratees, etoiles = justes >= etapes.length * (rythme ? 0.85 : 0.95) ? 3 : justes >= etapes.length * (rythme ? 0.6 : 0.7) ? 2 : 1;   // en rythme, deux étoiles pour gagner
     if (rythme) illuminer(etoiles);
     else bravo.innerHTML = '<p class="etoiles" aria-label="' + etoiles + ' sur 3">' + '<i>★</i>'.repeat(etoiles) + '<i class="vide">★</i>'.repeat(3 - etoiles) + '</p><b>Bravo !</b><p>' +
-      (ratees ? justes + ' notes sur ' + etapes.length + ' du premier coup.' : 'Toutes les notes du premier coup.') + '</p>';
+      (ratees ? justes + ' notes sur ' + etapes.length + ' du premier coup.' : 'Toutes les notes du premier coup.') + '</p>' + (etoiles >= 2 ? paquet() : '');
     bravo.hidden = false;
   }
 
