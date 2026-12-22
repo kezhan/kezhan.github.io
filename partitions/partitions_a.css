@@ -1,0 +1,247 @@
+:root { --encre: #1d2340; --papier: #fff8ec; --or: #f6c85f; --vert: #13796a; --orange: #b8500a; --fond: #e9eefc; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { background: var(--fond); }
+body { margin: 0; color: var(--encre); font-family: "Baloo 2", system-ui, sans-serif; }
+button, a { touch-action: manipulation; font-family: inherit; color: inherit; }
+a:focus-visible, button:focus-visible { outline: 4px solid var(--or); outline-offset: 2px; }
+h1 { margin: 0; font-size: 28px; line-height: 1.1; }
+.retour { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 999px; background: #fff; text-decoration: none; font-weight: 800; }
+
+/* l'accueil : l'âge en haut, une tuile par chanson avec son dessin */
+.accueil main { padding: 12px 14px; max-width: 1280px; margin: 0 auto; }
+.accueil header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 12px; }
+.accueil h1 { flex: 1; white-space: nowrap; }
+.ages { display: flex; padding: 4px; border-radius: 999px; background: #fff; }
+.ages button { min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; background: none; font-size: 20px; font-weight: 800; cursor: pointer; }
+.ages button[aria-pressed="true"] { background: var(--encre); color: #fff; }
+.rayons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+.rayons button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 4px 10px; border: 3px solid transparent; border-radius: 18px; background: #fff;
+  font-size: 19px; font-weight: 800; line-height: 1.1; cursor: pointer; }
+.rayons button[aria-pressed="true"] { background: var(--or); border-color: var(--encre); }
+.rayons span { font-size: 28px; line-height: 1; }
+.drapeau { width: 36px; height: 24px; flex: none; border-radius: 4px; box-shadow: 0 0 0 1px rgba(29, 35, 64, .25); }
+@media (max-width: 600px) { .rayons { grid-template-columns: 1fr 1fr; } }
+.tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.tuile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100%; min-height: 104px; padding: 6px 8px; border-radius: 20px;
+  background: var(--papier); box-shadow: 0 4px 0 rgba(29, 35, 64, .16); text-align: center; text-decoration: none; font-size: 16px; font-weight: 800; line-height: 1.15; }
+.tuile:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 35, 64, .16); }
+.tuile.noel { background: #e3f5e6; }
+.dessin { font-size: 42px; line-height: 1.1; }
+
+/* une chanson : en hauteur (ou sur un téléphone), les commandes au-dessus de la partition */
+.chanson main { padding: 12px; }
+.commandes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.commandes h1 { flex: 1; }
+.niveaux { display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; }
+.niveau { min-height: 52px; padding: 6px 16px; border: 3px solid transparent; border-radius: 16px; background: #fff; font-size: 18px; font-weight: 800; line-height: 1.15;
+  text-align: left; cursor: pointer; }
+.niveau[aria-pressed="true"] { background: var(--or); border-color: var(--encre); }
+.lancer { display: flex; flex-wrap: wrap; gap: 8px; }
+.lancer button { flex: 1; min-height: 78px; padding: 6px 14px; border: 0; border-radius: 20px; color: #fff; font-size: 20px; font-weight: 800; line-height: 1.15; cursor: pointer;
+  white-space: nowrap; box-shadow: 0 4px 0 rgba(0, 0, 0, .2); }
+.lancer span { display: block; }
+.lancer .signe { font-size: 26px; }
+.ecouter { background: var(--vert); }
+.a_toi { background: #6a35b8; }
+.en_rythme { background: #b3265e; }
+.lancer .joue { background: var(--orange); }
+.tourner { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tourner button { width: 60px; height: 56px; border: 0; border-radius: 16px; background: var(--encre); color: #fff; font-size: 22px; cursor: pointer; }
+.tourner button:disabled { opacity: .2; cursor: default; }
+.ou { font-size: 17px; font-weight: 800; white-space: nowrap; }
+.feuille { position: relative; padding: 12px; border-radius: 22px; background: #fff; box-shadow: 0 10px 30px rgba(29, 35, 64, .18); }
+.feuille svg { display: block; width: 100%; height: auto; }
+
+/* ce qu'il faut jouer, ce qui est entendu */
+.guide { display: flex; align-items: center; gap: 18px; min-height: 60px; margin-bottom: 8px; padding: 4px 8px 4px 20px; border-radius: 16px; background: #fff3cf; }
+.guide p { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.2; }
+.consigne b { font-size: 32px; font-weight: 800; }
+.battue { display: flex; gap: 6px; }
+.battue i { width: 20px; height: 20px; border: 3px solid #b3265e; border-radius: 50%; }
+.battue i.plein { background: #b3265e; }
+.jauge, .suite { display: none; }
+.entendu { flex: 1; color: #a03c00; }
+.entendu.bien { color: var(--vert); }
+@media (max-width: 600px) { .guide { flex-wrap: wrap; gap: 4px 14px; } .entendu { order: 1; flex: 0 0 100%; min-height: 24px; } .passer { margin-left: auto; } }
+.passer { min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: #fff; font-size: 16px; font-weight: 800; cursor: pointer; }
+
+/* les notes s'animent : celle à jouer saute, une note jouée se pose sur du vert, une note trouvée après une erreur sur de l'orange */
+.nom, .tete { transform-box: fill-box; transform-origin: center; }
+.nom { paint-order: stroke; stroke-linejoin: round; }
+.active { animation: saute .7s ease-in-out infinite alternate; }
+.nom.active { stroke: #ffd84d; stroke-width: 1.6px; }
+.nom.faite { stroke: #a9ebc0; stroke-width: 1.6px; }
+.nom.aidee { stroke: #ffcf9e; stroke-width: 1.6px; }
+.nom.prete { stroke: #ffeeb0; stroke-width: 1.6px; }
+
+/* « En rythme » : la boule de Noël. Posée juste au-dessus de la tête de la note, assez petite pour ne cacher ni le doigté ni le nom. */
+.feuille { --b: 20px; }
+.balle { position: absolute; left: 0; top: 0; z-index: 3; width: 0; height: 0; pointer-events: none; will-change: transform; }
+.boule { position: absolute; left: calc(var(--b) / -2); top: calc(var(--b) / -2); width: var(--b); height: var(--b); border-radius: 50%; transform-origin: 50% 100%;
+  background: radial-gradient(circle at 34% 30%, #fff 0 7%, #ff9db8 17%, #e8336d 48%, #a3134a 100%); box-shadow: 0 2px 5px rgba(29, 35, 64, .35); }
+.boule::before { content: ""; position: absolute; left: 34%; top: -13%; width: 32%; height: 22%; border-radius: 2px 2px 0 0; background: #c9951a; }
+.balle.feu .boule { box-shadow: 0 0 0 3px rgba(246, 200, 95, .55), 0 0 12px 5px rgba(246, 200, 95, .85); }
+.balle.or .boule { background: radial-gradient(circle at 34% 30%, #fff 0 9%, #ffe9a3 20%, #f2b01e 52%, #b8770a 100%); }
+.balle.attend .boule { animation: attend .35s ease-out infinite alternate; }
+.balle.tard .boule { background: radial-gradient(circle at 34% 30%, #fff 0 7%, #ffd2a6 17%, #ef8a2b 48%, #b8500a 100%); animation-duration: .8s; }
+.balle.non-non { animation: non-non .4s linear; }
+@keyframes attend { from { transform: scale(1.14, .84); } to { transform: scale(.94, 1.08); } }
+@keyframes non-non { 20%, 60% { margin-left: -4px; } 40%, 80% { margin-left: 4px; } }
+/* son chemin en pointillé, une pierre par temps à tenir, et l'anneau qui se referme sur la note à jouer */
+.piste, .eclats { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.piste svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.trajet { fill: none; stroke: #7d86ad; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: .1 7; opacity: .75; }
+.pierres circle { fill: #fff; stroke: #b3265e; stroke-width: 2.5; }
+.pierres .passe { fill: #f6c85f; stroke: #b8770a; }
+.cible { fill: none; stroke: #f2b01e; stroke-width: 3; transform-box: fill-box; transform-origin: center; }
+.cible.ici { stroke: #12a060; stroke-width: 4; animation: ici .7s ease-out infinite; }
+.cible.tard { stroke: #ef8a2b; stroke-width: 4; }
+@keyframes ici { from { transform: scale(1); } to { transform: scale(1.7); opacity: 0; } }
+.fantome { position: absolute; left: 0; top: 0; z-index: 2; width: var(--b); height: var(--b); margin: calc(var(--b) / -2) 0 0 calc(var(--b) / -2); border: 2.5px dashed #b8500a; border-radius: 50%; background: rgba(255, 207, 158, .6); pointer-events: none; }
+.fantome.file { animation: file 1.3s ease-in both; }
+@keyframes file { 70% { opacity: 1; } to { opacity: 0; } }
+/* les éclats d'une note réussie, les étoiles semées par une série, la bulle qui dit trop vite ou trop tard */
+.eclat { position: absolute; width: 0; height: 0; font-style: normal; animation: eclat .6s ease-out both; }
+.eclat::before { content: ""; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #e8336d; }
+.eclat.c1::before { background: #12a060; } .eclat.c2::before { background: #2f7fe0; }
+.eclat.etoile::before, .eclat.trainee::before { content: "★"; left: -.5em; top: -.6em; width: auto; height: auto; background: none; color: #f2b01e; font-size: 15px; line-height: 1.2; }
+.eclat.trainee { animation-duration: .5s; }
+.eclat.trainee::before { font-size: 11px; }
+@keyframes eclat { from { transform: none; opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; } }
+.bulle { position: absolute; display: flex; align-items: center; gap: 5px; padding: 1px 12px 1px 8px; border: 3px solid #ef8a2b; border-radius: 999px; background: #fff; color: #8a3a00; font-size: 17px; font-weight: 800; line-height: 1.5; white-space: nowrap;
+  transform: translate(-50%, -100%); box-shadow: 0 3px 8px rgba(29, 35, 64, .2); animation: bulle 1.4s ease-in both; }
+.bulle i { font-style: normal; font-size: 24px; line-height: 1.2; }
+.bulle.bravo-serie { border-color: #f2b01e; background: #fff8dc; color: var(--encre); }
+.bulle.bravo-serie i { color: #f2b01e; }
+@keyframes bulle { from { transform: translate(-50%, -70%) scale(.3); } 12% { transform: translate(-50%, -100%) scale(1.12); } 20% { transform: translate(-50%, -100%); } 75% { opacity: 1; } to { transform: translate(-50%, -150%); opacity: 0; } }
+
+/* le guide du mode « En rythme » : une guirlande dont une ampoule s'allume à chaque temps tenu, la jauge du lièvre et de la tortue, la série */
+.guide.rythme { gap: 14px; }
+.rythme .battue { align-self: flex-start; gap: 5px; min-height: 30px; padding-top: 9px; border-top: 2px solid #1d6b4f; }
+.rythme .battue i { position: relative; width: 16px; height: 20px; border: 2px solid #c9b98a; border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%; background: #fffdf5; }
+.rythme .battue i::before { content: ""; position: absolute; left: 3px; top: -8px; width: 6px; height: 6px; border-radius: 1px; background: #1d6b4f; }
+.rythme .battue i.plein { border-color: transparent; background: #e8336d; box-shadow: 0 0 9px 2px rgba(232, 51, 109, .6); }
+.rythme .battue i.plein:nth-child(4n+2) { background: #f2b01e; box-shadow: 0 0 9px 2px rgba(242, 176, 30, .7); }
+.rythme .battue i.plein:nth-child(4n+3) { background: #12a060; box-shadow: 0 0 9px 2px rgba(18, 160, 96, .6); }
+.rythme .battue i.plein:nth-child(4n) { background: #2f7fe0; box-shadow: 0 0 9px 2px rgba(47, 127, 224, .6); }
+.rythme .jauge { display: flex; align-items: center; gap: 4px; font-size: 24px; line-height: 1; }
+.jauge .lievre, .jauge .tortue { opacity: .35; filter: grayscale(1); }
+.jauge.tot .lievre, .jauge.tard .tortue { opacity: 1; filter: none; animation: remue .5s ease-out; }
+.couloir { position: relative; width: 120px; height: 22px; border-radius: 999px; background: linear-gradient(90deg, #ffd3ad 0 27.3%, #b6e8c4 27.3% 72.7%, #ffd3ad 72.7%); box-shadow: inset 0 0 0 2px rgba(29, 35, 64, .12); }
+.couloir::before { content: "★"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%); color: #fff; font-size: 17px; }
+.repere { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid #fff; border-radius: 50%; background: #b8500a; box-shadow: 0 1px 3px rgba(29, 35, 64, .4); visibility: hidden; }
+.jauge.bien .repere { background: var(--vert); }
+.jauge.bien .repere, .jauge.tot .repere, .jauge.tard .repere { visibility: visible; }
+.repere.tombe { animation: tombe .3s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes tombe { from { transform: translateY(-16px) scale(.5); } }
+@keyframes remue { 30% { transform: scale(1.35) rotate(-12deg); } 60% { transform: scale(1.2) rotate(8deg); } }
+.rythme .suite { display: flex; align-items: center; gap: 3px; min-width: 52px; height: 36px; padding: 0 10px 0 7px; border-radius: 999px; background: #fff; color: #8f8a78; font-size: 20px; font-weight: 800; line-height: 1; }
+.suite i { font-style: normal; color: #d8d2bd; }
+.suite.une { color: var(--encre); } .suite.une i { color: #f2b01e; }
+.suite.feu { background: var(--or); color: var(--encre); box-shadow: 0 0 10px 2px rgba(246, 200, 95, .9); } .suite.feu i { color: #fff; }
+.suite.or { background: #e8336d; color: #fff; box-shadow: 0 0 12px 3px rgba(232, 51, 109, .6); } .suite.or i { color: #ffe9a3; }
+.suite.grandit { animation: grandit .25s ease-out; }
+@keyframes grandit { from { transform: scale(1.35); } }
+.rythme .entendu { font-size: 18px; }
+@media (max-width: 600px) {
+  .guide.rythme { display: grid; grid-template: "consigne consigne passer" "battue jauge suite" "entendu entendu entendu" / 1fr auto auto; gap: 6px 10px; padding: 6px 8px 6px 14px; }
+  .rythme .consigne { grid-area: consigne; } .rythme .passer { grid-area: passer; } .rythme .jauge { grid-area: jauge; } .rythme .suite { grid-area: suite; } .rythme .entendu { grid-area: entendu; }
+  .rythme .battue { grid-area: battue; justify-self: start; align-self: center; flex-wrap: wrap; }
+  .rythme .jauge { font-size: 21px; }
+  .couloir { width: 92px; }
+}
+
+/* le décompte : une pastille au milieu de la feuille, qui bat à chaque coup, et une ampoule par temps */
+.decompte { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; pointer-events: none; }
+.rond { display: flex; align-items: center; justify-content: center; width: 180px; height: 180px; border: 9px solid #b3265e; border-radius: 50%; background: rgba(255, 255, 255, .93); color: #b3265e;
+  font-size: 128px; font-weight: 800; line-height: 1; box-shadow: 0 0 0 6px #fff, 0 10px 30px rgba(29, 35, 64, .25); }
+.rond b { margin-top: .06em; }
+.rond.bat { animation: bat .3s ease-out; }
+@keyframes bat { from { transform: scale(1.22); } }
+.feux { display: flex; gap: 10px; padding: 8px 14px; border-radius: 999px; background: #fff; box-shadow: 0 4px 12px rgba(29, 35, 64, .18); }
+.feux i { width: 22px; height: 22px; border-radius: 50%; background: #e4e0d2; }
+.feux i.brille { background: #e8336d; box-shadow: 0 0 10px 2px rgba(232, 51, 109, .6); }
+.feux i.brille:nth-child(4n+2) { background: #f2b01e; box-shadow: 0 0 10px 2px rgba(242, 176, 30, .7); }
+.feux i.brille:nth-child(4n+3) { background: #12a060; box-shadow: 0 0 10px 2px rgba(18, 160, 96, .6); }
+.feux i.brille:nth-child(4n) { background: #2f7fe0; box-shadow: 0 0 10px 2px rgba(47, 127, 224, .6); }
+@media (max-width: 600px), (max-height: 640px) { .rond { width: 130px; height: 130px; border-width: 7px; font-size: 92px; } }
+.tete.faite { animation: pose .3s ease-out; }
+.non { animation: non .4s linear; }
+@keyframes saute { from { transform: scale(1); } to { transform: scale(1.4); } }
+@keyframes pose { 50% { transform: scale(1.8); } }
+@keyframes non { 20%, 60% { transform: translateX(-.7px); } 40%, 80% { transform: translateX(.7px); } }
+.bravo { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 22px; background: rgba(255, 255, 255, .93); text-align: center; }
+.bravo b { font-size: 56px; line-height: 1; }
+.bravo p { margin: 8px 0; font-size: 22px; font-weight: 600; }
+.bravo .etoiles { font-size: 96px; line-height: 1; color: #f2b01e; }
+.bravo i { display: inline-block; font-style: normal; animation: etoile .5s backwards cubic-bezier(.2, 1.6, .4, 1); }
+.bravo i:nth-child(2) { animation-delay: .25s; } .bravo i:nth-child(3) { animation-delay: .5s; }
+.bravo .vide { color: #dfe3ef; }
+.bravo .paquet { display: inline-flex; align-items: center; min-height: 56px; padding: 0 26px; border-radius: 999px; background: #f6c85f; color: #1d2340; font-size: 22px; font-weight: 800; text-decoration: none; }
+@keyframes etoile { from { transform: scale(0) rotate(-90deg); } }
+
+/* la fin du mode « En rythme » : une nuit de neige sur tout l'écran, le sapin dont les lumières s'allument, l'étoile quand c'est gagné */
+.bravo.fete { position: fixed; z-index: 20; flex-direction: row; padding: 16px; border-radius: 0; overflow: hidden; color: #fff; background: radial-gradient(ellipse 90% 70% at 50% 110%, #33539f 0, #1a2a63 50%, #0e1738 100%); }
+.fete::after { content: ""; position: absolute; left: -15%; right: -15%; bottom: -22vh; height: 34vh; border-radius: 50%; background: #e9eefc; }
+.fete .carte { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 4vw; max-width: 900px; }
+.fete .sapin { flex: none; width: auto; height: min(62vh, 44vw, 420px); overflow: visible; }
+.fete .mots { display: flex; flex-direction: column; align-items: center; }
+.fete b { font-size: 64px; }
+.fete .etoiles { margin: 0; font-size: 84px; color: #ffc93c; text-shadow: 0 0 18px rgba(255, 201, 60, .55); }
+.fete .vide { color: #3b4c85; text-shadow: none; }
+.fete .record { padding: 4px 16px; border-radius: 999px; background: rgba(255, 255, 255, .12); font-size: 19px; }
+.fete .record i { color: #ffc93c; animation: none; }
+.fete .record strong { font-size: 26px; font-weight: 800; }
+.fete .record em { display: inline-block; margin-left: 6px; padding: 0 10px; border-radius: 999px; background: #ffc93c; color: var(--encre); font-style: normal; font-weight: 800; }
+.fete .record small { font-size: 16px; opacity: .8; }
+.fete .choix { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 14px 0 0; }
+.fete button { min-height: 68px; padding: 0 30px; border: 0; border-radius: 22px; background: #e8336d; color: #fff; font-size: 26px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 rgba(0, 0, 0, .3); }
+.fete .reecouter { background: var(--vert); }
+.fete .encore { animation: appel 1.2s 2.2s ease-in-out infinite alternate; }
+@keyframes appel { to { transform: scale(1.07); } }
+.feu { fill: #0b4a37; stroke: #063d2e; stroke-width: 1.5; }
+.feu.brille { fill: #ff4f7f; stroke: #fff; animation: allume .4s backwards, scintille 1.6s 2.4s ease-in-out infinite alternate; filter: drop-shadow(0 0 5px #ff4f7f); }
+.feu.brille.c1 { fill: #ffc93c; filter: drop-shadow(0 0 5px #ffc93c); }
+.feu.brille.c2 { fill: #5ad1ff; filter: drop-shadow(0 0 5px #5ad1ff); }
+.feu.brille.c3 { fill: #fff; filter: drop-shadow(0 0 5px #fff); }
+@keyframes allume { from { fill: #0b4a37; stroke: #063d2e; filter: none; } }
+@keyframes scintille { to { opacity: .7; } }
+.cime { fill: #24346e; stroke: #5b6ba8; stroke-width: 2; transform-box: fill-box; transform-origin: center; }
+.cime.brille { fill: #ffc93c; stroke: #fff3c4; filter: drop-shadow(0 0 10px #ffc93c); animation: cime .7s 1.4s backwards cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes cime { from { fill: #24346e; stroke: #5b6ba8; filter: none; transform: scale(.4) rotate(-70deg); } }
+.neige s { position: absolute; top: -12px; width: var(--d); height: var(--d); border-radius: 50%; background: #fff; opacity: .85; animation: neige var(--t) linear infinite; animation-delay: calc(var(--t) * -.6); }
+@keyframes neige { to { transform: translate(18px, 105vh); } }
+@media (orientation: portrait) {
+  .bravo.fete { flex-direction: column; }
+  .fete .carte { flex-direction: column; gap: 6px; }
+  .fete .sapin { height: min(36vh, 70vw); }
+  .fete b { font-size: 52px; } .fete .etoiles { font-size: 68px; }
+}
+@media (max-height: 640px) { .fete b { font-size: 48px; } .fete .etoiles { font-size: 64px; } .fete p { margin: 4px 0; font-size: 19px; } .fete button { min-height: 58px; font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .neige s { top: var(--y); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* une tablette en paysage : les commandes à gauche, la partition sur toute la hauteur */
+@media (orientation: landscape) and (min-width: 820px) {
+  .chanson main { display: grid; grid-template-columns: 236px 1fr; gap: 12px; height: 100vh; height: 100dvh; padding: 10px; }
+  .commandes { flex-flow: column; align-items: stretch; margin: 0; min-height: 0; overflow-y: auto; }
+  .commandes h1 { flex: none; }
+  .niveaux { flex: none; flex-direction: column; flex-wrap: nowrap; }
+  .lancer, .tourner, .retour { flex: none; }
+  .lancer .en_rythme { flex-basis: 100%; }
+  .feuille { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .feuille .page { flex: 1; min-height: 0; }
+  .feuille svg { height: 100%; }
+}
+/* une petite tablette : les mêmes commandes, plus serrées */
+@media (orientation: landscape) and (min-width: 820px) and (max-height: 640px) {
+  .commandes { gap: 7px; }
+  .commandes h1 { font-size: 22px; }
+  .niveaux { gap: 6px; }
+  .niveau { min-height: 48px; font-size: 16px; padding: 2px 12px; }
+  .lancer button { min-height: 62px; font-size: 17px; }
+  .lancer .en_rythme { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
+  .lancer .signe { font-size: 20px; }
+  .tourner button { height: 48px; }
+}
