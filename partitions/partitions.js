@@ -122,7 +122,7 @@
   function tic(t, f) {
     var o = clic.createOscillator(), g = clic.createGain();
     o.frequency.value = f;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.35, t + 0.008); g.gain.linearRampToValueAtTime(0, t + 0.05);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.22, t + 0.008); g.gain.linearRampToValueAtTime(0, t + 0.05);
     o.connect(g); g.connect(clic.destination); o.start(t); o.stop(t + 0.06);
     return o;
   }
