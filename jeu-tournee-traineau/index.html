@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La tournée du traîneau</title>
+<meta name="description" content="Un jeu de Noël pour apprendre à programmer à 4 et 7 ans : prépare les ordres du traîneau et livre toutes les maisons.">
+<meta name="theme-color" content="#10163d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<!-- Le décor, commun à tous les écrans -->
+<div class="ciel" aria-hidden="true"><div class="aurore"></div><div class="astres"></div><div class="lune"></div></div>
+<canvas id="neige" aria-hidden="true"></canvas>
+<svg class="collines" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 120C140 60 260 70 400 110S680 170 820 110s260-70 380-20V220H0Z" fill="#aebbe8"/>
+  <g fill="#1f7850"><path d="M150 96l14 30h-28zM150 82l10 22h-20zM930 92l14 30h-28zM930 78l10 22h-20zM1010 84l12 26h-24zM1010 72l9 19h-18z"/></g>
+  <g>
+    <path d="M560 128h34v24h-34z" fill="#3a4374"/><path d="M554 130l23-20 23 20z" fill="#fff"/><path d="M570 136h8v8h-8z" fill="#ffd66b"/>
+    <path d="M640 136h28v20h-28z" fill="#3a4374"/><path d="M635 138l19-17 19 17z" fill="#fff"/><path d="M650 143h7v7h-7z" fill="#ffd66b"/>
+  </g>
+  <path d="M0 170C160 110 330 130 500 160s330 40 470 0 170-40 230-20V220H0Z" fill="#dfe8ff"/>
+  <path d="M0 200C200 150 420 180 640 196s400-10 560-36V220H0Z" fill="#f6f9ff"/>
+</svg>
+
+<!-- Tous les dessins du jeu -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="maison" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="90" rx="38" ry="6" fill="#1d2340" opacity=".16"/>
+    <rect x="63" y="17" width="12" height="26" rx="2" fill="#8d4f3f"/>
+    <rect x="60" y="13" width="18" height="8" rx="4" fill="#fff"/>
+    <rect x="20" y="46" width="60" height="42" rx="7" style="fill:var(--mur,#f6c177)"/>
+    <path d="M20 81h60v0a7 7 0 0 1-7 7H27a7 7 0 0 1-7-7Z" fill="#1d2340" opacity=".1"/>
+    <path d="M11 52 50 17 89 52Z" style="fill:var(--toit,#d8443a);stroke:var(--toit,#d8443a)" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M10 53 50 17 90 53" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="50" cy="41" r="5.5" style="fill:var(--fen,#39417a)"/>
+    <rect x="27" y="57" width="15" height="15" rx="4" style="fill:var(--fen,#39417a)"/>
+    <rect x="59" y="57" width="15" height="15" rx="4" style="fill:var(--fen,#39417a)"/>
+    <path d="M34.5 57v15M27 64.5h15M66.5 57v15M59 64.5h15" style="stroke:var(--mur,#f6c177)" stroke-width="2"/>
+    <path d="M43 88V71a7.5 7.5 0 0 1 15 0v17Z" style="fill:var(--porte,#7a4a2c)"/>
+    <circle cx="54" cy="79" r="1.7" fill="#f6c85f"/>
+    <circle cx="50.5" cy="68" r="3.6" fill="none" stroke="#2f9e6e" stroke-width="2.4"/>
+    <circle cx="50.5" cy="71.6" r="1.4" fill="#e4483c"/>
+  </symbol>
+
+  <symbol id="sapin" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="91" rx="32" ry="6" fill="#1d2340" opacity=".16"/>
+    <rect x="44" y="76" width="12" height="15" rx="3" fill="#7a4a2c"/>
+    <path d="M50 42 88 82H12Z" fill="#1f7850" stroke="#1f7850" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M50 26 80 62H20Z" fill="#268a5e" stroke="#268a5e" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M50 12 72 42H28Z" fill="#2f9e6e" stroke="#2f9e6e" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M50 10 63 28q-6 5-13-1-7 6-13 1Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M24 60q8 6 14 0M60 60q8 6 16 0M17 80q9 6 16 0M66 80q9 6 17 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="44" cy="52" r="3.4" fill="#e4483c"/><circle cx="60" cy="71" r="3.4" fill="#f6c85f"/><circle cx="38" cy="73" r="3.4" fill="#6aa8ff"/>
+  </symbol>
+
+  <symbol id="bonhomme" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="91" rx="30" ry="6" fill="#1d2340" opacity=".16"/>
+    <path d="M26 58 12 46M74 58l14-12" stroke="#7a4a2c" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="50" cy="68" r="23" fill="#fff" stroke="#c5d3f2" stroke-width="2.5"/>
+    <circle cx="50" cy="38" r="16" fill="#fff" stroke="#c5d3f2" stroke-width="2.5"/>
+    <path d="M35 49q15 9 30 0" fill="none" stroke="#e4483c" stroke-width="7" stroke-linecap="round"/>
+    <path d="M60 51l4 15" stroke="#e4483c" stroke-width="7" stroke-linecap="round"/>
+    <rect x="38" y="9" width="24" height="16" rx="3" fill="#1d2340"/><rect x="31" y="22" width="38" height="6" rx="3" fill="#1d2340"/>
+    <rect x="38" y="17" width="24" height="4.5" fill="#f6c85f"/>
+    <circle cx="44" cy="36" r="2.4" fill="#1d2340"/><circle cx="56" cy="36" r="2.4" fill="#1d2340"/>
+    <path d="M50 40l13 3-13 3Z" fill="#f39237" stroke="#f39237" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="50" cy="63" r="2.4" fill="#1d2340"/><circle cx="50" cy="73" r="2.4" fill="#1d2340"/>
+  </symbol>
+
+  <!-- le traîneau vu d'en haut, le renne devant (vers le haut) -->
+  <symbol id="traineau" viewBox="0 0 100 100">
+    <path d="M44 34 39 58M56 34l5 24" stroke="#f6c85f" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M43 13c-5-2-8-6-8-11M41 9c-4 0-6-2-8-4M57 13c5-2 8-6 8-11M59 9c4 0 6-2 8-4" fill="none" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="50" cy="31" rx="9.5" ry="14" fill="#a9713f"/>
+    <path d="M44 28q6 5 12 0" fill="none" stroke="#e4483c" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="42" cy="16" rx="3" ry="4.5" fill="#8a5a30" transform="rotate(-35 42 16)"/><ellipse cx="58" cy="16" rx="3" ry="4.5" fill="#8a5a30" transform="rotate(35 58 16)"/>
+    <ellipse cx="50" cy="15" rx="7" ry="8.5" fill="#b98049"/>
+    <circle cx="50" cy="7" r="3.6" fill="#ff4d4d"/><circle cx="49" cy="6" r="1.1" fill="#fff" opacity=".8"/>
+    <rect x="29" y="50" width="6.5" height="46" rx="3.2" fill="#f6c85f"/><rect x="64.5" y="50" width="6.5" height="46" rx="3.2" fill="#f6c85f"/>
+    <path d="M34 60a10 10 0 0 1 10-10h12a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H44a10 10 0 0 1-10-10Z" fill="#e4483c"/>
+    <path d="M34 60a10 10 0 0 1 10-10h12a10 10 0 0 1 10 10v2H34Z" fill="#b02c22"/>
+    <path d="M37 62h26v21a8 8 0 0 1-8 8H45a8 8 0 0 1-8-8Z" fill="#c8362c"/>
+    <circle cx="50" cy="84" r="8" fill="#2f9e6e"/><path d="M46 81q4 3 8 0" fill="none" stroke="#f6c85f" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="50" cy="68" r="9.5" fill="#fff"/><circle cx="50" cy="68" r="7.4" fill="#e4483c"/><circle cx="50" cy="69.5" r="3.3" fill="#fff"/>
+  </symbol>
+
+  <!-- le traîneau de profil, pour le ciel -->
+  <symbol id="profil" viewBox="0 0 200 84">
+    <path d="M104 40q22 8 34-2" fill="none" stroke="#f6c85f" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M140 48l-9 17M147 50l-1 16M160 50l8 14M166 46l13 9" stroke="#8a5a30" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M133 40l-7-4" stroke="#a9713f" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="151" cy="41" rx="19" ry="10.5" fill="#a9713f"/>
+    <path d="M163 40l9-14" stroke="#a9713f" stroke-width="10" stroke-linecap="round"/>
+    <path d="M171 19c-3-5-3-10 0-15M170 13c-4-1-7-4-8-8M175 19c2-5 5-8 10-10M177 14c4 0 7-1 9-4" fill="none" stroke="#6b4423" stroke-width="2.8" stroke-linecap="round"/>
+    <ellipse cx="177" cy="24" rx="9" ry="6.5" fill="#b98049"/>
+    <circle cx="186" cy="24" r="3.6" fill="#ff4d4d"/><circle cx="178" cy="22" r="1.4" fill="#1d2340"/>
+    <path d="M158 34q5 6 11 2" fill="none" stroke="#e4483c" stroke-width="3" stroke-linecap="round"/>
+    <path d="M30 72h62c10 0 14-6 11-14" fill="none" stroke="#f6c85f" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M48 58v13M82 58v13" stroke="#f6c85f" stroke-width="3.5"/>
+    <circle cx="44" cy="30" r="13" fill="#2f9e6e"/><path d="M38 20q6-6 12 0" fill="none" stroke="#f6c85f" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="68" cy="34" r="12" fill="#e4483c"/>
+    <circle cx="73" cy="19" r="6.5" fill="#ffd9b8"/><ellipse cx="76" cy="24" rx="5.5" ry="4" fill="#fff"/>
+    <path d="M66 17q7-13 14-1Z" fill="#e4483c" stroke="#e4483c" stroke-width="2" stroke-linejoin="round"/><path d="M66 17h14" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M67 13q-7-3-9 5" fill="none" stroke="#e4483c" stroke-width="4" stroke-linecap="round"/><circle cx="58" cy="19" r="3" fill="#fff"/>
+    <path d="M26 24c0 24 6 36 22 36h38c11 0 15-8 15-20H56c-8 0-9-7-9-16Z" fill="#e4483c"/>
+    <path d="M26 24c0 24 6 36 22 36h38c8 0 12-4 14-10H50c-12 0-20-8-24-26Z" fill="#b02c22"/>
+    <path d="M26 24q-8-2-8-9t9-5" fill="none" stroke="#f6c85f" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="cadeau" viewBox="0 0 100 100">
+    <rect x="18" y="42" width="64" height="46" rx="7" style="fill:var(--k1,#e4483c)"/>
+    <rect x="12" y="29" width="76" height="19" rx="6" style="fill:var(--k2,#c8362c)"/>
+    <rect x="43" y="29" width="14" height="59" style="fill:var(--k3,#f6c85f)"/>
+    <path d="M50 29C36 6 14 18 50 29ZM50 29C64 6 86 18 50 29Z" style="fill:var(--k3,#f6c85f);stroke:var(--k3,#f6c85f)" stroke-width="5" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="etoile" viewBox="0 0 100 100">
+    <path d="M50 8l12.6 26.4 29 3.9-21.2 20.1 5.3 28.8L50 73.2 24.3 87.2l5.3-28.8L8.4 38.3l29-3.9Z" stroke-width="7" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="oups" viewBox="0 0 100 100">
+    <path d="M50 4l10 17 19-7-2 20 19 6-13 15 11 17-20 2-1 20-17-10-15 14-6-19-20-1 9-18L7 44l19-7-4-20 20 5Z" fill="#fff" stroke="#f39237" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M50 30v24" stroke="#f39237" stroke-width="11" stroke-linecap="round"/><circle cx="50" cy="71" r="6.5" fill="#f39237"/>
+  </symbol>
+
+  <!-- les pictogrammes des ordres et des boutons, sur une grille de 48 -->
+  <symbol id="i-A" viewBox="0 0 48 48"><path d="M24 41V10M11 22 24 9l13 13" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-G" viewBox="0 0 48 48"><path d="M35 41V25a9 9 0 0 0-9-9H10M19 6l-10 10 10 10" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-D" viewBox="0 0 48 48"><path d="M13 41V25a9 9 0 0 1 9-9h16M29 6l10 10-10 10" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-C" viewBox="0 0 48 48">
+    <rect x="9" y="21" width="30" height="20" rx="3.5" fill="#fff"/><rect x="6" y="14" width="36" height="9.5" rx="3.5" fill="#fff"/>
+    <rect x="20.5" y="14" width="7" height="27" fill="#f6c85f"/>
+    <path d="M24 14C17 2 6 9 24 14ZM24 14C31 2 42 9 24 14Z" fill="#f6c85f" stroke="#f6c85f" stroke-width="3" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-R" viewBox="0 0 48 48"><path d="M38 24a14 14 0 1 1-5.5-11.1M35 4v10H25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-go" viewBox="0 0 48 48"><path d="M17 10 39 24 17 38Z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 48 48"><rect x="12" y="12" width="24" height="24" rx="5" fill="currentColor"/></symbol>
+  <symbol id="i-gomme" viewBox="0 0 48 48"><path d="M18 11h20a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H18L6 24ZM24 19l10 10M34 19 24 29" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-vider" viewBox="0 0 48 48"><path d="M9 13h30M19 13V8h10v5M13 13l2 26a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3l2-26M20 21v13M28 21v13" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-retour" viewBox="0 0 48 48"><path d="M40 24H9M21 11 8 24l13 13" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-carte" viewBox="0 0 48 48"><g fill="currentColor"><circle cx="11" cy="13" r="5"/><circle cx="24" cy="13" r="5"/><circle cx="37" cy="13" r="5"/><circle cx="11" cy="26" r="5"/><circle cx="24" cy="26" r="5"/><circle cx="37" cy="26" r="5"/><circle cx="11" cy="39" r="3.5" opacity=".5"/><circle cx="24" cy="39" r="3.5" opacity=".5"/><circle cx="37" cy="39" r="3.5" opacity=".5"/></g></symbol>
+  <symbol id="i-rejouer" viewBox="0 0 48 48"><path d="M10 24a14 14 0 1 0 5.5-11.1M13 4v10h10" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-son" viewBox="0 0 48 48"><path d="M7 19h8l11-9v28l-11-9H7Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M32 17a10 10 0 0 1 0 14M37 11a18 18 0 0 1 0 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="i-muet" viewBox="0 0 48 48"><path d="M7 19h8l11-9v28l-11-9H7Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M32 18l11 12M43 18 32 30" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="i-flocon" viewBox="0 0 48 48"><path d="M24 6v36M8.4 15l31.2 18M39.6 15 8.4 33M24 13l-5-5M24 13l5-5M24 35l-5 5M24 35l5 5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 48 48"><path d="M10 25l9 9 19-20" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 48 48"><path d="M13 13l22 22M35 13 13 35" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- Accueil : le choix de l'âge -->
+<section id="accueil" class="ecran">
+  <header class="barre">
+    <a class="pastille" href="../jeux/"><svg><use href="#i-retour"/></svg><span>Jeux</span></a>
+    <span class="pousse"></span>
+    <button class="rond bouton-son" type="button" aria-label="Couper le son"><svg><use href="#i-son"/></svg></button>
+  </header>
+  <div class="affiche">
+    <div class="vol" aria-hidden="true"><svg><use href="#profil"/></svg></div>
+    <h1>La tournée <span>du traîneau</span></h1>
+    <p class="accroche">Prépare les ordres, lance le traîneau et livre toutes les maisons&nbsp;!</p>
+    <div class="ages">
+      <button class="age age-4" type="button" data-age="4" aria-label="Jouer au niveau 4 ans">
+        <span class="chiffre">4</span><span class="ans">ans</span>
+        <span class="blocs" aria-hidden="true"><i class="bloc c-A"><svg><use href="#i-A"/></svg></i><i class="bloc c-G"><svg><use href="#i-G"/></svg></i><i class="bloc c-C"><svg><use href="#i-C"/></svg></i></span>
+        <span class="avance" aria-hidden="true"></span>
+      </button>
+      <button class="age age-7" type="button" data-age="7" aria-label="Jouer au niveau 7 ans">
+        <span class="chiffre">7</span><span class="ans">ans</span>
+        <span class="blocs" aria-hidden="true"><i class="bloc c-R"><svg><use href="#i-R"/></svg></i><i class="bloc c-A"><svg><use href="#i-A"/></svg></i><i class="bloc c-D"><svg><use href="#i-D"/></svg></i><i class="bloc c-C"><svg><use href="#i-C"/></svg></i></span>
+        <span class="avance" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- La guirlande des tableaux -->
+<section id="carte" class="ecran" hidden>
+  <header class="barre">
+    <button class="rond" type="button" id="carte-retour" aria-label="Retour au choix de l'âge"><svg><use href="#i-retour"/></svg></button>
+    <h2 class="titre-carte"><span id="carte-age">4</span> ans</h2>
+    <button class="rond bouton-son" type="button" aria-label="Couper le son"><svg><use href="#i-son"/></svg></button>
+  </header>
+  <div class="guirlande" id="guirlande"></div>
+</section>
+
+<!-- Le jeu -->
+<section id="jeu" class="ecran" hidden>
+  <header class="barre">
+    <button class="rond" type="button" id="jeu-carte" aria-label="Retour aux tableaux"><svg><use href="#i-carte"/></svg></button>
+    <div class="puces" id="puces" aria-hidden="true"></div>
+    <span class="sr" id="jeu-titre"></span>
+    <button class="rond bouton-son" type="button" aria-label="Couper le son"><svg><use href="#i-son"/></svg></button>
+  </header>
+  <div class="zone">
+    <div class="scene" id="scene"><div class="plateau" id="plateau"></div></div>
+    <div class="atelier" id="atelier">
+      <p class="mot" id="mot" aria-live="polite"></p>
+      <div class="piste" id="piste" role="group" aria-label="Ton programme"></div>
+      <div class="palette" id="palette" role="group" aria-label="Les ordres"></div>
+      <div class="actions">
+        <button class="outil" type="button" id="gomme" aria-label="Enlever le dernier ordre"><svg><use href="#i-gomme"/></svg></button>
+        <button class="outil" type="button" id="vider" aria-label="Tout effacer"><svg><use href="#i-vider"/></svg></button>
+        <span class="compte" id="compte" aria-hidden="true"></span>
+        <button class="go" type="button" id="go" aria-label="Lancer le traîneau"><svg class="i-go"><use href="#i-go"/></svg><svg class="i-stop"><use href="#i-stop"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- La fin du tableau -->
+<div id="bravo" class="voile" role="dialog" aria-modal="true" aria-labelledby="bravo-titre" hidden>
+  <div class="carton">
+    <div class="disque" aria-hidden="true"><div class="passe"><svg><use href="#profil"/></svg></div></div>
+    <div class="etoiles" id="etoiles" role="img"></div>
+    <h2 id="bravo-titre">Bravo&nbsp;!</h2>
+    <p id="bravo-mot"></p>
+    <div class="suite">
+      <button class="rond grand" type="button" id="bravo-carte" aria-label="Retour aux tableaux"><svg><use href="#i-carte"/></svg></button>
+      <button class="rond grand" type="button" id="bravo-rejouer" aria-label="Rejouer ce tableau"><svg><use href="#i-rejouer"/></svg></button>
+      <button class="go" type="button" id="bravo-suivant" aria-label="Tableau suivant"><svg><use href="#i-go"/></svg></button>
+    </div>
+  </div>
+</div>
+<canvas id="fete" aria-hidden="true"></canvas>
+
+<script src="niveaux.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
