@@ -1,0 +1,211 @@
+/* L'horloge du réveillon : le village est un seul SVG plein écran, le reste flotte dessus. */
+:root {
+  --encre: #1d2340; --papier: #fff8ec; --or: #f6c85f; --rouge: #d8443a; --vert: #2f9e6e; --nuit: #0b1038;
+  --bas: env(safe-area-inset-bottom, 0px); --gauche: env(safe-area-inset-left, 0px);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; overflow: hidden; background: var(--nuit); color: var(--encre);
+  font-family: "Baloo 2", "Space Grotesk", system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+#scene text { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; }
+#zone { cursor: grab; touch-action: none; outline: none; }
+#zone:active { cursor: grabbing; }
+#zone:focus-visible + #anneauFocus { opacity: 1; }
+#anneauFocus { opacity: 0; pointer-events: none; }
+.btn { cursor: pointer; outline: none; }
+.btn .fond { transition: transform .15s; transform-box: fill-box; transform-origin: center; }
+.btn:hover .fond, .btn:focus-visible .fond { transform: scale(1.08); }
+.btn:active .fond { transform: scale(.94); }
+.btn:focus-visible .fond { stroke: #ffffff; }
+body:not([data-ecran="jeu"]) #boutons, body[data-type="ordre"] #boutons { opacity: 0; pointer-events: none; }
+#boutons { transition: opacity .4s; }
+
+/* ce qui vit dans le village */
+.etoile { animation: scint 3.2s ease-in-out infinite; }
+@keyframes scint { 50% { opacity: .25; } }
+.zzz text { animation: zzz 3s ease-in-out infinite; opacity: 0; }
+.zzz text:nth-child(2) { animation-delay: 1s; } .zzz text:nth-child(3) { animation-delay: 2s; }
+@keyframes zzz { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -14px); } }
+.fumee circle { animation: fumee 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; opacity: 0; }
+.fumee circle:nth-child(2) { animation-delay: .8s; } .fumee circle:nth-child(3) { animation-delay: 1.6s; }
+@keyframes fumee { 0% { opacity: .9; transform: translate(0, 0) scale(.5); } 100% { opacity: 0; transform: translate(-26px, -46px) scale(1.7); } }
+.flamme { animation: flamme .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes flamme { to { transform: scale(.86, 1.14); } }
+.ampoule { opacity: .3; transition: opacity .6s; }
+.allume .ampoule { opacity: 1; animation: clign 1.6s ease-in-out infinite; }
+.allume .ampoule:nth-child(2n) { animation-delay: .8s; }
+@keyframes clign { 50% { opacity: .55; } }
+#etoileSapin { transition: fill .6s; }
+.cadeau { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.2); transition: transform .7s cubic-bezier(.3, 1.6, .5, 1), opacity .3s; }
+.fete .cadeau { opacity: 1; transform: none; }
+.fete .cadeau:nth-child(2) { transition-delay: .25s; } .fete .cadeau:nth-child(3) { transition-delay: .5s; }
+#clocheHaut { transform-box: fill-box; transform-origin: 50% 0; }
+#clocheHaut.sonne { animation: sonne .9s ease-in-out 2; }
+@keyframes sonne { 25% { transform: rotate(24deg); } 75% { transform: rotate(-24deg); } }
+#btnCloche.pret .fond { animation: pret .7s ease-in-out infinite alternate; }
+@keyframes pret { to { transform: scale(1.14); } }
+#cadreHorloge.non { animation: non .45s; transform-box: fill-box; transform-origin: center; }
+@keyframes non { 25% { transform: rotate(-2.2deg); } 75% { transform: rotate(2.2deg); } }
+
+/* les aides de l'horloge */
+.aide-h { opacity: 0; transition: opacity .35s; pointer-events: none; }
+.aide-h.vu { opacity: 1; }
+.brille { fill: #f6c85f; transform-box: fill-box; transform-origin: center; }
+.brille.vu { animation: brille 1s ease-in-out infinite alternate; }
+@keyframes brille { from { opacity: .35; transform: scale(.9); } to { opacity: .85; transform: scale(1.12); } }
+.fant { stroke: #e0a11b; stroke-linecap: round; stroke-dasharray: 2 13; }
+
+/* neige, feu d'artifice, éclats */
+#neige, #feu, #eclats { position: fixed; inset: 0; pointer-events: none; }
+#feu { width: 100%; height: 100%; }
+#neige i { position: absolute; top: -12px; border-radius: 50%; background: #fff; opacity: .85; animation: tombe linear infinite; }
+@keyframes tombe { to { transform: translate(var(--dx), 104vh); } }
+#eclats b { position: absolute; left: 0; top: 0; font-size: 30px; line-height: 1; color: var(--or); text-shadow: 0 0 10px #fff3b0;
+  animation: eclat .95s cubic-bezier(.1, .7, .3, 1) forwards; }
+@keyframes eclat { from { transform: translate(-50%, -50%) scale(.3); opacity: 1; }
+  to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(140deg); opacity: 0; } }
+
+/* la guirlande des dix missions */
+#guirlande { position: fixed; left: 0; right: 0; top: 0; height: 40px; pointer-events: none; }
+#guirlande svg.fil { position: absolute; inset: 0; width: 100%; height: 100%; }
+#guirlande i { position: absolute; top: 5px; width: 20px; height: 28px; margin-left: -10px; transition: transform .3s; }
+#guirlande i:nth-child(2n) { top: 9px; }
+#guirlande i::before { content: ""; position: absolute; left: 6px; top: 0; width: 8px; height: 7px; border-radius: 2px; background: #2a3058; }
+#guirlande i::after { content: ""; position: absolute; left: 0; top: 6px; width: 20px; height: 22px; border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
+  background: #4a5182; box-shadow: inset -3px -3px 0 rgba(0, 0, 0, .18); transition: background .4s, box-shadow .4s; }
+#guirlande i.on::after { background: var(--c); box-shadow: inset -3px -3px 0 rgba(0, 0, 0, .12), 0 0 16px 5px var(--c); }
+#guirlande i.pop { animation: pop .6s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes pop { 40% { transform: scale(1.9); } }
+body[data-ecran="fin"] #guirlande i.on::after { animation: clign 1s ease-in-out infinite; }
+body[data-ecran="fin"] #guirlande i:nth-child(2n)::after { animation-delay: .5s; }
+body[data-ecran="titre"] #guirlande { opacity: .0; }
+
+/* la carte de mission */
+main { position: fixed; inset: 0; pointer-events: none; }
+main > * { pointer-events: auto; }
+#carte { position: absolute; left: calc(12px + var(--gauche)); top: 46px; width: min(47vw, 520px); padding: 10px 14px 12px;
+  border-radius: 24px; background: var(--papier); box-shadow: 0 10px 30px rgba(8, 12, 40, .35), inset 0 0 0 3px #fff;
+  animation: arrive .45s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes arrive { from { transform: translateY(-20px) scale(.96); opacity: 0; } }
+.entete { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+#num { padding: 3px 12px; border-radius: 999px; background: var(--rouge); color: #fff; font: 800 14px/1.4 "Baloo 2", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+#periode { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 6px; border-radius: 999px; background: #e9ecfa; font: 700 14px/1.4 "Baloo 2", sans-serif; }
+#periode svg { width: 20px; height: 20px; }
+#redire { margin-left: auto; width: 48px; height: 48px; flex: none; border: 0; border-radius: 50%; background: var(--vert); display: grid; place-items: center;
+  box-shadow: 0 4px 0 #1c6e4b; }
+#redire:active { transform: translateY(3px); box-shadow: 0 1px 0 #1c6e4b; }
+#redire svg, #barre svg { width: 26px; height: 26px; fill: #fff; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.corps { display: flex; align-items: center; gap: 12px; }
+#images { display: flex; align-items: center; gap: 8px; flex: none; }
+.ico { display: block; width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 4px 0 rgba(29, 35, 64, .18); }
+.badge { display: grid; place-items: center; min-width: 84px; height: 84px; padding: 0 12px; border-radius: 20px; background: var(--encre); color: var(--or);
+  font: 800 52px/1 "Baloo 2", sans-serif; box-shadow: 0 4px 0 #0c1030; white-space: nowrap; }
+.badge.long { font-size: 26px; line-height: 1.05; text-align: center; white-space: normal; max-width: 150px; width: auto !important; }
+.badge small { display: block; font: 700 13px/1 "Baloo 2", sans-serif; color: #7fe0b3; margin-top: -4px; }
+#titre { margin: 0; font: 800 23px/1.12 "Baloo 2", sans-serif; }
+#consigne { margin: 4px 0 0; font: 500 17px/1.2 "Baloo 2", sans-serif; color: #3c4266; }
+#consigne b.v { color: #1f7d55; font-weight: 800; } #consigne b.r { color: #c5352c; font-weight: 800; }
+#carte.bravo #titre { color: #1f7d55; }
+#aide { margin: 8px 0 0; padding: 8px 12px; border-radius: 14px; background: #fff1c9; box-shadow: inset 0 0 0 2px var(--or);
+  font: 700 16px/1.2 "Baloo 2", sans-serif; animation: arrive .3s; }
+
+#carte.ordre .corps { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+#carte.ordre #images { justify-content: center; gap: 10px; }
+.tuile { position: relative; order: 99; padding: 0; border: 0; background: none; border-radius: 22px; transition: transform .2s; }
+.tuile .ico { width: 100px; height: 100px; }
+.tuile:not(:disabled):hover, .tuile:focus-visible { transform: translateY(-4px) scale(1.04); outline: none; }
+.tuile:focus-visible .ico { box-shadow: 0 0 0 4px var(--or); }
+.tuile.ok { animation: pop .5s cubic-bezier(.3, 1.8, .5, 1); cursor: default; }
+.tuile.ok .ico { box-shadow: 0 0 0 4px var(--vert); }
+.tuile.ok::after { content: attr(data-rang); position: absolute; left: -6px; top: -6px; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--vert); color: #fff; font: 800 20px/32px "Baloo 2", sans-serif; text-align: center; box-shadow: 0 0 0 3px #fff; }
+.tuile.faux { animation: secoue .45s; }
+@keyframes secoue { 20% { transform: translateX(-8px) rotate(-4deg); } 60% { transform: translateX(8px) rotate(4deg); } }
+.tuile.indice .ico { animation: indice .7s ease-in-out infinite alternate; }
+@keyframes indice { to { box-shadow: 0 0 0 6px var(--or), 0 0 24px 8px var(--or); transform: scale(1.06); } }
+.fleche { order: 98; display: none; }
+
+/* accueil et fin */
+.voile { position: absolute; left: calc(18px + var(--gauche)); top: 18px; width: min(50vw, 560px); padding: 18px 22px 20px; border-radius: 30px;
+  background: rgba(13, 18, 56, .62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff8ec;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, .35), inset 0 0 0 2px rgba(246, 200, 95, .45); animation: arrive .6s cubic-bezier(.3, 1.3, .5, 1); }
+.sur { margin: 0; font: 700 16px/1.2 "Baloo 2", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--or); }
+h1, h2 { margin: 2px 0 6px; font: 800 clamp(38px, 7.4vh, 68px)/.95 "Baloo 2", sans-serif; text-shadow: 0 4px 0 rgba(8, 12, 40, .5); }
+h1 span { display: block; color: var(--or); }
+h2 { color: var(--or); }
+.histoire { margin: 0 0 14px; font: 500 clamp(15px, 2.6vh, 20px)/1.25 "Baloo 2", sans-serif; }
+.ages { display: flex; gap: 14px; }
+.age { flex: 1; display: grid; justify-items: center; padding: 10px 8px 12px; border: 0; border-radius: 24px; background: var(--papier); color: var(--encre);
+  box-shadow: 0 7px 0 #d9c7a3, 0 12px 24px rgba(0, 0, 0, .3); transition: transform .15s; }
+.age:hover, .age:focus-visible { transform: translateY(-4px) rotate(-1deg); outline: 4px solid var(--or); }
+.age:active { transform: translateY(5px); box-shadow: 0 2px 0 #d9c7a3; }
+.age .dessin { display: block; height: clamp(54px, 13vh, 96px); }
+.age .dessin svg { height: 100%; width: auto; display: block; overflow: visible; }
+.age b { font: 800 clamp(26px, 5vh, 38px)/1 "Baloo 2", sans-serif; color: var(--rouge); }
+.age .quoi { font: 700 clamp(13px, 2.2vh, 16px)/1.15 "Baloo 2", sans-serif; text-align: center; }
+.choix { display: flex; flex-wrap: wrap; gap: 10px; }
+.choix button, .choix a { padding: 12px 22px; border: 0; border-radius: 999px; font: 800 19px/1.1 "Baloo 2", sans-serif; text-decoration: none;
+  background: var(--papier); color: var(--encre); box-shadow: 0 5px 0 #d9c7a3; }
+.choix button:first-child { background: var(--or); box-shadow: 0 5px 0 #b5802f; }
+.choix a { background: transparent; color: #fff8ec; box-shadow: inset 0 0 0 2px rgba(255, 248, 236, .6); }
+.choix :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#final { animation-duration: 1s; padding-top: 14px; padding-bottom: 16px; -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(13, 18, 56, .78); }
+#final h2 { font-size: clamp(34px, 6.4vh, 58px); }
+#final .histoire { margin-bottom: 10px; }
+
+/* la barre du bas */
+#barre { position: fixed; left: calc(12px + var(--gauche)); bottom: calc(10px + var(--bas)); display: flex; gap: 8px; align-items: center; }
+#barre a, #barre button { height: 44px; min-width: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(8, 12, 30, .72); color: #fff;
+  font: 700 15px/44px "Baloo 2", sans-serif; text-decoration: none; display: grid; place-items: center; }
+#barre button { padding: 0; width: 44px; }
+#barre a:hover, #barre :focus-visible { background: rgba(8, 12, 30, .92); outline: 2px solid var(--or); }
+#barre svg { width: 22px; height: 22px; }
+#son .croix { display: none; } #son[aria-pressed="true"] .croix { display: inline; } #son[aria-pressed="true"] .ondes { display: none; }
+
+/* écrans bas : tablette 1024x600, téléphone couché */
+@media (max-height: 640px) {
+  #carte { top: 42px; padding: 8px 12px 10px; }
+  .ico, .badge { width: 72px; height: 72px; min-width: 72px; } .badge { font-size: 44px; } .badge.long { font-size: 22px; max-width: 130px; width: auto; }
+  .tuile .ico { width: 88px; height: 88px; }
+  #titre { font-size: 20px; } #consigne { font-size: 15.5px; } #aide { font-size: 14.5px; margin-top: 6px; padding: 6px 10px; }
+  #redire { width: 44px; height: 44px; }
+  #final { padding-top: 10px; padding-bottom: 12px; } #final .sur { font-size: 13px; } #final .histoire { font-size: 14.5px; margin-bottom: 8px; }
+  #final .choix button, #final .choix a { padding: 8px 16px; font-size: 16px; }
+}
+@media (max-height: 460px) {
+  #guirlande { height: 30px; } #guirlande i { transform: scale(.7); transform-origin: 50% 0; top: 2px; } #guirlande i:nth-child(2n) { top: 5px; }
+  #carte { top: 30px; left: calc(8px + var(--gauche)); width: min(48vw, 400px); padding: 6px 10px 8px; border-radius: 18px; }
+  .entete { margin-bottom: 3px; } #num, #periode { font-size: 12px; } #periode svg { width: 16px; height: 16px; }
+  #redire { width: 38px; height: 38px; box-shadow: 0 3px 0 #1c6e4b; }
+  .ico, .badge { width: 54px; height: 54px; min-width: 54px; border-radius: 14px; } .badge { font-size: 32px; } .badge.long { font-size: 16px; max-width: 96px; }
+  .badge small { font-size: 10px; }
+  .tuile .ico { width: 66px; height: 66px; } #carte.ordre #images { gap: 6px; }
+  #titre { font-size: 16px; } #consigne { font-size: 13px; margin-top: 2px; } #aide { font-size: 12.5px; padding: 4px 8px; margin-top: 4px; }
+  .voile { top: 8px; left: calc(8px + var(--gauche)); padding: 10px 14px 12px; border-radius: 20px; width: min(52vw, 440px); }
+  .sur { font-size: 12px; } .histoire { margin-bottom: 8px; font-size: 13px; } .age { padding: 6px 6px 8px; border-radius: 16px; }
+  .choix button, .choix a { padding: 8px 14px; font-size: 15px; }
+  #barre a, #barre button { height: 36px; min-width: 36px; line-height: 36px; font-size: 13px; } #barre button { width: 36px; }
+}
+/* écran debout : l'horloge prend la largeur, la carte passe au-dessus */
+@media (max-aspect-ratio: 1/1) {
+  #carte, .voile { left: 10px; right: 10px; width: auto; }
+  #carte { top: 40px; }
+  .voile { top: 14px; }
+  h1, h2 { font-size: clamp(34px, 9vw, 60px); }
+  .ico, .badge { width: 64px; height: 64px; min-width: 64px; } .badge { font-size: 40px; } .badge.long { font-size: 19px; max-width: 110px; }
+  .tuile .ico { width: min(21vw, 100px); height: min(21vw, 100px); } #carte.ordre #images { gap: 6px; }
+  #titre { font-size: 19px; } #consigne { font-size: 15px; } #aide { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .zzz text { opacity: 1; } .fumee circle { opacity: .7; }
+  .brille.vu { opacity: .8; }
+  #eclats { display: none; }
+  .tuile.indice .ico { box-shadow: 0 0 0 6px var(--or); }
+}

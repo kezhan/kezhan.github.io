@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’horloge du réveillon</title>
+<meta name="description" content="Un jeu de Noël pour apprendre à lire l’heure : tourne les aiguilles de la grande horloge et le village des lutins change en direct.">
+<meta name="theme-color" content="#0b1038">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="titre">
+
+<svg id="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax meet" aria-label="Le village des lutins et sa grande horloge"></svg>
+<div id="neige" aria-hidden="true"></div>
+<canvas id="feu" aria-hidden="true"></canvas>
+<div id="guirlande" aria-hidden="true"></div>
+<div id="eclats" aria-hidden="true"></div>
+
+<main>
+  <section id="accueil" class="voile">
+    <p class="sur">Le soir du 24 décembre…</p>
+    <h1>L’horloge <span>du réveillon</span></h1>
+    <p class="histoire">La grande horloge du village s’est arrêtée ! Tourne ses aiguilles pour remettre la journée des lutins à l’heure.</p>
+    <div class="ages">
+      <button type="button" class="age" data-age="4">
+        <span class="dessin" data-lutin="petit"></span>
+        <b>4 ans</b><span class="quoi">La journée et les heures pile</span>
+      </button>
+      <button type="button" class="age" data-age="7">
+        <span class="dessin" data-lutin="grand"></span>
+        <b>7 ans</b><span class="quoi">Demies, quarts et minutes</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="carte" hidden>
+    <div class="entete">
+      <span id="num">Mission 1 / 10</span>
+      <span id="periode"></span>
+      <button type="button" id="redire" aria-label="Réécouter la consigne">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+      </button>
+    </div>
+    <div class="corps">
+      <div id="images"></div>
+      <div class="txt" aria-live="polite">
+        <p id="titre"></p>
+        <p id="consigne"></p>
+      </div>
+    </div>
+    <p id="aide" role="status" hidden></p>
+  </section>
+
+  <section id="final" class="voile" hidden>
+    <p class="sur">Minuit sonne !</p>
+    <h2>Joyeux Noël !</h2>
+    <p class="histoire">Tu as rallumé les 10 lumières : l’horloge du village est réparée, et le Père Noël est passé juste à l’heure.</p>
+    <div class="choix">
+      <button type="button" id="rejouer">Rejouer</button>
+      <button type="button" id="changer">Changer d’âge</button>
+      <a href="../jeux/">Retour aux jeux</a>
+    </div>
+  </section>
+</main>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir au choix de l’âge" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<script src="jeu.js"></script>
+</body>
+</html>
