@@ -29,6 +29,8 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
   const glisse = async (x0, y0, x1, y1, pas = 10, tenir = 0) => { await pose(9, x0, y0); for (let i = 1; i <= pas; i++) { await bouge(9, x0 + (x1 - x0) * i / pas, y0 + (y1 - y0) * i / pas); await pause(30); } if (tenir) await pause(tenir); await leve(9); };
   p.on('console', m => { const t = m.text(); if ((m.type() === 'error' || m.type() === 'warning') && !/ReadPixels|GPU stall/i.test(t)) souci('console ' + m.type() + ' : ' + t); });
   p.on('pageerror', e => souci('erreur de page : ' + e.message + '\n' + e.stack));
+  p.on('crash', () => souci('LA PAGE A PLANTÉ'));
+  nav.on('disconnected', () => console.log('  (navigateur fermé : ' + new Date().toISOString() + ')'));
   p.on('requestfailed', r => souci('requête ratée : ' + r.url()));
   p.on('request', r => { const u = r.url(); if (!/^http:\/\/localhost|^data:|^blob:|fonts\.(googleapis|gstatic)\.com/.test(u)) souci('requête externe : ' + u); });
   await p.goto(URL);
@@ -55,6 +57,10 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
         if (!e.classList.contains('faite') && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2)) mal.push(`texte coupé : ${e.id || e.className} « ${e.textContent.trim().slice(0, 30)} »`);
       }
       for (const e of document.querySelectorAll('#consigne, #aide')) { if (e.hidden || !e.offsetParent) continue; const b = e.getBoundingClientRect(); if (b.height > innerHeight * .34) mal.push(`${e.id} trop haute : ${Math.round(b.height)} px sur ${innerHeight}`); }
+      // la consigne, l'aide, le tableau de bord et le viseur ne se recouvrent pas ; les boutons du bas non plus
+      const boites = ['consigne', 'aide', 'tableau', 'viseur', 'glisse', 'choix', 'pave', 'manette', 'suite'].map(id => document.getElementById(id)).filter(e => e && !e.hidden && e.offsetParent).map(e => ({ id: e.id, b: e.id === 'manette' ? null : e.getBoundingClientRect() }));
+      for (const e of document.querySelectorAll('#manette .touche')) boites.push({ id: 'touche ' + e.dataset.k, b: e.getBoundingClientRect() });
+      for (let i = 0; i < boites.length; i++) for (let j = i + 1; j < boites.length; j++) { const a = boites[i], c = boites[j]; if (!a.b || !c.b || !a.b.width || !c.b.width || (a.id.startsWith('touche') && c.id.startsWith('touche'))) continue; if (a.b.left < c.b.right - 3 && a.b.right > c.b.left + 3 && a.b.top < c.b.bottom - 3 && a.b.bottom > c.b.top + 3) mal.push(`${a.id} et ${c.id} se recouvrent`); }
       // la consigne ne passe pas sous la barre du haut
       const c = document.getElementById('consigne');
       if (c && !c.hidden && c.offsetParent) { const cb = c.getBoundingClientRect(); for (const e of document.querySelectorAll('#haut > :not(.pousse)')) { if (e.hidden) continue; const b = e.getBoundingClientRect(); if (b.width && cb.left < b.right - 2 && cb.right > b.left + 2 && cb.top < b.bottom - 2 && cb.bottom > b.top + 2) mal.push('consigne sous ' + (e.id || e.tagName)); } }
@@ -198,11 +204,14 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
           if (e.aide) { fautes.add('amarrage'); await tiens('a', false); await aideVue('amarrage de travers'); await pause(2500); }
           await pause(80); continue;
         }
-        const vise = (pos, v) => Math.max(-.9, Math.min(.9, -pos * .5)) - v, ecart = Math.hypot(c.y, c.z);
-        const dy = vise(c.y, c.vy), dz = vise(c.z, c.vz);
-        await tiens('ArrowUp', dy > .06); await tiens('ArrowDown', dy < -.06); await tiens('ArrowLeft', dz > .06); await tiens('ArrowRight', dz < -.06);
-        const vVoulue = ecart < .35 ? (c.d > 6 ? 1.6 : .5) : (c.d > 8 ? .4 : 0);
-        await tiens('a', c.vd < vVoulue - .08); await tiens('f', c.vd > vVoulue + .08);
+        // Par petites poussées dont la durée est choisie ici : le temps de réponse de la machine d'essai ne fausse
+        // plus le pilotage. Les boutons de deux axes sont tenus ensemble, puis relâchés chacun à son heure.
+        const ecart = Math.hypot(c.y, c.z), veut = (pos, v) => Math.max(-.7, Math.min(.7, -pos * .45)) - v;
+        const vVoulue = ecart < .4 ? (c.d > 6 ? 1.3 : .5) : (c.d > 8 ? .4 : 0);
+        const coups = [[veut(c.y, c.vy), .8, 'ArrowUp', 'ArrowDown'], [veut(c.z, c.vz), .8, 'ArrowLeft', 'ArrowRight'], [vVoulue - c.vd, .55, 'a', 'f']]
+          .filter(([err]) => Math.abs(err) > .07).map(([err, acc, plus, moins]) => ({ k: err > 0 ? plus : moins, ms: Math.min(700, Math.abs(err) / acc * 1000) })).sort((x, y) => x.ms - y.ms);
+        for (const c of coups) await tiens(c.k, true);
+        let passe = 0; for (const c of coups) { await pause(Math.max(0, c.ms - passe)); passe = Math.max(passe, c.ms); await tiens(c.k, false); }
         if (c.d < 3 && faute('cap-amarrage')) await capture(`m${m}-approche`);
         await pause(50); continue;
       }

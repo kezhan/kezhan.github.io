@@ -115,6 +115,8 @@ export function dire(t, garde = true, muet = false) {
   } catch (e) {}
 }
 export const redire = () => { if (dernierDit) dire(dernierDit); };
+/** Certains navigateurs (Safari) ne laissent parler qu'après une première phrase lancée par un geste : on la lance, muette. */
+export function amorceVoix() { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'fr-FR'; speechSynthesis.speak(u); } catch (e) {} }
 export const tais = () => { try { speechSynthesis.cancel(); } catch (e) {} };
 
 // ------------------------------------------------------------------ le rendu

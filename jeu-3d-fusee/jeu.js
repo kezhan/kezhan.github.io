@@ -1,6 +1,6 @@
 // Mission fusée — le jeu : l'accueil, le choix de l'âge, le plan des missions, la progression gardée, les récompenses.
 // monde.js bâtit les lieux en 3D, missions.js raconte les seize missions, interface.js tient les boutons et les jauges.
-import { $, Q, E, Son, Stop, arrete, creeRendu, branchesDoigt, demarre, suspend, viser, vue, redire, tais, dire, image, V3, ecran, centre, vise, rendu, toile, calme } from './moteur.js';
+import { $, Q, E, Son, Stop, arrete, creeRendu, branchesDoigt, demarre, suspend, viser, vue, redire, tais, dire, amorceVoix, image, V3, ecran, centre, vise, rendu, toile, calme } from './moteur.js';
 import { charge, aller, remonte, montre, F, G, astres } from './monde.js';
 import { MISSIONS, icone, nettoie } from './missions.js';
 import { etat, range, voile, tenu, relache, typo } from './interface.js';
@@ -23,7 +23,7 @@ function ecranDe(nom) {
 }
 function decorAccueil() {
   aller('pas'); remonte(['etage1', 'etage2', 'vaisseau', 'coiffe']); montre(F.g); G.passerelle.rotation.y = 0;
-  viser({ cible: new V3(0, 6.4, 0), dist: 50, az: .7, el: .07, champ: 40 }, true);
+  viser({ cible: new V3(0, 10.4, 0), dist: 54, az: .7, el: .07, champ: 40 }, true);      // la fusée sous le titre, pas derrière
   vue.tourne = .07; vue.libre = true; vue.elMin = .02; vue.elMax = .6;
 }
 function accueil() { arrete(); nettoie(); voile(false); decorAccueil(); ecranDe('accueil'); }
@@ -80,7 +80,7 @@ function reussie(i) {
 }
 
 // ------------------------------------------------------------------ les boutons
-for (const b of document.querySelectorAll('.age')) b.onclick = () => { Son.pret(); Son.toc(); E.age = +b.dataset.age; document.body.dataset.age = E.age; plan(); };
+for (const b of document.querySelectorAll('.age')) b.onclick = () => { Son.pret(); Son.toc(); if (Son.actif) amorceVoix(); E.age = +b.dataset.age; document.body.dataset.age = E.age; plan(); };
 $('changerAge').onclick = accueil;
 $('versPlan').onclick = () => { Son.toc(); plan(); };
 $('finPlan').onclick = plan;

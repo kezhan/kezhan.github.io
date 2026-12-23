@@ -39,7 +39,9 @@ h1, h2, h3, p, ol { margin: 0; padding: 0; }
   gap: .7em; padding: 4.5em 1.2em calc(1.2em + var(--bas)); text-align: center; color: var(--papier); }
 .plein { background: radial-gradient(circle at 50% 30%, #2c3a6e, #0d1228 75%); }
 #accueil { background: linear-gradient(180deg, rgba(13, 18, 40, .82), rgba(13, 18, 40, .05) 44%, rgba(13, 18, 40, .88)); justify-content: space-between; padding-top: 5em; }
-#accueil .tete { display: flex; flex-direction: column; gap: .3em; align-items: center; }
+/* le titre et l'histoire en haut, les deux âges en bas : entre les deux, on voit la fusée */
+#accueil { justify-content: flex-start; background: linear-gradient(180deg, rgba(13, 18, 40, .88), rgba(13, 18, 40, .6) 30%, rgba(13, 18, 40, 0) 46%, rgba(13, 18, 40, 0) 70%, rgba(13, 18, 40, .88)); }
+#accueil .ages { margin-top: auto; }
 #plan { background: rgba(13, 18, 40, .78); overflow-y: auto; justify-content: safe center; }
 #fin { background: radial-gradient(circle at 50% 30%, rgba(44, 58, 110, .9), rgba(13, 18, 40, .93) 75%); }
 h1 { font-size: clamp(2.3em, 9.5vmin, 5.2em); line-height: .92; font-weight: 800; text-shadow: 0 .06em 0 rgba(0, 0, 0, .4), 0 0 1em rgba(0, 0, 0, .35); }
@@ -82,7 +84,8 @@ h2 { font-size: clamp(1.7em, 6vmin, 3.2em); font-weight: 800; line-height: 1; co
 /* pendant une mission */
 #jeu { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
 #jeu > *, #bas > * { pointer-events: auto; }
-#consigne { position: absolute; top: calc(var(--haut) + .5em); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(calc(100vw - 33em), 44em);
+/* la consigne tient entre les boutons de gauche (Jeux, plan, numéro) et ceux de droite (voix, son), sans jamais passer dessous */
+#consigne { position: absolute; top: calc(var(--haut) + .5em); left: max(17.8em, 222px); right: max(8.4em, 110px); margin: 0 auto; width: fit-content; max-width: 46em;
   background: var(--papier); border-radius: 1.5em; padding: .5em 1.2em; box-shadow: 0 .25em 0 rgba(0, 0, 0, .3), 0 .5em 1.2em rgba(0, 0, 0, .25); pointer-events: none; }
 #texte { font-size: 1.3em; font-weight: 700; line-height: 1.16; text-align: center; }
 body[data-age="7"] #texte { font-size: 1.18em; }
@@ -160,6 +163,7 @@ body[data-age="7"] #texte { font-size: 1.18em; }
   :root { --u: clamp(10.5px, 3vh, 15px); }
   .plein, #accueil, #plan { padding-top: 3.8em; gap: .35em; }
   #accueil { background: rgba(13, 18, 40, .6); justify-content: center; }
+  #accueil .ages { margin-top: .4em; }
   #missions { gap: .55em; }
   .mission { min-height: 5.4em; }
   #tableau, #viseur { top: calc(var(--haut) + 4.4em); }
@@ -168,7 +172,7 @@ body[data-age="7"] #texte { font-size: 1.18em; }
 }
 /* écran debout : la consigne passe sous la barre */
 @media (orientation: portrait) {
-  #consigne { top: calc(var(--haut) + 4.5em); left: .6em; right: .6em; transform: none; width: auto; max-width: none; }
+  #consigne { top: calc(max(3.3em, 44px) + var(--haut) + 1.1em); left: .6em; right: .6em; margin: 0; width: auto; max-width: none; }
   #aide { top: calc(var(--haut) + 11em); }
   #tableau, #viseur { top: calc(var(--haut) + 11.2em); }
   #jeu:has(#tableau:not([hidden])) #aide { top: calc(var(--haut) + 20.5em); }
@@ -184,7 +188,7 @@ body[data-age="7"] #texte { font-size: 1.18em; }
 }
 /* petit écran : le curseur et les réponses remontent au-dessus du bouton de validation */
 @media (max-width: 900px) {
-  #jeu:has(#suite:not([hidden])) #bas { bottom: calc(var(--bas) + 5.2em); }
+  #jeu:has(#suite:not([hidden])) #bas { bottom: calc(var(--bas) + max(6.2em, 86px)); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }

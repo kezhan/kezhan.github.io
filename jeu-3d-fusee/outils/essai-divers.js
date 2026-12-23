@@ -45,7 +45,7 @@ const bien = t => console.log('  ok  ' + t);
   await capture(p, 'sans-paquet'); await p.context().close();
 
   console.log('— paquet donné une seule fois, voix, son, onglet caché');
-  p = await page({}, async p => { await p.addInitScript(() => { window.__dit = []; const s = window.speechSynthesis; if (s) { s.speak = u => window.__dit.push(u.text + ' [' + u.lang + ']'); s.cancel = () => {}; } }); });
+  p = await page({}, async p => { await p.addInitScript(() => { window.__dit = []; const s = window.speechSynthesis; if (s) { s.speak = u => { if (u.text.trim()) window.__dit.push(u.text + ' [' + u.lang + ']'); }; s.cancel = () => {}; } }); });
   await p.goto(BASE + '?q=2&vite=4'); await pret(p);
   await p.evaluate(() => { localStorage.clear(); window.__dons = []; const d = Paquet.donner.bind(Paquet); Paquet.donner = (a, r) => { const x = d(a, r); window.__dons.push([a, r, x]); return x; }; });
   await p.click('.age[data-age="4"]', { force: true }); await p.waitForFunction(() => __jeu.ecran === 'plan');
@@ -80,7 +80,7 @@ const bien = t => console.log('  ok  ' + t);
   await p.context().close();
 
   console.log('— 7 ans : pas de lecture automatique, bouton « réécouter »');
-  p = await page({}, async p => { await p.addInitScript(() => { window.__dit = []; const s = window.speechSynthesis; if (s) { s.speak = u => window.__dit.push(u.text); s.cancel = () => {}; } }); });
+  p = await page({}, async p => { await p.addInitScript(() => { window.__dit = []; const s = window.speechSynthesis; if (s) { s.speak = u => { if (u.text.trim()) window.__dit.push(u.text); }; s.cancel = () => {}; } }); });
   await p.goto(BASE + '?age=7&m=1&q=2'); await pret(p); await pause(2500);
   const a7 = await p.evaluate(() => window.__dit.length); await p.click('#redire'); await pause(300); const b7 = await p.evaluate(() => window.__dit.length);
   if (a7 !== 0 || b7 !== 1) souci('voix à 7 ans : ' + a7 + ' puis ' + b7); else bien('7 ans : rien n’est lu d’office ; le bouton haut-parleur lit la consigne');

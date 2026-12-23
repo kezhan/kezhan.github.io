@@ -506,7 +506,7 @@ async function amarrer() {
       { touches: [{ k: 'frein', t: 'Freiner' }, { k: 'avance', t: 'Avancer', rouge: true }] }]);
     etat.etape = 'piloter';
     etat.capsule = () => ({ e, d, vd, vl });
-    let recule = false, sonJet = 0;
+    let recule = false, sonJet = 0, reculs = 0;
     await promesse(ok => chaque(dt => {
       if (!recule) {
         const ay = (tenu.haut ? 1 : 0) - (tenu.bas ? 1 : 0), az = (tenu.gauche ? 1 : 0) - (tenu.droite ? 1 : 0);
@@ -518,12 +518,13 @@ async function amarrer() {
       }
       c.position.set(PORT + d, e.y, e.z);
       vue.b.cible.set(PORT + d - 7, .6 + e.y * .5, e.z * .5);
-      const ecart = Math.hypot(e.y, e.z), bon = ecart < .7;
+      // après trois essais manqués, l'ordinateur de bord aide un peu : la tolérance s'élargit (sans le dire)
+      const large = Math.min(3, Math.max(0, reculs - 2)), ecart = Math.hypot(e.y, e.z), bon = ecart < .7 + large * .2, vMax = .8 + large * .2;
       jauge('dist', 0, virgule(Math.max(0, d)) + ' m'); jauge('vit', Math.abs(vd) / 3, virgule(vd) + ' m/s', vd <= .8 ? 'bon' : 'mal'); jauge('ecart', 0, virgule(ecart) + ' m', bon ? 'bon' : 'mal');
       $('point').style.transform = `translate(${borne(-e.z / 6, -1, 1) * 4.2}em, ${borne(-e.y / 6, -1, 1) * 4.2}em)`; $('viseur').classList.toggle('bon', bon);
       if (d <= 0 && !recule) {
-        if (bon && vd <= .8) { ok(); return false; }
-        recule = true; Son.jet();
+        if (bon && vd <= vMax) { ok(); return false; }
+        recule = true; reculs++; Son.jet();
         aide(!bon ? `Pas en face : la capsule est à ${virgule(ecart)} m du centre. L’ordinateur de bord la fait reculer : ramène le point jaune dans le rond vert avant d’avancer.`
           : `Trop vite : ${virgule(vd)} m/s ! Au contact, il faut moins de 0,8 m/s. L’ordinateur de bord fait reculer la capsule : freine avant d’arriver.`);
         const d0 = d; vd = 0; vl.y = vl.z = 0;
@@ -838,7 +839,9 @@ async function alunir() {
       L.rotation.z = a4 ? 0 : borne(-s.vx * .03, -.2, .2);
       if (s.y <= sol) {
         s.y = sol;
-        const dedans = a4 || Math.abs(s.x) < 6.2, doux_ = -s.vy <= (a4 ? 3.6 : 2.05), droit = a4 || Math.abs(s.vx) <= 1.2;
+        // après trois essais manqués, les pieds du module amortissent un peu plus (jamais de mission infaisable)
+        const large = Math.min(3, Math.max(0, essais - 2));
+        const dedans = a4 || Math.abs(s.x) < 6.2 + large * .6, doux_ = -s.vy <= (a4 ? 3.6 : 2.05 + large * .45), droit = a4 || Math.abs(s.vx) <= 1.2 + large * .3;
         if (dedans && doux_ && droit) { pose_ = true; ok(); return false; }
         // raté : jamais de casse, les pieds amortissent et l'ordinateur de bord remonte le module
         gele = true; essais++; allume('lunaire', 1); Son.sourd(); poussiere(s.x, 30); vue.secousse = .2;

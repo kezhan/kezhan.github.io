@@ -50,11 +50,24 @@ cible de l'étape, un point de l'écran où le doigt l'atteint.
     node jeu-3d-fusee/outils/essai.js 4 1180 820 captures/   # âge, largeur, hauteur, dossier des captures
     node jeu-3d-fusee/outils/essai.js 7 390 844 captures/ 2.5 1   # téléphone debout, au doigt
 
+Tous les scripts lisent `FUSEE_URL` (par défaut `http://localhost:8765/jeu-3d-fusee/`) si le serveur est ailleurs.
+
 `essai.js` (Playwright) part de l'accueil, choisit l'âge, joue les huit missions jusqu'au bout — en touchant
-les vrais boutons et la vraie scène, en pilotant l'amarrage et l'alunissage au clavier — et fait exprès une erreur
-à chaque sorte d'étape pour vérifier que l'aide s'affiche. Il échoue s'il voit une erreur ou un avertissement
-dans la console, une requête ratée ou externe (hors polices), un bouton qui dépasse de l'écran, une consigne qui
-passe sous la barre du haut, une progression non gardée ou un paquet de cartes donné deux fois.
+les vrais boutons et la vraie scène — et fait exprès une erreur à chaque sorte d'étape pour vérifier que l'aide
+s'affiche. Sans le dernier `1`, il clique à la souris et pilote au clavier. Avec lui, **tout se fait au doigt** :
+de vrais `touchstart`/`touchmove`/`touchend` (protocole du navigateur), les boutons de l'amarrage et de
+l'alunissage tenus enfoncés, parfois deux à la fois, les curseurs et la capsule glissés. `FUSEE_MISSIONS=5,8` ne
+joue que ces missions. Il échoue s'il voit une erreur ou un avertissement dans la console, une requête ratée ou
+externe (hors polices), un bouton qui dépasse de l'écran ou caché par un autre, une cible de moins de 44 px, un
+texte coupé, deux panneaux qui se recouvrent, une consigne qui passe sous la barre du haut, un bouton tenu que
+le jeu ne voit pas, une progression non gardée ou un paquet de cartes donné deux fois.
+
+    node jeu-3d-fusee/outils/essai-doigts.js captures/ 844 390
+
+`essai-doigts.js` malmène les doigts et la sauvegarde : appui très long, doigt qui glisse hors du bouton, toucher
+annulé par le système, deux boutons à la fois, deux doigts sur le même bouton, onglet caché pendant l'appui,
+pincement à deux doigts et paume posée sur la scène (rien ne doit être validé, la page ne doit pas zoomer), sept
+sauvegardes abîmées, rechargement en pleine mission, navigateur sans voix et sans son.
 
     node jeu-3d-fusee/outils/essai-divers.js captures/
 
@@ -62,6 +75,19 @@ passe sous la barre du haut, une progression non gardée ou un paquet de cartes 
 seule fois par mission, la voix (lue d'office à 4 ans, sur demande à 7 ans), le bouton du son, la pause quand
 l'onglet est caché, la qualité qui s'allège toute seule, les mouvements réduits, et l'accueil et le plan à sept
 tailles d'écran.
+
+    node jeu-3d-fusee/outils/mesure.js captures/ 1180 820 2      # largeur, hauteur, points par pixel
+    node jeu-3d-fusee/outils/vue.js vue.jpg 7 8 844 390 1500 descente
+
+`mesure.js` relève, au début de chaque mission, les appels de dessin, les triangles, les textures et la taille de
+l'image calculée (`renderer.info`), puis le délai entre le doigt posé sur « Freiner » et la réaction du jeu avec
+le processeur ralenti quatre fois. `vue.js` fait une seule capture d'un début de mission, pour juger un cadrage.
+
+### Mesures (décembre 2026, tablette 1180 × 820 à 2 points par pixel, qualité la plus belle)
+
+MESURES
+
+`avant-apres/` garde quelques captures d'avant et d'après ces retouches.
 
 ## Les faits, relus un par un
 
@@ -97,5 +123,8 @@ Ce que le jeu affirme, et la valeur de référence.
 
 Simplifications voulues (elles ne sont pas présentées comme des faits) : la fusée est imaginaire (300 t, poussées
 de 150 à 410 t, vitesses et altitudes de séparation simplement plausibles) ; l'amarrage tolère 0,8 m/s et
-l'alunissage 2 m/s, plus que dans la réalité ; les distances des scènes d'orbite sont resserrées pour l'image ;
+l'alunissage 2 m/s, plus que dans la réalité, et un peu plus encore à partir du quatrième essai manqué (jusqu'à
+1,4 m/s et 3,4 m/s : personne ne reste bloqué) ; le module lunaire du fichier
+`lunaire.glb` est agrandi 1,9 fois dans le jeu (`GROS` dans `missions.js`) : il se voit de haut et fait à peu
+près quatre fois la taille de l'astronaute, comme un vrai module d'environ 7 m ; les distances des scènes d'orbite sont resserrées pour l'image ;
 seule la scène « Cap sur la Lune » est à l'échelle (tailles et distance).
