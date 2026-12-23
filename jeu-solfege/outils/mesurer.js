@@ -5,6 +5,8 @@
 // confettis et carton « étape réussie »). Pour chacun, sur une fenêtre de 3 s :
 //   script (ms par image, moyenne et p95), fil principal (tout le travail : script, style, mise en page, peinture ; ms par image),
 //   tâches longues (> 50 ms : nombre, durée totale, la pire), images par seconde et images perdues (%),
+//   cpuFil / cpuScript : millisecondes de processeur consommées par seconde par le fil de la page (en tout / en script),
+//   la mesure la plus fiable quand la machine est chargée par autre chose,
 //   et le délai entre un toucher et la première image qui montre la réaction (ms).
 // Le parcours est rejoué --fois fois ; la dernière ligne « RESULTAT {...} » donne la médiane (et le détail de chaque tour).
 'use strict';
@@ -88,6 +90,9 @@ async function tour(navigateur) {
       const taches = fil.filter(e => e.name === 'RunTask' || e.name === 'ThreadControllerImpl::RunTask');
       const p = parImage((taches.length ? taches : fil).map(e => [e.ts / 1000, (e.ts + e.dur) / 1000]), t0, t1);   // à défaut de tâches nommées : tout ce que fait le fil
       if (process.env.MESURE_DETAIL) { const par = {}; fil.forEach(e => { par[e.name] = (par[e.name] || 0) + e.dur / 1000; }); console.log(nom, Object.entries(par).sort((x, y) => y[1] - x[1]).slice(0, 14).map(x => x[0] + ' ' + x[1].toFixed(0)).join(', ')); }
+      // temps de processeur réellement consommé par le fil de la page (tdur), par seconde : ne dépend pas de la charge de la machine
+      const cpu = l => { let fin = 0, tot = 0; l.slice().sort((x, y) => x.ts - y.ts).forEach(e => { if (e.ts >= fin) { tot += (e.tdur || 0) / 1000; fin = e.ts + (e.dur || 0); } }); return arrondi(tot / ((t1 - t0) / 1000), 0); };
+      res.cpuFil = cpu(taches.length ? taches : fil); res.cpuScript = cpu(fil.filter(e => SCRIPT[e.name])); res.cpuImage = res.ips ? arrondi(res.cpuFil / res.ips, 1) : null;   // processeur par image affichée
       res.scriptMoy = arrondi(s.moy, 2); res.scriptP95 = arrondi(s.p95, 2); res.filMoy = arrondi(p.moy, 2); res.filP95 = arrondi(p.p95, 2);
     }
     return res;
