@@ -80,8 +80,22 @@ const tais = () => { try { speechSynthesis.cancel(); } catch (e) {} };
 
 // ------------------------------------------------------------------ progression
 const CLE = 'jeu-3d-volcan';
-function sauve() { try { return JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { return {}; } }
-function faites(age) { const f = sauve()[age]; return Array.isArray(f) ? f : []; }
+// La sauvegarde peut être absente, interdite ou abîmée : on ne garde que ce qui ressemble à { "4": [0, 1], "7": [0] }.
+function sauve() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) {}
+  return s && typeof s === 'object' && !Array.isArray(s) ? s : {};
+}
+function faites(age) { const f = sauve()[age], n = (MISSIONS[age] || []).length; return Array.isArray(f) ? [...new Set(f.filter(i => Number.isInteger(i) && i >= 0 && i < n))] : []; }
+// L'adresse retient l'âge et la mission : si la page se recharge (tablette qui manque de mémoire), on reprend au même endroit.
+function retiens(age, m) {
+  try {
+    const u = new URL(location.href);
+    if (age) u.searchParams.set('age', age); else u.searchParams.delete('age');
+    if (m) u.searchParams.set('m', m); else u.searchParams.delete('m');
+    history.replaceState(null, '', u);
+  } catch (e) {}
+}
 function note(age, i) { try { const s = sauve(), f = faites(age); if (!f.includes(i)) f.push(i); s[age] = f; localStorage.setItem(CLE, JSON.stringify(s)); } catch (e) {} }
 
 // ------------------------------------------------------------------ écrans
@@ -89,7 +103,27 @@ function montre(nom) {
   etat.ecran = nom; document.body.setAttribute('data-ecran', nom);
   for (const s of ['charge', 'accueil', 'plan', 'jeu', 'fin']) $(s).hidden = s !== nom;
   $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin'); $('num').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu';
+  mesure();
 }
+// La place que prend l'interface en haut et en bas : la caméra cadre la scène dans ce qui reste libre.
+function mesure() {
+  const H = innerHeight, bas = e => e.getBoundingClientRect().bottom, vu = e => !e.hidden && e.getBoundingClientRect().height > 0;
+  let h = 0, b = 0;
+  if (etat.ecran === 'jeu') {
+    h = Math.max(bas($('haut')), bas($('consigne')), vu($('aide')) ? bas($('aide')) : 0);
+    const hauts = [...$('bas').children].filter(vu).map(e => e.getBoundingClientRect().top); if (hauts.length) b = H - Math.min(...hauts);
+    // en paysage sur un téléphone, la consigne se glisse entre les boutons du haut
+    const g = $('num').hidden ? $('versPlan') : $('num'), d = $('redire').hidden ? $('son') : $('redire');
+    const cote = Math.max(g.getBoundingClientRect().right, innerWidth - d.getBoundingClientRect().left) + 8;
+    $('jeu').style.setProperty('--cote', cote + 'px');
+  } else if (etat.ecran === 'accueil') {
+    h = bas(document.querySelector('#accueil h1')); b = H - document.querySelector('#accueil .histoire').getBoundingClientRect().top;
+  }
+  if (h + b > H * .72) { const k = H * .72 / (h + b); h *= k; b *= k; }
+  M.marges(h, b);
+}
+addEventListener('resize', () => requestAnimationFrame(mesure));
+if (window.ResizeObserver) { const ro = new ResizeObserver(mesure); for (const n of ['consigne', 'aide', 'bas', 'outils', 'choix']) ro.observe($(n)); }
 async function fondu(f) {
   const v = $('voile'); v.classList.add('vu'); await pause(calme ? 60 : 320);
   await f(); await pause(60); v.classList.remove('vu');
@@ -110,10 +144,10 @@ function ecris(t, oui = false) {
   if (etat.age === 4) dire(t);
 }
 function aide(t) {
-  const a = $('aide'); a.hidden = true; void a.offsetWidth; a.textContent = t; a.hidden = false; Son.oups(); dernierDit = t;
+  const a = $('aide'); a.hidden = true; void a.offsetWidth; a.textContent = t; a.hidden = false; Son.oups(); dernierDit = t; mesure();
   if (etat.age === 4) dire(t);
 }
-const sansAide = () => { $('aide').hidden = true; };
+const sansAide = () => { $('aide').hidden = true; mesure(); };
 function points(n, total) { const p = $('points'); p.hidden = false; p.innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'fait' : ''}"></i>`).join(''); }
 // Attend « Continuer ». À 4 ans, on continue aussi tout seul après le temps d'écouter la phrase.
 function suite(auto = 0) {
@@ -188,11 +222,11 @@ const PAS = {
   async ordre(p, stop) {
     let n = 0; const total = p.suite.length;
     const dit = () => ecris(p.txt + (n ? ' ' + p.suite.slice(0, n).map((x, i) => (i + 1) + '. ' + NOMS[x].toLowerCase()).join(', ') + '…' : ''));
-    dit(); points(0, total);
+    dit(); points(0, total); M.voulu = [p.suite[0]];          // le doigt est large : la couche attendue se laisse toucher à quelques pixels près
     await new Promise(ok => {
       M.surTouche = noms => {
         if (!noms.length) return;
-        if (noms.includes(p.suite[n])) { n++; Son.clic(); sansAide(); points(n, total); if (n >= total) { M.surTouche = null; ok(); } else dit(); }
+        if (noms.includes(p.suite[n])) { n++; M.voulu = [p.suite[n]]; Son.clic(); sansAide(); points(n, total); if (n >= total) { M.surTouche = null; M.voulu = null; ok(); } else dit(); }
         else if (!p.suite.slice(0, n).some(x => noms.includes(x))) aide(p.aide + ' Tu cherches maintenant la couche n° ' + (n + 1) + '.');
       };
     });
@@ -312,7 +346,12 @@ const ACTIONS = {
     await new Promise(ok => {
       M.surTouche = async noms2 => {
         const a = noms2.find(x => noms.includes(x) && !M.E.sauves.includes(x));
-        if (!a) { if (noms2.includes('bateau')) aide('C’est le bateau : les animaux y seront à l’abri. Cherche les animaux sur l’île !'); return; }
+        if (!a) {
+          if (noms2.includes('bateau')) aide('C’est le bateau : les animaux y seront à l’abri. Cherche les animaux sur l’île !');
+          else if (noms2.some(x => noms.includes(x))) aide(NOMS[noms2.find(x => noms.includes(x))] + ' est déjà à l’abri sur le bateau. Cherche les autres animaux !');
+          else if (noms2.length) aide(p.aide || 'Ici, il n’y a pas d’animal. Cherche bien : ils sautillent sur l’île, près des arbres et sur la plage.');
+          return;
+        }
         dernier = Date.now(); repere(null); sansAide(); Son.saut(); n++; points(n, 5);
         ecris(NOMS[a] + ' est à l’abri !');
         await M.sauve(a); Son.plouf();
@@ -336,7 +375,7 @@ const ACTIONS = {
         if (occupe || !noms.length) return;
         if (!noms.some(x => ['volcan', 'cratere', 'lave', 'cone'].includes(x))) { aide('Touche le volcan : la grande montagne, au milieu de l’île.'); return; }
         occupe = true; sansAide(); const k = n;
-        M.camVers(null, 1.4, { az: M.faceA(k) + (k === 2 ? -.5 : 0), el: .5, d: 27, l: 20, c: [0, .6, 0] });
+        M.camVers(null, 1.4, { az: M.faceA(k) + (k === 2 ? -.5 : 0), el: .44, l: 15, h: 9.6, c: [0, 1.4, 0] });
         M.eruption('effusive'); Son.boum(); Son.gronde(.45);
         await M.couler(k, 3.4); if (stop()) return;
         Son.pschitt();
@@ -348,7 +387,7 @@ const ACTIONS = {
     });
     M.voulu = null;
     if (stop()) return;
-    M.camVers('ile', 2, { el: .62 }); $('points').hidden = true;
+    M.camVers('ile', 2, { el: .55 }); $('points').hidden = true;
     await bravo(p.oui);
   },
 
@@ -406,7 +445,7 @@ const ACTIONS = {
 // ------------------------------------------------------------------ dérouler une mission
 async function lance(i) {
   const age = etat.age, mission = MISSIONS[age][i], course = ++etat.course, stop = () => course !== etat.course;
-  etat.i = i; tais();
+  etat.i = i; tais(); retiens(age, i + 1);
   await fondu(async () => {
     montre('jeu'); nettoie();
     $('num').innerHTML = `<span><span class="mot">Mission </span>${i + 1}</span>` + mission.pas.map(() => '<i></i>').join('');
@@ -426,7 +465,7 @@ async function lance(i) {
 
 function finMission(i) {
   const age = etat.age, deja = faites(age).includes(i);
-  note(age, i);
+  note(age, i); retiens(age, 0);
   const f = faites(age), k = Math.floor(i / 3), etapeFinie = [0, 1, 2].every(j => f.includes(k * 3 + j)), tout = f.length >= MISSIONS[age].length;
   let adresse = '';
   if (etapeFinie && !deja) { try { if (window.Paquet) adresse = window.Paquet.donner(String(age), 'volcan-' + age + '-etape-' + (k + 1)) || ''; } catch (e) {} }
@@ -443,7 +482,7 @@ function finMission(i) {
 }
 
 function plan() {
-  etat.course++; nettoie(); tais();
+  etat.course++; nettoie(); tais(); retiens(etat.age, 0);
   const age = etat.age, f = faites(age), tout = Q.has('tout');
   const suivante = MISSIONS[age].findIndex((m, j) => !f.includes(j));
   $('etapes').innerHTML = ETAPES[age].map((e, k) => {
@@ -459,7 +498,7 @@ function plan() {
 }
 
 function accueil() {
-  etat.course++; nettoie(); tais(); montre('accueil');
+  etat.course++; nettoie(); tais(); retiens(0, 0); montre('accueil');
   M.regle({ vue: 'ile', coupe: false, niveau: 1, eruption: 'effusive', coulees: 2, deltas: 0, animaux: false }); M.auto(.12);
 }
 
@@ -470,7 +509,8 @@ async function depart() {
     await M.prepare(k => { $('jauge').style.width = Math.round(k * 100) + '%'; });
   } catch (e) {
     console.error(e);
-    $('chargeTxt').textContent = 'Oh ! L’île n’a pas pu se charger. Vérifie la connexion, puis recharge la page.';
+    $('chargeTxt').textContent = 'Oh ! L’île n’a pas pu se charger. Vérifie la connexion, puis touche le bouton.';
+    document.querySelector('.jauge').hidden = true; $('recharger').hidden = false; $('recharger').onclick = () => location.reload();
     return;
   }
   document.querySelectorAll('.age').forEach(b => { b.onclick = () => { etat.age = +b.dataset.age; document.body.setAttribute('data-age', etat.age); Son.clic(); plan(); }; });
@@ -483,6 +523,9 @@ async function depart() {
     Son.actif = !Son.actif; $('son').setAttribute('aria-pressed', String(Son.actif)); $('son').setAttribute('aria-label', Son.actif ? 'Couper le son' : 'Remettre le son');
     if (!Son.actif) { tais(); Son.gronde(0); } else Son.clic();
   };
+  // la carte graphique reprise par le système : on prévient, puis on reprend quand elle revient
+  M.surPerte = perdu => { $('perdu').hidden = !perdu; if (perdu) { tais(); Son.gronde(0); } };
+  $('perduBouton').onclick = () => location.reload();
   document.addEventListener('visibilitychange', () => {
     M.marche(!document.hidden);
     if (document.hidden) { tais(); if (Son.ctx) Son.ctx.suspend(); } else if (Son.ctx) Son.ctx.resume();
