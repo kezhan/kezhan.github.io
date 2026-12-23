@@ -99,6 +99,8 @@ window.ILE_DES_JEUX = {
      texte: "Des casse-tête de logique : grilles d'animaux, labyrinthes à clés, suites, qui habite où, pesées."},
     {dossier: 'jeu-3d-fusee', titre: "Mission fusée", quartier: 'sciences', lieu: 'fusee',
      texte: "En 3D : construire la fusée, décoller, rejoindre la station spatiale et se poser sur la Lune."},
+    {dossier: 'jeu-3d-chateau', titre: "Le château fort", quartier: 'monde', lieu: 'chateau',
+     texte: "En 3D : visiter un château du Moyen Âge, le construire, connaître ses habitants et le défendre."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
