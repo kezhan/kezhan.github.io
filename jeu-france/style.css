@@ -320,7 +320,7 @@ body[data-age="4"] .carton .mot { display: none; } body[data-age="4"] .carton .p
 
 /* tablette couchée : quand le panneau ne porte qu'une question et son aide, il a de la place : les textes se lisent de loin */
 @media (min-width: 1000px) and (min-height: 700px) {
-  #panneau:has(#choix[hidden]):has(#intro[hidden]) #consigne { font-size: 1.75rem; } body[data-age="4"] #panneau:has(#choix[hidden]) #consigne { font-size: 2.2rem; }
-  #panneau:has(#choix[hidden]):has(#intro[hidden]) #aide { font-size: 1.25rem; line-height: 1.3; }
+  #panneau:has(#choix[hidden]):has(#intro[hidden]):has(#pret[hidden]) #consigne { font-size: 1.75rem; } body[data-age="4"] #panneau:has(#choix[hidden]) #consigne { font-size: 2.2rem; }
+  #panneau:has(#choix[hidden]):has(#intro[hidden]):has(#pret[hidden]) #aide { font-size: 1.25rem; line-height: 1.3; }
   .tampon b { font-size: 1.12rem; } #carnet .histoire { font-size: 1.2rem; }
 }
