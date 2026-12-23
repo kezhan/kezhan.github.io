@@ -570,7 +570,7 @@ async function epreuves(nav, dossier) {
     q = await p.evaluate(function () { return window.__dit.slice(); });
     var dernier = propre(q[q.length - 1] || '');
     if (dernier.indexOf(propre(m.dire || m.txt).replace(/[«»]/g, '').replace(/\s+/g, ' ')) < 0) souci(ou + ' étape ' + (k + 1) + ' : la consigne n’est pas dite (« ' + dernier + ' »)');
-    if (m.t === 'choix') m.options.forEach(function (op) { if (dernier.indexOf(propre(op.mot)) < 0) souci(ou + ' étape ' + (k + 1) + ' : la réponse « ' + op.mot + ' » n’est pas dite'); });
+    if (m.t === 'choix') (await plan(p, m)).mots.forEach(function (mot) { if (dernier.indexOf(mot) < 0) souci(ou + ' étape ' + (k + 1) + ' : la réponse « ' + mot + ' » n’est pas dite'); });
     if (k === 2) {   // réécouter
       await p.evaluate(function () { window.__dit = []; }); await toucher(p, '#redire', ou); await p.waitForTimeout(100);
       q = await p.evaluate(function () { return window.__dit.slice(); });
@@ -635,7 +635,7 @@ async function epreuves(nav, dossier) {
   for (k = 0; k < 2; k++) {
     ou = k ? 'police Baloo 2 chargée' : 'police bloquée';
     p = await ouvrir(nav, { stockage: { 'sante-progres': TOUT_OUVERT }, route: k ? null : async function (pg) { await pg.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.abort(); }); } });
-    await p.waitForTimeout(k ? 1500 : 100);
+    await p.waitForTimeout(k ? 4000 : 100);
     var police = await p.evaluate(function () { return document.fonts.check('800 20px "Baloo 2"') && Array.prototype.some.call(document.fonts, function (f) { return /Baloo/.test(f.family) && f.status === 'loaded'; }); });
     if (k && !police) { console.log('  (note) la police Baloo 2 ne se charge pas ici (réseau) : seule la police de repli est vérifiée'); await fermer(p, ou); break; }
     if (!k && police) souci(ou + ' : la police est chargée malgré le blocage');
