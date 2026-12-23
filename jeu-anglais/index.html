@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hello ! Le voyage en ballon</title>
+<meta name="description" content="Les premiers mots d’anglais en montgolfière : écouter et toucher la bonne image à 4 ans, lire, écrire et faire de petites phrases à 7 ans.">
+<meta name="theme-color" content="#2b3a8c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<header id="barre">
+  <a id="retour" class="rond" href="../jeux/" aria-label="Retour aux jeux">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7" fill="none"/></svg><span>Jeux</span>
+  </a>
+  <button type="button" id="maison" class="rond" aria-label="Revenir en arrière" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" fill="none"/></svg>
+  </button>
+  <p id="titre" aria-live="polite"></p>
+  <div id="perles" aria-hidden="true"></div>
+  <button type="button" id="son" class="rond" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</header>
+
+<main>
+  <section id="accueil">
+    <div class="ciel" aria-hidden="true"><i class="n1"></i><i class="n2"></i><i class="n3"></i></div>
+    <div class="affiche">
+      <svg id="grandBallon" viewBox="0 0 120 170" aria-hidden="true"></svg>
+      <div class="texte">
+        <h1><span lang="en">Hello !</span> Le voyage en ballon</h1>
+        <p class="histoire">Monte dans la montgolfière de Kiko le perroquet : à chaque escale, de nouveaux mots d’anglais.</p>
+        <div class="ages">
+          <button type="button" class="age" data-age="4"><span class="vignette" id="vig4"></span><b>4 ans</b><span>J’écoute et je touche la bonne image</span></button>
+          <button type="button" class="age" data-age="7"><span class="vignette" id="vig7"></span><b>7 ans</b><span>Je lis, j’écris et je fais des phrases</span></button>
+        </div>
+        <p class="petit" id="voix"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="carte" hidden>
+    <div id="plan"></div>
+    <p id="motCarte" role="status" hidden></p>
+  </section>
+
+  <section id="jeu" hidden>
+    <aside id="cote">
+      <div id="bulle">
+        <p id="consigne"></p>
+        <div id="aide" aria-live="polite" hidden></div>
+        <button type="button" id="redire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>
+      </div>
+      <div id="pied"><svg id="decor" viewBox="-12 -22 184 160" aria-hidden="true"></svg><div id="kiko"></div></div>
+    </aside>
+    <div id="zone"></div>
+  </section>
+
+  <section id="fin" hidden>
+    <div class="diplome">
+      <p class="sur" lang="en">Well done!</p>
+      <h2 id="finTitre"></h2>
+      <div id="finEtoiles" aria-hidden="true"></div>
+      <p id="finMot"></p>
+      <div id="finMots"></div>
+      <a id="cadeau" hidden>
+        <svg viewBox="0 0 80 100" aria-hidden="true"><rect x="8" y="10" width="64" height="84" rx="10" fill="#2b3a8c"/><rect x="8" y="10" width="64" height="84" rx="10" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M40 30l6.500 13.500 14.500 2-10.500 10.500 2.500 14.500L40 63.500 27 70.500l2.500-14.500L19 45.500l14.500-2z" fill="#ffd23f"/></svg>
+        <span><b>Un paquet de cartes pour toi !</b>Ouvre-le dans ton album</span>
+      </a>
+      <div class="choix">
+        <button type="button" id="continuer" class="gros">Continuer le voyage</button>
+        <button type="button" id="rejouer" class="gros clair">Rejouer</button>
+      </div>
+    </div>
+    <div id="confettis" aria-hidden="true"></div>
+  </section>
+</main>
+
+<script src="../cartes/paquet.js"></script>
+<script src="mots.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
