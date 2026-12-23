@@ -311,6 +311,7 @@ body.fin::after { content: ""; position: fixed; inset: 0; z-index: 30; backgroun
   #bulle { flex: 1; max-height: 38vh; padding: 10px 4px 10px 12px; border-radius: 18px; }
   #bulle::after { left: -11px; bottom: auto; top: 22px; width: 16px; height: 16px; border-width: 0 0 3px 3px; }
   #scene { padding: 10px; border-radius: 22px; }
+  .carte.ici::after, .bac.ici::after, .pret.ici::after { inset: -6px -6px -10px; border-width: 5px; border-radius: 24px; }
   #texte { padding-bottom: 2px; }
   #retour { padding: 0; } #retour span { display: none; } #barre { gap: 6px; }
   #progres { gap: 3px; padding: 0; overflow: hidden; } #progres li { flex: 0 1 24px; width: auto; min-width: 0; border-width: 2px; } #progres li span { font-size: 11px; } #progres li.ici { box-shadow: 0 0 0 2px var(--soleil); }
@@ -370,10 +371,10 @@ body.fin::after { content: ""; position: fixed; inset: 0; z-index: 30; backgroun
   #continuer { min-height: 46px; padding: 8px 16px; font-size: 17px; } #savoir .note { font-size: 12.5px; margin-bottom: 3px; }
   #ours { flex-basis: 70px; } #bulle { max-height: calc(100% - 48px); }
   .carte .img { max-width: 20vh; } .situation { display: none; } .fiche .img { height: 20vh; }
-  #carte { padding-top: 58px; gap: 6px; padding-bottom: calc(8px + var(--bas)); } #carteOurs { width: 46px; } #carte h2 { font-size: 26px; } #carteTexte { font-size: 14px; margin-top: 0; } #changer { min-height: 44px; }
+  #carte { padding-top: 58px; gap: 6px; padding-bottom: calc(11px + var(--bas)); } #carteOurs { width: 46px; } #carte h2 { font-size: 26px; } #carteTexte { font-size: 14px; margin-top: 0; } #changer { min-height: 44px; }
   #missions { grid-auto-rows: minmax(96px, 1fr); gap: 9px; } .mission { padding: 4px 8px 7px; border-radius: 20px; box-shadow: 0 5px 0 var(--encre); gap: 2px; } .mission.fermee { box-shadow: 0 5px 0 #9fb3bf; }
   .mission .med { height: min(100%, 17vh); } .mission b { font-size: 15px; } .mission .num { width: 28px; height: 28px; font: 800 16px/28px "Baloo 2", sans-serif; left: 7px; top: 6px; } .mission .etat { width: 32px; }
-  #missions li:has(.ici)::after { inset: -6px -6px -11px; border-width: 6px; border-radius: 26px; }
+  #missions li:has(.ici)::after { inset: -5px -5px -10px; border-width: 5px; border-radius: 25px; }
   #bravo { padding: 8px; } #bravo .carton { width: min(100%, 780px); grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; row-gap: 4px; padding: 12px 20px 16px; border-radius: 26px; }
   #medaille { grid-row: 1 / span 4; align-self: center; width: clamp(90px, 34vh, 150px); } #bravoTitre { font-size: 26px; } #bravoTexte { font-size: 15px; padding: 7px 12px; line-height: 1.25; } #bravo .choix { margin-top: 4px; gap: 10px; }
   #bravo .gros, #versCarte, #paquet { min-height: 46px; padding: 8px 16px; font-size: 16px; }
@@ -400,3 +401,6 @@ body.fin::after { content: ""; position: fixed; inset: 0; z-index: 30; backgroun
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* les phrases courtes se coupent en lignes équilibrées, sans mot orphelin */
+#carteTexte, #bravoTexte, .histoire, .age i { text-wrap: balance; }
