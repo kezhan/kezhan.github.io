@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le château fort</title>
+<meta name="description" content="Un château fort du Moyen Âge en 3D, à faire tourner au doigt et à visiter : donjon, remparts, pont-levis, douves… Seize missions pour les 4 ans et les 7 ans.">
+<meta name="theme-color" content="#27324a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="charge">
+
+<canvas id="toile" aria-label="Le château fort en trois dimensions : fais-le tourner avec le doigt"></canvas>
+<div id="voile" aria-hidden="true"></div>
+<div id="etiquettes" aria-hidden="true"></div>
+
+<header id="haut">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none"/></svg><span>Jeux</span>
+  </a>
+  <button type="button" id="versPlan" hidden aria-label="Retour aux missions">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9l2-1V5h2v2l1-.5V4h2v2.5l1 .5V5h2v3l2 1v12h-4v-5a2 2 0 0 0-4 0v5z"/></svg>
+  </button>
+  <span id="num" hidden></span>
+  <span class="pousse"></span>
+  <button type="button" id="redire" hidden aria-label="Écouter la consigne">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-pressed="true" aria-label="Couper le son">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="barre" d="M4 4l16 16" fill="none"/></svg>
+  </button>
+</header>
+
+<main>
+  <section id="charge" class="voile-plein">
+    <h1>Le château <span>fort</span></h1>
+    <p id="chargeTxt">Les bâtisseurs posent les dernières pierres…</p>
+    <div class="jauge"><i id="jauge"></i></div>
+  </section>
+
+  <section id="sansgl" class="voile-plein" hidden>
+    <h1>Le château <span>fort</span></h1>
+    <p>Oh ! Le château en 3D ne peut pas s’afficher sur cet appareil : il lui manque l’affichage en trois dimensions (WebGL).</p>
+    <p>Essaie avec une autre tablette ou un autre navigateur. En attendant, d’autres jeux t’attendent !</p>
+    <a class="gros" href="../jeux/">Retour aux jeux</a>
+  </section>
+
+  <section id="accueil" hidden>
+    <div class="tete">
+      <p class="sur">Il y a très longtemps, au Moyen Âge…</p>
+      <h1>Le château <span>fort</span></h1>
+    </div>
+    <div class="pied">
+      <p class="histoire">Fais tourner le château avec ton doigt, puis choisis ton âge !</p>
+      <div class="ages">
+        <button type="button" class="age" data-age="4"><b>4 ans</b><span>Je touche, j’écoute, je range</span></button>
+        <button type="button" class="age" data-age="7"><b>7 ans</b><span>Je lis, je bâtis, je défends</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="plan" hidden>
+    <h2 id="planTitre">Les missions</h2>
+    <div id="missions"></div>
+    <button type="button" id="changerAge" class="petit">Changer d’âge</button>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="consigne" aria-live="polite">
+      <div id="images" aria-hidden="true"></div>
+      <p id="texte"></p>
+    </div>
+    <p id="aide" role="status" hidden></p>
+    <div id="choix" hidden></div>
+    <aside id="fiche" hidden>
+      <p id="ficheTxt"></p>
+      <button type="button" id="suite" class="gros">Continuer</button>
+    </aside>
+  </section>
+
+  <section id="fin" class="voile-plein" hidden>
+    <p class="etoiles" aria-hidden="true">★ ★ ★</p>
+    <p class="sur" id="finSur"></p>
+    <h2 id="finTitre"></h2>
+    <p class="histoire" id="finTxt"></p>
+    <a id="paquet" class="gros cadeau" hidden>Ouvrir mon paquet de cartes</a>
+    <button type="button" id="finSuite" class="gros"></button>
+    <button type="button" id="finPlan" class="petit">Toutes les missions</button>
+  </section>
+</main>
+
+<noscript><p class="noscript">Ce jeu a besoin de JavaScript. <a href="../jeux/">Retour aux jeux</a></p></noscript>
+<script src="../cartes/paquet.js"></script>
+<script>
+  // Sans WebGL 2, pas de château en 3D : on le dit gentiment, avec le chemin du retour.
+  (function () {
+    var ok = false;
+    try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+    if (/[?&]sansgl=1/.test(location.search)) ok = false;
+    window.CHATEAU_GL = ok;
+    if (!ok) {
+      document.body.setAttribute('data-ecran', 'sansgl');
+      document.getElementById('charge').hidden = true;
+      document.getElementById('sansgl').hidden = false;
+    }
+  })();
+</script>
+<script type="module" src="jeu.js"></script>
+</body>
+</html>

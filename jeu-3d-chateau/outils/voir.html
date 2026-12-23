@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Visionneuse du château</title>
+<!-- Outil d'atelier : outils/voir.html?az=0.5&el=0.35&d=110&x=0&y=7&z=0&q=0  (à servir depuis le dossier du jeu) -->
+<base href="../">
+<style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block;width:100%;height:100%}</style>
+<canvas id="toile"></canvas>
+<script type="module">
+import { M, THREE, habille, creeRendu, construis, image, taille, posePont, poseHerse } from './monde.js';
+const q = new URLSearchParams(location.search), n = (k, d) => q.has(k) ? +q.get(k) : d;
+creeRendu(document.getElementById('toile')); taille();
+await construis();
+if (q.has('pont')) posePont(n('pont', 0));
+if (q.has('herse')) poseHerse(n('herse', 1));
+for (const k of (q.get('montre') || '').split(',')) if (M.pieces[k]) M.pieces[k].visible = true;
+for (const k of (q.get('cache') || '').split(',')) if (M.pieces[k]) M.pieces[k].visible = false;
+if (q.has('m')) {      // ?m=gens&pas=1.6 : un autre fichier de modèles, ses objets en rang sur un sol nu
+  M.chateau.visible = false;
+  const g = await new THREE.GLTFLoader().loadAsync('modeles/' + q.get('m') + '.glb');
+  habille(g.scene, ''); M.scene.add(g.scene);
+  const pas = n('pas', 1.6), k = g.scene.children.length;
+  g.scene.children.forEach((o, i) => { o.position.x = (i - (k - 1) / 2) * pas; });
+  const sol = new THREE.Mesh(new THREE.CircleGeometry(200, 40), new THREE.MeshStandardMaterial({ color: 0x8fb060, roughness: 1 }));
+  sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; M.scene.add(sol);
+}
+const az = n('az', .5), el = n('el', .35), d = n('d', 110), c = [n('x', 0), n('y', 7), n('z', 0)];
+M.cam.position.set(c[0] + d * Math.cos(el) * Math.sin(az), c[1] + d * Math.sin(el), c[2] + d * Math.cos(el) * Math.cos(az));
+M.cam.lookAt(c[0], c[1], c[2]);
+let t0 = performance.now();
+M.rendu.setAnimationLoop(t => { image(Math.min(.05, (t - t0) / 1000)); t0 = t; window.pret = true; });
+</script>
