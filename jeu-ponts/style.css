@@ -1,0 +1,151 @@
+/* Les bâtisseurs de ponts : la rivière est un canvas plein écran ; les panneaux de bois et de papier flottent dessus. */
+:root {
+  --encre: #2b2540; --papier: #fff8ea; --bois: #d39a58; --bois2: #b07a3c; --bois3: #7d5126;
+  --corail: #ff6b5a; --jaune: #ffc93c; --menthe: #3fbf9f; --eau: #2e9dbd;
+  --haut: env(safe-area-inset-top, 0px); --bas: env(safe-area-inset-bottom, 0px);
+  --g: env(safe-area-inset-left, 0px); --d: env(safe-area-inset-right, 0px);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; overflow: hidden; background: #bfe9e4; color: var(--encre);
+  font-family: "Baloo 2", system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+a { color: inherit; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+/* ---- la barre du haut ---- */
+#barre { position: fixed; top: calc(8px + var(--haut)); left: calc(10px + var(--g)); right: calc(10px + var(--d));
+  display: flex; align-items: flex-start; gap: 8px; pointer-events: none; z-index: 5; }
+#barre > * { pointer-events: auto; }
+#retour, #barre button, #num { height: 52px; min-width: 52px; border-radius: 26px; background: var(--papier);
+  box-shadow: 0 4px 0 rgba(43, 37, 64, .22), 0 6px 14px rgba(43, 37, 64, .16); display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1.05rem; text-decoration: none; padding: 0 16px; flex: none; }
+#barre button { padding: 0; }
+#barre button:active, #retour:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(43, 37, 64, .22); }
+#barre svg { width: 28px; height: 28px; fill: var(--encre); stroke: var(--encre); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#son .croix { display: none; } #son[aria-pressed="true"] .ondes { display: none; } #son[aria-pressed="true"] .croix { display: block; }
+#num { background: var(--jaune); padding: 0 14px; letter-spacing: .02em; }
+#consigne { flex: 1 1 auto; min-width: 0; max-width: 660px; margin: 0 auto; background: var(--papier); border-radius: 20px; padding: 7px 18px 8px;
+  box-shadow: 0 4px 0 rgba(43, 37, 64, .22), 0 6px 14px rgba(43, 37, 64, .16); line-height: 1.22; border-bottom: 6px solid var(--jaune);
+  background-image: repeating-linear-gradient(135deg, transparent 0 10px, rgba(43, 37, 64, .9) 10px 20px); background-size: 100% 6px; background-position: 0 100%; background-repeat: no-repeat; }
+#consigne b { display: block; font-size: 1.05rem; font-weight: 800; color: var(--corail); }
+#consigne span { font-size: 1.02rem; font-weight: 500; }
+#consigne.alerte span { font-weight: 700; }
+#consigne.alerte { animation: secoue .45s; }
+@keyframes secoue { 25% { transform: translateX(-6px) rotate(-.6deg); } 60% { transform: translateX(5px) rotate(.5deg); } }
+body[data-age="4"] #consigne { display: none; }
+body[data-age="4"] #num { margin-left: auto; }
+body:not([data-ecran="jeu"]) #consigne, body:not([data-ecran="jeu"]) #num, body:not([data-ecran="jeu"]) #redire { display: none; }
+body:not([data-ecran="jeu"]) #son { margin-left: auto; }
+
+/* ---- les panneaux ---- */
+main { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 4;
+  padding: calc(64px + var(--haut)) 14px calc(12px + var(--bas)); }
+.panneau, .carton { pointer-events: auto; background: var(--papier); border-radius: 30px; text-align: center; position: relative;
+  box-shadow: 0 10px 0 var(--bois3), 0 22px 40px rgba(43, 37, 64, .3); border: 8px solid var(--bois); max-height: 100%; overflow: auto;
+  animation: arrive .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes arrive { from { transform: translateY(40px) scale(.92); opacity: 0; } }
+.panneau { width: min(680px, 100%); padding: 26px 26px 22px; }
+.ruban { display: inline-block; margin: -4px 0 6px; padding: 3px 18px; border-radius: 99px; background: var(--jaune); font-weight: 800; letter-spacing: .08em;
+  text-transform: uppercase; font-size: .82rem; border: 3px solid var(--encre); }
+h1, h2 { margin: 0; font-weight: 800; line-height: .98; letter-spacing: -.01em; }
+h1 { font-size: clamp(2.3rem, 7vw, 4rem); }
+h1 span { display: block; color: var(--corail); }
+h2 { font-size: clamp(1.7rem, 4.6vw, 2.5rem); }
+.histoire { margin: 10px auto 16px; font-size: 1.15rem; max-width: 30em; line-height: 1.3; }
+.ages { display: flex; gap: 16px; justify-content: center; }
+.age { flex: 1 1 0; max-width: 270px; background: #fff; border-radius: 24px; padding: 8px 10px 12px; display: flex; flex-direction: column; align-items: center;
+  box-shadow: 0 6px 0 var(--bois2), 0 10px 18px rgba(43, 37, 64, .16); border: 4px solid var(--encre); transition: transform .15s; }
+.age:hover, .age:focus-visible { transform: translateY(-3px) rotate(-1deg); }
+.age:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--bois2); }
+.age canvas { width: 100%; max-width: 220px; height: auto; border-radius: 16px; background: linear-gradient(#bfe9e4, #fff3d8); }
+.age b { font-size: 2rem; font-weight: 800; line-height: 1.1; margin-top: 4px; }
+.age span { font-size: 1rem; line-height: 1.15; }
+.age[data-age="4"] b { color: var(--corail); } .age[data-age="7"] b { color: var(--eau); }
+
+.choix { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+.choix button, .choix a, #actions button { min-height: 58px; padding: 0 22px; border-radius: 29px; background: #fff; font-weight: 800; font-size: 1.15rem;
+  border: 4px solid var(--encre); box-shadow: 0 5px 0 var(--encre); display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.choix button:active, .choix a:active, #actions button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
+.choix .grand, #libre, #finLibre { background: var(--menthe); color: #fff; text-shadow: 0 2px 0 rgba(43, 37, 64, .35); }
+.choix .grand { min-height: 70px; padding: 0 30px; font-size: 1.45rem; animation: appel 1.4s ease-in-out infinite; }
+@keyframes appel { 50% { transform: scale(1.06); } }
+.pic { font-size: 1.5em; line-height: 1; }
+
+/* la carte des chantiers : des pierres de gué */
+#pierres { list-style: none; margin: 16px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 10px; justify-items: center; }
+#pierres button { width: 84px; height: 76px; border-radius: 46% 54% 50% 50% / 58% 56% 44% 42%; background: #9f9cb6; color: #fff; font-weight: 800; font-size: 2rem;
+  box-shadow: 0 7px 0 #6f6c88, 0 12px 14px rgba(46, 157, 189, .35); position: relative; text-shadow: 0 2px 0 rgba(43, 37, 64, .4); transition: transform .15s; }
+#pierres li:nth-child(odd) button { transform: translateY(6px) rotate(-3deg); } #pierres li:nth-child(even) button { transform: translateY(-4px) rotate(2deg); }
+#pierres button:not(:disabled):hover, #pierres button:focus-visible { transform: scale(1.08); }
+#pierres button.fait { background: var(--menthe); box-shadow: 0 7px 0 #2a8f77, 0 12px 14px rgba(46, 157, 189, .35); }
+#pierres button.fait::after { content: "★"; position: absolute; top: -14px; right: -8px; font-size: 1.7rem; color: var(--jaune); -webkit-text-stroke: 2px var(--encre); text-shadow: none; }
+#pierres button.ici { background: var(--corail); box-shadow: 0 7px 0 #c9483a, 0 12px 14px rgba(46, 157, 189, .35); animation: appel 1.4s ease-in-out infinite; }
+#pierres button:disabled { opacity: .45; cursor: default; }
+#pierres small { display: block; font-size: .7rem; font-weight: 700; line-height: 1; opacity: .95; }
+
+/* le carton de réussite */
+.carton { width: min(430px, 100%); padding: 40px 22px 18px; align-self: flex-end; margin-bottom: 4vh; overflow: visible; }
+.etoiles { position: absolute; top: -34px; left: 0; right: 0; display: flex; justify-content: center; gap: 4px; }
+.etoiles i { width: 62px; height: 62px; background: var(--jaune); clip-path: polygon(50% 0, 62% 35%, 98% 36%, 69% 58%, 80% 94%, 50% 72%, 20% 94%, 31% 58%, 2% 36%, 38% 35%);
+  filter: drop-shadow(0 3px 0 var(--encre)); animation: saute .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+.etoiles i:nth-child(2) { width: 78px; height: 78px; margin-top: -14px; animation-delay: .12s; } .etoiles i:nth-child(3) { animation-delay: .24s; }
+@keyframes saute { from { transform: scale(0) rotate(-90deg); } }
+#bravoTexte { margin: 8px 0 0; font-size: 1.08rem; line-height: 1.28; }
+#bravoTexte:empty { display: none; }
+body[data-age="4"] .carton .mot, body[data-age="4"] #actions .mot { display: none; }
+body[data-age="4"] .carton .pic { font-size: 2.2rem; }
+body[data-age="4"] #bravoTitre { font-size: 2.6rem; color: var(--corail); }
+
+/* le paquet de cartes */
+#paquet { display: flex; align-items: center; gap: 16px; text-align: left; margin: 4px auto 0; padding: 12px 18px; border-radius: 22px; background: #fff; max-width: 440px;
+  border: 4px solid var(--encre); box-shadow: 0 6px 0 var(--encre); text-decoration: none; font-size: 1.05rem; line-height: 1.25; }
+#paquet b { display: block; color: var(--corail); font-size: 1.25rem; }
+.cartes { position: relative; width: 62px; height: 76px; flex: none; }
+.cartes i { position: absolute; inset: 0; border-radius: 9px; border: 3px solid var(--encre); background: var(--jaune); }
+.cartes i:nth-child(1) { transform: rotate(-14deg); background: var(--menthe); } .cartes i:nth-child(2) { transform: rotate(9deg); background: var(--corail); }
+.cartes i:nth-child(3)::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 2rem; }
+#paquet:hover .cartes { animation: appel .8s ease-in-out infinite; }
+
+/* ---- les boutons d'action, en bas ---- */
+#actions { position: fixed; left: calc(12px + var(--g)); right: calc(12px + var(--d)); bottom: calc(12px + var(--bas)); display: flex; gap: 10px; align-items: flex-end;
+  pointer-events: none; z-index: 3; }
+#actions button { pointer-events: auto; }
+#actions #tester { margin-left: auto; background: var(--menthe); color: #fff; min-height: 72px; padding: 0 28px 0 22px; font-size: 1.5rem; border-radius: 36px; text-shadow: 0 2px 0 rgba(43, 37, 64, .35); }
+#actions #tester.stop { background: var(--corail); }
+#actions #indice { background: var(--jaune); }
+#actions button:disabled { opacity: .5; }
+body:not([data-ecran="jeu"]) #actions { display: none; }
+
+#tourne { display: none; position: fixed; left: 12px; right: 12px; top: 76px; margin: 0; text-align: center; font-weight: 700; z-index: 2;
+  background: var(--papier); border-radius: 16px; padding: 8px 12px; box-shadow: 0 4px 0 rgba(43, 37, 64, .2); }
+@media (orientation: portrait) and (max-width: 620px) { body[data-ecran="jeu"] #tourne { display: block; } }
+
+:focus-visible { outline: 4px solid var(--encre); outline-offset: 3px; }
+
+/* ---- petits écrans ---- */
+@media (max-height: 520px), (max-width: 620px) {
+  #retour, #barre button, #num { height: 44px; min-width: 44px; font-size: .95rem; padding: 0 12px; }
+  #barre button { padding: 0; } #barre svg { width: 24px; height: 24px; }
+  #consigne { padding: 4px 12px 5px; border-radius: 14px; } #consigne b { font-size: .9rem; display: inline; margin-right: 6px; } #consigne span { font-size: .88rem; }
+  main { padding-top: calc(54px + var(--haut)); }
+  .panneau { padding: 12px 16px 14px; border-width: 6px; border-radius: 22px; }
+  h1 { font-size: clamp(1.7rem, 6vw, 2.4rem); } h1 span { display: inline; } h2 { font-size: 1.5rem; }
+  .histoire { font-size: .98rem; margin: 6px auto 8px; }
+  .age canvas { max-width: 130px; } .age b { font-size: 1.4rem; } .age span { font-size: .85rem; } .age { padding: 6px 8px 8px; }
+  .choix { margin-top: 10px; gap: 8px; } .choix button, .choix a, #actions button { min-height: 46px; font-size: 1rem; padding: 0 16px; }
+  .choix .grand { min-height: 54px; font-size: 1.2rem; }
+  #pierres { gap: 16px 6px; margin-top: 12px; } #pierres button { width: 58px; height: 50px; font-size: 1.4rem; }
+  #pierres li:nth-child(odd) button { transform: rotate(-3deg); } #pierres li:nth-child(even) button { transform: rotate(2deg); }
+  #actions #tester { min-height: 54px; font-size: 1.15rem; padding: 0 18px; }
+  .carton { padding: 30px 14px 12px; margin-bottom: 2vh; } .etoiles i { width: 46px; height: 46px; } .etoiles i:nth-child(2) { width: 58px; height: 58px; } .etoiles { top: -26px; }
+  #bravoTexte { font-size: .95rem; } #paquet { padding: 8px 12px; font-size: .95rem; } .cartes { width: 44px; height: 54px; }
+}
+@media (max-width: 620px) { .ages { gap: 10px; } #actions .mot { display: none; } #consigne b { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .panneau, .carton, .etoiles i, .choix .grand, #pierres button.ici, #consigne.alerte, #paquet:hover .cartes { animation: none; }
+  .age, #pierres button { transition: none; }
+}
