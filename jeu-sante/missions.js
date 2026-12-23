@@ -3,7 +3,8 @@
 //   frotte   : frotter les taches d'une grande image (mains, dents, creme). Pas d'erreur possible.
 //   ordre    : remettre des cartes dans l'ordre (elles sont écrites ici dans le bon ordre, le jeu les mélange).
 //   tri      : ranger chaque carte dans le bon bac (bon / pas bon, vrai / faux, familles d'aliments).
-//   choix    : une situation, plusieurs réponses, une seule bonne ; chaque mauvaise réponse a son explication.
+//   choix    : une situation, trois réponses affichées, une seule bonne ; chaque mauvaise réponse a son explication.
+//              S'il y a plus de deux mauvaises réponses écrites, le jeu en tire deux au sort à chaque partie.
 //   assiette : composer une assiette équilibrée avec les aliments du plateau.
 //   appel    : composer un numéro d'urgence sur le téléphone.
 // txt : la consigne affichée ; dire : ce qui est lu à voix haute (4 ans) ; savoir : ce qu'on retient, montré après la réussite.
@@ -51,13 +52,16 @@
         options: [{ img: 'mainsMousse', mot: 'Je lave mes mains', ok: 1 }, { img: 'ballon', mot: 'Je joue au ballon', aide: 'Le ballon, c’est pour après. Avant de manger, on lave ses mains.' }, { img: 'doudou', mot: 'Je prends mon doudou', aide: 'Le doudou attend. Avant de manger, on lave ses mains.' }],
         savoir: 'Avant de manger, je lave mes mains.' },
       { t: 'choix', img: 'toilettes', txt: 'Tu sors des toilettes. Que fais-tu ?',
-        options: [{ img: 'tablette', mot: 'Je regarde un dessin animé', aide: 'Pas tout de suite. Après les toilettes, on lave ses mains.' }, { img: 'mainsMousse', mot: 'Je lave mes mains', ok: 1 }],
+        options: [{ img: 'tablette', mot: 'Je regarde un dessin animé', aide: 'Pas tout de suite. Après les toilettes, on lave ses mains.' }, { img: 'mainsMousse', mot: 'Je lave mes mains', ok: 1 },
+          { img: 'ballon', mot: 'Je retourne jouer', aide: 'Pas encore. Après les toilettes, il y a des microbes sur les mains : on les lave d’abord.' }, { img: 'pomme', mot: 'Je mange une pomme', aide: 'Pas avec ces mains-là ! Après les toilettes, on lave d’abord ses mains.' }],
         savoir: 'Après les toilettes, je lave mes mains.' },
       { t: 'tri', txt: 'Bon ou pas bon ?', dire: 'Bon, ou pas bon pour rester en forme ?', bacs: BON, n: 4, items: [
         { img: 'mainsMousse', mot: 'Laver ses mains avec du savon', bac: 'oui', aide: 'Laver ses mains avec du savon, c’est très bien : les microbes s’en vont.' },
         { img: ['mainsSales', 'pomme'], mot: 'Manger avec les mains sales', bac: 'non', aide: 'Avec les mains sales, les microbes vont dans la bouche. On les lave d’abord.' },
         { img: 'coude', mot: 'Éternuer dans son coude', bac: 'oui', aide: 'Éternuer dans son coude, c’est bien : les microbes ne s’envolent pas partout.' },
-        { img: 'mouchoir', mot: 'Se moucher dans un mouchoir', bac: 'oui', aide: 'Un mouchoir pour se moucher, c’est bien. Ensuite, on le jette et on lave ses mains.' }
+        { img: 'mouchoir', mot: 'Se moucher dans un mouchoir', bac: 'oui', aide: 'Un mouchoir pour se moucher, c’est bien. Ensuite, on le jette et on lave ses mains.' },
+        { img: 'mainsSales', mot: 'Mettre ses doigts sales dans la bouche', bac: 'non', aide: 'Les doigts sales apportent des microbes dans la bouche. On lave d’abord ses mains.' },
+        { img: ['toilettes', 'mainsMousse'], mot: 'Laver ses mains après les toilettes', bac: 'oui', aide: 'Après les toilettes, on lave toujours ses mains : c’est très bien.' }
       ], savoir: 'Des mains propres, et j’éternue dans mon coude.' }
     ]
   });
@@ -70,10 +74,12 @@
         cartes: [{ img: 'dentifrice', mot: 'Je prends le dentifrice' }, { img: 'petitPois', mot: 'Un petit pois sur la brosse' }, { img: 'dent', mot: 'Je brosse partout' }],
         savoir: 'Un petit pois de dentifrice, et je brosse partout.' },
       { t: 'choix', img: 'brosse', txt: 'Quand brosses-tu tes dents ?',
-        options: [{ img: 'matinSoir', mot: 'Le matin et le soir', ok: 1 }, { img: 'gateau', mot: 'Seulement à mon anniversaire', aide: 'Oh non, c’est trop peu ! On brosse ses dents tous les jours, le matin et le soir.' }],
+        options: [{ img: 'matinSoir', mot: 'Le matin et le soir', ok: 1 }, { img: 'gateau', mot: 'Seulement à mon anniversaire', aide: 'Oh non, c’est trop peu ! On brosse ses dents tous les jours, le matin et le soir.' },
+          { img: 'parfois', mot: 'De temps en temps', aide: 'De temps en temps, ce n’est pas assez. On brosse ses dents tous les jours, le matin et le soir.' }, { img: 'lune', mot: 'Seulement le soir', aide: 'Le soir, c’est bien, mais il manque le matin. On brosse ses dents le matin et le soir.' }],
         savoir: 'Je brosse mes dents le matin et le soir.' },
       { t: 'choix', img: 'lit', txt: 'Tes dents sont brossées, tu vas au lit. Tu as soif…', dire: 'Tes dents sont brossées, tu vas au lit. Tu as soif. Que bois-tu ?',
-        options: [{ img: 'soda', mot: 'Un soda', aide: 'Le soda est plein de sucre : il abîme les dents. Après le brossage, on boit de l’eau.' }, { img: 'verre', mot: 'De l’eau', ok: 1 }],
+        options: [{ img: 'soda', mot: 'Un soda', aide: 'Le soda est plein de sucre : il abîme les dents. Après le brossage, on boit de l’eau.' }, { img: 'verre', mot: 'De l’eau', ok: 1 },
+          { img: 'lait', mot: 'Du lait', aide: 'Dans le lait aussi, il y a un peu de sucre. Après le brossage du soir, on boit seulement de l’eau.' }],
         savoir: 'Après le brossage du soir, je bois seulement de l’eau.' },
       { t: 'tri', txt: 'Bon ou pas bon pour les dents ?', bacs: BON, n: 4, items: [
         { img: 'brosse', mot: 'Brosser ses dents', bac: 'oui', aide: 'Brosser ses dents, c’est très bien : elles restent solides.' },
@@ -95,7 +101,8 @@
         options: [{ img: 'tablette', mot: 'Je regarde un écran', aide: 'L’écran réveille les yeux et la tête. Quand on bâille, on va au lit.' }, { img: 'dormir', mot: 'Je vais au lit', ok: 1 }, { img: 'ballon', mot: 'Je joue au ballon', aide: 'Le ballon, c’est pour demain. Quand on bâille, on va au lit.' }],
         savoir: 'Quand je bâille, mon corps dit : au lit !' },
       { t: 'choix', img: 'lit', txt: 'Qui a bien dormi ?',
-        options: [{ img: 'forme', mot: 'Je suis en forme', ok: 1 }, { img: 'fatigue', mot: 'Je bâille tout le temps', aide: 'Lui, il bâille : il n’a pas assez dormi. Quand on a bien dormi, on est en forme.' }],
+        options: [{ img: 'forme', mot: 'Je suis en forme', ok: 1 }, { img: 'fatigue', mot: 'Je bâille tout le temps', aide: 'Lui, il bâille : il n’a pas assez dormi. Quand on a bien dormi, on est en forme.' },
+          { img: 'pasbon', mot: 'Je suis grognon', aide: 'Lui, il est grognon : il n’a pas assez dormi. Quand on a bien dormi, on est en forme.' }],
         savoir: 'Quand j’ai bien dormi, je suis en forme pour jouer.' },
       { t: 'tri', txt: 'Bon ou pas bon pour bien dormir ?', bacs: BON, n: 4, items: [
         { img: 'livre', mot: 'Écouter une histoire', bac: 'oui', aide: 'Une histoire, c’est calme : c’est très bien pour s’endormir.' },
@@ -111,19 +118,23 @@
     retenir: 'Je bouge tous les jours et je bois de l’eau.',
     manches: [
       { t: 'choix', img: 'courir', txt: 'Tu as couru, tu as soif. Que bois-tu ?',
-        options: [{ img: 'verre', mot: 'De l’eau', ok: 1 }, { img: 'soda', mot: 'Un soda', aide: 'Le soda est très sucré. Quand on a soif, la meilleure boisson, c’est l’eau.' }],
+        options: [{ img: 'verre', mot: 'De l’eau', ok: 1 }, { img: 'soda', mot: 'Un soda', aide: 'Le soda est très sucré. Quand on a soif, la meilleure boisson, c’est l’eau.' },
+          { img: 'bonbon', mot: 'Un bonbon', aide: 'Un bonbon ne donne pas à boire. Quand on a soif, on boit de l’eau.' }, { img: 'gateau', mot: 'Un gâteau', aide: 'Un gâteau ne donne pas à boire. Quand on a soif, on boit de l’eau.' }],
         savoir: 'Quand j’ai soif, je bois de l’eau.' },
       { t: 'tri', txt: 'Est-ce que ça fait bouger ?', dire: 'Est-ce que ça fait bouger le corps ? Bon, ou pas bon pour bouger ?', bacs: BON, n: 4, items: [
         { img: 'ballon', mot: 'Jouer au ballon', bac: 'oui', aide: 'Jouer au ballon fait bouger tout le corps : c’est très bien.' },
         { img: ['velo', 'casque'], mot: 'Faire du vélo avec un casque', bac: 'oui', aide: 'Le vélo fait bouger les jambes. Et avec le casque, la tête est protégée.' },
         { img: 'ecran', mot: 'Rester toute la journée devant l’écran', bac: 'non', aide: 'Devant l’écran, le corps ne bouge pas. Un petit moment, pas toute la journée.' },
-        { img: 'courir', mot: 'Courir dehors', bac: 'oui', aide: 'Courir dehors, c’est très bien pour le cœur et les muscles.' }
+        { img: 'courir', mot: 'Courir dehors', bac: 'oui', aide: 'Courir dehors, c’est très bien pour le cœur et les muscles.' },
+        { img: ['tablette', 'lit'], mot: 'Regarder la tablette dans son lit', bac: 'non', aide: 'Avec la tablette dans le lit, le corps ne bouge pas du tout.' },
+        { img: ['courir', 'forme'], mot: 'Jouer à chat avec les copains', bac: 'oui', aide: 'À chat, on court et on rit : tout le corps bouge, c’est très bien.' }
       ], savoir: 'Courir, sauter, pédaler : mon corps aime bouger tous les jours.' },
       { t: 'ordre', txt: 'Dans l’ordre !', dire: 'Regarde l’histoire et touche les images dans l’ordre.',
         cartes: [{ img: 'courir', mot: 'Je cours' }, { img: 'soleil', mot: 'J’ai chaud et soif' }, { img: 'gourde', mot: 'Je bois de l’eau' }],
         savoir: 'Quand je bouge, j’ai chaud : je bois de l’eau.' },
       { t: 'choix', img: 'velo', txt: 'Tu fais du vélo. Que mets-tu sur ta tête ?',
-        options: [{ img: 'bonnet', mot: 'Un bonnet', aide: 'Le bonnet tient chaud, mais il ne protège pas si on tombe. À vélo, on met un casque.' }, { img: 'casque', mot: 'Un casque', ok: 1 }],
+        options: [{ img: 'bonnet', mot: 'Un bonnet', aide: 'Le bonnet tient chaud, mais il ne protège pas si on tombe. À vélo, on met un casque.' }, { img: 'casque', mot: 'Un casque', ok: 1 },
+          { img: 'chapeau', mot: 'Un chapeau de soleil', aide: 'Le chapeau protège du soleil, mais pas si on tombe. À vélo, on met un casque.' }],
         savoir: 'À vélo, je mets toujours mon casque.' }
     ]
   });
@@ -157,17 +168,22 @@
     manches: [
       { t: 'frotte', modele: 'creme', txt: 'Étale la crème partout !', dire: 'Le soleil tape fort. Étale la crème solaire sur tous les ronds.', savoir: 'La crème protège la peau. Un adulte en remet souvent.' },
       { t: 'choix', img: 'soleil', txt: 'Le soleil tape. Que mets-tu sur ta tête ?',
-        options: [{ img: 'bonnet', mot: 'Un bonnet de laine', aide: 'Le bonnet de laine, c’est pour l’hiver. Au soleil, on met un chapeau.' }, { img: 'chapeau', mot: 'Un chapeau', ok: 1 }],
+        options: [{ img: 'bonnet', mot: 'Un bonnet de laine', aide: 'Le bonnet de laine, c’est pour l’hiver. Au soleil, on met un chapeau.' }, { img: 'chapeau', mot: 'Un chapeau', ok: 1 },
+          { img: 'casque', mot: 'Un casque de vélo', aide: 'Le casque, c’est pour le vélo. Au soleil, on met un chapeau : il fait de l’ombre sur le visage.' }],
         savoir: 'Au soleil, je mets un chapeau.' },
-      { t: 'choix', img: 'soleil', txt: 'Il fait très chaud. Où joues-tu ?',
-        options: [{ img: 'parasol', mot: 'À l’ombre', ok: 1 }, { img: 'pleinSoleil', mot: 'En plein soleil', aide: 'En plein soleil, la peau brûle : ça fait un coup de soleil. On joue à l’ombre.' }],
+      { t: 'choix', img: 'soleil', txt: 'Il fait très chaud. Que fais-tu ?',
+        options: [{ img: 'parasol', mot: 'Je joue à l’ombre', ok: 1 }, { img: 'pleinSoleil', mot: 'Je joue en plein soleil', aide: 'En plein soleil, la peau brûle : ça fait un coup de soleil. On joue à l’ombre.' },
+          { img: 'tshirt', mot: 'J’enlève mon tee-shirt', aide: 'Le tee-shirt protège la peau du soleil : on le garde. Et on joue à l’ombre.' }],
         savoir: 'Quand le soleil tape, je joue à l’ombre.' },
       { t: 'tri', txt: 'Bon ou pas bon au soleil ?', bacs: BON, n: 5, items: [
         { img: 'chapeau', mot: 'Mettre un chapeau', bac: 'oui', aide: 'Le chapeau protège la tête et le visage : c’est très bien.' },
         { img: 'lunettes', mot: 'Mettre des lunettes de soleil', bac: 'oui', aide: 'Les lunettes de soleil protègent les yeux : c’est très bien.' },
         { img: 'pleinSoleil', mot: 'Rester en plein soleil sans rien', bac: 'non', aide: 'Sans protection, le soleil brûle la peau. On se protège.' },
         { img: 'tshirt', mot: 'Garder son tee-shirt', bac: 'oui', aide: 'Le tee-shirt protège la peau du soleil : c’est très bien.' },
-        { img: 'gourde', mot: 'Boire de l’eau', bac: 'oui', aide: 'Quand il fait chaud, on boit souvent de l’eau : c’est très bien.' }
+        { img: 'gourde', mot: 'Boire de l’eau', bac: 'oui', aide: 'Quand il fait chaud, on boit souvent de l’eau : c’est très bien.' },
+        { img: 'parasol', mot: 'Jouer à l’ombre', bac: 'oui', aide: 'À l’ombre, le soleil ne brûle pas la peau : c’est très bien.' },
+        { img: 'creme', mot: 'Mettre de la crème solaire', bac: 'oui', aide: 'La crème solaire protège la peau : c’est très bien. Un adulte en remet souvent.' },
+        { img: ['pleinSoleil', 'fatigue'], mot: 'Jouer longtemps au soleil sans boire', bac: 'non', aide: 'Au soleil, le corps a très chaud et il a besoin d’eau. On boit souvent et on va à l’ombre.' }
       ], savoir: 'Chapeau, lunettes, tee-shirt, crème, de l’ombre et de l’eau.' }
     ]
   });
@@ -176,13 +192,15 @@
     retenir: 'Quand je me fais mal, je préviens tout de suite un adulte.',
     manches: [
       { t: 'choix', img: 'genou', txt: 'Tu es tombé, ton genou fait mal. Que fais-tu ?',
-        options: [{ img: 'ballon', mot: 'Je continue à jouer', aide: 'Le bobo a besoin d’être nettoyé. On va d’abord voir un adulte.' }, { img: 'prevenir', mot: 'Je préviens un adulte', ok: 1 }],
+        options: [{ img: 'ballon', mot: 'Je continue à jouer', aide: 'Le bobo a besoin d’être nettoyé. On va d’abord voir un adulte.' }, { img: 'prevenir', mot: 'Je préviens un adulte', ok: 1 },
+          { img: 'doudou', mot: 'Je me cache', aide: 'Il ne faut pas se cacher : un adulte peut t’aider. On va le voir tout de suite.' }, { img: 'mainsSales', mot: 'Je frotte avec ma main', aide: 'La main est pleine de microbes : on ne touche pas le bobo. On va voir un adulte.' }],
         savoir: 'Un bobo ? Je préviens tout de suite un adulte.' },
       { t: 'ordre', txt: 'Soigner un bobo, dans l’ordre !', dire: 'Comment on soigne un petit bobo ? Touche les images dans l’ordre.',
         cartes: [{ img: 'prevenir', mot: 'Je préviens un adulte' }, { img: 'rincer', mot: 'On nettoie à l’eau et au savon' }, { img: 'pansement', mot: 'Un pansement' }],
         savoir: 'On prévient un adulte, on nettoie à l’eau et au savon, puis un pansement.' },
       { t: 'choix', img: 'mouchoir', txt: 'Ton nez saigne un peu. Comment mets-tu ta tête ?', dire: 'Ton nez saigne un peu. Tu préviens un adulte. Et comment mets-tu ta tête ?',
-        options: [{ img: 'nezAvant', mot: 'En avant, et je pince mon nez', ok: 1 }, { img: 'nezArriere', mot: 'En arrière', aide: 'Pas en arrière : ça coule dans la gorge. On penche la tête en avant et on pince le nez.' }],
+        options: [{ img: 'nezAvant', mot: 'En avant, et je pince mon nez', ok: 1 }, { img: 'nezArriere', mot: 'En arrière', aide: 'Pas en arrière : ça coule dans la gorge. On penche la tête en avant et on pince le nez.' },
+          { img: 'lit', mot: 'Je m’allonge', aide: 'Pas allongé : ça coule dans la gorge. On s’assoit, la tête en avant, et on pince le nez.' }],
         savoir: 'Nez qui saigne : assis, la tête en avant, je pince mon nez. Et je préviens un adulte.' },
       { t: 'choix', img: 'plat', txt: 'Aïe, tu t’es brûlé le doigt ! Que fais-tu vite ?', dire: 'Aïe, tu as touché quelque chose de chaud, ton doigt brûle ! Que fais-tu vite ?',
         options: [{ img: 'glacon', mot: 'Un glaçon', aide: 'Pas de glaçon : c’est trop froid, ça abîme la peau. On met le doigt sous l’eau fraîche.' }, { img: 'eauFraiche', mot: 'Sous l’eau fraîche', ok: 1 }, { img: 'doudou', mot: 'Je me cache', aide: 'Il ne faut pas se cacher. On met le doigt sous l’eau fraîche et on appelle un adulte.' }],
@@ -191,7 +209,9 @@
         { img: 'prevenir', mot: 'Prévenir un adulte', bac: 'oui', aide: 'Prévenir un adulte, c’est toujours la bonne idée.' },
         { img: ['mainsSales', 'genou'], mot: 'Toucher le bobo avec les mains sales', bac: 'non', aide: 'Les mains sales mettent des microbes dans le bobo. On ne touche pas.' },
         { img: 'pansement', mot: 'Mettre un pansement propre', bac: 'oui', aide: 'Un pansement propre protège le bobo : c’est très bien.' },
-        { img: 'rincer', mot: 'Nettoyer à l’eau et au savon', bac: 'oui', aide: 'L’eau et le savon nettoient le bobo : c’est très bien.' }
+        { img: 'rincer', mot: 'Nettoyer à l’eau et au savon', bac: 'oui', aide: 'L’eau et le savon nettoient le bobo : c’est très bien.' },
+        { img: 'glacon', mot: 'Un glaçon sur une brûlure', bac: 'non', aide: 'Pas de glaçon sur une brûlure : c’est trop froid pour la peau. On la met sous l’eau fraîche.' },
+        { img: 'eauFraiche', mot: 'Une brûlure sous l’eau fraîche', bac: 'oui', aide: 'L’eau fraîche calme la brûlure : c’est très bien. Et on appelle un adulte.' }
       ], savoir: 'Un bobo se nettoie, se protège, et on le montre à un adulte.' }
     ]
   });
@@ -200,14 +220,16 @@
     retenir: 'Si quelqu’un est en danger, je préviens un adulte. Les secours : le 15, le 18 ou le 112.',
     manches: [
       { t: 'choix', img: 'genou', txt: 'Ton copain s’est fait très mal. Que fais-tu ?',
-        options: [{ img: 'prevenir', mot: 'Je cours prévenir un adulte', ok: 1 }, { img: 'ballon', mot: 'Je continue à jouer', aide: 'Ton copain a besoin d’aide. On va vite prévenir un adulte.' }],
+        options: [{ img: 'prevenir', mot: 'Je cours prévenir un adulte', ok: 1 }, { img: 'ballon', mot: 'Je continue à jouer', aide: 'Ton copain a besoin d’aide. On va vite prévenir un adulte.' },
+          { img: 'blague', mot: 'Je rigole', aide: 'Ce n’est pas drôle : ton copain a mal. On va vite prévenir un adulte.' }, { img: 'doudou', mot: 'Je me cache', aide: 'Il ne faut pas se cacher : ton copain a besoin d’aide. On va vite prévenir un adulte.' }],
         savoir: 'Quelqu’un s’est fait mal ? Je préviens vite un adulte.' },
       { t: 'appel', numero: '15', guide: 1, img: 'samu', txt: 'Appelle les docteurs : le 1, puis le 5.', dire: 'S’il n’y a aucun adulte pour aider, on peut appeler les docteurs des secours. Tape le 1, puis le 5, puis le bouton vert.',
         savoir: 'Le 15, ce sont les docteurs des secours.' },
       { t: 'appel', numero: '18', guide: 1, img: 'pompiers', txt: 'Appelle les pompiers : le 1, puis le 8.', dire: 'Pour appeler les pompiers, tape le 1, puis le 8, puis le bouton vert.',
         savoir: 'Le 18, ce sont les pompiers.' },
       { t: 'choix', img: 'telephone', txt: 'Au téléphone des secours, que dis-tu ?',
-        options: [{ img: 'blague', mot: 'Une blague', aide: 'Les secours, ce n’est pas pour jouer. On dit son nom et où on est.' }, { img: 'nomMaison', mot: 'Mon nom et où je suis', ok: 1 }],
+        options: [{ img: 'blague', mot: 'Une blague', aide: 'Les secours, ce n’est pas pour jouer. On dit son nom et où on est.' }, { img: 'nomMaison', mot: 'Mon nom et où je suis', ok: 1 },
+          { img: 'telephone', mot: 'Rien, je raccroche vite', aide: 'Il ne faut pas raccrocher : les secours doivent savoir qui tu es et où tu es.' }],
         savoir: 'Je dis mon nom et où je suis. Je ne raccroche pas.' },
       { t: 'appel', numero: '112', guide: 1, img: 'europe', txt: 'Le numéro qui marche partout : 1, 1, 2.', dire: 'Il y a aussi un numéro qui marche partout. Tape le 1, encore le 1, puis le 2, puis le bouton vert.',
         savoir: 'Le 112 marche partout. On appelle seulement quand c’est grave, jamais pour jouer.' }

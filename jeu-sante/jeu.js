@@ -337,7 +337,8 @@
 
   /* ── une situation, une seule bonne réponse ── */
   JEUX.choix = function (m, sc) {
-    var opts = melange(m.options);
+    // la bonne réponse et deux mauvaises tirées au sort : jamais moins de trois réponses, et pas toujours les mêmes
+    var opts = melange(m.options.filter(function (o) { return o.ok; }).concat(melange(m.options.filter(function (o) { return !o.ok; })).slice(0, 2)));
     sc.innerHTML = '<div class="choisir n' + opts.length + '">' + (m.img ? '<div class="situation">' + D.image(m.img) + '</div>' : '') + '<div class="options">' +
       opts.map(function (o, k) { return '<button type="button" class="carte option" data-k="' + k + '"><span class="img">' + vignette(o) + '</span><span class="mot">' + echappe(o.mot) + '</span></button>'; }).join('') + '</div></div>';
     var boite = sc.firstChild;

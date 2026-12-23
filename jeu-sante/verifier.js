@@ -39,9 +39,10 @@ function texte(t, ou) { dit(typeof t === 'string' && t.length > 3, ou + ' : text
         dessins(x.img, ou);
         var bonnes = x.options.filter(function (o) { return o.ok; });
         dit(bonnes.length === 1, ou + ' : il faut exactement une bonne réponse');
-        dit(x.options.length >= 2 && x.options.length <= 3, ou + ' : 2 ou 3 réponses');
+        dit(x.options.length >= 3, ou + ' : il faut au moins 3 réponses (à deux, on réussit une fois sur deux au hasard)');
+        var motsVus = {}; x.options.forEach(function (o) { dit(!motsVus[o.mot], ou + ' : réponse en double « ' + o.mot + ' »'); motsVus[o.mot] = 1; });
         x.options.forEach(function (o) { if (!o.gros) dessins(o.img, ou); dit(!!(o.gros || o.img), ou + ' : réponse sans image'); texte(o.mot, ou); if (!o.ok) texte(o.aide, ou + ' aide de « ' + o.mot + ' »'); });
-        resume.push('choix ' + x.options.length);
+        resume.push('choix 3' + (x.options.length > 3 ? ' parmi ' + x.options.length : ''));
       } else if (x.t === 'frotte') {
         dit(!!D.SCENES[x.modele], ou + ' : scène inconnue');
         var T = D.SCENES[x.modele] ? D.SCENES[x.modele].taches : [];

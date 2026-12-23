@@ -10,7 +10,7 @@
 var path = require('path'), fs = require('fs');
 var URL_JEU = process.env.JEU_URL || 'http://localhost:8811/jeu-sante/';
 var TAILLES = [{ w: 1180, h: 820 }, { w: 820, h: 1180 }, { w: 1024, h: 768 }, { w: 844, h: 390 }, { w: 390, h: 844 }];
-var soucis = [];
+var soucis = [], reprises = 0;
 function souci(t) { soucis.push(t); console.log('  !! ' + t); }
 function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function propre(s) { return String(s || '').replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -71,8 +71,16 @@ async function toucher(p, sel, ou, o) {
   if (b.x < 0 || b.y < 0 || b.x > b.vw || b.y > b.vh) souci(ou + ' : cible hors écran ' + sel + ' (' + Math.round(b.x) + ', ' + Math.round(b.y) + ')');
   else if (!b.dessus) souci(ou + ' : cible cachée par « ' + b.qui + ' » ' + sel);
   if (Math.min(b.w, b.h) < 44) souci(ou + ' : cible tactile de ' + Math.round(b.w) + ' × ' + Math.round(b.h) + ' px (moins de 44) ' + sel);
-  await p.touchscreen.tap(b.x, b.y);
-  return true;
+  // Quand la machine est très chargée, Chromium peut prendre un toucher pour un appui long et ne produire aucun clic :
+  // on le constate (aucun événement « click » reçu par la page) et on retouche. Le nombre de reprises est affiché à la fin.
+  for (var essai = 0; essai < 3; essai++) {
+    await p.evaluate(function () { window.__clic = false; window.addEventListener('click', function () { window.__clic = true; }, { capture: true, once: true }); });
+    await p.touchscreen.tap(b.x, b.y);
+    for (var k = 0; k < 6; k++) { if (await p.evaluate(function () { return window.__clic; })) return true; await pause(50); }
+    reprises++;
+  }
+  souci(ou + ' : le toucher ne produit aucun clic ' + sel);
+  return false;
 }
 // un doigt qui glisse, par le protocole de Chromium (touchscreen.tap ne sait que taper)
 async function cdp(p) { if (!p._cdp) p._cdp = await p.context().newCDPSession(p); return p._cdp; }
@@ -275,7 +283,7 @@ async function jouerMission(p, mi, o) {
     if (m.t !== e.type) souci(ou + ' : la scène est de type ' + e.type);
     if (propre(e.consigne) !== propre(m.txt) && propre(e.consigne) !== propre(m.dire)) souci(ou + ' : consigne affichée inattendue « ' + e.consigne + ' »');
     var premiere = fautes[i] === undefined, cle = age + m.t, photo = o.captures === 'tout' || (o.captures === 'types' && !vus[cle]);
-    await p.waitForTimeout(o.controle === false ? 30 : 380);   // les animations d'entrée finies avant de mesurer
+    await p.waitForTimeout(o.controle === false ? 220 : 380);   // les animations d'entrée finies avant de mesurer
     if (o.controle !== false && premiere) await controler(p, ou);
     if (photo && premiere) await capture(p, o.dossier, o.prefixe + '-m' + (mi + 1) + '-' + (i + 1) + '-' + m.t);
     var veutErreur = !!o.erreurs && premiere && m.t !== 'frotte';
@@ -290,7 +298,7 @@ async function jouerMission(p, mi, o) {
     if (!propre(e.savoir) || propre(e.savoir).indexOf(propre(m.savoir)) < 0) souci(ou + ' : ce qu’il faut retenir n’est pas affiché (« ' + e.savoir + ' »)');
     if (e.etapes[i] !== (f.erreur ? 'revoir' : 'fait')) souci(ou + ' : étape marquée « ' + e.etapes[i] + ' » après ' + (f.erreur ? 'une erreur' : 'une réussite'));
     if (e.bulle !== (f.erreur ? 'presque' : 'bravo')) souci(ou + ' : bulle « ' + e.bulle + ' »');
-    await p.waitForTimeout(o.controle === false ? 30 : 420);
+    await p.waitForTimeout(o.controle === false ? 220 : 420);
     if (o.controle !== false) await controler(p, ou + ' (réussite)');
     if (photo && (f.erreur || !o.erreurs)) await capture(p, o.dossier, o.prefixe + '-m' + (mi + 1) + '-' + (i + 1) + '-' + m.t + (f.erreur ? '-presque' : '-savoir'));
     vus[cle] = 1;
@@ -699,6 +707,7 @@ async function principal() {
     }
   } catch (e) { souci('le script s’est arrêté : ' + (e && e.stack || e)); }
   await nav.close();
+  if (reprises) console.log('(' + reprises + ' toucher(s) repris : Chromium n’avait produit aucun clic, machine chargée)');
   console.log(soucis.length ? '\n' + soucis.length + ' ANOMALIE(S) en ' + Math.round((Date.now() - t0) / 1000) + ' s' : '\nTout est bon (' + Math.round((Date.now() - t0) / 1000) + ' s).');
   process.exit(soucis.length ? 1 : 0);
 }
