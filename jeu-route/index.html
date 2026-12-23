@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le chemin de l’école</title>
+<meta name="description" content="Un quartier vivant pour apprendre à se déplacer en sécurité : trottoir, bonhomme vert et passage piéton à 4 ans ; trajet le plus sûr, panneaux, vélo, angles morts et numéros d’urgence à 7 ans.">
+<meta name="theme-color" content="#a9d684">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<canvas id="fond" aria-hidden="true"></canvas>
+<canvas id="vie" aria-label="Le quartier vu de dessus : ses rues, ses voitures, ses bus, ses vélos et ses piétons"></canvas>
+<canvas id="nuit" aria-hidden="true"></canvas>
+<div id="cibles"></div>
+
+<header id="barre">
+  <a id="retour" href="../jeux/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7" fill="none"/></svg>Jeux</a>
+  <button type="button" id="maison" aria-label="Voir toutes les missions" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 14h4v4H4zM10 14h4v4h-4zM16 14h4v4h-4z"/></svg>
+  </button>
+  <span id="num" hidden></span>
+  <span class="vide"></span>
+  <button type="button" id="redire" aria-label="Écouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z" fill="none"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" fill="none" stroke-width="2.6"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</header>
+
+<div id="consigne" aria-live="polite" hidden><span id="bulle"></span><p id="texte"></p></div>
+<div id="hud" hidden></div>
+<button type="button" id="regG" class="regard" aria-label="Regarder à gauche" hidden></button>
+<button type="button" id="regD" class="regard" aria-label="Regarder à droite" hidden></button>
+<div id="scene" hidden></div>
+<div id="actions"></div>
+
+<main>
+  <section id="accueil" class="panneau">
+    <p class="ruban">Sécurité routière</p>
+    <h1><span class="plaque">Le chemin de l’école</span></h1>
+    <p class="histoire">Dans le quartier, tout le monde circule. Aide Noa à aller à l’école, au parc, à la boulangerie et chez son ami, en toute sécurité.</p>
+    <div class="ages">
+      <button type="button" class="age" data-age="4"><span class="dessin" id="dessin4"></span><b>4 ans</b><span class="quoi">Trottoir, bonhomme vert, passage piéton</span></button>
+      <button type="button" class="age" data-age="7"><span class="dessin" id="dessin7"></span><b>7 ans</b><span class="quoi">Trajets sûrs, panneaux, vélo, urgences</span></button>
+    </div>
+  </section>
+
+  <section id="carte" class="panneau" hidden>
+    <h2 id="carteTitre">Les missions</h2>
+    <ol id="missions"></ol>
+    <div class="choix"><button type="button" id="changer">Changer d’âge</button></div>
+  </section>
+
+  <section id="bravo" class="panneau carton" hidden>
+    <div class="etoiles" id="etoiles" aria-hidden="true"></div>
+    <h2 id="bravoTitre">Bravo !</h2>
+    <p id="bravoTexte"></p>
+    <a id="paquet" hidden></a>
+    <div class="choix">
+      <button type="button" id="refaire" aria-label="Refaire cette mission"><span class="pic"></span><span class="mot">Refaire</span></button>
+      <button type="button" id="suivant" class="grand" aria-label="Mission suivante"><span class="mot">Suivant</span><span class="pic"></span></button>
+    </div>
+  </section>
+</main>
+
+<div id="voile" hidden>
+  <div id="agent" role="alertdialog" aria-labelledby="agentTexte">
+    <div id="agentDessin"></div>
+    <div class="dit"><b id="agentTitre"></b><p id="agentTexte"></p>
+      <button type="button" id="agentOk"><span class="pic"></span><span class="mot"></span></button></div>
+  </div>
+</div>
+<div id="fete" aria-hidden="true"></div>
+
+<script src="../cartes/paquet.js"></script>
+<script src="monde.js"></script>
+<script src="dessins.js"></script>
+<script src="jeu.js"></script>
+<script src="missions.js"></script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+// Le chemin de l'école — le jeu : écrans, son et voix, progression, et la boîte à outils des missions (missions.js).
+// Une mission est une suite d'étapes écrites avec async/await ; quitter la mission annule toutes ses attentes.
+var Jeu = (function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var corps = document.body, CALME = window.matchMedia('(prefers-reduced-motion: reduce)');
+var I = Dessins.IMG, MISSIONS = null, age = '4', courante = -1, gen = 0, ANNULE = { annule: true };
+
+/* ───── la mémoire ───── */
+var memo = { 4: {}, 7: {}, muet: false };
+try { var lu = JSON.parse(localStorage.getItem('route-progres') || 'null'); if (lu && lu[4] && lu[7]) memo = lu; } catch (e) { /* pas de mémoire : on joue quand même */ }
+function garder() { try { localStorage.setItem('route-progres', JSON.stringify(memo)); } catch (e) { /* rien */ } }
+
+/* ───── le son ───── */
+var ctx = null, voix = null, bruit = null;
+function audio() {
+  if (memo.muet) return null;
+  if (!ctx) { var A = window.AudioContext || window.webkitAudioContext; if (A) { try { ctx = new A(); } catch (e) { ctx = null; } } }
+  if (ctx && ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+function ton(f, quand, duree, type, vol, vers) {
+  var c = audio(); if (!c) return;
+  var t = c.currentTime + (quand || 0), o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (vers) o.frequency.exponentialRampToValueAtTime(vers, t + duree);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .2, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + duree);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + duree + .05);
+}
+function souffle(quand, duree, vol, f, q) {
+  var c = audio(); if (!c) return;
+  if (!bruit) { bruit = c.createBuffer(1, c.sampleRate, c.sampleRate); var d = bruit.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  var t = c.currentTime + (quand || 0), s = c.createBufferSource(), fi = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = bruit; s.loop = true; fi.type = 'bandpass'; fi.frequency.value = f || 900; fi.Q.value = q || .8;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + duree);
+  s.connect(fi); fi.connect(g); g.connect(c.destination); s.start(t); s.stop(t + duree + .05);
+}
+function moteur(quand, duree, f0, f1, vol, coupe) {
+  var c = audio(); if (!c) return;
+  var t = c.currentTime + quand, o = c.createOscillator(), o2 = c.createOscillator(), fi = c.createBiquadFilter(), g = c.createGain();
+  o.type = 'sawtooth'; o2.type = 'square'; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f1, t + duree * .7); o.frequency.linearRampToValueAtTime(f1 * .8, t + duree);
+  o2.frequency.setValueAtTime(f0 / 2, t); o2.frequency.linearRampToValueAtTime(f1 / 2, t + duree * .7);
+  fi.type = 'lowpass'; fi.frequency.value = coupe || 500;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .08); g.gain.setValueAtTime(vol, t + duree * .75); g.gain.exponentialRampToValueAtTime(.0001, t + duree);
+  o.connect(fi); o2.connect(fi); fi.connect(g); g.connect(c.destination); o.start(t); o2.start(t); o.stop(t + duree + .05); o2.stop(t + duree + .05);
+}
+var sons = {
+  clic: function () { ton(520, 0, .08, 'triangle', .12); },
+  pose: function () { ton(392, 0, .1, 'triangle', .16); ton(587, .08, .16, 'triangle', .16); },
+  oui: function () { [523, 659, 784, 1047].forEach(function (f, i) { ton(f, i * .085, .3, 'triangle', .18); }); },
+  doux: function () { ton(330, 0, .16, 'sine', .14); ton(262, .14, .26, 'sine', .14); },
+  stop: function () { ton(880, 0, .12, 'triangle', .18); ton(880, .16, .12, 'triangle', .18); ton(660, .32, .3, 'triangle', .16); },
+  regard: function (k) { ton([440, 554, 659][k] || 440, 0, .2, 'triangle', .16); },
+  pas: function () { souffle(0, .05, .05, 300, 2); },
+  fanfare: function () { [[392, 0], [523, .14], [659, .28], [784, .42], [659, .62], [784, .76], [1047, .92]].forEach(function (n) { ton(n[0], n[1], n[0] > 1000 ? .7 : .22, 'triangle', .2); ton(n[0] / 2, n[1], .2, 'sine', .1); }); },
+  clicCeinture: function () { souffle(0, .04, .3, 2400, 3); ton(1400, .01, .05, 'square', .08); ton(180, .03, .1, 'sine', .2); },
+  tonalite: function (k) { ton([697, 770, 852, 941][k % 4], 0, .12, 'sine', .1); ton([1209, 1336, 1477][k % 3], 0, .12, 'sine', .1); },
+  sonnerie: function () { for (var k = 0; k < 2; k++) { ton(440, k * .9, .5, 'sine', .12); ton(480, k * .9, .5, 'sine', .1); } },
+  // les bruits des véhicules
+  voiture: function () { moteur(0, 1.1, 70, 130, .2, 520); souffle(0, 1.1, .05, 500); [1.25, 1.6].forEach(function (q) { ton(415, q, .22, 'square', .07); ton(523, q, .22, 'square', .07); }); },
+  bus: function () { moteur(0, 1.3, 46, 72, .3, 300); souffle(0, 1.3, .06, 220); souffle(1.45, .7, .22, 3600, .6); souffle(1.5, .5, .1, 6000, .8); },
+  velo: function () { for (var r = 0; r < 2; r++) for (var k = 0; k < 7; k++) { ton(2350, r * .55 + k * .045, .09, 'sine', .11); ton(3150, r * .55 + k * .045, .07, 'sine', .06); } },
+  pompiers: function () { for (var k = 0; k < 6; k++) { ton(k % 2 ? 488 : 435, k * .55, .53, 'sawtooth', .07); ton(k % 2 ? 488 : 435, k * .55, .53, 'square', .04); } },
+  moto: function () { moteur(0, .5, 90, 240, .22, 1400); moteur(.5, .5, 120, 300, .22, 1600); moteur(1, .9, 150, 380, .22, 1800); },
+  benne: function () { moteur(0, 2, 50, 56, .16, 260); for (var k = 0; k < 5; k++) ton(1040, .1 + k * .4, .2, 'square', .07); }
+};
+function choisirVoix() {
+  if (!window.speechSynthesis) return;
+  var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+  voix = v.filter(function (x) { return x.localService && /fr[-_]FR/i.test(x.lang); })[0] || v.filter(function (x) { return x.localService; })[0] || v[0] || null;
+}
+function parler(txt) {
+  if (memo.muet || !window.speechSynthesis || !txt) return;
+  try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+    u.lang = 'fr-FR'; u.rate = .92; u.pitch = 1.06; if (voix) u.voice = voix; speechSynthesis.speak(u);
+  } catch (e) { /* pas de voix : les images suffisent */ }
+}
+function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+
+/* ───── la boucle : le temps du quartier et les petites animations des missions ───── */
+var suivis = [], t0 = 0, lent = 0, images = 0, suite = 0, dpr = 1;
+function boucle(t) {
+  var dt = Math.min(.05, (t - t0) / 1000) || 0; t0 = t;
+  Monde.pas(dt);
+  for (var i = suivis.length - 1; i >= 0; i--) { var s = suivis[i]; if (Monde.etat.fige && !s.toujours) continue; if (s.f(dt) === true) { suivis.splice(i, 1); if (s.fin) s.fin(); } }
+  Monde.dessiner(); placerCibles();
+  images++; if (dt > .024) lent++;
+  // deux fenêtres lentes de suite (un chargement ne compte pas) : on dessine moins fin pour rester fluide
+  if (images >= 90) { suite = lent > 45 ? suite + 1 : 0; if (suite >= 2 && dpr > 1) { suite = 0; dpr = Math.max(1, dpr - .5); Monde.taille(window.innerWidth, window.innerHeight, dpr); } images = 0; lent = 0; }
+  requestAnimationFrame(boucle);
+}
+function mesurer() {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  Monde.taille(window.innerWidth, window.innerHeight, dpr);
+  corps.classList.toggle('petit', window.innerHeight < 560 || window.innerWidth < 560);
+  corps.classList.toggle('haut', window.innerHeight > window.innerWidth);
+  if (cadreCourant) cadrer(cadreCourant, 0);
+}
+var cadreCourant = null;
+function marges() {
+  var petit = corps.classList.contains('petit'), haut = corps.classList.contains('haut');
+  return { haut: (petit ? 52 : 68) + (haut ? (petit ? 50 : 64) : 0), bas: petit ? 78 : age === '4' ? 150 : 118 };
+}
+function cadrer(r, duree) { cadreCourant = r; var m = marges(); m.zmax = r.zmax || 2.8; Monde.cadrer(r, m, duree); }
+
+/* ───── les cibles posées dans le quartier ───── */
+var cibles = [];
+function placerCibles() {
+  for (var i = 0; i < cibles.length; i++) { var c = cibles[i], p = Monde.versEcran(c.x, c.y), d = Math.max(c.min || 64, (c.r || 30) * 2 * Monde.cam.z);
+    c.el.style.transform = 'translate(' + (p.x - d / 2).toFixed(1) + 'px,' + (p.y - d / 2).toFixed(1) + 'px)'; if (c.d !== d) { c.d = d; c.el.style.width = c.el.style.height = d.toFixed(0) + 'px'; } }
+}
+function viderCibles() { cibles.length = 0; $('cibles').textContent = ''; }
+
+/* ───── les écrans ───── */
+function ecran(nom) {
+  corps.dataset.ecran = nom;
+  $('accueil').hidden = nom !== 'accueil'; $('carte').hidden = nom !== 'carte'; $('bravo').hidden = nom !== 'bravo';
+  $('maison').hidden = nom === 'accueil' || nom === 'carte'; $('num').hidden = nom !== 'jeu';
+  $('redire').hidden = nom !== 'jeu' || !window.speechSynthesis;
+  if (nom !== 'jeu') { $('consigne').hidden = true; $('hud').hidden = true; }
+}
+function nettoyer() {
+  gen++; var l = annuls; annuls = []; l.forEach(function (f) { f(); });
+  suivis.length = 0; viderCibles(); taire();
+  $('actions').textContent = ''; $('scene').hidden = true; $('scene').textContent = ''; $('scene').className = ''; $('hud').hidden = true; $('hud').textContent = ''; $('voile').hidden = true; $('regG').hidden = $('regD').hidden = true;
+  $('fete').textContent = '';
+  Monde.acteurs.length = 0; Monde.calques.length = 0; Monde.dessus.length = 0; Monde.corps.length = 0; Monde.lueurs.length = 0;
+  Monde.etat.fige = false; Monde.etat.nuitCible = 0; Monde.densite(1);
+  Monde.carrefours.forEach(function (c) { c.reserve = false; });
+  Monde.zebras.forEach(function (z) { z.joueur = false; z.att = 0; });
+  Monde.pietons.forEach(function (p) { if (p.etat === 'attend' && p.lien.z && !p.lien.z.feu) p.lien.z.att++; });
+  for (var i = Monde.vehs.length - 1; i >= 0; i--) { Monde.vehs[i].halte = false; if (Monde.vehs[i].script) Monde.retirer(Monde.vehs[i]); }
+}
+function versAccueil(d) { nettoyer(); ecran('accueil'); cadrer({ x: 560, y: 520, w: 1000, h: 640 }, d == null ? 1.2 : d); }
+function versCarte() {
+  nettoyer(); ecran('carte'); cadrer({ x: 380, y: 300, w: 1500, h: 900 }, 1);
+  corps.dataset.age = age; $('carteTitre').textContent = age === '4' ? 'Les missions de Noa' : 'Les missions du quartier';
+  var ol = $('missions'), fait = memo[age], premier = true; ol.textContent = '';
+  MISSIONS[age].forEach(function (m, i) {
+    var li = document.createElement('li'), b = document.createElement('button'), n = fait[m.id] || 0, ouvert = n > 0 || premier;
+    b.type = 'button'; b.className = 'mission' + (n ? ' faite' : '') + (ouvert && !n ? ' ici' : ''); b.disabled = !ouvert; b.dataset.i = i;
+    b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + m.titre + (n ? ', réussie' : ouvert ? '' : ', à débloquer'));
+    b.innerHTML = '<span class="no">' + (i + 1) + '</span>' + m.img + '<b>' + m.titre + '</b><span class="et">' + [0, 1, 2].map(function (k) { return '<i class="' + (k < n ? 'on' : '') + '">' + I.etoile + '</i>'; }).join('') + '</span>';
+    b.addEventListener('click', function () { sons.clic(); lancer(i); });
+    li.appendChild(b); ol.appendChild(li); if (!n) premier = false;
+  });
+}
+
+/* ───── la boîte à outils d'une mission ───── */
+var annuls = [];
+function promesse(f) { var g = gen; return new Promise(function (res, rej) { annuls.push(function () { rej(ANNULE); }); f(function (v) { if (g === gen) res(v); }); }); }
+function bouton(o, grand) {
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'act' + (o.classe ? ' ' + o.classe : '') + (o.img && !o.texte ? ' seul' : '');
+  b.innerHTML = (o.img ? '<span class="pic">' + o.img + '</span>' : '') + (o.texte ? '<span class="mot">' + o.texte + '</span>' : '');
+  if (o.label || o.texte) b.setAttribute('aria-label', o.label || o.texte); if (o.id) b.dataset.id = o.id; return b;
+}
+function contexte(m, i) {
+  var M = {
+    age: age, quatre: age === '4', fautes: 0, mission: m,
+    suivre: function (f, toujours) { return promesse(function (res) { suivis.push({ f: f, fin: res, toujours: toujours }); }); },
+    attendre: function (s) { var t = 0; return M.suivre(function (dt) { t += dt; return t >= s; }, true); },
+    jusqua: function (cond) { return M.suivre(function () { return !!cond(); }); },
+    // la consigne : écrite, et lue à voix haute à 4 ans
+    dire: function (txt, opts) {
+      opts = opts || {}; M.consigne = txt;
+      $('consigne').hidden = false; $('texte').innerHTML = txt; $('bulle').innerHTML = Dessins.agente();
+      if (!CALME.matches) { $('consigne').classList.remove('neuf'); void $('consigne').offsetWidth; $('consigne').classList.add('neuf'); }
+      if (M.quatre || opts.voix) parler(txt);
+    },
+    cadre: function (r, duree) { cadrer(r, duree == null ? 1 : duree); return M.jusquaCamera(); },
+    jusquaCamera: function () { return M.suivre(function () { return !Monde.enMouvement(); }, true); },
+    // des cibles à toucher dans le quartier ; on recommence tant que ce n'est pas la bonne
+    cibles: function (liste) {
+      return promesse(function (res) {
+        viderCibles();
+        liste.forEach(function (c, k) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'cible' + (c.classe ? ' ' + c.classe : ''); b.setAttribute('aria-label', c.nom || 'Endroit ' + (k + 1)); b.innerHTML = '<i></i>' + (c.lettre ? '<b>' + c.lettre + '</b>' : '');
+          b.addEventListener('click', function () {
+            if (b.disabled) return;
+            if (c.ok) { sons.pose(); viderCibles(); res(c); return; }
+            b.disabled = true; b.classList.add('non'); M.erreur(c.non).then(function () { b.disabled = false; }, function () {});
+          });
+          $('cibles').appendChild(b); cibles.push({ x: c.x, y: c.y, r: c.r, min: M.quatre ? 84 : 60, el: b });
+        });
+        placerCibles();
+      });
+    },
+    // des boutons de réponse ; on recommence tant que ce n'est pas la bonne
+    choix: function (liste, opts) {
+      opts = opts || {};
+      return promesse(function (res) {
+        var a = $('actions'); a.textContent = ''; a.className = opts.classe || '';
+        liste.forEach(function (c) {
+          var b = bouton(c); a.appendChild(b);
+          b.addEventListener('click', function () {
+            if (a.dataset.gele) return;
+            if (c.ok || opts.libre) { sons.pose(); a.textContent = ''; a.className = ''; res(c); return; }
+            a.dataset.gele = '1'; b.classList.add('non'); M.erreur(c.non).then(function () { delete a.dataset.gele; b.classList.remove('non'); if (opts.apres) opts.apres(); }, function () {});
+          });
+        });
+        var sc = $('scene'); if (!sc.hidden) sc.style.setProperty('--act', (a.offsetHeight + 12) + 'px');
+      });
+    },
+    bouton: function (o) { return M.choix([o], { libre: true }); },
+    retirerBoutons: function () { $('actions').textContent = ''; },
+    // l'agente arrête le temps et explique le danger : jamais d'accident à l'écran
+    erreur: function (txt) {
+      M.fautes++; var avant = Monde.etat.fige; Monde.etat.fige = true; sons.stop();
+      return dialogue('stop', M.quatre ? 'Stop !' : 'Stop ! Le temps s’arrête.', txt, M.quatre ? I.encore : '', M.quatre ? '' : 'Je réessaie').then(function () { Monde.etat.fige = avant; if (M.consigne && M.quatre) parler(M.consigne); });
+    },
+    info: function (txt, titre) { sons.pose(); return dialogue('', titre || 'Bien vu !', txt, M.quatre ? I.suite : '', M.quatre ? '' : 'Continuer'); },
+    hud: function (html, classe) { var h = $('hud'); h.hidden = !html; h.innerHTML = html || ''; h.className = classe || ''; return h; },
+    scene: function (html, classe) { var s = $('scene'); s.hidden = false; s.className = classe || ''; s.style.removeProperty('--act'); s.innerHTML = html; return s; },
+    finScene: function () { $('scene').hidden = true; $('scene').textContent = ''; },
+    // attendre un clic sur un élément [data-k] de la scène
+    clicScene: function (filtre) {
+      return promesse(function (res) {
+        var s = $('scene'), f = function (e) { var el = e.target.closest('[data-k]'); if (!el || !s.contains(el) || el.disabled || el.classList.contains('pris')) return; if (filtre && !filtre(el)) return; s.removeEventListener('click', f); res(el); };
+        s.addEventListener('click', f); annuls.push(function () { s.removeEventListener('click', f); });
+      });
+    },
+    // marcher : l'acteur suit des points
+    marche: function (a, points, vit) {
+      var k = 0; vit = vit || 36; a.bouge = true;
+      return M.suivre(function (dt) {
+        var p = points[k], dx = p[0] - a.x, dy = p[1] - a.y, d = Math.hypot(dx, dy), pas = vit * dt;
+        a.ph = (a.ph || 0) + dt * 10;
+        if (d <= pas) { a.x = p[0]; a.y = p[1]; k++; if (k >= points.length) { a.bouge = false; return true; } }
+        else { a.x += dx / d * pas; a.y += dy / d * pas; a.dx = dx / d; a.dy = dy / d; }
+      });
+    },
+    // le geste : regarder à gauche, à droite, puis encore à gauche
+    regarder: function (noa, route) {
+      var ordre = ['G', 'D', 'G'], k = 0, cone = null;
+      var h = M.hud('<span class="pas-regard">' + ordre.map(function (d) { return '<i>' + (d === 'G' ? I.fleG : I.fleD) + '</i>'; }).join('') + '</span>', 'regards');
+      $('regG').hidden = $('regD').hidden = false; $('regG').innerHTML = I.yeux + I.fleG; $('regD').innerHTML = I.yeux + I.fleD;
+      $('regG').classList.add('appel'); $('regD').classList.remove('appel');
+      var calque = function (g) {
+        if (!cone) return; var s = cone.d === 'G' ? -1 : 1, x = noa.x, y = noa.y - 20 * noa.ech, ry = route;
+        var gr = g.createLinearGradient(x, 0, x + s * 300, 0); gr.addColorStop(0, 'rgba(255,226,110,.75)'); gr.addColorStop(1, 'rgba(255,226,110,0)');
+        g.fillStyle = gr; g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * 300, ry - 46); g.lineTo(x + s * 300, ry + 46); g.fill();
+        cone.vus.forEach(function (v) { g.strokeStyle = '#ffd23f'; g.lineWidth = 4; g.beginPath(); g.ellipse(v.x, v.y, v.L * .72, 22, 0, 0, Math.PI * 2); g.stroke(); });
+      };
+      Monde.dessus.push(calque);
+      return promesse(function (res) {
+        var x0 = null, fini = false;
+        function vers(d) {
+          if (fini) return;
+          if (d !== ordre[k]) { sons.doux(); M.fautes += M.quatre ? 0 : 1; var mot = ordre[k] === 'G' ? (k ? 'encore à gauche' : 'd’abord à gauche') : 'maintenant à droite'; var t = 'Regarde ' + mot + ' !' + (k === 0 ? ' Les voitures les plus proches arrivent de la gauche.' : ''); $('texte').innerHTML = t; if (M.quatre) parler(t); secoue($('consigne')); return; }
+          var vus = Monde.vehs.filter(function (v) { var c = Math.cos(v.a); return Math.abs(v.y - route) < 40 && (d === 'G' ? c > .7 && v.x < noa.x && noa.x - v.x < 330 : c < -.7 && v.x > noa.x && v.x - noa.x < 330); });
+          cone = { d: d, vus: vus }; noa.tete = d === 'G' ? -1 : 1; noa.dx = 0; noa.dy = 1; sons.regard(k);
+          h.querySelectorAll('i')[k].classList.add('fait'); k++;
+          var cote = d === 'G' ? 'À gauche' : 'À droite', quoi = vus.length ? (vus.length > 1 ? 'des véhicules arrivent' : (vus[0].genre === 'velo' ? 'un vélo arrive' : vus[0].genre === 'bus' ? 'un bus arrive' : 'une voiture arrive')) : 'rien n’arrive';
+          $('texte').innerHTML = cote + ' : ' + quoi + '.'; if (M.quatre) parler(cote + ', ' + quoi + '.');
+          $('regG').classList.toggle('appel', ordre[k] === 'G'); $('regD').classList.toggle('appel', ordre[k] === 'D');
+          if (k >= 3) { fini = true; setTimeout(function () { if (gen !== g0) return; cone = null; noa.tete = 0; noa.dy = -1; $('regG').hidden = $('regD').hidden = true; M.hud(''); var q = Monde.dessus.indexOf(calque); if (q >= 0) Monde.dessus.splice(q, 1); enlever(); res(); }, 900); }
+        }
+        var g0 = gen, cg = function () { vers('G'); }, cd = function () { vers('D'); }, v = $('vie');
+        var bas = function (e) { x0 = e.clientX; }, haut = function (e) { if (x0 == null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 36) vers(dx < 0 ? 'G' : 'D'); };
+        var touche = function (e) { if (e.key === 'ArrowLeft') vers('G'); else if (e.key === 'ArrowRight') vers('D'); };
+        function enlever() { $('regG').removeEventListener('click', cg); $('regD').removeEventListener('click', cd); v.removeEventListener('pointerdown', bas); v.removeEventListener('pointerup', haut); window.removeEventListener('keydown', touche); }
+        $('regG').addEventListener('click', cg); $('regD').addEventListener('click', cd); v.addEventListener('pointerdown', bas); v.addEventListener('pointerup', haut); window.addEventListener('keydown', touche);
+        annuls.push(enlever);
+      });
+    },
+    sons: sons, parler: parler, I: I
+  };
+  return M;
+}
+function secoue(el) { if (CALME.matches) return; el.classList.remove('secoue'); void el.offsetWidth; el.classList.add('secoue'); }
+function dialogue(humeur, titre, txt, pic, mot) {
+  return promesse(function (res) {
+    $('agentDessin').innerHTML = Dessins.agente(humeur); $('agentTitre').textContent = titre; $('agentTexte').innerHTML = txt || '';
+    $('agent').className = humeur === 'stop' ? 'stop' : 'info';
+    var b = $('agentOk'); b.querySelector('.pic').innerHTML = pic || ''; b.querySelector('.mot').textContent = mot || ''; b.setAttribute('aria-label', mot || 'Continuer');
+    $('voile').hidden = false; if (age === '4') parler(txt);
+    b.onclick = function () { $('voile').hidden = true; sons.clic(); res(); };
+    setTimeout(function () { try { b.focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 50);
+  });
+}
+
+/* ───── lancer une mission, la réussir ───── */
+function lancer(i) {
+  nettoyer(); courante = i; var m = MISSIONS[age][i], M = contexte(m, i), g = gen;
+  ecran('jeu'); $('num').textContent = (i + 1) + ' / ' + MISSIONS[age].length;
+  audio();
+  m.jouer(M).then(function () { if (g === gen) reussite(M); }, function (e) { if (e !== ANNULE) { console.error(e); throw e; } });
+}
+function reussite(M) {
+  var m = M.mission, n = M.quatre ? 3 : M.fautes === 0 ? 3 : M.fautes <= 2 ? 2 : 1, adr = '';
+  viderCibles(); $('actions').textContent = ''; $('scene').hidden = true; $('hud').hidden = true; $('consigne').hidden = true; $('regG').hidden = $('regD').hidden = true;
+  if (n > (memo[age][m.id] || 0)) { memo[age][m.id] = n; garder(); }
+  // un paquet de cartes par étape réussie, une seule fois (la raison le garantit) ; sans cartes/paquet.js, le jeu continue
+  try { if (window.Paquet && typeof window.Paquet.donner === 'function') adr = window.Paquet.donner(age, 'route-' + age + '-' + m.id) || ''; } catch (e) { adr = ''; }
+  ecran('bravo'); corps.dataset.ecran = 'bravo';
+  $('etoiles').innerHTML = [0, 1, 2].map(function (k) { return '<i class="' + (k < n ? 'on' : '') + '">' + I.etoile + '</i>'; }).join('');
+  $('bravoTitre').textContent = m.bravo || 'Bravo !'; $('bravoTexte').innerHTML = m.regle || '';
+  var p = $('paquet'); p.hidden = !adr; if (adr) { p.href = adr; p.innerHTML = I.paquet + '<span>Tu as gagné un paquet de cartes !<b>Ouvrir mon paquet</b></span>'; }
+  var dernier = courante >= MISSIONS[age].length - 1;
+  $('refaire').querySelector('.pic').innerHTML = I.encore; $('suivant').querySelector('.pic').innerHTML = I.suite; $('suivant').querySelector('.mot').textContent = dernier ? 'Les missions' : 'Suivant';
+  sons.fanfare(); if (M.quatre) setTimeout(function () { if (corps.dataset.ecran === 'bravo') parler((m.bravo || 'Bravo !') + ' ' + (m.regle || '')); }, 900);
+  feter();
+}
+function feter() {
+  if (CALME.matches) return; var f = $('fete'), cs = ['#e2533b', '#f5b93a', '#3d8fd1', '#2fae54', '#fff'];
+  f.textContent = ''; for (var k = 0; k < 36; k++) { var i = document.createElement('i'); i.style.left = (Math.random() * 100) + '%'; i.style.background = cs[k % 5]; i.style.animationDelay = (Math.random() * .6) + 's'; i.style.animationDuration = (1.6 + Math.random() * 1.2) + 's'; if (k % 3 === 0) i.style.borderRadius = '50%'; f.appendChild(i); }
+  setTimeout(function () { f.textContent = ''; }, 3400);
+}
+
+function demarrer(missions) {
+  MISSIONS = missions;
+  Monde.etat.calme = CALME.matches; if (CALME.addEventListener) CALME.addEventListener('change', function () { Monde.etat.calme = CALME.matches; });
+  Monde.init($('fond'), $('vie'), $('nuit')); mesurer();
+  window.addEventListener('resize', mesurer); window.addEventListener('orientationchange', function () { setTimeout(mesurer, 200); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { Monde.recuire(); });
+  $('dessin4').innerHTML = I.main; $('dessin7').innerHTML = I.plan;
+  Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { age = b.dataset.age; audio(); sons.clic(); versCarte(); }); });
+  $('changer').addEventListener('click', function () { sons.clic(); versAccueil(); });
+  $('maison').addEventListener('click', function () { sons.clic(); versCarte(); });
+  $('refaire').addEventListener('click', function () { sons.clic(); lancer(courante); });
+  $('suivant').addEventListener('click', function () { sons.clic(); if (courante >= MISSIONS[age].length - 1) versCarte(); else lancer(courante + 1); });
+  $('redire').addEventListener('click', function () { var t = $('texte').textContent; if (t) { var m = memo.muet; memo.muet = false; parler(t); memo.muet = m; } });
+  var son = $('son'); function majSon() { son.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); son.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
+  son.addEventListener('click', function () { memo.muet = !memo.muet; garder(); majSon(); if (memo.muet) taire(); else { audio(); sons.clic(); } }); majSon();
+  if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
+  window.addEventListener('pagehide', taire);
+  window.addEventListener('unhandledrejection', function (e) { if (e.reason === ANNULE) e.preventDefault(); });
+  versAccueil(0);
+  t0 = performance.now(); requestAnimationFrame(boucle);
+}
+return { demarrer: demarrer, sons: sons, lancer: lancer, memo: function () { return memo; }, choisirAge: function (a) { age = a; versCarte(); } };
+})();
