@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le petit train des nombres</title>
+<meta name="description" content="Un petit train traverse le pays de gare en gare : ranger les wagons et compléter à 10 à 4 ans, charger des groupes égaux pour comprendre la multiplication à 7 ans.">
+<meta name="theme-color" content="#a9dcf2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="train.css">
+</head>
+<body data-ecran="titre">
+
+<div id="jeu">
+  <svg id="decor" aria-hidden="true"></svg>
+  <div id="train"><div id="rame"></div></div>
+  <div id="quai"><div id="pieces"></div></div>
+
+  <header id="barre">
+    <a id="retour" href="../jeux/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7" fill="none"/></svg>Jeux</a>
+    <ol id="ligne" aria-label="Les gares du voyage"></ol>
+    <button type="button" id="maison" aria-label="Revenir au choix de l’âge" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+    </button>
+    <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="hp" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+    </button>
+  </header>
+
+  <section id="carte" hidden>
+    <button type="button" id="redire" aria-label="Réécouter la consigne">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="hp" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+    </button>
+    <div id="txt" aria-live="polite">
+      <span id="etiq"></span>
+      <p id="phrase"></p>
+      <p id="eq"></p>
+      <p id="pourquoi"></p>
+    </div>
+    <div id="pips" aria-hidden="true"></div>
+  </section>
+
+  <section id="accueil" class="panneau">
+    <p class="sur">En voiture !</p>
+    <h1>Le petit train <span>des nombres</span></h1>
+    <p class="histoire">Dix gares à rejoindre, et tout un pays à découvrir.</p>
+    <div class="ages">
+      <button type="button" class="age" data-age="4">
+        <span class="dessin" data-dessin="4"></span>
+        <b>4 ans</b><span class="quoi">Ranger les wagons, compléter à 5 et à 10</span>
+      </button>
+      <button type="button" class="age" data-age="7">
+        <span class="dessin" data-dessin="7"></span>
+        <b>7 ans</b><span class="quoi">Groupes égaux, tables et dizaines</span>
+      </button>
+    </div>
+    <p class="tourner">Tourne l’écran : le train sera plus grand.</p>
+  </section>
+
+  <div id="timbre" hidden><div class="rond"></div><b></b></div>
+
+  <section id="final" class="panneau" hidden>
+    <p class="sur">Terminus !</p>
+    <h2>Tout le pays est découvert</h2>
+    <ol id="pays"></ol>
+    <p id="cadeau" hidden><a id="paquet" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="5" width="22" height="30" rx="4" transform="rotate(-10 20 20)" fill="#f5b93a"/><rect x="9" y="5" width="22" height="30" rx="4" transform="rotate(8 20 20)" fill="#e2533b"/><path d="M20 12l2.4 5 5.4.6-4 3.8 1.1 5.4-4.9-2.7-4.9 2.7 1.1-5.4-4-3.8 5.4-.6z" transform="rotate(8 20 20)" fill="#fff6e3"/></svg>Ouvrir mon paquet de cartes</a></p>
+    <div class="choix">
+      <button type="button" id="rejouer">Refaire le voyage</button>
+      <button type="button" id="changer">Changer d’âge</button>
+      <a href="../jeux/">Retour aux jeux</a>
+    </div>
+  </section>
+
+  <div id="fete" aria-hidden="true"></div>
+</div>
+
+<script src="../cartes/paquet.js"></script>
+<script src="calculs.js"></script>
+<script src="train.js"></script>
+</body>
+</html>
