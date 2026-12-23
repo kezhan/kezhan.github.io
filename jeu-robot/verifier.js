@@ -1,6 +1,8 @@
 // node verifier.js : prouve que chaque niveau a une solution dans la limite de blocs, avec la règle du jeu elle-même
 // (niveaux.js). Vérifie aussi que la limite oblige bien à trouver la boucle à 7 ans, et que les programmes à bogue
-// échouent avant d'être réparés. Sort avec un code d'erreur au moindre écart.
+// échouent avant d'être réparés, et que chaque mission reste juste quand l'île est tournée, vue en miroir ou remplacée par
+// une île voisine. (Que la solution annoncée soit la plus courte de toutes : node outils/plus-court.js.)
+// Sort avec un code d'erreur au moindre écart.
 'use strict';
 var R = require('./niveaux.js');
 var erreurs = 0;
@@ -33,7 +35,7 @@ function comptes(s) { return s.every(function (n) { return (n.t !== 'R' || (n.n 
     } else if (/[RSF]/.test(niv.cmd)) {
       dire(court.n > niv.max, nom + ' : sans boucle il faudrait ' + court.n + ' blocs (' + court.p + '), plus que les ' + niv.max + ' permis : la limite oblige à structurer');
     } else {
-      dire(court.n > 0 && court.n <= niv.max, nom + ' : faisable en ' + court.n + ' blocs simples sur ' + niv.max);
+      dire(court.n === n && n <= niv.max, nom + ' : le plus court programme fait ' + court.n + ' blocs (' + court.p + '), comme la solution ; ' + niv.max + ' permis');
     }
     if (niv.bogue) {
       var b = R.analyser(niv.bogue), bf = R.analyser(niv.bogueFn || ''), rb = R.executer(m, b, bf);
@@ -41,22 +43,27 @@ function comptes(s) { return s.every(function (n) { return (n.t !== 'R' || (n.n 
     }
     dire(R.executer(m, [], []).fin === 'rien', nom + ' : un programme vide ne gagne pas');
     // rien ne doit être caché : ni un cristal, ni le départ, ni Boulon le long du chemin, ni une case de ce chemin
-    var caches = [];
-    m.cristaux.forEach(function (q) { R.cachePar(m, 'cristal', q.x, q.y).forEach(function (o) { caches.push('cristal ' + q.x + ',' + q.y + ' derrière ' + o); }); });
-    [{ x: m.depart.x, y: m.depart.y }].concat(res.pas).forEach(function (p) {
-      R.cachePar(m, 'robot', p.x, p.y).forEach(function (o) { caches.push('robot en ' + p.x + ',' + p.y + ' derrière ' + o); });
-      R.cachePar(m, 'dalle', p.x, p.y).forEach(function (o) { caches.push('case ' + p.x + ',' + p.y + ' derrière ' + o); });
-    });
-    m.cristaux.forEach(function (q) {      // un cristal posé juste devant le départ ou devant un autre cristal gêne aussi
-      if (R.recouvre('cristal', q.x, q.y, 'robot', m.depart.x, m.depart.y)) caches.push('départ derrière le cristal ' + q.x + ',' + q.y);
-      m.cristaux.forEach(function (o) { if (R.recouvre('cristal', q.x, q.y, 'cristal', o.x, o.y)) caches.push('cristal ' + o.x + ',' + o.y + ' derrière le cristal ' + q.x + ',' + q.y); });
-    });
-    for (var cy = 0; cy < m.h; cy++) for (var cx = 0; cx < m.l; cx++) {      // les dangers aussi doivent se voir : un trou entier, un rocher pas derrière la fusée
-      if (m.cases[cy][cx] === 'o') R.cachePar(m, 'dalle', cx, cy).forEach(function (o) { caches.push('trou ' + cx + ',' + cy + ' derrière ' + o); });
-      if (m.cases[cy][cx] === '#' && m.base && R.recouvre('fusee', m.base.x, m.base.y, 'coeur', cx, cy)) caches.push('rocher ' + cx + ',' + cy + ' derrière fusée');
-    }
-    caches = caches.filter(function (c, k) { return caches.indexOf(c) === k; });
+    var caches = R.caches(niv);
     dire(!caches.length, nom + ' : rien n’est caché à l’écran' + (caches.length ? ' — ' + caches.join(' ; ') : ' (cristaux, départ, robot, cases du chemin, trous et rochers)'));
+    // les textes : complets, et à la française (espace insécable avant ! ? : ; et dans les guillemets)
+    var textes = [niv.titre, age === 4 ? niv.dit : niv.mot, age === 4 ? 'x' : niv.aide, niv.retenir];
+    dire(textes.every(function (t) { return typeof t === 'string' && t.length > 0 && !/ [!?:;»]|« |'|\.\.\./.test(t); }), nom + ' : consigne, aide et « à retenir » écrits, avec la typographie française');
+
+    // la variété : toutes les vues de la mission (tournée, en miroir, île voisine) se gagnent de la même façon
+    var vues = R.variantes(niv, false).concat(R.variantes(niv, true)), pb = [];
+    vues.forEach(function (v) {
+      var vm = R.lire(v), vmain = R.analyser(v.sol), vfn = R.analyser(v.fn || ''), vn = R.compter(vmain) + R.compter(vfn), vr = R.executer(vm, vmain, vfn), vc = R.plusCourt(vm, v.cmd);
+      var vt = types(vfn, types(vmain, {})), d = v.g.join('').replace(/[^\^>v<]/g, '').length;
+      if (d !== 1 || !v.g.every(function (l) { return l.length === v.g[0].length; })) pb.push(v.vue + ' : grille abîmée');
+      if (vr.fin !== 'gagne' || vn > v.max) pb.push(v.vue + ' : ' + v.sol + ' ne gagne pas (' + vr.fin + ')');
+      if (!Object.keys(vt).every(function (t) { return v.cmd.indexOf(t) >= 0; }) || v.cmd.length !== niv.cmd.length) pb.push(v.vue + ' : blocs proposés ' + v.cmd);
+      if (R.caches(v).length) pb.push(v.vue + ' : ' + R.caches(v)[0]);
+      if (age === 4 ? vc.n !== vn : /[RSF]/.test(v.cmd) ? vc.n <= v.max : vc.n !== vn) pb.push(v.vue + ' : plus court sans boucle en ' + vc.n);
+      if (v.bogue && (R.executer(vm, R.analyser(v.bogue), R.analyser(v.bogueFn || '')).fin !== R.executer(m, R.analyser(niv.bogue), R.analyser(niv.bogueFn || '')).fin)) pb.push(v.vue + ' : le bogue ne rate plus pareil');
+      if (age === 4 && (vn < 2 || vn > 6)) pb.push(v.vue + ' : ' + vn + ' blocs');
+    });
+    var iles = {}; vues.forEach(function (v) { iles[v.g.join('|')] = 1; });
+    dire(!pb.length && Object.keys(iles).length >= 4, nom + ' : ' + Object.keys(iles).length + ' îles différentes d’une partie à l’autre, toutes gagnées par leur solution' + (pb.length ? ' — ' + pb.slice(0, 3).join(' ; ') : ''));
   });
 });
 
