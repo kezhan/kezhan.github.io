@@ -36,6 +36,6 @@ const c = new T.Vector3((cols - 1) * pas / 2, -(rows - 1) * pas / 2, 0);
 const dir = vue === 'dessus' ? new T.Vector3(0, 1, 0.001) : vue === 'face' ? new T.Vector3(1, 0, 0.001) : vue === 'cote' ? new T.Vector3(0, 0, 1) : new T.Vector3(0.5, 0.35, 1);
 cam.position.copy(c).addScaledVector(dir.normalize(), 20); cam.lookAt(c); cam.updateProjectionMatrix();
 const fige = q.get('t');
-const h0 = new T.Clock();
-r.setAnimationLoop(() => { const dt = h0.getDelta(); for (const [m, dur] of mix) fige !== null ? m.setTime(dur * +fige) : m.update(dt); r.render(sc, cam); });
+let h0 = performance.now();
+r.setAnimationLoop(() => { const n = performance.now(), dt = (n - h0) / 1000; h0 = n; for (const [m, dur] of mix) fige !== null ? m.setTime(dur * +fige) : m.update(dt); r.render(sc, cam); });
 </script></html>

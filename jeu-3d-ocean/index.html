@@ -6,9 +6,7 @@
 <title>La grande plongée</title>
 <meta name="description" content="Un jeu en 3D pour explorer l’océan en sous-marin, de la surface ensoleillée jusqu’aux abysses : retrouve et photographie les animaux, lis la profondeur, découvre qui fabrique sa lumière.">
 <meta name="theme-color" content="#0b3a66">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="preload" href="moteur/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-ecran="charge">
@@ -26,23 +24,24 @@
 
   <section id="sansgl" class="panneau" hidden>
     <h1>La grande <span>plongée</span></h1>
-    <p class="histoire">Oh ! Ton appareil ne sait pas dessiner la mer en 3D, alors le sous-marin reste au port pour cette fois.
-      Essaie avec une autre tablette ou un autre navigateur. En attendant, plein d’autres jeux t’attendent !</p>
-    <div class="choix"><a class="grand" href="../jeux/">← Retour aux jeux</a></div>
+    <p class="histoire" id="sansglTexte">Oh&#8239;! Ton appareil ne sait pas dessiner la mer en 3D, alors le sous-marin reste au port pour cette fois.
+      Essaie avec une autre tablette ou un autre navigateur. En attendant, plein d’autres jeux t’attendent&#8239;!</p>
+    <p class="histoire" id="perduTexte" hidden>Oh&#8239;! La mer s’est éteinte d’un coup. Ton carnet de bord est bien gardé&#8239;: relance le jeu pour reprendre ta plongée.</p>
+    <div class="choix"><button type="button" class="grand" id="relancer" hidden>Relancer le jeu</button><a class="grand" href="../jeux/">← Retour aux jeux</a></div>
   </section>
 
   <section id="accueil" class="panneau" hidden>
     <p class="sur">Un voyage de la surface jusqu’aux abysses</p>
     <h1>La grande <span>plongée</span></h1>
-    <p class="histoire">Monte dans le petit sous-marin jaune et descends voir qui habite dans l’océan. Prends tout le monde en photo pour ton carnet de bord !</p>
+    <p class="histoire">Monte dans le petit sous-marin jaune et descends voir qui habite dans l’océan. Prends tout le monde en photo pour ton carnet de bord&#8239;!</p>
     <div class="ages">
       <button type="button" class="age" data-age="4">
         <img alt="" id="imgAge4">
-        <b>4 ans</b><span class="quoi">Je retrouve les animaux</span>
+        <b>4&nbsp;ans</b><span class="quoi">Je retrouve les animaux</span>
       </button>
       <button type="button" class="age" data-age="7">
         <img alt="" id="imgAge7">
-        <b>7 ans</b><span class="quoi">Je plonge jusqu’aux abysses</span>
+        <b>7&nbsp;ans</b><span class="quoi">Je plonge jusqu’aux abysses</span>
       </button>
     </div>
   </section>
@@ -68,7 +67,7 @@
           <b id="curseur"></b>
         </div>
         <ul class="reperes" aria-hidden="true">
-          <li style="top:0">0</li><li style="top:26.5%">200</li><li style="top:53%">1000</li><li style="top:79.4%">4000</li>
+          <li style="top:0">0</li><li style="top:26.5%">200</li><li style="top:53%">1&#8239;000</li><li style="top:79.4%">4&#8239;000</li>
         </ul>
       </div>
       <div id="thermo" aria-label="Thermomètre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z" fill="none"/><circle cx="12" cy="17" r="2"/></svg><output id="temp">26 °C</output></div>
@@ -93,6 +92,7 @@
     <div id="anneau" aria-hidden="true" hidden></div>
     <div id="touche" aria-hidden="true"></div>
   </div>
+  <p id="pause" role="status" hidden>Un instant, la mer revient…</p>
 
   <section id="photo" class="fenetre" role="dialog" aria-modal="true" aria-labelledby="pNom" hidden>
     <div class="carte">
@@ -133,8 +133,8 @@
   </section>
 
   <section id="final" class="panneau" hidden>
-    <p class="sur">Mission accomplie !</p>
-    <h2>Bravo, <span>capitaine</span> !</h2>
+    <p class="sur">Mission accomplie&#8239;!</p>
+    <h2>Bravo, <span>capitaine</span>&#8239;!</h2>
     <p class="histoire" id="fTexte"></p>
     <p id="fPaquet" hidden><a class="grand or" id="fLien" href="../cartes/">Ouvrir mon paquet de cartes des sciences</a></p>
     <div class="choix">

@@ -124,7 +124,7 @@ export const MISSIONS = {
      dit: 'Trouve le requin. Il est gris, avec un aileron pointu. Descends un peu.',
      aide: 'Le requin nage un peu plus bas, le long du grand mur de rochers. Suis la flèche !'},
     {type: 'photo', cible: ['baleine'], texte: 'Trouve la baleine !',
-     dit: 'Trouve la baleine. C’est la plus grosse de tous !',
+     dit: 'Trouve la baleine. Elle est énorme, longue comme un autobus !',
      aide: 'La baleine est énorme. Elle nage au large, un peu plus bas. Suis la flèche !'},
     {type: 'photo', cible: ['lanterne'], texte: 'Trouve le poisson qui brille !',
      dit: 'Maintenant, descends, descends… Il fait de plus en plus noir ! Trouve le petit poisson qui brille.',
@@ -180,6 +180,6 @@ export const MISSIONS = {
     {type: 'photo', zone: 'abysses', cible: ['dumbo'], texte: 'Tout au fond : photographie le poulpe à oreilles.',
      dit: 'Dernière mission ! Descends tout près du fond, et photographie le poulpe qui a de grandes oreilles.',
      aide: 'Descends jusqu’au fond, vers 4700 mètres, et éclaire avec ton phare.',
-     bravo: 'Tu l’as trouvé, tout au fond de l’océan !'}
+     bravo: 'Tu l’as trouvé, tout au fond de l’océan ! Aucune autre pieuvre ne vit aussi profond.'}
   ]
 };
