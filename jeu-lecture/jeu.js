@@ -241,7 +241,7 @@
   function demarrer(n) {
     var e = L.ETAPES[etat.age][n];
     montrer('atelier');
-    etat.n = n; etat.but = e.but; etat.score = 0; etat.serie = 0; etat.doubles = 0; etat.file = tirer();
+    etat.n = n; etat.but = e.but; etat.score = 0; etat.serie = 0; etat.ratees = 0; etat.doubles = 0; etat.file = tirer();
     $('#progres').innerHTML = new Array(e.but + 1).join('<li></li>');
     $('#rivette').innerHTML = D.rivette(); $('#etiquette').innerHTML = '<span>Machine ' + (n + 1) + ' · </span>' + echappe(e.titre);
     suivant();
@@ -293,6 +293,9 @@
       while ((el.scrollWidth > large || el.getBoundingClientRect().width > large) && t > 16 && n++ < 12) { t *= 0.9; el.style.fontSize = t + 'px'; }
     });
     // … et pas plus haut non plus (phrase sur deux lignes sous une image, tablette debout)
+    var img = $('.v-image', v), haut = 0, coups = 0;
+    if (img) { img.style.height = ''; haut = img.getBoundingClientRect().height; }
+    while (img && v.scrollHeight > v.clientHeight + 1 && haut > 70 && coups++ < 8) { haut *= 0.88; img.style.height = haut + 'px'; }   // l'image cède la place avant le texte
     var textes = tous('.v-phrase, .v-mot, .v-texte', v), tours = 0;
     while (textes.length && v.scrollHeight > v.clientHeight + 1 && tours++ < 10) {
       textes.forEach(function (el) { var t = parseFloat(getComputedStyle(el).fontSize); if (t > 16) el.style.fontSize = (t * 0.9) + 'px'; });
@@ -454,10 +457,10 @@
     humeur('content'); $('#poste').dataset.voyant = 'vert';
     if (compte) { var li = tous('#progres li')[etat.score - 1]; if (li) li.classList.add('fait', 'pop'); }
     ecrire(compte ? BRAVOS[Math.floor(Math.random() * BRAVOS.length)] : 'Réparé ! Cette pièce reviendra tout à l’heure.', 'bravo');
-    dire(exo.fin.dit, function () { if (etat.score >= etat.but) finir(); else if (etat.serie >= 3 || etat.doubles >= 2) surchauffe(); else suivant(); });
+    dire(exo.fin.dit, function () { if (etat.score >= etat.but) finir(); else if (etat.serie >= 3 || (etat.ratees >= 5 && etat.ratees >= etat.score) || etat.doubles >= 2) surchauffe(); else suivant(); });
   }
   function rate(aide, gel) {
-    if (etat.premier) etat.serie++;   // on compte les pièces ratées de suite, pas les doigts
+    if (etat.premier) { etat.serie++; etat.ratees++; }   // on compte les pièces ratées (de suite, et en tout : cinq dans une machine, et plus que de réussies, c'est qu'on devine), pas les doigts
     etat.premier = false; etat.essai++;
     son.oups(); humeur('pense'); $('#poste').dataset.voyant = 'jaune';
     ecrire(L.affiche(aide), 'aide');

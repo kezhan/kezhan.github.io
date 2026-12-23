@@ -219,7 +219,7 @@ body[data-voix="non"] .ecoute { display: none; }
 .caisse.k-image svg { width: calc(var(--c) * 1.16); height: calc(var(--c) * 1.16); }
 .caisse.k-image em { font: 800 clamp(13px, 2vh, 19px)/1 "Baloo 2", sans-serif; font-style: normal; }
 body[data-voix="oui"] .caisse.k-image em { display: none; }
-.caisse.k-scene { width: min(calc(var(--c) * 2.6), 23vw); height: auto; aspect-ratio: 10 / 7; background: var(--creme); box-shadow: 0 5px 0 var(--encre); overflow: hidden; border-radius: 16px; }
+.caisse.k-scene { width: min(calc(var(--c) * 2.6), 21.5vw); height: auto; aspect-ratio: 10 / 7; background: var(--creme); box-shadow: 0 5px 0 var(--encre); overflow: hidden; border-radius: 16px; }
 .caisse.k-mot { width: auto; height: auto; min-height: 56px; min-width: 56px; padding: clamp(10px, 2vh, 18px) clamp(14px, 2.4vw, 28px) clamp(6px, 1.4vh, 12px); font-size: clamp(21px, 5.2vh, 46px); border-radius: 14px; background: var(--creme); box-shadow: inset 0 0 0 4px #ffe9bf, 0 5px 0 var(--encre); }
 .caisse.k-lettreMot { width: clamp(44px, min(11vw, 15vh), 124px); height: clamp(52px, min(13.5vw, 18vh), 146px); font-size: clamp(30px, min(8vw, 12vh), 96px); border-radius: 14px; background: var(--creme); box-shadow: inset 0 0 0 4px #ffe9bf, 0 5px 0 var(--encre); }
 #caisses.mot { gap: clamp(8px, 1.6vw, 18px); } #caisses.lettres { gap: clamp(3px, .6vw, 8px); }
@@ -322,10 +322,12 @@ body[data-voix="oui"] .caisse.k-image em { display: none; }
   .titre h1 { font-size: clamp(28px, 5.4vw, 46px); } .ages { margin-top: 8px; gap: 12px; flex-wrap: nowrap; }
   .age { min-width: 0; flex: 1; padding: 6px 10px 4px; border-radius: 20px; box-shadow: 0 5px 0 var(--encre); } .age b { font-size: 40px; } .age i { font-size: 18px; } .age span { font-size: 12px; margin-top: 2px; }
   #decor .tuyau { display: none; }
-  .v-image, #atelier[data-genre="assemble"] .v-image, #atelier[data-genre="compte"] .v-image { height: min(100%, 40vh); } .v-texte { font-size: clamp(40px, 22vh, 90px); } .v-phrase { font-size: clamp(18px, 6.4vh, 30px); }
+  .v-image, #atelier[data-genre="compte"] .v-image { height: min(100%, 40vh); } #atelier[data-genre="assemble"] .v-image { height: min(100%, 25vh); } .v-texte { font-size: clamp(40px, 22vh, 90px); } .v-phrase { font-size: clamp(18px, 6.4vh, 30px); }
   #machines { grid-auto-rows: minmax(92px, auto); }
   .carton { padding: 12px 20px; gap: 4px; width: min(720px, 100%); } #leconSigne { font-size: 32px; padding: 4px 16px 0; } #finRivette { display: none; }
-  .carton h2 { font-size: 28px; } #finRetiens { padding: 5px 14px 3px; font-size: 15px; } .choix { margin-top: 2px; gap: 8px; } .choix > * { min-height: 46px; } .choix > .gros { min-height: 48px; }
+  .carton h2 { font-size: 28px; } #finRetiens { padding: 5px 14px 3px; font-size: 15px; } .choix { margin-top: 2px; gap: 8px; } .choix > * { min-height: 46px; padding: 4px 14px 0; font-size: 17px; } .choix > .gros { min-height: 48px; font-size: 19px; padding: 4px 18px 0; }
+  .frappe { display: grid; grid-template-columns: auto auto auto; grid-template-areas: "efface tambour ok" "ecrous ecrous ecrous"; gap: 6px 18px; width: auto; }
+  #efface { grid-area: efface; } #tambour { grid-area: tambour; } #ok { grid-area: ok; } #ecrous { grid-area: ecrous; min-height: 30px; justify-self: center; }
   #tambour { width: calc(var(--c) * 1.25); height: calc(var(--c) * 1.25); }
   .carte { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 3px 6px 3px 10px; gap: 6px; width: 100%; } #vitrine:has(.carte) { flex-direction: column; flex-wrap: nowrap; gap: 5px; }
   .carte > b { font-size: 22px; text-align: left; padding: 2px 0 0; } .carte button { min-width: 58px; min-height: 44px; font-size: 17px; }
