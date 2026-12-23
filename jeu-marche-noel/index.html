@@ -793,7 +793,7 @@ function fin() {
   garde.parties[age]++; garde.etoiles[age] = Math.max(garde.etoiles[age], etoiles); sauver();
   $('#etoilesFin').innerHTML = etoiles3(etoiles); $('#etoilesFin').setAttribute('aria-label', `${etoiles} étoile${etoiles > 1 ? 's' : ''} sur 3`);
   $('#bilan').textContent = premier === n ? `${n} clients servis, tous du premier coup\u00a0: ton chalet est le plus beau du marché\u00a0!`
-    : `${n} clients servis, dont ${premier} du premier coup\u00a0!`;
+    : premier ? `${n} clients servis, dont ${premier} du premier coup\u00a0!` : `${n} clients servis\u00a0!`;
   /* un paquet de Cartes des sciences par âge et par jour : la raison est unique, rejouer dix fois de suite n'en donne qu'un */
   let adresse = '';
   try { const j = new Date(), jour = [j.getFullYear(), j.getMonth() + 1, j.getDate()].map(x => String(x).padStart(2, '0')).join('-');
