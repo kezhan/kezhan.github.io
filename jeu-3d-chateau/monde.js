@@ -368,7 +368,7 @@ export function creeRendu(toile_) {
 }
 export function regleQualite(n) {
   M.qualite = n;
-  const pr = Math.min(window.devicePixelRatio || 1, [1.75, 1.25, 1][n]);
+  const pr = Q.has('pr') ? +Q.get('pr') : Math.min(window.devicePixelRatio || 1, [1.5, 1.25, 1][n]);
   M.rendu.setPixelRatio(pr);
   const t = [2048, 1024, 512][n];
   if (soleil.shadow.mapSize.x !== t) { soleil.shadow.mapSize.set(t, t); if (soleil.shadow.map) { soleil.shadow.map.dispose(); soleil.shadow.map = null; } }
