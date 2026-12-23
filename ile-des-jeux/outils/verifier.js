@@ -6,7 +6,9 @@
 //   - chaque jeu des sommaires ../jeux/index.html et ../jeux/noel.html est dans jeux.js, avec le même titre et le même texte ;
 //   - chaque jeu de jeux.js a son dossier (avec index.html), un quartier connu, un lieu connu, modélisé dans ile.glb,
 //     et qu'aucun autre jeu n'occupe ; il a une image d'aperçu ; il figure dans un sommaire ;
-//   - les lieux nommés dans jeux.js existent tous dans le modèle.
+//   - les lieux nommés dans jeux.js existent tous dans le modèle ;
+//   - les lieux « enAttente » (bâtis pour un jeu qui arrive) sont nommés et modélisés : ils sont comptés à part,
+//     ce ne sont pas des échecs ; le jour où leur jeu est là, il faut les retirer de la liste.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -80,7 +82,17 @@ D.jeux.forEach((j) => {
   ok(!soucis.length, `${j.dossier} → ${D.lieux[j.lieu] || j.lieu} (${j.quartier})` + (soucis.length ? ' : ' + soucis.join(' ; ') : ''));
 });
 Object.keys(D.lieux).forEach((l) => { if (!noeuds.has('lieu_' + l)) ok(false, `lieux.${l} n'a pas d'objet lieu_${l} dans ile.glb`); });
-const libres = Object.keys(D.lieux).filter((l) => !occupe[l]);
+const attente = D.enAttente || [];
+attente.forEach((l) => {
+  const soucis = [];
+  if (!D.lieux[l]) soucis.push('pas de nom affiché dans « lieux »');
+  if (!noeuds.has('lieu_' + l)) soucis.push('pas d\'objet lieu_' + l + ' dans ile.glb');
+  if (occupe[l]) soucis.push('son jeu est arrivé (' + occupe[l] + ') : à retirer de « enAttente » dans jeux.js');
+  if (attente.indexOf(l) !== attente.lastIndexOf(l)) soucis.push('cité deux fois');
+  ok(!soucis.length, `lieu en attente de son jeu : ${D.lieux[l] || l}` + (soucis.length ? ' : ' + soucis.join(' ; ') : ''));
+});
+const libres = Object.keys(D.lieux).filter((l) => !occupe[l] && attente.indexOf(l) < 0);
+console.log('     lieux en attente de leur jeu : ' + attente.length + (attente.length ? ' (' + attente.join(', ') + ')' : ''));
 console.log('     lieux sans jeu (décor) : ' + (libres.join(', ') || 'aucun'));
 console.log('     emplacements libres pour de futurs lieux : ' + (plan.libres ? plan.libres.length / 4 : 0) + ' (LIBRES dans outils/lieux.py)');
 gltf.nodes.filter((n) => /^lieu_/.test(n.name) && !D.lieux[n.name.slice(5)]).forEach((n) => ok(false, `l'objet ${n.name} de ile.glb n'a pas de nom affiché dans « lieux » (jeux.js)`));

@@ -196,7 +196,7 @@ def semer():
         a = random.uniform(0, 2 * pi)
         r = rivage(a) - random.uniform(2.2, 4.2)
         x, y = r * cos(a), r * sin(a)
-        if libre(x, y, 1.0) and not devant(x, y, 5.5) and not any(hypot(x - p[0], y - p[1]) < 2.4 for p in palmiers):
+        if libre(x, y, 1.0) and not devant(x, y, 4.0) and not any(hypot(x - p[0], y - p[1]) < 2.4 for p in palmiers):
             palmiers.append((x, y, sol(x, y), random.uniform(0.85, 1.25), random.uniform(0, 6.28)))
     for k in range(5):                                    # quelques palmiers sur l'îlot
         a = 0.6 + k * 1.2
@@ -216,7 +216,7 @@ def decor(plan):
                 f.boite('#6B6F7A', r * cos(a), r * sin(a), RAIL_Z + 0.08, 0.1, r * 2 * pi / 60 * 1.02, 0.1, rz=a)
     lampes = []
     for nom, a, r, rad, _ in LIEUX:                       # un réverbère par lieu
-        if nom in ('pont', 'observatoire', 'cubes', 'volcan'):
+        if nom in ('pont', 'observatoire', 'cubes', 'volcan', 'chateau'):
             continue
         cx, cy = place(a, r)
         rz = radians(a) + pi / 2
@@ -414,10 +414,14 @@ def construire():
         z = 0.0 if nom == 'pont' else sol(x, y)
         lieu = f.objet('lieu_' + nom, (x, y, z), 0.0 if nom == 'observatoire' else radians(a) + pi / 2)
         for nom_p, forme_p, pos, *props in pieces:
+            props = dict(props[0]) if props else {}
+            penche = props.pop('penche', None)            # une pièce penchée (le globe sur son axe) : la page la fait tourner sur elle-même
             if forme_p is None:
-                repere(nom_p, pos, lieu, props=props and props[0])
+                repere(nom_p, pos, lieu, props=props)
             else:
-                forme_p.objet(nom_p, pos, parent=lieu, props=props and props[0])
+                ob = forme_p.objet(nom_p, pos, parent=lieu, props=props)
+                if penche:
+                    ob.rotation_euler = penche
     decor(plan)
     pins, feuillus, palmiers = semer()
     plan['pins'], plan['feuillus'], plan['palmiers'] = y_haut(pins), y_haut(feuillus), y_haut(palmiers)

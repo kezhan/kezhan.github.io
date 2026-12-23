@@ -1297,6 +1297,931 @@ def ecriture(f):
     return []
 
 
+def cintre(f, c, cx, cy, cz, rayon, a0, a1, n, ep, larg):
+    """Arc de cercle debout (plan xz), fait de n pavés qui suivent bien la courbe : arches, anses, anneaux, aimant."""
+    for i in range(n):
+        a = a0 + (a1 - a0) * (i + 0.5) / n
+        pas = abs(a1 - a0) / n * (rayon + ep / 2) * 1.02
+        f.boite(c, cx + rayon * cos(a), cy, cz + rayon * sin(a) - ep / 2, pas, larg, ep, ry=pi / 2 - a)
+
+
+def roue(f, x, y, z, r, ep=0.16, c=NOIR, moyeu=GRIS, n=10):
+    """Roue debout dont l'axe suit x, centrée en x, y, z, avec son moyeu des deux côtés."""
+    f.cyl(c, x, y, z - ep / 2, r, ep, n=n, ry=pi / 2)
+    f.cyl(moyeu, x, y, z - ep / 2 - 0.03, r * 0.45, ep + 0.06, n=6, ry=pi / 2)
+
+
+def panneau(f, x, y, h=2.0):
+    """Le mât d'un panneau, planté en x, y."""
+    f.cyl(GRIS, x, y, 0.2, 0.06, h - 0.2, n=5)
+
+
+def route(f):
+    bitume, trottoir, peau = '#4E5361', '#D8D0BE', '#F2C9A0'
+    f.boite(bitume, 0, 0, 0, 6.9, 2.3, 0.1)               # deux rues qui se croisent
+    f.boite(bitume, 0, 0, 0, 2.3, 6.9, 0.1)
+    for sx in (-1, 1):                                    # quatre coins de trottoir
+        for sy in (-1, 1):
+            f.boite(trottoir, sx * 2.2, sy * 2.2, 0, 2.1, 2.1, 0.22)
+    for d in (1.75, 2.75):                                # la ligne du milieu, en pointillés
+        f.boite(BLANC, d, 0, 0.1, 0.5, 0.1, 0.02)
+        f.boite(BLANC, 0, d, 0.1, 0.1, 0.5, 0.02)
+    for k in range(5):                                    # deux passages piétons
+        f.boite(BLANC, (k - 2) * 0.44, -2.0, 0.1, 0.26, 1.1, 0.025)
+        f.boite(BLANC, -2.0, (k - 2) * 0.44, 0.1, 1.1, 0.26, 0.025)
+    x, y = 1.5, -1.5                                      # le feu tricolore, et son petit feu pour les piétons
+    f.cyl(NOIR, x, y, 0.2, 0.09, 2.6, n=6)
+    f.cyl(NOIR, x, y, 0.2, 0.22, 0.25, n=6)
+    f.boite(NOIR, x, y, 2.7, 0.6, 0.44, 1.6)
+    for k, c in enumerate((VERT, JAUNE, ROUGE_VIF)):
+        disque(f, c, x, y - 0.23, 3.02 + k * 0.48, 0.19, 0.08, n=8, vitre=(k == 1))
+        f.boite(NOIR, x, y - 0.33, 3.22 + k * 0.48, 0.46, 0.22, 0.05)
+    f.boite(NOIR, x - 0.02, y - 0.1, 1.45, 0.36, 0.26, 0.7)
+    disque(f, ROUGE_VIF, x - 0.02, y - 0.24, 1.96, 0.11, 0.06, n=6)
+    disque(f, VERT, x - 0.02, y - 0.24, 1.64, 0.11, 0.06, n=6)
+    x, y = -2.75, -1.45                                   # le STOP
+    panneau(f, x, y, 2.2)
+    f.cyl(BLANC, x, y - 0.07, 2.5 - 0.03, 0.7, 0.06, n=8, rx=pi / 2, ry=pi / 8)
+    f.cyl(ROUGE_VIF, x, y - 0.11, 2.5 - 0.03, 0.62, 0.06, n=8, rx=pi / 2, ry=pi / 8)
+    f.texte(BLANC, 'STOP', x, y - 0.15, 2.37, 0.36, ep=0.05, gras=0.012)
+    x, y = 1.6, 1.6                                       # attention, école : le triangle rouge
+    panneau(f, x, y, 1.9)
+    f.prisme(ROUGE_VIF, [(-0.66, 0), (0.66, 0), (0, 1.14)], 0.07, x, y - 0.07, 1.7)
+    f.prisme(BLANC, [(-0.42, 0.13), (0.42, 0.13), (0, 0.86)], 0.07, x, y - 0.1, 1.7)
+    f.boite(NOIR, x, y - 0.13, 2.02, 0.1, 0.05, 0.3)
+    f.boite(NOIR, x, y - 0.13, 1.88, 0.1, 0.05, 0.09)
+    x, y = -1.6, 1.6                                      # passage pour piétons : le carré bleu
+    panneau(f, x, y, 1.9)
+    f.boite(BLEU, x, y - 0.07, 1.7, 1.0, 0.07, 1.0)
+    f.prisme(BLANC, [(-0.4, 0), (0.4, 0), (0, 0.7)], 0.07, x, y - 0.1, 1.84)
+    f.boite(NOIR, x, y - 0.13, 1.9, 0.09, 0.05, 0.28, ry=0.25)
+    f.sphere(NOIR, x + 0.05, y - 0.13, 2.27, 0.07, sub=0)
+    cx, cy, auto = -0.56, 2.25, '#3F8FD9'                 # une petite auto attend, phares allumés
+    f.boite(auto, cx, cy, 0.3, 1.0, 2.0, 0.46)
+    f.boite('#DCEBF5', cx, cy + 0.15, 0.76, 0.9, 1.1, 0.42)
+    f.boite(auto, cx, cy + 0.15, 1.18, 0.96, 1.16, 0.08)
+    f.vitre(cx, cy - 0.41, 0.82, 0.66, 0.28)
+    f.boite(NOIR, cx, cy - 1.0, 0.3, 0.9, 0.08, 0.14)
+    for s in (-1, 1):
+        f.sphere('#FFE9A8', cx + s * 0.32, cy - 1.0, 0.58, 0.11, sub=0, vitre=True)
+        for dy in (-0.62, 0.62):
+            roue(f, cx + s * 0.48, cy + dy, 0.35, 0.26, 0.14, n=8)
+    x, y = -1.65, -2.3                                    # un écolier attend pour traverser, cartable sur le dos
+    for s in (-1, 1):
+        f.boite('#3F5E9A', x + s * 0.12, y, 0.22, 0.17, 0.2, 0.5)
+        f.tube(JAUNE, (x + s * 0.3, y, 1.25), (x + s * 0.42, y - 0.05, 0.8), 0.08, n=4)
+        f.sphere(NOIR, x + s * 0.1, y - 0.25, 1.66, 0.04, sub=0)
+    f.boite(JAUNE, x, y, 0.72, 0.52, 0.32, 0.62)
+    f.sphere(peau, x, y, 1.62, 0.28, sub=1)
+    f.sphere(BOIS_F, x, y + 0.06, 1.72, 0.28, sub=1, ez=0.8)
+    f.boite(ROUGE, x, y + 0.26, 0.8, 0.42, 0.2, 0.48)
+    x, y = 2.55, -2.45                                    # et un vélo, bien rangé sur le trottoir
+    for dx in (-0.55, 0.55):
+        disque(f, NOIR, x + dx, y, 0.62, 0.4, 0.07, n=10)
+        disque(f, '#C9CEDA', x + dx, y, 0.62, 0.29, 0.09, n=8)
+    cadre = [(-0.55, 0.62), (-0.18, 1.2), (0.38, 1.2), (0.55, 0.62), (0.02, 0.66)]
+    for i, j in ((0, 1), (1, 2), (2, 3), (0, 4), (4, 1), (4, 2)):
+        f.tube(ROUGE, (x + cadre[i][0], y, cadre[i][1]), (x + cadre[j][0], y, cadre[j][1]), 0.045, n=4)
+    f.boite(NOIR, x - 0.22, y, 1.22, 0.34, 0.14, 0.07)
+    f.tube(GRIS, (x + 0.38, y, 1.2), (x + 0.34, y, 1.42), 0.03, n=4)
+    f.tube(NOIR, (x + 0.34, y - 0.26, 1.42), (x + 0.34, y + 0.26, 1.42), 0.035, n=4)
+    return []
+
+
+def pixel(f):
+    dessin = ('..RR...RR..', '.RWRR.RRRR.', '.RWRRRRRRR.', '.RRRRRRRRR.', '..RRRRRRR..', '...RRRRR...', '....RRR....', '.....R.....')
+    teintes = {'R': ROUGE, 'W': '#FFC9CF'}
+    nx, nz, p, y0, z0 = 11, 8, 0.4, 1.0, 0.75             # le grand tableau, penché comme sur un chevalet : un cœur en mosaïque
+    l, h = nx * p, nz * p
+    t = Forme()
+    t.boite(BOIS_F, 0, 0.12, -0.16, l + 0.34, 0.3, h + 0.32)
+    t.boite('#FFF9EC', 0, 0, 0, l, 0.16, h)
+    for j, ligne in enumerate(dessin):
+        i = 0
+        while i < nx:                                     # les carreaux voisins de même couleur ne font qu'une boîte
+            k = i
+            while k < nx and ligne[k] == ligne[i]:
+                k += 1
+            if ligne[i] != '.':
+                t.boite(teintes[ligne[i]], (i + k - nx) * p / 2, -0.06, (nz - 1 - j) * p, (k - i) * p, 0.12, p)
+            i = k
+    for i in range(1, nx):                                # les joints
+        t.boite('#D8CFBC', (i - nx / 2) * p, -0.1, 0, 0.03, 0.1, h)
+    for j in range(1, nz):
+        t.boite('#D8CFBC', 0, -0.1, j * p, l, 0.1, 0.03)
+    t.boite(NOIR, 0, -0.35, h + 0.2, 0.1, 0.7, 0.08)      # une lampe éclaire le tableau
+    t.cyl(NOIR, 0, -0.7, h + 0.02, 0.26, 0.22, n=6, r2=0.12)
+    t.sphere('#FFE9A8', 0, -0.7, h, 0.16, sub=0, vitre=True)
+    f.fusionne(t, Matrix.Translation((0, y0, z0)) @ Matrix.Rotation(-0.3, 4, 'X'))
+    for x in (-1.8, 1.8):                                 # ses pieds
+        f.boite(BOIS_F, x, y0 + 0.1, 0, 0.2, 0.2, z0 + 0.1)
+        f.tube(BOIS_F, (x, y0 + 2.0, 0), (x, y0 + 0.95, z0 + 2.6), 0.09, n=4)
+    ex, ey = 3.0, 0.7                                     # l'échelle du mosaïste, et son seau de carreaux
+    for dx in (-0.3, 0.3):
+        f.tube(BOIS, (ex + dx, ey - 0.7, 0), (ex + dx, ey + 0.9, 3.9), 0.06, n=4)
+    for k in range(6):
+        t = 0.12 + k * 0.15
+        f.boite(BOIS, ex, ey - 0.7 + 1.6 * t, 3.9 * t, 0.6, 0.08, 0.07)
+    f.cyl(GRIS, ex + 0.1, ey - 1.5, 0, 0.3, 0.5, n=8, r2=0.36)
+    f.boite(ROUGE, ex + 0.05, ey - 1.5, 0.46, 0.3, 0.3, 0.14, rz=0.5)
+    f.boite(JAUNE, ex + 0.2, ey - 1.42, 0.5, 0.24, 0.24, 0.14, rz=-0.3)
+    tx, ty = -0.9, -1.9                                   # un tapis de carreaux commencé sur le sol
+    tapis = ('RJR.', 'JBJR', 'RJ..')
+    for j, ligne in enumerate(tapis):
+        for i, c in enumerate(ligne):
+            if c != '.':
+                f.boite({'R': ROUGE, 'J': JAUNE, 'B': BLEU}[c], tx + i * 0.56, ty - j * 0.56, 0, 0.5, 0.5, 0.12)
+    for x, y, z, s, c, rz in ((1.45, -1.5, 0, 0.62, VERT, 0.3), (2.15, -2.1, 0, 0.56, VIOLET, -0.2), (1.6, -1.7, 0.62, 0.5, ROSE, 0.9),
+                              (0.9, -2.5, 0, 0.5, TURQUOISE, 0.6), (-2.6, -1.3, 0, 0.56, ORANGE, 0.2)):   # de gros carreaux à poser
+        f.boite(c, x, y, z, s, s, s, rz=rz)
+    return []
+
+
+def monnaie(f):
+    rose, fonce = '#F4A6BE', '#E07A9C'
+    px, py, pz = -1.75, 0.3, 1.72                         # la tirelire : un gros cochon rose, une pièce dans la fente
+    f.sphere(rose, px, py, pz, 1.4, sub=2, ex=1.28, ez=0.95)
+    for dx in (-0.95, 0.85):
+        for dy in (-0.6, 0.6):
+            f.cyl(fonce, px + dx, py + dy, 0, 0.3, 0.8, n=6, r2=0.36)
+    f.cyl(fonce, px + 1.72, py, pz - 0.3, 0.5, 0.5, n=8, ry=pi / 2)       # le groin
+    for s in (-1, 1):
+        f.sphere(NOIR, px + 2.0, py + s * 0.18, pz - 0.02, 0.08, sub=0)
+        f.sphere(NOIR, px + 1.35, py + s * 0.72, pz + 0.5, 0.11, sub=0)
+        f.cyl(fonce, px + 0.95, py + s * 0.72, pz + 0.92, 0.34, 0.62, n=4, r2=0.0, rx=-s * 0.5, ry=0.3)
+    queue = [(px - 1.72, py, pz + 0.3), (px - 2.05, py + 0.1, pz + 0.55), (px - 1.95, py - 0.1, pz + 0.85), (px - 2.25, py, pz + 1.0)]
+    for i in range(3):
+        f.tube(fonce, queue[i], queue[i + 1], 0.08, n=4)
+    f.boite(NOIR, px - 0.1, py, pz + 1.3, 1.0, 0.2, 0.06)
+    disque(f, OR, px - 0.1, py, pz + 1.72, 0.56, 0.12, n=12)
+    disque(f, JAUNE, px - 0.1, py, pz + 1.72, 0.4, 0.16, n=12)
+    ex, ey, vert = 2.0, 1.3, '#3E9A6B'                    # la petite épicerie : un comptoir, des rayons, un store rayé
+    f.boite(BOIS, ex, ey - 0.75, 0, 2.9, 0.9, 1.0)
+    f.boite(vert, ex, ey - 1.22, 0.1, 2.9, 0.06, 0.8)
+    f.boite(CREME, ex, ey + 0.35, 0, 3.1, 0.4, 3.0)
+    for z in (1.5, 2.15):
+        f.boite(BOIS_F, ex, ey + 0.02, z, 2.8, 0.4, 0.08)
+    for k, c in enumerate((ROUGE, JAUNE, BLEU, ORANGE, VIOLET)):   # des bocaux et des boîtes sur les rayons
+        f.cyl(c, ex - 1.1 + k * 0.55, ey, 1.58, 0.17, 0.36, n=6)
+        f.boite((VERT, ROSE, TURQUOISE, ROUGE, JAUNE)[k], ex - 1.1 + k * 0.55, ey, 2.23, 0.34, 0.26, 0.3 + 0.08 * (k % 2))
+    for x in (-1.42, 1.42):
+        f.boite(BLANC, ex + x, ey - 1.15, 0, 0.1, 0.1, 2.75)
+    for k in range(7):
+        f.boite(vert if k % 2 == 0 else BLANC, ex + (k - 3) * 0.44, ey - 0.6, 2.82, 0.44, 1.5, 0.1, rx=-0.24)
+    f.boite(ROUGE, ex - 0.9, ey - 0.8, 1.0, 0.66, 0.5, 0.3)             # la caisse, du pain, des pommes
+    f.boite(ROUGE, ex - 0.9, ey - 0.66, 1.3, 0.66, 0.22, 0.26)
+    f.boite(NOIR, ex - 0.9, ey - 0.79, 1.36, 0.46, 0.05, 0.14)
+    f.boite(JAUNE, ex - 0.9, ey - 1.12, 1.02, 0.56, 0.2, 0.1)
+    f.tube('#E0A860', (ex + 0.1, ey - 0.95, 1.09), (ex + 0.85, ey - 0.6, 1.09), 0.1, n=5)
+    for k, c in enumerate((ROUGE, VERT, ROUGE)):
+        f.sphere(c, ex + 0.95 + (k % 2) * 0.22, ey - 1.0 + k * 0.17, 1.13, 0.14, sub=0)
+    disque(f, OR, ex, ey + 0.1, 3.62, 0.62, 0.14, n=12)                  # l'enseigne : une grosse pièce en euro
+    f.texte(BOIS_F, '€', ex - 0.03, ey + 0.0, 3.3, 0.9, ep=0.08, gras=0.02)
+    f.boite(CREME, ex, ey + 0.3, 3.0, 0.3, 0.2, 0.3)
+    for x, y, n in ((0.35, -2.0, 4), (1.05, -2.45, 2), (-0.3, -2.5, 1)):      # des piles de pièces, deux billets
+        for k in range(n):
+            f.cyl(OR if k % 2 == 0 else JAUNE, x, y, k * 0.2, 0.42, 0.2, n=10)
+    disque(f, '#C9CEDA', 1.75, -2.05, 0.45, 0.45, 0.1, n=10)
+    f.boite('#8CC9A0', 2.75, -2.1, 0, 1.3, 0.7, 0.07, rz=0.25)
+    f.boite('#F09AA0', 2.6, -1.75, 0.07, 1.3, 0.7, 0.07, rz=-0.15)
+    f.boite(BLANC, 2.6, -1.75, 0.14, 0.5, 0.36, 0.02, rz=-0.15)
+    return []
+
+
+CLE_DE_SOL = [(-0.2, -0.56), (-0.06, -0.72), (0.12, -0.62), (0.13, -0.4), (0.08, 0.0), (0.02, 0.5), (0.0, 0.86), (0.07, 1.08), (0.2, 1.1),
+              (0.25, 0.92), (0.17, 0.68), (-0.08, 0.42), (-0.3, 0.16), (-0.36, -0.08), (-0.26, -0.3), (-0.02, -0.4), (0.2, -0.3),
+              (0.27, -0.1), (0.17, 0.07), (0.0, 0.1), (-0.11, 0.0), (-0.09, -0.12)]
+
+
+def oiseau(f, c, x, y, z, s=1.0):
+    """Un oiseau rond, de profil, le bec vers +x, les pattes en z."""
+    f.sphere(c, x, y, z + 0.3 * s, 0.34 * s, sub=1, ex=1.15, ez=0.92)
+    f.sphere(c, x + 0.26 * s, y, z + 0.66 * s, 0.22 * s, sub=1)
+    f.cyl(ORANGE, x + 0.52 * s, y, z + 0.66 * s - 0.11 * s, 0.09 * s, 0.22 * s, n=4, r2=0.0, ry=pi / 2)
+    f.sphere(NOIR, x + 0.36 * s, y - 0.17 * s, z + 0.72 * s, 0.05 * s, sub=0)
+    f.prisme(c, [(0, -0.07 * s), (-0.46 * s, 0.1 * s), (-0.4 * s, 0.26 * s), (0, 0.1 * s)], 0.12 * s, x - 0.3 * s, y, z + 0.28 * s)
+    f.sphere(BLANC, x + 0.1 * s, y - 0.2 * s, z + 0.2 * s, 0.2 * s, sub=0, ey=0.6)
+
+
+def solfege(f):
+    y0, bas, pas = 0.7, 2.25, 0.44                        # une portée entre deux poteaux : cinq fils
+    for x in (-3.0, 3.0):
+        f.cyl(BOIS_F, x, y0, 0, 0.16, 4.9, n=6, r2=0.12)
+        f.cyl(BOIS_F, x, y0, 0, 0.3, 0.3, n=6)
+    for k in range(5):
+        f.boite(NOIR, 0, y0, bas + k * pas, 6.0, 0.05, 0.05)
+    f.boite(NOIR, 2.5, y0, bas, 0.06, 0.06, 4 * pas)
+    f.boite(NOIR, 2.62, y0, bas, 0.12, 0.06, 4 * pas)
+    s, cx = 1.5, -2.1                                     # la clé de sol, accrochée sur le fil du sol
+    cz = bas + pas + 0.1 * s
+    pts = [(cx + px * s, y0 - 0.12, cz + pz * s) for px, pz in CLE_DE_SOL]
+    for a, b in zip(pts, pts[1:]):
+        f.tube(OR, a, b, 0.075, n=4)
+    f.sphere(OR, *pts[0], 0.15, sub=0)
+    for k, c in enumerate((ROUGE, ORANGE, JAUNE, VERT, BLEU)):            # cinq oiseaux : chacun sur son fil, comme des notes qui montent
+        oiseau(f, c, -0.95 + k * 0.72, y0, bas + k * pas + 0.02)
+    f.boite(ROUGE, 3.0, y0, 4.9, 0.7, 0.7, 0.62)          # un nichoir en haut d'un poteau, une lanterne sur l'autre
+    f.toit(T_BRUN, 3.0, y0, 5.52, 0.9, 1.0, 0.42, rz=pi / 2)
+    disque(f, NOIR, 3.0, y0 - 0.36, 5.24, 0.15, 0.04, n=6)
+    f.boite(BOIS_F, 3.0, y0 - 0.5, 5.0, 0.07, 0.3, 0.05)
+    f.boite(NOIR, -3.0, y0 - 0.3, 4.6, 0.06, 0.6, 0.06)
+    f.sphere('#FFE9A8', -3.0, y0 - 0.56, 4.34, 0.2, sub=0, vitre=True)
+    f.cyl(NOIR, -3.0, y0 - 0.56, 4.5, 0.24, 0.12, n=6, r2=0.06)
+    nx, ny = -1.9, -1.9                                   # deux croches liées, grandes comme un enfant
+    for dx in (0.0, 1.05):
+        f.sphere(NOIR, nx + dx, ny, 0.34, 0.42, sub=1, ex=1.2, ez=0.78)
+        f.boite(NOIR, nx + dx + 0.4, ny, 0.34, 0.1, 0.1, 1.95 + dx * 0.24)
+    f.boite(NOIR, nx + 0.93, ny, 2.2, 1.18, 0.12, 0.28, ry=-0.235)
+    ux, uy = 1.9, -1.9                                    # le pupitre et sa partition
+    for a in (0.5, 2.6, 4.7):
+        f.tube(NOIR, (ux, uy, 0.7), (ux + 0.55 * cos(a), uy + 0.55 * sin(a), 0), 0.04, n=4)
+    f.cyl(NOIR, ux, uy, 0.6, 0.05, 1.3, n=5)
+    f.boite(NOIR, ux, uy - 0.02, 1.8, 1.4, 0.07, 1.0, rx=-0.32)
+    f.boite(BLANC, ux, uy - 0.07, 1.87, 1.2, 0.05, 0.84, rx=-0.32)
+    for k in range(4):
+        f.boite(NOIR, ux, uy - 0.2 + k * 0.07, 2.0 + k * 0.2, 1.0, 0.03, 0.03)
+    for dx, dz in ((-0.3, 2.1), (0.0, 2.3), (0.3, 2.5)):
+        f.sphere(VIOLET, ux + dx, uy - 0.2 + (dz - 2.0) * 0.35, dz, 0.07, sub=0)
+    return []
+
+
+def globe(f):
+    f.cyl(BOIS_F, 0, 0, 0, 2.0, 0.3, n=12)                # le socle : deux marches de bois, une rose des vents en laiton
+    f.cyl(BOIS, 0, 0, 0.3, 1.55, 0.25, n=12)
+    for k in range(4):
+        a = k * pi / 2
+        f.prisme(OR, [(-0.16, 0), (0.16, 0), (0, 0.5)], 0.04, 1.78 * sin(a), -1.78 * cos(a), 0.32, rx=-pi / 2, rz=a + pi)
+    f.cyl(OR, 0, 0, 0.55, 0.28, 0.5, n=8, r2=0.2)
+    f.cyl(OR, 0, 0, 1.05, 0.4, 0.14, n=8)
+    r, cz, t = 2.25, 3.62, 0.4                            # le grand globe penche sur son axe, tenu par un demi-cercle de laiton
+    cintre(f, OR, 0, 0, cz, r + 0.32, -pi / 2 - t - 0.1, pi / 2 - t + 0.1, 12, 0.14, 0.28)
+    for s in (-1, 1):
+        f.tube(OR, (s * (r + 0.02) * sin(t), 0, cz + s * (r + 0.02) * cos(t)), (s * (r + 0.42) * sin(t), 0, cz + s * (r + 0.42) * cos(t)), 0.1, n=6)
+    f.sphere(OR, (r + 0.5) * sin(t), 0, cz + (r + 0.5) * cos(t), 0.16, sub=0)
+    px, py = -2.75, -1.7                                  # la boussole de l'explorateur
+    f.cyl(OR, px, py, 0, 0.78, 0.2, n=12)
+    f.cyl(BLANC, px, py, 0.2, 0.66, 0.05, n=12)
+    f.prisme(ROUGE, [(-0.13, 0), (0.13, 0), (0, 0.56)], 0.05, px, py, 0.27, rx=-pi / 2, rz=0.5)
+    f.prisme(NOIR, [(-0.13, 0), (0.13, 0), (0, 0.56)], 0.05, px, py, 0.27, rx=-pi / 2, rz=0.5 + pi)
+    vx, vy = 2.7, -1.5                                    # sa malle, sa longue-vue, son chapeau
+    f.boite('#9C6B4A', vx, vy, 0, 1.5, 1.0, 0.8, rz=-0.25)
+    f.boite(BOIS_F, vx, vy, 0.8, 1.56, 1.06, 0.14, rz=-0.25)
+    for dx in (-0.45, 0.45):
+        f.boite(OR, vx + dx * cos(-0.25), vy + dx * sin(-0.25), 0, 0.12, 1.1, 0.96, rz=-0.25)
+    f.tube(OR, (vx - 0.55, vy - 0.1, 1.06), (vx + 0.15, vy + 0.1, 1.06), 0.11, 0.14, n=6)
+    f.tube(NOIR, (vx + 0.15, vy + 0.1, 1.06), (vx + 0.65, vy + 0.24, 1.06), 0.15, 0.18, n=6)
+    f.cyl(SABLE_C, 1.55, -2.5, 0, 0.62, 0.07, n=10)
+    f.cyl(SABLE_C, 1.55, -2.5, 0.07, 0.36, 0.3, n=8, r2=0.3)
+    f.cyl(ROUGE, 1.55, -2.5, 0.07, 0.38, 0.1, n=8)
+    fx, fy = -2.5, 1.5                                    # le poteau des destinations
+    f.cyl(BOIS_F, fx, fy, 0, 0.1, 3.0, n=5)
+    for k, (c, sens) in enumerate(((ROUGE, 1), (JAUNE, -1), (TURQUOISE, 1))):
+        f.prisme(c, [(0, 0), (0.9, 0), (1.15, 0.19), (0.9, 0.38), (0, 0.38)], 0.07, fx, fy - 0.1, 2.5 - k * 0.5, rz=0 if sens > 0 else pi)
+    g = Forme()                                           # le globe tourne sur son axe : océans, continents, glaces des pôles
+    g.sphere('#3E8FD9', 0, 0, 0, r, sub=2)
+    terres = ((4, 20, 0.95, 1.0, 1.25, VERT), (27, 8, 0.8, 1.3, 0.6, SABLE_C), (50, 14, 0.62, 1.2, 0.8, VERT),      # Afrique, Sahara, Europe
+              (52, 85, 1.15, 1.5, 0.75, VERT), (24, 100, 0.8, 1.1, 0.9, '#6CBF5A'), (-25, 134, 0.6, 1.25, 0.9, SABLE_C),   # Asie, Australie
+              (50, -102, 1.0, 1.2, 0.9, VERT), (20, -98, 0.5, 0.8, 1.2, '#6CBF5A'), (-14, -60, 0.8, 0.85, 1.4, '#6CBF5A'),   # Amériques
+              (74, -42, 0.5, 1.0, 1.0, BLANC), (90, 0, 0.8, 1.0, 1.0, BLANC), (-90, 0, 1.1, 1.0, 1.0, BLANC))               # les glaces
+    for lat, lon, rho, ex, ey, c in terres:               # chaque terre : une lentille posée à plat sur la sphère
+        la, lo = radians(lat), radians(lon) - pi / 2
+        dehors = Vector((cos(la) * cos(lo), cos(la) * sin(lo), sin(la)))
+        est = Vector((-sin(lo), cos(lo), 0))
+        m = Matrix((est, dehors.cross(est), dehors)).transposed().to_4x4()
+        zc = math.sqrt(r * r - rho * rho) - 0.06
+        b = Forme()
+        b.sphere(c, 0, 0, zc, rho, sub=1, ex=ex, ey=ey, ez=(r + 0.13 - zc) / rho)
+        g.fusionne(b, m)
+    return [('tourne_globe', g, (0, 0, cz), {'axe': 'y', 'vitesse': 0.35, 'penche': (0, t, 0)})]
+
+
+def cube_lettre(f, c, s, x, y, z, l=0.86, encre=NOIR):
+    """Un cube (ou un bloc plus large) qui porte une lettre ou une syllabe sur sa face avant."""
+    f.boite(c, x, y, z, l, 0.86, 0.86)
+    f.texte(encre, s, x, y - 0.45, z + 0.2, 0.74, ep=0.06, gras=0.02)
+
+
+def lecture(f):
+    mur, by, bz = '#F2DFB8', -1.35, 0.78
+    f.boite(mur, 0.3, 1.5, 0, 5.6, 2.0, 2.5)              # la fabrique : un atelier clair, son toit plat, sa cheminée rayée
+    f.boite(T_BLEU, 0.3, 1.5, 2.5, 5.9, 2.3, 0.3)
+    for x in (-1.9, -0.9, 1.5, 2.5):
+        f.vitre(x, 0.47, 1.25, 0.62, 0.8)
+    for k in range(5):
+        f.cyl(ROUGE if k % 2 == 0 else BLANC, -1.9, 1.7, 2.8 + k * 0.62, 0.42 - k * 0.025, 0.62, n=8)
+    f.cyl(NOIR, -1.9, 1.7, 5.9, 0.4, 0.12, n=8)
+    f.boite(NOIR, 0, by, bz - 0.16, 6.6, 0.95, 0.16)      # le tapis roulant et ses rouleaux
+    f.boite(JAUNE, 0, by - 0.49, bz - 0.14, 6.6, 0.04, 0.12)
+    for x in (-3.3, 3.3):
+        f.cyl(GRIS, x, by, bz - 0.56, 0.2, 0.95, n=8, rx=pi / 2)
+    for x in (-2.6, -1.3, 1.3, 2.6):
+        f.boite(GRIS, x, by, 0, 0.14, 0.8, bz - 0.16)
+    mx = 0.25                                             # la soudeuse : deux lettres entrent, une syllabe sort
+    f.boite(ROUGE, mx, by + 0.1, 0, 2.1, 1.7, 2.6)
+    f.cyl(ROUGE, mx, by + 0.1, 1.75, 1.05, 1.7, n=12, rx=pi / 2)
+    for s in (-1, 1):
+        f.boite(NOIR, mx + s * 1.06, by, bz, 0.06, 0.9, 0.95)
+    f.boite(JAUNE, mx, by - 0.78, 0.2, 1.7, 0.08, 0.3)
+    for k in range(4):
+        f.boite(NOIR, mx - 0.6 + k * 0.4, by - 0.8, 0.2, 0.16, 0.06, 0.3, ry=0.5)
+    disque(f, BLANC, mx - 0.45, by - 0.78, 2.3, 0.4, 0.08, n=10)
+    f.boite(NOIR, mx - 0.45, by - 0.84, 2.3, 0.06, 0.04, 0.32, ry=0.7)
+    for k, c in enumerate((VERT, JAUNE, ROUGE_VIF)):
+        f.sphere(c, mx + 0.3 + k * 0.28, by - 0.78, 2.3, 0.11, sub=0, vitre=(k == 0))
+    f.cyl(JAUNE, mx, by + 0.1, 3.45, 0.3, 0.7, n=8, r2=0.75)             # l'entonnoir où tombent les lettres
+    f.cyl(GRIS, mx, by + 0.1, 3.2, 0.3, 0.3, n=8)
+    cube_lettre(f, JAUNE, 'm', -2.75, by, bz)
+    cube_lettre(f, '#8ED1F0', 'a', -1.6, by, bz)
+    cube_lettre(f, '#A6E08C', 'ma', 2.3, by, bz, l=1.7)
+    f.boite(BOIS, 3.0, 0.2, 0, 1.2, 0.9, 0.16)            # une palette de cubes qui attendent
+    for x, z, c in ((2.72, 0.16, ROSE), (3.3, 0.16, ORANGE), (3.0, 0.72, VIOLET)):
+        f.boite(c, x, 0.2, z, 0.56, 0.56, 0.56, rz=0.1 * (z > 0.5))
+    return [('fumee_lecture', None, (-1.9, 1.7, 6.2), {'taille': 0.4})]
+
+
+def tables(f):
+    pierre, pierre2, chapeau, bord = '#8D93B5', '#7B81A6', '#6B4BB0', '#4E3690'
+    tx, ty = -1.35, 1.3                                   # la tour biscornue des petits sorciers, coiffée d'un chapeau pointu
+    f.cyl(pierre, tx, ty, 0, 1.55, 2.3, n=8, r2=1.35)
+    f.cyl(pierre2, tx + 0.12, ty, 2.3, 1.4, 1.9, n=8, r2=1.25, rz=0.3)
+    f.cyl(bord, tx + 0.15, ty, 4.2, 2.15, 0.16, n=10)
+    f.cyl(OR, tx + 0.15, ty, 4.36, 1.36, 0.3, n=8)
+    f.cyl(chapeau, tx + 0.15, ty, 4.36, 1.3, 1.6, n=8, r2=0.62)
+    f.tube(chapeau, (tx + 0.15, ty, 5.9), (tx + 0.75, ty - 0.1, 6.85), 0.63, 0.3, n=8)
+    f.tube(chapeau, (tx + 0.72, ty - 0.1, 6.8), (tx + 1.35, ty - 0.2, 7.0), 0.3, 0.05, n=6)
+    for a, z, r in ((-1.2, 4.9, 1.2), (-2.2, 5.5, 0.92), (-0.7, 5.75, 0.82), (-1.5, 6.5, 0.5)):      # des étoiles sur le chapeau
+        f.sphere(JAUNE, tx + 0.15 + (z - 4.9) * 0.4 + r * cos(a), ty + r * sin(a), z, 0.14, sub=0, vitre=True)
+    f.boite(BOIS_F, tx, ty - 1.5, 0, 0.9, 0.14, 1.5)
+    disque(f, BOIS_F, tx, ty - 1.47, 1.5, 0.45, 0.14, n=8)
+    disque(f, BLANC, tx + 0.15, ty - 1.34, 3.3, 0.5, 0.1, n=8)
+    disque(f, '#33466F', tx + 0.15, ty - 1.38, 3.3, 0.38, 0.1, n=8, vitre=True)
+    cx, cy = 1.15, -0.9                                   # le grand chaudron sur son feu : la potion bout
+    for a in (0.4, 2.0):
+        f.tube(BOIS_F, (cx - 1.3 * cos(a), cy - 1.3 * sin(a), 0.14), (cx + 1.3 * cos(a), cy + 1.3 * sin(a), 0.14), 0.15, n=5)
+    for k in range(6):
+        a = k * pi / 3 + 0.3
+        f.cyl(ORANGE if k % 2 else JAUNE, cx + 1.05 * cos(a), cy + 1.05 * sin(a), 0.1, 0.24, 0.75 + 0.2 * (k % 3), n=4, r2=0.0, vitre=True)
+    f.sphere(NOIR, cx, cy, 1.3, 1.3, sub=1, ez=0.82)
+    f.cyl(NOIR, cx, cy, 1.9, 1.12, 0.22, n=10, r2=1.25)
+    f.cyl('#7BE06A', cx, cy, 2.06, 1.1, 0.08, n=10, vitre=True)
+    for dx, dy, z, r in ((-0.4, 0.2, 2.2, 0.26), (0.35, -0.3, 2.14, 0.2), (0.1, 0.4, 2.75, 0.17), (-0.2, -0.1, 3.2, 0.12)):
+        f.sphere('#B6F28E', cx + dx, cy + dy, z, r, sub=0, vitre=True)
+    f.tube(BOIS, (cx + 0.5, cy + 0.2, 1.9), (cx + 1.5, cy + 0.5, 3.3), 0.07, n=5)
+    px, py = -1.7, -2.3                                   # la table du jour, écrite à la craie
+    for dx in (-0.8, 0.8):
+        f.boite(BOIS_F, px + dx, py + 0.12, 0, 0.12, 0.12, 1.5, rx=0.12)
+    f.boite(NOIR, px, py, 0.5, 2.2, 0.12, 1.1, rx=0.12)
+    f.texte(JAUNE, '3 × 4', px, py - 0.14, 0.72, 0.72, ep=0.06, gras=0.02)
+    ex, ey = 2.75, 1.5                                    # l'étagère aux fioles
+    for x in (-0.62, 0.62):
+        f.boite(BOIS_F, ex + x, ey, 0, 0.12, 0.5, 2.3)
+    for z in (0.75, 1.65):
+        f.boite(BOIS, ex, ey, z, 1.4, 0.56, 0.1)
+    for x, z, c in ((-0.32, 0.85, '#5BD6C0'), (0.3, 0.85, ROSE), (0.0, 1.75, '#5AA9F0')):
+        f.sphere(c, ex + x, ey, z + 0.26, 0.27, sub=1, vitre=True)
+        f.cyl(VERRE, ex + x, ey, z + 0.46, 0.09, 0.3, n=6)
+        f.cyl(BOIS, ex + x, ey, z + 0.76, 0.1, 0.1, n=5)
+    f.tube(BOIS, (-3.0, 0.1, 0.5), (-2.75, 0.75, 2.9), 0.06, n=5)                    # un balai contre le mur
+    f.tube(SABLE_C, (-3.02, 0.05, 0.3), (-3.1, -0.15, -0.35 + 0.4), 0.14, 0.32, n=6)
+    f.boite(ROUGE, -3.01, 0.07, 0.32, 0.2, 0.2, 0.1)
+    return [('fumee_tables', None, (cx, cy, 3.3), {'taille': 0.25})]
+
+
+def matiere(f):
+    f.boite(BLANC, 0, 1.6, 0, 6.0, 1.3, 1.0)              # la paillasse du labo, ses grandes fioles
+    f.boite('#5E6472', 0, 1.6, 1.0, 6.2, 1.5, 0.12)
+    for x in (-2.0, 0, 2.0):
+        f.boite('#C9CEDA', x, 0.93, 0.25, 1.5, 0.05, 0.55)
+        f.boite(GRIS, x, 0.9, 0.62, 0.4, 0.05, 0.06)
+    x, y, z = -2.05, 1.6, 1.12                            # l'erlenmeyer vert
+    f.cyl('#6FD08C', x, y, z, 0.85, 0.7, n=10, r2=0.55, vitre=True)
+    f.cyl(VERRE, x, y, z + 0.7, 0.55, 0.65, n=10, r2=0.22)
+    f.cyl(VERRE, x, y, z + 1.35, 0.22, 0.55, n=8)
+    f.cyl(VERRE, x, y, z + 1.9, 0.3, 0.08, n=8)
+    for dx, dz, r in ((0.1, 2.25, 0.13), (-0.12, 2.6, 0.1)):
+        f.sphere('#B6F28E', x + dx, y, z + dz, r, sub=0, vitre=True)
+    x = -0.55                                             # le ballon bleu
+    f.sphere('#5AA9F0', x, y, z + 0.62, 0.64, sub=1, vitre=True)
+    f.cyl(VERRE, x, y, z + 1.15, 0.17, 0.7, n=8)
+    f.cyl(VERRE, x, y, z + 1.85, 0.24, 0.07, n=8)
+    x = 0.85                                              # trois tubes à essai sur leur support
+    f.boite(BOIS, x, y, z, 1.25, 0.5, 0.14)
+    f.boite(BOIS, x, y, z + 0.6, 1.25, 0.5, 0.08)
+    for k, c in enumerate((ROSE, JAUNE, VIOLET)):
+        f.cyl(c, x - 0.4 + k * 0.4, y, z + 0.14, 0.13, 0.5 + 0.12 * k, n=6, vitre=True)
+        f.cyl(VERRE, x - 0.4 + k * 0.4, y, z + 0.64 + 0.12 * k, 0.13, 0.62 - 0.12 * k, n=6)
+    x = 2.3                                               # l'eau qui bout sur le petit réchaud
+    f.cyl(GRIS, x, y, z, 0.3, 0.2, n=8)
+    f.cyl(BLEU, x, y, z + 0.2, 0.16, 0.3, n=4, r2=0.0, vitre=True)
+    for a in (0.5, 2.6, 4.7):
+        f.boite(NOIR, x + 0.5 * cos(a), y + 0.5 * sin(a), z, 0.06, 0.06, 0.55)
+    f.cyl('#6EC6E8', x, y, z + 0.55, 0.52, 0.42, n=10)
+    f.cyl(VERRE, x, y, z + 0.97, 0.52, 0.4, n=10)
+    mx, my, mz = -2.3, -1.25, 1.2                         # le gros aimant en fer à cheval attire billes et clous
+    cintre(f, ROUGE_VIF, mx, my, mz, 0.9, pi / 2, 3 * pi / 2, 6, 0.56, 0.56)
+    for s in (-1, 1):
+        f.boite(ROUGE_VIF, mx + 0.45, my, mz + s * 0.9 - 0.28, 0.95, 0.56, 0.56)
+        f.boite('#C9CEDA', mx + 1.2, my, mz + s * 0.9 - 0.28, 0.56, 0.56, 0.56)
+        f.sphere(GRIS, mx + 1.66, my + s * 0.1, mz + s * 0.86, 0.17, sub=0)
+    f.sphere(GRIS, mx + 1.95, my, mz + 0.62, 0.15, sub=0)
+    f.tube(GRIS, (mx + 2.1, my, mz - 0.5), (mx + 2.7, my + 0.1, mz - 0.1), 0.05, 0.02, n=4)
+    f.tube(GRIS, (mx + 2.3, my - 0.1, mz + 0.2), (mx + 2.9, my, mz + 0.05), 0.05, 0.02, n=4)
+    gx, gy = 2.3, -1.6                                    # le glaçon qui fond dans sa flaque
+    f.cyl('#8FD3F0', gx + 0.15, gy - 0.1, 0, 1.4, 0.05, n=9, ex=1.1, ey=0.8)
+    f.boite('#CDEBF7', gx, gy, 0.04, 1.3, 1.3, 1.2, rz=0.35, ry=0.06)
+    f.boite(BLANC, gx - 0.04, gy, 1.2, 1.0, 1.0, 0.1, rz=0.35, ry=0.06)
+    f.boite('#CDEBF7', gx - 1.15, gy - 0.5, 0.04, 0.55, 0.55, 0.5, rz=-0.3)
+    f.sphere('#8FD3F0', gx + 0.95, gy - 0.75, 0.12, 0.2, sub=0, ez=0.6)
+    bx, by = 0.2, -1.0                                    # le bac : le canard flotte, le caillou coule
+    f.boite(BOIS, bx, by, 0, 1.9, 1.2, 0.3)
+    f.boite('#6EC6E8', bx, by, 0.3, 1.7, 1.0, 0.75)
+    f.boite(VERRE, bx, by, 1.05, 1.7, 1.0, 0.2)
+    for sx in (-0.86, 0.86):
+        for sy in (-0.51, 0.51):
+            f.boite(GRIS, bx + sx, by + sy, 0.3, 0.06, 0.06, 1.0)
+    f.sphere(JAUNE, bx - 0.35, by, 1.3, 0.22, sub=1, ex=1.25, ez=0.8)
+    f.sphere(JAUNE, bx - 0.15, by, 1.55, 0.14, sub=0)
+    f.boite(ORANGE, bx + 0.02, by, 1.5, 0.14, 0.1, 0.05)
+    f.sphere(GRIS, bx + 0.45, by - 0.5, 0.5, 0.2, sub=0, ey=0.4)
+    return [('fumee_matiere', None, (2.3, 1.6, 2.6), {'taille': 0.22})]
+
+
+def secteur(f, c, r1, r2, a0, a1, z, ep, n=5):
+    """Une part d'anneau posée à plat, entre les rayons r1 et r2 et les angles a0 et a1."""
+    for k in range(n):
+        b0, b1 = a0 + (a1 - a0) * k / n, a0 + (a1 - a0) * (k + 1) / n
+        f.prisme(c, [(r1 * cos(b0), r1 * sin(b0)), (r2 * cos(b0), r2 * sin(b0)), (r2 * cos(b1), r2 * sin(b1)), (r1 * cos(b1), r1 * sin(b1))],
+                 ep, 0, 0, z + ep / 2, rx=-pi / 2)
+
+
+def calendrier(f):
+    saisons = ('#A9DB85', '#F6D55C', '#EFA05A', '#CFE7F5')   # printemps, été, automne, hiver
+    for k, c in enumerate(saisons):                       # la ronde : quatre saisons, douze mois
+        a0 = pi + k * pi / 2
+        secteur(f, c, 1.3, 3.2, a0, a0 + pi / 2, 0, 0.14)
+        secteur(f, BLANC if k % 2 else '#F7F3E8', 3.2, 3.85, a0, a0 + pi / 2, 0, 0.2, n=3)
+    for k in range(12):
+        a = k * pi / 6
+        f.boite(GRIS, 3.52 * cos(a), 3.52 * sin(a), 0.2, 0.66, 0.07, 0.03, rz=a)
+    f.cyl(PIERRE, 0, 0, 0, 1.3, 0.4, n=12)
+    f.cyl('#B5ADA0', 0, 0, 0.4, 0.95, 0.5, n=10)
+    f.boite(BLANC, 0, 0.1, 0.9, 1.7, 0.5, 1.9)            # au milieu, le calendrier : on arrache une page chaque jour
+    f.boite(ROUGE, 0, 0.08, 2.4, 1.76, 0.56, 0.5)
+    for x in (-0.45, 0.45):
+        f.arc(GRIS, x, 0.1, 2.84, 0.14, 0, pi, 4, 0.05, 0.08, plan='yz')
+    f.texte(NOIR, '1', 0, -0.17, 1.16, 1.35, ep=0.05, gras=0.03)
+    f.boite('#F0EDE4', 0.1, -0.19, 0.92, 1.6, 0.05, 0.26, ry=0.06)
+    r = 2.6
+    x, y = r * cos(pi * 1.14), r * sin(pi * 1.14)         # le printemps : un arbre en fleurs
+    f.cyl(BOIS_F, x, y, 0.1, 0.18, 1.3, n=5, r2=0.13)
+    f.sphere('#F7B7CF', x, y, 2.0, 0.95, sub=1)
+    f.sphere('#FFD9E6', x + 0.4, y - 0.3, 2.6, 0.55, sub=0)
+    for dx, dy in ((0.9, -0.5), (-0.6, -0.9), (0.3, -1.1)):
+        f.cyl(ROSE, x + dx, y + dy, 0.14, 0.14, 0.14, n=5, r2=0.04)
+    x, y = r * cos(pi * 1.86), r * sin(pi * 1.86)         # l'été : un pommier bien vert, un grand soleil
+    f.cyl(BOIS_F, x, y, 0.1, 0.2, 1.3, n=5, r2=0.14)
+    f.sphere('#4FAE4E', x, y, 2.1, 1.05, sub=1)
+    f.sphere('#6CC25A', x - 0.4, y + 0.2, 2.75, 0.6, sub=0)
+    for dx, dz in ((-0.5, 1.9), (0.3, 2.4), (0.6, 1.75)):
+        f.sphere(ROUGE, x + dx, y - 0.85, dz, 0.15, sub=0)
+    f.cyl(BOIS_F, x + 1.0, y - 0.5, 0.1, 0.06, 3.3, n=4)
+    disque(f, JAUNE, x + 1.0, y - 0.5, 3.75, 0.46, 0.14, n=10, vitre=True)
+    for k in range(8):
+        a = k * pi / 4
+        f.boite(JAUNE, x + 1.0 + 0.68 * sin(a), y - 0.5, 3.75 + 0.68 * cos(a) - 0.11, 0.1, 0.1, 0.22, ry=a)
+    x, y = r * cos(pi * 0.22), r * sin(pi * 0.22)         # l'automne : un arbre roux, ses feuilles tombées
+    f.cyl(BOIS_F, x, y, 0.1, 0.2, 1.4, n=5, r2=0.14)
+    f.sphere(ORANGE, x, y, 2.15, 1.0, sub=1)
+    f.sphere('#D9542B', x + 0.45, y + 0.1, 2.7, 0.6, sub=0)
+    f.sphere(JAUNE, x - 0.55, y - 0.3, 2.55, 0.45, sub=0)
+    for dx, dy, c in ((0.9, -0.7, ORANGE), (-0.9, -0.5, '#D9542B'), (0.2, -1.2, JAUNE), (-0.4, -1.3, ORANGE)):
+        f.boite(c, x + dx, y + dy, 0.14, 0.26, 0.18, 0.03, rz=dx * 3)
+    x, y = r * cos(pi * 0.78), r * sin(pi * 0.78)         # l'hiver : un arbre nu sous la neige, un bonhomme de neige
+    f.cyl(BOIS_F, x, y, 0.1, 0.18, 1.5, n=5, r2=0.12)
+    for dx, dz, in ((-0.7, 2.5), (0.6, 2.7), (0.05, 3.1)):
+        f.tube(BOIS_F, (x, y, 1.5), (x + dx, y, dz), 0.09, 0.05, n=4)
+        f.sphere(BLANC, x + dx, y, dz + 0.08, 0.28, sub=0, ez=0.5)
+    f.sphere(BLANC, x + 1.15, y - 0.55, 0.55, 0.5, sub=1)
+    f.sphere(BLANC, x + 1.15, y - 0.55, 1.25, 0.34, sub=1)
+    f.cyl(ORANGE, x + 1.15, y - 0.98, 1.25 - 0.14, 0.07, 0.28, n=4, r2=0.0, rx=pi / 2)
+    f.cyl(NOIR, x + 1.15, y - 0.55, 1.52, 0.26, 0.3, n=6)
+    f.boite(ROUGE, x + 1.15, y - 0.57, 0.9, 0.56, 0.5, 0.1)
+    p = Forme()                                           # l'aiguille fait le tour de l'année
+    p.boite(OR, 0.8, 0, 0, 1.6, 0.16, 0.08)
+    p.prisme(ROUGE_VIF, [(-0.3, 0), (0.3, 0), (0, 0.6)], 0.1, 1.55, 0, 0.04, rx=-pi / 2, rz=-pi / 2)
+    p.cyl(OR, 0, 0, -0.05, 1.42, 0.07, n=12)
+    return [('tourne_ronde', p, (0, 0, 0.5), {'axe': 'y', 'vitesse': -0.3})]
+
+
+def logique(f):
+    haie, haie2, terre = '#3E9A4E', '#4FAE5A', '#8A5A3A'
+    d = 2.75                                              # un jardin clos de haies, une entrée sous l'arche à énigme
+    f.boite(haie, 0, d, 0, 2 * d + 0.5, 0.5, 0.8)
+    for s in (-1, 1):
+        f.boite(haie, s * d, 0, 0, 0.5, 2 * d, 0.8)
+        f.boite(haie, s * 1.85, -d, 0, 1.8 + 0.5, 0.5, 0.8)
+        for y in (-d, d):
+            f.sphere(haie2, s * d, y, 1.05, 0.5, sub=1)
+        f.boite(BLANC, s * 0.82, -d, 0, 0.2, 0.2, 2.3)
+    cintre(f, BLANC, 0, -d, 2.3, 0.82, 0, pi, 6, 0.2, 0.2)
+    disque(f, VIOLET, 0, -d - 0.14, 3.45, 0.62, 0.12, n=10)
+    f.texte(JAUNE, '?', 0, -d - 0.24, 3.07, 1.0, ep=0.07, gras=0.03)
+    pas, y0 = 1.05, 0.35                                  # seize parterres : chaque fleur une seule fois par ligne et par colonne
+    grille = ('RJB.', 'BVRJ', 'J.VB', 'VB.R')
+    for j, ligne in enumerate(grille):
+        for i, c in enumerate(ligne):
+            x, y = (i - 1.5) * pas, y0 + (1.5 - j) * pas
+            f.boite(BOIS, x, y, 0, 0.98, 0.98, 0.2)
+            f.boite(terre, x, y, 0.2, 0.84, 0.84, 0.06)
+            if c == 'R':                                  # une tulipe rouge
+                f.cyl(VERT, x, y, 0.26, 0.05, 0.5, n=4)
+                f.cyl(ROUGE, x, y, 0.72, 0.14, 0.4, n=5, r2=0.24)
+            elif c == 'J':                                # un soleil jaune
+                f.cyl(VERT, x, y, 0.26, 0.05, 0.6, n=4)
+                f.cyl(JAUNE, x, y, 0.82, 0.3, 0.1, n=6)
+                f.sphere(BOIS_F, x, y, 0.9, 0.13, sub=0)
+            elif c == 'B':                                # une boule de bleuets
+                f.sphere(BLEU, x, y, 0.56, 0.34, sub=0)
+            elif c == 'V':                                # un cône de lavande
+                f.cyl(VIOLET, x, y, 0.26, 0.3, 0.8, n=5, r2=0.0)
+            else:                                         # une case vide : à toi de trouver
+                f.boite(BLANC, x, y, 0.26, 0.08, 0.08, 0.5)
+                f.boite(BLANC, x, y - 0.02, 0.66, 0.42, 0.06, 0.34)
+    bx, by = -2.45, -3.5                                  # la balance des pesées
+    f.cyl(OR, bx, by, 0, 0.45, 0.14, n=8)
+    f.cyl(OR, bx, by, 0.14, 0.07, 1.6, n=5)
+    f.boite(OR, bx, by, 1.7, 2.0, 0.1, 0.1, ry=0.2)
+    for s, c in ((-1, ROUGE), (1, BLEU)):
+        zx = 1.75 + s * 0.2
+        f.tube(NOIR, (bx + s * 0.96, by, zx), (bx + s * 0.96, by, zx - 0.6), 0.025, n=3)
+        f.cyl(OR, bx + s * 0.96, by, zx - 0.7, 0.5, 0.1, n=8, r2=0.4)
+        if s < 0:
+            f.sphere(c, bx + s * 0.96, by, zx - 0.36, 0.26, sub=1)
+        else:
+            f.boite(c, bx + s * 0.96 - 0.15, by, zx - 0.6, 0.26, 0.26, 0.26)
+            f.boite(c, bx + s * 0.96 + 0.17, by, zx - 0.6, 0.22, 0.22, 0.22, rz=0.4)
+    kx, ky = 2.45, -3.45                                  # la clé du labyrinthe
+    f.boite(PIERRE, kx, ky, 0, 1.5, 0.7, 0.3)
+    cintre(f, OR, kx - 0.45, ky, 1.1, 0.34, 0, 2 * pi, 8, 0.16, 0.16)
+    f.boite(OR, kx + 0.35, ky, 1.03, 1.0, 0.14, 0.14)
+    for dx in (0.55, 0.8):
+        f.boite(OR, kx + dx, ky, 0.74, 0.12, 0.14, 0.3)
+    f.boite(OR, kx - 0.45, ky, 0.3, 0.1, 0.1, 0.5)
+    f.sphere('#FFE9A8', 0, -d - 0.02, 2.75, 0.18, sub=0, vitre=True)     # une lanterne sous l'arche
+    return []
+
+
+def fusee(f):
+    beton, x, y = '#A7ADB8', 0.5, 0.0
+    f.cyl(beton, 0, 0, 0, 3.5, 0.3, n=8, rz=pi / 8)       # le pas de tir
+    f.cyl('#5E6472', x, y, 0.3, 1.5, 0.25, n=8, rz=pi / 8)
+    for k in range(8):
+        a = k * pi / 4
+        f.boite(JAUNE if k % 2 else NOIR, 3.26 * cos(a), 3.26 * sin(a), 0.3, 0.3, 1.0, 0.04, rz=a)
+    f.cyl('#5E6472', x, y, 0.55, 0.4, 0.55, n=8, r2=0.62)                # la fusée : tuyère, corps blanc, coiffe rouge
+    f.cyl(BLANC, x, y, 1.1, 0.9, 3.5, n=10)
+    f.cyl(ROUGE_VIF, x, y, 1.1, 0.92, 0.5, n=10)
+    f.cyl(NOIR, x, y, 3.7, 0.92, 0.18, n=10)
+    f.cyl(BLANC, x, y, 4.6, 0.9, 0.6, n=10, r2=0.66)
+    f.cyl(BLANC, x, y, 5.2, 0.66, 1.1, n=10)
+    f.cyl(ROUGE_VIF, x, y, 6.3, 0.66, 1.5, n=10, r2=0.0)
+    for k in range(4):
+        a = k * pi / 2 + pi / 4
+        f.prisme(ROUGE_VIF, [(0.85, 0), (1.8, -0.5), (1.8, 0.25), (0.85, 1.6)], 0.14, x, y, 1.1, rz=a)
+    disque(f, GRIS, x, y - 0.88, 2.9, 0.4, 0.1, n=10)
+    disque(f, '#6EC6E8', x, y - 0.93, 2.9, 0.29, 0.1, n=10, vitre=True)
+    f.boite(ROUGE_VIF, x, y - 0.66, 5.3, 0.36, 0.08, 0.7)
+    tx, ty, c = -1.9, 1.0, ROUGE                          # la tour de lancement et sa passerelle
+    for sx in (-0.55, 0.55):
+        for sy in (-0.55, 0.55):
+            f.boite(c, tx + sx, ty + sy, 0.3, 0.13, 0.13, 6.2)
+    for k in range(5):
+        z = 1.4 + k * 1.2
+        for s in (-1, 1):
+            f.boite(c, tx, ty + s * 0.55, z, 1.2, 0.1, 0.1)
+            f.boite(c, tx + s * 0.55, ty, z, 0.1, 1.2, 0.1)
+        f.tube(c, (tx - 0.55, ty - 0.55, z - 1.1), (tx + 0.55, ty - 0.55, z), 0.045, n=4)
+    f.boite(GRIS, tx, ty, 6.5, 1.5, 1.5, 0.12)
+    f.boite(GRIS, tx + 1.1, ty - 0.5, 5.0, 1.5, 0.4, 0.1, rz=-0.38)
+    f.boite(GRIS, tx, ty, 6.62, 0.07, 0.07, 1.3)
+    f.sphere(ROUGE_VIF, tx, ty, 8.0, 0.16, sub=0, vitre=True)
+    rx_, ry_ = 2.6, 1.5                                   # le réservoir de carburant sur ses pattes
+    for a in (0.5, 2.6, 4.7):
+        f.tube(GRIS, (rx_ + 0.75 * cos(a), ry_ + 0.75 * sin(a), 0.3), (rx_ + 0.5 * cos(a), ry_ + 0.5 * sin(a), 1.5), 0.07, n=4)
+    f.sphere(BLANC, rx_, ry_, 2.0, 0.95, sub=1)
+    f.cyl(ROUGE_VIF, rx_, ry_, 1.86, 0.97, 0.28, n=10)
+    f.tube(GRIS, (rx_ - 0.8, ry_ - 0.4, 1.7), (x + 0.8, y + 0.4, 1.5), 0.07, n=4)
+    for px, py in ((-2.2, -1.9), (2.6, -1.6)):            # deux projecteurs braqués sur la fusée
+        f.boite(NOIR, px, py, 0.3, 0.3, 0.3, 0.36)
+        f.sphere('#FFE9A8', px + (x - px) * 0.08, py + (y - py) * 0.08, 0.78, 0.2, sub=0, vitre=True)
+    return [('fumee_fusee', None, (x + 0.2, y - 0.9, 0.5), {'taille': 0.36})]
+
+
+def chateau(f):
+    mur, tour, sombre, d = '#B9B4AA', '#A9A49B', '#8E8980', 2.15
+    f.cyl('#5DB7E8', 0, 0, 0.0, 4.6, 0.07, n=16)          # les douves, la butte, la cour
+    f.cyl('#7CC46A', 0, 0, 0.0, 3.55, 0.26, n=12)
+    for s in (-1, 1):                                     # quatre murs crénelés
+        f.boite(mur, s * d, 0, 0.2, 0.5, 2 * d, 2.0)
+        f.boite(mur, 0, s * d, 0.2, 2 * d, 0.5, 2.0)
+        for k in range(4):
+            u = (k - 1.5) * 0.74
+            f.boite(mur, s * d, u, 2.2, 0.5, 0.4, 0.34)
+            f.boite(mur, u, s * d, 2.2, 0.4, 0.5, 0.34)
+    for sx in (-1, 1):                                    # quatre tours rondes
+        for sy in (-1, 1):
+            x, y = sx * d, sy * d
+            f.cyl(tour, x, y, 0.15, 0.85, 3.0, n=8)
+            f.cyl(tour, x, y, 3.15, 1.0, 0.3, n=8)
+            for k in range(4):
+                a = k * pi / 2 + pi / 4
+                f.boite(tour, x + 0.78 * cos(a), y + 0.78 * sin(a), 3.45, 0.44, 0.4, 0.34, rz=a + pi / 2)
+            if sy < 0:
+                f.boite(NOIR, x, y - 0.84, 1.9, 0.13, 0.08, 0.6)
+                f.boite(BOIS_F, x, y, 3.45, 0.07, 0.07, 1.5)
+                f.prisme(ROUGE_VIF, [(0, 0), (0.75, 0.2), (0, 0.4)], 0.05, x + 0.03, y, 4.5)
+    kx, ky = 0, 0.55                                      # le donjon et son toit d'ardoise
+    f.boite(mur, kx, ky, 0.2, 1.9, 1.9, 3.7)
+    f.boite(sombre, kx, ky, 3.9, 2.2, 2.2, 0.26)
+    for k in range(8):
+        a = k * pi / 4
+        f.boite(sombre, kx + 0.92 * (cos(a) > 0.3) - 0.92 * (cos(a) < -0.3), ky + 0.92 * (sin(a) > 0.3) - 0.92 * (sin(a) < -0.3), 4.16, 0.36, 0.36, 0.3)
+    f.pyramide(T_BLEU, kx, ky, 4.16, 1.5, 1.5, 1.7)
+    f.boite(BOIS_F, kx, ky, 5.8, 0.07, 0.07, 1.3)
+    f.prisme(ROUGE_VIF, [(0, 0), (0.95, 0.25), (0, 0.5)], 0.05, kx + 0.03, ky, 6.55)
+    f.vitre(kx, ky - 0.96, 2.6, 0.45, 0.7)
+    f.vitre(kx + 0.96, ky, 2.6, 0.45, 0.7, rz=pi / 2)
+    f.boite(mur, 0, -d - 0.1, 0.2, 1.7, 0.8, 2.75)        # le châtelet d'entrée, sa herse, son pont-levis baissé
+    for x in (-0.62, 0.0, 0.62):
+        f.boite(mur, x, -d - 0.1, 2.95, 0.4, 0.8, 0.34)
+    f.boite(NOIR, 0, -d - 0.47, 0.25, 0.95, 0.1, 1.25)
+    disque(f, NOIR, 0, -d - 0.47, 1.5, 0.475, 0.1, n=10)
+    for x in (-0.3, 0.0, 0.3):
+        f.boite(GRIS, x, -d - 0.5, 1.05, 0.06, 0.06, 0.85)
+    f.boite(GRIS, 0, -d - 0.5, 1.2, 0.9, 0.06, 0.06)
+    f.boite(BOIS, 0, -3.55, 0.2, 1.15, 2.1, 0.12)
+    for s in (-1, 1):
+        f.tube(NOIR, (s * 0.52, -d - 0.5, 2.2), (s * 0.52, -4.5, 0.36), 0.03, n=3)
+        f.sphere('#FFB347', s * 0.75, -d - 0.56, 1.7, 0.13, sub=0, vitre=True)
+    return []
+
+
+def sante(f):
+    brun, clair, menthe = '#B9814E', '#EBCFA4', '#59C3A2'
+    mx, my = -1.5, 1.4                                    # le cabinet, et sa croix verte qui brille la nuit
+    f.maison('#FFF4D6', menthe, 3.2, 2.5, 2.2, 1.2, x=mx, y=my, porte=menthe)
+    px, py = 2.35, 1.6
+    f.cyl(GRIS, px, py, 0, 0.1, 3.3, n=6)
+    for l, h in ((1.7, 0.56), (0.56, 1.7)):
+        f.boite(BLANC, px, py, 4.05 - h / 2 - 0.08, l + 0.16, 0.16, h + 0.16)
+        f.boite('#3DBE5B', px, py - 0.04, 4.05 - h / 2, l, 0.2, h, vitre=True)
+    ox, oy = 0.85, -0.9                                   # l'ourson docteur : blouse blanche, stéthoscope, miroir sur le front
+    f.cyl(BLANC, ox, oy, 0.25, 1.12, 1.75, n=8, r2=0.72)
+    f.sphere(brun, ox, oy, 2.72, 0.85, sub=1, ez=0.92)
+    f.sphere(clair, ox, oy - 0.68, 2.56, 0.4, sub=1, ey=0.7)
+    f.sphere(NOIR, ox, oy - 0.98, 2.68, 0.13, sub=0)
+    for s in (-1, 1):
+        f.sphere(brun, ox + s * 0.66, oy + 0.05, 3.42, 0.3, sub=0)
+        f.sphere(clair, ox + s * 0.66, oy - 0.1, 3.42, 0.17, sub=0)
+        f.sphere(NOIR, ox + s * 0.32, oy - 0.76, 2.92, 0.08, sub=0)
+        f.cyl(brun, ox + s * 0.55, oy - 0.95, 0.38 - 0.5, 0.38, 1.0, n=6, rx=pi / 2)             # les pattes, tendues devant
+        disque(f, clair, ox + s * 0.55, oy - 1.47, 0.38, 0.24, 0.06, n=6)
+        f.tube(BLANC, (ox + s * 0.8, oy - 0.1, 1.85), (ox + s * 1.28, oy - 0.5, 1.2), 0.27, 0.24, n=6)   # les bras
+        f.sphere(brun, ox + s * 1.33, oy - 0.56, 1.1, 0.28, sub=0)
+        f.tube(NOIR, (ox + s * 0.36, oy - 0.62, 2.02), (ox + s * 0.14, oy - 0.94, 1.42), 0.04, n=4)   # le stéthoscope
+    disque(f, '#C9CEDA', ox, oy - 1.0, 1.36, 0.17, 0.08, n=8)
+    f.cyl(GRIS, ox, oy, 3.08, 0.84, 0.14, n=8)
+    disque(f, '#DCEBF5', ox + 0.25, oy - 0.8, 3.22, 0.22, 0.08, n=8, vitre=True)
+    f.sphere(ROUGE, ox - 0.42, oy - 0.9, 1.45, 0.12, sub=0)
+    dx, dy = -2.0, -1.7                                   # une dent bien propre, sa brosse et le savon
+    f.cyl(BLANC, dx, dy, 0.95, 0.5, 0.85, n=8, r2=0.66)
+    f.cyl(BLANC, dx, dy, 1.8, 0.66, 0.2, n=8, r2=0.52)
+    for s in (-1, 1):
+        f.cyl(BLANC, dx + s * 0.27, dy, 0, 0.06, 1.0, n=5, r2=0.26)
+        f.sphere(BLANC, dx + s * 0.3, dy, 1.98, 0.24, sub=1, ez=0.7)
+    for a in (0, pi / 2):                                 # elle brille
+        f.prisme(JAUNE, [(-0.3, 0), (0, -0.08), (0.3, 0), (0, 0.08)], 0.06, dx - 0.75, dy - 0.3, 2.25, ry=a)
+    f.tube(BLEU, (dx + 0.85, dy + 0.5, 0.0), (dx + 1.1, dy + 0.3, 2.0), 0.09, n=5)
+    f.boite(BLEU, dx + 1.13, dy + 0.27, 2.0, 0.2, 0.16, 0.6, ry=0.12)
+    f.boite(BLANC, dx + 1.05, dy + 0.17, 2.05, 0.18, 0.2, 0.5, ry=0.12)
+    kx, ky = 2.7, -1.5                                    # la trousse de secours
+    f.boite(BLANC, kx, ky, 0, 1.2, 0.7, 0.85)
+    f.boite(ROUGE_VIF, kx, ky - 0.36, 0.3, 0.56, 0.05, 0.2)
+    f.boite(ROUGE_VIF, kx, ky - 0.36, 0.12, 0.2, 0.05, 0.56)
+    cintre(f, GRIS, kx, ky, 0.85, 0.22, 0, pi, 4, 0.07, 0.1)
+    for x, y, z, r in ((2.0, -2.5, 0.3, 0.3), (2.5, -2.75, 0.2, 0.2), (2.2, -2.45, 0.75, 0.16)):       # des bulles de savon
+        f.sphere(VERRE, x, y, z, r, sub=1 if r > 0.25 else 0, vitre=True)
+    f.boite(ROSE, 1.4, -2.7, 0, 0.6, 0.4, 0.22, rz=0.3)
+    return []
+
+
+def ferme(f):
+    rouge, toit_c, foin, tracteur = '#C8402F', '#5E4B43', '#E9C45A', '#3E9A4E'
+    gx, gy, l, p = -1.5, 1.6, 3.4, 2.8                    # la grange rouge : son toit à quatre pans, sa grande porte croisée
+    f.boite(rouge, gx, gy, 0, l, p, 2.1)
+    f.prisme(toit_c, [(-1.95, 0), (1.95, 0), (1.3, 1.0), (-1.3, 1.0)], p + 0.5, gx, gy, 2.1)
+    f.toit(toit_c, gx, gy, 3.1, p + 0.5, 2.6, 0.75, rz=pi / 2)
+    f.prisme(rouge, [(-1.68, 0), (1.68, 0), (1.14, 0.86), (-1.14, 0.86)], 0.1, gx, gy - p / 2 - 0.22, 2.1)
+    f.prisme(rouge, [(-1.1, 0.86), (1.1, 0.86), (0, 1.5)], 0.1, gx, gy - p / 2 - 0.22, 2.1)
+    av = gy - p / 2
+    f.boite(BLANC, gx, av - 0.03, 0, 1.7, 0.1, 1.7)
+    f.boite(rouge, gx, av - 0.06, 0.1, 1.46, 0.1, 1.5)
+    for s in (-1, 1):
+        f.boite(BLANC, gx, av - 0.1, 0.78, 2.0, 0.06, 0.12, ry=s * 0.8)
+    f.boite(BLANC, gx, av - 0.3, 2.5, 0.8, 0.08, 0.7)
+    f.boite(NOIR, gx, av - 0.33, 2.56, 0.6, 0.08, 0.58, vitre=True)
+    sx, sy = 1.35, 2.1                                    # le silo
+    f.cyl('#C9CEDA', sx, sy, 0, 0.85, 3.7, n=10)
+    f.sphere(GRIS, sx, sy, 3.7, 0.87, sub=1, ez=0.6)
+    for z in (1.2, 2.5):
+        f.cyl(GRIS, sx, sy, z, 0.88, 0.1, n=10)
+    vx, vy = 2.2, -0.55                                   # la vache, de profil
+    f.sphere(BLANC, vx, vy, 1.3, 0.72, sub=1, ex=1.5, ez=0.95)
+    for dx in (-0.7, 0.65):
+        for dy in (-0.32, 0.32):
+            f.cyl(BLANC, vx + dx, vy + dy, 0.14, 0.14, 0.85, n=5)
+            f.cyl(NOIR, vx + dx, vy + dy, 0, 0.16, 0.16, n=5)
+    f.sphere(BLANC, vx - 1.2, vy, 1.75, 0.42, sub=1, ex=1.2)
+    f.sphere(ROSE, vx - 1.62, vy, 1.62, 0.26, sub=0, ex=1.0)
+    f.sphere(ROSE, vx + 0.3, vy, 0.72, 0.28, sub=0)
+    for s in (-1, 1):
+        f.sphere(NOIR, vx - 1.38, vy + s * 0.34, 1.86, 0.06, sub=0)
+        f.cyl(CREME, vx - 1.05, vy + s * 0.26, 2.1, 0.07, 0.3, n=4, r2=0.0, rx=-s * 0.5)
+        f.sphere(NOIR, vx - 0.9, vy + s * 0.42, 1.92, 0.15, sub=0, ex=0.5, ey=1.5)
+        for x, z, r in ((0.35, 1.55, 0.34), (-0.4, 1.2, 0.3), (0.85, 1.15, 0.22)):
+            f.sphere(NOIR, vx + x, vy + s * 0.5, z, r, sub=0, ey=0.5)
+    f.tube(BLANC, (vx + 1.05, vy, 1.6), (vx + 1.3, vy, 0.8), 0.05, n=4)
+    f.sphere(NOIR, vx + 1.3, vy, 0.72, 0.1, sub=0)
+    f.boite(OR, vx - 1.25, vy - 0.02, 1.2, 0.2, 0.22, 0.24)
+    tx, ty = -1.7, -1.75                                  # le tracteur vert, ses grandes roues
+    f.boite(tracteur, tx + 0.65, ty, 0.6, 1.5, 0.8, 0.62)
+    f.boite(tracteur, tx - 0.45, ty, 0.6, 1.0, 1.0, 0.5)
+    f.boite(NOIR, tx + 1.42, ty, 0.72, 0.08, 0.6, 0.4)
+    for sx_ in (-0.9, 0.0):
+        for s in (-1, 1):
+            f.boite(NOIR, tx + sx_, ty + s * 0.46, 1.1, 0.07, 0.07, 1.0)
+    f.boite(JAUNE, tx - 0.45, ty, 2.1, 1.2, 1.15, 0.1)
+    f.vitre(tx + 0.02, ty, 1.35, 0.8, 0.6, rz=pi / 2)
+    f.cyl(NOIR, tx + 1.0, ty + 0.2, 1.22, 0.06, 0.7, n=5)
+    f.boite(NOIR, tx - 0.5, ty, 1.1, 0.4, 0.5, 0.3)
+    for s in (-1, 1):
+        f.cyl(NOIR, tx - 0.5, ty + s * 0.66 - 0.0, 0.8 - 0.15, 0.8, 0.3, n=12, rx=pi / 2)
+        f.cyl(JAUNE, tx - 0.5, ty + s * 0.7, 0.8 - 0.17, 0.36, 0.34, n=6, rx=pi / 2)
+        f.cyl(NOIR, tx + 1.05, ty + s * 0.52, 0.44 - 0.11, 0.44, 0.22, n=10, rx=pi / 2)
+        f.cyl(JAUNE, tx + 1.05, ty + s * 0.55, 0.44 - 0.12, 0.2, 0.24, n=6, rx=pi / 2)
+        f.sphere('#FFE9A8', tx + 1.42, ty + s * 0.26, 1.2, 0.1, sub=0, vitre=True)
+    for x, y, z in ((3.1, 1.2, 0.5), (3.3, 0.35, 0.5), (3.2, 0.8, 1.36)):      # des bottes de foin
+        f.cyl(foin, x, y, z - 0.3, 0.5, 0.6, n=8, ry=pi / 2)
+        f.cyl('#D9B048', x, y, z - 0.31, 0.2, 0.62, n=6, ry=pi / 2)
+    for k in range(4):                                    # la barrière blanche
+        f.boite(BLANC, 0.6 + k * 1.0, -2.6, 0, 0.12, 0.12, 0.8)
+    for z in (0.3, 0.62):
+        f.boite(BLANC, 2.1, -2.6, z, 3.2, 0.07, 0.1)
+    return []
+
+
+def grammaire(f):
+    f.boite(PIERRE, 0, 0.5, 0, 6.6, 1.1, 0.45)            # une phrase en trois mots-wagons, attachés l'un à l'autre, et son point
+    mots = (('Le', BLEU, -2.35, 1.45), ('chat', ROUGE, -0.6, 1.95), ('dort', VERT, 1.5, 1.95))
+    for s, c, x, l in mots:
+        f.boite(c, x, 0.5, 0.45, l, 0.5, 1.5)
+        f.boite(BLANC, x, 0.22, 0.6, l - 0.24, 0.06, 1.2)
+        f.texte(c, s, x, 0.17, 0.92, 0.82, ep=0.06, gras=0.025)
+    for x in (-1.6, 0.42):
+        f.cyl(OR, x - 0.1, 0.5, 1.2 - 0.12, 0.16, 0.44, n=6, ry=pi / 2)
+    f.sphere(NOIR, 2.85, 0.4, 0.75, 0.27, sub=1)
+    f.boite(OR, -2.86, 0.22, 1.72, 0.3, 0.08, 0.14)       # la majuscule porte une couronne
+    for k in range(3):
+        f.cyl(OR, -2.96 + k * 0.1, 0.22, 1.86, 0.06, 0.14, n=4, r2=0.0)
+    qx, qy = -2.0, 2.3                                    # derrière, deux grands signes : qui pose une question, qui s'exclame
+    f.boite(PIERRE, qx, qy, 0, 1.5, 0.9, 0.3)
+    cintre(f, VIOLET, qx, qy, 3.55, 0.72, -pi / 2, pi * 0.95, 7, 0.5, 0.5)
+    f.boite(VIOLET, qx, qy, 1.5, 0.5, 0.5, 1.0)
+    f.sphere(VIOLET, qx, qy, 0.82, 0.36, sub=1)
+    ex, ey = 2.3, 2.3
+    f.boite(PIERRE, ex, ey, 0, 1.2, 0.9, 0.3)
+    f.prisme(ORANGE, [(-0.24, 0), (0.24, 0), (0.48, 2.9), (-0.48, 2.9)], 0.5, ex, ey, 1.45)
+    f.sphere(ORANGE, ex, ey, 0.82, 0.38, sub=1)
+    bx, by = -3.0, -2.2                                   # une bulle : la phrase se dit
+    f.cyl(GRIS, bx - 0.5, by + 0.1, 0, 0.06, 1.3, n=5)
+    f.boite(BLANC, bx, by, 1.5, 2.0, 0.24, 1.2)
+    f.boite(BLANC, bx, by, 1.38, 1.76, 0.24, 1.44)
+    f.prisme(BLANC, [(0.1, 0.1), (-0.5, 0.1), (0.35, -0.5)], 0.24, bx + 0.35, by, 1.36)
+    for k in range(3):
+        f.sphere([BLEU, ROUGE, VERT][k], bx - 0.5 + k * 0.5, by - 0.14, 2.1, 0.15, sub=0)
+    lx, ly = 1.7, -2.0                                    # le grand dictionnaire, ouvert sur son pupitre
+    f.boite(BOIS_F, lx, ly + 0.1, 0, 0.5, 0.5, 0.9)
+    f.boite(BOIS, lx, ly, 0.9, 2.1, 1.2, 0.12, rx=-0.3)
+    for s in (-1, 1):
+        f.boite(BLANC, lx + s * 0.48, ly - 0.03, 1.02, 0.92, 1.0, 0.12, rx=-0.3, ry=s * 0.1)
+        for k in range(3):
+            f.boite([BLEU, ROUGE, VERT][k], lx + s * 0.48, ly - 0.36 + k * 0.28, 0.98 + k * 0.09 + 0.14, 0.6, 0.06, 0.03, rx=-0.3)
+    return []
+
+
+FRANCE = [(0.25, 2.6), (1.0, 2.25), (2.1, 1.6), (1.95, 0.75), (1.5, 0.2), (1.95, -0.5), (2.0, -1.5), (1.1, -1.75), (0.6, -1.7),
+          (0.35, -2.3), (-0.6, -2.15), (-1.55, -1.85), (-1.5, -0.7), (-1.3, 0.1), (-1.9, 0.6), (-3.0, 1.15), (-2.9, 1.5),
+          (-2.0, 1.75), (-1.55, 1.6), (-1.5, 2.2), (-1.1, 1.75), (-0.55, 1.9), (-0.1, 2.55)]
+
+
+def france(f):
+    mer, terre, roche, fer, zt = '#4FA3D9', '#8FD07A', '#9A9088', '#8C6A4A', 0.66
+    f.boite(BOIS_F, 0, 0, 0, 7.0, 6.4, 0.26)              # une grande carte en relief dans son cadre : la mer, la terre
+    f.boite(mer, 0, 0, 0.26, 6.6, 6.0, 0.12)
+    ox, oy = 0.45, -0.15
+    f.prisme(terre, [(x + ox, y + oy) for x, y in FRANCE], 0.3, 0, 0, zt - 0.15, rx=-pi / 2)
+    f.sphere(terre, ox + 2.45, oy - 2.3, zt - 0.2, 0.3, sub=0, ey=1.5, ez=0.5)          # la Corse
+    monts = ((1.7, -0.35, 0.5, 1.15, 1), (1.55, -0.95, 0.46, 0.95, 1), (1.3, 0.05, 0.36, 0.7, 1), (-1.0, -1.85, 0.36, 0.7, 1),    # Alpes, Pyrénées
+             (-0.4, -1.98, 0.4, 0.85, 1), (0.1, -2.05, 0.32, 0.6, 1), (0.4, -0.6, 0.5, 0.5, 0), (0.7, -1.0, 0.4, 0.42, 0), (1.7, 1.0, 0.36, 0.4, 0))
+    for x, y, r, h, neige in monts:                       # les montagnes, la neige sur les plus hautes
+        f.cyl(roche if neige else '#6FB45E', x + ox, y + oy, zt, r, h, n=5, r2=0.0, rz=x * 2)
+        if neige:
+            f.cyl(BLANC, x + ox, y + oy, zt + h * 0.62, r * 0.4, h * 0.4, n=5, r2=0.0, rz=x * 2)
+    fleuves = (((0.75, -0.7), (0.35, 0.25), (-0.5, 0.45), (-1.75, 0.6)), ((1.0, 0.85), (0.2, 1.4), (-0.5, 1.82)),
+               ((1.25, 0.1), (1.0, -0.8), (1.1, -1.7)), ((-0.3, -1.75), (-0.9, -1.0), (-1.45, -0.6)))
+    for pts in fleuves:                                   # la Loire, la Seine, le Rhône, la Garonne
+        f.ruban(mer, [(x + ox, y + oy, zt + 0.01) for x, y in pts], [0.14] * len(pts), ep=0.05)
+    px, py = 0.15 + ox, 1.42 + oy                         # à Paris, la tour Eiffel
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            f.tube(fer, (px + sx * 0.6, py + sy * 0.6, zt), (px + sx * 0.27, py + sy * 0.27, zt + 1.05), 0.1, 0.08, n=4)
+            f.tube(fer, (px + sx * 0.27, py + sy * 0.27, zt + 1.05), (px + sx * 0.13, py + sy * 0.13, zt + 1.95), 0.07, 0.06, n=4)
+    f.boite(fer, px, py, zt + 0.42, 0.95, 0.95, 0.07)
+    f.boite(fer, px, py, zt + 1.0, 0.8, 0.8, 0.12)
+    f.boite(fer, px, py, zt + 1.9, 0.42, 0.42, 0.1)
+    f.pyramide(fer, px, py, zt + 2.0, 0.34, 0.34, 1.5, r2=0.06)
+    f.boite(fer, px, py, zt + 3.4, 0.2, 0.2, 0.1)
+    f.boite(fer, px, py, zt + 3.5, 0.05, 0.05, 0.4)
+    f.sphere('#FFE9A8', px, py, zt + 3.56, 0.1, sub=0, vitre=True)
+    for x, y in ((1.2, -1.6), (1.15, -0.3), (-1.2, -0.6), (-1.6, 0.6), (1.85, 1.45), (0.2, 2.2)):   # six villes, une épingle chacune
+        f.cyl(GRIS, x + ox, y + oy, zt, 0.025, 0.36, n=3)
+        f.sphere(ROUGE_VIF, x + ox, y + oy, zt + 0.42, 0.11, sub=0)
+    bx, by = -2.3, -1.2                                   # un voilier sur l'océan
+    f.boite(BLANC, bx, by, 0.38, 0.6, 0.26, 0.14, rz=0.4)
+    f.prisme(ROUGE, [(0, 0), (0.42, 0), (0, 0.6)], 0.04, bx, by, 0.54, rz=0.4)
+    mx, my = -3.0, 2.6                                    # le drapeau bleu, blanc, rouge
+    f.cyl(GRIS, mx, my, 0.26, 0.07, 3.6, n=5)
+    for k, c in enumerate(('#2B4C9B', BLANC, ROUGE_VIF)):
+        f.boite(c, mx + 0.3 + k * 0.46, my, 3.0, 0.46, 0.06, 0.86)
+    return []
+
+
+def abeille(f, x, y, z, cap=0.0, s=1.0):
+    """Une abeille géante, la tête vers l'angle `cap`."""
+    ca, sa = cos(cap), sin(cap)
+    f.sphere(JAUNE, x, y, z, 0.36 * s, sub=1, ex=1.35, rz=cap)
+    for d in (-0.14, 0.16):
+        f.cyl(NOIR, x + d * s * ca, y + d * s * sa, z - 0.05 * s, 0.37 * s * (1 - abs(d) * 0.55), 0.1 * s, n=8, ry=pi / 2, rz=cap)
+    f.sphere(NOIR, x + 0.5 * s * ca, y + 0.5 * s * sa, z + 0.04 * s, 0.24 * s, sub=1)
+    f.cyl(NOIR, x - 0.56 * s * ca, y - 0.56 * s * sa, z - 0.09 * s, 0.1 * s, 0.18 * s, n=4, r2=0.0, ry=-pi / 2, rz=cap)
+    for c in (-1, 1):
+        f.sphere(BLANC, x + (0.6 * ca - c * 0.14 * sa) * s, y + (0.6 * sa + c * 0.14 * ca) * s, z + 0.12 * s, 0.07 * s, sub=0)
+        f.sphere(VERRE, x - (0.05 * ca + c * 0.3 * sa) * s, y - (0.05 * sa - c * 0.3 * ca) * s, z + 0.42 * s, 0.3 * s, sub=0, ex=0.7, ey=1.25, ez=0.25, rz=cap + c * 0.5)
+
+
+def abeilles(f):
+    p1, p2, miel = '#E9B93A', '#D6A02C', '#F2A62B'
+    hx, hy = -0.9, 0.9                                    # la ruche de paille tressée, sur sa table
+    f.boite(BOIS, hx, hy, 0.5, 3.4, 2.8, 0.14)
+    for sx in (-1.4, 1.4):
+        for sy in (-1.1, 1.1):
+            f.boite(BOIS_F, hx + sx, hy + sy, 0, 0.16, 0.16, 0.5)
+    rayons = (1.5, 1.58, 1.5, 1.3, 1.0, 0.6, 0.2)
+    for k in range(6):
+        f.cyl(p1 if k % 2 == 0 else p2, hx, hy, 0.64 + k * 0.52, rayons[k], 0.54, n=10, r2=rayons[k + 1], rz=k * 0.3)
+    f.sphere(p2, hx, hy, 3.8, 0.24, sub=0)
+    disque(f, '#3A2A1E', hx, hy - 1.5, 1.1, 0.36, 0.2, n=8)
+    f.boite(BOIS, hx, hy - 1.7, 0.66, 0.9, 0.5, 0.06)
+    gx, gy = 2.3, 1.5                                     # un cadre de cire : des alvéoles, certaines pleines de miel
+    f.boite(BOIS, gx, gy, 0, 2.3, 0.3, 0.2)
+    for s in (-1, 1):
+        f.boite(BOIS, gx + s * 1.05, gy, 0.2, 0.2, 0.3, 2.5)
+    f.boite(BOIS, gx, gy, 2.7, 2.3, 0.3, 0.18)
+    f.boite('#F6D98A', gx, gy + 0.02, 0.2, 1.9, 0.12, 2.5)
+    for j in range(4):
+        for i in range(3 if j % 2 == 0 else 2):
+            x = gx + (i - (1.0 if j % 2 == 0 else 0.5)) * 0.62
+            plein = (i + j) % 3 == 0
+            f.cyl(miel if plein else p2, x, gy - 0.1, 0.62 + j * 0.54 - 0.05, 0.33, 0.1, n=6, rx=pi / 2, vitre=plein)
+    for x, y, h, c in ((2.3, -1.7, 1.5, ROSE), (-2.7, -1.6, 1.1, VIOLET), (3.1, -0.6, 0.8, BLANC)):   # de grandes fleurs à butiner
+        f.tube(VERT, (x, y, 0), (x + 0.1, y, h), 0.07, n=4)
+        f.cyl(c, x + 0.1, y, h, 0.25, 0.2, n=6, r2=0.62)
+        f.sphere(JAUNE, x + 0.1, y, h + 0.22, 0.26, sub=0, ez=0.7)
+        f.sphere(VERT, x + 0.35, y, h * 0.4, 0.2, sub=0, ex=1.6, ez=0.3)
+    abeille(f, 2.42, -1.72, 2.12, cap=2.6, s=1.0)         # une butineuse posée sur la fleur
+    px, py = 0.3, -2.1                                    # le pot de miel et sa cuillère
+    f.cyl(miel, px, py, 0, 0.5, 0.75, n=8, r2=0.58, vitre=True)
+    f.cyl(BLANC, px, py, 0.75, 0.62, 0.12, n=8)
+    f.boite(BLANC, px, py - 0.52, 0.22, 0.5, 0.05, 0.3)
+    f.tube(BOIS, (px + 0.1, py, 0.85), (px + 0.5, py - 0.2, 1.6), 0.04, n=4)
+    f.sphere(BOIS, px + 0.52, py - 0.21, 1.66, 0.13, sub=0, ez=1.3)
+    v = Forme()                                           # trois abeilles tournent autour de la ruche
+    for k, (r, z) in enumerate(((2.3, 0.2), (2.55, 1.2), (1.9, 2.1))):
+        a = k * 2 * pi / 3 + 0.4
+        abeille(v, r * cos(a), r * sin(a), z, cap=a + pi / 2, s=1.0)
+    return [('tourne_abeilles', v, (hx, hy, 1.9), {'axe': 'y', 'vitesse': 0.9})]
+
+
 def rivage(a):
     """Distance du centre au rivage dans la direction a (radians). La page lit les mêmes nombres dans « plan »."""
     return RIVAGE[0] + RIVAGE[1] * sin(3 * a + 1) + RIVAGE[2] * sin(5 * a + 2.3)
@@ -1316,8 +2241,9 @@ RIVAGE = (54.0, 2.6, 1.8)
 
 # nom du lieu, angle sur l'île (degrés), distance au centre, rayon du terre-plein, modèle.
 # Trois anneaux : autour de la voie ferrée (distance 21 à 27), au milieu (30 à 35), et le bord de mer (cote(angle)).
-# Les quartiers se suivent autour de l'île : nombres de 205° à 350°, sciences de 350° à 85°, lettres de 85° à 140°,
-# musique de 140° à 170°, monde de 170° à 205°.
+# Les quartiers se suivent autour de l'île : nombres de 220° à 350°, sciences de 350° à 85°, lettres de 85° à 140°,
+# puis musique et monde se partagent le secteur de 140° à 220° : la musique à l'intérieur, de 140° à 170°
+# (kiosque, piano, portée), le monde au bord de mer (du globe, 151°, au château fort, 218°) et de 170° à 205°.
 LIEUX = [
     ('horloge', 270, 25, 3.6, horloge), ('marche', 250, 31, 4.8, marche), ('patisserie', 290, 31, 4.0, patisserie),
     ('gare', 235, 21.2, 4.6, gare), ('traineau', 215, 30, 4.2, traineau), ('flocons', 232, 33, 4.2, flocons),
@@ -1336,6 +2262,14 @@ LIEUX = [
     ('histoire', 176.5, cote(176.5), 4.2, histoire), ('emotions', 190, cote(190), 4.2, emotions), ('safari', 204, cote(204), 5.0, safari),
     ('echecs', 230.5, cote(230.5), 4.6, echecs), ('robot', 257, cote(257), 4.4, robot),
     ('engrenages', 270, cote(270), 4.2, engrenages), ('formes', 297, cote(297), 4.4, formes),
+    # les dix-sept lieux suivants (ferme, grammaire, france et abeilles attendent encore leur jeu)
+    ('route', 167.5, 33.5, 4.4, route), ('globe', 151.5, cote(151.5), 4.2, globe), ('france', 164, cote(164), 4.3, france),
+    ('calendrier', 200.5, 35, 4.4, calendrier), ('chateau', 217.5, cote(217.5), 4.8, chateau), ('solfege', 146.5, 38.5, 4.0, solfege),
+    ('lecture', 134, 33.5, 4.3, lecture), ('grammaire', 139, cote(139), 4.2, grammaire),
+    ('ferme', 47, 35.5, 4.3, ferme), ('abeilles', 82.5, 32, 4.2, abeilles), ('fusee', 77, cote(77), 4.3, fusee),
+    ('sante', 11.5, 37, 4.2, sante), ('matiere', 358, 40.5, 4.2, matiere),
+    ('tables', 244, cote(244), 4.2, tables), ('logique', 283, cote(283), 4.4, logique), ('monnaie', 308, 35.5, 4.4, monnaie),
+    ('pixel', 335, cote(335), 4.0, pixel),
 ]
 
 # Les emplacements libres : un terre-plein pavé, un panneau à la couleur du quartier, et rien d'autre.
@@ -1343,13 +2277,10 @@ LIEUX = [
 # rayon, modèle), ajouter le lieu dans jeux.js (« lieux » et le jeu), puis relancer modeliser_ile.py.
 # angle, distance au centre, rayon du terre-plein, quartier
 LIBRES = [
-    (47, 35.5, 4.0, 'sciences'), (77, cote(77), 4.0, 'sciences'), (139, cote(139), 4.0, 'lettres'), (134, 33.5, 4.0, 'lettres'),
-    (151.5, cote(151.5), 4.0, 'musique'), (167.5, 33.5, 4.0, 'musique'), (164, cote(164), 4.0, 'monde'),
-    (218, cote(218), 4.0, 'monde'), (244, cote(244), 4.0, 'nombres'), (283, cote(283), 4.0, 'nombres'),
-    (308, 35.5, 4.0, 'nombres'), (322, cote(322), 4.0, 'nombres'), (335, cote(335), 4.0, 'nombres'),
+    (353.5, 31.5, 4.0, 'sciences'), (116.5, 36.5, 4.0, 'lettres'), (322, cote(322), 4.0, 'nombres'), (339.5, 35.5, 4.0, 'nombres'),
 ]
 QUARTIERS = {'nombres': '#F28C38', 'sciences': '#3FA66B', 'lettres': '#4A90D9', 'musique': '#C65FB0', 'monde': '#E2574C'}
 
 # Le sol d'un terre-plein : pavé clair par défaut ; ici, les lieux qui en veulent un autre (None : l'herbe reste).
 SOLS = {'observatoire': None, 'foret': None, 'potager': None, 'dinos': '#F6E4A6', 'safari': '#E8CF86', 'volcan': '#6E5F5A',
-        'echecs': '#D9E6C3'}
+        'echecs': '#D9E6C3', 'chateau': None, 'logique': '#E9DFC2', 'ferme': '#E3D29B', 'abeilles': None}
