@@ -71,6 +71,15 @@ function verifierTour(brut, age) {
   L.forEach(function (m, i) {
     var pb = []; if (!A.PLAN[m.lieu]) pb.push('lieu inconnu sur le plan : ' + m.lieu);
     m.tours.forEach(function (t, j) { verifierTour(t, age).forEach(function (p) { pb.push('tour ' + (j + 1) + ' : ' + p); }); });
+    // les variantes tirées au sort d'une partie à l'autre : mêmes exigences, et la partie garde tous ses tours
+    var sauve = JSON.stringify(vus);
+    for (var r = 0; r < 150; r++) {
+      var P = D.partie(m);
+      if (P.length !== m.tours.length) pb.push('une partie perd des tours');
+      m.tours.forEach(function (t, j) { if ((t.t === 'ordre' || t.t === 'qcm') && P[j].t !== t.t) pb.push('une suite à ranger a changé de place'); });
+      P.forEach(function (t) { verifierTour(t, age).forEach(function (p) { if (pb.indexOf('variante : ' + p) < 0) pb.push('variante : ' + p); }); });
+    }
+    vus = JSON.parse(sauve);
     dit(!pb.length, (i + 1) + '. ' + m.titre + ' : ' + m.tours.length + ' tour' + (m.tours.length > 1 ? 's' : '') + ', ' + m.tours.map(function (t) { return t.t; }).filter(function (x, k, a) { return a.indexOf(x) === k; }).join(' + ') + (pb.length ? ' → ' + pb.join(' ; ') : ''));
   });
 });

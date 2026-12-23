@@ -168,6 +168,55 @@
     return null;
   }
 
+  /* ───────────── d'une partie à l'autre, ce n'est pas tout à fait la même mission ─────────────
+     Les savoirs restent les mêmes, l'habillage change : la femme ou l'homme du métier, les nombres des petits problèmes,
+     l'ordre des tours (sauf les suites à ranger et les questions qui les suivent, qui gardent leur place). */
+  function au(n) { return Math.floor(Math.random() * n); }
+  function entre(a, b) { return a + au(b - a + 1); }
+  function melange(l) { var a = l.slice(); for (var i = a.length - 1; i > 0; i--) { var j = au(i + 1), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function unAutre(spec) { return spec.split(':')[0] + ':' + (au(2) ? 'f' : 'm'); }
+  function variante(t) {
+    var c = {}, k, g;
+    for (k in t) c[k] = t[k];
+    if (t.t === 'outil' || t.t === 'lieu' || t.t === 'vocab') c.qui = unAutre(t.qui);
+    if (t.t === 'qui' && !t.bravo) { c.bon = unAutre(t.bon); c.autres = t.autres.map(unAutre); }
+    if (t.t === 'calcul' && t.gen) { g = t.gen(); for (k in g) c[k] = g[k]; }
+    return c;
+  }
+  function partie(m) {
+    var libres = [], places = [], tours = m.tours.slice();
+    m.tours.forEach(function (t, i) { if (t.t !== 'ordre' && t.t !== 'qcm') { libres.push(t); places.push(i); } });
+    libres = melange(libres); places.forEach(function (i, k) { tours[i] = libres[k]; });
+    return tours.map(variante);
+  }
+  var FOIS = ['', '', 'deux', 'trois', 'quatre', 'cinq', 'six'];
+  function repete(x, n, sep) { var l = []; for (var i = 0; i < n; i++) l.push(x); return l.join(sep); }
+  var GEN = {
+    plaques: function () {
+      var a = entre(2, 4), b = entre(4, 6), r = a * b;
+      return { texte: 'Louis range ses croissants sur ' + a + ' plaques. Il y a ' + b + ' croissants par plaque. Combien de croissants en tout ?', calc: a + '*' + b, rep: r,
+        aides: ['Il y a ' + a + ' plaques de ' + b + ' croissants : c’est ' + repete(b, a, ' + ') + '.', a === 2 ? 'Pars de ' + b + ' et avance encore de ' + b + '.' : b + ' + ' + b + ' = ' + 2 * b + '. Ajoute encore ' + b + (a === 4 ? ', deux fois.' : '.'),
+          repete(b, a, ' + ') + ' = ' + r + ', ou ' + a + ' × ' + b + ' = ' + r + '. Tape ' + r + '.'], bravo: a + ' × ' + b + ' = ' + r + ' croissants.' };
+    },
+    lettres: function () {
+      var n = entre(21, 28), u = n % 10, d = entre(u + 1, 9), r = n - d;
+      return { texte: 'Lola a ' + n + ' lettres dans sa sacoche. Elle en a déjà distribué ' + d + '. Combien de lettres lui reste-t-il ?', calc: n + '-' + d, rep: r,
+        aides: ['Les lettres distribuées ne sont plus dans la sacoche : on les enlève. C’est ' + n + ' − ' + d + '.', 'Enlève d’abord ' + u + ' : ' + n + ' − ' + u + ' = 20. Il reste encore ' + (d - u) + ' à enlever.',
+          n + ' − ' + u + ' = 20, puis 20 − ' + (d - u) + ' = ' + r + '. Tape ' + r + '.'], bravo: n + ' − ' + d + ' = ' + r + ' lettres.' };
+    },
+    oeufs: function () {
+      var m = entre(12, 18), c = 20 - m, s = entre(Math.max(c + 1, 5), 9), r = m + s;
+      return { texte: 'Sami ramasse ' + m + ' œufs le matin et ' + s + ' œufs le soir. Combien d’œufs a-t-il ramassés dans la journée ?', calc: m + '+' + s, rep: r,
+        aides: ['On réunit les œufs du matin et ceux du soir : c’est ' + m + ' + ' + s + '.', 'Ajoute d’abord ' + c + ' pour arriver à 20. Il reste encore ' + (s - c) + ' à ajouter.',
+          m + ' + ' + c + ' = 20, puis 20 + ' + (s - c) + ' = ' + r + '. Tape ' + r + '.'], bravo: m + ' + ' + s + ' = ' + r + ' œufs.' };
+    },
+    etageres: function () {
+      var a = entre(3, 6), r = a * 10, l = []; for (var i = 1; i <= a; i++) l.push(i * 10);
+      return { texte: 'Anna range ' + a + ' étagères. Sur chaque étagère, elle pose 10 livres. Combien de livres range-t-elle ?', calc: a + '*10', rep: r,
+        aides: [a + ' étagères de 10 livres : c’est ' + a + ' fois 10.', 'Compte de 10 en 10, ' + FOIS[a] + ' fois : 10, 20…', l.join(', ') + ' : ' + a + ' × 10 = ' + r + '. Tape ' + r + '.'], bravo: a + ' × 10 = ' + r + ' livres.' };
+    }
+  };
+
   /* ───────────── les étapes à remettre dans l'ordre ───────────── */
   var PAIN3 = { t: 'ordre', consigne: 'Du blé au pain : range les trois images dans l’ordre.', bravo: 'Le blé devient de la farine, et la farine devient du pain !', etapes: [
     { art: 'v:ble', mot: 'Le blé', car: 'Tout commence dans le champ : c’est là que pousse le blé.' },
@@ -265,13 +314,13 @@
         { mot: 'au moulin', bon: true }, { mot: 'à la boulangerie', aide: 'À la boulangerie, la farine arrive déjà prête, dans des sacs.' },
         { mot: 'dans le champ', aide: 'Dans le champ, on récolte les grains. On ne les écrase pas encore.' }, { mot: 'dans le four', aide: 'Le four sert à cuire le pain, tout à la fin.' }] }] },
     { id: 'calcul1', titre: 'Les comptes du jour', lieu: 'ferme', tours: [
-      { t: 'calcul', qui: 'boulanger:m', texte: 'Louis range ses croissants sur 3 plaques. Il y a 6 croissants par plaque. Combien de croissants en tout ?', calc: '3*6', rep: 18,
+      { t: 'calcul', gen: GEN.plaques, qui: 'boulanger:m', texte: 'Louis range ses croissants sur 3 plaques. Il y a 6 croissants par plaque. Combien de croissants en tout ?', calc: '3*6', rep: 18,
         aides: ['Il y a 3 plaques de 6 croissants : c’est 6 + 6 + 6.', '6 + 6 = 12. Ajoute encore 6.', '6 + 6 + 6 = 18, ou 3 × 6 = 18. Tape 18.'], bravo: '3 × 6 = 18 croissants.' },
-      { t: 'calcul', qui: 'facteur:f', texte: 'Lola a 24 lettres dans sa sacoche. Elle en a déjà distribué 9. Combien de lettres lui reste-t-il ?', calc: '24-9', rep: 15,
+      { t: 'calcul', gen: GEN.lettres, qui: 'facteur:f', texte: 'Lola a 24 lettres dans sa sacoche. Elle en a déjà distribué 9. Combien de lettres lui reste-t-il ?', calc: '24-9', rep: 15,
         aides: ['Les lettres distribuées ne sont plus dans la sacoche : on les enlève. C’est 24 − 9.', 'Enlève d’abord 4 : 24 − 4 = 20. Il reste encore 5 à enlever.', '24 − 4 = 20, puis 20 − 5 = 15. Tape 15.'], bravo: '24 − 9 = 15 lettres.' },
-      { t: 'calcul', qui: 'agriculteur:m', texte: 'Sami ramasse 12 œufs le matin et 9 œufs le soir. Combien d’œufs a-t-il ramassés dans la journée ?', calc: '12+9', rep: 21,
+      { t: 'calcul', gen: GEN.oeufs, qui: 'agriculteur:m', texte: 'Sami ramasse 12 œufs le matin et 9 œufs le soir. Combien d’œufs a-t-il ramassés dans la journée ?', calc: '12+9', rep: 21,
         aides: ['On réunit les œufs du matin et ceux du soir : c’est 12 + 9.', 'Ajoute d’abord 8 pour arriver à 20. Il reste encore 1 à ajouter.', '12 + 8 = 20, puis 20 + 1 = 21. Tape 21.'], bravo: '12 + 9 = 21 œufs.' },
-      { t: 'calcul', qui: 'bibliothecaire:f', texte: 'Anna range 5 étagères. Sur chaque étagère, elle pose 10 livres. Combien de livres range-t-elle ?', calc: '5*10', rep: 50,
+      { t: 'calcul', gen: GEN.etageres, qui: 'bibliothecaire:f', texte: 'Anna range 5 étagères. Sur chaque étagère, elle pose 10 livres. Combien de livres range-t-elle ?', calc: '5*10', rep: 50,
         aides: ['5 étagères de 10 livres : c’est 5 fois 10.', 'Compte de 10 en 10, cinq fois : 10, 20, 30…', '10, 20, 30, 40, 50 : 5 × 10 = 50. Tape 50.'], bravo: '5 × 10 = 50 livres.' }] },
     { id: 'lettre', titre: 'Le voyage d’une lettre', lieu: 'poste', tours: [
       LETTRE,
@@ -334,6 +383,6 @@
   var PASSANTS = [['boulanger', 'f', 130, 656], ['pompier', 'm', 440, 656], ['macon', 'f', 700, 656], ['veterinaire', 'm', 1000, 656], ['facteur', 'f', 600, 262, 0.34], ['bibliothecaire', 'm', 404, 262, 0.34], ['pilote', 'f', 968, 262, 0.34]];
   var HEROS = [['pompier', 'f'], ['boulanger', 'm'], ['macon', 'f'], ['facteur', 'm']];
 
-  var api = { METIERS: METIERS, GENS: GENS, OUTILS: OUTILS, LIEUX: LIEUX, HABITS: HABITS, 4: QUATRE, 7: SEPT, tour: tour, qui: qui, PASSANTS: PASSANTS, HEROS: HEROS };
+  var api = { METIERS: METIERS, GENS: GENS, OUTILS: OUTILS, LIEUX: LIEUX, HABITS: HABITS, 4: QUATRE, 7: SEPT, tour: tour, qui: qui, variante: variante, partie: partie, PASSANTS: PASSANTS, HEROS: HEROS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.Donnees = api;
 })(this);
