@@ -65,6 +65,17 @@
   function plusTard(f, ms) { var t = setTimeout(function () { minuteries = minuteries.filter(function (x) { return x !== t; }); f(); }, ms); minuteries.push(t); return t; }
   function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; images.forEach(cancelAnimationFrame); images = []; taire(); }
 
+  // ---------- doigts pressés ----------
+  // Un double toucher ne doit pas répondre à la question qui vient d'arriver, ni ouvrir ce qui apparaît sous le doigt :
+  // après chaque changement d'écran ou de question, les touchers sont ignorés un court instant.
+  var gel = 0;
+  function maintenant() { return window.performance && performance.now ? performance.now() : Date.now(); }
+  function geler(ms) { gel = Math.max(gel, maintenant() + ms); }
+  document.addEventListener('click', function (e) { if (maintenant() < gel) { e.stopPropagation(); e.preventDefault(); } }, true);
+  // deux doigts sur l'écran : ni zoom ni pincement (la page resterait agrandie, et l'enfant coincé)
+  document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+  ['gesturestart', 'gesturechange'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
+
   // =====================================================================
   //  La carte
   // =====================================================================
@@ -169,7 +180,7 @@
   var svg = $('carte');
 
   function ecran(nom) {
-    document.body.dataset.ecran = nom;
+    document.body.dataset.ecran = nom; geler(350);
     ['accueil', 'carnet', 'jeu'].forEach(function (s) { $(s).hidden = s !== nom; });
     $('bravo').hidden = true;
     $('versCarnet').hidden = nom !== 'jeu'; $('progres').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu' || !(window.speechSynthesis && window.SpeechSynthesisUtterance);
@@ -316,7 +327,7 @@
     var m = etat.m;
     if (!etat.file.length) return gagner();
     var q = etat.file.shift();
-    etat.q = q; etat.phase = 'quiz'; etat.touche = null;
+    etat.q = q; etat.phase = 'quiz'; etat.touche = null; geler(350);
     poserCarte(q); nettoyer(); svg.classList.remove('observe'); poserVilles(q);
     panneau({ consigne: q.t, montre: q.montre || (etat.age === '4' && !m.sansCarte ? (q.fleuve ? 'bateau' : m.icone) : null), legende: q.legende, choix: q.choix, melange: m.melange, croix: q.croix, intro: etat.premiere && !m.observe && etat.age === '7' ? m.intro : '' });
     if (q.fleuve) { var f = svg.querySelector('[data-id="fleuve:' + q.fleuve + '"]'); if (f) f.classList.add('brille'); var p = G.surLigne(G.index['fleuve:' + q.fleuve].pts, 0.03); jeton('bateau', p[0], p[1] - 10, 0.5, 'barque'); }
@@ -330,6 +341,7 @@
   function repondre(id, x, y, bouton) {
     var q = etat.q;
     if (!q || (etat.phase !== 'quiz' && etat.phase !== 'aide')) return;
+    geler(300);
     if (id === q.bon) {
       var premier = etat.phase === 'quiz';
       etat.phase = 'anim';
@@ -448,7 +460,7 @@
       : 'Étape ' + (i + 1) + ' réussie : ' + m.titre + '.';
     var p = $('paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
     $('bravoSuite').hidden = derniere; $('bravoJeux').hidden = !derniere;
-    $('bravo').hidden = false; document.body.dataset.ecran = 'bravo';
+    $('bravo').hidden = false; document.body.dataset.ecran = 'bravo'; geler(600);
     son.bravo();
     if (etat.age === '4') dire(tout && derniere ? 'Bravo ! Tu as fini le tour de France !' : 'Bravo ! Tu as gagné un tampon !');
     (derniere ? $('bravoCarnet') : $('bravoSuite')).focus({ preventScroll: true });

@@ -5,9 +5,9 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { height: 100%; }
+html, body { height: 100%; touch-action: pan-x pan-y; }      /* ni zoom au double toucher, ni pincement */
 body { margin: 0; overflow: hidden; color: var(--encre); font-family: "Baloo 2", system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
-  user-select: none; -webkit-user-select: none; touch-action: manipulation; display: flex; flex-direction: column;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; display: flex; flex-direction: column;
   background: #f3dfb8 repeating-linear-gradient(90deg, rgba(143, 95, 44, .07) 0 3px, transparent 3px 46px, rgba(143, 95, 44, .05) 46px 48px, transparent 48px 110px); }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 a { color: inherit; }
@@ -41,7 +41,7 @@ h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
 .cadre { --ratio: 1.096; width: min(100cqw, 100cqh * var(--ratio)); aspect-ratio: var(--ratio); background: var(--mer); border: 7px solid #fff; border-radius: 22px; overflow: hidden;
   box-shadow: 0 0 0 3px var(--encre), 0 9px 0 var(--bois2), 0 18px 30px rgba(43, 37, 64, .28); }
 .cadre svg { display: block; width: 100%; height: 100%; font-family: inherit; }
-#carte { cursor: pointer; touch-action: manipulation; }
+#carte { cursor: pointer; touch-action: none; }
 .mer { fill: var(--mer); }
 .houle { pointer-events: none; }
 .pay { fill: #f1e6cd; stroke: #c9b78f; stroke-width: 2; stroke-linejoin: round; }
