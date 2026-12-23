@@ -106,10 +106,8 @@ def oiseau():
         p.dur.tube([(0.03, s * 0.065, 0.24), (0.04, s * 0.065, 0.02)], [0.026, 0.018], '#5a5a66', seg=6)   # les pattes
         for a in (-0.5, 0, 0.5):
             p.dur.tube([(0.04, s * 0.065, 0.02), (0.04 + 0.085 * math.cos(a), s * 0.065 + 0.085 * math.sin(a), 0.012)], [0.016, 0.008], '#4a4a55', seg=5)
-    for k, (dy, col) in enumerate([(0, '#1c64b0'), (-0.035, '#e0483a'), (0.035, '#e0483a')]):  # la queue : trois longues plumes
-        pl = [(-0.1, dy, 0.27), (-0.3, dy * 1.7, 0.12 + 0.012 * (k == 0)), (-0.52, dy * 2.4, 0.03 + 0.012 * (k == 0))]; w = [0.035, 0.045, 0.012]
-        for i in range(2):
-            p.dur.plaque([(pl[i][0], pl[i][1] - w[i], pl[i][2]), (pl[i][0], pl[i][1] + w[i], pl[i][2]), (pl[i + 1][0], pl[i + 1][1] + w[i + 1], pl[i + 1][2]), (pl[i + 1][0], pl[i + 1][1] - w[i + 1], pl[i + 1][2])], col)
+    for k, (dy, col) in enumerate([(0, '#1c64b0'), (-0.04, '#e0483a'), (0.04, '#e0483a')]):    # la queue : trois longues plumes épaisses
+        p.dur.boule((-0.29, dy * 1.6, 0.155 + 0.015 * (k == 0)), (0.25 - 0.03 * (k > 0), 0.036, 0.016), col, seg=10, ann=6, rot=rot_y(0.54))
     # le bec crochu : la mandibule du haut, grande et courbe, celle du bas, petite
     p.dur.tube([(0.2, 0, 0.67), (0.28, 0, 0.665), (0.33, 0, 0.62), (0.335, 0, 0.56)], [0.06, 0.052, 0.036, 0.006], '#2c2a30', seg=8)
     p.dur.tube([(0.2, 0, 0.6), (0.26, 0, 0.575), (0.3, 0, 0.56)], [0.036, 0.028, 0.006], '#3a383f', seg=7)
@@ -316,7 +314,7 @@ def plaques():
             for (x, y) in bord:
                 onde = 0.0 if k < 2 or k == len(niveaux) - 1 else 0.035 * float(bruit((x + y) * 1.1, z * 3.0, graine + 20)) + 0.012 * math.sin((x - y) * 4 + z * 20)
                 grain = 1 + 0.08 * float(bruit((x + y) * 9, z * 30, graine + 30))
-                S.append((x, y, haut(x, y) + z if k < 3 else z + onde)); C.append(tuple(np.array(rvb(col)) * grain))
+                S.append((x, y, haut(x, y) + z if k < 3 else z + onde)); C.append(tuple(np.minimum(1.0, np.array(rvb(col)) * grain * (1.0 if k < 2 else 1.45))))
         for k in range(len(niveaux) - 1):
             for i in range(nb):
                 a = n0 + k * nb + i; b = n0 + k * nb + (i + 1) % nb
@@ -329,11 +327,13 @@ def plaques():
     f.tube([(0, 0, 0), (0, 0, 0.32)], [0.3, 0.3], '#f6e7c8', seg=4)
     f.tube([(0, 0, 0.3), (0, 0, 0.36), (0, 0, 0.62)], [0.41, 0.38, 0.02], '#d9533a', seg=4, bout=False)
     f.tube([(0.12, 0.08, 0.4), (0.12, 0.08, 0.62)], [0.045, 0.045], '#b9a08a', seg=4)
-    k = 0.2135
-    f.plaque([(k, -0.05, 0.0), (k, 0.05, 0.0), (k, 0.05, 0.2), (k, -0.05, 0.2)], '#7a5230')
-    for sy in (-1, 1):
-        f.plaque([(k, sy * 0.1, 0.13), (k, sy * 0.18, 0.13), (k, sy * 0.18, 0.23), (k, sy * 0.1, 0.23)], '#8fd0f0')
-        f.plaque([(-0.06, sy * k, 0.12), (0.06, sy * k, 0.12), (0.06, sy * k, 0.23), (-0.06, sy * k, 0.23)], '#8fd0f0')
+    # les murs sont à 45° des axes (les coins du tube sont sur les axes) : porte et fenêtres se posent dans ce repère
+    def pan(face, u0, u1, z0, z1, col):
+        a = math.pi / 4 + face * math.pi / 2; n = (math.cos(a), math.sin(a)); t = (-n[1], n[0]); k = 0.3 * math.cos(math.pi / 4) + 0.004
+        f.plaque([(n[0] * k + t[0] * u, n[1] * k + t[1] * u, z) for (u, z) in ((u0, z0), (u1, z0), (u1, z1), (u0, z1))], col)
+    pan(0, -0.05, 0.05, 0.0, 0.2, '#7a5230')
+    for face, us in ((0, (-0.17, -0.09)), (0, (0.09, 0.17)), (1, (-0.06, 0.06)), (3, (-0.06, 0.06)), (2, (-0.14, -0.04)), (2, (0.04, 0.14))):
+        pan(face, us[0], us[1], 0.12, 0.23, '#8fd0f0')
     f.objet('maison', doux=False)
     # un arbre : tronc et trois étages de feuillage
     f = Formes()
