@@ -87,6 +87,8 @@ window.ILE_DES_JEUX = {
      texte: "Lire la musique : aigu ou grave, les notes sur la portée, les durées, jouer une mélodie."},
     {dossier: 'jeu-3d-globe', titre: "Le globe des explorateurs", quartier: 'monde', lieu: 'globe',
      texte: "Un globe en 3D à faire tourner : continents, océans, pays, jour et nuit, saisons."},
+    {dossier: 'jeu-lecture', titre: "La fabrique des syllabes", quartier: 'lettres', lieu: 'lecture',
+     texte: "Apprendre à lire : les lettres et leurs sons, les syllabes, les sons ou, on, an, ch, puis des phrases."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
