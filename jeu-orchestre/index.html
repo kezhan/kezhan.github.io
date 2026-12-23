@@ -950,7 +950,7 @@ scene.addEventListener('pointerdown', e => { if (G && G.id === 'concert' && !e.t
  * ==================================================================================================== */
 const AT = { on: false, step: 0, next: 0, id: 0, paint: null, cells: [] };
 // lignes du haut (aigu) vers le bas (grave) ; -1 est la ligne des grelots. À 4 ans : cinq notes qui sonnent toujours bien ensemble.
-function atCfg(sg) { const cols = sg ? sg.g[0].length : (S.age === 4 || innerWidth < 620 ? 8 : 16); return { cols, rows: S.age === 4 ? [7, 5, 4, 2, 1, 0, -1] : [7, 6, 5, 4, 3, 2, 1, 0, -1], pas: cols === 8 ? [460, 320, 230] : [300, 215, 160] }; }
+function atCfg(sg) { const cols = sg ? sg.g[0].length : (S.age === 4 || innerWidth < 1000 ? 8 : 16); return { cols, rows: S.age === 4 ? [7, 5, 4, 2, 1, 0, -1] : [7, 6, 5, 4, 3, 2, 1, 0, -1], pas: cols === 8 ? [460, 320, 230] : [300, 215, 160] }; }
 function chanson() { const a = S.age, k = S.slot[a]; let sg = S.songs[a][k]; const rows = atCfg().rows.length;
   if (!sg || !Array.isArray(sg.g) || sg.g.length !== rows) { const c = atCfg().cols; sg = S.songs[a][k] = { g: Array.from({ length: rows }, () => '0'.repeat(c)), tempo: 1, timbre: 'cloche' }; }
   return sg; }
