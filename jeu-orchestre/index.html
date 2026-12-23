@@ -176,8 +176,10 @@ body[data-age="4"] .prompt { padding: 6px; }
 .elf { position: relative; flex: none; width: calc(var(--u) * min(var(--ew), var(--ewmax, 99))); padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; }
 .elf-clip { display: block; width: 100%; overflow: hidden; padding-top: calc(var(--u) * 3); margin-bottom: -1px; }
 .elf-svg { display: block; width: 100%; height: auto; overflow: visible; transition: transform .45s cubic-bezier(.3, 1.3, .5, 1); }
-.e-all { animation: dandine 2.6s ease-in-out infinite; animation-delay: calc(var(--h, 0) * -.33s); transform-origin: 50% 100%; transform-box: fill-box; }
+.picto .e-all { animation: dandine 2.6s ease-in-out infinite; animation-delay: calc(var(--h, 0) * -.33s); transform-origin: 50% 100%; transform-box: fill-box; }
 @keyframes dandine { 50% { transform: rotate(1.6deg) translateY(-1.2%); } }
+.elf-svg { animation: berce 2.6s ease-in-out infinite; animation-delay: calc(var(--h, 0) * -.33s); } /* le même dandinement, porté par le dessin entier : le lutin n'est plus repeint à chaque image */
+@keyframes berce { 50% { rotate: 1.6deg; translate: 1.7% -1.2%; } }
 .e-eye { animation: cligne 4.4s infinite; animation-delay: calc(var(--h, 0) * -.7s); transform-origin: center; transform-box: fill-box; }
 @keyframes cligne { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
 .e-bell { transform-origin: 50% 0; transform-box: fill-box; }
