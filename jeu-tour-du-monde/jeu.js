@@ -706,7 +706,7 @@
     $('#progres').innerHTML = Array.from({ length: voyage().length + 1 }, () => '<li></li>').join('');
     majAlbum();
     poserQuestion(true);
-    requestAnimationFrame(() => { mesurer(); vue.zoom = 1; tourner(etat.pos.lat * 0.8, etat.pos.lon, etat.q && etat.q.type === 'pays' ? 1.5 : 1, 900).then(() => { if (etat.faits === 0) $('#geste').hidden = false; }); });
+    requestAnimationFrame(() => { mesurer(); vue.zoom = 1; tourner(etat.pos.lat * 0.8, etat.pos.lon, etat.q && etat.q.type === 'pays' ? 1.5 : 1, 900).then(() => { if (etat.faits === 0 && ecran === 'jeu') $('#geste').hidden = false; }); });
   }
   function ajouterPastille(dessin, lat, lon, fond, nom, action, vu) {
     const b = document.createElement('button');
