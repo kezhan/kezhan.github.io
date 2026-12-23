@@ -190,15 +190,17 @@
   function mesure() {
     var r = page.getBoundingClientRect(), d = Math.min(2.5, window.devicePixelRatio || 1), phase = T.phase, cur = estCur();
     G.W = r.width; G.H = r.height; G.m = G.W < 560 ? 26 : G.W < 900 ? 46 : 70;
-    var haut = cur ? Math.min(-300, F.haut) - 50 : F.genre === 'geste' ? -345 : Math.min(-300, F.haut) - 55, bas = cur ? Math.max(200, F.bas) + 50 : Math.max(0, F.bas) + 55, rH = bas - haut;
-    var marge = 44, dispo = G.W - G.m - 16, l = Math.max(F.l, 60), kmax = cur ? (F.txt.length > 2 ? 0.7 : 1.15) : 1.5;
+    // la réglure grandit selon ce qu'on écrit : la hauteur utile est celle de la lettre elle-même (un e : un interligne ; un f : cinq)
+    var haut = cur ? Math.min(-100, F.haut) - 48 : F.genre === 'geste' ? -345 : Math.min(-300, F.haut) - 55, bas = cur ? Math.max(0, F.bas) + 48 : Math.max(0, F.bas) + 55, rH = bas - haut;
+    var marge = 44, dispo = G.W - G.m - 16, l = Math.max(F.l, 60), kmax = cur ? (/ /.test(F.txt) ? 0.7 : F.txt.length > 2 ? 1.3 : 1.5) : 1.5;
     G.deux = phase === 'cote'; G.empile = false; G.sep = 0;
     if (F.etroit) { marge = 10; kmax = 2; }
     var kSeul = Math.min((dispo - 2 * marge) / l, G.H / rH, kmax);
     if (!G.deux) { G.k = kSeul; }
     else {
       var kCote = Math.min((dispo - 3 * marge) / (2 * l), G.H / rH, kmax);
-      var sep = cur ? (G.H / (rH + 800) >= 0.36 ? 800 : 400) : 400, kPile = Math.min((dispo - 2 * marge) / l, G.H / (rH + sep), kmax);
+      var sep = Math.max(400, Math.ceil((F.bas - Math.min(F.haut, cur ? -100 : -300) + 50) / 400) * 400),   // la ligne du dessous : 4 interlignes plus bas, 8 si le modèle a boucles et jambages
+          kPile = Math.min((dispo - 2 * marge) / l, G.H / (rH + sep), kmax);
       if (kCote >= (cur && F.txt.length > 2 ? 0.97 : 0.8) * kPile) { G.k = kCote; } else { G.k = kPile; G.empile = true; G.sep = sep; }
     }
     var k = G.k, lpx = l * k, base;

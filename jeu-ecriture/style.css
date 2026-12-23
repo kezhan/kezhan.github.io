@@ -208,3 +208,4 @@ figcaption { display: flex; justify-content: space-between; align-items: center;
   *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; }
   #depart .halo { animation: none; }
 }
+body[data-ecran="fin"] { overflow-x: hidden; }
