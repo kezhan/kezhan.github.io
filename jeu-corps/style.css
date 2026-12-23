@@ -109,11 +109,12 @@ h1 .b { color: var(--corail); text-shadow: 0 .05em 0 var(--corail-f), 0 .11em 0 
 .bulle { animation: pop .4s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
 .bulle rect { fill: var(--encre); } #scene .bulle text { fill: #fff; font-size: 22px; font-weight: 800; }
 @keyframes pop { from { transform: scale(0); } }
-.main-aide { pointer-events: none; transition: transform 1.2s ease-in-out; filter: drop-shadow(0 4px 3px rgba(59, 42, 79, .3)); }
+.main-aide { pointer-events: none; transition: transform 1.2s ease-in-out; }
 
 /* les pièces à glisser */
 .piece { cursor: grab; transition: transform .45s cubic-bezier(.3, 1.35, .5, 1); }
-.piece.tenue { cursor: grabbing; transition: none; filter: drop-shadow(0 10px 6px rgba(59, 42, 79, .25)); }
+/* fluidité : pas d'ombre floue sur ce que le doigt déplace (elle serait recalculée à chaque image) ; une ombre nette suffit */
+.piece.tenue { cursor: grabbing; transition: none; filter: drop-shadow(0 9px 0 rgba(59, 42, 79, .16)); }
 .piece .prise { fill: transparent; stroke: none; }
 .piece.sel .prise { fill: rgba(25, 182, 164, .16); stroke: var(--menthe); stroke-width: 4; stroke-dasharray: 10 8; vector-effect: non-scaling-stroke; }
 .piece.posee { cursor: default; pointer-events: none; }
@@ -162,7 +163,7 @@ h1 .b { color: var(--corail); text-shadow: 0 .05em 0 var(--corail-f), 0 .11em 0 
 
 /* frotter */
 .tache { transition: opacity .2s; pointer-events: none; }
-#eponge { pointer-events: none; transition: transform .08s linear; filter: drop-shadow(0 6px 4px rgba(59, 42, 79, .22)); }
+#eponge { pointer-events: none; transition: transform .08s linear; }
 .savon { fill: rgba(255, 255, 255, .85); stroke: #9ad0ff; stroke-width: 3; pointer-events: none; animation: savon 1.3s ease-out forwards; transform-box: fill-box; transform-origin: center; }
 @keyframes savon { from { transform: scale(.3); } 60% { opacity: 1; } to { transform: translateY(-46px) scale(1.2); opacity: 0; } }
 [data-type="frotte"] { cursor: grab; }
@@ -178,7 +179,7 @@ h1 .b { color: var(--corail); text-shadow: 0 .05em 0 var(--corail-f), 0 .11em 0 
 .fiche .nomf { font-size: 25px; font-weight: 800; } .fiche .role { font-size: 18.5px; font-weight: 500; }
 .fiche.vue { opacity: 1; } .fiche.vue circle { fill: var(--menthe); }
 .fiche.ici rect { stroke: var(--soleil); } .fiche.ici circle { fill: var(--corail); }
-#bouchee { cursor: grab; filter: drop-shadow(0 3px 2px rgba(59, 42, 79, .35)); }
+#bouchee { cursor: grab; }
 #bouchee .b { transition: transform .4s; } #bouchee .b circle { stroke: #fff; stroke-width: 3; transition: fill .6s; }
 #bouchee.brasse .anim { animation: brasse 1.5s ease-in-out; }
 @keyframes brasse { 20% { transform: translate(14px, -8px) rotate(120deg); } 45% { transform: translate(-8px, 10px) rotate(240deg); } 70% { transform: translate(12px, 8px) rotate(380deg); } }
