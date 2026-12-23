@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les bâtisseurs de ponts</title>
+<meta name="description" content="Un jeu d’équilibre et de construction pour les 4 et 7 ans : planches, blocs, balançoires, poutres et triangles pour faire traverser la rivière aux animaux.">
+<meta name="theme-color" content="#bfe9e4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="titre">
+
+<canvas id="scene" aria-label="La rivière, ses deux berges et le chantier du pont"></canvas>
+
+<header id="barre">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux">← Jeux</a>
+  <button type="button" id="maison" aria-label="Voir tous les chantiers" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 14h4v4H4zM10 14h4v4h-4zM16 14h4v4h-4z"/></svg>
+  </button>
+  <div id="consigne" aria-live="polite" hidden><b id="titre"></b><span id="texte"></span></div>
+  <span id="num" hidden></span>
+  <button type="button" id="redire" aria-label="Écouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z" fill="none"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" fill="none" stroke-width="2.6"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</header>
+
+<main>
+  <section id="accueil" class="panneau">
+    <p class="ruban">Chantier de la rivière</p>
+    <h1>Les bâtisseurs <span>de ponts</span></h1>
+    <p class="histoire">Les animaux veulent traverser la rivière. Aide-les à construire des ponts qui tiennent !</p>
+    <div class="ages">
+      <button type="button" class="age" data-age="4"><canvas width="220" height="150" data-portrait="4"></canvas><b>4 ans</b><span>Planches, blocs et balançoires</span></button>
+      <button type="button" class="age" data-age="7"><canvas width="220" height="150" data-portrait="7"></canvas><b>7 ans</b><span>Poutres, triangles et balances</span></button>
+    </div>
+  </section>
+
+  <section id="carte" class="panneau" hidden>
+    <h2>Les chantiers</h2>
+    <ol id="pierres"></ol>
+    <div class="choix"><button type="button" id="libre"><span class="pic">★</span> <span>Chantier libre</span></button><button type="button" id="changer">Changer d’âge</button></div>
+  </section>
+
+  <section id="bravo" class="carton" hidden>
+    <div class="etoiles" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2 id="bravoTitre">Bravo !</h2>
+    <p id="bravoTexte"></p>
+    <div class="choix">
+      <button type="button" id="refaire" aria-label="Refaire ce chantier"><span class="pic">↺</span><span class="mot">Refaire</span></button>
+      <button type="button" id="suivant" class="grand" aria-label="Chantier suivant"><span class="mot">Suivant</span><span class="pic">➜</span></button>
+    </div>
+  </section>
+
+  <section id="final" class="panneau" hidden>
+    <p class="ruban">Inauguration</p>
+    <h2>Tous les ponts sont construits !</h2>
+    <p class="histoire" id="finalTexte">Les animaux traversent la rivière grâce à toi.</p>
+    <a id="paquet" hidden><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><span>Tu as gagné un paquet de Cartes des sciences !<b>Ouvrir mon paquet</b></span></a>
+    <div class="choix">
+      <button type="button" id="finLibre"><span class="pic">★</span> Chantier libre</button>
+      <button type="button" id="finCarte">Rejouer</button>
+      <a href="../jeux/">Retour aux jeux</a>
+    </div>
+  </section>
+</main>
+
+<div id="actions">
+  <button type="button" id="indice" hidden aria-label="Un indice"><span class="pic">?</span><span class="mot">Indice</span></button>
+  <button type="button" id="effacer" hidden aria-label="Tout enlever"><span class="pic">↺</span><span class="mot">Tout enlever</span></button>
+  <button type="button" id="tester" hidden aria-label="Tester"><span class="pic">▶</span><span class="mot">Tester</span></button>
+</div>
+<p id="tourne" aria-hidden="true">Tourne ton écran pour mieux voir le chantier</p>
+
+<script src="../cartes/paquet.js"></script>
+<script src="physique.js"></script>
+<script src="chantiers.js"></script>
+<script src="dessin.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
