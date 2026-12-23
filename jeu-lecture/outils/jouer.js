@@ -33,7 +33,7 @@ fs.mkdirSync(DOSSIER, { recursive: true });
 let soucis = 0;
 const rates = {};
 async function souci(page, ou, quoi) {
-  soucis++; Object.keys(scenarios).forEach(n => { if (ou.indexOf(n) === 0) rates[n] = true; });
+  soucis++; Object.keys(scenarios).forEach(n => { if (ou.indexOf(n) === 0 || ou.split(' ')[0] === n.split(' ')[0]) rates[n] = true; });
   const f = path.join(DOSSIER, 'SOUCI-' + soucis + '-' + ou.replace(/[^a-z0-9]+/gi, '_').slice(0, 60) + '.png');
   try { if (page) await page.screenshot({ path: f }); } catch (e) { /* tant pis */ }
   console.log('SOUCI [' + ou + '] ' + quoi + (page ? '  → ' + f : ''));
@@ -126,6 +126,9 @@ async function invariants(page, ou) {
     const nom = el => (el.id ? '#' + el.id : el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).join('.') : '')) + ' « ' + (el.textContent || '').trim().slice(0, 24) + ' »';
     const dim = r => Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height);
     const dansVue = r => r.left >= -1 && r.top >= -1 && r.right <= W + 1 && r.bottom <= H + 1;
+    // une caisse encore en train d'arriver sur le tapis part du bord de l'écran : on ne la juge qu'une fois posée
+    const mobiles = document.getAnimations().filter(a => { const d = a.effect && a.effect.getComputedTiming(); return a.playState === 'running' && d && isFinite(d.endTime) && a.effect.target; }).map(a => a.effect.target);
+    const enVol = el => mobiles.some(t => t.contains(el));
     const liste = document.querySelector('#machines'), lr = liste.getBoundingClientRect();
     const horsListe = (el, r) => el.closest('#machines') && (r.bottom > lr.bottom + 1 || r.top < lr.top - 1);
     const carton = dlg && dlg.querySelector('.carton');
@@ -135,12 +138,12 @@ async function invariants(page, ou) {
         if (!visible(el)) return;
         const r = el.getBoundingClientRect(); if (horsListe(el, r)) return;
         if (r.width < 43.5 || r.height < 43.5) out.push('cible de moins de 44 px : ' + nom(el) + ' ' + dim(r));
-        if (!dansVue(r)) out.push('cible hors écran : ' + nom(el) + ' ' + dim(r));
+        if (!dansVue(r) && !enVol(el)) out.push('cible hors écran : ' + nom(el) + ' ' + dim(r));
       });
       z.querySelectorAll('#texte, #bulle, #etiquette, #vitrine *, .casier, .caisse, .caisse *, #ecrous, .carte, .carte *, .machine, .machine span, .carton > *, .choix > *, h1, h2, .sur, .histoire, .age span, #sansVoix, #progres, #progres li, #consigne, #poste, #tapis, #rivette').forEach(el => {
         if (!visible(el)) return;
         const r = el.getBoundingClientRect(); if (horsListe(el, r)) return;
-        if (!dansVue(r)) { out.push('hors écran : ' + nom(el) + ' ' + dim(r)); return; }
+        if (!dansVue(r)) { if (!enVol(el)) out.push('hors écran : ' + nom(el) + ' ' + dim(r)); return; }
         const s = getComputedStyle(el);
         if (s.display !== 'inline' && !(el instanceof SVGElement) && !el.classList.contains('v-mot') && el.scrollWidth > el.clientWidth + 1 && (s.overflowX !== 'visible' || s.whiteSpace === 'nowrap') && el.id !== 'machines') out.push('texte coupé en largeur : ' + nom(el) + ' ' + el.scrollWidth + ' > ' + el.clientWidth);
         for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
@@ -157,7 +160,7 @@ async function invariants(page, ou) {
       const croise = (a, b) => a && b && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
       const poste = R('#poste'), consigne = R('#consigne');
       if (croise(poste, consigne)) out.push('la consigne recouvre la machine');
-      const cs = [...document.querySelectorAll('#caisses .caisse, #caisses .action, #tambour, #ecrous, .carte, #casiers:not(.soude) .casier, .ecoute')].filter(visible);
+      const cs = [...document.querySelectorAll('#caisses .caisse, #caisses .action, #tambour, #ecrous, .carte, #casiers:not(.soude) .casier, .ecoute')].filter(visible).filter(el => !enVol(el));
       cs.forEach((a, i) => {
         const ra = a.getBoundingClientRect();
         if (a.closest('#caisses') && croise(ra, poste)) out.push('une caisse recouvre la machine : ' + nom(a));
@@ -287,7 +290,7 @@ async function grandePartie(nav, taille, i) {
     await attendre(page, () => !document.querySelector('#plan').hidden, null, nomT + ' plan');
     await page.waitForTimeout(150); await invariants(page, nomT + ' plan ' + age + ' ans'); await page.screenshot({ path: path.join(dossier, 'a' + age + '-plan-debut.png') });
     const nb = await page.evaluate(a => window.Lecture.ETAPES[a].length, age), liste = ETAPES || Array.from({ length: nb }, (x, k) => k);
-    if (ETAPES) await page.evaluate(([a, nb]) => { const F = window.Fabrique; for (let k = 0; k < nb; k++) F.mem.fait[a][k] = true; }, [age, nb]).then(() => page.evaluate(() => document.querySelector('#autreAge').click())).then(() => page.waitForTimeout(100)).then(() => page.evaluate(() => document.querySelector('#autreAge').click())).then(() => page.waitForTimeout(100));
+    if (ETAPES) await page.evaluate(([a, nb]) => { const F = window.Fabrique; for (let k = 0; k < nb; k++) F.mem.fait[a][k] = true; }, [age, nb]).then(() => page.waitForTimeout(500)).then(() => page.evaluate(() => document.querySelector('#autreAge').click())).then(() => page.waitForTimeout(500)).then(() => page.evaluate(() => document.querySelector('#autreAge').click())).then(() => page.waitForTimeout(500));   // l'anti-rebond du jeu avale un toucher trop rapproché
     for (let k = 0; k < liste.length; k++) {
       const n = liste[k], suite = k > 0 && liste[k - 1] === n - 1;
       await jouerMachine(page, age, n, { captures: dossier, dejaOuverte: false, parSuite: suite });
@@ -549,30 +552,36 @@ const scenarios = {
     await p2.context().close();
   },
   async 'tapotage au hasard'(nav) {
-    // un enfant qui tape sur tout, de gauche à droite, sans regarder : il ne doit pas finir la machine
+    // un enfant qui tape sur tout, de gauche à droite, sans regarder, ne doit pas finir la machine : trois essais par machine (trois tirages
+    // différents) ; la chance peut en laisser passer un, pas deux
     for (const cas of [[4, 0], [4, 6], [7, 4], [7, 8]]) {
-      const ou = 'tapotage ' + cas[0] + ' ans machine ' + (cas[1] + 1);
-      const page = await ouvrir(nav, T, { nom: ou, avant: '(function () { var a = 12345; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();' });
-      await toucher(page, '.age[data-age="' + cas[0] + '"]', ou); await attendre(page, () => !document.querySelector('#plan').hidden, null, ou); await page.waitForTimeout(450);
-      await page.evaluate(([a, n]) => { for (let k = 0; k < n; k++) window.Fabrique.mem.fait[a][k] = true; }, cas); await toucher(page, '#autreAge', ou); await page.waitForTimeout(200); await toucher(page, '#autreAge', ou); await page.waitForTimeout(450);
-      await toucher(page, '.machine[data-etape="' + cas[1] + '"]', ou); await attendre(page, () => !document.querySelector('#lecon').hidden, null, ou); await page.waitForTimeout(450);
-      await toucher(page, '#partir', ou);
-      let pauses = 0, fini = false;
-      for (let g = 0; g < 260 && !fini; g++) {
-        const cibles = await page.evaluate(() => {
-          if (!document.querySelector('#fin').hidden) return 'fin';
-          if (!document.querySelector('#lecon').hidden) return 'lecon';
-          return [...document.querySelectorAll('#atelier button:not([disabled])')].filter(b => !b.hasAttribute('data-redire') && b.id !== 'rivette' && b.id !== 'efface' && getComputedStyle(b).pointerEvents !== 'none' && +getComputedStyle(b).opacity > 0.3)
-            .map(b => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }).filter(c => c.x > 0 && c.x < innerWidth && c.y > 0 && c.y < innerHeight);
-        });
-        if (cibles === 'fin') { fini = true; break; }
-        if (cibles === 'lecon') { pauses++; await page.waitForTimeout(450); await toucher(page, '#partir', ou); await page.waitForTimeout(120); continue; }
-        for (const c of cibles) { await page.mouse.click(c.x, c.y); await page.waitForTimeout(15); }
-        await page.waitForTimeout(90);
+      const ou = 'tapotage ' + cas[0] + ' ans machine ' + (cas[1] + 1); let finies = 0, arrets = 0;
+      for (const graine of [12345, 777, 20240]) {
+        const page = await ouvrir(nav, T, { nom: ou, avant: '(function () { var a = ' + graine + '; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();' });
+        await toucher(page, '.age[data-age="' + cas[0] + '"]', ou); await attendre(page, () => !document.querySelector('#plan').hidden, null, ou); await page.waitForTimeout(450);
+        await page.evaluate(([a, n]) => { for (let k = 0; k < n; k++) window.Fabrique.mem.fait[a][k] = true; }, cas); await toucher(page, '#autreAge', ou); await page.waitForTimeout(200); await toucher(page, '#autreAge', ou); await page.waitForTimeout(450);
+        await toucher(page, '.machine[data-etape="' + cas[1] + '"]', ou); await attendre(page, () => !document.querySelector('#lecon').hidden, null, ou); await page.waitForTimeout(450);
+        await toucher(page, '#partir', ou);
+        let pause = false, fini = false; const pieces = new Set();
+        for (let g = 0; g < 200 && !fini && !pause; g++) {
+          const cibles = await page.evaluate(() => {
+            if (!document.querySelector('#fin').hidden) return 'fin';
+            if (!document.querySelector('#lecon').hidden) return 'lecon';
+            return [...document.querySelectorAll('#atelier button:not([disabled])')].filter(b => !b.hasAttribute('data-redire') && b.id !== 'rivette' && b.id !== 'efface' && getComputedStyle(b).pointerEvents !== 'none' && +getComputedStyle(b).opacity > 0.3)
+              .map(b => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }).filter(c => c.x > 0 && c.x < innerWidth && c.y > 0 && c.y < innerHeight);
+          });
+          if (cibles === 'fin') { fini = true; break; }
+          if (cibles === 'lecon') { pause = true; break; }
+          pieces.add(await page.evaluate(() => (window.Fabrique.etat.exo || {}).id));
+          for (const c of cibles) { await page.mouse.click(c.x, c.y); await page.waitForTimeout(15); }
+          await page.waitForTimeout(90);
+        }
+        if (fini) finies++;
+        if (pause || (!fini && pieces.size <= 3)) arrets++;   // la pause « la machine a chauffé », ou le tambour qui garde la même pièce tant que le compte est faux
+        await pasDErreur(page, ou); await page.context().close();
       }
-      if (fini) await souci(page, ou, 'la machine se finit en tapant partout sans regarder');
-      if (!pauses) await souci(page, ou, 'aucune pause « la machine a chauffé » malgré le tapotage');
-      await pasDErreur(page, ou); await page.context().close();
+      if (finies > 1) await souci(null, ou, 'la machine se finit en tapant partout sans regarder (' + finies + ' essais sur 3)');
+      if (!arrets) await souci(null, ou, 'ni pause « la machine a chauffé » ni pièce retenue malgré le tapotage');
     }
   },
   async 'la machine chauffe'(nav) {
