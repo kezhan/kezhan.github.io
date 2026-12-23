@@ -21,7 +21,9 @@ body[data-ecran="jeu"] #paysage { opacity: .3; } body[data-ecran="carte"] #paysa
 #paysage .tige path { fill: #3d6b52; } #paysage .tige path:nth-child(odd) { fill: #2f5743; } #paysage .feuilles path { fill: #24432f; opacity: .9; }
 #paysage .bambous { transform-origin: 50% 100%; animation: brise 9s ease-in-out infinite; }
 @keyframes brise { 50% { transform: skewX(-.7deg); } }
-#paysage .oiseaux { animation: vole 26s linear infinite; } @keyframes vole { from { transform: translate(-80px, 30px); } to { transform: translate(260px, -40px); } }
+#paysage .oiseaux { animation: vole 26s linear infinite; }
+/* pendant qu'on écrit, le paysage se tient tranquille : rien d'autre que la feuille n'est redessiné */
+body[data-ecran="jeu"] #paysage .bambous, body[data-ecran="jeu"] #paysage .oiseaux { animation-play-state: paused; } @keyframes vole { from { transform: translate(-80px, 30px); } to { transform: translate(260px, -40px); } }
 
 .signe { width: 1em; height: 1em; fill: currentColor; }
 .signe.dans { display: inline-block; vertical-align: -.16em; width: 1.15em; height: 1.15em; }
@@ -116,11 +118,12 @@ h1 { margin: 0; font-size: clamp(30px, min(7.6vh, 10.5vw), 66px); line-height: 1
 
 #tablette { position: relative; border-radius: 4.5%; background: var(--feuille); box-shadow: 0 12px 30px rgba(40, 30, 10, .3), inset 0 0 50px rgba(190, 160, 100, .16); overflow: hidden; }
 #tablette canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#pinceau { position: absolute; left: -12px; top: -114px; width: 24px; height: 116px; transform-origin: 12px 114px; pointer-events: none; will-change: transform; z-index: 1; }
 #vif { touch-action: none; cursor: crosshair; } #vif.part { opacity: 0; transition: opacity .25s; }
 #sceau { position: absolute; right: 5%; bottom: 5%; width: 13%; height: 13%; opacity: 0; pointer-events: none; } #sceau rect { fill: var(--rouge); } #sceau path { fill: var(--feuille); }
 #tablette.fini #sceau { animation: tamponne .45s .15s cubic-bezier(.3, 1.5, .5, 1) forwards; }
 @keyframes tamponne { from { opacity: 0; transform: scale(2.4) rotate(-14deg); } to { opacity: .92; transform: scale(1) rotate(-5deg); } }
-#tablette.fini #encre { animation: gonfle .5s ease-out; } @keyframes gonfle { 40% { transform: scale(1.035); } }
+#tablette.fini #fond { animation: gonfle .5s ease-out; } @keyframes gonfle { 40% { transform: scale(1.035); } }
 #eclats { position: absolute; inset: 0; pointer-events: none; }
 #eclats i { position: absolute; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--encre); animation: goutte .7s ease-out forwards; }
 @keyframes goutte { from { transform: scale(.4); opacity: .9; } to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
@@ -136,6 +139,7 @@ h1 { margin: 0; font-size: clamp(30px, min(7.6vh, 10.5vw), 66px); line-height: 1
 .carte-mot p { margin: 0; grid-column: 2; } .carte-mot .mini ~ p { grid-column: 2; } .carte-mot:not(:has(.mini)) p { grid-column: 1 / -1; }
 .lecture { font-size: clamp(26px, 3vw, 36px); line-height: 1.1; } .sens { font-size: clamp(20px, 2.3vw, 27px); font-weight: 800; line-height: 1.1; }
 .aide { font-size: 15px; color: var(--encre2); display: none; } .sans-zh .aide { display: block; } span.aide { font-size: .5em; } .sans-zh span.aide { display: inline; }
+.aide.vu { animation: ressort .9s ease-out; } @keyframes ressort { 0%, 60% { color: var(--rouge, #c8372d); } 30% { transform: scale(1.08); } }
 .ecoute { position: absolute; right: 10px; top: 50%; margin-top: -23px; width: 46px; height: 46px; border-radius: 50%; background: var(--encre); color: var(--feuille); display: grid; place-items: center; box-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
 .ecoute svg { width: 25px; height: 25px; fill: currentColor; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; } .ecoute svg [fill="none"] { fill: none; }
 .ecoute:active { transform: translateY(2px); box-shadow: none; }
@@ -233,11 +237,12 @@ h1 { margin: 0; font-size: clamp(30px, min(7.6vh, 10.5vw), 66px); line-height: 1
 }
 @media (max-width: 560px) {
   :root { --haut: 54px; }
-  .rond { height: 40px; min-width: 40px; padding: 0 8px; font-size: 16px; } #retour span { display: none; } #barre { gap: 6px; }
+  .rond { height: 44px; min-width: 44px; padding: 0 8px; font-size: 16px; } #retour span { display: none; } #barre { gap: 6px; }
   section { padding-left: 10px; padding-right: 10px; }
   #fiche .origine, .histoire-signe { display: none; } .carte-mot { padding: 6px 56px 6px 10px; } .carte-mot .mini { width: 50px; height: 50px; } .carte-mot .mini .signe { width: 40px; height: 40px; } .aide { font-size: 13px; }
   .panda#pandaJeu { width: 62px; } #bulle { padding: 8px 10px; min-height: 50px; }
-  .outil svg { width: 24px; height: 24px; } .outil { font-size: 14px; gap: 5px; min-height: 52px; }
+  .outil svg { width: 24px; height: 24px; } .outil { flex-direction: column; font-size: 13.5px; gap: 2px; min-height: 58px; white-space: nowrap; }
+  #titre { font-size: 15.5px; white-space: normal; max-height: 2.3em; } #perles { width: 58px; }
   #chemin { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; } .rond-encre { width: 84px; height: 84px; } .rond-encre .signe { width: 46px; height: 46px; } .etape b { font-size: 17px; } .etape > i { font-size: 14px; }
   .ages { gap: 8px; } .age { padding: 8px 6px 10px; } .histoire { margin: .4em auto .6em; }
   #finSignes canvas, #finSignes .signe { width: 78px; height: 78px; } .gros { font-size: 19px; padding: 6px 18px; min-height: 52px; }
@@ -246,7 +251,7 @@ h1 { margin: 0; font-size: clamp(30px, min(7.6vh, 10.5vw), 66px); line-height: 1
 }
 /* ----- téléphone couché : peu de hauteur ----- */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
-  :root { --haut: 50px; } .rond { height: 38px; min-width: 38px; }
+  :root { --haut: 50px; } .rond { height: 44px; min-width: 44px; }
   #jeu { gap: 6px 12px; padding-bottom: 8px; } .panda#pandaJeu { width: 54px; } #bulle { font-size: 15px; padding: 6px 10px; margin-bottom: 6px; min-height: 0; }
   #fiche .origine, .histoire-signe { display: none; } .carte-mot { padding: 5px 54px 5px 8px; } .carte-mot .mini { width: 46px; height: 46px; } .carte-mot .mini .signe { width: 38px; height: 38px; } .lecture { font-size: 22px; } .sens { font-size: 18px; }
   .outil { min-height: 46px; font-size: 12px; } .outil svg { width: 22px; height: 22px; }

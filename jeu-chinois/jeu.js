@@ -11,9 +11,21 @@
   /* ---------- ce qui est gardé ---------- */
   function neuf() { return { faites: {}, srs: {}, carnet: {}, tour: 0 }; }
   var etat = { age: null, son: true, lire: null, ages: { '4': neuf(), '7': neuf() } };
+  // Une sauvegarde abîmée (coupée, bricolée, d'une autre version) ne doit jamais bloquer le jeu : on garde ce qui est sain, pas plus.
+  function entier(x, a, b) { x = Math.floor(+x); return isFinite(x) ? Math.min(b, Math.max(a, x)) : a; }
+  function objet(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
+  function propre(a) {
+    var o = neuf(), k, f = objet(objet(a).faites), s = objet(objet(a).srs), c = objet(objet(a).carnet);
+    for (k in f) if (+f[k] > 0) o.faites[k] = entier(f[k], 1, 1e6);
+    for (k in s) if (H[k] && s[k] && typeof s[k] === 'object') o.srs[k] = { b: entier(s[k].b, 0, 5), d: entier(s[k].d, 0, 1e9), n: entier(s[k].n, 0, 1e9) };
+    for (k in c) if (H[k] && c[k] && Array.isArray(c[k].t) && c[k].t.length && c[k].t.length <= 40 && c[k].t.every(function (p) { return Array.isArray(p) && p.length >= 3 && p.length % 3 === 0 && p.length < 3000 && p.every(function (v) { return typeof v === 'number' && isFinite(v); }); })) o.carnet[k] = { t: c[k].t, j: +c[k].j || 0 };
+    o.tour = entier(objet(a).tour, 0, 1e9);
+    if (objet(a).encours && typeof objet(a).encours === 'object') o.encours = a.encours;   // vérifié au moment de reprendre
+    return o;
+  }
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
-    if (lu && lu.ages && lu.ages['4'] && lu.ages['7']) etat = lu;
+    if (lu && typeof lu === 'object') etat = { age: lu.age === '4' || lu.age === '7' ? lu.age : null, son: lu.son !== false, lire: typeof lu.lire === 'boolean' ? lu.lire : null, ages: { '4': propre(objet(lu.ages)['4']), '7': propre(objet(lu.ages)['7']) } };
   } catch (e) { }
   function garde() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { } }
   function moi() { return etat.ages[etat.age || '4']; }
@@ -71,37 +83,66 @@
   function signesDe(m) { return Array.from(m).map(function (c) { return signe(c); }).join(''); }
 
   /* ---------- reconnaître un trait ---------- */
+  // Tolérances, dans le carré de 1024 du caractère ; réglées par outils/mesurer.js sur des milliers de tracés simulés.
+  // À 4 ans tout est plus large : on demande le bon trait, au bon endroit à peu près, dans le bon sens.
   var TOL = {
-    '4': { debut: 300, fin: 340, moy: 230, forme: 210, rmin: 0.35, rmax: 2.4, cos: -0.1 },
-    '7': { debut: 190, fin: 230, moy: 140, forme: 125, rmin: 0.5, rmax: 1.9, cos: 0.2 }
+    '4': { debut: 300, fin: 340, moy: 230, forme: 210, rmin: 0.5, rmax: 2.5, cos: -0.05, point: 190, fleche: 0.36, fleche0: 40 },
+    '7': { debut: 225, fin: 255, moy: 140, forme: 125, rmin: 0.58, rmax: 1.9, cos: 0.2, point: 120, fleche: 0.3, fleche0: 25 }
   };
-  // Compare le geste U à la médiane M : départ, arrivée, sens, forme générale, longueur.
+  function etendue(p) { var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, i; for (i = 0; i < p.length; i++) { x0 = Math.min(x0, p[i][0]); x1 = Math.max(x1, p[i][0]); y0 = Math.min(y0, p[i][1]); y1 = Math.max(y1, p[i][1]); } return Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)); }
+  // les flèches : de combien le trait s'écarte, d'un côté et de l'autre, de la ligne droite qui joint ses deux bouts,
+  // par rapport à sa taille (c'est ce qui distingue un coin d'un trait droit)
+  function fleches(p, taille) {
+    var a = p[0], b = p[p.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], c = Math.sqrt(dx * dx + dy * dy) || 1, haut = 0, bas = 0, i, h;
+    for (i = 1; i < p.length - 1; i++) { h = ((p[i][0] - a[0]) * dy - (p[i][1] - a[1]) * dx) / c; if (h > haut) haut = h; if (h < bas) bas = h; }
+    return [haut / Math.max(taille, 1), bas / Math.max(taille, 1)];
+  }
+  // Compare le geste U à la médiane M : départ, arrivée, sens, forme générale, taille.
+  // Une main qui tremble allonge beaucoup le chemin parcouru sans changer le trait : la taille se lit donc sur l'étendue du geste,
+  // et le sens sur de longues cordes (un quart du trait), pas sur de petits bouts.
   function comparer(U, M, tol) {
     var N = 20, u = reech(U, N), m = reech(M, N), lu = longueur(U), lm = longueur(M), i;
     var moy = 0, inv = 0, cu = [0, 0], cm = [0, 0];
     for (i = 0; i < N; i++) { moy += dist(u[i], m[i]); inv += dist(u[i], m[N - 1 - i]); cu[0] += u[i][0]; cu[1] += u[i][1]; cm[0] += m[i][0]; cm[1] += m[i][1]; }
     moy /= N; inv /= N; cu[0] /= N; cu[1] /= N; cm[0] /= N; cm[1] /= N;
-    var forme = 0, cos = 0, nc = 0;
+    var forme = 0, sc = 0, sn = 0;
     for (i = 0; i < N; i++) forme += dist([u[i][0] - cu[0], u[i][1] - cu[1]], [m[i][0] - cm[0], m[i][1] - cm[1]]);
     forme /= N;
-    for (i = 3; i < N; i += 3) {
-      var ax = u[i][0] - u[i - 3][0], ay = u[i][1] - u[i - 3][1], bx = m[i][0] - m[i - 3][0], by = m[i][1] - m[i - 3][1], na = Math.sqrt(ax * ax + ay * ay), nb = Math.sqrt(bx * bx + by * by);
-      if (na > 1e-6 && nb > 1e-6) { cos += (ax * bx + ay * by) / (na * nb); nc++; }
+    for (i = 5; i < N; i += 2) {
+      var ax = u[i][0] - u[i - 5][0], ay = u[i][1] - u[i - 5][1], bx = m[i][0] - m[i - 5][0], by = m[i][1] - m[i - 5][1];
+      sc += ax * bx + ay * by; sn += Math.sqrt((ax * ax + ay * ay) * (bx * bx + by * by));
     }
-    cos = nc ? cos / nc : 1;
+    var cos = sn > 1e-6 ? sc / sn : 1;
     var d0 = dist(u[0], m[0]), d1 = dist(u[N - 1], m[N - 1]), e0 = dist(u[0], m[N - 1]), e1 = dist(u[N - 1], m[0]);
-    var petit = lm < 150, ratio = lu / Math.max(lm, 1), r = { score: moy + forme * 0.5, envers: false, ok: false };
+    var eu = etendue(u), em = etendue(m), petit = lm < 150, r = { score: moy + forme * 0.5, envers: false, ok: false };
     if (petit) {   // un point : un petit coup de pinceau au bon endroit, pas à l'envers s'il est assez long pour avoir un sens
-      var pres = dist(cu, cm) <= tol.moy * 0.8 && lu <= lm * tol.rmax + 90;
-      var contre = lu > 60 && d0 + d1 > e0 + e1 + 20 && cos < 0;
+      var ferme = lu > 130 && dist(u[0], u[N - 1]) < lu * 0.3;   // un rond ou un gribouillis : ce n'est pas un coup de pinceau
+      var pres = dist(cu, cm) <= tol.point && eu <= em * tol.rmax + 70 && lu <= lm * 3 + 150 && !ferme;
+      var vx = u[N - 1][0] - u[0][0], vy = u[N - 1][1] - u[0][1], wx = m[N - 1][0] - m[0][0], wy = m[N - 1][1] - m[0][1];
+      var contre = eu > 55 && vx * wx + vy * wy < -0.35 * Math.sqrt((vx * vx + vy * vy) * (wx * wx + wy * wy));
       r.ok = pres && !contre; r.envers = pres && contre; r.score = dist(cu, cm) + forme * 0.5;
       return r;
     }
     var tourne = d0 + d1 > e0 + e1;   // le départ est du côté de l'arrivée
-    var taille = ratio >= tol.rmin && ratio <= tol.rmax;
-    r.ok = !tourne && taille && d0 <= tol.debut && d1 <= tol.fin && moy <= tol.moy && forme <= tol.forme && cos >= tol.cos;
+    var ratio = eu / Math.max(em, 1), taille = ratio >= tol.rmin && ratio <= tol.rmax && lu <= lm * 2.8 + 160;
+    var fu = fleches(u, eu), fm = fleches(m, em), jeu = tol.fleche + tol.fleche0 / Math.max(em, 1);
+    var courbe = em < 260 || (Math.abs(fu[0] - fm[0]) <= jeu && Math.abs(fu[1] - fm[1]) <= jeu);
+    r.ok = !tourne && taille && courbe && d0 <= tol.debut && d1 <= tol.fin && moy <= tol.moy && forme <= tol.forme && cos >= tol.cos;
+    r.detail = { tourne: tourne, ratio: ratio, courbe: courbe, d0: d0, d1: d1, moy: moy, forme: forme, cos: cos };   // pour outils/mesurer.js
     r.envers = !r.ok && tourne && taille && e0 <= tol.debut && e1 <= tol.fin && inv <= tol.moy;
     return r;
+  }
+  // Le verdict pour le trait i du caractère g : 'ok', 'tape' (le doigt n'a fait que se poser), 'ordre' (c'est un trait qui vient
+  // plus tard), 'deja' (un trait déjà tracé), 'sens' (à l'envers) ou 'forme'. tape : en dessous de cette longueur, c'est un tapotement.
+  function verdict(U, g, i, age, tape) {
+    var tol = TOL[age] || TOL['7'], r = comparer(U, g.med[i], tol), autre = -1, sa = 1e9, j, rj;
+    if (longueur(U) < (tape || 14)) return 'tape';
+    for (j = i + 1; j < g.n; j++) { rj = comparer(U, g.med[j], tol); if (rj.ok && rj.score < sa) { sa = rj.score; autre = j; } }
+    if (r.ok && !(autre >= 0 && sa < r.score * 0.7)) return 'ok';
+    if (autre >= 0) return 'ordre';
+    if (r.envers) return 'sens';
+    for (j = 0; j < i; j++) if (comparer(U, g.med[j], tol).ok) return 'deja';
+    return 'forme';
   }
   // Quel ton dessine ce geste ? 1 plat, 2 montant, 3 creux, 4 descendant ; 0 trop petit, -1 pas de gauche à droite.
   function quelTon(U) {
@@ -145,7 +186,7 @@
   };
 
   /* ---------- la voix ---------- */
-  var voix = { fr: null, zh: null, cherche: false };
+  var voix = { fr: null, zh: null, cherche: false, casse: false };
   function chercheVoix() {
     if (!window.speechSynthesis) return;
     var vs = []; try { vs = speechSynthesis.getVoices() || []; } catch (e) { }
@@ -154,6 +195,7 @@
     // le mandarin : zh-CN d'abord, puis une autre voix de mandarin ; jamais le cantonais (zh-HK, yue)
     voix.zh = vs.filter(function (v) { return /^(zh-cn|cmn-hans-cn|zh-hans-cn|cmn-cn)/.test(lang(v)); })[0] ||
       vs.filter(function (v) { return /^(zh|cmn)/.test(lang(v)) && !/hk|yue|mo/.test(lang(v)); })[0] || null;
+    if (voix.casse) voix.zh = null;
     voix.cherche = true;
     document.body.classList.toggle('sans-zh', !voix.zh);
   }
@@ -167,7 +209,11 @@
       morceaux.forEach(function (m) {
         if (!m) return;
         var u;
-        if (m.zh) { if (!voix.zh) return; u = new SpeechSynthesisUtterance(m.zh); u.voice = voix.zh; u.lang = voix.zh.lang; u.rate = 0.7; }
+        if (m.zh) {
+          if (!voix.zh) return; u = new SpeechSynthesisUtterance(m.zh); u.voice = voix.zh; u.lang = voix.zh.lang; u.rate = 0.7;
+          // une voix annoncée mais qui ne marche pas (voix en ligne sans réseau) : on repasse à l'aide écrite
+          u.onerror = function (ev) { if (ev && /synthesis-(failed|unavailable)|language-unavailable|voice-unavailable|network/.test(ev.error || '')) { voix.zh = null; voix.casse = true; document.body.classList.add('sans-zh'); } };
+        }
         else { if (!force && !lit()) return; u = new SpeechSynthesisUtterance(String(m).replace(/[«»]/g, '')); if (voix.fr) u.voice = voix.fr; u.lang = 'fr-FR'; u.rate = 0.92; }
         speechSynthesis.speak(u);
       });
@@ -267,9 +313,9 @@
 
   /* ---------- la tablette : la feuille quadrillée où l'on trace ---------- */
   var T = (function () {
-    var boite = $('tablette'), cF = $('fond'), cE = $('encre'), cV = $('vif'), xF = cF.getContext('2d'), xE = cE.getContext('2d'), xV = cV.getContext('2d');
-    var t = { cote: 0, dpr: 1, k: 1, o: 0, g: null, i: 0, mode: '', actif: false, erreurs: 0, aides: 0, main: [], indice: false, ton: 0, tol: TOL['7'], fini: null, refus: null };
-    var pts = [], file = [], doigt = null, larg = 0, image = 0, anim = 0, fondu = 0, demoEnCours = false;
+    var boite = $('tablette'), cF = $('fond'), cV = $('vif'), xF = cF.getContext('2d'), xV = cV.getContext('2d');   // deux feuilles seulement : le papier (grille, guides, encre posée) et l'encre vive
+    var t = { cote: 0, dpr: 1, k: 1, o: 0, g: null, i: 0, mode: '', actif: false, erreurs: 0, aides: 0, main: [], indice: false, ton: 0, age: '7', fini: null, refus: null };
+    var pts = [], doigt = null, larg = 0, anim = 0, fondu = 0, demoEnCours = false;
 
     function unites(x) { x.setTransform(t.dpr * t.k, 0, 0, t.dpr * t.k, t.dpr * t.o, t.dpr * t.o); }
     function pixels(x) { x.setTransform(t.dpr, 0, 0, t.dpr, 0, 0); }
@@ -282,13 +328,14 @@
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (c === t.cote && dpr === t.dpr) return;
       t.cote = c; t.dpr = dpr; t.o = c * 0.075; t.k = c * 0.85 / 1024;
-      [cF, cE, cV].forEach(function (cv) { cv.width = Math.round(c * dpr); cv.height = Math.round(c * dpr); });
-      t.fond(); t.encre();
+      [cF, cV].forEach(function (cv) { cv.width = Math.round(c * dpr); cv.height = Math.round(c * dpr); });
+      t.encre();
     };
 
-    // le quadrillage 田字格 puis, selon le mode, ce qu'il reste à suivre
-    t.fond = function () {
-      if (!t.cote) return;
+    // le papier : le quadrillage 田字格, ce qu'il reste à suivre selon le mode, puis les traits déjà réussis, à l'encre
+    var nMontres = null;
+    t.fond = function () { if (!t.cote) return; grille(); poseEncre(xF); };
+    function grille() {
       var c = t.cote, m = c * 0.035, x = xF, g = t.g;
       vide(x); pixels(x);
       x.lineWidth = Math.max(1.5, c * 0.004); x.strokeStyle = 'rgba(200,55,45,.42)'; x.setLineDash([]);
@@ -339,41 +386,56 @@
     }
 
     // les traits déjà réussis, à l'encre ; nDemo : pendant une démonstration, les traits déjà montrés
-    t.encre = function (nDemo) {
-      if (!t.cote) return;
-      vide(xE); if (!t.g && !t.ton) return; unites(xE);
-      if (t.ton) { if (t.i) { xE.strokeStyle = ENCRE; xE.lineWidth = 64; xE.lineCap = 'round'; xE.lineJoin = 'round'; ligne(xE, lisse(COURBES[t.ton]), 1); } return; }
-      var j, n = nDemo != null ? nDemo : t.i;
-      xE.fillStyle = nDemo != null ? '#5b5650' : ENCRE;
-      for (j = 0; j < n; j++) xE.fill(t.g.chemins[j]);
-    };
+    t.encre = function (nDemo) { nMontres = nDemo == null ? null : nDemo; t.fond(); };
+    function poseEncre(x) {
+      if (!t.g && !t.ton) return; unites(x); x.setLineDash([]);
+      if (t.ton) { if (t.i) { x.strokeStyle = ENCRE; x.lineWidth = 64; x.lineCap = 'round'; x.lineJoin = 'round'; ligne(x, lisse(COURBES[t.ton]), 1); } return; }
+      var j, n = nMontres != null ? nMontres : t.i;
+      x.fillStyle = nMontres != null ? '#5b5650' : ENCRE;
+      for (j = 0; j < n; j++) x.fill(t.g.chemins[j]);
+    }
 
-    function effaceVif() { clearTimeout(fondu); cV.classList.remove('part'); vide(xV); }
+    function effaceVif() { clearTimeout(fondu); cV.classList.remove('part'); vide(xV); rangePinceau(); }
     function partVif(apres) {   // l'encre vive s'efface doucement
       clearTimeout(fondu); cV.classList.add('part');
+      rangePinceau();
       fondu = setTimeout(function () { cV.classList.remove('part'); vide(xV); if (apres) apres(); }, calme ? 30 : 260);
     }
-    function stopAnim() { if (anim) cancelAnimationFrame(anim); anim = 0; clearTimeout(t._att); if (demoEnCours) { demoEnCours = false; t.encre(); } }
+    function stopAnim() { if (anim) cancelAnimationFrame(anim); anim = 0; clearTimeout(t._att); rangePinceau(); if (demoEnCours) { demoEnCours = false; t.encre(); } }
 
-    // montre un trait : le pinceau le peint le long de sa médiane
-    function peint(i, f) {
+    // montre un trait : le pinceau le peint le long de sa médiane. Chaque image n'ajoute que le petit bout nouveau (de f0 à f) au lieu
+    // d'effacer et de repeindre toute la feuille, et le pinceau est un élément à part, déplacé sans rien redessiner.
+    function peint(i, f0, f) {
       var g = t.g, md = g.med[i], n = md.length, a = md[0], b = md[1], y = md[n - 1], z = md[n - 2], la = dist(a, b) || 1, lz = dist(y, z) || 1, e = 70 * g.gras;
       var p = [[a[0] + (a[0] - b[0]) / la * e, a[1] + (a[1] - b[1]) / la * e]].concat(md, [[y[0] + (y[0] - z[0]) / lz * e, y[1] + (y[1] - z[1]) / lz * e]]);
-      unites(xV); xV.save(); xV.clip(g.chemins[i]); xV.strokeStyle = ROUGE; xV.lineWidth = 250 * g.gras; xV.lineCap = 'round'; xV.lineJoin = 'round'; ligne(xV, p, f); xV.restore();
+      unites(xV); xV.save(); xV.clip(g.chemins[i]); xV.strokeStyle = ROUGE; xV.lineWidth = 250 * g.gras; xV.lineCap = 'round'; xV.lineJoin = 'round'; morceau(xV, p, f0, f); xV.restore();
       var q = pointA(md, f); pinceau(q[0], q[1]);
     }
-    function pinceau(ux, uy) {   // le pinceau du panda, posé sur la pointe
-      var px = t.o + ux * t.k, py = t.o + uy * t.k, s = t.cote / 520;
-      pixels(xV); xV.save(); xV.translate(px, py); xV.rotate(0.6); xV.scale(s, s);
-      xV.fillStyle = ENCRE; xV.beginPath(); xV.moveTo(0, 0); xV.quadraticCurveTo(-9, -16, -6, -30); xV.lineTo(6, -30); xV.quadraticCurveTo(9, -16, 0, 0); xV.fill();
-      xV.fillStyle = ROUGE; xV.fillRect(-7, -38, 14, 9); xV.fillStyle = '#b98a4a'; xV.fillRect(-5, -112, 10, 75); xV.strokeStyle = ENCRE; xV.lineWidth = 1.5; xV.strokeRect(-5, -112, 10, 75);
-      xV.restore();
+    function morceau(x, p, f0, f1) {   // la ligne p entre les fractions f0 et f1 de sa longueur
+      var tot = longueur(p), d0 = tot * f0, d1 = tot * f1, acc = 0, i, commence = false; x.beginPath();
+      for (i = 1; i < p.length; i++) {
+        var d = dist(p[i - 1], p[i]), u, v;
+        if (acc + d >= d0 && d > 0) {
+          u = Math.max(0, (d0 - acc) / d); v = Math.min(1, (d1 - acc) / d);
+          if (!commence) { x.moveTo(p[i - 1][0] + (p[i][0] - p[i - 1][0]) * u, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * u); commence = true; }
+          x.lineTo(p[i - 1][0] + (p[i][0] - p[i - 1][0]) * v, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * v);
+        }
+        acc += d; if (acc >= d1) break;
+      }
+      x.stroke();
     }
+    var outil = $('pinceau'), sorti = false;
+    function pinceau(ux, uy) {   // le pinceau du panda, posé sur la pointe
+      outil.style.transform = 'translate(' + (t.o + ux * t.k).toFixed(1) + 'px,' + (t.o + uy * t.k).toFixed(1) + 'px) rotate(0.6rad) scale(' + (t.cote / 520).toFixed(3) + ')';
+      if (!sorti) { outil.removeAttribute('hidden'); sorti = true; }
+    }
+    function rangePinceau() { if (sorti) { outil.setAttribute('hidden', ''); sorti = false; } }
     function animeTrait(i, apres) {
-      var duree = calme ? 1 : borne(t.g.lon[i] / t.g.gras * 1.25, 420, 1150), t0 = 0;
+      var duree = calme ? 1 : borne(t.g.lon[i] / t.g.gras * 1.25, 420, 1150), t0 = 0, fait = 0;
+      vide(xV);
       function pas(h) {
-        if (!t0) t0 = h; var f = Math.min(1, (h - t0) / duree);
-        vide(xV); peint(i, f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f));
+        if (!t0) t0 = h; var f = Math.min(1, (h - t0) / duree), e = f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f);
+        peint(i, Math.max(0, fait - 0.02), e); fait = e;
         if (f < 1) anim = requestAnimationFrame(pas); else { anim = 0; t._att = setTimeout(apres, calme ? 500 : 280); }
       }
       anim = requestAnimationFrame(pas);
@@ -390,45 +452,78 @@
       stopAnim(); effaceVif(); demoEnCours = true; var j = 0;
       (function un() {
         if (j >= t.g.n) { t._att = setTimeout(function () { demoEnCours = false; effaceVif(); t.encre(); if (apres) apres(); }, calme ? 900 : 650); return; }
-        animeTrait(j, function () { j++; vide(xV); t.encre(j); un(); });
+        animeTrait(j, function () { j++; vide(xV); rangePinceau(); t.encre(j); un(); });
       })();
     };
 
-    /* le pinceau de l'enfant : l'encre est plus épaisse quand le doigt ralentit */
+    /* le pinceau de l'enfant. L'encre est posée tout de suite, dans le pointermove même (pas une image plus tard) ; le trait passe
+       par des courbes entre les points du doigt (pas de coins quand la main va vite), s'épaissit quand la main ralentit,
+       commence fin (le pinceau se pose) et finit en pointe quand il est levé en plein élan. */
+    var cadre = null, typeDoigt = '', chemin = 0, milieu = null, vit = 0;
     function tampon(x, y, w) { xV.beginPath(); xV.arc(x, y, w / 2, 0, 6.2832); xV.fill(); }
-    function trace() {
-      image = 0; if (!file.length) return;
-      pixels(xV); xV.fillStyle = ENCRE;
-      var wmax = t.cote * 0.058, wmin = wmax * 0.36, q;
-      while ((q = file.shift())) {
-        var d0 = pts[pts.length - 1], dx = q[0] - d0[0], dy = q[1] - d0[1], d = Math.sqrt(dx * dx + dy * dy);
-        if (d < 0.6) continue;
-        var v = d / Math.max(q[2] - d0[2], 4) / (t.cote / 600), cible = borne(wmax * (1.12 - v * 0.55), wmin, wmax), w = larg + (cible - larg) * Math.min(1, d / (t.cote * 0.05)) * 0.6;
-        var n = Math.max(1, Math.ceil(d / Math.max(1.2, larg * 0.16))), s;
-        for (s = 1; s <= n; s++) tampon(d0[0] + dx * s / n, d0[1] + dy * s / n, larg + (w - larg) * s / n);
-        larg = w; pts.push([q[0], q[1], q[2], w]);
-      }
+    // de a à b en courbe (c : point de contrôle), l'épaisseur glissant de w0 à w1
+    function courbe(a, c, b, w0, w1) {
+      var d = Math.sqrt((c[0] - a[0]) * (c[0] - a[0]) + (c[1] - a[1]) * (c[1] - a[1])) + Math.sqrt((b[0] - c[0]) * (b[0] - c[0]) + (b[1] - c[1]) * (b[1] - c[1]));
+      var n = Math.max(1, Math.ceil(d / Math.max(1, Math.min(w0, w1) * 0.14))), s, f, g;
+      for (s = 1; s <= n; s++) { f = s / n; g = 1 - f; tampon(g * g * a[0] + 2 * g * f * c[0] + f * f * b[0], g * g * a[1] + 2 * g * f * c[1] + f * f * b[1], w0 + (w1 - w0) * f); }
     }
-    function pos(e) { var r = cV.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.timeStamp]; }
-    cV.addEventListener('pointerdown', function (e) {
-      if (doigt !== null || !t.actif || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      e.preventDefault(); audio();
+    function ajoute(q) {
+      var d0 = pts[pts.length - 1], dx = q[0] - d0[0], dy = q[1] - d0[1], d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 0.6) return;
+      var wmax = t.cote * 0.058, wmin = wmax * 0.34, v = d / Math.max(q[2] - d0[2], 4) / (t.cote / 600);
+      vit += (v - vit) * 0.5; chemin += d;
+      var cible = borne(wmax * (1.14 - vit * 0.55), wmin, wmax) * (0.45 + 0.55 * Math.min(1, chemin / (t.cote * 0.045)));   // le pinceau se pose : fin d'abord
+      var w = larg + (cible - larg) * Math.min(1, d / (t.cote * 0.05)) * 0.6, m = [(d0[0] + q[0]) / 2, (d0[1] + q[1]) / 2];
+      if (milieu) courbe(milieu, d0, m, milieu[2], (larg + w) / 2); else courbe(d0, d0, m, larg, (larg + w) / 2);
+      courbe(m, m, q, (larg + w) / 2, w);   // jusque sous le doigt, sans attendre le point suivant
+      milieu = [m[0], m[1], (larg + w) / 2]; larg = w; pts.push([q[0], q[1], q[2], w]);
+    }
+    function pos(e) { return [e.clientX - cadre.left, e.clientY - cadre.top, e.timeStamp]; }
+    function longueurPx() { var s = 0, i; for (i = 1; i < pts.length; i++) s += Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]); return s; }
+    // Quel contact est le pinceau ? Le premier posé… sauf s'il ne trace pas : tant qu'il n'a pas bougé (une paume, une main posée),
+    // un autre contact qui se met à glisser prend sa place. Dès que le pinceau trace, plus rien ne peut le lui prendre.
+    var attente = {};
+    function commence(id, type, p) {
       stopAnim(); effaceVif();
-      doigt = e.pointerId; try { cV.setPointerCapture(doigt); } catch (er) { }
-      var p = pos(e); larg = t.cote * 0.04; pts = [[p[0], p[1], p[2], larg]]; file = [];
+      doigt = id; typeDoigt = type; try { cV.setPointerCapture(id); } catch (er) { }
+      larg = t.cote * 0.024; chemin = 0; milieu = null; vit = 0.6; pts = [[p[0], p[1], p[2], larg]];
       pixels(xV); xV.fillStyle = ENCRE; tampon(p[0], p[1], larg);
+    }
+    cV.addEventListener('pointerdown', function (e) {
+      if (!t.actif || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (e.pointerType === 'touch' && Math.max(e.width || 0, e.height || 0) > 90) return;   // un contact aussi large, c'est une paume, pas un doigt
+      e.preventDefault();
+      if (doigt !== null) {
+        if (e.pointerType === 'pen' && typeDoigt !== 'pen') { try { cV.releasePointerCapture(doigt); } catch (er) { } }   // le stylet arrive : c'est lui le pinceau
+        else { if (longueurPx() < 10) attente[e.pointerId] = pos(e); return; }
+      } else { attente = {}; cadre = cV.getBoundingClientRect(); }
+      audio(); commence(e.pointerId, e.pointerType, pos(e));
     });
     cV.addEventListener('pointermove', function (e) {
-      if (e.pointerId !== doigt) return;
+      if (e.pointerId !== doigt) {
+        var a = attente[e.pointerId], p; if (!a || doigt === null) return;
+        if (longueurPx() >= 10) { delete attente[e.pointerId]; return; }
+        p = pos(e); if (Math.abs(p[0] - a[0]) + Math.abs(p[1] - a[1]) < 10) return;
+        try { cV.releasePointerCapture(doigt); } catch (er) { }
+        delete attente[e.pointerId]; commence(e.pointerId, e.pointerType, a);
+      }
       e.preventDefault();
       var l = e.getCoalescedEvents ? e.getCoalescedEvents() : null, i;
-      if (l && l.length) for (i = 0; i < l.length; i++) file.push(pos(l[i])); else file.push(pos(e));
-      if (!image) image = requestAnimationFrame(trace);
+      pixels(xV); xV.fillStyle = ENCRE;
+      if (l && l.length) for (i = 0; i < l.length; i++) ajoute(pos(l[i])); else ajoute(pos(e));
     });
     function leve(e) {
+      delete attente[e.pointerId];
       if (e.pointerId !== doigt) return;
-      doigt = null; if (image) { cancelAnimationFrame(image); } trace();
-      var U = pts.map(function (p) { return [(p[0] - t.o) / t.k, (p[1] - t.o) / t.k, p[3] / t.k]; });
+      doigt = null;
+      if (e.type === 'pointercancel') { pts = []; partVif(); return; }   // le système a repris la main : ce n'était pas un trait
+      var n = pts.length, U = pts.map(function (p) { return [(p[0] - t.o) / t.k, (p[1] - t.o) / t.k, p[3] / t.k]; });
+      if (n > 2 && vit > 0.25) {   // le pinceau quitte la feuille en plein élan : une pointe
+        var a = pts[n - 3], b = pts[n - 1], d = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])) || 1, lg = Math.min(t.cote * 0.05, larg * 1.1 * Math.min(1.6, vit));
+        var q = [b[0] + (b[0] - a[0]) / d * lg, b[1] + (b[1] - a[1]) / d * lg];
+        pixels(xV); xV.fillStyle = ENCRE; courbe(b, b, q, larg, larg * 0.12);
+        U.push([(q[0] - t.o) / t.k, (q[1] - t.o) / t.k, larg * 0.12 / t.k, 1]);   // gardée pour le carnet, pas pour juger
+      }
       pts = []; juge(U);
     }
     cV.addEventListener('pointerup', leve); cV.addEventListener('pointercancel', leve);
@@ -436,23 +531,23 @@
 
     function juge(U) {
       if (!t.actif) { partVif(); return; }
-      var lg = longueur(U);
+      var geste = U.filter(function (p) { return !p[3]; });
       if (t.ton) {
-        var q = quelTon(U);
+        var q = quelTon(geste);
         if (q === t.ton) { t.i = 1; t.encre(); partVif(); t.actif = false; t.fini(); }
         else { if (q !== 0) t.erreurs++; t.refus(q); partVif(function () { t.indice = true; t.fond(); }); }
         return;
       }
-      var g = t.g, r = comparer(U, g.med[t.i], t.tol), autre = -1, sa = 1e9, j, rj;
-      if (lg < 14 && g.lon[t.i] >= 150) { partVif(); return; }   // un doigt posé par mégarde : rien
-      for (j = t.i + 1; j < g.n; j++) { rj = comparer(U, g.med[j], t.tol); if (rj.ok && rj.score < sa) { sa = rj.score; autre = j; } }
-      if (r.ok && !(autre >= 0 && sa < r.score * 0.7)) {
+      var g = t.g, v = verdict(geste, g, t.i, t.age, 7 / t.k);   // moins de 7 pixels de chemin : le doigt s'est seulement posé
+      if (v === 'ok') {
         t.main.push(compacte(U)); t.i++; t.indice = false; t.encre(); partVif(); eclat(g.med[t.i - 1]);
-        if (t.i >= g.n) { t.actif = false; t.fond(); t.fini(); }
-        else { t.fond(); t.pose(t.i - 1); if (t.mode === 'guide') animeTrait(t.i, function () { partVif(); }); }
+        if (t.i >= g.n) { t.actif = false; t.fini(); }
+        else { t.pose(t.i - 1); if (t.mode === 'guide') animeTrait(t.i, function () { partVif(); }); }
+      } else if (v === 'tape') {   // pas une faute : on montre seulement où poser le pinceau et par où passer
+        t.refus('tape'); partVif(function () { if (t.actif) { t.indice = true; t.fond(); } });
       } else {
         t.erreurs++;
-        t.refus(autre >= 0 ? 'ordre' : r.envers ? 'sens' : 'forme');
+        t.refus(v);
         partVif(function () { if (t.actif) t.montre(); });
       }
     }
@@ -475,14 +570,15 @@
     t.charge = function (o) {
       stopAnim(); effaceVif(); $('eclats').innerHTML = '';
       t.g = o.g || null; t.ton = o.ton || 0; t.mode = o.mode || 'libre'; t.i = 0; t.erreurs = 0; t.aides = 0; t.main = []; t.indice = false;
-      t.tol = TOL[o.age || '7']; t.actif = true; boite.classList.remove('fini');
+      t.age = o.age || '7'; t.actif = true; boite.classList.remove('fini');
       t.fini = function () { boite.classList.add('fini'); o.fini(t.erreurs, t.aides, t.main); };
       t.refus = o.refus || function () { }; t.pose = o.pose || function () { };
-      t.mesure(); t.fond(); t.encre();
+      t.mesure(); t.encre();
       if (o.demo) t.demoTout(); else if (t.mode === 'guide') animeTrait(0, function () { partVif(); });
     };
-    t.recommence = function () { if (!t.g && !t.ton) return; stopAnim(); effaceVif(); t.i = 0; t.main = []; t.indice = false; t.actif = true; boite.classList.remove('fini'); t.fond(); t.encre(); };
-    t.quitte = function () { stopAnim(); effaceVif(); t.actif = false; doigt = null; };
+    t.recommence = function () { if (!t.g && !t.ton) return; stopAnim(); effaceVif(); t.i = 0; t.main = []; t.indice = false; t.actif = true; boite.classList.remove('fini'); t.encre(); };
+    t.quitte = function () { stopAnim(); effaceVif(); t.actif = false; doigt = null; pts = []; };
+    t.lache = function () { if (doigt !== null) { doigt = null; pts = []; effaceVif(); } };   // la page passe à l'arrière-plan au milieu d'un trait
     // pour les essais automatiques : où tracer le trait attendu, en pixels de la page
     t.attendu = function (j) {
       var r = cV.getBoundingClientRect(), md = t.ton ? lisse(COURBES[t.ton]) : t.g && t.g.med[j == null ? t.i : j];
@@ -555,13 +651,29 @@
   var J = { e: null, liste: [], n: 0, jeton: 0, revision: false, retour: 'carte' };
   function lance(e, liste, retour) {
     J.e = e; J.liste = liste || derouler(e); J.n = 0; J.revision = !!liste; J.retour = retour || 'carte';
+    var ec = moi().encours;   // la page a été rechargée au milieu de cette étape : on la reprend là où elle en était
+    if (!liste && ec && ec.id === e.id && Array.isArray(ec.liste) && ec.n > 0 && ec.n < ec.liste.length && ec.liste.every(activiteSaine)) { J.liste = ec.liste; J.n = Math.floor(ec.n); }
     ecran('jeu'); $('titre').textContent = e.titre; T.mesure(); activite();
+  }
+  function activiteSaine(a) {
+    function connu(c) { return typeof c === 'string' && !!L.CAR[c]; }
+    if (!a || typeof a !== 'object' || !ACT[a.t]) return false;
+    if (a.c != null && !connu(a.c)) return false;
+    if ((a.t === 'trace' || a.t === 'ou' || a.t === 'sens' || a.t === 'pinyin' || a.t === 'compte' || a.t === 'ton') && !connu(a.c)) return false;
+    if (a.t === 'trace' && ['guide', 'contour', 'demo', 'memoire'].indexOf(a.m) < 0) return false;
+    if (a.t === 'geste' && !(L.GESTES[a.g] && (a.m === 'guide' || a.m === 'contour'))) return false;
+    if (a.t === 'regle' && !L.REGLES[a.r]) return false;
+    if (a.t === 'mot' && !L.MOTS[a.m]) return false;
+    if (a.t === 'relie' && !(Array.isArray(a.cs) && a.cs.length && a.cs.every(connu))) return false;
+    if ((a.t === 'ou' || a.t === 'sens' || a.t === 'pinyin' || a.t === 'mot') && !(Array.isArray(a.parmi) && a.parmi.length >= 3 && a.parmi.every(connu))) return false;
+    return true;
   }
   function bulle(html, dit) { $('bulle').innerHTML = html; if (dit !== false) parle(dit || [$('bulle').textContent]); }
   function prete(oui) { var s = $('suivant'); s.disabled = !oui; s.classList.toggle('bat', !!oui); }
   function activite() {
     annule(); T.quitte(); J.jeton++;
     var a = J.liste[J.n], p = $('perles');
+    if (!J.revision) { moi().encours = { id: J.e.id, n: J.n, liste: J.liste }; garde(); }
     p.innerHTML = '<i style="width:' + Math.round(J.n / J.liste.length * 100) + '%"></i><b>' + (J.n + 1) + ' / ' + J.liste.length + '</b>';
     prete(false); humeur(''); $('fiche').innerHTML = ''; $('quiz').innerHTML = '';
     var trace = a.t === 'geste' || a.t === 'trace' || a.t === 'ton';
@@ -582,16 +694,27 @@
       '<p class="aide">Ça se dit à peu près « ' + k.aide + ' »</p></div>' +
       (cache ? '' : d + (k.o ? '<p class="histoire-signe">' + riche(k.o) + '</p>' : ''));
   }
-  function brancheEcoute(k, zh) { var b = $('ecoute'); if (b) b.addEventListener('click', function () { SON.clic(); parle([{ zh: zh || k.c }, voix.zh ? null : k.s + '. Ça se dit à peu près : ' + k.aide], true); }); }
+  function brancheEcoute(k, zh) {
+    var b = $('ecoute'); if (!b) return;
+    b.addEventListener('click', function () {
+      SON.clic(); parle([{ zh: zh || k.c }, voix.zh ? null : k.s + '. Ça se dit à peu près : ' + k.aide], true);
+      var a = $('fiche').querySelector('.aide');   // sans voix chinoise, le bouton fait aussi ressortir l'aide écrite
+      if (a && !voix.zh) { a.classList.remove('vu'); void a.offsetWidth; a.classList.add('vu'); }
+    });
+  }
 
   var REFUS = {
     ordre: ['Ce trait-là viendra après. D’abord celui-ci.', 'Pas encore celui-là ! Regarde lequel vient d’abord.'],
+    deja: ['Celui-là est déjà tracé. Maintenant, c’est celui-ci.', 'Ce trait-là, tu l’as déjà fait. Regarde le suivant.'],
     sens: ['Dans l’autre sens ! Le pinceau part du point rouge.', 'On part de l’autre bout. Regarde le pinceau.'],
     forme: ['Presque ! Regarde le pinceau, puis essaie encore.', 'Pas tout à fait. Regarde bien, tu vas y arriver.']
   };
   var BRAVOS = ['Bravo !', 'Très beau !', 'Quel coup de pinceau !', 'Magnifique !', 'Comme un maître !'];
   function unDe(a) { return a[Math.floor(Math.random() * a.length)]; }
-  function refuse(type) { SON.doux(); humeur('pense'); bulle(unDe(REFUS[type])); }
+  function refuse(type) {
+    if (type === 'tape') { bulle('Pose le pinceau sur le point rouge, et glisse jusqu’au bout du trait.', false); return; }   // sans bruit : c'est souvent une main posée par mégarde
+    SON.doux(); humeur('pense'); bulle(unDe(REFUS[type]));
+  }
 
   var ACT = {
     geste: function (a) {
@@ -795,7 +918,7 @@
   function finEtape() {
     var S = moi(), e = J.e, premiere = !J.revision && !S.faites[e.id], adresse = '';
     S.tour++;
-    if (!J.revision) S.faites[e.id] = (S.faites[e.id] || 0) + 1;
+    if (!J.revision) { S.faites[e.id] = (S.faites[e.id] || 0) + 1; delete S.encours; }
     garde();
     // un paquet de cartes, une seule fois par étape réussie ; le jeu marche sans ce fichier
     if (premiere && window.Paquet && typeof window.Paquet.donner === 'function') { try { adresse = window.Paquet.donner(etat.age, 'pinceau-panda-' + etat.age + '-' + e.id) || ''; } catch (er) { } }
@@ -935,11 +1058,11 @@
   function retaille() { if (document.body.getAttribute('data-ecran') === 'jeu') T.mesure(); }
   window.addEventListener('resize', function () { clearTimeout(tRetaille); tRetaille = setTimeout(retaille, 80); });
   window.addEventListener('orientationchange', function () { setTimeout(retaille, 250); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) tais(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { tais(); T.lache(); } });
   // empêche la page de défiler ou de zoomer sous le pinceau
   $('jeu').addEventListener('touchmove', function (e) { if (e.target.id === 'vif') e.preventDefault(); }, { passive: false });
   ecran('accueil');
 
   // pour les essais automatiques
-  window.__pinceau = { T: T, J: J, etat: etat, comparer: comparer, quelTon: quelTon, geo: geo, derouler: derouler, voix: voix };
+  window.__pinceau = { T: T, J: J, etat: etat, comparer: comparer, verdict: verdict, TOL: TOL, geoGeste: geoGeste, quelTon: quelTon, geo: geo, derouler: derouler, voix: voix };
 })();
