@@ -134,8 +134,9 @@
   function lancer(i) {
     arreter(); etat.mi = i; etat.ti = 0; montrer('jeu');
     var m = D[etat.age][i], ol = $('progres'); ol.innerHTML = '';
-    m.tours.forEach(function () { ol.appendChild(el('li')); });
-    ol.hidden = m.tours.length < 2;
+    etat.tours = D.partie(m);   // les mêmes savoirs, mais pas tout à fait la même partie que la dernière fois
+    etat.tours.forEach(function () { ol.appendChild(el('li')); });
+    ol.hidden = etat.tours.length < 2;
     jouer();
   }
   var CONSEIL = { choix: 'Touche ta réponse.', habiller: 'Touche les habits qu’il lui faut.', ordre: 'Touche une carte : elle va à la première place libre.', calcul: 'Tape ta réponse, puis touche OK.' };
@@ -143,7 +144,7 @@
   function verif(v) { $('verifier').hidden = !v; $('pied').classList.toggle('action', v); }
   function jouer() {
     arreter();
-    var m = D[etat.age][etat.mi], t = D.tour(m.tours[etat.ti]);
+    var t = D.tour(etat.tours[etat.ti]);
     etat.tour = t; etat.erreurs = 0; etat.fini = false;
     [].forEach.call($('progres').children, function (li, k) { li.className = k < etat.ti ? 'fait' : k === etat.ti ? 'ici' : ''; });
     $('consigne').textContent = t.consigne; aide(CONSEIL[t.type], 'conseil');
@@ -285,7 +286,7 @@
   function suite() {
     var m = D[etat.age][etat.mi];
     son.clic(); etat.clavier = null;
-    if (etat.ti + 1 < m.tours.length) { etat.ti++; jouer(); return; }
+    if (etat.ti + 1 < etat.tours.length) { etat.ti++; jouer(); return; }
     finMission(m);
   }
   function finMission(m) {
@@ -322,6 +323,13 @@
   $('son').addEventListener('click', function () { memo.son = !memo.son; garder(); majSon(); if (!memo.son) taire(); else son.clic(); });
   document.addEventListener('keydown', function (ev) { if (etat.ecran === 'jeu' && etat.clavier && $('bravo').hidden) etat.clavier(ev); });
   window.addEventListener('pagehide', taire);
+  // les animations de décor se figent quand l'onglet est caché, ou après 30 secondes sans toucher l'écran
+  var repos = 0;
+  function actif() { document.body.classList.remove('repos'); clearTimeout(repos); repos = setTimeout(function () { document.body.classList.add('repos'); }, 30000); }
+  ['pointerdown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, actif, { passive: true }); }); actif();
+  document.addEventListener('visibilitychange', function () { document.body.classList.toggle('cache', document.hidden); if (document.hidden) taire(); });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
+  // pour les essais automatiques : où en est-on, et quelle est la bonne réponse d'un calcul
+  window.Metiers = { etat: function () { var t = etat.tour; return { ecran: document.body.dataset.ecran, age: +etat.age, mission: etat.mi, tour: etat.ti, tours: etat.tours ? etat.tours.length : 0, type: t && t.type, rep: t && t.rep, fini: etat.fini, erreurs: etat.erreurs }; } };
   majSon(); accueil();
 })();

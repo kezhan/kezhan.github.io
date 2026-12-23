@@ -88,7 +88,10 @@ var VERIFS = {
   L.forEach(function (m, i) {
     console.log(' ' + (i + 1) + '. ' + m.titre);
     dit(G.a(m.icone) && phrase(m.savais) && m.manches.length > 0, 'icône, « le savais-tu » et ' + m.manches.length + ' manche(s)');
-    m.manches.forEach(function (k) {
+    // cent tirages : autant de manches que prévu, et chacune passe les mêmes vérifications
+    for (var n = 0, mal = ''; n < 100 && !mal; n++) { var L2 = D.tirage(m); if (L2.length !== m.manches.length) mal = L2.length + ' manches'; L2.forEach(function (k) { var r = VERIFS[k.type](k); if (r[1].length) mal = r.join(' '); }); }
+    dit(!mal, 'cent tirages au sort' + (mal ? '  ←  ' + mal : ''));
+    (m.plus || []).concat(m.manches).forEach(function (k) {
       if (!VERIFS[k.type]) { dit(false, 'type inconnu : ' + k.type); return; }
       var r = VERIFS[k.type](k);
       dit(!r[1].length, r[0] + (r[1].length ? '  ←  ' + r[1].join(' ; ') : ''));
@@ -101,5 +104,16 @@ var VERIFS = {
   D.MISSIONS[age].forEach(function (m) { m.manches.forEach(function (k) { if (k.type === 'qcm') places[k.bon]++; }); });
   console.log(''); dit(places.every(function (n) { return n >= 3; }), 'bonnes réponses réparties entre A, B et C : ' + places.join(', '));
 });
+// chaque pays de la carte : son repère tombe bien à l'intérieur de ses frontières (Natural Earth)
+var MONDE = require('./monde.js');
+function dansTrace(d, x, y) {
+  return d.split('M').filter(Boolean).some(function (a) {
+    var p = a.replace('Z', '').split('L').map(function (c) { return c.split(' ').map(Number); }), dedans = false;
+    for (var i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) dedans = !dedans;
+    return dedans;
+  });
+}
+console.log('');
+Object.keys(D.PAYS).forEach(function (id) { var c = D.PAYS[id], q = G.projeter(c.lon, c.lat); dit(!!MONDE.pays[id] && dansTrace(MONDE.pays[id], q[0], q[1]), 'le repère « ' + c.nom + ' » est bien dans le pays'); });
 console.log(soucis ? '\n' + soucis + ' souci(s).' : '\nTous les défis ont une solution.');
 process.exit(soucis ? 1 : 0);
