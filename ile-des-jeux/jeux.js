@@ -85,6 +85,8 @@ window.ILE_DES_JEUX = {
      texte: "Compter, payer le compte juste, rendre la monnaie : les pièces et les billets en euros."},
     {dossier: 'jeu-solfege', titre: "Les oiseaux sur le fil", quartier: 'musique', lieu: 'solfege',
      texte: "Lire la musique : aigu ou grave, les notes sur la portée, les durées, jouer une mélodie."},
+    {dossier: 'jeu-3d-globe', titre: "Le globe des explorateurs", quartier: 'monde', lieu: 'globe',
+     texte: "Un globe en 3D à faire tourner : continents, océans, pays, jour et nuit, saisons."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
