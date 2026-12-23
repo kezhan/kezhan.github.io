@@ -809,10 +809,10 @@ async function ask() {
   } else if (G.id === 'rythme') {
     const span = q.on[q.on.length - 1] + 1, A = $('#beads-a'); $('#beads-b').innerHTML = ''; G.taps = [];
     A.innerHTML = q.on.map(o => `<i class="bead" style="left:${((o + .5) / span * 100).toFixed(1)}%"></i>`).join('');
-    A.style.visibility = S.eye ? '' : 'hidden'; await wait(250);
-    for (let k = 0; k < q.on.length; k++) { tambour(); lamp(); kick($('#drum'), 'hit', 170); kick($('#batteur').firstChild, 'ring', 300); A.children[k].classList.add('on');
-      if (k < q.on.length - 1) await wait((q.on[k + 1] - q.on[k]) * B); }
-    await wait(B); for (const b of A.children) b.classList.remove('on');
+    A.style.visibility = S.eye ? '' : 'hidden'; const t0 = performance.now() + 250, moi = run, reste = o => t0 + o * B - performance.now();
+    for (let k = 0; k < q.on.length; k++) { await wait(reste(q.on[k]) - 150); const dt = Math.max(0, reste(q.on[k])); tambour({ in: dt }); // chaque coup est posé un peu en avance sur l'horloge du son : le modèle ne dérive pas
+      setTimeout(() => { if (moi !== run) return; lamp(); kick($('#drum'), 'hit', 170); kick($('#batteur').firstChild, 'ring', 300); A.children[k].classList.add('on'); }, dt); }
+    await wait(reste(q.on[q.on.length - 1] + 1)); for (const b of A.children) b.classList.remove('on');
   }
   G.phase = 'input'; prompt('hand');
   const moi = G; G.attente = setTimeout(() => { if (G === moi && G.phase === 'input') $('#b-replay').classList.add('appel'); }, 7000);
