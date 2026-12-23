@@ -12,7 +12,15 @@
   var mem = { son: true, age: '', 4: { faits: [] }, 7: { faits: [] } };
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
-    if (lu && lu[4] && lu[7] && Array.isArray(lu[4].faits) && Array.isArray(lu[7].faits)) mem = lu;
+    // on ne garde de la sauvegarde que ce qu'on reconnaît : une sauvegarde abîmée ne casse rien
+    if (lu && typeof lu === 'object') {
+      mem.son = lu.son !== false && lu.son !== 0;
+      mem.age = lu.age === '4' || lu.age === '7' ? lu.age : '';
+      ['4', '7'].forEach(function (a) {
+        var f = lu[a] && lu[a].faits, connus = M[a].map(function (m) { return m.id; });
+        if (Array.isArray(f)) mem[a].faits = connus.filter(function (id) { return f.indexOf(id) >= 0; });
+      });
+    }
   } catch (e) { /* pas de mémoire : on joue quand même */ }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
 
@@ -110,6 +118,15 @@
   var minuteries = [];
   function plusTard(f, ms) { var id = setTimeout(function () { minuteries = minuteries.filter(function (m) { return m !== id; }); f(); }, ms); minuteries.push(id); return id; }
   function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; taire(); fete.stop(); }
+  // Un double toucher ne doit rien déclencher de plus : après un changement d'écran ou de manche, les touchers sont
+  // ignorés un court instant (attend). Après une erreur, les réponses se figent le temps d'écouter l'explication (ecoute).
+  var finAttend = 0, finEcoute = 0;
+  function attendre(ms) { document.body.classList.add('attend'); clearTimeout(finAttend); finAttend = setTimeout(function () { document.body.classList.remove('attend'); }, ms); }
+  function ecouter(ms) { document.body.classList.add('ecoute'); clearTimeout(finEcoute); finEcoute = setTimeout(function () { document.body.classList.remove('ecoute'); }, ms); }
+  document.addEventListener('click', function (e) {
+    var b = document.body.classList;
+    if (b.contains('attend') || (b.contains('ecoute') && e.target.closest && e.target.closest('#scene'))) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
   function humeur(nom) {
     var o = $('#ours'); o.classList.remove('joie', 'pense'); void o.offsetWidth; if (nom) o.classList.add(nom);
   }
@@ -122,6 +139,7 @@
     $('#maison').hidden = nom !== 'jeu';
     $('#progres').hidden = nom !== 'jeu';
     $('#redire').hidden = nom !== 'jeu' || !window.speechSynthesis;
+    document.body.classList.remove('ecoute'); attendre(350);
     reveil();
   }
   function majSon() { $('#son').setAttribute('aria-pressed', String(!mem.son)); $('#son').setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
@@ -177,6 +195,7 @@
     if (!etat.file.length) { finMission(); return; }
     var m = M[etat.age][etat.mi];
     etat.i = etat.file.shift(); etat.propre = true; etat.finie = false;
+    document.body.classList.remove('ecoute'); attendre(300);
     var manche = m.manches[etat.i];
     $('#consigne').textContent = manche.txt; $('#consigne').hidden = false;
     $('#aide').hidden = true; $('#savoir').hidden = true; $('#continuer').hidden = true;
@@ -193,12 +212,14 @@
     var a = $('#aide'); a.textContent = texte; a.hidden = false;
     $('#bulle').className = 'astuce'; void a.offsetWidth; a.classList.add('neuf');
     humeur('pense'); son.aide();
+    ecouter(etat.age === '4' ? 1100 : 700);
     direSi4(texte);
     majProgres();
   }
   function gagne() {
     if (etat.finie) return;
     etat.finie = true;
+    document.body.classList.remove('ecoute'); attendre(450);
     var manche = M[etat.age][etat.mi].manches[etat.i], propre = etat.propre, texte;
     etat.statut[etat.i] = propre ? 'ok' : 'revoir';
     if (!propre) etat.file.push(etat.i);
@@ -231,7 +252,7 @@
     $('#bravoTexte').textContent = m.retenir;
     var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
     $('#suivante').hidden = !suite;
-    $('#bravo').hidden = false; document.body.classList.add('fin');
+    $('#bravo').hidden = false; document.body.classList.add('fin'); attendre(600);
     son.fanfare();
     fete.gerbe(window.innerWidth * 0.3, window.innerHeight * 0.55, 60); fete.gerbe(window.innerWidth * 0.7, window.innerHeight * 0.55, 60);
     direSi4('Bravo, mission réussie ! ' + m.retenir + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
@@ -303,6 +324,7 @@
         if (pos === liste.length) { fiche.innerHTML = ''; fiche.classList.add('vide'); boite.querySelector('.reste').innerHTML = ''; gagne(); return; }
         if ($('#bulle').className === 'astuce') { $('#aide').hidden = true; $('#bulle').className = ''; humeur(''); }
         poser(true);
+        ecouter(380);   // le temps de voir la carte suivante : un double toucher ne la range pas à l'aveugle
         return;
       }
       void b.offsetWidth; b.classList.add('non'); b.disabled = true;
@@ -340,10 +362,10 @@
       '</div></div><div class="jauge" aria-hidden="true"><i></i>' + D.ico('etoile') + '</div></div>';
     var boite = sc.firstChild, svg = boite.querySelector('svg.grande'), outil = boite.querySelector('.outil'), mousse = svg.querySelector('.mousse'), cadre = boite.querySelector('.cadre');
     var taches = S.taches.map(function (t, i) { return { t: t, vie: besoin, el: svg.querySelector('.tache[data-i="' + i + '"]') }; });
-    var faits = 0, avant = null, depuisBulle = 0;
+    var faits = 0, avant = null, depuisBulle = 0, doigt = null;
     function point(e) { var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; var ctm = svg.getScreenCTM(); return ctm ? p.matrixTransform(ctm.inverse()) : { x: 0, y: 0 }; }
     function frotter(e) {
-      if (etat.finie) return;
+      if (etat.finie || (doigt !== null && e.pointerId !== doigt)) return;   // un seul doigt frotte : le second ne compte pas
       var p = point(e), r = cadre.getBoundingClientRect();
       outil.style.transform = 'translate(' + (e.clientX - r.left) + 'px,' + (e.clientY - r.top) + 'px)'; outil.classList.add('la');
       if (!avant) { avant = p; return; }
@@ -371,10 +393,11 @@
         if (mousse.childNodes.length > 26) mousse.removeChild(mousse.firstChild);
       }
     }
-    svg.addEventListener('pointerdown', function (e) { avant = null; try { svg.setPointerCapture(e.pointerId); } catch (x) { /* rien */ } frotter(e); });
+    svg.addEventListener('pointerdown', function (e) { if (doigt !== null && e.pointerId !== doigt) return; doigt = e.pointerId; avant = null; try { svg.setPointerCapture(e.pointerId); } catch (x) { /* rien */ } frotter(e); });
     svg.addEventListener('pointermove', frotter);
-    svg.addEventListener('pointerleave', function () { avant = null; outil.classList.remove('la'); });
-    svg.addEventListener('pointerup', function (e) { avant = null; if (e.pointerType !== 'mouse') outil.classList.remove('la'); });
+    svg.addEventListener('pointerleave', function (e) { if (e.pointerId !== doigt && doigt !== null) return; avant = null; outil.classList.remove('la'); });
+    function leve(e) { if (e.pointerId !== doigt) return; doigt = null; avant = null; if (e.pointerType !== 'mouse') outil.classList.remove('la'); }
+    svg.addEventListener('pointerup', leve); svg.addEventListener('pointercancel', leve);
     return '';
   };
 
@@ -432,7 +455,7 @@
 
   /* ── composer un numéro d'urgence ── */
   JEUX.appel = function (m, sc) {
-    var tape = '', URG = { 15: 'le SAMU', 18: 'les pompiers', 112: 'le numéro d’urgence européen' };
+    var tape = '', derniere = '', quand = 0, URG = { 15: 'le SAMU', 18: 'les pompiers', 112: 'le numéro d’urgence européen' };
     sc.innerHTML = '<div class="appel"><div class="qui">' + D.image(m.img) + '</div><div class="tel"><div class="ecranTel"><span class="chiffres" role="status"></span></div><div class="touches">' +
       [1, 2, 3, 4, 5, 6, 7, 8, 9].map(touche).join('') +
       '<button type="button" class="touche efface" data-c="x" aria-label="Effacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z" fill="none"/><path d="M12 9l5 6M17 9l-5 6" fill="none"/></svg></button>' + touche(0) +
@@ -467,11 +490,12 @@
         var attendu = m.numero[tape.length];
         if (attendu === undefined) { maj(); return; }
         if (c !== attendu) {
+          if (c === derniere && Date.now() - quand < 450) return;   // un doigt qui rebondit sur la touche qu'on vient de taper
           void b.offsetWidth; b.classList.add('non'); plusTard(function () { b.classList.remove('non'); }, 500);
           erreur('Regarde le modèle : il faut maintenant le ' + attendu + '.');
           boite.querySelector('.touche[data-c="' + attendu + '"]').classList.add('ici'); return;
         }
-        tape += c; son.touche(c); maj(); return;
+        tape += c; derniere = c; quand = Date.now(); son.touche(c); maj(); return;
       }
       if (tape.length >= 3) return;
       tape += c; son.touche(c); maj();

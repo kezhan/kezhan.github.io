@@ -22,6 +22,9 @@ svg.ico { overflow: hidden; }
 /* quand personne ne joue depuis un moment, ou que l'onglet est caché : plus rien ne bouge */
 body.repos *, body.repos *::before, body.repos *::after { animation-play-state: paused !important; }
 
+/* un court instant après un changement d'écran, et pendant que le docteur explique une erreur : les touchers n'agissent pas */
+body.attend main, body.attend #bravo, body.ecoute #scene { pointer-events: none; }
+
 /* les grandes taches du fond (immobiles) */
 #fond { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 #fond i { position: absolute; border-radius: 58% 42% 55% 45% / 48% 60% 40% 52%; opacity: .55; }
