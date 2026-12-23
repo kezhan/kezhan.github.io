@@ -16,7 +16,6 @@ button:focus-visible, a:focus-visible { outline: 4px solid var(--encre); outline
 #fond, #vie, #nuit { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #vie { touch-action: none; }
 #nuit { pointer-events: none; display: none; image-rendering: auto; }
-body:not([data-ecran="jeu"]) #fond, body:not([data-ecran="jeu"]) #vie { filter: saturate(.9); }
 
 /* ───── la barre ───── */
 #barre { position: fixed; top: calc(8px + var(--haut)); left: calc(10px + var(--g)); right: calc(10px + var(--d)); display: flex; align-items: center; gap: 8px; pointer-events: none; z-index: 6; }
@@ -131,11 +130,14 @@ body[data-age="7"] #missions { grid-template-columns: repeat(5, 1fr); }
 /* ───── bravo ───── */
 .carton { width: min(480px, 100%); padding: 46px 22px 20px; overflow: visible; }
 .etoiles { position: absolute; left: 0; right: 0; top: -34px; display: flex; justify-content: center; gap: 6px; }
-.etoiles i { width: 60px; height: 60px; display: block; filter: drop-shadow(0 3px 0 rgba(35, 48, 74, .35)); } .etoiles i:nth-child(2) { width: 76px; height: 76px; margin-top: -10px; }
+.etoiles i { width: 60px; height: 60px; display: block; }
+.etoiles .etoile { stroke: #fff; stroke-width: 2.5; paint-order: stroke; stroke-linejoin: round; overflow: visible; } .etoiles i.on .etoile { stroke: #fff; stroke-width: 2.5; } .etoiles i:nth-child(2) { width: 76px; height: 76px; margin-top: -10px; }
 .etoiles i.on { animation: pop .5s cubic-bezier(.2, 1.6, .4, 1) both; } .etoiles i.on:nth-child(2) { animation-delay: .15s; } .etoiles i.on:nth-child(3) { animation-delay: .3s; }
 @keyframes pop { from { transform: scale(0) rotate(-40deg); } }
 #bravoTitre { color: var(--rouge); }
 #bravoTexte { margin: 10px 0 0; font-size: 1.12rem; line-height: 1.3; font-weight: 500; } #bravoTexte:empty { display: none; }
+#bravoTexte small { display: block; margin-top: 8px; font-size: .95rem; font-weight: 700; color: #5a6378; }
+#bravo[data-etoiles="0"] #bravoTitre { color: var(--bleu); }
 #paquet { display: flex; align-items: center; gap: 12px; margin: 14px auto 0; padding: 8px 16px; border-radius: 18px; background: #fff3cc; border: 3px dashed var(--or); text-decoration: none; text-align: left; line-height: 1.2; max-width: 360px; }
 #paquet svg { width: 52px; height: 52px; flex: none; } #paquet b { display: block; color: var(--rouge); }
 
@@ -165,6 +167,7 @@ body[data-age="4"] #agentTexte { font-size: 1.3rem; font-weight: 700; }
 .carte.non { animation: nonBouton .45s; background: #ffd9d2; }
 .carte.pris, .carte:disabled { opacity: .45; box-shadow: none; transform: translateY(4px); cursor: default; }
 .carte.bon { background: #dff5e4; border-color: var(--vert); opacity: 1; }
+.carte.attente { opacity: .55; pointer-events: none; }
 .carte .vehicule { width: 200px; height: 116px; } body.petit .carte .vehicule { width: 132px; height: 77px; }
 .carte .img { width: 64px; height: 64px; }
 .grosPanneau .panneau { width: 150px; height: 150px; filter: drop-shadow(0 5px 6px rgba(35, 48, 74, .3)); }
@@ -207,9 +210,9 @@ body.haut #hud { top: calc(140px + var(--haut)); } body.haut #hud.regards { top:
 body.haut #missions, body.haut[data-age="7"] #missions { grid-template-columns: repeat(3, 1fr); }
 body.haut main { padding-top: calc(72px + var(--haut)); }
 body.haut #scene { max-height: calc(100vh - 160px - var(--haut) - var(--bas) - var(--act, 0px)); top: auto; bottom: calc(12px + var(--bas) + var(--act, 0px)); transform: translateX(-50%); }
-body.petit #retour, body.petit #barre button, body.petit #num { height: 42px; min-width: 42px; font-size: .92rem; padding: 0 12px 0 6px; } body.petit #barre button { padding: 0; } body.petit #num { padding: 0 10px; }
+body.petit #retour, body.petit #barre button, body.petit #num { height: 44px; min-width: 44px; font-size: .92rem; padding: 0 12px 0 6px; } body.petit #barre button { padding: 0; } body.petit #num { padding: 0 10px; }
 body.petit #barre svg { width: 22px; height: 22px; }
-body.petit #consigne { min-height: 42px; padding: 3px 12px 3px 5px; border-bottom-width: 4px; left: calc(50% + 42px + var(--g) / 2 - var(--d) / 2); width: calc(100vw - 306px - var(--g) - var(--d)); } body.petit #consigne #bulle { width: 34px; height: 34px; }
+body.petit #consigne { min-height: 42px; padding: 3px 12px 3px 5px; border-bottom-width: 4px; left: calc(50% + 50px + var(--g) / 2 - var(--d) / 2); width: calc(100vw - 326px - var(--g) - var(--d)); } body.petit #consigne #bulle { width: 34px; height: 34px; }
 body.petit #texte, body.petit[data-age="4"] #texte { font-size: .95rem; }
 body.petit.haut #consigne { top: calc(56px + var(--haut)); left: 50%; width: calc(100vw - 16px - var(--g) - var(--d)); }
 body.petit .act { min-height: 56px; font-size: .92rem; padding: 4px 12px 4px 6px; border-width: 3px; border-radius: 18px; gap: 6px; } body.petit .act .pic { width: 40px; height: 40px; }
@@ -223,7 +226,7 @@ body.petit .age .dessin { width: 54px; height: 54px; } body.petit .age b { font-
 body.petit #missions { gap: 8px; margin-top: 8px; } body.petit .mission .img { width: 40px; height: 40px; } body.petit .mission b { font-size: .76rem; } body.petit .mission { padding: 5px 3px; border-radius: 14px; }
 body.petit .mission .no { width: 22px; height: 22px; font-size: .75rem; left: -4px; top: -5px; } body.petit .mission .et i { width: 13px; height: 13px; }
 body.petit:not(.haut) #missions { grid-template-columns: repeat(5, 1fr); } body.petit:not(.haut)[data-age="4"] #missions { grid-template-columns: repeat(4, 1fr); }
-body.petit .choix { margin-top: 8px; } body.petit .choix button, body.petit .choix a { min-height: 42px; font-size: .9rem; padding: 0 14px; } body.petit .choix .grand { min-height: 48px; font-size: 1rem; }
+body.petit .choix { margin-top: 8px; } body.petit .choix button, body.petit .choix a { min-height: 44px; font-size: .9rem; padding: 0 14px; } body.petit .choix .grand { min-height: 48px; font-size: 1rem; }
 body.petit .carton { padding: 30px 14px 12px; } body.petit .etoiles { top: -26px; } body.petit .etoiles i { width: 44px; height: 44px; } body.petit .etoiles i:nth-child(2) { width: 54px; height: 54px; }
 body.petit #bravoTexte { font-size: .95rem; margin-top: 6px; } body.petit #paquet { margin-top: 8px; padding: 5px 10px; font-size: .9rem; } body.petit #paquet svg { width: 38px; height: 38px; }
 body.petit #agent { padding: 10px 14px 10px 8px; gap: 8px; border-radius: 22px; } body.petit #agentDessin { width: 84px; } body.petit #agentTitre { font-size: 1.15rem; }
@@ -235,14 +238,20 @@ body.petit #scene.basse { max-height: calc(100vh - 62px - var(--haut) - var(--ba
 body.petit #scene h3 { font-size: 1rem; margin-bottom: 4px; } body.petit .rangee { gap: 8px; } body.petit .carte { font-size: .84rem; padding: 5px 6px; border-radius: 14px; min-width: 70px; }
 body.petit .carte .img { width: 42px; height: 42px; } body.petit .grosPanneau .panneau { width: 84px; height: 84px; } body.petit .grosPanneau { margin: 0 0 6px; }
 body.petit .familles .carte { width: 104px; } body.petit .familles .carte svg { width: 44px; height: 44px; }
-body.petit .reponses { gap: 6px; } body.petit .reponses .carte { min-height: 42px; padding: 6px 12px; font-size: .9rem; }
+body.petit .reponses { gap: 6px; } body.petit .reponses .carte { min-height: 44px; padding: 6px 12px; font-size: .9rem; }
 body.petit .ecoute { width: 70px; height: 70px; margin-bottom: 8px; } body.petit .ecoute svg { width: 40px; height: 40px; }
 body.petit .objets { gap: 6px; margin-top: 6px; } body.petit .fait { font-size: .88rem; min-height: 2.4em; margin-top: 4px; }
-body.petit .clavier { grid-template-columns: repeat(3, 54px); gap: 5px; } body.petit .clavier button { height: 40px; font-size: 1.2rem; border-radius: 12px; } body.petit .ecranTel { height: 40px; font-size: 1.5rem; min-width: 170px; margin-bottom: 6px; }
+body.petit .clavier { grid-template-columns: repeat(3, 54px); gap: 5px; } body.petit .clavier button { height: 44px; font-size: 1.2rem; border-radius: 12px; } body.petit .ecranTel { height: 40px; font-size: 1.5rem; min-width: 170px; margin-bottom: 6px; }
 body.petit .numeros { font-size: .86rem; gap: 4px; } body.petit .ordre .carte { padding: 6px 10px; font-size: .9rem; } body.petit .ordre { gap: 6px; }
 body.petit .tenue .noa { width: 80px; } body.petit #hud .feu-pieton { width: 60px; } body.petit #hud .panneau { width: 70px; height: 70px; } body.petit #hud { top: calc(56px + var(--haut)); }
 body.petit.haut #hud { top: calc(112px + var(--haut)); } body.petit.haut #hud.regards { top: calc(112px + var(--haut)); } body.petit .pas-regard i { width: 34px; height: 34px; } body.petit .pas-regard i svg { width: 22px; height: 22px; }
 body.petit.haut .objets { grid-template-columns: repeat(3, 1fr); }
+/* téléphone couché : la scène se cale sous la barre, laisse la place des boutons, et rien ne défile */
+body.petit:not(.haut) #scene:not(.basse) { top: calc(max(62px, var(--cons, 46px) + 14px) + var(--haut)); transform: translateX(-50%); max-height: calc(100vh - max(68px, var(--cons, 46px) + 20px) - var(--haut) - var(--bas) - var(--act, 0px)); }
+body.petit:not(.haut) #scene:not(.basse) .schema { max-height: calc(100vh - 162px - var(--haut) - var(--bas) - var(--act, 0px)) !important; width: auto; }
+body.petit:not(.haut) .equipe svg { display: none; } body.petit:not(.haut) .equipe .fait { min-height: 0; text-align: center !important; }
+body.petit:not(.haut) .grosPanneau .panneau { width: 60px; height: 60px; } body.petit:not(.haut) .grosPanneau { margin-bottom: 2px; }
+body.petit:not(.haut) #carte h2 { font-size: 1.45rem; }
 @media (max-height: 420px) { body.petit .histoire { display: none; } body.petit .ruban { display: none; } body.petit h1 { margin-bottom: 8px; } }
 
 @media (prefers-reduced-motion: reduce) {

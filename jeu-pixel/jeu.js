@@ -5,7 +5,17 @@
   'use strict';
   var M = window.Modeles, COUL = M.COULEURS, LET = M.LETTRES;
   function $(s) { return document.querySelector(s); }
-  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  // typographie française : espace insécable avant ? ! : ; » et après «
+  function typo(t) { return String(t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = typo(txt); return e; }
+  function ecrire(sel, txt) { $(sel).textContent = typo(txt); }
+  // Les couleurs et la gomme réagissent dès que le doigt se pose (pointerdown), sans attendre le « clic » :
+  // juste après un trait glissé vite, le navigateur peut avaler le toucher suivant, et la couleur ne changerait pas. Le clic reste pour le clavier.
+  function presser(b, f) {
+    var t = -1e9;
+    b.addEventListener('pointerdown', function (e) { if (e.button) return; t = performance.now(); f.call(b); });
+    b.addEventListener('click', function () { if (performance.now() - t > 700) f.call(b); });
+  }
   var reduit = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function top() { return performance.now(); }
   var ENCRE = '#2b2140', ROUGE = '#e5484d', BLEU = '#2f6fde';
@@ -14,13 +24,20 @@
   var CLE = 'pixel-atelier', MAX_GALERIE = 30;
   var memo = { son: true, fait: { 4: {}, 7: {} }, galerie: [] };
   function oeuvreValide(o) { return o && [8, 12, 16].indexOf(o.t) >= 0 && typeof o.g === 'string' && o.g.length === o.t * o.t && o.g.split('').every(function (k) { return k === '.' || COUL[k]; }); }
+  // on ne garde d'une mémoire relue que ce qui a la bonne forme : des étapes connues, des mosaïques entières
+  function etapesFaites(o, age) {
+    var out = {};
+    if (o && typeof o === 'object') M.ETAPES[age].forEach(function (e) { if (Object.prototype.hasOwnProperty.call(o, e.id) && o[e.id]) out[e.id] = 1; });
+    return out;
+  }
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
-    if (lu && lu.fait) {
-      memo.son = lu.son !== false; memo.fait[4] = lu.fait[4] || {}; memo.fait[7] = lu.fait[7] || {};
-      if (Array.isArray(lu.galerie)) memo.galerie = lu.galerie.filter(oeuvreValide).slice(0, MAX_GALERIE);
+    if (lu && typeof lu === 'object') {
+      memo.son = lu.son !== false;
+      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = etapesFaites(lu.fait[4], '4'); memo.fait[7] = etapesFaites(lu.fait[7], '7'); }
+      if (Array.isArray(lu.galerie)) memo.galerie = lu.galerie.filter(oeuvreValide).map(function (o) { return { t: o.t, g: o.g }; }).slice(0, MAX_GALERIE);
     }
-  } catch (e) { /* mémoire illisible : on repart de zéro */ }
+  } catch (e) { /* mémoire illisible ou interdite : on repart de zéro */ }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); return true; } catch (e) { return false; } }
 
   // ---------- les sons et la voix ----------
@@ -140,7 +157,7 @@
     var P = this;
     P.cv = cv; P.cadre = cadre; P.x = cv.getContext('2d');
     P.cols = 1; P.rows = 1; P.cases = ['.']; P.fixes = {}; P.pop = {}; P.clign = []; P.marques = {};
-    P.guide = null; P.cercle = -1; P.actif = false; P.surCase = null; P.surFin = null; P.dernier = -1; P.vagueT = 0; P.trait = null; P.raf = 0;
+    P.guide = null; P.cercle = -1; P.actif = false; P.poseA = {}; P.surCase = null; P.surFin = null; P.dernier = -1; P.vagueT = 0; P.trait = null; P.raf = 0;
     P.couleur = 'R'; P.gomme = false; P.s = 40; P.ox = 0; P.oy = 0; P.w = 0; P.h = 0; P.d = 1;
     function indice(e) {
       var b = cv.getBoundingClientRect(), c = Math.floor((e.clientX - b.left - P.ox) / P.s), r = Math.floor((e.clientY - b.top - P.oy) / P.s);
@@ -171,16 +188,19 @@
   }
   Plateau.prototype.regler = function (o) {
     this.cols = o.cols; this.rows = o.rows; this.cases = o.cases; this.fixes = o.fixes || {}; this.etiquettes = !!o.etiquettes; this.axe = o.axe || '';
-    this.fantome = o.fantome || null; this.blocs = o.blocs || 0; this.maxi = o.maxi || 84;
-    this.pop = {}; this.clign = []; this.marques = {}; this.guide = null; this.cercle = -1; this.dernier = -1; this.vagueT = 0; this.trait = null; this.actif = true;
+    this.fantome = o.fantome || null; this.blocs = o.blocs || 0; this.maxi = o.maxi || 84; this.bulle = o.bulle || 0;
+    this.pop = {}; this.poseA = {}; this.clign = []; this.marques = {}; this.guide = null; this.cercle = -1; this.dernier = -1; this.vagueT = 0; this.trait = null; this.actif = true;
     this.mesurer();
   };
   Plateau.prototype.mesurer = function () {
     var b = this.cadre.getBoundingClientRect();
     if (b.width < 40 || b.height < 40) return;
-    var lab = this.etiquettes ? 0.62 : 0, pad = 9, marge = 16;
-    var s = Math.floor(Math.min((b.width - 2 * marge - 2 * pad) / (this.cols + lab), (b.height - 2 * marge - 2 * pad) / (this.rows + lab)));
-    s = Math.max(14, Math.min(s, this.maxi));
+    var lab = this.etiquettes ? 0.62 : 0, pad = 9, marge = Math.min(b.width, b.height) < 420 ? 11 : 16, P = this;
+    function taille(h) { return Math.max(14, Math.min(P.maxi, Math.floor(Math.min((b.width - 2 * marge - 2 * pad) / (P.cols + lab), (h - 2 * marge - 2 * pad) / (P.rows + lab))))); }
+    // une bande libre sous le plateau pour la bulle d'aide, tant qu'elle ne rapetisse pas (ou presque pas) les cases ; sinon la bulle se pose sur le plateau, loin de la case dont elle parle
+    var s = taille(b.height), bande = 0;
+    if (this.bulle) { var s2 = taille(b.height - this.bulle); if (s2 === s || s2 >= 60) { s = s2; bande = this.bulle; } }
+    this.cadre.classList.toggle('bande', bande > 0); this.cv.style.marginBottom = bande ? bande + 'px' : '';
     this.s = s; this.d = Math.min(2, window.devicePixelRatio || 1); this.ox = this.oy = pad + Math.round(lab * s);
     this.w = this.ox + s * this.cols + pad; this.h = this.oy + s * this.rows + pad;
     this.cv.style.width = this.w + 'px'; this.cv.style.height = this.h + 'px';
@@ -259,7 +279,7 @@
     }
     if (P.axe) {                           // l'axe de symétrie
       x.lineCap = 'round'; x.setLineDash([s * 0.22, s * 0.2]);
-      [['#fffaf0', 7], [ROUGE, 4]].forEach(function (trace) {
+      [['#fffaf0', Math.max(8, s * 0.11)], [ROUGE, Math.max(4.5, s * 0.06)]].forEach(function (trace) {
         x.strokeStyle = trace[0]; x.lineWidth = trace[1]; x.beginPath();
         if (P.axe.indexOf('V') >= 0) { x.moveTo(ox + cols * s / 2, oy - 5); x.lineTo(ox + cols * s / 2, oy + rows * s + 5); }
         if (P.axe.indexOf('H') >= 0) { x.moveTo(ox - 5, oy + rows * s / 2); x.lineTo(ox + cols * s + 5, oy + rows * s / 2); }
@@ -289,12 +309,13 @@
   function peindre(P, i, premier, trait) {
     if (P.fixes[i]) { if (premier) { son.verrou(); P.clignoter(i, '#9aa3b2', 350); } return false; }
     var k = P.gomme ? '.' : P.couleur;
+    if (premier && !P.gomme && P.cases[i] === k && top() - (P.poseA[i] || 0) < 450) return false;   // un double toucher ne reprend pas le carreau qu'il vient de poser
     if (premier) trait.efface = !P.gomme && P.cases[i] === k;     // retoucher un carreau de la même couleur l'enlève
     if (trait.efface) k = '.';
     if (P.cases[i] === k) return false;
     if (!(i in trait.avant)) trait.avant[i] = P.cases[i];
     P.cases[i] = k; trait.touche[i] = 1;
-    if (k === '.') son.efface(); else { P.pop[i] = top(); son.pose(); }
+    if (k === '.') son.efface(); else { P.pop[i] = P.poseA[i] = top(); son.pose(); }
     return true;
   }
 
@@ -325,35 +346,48 @@
       if (fait) faits++; else if (libre && prochain < 0) { prochain = i; b.className += ' ici'; }
       b.type = 'button'; b.disabled = !libre;
       b.setAttribute('aria-label', (i + 1) + '. ' + e.titre + (fait ? ' (réussie)' : libre ? '' : ' (pas encore ouverte)'));
-      var cv = el('canvas'); cv.width = cv.height = 180;
-      if (fait) vignette(cv, M.imageFinale(e)); else attente(cv, i + 1, libre);
-      b.appendChild(cv); b.appendChild(el('span', null, e.titre));
+      b.appendChild(tableauDuMur(J.age + e.id + (fait ? 'f' : libre ? 'l' : 'x'), fait ? function (cv) { vignette(cv, M.imageFinale(e)); } : function (cv) { attente(cv, i + 1, libre); })); b.appendChild(el('span', null, e.titre));
       b.addEventListener('click', function () { son.clic(); lancer(i); });
       li.appendChild(b); ul.appendChild(li);
     });
-    $('#murSur').textContent = J.age + ' ans · ' + faits + ' sur ' + J.liste.length;
-    $('#murTitre').textContent = faits === J.liste.length ? 'Tout le mur est rempli !' : 'Le mur de l’atelier';
+    ecrire('#murSur', J.age + ' ans · ' + faits + ' sur ' + J.liste.length);
+    ecrire('#murTitre', faits === J.liste.length ? 'Tout le mur est rempli !' : 'Le mur de l’atelier');
     montrer('mur');
     if (J.age === '4') dire(faits === J.liste.length ? 'Tu as tout réussi ! Touche une mosaïque pour la refaire.' : 'Touche le cadre qui brille.');
     var ici = ul.querySelector('.ici'); if (ici && ici.scrollIntoView) ici.scrollIntoView({ block: 'nearest' });
   }
+  // les petits tableaux du mur sont dessinés une seule fois, quelques-uns par image, pour que le mur s'ouvre sans à-coup
+  var murFaits = {}, murFile = [], murRaf = 0;
+  function tableauDuMur(cle, dessin) {
+    var cv = murFaits[cle];
+    if (cv) return cv;
+    cv = murFaits[cle] = el('canvas'); cv.width = cv.height = 280;
+    murFile.push(function () { dessin(cv); });
+    if (!murRaf) murRaf = requestAnimationFrame(function vide() {
+      var t0 = top(); murRaf = 0;
+      while (murFile.length && top() - t0 < 5) murFile.shift()();
+      if (murFile.length) murRaf = requestAnimationFrame(vide);
+    });
+    return cv;
+  }
   function attente(cv, n, libre) {   // un cadre encore vide : la plaque nue et son numéro
-    var x = cv.getContext('2d'), W = cv.width, s = 36, o = (W - s * 4) / 2;
-    x.clearRect(0, 0, W, W); x.fillStyle = '#efe3cf'; arrondi(x, o - 8, o - 8, s * 4 + 16, s * 4 + 16, 12); x.fill();
+    var x = cv.getContext('2d'), W = cv.width, s = 56, o = (W - s * 4) / 2;
+    x.clearRect(0, 0, W, W); x.fillStyle = '#efe3cf'; arrondi(x, o - 12, o - 12, s * 4 + 24, s * 4 + 24, 18); x.fill();
     for (var i = 0; i < 16; i++) creux(x, o + (i % 4) * s, o + Math.floor(i / 4) * s, s);
-    x.fillStyle = libre ? ENCRE : 'rgba(43,33,64,.35)'; x.font = '800 78px "Baloo 2", system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), W / 2, W / 2 + 6);
+    x.fillStyle = libre ? ENCRE : 'rgba(43,33,64,.35)'; x.font = '800 120px "Baloo 2", system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), W / 2, W / 2 + 9);
   }
 
   // ---------- une étape ----------
   var plateau = new Plateau($('#plateau'), $('#cadre'));
   var aideT = 0;
-  function montrerAide(texte, i) { var a = $('#aide'); a.textContent = texte; a.classList.toggle('haut', i != null && Math.floor(i / J.cols) >= J.rows / 2); a.hidden = false; clearTimeout(aideT); aideT = setTimeout(cacherAide, 9000); }
+  function montrerAide(texte, i) { var a = $('#aide'); a.textContent = typo(texte); a.classList.toggle('haut', i != null && Math.floor(i / J.cols) >= J.rows / 2); a.hidden = false; clearTimeout(aideT); aideT = setTimeout(cacherAide, 9000); }
   function cacherAide() { clearTimeout(aideT); $('#aide').hidden = true; }
   function coul(k) { return COUL[k]; }
+  function du(k) { return (/^[aeiouh]/.test(COUL[k].nom) ? 'de l’' : 'du ') + COUL[k].nom; }   // du rouge, de l’orange
   function nomDe(i) { return M.nomCase(i % J.cols, Math.floor(i / J.cols)); }
 
   function consigne(texte, parle) {
-    $('#consigne').textContent = texte; J.voix = parle || texte;
+    ecrire('#consigne', texte); J.voix = parle || texte;
     if (J.age === '4') dire(J.voix);
   }
   function palette(lettres, hote, P, noms) {
@@ -363,7 +397,7 @@
       var b = el('button', 'pot'); b.type = 'button'; b.setAttribute('data-c', k); b.setAttribute('aria-label', COUL[k].nom); b.setAttribute('aria-pressed', n === 0 ? 'true' : 'false');
       b.style.setProperty('--c', COUL[k].hex); b.style.setProperty('--f', nuance(COUL[k].hex, -0.28));
       if (noms) b.appendChild(el('span', null, COUL[k].nom));
-      b.addEventListener('click', function () { choisir(k, hote, P); son.clic(); if (J.age === '4' && ecran === 'jeu') dire(COUL[k].nom); });
+      presser(b, function () { choisir(k, hote, P); son.clic(); if (J.age === '4' && ecran === 'jeu') dire(COUL[k].nom); });
       hote.appendChild(b);
     });
     P.couleur = lettres[0]; P.gomme = false;
@@ -396,13 +430,21 @@
     return cv;
   }
 
+  // l'étape telle qu'elle sera jouée cette fois : jamais deux fois de suite la même version
+  var dernierTirage = {};
+  function tirage(e) {
+    var t, s, n = 0, cle = J.age + e.id;
+    do { t = M.tirer(e); s = JSON.stringify([t.image || t.petit || t.figure, t.cote, t.de, t.dx, t.dy, t.questions]); } while (s === dernierTirage[cle] && ++n < 12);
+    dernierTirage[cle] = s;
+    return t;
+  }
   function lancer(i) {
     toutArreter();
-    J.i = i; J.e = J.liste[i]; J.fini = false; J.modele = null; J.coches = null;
+    J.i = i; J.e = tirage(J.liste[i]); J.fini = false; J.modele = null; J.coches = null; J.recompte = false; J.attend = false; J.encore = false;
     montrer('jeu');
     var ol = $('#progres'); ol.innerHTML = '';
     J.liste.forEach(function (e, n) { var li = el('li', (memo.fait[J.age][e.id] ? 'fait ' : '') + (n === i ? 'ici' : '')); li.appendChild(el('span', null, String(n + 1))); ol.appendChild(li); });
-    $('#numero').textContent = 'Étape ' + (i + 1) + ' · ' + J.e.titre;
+    ecrire('#numero', 'Étape ' + (i + 1) + ' · ' + J.e.titre);
     preparer();
   }
 
@@ -410,7 +452,7 @@
     var e = J.e, t = e.type, img = M.imageFinale(e), cols = img[0].length, rows = img.length, grand = J.age === '4';
     J.cols = cols; J.rows = rows; J.cible = M.aPlat(img);
     var cases = J.cible.map(function () { return '.'; }), fixes = {}, c, r, i;
-    var o = { cols: cols, rows: rows, cases: cases, fixes: fixes, etiquettes: !grand, maxi: grand ? 124 : 84 };
+    var o = { cols: cols, rows: rows, cases: cases, fixes: fixes, etiquettes: !grand, maxi: grand ? 124 : 100, bulle: 66 };
     var contenu = $('#contenu'); contenu.innerHTML = ''; contenu.className = t;
     var peinture = ['copie', 'suite', 'sym', 'codeCases', 'codeLignes', 'agrandir', 'translation'].indexOf(t) >= 0;
     $('#jeu').setAttribute('data-type', t);
@@ -428,12 +470,12 @@
       consigne(rows > 1 ? 'Continue chaque motif jusqu’au bout.' : 'Continue le motif jusqu’au bout.', 'Regarde bien les couleurs qui se répètent. Continue le motif jusqu’au bout de chaque ligne.');
       contenu.appendChild(dessinSuite(img, e.donne));
     } else if (t === 'sym') {
-      for (i = 0; i < cases.length; i++) { c = i % cols; r = (i - c) / cols; var m = M.miroir(c, r, cols, rows, e.axe); if (m.c === c && m.r === r) { cases[i] = J.cible[i]; fixes[i] = 1; } }
+      for (i = 0; i < cases.length; i++) { c = i % cols; r = (i - c) / cols; var m = M.miroir(c, r, cols, rows, e.axe, e.cote); if (m.c === c && m.r === r) { cases[i] = J.cible[i]; fixes[i] = 1; } }
       o.axe = e.axe;
       if (grand) consigne('Termine le papillon : les deux ailes sont pareilles.', 'Termine le papillon. De chaque côté du trait rouge, les deux ailes sont pareilles, comme dans un miroir.');
       else consigne(e.axe === 'V' ? 'Complète la figure : le trait rouge est un miroir. Chaque case a son reflet de l’autre côté, à la même distance de l’axe.'
-        : e.axe === 'H' ? 'Cette fois l’axe est couché : le bas est le reflet du haut, comme dans l’eau d’un lac.'
-          : 'Deux axes ! On ne te donne qu’un quart : reflète-le à droite, puis reflète le tout vers le bas.');
+        : e.axe === 'H' ? (e.cote.h ? 'Cette fois l’axe est couché : on te donne le bas. Le haut est son reflet, à la même distance de l’axe.' : 'Cette fois l’axe est couché : le bas est le reflet du haut, comme dans l’eau d’un lac.')
+          : 'Deux axes ! On ne te donne qu’un quart : reflète-le de l’autre côté de l’axe debout, puis reflète le tout de l’autre côté de l’axe couché.');
       contenu.appendChild(dessinAxe(e.axe));
     } else if (t === 'codeCases') {
       consigne('Lis le code et colorie chaque case. La lettre donne la colonne, le nombre donne la ligne.');
@@ -446,7 +488,8 @@
         p.appendChild(liste); contenu.appendChild(p);
       });
     } else if (t === 'codeLignes') {
-      consigne('Chaque ligne se lit de gauche à droite : « 2 vides, 3 rouges » veut dire 2 cases laissées vides, puis 3 cases rouges.');
+      var premiere = J.liste.filter(function (x) { return x.type === t; })[0] === J.liste[J.i];     // l'explication longue la première fois seulement
+      consigne(premiere ? 'Chaque ligne se lit de gauche à droite : « 2 vides, 3 rouges » veut dire 2 cases laissées vides, puis 3 cases rouges.' : 'Lis chaque ligne de gauche à droite : le nombre de cases, puis leur couleur.');
       J.coches = [];
       M.codeLignes(img).forEach(function (suites, rr) {
         var p = el('p', 'ligne'), cs = [];
@@ -461,10 +504,7 @@
       consigne('Agrandis la figure : deux fois plus large, deux fois plus haute. Chaque case du modèle devient un carré de 2 cases sur 2.');
     } else if (t === 'translation') {
       o.fantome = M.aPlat(M.poser(e.figure, cols, rows, e.de[0], e.de[1]));
-      var bouts = [];
-      if (e.dx) bouts.push(Math.abs(e.dx) + ' cases vers la ' + (e.dx > 0 ? 'droite' : 'gauche'));
-      if (e.dy) bouts.push(Math.abs(e.dy) + ' cases vers le ' + (e.dy > 0 ? 'bas' : 'haut'));
-      J.glisse = bouts.join(' et de ');
+      J.glisse = M.texteGlisse(e.dx, e.dy);
       consigne('Fais glisser la figure de ' + J.glisse + '. Elle ne tourne pas et ne change pas : redessine-la à sa nouvelle place.');
       contenu.appendChild(dessinFleche(e.dx, e.dy));
     } else if (t === 'compter' || t === 'chasse') {
@@ -546,7 +586,7 @@
   function expliquer(i) {
     var e = J.e, t = e.type, veut = J.cible[i], a = plateau.cases[i], cols = J.cols, c = i % cols, r = (i - c) / cols, nom = nomDe(i), m, temoin = -1, texte;
     if (J.age === '4') {
-      if (t === 'sym') { m = M.miroir(c, r, cols, J.rows, e.axe); temoin = m.r * cols + m.c; }
+      if (t === 'sym') { m = M.miroir(c, r, cols, J.rows, e.axe, e.cote); temoin = m.r * cols + m.c; }
       if (veut === '.') texte = t === 'sym' ? 'Regarde de l’autre côté du trait : la case en face est vide. Celle-ci reste vide aussi. Prends la gomme.' : 'Sur le modèle, cette case est vide. Prends la gomme pour l’effacer.';
       else if (t === 'copie') texte = 'Regarde le modèle : cette case est ' + coul(veut).fem + '.';
       else if (t === 'suite') {
@@ -557,7 +597,7 @@
       return { texte: texte, temoin: temoin };
     }
     if (t === 'sym') {
-      m = M.miroir(c, r, cols, J.rows, e.axe); temoin = m.r * cols + m.c;
+      m = M.miroir(c, r, cols, J.rows, e.axe, e.cote); temoin = m.r * cols + m.c;
       var ref = M.nomCase(m.c, m.r), ou = e.axe === 'VH' ? 'à travers les axes' : 'de l’autre côté de l’axe, à la même distance';
       texte = veut === '.' ? nom + ' doit rester vide : son reflet ' + ref + ', ' + ou + ', est vide.' : nom + ' est le reflet de ' + ref + ', ' + ou + ' : elle doit être ' + coul(veut).fem + '.';
     } else if (t === 'codeCases') {
@@ -593,16 +633,24 @@
   }
 
   // --- compter (4 ans) ---
+  // On compte en touchant chaque case (une seule fois), puis on touche le nombre sur le pavé de 1 à 9.
+  // Un mauvais nombre : on recompte ensemble, puis on recommence avec d'autres cases (pas de réussite au hasard).
   function lancerCompter() {
     var e = J.e, k = e.couleur, bon = J.cible.filter(function (v) { return v === k; }).length, contenu = $('#contenu');
-    J.n = 0;
-    consigne('Combien de cases ' + coul(k).plur + ' ?', 'Combien y a-t-il de cases ' + coul(k).plur + ' ? Touche-les une par une pour les compter, puis choisis le bon nombre.');
+    J.n = 0; J.recompte = false;
+    consigne('Combien de cases ' + coul(k).plur + ' ?', J.encore ? 'À toi maintenant ! Touche chaque case ' + coul(k).nom + ' pour la compter, puis touche le bon nombre.'
+      : 'Combien y a-t-il de cases ' + coul(k).plur + ' ? Touche-les une par une pour les compter, puis touche le bon nombre.');
     var q = el('div', 'question'); q.appendChild(pastille(k, 96)); q.appendChild(el('b', null, '?')); contenu.appendChild(q);
-    var choix = el('div', 'choix');
-    e.choix.forEach(function (v) {
+    var choix = el('div', 'choix pave');
+    [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (v) {
       var b = el('button', 'nombre', String(v)); b.type = 'button';
       b.addEventListener('click', function () {
         if (J.fini || J.recompte) return;
+        if (J.n < bon) {                      // pas encore tout compté : on montre une case oubliée
+          var t = J.n ? 'Il reste des cases ' + coul(k).plur + ' à compter. Touche-les toutes, une par une.' : 'Compte d’abord : touche chaque case ' + coul(k).nom + ', une par une.';
+          for (var i = 0; i < J.cible.length; i++) if (J.cible[i] === k && !plateau.marques[i]) { plateau.clignoter(i, '#3fae5a', 2400); break; }
+          son.clic(); montrerAide(t); dire(t); return;
+        }
         if (v === bon) { son.bien(); reussir(); return; }
         b.disabled = true; son.oups(); recompter(bon, k);
       });
@@ -615,45 +663,59 @@
         var t = J.cible[i] === '.' ? 'Cette case est vide. On compte les cases ' + coul(k).plur + '.' : 'Cette case est ' + coul(J.cible[i]).fem + '. On compte les cases ' + coul(k).plur + '.';
         plateau.clignoter(i, '#9aa3b2', 1200); montrerAide(t, i); dire(t); return;
       }
-      if (plateau.marques[i]) return;
+      if (plateau.marques[i]) { var d = 'Celle-ci est déjà comptée : c’est la numéro ' + plateau.marques[i] + '.'; montrerAide(d, i); dire(d); return; }
       cacherAide(); J.n++; plateau.marques[i] = J.n; plateau.pop[i] = top(); son.compte(J.n); dire(String(J.n));
     };
     plateau.surFin = null;
   }
-  // on recompte ensemble : les cases s'allument une à une
+  // on recompte ensemble : les cases s'allument une à une ; puis d'autres cases, à l'enfant de compter
   function recompter(bon, k) {
-    var cases = [], mots = [];
+    var cases = [], mots = [], rythme = reduit ? 250 : 520;
     J.cible.forEach(function (v, i) { if (v === k) cases.push(i); });
     J.recompte = true; plateau.marques = {}; J.n = 0;
     for (var n = 1; n <= bon; n++) mots.push(n);
     var texte = 'Comptons ensemble : ' + mots.join(', ') + '. Il y a ' + bon + ' cases ' + coul(k).plur + '.';
     montrerAide(texte); dire(texte);
     cases.forEach(function (i, n) {
-      plusTard(function () { plateau.marques[i] = n + 1; plateau.pop[i] = top(); son.compte(n + 1); plateau.animer(); if (n === cases.length - 1) { J.recompte = false; J.n = bon; } }, 500 + n * (reduit ? 250 : 520));
+      plusTard(function () { plateau.marques[i] = n + 1; plateau.pop[i] = top(); son.compte(n + 1); plateau.animer(); }, 500 + n * rythme);
     });
+    plusTard(function () {
+      if (J.fini || ecran !== 'jeu') return;
+      J.e = tirage(J.liste[J.i]); J.encore = true; preparer();
+      montrerAide('On recommence avec d’autres cases. À toi de compter !');
+    }, 500 + cases.length * rythme + (reduit ? 1500 : 2600));
   }
 
   // --- le nom des cases (7 ans) ---
+  // Il faut six réponses justes du premier coup : une question ratée est expliquée, terminée avec l'aide, puis remplacée par une autre.
   function lancerChasse() {
-    J.q = 0;
+    J.q = 0; J.bonnes = 0; J.questions = J.e.questions.slice(); J.but = J.questions.length;
     plateau.surFin = null;
     question();
   }
   function question() {
-    var e = J.e, q = e.questions[J.q], m = /^([A-P])(\d+)$/.exec(q.c), c = m[1].charCodeAt(0) - 65, r = +m[2] - 1, idx = r * J.cols + c, contenu = $('#contenu');
+    var q = J.questions[J.q], m = /^([A-P])(\d+)$/.exec(q.c), c = m[1].charCodeAt(0) - 65, r = +m[2] - 1, idx = r * J.cols + c, contenu = $('#contenu'), rate = false;
     contenu.innerHTML = ''; plateau.guide = null; plateau.cercle = -1; plateau.dernier = -1; cacherAide();
-    contenu.appendChild(el('p', 'compteur', 'Question ' + (J.q + 1) + ' sur ' + e.questions.length));
+    var compteur = el('p', 'points');
+    function points() {
+      compteur.innerHTML = ''; compteur.setAttribute('aria-label', 'Réussies du premier coup : ' + J.bonnes + ' sur ' + J.but);
+      for (var n = 0; n < J.but; n++) compteur.appendChild(el('i', n < J.bonnes ? 'fait' : ''));
+    }
+    points(); contenu.appendChild(compteur);
+    function rater() { if (!rate) { rate = true; note.hidden = false; } }
     function gagne() {
       J.attend = true; son.bien(); plateau.cercle = -1; plateau.guide = { cols: [c], r: r }; plateau.pop[idx] = top(); plateau.animer(); cacherAide();
-      plusTard(function () { J.attend = false; J.q++; if (J.q < e.questions.length) question(); else { plateau.guide = null; reussir(); } }, 1100);
+      if (rate) J.questions.push(M.questionChasse(q.t, J.cols, J.rows, J.questions.map(function (x) { return x.c; }), Math.random)); else { J.bonnes++; points(); }
+      plusTard(function () { J.attend = false; J.q++; if (J.bonnes < J.but) question(); else { plateau.guide = null; reussir(); } }, 1100);
     }
+    var note = el('p', 'note', 'Pas du premier coup : une autre question viendra à la place.'); note.hidden = true;
     if (q.t === 'touche') {
       consigne('Touche la case demandée. La lettre donne la colonne, le nombre donne la ligne.');
       var carte = el('div', 'carte'); carte.appendChild(el('small', null, 'Touche la case')); carte.appendChild(el('b', null, q.c)); contenu.appendChild(carte);
       plateau.surCase = function (i, premier) {
         if (!premier || J.attend || J.fini) return;
         if (i === idx) { gagne(); return; }
-        plateau.guide = { cols: [c], r: r }; plateau.clignoter(i, ROUGE, 2200); son.oups();
+        rater(); plateau.guide = { cols: [c], r: r }; plateau.clignoter(i, ROUGE, 2200); son.oups();
         montrerAide('Tu as touché ' + nomDe(i) + '. Pour ' + q.c + ' : pose ton doigt sur la lettre ' + m[1] + ', puis descends jusqu’à la ligne ' + m[2] + '.', Math.min(i, idx) < J.cols * J.rows / 2 && Math.max(i, idx) >= J.cols * J.rows / 2 ? null : i);
       };
     } else {
@@ -665,13 +727,14 @@
         b.addEventListener('click', function () {
           if (J.attend || J.fini) return;
           if (n === q.c) { gagne(); return; }
-          b.disabled = true; son.oups(); plateau.guide = { cols: [c], r: r }; plateau.animer();
-          montrerAide(n + ' ? Remonte la colonne de la case : c’est la lettre ' + m[1] + '. Suis sa ligne vers la gauche : c’est le nombre ' + m[2] + '. La lettre se dit en premier.');
+          rater(); b.disabled = true; son.oups(); plateau.guide = { cols: [c], r: r }; plateau.animer();
+          montrerAide(n + ' ? Remonte la colonne de la case : c’est la lettre ' + m[1] + '. Suis sa ligne vers la gauche : c’est le nombre ' + m[2] + '. La lettre se dit en premier.', idx);
         });
         choix.appendChild(b);
       });
       contenu.appendChild(choix);
     }
+    contenu.appendChild(note);
     plateau.animer();
   }
 
@@ -690,7 +753,7 @@
         if (dehors.length) {
           texte = 'Tu as colorié ' + nomDe(dehors[0]) + '. La consigne dit : ' + it.texte + '. ' + (it.cases.length > 1 ? 'Suis la ligne ' + (ligne + 1) + ', de la colonne ' + LET.charAt(cs[0]) + ' à la colonne ' + LET.charAt(cs[cs.length - 1]) + '.' : 'Cherche la colonne ' + LET.charAt(cs[0]) + ', puis la ligne ' + (ligne + 1) + '.');
           plateau.guide = { cols: cs, r: ligne };
-        } else texte = 'C’est la bonne case, mais la consigne demande du ' + coul(it.c).nom + ', pas du ' + coul(plateau.cases[mauvaise[0]]).nom + '.';
+        } else texte = 'C’est la bonne case, mais la consigne demande ' + du(it.c) + ', pas ' + du(plateau.cases[mauvaise[0]]) + '.';
         dehors.concat(mauvaise).forEach(function (i) { plateau.clignoter(i, ROUGE, 1800); });
         plusTard(function () { dehors.concat(mauvaise).forEach(function (i) { if (!plateau.fixes[i]) plateau.cases[i] = '.'; }); plateau.animer(); }, 900);
         son.oups(); montrerAide(texte, dehors.length ? dehors[0] : mauvaise[0]);
@@ -725,7 +788,7 @@
     plusTard(function () {
       var mot = MOTS[(J.i * 5 + (J.age === '7' ? 2 : 0)) % MOTS.length];
       vignette($('#bravoImage'), M.imageFinale(e));
-      $('#bravoMot').textContent = mot; $('#bravoTexte').textContent = e.fin;
+      ecrire('#bravoMot', mot); ecrire('#bravoTexte', e.fin);
       var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
       $('#suivant').setAttribute('aria-label', J.i + 1 < J.liste.length ? 'Étape suivante' : 'Voir tout le mur');
       $('#bravo').hidden = false;
@@ -740,7 +803,7 @@
     if (!tout) { ouvrirMur(J.age); return; }
     var ul = $('#finMur'); ul.innerHTML = '';
     J.liste.forEach(function (e) { var li = el('li'), cv = el('canvas'); cv.width = cv.height = 120; vignette(cv, M.imageFinale(e)); li.appendChild(cv); ul.appendChild(li); });
-    $('#finTexte').textContent = J.age === '4' ? 'Tu as posé tous les carreaux des 12 mosaïques. À toi d’inventer la tienne !' : 'Codes, miroirs, agrandissements, glissements : tu sais tout faire sur un quadrillage. À toi d’inventer !';
+    ecrire('#finTexte', J.age === '4' ? 'Tu as posé tous les carreaux des 12 mosaïques. À toi d’inventer la tienne !' : 'Codes, miroirs, agrandissements, glissements : tu sais tout faire sur un quadrillage. À toi d’inventer !');
     montrer('fin'); son.bravo(); feter();
     if (J.age === '4') dire('Bravo ! Tu as rempli tout le mur de l’atelier. Maintenant, invente ta mosaïque.');
   }
@@ -748,7 +811,7 @@
   // ---------- l'atelier libre ----------
   var toile = new Plateau($('#toile'), $('#cadreLibre'));
   var A = { t: 12, cases: [], histo: [], miroir: false, pot: false }, motT = 0, attenteBtn = null;
-  function mot(texte) { var m = $('#mot'); m.textContent = texte; m.hidden = false; clearTimeout(motT); motT = setTimeout(function () { m.hidden = true; }, 4500); }
+  function mot(texte) { var m = $('#mot'); m.textContent = typo(texte); m.hidden = false; clearTimeout(motT); motT = setTimeout(function () { m.hidden = true; }, 4500); }
   // deux touches pour ce qui efface : la première prévient
   function deuxFois(btn, message, action) {
     if (attenteBtn === btn) { attenteBtn = null; btn.classList.remove('attend'); action(); return; }
@@ -801,7 +864,7 @@
       var jeter = el('button', 'jeter', 'Supprimer'); jeter.type = 'button';
       jeter.addEventListener('click', function () {
         if (jeter.classList.contains('attend')) { memo.galerie.splice(memo.galerie.indexOf(o), 1); noter(); ouvrirGalerie(); return; }
-        jeter.classList.add('attend'); jeter.textContent = 'Vraiment ?';
+        jeter.classList.add('attend'); jeter.textContent = typo('Vraiment ?');
         setTimeout(function () { jeter.classList.remove('attend'); jeter.textContent = 'Supprimer'; }, 3500);
       });
       li.appendChild(ouvrir); li.appendChild(jeter); ul.appendChild(li);
@@ -910,7 +973,7 @@
     $('#maison').addEventListener('click', function () { son.clic(); if (ecran === 'jeu') ouvrirMur(J.age); else { toutArreter(); montrer('accueil'); } });
     $('#son').addEventListener('click', function () { memo.son = !memo.son; noter(); majSon(); if (!memo.son) taire(); else son.clic(); });
     $('#redire').addEventListener('click', function () { if (!memo.son) { memo.son = true; noter(); majSon(); } dire(J.voix || derniereVoix); });
-    $('#gomme').addEventListener('click', function () { plateau.gomme = !plateau.gomme; this.setAttribute('aria-pressed', plateau.gomme ? 'true' : 'false'); son.clic(); if (J.age === '4') dire(plateau.gomme ? 'La gomme' : coul(plateau.couleur).nom); });
+    presser($('#gomme'), function () { plateau.gomme = !plateau.gomme; this.setAttribute('aria-pressed', plateau.gomme ? 'true' : 'false'); son.clic(); if (J.age === '4') dire(plateau.gomme ? 'La gomme' : coul(plateau.couleur).nom); });
     $('#coup').addEventListener('click', function () {
       if (J.fini) return;
       var f = fautes(); if (!f.length) return;
@@ -938,7 +1001,7 @@
         if (videLibre()) change(); else deuxFois(b, 'Changer de taille efface la mosaïque. Touche encore pour changer.', change);
       });
     });
-    $('#gommeLibre').addEventListener('click', function () { toile.gomme = !toile.gomme; this.setAttribute('aria-pressed', toile.gomme ? 'true' : 'false'); son.clic(); });
+    presser($('#gommeLibre'), function () { toile.gomme = !toile.gomme; this.setAttribute('aria-pressed', toile.gomme ? 'true' : 'false'); son.clic(); });
     $('#miroir').addEventListener('click', function () { A.miroir = !A.miroir; this.setAttribute('aria-pressed', A.miroir ? 'true' : 'false'); toile.axe = A.miroir ? 'V' : ''; toile.animer(); son.clic(); if (A.miroir) mot('Miroir : chaque carreau se pose aussi de l’autre côté de l’axe.'); });
     $('#pot').addEventListener('click', function () { A.pot = !A.pot; this.setAttribute('aria-pressed', A.pot ? 'true' : 'false'); son.clic(); if (A.pot) mot('Remplir : touche une zone pour la colorier d’un coup.'); });
     $('#annuler').addEventListener('click', function () { var h = A.histo.pop(); if (!h) { mot('Rien à annuler.'); return; } for (var i = 0; i < h.length; i++) A.cases[i] = h[i]; toile.animer(); son.efface(); });
@@ -961,13 +1024,16 @@
     var rt = 0;
     window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (ecran === 'jeu') plateau.mesurer(); if (ecran === 'atelier') toile.mesurer(); }, 80); });
     window.addEventListener('pagehide', taire);
+    // onglet caché : plus de voix, plus de mosaïque qui se pose toute seule ; les autres animations suivent requestAnimationFrame, qui s'arrête de lui-même
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { taire(); heros.arreter(); } else if (ecran === 'accueil') heros.lancer(); });
     if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (ecran === 'jeu') { plateau.animer(); if (J.modele) vignette(J.modele.cv, J.modele.img, { etiquettes: J.modele.etiquettes }); } });
     montrer('accueil');
 
     // pour les essais automatiques : l'état de l'étape et le centre d'une case à l'écran
     window.__pixel = {
-      etat: function () { return { ecran: ecran, age: J.age, i: J.i, type: J.e && J.e.type, fini: J.fini, cols: J.cols, rows: J.rows, cible: (J.cible || []).join(''), cases: plateau.cases.join(''), fixes: Object.keys(plateau.fixes).map(Number), cellule: plateau.s, k: J.k, q: J.q, items: J.items }; },
+      etat: function () { return { ecran: ecran, age: J.age, i: J.i, type: J.e && J.e.type, fini: J.fini, cols: J.cols, rows: J.rows, cible: (J.cible || []).join(''), cases: plateau.cases.join(''), fixes: Object.keys(plateau.fixes).map(Number), cellule: plateau.s, k: J.k, q: J.q, items: J.items,
+        etape: J.e, question: J.e && J.e.type === 'chasse' && J.questions ? J.questions[J.q] : null, bonnes: J.bonnes, attend: !!J.attend, recompte: !!J.recompte, n: J.n, marques: Object.keys(plateau.marques).length }; },
       xy: function (i) { return plateau.xy(i); }, xyLibre: function (i) { return toile.xy(i); },
       libre: function () { return { t: A.t, cases: A.cases.join(''), cellule: toile.s, galerie: memo.galerie.length }; }
     };

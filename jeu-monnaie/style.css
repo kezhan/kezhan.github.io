@@ -56,37 +56,36 @@ main { position: fixed; inset: 0; }
 @keyframes surgit { from { transform: scale(0); } }
 
 /* ───────────── accueil ───────────── */
-#accueil { position: absolute; inset: 64px 0 0; padding: 0 clamp(14px, 3vw, 40px) calc(14px + var(--bas)); display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: clamp(10px, 3vw, 40px); }
-#heros { position: relative; width: 100%; max-width: min(760px, 100vh); aspect-ratio: 660 / 470; justify-self: center; }
+#accueil { position: absolute; inset: 64px 0 0; padding: 0 clamp(14px, 3vw, 40px) calc(14px + var(--bas)); display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); align-items: center; gap: clamp(10px, 2.4vw, 34px); max-width: 1500px; margin: 0 auto; }
+#heros { position: relative; width: 100%; max-width: min(900px, 118vh); aspect-ratio: 660 / 470; justify-self: center; }
 .devanture { width: 100%; height: 100%; overflow: visible; }
-.devanture .store { transform-origin: 50% 20%; animation: store 4s ease-in-out infinite alternate; }
-@keyframes store { from { transform: skewX(-.8deg); } to { transform: skewX(.8deg); } }
 .h-marcel { position: absolute; left: 63.500%; bottom: 5.500%; width: 20%; aspect-ratio: 1; }
 .h-tirelire { position: absolute; right: -2%; bottom: 4%; width: 21%; aspect-ratio: 200 / 160; --mm: clamp(1px, .2vmin, 1.7px); }
 .h-tirelire i, #bravoDessin i { position: absolute; left: 52%; top: -4%; margin-left: -10%; animation: tombe 2.4s cubic-bezier(.5, 0, .9, .6) infinite; opacity: 0; }
 .h-tirelire i:nth-of-type(2), #bravoDessin i:nth-of-type(2) { animation-delay: .8s; } .h-tirelire i:nth-of-type(3), #bravoDessin i:nth-of-type(3) { animation-delay: 1.6s; }
 @keyframes tombe { 0% { transform: translateY(-340%) rotate(-30deg); opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(40%) rotate(20deg) scale(.6); opacity: 0; } }
 .marchand, .tirelire { width: 100%; height: 100%; overflow: visible; }
-.marchand .m-corps { transform-box: fill-box; transform-origin: 50% 100%; animation: respire 3.2s ease-in-out infinite alternate; }
+/* Marcel respire : tout le dessin bouge d'un bloc (transform seul), rien n'est repeint */
+.marchand { transform-origin: 50% 100%; animation: respire 3.2s ease-in-out infinite alternate; }
 @keyframes respire { to { transform: scale(1.02, .975); } }
-.marchand .m-yeux { transform-box: fill-box; transform-origin: 50% 50%; animation: cligne 4.6s infinite; }
-.tirelire .t-oeil { transform-box: fill-box; transform-origin: 50% 50%; animation: cligne 5.2s 1s infinite; }
-@keyframes cligne { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+/* le clin d'œil : une classe posée un instant par jeu.js */
+.marchand .m-yeux, .tirelire .t-oeil { transform-box: fill-box; transform-origin: 50% 50%; }
+.cligne .marchand .m-yeux, .cligne .tirelire .t-oeil { transform: scaleY(.1); }
 .marchand .m-oh { display: none; }
 .marchand.oh .m-oh { display: inline; } .marchand.oh .m-sourire { display: none; }
 .marchand.oh { animation: penche .5s ease-out both; }
 .marchand.content { animation: saute .7s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes penche { to { transform: rotate(-5deg); } }
 @keyframes saute { 35% { transform: translateY(-14%) scale(1.05); } }
-.titre h1 { font: 800 clamp(34px, 6.2vmin, 68px)/.95 "Baloo 2", sans-serif; margin: 6px 0 10px; }
+.titre h1 { font: 800 clamp(34px, 7.6vmin, 80px)/.95 "Baloo 2", sans-serif; margin: 6px 0 10px; }
 .titre h1 span { display: block; font-size: .62em; color: var(--vert); line-height: 1.1; }
-.histoire { font: 500 clamp(16px, 2.3vmin, 22px)/1.3 "Baloo 2", sans-serif; max-width: 26em; }
+.histoire { font: 500 clamp(16px, 2.6vmin, 24px)/1.3 "Baloo 2", sans-serif; max-width: 26em; text-wrap: balance; }
 .ages { display: flex; gap: clamp(10px, 2vw, 20px); margin-top: clamp(12px, 3vh, 28px); flex-wrap: wrap; }
-.age { flex: 1 1 150px; max-width: 230px; min-height: 120px; border: 4px solid var(--encre); border-radius: 26px; background: var(--creme); box-shadow: 0 7px 0 var(--encre); padding: 10px 12px 12px;
+.age { flex: 1 1 150px; max-width: 250px; min-height: clamp(120px, 21vmin, 190px); border: 4px solid var(--encre); border-radius: 26px; background: var(--creme); box-shadow: 0 7px 0 var(--encre); padding: 10px 12px 12px;
   display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; align-content: center; column-gap: 8px; transition: transform .15s; }
 .age:nth-child(1) { background: #ffe9a6; } .age:nth-child(2) { background: #cfeedd; }
-.age b { font: 800 clamp(48px, 9vmin, 78px)/.9 "Baloo 2", sans-serif; } .age i { font: 800 22px/1 "Baloo 2", sans-serif; font-style: normal; }
-.age span { flex-basis: 100%; font: 700 clamp(14px, 1.9vmin, 17px)/1.15 "Baloo 2", sans-serif; }
+.age b { font: 800 clamp(48px, 11vmin, 96px)/.9 "Baloo 2", sans-serif; } .age i { font: 800 clamp(20px, 3.2vmin, 28px)/1 "Baloo 2", sans-serif; font-style: normal; }
+.age span { flex-basis: 100%; font: 700 clamp(14px, 2.2vmin, 19px)/1.15 "Baloo 2", sans-serif; text-wrap: balance; margin-top: 4px; }
 .age:hover { transform: translateY(-3px); } .age:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--encre); }
 
 /* ───────────── la carte des étapes ───────────── */
@@ -99,9 +98,9 @@ main { position: fixed; inset: 0; }
   display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 2px; animation: arrive .45s calc(var(--i) * 40ms) cubic-bezier(.3, 1.4, .5, 1) backwards; }
 @keyframes arrive { from { transform: translateY(24px) scale(.9); opacity: 0; } }
 .etape .no { position: absolute; left: -6px; top: -8px; width: 36px; height: 36px; border-radius: 50%; background: var(--sapin); color: #fff; border: 3px solid var(--encre); font: 800 19px/30px "Baloo 2", sans-serif; text-align: center; }
-.etape .ico { width: min(62%, 15vh); max-width: 120px; aspect-ratio: 1; display: grid; place-items: center; --mm: clamp(2px, .42vmin, 3.6px); }
-.etape .ico .tirelire { height: auto; } .etape .ico .billet { --mm: clamp(1.4px, .25vmin, 2.2px); }
-.etape .nom { font: 800 clamp(13px, 1.9vmin, 18px)/1.1 "Baloo 2", sans-serif; text-wrap: balance; }
+.etape .ico { width: min(72%, 21vh); max-width: 170px; aspect-ratio: 1; display: grid; place-items: center; --mm: clamp(2px, .56vmin, 4.8px); }
+.etape .ico .tirelire { height: auto; } .etape .ico .billet { --mm: clamp(1.4px, .32vmin, 2.8px); }
+.etape .nom { font: 800 clamp(14px, 2.4vmin, 21px)/1.1 "Baloo 2", sans-serif; text-wrap: balance; }
 .etape .etat { position: absolute; right: -6px; top: -10px; width: 38px; height: 38px; }
 .etape .etat svg { width: 100%; height: 100%; fill: var(--soleil); stroke: var(--encre); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; overflow: visible; }
 .etape.fait { background: #e4f6ea; }
@@ -109,10 +108,10 @@ main { position: fixed; inset: 0; }
 .etape.ici::after { content: ""; position: absolute; inset: -9px; border: 4px solid var(--soleil); border-radius: 28px; animation: halo 1s ease-in-out infinite alternate; pointer-events: none; }
 @keyframes halo { to { opacity: .25; transform: scale(1.03); } }
 .etape.ferme { background: #eadfc9; box-shadow: 0 6px 0 #8d829c; border-color: #8d829c; color: #8d829c; }
-.etape.ferme .ico { opacity: .35; filter: grayscale(1); } .etape.ferme .no { background: #8d829c; border-color: #8d829c; }
+.etape.ferme .ico { opacity: .4; filter: grayscale(1); } .etape.ferme .no { background: #8d829c; border-color: #8d829c; }
 .etape.ferme .etat svg { fill: #cfc6d8; stroke: #6f6580; }
 .etape:not(.ferme):active { transform: translateY(5px); box-shadow: 0 1px 0 var(--encre); }
-body[data-age="4"] .etape .nom { font-size: clamp(12px, 1.6vmin, 15px); font-weight: 700; opacity: .8; }
+body[data-age="4"] .etape .nom { font-size: clamp(13px, 2vmin, 18px); font-weight: 700; }
 
 /* ───────────── le jeu : ardoise, scène, réponse ───────────── */
 #jeu { position: absolute; inset: 64px 0 0; padding: 0 clamp(8px, 2vw, 28px) calc(10px + var(--bas)); max-width: 1240px; margin: 0 auto;
@@ -122,7 +121,7 @@ body[data-age="4"] .etape .nom { font-size: clamp(12px, 1.6vmin, 15px); font-wei
 #reponse { grid-area: reponse; min-width: 0; min-height: 0; display: grid; gap: clamp(6px, 1.4vh, 14px); align-content: center; }
 #ardoise, #mot { background: var(--sapin); color: var(--creme); border: 4px solid var(--encre); border-radius: 18px; box-shadow: 0 0 0 5px #c98b52, 0 0 0 8px var(--encre); margin: 8px;
   padding: clamp(8px, 1.6vh, 16px) clamp(12px, 2vw, 24px); font: 700 clamp(18px, 3vmin, 29px)/1.2 "Baloo 2", sans-serif; text-align: center; text-wrap: balance; min-height: 3.2em; display: grid; place-items: center; }
-#mot { position: absolute; inset: 0; background: var(--vert); z-index: 2; animation: tourne .35s cubic-bezier(.3, 1.4, .5, 1); font-weight: 800; }
+#mot { position: absolute; left: 0; right: 0; top: 0; min-height: calc(100% - 16px); background: var(--vert); z-index: 2; animation: tourne .35s cubic-bezier(.3, 1.4, .5, 1); font-weight: 800; }
 @keyframes tourne { from { transform: scaleY(.2); opacity: 0; } }
 #aide { position: absolute; left: 0; right: 0; top: 0; min-height: 100%; z-index: 3; margin: 8px; background: var(--creme); border: 4px solid var(--encre); border-radius: 18px; box-shadow: 0 0 0 5px var(--soleil), 0 0 0 8px var(--encre), 0 18px 30px rgba(43, 33, 64, .28);
   padding: clamp(8px, 1.4vh, 14px) clamp(12px, 2vw, 22px); display: flex; align-items: center; gap: 14px; animation: tourne .35s cubic-bezier(.3, 1.4, .5, 1); }
@@ -162,9 +161,9 @@ body[data-age="4"] .etape .nom { font-size: clamp(12px, 1.6vmin, 15px); font-wei
 .client small, .bourse-vue small { font: 800 clamp(12px, 1.8vmin, 16px)/1.2 "Baloo 2", sans-serif; }
 
 /* les rayons, derrière Marcel : un décor discret */
-.rayons { position: absolute !important; z-index: 0 !important; left: 2%; right: 2%; top: 0; height: 30cqh; display: grid; grid-template-rows: 1fr 1fr; pointer-events: none; opacity: .7; }
+.rayons { position: absolute !important; z-index: 0 !important; left: 2%; right: 2%; top: 0; height: clamp(30cqh, calc(100cqh - min(54cqh, 42cqw) - 84px), 50cqh); display: grid; grid-template-rows: 1fr 1fr; pointer-events: none; opacity: .7; }
 .rayon { display: flex; justify-content: space-around; align-items: flex-end; border-bottom: 7px solid var(--bois2); border-radius: 3px; padding: 0 3%; min-height: 0; }
-.rayon .objet { flex: none; width: min(11%, 13cqh); height: auto; aspect-ratio: 1; }
+.rayon .objet { flex: none; width: min(11%, 14cqh); height: auto; aspect-ratio: 1; }
 @container (max-height: 250px) { .rayons { display: none; } .marcel { width: min(80cqh, 30cqw); } }
 
 /* cagettes d'objets à compter */
@@ -257,6 +256,7 @@ body[data-age="4"] .etape .nom { font-size: clamp(12px, 1.6vmin, 15px); font-wei
 .bourse { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: clamp(2px, 1vmin, 12px); background: var(--bois); border: 4px solid var(--encre); border-radius: 20px; box-shadow: inset 0 -8px 0 var(--bois2);
   padding: clamp(6px, 1.2vmin, 12px) clamp(6px, 1.2vmin, 12px) clamp(12px, 2vmin, 18px); min-height: 72px; }
 .bourse.etale { --mm: calc(var(--mm0) * 1.12); gap: clamp(0px, .6vmin, 8px); }
+.bourse.etale.beaucoup { --mm: calc(var(--mm0) * .92); }
 .tas .nbr { position: absolute; right: -4px; bottom: -6px; background: var(--creme); border: 2.5px solid var(--encre); border-radius: 999px; padding: 0 .4em; font: 800 clamp(13px, 1.9vmin, 16px)/1.45 "Baloo 2", sans-serif; font-style: normal; white-space: nowrap; }
 .tas.pris { opacity: .28; }
 .tas.seul.pris { opacity: .18; }
@@ -287,9 +287,11 @@ body[data-age="4"] .etape .nom { font-size: clamp(12px, 1.6vmin, 15px); font-wei
 /* ───────────── étape réussie ───────────── */
 #bravo { position: fixed; inset: 0; z-index: 40; background: rgba(43, 33, 64, .55); display: grid; place-items: center; padding: 16px; animation: fondu .3s; }
 @keyframes fondu { from { opacity: 0; } }
-.carton { width: min(520px, 100%); max-height: 100%; overflow: auto; background: var(--creme); border: 4px solid var(--encre); border-radius: 30px; box-shadow: 0 10px 0 var(--encre); padding: clamp(14px, 3vh, 28px) clamp(16px, 4vw, 34px); text-align: center; animation: entre .45s cubic-bezier(.3, 1.4, .5, 1); }
-#bravoDessin { position: relative; width: clamp(110px, 26vmin, 190px); aspect-ratio: 200 / 160; margin: clamp(24px, 6vmin, 50px) auto 6px; --mm: clamp(1.1px, .22vmin, 1.7px); }
+.carton { width: min(600px, 100%); max-height: 100%; overflow: auto; background: var(--creme); border: 4px solid var(--encre); border-radius: 30px; box-shadow: 0 10px 0 var(--encre); padding: clamp(14px, 3vh, 28px) clamp(16px, 4vw, 34px); text-align: center; animation: entre .45s cubic-bezier(.3, 1.4, .5, 1); }
+#bravoDessin { position: relative; width: clamp(96px, 24vmin, 190px); aspect-ratio: 200 / 160; margin: clamp(20px, 5vmin, 46px) auto 6px; --mm: clamp(1.1px, .22vmin, 1.7px); }
 #bravoTitre { font: 800 clamp(24px, 4.6vmin, 38px)/1.1 "Baloo 2", sans-serif; margin: 2px 0 4px; }
+#bravoRetiens { margin: 10px auto 10px; max-width: 24em; background: #fff1b8; border: 3px solid var(--encre); border-radius: 16px; padding: 8px 16px; font: 700 clamp(17px, 2.7vmin, 23px)/1.25 "Baloo 2", sans-serif; text-wrap: balance; transform: rotate(-1deg); box-shadow: 3px 4px 0 rgba(43, 33, 64, .2); }
+#bravoRetiens:empty { display: none; }
 #bravoTexte { font: 500 clamp(16px, 2.4vmin, 20px)/1.3 "Baloo 2", sans-serif; }
 .choix { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
 .choix a, .choix button:not(.gros) { min-height: 52px; padding: 0 20px; border: 3px solid var(--encre); border-radius: 999px; background: var(--creme); color: var(--encre); box-shadow: 0 4px 0 var(--encre); font: 800 18px/1 "Baloo 2", sans-serif; text-decoration: none; display: inline-flex; align-items: center; }
@@ -306,7 +308,7 @@ body[data-age="4"] .etape .nom { font-size: clamp(12px, 1.6vmin, 15px); font-wei
   .plateau { min-height: clamp(104px, 30vh, 260px); }
   .plateaux.amis .plateau { min-height: clamp(110px, 32vh, 270px); } .plateaux.amis .ami { width: clamp(64px, 17vmin, 150px); }
   .plateaux.amis .pose { --o: clamp(34px, 7.4vmin, 62px); min-height: clamp(84px, 24vmin, 200px); }
-  #jeu[data-mode="monnaie"] .rayons, #jeu[data-mode="clavier"] .rayons { height: 36cqh; }
+  #jeu[data-mode="monnaie"] .rayons, #jeu[data-mode="clavier"] .rayons { height: clamp(36cqh, calc(100cqh - min(54cqh, 42cqw) - 84px), 50cqh); }
   /* compter, choisir, trier : la boutique sur toute la largeur, les réponses en une rangée dessous */
   .bande[data-n="10"] { grid-template-columns: repeat(10, minmax(0, 1fr)); max-width: 1060px; }
   .bande[data-n="10"] .num { font-size: clamp(28px, 5vmin, 46px); }
@@ -317,9 +319,13 @@ body[data-age="4"] .etape .nom { font-size: clamp(12px, 1.6vmin, 15px); font-wei
   .carte.panier .cagette { --o: clamp(26px, 7.4vmin, 62px); min-height: clamp(84px, 27vmin, 230px); }
 }
 /* ───────────── en hauteur ───────────── */
+@media (orientation: portrait) and (max-width: 639px) {
+  .cartes.sous { --mm: 3px; } .cartes.sous .billet { --mm: 2.5px; } .cartes.sous .carte { min-height: 112px; }
+  .carton { padding-top: 10px; } #bravoDessin { margin-top: 30px; }
+}
 @media (orientation: portrait), (max-width: 639px) {
-  #accueil { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: end; }
-  #heros { max-width: min(100%, 46vh * 660 / 470); align-self: center; }
+  #accueil { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; align-items: center; gap: clamp(10px, 3.5vh, 44px); }
+  #heros { max-width: min(100%, 48vh * 660 / 470); }
   .titre { text-align: center; } .histoire { margin: 0 auto; } .ages { justify-content: center; }
   #etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; }
   .etape { grid-template-rows: auto auto; } .etape .ico { width: 64px; }
@@ -354,8 +360,17 @@ body[data-age="4"] .etape .nom { font-size: clamp(12px, 1.6vmin, 15px); font-wei
   .etape { min-height: 0; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto; text-align: left; padding: 6px 8px; gap: 6px; } .etape .ico { width: 44px; --mm: 1.600px; } .etape .ico .billet { --mm: .9px; }
   .num { aspect-ratio: auto; min-height: 50px; }
   .comptoir { padding-bottom: 16px; } .comptoir::after { height: 18px; }
+  #bravo { padding: 8px; } .carton { width: min(760px, 100%); padding: 10px 16px 14px; } #bravoDessin { display: none; }
+  #bravoRetiens { margin: 6px auto; font-size: 16px; max-width: 34em; } .choix { margin-top: 8px; } .choix a, .choix button:not(.gros) { min-height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .h-tirelire i, #bravoDessin i { opacity: 1; top: -30%; }
+  .cligne .marchand .m-yeux, .cligne .tirelire .t-oeil { transform: none; }
+}
+
+/* tablette debout : la carte des étapes a de la place, les dessins en profitent */
+@media (orientation: portrait) and (min-width: 640px) {
+  .etape .ico { width: min(62%, 130px); --mm: 4.2px; } .etape .ico .billet { --mm: 2.4px; }
+  .etape .nom { font-size: 19px; } body[data-age="4"] .etape .nom { font-size: 17px; }
 }

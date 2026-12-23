@@ -95,7 +95,7 @@
       s += '<g class="minute" data-i="' + i + '"><circle cx="' + xm.toFixed(1) + '" cy="' + ym.toFixed(1) + '" r="17"/><text x="' + xm.toFixed(1) + '" y="' + (ym + 6).toFixed(1) + '" text-anchor="middle">' + (i * 5) + '</text></g>';
     }
     var b = k * Math.PI / 6;
-    s += '<path class="aiguille" d="M120 120L' + (120 + 58 * Math.sin(b)).toFixed(1) + ' ' + (120 - 58 * Math.cos(b)).toFixed(1) + '" stroke="#7a55e0" stroke-width="9" stroke-linecap="round"/><circle cx="120" cy="120" r="9" fill="' + E + '"/></svg>';
+    s += '<path class="aiguille" d="M120 120L' + (120 + 62 * Math.sin(b)).toFixed(1) + ' ' + (120 - 62 * Math.cos(b)).toFixed(1) + '" stroke="#7a55e0" stroke-width="9" stroke-linecap="round"/><circle cx="120" cy="120" r="9" fill="' + E + '"/></svg>';
     return s;
   }
 

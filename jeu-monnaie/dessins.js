@@ -6,8 +6,9 @@
   function svg(vb, corps, cl) { return '<svg class="' + (cl || '') + '" viewBox="' + vb + '" aria-hidden="true" focusable="false">' + corps + '</svg>'; }
 
   /* ───────────── pièces ───────────── */
-  var METAL = { cuivre: ['#f29a52', '#d9692b', '#ffc08a'], or: ['#ffd447', '#e3a116', '#fff0a8'], argent: ['#e6ebf2', '#aeb8c6', '#ffffff'] };
-  var DIAM = { 1: 16, 2: 19, 5: 21, 10: 20, 20: 22, 50: 24, 100: 23, 200: 26 };
+  var METAL = { cuivre: ['#e4683f', '#a9401f', '#ffb090'], or: ['#ffd447', '#e3a116', '#fff0a8'], argent: ['#e6ebf2', '#aeb8c6', '#ffffff'] };
+  // les diamètres des vraies pièces, en millimètres
+  var DIAM = { 1: 16.25, 2: 18.75, 5: 21.25, 10: 19.75, 20: 22.25, 50: 24.25, 100: 23.25, 200: 25.75 };
   function piece(v) {
     var n = v >= 100 ? v / 100 : v, mot = v >= 100 ? 'euro' : 'centime', bord, face;
     if (v === 100) { bord = METAL.or; face = METAL.argent; } else if (v === 200) { bord = METAL.argent; face = METAL.or; } else bord = face = METAL[v <= 5 ? 'cuivre' : 'or'];
@@ -22,7 +23,8 @@
       '<text x="50" y="' + (deux ? 78 : 76) + '" text-anchor="middle" font-family="\'Baloo 2\',system-ui,sans-serif" font-weight="800" font-size="' + (deux ? 12 : 11.5) + '" letter-spacing="' + (deux ? 1 : 0.2) + '" fill="' + E + '">' + mot + (n > 1 ? 's' : '') + '</text>', 'sou-d');
   }
   /* ───────────── billets ───────────── */
-  var PAPIER = { 500: ['#c9dcc0', '#8fb08a'], 1000: ['#ffc0bd', '#e57f7c'], 2000: ['#b5d6f7', '#6ea6de'], 5000: ['#ffd29a', '#eb9a3c'] };
+  // 5 gris, 10 rouge, 20 bleu, 50 orange, comme les vrais
+  var PAPIER = { 500: ['#d6d9d4', '#9aa39b'], 1000: ['#ffc0bd', '#e57f7c'], 2000: ['#b5d6f7', '#6ea6de'], 5000: ['#ffd29a', '#eb9a3c'] };
   var LARGE = { 500: 46, 1000: 49, 2000: 52, 5000: 55 };
   function billet(v) {
     var c = PAPIER[v], n = v / 100;
@@ -38,7 +40,7 @@
   // une pièce ou un billet à sa taille : --d est sa largeur en « millimètres de jeu »
   function sou(v, echelle) {
     var b = v >= 500, d = (b ? LARGE[v] : DIAM[v]) * (echelle || 1);
-    return '<span class="sou' + (b ? ' billet' : '') + '" style="--d:' + d.toFixed(1) + '" data-v="' + v + '">' + (b ? billet(v) : piece(v)) + '</span>';
+    return '<span class="sou' + (b ? ' billet' : '') + '" style="--d:' + d.toFixed(2) + '" data-v="' + v + '">' + (b ? billet(v) : piece(v)) + '</span>';
   }
 
   /* ───────────── l'étal : fruits, rayon, gros articles ───────────── */
@@ -109,7 +111,7 @@
       '<rect x="100" y="200" width="270" height="170" rx="8" fill="#cdeefd"' + T + '/><path d="M100 286h270M235 200v170" stroke="' + E + '" stroke-width="4"/>' +
       '<path d="M120 220l40 40M150 216l24 24" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>' +
       etal(112, 232, 'pain') + etal(170, 234, 'fromage') + etal(250, 232, 'confiture') + etal(308, 232, 'miel') +
-      etal(110, 316, 'lait') + etal(168, 318, 'gateau') + etal(248, 316, 'jus') + etal(306, 318, 'biscuit') +
+      etal(112, 290, 'lait') + etal(170, 292, 'gateau') + etal(250, 290, 'jus') + etal(308, 292, 'biscuit') +
       '<rect x="420" y="190" width="130" height="250" rx="8" fill="#c9784a"' + T + '/><rect x="438" y="208" width="94" height="96" rx="6" fill="#cdeefd"' + T + '/><circle cx="436" cy="330" r="7" fill="#ffd447"' + T + '/>' +
       '<rect x="456" y="226" width="58" height="34" rx="6" fill="#fff8ea"' + T + '/><text x="485" y="250" text-anchor="middle" font-family="\'Baloo 2\',system-ui,sans-serif" font-weight="800" font-size="14" fill="' + E + '">OUVERT</text>' +
       '<g class="store">' + bandes + '</g>' +
@@ -123,5 +125,5 @@
   var coche = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 6.500" fill="none"/></svg>';
   var cadenas = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3" fill="none"/></svg>';
 
-  window.Dessins = { piece: piece, billet: billet, sou: sou, objet: objet, marchand: marchand, tirelire: tirelire, devanture: devanture, etoile: etoile, coche: coche, cadenas: cadenas, DIAM: DIAM, LARGE: LARGE };
+  window.Dessins = { piece: piece, billet: billet, sou: sou, objet: objet, marchand: marchand, tirelire: tirelire, devanture: devanture, etoile: etoile, coche: coche, cadenas: cadenas, DIAM: DIAM, LARGE: LARGE, METAL: METAL };
 })();

@@ -127,7 +127,7 @@
       <div id="boutons">
         <button type="button" id="gomme" class="rond" aria-label="Gomme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l9-10 7 6-8 9H7z M9 11l7 6" fill="none"/></svg></button>
         <button type="button" id="coup" class="rond" aria-label="Un coup de pouce"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M7 10a5 5 0 1 1 10 0c0 2.5-2 3.4-2 5.5H9C9 13.400 7 12.500 7 10z" fill="none"/></svg></button>
-        <button type="button" id="verifier" class="gros">Vérifier</button>
+        <button type="button" id="verifier" class="rond" aria-label="Vérifier ma mosaïque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500" fill="none"/></svg><span>Vérifier</span></button>
       </div>
     </div>
   </section>
@@ -159,8 +159,8 @@
 
   <section id="fin" hidden>
     <div class="titre">
-      <p class="sur">Tout le mur est rempli !</p>
-      <h2 id="finTitre">Bravo, mosaïste !</h2>
+      <p class="sur">Tout le mur est rempli&nbsp;!</p>
+      <h2 id="finTitre">Bravo, mosaïste&nbsp;!</h2>
       <p class="histoire" id="finTexte"></p>
       <ul id="finMur" aria-hidden="true"></ul>
       <div class="choix">
@@ -175,7 +175,7 @@
 <div id="bravo" hidden role="dialog" aria-label="Étape réussie">
   <div class="carton">
     <div class="tableau"><canvas id="bravoImage" width="360" height="360" aria-hidden="true"></canvas></div>
-    <p id="bravoMot">Bravo !</p>
+    <p id="bravoMot">Bravo&nbsp;!</p>
     <p id="bravoTexte" aria-live="polite"></p>
     <a id="paquet" href="#" hidden>Ouvrir mon paquet de cartes</a>
     <button type="button" id="suivant" aria-label="Étape suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l10 7-10 7z"/></svg></button>
@@ -185,7 +185,7 @@
 <div id="galerie" hidden role="dialog" aria-label="Ma galerie">
   <div class="carton">
     <h2>Ma galerie</h2>
-    <p id="galerieVide" hidden>Pas encore de mosaïque gardée. Crée-en une, puis touche « Garder ».</p>
+    <p id="galerieVide" hidden>Pas encore de mosaïque gardée. Crée-en une, puis touche «&nbsp;Garder&nbsp;».</p>
     <ul id="oeuvres"></ul>
     <button type="button" id="fermer" class="gros">Fermer</button>
   </div>

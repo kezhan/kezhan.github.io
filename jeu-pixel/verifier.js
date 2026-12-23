@@ -1,10 +1,13 @@
 // node verifier.js : relit chaque étape comme un enfant la lirait et contrôle que l'on retombe sur l'image.
 // Codes case par case, codes ligne par ligne, dictées, symétries, agrandissements, glissements, frises, comptages :
 // tout est rejoué ici sans se servir des fonctions du jeu qui ont fabriqué les consignes. Sort avec le code 1 au moindre souci.
+// Chaque étape étant tirée au sort (couleurs, sens, cases à compter, questions, moitié donnée, glissement), on contrôle l'étape de base
+// puis 300 tirages de chacune, avec un hasard fixé : tous doivent être faisables et justes, et il doit y en avoir plusieurs différents.
 'use strict';
 var M = require('./modeles.js');
 var soucis = 0;
-function dit(ok, texte) { if (!ok) soucis++; console.log((ok ? '  ok    ' : '  ECHEC ') + texte); }
+var muet = false, dernierEchec = '';
+function dit(ok, texte) { if (muet) { if (!ok) dernierEchec = texte; return; } if (!ok) soucis++; console.log((ok ? '  ok    ' : '  ECHEC ') + texte); }
 
 var parNom = {};          // « rouges » → R, « verte » → V…
 Object.keys(M.COULEURS).forEach(function (k) {
@@ -82,16 +85,21 @@ function rejouerDictee(e) {
   });
   return { ok: bon && pareil(lignes(g), img), detail: items.length + ' consignes' };
 }
-function symetrique(img, axe) {
+function symetrique(img, axe, cote) {
+  cote = cote || { v: 0, h: 0 };
   var rows = img.length, cols = img[0].length, ok = true;
   if (axe.indexOf('V') >= 0 && cols % 2) ok = false;
   if (axe.indexOf('H') >= 0 && rows % 2) ok = false;
   for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
     if (axe.indexOf('V') >= 0 && img[r].charAt(c) !== img[r].charAt(cols - 1 - c)) ok = false;
     if (axe.indexOf('H') >= 0 && img[r].charAt(c) !== img[rows - 1 - r].charAt(c)) ok = false;
-    var m = M.miroir(c, r, cols, rows, axe);                 // la fonction du jeu doit désigner une case donnée, de même couleur
+    var m = M.miroir(c, r, cols, rows, axe, cote);           // la fonction du jeu doit désigner une case donnée (du côté donné), de même couleur
     if (img[m.r].charAt(m.c) !== img[r].charAt(c)) ok = false;
-    if ((axe.indexOf('V') >= 0 && m.c >= cols / 2) || (axe.indexOf('H') >= 0 && m.r >= rows / 2)) ok = false;
+    if ((axe.indexOf('V') >= 0 && (m.c >= cols / 2) !== !!cote.v) || (axe.indexOf('H') >= 0 && (m.r >= rows / 2) !== !!cote.h)) ok = false;
+    if (axe.indexOf('V') < 0 && m.c !== c) ok = false;
+    if (axe.indexOf('H') < 0 && m.r !== r) ok = false;
+    var dv = Math.abs((m.c + 0.5) - cols / 2), dh = Math.abs((m.r + 0.5) - rows / 2);   // le reflet est à la même distance de l'axe
+    if (dv !== Math.abs((c + 0.5) - cols / 2) || dh !== Math.abs((r + 0.5) - rows / 2)) ok = false;
   }
   return ok;
 }
@@ -118,7 +126,15 @@ function verifier(age, e, i) {
       if (a !== '.' && b !== '.') chevauche++;
     }
     var pleine = e.figure.join('').replace(/\./g, '').length;
-    dit(ok && n1 === pleine && n2 === pleine && !chevauche && (e.dx || e.dy), nom + ' : ' + pleine + ' cases, de ' + e.dx + ' à droite et ' + e.dy + ' en bas, sans sortir ni chevaucher');
+    // la phrase dite à l'enfant, relue mot à mot, doit donner le même glissement
+    var lu = { dx: 0, dy: 0 }, phrase = M.texteGlisse(e.dx, e.dy);
+    phrase.split(' et de ').forEach(function (b) {
+      var mm = /^(\d+) (case|cases) vers (la droite|la gauche|le bas|le haut)$/.exec(b);
+      if (!mm || (+mm[1] > 1) !== (mm[2] === 'cases')) { ok = false; return; }
+      if (mm[3] === 'la droite') lu.dx = +mm[1]; if (mm[3] === 'la gauche') lu.dx = -mm[1]; if (mm[3] === 'le bas') lu.dy = +mm[1]; if (mm[3] === 'le haut') lu.dy = -mm[1];
+    });
+    if (lu.dx !== e.dx || lu.dy !== e.dy) ok = false;
+    dit(ok && n1 === pleine && n2 === pleine && !chevauche && (e.dx || e.dy), nom + ' : ' + pleine + ' cases, « ' + phrase + ' », sans sortir ni chevaucher');
     return;
   }
   img = e.image;
@@ -132,11 +148,12 @@ function verifier(age, e, i) {
     img.forEach(function (l) { var p = M.periode(l); pMax = Math.max(pMax, p); if (p + 1 > e.donne || p < 2 || e.donne >= cols) okS = false; });
     dit(taille && okS, nom + suffixe + ' : période ' + pMax + ' au plus, ' + e.donne + ' colonnes données');
   } else if (e.type === 'sym') {
-    dit(taille && symetrique(img, e.axe) && !symetrieAutre(img, e.axe), nom + suffixe + ' : symétrie ' + e.axe + ' exacte');
+    dit(taille && symetrique(img, e.axe, e.cote) && !symetrieAutre(img, e.axe), nom + suffixe + ' : symétrie ' + e.axe + ' exacte');
   } else if (e.type === 'compter') {
     var n = img.join('').split(e.couleur).length - 1;
-    dit(taille && n >= 2 && n <= 9 && e.choix.indexOf(n) >= 0 && e.choix.length === 3 && e.choix.filter(function (v, k) { return e.choix.indexOf(v) === k; }).length === 3,
-      nom + suffixe + ' : ' + n + ' cases ' + M.COULEURS[e.couleur].plur + ', choix ' + e.choix.join(' / '));
+    var libres = img.join('').split(e.seme.sur).length - 1 + n;                 // le pavé va de 1 à 9 ; il faut de la place pour semer
+    dit(taille && n >= 2 && n <= 9 && e.seme.min >= 2 && e.seme.max <= 9 && e.seme.min < e.seme.max && libres >= e.seme.max && (e.nombre == null || (e.nombre === n && n >= e.seme.min && n <= e.seme.max)),
+      nom + suffixe + ' : ' + n + ' cases ' + M.COULEURS[e.couleur].plur + ' (de ' + e.seme.min + ' à ' + e.seme.max + ' selon le tirage)');
   } else if (e.type === 'codeCases') { r = rejouerCodeCases(e); dit(taille && r.ok, nom + suffixe + ' : ' + r.detail); }
   else if (e.type === 'codeLignes') { r = rejouerCodeLignes(e); dit(taille && r.ok, nom + suffixe + ' : ' + r.detail); }
   else if (e.type === 'dictee') { r = rejouerDictee(e); dit(taille && r.ok, nom + suffixe + ' : ' + r.detail); }
@@ -165,6 +182,22 @@ function verifier(age, e, i) {
     vus[e.id] = 1;
     if (!e.titre || !e.fin) dit(false, e.id + ' : titre ou phrase de fin manquant');
     verifier(age, e, i);
+    // les tirages : tous justes, tous lisibles, et pas toujours le même
+    var graine = 1000 + i * 7 + (age === '7' ? 500 : 0), hasard = function () { graine = (graine * 1103515245 + 12345) & 0x7fffffff; return graine / 0x7fffffff; };
+    var versions = {}, rate = '', base = M.couleursDe(M.imageFinale(e)).length;
+    muet = true;
+    for (var n = 0; n < 300 && !rate; n++) {
+      var t = M.tirer(e, hasard);
+      dernierEchec = '';
+      verifier(age, t, i);
+      if (dernierEchec) rate = dernierEchec;
+      if (M.couleursDe(M.imageFinale(t)).length !== base && e.type !== 'compter') rate = 'une teinte se confond avec une autre couleur';
+      if (/[{}]|undefined|NaN/.test(t.fin) || !/^[A-ZÉÀÇ«]/.test(t.fin)) rate = 'phrase de fin mal formée : ' + t.fin;
+      if (t.id !== e.id || t.type !== e.type || t.titre !== e.titre) rate = 'le tirage change l’identité de l’étape';
+      versions[JSON.stringify([M.imageFinale(t), t.cote, t.de, t.questions])] = 1;
+    }
+    muet = false;
+    dit(!rate && Object.keys(versions).length >= 2, '        ' + (rate ? 'tirage fautif → ' + rate : '300 tirages justes, ' + Object.keys(versions).length + ' versions différentes'));
   });
   dit(M.ETAPES[age].length >= 10, M.ETAPES[age].length + ' étapes');
 });
