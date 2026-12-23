@@ -79,14 +79,14 @@
     if (memo.muet || !window.speechSynthesis || !voix) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(t.replace(/’/g, "'"));
+      var u = new SpeechSynthesisUtterance(t.replace(/’/g, "'").replace(/[\u00a0\u202f]/g, ' '));
       u.voice = voix; u.lang = voix.lang; u.rate = 0.95; u.pitch = 1.1;
       speechSynthesis.speak(u);
     } catch (x) { /* pas de voix : la consigne reste écrite et montrée */ }
   }
   var consigneDite = '';
   function message(t, classe) {
-    var c = $('#consigne'); c.textContent = t; c.className = classe || '';
+    var c = $('#consigne'); c.textContent = typo(t); c.className = classe || '';
     consigneDite = t;
     if (age === '4') dire(t);
   }
@@ -725,9 +725,9 @@
       if (q.type === 'sens') {
         var s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '-34 -34 68 60'); s.setAttribute('aria-hidden', 'true');
         fleche(s, 24, v === 'horaire' ? 1 : -1); b.appendChild(s);
-        var l = document.createElement('span'); l.textContent = v === 'horaire' ? 'Comme les aiguilles d’une montre' : 'Dans l’autre sens'; b.appendChild(l);
+        var l = document.createElement('span'); l.textContent = v === 'horaire' ? 'Comme les aiguilles d’une montre' : 'À l’envers des aiguilles d’une montre'; b.appendChild(l);
         b.setAttribute('aria-label', l.textContent);
-      } else b.textContent = v + (v > 1 ? ' tours' : ' tour');
+      } else b.textContent = v + (v > 1 ? '\u00a0tours' : '\u00a0tour');
       b.addEventListener('click', function () { repond(v, b); });
       c.appendChild(b);
     });
@@ -867,7 +867,7 @@
     gele = performance.now() + 250;
     marche = !(d.question && /sens|tours/.test(d.question.type));
     $('#bandeau').hidden = true;
-    $('#num').textContent = (n + 1) + '/' + Defis[age].length; $('#titre').textContent = d.titre;
+    $('#num').textContent = (n + 1) + '/' + Defis[age].length; $('#titre').textContent = typo(d.titre);
     ecran('jeu'); dessineEtapes(); dessineChoix(); dessineScene();
     message(d.consigne, '');
     lance();
