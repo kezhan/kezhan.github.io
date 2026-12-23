@@ -3,15 +3,19 @@
 <canvas id="c"></canvas>
 <script type="module">
 // outils/voir.html?m=ile&az=30&el=25&d=30&coupe=1 : regarder un modèle seul (az, el en degrés ; d = distance).
+// &o=tortue : ne montrer que cet objet du fichier ; &dossier=… : chercher le fichier ailleurs que dans ../modeles/ ; &fond=223344.
 import * as THREE from '../lib/three-gltf.min.js';
 const Q = new URLSearchParams(location.search), n = k => parseFloat(Q.get(k));
-const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, alpha: true });
 r.localClippingEnabled = true;
 const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .1, 500);
 s.add(new THREE.HemisphereLight(0xffffff, 0x556070, 1.2));
 const sol = new THREE.DirectionalLight(0xfff0d8, 2.4); sol.position.set(6, 10, 7); s.add(sol);
 const plan = Q.get('coupe') ? [new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)] : [];
-new THREE.GLTFLoader().load('../modeles/' + (Q.get('m') || 'ile') + '.glb', g => {
+if (Q.get('fond')) document.body.style.background = '#' + Q.get('fond');
+r.setClearAlpha(0);
+new THREE.GLTFLoader().load((Q.get('dossier') || '../modeles/') + (Q.get('m') || 'ile') + '.glb', g => {
+  if (Q.get('o')) { const seul = g.scene.getObjectByName(Q.get('o')); g.scene.children.slice().forEach(c => { if (c !== seul) g.scene.remove(c); }); }
   g.scene.traverse(o => {
     if (!o.isMesh) return;
     const map = o.material.map, nom = o.name;

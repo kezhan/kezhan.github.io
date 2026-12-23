@@ -4,6 +4,8 @@
   --haut: env(safe-area-inset-top, 0px); --bas: env(safe-area-inset-bottom, 0px);
   --u: clamp(13px, 2.1vmin, 20px);
 }
+/* La police est dans le dossier : rien n'est demandé à un autre serveur. */
+@font-face { font-family: "Baloo 2"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(lib/baloo2-latin.woff2) format("woff2"); }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
@@ -27,7 +29,7 @@ h1, h2, h3, p { margin: 0; }
 #haut { position: fixed; z-index: 8; top: calc(var(--haut) + .5em); left: .6em; right: .6em; display: flex; gap: .5em; align-items: center; pointer-events: none; }
 #haut > * { pointer-events: auto; }
 .pousse { flex: 1; pointer-events: none !important; }
-#haut a, #haut button { display: inline-flex; align-items: center; justify-content: center; gap: .2em; min-width: 3.3em; height: 3.3em; padding: 0 .7em;
+#haut a, #haut button { display: inline-flex; align-items: center; justify-content: center; gap: .2em; min-width: max(3.3em, 46px); height: max(3.3em, 46px); padding: 0 .7em;
   border-radius: 1.7em; background: var(--papier); color: var(--encre); text-decoration: none; font-weight: 700; font-size: 1em;
   box-shadow: 0 .2em 0 rgba(42, 34, 51, .3), 0 .4em 1em rgba(0, 0, 0, .18); }
 #haut svg { width: 1.7em; height: 1.7em; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; fill: currentColor; }
@@ -72,7 +74,11 @@ h2 { font-size: clamp(1.7em, 6vmin, 3em); font-weight: 800; line-height: 1; colo
 .gros.clair { background: var(--papier); box-shadow: 0 .28em 0 #d9c1a0, 0 .7em 1.2em rgba(0, 0, 0, .28); }
 .gros.cadeau { background: #ff8a5c; box-shadow: 0 .28em 0 #c4552c, 0 .7em 1.2em rgba(0, 0, 0, .28); animation: bat 1.1s ease-in-out infinite alternate; }
 @keyframes bat { to { transform: scale(1.06); } }
-.petit { background: rgba(255, 255, 255, .16); color: var(--papier); padding: .5em 1.3em; border-radius: 1.4em; font-weight: 700; font-size: 1.05em; flex: none; }
+.petit { background: rgba(255, 255, 255, .16); color: var(--papier); min-height: 46px; padding: .5em 1.3em; border-radius: 1.4em; font-weight: 700; font-size: 1.05em; flex: none; }
+#perdu { position: fixed; inset: 0; z-index: 12; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1em; padding: 1.5em; text-align: center;
+  background: rgba(42, 34, 51, .92); color: var(--papier); font-size: 1.3em; font-weight: 700; }
+#perdu p { max-width: 24em; }
+#recharger { margin-top: .6em; }
 .noscript { position: fixed; inset: auto 0 0 0; z-index: 20; background: var(--papier); padding: 1em; text-align: center; }
 .noscript a, #sansgl a { color: inherit; }
 
@@ -130,7 +136,7 @@ body[data-age="4"] #aide { font-size: 1.4em; }
 @keyframes glisse { 0%, 100% { transform: translateX(-2.5em); } 50% { transform: translateX(2.5em); } }
 #choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); gap: .6em; width: min(100%, 52em); }
 #choix.deux { width: min(100%, 36em); }
-.rep { min-height: 3.5em; padding: .45em .9em; border-radius: 1.2em; background: var(--papier); color: var(--encre); font-size: 1.12em; font-weight: 700; line-height: 1.15;
+.rep { min-height: max(3.5em, 46px); padding: .45em .9em; border-radius: 1.2em; background: var(--papier); color: var(--encre); font-size: 1.12em; font-weight: 700; line-height: 1.15;
   box-shadow: 0 .28em 0 #d9c1a0, 0 .6em 1em rgba(0, 0, 0, .25); display: flex; align-items: center; justify-content: center; gap: .4em; text-align: center; }
 .rep:not(:disabled):active { transform: translateY(.2em); box-shadow: 0 .08em 0 #d9c1a0; }
 .rep.essaye { background: #d8d0dc; color: #6f667a; box-shadow: 0 .28em 0 #a79fb0; }
@@ -147,15 +153,18 @@ body[data-age="4"] #suite { min-width: 4.4em; min-height: 3.6em; }
   body[data-age="4"] .cartes { grid-template-columns: repeat(3, 1fr); }
   body[data-age="4"] .carte b { display: none; }
   #consigne { font-size: 1.12em; } body[data-age="4"] #consigne { font-size: 1.35em; }
-  #choix { grid-template-columns: 1fr; gap: .45em; } .rep { min-height: 2.9em; font-size: 1.05em; }
+  #choix { grid-template-columns: 1fr; gap: .45em; } .rep { min-height: max(2.9em, 46px); font-size: 1.05em; }
   #retour span, #num .mot { display: none; }
   #num { gap: .3em; padding: .35em .7em; } #num i { width: .45em; height: .45em; }
   #haut { gap: .35em; }
   .age { width: min(42vw, 15em); }
 }
 @media (max-height: 520px) {
-  #jeu { padding-top: calc(var(--haut) + .5em); padding-left: 9em; padding-right: 9em; }
-  #consigne { font-size: 1.05em; } .rep { min-height: 2.6em; }
+  #jeu { padding-top: calc(var(--haut) + .5em); }
+  #consigne, #aide { max-width: calc(100vw - 2 * var(--cote, 13em)); }
+  #consigne { font-size: 1.05em; padding: .3em .9em; } .rep { min-height: max(2.6em, 46px); }
+  #aide { font-size: 1em; } body[data-age="4"] #aide { font-size: 1.15em; } body[data-age="4"] #consigne { font-size: 1.25em; }
+  #num .mot { display: none; } #num { gap: .3em; padding: .35em .7em; } #num i { width: .45em; height: .45em; }
   .plein, #accueil { padding-top: 1em; gap: .35em; } .age { min-height: 4.6em; }
 }
 @media (prefers-reduced-motion: reduce) {

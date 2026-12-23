@@ -59,11 +59,11 @@ export const MISSIONS = {
     ] },
     { titre: 'Lave, fumée, roche', ico: 'fumee', pas: [
       { t: 'touche', scene: { ...ILE, eruption: 'effusive', coulees: ['chaud', 'froid'], deltas: [0, 1] }, txt: 'Touche la lave.', bon: ['lave'], aides: { roche: 'Ça, c’est de la roche noire. La lave est orange et elle brille.', fumee: 'Ça, c’est la fumée. La lave est orange et elle coule.' }, aide: 'La lave est orange. Elle coule sur le volcan.', oui: 'Oui ! La lave est de la roche fondue qui coule.' },
-      { t: 'touche', txt: 'Touche la fumée.', bon: ['fumee'], aide: 'La fumée monte dans le ciel, au-dessus du volcan.', oui: 'Oui ! Le volcan crache de la fumée et des cendres.' },
+      { t: 'touche', txt: 'Touche la fumée.', bon: ['fumee'], aide: 'La fumée monte dans le ciel, au-dessus du volcan.', oui: 'Oui ! Cette fumée, ce sont des gaz et des cendres que le volcan crache.' },
       { t: 'touche', txt: 'Touche la roche noire, au bord de la mer.', bon: ['roche'], aides: { lave: 'Ça, c’est la lave, encore chaude. La roche noire ne brille plus.' }, aide: 'La roche noire est au bord de la mer, là où la lave a refroidi.', oui: 'Oui ! C’est de la lave refroidie. Elle est devenue de la roche.' }
     ] },
     { titre: 'Les animaux à l’abri', ico: 'patte', pas: [
-      { t: 'action', a: 'animaux', scene: { ...ILE, animaux: true }, txt: 'Le volcan gronde ! Trouve les cinq animaux et touche-les : ils iront à l’abri sur le bateau.', oui: 'Bravo ! Tous les animaux sont à l’abri, loin du volcan.' }
+      { t: 'action', a: 'animaux', scene: { ...ILE, animaux: true }, txt: 'Le volcan gronde ! Trouve les cinq animaux et touche-les : ils iront à l’abri sur le bateau.', oui: 'Bravo ! Tous les animaux sont à l’abri. Quand un volcan se réveille, on s’en éloigne vite.' }
     ] },
     { titre: 'L’île grandit', ico: 'ile', pas: [
       { t: 'action', a: 'grandir', scene: ILE, txt: 'Touche le volcan pour faire couler la lave.', apres: ['La lave arrive dans la mer. Pschitt ! Elle refroidit et devient de la roche. Touche encore le volcan !', 'Encore de la roche ! Touche le volcan une dernière fois.'], oui: 'Tu as vu ? La lave refroidie a fait grandir l’île !' }
@@ -139,7 +139,7 @@ export const MISSIONS = {
         ['Elle fond dans l’eau, comme du sucre', 'La lave ne se dissout pas. L’eau lui prend sa chaleur, et elle durcit en roche.'],
         ['Elle fait bouillir toute la mer', 'Seule l’eau toute proche se change en vapeur. La mer est bien trop grande !']),
       c('Comment une île volcanique est-elle née ?',
-        ['Les coulées se sont empilées depuis le fond de la mer, jusqu’à dépasser la surface', 'Oui ! Éruption après éruption, pendant des centaines de milliers d’années. Les îles d’Hawaï et La Réunion sont nées ainsi.'],
+        ['Les coulées se sont empilées depuis le fond de la mer, jusqu’à dépasser la surface', 'Oui ! Éruption après éruption, pendant des centaines de milliers d’années, parfois des millions. Les îles d’Hawaï et La Réunion sont nées ainsi.'],
         ['Un morceau de continent s’est détaché', 'Certaines îles sont nées ainsi, mais pas les îles volcaniques : elles sont bâties par leur propre lave.'],
         ['Le vent a apporté du sable', 'Du sable ne suffirait pas à bâtir une telle montagne. Ici, tout est fait de lave refroidie.']),
       c('Sur une coulée refroidie, qu’est-ce qui s’installe en premier ?',

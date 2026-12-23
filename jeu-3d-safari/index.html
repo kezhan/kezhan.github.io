@@ -6,9 +6,7 @@
 <title>Le grand safari</title>
 <meta name="description" content="Un safari en 3D : conduis la jeep dans la savane, la jungle, la banquise et le désert, et photographie les animaux pour remplir ton album. Pour les 4 ans et les 7 ans.">
 <meta name="theme-color" content="#2d3a2a">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="preload" href="lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-ecran="charge">
@@ -41,6 +39,13 @@
     <h1>Le grand <span>safari</span></h1>
     <p id="chargeTxt">La jeep fait le plein…</p>
     <div class="jauge"><i id="jauge"></i></div>
+    <button type="button" id="reessaie" class="gros" hidden>Réessayer</button>
+    <a id="chargeRetour" class="petit" href="../jeux/" hidden>Retour aux jeux</a>
+  </section>
+
+  <section id="perte" class="plein" hidden role="alert">
+    <p id="perteTxt">Un instant… l’image revient.</p>
+    <button type="button" id="recharge" class="gros" hidden>Recharger la page</button>
   </section>
 
   <section id="sansgl" class="plein" hidden>

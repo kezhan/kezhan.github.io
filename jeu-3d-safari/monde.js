@@ -39,7 +39,7 @@ export function lieu(k, dr, s, sortie = new V3()) {          // un point d'un mi
   return sortie.set(r * Math.cos(th), 0, r * Math.sin(th));
 }
 // les points d'eau : la mare de la savane, le bras de rivière de la jungle, le trou du phoque, l'oasis
-const MARES = [[0, 25, -17, 7, 1.5], [1, 15.5, 12, 5.5, 1.5], [2, 10.5, -4, 3.3, 1.4], [3, 21, -13, 6, 1.4]].map(([k, dr, s, R, p]) => { const c = lieu(k, dr, s); return { x: c.x, z: c.z, R, p, k }; });
+const MARES = [[0, 29, -1, 6.5, 1.5], [1, 14.3, 9.0, 5.5, 1.5], [2, 10.5, -5.5, 3.3, 1.4], [3, 22, -9, 5.5, 1.4]].map(([k, dr, s, R, p]) => { const c = lieu(k, dr, s); return { x: c.x, z: c.z, R, p, k }; });
 const W = [0, 0, 0, 0];
 export function hauteur(x, z) {
   const r = Math.hypot(x, z), th = Math.atan2(z, x), w = poids(th, W), d = r - RT, ad = Math.abs(d);
@@ -52,6 +52,9 @@ export function hauteur(x, z) {
   const hd = dune * dune * 3.6 * doux((ad - 9) / 14) + .6 + (n1 - .5) * 1.4 + bord * (9 + dune * 9) + centre * (5 + dune * 6);
   let h = w[0] * hs + w[1] * hj + w[2] * hb + w[3] * hd;
   h *= doux((ad - 2.4) / 5.5);                               // la piste est plate
+  // la clairière où vivent les animaux est presque plate : aucune bosse ne cache un animal couché (le caïman, la vipère, le phoque)
+  const sa = Math.abs(((th + Math.PI / 4) % (Math.PI / 2) + Math.PI / 2) % (Math.PI / 2) - Math.PI / 4) * RT;
+  h = mel(h, h * .3 + .12, doux((20 - sa) / 5) * doux((d + 1) / 3) * doux((24 - d) / 7));
   for (const m of MARES) { const q = Math.hypot(x - m.x, z - m.z); if (q < m.R * 1.5) h = mel(h, -m.p, doux(1.25 - q / m.R)); }
   return h;
 }
@@ -69,7 +72,7 @@ const TEINTES = [
 export const M = {
   pret: false, rendu: null, scene: null, cam: null, toile: null,
   betes: {}, jeep: null, niveau: 0, ips: 0,
-  theta: 0, lieuIci: 0, enRoute: false, surTouche: null, surArrivee: null, surImage: null
+  theta: 0, lieuIci: 0, enRoute: false, perdu: false, surArrivee: null, surImage: null, surPerte: null, surRetour: null
 };
 let soleil, hemi, ciel, eau, neige, halo, nuages;
 const groupes = [0, 1, 2, 3].map(() => new THREE.Group());
@@ -88,10 +91,13 @@ export function creeRendu(toile) {
   hemi = new THREE.HemisphereLight(0xffffff, 0x998866, 1.5); M.scene.add(hemi);
   soleil = new THREE.DirectionalLight(0xffffff, 2.4); soleil.castShadow = true;
   soleil.shadow.mapSize.set(1024, 1024); soleil.shadow.bias = -.0008; soleil.shadow.normalBias = .06;
-  const c = soleil.shadow.camera; c.left = c.bottom = -36; c.right = c.top = 36; c.near = 1; c.far = 170; c.updateProjectionMatrix();
+  const c = soleil.shadow.camera; c.left = c.bottom = -29; c.right = c.top = 29; c.near = 1; c.far = 170; c.updateProjectionMatrix();
   M.scene.add(soleil, soleil.target);
   taille();
   window.addEventListener('resize', taille);
+  // la carte graphique peut lâcher (onglet longtemps caché, mémoire…) : on s'arrête proprement ; three.js recharge tout à son retour
+  toile.addEventListener('webglcontextlost', ev => { ev.preventDefault(); M.perdu = true; marche(false); M.surPerte && M.surPerte(); });
+  toile.addEventListener('webglcontextrestored', () => { M.perdu = false; qualite(M.niveau); M.surRetour && M.surRetour(); });
 }
 export function taille() {
   const w = window.innerWidth, h = window.innerHeight, a = w / h;
@@ -100,6 +106,7 @@ export function taille() {
   // en hauteur (tablette debout, téléphone) on ouvre davantage l'angle, pour voir autant de paysage sur les côtés
   M.cam.fov = borne(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(31)) / a) * 180 / Math.PI, 44, a < .6 ? 84 : 74);
   M.cam.updateProjectionMatrix();
+  vue.dyMis = 9; affut.fait = false;
 }
 
 // ------------------------------------------------------------------ le sol, la piste, l'eau, le ciel
@@ -109,10 +116,10 @@ function fabriqueSol() {
   const pt = (i, j) => { const a = TAU * j / NA, r = R[i]; const x = r * Math.cos(a), z = r * Math.sin(a); return [x, hauteur(x, z), z]; };
   const coul = (x, y, z, alea) => {
     poids(Math.atan2(z, x), w); k.setRGB(0, 0, 0);
-    const n = bruit(x * .09, z * .09);
+    const n = bruit(x * .09, z * .09), n3 = bruit(x * .05 + 40, z * .05 + 11), n4 = bruit(x * .028 + 3, z * .028 + 70);
     for (let m = 0; m < 4; m++) {
       if (!w[m]) continue;
-      const T = TEINTES[m]; c2.copy(T.solC[0]).lerp(T.solC[1], doux(n * 1.6 - .3)).lerp(T.solC[alea < .5 ? 2 : 3], .1 + alea * .22);
+      const T = TEINTES[m]; c2.copy(T.solC[0]).lerp(T.solC[1], doux(n * 1.6 - .3)).lerp(T.solC[2], doux(n3 * 2.2 - .7) * .5).lerp(T.solC[3], doux(n4 * 2.4 - 1.05) * .55).multiplyScalar(.965 + alea * .07);
       if (y < EAU + .25) c2.lerp(T.fondC, doux((EAU + .25 - y) / .7));                 // les berges et le fond
       if (m === 2 && y > 2.5) c2.lerp(T.solC[3], .6);
       if (m === 3) c2.lerp(T.solC[3], doux(y / 6) * .5);
@@ -186,7 +193,11 @@ function fabriqueSol() {
   const NN = calme ? 0 : 260, np = new Float32Array(NN * 3);
   for (let i = 0; i < NN; i++) { np[i * 3] = (al() - .5) * 70; np[i * 3 + 1] = al() * 26; np[i * 3 + 2] = (al() - .5) * 70; }
   const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(np, 3));
-  neige = new THREE.Points(gg, new THREE.PointsMaterial({ color: 0xffffff, size: .22, transparent: true, opacity: 0, depthWrite: false }));
+  const cf = document.createElement('canvas'); cf.width = cf.height = 32;        // un flocon rond et doux, pas un carré
+  const xf = cf.getContext('2d'), df = xf.createRadialGradient(16, 16, 0, 16, 16, 16);
+  df.addColorStop(0, 'rgba(255,255,255,1)'); df.addColorStop(.45, 'rgba(255,255,255,.9)'); df.addColorStop(1, 'rgba(255,255,255,0)');
+  xf.fillStyle = df; xf.fillRect(0, 0, 32, 32);
+  neige = new THREE.Points(gg, new THREE.PointsMaterial({ color: 0xffffff, size: .3, map: new THREE.CanvasTexture(cf), transparent: true, opacity: 0, depthWrite: false }));
   neige.frustumCulled = false; M.scene.add(neige);
 
   // le halo qui montre un animal quand on aide l'enfant
@@ -199,7 +210,7 @@ function seme(pieces) {
   const al = graine(21), o = new THREE.Object3D(), k = new THREE.Color();
   const libre = (dr, s, gros) => {
     if (Math.abs(dr) < (gros ? 6.5 : 3.6)) return false;                       // pas sur la piste
-    if (gros && dr > 0 && dr < 30 && Math.abs(s) < 22) return false;           // la clairière des animaux reste dégagée
+    if (gros && dr > 0 && dr < 30 && Math.abs(s) < 17) return false;           // la clairière des animaux reste dégagée
     if (dr < 0 && dr > -26 && Math.abs(s) < (gros ? 15 : 10)) return false;    // et le point de vue de l'appareil photo aussi
     return true;
   };
@@ -223,7 +234,7 @@ function seme(pieces) {
   ];
   for (const [m, nom, n, drs, ech, teintes, gros, mer] of PLAN) {
     const src = pieces[nom]; if (!src) continue;
-    const im = new THREE.InstancedMesh(src.geometry, matDecor, n + (nom === 'dattier' ? 6 : 0));
+    const im = new THREE.InstancedMesh(src.geometry, matDecor, n + (nom === 'dattier' ? 6 : 0)); im.name = nom;
     let c = 0, essais = 0;
     const pose = (x, z, y, e, rot) => {
       o.position.set(x, y, z); o.rotation.set(0, rot, 0); o.scale.setScalar(e); o.updateMatrix();
@@ -364,8 +375,8 @@ class Bete {
 
 // ------------------------------------------------------------------ la jeep, la caméra
 const jeep = { g: new THREE.Group(), roues: [], sens: 1, de: 0, a: 0, T: 0, t: 0, vit: 0, cahot: 0 };
-const vue = { pos: new V3(), cible: new V3(), bp: new V3(), bc: new V3(), lacet: 0, hausse: 0, blacet: 0, bhausse: 0, mode: 'affut', zoom: null, zt: 0, tour: 0 };
-export const ARRET = -5.5;                                 // la jeep s'arrête un peu avant le milieu de la clairière, pour ne rien cacher
+const vue = { pos: new V3(), cible: new V3(), bp: new V3(), bc: new V3(), lacet: 0, hausse: 0, blacet: 0, bhausse: 0, zoom: null, dy: 0, dyMis: 0, bouge: true };
+export const ARRET = -4.4;                                 // la jeep s'arrête un peu avant le milieu de la clairière, pour ne rien cacher
 function surPiste(th, dr, y, sortie) { const r = RT + dr; return sortie.set(r * Math.cos(th), y, r * Math.sin(th)); }
 function placeJeep() {
   const th = M.theta; surPiste(th, 0, .47, jeep.g.position);
@@ -378,7 +389,7 @@ export function allerA(k, direct) {
   if (Math.abs(d) < .01) { M.lieuIci = k; M.surArrivee && M.surArrivee(k, false); return; }
   if (Math.abs(Math.abs(d) - Math.PI) < .02) d = Math.PI;      // à l'opposé : on fait le tour par l'avant
   jeep.de = M.theta; jeep.a = d; jeep.t = 0; jeep.but = k;
-  jeep.T = direct ? .001 : calme ? 1.0 : 3.2 + 2.6 * Math.abs(d) / (Math.PI / 2);
+  jeep.T = direct ? .001 : calme || M.vite ? 1.0 : 3.2 + 2.6 * Math.abs(d) / (Math.PI / 2);
   jeep.sens = d > 0 ? 1 : -1; M.enRoute = true; vue.zoom = null;
   vue.blacet = vue.bhausse = 0;
 }
@@ -399,22 +410,62 @@ function devant(b, v) {                                         // b est-il entr
   if (t < 7 && _q.distanceTo(_s.clone().multiplyScalar(t)) < 7) return true;      // ni collé à l'objectif
   return _q.addScaledVector(_s, -t).length() < b.rayon * 1.3 + v.rayon + 1.2;
 }
+// La zone libre de l'écran : la bande entre la consigne (en haut) et les boutons (en bas), en fractions de la hauteur.
+// Le paysage se cadre dedans : l'animal dont on parle n'est jamais sous un bouton.
+const zone = { h: .12, b: .88, vh: .12, vb: .88 };
+export function zoneLibre(haut, bas) { haut = borne(haut, 0, .6); bas = borne(bas, haut + .25, 1); if (Math.abs(haut - zone.vh) + Math.abs(bas - zone.vb) > .004) { zone.vh = haut; zone.vb = bas; affut.fait = false; } }
+// L'affût : d'où l'appareil regarde la clairière. Le recul est le plus petit qui montre toute la clairière (et la jeep)
+// dans la largeur de l'écran et dans la hauteur de la zone libre : les animaux sont aussi grands que possible.
+const affut = { fait: false, R: 12, H: 5.5, tang: 0 };
+const rayon = new THREE.Raycaster(), vc = new V3();
+const ANGLES = [[.62, .78], [.25, .97], [.88, .47], [-.2, .98], [.98, .15]];   // (vers l'avant, vers la piste) : de trois quarts face d'abord
+function calculeAffut() {
+  const v = THREE.MathUtils.degToRad(M.cam.fov), tv = Math.tan(v / 2), th = tv * M.cam.aspect, F = zone.vb - zone.vh;
+  // du pied du plus proche à la tête de la girafe (ou un peu de ciel, quand on regarde de haut)
+  const bande = (R, H) => [-Math.atan(H / (R + 4.6)), Math.max(Math.atan((6.3 - H) / (R + 20)), -.07)];
+  let R = Math.max(9.3 / th - 6.5, 13.2 / th - 18, 6.9 / th, 7), H = 0, bh = [0, 0];
+  for (let i = 0; i < 40; i++) {
+    H = 3.4 + R * .17; bh = bande(R, H);
+    if (Math.tan((bh[1] - bh[0]) / 2) <= tv * F * .96) break;
+    R += .5;
+  }
+  // sur un écran en hauteur il reste de la place : l'appareil monte, la clairière s'étale de haut en bas au lieu de laisser l'écran vide
+  const veut = Math.min(2 * Math.atan(tv * F * .8), .62);
+  for (let i = 0; i < 30 && bh[1] - bh[0] < veut; i++) { H += .4; bh = bande(R, H); }
+  affut.R = R; affut.H = H; affut.tang = Math.tan((bh[0] + bh[1]) / 2); affut.fait = true;
+}
 function cadre(dt, direct) {
   const th = M.theta, k = M.lieuIci;
+  if (!affut.fait) calculeAffut();
+  const F = zone.vb - zone.vh;
   if (vue.zoom && !M.enRoute) {                                // on s'approche d'un animal (la vedette d'une question)
-    const b = M.betes[vue.zoom]; b.centre(vue.bc);
-    const dist = Math.max(7, b.rayon * 4.2) / Math.min(1, M.cam.aspect * 1.1);
-    va.copy(b.c).setY(0).normalize(); vb.set(-va.z, 0, va.x);
-    vue.bp.copy(vue.bc).addScaledVector(va, -dist).addScaledVector(vb, dist * .28); vue.bp.y = Math.max(hauteur(vue.bp.x, vue.bp.z) + 1.6, vue.bc.y + dist * .2);
+    const b = M.betes[vue.zoom]; b.centre(vue.bc); b.fige = Math.max(b.fige || 0, .4);
+    const tv = Math.tan(THREE.MathUtils.degToRad(M.cam.fov / 2));
+    const dist = Math.max(b.haut * .66 / (tv * F * .8), b.long * .56 / (tv * M.cam.aspect * .8), 4.5);
+    // de trois quarts face, du côté de la piste : on voit sa tête, et le paysage derrière lui
+    va.set(Math.cos(b.cap), 0, -Math.sin(b.cap)); vb.set(Math.sin(b.cap), 0, Math.cos(b.cap));
+    if (vb.dot(b.N) > 0) vb.negate();
+    const pose = ([f, l]) => { vue.bp.copy(vue.bc).addScaledVector(va, dist * f).addScaledVector(vb, dist * l); vue.bp.y = Math.max(hauteur(vue.bp.x, vue.bp.z) + 1.3, vue.bc.y + dist * .16); };
+    const cle = vue.zoom + ' ' + innerWidth + ' ' + innerHeight + ' ' + k;
+    if (vue.zcle !== cle) {                                    // une fois par gros plan : si un arbre ou la jeep bouche la vue, on tourne un peu autour de l'animal
+      vue.zcle = cle; vue.zk = ANGLES[0];
+      const obstacles = [M.jeep, ...groupes[b.def.milieu].children.filter(o => o.isInstancedMesh || o.isMesh)];
+      for (const a of ANGLES) {
+        pose(a); vc.copy(vue.bc).sub(vue.bp); const d = vc.length();
+        rayon.set(vue.bp, vc.divideScalar(d)); rayon.far = d - b.rayon * .5;
+        if (!rayon.intersectObjects(obstacles, true).length) { vue.zk = a; break; }
+      }
+    }
+    pose(vue.zk);
   } else if (M.enRoute) {                                      // en route : derrière la jeep, un peu vers l'intérieur
     const s = jeep.sens;
     surPiste(th - s * 12.5 / RT, -3.2, 5.2, vue.bp); surPiste(th + s * 9 / RT, 5, 1.2, vue.bc);
   } else {                                                     // à l'affût : de l'intérieur de l'anneau, on regarde la clairière
-    const c = k * Math.PI / 2, recul = M.cam.aspect < 1 ? borne(14.5 / M.cam.aspect, 21, 28) : 16.5;
-    surPiste(c + .5 / RT, -recul, 6.4 + (M.cam.aspect < 1 ? 1.4 : 0), vue.bp);
-    surPiste(c + .5 / RT, 12, 0, va).sub(vue.bp);            // le regard tourne autour de l'appareil quand le doigt glisse
+    const c = k * Math.PI / 2;
+    surPiste(c, -affut.R, affut.H, vue.bp);
+    surPiste(c, 10, 0, va).sub(vue.bp); va.y = 0; va.normalize();   // le regard tourne autour de l'appareil quand le doigt glisse
     const ca = Math.cos(vue.lacet), sa = Math.sin(vue.lacet);
-    vue.bc.set(vue.bp.x + va.x * ca - va.z * sa, 1.3 + vue.hausse * 14, vue.bp.z + va.x * sa + va.z * ca);
+    vue.bc.set(vue.bp.x + (va.x * ca - va.z * sa) * 20, affut.H + (affut.tang + vue.hausse * .7) * 20, vue.bp.z + (va.x * sa + va.z * ca) * 20);
   }
   vue.lacet += (vue.blacet - vue.lacet) * Math.min(1, dt * 8); vue.hausse += (vue.bhausse - vue.hausse) * Math.min(1, dt * 8);
   if (vue.saut) { direct = true; vue.saut = false; }
@@ -422,8 +473,13 @@ function cadre(dt, direct) {
   vue.pos.lerp(vue.bp, f); vue.cible.lerp(vue.bc, f);
   const sol = hauteur(vue.pos.x, vue.pos.z) + 1.2; if (vue.pos.y < sol) vue.pos.y = sol;
   M.cam.position.copy(vue.pos); M.cam.lookAt(vue.cible);
+  // le centre de l'image glisse au milieu de la zone libre (en route, on reste au milieu de l'écran)
+  const veut = M.enRoute ? 0 : (zone.vh + zone.vb) / 2 - .5;
+  vue.dy += (veut - vue.dy) * (direct ? 1 : Math.min(1, dt * 4));
+  if (Math.abs(vue.dy - vue.dyMis) > .0008) { vue.dyMis = vue.dy; const w = window.innerWidth, h = window.innerHeight; M.cam.setViewOffset(w, h, 0, -vue.dy * h, w, h); }
+  vue.bouge = vue.pos.distanceToSquared(vue.bp) + vue.cible.distanceToSquared(vue.bc) > .0004 || Math.abs(veut - vue.dy) > .001;
 }
-export function regarde(dx, dy) { vue.blacet = borne(vue.blacet + dx, -.75, .75); vue.bhausse = borne(vue.bhausse + dy, -.25, .5); }
+export function regarde(dx, dy) { vue.blacet = borne(vue.blacet + dx, -.6, .6); vue.bhausse = borne(vue.bhausse + dy, -.25, .4); }
 export function zoomSur(id) { vue.zoom = id && M.betes[id] ? id : null; if (!id) { vue.blacet = vue.bhausse = 0; } }
 
 // l'ambiance suit le chemin : ciel, brume, lumière, neige
@@ -472,7 +528,7 @@ export async function construit(suivi) {
   for (const [x, z] of [[1.12, .88], [1.12, -.88], [-1.08, .88], [-1.08, -.88]]) {
     const r = new THREE.Mesh(pieces.roue.geometry, matDecor); r.position.set(x, -.05, z); r.castShadow = true; jeep.g.add(r); jeep.roues.push(r);
   }
-  M.jeep = jeep.g; M.scene.add(jeep.g);
+  jeep.g.name = 'jeep'; M.jeep = jeep.g; M.scene.add(jeep.g);
   // le perchoir du toucan
   const tc = ANIMAUX.find(a => a.perche), pp = lieu(tc.milieu, tc.dr, tc.s);
   const per = new THREE.Mesh(pieces.perchoir.geometry, matDecor); per.castShadow = true;
@@ -541,11 +597,18 @@ export function animalSous(x, y, marge = 26) {
   }
   return mieux;
 }
+// pour les essais (outils/jouer.mjs) : ce qui cache un animal à l'appareil — un arbre, la jeep, une dune — ou null si on le voit bien
+export function masque(id) {
+  const b = M.betes[id]; b.centre(va); vb.copy(va).sub(M.cam.position); const d = vb.length();
+  rayon.set(M.cam.position, vb.divideScalar(d)); rayon.far = d - b.rayon * .6;
+  const t = rayon.intersectObjects([M.scene.getObjectByName('sol'), M.jeep, ...groupes[b.def.milieu].children.filter(o => o.isInstancedMesh || o.isMesh)], true)[0];
+  return t ? (t.object.name || t.object.parent.name || 'décor') + ' à ' + t.distance.toFixed(1) + ' m' : null;
+}
 export function montre(id) { halo.userData.id = id || null; halo.visible = !!id; }
 export function saute(id) { const b = M.betes[id]; if (b) { b.saut = 1; b.fige = 2.5; } }
 
 // ------------------------------------------------------------------ la boucle
-let tourne = false, dernier = 0, temps = 0, nImg = 0, tIps = 0, lent = 0, vite = 0;
+let tourne = false, dernier = 0, temps = 0, nImg = 0, tIps = 0, lent = 0, pas = 1, tic = 0, ips0 = 0, raf = 0;
 export function qualite(n) {              // 0 : tout ; 1 : moins de points ; 2 : sans ombres ; 3 : image plus petite
   M.niveau = n = borne(n, 0, 3);
   const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
@@ -554,15 +617,25 @@ export function qualite(n) {              // 0 : tout ; 1 : moins de points ; 2 
   matSol.needsUpdate = matDecor.needsUpdate = matBete.needsUpdate = true;
   taille();
 }
+// derrière un menu ou l'album, une image sur deux ou trois suffit : la tablette chauffe moins
+export function rythme(n) { pas = borne(n | 0, 1, 4); }
 function image(t) {
   if (!tourne) return;
-  requestAnimationFrame(image);
-  const dt = Math.min(.05, (t - dernier) / 1000 || .016); dernier = t; temps += dt;
+  raf = requestAnimationFrame(image);
   nImg++;
   if (t - tIps > 1000) {                                      // on compte les images ; si l'appareil peine, on allège
     M.ips = Math.round(nImg * 1000 / (t - tIps)); nImg = 0; tIps = t;
-    if (M.ips < 40 && !M.figeQualite) { if (++lent >= 2 && M.niveau < 3) { qualite(M.niveau + 1); lent = 0; } } else lent = 0;
+    if (M.ips < 40 && !M.figeQualite) {
+      if (++lent >= 2 && M.niveau < 3) {
+        // un écran bridé à 30 images par seconde n'ira pas plus vite sans ombres : dans ce cas on rend tout et on n'y touche plus
+        if (M.niveau === 2 && ips0 >= 26 && Math.abs(M.ips - ips0) <= 3) { qualite(0); M.figeQualite = true; }
+        else { if (!M.niveau) ips0 = M.ips; qualite(M.niveau + 1); }
+        lent = -1;
+      }
+    } else lent = 0;
   }
+  if (pas > 1 && ++tic % pas) return;
+  const dt = Math.min(.05 * pas, (t - dernier) / 1000 || .016); dernier = t; temps += dt;
   avance(dt); placeJeep(); ambiance();
   for (const b of liste) if (b.g.visible) b.anime(dt, temps, jeep.g.position);
   cadre(dt, false);
@@ -581,7 +654,7 @@ function image(t) {
   M.surImage && M.surImage(dt, temps);
 }
 export function marche(oui) {
-  if (oui && !tourne) { tourne = true; dernier = performance.now(); tIps = dernier; nImg = 0; requestAnimationFrame(image); }
-  if (!oui) tourne = false;
+  if (oui && !tourne && !M.perdu) { tourne = true; dernier = performance.now(); tIps = dernier; nImg = 0; lent = 0; raf = requestAnimationFrame(image); }
+  if (!oui) { tourne = false; cancelAnimationFrame(raf); }      // jamais deux boucles à la fois
 }
 export const etatJeep = () => jeep.vit;

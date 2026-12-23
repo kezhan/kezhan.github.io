@@ -31,13 +31,18 @@ def hauteur(x, y):
     base = 0.45 * lisse(1.08, 0.72, t)
     fond = -1.7 * lisse(0.97, 1.5, t)
     cone = 4.3 * np.maximum(0, 1 - r / 4.6) ** 1.75
-    rav = 0.13 * np.sin(a * 13 + 2.2 * bruit(x * 0.5, y * 0.5, 3)) * lisse(0.7, 1.7, r) * lisse(4.4, 2.6, r)
+    rav = 0.17 * np.sin(a * 13 + 2.2 * bruit(x * 0.5, y * 0.5, 3)) * lisse(0.7, 1.7, r) * lisse(4.4, 2.6, r)
+    rav = rav + 0.07 * np.sin(a * 29 + 3.0 * bruit(x * 0.9, y * 0.9, 6)) * lisse(0.8, 1.5, r) * lisse(3.4, 2.0, r)     # des ravines plus fines, vers le haut
+    rav = rav + 0.05 * fbm(x * 1.7, y * 1.7, 3, 21) * lisse(0.75, 1.3, r) * lisse(4.6, 3.0, r)                      # la roche n'est jamais lisse
     bord = 4.3 * (1 - RC / 4.6) ** 1.75
     creux = bord - 0.72 * (1 - np.minimum(r / RC, 1) ** 2)
     k = lisse(RC * 0.8, RC * 1.25, r)
     c = creux * (1 - k) + (cone + rav) * k
-    relief = 0.14 * fbm(x * 0.45, y * 0.45, 3, 5) * lisse(1.15, 0.8, t) * lisse(0.8, 2.0, r)
-    return base + fond + c + relief
+    relief = 0.2 * fbm(x * 0.45, y * 0.45, 3, 5) * lisse(1.15, 0.8, t) * lisse(0.8, 2.0, r)
+    # une petite colline (un ancien cône) et un cap rocheux, pour que l'île ait un visage de chaque côté
+    colline = 0.55 * np.exp(-((x + 3.9) ** 2 + (y - 2.6) ** 2) / 0.9)
+    cap = 0.5 * np.exp(-((x - 4.6) ** 2 + (y - 3.9) ** 2) / 0.5) * lisse(1.2, 0.9, t)
+    return base + fond + c + relief + colline + cap
 
 
 def cheminee_x(z, haut):
@@ -76,11 +81,24 @@ def couleur_terrain(x, y, h):
         d = np.abs(np.angle(np.exp(1j * (a - am)))) * r
         w = 0.20 + 0.07 * r
         c = mel(c, np.array(rvb('#3b3536')), lisse(w * 1.25, w * 0.7, d) * lisse(0.4, 0.9, r) * lisse(-0.25, 0.1, h) * 0.9)
-    return c * (1 + 0.07 * n[..., None])
+    # les pentes raides restent en roche nue ; le sable est plus sombre là où la vague le mouille
+    e = 0.12
+    pente = np.hypot(hauteur(x + e, y) - hauteur(x - e, y), hauteur(x, y + e) - hauteur(x, y - e)) / (2 * e)
+    c = mel(c, roche * 0.95, lisse(0.55, 1.0, pente) * lisse(0.3, 0.7, h) * lisse(2.4, 1.6, h) * 0.75)
+    c = mel(c, np.array(rvb('#cdb27a')), lisse(0.1, 0.0, h) * lisse(-0.25, -0.02, h) * 0.8)
+    c = mel(c, np.array(rvb('#8fd9d2')), lisse(-0.15, -0.6, h) * lisse(-1.3, -0.7, h) * (0.35 + 0.3 * lisse(0.0, 0.4, fbm(x * 1.4, y * 1.4, 2, 31))))   # les hauts-fonds clairs
+    # l'ombre des creux et la lumière des crêtes, peintes : le relief se lit même sans ombres portées
+    moy = 0
+    for k in range(8):
+        ang = math.tau * k / 8
+        moy = moy + hauteur(x + 0.3 * np.cos(ang), y + 0.3 * np.sin(ang))
+    creux = np.clip((h - moy / 8) * 2.6, -0.3, 0.22) * lisse(0.25, 0.9, h)
+    grain = 0.05 * fbm(x * 5.0, y * 5.0, 2, 41) * lisse(0.9, 1.8, h)
+    return np.clip(c * (1 + 0.07 * n[..., None]) * (1 + creux + grain)[..., None], 0, 1)
 
 
 def terrain():
-    nr, na = 62, 120
+    nr, na = 76, 144
     S = [(0, 0, float(hauteur(0, 0)))]; F = []
     rs = R * (np.arange(1, nr + 1) / nr) ** 1.3
     for r in rs:
@@ -213,14 +231,15 @@ def socle_et_mer():
     for j in range(na):
         a = 2 * j; F.append((a, a + 1, a + 3, a + 2))
     objet('mer_bord', S, F, np.tile(rvb('#2f8fd0'), (len(S), 1)), mat='eau')
-    S = [(0, 0, 0)]; F = []; C = [rvb('#3aa6dc')]
-    anneaux = [3.5, 5.5, 6.4, 7.2, 8.4, R]
+    S = [(0, 0, 0)]; F = []; C = [rvb('#3aa6dc') + (0.0,)]
+    anneaux = [3.5, 4.4] + [4.7 + 0.17 * i for i in range(21)] + [8.4, 9.1, R]
     for r in anneaux:
         for j in range(na):
             a = math.tau * j / na; x = r * math.cos(a); y = r * math.sin(a)
             S.append((x, y, 0.0))
-            prof = -float(hauteur(x, y))
-            C.append(tuple(mel(np.array(rvb('#63d0e0')), np.array(rvb('#1f78c8')), lisse(0.0, 1.5, prof))))
+            prof = max(0.0, -float(hauteur(x, y)))
+            col = mel(np.array(rvb('#6fe0e0')), np.array(rvb('#1f7fd0')), lisse(0.0, 1.3, prof))
+            C.append(tuple(col) + (min(1.0, prof / 2.0),))     # 4e valeur : profondeur / 2 m (0 = le rivage)
     for j in range(na):
         F.append((0, 1 + j, 1 + (j + 1) % na))
     for i in range(len(anneaux) - 1):
@@ -272,44 +291,81 @@ def coulees():
 def vegetation():
     random.seed(7)
     f = Formes()
+    VERTS = ['#2f8a3c', '#3c9a44', '#4bab4c', '#5bb552', '#2a7d45', '#6fbf4f']
+
     def palmier(x, y, h, t):
-        penche = random.uniform(-0.25, 0.25); dirx, diry = math.cos(penche * 6), math.sin(penche * 6)
-        pts = [(x + dirx * 0.12 * (i / 4) ** 2 * t * 3, y + diry * 0.12 * (i / 4) ** 2 * t * 3, h - 0.05 + 0.75 * t * i / 4) for i in range(5)]
-        f.tube(pts, [0.055 * t, 0.048 * t, 0.042 * t, 0.038 * t, 0.034 * t], '#8a6a45', seg=5, bout=False)
+        """Un cocotier : tronc courbé et annelé, une couronne de palmes retombantes pliées en V, des noix."""
+        a0 = random.uniform(0, math.tau); courbe = random.uniform(0.12, 0.3) * t
+        haut = 0.95 * t; n = 6
+        pts = [(x + math.cos(a0) * courbe * (i / n) ** 2, y + math.sin(a0) * courbe * (i / n) ** 2, h - 0.06 + haut * i / n) for i in range(n + 1)]
+        f.tube(pts, [0.06 * t * (1 - 0.45 * i / n) * (1.12 if i % 2 else 1.0) for i in range(n + 1)], ['#8f6f48' if i % 2 else '#7c5d3b' for i in range(n + 1)], seg=6, bout=False)
         sx, sy, sz = pts[-1]
-        for j in range(7):
-            a = math.tau * j / 7 + random.uniform(-0.2, 0.2)
-            ca, sa = math.cos(a), math.sin(a); L = 0.5 * t; w = 0.09 * t
-            p = [(sx + ca * L * u, sy + sa * L * u, sz + 0.16 * t * math.sin(u * 2.6) - 0.22 * t * u * u) for u in (0, 0.35, 0.7, 1)]
-            larg = [0.4, 1, 0.8, 0.05]
+        for j in range(3):
+            aj = math.tau * j / 3 + a0
+            f.boule((sx + 0.05 * t * math.cos(aj), sy + 0.05 * t * math.sin(aj), sz - 0.04 * t), 0.04 * t, '#6a4a2a', seg=5, ann=3)
+        nb = 7
+        for j in range(nb):
+            a = math.tau * j / nb + random.uniform(-0.25, 0.25)
+            ca, sa = math.cos(a), math.sin(a); L = random.uniform(0.5, 0.68) * t; w = 0.11 * t
+            leve = random.uniform(0.12, 0.3) * t
+            us = (0.0, 0.35, 0.72, 1.0)
+            axe = [(sx + ca * L * u, sy + sa * L * u, sz + leve * math.sin(u * 2.2) - 0.42 * t * u * u) for u in us]
+            larg = [0.25, 1.0, 0.8, 0.05]
+            col = ['#3f9c41', '#4fae4a', '#5cba50', '#48a546'][j % 4]; col2 = '#2f8338'
             for i in range(3):
-                a0 = p[i]; a1 = p[i + 1]
-                f.plaque([(a0[0] - sa * w * larg[i], a0[1] + ca * w * larg[i], a0[2]), (a0[0] + sa * w * larg[i], a0[1] - ca * w * larg[i], a0[2]),
-                          (a1[0] + sa * w * larg[i + 1], a1[1] - ca * w * larg[i + 1], a1[2]), (a1[0] - sa * w * larg[i + 1], a1[1] + ca * w * larg[i + 1], a1[2])],
-                         ['#4fae4a', '#3f9c41', '#5cba50'][j % 3])
+                p0, p1 = axe[i], axe[i + 1]
+                for cote in (-1, 1):                                    # deux pans, pliés en V le long de la nervure
+                    q0 = (p0[0] - sa * w * larg[i] * cote, p0[1] + ca * w * larg[i] * cote, p0[2] - 0.045 * t * larg[i])
+                    q1 = (p1[0] - sa * w * larg[i + 1] * cote, p1[1] + ca * w * larg[i + 1] * cote, p1[2] - 0.045 * t * larg[i + 1])
+                    f.plaque([p0, p1, q1, q0] if cote > 0 else [p0, q0, q1, p1], col if cote > 0 else col2)
+
     def arbre(x, y, h, t):
-        f.tube([(x, y, h - 0.05), (x, y, h + 0.3 * t)], [0.05 * t, 0.035 * t], '#6f5238', seg=5, bout=False)
-        for i in range(3):
-            f.boule((x + random.uniform(-0.1, 0.1) * t, y + random.uniform(-0.1, 0.1) * t, h + (0.36 + 0.13 * i) * t),
-                    ((0.26 - 0.05 * i) * t, (0.26 - 0.05 * i) * t, 0.2 * t), ['#2f8a3c', '#3c9a44', '#4bab4c'][i], seg=7, ann=4, dessous='#226a31')
+        """Un arbre de la forêt : tronc, puis un houppier fait de plusieurs touffes inégales, plus claires en haut."""
+        ht = random.uniform(0.28, 0.42) * t
+        f.tube([(x, y, h - 0.06), (x + 0.02 * t, y, h + ht * 0.6), (x, y, h + ht)], [0.055 * t, 0.045 * t, 0.035 * t], '#6b4d33', seg=5, bout=False)
+        k = random.randrange(len(VERTS) - 2)
+        nb = random.choice((4, 5, 5))
+        for i in range(nb):
+            if i == 0: dx, dy, dz, r = 0, 0, 0.1, 0.25
+            else:
+                a = math.tau * i / (nb - 1) + random.uniform(-0.4, 0.4); d = random.uniform(0.13, 0.2)
+                dx, dy, dz, r = d * math.cos(a), d * math.sin(a), random.uniform(-0.08, 0.04), random.uniform(0.15, 0.2)
+            f.boule((x + dx * t, y + dy * t, h + ht + (0.12 + dz) * t), (r * t, r * t, r * 0.82 * t), VERTS[k + (0 if i == 0 else 1 + i % 2)], seg=6, ann=4, dessous='#1f5f2e',
+                    rot=rot_z(random.uniform(0, 3)))
+
+    def buisson(x, y, h, t):
+        for i in range(random.choice((2, 3))):
+            f.boule((x + random.uniform(-0.12, 0.12) * t, y + random.uniform(-0.12, 0.12) * t, h + 0.07 * t), (0.15 * t, 0.15 * t, 0.11 * t), VERTS[2 + i], seg=6, ann=4, dessous='#226a31')
+        if random.random() < 0.35:                                        # quelques fleurs
+            for i in range(3):
+                f.boule((x + random.uniform(-0.15, 0.15) * t, y + random.uniform(-0.15, 0.15) * t, h + 0.17 * t), 0.03 * t, random.choice(('#ff6fa0', '#ffd23f', '#ffffff')), seg=5, ann=3)
+
     def rocher(x, y, h, t):
-        f.boule((x, y, h + 0.03), (0.16 * t, 0.13 * t, 0.1 * t), '#5a5152', seg=6, ann=4, dessous='#3b3536', rot=rot_z(random.uniform(0, 3)))
-    poses = [(-20, 0.5), (150, 0.45), (80, 3.2), (-120, 3.0), (30, 4.3)]
+        for i in range(random.choice((1, 2))):
+            f.boule((x + 0.14 * t * i, y + 0.05 * t * i, h + 0.04), (0.17 * t / (1 + i * 0.5), 0.13 * t / (1 + i * 0.5), 0.12 * t / (1 + i * 0.5)), random.choice(('#5a5152', '#4b4444', '#6a5f5a')), seg=6, ann=4, dessous='#2f2a2b',
+                    rot=rot_z(random.uniform(0, 3)) @ rot_x(random.uniform(-0.3, 0.3)))
     libre = []
     essais = 0
-    while len(libre) < 64 and essais < 6000:
+    while len(libre) < 128 and essais < 20000:
         essais += 1
-        a = random.uniform(0, math.tau); r = random.uniform(1.9, 6.6)
+        a = random.uniform(0, math.tau); r = random.uniform(1.7, 6.9)
         x, y = r * math.cos(a), r * math.sin(a); h = float(hauteur(x, y))
-        if abs(y) < 0.45 or h < 0.22 or h > 2.1: continue
-        if any(abs((math.degrees(a) - d + 180) % 360 - 180) * r / 57.3 < 0.55 + 0.07 * r for d in COULEES): continue
-        if any(math.hypot(x - q[0], y - q[1]) < 0.42 for q in libre): continue
+        if abs(y) < 0.4 or h < 0.16 or h > 2.2: continue
+        if any(abs((math.degrees(a) - d + 180) % 360 - 180) * r / 57.3 < 0.5 + 0.07 * r for d in COULEES): continue
+        if any(math.hypot(x - q[0], y - q[1]) < (0.3 if h > 0.5 else 0.42) for q in libre): continue
+        if h > 1.0 and random.random() < (h - 1.0) * 0.75: continue          # la forêt s'éclaircit en montant
         libre.append((x, y, h))
     for x, y, h in libre:
-        t = random.uniform(0.85, 1.25)
-        if h < 0.5: palmier(x, y, h, t * 1.1)
-        elif h < 1.5: (arbre if random.random() < 0.8 else rocher)(x, y, h, t)
+        t = random.uniform(0.85, 1.3)
+        if h < 0.42: (palmier if random.random() < 0.8 else buisson)(x, y, h, t * 1.15)
+        elif h < 1.25: (arbre if random.random() < 0.72 else buisson if random.random() < 0.7 else rocher)(x, y, h, t)
+        elif h < 1.7: (buisson if random.random() < 0.5 else rocher)(x, y, h, t)
         else: rocher(x, y, h, t * 1.3)
+    for i in range(14):                                                   # des blocs noirs sur la plage et dans l'eau, au pied des coulées
+        a = math.radians(COULEES[i % 4]) + random.uniform(-0.35, 0.35); r = float(rayon_ile(a)) + random.uniform(-0.5, 0.35)
+        x, y = r * math.cos(a), r * math.sin(a)
+        if abs(y) < 0.4: continue
+        rocher(x, y, max(float(hauteur(x, y)), -0.05), random.uniform(0.8, 1.5))
     f.objet('vegetation', mat='sol')
     # où poser les animaux et le bateau
     noms = ['tortue', 'crabe', 'oiseau', 'chevre', 'lezard']

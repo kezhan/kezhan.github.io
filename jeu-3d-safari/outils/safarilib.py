@@ -63,12 +63,14 @@ class Forme:
     """Un maillage en construction : sommets, couleur et poids par sommet, faces (lisses ou à facettes)."""
     def __init__(s):
         s.v, s.c, s.p, s.f, s.l = [], [], [], [], []
+        s.fixe = set()      # les faces dont le sens est déjà le bon (les pastilles posées sur la peau) : Blender n'y touche pas
 
     def som(s, p, c, poids=None):
         s.v.append((float(p[0]), float(p[1]), float(p[2]))); s.c.append(c); s.p.append(poids or {})
         return len(s.v) - 1
 
-    def face(s, idx, lisse=True):
+    def face(s, idx, lisse=True, fixe=False):
+        if fixe: s.fixe.add(len(s.f))
         s.f.append(tuple(idx)); s.l.append(lisse)
 
     def miroir(s, depuis, renomme=None):
@@ -81,7 +83,7 @@ class Forme:
             if renomme: p = {renomme(k): w for k, w in p.items()}
             s.som((x, -y, z), s.c[i], p)
         for i in range(f0, nf):
-            s.face([j - depuis + nv for j in reversed(s.f[i])], s.l[i])
+            s.face([j - depuis + nv for j in reversed(s.f[i])], s.l[i], i in s.fixe)
 
     def objet(s, nom, mat, centre=False):
         me = bpy.data.meshes.new(nom)
@@ -92,7 +94,8 @@ class Forme:
             v = v - o
         me.from_pydata([tuple(p) for p in v], [], s.f)
         bm = bmesh.new(); bm.from_mesh(me)
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f.index not in s.fixe])
         bm.to_mesh(me); bm.free()
         me.polygons.foreach_set('use_smooth', s.l)
         col = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
@@ -312,9 +315,13 @@ def chair(spec):
     wt = C.poids(uo)
     d0 = len(F.v)
     p = C.surface(uo, ao, 0.97)
-    boule(F, p, ro * 1.25, mel(pal['dos'], noir, 0.35), wt, n=8, m=4)
-    boule(F, p + Y * ro * 0.45, ro, noir, wt, n=8, m=5)
-    boule(F, p + np.array([ro * 0.35, ro * 1.1, ro * 0.4]), ro * 0.3, blanc, wt, n=5, m=3)
+    boule(F, p, ro * 1.25, pal.get('paupiere', mel(pal['dos'], noir, 0.35)), wt, n=8, m=4)      # le tour de l'œil
+    if 'iris' in pal:                                          # un iris de couleur, une pupille noire devant
+        boule(F, p + Y * ro * 0.42, ro, pal['iris'], wt, n=8, m=5)
+        boule(F, p + Y * ro * 0.82 + np.array([ro * 0.12, 0, 0]), ro * 0.62, noir, wt, n=7, m=4)
+    else:
+        boule(F, p + Y * ro * 0.45, ro, noir, wt, n=8, m=5)
+    boule(F, p + np.array([ro * 0.35, ro * 1.1, ro * 0.4]), ro * 0.3, blanc, wt, n=5, m=3)                # le reflet
     if 'narine' in spec:
         un, a_n, rn = spec['narine']
         boule(F, C.surface(un, a_n, 0.98), rn, mel(pal['dos'], noir, 0.7), C.poids(un), n=5, m=3)

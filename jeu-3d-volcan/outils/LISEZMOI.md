@@ -8,9 +8,14 @@ Rien ici n'est chargé par le jeu : ce sont les scripts qui ont fabriqué `../mo
     python3 outils/ile.py       # l'île, la mer, le socle, la coupe peinte, les coulées -> modeles/ile.glb
     python3 outils/terre.py     # la Terre et son quartier qu'on retire            -> modeles/terre.glb
     python3 outils/objets.py    # animaux et bateau, trois roches, plaques          -> animaux.glb, roches.glb, plaques.glb
+    python3 outils/alleger.py modeles/ile.glb modeles/animaux.glb    # normales, couleurs et indices en entiers : fichiers bien plus légers
 
 - `atelier.py` : la petite bibliothèque commune (bruit, couleurs, création d'un maillage colorié, formes à
-  assembler, export GLB).
+  assembler, export GLB). La classe `Pate` modèle les animaux comme de la pâte : des boules et des boudins qui
+  fusionnent (métaballes de Blender), lissés, allégés, puis peints ; les parties fines (pattes, becs, yeux) restent
+  des formes dures ajoutées par-dessus.
+- `alleger.py` : réécrit un GLB avec des normales sur 8 bits, des couleurs et des indices sur 16 bits
+  (extension KHR_mesh_quantization, que three.js lit sans rien ajouter).
 - `ile.py` : le relief vient d'une fonction `hauteur(x, y)` ; la coupe (plan y = 0 de Blender, z = 0 dans le jeu)
   est une image peinte avec la même fonction, pour que le dessin des strates tombe juste sous le relief. La
   chambre magmatique, la cheminée, le lac de lave et les coulées sont des maillages à part, que le jeu anime.
@@ -33,6 +38,17 @@ Rien ici n'est chargé par le jeu : ce sont les scripts qui ont fabriqué `../mo
 
 ## Essais
 
-Le jeu accepte `?age=4&m=5` (aller droit à une mission), `?tout` (tout ouvrir), `?q=bas` ou `?q=haut` (forcer la
-qualité) et `?sansgl=1` (voir le message sans WebGL). `window.__jeu` donne l'état (`etat`), le monde (`M`, avec
-`M.ips` et `M.qualite`) et `ou(nom)` : un point de l'écran où toucher « nom » (volcan, mer, chambre, tortue…).
+Le jeu accepte `?age=4&m=5` (aller droit à une mission ; l'adresse suit la partie, si bien qu'un rechargement
+reprend à la même mission), `?tout` (tout ouvrir), `?q=haut`, `?q=bas` ou `?q=mini` (forcer la qualité) et
+`?sansgl=1` (voir le message sans WebGL). `window.__jeu` donne l'état (`etat`), le monde (`M`, avec `M.ips`,
+`M.qualite`, `M.infos()` : triangles, appels de dessin, images calculées) et `ou(nom)` : un point de l'écran où
+toucher « nom » (volcan, mer, chambre, tortue…).
+
+    python3 -m http.server 8765                      # à la racine du site
+    node jeu-3d-volcan/outils/jouer.mjs              # joue tout, aux deux âges, sur cinq tailles d'écran (long)
+    node jeu-3d-volcan/outils/jouer.mjs 390x844 7 2,3,4,7,8
+    node jeu-3d-volcan/outils/jouer.mjs limites      # cas limites : sauvegarde abîmée, WebGL perdu, deux doigts…
+    node jeu-3d-volcan/outils/jouer.mjs perf         # triangles, appels de dessin, images calculées au repos
+    node jeu-3d-volcan/outils/scenes.mjs dossier     # une capture de chaque décor
+
+`avant-apres/` : les décors avant et après le contrôle qualité, côte à côte.

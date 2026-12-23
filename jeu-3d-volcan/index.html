@@ -6,9 +6,7 @@
 <title>Le volcan et le cœur de la Terre</title>
 <meta name="description" content="Une île volcanique en 3D à faire tourner, à couper en deux et à faire entrer en éruption, puis un voyage jusqu’au centre de la Terre. Pour les 4 ans et les 7 ans.">
 <meta name="theme-color" content="#2a2233">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="preload" href="lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-ecran="charge">
@@ -62,6 +60,7 @@
     <h1>Le volcan <span>et le cœur de la Terre</span></h1>
     <p id="chargeTxt">L’île sort de la brume…</p>
     <div class="jauge"><i id="jauge"></i></div>
+    <button type="button" id="recharger" class="gros" hidden>Recharger la page</button>
   </section>
 
   <section id="sansgl" class="plein" hidden>
@@ -109,6 +108,11 @@
     </div>
   </section>
 </main>
+
+<div id="perdu" role="alert" hidden>
+  <p>Oups ! L’image s’est endormie. Elle revient toute seule… sinon, touche le bouton.</p>
+  <button type="button" id="perduBouton" class="gros">Recharger la page</button>
+</div>
 
 <noscript><p class="noscript">Ce jeu a besoin de JavaScript. <a href="../jeux/">Retour aux jeux</a></p></noscript>
 <script src="../cartes/paquet.js"></script>

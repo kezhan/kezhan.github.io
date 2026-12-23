@@ -11,7 +11,7 @@ import numpy as np
 import bpy
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-SORTIE = os.path.normpath(os.path.join(ICI, '..', 'modeles'))
+SORTIE = os.environ.get('SORTIE') or os.path.normpath(os.path.join(ICI, '..', 'modeles'))
 TMP = os.environ.get('TMPDIR', '/tmp')
 _matieres = {}
 
@@ -96,8 +96,11 @@ def objet(nom, sommets, faces, couleurs=None, uv=None, doux=True, mat='craie', i
     me.update()
     me.polygons.foreach_set('use_smooth', [doux] * len(me.polygons))
     if couleurs is not None:
+        couleurs = np.asarray(couleurs, float)
         c = np.ones((len(sommets), 4), np.float32)
-        c[:, :3] = lin(np.asarray(couleurs, float))
+        c[:, :3] = lin(couleurs[:, :3])
+        if couleurs.shape[1] == 4:                      # une 4e valeur : gardée telle quelle (la profondeur de l'eau, par exemple)
+            c[:, 3] = couleurs[:, 3]
         col = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
         col.data.foreach_set('color', c.ravel())
         me.color_attributes.active_color = col
@@ -196,6 +199,87 @@ class Formes:
 
     def objet(self, nom, doux=True, mat='craie'):
         return objet(nom, self.s, self.f, np.array(self.c), doux=doux, mat=mat)
+
+
+class Pate:
+    """De la pâte à modeler : des boules (métaballes de Blender) qui se fondent en un seul volume lisse.
+    Chaque boule a sa couleur ; la peau prend la couleur de la boule la plus proche, en fondu.
+    On peut y piquer des pièces dures (yeux, cornes, bec…) faites avec Formes : pate.dur."""
+
+    def __init__(self, finesse=0.035, seuil=0.6):
+        self.b = []; self.dur = Formes(); self.finesse = finesse; self.seuil = seuil
+
+    def boule(self, centre, rayons, couleur, rot=None, poids=1.0):
+        if isinstance(rayons, (int, float)):
+            rayons = (rayons,) * 3
+        self.b.append((np.array(centre, float), np.array(rayons, float), np.array(rvb(couleur)), rot, poids))
+
+    def boudin(self, points, rayons, couleur, n=3):
+        """Une suite de boules le long d'une ligne brisée (pattes, queue, cou)."""
+        pts = [np.array(p, float) for p in points]
+        cols = couleur if isinstance(couleur, (list, tuple)) else [couleur] * len(pts)
+        for i in range(len(pts) - 1):
+            for k in range(n + (1 if i == len(pts) - 2 else 0)):
+                t = k / n
+                r = rayons[i] + (rayons[i + 1] - rayons[i]) * t
+                self.boule(pts[i] + (pts[i + 1] - pts[i]) * t, r, cols[i] if t < 0.5 else cols[i + 1])
+
+    def maillage(self, peint=None, ventre=None, lisse_n=2, garde=0.42):
+        """Rend (sommets, faces, couleurs). peint(p, c) : retouche la couleur selon la position (motifs) ;
+        ventre : couleur du dessous, en fondu."""
+        mb = bpy.data.metaballs.new('pate'); mb.resolution = self.finesse; mb.threshold = self.seuil
+        ob = bpy.data.objects.new('pate', mb); bpy.context.scene.collection.objects.link(ob)
+        for c, r, col, rot, poids in self.b:
+            e = mb.elements.new(type='ELLIPSOID'); e.co = tuple(c); e.radius = 1.0
+            e.size_x, e.size_y, e.size_z = (float(x) * 1.72 for x in r); e.stiffness = 2.0 * poids   # 1,72 : la peau passe au rayon demandé
+            if rot is not None:
+                import mathutils
+                e.rotation = mathutils.Matrix(rot.tolist()).to_quaternion()
+        bpy.context.view_layer.update()
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        bpy.data.objects.remove(ob); bpy.data.metaballs.remove(mb)
+        # lisser un peu (les métaballes laissent des marches), puis relire
+        tmp = bpy.data.objects.new('tmp', me); bpy.context.scene.collection.objects.link(tmp)
+        import bmesh
+        bm = bmesh.new(); bm.from_mesh(me)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=self.finesse * 0.2)
+        for _ in range(lisse_n):
+            bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+        bm.to_mesh(me); bm.free()
+        if garde < 1:                                   # moins de triangles, là où la peau est presque plate
+            mod = tmp.modifiers.new('moins', 'DECIMATE'); mod.ratio = garde
+            me2 = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        else:
+            me2 = me
+        bm = bmesh.new(); bm.from_mesh(me2); bm.normal_update()
+        S = np.array([v.co[:] for v in bm.verts]); N = np.array([v.normal[:] for v in bm.verts])
+        F = [[v.index for v in f.verts] for f in bm.faces]
+        bm.free(); bpy.data.objects.remove(tmp); bpy.data.meshes.remove(me)
+        if me2 is not me: bpy.data.meshes.remove(me2)
+        # la couleur : fondu entre les boules les plus proches
+        poids = np.zeros((len(S), len(self.b)))
+        for k, (c, r, col, rot, _) in enumerate(self.b):
+            d = S - c
+            if rot is not None:
+                d = d @ rot          # coordonnées locales de la boule
+            poids[:, k] = np.exp(-6.0 * np.maximum(np.linalg.norm(d / r, axis=1) - 1.0, -0.5) ** 1 * 2.2)
+        poids = poids ** 3; poids /= poids.sum(1, keepdims=True)
+        C = poids @ np.array([b[2] for b in self.b])
+        if ventre is not None:
+            C = mel(C, np.array(rvb(ventre)), lisse(-0.25, -0.8, N[:, 2]))
+        if peint is not None:
+            C = np.array([peint(p, c, n) for p, c, n in zip(S, C, N)])
+        # un peu d'ombre dans les creux et sous le ventre : le volume se lit mieux
+        C = C * (0.86 + 0.14 * lisse(-1.0, 0.3, N[:, 2]))[:, None]
+        n0 = len(S)
+        S = [tuple(p) for p in S] + list(self.dur.s)
+        F = F + [tuple(i + n0 for i in f) for f in self.dur.f]
+        C = [tuple(c) for c in np.clip(C, 0, 1)] + list(self.dur.c)
+        return S, F, np.array(C)
+
+    def objet(self, nom, **k):
+        S, F, C = self.maillage(**k)
+        return objet(nom, S, F, C)
 
 
 def rot_z(a):
