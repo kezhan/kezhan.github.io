@@ -51,8 +51,8 @@ window.ILE_DES_JEUX = {
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
      texte: "Suites, intrus et coffres à images, puis messages codés, morse et codes à deviner avec des indices."},
-    {dossier: 'jeu-3d-cubes', titre: 'Les cubes en 3D', quartier: 'nombres', lieu: 'cubes',
-     texte: 'Empiler, compter et construire avec des cubes.'},
+    {dossier: 'jeu-3d-cubes', titre: "Les cubes de l'architecte", quartier: 'nombres', lieu: 'cubes',
+     texte: "Poser des cubes en 3D : recopier, compter, puis construire d'après les vues, les ombres et les patrons."},
 
     /* --- sciences et nature --- */
     {dossier: 'cartes', titre: 'Cartes des sciences', quartier: 'sciences', lieu: 'musee',
