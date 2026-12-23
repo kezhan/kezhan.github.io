@@ -1,5 +1,6 @@
 /* La machine à remonter le temps : les six grandes scènes (1200 x 800).
  * Le milieu (x de 300 à 900) reste toujours visible, même sur un téléphone tenu debout ;
+ * sur un téléphone couché, c'est le haut du ciel qui est rogné (jamais le bas) ;
  * le sol du premier plan est dégagé pour y poser les objets des missions. */
 (function () {
   'use strict';
@@ -27,6 +28,7 @@
       .map(z => '<linearGradient id="hg-' + z[0] + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + z[1] + '"/><stop offset=".6" stop-color="' + z[2] + '"/><stop offset="1" stop-color="' + z[3] + '"/></linearGradient>').join('') +
     '<linearGradient id="hg-mer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f9fd0"/><stop offset="1" stop-color="#2b7fb8"/></linearGradient>' +
     '<radialGradient id="hg-halo"><stop offset="0" stop-color="#fff8d6" stop-opacity=".8"/><stop offset=".4" stop-color="#fff8d6" stop-opacity=".22"/><stop offset="1" stop-color="#fff8d6" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="hg-indice"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#fff3c4" stop-opacity=".8"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient>' +
     '<radialGradient id="hg-verre" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#bff3ee"/><stop offset=".6" stop-color="#3fc1b0"/><stop offset="1" stop-color="#1f7f86"/></radialGradient>' +
     '</defs></svg>';
 
@@ -205,7 +207,7 @@
   const net = s => s.replace(/(\.\d)00\b/g, '$1');
   function scene(id, o) {
     o = o || {};
-    return '<svg class="scene' + (o.mini ? ' mini' : '') + '" viewBox="' + (o.mini ? '300 100 600 600' : '0 0 1200 800') + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + net(S[id]()) + (o.mini ? '' : '<g class="objets"></g>') + '</svg>';
+    return '<svg class="scene' + (o.mini ? ' mini' : '') + '" viewBox="' + (o.mini ? '300 100 600 600' : '0 0 1200 800') + '" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + net(S[id]()) + (o.mini ? '' : '<g class="objets"></g>') + '</svg>';
   }
   window.Scenes = { scene: scene, defs: defs, CACHES: CACHES, PLACES: PLACES };
 })();
