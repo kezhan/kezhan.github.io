@@ -1,0 +1,377 @@
+/* L'école des petits sorciers : un atelier la nuit, des potions qui brillent, des cartons crème pour lire. */
+:root {
+  --encre: #1a1030; --nuit: #1d1438; --violet: #3b2a6b; --prune: #5b3f9a; --lilas: #c9b8ff; --creme: #fff6e0; --or: #ffd34d; --menthe: #7af0c8; --rose: #ff7fa8; --ciel: #6fd6ff; --bois: #c98b52;
+  --bas: env(safe-area-inset-bottom, 0px); --gauche: env(safe-area-inset-left, 0px); --droite: env(safe-area-inset-right, 0px);
+  --u: clamp(46px, 11.500vmin, 100px);      /* un ingrédient à toucher */
+  --c: clamp(13px, 4.600vmin, 40px);     /* une case de rectangle */
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #3b2a6b 0%, #241a4a 45%, #150e2b 100%) #1d1438; color: var(--creme); font-family: "Baloo 2", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 4px solid var(--ciel); outline-offset: 3px; }
+p, h1, h2, ol { margin: 0; }
+svg { display: block; }
+
+/* les étoiles du fond */
+#ciel { position: fixed; inset: 0; pointer-events: none; }
+#ciel i { position: absolute; width: var(--t); height: var(--t); border-radius: 50%; background: #fff3c4; opacity: .25; animation: scintille 5s ease-in-out infinite; }
+@keyframes scintille { 50% { opacity: .9; transform: scale(1.5); } }
+
+/* la barre du haut */
+#barre { position: fixed; z-index: 20; left: calc(10px + var(--gauche)); right: calc(10px + var(--droite)); top: 8px; height: 48px; display: flex; align-items: center; gap: 8px; pointer-events: none; }
+#barre > * { pointer-events: auto; }
+#retour, #barre button { height: 48px; min-width: 48px; border: 3px solid var(--encre); border-radius: 999px; background: var(--creme); color: var(--encre);
+  box-shadow: 0 4px 0 var(--encre); display: grid; place-items: center; font: 800 17px/1 "Baloo 2", sans-serif; text-decoration: none; padding: 0; flex: none; }
+#retour { padding: 0 16px; }
+#barre button:active, #retour:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+#barre svg { width: 26px; height: 26px; fill: var(--encre); stroke: var(--encre); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#son { margin-left: auto; }
+#redire { margin-left: auto; background: var(--or); } #redire:not([hidden]) + #son { margin-left: 0; }
+#redire svg { fill: none; }
+#son .croix { display: none; } #son[aria-pressed="true"] .croix { display: inline; } #son[aria-pressed="true"] .ondes { display: none; }
+#son[aria-pressed="true"] { background: #cfc4e6; }
+#etoiles { flex: 1; min-width: 0; display: flex; justify-content: center; align-items: center; gap: clamp(2px, .800vw, 10px); list-style: none; padding: 0 4px; }
+#etoiles li { flex: none; width: clamp(22px, 3.600vw, 40px); aspect-ratio: 1; }
+#etoiles li svg { width: 100%; height: 100%; fill: rgba(255, 255, 255, .12); stroke: rgba(255, 255, 255, .5); stroke-width: 1.500; stroke-linejoin: round; transition: fill .4s; }
+#etoiles li.gagne svg { fill: var(--or); stroke: var(--encre); }
+#etoiles li.pop { animation: pop .7s cubic-bezier(.3, 1.8, .5, 1); }
+#etoiles li.point { width: clamp(10px, 1.600vw, 18px); border-radius: 50%; background: rgba(255, 255, 255, .15); border: 2px solid rgba(255, 255, 255, .45); }
+#etoiles li.point.gagne { background: var(--or); border-color: var(--encre); } #etoiles li.point.aide { background: var(--lilas); border-color: var(--encre); }
+@keyframes pop { 40% { transform: scale(1.9) rotate(20deg); } }
+
+main { position: fixed; inset: 0; }
+.sur { font: 800 clamp(13px, 1.500vw, 17px)/1.2 "Baloo 2", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--menthe); }
+
+/* Mirette */
+.mirette { width: 100%; height: auto; overflow: visible; }
+.mirette .m-yeux { transform-box: fill-box; transform-origin: 50% 50%; animation: cligne 4.500s infinite; }
+.mirette .m-oh { display: none; }
+.mirette .m-corps, .mirette .m-chapeau { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .3s; }
+@keyframes cligne { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+[data-humeur="joie"] .mirette .m-corps { animation: bondit .5s ease-out 2; }
+[data-humeur="pense"] .mirette .m-sourire { display: none; } [data-humeur="pense"] .mirette .m-oh { display: inline; }
+[data-humeur="pense"] .mirette .m-chapeau { transform: rotate(-9deg); }
+@keyframes bondit { 40% { transform: translateY(-14%) scale(1.04, .96); } }
+
+/* ───────────── l'accueil ───────────── */
+#accueil { position: absolute; inset: 60px 0 0; display: grid; grid-template-columns: minmax(0, 1.150fr) minmax(0, 1fr); align-items: center; gap: 2vw; padding: 0 calc(3vw + var(--droite)) calc(12px + var(--bas)) calc(3vw + var(--gauche)); }
+#decor { align-self: center; max-height: 100%; min-height: 0; }
+.atelier { width: 100%; height: auto; max-height: calc(100vh - 90px); overflow: visible; }
+.atelier .scintille { transform-box: fill-box; transform-origin: 50% 50%; animation: scintille 3s ease-in-out infinite; }
+.bulles circle { transform-box: fill-box; transform-origin: 50% 100%; animation: bulle 2.400s ease-in infinite; }
+.bulles circle:nth-child(2) { animation-delay: -.800s; } .bulles circle:nth-child(3) { animation-delay: -1.500s; } .bulles circle:nth-child(4) { animation-delay: -2s; }
+@keyframes bulle { 0% { transform: translateY(14px) scale(.3); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-22px) scale(1.1); opacity: 0; } }
+.flammes path { transform-box: fill-box; transform-origin: 50% 100%; animation: flamme .7s ease-in-out infinite alternate; }
+.flammes path:nth-child(2) { animation-delay: -.300s; } .flammes path:nth-child(3) { animation-delay: -.500s; }
+@keyframes flamme { to { transform: scale(.88, 1.14); } }
+.vapeur path { animation: vapeur 3s ease-in-out infinite; } .vapeur path:nth-child(2) { animation-delay: -1.500s; }
+@keyframes vapeur { 0% { transform: translateY(10px); opacity: 0; } 40% { opacity: .7; } 100% { transform: translateY(-26px); opacity: 0; } }
+.atelier .baguette { transform-box: fill-box; transform-origin: 100% 100%; animation: baguette 2.600s ease-in-out infinite alternate; }
+@keyframes baguette { to { transform: rotate(14deg); } }
+.titre { min-width: 0; }
+h1 { font: 800 clamp(34px, 5.600vw, 76px)/.95 "Baloo 2", sans-serif; margin: 6px 0 12px; }
+h1 span { display: block; color: var(--or); }
+.histoire { font: 500 clamp(16px, 1.900vw, 23px)/1.3 "Baloo 2", sans-serif; color: var(--lilas); max-width: 26em; }
+.ages { display: flex; gap: clamp(10px, 1.600vw, 22px); margin-top: clamp(14px, 3vh, 30px); }
+.age { flex: 1 1 0; min-width: 0; max-width: 250px; border: 4px solid var(--encre); border-radius: 26px; background: var(--creme); color: var(--encre); box-shadow: 0 7px 0 var(--encre); padding: 10px 10px 14px;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 8px; transition: transform .15s; }
+.age[data-age="4"] { background: #ffe9a8; } .age[data-age="7"] { background: #c8f7e6; }
+.age b { font: 800 clamp(52px, 8vw, 98px)/.9 "Baloo 2", sans-serif; }
+.age i { font: 800 clamp(18px, 2.200vw, 28px)/1 "Baloo 2", sans-serif; font-style: normal; }
+.age span { flex: 0 0 100%; font: 700 clamp(13px, 1.500vw, 18px)/1.15 "Baloo 2", sans-serif; margin-top: 6px; }
+.age:hover { transform: translateY(-3px); } .age:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--encre); }
+
+/* ───────────── le choix des potions ───────────── */
+#carte { position: absolute; inset: 64px calc(14px + var(--droite)) calc(10px + var(--bas)) calc(14px + var(--gauche)); display: flex; flex-direction: column; gap: clamp(8px, 1.600vh, 16px); overflow-y: auto; }
+.entete { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; }
+h2 { font: 800 clamp(24px, 3.600vw, 44px)/1 "Baloo 2", sans-serif; } h2 b { color: var(--or); }
+#changer, .indice { min-height: 48px; padding: 0 18px; border: 3px solid rgba(255, 255, 255, .55); border-radius: 999px; background: rgba(255, 255, 255, .08); color: var(--creme); font: 700 clamp(15px, 1.700vw, 18px)/1 "Baloo 2", sans-serif; flex: none; }
+#changer:active, .indice:active { transform: translateY(2px); }
+#potions { list-style: none; padding: 4px; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(96px, 16vw, 200px), 1fr)); gap: clamp(8px, 1.400vw, 16px); flex: none; }
+#potions li { display: grid; }
+.potion { position: relative; border: 3px solid var(--encre); border-radius: 22px; background: var(--creme); color: var(--encre); box-shadow: 0 5px 0 var(--encre); padding: 10px 6px 8px; display: grid; justify-items: center; gap: 4px; min-height: 96px; }
+.potion:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
+.potion .pot { position: relative; width: clamp(46px, 8.400vw, 104px); }
+.potion .pot b { position: absolute; left: 0; right: 0; top: 44%; text-align: center; font: 800 clamp(20px, 3vw, 34px)/1 "Baloo 2", sans-serif; color: var(--encre); }
+.potion .nom { font: 700 clamp(13px, 1.500vw, 17px)/1.1 "Baloo 2", sans-serif; text-align: center; }
+.potion.ouvert { background: #fff; animation: appel 1.400s ease-in-out infinite alternate; }
+@keyframes appel { to { box-shadow: 0 5px 0 var(--encre), 0 0 0 6px rgba(255, 211, 77, .55); } }
+.potion.fait::after { content: ""; position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; background: #ffab1a; clip-path: polygon(50% 0, 62% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 38% 35%); }
+.potion.ferme { background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .55); border-color: rgba(255, 255, 255, .25); box-shadow: none; cursor: default; }
+.potion.ferme .pot { opacity: .35; filter: grayscale(1); } .potion.ferme .pot b { color: #fff; }
+.pot .fiole { width: 100%; height: auto; }
+#versTableau { flex: none; display: flex; align-items: center; gap: 14px; text-align: left; border: 3px solid var(--encre); border-radius: 22px; background: linear-gradient(100deg, #ffe9a8, #c8f7e6); color: var(--encre); box-shadow: 0 5px 0 var(--encre); padding: 10px 16px; margin: 2px 4px 8px; }
+#versTableau:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
+#versTableau .txt { display: grid; } #versTableau b { font: 800 clamp(18px, 2.200vw, 26px)/1.1 "Baloo 2", sans-serif; } #versTableau i { font: 500 clamp(13px, 1.500vw, 17px)/1.2 "Baloo 2", sans-serif; font-style: normal; }
+#miniTableau { flex: none; padding: 5px; background: var(--nuit); border-radius: 10px; }
+
+/* ───────────── le jeu ───────────── */
+#jeu { position: absolute; inset: 64px calc(12px + var(--droite)) calc(10px + var(--bas)) calc(12px + var(--gauche)); display: grid; gap: 10px;
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "carton" "scene" "aide" "reponse"; }
+#carton { grid-area: carton; display: flex; align-items: center; gap: 12px; background: var(--creme); color: var(--encre); border: 3px solid var(--encre); border-radius: 22px; box-shadow: 0 5px 0 rgba(0, 0, 0, .35); padding: 6px 16px 6px 10px; min-height: 60px; }
+#mascotte { flex: none; width: clamp(46px, 8vmin, 76px); }
+#textes { min-width: 0; display: grid; gap: 2px; }
+#etiquette { font: 800 clamp(11px, 1.300vw, 14px)/1.1 "Baloo 2", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--prune); }
+#etiquette:empty { display: none; } #etiquette.revient { color: #d1447a; }
+#etoiles.rattrape li:not(.gagne) svg { stroke: var(--menthe); stroke-dasharray: 3 3; }
+#consigne { font: 700 clamp(17px, 2.500vmin, 25px)/1.22 "Baloo 2", sans-serif; }
+#consigne b { color: #6a3fd6; font-weight: 800; } #consigne b.diz, #aide b.diz { color: #b7791f; } #consigne b.uni, #aide b.uni { color: #d1447a; }
+body[data-age="4"] #consigne { font-size: clamp(19px, 3.200vmin, 32px); }
+#scene { grid-area: scene; position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px;
+  background: rgba(255, 255, 255, .055); border: 3px solid rgba(255, 255, 255, .13); border-radius: 26px; overflow: hidden; }
+#vue { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 1.800vmin, 18px); }
+#vue.entre { animation: entre .35s ease-out; }
+@keyframes entre { from { opacity: 0; transform: translateY(12px); } }
+#scene.gagne { border-color: var(--menthe); box-shadow: inset 0 0 60px rgba(122, 240, 200, .18); }
+#aide { grid-area: aide; justify-self: center; max-width: 100%; margin: -4px 0; background: #fff3c4; color: var(--encre); border: 3px solid var(--encre); border-radius: 18px; padding: 6px 14px;
+  font: 700 clamp(16px, 2.600vmin, 24px)/1.25 "Baloo 2", sans-serif; text-align: center; box-shadow: 0 4px 0 rgba(0, 0, 0, .35); }
+#aide.entre { animation: entre .3s ease-out; } #aide > .deuxrangs, #aide > .frise { display: inline-flex; vertical-align: middle; margin: 2px 12px 2px 0; } #aide b { color: #6a3fd6; font-weight: 800; }
+#cote { grid-area: cote; align-self: center; }
+#reponse { grid-area: reponse; display: flex; justify-content: center; align-items: center; min-height: 0; transition: opacity .2s; }
+#reponse.attend { opacity: .45; }
+#reponse:empty { display: none; }
+
+/* des nombres à choisir */
+#reponse.nombres { gap: clamp(8px, 2.200vw, 26px); padding-bottom: 6px; }
+.nombre { width: clamp(56px, 13vmin, 108px); aspect-ratio: 1; border: 4px solid var(--encre); border-radius: 50%; background: var(--creme); color: var(--encre); box-shadow: 0 6px 0 var(--encre); display: grid; place-items: center; padding: 0; transition: transform .12s, opacity .3s; }
+.nombre b { font: 800 clamp(30px, 7vmin, 60px)/1 "Baloo 2", sans-serif; }
+.nombre:nth-child(5n+1) { background: #ffe9a8; } .nombre:nth-child(5n+2) { background: #c8f7e6; } .nombre:nth-child(5n+3) { background: #ffd0de; } .nombre:nth-child(5n+4) { background: #cdeeff; } .nombre:nth-child(5n+5) { background: #e2d7ff; }
+.nombre:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--encre); }
+.nombre.non { opacity: .3; box-shadow: none; transform: scale(.86); }
+.nombre.oui { background: var(--menthe); animation: oui .5s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes oui { 40% { transform: scale(1.14) rotate(-5deg); } }
+/* le clavier */
+#reponse.clavier { --t: clamp(52px, 11.500vmin, 98px); display: grid; grid-template-columns: repeat(3, var(--t)); gap: 8px; align-content: center; }
+.touche { height: calc(var(--t) * .800); min-height: 44px; border: 3px solid var(--encre); border-radius: 16px; background: var(--creme); color: var(--encre); box-shadow: 0 4px 0 var(--encre); font: 800 clamp(22px, 5vmin, 42px)/1 "Baloo 2", sans-serif; display: grid; place-items: center; padding: 0; }
+.touche:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+.touche.eff { background: #e2d7ff; } .touche.eff svg { width: 30px; height: 30px; stroke: var(--encre); stroke-width: 2.200; stroke-linejoin: round; stroke-linecap: round; }
+.touche.ok { background: var(--menthe); font-size: clamp(18px, 3.200vmin, 26px); }
+/* le gros bouton */
+.gros { min-height: 60px; padding: 0 30px 0 22px; border: 4px solid var(--encre); border-radius: 999px; background: var(--or); color: var(--encre); box-shadow: 0 6px 0 var(--encre); display: flex; align-items: center; gap: 10px; font: 800 clamp(20px, 3.400vmin, 30px)/1 "Baloo 2", sans-serif; margin-bottom: 6px; }
+.gros svg { width: 34px; height: 34px; fill: #fff; stroke: var(--encre); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.gros:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--encre); }
+
+/* les pièces communes */
+.ic { width: 100%; height: 100%; overflow: visible; }
+.ing { position: relative; flex: none; width: var(--u); height: var(--u); border: 0; background: none; padding: 3px; border-radius: 50%; }
+.ing:active { transform: scale(.92); }
+.badge { position: absolute; z-index: 2; top: -4px; right: -4px; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 14px; background: var(--or); color: var(--encre); border: 2.500px solid var(--encre); font: 800 17px/1 "Baloo 2", sans-serif; display: grid; place-items: center; animation: badge .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes badge { from { opacity: 0; transform: scale(.2); } }
+@keyframes apparait { from { opacity: 0; transform: translateY(6px) scale(.8); } }
+.secoue { animation: secoue .4s; }
+@keyframes secoue { 20% { transform: translateX(-7px) rotate(-4deg); } 50% { transform: translateX(7px) rotate(4deg); } 80% { transform: translateX(-4px); } }
+.equation { font: 800 clamp(34px, 8vmin, 74px)/1.05 "Baloo 2", sans-serif; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .22em; text-align: center; }
+.equation b { color: var(--or); }
+.equation.petit { font-size: clamp(26px, 5.400vmin, 48px); gap: .3em; } .equation .plus { color: var(--menthe); }
+.trou { display: inline-block; min-width: 1.500em; padding: 0 .180em; border-radius: .25em; background: rgba(255, 255, 255, .14); border: 3px dashed var(--or); color: #fff; text-align: center; }
+.trou.vide { color: rgba(255, 255, 255, .55); animation: attente 1.200s ease-in-out infinite alternate; }
+.trou.bon { background: var(--menthe); color: var(--encre); border-style: solid; border-color: var(--encre); }
+@keyframes attente { to { background: rgba(255, 211, 77, .28); } }
+.sous, .su { font: 500 clamp(15px, 2.200vmin, 21px)/1.2 "Baloo 2", sans-serif; color: var(--lilas); text-align: center; } .sous b, .su b { color: #fff; font-weight: 800; }
+.su { font-size: clamp(18px, 3vmin, 28px); }
+.grille3 { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: 100%; aspect-ratio: 1; }
+.grille3 i { display: grid; place-items: center; min-width: 0; min-height: 0; } .grille3 i > * { width: 92%; height: 92%; position: relative; }
+.rectangle { --c: clamp(13px, calc(46vmin / max(var(--k), var(--r), 5)), 76px); display: inline-flex; flex-direction: column; gap: 2px; transition: transform .9s cubic-bezier(.5, 0, .3, 1); }
+.rectangle.compte { margin: 0 3.200em; }
+.rangee { position: relative; display: flex; gap: 2px; }
+.rangee i, .colonne i { flex: none; width: var(--c); height: var(--c); border-radius: 24%; background: var(--menthe); }
+.rangee.reste i { background: var(--rose); }
+.rangee.montre i { background: var(--or); }
+.cumul { font: 800 clamp(15px, 2.400vmin, 22px)/1 "Baloo 2", sans-serif; color: var(--or); }
+.rangee .cumul { position: absolute; left: 100%; top: 50%; margin: -.500em 0 0 8px; animation: apparait .3s both; }
+.colonnes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 5px; }
+.colonne { display: flex; flex-direction: column; align-items: center; gap: 2px; animation: apparait .3s both; }
+.colonne b { font: 800 clamp(12px, 2vmin, 18px)/1.3 "Baloo 2", sans-serif; color: var(--or); }
+.appui { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 48px; max-width: 100%; }
+
+/* 4 ans : le chaudron */
+.s-mettre { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; justify-items: center; }
+.gauche { display: grid; gap: clamp(8px, 2vmin, 18px); justify-items: center; width: 100%; }
+.recette { display: flex; align-items: center; gap: 8px; background: var(--creme); color: var(--encre); border: 3px solid var(--encre); border-radius: 20px; padding: 4px 16px; transform: rotate(-2deg); box-shadow: 0 5px 0 rgba(0, 0, 0, .3); }
+.recette .chiffre { font: 800 clamp(48px, 10vmin, 92px)/1 "Baloo 2", sans-serif; color: #6a3fd6; } .recette .ic { width: calc(var(--u) * .9); height: calc(var(--u) * .9); }
+.recette.modele { flex-wrap: wrap; justify-content: center; padding: 8px 12px; gap: 2px; max-width: 96%; } .recette.modele .ic { width: calc(var(--u) * .8); height: calc(var(--u) * .8); }
+.etagere { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-end; gap: 2px 4px; width: min(96%, calc(var(--u) * 5.600)); min-height: calc(var(--u) * 2 + 12px); padding: 0 6px 4px; border-bottom: 10px solid var(--bois); border-radius: 0 0 8px 8px; box-shadow: 0 5px 0 rgba(0, 0, 0, .35); }
+.marmite { width: min(96%, 43vh, 430px); display: flex; flex-direction: column; align-items: center; }
+.marmite .chaudron { order: 2; width: 100%; height: auto; margin-top: calc(var(--u) * -.340); pointer-events: none; }
+.dedans { order: 1; position: relative; z-index: 1; display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; gap: 0 2px; width: 74%; min-height: calc(var(--u) * 2); }
+.deuxrangs { display: flex; gap: 3px; } .duo { display: grid; gap: 2px; } .duo .ic, .duo .vide { width: 30px; height: 30px; } .duo .vide { border: 2.500px dashed #d1447a; border-radius: 50%; }
+/* 4 ans : le bocal */
+.bocal { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: clamp(6px, 1.600vmin, 16px); width: min(94%, calc(var(--u) * 7)); min-height: calc(var(--u) * 2.600); padding: clamp(12px, 3vmin, 28px);
+  background: rgba(190, 235, 255, .1); border: 4px solid rgba(255, 255, 255, .5); border-top-width: 10px; border-radius: 18px 18px 64px 64px; }
+.bocal .ing { transform: translate(var(--dx), var(--dy)) rotate(var(--tr)); } .bocal .ing .badge { transform: rotate(calc(var(--tr) * -1)); animation-name: badge2; }
+@keyframes badge2 { from { opacity: 0; } }
+/* 4 ans : la boîte de dix */
+.boite10 { display: grid; grid-template-columns: repeat(5, var(--u)); gap: 5px; padding: 8px; background: var(--bois); border: 3px solid var(--encre); border-radius: 18px; box-shadow: 0 6px 0 rgba(0, 0, 0, .35); }
+.boite10 .case { width: var(--u); height: var(--u); padding: 5px; border-radius: 12px; background: #5a3d22; box-shadow: inset 0 3px 0 rgba(0, 0, 0, .35); }
+.boite10 .case.nouveau { background: #7a5a1e; box-shadow: inset 0 0 0 3px var(--or); } .boite10 .case.nouveau .ic { animation: tombe .5s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes tombe { from { transform: translateY(-70px) scale(.6); opacity: 0; } }
+.frise { display: flex; gap: 3px; } .frise i { font-style: normal; width: 1.600em; height: 1.600em; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid var(--encre); font-weight: 800; }
+.frise i.la { background: var(--menthe); } .frise i.apres { background: var(--or); box-shadow: 0 0 0 3px var(--encre); }
+/* 4 ans : les chaussettes */
+.corde { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px clamp(10px, 3vmin, 30px); padding-top: 12px; border-top: 5px solid var(--bois); width: 96%; }
+.pince { position: relative; display: flex; justify-content: center; min-width: calc(var(--u) * 1.900); min-height: calc(var(--u) * 1.170); border-radius: 12px; background: rgba(255, 255, 255, .06); }
+.pince::before { content: ""; position: absolute; top: -18px; left: 50%; width: 12px; height: 22px; margin-left: -6px; border-radius: 4px; background: var(--or); border: 2px solid var(--encre); z-index: 1; }
+.s-paires .tas { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(6px, 2vmin, 18px); max-width: calc(var(--u) * 7.500); }
+.chauss { position: relative; flex: none; width: calc(var(--u) * .9); height: calc(var(--u) * 1.100); min-width: 44px; border: 0; background: none; padding: 2px; border-radius: 12px; transition: transform .15s; }
+.chauss svg { width: 100%; height: 100%; overflow: visible; }
+.chauss.pris { transform: translateY(-8px) scale(1.12); background: rgba(255, 211, 77, .3); box-shadow: 0 0 0 3px var(--or); }
+.chauss.secoue { animation: secoue .4s; }
+/* 4 ans : le domino des doubles */
+.domino { display: flex; gap: 6px; padding: 8px; background: var(--creme); border: 4px solid var(--encre); border-radius: 26px; box-shadow: 0 7px 0 rgba(0, 0, 0, .35); }
+.moitie { width: clamp(104px, 34vmin, 290px); padding: 6px; border-radius: 18px; background: #2d2466; }
+.pip { display: block; }
+/* 4 ans : la mare */
+.mare { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--n) * .500) calc(var(--n) * .100); --n: clamp(56px, 15vmin, 132px); width: 100%; padding: calc(var(--n) * 1.050) 8px calc(var(--n) * .350);
+  background: radial-gradient(ellipse 30% 26% at 86% 16%, rgba(255, 233, 168, .5), transparent 70%), radial-gradient(ellipse at 50% 70%, #2f8fae, #1c4f78); border-radius: 44px; border: 4px solid #8fd0e6; box-shadow: inset 0 0 0 6px rgba(255, 255, 255, .08), 0 8px 0 rgba(0, 0, 0, .3); }
+.rive, .nenu { position: relative; flex: none; width: var(--n); height: calc(var(--n) * .820); display: grid; place-items: center; padding: 0; border: 0; background: none; }
+.rive { background: radial-gradient(ellipse at 40% 30%, #e0a56a, var(--bois)); border: 3px solid var(--encre); border-radius: 46% 54% 50% 50%; } .rive b { opacity: 0; }
+.nenu svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nenu b { position: relative; font: 800 clamp(22px, 4.400vmin, 38px)/1 "Baloo 2", sans-serif; color: var(--encre); text-shadow: 0 0 6px #d4f7b8, 0 0 6px #d4f7b8; margin-top: 8%; transition: opacity .3s; }
+.nenu.saute { opacity: .45; } .nenu.ok::after, .nenu.cible::after { content: ""; position: absolute; inset: 2% 0 -6%; border: 4px solid var(--or); border-radius: 50%; }
+.nenu.cible::after { border-style: dashed; animation: appelle .7s ease-in-out infinite alternate; }
+@keyframes appelle { to { transform: scale(1.12); opacity: .5; } }
+.sauteuse { position: absolute; left: 0; top: 0; z-index: 3; width: calc(var(--n) * .720); pointer-events: none; }
+.sauteuse.pret { transition: transform .45s cubic-bezier(.4, 0, .3, 1); }
+.sauteuse.hop .mirette { animation: hop .45s ease-out; }
+@keyframes hop { 50% { transform: translateY(-55%) scale(1.06); } }
+/* 4 ans : le partage */
+.s-partage .tas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; width: min(92%, calc(var(--u) * 6)); min-height: calc(var(--u) * .9); padding: 6px; border: 3px dashed rgba(255, 255, 255, .4); border-radius: 20px; }
+.part { flex: none; width: calc(var(--u) * .640); height: calc(var(--u) * .640); position: relative; }
+.convives { display: flex; justify-content: center; gap: clamp(8px, 4vmin, 44px); width: 100%; }
+.convive { display: grid; justify-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; }
+.donner { --h: clamp(64px, 17vmin, 150px); display: grid; justify-items: center; gap: 4px; border: 0; background: none; padding: 2px; border-radius: 20px; min-width: 0; }
+.donner .hibou { width: var(--h); height: var(--h); transition: transform .15s; } .donner:active .hibou { transform: scale(.93); }
+.assiette { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 1px; width: calc(var(--u) * 2.100); max-width: 28vw; min-height: calc(var(--u) * 1.300); padding: 3px; background: var(--creme); border: 3px solid var(--encre); border-radius: 50% / 34%; box-shadow: 0 4px 0 rgba(0, 0, 0, .3); }
+.assiette .part { width: calc(var(--u) * .560); height: calc(var(--u) * .560); }
+.reprendre { width: 48px; height: 48px; border: 3px solid var(--encre); border-radius: 50%; background: #e2d7ff; box-shadow: 0 3px 0 var(--encre); display: grid; place-items: center; padding: 0; visibility: hidden; }
+.reprendre.la { visibility: visible; } .fige .reprendre { visibility: hidden; }
+.reprendre svg { width: 26px; height: 26px; stroke: var(--encre); stroke-width: 3.500; stroke-linecap: round; }
+.convive.trop .assiette { box-shadow: 0 0 0 5px var(--rose); } .convive.trop .reprendre { position: relative; background: var(--rose); } .convive.trop .reprendre::after { content: ""; position: absolute; inset: -9px; border: 4px dashed var(--or); border-radius: 50%; animation: appelle .6s ease-in-out infinite alternate; }
+
+/* 7 ans : les paquets */
+.pots { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(6px, 2vmin, 20px); }
+.s-groupes .pots { padding-bottom: 1.600em; }
+.pots .pot { position: relative; width: clamp(60px, 19vmin, 168px); }
+.pot .grille3 { position: absolute; left: 21%; top: 43%; width: 58%; }
+.pot .cumul { position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; text-align: center; display: none; }
+.compte .pot .cumul { display: block; animation: apparait .3s both; }
+/* 7 ans : le quadrillage */
+.quadrillage { --q: clamp(44px, 8.200vmin, 66px); display: grid; grid-template-columns: 1.400em repeat(6, var(--q)) 2.400em; gap: 4px; align-items: center; justify-items: center; font: 800 clamp(13px, 2vmin, 18px)/1 "Baloo 2", sans-serif; color: rgba(255, 255, 255, .45); }
+.quadrillage .case { width: var(--q); height: var(--q); border: 2.500px solid rgba(255, 255, 255, .28); border-radius: 22%; background: rgba(255, 255, 255, .07); padding: 0; transition: background .15s; }
+.quadrillage .case.on { background: var(--menthe); border-color: var(--encre); }
+.quadrillage .case.fantome { outline: 3px dashed var(--or); outline-offset: -3px; }
+.quadrillage .on { color: var(--or); } .quadrillage.fige .case { cursor: default; }
+.quadrillage .cumul { opacity: 0; justify-self: start; padding-left: 4px; } .quadrillage .cumul.vu { opacity: 1; animation: apparait .3s both; }
+.s-rect { gap: 6px !important; }
+/* 7 ans : l'horloge */
+.horloge { width: min(56vmin, 420px, 80%); height: auto; flex: none; }
+.horloge text.h { font: 800 27px "Baloo 2", sans-serif; fill: var(--encre); } .horloge text.ici { fill: #6a3fd6; font-size: 34px; }
+.horloge .minute { opacity: 0; } .horloge .minute.vu { opacity: 1; animation: badge2 .3s both; }
+.horloge .minute circle { fill: var(--or); stroke: var(--encre); stroke-width: 2.500; } .horloge .minute text { font: 800 16px "Baloo 2", sans-serif; fill: var(--encre); }
+/* 7 ans : tourner */
+.s-tourne { gap: 6px !important; }
+.pivot { --c: clamp(12px, calc(33vmin / max(var(--m), 5)), 54px); } .pivot .rectangle { --c: inherit; }
+.pivot { width: calc(var(--m) * (var(--c) + 2px)); height: calc(var(--m) * (var(--c) + 2px)); display: grid; place-items: center; flex: none; }
+.pivot.tourne .rectangle { transform: rotate(90deg); }
+.deux { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2vmin, 20px); max-width: 100%; }
+.deux > span { display: grid; justify-items: center; gap: 4px; } .deux em { font: 500 clamp(12px, 1.800vmin, 16px)/1 "Baloo 2", sans-serif; font-style: normal; color: var(--lilas); }
+.deux > b { font: 800 clamp(24px, 5vmin, 44px)/1 "Baloo 2", sans-serif; color: var(--or); }
+.s-egal .rectangle { --c: clamp(11px, calc(33vmin / max(var(--k), var(--r), 5)), 50px); }
+.mystere { display: flex; align-items: center; gap: 10px; font: 800 clamp(16px, 2.600vmin, 24px)/1 "Baloo 2", sans-serif; color: var(--lilas); } .mystere em { font-style: normal; color: var(--or); }
+.mystere .colonne { animation: none; }
+/* 7 ans : les dix doigts */
+.mains { --d: clamp(44px, 8vmin, 68px); display: flex; flex-wrap: wrap; justify-content: center; gap: 10px clamp(16px, 4vmin, 44px); }
+.main { display: grid; align-items: end; grid-template-columns: repeat(5, var(--d)); }
+.doigt { position: relative; height: calc(var(--d) * 2.300); border: 0; background: none; padding: 0 3px; display: flex; align-items: flex-end; }
+.doigt span { display: block; width: 100%; height: var(--l); border-radius: 999px 999px 0 0; background: #4fd6c0; border: 3px solid var(--encre); border-bottom: 0; transform-origin: 50% 100%; transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), background .3s; }
+.doigt.d1 { --l: 52%; } .doigt.d2 { --l: 86%; } .doigt.d3 { --l: 100%; } .doigt.d4 { --l: 90%; } .doigt.d5 { --l: 70%; }
+.doigt b { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font: 800 clamp(15px, 2.200vmin, 19px)/1 "Baloo 2", sans-serif; color: var(--encre); opacity: .55; }
+.numeros .doigt b { opacity: 1; }
+.doigt.baisse span { transform: scaleY(.2); background: #8a80a8; } .doigt.diz span { background: var(--or); } .doigt.uni span { background: var(--rose); }
+.paume { grid-column: 1 / -1; height: calc(var(--d) * .800); background: #4fd6c0; border: 3px solid var(--encre); border-radius: 8px 8px 44% 44%; margin-top: -3px; }
+/* 7 ans : la division */
+.s-division .tas { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: min(96%, 640px); } .s-division .tas .ic { width: clamp(22px, 5vmin, 44px); height: clamp(22px, 5vmin, 44px); }
+.s-division .pots .pot { width: clamp(40px, 11vmin, 96px); --b: rgba(255, 255, 255, .12); }
+
+/* le tableau magique */
+.pythagore { --p: clamp(17px, 3.600vmin, 34px); display: grid; grid-template-columns: repeat(10, var(--p)); gap: 2px; font: 800 clamp(8px, 1.500vmin, 14px)/1 "Baloo 2", sans-serif; }
+.pythagore span { width: var(--p); height: var(--p); display: grid; place-items: center; border-radius: 22%; }
+.pythagore .tete, .pythagore .coin { color: var(--lilas); }
+.p { background: rgba(255, 255, 255, .1); color: var(--encre); }
+.p.b1 { background: var(--rose); } .p.b2 { background: #b98aff; } .p.b3 { background: var(--ciel); } .p.b4 { background: var(--menthe); } .p.b5 { background: var(--or); }
+.p.ferme { opacity: .3; } .p.ici { box-shadow: 0 0 0 3px #fff; position: relative; z-index: 1; } .p.pop { animation: pop .6s cubic-bezier(.3, 1.8, .5, 1); }
+.pythagore.mini { --p: 7px; gap: 1px; } .pythagore.mini span { border-radius: 2px; }
+.legende { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 6px; margin-top: 8px; font: 500 clamp(11px, 1.500vmin, 14px)/1 "Baloo 2", sans-serif; color: var(--lilas); }
+.legende span { display: inline-flex; align-items: center; gap: 3px; margin: 0 4px; } .legende i { width: 14px; height: 14px; border-radius: 4px; }
+
+/* bravo */
+#bravo { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(15, 9, 32, .72); padding: 16px; animation: entre .3s ease-out; }
+.panneau { width: min(560px, 100%); max-height: 100%; overflow-y: auto; background: var(--creme); color: var(--encre); border: 4px solid var(--encre); border-radius: 30px; box-shadow: 0 9px 0 var(--encre); padding: clamp(14px, 3vmin, 28px); display: grid; justify-items: center; gap: 6px; text-align: center; }
+#bravoDessin { display: flex; align-items: flex-end; justify-content: center; gap: 10px; height: clamp(84px, 20vmin, 150px); }
+#bravoDessin .pot { width: clamp(50px, 12vmin, 92px); animation: bondit 1s ease-in-out infinite; } #bravoDessin .mirette { width: clamp(84px, 20vmin, 150px); }
+#bravo .sur { color: #b7791f; } #bravo h2 { font-size: clamp(24px, 4.400vmin, 40px); color: #6a3fd6; }
+#bravoTexte { font: 500 clamp(15px, 2.200vmin, 20px)/1.25 "Baloo 2", sans-serif; min-height: 1em; }
+.choix { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+.choix button, .choix a { min-height: 52px; padding: 0 22px; border: 3px solid var(--encre); border-radius: 999px; background: #fff; color: var(--encre); box-shadow: 0 4px 0 var(--encre); font: 800 clamp(16px, 2.200vmin, 20px)/1 "Baloo 2", sans-serif; text-decoration: none; display: grid; place-items: center; }
+.choix #suite { background: var(--or); } .choix #paquet { background: var(--menthe); }
+.choix button:active, .choix a:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+#fete { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+#fete i { position: absolute; top: -20px; width: 13px; height: 13px; border-radius: 3px; animation: pluie 2.100s ease-in forwards; }
+@keyframes pluie { to { transform: translate(var(--dx), 108vh) rotate(540deg); opacity: .6; } }
+
+/* ───────────── en largeur : le clavier (et le tableau) passent à droite ───────────── */
+@media (orientation: landscape) {
+  #jeu[data-rep="clavier"] { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "carton carton" "scene reponse" "aide reponse"; }
+  #jeu[data-mode="tableau"] { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "carton carton carton" "scene reponse cote" "aide reponse cote"; }
+  .s-horloge, .s-doigts { flex-direction: row !important; flex-wrap: wrap; align-content: center; gap: 10px 4vw !important; }
+}
+/* ───────────── en hauteur (téléphone tenu droit) ───────────── */
+@media (orientation: portrait) {
+  #accueil { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: end; text-align: center; }
+  #decor { display: grid; place-items: center; height: 100%; } .atelier { max-height: 100%; width: auto; max-width: 100%; }
+  .histoire { margin: 0 auto; } .ages { justify-content: center; margin-bottom: 4vh; }
+  .s-mettre { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 4px !important; }
+  .marmite { width: min(74%, 30vh); } .etagere { min-height: calc(var(--u) + 12px); width: 98%; }
+  #jeu[data-mode="tableau"] { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "carton carton" "scene scene" "aide aide" "cote reponse"; }
+  #reponse.clavier { --t: min(23vw, 96px); } #reponse.clavier .touche { height: clamp(44px, calc(var(--t) * .600), 60px); }
+  #jeu[data-mode="tableau"] .legende { display: none; }
+  #jeu[data-mode="tableau"] #reponse.clavier { --t: clamp(48px, 13.500vw, 80px); }
+  .rectangle.compte { margin: 0 2.400em; }
+}
+@media (max-width: 520px) {
+  #retour { padding: 0 12px; font-size: 15px; }
+  #carton { padding: 5px 12px 5px 8px; border-radius: 18px; }
+  .mains { --d: clamp(44px, 16vw, 62px); } .doigt { height: calc(var(--d) * 1.450); } .paume { height: calc(var(--d) * .600); }
+  .quadrillage { grid-template-columns: 1.100em repeat(6, var(--q)) 1.900em; gap: 3px; }
+  .pythagore { --p: clamp(15px, 4.400vw, 22px); }
+}
+/* un téléphone couché : la consigne, l'aide et la réponse à gauche, la scène à droite sur toute la hauteur */
+@media (max-height: 480px) and (orientation: landscape) {
+  :root { --u: 44px; }
+  #jeu, #jeu[data-rep="clavier"] { inset: 60px calc(8px + var(--droite)) calc(6px + var(--bas)) calc(8px + var(--gauche)); gap: 6px; grid-template-columns: 42% minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "carton scene" "aide scene" "reponse scene"; }
+  #jeu[data-mode="tableau"] { grid-template-columns: 42% minmax(0, 1fr) auto; grid-template-areas: "carton scene cote" "aide scene cote" "reponse scene cote"; }
+  #jeu[data-mode="tableau"] .legende { display: none; }
+  #carton { min-height: 44px; padding: 3px 10px 3px 6px; gap: 8px; border-radius: 16px; } #mascotte { width: 36px; }
+  #consigne, body[data-age="4"] #consigne { font-size: 16px; line-height: 1.15; } body[data-age="4"] #consigne { font-size: 19px; }
+  #aide { margin: 0; font-size: 14px; padding: 4px 10px; border-radius: 14px; }
+  #scene { padding: 6px; border-radius: 18px; overflow-y: auto; }
+  #reponse { align-self: end; }
+  .nombre { width: 56px; border-width: 3px; } .nombre b { font-size: 30px; } #reponse.nombres { gap: 8px; padding-bottom: 4px; }
+  #reponse.clavier { --t: 50px; grid-template-columns: repeat(6, var(--t)); gap: 5px; } #reponse.clavier .touche { height: 44px; font-size: 22px; border-radius: 12px; }
+  .gros { min-height: 48px; margin-bottom: 4px; font-size: 20px; }
+  .equation { font-size: clamp(26px, 9vmin, 40px); } .equation.petit { font-size: 22px; }
+  .marmite { width: min(96%, 50vh); } .dedans { min-height: 44px; } .etagere { min-height: 100px; }
+  .quadrillage { --q: 44px; grid-template-columns: 1.100em repeat(6, var(--q)) 1.900em; gap: 3px; } .s-rect { flex-direction: row !important; gap: 10px !important; }
+  .mains { --d: 44px; gap: 6px 10px; } .doigt { height: calc(var(--d) * 1.500); } .paume { height: calc(var(--d) * .560); }
+  .s-doigts { flex-direction: column !important; flex-wrap: nowrap; gap: 6px !important; }
+  .horloge { width: min(70vmin, 46%); } .rectangle { --c: clamp(12px, calc(38vmin / max(var(--k), var(--r), 5)), 60px); }
+  .donner { --h: 60px; } .assiette { min-height: 50px; } .mare { --n: 60px; padding-bottom: 8px; }
+  #accueil { inset: 56px 0 0; } .ages { margin-top: 8px; } .age b { font-size: 44px; }
+  #bravoDessin { height: 70px; } .panneau { padding: 10px 14px; gap: 2px; } .choix { margin-top: 4px; } .choix button, .choix a { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
