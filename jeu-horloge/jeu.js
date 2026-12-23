@@ -538,11 +538,12 @@ function choisirVoix() {
   if (sur.length) v = sur;
   voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
 }
+var phrase = function (a, b) { return a + (/[.!?…]$/.test(a) ? ' ' : '. ') + b; };   // un titre sans point : la voix marque quand même la pause
 function dire(txt) {
   if (muet || !window.speechSynthesis) return;
   try {
     speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/½/g, 'une demi').replace(/¼/g, 'un quart'));
+    var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/½/g, 'une demi').replace(/¼/g, 'un quart').replace(/ h 00/g, ' heures'));
     u.lang = 'fr-FR'; u.rate = .92; u.pitch = 1.08; if (voix) u.voice = voix;
     speechSynthesis.speak(u);
   } catch (e) { /* pas de voix : les images et le texte suffisent */ }
@@ -662,7 +663,7 @@ function mission() {
     im.innerHTML = icone(m.ic) + '<div class="badge' + (m.long ? ' long' : '') + '">' + m.badge + '</div>';
     el.zone.setAttribute('aria-valuetext', enMots(T));
   }
-  dire(m.titre + ' ' + m.consigne);
+  dire(phrase(m.titre, m.consigne));
   if (age === 4 && m.type === 'heure' && !m.guide) {     // l'enfant ne trouve pas : au bout d'un moment, le bon chiffre se met à briller
     var ici = idx;
     plusTard(function () { if (idx === ici && phase === 'mission' && essais === 0 && mod(T - m.cible, 720) !== 0) brillerHeure(mod(m.cible / 60, 12) || 12); }, 14000);
@@ -852,7 +853,7 @@ function brancher() {
   $$('.age').forEach(function (b) { b.addEventListener('click', function () { commencer(+b.dataset.age); }); });
   $('#redire').addEventListener('click', function () {
     audio(); var a = $('#aide');
-    dire(a.hidden ? $('#titre').textContent + ' ' + $('#consigne').textContent : a.textContent);
+    dire(a.hidden ? phrase($('#titre').textContent, $('#consigne').textContent) : a.textContent);
   });
   $('#rejouer').addEventListener('click', function () { arreterFeu(); el.cadeaux.classList.remove('fete'); pTraineau = null; commencer(age); });
   $('#changer').addEventListener('click', titre);
