@@ -259,7 +259,7 @@
     h += '</g>';
     G.P.forEach(function (q, k) {
       var l = LIEUX[k], fait = etat.fait[age][l.id], cls = fait ? 'fait' : (k === np ? 'ouvert' : (k < np ? 'ouvert' : 'ferme')), lw = Math.max(96, l.nom.length * 11 + 34);
-      h += '<g class="lieu ' + cls + (k === np ? ' ici' : '') + '" data-i="' + k + '" role="button" tabindex="0" aria-label="Escale ' + (k + 1) + ', ' + l.nom + ' : ' + l.sujet + (cls === 'ferme' ? ' (pas encore ouverte)' : fait ? ' (déjà visitée)' : '') + '" transform="translate(' + (q[0] - 80 * s) + ' ' + (q[1] - 124 * s) + ') scale(' + s + ')">' +
+      h += '<g class="lieu ' + cls + (k === np ? ' ici' : '') + '" data-i="' + k + '" role="button" tabindex="0" aria-label="Escale ' + (k + 1) + ', ' + l.nom + '\u00a0: ' + l.sujet + (cls === 'ferme' ? ' (pas encore ouverte)' : fait ? ' (déjà visitée)' : '') + '" transform="translate(' + (q[0] - 80 * s) + ' ' + (q[1] - 124 * s) + ') scale(' + s + ')">' +
         '<ellipse cx="80" cy="125" rx="84" ry="13" fill="#3a2f52" opacity=".14"/><g class="dessin">' + A.lieu(l.id) + '</g>' +
         '<g class="etiquette" transform="translate(80 148)"><rect x="' + (-lw / 2) + '" y="-16" width="' + lw + '" height="32" rx="16" fill="#fff" stroke="' + K + '" stroke-width="2.500"/><text x="0" y="6.500" text-anchor="middle">' + l.nom + '</text></g>' +
         '<g class="pastille" transform="translate(10 30)"><circle r="17" fill="' + (fait ? '#ffd23f' : cls === 'ferme' ? '#d5d9e2' : '#fff') + '" stroke="' + K + '" stroke-width="2.500"/>' +
@@ -284,17 +284,17 @@
   function carte() {
     ecran('carte'); enVol = false; messageCarte('');
     var np = prochain();
-    titre(np >= LIEUX.length ? 'Tout le voyage est fait !' : 'Où va le ballon ?', age + ' ans');
+    titre(np >= LIEUX.length ? 'Tout le voyage est fait\u00a0!' : 'Où va le ballon\u00a0?', age + ' ans');
     dessinePlan();
     if (np < LIEUX.length && dernier !== np) plusTard(function () { volVers(np); }, 500);
-    if (age === '4') plusTard(function () { dis([FR(np >= LIEUX.length ? 'Tu as fait tout le voyage ! Touche un endroit pour y retourner.' : 'Touche ' + LIEUX[np].nom + ' pour y aller en ballon.')]); }, 300);
+    if (age === '4') plusTard(function () { dis([FR(np >= LIEUX.length ? 'Tu as fait tout le voyage\u00a0! Touche un endroit pour y retourner.' : 'Touche ' + LIEUX[np].nom + ' pour y aller en ballon.')]); }, 300);
   }
   function choisitLieu(el) {
     if (enVol || !el || tropTot()) return;
     var i = +el.dataset.i, np = prochain(); audio();
     if (i > np) {
       SON.oups(); el.classList.remove('refus'); void el.getBoundingClientRect(); el.classList.add('refus');
-      messageCarte('Pas encore ! D’abord : ' + LIEUX[np].nom + '.'); if (age === '4') dis([FR('Pas encore ! D’abord, ' + LIEUX[np].nom + '.')]);
+      messageCarte('Pas encore\u00a0! D’abord\u00a0: ' + LIEUX[np].nom + '.'); if (age === '4') dis([FR('Pas encore\u00a0! D’abord, ' + LIEUX[np].nom + '.')]);
       return;
     }
     SON.clic(); enVol = true; arrete();
@@ -350,7 +350,7 @@
     var texte = age === '4' ? 'Touche chaque image pour l’écouter.' : 'Touche les images pour écouter leur nom en anglais.', vus = {}, n = 0, parti = false;
     consigne(texte);
     zone.innerHTML = '<div class="grille img decouvre">' + R.mots.map(function (id) { return '<button type="button" class="carte" data-id="' + id + '" aria-label="' + M[id].fr + '">' + A.dessin(id) + (age === '7' ? '<b lang="en">' + M[id].en + '</b>' : '') + '</button>'; }).join('') + '</div>' +
-      (age === '7' ? '<button type="button" class="gros" id="parti">C’est parti !</button>' : '');
+      (age === '7' ? '<button type="button" class="gros" id="parti">C’est parti\u00a0!</button>' : '');
     ajuste();
     redire = function () { dis([FR(texte)]); };
     dis([EN('Hello!')].concat(age === '4' ? [FR(S.lieu.dit + ' ' + texte)] : []));
@@ -431,7 +431,7 @@
 
   // mémoire : une carte montre l'image, l'autre dit le mot
   function jMemoire(R) {
-    var jeu = [], ouvertes = [], trouves = 0, bloque = false, texte = 'Retourne deux cartes : trouve l’image et le mot qui va avec.';
+    var jeu = [], ouvertes = [], trouves = 0, bloque = false, texte = 'Retourne deux cartes\u00a0: trouve l’image et le mot qui va avec.';
     R.mots.forEach(function (id) { jeu.push({ id: id, g: 'img' }, { id: id, g: 'son' }); }); jeu = R.cartes = melange(jeu);
     consigne(age === '4' ? 'Trouve l’image et son mot.' : texte);
     zone.innerHTML = '<div class="grille memo">' + jeu.map(function (q, j) { return '<button type="button" class="carte memo" data-j="' + j + '" aria-label="Carte ' + (j + 1) + '"><span class="dos"><svg viewBox="0 0 120 170" aria-hidden="true">' + A.montgolfiere() + '</svg></span><span class="face"></span></button>'; }).join('') + '</div>';
@@ -480,10 +480,10 @@
   };
   F.ecris = function (i, mot) {
     var max = i < 2 ? 6 : 12, id = mot(function (x) { return /^[a-z]+$/.test(M[x].en) && M[x].en.length <= max; }); if (!id) return null;
-    return { t: 'ordre', genre: 'lettres', mot: id, pieces: M[id].en.split(''), stim: grande(id) + '<p class="gloss">' + M[id].fr + '</p>', consigne: 'Écris le mot : touche les lettres dans l’ordre.',
+    return { t: 'ordre', genre: 'lettres', mot: id, pieces: M[id].en.split(''), stim: grande(id) + '<p class="gloss">' + M[id].fr + '</p>', consigne: 'Écris le mot\u00a0: touche les lettres dans l’ordre.',
       dire: function () { return [EN(M[id].en)]; }, apres: function () { return motHtml(id, { fr: 1 }); }, apresDire: function () { return [EN(oui() + ' ' + M[id].en + '.')]; }, refaire: function () { return F.ecris(i, function () { return id; }); } };
   };
-  var SALUTS = [['How are you?', 'Comment vas-tu ?'], ['I am fine, thank you.', 'Je vais bien, merci.'], ['What is your name?', 'Comment t’appelles-tu ?'], ['My name is Kiko.', 'Je m’appelle Kiko.'], ['See you soon!', 'À bientôt !']];
+  var SALUTS = [['How are you?', 'Comment vas-tu\u00a0?'], ['I am fine, thank you.', 'Je vais bien, merci.'], ['What is your name?', 'Comment t’appelles-tu\u00a0?'], ['My name is Kiko.', 'Je m’appelle Kiko.'], ['See you soon!', 'À bientôt\u00a0!']];
   function unePhrase(i, mot, pool, k) {
     var l = LIEUX[i].id, id, m, autre;
     if (l === 'maison') { id = mot(function (x) { return M[x].mon; }); m = M[id]; return { mot: id, en: 'This is my ' + m.en + '.', fr: 'Voici ' + m.mon + '.', img: id }; }
@@ -496,7 +496,7 @@
   F.phrase = function (i, mot, pool, k) {
     if (!k) unePhrase.dec = alea(SALUTS.length);
     var q = unePhrase(i, mot, pool, k);
-    return { t: 'ordre', genre: 'mots', mot: q.mot, pieces: q.en.split(' '), extras: i >= 3 ? q.extras : null, stim: grande(q.img) + '<p class="gloss">«\u00a0' + q.fr + '\u00a0»</p>', consigne: 'Fais la phrase : touche les mots dans l’ordre.',
+    return { t: 'ordre', genre: 'mots', mot: q.mot, pieces: q.en.split(' '), extras: i >= 3 ? q.extras : null, stim: grande(q.img) + '<p class="gloss">«\u00a0' + q.fr + '\u00a0»</p>', consigne: 'Fais la phrase\u00a0: touche les mots dans l’ordre.',
       dire: i < 3 ? function () { return [EN(q.en)]; } : null, secoursDire: function () { return [EN(q.en)]; }, apres: function () { return phraseHtml(q.en, q.fr); }, apresDire: function () { return [EN(oui() + ' ' + q.en)]; },
       retiens: '<b lang="en">' + q.en + '</b> «\u00a0' + q.fr + '\u00a0»' };
   };
@@ -549,18 +549,18 @@
       retiens: '<b lang="en">' + txt(n, m) + '</b> «\u00a0' + M['n' + n].fr + ' ' + m.les + '\u00a0»' };
   };
   var DIALOGUES = [
-    { q: 'Hello!', r: 'Hello! How are you?', x: ['Goodbye!', 'Good night!'], frq: 'Bonjour !', fr: '«\u00a0Bonjour ! — Bonjour ! Comment vas-tu ?\u00a0»' },
-    { q: 'Goodbye!', r: 'See you soon!', x: ['Good morning!', 'I am seven.'], frq: 'Au revoir !', fr: '«\u00a0Au revoir ! — À bientôt !\u00a0»' },
-    { q: 'How are you?', r: 'I am fine, thank you.', x: ['My name is Kiko.', 'It is a hat.'], frq: 'Comment vas-tu ?', fr: '«\u00a0Comment vas-tu ? — Je vais bien, merci.\u00a0»' },
-    { q: 'What is your name?', r: 'My name is Sam.', x: ['I am fine, thank you.', 'I like apples.'], frq: 'Comment t’appelles-tu ?', fr: '«\u00a0Comment t’appelles-tu ? — Je m’appelle Sam.\u00a0»' },
-    { q: 'How old are you?', r: 'I am seven.', x: ['I am fine, thank you.', 'It is sunny.'], frq: 'Quel âge as-tu ?', fr: '«\u00a0Quel âge as-tu ? — J’ai sept ans.\u00a0»' },
-    { q: 'Here is a cake for you.', r: 'Thank you!', x: ['Goodbye!', 'I am seven.'], frq: 'Voici un gâteau pour toi.', fr: '«\u00a0Voici un gâteau pour toi. — Merci !\u00a0»' }];
+    { q: 'Hello!', r: 'Hello! How are you?', x: ['Goodbye!', 'Good night!'], frq: 'Bonjour\u00a0!', fr: '«\u00a0Bonjour\u00a0! — Bonjour\u00a0! Comment vas-tu\u00a0?\u00a0»' },
+    { q: 'Goodbye!', r: 'See you soon!', x: ['Good morning!', 'I am seven.'], frq: 'Au revoir\u00a0!', fr: '«\u00a0Au revoir\u00a0! — À bientôt\u00a0!\u00a0»' },
+    { q: 'How are you?', r: 'I am fine, thank you.', x: ['My name is Kiko.', 'It is a hat.'], frq: 'Comment vas-tu\u00a0?', fr: '«\u00a0Comment vas-tu\u00a0? — Je vais bien, merci.\u00a0»' },
+    { q: 'What is your name?', r: 'My name is Sam.', x: ['I am fine, thank you.', 'I like apples.'], frq: 'Comment t’appelles-tu\u00a0?', fr: '«\u00a0Comment t’appelles-tu\u00a0? — Je m’appelle Sam.\u00a0»' },
+    { q: 'How old are you?', r: 'I am seven.', x: ['I am fine, thank you.', 'It is sunny.'], frq: 'Quel âge as-tu\u00a0?', fr: '«\u00a0Quel âge as-tu\u00a0? — J’ai sept ans.\u00a0»' },
+    { q: 'Here is a cake for you.', r: 'Thank you!', x: ['Goodbye!', 'I am seven.'], frq: 'Voici un gâteau pour toi.', fr: '«\u00a0Voici un gâteau pour toi. — Merci\u00a0!\u00a0»' }];
   var VEUTDIRE = { 'Goodbye!': 'Au revoir\u00a0!', 'Good night!': 'Bonne nuit\u00a0!', 'Good morning!': 'Bonjour\u00a0!', 'I am seven.': 'J’ai sept ans.', 'My name is Kiko.': 'Je m’appelle Kiko.', 'It is a hat.': 'C’est un chapeau.',
     'I am fine, thank you.': 'Je vais bien, merci.', 'I like apples.': 'J’aime les pommes.', 'It is sunny.': 'Il y a du soleil.' };
   F.dialogue = function (i, mot, pool, k) {
     if (!k) F.dialogue.ordre = i === 0 ? melange([0, 1]) : melange([2, 3, 4, 5]);
     var d = DIALOGUES[F.dialogue.ordre[k % F.dialogue.ordre.length]];
-    return { t: 'choix', long: true, mot: null, bon: 'a', stim: '<p class="replique" lang="en">' + d.q + '</p>', consigne: 'Kiko te parle. Que lui réponds-tu ?', dire: function () { return [EN(d.q)]; },
+    return { t: 'choix', long: true, mot: null, bon: 'a', stim: '<p class="replique" lang="en">' + d.q + '</p>', consigne: 'Kiko te parle. Que lui réponds-tu\u00a0?', dire: function () { return [EN(d.q)]; },
       opts: melange([{ k: 'a', h: etiquette(d.r) }].concat(d.x.map(function (x, j) { return { k: 'bc'.charAt(j), h: etiquette(x), texte: '«\u00a0<b lang="en">' + x + '</b>\u00a0» veut dire\u00a0: «\u00a0' + VEUTDIRE[x] + '\u00a0»' }; }))),
       secours: function () { return '<span class="fr">Kiko dit\u00a0: «\u00a0' + d.frq + '\u00a0»</span>'; },
       apres: function () { return '<span class="en phrase" lang="en">' + d.q + ' — ' + d.r + '</span><span class="fr">' + d.fr + '</span>'; }, apresDire: function () { return [EN(d.r)]; },
