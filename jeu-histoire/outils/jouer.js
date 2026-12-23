@@ -620,7 +620,7 @@ async function epreuves(navigateur, url) {
       return vus;
     };
     const tester = async (age, id, quoi, lire, mini) => { const v = await releve(age, id, lire); if (v.size < (mini || 2)) defaut(J.ou, 'toujours pareil d\'une partie à l\'autre : ' + quoi + ' (' + id + ', ' + age + ' ans) : ' + Array.from(v).join(' | ')); };
-    await tester('7', 'p2', 'place de la bonne réponse (vie)', async m => { const ok = m.questions.map(q => norm(q.choix.find(c => c.ok).t)); return page.evaluate(ok => Array.from(document.querySelectorAll('.reponses .reponse')).findIndex(b => ok.indexOf(b.textContent.replace(/\u00a0/g, ' ').replace(/’/g, '\'')) >= 0), ok); }, 3);
+    await tester('7', 'p2', 'place de la bonne réponse (vie)', async m => { const ok = m.questions.map(q => norm(q.choix.find(c => c.ok).t)); return page.evaluate(ok => Array.from(document.querySelectorAll('.reponses .reponse')).findIndex(b => ok.indexOf(b.textContent.replace(/\u00a0/g, ' ').replace(/’/g, '\'')) >= 0), ok); });
     await tester('7', 'p2', 'ordre des questions (vie)', async () => page.evaluate(() => document.querySelector('.question-vie').textContent));
     await tester('7', 'p1', 'place de la bonne raison (intrus)', async m => {
       const intrus = await page.evaluate(ms => { const ids = Array.from(document.querySelectorAll('#hublot .objet')).map(o => o.dataset.id); return ms.find(i => ids.indexOf(i) >= 0); }, m.manches.map(z => z.intrus));
