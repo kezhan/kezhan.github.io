@@ -25,6 +25,7 @@
 
   var age = '4', num = 0, d = null, pose = {}, pieces = [], scn = {}, jugement = null;
   var fautes = 0, fini = false, verrou = false, marche = true, demo = null, geste = null, choisie = null;
+  var tirage = null, dernier = {}, gele = 0, tBandeau = 0;       // la présentation tirée pour ce défi ; pas de toucher juste après un changement d'écran
   var ang = {}, tourM = 0;
   var minuteries = [];
   function plusTard(f, ms) { var t = setTimeout(f, ms); minuteries.push(t); return t; }
@@ -257,7 +258,7 @@
   function machineRoues() {
     var nombres = age === '7', rail = d.trous.length >= 4 && d.trous.every(function (t) { return t.y === d.trous[0].y; });
     if (rail) {
-      var x0 = d.trous[0].x, x1 = d.trous[d.trous.length - 1].x, y = d.trous[0].y;
+      var xs = d.trous.map(function (t) { return t.x; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y = d.trous[0].y;
       E('rect', { x: x0 - 28, y: y - 17, width: x1 - x0 + 56, height: 34, rx: 17, fill: '#0e2630', stroke: '#9fb7c2', 'stroke-width': 3 }, gMachine);
     }
     function bloc(o) {                                           // le moteur : un boîtier qui dépasse sous sa roue
@@ -287,7 +288,8 @@
       if (nombres) { scn.gadgetN = E('g', {}, gg); E('circle', { r: 14, fill: '#fff4dc', stroke: '#16323f', 'stroke-width': 2 }, scn.gadgetN); scn.gadgetT = E('text', { 'class': 'dents', y: 5.5 }, scn.gadgetN, ''); }
     }
     if (c && d.but && d.but.sens) {
-      var R = (c.r || 60) + 0.85 * 2 * d.m + 16, b = E('g', { 'class': 'but-sens', transform: 'translate(' + c.x + ',' + c.y + ') rotate(90)' }, gDessus);   // à droite de la roue, là où il y a de la place
+      var autres = d.roues.concat(d.trous).filter(function (o) { return o !== c; }), mx = autres.reduce(function (t, o) { return t + o.x; }, 0) / Math.max(1, autres.length);
+      var R = (c.r || 60) + 0.85 * 2 * d.m + 16, b = E('g', { 'class': 'but-sens', transform: 'translate(' + c.x + ',' + c.y + ') rotate(' + (c.x >= mx ? 90 : -90) + ')' }, gDessus);   // du côté de la roue où il y a de la place
       fleche(b, R, d.but.sens);
     }
     scn.compteurs = {};
@@ -810,9 +812,13 @@
       c.appendChild(b);
     });
   }
-  function charge(n) {
+  function charge(n, garder) {                                    // garder : le même défi, présenté pareil (bouton « recommencer »)
     toutArreter();
-    num = n; d = Defis.lire(Defis[age][n]);
+    var def = Defis[age][n], cle = age + '-' + n, c, essais = 0;
+    if (garder && tirage && tirage.cle === cle) c = tirage.c;
+    else do { c = Defis.tirer(def); } while (++essais < 8 && dernier[cle] === c.v + '/' + c.miroir + '/' + c.sens);       // jamais deux fois de suite la même présentation
+    tirage = { cle: cle, c: c }; dernier[cle] = c.v + '/' + c.miroir + '/' + c.sens;
+    num = n; d = Defis.lire(def, c);
     fautes = 0; fini = false; verrou = false; demo = null; geste = null; ang = {}; tourM = 0;
     marche = !(d.question && /sens|tours/.test(d.question.type));
     $('#bandeau').hidden = true;
@@ -944,6 +950,7 @@
   // pour les essais automatiques (Playwright) : l'état du jeu, sans rien pouvoir changer
   window.__atelier = { etat: function () {
     return { age: age, num: num, fini: fini, verrou: verrou, fautes: fautes, pose: JSON.parse(JSON.stringify(pose)), solution: d && d.solution, question: d && d.question,
+      reponse: d && d.question ? d.question.reponse : undefined, defi: d && JSON.parse(JSON.stringify(d)), anime: vivant,
       trous: Object.keys(scn.trous || {}).map(function (id) { var m = monde(scn.trous[id]); return { id: id, x: m.x, y: m.y }; }),
       pieces: pieces.map(function (p) { return { k: p.k, def: p.def, lieu: p.lieu, x: p.x, y: p.y }; }) };
   } };
