@@ -78,19 +78,26 @@
 
   function creer(canvas, calme) {
     var c = canvas.getContext('2d'), L = 1, H = 1, dpr = 1;
-    var zone = { x: 0, y: 0, w: 1, h: 1 }, m = null, tw = 80, th = 40, ox = 0, oy = 0, PROF = 20;
+    var zone = { x: 0, y: 0, w: 1, h: 1 }, cielZ = zone, m = null, tw = 80, th = 40, ox = 0, oy = 0, PROF = 20;
     var etoiles = [], tweens = [], grains = [], anneaux = [], eclairs = [], piste = null, pris = [], fete = 0, tamise = 0;
     var r = { x: 0, y: 0, d: 1, de: 1, tp: 1, saut: 0, bras: 0, humeur: '', bulle: '', px: 0, py: 0, roule: 0 };
     var t0 = performance.now(), maintenant = 0;
+    // Le décor qui ne bouge pas (ciel, planète, étoiles, île, trous) est peint une fois dans « fond » ; à chaque image on ne
+    // recopie que le rectangle où quelque chose bouge. La boucle s'arrête quand rien ne bouge (panneaux, animations réduites, onglet caché).
+    var fond = document.createElement('canvas'), cf = fond.getContext('2d'), ecran = c;
+    var fondSale = true, toutSale = true, avant = null, scint = [], boucle = 0, tic = 0;
 
     function taille() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       L = canvas.clientWidth || window.innerWidth; H = canvas.clientHeight || window.innerHeight;
-      canvas.width = Math.round(L * dpr); canvas.height = Math.round(H * dpr);
-      etoiles = [];
+      canvas.width = fond.width = Math.round(L * dpr); canvas.height = fond.height = Math.round(H * dpr);
+      etoiles = []; scint = [];
       var n = Math.round(L * H / 5200);
-      for (var i = 0; i < n; i++) etoiles.push({ x: hasard(i, 1) * L, y: hasard(i, 2) * H * 0.9, r: 0.6 + hasard(i, 3) * 1.6, p: hasard(i, 4) * 6.28 });
-      cadrer();
+      for (var i = 0; i < n; i++) {
+        var e = { x: hasard(i, 1) * L, y: hasard(i, 2) * H * 0.9, r: 0.6 + hasard(i, 3) * 1.6, p: hasard(i, 4) * 6.28 };
+        if (!calme && i % 9 === 0 && scint.length < 26) { e.r = Math.max(e.r, 1.3); scint.push(e); } else etoiles.push(e);   // quelques étoiles scintillent, les autres sont peintes une fois
+      }
+      cadrer(); reveiller();
     }
     function cadrer() {
       if (!m) return;
@@ -100,12 +107,15 @@
       var haut = tw * (n / 4 + 1.6);
       ox = zone.x + zone.w / 2 - ((m.l - 1) - (m.h - 1)) * tw / 4;
       oy = zone.y + (zone.h - haut) / 2 + tw * 1.12;
+      fondSale = true;
     }
     function iso(x, y) { return [ox + (x - y) * tw / 2, oy + (x + y) * th / 2]; }
 
     function tween(duree, f, courbe) {
+      reveiller();
       return new Promise(function (fin) { tweens.push({ t: performance.now(), d: Math.max(1, duree), f: f, fin: fin, c: courbe || function (p) { return p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p); } }); });
     }
+    function reveiller() { toutSale = true; if (!boucle && !document.hidden) boucle = requestAnimationFrame(image); }
     function grain(x, y, n, couleurs, force) {
       if (calme) return;
       for (var i = 0; i < n; i++) {
@@ -115,17 +125,17 @@
     }
 
     // ---------- le ciel ----------
-    function ciel(t) {
+    function ciel() {
       var g = c.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, '#15123a'); g.addColorStop(0.55, '#33205f'); g.addColorStop(1, '#7a3668');
       c.fillStyle = g; c.fillRect(0, 0, L, H);
       etoiles.forEach(function (e) {
-        c.globalAlpha = calme ? 0.8 : 0.55 + 0.45 * Math.sin(t * 1.3 + e.p);
+        c.globalAlpha = calme ? 0.8 : 0.55 + 0.45 * Math.sin(e.p);
         c.fillStyle = '#fff'; rond(c, e.x, e.y, e.r); c.fill();
       });
       c.globalAlpha = 1;
-      // une planète à anneau et une petite lune, au loin
-      var R = Math.min(L, H) * 0.11, px = L * 0.1 + R, py = H * 0.2 + R * 0.4;
+      // une planète à anneau et une petite lune, au loin ; la lune reste au-dessus de l'île, jamais à moitié cachée par l'atelier
+      var R = Math.min(L, H) * 0.11, px = L * 0.1 + R, py = Math.max(H * 0.2 + R * 0.4, cielZ.y + R * 1.3), lx = cielZ.x + cielZ.w * 0.86, ly = Math.max(H * 0.13, cielZ.y + R * 0.55);
       c.save(); c.translate(px, py); c.rotate(-0.35);
       c.strokeStyle = 'rgba(255,214,150,.55)'; c.lineWidth = R * 0.13; c.beginPath(); c.ellipse(0, 0, R * 1.7, R * 0.42, 0, Math.PI, 2 * Math.PI); c.stroke();
       var gp = c.createRadialGradient(-R * 0.3, -R * 0.3, R * 0.1, 0, 0, R); gp.addColorStop(0, '#ffb38a'); gp.addColorStop(1, '#c2527a');
@@ -134,8 +144,8 @@
       c.beginPath(); c.ellipse(R * 0.1, R * 0.25, R * 0.8, R * 0.1, 0, 0, 6.2832); c.fill();
       c.beginPath(); c.ellipse(0, 0, R * 1.7, R * 0.42, 0, 0, Math.PI); c.stroke();
       c.restore();
-      c.fillStyle = '#e9e2ff'; rond(c, L * 0.84, H * 0.13, R * 0.24); c.fill();
-      c.fillStyle = 'rgba(120,100,180,.5)'; rond(c, L * 0.84 - R * 0.07, H * 0.13 - R * 0.04, R * 0.06); c.fill(); rond(c, L * 0.84 + R * 0.08, H * 0.13 + R * 0.08, R * 0.04); c.fill();
+      c.fillStyle = '#e9e2ff'; rond(c, lx, ly, R * 0.24); c.fill();
+      c.fillStyle = 'rgba(120,100,180,.5)'; rond(c, lx - R * 0.07, ly - R * 0.04, R * 0.06); c.fill(); rond(c, lx + R * 0.08, ly + R * 0.08, R * 0.04); c.fill();
     }
 
     // ---------- l'île ----------
@@ -283,18 +293,51 @@
         m.cristaux.some(function (q, k) { return !pris[k] && G.recouvre(type, x, y, 'cristal', q.x, q.y); }));
       if (gene) { c.save(); c.globalAlpha = 0.34; f(); c.restore(); } else f();
     }
+    // Le rectangle (en pixels du canvas) où quelque chose peut bouger : l'île, ce qui dépasse au-dessus (fusée, bulle) et les confettis.
+    function rectangle() {
+      if (!m) return null;
+      var a = iso(0, m.h - 1), b = iso(m.l - 1, 0), h = iso(0, 0), bas = iso(m.l - 1, m.h - 1);
+      var x0 = a[0] - tw * 1.1, x1 = b[0] + tw * 1.1, y0 = h[1] - tw * 2.0, y1 = bas[1] + th / 2 + PROF + 6;
+      grains.forEach(function (g) { x0 = Math.min(x0, g.x - g.r - 2); x1 = Math.max(x1, g.x + g.r + 2); y0 = Math.min(y0, g.y - g.r - 2); y1 = Math.max(y1, g.y + g.r + 2); });
+      x0 = Math.max(0, Math.floor(x0 * dpr)); y0 = Math.max(0, Math.floor(y0 * dpr));
+      x1 = Math.min(canvas.width, Math.ceil(x1 * dpr)); y1 = Math.min(canvas.height, Math.ceil(y1 * dpr));
+      return x1 > x0 && y1 > y0 ? [x0, y0, x1, y1] : null;
+    }
+    function peindreFond() {
+      c = cf; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ciel(); if (m) ile();
+      c = ecran; fondSale = false; toutSale = true;
+    }
     function image() {
       var now = performance.now(), dt = Math.min(0.05, (now - maintenant) / 1000), t = (now - t0) / 1000, i;
-      maintenant = now;
+      boucle = 0; maintenant = now;
       for (i = tweens.length - 1; i >= 0; i--) {
         var w = tweens[i], q = Math.min(1, (now - w.t) / w.d);
         w.f(w.c(q), q);
         if (q >= 1) { tweens.splice(i, 1); w.fin(); }
       }
+      for (i = grains.length - 1; i >= 0; i--) {
+        var g = grains[i]; g.vie += dt;
+        if (g.vie > g.max) { grains.splice(i, 1); continue; }
+        g.vy += 260 * dt; g.x += g.vx * dt; g.y += g.vy * dt;
+      }
+      var actif = tweens.length > 0 || grains.length > 0 || eclairs.length > 0;
+      var vivant = !calme && !tamise && !!m;                       // les petites animations au repos : seulement pendant le jeu
+      if ((actif || vivant) && !document.hidden) boucle = requestAnimationFrame(image);
+      // au repos, une image sur deux suffit (cristaux qui flottent, flèche qui bat) ; dès que Boulon bouge, toutes les images
+      if (!actif && !toutSale && !fondSale && (++tic & 1)) return;
+      if (fondSale) peindreFond();
+      var ici = rectangle(), z = ici;
+      if (toutSale || !ici) z = [0, 0, canvas.width, canvas.height];
+      else if (avant) z = [Math.min(ici[0], avant[0]), Math.min(ici[1], avant[1]), Math.max(ici[2], avant[2]), Math.max(ici[3], avant[3])];
+      avant = ici; var plein = toutSale; toutSale = false;
+      c.save();
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.beginPath(); c.rect(z[0], z[1], z[2] - z[0], z[3] - z[1]); c.clip();
+      c.drawImage(fond, z[0], z[1], z[2] - z[0], z[3] - z[1], z[0], z[1], z[2] - z[0], z[3] - z[1]);
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ciel(t);
+      scint.forEach(function (e) { etoile(e, t); });
       if (m) {
-        ile();
         if (piste) {
           piste.forEach(function (q, k) {
             var p = iso(q[0], q[1]), vif = calme ? 0 : ((t * 5 - k) % piste.length + piste.length) % piste.length < 1.5 ? 1 : 0;
@@ -318,15 +361,18 @@
         objets.sort(function (a, b) { return a.z - b.z; }).forEach(function (o) { o.f(); });
         if (tamise) { c.fillStyle = 'rgba(21,18,58,' + tamise + ')'; c.fillRect(0, 0, L, H); }
       }
-      for (i = grains.length - 1; i >= 0; i--) {
-        var g = grains[i]; g.vie += dt;
-        if (g.vie > g.max) { grains.splice(i, 1); continue; }
-        g.vy += 260 * dt; g.x += g.vx * dt; g.y += g.vy * dt;
-        c.globalAlpha = 1 - g.vie / g.max; c.fillStyle = g.c; rond(c, g.x, g.y, g.r); c.fill();
-      }
+      grains.forEach(function (g) { c.globalAlpha = 1 - g.vie / g.max; c.fillStyle = g.c; rond(c, g.x, g.y, g.r); c.fill(); });
       c.globalAlpha = 1;
-      requestAnimationFrame(image);
+      c.restore();
+      // les étoiles qui scintillent hors du rectangle : un tout petit carré recopié et repeint pour chacune
+      if (!plein && vivant) scint.forEach(function (e) {
+        var x0 = Math.floor((e.x - e.r - 1) * dpr), y0 = Math.floor((e.y - e.r - 1) * dpr), n = Math.ceil((2 * e.r + 2) * dpr) + 1;
+        if (x0 + n > z[0] && x0 < z[2] && y0 + n > z[1] && y0 < z[3]) return;
+        c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(fond, x0, y0, n, n, x0, y0, n, n); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        etoile(e, t);
+      });
     }
+    function etoile(e, t) { c.globalAlpha = 0.55 + 0.45 * Math.sin(t * 1.3 + e.p); c.fillStyle = '#fff'; rond(c, e.x, e.y, e.r); c.fill(); c.globalAlpha = 1; }
 
     function remettre() {
       tweens.splice(0).forEach(function (w) { w.fin(); });
@@ -335,10 +381,13 @@
     }
     var api = {
       taille: taille,
-      zone: function (z) { zone = z; cadrer(); },
-      charger: function (monde) { m = monde; piste = null; if (m) { remettre(); cadrer(); } },
-      tamiser: function (v) { tamise = v; },
-      remettre: function () { if (m) remettre(); },
+      zone: function (z) {
+        if (z.x === zone.x && z.y === zone.y && z.w === zone.w && z.h === zone.h) return;
+        zone = cielZ = z; cadrer(); reveiller();
+      },
+      charger: function (monde) { m = monde; piste = null; if (m) { remettre(); cadrer(); } fondSale = true; reveiller(); },
+      tamiser: function (v) { tamise = v; reveiller(); },
+      remettre: function () { if (m) remettre(); reveiller(); },
       aller: function (x, y, duree) {
         var x0 = r.x, y0 = r.y, p = iso(x0, y0);
         grain(p[0], p[1], 4, ['#ffd9b8', '#f6b17c'], 0.5);
@@ -366,12 +415,12 @@
           if (brut > 0.5 && !fait) { fait = true; r.humeur = 'oups'; var p = iso(r.x + dx * 0.5, r.y + dy * 0.5); if (dur) grain(p[0], p[1] - tw * 0.3, 10, ['#fff', '#ffd84a', '#b3a5dd'], 1); }
         }).then(function () { r.px = r.py = 0; r.humeur = 'oups'; });
       },
-      eclair: function (x, y, couleur, duree) { eclairs.push({ x: x, y: y, c: couleur, t: performance.now(), d: duree || 600 }); },
-      anneau: function (x, y, couleur) { anneaux.push({ x: x, y: y, c: couleur }); },
-      sansAnneaux: function () { anneaux = []; },
-      piste: function (points) { piste = points; },
-      humeur: function (h) { r.humeur = h; },
-      bulle: function (b) { r.bulle = b; },
+      eclair: function (x, y, couleur, duree) { eclairs.push({ x: x, y: y, c: couleur, t: performance.now(), d: duree || 600 }); reveiller(); },
+      anneau: function (x, y, couleur) { anneaux.push({ x: x, y: y, c: couleur }); reveiller(); },
+      sansAnneaux: function () { anneaux = []; reveiller(); },
+      piste: function (points) { piste = points; reveiller(); },
+      humeur: function (h) { r.humeur = h; reveiller(); },
+      bulle: function (b) { r.bulle = b; reveiller(); },
       feter: function () {
         fete = performance.now(); r.humeur = 'joie'; r.bulle = '';
         var p = iso(r.x, r.y);
@@ -381,7 +430,11 @@
       pause: function (duree) { return tween(duree, function () {}); }
     };
     window.addEventListener('resize', taille);
-    taille(); maintenant = performance.now(); requestAnimationFrame(image);
+    document.addEventListener('visibilitychange', function () {      // onglet caché : plus aucune image ; au retour, on repart
+      if (document.hidden) { if (boucle) cancelAnimationFrame(boucle); boucle = 0; } else { maintenant = performance.now(); reveiller(); }
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reveiller);      // la bulle « ! » attend sa police
+    taille(); maintenant = performance.now(); reveiller();
     return api;
   }
 

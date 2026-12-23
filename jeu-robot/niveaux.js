@@ -10,6 +10,7 @@
  * bogue  : un programme faux, déjà posé, à réparer.
  * Rien ne doit être caché à l'écran : la fusée est haute, on ne met ni cristal, ni départ, ni chemin juste derrière elle
  *          (la case x-1, y-1) ; verifier.js le contrôle avec les formes ci-dessous.
+ * D'une partie à l'autre, la même mission est montrée tournée, en miroir, ou sur une île voisine : voir « variantes ».
  * Gagné dès que tous les cristaux sont ramassés et que le robot est sur la fusée (s'il y en a une).
  */
 (function (racine) {
@@ -18,72 +19,108 @@
   var DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];          // nord, est, sud, ouest
   var DEPARTS = { '^': 0, '>': 1, 'v': 2, '<': 3 };
 
+  // retenir : ce que la mission apprend, dit en une phrase sur le carton « bravo » (et à voix haute à 4 ans).
+  // autres  : d'autres îles pour la même leçon (la distance ou le nombre de cristaux change) ; le jeu en tire une au hasard.
+  // astuce  : il existe un programme encore plus court que la solution, mais tordu ; le jeu ne dit donc pas
+  //           « impossible de faire plus court » (outils/plus-court.js le vérifie, dans un sens comme dans l'autre).
   var NIVEAUX = {
     4: [
       { g: ['...', '>.B', '...'], cmd: 'A', max: 3, sol: 'AA', titre: 'Va à la fusée',
-        dit: 'Boulon veut aller à sa fusée. Pose deux flèches, puis appuie sur le gros bouton vert.' },
+        dit: 'Boulon veut aller à sa fusée. Pose deux flèches, puis appuie sur le gros bouton vert.',
+        retenir: 'Une flèche, c’est un pas : Boulon avance d’une case.' },
       { g: ['....', '>..B', '....'], cmd: 'A', max: 4, sol: 'AAA', titre: 'Plus loin',
-        dit: 'La fusée est plus loin. Combien de flèches faut-il ?' },
+        autres: [{ g: ['.....', '>...B', '.....'], max: 5, sol: 'AAAA' }],
+        dit: 'La fusée est plus loin. Combien de flèches faut-il ? Compte les cases.',
+        retenir: 'Tu as compté les cases : une flèche pour chaque case.' },
       { g: ['...', '>.*', '...'], cmd: 'AP', max: 4, sol: 'AAP', titre: 'Le cristal',
-        dit: 'Un cristal ! Avance jusqu’au cristal, puis ramasse-le avec la pince.' },
+        autres: [{ g: ['....', '>..*', '....'], max: 5, sol: 'AAAP' }],
+        dit: 'Un cristal ! Avance jusqu’au cristal, puis ramasse-le avec le bloc cristal.',
+        retenir: 'Pour ramasser, Boulon doit être sur la case du cristal.' },
       { g: ['...', '>*B', '...'], cmd: 'AP', max: 4, sol: 'APA', titre: 'Cristal et fusée',
-        dit: 'Ramasse le cristal, puis va à la fusée.' },
+        dit: 'Ramasse le cristal, puis va à la fusée.',
+        retenir: 'L’ordre compte : avancer, ramasser, puis repartir.' },
       { g: ['....', '>*.*', '....'], cmd: 'AP', max: 6, sol: 'APAAP', titre: 'Deux cristaux',
-        dit: 'Il y a deux cristaux à ramasser.' },
+        autres: [{ g: ['....', '>**.', '....'], max: 5, sol: 'APAP' }],
+        dit: 'Il y a deux cristaux à ramasser.',
+        retenir: 'Un programme, c’est une suite d’ordres, l’un après l’autre.' },
       { g: ['#B.', '>..', '...'], cmd: 'AG', max: 4, sol: 'AGA', titre: 'On tourne',
-        dit: 'La fusée est sur le côté. Avance, puis tourne avec la flèche ronde.' },
+        dit: 'La fusée est sur le côté. Avance, puis tourne avec la flèche courbée.',
+        retenir: 'Quand Boulon tourne, il reste sur sa case : il regarde ailleurs.' },
       { g: ['..v', '.#.', '.B.'], cmd: 'AD', max: 5, sol: 'AADA', titre: 'De l’autre côté',
-        dit: 'Cette fois, il faut tourner de l’autre côté.' },
+        dit: 'Cette fois, il faut tourner de l’autre côté.',
+        retenir: 'Il y a deux flèches pour tourner : une pour chaque côté.' },
       { g: ['..B', '.#.', '>..'], cmd: 'AGD', max: 6, sol: 'AAGAA', titre: 'Le rocher',
-        dit: 'Attention au rocher ! Trouve le chemin jusqu’à la fusée.' },
+        dit: 'Attention au rocher ! Trouve le chemin jusqu’à la fusée.',
+        retenir: 'Avant de poser les blocs, suis le chemin avec ton doigt.' },
       { g: ['..v', '.#.', '.B*'], cmd: 'AGDP', max: 6, sol: 'AAPDA', titre: 'Cristal au coin',
-        dit: 'Ramasse le cristal, puis tourne vers la fusée.' },
+        dit: 'Ramasse le cristal, puis tourne vers la fusée.',
+        retenir: 'Boulon tourne de son côté à lui : mets-toi à sa place.' },
       { g: ['..v', '..o', '.B.'], cmd: 'AGD', max: 6, sol: 'DAGAA', titre: 'Le trou',
-        dit: 'Attention au trou ! Il faut passer à côté.' },
+        dit: 'Attention au trou ! Il faut passer à côté.',
+        retenir: 'Quand le chemin est coupé, on fait un détour.' },
       { g: ['*.B', '^#.', '...'], cmd: 'AGDP', max: 6, sol: 'APDAA', titre: 'Tout droit d’abord',
-        dit: 'Le cristal est juste devant. Ensuite, direction la fusée !' },
+        dit: 'Le cristal est juste devant. Ensuite, direction la fusée !',
+        retenir: 'Chaque bloc fait une seule chose : avancer, tourner ou ramasser.' },
       { g: ['*.B', '.#.', '^..'], cmd: 'AGDP', max: 6, sol: 'AAPDAA', titre: 'La grande mission',
-        dit: 'Dernière mission ! Le cristal est tout là-haut, et la fusée juste après.' }
+        dit: 'Dernière mission ! Le cristal est tout au bout, et la fusée juste après.',
+        retenir: 'Tu sais écrire un programme : les bons ordres, dans le bon ordre.' }
     ],
     7: [
-      { g: ['..v', '.*.', 'B.#'], cmd: 'AGDP', max: 8, sol: 'ADAPGADA', titre: 'Premier programme',
+      { g: ['..v', '.*.', 'B.#'], cmd: 'AGDP', max: 8, sol: 'ADAPAGA', titre: 'Premier programme',
         mot: 'Ramasse le cristal, puis rejoins la fusée. Pose tes blocs dans l’ordre, puis appuie sur Partir.',
-        aide: 'Boulon tourne sur place : « à droite » et « à gauche », c’est de son point de vue à lui.' },
+        aide: 'Boulon tourne sur place : « à droite » et « à gauche », c’est de son point de vue à lui.',
+        retenir: 'Un programme est une séquence : Boulon exécute les blocs un par un, dans l’ordre.' },
       { g: ['..#....', '>.....B', '....#..'], cmd: 'AGDPR', max: 2, sol: '6(A)', titre: 'La boucle',
+        autres: [{ g: ['..#...', '>....B', '....#.'], sol: '5(A)' }, { g: ['..#.....', '>......B', '.....#..'], sol: '7(A)' }],
         mot: 'La fusée est loin et tu n’as que 2 blocs. Essaie le bloc « répète » !',
-        aide: 'Mets « avance » dans la boîte « répète », puis règle le nombre de fois avec + et −. Pour continuer après la boîte, touche la case « + » en pointillé.' },
-      { g: ['.#....', '>****B', '....#.'], cmd: 'AGDPR', max: 4, sol: '4(AP)A', titre: 'La moisson',
+        aide: 'Mets « avance » dans la boîte « répète », puis règle le nombre de fois avec + et −. Pour continuer après la boîte, touche la case « + » en pointillé.',
+        retenir: 'Une boucle répète les mêmes blocs plusieurs fois : le programme est plus court.' },
+      { g: ['.#...', '>****', '...#.'], cmd: 'AGDPR', max: 4, sol: '4(AP)', titre: 'La moisson',
+        autres: [{ g: ['.#....', '>*****', '....#.'], sol: '5(AP)' }, { g: ['.#..', '>***', '..#.'], sol: '3(AP)' }],
         mot: 'Avance, ramasse, avance, ramasse… Qu’est-ce qui se répète ?',
-        aide: 'Une boîte « répète » peut contenir deux blocs : avance, puis ramasse.' },
+        aide: 'Une boîte « répète » peut contenir deux blocs : avance, puis ramasse.',
+        retenir: 'Pour écrire une boucle, cherche d’abord le motif qui revient.' },
       { g: ['..#B', '.#..', '#...', '>..#'], cmd: 'AGDPR', max: 5, sol: '3(AGAD)', titre: 'L’escalier',
         mot: 'Un escalier : c’est la même marche, trois fois.',
-        aide: 'Une marche : avance, à gauche, avance, à droite. Répète-la.' },
-      { g: ['......', '>..*.B', '......'], cmd: 'AGDPR', max: 5, sol: '3(A)P2(A)', bogue: '2(A)P2(A)', titre: 'Chasse au bogue',
+        aide: 'Une marche : avance, à gauche, avance, à droite. Répète-la.',
+        retenir: 'Une boucle peut répéter un motif de plusieurs blocs.' },
+      { g: ['......', '>..*.B', '......'], cmd: 'AGDPR', max: 5, sol: '3(A)P2(A)', bogue: '2(A)P2(A)', astuce: true, titre: 'Chasse au bogue',
         mot: 'Ce programme a un bogue : Boulon rate le cristal. Regarde-le partir, puis répare (tu n’as que 5 blocs).',
-        aide: 'Boulon ramasse une case trop tôt. Change le nombre de la première boucle.' },
+        aide: 'Boulon ramasse une case trop tôt. Change le nombre de la première boucle.',
+        retenir: 'Un bogue (ou « bug ») est une erreur dans un programme. Pour le trouver, on regarde le programme s’exécuter pas à pas.' },
       { g: ['>.*', '.o.', '*.*'], cmd: 'AGDPR', max: 5, sol: '3(AAPD)', titre: 'Le tour du trou',
         mot: 'Trois cristaux autour du trou. Trouve ce qui se répète sur chaque côté.',
-        aide: 'Un côté : avance, avance, ramasse, à droite.' },
+        aide: 'Un côté : avance, avance, ramasse, à droite.',
+        retenir: 'Le même motif sert pour chaque côté : on l’écrit une fois, la boucle fait le reste.' },
       { g: ['>...', '###.', 'B...'], cmd: 'AGDPRS', max: 4, sol: '8(?(D)A)', titre: 'Si obstacle',
-        mot: 'Nouveau bloc : « si obstacle ». Boulon regarde devant lui : rocher, trou ou vide ? Alors il fait ce qu’il y a dans la boîte.',
-        aide: 'Dans « répète » : d’abord « si obstacle » avec « à droite » dedans, puis « avance ». Il faut 8 tours.' },
+        mot: 'Nouveau bloc : « si obstacle ». Boulon regarde devant lui : rocher, trou ou vide ? Si oui, il fait ce qu’il y a dans la boîte.',
+        aide: 'Dans « répète » : d’abord « si obstacle » avec « à droite » dedans, puis « avance ». Répète 8 fois.',
+        retenir: 'Une condition : les blocs de la boîte « si » ne s’exécutent que si la réponse est oui.' },
       { g: ['##v', '**.', '.#.', '..*'], cmd: 'AGDPRS', max: 5, sol: '8(?(D)AP)', titre: 'Le grand virage',
         mot: 'Les virages ne sont pas à la même distance. Laisse Boulon décider tout seul quand tourner !',
-        aide: 'Ramasser sur une case vide ne gêne pas : mets « ramasse » dans la boucle, après « avance ».' },
-      { g: ['..*.*', '.#...', '>.*.#'], cmd: 'AGDPRF', max: 8, sol: 'FGFDF', fn: 'AAP', titre: 'Ma fonction',
+        aide: 'Ramasser sur une case vide ne gêne pas : mets « ramasse » dans la boucle, après « avance ».',
+        retenir: 'Grâce à la condition, Boulon s’adapte : le même programme marche sur des chemins différents.' },
+      { g: ['..*.*', '.#...', '>.*.#'], cmd: 'AGDPF', max: 8, sol: 'FGFDF', fn: 'AAP', titre: 'Ma fonction',
         mot: 'Nouveau : la fonction. Range dedans les blocs qui reviennent souvent, puis appelle-la avec le bloc étoile.',
-        aide: 'Dans la fonction : avance, avance, ramasse. Dans le programme : étoile, à gauche, étoile, à droite, étoile.' },
+        aide: 'Dans la fonction : avance, avance, ramasse. Dans le programme : étoile, à gauche, étoile, à droite, étoile.',
+        retenir: 'Une fonction est un petit programme rangé à part : on l’écrit une fois, on l’appelle autant de fois qu’on veut.' },
       { g: ['..#v', '.#..', '#..#', 'B.#.'], cmd: 'AGDPR', max: 5, sol: '3(ADAG)', bogue: '3(ADAD)', titre: 'Le bogue de l’escalier',
         mot: 'Encore un bogue ! Boulon se cogne. Trouve le bloc qui ne va pas et remplace-le.',
-        aide: 'Touche le mauvais bloc pour l’enlever, puis touche le bon bloc : il prend sa place.' },
+        aide: 'Touche le mauvais bloc pour l’enlever, puis touche le bon bloc : il prend sa place.',
+        retenir: 'Déboguer, c’est trouver le bloc fautif et le corriger, sans tout refaire.' },
       { g: ['*...*', '.ooo.', '.o#o.', '.ooo.', '^...*'], cmd: 'AGDPR', max: 5, sol: '3(4(A)PD)', titre: 'Boucle dans la boucle',
         mot: 'Le tour est grand et tu n’as que 5 blocs. Une boîte « répète » peut en contenir une autre…',
-        aide: 'Grande boucle 3 fois : [ petite boucle 4 fois : avance ], ramasse, à droite.' },
-      { g: ['*..', '.#.', '*.*', '##.', '>.*'], cmd: 'AGDPRF', max: 9, sol: '2(FG)FDF', fn: '2(A)P', titre: 'La grande expédition',
+        aide: 'Grande boucle 3 fois : [ petite boucle 4 fois : avance ], ramasse, à droite.',
+        retenir: 'Une boucle dans une boucle : on dit des boucles imbriquées.' },
+      { g: ['*..', '.#.', '*.*', '##.', '>.*'], cmd: 'AGDPRF', max: 9, sol: '2(FG)FDF', fn: '2(A)P', astuce: true, titre: 'La grande expédition',
         mot: 'Dernière mission : quatre cristaux et seulement 9 blocs. Il te faut une fonction… et une boucle.',
-        aide: 'Fonction : répète 2 fois avance, puis ramasse. Programme : répète 2 fois [étoile, à gauche], puis étoile, à droite, étoile.' }
+        aide: 'Fonction : répète 2 fois avance, puis ramasse. Programme : répète 2 fois [étoile, à gauche], puis étoile, à droite, étoile.',
+        retenir: 'Séquence, boucle, condition, fonction : avec ces quatre idées, on écrit tous les programmes.' }
     ]
   };
+  // La typographie française : une espace insécable avant ! ? : ; et à l'intérieur des guillemets.
+  function typo(t) { return t.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
+  [4, 7].forEach(function (age) { NIVEAUX[age].forEach(function (n) { ['titre', 'dit', 'mot', 'aide', 'retenir'].forEach(function (c) { if (n[c]) n[c] = typo(n[c]); }); }); });
 
   function lire(niv) {
     var cases = [], cristaux = [], depart = null, base = null;
@@ -229,7 +266,62 @@
     return r;
   }
 
-  var Robot = { NIVEAUX: NIVEAUX, DIRS: DIRS, lire: lire, analyser: analyser, ecrire: ecrire, compter: compter,
+  // Tout ce qui serait caché à l'écran dans cette mission (liste vide : tout se voit) : un cristal, le départ, Boulon
+  // le long du chemin de la solution, une case de ce chemin, un trou, un rocher derrière la fusée.
+  function caches(niv) {
+    var m = lire(niv), res = executer(m, analyser(niv.sol), analyser(niv.fn || '')), r = [];
+    m.cristaux.forEach(function (q) { cachePar(m, 'cristal', q.x, q.y).forEach(function (o) { r.push('cristal ' + q.x + ',' + q.y + ' derrière ' + o); }); });
+    [{ x: m.depart.x, y: m.depart.y }].concat(res.pas).forEach(function (p) {
+      cachePar(m, 'robot', p.x, p.y).forEach(function (o) { r.push('robot en ' + p.x + ',' + p.y + ' derrière ' + o); });
+      cachePar(m, 'dalle', p.x, p.y).forEach(function (o) { r.push('case ' + p.x + ',' + p.y + ' derrière ' + o); });
+    });
+    m.cristaux.forEach(function (q) {      // un cristal posé juste devant le départ ou devant un autre cristal gêne aussi
+      if (recouvre('cristal', q.x, q.y, 'robot', m.depart.x, m.depart.y)) r.push('départ derrière le cristal ' + q.x + ',' + q.y);
+      m.cristaux.forEach(function (o) { if (recouvre('cristal', q.x, q.y, 'cristal', o.x, o.y)) r.push('cristal ' + o.x + ',' + o.y + ' derrière le cristal ' + q.x + ',' + q.y); });
+    });
+    for (var cy = 0; cy < m.h; cy++) for (var cx = 0; cx < m.l; cx++) {      // les dangers aussi doivent se voir : un trou entier, un rocher pas derrière la fusée
+      if (m.cases[cy][cx] === 'o') cachePar(m, 'dalle', cx, cy).forEach(function (o) { r.push('trou ' + cx + ',' + cy + ' derrière ' + o); });
+      if (m.cases[cy][cx] === '#' && m.base && recouvre('fusee', m.base.x, m.base.y, 'coeur', cx, cy)) r.push('rocher ' + cx + ',' + cy + ' derrière fusée');
+    }
+    return r.filter(function (c, k) { return r.indexOf(c) === k; });
+  }
+
+  // ---------- la variété : la même mission, vue autrement ----------
+  // Une île tournée d'un quart de tour garde le même programme ; vue dans un miroir, « à gauche » et « à droite » s'échangent
+  // (dans la solution, le bogue, les blocs proposés et les phrases). On ne garde que les vues où rien n'est caché.
+  var TOURNE = { '^': '>', '>': 'v', 'v': '<', '<': '^' }, MIROIR = { '>': '<', '<': '>' };
+  function quart(g) {      // un quart de tour dans le sens des aiguilles d'une montre
+    var h = g.length, l = g[0].length, r = [];
+    for (var y = 0; y < l; y++) { var ligne = ''; for (var x = 0; x < h; x++) { var c = g[h - 1 - x][y]; ligne += TOURNE[c] || c; } r.push(ligne); }
+    return r;
+  }
+  function reflet(g) { return g.map(function (ligne) { return ligne.split('').reverse().map(function (c) { return MIROIR[c] || c; }).join(''); }); }
+  function echange(t) { return (t || '').replace(/[GD]/g, function (c) { return c === 'G' ? 'D' : 'G'; }); }
+  function echangeMots(t) { return t ? t.replace(/à (gauche|droite)/g, function (x, c) { return 'à ' + (c === 'gauche' ? 'droite' : 'gauche'); }) : t; }
+  function vue(niv, plan, k, miroir) {
+    var v = {}, c, g = plan.g, q;
+    for (c in niv) if (c !== 'autres') v[c] = niv[c];
+    for (c in plan) v[c] = plan[c];
+    if (miroir) {
+      g = reflet(g); v.sol = echange(v.sol); v.fn = echange(v.fn); v.bogue = echange(v.bogue); v.bogueFn = echange(v.bogueFn);
+      v.cmd = 'AGDPRSF'.split('').filter(function (t) { return echange(niv.cmd).indexOf(t) >= 0; }).join('');
+      ['dit', 'mot', 'aide', 'retenir'].forEach(function (n) { v[n] = echangeMots(v[n]); });
+    }
+    for (q = 0; q < k; q++) g = quart(g);
+    v.g = g;
+    return v;
+  }
+  // Toutes les vues jouables d'une mission (miroir : true ou false, choisi une fois par partie pour que « l'autre côté »
+  // reste vrai d'une mission à l'autre). La première est toujours la mission telle qu'elle est écrite, ou son reflet.
+  function variantes(niv, miroir) {
+    var r = [];
+    [niv].concat(niv.autres || []).forEach(function (plan, a) {
+      for (var k = 0; k < 4; k++) { var v = vue(niv, plan, k, !!miroir); v.vue = a + '-' + k + (miroir ? 'm' : ''); if (!caches(v).length) r.push(v); }
+    });
+    return r.length ? r : [vue(niv, niv, 0, false)];
+  }
+
+  var Robot = { NIVEAUX: NIVEAUX, typo: typo, caches: caches, variantes: variantes, DIRS: DIRS, lire: lire, analyser: analyser, ecrire: ecrire, compter: compter,
     executer: executer, plusCourt: plusCourt, libre: libre, id: id, FORMES: FORMES, recouvre: recouvre, cachePar: cachePar };
   if (typeof module !== 'undefined' && module.exports) module.exports = Robot;
   else racine.Robot = Robot;
