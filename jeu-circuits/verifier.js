@@ -1,6 +1,9 @@
 // Vérifie tous les défis avec la simulation du jeu : node jeu-circuits/verifier.js
 // Pour chaque défi : le départ n'est pas déjà gagné, l'état résolu gagne, l'enfant peut l'atteindre avec ce qu'il a le droit
 // de bouger (on essaie toutes les rotations et tous les interrupteurs), et la réponse de la question est celle de la simulation.
+// Tout est refait sur le plan vu dans une glace, puis sur 300 variantes tirées comme dans le jeu (Defis.varie) : aucune n'est
+// déjà gagnée, aucune ne change le court-circuit de départ, le tiroir garde les mêmes pièces.
+// Le jeu joué pour de vrai dans un navigateur, c'est outils/jouer.js.
 'use strict';
 var Sim = require('./sim.js'), Defis = require('./defis.js');
 var erreurs = 0;
@@ -11,8 +14,9 @@ function copie(l) { return l.map(function (p) { return p ? Defis.copie(p) : null
   var liste = Defis[age];
   console.log('\n— ' + age + ' ans : ' + liste.length + ' défis —');
   liste.forEach(function (defi, n) {
+   var lignes = [false, true].map(function (miroir) {
     var soucis = [], d;
-    try { d = Defis.lire(defi); } catch (e) { console.log('✗ ' + (n + 1) + ' ' + e.message); erreurs++; return; }
+    try { d = Defis.lire(defi, miroir); } catch (e) { return { soucis: [e.message], texte: '' }; }
     function joue(cases) { return Sim.simuler(d.w, d.h, cases); }
     function gagne(cases) { return Sim.gagne(defi.but, joue(cases), cases); }
 
@@ -65,9 +69,34 @@ function copie(l) { return l.map(function (p) { return p ? Defis.copie(p) : null
       note = ' ; question : les autres ' + (restent ? 'restent allumées' : 's’éteignent');
     }
     var lum = Sim.ampoules(d.solution).map(function (i) { return Math.round(joue(d.solution).cases[i].p * 100) + ' %'; }).join(', ');
-    if (soucis.length) erreurs++;
-    console.log((soucis.length ? '✗ ' : '✓ ') + (n + 1) + '. ' + defi.titre + ' — ' + d.w + '×' + d.h + ', ' + gagnants + '/' + total +
-      ' combinaisons gagnantes, ampoules à ' + lum + note + (soucis.length ? '\n    → ' + soucis.join(' ; ') : ''));
+    return { soucis: soucis, gagnants: gagnants, total: total, texte: d.w + '×' + d.h + ', ' + gagnants + '/' + total + ' combinaisons gagnantes, ampoules à ' + lum + note };
+   });
+   var soucis = lignes[0].soucis.concat(lignes[1].soucis.map(function (x) { return 'dans la glace : ' + x; }));
+   if (lignes[0].gagnants !== lignes[1].gagnants) soucis.push('le plan dans la glace n’a pas autant de solutions (' + lignes[1].gagnants + ')');
+
+   // les variantes du jeu : 300 tirages avec une suite fixe
+   var g = 1000 + n * 77 + (age === '7' ? 5 : 0), vus = {}, nbVus = 0, base0 = Defis.lire(defi), court0 = Sim.simuler(base0.w, base0.h, base0.depart).court;
+   function alea() { g = (g * 16807) % 2147483647; return g / 2147483647; }
+   function nomP(p) { return p.t + (p.f || '') + (p.quoi || '') ; }
+   // les fils tournants déjà bien placés au départ : seulement ceux que le plan marque « ~ »
+   function bienPlaces(d) { return d.depart.filter(function (p, i) { return d.tourne[i] && Sim.memesPorts(p, d.solution[i]); }).length; }
+   var tiroir0 = base0.tiroir.map(nomP).sort().join();
+   for (var v = 0; v < 300; v++) {
+     var dv = Defis.varie(defi, alea), rv = Sim.simuler(dv.w, dv.h, dv.depart);
+     var cle = dv.depart.map(function (p) { return p ? nomP(p) + p.r + (p.ferme ? 'f' : '') : '.'; }).join(' ') + ' / ' + dv.tiroir.map(nomP).join();
+     if (!vus[cle]) { vus[cle] = 1; nbVus++; }
+     if (Sim.gagne(defi.but, rv, dv.depart)) { soucis.push('variante déjà gagnée au départ'); break; }
+     if (rv.court !== court0) { soucis.push('variante qui change le court-circuit de départ'); break; }
+     if (dv.tiroir.map(nomP).sort().join() !== tiroir0) { soucis.push('variante au tiroir différent'); break; }
+     if (bienPlaces(dv) !== bienPlaces(base0)) { soucis.push('variante avec un fil tournant déjà bien placé'); break; }
+   }
+   if (nbVus < 2) soucis.push('une seule variante');
+   // on ne doit pas gagner en tournant tout au hasard : passé les défis qui présentent un geste (un seul fil, un seul bouton,
+   // une seule pièce à poser), il faut au plus une combinaison gagnante sur huit
+   var chance = lignes[0].gagnants / lignes[0].total, decouverte = { '4': [1, 3, 4, 6, 9], '7': [3, 4] }[age].indexOf(n + 1) >= 0;
+   if (!decouverte && chance > 1 / 8) soucis.push('trop facile au hasard : ' + lignes[0].gagnants + ' combinaisons gagnantes sur ' + lignes[0].total);
+   if (soucis.length) erreurs++;
+   console.log((soucis.length ? '✗ ' : '✓ ') + (n + 1) + '. ' + defi.titre + ' — ' + lignes[0].texte + ' ; ' + nbVus + ' départs différents' + (soucis.length ? '\n    → ' + soucis.join(' ; ') : ''));
   });
   if (liste.length !== 10) { console.log('✗ il faut 10 défis'); erreurs++; }
 });
@@ -87,6 +116,19 @@ attend('court-circuit : détecté, ampoule éteinte', court.r.court && court.p[0
 attend('circuit ouvert : aucun courant', !ouvert.r.courant && ouvert.p[0] < 1e-6);
 attend('deux piles en série : ampoule deux fois plus alimentée', Math.abs(deux.p[0] - 2) < 0.05);
 attend('deux piles tête-bêche : aucun courant', contre.p[0] < 1e-6);
+// conducteurs, isolants, interrupteur : ce que le jeu dit à l'enfant
+function lumDepart(plan) { var d = grille(plan), r = Sim.simuler(d.w, d.h, d.depart); return { r: r, p: Sim.ampoules(d.depart).map(function (i) { return r.cases[i].p; }) }; }
+Object.keys(Sim.OBJETS).forEach(function (quoi) {
+  var o = Sim.OBJETS[quoi], l = lum(['L1 A0 I1 L2', 'L0 O0:' + quoi + ' P0 L3']);
+  attend(o.nom + ' dans la boucle : ' + (o.conduit ? 'le courant passe, ampoule à 100 %' : 'aucun courant') + ' — « ' + o.dit + ' »',
+    (o.conduit ? Math.abs(l.p[0] - 1) < 0.01 : l.p[0] < 1e-6 && !l.r.courant) && /isolant/.test(o.dit) !== o.conduit && /métal/.test(o.dit) === o.conduit);
+});
+var inter = ['L1 A0 I1 L2', 'L0 S0 P0 L3'];
+attend('interrupteur ouvert : aucun courant ; fermé : ampoule à 100 %', lumDepart(inter).p[0] < 1e-6 && Math.abs(lum(inter).p[0] - 1) < 0.01);
+var trois = lum(['L1 A0 L2', 'T0 A0 T2', 'T0 A0 T2', 'L0 P0 L3']), serie3 = lum(['L1 A0 A0 A0 L2', 'L0 I1 P0 I1 L3']);
+attend('trois ampoules en dérivation : toutes fortes (> 90 %), sans court-circuit', trois.p.every(function (x) { return x > 0.9; }) && !trois.r.court);
+attend('trois ampoules en série : chacune au tiers environ, donc plus faibles qu’à deux', Math.abs(serie3.p[0] - 1 / 3) < 0.02 && serie3.p[0] < serie.p[0]);
+attend('en série, le même courant traverse toutes les ampoules', Math.abs(serie3.p[0] - serie3.p[2]) < 1e-6);
 
 console.log(erreurs ? '\n' + erreurs + ' problème(s).' : '\nTout est soluble.');
 process.exit(erreurs ? 1 : 0);
