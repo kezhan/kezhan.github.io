@@ -103,6 +103,13 @@ function calendrier(c, o) {
 }
 function marquer(mois, jours, cl) { (jours || []).forEach(function (j) { var e = $('#scene .cal[data-m="' + mois + '"] .case[data-j="' + j + '"]'); if (e) e.classList.add(cl); }); }
 function bulle(t, o) { return '<div class="bulle"><span class="petit-timi">' + Ds.timi(o) + '</span>' + (t ? '<p>' + t + '</p>' : '') + '</div>'; }
+function paysage() {
+  function arbre(x, y, r) { return '<g transform="translate(' + x + ' ' + y + ')"><rect x="-4" y="-4" width="8" height="30" rx="3" fill="#8a5a3c"/><circle cy="-14" r="' + r + '" fill="#4fb36b"/><circle cx="' + (-r * 0.35) + '" cy="' + (-14 - r * 0.3) + '" r="' + (r * 0.45) + '" fill="#6cc784"/></g>'; }
+  return '<svg class="paysage" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="110" cy="62" r="32" fill="#ffd23f"/><circle cx="110" cy="62" r="44" fill="#ffd23f" opacity=".3"/>' +
+    '<g class="nuage n1" fill="#fff"><ellipse cx="330" cy="58" rx="50" ry="17"/><ellipse cx="350" cy="42" rx="30" ry="19"/></g><g class="nuage n2" fill="#fff"><ellipse cx="760" cy="84" rx="58" ry="18"/><ellipse cx="735" cy="68" rx="32" ry="20"/></g>' +
+    '<path d="M0 300V200Q180 120 380 190T760 180T1000 160V300z" fill="#a9e3a1"/>' + arbre(455, 168, 24) + arbre(650, 160, 20) + arbre(905, 150, 26) + arbre(215, 150, 18) +
+    '<path d="M0 300V244Q250 200 500 236T1000 222V300z" fill="#86d38f"/></svg>';
+}
 function grandTimi(o) { return '<div class="grand-timi">' + Ds.timi(o) + '</div>'; }
 function ephemeride(f) {
   var noms = { '-2': 'avant-hier', '-1': 'hier', '0': 'aujourd’hui', '1': 'demain', '2': 'après-demain' }, h = '<div class="ephe">', a = Math.min(0, f.n), b = Math.max(0, f.n);
@@ -145,7 +152,7 @@ var E4 = [
   { t: 'Matin, midi, soir, nuit', n: 4, retenir: 'Le matin, le soleil se lève. À midi, il est tout en haut. Le soir, il se couche. La nuit, il fait noir : on peut voir la lune et les étoiles.',
     tirer: function (k, c) {
       var m = autre(c, 4);
-      return { type: 'choix', forme: 'large', colonnes: 4, texte: 'Touche <b>' + MOM[m].le + '</b>.', dit: (k === 0 && !c.vu ? 'Voici la journée de Timi. ' : '') + 'Touche ' + MOM[m].le + ' : ' + MOM[m].ciel + '.',
+      return { type: 'choix', forme: 'cartes', colonnes: 2, texte: 'Touche <b>' + MOM[m].le + '</b>.', dit: (k === 0 && !c.vu ? 'Voici la journée de Timi. ' : '') + 'Touche ' + MOM[m].le + ' : ' + MOM[m].ciel + '.',
         options: melange([0, 1, 2, 3]).map(function (i) { return { img: Ds.moment(i, 'tout'), t: MOM[i].nom, ok: i === m, aide: 'Ça, c’est ' + MOM[i].le + ' : ' + MOM[i].ciel + ' et ' + MOM[i].fait + '. Cherche ' + MOM[m].le + ' : ' + MOM[m].ciel + '.' }; }) };
     } },
   { t: 'La journée de Timi', n: 4, retenir: 'On prend le petit déjeuner le matin, on déjeune à midi, on met son pyjama le soir et on dort la nuit.',
@@ -177,7 +184,7 @@ var E4 = [
     tirer: function (k, c) {
       var x = autre(c, 6) + 1, opts = melange([x].concat(melange([0, 1, 2, 3, 4, 5, 6].filter(function (i) { return i !== x && i !== x - 1; })).slice(0, 3)));
       var debut = J.slice(0, x).join(', '), premier = k === 0 && !c.vu;
-      var train = '<div class="train"><button type="button" id="chanson" aria-label="Écouter la chanson des jours">' + Ds.loco() + '<b>♪</b></button>' + J.map(function (n, i) { return '<span class="wag' + (i < x ? '' : i === x ? ' trou' : ' loin') + '" data-j="' + i + '">' + Ds.wagon(i, { vide: i >= x, q: i === x }) + '</span>'; }).join('') + '</div>';
+      var train = '<div class="voie">' + paysage() + '<div class="train"><button type="button" id="chanson" aria-label="Écouter la chanson des jours">' + Ds.loco() + '<b>♪</b></button>' + J.map(function (n, i) { return '<span class="wag' + (i < x ? '' : i === x ? ' trou' : ' loin') + '" data-j="' + i + '">' + Ds.wagon(i, { vide: i >= x, q: i === x }) + '</span>'; }).join('') + '</div></div>';
       return { type: 'choix', forme: 'large', colonnes: 4, scene: train, chanson: premier, texte: maj(debut) + '… <b>et après ?</b>',
         dit: (premier ? 'Écoute les jours de la semaine : ' + J.join(', ') + '. À toi ! ' : '') + maj(debut) + '… et après ? ' + opts.slice(0, 3).map(function (i) { return J[i]; }).join(', ') + ' ou ' + J[opts[3]] + ' ?',
         revele: function () { var t = $('#scene .wag.trou'); if (t) { t.innerHTML = Ds.wagon(x); t.classList.add('trouve'); } },
@@ -186,7 +193,7 @@ var E4 = [
   { t: 'Hier, aujourd’hui, demain', n: 3, retenir: 'Hier, c’est le jour d’avant : il est déjà passé. Demain, c’est le jour d’après : il n’est pas encore arrivé.',
     tirer: function (k, c) {
       var a = autre(c, 5) + 1, quoi = k === 0 ? 1 : k === 1 ? -1 : pris([-1, 1]), bon = a + quoi, mot = quoi > 0 ? 'demain' : 'hier';
-      var train = '<div class="train touche">' + J.map(function (n, i) { return '<button type="button" class="wag' + (i === a ? ' ici' : '') + '" data-v="' + i + '" aria-label="' + n + '">' + (i === a ? '<span class="passager">' + Ds.timi() + '</span>' : '') + Ds.wagon(i) + '</button>'; }).join('') + '</div>';
+      var train = '<div class="voie">' + paysage() + '<div class="train touche">' + J.map(function (n, i) { return '<button type="button" class="wag' + (i === a ? ' ici' : '') + '" data-v="' + i + '" aria-label="' + n + '">' + (i === a ? '<span class="passager">' + Ds.timi() + '</span>' : '') + Ds.wagon(i) + '</button>'; }).join('') + '</div></div>';
       return { type: 'train', forme: 'large', scene: train, reponse: bon, texte: 'Aujourd’hui, c’est ' + J[a] + '. Touche <b>' + mot + '</b>.', dit: 'Aujourd’hui, c’est ' + J[a] + ' : Timi est sur son wagon. Touche le wagon de ' + mot + '.',
         juste: function (v) { return v === bon; }, perd: true,
         revele: function () { var w = $('#scene .wag[data-v="' + bon + '"]'); if (w) w.classList.add('montre'); },
@@ -195,7 +202,7 @@ var E4 = [
   { t: 'Les quatre saisons', n: 4, retenir: 'Au printemps les fleurs poussent, en été il fait chaud, en automne les feuilles tombent, en hiver il fait froid.',
     tirer: function (k, c) {
       var s = autre(c, 4);
-      return { type: 'choix', forme: 'large', colonnes: 4, texte: 'Touche <b>' + SAI[s].le + '</b>.', dit: 'Touche ' + SAI[s].le + ' : ' + SAI[s].signe + '.',
+      return { type: 'choix', forme: 'cartes', colonnes: 2, texte: 'Touche <b>' + SAI[s].le + '</b>.', dit: 'Touche ' + SAI[s].le + ' : ' + SAI[s].signe + '.',
         options: melange([0, 1, 2, 3]).map(function (i) { return { img: Ds.saison(i), t: S[i], ok: i === s, aide: 'Ça, c’est ' + SAI[i].le + ' : ' + SAI[i].signe + '. ' + maj(SAI[s].au) + ', ' + SAI[s].signe + '.' }; }) };
     } },
   { t: 'Les habits des saisons', n: 4, retenir: 'Quand il fait froid, on met un manteau, un bonnet et une écharpe. Quand il fait chaud, un short et un chapeau. Quand il pleut, un ciré et des bottes. Et le soir, un pyjama !',
@@ -266,7 +273,7 @@ var E7 = [
     tirer: function (k) {
       if (k > 1) return avecScene(D.qRangJour(alea), grandTimi());
       var d = k === 0 ? 0 : ent(1, 6), items = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return carteTexte(J[(d + i) % 7], (d + i) % 7); });
-      return ordre({ forme: 'large', colonnes: 4, items: items, texte: k === 0 ? 'Range les jours de la semaine <b>à partir de lundi</b>.' : 'La semaine continue toujours : range les 7 jours <b>à partir de ' + J[d] + '</b>.',
+      return ordre({ rail: 'debout', colonnes: 2, items: items, texte: k === 0 ? 'Range les jours de la semaine <b>à partir de lundi</b>.' : 'La semaine continue toujours : range les 7 jours <b>à partir de ' + J[d] + '</b>.',
         aideOrdre: function (att, i) { return i === 0 ? 'On commence par <b>' + att.t + '</b>.' : 'Après ' + items[i - 1].t + ' vient <b>' + att.t + '</b>' + (att.id === 0 ? ' : après dimanche, une nouvelle semaine commence.' : '.'); } });
     } },
   { t: 'Les douze mois', n: 4, retenir: 'Une année a 12 mois : janvier, février, mars, avril, mai, juin, juillet, août, septembre, octobre, novembre, décembre.',
@@ -293,7 +300,7 @@ var E7 = [
     tirer: function (k, c) {
       if (k > 0) { var q = D.qDuree(alea, c.deja); c.deja.push(q.donnees.c); if (c.deja.length > 4) c.deja.shift(); return avecScene(q, escalier()); }
       var l = ['un jour', 'une semaine', 'un mois', 'une saison', 'une année'], pq = ['', 'Une semaine, c’est 7 jours : c’est plus long qu’un jour.', 'Un mois, c’est environ 4 semaines : 28 à 31 jours.', 'Une saison, c’est environ 3 mois.', 'Une année, c’est 4 saisons : 12 mois.'];
-      return ordre({ forme: 'large', colonnes: 5, items: l.map(function (t, i) { return carteTexte(t, i); }), texte: 'Range ces durées <b>de la plus courte à la plus longue</b>.',
+      return ordre({ rail: 'debout', colonnes: 1, items: l.map(function (t, i) { return carteTexte(t, i); }), texte: 'Range ces durées <b>de la plus courte à la plus longue</b>.',
         aideOrdre: function (att, i) { return i === 0 ? 'La plus courte de toutes, c’est <b>un jour</b> : 24 heures.' : 'Après ' + l[i - 1] + ' vient <b>' + att.t + '</b>. ' + pq[i]; } });
     } },
   { t: 'Les années bissextiles', n: 4, retenir: 'La Terre met 365 jours et presque 6 heures à faire le tour du Soleil. Avec ces heures en trop, on ajoute un jour presque tous les 4 ans : le 29 février. L’année bissextile compte 366 jours.',
@@ -315,7 +322,7 @@ var E7 = [
       if (k > 0) { var q = D.qFrise(alea, k === 1 ? 'annee' : k === 2 ? 'age' : pris(['annee', 'age'])); q.scene = friseVie(q.naissance); q.revele = function () { $('#scene').innerHTML = friseVie(q.naissance, [q.donnees.an || q.reponse]); }; return q; }
       var n = ent(2015, 2019), ev = [[0, 'Timi naît'], [1, 'il fait ses premiers pas'], [3, 'il entre à la maternelle'], [5, 'il apprend à faire du vélo'], [6, 'il apprend à lire']];
       var items = ev.map(function (e) { return { id: n + e[0], t: '<b>' + (n + e[0]) + '</b> ' + e[1] }; });
-      return ordre({ forme: 'large', rail: 'frise', colonnes: 5, items: items, texte: 'Voici des moments de la vie de Timi. Range-les sur la frise, <b>du plus ancien au plus récent</b>.',
+      return ordre({ forme: 'large', rail: 'frise', colonnes: 5, compagnon: 'Sur une frise, le temps avance de gauche à droite.', items: items, texte: 'Voici des moments de la vie de Timi. Range-les sur la frise, <b>du plus ancien au plus récent</b>.',
         aideOrdre: function (att, i) { return i === 0 ? 'Tout commence par la naissance, en <b>' + att.id + '</b> : c’est la plus petite année.' : 'Du plus ancien au plus récent : après ' + items[i - 1].id + ', l’année la plus proche est <b>' + att.id + '</b>.'; } });
     } },
   { t: 'Le grand défi du calendrier', n: 5, retenir: 'Tu sais lire un calendrier, trouver la date d’hier et de demain et compter les jours. Le temps n’a plus de secret pour toi !',
@@ -396,7 +403,7 @@ function afficher(q) {
   p.dataset.type = q.type; p.dataset.forme = q.forme || ''; p.dataset.rail = q.rail || '';
   $('#texte').innerHTML = q.texte;
   // la scène
-  if (q.type === 'ordre' && !q.scene) sc.innerHTML = railHTML(q);
+  if (q.type === 'ordre' && !q.scene) sc.innerHTML = (q.compagnon ? '<div class="compagnon">' + bulle(q.compagnon, {}) + '</div>' : '') + railHTML(q);
   else if (q.scene) sc.innerHTML = q.scene;
   else if (q.cal) {
     sc.innerHTML = '<div class="cals' + (q.cal2 ? ' deux' : '') + '">' + calendrier(q.cal, { cliquable: q.type === 'grille', petit: !!q.cal2 }) + (q.cal2 ? calendrier(q.cal2, { petit: true }) : '') + '</div>';
@@ -404,6 +411,8 @@ function afficher(q) {
   } else if (q.type === 'bougies') { q.nb = 0; sc.innerHTML = '<div class="fete-scene' + (q.tour ? ' tour' : '') + '"><div class="mini-roue">' + Ds.roue4([1, 1, 1, 1]) + '</div><div id="gateau">' + Ds.gateau(0) + '</div><span class="invite">' + Ds.timi({ bras: 'haut' }) + '</span></div>'; }
   else sc.innerHTML = q.forme === 'large' ? '' : grandTimi();
   sc.hidden = !sc.innerHTML;
+  // sur grand écran, Timi vient tenir compagnie sous une scène qui laisse de la place
+  if (q.scene && !q.forme && sc.firstElementChild && !sc.querySelector('.fete-scene, .grand-timi, .voie') && sc.firstElementChild.getBoundingClientRect().height < sc.clientHeight * 0.55) sc.insertAdjacentHTML('beforeend', '<div class="soutien">' + Ds.timi({ bras: 'haut' }) + '</div>');
   // les réponses
   if (q.type === 'choix') h = '<div class="options c' + (q.colonnes || 2) + '">' + q.options.map(optionHTML).join('') + '</div>';
   else if (q.type === 'ordre') h = '<div class="options cartes c' + (q.colonnes || 4) + '">' + q.cartes.map(function (c, i) { return '<button type="button" class="option' + (c.img ? ' image' : '') + '" data-id="' + c.id + '">' + (c.img || '') + '<span>' + c.t + '</span></button>'; }).join('') + '</div>';
@@ -420,7 +429,7 @@ function afficher(q) {
 function railHTML(q) {
   if (q.rail === 'roue') return Ds.roue({ eteints: true });
   if (q.rail === 'roue4') return Ds.roue4([0, 0, 0, 0]);
-  return '<ol class="rail' + (q.rail === 'frise' ? ' frise-rail' : '') + '" style="--nb:' + q.items.length + '">' + q.items.map(function (x, i) { return '<li data-i="' + i + '"><span class="rang">' + (i + 1) + '</span></li>'; }).join('') + '</ol>';
+  return '<ol class="rail' + (q.rail === 'frise' ? ' frise-rail' : q.rail === 'debout' ? ' debout' : '') + (q.items[0].img ? ' images' : '') + '" style="--nb:' + q.items.length + '">' + q.items.map(function (x, i) { return '<li data-i="' + i + '"><span class="rang">' + (i + 1) + '</span></li>'; }).join('') + '</ol>';
 }
 function majOrdre(q, direct) {
   var i, it;
