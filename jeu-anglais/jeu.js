@@ -209,7 +209,7 @@
   function prochain() { for (var i = 0; i < LIEUX.length; i++) if (!etat.fait[age][LIEUX[i].id]) return i; return LIEUX.length; }
   function arbre(x, y, t, f) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + t + ')"><rect x="-3" y="-14" width="6" height="16" rx="2" fill="#8a5a3c"/><circle cx="0" cy="-24" r="14" fill="' + f + '"/></g>'; }
   function maisonnette(x, y, t, f) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + t + ')"><rect x="-13" y="-18" width="26" height="18" rx="2" fill="#fff3d6"/><path d="M-17-17L0-32L17-17z" fill="' + f + '"/><rect x="-4" y="-10" width="8" height="10" fill="#8a5a3c"/></g>'; }
-  function nuagePlan(x, y, t, cls) { return '<g class="nuage ' + cls + '"><g transform="translate(' + x + ' ' + y + ') scale(' + t + ')" fill="#fff" opacity=".92"><circle cx="0" cy="0" r="22"/><circle cx="26" cy="-10" r="26"/><circle cx="54" cy="0" r="20"/><rect x="-18" y="0" width="88" height="22" rx="11"/></g></g>'; }
+  function nuagePlan(x, y, t, cls) { return '<svg class="nuage ' + cls + '" viewBox="-24 -38 102 62" style="left:' + (x - 24 * t) + 'px;top:' + (y - 38 * t) + 'px;width:' + (102 * t) + 'px;height:' + (62 * t) + 'px"><g fill="#fff" opacity=".92"><circle cx="0" cy="0" r="22"/><circle cx="26" cy="-10" r="26"/><circle cx="54" cy="0" r="20"/><rect x="-18" y="0" width="88" height="22" rx="11"/></g></svg>'; }
   // où poser le ballon près d'une escale : jamais sur une étiquette, une pastille ou des étoiles, le moins possible sur un dessin
   function posBallon(G, i) {
     i = Math.max(0, Math.min(LIEUX.length - 1, i)); if (G.pos && G.pos[i]) return G.pos[i];
@@ -231,15 +231,19 @@
     return G.pos[i];
   }
   function dessinePlan() {
-    var boite = $('plan'), large = boite.clientWidth / Math.max(1, boite.clientHeight) > 1.05, G = large ? PAYS : PORT, W = G.W, H = G.H, s = G.s, x0 = -900, w = W + 1800, i, x, y, h, d, g = 7, np = prochain();
+    // Le décor (ciel, mer, route, escales) est un dessin qui ne bouge jamais ; tout ce qui bouge (nuages, vagues, bateau, ballon, appel de la prochaine escale)
+    // est posé par-dessus dans un calque à part, animé seulement par transform et opacity : la tablette ne redessine pas la carte à chaque image.
+    var boite = $('plan'), large = boite.clientWidth / Math.max(1, boite.clientHeight) > 1.05, G = large ? PAYS : PORT, W = G.W, H = G.H, s = G.s, x0 = -900, w = W + 1800, i, x, y, h, c, d, g = 7, np = prochain();
     planLarge = large;
     function hasard() { g = (g * 16807) % 2147483647; return g / 2147483647; }
     h = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="group" aria-label="La carte du voyage"><defs><linearGradient id="gciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fc8f5"/><stop offset="1" stop-color="#d8f1ff"/></linearGradient></defs>';
     h += '<rect x="' + x0 + '" y="-700" width="' + w + '" height="' + (700 + G.cote) + '" fill="url(#gciel)"/><rect x="' + x0 + '" y="-700" width="' + w + '" height="700" fill="#7fc8f5"/>';
     h += '<circle cx="' + (W - 110) + '" cy="70" r="40" fill="#ffe27a"/><circle cx="' + (W - 110) + '" cy="70" r="56" fill="#ffe27a" opacity=".35"/>';
-    h += nuagePlan(W * 0.12, 70, 1, 'a') + nuagePlan(W * 0.5, 44, 0.8, 'b') + nuagePlan(W * 0.72, 120, 0.7, 'a');
-    h += '<rect x="' + x0 + '" y="' + (G.cote - 62) + '" width="' + w + '" height="170" fill="#55b6e6"/><path class="vague" d="M' + x0 + ' ' + (G.cote - 34) + 'q20-8 40 0t40 0 ' + new Array(60).join('40 0 ') + '" fill="none" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round" stroke-dasharray="46 60"/>';
-    h += '<g class="bateau" stroke="' + K + '" stroke-width="2.500" stroke-linejoin="round"><path d="M' + (W * 0.3) + ' ' + (G.cote - 26) + 'h44l-8 12h-28z" fill="#e8423c"/><path d="M' + (W * 0.3 + 22) + ' ' + (G.cote - 26) + 'v-34l18 28z" fill="#fff"/></g>';
+    h += '<rect x="' + x0 + '" y="' + (G.cote - 62) + '" width="' + w + '" height="170" fill="#55b6e6"/>';
+    c = '<div id="calque" aria-hidden="true" style="width:' + W + 'px;height:' + H + 'px;transform:translate(-50%,-50%) scale(' + Math.min(boite.clientWidth / W, boite.clientHeight / H) + ')">';
+    c += nuagePlan(W * 0.12, 70, 1, 'a') + nuagePlan(W * 0.5, 44, 0.8, 'b') + nuagePlan(W * 0.72, 120, 0.7, 'a');
+    c += '<svg class="vague" viewBox="0 0 ' + w + ' 24" style="left:' + x0 + 'px;top:' + (G.cote - 46) + 'px;width:' + w + 'px;height:24px"><path d="M0 12q20-8 40 0t40 0 ' + new Array(60).join('40 0 ') + '" fill="none" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round" stroke-dasharray="46 60"/></svg>';
+    c += '<svg class="bateau" viewBox="-4 -38 52 54" style="left:' + (W * 0.3 - 4) + 'px;top:' + (G.cote - 64) + 'px;width:52px;height:54px"><g stroke="' + K + '" stroke-width="2.500" stroke-linejoin="round"><path d="M0 0h44l-8 12h-28z" fill="#e8423c"/><path d="M22 0v-34l18 28z" fill="#fff"/></g></svg>';
     d = 'M' + x0 + ' ' + (G.cote + 40); for (x = x0; x <= x0 + w; x += 90) d += 'L' + x + ' ' + Math.round(G.cote + 34 + 16 * Math.sin(x / 130) + 8 * Math.sin(x / 47));
     h += '<path d="' + d + 'V' + (H + 900) + 'H' + x0 + 'z" fill="#9fd872"/>';
     h += '<ellipse cx="' + (G.P[6][0] + 10) + '" cy="' + (G.P[6][1] - 62 * s) + '" rx="' + (190 * s) + '" ry="' + (96 * s) + '" fill="#f6dc9a"/>';
@@ -269,8 +273,9 @@
         '<rect class="touche" x="-14" y="-24" width="188" height="194" fill="transparent"/></g>';
     });
     var b = posBallon(G, dernier >= 0 ? dernier : np);
-    h += '<g id="ballon" style="transform:translate(' + b[0] + 'px,' + b[1] + 'px)"><g class="flotte"><g transform="translate(' + (-52 * s) + ' ' + (-141 * s) + ') scale(' + (0.86 * s) + ')">' + A.montgolfiere() + '</g></g></g></svg>';
-    boite.innerHTML = h;
+    if (np < LIEUX.length) c += '<i class="appel" style="left:' + (G.P[np][0] - 92 * s) + 'px;top:' + (G.P[np][1] - 116 * s) + 'px;width:' + (44 * s) + 'px;height:' + (44 * s) + 'px"></i>';
+    c += '<div id="ballon" style="left:' + (-52 * s) + 'px;top:' + (-141 * s) + 'px;width:' + (103.2 * s) + 'px;height:' + (146.2 * s) + 'px;transform:translate(' + b[0] + 'px,' + b[1] + 'px)"><svg class="flotte" viewBox="0 0 120 170">' + A.montgolfiere() + '</svg></div></div>';
+    boite.innerHTML = h + '</svg>' + c;
     return G;
   }
   function volVers(i, puis) {
@@ -337,8 +342,8 @@
     SON.oups(); R.fautes++; S.err++; verrouille(700);
     if (R.fautes === 1 && R.mot) { rate(R.mot); garde(); rattrape(R); }
     var h = '', suite = R.secoursDire ? R.secoursDire() : R.dire ? R.dire() : [];
-    if (touche && touche.mot) { touche.en = touche.en || M[touche.mot].en; h = '<span class="touche"><span class="fr">Tu as touché\u00a0:</span>' + (touche.img ? A.dessin(touche.mot, touche.teinte) : '') + '<span class="en" lang="en">' + touche.en + '</span>' + (audible() ? '' : '<span class="pron">«\u00a0' + (touche.pron || M[touche.mot].pron) + '\u00a0»</span>') + '<span class="fr">' + (touche.fr || M[touche.mot].fr) + '</span></span>'; }
-    else if (touche && touche.texte) h = '<span class="touche"><span class="fr">' + touche.texte + '</span></span>';
+    if (touche && touche.mot) { touche.en = touche.en || M[touche.mot].en; h = '<span class="pris"><span class="fr">Tu as touché\u00a0:</span>' + (touche.img ? A.dessin(touche.mot, touche.teinte) : '') + '<span class="en" lang="en">' + touche.en + '</span>' + (audible() ? '' : '<span class="pron">«\u00a0' + (touche.pron || M[touche.mot].pron) + '\u00a0»</span>') + '<span class="fr">' + (touche.fr || M[touche.mot].fr) + '</span></span>'; }
+    else if (touche && touche.texte) h = '<span class="pris"><span class="fr">' + touche.texte + '</span></span>';
     if (R.secours) h += '<span class="cherche">' + (h ? '<span class="fr">On cherche\u00a0:</span>' : '') + R.secours() + '</span>';
     if (h) aide(h);
     if (touche && touche.mot && age === '4') suite = [FR('Ça, c’est'), EN(touche.en + '.'), FR('Écoute encore.')].concat(R.dire ? R.dire() : []);
