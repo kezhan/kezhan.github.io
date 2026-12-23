@@ -459,7 +459,7 @@
           { img: 'eauFraiche', mot: 'Je mets mon doigt sous l’eau fraîche qui coule', ok: 1 }
         ], savoir: 'Brûlure : tout de suite sous l’eau fraîche qui coule doucement, pendant 10 à 15 minutes, et on prévient un adulte. Ni glace, ni beurre, ni dentifrice.' },
       { t: 'tri', txt: 'Vrai ou faux ?', bacs: VRAI, n: 5, items: [
-        { img: 'eauFraiche', mot: 'On refroidit une brûlure sous l’eau fraîche pendant au moins 10 minutes.', bac: 'oui', aide: 'C’est vrai : il faut du temps pour arrêter la chaleur qui continue de brûler sous la peau.' },
+        { img: 'eauFraiche', mot: 'On refroidit une brûlure sous l’eau fraîche pendant 10 à 15 minutes.', bac: 'oui', aide: 'C’est vrai : il faut du temps pour arrêter la chaleur qui continue de brûler sous la peau.' },
         { img: 'plat', mot: 'Si une cloque apparaît sur une brûlure, il faut la percer.', bac: 'non', aide: 'C’est faux : la cloque protège la peau qui se répare. On n’y touche pas et on la montre à un adulte.' },
         { img: 'nezAvant', mot: 'Quand le nez saigne, on le pince pendant 10 minutes sans relâcher.', bac: 'oui', aide: 'C’est vrai : il faut ce temps pour que le sang s’arrête de couler. On respire par la bouche.' },
         { img: ['mainsSales', 'genou'], mot: 'On peut toucher une plaie avec les mains sales, ça ne risque rien.', bac: 'non', aide: 'C’est faux : les microbes des mains pourraient entrer dans la plaie et l’infecter.' },
