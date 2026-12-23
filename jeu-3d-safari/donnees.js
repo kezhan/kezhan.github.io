@@ -15,79 +15,79 @@ export const MILIEUX = [
 // place : dr = distance à la piste (vers l'extérieur), s = décalage le long de la piste (mètres) ; ech = grossissement dans le jeu
 // tour = le petit circuit que l'animal parcourt (demi-axes en mètres), vit = sa vitesse de marche (m/s)
 export const ANIMAUX = [
-  { id: 'lion', nom: 'lion', le: 'le lion', du: 'du lion', un: 'un lion', milieu: 0, dr: 7, s: -2.5, ech: 1.35, tour: [3, 1.6], vit: .9, pas: 1.25,
+  { id: 'lion', nom: 'lion', le: 'le lion', du: 'du lion', un: 'un lion', milieu: 0, dr: 7, s: -2.8, ech: 1.35, tour: [2.6, 1.5], vit: .9, pas: 1.25,
     classe: 'mammifère', regime: 'carnivore', mange: 'Il chasse des zèbres, des gnous, des antilopes.',
     signe: 'Le lion a une grosse crinière autour de la tête.',
     fait: 'Seul le mâle porte une crinière. Les lions vivent en famille : une troupe.',
     menace: 'Menacé : la savane sauvage rétrécit et il reste de moins en moins de lions.', cri: 'rugit', verbe: 'Le lion rugit.' },
-  { id: 'zebre', nom: 'zèbre', le: 'le zèbre', du: 'du zèbre', un: 'un zèbre', milieu: 0, dr: 9.5, s: 4.5, ech: 1.2, tour: [3.5, 1.8], vit: 1.0, pas: 1.4,
+  { id: 'zebre', nom: 'zèbre', le: 'le zèbre', du: 'du zèbre', un: 'un zèbre', milieu: 0, dr: 10, s: 4, ech: 1.2, tour: [3, 1.6], vit: 1.0, pas: 1.4,
     classe: 'mammifère', regime: 'herbivore', mange: 'Il broute de l’herbe toute la journée.',
     signe: 'Le zèbre a des rayures noires et blanches.',
     fait: 'Chaque zèbre a ses propres rayures : il n’y en a pas deux pareils, comme tes empreintes de doigts.',
     menace: null, cri: 'hennit', verbe: 'Le zèbre hennit.' },
-  { id: 'girafe', nom: 'girafe', le: 'la girafe', du: 'de la girafe', un: 'une girafe', milieu: 0, dr: 19, s: -7, ech: 1, tour: [4.5, 2.2], vit: 1.0, pas: 2.7,
+  { id: 'girafe', nom: 'girafe', le: 'la girafe', du: 'de la girafe', un: 'une girafe', milieu: 0, dr: 18, s: -6, ech: 1, tour: [3.2, 1.9], vit: 1.0, pas: 2.7,
     classe: 'mammifère', regime: 'herbivore', mange: 'Elle mange les feuilles des acacias, tout en haut.',
     signe: 'La girafe a un très long cou.',
     fait: 'C’est le plus haut de tous les animaux : plus de 5 mètres. Son long cou attrape les feuilles que les autres n’atteignent pas.',
     menace: 'Menacée : il y a de moins en moins de girafes, car leur savane devient des champs.', cri: 'presque muette', verbe: 'La girafe est presque muette : elle fait de tout petits bruits.' },
-  { id: 'elephant', nom: 'éléphant', le: 'l’éléphant', du: 'de l’éléphant', un: 'un éléphant', milieu: 0, dr: 18, s: 9.5, ech: .92, tour: [3, 1.8], vit: .8, pas: 3.0,
+  { id: 'elephant', nom: 'éléphant', le: 'l’éléphant', du: 'de l’éléphant', un: 'un éléphant', milieu: 0, dr: 17.5, s: 7.3, ech: .92, tour: [2.6, 1.6], vit: .8, pas: 3.0,
     classe: 'mammifère', regime: 'herbivore', mange: 'Il mange de l’herbe, des feuilles, des écorces : plus de 100 kilos par jour.',
     signe: 'L’éléphant est tout gris, avec une trompe et de grandes oreilles.',
     fait: 'C’est le plus gros animal qui marche sur la terre. Il agite ses grandes oreilles pour se rafraîchir.',
     menace: 'Menacé : des braconniers le tuent pour l’ivoire de ses défenses, et il manque de place pour vivre.', cri: 'barrit', verbe: 'L’éléphant barrit.' },
-  { id: 'elephanteau', modele: 'elephanteau', bebe: 'elephant', nom: 'éléphanteau', le: 'l’éléphanteau', du: 'de l’éléphanteau', un: 'un éléphanteau', milieu: 0, dr: 13, s: 10.5, ech: 1.05, tour: [2, 1.3], vit: .7, pas: 1.0,
+  { id: 'elephanteau', modele: 'elephanteau', bebe: 'elephant', nom: 'éléphanteau', le: 'l’éléphanteau', du: 'de l’éléphanteau', un: 'un éléphanteau', milieu: 0, dr: 12.3, s: 9.2, ech: 1.05, tour: [1.7, 1.1], vit: .7, pas: 1.0,
     signe: 'L’éléphanteau est le bébé de l’éléphant : il est tout petit à côté de sa maman.', cri: 'barrit', verbe: 'L’éléphanteau barrit, tout doucement.' },
 
-  { id: 'jaguar', nom: 'jaguar', le: 'le jaguar', du: 'du jaguar', un: 'un jaguar', milieu: 1, dr: 9, s: 0, ech: 1.75, tour: [3.2, 1.5], vit: .8, pas: .9,
+  { id: 'jaguar', nom: 'jaguar', le: 'le jaguar', du: 'du jaguar', un: 'un jaguar', milieu: 1, dr: 10.2, s: -1.2, ech: 1.75, tour: [2.8, 1.4], vit: .8, pas: .9,
     classe: 'mammifère', regime: 'carnivore', mange: 'Il chasse des cabiais, des tortues, des poissons et même des caïmans.',
     signe: 'Le jaguar est un gros chat jaune couvert de taches noires.',
     fait: 'C’est le plus grand félin d’Amérique. Ses taches le cachent dans les feuillages, et il nage très bien.',
-    menace: 'De moins en moins nombreux : on coupe sa forêt (c’est la déforestation).', cri: 'feule', verbe: 'Le jaguar feule et gronde.' },
-  { id: 'toucan', nom: 'toucan', le: 'le toucan', du: 'du toucan', un: 'un toucan', milieu: 1, dr: 6.5, s: -8.5, ech: 2.6, perche: true,
+    menace: 'De moins en moins nombreux : on coupe sa forêt (c’est la déforestation).', cri: 'rugit', verbe: 'Le jaguar rugit d’une voix rauque, comme une scie.' },
+  { id: 'toucan', nom: 'toucan', le: 'le toucan', du: 'du toucan', un: 'un toucan', milieu: 1, dr: 6.5, s: -6.2, ech: 2.6, perche: true,
     classe: 'oiseau', regime: null, mange: 'Il mange surtout des fruits.',
     signe: 'Le toucan est un oiseau noir avec un énorme bec orange.',
-    fait: 'Son bec est énorme mais très léger : il est creux. Il s’en sert pour cueillir les fruits au bout des branches.',
+    fait: 'Son bec est énorme mais très léger : dedans, il est plein de petits trous, comme une éponge. Il s’en sert pour cueillir les fruits au bout des branches.',
     menace: null, cri: 'croasse', verbe: 'Le toucan croasse.' },
-  { id: 'capucin', nom: 'singe capucin', le: 'le singe capucin', du: 'du singe capucin', un: 'un singe capucin', court: 'singe', milieu: 1, dr: 6.5, s: 7, ech: 2.9, tour: [2.4, 1.1], vit: .7, pas: .42,
+  { id: 'capucin', nom: 'singe capucin', le: 'le singe capucin', du: 'du singe capucin', un: 'un singe capucin', court: 'singe', milieu: 1, dr: 6.2, s: 4.2, ech: 2.9, tour: [2.2, 1.0], vit: .7, pas: .42,
     classe: 'mammifère', regime: 'omnivore', mange: 'Il mange de tout : des fruits, des noix, des insectes, des œufs.',
     signe: 'Le singe a une longue queue et un visage clair.',
-    fait: 'Très malin, il se sert de pierres comme d’outils pour casser les noix.',
+    fait: 'Très malin : certains capucins se servent de pierres comme d’outils pour casser les noix.',
     menace: null, cri: 'crie', verbe: 'Le singe crie : hou, hou, ha, ha !' },
-  { id: 'caiman', nom: 'caïman', le: 'le caïman', du: 'du caïman', un: 'un caïman', milieu: 1, dr: 9, s: 9.5, ech: 1.5, tour: [1.8, 0.7], vit: .35, pas: .5, bas: true,
+  { id: 'caiman', nom: 'caïman', le: 'le caïman', du: 'du caïman', un: 'un caïman', milieu: 1, dr: 9.8, s: 8.4, ech: 1.5, tour: [1.6, 0.6], vit: .35, pas: .5, bas: true,
     classe: 'reptile', regime: 'carnivore', mange: 'Il attrape des poissons et d’autres animaux au bord de l’eau.',
     signe: 'Le caïman est un cousin du crocodile, vert et couvert d’écailles.',
     fait: 'Ses yeux et ses narines sont sur le dessus de la tête : il voit et respire en restant caché sous l’eau.',
     menace: null, cri: 'grogne', verbe: 'Le caïman grogne.' },
 
-  { id: 'ours', nom: 'ours polaire', le: 'l’ours polaire', du: 'de l’ours polaire', un: 'un ours polaire', milieu: 2, dr: 15, s: 3.5, ech: 1.3, tour: [3.6, 1.7], vit: .8, pas: 1.4,
+  { id: 'ours', nom: 'ours polaire', le: 'l’ours polaire', du: 'de l’ours polaire', un: 'un ours polaire', milieu: 2, dr: 14.5, s: 2.6, ech: 1.3, tour: [3.3, 1.6], vit: .8, pas: 1.4,
     classe: 'mammifère', regime: 'carnivore', mange: 'Il chasse surtout des phoques, depuis la glace.',
     signe: 'L’ours polaire est un très gros ours tout blanc.',
     fait: 'Une épaisse couche de graisse et une fourrure très serrée le protègent du froid. Sous ses poils, sa peau est noire.',
     menace: 'Menacé : le climat se réchauffe, la banquise fond, et sans glace il ne peut plus chasser les phoques.', cri: 'grogne', verbe: 'L’ours polaire grogne.' },
-  { id: 'ourson', modele: 'ourson', bebe: 'ours', nom: 'ourson', le: 'l’ourson', du: 'de l’ourson', un: 'un ourson', milieu: 2, dr: 11.5, s: 9.5, ech: 1.5, tour: [2, 1.2], vit: .6, pas: .55,
+  { id: 'ourson', modele: 'ourson', bebe: 'ours', nom: 'ourson', le: 'l’ourson', du: 'de l’ourson', un: 'un ourson', milieu: 2, dr: 11, s: 8.4, ech: 1.5, tour: [1.8, 1.1], vit: .6, pas: .55,
     signe: 'L’ourson est le bébé de l’ours : il est tout petit à côté de sa maman.', cri: 'grogne', verbe: 'L’ourson grogne, tout doucement.' },
-  { id: 'phoque', nom: 'phoque', le: 'le phoque', du: 'du phoque', un: 'un phoque', milieu: 2, dr: 7.2, s: -0.5, ech: 2.1, couche: true,
+  { id: 'phoque', nom: 'phoque', le: 'le phoque', du: 'du phoque', un: 'un phoque', milieu: 2, dr: 7.2, s: -2, ech: 2.1, couche: true,
     classe: 'mammifère', regime: 'carnivore', mange: 'Il pêche des poissons et des crevettes sous la glace.',
     signe: 'Le phoque est gris, tout rond, sans pattes : il a des nageoires.',
     fait: 'Il vit dans l’eau mais respire de l’air : il garde des trous ouverts dans la glace pour remonter respirer.',
     menace: 'Il a besoin de la banquise pour mettre son petit à l’abri : sa fonte le menace aussi.', cri: 'aboie', verbe: 'Le phoque pousse des cris qui ressemblent à des aboiements.' },
-  { id: 'renard', nom: 'renard polaire', le: 'le renard polaire', du: 'du renard polaire', un: 'un renard polaire', milieu: 2, dr: 7, s: 7, ech: 2.7, tour: [2.4, 1.1], vit: .9, pas: .42,
+  { id: 'renard', nom: 'renard polaire', le: 'le renard polaire', du: 'du renard polaire', un: 'un renard polaire', milieu: 2, dr: 7, s: 5, ech: 2.7, tour: [2.3, 1.1], vit: .9, pas: .42,
     classe: 'mammifère', regime: 'carnivore', mange: 'Il chasse surtout de petits rongeurs, les lemmings.',
     signe: 'Le renard polaire est un petit renard tout blanc.',
     fait: 'Son pelage est blanc en hiver pour se cacher dans la neige, puis brun-gris en été quand la neige a fondu.',
     menace: null, cri: 'glapit', verbe: 'Le renard polaire glapit.' },
 
-  { id: 'dromadaire', nom: 'dromadaire', le: 'le dromadaire', du: 'du dromadaire', un: 'un dromadaire', milieu: 3, dr: 14, s: 6, ech: 1.15, tour: [3.8, 1.9], vit: .9, pas: 1.9,
+  { id: 'dromadaire', nom: 'dromadaire', le: 'le dromadaire', du: 'du dromadaire', un: 'un dromadaire', milieu: 3, dr: 13, s: 3.6, ech: 1.15, tour: [3.3, 1.8], vit: .9, pas: 1.9,
     classe: 'mammifère', regime: 'herbivore', mange: 'Il mange des plantes sèches et épineuses.',
     signe: 'Le dromadaire a une bosse sur le dos.',
     fait: 'Sa bosse n’est pas pleine d’eau : c’est une réserve de graisse. Il peut rester plusieurs jours sans boire.',
     menace: null, cri: 'blatère', verbe: 'Le dromadaire blatère.' },
-  { id: 'fennec', nom: 'fennec', le: 'le fennec', du: 'du fennec', un: 'un fennec', milieu: 3, dr: 7, s: 1, ech: 3.3, tour: [2.4, 1.1], vit: .9, pas: .3,
+  { id: 'fennec', nom: 'fennec', le: 'le fennec', du: 'du fennec', un: 'un fennec', milieu: 3, dr: 7, s: -1.3, ech: 3.3, tour: [2.3, 1.1], vit: .9, pas: .3,
     classe: 'mammifère', regime: 'omnivore', mange: 'Il mange des insectes, de petits animaux, des fruits et des racines.',
     signe: 'Le fennec est un petit renard du désert aux très grandes oreilles.',
     fait: 'Ses immenses oreilles laissent partir la chaleur de son corps, et entendent les insectes sous le sable.',
     menace: null, cri: 'glapit', verbe: 'Le fennec glapit.' },
-  { id: 'vipere', nom: 'vipère à cornes', le: 'la vipère à cornes', du: 'de la vipère à cornes', un: 'une vipère à cornes', court: 'vipère', milieu: 3, dr: 5.6, s: 9, ech: 5, tour: [1.8, 0.7], vit: .25, serpent: true,
+  { id: 'vipere', nom: 'vipère à cornes', le: 'la vipère à cornes', du: 'de la vipère à cornes', un: 'une vipère à cornes', court: 'vipère', milieu: 3, dr: 6, s: 6.6, ech: 5, tour: [1.8, 0.7], vit: .25, serpent: true,
     classe: 'reptile', regime: 'carnivore', mange: 'Elle avale des lézards et de petits rongeurs.',
     signe: 'La vipère est un serpent : elle n’a pas de pattes.',
     fait: 'Elle avance de côté sur le sable brûlant et s’y enterre pour se cacher. Attention : son venin est dangereux.',
@@ -116,9 +116,9 @@ export const MISSIONS = {
       photo(estUn('elephant', 'elephanteau'), 0, 'Et l’éléphant, où est-il ?', A.elephant.signe, 'Oui ! L’éléphant attrape tout avec sa trompe.', { montre: 'elephant' })
     ] },
     { titre: 'Qui fait ce cri ?', etapes: [
-      photo('lion', 0, 'Écoute bien… Qui rugit comme ça ?', 'C’est un gros chat avec une crinière.', 'Oui ! Le lion rugit.', { cri: 'lion', sansImage: true }),
-      photo(estUn('elephant', 'elephanteau'), 0, 'Écoute… Qui fait ce bruit de trompette ?', 'Il souffle dans sa trompe !', 'Oui ! L’éléphant barrit.', { cri: 'elephant', sansImage: true }),
-      photo('capucin', 1, 'Écoute… Qui crie « hou, hou, ha, ha » dans la jungle ?', 'Il a une longue queue et grimpe aux arbres.', 'Oui ! C’est le singe.', { cri: 'capucin', sansImage: true })
+      photo('lion', 0, 'Écoute bien… Qui rugit comme ça ?', 'Cherche un gros chat avec une crinière.', 'Oui ! Le lion rugit.', { cri: 'lion', sansImage: true }),
+      photo(estUn('elephant', 'elephanteau'), 0, 'Écoute… Qui fait ce bruit de trompette ?', 'Cherche celui qui souffle dans sa trompe !', 'Oui ! L’éléphant barrit.', { cri: 'elephant', sansImage: true }),
+      photo('capucin', 1, 'Écoute… Qui crie « hou, hou, ha, ha » dans la jungle ?', 'Cherche celui qui a une longue queue et grimpe aux arbres.', 'Oui ! C’est le singe.', { cri: 'capucin', sansImage: true })
     ] },
     { titre: 'Petit et grand', etapes: [
       photo('girafe', 0, 'Qui est le plus haut dans la savane ? Touche-le !', 'Regarde qui dépasse tous les autres, avec son long cou.', 'Oui ! La girafe est la plus haute.', { sansImage: true }),
@@ -203,7 +203,7 @@ export const MISSIONS = {
         O('Pour boire sans se baisser', 0, 'Au contraire ! Pour boire, la girafe doit écarter les pattes avant et se pencher très bas.'),
         O('Pour nager la tête hors de l’eau', 0, 'La girafe ne va presque jamais dans l’eau.')
       ], 'Oui ! Elle mange là où les autres herbivores n’arrivent pas. Et pourtant, son cou n’a que 7 os, comme le tien.', { vedette: 'girafe' }),
-      photo('fennec', null, 'Mes immenses oreilles laissent partir la chaleur de mon corps. Photographie-moi.', 'C’est un petit renard couleur de sable.', 'C’est le fennec ! Ses oreilles lui servent aussi à entendre les insectes sous le sable.')
+      photo('fennec', null, 'Mes immenses oreilles laissent partir la chaleur de mon corps. Photographie-moi.', 'Cherche un petit renard couleur de sable, dans le désert.', 'C’est le fennec ! Ses oreilles lui servent aussi à entendre les insectes sous le sable.')
     ] },
     { titre: 'Qui mange quoi ?', etapes: [
       choix(0, 'Le zèbre broute de l’herbe toute la journée. Il est…', [
@@ -223,12 +223,12 @@ export const MISSIONS = {
     { titre: 'La chaîne alimentaire', etapes: [
       ordre(0, 'Remets cette chaîne alimentaire dans l’ordre. La flèche veut dire « est mangé par ».', ['l’herbe', 'le zèbre', 'le lion'],
         'Oui ! L’herbe pousse grâce au soleil, le zèbre mange l’herbe, le lion mange le zèbre.'),
-      ordre(2, 'Et sur la banquise ? Qui est mangé par qui ?', ['la morue polaire', 'le phoque', 'l’ours polaire'],
-        'Oui ! Le phoque pêche des poissons, et l’ours polaire chasse le phoque.'),
-      ordre(1, 'Dans la forêt d’Amazonie, une chaîne surprenante…', ['le poisson', 'le caïman', 'le jaguar'],
-        'Oui ! Le jaguar est si fort qu’il chasse même les caïmans.'),
+      ordre(2, 'Et sur la banquise ? Qui est mangé par qui ?', ['le plancton', 'la morue polaire', 'le phoque', 'l’ours polaire'],
+        'Oui ! Le plancton, ce sont de minuscules algues et bêtes qui flottent dans l’eau. La morue polaire, un poisson, l’avale ; le phoque pêche la morue ; l’ours polaire chasse le phoque.'),
+      ordre(1, 'Dans la forêt d’Amazonie, une chaîne surprenante…', ['les fruits', 'le poisson', 'le caïman', 'le jaguar'],
+        'Oui ! En Amazonie, des poissons mangent les fruits tombés dans la rivière. Et le jaguar est si fort qu’il chasse même les caïmans.'),
       ordre(3, 'Et dans le désert ?', ['les plantes', 'le criquet', 'le fennec'],
-        'Oui ! Une chaîne alimentaire commence toujours par une plante.')
+        'Oui ! Une chaîne alimentaire commence toujours par des plantes ou des algues : elles seules grandissent avec la lumière du soleil, sans manger personne.')
     ] },
     { titre: 'Poils, plumes ou écailles ?', etapes: [
       choix(1, 'Le toucan a des plumes, un bec, et il pond des œufs. C’est…', [
@@ -246,11 +246,11 @@ export const MISSIONS = {
         { non: id => `${Maj(A[id].le)} ne vit pas sur la banquise.` })
     ] },
     { titre: 'Sur la piste des empreintes', etapes: [
-      photo('zebre', null, 'À qui est cette empreinte ? Trouve l’animal et photographie-le.', 'Un seul sabot, tout rond : c’est un cousin du cheval.', 'Oui ! Le zèbre, comme le cheval, marche sur un seul doigt par patte : son sabot.', { empreinte: 'sabot', sansImage: true }),
-      photo('lion', null, 'Et celle-ci ? Un gros coussinet, quatre doigts, pas de griffes…', 'C’est un félin : il rentre ses griffes en marchant, comme un chat.', 'Oui ! Le lion rentre ses griffes pour marcher : elles ne marquent pas le sol.', { empreinte: 'felin', sansImage: true, non: { jaguar: 'Bien vu, c’est un félin ! Mais cette empreinte a été trouvée dans la savane.' } }),
-      photo('ours', null, 'Une empreinte très large dans la neige : cinq doigts, cinq griffes…', 'Elle est dans la neige, et c’est le plus gros animal de la banquise.', 'Oui ! Les pattes de l’ours polaire sont larges comme des raquettes : il ne s’enfonce pas dans la neige.', { empreinte: 'ours', sansImage: true, non: { ourson: 'Presque ! L’ourson a la même empreinte, mais bien plus petite. Celle-ci est très large.' } }),
-      photo('dromadaire', null, 'Et celle-ci, dans le sable ? Deux gros doigts posés sur un large coussin…', 'Ce large coussin l’empêche de s’enfoncer dans le sable.', 'Oui ! Le pied du dromadaire s’étale sur le sable, comme une raquette.', { empreinte: 'coussin', sansImage: true }),
-      photo('toucan', null, 'Une petite dernière : deux doigts vers l’avant, deux vers l’arrière.', 'C’est un oiseau qui s’agrippe aux branches.', 'Oui ! Avec deux doigts devant et deux derrière, le toucan serre fort sa branche.', { empreinte: 'oiseau', sansImage: true })
+      photo('zebre', null, 'À qui est cette empreinte ? Trouve l’animal et photographie-le.', 'Cherche un cousin du cheval : il marche sur un seul sabot, tout rond.', 'Oui ! Le zèbre, comme le cheval, marche sur un seul doigt par patte : son sabot.', { empreinte: 'sabot', sansImage: true }),
+      photo('lion', null, 'Et celle-ci ? Un gros coussinet, quatre doigts, pas de griffes…', 'Cherche un félin de la savane : il rentre ses griffes en marchant, comme un chat.', 'Oui ! Le lion rentre ses griffes pour marcher : elles ne marquent pas le sol.', { empreinte: 'felin', sansImage: true, non: { jaguar: 'Bien vu, c’est un félin ! Mais cette empreinte a été trouvée dans la savane.' } }),
+      photo('ours', null, 'Une empreinte très large dans la neige : cinq doigts, cinq griffes…', 'Elle est dans la neige : cherche le plus gros animal de la banquise.', 'Oui ! Les pattes de l’ours polaire sont larges comme des raquettes : il ne s’enfonce pas dans la neige.', { empreinte: 'ours', sansImage: true, non: { ourson: 'Presque ! L’ourson a la même empreinte, mais bien plus petite. Celle-ci est très large.' } }),
+      photo('dromadaire', null, 'Et celle-ci, dans le sable ? Deux gros doigts posés sur un large coussin…', 'Cherche dans le désert : ce large coussin empêche l’animal de s’enfoncer dans le sable.', 'Oui ! Le pied du dromadaire s’étale sur le sable, comme une raquette.', { empreinte: 'coussin', sansImage: true }),
+      photo('toucan', null, 'Une petite dernière : deux doigts vers l’avant, deux vers l’arrière.', 'Cherche un oiseau qui s’agrippe aux branches, dans la jungle.', 'Oui ! Avec deux doigts devant et deux derrière, le toucan serre fort sa branche.', { empreinte: 'oiseau', sansImage: true })
     ] },
     { titre: 'Les animaux menacés', etapes: [
       choix(2, 'L’ours polaire est menacé. Pourquoi ?', [
@@ -276,7 +276,7 @@ export const MISSIONS = {
       ], 'Oui ! Protéger la savane, la forêt et la banquise, c’est protéger tous ceux qui y vivent.')
     ] },
     { titre: 'Le grand reportage', etapes: [
-      photo('toucan', null, 'Je suis un oiseau. Mon bec est énorme, mais léger car il est creux.', 'Cherche dans la jungle, sur une branche.', 'Le toucan ! Son bec lui sert à cueillir les fruits au bout des branches.', { sansImage: true }),
+      photo('toucan', null, 'Je suis un oiseau. Mon bec est énorme, mais très léger : il est presque creux.', 'Cherche dans la jungle, sur une branche.', 'Le toucan ! Son bec lui sert à cueillir les fruits au bout des branches.', { sansImage: true }),
       photo('vipere', null, 'Je suis un reptile. J’avance de côté sur le sable brûlant.', 'Cherche dans le désert, tout près de la piste.', 'La vipère à cornes ! En avançant de côté, son corps touche à peine le sable brûlant.', { sansImage: true }),
       photo('renard', null, 'Mon pelage est blanc l’hiver et brun-gris l’été.', 'Cherche un petit animal sur la banquise.', 'Le renard polaire ! Il change de pelage pour rester caché toute l’année.', { sansImage: true }),
       photo('zebre', null, 'Mes rayures sont uniques, comme tes empreintes de doigts.', 'Cherche dans la savane.', 'Le zèbre ! Il n’existe pas deux zèbres avec les mêmes rayures.', { sansImage: true }),
