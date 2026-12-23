@@ -62,10 +62,10 @@ var QUATRE = [
     await ensemble(M, [[900, 1034]], [[912, 1020]], 44);
     var presse = false; M.bouton({ img: I.stopMain, label: 'Stop', classe: 'rouge' }).then(function () { presse = true; }, function () {});
     var n = M.noa, p = M.papa; n.bouge = p.bouge = true;
-    await M.suivre(function (dt) { n.x += 20 * dt; p.x = n.x + 12; n.ph += dt * 8; p.ph = n.ph; return presse || n.x >= 984; });
+    await M.suivre(function (dt) { n.x += 14 * dt; p.x = n.x + 12; n.ph += dt * 8; p.ph = n.ph; return presse || n.x >= 984; });
     n.bouge = p.bouge = false; M.retirerBoutons();
     if (presse) { M.sons.oui(); M.dire('Bravo ! On s’arrête toujours avant le bord du trottoir.'); }
-    else M.dire('Papa dit stop ! On s’arrête toujours avant le bord du trottoir.');
+    else { M.fautes++; M.sons.stop(); M.dire('Papa dit stop ! On s’arrête toujours avant le bord du trottoir.'); }
     await M.attendre(M.quatre ? 3 : 2);
   } },
 
@@ -109,7 +109,7 @@ var QUATRE = [
     var siege = function (x, y, c) { return '<rect x="' + (x - 15) + '" y="' + (y - 16) + '" width="30" height="34" rx="9" fill="' + c + '"/><rect x="' + (x - 15) + '" y="' + (y + 8) + '" width="30" height="10" rx="5" fill="rgba(0,0,0,.18)"/>'; };
     var s = M.scene('<svg class="schema" viewBox="30 62 180 240" style="max-height:54vh;width:auto" role="group" aria-label="La voiture vue de dessus">' + auto + siege(101, 160, '#5a6378') + siege(139, 160, '#5a6378') + siege(101, 226, '#5a6378') + siege(139, 226, '#f5a623') +
       '<circle cx="101" cy="146" r="9" fill="none" stroke="#23304a" stroke-width="4"/><path d="M130 240l9-18 9 18Z" fill="#fff" opacity=".8"/>' +
-      '<g class="zone" data-k="volant" tabindex="0" role="button" aria-label="La place du volant"><circle class="puce" cx="101" cy="164" r="17"/></g><g class="zone" data-k="avant" tabindex="0" role="button" aria-label="La place à l’avant"><circle class="puce" cx="139" cy="164" r="17"/></g><g class="zone" data-k="rehausseur" tabindex="0" role="button" aria-label="Le siège enfant à l’arrière"><circle class="puce" cx="139" cy="230" r="17"/></g></svg>');
+      '<g class="zone" data-k="volant" tabindex="0" role="button" aria-label="La place du volant"><circle cx="97" cy="164" r="23" fill="transparent"/><circle class="puce" cx="101" cy="164" r="17"/></g><g class="zone" data-k="avant" tabindex="0" role="button" aria-label="La place à l’avant"><circle cx="143" cy="164" r="23" fill="transparent"/><circle class="puce" cx="139" cy="164" r="17"/></g><g class="zone" data-k="rehausseur" tabindex="0" role="button" aria-label="Le siège enfant à l’arrière"><circle cx="139" cy="232" r="23" fill="transparent"/><circle class="puce" cx="139" cy="230" r="17"/></g></svg>');
     for (;;) { var el = await M.clicScene(); if (el.dataset.k === 'rehausseur') break; await M.erreur(el.dataset.k === 'volant' ? 'C’est la place du conducteur, avec le volant. Les enfants ne conduisent pas !' : 'Devant, c’est pour les grands. Jusqu’à 10 ans, on s’assoit à l’arrière, dans son siège.'); }
     M.sons.oui();
     M.dire('Attache la ceinture : tire la boucle jusqu’au carré rouge. Clic !');
@@ -127,15 +127,16 @@ var QUATRE = [
       svg.addEventListener('pointerdown', function (e) { var p = lieu(e); if (fini) return; if (Math.hypot(p.x - pos.x, p.y - pos.y) < 60) { tient = true; try { svg.setPointerCapture(e.pointerId); } catch (x) { /* rien */ } } else if (Math.hypot(p.x - 223, p.y - 237) < 40) clic(); });
       svg.addEventListener('pointermove', function (e) { if (!tient || fini) return; var p = lieu(e); pos.x = Math.max(60, Math.min(250, p.x)); pos.y = Math.max(40, Math.min(270, p.y)); poser(); if (Math.hypot(pos.x - 223, pos.y - 237) < 26) clic(); });
       svg.addEventListener('pointerup', function () { tient = false; if (!fini && Math.hypot(pos.x - 223, pos.y - 237) < 44) clic(); });
+      svg.addEventListener('pointercancel', function () { tient = false; });
       M.suivre(function () { return fini; }, true).catch(rej);
     });
     M.dire('Clic ! La ceinture est attachée. On peut rouler.'); await M.attendre(2.4);
     M.dire('On est arrivés. De quel côté descend Noa ? Touche la bonne porte.');
     M.scene('<svg class="schema" viewBox="0 0 420 300" style="max-height:52vh;width:auto" aria-label="La voiture garée le long du trottoir"><rect width="420" height="300" fill="#727a8b"/><rect x="280" width="140" height="300" fill="#ece2cd"/><rect x="276" width="6" height="300" fill="#b9ad93"/><path d="M130 0v300" stroke="#f6f2e6" stroke-width="4" stroke-dasharray="26 22"/>' +
       '<g transform="translate(84 -10) scale(.9)"><path d="M70 44Q70 14 120 14t50 30V300q0 22-50 22T70 300Z" fill="#e2533b"/><path d="M80 96q40-16 80 0l-6 34H86Z" fill="#bfe3f2"/><path d="M86 268h68l6 22q-40 12-80 0Z" fill="#bfe3f2"/><rect x="82" y="134" width="76" height="130" rx="10" fill="#b53c28"/></g>' +
-      '<g transform="translate(40 150)"><rect x="-22" y="-44" width="44" height="88" rx="14" fill="#3d8fd1"/><rect x="-16" y="-20" width="32" height="40" rx="8" fill="#34435e"/></g><path d="M40 86v-34M28 64l12-14 12 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<g transform="translate(40 150)"><rect x="-22" y="-44" width="44" height="88" rx="14" fill="#3d8fd1"/><rect x="-16" y="-20" width="32" height="40" rx="8" fill="#34435e"/></g><path d="M40 212v34M28 234l12 14 12-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<circle cx="330" cy="70" r="20" fill="#6dbb5f"/><rect x="326" y="84" width="8" height="14" fill="#8a5a34"/><circle cx="350" cy="250" r="20" fill="#6dbb5f"/>' +
-      '<g class="zone" data-k="route" tabindex="0" role="button" aria-label="La porte côté route"><circle class="puce" cx="132" cy="200" r="20"/></g><g class="zone" data-k="trottoir" tabindex="0" role="button" aria-label="La porte côté trottoir"><circle class="puce" cx="262" cy="200" r="20"/></g></svg>');
+      '<g class="zone" data-k="route" tabindex="0" role="button" aria-label="La porte côté route"><circle cx="132" cy="200" r="34" fill="transparent"/><circle class="puce" cx="132" cy="200" r="20"/></g><g class="zone" data-k="trottoir" tabindex="0" role="button" aria-label="La porte côté trottoir"><circle cx="262" cy="200" r="34" fill="transparent"/><circle class="puce" cx="262" cy="200" r="20"/></g></svg>');
     for (;;) { var e2 = await M.clicScene(); if (e2.dataset.k === 'trottoir') break; await M.erreur('Pas de ce côté : c’est la route, une voiture peut passer. On descend toujours du côté du trottoir.'); }
     M.sons.oui(); M.finScene();
   } },
@@ -147,11 +148,16 @@ var QUATRE = [
     for (var t = 0; t < tours.length; t++) {
       var bon = tours[t], autres = melange(ids.filter(function (k) { return k !== bon; })).slice(0, 2), trois = melange([bon].concat(autres));
       M.dire(t ? 'Et ce bruit-là ? Qui le fait ?' : 'Écoute bien. Qui fait ce bruit ? Touche le bon véhicule.');
-      var s = M.scene('<div class="pips">' + tours.map(function (_, k) { return '<i class="' + (k < t ? 'on' : k === t ? 'la' : '') + '"></i>'; }).join('') + '</div><button type="button" class="ecoute" aria-label="Réécouter le bruit">' + I.ecoute + '</button><p class="fait" style="min-height:1.3em;margin:-6px 0 10px">' + ONO[bon] + '</p><div class="rangee">' +
-        trois.map(function (k) { return '<button type="button" class="carte" data-k="' + k + '" aria-label="' + D.VEHICULES[k].nom + '">' + D.vehicule(k) + '</button>'; }).join('') + '</div>');
-      var ec = s.querySelector('.ecoute'), joue = function () { M.sons[bon](); ec.classList.add('joue'); setTimeout(function () { ec.classList.remove('joue'); }, 1800); };
+      var s = M.scene('<div class="pips">' + tours.map(function (_, k) { return '<i class="' + (k < t ? 'on' : k === t ? 'la' : '') + '"></i>'; }).join('') + '</div><button type="button" class="ecoute" aria-label="Réécouter le bruit">' + I.ecoute + '</button><p class="fait" style="min-height:1.3em;margin:-6px auto 10px">' + ONO[bon] + '</p><div class="rangee">' +
+        trois.map(function (k) { return '<button type="button" class="carte attente" data-k="' + k + '" aria-label="' + D.VEHICULES[k].nom + '">' + D.vehicule(k) + '</button>'; }).join('') + '</div>');
+      var ec = s.querySelector('.ecoute'), joue = function () { if (!ec.isConnected) return; M.sons[bon](); ec.classList.add('joue'); setTimeout(function () { ec.classList.remove('joue'); }, 1800); };
+      // on écoute d'abord : les trois images ne répondent qu'une fois le bruit parti
       ec.addEventListener('click', joue); await M.attendre(M.quatre ? 2.6 : .5); joue();
-      for (;;) { var el = await M.clicScene(); if (el.dataset.k === bon) { el.classList.add('bon'); break; } el.classList.add('non'); M.sons.doux(); (function (x) { setTimeout(function () { x.classList.remove('non'); }, 500); })(el); setTimeout(joue, 600); }
+      Array.prototype.forEach.call(s.querySelectorAll('.attente'), function (c) { c.classList.remove('attente'); });
+      for (;;) { var el = await M.clicScene(); if (el.dataset.k === bon) { el.classList.add('bon'); break; }
+        el.classList.add('non'); var faux = D.VEHICULES[el.dataset.k].nom;
+        await M.erreur('Non, ça, c’est ' + faux + '. ' + faux.charAt(0).toUpperCase() + faux.slice(1) + ' fait : ' + ONO[el.dataset.k] + ' Écoute encore le bruit.');
+        el.classList.remove('non'); el.classList.add('pris'); setTimeout(joue, M.quatre ? 2600 : 300); }
       M.sons.oui(); M.dire('Oui ! C’est ' + D.VEHICULES[bon].nom + '. ' + D.VEHICULES[bon].bruit); await M.attendre(M.quatre ? 3.4 : 1.8);
     }
     M.finScene();
@@ -170,8 +176,15 @@ var QUATRE = [
     await M.suivre(function (dt) { t += dt; b.x = 1250 + Math.sin(t * 2.4) * 22; b.h = Math.abs(Math.sin(t * 4.8)) * 12; M.noa.saut = b.x < 1238 ? 4 : 0; face(M.noa, 1, 0); return t > 3.2; });
     b.h = 0; M.noa.saut = 0; M.dire('Oh ! Le ballon roule…');
     await M.marche(b, [[1300, 1112], [1338, 1062], [1341, 1030]], 70);
-    Mo.corps.push({ x: 1342, y: 998, r: 6 });
-    await Promise.race([M.jusqua(function () { return !Mo.approche(1342, 996, 190).length; }), M.attendre(5)]);
+    // le ballon ne part sur la route que devant des voitures qui ont le temps de s'arrêter AVANT le passage :
+    // s'il faut attendre trop longtemps un creux, celles qui sont encore loin s'arrêtent (elles repartiront quand Papa sera revenu)
+    var patience = 0, retenus = [];
+    await M.suivre(function (dt) {
+      patience += dt; var l = Mo.approche(1342, 996, 300);
+      if (patience > 2.5) l.forEach(function (q) { if (q.d > 120 && !q.v.halte) { q.v.halte = true; retenus.push(q.v); } });
+      return !l.some(function (q) { return q.d < 200 && !(q.v.halte && q.v.v < 2); });
+    });
+    Mo.corps.push({ x: 1342, y: 998, r: 13 });
     await M.marche(b, [[1342, 998]], 40);
     Mo.etat.fige = true; M.sons.stop();
     M.dire('Le ballon est sur la route ! Que fait Noa ?');
@@ -181,7 +194,7 @@ var QUATRE = [
     await M.jusqua(function () { return Mo.zebraDegage(z, 130); }); z.att--; z.joueur = true;
     await M.marche(M.papa, [[1336, 1004]], 40); Mo.corps.length = 0;
     var suit = true; M.suivre(function () { b.x = M.papa.x + 8; b.y = M.papa.y + 1; b.h = 10; return !suit; }).catch(function () {});
-    await M.marche(M.papa, [[1341, 1034], [1330, 1080]], 46); z.joueur = false; suit = false; b.h = 0;
+    await M.marche(M.papa, [[1341, 1034], [1330, 1080]], 46); z.joueur = false; suit = false; b.h = 0; retenus.forEach(function (v) { v.halte = false; });
     await M.marche(M.noa, [[1300, 1100]], 60); await sauter(M, M.noa, .9);
   } },
 
@@ -338,7 +351,7 @@ var SEPT = [
     await M.suivre(function (dt) { auto.x += 78 * dt; return auto.x > 2460; });
   } },
 
-{ id: 'formes', titre: 'Formes et couleurs', img: I.formes, bravo: 'Champion des formes !', regle: 'Rond rouge : interdiction. Triangle : danger. Rond bleu : obligation. Carré bleu : indication.',
+{ id: 'formes', tol: 3, titre: 'Formes et couleurs', img: I.formes, bravo: 'Champion des formes !', regle: 'Rond rouge : interdiction. Triangle : danger. Rond bleu : obligation. Carré bleu : indication.',
   jouer: async function (M) {
     await M.cadre({ x: 560, y: 300, w: 900, h: 560 });
     var fam = ['interdiction', 'danger', 'obligation', 'indication'], lot = [];
@@ -357,7 +370,7 @@ var SEPT = [
     M.finScene();
   } },
 
-{ id: 'panneaux', titre: 'Douze panneaux', img: I.panneaux, bravo: 'Expert des panneaux !', regle: 'Je lis un panneau en deux temps : d’abord sa forme et sa couleur, ensuite son dessin.',
+{ id: 'panneaux', tol: 4, titre: 'Douze panneaux', img: I.panneaux, bravo: 'Expert des panneaux !', regle: 'Je lis un panneau en deux temps : d’abord sa forme et sa couleur, ensuite son dessin.',
   jouer: async function (M) {
     await M.cadre({ x: 560, y: 300, w: 900, h: 560 });
     var Q = [['stop', 'cedez', 'sensInterdit'], ['cedez', 'stop', 'dangerAutre'], ['sensInterdit', 'interditTous', 'stop'], ['trente', 'interditTous', 'sensUnique'], ['interditPietons', 'cheminPietons', 'dangerPassage'], ['interditVelos', 'pisteObligatoire', 'dangerVelos'],
@@ -386,7 +399,7 @@ var SEPT = [
       ['gilet', 'Gilet réfléchissant', 'Le gilet rétro-réfléchissant est obligatoire hors agglomération, la nuit ou quand on voit mal. En ville aussi, c’est une très bonne idée.'], ['tongs', 'Tongs', null, 'Ce n’est pas interdit, mais des tongs glissent des pédales. Pour bien pédaler et bien freiner, mets des chaussures fermées.']];
     var bons = OBJ.filter(function (o) { return o[2]; }).length, trouves = 0;
     M.dire('Avant de partir à vélo, que faut-il ? Touche tout ce qui sert à rouler en sécurité.');
-    var s = M.scene('<div class="tenue" style="gap:8px"><svg viewBox="0 0 200 116" style="width:min(260px,40vw)">' + D.VEHICULES.velo.d + '</svg><p class="fait" style="flex:1;min-width:220px;text-align:left">Il y a <b>' + bons + '</b> bonnes réponses à trouver… et des pièges.</p></div><div class="objets">' +
+    var s = M.scene('<div class="tenue equipe" style="gap:8px"><svg viewBox="0 0 200 116" style="width:min(260px,40vw)">' + D.VEHICULES.velo.d + '</svg><p class="fait" style="flex:1;min-width:220px;text-align:left">Il y a <b>' + bons + '</b> bonnes réponses à trouver… et des pièges.</p></div><div class="objets">' +
       melange(OBJ).map(function (o) { return '<button type="button" class="carte" data-k="' + o[0] + '">' + I['o_' + o[0]] + o[1] + '</button>'; }).join('') + '</div>');
     while (trouves < bons) {
       var el = await M.clicScene(), o = OBJ.filter(function (q) { return q[0] === el.dataset.k; })[0];
@@ -452,15 +465,15 @@ var SEPT = [
 { id: 'angles', titre: 'Les angles morts', img: I.camion, bravo: 'Bien placé !', regle: 'Autour d’un camion ou d’un bus, il y a des zones que le conducteur ne voit pas. Je reste derrière, à distance, jamais sur le côté.',
   jouer: async function (M) {
     await M.cadre({ x: 560, y: 300, w: 900, h: 560 });
-    var zones = '<g class="morts" fill="rgba(210,35,42,.42)" stroke="#d2232a" stroke-width="2" stroke-dasharray="7 5"><path d="M432 138h46v84h-46Z"/><path d="M432 222 400 300H190l40-78Z"/><path d="M232 138 180 96h130l40 42Z"/><path d="M208 142h-70v76h70Z"/></g>';
+    var zones = '<g class="morts" fill="rgba(210,35,42,.42)" stroke="#d2232a" stroke-width="2" stroke-dasharray="7 5"><path d="M432 138h46v84h-46Z"/><path d="M478 222 462 300H190l40-78Z"/><path d="M232 138 180 96h130l40 42Z"/><path d="M208 142h-70v76h70Z"/></g>';
     var camion = '<rect x="212" y="146" width="150" height="68" rx="6" fill="#f4f2ec" stroke="#c9ced8" stroke-width="3"/><rect x="366" y="150" width="62" height="60" rx="10" fill="#e2533b"/><rect x="398" y="156" width="20" height="48" rx="5" fill="#34435e"/><path d="M400 150l10-12M400 210l10 12" stroke="#23304a" stroke-width="4" stroke-linecap="round"/><circle cx="388" cy="166" r="7" fill="#f6d3b3"/>';
     function schema(avecZones, spots) {
       return '<svg class="schema" viewBox="0 0 640 360" style="max-height:44vh" aria-label="Un camion vu de dessus, arrêté sur la route"><rect width="640" height="360" fill="#ece2cd"/><rect y="86" width="640" height="190" fill="#727a8b"/><path d="M0 132h640" stroke="#f6f2e6" stroke-width="3" stroke-dasharray="22 18"/><rect y="232" width="640" height="38" fill="rgba(126,205,160,.5)"/>' + (avecZones ? zones : '') + camion +
         '<path d="M470 180h60M514 166l16 14-16 14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' + (spots || '') + '</svg>';
     }
-    function spot(k, x, y, l) { return '<g class="zone" data-k="' + k + '" tabindex="0" role="button" aria-label="Place ' + l + '"><circle class="puce" cx="' + x + '" cy="' + y + '" r="22"/><text x="' + x + '" y="' + (y + 9) + '" text-anchor="middle" font-size="26" fill="#23304a">' + l + '</text></g>'; }
+    function spot(k, x, y, l) { return '<g class="zone" data-k="' + k + '" tabindex="0" role="button" aria-label="Place ' + l + '"><circle cx="' + x + '" cy="' + y + '" r="42" fill="transparent"/><circle class="puce" cx="' + x + '" cy="' + y + '" r="24"/><text x="' + x + '" y="' + (y + 9) + '" text-anchor="middle" font-size="26" fill="#23304a">' + l + '</text></g>'; }
     M.dire('Un camion attend au feu. Noa arrive à vélo sur la bande cyclable. Où se place-t-il pour attendre ?');
-    M.scene(schema(false, spot('cote', 396, 250, 'A') + spot('devant', 456, 250, 'B') + spot('derriere', 96, 250, 'C') + spot('gauche', 260, 112, 'D')) + '<p class="fait">Le conducteur est assis très haut, à gauche de sa cabine.</p>');
+    M.scene(schema(false, spot('cote', 374, 250, 'A') + spot('devant', 462, 250, 'B') + spot('derriere', 96, 250, 'C') + spot('gauche', 260, 112, 'D')) + '<p class="fait">Le conducteur est assis très haut, à gauche de sa cabine.</p>');
     var NON = { cote: 'À droite du camion, tout près de la cabine, c’est le plus grand angle mort : le conducteur ne te voit pas du tout. S’il tourne à droite, tu es sur son chemin.', devant: 'Juste devant la cabine, le conducteur est trop haut pour te voir. Et quand il démarre, tu es devant ses roues.', gauche: 'Le long du camion, à gauche aussi, il y a une zone que les rétroviseurs ne montrent pas.' };
     for (;;) { var el = await M.clicScene(); if (el.dataset.k === 'derriere') break; await M.erreur(NON[el.dataset.k]); }
     M.sons.oui();
@@ -473,7 +486,7 @@ var SEPT = [
     M.scene('<svg class="schema" viewBox="0 0 640 300" style="max-height:38vh" aria-label="Un bus arrêté, une voiture cachée derrière lui"><rect width="640" height="300" fill="#727a8b"/><rect y="220" width="640" height="80" fill="#ece2cd"/><path d="M0 110h640" stroke="#f6f2e6" stroke-width="3" stroke-dasharray="22 18"/>' +
       '<rect x="210" y="130" width="230" height="80" rx="12" fill="#2f9e8f"/><rect x="220" y="138" width="200" height="64" rx="8" fill="#f7f5ee"/><rect x="424" y="138" width="10" height="64" rx="4" fill="#34435e"/>' +
       '<rect x="40" y="30" width="90" height="48" rx="14" fill="#e2533b"/><rect x="92" y="36" width="20" height="36" rx="6" fill="#34435e"/><path d="M150 54h44M180 42l14 12-14 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path d="M130 54 640 54 640 0 400 0Z" fill="rgba(255,226,110,.0)"/><circle cx="470" cy="248" r="13" fill="#f6d3b3"/><rect x="458" y="258" width="24" height="26" rx="10" fill="#f5b93a"/></svg><p class="fait">La voiture rouge arrive. Derrière le bus, Noa ne peut pas la voir.</p>');
+      '<path d="M130 54 640 54 640 0 400 0Z" fill="rgba(255,226,110,.0)"/><circle cx="470" cy="248" r="13" fill="#f6d3b3"/><rect x="458" y="258" width="24" height="26" rx="10" fill="#f5b93a"/></svg><p class="fait">La voiture rouge arrive. Le bus la cache : de là où il est, Noa ne peut pas la voir.</p>');
     await M.choix([{ texte: 'Il traverse devant le bus', classe: 'sansImage', non: 'Devant le bus, tu es dans l’angle mort du chauffeur, et le bus te cache les voitures qui le doublent.' }, { texte: 'Il traverse juste derrière le bus', classe: 'sansImage', non: 'Derrière le bus, tu ne vois pas les voitures qui arrivent, et elles ne te voient pas.' }, { texte: 'Il attend que le bus soit parti', classe: 'sansImage', ok: true }]);
     M.finScene();
   } },
@@ -508,7 +521,7 @@ var SEPT = [
     M.finScene(); Mo.etat.nuitCible = 0; await M.attendre(1.2);
   } },
 
-{ id: 'urgence', titre: 'En cas d’accident', img: I.telephone, bravo: 'Tu sais donner l’alerte !', regle: 'Protéger, alerter, secourir. Le 15 pour le SAMU, le 18 pour les pompiers, le 112 partout en Europe.',
+{ id: 'urgence', tol: 3, titre: 'En cas d’accident', img: I.telephone, bravo: 'Tu sais donner l’alerte !', regle: 'Protéger, alerter, secourir. Le 15 pour le SAMU, le 18 pour les pompiers, le 112 partout en Europe.',
   jouer: async function (M) {
     await M.cadre({ x: 560, y: 300, w: 900, h: 560 });
     var ET = [['p', 'Je me mets à l’abri, loin des voitures, et je ne cours pas sur la route.', 'D’abord, protéger : toi le premier. On ne peut aider personne si on se met en danger.'], ['a', 'Je préviens un adulte, ou j’appelle les secours.', 'Ensuite, alerter : un adulte tout près, ou les secours au téléphone.'], ['s', 'Je reste près du blessé, je lui parle, sans le déplacer.', 'Enfin, secourir : rester là, parler, rassurer. On ne déplace pas un blessé.']];
