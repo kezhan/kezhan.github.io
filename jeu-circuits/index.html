@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’atelier des guirlandes</title>
+<meta name="description" content="Un jeu pour découvrir les circuits électriques à 4 et 7 ans : pose des fils, des piles, des ampoules et des interrupteurs, et regarde le courant illuminer le jardin.">
+<meta name="theme-color" content="#101a44">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<svg id="decor" viewBox="0 0 1200 800" preserveAspectRatio="xMinYMax slice" aria-hidden="true"></svg>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir à l’accueil du jeu" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<div id="guirlande" role="group" aria-label="Les dix défis"></div>
+
+<main>
+  <section id="accueil">
+    <div class="enseigne">
+      <svg class="fil-titre" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <p class="sur">Le soir tombe sur le jardin…</p>
+      <h1>L’atelier <span>des guirlandes</span></h1>
+      <p class="histoire">Pose des fils, des piles et des ampoules. Fais passer le courant pour illuminer le jardin !</p>
+    </div>
+    <div class="ages">
+      <button type="button" class="age" data-age="4">
+        <svg viewBox="0 0 200 100" aria-hidden="true" data-dessin="petit"></svg>
+        <b>4 ans</b><span class="quoi">Relie la pile à l’ampoule</span>
+      </button>
+      <button type="button" class="age" data-age="7">
+        <svg viewBox="-50 0 300 100" aria-hidden="true" data-dessin="grand"></svg>
+        <b>7 ans</b><span class="quoi">Interrupteurs, conducteurs, série et dérivation</span>
+      </button>
+    </div>
+    <button type="button" id="libre">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-9.5 9.5H4.5v-6L14 4zM12 6l6 6" fill="none"/></svg>
+      Atelier libre
+    </button>
+  </section>
+
+  <section id="jeu" hidden>
+    <header id="fiche">
+      <span id="num"></span>
+      <div class="txt" aria-live="polite">
+        <p id="titre"></p>
+        <p id="consigne"></p>
+      </div>
+      <div class="outils">
+        <button type="button" id="redire" aria-label="Écouter la consigne">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+        </button>
+        <button type="button" id="coup-de-pouce" aria-label="Montrer une aide">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none"/></svg>
+        </button>
+        <button type="button" id="refaire" aria-label="Recommencer ce défi">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.3-5.2M4 4v4.5h4.5" fill="none"/></svg>
+        </button>
+      </div>
+    </header>
+    <div id="zone"><svg id="plateau" role="application" aria-label="Le plan de travail : touche une pièce pour la tourner"></svg></div>
+    <div id="bas">
+      <div id="tiroir" aria-label="Le tiroir des pièces"></div>
+      <div id="objectif" aria-hidden="true"></div>
+      <div id="bandeau" role="status" hidden></div>
+    </div>
+  </section>
+
+  <section id="prise" class="voile" hidden>
+    <div class="carte">
+      <svg viewBox="0 0 300 150" aria-hidden="true" id="dessin-prise"></svg>
+      <h2>Avant de commencer</h2>
+      <p>Ici, on joue avec des <b>piles</b> : c’est sans danger.</p>
+      <p>Les <b>prises de la maison</b>, elles, sont très dangereuses : on n’y touche jamais et on n’y met rien !</p>
+      <button type="button" id="compris">D’accord !</button>
+    </div>
+  </section>
+
+  <section id="final" class="voile" hidden>
+    <div class="carte">
+      <p class="sur">Tous les défis sont réussis !</p>
+      <h2>Le jardin brille de mille feux</h2>
+      <p class="histoire" id="mot-fin"></p>
+      <a id="paquet" hidden>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="12" width="32" height="28" rx="5" fill="#ff7f6e"/><rect x="8" y="12" width="32" height="9" rx="4" fill="#ffd24d"/><path d="M24 12v28" stroke="#fff4dc" stroke-width="4"/><path d="M24 12c-8-9-14 0-6 0zM24 12c8-9 14 0 6 0z" fill="#fff4dc"/></svg>
+        <span>Tu as gagné un paquet de <b>Cartes des sciences</b> ! Ouvre-le</span>
+      </a>
+      <div class="choix">
+        <button type="button" id="rejouer">Rejouer</button>
+        <button type="button" id="vers-libre">Atelier libre</button>
+        <button type="button" id="changer">Changer d’âge</button>
+        <a href="../jeux/">Retour aux jeux</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<canvas id="etincelles" aria-hidden="true"></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="sim.js"></script>
+<script src="defis.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
