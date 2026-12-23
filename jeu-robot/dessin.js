@@ -194,7 +194,7 @@
         c.beginPath(); c.moveTo(cx + dx + w * 0.05, cy + dy - h * 0.5); c.lineTo(cx + dx + w * 0.36, cy + dy - h * 0.78); c.lineTo(cx + dx + w * 0.5, cy + dy - h * 0.1); c.lineTo(cx + dx + w * 0.2, cy + dy + h * 0.12); c.closePath();
         c.fillStyle = 'rgba(43,37,64,.28)'; c.fill();
       }
-      bloc(-u * 0.1 + v * u * 0.04, th * 0.02, u * 0.46, u * (0.4 + v * 0.1), false);
+      bloc(-u * 0.1, th * 0.02, u * 0.44, u * (0.37 + v * 0.08), false);
       bloc(u * 0.15, th * 0.16, u * 0.3, u * 0.22, true);
     }
     function cristal(k, t) {
@@ -203,6 +203,7 @@
         var age = (maintenant - pris[k]) / 420; if (age >= 1) return;
         var rp = iso(r.x, r.y); cx += (rp[0] - cx) * age; cy += (rp[1] - cy) * age; dy -= age * u * 0.6; a = 1 - age * age;
       }
+      if (!pris[k] && window.Robot && window.Robot.recouvre('cristal', q.x, q.y, 'robot', r.x + r.px, r.y + r.py)) a = 0.4;   // Boulon passe derrière : on le voit à travers
       c.globalAlpha = a * 0.3; c.fillStyle = 'rgba(60,20,50,1)'; ovale(c, p[0], p[1] + th * 0.05, u * 0.16, th * 0.14); c.fill();
       c.globalAlpha = a;
       var y = cy - u * 0.36 + dy, w = u * 0.17, h = u * 0.27;
@@ -227,7 +228,7 @@
       c.strokeStyle = '#ffd84a'; c.lineWidth = Math.max(2, u * 0.03); c.setLineDash([u * 0.08, u * 0.06]); c.lineDashOffset = calme ? 0 : -t * u * 0.12;
       ovale(c, cx, cy, u * 0.33, th * 0.33); c.stroke(); c.setLineDash([]);
       var by = cy - th * 0.12, saut = fete && !calme ? Math.abs(Math.sin((maintenant - fete) / 260)) * u * 0.05 : 0;
-      c.save(); c.translate(cx, by - saut);
+      c.save(); c.translate(cx, by - saut); c.scale(0.88, 0.88);
       c.lineWidth = Math.max(1.5, u * 0.022); c.strokeStyle = ENCRE; c.lineJoin = 'round';
       // les ailerons
       c.fillStyle = '#ff6b5a';
@@ -276,6 +277,12 @@
       ovale(c, p[0], p[1], tw * 0.4 * pouls, th * 0.4 * pouls); c.stroke(); c.globalAlpha = 1;
     }
 
+    // Un rocher ou la fusée qui passerait devant Boulon ou devant un cristal devient translucide : on voit toujours à travers.
+    function voile(type, x, y, f) {
+      var G = window.Robot, gene = !!G && !fete && (G.recouvre(type, x, y, 'robot', r.x + r.px, r.y + r.py) ||
+        m.cristaux.some(function (q, k) { return !pris[k] && G.recouvre(type, x, y, 'cristal', q.x, q.y); }));
+      if (gene) { c.save(); c.globalAlpha = 0.34; f(); c.restore(); } else f();
+    }
     function image() {
       var now = performance.now(), dt = Math.min(0.05, (now - maintenant) / 1000), t = (now - t0) / 1000, i;
       maintenant = now;
@@ -304,9 +311,9 @@
         }
         // les objets, du fond vers l'avant
         var objets = [];
-        for (var y = 0; y < m.h; y++) for (var x = 0; x < m.l; x++) if (m.cases[y][x] === '#') objets.push({ z: x + y, f: rocher.bind(null, x, y) });
+        for (var y = 0; y < m.h; y++) for (var x = 0; x < m.l; x++) if (m.cases[y][x] === '#') objets.push({ z: x + y, f: voile.bind(null, 'rocher', x, y, rocher.bind(null, x, y)) });
         m.cristaux.forEach(function (q, k) { objets.push({ z: q.x + q.y + (pris[k] ? 0.6 : 0), f: cristal.bind(null, k, t) }); });
-        if (m.base) objets.push({ z: m.base.x + m.base.y - 0.05, f: fusee.bind(null, t) });
+        if (m.base) objets.push({ z: m.base.x + m.base.y - 0.05, f: voile.bind(null, 'fusee', m.base.x, m.base.y, fusee.bind(null, t)) });
         objets.push({ z: r.x + r.px + r.y + r.py + 0.05, f: boulon.bind(null, t) });
         objets.sort(function (a, b) { return a.z - b.z; }).forEach(function (o) { o.f(); });
         if (tamise) { c.fillStyle = 'rgba(21,18,58,' + tamise + ')'; c.fillRect(0, 0, L, H); }
