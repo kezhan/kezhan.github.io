@@ -36,7 +36,7 @@ export const NOMS_FLEUVES = {
 
 export const ANIMAUX = [
   {id: 'manchot', nom: 'le manchot', lat: -72.5, lon: 14},
-  {id: 'ours', nom: 'l’ours blanc', lat: 79.5, lon: 8},
+  {id: 'ours', nom: 'l’ours blanc', lat: 77, lon: 8},
   {id: 'lion', nom: 'le lion', lat: -3, lon: 35},
   {id: 'kangourou', nom: 'le kangourou', lat: -24, lon: 134}
 ];
@@ -110,7 +110,7 @@ const M4 = [
     dit: 'Trouve la France. Regarde bien : elle brille !',
     aide: 'La France est là : elle brille. Touche-la !',
     bravo: 'Bravo ! C’est la France. Sa capitale s’appelle Paris.'}]},
-  {id: 'nuit', nom: 'Le jour et la nuit', picto: 'nuit', etapes: [{
+  {id: 'nuit', nom: 'Le jour et la nuit', picto: 'nuit', nuit: true, etapes: [{
     type: 'touche', cible: {g: 'nuit'}, vue: null,
     texte: 'Où fait-il nuit ?',
     dit: 'Où fait-il nuit ? Touche le côté tout sombre.',
@@ -254,13 +254,13 @@ const M7 = [
       {t: 'Un endroit où il ne pleut presque jamais', ok: true}],
       'Oui ! Un désert est un endroit où il ne pleut presque jamais. Il peut être brûlant comme le Sahara, ou glacé comme l’Antarctique, le plus grand désert du monde.',
       {vue: [23, 10]})]},
-  {id: 'journuit', nom: 'Le jour et la nuit', picto: 'nuit', etapes: [
+  {id: 'journuit', nom: 'Le jour et la nuit', picto: 'nuit', nuit: true, etapes: [
     touche('Touche un endroit où il fait nuit en ce moment.', {g: 'nuit'}, null, null,
       'Le Soleil est à droite. Le côté de la Terre qu’il n’éclaire pas est sombre : c’est là qu’il fait nuit.',
       'Oui ! Le Soleil n’éclaire qu’une moitié de la Terre à la fois : là, c’est le jour. Dans l’autre moitié, c’est la nuit.',
       {sinon: () => 'Ici, il fait jour. '}),
-    {type: 'tourne', lieu: [46.5, 2.5], nuit: true, texte: 'Fais tourner la Terre pour que la nuit tombe sur la France.', montre: {pays: ['france']}, vue: [35, 2.5],
-     aide: 'Fais glisser le globe sur le côté : quand la France passe du côté sombre, il y fait nuit.',
+    {type: 'tourne', lieu: [46.5, 2.5], nuit: true, texte: 'Fais tourner la Terre pour que la nuit tombe sur la France.', montre: {pays: ['france']}, vue: [35, -42],
+     aide: 'Fais glisser le globe vers la gauche : quand la France passe du côté sombre, il y fait nuit.',
      bravo: 'La nuit tombe sur la France ! Personne n’a éteint le Soleil : c’est la Terre qui a tourné.'},
     quiz('Pourquoi le jour et la nuit se suivent-ils ?', [
       {t: 'Parce que le Soleil s’éteint', aide: 'Le Soleil brille tout le temps ! Il éclaire toujours un côté de la Terre, jamais les deux.'},

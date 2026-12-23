@@ -243,6 +243,7 @@ function lancerMission(i) {
   const saisons = !!mission.saisons;
   $('saisons').hidden = !saisons; document.body.toggleAttribute('data-saisons', saisons);
   choisirSaison(saisons ? 'juin' : 'equinoxe');
+  monde.soleil(!!mission.nuit);
   majCompte(false);
   sons.nouvelle();
   lancerEtape();
@@ -269,6 +270,7 @@ function lancerEtape() {
     if (etape.type !== 'touche' && etape.vue) monde.voir(etape.vue[0], etape.vue[1], 1.2, etape.vue[2] || 1);
     else if (etape.depart) monde.voir(etape.depart[0], etape.depart[1], 1.6, etape.depart[2] || 1);      // on approche les petits du bon coin du globe
     else if (age === 4 && Math.abs(monde.vue.lat) > 30) monde.voir(12, monde.vue.lon, 1.2, 1);            // on repart d'un globe droit, sans montrer la réponse
+    else if (age === 7 && etape.type === 'touche' && monde.vue.rayonBase < 210) { if (Math.abs(monde.vue.zoom - 1.3) > 0.01) monde.voir(monde.vue.lat, monde.vue.lon, 0.8, 1.3); }   // petit écran : le globe un peu plus gros, les fleuves et les pays aussi
     else if (monde.vue.zoom > 1.01) monde.voir(monde.vue.lat, monde.vue.lon, 0.8, 1);
     dire(etape.dit || etape.texte);
   }
@@ -464,14 +466,14 @@ function demarrer(a) {
 }
 function passerLibre() {
   jeton++; libre = true; etape = null; mission = null; bloque = false;
-  monde.anneau(null); monde.toutEteindre(); $('saisons').hidden = true; document.body.removeAttribute('data-saisons'); choisirSaison('equinoxe');
+  monde.anneau(null); monde.toutEteindre(); monde.soleil(false); $('saisons').hidden = true; document.body.removeAttribute('data-saisons'); choisirSaison('equinoxe');
   monde.poserAnimaux(age === 4 ? ANIMAUX : null, 0.25);
   const t = 'Touche le globe : je te dis où tu es !';
   $('mNum').textContent = 'Exploration libre'; ecrire('mTexte', t); $('mPas').textContent = '';
   poserPicto($('mPicto'), $('mPhoto'), 'libre'); aRedire = t;
 }
 function finir() {
-  toutArreter(); etape = null;
+  toutArreter(); etape = null; monde.soleil(false);
   ecrire('fTexte', age === 4
     ? 'Tu as trouvé la terre, la mer, le chaud, le froid, les animaux, la France et la nuit. Ton passeport est plein de tampons !'
     : 'Tu connais maintenant les continents, les océans, l’équateur et les pôles, des pays et leurs capitales, et tu sais pourquoi il y a le jour, la nuit et les saisons.');
@@ -573,7 +575,7 @@ function brancher() {
       attendre(1900).then(() => { if (ecran === 'jeu' && etape && etape.type === 'saison' && j === jeton) { sons.bravo(); bulle(etape.bravo, {bravo: true, suite: etapeSuivante}); } });
     }
   }));
-  $('maison').onclick = () => { toutArreter(); etape = null; mission = null; monde.anneau(null); monde.toutEteindre(); oterEtiquettes(); monde.oterEpingles(); choisirSaison('equinoxe'); monde.voir(18, monde.vue.lon, 0.8, 1); montrer('accueil'); };
+  $('maison').onclick = () => { toutArreter(); etape = null; mission = null; monde.anneau(null); monde.toutEteindre(); monde.soleil(false); oterEtiquettes(); monde.oterEpingles(); choisirSaison('equinoxe'); monde.voir(18, monde.vue.lon, 0.8, 1); montrer('accueil'); };
   $('rejouer').onclick = () => { montrer('jeu'); lancerMission(0); };
   $('changer').onclick = () => { toutArreter(); montrer('accueil'); };
   $('explorer').onclick = () => { montrer('jeu'); oterEtiquettes(); monde.oterEpingles(); passerLibre(); };

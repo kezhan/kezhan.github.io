@@ -10,7 +10,7 @@ import { PAYS, FLEUVES } from './terre.js';
 
 const RAD = Math.PI / 180;
 export const HAUT = 0.04;            // hauteur du plus haut relief, en rayons de Terre (très exagérée, pour qu'on la voie)
-const AZIMUT = 66 * RAD;             // le Soleil est à droite de la caméra : la nuit se voit sur le bord gauche
+const AZIMUT = 66;                   // en degrés : le Soleil est à droite de la caméra, la nuit se voit sur le bord gauche
 const INCLINAISON = 23.4;            // l'axe de la Terre est penché de 23,4 degrés
 
 /** Du couple latitude/longitude (en degrés) vers un point de la sphère. */
@@ -281,7 +281,7 @@ export function creerMonde(toile, opt = {}) {
 
   /* -- la vue -- */
   const vue = {leve: 0, leveCible: 0, lat: 18, lon: 8, zoom: 1, vLat: 0, vLon: 0, anim: null, rayonPx: 200, cx: 0, cy: 0, dist: 6, balade: false, tenu: false};
-  let largeur = 1, hauteur = 1, temps = 0, declinaison = 0, declCible = 0;
+  let largeur = 1, hauteur = 1, temps = 0, declinaison = 0, declCible = 0, azimut = AZIMUT, azCible = AZIMUT;
 
   function taille() {
     largeur = toile.clientWidth || innerWidth; hauteur = toile.clientHeight || innerHeight;
@@ -289,8 +289,8 @@ export function creerMonde(toile, opt = {}) {
     camera.aspect = largeur / hauteur;
     const portrait = hauteur > largeur * 1.15;
     // le globe occupe ce que l'écran laisse libre sous la carte de mission
-    const base = portrait ? Math.min(largeur * 0.445, hauteur * 0.27) : Math.min(hauteur * 0.345, largeur * 0.3);
-    vue.rayonBase = base; vue.decalY = portrait ? hauteur * 0.03 : hauteur * 0.045;
+    const base = portrait ? Math.min(largeur * 0.445, hauteur * 0.27) : Math.min(hauteur * 0.33, largeur * 0.3);
+    vue.rayonBase = base; vue.decalY = portrait ? hauteur * 0.03 : hauteur * 0.065;     // assez bas pour que l'ours du pôle Nord ne passe pas sous la carte
     cadrer();
   }
   function cadrer() {
@@ -310,7 +310,7 @@ export function creerMonde(toile, opt = {}) {
     terre.rotation.y = -Math.PI / 2 - vue.lon * RAD;
     axe.updateMatrixWorld(true);
     const d = declinaison * RAD;
-    soleilAxe.set(Math.cos(d) * Math.sin(AZIMUT), Math.sin(d), Math.cos(d) * Math.cos(AZIMUT));
+    soleilAxe.set(Math.cos(d) * Math.sin(azimut * RAD), Math.sin(d), Math.cos(d) * Math.cos(azimut * RAD));
     soleilMonde.copy(soleilAxe).applyAxisAngle(X, axe.rotation.x);
     soleilLocal.copy(soleilAxe).applyAxisAngle(Y, -terre.rotation.y);
     oeilLocal.copy(camera.position); terre.worldToLocal(oeilLocal);
@@ -643,6 +643,7 @@ export function creerMonde(toile, opt = {}) {
     }
     if (vue.leve !== vue.leveCible) { const p = dt * (calme ? 100 : 2.5); vue.leve = Math.abs(vue.leveCible - vue.leve) <= p ? vue.leveCible : vue.leve + Math.sign(vue.leveCible - vue.leve) * p; cadrer(); }
     if (declinaison !== declCible) { const p = Math.sign(declCible - declinaison) * dt * (calme ? 1000 : 26); declinaison = Math.abs(declCible - declinaison) <= Math.abs(p) ? declCible : declinaison + p; }
+    if (azimut !== azCible) { const p = dt * (calme ? 1000 : 30); azimut = Math.abs(azCible - azimut) <= p ? azCible : azimut + Math.sign(azCible - azimut) * p; }
     if (nuages && !calme) nuages.rotation.y += dt * 0.006;
     poserVue();
     majAvion(dt); majBateaux(dt); majAnimaux(dt);
@@ -655,7 +656,7 @@ export function creerMonde(toile, opt = {}) {
   function rendre(force) {
     if (calme && !force) {
       let anim = 0; for (const g of epingles) anim += g.userData.t; for (const a of animaux) anim += a.saut;
-      const sig = [vue.lat, vue.lon, vue.zoom, vue.leve, declinaison, vol.t, terre.children.length, scene.children.length, anneauAide.visible, anneauAide.position.x, anneauAide.position.y, anim, largeur, hauteur, ratio, uTerre.uSimple.value, version].join();
+      const sig = [vue.lat, vue.lon, vue.zoom, vue.leve, declinaison, azimut, vol.t, terre.children.length, scene.children.length, anneauAide.visible, anneauAide.position.x, anneauAide.position.y, anim, largeur, hauteur, ratio, uTerre.uSimple.value, version].join();
       if (sig === derniereImage) return;
       derniereImage = sig;
     }
@@ -680,6 +681,8 @@ export function creerMonde(toile, opt = {}) {
   return {charger, maj, rendre, taille, mesure, voir, glisser, lacher, zoomer, viser, lieu, ecran, ensoleille, pointDuCote, altitude,
           contour, fleuves, equateur, eteindre, toutEteindre, anneau, epingle, oterEpingles, voler, poserAvion, poserAnimaux, sauter, portrait, photo,
           saison(nom) { declCible = nom === 'juin' ? INCLINAISON : nom === 'decembre' ? -INCLINAISON : 0; },
+          /** Le Soleil se met tout à fait sur le côté : une moitié du globe est dans la nuit (missions du jour et de la nuit). */
+          soleil(derriere) { azCible = derriere ? 88 : AZIMUT; },
           nuages(op) { uNuages.uOpacite.value = op; },
           lever(oui) { vue.leveCible = oui ? 1 : 0; },
           get vue() { return vue; }, get ips() { return ips; }, get ratio() { return ratio; }, get simple() { return uTerre.uSimple.value; },
