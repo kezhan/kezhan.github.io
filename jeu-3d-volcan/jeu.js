@@ -259,12 +259,13 @@ function maintien(b, chaque) {
   const lache = () => { tenu = false; b.classList.remove('tenu'); };
   b.addEventListener('pointerdown', e => { tenu = true; b.classList.add('tenu'); try { b.setPointerCapture(e.pointerId); } catch (x) {} });
   b.addEventListener('pointerup', lache); b.addEventListener('pointercancel', lache);
-  b.addEventListener('click', e => { if (e.detail === 0) k = Math.min(1, k + .17); });      // au clavier : chaque appui pousse un peu
+  let clavier = 0;                                             // au clavier : chaque appui pousse un peu, et rien ne redescend entre deux appuis
+  b.addEventListener('click', e => { if (e.detail === 0) { k = Math.min(1, k + .2); clavier = Date.now(); } });
   b.addEventListener('contextmenu', e => e.preventDefault());
   return new Promise(ok => {
     const h = setInterval(() => {
       if (!b.isConnected) return clearInterval(h);
-      k = Math.max(0, Math.min(1, k + (tenu ? .016 : -.005)));
+      k = Math.max(0, Math.min(1, k + (tenu ? .016 : Date.now() - clavier < 2500 ? 0 : -.005)));
       j.style.width = (k * 100) + '%'; chaque(k, tenu);
       if (k >= 1) { clearInterval(h); ok(); }
     }, 40);

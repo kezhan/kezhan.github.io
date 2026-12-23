@@ -347,7 +347,7 @@ function monteRoches(g) {
   const table = new THREE.Mesh(new THREE.BoxGeometry(60, .6, 40), new THREE.MeshStandardMaterial({ map: planches, roughness: .72 })); table.position.set(0, -.3, 12.5); table.receiveShadow = true; G.roches.add(table);
   const mur = new THREE.Mesh(new THREE.PlaneGeometry(90, 40), new THREE.MeshBasicMaterial({ color: 0xe9f2f4 })); mur.position.set(0, 12, -7.5); G.roches.add(mur);
   const L = 7, H = 2.7, P = 2.2, Z = -1.3, NIV = 2;
-  const eau = new THREE.Mesh(new THREE.BoxGeometry(L - .1, NIV, P - .1), new THREE.MeshStandardMaterial({ color: 0x2f9be0, transparent: true, opacity: .5, roughness: .1, depthWrite: false }));
+  const eau = new THREE.Mesh(new THREE.BoxGeometry(L - .1, NIV, P - .1), new THREE.MeshStandardMaterial({ color: 0x4fb4ee, transparent: true, opacity: .3, roughness: .1, depthWrite: false }));
   eau.position.set(0, NIV / 2 + .03, Z); eau.renderOrder = 3; G.roches.add(eau);
   const bac = new THREE.Mesh(new THREE.BoxGeometry(L, H, P), new THREE.MeshStandardMaterial({ color: 0xe8f6ff, transparent: true, opacity: .14, roughness: .05, depthWrite: false, side: THREE.DoubleSide }));
   bac.position.set(0, H / 2, Z); bac.renderOrder = 4; G.roches.add(bac);
