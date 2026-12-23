@@ -35,7 +35,7 @@ export const ANIMAUX = [
     signe: 'L’éléphant est tout gris, avec une trompe et de grandes oreilles.',
     fait: 'C’est le plus gros animal qui marche sur la terre. Il agite ses grandes oreilles pour se rafraîchir.',
     menace: 'Menacé : des braconniers le tuent pour l’ivoire de ses défenses, et il manque de place pour vivre.', cri: 'barrit', verbe: 'L’éléphant barrit.' },
-  { id: 'elephanteau', modele: 'elephanteau', bebe: 'elephant', nom: 'éléphanteau', le: 'l’éléphanteau', du: 'de l’éléphanteau', un: 'un éléphanteau', milieu: 0, dr: 12.3, s: 9.2, ech: 1.05, tour: [1.7, 1.1], vit: .7, pas: 1.0,
+  { id: 'elephanteau', modele: 'elephanteau', bebe: 'elephant', nom: 'éléphanteau', le: 'l’éléphanteau', du: 'de l’éléphanteau', un: 'un éléphanteau', milieu: 0, dr: 12.3, s: 8.5, ech: 1.05, tour: [1.7, 1.1], vit: .7, pas: 1.0,
     signe: 'L’éléphanteau est le bébé de l’éléphant : il est tout petit à côté de sa maman.', cri: 'barrit', verbe: 'L’éléphanteau barrit, tout doucement.' },
 
   { id: 'jaguar', nom: 'jaguar', le: 'le jaguar', du: 'du jaguar', un: 'un jaguar', milieu: 1, dr: 10.4, s: 1.3, ech: 1.75, tour: [2.8, 1.4], vit: .8, pas: .9,
