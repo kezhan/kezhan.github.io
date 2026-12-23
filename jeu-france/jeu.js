@@ -9,8 +9,18 @@
   var NS = 'http://www.w3.org/2000/svg';
 
   // ---------- mémoire ----------
+  // Ce qu'on relit est recopié champ par champ : une sauvegarde abîmée (mauvais JSON, mauvais types) ne casse rien,
+  // on ne garde que les étapes qui existent vraiment.
   var CLE = 'france-progres', mem = { son: true, 4: {}, 7: {}, paquets: {} };
-  try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && lu[4] && lu[7]) { mem = lu; mem.paquets = mem.paquets || {}; } } catch (e) { /* pas de mémoire : on joue quand même */ }
+  function objet(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
+  try {
+    var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
+    if (objet(lu)) {
+      mem.son = lu.son !== false;
+      ['4', '7'].forEach(function (age) { if (objet(lu[age])) M[age].forEach(function (m) { if (lu[age][m.id]) mem[age][m.id] = 1; }); });
+      if (objet(lu.paquets)) mem.paquets = lu.paquets;
+    }
+  } catch (e) { /* pas de mémoire : on joue quand même */ }
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
 
   // ---------- sons (WebAudio) ----------
