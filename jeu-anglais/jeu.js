@@ -56,17 +56,26 @@
   };
 
   // ---------- voix : l'anglais avec une voix anglaise, les consignes en français ----------
-  var synth = window.speechSynthesis || null, voixEn = null, voixFr = null, nbVoix = 0;
+  var synth = null, voixEn = null, voixFr = null, nbVoix = 0, voixSures = false;
+  try { synth = (window.speechSynthesis && window.SpeechSynthesisUtterance) ? window.speechSynthesis : null; } catch (e) { }
+  function codeLangue(l) { return String(l || '').replace(/_/g, '-'); }          // certains Android écrivent « en_GB »
   function choisirVoix() {
     var v = []; try { v = (synth && synth.getVoices()) || []; } catch (e) { }
-    function trouve(regs) { var i, j; for (i = 0; i < regs.length; i++) for (j = 0; j < v.length; j++) if (regs[i].test(String(v[j].lang).replace('_', '-'))) return v[j]; return null; }
+    function trouve(regs) { var i, j; for (i = 0; i < regs.length; i++) for (j = 0; j < v.length; j++) if (regs[i].test(codeLangue(v[j].lang))) return v[j]; return null; }
     nbVoix = v.length; voixEn = trouve([/^en-GB/i, /^en-US/i, /^en/i]); voixFr = trouve([/^fr-FR/i, /^fr/i]);
+    if (nbVoix) voixSures = true;
     majVoix();
   }
   function audible() { return etat.son && !!voixEn; }       // l'enfant entend-il vraiment l'anglais ? sinon on écrit le mot et sa prononciation
   function majVoix() {
     document.body.classList.toggle('sans-voix', !audible());
-    $('voix').textContent = voixEn ? 'Rien ne quitte cet appareil : les progrès restent ici.' : 'Pas de voix anglaise sur cet appareil : chaque mot s’affiche avec sa prononciation, pour qu’un grand le lise.';
+    var ecrit = 'chaque mot s’affiche avec sa prononciation, pour qu’un grand le lise.';
+    $('voix').textContent = !etat.son ? 'Le son est coupé\u00a0: ' + ecrit
+      : voixEn && voixFr ? 'Rien ne quitte cet appareil\u00a0: les progrès restent ici.'
+      : voixEn ? 'Pas de voix française sur cet appareil\u00a0: Kiko dit les mots anglais, et un grand lit les consignes.'
+      : !voixSures ? 'Rien ne quitte cet appareil\u00a0: les progrès restent ici.'          // les voix arrivent parfois un instant après la page
+      : nbVoix ? 'Pas de voix anglaise sur cet appareil\u00a0: ' + ecrit : 'Pas de voix sur cet appareil\u00a0: ' + ecrit;
+    $('voix').classList.toggle('alerte', !etat.son || (voixSures && !(voixEn && voixFr)));
   }
   function EN(t) { return { t: t, l: 'en' }; }
   function FR(t) { return { t: t, l: 'fr' }; }
@@ -79,7 +88,7 @@
         var en = q.l === 'en', voix = en ? voixEn : voixFr;
         if (!voix && nbVoix > 0) return;                    // des voix, mais pas la bonne langue : mieux vaut le silence qu'un accent faux
         var u = new SpeechSynthesisUtterance(q.t);
-        u.lang = voix ? voix.lang : (en ? 'en-GB' : 'fr-FR'); if (voix) u.voice = voix; u.rate = en ? 0.8 : 0.95; u.pitch = 1.1;
+        u.lang = voix ? codeLangue(voix.lang) : (en ? 'en-GB' : 'fr-FR'); if (voix) u.voice = voix; u.rate = en ? 0.8 : 0.95; u.pitch = 1.1;
         synth.speak(u);
       });
       var k = $('kiko'); k.classList.add('parle'); clearTimeout(dis.t); dis.t = setTimeout(function () { k.classList.remove('parle'); }, 1300);
@@ -587,6 +596,7 @@
   if (window.ResizeObserver) new ResizeObserver(function () { if (document.body.dataset.ecran === 'jeu') ajuste(); }).observe(zone);   // la bulle grandit quand l'aide s'affiche : les cartes se resserrent
   window.addEventListener('pagehide', function () { if (synth) try { synth.cancel(); } catch (e) { } });
   if (synth) { choisirVoix(); try { if (synth.addEventListener) synth.addEventListener('voiceschanged', choisirVoix); else synth.onvoiceschanged = choisirVoix; } catch (e) { } }
+  setTimeout(function () { voixSures = true; majVoix(); }, synth ? 1500 : 0);          // toujours aucune voix : on le dit
   window.VoyageBallon = { tour: function () { return S && S.tours[S.k]; }, etat: function () { return etat; } };
   majSon(); accueil();
 })();
