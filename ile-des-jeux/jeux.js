@@ -107,6 +107,8 @@ window.ILE_DES_JEUX = {
      texte: "Grammaire : un ou une, le pluriel, les rimes, puis le verbe, le sujet, les accords et la conjugaison."},
     {dossier: 'jeu-france', titre: "Le tour de France des explorateurs", quartier: 'monde', lieu: 'france',
      texte: "La carte de France : mers, montagnes, fleuves, villes, régions, monuments et outre-mer."},
+    {dossier: 'jeu-ferme', titre: "La ferme des quatre saisons", quartier: 'sciences', lieu: 'ferme',
+     texte: "Les animaux et leurs petits, d'où viennent le pain, le lait et le fromage, les récoltes au fil des saisons."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
