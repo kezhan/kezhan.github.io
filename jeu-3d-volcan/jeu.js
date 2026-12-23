@@ -1,0 +1,497 @@
+// Le volcan et le cœur de la Terre — le jeu : l'accueil, la liste des missions, et chaque mission pas à pas.
+// Le monde en 3D est dans monde.js, les textes et les missions dans donnees.js.
+import { M, calme } from './monde.js';
+import { ETAPES, MISSIONS, NOMS } from './donnees.js';
+
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const melange = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+const etat = { age: null, i: -1, pas: 0, course: 0, ecran: 'charge' };
+const svg = (id, cls = '') => `<svg viewBox="0 0 48 48" class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+
+// ------------------------------------------------------------------ sons et voix
+const Son = {
+  ctx: null, actif: true, fond: null,
+  pret() {
+    if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (this.ctx.state === 'suspended' && !document.hidden) this.ctx.resume();
+    return this.ctx;
+  },
+  note(f, d = .2, type = 'sine', vol = .16, quand = 0, f2 = 0) {
+    if (!this.actif) return;
+    const c = this.pret(); if (!c) return;
+    const t = c.currentTime + quand, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + d);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .03);
+  },
+  tampon(d) {
+    const c = this.ctx, n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+    for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
+    return b;
+  },
+  bruit(d = .12, freq = 2400, vol = .1, type = 'bandpass', f2 = 0) {
+    if (!this.actif) return;
+    const c = this.pret(); if (!c) return;
+    const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+    s.buffer = this.tampon(d); fl.type = type; fl.frequency.setValueAtTime(freq, t); fl.Q.value = .7;
+    if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + d);
+    s.connect(fl).connect(g).connect(c.destination); s.start();
+  },
+  // le grondement du volcan : un bruit grave qui tourne en boucle
+  gronde(force) {
+    const c = this.actif ? this.pret() : this.ctx; if (!c) return;
+    if (!this.fond) {
+      const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = this.tampon(2); s.loop = true; fl.type = 'lowpass'; fl.frequency.value = 130; g.gain.value = 0;
+      s.connect(fl).connect(g).connect(c.destination); s.start(); this.fond = g;
+    }
+    this.fond.gain.setTargetAtTime(this.actif ? force : 0, c.currentTime, .4);
+  },
+  clic() { this.note(520, .08, 'triangle', .12, 0, 760); },
+  oups() { this.note(330, .2, 'sine', .11, 0, 250); },
+  oui() { [523, 659, 784].forEach((f, i) => this.note(f, .22, 'triangle', .13, i * .09)); },
+  bravo() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.note(f, .34, 'triangle', .14, i * .11)); },
+  bulle(k = 0) { this.note(180 + 260 * k, .16, 'sine', .16, 0, 320 + 420 * k); },
+  boum() { this.bruit(1.6, 900, .5, 'lowpass', 60); this.note(70, 1.1, 'sine', .4, 0, 32); },
+  pschitt() { this.bruit(1.5, 5200, .12, 'highpass', 2600); },
+  plouf() { this.bruit(.35, 900, .22, 'lowpass', 220); this.note(300, .25, 'sine', .12, .03, 110); },
+  coupe() { this.bruit(.9, 3200, .1, 'bandpass', 900); },
+  saut() { this.note(380, .28, 'triangle', .13, 0, 900); },
+  crac() { this.bruit(.5, 500, .5, 'lowpass', 70); this.note(55, .9, 'sawtooth', .22, 0, 30); },
+  tend(k) { this.note(90 + 80 * k, .07, 'square', .04); }
+};
+let dernierDit = '';
+function dire(t) {
+  if (!Son.actif || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t.replace(/[«»()]/g, ''));
+    u.lang = 'fr-FR'; u.rate = .95;
+    const v = speechSynthesis.getVoices().find(v => /^fr/i.test(v.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+const tais = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+
+// ------------------------------------------------------------------ progression
+const CLE = 'jeu-3d-volcan';
+function sauve() { try { return JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { return {}; } }
+function faites(age) { const f = sauve()[age]; return Array.isArray(f) ? f : []; }
+function note(age, i) { try { const s = sauve(), f = faites(age); if (!f.includes(i)) f.push(i); s[age] = f; localStorage.setItem(CLE, JSON.stringify(s)); } catch (e) {} }
+
+// ------------------------------------------------------------------ écrans
+function montre(nom) {
+  etat.ecran = nom; document.body.setAttribute('data-ecran', nom);
+  for (const s of ['charge', 'accueil', 'plan', 'jeu', 'fin']) $(s).hidden = s !== nom;
+  $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin'); $('num').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu';
+}
+async function fondu(f) {
+  const v = $('voile'); v.classList.add('vu'); await pause(calme ? 60 : 320);
+  await f(); await pause(60); v.classList.remove('vu');
+}
+function nettoie() {
+  M.surTouche = null; M.voulu = null; M.surSecousse = null; M.auto(0); repere(null); Son.gronde(0);
+  $('aide').hidden = true; $('outils').hidden = true; $('outils').innerHTML = ''; $('choix').hidden = true; $('choix').innerHTML = '';
+  $('suite').hidden = true; $('points').hidden = true; $('consigne').classList.remove('oui'); $('texte').textContent = '';
+}
+function repere(nom) { M.E.repere = nom; if (!nom) $('repere').hidden = true; }
+M.apresImage = () => {
+  const nom = M.E.repere; if (!nom) return;
+  const v = M.ancre(nom), r = $('repere'); if (!v) { r.hidden = true; return; }
+  const p = M.ecran(v); r.hidden = !p.devant; r.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+};
+function ecris(t, oui = false) {
+  $('texte').textContent = t; $('consigne').classList.toggle('oui', oui); dernierDit = t;
+  if (etat.age === 4) dire(t);
+}
+function aide(t) {
+  const a = $('aide'); a.hidden = true; void a.offsetWidth; a.textContent = t; a.hidden = false; Son.oups(); dernierDit = t;
+  if (etat.age === 4) dire(t);
+}
+const sansAide = () => { $('aide').hidden = true; };
+function points(n, total) { const p = $('points'); p.hidden = false; p.innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'fait' : ''}"></i>`).join(''); }
+// Attend « Continuer ». À 4 ans, on continue aussi tout seul après le temps d'écouter la phrase.
+function suite(auto = 0) {
+  const b = $('suite'); b.hidden = false;
+  return new Promise(ok => {
+    let fini = false; const fin = () => { if (fini) return; fini = true; b.hidden = true; b.onclick = null; ok(); };
+    b.onclick = () => { Son.clic(); fin(); };
+    if (auto) setTimeout(fin, auto);
+  });
+}
+async function bravo(t) {
+  M.surTouche = null; sansAide(); Son.oui();
+  if (t) ecris(t, true);
+  await suite(etat.age === 4 ? 1700 + 68 * (t || '').length : 0);
+  repere(null);
+}
+function outil(texte, ico, cls = '') {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'outil ' + cls;
+  b.innerHTML = (ico ? svg(ico) : '') + `<span>${texte}</span>`;
+  $('outils').append(b); $('outils').hidden = false; return b;
+}
+function sansOutils() { $('outils').innerHTML = ''; $('outils').hidden = true; }
+
+// ------------------------------------------------------------------ les pas d'une mission
+const PAS = {
+  async dis(p) {
+    if (p.montre) repere(p.montre);
+    ecris(p.txt);
+    await suite(etat.age === 4 ? 2200 + 70 * p.txt.length : 0);
+    repere(null);
+  },
+
+  async touche(p, stop) {
+    ecris(p.txt); M.voulu = p.bon; let fautes = 0, dernier = Date.now();
+    const rappel = setInterval(() => { if (stop()) return clearInterval(rappel); if (etat.age === 4 && Date.now() - dernier > 11000) { repere(p.bon[0]); } }, 1000);
+    await new Promise(ok => {
+      M.surTouche = noms => {
+        if (!noms.length) return;
+        dernier = Date.now();
+        if (noms.some(n => p.bon.includes(n))) { M.surTouche = null; ok(); return; }
+        fautes++;
+        const cle = noms.find(n => p.aides && p.aides[n]);
+        aide(cle ? p.aides[cle] : p.aide);
+        if (fautes >= (etat.age === 4 ? 1 : 2)) repere(p.bon[0]);     // après l'explication, on montre où c'est
+      };
+    });
+    clearInterval(rappel); M.voulu = null;
+    if (stop()) return;
+    await bravo(p.oui);
+  },
+
+  async choix(p, stop) {
+    ecris(p.txt); if (p.montre) repere(p.montre);
+    const zone = $('choix'); zone.innerHTML = ''; zone.hidden = false;
+    zone.className = (p.gros ? 'gros-choix' : '') + (p.options.length === 2 ? ' deux' : '');
+    const bonne = await new Promise(ok => {
+      for (const o of (p.fixe ? p.options : melange(p.options))) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'rep';
+        b.innerHTML = (o.ico ? svg(o.ico) : '') + `<span>${o.l}</span>`;
+        b.onclick = () => {
+          if (o.ok) { b.classList.add('bon'); zone.querySelectorAll('button').forEach(x => { x.disabled = true; }); ok(o); }
+          else { b.classList.add('essaye'); b.disabled = true; aide(o.aide); }
+        };
+        zone.append(b);
+      }
+    });
+    if (stop()) return;
+    await bravo(bonne.oui);
+    zone.hidden = true; zone.innerHTML = '';
+  },
+
+  async ordre(p, stop) {
+    let n = 0; const total = p.suite.length;
+    const dit = () => ecris(p.txt + (n ? ' ' + p.suite.slice(0, n).map((x, i) => (i + 1) + '. ' + NOMS[x].toLowerCase()).join(', ') + '…' : ''));
+    dit(); points(0, total);
+    await new Promise(ok => {
+      M.surTouche = noms => {
+        if (!noms.length) return;
+        if (noms.includes(p.suite[n])) { n++; Son.clic(); sansAide(); points(n, total); if (n >= total) { M.surTouche = null; ok(); } else dit(); }
+        else if (!p.suite.slice(0, n).some(x => noms.includes(x))) aide(p.aide + ' Tu cherches maintenant la couche n° ' + (n + 1) + '.');
+      };
+    });
+    if (stop()) return;
+    $('points').hidden = true;
+    await bravo(p.oui);
+  },
+
+  action(p, stop) { return ACTIONS[p.a](p, stop); }
+};
+
+// l'éruption complète : le magma arrive en haut, la lave jaillit ; puis l'île se referme et on voit la lave couler dehors
+async function jaillit(stop) {
+  M.niveau(1); M.eruption('effusive'); Son.boum(); Son.gronde(.5);
+  await pause(2200); if (stop()) return;
+  M.camVers('ile', 1.6); await M.coupe(false); if (stop()) return;
+  M.couler(0, 4); M.couler(1, 4.5);
+}
+// un bouton sur lequel on garde le doigt : rend une promesse tenue quand la jauge est pleine
+function maintien(b, chaque) {
+  const j = document.createElement('i'); j.className = 'plein-jauge'; b.append(j);
+  let tenu = false, k = 0;
+  const lache = () => { tenu = false; b.classList.remove('tenu'); };
+  b.addEventListener('pointerdown', e => { tenu = true; b.classList.add('tenu'); try { b.setPointerCapture(e.pointerId); } catch (x) {} });
+  b.addEventListener('pointerup', lache); b.addEventListener('pointercancel', lache);
+  b.addEventListener('click', e => { if (e.detail === 0) k = Math.min(1, k + .17); });      // au clavier : chaque appui pousse un peu
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  return new Promise(ok => {
+    const h = setInterval(() => {
+      if (!b.isConnected) return clearInterval(h);
+      k = Math.max(0, Math.min(1, k + (tenu ? .016 : -.005)));
+      j.style.width = (k * 100) + '%'; chaque(k, tenu);
+      if (k >= 1) { clearInterval(h); ok(); }
+    }, 40);
+  });
+}
+
+const ACTIONS = {
+  async tourner(p, stop) {
+    ecris(p.txt); M.tour = 0;
+    $('outils').innerHTML = svg('main', 'geste'); $('outils').hidden = false;
+    while (M.tour < 1.2) { await pause(120); if (stop()) return; }
+    sansOutils();
+    await bravo(p.oui);
+  },
+
+  async couper(p, stop) {
+    ecris(p.txt);
+    const b = outil('Couper', 'coupe', 'geant');
+    await new Promise(ok => { b.onclick = ok; });
+    if (stop()) return;
+    sansOutils(); Son.coupe();
+    M.camVers('coupe', 1.3); await M.coupe(true);
+    if (stop()) return;
+    await bravo(p.oui);
+  },
+
+  async pomper(p, stop) {
+    ecris(p.txt); let k = M.E.niveau;
+    const b = outil('Pousser', 'monte', 'geant');
+    await new Promise(ok => {
+      b.onclick = () => {
+        const a = k; k = Math.min(1, k + .135); Son.bulle(k);
+        M.bouge(.3, x => M.niveau(a + (k - a) * x));
+        if (k >= 1) { b.onclick = null; ok(); }
+      };
+    });
+    if (stop()) return;
+    sansOutils(); await pause(350); ecris(p.oui, true); await jaillit(stop);
+    if (stop()) return;
+    await bravo();
+  },
+
+  async pression(p, stop) {
+    ecris(p.txt); let tic = 0;
+    const b = outil('Faire monter la pression', 'monte');
+    await maintien(b, (k, tenu) => { M.niveau(.06 + .94 * k); if (tenu && ++tic % 5 === 0) Son.bulle(k); });
+    if (stop()) return;
+    sansOutils(); ecris(p.oui, true); await jaillit(stop);
+    if (stop()) return;
+    await bravo();
+  },
+
+  async deuxLaves(p, stop) {
+    ecris(p.txt);
+    const vus = {}, bs = { fluide: outil('Lave fluide', 'chaud'), pateuse: outil('Lave pâteuse', 'fumee') };
+    let fini = null; const pret = new Promise(ok => { fini = ok; });
+    for (const [nom, b] of Object.entries(bs)) {
+      b.onclick = async () => {
+        Object.values(bs).forEach(x => { x.disabled = true; });
+        ecris(p[nom]); Son.boum(); Son.gronde(.5);
+        for (let k = 0; k < 4; k++) M.flux(k, null);
+        if (nom === 'fluide') { M.eruption('effusive'); M.couler(0, 4); M.couler(1, 4.5); } else M.eruption('explosive');
+        await pause(5200);
+        if (stop()) return;
+        M.eruption('repos'); Son.gronde(0); vus[nom] = 1; b.classList.add('vu');
+        Object.values(bs).forEach(x => { x.disabled = false; });
+        if (vus.fluide && vus.pateuse) fini();
+      };
+    }
+    await pret;
+    if (stop()) return;
+    await suite();
+    sansOutils();
+  },
+
+  async animaux(p, stop) {
+    ecris(p.txt); points(0, 5); M.eruption('gronde'); Son.gronde(.25);
+    const noms = Object.keys(M.O.animaux); M.voulu = noms; let dernier = Date.now(), n = 0;
+    const rappel = setInterval(() => {
+      if (stop()) return clearInterval(rappel);
+      if (Date.now() - dernier < 10000) return;
+      dernier = Date.now();
+      const reste = noms.find(x => !M.E.sauves.includes(x)); if (!reste) return;
+      const pos = M.ancre(reste); M.camVers(null, 1.5, { az: Math.atan2(pos.x, pos.z) + .2 }); repere(reste);
+    }, 1000);
+    await new Promise(ok => {
+      M.surTouche = async noms2 => {
+        const a = noms2.find(x => noms.includes(x) && !M.E.sauves.includes(x));
+        if (!a) { if (noms2.includes('bateau')) aide('C’est le bateau : les animaux y seront à l’abri. Cherche les animaux sur l’île !'); return; }
+        dernier = Date.now(); repere(null); sansAide(); Son.saut(); n++; points(n, 5);
+        ecris(NOMS[a] + ' est à l’abri !');
+        await M.sauve(a); Son.plouf();
+        if (M.E.sauves.length >= 5 && n >= 5) { n = 99; ok(); }
+      };
+    });
+    clearInterval(rappel); M.voulu = null;
+    if (stop()) return;
+    M.camVers('ile', 1.5); await pause(900);
+    if (stop()) return;
+    M.eruption('effusive'); Son.boum(); Son.gronde(.5); M.couler(2, 4); M.couler(3, 4);
+    $('points').hidden = true;
+    await bravo(p.oui);
+  },
+
+  async grandir(p, stop) {
+    ecris(p.txt); points(0, 3); let n = 0, occupe = false;
+    M.voulu = ['cratere'];
+    await new Promise(ok => {
+      M.surTouche = async noms => {
+        if (occupe || !noms.length) return;
+        if (!noms.some(x => ['volcan', 'cratere', 'lave', 'cone'].includes(x))) { aide('Touche le volcan : la grande montagne, au milieu de l’île.'); return; }
+        occupe = true; sansAide(); const k = n;
+        M.camVers(null, 1.4, { az: M.faceA(k) + (k === 2 ? -.5 : 0), el: .5, d: 27, l: 20, c: [0, .6, 0] });
+        M.eruption('effusive'); Son.boum(); Son.gronde(.45);
+        await M.couler(k, 3.4); if (stop()) return;
+        Son.pschitt();
+        await M.grandir(k, 1.25); if (stop()) return;
+        M.eruption('repos'); Son.gronde(0); M.refroidir(k);
+        n++; points(n, 3);
+        if (n >= 3) { M.surTouche = null; ok(); } else { ecris(p.apres[n - 1]); occupe = false; }
+      };
+    });
+    M.voulu = null;
+    if (stop()) return;
+    M.camVers('ile', 2, { el: .62 }); $('points').hidden = true;
+    await bravo(p.oui);
+  },
+
+  async flotter(p, stop) {
+    ecris(p.txt); points(0, 3); let n = 0;
+    const dit = { basalte: 'Le basalte coule : c’est une roche lourde.', obsidienne: 'L’obsidienne coule, elle aussi.', ponce: 'La pierre ponce flotte !' };
+    await new Promise(ok => {
+      M.surTouche = async noms => {
+        const r = noms.find(x => dit[x]); if (!r || M.E.plonges[r]) return;
+        Son.saut(); const p2 = M.plonge(r); await pause(1050); Son.plouf(); await p2;
+        if (stop()) return;
+        n++; points(n, 3); ecris(dit[r]);
+        if (n >= 3) { M.surTouche = null; await pause(etat.age === 4 ? 2400 : 1400); ok(); }
+      };
+    });
+    if (stop()) return;
+    $('points').hidden = true;
+    await bravo(p.oui);
+  },
+
+  async ouvrirTerre(p, stop) {
+    ecris(p.txt);
+    await new Promise(ok => { M.surTouche = noms => { if (noms.length) { M.surTouche = null; ok(); } }; });
+    if (stop()) return;
+    Son.coupe(); await M.ouvert(true, true);
+    if (stop()) return;
+    await bravo(p.oui);
+  },
+
+  async plaques(p, stop) {
+    ecris(p.txt);
+    const vus = {}; let fini = null; const pret = new Promise(ok => { fini = ok; });
+    M.surSecousse = () => Son.crac();
+    for (const [nom, texte] of [['ecart', 'Elles s’écartent'], ['rapproche', 'Elles se rapprochent'], ['coulisse', 'Elles coulissent']]) {
+      const b = outil(texte, null);
+      b.onclick = () => { Son.clic(); M.plaques(nom); ecris(p[nom]); vus[nom] = 1; b.classList.add('vu'); if (Object.keys(vus).length === 3) fini(); };
+    }
+    await pret;
+    if (stop()) return;
+    await suite();
+    sansOutils(); M.surSecousse = null;
+  },
+
+  async seisme(p, stop) {
+    ecris(p.txt); M.plaques('tension'); let tic = 0;
+    const b = outil('Tendre les roches', 'onde');
+    await maintien(b, (k, tenu) => { M.tension(k); if (tenu && ++tic % 4 === 0) Son.tend(k); });
+    if (stop()) return;
+    sansOutils(); Son.crac(); await M.lache();
+    if (stop()) return;
+    await bravo(p.oui);
+  }
+};
+
+// ------------------------------------------------------------------ dérouler une mission
+async function lance(i) {
+  const age = etat.age, mission = MISSIONS[age][i], course = ++etat.course, stop = () => course !== etat.course;
+  etat.i = i; tais();
+  await fondu(async () => {
+    montre('jeu'); nettoie();
+    $('num').innerHTML = `<span><span class="mot">Mission </span>${i + 1}</span>` + mission.pas.map(() => '<i></i>').join('');
+    await M.regle(mission.pas[0].scene || {});
+  });
+  for (let n = 0; n < mission.pas.length; n++) {
+    if (stop()) return;
+    const p = mission.pas[n]; etat.pas = n;
+    $('num').querySelectorAll('i').forEach((x, j) => x.classList.toggle('fait', j < n));
+    if (n > 0 && p.scene) { if (p.scene.vue) await fondu(() => M.regle(p.scene)); else await M.regle(p.scene); }
+    if (stop()) return;
+    await PAS[p.t](p, stop);
+  }
+  if (stop()) return;
+  finMission(i);
+}
+
+function finMission(i) {
+  const age = etat.age, deja = faites(age).includes(i);
+  note(age, i);
+  const f = faites(age), k = Math.floor(i / 3), etapeFinie = [0, 1, 2].every(j => f.includes(k * 3 + j)), tout = f.length >= MISSIONS[age].length;
+  let adresse = '';
+  if (etapeFinie && !deja) { try { if (window.Paquet) adresse = window.Paquet.donner(String(age), 'volcan-' + age + '-etape-' + (k + 1)) || ''; } catch (e) {} }
+  const prochaine = MISSIONS[age].findIndex((m, j) => !f.includes(j));
+  nettoie(); tais(); montre('fin'); Son.bravo();
+  $('finSur').textContent = etapeFinie && !deja ? 'Étape terminée : ' + ETAPES[age][k].nom : 'Mission ' + (i + 1) + ' réussie';
+  $('finTitre').textContent = tout && !deja ? 'Tu as tout réussi !' : 'Bravo !';
+  const texte = (tout && !deja ? 'Du cratère jusqu’au centre de la Terre, tu sais tout du volcan.' : MISSIONS[age][i].titre + ' : c’est fait.') + (adresse ? ' Tu gagnes un paquet de cartes !' : '');
+  $('finTxt').textContent = texte;
+  $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
+  $('finSuite').hidden = prochaine < 0; $('finSuite').innerHTML = svg('suite') + '<span>Mission suivante</span>';
+  $('finSuite').onclick = () => { Son.clic(); lance(prochaine); };
+  if (age === 4) dire('Bravo ! ' + (adresse ? 'Tu gagnes un paquet de cartes !' : ''));
+}
+
+function plan() {
+  etat.course++; nettoie(); tais();
+  const age = etat.age, f = faites(age), tout = Q.has('tout');
+  const suivante = MISSIONS[age].findIndex((m, j) => !f.includes(j));
+  $('etapes').innerHTML = ETAPES[age].map((e, k) => {
+    const cartes = [0, 1, 2].map(j => {
+      const i = k * 3 + j, m = MISSIONS[age][i], fait = f.includes(i), ouvert = tout || fait || i === 0 || f.includes(i - 1);
+      return `<button type="button" class="carte${i === suivante ? ' suivante' : ''}" data-i="${i}" ${ouvert ? '' : 'disabled'} aria-label="Mission ${i + 1} : ${m.titre}${fait ? ' (réussie)' : ouvert ? '' : ' (fermée)'}">` +
+        `<span class="n">${i + 1}</span>${svg(m.ico)}<b>${m.titre}</b>${fait ? svg('ok', 'etat') : ouvert ? '' : svg('cadenas', 'etat')}</button>`;
+    }).join('');
+    return `<div class="etape"><h3>${k + 1}. ${e.nom}</h3><div class="cartes">${cartes}</div></div>`;
+  }).join('');
+  montre('plan');
+  M.regle({ vue: 'ile', coupe: false, niveau: 1, eruption: 'repos', coulees: 0, deltas: 0, animaux: false }); M.auto(.1);
+}
+
+function accueil() {
+  etat.course++; nettoie(); tais(); montre('accueil');
+  M.regle({ vue: 'ile', coupe: false, niveau: 1, eruption: 'effusive', coulees: 2, deltas: 0, animaux: false }); M.auto(.12);
+}
+
+// ------------------------------------------------------------------ départ
+async function depart() {
+  if (!window.VOLCAN_GL) return;
+  try {
+    await M.prepare(k => { $('jauge').style.width = Math.round(k * 100) + '%'; });
+  } catch (e) {
+    console.error(e);
+    $('chargeTxt').textContent = 'Oh ! L’île n’a pas pu se charger. Vérifie la connexion, puis recharge la page.';
+    return;
+  }
+  document.querySelectorAll('.age').forEach(b => { b.onclick = () => { etat.age = +b.dataset.age; document.body.setAttribute('data-age', etat.age); Son.clic(); plan(); }; });
+  $('etapes').addEventListener('click', e => { const c = e.target.closest('.carte'); if (c && !c.disabled) { Son.clic(); lance(+c.dataset.i); } });
+  $('changerAge').onclick = () => { Son.clic(); accueil(); };
+  $('versPlan').onclick = () => { Son.clic(); fondu(() => plan()); };
+  $('finPlan').onclick = () => { Son.clic(); fondu(() => plan()); };
+  $('redire').onclick = () => { if (dernierDit) dire(dernierDit); };
+  $('son').onclick = () => {
+    Son.actif = !Son.actif; $('son').setAttribute('aria-pressed', String(Son.actif)); $('son').setAttribute('aria-label', Son.actif ? 'Couper le son' : 'Remettre le son');
+    if (!Son.actif) { tais(); Son.gronde(0); } else Son.clic();
+  };
+  document.addEventListener('visibilitychange', () => {
+    M.marche(!document.hidden);
+    if (document.hidden) { tais(); if (Son.ctx) Son.ctx.suspend(); } else if (Son.ctx) Son.ctx.resume();
+  });
+  const age = +Q.get('age');
+  if (age === 4 || age === 7) {
+    etat.age = age; document.body.setAttribute('data-age', age);
+    const m = +Q.get('m'); if (m >= 1 && m <= MISSIONS[age].length) lance(m - 1); else plan();
+  } else accueil();
+  window.__jeu = { etat, M, Son, MISSIONS, ou: (nom, pas) => M.cherche(nom, pas) };
+}
+depart();
