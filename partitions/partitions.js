@@ -458,13 +458,13 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden && oreille && rythme) arreter(); });
   av.addEventListener('click', function () { montrer(page - 1); });
   ap.addEventListener('click', function () { montrer(page + 1); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') montrer(page + 1); else if (e.key === 'ArrowLeft') montrer(page - 1); });
+  document.addEventListener('keydown', function (e) { if (oreille && rythme) return; if (e.key === 'ArrowRight') montrer(page + 1); else if (e.key === 'ArrowLeft') montrer(page - 1); });   // en rythme, la page suit la boule
   var x0 = null;
   feuille.addEventListener('touchstart', function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
   feuille.addEventListener('touchend', function (e) {
     if (x0 === null) return;
     var dx = e.changedTouches[0].clientX - x0; x0 = null;
-    if (Math.abs(dx) > 60) montrer(page + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 60 && !(oreille && rythme)) montrer(page + (dx < 0 ? 1 : -1));
   }, { passive: true });
   function duLien() { return Math.max(0, boutons.map(function (b) { return b.getAttribute('data-adresse'); }).indexOf(location.hash.slice(1))); }
   window.addEventListener('hashchange', function () { choisir(duLien()); });
