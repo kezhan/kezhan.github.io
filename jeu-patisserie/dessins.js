@@ -153,7 +153,10 @@
     crepe: { barre: false, entier: '<circle r="96" fill="#dba24f"/><circle r="92" fill="#f4cf86"/>' + ronde(24, 74, function (x, y, i) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (6 + i % 3 * 2) + '" ry="4" fill="#d99a4e" opacity=".5"/>'; }) +
       ronde(24, 44, function (x, y, i) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (4 + (i + 1) % 3 * 2) + '" ry="3" fill="#d99a4e" opacity=".45"/>'; }) + ronde(24, 18, function (x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="2.500" fill="#d99a4e" opacity=".45"/>'; }) },
     barre: { barre: true, entier: '<rect x="-96" y="-58" width="192" height="116" rx="8" fill="#4a2618"/><rect x="-90" y="-52" width="180" height="104" rx="5" fill="#7a452c"/>' +
-      rep(24, function (i) { var x = -86.250 + i * 7.500; return '<circle cx="' + r1(x) + '" cy="' + (i % 2 ? -26 : -34) + '" r="2.600" fill="#f1d7b8"/><circle cx="' + r1(x) + '" cy="' + (i % 2 ? 6 : -2) + '" r="2.600" fill="#9a5f40"/><circle cx="' + r1(x) + '" cy="' + (i % 2 ? 36 : 28) + '" r="2.600" fill="#f1d7b8"/>'; }) }
+      rep(24, function (i) { var x = -86.250 + i * 7.500; return '<circle cx="' + r1(x) + '" cy="' + (i % 2 ? -26 : -34) + '" r="2.600" fill="#f1d7b8"/><circle cx="' + r1(x) + '" cy="' + (i % 2 ? 6 : -2) + '" r="2.600" fill="#9a5f40"/><circle cx="' + r1(x) + '" cy="' + (i % 2 ? 36 : 28) + '" r="2.600" fill="#f1d7b8"/>'; }) },
+    // le quatre-quarts vu de dessus : doré, fendu sur toute sa longueur (le dessin reste le même d'une part à l'autre)
+    cake: { barre: true, entier: '<rect x="-96" y="-58" width="192" height="116" rx="14" fill="#c98a34"/><rect x="-90" y="-52" width="180" height="104" rx="10" fill="#eeb65a"/>' +
+      '<rect x="-90" y="-52" width="180" height="26" rx="10" fill="#f3c672" opacity=".7"/><rect x="-84" y="-7" width="168" height="14" rx="7" fill="#f9dfa0"/><rect x="-84" y="-2" width="168" height="4" rx="2" fill="#d99a4e" opacity=".7"/>' }
   };
 
   var D = { ing: ing, petit: petit, amis: amis, gateaux: gateaux, formes: formes, souris: souris, couche: couche,

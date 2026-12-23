@@ -2,14 +2,14 @@
    les tailles ci-dessous sont donc en unités de scène, pas en pixels d'écran. */
 :root {
   --encre: #23304a; --papier: #fff6e3; --rouge: #e2533b; --or: #f5b93a; --bleu: #2f8fa0; --vert: #4fa866; --bois: #d9b98a;
-  --W: 1200px; --H: 700px; --s: 1; --rail: 480px; --quai: 190px; --k: 1;
+  --W: 1200px; --H: 700px; --s: 1; --rail: 480px; --quai: 190px; --k: 1; --cible: 52px; --redire: 60px; --haut-carte: 76px;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
 body { margin: 0; overflow: hidden; background: #a9dcf2; color: var(--encre);
   font-family: "Baloo 2", "Trebuchet MS", system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
-  user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  user-select: none; -webkit-user-select: none; touch-action: manipulation; overscroll-behavior: none; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; padding: 0; background: none; }
 button:focus-visible, a:focus-visible { outline: 4px solid var(--encre); outline-offset: 3px; }
 
@@ -41,6 +41,9 @@ button:focus-visible, a:focus-visible { outline: 4px solid var(--encre); outline
 .fanion:nth-child(2n) { animation-delay: -.9s; }
 @keyframes fanion { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
 #soleil { transition: transform 4s ease-in-out; }
+/* pendant que le train roule ou qu'une pièce est tenue, le décor attend : rien d'autre à redessiner que ce qui bouge vraiment */
+body.roule .tourne, body.roule .tangue, body.roule .flotte, body.roule .balaye, body.roule .nuage, body.roule .fanion,
+body.glisse .tourne, body.glisse .tangue, body.glisse .flotte, body.glisse .balaye, body.glisse .nuage, body.glisse .fanion { animation-play-state: paused; }
 
 /* ───── le train ───── */
 #train { position: absolute; left: 0; width: 100%; bottom: calc(var(--H) - var(--rail)); height: 0; display: flex; justify-content: center; align-items: flex-end; pointer-events: none; }
@@ -58,7 +61,13 @@ button:focus-visible, a:focus-visible { outline: 4px solid var(--encre); outline
 .veh.aide .indice-points { opacity: 1; }
 .veh.non { animation: non .45s; }
 @keyframes non { 20% { transform: translateX(-7px) rotate(-1.5deg); } 60% { transform: translateX(7px) rotate(1.5deg); } }
-.veh.allume { filter: drop-shadow(0 0 10px #fff3a8) brightness(1.08); }
+.veh::before { content: ""; position: absolute; left: 4%; right: 4%; top: 10%; bottom: 14%; border-radius: 24px; background: #fff3a8; opacity: 0; transition: opacity .12s; pointer-events: none; z-index: -1; }
+.veh.loco::before, .veh.voiture::before { content: none; }
+.veh.allume::before { opacity: .75; }
+.veh.allume svg { transform: translateY(-5px); }
+.veh svg { transition: transform .12s; }
+.moins { --m: calc(36px / var(--k)); position: absolute; left: 50%; top: calc(var(--m) * -.42); width: var(--m); height: var(--m); margin-left: calc(var(--m) / -2); border-radius: 50%;
+  background: var(--rouge); color: #fff; font-size: calc(var(--m) * .8); font-weight: 800; line-height: calc(var(--m) * .86); text-align: center; box-shadow: 0 3px 0 rgba(35, 48, 74, .25); cursor: pointer; }
 .veh.touche { cursor: pointer; }
 .roue { transform-box: fill-box; transform-origin: center; }
 #rame.roule .roue { animation: roule .55s linear infinite; }
@@ -101,12 +110,13 @@ body:not([data-ecran="jeu"]) #quai, body.voyage #quai { transform: translateY(ca
 .piece svg { display: block; width: 100%; height: auto; overflow: visible; pointer-events: none; }
 .piece:hover { transform: translateY(-4px); }
 .piece:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(35, 48, 74, .22), 0 0 0 3px rgba(35, 48, 74, .08) inset; }
-.piece.prise { z-index: 20; transition: none; box-shadow: 0 18px 22px rgba(35, 48, 74, .28); cursor: grabbing; }
+.piece.prise { z-index: 20; transition: none; box-shadow: 0 16px 0 rgba(35, 48, 74, .16); cursor: grabbing; will-change: transform; }
 .piece.partie { visibility: hidden; }
 .piece.essaye { opacity: .45; }
 .piece.non { animation: non .45s; }
-.piece.indice { animation: indice .7s ease-in-out infinite alternate; }
-@keyframes indice { from { box-shadow: 0 6px 0 rgba(35, 48, 74, .22), 0 0 0 5px var(--or); } to { box-shadow: 0 6px 0 rgba(35, 48, 74, .22), 0 0 0 14px rgba(245, 185, 58, .5); } }
+/* le bon choix montré après deux erreurs : un anneau qui bat (opacité et taille seulement, rien à repeindre) */
+.piece.indice::after, #paquet::after { content: ""; position: absolute; inset: -9px; border-radius: 30px; border: 8px solid var(--or); pointer-events: none; animation: indice .7s ease-in-out infinite alternate; }
+@keyframes indice { from { opacity: 1; transform: scale(.98); } to { opacity: .5; transform: scale(1.04); } }
 .piece.nombre { width: var(--pw, 150px); padding: 0; font-weight: 800; font-size: calc(var(--pw, 150px) * .46); line-height: 1.45; text-align: center;
   border: 7px solid var(--bleu); border-radius: 26px; }
 .piece.nombre::before { content: ""; position: absolute; left: 50%; top: -24px; width: 8px; height: 18px; margin-left: -4px; background: var(--bleu); border-radius: 3px; }
@@ -118,8 +128,8 @@ body:not([data-ecran="jeu"]) #quai, body.voyage #quai { transform: translateY(ca
 .piece.depart.non { background: var(--or); color: var(--encre); }
 
 /* ───── la barre et la ligne des gares ───── */
-#barre { position: absolute; left: 0; right: 0; top: 0; height: 70px; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
-#barre a, #barre button { flex: none; height: 52px; min-width: 52px; border-radius: 26px; background: var(--papier); color: var(--encre); display: flex; align-items: center; justify-content: center;
+#barre { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--cible) + 18px); padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+#barre a, #barre button { flex: none; height: var(--cible); min-width: var(--cible); border-radius: calc(var(--cible) / 2); background: var(--papier); color: var(--encre); display: flex; align-items: center; justify-content: center;
   gap: 4px; padding: 0 16px 0 10px; font-weight: 700; font-size: 22px; text-decoration: none; box-shadow: 0 4px 0 rgba(35, 48, 74, .2); }
 #barre button { padding: 0; }
 #barre svg, #redire svg { width: 30px; height: 30px; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; fill: none; }
@@ -136,11 +146,12 @@ body[data-ecran="titre"] #ligne { opacity: 0; }
 #ligne li.vu svg { opacity: 1; transform: none; }
 #ligne li.vu::after { opacity: 0; }
 #ligne li.ici { box-shadow: 0 0 0 4px var(--or), 0 4px 0 4px rgba(35, 48, 74, .16); }
+#ligne .tourne, #ligne .tangue, #ligne .flotte, #ligne .balaye { animation: none; }
 
 /* ───── la carte de consigne ───── */
-#carte { position: absolute; left: 18px; top: 76px; max-width: calc(var(--W) - 36px); display: flex; align-items: center; gap: 14px; padding: 10px 18px 10px 12px; border-radius: 26px;
+#carte { position: absolute; left: 18px; top: var(--haut-carte); max-width: calc(var(--W) - 36px); display: flex; align-items: center; gap: 14px; padding: 10px 18px 10px 12px; border-radius: 26px;
   background: var(--papier); box-shadow: 0 6px 0 rgba(35, 48, 74, .16); }
-#redire { flex: none; width: 60px; height: 60px; border-radius: 50%; background: var(--bleu); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 rgba(35, 48, 74, .25); }
+#redire { flex: none; width: var(--redire); height: var(--redire); border-radius: 50%; background: var(--bleu); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 rgba(35, 48, 74, .25); }
 #redire svg { width: 34px; height: 34px; }
 #txt { min-width: 0; }
 #txt p { margin: 0; }
@@ -153,10 +164,11 @@ body[data-ecran="titre"] #ligne { opacity: 0; }
 #eq .du { display: inline-flex; gap: 6px; vertical-align: middle; }
 #eq .du span { display: inline-flex; flex-direction: column; align-items: center; min-width: 96px; padding: 2px 8px 0; border-radius: 14px; background: #e4f1f3; font-size: 40px; line-height: 1.1; }
 #eq .du span small { font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+#eq .du b { white-space: nowrap; }
 #eq .du span.non { animation: non .45s; background: #ffd9c9; }
 #eq .du span.ok { background: #cfecc9; }
-#eq .du em { font-style: normal; color: rgba(35, 48, 74, .35); }
-#pourquoi { font-size: 22px; font-weight: 700; color: var(--bleu); white-space: nowrap; }
+#eq .du em { font-style: normal; color: rgba(35, 48, 74, .55); }
+#pourquoi { font-size: 22px; font-weight: 700; line-height: 1.2; color: #1f7483; }
 #phrase:empty, #eq:empty, #pourquoi:empty, #etiq:empty { display: none; }
 #pips { display: flex; gap: 7px; align-self: flex-start; padding-top: 4px; }
 #pips i { width: 16px; height: 16px; border-radius: 50%; background: rgba(35, 48, 74, .16); transition: background .3s, transform .4s cubic-bezier(.3, 1.8, .5, 1); }
@@ -178,6 +190,11 @@ body[data-age="4"] #txt { display: flex; align-items: center; }
 .panneau h2 { font-size: 46px; }
 .panneau h1 span { display: block; color: var(--bleu); }
 .panneau .histoire { margin: 8px 0 16px; font-size: 24px; font-weight: 500; }
+#reprendre { display: inline-flex; align-items: center; gap: 14px; min-height: var(--cible); margin: 0 0 16px; padding: 8px 30px 8px 10px; border-radius: 99px; background: var(--vert); color: #fff; text-align: left;
+  font-size: 28px; font-weight: 800; line-height: 1.05; box-shadow: 0 6px 0 rgba(35, 48, 74, .25); }
+#reprendre .med { flex: none; width: 60px; height: 60px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 4px #fff; }
+#reprendre .med svg { display: block; width: 100%; height: 100%; }
+#reprendre small { display: block; font-size: 19px; font-weight: 700; opacity: .95; }
 .tourner { display: none; margin: 14px 0 0; font-size: 21px; font-weight: 500; opacity: .75; }
 body.haut .tourner { display: block; }
 .ages { display: flex; gap: 22px; justify-content: center; }
@@ -188,15 +205,16 @@ body.haut .tourner { display: block; }
 .age .dessin { display: block; height: 96px; }
 .age .dessin svg { height: 100%; width: 100%; overflow: visible; }
 .age b { display: block; font-size: 44px; line-height: 1; font-weight: 800; }
-.age .quoi { display: block; font-size: 20px; font-weight: 500; line-height: 1.2; margin-top: 2px; }
+.age .quoi { display: block; font-size: 20px; font-weight: 500; line-height: 1.2; margin-top: 2px; text-wrap: balance; }
 #pays { list-style: none; margin: 14px 0 12px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 6px; }
 #pays li { font-size: 17px; font-weight: 700; line-height: 1.1; animation: piece .5s cubic-bezier(.3, 1.5, .5, 1) backwards; }
 #pays li svg { display: block; width: 78px; height: 78px; margin: 0 auto 2px; border-radius: 50%; box-shadow: 0 0 0 4px var(--or), 0 5px 0 4px rgba(35, 48, 74, .16); }
 .choix { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-.choix button, .choix a, #paquet { display: inline-flex; align-items: center; gap: 8px; padding: 6px 24px; border-radius: 99px; background: var(--bleu); color: #fff; font-size: 24px; font-weight: 700; text-decoration: none; box-shadow: 0 5px 0 rgba(35, 48, 74, .25); }
+.choix button, .choix a, #paquet { display: inline-flex; align-items: center; gap: 8px; min-height: var(--cible); padding: 6px 24px; border-radius: 99px; background: var(--bleu); color: #fff; font-size: 24px; font-weight: 700; text-decoration: none; box-shadow: 0 5px 0 rgba(35, 48, 74, .25); }
 .choix a, .choix #changer { background: #fff; color: var(--encre); }
 #cadeau { margin: 0 0 14px; }
-#paquet { background: var(--or); color: var(--encre); font-size: 28px; padding: 6px 28px 6px 14px; animation: indice .8s ease-in-out infinite alternate; }
+#paquet { position: relative; background: var(--or); color: var(--encre); font-size: 28px; padding: 6px 28px 6px 14px; }
+#paquet::after { border-radius: 99px; }
 #paquet svg { width: 52px; height: 52px; }
 
 /* ───── l'arrivée en gare ───── */
@@ -223,16 +241,35 @@ body.haut #pays li svg { width: 66px; height: 66px; }
 body.haut #ligne li { width: 38px; height: 38px; }
 body.haut #ligne li::after { inset: 12px; }
 body.haut #retour { font-size: 0; padding: 0; gap: 0; }
-body.haut #barre { height: 100px; padding: 10px 12px; gap: 8px; }
-body.haut #barre a, body.haut #barre button { height: 80px; min-width: 80px; border-radius: 40px; }
+body.haut #barre { height: calc(var(--cible) + 20px); padding: 10px 12px; gap: 8px; }
 body.haut #barre svg { width: 44px; height: 44px; }
-body.haut #carte { top: 108px; }
-body.haut #redire { width: 84px; height: 84px; }
 body.haut #redire svg { width: 46px; height: 46px; }
-body.bas #barre a, body.bas #barre button { height: 58px; min-width: 58px; border-radius: 29px; }
-body.bas #barre { height: 74px; padding: 8px 14px; }
-body.bas #carte { top: 74px; padding: 6px 14px 6px 10px; }
-body.bas #redire { width: 58px; height: 58px; }
+/* écran haut : la scène est étroite, donc réduite ; les textes sont grossis pour rester lisibles sur un téléphone */
+body.haut #etiq { font-size: 21px; }
+body.haut #phrase { font-size: 33px; }
+body.haut #eq { font-size: 50px; }
+body.haut #eq .du span small { font-size: 18px; }
+body.haut #pourquoi { font-size: 26px; }
+body.haut .panneau .histoire { font-size: 27px; }
+body.haut .age .quoi { font-size: 25px; }
+body.haut .tourner { font-size: 24px; }
+body.haut .panneau .sur { font-size: 25px; }
+body.haut .choix button, body.haut .choix a { font-size: 28px; padding: 10px 28px; }
+body.haut #reprendre { font-size: 32px; margin-bottom: 12px; }
+body.haut #reprendre:not([hidden]) ~ .ages { gap: 14px; }
+body.haut #reprendre:not([hidden]) ~ .ages .dessin { height: 78px; }
+body.haut #reprendre small { font-size: 23px; }
+body.bas #barre { height: calc(var(--cible) + 16px); padding: 8px 14px; }
+body.bas #carte { padding: 6px 14px 6px 10px; }
+/* écran bas (téléphone couché) : la carte s'étale en largeur pour ne pas descendre sur le train */
+body.bas[data-age="7"] #txt { display: grid; grid-template-columns: auto auto; column-gap: 22px; align-items: center; justify-items: start; }
+body.bas #etiq { grid-area: 1 / 1; }
+body.bas #phrase { grid-area: 2 / 1; }
+body.bas #pourquoi { grid-area: 3 / 1; max-width: 560px; }
+body.bas #eq { grid-area: 1 / 2 / 4 / 3; }
+body.bas #reprendre { margin-bottom: 10px; padding: 5px 24px 5px 8px; font-size: 24px; }
+body.bas #reprendre .med { width: 46px; height: 46px; }
+body.bas #reprendre small { font-size: 17px; }
 body.bas #phrase { font-size: 24px; }
 body.bas #eq { font-size: 36px; }
 body.bas #pourquoi { font-size: 19px; }
@@ -247,8 +284,7 @@ body.bas #pays li svg { width: 58px; height: 58px; }
 body.bas #pays li { font-size: 15px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tourne, .tangue, .flotte, .balaye, .nuage, .fanion, .fete-gare .ami, #rame.roule .veh, .piece.indice, #paquet { animation: none; }
+  .tourne, .tangue, .flotte, .balaye, .nuage, .fanion, .fete-gare .ami, #rame.roule .veh, .piece.indice::after, #paquet::after { animation: none; }
   .veh.neuf, .veh.entre, .caisse, .fenetre.neuf .tete, .bulle, .piece, .panneau, #pays li, #timbre .rond, #timbre b span { animation-duration: .01s; }
   #rame, .capot, #quai, #soleil, #timbre.file { transition-duration: .01s; }
-  .piece.indice { box-shadow: 0 6px 0 rgba(35, 48, 74, .22), 0 0 0 8px var(--or); }
 }

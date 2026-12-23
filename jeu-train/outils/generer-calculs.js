@@ -22,7 +22,7 @@ function choixFois(a, b) {
 }
 function choixNombre(d, u) {
   var rep = 10 * d + u, c = uniques([10 * u + d, d + u, rep + 10, rep - 10, rep + 1, rep - 1, d])
-    .filter(function (x) { return x > 0 && x !== rep; });
+    .filter(function (x) { return x > 0 && x < 100 && x !== rep; });
   return melange([rep].concat(c.slice(0, 3)));
 }
 function troisAutour(rep, min, max) {            // la bonne réponse et deux voisines, entre min et max
@@ -38,17 +38,18 @@ function manque(a, trous) {
 }
 function complete(total, la) { return { t: 'complete', total: total, la: la, choix: troisAutour(total - la, 1, Math.min(7, total)) }; }
 
+// Le jeu tire « nb » questions différentes dans chaque réserve et mélange lui-même les réponses : inutile de répéter une question ici.
 var quatre = [
-  { nb: 2, pool: [ordre(3, 0), ordre(3, 0), ordre(3, 0), ordre(4, 1)] },
-  { nb: 2, pool: [ordre(5, 0), ordre(5, 1), ordre(5, 0), ordre(5, 2)] },
-  { nb: 2, pool: [2, 3, 4, 3].map(function (k) { return manque(5, [k]); }) },
-  { nb: 2, pool: [4, 3, 2, 3, 4].map(function (la) { return complete(5, la); }) },
-  { nb: 2, pool: [ordre(10, 5), ordre(10, 6), ordre(10, 5), ordre(10, 6)] },
+  { nb: 2, pool: [ordre(3, 0), ordre(4, 1), ordre(4, 0)] },
+  { nb: 2, pool: [ordre(5, 0), ordre(5, 1), ordre(5, 2)] },
+  { nb: 2, pool: [2, 3, 4, 5].map(function (k) { return manque(5, [k]); }) },
+  { nb: 2, pool: [4, 3, 2, 1].map(function (la) { return complete(5, la); }) },
+  { nb: 2, pool: [ordre(10, 5), ordre(10, 6), ordre(10, 4)] },
   { nb: 2, pool: [7, 4, 8, 6, 9, 3].map(function (k) { return manque(10, [k]); }) },
-  { nb: 1, pool: [ordre(10, 2), ordre(10, 3), ordre(10, 2)] },
-  { nb: 2, pool: [9, 8, 7, 6, 8].map(function (la) { return complete(10, la); }) },
+  { nb: 1, pool: [ordre(10, 2), ordre(10, 3)] },
+  { nb: 2, pool: [9, 8, 7, 6].map(function (la) { return complete(10, la); }) },
   { nb: 2, pool: [[3, 7], [4, 8], [2, 6], [5, 9], [6, 8]].map(function (t) { return manque(10, t); }) },
-  { nb: 2, pool: [7, 5, 6, 4, 3, 5].map(function (la) { return complete(10, la); }) }
+  { nb: 2, pool: [7, 5, 6, 4, 3].map(function (la) { return complete(10, la); }) }
 ];
 
 /* ───────── 7 ans ───────── */
@@ -68,9 +69,9 @@ var sept = [
   { titre: 'Dizaines et unités', nb: 3, pool: [23, 34, 41, 52, 16, 30, 45, 27, 63, 38].map(compose) },
   { titre: 'Table de 3', nb: 3, pool: table(3) },
   { titre: 'Table de 4', nb: 3, pool: table(4) },
-  { titre: 'Wagons fermés : 2, 5 et 10', nb: 3, pool: melange(table(2, 1).slice(0, 5).concat(table(5, 1).slice(0, 5), table(10, 1).slice(0, 4))) },
+  { titre: 'Wagons fermés\u00a0: 2, 5 et 10', nb: 3, pool: melange(table(2, 1).slice(0, 5).concat(table(5, 1).slice(0, 5), table(10, 1).slice(0, 4))) },
   { titre: 'Dizaines et unités', nb: 3, pool: [[4, 7], [2, 5], [6, 3], [3, 8], [5, 0], [7, 2], [1, 9], [8, 4], [9, 1], [3, 6]].map(function (p) { return lis(p[0], p[1]); }) },
-  { titre: 'Wagons fermés : 3 et 4', nb: 3, pool: melange(table(3, 1).slice(0, 7).concat(table(4, 1).slice(0, 7))) }
+  { titre: 'Wagons fermés\u00a0: 3 et 4', nb: 3, pool: melange(table(3, 1).slice(0, 7).concat(table(4, 1).slice(0, 7))) }
 ];
 
 /* ───────── vérification, par un autre chemin ───────── */
@@ -102,7 +103,7 @@ function verifie(q, age) {
   } else if (q.t === 'lis') {
     var n = 0; for (var d = 0; d < q.d; d++) n += 10; for (var u = 0; u < q.u; u++) n++;
     exige(q.d >= 1 && q.d <= 9 && q.u >= 0 && q.u <= 9, 'bornes', q);
-    exige(q.rep === n && unSeul(q.choix, n) && q.choix.length === 4, 'nombre ou choix', q);
+    exige(q.rep === n && unSeul(q.choix, n) && q.choix.length === 4 && q.choix.every(function (x) { return x >= 1 && x <= 99; }), 'nombre ou choix', q);
   } else exige(false, 'type inconnu', q);
   exige(age === '4' ? /^(ordre|manque|complete)$/.test(q.t) : /^(fois|charge|compose|lis)$/.test(q.t), 'pas le bon âge', q);
 }
@@ -111,6 +112,7 @@ Object.keys(tout).forEach(function (age) {
   exige(tout[age].length === 10, 'il faut 10 étapes', age);
   tout[age].forEach(function (e) {
     exige(e.pool.length >= e.nb + 1, 'réserve trop courte', e);
+    exige(uniques(e.pool.map(function (q) { var c = JSON.parse(JSON.stringify(q)); delete c.tas; delete c.choix; delete c.paquets; return JSON.stringify(c); })).length === e.pool.length, 'la même question deux fois dans une réserve', e.pool.map(function (q) { return q.t; }));
     e.pool.forEach(function (q) { verifie(q, age); });
   });
 });
@@ -121,6 +123,6 @@ Object.keys(tout).forEach(function (age) {
 if (fautes.length) { console.error(fautes.join('\n')); console.error(fautes.length + ' faute(s) : rien n\'est écrit.'); process.exit(1); }
 
 var sortie = '// Fichier fabriqué et vérifié par outils/generer-calculs.js : ne pas le modifier à la main.\n' +
-  'window.TRAIN_CALCULS = ' + JSON.stringify(tout).replace(/\{"(titre|nb)"/g, '\n  {"$1"').replace(/"7":/, '\n"7":') + ';\n';
+  'window.TRAIN_CALCULS = ' + JSON.stringify(tout).replace(/\u00a0/g, '\\u00a0').replace(/\{"(titre|nb)"/g, '\n  {"$1"').replace(/"7":/, '\n"7":') + ';\n';
 fs.writeFileSync(path.join(__dirname, '..', 'calculs.js'), sortie);
 console.log(vus + ' questions vérifiées, calculs.js écrit.');

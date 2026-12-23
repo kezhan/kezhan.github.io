@@ -95,7 +95,7 @@
     else if (h < 285) base = 'bleu';
     else base = 'violet';
     if (base === 'rouge' && L > 0.7) base = h < 28 ? 'rose' : 'orange';
-    if (base === 'rose' && L < 0.5) base = (h >= 348 || h < 12) ? 'rouge' : 'violet';
+    if (base === 'rose' && L < 0.57) base = (h >= 348 || h < 12) ? 'rouge' : 'violet';   // un rose sombre (rouge et noir) est un rouge, pas un rose
     if (base === 'rouge' && C < 0.085) return L > 0.75 ? 'beige' : 'marron';
     if (base === 'orange' || base === 'jaune') {
       if (L > 0.84 && C < 0.09) return 'beige';

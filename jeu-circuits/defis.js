@@ -6,12 +6,15 @@
 //   S0 S1    interrupteur, ouvert au départ et à fermer ; S0o = doit rester ouvert ; S0f = déjà fermé ; S0x = fermé, à ouvrir
 //   O0:cle   objet tenu par deux pinces
 //   L2*0     pièce que l'enfant peut tourner : elle est juste en L2, elle démarre en L0
+//   L2~      pièce que l'enfant peut tourner mais qui est déjà bien placée : à lui de voir qu'il ne faut pas y toucher (7 ans)
 //   [L2]     trou : la pièce attend dans le tiroir
 // « plus » ajoute au tiroir des pièces qui ne servent pas (les isolants). verifier.js rejoue tout avec la simulation.
+// D'une partie à l'autre, varie() change un peu chaque défi sans toucher à sa solution : le plan est parfois vu dans une glace,
+// les fils tournants partent dans un autre sens et le tiroir est rangé dans un autre ordre.
 (function (racine, fabrique) {
-  if (typeof module === 'object' && module.exports) module.exports = fabrique();
-  else racine.Defis = fabrique();
-})(this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = fabrique(require('./sim.js'));
+  else racine.Defis = fabrique(racine.Sim);
+})(this, function (Sim) {
   'use strict';
 
   var PETITS = [
@@ -84,9 +87,9 @@
     { titre: 'L’interrupteur',
       dire: 'Répare le circuit, puis ferme l’interrupteur.',
       bravo: 'Interrupteur ouvert : le chemin est coupé. Interrupteur fermé : le courant passe.',
-      plan: ['L1   A0 I1 L2',
-             'I0*1 .  .  S1',
-             'L0   I1 P0 L3*2'] },
+      plan: ['L1   A0  I1 L2~',
+             'I0*1 .   .  S1',
+             'L0   I1~ P0 L3*2'] },
     { titre: 'Conducteur ou isolant ?',
       dire: 'Il manque un morceau. Quel objet laisse passer le courant ? Essaie !',
       bravo: 'Les métaux, comme la clé, sont conducteurs. La gomme et la ficelle sont isolantes : elles arrêtent le courant.',
@@ -121,15 +124,15 @@
       dire: 'Allume seulement l’ampoule rouge. La jaune doit rester éteinte.',
       bravo: 'En dérivation, chaque interrupteur commande sa propre ampoule. C’est comme les lampes de la maison !',
       but: { seules: [1] },
-      plan: ['L1 S0x A0 L2',
-             'T0 S0 A0 T2*1',
-             'L0 I1 P0 L3'] },
+      plan: ['L1  S0x A0 L2',
+             'T0~ S0  A0 T2*1',
+             'L0  I1  P0 L3'] },
     { titre: 'Le court-circuit',
       dire: 'L’ampoule est éteinte et la pile chauffe ! Trouve le fil qui fait un raccourci.',
       bravo: 'Dans un court-circuit, le courant évite l’ampoule en passant par un simple fil. La pile chauffe et se vide très vite.',
-      plan: ['L1   A0 L2',
-             'T2*0 I1 T2',
-             'L0   P0 L3'] },
+      plan: ['L1~  A0  L2~',
+             'T2*0 I1~ T2',
+             'L0   P0  L3'] },
     { titre: 'Trois ampoules bien brillantes',
       dire: 'Allume les trois ampoules, et qu’elles brillent fort !',
       bravo: 'Trois branches en dérivation : trois ampoules bien brillantes.',
@@ -137,7 +140,7 @@
       plan: ['L1   I1 A0 L2',
              '[T0] I1 A0 [T2]',
              'T0*1 A0 I1 T2',
-             'L0   P0 S0 L3'] },
+             'L0   P0 S0 L3~'] },
     { titre: 'La grande guirlande',
       dire: 'Tout est à réparer : les fils, l’objet conducteur et l’interrupteur. À toi !',
       bravo: 'Boucle fermée, conducteur, interrupteur, dérivation : tu sais tout faire. Le jardin est illuminé !',
@@ -162,9 +165,15 @@
   }
   function copie(p) { var q = {}, k; for (k in p) q[k] = p[k]; return q; }
 
+  // la même case vue dans une glace (gauche et droite échangées) : seuls les coudes, les trois branches et les piles changent de sens
+  function reflet(mot) {
+    return mot.replace(/([A-Z])(\d)/, function (_, c, r) { return c + (c === 'L' ? 3 - r : c === 'T' || c === 'P' ? (6 - r) % 4 : r); })
+      .replace(/\*(\d)/, function (_, r) { var c = mot.replace('[', '').charAt(0); return '*' + (c === 'L' ? 3 - r : c === 'T' || c === 'P' ? (6 - r) % 4 : r); });
+  }
+
   // rend { w, h, solution, depart, fentes, tourne, tiroir } : deux grilles de pièces et ce que l'enfant peut bouger
-  function lire(defi) {
-    var lignes = defi.plan.map(function (l) { return l.trim().split(/\s+/); });
+  function lire(defi, miroir) {
+    var lignes = defi.plan.map(function (l) { l = l.trim().split(/\s+/); return miroir ? l.reverse().map(reflet) : l; });
     var w = lignes[0].length, h = lignes.length, d = { w: w, h: h, solution: [], depart: [], fentes: [], tourne: [], tiroir: [] }, nb = 0;
     lignes.forEach(function (l, y) {
       if (l.length !== w) throw new Error('ligne ' + y + ' de « ' + defi.titre + ' » : ' + l.length + ' cases au lieu de ' + w);
@@ -173,11 +182,12 @@
         if (mot === '.') { /* vide */ }
         else if ((m = /^\[(.*)\]$/.exec(mot))) { fente = true; if (m[1]) { sol = piece(m[1]); d.tiroir.push(copie(sol)); } }
         else {
-          m = /^([A-Z]\d(?::\w+)?)([ofx]?)(?:\*(\d))?$/.exec(mot);
+          m = /^([A-Z]\d(?::\w+)?)([ofx]?)(?:\*(\d)|(~))?$/.exec(mot);
           if (!m) throw new Error('case illisible « ' + mot + ' » dans « ' + defi.titre + ' »');
           sol = piece(m[1]); dep = copie(sol);
           if (sol.t === 'inter') { sol.ferme = m[2] === '' || m[2] === 'f'; dep.ferme = m[2] === 'f' || m[2] === 'x'; }
           if (m[3] !== undefined) { tourne = true; dep.r = +m[3]; }
+          if (m[4]) tourne = true;
         }
         if (sol && sol.t === 'amp') { sol.c = nb; if (dep) dep.c = nb; nb++; }
         d.solution.push(sol); d.depart.push(dep); d.fentes.push(fente); d.tourne.push(tourne);
@@ -188,5 +198,27 @@
     return d;
   }
 
-  return { '4': PETITS, '7': GRANDS, lire: lire, piece: piece, copie: copie };
+  // les sens de départ possibles d'un fil tournant : tous ceux qui ne sont pas déjà le bon
+  function sensFaux(sol) {
+    return [0, 1, 2, 3].filter(function (r) { var q = copie(sol); q.r = r; return !Sim.memesPorts(q, sol); });
+  }
+  // une variante du défi. alea() rend un nombre entre 0 et 1 (Math.random dans le jeu, une suite fixe dans verifier.js).
+  // Le départ tiré au sort n'est jamais déjà gagné, et il ne crée (ou n'enlève) jamais de court-circuit par rapport au plan écrit.
+  function varie(defi, alea) {
+    var d = lire(defi, alea() < 0.5), ref = Sim.simuler(d.w, d.h, d.depart), essai, c, res, k, j, t;
+    for (essai = 0; essai < 20; essai++) {
+      c = d.depart.map(function (p) { return p ? copie(p) : null; });
+      d.tourne.forEach(function (oui, i) {
+        if (!oui || Sim.memesPorts(d.depart[i], d.solution[i])) return;      // un fil « ~ » reste bien placé
+        var sens = sensFaux(d.solution[i]);
+        if (sens.length) c[i].r = sens[Math.floor(alea() * sens.length) % sens.length];
+      });
+      res = Sim.simuler(d.w, d.h, c);
+      if (!Sim.gagne(defi.but, res, c) && res.court === ref.court) { d.depart = c; break; }
+    }
+    for (k = d.tiroir.length - 1; k > 0; k--) { j = Math.floor(alea() * (k + 1)) % (k + 1); t = d.tiroir[k]; d.tiroir[k] = d.tiroir[j]; d.tiroir[j] = t; }
+    return d;
+  }
+
+  return { '4': PETITS, '7': GRANDS, lire: lire, varie: varie, reflet: reflet, piece: piece, copie: copie };
 });

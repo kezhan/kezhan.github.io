@@ -1,7 +1,8 @@
 /* Le petit train des nombres.
    Le pays est un long ruban dessiné une fois en SVG ; le train reste au milieu et c'est le pays qui défile (deux plans, parallaxe).
    Les questions viennent de calculs.js (fabriqué et vérifié par outils/generer-calculs.js). Rien n'est envoyé nulle part :
-   seul le choix du son est gardé dans le navigateur, et le paquet de cartes passe par ../cartes/paquet.js s'il est là. */
+   seuls le choix du son (« train-muet ») et la gare atteinte (« train-voyage ») sont gardés dans le navigateur, et le paquet
+   de cartes passe par ../cartes/paquet.js s'il est là. Les essais rejouables sont dans outils/jouer.js. */
 (function () {
 'use strict';
 
@@ -9,7 +10,7 @@ var DONNEES = window.TRAIN_CALCULS;
 var CALME = window.matchMedia('(prefers-reduced-motion: reduce)');
 var $ = function (id) { return document.getElementById(id); };
 var corps = document.body, decor = $('decor'), rame = $('rame'), pieces = $('pieces'), carte = $('carte');
-var W = 1200, H = 700, S = 1, RAIL = 480, QUAI = 190, DS = 1, D = 2800, cam = 0;
+var W = 1200, H = 700, S = 1, RAIL = 480, QUAI = 190, DS = 1, D = 2800, cam = 0, SOUS_CARTE = 215;
 var ENCRE = '#23304a', COULEURS = ['#e2533b', '#f08a3c', '#eaa416', '#7fb842', '#3fa37a', '#2f9aa8', '#3f79c4', '#6b62c9', '#b05cc0', '#e0608f'];
 
 function borne(x, a, b) { return Math.max(a, Math.min(b, x)); }
@@ -192,6 +193,23 @@ function batimentGare(i) {
 
 /* ───────────────────────── le pays ───────────────────────── */
 
+// Le pays est long (dix gares) : il est découpé en tranches, et seules celles qu'on voit sont dessinées et animées.
+var TRANCHES = [], LOTS = {}, NS = 'http://www.w3.org/2000/svg';
+function tranche(plan, a, b, html) { var t = { plan: plan, f: plan.charAt(0) === 'l' ? .3 : 1, a: a, b: b, html: html, g: null, vu: false }; TRANCHES.push(t); return t; }
+function semer(plan, x, demi, html) {      // les petites choses (arbres, fleurs, poteaux) sont regroupées par morceaux de 900
+  var k = plan + Math.floor(x / 900), t = LOTS[k] || (LOTS[k] = tranche(plan, x - demi, x + demi, ''));
+  t.a = Math.min(t.a, x - demi); t.b = Math.max(t.b, x + demi); t.html += html;
+}
+function voirTranches(jusque) {            // « jusque » : prépare aussi (sans les montrer) les tranches du trajet qui vient
+  var demi = (window.innerWidth / S / 2 + 40) / DS;
+  TRANCHES.forEach(function (t) {
+    var d = cam * t.f, vu = t.a + d < demi && t.b + d > -demi;
+    if (jusque != null && t.html && t.a + jusque * t.f < demi && t.b + d > -demi) { t.g.innerHTML = t.html; t.html = ''; }
+    if (vu === t.vu) return;
+    t.vu = vu; if (vu && t.html) { t.g.innerHTML = t.html; t.html = ''; }
+    t.g.style.display = vu ? '' : 'none';
+  });
+}
 function construireDecor() {
   var g = 7, r = function () { g = (g * 16807) % 2147483647; return g / 2147483647; };
   var h = '<defs><linearGradient id="gCiel" gradientUnits="userSpaceOnUse" x1="0" y1="-760" x2="0" y2="0"><stop id="cielHaut" offset="0" stop-color="#a9dcf2"/><stop id="cielBas" offset="1" stop-color="#fff0cf"/></linearGradient></defs>' +
@@ -203,25 +221,27 @@ function construireDecor() {
   h += '</g>';
 
   // le plan lointain : collines, montagnes ou mer selon la gare
-  var loin = '', devantLoin = '', x, i, e;
+  var x, i, e, bout;
   for (x = 1700; x > -10 * D * .3 - 1700; x -= 215) {
     var gi = borne(Math.round(-x / (D * .3)), 0, 10), p = GARES[gi].paysage, a = r(), b = r();
-    if (p === 'mont') { var hm = 250 + a * 170; loin += '<path d="M' + (x - 300) + ' 0L' + x + ' ' + -hm + 'L' + (x + 300) + ' 0z" fill="' + (b > .5 ? '#9fb6d6' : '#8ea8cc') + '"/><path d="M' + x + ' ' + -hm + 'l-54 76 26-12 28 26 28-26 26 12z" fill="#fff"/>'; }
-    if (p === 'mer') { loin += '<rect x="' + (x - 110) + '" y="-76" width="222" height="80" fill="#5db7d6"/><rect x="' + (x - 110) + '" y="-76" width="222" height="7" fill="#8fd3e8"/>';
-      if (a > .55) loin += '<g transform="translate(' + x + ' ' + (-66 + b * 20) + ')"><path d="M-18 0h36l-7 10h-22z" fill="#e2533b"/><path d="M2-2v-40l22 40z" fill="#fff6e3"/></g>';
-      if (b > .5) devantLoin += '<ellipse cx="' + x + '" cy="0" rx="' + (200 + a * 100) + '" ry="' + (30 + b * 26) + '" fill="#f3e2b0"/>'; }
+    if (p === 'mont') { var hm = 250 + a * 170; semer('loinA', x, 310, '<path d="M' + (x - 300) + ' 0L' + x + ' ' + -hm + 'L' + (x + 300) + ' 0z" fill="' + (b > .5 ? '#9fb6d6' : '#8ea8cc') + '"/><path d="M' + x + ' ' + -hm + 'l-54 76 26-12 28 26 28-26 26 12z" fill="#fff"/>'); }
+    if (p === 'mer') { bout = '<rect x="' + (x - 110) + '" y="-76" width="222" height="80" fill="#5db7d6"/><rect x="' + (x - 110) + '" y="-76" width="222" height="7" fill="#8fd3e8"/>';
+      if (a > .55) bout += '<g transform="translate(' + x + ' ' + (-66 + b * 20) + ')"><path d="M-18 0h36l-7 10h-22z" fill="#e2533b"/><path d="M2-2v-40l22 40z" fill="#fff6e3"/></g>';
+      semer('loinA', x, 120, bout);
+      if (b > .5) semer('loinB', x, 310, '<ellipse cx="' + x + '" cy="0" rx="' + (200 + a * 100) + '" ry="' + (30 + b * 26) + '" fill="#f3e2b0"/>'); }
     else {
       var cs = p === 'or' ? ['#f1d77a', '#e8c765', '#f5e08e'] : p === 'foret' ? ['#7fbf7a', '#6fb173', '#8cc983'] : p === 'mont' ? ['#9ccf8f', '#8cc385', '#a9d79a'] : ['#a8dc8c', '#9bd382', '#b4e296'];
       var ry = (p === 'mont' ? 60 : 100) + a * 90, rx = 260 + b * 130;
-      devantLoin += '<ellipse cx="' + x + '" cy="6" rx="' + rx + '" ry="' + ry + '" fill="' + cs[Math.floor(r() * 3)] + '"/>';
-      if (p === 'foret') for (i = 0; i < 3; i++) devantLoin += sapin(x - 120 + i * 110 + r() * 40, .45 + r() * .2, '#4f9a66').replace('translate(', 'translate(0 ' + (-ry * .72) + ') translate(');
+      bout = '<ellipse cx="' + x + '" cy="6" rx="' + rx + '" ry="' + ry + '" fill="' + cs[Math.floor(r() * 3)] + '"/>';
+      if (p === 'foret') for (i = 0; i < 3; i++) bout += sapin(x - 120 + i * 110 + r() * 40, .45 + r() * .2, '#4f9a66').replace('translate(', 'translate(0 ' + (-ry * .72) + ') translate(');
+      semer('loinB', x, 400, bout);
     }
   }
-  h += '<g id="cadreLoin"><g id="loin">' + loin + devantLoin + '</g></g>';
+  h += '<g id="cadreLoin"><g id="loin"><g id="loinA"></g><g id="loinB"></g></g></g>';
   h += '<g id="cadreSol"><rect x="-4000" y="-36" width="8000" height="5000" fill="#8fcf7a"/><rect x="-4000" y="-36" width="8000" height="10" fill="#a4dc8c"/></g>';
 
   // le plan proche : une gare et son trésor tous les D, et ce qu'on croise entre deux
-  var pres = '', devant = '';
+  var pres;
   for (i = 0; i <= 10; i++) {
     var x0 = -i * D, pg = GARES[i].paysage;
     var verdure = function (xx, ee) {
@@ -230,23 +250,24 @@ function construireDecor() {
       if (pg === 'mer') return r() > .5 ? '<g transform="translate(' + xx + ' 0) scale(' + ee + ')"><rect x="-5" y="-90" width="10" height="90" rx="4" fill="#8a5a36"/><ellipse cx="0" cy="-98" rx="52" ry="24" fill="#3f9868"/><ellipse cx="-16" cy="-108" rx="26" ry="12" fill="rgba(255,255,255,.12)"/></g>' : buisson(xx, ee * 1.2, '#7fbf7a');
       return r() > .3 ? arbreRond(xx, ee, r() > .5 ? '#5fae6b' : '#6fbb62') : buisson(xx, ee * 1.3);
     };
-    pres += '<g transform="translate(' + x0 + ' -34)">';
+    pres = '<g transform="translate(' + x0 + ' -34)">';
     pres += '<ellipse cx="350" cy="0" rx="330" ry="128" fill="#9bd686"/><ellipse cx="350" cy="0" rx="330" ry="128" fill="' + (pg === 'or' ? 'rgba(245,215,110,.5)' : pg === 'mer' ? 'rgba(243,226,176,.6)' : 'rgba(255,255,255,0)') + '"/>';
     pres += verdure(-560, .9) + verdure(-640, 1.1) + verdure(700, 1) + verdure(790, .8) + verdure(-800, .9);
     pres += '<g transform="translate(350 -112) scale(1.5)">' + TRESORS[GARES[i].t]() + '</g>';
     pres += '<g class="gare" id="gare' + i + '" transform="translate(-330 0)">' + batimentGare(i) + '</g>';
-    pres += '</g>';
-    if (i < 10) for (x = x0 - 900; x > x0 - D + 860; x -= 150 + r() * 130) { e = .7 + r() * .5; pg = GARES[x > x0 - D / 2 ? i : i + 1].paysage; pres += '<g transform="translate(' + x + ' -34)">' + verdure(0, e) + '</g>'; }
+    tranche('presA', x0 - 900, x0 + 900, pres + '</g>');
+    if (i < 10) for (x = x0 - 900; x > x0 - D + 860; x -= 150 + r() * 130) { e = .7 + r() * .5; pg = GARES[x > x0 - D / 2 ? i : i + 1].paysage; semer('presA', x, 110, '<g transform="translate(' + x + ' -34)">' + verdure(0, e) + '</g>'); }
   }
-  for (x = 1300; x > -10 * D - 1400; x -= 420) if (Math.abs(x + Math.round(-x / D) * D) > 880 && x < 0) pres += '<g transform="translate(' + x + ' -34)"><rect x="-4" y="-150" width="8" height="150" fill="#8a5a36"/><rect x="-22" y="-140" width="44" height="6" rx="3" fill="#8a5a36"/>' + (Math.abs(x - 420 + Math.round(-(x - 420) / D) * D) > 880 ? '<path d="M-20-138Q-210-112-400-138M20-138Q-190-108-380-138" stroke="rgba(35,48,74,.35)" stroke-width="2" fill="none"/>' : '') + '</g>';
+  for (x = 1300; x > -10 * D - 1400; x -= 420) if (Math.abs(x + Math.round(-x / D) * D) > 880 && x < 0) semer('presB', x - 190, 230, '<g transform="translate(' + x + ' -34)"><rect x="-4" y="-150" width="8" height="150" fill="#8a5a36"/><rect x="-22" y="-140" width="44" height="6" rx="3" fill="#8a5a36"/>' + (Math.abs(x - 420 + Math.round(-(x - 420) / D) * D) > 880 ? '<path d="M-20-138Q-210-112-400-138M20-138Q-190-108-380-138" stroke="rgba(35,48,74,.35)" stroke-width="2" fill="none"/>' : '') + '</g>');
   for (x = 1500; x > -10 * D - 1500; x -= 70 + r() * 90) { var y = 40 + r() * 260, cf = ['#fff', '#f5b93a', '#e2533b', '#fff', '#b05cc0'][Math.floor(r() * 5)];
-    devant += '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 0q-6-14-12-12M0 0q0-18 2-20M0 0q8-12 14-10" stroke="#5fae5a" stroke-width="4" fill="none" stroke-linecap="round"/>' + (r() > .45 ? '<circle cx="2" cy="-22" r="7" fill="' + cf + '"/><circle cx="2" cy="-22" r="3" fill="#f7c531"/>' : '') + '</g>'; }
-  h += '<g id="cadrePres"><g id="pres">' + pres + '</g></g>';
+    semer('devant', x, 30, '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 0q-6-14-12-12M0 0q0-18 2-20M0 0q8-12 14-10" stroke="#5fae5a" stroke-width="4" fill="none" stroke-linecap="round"/>' + (r() > .45 ? '<circle cx="2" cy="-22" r="7" fill="' + cf + '"/><circle cx="2" cy="-22" r="3" fill="#f7c531"/>' : '') + '</g>'); }
+  h += '<g id="cadrePres"><g id="pres"><g id="presA"></g><g id="presB"></g></g></g>';
   h += '<g id="voie"><rect x="-4000" y="-7" width="8000" height="26" fill="#cdbb9b"/><rect x="-4000" y="15" width="8000" height="5" fill="#b9a583"/><g id="traverses">';
   for (x = -2600; x < 2640; x += 40) h += '<rect x="' + x + '" y="5" width="16" height="9" rx="2" fill="#8a6442"/>';
   h += '</g><rect x="-4000" y="0" width="8000" height="6" rx="3" fill="#5d6577"/><rect x="-4000" y="0" width="8000" height="2" fill="#aab2c0"/></g>';
-  h += '<g id="cadreDevant"><g id="devant">' + devant + '</g></g>';
+  h += '<g id="cadreDevant"><g id="devant"></g></g>';
   decor.innerHTML = h;
+  TRANCHES.forEach(function (t) { t.g = document.createElementNS(NS, 'g'); t.g.style.display = 'none'; $(t.plan).appendChild(t.g); });
 }
 function mix(a, b, t) { var p = function (c, i) { return parseInt(c.substr(1 + i * 2, 2), 16); }, o = '#';
   for (var i = 0; i < 3; i++) o += ('0' + Math.round(p(a, i) + (p(b, i) - p(a, i)) * t).toString(16)).slice(-2); return o; }
@@ -262,9 +283,16 @@ function placerPays() {
   $('traverses').setAttribute('transform', 'translate(' + ((cam * DS) % 40) + ' 0)');
   for (var i = 1; i < CIELS.length; i++) if (p <= CIELS[i][0]) { var t = (p - CIELS[i - 1][0]) / (CIELS[i][0] - CIELS[i - 1][0]);
     var haut = mix(CIELS[i - 1][1], CIELS[i][1], t), bas = mix(CIELS[i - 1][2], CIELS[i][2], t);
-    $('cielHaut').setAttribute('stop-color', haut); $('cielBas').setAttribute('stop-color', bas); corps.style.background = haut; break; }
+    $('cielHaut').setAttribute('stop-color', haut); $('cielBas').setAttribute('stop-color', bas);
+    if (!rame.classList.contains('roule') && haut !== fondPage) corps.style.background = fondPage = haut;      // le tour de la scène : pas pendant que le train roule
+    break; }
   var hautCiel = RAIL - 160 * DS - 80;
-  $('soleil').setAttribute('transform', 'translate(' + (W * (.9 - .72 * p)) + ' ' + (RAIL - 150 * DS - Math.sin(Math.PI * (.22 + .66 * p)) * hautCiel * .92) + ')');
+  $('soleil').setAttribute('transform', 'translate(' + (W * (.9 - .72 * p)).toFixed(1) + ' ' + (RAIL - 150 * DS - Math.sin(Math.PI * (.22 + .66 * p)) * hautCiel * .92).toFixed(1) + ')');
+  voirTranches();
+}
+var fondPage = '';
+function placerNuages() {
+  var hautCiel = RAIL - 160 * DS - 80;
   [].forEach.call(decor.querySelectorAll('.forme'), function (f) { var n = +f.dataset.n; f.setAttribute('transform', 'translate(' + (W / 2 + (n - 1) * 380) + ' ' + (88 + [.1, .42, .24][n] * hautCiel) + ') scale(' + f.dataset.e + ')'); });
 }
 function taille() {
@@ -275,10 +303,14 @@ function taille() {
   QUAI = haut ? Math.round(borne(H * .34, 360, 600)) : Math.round(borne(H * .3, 150, 270));
   RAIL = Math.round(H - QUAI - 34);
   DS = borne(Math.min((RAIL - 64) / 440, W / 960), .5, 1.3);
+  // les boutons gardent au moins 46 px d'écran, même quand la scène est très réduite (téléphone)
+  var bas = H < 640 && !haut, doigt = Math.ceil(46 / S), cible = Math.max(haut ? 80 : bas ? 58 : 52, doigt), hautCarte = cible + (haut ? 28 : bas ? 16 : 24);
+  SOUS_CARTE = hautCarte + 139;
   var st = document.documentElement.style;
+  st.setProperty('--cible', cible + 'px'); st.setProperty('--redire', Math.max(haut ? 84 : bas ? 58 : 60, doigt) + 'px'); st.setProperty('--haut-carte', hautCarte + 'px');
   st.setProperty('--W', W + 'px'); st.setProperty('--H', H + 'px'); st.setProperty('--s', S); st.setProperty('--rail', RAIL + 'px'); st.setProperty('--quai', QUAI + 'px');
-  corps.classList.toggle('haut', haut); corps.classList.toggle('bas', H < 640 && !haut);
-  placerPays(); ajusterRame(); ajusterPieces();
+  corps.classList.toggle('haut', haut); corps.classList.toggle('bas', bas);
+  placerPays(); placerNuages(); ajusterRame(); ajusterPieces();
 }
 
 /* ───────────────────────── le son ───────────────────────── */
@@ -333,9 +365,9 @@ function dire(txt) {
 /* ───────────────────────── l'état et les outils du jeu ───────────────────────── */
 
 var J = { age: '4', etape: 0, file: [], qi: 0, q: null, err: 0, revoir: [], gen: 0, occupe: true, agir: null, consigne: '' };
-var minuteries = [], tchous = null;
+var minuteries = [], tchous = null, prise = null;
 function apres(ms, f) { var g = J.gen; minuteries.push(setTimeout(function () { if (g === J.gen) f(); }, ms)); }
-function toutArreter() { J.gen++; minuteries.forEach(clearTimeout); minuteries = []; clearInterval(tchous); J.occupe = true; if (window.speechSynthesis) speechSynthesis.cancel();
+function toutArreter() { J.gen++; prise = null; corps.classList.remove('roule', 'glisse'); minuteries.forEach(clearTimeout); minuteries = []; clearInterval(tchous); J.occupe = true; if (window.speechSynthesis) speechSynthesis.cancel();
   rame.classList.remove('roule'); corps.classList.remove('voyage'); $('timbre').hidden = true; $('fete').innerHTML = ''; [].forEach.call(document.querySelectorAll('.piece.vol'), function (x) { x.remove(); }); }
 
 function veh(classe, dessin, w, h) { var v = elt('<div class="veh ' + classe + '">' + svg(w || 150, h || 130, dessin) + '</div>'); v.dataset.w = w || 150; v.dataset.h = h || 130; return v; }
@@ -343,11 +375,13 @@ function loco() { var v = veh('loco', dessinLoco(), 170, 130); v.appendChild(elt
 function wagonNum(n, classe) { var v = veh('num ' + (classe || ''), dessinWagonNum(n)); v.dataset.n = n; return v; }
 function fantome(n) { var v = veh('fantome actif', dessinFantome(n)); v.dataset.n = n; return v; }
 function plat(n, ferme, delai) { return veh('plat' + (ferme ? ' ferme' : ''), dessinPlat(n, ferme, delai)); }
-function montrerRame(liste, entree) { rame.innerHTML = ''; liste.forEach(function (v, i) { if (entree && i) { v.classList.add('entre'); v.style.animationDelay = i * 60 + 'ms'; } rame.appendChild(v); }); ajusterRame(); }
+function montrerRame(liste, entree) { rame.innerHTML = ''; liste.forEach(function (v, i) { if (entree && i) { v.classList.add('entre'); v.style.animationDelay = i * 60 + 'ms'; } rame.appendChild(v); });
+  if (entree) { rame.style.transition = 'none'; ajusterRame(); void rame.offsetWidth; rame.style.transition = ''; }      // un nouveau train arrive tout de suite à la bonne taille
+  else ajusterRame(); }
 function ajusterRame() {
   var large = 0, haut = 0; [].forEach.call(rame.children, function (v) { large += +v.dataset.w; haut = Math.max(haut, +v.dataset.h); });
   if (!large) return;
-  var k = Math.min((W - 60) / large, haut > 150 ? (RAIL - 150) / haut : Math.min(1.3, (RAIL - 215) / 130));
+  var k = Math.min((W - 60) / large, haut > 150 ? (RAIL - SOUS_CARTE + 65) / haut : Math.min(1.3, (RAIL - SOUS_CARTE) / 130));
   document.documentElement.style.setProperty('--k', borne(k, .2, 1.3).toFixed(3));
 }
 function ajusterPieces() {
@@ -361,12 +395,13 @@ function ajusterPieces() {
   mieux = Math.floor(Math.max(mieux, 56));
   pieces.style.setProperty('--pw', mieux + 'px'); pieces.style.width = Math.min(W, par * (mieux + 18) + 48) + 'px';   // des rangées égales
 }
-function poserPieces(liste) { pieces.innerHTML = ''; liste.forEach(function (p, i) { p.style.animationDelay = i * 60 + 'ms'; pieces.appendChild(p); }); ajusterPieces(); }
+function poserPieces(liste) { prise = null; corps.classList.remove('glisse'); pieces.innerHTML = ''; liste.forEach(function (p, i) { p.style.animationDelay = i * 60 + 'ms'; pieces.appendChild(p); }); ajusterPieces(); }
 function piece(classe, dedans, valeur, nom) { var p = elt('<button type="button" class="piece ' + classe + '" aria-label="' + nom + '">' + dedans + '</button>'); p.dataset.v = valeur; return p; }
 function pieceNombre(n) { return piece('nombre', n, n, n); }
 function pieceWagon(n) { return piece('wagon', '<svg viewBox="-6 14 162 120">' + dessinWagonNum(n) + '</svg>', n, 'Wagon ' + n); }
 function trouvePiece(v) { return [].filter.call(pieces.children, function (p) { return +p.dataset.v === v && !p.classList.contains('partie'); })[0]; }
 function indice(v) { var p = trouvePiece(v); if (p) p.classList.add('indice'); }
+function pause(ms) { J.occupe = true; apres(ms, function () { J.occupe = false; }); }      // après une erreur, un temps pour regarder l'aide : taper partout très vite ne sert à rien
 function faux(p) { sons.non(); J.err++; if (p) { p.classList.remove('non'); void p.offsetWidth; p.classList.add('non'); } }
 function secoue(e) { e.classList.remove('non'); void e.offsetWidth; e.classList.add('non'); }
 
@@ -384,8 +419,9 @@ function bulle(v, txt, classe) { var old = v.querySelector('.bulle'); if (old) o
 function oteBulles() { [].forEach.call(rame.querySelectorAll('.bulle'), function (b) { b.remove(); }); }
 function defile(vehs, textes, pas, fin) {      // les bulles apparaissent wagon après wagon : c'est le comptage de b en b
   oteBulles();
+  var dernier = -1; textes.forEach(function (t, i) { if (t != null) dernier = i; });
   vehs.forEach(function (v, i) { apres(i * pas, function () {
-    if (textes[i] != null) bulle(v, textes[i], i === vehs.length - 1 ? (textes[i] === '?' ? 'q' : 'total') : '');
+    if (textes[i] != null) bulle(v, textes[i], i === dernier ? (textes[i] === '?' ? 'q' : 'total') : '');
     v.classList.add('allume'); sons.pose(i + 1); apres(pas * .9, function () { v.classList.remove('allume'); });
   }); });
   apres(vehs.length * pas + 100, fin || function () {});
@@ -418,10 +454,15 @@ TYPES.ordre = function (q) {
   var liste = [loco()].concat(suite(1, q.poses).map(function (n) { return wagonNum(n); })), prochain = q.poses + 1, trou = fantome(prochain);
   liste.push(trou); montrerRame(liste, true);
   poserPieces(q.tas.map(pieceWagon)); picto('ordre');
-  J.consigne = q.poses ? 'Quel wagon vient après le ' + q.poses + ' ?' : 'Remets les wagons dans l’ordre. Qui est le premier ?';
+  var rates = 0;
+  J.consigne = q.poses ? 'Quel wagon vient après le ' + q.poses + '\u00a0?' : 'Remets les wagons dans l’ordre. Qui est le premier\u00a0?';
   J.agir = function (p, n, depuis) {
-    if (n !== prochain) { faux(p); trou.classList.add('aide'); if (J.err >= 2) indice(prochain); return; }
-    J.occupe = true; [].forEach.call(pieces.children, function (x) { x.classList.remove('indice'); });
+    if (n !== prochain) {       // l'aide : d'abord les points à compter dans le wagon à trouver, puis le bon wagon qui s'allume
+      faux(p); trou.classList.add('aide'); rates++; pause(700);
+      if (rates >= 2) { indice(prochain); dire('C’est le ' + prochain + '.'); } else dire('Compte les points rouges.');
+      return;
+    }
+    J.occupe = true; rates = 0; [].forEach.call(pieces.children, function (x) { x.classList.remove('indice'); });
     voler(p, trou, depuis, function () {
       rame.insertBefore(wagonNum(n, 'neuf'), trou); sons.pose(n); dire(String(n)); prochain++;
       if (prochain > q.a) { trou.remove(); ajusterRame(); reussi(); return; }
@@ -432,21 +473,21 @@ TYPES.ordre = function (q) {
 
 // 4 ans : trouver le wagon qui manque
 TYPES.manque = function (q) {
-  var trous = [], t = 0;
+  var trous = [], t = 0, rates = 0;
   montrerRame([loco()].concat(suite(1, q.a).map(function (n) { if (q.trous.indexOf(n) < 0) return wagonNum(n); var f = fantome(n); f.classList.remove('actif'); trous.push(f); return f; })), true);
   trous[0].classList.add('actif');
   poserPieces(q.choix.map(pieceWagon)); picto('manque');
-  J.consigne = q.trous.length > 1 ? 'Il manque deux wagons. Lesquels ?' : 'Il manque un wagon. Lequel ?';
+  J.consigne = q.trous.length > 1 ? 'Il manque deux wagons. Lesquels\u00a0?' : 'Il manque un wagon. Lequel\u00a0?';
   J.agir = function (p, n, depuis) {
     var trou = trous[t];
     if (n !== q.trous[t]) {
-      faux(p); trou.classList.add('aide');
-      if (J.err === 1) { J.occupe = true; var avant = [].slice.call(rame.querySelectorAll('.veh.num, .veh.fantome')).slice(0, q.trous[t]);   // on recompte depuis 1 jusqu'au trou
+      faux(p); trou.classList.add('aide'); rates++;
+      if (rates === 1) { J.occupe = true; dire('Compte les wagons depuis le début.'); var avant = [].slice.call(rame.querySelectorAll('.veh.num, .veh.fantome')).slice(0, q.trous[t]);   // on recompte depuis 1 jusqu'au trou
         defile(avant, avant.map(function () { return null; }), 300, function () { J.occupe = false; }); }
-      else indice(q.trous[t]);
+      else { indice(q.trous[t]); dire('C’est le ' + q.trous[t] + '.'); pause(700); }
       return;
     }
-    J.occupe = true; [].forEach.call(pieces.children, function (x) { x.classList.remove('indice'); });
+    J.occupe = true; rates = 0; [].forEach.call(pieces.children, function (x) { x.classList.remove('indice'); });
     voler(p, trou, depuis, function () {
       rame.replaceChild(wagonNum(n, 'neuf'), trou); sons.pose(n); dire(String(n)); t++;
       if (t >= trous.length) { reussi(); return; }
@@ -461,14 +502,14 @@ TYPES.complete = function (q) {
   montrerRame([loco(), v], true);
   var large = Math.max.apply(null, q.choix);
   poserPieces(q.choix.map(function (k) { return piece('banc', dessinBanc(k, null, large), k, k + (k > 1 ? ' amis' : ' ami')); })); picto('complete');
-  J.consigne = 'Il faut ' + q.total + ' amis dans le wagon. Quel groupe remplit toutes les places ?';
+  J.consigne = 'Il faut ' + q.total + ' amis dans le wagon. Quel groupe remplit toutes les places\u00a0?';
   var peindre = function (la, avant) { v.querySelector('svg').innerHTML = dessinVoiture(q.total, la, avant); };
   J.agir = function (p, k) {
     J.occupe = true; var montent = Math.min(k, manque);
     for (var i = 1; i <= montent; i++) (function (i) { apres((i - 1) * 190, function () { peindre(q.la + i, q.la + i - 1); sons.pose(q.la + i); }); })(i);
     apres(montent * 190 + 150, function () {
-      if (k === manque) { dire(q.total + ' !'); reussi(); return; }
-      faux(p);
+      if (k === manque) { dire(q.total + '\u00a0!'); reussi(); return; }
+      faux(p); dire(k < manque ? 'Il reste des places vides.' : 'Il y a trop d’amis\u00a0: il n’y a pas assez de places.');
       if (k < manque) [].forEach.call(v.querySelectorAll('.fenetre.vide'), function (f) { f.classList.add('clignote'); });   // il reste des places vides
       else p.innerHTML = dessinBanc(k, k - manque, large);                                                                    // il reste des amis sur le quai
       apres(1500, function () { peindre(q.la, 99); p.innerHTML = dessinBanc(k, null, large); p.classList.add('essaye'); if (J.err >= 2) indice(manque); J.occupe = false; });
@@ -481,14 +522,16 @@ function equation(q, rep) { return q.a + ' × ' + q.b + ' = <i>' + (rep == null 
 function wagonsCharges() { return [].slice.call(rame.querySelectorAll('.veh.plat')); }
 function cumul(q, jusque) { return suite(1, q.a).map(function (i) { return i <= jusque ? i * q.b : '?'; }); }
 function demanderTotal(q) {
+  var rates = 0;
   poserPieces(q.choix.map(pieceNombre));
   J.agir = function (p, n) {
     var ws = wagonsCharges();
     ws.forEach(function (w) { w.classList.add('ouvert'); });
     if (n !== q.rep) {
-      faux(p); p.classList.add('essaye'); p.disabled = true; J.occupe = true;
+      faux(p); p.classList.add('essaye'); p.disabled = true; J.occupe = true; rates++;
       // l'aide : on compte de b en b au-dessus des wagons ; au deuxième essai raté, jusqu'au bout
-      var tout = J.err >= 2 || q.a === 1;
+      var tout = rates >= 2 || q.a === 1;
+      $('pourquoi').textContent = 'On compte de ' + q.b + ' en ' + q.b + '.';
       defile(ws, tout ? cumul(q, q.a) : cumul(q, q.a - 1), 380, function () { if (tout) indice(q.rep); J.occupe = false; });
       return;
     }
@@ -501,22 +544,23 @@ function demanderTotal(q) {
 TYPES.fois = function (q) {
   montrerRame([loco()].concat(suite(1, q.a).map(function (i) { return plat(q.b, q.ferme, 250 + i * 110); })), true);
   ecrire(etiquette(q), '<b>' + q.a + '</b> wagon' + (q.a > 1 ? 's' : '') + ' de <b>' + q.b + '</b> caisses', equation(q));
-  J.consigne = q.a + ' wagons de ' + q.b + ' caisses. Combien de caisses en tout ?';
+  J.consigne = q.a + ' wagons de ' + q.b + ' caisses. Combien de caisses en tout\u00a0?';
   demanderTotal(q);
 };
 TYPES.charge = function (q) {
   var j = 0;
   montrerRame([loco()].concat(suite(1, q.a).map(function () { return plat(0); })), true);
   ecrire(etiquette(q), 'Charge <b>' + q.a + '</b> wagons de <b>' + q.b + '</b> caisses', '', 'Le même paquet dans chaque wagon.');
-  J.consigne = 'Charge ' + q.a + ' wagons de ' + q.b + ' caisses : le même paquet dans chaque wagon.';
-  poserPieces(q.paquets.map(function (k) { return piece('paquet', dessinPaquet(k), k, 'Paquet de ' + k + ' caisses'); }));
+  J.consigne = 'Charge ' + q.a + ' wagons de ' + q.b + ' caisses\u00a0: le même paquet dans chaque wagon.';
+  poserPieces(q.paquets.map(function (k) { return piece('paquet', dessinPaquet(k), k, 'Paquet de ' + k + (k > 1 ? ' caisses' : ' caisse')); }));
   J.agir = function (p, k) {
     var w = wagonsCharges()[j], tas = w.querySelector('.tas');
     tas.innerHTML = caisses(k, 75, 88, 116, 32, 0); sons.pose(j + 3); J.occupe = true;
     if (k === q.b) {
       j++; bulle(w, q.b);
       if (j < q.a) { J.occupe = false; return; }
-      apres(650, function () { oteBulles(); ecrire(etiquette(q), '<b>' + q.a + '</b> wagons de <b>' + q.b + '</b> caisses : combien en tout ?', equation(q)); dire('Combien de caisses en tout ?'); demanderTotal(q); J.occupe = false; });
+      apres(650, function () { oteBulles(); ecrire(etiquette(q), '<b>' + q.a + '</b> wagons de <b>' + q.b + '</b> caisses\u00a0: combien en tout\u00a0?', equation(q));
+        J.consigne = q.a + ' wagons de ' + q.b + ' caisses. Combien de caisses en tout\u00a0?'; dire('Combien de caisses en tout\u00a0?'); demanderTotal(q); J.occupe = false; });
       return;
     }
     bulle(w, k + ' ≠ ' + q.b, 'q');
@@ -528,7 +572,7 @@ TYPES.charge = function (q) {
 
 // 7 ans : dizaines et unités
 function tableau(d, u, cibleD, cibleU) {
-  return '<span class="du"><span id="caseD"><small>dizaines</small>' + d + (cibleD != null ? ' <em>→ ' + cibleD + '</em>' : '') + '</span><span id="caseU"><small>unités</small>' + u + (cibleU != null ? ' <em>→ ' + cibleU + '</em>' : '') + '</span></span>';
+  return '<span class="du"><span id="caseD"><small>dizaines</small><b>' + d + (cibleD != null ? '<em> → ' + cibleD + '</em>' : '') + '</b></span><span id="caseU"><small>unités</small><b>' + u + (cibleU != null ? '<em> → ' + cibleU + '</em>' : '') + '</b></span></span>';
 }
 function rameNombre(d, u, neuf, delai) {
   var l = [loco()];
@@ -540,35 +584,39 @@ TYPES.compose = function (q) {
   var d = 0, u = 0, D0 = Math.floor(q.n / 10), U0 = q.n % 10, aide = false;
   var peindre = function (neuf) {
     montrerRame(rameNombre(d, u, neuf));
-    [].forEach.call(rame.querySelectorAll('.plat'), function (w) { w.classList.add('touche'); });
+    [].forEach.call(rame.querySelectorAll('.plat'), function (w) {       // ce qui est chargé peut être enlevé : un rond « − » le montre
+      if (!w.classList.contains('dix') && !u) return;
+      w.classList.add('touche'); w.appendChild(elt('<span class="moins">−</span>')); });
     if (neuf === 'u') { var cs = rame.querySelectorAll('.unites .caisse'); if (cs.length) cs[cs.length - 1].style.animationDelay = '0ms'; }
     $('eq').innerHTML = tableau(d, u, aide && d !== D0 ? D0 : null, aide && u !== U0 ? U0 : null);
   };
   ecrire(etiquette(q), 'Charge <b>' + q.n + '</b> caisses', '', 'Un wagon plein = 10 caisses');
-  J.consigne = 'Charge ' + q.n + ' caisses, avec des wagons de dix et des caisses toutes seules. Puis appuie sur Départ.';
+  J.consigne = 'Charge ' + q.n + ' caisses, avec des wagons de dix et des caisses toutes seules. S’il y en a trop, touche un wagon pour en enlever. Puis appuie sur Départ.';
   peindre();
   poserPieces([
     piece('outil', '<svg viewBox="-6 14 162 120">' + dessinPlat(10, 0, -1e4) + '</svg><b>+</b>', 10, 'Ajouter un wagon de 10 caisses'),
     piece('outil', '<svg viewBox="0 0 162 120"><g transform="translate(34 14) scale(2.3)">' + caisses(1, 20, 40, 120, 40, -1e4) + '</g></svg><b>+</b>', 1, 'Ajouter une caisse'),
-    piece('depart', '<svg viewBox="0 0 40 40"><path d="M9 36V5" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M11 6h22l-6 8 6 8H11z" fill="#fff"/></svg>Départ', 0, 'Départ : vérifier le chargement')
+    piece('depart', '<svg viewBox="0 0 40 40"><path d="M9 36V5" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M11 6h22l-6 8 6 8H11z" fill="#fff"/></svg>Départ', 0, 'Départ\u00a0: vérifier le chargement')
   ]);
   J.agir = function (p, v) {
     if (v === 10) { if (d < 9) { d++; sons.pose(d); peindre('d'); } else secoue(p); return; }
     if (v === 1) {
       if (u < 9) { u++; sons.clic(); peindre('u'); }
-      else if (d < 9) { u = 0; d++; sons.echange(); peindre('d'); $('pourquoi').textContent = '10 caisses = 1 wagon plein !'; }   // dix unités deviennent une dizaine
+      else if (d < 9) { u = 0; d++; sons.echange(); peindre('d'); $('pourquoi').textContent = '10 caisses = 1 wagon plein\u00a0!'; }   // dix unités deviennent une dizaine
       else secoue(p);
       return;
     }
     if (10 * d + u === q.n) {
       J.occupe = true; $('eq').innerHTML = tableau(d, u) + ' = <i>' + q.n + '</i>'; $('caseD').classList.add('ok'); $('caseU').classList.add('ok');
       $('pourquoi').textContent = D0 + ' dizaine' + (D0 > 1 ? 's' : '') + ' et ' + U0 + ' unité' + (U0 > 1 ? 's' : '');
-      var ws = wagonsCharges(); defile(ws, suite(1, D0).map(function (i) { return i * 10; }).concat([q.n]), 190, reussi);
+      [].forEach.call(rame.querySelectorAll('.moins'), function (m) { m.parentNode.classList.remove('touche'); m.remove(); });
+      var ws = wagonsCharges(); defile(ws, suite(1, D0).map(function (i) { return i * 10; }).concat([U0 ? q.n : null]), 190, reussi);
       return;
     }
     faux(p); aide = J.err >= 2; $('eq').innerHTML = tableau(d, u, aide && d !== D0 ? D0 : null, aide && u !== U0 ? U0 : null);
     if (d !== D0) secoue($('caseD')); if (u !== U0) secoue($('caseU'));
-    $('pourquoi').textContent = d !== D0 ? 'Regarde le chiffre des dizaines : ' + D0 + ' wagons pleins.' : 'Regarde le chiffre des unités : ' + U0 + ' caisse' + (U0 > 1 ? 's' : '') + ' en plus.';
+    $('pourquoi').textContent = d !== D0 ? 'Regarde le chiffre des dizaines\u00a0: ' + D0 + (D0 > 1 ? ' wagons pleins.' : ' wagon plein.') + (d > D0 ? ' Touche un wagon pour l’enlever.' : '') :
+      'Regarde le chiffre des unités\u00a0: ' + (U0 ? U0 + ' caisse' + (U0 > 1 ? 's' : '') + ' en plus.' : '0, pas de caisse en plus.') + (u > U0 ? ' Touche le dernier wagon pour enlever une caisse.' : '');
   };
   J.toucheWagon = function (w) {
     if (w.classList.contains('dix')) { if (d > 0) { d--; sons.clic(); peindre(); } }
@@ -577,8 +625,8 @@ TYPES.compose = function (q) {
 };
 TYPES.lis = function (q) {
   montrerRame(rameNombre(q.d, q.u, null, 300), true);
-  ecrire(etiquette(q), 'Combien de caisses dans le train ?', '<i>?</i>', 'Un wagon plein = 10 caisses');
-  J.consigne = 'Combien de caisses dans le train ? Un wagon plein, c’est dix caisses.';
+  ecrire(etiquette(q), 'Combien de caisses dans le train\u00a0?', '<i>?</i>', 'Un wagon plein = 10 caisses');
+  J.consigne = 'Combien de caisses dans le train\u00a0? Un wagon plein, c’est dix caisses.';
   poserPieces(q.choix.map(pieceNombre));
   var textes = suite(1, q.d).map(function (i) { return i * 10; });
   J.agir = function (p, n) {
@@ -586,26 +634,35 @@ TYPES.lis = function (q) {
     if (n !== q.rep) {
       faux(p); p.classList.add('essaye'); p.disabled = true; J.occupe = true;
       $('eq').innerHTML = tableau(q.d, q.u); $('pourquoi').textContent = 'On compte les wagons pleins de 10 en 10, puis les caisses.';
-      var tout = J.err >= 2;
-      defile(ws, textes.concat([tout ? q.rep : (q.u ? '+ ' + q.u : '?')]), 360, function () { if (tout) indice(q.rep); J.occupe = false; });
+      var tout = J.err >= 2, aide = textes.slice();
+      if (!q.u && !tout) aide[aide.length - 1] = '?';        // pas de caisse seule : on s'arrête avant le dernier wagon plein, sans donner la réponse
+      defile(ws, aide.concat([q.u ? (tout ? q.rep : '+ ' + q.u) : null]), 360, function () { if (tout) indice(q.rep); J.occupe = false; });
       return;
     }
     J.occupe = true; p.classList.add('juste'); [].forEach.call(pieces.children, function (x) { x.classList.remove('indice'); });
     $('eq').innerHTML = tableau(q.d, q.u) + ' = <i>' + q.rep + '</i>'; $('pourquoi').textContent = q.d + ' dizaine' + (q.d > 1 ? 's' : '') + ' et ' + q.u + ' unité' + (q.u > 1 ? 's' : '');
-    defile(ws, textes.concat([q.rep]), 180, reussi);
+    defile(ws, textes.concat([q.u ? q.rep : null]), 180, reussi);
   };
 };
 
 /* ───────────────────────── le fil du voyage ───────────────────────── */
 
+function varier(q) {       // d'une partie à l'autre, les réponses ne sont pas rangées au même endroit (les nombres, eux, viennent tels quels de calculs.js)
+  if (q.choix) q.choix = melange(q.choix);
+  if (q.paquets) q.paquets = melange(q.paquets);
+  if (q.tas && q.tas.length > 1) do { q.tas = melange(q.tas); } while (q.tas.every(function (x, i) { return x === q.poses + 1 + i; }));
+  return q;
+}
+function meme(q) { return JSON.stringify([q.t, q.a, q.b, q.poses, q.trous, q.total, q.la, q.n, q.d, q.u, q.ferme]); }      // la même question, quel que soit l'ordre des réponses
 function tirer(pool, nb) {
   var vus = {}, t = [];
-  melange(pool).forEach(function (q) { var c = JSON.stringify(q); if (!vus[c] && t.length < nb) { vus[c] = 1; t.push(copie(q)); } });
+  melange(pool).forEach(function (q) { var c = meme(q); if (!vus[c] && t.length < nb) { vus[c] = 1; t.push(varier(copie(q))); } });
   return t;
 }
-function preparerEtape() {
+function preparerEtape(seule) {
   var e = DONNEES[J.age][J.etape];
-  J.file = tirer(e.pool, e.nb);
+  J.file = seule == null ? tirer(e.pool, e.nb) : [varier(copie(e.pool[seule]))];
+  garder();
   J.revoir.splice(0).forEach(function (q) { q.revient = true; J.file.push(q); });     // les calculs ratés à la gare d'avant reviennent ici, en fin d'étape
   J.qi = 0; carte.hidden = false; corps.classList.remove('voyage');
   [].forEach.call($('ligne').children, function (li, i) { li.classList.toggle('ici', i === J.etape); });
@@ -617,10 +674,20 @@ function poser() {
   TYPES[q.t](q);
   if (J.age === '4') dire(J.consigne);
 }
+// Le voyage en cours est gardé dans le navigateur (l'âge et la gare) : après un rechargement, on peut le continuer.
+function garder() { try { if (J.etape > 0) localStorage.setItem('train-voyage', JSON.stringify({ age: J.age, etape: J.etape })); } catch (e) { /* pas de mémoire : on repartira du début */ } }
+function oublier() { try { localStorage.removeItem('train-voyage'); } catch (e) { /* rien à oublier */ } }
+function garde() {
+  try { var v = JSON.parse(localStorage.getItem('train-voyage') || 'null');
+    if (v && (v.age === '4' || v.age === '7') && v.etape === Math.floor(v.etape) && v.etape >= 1 && v.etape <= 9) return v;
+  } catch (e) { /* illisible : comme s'il n'y avait rien */ }
+  return null;
+}
 function reussi() {
   var q = J.q; J.occupe = true; sons.oui(); etoiles(rame.lastElementChild);
-  // une question ratée revient un peu plus tard : à la gare suivante (au plus deux fois à 7 ans, une fois à 4 ans)
-  if (J.err > 0 && q.t !== 'ordre' && (q.retours || 0) < (J.age === '7' ? 2 : 1)) { var c = copie(q); c.retours = (q.retours || 0) + 1; delete c.revient; J.revoir.push(c); }
+  // une question ratée revient un peu plus tard : à la gare suivante (au plus deux fois à 7 ans, une fois à 4 ans) ;
+  // pour les wagons à ranger, il faut s'être trompé au moins trois fois
+  if (J.err > (q.t === 'ordre' ? 2 : 0) && (q.retours || 0) < (J.age === '7' ? 2 : 1)) { var c = copie(q); c.retours = (q.retours || 0) + 1; delete c.revient; J.revoir.push(c); }
   J.qi++; majPips();
   apres(J.age === '7' ? 1700 : 1300, function () {
     if (J.qi < J.file.length) { poser(); return; }
@@ -633,17 +700,19 @@ function depart() {
   J.occupe = true; carte.hidden = true; corps.classList.add('voyage'); oteBulles();
   [].forEach.call(rame.querySelectorAll('.fantome'), function (f) { f.remove(); });
   sons.sifflet(); fumer();
+  var de = J.etape * D, vers = de + D;
+  apres(120, function () { voirTranches(vers); });       // le bout de pays qui arrive est préparé pendant le coup de sifflet, pas pendant que ça roule
   apres(750, function () {
-    var de = J.etape * D, vers = de + D, t0 = null, duree = CALME.matches ? 700 : 4300, g = J.gen, n = 0;
+    var t0 = null, duree = CALME.matches ? 700 : 4300, g = J.gen, n = 0;
     if (CALME.matches) { decor.style.opacity = 0; apres(350, function () { cam = vers; placerPays(); decor.style.opacity = 1; }); apres(duree, function () { arrivee(J.etape + 1); }); return; }
-    rame.classList.add('roule');
-    tchous = setInterval(function () { sons.tchou(n++ % 2 === 0); fumer(); }, 210);
+    rame.classList.add('roule'); corps.classList.add('roule');      // pendant que ça roule, le décor ne s'anime plus (drapeaux, moulin, nuages) : tout l'effort va au défilement
+    tchous = setInterval(function () { if (document.hidden) return; sons.tchou(n++ % 2 === 0); if (n % 2) fumer(); }, 210);
     var pas = function (t) {
       if (g !== J.gen) return;
       if (t0 === null) t0 = t;
       var x = Math.min(1, (t - t0) / duree), e = x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
       cam = de + D * e; placerPays();
-      if (x < 1) requestAnimationFrame(pas); else { clearInterval(tchous); rame.classList.remove('roule'); arrivee(J.etape + 1); }
+      if (x < 1) requestAnimationFrame(pas); else { clearInterval(tchous); rame.classList.remove('roule'); corps.classList.remove('roule'); arrivee(J.etape + 1); }
     };
     requestAnimationFrame(pas);
   });
@@ -659,8 +728,8 @@ function confettis(n) {
 function arrivee(i) {
   var g = GARES[i], li = $('ligne').children[i - 1], timbre = $('timbre'), gare = $('gare' + i);
   cam = i * D; placerPays();
-  sons.sifflet(); apres(500, function () { sons.fanfare(); dire(g.nom + ' !'); });
-  gare.classList.add('fete-gare'); confettis(i === 10 ? 90 : 46);
+  sons.sifflet(); apres(500, function () { sons.fanfare(); dire(g.nom + '\u00a0!'); });
+  if (gare) gare.classList.add('fete-gare'); confettis(i === 10 ? 60 : 32);
   timbre.className = ''; timbre.style.transform = ''; timbre.firstElementChild.innerHTML = medaillon(i); timbre.lastElementChild.innerHTML = '<span>' + g.nom + '</span>'; timbre.hidden = false;
   apres(2500, function () {                    // le trésor de la gare rejoint sa place sur la ligne
     var a = timbre.getBoundingClientRect(), b = li.getBoundingClientRect();
@@ -668,14 +737,14 @@ function arrivee(i) {
     apres(520, function () { li.classList.add('vu'); sons.pose(i + 4); });
   });
   apres(3300, function () {
-    timbre.hidden = true; gare.classList.remove('fete-gare');
+    timbre.hidden = true; if (gare) gare.classList.remove('fete-gare');
     if (i === 10) { fin(); return; }
     J.etape = i; preparerEtape();
   });
 }
 function fin() {
   var h = '', adr = '';
-  corps.dataset.ecran = 'fin'; corps.classList.remove('voyage');
+  corps.dataset.ecran = 'fin'; corps.classList.remove('voyage'); oublier();
   for (var i = 1; i <= 10; i++) h += '<li style="animation-delay:' + i * 90 + 'ms">' + medaillon(i) + GARES[i].nom.replace(/^Gare (du|de la|des) /, function (m, a) { return ({ du: 'Le ', 'de la': 'La ', des: 'Les ' })[a]; }) + '</li>';
   $('pays').innerHTML = h;
   // un paquet de cartes par voyage terminé, une seule fois par jour et par âge ; sans ../cartes/paquet.js le jeu se passe de cadeau
@@ -683,16 +752,16 @@ function fin() {
     if (window.Paquet && typeof window.Paquet.donner === 'function') adr = window.Paquet.donner(J.age, 'train-voyage-' + J.age + '-' + jour) || '';
   } catch (e) { adr = ''; }
   $('cadeau').hidden = !adr; if (adr) $('paquet').href = adr;
-  $('final').hidden = false; $('gare10').classList.add('fete-gare');
-  sons.fanfare(); confettis(90); apres(1800, function () { confettis(60); });
-  dire('Terminus ! Bravo, tu as découvert tout le pays.' + (adr ? ' Un paquet de cartes t’attend.' : ''));
+  $('final').hidden = false; if ($('gare10')) $('gare10').classList.add('fete-gare');
+  sons.fanfare(); confettis(60); apres(1800, function () { confettis(40); });
+  dire('Terminus\u00a0! Bravo, tu as découvert tout le pays.' + (adr ? ' Un paquet de cartes t’attend.' : ''));
 }
-function demarrer(age) {
+function demarrer(age, etape) {
   toutArreter();
-  J.age = age; J.etape = 0; J.revoir = []; cam = 0; placerPays();
+  J.age = age; J.etape = etape || 0; J.revoir = []; cam = J.etape * D; placerPays();
   corps.dataset.age = age; corps.dataset.ecran = 'jeu';
   $('accueil').hidden = true; $('final').hidden = true; $('maison').hidden = false;
-  [].forEach.call($('ligne').children, function (li) { li.classList.remove('vu'); });
+  [].forEach.call($('ligne').children, function (li, i) { li.classList.toggle('vu', i < J.etape); });
   [].forEach.call(decor.querySelectorAll('.fete-gare'), function (x) { x.classList.remove('fete-gare'); });
   audio(); sons.sifflet();
   preparerEtape();
@@ -701,12 +770,15 @@ function accueil() {
   toutArreter();
   corps.dataset.ecran = 'titre'; cam = 0; placerPays();
   $('accueil').hidden = false; $('final').hidden = true; carte.hidden = true; $('maison').hidden = true; pieces.innerHTML = '';
+  var v = garde(), b = $('reprendre');
+  b.hidden = !v;
+  if (v) { b.firstElementChild.innerHTML = medaillon(v.etape); b.lastElementChild.innerHTML = 'Continuer le voyage<small>' + v.age + ' ans · ' + GARES[v.etape].nom + '</small>'; }
   montrerRame([loco(), wagonNum(1), wagonNum(2), wagonNum(3)]);
 }
 
 /* ───────────────────────── les gestes ───────────────────────── */
 
-var prise = null, dernierLacher = 0;
+var dernierLacher = 0;
 function jouer(p, depuis) {
   if (J.occupe || !J.agir || p.disabled || p.classList.contains('partie')) return;
   audio(); p.classList.remove('indice');
@@ -714,20 +786,24 @@ function jouer(p, depuis) {
 }
 pieces.addEventListener('pointerdown', function (e) {
   var p = e.target.closest('.piece'); if (!p || J.occupe || p.disabled || (e.button && e.pointerType === 'mouse')) return;
+  if (prise && prise.bouge) return;        // un deuxième doigt pendant qu'une pièce est tenue : on l'ignore
   prise = { p: p, x: e.clientX, y: e.clientY, bouge: false, id: e.pointerId };
 });
 window.addEventListener('pointermove', function (e) {
   if (!prise || e.pointerId !== prise.id) return;
   var dx = e.clientX - prise.x, dy = e.clientY - prise.y;
-  if (!prise.bouge && dx * dx + dy * dy > 144) { prise.bouge = true; prise.p.classList.add('prise'); try { prise.p.setPointerCapture(prise.id); } catch (er) { /* tant pis */ } }
+  if (!prise.bouge && dx * dx + dy * dy > 144) { prise.bouge = true; prise.p.classList.add('prise'); corps.classList.add('glisse'); try { prise.p.setPointerCapture(prise.id); } catch (er) { /* tant pis */ } }
   if (prise.bouge) prise.p.style.transform = 'translate(' + dx / S + 'px,' + dy / S + 'px) scale(1.06)';
 });
 function lacher(e) {
   if (!prise || e.pointerId !== prise.id) return;
   var p = prise.p, bouge = prise.bouge; prise = null;
-  if (!bouge) return;
+  if (!bouge) {      // un simple appui : on répond dès que le doigt se lève, sans attendre le « click » du navigateur (qui sera ignoré)
+    if (e.type === 'pointerup' && p.contains(document.elementFromPoint(e.clientX, e.clientY))) { dernierLacher = Date.now(); jouer(p); }
+    return;
+  }
   var r = p.getBoundingClientRect(), haut = e.clientY < pieces.getBoundingClientRect().top + 24 * S;
-  p.classList.remove('prise'); p.style.transform = ''; dernierLacher = Date.now();
+  p.classList.remove('prise'); corps.classList.remove('glisse'); p.style.transform = ''; dernierLacher = Date.now();
   if (haut && e.type === 'pointerup') jouer(p, r);       // lâchée sur le train : même effet qu'un appui
 }
 window.addEventListener('pointerup', lacher); window.addEventListener('pointercancel', lacher);
@@ -738,6 +814,7 @@ $('redire').addEventListener('click', function () { audio(); dire(J.consigne); }
 $('maison').addEventListener('click', accueil);
 $('rejouer').addEventListener('click', function () { demarrer(J.age); });
 $('changer').addEventListener('click', accueil);
+$('reprendre').addEventListener('click', function () { var v = garde(); if (v) demarrer(v.age, v.etape); else accueil(); });
 [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { demarrer(b.dataset.age); }); });
 function majSon() { $('son').setAttribute('aria-pressed', muet ? 'true' : 'false'); $('son').setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son'); }
 $('son').addEventListener('click', function () {
@@ -757,8 +834,13 @@ majSon(); accueil(); taille();
 window.addEventListener('resize', taille);
 if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
 window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
-setInterval(function () { if (corps.dataset.ecran !== 'jeu' || !rame.classList.contains('roule')) fumer(); }, 1700);
+document.addEventListener('visibilitychange', function () {      // onglet caché : plus de voix ni de sons
+  if (!document.hidden) return;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (ctx && ctx.state === 'running' && ctx.suspend) ctx.suspend();
+});
+setInterval(function () { if (document.hidden) return; if (corps.dataset.ecran !== 'jeu' || !rame.classList.contains('roule')) fumer(); }, 1700);
 
 // pour les essais automatiques (aucune donnée ne sort de la page)
-window.__train = { etat: J, aller: function (etape) { toutArreter(); J.etape = etape; J.revoir = []; cam = etape * D; placerPays(); [].forEach.call($('ligne').children, function (li, i) { li.classList.toggle('vu', i < etape); }); preparerEtape(); } };
+window.__train = { etat: J, aller: function (etape, seule) { toutArreter(); J.etape = etape; J.revoir = []; cam = etape * D; placerPays(); [].forEach.call($('ligne').children, function (li, i) { li.classList.toggle('vu', i < etape); }); preparerEtape(seule); } };
 })();

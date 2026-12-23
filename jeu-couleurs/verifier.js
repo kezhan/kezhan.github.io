@@ -22,6 +22,7 @@ function proportionnelles(a, b) {
 
 console.log('4 ans');
 D[4].forEach(function (d, i) {
+  if (d.variantes) dit(false, (i + 1) + '. les variantes ne sont prévues (et vérifiées) qu’à 7 ans');
   var cible = C.peinture(d.cible), nomCible = C.nom(cible), bons = 0, pres = 99, memeNom = [];
   tirages(d.pots, d.gouttes).forEach(function (t) {
     var c = C.peinture(ajoute(d.base || {}, t)), e = C.ecart(c, cible);
@@ -34,8 +35,9 @@ D[4].forEach(function (d, i) {
 });
 
 console.log('7 ans');
-var noms = {};
-D[7].forEach(function (d, i) {
+var noms = {}, FEMININ = { vert: 'verte', bleu: 'bleue', noir: 'noire', blanc: 'blanche' };
+D[7].forEach(function (d0, i0) { D.formes(d0).forEach(function (d, v) {
+  var i = v ? (i0 + 1) + ' (variante ' + v + ')' : String(i0 + 1);
   if (d.lumiere) {
     var n = C.nomLumiere(d.lumiere), bonnes = 0, memes = 0, cible = C.lumiere(d.lumiere);
     for (var r = 0; r <= 2; r++) for (var v = 0; v <= 2; v++) for (var b = 0; b <= 2; b++) {
@@ -43,10 +45,10 @@ D[7].forEach(function (d, i) {
       var e = { r: r, v: v, b: b }, pareil = r === d.lumiere.r && v === d.lumiere.v && b === d.lumiere.b;
       if (pareil) bonnes++; else if (C.nomLumiere(e) === n || C.ecart(C.lumiere(e), cible) < D.MARGE[7]) memes++;
     }
-    var texte = (i + 1) + '. lumière ' + n + ' ' + C.hex(cible) + ' : ' + bonnes + ' réglage, ' + memes + ' autre réglage du même nom ou trop proche';
+    var texte = i + '. lumière ' + n + ' ' + C.hex(cible) + ' : ' + bonnes + ' réglage, ' + memes + ' autre réglage du même nom ou trop proche';
     if (d.ombres) {
       var o = ['r', 'v', 'b'].filter(function (k) { return d.lumiere[k]; }).map(function (k) { var s = { r: d.lumiere.r, v: d.lumiere.v, b: d.lumiere.b }; s[k] = 0; return C.nomLumiere(s); });
-      texte += ', ombres ' + o.join(' et ');
+      texte += ', ombres ' + o.map(function (x) { return FEMININ[x] || x; }).join(' et ');
     }
     dit(bonnes === 1 && !memes && (d.niveaux === 3 || [d.lumiere.r, d.lumiere.v, d.lumiere.b].indexOf(1) < 0), texte);
     return;
@@ -60,9 +62,19 @@ D[7].forEach(function (d, i) {
   });
   var possible = Object.keys(d.cible).every(function (p) { return d.pots.indexOf(p) >= 0; }) && total === d.max;
   dit(possible && ok >= 1 && !intrus.length && !noms[d.teinte],
-    (i + 1) + '. ' + d.teinte + ' = ' + ecrire(d.cible) + ' ' + C.hex(cibleP) + ' (' + C.nom(cibleP) + ') : ' + ok + ' dosage(s) gagnant(s), autre recette la plus proche à ' + presP.toFixed(1) +
+    i + '. ' + d.teinte + ' = ' + ecrire(d.cible) + ' ' + C.hex(cibleP) + ' (' + C.nom(cibleP) + ') : ' + ok + ' dosage(s) gagnant(s), autre recette la plus proche à ' + presP.toFixed(1) +
     (intrus.length ? ', INTRUS ' + intrus.join(' ; ') : ''));
   noms[d.teinte] = 1;
+}); });
+// les paliers doivent couvrir exactement chaque série, et la lumière ne se mélange pas à la peinture
+[4, 7].forEach(function (age) {
+  var somme = 0, pur = true, debut = 0;
+  (D.PALIERS[age] || []).forEach(function (n) {
+    var bloc = D[age].slice(debut, debut + n);
+    if (bloc.some(function (d) { return !!d.lumiere !== !!bloc[0].lumiere || d.aide !== bloc[0].aide || !!d.base !== !!bloc[0].base; })) pur = false;
+    somme += n; debut += n;
+  });
+  dit(somme === D[age].length && pur, age + ' ans : ' + D.PALIERS[age].length + ' paliers pour ' + D[age].length + ' défis, chacun d’un seul genre');
 });
 console.log(soucis ? soucis + ' défi(s) à revoir' : 'Tous les défis sont réalisables.');
 process.exit(soucis ? 1 : 0);

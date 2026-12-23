@@ -17,15 +17,36 @@ function du(nom) { return (/^[aeiouh]/.test(nom) ? 'de l’' : 'du ') + nom; }
 function le(nom) { return (/^(<b>)?[aeiouh]/.test(nom) ? 'l’' : 'le ') + nom; }
 function enListe(t) { return t.length < 2 ? t.join('') : t.slice(0, -1).join(', ') + ' et ' + t[t.length - 1]; }
 function gouttesDe(n, p) { return n + (n > 1 ? ' gouttes de ' : ' goutte de ') + p; }
+// typographie française : une espace insécable avant ! ? : ; et à l'intérieur des guillemets (jamais de « ! » seul en début de ligne)
+function fr(t) { return String(t).replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
+function feminin(nom) { return ({ vert: 'verte', bleu: 'bleue', noir: 'noire', blanc: 'blanche' })[nom] || nom; }
+// un tirage au sort qui se rejoue à l'identique à partir de sa graine (l'ordre des défis d'une série ne change pas en cours de route)
+function hasard(graine) { var a = graine >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function battre(t, alea) { t = t.slice(); for (var i = t.length - 1; i > 0; i--) { var j = Math.floor((alea || Math.random)() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
 
 /* ───────────── ce qui est gardé dans le navigateur (rien ne sort de l'appareil) ───────────── */
-var CLE = 'labo-couleurs', mem = { son: true, ou: { 4: 0, 7: 0 }, palette: [] }, dessins = [];
+// tour : combien de séries finies à chaque âge (absent des anciennes sauvegardes : 0). Il sert de graine pour varier la série suivante.
+var CLE = 'labo-couleurs', mem = { son: true, ou: { 4: 0, 7: 0 }, palette: [], tour: { 4: 0, 7: 0 } }, dessins = [];
+function entier(v, max) { v = Math.floor(+v); return v > 0 ? Math.min(v, max) : 0; }
+// une recette relue dans la mémoire : seulement des pigments connus et des nombres de gouttes raisonnables
+function recetteSure(r) {
+  var o = {}, n = 0; if (!r || typeof r !== 'object') return null;
+  C.ORDRE.forEach(function (k) { var v = entier(r[k], 99); if (v) { o[k] = v; n++; } });
+  return n ? o : null;
+}
 try {
   var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
-  if (lu && typeof lu === 'object') { if (lu.son === false) mem.son = false; if (lu.ou) mem.ou = { 4: lu.ou[4] | 0, 7: lu.ou[7] | 0 }; if (Array.isArray(lu.palette)) mem.palette = lu.palette.slice(0, 30); }
+  if (lu && typeof lu === 'object') {
+    if (lu.son === false) mem.son = false;
+    if (lu.ou && typeof lu.ou === 'object') mem.ou = { 4: entier(lu.ou[4], D[4].length), 7: entier(lu.ou[7], D[7].length) };
+    if (lu.tour && typeof lu.tour === 'object') mem.tour = { 4: entier(lu.tour[4], 1e6), 7: entier(lu.tour[7], 1e6) };
+    if (Array.isArray(lu.palette)) mem.palette = lu.palette.map(recetteSure).filter(Boolean).slice(-30);
+  }
+} catch (e) { /* navigation privée ou sauvegarde abîmée : on joue sans mémoire */ }
+try {
   var ld = JSON.parse(localStorage.getItem(CLE + '-dessins') || '[]');
-  if (Array.isArray(ld)) dessins = ld.filter(function (d) { return d && typeof d.d === 'string'; });
-} catch (e) { /* navigation privée : on joue sans mémoire */ }
+  if (Array.isArray(ld)) dessins = ld.filter(function (d) { return d && typeof d.d === 'string' && /^data:image\//.test(d.d); }).slice(0, 12);
+} catch (e) { /* pas de galerie */ }
 function noter() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
 function noterDessins() { try { localStorage.setItem(CLE + '-dessins', JSON.stringify(dessins)); return true; } catch (e) { return false; } }
 
@@ -55,17 +76,17 @@ var son = {
   fanfare: function () { [523, 523, 659, 784, 659, 784, 1047].forEach(function (f, i) { note(f, i * 0.14, 0.3, 'triangle', 0.18); }); }
 };
 function choisirVoix() {
-  if (!window.speechSynthesis) return;
-  var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+  if (!PARLE) return;
+  var v = []; try { v = speechSynthesis.getVoices() || []; } catch (e) { /* pas de voix */ }
+  v = v.filter(function (x) { return /^fr/i.test(x.lang); });
   voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
 }
-var dernierDit = '';
+var PARLE = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
 function dire(txt) {
-  dernierDit = txt;
-  if (!mem.son || !window.speechSynthesis) return;
+  if (!mem.son || !PARLE) return;
   try {
     speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, ''));
+    var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' ').replace(/ − /g, ' moins ').replace(/ \+ /g, ' plus '));
     u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.08; if (voix) u.voice = voix;
     speechSynthesis.speak(u);
   } catch (e) { /* pas de voix : les images et le texte suffisent */ }
@@ -74,10 +95,14 @@ function dire(txt) {
 /* ───────────── dessins : Léon, les objets, les pots ───────────── */
 var TRONC = 'M84 166C72 108 124 62 186 78C198 50 238 40 260 62C284 64 302 88 296 112C292 134 268 144 246 140C222 170 150 184 84 166Z';
 var QUEUE = 'M98 166C46 172 16 134 42 104C64 80 102 96 94 124C89 140 66 138 66 122';
-function leon() {
-  return '<svg class="leon" viewBox="0 0 320 230" aria-hidden="true">' +
+// Deux dessins superposés : la branche, puis Léon. Quand il saute de joie ou fait non, c'est son dessin entier qui bouge
+// (un simple déplacement, que le navigateur anime sans rien redessiner) et la branche reste en place.
+function leon(cadrage) {
+  var debut = '" viewBox="0 0 320 230" aria-hidden="true"' + (cadrage ? ' preserveAspectRatio="' + cadrage + '"' : '') + '>';
+  return '<svg class="leon branche' + debut +
     '<path d="M6 200Q160 180 314 202" fill="none" stroke="#7a4a2b" stroke-width="15" stroke-linecap="round"/>' +
     '<path d="M6 200Q160 180 314 202" fill="none" stroke="#a8683d" stroke-width="6" stroke-linecap="round" stroke-dasharray="26 18"/>' +
+    '</svg><svg class="leon moi' + debut +
     '<g class="corps">' +
     '<path d="' + QUEUE + '" fill="none" stroke="' + ENCRE + '" stroke-width="27" stroke-linecap="round"/>' +
     '<path class="p t" d="' + QUEUE + '" fill="none" stroke-width="17" stroke-linecap="round"/>' +
@@ -133,7 +158,12 @@ var bol = (function () {
   var cv = $('#bol'), ctx = cv.getContext('2d'), W = 0, H = 0, dpr = 1;
   var de = {}, vers = {}, t = 1, coul = NEUTRE, niveau = 0, cap = 4, agite = 0, phase = 0;
   var gouttes = [], volutes = [], eclats = [], bulles = [];
-  function taille() { dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.max(1, W * dpr); cv.height = Math.max(1, H * dpr); }
+  function taille() {
+    dpr = finesse(); W = cv.clientWidth; H = cv.clientHeight;
+    var w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(H * dpr));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    lancerBoucle();
+  }
   function geo() {
     var R = Math.min(W * 0.42, H * 0.335), cx = W / 2, cy = H - R - Math.max(8, H * 0.045), nw = R * 0.4;
     return { R: R, cx: cx, cy: cy, nw: nw, haut: cy - R * 1.44, bas: cy + R };
@@ -163,12 +193,12 @@ var bol = (function () {
   function dessiner(dt) {
     var g = geo(), i, calme = CALME.matches;
     if (W < 2) return;
-    phase += dt; agite *= Math.exp(-dt * 1.5);
+    phase += dt; agite *= Math.exp(-dt * 1.5); if (agite < 0.012) agite = 0;
     if (t < 1) t = Math.min(1, t + dt / (calme ? 0.25 : 1.5));
     if (total(vers)) coul = C.peinture(courante());
     var nc = cible(); niveau += (nc - niveau) * Math.min(1, dt * (calme ? 30 : 5));
     if (Math.abs(nc - niveau) < 0.002) niveau = nc;
-    var ys = surface(g), amp = calme ? 0 : 1.6 + agite * 8;
+    var ys = surface(g), amp = calme ? 0 : Math.min(1, agite * 4) * 1.6 + agite * 8;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(43,33,64,.14)'; ctx.beginPath(); ctx.ellipse(g.cx, g.bas + 3, g.R * 0.82, Math.max(5, g.R * 0.07), 0, 0, 6.3); ctx.fill();
     chemin(g); ctx.fillStyle = 'rgba(255,255,255,.62)'; ctx.fill();
@@ -194,7 +224,7 @@ var bol = (function () {
         ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.3); ctx.stroke();
       }
       ctx.restore();
-    }
+    } else { volutes.length = 0; bulles.length = 0; }
     for (i = eclats.length - 1; i >= 0; i--) {
       var e = eclats[i]; e.vy += 1100 * dt; e.x += e.vx * dt; e.y += e.vy * dt;
       if (e.y > ys + 4 && e.vy > 0) { eclats.splice(i, 1); continue; }
@@ -216,12 +246,15 @@ var bol = (function () {
   }
   return {
     taille: taille, dessiner: dessiner,
-    regler: function (r, c, direct) { cap = c || cap; de = direct ? copie(r) : courante(); vers = copie(r); t = direct ? 1 : 0; gouttes = []; if (direct) { volutes = []; eclats = []; niveau = cible(); if (total(r)) coul = C.peinture(r); } },
+    // faut-il encore une image ? (une goutte tombe, le mélange tourne, le niveau monte, la surface remue)
+    bouge: function () { return t < 1 || agite > 0 || gouttes.length > 0 || volutes.length > 0 || eclats.length > 0 || bulles.length > 0 || niveau !== cible(); },
+    regler: function (r, c, direct) { cap = c || cap; de = direct ? copie(r) : courante(); vers = copie(r); t = direct ? 1 : 0; gouttes = []; if (direct) { volutes = []; eclats = []; bulles = []; agite = 0; niveau = cible(); if (total(r)) coul = C.peinture(r); } else agite = Math.max(agite, 0.5); lancerBoucle(); },
     verser: function (p, fin) {
+      lancerBoucle();
       if (CALME.matches || W < 2) { impact(p); if (fin) fin(); return; }
       var g = geo(); gouttes.push({ p: p, y: g.haut - 30, vy: 60, r: Math.max(7, g.R * 0.09), fin: fin });
     },
-    remuer: function () { agite = 1.6; if (CALME.matches) return; var ps = Object.keys(vers); for (var i = 0; i < 7; i++) volutes.push({ c: PC[ps[i % ps.length]], a: i, rr: 0.2 + Math.random() * 0.75, dir: i % 2 ? 1 : -1, vie: 0.8, lw: 5 + Math.random() * 8 }); },
+    remuer: function () { agite = 1.6; lancerBoucle(); if (CALME.matches) return; var ps = Object.keys(vers); for (var i = 0; i < 7; i++) volutes.push({ c: PC[ps[i % ps.length]], a: i, rr: 0.2 + Math.random() * 0.75, dir: i % 2 ? 1 : -1, vie: 0.8, lw: 5 + Math.random() * 8 }); },
     bouche: function () { var r = cv.getBoundingClientRect(), g = geo(); return { x: r.left + g.cx, y: r.top + Math.max(0, g.haut - 34) }; },
     centre: function () { var r = cv.getBoundingClientRect(), g = geo(); return { x: r.left + g.cx, y: r.top + g.cy }; },
     couleur: function () { return coul; }
@@ -247,25 +280,45 @@ function etiquette(ctx, txt, x, y, px) {
   ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); else ctx.rect(x - w / 2, y - h / 2, w, h); ctx.fill(); ctx.stroke();
   ctx.fillStyle = ENCRE; ctx.fillText(txt, x, y + px * 0.06);
 }
+// les bords de l'écran un peu plus sombres : un dégradé calculé une seule fois, en petit, puis étiré à chaque image
+var ombreBords = null;
+function vignette(rapport) {
+  if (ombreBords && Math.abs(ombreBords.rapport - rapport) < 0.01) return ombreBords;
+  var c = ombreBords || document.createElement('canvas'), w = 96, h = Math.max(8, Math.round(w / rapport)), x = c.getContext('2d');
+  c.width = w; c.height = h; c.rapport = rapport;
+  var vg = x.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, w * 0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,6,30,.28)'); x.fillStyle = vg; x.fillRect(0, 0, w, h);
+  return (ombreBords = c);
+}
 // niv : niveaux (fractionnaires pendant un fondu) ; entier : l'état réel, pour les noms écrits sur la scène
-function peindreScene(ctx, W, H, niv, entier, ombres, noms) {
-  var ex = Math.round(W * 0.07), ey = Math.round(H * 0.06), ew = Math.round(W * 0.86), eh = Math.round(H * 0.72), px = Math.max(10, Math.min(22, W * 0.034)), ech = ew * 0.25 / 290;
+// ech : points du canvas par point d'écran (les noms gardent une taille lisible sur les écrans denses)
+function peindreScene(ctx, W, H, niv, entier, ombres, noms, ech0) {
+  var ex = Math.round(W * 0.07), ey = Math.round(H * 0.06), ew = Math.round(W * 0.86), eh = Math.round(H * 0.72), px = borne(W / (ech0 || 1) * 0.042, 13, 22) * (ech0 || 1), ech = ew * 0.25 / 290;
   ctx.fillStyle = '#17122b'; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = '#231b3d'; ctx.fillRect(0, ey + eh, W, H);
-  somme.width = ew; somme.height = eh; tampon.width = ew; tampon.height = eh;
-  var s = somme.getContext('2d'), t = tampon.getContext('2d');
-  s.fillStyle = '#0c0916'; s.fillRect(0, 0, ew, eh); s.globalCompositeOperation = 'lighter';
-  LUM.forEach(function (l) {
-    var v = C.intensite(niv[l.k]); if (v < 2) return;
-    var col = [l.k === 'r' ? v : 0, l.k === 'v' ? v : 0, l.k === 'b' ? v : 0];
-    t.globalCompositeOperation = 'source-over'; t.fillStyle = C.hex(col); t.fillRect(0, 0, ew, eh);
-    if (ombres) { t.globalCompositeOperation = 'destination-out'; t.fillStyle = t.strokeStyle = '#000'; silhouette(t, ew * (0.5 + (0.5 - l.x) * 0.96), eh * 0.88, ech, 900); }
-    s.drawImage(tampon, 0, 0);
-  });
-  s.globalCompositeOperation = 'source-over';
-  var vg = s.createRadialGradient(ew / 2, eh / 2, eh * 0.3, ew / 2, eh / 2, ew * 0.75);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,6,30,.28)'); s.fillStyle = vg; s.fillRect(0, 0, ew, eh);
-  ctx.save(); ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(ex, ey, ew, eh, W * 0.02); else ctx.rect(ex, ey, ew, eh); ctx.clip(); ctx.drawImage(somme, ex, ey); ctx.restore();
+  ctx.save(); ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(ex, ey, ew, eh, W * 0.02); else ctx.rect(ex, ey, ew, eh); ctx.clip();
+  if (!ombres) {
+    // sans ombre, tout l'écran reçoit la même lumière : la somme des trois projecteurs est une seule couleur, un seul aplat
+    ctx.fillStyle = C.hex([Math.min(255, 12 + C.intensite(niv.r)), Math.min(255, 9 + C.intensite(niv.v)), Math.min(255, 22 + C.intensite(niv.b))]); ctx.fillRect(ex, ey, ew, eh);
+  } else {
+    // avec Léon devant, chaque projecteur éclaire tout sauf son ombre : on additionne trois calques. Les grands écrans denses
+    // les calculent à demi-taille (le bord d'une ombre est doux de toute façon), c'est quatre fois moins de points à remplir.
+    var q = ew > 700 ? 0.5 : 1, sw = Math.round(ew * q), sh = Math.round(eh * q);
+    // changer la taille d'un canvas le vide et le réalloue : on ne le fait que si elle a vraiment changé
+    if (somme.width !== sw || somme.height !== sh) { somme.width = sw; somme.height = sh; tampon.width = sw; tampon.height = sh; }
+    var s = somme.getContext('2d'), t = tampon.getContext('2d');
+    s.globalCompositeOperation = 'source-over'; s.fillStyle = '#0c0916'; s.fillRect(0, 0, sw, sh); s.globalCompositeOperation = 'lighter';
+    LUM.forEach(function (l) {
+      var v = C.intensite(niv[l.k]); if (v < 2) return;
+      var col = [l.k === 'r' ? v : 0, l.k === 'v' ? v : 0, l.k === 'b' ? v : 0];
+      t.globalCompositeOperation = 'source-over'; t.fillStyle = C.hex(col); t.fillRect(0, 0, sw, sh);
+      t.globalCompositeOperation = 'destination-out'; t.fillStyle = t.strokeStyle = '#000'; silhouette(t, sw * (0.5 + (0.5 - l.x) * 0.96), sh * 0.88, ech * q, 900);
+      s.drawImage(tampon, 0, 0);
+    });
+    ctx.drawImage(somme, ex, ey, ew, eh);
+  }
+  ctx.drawImage(vignette(ew / eh), ex, ey, ew, eh);
+  ctx.restore();
   ctx.strokeStyle = '#4b3f6e'; ctx.lineWidth = Math.max(3, W * 0.008); ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(ex, ey, ew, eh, W * 0.02); else ctx.rect(ex, ey, ew, eh); ctx.stroke();
   // les faisceaux, du bas de la scène vers l'écran
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -281,7 +334,7 @@ function peindreScene(ctx, W, H, niv, entier, ombres, noms) {
     if (ombres) LUM.forEach(function (l) {
       if (!entier[l.k]) return;
       var sans = { r: entier.r, v: entier.v, b: entier.b }; sans[l.k] = 0;
-      etiquette(ctx, 'ombre ' + C.nomLumiere(sans), ex + ew * (0.5 + (0.5 - l.x) * 0.96), ey + eh * 0.88 - 205 * ech - px, px * 0.78);
+      etiquette(ctx, 'ombre ' + feminin(C.nomLumiere(sans)), ex + ew * (0.5 + (0.5 - l.x) * 0.96), ey + eh * 0.88 - 205 * ech - px, px * 0.85);
     });
   }
 }
@@ -289,7 +342,8 @@ function peindreScene(ctx, W, H, niv, entier, ombres, noms) {
 /* ───────────── la fête : des éclaboussures de peinture ───────────── */
 var fete = (function () {
   var cv = $('#fete'), ctx = cv.getContext('2d'), ps = [], tourne = false, avant = 0;
-  function taille() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+  function taille() { if (cv.hidden) return; if (cv.width !== window.innerWidth || cv.height !== window.innerHeight) { cv.width = window.innerWidth; cv.height = window.innerHeight; } }
+  cv.hidden = true;
   function tour(ts) {
     var dt = Math.min(0.05, (ts - avant) / 1000); avant = ts;
     ctx.clearRect(0, 0, cv.width, cv.height);
@@ -300,12 +354,13 @@ var fete = (function () {
       ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r * (1 + Math.min(0.8, Math.abs(p.vy) / 900)), Math.atan2(p.vy, p.vx) - Math.PI / 2, 0, 6.3); ctx.fill();
     }
     ctx.globalAlpha = 1;
-    if (ps.length) requestAnimationFrame(tour); else tourne = false;
+    if (ps.length) requestAnimationFrame(tour); else { tourne = false; cv.hidden = true; }
   }
   return {
     taille: taille,
     gerbe: function (x, y, couleurs, n) {
       if (CALME.matches) return;
+      cv.hidden = false; taille();
       for (var i = 0; i < n; i++) {
         var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, v = 300 + Math.random() * 620;
         ps.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 4 + Math.random() * 11, c: C.hex(couleurs[i % couleurs.length]), vie: 1, fond: 0.45 + Math.random() * 0.4 });
@@ -317,17 +372,34 @@ var fete = (function () {
 var ARC = [{ rouge: 1 }, { rouge: 1, jaune: 1 }, { jaune: 1 }, { bleu: 1, jaune: 1 }, { bleu: 1, blanc: 1 }, { bleu: 1 }, { rouge: 1, bleu: 1 }, { rouge: 1, blanc: 1 }].map(C.peinture);
 
 /* ───────────── l'état du jeu ───────────── */
-var etat = { ecran: 'accueil', age: 4, mode: 'peinture', i: 0, defi: null, recette: {}, cap: 4, erreurs: 0, occupe: false, lum: { r: 0, v: 0, b: 0 }, vu: { r: 0, v: 0, b: 0 }, cible: NEUTRE, nomCible: '' };
+// manche : change à chaque défi lancé ou quitté, pour qu'une goutte encore en vol ne tombe pas dans le défi suivant
+var etat = { ecran: 'accueil', age: 4, mode: 'peinture', i: 0, defi: null, recette: {}, cap: 4, erreurs: 0, occupe: false, lum: { r: 0, v: 0, b: 0 }, vu: { r: 0, v: 0, b: 0 }, cible: NEUTRE, nomCible: '', manche: 0, juge: '' };
 var minuteries = [];
 function plusTard(f, ms) { minuteries.push(setTimeout(f, CALME.matches ? Math.min(ms, 350) : ms)); }
-function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; etat.occupe = false; if (window.speechSynthesis) speechSynthesis.cancel(); $('#bravo').hidden = true; }
+function taire() { if (PARLE) try { speechSynthesis.cancel(); } catch (e) { /* tant pis */ } }
+function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; etat.occupe = false; etat.manche++; taire(); $('#bravo').hidden = true; }
+
+// La série d'un âge pour ce tour. Au premier tour, c'est l'ordre du fichier. Ensuite, les défis d'un même palier changent de place
+// et, à 7 ans, une teinte peut laisser sa place à une variante de même difficulté : on ne réussit pas en récitant la partie d'avant.
+// La graine est le nombre de séries finies, gardé en mémoire : la série reste la même tant qu'elle n'est pas terminée.
+var series = {};
+function serie(age) {
+  var tour = mem.tour[age] || 0, cle = age + ':' + tour;
+  if (series[cle]) return series[cle];
+  var liste = D[age], alea = hasard(tour * 7919 + age), out = [], debut = 0;
+  if (tour) {
+    (D.PALIERS[age] || [liste.length]).forEach(function (n) { out = out.concat(battre(liste.slice(debut, debut + n), alea)); debut += n; });
+    out = out.concat(liste.slice(debut)).map(function (d) { var f = D.formes(d); return f[Math.floor(alea() * f.length)]; });
+  } else out = liste;
+  return (series[cle] = out);
+}
 
 function montrer(ecran) {
   etat.ecran = ecran; document.body.dataset.ecran = ecran;
   ['accueil', 'labo', 'atelier', 'fin'].forEach(function (e) { $('#' + e).hidden = e !== ecran; });
   $('#maison').hidden = ecran === 'accueil';
   $('#progres').hidden = !(ecran === 'labo' && etat.mode !== 'libre');
-  $('#redire').hidden = ecran !== 'labo';
+  $('#redire').hidden = ecran !== 'labo' || !PARLE;
   if (ecran !== 'labo') delete document.body.dataset.mode;
   if (ecran === 'labo') { bol.taille(); tailleEcran(); lancerBoucle(); }
 }
@@ -335,7 +407,7 @@ function peau(c) { $('#leon').style.setProperty('--peau', C.hex(c)); }
 function reaction(cl) { var l = $('#leon'); l.classList.remove('joie', 'non'); void l.offsetWidth; if (cl) l.classList.add(cl); }
 
 function majProgres() {
-  var liste = D[etat.age], h = '';
+  var liste = serie(etat.age), h = '';
   liste.forEach(function (d, j) {
     var c = d.lumiere ? C.lumiere(d.lumiere) : C.peinture(d.cible);
     h += '<li class="' + (j < etat.i ? 'fait' : j === etat.i ? 'ici' : '') + (d.lumiere ? ' lum' : '') + '"' + (j < etat.i ? ' style="--c:' + C.hex(c) + '"' : '') + '><span>' + (j + 1) + '</span></li>';
@@ -344,18 +416,19 @@ function majProgres() {
   $('#progres').setAttribute('aria-label', 'Défi ' + (etat.i + 1) + ' sur ' + liste.length);
 }
 
-function consigne(txt, parle) { $('#consigne').innerHTML = txt; if (parle !== false) dire(txt); }
-function aide(txt) { var a = $('#aide'); a.hidden = !txt; a.textContent = txt || ''; if (txt) { a.style.animation = 'none'; void a.offsetWidth; a.style.animation = ''; dire(txt); } }
+function consigne(txt, parle) { txt = fr(txt); $('#consigne').innerHTML = txt; if (parle !== false) dire(txt); }
+function aide(txt) { var a = $('#aide'); txt = txt ? fr(txt) : ''; a.hidden = !txt; a.textContent = txt; if (txt) { a.style.animation = 'none'; void a.offsetWidth; a.style.animation = ''; dire(txt); } }
 
 function ouvrirSerie(age) {
   toutArreter(); etat.age = age; etat.i = mem.ou[age] || 0;
-  if (etat.i >= D[age].length) etat.i = 0;
+  // la page a été fermée sur la toute dernière carte de réussite : la série est finie, on va à la fête (et au paquet de cartes)
+  if (etat.i >= serie(age).length) { etat.mode = 'peinture'; finir(); return; }
   etat.mode = 'peinture'; montrer('labo'); lancer();
 }
 
 function lancer() {
-  var d = D[etat.age][etat.i], labo = $('#labo');
-  etat.defi = d; etat.erreurs = 0; etat.occupe = false;
+  var d = serie(etat.age)[etat.i], labo = $('#labo');
+  etat.defi = d; etat.erreurs = 0; etat.occupe = false; etat.manche++; etat.juge = '';
   etat.mode = d.lumiere ? 'lumiere' : 'peinture';
   labo.dataset.mode = etat.mode; labo.dataset.age = etat.age; document.body.dataset.mode = etat.mode;
   $('#progres').hidden = false; majProgres(); aide(''); reaction('');
@@ -365,12 +438,12 @@ function lancer() {
   if (d.lumiere) {
     etat.lum = { r: 0, v: 0, b: 0 }; etat.vu = { r: 0, v: 0, b: 0 };
     etat.cible = C.lumiere(d.lumiere); etat.nomCible = C.nomLumiere(d.lumiere);
-    $('#nomCible').textContent = d.ombres ? 'ombres verte et bleue' : etat.nomCible;
+    $('#nomCible').textContent = d.ombres ? 'ombres ' + enListe(LUM.filter(function (l) { return d.lumiere[l.k]; }).map(function (l) { var sans = { r: d.lumiere.r, v: d.lumiere.v, b: d.lumiere.b }; sans[l.k] = 0; return feminin(C.nomLumiere(sans)); }).reverse()) : etat.nomCible;
     peau(NEUTRE);
-    var mini = $('#mini'); peindreScene(mini.getContext('2d'), mini.width, mini.height, d.lumiere, d.lumiere, d.ombres, false);
+    var mini = $('#mini'); peindreScene(mini.getContext('2d'), mini.width, mini.height, d.lumiere, d.lumiere, d.ombres, false); sceneSale = true;
     projecteurs(); majLumiere(); consigne(d.dit);
-    $('#indices').innerHTML = '<p>Touche un projecteur pour l’allumer' + (d.niveaux === 3 ? ' : un peu, à fond, puis éteint.' : ' ou l’éteindre.') + '</p>';
-    tailleEcran();
+    $('#indices').innerHTML = '<p>' + fr('Touche un projecteur pour l’allumer' + (d.niveaux === 3 ? ' : un peu, à fond, puis éteint.' : ' ou l’éteindre.')) + '</p>';
+    tailleEcran(); lancerBoucle();
   } else {
     etat.cible = C.peinture(d.cible); etat.nomCible = d.teinte || C.nom(etat.cible);
     etat.recette = copie(d.base || {}); etat.cap = etat.age === 4 ? total(etat.recette) + d.gouttes : d.max;
@@ -378,7 +451,7 @@ function lancer() {
     $('#objet').innerHTML = etat.age === 4 ? objet(d.objet) : tache(); $('#objet').style.setProperty('--c', C.hex(etat.cible));
     $('#nomCible').textContent = etat.nomCible;
     peau(d.base ? C.peinture(d.base) : NEUTRE);
-    pots(d.pots); majOutils();
+    pots(battre(d.pots)); majOutils();
     if (etat.age === 4) {
       var nb = d.base ? C.nom(C.peinture(d.base)) : '';
       consigne(d.base ? 'Léon est ' + nb + '. Il veut devenir ' + (d.geste === 'foncer' ? 'plus foncé' : 'plus clair') + ', comme ' + d.comme + '. Verse ' + (d.gouttes > 1 ? 'deux gouttes' : 'une goutte') + ' du bon pot.'
@@ -423,11 +496,14 @@ function majOutils() {
   var h = '';
   C.ORDRE.forEach(function (k) {
     if (!etat.recette[k]) return;
-    var fixe = etat.age === 4 || (etat.defi && etat.defi.base && etat.mode !== 'libre');
+    var fixe = etat.mode !== 'libre' && (etat.age === 4 || !!(etat.defi && etat.defi.base));
     h += '<li>' + (fixe ? '<span class="puce">' : '<button type="button" class="puce" data-pig="' + k + '" aria-label="Enlever une goutte de ' + k + '">') + pastille(PC[k], C.PIGMENTS[k].motif) +
       '<b>' + etat.recette[k] + '</b>' + (fixe ? '</span>' : '<i>−</i></button>') + '</li>';
   });
-  $('#puces').innerHTML = h;
+  var ul = $('#puces'); ul.innerHTML = h;
+  // pas assez de place pour toutes les gouttes (téléphone, cinq peintures) : des puces serrées, côte à côte
+  // (mesurer oblige le navigateur à tout mettre en page sur-le-champ : seulement à partir de trois peintures, avant ça tient toujours)
+  ul.classList.remove('serre'); if (!ul.hidden && ul.children.length > 2 && ul.scrollHeight > ul.clientHeight + 1) ul.classList.add('serre');
   $('#vider').disabled = !total(etat.recette);
   if (etat.mode === 'libre') { peau(total(etat.recette) ? c : NEUTRE); $('#garder').disabled = !total(etat.recette); }
 }
@@ -441,19 +517,22 @@ function voler(pot, k, fin) {
 }
 function ajouter(k, pot) {
   if (etat.occupe || etat.ecran !== 'labo') return;
-  if (total(etat.recette) >= etat.cap) { aide('Le bocal est plein ! ' + (etat.mode === 'libre' ? 'Vide-le pour recommencer.' : 'Enlève une goutte, ou touche « C’est prêt ! ».')); return; }
-  var defi = etat.defi, tour = etat.i;
+  if (total(etat.recette) >= etat.cap) { aide('Le bocal est plein ! ' + (etat.mode === 'libre' ? 'Garde ta couleur, ou enlève une goutte.' : 'Enlève une goutte, ou touche « C’est prêt ! ».')); return; }
+  var manche = etat.manche, seul = etat.age === 4 && etat.mode === 'peinture';
   etat.recette[k] = (etat.recette[k] || 0) + 1;
   var plein = total(etat.recette) >= etat.cap;
-  if (etat.age === 4 && etat.mode === 'peinture' && plein) etat.occupe = true;
-  if (!$('#aide').hidden) aide('');
+  if (seul && plein) etat.occupe = true;
+  if (!$('#aide').hidden) { aide(''); taire(); }
+  // à 4 ans, un pot montré arrête de briller dès qu'il a donné toutes ses gouttes : il reste à trouver l'autre
+  if (seul && etat.recette[k] >= (etat.defi.cible[k] || 0)) pot.classList.remove('brille');
   pot.classList.remove('verse'); void pot.offsetWidth; pot.classList.add('verse');
   son.clic(); majOutils();
   voler(pot, k, function () {
-    if (etat.defi !== defi || etat.i !== tour || etat.ecran !== 'labo') return;
+    if (etat.manche !== manche || etat.ecran !== 'labo') return;
     bol.verser(k, function () {
+      if (etat.manche !== manche) return;
       son.ploc(C.ORDRE.indexOf(k));
-      if (etat.age === 4 && etat.mode === 'peinture' && plein && etat.defi === defi) { bol.remuer(); plusTard(son.glou, 150); plusTard(juger, 1700); }
+      if (seul && plein) { bol.remuer(); plusTard(son.glou, 150); plusTard(juger, 1700); }
     });
   });
 }
@@ -469,7 +548,7 @@ function vider() {
 function ressemblance(e) { return e < D.SEUIL ? 100 : Math.round(borne(100 - e * 3.2, 5, 95)); }
 function jauge(e) {
   var j = $('#jauge'), p = ressemblance(e); j.hidden = false;
-  j.querySelector('i').style.width = p + '%'; j.querySelector('b').textContent = p + ' %';
+  j.querySelector('i').style.transform = 'scaleX(' + p / 100 + ')'; j.querySelector('b').textContent = p + '\u00a0%';
 }
 function brille(bons, ternir) {
   [].forEach.call(document.querySelectorAll('#etagere button'), function (b) {
@@ -482,9 +561,13 @@ function juger() {
   var d = etat.defi;
   if (d.lumiere) {
     if (etat.lum.r === d.lumiere.r && etat.lum.v === d.lumiere.v && etat.lum.b === d.lumiere.b) { reussi(); return; }
-    etat.erreurs++; son.oups(); reaction('non'); jauge(Math.max(D.SEUIL + 1, C.ecart(C.lumiere(etat.lum), etat.cible)));
+    son.oups(); reaction('non');
+    if (!etat.lum.r && !etat.lum.v && !etat.lum.b) { aide('L’écran est tout noir : touche un projecteur pour l’allumer.'); return; }
+    // appuyer encore sur « C’est prêt ! » sans rien changer ne fait pas avancer l'aide
+    var cleL = '' + etat.lum.r + etat.lum.v + etat.lum.b; if (cleL !== etat.juge) { etat.juge = cleL; etat.erreurs++; }
+    jauge(Math.max(D.SEUIL + 1, C.ecart(C.lumiere(etat.lum), etat.cible)));
     var faux = LUM.filter(function (l) { return etat.lum[l.k] !== d.lumiere[l.k]; }).map(function (l) { return l.k; });
-    if (etat.erreurs < 2) aide('Tu as fait ' + du(C.nomLumiere(etat.lum)) + '. Le modèle est ' + etat.nomCible + ' : change un projecteur !');
+    if (etat.erreurs < 2) aide('Tu as fait ' + du(C.nomLumiere(etat.lum)) + '. ' + (d.ombres ? 'Regarde les ombres du modèle' : 'Le modèle est ' + etat.nomCible) + ' : change un projecteur !');
     else { brille(faux, false); aide(faux.length > 1 ? 'Change les projecteurs qui clignotent.' : 'Change le projecteur qui clignote.'); }
     return;
   }
@@ -492,7 +575,11 @@ function juger() {
   var c = C.peinture(etat.recette), e = C.ecart(c, etat.cible), ks = Object.keys(d.cible).filter(function (k) { return !(d.base && d.base[k] === d.cible[k]); });
   peau(c);
   if (e < D.SEUIL) { reussi(); return; }
-  etat.erreurs++; son.oups(); reaction('non');
+  son.oups(); reaction('non');
+  var manque = etat.age === 7 ? d.max - total(etat.recette) : 0;
+  if (manque > 0) { jauge(e); aide('Il faut ' + d.max + ' gouttes en tout : il en manque ' + (manque > 1 ? manque : 'une') + '.'); return; }
+  var cleP = cleRecette(etat.recette) + '/' + total(etat.recette), pareil = cleP === etat.juge;
+  etat.juge = cleP; if (!pareil || etat.age === 4) etat.erreurs++;
   if (etat.age === 4) {
     etat.occupe = true;
     brille(etat.erreurs < 2 ? ks.slice(0, 1) : ks, etat.erreurs >= 2);
@@ -511,7 +598,7 @@ function juger() {
       var k = b.dataset.pig, ecartK = (d.cible[k] || 0) - (etat.recette[k] || 0);
       if (ecartK) b.dataset.signe = ecartK > 0 ? '+' : '−';
     });
-    aide('Suis les signes : + il en faut plus, − il y en a trop.');
+    aide('Regarde les pots : + il en faut plus, − il y en a trop.');
   } else { $('#indices').innerHTML = recetteHTML(d.cible, false); brille(ks, true); aide('Voici la recette. Vide le bocal et suis-la goutte à goutte.'); }
 }
 
@@ -543,6 +630,7 @@ function reussi() {
       ajout.map(function (k) { var n = d.cible[k] - ((d.base || {})[k] || 0); return '<span>' + pastille(PC[k], C.PIGMENTS[k].motif) + '<i>' + (etat.age === 7 || n > 1 ? n + ' ' : '') + k + '</i></span>'; }).join('<em>+</em>') +
       '<em>=</em><span>' + pastille(etat.cible) + '<i>' + etat.nomCible + '</i></span>';
   }
+  phrase = fr(phrase); mot = fr(mot);
   consigne(phrase, false);
   plusTard(function () {
     $('#bravoTache').innerHTML = tache(); $('#bravoTache').style.setProperty('--c', C.hex(etat.cible));
@@ -552,9 +640,10 @@ function reussi() {
   }, 1100);
 }
 function suivant() {
+  if ($('#bravo').hidden) return;   // deux appuis coup sur coup ne sautent pas un défi
   $('#bravo').hidden = true; son.clic();
   etat.i++;
-  if (etat.i >= D[etat.age].length) finir(); else lancer();
+  if (etat.i >= serie(etat.age).length) finir(); else lancer();
 }
 
 /* ───────────── lumière : les projecteurs ───────────── */
@@ -566,7 +655,7 @@ function projecteurs() {
     b.addEventListener('click', function () {
       if (etat.occupe) return;
       var n = etat.lum[l.k]; etat.lum[l.k] = etat.defi.niveaux === 3 ? (n + 1) % 3 : n ? 0 : 2;
-      son.lampe(i, etat.lum[l.k]); b.classList.remove('brille'); if (!$('#aide').hidden) aide(''); majLumiere();
+      son.lampe(i, etat.lum[l.k]); b.classList.remove('brille'); if (!$('#aide').hidden) { aide(''); taire(); } majLumiere(); lancerBoucle();
     });
     e.appendChild(b);
   });
@@ -580,34 +669,55 @@ function majLumiere() {
   });
   majOutils();
 }
+var sceneSale = true;   // la scène est à repeindre (nouveau défi, nouvelle taille) même si aucun projecteur ne change
 function tailleEcran() {
   var cv = $('#ecran'); if (cv.hidden) return;
-  var dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.max(2, cv.clientWidth * dpr); cv.height = Math.max(2, cv.clientHeight * dpr);
+  // des aplats et des dégradés : les trois quarts de la finesse du bocal suffisent, et c'est presque moitié moins de points à remplir
+  var dpr = finesseScene(), w = Math.max(2, Math.round(cv.clientWidth * dpr)), h = Math.max(2, Math.round(cv.clientHeight * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  sceneSale = true; lancerBoucle();
 }
 
 /* ───────────── la boucle d'animation (bocal ou scène) ───────────── */
+// Elle ne tourne que tant que quelque chose bouge : au repos (ou onglet caché), plus aucune image n'est calculée.
+// Tout ce qui met en mouvement (une goutte, un projecteur, un changement de taille) la relance avec lancerBoucle().
 var boucle = false, avant = 0;
-function lancerBoucle() { if (!boucle) { boucle = true; avant = performance.now(); requestAnimationFrame(tour); } }
+// Sur un écran dense, les deux canvas ont quatre fois plus de points à remplir. Si l'appareil ne suit pas (deux images sur trois
+// en retard pendant une demi-seconde de mouvement), on dessine un cran moins fin, une fois pour toutes : mieux vaut fluide que net.
+var qualite = 1, lentes = 0, comptees = 0;
+function finesse() { var d = Math.min(2, window.devicePixelRatio || 1); return Math.max(1, d * qualite); }
+function finesseScene() { return Math.max(1, finesse() * 0.75); }
+function jaugerVitesse(ms) {
+  if (ms > 200) return;   // un retour d'onglet, pas une image lente
+  comptees++; if (ms > 26) lentes++;
+  if (comptees < 30) return;
+  if (lentes >= 20 && finesse() > 1) { qualite *= 0.75; bol.taille(); tailleEcran(); }
+  comptees = lentes = 0;
+}
+function lancerBoucle() { if (!boucle && etat.ecran === 'labo' && !document.hidden) { boucle = true; avant = performance.now(); requestAnimationFrame(tour); } }
 function tour(ts) {
-  if (etat.ecran !== 'labo') { boucle = false; return; }
-  var dt = Math.min(0.05, (ts - avant) / 1000); avant = ts;
+  if (etat.ecran !== 'labo' || document.hidden) { boucle = false; return; }
+  var dt = Math.max(0, Math.min(0.05, (ts - avant) / 1000)), encore; jaugerVitesse(ts - avant); avant = ts;
   if (etat.mode === 'lumiere') {
-    var cv = $('#ecran'), k = CALME.matches ? 1 : Math.min(1, dt * 9);
-    LUM.forEach(function (l) { etat.vu[l.k] += (etat.lum[l.k] - etat.vu[l.k]) * k; });
-    if (cv.width > 2) peindreScene(cv.getContext('2d'), cv.width, cv.height, etat.vu, etat.lum, etat.defi.ombres, true);
-  } else bol.dessiner(dt);
-  requestAnimationFrame(tour);
+    var cv = $('#ecran'), k = CALME.matches ? 1 : Math.min(1, dt * 9); encore = false;
+    LUM.forEach(function (l) {
+      var reste = etat.lum[l.k] - etat.vu[l.k];
+      if (Math.abs(reste) < 0.004) { if (reste) { etat.vu[l.k] = etat.lum[l.k]; sceneSale = true; } } else { etat.vu[l.k] += reste * k; encore = true; }
+    });
+    if ((encore || sceneSale) && cv.width > 2) { peindreScene(cv.getContext('2d'), cv.width, cv.height, etat.vu, etat.lum, etat.defi.ombres, true, finesseScene()); sceneSale = false; }
+  } else { bol.dessiner(dt); encore = bol.bouge(); }
+  if (encore) requestAnimationFrame(tour); else boucle = false;
 }
 
 /* ───────────── fin d'une série : le paquet de cartes ───────────── */
 var roue = 0;
 function finir() {
-  var age = etat.age, liste = D[age], cs = liste.map(function (d) { return d.lumiere ? C.lumiere(d.lumiere) : C.peinture(d.cible); });
-  mem.ou[age] = 0; noter();
+  var age = etat.age, liste = serie(age), cs = liste.map(function (d) { return d.lumiere ? C.lumiere(d.lumiere) : C.peinture(d.cible); });
+  mem.ou[age] = 0; mem.tour[age] = (mem.tour[age] || 0) + 1; noter();
   montrer('fin');
   $('#finLeon').innerHTML = leon();
-  $('#finTexte').textContent = age === 4 ? 'Tu as fabriqué ' + liste.length + ' couleurs pour Léon. Elles t’attendent dans l’atelier !'
-    : 'Tu sais doser la peinture et additionner la lumière. Tes teintes t’attendent dans l’atelier !';
+  $('#finTexte').textContent = fr(age === 4 ? 'Tu as fabriqué ' + liste.length + ' couleurs pour Léon. Elles t’attendent dans l’atelier !'
+    : 'Tu sais doser la peinture et additionner la lumière. Tes teintes t’attendent dans l’atelier !');
   $('#finPalette').innerHTML = cs.map(function (c, j) { return '<span style="--c:' + C.hex(c) + ';--d:' + (j * 0.08) + 's">' + tache() + '</span>'; }).join('');
   var adresse = '', jour = new Date(), raison = 'labo-couleurs-' + age + '-' + jour.getFullYear() + '-' + (jour.getMonth() + 1) + '-' + jour.getDate();
   try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(String(age), raison) || ''; } catch (e) { adresse = ''; }
@@ -618,6 +728,7 @@ function finir() {
   son.fanfare();
   plusTard(function () { fete.gerbe(window.innerWidth * 0.3, window.innerHeight * 0.6, cs, 50); fete.gerbe(window.innerWidth * 0.7, window.innerHeight * 0.6, cs, 50); }, 200);
   dire('Bravo ! Tu as terminé tous les défis.' + (adresse ? ' Tu gagnes un paquet de cartes des sciences !' : ''));
+  var but = adresse ? p : $('#finAtelier'); try { but.focus({ preventScroll: true }); } catch (e) { /* tant pis */ }
 }
 
 /* ───────────── la palette des couleurs fabriquées ───────────── */
@@ -638,7 +749,13 @@ var atelier = (function () {
   var couleur = PC.bleu, taille = 22, gomme = false, trait = null, piles = [], vide = true;
   function blanc() { ctx.fillStyle = PAPIER; ctx.fillRect(0, 0, cv.width, cv.height); vide = true; }
   function pos(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; }
-  function memo() { try { piles.push(ctx.getImageData(0, 0, cv.width, cv.height)); if (piles.length > 6) piles.shift(); } catch (e) { /* pas d'annulation */ } }
+  // pour annuler : une copie de la feuille dans un autre canvas (bien plus rapide au toucher que de relire tous ses points)
+  function memo() {
+    try {
+      var c = piles.length >= 6 ? piles.shift() : document.createElement('canvas');
+      c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); c.vide = vide; piles.push(c);
+    } catch (e) { /* pas d'annulation */ }
+  }
   function style() { ctx.strokeStyle = ctx.fillStyle = gomme ? PAPIER : C.hex(couleur); ctx.lineCap = ctx.lineJoin = 'round'; }
   cv.addEventListener('pointerdown', function (e) {
     if (e.button) return; e.preventDefault();
@@ -646,14 +763,19 @@ var atelier = (function () {
     memo(); var p = pos(e); trait = { id: e.pointerId, x: p.x, y: p.y, mx: p.x, my: p.y, l: taille };
     style(); ctx.beginPath(); ctx.arc(p.x, p.y, taille / 2, 0, 6.3); ctx.fill(); vide = false;
   });
-  cv.addEventListener('pointermove', function (e) {
-    if (!trait || e.pointerId !== trait.id) return; e.preventDefault();
+  function tracer(e) {
     var p = pos(e), mx = (trait.x + p.x) / 2, my = (trait.y + p.y) / 2, d = Math.hypot(p.x - trait.x, p.y - trait.y);
     // le pinceau s'affine un peu quand il va vite, comme un vrai
     trait.l += ((gomme ? taille : taille * borne(1.15 - d / 160, 0.55, 1.15)) - trait.l) * 0.3;
     style(); ctx.lineWidth = trait.l; ctx.beginPath(); ctx.moveTo(trait.mx, trait.my); ctx.quadraticCurveTo(trait.x, trait.y, mx, my); ctx.stroke();
     trait.x = p.x; trait.y = p.y; trait.mx = mx; trait.my = my;
-  });
+  }
+  // le doigt va plus vite que l'écran : on trace tous les points reçus entre deux images, la ligne reste ronde même sur une tablette lente
+  cv.addEventListener('pointermove', function (e) {
+    if (!trait || e.pointerId !== trait.id) return;
+    var tous = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    if (tous.length > 1) tous.forEach(tracer); else tracer(e);
+  }, { passive: true });
   function fin(e) { if (trait && e.pointerId === trait.id) trait = null; }
   cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
 
@@ -676,12 +798,12 @@ var atelier = (function () {
   }
   [].forEach.call(document.querySelectorAll('#pinceaux [data-taille]'), function (b) { b.addEventListener('click', function () { taille = +b.dataset.taille; son.clic(); marquer(); }); });
   $('#gomme').addEventListener('click', function () { gomme = !gomme; son.clic(); marquer(); });
-  $('#annuler').addEventListener('click', function () { var i = piles.pop(); if (i) { ctx.putImageData(i, 0, 0); son.clic(); } });
+  $('#annuler').addEventListener('click', function () { var i = piles.pop(); if (i) { ctx.drawImage(i, 0, 0); vide = !!i.vide; son.clic(); } });
   var surEffacer = 0;
   $('#effacer').addEventListener('click', function () {
     var b = this;
     if (vide) return;
-    if (!surEffacer) { b.textContent = 'Effacer ? Touche encore'; surEffacer = setTimeout(function () { surEffacer = 0; b.textContent = 'Tout effacer'; }, 3000); return; }
+    if (!surEffacer) { b.textContent = fr('Effacer ? Touche encore'); surEffacer = setTimeout(function () { surEffacer = 0; b.textContent = 'Tout effacer'; }, 3000); return; }
     clearTimeout(surEffacer); surEffacer = 0; b.textContent = 'Tout effacer'; memo(); blanc(); son.vide();
   });
   $('#sauver').addEventListener('click', function () {
@@ -703,7 +825,7 @@ var atelier = (function () {
         var im = new Image(); im.onload = function () { memo(); ctx.drawImage(im, 0, 0, cv.width, cv.height); vide = false; }; im.src = d.d; $('#galerie').hidden = true;
       });
       li.querySelector('.jeter').addEventListener('click', function () {
-        if (this.dataset.sur) { dessins.splice(dessins.indexOf(d), 1); noterDessins(); galerie(); } else { this.dataset.sur = 1; this.textContent = 'Sûr ? Touche encore'; }
+        if (this.dataset.sur) { dessins.splice(dessins.indexOf(d), 1); noterDessins(); galerie(); } else { this.dataset.sur = 1; this.textContent = fr('Sûr ? Touche encore'); }
       });
       ul.appendChild(li);
     });
@@ -716,7 +838,7 @@ var atelier = (function () {
 var tAnnonce = 0;
 function annonce(txt) {
   var t = $('#annonce'); if (!t) { t = document.createElement('p'); t.id = 'annonce'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-  t.textContent = txt; t.classList.remove('vu'); void t.offsetWidth; t.classList.add('vu'); dire(txt);
+  txt = fr(txt); t.textContent = txt; t.classList.remove('vu'); void t.offsetWidth; t.classList.add('vu'); dire(txt);
   clearTimeout(tAnnonce); tAnnonce = setTimeout(function () { t.classList.remove('vu'); }, 3600);
 }
 
@@ -734,7 +856,7 @@ function ouvrirLibre() {
 /* ───────────── branchements ───────────── */
 function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', String(!mem.son)); b.setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
 function init() {
-  $('#leon').innerHTML = leon(); $('#leon svg').setAttribute('preserveAspectRatio', 'xMinYMax meet');
+  $('#leon').innerHTML = leon('xMinYMax meet');
   $('#heros').innerHTML = '<div class="grand">' + leon() + '</div>' + ARC.map(function (c, i) { return '<span class="eclab e' + i + '" style="--c:' + C.hex(c) + '">' + tache() + '</span>'; }).join('');
   // « des couleurs » : une lettre, une peinture
   var mot = $('#mot'), lettres = mot.textContent, n = 0;
@@ -750,8 +872,9 @@ function init() {
     son.clic(); var libre = etat.ecran === 'labo' && etat.mode === 'libre'; toutArreter();
     if (libre) atelier.ouvrir(); else montrer('accueil');
   });
-  $('#redire').addEventListener('click', function () { audio(); dire(dernierDit || $('#consigne').textContent); });
-  $('#son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (!mem.son && window.speechSynthesis) speechSynthesis.cancel(); else son.clic(); });
+  // réécouter : toujours la consigne, puis l'aide si elle est affichée
+  $('#redire').addEventListener('click', function () { audio(); dire($('#consigne').textContent + ($('#aide').hidden ? '' : ' ' + $('#aide').textContent)); });
+  $('#son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (!mem.son) taire(); else son.clic(); });
   $('#valider').addEventListener('click', function () { if (!etat.occupe) juger(); });
   $('#vider').addEventListener('click', vider);
   $('#puces').addEventListener('click', function (e) { var b = e.target.closest('button[data-pig]'); if (b) retirer(b.dataset.pig); });
@@ -764,9 +887,10 @@ function init() {
   $('#rejouer').addEventListener('click', function () { son.clic(); ouvrirSerie(etat.age); });
   $('#finAtelier').addEventListener('click', function () { son.clic(); atelier.ouvrir(); });
   $('#fabriquer').addEventListener('click', function () { son.clic(); ouvrirLibre(); });
-  window.addEventListener('resize', function () { fete.taille(); if (etat.ecran === 'labo') { bol.taille(); tailleEcran(); } });
-  window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
-  if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
+  window.addEventListener('resize', function () { fete.taille(); if (etat.ecran === 'labo') { bol.taille(); tailleEcran(); majOutils(); } }, { passive: true });
+  window.addEventListener('pagehide', taire);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); else lancerBoucle(); });
+  if (PARLE) { choisirVoix(); try { if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); } catch (e) { /* tant pis */ } }
   fete.taille(); majSon();
   // pour les essais automatiques : ?age=7&defi=6 ouvre directement un défi
   var q = /[?&]age=([47])(?:&defi=(\d+))?/.exec(location.search);

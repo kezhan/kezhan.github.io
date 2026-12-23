@@ -25,6 +25,8 @@ p, h1, h2 { margin: 0; }
 @keyframes flotte { to { transform: translate(3vw, 2vh) rotate(18deg) scale(1.08); } }
 body[data-mode="lumiere"] { background: #17122b; }
 body[data-mode="lumiere"] #fond { opacity: .12; }
+/* pendant qu'on joue ou qu'on peint, les taches du fond ne bougent plus : quatre grands calques de moins à recomposer à chaque image */
+body[data-ecran="labo"] #fond i, body[data-ecran="atelier"] #fond i { animation: none; }
 
 /* la barre du haut */
 #barre { position: fixed; z-index: 20; left: calc(10px + var(--gauche)); right: calc(10px + var(--droite)); top: 8px; height: 48px; display: flex; align-items: center; gap: 8px; pointer-events: none; }
@@ -49,7 +51,7 @@ body[data-mode="lumiere"] #fond { opacity: .12; }
 #progres li.fait { background: var(--c); } #progres li.fait span { opacity: 0; }
 #progres li.ici { box-shadow: 0 0 0 4px var(--soleil); animation: ici 1s ease-in-out infinite alternate; }
 #progres li.pop { animation: pop .7s cubic-bezier(.3, 1.8, .5, 1); }
-@keyframes ici { to { box-shadow: 0 0 0 7px rgba(255, 201, 60, .45); } }
+@keyframes ici { to { transform: rotate(45deg) scale(1.14); } }
 @keyframes pop { 40% { transform: rotate(45deg) scale(1.9); } }
 body[data-mode="lumiere"] #progres li:not(.fait) { background: #3a3152; color: #fff; }
 
@@ -57,15 +59,15 @@ main { position: fixed; inset: 0; }
 .sur { font: 800 clamp(13px, 1.5vw, 17px)/1.2 "Baloo 2", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--corail); }
 
 /* Léon et les objets */
-.leon { display: block; width: 100%; height: 100%; overflow: visible; }
+.leon { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.leon.moi { transform-origin: 30% 100%; }
 .leon .p { transition: fill 1s ease, stroke 1s ease; }
 .leon .p.f { fill: var(--peau, #e9e2d4); } .leon .p.t { stroke: var(--peau, #e9e2d4); }
-.leon .corps { transform-box: fill-box; transform-origin: 50% 100%; }
-.leon .pupille { animation: regarde 5s ease-in-out infinite; }
+.leon .pupille { animation: regarde 5s steps(1) infinite; }   /* l'œil saute d'un point à l'autre : trois dessins toutes les cinq secondes, pas soixante par seconde */
 @keyframes regarde { 0%, 40%, 100% { transform: none; } 50%, 70% { transform: translate(-7px, 3px); } 80% { transform: translate(-2px, -3px); } }
-.joie .leon .corps { animation: joie .55s cubic-bezier(.3, 1.6, .5, 1) 3; }
+.joie .leon.moi { animation: joie .55s cubic-bezier(.3, 1.6, .5, 1) 3; }
 @keyframes joie { 50% { transform: translateY(-16px) rotate(-5deg) scale(1.05); } }
-.non .leon .corps { animation: non .5s ease-in-out 2; }
+.non .leon.moi { animation: non .5s ease-in-out 2; }
 @keyframes non { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
 .obj { display: block; width: 100%; height: 100%; overflow: visible; }
 .obj .c, .obj.c, g.c { fill: var(--c, #ccc); transition: fill .5s; }
@@ -90,7 +92,7 @@ h2 { font-size: clamp(32px, 6.4vh, 60px); }
 .ages { display: flex; flex-wrap: wrap; gap: 14px; margin-top: clamp(12px, 3vh, 26px); }
 .age { position: relative; flex: 1 1 150px; max-width: 220px; min-height: 124px; padding: 10px 12px 12px; border: 4px solid var(--encre); border-radius: 26px; background: var(--creme);
   box-shadow: 0 7px 0 var(--encre); text-align: left; transition: transform .15s, box-shadow .15s; }
-.age:hover { transform: translateY(-3px) rotate(-1deg); box-shadow: 0 10px 0 var(--encre); }
+@media (hover: hover) { .age:hover { transform: translateY(-3px) rotate(-1deg); box-shadow: 0 10px 0 var(--encre); } }
 .age:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--encre); }
 .age b { font: 800 64px/.9 "Baloo 2", sans-serif; color: var(--corail); -webkit-text-stroke: 2.5px var(--encre); paint-order: stroke fill; }
 .age[data-age="7"] b { color: var(--ciel); }
@@ -129,7 +131,7 @@ h2 { font-size: clamp(32px, 6.4vh, 60px); }
 .recette em, .formule em { font: 800 24px/1 "Baloo 2", sans-serif; font-style: normal; }
 #jauge { display: flex; align-items: center; gap: 8px; font: 700 clamp(13px, 2.1vh, 17px)/1 "Baloo 2", sans-serif; }
 #jauge div { flex: 1; height: 18px; border: 3px solid var(--encre); border-radius: 999px; background: #fff; overflow: hidden; }
-#jauge i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(45deg, var(--menthe) 0 10px, #62d39a 10px 20px); transition: width .7s cubic-bezier(.3, 1.3, .5, 1); }
+#jauge i { display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: 0 50%; background: repeating-linear-gradient(45deg, var(--menthe) 0 10px, #62d39a 10px 20px); transition: transform .7s cubic-bezier(.3, 1.3, .5, 1); }
 #jauge b { min-width: 3.2em; text-align: right; font-size: 1.2em; font-weight: 800; }
 
 #paillasse { grid-area: paillasse; min-height: 0; min-width: 0; display: flex; gap: 8px; }
@@ -140,7 +142,11 @@ h2 { font-size: clamp(32px, 6.4vh, 60px); }
 #nomMelange small { display: block; font: 700 13px/1.2 "Baloo 2", sans-serif; opacity: .75; }
 #nomMelange b { max-width: 100%; padding-left: 8px; padding-right: 8px; }
 body[data-mode="lumiere"] #nomMelange small { color: #fff; }
-#puces { flex: 1; min-height: 0; overflow: hidden; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; align-items: center; }
+#puces { flex: 1; min-height: 0; overflow: hidden; list-style: none; margin: 0; padding: 0 0 4px; display: flex; flex-direction: column; gap: 5px; align-items: center; }
+/* quand elles ne tiennent pas en colonne : côte à côte, juste la pastille et le nombre (on touche la puce pour enlever une goutte) */
+#puces.serre { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 4px; padding-bottom: 2px; }
+#puces.serre .puce { width: 45px; min-height: 44px; justify-content: center; gap: 1px; padding: 0; border-width: 2px; box-shadow: 0 2px 0 var(--encre); }
+#puces.serre .puce i { display: none; } #puces.serre .pastille { width: 20px; height: 20px; } #puces.serre .puce b { font-size: 17px; min-width: 0; }
 .puce { display: flex; align-items: center; gap: 5px; min-height: 44px; padding: 2px 10px 2px 4px; border: 3px solid var(--encre); border-radius: 999px; background: #fff; }
 button.puce { box-shadow: 0 3px 0 var(--encre); } button.puce:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--encre); }
 .puce b { font: 800 22px/1 "Baloo 2", sans-serif; min-width: .7em; text-align: center; }
@@ -158,20 +164,22 @@ button.puce { box-shadow: 0 3px 0 var(--encre); } button.puce:active { transform
   border: 4px solid var(--encre); border-radius: 22px; box-shadow: 0 6px 0 var(--encre);
   background: repeating-linear-gradient(90deg, #d59b62 0 90px, #cc9058 90px 94px, #d8a068 94px 200px, #c98b52 200px 204px); }
 #etagere.lumiere { background: #2a2244; box-shadow: 0 6px 0 #000; }
-.pot, .projo { position: relative; flex: none; width: var(--pot); padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 1px; transition: transform .15s, opacity .3s, filter .3s; }
+.pot, .projo { position: relative; flex: none; width: var(--pot); padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 1px; transition: transform .15s, opacity .3s; }
 #labo[data-age="4"] .pot { width: calc(var(--pot) * 1.16); }
 .pot svg, .projo svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 50% 90%; }
 .pot b, .projo b { padding: 0 12px; border: 3px solid var(--encre); border-radius: 999px; background: #fff; font: 800 clamp(13px, 2.3vh, 18px)/1.35 "Baloo 2", sans-serif; }
-.pot:hover, .projo:hover { transform: translateY(-4px); }
+@media (hover: hover) { .pot:hover, .projo:hover { transform: translateY(-4px); } }
 .pot:active, .projo:active { transform: translateY(2px) scale(.97); }
 .pot.verse svg { animation: verse .5s ease-in-out; }
 @keyframes verse { 35% { transform: rotate(-16deg) translateY(-12px); } 60% { transform: rotate(-12deg) translateY(-10px); } }
-.brille { z-index: 2; }
+/* le pot montré : un halo fixe, le pot qui sautille, une flèche. Rien que des déplacements : un flou animé ferait ramer une tablette. */
+.brille { z-index: 2; border-radius: 22px; background: #fff3c4; box-shadow: 0 0 0 5px var(--soleil); }
+.projo.brille { background: rgba(255, 201, 60, .28); }
 .brille svg { animation: brille .7s ease-in-out infinite alternate; }
-@keyframes brille { from { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px var(--soleil)); } to { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 20px var(--soleil)); transform: translateY(-8px) scale(1.07); } }
-.brille::before { content: ""; position: absolute; left: 50%; top: -18px; width: 0; height: 0; margin-left: -11px; border: 11px solid transparent; border-top: 14px solid var(--encre); animation: fleche .7s ease-in-out infinite alternate; }
+@keyframes brille { to { transform: translateY(-8px) scale(1.07); } }
+.brille::before { content: ""; position: absolute; left: 50%; top: -18px; width: 0; height: 0; margin-left: -11px; border: 11px solid transparent; border-top: 14px solid var(--corail); animation: fleche .7s ease-in-out infinite alternate; }
 @keyframes fleche { to { transform: translateY(-7px); } }
-.pale { opacity: .32; filter: grayscale(.6); }
+.pale { opacity: .32; }
 .pot[data-signe]::after { content: attr(data-signe); position: absolute; right: -8px; top: -6px; width: 38px; height: 38px; border: 3px solid var(--encre); border-radius: 50%;
   background: var(--soleil); font: 800 28px/31px "Baloo 2", sans-serif; text-align: center; animation: fleche .6s ease-in-out infinite alternate; }
 .projo .niveau { position: absolute; right: -4px; top: 0; display: flex; flex-direction: column-reverse; gap: 3px; }
@@ -206,20 +214,21 @@ button.puce { box-shadow: 0 3px 0 var(--encre); } button.puce:active { transform
 @keyframes appel { to { transform: scale(1.09); } }
 
 /* ───────── l'atelier ───────── */
-#atelier { position: absolute; inset: 64px calc(12px + var(--droite)) calc(12px + var(--bas)) calc(12px + var(--gauche)); display: grid; grid-template-columns: minmax(0, 1fr) clamp(190px, 24vw, 280px); gap: 14px; }
-#feuille { min-width: 0; min-height: 0; display: grid; place-items: center; }
+#atelier { position: absolute; inset: 64px calc(12px + var(--droite)) calc(12px + var(--bas)) calc(12px + var(--gauche)); display: grid; grid-template-columns: minmax(0, 1fr) clamp(190px, 24vw, 280px); grid-template-rows: minmax(0, 1fr); gap: 14px; }
+#feuille { min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
 #papier { display: block; max-width: 100%; max-height: 100%; aspect-ratio: 3 / 2; border: 4px solid var(--encre); border-radius: 16px; box-shadow: 0 7px 0 var(--encre); background: #fffdf6; touch-action: none; cursor: crosshair; }
 #boite { min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 4px solid var(--encre); border-radius: 24px; background: var(--creme); box-shadow: 0 7px 0 var(--encre); overflow: auto; }
-#palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
-#palette button { position: relative; aspect-ratio: 1; min-height: 48px; padding: 0; border: 3px solid var(--encre); border-radius: 50% 44% 52% 46% / 46% 52% 44% 50%; background: var(--c); }
+/* des pastilles de taille fixe, rangées en lignes : quand il y en a beaucoup, la palette défile seule et les boutons du bas restent visibles */
+#palette { --pal: 56px; flex: 0 1 auto; min-height: calc(var(--pal) + 14px); overflow-y: auto; margin: -6px -6px 0; padding: 7px 7px 5px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 7px; }
+#palette button { position: relative; flex: none; width: var(--pal); height: var(--pal); padding: 0; border: 3px solid var(--encre); border-radius: 50% 44% 52% 46% / 46% 52% 44% 50%; background: var(--c); }
 #palette button span { position: absolute; left: 50%; bottom: -3px; transform: translateX(-50%); padding: 0 5px; border-radius: 6px; background: #fff; font: 700 10px/1.25 "Baloo 2", sans-serif; white-space: nowrap; }
 #palette button[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--soleil), 0 0 0 7px var(--encre); z-index: 1; }
-#pinceaux { display: flex; gap: 6px; justify-content: space-between; }
+#pinceaux { flex: none; display: flex; gap: 6px; justify-content: space-between; }
 #pinceaux button { flex: 1; height: 52px; padding: 0; border: 3px solid var(--encre); border-radius: 16px; background: #fff; display: grid; place-items: center; }
 #pinceaux button[aria-pressed="true"] { background: var(--soleil); box-shadow: 0 3px 0 var(--encre); }
 #pinceaux i { display: block; width: var(--t); height: var(--t); border-radius: 50%; background: var(--c, var(--encre)); border: 2px solid var(--encre); }
 #pinceaux svg { width: 28px; height: 28px; stroke: var(--encre); stroke-width: 2.2; stroke-linejoin: round; }
-#actions { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+#actions { flex: none; display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
 #actions button { min-height: 46px; padding: 2px 8px; border: 3px solid var(--encre); border-radius: 16px; background: #fff; box-shadow: 0 4px 0 var(--encre); font: 800 clamp(14px, 2.2vh, 17px)/1.1 "Baloo 2", sans-serif; }
 #actions button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
 #fabriquer { background: var(--soleil) !important; } #sauver { background: var(--menthe) !important; }
@@ -231,12 +240,12 @@ button.puce { box-shadow: 0 3px 0 var(--encre); } button.puce:active { transform
 #dessins div { display: flex; gap: 4px; padding: 4px; }
 #dessins button { flex: 1; min-height: 44px; border: 2.5px solid var(--encre); border-radius: 10px; background: var(--soleil); font: 800 14px/1.1 "Baloo 2", sans-serif; }
 #dessins .jeter { background: #fff; }
-#annonce { position: fixed; z-index: 50; left: 50%; bottom: calc(18px + var(--bas)); transform: translate(-50%, 140%); max-width: 92vw; padding: 8px 20px 6px; border: 3px solid var(--encre); border-radius: 18px;
-  background: #fff3c4; box-shadow: 0 5px 0 var(--encre); font: 700 18px/1.2 "Baloo 2", sans-serif; text-align: center; transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); pointer-events: none; }
-#annonce.vu { transform: translate(-50%, 0); }
+#annonce { position: fixed; z-index: 50; left: 50%; top: 70px; transform: translate(-50%, -30px); opacity: 0; visibility: hidden; width: max-content; max-width: min(92vw, 30em); padding: 8px 20px 6px; border: 3px solid var(--encre); border-radius: 18px;
+  background: #fff3c4; box-shadow: 0 5px 0 var(--encre); font: 700 18px/1.2 "Baloo 2", sans-serif; text-align: center; transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), opacity .2s, visibility 0s .35s; pointer-events: none; }
+#annonce.vu { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition-delay: 0s; }
 
 /* ───────── la fin ───────── */
-#finLeon { height: min(62vh, 44vw); animation: respire 1.2s ease-in-out infinite alternate; }
+#finLeon { position: relative; height: min(62vh, 44vw); animation: respire 1.2s ease-in-out infinite alternate; }
 #finPalette { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
 #finPalette span { width: clamp(34px, 5.4vw, 60px); aspect-ratio: 1; animation: tombe .6s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: var(--d); }
 @keyframes tombe { from { transform: translateY(-60px) scale(.2); opacity: 0; } }
@@ -255,31 +264,33 @@ button.puce { box-shadow: 0 3px 0 var(--encre); } button.puce:active { transform
   #modele { padding: 6px 12px 8px; gap: 3px; border-radius: 22px; }
   #etagere { padding: 5px 12px 4px; }
   .gros, .rond { min-height: 48px; } .rond { width: 48px; }
-  .puce { min-height: 40px; } .pastille { width: 28px; height: 28px; }
+  .pastille { width: 28px; height: 28px; }
   .age { min-height: 104px; } .age b { font-size: 52px; }
 }
 @media (max-height: 460px) {
-  :root { --pot: clamp(46px, 15vh, 70px); --outils: 96px; }
-  #barre { top: 4px; height: 40px; } #retour, #barre button { height: 40px; min-width: 40px; font-size: 15px; }
-  #labo { top: 48px; bottom: calc(4px + var(--bas)); gap: 5px 8px; }
-  #atelier { top: 50px; bottom: 6px; }
+  :root { --pot: clamp(46px, 15vh, 70px); --outils: 148px; }
+  #barre { top: 3px; height: 44px; } #retour, #barre button { height: 44px; min-width: 44px; font-size: 15px; box-shadow: 0 3px 0 var(--encre); }
+  #labo { top: 52px; bottom: calc(4px + var(--bas)); gap: 5px 8px; }
+  #atelier { top: 52px; bottom: calc(6px + var(--bas)); grid-template-columns: minmax(0, 1fr) 244px; gap: 10px; }
+  #annonce { top: 54px; font-size: 16px; }
   #modele, #etagere, #boite { border-width: 3px; box-shadow: 0 4px 0 var(--encre); }
   #consigne { font-size: 13.5px; min-height: 0; } #indices { font-size: 12px; }
-  #leon { width: 56%; height: 84%; } #cible { width: 46%; height: 88%; flex-direction: row; padding: 2% 5%; gap: 6px; } #objet { height: 100%; }
+  #leon { width: 56%; height: 84%; } #cible { width: 42%; height: 96%; padding: 3% 4% 2%; gap: 0; } #nomCible { padding: 0 9px; font-size: 13px; }
   #labo[data-mode="lumiere"] #cible { width: 50%; flex-direction: column; padding: 5px; } #mini { max-height: calc(100% - 22px); border-width: 2px; }
-  #palette { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); } #palette button { min-height: 40px; }
+  #palette { --pal: 46px; }
+  #actions { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; } #fabriquer { grid-column: 1 / -1; }
   h2 { font-size: 26px; } #finPalette { margin-top: 4px; } #finPalette span { width: 28px; } .choix { gap: 8px; margin-top: 8px; } #finLeon { height: 70vh; }
   .recette b, .recette em { font-size: 16px; } .recette span { padding: 0 6px 0 2px; }
   .pot b, .projo b { font-size: 12px; border-width: 2px; padding: 0 8px; }
   #outils { gap: 4px; } #nomMelange small { display: none; }
-  .gros, .rond { min-height: 40px; border-width: 3px; box-shadow: 0 4px 0 var(--encre); font-size: 14px; border-radius: 16px; } .rond { width: 40px; }
-  .puce { min-height: 32px; border-width: 2px; } .puce b, .puce i { font-size: 17px; } .pastille { width: 22px; height: 22px; }
+  .gros, .rond { min-height: 44px; border-width: 3px; box-shadow: 0 3px 0 var(--encre); font-size: 14px; border-radius: 16px; } .rond { width: 44px; }
+  .puce { border-width: 2px; } .puce b, .puce i { font-size: 17px; } .pastille { width: 22px; height: 22px; }
   #accueil, #fin { padding: 46px 4vw 6px; }
   .age { min-height: 84px; padding: 6px 10px; border-radius: 18px; } .age b { font-size: 40px; } .age span { font-size: 13px; } .age.atelier svg { width: 40px; height: 40px; }
   .histoire { margin-top: 4px; font-size: 15px; } .ages { margin-top: 8px; gap: 10px; }
   #suivant { width: 64px; height: 64px; margin-top: 6px; } #suivant svg { width: 34px; height: 34px; }
   .carton { padding: 8px 18px 12px; border-radius: 24px; }
-  #actions button { min-height: 36px; font-size: 13px; } #pinceaux button { height: 40px; } #boite { padding: 6px; gap: 5px; }
+  #actions button { min-height: 44px; font-size: 13px; box-shadow: 0 2px 0 var(--encre); } #pinceaux button { height: 44px; } #boite { padding: 6px; gap: 5px; }
   .choix button, .choix a { min-height: 44px; font-size: 15px; }
 }
 
@@ -287,11 +298,16 @@ button.puce { box-shadow: 0 3px 0 var(--encre); } button.puce:active { transform
 @media (orientation: portrait) {
   :root { --pot: clamp(54px, 17vw, 110px); }
   #labo { grid-template: "modele" minmax(0, .9fr) "paillasse" minmax(0, 1fr) "etagere" auto / minmax(0, 1fr); }
+  /* le tableau est large et bas : Léon à gauche, sa bulle à droite, chacun sur presque toute la hauteur (le modèle doit se voir) */
+  #leon { width: 52%; height: 80%; } #cible { width: 44%; height: 88%; }
+  #labo[data-mode="lumiere"] #cible { width: 46%; height: 96%; }
+  #labo[data-mode="libre"] #leon { width: 100%; height: 100%; }
   #accueil, #fin { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, .8fr) auto; align-content: center; padding: 64px 6vw 20px; }
   #heros { height: 100%; max-height: 38vh; } #finLeon { height: 30vh; }
   h1 { font-size: clamp(40px, 12vw, 84px); } h2 { font-size: clamp(30px, 8vw, 56px); }
   #etagere { gap: clamp(4px, 2vw, 24px); padding: 8px 6px 6px; }
   #atelier { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  #papier { width: 100%; }
   #feuille { align-items: start; }
   #actions { flex-direction: row; flex-wrap: wrap; } #actions button { flex: 1 1 40%; }
   #progres { gap: 3px; } #progres li { width: clamp(9px, 2.6vw, 30px); border-width: 2px; } #progres li span { font-size: clamp(0px, 1.4vw, 14px); }
@@ -302,6 +318,12 @@ button.puce { box-shadow: 0 3px 0 var(--encre); } button.puce:active { transform
   #consigne { font-size: 15px; } :root { --outils: 100px; }
   .pot b, .projo b { font-size: 12px; padding: 0 6px; border-width: 2px; }
   #modele { padding: 8px 10px; }
+  #labo { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  #indices { font-size: 14px; } .recette b, .recette em { font-size: 18px; } .recette span { padding: 1px 8px 1px 2px; } .recette .pastille { width: 26px; height: 26px; }
+  #garder { font-size: 15px; padding: 2px 4px; min-height: 52px; } #outils { gap: 5px; }
+}
+@media (orientation: portrait) and (min-width: 600px) {
+  #palette { --pal: 78px; gap: 10px; } #palette button span { font-size: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
