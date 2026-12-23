@@ -161,6 +161,24 @@
     'c-long': bande(10, 90), 'c-court': bande(37, 63),
     'c-en haut': echelle(32) + BALLE(50, 12), 'c-en bas': echelle(20) + BALLE(80, 82) + '<path class="t" d="M64 95h30"/>',
 
+    // le cirque (7 ans) : seulement ce que les phrases nomment
+    'clown': clown(true),
+    'balle': '<circle cx="50" cy="52" r="36" fill="#e23d4f"/><path class="n" d="' + etoile(50, 54, 19, 8, 5) + '" fill="#ffc93c"/><path class="t b" d="M26 40q5-12 17-16"/>',
+    'quilles': [[26, -16], [50, 0], [74, 16]].map(function (q) {
+      return '<g transform="rotate(' + q[1] + ' ' + q[0] + ' 60)"><path d="M' + (q[0] - 3.5) + ' 92l-1-30q-9-18-5-34q3-14 9.500-14t9.500 14q4 16-5 34l-1 30z" fill="#ffc93c"/>' +
+        '<path d="M' + (q[0] - 8.500) + ' 34h17v9h-17z" fill="#e23d4f"/><circle cx="' + q[0] + '" cy="92" r="4.500" fill="#e23d4f"/></g>';
+    }).join(''),
+    'cerceau': '<path class="t" d="M50 86v8M30 95h40" stroke-width="5"/><ellipse class="t" cx="50" cy="46" rx="29" ry="37" stroke-width="13"/><ellipse class="t" cx="50" cy="46" rx="29" ry="37" stroke="#e23d4f" stroke-width="7"/>' +
+      '<path class="t" d="M50 9v0.100M79 46h0.100M50 83v0.100M21 46h0.100M29.500 20l0.100 0.100M70.500 20l0.100 0.100M29.500 72l0.100 0.100M70.500 72l0.100 0.100" stroke="#ffc93c" stroke-width="5"/>',
+    'baguette': '<path class="t" d="M18 86L62 38" stroke-width="13"/><path class="t" d="M18 86L62 38" stroke="#3b3560" stroke-width="7"/><path class="t" d="M53 48l9-10" stroke="#fff" stroke-width="7"/>' +
+      '<path d="' + etoile(72, 26, 19, 8, 5, 0.2) + '" fill="#ffc93c"/><path class="n" d="' + etoile(30, 30, 7, 2.800, 4) + '" fill="#ffe27a"/><path class="n" d="' + etoile(86, 62, 6, 2.400, 4) + '" fill="#ffe27a"/>',
+    'billet': '<g transform="rotate(-8 50 50)"><path d="M8 32h84v11a8 8 0 0 0 0 16v11H8V59a8 8 0 0 0 0-16z" fill="#ffc93c"/><path class="t" d="M66 36v30" stroke-dasharray="2 7"/>' +
+      '<path d="' + etoile(38, 52, 12, 5, 5) + '" fill="#e23d4f"/><path class="t" d="M74 46h8M74 56h8"/></g>',
+    'tigre': '<circle cx="25" cy="27" r="11" fill="#f59a3a"/><circle cx="75" cy="27" r="11" fill="#f59a3a"/><circle class="n" cx="25" cy="27" r="5" fill="#ffd9b0"/><circle class="n" cx="75" cy="27" r="5" fill="#ffd9b0"/>' +
+      '<circle cx="50" cy="55" r="35" fill="#f59a3a"/><ellipse class="n" cx="50" cy="70" rx="18" ry="14" fill="#fff"/>' +
+      '<path class="n" d="M50 21l-5 15h10zM33 25l3 13 7-9zM67 25l-3 13-7-9zM15.500 50l13 3-12 6zM84.500 50l-13 3 12 6zM19 68l11-2-7 9zM81 68l-11-2 7 9z" fill="' + E + '"/>' +
+      yeux(38, 62, 50, 3.400) + '<path d="M44 62h12l-6 7z" fill="#ff7b8a"/><path class="t" d="M50 69q0 7-8 6M50 69q0 7 8 6"/>',
+
     // un petit chapiteau, pour les affiches
     'chapiteau': '<path class="t" d="M50 18V4"/><path d="M50 4l16 5-16 5z" fill="#ffc93c"/><path d="M50 18L8 52h84z" fill="#e23d4f"/><path class="n" d="M50 18L30 52h14zM50 18l20 34H56z" fill="#fff6e3"/><path class="t" d="M50 18L8 52h84z"/>' +
       '<path d="M14 52h72v40H14z" fill="#fff6e3"/><path class="n" d="M15.500 53.500h13v37h-13zM71.500 53.500h13v37h-13z" fill="#e23d4f"/><path d="M40 92V70q10-14 20 0v22z" fill="' + E + '"/><path class="t" d="M14 52h72v40H14z"/>'
