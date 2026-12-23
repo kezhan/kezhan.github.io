@@ -781,7 +781,7 @@ const ecrans = { accueil: Accueil, hub: Hub, defi: Defi, miroir: Miroir, atelier
 
 /* ---------- Mise en route ---------- */
 { // les étoiles du ciel
-  let s = ''; for (let i = 0; i < 70; i++) s += `<circle cx="${(hasard(0, 1200)).toFixed(0)}" cy="${(hasard(0, 470)).toFixed(0)}" r="${hasard(.6, 1.9).toFixed(1)}" style="animation-delay:-${hasard(0, 3.2).toFixed(2)}s" opacity="${hasard(.4, 1).toFixed(2)}"/>`;
+  let s = ''; for (let i = 0; i < 70; i++) s += `<circle cx="${(hasard(0, 1200)).toFixed(0)}" cy="${(hasard(0, 470)).toFixed(0)}" r="${hasard(.6, 1.9).toFixed(1)}" style="animation-delay:-${hasard(0, 3.2).toFixed(1)}s" opacity="${hasard(.4, 1).toFixed(2)}"/>`;
   $('#etoiles').innerHTML = s;
 }
 let dernier = 0, attente = 0;

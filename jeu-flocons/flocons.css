@@ -16,12 +16,13 @@ canvas { display: block; }
 #decor, #neige, #fete { position: fixed; inset: 0; width: 100%; height: 100%; }
 #neige, #fete { pointer-events: none; }
 #fete { z-index: 30; }
-#etoiles circle { fill: #fff; animation: scintille 3.2s ease-in-out infinite; }
+/* Le paysage est un seul dessin : chaque pas d'animation le repeint en entier. Tout y avance donc par pas d'un dixième de seconde, ensemble. */
+#etoiles circle { fill: #fff; animation: scintille 3.2s steps(16) infinite; }
 @keyframes scintille { 50% { opacity: .25; } }
-.aurore { animation: aurore 16s ease-in-out infinite alternate; transform-origin: 50% 40%; opacity: .5; }
+.aurore { animation: aurore 16s steps(160) infinite alternate; transform-origin: 50% 40%; opacity: .5; }
 .aurore.a2 { animation-duration: 23s; animation-direction: alternate-reverse; opacity: .38; }
 @keyframes aurore { from { transform: translateX(-40px) skewX(-6deg) scaleY(.9); } to { transform: translateX(50px) skewX(7deg) scaleY(1.15); } }
-.fumee circle { animation: fumee 5s ease-in-out infinite; }
+.fumee circle { animation: fumee 5s steps(10) infinite; }
 .fumee circle:nth-child(2) { animation-delay: -1.6s; } .fumee circle:nth-child(3) { animation-delay: -3.2s; }
 @keyframes fumee { from { transform: translate(0, 8px); opacity: 0; } 40% { opacity: 1; } to { transform: translate(14px, -22px); opacity: 0; } }
 .guirlande circle { animation: guirlande 1.8s steps(1) infinite; }
