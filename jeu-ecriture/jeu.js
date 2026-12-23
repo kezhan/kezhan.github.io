@@ -1,0 +1,757 @@
+// Mon cahier d'écriture : le jeu. Les modèles sont dans modeles.js ; ici la page Seyès, l'encre, le regard porté sur le geste
+// (point de départ, sens, forme, lignes), les étapes et le carnet. Rien ne sort de l'appareil.
+(function () {
+  'use strict';
+  var M = window.Modeles, PAS = M.PAS;
+  function $(id) { return document.getElementById(id); }
+  var CLE = 'cahier-ecriture', CALME = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var FEUTRES = ['#e2574c', '#f0902a', '#2fa36b', '#3f8fd6', '#8a5bd0', '#d9488f'], PLUME = '#1f2f9c';
+
+  // ---------- ce qu'on garde (dans ce navigateur seulement) ----------
+  var etat = { son: true, main: 'd', prenom: '', fait: { '4': {}, '7': {} }, cours: { '4': {}, '7': {} }, ecrit: { '4': {}, '7': {} }, carnet: { '4': {}, '7': {} } };
+  try {
+    var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
+    if (lu && lu.carnet && lu.fait) { ['son', 'main', 'prenom', 'fait', 'cours', 'ecrit', 'carnet'].forEach(function (k) { if (lu[k] !== undefined) etat[k] = lu[k]; }); }
+  } catch (e) { }
+  function garde() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { } }
+
+  // ---------- sons doux ----------
+  var ctx = null, sortie = null, frotte = null;
+  function audio() {
+    if (ctx || !etat.son) return;
+    var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    try {
+      ctx = new A(); sortie = ctx.createGain(); sortie.gain.value = 0.45; sortie.connect(ctx.destination);
+      var n = ctx.sampleRate, tampon = ctx.createBuffer(1, n, n), d = tampon.getChannelData(0), i; for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      var src = ctx.createBufferSource(), f = ctx.createBiquadFilter(); src.buffer = tampon; src.loop = true; f.type = 'bandpass'; f.frequency.value = 3200; f.Q.value = 0.5;
+      frotte = ctx.createGain(); frotte.gain.value = 0; src.connect(f); f.connect(frotte); frotte.connect(sortie); src.start();
+    } catch (e) { ctx = null; }
+  }
+  function note(f, quand, duree, vol, type) {
+    if (!ctx || !etat.son) return;
+    var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + (quand || 0);
+    o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.2, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + duree);
+    o.connect(g); g.connect(sortie); o.start(t); o.stop(t + duree + 0.05);
+  }
+  function crayon(v) { if (frotte && ctx) frotte.gain.setTargetAtTime(etat.son ? Math.min(0.12, v) : 0, ctx.currentTime, 0.04); }
+  var SON = {
+    trait: function (i) { note([523, 587, 659, 698, 784, 880][i % 6], 0, 0.3, 0.16, 'triangle'); },
+    suite: function () { note(620, 0, 0.16, 0.1, 'triangle'); },
+    doux: function () { note(330, 0, 0.22, 0.1, 'sine'); note(294, 0.1, 0.28, 0.09, 'sine'); },
+    bravo: function () { [523, 659, 784, 1047].forEach(function (f, i) { note(f, i * 0.09, 0.45, 0.17, 'triangle'); }); },
+    fete: function () { [523, 659, 784, 659, 784, 1047, 1319].forEach(function (f, i) { note(f, 0.3 + i * 0.12, 0.55, 0.16, 'triangle'); }); },
+    clic: function () { note(740, 0, 0.09, 0.08, 'triangle'); }
+  };
+  var voix = false;
+  function chercheVoix() { try { voix = !!(window.speechSynthesis && speechSynthesis.getVoices().length); } catch (e) { voix = false; } }
+  if (window.speechSynthesis) { chercheVoix(); try { speechSynthesis.addEventListener('voiceschanged', chercheVoix); } catch (e) { } }
+  function dis(txt) {
+    if (!etat.son || !txt || !window.speechSynthesis) return;
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(txt); u.lang = 'fr-FR'; u.rate = 0.88; speechSynthesis.speak(u); } catch (e) { }
+  }
+  function majSon() { $('son').setAttribute('aria-pressed', etat.son ? 'false' : 'true'); $('son').setAttribute('aria-label', etat.son ? 'Couper le son' : 'Remettre le son'); }
+  $('son').addEventListener('click', function () { etat.son = !etat.son; garde(); majSon(); if (etat.son) { audio(); SON.clic(); } else { crayon(0); if (window.speechSynthesis) speechSynthesis.cancel(); } });
+  majSon();
+
+  // ---------- petits dessins ----------
+  function ligne(t) { return t.map(function (p) { return p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join('L'); }
+  function seyesMini(x0, x1, haut, bas) {
+    var s = '', y;
+    for (y = Math.ceil(haut / 100) * 100; y <= bas; y += 100) s += '<line class="' + (y % 400 === 0 ? 'sb' : 'sf') + '" x1="' + x0 + '" x2="' + x1 + '" y1="' + y + '" y2="' + y + '"/>';
+    return s;
+  }
+  // une vignette : le modèle (ou ce que l'enfant a écrit, « traces » : listes de x,y) sur ses lignes
+  function mini(f, traces, couleur, cls) {
+    var m = 34, cur = f.genre === 'cur', haut = Math.min(f.haut, cur ? -300 : -300) - 30, bas = Math.max(f.bas, cur ? 100 : 0) + 30, ep = cur ? 11 : 17;
+    if (f.genre === 'geste') { haut = -330; bas = 30; ep = 20; }
+    var s = '<svg class="mini ' + (cls || '') + '" viewBox="' + (-m) + ' ' + haut + ' ' + (f.l + 2 * m) + ' ' + (bas - haut) + '" aria-hidden="true">' + seyesMini(-m, f.l + m, haut, bas);
+    if (f.decor && !traces) s += '<g opacity=".55">' + f.decor + '</g>';
+    if (traces) {
+      traces.forEach(function (t, i) {
+        var d = 'M', k; for (k = 0; k < t.length; k += 2) d += (k ? 'L' : '') + t[k] + ' ' + t[k + 1];
+        if (t.length <= 2) d += 'l0.1 0';
+        s += '<path class="e" pathLength="1" style="animation-delay:' + (i * 0.2) + 's" stroke="' + couleur + '" stroke-width="' + ep + '" d="' + d + '"/>';
+      });
+    } else f.traits.forEach(function (t) { s += t.pts.length < 2 ? '<circle class="mp" cx="' + t.pts[0].x + '" cy="' + t.pts[0].y + '" r="' + ep * 0.6 + '"/>' : '<path class="m" stroke-width="' + ep + '" d="M' + ligne(t.pts) + '"/>'; });
+    return s + '</svg>';
+  }
+  (function titre() {
+    var el = $('titre');                 // « d'écriture », écrit avec nos lettres ; l'apostrophe est posée à part
+    var m = M.mot('d'), m2 = M.mot('écriture'), dx = m.l + 34, s = '', k = 0;
+    function pose(mm, ox) { mm.traits.forEach(function (tr) { s += tr.pts.length < 2 ? '<circle cx="' + (tr.pts[0].x + ox) + '" cy="' + tr.pts[0].y + '" r="8" style="animation-delay:' + (2 + k * 0.1) + 's"/>' : '<path pathLength="1" style="animation-delay:' + (0.2 + k * 0.5) + 's" d="M' + ligne(tr.pts.map(function (p) { return { x: p.x + ox, y: p.y }; })) + '"/>'; k++; }); }
+    pose(m, 0); s += '<path pathLength="1" style="animation-delay:.6s" d="M' + (m.l + 16) + ' -212 C' + (m.l + 22) + ' -196 ' + (m.l + 18) + ' -182 ' + (m.l + 8) + ' -170"/>'; pose(m2, dx);
+    el.setAttribute('viewBox', '-12 -240 ' + (dx + m2.l + 24) + ' 280'); el.innerHTML = s;
+    var l7 = M.mot('le'), s7 = '';
+    l7.traits.forEach(function (tr) { s7 += '<path d="M' + ligne(tr.pts) + '" fill="none" stroke="#1f2f9c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>'; });
+    $('logo7').setAttribute('viewBox', '-60 -330 ' + (l7.l + 120) + ' 370'); $('logo7').innerHTML = '<path d="M-60 0H' + (l7.l + 60) + '" stroke="#aab4ee" stroke-width="6"/><path d="M-60 -100H' + (l7.l + 60) + 'M-60 -200H' + (l7.l + 60) + 'M-60 -300H' + (l7.l + 60) + '" stroke="#d5daf7" stroke-width="3"/>' + s7;
+  })();
+
+  // ---------- écrans ----------
+  var age = null, etape = null, liste = [], rang = 0, iPhase = 0, F = null, ecrits = [], minuterie = 0;
+  function ecran(nom) {
+    document.body.dataset.ecran = nom;
+    ['accueil', 'sommaire', 'ecrire', 'fin', 'carnet', 'prenom'].forEach(function (s) { $(s).hidden = s !== nom; });
+    $('maison').hidden = nom === 'accueil';
+    stopDemo(); crayon(0); clearTimeout(minuterie); if (window.speechSynthesis && nom !== 'ecrire') { try { speechSynthesis.cancel(); } catch (e) { } }
+    if (nom !== 'ecrire') { $('perles').innerHTML = ''; window.scrollTo(0, 0); }
+  }
+  $('maison').addEventListener('click', function () {
+    var e = document.body.dataset.ecran; audio(); SON.clic();
+    if (e === 'sommaire') accueil(); else sommaire();
+  });
+  function consigne(t, sous) { $('consigne').innerHTML = '<b>' + t + '</b>' + (sous ? '<small>' + sous + '</small>' : ''); }
+  function majMain() {
+    document.body.dataset.main = etat.main;
+    [].forEach.call(document.querySelectorAll('.mainB'), function (b) { b.setAttribute('aria-pressed', b.dataset.main === etat.main ? 'true' : 'false'); });
+  }
+  [].forEach.call(document.querySelectorAll('.mainB'), function (b) { b.addEventListener('click', function () { audio(); SON.clic(); etat.main = b.dataset.main; garde(); majMain(); }); });
+  function accueil() { ecran('accueil'); consigne('Mon cahier d’écriture'); $('etiqPrenom').textContent = etat.prenom || ''; majMain(); }
+  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { audio(); SON.clic(); age = b.dataset.age; document.body.dataset.age = age; sommaire(); }); });
+
+  // ---------- le prénom ----------
+  function propre(txt) {                 // ne garde que ce qu'on sait écrire
+    txt = (txt || '').trim().replace(/\s+/g, '-').slice(0, 14);
+    var out = '', i, c;
+    for (i = 0; i < txt.length; i++) { c = txt[i]; var up = c.toUpperCase(), lo = c.toLowerCase(); if (c === '-' ? out && out.slice(-1) !== '-' : (M.CAPS[up] || M.SANS_ACCENT[up]) && (M.CUR[lo])) out += c; }
+    return out.replace(/-$/, '');
+  }
+  function prenomCap() { return etat.prenom.toUpperCase(); }
+  function prenomCur() { return etat.prenom.split('-').map(function (p) { var a = p[0].toUpperCase(); return ((M.MAJ[a] || M.MAJ_ACC[a]) ? a : p[0].toLowerCase()) + p.slice(1).toLowerCase(); }).join('-'); }
+  function fichesPrenom() {
+    if (!etat.prenom) return [];
+    return age === '4' ? [M.fiche('caps', prenomCap(), etat.prenom, 'Ton prénom : ' + etat.prenom + '.')] : [M.fiche('cur', prenomCur(), etat.prenom, 'Ton prénom : ' + etat.prenom + '.')];
+  }
+  var apresPrenom = null;
+  function ecranPrenom(suite) {
+    apresPrenom = suite || null; ecran('prenom'); consigne('Mon prénom', 'Pour un grand');
+    $('prenomChamp').value = etat.prenom; majPrenom();
+  }
+  function majPrenom() {
+    var p = propre($('prenomChamp').value), v = $('prenomVu'); $('prenomOk').disabled = !p;
+    if (!p) { v.innerHTML = ''; return; }
+    var sauve = etat.prenom; etat.prenom = p; var f = (age || '7') === '4' ? M.fiche('caps', prenomCap()) : M.fiche('cur', prenomCur()); etat.prenom = sauve;
+    var h0 = Math.min(-330, f.haut - 24), s = seyesMini(-30, f.l + 30, h0, 230);
+    f.traits.forEach(function (t) { s += t.pts.length < 2 ? '<circle class="mp" cx="' + t.pts[0].x + '" cy="' + t.pts[0].y + '" r="8"/>' : '<path class="m" stroke-width="12" d="M' + ligne(t.pts) + '"/>'; });
+    v.setAttribute('viewBox', '-30 ' + h0 + ' ' + (f.l + 60) + ' ' + (230 - h0)); v.innerHTML = s;
+  }
+  $('prenomChamp').addEventListener('input', majPrenom);
+  $('prenomForm').addEventListener('submit', function (e) {
+    e.preventDefault(); var p = propre($('prenomChamp').value); if (!p) return;
+    etat.prenom = p; garde(); audio(); SON.clic(); $('prenomChamp').blur();
+    if (apresPrenom) ouvre(apresPrenom); else sommaire();
+  });
+  $('prenomNon').addEventListener('click', function () { SON.clic(); sommaire(); });
+  $('changePrenom').addEventListener('click', function () { audio(); SON.clic(); ecranPrenom(null); });
+
+  // ---------- le sommaire : les étapes ----------
+  function fichesDe(e) { return e.prenom ? fichesPrenom() : e.fiches; }
+  function sommaire() {
+    ecran('sommaire'); consigne(age === '4' ? 'Choisis ta page' : 'Choisis ta page d’écriture', age + ' ans');
+    var s = '', suivante = -1;
+    M.ETAPES[age].forEach(function (e, i) { if (suivante < 0 && !etat.fait[age][e.id]) suivante = i; });
+    M.ETAPES[age].forEach(function (e, i) {
+      var fs = fichesDe(e), f = fs[0] || M.fiche(age === '4' ? 'caps' : 'cur', age === '4' ? 'MOI' : 'moi'), fait = etat.fait[age][e.id], enCours = etat.cours[age][e.id] || 0;
+      s += '<button type="button" class="etape' + (fait ? ' faite' : '') + (i === suivante ? ' atoi' : '') + '" data-i="' + i + '" style="animation-delay:' + (i * 0.03) + 's"><i class="num">' + (i + 1) + '</i>' + mini(f) +
+        '<b>' + e.titre + '</b><span>' + (e.prenom && etat.prenom ? etat.prenom : e.sous) + '</span>' +
+        (fait ? '<svg class="coche" viewBox="0 0 24 24" role="img" aria-label="Page terminée"><circle cx="12" cy="12" r="11"/><path d="M6.500 12.500l3.500 3.500 7.500-8" fill="none"/></svg>' : enCours ? '<em>à continuer</em>' : i === suivante ? '<em>à toi !</em>' : '') + '</button>';
+    });
+    $('etapes').innerHTML = s;
+    var n = Object.keys(etat.carnet[age]).length; $('nbCarnet').textContent = n ? '(' + n + ')' : '';
+    $('changePrenom').textContent = etat.prenom ? 'Changer le prénom' : 'Mon prénom';
+  }
+  $('etapes').addEventListener('click', function (e) {
+    var b = e.target.closest('.etape'); if (!b) return;
+    audio(); SON.clic(); var et = M.ETAPES[age][+b.dataset.i];
+    if (et.prenom && !etat.prenom) ecranPrenom(et); else ouvre(et);
+  });
+  $('versCarnet').addEventListener('click', function () { audio(); SON.clic(); carnet(); });
+
+  // ---------- une étape ----------
+  function ouvre(e) {
+    etape = e; liste = fichesDe(e); ecrits = [];
+    rang = etat.cours[age][e.id] || 0; if (rang >= liste.length) rang = 0; iPhase = 0;
+    if (!rang) etat.ecrit[age][e.id] = 0;
+    ecran('ecrire'); lance();
+  }
+  function perles() {
+    var s = ''; liste.forEach(function (f, i) { s += '<i class="' + (i < rang ? 'ok' : i === rang ? 'ici' : '') + '"></i>'; });
+    $('perles').innerHTML = liste.length > 1 ? s : '';
+  }
+  var NOM_PHASE = { pointille: 'Je repasse', cote: 'Je copie', memoire: 'Tout seul', dictee: 'J’écoute, j’écris' };
+  function phases() {
+    var s = ''; etape.phases.forEach(function (p, i) { s += '<li class="' + (i < iPhase ? 'ok' : i === iPhase ? 'ici' : '') + '"><i></i>' + NOM_PHASE[p] + '</li>'; });
+    $('phases').innerHTML = s;
+  }
+
+  // ---------- la page : mesures et lignes ----------
+  var G = {}, T = null;
+  var page = $('page'), toile = $('encre'), c2 = toile.getContext('2d', { desynchronized: true }) || toile.getContext('2d'), fond = $('fond'), dessus = $('dessus');
+  function estCur() { return F.genre === 'cur'; }
+  function mesure() {
+    var r = page.getBoundingClientRect(), d = Math.min(2.5, window.devicePixelRatio || 1), phase = T.phase, cur = estCur();
+    G.W = r.width; G.H = r.height; G.m = G.W < 560 ? 26 : G.W < 900 ? 46 : 70;
+    var haut = cur ? Math.min(-300, F.haut) - 50 : F.genre === 'geste' ? -345 : Math.min(-300, F.haut) - 55, bas = cur ? Math.max(200, F.bas) + 50 : Math.max(0, F.bas) + 55, rH = bas - haut;
+    var marge = 44, dispo = G.W - G.m - 16, l = Math.max(F.l, 60), kmax = cur ? (F.txt.length > 2 ? 0.7 : 1.15) : 1.5;
+    G.deux = phase === 'cote'; G.empile = false; G.sep = 0;
+    if (F.etroit) { marge = 10; kmax = 2; }
+    var kSeul = Math.min((dispo - 2 * marge) / l, G.H / rH, kmax);
+    if (!G.deux) { G.k = kSeul; }
+    else {
+      var kCote = Math.min((dispo - 3 * marge) / (2 * l), G.H / rH, kmax);
+      var sep = cur ? (G.H / (rH + 800) >= 0.36 ? 800 : 400) : 400, kPile = Math.min((dispo - 2 * marge) / l, G.H / (rH + sep), kmax);
+      if (kCote >= (cur && F.txt.length > 2 ? 0.97 : 0.8) * kPile) { G.k = kCote; } else { G.k = kPile; G.empile = true; G.sep = sep; }
+    }
+    var k = G.k, lpx = l * k, base;
+    if (G.deux && !G.empile) {
+      var vide = (dispo - 2 * lpx) / 3, xa = G.m + vide, xb = G.m + 2 * vide + lpx; base = (G.H - rH * k) / 2 - haut * k;
+      G.zm = { x: etat.main === 'g' ? xb : xa, y: base }; G.ze = { x: etat.main === 'g' ? xa : xb, y: base };
+    } else if (G.deux) {
+      base = (G.H - (rH + G.sep) * k) / 2 - haut * k;
+      G.zm = { x: G.m + (dispo - lpx) / 2, y: base }; G.ze = { x: G.zm.x, y: base + G.sep * k };
+    } else {
+      base = (G.H - rH * k) / 2 - haut * k;
+      G.ze = { x: G.m + (dispo - lpx) / 2, y: base }; G.zm = null;
+      if (F.etroit) G.ze.x = G.m + 10 * k;
+    }
+    G.trait = age === '4' ? Math.max(6, Math.min(13, k * 15)) : Math.max(3, Math.min(6.5, k * 9));
+    toile.width = Math.round(G.W * d); toile.height = Math.round(G.H * d); c2.setTransform(d, 0, 0, d, 0, 0);
+    fond.setAttribute('viewBox', '0 0 ' + G.W + ' ' + G.H); dessus.setAttribute('viewBox', '0 0 ' + G.W + ' ' + G.H);
+  }
+  // tolérance, en unités du modèle (100 = un interligne) : large à 4 ans, jamais plus fine qu'un bout de doigt
+  function tol() {
+    var base = age === '4' ? (F.genre === 'geste' ? 64 : 54) : (F.txt.length > 2 ? 31 : 27), minPx = age === '4' ? 22 : 15;
+    base = Math.max(base, minPx / G.k);
+    if (T.phase !== 'pointille') base *= 1.15;
+    return base * (1 + 0.15 * Math.min(3, T.essais));
+  }
+  function zone(z) { return 'translate(' + z.x.toFixed(2) + ' ' + z.y.toFixed(2) + ') scale(' + G.k.toFixed(4) + ')'; }
+  function chemin(pts) { return pts.length < 2 ? '' : 'M' + ligne(pts); }
+  function angle(t, i) { var a = t[Math.max(0, i - 2)], b = t[Math.min(t.length - 1, i + 2)]; return Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; }
+  function fleches(pts, cls) {
+    var s = '', pas = Math.max(14, Math.round((F.genre === 'geste' ? 120 : 70) / (PAS * G.k))), i;
+    for (i = Math.min(pts.length - 3, Math.round(pas * 0.45)); i < pts.length - 4; i += pas) s += '<path class="fl ' + (cls || '') + '" d="M-7 -6L3 0L-7 6" vector-effect="non-scaling-stroke" transform="translate(' + pts[i].x.toFixed(1) + ' ' + pts[i].y.toFixed(1) + ') rotate(' + angle(pts, i).toFixed(0) + ') scale(' + (1 / G.k).toFixed(3) + ')"/>';
+    return s;
+  }
+
+  function dessine() {                   // tout ce qui ne bouge pas : les lignes Seyès, le décor, le modèle
+    var s = '', k = G.k, base = G.ze.y, pas = 100 * k, n, y, x;
+    if (age === '4' && F.genre !== 'geste') {            // à 4 ans, le « chemin » entre la ligne du bas et celle du haut
+      [G.ze, G.zm].forEach(function (z) { if (z) s += '<rect class="chemin" x="' + G.m + '" width="' + (G.W - G.m) + '" y="' + (z.y - 300 * k) + '" height="' + (300 * k) + '"/>'; });
+    }
+    for (n = Math.ceil(-base / pas); (y = base + n * pas) < G.H; n++) s += '<line class="' + (((n % 4) + 4) % 4 === 0 ? 'sb' : 'sf') + '" x1="0" x2="' + G.W + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>';
+    for (x = G.m + 4 * pas; x < G.W; x += 4 * pas) s += '<line class="sv" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="0" y2="' + G.H + '"/>';
+    s += '<line class="lm" x1="' + G.m + '" x2="' + G.m + '" y1="0" y2="' + G.H + '"/>';
+    if (F.decor) s += '<g class="decor" transform="' + zone(G.ze) + '">' + F.decor + '</g>';
+    if (G.zm) {                          // le modèle à copier, en entier, avec ses points de départ
+      s += '<g class="mod" transform="' + zone(G.zm) + '">';
+      F.traits.forEach(function (t, i) {
+        s += t.pts.length < 2 ? '<circle class="mpt" cx="' + t.pts[0].x + '" cy="' + t.pts[0].y + '" r="' + (G.trait * 0.62 / k) + '"/>' : '<path class="mtr" stroke-width="' + (G.trait / k) + '" d="' + chemin(t.pts) + '"/>';
+        if (t.pts.length > 1 && F.traits.length < 9) s += '<circle class="mdep" cx="' + t.pts[0].x + '" cy="' + t.pts[0].y + '" r="' + (5 / k) + '"/>';
+      });
+      s += '</g>';
+    }
+    s += '<g id="guide" transform="' + zone(G.ze) + '"></g>';
+    fond.innerHTML = s;
+    dessus.innerHTML = '<g id="zdemo"><path id="demoFond"/><path id="demo" pathLength="1"/></g><g id="depart"><circle class="halo" r="17"/><circle class="pt" r="8"/></g>' +
+      '<g id="plume"><path d="M0 0l7 -20l10 5z" fill="#39405c"/><path d="M7 -20l26 -52l10 5l-26 52z" fill="' + T.couleur + '"/><path d="M33 -72l5 -9a5.500 5.500 0 0 1 10 5l-5 9z" fill="#f29a9a"/></g>';
+    guides(); encre();
+  }
+  // ce qui dépend du trait en cours : pointillés, flèches, numéros, point de départ
+  function guides() {
+    var g = $('guide'); if (!g) return;
+    var s = '', k = G.k, ep = G.trait / k, i, t, att = T.att, dx = T.dec.x, dy = T.dec.y;
+    if (T.phase === 'pointille' && !T.fini) {
+      for (i = T.libre ? 0 : T.ti; i < F.traits.length; i++) {
+        t = i === T.ti && !T.libre ? att : F.traits[i].pts;
+        if (T.libre && T.faits[i]) continue;
+        s += t.length < 2 ? '<circle class="ppt' + (i === T.ti ? ' ici' : '') + '" cx="' + t[0].x + '" cy="' + t[0].y + '" r="' + (ep * 0.75) + '"/>' : '<path class="ptr' + (i === T.ti || T.libre ? ' ici' : '') + '" stroke-width="' + (ep * 0.8) + '" stroke-dasharray="' + (0.1) + ' ' + (ep * 2.1) + '" d="' + chemin(t) + '"/>';
+      }
+      if (T.libre) { for (i = 0; i < F.traits.length; i++) if (!T.faits[i]) s += fleches(F.traits[i].pts.slice(0, Math.round(F.traits[i].pts.length * 0.5))); }
+      else if (att.length > 1) s += fleches(att);
+      var plusieurs = F.traits.length > 1 && F.traits.length < 9 && !T.libre;
+      if (plusieurs) for (i = F.traits.length - 1; i > T.ti; i--) { t = F.traits[i].pts[0]; s += '<g class="num" transform="translate(' + t.x + ' ' + t.y + ') scale(' + (1 / k) + ')"><circle r="11"/><text y="5">' + (i + 1) + '</text></g>'; }
+    } else if (T.phase === 'dictee' && T.indice && !T.fini && att.length > 1) {
+      var l = lettreIci(), fin = l ? Math.max(2, l.b - T.pos) : att.length - 1;
+      s += '<path class="ptr ici" stroke-width="' + (ep * 0.8) + '" stroke-dasharray="0.1 ' + (ep * 2.1) + '" d="' + chemin(att.slice(0, fin + 1).map(function (p) { return { x: p.x + dx, y: p.y + dy }; })) + '"/>';
+    }
+    g.innerHTML = s;
+    var d = $('depart');
+    if (T.fini) { d.style.display = 'none'; return; }
+    d.style.display = '';
+    if (T.libre) {                       // plusieurs traits au choix : un point de départ sur chacun
+      var extra = ''; for (i = 0; i < F.traits.length; i++) if (!T.faits[i]) { var q = px({ x: F.traits[i].pts[0].x, y: F.traits[i].pts[0].y }); extra += '<g transform="translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ')"><circle class="halo" r="17"/><circle class="pt" r="8"/></g>'; }
+      d.removeAttribute('transform'); d.innerHTML = extra; return;
+    }
+    if (d.children.length !== 2) d.innerHTML = '<circle class="halo" r="17"/><circle class="pt" r="8"/>';
+    var p = px({ x: att[0].x + dx, y: att[0].y + dy });
+    d.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')');
+  }
+  function px(p) { return { x: G.ze.x + p.x * G.k, y: G.ze.y + p.y * G.k }; }
+
+  // ---------- l'encre ----------
+  // T.encres : les traits gardés, en unités du modèle : [{ p: [x, y, e, x, y, e...], c }] (e : épaisseur relative)
+  function traceEncre(p, couleur, alpha) {
+    var n = p.length / 3, i, k = G.k, ox = G.ze.x, oy = G.ze.y;
+    c2.globalAlpha = alpha; c2.strokeStyle = c2.fillStyle = couleur; c2.lineCap = c2.lineJoin = 'round';
+    if (n < 2) { c2.beginPath(); c2.arc(ox + p[0] * k, oy + p[1] * k, G.trait * 0.62, 0, 6.3); c2.fill(); return; }
+    var mx = ox + p[0] * k, my = oy + p[1] * k;
+    for (i = 1; i < n; i++) {
+      var ax = ox + p[(i - 1) * 3] * k, ay = oy + p[(i - 1) * 3 + 1] * k, bx = ox + p[i * 3] * k, by = oy + p[i * 3 + 1] * k, nx = (ax + bx) / 2, ny = (ay + by) / 2;
+      c2.lineWidth = G.trait * p[i * 3 + 2]; c2.beginPath(); c2.moveTo(mx, my); c2.quadraticCurveTo(ax, ay, nx, ny); c2.stroke(); mx = nx; my = ny;
+      if (i === n - 1) { c2.beginPath(); c2.moveTo(mx, my); c2.lineTo(bx, by); c2.stroke(); }
+    }
+  }
+  function encre() {                     // on ne redessine tout que lorsque la page change (taille, effacement, encre qui pâlit)
+    c2.clearRect(0, 0, G.W, G.H);
+    T.encres.forEach(function (e) { traceEncre(e.p, e.c, 1); });
+    T.fondus.forEach(function (e) { traceEncre(e.p, '#9aa0b8', e.a); });
+    if (course) traceEncre(course.p, T.couleur, 1);
+    c2.globalAlpha = 1;
+  }
+  var fondEnCours = false;
+  function palit() {
+    T.fondus.forEach(function (e) { e.a -= CALME ? 1 : 0.05; }); T.fondus = T.fondus.filter(function (e) { return e.a > 0; });
+    encre(); if (T.fondus.length) requestAnimationFrame(palit); else fondEnCours = false;
+  }
+  function faitPalir(p) { T.fondus.push({ p: p, a: 0.85 }); if (!fondEnCours) { fondEnCours = true; requestAnimationFrame(palit); } }
+
+  // ---------- la démonstration : le crayon écrit le geste ----------
+  var jeton = 0;
+  function stopDemo() { jeton++; var d = $('demo'), p = $('plume'), f = $('demoFond'); if (d) d.setAttribute('d', ''); if (f) f.setAttribute('d', ''); if (p) p.style.display = 'none'; }
+  // traitsD : [points] dans le repère de la zone z ; la plume les écrit l'un après l'autre
+  function demo(traitsD, z, apres) {
+    stopDemo(); var moi = jeton, d = $('demo'), plume = $('plume'), fondD = $('demoFond'), zd = $('zdemo'), ti = 0, i = 0, dernier = 0, attente = 250;
+    var vit = (age === '4' ? 300 : F.txt.length > 2 ? 430 : 330) / PAS / 1000;
+    if (!d || !traitsD.length) return;
+    zd.setAttribute('transform', zone(z)); d.setAttribute('stroke', T.couleur); d.setAttribute('stroke-width', G.trait / G.k); fondD.setAttribute('stroke-width', G.trait / G.k);
+    fondD.setAttribute('d', '');
+    function pose(t, j) { var q = t[Math.min(t.length - 1, Math.round(j))]; plume.style.display = ''; plume.setAttribute('transform', 'translate(' + (z.x + q.x * G.k).toFixed(1) + ' ' + (z.y + q.y * G.k).toFixed(1) + ')'); }
+    function debut() { var t = traitsD[ti]; d.setAttribute('d', t.length > 1 ? chemin(t) : 'M' + t[0].x + ' ' + t[0].y + 'l0.1 0'); d.style.strokeDasharray = t.length > 1 ? '1 1' : 'none'; d.style.strokeDashoffset = t.length > 1 ? 1 : 0; pose(t, 0); }
+    function fin() { d.setAttribute('d', ''); fondD.setAttribute('d', ''); plume.style.display = 'none'; if (apres) apres(); }
+    if (CALME) {                         // sans mouvement : le geste entier apparaît un instant, avec ses flèches
+      fondD.setAttribute('d', traitsD.map(function (t) { return t.length > 1 ? chemin(t) : 'M' + t[0].x + ' ' + t[0].y + 'l0.1 0'; }).join(''));
+      fondD.setAttribute('stroke', T.couleur); setTimeout(function () { if (moi === jeton) fin(); }, 2200); return;
+    }
+    fondD.setAttribute('stroke', T.couleur);
+    function pas(h) {
+      if (moi !== jeton) return;
+      var dt = Math.min(60, h - (dernier || h)); dernier = h; var t = traitsD[ti];
+      if (attente > 0) {
+        attente -= dt;
+        if (attente <= 0 && i > 0) { fondD.setAttribute('d', fondD.getAttribute('d') + (t.length > 1 ? chemin(t) : 'M' + t[0].x + ' ' + t[0].y + 'l0.1 0')); ti++; i = 0; if (ti >= traitsD.length) { attente = 0; setTimeout(function () { if (moi === jeton) fin(); }, 500); return; } debut(); attente = 260; }
+        requestAnimationFrame(pas); return;
+      }
+      i += dt * vit; if (i >= t.length - 1) { i = Math.max(t.length - 1, 0.001); attente = 200; }
+      pose(t, i); if (t.length > 1) d.style.strokeDashoffset = 1 - i / (t.length - 1);
+      requestAnimationFrame(pas);
+    }
+    debut(); requestAnimationFrame(pas);
+  }
+  function demoTout() {                  // montre le geste là où il se lit le mieux : sur le modèle s'il y en a un, sinon sur la ligne
+    var z = G.zm || G.ze, tr;
+    if (G.zm) tr = F.traits.map(function (t) { return t.pts; });
+    else if (T.libre) { tr = []; F.traits.forEach(function (t, i) { if (!T.faits[i] && tr.length < 2) tr.push(t.pts); }); }
+    else { tr = [T.att.map(function (p) { return { x: p.x + T.dec.x, y: p.y + T.dec.y }; })]; if (T.phase !== 'dictee') F.traits.slice(T.ti + 1).forEach(function (t) { tr.push(t.pts.map(function (p) { return { x: p.x + T.dec.x, y: p.y + T.dec.y }; })); }); }
+    if (T.phase === 'dictee') { var l = lettreIci(); if (l && tr[0].length > 1) tr[0] = tr[0].slice(0, Math.max(2, l.b - T.pos) + 1); }
+    demo(tr, z);
+  }
+  function demoTrait() {                 // après une erreur : seulement le trait attendu
+    var z = G.zm || G.ze, t = G.zm ? F.traits[T.ti].pts : T.att.map(function (p) { return { x: p.x + T.dec.x, y: p.y + T.dec.y }; });
+    if (T.phase === 'dictee') return;
+    demo([t], z);
+  }
+
+  // ---------- une fiche, une phase ----------
+  function nomFiche(f) {
+    if (f.genre === 'geste') return f.nom;
+    if (f.genre === 'chiffre') return 'Le chiffre ' + f.nom;
+    if (f.genre === 'cap') return 'La lettre ' + f.nom;
+    if (f.genre === 'caps') return 'Mon prénom';
+    if (etape.prenom) return 'Mon prénom';
+    if (etape.id === 'dictee') return 'La dictée';
+    if (f.txt.length === 1) return (/[A-ZÉÈÀÇ]/.test(f.txt) ? 'La majuscule ' : 'La lettre ') + f.txt;
+    if (/ /.test(f.txt)) return 'La phrase';
+    return /^(liaisons|syllabes)/.test(etape.id) ? 'La syllabe ' + f.txt : 'Le mot ' + f.txt;
+  }
+  function consignePhase() {
+    var p = T.phase, g = F.genre;
+    if (g === 'geste') return F.dit;
+    if (p === 'pointille') return age === '4' ? 'Repasse sur les pointillés. Pars du point vert.' : 'Repasse sur les pointillés, en partant du point vert.';
+    if (p === 'cote') return G.empile ? 'Copie le modèle sur la ligne du dessous.' : 'Écris à côté du modèle. Pars du point vert.';
+    if (p === 'memoire') return age === '4' ? 'Maintenant sans modèle. Tu t’en souviens ?' : 'De mémoire maintenant : le modèle est caché.';
+    return 'Écoute le mot, puis écris-le lettre après lettre.';
+  }
+  function parole() {
+    if (F.genre === 'geste') return F.dit;
+    if (T.phase === 'dictee') return 'Écris le mot : ' + F.txt + '.';
+    var nom = F.dit || (nomFiche(F) + '.');
+    if (F.genre === 'cur' && F.txt.length > 1 && !etape.prenom) nom = F.txt + (/ /.test(F.txt) ? '' : '.');
+    return (iPhase === 0 ? nom + ' ' : '') + consignePhase();
+  }
+  // Sur une page étroite (téléphone, tablette debout), un geste de 4 ans ne garde que sa moitié gauche, en plus grand.
+  function etroit(f) {
+    var g = {}, k, garde = [], l = 0;
+    for (k in f) g[k] = f[k];
+    f.traits.forEach(function (t) { var b = M.boite([t.pts]); if (b.x1 <= 640) { garde.push(t); l = Math.max(l, b.x1); } });
+    if (!garde.length) {                 // un long trait : on le coupe là où il repasse à sa hauteur de départ (au pied d'un pont, d'une vague)
+      f.traits.forEach(function (t) {
+        var b = M.boite([t.pts]), y0 = t.pts[0].y, i, coupe = -1;
+        if (b.x1 - b.x0 < 420) { garde.push({ pts: t.pts.map(function (p) { return { x: p.x - Math.max(0, b.x0 - 150), y: p.y }; }), g: t.g }); l = Math.max(l, b.x1 - Math.max(0, b.x0 - 150)); g.decor = '<g transform="translate(' + (-Math.max(0, b.x0 - 150)) + ' 0)">' + f.decor + '</g>'; return; }
+        for (i = 20; i < t.pts.length; i++) if (t.pts[i].x <= 585 && Math.abs(t.pts[i].y - y0) < 5) coupe = i;
+        if (coupe < 0) for (i = 0; i < t.pts.length; i++) if (t.pts[i].x <= 540) coupe = i;
+        garde.push({ pts: t.pts.slice(0, coupe + 1), g: t.g }); l = Math.max(l, t.pts[coupe].x);
+      });
+    }
+    g.traits = garde; g.l = Math.max(480, l + 40); g.etroit = true; g.libre = f.libre && garde.length > 1;
+    return g;
+  }
+  function lance() {                     // ouvre la fiche « rang » à la phase « iPhase »
+    F = liste[rang];
+    if (F.genre === 'geste') { var rp = page.getBoundingClientRect(); if (rp.width < 1.05 * rp.height) F = etroit(F); } clearTimeout(minuterie); stopDemo();
+    var phase = etape.phases[iPhase];
+    T = { phase: phase, ti: 0, att: null, pos: 0, dec: { x: 0, y: 0 }, essais: 0, fautes: 0, lignes: 0, somme: 0, poids: 0, encres: [], fondus: [], fini: false, indice: false,
+      libre: !!F.libre && F.traits.length > 1, faits: {}, raison: '', couleur: age === '4' ? FEUTRES[(rang + iPhase) % FEUTRES.length] : PLUME };
+    T.att = F.traits[0].pts;
+    document.body.classList.remove('bravo'); page.dataset.phase = phase;
+    [].forEach.call($('etoiles').children, function (i) { i.className = ''; });
+    conseil(''); $('eclair').hidden = true;
+    mesure(); consigne(nomFiche(F), consignePhase()); dessine(); perles(); phases(); cases();
+    if (age === '4' || phase === 'dictee') dis(parole());
+    if (phase === 'dictee') eclair();
+    if (phase === 'pointille' || (phase === 'cote' && iPhase === 0)) minuterie = setTimeout(demoTout, age === '4' ? 900 : 450);
+  }
+  function eclair() {                    // sans voix (ou son coupé) : le mot se montre un instant, puis se cache
+    if (etat.son && voix) return;
+    var e = $('eclair'); e.textContent = F.txt; e.hidden = false; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = '';
+    clearTimeout(eclair.t); eclair.t = setTimeout(function () { e.hidden = true; }, 2600);
+  }
+  function lettreIci() {                 // la lettre du mot où en est le crayon
+    if (!F.lettres) return null; var i, l;
+    for (i = 0; i < F.lettres.length; i++) { l = F.lettres[i]; if (l.ti === T.ti && T.pos < l.b - 1) return l; }
+    return null;
+  }
+  function cases() {                     // dictée : une case par lettre, qui se remplit quand la lettre est écrite
+    var c = $('cases'); if (T.phase !== 'dictee') { c.innerHTML = ''; return; }
+    var s = ''; F.lettres.forEach(function (l) { var ok = T.fini || l.ti < T.ti || (l.ti === T.ti && T.pos >= l.b - 2); s += '<i class="' + (ok ? 'ok' : '') + '">' + (ok ? l.ch : '') + '</i>'; });
+    c.innerHTML = s;
+  }
+  function conseil(t, parle) {
+    var c = $('conseil'); c.hidden = !t; if (!t) return;
+    c.textContent = t; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+    if (parle !== false && age === '4') dis(t);
+  }
+  $('montre').addEventListener('click', function () {
+    if (!T || T.fini) return; audio(); SON.clic(); conseil('');
+    if (T.phase === 'dictee') { T.indice = true; guides(); eclair(); }
+    demoTout();
+  });
+  $('ecoute').addEventListener('click', function () { if (!T) return; audio(); dis(parole()); if (T.phase === 'dictee') eclair(); });
+  $('efface').addEventListener('click', function () { if (!T) return; audio(); SON.clic(); lance(); });
+  $('passe').addEventListener('click', function () { if (!T) return; audio(); SON.clic(); avance(true); });
+
+  // ---------- regarder le geste ----------
+  function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  function longueur(pts) { var l = 0, i; for (i = 1; i < pts.length; i++) l += dist(pts[i - 1], pts[i]); return l; }
+  function echant(pts, n) {              // n points à égale distance le long du trait
+    var L = longueur(pts), out = [pts[0]], pas = L / (n - 1), reste = pas, i, a, b, d, u;
+    if (L < 1e-6) { for (i = 1; i < n; i++) out.push(pts[0]); return out; }
+    for (i = 1; i < pts.length && out.length < n; i++) {
+      a = pts[i - 1]; b = pts[i]; d = dist(a, b); if (!d) continue; u = reste;
+      while (u <= d + 1e-9 && out.length < n) { out.push({ x: a.x + (b.x - a.x) * u / d, y: a.y + (b.y - a.y) * u / d }); u += pas; }
+      reste = u - d;
+    }
+    while (out.length < n) out.push(pts[pts.length - 1]);
+    return out;
+  }
+  function milieu(pts) { var x = 0, y = 0; pts.forEach(function (p) { x += p.x; y += p.y; }); return { x: x / pts.length, y: y / pts.length }; }
+  function borne(v, lim) { return Math.max(-lim, Math.min(lim, v)); }
+  function dtw(A, B) {                   // écart moyen entre deux traits, en laissant un peu de jeu sur le rythme
+    var n = A.length, r = Math.max(4, Math.round(n * 0.14)), INF = 1e12, prev = new Float64Array(n), curr = new Float64Array(n), i, j, d, m;
+    for (i = 0; i < n; i++) {
+      for (j = 0; j < n; j++) curr[j] = INF;
+      for (j = Math.max(0, i - r); j <= Math.min(n - 1, i + r); j++) {
+        d = Math.hypot(A[i].x - B[j].x, A[i].y - B[j].y);
+        if (i === 0 && j === 0) { curr[j] = 2 * d; continue; }
+        m = INF;
+        if (i > 0 && j > 0 && prev[j - 1] + 2 * d < m) m = prev[j - 1] + 2 * d;
+        if (i > 0 && prev[j] + d < m) m = prev[j] + d;
+        if (j > 0 && curr[j - 1] + d < m) m = curr[j - 1] + d;
+        curr[j] = m;
+      }
+      var tmp = prev; prev = curr; curr = tmp;
+    }
+    return prev[n - 1] / (2 * n);
+  }
+  function aire(P, a, b) {                // aire signée balayée entre les points a et b (son signe dit dans quel sens ça tourne)
+    var s = 0, i; for (i = a; i < b; i++) s += P[i].x * P[i + 1].y - P[i + 1].x * P[i].y;
+    return (s + P[b].x * P[a].y - P[a].x * P[b].y) / 2;
+  }
+  // Le rond tourné à l'envers : par morceaux, on compare le sens dans lequel tournent le modèle et l'enfant.
+  function tourneMal(Uu, Eu, L) {
+    var m = Math.max(1, Math.min(14, Math.round(L / 140))), n = Eu.length, pas = (n - 1) / m, k, ae = [], au = [], seuil = 0.055 * (L / m) * (L / m);
+    for (k = 0; k < m; k++) { var a = Math.round(k * pas), b = Math.round((k + 1) * pas); ae.push(aire(Eu, a, b)); au.push(aire(Uu, a, b)); }
+    for (k = 0; k < m; k++) {
+      if (Math.abs(ae[k]) < seuil || ae[k] * au[k] >= 0 || Math.abs(au[k]) < 0.45 * Math.abs(ae[k])) continue;
+      var voisin = (k > 0 && ae[k - 1] * au[k] > 0 && Math.abs(ae[k - 1]) > 0.5 * Math.abs(au[k])) || (k < m - 1 && ae[k + 1] * au[k] > 0 && Math.abs(ae[k + 1]) > 0.5 * Math.abs(au[k]));
+      if (!voisin) return true;
+    }
+    return false;
+  }
+  // compare le trait U de l'enfant au trait attendu E (ou à son début, si l'enfant a levé le crayon en route)
+  function essai(U, E, lim) {
+    var Lu = longueur(U), n = E.length, uf = U[U.length - 1];
+    var t0 = { x: borne(E[0].x - U[0].x, lim.x), y: borne(E[0].y - U[0].y, lim.y) };
+    var jmin = Math.min(n - 1, Math.floor(0.55 * Lu / PAS)), jmax = Math.min(n - 1, Math.ceil(1.7 * Lu / PAS) + 3), j, best = jmax, dm = 1e9, d;
+    for (j = jmin; j <= jmax; j++) { d = Math.hypot(E[j].x - uf.x - t0.x, E[j].y - uf.y - t0.y); if (d < dm - 0.01) { dm = d; best = j; } }
+    var finE = Math.max(2, Math.round(Math.min(40, 0.1 * n * PAS) / PAS));
+    if (best >= n - 1 - finE) best = n - 1;
+    var Ej = E.slice(0, best + 1), Lj = best * PAS, N = Math.max(12, Math.min(150, Math.round(Math.max(Lu, Lj) / 11)));
+    var Eu = echant(Ej, N), Uu = echant(U, N), ce = milieu(Eu), cu = milieu(Uu), t = { x: borne(ce.x - cu.x, lim.x), y: borne(ce.y - cu.y, lim.y) };
+    var Ut = Uu.map(function (p) { return { x: p.x + t.x, y: p.y + t.y }; });
+    return { d: dtw(Ut, Eu), tourne: tourneMal(Uu, Eu, Math.max(Lu, Lj)), j: best, t: t, complet: best === n - 1, ratio: Lu / Math.max(1, Lj), Lu: Lu, libreD: dtw(Uu.map(function (p) { return { x: p.x + ce.x - cu.x, y: p.y + ce.y - cu.y }; }), Eu) };
+  }
+  function limites() {                   // de combien le geste peut être décalé par rapport à l'endroit prévu
+    if (T.phase === 'pointille') { var t = tol() * 0.55; return { x: t, y: t }; }
+    var premier = T.ti === 0 && T.pos === 0;
+    if (age === '4') return premier ? { x: 150, y: 70 } : { x: 70, y: 55 };
+    return premier ? { x: F.txt.length > 2 ? 120 : 90, y: 36 } : { x: 48, y: 30 };
+  }
+  function attenduDe(i) { var d = T.dec; return (i === T.ti ? T.att : F.traits[i].pts).map(function (p) { return { x: p.x + d.x, y: p.y + d.y }; }); }
+  function hautBas(pts) { var a = 1e9, b = -1e9; pts.forEach(function (p) { a = Math.min(a, p.y); b = Math.max(b, p.y); }); return { haut: a, bas: b }; }
+  // les hauteurs sur les lignes du cahier (7 ans) : rend un conseil, ou '' si tout va bien
+  function lignes(U, E) {
+    if (!estCur() || longueur(E) < 60) return '';
+    var u = hautBas(U), e = hautBas(E), seuil = Math.max(36, 17 / G.k), dh = u.haut - e.haut, db = u.bas - e.bas;
+    var cible = Math.round(-e.haut / 100), sous = Math.round(e.bas / 100);
+    if (dh > seuil) return cible >= 3 ? 'Ta boucle doit monter jusqu’à la troisième ligne.' : cible === 2 ? 'Monte jusqu’à la deuxième ligne.' : 'Ta lettre doit toucher la première petite ligne.';
+    if (dh < -seuil) return cible >= 3 ? 'Pas plus haut que la troisième ligne.' : cible === 2 ? 'Arrête-toi à la deuxième ligne.' : 'Pas si haut : arrête-toi à la première petite ligne.';
+    if (db < -seuil) return sous >= 2 ? 'Descends de deux lignes sous la ligne d’écriture.' : 'Pose bien ta lettre sur la grosse ligne.';
+    if (db > seuil) return sous >= 2 ? 'Pas plus bas que deux lignes sous la ligne d’écriture.' : 'Reste posé sur la grosse ligne, sans passer dessous.';
+    return '';
+  }
+  function ou(E) {                       // où commence le trait, dit simplement
+    var hb = hautBas(F.traits.reduce(function (a, t) { return a.concat(t.pts); }, [])), y = E[0].y - T.dec.y, h = hb.bas - hb.haut;
+    if (h < 40) return 'Pars du point vert.';
+    if (y < hb.haut + 0.3 * h) return 'Commence en haut, sur le point vert.';
+    if (y > hb.bas - 0.3 * h) return estCur() ? 'Commence sur la ligne, au point vert.' : 'Commence en bas, sur le point vert.';
+    return 'Pars du point vert.';
+  }
+
+  function juge(c) {
+    var U = [], i, p = c.p; for (i = 0; i < p.length; i += 3) U.push({ x: p[i], y: p[i + 1] });
+    var tl = tol(), lim = limites(), E, r, cible = T.ti, Lu = longueur(U);
+    // quel trait ? Dans les gestes libres (la pluie, les bulles), n'importe lequel de ceux qui restent
+    if (T.libre) {
+      var mieux = -1, dm = 1e9;
+      for (i = 0; i < F.traits.length; i++) if (!T.faits[i]) { var a = F.traits[i].pts, d = Math.min(dist(U[0], a[0]), dist(U[0], a[a.length - 1])); if (d < dm) { dm = d; mieux = i; } }
+      cible = mieux; T.ti = cible; T.att = F.traits[cible].pts; T.pos = 0;
+    }
+    E = attenduDe(cible);
+    if (E.length < 2) {                  // un point à poser
+      var cu = milieu(U), rayon = Math.max(tl * 1.3, 34) + (T.phase === 'pointille' ? 0 : 40);
+      if (dist(cu, E[0]) <= rayon && Lu <= Math.max(70, 26 / G.k)) return { ok: true, complet: true, d: dist(cu, E[0]) * 0.4, t: { x: 0, y: 0 }, pts: [cu] };
+      return { ok: false, raison: 'point' };
+    }
+    if (Lu < Math.max(10, 7 / G.k)) return { ok: false, raison: 'rien' };
+    if ((E.length - 1) * PAS * G.k < 34) {  // un tout petit trait à l'écran (barre du t, accent) : sa place et son sens suffisent
+      var cE = milieu(E), cU = milieu(U), sE = { x: E[E.length - 1].x - E[0].x, y: E[E.length - 1].y - E[0].y }, sU = { x: U[U.length - 1].x - U[0].x, y: U[U.length - 1].y - U[0].y };
+      if (dist(cE, cU) <= tl + Math.max(lim.x, lim.y) * 0.6 && Lu * G.k < 80) {
+        if (Math.hypot(sE.x, sE.y) > 30 && sE.x * sU.x + sE.y * sU.y < 0) return { ok: false, raison: 'sens' };
+        return { ok: true, complet: true, d: dist(cE, cU) * 0.5, t: { x: 0, y: 0 } };
+      }
+    }
+    r = essai(U, E, lim);
+    var corde = { x: E[r.j].x - E[0].x, y: E[r.j].y - E[0].y }, cu2 = { x: U[U.length - 1].x - U[0].x, y: U[U.length - 1].y - U[0].y };
+    var envers = Math.hypot(corde.x, corde.y) > 30 && (corde.x * cu2.x + corde.y * cu2.y) < 0;
+    var bon = r.d <= tl && r.ratio > 0.55 && r.ratio < 1.8 && !envers;
+    if (bon && r.tourne) return { ok: false, raison: 'sens', texte: 'Tu tournes dans le mauvais sens. Regarde bien le geste, puis à toi.' };
+    if (bon) {
+      if (r.complet) {
+        var lg = T.lignes < 2 ? lignes(U, E) : '';
+        if (lg) return { ok: false, raison: 'ligne', texte: lg };
+        if (age === '4' && T.phase !== 'pointille' && F.genre !== 'geste' && T.lignes < 1) { var hu = hautBas(U), he = hautBas(E); if (he.bas - he.haut > 200 && (hu.bas - hu.haut) < 0.6 * (he.bas - he.haut)) return { ok: false, raison: 'ligne', texte: 'Plus grand ! De la ligne du bas jusqu’à la ligne du haut.' }; }
+        return { ok: true, complet: true, d: r.d, t: r.t };
+      }
+      // l'enfant a levé le crayon en chemin : on garde ce morceau s'il est assez long, et on repart de là
+      if (E.length * PAS >= 200 && r.j * PAS >= Math.max(50, 0.08 * E.length * PAS)) return { ok: true, complet: false, d: r.d, t: r.t, j: r.j };
+      return { ok: false, raison: 'bout' };
+    }
+    // pourquoi ça ne va pas : à l'envers ? un autre trait d'abord ? mal placé ? ou la forme ?
+    var Er = E.slice().reverse(), rr = essai(U, Er, { x: lim.x + tl, y: lim.y + tl });
+    if (envers || (rr.d <= tl * 1.1 && rr.d < r.d * 0.8 && rr.j > 0.5 * E.length)) return { ok: false, raison: 'sens' };
+    if (!T.libre) for (i = T.ti + 1; i < F.traits.length; i++) { var Ek = attenduDe(i); if (Ek.length > 1 && dist(U[0], Ek[0]) < dist(U[0], E[0]) && essai(U, Ek, lim).d <= tl) return { ok: false, raison: 'ordre' }; }
+    if (dist(U[0], E[0]) > Math.max(lim.x, lim.y) + tl * 1.2 && dist(U[0], E[0]) > 0.3 * Lu) return { ok: false, raison: 'depart', texte: ou(E) };
+    if (r.libreD <= tl && r.ratio > 0.55 && r.ratio < 1.8 && estCur()) { var l2 = lignes(U, E); if (l2) return { ok: false, raison: 'ligne', texte: l2 }; }
+    if (r.ratio <= 0.55) return { ok: false, raison: 'bout' };
+    return { ok: false, raison: 'forme' };
+  }
+
+  // ---------- le crayon sur la page ----------
+  var course = null, dernierStylet = -1e9;
+  function ici(ev, r) { return { x: (ev.clientX - r.left - G.ze.x) / G.k, y: (ev.clientY - r.top - G.ze.y) / G.k }; }
+  function ajoute(ev, r) {
+    var c = course, p = ici(ev, r), n = c.p.length, lx = c.p[n - 3], ly = c.p[n - 2], d = Math.hypot(p.x - lx, p.y - ly) * G.k;
+    if (d < 0.8) return 0;
+    var dt = Math.max(1, ev.timeStamp - c.t), v = d / dt, e;
+    c.t = ev.timeStamp;
+    if (ev.pointerType === 'pen' && ev.pressure > 0 && ev.pressure !== 0.5) e = 0.55 + 0.9 * ev.pressure;
+    else e = 1.12 - Math.min(0.34, v * 0.16);                           // le trait s'affine un peu quand la main va vite
+    e = c.e + (e - c.e) * 0.35; c.e = e;
+    // on ne dessine que le petit bout nouveau
+    var k = G.k, ox = G.ze.x, oy = G.ze.y, ax = ox + lx * k, ay = oy + ly * k, bx = ox + p.x * k, by = oy + p.y * k, nx = (ax + bx) / 2, ny = (ay + by) / 2;
+    c2.strokeStyle = T.couleur; c2.lineCap = c2.lineJoin = 'round'; c2.lineWidth = G.trait * e;
+    c2.beginPath(); c2.moveTo(c.mx, c.my); c2.quadraticCurveTo(ax, ay, nx, ny); c2.stroke(); c.mx = nx; c.my = ny;
+    c.p.push(p.x, p.y, e); c.long += d;
+    return d;
+  }
+  toile.addEventListener('pointerdown', function (ev) {
+    if (!T || T.fini || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    if (ev.pointerType === 'pen') dernierStylet = ev.timeStamp;
+    // la paume : un doigt qui se pose pendant ou juste après le stylet, ou un contact très large, n'écrit pas
+    if (ev.pointerType === 'touch' && (ev.timeStamp - dernierStylet < 1500 || ev.width > 64 || ev.height > 64)) return;
+    if (course) { if (ev.pointerType === 'pen' && course.type === 'touch') { course = null; encre(); } else return; }
+    ev.preventDefault(); audio(); stopDemo(); clearTimeout(minuterie); conseil('');
+    try { toile.setPointerCapture(ev.pointerId); } catch (e) { }
+    var r = toile.getBoundingClientRect(), p = ici(ev, r);
+    course = { id: ev.pointerId, type: ev.pointerType, p: [p.x, p.y, 1], e: 1, long: 0, t: ev.timeStamp, mx: G.ze.x + p.x * G.k, my: G.ze.y + p.y * G.k, r: r };
+    c2.fillStyle = T.couleur; c2.beginPath(); c2.arc(course.mx, course.my, G.trait * 0.5, 0, 6.3); c2.fill();
+  });
+  toile.addEventListener('pointermove', function (ev) {
+    if (!course || ev.pointerId !== course.id) return;
+    ev.preventDefault();
+    var l = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [], i, d = 0, t0 = course.t; if (!l.length) l = [ev];
+    for (i = 0; i < l.length; i++) d += ajoute(l[i], course.r);
+    crayon(d / Math.max(1, ev.timeStamp - t0) * 0.1);
+  });
+  function leve(ev) {
+    if (!course || ev.pointerId !== course.id) return;
+    var c = course; course = null; crayon(0);
+    if (ev.type === 'pointercancel') { encre(); return; }
+    var n = c.p.length; c2.strokeStyle = T.couleur; c2.lineWidth = G.trait * c.e; c2.beginPath(); c2.moveTo(c.mx, c.my); c2.lineTo(G.ze.x + c.p[n - 3] * G.k, G.ze.y + c.p[n - 2] * G.k); c2.stroke();
+    var v = juge(c);
+    if (v.ok) return reussi(c, v);
+    if (v.raison === 'rien') { encre(); return; }
+    // pas encore : l'encre pâlit, un conseil, et on remontre. Jamais de punition.
+    T.essais++; T.fautes++; if (v.raison === 'ligne') T.lignes++; T.raison = v.raison; faitPalir(c.p); SON.doux();
+    conseil(v.texte || { point: 'Pose juste un petit point, ici.', ordre: 'Pas encore celui-là : d’abord le trait du point vert.', sens: 'Dans l’autre sens ! Regarde bien, puis à toi.',
+      depart: 'Pars du point vert.', bout: 'Continue jusqu’au bout du chemin.', forme: T.phase === 'pointille' ? 'Presque ! Suis bien le chemin.' : 'Presque ! Regarde encore le geste.' }[v.raison]);
+    if (T.phase === 'dictee') { if (T.essais >= 2) { T.indice = true; guides(); } return; }
+    if (v.raison === 'sens' || v.raison === 'forme' || v.raison === 'depart' || T.essais >= 2) minuterie = setTimeout(demoTrait, 500);
+  }
+  toile.addEventListener('pointerup', leve); toile.addEventListener('pointercancel', leve);
+  toile.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  page.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+
+  function reussi(c, v) {
+    var poids = Math.max(20, c.long / G.k), q = Math.max(0, 1 - v.d / tol());
+    T.somme += q * poids; T.poids += poids; T.raison = 'ok'; T.essais = 0; T.lignes = 0; T.indice = false;
+    T.encres.push({ p: c.p, c: T.couleur });
+    if (T.phase !== 'pointille') { T.dec.x += v.t.x * -1; T.dec.y += v.t.y * -1; }   // la suite se pose là où l'enfant a vraiment écrit
+    if (!v.complet) {                    // un morceau du fil : on repart d'où l'on s'est arrêté
+      T.att = T.att.slice(v.j); T.pos += v.j; SON.suite(); guides(); cases(); return;
+    }
+    if (T.libre) { T.faits[T.ti] = 1; var reste = -1, i; for (i = 0; i < F.traits.length; i++) if (!T.faits[i] && reste < 0) reste = i; if (reste < 0) return ficheFinie(); T.ti = reste; T.att = F.traits[reste].pts; T.pos = 0; SON.trait(Object.keys(T.faits).length); guides(); return; }
+    T.ti++; T.pos = 0;
+    if (T.ti >= F.traits.length) return ficheFinie();
+    T.att = F.traits[T.ti].pts; SON.trait(T.ti - 1); guides(); cases();
+  }
+  function simplifie(p, eps) {           // garde peu de points pour le carnet
+    var pts = [], i; for (i = 0; i < p.length; i += 3) pts.push({ x: p[i] - T.dec0.x, y: p[i + 1] - T.dec0.y });
+    if (pts.length < 3) return pts;
+    var keep = [], pile = [[0, pts.length - 1]], a, b, d, dm, im, s; keep[0] = keep[pts.length - 1] = true;
+    while ((s = pile.pop())) {
+      a = pts[s[0]]; b = pts[s[1]]; dm = 0; im = -1; var l = dist(a, b) || 1;
+      for (i = s[0] + 1; i < s[1]; i++) { d = Math.abs((b.x - a.x) * (a.y - pts[i].y) - (a.x - pts[i].x) * (b.y - a.y)) / l; if (d > dm) { dm = d; im = i; } }
+      if (dm > eps) { keep[im] = true; pile.push([s[0], im], [im, s[1]]); }
+    }
+    return pts.filter(function (q, k) { return keep[k]; });
+  }
+  function ficheFinie() {
+    T.fini = true; stopDemo(); guides(); cases();
+    var q = T.poids ? T.somme / T.poids : 0.5, et = q > 0.62 && T.fautes < 2 ? 3 : q > 0.4 || T.fautes < 2 ? 2 : 1, derniere = iPhase === etape.phases.length - 1;
+    T.dec0 = { x: 0, y: 0 };
+    var traces = T.encres.map(function (e) { var o = []; simplifie(e.p, 2).forEach(function (p) { o.push(Math.round(p.x), Math.round(p.y)); }); return o; });
+    var cleC = etape.id + '/' + F.id, vieux = etat.carnet[age][cleC], rg = etape.phases.indexOf(T.phase) + (T.phase === 'pointille' ? 0 : 1), noteC = { t: traces, e: et, c: T.couleur, p: T.phase, r: rg };
+    // le carnet garde la plus belle : d'abord celle écrite le plus « tout seul », puis la mieux notée
+    if (!vieux || rg > (vieux.r || 0) || (rg === (vieux.r || 0) && et >= vieux.e)) { etat.carnet[age][cleC] = noteC; }
+    if (derniere) { ecrits.push({ f: F, n: noteC }); etat.cours[age][etape.id] = rang + 1; etat.ecrit[age][etape.id] = (etat.ecrit[age][etape.id] || 0) + 1; }
+    garde();
+    document.body.classList.add('bravo'); SON.bravo(); conseil('');
+    [].forEach.call($('etoiles').children, function (i, k) { i.className = k < et ? 'ok' : ''; });
+    minuterie = setTimeout(function () { avance(false); }, CALME ? 1900 : 1500);
+  }
+  function avance(passe) {
+    clearTimeout(minuterie); document.body.classList.remove('bravo');
+    if (passe && !T.fini) { iPhase = etape.phases.length; }               // « Passer » : on saute cette fiche, sans rien noter
+    else iPhase++;
+    if (iPhase >= etape.phases.length) {
+      iPhase = 0; rang++; etat.cours[age][etape.id] = rang; garde();
+      if (rang >= liste.length) return finEtape((etat.ecrit[age][etape.id] || 0) < Math.ceil(liste.length / 2));   // un bon point se mérite : au moins la moitié de la page écrite
+    }
+    lance();
+  }
+
+  // ---------- la fin d'une étape ----------
+  function finEtape(rienEcrit) {
+    etat.cours[age][etape.id] = 0;
+    if (rienEcrit) { garde(); return sommaire(); }
+    ecran('fin'); consigne('Bravo !', etape.titre);
+    var deja = etat.fait[age][etape.id]; etat.fait[age][etape.id] = (deja || 0) + 1; garde();
+    var d = new Date();
+    $('date').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, function (c) { return c.toUpperCase(); });
+    $('finTitre').textContent = etape.prenom ? 'C’est moi, ' + etat.prenom + ' !' : etape.titre;
+    var s = ''; ecrits.forEach(function (o) { s += mini(o.f, o.n.t, o.n.c, 'ecrit'); });
+    $('lignes').innerHTML = s;
+    var adresse = '';
+    try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(age, 'ecriture-' + age + '-' + etape.id) || ''; } catch (e) { }
+    $('cadeau').hidden = !adresse; $('range').hidden = !!adresse; if (adresse) $('cadeau').href = adresse;
+    var idx = M.ETAPES[age].indexOf(etape); $('etapeSuivante').textContent = idx < M.ETAPES[age].length - 1 ? 'La page suivante' : 'Retour aux pages';
+    SON.fete(); confettis();
+    if (age === '4') dis('Bravo ! Tu as gagné un bon point.');
+  }
+  function confettis() {
+    if (CALME) return; var s = '', i, cs = FEUTRES.concat(['#f6c453', '#1f2f9c']);
+    for (i = 0; i < 40; i++) s += '<i style="left:' + (Math.random() * 100) + '%;background:' + cs[i % cs.length] + ';animation-duration:' + (2.2 + Math.random() * 2.2) + 's;animation-delay:' + (Math.random() * 0.7) + 's"></i>';
+    $('confettis').innerHTML = s; setTimeout(function () { $('confettis').innerHTML = ''; }, 5600);
+  }
+  $('etapeSuivante').addEventListener('click', function () {
+    audio(); SON.clic(); var l = M.ETAPES[age], i = l.indexOf(etape);
+    if (i < 0 || i >= l.length - 1) return sommaire();
+    var e = l[i + 1]; if (e.prenom && !etat.prenom) ecranPrenom(e); else ouvre(e);
+  });
+  $('finCarnet').addEventListener('click', function () { audio(); SON.clic(); carnet(); });
+
+  // ---------- le carnet des plus belles lettres ----------
+  function carnet() {
+    ecran('carnet'); var c = etat.carnet[age], n = Object.keys(c).length, s = '';
+    consigne('Mon carnet', n ? n + (n > 1 ? ' belles écritures' : ' belle écriture') : age + ' ans');
+    if (!n) s = '<p class="vide">Ton carnet est tout neuf. Dès que tu écris une lettre, la plus belle vient se ranger ici.</p>';
+    M.ETAPES[age].forEach(function (e) {
+      var fs = fichesDe(e).filter(function (f) { return c[e.id + '/' + f.id]; }); if (!fs.length) return;
+      s += '<div class="feuillet"><h3>' + e.titre + '</h3><div class="rangee">';
+      fs.forEach(function (f) { var o = c[e.id + '/' + f.id]; s += '<figure>' + mini(f, o.t, o.c, 'ecrit') + '<figcaption><span class="et" aria-label="' + o.e + ' sur 3">' + '<i></i><i></i><i></i>'.slice(0, o.e * 7) + '</span>' + ({ pointille: 'repassé', cote: 'copié', memoire: 'tout seul', dictee: 'dictée' }[o.p] || '') + '</figcaption></figure>'; });
+      s += '</div></div>';
+    });
+    $('feuillets').innerHTML = s;
+  }
+
+  var redim = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(redim); redim = setTimeout(function () { if (document.body.dataset.ecran === 'ecrire' && F && T) { course = null; stopDemo(); if (F.genre === 'geste' && !T.fini) { lance(); return; } mesure(); dessine(); consigne(nomFiche(F), consignePhase()); } }, 120);
+  });
+
+  // pour les essais automatiques : où tracer (en pixels de la page) et où en est le jeu
+  window.CahierEcriture = {
+    attendu: function (i) {
+      if (!F || !T || T.fini) return null; var r = toile.getBoundingClientRect(), k = i === undefined ? T.ti : i;
+      return attenduDe(k).map(function (p) { var q = px(p); return { x: q.x + r.left, y: q.y + r.top }; });
+    },
+    etat: function () {
+      return { ecran: document.body.dataset.ecran, age: age, etape: etape && etape.id, fiche: F && F.id, rang: rang, nb: liste.length, phase: T && T.phase, ti: T && T.ti, pos: T && T.pos, traits: F && F.traits.length, fini: T && T.fini,
+        raison: T && T.raison, libre: T && T.libre, faits: T && Object.keys(T.faits).length, k: G.k, empile: G.empile, conseil: $('conseil').hidden ? '' : $('conseil').textContent, fautes: T && T.fautes };
+    },
+    garde: function () { return JSON.parse(JSON.stringify(etat)); }
+  };
+
+  majMain(); accueil();
+})();
