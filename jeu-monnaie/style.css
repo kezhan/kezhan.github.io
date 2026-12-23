@@ -135,20 +135,26 @@ body[data-age="4"] .etape .nom { font-size: clamp(12px, 1.6vmin, 15px); font-wei
 @keyframes entre { from { transform: translateY(18px); opacity: 0; } }
 
 /* le comptoir de Marcel */
-.comptoir { position: relative; width: 100%; height: 100%; max-height: 520px; display: flex; align-items: flex-end; justify-content: center; gap: clamp(8px, 3vw, 40px); padding: 0 4% clamp(18px, 4vh, 34px); }
+.comptoir { container-type: size; position: relative; width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: clamp(8px, 3cqw, 44px); padding: 0 3% clamp(18px, 4vh, 34px); }
 .comptoir::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(22px, 5vh, 40px); background: var(--bois); border: 4px solid var(--encre); border-radius: 12px; box-shadow: inset 0 -8px 0 var(--bois2); }
 .comptoir > * { position: relative; z-index: 1; }
-.marcel { width: clamp(96px, 44%, 330px); aspect-ratio: 1; flex: none; margin-bottom: -4%; z-index: 0 !important; }
-.comptoir:has(.client) .marcel, .comptoir:has(.cagette) .marcel { width: clamp(92px, 30%, 230px); margin-bottom: -1%; }
-.comptoir:has(.client) { gap: clamp(6px, 1.6vw, 20px); padding-left: 1%; padding-right: 1%; }
-.comptoir:has(.client) .article > .objet { width: clamp(56px, 13vmin, 120px); }
-.comptoir .client { --mm: calc(var(--mm0) * .8); }
-.comptoir.petit:not(:has(.cagette)):not(:has(.article)) .marcel { width: clamp(120px, 70%, 380px); }
+.marcel { width: min(54cqh, 42cqw); aspect-ratio: 1; flex: none; margin-bottom: -2cqh; z-index: 0 !important; }
+.comptoir:has(.client) .marcel, .comptoir:has(.cagette) .marcel, .comptoir:has(.tas-commun) .marcel { width: min(52cqh, 30cqw); }
+.comptoir:has(.client) { gap: clamp(6px, 2cqw, 24px); padding-left: 1%; padding-right: 1%; }
+.comptoir:has(.client) .article > .objet { width: min(26cqh, 19cqw, 170px); }
+.comptoir .client { --mm: clamp(1.5px, min(.5cqh, .52cqw), 3.2px); }
+
 .article { display: grid; justify-items: center; gap: 4px; position: relative; flex: none; }
-.article > .objet { width: clamp(64px, 19vmin, 170px); height: auto; aspect-ratio: 1; }
+.article > .objet { width: clamp(56px, min(38cqh, 24cqw), 220px); height: auto; aspect-ratio: 1; }
 .etiq { display: inline-grid; justify-items: center; background: var(--creme); border: 3px solid var(--encre); border-radius: 10px 10px 10px 10px; padding: 2px 14px 3px; transform: rotate(-3deg); box-shadow: 3px 4px 0 rgba(43, 33, 64, .25); position: relative; }
 .etiq::before { content: ""; position: absolute; left: 7px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--encre); opacity: .6; }
 .etiq b { font: 800 clamp(22px, 4vmin, 38px)/1.1 "Baloo 2", sans-serif; padding-left: 8px; white-space: nowrap; }
+.etiq.long b { font-size: clamp(15px, 2.7vmin, 25px); line-height: 1.5; }
+.etals .etiq.long b { font-size: clamp(14px, 2.4vmin, 22px); }
+.ecran .mot { font-size: .5em; }
+.etiq b i { font-style: normal; }
+@media (max-width: 639px) { .carte .etiq.long { padding: 3px 8px 4px 14px; } .carte .etiq.long b { white-space: normal; text-align: center; line-height: 1; font-size: 20px; padding-left: 0; } .carte .etiq.long b i { display: block; font-size: 12px; } }
+.article.seul .etiq.long b { font-size: clamp(24px, 5vmin, 46px); }
 .article.seul .etiq b { font-size: clamp(34px, 7vmin, 64px); padding: 6px 14px 6px 22px; }
 .points { display: grid; grid-template-columns: repeat(5, auto); gap: 4px; padding: 0 0 5px 8px; }
 .points i { width: clamp(9px, 1.6vmin, 14px); aspect-ratio: 1; border-radius: 50%; background: var(--corail); border: 2px solid var(--encre); }
@@ -156,24 +162,26 @@ body[data-age="4"] .etape .nom { font-size: clamp(12px, 1.6vmin, 15px); font-wei
 .client small, .bourse-vue small { font: 800 clamp(12px, 1.8vmin, 16px)/1.2 "Baloo 2", sans-serif; }
 
 /* les rayons, derrière Marcel : un décor discret */
-.rayons { position: absolute !important; z-index: 0 !important; left: 3%; right: 3%; top: 2%; height: 46%; display: grid; grid-template-rows: 1fr 1fr; pointer-events: none; opacity: .5; }
+.rayons { position: absolute !important; z-index: 0 !important; left: 2%; right: 2%; top: 0; height: 30cqh; display: grid; grid-template-rows: 1fr 1fr; pointer-events: none; opacity: .7; }
 .rayon { display: flex; justify-content: space-around; align-items: flex-end; border-bottom: 7px solid var(--bois2); border-radius: 3px; padding: 0 3%; min-height: 0; }
-.rayon .objet { flex: none; width: min(13%, 64px); height: auto; max-height: 90%; aspect-ratio: 1; }
-@media (max-height: 640px) { .rayons { display: none; } }
+.rayon .objet { flex: none; width: min(11%, 13cqh); height: auto; aspect-ratio: 1; }
+@container (max-height: 250px) { .rayons { display: none; } .marcel { width: min(80cqh, 30cqw); } }
 
 /* cagettes d'objets à compter */
 .cagette { --o: clamp(34px, 8.4vmin, 76px); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: clamp(2px, .8vmin, 8px); background: var(--bois); border: 4px solid var(--encre); border-radius: 14px 14px 26px 26px;
   box-shadow: inset 0 -10px 0 var(--bois2); padding: clamp(8px, 1.6vmin, 16px) clamp(8px, 1.6vmin, 16px) clamp(14px, 2.4vmin, 22px); max-width: calc(5 * var(--o) + 4 * 8px + 44px); min-width: calc(var(--o) + 40px); }
 .cagette.n4 { max-width: calc(2 * var(--o) + 60px); } .cagette.n5, .cagette.n6, .cagette.n9 { max-width: calc(3 * var(--o) + 64px); } .cagette.n7, .cagette.n8 { max-width: calc(4 * var(--o) + 72px); }
-.comptoir .cagette.n1, .comptoir .cagette.n2, .comptoir .cagette.n3 { --o: clamp(44px, 10.5vmin, 96px); }
-.comptoir .cagette.n10 { --o: clamp(34px, 6.8vmin, 62px); }
-.comptoir .cagette { margin-bottom: 2px; }
+.comptoir .cagette { --o: min(21cqh, 10.5cqw, 120px); margin-bottom: 2px; }
+.comptoir .cagette.n1, .comptoir .cagette.n2, .comptoir .cagette.n3 { --o: min(30cqh, 15cqw, 150px); }
+.comptoir .cagette.n7, .comptoir .cagette.n8, .comptoir .cagette.n9, .comptoir .cagette.n10 { --o: min(19cqh, 9.2cqw, 104px); }
+.cagette .o::before { content: ""; position: absolute; inset: -4%; border-radius: 50%; background: rgba(255, 248, 234, .92); border: 2.5px solid rgba(43, 33, 64, .35); }
+.cagette .o > svg { position: relative; }
 
 /* la tirelire à dix cases */
-.coffre { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 2vmin, 22px); width: 100%; }
-.pepite { position: relative; width: clamp(90px, 22vmin, 210px); aspect-ratio: 200 / 160; flex: none; }
+.coffre { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(6px, 3cqw, 40px); margin-bottom: 6px; }
+.pepite { position: relative; width: min(44cqh, 30cqw, 260px); aspect-ratio: 200 / 160; flex: none; }
 .signe { position: absolute; right: -6%; top: -8%; background: var(--soleil); border: 3px solid var(--encre); border-radius: 999px; padding: 0 .5em; font: 800 clamp(20px, 3.6vmin, 34px)/1.4 "Baloo 2", sans-serif; white-space: nowrap; animation: bat 1s ease-in-out infinite alternate; }
-.dix { --mm: clamp(1.7px, .37vmin, 3.2px); display: grid; grid-template-columns: repeat(5, auto); gap: clamp(3px, .8vmin, 8px); background: var(--creme); border: 4px solid var(--encre); border-radius: 18px; padding: clamp(6px, 1.2vmin, 12px); box-shadow: 0 6px 0 var(--encre); }
+.dix { --mm: clamp(1.6px, min(.62cqh, .56cqw), 4px); display: grid; grid-template-columns: repeat(5, auto); gap: clamp(3px, .8vmin, 8px); background: var(--creme); border: 4px solid var(--encre); border-radius: 18px; padding: clamp(6px, 1.2vmin, 12px); box-shadow: 0 6px 0 var(--encre); }
 .case { position: relative; width: calc(27 * var(--mm)); aspect-ratio: 1; border: 2.5px dashed #c9b894; border-radius: 12px; display: grid; place-items: center; }
 .case.arrive .sou { opacity: .5; animation: flotte .8s ease-in-out infinite alternate; }
 .case.part .sou { animation: tremble .5s ease-in-out infinite alternate; }
@@ -184,22 +192,22 @@ body[data-age="4"] .etape .nom { font-size: clamp(12px, 1.6vmin, 15px); font-wei
 .coffre.fait .signe { animation: none; }
 
 /* pièces à compter, étals des calculs */
-.tapis { --mm: calc(var(--mm0) * 1.25); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(8px, 2vmin, 20px); background: #3d8a6a; border: 4px solid var(--encre); border-radius: 24px;
-  box-shadow: inset 0 0 0 6px #327458, 0 6px 0 var(--encre); padding: clamp(14px, 3.5vmin, 36px); max-width: 560px; }
+.tapis { --mm: clamp(1.9px, min(.72cqh, .6cqw), 4.2px); margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(8px, 2vmin, 20px); background: #3d8a6a; border: 4px solid var(--encre); border-radius: 24px;
+  box-shadow: inset 0 0 0 6px #327458, 0 6px 0 var(--encre); padding: clamp(12px, 5cqh, 40px) clamp(12px, 4cqw, 40px); max-width: min(92cqw, 640px); }
 .etals { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: clamp(8px, 2.5vmin, 28px); }
-.etals { --mm: calc(var(--mm0) * .85); }
+.etals { --mm: clamp(1.5px, min(.5cqh, .42cqw), 3px); }
 .etals .article { background: var(--creme); border: 3.5px solid var(--encre); border-radius: 20px; padding: clamp(6px, 1.3vmin, 10px) clamp(8px, 1.8vmin, 14px) clamp(8px, 1.5vmin, 12px); box-shadow: 0 5px 0 var(--encre); }
-.etals .article > .objet { width: clamp(40px, 15vmin, 140px); }
-.etals .etiq b { font-size: clamp(17px, 3.6vmin, 34px); }
+.etals .article > .objet { width: clamp(40px, min(30cqh, 24cqw), 190px); }
+.etals .etiq b { font-size: clamp(17px, min(6.5cqh, 5.4cqw), 38px); }
+.pile { display: grid; justify-items: center; margin-bottom: 8px; }
 .bourse-vue { display: grid; justify-items: center; gap: 2px; background: #c98b52; border: 3.5px solid var(--encre); border-radius: 14px 14px 26px 26px; padding: 8px 16px 14px; box-shadow: 0 5px 0 var(--encre); color: #fff; align-self: center; }
 .bourse-vue b { font: 800 clamp(24px, 4.4vmin, 40px)/1.1 "Baloo 2", sans-serif; background: var(--creme); color: var(--encre); border: 3px solid var(--encre); border-radius: 12px; padding: 0 .4em; white-space: nowrap; }
 .fois, .ruban { position: absolute; right: -12px; top: -12px; background: var(--soleil); border: 3px solid var(--encre); border-radius: 999px; padding: 0 .55em; font: 800 clamp(16px, 2.6vmin, 24px)/1.5 "Baloo 2", sans-serif; font-style: normal; white-space: nowrap; }
 .ruban { background: var(--corail); color: #fff; transform: rotate(8deg); font-size: clamp(13px, 2vmin, 18px); }
-.operation { justify-self: center; margin-top: clamp(10px, 3vmin, 26px); background: var(--creme); border: 3px solid var(--encre); border-radius: 999px; padding: 0 1em; font: 800 clamp(20px, 3.6vmin, 34px)/1.5 "Baloo 2", sans-serif; white-space: nowrap; }
-#jeu[data-mode="clavier"] #scene { align-content: center; }
+.operation { justify-self: center; margin-top: clamp(8px, 3cqh, 22px); background: var(--creme); border: 3px solid var(--encre); border-radius: 999px; padding: 0 1em; font: 800 clamp(20px, 3.6vmin, 34px)/1.5 "Baloo 2", sans-serif; white-space: nowrap; }
 
 /* la file des pièces à trier */
-.file { --mm: calc(var(--mm0) * 1.15); display: flex; align-items: center; justify-content: center; gap: clamp(6px, 1.6vmin, 16px); min-height: calc(26 * var(--mm) * 1.7 + 30px); padding: 0 12px; flex-direction: row-reverse; flex-wrap: wrap-reverse; }
+.file { --mm: clamp(1.9px, min(1.1cqh, .4cqw), 4.6px); margin-bottom: calc(14 * var(--mm)); display: flex; align-items: center; justify-content: center; gap: clamp(6px, 1.6vmin, 16px); min-height: calc(26 * var(--mm) * 1.7 + 30px); padding: 0 12px; flex-direction: row-reverse; flex-wrap: wrap-reverse; }
 .file .f { display: grid; place-items: center; opacity: .75; transition: transform .25s, opacity .25s; }
 .file .f.devant { opacity: 1; transform: scale(1.6); margin: 0 calc(10 * var(--mm)) 0 calc(6 * var(--mm)); position: relative; animation: devant 1s ease-in-out infinite alternate; }
 .file .f.devant::before { content: ""; position: absolute; inset: -18%; border-radius: 50%; border: 3px dashed var(--corail); animation: gire 8s linear infinite; }
@@ -207,7 +215,7 @@ body[data-age="4"] .etape .nom { font-size: clamp(12px, 1.6vmin, 15px); font-wei
 @keyframes gire { to { transform: rotate(360deg); } }
 
 /* ───────────── réponses ───────────── */
-.bande { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(6px, 1.4vmin, 14px); max-width: 620px; width: 100%; justify-self: center; }
+.bande { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(6px, 1.4vmin, 16px); max-width: 700px; width: 100%; justify-self: center; }
 .num, .touches button { min-height: 56px; border: 3.5px solid var(--encre); border-radius: 18px; background: var(--creme); box-shadow: 0 5px 0 var(--encre); font: 800 clamp(28px, 5.6vmin, 50px)/1 "Baloo 2", sans-serif; padding: 0; transition: background .2s; }
 .num { aspect-ratio: 1.15; }
 .num:active, .touches button:active, .carte:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
@@ -254,7 +262,7 @@ body[data-age="4"] .etape .nom { font-size: clamp(12px, 1.6vmin, 15px); font-wei
 .tas.seul.pris { opacity: .18; }
 #valider { flex: none; }
 /* partager : deux amis, une assiette chacun */
-.tas-commun { --o: clamp(40px, 9vmin, 76px); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 4px; background: var(--bois); border: 4px solid var(--encre); border-radius: 14px 14px 30px 30px; box-shadow: inset 0 -10px 0 var(--bois2);
+.tas-commun { --o: clamp(40px, min(22cqh, 15cqw), 104px); margin-bottom: 2px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 4px; background: var(--bois); border: 4px solid var(--encre); border-radius: 14px 14px 30px 30px; box-shadow: inset 0 -10px 0 var(--bois2);
   padding: 12px 14px 20px; min-width: calc(var(--o) * 2 + 40px); min-height: calc(var(--o) + 40px); max-width: calc(var(--o) * 5 + 50px); }
 .tas-commun .vide svg { width: 44px; height: 44px; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
 .plateaux.amis .plateau { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; border-radius: 26px; min-height: clamp(110px, 22vh, 200px); }
@@ -288,12 +296,25 @@ body[data-age="4"] .etape .nom { font-size: clamp(12px, 1.6vmin, 15px); font-wei
 .choix a { background: var(--soleil); }
 #fete { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 39; }
 
-/* ───────────── en largeur : la scène à gauche, la réponse à droite ───────────── */
-@media (orientation: landscape) and (min-width: 640px) {
-  #jeu { grid-template: "haut reponse" auto "scene reponse" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.08fr); column-gap: clamp(10px, 2.4vw, 34px); }
-  #reponse { align-content: center; }
-  #aide { flex-direction: column; align-items: stretch; }
-  #compris { align-self: center; }
+/* ───────────── tablette couchée ───────────── */
+@media (orientation: landscape) and (min-width: 640px) { #compris { align-self: center; } }
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 481px) {
+  #haut { width: min(100%, 900px); justify-self: center; }
+  /* payer, taper un nombre : la boutique à gauche, la monnaie ou le clavier à droite */
+  #jeu[data-mode="monnaie"], #jeu[data-mode="clavier"] { grid-template: "haut haut" auto "scene reponse" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(10px, 2.4vw, 34px); }
+  #jeu[data-mode="clavier"] { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .plateau { min-height: clamp(104px, 30vh, 260px); }
+  .plateaux.amis .plateau { min-height: clamp(110px, 32vh, 270px); } .plateaux.amis .ami { width: clamp(64px, 17vmin, 150px); }
+  .plateaux.amis .pose { --o: clamp(34px, 7.4vmin, 62px); min-height: clamp(84px, 24vmin, 200px); }
+  #jeu[data-mode="monnaie"] .rayons, #jeu[data-mode="clavier"] .rayons { height: 36cqh; }
+  /* compter, choisir, trier : la boutique sur toute la largeur, les réponses en une rangée dessous */
+  .bande[data-n="10"] { grid-template-columns: repeat(10, minmax(0, 1fr)); max-width: 1060px; }
+  .bande[data-n="10"] .num { font-size: clamp(28px, 5vmin, 46px); }
+  .cartes, .cartes:has(> :nth-child(3):last-child) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-width: 1080px; }
+  .carte { min-height: clamp(150px, 31vmin, 270px); }
+  .cartes.sous { --mm: calc(var(--mm0) * 1.9); } .cartes.sous .billet { --mm: calc(var(--mm0) * 1.02); } .cartes.sous .carte { min-height: clamp(150px, 31vmin, 270px); }
+  .carte.article > .objet { width: clamp(52px, 17vmin, 150px); }
+  .carte.panier .cagette { --o: clamp(26px, 7.4vmin, 62px); min-height: clamp(84px, 27vmin, 230px); }
 }
 /* ───────────── en hauteur ───────────── */
 @media (orientation: portrait), (max-width: 639px) {
@@ -306,9 +327,24 @@ body[data-age="4"] .etape .nom { font-size: clamp(12px, 1.6vmin, 15px); font-wei
   #aide { flex-wrap: wrap; justify-content: center; }
   #aideTexte { flex-basis: 100%; }
 }
+@media (orientation: portrait) and (min-width: 640px) {
+  .cartes, .cartes:has(> :nth-child(3):last-child) { max-width: none; }
+  .carte { min-height: clamp(150px, 26vmin, 230px); }
+  .cartes.sous { --mm: calc(var(--mm0) * 1.7); } .cartes.sous .billet { --mm: calc(var(--mm0) * 1.15); } .cartes.sous .carte { min-height: clamp(150px, 24vmin, 210px); }
+  .carte.article > .objet { width: clamp(52px, 17vmin, 150px); }
+  .carte.panier .cagette { --o: clamp(26px, 6.6vmin, 56px); min-height: clamp(84px, 25vmin, 210px); }
+  .comptoir:has(.cagette) .marcel { width: min(56cqh, 46cqw); margin-right: -7cqw; }
+  .comptoir .cagette.n1, .comptoir .cagette.n2, .comptoir .cagette.n3, .comptoir .cagette.n4 { --o: min(30cqh, 16cqw, 150px); }
+  .comptoir .cagette { --o: min(21cqh, 13.5cqw, 120px); }
+  .comptoir .cagette.n7, .comptoir .cagette.n8 { --o: min(19cqh, 11cqw, 104px); }
+  .comptoir .cagette.n9, .comptoir .cagette.n10 { --o: min(19cqh, 9.4cqw, 104px); }
+  .file { --mm: clamp(1.9px, min(1.1cqh, .5cqw), 4.6px); }
+}
 @media (orientation: portrait) and (min-width: 640px) { #etapes { grid-template-columns: repeat(3, minmax(0, 1fr)); } .etape .ico { width: 96px; } }
 /* téléphone couché : tout se resserre */
 @media (orientation: landscape) and (max-height: 480px) {
+  #jeu { grid-template: "haut reponse" auto "scene reponse" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.08fr); column-gap: clamp(10px, 2.4vw, 34px); }
+  #aide { flex-direction: column; align-items: stretch; }
   #accueil, #carte, #jeu { inset: 58px 0 0; }
   .titre h1 { font-size: clamp(26px, 9vh, 40px); } .age { min-height: 84px; } .age b { font-size: 44px; } .histoire { display: none; }
   #ardoise, #mot { font-size: clamp(15px, 4.6vh, 20px); padding: 6px 10px; min-height: 2.6em; margin: 6px 8px; }

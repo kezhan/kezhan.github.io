@@ -140,7 +140,7 @@
   function etiquette(prix, points) {
     var p = '';
     if (points) { for (var i = 0; i < prix / 100; i++) p += '<i></i>'; p = '<span class="points">' + p + '</span>'; }
-    return '<span class="etiq"><b>' + M.fmt(prix) + '</b>' + p + '</span>';
+    return '<span class="etiq' + (prix < 100 ? ' long' : '') + '"><b>' + (prix < 100 ? prix + '<i> ' + (prix > 1 ? 'centimes' : 'centime') + '</i>' : M.fmt(prix)) + '</b>' + p + '</span>';
   }
   function plusieurs(id, n, cl) { var h = ''; for (var i = 0; i < n; i++) h += '<span class="o ' + (cl || '') + '" style="--r:' + ((i * 37) % 21 - 10) + 'deg">' + D.objet(id) + '</span>'; return h; }
   function bande(n) { var h = ''; for (var i = 1; i <= n; i++) h += '<button type="button" class="num" data-n="' + i + '">' + i + '</button>'; return '<div class="bande" data-n="' + n + '">' + h + '</div>'; }
@@ -148,48 +148,48 @@
     var h = '';
     [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (n) { h += '<button type="button" data-n="' + n + '">' + n + '</button>'; });
     h += '<button type="button" data-n="x" class="eff" aria-label="Effacer">⌫</button><button type="button" data-n="0">0</button><button type="button" data-n="ok" class="ok" aria-label="Valider">' + D.coche + '</button>';
-    return '<div class="clavier"><div class="ecran"><b id="saisie" aria-live="polite">?</b><span>' + (unite === 'c' ? 'c' : '€') + '</span></div><div class="touches">' + h + '</div></div>';
+    return '<div class="clavier"><div class="ecran"><b id="saisie" aria-live="polite">?</b><span' + (unite === 'c' ? ' class="mot">centimes' : '>€') + '</span></div><div class="touches">' + h + '</div></div>';
   }
-  var RAYONS = [['confiture', 'miel', 'lait', 'jus', 'confiture', 'miel'], ['pain', 'fromage', 'biscuit', 'gateau', 'pain', 'fromage']];
+  var RAYONS = [['confiture', 'miel', 'lait', 'jus', 'confiture', 'miel', 'lait', 'jus'], ['pain', 'fromage', 'gateau', 'panier', 'pain', 'fromage', 'gateau', 'panier']];
   function rayons() { return '<div class="rayons" aria-hidden="true">' + RAYONS.map(function (r) { return '<div class="rayon">' + r.map(D.objet).join('') + '</div>'; }).join('') + '</div>'; }
-  function comptoir(contenu, petit, nu) { return '<div class="comptoir' + (petit ? ' petit' : '') + '">' + (nu ? '' : rayons()) + '<div class="marcel">' + D.marchand() + '</div>' + (contenu || '') + '</div>'; }
+  function comptoir(contenu, sansMarcel) { return '<div class="comptoir">' + rayons() + (sansMarcel ? '' : '<div class="marcel">' + D.marchand() + '</div>') + (contenu || '') + '</div>'; }
 
   /* ───────────── poser un exercice ───────────── */
   var mo = null, saisie = '', file = null;
   var RENDU = {
-    compte: function (ex) { return [comptoir('<div class="cagette n' + ex.n + '">' + plusieurs(ex.objet, ex.n) + '</div>', true, true), bande(ex.bande)]; },
+    compte: function (ex) { return [comptoir('<div class="cagette n' + ex.n + '">' + plusieurs(ex.objet, ex.n) + '</div>'), bande(ex.bande)]; },
     un: function (ex) {
       var h = '';
       for (var i = 1; i <= 10; i++) h += '<span class="case' + (i <= ex.n ? ' pleine' : '') + (ex.sens > 0 && i === ex.n + 1 ? ' arrive' : '') + (ex.sens < 0 && i === ex.n ? ' part' : '') + '">' + (i <= ex.n || (ex.sens > 0 && i === ex.n + 1) ? D.sou(100) : '') + '</span>';
-      return ['<div class="coffre"><div class="pepite">' + D.tirelire() + '<b class="signe">' + (ex.sens > 0 ? '+ 1' : '− 1') + '</b></div><div class="dix">' + h + '</div></div>', bande(10)];
+      return [comptoir('<div class="coffre"><div class="pepite">' + D.tirelire() + '<b class="signe">' + (ex.sens > 0 ? '+ 1' : '− 1') + '</b></div><div class="dix">' + h + '</div></div>', true), bande(10)];
     },
     plus: function (ex) {
-      return [comptoir('', true), '<div class="cartes">' + ex.paniers.map(function (n, i) { return '<button type="button" class="carte panier" data-i="' + i + '" aria-label="Panier ' + (i + 1) + '"><span class="cagette n' + n + '">' + plusieurs(ex.objet, n) + '</span></button>'; }).join('') + '</div>'];
+      return [comptoir(''), '<div class="cartes">' + ex.paniers.map(function (n, i) { return '<button type="button" class="carte panier" data-i="' + i + '" aria-label="Panier ' + (i + 1) + '"><span class="cagette n' + n + '">' + plusieurs(ex.objet, n) + '</span></button>'; }).join('') + '</div>'];
     },
     touche: function (ex) {
-      return [comptoir('', true), '<div class="cartes sous">' + ex.valeurs.map(function (v, i) { return '<button type="button" class="carte" data-i="' + i + '" aria-label="' + M.nomDe(v) + '">' + D.sou(v) + '</button>'; }).join('') + '</div>'];
+      return [comptoir(''), '<div class="cartes sous">' + ex.valeurs.map(function (v, i) { return '<button type="button" class="carte" data-i="' + i + '" aria-label="' + M.nomDe(v) + '">' + D.sou(v) + '</button>'; }).join('') + '</div>'];
     },
     compare: function (ex) {
-      return [comptoir('', true), '<div class="cartes">' + ex.prix.map(function (p, i) { return '<button type="button" class="carte article" data-i="' + i + '" aria-label="' + M.OBJETS[ex.objets[i]].un + ', ' + M.parle(p) + '">' + D.objet(ex.objets[i]) + etiquette(p) + '</button>'; }).join('') + '</div>'];
+      return [comptoir(''), '<div class="cartes">' + ex.prix.map(function (p, i) { return '<button type="button" class="carte article" data-i="' + i + '" aria-label="' + M.OBJETS[ex.objets[i]].un + ', ' + M.parle(p) + '">' + D.objet(ex.objets[i]) + etiquette(p) + '</button>'; }).join('') + '</div>'];
     },
     tri: function (ex) {
       file = ex.pieces.slice();
       var coul = ex.critere === 'couleur';
-      return ['<div class="file"></div>', '<div class="boites ' + ex.critere + '">' + ex.boites.map(function (b, i) {
+      return [comptoir('<div class="file"></div>', true), '<div class="boites ' + ex.critere + '">' + ex.boites.map(function (b, i) {
         return '<button type="button" class="boite ' + b.cat + '" data-i="' + i + '" aria-label="Tirelire ' + b.mot + '">' + (coul ? D.tirelire(i ? '#ffd447' : '#f29a52', i ? '#e3a116' : '#d9692b') : D.tirelire()) + '<i class="compte"></i></button>';
       }).join('') + '</div>'];
     },
     donne: function (ex) { return [comptoir('<div class="article">' + D.objet(ex.objet) + etiquette(ex.prix, true) + '</div>'), monnaie(ex)]; },
     paye: function (ex) { return [comptoir('<div class="article">' + D.objet(ex.objet) + etiquette(ex.prix) + '</div>'), monnaie(ex)]; },
     rends: function (ex) { return [comptoir('<div class="article">' + D.objet(ex.objet) + etiquette(ex.prix) + '</div><div class="client"><small>Le client donne</small>' + D.sou(ex.paye) + '</div>'), monnaie(ex)]; },
-    facons: function (ex) { return [comptoir('<div class="article seul">' + etiquette(ex.cible) + '</div>', true), monnaie(ex)]; },
-    partage: function (ex) { return ['<div class="tas-commun"></div>', monnaie(ex)]; },
-    total: function (ex) { return ['<div class="tapis">' + ex.pieces.map(function (v) { return D.sou(v); }).join('') + '</div>', clavier(ex.unite)]; },
+    facons: function (ex) { return [comptoir('<div class="article seul">' + etiquette(ex.cible) + '</div>'), monnaie(ex)]; },
+    partage: function (ex) { return [comptoir('<div class="tas-commun"></div>', true), monnaie(ex)]; },
+    total: function (ex) { return [comptoir('<div class="tapis">' + ex.pieces.map(function (v) { return D.sou(v); }).join('') + '</div>', true), clavier(ex.unite)]; },
     calcul: function (ex) {
       var h = '';
       if (ex.porte) h += '<div class="bourse-vue"><small>Tu as</small>' + (ex.porte >= 500 && M.BILLETS.indexOf(ex.porte) >= 0 ? D.sou(ex.porte) : '<b>' + M.fmt(ex.porte) + '</b>') + '</div>';
       h += ex.etals.map(function (e) { return '<div class="article' + (e.promo ? ' promo' : '') + '">' + D.objet(e.objet) + etiquette(e.prix) + (e.fois ? '<i class="fois">× ' + e.fois + '</i>' : '') + (e.promo ? '<i class="ruban">moitié prix</i>' : '') + '</div>'; }).join('');
-      return ['<div class="etals">' + h + '</div>' + (ex.operation && ex.t !== 'probleme' ? '<p class="operation">' + ex.operation + ' = ?</p>' : ''), clavier(ex.unite)];
+      return [comptoir('<div class="pile"><div class="etals">' + h + '</div>' + (ex.operation && ex.t !== 'probleme' ? '<p class="operation">' + ex.operation + ' = ?</p>' : '') + '</div>', true), clavier(ex.unite)];
     }
   };
   RENDU.vaut = RENDU.touche; RENDU.addition = RENDU.soustraction = RENDU.double = RENDU.moitie = RENDU.probleme = RENDU.calcul;
