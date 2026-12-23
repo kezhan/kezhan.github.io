@@ -148,8 +148,9 @@ body[data-age="4"] .prompt { padding: 6px; }
   background: color-mix(in srgb, var(--c) 28%, #20264f); transition: background .15s, box-shadow .15s, transform .15s; }
 .bulb::before { content: ""; position: absolute; left: 30%; right: 30%; top: -18%; height: 24%; background: #2c3a2a; border-radius: 2px; }
 .bulb.on { background: var(--c); box-shadow: 0 0 calc(var(--u) * 2.4) var(--c), inset 0 0 calc(var(--u) * .8) rgba(255, 255, 255, .7); transform: scale(1.18); }
-.garland.deco .bulb { animation: guirlande 2.4s ease-in-out infinite; animation-delay: calc(var(--k) * -.37s); }
-@keyframes guirlande { 0%, 100% { background: color-mix(in srgb, var(--c) 28%, #20264f); box-shadow: none; } 50% { background: var(--c); box-shadow: 0 0 calc(var(--u) * 1.8) var(--c); } }
+.garland.deco .bulb::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--c); box-shadow: 0 0 calc(var(--u) * 1.8) var(--c); opacity: 0;
+  animation: guirlande 2.4s ease-in-out infinite; animation-delay: calc(var(--k) * -.37s); } /* l'ampoule allumée est posée par-dessus : seule son opacité bouge, rien n'est repeint */
+@keyframes guirlande { 50% { opacity: 1; } }
 
 .lantern { position: absolute; left: 50%; top: calc(var(--u) * 5.2); width: calc(var(--u) * 10); margin-left: calc(var(--u) * -5); --lc: #f6c85f; pointer-events: none; }
 .lantern svg { display: block; width: 100%; height: auto; overflow: visible; }
