@@ -39,7 +39,7 @@ body:not([data-ecran="jeu"]) #boutons, body[data-type="ordre"] #boutons { opacit
 .flamme { animation: flamme .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes flamme { to { transform: scale(.86, 1.14); } }
 .ampoule { opacity: .3; transition: opacity .6s; }
-.allume .ampoule { opacity: 1; animation: clign 1.6s ease-in-out infinite; }
+.allume .ampoule { opacity: 1; transition: none; animation: clign 1.6s ease-in-out infinite; }
 .allume .ampoule:nth-child(2n) { animation-delay: .8s; }
 @keyframes clign { 50% { opacity: .55; } }
 #etoileSapin { transition: fill .6s; }
