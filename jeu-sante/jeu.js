@@ -3,7 +3,7 @@
 // revient à la fin de la mission. Une erreur n'enlève rien : elle fait parler le docteur Miel, qui explique.
 (function () {
   'use strict';
-  var D = window.Dessins, MI = window.Missions, M = MI.M;
+  var D = window.Dessins, MI = window.Missions, M = MI.M, T = MI.typo;
   var $ = function (s) { return document.querySelector(s); };
   var CALME = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var CLE = 'sante-progres';
@@ -162,13 +162,13 @@
     $('#missions').innerHTML = l.map(function (m, k) {
       var fait = f.indexOf(m.id) >= 0, ok = ouverte(k);
       if (ok && !fait && premier < 0) premier = k;
-      return '<li><button type="button" class="mission' + (fait ? ' fait' : '') + (ok ? '' : ' fermee') + '" data-k="' + k + '"' + (ok ? '' : ' disabled') + ' style="--t:' + m.teinte + '" aria-label="Mission ' + (k + 1) + ' : ' + echappe(m.titre) + (fait ? ', réussie' : ok ? '' : ', pas encore ouverte') + '">' +
+      return '<li><button type="button" class="mission' + (fait ? ' fait' : '') + (ok ? '' : ' fermee') + '" data-k="' + k + '"' + (ok ? '' : ' disabled') + ' style="--t:' + m.teinte + '" aria-label="Mission ' + (k + 1) + ', ' + echappe(m.titre) + (fait ? ', réussie' : ok ? '' : ', pas encore ouverte') + '">' +
         '<span class="num">' + (k + 1) + '</span><span class="med">' + D.ico(m.ico) + '</span><b>' + echappe(m.titre) + '</b>' +
         '<span class="etat">' + (fait ? D.ico('etoile') : ok ? '' : D.ico('cadenas')) + '</span></button></li>';
     }).join('');
     if (premier >= 0) $('#missions').children[premier].firstChild.classList.add('ici');
     var tout = n === l.length;
-    $('#carteTitre').textContent = tout ? 'Diplôme de petit docteur !' : 'Choisis ta mission';
+    $('#carteTitre').textContent = T(tout ? 'Diplôme de petit docteur !' : 'Choisis ta mission');
     $('#carteTexte').textContent = tout ? 'Tu as réussi les ' + l.length + ' missions. Tu peux les rejouer quand tu veux.' : n + ' mission' + (n > 1 ? 's' : '') + ' réussie' + (n > 1 ? 's' : '') + ' sur ' + l.length + '.';
     direSi4(tout ? 'Bravo, tu as ton diplôme de petit docteur ! Tu peux rejouer les missions.' : 'Choisis ta mission.');
   }
@@ -209,6 +209,7 @@
   // une erreur : le docteur explique, et la manche reviendra à la fin de la mission
   function erreur(texte) {
     etat.propre = false;
+    texte = T(texte);
     var a = $('#aide'); a.textContent = texte; a.hidden = false;
     $('#bulle').className = 'astuce'; void a.offsetWidth; a.classList.add('neuf');
     humeur('pense'); son.aide();
@@ -232,6 +233,7 @@
       son.pose();
     }
     $('#consigne').hidden = true; $('#aide').hidden = true;
+    texte = T(texte);
     var s = $('#savoir'); s.textContent = texte; s.hidden = false;
     $('#bulle').className = propre ? 'bravo' : 'presque';
     var b = $('#continuer'); b.hidden = false;
@@ -247,7 +249,7 @@
     var tout = l.every(function (x) { return f.indexOf(x.id) >= 0; }), suite = etat.mi + 1 < l.length;
     $('#medaille').innerHTML = D.ico(m.ico) + '<span>' + D.ico('etoile') + '</span>';
     $('#medaille').style.setProperty('--t', m.teinte);
-    $('#bravoSur').textContent = tout ? 'Diplôme de petit docteur !' : 'Mission réussie !';
+    $('#bravoSur').textContent = T(tout ? 'Diplôme de petit docteur !' : 'Mission réussie !');
     $('#bravoTitre').textContent = m.titre;
     $('#bravoTexte').textContent = m.retenir;
     var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
@@ -411,7 +413,7 @@
       m.cases.filter(function (c) { return c !== 'boisson' && c !== 'dessert'; }).map(caseHtml).join('') + '</div>' +
       (m.cases.length > 3 ? '<div class="cotes">' + ['boisson', 'dessert'].filter(function (c) { return m.cases.indexOf(c) >= 0; }).map(caseHtml).join('') + '</div>' : '') + '</div>' +
       '<div class="service"><div class="plateau">' + m.plateau.map(function (id) { return '<button type="button" class="aliment" data-id="' + id + '">' + D.ico(id) + '<span>' + echappe(A[id].mot) + '</span></button>'; }).join('') + '</div>' +
-      '<button type="button" class="gros pret" disabled>C’est prêt !</button></div></div>';
+      '<button type="button" class="gros pret" disabled>C’est prêt\u00a0!</button></div></div>';
     function caseHtml(c) { return '<button type="button" class="case c-' + c + '" data-c="' + c + '" aria-label="' + echappe(C[c].mot) + '"><span class="dans"></span><em>' + (m.etiquettes ? noms[c] : courts[c]) + '</em></button>'; }
     var boite = sc.firstChild, pret = boite.querySelector('.pret');
     function maj() {
@@ -478,7 +480,7 @@
       if (c === 'ok') {
         if (tape === m.numero) {
           son.sonnerie(); boite.classList.add('sonne');
-          ecran.innerHTML = '<b class="mis">' + tape + '</b><i>Allô, les secours ?</i>';
+          ecran.innerHTML = '<b class="mis">' + tape + '</b><i>Allô, les secours\u00a0?</i>';
           boite.querySelectorAll('.touche').forEach(function (x) { x.disabled = true; x.classList.remove('ici'); });
           plusTard(gagne, CALME ? 50 : 900); return;
         }

@@ -67,12 +67,12 @@
   });
   M[4].push({
     id: 'dents', titre: 'Les dents qui brillent', ico: 'dent', teinte: '#d6f0ff',
-    retenir: 'Je brosse mes dents le matin et le soir, pendant 2 minutes.',
+    retenir: 'Je brosse mes dents le matin et le soir, pendant 2 minutes. Un adulte m’aide à bien brosser.',
     manches: [
       { t: 'frotte', modele: 'dents', txt: 'Brosse toutes les dents !', dire: 'Les dents sont toutes sales. Brosse-les toutes, en haut et en bas !', savoir: 'Toutes les dents brillent. On brosse pendant 2 minutes.' },
       { t: 'ordre', txt: 'Dans l’ordre !', dire: 'Comment on se brosse les dents ? Touche les images dans l’ordre.',
         cartes: [{ img: 'dentifrice', mot: 'Je prends le dentifrice' }, { img: 'petitPois', mot: 'Un petit pois sur la brosse' }, { img: 'dent', mot: 'Je brosse partout' }],
-        savoir: 'Un petit pois de dentifrice, et je brosse partout.' },
+        savoir: 'Un petit pois de dentifrice, et je brosse partout. Un adulte m’aide.' },
       { t: 'choix', img: 'brosse', txt: 'Quand brosses-tu tes dents ?',
         options: [{ img: 'matinSoir', mot: 'Le matin et le soir', ok: 1 }, { img: 'gateau', mot: 'Seulement à mon anniversaire', aide: 'Oh non, c’est trop peu ! On brosse ses dents tous les jours, le matin et le soir.' },
           { img: 'parfois', mot: 'De temps en temps', aide: 'De temps en temps, ce n’est pas assez. On brosse ses dents tous les jours, le matin et le soir.' }, { img: 'lune', mot: 'Seulement le soir', aide: 'Le soir, c’est bien, mais il manque le matin. On brosse ses dents le matin et le soir.' }],
@@ -92,7 +92,7 @@
   });
   M[4].push({
     id: 'dodo', titre: 'Au dodo !', ico: 'lune', teinte: '#e3dcff',
-    retenir: 'Je dors beaucoup : pendant que je dors, je grandis et je me repose.',
+    retenir: 'Je me couche tôt et je dors beaucoup : pendant que je dors, je grandis et je me repose.',
     manches: [
       { t: 'ordre', txt: 'Le soir, dans l’ordre !', dire: 'C’est le soir. Que fait-on, dans l’ordre ?',
         cartes: [{ img: 'pates', mot: 'Je dîne' }, { img: 'brosse', mot: 'Je brosse mes dents' }, { img: 'livre', mot: 'Une histoire dans mon lit' }, { img: 'dormir', mot: 'Je dors' }],
@@ -108,7 +108,7 @@
         { img: 'livre', mot: 'Écouter une histoire', bac: 'oui', aide: 'Une histoire, c’est calme : c’est très bien pour s’endormir.' },
         { img: ['tablette', 'lit'], mot: 'Un écran dans le lit', bac: 'non', aide: 'L’écran empêche de s’endormir. Pas d’écran dans le lit.' },
         { img: 'doudou', mot: 'Un câlin à son doudou', bac: 'oui', aide: 'Un câlin au doudou, c’est doux et calme : très bien pour dormir.' },
-        { img: ['bonbon', 'lit'], mot: 'Des bonbons au lit', bac: 'non', aide: 'Les bonbons abîment les dents, et le sucre n’aide pas à dormir.' },
+        { img: ['bonbon', 'lit'], mot: 'Des bonbons au lit', bac: 'non', aide: 'Les dents sont brossées : au lit, plus de bonbons. Le sucre resterait collé aux dents toute la nuit.' },
         { img: 'pyjama', mot: 'Se coucher tôt', bac: 'oui', aide: 'Se coucher tôt, c’est très bien : le corps a besoin de beaucoup dormir.' }
       ], savoir: 'Le soir : du calme, une histoire, et pas d’écran.' }
     ]
@@ -164,7 +164,7 @@
   });
   M[4].push({
     id: 'soleil', titre: 'Attention, soleil !', ico: 'soleil', teinte: '#fff0b8',
-    retenir: 'Au soleil : chapeau, tee-shirt, crème, et je joue à l’ombre.',
+    retenir: 'Au soleil : chapeau, lunettes, tee-shirt, crème, et je joue à l’ombre.',
     manches: [
       { t: 'frotte', modele: 'creme', txt: 'Étale la crème partout !', dire: 'Le soleil tape fort. Étale la crème solaire sur tous les ronds.', savoir: 'La crème protège la peau. Un adulte en remet souvent.' },
       { t: 'choix', img: 'soleil', txt: 'Le soleil tape. Que mets-tu sur ta tête ?',
@@ -270,7 +270,7 @@
   });
   M[7].push({
     id: 'dents', titre: 'Stop aux caries', ico: 'carie', teinte: '#d6f0ff',
-    retenir: 'Je me brosse les dents 2 fois par jour, matin et soir, pendant 2 minutes, avec un dentifrice au fluor. Après le brossage du soir, seulement de l’eau. Le dentiste : une fois par an.',
+    retenir: 'Je me brosse les dents 2 fois par jour, matin et soir, pendant 2 minutes, avec un dentifrice au fluor adapté à mon âge. Après le brossage du soir, seulement de l’eau. Le dentiste : une fois par an.',
     manches: [
       { t: 'ordre', txt: 'Comment une carie arrive-t-elle ? Remets l’histoire dans l’ordre.',
         cartes: [{ img: 'bonbon', mot: 'Je mange ou je bois du sucré' }, { img: 'microbe', mot: 'Les bactéries de ma bouche mangent ce sucre' }, { img: 'dent', mot: 'Elles fabriquent un acide qui attaque la dent' }, { img: 'carie', mot: 'Un trou se creuse : c’est une carie' }],
@@ -282,7 +282,7 @@
           { img: 'grosDentifrice', mot: 'Un gros boudin sur toute la brosse', aide: 'C’est beaucoup trop : on risque d’en avaler. La taille d’un petit pois suffit pour bien nettoyer.' },
           { img: 'petitPois', mot: 'La taille d’un petit pois', ok: 1 },
           { img: 'verre', mot: 'Aucun, l’eau suffit', aide: 'Le dentifrice contient du fluor, qui rend l’émail des dents plus solide. L’eau seule ne protège pas autant.' }
-        ], savoir: 'Un petit pois de dentifrice au fluor, sur une brosse souple.' },
+        ], savoir: 'Un petit pois de dentifrice au fluor, adapté à ton âge, sur une brosse souple.' },
       { t: 'tri', txt: 'Vrai ou faux ?', bacs: VRAI, n: 5, items: [
         { img: 'matinSoir', mot: 'On se brosse les dents 2 fois par jour, pendant 2 minutes.', bac: 'oui', aide: 'C’est vrai : le matin et le soir, 2 minutes à chaque fois.' },
         { img: ['brosse', 'soda'], mot: 'Après le brossage du soir, je peux boire un jus de fruits.', bac: 'non', aide: 'C’est faux : le sucre du jus resterait sur les dents toute la nuit. Après le brossage du soir, on ne boit que de l’eau.' },
@@ -331,7 +331,7 @@
         options: [
           { img: ['tablette', 'lit'], mot: 'Je finis ma partie sous la couette', aide: 'La lumière de l’écran et l’excitation du jeu retardent le sommeil. Demain, tu serais fatigué toute la journée.' },
           { img: 'livre', mot: 'J’éteins, et je finirai demain', ok: 1 },
-          { img: 'bonbon', mot: 'Je mange un bonbon pour me consoler', aide: 'Les dents sont brossées, et le sucre n’aide pas à dormir. La partie peut attendre demain.' }
+          { img: 'bonbon', mot: 'Je mange un bonbon pour me consoler', aide: 'Tes dents sont brossées : le sucre y resterait collé toute la nuit. Et la partie peut attendre demain.' }
         ], savoir: 'Le jeu sera encore là demain. Le sommeil perdu, lui, ne se rattrape pas facilement.' }
     ]
   });
@@ -440,7 +440,7 @@
   });
   M[7].push({
     id: 'bobos', titre: 'Les premiers gestes', ico: 'pansement', teinte: '#ffd9cf',
-    retenir: 'Petite plaie : je préviens un adulte, on lave à l’eau et au savon, puis un pansement. Nez qui saigne : assis, tête penchée en avant, je pince 10 minutes. Brûlure : tout de suite sous l’eau fraîche, au moins 10 minutes.',
+    retenir: 'Petite plaie : je préviens un adulte, on lave à l’eau et au savon, puis un pansement. Nez qui saigne : je me mouche doucement, puis, assis, la tête penchée en avant, je pince mon nez 10 minutes. Brûlure : tout de suite sous l’eau fraîche qui coule, pendant 10 à 15 minutes.',
     manches: [
       { t: 'ordre', txt: 'Ton genou est écorché. Remets les gestes dans l’ordre.',
         cartes: [{ img: 'prevenir', mot: 'Je préviens un adulte' }, { img: 'mainsMousse', mot: 'On se lave les mains' }, { img: 'rincer', mot: 'On nettoie la plaie à l’eau et au savon' }, { img: 'serviette', mot: 'On sèche en tamponnant doucement' }, { img: 'pansement', mot: 'On protège avec un pansement' }],
@@ -451,13 +451,13 @@
           { img: 'nezArriere', mot: 'La tête en arrière, pour que ça ne coule plus', aide: 'Surtout pas : le sang coulerait dans la gorge et pourrait donner mal au cœur. On penche la tête en avant.' },
           { img: 'nezAvant', mot: 'Assis, la tête penchée en avant, en pinçant le nez', ok: 1 },
           { img: 'lit', mot: 'Allongé sur le dos', aide: 'Allongé, le sang coule dans la gorge. On reste assis, la tête penchée en avant.' }
-        ], savoir: 'Assis, la tête en avant, on pince le nez 10 minutes sans relâcher, en respirant par la bouche. Si cela saigne encore, l’adulte demande un avis médical.' },
+        ], savoir: 'On se mouche doucement une fois, puis, assis, la tête penchée en avant, on pince le nez 10 minutes sans relâcher, en respirant par la bouche. Si cela saigne encore, l’adulte demande un avis médical.' },
       { t: 'choix', img: 'plat', txt: 'Tu as touché un plat chaud : ton doigt est rouge et il brûle. Quel est le premier geste ?',
         options: [
           { img: 'glacon', mot: 'Je pose un glaçon dessus', aide: 'La glace est trop froide : elle peut abîmer encore plus la peau. Il faut de l’eau fraîche, pas glacée.' },
           { img: 'beurre', mot: 'Je mets du beurre ou du dentifrice', aide: 'Ni beurre, ni dentifrice : cela garde la chaleur et peut salir la brûlure. Il faut de l’eau fraîche.' },
           { img: 'eauFraiche', mot: 'Je mets mon doigt sous l’eau fraîche qui coule', ok: 1 }
-        ], savoir: 'Brûlure : tout de suite sous l’eau fraîche qui coule doucement, au moins 10 minutes, et on prévient un adulte.' },
+        ], savoir: 'Brûlure : tout de suite sous l’eau fraîche qui coule doucement, pendant 10 à 15 minutes, et on prévient un adulte. Ni glace, ni beurre, ni dentifrice.' },
       { t: 'tri', txt: 'Vrai ou faux ?', bacs: VRAI, n: 5, items: [
         { img: 'eauFraiche', mot: 'On refroidit une brûlure sous l’eau fraîche pendant au moins 10 minutes.', bac: 'oui', aide: 'C’est vrai : il faut du temps pour arrêter la chaleur qui continue de brûler sous la peau.' },
         { img: 'plat', mot: 'Si une cloque apparaît sur une brûlure, il faut la percer.', bac: 'non', aide: 'C’est faux : la cloque protège la peau qui se répare. On n’y touche pas et on la montre à un adulte.' },
@@ -505,7 +505,7 @@
       { t: 'appel', numero: '18', img: 'pompiers', txt: 'Tes parents te tendent le téléphone : « Compose le numéro des pompiers ! »',
         aide: 'Les pompiers, c’est le 18.', savoir: 'Le 18 : les pompiers, pour un incendie, un accident, une personne en danger.' },
       { t: 'appel', numero: '112', img: 'europe', txt: 'En vacances en Espagne, un passant fait un malaise et aucun adulte ne connaît le numéro local. Lequel marche partout en Europe ?',
-        aide: 'Le numéro d’urgence européen a trois chiffres : 1, 1, 2.', savoir: 'Le 112 marche dans toute l’Europe, depuis n’importe quel téléphone.' },
+        aide: 'Le numéro d’urgence européen a trois chiffres : 1, 1, 2.', savoir: 'Le 112 marche dans toute l’Europe, depuis n’importe quel téléphone. Il existe aussi le 114, par SMS, pour les personnes sourdes ou qui entendent mal.' },
       { t: 'choix', img: 'telephone', txt: 'Quelle situation mérite d’appeler les secours ?',
         options: [
           { img: 'doudou', mot: 'J’ai perdu mon doudou préféré', aide: 'C’est triste, mais ce n’est pas une urgence : personne n’est en danger. On demande de l’aide à un adulte.' },
@@ -515,6 +515,18 @@
     ]
   });
 
-  var api = { M: M, ALIMENTS: ALIMENTS, CASES: CASES, NOMS_FAM: NOMS_FAM };
+  // La typographie française, posée une fois pour toutes sur tous les textes : une espace insécable avant ? ! : ; et »,
+  // après «, et entre un nombre et son unité (« 10 h », « 2 minutes »), pour qu'aucun signe ne se retrouve seul en début de ligne.
+  function typo(s) {
+    return String(s).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (h|heures?|minutes?|min|secondes?|ans|mois|fois|morceaux|grammes|mètres)(?![a-zà-ÿ])/g, '$1\u00a0$2');
+  }
+  (function partout(o) {
+    Object.keys(o).forEach(function (k) {
+      if (typeof o[k] === 'string') { if (/^(txt|dire|savoir|aide|mot|titre|retenir|gros)$/.test(k)) o[k] = typo(o[k]); } else if (o[k] && typeof o[k] === 'object') partout(o[k]);
+    });
+  })({ M: M, A: ALIMENTS, C: CASES, N: NOMS_FAM, B: [BON, VRAI, JOURS, FAMILLES] });
+  Object.keys(NOMS_FAM).forEach(function (k) { NOMS_FAM[k] = typo(NOMS_FAM[k]); });
+
+  var api = { M: M, ALIMENTS: ALIMENTS, CASES: CASES, NOMS_FAM: NOMS_FAM, typo: typo };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.Missions = api;
 })(this);
