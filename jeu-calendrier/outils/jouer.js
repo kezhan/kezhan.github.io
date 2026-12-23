@@ -356,7 +356,7 @@ const EPREUVES = {
         let alea = 12345; const hasard = () => (alea = (alea * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
         const enAttente = () => page.evaluate(() => { const e = window.RondeDuTemps.etat; return document.querySelector('#plateau').classList.contains('attente') || performance.now() < e.arme; });
         // on note, pour chaque clic reçu par la page, si le délai courait encore à cet instant (sur une machine chargée, le clic peut arriver bien après le toucher)
-        await page.evaluate(() => { window.__clics = []; document.addEventListener('click', () => { const e = window.RondeDuTemps.etat; window.__clics.push(document.querySelector('#plateau').classList.contains('attente') || performance.now() < e.arme); }, true); });
+        await page.evaluate(() => { window.__clics = []; document.addEventListener('click', () => { const e = window.RondeDuTemps.etat; window.__clics.push(performance.now() < e.arme); }, true); });   // la même horloge que le jeu
         let avant = 0;
         for (let essai = 0; essai < 4 && !avant; essai++) {
         if (essai) await page.evaluate(a => window.RondeDuTemps.aller(a[0], a[1]), [age, i]);   // machine chargée : on redemande la question

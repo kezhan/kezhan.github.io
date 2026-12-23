@@ -428,7 +428,7 @@ function armer() {
   etat.arme = performance.now() + d; $('#plateau').classList.add('attente');
   clearTimeout(minuterieArme); minuterieArme = setTimeout(function () { $('#plateau').classList.remove('attente'); }, d);
 }
-function pret() { if (performance.now() >= etat.arme) return true; armer(); return false; }
+function pret() { if (performance.now() >= etat.arme) { $('#plateau').classList.remove('attente'); return true; } armer(); return false; }
 function chanter() {
   son.chanson(7);
   if (CALME.matches) return;
