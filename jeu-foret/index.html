@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#2f4a36">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Caveat:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Caveat:wght@700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-saison="printemps" data-ecran="accueil">
@@ -86,7 +86,7 @@
 <!-- Fin d’enquête et carnet : la même double page -->
 <div class="voile" id="fin" hidden><div class="rayons-fete" aria-hidden="true"></div><div class="fin-dedans" id="fin-dedans" role="dialog" aria-modal="true" aria-label="Enquête résolue"></div></div>
 <div class="voile" id="carnet" hidden><div class="carnet-dedans" id="carnet-dedans" role="dialog" aria-modal="true" aria-label="Carnet de naturaliste"></div></div>
-<canvas id="fete" aria-hidden="true"></canvas>
+<canvas id="fete" aria-hidden="true" hidden></canvas>
 
 <script src="../cartes/paquet.js"></script>
 <script src="dessins.js"></script>

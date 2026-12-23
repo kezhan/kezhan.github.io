@@ -68,12 +68,12 @@
   const Meteo = (() => {
     const c = $('#meteo'), x = c.getContext('2d'); let L = 0, H = 0, grains = [], genre = '', marche = 0;
     const TEINTES = { printemps: ['#ffd1e3', '#fff', '#ffe9f1'], ete: ['#fff3a8', '#ffe27a', '#fff'], automne: ['#e8843a', '#d55a2e', '#f2b53c', '#b9632a'], hiver: ['#fff', '#eef5ff'] };
-    const taille = () => { const d = Math.min(window.devicePixelRatio || 1, 2); L = innerWidth; H = innerHeight; c.width = L * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); };
+    const taille = () => { const d = 1; L = innerWidth;   /* des grains flous : inutile de peindre quatre fois plus de points sur un écran fin */ H = innerHeight; c.width = L * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); };
     const nouveau = haut => { const t = TEINTES[genre]; return { x: Math.random() * L, y: haut ? -20 : Math.random() * H, r: 3 + Math.random() * 5, v: .25 + Math.random() * .6, p: Math.random() * 6.28, c: t[Math.floor(Math.random() * t.length)] }; };
     const semer = () => { const n = Math.round(Math.min(70, L * H / 22000) * (genre === 'hiver' ? 1.5 : genre === 'ete' ? .7 : 1)); grains = []; for (let i = 0; i < n; i++) grains.push(nouveau(false)); };
     function image(t) {
       marche = 0; x.clearRect(0, 0, L, H);
-      if (calme.matches || document.hidden || !genre) return;
+      if (calme.matches || document.hidden || !genre || !$('#fin').hidden || !$('#carnet').hidden) return;   // rien ne tombe sous le carnet : on ne peint pas ce qu'on ne voit pas
       for (const g of grains) {
         const b = Math.sin(t / 900 + g.p);
         if (genre === 'ete') { g.y -= g.v * .35; g.x += b * .3; if (g.y < -10) { g.y = H + 10; g.x = Math.random() * L; } x.globalAlpha = .35 + .35 * Math.sin(t / 500 + g.p * 3); x.fillStyle = g.c; x.beginPath(); x.arc(g.x, g.y, g.r * .45, 0, 6.28); x.fill(); continue; }
@@ -91,30 +91,46 @@
     addEventListener('resize', () => { taille(); semer(); });
     document.addEventListener('visibilitychange', lancer); calme.addEventListener && calme.addEventListener('change', lancer);
     taille();
-    return { changer(s) { genre = s; semer(); lancer(); } };
+    return { changer(s) { genre = s; semer(); lancer(); }, reprendre: lancer };
+  })();
+
+  /* ---------- Le vent : nuages qui glissent, feuillages qui se balancent, à petits pas pour ne pas repeindre le décor à chaque image ---------- */
+  const Vent = (() => {
+    let nuages = null, feuilles = null;
+    const pas = () => {
+      if (calme.matches || document.hidden || !$('#fin').hidden || !$('#carnet').hidden) return;
+      nuages = nuages || $$('#decor .nuage'); feuilles = feuilles || $$('#decor .feuillage');
+      const t = performance.now() / 1000, hiver = document.body.dataset.saison === 'hiver';
+      nuages.forEach((n, i) => { n.style.transform = 'translateX(' + (15 + 75 * Math.sin(t / (22 + i * 8) + i * 2)).toFixed(1) + 'px)'; });
+      if (!hiver) feuilles.forEach((f, i) => { f.style.transform = 'rotate(' + (.1 + 1.5 * Math.sin(t / (i % 2 ? 2.9 : 2.2) + i)).toFixed(2) + 'deg)'; });
+    };
+    return { lancer() { pas(); setInterval(pas, 400); } };
   })();
 
   /* ---------- La fête de fin d'enquête : une pluie de feuilles, de pétales ou de flocons ---------- */
   const Fete = (() => {
-    const c = $('#fete'), x = c.getContext('2d'); let bouts = [], marche = 0, L = 0, H = 0;
+    const c = $('#fete'), x = c.getContext('2d'); let bouts = [], marche = 0, L = 0, H = 0, avant = 0;
     const TEINTES = { printemps: ['#ff9ec4', '#ffd447', '#8fd07a', '#fff', '#7cc8f2'], ete: ['#ffd447', '#ff7b54', '#5fae45', '#fff', '#4fb6e8'], automne: ['#e8843a', '#d55a2e', '#f2b53c', '#8a5a36', '#fff1c9'], hiver: ['#fff', '#bfe6ff', '#f2c14e', '#e8f0ff', '#ff9ec4'] };
-    function image() {
-      marche = 0; x.clearRect(0, 0, L, H); if (!bouts.length) return;
+    function image(t) {
+      // k : combien de soixantièmes de seconde ont passé. La fête dure le même temps sur une tablette lente (elle y passait au ralenti, quatre fois plus longtemps).
+      const k = avant ? Math.min(4, (t - avant) / 16.67) : 1; avant = t;
+      marche = 0; x.clearRect(0, 0, L, H);
       bouts = bouts.filter(b => b.y < H + 40 && b.vie > 0);
+      if (!bouts.length) { c.hidden = true; avant = 0; return; }   // une toile vide par-dessus tout l'écran coûte cher à chaque image : on la range
       for (const b of bouts) {
-        b.vy += .16; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.a += b.va; b.vie--;
+        b.vy += .16 * k; b.vx *= Math.pow(.99, k); b.x += b.vx * k; b.y += b.vy * k; b.a += b.va * k; b.vie -= k;
         x.save(); x.translate(b.x, b.y); x.rotate(b.a); x.globalAlpha = Math.min(1, b.vie / 30); x.fillStyle = b.c; x.beginPath();
         if (b.f) { x.moveTo(-b.r, 0); x.quadraticCurveTo(0, -b.r, b.r, 0); x.quadraticCurveTo(0, b.r * .8, -b.r, 0); } else x.arc(0, 0, b.r * .5, 0, 6.28);
         x.fill(); x.restore();
       }
       marche = requestAnimationFrame(image);
     }
-    return { vider() { bouts = []; }, lancer(n) {
+    return { vider() { bouts = []; c.hidden = true; avant = 0; }, lancer(n) {
       if (calme.matches) return;
-      const d = Math.min(window.devicePixelRatio || 1, 2); L = innerWidth; H = innerHeight; c.width = L * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+      const d = 1; L = innerWidth; H = innerHeight;   /* des confettis qui volent : la finesse de l'écran ne se voit pas, mais se paie */ if (c.width !== Math.round(L * d) || c.height !== Math.round(H * d)) { c.width = Math.round(L * d); c.height = Math.round(H * d); } x.setTransform(d, 0, 0, d, 0, 0);
       const t = TEINTES[saisonIci] || TEINTES.ete;
       for (let i = 0; i < (n || 90); i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = 6 + Math.random() * 11; bouts.push({ x: L / 2 + (Math.random() - .5) * L * .3, y: H * .55, vx: Math.cos(a) * v * 1.4, vy: Math.sin(a) * v, a: Math.random() * 6, va: (Math.random() - .5) * .3, r: 6 + Math.random() * 9, c: t[i % t.length], f: i % 4 !== 0, vie: 150 + Math.random() * 60 }); }
-      if (!marche) marche = requestAnimationFrame(image);
+      c.hidden = false; if (!marche) marche = requestAnimationFrame(image);
     } };
   })();
 
@@ -491,7 +507,7 @@
     const fc = $('#fin-carte'); if (fc) fc.onclick = () => { sons.clic(); fermerFin(); carte(); };
     plusTard(() => $('#fin-suite').focus(), 900);
   }
-  const fermerFin = () => { toutArreter(); Fete.vider(); $('#fin').hidden = true; };
+  const fermerFin = () => { toutArreter(); Fete.vider(); $('#fin').hidden = true; Meteo.reprendre(); };
 
   function finDeSaison(id) {
     toutArreter();
@@ -514,7 +530,7 @@
       d.innerHTML = '<div class="carnet-couverture arrive"><header><h2>Carnet de naturaliste</h2><p>' + ok.length + ' sur ' + liste.length + (ok.length > 1 ? ' animaux trouvés' : ' animal trouvé') + '</p><button class="fermer" id="fermer-carnet" aria-label="Fermer le carnet">' +
         '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button></header><div class="vignettes">' +
         liste.map((a, i) => { const v = ok.indexOf(a) >= 0; return '<button class="vignette-carnet' + (v ? ' trouvee' : '') + '" style="--i:' + i + '" data-a="' + a + '"' + (v ? '' : ' disabled') + ' aria-label="' + (v ? A[a].nom : 'Animal pas encore trouvé') + '"><span class="scotch"></span>' + D.animal(a) + '<b>' + (v ? A[a].nom : '?') + '</b></button>'; }).join('') + '</div></div>';
-      $('#fermer-carnet').onclick = () => { sons.clic(); taire(); c.hidden = true; };
+      $('#fermer-carnet').onclick = () => { sons.clic(); taire(); c.hidden = true; Meteo.reprendre(); };
       $$('.vignette-carnet.trouvee', d).forEach(b => { b.onclick = () => { sons.pose(); fiche(b.dataset.a); }; });
     };
     const fiche = a => {
@@ -529,7 +545,7 @@
   /* ---------- Démarrage ---------- */
   function majSon() { const b = $('#btn-son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
   function demarrer() {
-    planter();
+    planter(); Vent.lancer();
     const mois = new Date().getMonth();
     mettreSaison(mois < 2 || mois === 11 ? 'hiver' : mois < 5 ? 'printemps' : mois < 8 ? 'ete' : 'automne');
     accueil(); majSon();
@@ -538,7 +554,7 @@
     $('#btn-carnet').onclick = ouvrirCarnet;
     $('#btn-son').onclick = () => { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else { audio(); sons.clic(); } };
     $('#redire').onclick = () => { audio(); dire($('#consigne').dataset.texte); };
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#carnet').hidden) { taire(); $('#carnet').hidden = true; } } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#carnet').hidden) { taire(); $('#carnet').hidden = true; Meteo.reprendre(); } } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) taire(); });
     addEventListener('pagehide', taire);
   }
