@@ -443,7 +443,7 @@
     var justes = etapes.length - ratees, etoiles = justes >= etapes.length * (rythme ? 0.85 : 0.95) ? 3 : justes >= etapes.length * (rythme ? 0.6 : 0.7) ? 2 : 1;   // en rythme, deux étoiles pour gagner
     if (rythme) illuminer(etoiles);
     else bravo.innerHTML = '<p class="etoiles" aria-label="' + etoiles + ' sur 3">' + '<i>★</i>'.repeat(etoiles) + '<i class="vide">★</i>'.repeat(3 - etoiles) + '</p><b>Bravo !</b><p>' +
-      (ratees ? justes + ' notes sur ' + etapes.length + ' du premier coup.' : 'Toutes les notes du premier coup.') + '</p>' + (etoiles >= 2 ? paquet() : '');
+      (ratees ? justes + (justes > 1 ? ' notes' : ' note') + ' sur ' + etapes.length + ' du premier coup.' : 'Toutes les notes du premier coup.') + '</p>' + (etoiles >= 2 ? paquet() : '');
     bravo.hidden = false;
   }
 
