@@ -607,7 +607,7 @@ function rendreBulle() {
     elBulle.innerHTML = c.lignes.map(l => `<div class="ligne"><div class="icones" style="--k:${Math.min(l.n, 5)}">${ico(l.id).repeat(l.n)}</div><b class="chiffre">${l.n}</b></div>`).join('');
     elBulle.setAttribute('aria-label', 'Commande : ' + c.lignes.map(l => `${l.n} ${(l.n > 1 ? NOMS : NOM)[l.id]}`).join(' et '));
   } else {
-    elBulle.innerHTML = '<div class="unites">' + c.unites.map((id, i) => `<div class="unite c${i}" data-prix="${PRIX[id]}">${ico(id)}<span class="prix">${PRIX[id]} €</span></div>`).join('') + '</div>';
+    elBulle.innerHTML = '<div class="unites">' + c.unites.map((id, i) => `<div class="unite c${i}" data-prix="${PRIX[id]}">${ico(id)}<span class="prix">${PRIX[id]}\u00a0€</span></div>`).join('') + '</div>';
     elBulle.setAttribute('aria-label', 'Commande : ' + c.unites.map(id => `${NOM[id]} à ${PRIX[id]} euro${PRIX[id] > 1 ? 's' : ''}`).join(', '));
   }
   elBulle.classList.toggle('aide', etat.age === 7 && etat.etape === 'total' && etat.aide > 0);
@@ -654,10 +654,10 @@ function rendreAtelier(nouveau = -1, classe = 'neuf', anime = false) {
     elValider.classList.toggle('pret', (etat.aide > 0 || etat.tour === 0) && bonPanier());
   } else {
     const e = etat.etape, r = c.P - c.total, s = somme(etat.rendu);
-    let h = `<p class="consigne">${e === 'total' ? 'Combien ça coûte en tout ?' : 'Rends la monnaie !'}</p><div class="haut"><div class="ecran"><small>TOTAL</small><output id="affiche">${e === 'total' ? (etat.saisie || (etat.aide >= 3 ? `<i class="souffle">${c.total}</i>` : '<i class="q">?</i>')) : c.total}</output><span>€</span></div>${grille(anime)}</div>`;
+    let h = `<p class="consigne">${e === 'total' ? 'Combien ça coûte en tout\u00a0?' : 'Rends la monnaie\u00a0!'}</p><div class="haut"><div class="ecran"><small>TOTAL</small><output id="affiche">${e === 'total' ? (etat.saisie || (etat.aide >= 3 ? `<i class="souffle">${c.total}</i>` : '<i class="q">?</i>')) : c.total}</output><span>€</span></div>${grille(anime)}</div>`;
     if (e === 'monnaie') {
       h += `<div class="bas"><div class="plateau"><small>Le client donne</small><div class="sous" id="paye" data-paye="${c.P}">${c.paye.map((v, i) => `<span class="sou ${anime === 'paye' ? 'neuf' : ''}" style="animation-delay:${.35 + i * .15}s">${sou(v)}</span>`).join('')}</div></div>`
-        + `<div class="plateau rendre" data-cible><small>Tu rends${etat.aide ? `<b class="${s === r ? 'bon' : s > r ? 'trop' : ''}">${s} €</b>` : ''}</small><div class="sous" id="rendu">${etat.rendu.map((v, i) => `<button class="sou ${i === nouveau ? classe : ''}" data-ret="${i}" data-v="${v}" aria-label="Reprendre ${v} euro${v > 1 ? 's' : ''}">${sou(v)}</button>`).join('')}</div>`
+        + `<div class="plateau rendre" data-cible><small>Tu rends${etat.aide ? `<b class="${s === r ? 'bon' : s > r ? 'trop' : ''}">${s}\u00a0€</b>` : ''}</small><div class="sous" id="rendu">${etat.rendu.map((v, i) => `<button class="sou ${i === nouveau ? classe : ''}" data-ret="${i}" data-v="${v}" aria-label="Reprendre ${v} euro${v > 1 ? 's' : ''}">${sou(v)}</button>`).join('')}</div>`
         + (etat.aide >= 2 ? `<div class="idee"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.700V17h8v-2.300A7 7 0 0 0 12 2zM9 19h6v2H9z" fill="#f0a52c"/></svg>${decoupe(r).map(v => `<span class="sou">${sou(v)}</span>`).join('')}</div>` : '') + '</div></div>';
     }
     elAtelier.innerHTML = h;
@@ -792,8 +792,8 @@ function fin() {
   const { age, n, premier } = etat, etoiles = premier === n ? 3 : premier >= n - 2 ? 2 : 1;
   garde.parties[age]++; garde.etoiles[age] = Math.max(garde.etoiles[age], etoiles); sauver();
   $('#etoilesFin').innerHTML = etoiles3(etoiles); $('#etoilesFin').setAttribute('aria-label', `${etoiles} étoile${etoiles > 1 ? 's' : ''} sur 3`);
-  $('#bilan').textContent = premier === n ? `${n} clients servis, tous du premier coup : ton chalet est le plus beau du marché !`
-    : `${n} clients servis, dont ${premier} du premier coup !`;
+  $('#bilan').textContent = premier === n ? `${n} clients servis, tous du premier coup\u00a0: ton chalet est le plus beau du marché\u00a0!`
+    : `${n} clients servis, dont ${premier} du premier coup\u00a0!`;
   /* un paquet de Cartes des sciences par âge et par jour : la raison est unique, rejouer dix fois de suite n'en donne qu'un */
   let adresse = '';
   try { const j = new Date(), jour = [j.getFullYear(), j.getMonth() + 1, j.getDate()].map(x => String(x).padStart(2, '0')).join('-');
