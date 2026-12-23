@@ -131,7 +131,9 @@ window.ILE_DES_JEUX = {
   ],
 
   /* Les lieux modélisés sur l'île (modeles/ile.glb, objets « lieu_<nom> ») et leur nom affiché.
-   * Un lieu sans jeu reste un simple décor : « moulin » est libre pour un prochain jeu. */
+   * Un lieu sans jeu reste un simple décor : « moulin » est libre pour un prochain jeu.
+   * L'île garde aussi douze emplacements libres (un terre-plein et un panneau à la couleur du quartier) :
+   * pour y bâtir un nouveau lieu, voir LIBRES dans outils/lieux.py. */
   lieux: {
     horloge: "La tour de l'horloge", marche: 'Le marché', patisserie: 'La pâtisserie', gare: 'La gare',
     traineau: 'Le chalet du traîneau', flocons: 'La fabrique de flocons', circuits: "L'atelier électrique",
@@ -139,6 +141,10 @@ window.ILE_DES_JEUX = {
     musee: 'Le musée', dinos: 'Le dinosaure', corps: 'La maison du corps', couleurs: "L'atelier des couleurs",
     foret: 'La cabane de la forêt', observatoire: "L'observatoire", ecole: "L'école-château",
     poste: 'La poste des lettres', port: 'Le port', kiosque: 'Le kiosque à musique', piano: 'Le piano géant',
-    ballon: 'La montgolfière', avent: 'Le grand sapin', moulin: 'Le moulin'
+    ballon: 'La montgolfière', avent: 'Le grand sapin', moulin: 'Le moulin',
+    echecs: "L'échiquier géant", robot: 'La piste du robot', engrenages: 'Les grands engrenages', formes: 'Le tangram géant',
+    potager: 'Le potager', meteo: 'La station météo', volcan: 'Le volcan', lumiere: "Le théâtre d'ombres",
+    gardiens: 'La cabane des gardiens', anglais: 'Le bus anglais', chinois: 'La pagode du panda',
+    ecriture: "L'ardoise géante", histoire: 'La machine du temps', emotions: 'Le jardin des émotions', safari: 'La savane'
   }
 };

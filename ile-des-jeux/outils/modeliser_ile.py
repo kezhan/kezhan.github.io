@@ -25,26 +25,23 @@ import bmesh
 from mathutils import noise
 
 from formes import Forme, lin, materiau, repere
-from lieux import (BLANC, BLEU, BOIS, BOIS_F, GRIS, JAUNE, LIEUX, NOIR, ORANGE, PIERRE, ROSE, ROUGE, VERT, VIOLET,
-                   place)
+from lieux import (BLANC, BLEU, BOIS, BOIS_F, GRIS, JAUNE, LIBRES, LIEUX, NOIR, ORANGE, PIERRE, QUARTIERS, RIVAGE, ROSE,
+                   ROUGE, SOLS, VERT, VIOLET, place, rivage)
 
 random.seed(2026)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 RAIL, RAIL_Z = 17.0, 2.12
-ILOT = place(350, 58)
+ILOT = next(place(a, r) for n, a, r, _, _ in LIEUX if n == 'phare')
+PONT = place(350, rivage(radians(350)) - 2.4)             # l'entrée du pont, côté île
 MARE = place(145, 21.6)
 PRES = [place(290, 22.3), place(27, 21)]
-CENTRES = [(n, place(a, r), rad) for n, a, r, rad, _ in LIEUX]
+CENTRES = [(n, place(a, r), rad) for n, a, r, rad, _ in LIEUX] + [('libre', place(a, r), rad) for a, r, rad, _ in LIBRES]
 
 
 def lisse(t):
     t = max(0.0, min(1.0, t))
     return t * t * (3 - 2 * t)
-
-
-def rivage(a):
-    return 40 + 3 * sin(3 * a + 1) + 2 * sin(5 * a + 2.3)
 
 
 def brut(x, y):
@@ -104,23 +101,24 @@ def teinte(x, y, h):
         c = melange(c, melange(ROCHE, ROCHE2, 0.5 + 1.2 * n), lisse((h - 5.0 + n) / 2.5))
         c = melange(c, NEIGE, lisse((h - 11.9 + 2.4 * n) / 0.5))     # la neige : une limite nette, en dents de scie
     for nom, (cx, cy), rad in CENTRES:
-        if rad and nom not in ('observatoire', 'foret', 'dinos'):
+        pave = SOLS.get(nom, PAVE)
+        if rad and pave is PAVE:
             c = melange(c, PAVE, 0.85 * (1 - lisse((hypot(x - cx, y - cy) - rad + 1.2) / 1.4)))
-        elif nom == 'dinos':
-            c = melange(c, SABLE, 1 - lisse((hypot(x - cx, y - cy) - rad + 0.6) / 1.4))
+        elif rad and pave:
+            c = melange(c, lin(pave), 1 - lisse((hypot(x - cx, y - cy) - rad + 0.6) / 1.4))
     c = melange(c, BALLAST, 1 - lisse((abs(r - RAIL) - 0.7) / 0.7))
     return c
 
 
 def terrain():
-    pas, n = 0.9, 80
+    pas, n = 1.12, 76
     bm = bmesh.new()
     col = bm.loops.layers.float_color.new('Col')
     pts = {}
     for i in range(-n, n + 1):
         for j in range(-n, n + 1):
-            x = i * pas + random.uniform(-0.28, 0.28)
-            y = j * pas + random.uniform(-0.28, 0.28)
+            x = i * pas + random.uniform(-0.32, 0.32)
+            y = j * pas + random.uniform(-0.32, 0.32)
             pts[i, j] = (x, y, sol(x, y))
     verts, couleurs = {}, {}
     for i in range(-n, n):
@@ -153,8 +151,14 @@ def libre(x, y, marge=1.5):
     for nom, (cx, cy), rad in CENTRES:
         if hypot(x - cx, y - cy) < (rad or 2.5) + marge:
             return False
-    xp, yp = place(350, 41)                               # l'entrée du pont
-    return hypot(x - xp, y - yp) > 3.5
+    return hypot(x - PONT[0], y - PONT[1]) > 3.5
+
+
+def devant(x, y, marge):
+    """Vrai si un arbre planté ici cacherait un lieu à qui regarde depuis la mer."""
+    r = hypot(x, y)
+    return any(rad and nom != 'libre' and r > hypot(cx, cy) and hypot(x - cx, y - cy) < rad + marge
+               for nom, (cx, cy), rad in CENTRES)
 
 
 def y_haut(pts):
@@ -168,31 +172,31 @@ def y_haut(pts):
 def semer():
     pins, feuillus, palmiers = [], [], []
     essais = 0
-    while len(pins) + len(feuillus) < 330 and essais < 40000:
+    while len(pins) + len(feuillus) < 400 and essais < 60000:
         essais += 1
-        a, r = random.uniform(0, 2 * pi), 40 * math.sqrt(random.random())
+        a, r = random.uniform(0, 2 * pi), (RIVAGE[0] + 2) * math.sqrt(random.random())
         x, y = r * cos(a), r * sin(a)
         d = rivage(a) - r
-        if d < 5.5 or not libre(x, y):
+        if d < 5.5 or not libre(x, y) or devant(x, y, 3.0):
             continue
         h = sol(x, y)
         foret = hypot(x - place(78, 22.5)[0], y - place(78, 22.5)[1]) < 11
         if r < 13.5:
             if h > 10.2 or random.random() > 0.55:
                 continue
-        elif not foret and random.random() > 0.2:
+        elif not foret and random.random() > 0.34:
             continue
         if any(hypot(x - p[0], y - p[1]) < 1.5 for p in pins + feuillus):
             continue
         t = (x, y, h, random.uniform(0.8, 1.35), random.uniform(0, 6.28))
         (pins if (r < 13.5 or (foret and random.random() < 0.5) or random.random() < 0.3) else feuillus).append(t)
     essais = 0
-    while len(palmiers) < 34 and essais < 20000:
+    while len(palmiers) < 46 and essais < 20000:
         essais += 1
         a = random.uniform(0, 2 * pi)
         r = rivage(a) - random.uniform(2.2, 4.2)
         x, y = r * cos(a), r * sin(a)
-        if libre(x, y, 1.0) and not any(hypot(x - p[0], y - p[1]) < 2.4 for p in palmiers):
+        if libre(x, y, 1.0) and not devant(x, y, 5.5) and not any(hypot(x - p[0], y - p[1]) < 2.4 for p in palmiers):
             palmiers.append((x, y, sol(x, y), random.uniform(0.85, 1.25), random.uniform(0, 6.28)))
     for k in range(5):                                    # quelques palmiers sur l'îlot
         a = 0.6 + k * 1.2
@@ -212,7 +216,7 @@ def decor(plan):
                 f.boite('#6B6F7A', r * cos(a), r * sin(a), RAIL_Z + 0.08, 0.1, r * 2 * pi / 60 * 1.02, 0.1, rz=a)
     lampes = []
     for nom, a, r, rad, _ in LIEUX:                       # un réverbère par lieu
-        if nom in ('pont', 'observatoire', 'cubes'):
+        if nom in ('pont', 'observatoire', 'cubes', 'volcan'):
             continue
         cx, cy = place(a, r)
         rz = radians(a) + pi / 2
@@ -246,16 +250,35 @@ def decor(plan):
             f.boite(BOIS, x, y, z + 0.5, 0.08, 1.9, 0.1, rz=a)
     fleurs = [ROUGE, JAUNE, ROSE, BLANC, ORANGE, VIOLET]
     n = 0
-    while n < 170:                                        # fleurs et cailloux
-        a, r = random.uniform(0, 2 * pi), random.uniform(14, 38)
+    for (a, r, rad, quartier) in LIBRES:                  # emplacements libres : un panneau à la couleur du quartier, deux piquets
+        cx, cy = place(a, r)
+        rz = radians(a) + pi / 2
+        z = sol(cx, cy)
+
+        def pos(lx, ly):
+            return cx + lx * cos(rz) - ly * sin(rz), cy + lx * sin(rz) + ly * cos(rz)
+
+        x, y = pos(0, 0.6)
+        f.boite(BOIS_F, x, y, z, 0.14, 0.14, 1.7, rz=rz)
+        x, y = pos(0, 0.52)
+        f.boite(QUARTIERS[quartier], x, y, z + 1.0, 1.5, 0.1, 0.9, rz=rz)
+        x, y = pos(0, 0.45)
+        f.boite(BLANC, x, y, z + 1.14, 1.2, 0.06, 0.62, rz=rz)
+        for sx in (-1, 1):
+            x, y = pos(sx * rad * 0.62, -rad * 0.62)
+            f.boite(BOIS, x, y, z, 0.14, 0.14, 0.7, rz=rz)
+            f.boite(QUARTIERS[quartier], x, y, z + 0.7, 0.2, 0.2, 0.12, rz=rz)
+    plan['libres'] = y_haut([place(a, r) + (sol(*place(a, r)), rad) for a, r, rad, _ in LIBRES])
+    while n < 200:                                        # fleurs et cailloux
+        a, r = random.uniform(0, 2 * pi), random.uniform(14, RIVAGE[0] - 2)
         x, y = r * cos(a), r * sin(a)
-        if rivage(a) - r < 5 or abs(r - RAIL) < 1.4 or not libre(x, y, 0.3) and n % 3:
+        if rivage(a) - r < 5 or abs(r - RAIL) < 1.4 or not libre(x, y, 0.3):
             continue
         z = sol(x, y)
         if n % 9 == 0:
             f.sphere(PIERRE, x, y, z + 0.1, random.uniform(0.3, 0.7), sub=0, ez=0.7)
         else:
-            f.cyl(fleurs[n % 6], x, y, z + 0.05, 0.16, 0.14, n=5, r2=0.05)
+            f.cyl(fleurs[n % 6], x, y, z + 0.05, 0.16, 0.14, n=4, r2=0.05)
         n += 1
     for k in range(26):                                   # rochers sur le rivage
         a = random.uniform(0, 2 * pi)
@@ -378,7 +401,11 @@ def modeles():
 
 
 def construire():
-    plan = {'rail': [RAIL, RAIL_Z]}
+    for i, (n1, (x1, y1), r1) in enumerate(CENTRES):      # garde-fou : deux terre-pleins ne se touchent pas
+        for n2, (x2, y2), r2 in CENTRES[i + 1:]:
+            if r1 and r2 and hypot(x1 - x2, y1 - y2) < r1 + r2 + 0.9 and 'phare' not in (n1, n2):
+                print('ATTENTION : %s et %s sont trop près (%.1f pour %.1f)' % (n1, n2, hypot(x1 - x2, y1 - y2), r1 + r2 + 0.9))
+    plan = {'rail': [RAIL, RAIL_Z], 'rivage': list(RIVAGE), 'ilot': [round(ILOT[0], 2), round(-ILOT[1], 2), 6.5]}
     terrain()
     for nom, a, r, rad, modele in LIEUX:
         f = Forme()
@@ -386,11 +413,11 @@ def construire():
         x, y = place(a, r)
         z = 0.0 if nom == 'pont' else sol(x, y)
         lieu = f.objet('lieu_' + nom, (x, y, z), 0.0 if nom == 'observatoire' else radians(a) + pi / 2)
-        for nom_p, forme_p, pos in pieces:
+        for nom_p, forme_p, pos, *props in pieces:
             if forme_p is None:
-                repere(nom_p, pos, lieu)
+                repere(nom_p, pos, lieu, props=props and props[0])
             else:
-                forme_p.objet(nom_p, pos, parent=lieu)
+                forme_p.objet(nom_p, pos, parent=lieu, props=props and props[0])
     decor(plan)
     pins, feuillus, palmiers = semer()
     plan['pins'], plan['feuillus'], plan['palmiers'] = y_haut(pins), y_haut(feuillus), y_haut(palmiers)

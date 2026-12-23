@@ -369,6 +369,56 @@ async function amener(p, nom, l, h) {
   ok(!(await p.locator('#toile').isVisible()) && !(await p.locator('#chargement').isVisible()) && await p.locator('#liste-jeux a.jeu').count() === nJeux, 'modèle ile.glb introuvable : la page devient la liste (' + await p.locator('#liste-jeux a.jeu').count() + ' liens)');
   await p.context().close();
 
+  // ================= au doigt, tablette debout : la fiche apparaît sous le doigt =================
+  titre('doigt, 820 x 1180 : un lieu touché là où « Jouer » va apparaître');
+  p = await ouvrirPage(b, { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+  await p.goto(URL); await pret(p);
+  await p.evaluate(() => ileDesJeux.choisir('horloge')); await p.waitForTimeout(200);
+  const rj = await p.evaluate(() => { const r = document.querySelector('#etiquette .jouer').getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom }; });
+  await p.evaluate(() => document.getElementById('retour').click()); await p.waitForTimeout(200);
+  let dessous = null;
+  for (let n = 0; n < 40 && !dessous; n++) {
+    dessous = (await p.evaluate(() => ileDesJeux.lieux())).find(v => !v.cache && v.x > rj.x + 6 && v.x < rj.r - 6 && v.y > rj.y + 6 && v.y < rj.b - 6);
+    if (!dessous) { await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150); }
+  }
+  if (dessous) {
+    await p.touchscreen.tap(dessous.x, dessous.y); await p.waitForTimeout(900);
+    const reste = /ile-des-jeux\/$/.test(p.url());
+    e = reste ? await etat(p) : {};
+    ok(reste && e.lieu === dessous.nom && await p.locator('#etiquette').isVisible(), `toucher « ${dessous.nom} » sous le futur bouton « Jouer » : la fiche s'ouvre, le jeu ne part pas tout seul (${p.url().split('/').slice(-2)[0]})`);
+    if (reste) {
+      await p.waitForTimeout(300);
+      await p.locator('#etiquette .jouer').tap(); await p.waitForURL(u => !/ile-des-jeux\/$/.test(u.pathname), { timeout: 15000 }).catch(() => {});
+      ok(!/ile-des-jeux\/$/.test(p.url()), 'un instant plus tard, « Jouer » ouvre bien le jeu (' + p.url().split('/').slice(-2)[0] + ')');
+    }
+  } else ok(false, 'aucun lieu ne passe sous le bouton « Jouer » : essai à revoir');
+  await p.context().close();
+
+  // ================= au doigt, téléphone : les lieux sont trop serrés, la vue s'approche d'abord =================
+  titre('doigt, 390 x 844 : lieux serrés');
+  p = await ouvrirPage(b, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await p.goto(URL); await pret(p);
+  L = (await p.evaluate(() => ileDesJeux.lieux())).filter(v => !v.cache && v.y > 150 && v.y < 700);
+  const ecartDe = (v, tous) => Math.min(...tous.filter(w => w.nom !== v.nom).map(w => Math.hypot(w.x - v.x, w.y - v.y)));
+  const serre = L.find(v => ecartDe(v, L) < 36);
+  if (serre) {
+    const d0 = (await etat(p)).dist;
+    await p.touchscreen.tap(serre.x, serre.y); await p.waitForTimeout(300);
+    e = await etat(p);
+    ok(e.lieu === null && e.pres && e.enVol && await p.locator('#retour').isVisible(), `toucher « ${serre.nom} », à ${ecartDe(serre, L).toFixed(0)} px de son voisin : rien n'est choisi au hasard, la vue s'approche, « Toute l'île » est là`);
+    await pose(p);
+    const pres = await p.evaluate(() => ileDesJeux.lieux()), moi = pres.find(v => v.nom === serre.nom);
+    ok((await etat(p)).dist < d0 * 0.8 && ecartDe(moi, pres.filter(v => !v.cache)) >= 44, `de près, le lieu a de la place pour un doigt : ${ecartDe(moi, pres.filter(v => !v.cache)).toFixed(0)} px jusqu'au voisin`);
+    await p.touchscreen.tap(moi.x, moi.y); await p.waitForTimeout(300);
+    e = await etat(p);
+    ok(e.lieu === serre.nom && !e.pres && await p.locator('#etiquette').isVisible(), 'le toucher suivant choisit ce lieu, sa fiche s\'ouvre');
+    await p.evaluate(() => document.getElementById('retour').click()); await pose(p);
+    e = await etat(p);
+    ok(e.lieu === null && !e.pres && Math.abs(e.dist - d0) < 1, '« Toute l\'île » ramène la vue d\'ensemble');
+  } else ok(false, 'aucun lieu serré sur un téléphone : essai à revoir');
+  ok(p.erreurs.length === 0, 'aucune erreur ni avertissement dans la console' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+  await p.context().close();
+
   // ================= cinq tailles d'écran =================
   for (const [l, h] of TAILLES) {
     titre(`${l} x ${h}`);
