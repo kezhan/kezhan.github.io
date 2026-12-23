@@ -52,7 +52,7 @@ async function jouerTaille(nav, [w, h]) {
     (await page.evaluate(AUDIT)).forEach(s => note(ou() + ' ' + nomEcran, s));
     if (CAPT) { fs.mkdirSync(CAPT, { recursive: true }); await page.screenshot({ path: CAPT + '/' + ou() + '-' + String(++nCapt).padStart(2, '0') + '-' + nomEcran.replace(/[^a-z0-9]+/gi, '_') + '.png' }); }
   };
-  const tap = async sel => { const el = typeof sel === 'string' ? page.locator(sel).first() : sel; await el.evaluate(n => { const b = n.getBoundingClientRect(); if (b.left < 0 || b.top < 0 || b.right > innerWidth || b.bottom > innerHeight) n.scrollIntoView({ block: 'nearest', inline: 'center' }); }); const b = await el.boundingBox(); if (!b) throw new Error('introuvable : ' + sel); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); };
+  const tap = async sel => { if (/^\.mission/.test(sel)) await page.waitForTimeout(520); const el = typeof sel === 'string' ? page.locator(sel).first() : sel; await el.evaluate(n => { const b = n.getBoundingClientRect(); if (b.left < 0 || b.top < 0 || b.right > innerWidth || b.bottom > innerHeight) n.scrollIntoView({ block: 'nearest', inline: 'center' }); }); const b = await el.boundingBox(); if (!b) throw new Error('introuvable : ' + sel); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); };
   const aideVue = () => page.evaluate(() => { const a = document.querySelector('#aide'); return a.hidden ? '' : a.className + ' : ' + a.querySelector('p').textContent; });
   const attendreAide = async quoi => { await page.waitForTimeout(120); const a = await aideVue(); if (!/^astuce/.test(a)) note(ou() + ' ' + quoi, 'une erreur n’a pas déclenché d’aide'); };
 

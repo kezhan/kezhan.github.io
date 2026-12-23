@@ -11,7 +11,7 @@ async function ouvrir(nav, nom, opt, avant) {
   page.on('pageerror', e => note(nom, 'erreur JS : ' + e.message));
   if (avant) await avant(page, ctx);
   await page.goto(URL0); await page.waitForSelector('html.pret');
-  const tap = async sel => { const el = typeof sel === 'string' ? page.locator(sel).first() : sel; const b = await el.boundingBox(); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); };
+  const tap = async sel => { if (/^\.mission/.test(sel)) await page.waitForTimeout(520); const el = typeof sel === 'string' ? page.locator(sel).first() : sel; const b = await el.boundingBox(); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); };
   return { ctx, page, tap };
 }
 // la mission « Les lumières » (4 ans) : six lampes à toucher
@@ -58,7 +58,7 @@ async function finirPremiere(page, tap) {   // tri1 : poser chaque objet dans so
   // 5. doubles touchers et deux doigts
   { const { ctx, page, tap } = await ouvrir(nav, 'doubles touchers');
     const deux = async sel => { const b = await page.locator(sel).first().boundingBox(); const x = b.x + b.width / 2, y = b.y + b.height / 2; await page.touchscreen.tap(x, y); await page.touchscreen.tap(x, y); };
-    await deux('.age[data-age="7"]'); await page.waitForSelector('#carte:not([hidden])'); await deux('.mission[data-id="tri"]'); await page.waitForSelector('#jeu:not([hidden])');
+    await deux('.age[data-age="7"]'); await page.waitForSelector('#carte:not([hidden])'); await page.waitForTimeout(520); await deux('.mission[data-id="tri"]'); await page.waitForSelector('#jeu:not([hidden])');
     // 7 ans : carte choisie puis double toucher sur le bon bac → un seul objet rangé, pas de fausse aide
     let n = await page.locator('.plateau .objet').count();
     const o = page.locator('.plateau .objet').first(), bac = await o.getAttribute('data-bac'); await tap(o); await deux('.bac[data-bac="' + bac + '"]'); await page.waitForTimeout(600);
