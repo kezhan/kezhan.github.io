@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le pinceau du panda</title>
+<meta name="description" content="Apprendre à écrire en chinois au pinceau : les traits, leur ordre et leur sens, 60 caractères, le pinyin et les quatre tons. Pour les enfants de 4 et 7 ans.">
+<meta name="theme-color" content="#efe6d0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<svg id="paysage" aria-hidden="true" preserveAspectRatio="xMidYMax slice"></svg>
+
+<header id="barre">
+  <a id="retour" class="rond" href="../jeux/" aria-label="Retour aux jeux">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7" fill="none"/></svg><span>Jeux</span>
+  </a>
+  <button type="button" id="maison" class="rond" aria-label="Revenir en arrière" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <p id="titre" aria-live="polite"></p>
+  <div id="perles" aria-hidden="true"></div>
+  <button type="button" id="reglage" class="rond" aria-label="Réglages">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" fill="none"/><circle cx="16" cy="7" r="2.300" fill="none"/><circle cx="8" cy="17" r="2.300" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" class="rond" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</header>
+
+<main>
+  <section id="accueil">
+    <div class="affiche">
+      <div class="panda grand" id="pandaAccueil"></div>
+      <div class="texte">
+        <p class="sur">Apprends à écrire en chinois</p>
+        <h1><span>Le pinceau</span> <span>du panda</span></h1>
+        <svg id="trait-titre" viewBox="0 0 400 24" aria-hidden="true" preserveAspectRatio="none"><path d="M6 14C60 4 150 8 230 10s120 0 164 6c-40 4-120 2-190 3S50 22 6 14z"/></svg>
+        <p class="histoire">Bao le panda te prête son pinceau. Trait après trait, dans le bon ordre, tu vas écrire comme en Chine.</p>
+        <div class="ages">
+          <button type="button" class="age" data-age="4">
+            <i class="signe" data-c="山"></i>
+            <b>4 ans</b><span>Les gestes du pinceau et les premiers caractères</span>
+          </button>
+          <button type="button" class="age" data-age="7">
+            <i class="signe" data-c="好"></i>
+            <b>7 ans</b><span>60 caractères, les tons, le pinyin et des mots</span>
+          </button>
+        </div>
+        <p class="petit">Rien ne quitte cet appareil : ton carnet reste ici.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="carte" hidden>
+    <div id="chemin"></div>
+    <div class="bas-carte">
+      <button type="button" id="versCarnet" class="gros clair">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 4v16" fill="none"/></svg> Mon carnet <span id="nbCarnet"></span>
+      </button>
+      <button type="button" id="versRevision" class="gros" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.200M4 4v5h5" fill="none"/></svg> Le panda choisit
+      </button>
+    </div>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="scene">
+      <div id="tablette">
+        <canvas id="fond"></canvas>
+        <canvas id="encre"></canvas>
+        <canvas id="vif" aria-label="La feuille où tracer au pinceau"></canvas>
+        <svg id="sceau" viewBox="0 0 60 60" aria-hidden="true"></svg>
+        <div id="eclats" aria-hidden="true"></div>
+      </div>
+      <div id="quiz" hidden></div>
+    </div>
+    <div id="guide">
+      <div class="panda" id="pandaJeu"></div>
+      <p id="bulle" role="status"></p>
+    </div>
+    <div id="fiche"></div>
+    <div id="outils">
+      <button type="button" id="montre" class="outil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none"/><circle cx="12" cy="12" r="3"/></svg><span>Montre-moi</span></button>
+      <button type="button" id="efface" class="outil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.200M4 4v5h5" fill="none"/></svg><span>Recommencer</span></button>
+      <button type="button" id="suivant" class="outil va" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none"/></svg><span>Suivant</span></button>
+    </div>
+  </section>
+
+  <section id="fin" hidden>
+    <div class="rouleau">
+      <i class="baguette"></i>
+      <div class="soie">
+        <p class="sur" id="finSur"></p>
+        <h2 id="finTitre"></h2>
+        <div id="finSignes"></div>
+        <p id="finMots"></p>
+        <svg id="tampon" viewBox="0 0 120 120" aria-hidden="true"><rect x="8" y="8" width="104" height="104" rx="16"/><g id="tamponSigne"></g></svg>
+      </div>
+      <i class="baguette"></i>
+    </div>
+    <div class="suite">
+      <div class="panda" id="pandaFin"></div>
+      <a id="cadeau" hidden>
+        <svg viewBox="0 0 80 100" aria-hidden="true"><rect x="8" y="10" width="64" height="84" rx="10" fill="#27348b"/><rect x="8" y="10" width="64" height="84" rx="10" fill="none" stroke="#f6c85f" stroke-width="4"/><path d="M40 30l6.500 13.500 14.500 2-10.500 10.500 2.500 14.500L40 63.500 27 70.500l2.500-14.500L19 45.500l14.500-2z" fill="#f6c85f"/></svg>
+        <span><b>Un paquet de cartes pour toi !</b>Ouvre-le dans ton album des sciences</span>
+      </a>
+      <p id="range">Tes caractères sont rangés dans ton carnet.</p>
+      <div class="choix">
+        <button type="button" id="etapeSuivante" class="gros">L’étape suivante</button>
+        <button type="button" id="finCarnet" class="gros clair">Mon carnet</button>
+      </div>
+    </div>
+    <div id="petales" aria-hidden="true"></div>
+  </section>
+
+  <section id="carnet" hidden>
+    <p id="carnetVide" class="mot-carnet" hidden>Ton carnet est encore blanc. Chaque caractère réussi viendra s’y ranger, écrit de ta main.</p>
+    <div id="feuillets"></div>
+  </section>
+</main>
+
+<div id="voile" hidden>
+  <div id="panneau" role="dialog" aria-modal="true" aria-labelledby="panneauTitre">
+    <h2 id="panneauTitre">Réglages</h2>
+    <div id="panneauCorps"></div>
+    <button type="button" id="panneauFerme" class="gros">Fermer</button>
+  </div>
+</div>
+
+<script src="../cartes/paquet.js"></script>
+<script src="donnees/caracteres.js"></script>
+<script src="lecons.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
