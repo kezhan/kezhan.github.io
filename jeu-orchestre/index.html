@@ -447,13 +447,14 @@ function audio() {
     if (!C) return null;
     AC = new C();
     const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .004;
-    const vol = AC.createGain(); vol.gain.value = .85;
+    const vol = AC.createGain(); vol.gain.value = .573; // .85 divisé par le gain de rattrapage (1,483) du garde-fou ci-dessous : une note seule garde son volume
+    const lim = AC.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .1; // garde-fou : plusieurs cloches ensemble ne saturent plus la sortie
     OUT = AC.createGain();
     const wet = AC.createGain(); wet.gain.value = .26;
     const cv = AC.createConvolver(), len = AC.sampleRate * 2.4 | 0, buf = AC.createBuffer(2, len, AC.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4); }
     cv.buffer = buf; // une petite salle de bois, fabriquée ici
-    OUT.connect(comp); OUT.connect(cv); cv.connect(wet); wet.connect(comp); comp.connect(vol); vol.connect(AC.destination);
+    OUT.connect(comp); OUT.connect(cv); cv.connect(wet); wet.connect(comp); comp.connect(vol); vol.connect(lim); lim.connect(AC.destination);
     NOISE = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
     const nd = NOISE.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
   }
