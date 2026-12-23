@@ -720,19 +720,27 @@
     c.p.push(p.x, p.y, e); c.long += d;
     return d;
   }
+  function duDepart(p) {                 // à quelle distance d'un départ possible ce contact se pose-t-il ?
+    var m = 1e9, i, E;
+    if (T.libre) { for (i = 0; i < F.traits.length; i++) if (!T.faits[i]) m = Math.min(m, dist(p, F.traits[i].pts[0])); }
+    E = attenduDe(T.ti); if (E && E.length) m = Math.min(m, dist(p, E[0]));
+    return m;
+  }
   toile.addEventListener('pointerdown', function (ev) {
     if (!T || T.fini || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
     if (ev.pointerType === 'pen') dernierStylet = ev.timeStamp;
     // la paume : un doigt qui se pose pendant ou juste après le stylet, ou un contact très large, n'écrit pas
     if (ev.pointerType === 'touch' && (ev.timeStamp - dernierStylet < 1500 || ev.width > 64 || ev.height > 64)) return;
+    var r = toile.getBoundingClientRect(), p = ici(ev, r);
     if (course) {
       // le stylet l'emporte sur un doigt ; et un doigt posé qui ne bouge pas (la main qui tient la tablette, le bord de la paume)
-      // laisse la place au doigt qui arrive pour écrire. Sinon, un second doigt pendant le tracé est ignoré.
-      if ((ev.pointerType === 'pen' && course.type === 'touch') || (ev.pointerType === 'touch' && course.type === 'touch' && course.long < 14 && ev.timeStamp - course.t0 > 180)) { course = null; encre(); } else return;
+      // laisse la place au doigt qui arrive pour écrire, s'il se pose plus près du départ que lui. Sinon, un second contact
+      // pendant le tracé est ignoré (l'enfant qui réfléchit, le doigt sur le point vert, puis pose sa paume).
+      if ((ev.pointerType === 'pen' && course.type === 'touch') || (ev.pointerType === 'touch' && course.type === 'touch' && course.long < 14 && ev.timeStamp - course.t0 > 180 &&
+        duDepart(p) < duDepart({ x: course.p[0], y: course.p[1] }))) { course = null; encre(); } else return;
     }
     ev.preventDefault(); audio(); stopDemo(); clearTimeout(minuterie); conseil('');
     try { toile.setPointerCapture(ev.pointerId); } catch (e) { }
-    var r = toile.getBoundingClientRect(), p = ici(ev, r);
     course = { id: ev.pointerId, type: ev.pointerType, p: [p.x, p.y, 1], e: 1, long: 0, t: ev.timeStamp, t0: ev.timeStamp, mx: G.ze.x + p.x * G.k, my: G.ze.y + p.y * G.k, r: r };
     c2.fillStyle = T.couleur; c2.beginPath(); c2.arc(course.mx, course.my, G.trait * 0.5, 0, 6.3); c2.fill();
   });

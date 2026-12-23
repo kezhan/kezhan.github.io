@@ -227,6 +227,13 @@ async function doigts(b) {
   await T('touchEnd', [{ x: 300, y: 560, id: 7 }]); await T('touchEnd', []);
   ap = await etat(p); note(ap.fini || ap.ti > av.ti, 'un doigt immobile déjà posé sur la page : le second doigt peut écrire, le l est accepté');
   note(ap.fautes === 0, 'le doigt immobile n’a pas compté comme une erreur (fautes : ' + ap.fautes + ')');
+  // 3 bis. l'inverse : l'enfant réfléchit, le doigt posé sur le point vert, puis sa paume touche la page : c'est toujours le doigt qui écrit
+  await va('7', 'boucles', 1, 0); E = echant(await attendu(p), 8); av = await etat(p);
+  await T('touchStart', [{ ...E[0], id: 8 }]); await p.waitForTimeout(450);
+  await T('touchStart', [{ ...E[0], id: 8 }, { x: 760, y: 640, id: 9 }]);
+  for (let i = 1; i < E.length; i++) await T('touchMove', [{ ...E[i], id: 8 }, { x: 760 + (i % 2), y: 640, id: 9 }]);
+  await T('touchEnd', [{ x: 760, y: 640, id: 9 }]); await T('touchEnd', []);
+  ap = await etat(p); note((ap.fini || ap.ti > av.ti) && ap.fautes === 0, 'le doigt attend sur le point vert, puis la paume se pose : le doigt écrit quand même, le l est accepté');
   // 4. le doigt sort de la page puis revient : le trait continue
   await va('4', 'horizontaux', 0, 0); E = echant(await attendu(p), 10); av = await etat(p);
   const bas = await p.evaluate(() => document.getElementById('page').getBoundingClientRect().bottom);
