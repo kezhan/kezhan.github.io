@@ -12,12 +12,25 @@
   var memo = { muet: false, fait: { '4': 0, '7': 0 } };
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
-    if (lu) { memo.muet = !!lu.muet; memo.fait['4'] = +(lu.fait && lu.fait['4']) || 0; memo.fait['7'] = +(lu.fait && lu.fait['7']) || 0; }
-  } catch (x) { /* navigation privée : on joue sans mémoire */ }
+    if (lu && typeof lu === 'object') {
+      memo.muet = lu.muet === true;
+      ['4', '7'].forEach(function (a) {      // une sauvegarde abîmée ne doit jamais donner un défi qui n'existe pas
+        var n = lu.fait && typeof lu.fait === 'object' ? Math.floor(Number(lu.fait[a])) : 0;
+        memo.fait[a] = n >= 0 && n <= D[a].length ? n : n > D[a].length && isFinite(n) ? D[a].length : 0;
+      });
+    }
+  } catch (x) { /* navigation privée, ou sauvegarde illisible : on joue sans mémoire */ }
   function garde() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (x) { /* tant pis */ } }
 
   var age = '4', num = 0, etape = 0, defi = null, scene = null, env = { age: '4', actif: false, fini: false };
   var attente = false, rates = 0, prise = null, tGagne = 0, tCache = 0, minuteries = [];
+  // Un écran vient de changer : pendant un court instant, les touchers sont ignorés. Sans cela, le deuxième toucher d'un
+  // enfant qui tape deux fois tombe sur ce qui vient d'apparaître au même endroit (une réponse, « Défi suivant »…).
+  var verrou = 0;
+  function verrouille(ms) { verrou = Math.max(verrou, performance.now() + (ms || 380)); }
+  document.addEventListener('click', function (ev) {
+    if (performance.now() < verrou && ev.target.closest && ev.target.closest('main')) { ev.preventDefault(); ev.stopPropagation(); }
+  }, true);
   function plusTard(f, ms) { var t = setTimeout(f, ms); minuteries.push(t); return t; }
   function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; clearTimeout(tGagne); tGagne = 0; clearTimeout(tCache); if (window.speechSynthesis) speechSynthesis.cancel(); }
 
@@ -52,13 +65,15 @@
     var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
     var ici = v.filter(function (x) { return x.localService; });      // une voix de l'appareil, pas un service en ligne
     voix = ici.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || ici[0] || null;
+    $('#redire').hidden = !voix;             // pas de voix française sur l'appareil : pas de bouton qui ne ferait rien
   }
+  $('#redire').hidden = true;
   if (window.speechSynthesis) { try { choisirVoix(); speechSynthesis.addEventListener('voiceschanged', choisirVoix); } catch (x) { voix = null; } }
   function dire(t) {
     if (memo.muet || !window.speechSynthesis || !voix || !t) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(t.replace(/’/g, "'").replace(/→/g, ' ').replace(/«|»/g, ''));
+      var u = new SpeechSynthesisUtterance(t.replace(/’/g, "'").replace(/→/g, ' ').replace(/«|»/g, '').replace(/\u00a0/g, ' ').replace(/\(i, /, '(').replace(/\(r, /, '('));
       u.voice = voix; u.lang = voix.lang; u.rate = 0.95; u.pitch = 1.1;
       speechSynthesis.speak(u);
     } catch (x) { /* pas de voix : la consigne reste écrite et montrée */ }
@@ -133,6 +148,10 @@
     var p = versLogique(ev);
     scene.glisse(prise.id, p.x, p.y); demande(); verifie(false);
   });
+  function lachePrise() {                    // le défi change sous le doigt : on rend le pointeur
+    if (prise) { try { toile.releasePointerCapture(prise.pointeur); } catch (x) { /* rien */ } }
+    prise = null; toile.classList.remove('prise');
+  }
   function lacher(ev) {
     if (!prise || ev.pointerId !== prise.pointeur) return;
     var id = prise.id; prise = null; env.actif = false; toile.classList.remove('prise');
@@ -158,7 +177,7 @@
   };
   var FLECHE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   function bandeau(genre, texte, bouton) {
-    bd.className = genre; bd.hidden = false;
+    bd.className = genre; bd.hidden = false; verrouille(genre === 'aide' ? 300 : 450);
     bd.innerHTML = ICONES[genre] + '<p></p><button type="button" class="gros" id="' + (genre === 'aide' ? 'compris' : 'suite') + '">' + bouton + (genre === 'aide' ? '' : FLECHE) + '</button>';
     $('p', bd).textContent = typo(texte);
   }
@@ -188,7 +207,7 @@
     if (rates === 2 || (rates > 2 && rates % 4 === 2)) aide(defi.aides && defi.aides[st.aide], rates > 2);
   }
   function reussite() {
-    if (prise) { try { toile.releasePointerCapture(prise.pointeur); } catch (x) { /* rien */ } prise = null; toile.classList.remove('prise'); }
+    lachePrise();
     env.actif = false; clearTimeout(tCache); if (scene.cache) scene.cache();
     var etapes = defi.etapes;
     if (etapes && etape < etapes.length - 1) {
@@ -212,7 +231,7 @@
     if (b.id === 'compris') { fermeAide(); return; }
     if (env.fini) { if (num === D[age].length - 1) final(); else charge(num + 1); return; }
     // étape suivante du même défi
-    attente = false; etape++; rates = 0; bd.hidden = true;
+    attente = false; etape++; rates = 0; bd.hidden = true; verrouille();
     if (scene.etape) scene.etape(etape);
     message(defi.etapes[etape - 1].dire); construitChoix(); demande();
     if (age === '4') dire(defi.etapes[etape - 1].dire);
@@ -273,7 +292,8 @@
     $('#accueil').hidden = nom !== 'accueil'; $('#jeu').hidden = nom !== 'jeu'; $('#final').hidden = nom !== 'final';
     $('#maison').hidden = nom === 'accueil';
   }
-  function typo(t) { return String(t).replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
+  // typographie française : espace insécable avant : ; ? ! », après «, et entre un nombre et son unité
+  function typo(t) { return String(t).replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (cm|h|%|fois|ans|jours)(?![a-zà-ÿ])/g, '$1\u00a0$2'); }
   function message(t, cl) { var c = $('#consigne'); c.textContent = typo(t); c.className = cl || ''; }
   function consigne() { return etape ? defi.etapes[etape - 1].dire : defi.dire; }
   var fil = $('#fil');
@@ -291,13 +311,13 @@
   }
   fil.addEventListener('click', function (ev) { var b = ev.target.closest('.pas'); if (b && !b.disabled) charge(+b.getAttribute('data-n')); });
   function charge(n) {
-    toutArreter(); grains = [];
-    num = n; etape = 0; rates = 0; attente = false; prise = null;
-    defi = D[age][n];
+    toutArreter(); grains = []; verrouille();
+    num = n; etape = 0; rates = 0; attente = false; lachePrise();
+    defi = D.tirer(D[age][n]);                // une partie n'est jamais tout à fait la même
     env = { age: age, actif: false, fini: false };
     scene = S[defi.type](defi, env);
     $('#num').textContent = age === '4' ? String(n + 1) : 'Défi ' + (n + 1) + '/' + D[age].length;
-    $('#titre').textContent = defi.titre; message(defi.dire);
+    $('#titre').textContent = typo(defi.titre); message(defi.dire);
     toile.setAttribute('aria-label', defi.titre + '. ' + defi.dire + ' Flèches du clavier pour régler.');
     bd.hidden = true;
     ecran('jeu'); construitChoix(); majFil(-1);
@@ -311,10 +331,10 @@
   }
   var tFeux = [];
   function final() {
-    toutArreter();
+    toutArreter(); verrouille(600);
     ecran('final'); son('fin');
-    $('#mot-fin').textContent = age === '4' ? 'Tu sais faire grandir les ombres, tourner le miroir et faire le jour et la nuit. Plume te dit merci !' :
-      'Réflexion, ombres, cadran solaire, prisme et phases de la Lune : tu connais les secrets de la lumière.';
+    $('#mot-fin').textContent = typo(age === '4' ? 'Tu sais faire grandir les ombres, tourner le miroir et faire le jour et la nuit. Plume te dit merci !' :
+      'Réflexion, ombres, cadran solaire, prisme et phases de la Lune : tu connais les secrets de la lumière.');
     var adresse = '', j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2);
     // un paquet de Cartes des sciences par âge et par jour : la raison empêche d'en regagner en boucle
     try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(age, 'lumiere-' + age + '-' + jour) || ''; } catch (x) { adresse = ''; }
@@ -328,12 +348,12 @@
     if (age === '4') dire('Bravo ! Le phare brille grâce à toi !');
   }
   function accueil() {
-    toutArreter(); scene = null; ecran('accueil'); majAccueil();
+    toutArreter(); lachePrise(); verrouille(); scene = null; defi = null; ecran('accueil'); majAccueil();
   }
   function majAccueil() {
     ['4', '7'].forEach(function (a) {
       var n = memo.fait[a], t = D[a].length;
-      $('[data-fait="' + a + '"]').textContent = n >= t ? 'Tous les défis sont réussis !' : n ? n + ' défi' + (n > 1 ? 's' : '') + ' sur ' + t : '';
+      $('[data-fait="' + a + '"]').textContent = typo(n >= t ? 'Tous les défis sont réussis !' : n ? n + ' défi' + (n > 1 ? 's' : '') + ' sur ' + t : '');
     });
   }
 
@@ -392,12 +412,24 @@
   majSon();
 
   (function etoilesDuDecor() {
-    var g = $('#d-etoiles'), s = '', k, a = 12345;
+    var g = $('#d-etoiles'), fond = $('#decor .fond'), s = '', k, a = 12345;
     function h() { a = (a * 16807) % 2147483647; return a / 2147483647; }
-    for (k = 0; k < 70; k++) s += '<circle class="' + (k % 3 ? '' : 'etoile') + '" cx="' + (h() * 1200).toFixed(0) + '" cy="' + (h() * 560).toFixed(0) + '" r="' + (0.8 + h() * 1.8).toFixed(1) + '" fill="#fff" opacity="' + (0.35 + h() * 0.6).toFixed(2) + '" style="animation-delay:' + (h() * 3).toFixed(1) + 's"/>';
+    for (k = 0; k < 70; k++) {
+      var x = h() * 1200, y = h() * 560, r = 0.8 + h() * 1.8, o = 0.35 + h() * 0.6, d = h() * 3;
+      if (k % 3) { s += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="' + r.toFixed(1) + '" fill="#fff" opacity="' + o.toFixed(2) + '"/>'; continue; }
+      // une étoile sur trois scintille : un petit calque à elle, dont seule l'opacité change
+      var e = document.createElement('i'); e.className = 'etoile';
+      e.style.cssText = 'left:' + (x / 12).toFixed(2) + '%;top:' + (y / 8).toFixed(2) + '%;width:' + (r * 2.2).toFixed(1) + 'px;height:' + (r * 2.2).toFixed(1) + 'px;opacity:' + o.toFixed(2) + ';animation-delay:-' + d.toFixed(1) + 's';
+      fond.insertBefore(e, fond.querySelector('.feu'));
+    }
     g.innerHTML = s;
   })();
 
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { if (scene) demande(); return; }
+    grains = []; if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (x) { /* rien */ } }
+    if (ac && ac.state === 'running' && ac.suspend) ac.suspend();
+  });
   var tRedim = 0;
   function redimensionne() { tailleF(); if (scene) { taille(); demande(); } }
   window.addEventListener('resize', function () { clearTimeout(tRedim); tRedim = setTimeout(redimensionne, 60); });
@@ -407,6 +439,7 @@
 
   // pour les essais automatiques (Playwright) : où sont les poignées à l'écran, et ce que la scène sait d'elle-même
   window.Phare = {
+    defi: function () { return defi; },
     etat: function () { return { age: age, num: num, etape: etape, fini: env.fini, attente: attente, type: defi && defi.type, peintures: peintures, gagne: scene ? scene.etat().gagne : false }; },
     scene: function () { return scene; },
     ecran: versEcran,
