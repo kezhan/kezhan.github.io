@@ -7,8 +7,21 @@
   var zone = $('zone');
 
   // ---------- ce qu'on garde (dans ce navigateur seulement) ----------
-  var etat = { son: true, fait: { '4': {}, '7': {} }, mots: { '4': {}, '7': {} } };
-  try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && lu.fait && lu.mots && lu.fait['4'] && lu.fait['7'] && lu.mots['4'] && lu.mots['7']) { etat = lu; etat.son = lu.son !== false; } } catch (e) { }
+  // Une sauvegarde abîmée (autre version, valeurs absurdes, fichier coupé) ne doit rien casser : on ne reprend que ce qui a un sens.
+  function entier(x, min, max) { x = Math.round(Number(x)); return x >= min ? Math.min(max, x) : min; }
+  function relis(lu) {
+    var e = { son: true, fait: { '4': {}, '7': {} }, mots: { '4': {}, '7': {} } };
+    if (!lu || typeof lu !== 'object') return e;
+    e.son = lu.son !== false;
+    ['4', '7'].forEach(function (a) {
+      var f = lu.fait && lu.fait[a], m = lu.mots && lu.mots[a];
+      if (f && typeof f === 'object') LIEUX.forEach(function (l) { var n = entier(f[l.id], 0, 3); if (n > 0) e.fait[a][l.id] = n; });
+      if (m && typeof m === 'object') Object.keys(M).forEach(function (id) { var x = Object.prototype.hasOwnProperty.call(m, id) ? m[id] : null; if (x && typeof x === 'object') e.mots[a][id] = { e: entier(x.e, 0, 6), v: entier(x.v, 0, 9999) }; });
+    });
+    return e;
+  }
+  var etat = relis(null);
+  try { etat = relis(JSON.parse(localStorage.getItem(CLE) || 'null')); } catch (e) { }
   function garde() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { } }
   function jour() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function alea(n) { return Math.floor(Math.random() * n); }
@@ -43,17 +56,26 @@
   };
 
   // ---------- voix : l'anglais avec une voix anglaise, les consignes en français ----------
-  var synth = window.speechSynthesis || null, voixEn = null, voixFr = null, nbVoix = 0;
+  var synth = null, voixEn = null, voixFr = null, nbVoix = 0, voixSures = false;
+  try { synth = (window.speechSynthesis && window.SpeechSynthesisUtterance) ? window.speechSynthesis : null; } catch (e) { }
+  function codeLangue(l) { return String(l || '').replace(/_/g, '-'); }          // certains Android écrivent « en_GB »
   function choisirVoix() {
     var v = []; try { v = (synth && synth.getVoices()) || []; } catch (e) { }
-    function trouve(regs) { var i, j; for (i = 0; i < regs.length; i++) for (j = 0; j < v.length; j++) if (regs[i].test(String(v[j].lang).replace('_', '-'))) return v[j]; return null; }
+    function trouve(regs) { var i, j; for (i = 0; i < regs.length; i++) for (j = 0; j < v.length; j++) if (regs[i].test(codeLangue(v[j].lang))) return v[j]; return null; }
     nbVoix = v.length; voixEn = trouve([/^en-GB/i, /^en-US/i, /^en/i]); voixFr = trouve([/^fr-FR/i, /^fr/i]);
+    if (nbVoix) voixSures = true;
     majVoix();
   }
   function audible() { return etat.son && !!voixEn; }       // l'enfant entend-il vraiment l'anglais ? sinon on écrit le mot et sa prononciation
   function majVoix() {
     document.body.classList.toggle('sans-voix', !audible());
-    $('voix').textContent = voixEn ? 'Rien ne quitte cet appareil : les progrès restent ici.' : 'Pas de voix anglaise sur cet appareil : chaque mot s’affiche avec sa prononciation, pour qu’un grand le lise.';
+    var ecrit = 'chaque mot s’affiche avec sa prononciation, pour qu’un grand le lise.';
+    $('voix').textContent = !etat.son ? 'Le son est coupé\u00a0: ' + ecrit
+      : voixEn && voixFr ? 'Rien ne quitte cet appareil\u00a0: les progrès restent ici.'
+      : voixEn ? 'Pas de voix française sur cet appareil\u00a0: Kiko dit les mots anglais, et un grand lit les consignes.'
+      : !voixSures ? 'Rien ne quitte cet appareil\u00a0: les progrès restent ici.'          // les voix arrivent parfois un instant après la page
+      : nbVoix ? 'Pas de voix anglaise sur cet appareil\u00a0: ' + ecrit : 'Pas de voix sur cet appareil\u00a0: ' + ecrit;
+    $('voix').classList.toggle('alerte', !etat.son || (voixSures && !(voixEn && voixFr)));
   }
   function EN(t) { return { t: t, l: 'en' }; }
   function FR(t) { return { t: t, l: 'fr' }; }
@@ -66,7 +88,7 @@
         var en = q.l === 'en', voix = en ? voixEn : voixFr;
         if (!voix && nbVoix > 0) return;                    // des voix, mais pas la bonne langue : mieux vaut le silence qu'un accent faux
         var u = new SpeechSynthesisUtterance(q.t);
-        u.lang = voix ? voix.lang : (en ? 'en-GB' : 'fr-FR'); if (voix) u.voice = voix; u.rate = en ? 0.8 : 0.95; u.pitch = 1.1;
+        u.lang = voix ? codeLangue(voix.lang) : (en ? 'en-GB' : 'fr-FR'); if (voix) u.voice = voix; u.rate = en ? 0.8 : 0.95; u.pitch = 1.1;
         synth.speak(u);
       });
       var k = $('kiko'); k.classList.add('parle'); clearTimeout(dis.t); dis.t = setTimeout(function () { k.classList.remove('parle'); }, 1300);
@@ -103,6 +125,7 @@
   // ---------- petits morceaux d'écran ----------
   var HP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/></svg>';
   var ETOILE = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l5.200 10.800 11.800 1.600-8.600 8.300 2.100 11.700L20 29.800 9.500 35.400l2.100-11.700L3 15.400l11.800-1.600z"/></svg>';
+  function maj(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function titre(t, sous) { $('titre').innerHTML = t + (sous ? '<small>' + sous + '</small>' : ''); }
   function consigne(t) { $('consigne').textContent = t; }
   function aide(h) { var a = $('aide'); a.innerHTML = h || ''; a.hidden = !h; if (h && !CALME) { a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop'); } if (document.body.dataset.ecran === 'jeu') ajuste(); }
@@ -119,6 +142,9 @@
   function bouton(k, h, label) { return '<button type="button" class="carte" data-k="' + k + '"' + (label ? ' aria-label="' + label + '"' : '') + '>' + h + '</button>'; }
   function oui() { return unParmi(['Yes!', 'Good!', 'Well done!', 'Great!']); }
 
+  var verrou = 0;
+  function verrouille(ms) { verrou = Date.now() + ms; }
+  function tropTot() { return Date.now() < verrou; }
   var minuteries = [];
   function plusTard(f, ms) { var t = setTimeout(f, ms); minuteries.push(t); return t; }
   function arrete() { minuteries.forEach(clearTimeout); minuteries = []; if (synth) try { synth.cancel(); } catch (e) { } }
@@ -144,20 +170,37 @@
 
   // ---------- écrans ----------
   function ecran(nom) {
-    arrete(); actif = null; redire = null;
+    arrete(); actif = null; redire = null; verrouille(400);          // un double toucher ne doit pas agir sur l'écran qui arrive
     document.body.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu', 'fin'].forEach(function (s) { $(s).hidden = s !== nom; });
     $('maison').hidden = nom === 'accueil'; $('maison').setAttribute('aria-label', nom === 'carte' ? 'Changer d’âge' : 'Revenir à la carte');
     window.scrollTo(0, 0);
   }
-  $('maison').addEventListener('click', function () { audio(); SON.clic(); if (document.body.dataset.ecran === 'carte') accueil(); else carte(); });
+  $('maison').addEventListener('click', function () { audio(); SON.clic(); if (document.body.dataset.ecran === 'carte') recule('carte', accueil); else recule('jeu', carte); });
 
-  function accueil() { ecran('accueil'); titre('Hello ! Le voyage en ballon'); }
+  // le bouton retour du navigateur (ou le geste de la tablette) : d'une escale à la carte, de la carte au choix de l'âge, et ensuite seulement on quitte le jeu.
+  // Après un rechargement, on retrouve la carte de son âge.
+  var recul = false;
+  function etape() { try { return history.state && history.state.voyage ? history.state : null; } catch (e) { return null; } }
+  function pousse(nom) { try { history.pushState({ voyage: nom, age: age }, ''); } catch (e) { } }
+  function recule(depuis, sinon) {
+    if (recul) return;
+    var st = etape();
+    if (st && st.voyage === depuis) { try { recul = true; history.back(); setTimeout(function () { recul = false; }, 800); return; } catch (e) { recul = false; } }
+    sinon();
+  }
+  function reprend(st) { age = st.age === '4' ? '4' : '7'; document.body.dataset.age = age; carte(); }
+  window.addEventListener('popstate', function () {
+    var st = etape(); recul = false;
+    if (!st) accueil(); else if (st.voyage === 'jeu') { try { history.back(); } catch (e) { reprend(st); } } else reprend(st);
+  });
+
+  function accueil() { ecran('accueil'); titre('Hello\u00a0! Le voyage en ballon'); }
   $('grandBallon').innerHTML = A.montgolfiere();
   $('vig4').innerHTML = A.dessin('lion') + '<i class="hp">' + HP + '</i>';
   $('vig7').innerHTML = '<i class="l">c</i><i class="l">a</i><i class="l">t</i>' + A.dessin('cat');
   $('kiko').innerHTML = A.kiko();
-  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { audio(); SON.clic(); age = b.dataset.age; document.body.dataset.age = age; dernier = -1; carte(); }); });
+  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { audio(); SON.clic(); if (document.body.dataset.ecran !== 'accueil' || tropTot()) return; age = b.dataset.age; document.body.dataset.age = age; dernier = -1; pousse('carte'); carte(); }); });
 
   // ---------- la carte : la ville vue du ballon ----------
   var PAYS = { W: 1180, H: 740, s: 1, cote: 250, P: [[150, 612], [405, 655], [655, 602], [915, 655], [1040, 440], [775, 418], [490, 404], [190, 414]] };
@@ -166,7 +209,7 @@
   function prochain() { for (var i = 0; i < LIEUX.length; i++) if (!etat.fait[age][LIEUX[i].id]) return i; return LIEUX.length; }
   function arbre(x, y, t, f) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + t + ')"><rect x="-3" y="-14" width="6" height="16" rx="2" fill="#8a5a3c"/><circle cx="0" cy="-24" r="14" fill="' + f + '"/></g>'; }
   function maisonnette(x, y, t, f) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + t + ')"><rect x="-13" y="-18" width="26" height="18" rx="2" fill="#fff3d6"/><path d="M-17-17L0-32L17-17z" fill="' + f + '"/><rect x="-4" y="-10" width="8" height="10" fill="#8a5a3c"/></g>'; }
-  function nuagePlan(x, y, t, cls) { return '<g class="nuage ' + cls + '"><g transform="translate(' + x + ' ' + y + ') scale(' + t + ')" fill="#fff" opacity=".92"><circle cx="0" cy="0" r="22"/><circle cx="26" cy="-10" r="26"/><circle cx="54" cy="0" r="20"/><rect x="-18" y="0" width="88" height="22" rx="11"/></g></g>'; }
+  function nuagePlan(x, y, t, cls) { return '<svg class="nuage ' + cls + '" viewBox="-24 -38 102 62" style="left:' + (x - 24 * t) + 'px;top:' + (y - 38 * t) + 'px;width:' + (102 * t) + 'px;height:' + (62 * t) + 'px"><g fill="#fff" opacity=".92"><circle cx="0" cy="0" r="22"/><circle cx="26" cy="-10" r="26"/><circle cx="54" cy="0" r="20"/><rect x="-18" y="0" width="88" height="22" rx="11"/></g></svg>'; }
   // où poser le ballon près d'une escale : jamais sur une étiquette, une pastille ou des étoiles, le moins possible sur un dessin
   function posBallon(G, i) {
     i = Math.max(0, Math.min(LIEUX.length - 1, i)); if (G.pos && G.pos[i]) return G.pos[i];
@@ -188,15 +231,19 @@
     return G.pos[i];
   }
   function dessinePlan() {
-    var boite = $('plan'), large = boite.clientWidth / Math.max(1, boite.clientHeight) > 1.05, G = large ? PAYS : PORT, W = G.W, H = G.H, s = G.s, x0 = -900, w = W + 1800, i, x, y, h, d, g = 7, np = prochain();
+    // Le décor (ciel, mer, route, escales) est un dessin qui ne bouge jamais ; tout ce qui bouge (nuages, vagues, bateau, ballon, appel de la prochaine escale)
+    // est posé par-dessus dans un calque à part, animé seulement par transform et opacity : la tablette ne redessine pas la carte à chaque image.
+    var boite = $('plan'), large = boite.clientWidth / Math.max(1, boite.clientHeight) > 1.05, G = large ? PAYS : PORT, W = G.W, H = G.H, s = G.s, x0 = -900, w = W + 1800, i, x, y, h, c, d, g = 7, np = prochain();
     planLarge = large;
     function hasard() { g = (g * 16807) % 2147483647; return g / 2147483647; }
     h = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="group" aria-label="La carte du voyage"><defs><linearGradient id="gciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fc8f5"/><stop offset="1" stop-color="#d8f1ff"/></linearGradient></defs>';
     h += '<rect x="' + x0 + '" y="-700" width="' + w + '" height="' + (700 + G.cote) + '" fill="url(#gciel)"/><rect x="' + x0 + '" y="-700" width="' + w + '" height="700" fill="#7fc8f5"/>';
     h += '<circle cx="' + (W - 110) + '" cy="70" r="40" fill="#ffe27a"/><circle cx="' + (W - 110) + '" cy="70" r="56" fill="#ffe27a" opacity=".35"/>';
-    h += nuagePlan(W * 0.12, 70, 1, 'a') + nuagePlan(W * 0.5, 44, 0.8, 'b') + nuagePlan(W * 0.72, 120, 0.7, 'a');
-    h += '<rect x="' + x0 + '" y="' + (G.cote - 62) + '" width="' + w + '" height="170" fill="#55b6e6"/><path class="vague" d="M' + x0 + ' ' + (G.cote - 34) + 'q20-8 40 0t40 0 ' + new Array(60).join('40 0 ') + '" fill="none" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round" stroke-dasharray="46 60"/>';
-    h += '<g class="bateau" stroke="' + K + '" stroke-width="2.500" stroke-linejoin="round"><path d="M' + (W * 0.3) + ' ' + (G.cote - 26) + 'h44l-8 12h-28z" fill="#e8423c"/><path d="M' + (W * 0.3 + 22) + ' ' + (G.cote - 26) + 'v-34l18 28z" fill="#fff"/></g>';
+    h += '<rect x="' + x0 + '" y="' + (G.cote - 62) + '" width="' + w + '" height="170" fill="#55b6e6"/>';
+    c = '<div id="calque" aria-hidden="true" style="width:' + W + 'px;height:' + H + 'px;transform:translate(-50%,-50%) scale(' + Math.min(boite.clientWidth / W, boite.clientHeight / H) + ')">';
+    c += nuagePlan(W * 0.12, 70, 1, 'a') + nuagePlan(W * 0.5, 44, 0.8, 'b') + nuagePlan(W * 0.72, 120, 0.7, 'a');
+    c += '<svg class="vague" viewBox="0 0 ' + w + ' 24" style="left:' + x0 + 'px;top:' + (G.cote - 46) + 'px;width:' + w + 'px;height:24px"><path d="M0 12q20-8 40 0t40 0 ' + new Array(60).join('40 0 ') + '" fill="none" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round" stroke-dasharray="46 60"/></svg>';
+    c += '<svg class="bateau" viewBox="-4 -38 52 54" style="left:' + (W * 0.3 - 4) + 'px;top:' + (G.cote - 64) + 'px;width:52px;height:54px"><g stroke="' + K + '" stroke-width="2.500" stroke-linejoin="round"><path d="M0 0h44l-8 12h-28z" fill="#e8423c"/><path d="M22 0v-34l18 28z" fill="#fff"/></g></svg>';
     d = 'M' + x0 + ' ' + (G.cote + 40); for (x = x0; x <= x0 + w; x += 90) d += 'L' + x + ' ' + Math.round(G.cote + 34 + 16 * Math.sin(x / 130) + 8 * Math.sin(x / 47));
     h += '<path d="' + d + 'V' + (H + 900) + 'H' + x0 + 'z" fill="#9fd872"/>';
     h += '<ellipse cx="' + (G.P[6][0] + 10) + '" cy="' + (G.P[6][1] - 62 * s) + '" rx="' + (190 * s) + '" ry="' + (96 * s) + '" fill="#f6dc9a"/>';
@@ -216,7 +263,7 @@
     h += '</g>';
     G.P.forEach(function (q, k) {
       var l = LIEUX[k], fait = etat.fait[age][l.id], cls = fait ? 'fait' : (k === np ? 'ouvert' : (k < np ? 'ouvert' : 'ferme')), lw = Math.max(96, l.nom.length * 11 + 34);
-      h += '<g class="lieu ' + cls + (k === np ? ' ici' : '') + '" data-i="' + k + '" role="button" tabindex="0" aria-label="Escale ' + (k + 1) + ', ' + l.nom + ' : ' + l.sujet + (cls === 'ferme' ? ' (pas encore ouverte)' : fait ? ' (déjà visitée)' : '') + '" transform="translate(' + (q[0] - 80 * s) + ' ' + (q[1] - 124 * s) + ') scale(' + s + ')">' +
+      h += '<g class="lieu ' + cls + (k === np ? ' ici' : '') + '" data-i="' + k + '" role="button" tabindex="0" aria-label="Escale ' + (k + 1) + ', ' + l.nom + '\u00a0: ' + l.sujet + (cls === 'ferme' ? ' (pas encore ouverte)' : fait ? ' (déjà visitée)' : '') + '" transform="translate(' + (q[0] - 80 * s) + ' ' + (q[1] - 124 * s) + ') scale(' + s + ')">' +
         '<ellipse cx="80" cy="125" rx="84" ry="13" fill="#3a2f52" opacity=".14"/><g class="dessin">' + A.lieu(l.id) + '</g>' +
         '<g class="etiquette" transform="translate(80 148)"><rect x="' + (-lw / 2) + '" y="-16" width="' + lw + '" height="32" rx="16" fill="#fff" stroke="' + K + '" stroke-width="2.500"/><text x="0" y="6.500" text-anchor="middle">' + l.nom + '</text></g>' +
         '<g class="pastille" transform="translate(10 30)"><circle r="17" fill="' + (fait ? '#ffd23f' : cls === 'ferme' ? '#d5d9e2' : '#fff') + '" stroke="' + K + '" stroke-width="2.500"/>' +
@@ -226,8 +273,9 @@
         '<rect class="touche" x="-14" y="-24" width="188" height="194" fill="transparent"/></g>';
     });
     var b = posBallon(G, dernier >= 0 ? dernier : np);
-    h += '<g id="ballon" style="transform:translate(' + b[0] + 'px,' + b[1] + 'px)"><g class="flotte"><g transform="translate(' + (-52 * s) + ' ' + (-141 * s) + ') scale(' + (0.86 * s) + ')">' + A.montgolfiere() + '</g></g></g></svg>';
-    boite.innerHTML = h;
+    if (np < LIEUX.length) c += '<i class="appel" style="left:' + (G.P[np][0] - 92 * s) + 'px;top:' + (G.P[np][1] - 116 * s) + 'px;width:' + (44 * s) + 'px;height:' + (44 * s) + 'px"></i>';
+    c += '<div id="ballon" style="left:' + (-52 * s) + 'px;top:' + (-141 * s) + 'px;width:' + (103.2 * s) + 'px;height:' + (146.2 * s) + 'px;transform:translate(' + b[0] + 'px,' + b[1] + 'px)"><svg class="flotte" viewBox="0 0 120 170">' + A.montgolfiere() + '</svg></div></div>';
+    boite.innerHTML = h + '</svg>' + c;
     return G;
   }
   function volVers(i, puis) {
@@ -241,28 +289,34 @@
   function carte() {
     ecran('carte'); enVol = false; messageCarte('');
     var np = prochain();
-    titre(np >= LIEUX.length ? 'Tout le voyage est fait !' : 'Où va le ballon ?', age + ' ans');
+    titre(np >= LIEUX.length ? 'Tout le voyage est fait\u00a0!' : 'Où va le ballon\u00a0?', age + ' ans');
     dessinePlan();
     if (np < LIEUX.length && dernier !== np) plusTard(function () { volVers(np); }, 500);
-    if (age === '4') plusTard(function () { dis([FR(np >= LIEUX.length ? 'Tu as fait tout le voyage ! Touche un endroit pour y retourner.' : 'Touche ' + LIEUX[np].nom + ' pour y aller en ballon.')]); }, 300);
+    if (age === '4') plusTard(function () { dis([FR(np >= LIEUX.length ? 'Tu as fait tout le voyage\u00a0! Touche un endroit pour y retourner.' : 'Touche ' + LIEUX[np].nom + ' pour y aller en ballon.')]); }, 300);
   }
   function choisitLieu(el) {
-    if (enVol || !el) return;
+    if (enVol || !el || tropTot()) return;
     var i = +el.dataset.i, np = prochain(); audio();
     if (i > np) {
       SON.oups(); el.classList.remove('refus'); void el.getBoundingClientRect(); el.classList.add('refus');
-      messageCarte('Pas encore ! D’abord : ' + LIEUX[np].nom + '.'); if (age === '4') dis([FR('Pas encore ! D’abord, ' + LIEUX[np].nom + '.')]);
+      messageCarte('Pas encore\u00a0! D’abord\u00a0: ' + LIEUX[np].nom + '.'); if (age === '4') dis([FR('Pas encore\u00a0! D’abord, ' + LIEUX[np].nom + '.')]);
       return;
     }
-    SON.clic(); enVol = true; arrete();
-    volVers(i, function () { demarre(i); });
+    SON.clic(); enVol = true; arrete(); el.classList.add('choisi');          // l'endroit touché répond tout de suite, avant que le ballon parte
+    volVers(i, function () { pousse('jeu'); demarre(i); });
   }
   $('plan').addEventListener('click', function (e) { choisitLieu(e.target.closest('.lieu')); });
   $('plan').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var l = e.target.closest('.lieu'); if (l) { e.preventDefault(); choisitLieu(l); } } });
 
   // ---------- les activités ----------
   var actif = null, redire = null;
-  zone.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; audio(); if (b.classList.contains('hp')) { if (redire) redire(); return; } if (actif) actif(b); });
+  function fou() { if (S) S.fous++; }                    // un toucher « dans le vide » : trop tôt, ou sur une carte déjà jouée
+  zone.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return; audio();
+    if (b.classList.contains('hp')) { if (redire) redire(); return; }
+    if (tropTot()) { fou(); return; }
+    if (actif) actif(b);
+  });
   $('redire').addEventListener('click', function () { audio(); SON.clic(); if (redire) redire(); });
   function perles() {
     var h = '', i; for (i = 0; i < S.tours.length; i++) h += '<i class="' + (i < S.k ? 'ok' : i === S.k ? 'ici' : '') + '"></i>';
@@ -272,20 +326,28 @@
     if (!R.refaire || S.rattrapes >= 2) return;
     var r = R.refaire(); if (!r) return;
     var fin = S.tours.length; if (S.tours[fin - 1].t === 'memoire') fin--;
-    S.tours.splice(Math.max(S.k + 2, fin), 0, r); S.rattrapes++; perles();
+    S.tours.splice(fin, 0, r); S.rattrapes++; perles();
   }
   function reussi(R, el, pause) {
     SON.bon(); eclats(el);
+    S.notes++; if (!R.fautes) S.justes++;
+    if (R.retiens) S.retiens = R.retiens;
     if (R.mot) { if (R.fautes) { /* déjà noté comme raté */ } else su(R.mot); garde(); }
     if (R.apres) aide(R.apres());
     if (R.apresDire) dis(R.apresDire());
     plusTard(suivant, pause || (age === '4' ? 2000 : 2300));
   }
-  function fautif(R) {
-    SON.oups(); R.fautes++; S.err++;
+  // une erreur : on montre ce qui a été touché et son nom, puis ce qu'on cherche ; Kiko le redit
+  function fautif(R, touche) {
+    SON.oups(); R.fautes++; S.err++; verrouille(700);
     if (R.fautes === 1 && R.mot) { rate(R.mot); garde(); rattrape(R); }
-    if (R.secours) aide(R.secours());
-    dis(R.secoursDire ? R.secoursDire() : R.dire ? R.dire() : []);
+    var h = '', suite = R.secoursDire ? R.secoursDire() : R.dire ? R.dire() : [];
+    if (touche && touche.mot) { touche.en = touche.en || M[touche.mot].en; h = '<span class="pris"><span class="fr">Tu as touché\u00a0:</span>' + (touche.img ? A.dessin(touche.mot, touche.teinte) : '') + '<span class="en" lang="en">' + touche.en + '</span>' + (audible() ? '' : '<span class="pron">«\u00a0' + (touche.pron || M[touche.mot].pron) + '\u00a0»</span>') + '<span class="fr">' + (touche.fr || M[touche.mot].fr) + '</span></span>'; }
+    else if (touche && touche.texte) h = '<span class="pris"><span class="fr">' + touche.texte + '</span></span>';
+    if (R.secours) h += '<span class="cherche">' + (h ? '<span class="fr">On cherche\u00a0:</span>' : '') + R.secours() + '</span>';
+    if (h) aide(h);
+    if (touche && touche.mot && age === '4') suite = [FR('Ça, c’est'), EN(touche.en + '.'), FR('Écoute encore.')].concat(R.dire ? R.dire() : []);
+    dis(suite);
   }
 
   // découvrir : on touche chaque image, Kiko dit son nom
@@ -293,14 +355,22 @@
     var texte = age === '4' ? 'Touche chaque image pour l’écouter.' : 'Touche les images pour écouter leur nom en anglais.', vus = {}, n = 0, parti = false;
     consigne(texte);
     zone.innerHTML = '<div class="grille img decouvre">' + R.mots.map(function (id) { return '<button type="button" class="carte" data-id="' + id + '" aria-label="' + M[id].fr + '">' + A.dessin(id) + (age === '7' ? '<b lang="en">' + M[id].en + '</b>' : '') + '</button>'; }).join('') + '</div>' +
-      (age === '7' ? '<button type="button" class="gros" id="parti">C’est parti !</button>' : '');
+      (age === '7' ? '<button type="button" class="gros" id="parti">C’est parti\u00a0!</button>' : '');
     ajuste();
-    redire = function () { dis(age === '4' ? [FR(texte)] : [EN('Hello!')]); };
+    redire = function () { dis([FR(texte)]); };
     dis([EN('Hello!')].concat(age === '4' ? [FR(S.lieu.dit + ' ' + texte)] : []));
     actif = function (b) {
-      if (b.id === 'parti') { if (!parti) { parti = true; SON.clic(); suivant(); } return; }
+      if (b.id === 'parti') {
+        if (parti) return;
+        if (n < R.mots.length && !etat.fait[age][S.lieu.id]) {       // première visite : chaque mot s'écoute une fois
+          SON.oups(); aide('<span class="fr">Touche d’abord chaque image pour écouter son nom.</span>');
+          [].forEach.call(zone.querySelectorAll('.carte:not(.vu)'), function (c) { c.classList.add('indice'); });
+          return;
+        }
+        parti = true; SON.clic(); suivant(); return;
+      }
       var id = b.dataset.id; if (!id || parti) return;
-      SON.carte(); b.classList.remove('saute'); void b.offsetWidth; b.classList.add('vu'); b.classList.add('saute');
+      SON.carte(); b.classList.remove('saute', 'indice'); void b.offsetWidth; b.classList.add('vu'); b.classList.add('saute');
       aide(motHtml(id, { fr: 1 })); dis([EN(M[id].en)]);
       if (!vus[id]) { vus[id] = 1; n++; }
       if (n === R.mots.length) { if (age === '4') { parti = true; plusTard(function () { eclats(b); SON.bon(); }, 900); plusTard(suivant, 2100); } else $('parti').classList.add('pret'); }
@@ -323,12 +393,13 @@
     $('redire').hidden = !R.dire; redire = function () { annonce(false); };
     annonce(true);
     actif = function (b) {
-      var k = b.dataset.k; if (fini || k === undefined) return;
+      var k = b.dataset.k; if (k === undefined) return;
+      if (fini) { if (k !== R.bon) fou(); return; }
       if (k === R.bon) {
         fini = true; b.classList.add('oui'); [].forEach.call(zone.querySelectorAll('.carte'), function (c) { c.classList.remove('indice'); if (c !== b) c.classList.add('pale'); });
         reussi(R, b);
       } else {
-        b.classList.add('non'); b.disabled = true; fautif(R);
+        b.classList.add('non'); b.disabled = true; fautif(R, R.opts.filter(function (o) { return o.k === k; })[0]);
         if (age === '4' || R.fautes >= 2) { var j = zone.querySelector('.carte[data-k="' + R.bon + '"]'); if (j) j.classList.add('indice'); }
       }
     };
@@ -351,7 +422,8 @@
         [].forEach.call(zone.querySelectorAll('.tuile'), function (t) { t.classList.remove('indice'); });
         if (pos === R.pieces.length) { fini = true; cases[0].parentNode.classList.add('oui'); [].forEach.call(zone.querySelectorAll('.tuile:not(.prise)'), function (t) { t.classList.add('pale'); t.disabled = true; }); reussi(R, cases[0].parentNode, 2600); }
       } else {
-        b.classList.remove('tremble'); void b.offsetWidth; b.classList.add('tremble'); ici++; fautif(R);
+        b.classList.remove('tremble'); void b.offsetWidth; b.classList.add('tremble'); ici++;
+        fautif(R, { texte: (pos ? 'Après «\u00a0<b lang="en">' + R.pieces[pos - 1] + '</b>\u00a0», ce' : 'Ce') + ' n’est pas «\u00a0<b lang="en">' + b.dataset.t + '</b>\u00a0». ' + (ici >= 2 ? (R.genre === 'lettres' ? 'La bonne lettre brille.' : 'Le bon mot brille.') : audible() ? 'Écoute encore.' : 'Cherche encore.') });
         if (ici >= 2) { var j = [].filter.call(zone.querySelectorAll('.tuile:not(.prise)'), function (t) { return t.dataset.t === R.pieces[pos]; })[0]; if (j) j.classList.add('indice'); }
       }
     };
@@ -364,7 +436,7 @@
 
   // mémoire : une carte montre l'image, l'autre dit le mot
   function jMemoire(R) {
-    var jeu = [], ouvertes = [], trouves = 0, bloque = false, texte = 'Retourne deux cartes : trouve l’image et le mot qui va avec.';
+    var jeu = [], ouvertes = [], trouves = 0, bloque = false, texte = 'Retourne deux cartes\u00a0: trouve l’image et le mot qui va avec.';
     R.mots.forEach(function (id) { jeu.push({ id: id, g: 'img' }, { id: id, g: 'son' }); }); jeu = R.cartes = melange(jeu);
     consigne(age === '4' ? 'Trouve l’image et son mot.' : texte);
     zone.innerHTML = '<div class="grille memo">' + jeu.map(function (q, j) { return '<button type="button" class="carte memo" data-j="' + j + '" aria-label="Carte ' + (j + 1) + '"><span class="dos"><svg viewBox="0 0 120 170" aria-hidden="true">' + A.montgolfiere() + '</svg></span><span class="face"></span></button>'; }).join('') + '</div>';
@@ -372,7 +444,8 @@
     $('redire').hidden = false; redire = function () { dis([FR(texte)]); };
     if (age === '4') dis([FR(texte)]);
     actif = function (b) {
-      if (bloque || !b.classList.contains('memo') || b.classList.contains('ouverte')) return;
+      if (!b.classList.contains('memo') || b.classList.contains('ouverte')) return;
+      if (bloque) { fou(); return; }
       var q = jeu[+b.dataset.j];
       b.querySelector('.face').innerHTML = q.g === 'img' ? A.dessin(q.id) : (audible() ? '<i class="hp">' + HP + '</i>' : '<span class="en" lang="en">' + M[q.id].en + '</span><span class="pron">«\u00a0' + M[q.id].pron + '\u00a0»</span>');
       b.classList.add('ouverte'); SON.carte(); dis([EN(M[q.id].en)]); ouvertes.push(b);
@@ -390,36 +463,36 @@
 
   // ---------- la fabrique des tours ----------
   function touche(id, parmi, n) {            // 4 ans : écouter, toucher la bonne image
-    return { t: 'choix', img: true, mot: id, bon: id, opts: melange([id].concat(autres(id, n - 1, parmi))).map(function (x) { return { k: x, h: A.dessin(x), label: M[x].fr }; }),
-      consigne: 'Écoute, et touche la bonne image.', fr4: 'Écoute bien, et touche la bonne image.', dire: function () { return [EN(M[id].en)]; }, ecrit: function () { return motHtml(id); },
+    return { t: 'choix', img: true, mot: id, bon: id, opts: melange([id].concat(autres(id, n - 1, parmi))).map(function (x) { return { k: x, h: A.dessin(x), label: M[x].fr, mot: x, img: true }; }),
+      consigne: function () { return audible() ? 'Écoute, et touche la bonne image.' : 'Lis le mot, et touche la bonne image.'; }, fr4: 'Écoute bien, et touche la bonne image.', dire: function () { return [EN(M[id].en)]; }, ecrit: function () { return motHtml(id); },
       secours: function () { return motHtml(id); }, secoursDire: function () { return [FR('Écoute encore.'), EN(M[id].en)]; }, apres: function () { return motHtml(id, { fr: 1 }); }, apresDire: function () { return [EN(oui() + ' ' + M[id].en + '.')]; },
       refaire: function () { return touche(id, parmi, n); } };
   }
   var F = {};
   F.lire = function (i, mot, pool) {
     var id = mot(), n = i < 2 ? 3 : 4;
-    return { t: 'choix', mot: id, bon: id, stim: grande(id), opts: melange([id].concat(autres(id, n - 1, pool))).map(function (x) { return { k: x, h: '<span lang="en">' + M[x].en + '</span>' }; }), consigne: 'Lis, et touche le bon mot.',
+    return { t: 'choix', mot: id, bon: id, stim: grande(id), opts: melange([id].concat(autres(id, n - 1, pool))).map(function (x) { return { k: x, h: '<span lang="en">' + M[x].en + '</span>', mot: x }; }), consigne: 'Regarde l’image, et touche son nom.',
       secours: function () { return motHtml(id, { cache: 1, fr: 1 }); }, secoursDire: function () { return [EN(M[id].en)]; }, apres: function () { return motHtml(id, { fr: 1 }); }, apresDire: function () { return [EN(oui() + ' ' + M[id].en + '.')]; },
       refaire: function () { return F.lire(i, function () { return id; }, pool); } };
   };
   F.ecoute = function (i, mot, pool) {
     var id = mot(), n = i < 2 ? 3 : 4;
     return { t: 'choix', mot: id, bon: id, stim: function () { return audible() ? '<button type="button" class="hp" aria-label="Réécouter">' + HP + '</button>' : grande(id); },
-      opts: melange([id].concat(autres(id, n - 1, TH[M[id].theme]))).map(function (x) { return { k: x, h: '<span lang="en">' + M[x].en + '</span>' }; }),
+      opts: melange([id].concat(autres(id, n - 1, TH[M[id].theme]))).map(function (x) { return { k: x, h: '<span lang="en">' + M[x].en + '</span>', mot: x }; }),
       consigne: function () { return audible() ? 'Écoute, et touche le mot que tu entends.' : 'Lis, et touche le bon mot.'; }, dire: function () { return [EN(M[id].en)]; },
       secours: function () { return motHtml(id, { img: 1, cache: 1, fr: 1 }); }, apres: function () { return motHtml(id, { img: 1, fr: 1 }); }, apresDire: function () { return [EN(oui() + ' ' + M[id].en + '.')]; },
       refaire: function () { return F.ecoute(i, function () { return id; }, pool); } };
   };
   F.ecris = function (i, mot) {
     var max = i < 2 ? 6 : 12, id = mot(function (x) { return /^[a-z]+$/.test(M[x].en) && M[x].en.length <= max; }); if (!id) return null;
-    return { t: 'ordre', genre: 'lettres', mot: id, pieces: M[id].en.split(''), stim: grande(id) + '<p class="gloss">' + M[id].fr + '</p>', consigne: 'Écris le mot : touche les lettres dans l’ordre.',
+    return { t: 'ordre', genre: 'lettres', mot: id, pieces: M[id].en.split(''), stim: grande(id) + '<p class="gloss">' + M[id].fr + '</p>', consigne: 'Écris le mot\u00a0: touche les lettres dans l’ordre.',
       dire: function () { return [EN(M[id].en)]; }, apres: function () { return motHtml(id, { fr: 1 }); }, apresDire: function () { return [EN(oui() + ' ' + M[id].en + '.')]; }, refaire: function () { return F.ecris(i, function () { return id; }); } };
   };
-  var SALUTS = [['How are you?', 'Comment vas-tu ?'], ['I am fine, thank you.', 'Je vais bien, merci.'], ['What is your name?', 'Comment t’appelles-tu ?'], ['My name is Kiko.', 'Je m’appelle Kiko.'], ['See you soon!', 'À bientôt !']];
+  var SALUTS = [['How are you?', 'Comment vas-tu\u00a0?'], ['I am fine, thank you.', 'Je vais bien, merci.'], ['What is your name?', 'Comment t’appelles-tu\u00a0?'], ['My name is Kiko.', 'Je m’appelle Kiko.'], ['See you soon!', 'À bientôt\u00a0!']];
   function unePhrase(i, mot, pool, k) {
     var l = LIEUX[i].id, id, m, autre;
     if (l === 'maison') { id = mot(function (x) { return M[x].mon; }); m = M[id]; return { mot: id, en: 'This is my ' + m.en + '.', fr: 'Voici ' + m.mon + '.', img: id }; }
-    if (l === 'parc') { id = mot(); m = M[id]; return { mot: id, en: 'It is ' + m.en + '.', fr: 'C’est ' + m.fr + '.', img: id }; }
+    if (l === 'parc') { id = mot(); m = M[id]; return { mot: id, en: 'The balloon is ' + m.en + '.', fr: 'Le ballon est ' + m.fr + '.', img: id }; }
     if (l === 'zoo' || l === 'ferme') { id = mot(); m = M[id]; autre = m.art === 'a' ? 'an' : 'a'; return l === 'zoo' ? { mot: id, en: 'It is ' + m.art + ' ' + m.en + '.', fr: 'C’est ' + m.fr + '.', img: id, extras: [autre] } : { mot: id, en: 'I have ' + m.art + ' ' + m.en + '.', fr: 'J’ai ' + m.fr + '.', img: id, extras: [autre] }; }
     if (l === 'marche') { id = mot(); m = M[id]; return { mot: id, en: 'I like ' + m.pl + '.', fr: 'J’aime ' + m.aime + '.', img: id, extras: ['am'] }; }
     if (l === 'plage') { id = unParmi(TH.meteo.filter(function (x) { return M[x].adj && (!k || x !== unePhrase.avant); })); unePhrase.avant = id; m = M[id]; return { mot: id, en: 'It is ' + m.adj + '.', fr: m.ilfait, img: id, extras: ['a'] }; }
@@ -428,20 +501,21 @@
   F.phrase = function (i, mot, pool, k) {
     if (!k) unePhrase.dec = alea(SALUTS.length);
     var q = unePhrase(i, mot, pool, k);
-    return { t: 'ordre', genre: 'mots', mot: q.mot, pieces: q.en.split(' '), extras: i >= 3 ? q.extras : null, stim: grande(q.img) + '<p class="gloss">«\u00a0' + q.fr + '\u00a0»</p>', consigne: 'Fais la phrase : touche les mots dans l’ordre.',
-      dire: i < 3 ? function () { return [EN(q.en)]; } : null, secoursDire: function () { return [EN(q.en)]; }, apres: function () { return phraseHtml(q.en, q.fr); }, apresDire: function () { return [EN(oui() + ' ' + q.en)]; } };
+    return { t: 'ordre', genre: 'mots', mot: q.mot, pieces: q.en.split(' '), extras: i >= 3 ? q.extras : null, stim: grande(q.img) + '<p class="gloss">«\u00a0' + q.fr + '\u00a0»</p>', consigne: 'Fais la phrase\u00a0: touche les mots dans l’ordre.',
+      dire: i < 3 ? function () { return [EN(q.en)]; } : null, secoursDire: function () { return [EN(q.en)]; }, apres: function () { return phraseHtml(q.en, q.fr); }, apresDire: function () { return [EN(oui() + ' ' + q.en)]; },
+      retiens: '<b lang="en">' + q.en + '</b> «\u00a0' + q.fr + '\u00a0»' };
   };
   var TEINTES = ['red', 'blue', 'green', 'yellow', 'pink', 'purple', 'orange', 'black'];
   F.consigne = function (i, mot, pool) {
     var l = LIEUX[i].id, id, m, en, fr, opts, bon, sec, c, v, c2, v2, parle = i >= 6;
     if (l === 'fete') {
       v = tire(TH.vetements, 2); c = melange(TEINTES).slice(0, 2); id = v[0]; bon = v[0] + '_' + c[0]; en = 'Touch the ' + M[c[0]].en + ' ' + M[v[0]].en + '.'; fr = '';
-      opts = [[v[0], c[0]], [v[0], c[1]], [v[1], c[0]], [v[1], c[1]]].map(function (o) { return { k: o[0] + '_' + o[1], h: A.dessin(o[0], M[o[1]].hex), label: M[o[0]].fr + ' ' + M[o[1]].fr }; });
+      opts = [[v[0], c[0]], [v[0], c[1]], [v[1], c[0]], [v[1], c[1]]].map(function (o) { return { k: o[0] + '_' + o[1], h: A.dessin(o[0], M[o[1]].hex), label: M[o[0]].fr + ' ' + M[o[1]].fr, mot: o[0], img: true, teinte: M[o[1]].hex, en: M[o[1]].en + ' ' + M[o[0]].en, pron: M[o[1]].pron + ' ' + M[o[0]].pron, fr: M[o[0]].fr + ' ' + M[o[1]].fr }; });
       sec = function () { return A.dessin(v[0], M[c[0]].hex) + '<span class="en" lang="en">' + M[c[0]].en + ' ' + M[v[0]].en + '</span>'; };
     } else {
       id = l === 'plage' ? mot(function (x) { return M[x].ton; }) : mot(); m = M[id]; bon = id;
       en = l === 'plage' ? 'Touch your ' + m.en + '.' : 'Touch the ' + m.en + ' balloon.'; fr = l === 'plage' ? 'Touche ' + m.ton + '.' : 'Touche le ballon ' + m.fr + '.';
-      opts = [id].concat(autres(id, 3, TH[m.theme])).map(function (x) { return { k: x, h: A.dessin(x), label: M[x].fr }; });
+      opts = [id].concat(autres(id, 3, TH[m.theme])).map(function (x) { return { k: x, h: A.dessin(x), label: M[x].fr, mot: x, img: true }; });
       sec = function () { return A.dessin(id) + '<span class="fr">«\u00a0' + fr + '\u00a0»</span>'; };
     }
     return { t: 'choix', img: true, mot: id, bon: bon, opts: melange(opts), stim: function () { return parle && audible() ? '<button type="button" class="hp" aria-label="Réécouter">' + HP + '</button>' : '<p class="replique" lang="en">' + en + '</p>'; },
@@ -452,18 +526,18 @@
   function voisins(n) { return melange([n - 1, n + 1, n - 10, n + 10, n + 2, n - 2].filter(function (x) { return x >= 1 && x <= 20; })).slice(0, 3); }
   function etoilesN(n) { var h = '<div class="groupe etoiles n' + (n > 10 ? 'g' : 'p') + '">', j; for (j = 0; j < n; j++) h += ETOILE; return h + '</div>'; }
   F.nombre = function (i, mot, pool, k, impose) {
-    var id = impose || (k % 2 ? unParmi(tire(TH.nombres.slice(10), 3)) : mot()), n = M[id].n, genre = k % 3, autresN = voisins(n), base;
+    var id = impose || mot(), n = M[id].n, genre = k % 3, autresN = voisins(n), base;
     base = { t: 'choix', mot: id, bon: String(n), apres: function () { return '<span class="chiffre">' + n + '</span>' + motHtml(id, { fr: 1 }); }, apresDire: function () { return [EN(oui() + ' ' + M[id].en + '.')]; },
       secoursDire: function () { return [EN(M[id].en)]; }, refaire: function () { return F.nombre(i, mot, pool, k, id); } };
     if (genre === 1) {           // entendre le nombre, toucher les chiffres
       base.stim = function () { return audible() ? '<button type="button" class="hp" aria-label="Réécouter">' + HP + '</button>' : '<p class="replique" lang="en">' + M[id].en + '</p>'; };
       base.consigne = function () { return audible() ? 'Écoute, et touche le bon nombre.' : 'Lis, et touche le bon nombre.'; }; base.dire = function () { return [EN(M[id].en)]; };
-      base.opts = melange([n].concat(autresN)).map(function (x) { return { k: String(x), h: '<span class="chiffre">' + x + '</span>' }; });
+      base.opts = melange([n].concat(autresN)).map(function (x) { return { k: String(x), h: '<span class="chiffre">' + x + '</span>', mot: 'n' + x, en: x + ' = ' + M['n' + x].en }; });
       base.secours = function () { return (audible() ? '' : '<span class="pron">«\u00a0' + M[id].pron + '\u00a0»</span>') + '<span class="fr">' + M[id].fr + '</span>'; };
     } else {                     // voir le nombre (en chiffres ou en étoiles à compter), toucher le mot
       base.stim = genre === 2 && n <= 12 ? etoilesN(n) : '<p class="grosNombre">' + n + '</p>';
       base.consigne = genre === 2 && n <= 12 ? 'Compte les étoiles, et touche le bon mot.' : 'Lis le nombre, et touche le bon mot.';
-      base.opts = melange([n].concat(autresN)).map(function (x) { return { k: String(x), h: etiquette(M['n' + x].en) }; });
+      base.opts = melange([n].concat(autresN)).map(function (x) { return { k: String(x), h: etiquette(M['n' + x].en), mot: 'n' + x, en: M['n' + x].en + ' = ' + x }; });
       base.secours = function () { return (audible() ? '' : '<span class="pron">«\u00a0' + M[id].pron + '\u00a0»</span>') + '<span class="fr">' + M[id].fr + '</span>'; };
     }
     return base;
@@ -472,27 +546,33 @@
     var id = mot(function (x) { return M[x].les; }), m = M[id], n = 2 + alea(i >= 5 ? 7 : 5), n2 = n + (n > 2 && alea(2) ? -1 : 1), autre = M[unParmi(TH[m.theme].filter(function (x) { return x !== id && M[x].les; }))], h = '<div class="groupe n' + (n > 4 ? 'g' : 'p') + '">', j;
     for (j = 0; j < n; j++) h += A.dessin(id);
     function txt(nb, w) { return M['n' + nb].en + ' ' + w.pl; }
+    function opt(k, nb, w) { return { k: k, h: etiquette(txt(nb, w)), texte: '«\u00a0<b lang="en">' + txt(nb, w) + '</b>\u00a0» veut dire\u00a0: ' + M['n' + nb].fr + ' ' + w.les + '.' }; }
     return { t: 'choix', mot: id, bon: 'a', stim: h + '</div>', consigne: 'Compte, et touche la bonne étiquette.',
-      opts: melange([{ k: 'a', h: etiquette(txt(n, m)) }, { k: 'b', h: etiquette(txt(n2, m)) }, { k: 'c', h: etiquette(txt(n, autre)) }, { k: 'd', h: etiquette(txt(n2, autre)) }]),
+      opts: melange([opt('a', n, m), opt('b', n2, m), opt('c', n, autre), opt('d', n2, autre)]),
       secours: function () { return motHtml(id, { img: 1, fr: 1 }) + '<span class="fr">' + M['n' + n].fr + ' = <b lang="en">' + M['n' + n].en + '</b></span>'; }, secoursDire: function () { return [EN(txt(n, m))]; },
-      apres: function () { return phraseHtml(txt(n, m), M['n' + n].fr + ' ' + m.les); }, apresDire: function () { return [EN(oui() + ' ' + txt(n, m) + '.')]; } };
+      apres: function () { return phraseHtml(txt(n, m), M['n' + n].fr + ' ' + m.les); }, apresDire: function () { return [EN(oui() + ' ' + txt(n, m) + '.')]; },
+      retiens: '<b lang="en">' + txt(n, m) + '</b> «\u00a0' + M['n' + n].fr + ' ' + m.les + '\u00a0»' };
   };
   var DIALOGUES = [
-    { q: 'Hello!', r: 'Hello! How are you?', x: ['Goodbye!', 'Good night!'], frq: 'Bonjour !', fr: '«\u00a0Bonjour ! — Bonjour ! Comment vas-tu ?\u00a0»' },
-    { q: 'Goodbye!', r: 'See you soon!', x: ['Good morning!', 'I am seven.'], frq: 'Au revoir !', fr: '«\u00a0Au revoir ! — À bientôt !\u00a0»' },
-    { q: 'How are you?', r: 'I am fine, thank you.', x: ['My name is Kiko.', 'It is a hat.'], frq: 'Comment vas-tu ?', fr: '«\u00a0Comment vas-tu ? — Je vais bien, merci.\u00a0»' },
-    { q: 'What is your name?', r: 'My name is Sam.', x: ['I am fine, thank you.', 'I like apples.'], frq: 'Comment t’appelles-tu ?', fr: '«\u00a0Comment t’appelles-tu ? — Je m’appelle Sam.\u00a0»' },
-    { q: 'How old are you?', r: 'I am seven.', x: ['I am fine, thank you.', 'It is sunny.'], frq: 'Quel âge as-tu ?', fr: '«\u00a0Quel âge as-tu ? — J’ai sept ans.\u00a0»' },
-    { q: 'Here is a cake for you.', r: 'Thank you!', x: ['Goodbye!', 'I am seven.'], frq: 'Voici un gâteau pour toi.', fr: '«\u00a0Voici un gâteau pour toi. — Merci !\u00a0»' }];
+    { q: 'Hello!', r: 'Hello! How are you?', x: ['Goodbye!', 'Good night!'], frq: 'Bonjour\u00a0!', fr: '«\u00a0Bonjour\u00a0! — Bonjour\u00a0! Comment vas-tu\u00a0?\u00a0»' },
+    { q: 'Goodbye!', r: 'See you soon!', x: ['Good morning!', 'I am seven.'], frq: 'Au revoir\u00a0!', fr: '«\u00a0Au revoir\u00a0! — À bientôt\u00a0!\u00a0»' },
+    { q: 'How are you?', r: 'I am fine, thank you.', x: ['My name is Kiko.', 'It is a hat.'], frq: 'Comment vas-tu\u00a0?', fr: '«\u00a0Comment vas-tu\u00a0? — Je vais bien, merci.\u00a0»' },
+    { q: 'What is your name?', r: 'My name is Sam.', x: ['I am fine, thank you.', 'I like apples.'], frq: 'Comment t’appelles-tu\u00a0?', fr: '«\u00a0Comment t’appelles-tu\u00a0? — Je m’appelle Sam.\u00a0»' },
+    { q: 'How old are you?', r: 'I am seven.', x: ['I am fine, thank you.', 'It is sunny.'], frq: 'Quel âge as-tu\u00a0?', fr: '«\u00a0Quel âge as-tu\u00a0? — J’ai sept ans.\u00a0»' },
+    { q: 'Here is a cake for you.', r: 'Thank you!', x: ['Goodbye!', 'I am seven.'], frq: 'Voici un gâteau pour toi.', fr: '«\u00a0Voici un gâteau pour toi. — Merci\u00a0!\u00a0»' }];
+  var VEUTDIRE = { 'Goodbye!': 'Au revoir\u00a0!', 'Good night!': 'Bonne nuit\u00a0!', 'Good morning!': 'Bonjour\u00a0!', 'I am seven.': 'J’ai sept ans.', 'My name is Kiko.': 'Je m’appelle Kiko.', 'It is a hat.': 'C’est un chapeau.',
+    'I am fine, thank you.': 'Je vais bien, merci.', 'I like apples.': 'J’aime les pommes.', 'It is sunny.': 'Il y a du soleil.' };
   F.dialogue = function (i, mot, pool, k) {
     if (!k) F.dialogue.ordre = i === 0 ? melange([0, 1]) : melange([2, 3, 4, 5]);
     var d = DIALOGUES[F.dialogue.ordre[k % F.dialogue.ordre.length]];
-    return { t: 'choix', long: true, mot: null, bon: 'a', stim: '<p class="replique" lang="en">' + d.q + '</p>', consigne: 'Kiko te parle. Que lui réponds-tu ?', dire: function () { return [EN(d.q)]; },
-      opts: melange([{ k: 'a', h: etiquette(d.r) }, { k: 'b', h: etiquette(d.x[0]) }, { k: 'c', h: etiquette(d.x[1]) }]), secours: function () { return '<span class="fr">Kiko dit : «\u00a0' + d.frq + '\u00a0»</span>'; },
-      apres: function () { return '<span class="fr">' + d.fr + '</span>'; }, apresDire: function () { return [EN(d.r)]; } };
+    return { t: 'choix', long: true, mot: null, bon: 'a', stim: '<p class="replique" lang="en">' + d.q + '</p>', consigne: 'Kiko te parle. Que lui réponds-tu\u00a0?', dire: function () { return [EN(d.q)]; },
+      opts: melange([{ k: 'a', h: etiquette(d.r) }].concat(d.x.map(function (x, j) { return { k: 'bc'.charAt(j), h: etiquette(x), texte: '«\u00a0<b lang="en">' + x + '</b>\u00a0» veut dire\u00a0: «\u00a0' + VEUTDIRE[x] + '\u00a0»' }; }))),
+      secours: function () { return '<span class="fr">Kiko dit\u00a0: «\u00a0' + d.frq + '\u00a0»</span>'; },
+      apres: function () { return '<span class="en phrase" lang="en">' + d.q + ' — ' + d.r + '</span><span class="fr">' + d.fr + '</span>'; }, apresDire: function () { return [EN(d.r)]; },
+      retiens: '<b lang="en">' + d.q + ' — ' + d.r + '</b> ' + d.fr };
   };
 
-  var C4 = [{ n: 4, choix: 2, tours: 5, paires: 2 }, { n: 5, choix: 2, tours: 6, paires: 3 }, { n: 5, choix: 3, tours: 6, paires: 3 }, { n: 5, choix: 3, tours: 6, paires: 3 },
+  var C4 = [{ n: 4, choix: 3, tours: 5, paires: 2 }, { n: 5, choix: 3, tours: 6, paires: 3 }, { n: 5, choix: 3, tours: 6, paires: 3 }, { n: 5, choix: 3, tours: 6, paires: 3 },
     { n: 6, choix: 3, tours: 7, paires: 4 }, { n: 6, choix: 4, tours: 7, paires: 4 }, { n: 6, choix: 4, tours: 8, paires: 4 }, { n: 6, choix: 4, tours: 8, paires: 5 }];
   var P7 = [
     [['lire', 3], ['ecoute', 3], ['ecris', 2], ['phrase', 2], ['dialogue', 1]],
@@ -504,18 +584,22 @@
     [['lire', 2], ['ecoute', 2], ['ecris', 3], ['consigne', 3], ['phrase', 2]],
     [['ecoute', 3], ['ecris', 3], ['consigne', 3], ['dialogue', 3], ['phrase', 2]]];
   function prepare(i) {
-    var lieu = LIEUX[i], pool = [], T = [], ms, c, file, cur = 0, k, vieux;
+    var lieu = LIEUX[i], pool = [], T = [], ms, c, file, cur = 0, k, vieux, encore = '';
+    function vus(l) { return l.every(function (id) { var f = etat.mots[age][id]; return f && f.v; }); }
     lieu.themes.forEach(function (t) { pool = pool.concat(TH[t]); });
     if (age === '4') {
       c = C4[i];
-      if (lieu.id === 'ecole') pool = pool.slice(0, 5).every(function (id) { var f = etat.mots['4'][id]; return f && f.v; }) ? pool.slice(0, 10) : pool.slice(0, 5);
+      if (lieu.id === 'ecole') pool = vus(pool.slice(0, 5)) ? pool.slice(0, 10) : pool.slice(0, 5);          // d'abord de 1 à 5, puis jusqu'à 10
       ms = tire(pool, c.n); if (lieu.id === 'ecole') ms.sort(function (a, b) { return M[a].n - M[b].n; });
       T.push({ t: 'decouvre', mots: ms });
       file = melange(ms); for (k = 0; k < c.tours; k++) { if (k && k % file.length === 0) { vieux = file[file.length - 1]; do file = melange(ms); while (file[0] === vieux); } T.push(touche(file[k % file.length], ms, k < 2 ? Math.max(2, c.choix - 1) : c.choix)); }
-      if (i >= 4) tire(anciens(i), 2).forEach(function (id) { T.splice(2 + alea(c.tours - 1), 0, touche(id, TH[M[id].theme], c.choix)); });
+      if (i >= 4) tire(anciens(i), 2).forEach(function (id) { T.splice(2 + alea(c.tours - 1), 0, touche(id, M[id].theme === 'nombres' ? TH.nombres.slice(0, 10) : TH[M[id].theme], c.choix)); });
       T.push({ t: 'memoire', mots: tire(ms, c.paires) });
     } else {
-      ms = tire(pool, lieu.id === 'ecole' ? 10 : Math.min(8, pool.length)); if (lieu.id === 'ecole') ms.sort(function (a, b) { return M[a].n - M[b].n; });
+      if (lieu.id === 'ecole') {               // les nombres s'apprennent dans l'ordre : de 1 à 10, puis de 11 à 20, ensuite un mélange ; on n'interroge que ceux qu'on vient de montrer
+        ms = !vus(pool.slice(0, 10)) ? pool.slice(0, 10) : !vus(pool.slice(10)) ? pool.slice(10) : tire(pool, 10).sort(function (a, b) { return M[a].n - M[b].n; });
+        if (ms[9] === 'n10') encore = 'Rejoue pour découvrir les nombres de 11 à 20\u00a0!';
+      } else ms = tire(pool, Math.min(8, pool.length));
       T.push({ t: 'decouvre', mots: ms });
       file = melange(ms);
       var mot = function (filtre) { var a, id, reste; for (a = 0; a < file.length; a++) { id = file[(cur + a) % file.length]; if (!filtre || filtre(id)) { cur = cur + a + 1; return id; } } reste = melange(pool).filter(filtre); return reste[0] || null; };
@@ -527,46 +611,57 @@
         }
       });
     }
-    return { tours: T, mots: ms };
+    return { tours: T, mots: ms, encore: encore };
   }
 
   // ---------- une escale ----------
   function demarre(i) {
     var lieu = LIEUX[i], p = prepare(i);
-    S = { i: i, lieu: lieu, tours: p.tours, mots: p.mots, k: 0, err: 0, rattrapes: 0, dit: {} };
+    S = { i: i, lieu: lieu, tours: p.tours, mots: p.mots, encore: p.encore, k: 0, err: 0, rattrapes: 0, dit: {}, notes: 0, justes: 0, fous: 0, retiens: '' };
     ecran('jeu'); document.body.dataset.lieu = lieu.id;
     $('jeu').style.setProperty('--ciel', lieu.ciel); $('jeu').style.setProperty('--sol', lieu.sol);
     $('decor').innerHTML = A.lieu(lieu.id);
-    titre(lieu.nom, lieu.sujet); tour();
+    titre(maj(lieu.nom), lieu.sujet); tour();
   }
   function tour() {
-    var R = S.tours[S.k]; R.fautes = 0; actif = null; redire = null;
+    var R = S.tours[S.k]; R.fautes = 0; actif = null; redire = null; verrouille(450);       // un toucher parti avant la question ne compte pas
     aide(''); $('redire').hidden = false; perles();
     zone.className = 'j-' + R.t; JEUX[R.t](R);
     if (!CALME) { zone.classList.remove('arrive'); void zone.offsetWidth; zone.classList.add('arrive'); }
   }
   function suivant() { if (!S) return; S.k++; if (S.k >= S.tours.length) fin(); else tour(); }
 
+  // L'escale est gagnée quand trois réponses sur cinq au moins sont justes du premier coup, sans taper partout :
+  // un enfant qui devine ou qui tape au hasard la rejoue (les mots ratés reviennent plus souvent).
   function fin() {
-    var id = S.lieu.id, etoiles = age === '4' ? 3 : (S.err <= 1 ? 3 : S.err <= 4 ? 2 : 1), adresse = '', np, h = '', i;
-    etat.fait[age][id] = Math.max(etat.fait[age][id] || 0, etoiles); garde();
-    try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(age, 'anglais-' + age + '-' + id + '-' + jour()) || ''; } catch (e) { adresse = ''; }
+    var id = S.lieu.id, valide = !S.notes || (S.justes / S.notes >= 0.6 && S.fous <= S.tours.length), etoiles = !valide ? 0 : age === '4' ? 3 : (S.err <= 1 ? 3 : S.err <= 4 ? 2 : 1), adresse = '', np, h = '', i;
+    if (valide) {
+      etat.fait[age][id] = Math.max(etat.fait[age][id] || 0, etoiles); garde();
+      try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(age, 'anglais-' + age + '-' + id + '-' + jour()) || ''; } catch (e) { adresse = ''; }
+    }
     np = prochain(); dernier = S.i;
-    ecran('fin'); titre('Bravo !', S.lieu.nom);
-    $('finTitre').textContent = np >= LIEUX.length ? 'Tu as fait tout le voyage !' : 'Escale réussie : ' + S.lieu.nom + ' !';
+    ecran('fin'); titre(valide ? 'Bravo\u00a0!' : 'Presque\u00a0!', maj(S.lieu.nom));
+    $('fin').classList.toggle('presque', !valide);
+    $('finSur').textContent = valide ? 'Well done!' : 'Try again!';
+    $('finTitre').textContent = !valide ? 'Encore un essai pour bien retenir les mots.' : np >= LIEUX.length ? 'Tu as fait tout le voyage\u00a0!' : 'Escale réussie\u00a0: ' + S.lieu.nom + '\u00a0!';
     for (i = 0; i < 3; i++) h += '<i class="' + (i < etoiles ? 'ok' : '') + '" style="animation-delay:' + (0.3 + i * 0.25) + 's">' + ETOILE + '</i>';
-    $('finEtoiles').innerHTML = h;
-    $('finMot').textContent = age === '4' ? 'Touche tes images pour les réécouter.' : (etoiles === 3 ? 'Presque sans faute : trois étoiles !' : etoiles === 2 ? 'Deux étoiles. Rejoue pour en gagner trois !' : 'Une étoile. Les mots difficiles reviendront, rejoue pour les apprendre !') + ' Touche un mot pour le réécouter.';
-    $('finMots').innerHTML = S.mots.map(function (m) { return '<button type="button" class="vignette" data-id="' + m + '" aria-label="' + M[m].fr + '">' + A.dessin(m) + '<b lang="en">' + M[m].en + '</b></button>'; }).join('');
+    $('finEtoiles').innerHTML = h; $('finEtoiles').hidden = !valide;
+    $('finMot').textContent = !valide ? (S.fous > S.tours.length ? 'Prends ton temps\u00a0: écoute bien Kiko avant de toucher. ' : '') + (age === '4' ? 'Touche tes images pour les réécouter, puis rejoue.' : 'Touche les mots pour les réécouter, puis rejoue.')
+      : age === '4' ? 'Touche tes images pour les réécouter.'
+      : (etoiles === 3 ? 'Presque sans faute\u00a0: trois étoiles\u00a0!' : etoiles === 2 ? 'Deux étoiles. Rejoue pour en gagner trois\u00a0!' : 'Une étoile. Les mots difficiles reviendront\u00a0: rejoue pour les apprendre\u00a0!') + ' Touche un mot pour le réécouter.' + (S.encore ? ' ' + S.encore : '');
+    $('finPhrase').innerHTML = valide && age === '7' && S.retiens ? '<span>À retenir\u00a0:</span> ' + S.retiens : ''; $('finPhrase').hidden = !$('finPhrase').innerHTML;
+    $('finMots').innerHTML = S.mots.map(function (m) { return '<button type="button" class="vignette" data-id="' + m + '" aria-label="' + M[m].fr + '">' + A.dessin(m) + '<b lang="en">' + M[m].en + '</b>' + (audible() ? '' : '<small>' + M[m].pron + '</small>') + '</button>'; }).join('');
     $('cadeau').hidden = !adresse; if (adresse) $('cadeau').href = adresse;
-    $('continuer').textContent = np >= LIEUX.length ? 'Revoir la carte' : 'Continuer le voyage';
-    $('confettis').innerHTML = ''; if (!CALME) for (i = 0; i < 36; i++) $('confettis').innerHTML += '<i style="left:' + alea(100) + '%;background:' + ['#e8423c', '#ffd23f', '#3f8fe0', '#4fb04a', '#ff7fb6', '#8a4fd0'][i % 6] + ';animation-delay:' + (alea(20) / 10) + 's;animation-duration:' + (2.6 + alea(20) / 10) + 's"></i>';
-    SON.fete();
-    dis([EN('Well done! Goodbye!')].concat(age === '4' ? [FR('Bravo ! Tu as fini l’escale. Le ballon peut repartir.')] : []));
+    $('continuer').textContent = !valide ? 'Revenir à la carte' : np >= LIEUX.length ? 'Revoir la carte' : 'Continuer le voyage';
+    $('continuer').className = valide ? 'gros' : 'gros clair'; $('rejouer').className = valide ? 'gros clair' : 'gros';
+    h = ''; if (valide && !CALME) for (i = 0; i < 28; i++) h += '<i style="left:' + (2 + alea(96)) + '%;background:' + ['#e8423c', '#ffd23f', '#3f8fe0', '#4fb04a', '#ff7fb6', '#8a4fd0'][i % 6] + ';animation-delay:' + (alea(16) / 10) + 's;animation-duration:' + (2.6 + alea(16) / 10) + 's"></i>';
+    $('confettis').innerHTML = h;
+    if (valide) { SON.fete(); dis([EN('Well done! Goodbye!')].concat(age === '4' ? [FR('Bravo\u00a0! Tu as fini l’escale. Le ballon peut repartir.')] : [])); }
+    else { SON.carte(); dis([EN('Try again!')].concat(age === '4' ? [FR('Presque\u00a0! Réécoute les mots, puis rejoue.')] : [])); }
   }
   $('finMots').addEventListener('click', function (e) { var b = e.target.closest('.vignette'); if (!b) return; audio(); SON.carte(); dis([EN(M[b.dataset.id].en)]); [].forEach.call($('finMots').children, function (x) { x.classList.toggle('lu', x === b); }); });
-  $('continuer').addEventListener('click', function () { audio(); SON.clic(); carte(); });
-  $('rejouer').addEventListener('click', function () { audio(); SON.clic(); demarre(S.i); });
+  $('continuer').addEventListener('click', function () { if (tropTot()) return; audio(); SON.clic(); recule('jeu', carte); });
+  $('rejouer').addEventListener('click', function () { if (tropTot()) return; audio(); SON.clic(); demarre(S.i); });
 
   // ---------- départ ----------
   var attente = null;
@@ -574,6 +669,9 @@
   if (window.ResizeObserver) new ResizeObserver(function () { if (document.body.dataset.ecran === 'jeu') ajuste(); }).observe(zone);   // la bulle grandit quand l'aide s'affiche : les cartes se resserrent
   window.addEventListener('pagehide', function () { if (synth) try { synth.cancel(); } catch (e) { } });
   if (synth) { choisirVoix(); try { if (synth.addEventListener) synth.addEventListener('voiceschanged', choisirVoix); else synth.onvoiceschanged = choisirVoix; } catch (e) { } }
+  setTimeout(function () { voixSures = true; majVoix(); }, synth ? 1500 : 0);          // toujours aucune voix : on le dit
   window.VoyageBallon = { tour: function () { return S && S.tours[S.k]; }, etat: function () { return etat; } };
   majSon(); accueil();
+  var st0 = etape();                 // page rechargée en cours de voyage
+  if (st0) { reprend(st0); if (st0.voyage === 'jeu') try { history.back(); } catch (e) { } }
 })();

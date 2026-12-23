@@ -1,4 +1,4 @@
-// Hello ! Le voyage en ballon : les mots (anglais relu mot par mot), leurs dessins, les lieux de la ville.
+// Hello ! Le voyage en ballon : les mots (anglais britannique, relu mot par mot ; la prononciation « à la française » sert quand l'appareil n'a pas de voix anglaise), leurs dessins, les lieux de la ville.
 // Tout est dessiné ici en SVG, dans une case de 100 sur 100, avec le même trait sombre et arrondi.
 (function () {
   'use strict';
@@ -164,28 +164,28 @@
   theme('famille', [
     ['mother', 'mother', 'la mère', 'meu-zeur', 'a', 'mothers', { mon: 'ma mère' }], ['father', 'father', 'le père', 'fa-zeur', 'a', 'fathers', { mon: 'mon père' }],
     ['sister', 'sister', 'la sœur', 'sis-teur', 'a', 'sisters', { mon: 'ma sœur' }], ['brother', 'brother', 'le frère', 'breu-zeur', 'a', 'brothers', { mon: 'mon frère' }],
-    ['baby', 'baby', 'le bébé', 'bé-bi', 'a', 'babies'], ['grandma', 'grandma', 'la mamie', 'granne-ma', 'a', 'grandmas', { mon: 'ma mamie' }], ['grandpa', 'grandpa', 'le papi', 'granne-pa', 'a', 'grandpas', { mon: 'mon papi' }]]);
+    ['baby', 'baby', 'le bébé', 'bèï-bi', 'a', 'babies'], ['grandma', 'grandma', 'mamie', 'grann-ma', 'a', 'grandmas', { mon: 'ma mamie' }], ['grandpa', 'grandpa', 'papi', 'grann-pa', 'a', 'grandpas', { mon: 'mon papi' }]]);
   theme('couleurs', [
-    ['red', 'red', 'rouge', 'rèd', '', '', { hex: '#e8423c' }], ['blue', 'blue', 'bleu', 'blou', '', '', { hex: '#3f8fe0' }], ['yellow', 'yellow', 'jaune', 'iè-lo', '', '', { hex: '#ffd92e' }], ['green', 'green', 'vert', 'grine', '', '', { hex: '#4fb04a' }],
-    ['orange', 'orange', 'orange', 'o-rinnj', '', '', { hex: '#ff8f1f' }], ['pink', 'pink', 'rose', 'pinnk', '', '', { hex: '#ff7fb6' }], ['purple', 'purple', 'violet', 'peur-peul', '', '', { hex: '#8a4fd0' }], ['black', 'black', 'noir', 'blak', '', '', { hex: '#3a3440' }],
-    ['white', 'white', 'blanc', 'ouaït', '', '', { hex: '#ffffff' }], ['brown', 'brown', 'marron', 'braoun', '', '', { hex: '#96592c' }]]);
-  var NB = ['one,ouane,un', 'two,tou,deux', 'three,srii,trois', 'four,for,quatre', 'five,faïv,cinq', 'six,six,six', 'seven,sè-veun,sept', 'eight,eït,huit', 'nine,naïne,neuf', 'ten,tène,dix', 'eleven,i-lè-veun,onze', 'twelve,touèlv,douze',
-    'thirteen,seur-tine,treize', 'fourteen,for-tine,quatorze', 'fifteen,fif-tine,quinze', 'sixteen,six-tine,seize', 'seventeen,sè-veun-tine,dix-sept', 'eighteen,eï-tine,dix-huit', 'nineteen,naïne-tine,dix-neuf', 'twenty,touène-ti,vingt'];
+    ['red', 'red', 'rouge', 'rèd', '', '', { hex: '#e8423c' }], ['blue', 'blue', 'bleu', 'blou', '', '', { hex: '#3f8fe0' }], ['yellow', 'yellow', 'jaune', 'yè-lô', '', '', { hex: '#ffd92e' }], ['green', 'green', 'vert', 'grine', '', '', { hex: '#4fb04a' }],
+    ['orange', 'orange', 'orange', 'o-rinndj', '', '', { hex: '#ff8f1f' }], ['pink', 'pink', 'rose', 'pinnk', '', '', { hex: '#ff7fb6' }], ['purple', 'purple', 'violet', 'peur-peul', '', '', { hex: '#8a4fd0' }], ['black', 'black', 'noir', 'blak', '', '', { hex: '#3a3440' }],
+    ['white', 'white', 'blanc', 'ouaït', '', '', { hex: '#ffffff' }], ['brown', 'brown', 'marron', 'braoune', '', '', { hex: '#96592c' }]]);
+  var NB = ['one,ouane,un', 'two,tou,deux', 'three,srii,trois', 'four,fôr,quatre', 'five,faïv,cinq', 'six,siks,six', 'seven,sè-veune,sept', 'eight,èït,huit', 'nine,naïne,neuf', 'ten,tène,dix', 'eleven,i-lè-veune,onze', 'twelve,touèlv,douze',
+    'thirteen,seur-tine,treize', 'fourteen,fôr-tine,quatorze', 'fifteen,fif-tine,quinze', 'sixteen,siks-tine,seize', 'seventeen,sè-veune-tine,dix-sept', 'eighteen,èï-tine,dix-huit', 'nineteen,naïne-tine,dix-neuf', 'twenty,touèn-ti,vingt'];
   theme('nombres', NB.map(function (t, i) { t = t.split(','); return ['n' + (i + 1), t[0], t[2], t[1], '', '', { n: i + 1 }]; }));
   theme('zoo', [
-    ['lion', 'lion', 'un lion', 'laï-eune', 'a', 'lions'], ['elephant', 'elephant', 'un éléphant', 'è-li-feunt', 'an', 'elephants'], ['monkey', 'monkey', 'un singe', 'meun-ki', 'a', 'monkeys'], ['giraffe', 'giraffe', 'une girafe', 'dji-raf', 'a', 'giraffes'],
+    ['lion', 'lion', 'un lion', 'laï-eune', 'a', 'lions'], ['elephant', 'elephant', 'un éléphant', 'è-li-feunt', 'an', 'elephants'], ['monkey', 'monkey', 'un singe', 'meunn-ki', 'a', 'monkeys'], ['giraffe', 'giraffe', 'une girafe', 'dji-raf', 'a', 'giraffes'],
     ['zebra', 'zebra', 'un zèbre', 'zè-bra', 'a', 'zebras'], ['tiger', 'tiger', 'un tigre', 'taï-gueur', 'a', 'tigers'], ['bear', 'bear', 'un ours', 'bèr', 'a', 'bears'], ['snake', 'snake', 'un serpent', 'snèïk', 'a', 'snakes'],
-    ['penguin', 'penguin', 'un manchot', 'pèn-gouine', 'a', 'penguins'], ['crocodile', 'crocodile', 'un crocodile', 'cro-co-daïl', 'a', 'crocodiles']]);
+    ['penguin', 'penguin', 'un manchot', 'pènn-gouine', 'a', 'penguins'], ['crocodile', 'crocodile', 'un crocodile', 'cro-co-daïl', 'a', 'crocodiles']]);
   theme('ferme', [
-    ['cow', 'cow', 'une vache', 'kaou', 'a', 'cows', { les: 'vaches' }], ['pig', 'pig', 'un cochon', 'pig', 'a', 'pigs', { les: 'cochons' }], ['horse', 'horse', 'un cheval', 'hors', 'a', 'horses', { les: 'chevaux' }], ['sheep', 'sheep', 'un mouton', 'chiip', 'a', 'sheep', { les: 'moutons' }],
-    ['hen', 'hen', 'une poule', 'hèn', 'a', 'hens', { les: 'poules' }], ['duck', 'duck', 'un canard', 'deuk', 'a', 'ducks', { les: 'canards' }], ['dog', 'dog', 'un chien', 'dog', 'a', 'dogs', { les: 'chiens' }], ['cat', 'cat', 'un chat', 'kat', 'a', 'cats', { les: 'chats' }],
+    ['cow', 'cow', 'une vache', 'kaou', 'a', 'cows', { les: 'vaches' }], ['pig', 'pig', 'un cochon', 'pig', 'a', 'pigs', { les: 'cochons' }], ['horse', 'horse', 'un cheval', 'hôrs', 'a', 'horses', { les: 'chevaux' }], ['sheep', 'sheep', 'un mouton', 'chiip', 'a', 'sheep', { les: 'moutons' }],
+    ['hen', 'hen', 'une poule', 'hène', 'a', 'hens', { les: 'poules' }], ['duck', 'duck', 'un canard', 'deuk', 'a', 'ducks', { les: 'canards' }], ['dog', 'dog', 'un chien', 'dog', 'a', 'dogs', { les: 'chiens' }], ['cat', 'cat', 'un chat', 'kat', 'a', 'cats', { les: 'chats' }],
     ['rabbit', 'rabbit', 'un lapin', 'ra-bit', 'a', 'rabbits', { les: 'lapins' }], ['mouse', 'mouse', 'une souris', 'maouss', 'a', 'mice', { les: 'souris' }]]);
   theme('nourriture', [
     ['apple', 'apple', 'une pomme', 'a-peul', 'an', 'apples', { les: 'pommes', aime: 'les pommes', compte: 1 }], ['banana', 'banana', 'une banane', 'beu-na-na', 'a', 'bananas', { les: 'bananes', aime: 'les bananes', compte: 1 }],
-    ['orange_f', 'orange', 'une orange', 'o-rinnj', 'an', 'oranges', { les: 'oranges', aime: 'les oranges', compte: 1 }], ['strawberry', 'strawberry', 'une fraise', 'stro-beu-ri', 'a', 'strawberries', { les: 'fraises', aime: 'les fraises', compte: 1 }],
+    ['orange_f', 'orange', 'une orange', 'o-rinndj', 'an', 'oranges', { les: 'oranges', aime: 'les oranges', compte: 1 }], ['strawberry', 'strawberry', 'une fraise', 'strô-beu-ri', 'a', 'strawberries', { les: 'fraises', aime: 'les fraises', compte: 1 }],
     ['pear', 'pear', 'une poire', 'pèr', 'a', 'pears', { les: 'poires', aime: 'les poires', compte: 1 }], ['grapes', 'grapes', 'du raisin', 'grèïps', '', 'grapes', { aime: 'le raisin' }],
-    ['lemon', 'lemon', 'un citron', 'lè-meun', 'a', 'lemons', { les: 'citrons', aime: 'les citrons', compte: 1 }], ['cherries', 'cherries', 'des cerises', 'tchè-riz', '', 'cherries', { aime: 'les cerises' }],
-    ['carrot', 'carrot', 'une carotte', 'ka-reut', 'a', 'carrots', { les: 'carottes', aime: 'les carottes', compte: 1 }], ['tomato', 'tomato', 'une tomate', 'teu-ma-to', 'a', 'tomatoes', { les: 'tomates', aime: 'les tomates', compte: 1 }],
+    ['lemon', 'lemon', 'un citron', 'lè-meune', 'a', 'lemons', { les: 'citrons', aime: 'les citrons', compte: 1 }], ['cherries', 'cherries', 'des cerises', 'tchè-riz', '', 'cherries', { aime: 'les cerises' }],
+    ['carrot', 'carrot', 'une carotte', 'ka-reut', 'a', 'carrots', { les: 'carottes', aime: 'les carottes', compte: 1 }], ['tomato', 'tomato', 'une tomate', 'teu-ma-tô', 'a', 'tomatoes', { les: 'tomates', aime: 'les tomates', compte: 1 }],
     ['bread', 'bread', 'du pain', 'brèd', '', 'bread', { aime: 'le pain' }], ['cheese', 'cheese', 'du fromage', 'tchiiz', '', 'cheese', { aime: 'le fromage' }], ['milk', 'milk', 'du lait', 'milk', '', 'milk', { aime: 'le lait' }],
     ['egg', 'egg', 'un œuf', 'èg', 'an', 'eggs', { les: 'œufs', aime: 'les œufs', compte: 1 }], ['cake', 'cake', 'un gâteau', 'kèïk', 'a', 'cakes', { les: 'gâteaux', aime: 'les gâteaux', compte: 1 }], ['fish', 'fish', 'un poisson', 'fich', 'a', 'fish', { aime: 'le poisson' }]]);
   theme('corps', [
@@ -193,14 +193,14 @@
     ['ear', 'ear', 'l’oreille', 'i-eur', 'an', 'ears', { ton: 'ton oreille' }], ['hand', 'hand', 'la main', 'hannd', 'a', 'hands', { ton: 'ta main' }], ['foot', 'foot', 'le pied', 'fout', 'a', 'feet', { ton: 'ton pied' }], ['arm', 'arm', 'le bras', 'arm', 'an', 'arms', { ton: 'ton bras' }],
     ['leg', 'leg', 'la jambe', 'lèg', 'a', 'legs', { ton: 'ta jambe' }], ['hair', 'hair', 'les cheveux', 'hèr', '', 'hair', { ton: 'tes cheveux' }]]);
   theme('meteo', [
-    ['sun', 'sun', 'le soleil', 'seun', '', '', { adj: 'sunny', ilfait: 'Il y a du soleil.' }], ['cloud', 'cloud', 'le nuage', 'klaoud', 'a', 'clouds', { adj: 'cloudy', ilfait: 'Il y a des nuages.' }], ['rain', 'rain', 'la pluie', 'rèïn', '', '', { adj: 'rainy', ilfait: 'Il pleut.' }],
+    ['sun', 'sun', 'le soleil', 'seune', '', '', { adj: 'sunny', ilfait: 'Il y a du soleil.' }], ['cloud', 'cloud', 'le nuage', 'klaoud', 'a', 'clouds', { adj: 'cloudy', ilfait: 'Il y a des nuages.' }], ['rain', 'rain', 'la pluie', 'rèïne', '', '', { adj: 'rainy', ilfait: 'Il pleut.' }],
     ['snow', 'snow', 'la neige', 'snô', '', '', { adj: 'snowy', ilfait: 'Il neige.' }], ['wind', 'wind', 'le vent', 'ouinnd', '', '', { adj: 'windy', ilfait: 'Il y a du vent.' }], ['storm', 'storm', 'l’orage', 'storm', 'a', 'storms', { adj: 'stormy', ilfait: 'Il y a de l’orage.' }],
-    ['rainbow', 'rainbow', 'l’arc-en-ciel', 'rèïn-bô', 'a', 'rainbows']]);
+    ['rainbow', 'rainbow', 'l’arc-en-ciel', 'rèïne-bô', 'a', 'rainbows']]);
   theme('vetements', [
     ['hat', 'hat', 'un chapeau', 'hat', 'a', 'hats', { teint: 1 }], ['tshirt', 'T-shirt', 'un tee-shirt', 'ti-cheurt', 'a', 'T-shirts', { teint: 1 }], ['dress', 'dress', 'une robe', 'drèss', 'a', 'dresses', { teint: 1 }], ['trousers', 'trousers', 'un pantalon', 'traou-zeurz', '', 'trousers', { teint: 1 }],
     ['shoes', 'shoes', 'des chaussures', 'chouz', '', 'shoes', { teint: 1 }], ['socks', 'socks', 'des chaussettes', 'soks', '', 'socks', { teint: 1 }], ['coat', 'coat', 'un manteau', 'côt', 'a', 'coats', { teint: 1 }], ['scarf', 'scarf', 'une écharpe', 'skarf', 'a', 'scarves', { teint: 1 }],
     ['skirt', 'skirt', 'une jupe', 'skeurt', 'a', 'skirts', { teint: 1 }], ['gloves', 'gloves', 'des gants', 'gleuvz', '', 'gloves', { teint: 1 }]]);
-  theme('salut', [['hello', 'hello', 'bonjour', 'hè-lo'], ['goodbye', 'goodbye', 'au revoir', 'goud-baï'], ['goodnight', 'good night', 'bonne nuit', 'goud naït'], ['thanks', 'thank you', 'merci', 'sannk you']]);
+  theme('salut', [['hello', 'hello', 'bonjour', 'hè-lô'], ['goodbye', 'goodbye', 'au revoir', 'goud-baï'], ['goodnight', 'good night', 'bonne nuit', 'goud naït'], ['thanks', 'thank you', 'merci', 'sannk iou']]);
 
   function dessin(id, teinte, cls) {
     var m = MOTS[id];
@@ -245,14 +245,14 @@
   function lieu(id) { return '<g stroke="' + K + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' + L[id]() + '</g>'; }
 
   var LIEUX = [
-    { id: 'maison', nom: 'la maison', sujet: 'la famille', themes: ['famille'], dit: 'Bienvenue à la maison ! Voici la famille.', ciel: '#bfe6fb', sol: '#a7dc7c' },
-    { id: 'parc', nom: 'le parc', sujet: 'les couleurs', themes: ['couleurs'], dit: 'Bienvenue au parc ! Regarde les ballons de toutes les couleurs.', ciel: '#c9efff', sol: '#8fd46b' },
-    { id: 'ecole', nom: 'l’école', sujet: 'les nombres', themes: ['nombres'], dit: 'Bienvenue à l’école ! Ici, on compte.', ciel: '#ffe9c4', sol: '#f3c98b' },
-    { id: 'zoo', nom: 'le zoo', sujet: 'les animaux du zoo', themes: ['zoo'], dit: 'Bienvenue au zoo ! Voici les animaux.', ciel: '#d6f3d0', sol: '#f0d28a' },
-    { id: 'ferme', nom: 'la ferme', sujet: 'les animaux de la ferme', themes: ['ferme'], dit: 'Bienvenue à la ferme ! Écoute les animaux.', ciel: '#cfeaff', sol: '#b6dd77' },
-    { id: 'marche', nom: 'le marché', sujet: 'les fruits et la nourriture', themes: ['nourriture'], dit: 'Bienvenue au marché ! Miam, que de bonnes choses.', ciel: '#ffe3d1', sol: '#e9c7a0' },
-    { id: 'plage', nom: 'la plage', sujet: 'le corps et la météo', themes: ['corps', 'meteo'], dit: 'Bienvenue à la plage ! Voici le corps, et le temps qu’il fait.', ciel: '#bfe9ff', sol: '#f6dc9a' },
-    { id: 'fete', nom: 'la fête', sujet: 'les vêtements et les salutations', themes: ['vetements', 'salut'], dit: 'Bienvenue à la fête ! On s’habille et on se dit bonjour.', ciel: '#e6d9ff', sol: '#ffc9de' }
+    { id: 'maison', nom: 'la maison', sujet: 'la famille', themes: ['famille'], dit: 'Bienvenue à la maison\u00a0! Voici la famille.', ciel: '#bfe6fb', sol: '#a7dc7c' },
+    { id: 'parc', nom: 'le parc', sujet: 'les couleurs', themes: ['couleurs'], dit: 'Bienvenue au parc\u00a0! Regarde les ballons de toutes les couleurs.', ciel: '#c9efff', sol: '#8fd46b' },
+    { id: 'ecole', nom: 'l’école', sujet: 'les nombres', themes: ['nombres'], dit: 'Bienvenue à l’école\u00a0! Ici, on compte.', ciel: '#ffe9c4', sol: '#f3c98b' },
+    { id: 'zoo', nom: 'le zoo', sujet: 'les animaux du zoo', themes: ['zoo'], dit: 'Bienvenue au zoo\u00a0! Voici les animaux.', ciel: '#d6f3d0', sol: '#f0d28a' },
+    { id: 'ferme', nom: 'la ferme', sujet: 'les animaux de la ferme', themes: ['ferme'], dit: 'Bienvenue à la ferme\u00a0! Voici les animaux de la ferme.', ciel: '#cfeaff', sol: '#b6dd77' },
+    { id: 'marche', nom: 'le marché', sujet: 'les fruits et la nourriture', themes: ['nourriture'], dit: 'Bienvenue au marché\u00a0! Miam, que de bonnes choses.', ciel: '#ffe3d1', sol: '#e9c7a0' },
+    { id: 'plage', nom: 'la plage', sujet: 'le corps et la météo', themes: ['corps', 'meteo'], dit: 'Bienvenue à la plage\u00a0! Voici le corps, et le temps qu’il fait.', ciel: '#bfe9ff', sol: '#f6dc9a' },
+    { id: 'fete', nom: 'la fête', sujet: 'les vêtements et les salutations', themes: ['vetements', 'salut'], dit: 'Bienvenue à la fête\u00a0! On s’habille et on se dit bonjour.', ciel: '#e6d9ff', sol: '#ffc9de' }
   ];
 
   window.Anglais = { MOTS: MOTS, THEMES: THEMES, LIEUX: LIEUX, dessin: dessin, kiko: kiko, montgolfiere: montgolfiere, lieu: lieu, encre: K };

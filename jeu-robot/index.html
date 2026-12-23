@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le robot explorateur</title>
-<meta name="description" content="Un jeu de programmation pour les 4 et 7 ans : pose des blocs pour guider Boulon le robot sur sa planète. Flèches et cristaux à 4 ans ; boucles, « si obstacle », fonctions et chasse au bogue à 7 ans.">
+<meta name="description" content="Un jeu de programmation pour les 4 et 7 ans : pose des blocs pour guider Boulon le robot sur sa planète. Flèches et cristaux à 4 ans ; boucles, « si obstacle », fonctions et chasse au bogue à 7 ans.">
 <meta name="theme-color" content="#15123a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
 </head>
 <body data-ecran="accueil">
 
-<canvas id="scene" aria-label="La planète vue de haut : l’île, les cristaux, la fusée et Boulon le robot"></canvas>
+<canvas id="scene" aria-label="La planète vue de haut : l’île, les cristaux, la fusée et Boulon le robot"></canvas>
 
 <header id="barre">
   <a id="retour" href="../jeux/" aria-label="Retour aux jeux">← Jeux</a>
@@ -34,7 +34,7 @@
   <section id="accueil" class="panneau">
     <p class="ruban">Planète Corail</p>
     <h1>Le robot <span>explorateur</span></h1>
-    <p class="histoire">Boulon le robot explore une planète pleine de cristaux. Écris son programme, bloc après bloc !</p>
+    <p class="histoire">Boulon le robot explore une planète pleine de cristaux. Écris son programme, bloc après bloc !</p>
     <div class="ages">
       <button type="button" class="age" data-age="4"><canvas width="240" height="200" data-portrait="4"></canvas><b>4 ans</b><span>Flèches, cristaux et fusée</span></button>
       <button type="button" class="age" data-age="7"><canvas width="240" height="200" data-portrait="7"></canvas><b>7 ans</b><span>Boucles, fonctions et chasse au bogue</span></button>
@@ -69,8 +69,9 @@
 
   <section id="bravo" class="carton" hidden>
     <div class="etoiles" aria-hidden="true"><i></i><i></i><i></i></div>
-    <h2 id="bravoTitre">Bravo !</h2>
+    <h2 id="bravoTitre">Bravo !</h2>
     <p id="bravoTexte"></p>
+    <p id="retenir" class="retenir" hidden><b>À retenir</b><span id="retenirTexte"></span></p>
     <div class="choix">
       <button type="button" id="refaire" aria-label="Refaire cette mission"><span class="pic">↺</span><span class="mot">Refaire</span></button>
       <button type="button" id="suivant" class="grand" aria-label="Mission suivante"><span class="mot">Suivant</span><span class="pic">➜</span></button>
@@ -79,10 +80,10 @@
 
   <section id="final" class="panneau" hidden>
     <p class="ruban">Mission accomplie</p>
-    <h2>Toute la planète est explorée !</h2>
+    <h2>Toute la planète est explorée !</h2>
     <canvas id="finalRobot" width="240" height="200" aria-hidden="true"></canvas>
     <p class="histoire" id="finalTexte"></p>
-    <a id="paquet" hidden><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><span>Tu as gagné un paquet de Cartes des sciences !<b>Ouvrir mon paquet</b></span></a>
+    <a id="paquet" hidden><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><span>Tu as gagné un paquet de Cartes des sciences !<b>Ouvrir mon paquet</b></span></a>
     <div class="choix">
       <button type="button" id="finCarte">Rejouer</button>
       <button type="button" id="finAge">Changer d’âge</button>

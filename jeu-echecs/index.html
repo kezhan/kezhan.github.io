@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#bfe3f5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<!-- la police arrive sans retenir l’affichage : sans réseau, le jeu s’ouvre tout de suite avec la police du système -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-ecran="accueil">
@@ -99,6 +100,7 @@
     <div class="etoiles" aria-hidden="true"><i></i><i></i><i></i></div>
     <h2 id="bravoTitre">Bravo&nbsp;!</h2>
     <p id="bravoTexte"></p>
+    <p id="retiens" hidden><b>À retenir</b><span id="retiensTexte"></span></p>
     <a id="paquet" hidden><span class="paquetCartes" aria-hidden="true"><i></i><i></i><i></i></span><span>Étape réussie&nbsp;: tu as gagné un paquet de cartes&nbsp;!<b>Ouvrir mon paquet</b></span></a>
     <div class="choix">
       <button type="button" id="refaire" aria-label="Refaire ce défi"><span class="pic">↺</span><span class="mot">Refaire</span></button>
