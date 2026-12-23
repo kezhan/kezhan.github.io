@@ -55,10 +55,13 @@
   };
 
   /* ───────────── la voix (pour les 4 ans, et sur demande) ───────────── */
-  var voix = null;
+  var voix = null, nbVoix = 0;
   function choisirVoix() {
-    try { var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null; } catch (e) { voix = null; }
+    try { var toutes = speechSynthesis.getVoices(), v = toutes.filter(function (x) { return /^fr/i.test(x.lang); }); nbVoix = toutes.length; voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null; } catch (e) { voix = null; nbVoix = 0; }
   }
+  // le jeu peut-il parler ? Sinon (son coupé, pas de synthèse vocale, aucune voix installée), à 4 ans, la consigne
+  // complète s'écrit dans la bulle pour qu'un grand puisse la lire.
+  function peutParler() { return !!(mem.son && window.speechSynthesis && nbVoix > 0); }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
   function dire(texte) {
     etat.dit = texte || '';
@@ -73,8 +76,11 @@
   function direSi4(texte) { if (etat.age === '4') dire(texte); else etat.dit = texte; }
 
   /* ───────────── le repos : rien ne tourne quand personne ne joue ou que l'onglet est caché ───────────── */
-  var minuteRepos = 0;
-  function reveil() {
+  var minuteRepos = 0, dernierReveil = 0;
+  function reveil(e) {
+    var t = Date.now();
+    if (e && e.type === 'pointermove' && t - dernierReveil < 1000) return;   // pas à chaque mouvement du doigt
+    dernierReveil = t;
     document.body.classList.remove('repos');
     clearTimeout(minuteRepos);
     minuteRepos = setTimeout(function () { document.body.classList.add('repos'); }, 9000);
@@ -88,17 +94,21 @@
   /* ───────────── les confettis : le canvas ne s'anime que tant qu'il reste des confettis ───────────── */
   var fete = (function () {
     var c = $('#fete'), x = c.getContext('2d'), ps = [], raf = 0, avant = 0;
-    function taille() { c.width = window.innerWidth; c.height = window.innerHeight; }
+    function taille() { if (c.width !== window.innerWidth || c.height !== window.innerHeight) { c.width = window.innerWidth; c.height = window.innerHeight; } }
     function pas(t) {
       var dt = Math.min(40, t - avant) / 16; avant = t;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1;
       x.clearRect(0, 0, c.width, c.height);
       ps = ps.filter(function (p) { return p.y < c.height + 30 && p.vie > 0; });
-      ps.forEach(function (p) {
+      for (var k = 0; k < ps.length; k++) {
+        var p = ps[k], co, si;
         p.vy += 0.25 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.vie -= dt;
-        x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.globalAlpha = Math.min(1, p.vie / 20);
-        x.fillRect(-p.t / 2, -p.t / 3, p.t, p.t * 0.66); x.restore();
-      });
-      if (ps.length) raf = requestAnimationFrame(pas); else { raf = 0; x.clearRect(0, 0, c.width, c.height); }
+        co = Math.cos(p.r); si = Math.sin(p.r);
+        x.setTransform(co, si, -si, co, p.x, p.y); x.fillStyle = p.c; x.globalAlpha = p.vie < 20 ? p.vie / 20 : 1;
+        x.fillRect(-p.t / 2, -p.t / 3, p.t, p.t * 0.66);
+      }
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1;
+      if (ps.length) raf = requestAnimationFrame(pas); else { raf = 0; x.clearRect(0, 0, c.width, c.height); c.hidden = true; }
     }
     return {
       gerbe: function (px, py, n) {
@@ -106,9 +116,10 @@
         taille();
         var cs = ['#37b89a', '#ff7a66', '#ffc94a', '#6cc3f0', '#b9a8f0', '#ffffff'];
         for (var k = 0; k < n; k++) { var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 5 + Math.random() * 9; ps.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, t: 8 + Math.random() * 9, c: cs[k % cs.length], vie: 110 + Math.random() * 50 }); }
+        c.hidden = false;
         if (!raf) { avant = performance.now(); raf = requestAnimationFrame(pas); }
       },
-      stop: function () { ps = []; if (raf) cancelAnimationFrame(raf); raf = 0; x.clearRect(0, 0, c.width, c.height); }
+      stop: function () { ps = []; if (raf) cancelAnimationFrame(raf); raf = 0; x.clearRect(0, 0, c.width, c.height); c.hidden = true; }
     };
   })();
 
@@ -125,11 +136,19 @@
   function ecouter(ms) { document.body.classList.add('ecoute'); clearTimeout(finEcoute); finEcoute = setTimeout(function () { document.body.classList.remove('ecoute'); }, ms); }
   document.addEventListener('click', function (e) {
     var b = document.body.classList;
-    if (b.contains('attend') || (b.contains('ecoute') && e.target.closest && e.target.closest('#scene'))) { e.stopPropagation(); e.preventDefault(); }
+    if (!e.target.closest) return;
+    if ((b.contains('attend') && e.target.closest('main, #bravo')) || (b.contains('ecoute') && e.target.closest('#scene'))) { e.stopPropagation(); e.preventDefault(); }
   }, true);
   function humeur(nom) {
-    var o = $('#ours'); o.classList.remove('joie', 'pense'); void o.offsetWidth; if (nom) o.classList.add(nom);
+    var o = $('#ours'), avait = o.classList.contains('joie') || o.classList.contains('pense');
+    o.classList.remove('joie', 'pense'); if (nom) { if (avait) void o.offsetWidth; o.classList.add(nom); }
   }
+  // Le docteur cligne des yeux de temps en temps. Une animation CSS sans fin ferait redessiner l'ourson soixante fois par
+  // seconde pour rien : une minuterie lance un clin d'œil bref, seulement quand quelqu'un joue.
+  if (!CALME) setInterval(function () {
+    if (document.hidden || document.body.classList.contains('repos')) return;
+    document.querySelectorAll('.ours .yeux').forEach(function (y) { if (!y.getClientRects().length) return; y.classList.add('clin'); setTimeout(function () { y.classList.remove('clin'); }, 260); });
+  }, 4300);
 
   /* ───────────── les écrans ───────────── */
   function montrer(nom) {
@@ -197,7 +216,9 @@
     etat.i = etat.file.shift(); etat.propre = true; etat.finie = false;
     document.body.classList.remove('ecoute'); attendre(300);
     var manche = m.manches[etat.i];
-    $('#consigne').textContent = manche.txt; $('#consigne').hidden = false;
+    var consigne = etat.age === '4' && manche.dire && !peutParler() ? manche.dire : manche.txt;
+    $('#consigne').textContent = consigne; $('#consigne').hidden = false;
+    $('#texte').classList.toggle('long', consigne.length > 70);
     $('#aide').hidden = true; $('#savoir').hidden = true; $('#continuer').hidden = true;
     $('#bulle').className = '';
     humeur('');
@@ -362,15 +383,26 @@
   JEUX.frotte = function (m, sc) {
     var S = D.SCENES[m.modele], besoin = etat.age === '4' ? 120 : 170;
     sc.innerHTML = '<div class="frotte"><div class="toile"><div class="cadre">' + D.scene(m.modele) + '<span class="outil">' + D.ico(S.outil) + '</span>' + (m.mots ? '<p class="zone" role="status"></p>' : '') +
-      '</div></div><div class="jauge" aria-hidden="true"><i></i>' + D.ico('etoile') + '</div></div>';
+      '</div></div><div class="jauge" aria-hidden="true"><span class="rail"><i></i></span>' + D.ico('etoile') + '</div></div>';
     var boite = sc.firstChild, svg = boite.querySelector('svg.grande'), outil = boite.querySelector('.outil'), mousse = svg.querySelector('.mousse'), cadre = boite.querySelector('.cadre');
     var taches = S.taches.map(function (t, i) { return { t: t, vie: besoin, el: svg.querySelector('.tache[data-i="' + i + '"]') }; });
     var faits = 0, avant = null, depuisBulle = 0, doigt = null;
-    function point(e) { var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; var ctm = svg.getScreenCTM(); return ctm ? p.matrixTransform(ctm.inverse()) : { x: 0, y: 0 }; }
+    // la place de l'image à l'écran est lue une fois par geste (et non à chaque mouvement du doigt, ce qui obligeait
+    // le navigateur à refaire sa mise en page soixante fois par seconde)
+    var geo = null, jauge = boite.querySelector('.jauge i');
+    function mesurer() {
+      var r = svg.getBoundingClientRect(); if (!r.width || !r.height) { geo = null; return; }
+      var k = Math.max(600 / r.width, 420 / r.height);   // l'image garde ses proportions, centrée dans sa boîte
+      geo = { l: r.left, t: r.top, k: k, dx: (r.width - 600 / k) / 2, dy: (r.height - 420 / k) / 2 };
+    }
+    function oublier() { geo = null; }
+    window.addEventListener('resize', oublier);
     function frotter(e) {
       if (etat.finie || (doigt !== null && e.pointerId !== doigt)) return;   // un seul doigt frotte : le second ne compte pas
-      var p = point(e), r = cadre.getBoundingClientRect();
-      outil.style.transform = 'translate(' + (e.clientX - r.left) + 'px,' + (e.clientY - r.top) + 'px)'; outil.classList.add('la');
+      if (!svg.isConnected) { window.removeEventListener('resize', oublier); return; }
+      if (!geo) mesurer(); if (!geo) return;
+      var p = { x: (e.clientX - geo.l - geo.dx) * geo.k, y: (e.clientY - geo.t - geo.dy) * geo.k };
+      outil.style.transform = 'translate(' + (e.clientX - geo.l) + 'px,' + (e.clientY - geo.t) + 'px)'; if (!outil.classList.contains('la')) outil.classList.add('la');
       if (!avant) { avant = p; return; }
       var d = Math.min(45, Math.hypot(p.x - avant.x, p.y - avant.y)); avant = p;
       if (d < 1) return;
@@ -378,25 +410,27 @@
       taches.forEach(function (o) {
         if (o.vie <= 0 || Math.hypot(p.x - o.t.x, p.y - o.t.y) > o.t.r + 30) return;
         touche = true; o.vie -= d;
-        o.el.style.setProperty('--v', Math.max(0, o.vie / besoin).toFixed(2));
+        var v = Math.max(0, Math.ceil(5 * o.vie / besoin) / 5);   // l'effacement avance par crans : moins de styles à recalculer
+        if (v !== o.v) { o.v = v; o.el.style.setProperty('--v', v); }
         if (o.vie <= 0) {
           o.el.classList.add('fait'); faits++; son.bulle();
-          boite.querySelector('.jauge i').style.width = (100 * faits / taches.length) + '%';
+          jauge.style.transform = 'scaleX(' + (faits / taches.length) + ')';
           if (m.mots) { var z = boite.querySelector('.zone'); z.textContent = o.t.mot; z.classList.remove('neuf'); void z.offsetWidth; z.classList.add('neuf'); }
           if (faits === taches.length) { outil.classList.remove('la'); plusTard(gagne, CALME ? 50 : 500); }
         }
       });
       if (touche) son.frotte();
       depuisBulle += d;
-      if (!CALME && depuisBulle > 26) {
+      if (!CALME && depuisBulle > 40) {
         depuisBulle = 0;
         var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         c.setAttribute('cx', (p.x + (Math.random() - 0.5) * 30).toFixed(1)); c.setAttribute('cy', (p.y + (Math.random() - 0.5) * 30).toFixed(1)); c.setAttribute('r', (6 + Math.random() * 9).toFixed(1));
         mousse.appendChild(c);
-        if (mousse.childNodes.length > 26) mousse.removeChild(mousse.firstChild);
+        if (mousse.childNodes.length > 10) mousse.removeChild(mousse.firstChild);
       }
     }
-    svg.addEventListener('pointerdown', function (e) { if (doigt !== null && e.pointerId !== doigt) return; doigt = e.pointerId; avant = null; try { svg.setPointerCapture(e.pointerId); } catch (x) { /* rien */ } frotter(e); });
+    mousse.addEventListener('animationend', function (e) { if (e.target.parentNode === mousse) mousse.removeChild(e.target); });
+    svg.addEventListener('pointerdown', function (e) { if (doigt !== null && e.pointerId !== doigt) return; doigt = e.pointerId; avant = null; mesurer(); try { svg.setPointerCapture(e.pointerId); } catch (x) { /* rien */ } frotter(e); });
     svg.addEventListener('pointermove', frotter);
     svg.addEventListener('pointerleave', function (e) { if (e.pointerId !== doigt && doigt !== null) return; avant = null; outil.classList.remove('la'); });
     function leve(e) { if (e.pointerId !== doigt) return; doigt = null; avant = null; if (e.pointerType !== 'mouse') outil.classList.remove('la'); }
@@ -519,6 +553,7 @@
     $('#suivante').addEventListener('click', function () { son.clic(); lancer(etat.mi + 1); });
     $('#versCarte').addEventListener('click', function () { son.clic(); carte(); });
     $('#redire').addEventListener('click', function () { var t = etat.dit; if (!mem.son) { mem.son = true; noter(); majSon(); } dire(t); });
+    $('#ours').addEventListener('click', function () { if (window.speechSynthesis && mem.son) { dire(etat.dit); humeur('joie'); } });   // toucher le docteur : il répète
     $('#son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (!mem.son) taire(); else son.clic(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && etat.ecran === 'jeu') carte(); });
     window.addEventListener('resize', function () { fete.stop(); });

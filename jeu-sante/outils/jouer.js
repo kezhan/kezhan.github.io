@@ -383,7 +383,7 @@ async function epreuves(nav, dossier) {
   /* 1. double toucher rapide sur tout ce qui se touche */
   ou = 'double toucher';
   p = await ouvrir(nav, { stockage: { 'sante-progres': TOUT_OUVERT } });
-  async function deuxFois(sel) { var b = await p.locator(sel).first().boundingBox(); if (!b) { souci(ou + ' : introuvable ' + sel); return; } var x = b.x + b.width / 2, y = b.y + b.height / 2; await p.touchscreen.tap(x, y); await p.touchscreen.tap(x, y); }
+  async function deuxFois(sel) { await p.waitForFunction(function () { return !/\b(attend|ecoute)\b/.test(document.body.className); }, null, { timeout: 3000 }).catch(function () { }); var b = await p.locator(sel).first().boundingBox(); if (!b) { souci(ou + ' : introuvable ' + sel); return; } var x = b.x + b.width / 2, y = b.y + b.height / 2; await p.touchscreen.tap(x, y); await p.touchscreen.tap(x, y); }
   await deuxFois('.age[data-age="4"]'); await p.waitForTimeout(300);
   e = await lire(p); if (e.ecran !== 'carte') souci(ou + ' sur l’âge : on arrive sur « ' + e.ecran + ' » (le second toucher a lancé autre chose)');
   if (e.ecran === 'jeu') { await toucher(p, '#maison', ou); await p.waitForTimeout(200); }

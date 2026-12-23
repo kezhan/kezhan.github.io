@@ -63,8 +63,9 @@ main { position: fixed; inset: 0; }
 .gros svg { width: 22px; height: 22px; fill: #fff; }
 
 /* Miel, l'ourson docteur */
-.ours .yeux { transform-box: fill-box; transform-origin: 50% 50%; animation: cligne 4.6s infinite; }
-@keyframes cligne { 0%, 93%, 100% { transform: none; } 96% { transform: scaleY(.1); } }
+.ours .yeux { transform-box: fill-box; transform-origin: 50% 50%; }
+.ours .yeux.clin { animation: cligne .24s ease-in-out; }
+@keyframes cligne { 50% { transform: scaleY(.1); } }
 .ours .bras { transform-box: fill-box; transform-origin: 20% 90%; }
 .ours .saute { transform-box: fill-box; transform-origin: 50% 100%; }
 .joie .ours .saute { animation: joie .5s cubic-bezier(.3, 1.6, .5, 1) 2; }
@@ -115,8 +116,10 @@ main { position: fixed; inset: 0; }
 .mission:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 2px 0 var(--encre); }
 .mission.fermee { box-shadow: 0 7px 0 #9fb3bf; border-color: #9fb3bf; color: #7a93a0; }
 .mission.fermee .med { filter: grayscale(1); opacity: .45; } .mission.fermee::before { background: #e3ecea; } .mission.fermee .num { background: #9fb3bf; }
-.mission.ici { animation: appel 1.4s ease-in-out infinite; }
-@keyframes appel { 50% { box-shadow: 0 7px 0 var(--encre), 0 0 0 7px rgba(255, 201, 74, .9); } }
+/* la mission à faire : un anneau jaune qui respire. Seule son opacité s'anime, le navigateur n'a rien à redessiner. */
+#missions li { position: relative; }
+#missions li:has(.ici)::after { content: ""; position: absolute; inset: -7px -7px -14px; border: 7px solid rgba(255, 201, 74, .95); border-radius: 33px; pointer-events: none; animation: halo 1.4s ease-in-out infinite alternate; }
+@keyframes halo { from { opacity: 0; } to { opacity: 1; } }
 
 /* ───────── le jeu : le docteur à gauche, l'activité à droite ───────── */
 #jeu { position: absolute; inset: 0; padding: 64px calc(14px + var(--droite)) calc(14px + var(--bas)) calc(14px + var(--gauche)); display: grid; grid-template-columns: minmax(230px, 27%) minmax(0, 1fr); gap: 14px; }
@@ -147,8 +150,10 @@ body[data-age="4"] .carte .mot { font-size: clamp(14px, 1.5vw, 18px); color: #44
 .carte:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 var(--encre); }
 .carte.non { animation: non .45s ease-in-out; }
 @keyframes non { 20% { transform: translateX(-7px) rotate(-2deg); } 50% { transform: translateX(7px) rotate(2deg); } 80% { transform: translateX(-4px); } }
-.carte.ici, .bac.ici, .touche.ici, .pret.ici { animation: ici 1s ease-in-out infinite; }
-@keyframes ici { 50% { box-shadow: 0 6px 0 var(--encre), 0 0 0 7px rgba(255, 201, 74, .95); } }
+.touche, .pret { position: relative; }
+.carte.ici::after, .bac.ici::after, .touche.ici::after, .pret.ici::after { content: ""; position: absolute; inset: -10px -10px -16px; border: 7px solid rgba(255, 201, 74, .95); border-radius: 30px; pointer-events: none; animation: halo .7s ease-in-out infinite alternate; }
+.touche.ici::after { inset: -7px -7px -11px; border-width: 6px; border-radius: 26%; }
+.pret.ici::after { border-radius: 999px; inset: -9px -9px -14px; }
 .grosMot { font: 800 clamp(26px, 3.6vw, 46px)/1 "Baloo 2", sans-serif; color: var(--encre); background: #e2f3fb; border-radius: 18px; width: 100%; height: 100%; display: grid; place-items: center; text-align: center; padding: 4px; }
 
 /* remettre dans l'ordre */
@@ -217,7 +222,8 @@ body[data-age="7"] .option .img { max-width: min(180px, 24vh); }
 .zone { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: var(--encre); color: #fff; font: 800 clamp(15px, 1.7vw, 20px)/1 "Baloo 2", sans-serif; padding: 8px 16px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
 .zone:empty { display: none; } .zone.neuf { animation: arrive .3s ease-out; }
 .jauge { position: relative; width: min(100%, 520px); height: 22px; border: 3px solid var(--encre); border-radius: 999px; background: #fff; margin: 4px 26px 6px 0; }
-.jauge i { display: block; height: 100%; width: 0; background: var(--menthe); border-radius: 999px; transition: width .4s; }
+.jauge .rail { position: absolute; inset: 0; overflow: hidden; border-radius: 999px; }
+.jauge i { display: block; height: 100%; width: 100%; background: var(--menthe); transform: scaleX(0); transform-origin: 0 50%; transition: transform .4s; }
 .jauge svg { position: absolute; right: -24px; top: -15px; width: 46px; height: 46px; }
 
 /* l'assiette */
@@ -263,8 +269,6 @@ body[data-age="7"] .option .img { max-width: min(180px, 24vh); }
 .touche.appeler { background: var(--menthe); box-shadow: 0 4px 0 #1f7d68; } .touche.appeler svg { fill: #fff; stroke: none; }
 .touche.efface { background: #dbe7e4; }
 .touche.non { animation: non .45s ease-in-out; background: #ffe3de; }
-.touche.ici { animation-name: iciTel; }
-@keyframes iciTel { 50% { box-shadow: 0 4px 0 #9fb3bf, 0 0 0 6px rgba(255, 201, 74, .95); } }
 .appel.sonne .qui { animation: sonne .25s ease-in-out 4; }
 @keyframes sonne { 50% { transform: rotate(-4deg) scale(1.04); } }
 
@@ -281,6 +285,7 @@ body.fin::after { content: ""; position: fixed; inset: 0; z-index: 30; backgroun
 #paquet { background: var(--soleil); }
 #versCarte:active, #paquet:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
 #fete { position: fixed; inset: 0; z-index: 31; pointer-events: none; width: 100%; height: 100%; }
+#ours { cursor: pointer; }
 
 /* ───────── écrans étroits (téléphone debout) ───────── */
 @media (max-width: 760px) {
