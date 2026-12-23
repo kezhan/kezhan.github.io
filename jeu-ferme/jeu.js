@@ -3,6 +3,8 @@
   'use strict';
   var D = window.Dessins, MI = window.Missions, NOMS = MI.NOMS;
   function $(s) { return document.querySelector(s); }
+  // jamais de « ? », « ! » ou « : » seul en début de ligne : l'espace qui les précède devient insécable
+  function typo(s) { return String(s).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
   function tous(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   var CALME = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -10,7 +12,9 @@
   var CLE = 'ferme-quatre-saisons-1', mem = { son: true, faits: { 4: {}, 7: {} } };
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
-    if (lu && lu.faits) { mem.son = lu.son !== false; mem.faits[4] = lu.faits[4] || {}; mem.faits[7] = lu.faits[7] || {}; }
+    // une sauvegarde abîmée (autre chose qu'un objet par âge) ne doit pas bloquer la fin d'une mission
+    var bon = function (o) { return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; };
+    if (lu && typeof lu === 'object' && lu.faits) { mem.son = lu.son !== false; mem.faits[4] = bon(lu.faits[4]); mem.faits[7] = bon(lu.faits[7]); }
   } catch (e) { /* pas de mémoire : on joue quand même */ }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
 
@@ -75,13 +79,13 @@
     toutArreter();
     etat.age = age; etat.mission = null; document.body.dataset.age = age; decor(MI.SAISONS[nbFaits(age) % 4]);
     var faits = nbFaits(age), liste = MI[age];
-    $('#carteTitre').textContent = faits === liste.length ? 'Toute la ferme te dit bravo !' : 'Les missions de la ferme';
+    $('#carteTitre').textContent = typo(faits === liste.length ? 'Toute la ferme te dit bravo !' : 'Les missions de la ferme');
     etat.dit = faits === liste.length ? 'Tu as gagné toutes les étoiles. Tu peux rejouer la mission que tu veux.' : (age === 4 ? 'Choisis une mission.' : 'Chaque mission réussie te donne une étoile. Il en faut ' + liste.length + ' !');
-    $('#carteTexte').textContent = etat.dit;
+    $('#carteTexte').textContent = typo(etat.dit);
     $('#missions').innerHTML = liste.map(function (m, i) {
       var fait = !!mem.faits[age][m.id], ouvert = i <= faits;
       return '<li><button type="button" class="tuile' + (fait ? ' faite' : '') + (i === faits ? ' prochaine' : '') + '" data-i="' + i + '"' + (ouvert ? '' : ' disabled') + ' aria-label="Mission ' + (i + 1) + ' : ' + m.titre
-        + (fait ? ', réussie' : ouvert ? '' : ', pas encore ouverte') + '"><i class="num">' + (i + 1) + '</i>' + D.svg(m.icone, 'ic') + '<span>' + m.titre + '</span>' + (fait ? D.svg('etoile', 'medaille') : ouvert ? '' : D.svg('cadenas', 'verrou')) + '</button></li>';
+        + (fait ? ', réussie' : ouvert ? '' : ', pas encore ouverte') + '"><i class="num">' + (i + 1) + '</i>' + D.svg(m.icone, 'ic') + '<span>' + typo(m.titre) + '</span>' + (fait ? D.svg('etoile', 'medaille') : ouvert ? '' : D.svg('cadenas', 'verrou')) + '</button></li>';
     }).join('');
     $('#compte').innerHTML = D.svg('etoile') + '<b>' + faits + ' / ' + liste.length + '</b>';
     montrer('carte');
@@ -115,8 +119,8 @@
     if (etat.age === 4) plusTard(function () { dire(etat.tour.texte); }, 250);
   }
   function bulle(consigne, aide, genre) {
-    if (consigne !== null) $('#consigne').textContent = consigne;
-    var a = $('#aide'); a.textContent = aide || ''; a.className = genre || ''; a.hidden = !aide;
+    if (consigne !== null) $('#consigne').textContent = typo(consigne);
+    var a = $('#aide'); a.textContent = typo(aide || ''); a.className = genre || ''; a.hidden = !aide;
     etat.dit = (aide ? aide : $('#consigne').textContent);
     var p = $('#bulle'); p.classList.remove('parle'); void p.offsetWidth; p.classList.add('parle');
   }
@@ -195,7 +199,7 @@
     else if (s && s.tableau) h = '<div class="sujet tableau">' + tableauHTML(s) + '</div>';
     else if (s && s.barres) h = '<div class="sujet tableau">' + barresHTML(s.barres) + '</div>';
     h += '<div class="choix n' + o.length + (mots ? ' mots' : '') + (phrases ? ' phrases' : '') + '">' + o.map(function (v) {
-      return '<button type="button" class="carte" data-cible data-v="' + v + '">' + (mots ? '' : D.svg(v)) + (t.muet ? '' : '<span>' + (mots ? v : NOMS[v]) + '</span>') + '</button>';
+      return '<button type="button" class="carte" data-cible data-v="' + v + '">' + (mots ? '' : D.svg(v)) + (t.muet ? '' : '<span>' + typo(mots ? v : NOMS[v]) + '</span>') + '</button>';
     }).join('') + '</div>';
     var sc = $('#scene'); sc.className = 'duo' + (mots ? ' cote' : '') + (s && (s.tableau || s.barres) ? ' large' : ''); sc.innerHTML = h;
     var suj = sc.querySelector('.sujet.image');
@@ -227,7 +231,7 @@
     }
     tous('.bac', sc).forEach(function (b) { b.classList.remove('indice', 'bon'); });
     var long = t.mot.length > 26;
-    sc.querySelector('.pile').innerHTML = '<div class="objet' + (long ? ' long' : '') + '">' + D.svg(t.id, 'vivant') + '<b>' + t.mot + '</b></div>';
+    sc.querySelector('.pile').innerHTML = '<div class="objet' + (long ? ' long' : '') + '">' + D.svg(t.id, 'vivant') + '<b>' + typo(t.mot) + '</b></div>';
     glisser(sc.querySelector('.objet'), ranger);
   }
   function ranger(bac) {
@@ -252,8 +256,8 @@
     var cartes = MI.melange(t.suite), essais = 0;
     while (cartes.join() === t.suite.join() && essais++ < 20) cartes = MI.melange(t.suite);
     var sc = $('#scene'), h = '<ol class="rail">';
-    t.suite.forEach(function (_, i) { h += (i ? '<li class="fleche" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M3 12h30M24 4l10 8l-10 8"/></svg>' + (t.fleche ? '<i>' + t.fleche + '</i>' : '') + '</li>' : '') + '<li class="case" data-i="' + i + '"><i>' + (i + 1) + '</i></li>'; });
-    h += '</ol><div class="reserve">' + cartes.map(function (v) { return '<button type="button" class="etape" data-v="' + v + '">' + D.svg(v) + '<span>' + legende(t, v) + '</span></button>'; }).join('') + '</div>'
+    t.suite.forEach(function (_, i) { h += '<li class="maillon">' + (i ? '<span class="fleche" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M3 12h30M24 4l10 8l-10 8"/></svg>' + (t.fleche ? '<i>' + t.fleche + '</i>' : '') + '</span>' : '') + '<div class="case" data-i="' + i + '"><i>' + (i + 1) + '</i></div></li>'; });
+    h += '</ol><div class="reserve">' + cartes.map(function (v) { return '<button type="button" class="etape" data-v="' + v + '">' + D.svg(v) + '<span>' + typo(legende(t, v)) + '</span></button>'; }).join('') + '</div>'
       + '<button type="button" id="verifier" class="gros" hidden>Vérifier</button>';
     sc.className = 'ordre n' + t.suite.length + (t.legendes ? ' legendes' : '') + (t.fleche ? ' chaine' : ''); sc.dataset.tri = ''; sc.innerHTML = h;
   }
@@ -301,9 +305,9 @@
     var faits = nbFaits(age), tout = faits === liste.length, apres = etat.indice + 1 < liste.length;
     toutArreter(); montrer('fin');
     $('#finDessin').innerHTML = '<div class="rayons2"></div>' + D.svg(m.icone, 'vivant') + D.svg('etoile', 'medaille');
-    $('#finSur').textContent = 'Mission ' + (etat.indice + 1) + ' : ' + m.titre;
-    $('#finTitre').textContent = tout && !deja ? 'Toute la ferme te dit bravo !' : 'Mission réussie !';
-    $('#finTexte').textContent = m.bilan + (tout ? ' Tu as gagné les ' + liste.length + ' étoiles de la ferme.' : '');
+    $('#finSur').textContent = typo('Mission ' + (etat.indice + 1) + ' : ' + m.titre);
+    $('#finTitre').textContent = typo(tout && !deja ? 'Toute la ferme te dit bravo !' : 'Mission réussie !');
+    $('#finTexte').textContent = typo(m.bilan) + (tout ? ' Tu as gagné les ' + liste.length + ' étoiles de la ferme.' : '');
     $('#finEtoiles').innerHTML = liste.map(function (x) { return D.svg('etoile', mem.faits[age][x.id] ? 'oui' : 'non'); }).join('');
     var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
     $('#encore').hidden = !apres; $('#encore').dataset.i = etat.indice + 1;

@@ -203,6 +203,7 @@ td { background: #fff; border: 2px solid #e6dcc8; font-size: clamp(18px, 3.9vh, 
 .ordre.chaine.n4 { --c: clamp(92px, min(16vw, 27vh), 200px); }
 .ordre.n5 { --c: clamp(86px, min(15.4vw, 25vh), 190px); } .ordre.n6 { --c: clamp(82px, min(12.7vw, 23vh), 164px); }
 .rail { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 4px; }
+.maillon { display: flex; align-items: center; gap: 4px; }
 .case { width: var(--c); height: calc(var(--c) * 1.14); border: 4px dashed rgba(59, 42, 32, .55); border-radius: 26px; background: rgba(255, 250, 240, .6); display: grid; }
 .legendes .case { height: calc(var(--c) * 1.3); }
 .case > i { grid-area: 1 / 1; place-self: center; font: 800 calc(var(--c) * .4)/1 "Baloo 2", sans-serif; font-style: normal; color: rgba(59, 42, 32, .28); }
@@ -256,7 +257,8 @@ td { background: #fff; border: 2px solid #e6dcc8; font-size: clamp(18px, 3.9vh, 
   .bacs { gap: 6px; } .bac { padding: 5px; border-width: 3px; } .bac .tete2 { flex-direction: column; gap: 2px; } .bac .tete2 b { text-align: center; font-size: clamp(12px, 3.6vw, 18px); }
   .tri.n4 .bacs { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
   .tri.n4 .bac .tete2 { flex-direction: row; }
-  .ordre { --c: clamp(78px, min(27vw, 15vh), 150px) !important; gap: 10px; } .ordre.n5, .ordre.n6 { --c: clamp(70px, min(21vw, 12.5vh), 130px) !important; } .fleche { width: 14px; } .chaine .fleche { width: 40px; }
+  .ordre { --c: clamp(78px, min(27vw, 15vh), 150px) !important; gap: 10px; } .ordre.n5, .ordre.n6 { --c: clamp(70px, min(21vw, 12.5vh), 130px) !important; } .fleche { width: 14px; }
+  .chaine .fleche { width: clamp(46px, 13vw, 90px); } .chaine .fleche i { font-size: clamp(10.5px, 3vw, 17px); } .ordre.chaine { --c: clamp(66px, min(19vw, 15vh), 150px) !important; }
   #verifier { position: static; }
   h1 { font-size: clamp(34px, 11.5vw, 60px); } h2 { font-size: clamp(24px, 7.4vw, 40px); } .histoire, #carteTexte { font-size: clamp(15px, 4.2vw, 20px); }
   /* en hauteur, les tailles suivent la largeur de l'écran */
@@ -274,8 +276,12 @@ td { background: #fff; border: 2px solid #e6dcc8; font-size: clamp(18px, 3.9vh, 
   #accueil .titre { padding-top: 56px; } .histoire { display: none; } .age { min-height: 0; } .age b { font-size: 40px; }
   #bulle { min-height: 58px; } #poule { width: 46px; height: 46px; }
   .choix.mots, .large .choix.mots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; } .choix.mots.phrases { grid-template-columns: minmax(0, 1fr); }
-  .mots .carte { min-height: 42px; padding: 3px 10px; } .mots .carte span { font-size: 17px; } .phrases .carte span { font-size: 14px; }
+  .mots .carte { min-height: 44px; padding: 3px 10px; } .mots .carte span { font-size: 17px; } .phrases .carte span { font-size: 14px; }
   th, td { padding: 2px; } .pile { min-height: 90px; } .objet { width: 90px; }
+  /* téléphone couché : toutes les missions tiennent sur deux rangées, sans défiler */
+  #carte { gap: 4px; } #missions { --l: clamp(120px, 17vw, 160px); gap: 8px 10px; align-content: start; } body[data-age="7"] #missions { --l: clamp(110px, 15.5vw, 150px); }
+  .tuile, body[data-age="7"] .tuile { height: clamp(96px, calc(50vh - 80px), 150px); border-radius: 18px; border-width: 3px; padding: 5px 4px 6px; } .tuile span { font-size: 13px; } .tuile .num { width: 24px; height: 24px; font-size: 14px; left: 5px; top: 5px; } .tuile .medaille { width: 36px; height: 36px; right: -6px; top: -8px; } .tuile .verrou { width: 26px; height: 26px; }
+  .ordre { --c: clamp(74px, min(19vw, 22.5vh), 214px); gap: 6px; } .ordre.n5 { --c: clamp(70px, min(15.4vw, 22vh), 190px); } .ordre.n6 { --c: clamp(66px, min(12.7vw, 21vh), 164px); }
   .duo { --hs: calc(100vh - 150px); grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, .5fr) minmax(0, 1.5fr); }
   .sujet.image { width: min(100%, calc(var(--hs) * .8)); } .choix { --w: min(calc((100vw - 60px) * .72 / var(--n) - 16px), calc(var(--hs) * .78)); }
 }
