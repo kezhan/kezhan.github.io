@@ -10,9 +10,18 @@
   function lettres(mot) { return Array.from(mot); }
   function majuscule(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
+  // espaces insécables : ni « ? » ni « ! » tout seul au début d'une ligne
+  function typo(t) { return String(t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
+
   /* ───────────── mémoire ───────────── */
   var CLE = 'chasse-aux-mots', mem = { son: true, p: { 4: {}, 7: {} } };
-  try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && lu.p && lu.p[4] && lu.p[7]) mem = lu; } catch (e) { /* pas de mémoire : on joue quand même */ }
+  try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); 
+    // une sauvegarde abîmée ne doit ni planter ni bloquer : on ne reprend que des étoiles valables
+    if (lu && typeof lu === 'object') {
+      if (lu.son === false) mem.son = false;
+      [4, 7].forEach(function (a) { var x = lu.p && lu.p[a]; if (x && typeof x === 'object') Mots.M[a].forEach(function (m) { var n = Math.floor(Number(x[m.id])); if (n >= 1) mem.p[a][m.id] = Math.min(3, n); }); });
+    }
+  } catch (e) { /* pas de mémoire : on joue quand même */ }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
   function nbFaits(age) { return Mots.M[age].filter(function (m) { return mem.p[age][m.id]; }).length; }
 
@@ -90,7 +99,7 @@
   })();
 
   /* ───────────── état et écrans ───────────── */
-  var etat = { ecran: 'accueil', age: 0, mi: 0, qi: 0, fautes: 0, fautesQ: 0, fini: false };
+  var etat = { ecran: 'accueil', age: 0, mi: 0, qi: 0, q: [], fautes: 0, fautesQ: 0, fini: false };
   var minuteries = [];
   function plusTard(f, ms) { var id = setTimeout(function () { minuteries = minuteries.filter(function (x) { return x !== id; }); f(); }, ms); minuteries.push(id); return id; }
   function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; taire(); }
@@ -108,7 +117,7 @@
 
   function accueil() {
     montrer('accueil'); delete document.body.dataset.age; etat.age = 0;
-    [4, 7].forEach(function (a) { var n = nbFaits(a), t = Mots.M[a].length; $('fait' + a).textContent = n ? (n === t ? '★ Tout est fini !' : '★ ' + n + ' sur ' + t) : t + ' missions'; });
+    [4, 7].forEach(function (a) { var n = nbFaits(a), t = Mots.M[a].length; $('fait' + a).textContent = n ? (n === t ? '★ Tout est fini\u00a0!' : '★ ' + n + ' sur ' + t) : t + ' missions'; });
   }
   function etoilesHtml(n) { return '<span class="etoiles" aria-label="' + n + ' étoiles sur 3">' + [1, 2, 3].map(function (i) { return '<i' + (i <= n ? ' class="oui"' : '') + '></i>'; }).join('') + '</span>'; }
   function carte(age) {
@@ -119,7 +128,7 @@
     Mots.M[age].forEach(function (m, i) {
       var fait = mem.p[age][m.id] || 0, li = el('li'), b = el('button', 'mission' + (fait ? ' fait' : '') + (ouvert ? '' : ' ferme'));
       b.type = 'button'; b.dataset.i = i; b.disabled = !ouvert;
-      b.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="ico">' + Images.image(m.icone) + '</span><b>' + m.titre + '</b>' +
+      b.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="ico">' + Images.image(m.icone) + '</span><b>' + typo(m.titre) + '</b>' +
         (ouvert ? etoilesHtml(fait) : '<span class="cadenas" aria-label="Mission fermée : réussis d’abord la précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none"/><rect x="5" y="11" width="14" height="10" rx="3"/></svg></span>');
       if (ouvert && !fait && prochain === null) { prochain = b; b.classList.add('prochain'); }
       b.addEventListener('click', function () { son.clic(); lancer(i); });
@@ -138,16 +147,16 @@
   function mission() { return Mots.M[etat.age][etat.mi]; }
   function aff(s) { return etat.age === 4 ? s.toUpperCase() : s; }
   function lancer(i) {
-    etat.mi = i; etat.qi = 0; etat.fautes = 0;
+    etat.mi = i; etat.qi = 0; etat.fautes = 0; etat.q = Mots.tirage(mission());
     montrer('jeu');
     $('pepin').innerHTML = Images.pepin(false);
     var ol = $('progres'); ol.innerHTML = '';
-    mission().q.forEach(function () { ol.appendChild(el('li')); });
+    etat.q.forEach(function () { ol.appendChild(el('li')); });
     poser();
   }
   function majProgres() { Array.prototype.forEach.call($('progres').children, function (li, i) { li.className = i < etat.qi ? 'fait' : i === etat.qi ? 'ici' : ''; }); }
   function bulle(genre, texte, muet) {
-    var b = $('bulle'); b.dataset.genre = genre; $('consigne').textContent = texte;
+    var b = $('bulle'); b.dataset.genre = genre; $('consigne').textContent = typo(texte);
     b.classList.remove('saute'); void b.offsetWidth; b.classList.add('saute');
     if (!muet) dire(texte);
   }
@@ -156,7 +165,7 @@
   function enLettres(mot, classe) { return lettres(mot).map(function (l, i) { return '<span' + (classe ? ' class="' + classe(l, i) + '"' : '') + '>' + l + '</span>'; }).join(''); }
 
   function poser() {
-    var q = mission().q[etat.qi];
+    var q = etat.q[etat.qi];
     toutArreter(); etat.fautesQ = 0; etat.fini = false; etat.touche = null; etat.occupe = false;
     majProgres();
     $('suivant').classList.add('cache'); $('suivant').disabled = true;
@@ -176,7 +185,7 @@
     bulle('bravo', texte);
     var li = $('progres').children[etat.qi]; if (li) li.className = 'fait pop';
     var s = $('suivant'); s.classList.remove('cache'); s.disabled = false;
-    s.setAttribute('aria-label', etat.qi + 1 < mission().q.length ? 'Question suivante' : 'Finir la mission');
+    s.setAttribute('aria-label', etat.qi + 1 < etat.q.length ? 'Question suivante' : 'Finir la mission');
     plusTard(function () { try { s.focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 350);
   }
   // Une erreur n'enlève rien : Pépin explique, le mauvais choix s'efface, et on réessaie.
@@ -189,7 +198,7 @@
   function suivant() {
     if (!etat.fini) return;
     son.clic(); etat.qi++;
-    if (etat.qi < mission().q.length) poser(); else finMission();
+    if (etat.qi < etat.q.length) poser(); else finMission();
   }
 
   // des boutons de réponse ; `bon` désigne le seul bon
@@ -351,7 +360,7 @@
       bulle('', guide ? 'Écris ' + W + ' avec les lettres, comme le modèle.' : 'Écris le mot avec les lettres. Attention : il y a ' + (q.plus || []).length + ' lettres en trop !');
     },
     trou: function (q, z) {
-      if (q.contexte) z.appendChild(el('p', 'contexte', q.contexte));
+      if (q.contexte) z.appendChild(el('p', 'contexte', typo(q.contexte)));
       var p = el('p', 'motTrou');
       p.innerHTML = '<span>' + q.avant + '</span><span class="trou" aria-label="lettres à trouver"></span><span>' + q.apres + '</span>';
       z.appendChild(p);
@@ -385,11 +394,11 @@
     toutArreter();
     $('bravoPepin').innerHTML = Images.pepin(true);
     Array.prototype.forEach.call($('bravoEtoiles').children, function (i, j) { i.className = j < n ? 'oui' : ''; i.style.animationDelay = (0.25 + j * 0.25) + 's'; });
-    $('bravoTitre').textContent = tout && dernier ? 'Tous les mots sont attrapés !' : 'Mission réussie !';
-    $('bravoTexte').textContent = tout && dernier ? (age === 4 ? 'Tu connais les lettres, les sons et les syllabes. Pépin est très fier de toi !' : 'Sons, lettres muettes, mots jumeaux : tu écris comme un champion. Pépin est très fier de toi !')
+    $('bravoTitre').textContent = tout && dernier ? 'Tous les mots sont attrapés\u00a0!' : 'Mission réussie\u00a0!';
+    $('bravoTexte').textContent = tout && dernier ? (age === 4 ? 'Tu connais les lettres, les sons et les syllabes. Pépin est très fier de toi\u00a0!' : 'Sons, lettres muettes, mots jumeaux : tu écris comme un champion. Pépin est très fier de toi\u00a0!')
       : 'Voici les mots que tu as attrapés avec Pépin :';
     var vus = {}, ul = $('bravoMots'); ul.innerHTML = '';
-    m.q.forEach(function (q) { var w = q.t === 'phrase' ? (q.avant.split(' ').pop() + q.bon + q.apres.split(/[ ,.]/)[0]).toLowerCase() : aff(Mots.ecriture(q)); if (!vus[w]) { vus[w] = 1; ul.appendChild(el('li', '', w)); } });
+    etat.q.forEach(function (q) { var w = q.t === 'phrase' ? (q.avant.split(' ').pop() + q.bon + q.apres.split(/[ ,.]/)[0]).toLowerCase() : aff(Mots.ecriture(q)); if (!vus[w]) { vus[w] = 1; ul.appendChild(el('li', '', w)); } });
     // un seul paquet par mission réussie : la raison empêche de le redonner
     var adresse = '';
     try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(String(age), 'chasse-aux-mots-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; }
@@ -428,8 +437,15 @@
       if (e.key && e.key.length === 1 && etat.touche && !etat.fini && !etat.occupe) etat.touche(e.key.toLowerCase());
     });
     window.addEventListener('pagehide', taire);
+    // rien ne bouge quand l'onglet est caché, ni quand personne ne touche l'écran depuis 30 secondes
+    var veille = 0;
+    function eveil() { document.body.classList.remove('repos'); clearTimeout(veille); veille = setTimeout(function () { document.body.classList.add('repos'); }, 30000); }
+    ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, eveil, true); }); eveil();
+    document.addEventListener('visibilitychange', function () { document.body.classList.toggle('cache-onglet', document.hidden); if (document.hidden) taire(); });
     if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
     accueil();
   }
+  // pour outils/jouer.js : l'état du jeu, en lecture seule
+  window.Chasse = { etat: function () { var q = etat.ecran === 'jeu' ? etat.q[etat.qi] : null; return { ecran: etat.ecran, age: etat.age, mi: etat.mi, qi: etat.qi, n: etat.q.length, q: q || null, fini: etat.fini, occupe: !!etat.occupe, fautes: etat.fautes, bravo: !$('bravo').hidden }; } };
   demarrer();
 })();
