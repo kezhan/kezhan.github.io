@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’école des lettres</title>
+<meta name="description" content="Apprendre à tracer : lignes, boucles, chiffres et capitales à 4 ans, lettres attachées et petits mots à 7 ans, en suivant la coccinelle.">
+<meta name="theme-color" content="#2c5a4c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<header id="tableau">
+  <a id="retour" class="rond" href="../jeux/" aria-label="Retour aux jeux">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7" fill="none"/></svg><span>Jeux</span>
+  </a>
+  <button type="button" id="maison" class="rond" aria-label="Revenir en arrière" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <p id="craie" aria-live="polite"></p>
+  <div id="perles" aria-hidden="true"></div>
+  <button type="button" id="son" class="rond" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</header>
+
+<main>
+  <section id="accueil">
+    <div class="couverture">
+      <p class="sur">Un crayon, un doigt, et c’est parti</p>
+      <h1>L’école <svg id="titre" aria-label="des lettres" role="img"></svg></h1>
+      <p class="histoire">Suis Mimi la coccinelle : elle connaît le chemin de chaque lettre.</p>
+      <div class="ages">
+        <button type="button" class="age" data-age="4">
+          <svg viewBox="0 0 120 90" aria-hidden="true"><g transform="rotate(-28 60 45)"><rect x="18" y="33" width="70" height="24" rx="6" fill="#f08a24"/><rect x="18" y="33" width="16" height="24" rx="6" fill="#c9661a"/><path d="M88 33l22 12-22 12z" fill="#f6d9b0"/><path d="M102 41l8 4-8 4z" fill="#e2463f"/></g></svg>
+          <b>4 ans</b><span>Lignes, boucles, chiffres et grandes lettres</span>
+        </button>
+        <button type="button" class="age" data-age="7">
+          <svg viewBox="0 0 120 90" aria-hidden="true"><g transform="rotate(-28 60 45)"><rect x="14" y="35" width="62" height="20" rx="9" fill="#27348b"/><rect x="60" y="35" width="8" height="20" fill="#f6c85f"/><path d="M76 36l30 9-30 9z" fill="#f6c85f"/><path d="M90 45h14" stroke="#27348b" stroke-width="2"/></g></svg>
+          <b>7 ans</b><span>Lettres attachées, liaisons et petits mots</span>
+        </button>
+      </div>
+      <p class="petit">Rien ne quitte cet appareil : le cahier reste ici.</p>
+    </div>
+  </section>
+
+  <section id="pages" hidden>
+    <div id="fiches"></div>
+    <button type="button" id="versCahier" class="gros">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 4v16" fill="none"/></svg> Mon cahier <span id="nbCahier"></span>
+    </button>
+  </section>
+
+  <section id="ecrire" hidden>
+    <div id="feuille">
+      <svg id="modele" aria-hidden="true"></svg>
+      <canvas id="encre" aria-label="La feuille où tracer"></canvas>
+      <div id="marge">
+        <button type="button" id="redire" aria-label="Réécouter"><b id="nom"></b></button>
+        <div id="etoiles" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+      <p id="conseil" role="status" hidden></p>
+      <div id="eclats" aria-hidden="true"></div>
+    </div>
+    <div id="outils">
+      <button type="button" id="montre" class="outil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none"/><circle cx="12" cy="12" r="3"/></svg><span>Montre-moi</span></button>
+      <button type="button" id="efface" class="outil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" fill="none"/></svg><span>Recommencer</span></button>
+      <button type="button" id="suivant" class="outil va" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none"/></svg><span>Suivant</span></button>
+    </div>
+  </section>
+
+  <section id="fin" hidden>
+    <div class="copie">
+      <p id="date"></p>
+      <h2 id="finTitre"></h2>
+      <div id="lignes"></div>
+      <div id="points" aria-live="polite"></div>
+      <div id="mimi" aria-hidden="true"></div>
+      <svg id="tampon" viewBox="0 0 200 200" aria-hidden="true">
+        <defs><path id="arc1" d="M30 100a70 70 0 0 1 140 0"/><path id="arc2" d="M24 100a76 76 0 0 0 152 0"/></defs>
+        <circle cx="100" cy="100" r="94" fill="none" stroke-width="6"/><circle cx="100" cy="100" r="54" fill="none" stroke-width="3"/>
+        <text font-size="18" letter-spacing="1"><textPath href="#arc1" startOffset="50%" text-anchor="middle">L’ÉCOLE DES LETTRES</textPath></text>
+        <text font-size="16" letter-spacing="2"><textPath href="#arc2" startOffset="50%" text-anchor="middle">★ PAGE TERMINÉE ★</textPath></text>
+        <text x="100" y="96" text-anchor="middle" font-size="26">TRÈS</text><text x="100" y="124" text-anchor="middle" font-size="26">BIEN !</text>
+      </svg>
+    </div>
+    <div class="suite">
+      <a id="cadeau" hidden>
+        <svg viewBox="0 0 80 100" aria-hidden="true"><rect x="8" y="10" width="64" height="84" rx="10" fill="#27348b"/><rect x="8" y="10" width="64" height="84" rx="10" fill="none" stroke="#f6c85f" stroke-width="4"/><path d="M40 30l6.5 13.5 14.5 2-10.5 10.5 2.5 14.5L40 63.5 27 70.5l2.500-14.5L19 45.500l14.500-2z" fill="#f6c85f"/></svg>
+        <span><b>Un paquet de cartes pour toi !</b>Ouvre-le dans ton album des sciences</span>
+      </a>
+      <p id="range" hidden>Ta page est rangée dans ton cahier.</p>
+      <div class="choix">
+        <button type="button" id="pageSuivante" class="gros">Une autre page</button>
+        <button type="button" id="finCahier" class="gros clair">Mon cahier</button>
+      </div>
+    </div>
+    <div id="confettis" aria-hidden="true"></div>
+  </section>
+
+  <section id="cahier" hidden>
+    <div id="feuillets"></div>
+  </section>
+
+  <section id="prenom" hidden>
+    <div class="carton">
+      <h2>Comment t’appelles-tu ?</h2>
+      <p class="petit">Un grand peut aider. Le prénom reste sur cet appareil.</p>
+      <p id="prenomLu" aria-live="polite"></p>
+      <div id="clavier"></div>
+      <button type="button" id="prenomOk" class="gros" disabled>J’écris mon prénom</button>
+    </div>
+  </section>
+</main>
+
+<script src="../cartes/paquet.js"></script>
+<script src="lettres.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
