@@ -877,7 +877,7 @@
   $('#ico-album').innerHTML = divers.album; $('#ico-aide').innerHTML = divers.aide; $('#fleche').innerHTML = divers.fleche;
   $('#cachet').innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="rond-cachet" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1-84 0"/></defs>
     <g fill="none" stroke="#1d2340" stroke-width="3"><circle cx="60" cy="60" r="55"/><circle cx="60" cy="60" r="30"/><path d="M36 54q6-6 12 0t12 0 12 0 12 0M36 66q6-6 12 0t12 0 12 0 12 0" stroke-width="2.500"/></g>
-    <text font-family="Baloo 2,sans-serif" font-weight="800" font-size="13.5" letter-spacing="2" fill="#1d2340"><textPath href="#rond-cachet">TOUR DU MONDE ★ DÉCEMBRE ★ PAR AVION ★</textPath></text></svg>`;
+    <text font-family="Baloo 2,sans-serif" font-weight="800" font-size="11.5" letter-spacing="1" fill="#1d2340"><textPath href="#rond-cachet" textLength="258" lengthAdjust="spacingAndGlyphs">TOUR DU MONDE ★ DÉCEMBRE ★ PAR AVION ★</textPath></text></svg>`;
   for (const id of ['btn-dire', 'carte-dire', 'final-dire']) $('#' + id).innerHTML = divers.hautParleur;
 
   /* ----- vérification des positions : chaque étape doit tomber dans le pays annoncé ----- */
