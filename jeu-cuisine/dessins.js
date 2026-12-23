@@ -182,62 +182,40 @@
     return s + '</g></svg>';
   }
 
-  /* ───── la mappemonde (projection de Mercator, de 78° nord à 58° sud) ───── */
-  var LARGEUR = 1000, HAUTEUR = 560, NORD = 78, SUD = -58, OUEST = -170;
-  function merc(lat) { return Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)); }
+  /* ───── la mappemonde (projection cylindrique de Patterson, de 84° nord à 58° sud) ─────
+     Les contours sont dans monde.js (Natural Earth, domaine public), fabriqué par outils/carte.js. */
+  var LARGEUR = 1000, HAUTEUR = 486, NORD = 84, SUD = -58, OUEST = -169;
+  var MONDE = racine.MondeChefs || null;
+  if (!MONDE && typeof require === 'function') { try { MONDE = require('./monde.js'); } catch (e) { /* outils/carte.js va le fabriquer */ } }
+  MONDE = MONDE || { terres: {}, pays: {} };
+  function patterson(lat) { var f = lat * Math.PI / 180, c = f * f; return f * (1.0148 + c * c * (0.23185 + c * (-0.14499 + c * 0.02406))); }
   function projeter(lon, lat) {
-    var x = (lon - OUEST) / 360 * LARGEUR, haut = merc(NORD), bas = merc(SUD);
-    return [Math.round(x * 10) / 10, Math.round((haut - merc(Math.max(SUD, Math.min(NORD, lat)))) / (haut - bas) * HAUTEUR * 10) / 10];
+    var haut = patterson(NORD), bas = patterson(SUD);
+    return [Math.round((lon - OUEST) / 360 * LARGEUR * 10) / 10, Math.round((haut - patterson(Math.max(SUD, Math.min(NORD, lat)))) / (haut - bas) * HAUTEUR * 10) / 10];
   }
-  var TERRES = [
-    // Amérique du Nord et centrale
-    [-168, 66, -156, 71, -141, 70, -128, 70, -115, 68, -95, 69, -85, 66, -94, 61, -93, 57, -85, 55, -80, 52, -78, 56, -78, 62, -73, 62, -65, 60, -61, 56, -56, 52, -60, 47, -66, 45, -70, 42, -74, 40, -76, 35, -81, 31, -80, 26, -82, 26, -83, 29, -88, 30, -94, 29, -97, 26, -97, 21, -94, 18, -91, 18, -90, 21, -87, 21, -88, 16, -84, 15, -83, 10, -79, 9, -77, 8, -80, 8, -85, 11, -92, 15, -97, 16, -105, 20, -109, 25, -114, 30, -117, 33, -121, 35, -124, 40, -124, 48, -130, 54, -135, 58, -142, 60, -150, 60, -155, 58, -162, 55, -165, 60, -162, 64],
-    // Amérique du Sud
-    [-77, 8, -72, 12, -67, 11, -62, 10.5, -57, 6, -52, 5, -50, 0, -44, -2.5, -38, -4, -35, -7, -37, -12, -39, -17, -41, -22, -48, -26, -51, -31, -54, -34, -57, -38, -62, -39, -65, -43, -67, -47, -69, -52, -68, -55, -72, -53, -75, -48, -73, -40, -72, -33, -70, -25, -70, -18, -76, -14, -80, -6, -81, -2, -80, 1, -78, 3],
-    // Groenland
-    [-45, 60, -52, 65, -55, 70, -60, 76, -68, 78, -20, 78, -19, 75, -23, 70, -32, 68, -40, 65],
-    // Afrique
-    [-6, 35.8, 3, 36.8, 10, 37.2, 11, 33.5, 19, 30.5, 25, 31.8, 32.5, 31.2, 34, 27, 36, 23, 37.5, 18.5, 40, 15, 43, 11.5, 51, 11.8, 49, 6, 44, -1, 40, -5, 39.5, -10, 40.5, -15, 35, -20, 35.5, -24, 32.5, -28, 28, -33, 22, -34.5, 18.5, -34, 15, -27, 12, -18, 13.5, -11, 12, -5, 9, -1, 9.5, 4, 5, 5.5, 1, 6, -4, 5, -8, 4.5, -13, 8.5, -16.5, 12.5, -17.3, 14.7, -16.5, 20, -13, 27, -9.8, 31],
-    [49, -12.5, 50.3, -16, 47.5, -25, 44, -24.5, 43.5, -20, 45, -16],
-    // Europe et Asie
-    [-9, 37, -9.3, 43, -2, 43.5, -1.5, 46, -4.5, 48.5, 1.5, 50.5, 4, 52, 8.5, 54, 8, 57, 10.5, 57.5, 11, 54.5, 14, 54.2, 20, 54.5, 21.5, 57.5, 24, 58, 27, 59.5, 30, 60, 24, 60, 21.5, 61, 21.5, 63, 25, 65.5, 22, 65.8, 18, 63, 17.5, 60.5, 18.5, 59, 16, 56.5, 13, 55.5, 11.5, 58.5, 8, 58, 5, 59.5, 5, 62, 12, 65.5, 15, 68.5, 20, 70, 26, 71, 31, 70, 41, 67, 34, 66, 35, 64.5, 40, 64.5, 44, 66.5, 44, 68, 54, 68.5, 60, 69, 68, 68.5, 72, 72, 80, 73, 87, 75.5, 104, 77.5, 113, 73.8, 128, 72, 140, 72.5, 152, 70.8, 160, 69.6, 170, 69.9, 180, 68.8, 190, 66, 187, 64.5, 179, 62.5, 170, 60, 163, 58, 162, 55, 156.5, 51, 156, 57, 155, 59.5, 143, 59.3, 135, 54.7, 140.5, 52.5, 140, 48, 135, 43.5, 131, 42.5, 129.5, 37, 126.5, 34.5, 126, 37.5, 124.5, 40, 121, 39, 118, 39, 122, 37, 119.5, 35, 121.5, 31, 120, 27, 116, 23, 110.5, 21.3, 108, 21.5, 106, 19, 108.5, 15.5, 109.3, 12, 106.5, 9, 104.8, 9, 102.5, 12, 100.5, 13.5, 99.5, 10.5, 102.5, 6, 103.8, 1.5, 101, 3, 98.5, 8, 98.5, 13, 97.5, 16.5, 94.5, 16, 94, 19.5, 91.5, 22.5, 88.5, 21.8, 86.5, 20, 82, 16.5, 80.2, 13, 79.5, 10, 77.5, 8, 76, 11, 73.5, 16, 72.7, 21, 70, 21, 68.5, 23.5, 66.5, 25, 61.5, 25.2, 57, 25.8, 56, 27, 52, 27.5, 50, 30, 48, 29.8, 49, 27.5, 50.5, 25.5, 51.5, 24, 54, 24, 56.3, 26.2, 56.5, 24.5, 59.5, 22.5, 58.5, 20.3, 55, 17, 52, 16, 45, 12.8, 43.3, 12.7, 42.5, 16, 39, 21, 35, 28, 34.9, 29.5, 32.5, 30, 32.5, 31.3, 34.5, 31.5, 36, 35, 36, 36.7, 32, 36.2, 30, 36.3, 27.5, 37, 26.2, 39.3, 26.5, 40.5, 24, 40.8, 22.7, 40.3, 24, 38, 23, 36.5, 21.5, 37, 19.8, 40, 19.4, 42, 15.5, 44.5, 13.6, 45.6, 12.3, 45.3, 12.5, 44, 14, 42.5, 16, 41.8, 18.5, 40.2, 17, 39, 16.5, 38.2, 15.7, 38, 16, 39.5, 15.6, 40, 12.3, 41.8, 10.5, 43, 8.8, 44.4, 7.5, 43.8, 4, 43.4, 3.2, 42.3, 0.5, 40.5, -0.3, 39, -0.7, 37.6, -2, 36.8, -5.5, 36.1],
-    // îles
-    [-5.5, 50, 1.3, 51.2, 1.7, 52.8, -1.5, 55, -2, 57.5, -3.5, 58.6, -6, 57.5, -5, 54.8, -3, 54, -4.8, 53, -5.2, 51.8, -3.5, 51.5],
-    [-6, 52.2, -6, 55, -8.5, 55.2, -10, 53.5, -10, 51.6],
-    [-22.5, 63.8, -14, 64.5, -14.5, 66.3, -22, 66.4, -24, 65],
-    [130.5, 31.5, 131.5, 34, 135.5, 34.5, 137, 34.6, 140, 35.3, 141.5, 38.5, 141.5, 41.3, 140, 41, 139.8, 38.5, 137, 37, 136, 35.8, 132.5, 35.5, 130, 33.5],
-    [140.2, 42, 141.5, 45.3, 145.3, 43.5, 143, 42],
-    [142, 46, 143.5, 49.5, 143, 54, 142, 52],
-    [79.8, 9.5, 81.8, 7.5, 80.6, 6, 79.8, 7.5],
-    [95.5, 5.5, 104, -2, 106, -6, 102, -4.5, 97.5, 1.5],
-    [106, -6.3, 114.5, -7.3, 114, -8.5, 106.5, -7.5],
-    [109, 1.5, 117, 7, 119, 1, 116, -4, 110.5, -3],
-    [120, -5.5, 119.5, 0.5, 124.5, 1.2, 122.5, -4.5],
-    [131, -1, 141, -2.6, 147.5, -6, 150.5, -10.3, 143, -9, 138, -8.2, 132.5, -3.5],
-    [120.5, 18.3, 122.2, 17, 121.5, 14, 124, 12.5, 126, 9, 125.5, 6.2, 122, 7, 120.5, 14],
-    [120.2, 23, 121.8, 25, 121, 22],
-    [114, -22, 113.5, -26, 115, -34, 118, -35, 124, -33, 129, -31.7, 134, -32.5, 138, -35, 140.5, -38, 146.5, -39, 150, -37.3, 153, -31, 153, -25.5, 146, -19, 145.5, -14.5, 142.5, -10.8, 141.5, -13, 141, -17.5, 136, -15.5, 136.5, -12, 130, -12, 129, -15, 124, -16.5, 122, -18],
-    [145, -41, 148, -41, 147.5, -43.5, 146, -43.5],
-    [173, -34.5, 178.5, -37.8, 175, -41.5, 173.8, -39.5],
-    [173, -41, 174, -42, 170.5, -46.3, 166.5, -46, 168, -44, 171, -42],
-    [-85, 22, -80, 23, -74.2, 20.2, -77.5, 19.8, -82, 21.7],
-    [-74.5, 18.5, -72, 19.9, -68.5, 18.5, -71, 17.8],
-    [-80, 73, -68, 70, -62, 66.5, -66, 62, -72, 64, -78, 67, -88, 72],
-    [-117, 71, -105, 69, -102, 72.5, -112, 73],
-    [-59, 47.6, -53, 46.7, -53, 48.5, -56, 51.5],
-    [12.5, 38, 15.5, 38.2, 15, 36.7]
-  ];
-  var MERS = [[28, 41.5, 31, 41.2, 36, 41.6, 41.5, 41.5, 39, 44.5, 37, 46.5, 33, 46, 30.5, 46, 28, 43.5], [49, 46.5, 53, 46, 53.5, 41, 54, 37, 50, 37, 49, 41, 47, 44]];
-  function trace(pts) { var d = ''; for (var i = 0; i < pts.length; i += 2) { var p = projeter(pts[i], pts[i + 1]); d += (i ? 'L' : 'M') + p[0] + ' ' + p[1]; } return d + 'Z'; }
-  var NOMS = [['Amérique du Nord', -104, 46], ['Amérique du Sud', -58, -22], ['Europe', 30, 54], ['Afrique', 20, 6], ['Asie', 90, 50], ['Océanie', 134, -25], ['Océan Atlantique', -38, 28], ['Océan Pacifique', -138, 4], ['Océan Indien', 76, -24]];
-  function carte() {
-    var s = '<svg class="monde" viewBox="0 0 ' + LARGEUR + ' ' + HAUTEUR + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="' + LARGEUR + '" height="' + HAUTEUR + '" fill="#a9dcf2"/>';
-    var eq = projeter(0, 0)[1];
-    s += '<path d="M0 ' + eq + 'H' + LARGEUR + '" stroke="#fff" stroke-width="2" stroke-dasharray="3 9" opacity=".7"/>';
-    for (var i = 0; i < 26; i++) { var x = (i * 173) % 960 + 20, y = (i * 97) % 520 + 20; s += '<path d="M' + x + ' ' + y + 'q5-6 10 0t10 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>'; }
-    s += '<g fill="#d9ecae" stroke="#5c7a3a" stroke-width="2.2" stroke-linejoin="round">' + TERRES.map(function (t) { return '<path d="' + trace(t) + '"/>'; }).join('') + '</g>';
-    s += '<g fill="#a9dcf2" stroke="#5c7a3a" stroke-width="1.6" stroke-linejoin="round">' + MERS.map(function (t) { return '<path d="' + trace(t) + '"/>'; }).join('') + '</g>';
-    s += '<g font-family="\'Baloo 2\',sans-serif" font-weight="800" text-anchor="middle">' + NOMS.map(function (n, i) { var p = projeter(n[1], n[2]); return '<text x="' + p[0] + '" y="' + p[1] + '" font-size="' + (i < 6 ? 19 : 15) + '" fill="' + (i < 6 ? '#4d6a2e' : '#3d86a8') + '" opacity="' + (i < 6 ? .8 : .85) + '"' + (i < 6 ? '' : ' font-style="italic"') + '>' + (i < 6 ? n[0].toUpperCase() : n[0]) + '</text>'; }).join('') + '</g>';
+  // chaque continent a sa couleur ; un pays du jeu prend la même, plus vive
+  var TEINTES = { AN: ['#f6cf8f', '#f0a63c'], SU: ['#cfe3a0', '#8fc043'], EU: ['#d9c6ea', '#a57fce'], AF: ['#f7dd86', '#eebb2b'], AS: ['#f7bfa8', '#ee8257'], OC: ['#a9dcc3', '#5bb98f'] };
+  var CONTINENT = { france: 'EU', italie: 'EU', maroc: 'AF', senegal: 'AF', mexique: 'AN', bresil: 'SU', inde: 'AS', chine: 'AS', vietnam: 'AS', japon: 'AS' };
+  var NOMS = [['Amérique du Nord', -103, 50], ['Amérique du Sud', -60, -26], ['Europe', 32, 56], ['Afrique', 21, 4], ['Asie', 95, 59], ['Océanie', 134, -25.5]];
+  var OCEANS = [['Océan', 'Atlantique', -36, 24], ['Océan', 'Pacifique', -126, -30], ['Océan', 'Indien', 78, -26]];
+  function carte(ids) {
+    var T = MONDE.terres, cles = Object.keys(T), tout = cles.map(function (c) { return T[c]; }).join(''), i;
+    ids = ids || Object.keys(MONDE.pays);
+    var s = '<svg class="monde" viewBox="0 0 ' + LARGEUR + ' ' + HAUTEUR + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
+    s += '<g fill="none" stroke="#fff" stroke-width="1.2" opacity=".35">';
+    for (i = -120; i <= 180; i += 60) s += '<path d="M' + projeter(i, 0)[0] + ' -400V900"/>';
+    [66.5, 23.4, -23.4].forEach(function (l) { s += '<path d="M-400 ' + projeter(0, l)[1] + 'H1400" stroke-dasharray="7 7"/>'; });
+    s += '</g><path d="M-400 ' + projeter(0, 0)[1] + 'H1400" stroke="#fff" stroke-width="2.2" stroke-dasharray="3 8" stroke-linecap="round" opacity=".9"/>';
+    // le bord de mer : une eau plus claire, puis le trait de côte, puis les terres (le trait de même couleur efface les frontières)
+    s += '<g stroke-linejoin="round" fill="none"><path d="' + tout + '" stroke="#c9ecf8" stroke-width="15"/><path d="' + tout + '" stroke="#5a4632" stroke-width="3.2"/></g>';
+    s += cles.map(function (c) { return '<path d="' + T[c] + '" fill="' + TEINTES[c][0] + '" stroke="' + TEINTES[c][0] + '" stroke-width=".9" stroke-linejoin="round"/>'; }).join('');
+    s += ids.map(function (id) { return '<path class="pays" data-pays="' + id + '" d="' + MONDE.pays[id] + '" fill="' + TEINTES[CONTINENT[id]][1] + '" stroke="#5a4632" stroke-width="1.6" stroke-linejoin="round"/>'; }).join('');
+    s += '<g font-family="\'Baloo 2\',sans-serif" font-weight="800" text-anchor="middle">';
+    s += NOMS.map(function (n) { var p = projeter(n[1], n[2]); return '<text x="' + p[0] + '" y="' + p[1] + '" font-size="15" letter-spacing="1.5" fill="#5a4632" opacity=".72">' + n[0].toUpperCase() + '</text>'; }).join('');
+    s += OCEANS.map(function (n) { var p = projeter(n[2], n[3]); return '<text x="' + p[0] + '" y="' + p[1] + '" font-size="13" font-style="italic" fill="#2f7ea6">' + n[0] + '<tspan x="' + p[0] + '" dy="14">' + n[1] + '</tspan></text>'; }).join('') + '</g>';
+    // la rose des vents et un petit voilier
+    s += '<g transform="translate(52 432)" stroke="#5a4632" stroke-linejoin="round"><circle r="25" fill="#fff8ea" stroke-width="2.4"/><path d="M0-21L5 0L0 21L-5 0Z" fill="#fff" stroke-width="1.6"/><path d="M0-21L5 0H-5Z" fill="#e8413a" stroke-width="1.6"/><path d="M-19 0H-10M10 0H19" stroke-width="2.4" stroke-linecap="round"/><text y="-29" text-anchor="middle" font-family="\'Baloo 2\',sans-serif" font-weight="800" font-size="14" fill="#5a4632" stroke="none">N</text></g>';
+    s += '<g transform="translate(436 398)" stroke="#5a4632" stroke-width="2" stroke-linejoin="round"><path d="M-14 6H14L9 14H-9Z" fill="#e8413a"/><path d="M-1 4V-17L-12 4Z" fill="#fff8ea"/><path d="M2 4V-13L11 4Z" fill="#ffc233"/></g>';
     return s + '</svg>';
   }
 
