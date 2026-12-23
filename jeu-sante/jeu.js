@@ -250,12 +250,15 @@
       texte = manche.savoir; son.bon(); humeur('joie');
       var r = $('#scene').getBoundingClientRect(); fete.gerbe(r.left + r.width / 2, r.top + r.height * 0.55, 26);
     } else {
-      texte = (etat.age === '4' ? 'Tu as trouvé ! On le refera une fois pour gagner l’étoile. ' : 'Tu as trouvé, avec un peu d’aide. Cette étape reviendra à la fin pour gagner son étoile. ') + manche.savoir;
+      var note = T(etat.age === '4' ? 'Tu as trouvé ! On le refera une fois pour gagner l’étoile.' : 'Tu as trouvé, avec un peu d’aide. Cette étape reviendra à la fin pour gagner son étoile.');
+      texte = note + ' ' + manche.savoir;
       son.pose();
     }
     $('#consigne').hidden = true; $('#aide').hidden = true;
     texte = T(texte);
-    var s = $('#savoir'); s.textContent = texte; s.hidden = false;
+    var s = $('#savoir'); s.textContent = ''; s.hidden = false;
+    if (note) { var n = document.createElement('span'); n.className = 'note'; n.textContent = note + ' '; s.appendChild(n); }
+    s.appendChild(document.createTextNode(T(manche.savoir)));
     $('#bulle').className = propre ? 'bravo' : 'presque';
     var b = $('#continuer'); b.hidden = false;
     direSi4(texte);
