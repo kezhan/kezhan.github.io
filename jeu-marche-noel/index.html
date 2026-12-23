@@ -72,6 +72,8 @@ svg { display: block; }
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 26'%3E%3Cpath d='M2 13C10 2 20 2 28 13 20 24 10 24 2 13z' fill='%232f9e6e'/%3E%3Cpath d='M32 13C40 2 50 2 58 13 50 24 40 24 32 13z' fill='%23257f58'/%3E%3Ccircle cx='30' cy='9' r='5' fill='%23d8443a'/%3E%3Ccircle cx='27' cy='17' r='5' fill='%23e2574d'/%3E%3Ccircle cx='34' cy='17' r='4' fill='%23b9342c'/%3E%3C/svg%3E") 0 0 / 6.4rem 2.8rem repeat-x; }
 .grande-etoile { position: absolute; z-index: 4; left: 50%; top: .5rem; width: 5rem; margin-left: -2.5rem; }
 .grande-etoile svg { filter: drop-shadow(0 0 1.4rem #ffe08a); animation: pulse 1.6s ease-in-out infinite alternate; }
+/* une décoration pas encore gagnée est invisible : inutile de l'animer */
+#jeu:not(.d1) .ampoules i, #jeu:not(.d4) .lanterne > div, #jeu:not(.d6) .susp > div, #jeu:not(.d8) .grande-etoile svg { animation: none; }
 #jeu.d8 .enseigne { top: 4.6rem; box-shadow: 0 .6rem 0 rgba(0, 0, 0, .25), 0 0 2.4rem .4rem rgba(255, 215, 110, .85); border-color: var(--or); }
 @keyframes pulse { from { transform: scale(.9) rotate(-6deg); } to { transform: scale(1.1) rotate(6deg); } }
 #sapinFond { position: absolute; left: 39rem; bottom: -1rem; width: 15rem; z-index: 0; }
