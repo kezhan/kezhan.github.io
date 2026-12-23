@@ -216,6 +216,8 @@ function construire() {
     s += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + (i % 5 ? '#a9aecb' : '#1d2340') + '" stroke-width="' + (i % 5 ? 2 : 5) + '" stroke-linecap="round"/>';
   }
   s += '<path id="secteur" class="aide-h" fill="#f6c85f" fill-opacity=".45" stroke="#e0a11b" stroke-width="3"/>';
+  /* la neige du haut se pose avant les aides : le repère « 0 » des minutes et sa lueur, pour une heure pile, restent visibles dessus */
+  s += '<path id="neigeHorloge" d="M-98 -170 A196 196 0 0 1 98 -170 q-14 16 -28 0 q-14 11 -28 0 q-14 18 -28 0 q-14 10 -28 0 q-14 16 -28 0 q-14 11 -28 0 q-14 14 -28 0Z" fill="#ffffff"/>';
   s += '<circle id="brilleH" class="aide-h brille" r="29"/>';
   for (i = 1; i <= 12; i++) { q = polaire(128, i * 30); s += '<text x="' + q[0].toFixed(1) + '" y="' + (q[1] + 14).toFixed(1) + '" text-anchor="middle" font-size="42" fill="#1d2340">' + i + '</text>'; }
   s += '<g id="aideMin" class="aide-h">';
@@ -225,7 +227,6 @@ function construire() {
   s += '<g id="aigH"><line y1="18" y2="-90" stroke="#145c3d" stroke-width="21" stroke-linecap="round"/><line y1="18" y2="-90" stroke="#2f9e6e" stroke-width="13" stroke-linecap="round"/></g>';
   s += '<g id="aigM"><line y1="24" y2="-150" stroke="#8e1f1a" stroke-width="14" stroke-linecap="round"/><line y1="24" y2="-150" stroke="#e8483d" stroke-width="7" stroke-linecap="round"/></g>';
   s += '<circle r="14" fill="#f6c85f" stroke="#8a5a2b" stroke-width="4"/><circle r="4" fill="#8a5a2b"/>';
-  s += '<path d="M-98 -170 A196 196 0 0 1 98 -170 q-14 16 -28 0 q-14 11 -28 0 q-14 18 -28 0 q-14 10 -28 0 q-14 16 -28 0 q-14 11 -28 0 q-14 14 -28 0Z" fill="#ffffff"/>';
   s += '</g><circle id="zone" r="204" fill="#ffffff" fill-opacity="0" tabindex="0" role="slider" aria-label="Horloge : tourne les aiguilles" aria-valuemin="0" aria-valuemax="1440"/>';
   s += '<circle id="anneauFocus" r="203" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="4 10"/></g>';
 
@@ -608,7 +609,7 @@ function mission() {
 
 function choisirCarte(b) {
   var m = missions[idx];
-  if (phase !== 'mission' || m.type !== 'ordre' || occupe || b.disabled) return;
+  if (phase !== 'mission' || m.type !== 'ordre' || b.disabled) return;   // même pendant que l'horloge tourne : elle repart aussitôt vers le nouveau moment
   var k = b.dataset.k;
   $$('.tuile').forEach(function (x) { x.classList.remove('indice', 'faux'); });
   if (k === m.cartes[rang]) {
@@ -753,7 +754,7 @@ function brancher() {
         cible = [base + mod(hh, 720), base + mod(hh, 720) - 720, base + mod(hh, 720) + 720].sort(function (x, y) { return Math.abs(x - T) - Math.abs(y - T); })[0];
       } else {
         var m5 = mod(Math.round(p.a / 30) * 5, 60);
-        cible = T + (mod(m5 - mod(T, 60) + 30, 60) - 30);
+        cible = T + (30 - mod(mod(T, 60) - m5 + 30, 60));   // le plus court chemin ; une demi-heure d'écart : en avant, comme une horloge
       }
       cible = borne(cible, 0, 1440);
       occupe = true; sons.pose();

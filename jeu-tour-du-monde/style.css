@@ -235,6 +235,9 @@ body:not([data-ecran="accueil"]) .source { display: none; }
   .bouton.grand { min-height: 54px; font-size: 20px; }
   .pastille { --t: 72px; }
   .vehicule { --tv: 76px; }
+  /* la fin sur un écran bas (PC 1271 x 637) : les treize timbres sur une rangée, les noms entiers */
+  .final-timbres { grid-template-columns: repeat(auto-fit, 60px); gap: 8px; padding: 10px 14px; }
+  .final-timbres li { font-size: 10.5px; overflow-wrap: normal; }
 }
 @media (max-height: 460px) and (orientation: landscape) {
   .accueil { place-items: start center; }

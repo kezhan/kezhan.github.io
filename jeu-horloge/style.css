@@ -11,7 +11,9 @@ body { margin: 0; overflow: hidden; background: var(--nuit); color: var(--encre)
   user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 button { font: inherit; color: inherit; cursor: pointer; }
 
-#scene { position: fixed; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+/* touch-action se pose sur le SVG entier : posé sur le seul cercle de l'horloge, le navigateur reprend le geste
+   après quelques pixels pour faire défiler la page, et l'aiguille tournée au doigt s'arrête en chemin. */
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; touch-action: none; }
 #scene text { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; }
 #zone { cursor: grab; touch-action: none; outline: none; }
 #zone:active { cursor: grabbing; }

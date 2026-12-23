@@ -114,7 +114,7 @@ svg { display: block; }
 .bulle.aide .prix { box-shadow: none; }
 
 /* ---------- l'atelier ---------- */
-#atelier { position: relative; z-index: 1; flex: 0 1 51rem; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 1rem; padding-bottom: 1.4rem; }
+#atelier { position: relative; z-index: 1; flex: 0 1 51rem; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 1rem; padding-bottom: 1.4rem; transform-origin: 100% 100%; }
 .panier { position: relative; display: grid; grid-template-columns: repeat(5, 7.4rem); grid-auto-rows: 7.4rem; gap: .5rem; padding: 1.2rem 1.4rem 1.6rem; margin-bottom: -2.4rem;
   border: .6rem solid #a8713a; border-radius: 1.8rem 1.8rem 3.4rem 3.4rem;
   background: repeating-linear-gradient(45deg, rgba(120, 72, 30, .16) 0 .7rem, transparent .7rem 1.4rem), repeating-linear-gradient(-45deg, rgba(120, 72, 30, .16) 0 .7rem, transparent .7rem 1.4rem), #e2b674;
@@ -253,7 +253,7 @@ svg { display: block; }
   #client { width: 15rem; margin-bottom: 0; } .bulle { margin-bottom: 4rem; } .bulle::after { left: -.8rem; bottom: 2rem; box-shadow: none; }
   .icones { grid-template-columns: repeat(var(--k), 3.6rem); } .icones svg { width: 3.6rem; height: 3.6rem; } .chiffre { font-size: 6rem; min-width: 4rem; }
   .unite svg { width: 5.4rem; height: 5.4rem; } .unites { gap: .5rem; }
-  #atelier { flex: none; align-items: center; padding-bottom: 3rem; } #sapinFond { left: 2rem; bottom: 30rem; }
+  #atelier { flex: none; align-items: center; padding-bottom: 3rem; transform-origin: 50% 100%; } #sapinFond { left: 2rem; bottom: 30rem; }
   .panier { grid-template-columns: repeat(5, 7.2rem); grid-auto-rows: 7.2rem; }
   #comptoir { flex-direction: column; padding: 1.6rem 1.5rem calc(2rem + env(safe-area-inset-bottom, 0px)); min-height: 30rem; justify-content: center; }
   #sources { justify-content: center; gap: 1.2rem; } .caisse { width: 13rem; }
@@ -450,6 +450,7 @@ function taille() {
   cv.width = innerWidth; cv.height = innerHeight;
   flocons = Array.from({ length: Math.round(innerWidth / 13) }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: 1 + Math.random() * 2.8, v: .3 + Math.random() * .9, p: Math.random() * 6.28 }));
   if (calme) neige(0);
+  if (etat) tenir();
   majDoigt();
 }
 function neige(t) {
@@ -557,6 +558,20 @@ function majDoigt() {
   elDoigt.hidden = false; elDoigt.style.left = r.left + r.width / 2 - 2.4 * u + 'px'; elDoigt.style.top = r.top - 7.4 * u + 'px';
 }
 function montrer(el) { cibleDoigt = el; majDoigt(); }
+/* L'atelier ne monte jamais dans les décorations de l'auvent : trop haut (l'aide affichée, beaucoup de pièces rendues),
+   il rapetisse juste ce qu'il faut. Debout, le client et sa bulle sont au-dessus de lui : ils redescendent d'autant. */
+function tenir() {
+  const col = $('#colClient'), scene = $('#scene'), tete = elAtelier.firstElementChild;
+  elAtelier.style.transform = col.style.transform = '';
+  if (!tete) return;
+  const u = parseFloat(getComputedStyle(document.documentElement).fontSize), debout = matchMedia('(orientation: portrait)').matches;
+  const marge = debout ? 0 : 1.7 * u;                    // couché, les lanternes pendent et se balancent un peu plus bas que le haut de la scène
+  const haut = scene.getBoundingClientRect().top + parseFloat(getComputedStyle(scene).paddingTop) + marge;
+  const a = elAtelier.getBoundingClientRect(), trop = haut - (debout ? col : tete).getBoundingClientRect().top;
+  if (trop < 1) return;
+  if (debout) { elAtelier.style.transform = `scale(${Math.max(.5, 1 - trop / a.height)})`; col.style.transform = `translateY(${trop}px)`; }
+  else elAtelier.style.transform = `scale(${Math.max(.5, (a.height - marge) / (a.height - marge + trop))})`;
+}
 
 /* ================= commandes ================= */
 const NIV4 = [{ n: [1, 3], c: 1 }, { n: [2, 4], c: 2 }, { n: [3, 5], c: 2 }, { n: [4, 6], c: 3 }, { n: [5, 8], c: 3 }, { duo: [4, 7], c: 3 }, { n: [7, 10], c: 3 }, { duo: [8, 10], c: 3 }];
@@ -595,6 +610,7 @@ function rendreBulle() {
     elBulle.setAttribute('aria-label', 'Commande : ' + c.unites.map(id => `${NOM[id]} à ${PRIX[id]} euros`).join(', '));
   }
   elBulle.classList.toggle('aide', etat.age === 7 && etat.etape === 'total' && etat.aide > 0);
+  tenir();
 }
 function bonPanier() {
   const v = etat.cmd.voulu;
@@ -646,7 +662,7 @@ function rendreAtelier(nouveau = -1, classe = 'neuf', anime = false) {
     elAtelier.innerHTML = h;
     elValider.classList.toggle('pret', e === 'monnaie' && etat.aide > 0 && s === r);
   }
-  indice();
+  tenir(); indice();
 }
 function rendreSources() {
   if (etat.age === 4) elSources.innerHTML = etat.cmd.caisses.map(id => `<button class="caisse" data-src="${id}" aria-label="Prendre : ${NOM[id]}">${ico(id)}${ico(id)}${ico(id)}</button>`).join('');
@@ -853,6 +869,7 @@ $('#son').addEventListener('click', e => { muet = !muet; garde.muet = muet; sauv
 $('#son').classList.toggle('muet', muet); $('#son').setAttribute('aria-pressed', String(muet));
 majAccueil();
 addEventListener('resize', taille);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (etat) tenir(); });   // la police arrivée, les hauteurs changent
 taille(); if (!calme) requestAnimationFrame(neige);
 })();
 </script>
