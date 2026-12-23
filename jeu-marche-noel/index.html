@@ -378,6 +378,7 @@ const S = {
   nounours: '<circle cx="26" cy="22" r="12" fill="#b87742"/><circle cx="74" cy="22" r="12" fill="#b87742"/><ellipse cx="50" cy="74" rx="26" ry="22" fill="#b87742"/><circle cx="50" cy="40" r="28" fill="#c98b4e"/><ellipse cx="50" cy="48" rx="13" ry="10" fill="#f1d7b0"/><ellipse cx="50" cy="44" rx="5" ry="3.500" fill="#3a2a24"/><circle cx="39" cy="34" r="3.200" fill="#3a2a24"/><circle cx="61" cy="34" r="3.200" fill="#3a2a24"/><path d="M45 51q5 4 10 0" stroke="#3a2a24" stroke-width="2.400" fill="none" stroke-linecap="round"/><path d="M28 62q22 12 44 0v9q-22 12-44 0z" fill="#d8443a"/>'
 };
 const NOM = { sucre: 'sucre d’orge', pomme: 'pomme d’amour', tasse: 'chocolat chaud', biscuit: 'pain d’épices', boule: 'boule', bougie: 'bougie', etoile: 'étoile', cloche: 'clochette', bonnet: 'bonnet', cadeau: 'cadeau', sapin: 'sapin', nounours: 'nounours' };
+const NOMS = { sucre: 'sucres d’orge', pomme: 'pommes d’amour', tasse: 'chocolats chauds', biscuit: 'pains d’épices', boule: 'boules', etoile: 'étoiles', bonnet: 'bonnets', cadeau: 'cadeaux' };   // au pluriel : les objets des 4 ans
 const PRIX = { sucre: 1, pomme: 2, tasse: 3, biscuit: 4, boule: 5, bougie: 6, etoile: 7, cloche: 8, bonnet: 9, cadeau: 12, sapin: 15, nounours: 18 };
 const OBJ4 = ['biscuit', 'sucre', 'pomme', 'etoile', 'boule', 'cadeau', 'tasse', 'bonnet'];
 const OBJ7 = Object.keys(PRIX);
@@ -604,7 +605,7 @@ function rendreBulle() {
   const c = etat.cmd;
   if (etat.age === 4) {
     elBulle.innerHTML = c.lignes.map(l => `<div class="ligne"><div class="icones" style="--k:${Math.min(l.n, 5)}">${ico(l.id).repeat(l.n)}</div><b class="chiffre">${l.n}</b></div>`).join('');
-    elBulle.setAttribute('aria-label', 'Commande : ' + c.lignes.map(l => `${l.n} ${NOM[l.id]}`).join(' et '));
+    elBulle.setAttribute('aria-label', 'Commande : ' + c.lignes.map(l => `${l.n} ${(l.n > 1 ? NOMS : NOM)[l.id]}`).join(' et '));
   } else {
     elBulle.innerHTML = '<div class="unites">' + c.unites.map((id, i) => `<div class="unite c${i}" data-prix="${PRIX[id]}">${ico(id)}<span class="prix">${PRIX[id]} €</span></div>`).join('') + '</div>';
     elBulle.setAttribute('aria-label', 'Commande : ' + c.unites.map(id => `${NOM[id]} à ${PRIX[id]} euro${PRIX[id] > 1 ? 's' : ''}`).join(', '));
