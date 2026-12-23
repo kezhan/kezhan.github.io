@@ -239,6 +239,17 @@
     for (i = 1; i < pts.length - 1; i++) { a = px(pts[i]); b = px(pts[i + 1]); c2.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2); }
     b = px(pts[pts.length - 1]); c2.lineTo(b.x, b.y); c2.stroke();
   }
+  function suite(pts, depuis) {          // prolonge le trait en cours, du point « depuis » jusqu'au dernier (même courbe que trace)
+    var n = pts.length, i, a, b, c; if (n < 2 || depuis >= n) return;
+    c2.globalAlpha = 1; c2.strokeStyle = T.couleur; c2.lineWidth = G.trait; c2.lineCap = c2.lineJoin = 'round'; c2.beginPath();
+    for (i = Math.max(1, depuis - 1); i < n - 1; i++) {
+      a = px(pts[i - 1]); b = px(pts[i]); c = px(pts[i + 1]);
+      if (i === 1) c2.moveTo(a.x, a.y); else c2.moveTo((a.x + b.x) / 2, (a.y + b.y) / 2);
+      c2.quadraticCurveTo(b.x, b.y, (b.x + c.x) / 2, (b.y + c.y) / 2);
+    }
+    a = px(pts[n - 2]); b = px(pts[n - 1]); c2.moveTo(n === 2 ? a.x : (a.x + b.x) / 2, n === 2 ? a.y : (a.y + b.y) / 2); c2.lineTo(b.x, b.y);   // jusque sous le doigt
+    c2.stroke();
+  }
   function encre() {
     c2.clearRect(0, 0, G.W, G.H);
     T.encres.forEach(function (e) { trace(e, T.couleur, 1); });
@@ -310,11 +321,12 @@
     if (!course || ev.pointerId !== course.id) return;
     ev.preventDefault();
     var liste = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [], i, avant = course.long; if (!liste.length) liste = [ev];
+    var n0 = course.pts.length;
     for (i = 0; i < liste.length; i++) point(ici(liste[i]));
     var dt = Math.max(1, ev.timeStamp - course.t); course.t = ev.timeStamp; crayon((course.long - avant) / dt * 0.12);
-    encre();
+    suite(course.pts, n0);               // on n'ajoute que le bout de trait nouveau : tout redessiner à chaque geste du doigt faisait traîner l'encre
     var M = F.traits[T.ti];
-    if (M.length > 1) { $('avance').style.strokeDashoffset = 1 - T.prog / (M.length - 1); pose(M, Math.min(M.length - 1, T.prog + Math.round(1.2 * tolU() / PAS))); }
+    if (M.length > 1 && T.prog !== course.vu) { course.vu = T.prog; $('avance').style.strokeDashoffset = 1 - T.prog / (M.length - 1); pose(M, Math.min(M.length - 1, T.prog + Math.round(1.2 * tolU() / PAS))); }
   });
   function leve(ev) {
     if (!course || ev.pointerId !== course.id) return;
