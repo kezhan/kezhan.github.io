@@ -11,17 +11,17 @@
 
   var NOMS = { A: 'Avancer', G: 'Tourner à gauche', D: 'Tourner à droite', C: 'Déposer un cadeau', R: 'Répéter' };
   var MOTS = {
-    mur: 'Oups, un obstacle ! Regarde le bloc qui bouge.',
-    bord: 'Oups, le traîneau sort du village ! Regarde le bloc qui bouge.',
-    vide: 'Pas de maison ici : le cadeau tombe dans la neige.',
+    mur: 'Oups, un obstacle\u00a0! Regarde le bloc qui bouge.',
+    bord: 'Oups, le traîneau sort du village\u00a0! Regarde le bloc qui bouge.',
+    vide: 'Pas de maison ici\u00a0: le cadeau tombe dans la neige.',
     deja: 'Cette maison a déjà son cadeau.',
-    reste: 'Il reste des maisons sans cadeau. Ajoute des ordres !',
-    plein: 'Plus de place ! Enlève un bloc, ou utilise « répéter ».',
+    reste: 'Il reste des maisons sans cadeau. Ajoute des ordres\u00a0!',
+    plein: 'Plus de place\u00a0! Enlève un bloc, ou utilise «\u00a0répéter\u00a0».',
     rien: 'Touche les ordres pour préparer ton programme.',
     fois: 'Touche le nombre vert pour choisir combien de fois répéter.',
     dedans: 'Mets dans la boucle l\'ordre à répéter.',
-    ferme: 'La boucle est prête : ferme-la avec le bouton ✓.',
-    apres: 'Bravo ! La suite se place après la boucle.'
+    ferme: 'La boucle est prête\u00a0: ferme-la avec le bouton ✓.',
+    apres: 'Bravo\u00a0! La suite se place après la boucle.'
   };
   var MAISONS = [
     { mur: '#f6c177', toit: '#d8443a', porte: '#7a4a2c' }, { mur: '#f7ead0', toit: '#2f9e6e', porte: '#b0483a' },
@@ -284,8 +284,8 @@
     var p = etat.plan;
     if (etat.age !== 7 || etat.echecs < 3) return p.mot || '';
     var boucles = TT.lireSolution(p.sol).filter(function (it) { return typeof it !== 'string'; });
-    if (!boucles.length) return 'Indice : on peut y arriver en ' + p.par + ' blocs.';
-    return 'Indice : ' + boucles.map(function (it) { return 'une boucle ×' + it.n + ' avec ' + it.corps.length + ' bloc' + (it.corps.length > 1 ? 's' : '') + ' dedans'; }).join(', puis ') + '.';
+    if (!boucles.length) return 'Indice\u00a0: on peut y arriver en ' + p.par + ' blocs.';
+    return 'Indice\u00a0: ' + boucles.map(function (it) { return 'une boucle ×' + it.n + ' avec ' + it.corps.length + ' bloc' + (it.corps.length > 1 ? 's' : '') + ' dedans'; }).join(', puis ') + '.';
   }
   function secouer(el) { el.classList.remove('secoue'); void el.offsetWidth; el.classList.add('secoue'); }
 
@@ -441,10 +441,10 @@
     $('#etoiles').innerHTML = h; $('#etoiles').setAttribute('aria-label', etoiles + ' étoile' + (etoiles > 1 ? 's' : '') + ' sur 3');
     var tout = faits(age) === TT.NIVEAUX[age].length;
     $('#bravo-titre').textContent = dernier ? 'Tournée finie\u00a0!' : 'Bravo\u00a0!';
-    $('#bravo-mot').textContent = dernier ? (tout ? 'Toutes les maisons du village ont leur cadeau. Une boule surprise t\'attend sur la guirlande !' : 'Le dernier tableau est réussi. Il reste des boules à allumer sur la guirlande.')
-      : etoiles < 3 ? 'Réussi en ' + blocs + ' blocs. Avec ' + p.par + ' blocs ou moins, tu gagnes 3 étoiles !'
-      : surprise ? garde.bonus[age] + (garde.bonus[age] > 1 ? ' tournées surprises réussies !' : ' tournée surprise réussie !')
-      : p.maisons.length > 1 ? p.maisons.length + ' maisons livrées !' : 'La maison a son cadeau !';
+    $('#bravo-mot').textContent = dernier ? (tout ? 'Toutes les maisons du village ont leur cadeau. Une boule surprise t\'attend sur la guirlande\u00a0!' : 'Le dernier tableau est réussi. Il reste des boules à allumer sur la guirlande.')
+      : etoiles < 3 ? 'Réussi en ' + blocs + ' blocs. Avec ' + p.par + ' blocs ou moins, tu gagnes 3 étoiles\u00a0!'
+      : surprise ? garde.bonus[age] + (garde.bonus[age] > 1 ? ' tournées surprises réussies\u00a0!' : ' tournée surprise réussie\u00a0!')
+      : p.maisons.length > 1 ? p.maisons.length + ' maisons livrées\u00a0!' : 'La maison a son cadeau\u00a0!';
     var lien = $('#bravo-paquet'); lien.hidden = !adresse; if (adresse) lien.href = adresse;
     $('#bravo-suivant').hidden = dernier;
     $('#bravo-suivant').setAttribute('aria-label', surprise ? 'Une autre tournée surprise' : 'Tableau suivant');
