@@ -78,8 +78,8 @@ const ADR = process.argv[2] || 'http://localhost:8765/jeu-monnaie/';
   await tap('.etape[data-k="2"]'); await pause(1200);
   await fenetre('en jeu au repos (payer, 7 ans)', 3000);
   await fenetre('en jeu, on pose et reprend des pièces (7 ans)', 6000, async () => {
-    for (let i = 0; i < 5; i++) { await tap('.bourse .tas:not(.pris)'); await pause(480); }
-    for (let i = 0; i < 4; i++) { await tap('.plateau .pris-b'); await pause(480); }
+    for (let i = 0; i < 5; i++) { if (!await p.locator('.bourse .tas:not(.pris)').count()) break; await tap('.bourse .tas:not(.pris)'); await pause(480); }
+    for (let i = 0; i < 4; i++) { if (!await p.locator('.plateau .pris-b').count()) break; await tap('.plateau .pris-b'); await pause(480); }
   });
   // une bonne réponse (gerbe de pièces), puis le clavier
   await tap('#maison'); await tap('.etape[data-k="1"]'); await pause(1200);
