@@ -250,6 +250,7 @@ h1 span { color: #d4483c; display: inline-block; }
 #jeu.en-aide #outils, #jeu.en-aide #reponses { display: none; }
 /* au clavier, l'aide montre la touche à jouer : le clavier reste là et le panneau se pose en haut */
 #jeu.clavier-visible #reponses { display: flex; }
+#jeu.clavier-visible #annonce { visibility: hidden; }   /* le panneau d'aide dit déjà la même chose, en mieux */
 #jeu.clavier-visible #aide { position: absolute; left: 0; right: 0; margin: 0 auto; top: 54px; }
 #redire.sans-voix { display: none; }
 

@@ -84,6 +84,7 @@ function il(faut, quoi) { if (!faut) throw new Error(quoi); }
     const J = await jeu(); await J.ouvrirTout(7); await J.age(7);
     for (const i of [1, 3, 7, 8, 10]) {        // des étapes dont les cartes de réponse apparaissent là où était le bouton
       await J.etape(i);
+      await pause(450);                         // le panneau finit d'arriver
       await J.deuxFois('#aideOk');
       await pause(500);
       const e = await J.E(() => ({ aide: !!window.__essai.aide, premier: window.__essai.premier, fini: !!window.__essai.fini, acquis: window.__essai.acquis }));
@@ -262,6 +263,26 @@ function il(faut, quoi) { if (!faut) throw new Error(quoi); }
       il(await J.E(() => document.querySelector('#bravo').hidden), 'étape réussie au hasard après ' + (k + 1) + ' touchers');
     }
     return '60 touchers, jamais plus de ' + max + ' oiseaux sur 5';
+  });
+  await epreuve('variété : deux parties ne posent pas les mêmes questions, la bonne réponse change de place', async jeu => {
+    const J = await jeu(); await J.ouvrirTout(7); await J.age(7);
+    const suites = [];
+    for (let partie = 0; partie < 2; partie++) {
+      await J.etape(1); await J.partir();                       // « La clé de sol » : trois cartes fa, sol, la
+      const suite = [], places = {};
+      for (let k = 0; k < 5; k++) {
+        await J.libre();
+        const r = await J.E(() => { const q = window.__essai.q; q.__vue = 1; const v = String(q.sol.carte); return { cle: window.__essai.dernier, v, place: [].map.call(document.querySelectorAll('#reponses .carte'), c => c.dataset.v).indexOf(v) }; });
+        suite.push(r.cle); places[r.place] = 1;
+        await J.toucher('#reponses .carte[data-v="' + r.v + '"]');
+        await J.page.waitForFunction(() => !document.querySelector('#bravo').hidden || (window.__essai.q && !window.__essai.q.__vue), null, { polling: 40, timeout: 20000 });
+      }
+      for (let k = 1; k < suite.length; k++) il(suite[k] !== suite[k - 1], 'deux fois de suite la même question : ' + suite[k]);
+      il(Object.keys(places).length >= 2, 'la bonne réponse est toujours à la même place');
+      suites.push(suite.join(' '));
+      await pause(600); await J.jusqua('#versCarte', () => window.__essai.ecran === 'carte', 'le chemin'); await pause(450);
+    }
+    il(suites[0] !== suites[1], 'les deux parties sont identiques : ' + suites[0]);
   });
   await epreuve('toucher partout sur l’écran (40 touchers au hasard) : ni erreur ni réussite', async jeu => {
     const J = await jeu(); await J.ouvrirTout(7); await J.age(7); await J.etape(3); await J.partir();
