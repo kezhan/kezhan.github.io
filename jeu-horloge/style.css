@@ -216,6 +216,19 @@ h2 { color: var(--or); }
   #titre { font-size: 19px; } #consigne { font-size: 15px; } #aide { font-size: 14px; }
 }
 
+/* téléphone debout : la carte se serre pour laisser l'horloge entière, et le coup de pouce remplace la consigne */
+@media (max-aspect-ratio: 1/1) and (max-width: 599px) {
+  .corps { gap: 8px; } #images { gap: 6px; }
+  .ico, .badge { width: 54px; height: 54px; min-width: 54px; border-radius: 16px; } .badge { font-size: 34px; } .badge.long { font-size: 16px; max-width: 92px; }
+  .tuile .ico { width: min(19vw, 100px); height: min(19vw, 100px); }
+  #titre { font-size: 18px; } #aide { margin-top: 6px; padding: 6px 10px; }
+  #carte:has(#aide:not([hidden])) #consigne { display: none; }
+  .histoire { font-size: 17px; margin-bottom: 10px; } .age .dessin { height: 64px; }
+}
+/* écran debout, horloge dans le ciel (posé par cadrer) : la barre encadre la cloche, entre l'horloge et les toits */
+body[data-pose="ciel"] #barre { left: 8px; right: 8px; gap: 6px; }
+body[data-pose="ciel"] #son { margin-left: auto; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .zzz text { opacity: 1; } .fumee circle { opacity: .7; }

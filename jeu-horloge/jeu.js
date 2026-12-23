@@ -179,12 +179,12 @@ function construire() {
     '<g class="cadeau"><rect x="592" y="592" width="40" height="34" rx="3" fill="#4f7fd0"/><path d="M612 592 v34 M592 608 h40" stroke="#ffffff" stroke-width="5"/><path d="M612 592 q-10 -12 -14 -2 q4 6 14 2 q10 -12 14 -2 q-4 6 -14 2" fill="#ffffff"/></g>' +
     '<g class="cadeau"><rect x="540" y="606" width="34" height="24" rx="3" fill="#f6c85f"/><path d="M557 606 v24" stroke="#d8443a" stroke-width="5"/><path d="M557 606 q-9 -11 -13 -2 q4 5 13 2 q9 -11 13 -2 q-4 5 -13 2" fill="#d8443a"/></g></g>';
   // la tour de l'horloge
-  s += '<rect x="885" y="72" width="40" height="52" fill="#f0d7a6"/><rect x="893" y="82" width="24" height="40" rx="12" fill="#5b2e23"/>';
+  s += '<g id="tour"><rect x="885" y="72" width="40" height="52" fill="#f0d7a6"/><rect x="893" y="82" width="24" height="40" rx="12" fill="#5b2e23"/>';
   s += '<g transform="translate(905 84)"><g id="clocheHaut"><path d="M0 0 C-2 0 -3 2 -3 3 C-9 5 -10 12 -10 17 C-10 20 -13 21 -13 24 H13 C13 21 10 20 10 17 C10 12 9 5 3 3 C3 2 2 0 0 0Z" fill="#f6c85f"/><circle cx="0" cy="26" r="3" fill="#e0a11b"/></g></g>';
   s += '<path d="M866 80 L905 36 L944 80Z" fill="#a3352e"/><path d="M866 78 L905 36 L944 78" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>';
   s += '<rect x="815" y="470" width="180" height="170" fill="#f0d7a6"/><rect x="973" y="470" width="22" height="170" fill="#e0c28d"/>';
   s += '<path d="M826 520 h26 M960 600 h-22 M830 610 h20 M948 512 h18" stroke="#dcbf8a" stroke-width="6" stroke-linecap="round"/>';
-  s += '<rect x="798" y="630" width="214" height="18" rx="5" fill="#c9a56b"/><path d="M800 630 q26 -12 52 0 q26 -10 54 0 q26 -12 52 0 q26 -10 52 0" fill="#ffffff"/>';
+  s += '<rect x="798" y="630" width="214" height="18" rx="5" fill="#c9a56b"/><path d="M800 630 q26 -12 52 0 q26 -10 54 0 q26 -12 52 0 q26 -10 52 0" fill="#ffffff"/></g>';
   // rails, panneau de gare, bonhomme de neige, lutins dehors
   s += '<rect x="691" y="604" width="5" height="62" fill="#7a4a2a"/><rect x="660" y="582" width="68" height="28" rx="7" fill="#1f7d55"/><rect x="660" y="582" width="68" height="28" rx="7" fill="none" stroke="#ffffff" stroke-width="2.5"/><text x="694" y="602" text-anchor="middle" font-size="17" fill="#ffffff">GARE</text>';
   s += '<g id="bonhomme" transform="translate(6 -36)"><g id="bh1"><circle cx="70" cy="626" r="23" fill="#ffffff" stroke="#c9d6ee" stroke-width="2"/></g>' +
@@ -269,7 +269,7 @@ var el = {}, teintes = [], fens = [], lueurs = [], dernierD = -1, dernierEtat = 
 function preparer() {
   ['c1', 'c2', 'etoiles', 'soleil', 'lune', 'traineau', 'train', 'aigH', 'aigM', 'zone', 'baieFond', 'baieNuit', 'zzz', 'intTable', 'intLit', 'intDort', 'intAssis',
     'intLutin', 'feuInt', 'haloLampe', 'lumSapin', 'etoileSapin', 'bh1', 'bh2', 'bh3', 'lutinDehors', 'lanterne', 'luge', 'lugeIn', 'fumeeMaison', 'phare', 'cadeaux',
-    'clocheHaut', 'cadreHorloge', 'brilleH', 'brilleM', 'aideMin', 'secteur', 'fantH', 'fantM', 'btnCloche', 'btnPlus', 'btnMoins', 'horloge']
+    'clocheHaut', 'cadreHorloge', 'brilleH', 'brilleM', 'aideMin', 'secteur', 'fantH', 'fantM', 'btnCloche', 'btnPlus', 'btnMoins', 'horloge', 'tour', 'boutons']
     .forEach(function (id) { el[id] = document.getElementById(id); });
   // tout ce qui est dans #terre (hors .lum) reçoit une teinte de nuit calculée depuis sa couleur de jour
   (function marche(n) {
@@ -610,6 +610,7 @@ function ecran(nom) {
   phase = nom === 'jeu' ? 'mission' : nom;
   document.body.dataset.ecran = nom;
   $('#accueil').hidden = nom !== 'titre'; $('#carte').hidden = nom !== 'jeu'; $('#final').hidden = true; $('#maison').hidden = nom === 'titre';
+  cadrer();
 }
 
 function titre() {
@@ -743,7 +744,7 @@ function finale() {
     [0, 1.1, 2.2, 3.3].forEach(function (q) { sons.dong(q); });
     sons.vive(4.6);
     el.cadeaux.classList.add('fete');
-    $('#final').hidden = false;
+    $('#final').hidden = false; cadrer();
     dire('Minuit ! ' + (NOEL ? 'Joyeux Noël ! ' : '') + 'L’horloge du village est réparée, et le Père Noël est passé juste à l’heure. Bravo !' + (adresse ? ' Tu as gagné un paquet de cartes !' : ''));
     lancerFeu();
     if (CALME.matches) { pTraineau = .5; salir(); return; }
@@ -857,15 +858,39 @@ function brancher() {
     if (muet && window.speechSynthesis) speechSynthesis.cancel(); else audio();
   });
   window.addEventListener('resize', cadrer);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(cadrer);
   if (window.speechSynthesis) { choisirVoix(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
 }
 
 /* ───────────────────────── décor autour ───────────────────────── */
 
-/* Le cadre montre toujours l'horloge en grand : sur un écran étroit, on garde la droite du village. */
+/* Le cadre montre toujours l'horloge en grand : sur un écran étroit, on garde la droite du village.
+ * Écran debout : le village entier reste en bas, et l'horloge, agrandie, monte dans le ciel entre la carte et les toits (sa tour n'y tiendrait pas).
+ * Les flèches et la cloche la suivent, et la barre du bas se range à côté de la cloche pour ne rien cacher du village. */
 function cadrer() {
-  var w = 700 * window.innerWidth / window.innerHeight, sc = $('#scene');
+  var W = window.innerWidth, H = window.innerHeight, w = 700 * W / H, sc = $('#scene'), ciel = false;
+  if (W <= H) {
+    var large = Math.max(840, 1528 * W / H), s = W / large, village = 382 * s, voile = $('.voile:not([hidden])'), carte = W < 600 ? 290 : 316,
+      place = function (haut) { return Math.min((W - 8) / 408, (H - haut - village - 6) / 521); }, ks = place(carte);
+    ciel = 408 * ks >= 240;                      // trop peu de hauteur pour une horloge maniable : on garde l'ancien cadre
+  }
+  document.body.dataset.pose = ciel ? 'ciel' : '';
+  montre(el.tour, !ciel);
+  if (ciel) {
+    var rang = 100 * ks;
+    if (voile) {                                 // sous le panneau d'accueil ou de fin, l'horloge se fait plus petite
+      var bas = voile.offsetTop + voile.offsetHeight + 8;
+      ks = Math.min(ks, place(bas)); rang = 100 * ks;
+      if (rang < 52) { rang = 52; ks = Math.max(.1, (H - bas - village - 58) / 421); }
+    }
+    var k = ks / s, pose = 'translate(372 ' + (318 - (rang + 6 + 217 * ks) / s).toFixed(1) + ') scale(' + k.toFixed(3) + ')';
+    sc.setAttribute('viewBox', (372 - large / 2).toFixed(0) + ' 0 ' + large.toFixed(0) + ' 700');
+    el.horloge.setAttribute('transform', pose); el.boutons.setAttribute('transform', pose + ' translate(-905 -310)');
+    $('#barre').style.bottom = (village + 6 + (rang - 44) / 2).toFixed(0) + 'px';
+    return;
+  }
+  el.horloge.setAttribute('transform', 'translate(905 310)'); el.boutons.removeAttribute('transform'); $('#barre').style.bottom = '';
   if (w >= 1200) sc.setAttribute('viewBox', '0 0 1200 700');
   else { w = Math.min(1199, Math.max(430, window.innerWidth / 1.1, w)); sc.setAttribute('viewBox', Math.max(0, 1120 - w).toFixed(0) + ' 0 ' + w.toFixed(0) + ' 700'); }
 }
