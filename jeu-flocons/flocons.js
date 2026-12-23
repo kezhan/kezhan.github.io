@@ -733,16 +733,18 @@ const At = {
 {
   const cv = $('#atelier-scene');
   cv.addEventListener('pointerdown', e => {
-    if (At.etat !== 'plie' || !At.vue || e.timeStamp - change < 400) return;
-    e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* pas grave */ }
+    if (At.etat !== 'plie' || !At.vue || e.timeStamp - change < 400 || At.trait || At.apercu) return;   // un seul doigt découpe : la paume ou un second doigt ne compte pas
+    At.doigt = e.pointerId; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* pas grave */ }
     const p = At.point(e); audio();
     if (At.outil === 'ciseaux') At.trait = [p]; else At.apercu = { k: At.outil, x: p[0], y: p[1], s: TAILLE[At.n], a: At.n === 1 ? 0 : Math.atan2(p[0], -p[1]) };
   });
   cv.addEventListener('pointermove', e => {
+    if (e.pointerId !== At.doigt) return;
     if (At.trait) { const p = At.point(e), q = At.trait[At.trait.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 1.6 && At.trait.length < 400) At.trait.push(p); }
     else if (At.apercu) { const p = At.point(e); At.apercu.x = p[0]; At.apercu.y = p[1]; At.apercu.a = At.n === 1 ? 0 : Math.atan2(p[0], -p[1]); }
   });
   const fin = e => {
+    if (e.pointerId !== At.doigt) return;
     if (At.trait) { const pts = At.trait; At.trait = null; if (e.type === 'pointerup') { let q = pts; while (q.length > 70) q = q.filter((_, i) => i % 2 === 0 || i === q.length - 1); At.finTrait(q); } }
     else if (At.apercu) { const d = At.apercu; At.apercu = null; if (e.type === 'pointerup' && At.couper({ k: d.k, x: d.x, y: d.y, s: d.s, a: d.a })) son.pop(); }
     At.sale = true;
