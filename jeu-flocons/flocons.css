@@ -20,7 +20,7 @@ canvas { display: block; }
 #etoiles circle { fill: #fff; animation: scintille 3.2s steps(16) infinite; }
 @keyframes scintille { 50% { opacity: .25; } }
 .aurore { animation: aurore 16s steps(160) infinite alternate; transform-origin: 50% 40%; opacity: .5; }
-.aurore.a2 { animation-duration: 23s; animation-direction: alternate-reverse; opacity: .38; }
+.aurore.a2 { animation-duration: 23s; animation-timing-function: steps(230); animation-direction: alternate-reverse; opacity: .38; }
 @keyframes aurore { from { transform: translateX(-40px) skewX(-6deg) scaleY(.9); } to { transform: translateX(50px) skewX(7deg) scaleY(1.15); } }
 .fumee circle { animation: fumee 5s steps(10) infinite; }
 .fumee circle:nth-child(2) { animation-delay: -1.6s; } .fumee circle:nth-child(3) { animation-delay: -3.2s; }
