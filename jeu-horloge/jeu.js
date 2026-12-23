@@ -627,7 +627,8 @@ function titre() {
   var dernier = performance.now(), n = anim.n;
   if (!CALME.matches) (function tour(now) {
     if (n !== anim.n || phase !== 'titre') return;
-    decal += (now - dernier) * .03; dernier = now; salir(); requestAnimationFrame(tour);
+    if (now - dernier >= 30) { decal += (now - dernier) * .03; dernier = now; salir(); }   // 30 images par seconde suffisent à cette journée qui passe
+    requestAnimationFrame(tour);
   })(dernier);
   salir();
 }
