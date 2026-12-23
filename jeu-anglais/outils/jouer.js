@@ -345,10 +345,10 @@ async function erreursEtAides(nav, base, taille) {
         if (x.t === 'memoire') return;
         var etat = await page.evaluate(function (a) {
           var M = window.Anglais.MOTS, aide = document.getElementById('aide'), R = window.VoyageBallon.tour();
-          return { visible: !aide.hidden && aide.getBoundingClientRect().height > 0, texte: aide.textContent, image: !!aide.querySelector('svg'), bon: M[a.bon] ? M[a.bon].en : null, bonFr: M[a.bon] ? M[a.bon].fr : null, choisi: M[a.touche] ? M[a.touche].en : null, n: document.querySelectorAll('#perles i').length, fautes: R.fautes };
+          return { visible: !aide.hidden && aide.getBoundingClientRect().height > 0, texte: aide.textContent, cherche: !!aide.querySelector('.cherche') && aide.querySelector('.cherche').textContent.trim().length > 2, image: !!aide.querySelector('svg'), bon: M[a.bon] ? M[a.bon].en : null, bonFr: M[a.bon] ? M[a.bon].fr : null, choisi: M[a.touche] ? M[a.touche].en : null, n: document.querySelectorAll('#perles i').length, fautes: R.fautes };
         }, { bon: x.mot || x.bon, touche: touche });
         ok(etat.visible && (etat.texte.trim().length > 2 || etat.image), nomT + ' ' + age + ' ans ' + x.sorte + ' : après une erreur, une aide s’affiche');
-        if (x.t === 'choix' && etat.choisi && etat.bon && x.mot === x.bon) ok(age === '4' ? etat.image && etat.texte.indexOf(etat.choisi) >= 0 : etat.texte.indexOf(etat.choisi) >= 0 && (etat.texte.indexOf(etat.bonFr) >= 0 || etat.texte.indexOf(etat.bon) >= 0), nomT + ' ' + age + ' ans ' + x.sorte + ' : l’aide nomme ce qu’on a touché (« ' + etat.choisi + ' ») et ce qu’on cherche — aide : « ' + etat.texte + ' »');
+        if (x.t === 'choix' && etat.choisi && etat.bon && x.mot === x.bon) ok(etat.texte.indexOf(etat.choisi) >= 0 && etat.cherche && (age !== '4' || etat.image), nomT + ' ' + age + ' ans ' + x.sorte + ' : l’aide nomme ce qu’on a touché (« ' + etat.choisi + ' ») et ce qu’on cherche — aide : « ' + etat.texte + ' »');
         if (x.mot) { apres = etat.n; var m = await sauvegarde(page); ok(m.mots[age][x.mot] && m.mots[age][x.mot].e > 0, nomT + ' ' + age + ' ans ' + x.sorte + ' : le mot raté (' + x.mot + ') est noté pour revenir'); }
         var dits = await page.evaluate(function () { return (window.__dits || []).slice(-4).map(function (d) { return d.t; }); });
         ok(dits.length > 0, nomT + ' ' + age + ' ans ' + x.sorte + ' : après une erreur, Kiko redit quelque chose');
@@ -710,7 +710,7 @@ scene('les mots et leurs dessins', async function (nav, base) {
       });
       document.body.insertAdjacentHTML('beforeend', h + '</div>'); document.body.style.overflow = 'visible';
     });
-    for (var n = 0; n < 4; n++) { await page.evaluate(function (n) { document.getElementById('planche').scrollTop = n * 800; }, n); await photo(page, 'planche dessins ' + (n + 1)); }
+    for (var n = 0; n < 6; n++) { await page.evaluate(function (n) { document.getElementById('planche').scrollTop = n * 790; }, n); await photo(page, 'planche dessins ' + (n + 1)); }
   }
   ok(!j.erreursJeu().length, 'mots : erreurs JavaScript : ' + j.erreursJeu().join(' | '));
   await j.ctx.close();

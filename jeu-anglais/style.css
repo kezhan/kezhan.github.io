@@ -178,7 +178,7 @@ h1 span { display: inline-block; color: var(--rouge); transform: rotate(-4deg); 
 
 /* ----- la fin d'une escale ----- */
 #fin { display: grid; place-items: center; padding: 14px 14px calc(14px + var(--bas)); background: linear-gradient(180deg, #7fc8f5, #d8f1ff 70%, #c5ecb0 70%, #9fd872); overflow: auto; }
-.diplome { position: relative; z-index: 1; width: min(820px, 100%); padding: clamp(14px, 3vh, 28px) clamp(14px, 3vw, 34px); border-radius: 30px; background: var(--papier); border: 3px solid var(--encre); box-shadow: 0 8px 0 rgba(58, 47, 82, .22); text-align: center; }
+.diplome { position: relative; z-index: 1; width: min(900px, 100%); padding: clamp(14px, 3vh, 28px) clamp(14px, 3vw, 34px); border-radius: 30px; background: var(--papier); border: 3px solid var(--encre); box-shadow: 0 8px 0 rgba(58, 47, 82, .22); text-align: center; }
 .sur { margin: 0; font-size: clamp(30px, 5vw, 52px); font-weight: 800; line-height: 1; color: var(--rouge); transform: rotate(-3deg); }
 h2 { margin: 4px 0 6px; font-size: clamp(20px, 3vw, 30px); color: var(--nuit); line-height: 1.1; }
 #finEtoiles { display: flex; justify-content: center; gap: 10px; }
@@ -186,7 +186,7 @@ h2 { margin: 4px 0 6px; font-size: clamp(20px, 3vw, 30px); color: var(--nuit); l
 #finEtoiles svg { fill: #e6e6f0; stroke: var(--encre); stroke-width: 2.2; stroke-linejoin: round; } #finEtoiles .ok svg { fill: var(--or); }
 #finMot { margin: 6px 0 8px; font-size: clamp(15px, 2vw, 19px); }
 #finMots { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 12px; }
-#finMots .vignette { flex-direction: column; gap: 0; width: clamp(70px, 10.500vw, 96px); height: auto; padding: 5px 4px 4px; border-radius: 16px; background: #fff; border: 2.5px solid var(--encre); }
+#finMots .vignette { flex-direction: column; gap: 0; width: clamp(64px, 8.4vw, 96px); height: auto; padding: 5px 4px 4px; border-radius: 16px; background: #fff; border: 2.5px solid var(--encre); }
 #finMots .vignette svg.img { width: 100%; height: auto; aspect-ratio: 1; } #finMots .vignette b { font-size: clamp(13px, 1.7vw, 17px); line-height: 1.1; color: var(--nuit); }
 #finMots .vignette.lu { background: #fff6d6; animation: saute .4s; }
 #finMots .vignette small { font-size: 12px; line-height: 1.1; font-weight: 700; color: #b5367a; }
@@ -208,7 +208,7 @@ h2 { margin: 4px 0 6px; font-size: clamp(20px, 3vw, 30px); color: var(--nuit); l
   #bulle::after { right: auto; left: -11px; bottom: 22px; width: 18px; height: 18px; border: 0; border-left: 3px solid var(--encre); border-bottom: 3px solid var(--encre); }
   #consigne { flex: 1 1 150px; font-size: 16px; text-align: left; }
   #aide { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px 10px; width: auto; flex: 1 1 100%; order: 3; padding: 4px 8px; }
-  #aide svg.img { width: 52px; height: 52px; }
+  #aide svg.img, #aide .pris svg.img { width: 52px; height: 52px; } #aide { flex-wrap: nowrap; align-items: stretch; } #aide .pris, #aide .cherche { flex: 1 1 0; justify-content: center; padding: 0 6px; } #aide .pris + .cherche { width: auto; padding-top: 0; border-top: 0; border-left: 2px dashed rgba(58, 47, 82, .25); }
   .en { font-size: 24px; } .en.phrase { font-size: 19px; } .pron { font-size: 17px; } .fr { font-size: 15px; } .chiffre { font-size: 28px; }
   #redire { width: 48px; height: 48px; } #redire svg { width: 26px; height: 26px; }
   #zone { padding: 8px; border-radius: 22px; }
@@ -231,13 +231,13 @@ h2 { margin: 4px 0 6px; font-size: clamp(20px, 3vw, 30px); color: var(--nuit); l
   #bulle::after { right: auto; left: -15px; bottom: 40px; border: 0; border-left: 3px solid var(--encre); border-bottom: 3px solid var(--encre); }
   #consigne { flex: 1 1 260px; text-align: left; font-size: 22px; }
   #aide { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px 14px; flex: 1 1 100%; order: 3; }
-  #aide svg.img { width: 76px; height: 76px; }
+  #aide svg.img, #aide .pris svg.img { width: 76px; height: 76px; } #aide { flex-wrap: nowrap; align-items: stretch; } #aide .pris, #aide .cherche { flex: 1 1 0; justify-content: center; padding: 0 6px; } #aide .pris + .cherche { width: auto; padding-top: 0; border-top: 0; border-left: 2px dashed rgba(58, 47, 82, .25); }
   .affiche { flex-direction: column; gap: 10px; } .texte { flex: none; width: 100%; } #grandBallon { width: clamp(150px, 22vh, 250px); }
 }
 @media (max-width: 560px) {
   .affiche { flex-direction: column; gap: 4px; } #grandBallon { width: clamp(84px, 16vh, 140px); }
   .texte { flex: none; width: 100%; padding: 12px 10px; border-radius: 22px; } .ages { gap: 8px; } .age { padding: 8px 6px 10px; border-radius: 18px; }
-  .age .vignette .l { width: 26px; height: 32px; font-size: 21px; } .age .vignette .hp { width: 34px; height: 34px; } .vignette { gap: 3px; }
+  .age .vignette .l { width: 24px; height: 30px; font-size: 20px; } .age .vignette .hp { width: 34px; height: 34px; } .vignette { gap: 3px; } .age .vignette { height: 56px; }
   .rond span { display: none; }
   #barre { gap: 6px; } #titre { font-size: 16px; } #perles { gap: 2px; } #perles i { width: 6px; height: 6px; border-width: 1px; } #perles i.ici { transform: scale(1.5); }
   #motCarte { font-size: 16px; padding: 8px 14px; }
@@ -246,13 +246,16 @@ h2 { margin: 4px 0 6px; font-size: clamp(20px, 3vw, 30px); color: var(--nuit); l
   :root { --haut: 54px; } .rond { height: 46px; min-width: 46px; }
   #jeu { grid-template-columns: minmax(170px, 26%) minmax(0, 1fr); grid-template-rows: none; }
   #cote { flex-direction: column; justify-content: center; } #pied { display: none; } #bulle::after { display: none; }
+  /* la bulle est une colonne étroite et basse : l'aide se serre (la carte touchée reste grisée à côté) */
+  #aide { flex-direction: column; flex-wrap: nowrap; align-items: center; padding: 3px 6px; } #aide .pris, #aide .cherche { flex: none; padding: 0 0 2px; } #aide .pris + .cherche { width: 100%; padding: 2px 0 0; border-left: 0; border-top: 2px dashed rgba(58, 47, 82, .25); }
+  #aide .pris svg.img { display: none; } #aide svg.img { width: 44px; height: 44px; } #aide .pris .en { font-size: 19px; } #aide .fr { font-size: 13.5px; line-height: 1.15; } #aide .en.phrase { font-size: 16px; }
   .histoire { display: none; } .vignette { height: 44px; } .stim svg.grande { height: 84px; } .stim .hp { width: 72px; height: 72px; }
   /* la fin sur un téléphone couché : le bravo à gauche, les mots et les boutons à droite, tout tient sans défiler */
   #fin { padding: 8px 12px calc(8px + var(--bas)); }
   .diplome { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 18px; row-gap: 2px; align-items: center; justify-items: center; width: min(900px, 100%); padding: 8px 18px 10px; border-radius: 24px; }
   .sur { grid-area: 1 / 1; font-size: 30px; } h2 { grid-area: 2 / 1; margin: 2px 0; font-size: 19px; } #finEtoiles { grid-area: 3 / 1; } #finEtoiles i { width: 38px; }
   #finMot { grid-area: 4 / 1; margin: 2px 0; font-size: 14px; line-height: 1.2; } #cadeau { grid-area: 5 / 1; margin: 4px 0 0; padding: 5px 12px 5px 8px; font-size: 13px; } #cadeau b { font-size: 15px; } #cadeau svg { width: 32px; }
-  #finMots { grid-area: 1 / 2 / span 3 / 2; margin: 0; gap: 6px; } #finMots .vignette { width: 62px; height: auto; padding: 3px 3px 2px; border-radius: 12px; } #finMots .vignette b { font-size: 12.5px; }
+  #finMots { grid-area: 1 / 2 / span 3 / 2; margin: 0; gap: 6px; } #finMots .vignette { width: 68px; height: auto; padding: 3px 2px 2px; border-radius: 12px; } #finMots .vignette b { font-size: 12px; }
   #finPhrase { grid-area: 4 / 2; margin: 4px 0; padding: 3px 12px; font-size: 14px; } .choix { grid-area: 5 / 2; gap: 10px; align-self: end; } .choix .gros { min-height: 46px; font-size: 17px; padding: 4px 18px; }
 }
 
