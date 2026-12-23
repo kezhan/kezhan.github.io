@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’atelier des formes</title>
+<meta name="description" content="Un atelier de puzzles en bois pour les 4 et 7 ans : encastrer le rond, le carré, le triangle et le rectangle, construire des figures, puis résoudre de vrais tangrams, paver, mesurer et compter sur le quadrillage.">
+<meta name="theme-color" content="#f1dfbf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<!-- Les teintes du bois peint et ses veines, partagées par toutes les pièces -->
+<svg id="reserve" width="0" height="0" aria-hidden="true" focusable="false"><defs id="teintes">
+  <pattern id="veines" width="90" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(8)">
+    <path d="M0 4 Q22 0 45 4 T90 4M0 11 Q22 14 45 10 T90 11" fill="none" stroke="#3a1c00" stroke-opacity=".13" stroke-width="1.3"/>
+  </pattern>
+</defs></svg>
+
+<!-- Le décor : le mur à trous de l'atelier, ses outils, l'établi -->
+<div id="fond" aria-hidden="true">
+  <svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMin slice">
+    <g fill="none" stroke="#b98d5a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".55">
+      <path d="M70 40v150h150z M110 110v45h45z"/>
+      <path d="M330 30h44v180h-44z M330 60h16M330 90h24M330 120h16M330 150h24M330 180h16"/>
+      <path d="M980 36l-46 150M980 36l46 150M955 120h50" /><circle cx="980" cy="30" r="9"/>
+      <path d="M1110 60c30 0 46 20 46 44s-16 44-46 44M1110 40v130"/>
+      <circle cx="610" cy="110" r="58"/><path d="M610 110l0-40M610 110l28 18"/>
+    </g>
+  </svg>
+  <i class="etabli"></i>
+</div>
+
+<header id="barre">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux">← Jeux</a>
+  <button type="button" id="plan" aria-label="Voir tous les défis" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 14h4v4H4zM10 14h4v4h-4zM16 14h4v4h-4z"/></svg>
+  </button>
+  <div id="consigne" aria-live="polite" hidden><b id="titre"></b><span id="texte"></span></div>
+  <span id="num" hidden></span>
+  <button type="button" id="redire" aria-label="Écouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z" fill="none"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" fill="none" stroke-width="2.6"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</header>
+
+<main>
+  <section id="accueil" class="panneau">
+    <p class="ruban">Puzzles en bois</p>
+    <h1>L’atelier <span>des formes</span></h1>
+    <div id="heros" aria-hidden="true"></div>
+    <p class="histoire">Glisse les pièces, tourne-les, retourne-les : tout s’emboîte !</p>
+    <div class="ages">
+      <button type="button" class="age" data-age="4"><span class="vignette" data-vignette="4"></span><b>4 ans</b><span>Rond, carré, triangle, rectangle</span></button>
+      <button type="button" class="age" data-age="7"><span class="vignette" data-vignette="7"></span><b>7 ans</b><span>Tangrams, pavages et mesures</span></button>
+    </div>
+  </section>
+
+  <section id="carte" class="panneau" hidden>
+    <h2>Les défis de l’atelier</h2>
+    <div id="etapes"></div>
+    <div class="choix"><button type="button" id="changer">Changer d’âge</button></div>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="planche"></div>
+    <div id="etagere"></div>
+    <svg id="creux" aria-hidden="true"></svg>
+    <div id="pieces"></div>
+    <div id="quiz" hidden>
+      <ol id="pas" aria-hidden="true"></ol>
+      <p id="question"></p>
+      <svg id="figure" role="img" aria-label="La figure du défi"></svg>
+      <p id="message" aria-live="polite"></p>
+      <div id="reponses"></div>
+    </div>
+  </section>
+
+  <section id="bravo" class="carton" hidden>
+    <div class="etoiles" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2 id="bravoTitre">Bravo !</h2>
+    <p id="bravoTexte"></p>
+    <a id="paquet" hidden><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><span>Étape terminée : un paquet de cartes !<b>Ouvrir mon paquet</b></span></a>
+    <div class="choix">
+      <button type="button" id="refaire" aria-label="Refaire ce défi"><span class="pic">↺</span><span class="mot">Refaire</span></button>
+      <button type="button" id="suivant" class="grand" aria-label="Défi suivant"><span class="mot">Suivant</span><span class="pic">➜</span></button>
+    </div>
+  </section>
+
+  <section id="fin" class="panneau" hidden>
+    <p class="ruban">Chef-d’œuvre</p>
+    <h2>Tout l’atelier est rangé !</h2>
+    <p class="histoire" id="finTexte"></p>
+    <div class="choix">
+      <button type="button" id="finCarte" class="grand">Rejouer un défi</button>
+      <a href="../jeux/">Retour aux jeux</a>
+    </div>
+  </section>
+</main>
+
+<div id="actions">
+  <button type="button" id="indice" aria-label="Un indice"><span class="pic">?</span><span class="mot">Indice</span></button>
+  <button type="button" id="retourner" aria-label="Retourner la pièce" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M9 6 3 18h6zM15 6l6 12h-6z" fill="none"/></svg><span class="mot">Retourner</span></button>
+  <button type="button" id="recommencer" aria-label="Recommencer le défi"><span class="pic">↺</span><span class="mot">Recommencer</span></button>
+</div>
+<div id="fete" aria-hidden="true"></div>
+
+<script src="../cartes/paquet.js"></script>
+<script src="geo.js"></script>
+<script src="figures.js"></script>
+<script src="solutions.js"></script>
+<script src="mesures.js"></script>
+<script src="defis.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
