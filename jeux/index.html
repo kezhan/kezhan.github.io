@@ -12,20 +12,27 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: #eef1fb; color: var(--encre); font-family: "Baloo 2", "Space Grotesk", system-ui, sans-serif; }
 main { max-width: 1240px; margin: 0 auto; padding: 24px 16px 40px; }
-h1 { margin: 0 0 6px; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-bottom: 6px; }
+h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; }
+nav { display: flex; gap: 8px; }
+nav a { display: flex; align-items: center; min-height: 46px; padding: 0 18px; border: 3px solid transparent; border-radius: 16px; background: #fff; color: inherit;
+  font-size: 18px; font-weight: 800; text-decoration: none; }
+nav a[aria-current="page"] { background: var(--or); border-color: var(--encre); }
 p.dit { margin: 0 0 18px; font-size: 18px; }
-ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
+ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
 a.jeu { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 20px; background: var(--papier); color: inherit;
   text-decoration: none; box-shadow: 0 6px 20px rgba(29, 35, 64, .14); }
 a.jeu:hover, a.jeu:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
 a.jeu img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #0e1230; }
-a.jeu b { display: block; padding: 12px 16px 0; font-size: 22px; }
-a.jeu span { display: block; padding: 4px 16px 16px; }
+a.jeu b { display: block; padding: 10px 14px 0; font-size: 21px; line-height: 1.15; }
+a.jeu span { display: block; padding: 4px 14px 14px; line-height: 1.3; }
+/* une tablette, un grand écran : trois grandes tuiles par rangée, deux rangées, plutôt qu'une rangée et une tuile seule dessous */
+@media (min-width: 700px) and (min-height: 700px) { main { padding-bottom: 24px; } ol { grid-template-columns: repeat(3, 1fr); } }
 </style>
 </head>
 <body>
 <main>
-<h1>Jeux</h1>
+<header><h1>Jeux</h1><nav aria-label="Jeux"><a href="./" aria-current="page">Toute l&#x27;année</a><a href="noel.html">Noël</a></nav></header>
 <p class="dit">Tous les jeux et supports des enfants au même endroit.</p>
 <ol>
   <li><a class="jeu" href="../academia/">
@@ -52,36 +59,6 @@ a.jeu span { display: block; padding: 4px 16px 16px; }
     <img src="apercus/partitions.jpg" alt="" width="640" height="360">
     <b>Partitions de piano</b>
     <span>Les chansons connues, en version 4 ans et 7 ans : on écoute, puis la page écoute le piano.</span>
-  </a></li>
-  <li><a class="jeu" href="../jeu-tournee-traineau/">
-    <img src="../jeu-tournee-traineau/apercu.jpg" alt="" width="640" height="360">
-    <b>La tournée du traîneau</b>
-    <span>Donner des ordres au traîneau pour livrer toutes les maisons : les premiers pas en programmation.</span>
-  </a></li>
-  <li><a class="jeu" href="../jeu-marche-noel/">
-    <img src="../jeu-marche-noel/apercu.jpg" alt="" width="640" height="360">
-    <b>Le marché de Noël</b>
-    <span>Tenir un chalet : compter les objets à 4 ans, additionner et rendre la monnaie à 7 ans.</span>
-  </a></li>
-  <li><a class="jeu" href="../jeu-flocons/">
-    <img src="../jeu-flocons/apercu.jpg" alt="" width="640" height="360">
-    <b>La fabrique de flocons</b>
-    <span>Découper un papier plié, le déplier, et découvrir la symétrie.</span>
-  </a></li>
-  <li><a class="jeu" href="../jeu-horloge/">
-    <img src="../jeu-horloge/apercu.jpg" alt="" width="640" height="360">
-    <b>L&#x27;horloge du réveillon</b>
-    <span>Tourner les aiguilles pour réveiller le village et apprendre à lire l&#x27;heure.</span>
-  </a></li>
-  <li><a class="jeu" href="../jeu-tour-du-monde/">
-    <img src="../jeu-tour-du-monde/apercu.jpg" alt="" width="640" height="360">
-    <b>Noël autour du monde</b>
-    <span>Un globe à faire tourner, un ballon, et les fêtes de fin d&#x27;année de pays en pays.</span>
-  </a></li>
-  <li><a class="jeu" href="../jeu-orchestre/">
-    <img src="../jeu-orchestre/apercu.jpg" alt="" width="640" height="360">
-    <b>L&#x27;orchestre des lutins</b>
-    <span>Écouter, retenir une mélodie, taper un rythme et composer sa chanson.</span>
   </a></li>
 </ol>
 </main>
