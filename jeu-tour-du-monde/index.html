@@ -126,15 +126,18 @@
     <p class="final-mot" id="final-mot"></p>
     <div class="actions">
       <button class="bouton son" id="final-dire" type="button" aria-label="Écouter"></button>
+      <a class="bouton paquet" id="final-paquet" href="../cartes/" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="15" height="20" rx="3" fill="#7fb6ff" transform="rotate(-12 12 17)"/><rect x="11" y="5" width="15" height="20" rx="3" fill="#fff8ec" stroke="#1d2340" stroke-width="1.5" transform="rotate(8 18 15)"/><path d="M18.5 10l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.600-3 1.600.6-3.300-2.400-2.300 3.300-.5z" fill="#f3b41c" transform="rotate(8 18 15)"/></svg>Un paquet de cartes&nbsp;!</a>
       <button class="bouton grand" id="final-rejouer" type="button">Repartir en voyage</button>
       <a class="bouton clair" href="../jeux/">← Jeux</a>
     </div>
   </div>
 </section>
 
-<footer class="source">Contours : <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a> (domaine public), échelle 1:110 m, simplifiés.</footer>
+<footer class="source">Contours, lacs et fleuves : <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a> 1:110 m · Relief et fonds marins : <a href="https://earthobservatory.nasa.gov/features/BlueMarble" rel="noopener">NASA Blue Marble</a>, recolorié · domaine public.</footer>
 
 <script src="monde.js"></script>
+<script src="relief.js"></script>
+<script src="../cartes/paquet.js"></script><!-- les Cartes des sciences du site ; absent, le jeu marche sans -->
 <script src="dessins.js"></script>
 <script src="jeu.js"></script>
 </body>

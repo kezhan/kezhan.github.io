@@ -53,6 +53,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--or); outline-of
 .pilule { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; background: rgba(8, 12, 30, .72); color: #fff;
   text-decoration: none; font-weight: 800; font-size: 16px; line-height: 1; border: 0; }
 .pilule:hover { background: rgba(8, 12, 30, .92); }
+.pilule.paquet { background: var(--or); color: var(--encre); padding: 6px 16px 6px 8px; min-height: 48px; box-shadow: 0 4px 0 #c79a2c, 0 0 calc(var(--u) * 3) var(--or); animation: appel 1.4s ease-in-out infinite; }
+.pilule.paquet svg { width: 38px; height: 38px; flex: none; }
+body[data-age="4"] .pilule.paquet { padding: 6px 8px; }
 
 /* ---------- accueil ---------- */
 #home { align-items: center; justify-content: space-between; text-align: center; padding-bottom: calc(var(--u) * 3); }
@@ -205,10 +208,10 @@ body[data-age="4"] .prompt { padding: 6px; }
 /* la trace des sons (aigu / grave, monte / descend) et les réponses */
 .trace { position: absolute; left: 14%; right: 14%; top: calc(var(--u) * 15.5); height: calc(var(--u) * 15.5); border-radius: calc(var(--u) * 2.4);
   background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .1) 0 2px, transparent 2px 25%), rgba(8, 12, 40, .5); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .16); }
-.trace .pt { position: absolute; width: calc(var(--u) * 5.2); height: calc(var(--u) * 5.2); margin: 0 0 calc(var(--u) * -2.6) calc(var(--u) * -2.6); border-radius: 50%; background: var(--c);
+.trace .pt { transition: bottom .45s cubic-bezier(.3, 1.4, .5, 1), background .3s; position: absolute; width: calc(var(--u) * 5.2); height: calc(var(--u) * 5.2); margin: 0 0 calc(var(--u) * -2.6) calc(var(--u) * -2.6); border-radius: 50%; background: var(--c);
   box-shadow: 0 0 calc(var(--u) * 2.2) var(--c), inset 0 0 0 calc(var(--u) * .4) rgba(255, 255, 255, .65); animation: pop .35s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes pop { from { transform: scale(.2); opacity: 0; } }
-.choices { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 7.6); height: calc(var(--u) * 19); display: flex; justify-content: center; align-items: center; gap: calc(var(--u) * 5); z-index: 3; }
+.choices { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 7.6); height: calc(var(--u) * 19); display: flex; justify-content: center; align-items: center; gap: min(calc(var(--u) * 5), 3vw); z-index: 3; }
 .choix { width: min(calc(var(--u) * 22), 29vw); height: calc(var(--u) * 18); border: 0; border-radius: calc(var(--u) * 3); background: var(--papier); color: var(--encre); padding: calc(var(--u) * .8);
   display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: calc(var(--u) * 2.7); line-height: 1;
   box-shadow: 0 calc(var(--u) * .8) 0 #d9c7a6, 0 calc(var(--u) * 1.6) calc(var(--u) * 3) rgba(0, 0, 0, .4); transition: transform .14s; }
@@ -287,6 +290,7 @@ body[data-age="4"] .air { padding: calc(var(--u) * .7); }
 @media (max-width: 560px) { #atelier .bar { flex-wrap: wrap; row-gap: 8px; } #atelier .bar .sp { flex-basis: 100%; height: 0; } #atelier .outils { gap: 10px; } }
 @media (max-width: 560px) { .bar { gap: 6px; padding: 8px; } .rond { width: 44px; height: 44px; } .lvl svg { width: 20px; height: 20px; } .dots { padding: 6px 8px; gap: 4px; } .dots i { width: 11px; height: 11px; }
   .prompt { position: static; transform: none; } .prompt .p-ico { width: 38px; height: 38px; } .prompt .p-txt { display: none; } }
+#b-replay.appel { animation: appel 1.1s ease-in-out infinite; }
 #at-efface.sur { background: var(--rouge); color: #fff; animation: secoue .5s; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -329,6 +333,7 @@ body[data-age="4"] .air { padding: calc(var(--u) * .7); }
     <span class="sp"></span>
     <div class="prompt" id="prompt" data-p="none" role="status"><span class="p-ico"></span><span class="p-txt t7"></span></div>
     <div class="dots" id="dots" aria-hidden="true"></div>
+    <a class="pilule paquet" id="paquet" href="../cartes/" hidden aria-label="Tu as gagné un paquet de cartes des sciences : ouvre-le"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="15" height="20" rx="3" fill="#7fb6ff" transform="rotate(-12 12 17)"/><rect x="11" y="5" width="15" height="20" rx="3" fill="#fff8ec" stroke="#1d2340" stroke-width="1.5" transform="rotate(8 18 15)"/><path d="M18.500 10l1.500 3 3.300.5-2.400 2.300.6 3.300-3-1.600-3 1.600.6-3.300-2.400-2.300 3.300-.5z" fill="#f3b41c" transform="rotate(8 18 15)"/></svg><span class="t7">Un paquet de cartes&nbsp;!</span></a>
     <button class="rond" id="b-eye" aria-pressed="true" aria-label="Voir les sons"></button>
     <button class="rond or" id="b-replay" aria-label="Réécouter"></button>
   </header>
@@ -369,6 +374,7 @@ body[data-age="4"] .air { padding: calc(var(--u) * .7); }
 <canvas id="fx" aria-hidden="true"></canvas>
 <noscript><p style="position:fixed;inset:auto 0 20px;text-align:center;z-index:10">Ce jeu a besoin de JavaScript.</p></noscript>
 
+<script src="../cartes/paquet.js"></script><!-- les Cartes des sciences du site ; absent, le jeu marche sans -->
 <script>
 'use strict';
 /* ====================================================================================================
@@ -696,7 +702,7 @@ function menu(neuf) {
     sfx.clic(); startGame(go);
   });
 }
-function quitter() { run++; stopPlayer(); atStop(); G = null; $('#cheer').hidden = true; }
+function quitter() { run++; stopPlayer(); atStop(); if (G) clearTimeout(G.attente); $('#b-replay').classList.remove('appel'); G = null; $('#cheer').hidden = true; }
 $('#b-menu').addEventListener('click', () => menu());
 
 /* ====================================================================================================
@@ -722,7 +728,7 @@ function startGame(id) {
   quitter(); const st = S.stars[S.age][id] || 0;
   G = { id, level: st >= 3 ? 0 : st, round: 0, err: 0, phase: 'idle', q: null, k: 0, last: null };
   show('play'); scene.dataset.game = id; scene.classList.remove('ouvert');
-  for (const el of [trace, choices, $('#rythme'), $('#concertbar'), ribbon]) el.hidden = true;
+  for (const el of [trace, choices, $('#rythme'), $('#concertbar'), ribbon, $('#paquet')]) el.hidden = true;
   for (const el of [$('#lvl'), $('#dots'), $('#b-replay'), $('#b-eye'), $('#prompt')]) el.hidden = false;
   elves.hidden = false; elves.className = 'elves'; lantern.hidden = false;
   $('#b-eye').setAttribute('aria-pressed', S.eye);
@@ -764,14 +770,17 @@ function question() {
   $('#dots').innerHTML = Array.from({ length: d.rounds }, (_, k) => `<i class="${k < G.round ? 'ok' : ''}"></i>`).join('');
   ask();
 }
+// Voit-on la réponse ? Dans « Qui a joué ? », « Aigu ou grave ? » et « Monte ou descend ? », l'image donne la réponse :
+// elle accompagne la première étoile, puis l'oreille passe devant ; l'image revient dès la première erreur.
+const voir = () => S.eye && (G.level === 0 || G.err >= 1);
 // on écoute (et on regarde), puis c'est au tour de l'enfant
 async function ask() {
-  run++; const q = G.q; G.phase = 'listen'; G.k = 0; prompt('ear'); ribbon.hidden = true;
+  run++; const q = G.q; G.phase = 'listen'; G.k = 0; prompt('ear'); ribbon.hidden = true; clearTimeout(G.attente); $('#b-replay').classList.remove('appel');
   for (const e of scene.querySelectorAll('.hint')) e.classList.remove('hint');
   await wait(500);
   if (G.id === 'qui') { // les lutins se cachent, une cloche sonne, ils ressortent
     elves.classList.add('hide'); await wait(700);
-    son(NOTE[q.a].m); S.eye ? lamp(NOTE[q.a].c, q.a) : lamp();
+    son(NOTE[q.a].m); voir() ? lamp(NOTE[q.a].c, q.a) : lamp();
     await wait(1300); elves.classList.remove('hide'); await wait(450);
     if (G.err >= 2) elfEl(q.a).classList.add('hint');
   } else if (G.id === 'suite' || G.id === 'melodie') {
@@ -783,13 +792,13 @@ async function ask() {
     await wait(250); for (let k = 0; k < q.seq.length; k++) bulb(k, null, false);
     if (G.err >= 2) elfEl(q.seq[0]).classList.add('hint');
   } else if (G.id === 'haut') { // un seul son, très haut ou très bas
-    trace.innerHTML = ''; son(q.m, { t: q.t, d: q.t === 'cloche' ? 1.8 : .9 }); lamp(S.eye ? (q.a > 0 ? NOTE[7].c : NOTE[5].c) : OR);
-    point(50, S.eye ? (q.a > 0 ? 84 : 14) : 50, S.eye ? (q.a > 0 ? NOTE[7].c : NOTE[5].c) : OR); await wait(1200);
+    const vu = voir(); trace.innerHTML = ''; son(q.m, { t: q.t, d: q.t === 'cloche' ? 1.8 : .9 }); lamp(vu ? (q.a > 0 ? NOTE[7].c : NOTE[5].c) : OR);
+    point(50, vu ? (q.a > 0 ? 84 : 14) : 50, vu ? (q.a > 0 ? NOTE[7].c : NOTE[5].c) : OR); await wait(1200);
     if (G.err >= 2) choices.querySelector(`[data-v="${q.a}"]`).classList.add('hint');
   } else if (G.id === 'sens') {
-    trace.innerHTML = ''; const lo = Math.min(...q.ms), hi = Math.max(...q.ms);
+    const vu = voir(); trace.innerHTML = ''; const lo = Math.min(...q.ms), hi = Math.max(...q.ms);
     for (let k = 0; k < q.ms.length; k++) { son(q.ms[k], { d: 1.1 }); lamp();
-      point((k + 1) / (q.ms.length + 1) * 100, S.eye ? (hi === lo ? 50 : 16 + (q.ms[k] - lo) / (hi - lo) * 68) : 50, S.eye ? NOTE[k % 8].c : OR); await wait(B * (G.err >= 2 ? 1.3 : 1)); }
+      point((k + 1) / (q.ms.length + 1) * 100, vu ? (hi === lo ? 50 : 16 + (q.ms[k] - lo) / (hi - lo) * 68) : 50, vu ? NOTE[k % 8].c : OR); await wait(B * (G.err >= 2 ? 1.3 : 1)); }
     await wait(200);
     if (G.err >= 2) choices.querySelector(`[data-v="${q.a}"]`).classList.add('hint');
   } else if (G.id === 'rythme') {
@@ -801,6 +810,7 @@ async function ask() {
     await wait(B); for (const b of A.children) b.classList.remove('on');
   }
   G.phase = 'input'; prompt('hand');
+  const moi = G; G.attente = setTimeout(() => { if (G === moi && G.phase === 'input') $('#b-replay').classList.add('appel'); }, 7000);
 }
 function point(x, y, c) { const p = document.createElement('i'); p.className = 'pt'; p.style.cssText = `left:${x}%;bottom:${y}%;--c:${c}`; trace.appendChild(p); }
 
@@ -809,7 +819,7 @@ function elfTap(i, el) {
   if (G.id === 'concert') { ring(i, { v: .8 }); eclatsSur(el, [NOTE[i].c, '#fff'], 8); return; }
   if (G.phase !== 'input') return;
   ring(i);
-  if (G.id === 'qui') return i === G.q.a ? juste(el) : faux(el);
+  if (G.id === 'qui') { if (i === G.q.a) lamp(NOTE[i].c, S.eye ? i : undefined); return i === G.q.a ? juste(el) : faux(el); }
   const q = G.q; // refaire la suite : chaque bonne cloche rallume une ampoule
   if (i !== q.seq[G.k]) return faux(el);
   for (const e of elves.querySelectorAll('.hint')) e.classList.remove('hint');
@@ -817,7 +827,12 @@ function elfTap(i, el) {
   if (G.k === q.seq.length) return juste(el);
   if (G.err >= 2) elfEl(q.seq[G.k]).classList.add('hint');
 }
-function choix(v, el) { audio(); if (!G || G.phase !== 'input') return; if (v === G.q.a) { el.classList.add('juste'); juste(el); } else faux(el); }
+function choix(v, el) { audio(); if (!G || G.phase !== 'input') return; if (v === G.q.a) { el.classList.add('juste'); devoiler(); juste(el); } else faux(el); }
+function devoiler() { // la bonne réponse trouvée à l'oreille : les points de la trace prennent leur vraie hauteur et leur couleur
+  const q = G.q, pts = trace.querySelectorAll('.pt');
+  if (G.id === 'haut' && pts[0]) { pts[0].style.bottom = (q.a > 0 ? 84 : 14) + '%'; pts[0].style.setProperty('--c', q.a > 0 ? NOTE[7].c : NOTE[5].c); }
+  if (G.id === 'sens') { const lo = Math.min(...q.ms), hi = Math.max(...q.ms); pts.forEach((p, k) => { p.style.bottom = (hi === lo ? 50 : 16 + (q.ms[k] - lo) / (hi - lo) * 68) + '%'; p.style.setProperty('--c', NOTE[k % 8].c); }); }
+}
 tap($('#drum'), () => {
   audio(); if (!G || G.id !== 'rythme') return;
   tambour(); kick($('#drum'), 'hit', 170); if (G.phase !== 'input') return;
@@ -834,7 +849,7 @@ function jugeRythme() { // on compare les écarts, en laissant l'enfant jouer un
   ok ? juste($('#drum')) : faux($('#drum'));
 }
 async function juste(el) {
-  G.phase = 'done'; prompt('star'); sfx.bravo(); eclatsSur(el, COULEURS, 22); clearTimeout(G.idle);
+  G.phase = 'done'; prompt('star'); sfx.bravo(); eclatsSur(el, COULEURS, 22); clearTimeout(G.idle); clearTimeout(G.attente); $('#b-replay').classList.remove('appel');
   if (G.q.nom && S.age === 7) bandeau('♪ ' + G.q.nom, 1700);
   G.round++; const ds = $('#dots').children; if (ds[G.round - 1]) ds[G.round - 1].classList.add('ok');
   await wait(G.q.nom ? 1800 : 1200);
@@ -842,7 +857,7 @@ async function juste(el) {
   question();
 }
 async function faux(el) { // pas de punition : un petit « oh ? », et on réécoute
-  G.phase = 'oops'; G.err++; clearTimeout(G.idle); if (el) kick(el, 'secoue', 520);
+  G.phase = 'oops'; G.err++; clearTimeout(G.idle); clearTimeout(G.attente); $('#b-replay').classList.remove('appel'); if (el) kick(el, 'secoue', 520);
   await wait(420); sfx.oups(); await wait(700); ask();
 }
 function finNiveau() {
@@ -888,6 +903,9 @@ function concert() {
     (aMoi ? `<button class="air" data-k="moi" aria-pressed="false" aria-label="Ma chanson">${cadeau(['#d8443a', '#2f9e6e', '#4a78e0'][S.slot[S.age]])}<span class="t7">Ma chanson</span></button>` : '');
   bar.hidden = false;
   for (const b of bar.children) b.addEventListener('click', () => chante(b.dataset.k));
+  // le rideau s'ouvre : un paquet de Cartes des sciences, une seule fois par âge (la raison empêche d'en regagner en boucle)
+  let adresse = ''; try { adresse = window.Paquet ? window.Paquet.donner(String(S.age), 'orchestre-concert-' + S.age) : ''; } catch (e) { /* pas de cartes : le concert a lieu quand même */ }
+  $('#paquet').hidden = !adresse; if (adresse) $('#paquet').href = adresse;
   sfx.fete(); setTimeout(() => { if (G && G.id === 'concert') scene.classList.add('ouvert'); }, 350);
   const id = ++run; setTimeout(() => { if (id === run && G && G.id === 'concert' && !player) chante('vent'); }, 2600); // le concert commence tout seul
 }

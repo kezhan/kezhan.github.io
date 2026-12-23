@@ -135,6 +135,14 @@
   const NEIGE = new Set(['Antarctique', 'Groenland', 'Terres australes françaises']);
   const TAIGA = new Set(['Russie', 'Canada', 'Norvège', 'Suède', 'Finlande', 'Islande']);
   const TEINTES = { neige: '#f4faff', taiga: '#bfe6cf', sable: '#f0dba0', tropique: '#62bf7d', pre: '#93d488' };
+  // le nom écrit sur la carte : la version courte quand le nom complet ne tient pas, '' quand on ne l'écrit pas
+  const COURTS = { 'République démocratique du Congo': 'R. D. du Congo', 'République centrafricaine': 'Centrafrique', 'Papouasie-Nouvelle-Guinée': 'Papouasie-N.-G.', 'Émirats arabes unis': 'Émirats',
+    'République dominicaine': 'Rép. dominicaine', 'Bosnie-Herzégovine': 'Bosnie', 'Terres australes françaises': '', 'Guinée équatoriale': 'Guinée éq.', 'Trinité-et-Tobago': 'Trinité', 'Macédoine du Nord': 'Macédoine',
+    'Nouvelle-Calédonie': 'N.-Calédonie', 'Îles Malouines': 'Malouines', 'Îles Salomon': 'Salomon', 'Chypre du Nord': '', 'Somaliland': '', 'Sahara occidental': 'Sahara occ.' };
+  const ETIQUETTES = { 'France': [46.6, 2.4], 'Norvège': [61, 8.6], 'Suède': [62.5, 15.5], 'Finlande': [63, 26.5], 'États-Unis': [39.5, -99], 'Canada': [58, -108], 'Russie': [62, 96], 'Chili': [-28, -70.6], 'Viêt Nam': [21.6, 105],
+    'Indonésie': [-0.5, 114], 'Malaisie': [4, 102], 'Japon': [36.4, 138.6], 'Royaume-Uni': [53, -1.6], 'Italie': [43, 12.4], 'Croatie': [45.4, 16.4], 'Somalie': [4.5, 46], 'Mozambique': [-16, 38.5], 'Laos': [19.5, 102.5],
+    'Antarctique': [-79, 30], 'Nouvelle-Zélande': [-43.5, 171.5], 'Argentine': [-35, -65], 'Pérou': [-10, -75.5], 'Thaïlande': [16, 101.5], 'Portugal': [39.6, -8.2], 'Grèce': [39.5, 21.8], 'Danemark': [56, 9.2], 'Israël': [31, 34.9],
+    'Philippines': [16.5, 121.3], 'Cuba': [21.6, -78.5], 'Égypte': [26.5, 29.5], 'Namibie': [-21, 17], 'Zambie': [-14.5, 26.5], 'Inde': [22, 79], 'Pakistan': [29, 68.5], 'Népal': [28.3, 84], 'Tchad': [15, 18.6], 'Mali': [18, -2], 'Niger': [17.5, 9.5] };
   const PAYS = window.MONDE.map(([nom, cont, anneaux]) => {
     let x0 = 999, x1 = -999, y0 = 999, y1 = -999, sy = 0, n = 0;
     const rings = anneaux.map(a => {
@@ -153,8 +161,23 @@
     });
     const moy = sy / n;
     const biome = NEIGE.has(nom) ? 'neige' : TAIGA.has(nom) ? 'taiga' : SABLE.has(nom) ? 'sable' : Math.abs(moy) < 23 ? 'tropique' : 'pre';
-    return { nom, cont, rings, bbox: [x0, x1, y0, y1], biome };
+    // où écrire le nom : au centre du plus grand morceau du pays (sauf exceptions, ETIQUETTES) ; « taille » en degrés
+    let aire = 0, cxl = 0, cyl = 0;
+    if (nom !== 'Antarctique') for (const { ll } of rings) {
+      let a = 0, gx = 0, gy = 0;
+      for (let i = 0, j = ll.length - 2; i < ll.length; j = i, i += 2) { const k = ll[j] * ll[i + 1] - ll[i] * ll[j + 1]; a += k; gx += (ll[j] + ll[i]) * k; gy += (ll[j + 1] + ll[i + 1]) * k; }
+      if (Math.abs(a) > Math.abs(aire)) { aire = a; cxl = gx / (3 * a); cyl = gy / (3 * a); }
+    }
+    const ici = ETIQUETTES[nom] || [cyl, cxl], taille = nom === 'Antarctique' ? 40 : Math.sqrt(Math.abs(aire) / 2 * Math.cos(cyl * D));
+    return { nom, cont, rings, bbox: [x0, x1, y0, y1], biome, court: COURTS[nom] || nom, v: vec(ici[0], ici[1]), taille };
   });
+  const PAR_TAILLE = PAYS.filter(p => p.court).sort((a, b) => b.taille - a.taille);
+  const enVecteurs = a => { const v = new Float32Array(a.length / 2 * 3); for (let i = 0; i < a.length / 2; i++) { const p = vec(a[2 * i + 1] / 10, a[2 * i] / 10); v[3 * i] = p[0]; v[3 * i + 1] = p[1]; v[3 * i + 2] = p[2]; } return v; };
+  const RELIEF = window.RELIEF || {};      // relief.js peut manquer : le globe retrouve alors ses aplats
+  const LACS = (RELIEF.lacs || []).map(enVecteurs);
+  const FLEUVES = (RELIEF.fleuves || []).map(a => Array.from({ length: a.length / 2 }, (_, i) => vec(a[2 * i + 1] / 10, a[2 * i] / 10)));
+  const NOMS_MERS = [['ATL', 31, -42], ['ATL', -24, -14], ['PAC', 22, -158], ['PAC', -26, -128], ['PAC', 14, 158], ['IND', -24, 78], ['ARC', 82, -160], ['AUS', -57, -115], ['AUS', -56, 85]]
+    .map(([code, lat, lon]) => ({ code, v: vec(lat, lon) }));
   const dansAnneau = (ll, x, y) => {
     let c = false;
     for (let i = 0, j = ll.length - 2; i < ll.length; j = i, i += 2) {
@@ -206,6 +229,7 @@
   let sale = true, base = null;
   const trajets = [];            // [{a, b, t}] : les étapes déjà volées
   let surligne = null;           // { pays:Set | cont:code, depuis }
+  let eclair = null;             // { pays, depuis } : le pays touché à l'instant
   const visites = new Set();     // noms des pays déjà visités (7 ans)
   let clavier = false;
 
@@ -231,6 +255,64 @@
     if (q > 1) return null;
     const z = Math.sqrt(1 - q);
     return geo([x * e[0] + y * n[0] + z * c[0], x * e[1] + y * n[1] + z * c[1], y * n[2] + z * c[2]]);
+  }
+
+  /* ----- le relief : deux images (terres, mers) plaquées sur la sphère, point par point, dans deux petites toiles qu'on agrandit ----- */
+  const relief = { pret: false, terre: null, mer: null, tw: 0, th: 0, cT: document.createElement('canvas'), cM: document.createElement('canvas'), xT: null, xM: null, dT: null, dM: null,
+    cle: '', fin: false, rythme: 16, tAvant: 0, leger: false, simple: false, budget: 52000, x0: 0, y0: 0, lw: 0, lh: 0 };
+  (function chargerRelief() {
+    if (!RELIEF.terre || !RELIEF.mer) return;
+    let n = 0;
+    for (const cle of ['terre', 'mer']) {
+      const im = new Image();
+      im.onload = () => {
+        try {
+          const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+          const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+          relief[cle] = new Uint32Array(x.getImageData(0, 0, im.width, im.height).data.buffer); relief.tw = im.width; relief.th = im.height;
+          if (++n === 2) { relief.pret = true; sale = true; }
+        } catch (e) { /* toile illisible : on garde les aplats */ }
+      };
+      im.src = RELIEF[cle];
+    }
+  })();
+  function peindreRelief(fin) {
+    const { e, n, c, R } = base, { cx, cy, w, h } = vue, r = relief;
+    const x0 = Math.max(0, Math.floor(cx - R - 2)), y0 = Math.max(0, Math.floor(cy - R - 2)), x1 = Math.min(w, Math.ceil(cx + R + 2)), y1 = Math.min(h, Math.ceil(cy + R + 2));
+    if (x1 <= x0 || y1 <= y0) return;
+    const pas = Math.max(1, Math.sqrt((x1 - x0) * (y1 - y0) / (fin ? Math.max(150000, r.budget) : r.budget)));
+    const bw = Math.ceil((x1 - x0) / pas), bh = Math.ceil((y1 - y0) / pas), t0 = performance.now();
+    if (r.cT.width !== bw || r.cT.height !== bh || !r.dT) {
+      r.cT.width = r.cM.width = bw; r.cT.height = r.cM.height = bh; r.xT = r.cT.getContext('2d'); r.xM = r.cM.getContext('2d');
+      r.dT = r.xT.createImageData(bw, bh); r.dM = r.xM.createImageData(bw, bh);
+    }
+    const oT = new Uint32Array(r.dT.data.buffer), oM = new Uint32Array(r.dM.data.buffer), tT = r.terre, tM = r.mer, tw = r.tw, th = r.th;
+    const lisser = fin && R * Math.PI / th > pas * 1.3;      // un point de l'image couvre plus d'un point de la toile
+    const e0 = e[0], e1 = e[1], n0 = n[0], n1 = n[1], n2 = n[2], c0 = c[0], c1 = c[1], c2 = c[2], ku = tw / (2 * Math.PI), kv = th / Math.PI, iR = 1 / R;
+    for (let j = 0, o = 0; j < bh; j++) {
+      const y = -(y0 + (j + 0.5) * pas - cy) * iR;
+      for (let i = 0; i < bw; i++, o++) {
+        let x = (x0 + (i + 0.5) * pas - cx) * iR, yy = y, z = 0; const q = x * x + yy * yy;
+        if (q > 1) { if (q > 1.1) { oT[o] = oM[o] = 0; continue; } const k = 1 / Math.sqrt(q); x *= k; yy *= k; } else z = Math.sqrt(1 - q);
+        const pz = yy * n2 + z * c2;
+        const fu = (Math.atan2(x * e1 + yy * n1 + z * c1, x * e0 + yy * n0 + z * c0) + Math.PI) * ku, fv = Math.acos(pz > 1 ? 1 : pz < -1 ? -1 : pz) * kv;
+        if (!lisser) { let u = fu | 0, v = fv | 0; if (u >= tw) u = tw - 1; if (v >= th) v = th - 1; const k = v * tw + u; oT[o] = tT[k]; oM[o] = tM[k]; continue; }
+        // carte agrandie et globe immobile : on mélange les quatre points voisins de l'image, pour ne pas voir de carreaux
+        const gu = fu - 0.5, gv = fv - 0.5, u0 = Math.floor(gu), v0 = Math.max(0, Math.floor(gv)), ax = gu - u0, ay = Math.max(0, gv - v0), v1 = Math.min(th - 1, v0 + 1);
+        const ua = ((u0 % tw) + tw) % tw, ub = (ua + 1) % tw, k00 = v0 * tw + ua, k01 = v0 * tw + ub, k10 = v1 * tw + ua, k11 = v1 * tw + ub;
+        const w00 = (1 - ax) * (1 - ay), w01 = ax * (1 - ay), w10 = (1 - ax) * ay, w11 = ax * ay;
+        for (let t = 0; t < 2; t++) {
+          const T = t ? tM : tT, a = T[k00], b = T[k01], cc = T[k10], d = T[k11];
+          const r = (a & 255) * w00 + (b & 255) * w01 + (cc & 255) * w10 + (d & 255) * w11, gg = (a >> 8 & 255) * w00 + (b >> 8 & 255) * w01 + (cc >> 8 & 255) * w10 + (d >> 8 & 255) * w11,
+            bl = (a >> 16 & 255) * w00 + (b >> 16 & 255) * w01 + (cc >> 16 & 255) * w10 + (d >> 16 & 255) * w11;
+          (t ? oM : oT)[o] = (255 << 24 | bl << 16 | gg << 8 | r) >>> 0;
+        }
+      }
+    }
+    r.xT.putImageData(r.dT, 0, 0); r.xM.putImageData(r.dM, 0, 0);
+    r.x0 = x0; r.y0 = y0; r.lw = bw * pas; r.lh = bh * pas;
+    // la finesse s'ajuste à l'appareil : on vise quelques millisecondes par image quand le globe bouge
+    if (!fin) { const ms = performance.now() - t0; r.budget = Math.max(14000, Math.min(110000, r.budget * (ms > 9 ? 0.8 : ms < 4.5 ? 1.15 : 1))); }
   }
 
   function tracerAnneau(v) {
@@ -285,11 +367,29 @@
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fillStyle = g; ctx.fill();
     ctx.save(); ctx.clip();
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    const sept = etat.age === 7, avecRelief = relief.pret;
+    if (avecRelief) {
+      const cle = [vue.lam.toFixed(3), vue.phi.toFixed(3), R.toFixed(1), w, h].join();
+      const bouge = cle !== relief.cle;
+      if (bouge) { peindreRelief(false); relief.cle = cle; relief.fin = false; sale = true; }                // le globe bouge : relief rapide…
+      else if (!relief.fin) { peindreRelief(true); relief.fin = true; }                                        // … il s'arrête : relief fin
+      // sur un appareil lent, les traits fins (liseré des côtes, frontières, fleuves) attendent que le globe s'arrête
+      if (bouge) { relief.rythme = relief.rythme * 0.9 + Math.min(120, temps - relief.tAvant) * 0.1; relief.leger = relief.rythme > (relief.leger ? 30 : 45); }
+      relief.tAvant = temps; relief.simple = bouge && relief.leger;
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(relief.cM, relief.x0, relief.y0, relief.lw, relief.lh);
+    }
     ctx.beginPath(); PARALLELES.forEach(l => ligne(l)); MERIDIENS.forEach(l => ligne(l));
-    ctx.strokeStyle = 'rgba(255,255,255,.13)'; ctx.lineWidth = 1; ctx.stroke();
-    // les terres, par teinte
-    const sept = etat.age === 7;
-    for (const biome in TEINTES) {
+    ctx.strokeStyle = avecRelief ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.13)'; ctx.lineWidth = 1; ctx.stroke();
+    if (avecRelief) {
+      // les terres : un liseré clair sur l'eau le long des côtes, puis le relief découpé par les contours des pays
+      ctx.beginPath(); for (const p of PAYS) for (const r of p.rings) tracerAnneau(r.v);
+      if (!relief.simple) { ctx.strokeStyle = 'rgba(225,246,255,.5)'; ctx.lineWidth = 4.5; ctx.stroke(); }
+      ctx.save(); ctx.clip(); ctx.drawImage(relief.cT, relief.x0, relief.y0, relief.lw, relief.lh); ctx.restore();
+      if (LACS.length) { ctx.beginPath(); for (const l of LACS) tracerAnneau(l); ctx.fillStyle = '#4fa9e6'; ctx.fill(); ctx.strokeStyle = 'rgba(232,248,255,.5)'; ctx.lineWidth = 1; ctx.stroke(); }
+      if (FLEUVES.length && !relief.simple) { ctx.beginPath(); for (const f of FLEUVES) ligne(f); ctx.strokeStyle = '#3f9be0'; ctx.lineWidth = Math.min(3, 1.1 + 0.6 * vue.zoom); ctx.stroke(); }
+      if (sept && !relief.simple) { ctx.beginPath(); for (const p of PAYS) for (const r of p.rings) tracerAnneau(r.v); ctx.strokeStyle = 'rgba(36,48,92,.6)'; ctx.lineWidth = 1; ctx.stroke(); }
+    } else for (const biome in TEINTES) {                // sans relief.js : les aplats d'origine
       ctx.beginPath();
       for (const p of PAYS) if (p.biome === biome && !visites.has(p.nom)) for (const r of p.rings) tracerAnneau(r.v);
       ctx.fillStyle = TEINTES[biome]; ctx.fill();
@@ -297,7 +397,12 @@
     }
     if (visites.size) {
       ctx.beginPath(); for (const p of PAYS) if (visites.has(p.nom)) for (const r of p.rings) tracerAnneau(r.v);
-      ctx.fillStyle = '#ffcf6b'; ctx.fill(); ctx.strokeStyle = '#c9952b'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = avecRelief ? 'rgba(255,200,70,.72)' : '#ffcf6b'; ctx.fill(); ctx.strokeStyle = '#b9801c'; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+    if (eclair) {                                       // le pays qu'on vient de toucher s'éclaire un instant
+      const k = (temps - eclair.depuis) / 900;
+      if (k >= 1) eclair = null;
+      else { ctx.beginPath(); for (const r of eclair.pays.rings) tracerAnneau(r.v); ctx.fillStyle = `rgba(255,255,255,${(0.6 * (1 - k)).toFixed(3)})`; ctx.fill(); ctx.strokeStyle = `rgba(255,255,255,${(1 - k).toFixed(3)})`; ctx.lineWidth = 2; ctx.stroke(); sale = true; }
     }
     if (surligne) {
       const a = reduit ? 0.8 : 0.55 + 0.35 * Math.sin((temps - surligne.depuis) / 160);
@@ -308,7 +413,7 @@
     if (sept) {                                         // l'équateur, pour parler des saisons
       ctx.beginPath(); ligne(PARALLELES[2]); ctx.setLineDash([7, 7]); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
       const q = projeter(0, vue.lam - 24);
-      if (q.z > 0.3) { ctx.font = `800 ${Math.max(12, R * 0.045)}px "Baloo 2", sans-serif`; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.textAlign = 'center'; ctx.fillText('équateur', q.x, q.y - 6); }
+      if (q.z > 0.3) { ctx.font = `800 ${Math.max(12, Math.min(17, R * 0.045))}px "Baloo 2", sans-serif`; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.textAlign = 'center'; ctx.fillText('équateur', q.x, q.y - 6); }
     }
     // la route déjà parcourue, en pointillés d'or
     if (trajets.length) {
@@ -320,6 +425,7 @@
       ctx.setLineDash([2, 9]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke();
       ctx.strokeStyle = '#f6a81f'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.setLineDash([]);
     }
+    if (sept) ecrireNoms(R);
     ctx.restore();
     // l'ombre et le reflet de la sphère
     g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.2, cx, cy, R);
@@ -330,6 +436,54 @@
       ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 12, 0, 7); ctx.moveTo(cx - 20, cy); ctx.lineTo(cx + 20, cy); ctx.moveTo(cx, cy - 20); ctx.lineTo(cx, cy + 20); ctx.stroke();
     }
     placerCalque();
+  }
+
+  /* ----- les noms sur la carte (7 ans) : tous les pays assez grands à l'écran, sauf celui qu'on cherche ; les océans, sauf quand on en cherche un ----- */
+  const largeurs = new Map(), vignettes = new Map();
+  // un nom déjà écrit est gardé en image : le recoller coûte bien moins cher que de le retracer à chaque image du globe
+  function nomEnImage(texte, t, genre, POLICE) {
+    const cle = texte + '|' + t + '|' + genre + '|' + vue.dpr; let v = vignettes.get(cle);
+    if (!v) {
+      if (vignettes.size > 600) vignettes.clear();
+      const c = document.createElement('canvas'), x = c.getContext('2d'), mer = genre === 'mer', police = `${mer ? 600 : 800} ${t}px ${POLICE}`;
+      x.font = police; try { x.letterSpacing = mer ? '1.5px' : '0px'; } catch (e) { /* vieux navigateur */ }
+      const l = Math.ceil(x.measureText(texte).width) + 10, h = Math.ceil(t * 1.5) + 6;
+      c.width = l * vue.dpr; c.height = h * vue.dpr; x.scale(vue.dpr, vue.dpr);
+      x.font = police; try { x.letterSpacing = mer ? '1.5px' : '0px'; } catch (e) { /* idem */ }
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+      x.lineWidth = mer ? 3 : 3.2; x.strokeStyle = mer ? 'rgba(20,60,130,.45)' : genre === 'vu' ? 'rgba(255,244,214,.95)' : 'rgba(255,255,255,.88)'; x.fillStyle = mer ? 'rgba(232,247,255,.94)' : genre === 'vu' ? '#7a4a00' : '#1d2340';
+      x.strokeText(texte, l / 2, h / 2); x.fillText(texte, l / 2, h / 2);
+      v = { c, l, h }; vignettes.set(cle, v);
+    }
+    return v;
+  }
+  function ecrireNoms(R) {
+    const q = etat.q, cache = q && q.type === 'pays' && !etat.occupe ? q.s.pays : null, pris = [], POLICE = '"Baloo 2", system-ui, sans-serif';
+    const libre = (x, y, l, hh) => { for (const b of pris) if (x - l < b[1] && x + l > b[0] && y - hh < b[3] && y + hh > b[2]) return false; pris.push([x - l, x + l, y - hh, y + hh]); return true; };
+    // le ballon, la bulle et l'étiquette passent avant les noms
+    const veh = projeter(etat.pos.lat, etat.pos.lon); if (veh.z > 0) pris.push([veh.x - 34, veh.x + 34, veh.y - 80, veh.y + 12]);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    if (!q || q.type !== 'ocean') {
+      const t = Math.round(Math.max(13, Math.min(21, R * 0.05)));
+      for (const m of NOMS_MERS) {
+        const p = projeterV(m.v); if (p.z < 0.45) continue;
+        const v = nomEnImage('Océan ' + OCEANS[m.code].nom.slice(6), t, 'mer', POLICE), l = v.l / 2;
+        if (p.x - l < 4 || p.x + l > vue.w - 4 || !libre(p.x, p.y, l, t * 0.6)) continue;
+        ctx.drawImage(v.c, Math.round(p.x - l), Math.round(p.y - v.h / 2), v.l, v.h);
+      }
+    }
+    for (const pays of PAR_TAILLE) {
+      if (pays.nom === cache) continue;
+      const p = projeterV(pays.v); if (p.z < 0.32 || p.x < -20 || p.x > vue.w + 20 || p.y < -20 || p.y > vue.h + 20) continue;
+      const px = pays.taille * D * R * p.z;                       // la place qu'occupe le pays à l'écran
+      let l1 = largeurs.get(pays.court); if (l1 === undefined) { ctx.font = `800 10px ${POLICE}`; l1 = ctx.measureText(pays.court).width / 10; largeurs.set(pays.court, l1); }
+      const t = Math.round(Math.max(11.5, Math.min(19, px * 1.25 / l1 / 1.6))), l = l1 * t / 2;
+      if (l * 2 > px * 1.25 + 6) continue;                          // le nom déborderait trop : on attend que l'enfant zoome
+      if (!libre(p.x, p.y, l + 2, t * 0.55)) continue;
+      const v = nomEnImage(pays.court, t, visites.has(pays.nom) ? 'vu' : 'pays', POLICE);
+      ctx.drawImage(v.c, Math.round(p.x - v.l / 2), Math.round(p.y - v.h / 2), v.l, v.h);
+    }
+    ctx.textBaseline = 'alphabetic';
   }
 
   /* ----- ce qui est posé sur le globe : pastilles, véhicule, halo, flèche, bulle, étiquette ----- */
@@ -385,8 +539,9 @@
     if (reduit || ms <= 0) { pas(1); sale = true; return attendre(reduit ? 120 : 0); }
     return new Promise(fin => { const a = { t0: performance.now(), ms, pas, fin }; anims.add(a); });
   }
-  let camAnim = 0;
+  let camAnim = 0, zoomVoulu = null;     // zoomVoulu : la molette et la pince s'en approchent en douceur
   function tourner(lat, lon, zoom, ms = 1100) {
+    zoomVoulu = null;
     const moi = ++camAnim, l0 = vue.lam, p0 = vue.phi, z0 = vue.zoom, dl = dLon(l0, lon), p1 = Math.max(-72, Math.min(72, lat)), z1 = zoom || z0;
     vit.x = vit.y = 0;
     return animer(ms, t => { if (moi !== camAnim) return; const k = lisse(t); vue.lam = l0 + dl * k; vue.phi = p0 + (p1 - p0) * k; vue.zoom = z0 + (z1 - z0) * k; });
@@ -410,12 +565,12 @@
     const p = local(ev); doigts.set(ev.pointerId, p);
     if (doigts.size === 2) {
       const [a, b] = [...doigts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pince) { vue.zoom *= d / pince; borner(); } pince = d; return;
+      if (pince) { zoomVoulu = null; vue.zoom *= d / pince; borner(); } pince = d; return;
     }
     if (etat.occupe) return;
     const dx = p.x - avant.x, dy = p.y - avant.y, k = 1 / (base.R * D);
     if (geste) geste.chemin += Math.abs(dx) + Math.abs(dy);
-    vue.lam -= dx * k; vue.phi += dy * k; vit.x = dx; vit.y = dy; borner();
+    vue.lam -= dx * k; vue.phi += dy * k; vit.x = vit.x * 0.4 + dx * 0.6; vit.y = vit.y * 0.4 + dy * 0.6; geste && (geste.tMove = performance.now()); borner();
     if (geste && geste.chemin > 40) $('#geste').hidden = true;
   });
   const lever = ev => {
@@ -424,17 +579,18 @@
     if (geste && doigts.size === 0) {
       const g = geste; geste = null;
       if (g.chemin < 12 && performance.now() - g.t0 < 700 && ev.type === 'pointerup') { vit.x = vit.y = 0; toucherGlobe(p.x, p.y); }
+      else if (!g.tMove || performance.now() - g.tMove > 90) vit.x = vit.y = 0;      // doigt arrêté avant d'être levé : pas d'élan
     }
   };
   cv.addEventListener('pointerup', lever); cv.addEventListener('pointercancel', lever);
-  cv.addEventListener('wheel', ev => { if (ecran !== 'jeu') return; ev.preventDefault(); vue.zoom *= ev.deltaY < 0 ? 1.12 : 0.89; borner(); }, { passive: false });
+  cv.addEventListener('wheel', ev => { if (ecran !== 'jeu') return; ev.preventDefault(); camAnim++; zoomVoulu = Math.max(1, Math.min(zoomMax(), (zoomVoulu || vue.zoom) * Math.exp(-Math.max(-120, Math.min(120, ev.deltaY)) * 0.0022))); sale = true; }, { passive: false });
   cv.tabIndex = 0;
   cv.addEventListener('keydown', ev => {
     if (ecran !== 'jeu') return;
     const pas = 8 / vue.zoom; let pris = true;
     if (ev.key === 'ArrowLeft') vue.lam -= pas; else if (ev.key === 'ArrowRight') vue.lam += pas;
     else if (ev.key === 'ArrowUp') vue.phi += pas; else if (ev.key === 'ArrowDown') vue.phi -= pas;
-    else if (ev.key === '+' || ev.key === '=') vue.zoom *= 1.2; else if (ev.key === '-') vue.zoom /= 1.2;
+    else if (ev.key === '+' || ev.key === '=') zoomVoulu = Math.min(zoomMax(), (zoomVoulu || vue.zoom) * 1.3); else if (ev.key === '-') zoomVoulu = Math.max(1, (zoomVoulu || vue.zoom) / 1.3);
     else if (ev.key === 'Enter' || ev.key === ' ') toucherGlobe(vue.cx, vue.cy);
     else pris = false;
     if (pris) { ev.preventDefault(); clavier = true; camAnim++; borner(); }
@@ -673,6 +829,7 @@
     if (ok) return reussir(q, g);
     // pas encore : on dit où l'on est, dans quelle direction chercher, et l'indice suivant arrive
     etat.erreurs++; sons.presque();
+    if (centre.pays) { eclair = { pays: centre.pays, depuis: performance.now() }; sale = true; }
     const l = lieuCible(q), nomCible = q.type === 'pays' ? q.s.le : q.type === 'continent' ? CONTINENTS[q.code].le : OCEANS[q.code].le;
     const pres = angle(vec(g.lat, g.lon), vec(l.lat, l.lon)) < (q.type === 'pays' ? 9 : 0) * D;
     const sens = vent(cap(g, l))[1], Nom = nomCible[0].toUpperCase() + nomCible.slice(1), verbe = q.type === 'pays' && q.s.sont ? 'sont' : 'est';
@@ -780,6 +937,10 @@
     $('#final-mot').textContent = mot;
     $('#guirlande').innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="--c:${['#ff5f5f', '#ffd23f', '#3ddbb4', '#7fb6ff', '#ff8fd0'][i % 5]};--d:${(i % 4) * 0.4}s;--y:${[20, 14, 8, 14][i % 4]}px"></i>`).join('');
     $('#final-veh').innerHTML = vehicules[etat.veh]; $('#final-maison').innerHTML = animaux.maison;
+    // un paquet de Cartes des sciences pour un voyage terminé : un par âge et par jour, pas plus (la raison empêche d'en regagner en boucle)
+    let adresse = '';
+    try { const j = new Date(), jour = [j.getFullYear(), j.getMonth() + 1, j.getDate()].join('-'); adresse = window.Paquet ? window.Paquet.donner(String(etat.age), `tour-du-monde-${etat.age}-${jour}`) : ''; } catch (e) { /* pas de cartes : le voyage se fête quand même */ }
+    $('#final-paquet').hidden = !adresse; if (adresse) $('#final-paquet').href = adresse;
     $('#final').hidden = false; $('#final-rejouer').focus({ preventScroll: true });
     sons.fete(); lancerFeux(); setTimeout(() => dire(mot), 5200);
     if (!reduit) v.forEach((_, i) => setTimeout(() => { if (ecran === 'final') ton(880 + i * 40, 0, 0.08, 'triangle', 0.04); }, 500 + i * 160));
@@ -848,7 +1009,11 @@
     for (const a of [...anims]) { const k = Math.min(1, (t - a.t0) / a.ms); a.pas(k); sale = true; if (k >= 1) { anims.delete(a); a.fin(); } }
     if (ecran === 'accueil' && !reduit) { vue.lam += 5 * dt; sale = true; }
     if (!doigts.size && (Math.abs(vit.x) > 0.2 || Math.abs(vit.y) > 0.2) && !reduit && base) {   // l'élan du globe
-      const k = 1 / (base.R * D); vue.lam -= vit.x * k; vue.phi += vit.y * k; vit.x *= 0.93; vit.y *= 0.93; borner();
+      const k = 1 / (base.R * D), f = dt * 60; vue.lam -= vit.x * k * f; vue.phi += vit.y * k * f; vit.x *= Math.pow(0.94, f); vit.y *= Math.pow(0.94, f); borner();
+    }
+    if (zoomVoulu !== null) {
+      if (reduit || Math.abs(zoomVoulu - vue.zoom) < 0.004) { vue.zoom = zoomVoulu; zoomVoulu = null; } else vue.zoom += (zoomVoulu - vue.zoom) * Math.min(1, dt * 11);
+      borner();
     }
     if (surligne && !reduit) sale = true;
     if (sale) { sale = false; dessiner(t); }
@@ -898,7 +1063,8 @@
   addEventListener('resize', semer);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } });
   requestAnimationFrame(boucle);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { vignettes.clear(); largeurs.clear(); sale = true; });
 
   // pour les essais automatiques (aucun effet sur le jeu)
-  window.__jeu = { etat, vue, projeter: (lat, lon) => { repere(); return projeter(lat, lon); }, verifier, cap, vent, paysEn, oceansEn, VOYAGE4, VOYAGE7, DEPART, lieuCible, avecArticle, PAYS, dernier: () => dernierDit };
+  window.__jeu = { etat, vue, forcer: () => { sale = true; }, relief, projeter: (lat, lon) => { repere(); return projeter(lat, lon); }, verifier, cap, vent, paysEn, oceansEn, VOYAGE4, VOYAGE7, DEPART, lieuCible, avecArticle, PAYS, dernier: () => dernierDit };
 })();
