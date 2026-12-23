@@ -30,6 +30,7 @@ body:not([data-ecran="jeu"]) #boutons, body[data-type="ordre"] #boutons { opacit
 /* ce qui vit dans le village */
 .etoile { animation: scint 3.2s ease-in-out infinite; }
 @keyframes scint { 50% { opacity: .25; } }
+#etoiles.jour { display: none; } .jour .etoile { animation: none; }
 .zzz text { animation: zzz 3s ease-in-out infinite; opacity: 0; }
 .zzz text:nth-child(2) { animation-delay: 1s; } .zzz text:nth-child(3) { animation-delay: 2s; }
 @keyframes zzz { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -14px); } }
@@ -39,7 +40,7 @@ body:not([data-ecran="jeu"]) #boutons, body[data-type="ordre"] #boutons { opacit
 .flamme { animation: flamme .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes flamme { to { transform: scale(.86, 1.14); } }
 .ampoule { opacity: .3; transition: opacity .6s; }
-.allume .ampoule { opacity: 1; animation: clign 1.6s ease-in-out infinite; }
+.allume .ampoule { opacity: 1; transition: none; animation: clign 1.6s ease-in-out infinite; }
 .allume .ampoule:nth-child(2n) { animation-delay: .8s; }
 @keyframes clign { 50% { opacity: .55; } }
 #etoileSapin { transition: fill .6s; }
@@ -128,8 +129,8 @@ main > * { pointer-events: auto; }
   background: var(--vert); color: #fff; font: 800 20px/32px "Baloo 2", sans-serif; text-align: center; box-shadow: 0 0 0 3px #fff; }
 .tuile.faux { animation: secoue .45s; }
 @keyframes secoue { 20% { transform: translateX(-8px) rotate(-4deg); } 60% { transform: translateX(8px) rotate(4deg); } }
-.tuile.indice .ico { animation: indice .7s ease-in-out infinite alternate; }
-@keyframes indice { to { box-shadow: 0 0 0 6px var(--or), 0 0 24px 8px var(--or); transform: scale(1.06); } }
+.tuile.indice .ico { box-shadow: 0 0 0 5px var(--or), 0 0 20px 6px var(--or); animation: indice .7s ease-in-out infinite alternate; }
+@keyframes indice { to { transform: scale(1.09); } }
 .fleche { order: 98; display: none; }
 
 /* accueil et fin */
@@ -195,15 +196,15 @@ h2 { color: var(--or); }
   #guirlande { height: 30px; } #guirlande i { transform: scale(.7); transform-origin: 50% 0; top: 2px; } #guirlande i:nth-child(2n) { top: 5px; }
   #carte { top: 30px; left: calc(8px + var(--gauche)); width: min(48vw, 400px); padding: 6px 10px 8px; border-radius: 18px; }
   .entete { margin-bottom: 3px; } #num, #periode { font-size: 12px; } #periode svg { width: 16px; height: 16px; }
-  #redire { width: 38px; height: 38px; box-shadow: 0 3px 0 #1c6e4b; }
+  #redire { width: 44px; height: 44px; box-shadow: 0 3px 0 #1c6e4b; }
   .ico, .badge { width: 54px; height: 54px; min-width: 54px; border-radius: 14px; } .badge { font-size: 32px; } .badge.long { font-size: 16px; max-width: 96px; }
   .badge small { font-size: 10px; }
   .tuile .ico { width: 66px; height: 66px; } #carte.ordre #images { gap: 6px; }
   #titre { font-size: 16px; } #consigne { font-size: 13px; margin-top: 2px; } #aide { font-size: 12.5px; padding: 4px 8px; margin-top: 4px; }
   .voile { top: 8px; left: calc(8px + var(--gauche)); padding: 10px 14px 12px; border-radius: 20px; width: min(52vw, 440px); }
   .sur { font-size: 12px; } .histoire { margin-bottom: 8px; font-size: 13px; } .age { padding: 6px 6px 8px; border-radius: 16px; }
-  .choix button, .choix a { padding: 8px 14px; font-size: 15px; }
-  #barre a, #barre button { height: 36px; min-width: 36px; line-height: 36px; font-size: 13px; } #barre button { width: 36px; }
+  .choix button, .choix a { padding: 8px 14px; font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; }
+  #barre a, #barre button { font-size: 13px; }
 }
 /* écran debout : l'horloge prend la largeur, la carte passe au-dessus */
 @media (max-aspect-ratio: 1/1) {
@@ -215,6 +216,19 @@ h2 { color: var(--or); }
   .tuile .ico { width: min(21vw, 100px); height: min(21vw, 100px); } #carte.ordre #images { gap: 6px; }
   #titre { font-size: 19px; } #consigne { font-size: 15px; } #aide { font-size: 14px; }
 }
+
+/* téléphone debout : la carte se serre pour laisser l'horloge entière, et le coup de pouce remplace la consigne */
+@media (max-aspect-ratio: 1/1) and (max-width: 599px) {
+  .corps { gap: 8px; } #images { gap: 6px; }
+  .ico, .badge { width: 54px; height: 54px; min-width: 54px; border-radius: 16px; } .badge { font-size: 34px; } .badge.long { font-size: 16px; max-width: 92px; }
+  .tuile .ico { width: min(19vw, 100px); height: min(19vw, 100px); }
+  #titre { font-size: 18px; } #aide { margin-top: 6px; padding: 6px 10px; }
+  #carte:has(#aide:not([hidden])) #consigne { display: none; }
+  .histoire { font-size: 17px; margin-bottom: 10px; } .age .dessin { height: 64px; }
+}
+/* écran debout, horloge dans le ciel (posé par cadrer) : la barre encadre la cloche, entre l'horloge et les toits */
+body[data-pose="ciel"] #barre { left: 8px; right: 8px; gap: 6px; pointer-events: none; } body[data-pose="ciel"] #barre > * { pointer-events: auto; }
+body[data-pose="ciel"] #son { margin-left: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

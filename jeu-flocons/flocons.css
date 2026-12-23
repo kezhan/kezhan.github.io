@@ -16,12 +16,13 @@ canvas { display: block; }
 #decor, #neige, #fete { position: fixed; inset: 0; width: 100%; height: 100%; }
 #neige, #fete { pointer-events: none; }
 #fete { z-index: 30; }
-#etoiles circle { fill: #fff; animation: scintille 3.2s ease-in-out infinite; }
+/* Le paysage est un seul dessin : chaque pas d'animation le repeint en entier. Tout y avance donc par pas d'un dixième de seconde, ensemble. */
+#etoiles circle { fill: #fff; animation: scintille 3.2s steps(16) infinite; }
 @keyframes scintille { 50% { opacity: .25; } }
-.aurore { animation: aurore 16s ease-in-out infinite alternate; transform-origin: 50% 40%; opacity: .5; }
-.aurore.a2 { animation-duration: 23s; animation-direction: alternate-reverse; opacity: .38; }
+.aurore { animation: aurore 16s steps(160) infinite alternate; transform-origin: 50% 40%; opacity: .5; }
+.aurore.a2 { animation-duration: 23s; animation-timing-function: steps(230); animation-direction: alternate-reverse; opacity: .38; }
 @keyframes aurore { from { transform: translateX(-40px) skewX(-6deg) scaleY(.9); } to { transform: translateX(50px) skewX(7deg) scaleY(1.15); } }
-.fumee circle { animation: fumee 5s ease-in-out infinite; }
+.fumee circle { animation: fumee 5s steps(10) infinite; }
 .fumee circle:nth-child(2) { animation-delay: -1.6s; } .fumee circle:nth-child(3) { animation-delay: -3.2s; }
 @keyframes fumee { from { transform: translate(0, 8px); opacity: 0; } 40% { opacity: 1; } to { transform: translate(14px, -22px); opacity: 0; } }
 .guirlande circle { animation: guirlande 1.8s steps(1) infinite; }
@@ -176,7 +177,7 @@ h1 span { color: var(--or); }
 
 /* L'atelier libre */
 .atelier { height: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) clamp(150px, 19vw, 220px); gap: var(--marge); max-width: 1240px; margin: 0 auto; }
-.outils { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-content: center; }
+.outils { display: grid; grid-template-columns: repeat(2, var(--o)); gap: 10px; align-content: center; }
 .outils { --o: clamp(58px, 7.4vw, 78px); }
 .outil { width: var(--o); height: var(--o); border: 0; border-radius: 22px; padding: 0; display: grid; place-items: center; background: var(--papier); color: var(--encre);
   box-shadow: 0 5px 0 #d3c19c, 0 10px 18px rgba(5, 8, 30, .35); transition: transform .12s; }
@@ -193,8 +194,8 @@ h1 span { color: var(--or); }
 .pli { position: relative; min-height: 54px; border: 0; border-radius: 18px; padding: 0; background: rgba(9, 12, 40, .6); color: #fff; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .2); }
 .pli svg { width: 100%; height: 100%; max-height: 54px; display: block; }
 .pli[aria-pressed="true"] { background: var(--papier); color: var(--encre); box-shadow: 0 0 0 3px var(--or); }
-.teintes { display: flex; justify-content: space-between; gap: 6px; }
-.teinte { flex: 1; aspect-ratio: 1; max-width: 46px; border: 3px solid rgba(255, 255, 255, .35); border-radius: 50%; padding: 0; }
+.teintes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 calc(50% - 75px); }   /* trois pastilles de 44 px par rangée */
+.teinte { flex: none; width: 44px; aspect-ratio: 1; border: 3px solid rgba(255, 255, 255, .35); border-radius: 50%; padding: 0; }
 .teinte[aria-pressed="true"] { border-color: var(--or); box-shadow: 0 0 0 3px var(--or); transform: scale(1.1); }
 
 /* La galerie */
@@ -243,7 +244,7 @@ h1 span { color: var(--or); }
   .outil.o-ciseaux svg { width: 62%; height: 62%; }
   .groupe { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; }
   .axes { grid-template-columns: repeat(4, 50px); }
-  .teintes { gap: 8px; } .teinte { width: 36px; flex: none; }
+  .teintes { flex-wrap: nowrap; padding: 0; }
   .groupe .bouton { min-height: 56px; }
   .bouton.geant { min-height: 64px; font-size: 22px; }
   .bouton.geant svg { width: 34px; height: 34px; }
@@ -260,14 +261,14 @@ h1 span { color: var(--or); }
 /* Téléphone couché */
 @media (max-height: 460px) {
   :root { --barre: 50px; --marge: 8px; }
-  .rond { height: 40px; min-width: 40px; }
+  .rond { height: 44px; min-width: 44px; }
   h1 { font-size: clamp(30px, 6vw, 52px); }
   .devise { margin: 4px 0 8px; font-size: 16px; }
   .age { min-height: 96px; padding: 8px; border-radius: 24px; } .age b { font-size: 50px; } .age i { display: none; }
   .bouton { min-height: 44px; font-size: 17px; } .bouton.geant { min-height: 56px; font-size: 20px; } .bouton.geant svg { width: 30px; height: 30px; }
   .panneau { padding: 6px 8px 8px; border-radius: 20px; } .panneau h2 { font-size: 17px; }
-  .bouton.petit { min-height: 38px; font-size: 15px; }
-  .groupe { gap: 7px; } .pli { min-height: 40px; } .pli svg { max-height: 40px; }
+  .bouton.petit { min-height: 44px; font-size: 15px; }
+  .groupe { gap: 7px; } .pli { min-height: 44px; } .pli svg { max-height: 44px; }
   .outils { --o: 48px; gap: 6px; } .outil { border-radius: 16px; }
   .carte-atelier i { display: none; } .suite { min-height: 48px; padding-top: 4px; }
   #hub-galerie { min-height: 52px; } #hub-galerie canvas { width: 36px; height: 36px; }

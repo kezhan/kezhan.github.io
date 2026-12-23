@@ -72,6 +72,8 @@ svg { display: block; }
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 26'%3E%3Cpath d='M2 13C10 2 20 2 28 13 20 24 10 24 2 13z' fill='%232f9e6e'/%3E%3Cpath d='M32 13C40 2 50 2 58 13 50 24 40 24 32 13z' fill='%23257f58'/%3E%3Ccircle cx='30' cy='9' r='5' fill='%23d8443a'/%3E%3Ccircle cx='27' cy='17' r='5' fill='%23e2574d'/%3E%3Ccircle cx='34' cy='17' r='4' fill='%23b9342c'/%3E%3C/svg%3E") 0 0 / 6.4rem 2.8rem repeat-x; }
 .grande-etoile { position: absolute; z-index: 4; left: 50%; top: .5rem; width: 5rem; margin-left: -2.5rem; }
 .grande-etoile svg { filter: drop-shadow(0 0 1.4rem #ffe08a); animation: pulse 1.6s ease-in-out infinite alternate; }
+/* une décoration pas encore gagnée est invisible : inutile de l'animer */
+#jeu:not(.d1) .ampoules i, #jeu:not(.d4) .lanterne > div, #jeu:not(.d6) .susp > div, #jeu:not(.d8) .grande-etoile svg { animation: none; }
 #jeu.d8 .enseigne { top: 4.6rem; box-shadow: 0 .6rem 0 rgba(0, 0, 0, .25), 0 0 2.4rem .4rem rgba(255, 215, 110, .85); border-color: var(--or); }
 @keyframes pulse { from { transform: scale(.9) rotate(-6deg); } to { transform: scale(1.1) rotate(6deg); } }
 #sapinFond { position: absolute; left: 39rem; bottom: -1rem; width: 15rem; z-index: 0; }
@@ -144,7 +146,7 @@ svg { display: block; }
 .ecran .q { font-style: normal; animation: appelQ 1s ease-in-out infinite alternate; }
 .ecran .souffle { font-style: normal; opacity: .35; }
 @keyframes appelQ { to { opacity: .3; } }
-.aide { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: .4rem; padding: .7rem 1rem; border-radius: 1.6rem; background: rgba(255, 248, 236, .95); box-shadow: 0 .5rem 0 rgba(29, 35, 64, .25); }
+.haut > .aide { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: .4rem; padding: .7rem 1rem; border-radius: 1.6rem; background: rgba(255, 248, 236, .95); box-shadow: 0 .5rem 0 rgba(29, 35, 64, .25); }
 .aide.vide { visibility: hidden; }
 .grille { display: grid; grid-template-columns: repeat(10, 1.7rem) auto; gap: .22rem; align-items: center; }
 .grille i { width: 1.7rem; height: 1.7rem; border-radius: .5rem; }
@@ -378,6 +380,7 @@ const S = {
   nounours: '<circle cx="26" cy="22" r="12" fill="#b87742"/><circle cx="74" cy="22" r="12" fill="#b87742"/><ellipse cx="50" cy="74" rx="26" ry="22" fill="#b87742"/><circle cx="50" cy="40" r="28" fill="#c98b4e"/><ellipse cx="50" cy="48" rx="13" ry="10" fill="#f1d7b0"/><ellipse cx="50" cy="44" rx="5" ry="3.500" fill="#3a2a24"/><circle cx="39" cy="34" r="3.200" fill="#3a2a24"/><circle cx="61" cy="34" r="3.200" fill="#3a2a24"/><path d="M45 51q5 4 10 0" stroke="#3a2a24" stroke-width="2.400" fill="none" stroke-linecap="round"/><path d="M28 62q22 12 44 0v9q-22 12-44 0z" fill="#d8443a"/>'
 };
 const NOM = { sucre: 'sucre d’orge', pomme: 'pomme d’amour', tasse: 'chocolat chaud', biscuit: 'pain d’épices', boule: 'boule', bougie: 'bougie', etoile: 'étoile', cloche: 'clochette', bonnet: 'bonnet', cadeau: 'cadeau', sapin: 'sapin', nounours: 'nounours' };
+const NOMS = { sucre: 'sucres d’orge', pomme: 'pommes d’amour', tasse: 'chocolats chauds', biscuit: 'pains d’épices', boule: 'boules', etoile: 'étoiles', bonnet: 'bonnets', cadeau: 'cadeaux' };   // au pluriel : les objets des 4 ans
 const PRIX = { sucre: 1, pomme: 2, tasse: 3, biscuit: 4, boule: 5, bougie: 6, etoile: 7, cloche: 8, bonnet: 9, cadeau: 12, sapin: 15, nounours: 18 };
 const OBJ4 = ['biscuit', 'sucre', 'pomme', 'etoile', 'boule', 'cadeau', 'tasse', 'bonnet'];
 const OBJ7 = Object.keys(PRIX);
@@ -386,7 +389,7 @@ const ico = id => `<svg viewBox="0 0 100 100" aria-hidden="true">${S[id]}</svg>`
 function sou(v) {
   if (v <= 2) {
     const [o, i] = v === 1 ? ['#e3b23c', '#dfe3e8'] : ['#cfd4db', '#eec65a'];
-    return `<svg class="p${v}" viewBox="0 0 60 60" role="img" aria-label="${v} euro"><circle cx="30" cy="30" r="28" fill="${o}" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/><circle cx="30" cy="30" r="19" fill="${i}"/><text x="30" y="40" text-anchor="middle" font-size="28" font-weight="800" fill="#4a3b12">${v}</text></svg>`;
+    return `<svg class="p${v}" viewBox="0 0 60 60" role="img" aria-label="${v} euro${v > 1 ? 's' : ''}"><circle cx="30" cy="30" r="28" fill="${o}" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/><circle cx="30" cy="30" r="19" fill="${i}"/><text x="30" y="40" text-anchor="middle" font-size="28" font-weight="800" fill="#4a3b12">${v}</text></svg>`;
   }
   const c = { 5: ['#b7c9b9', '#56735c'], 10: ['#f3aaa3', '#b23d34'], 20: ['#a6c5f0', '#34609f'], 50: ['#f6c183', '#a8640f'] }[v];
   return `<svg viewBox="0 0 110 60" role="img" aria-label="${v} euros"><rect x="1.5" y="1.5" width="107" height="57" rx="7" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/><rect x="8" y="8" width="94" height="44" rx="4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><circle cx="84" cy="30" r="13" fill="#fff" fill-opacity=".5"/><text x="40" y="42" text-anchor="middle" font-size="34" font-weight="800" fill="${c[1]}">${v}</text><text x="84" y="38" text-anchor="middle" font-size="22" font-weight="800" fill="${c[1]}">€</text></svg>`;
@@ -445,18 +448,20 @@ const perso = (c, h = 'neutre') => `<svg viewBox="0 0 200 222" aria-hidden="true
 }
 
 /* ================= neige ================= */
-const cv = $('#neige'), cx = cv.getContext('2d'); let flocons = [];
+const cv = $('#neige'), cx = cv.getContext('2d'); let flocons = [], tNeige = 0;
 function taille() {
   cv.width = innerWidth; cv.height = innerHeight;
   flocons = Array.from({ length: Math.round(innerWidth / 13) }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: 1 + Math.random() * 2.8, v: .3 + Math.random() * .9, p: Math.random() * 6.28 }));
   if (calme) neige(0);
   if (etat) tenir();
   majDoigt();
+  if (arretFeu) { arretFeu(); arretFeu = feu($('#feu')); }   // écran tourné pendant la fête : le feu d'artifice reprend à la nouvelle taille
 }
 function neige(t) {
   cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = '#fff';
+  const k = tNeige ? Math.min(4, (t - tNeige) / 16.7) : 1; tNeige = t;   // même vitesse de chute à 30, 60 ou 120 images par seconde
   for (const f of flocons) {
-    if (!calme) { f.y += f.v; f.x += Math.sin(t / 1400 + f.p) * .4; if (f.y > cv.height + 4) { f.y = -4; f.x = Math.random() * cv.width; } }
+    if (!calme) { f.y += f.v * k; f.x += Math.sin(t / 1400 + f.p) * .4 * k; if (f.y > cv.height + 4) { f.y = -4; f.x = Math.random() * cv.width; } }
     cx.globalAlpha = .35 + f.r / 5; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
   }
   if (!calme) requestAnimationFrame(neige);
@@ -604,10 +609,10 @@ function rendreBulle() {
   const c = etat.cmd;
   if (etat.age === 4) {
     elBulle.innerHTML = c.lignes.map(l => `<div class="ligne"><div class="icones" style="--k:${Math.min(l.n, 5)}">${ico(l.id).repeat(l.n)}</div><b class="chiffre">${l.n}</b></div>`).join('');
-    elBulle.setAttribute('aria-label', 'Commande : ' + c.lignes.map(l => `${l.n} ${NOM[l.id]}`).join(' et '));
+    elBulle.setAttribute('aria-label', 'Commande : ' + c.lignes.map(l => `${l.n} ${(l.n > 1 ? NOMS : NOM)[l.id]}`).join(' et '));
   } else {
-    elBulle.innerHTML = '<div class="unites">' + c.unites.map((id, i) => `<div class="unite c${i}" data-prix="${PRIX[id]}">${ico(id)}<span class="prix">${PRIX[id]} €</span></div>`).join('') + '</div>';
-    elBulle.setAttribute('aria-label', 'Commande : ' + c.unites.map(id => `${NOM[id]} à ${PRIX[id]} euros`).join(', '));
+    elBulle.innerHTML = '<div class="unites">' + c.unites.map((id, i) => `<div class="unite c${i}" data-prix="${PRIX[id]}">${ico(id)}<span class="prix">${PRIX[id]}\u00a0€</span></div>`).join('') + '</div>';
+    elBulle.setAttribute('aria-label', 'Commande : ' + c.unites.map(id => `${NOM[id]} à ${PRIX[id]} euro${PRIX[id] > 1 ? 's' : ''}`).join(', '));
   }
   elBulle.classList.toggle('aide', etat.age === 7 && etat.etape === 'total' && etat.aide > 0);
   tenir();
@@ -626,7 +631,7 @@ function grille(anime) {
     const r = c.P - c.total, s = somme(etat.rendu);
     for (let i = 0; i < c.total; i++) cells.push('paye');
     for (let i = 0; i < r; i++) cells.push(i < s ? 'ok' : 'manque');
-    legende = `<b class="paye">${c.total}</b> + <b class="${s === r ? 'bon' : s > r ? 'trop' : 'cherche'}">${s || '?'}</b> = <b>${c.P}</b>`;
+    legende = `<b class="paye">${c.total}</b> + <b class="${s === r ? 'bon' : 'cherche'}">${s === r ? s : '?'}</b> = <b>${c.P}</b>`;
   }
   let h = '';
   for (let i = 0; i < cells.length; i += 10) {
@@ -653,10 +658,10 @@ function rendreAtelier(nouveau = -1, classe = 'neuf', anime = false) {
     elValider.classList.toggle('pret', (etat.aide > 0 || etat.tour === 0) && bonPanier());
   } else {
     const e = etat.etape, r = c.P - c.total, s = somme(etat.rendu);
-    let h = `<p class="consigne">${e === 'total' ? 'Combien ça coûte en tout ?' : 'Rends la monnaie !'}</p><div class="haut"><div class="ecran"><small>TOTAL</small><output id="affiche">${e === 'total' ? (etat.saisie || (etat.aide >= 3 ? `<i class="souffle">${c.total}</i>` : '<i class="q">?</i>')) : c.total}</output><span>€</span></div>${grille(anime)}</div>`;
+    let h = `<p class="consigne">${e === 'total' ? 'Combien ça coûte en tout\u00a0?' : 'Rends la monnaie\u00a0!'}</p><div class="haut"><div class="ecran"><small>TOTAL</small><output id="affiche">${e === 'total' ? (etat.saisie || (etat.aide >= 3 ? `<i class="souffle">${c.total}</i>` : '<i class="q">?</i>')) : c.total}</output><span>€</span></div>${grille(anime)}</div>`;
     if (e === 'monnaie') {
       h += `<div class="bas"><div class="plateau"><small>Le client donne</small><div class="sous" id="paye" data-paye="${c.P}">${c.paye.map((v, i) => `<span class="sou ${anime === 'paye' ? 'neuf' : ''}" style="animation-delay:${.35 + i * .15}s">${sou(v)}</span>`).join('')}</div></div>`
-        + `<div class="plateau rendre" data-cible><small>Tu rends${etat.aide ? `<b class="${s === r ? 'bon' : s > r ? 'trop' : ''}">${s} €</b>` : ''}</small><div class="sous" id="rendu">${etat.rendu.map((v, i) => `<button class="sou ${i === nouveau ? classe : ''}" data-ret="${i}" data-v="${v}" aria-label="Reprendre ${v} euros">${sou(v)}</button>`).join('')}</div>`
+        + `<div class="plateau rendre" data-cible><small>Tu rends${etat.aide ? `<b class="${s === r ? 'bon' : s > r ? 'trop' : ''}">${s}\u00a0€</b>` : ''}</small><div class="sous" id="rendu">${etat.rendu.map((v, i) => `<button class="sou ${i === nouveau ? classe : ''}" data-ret="${i}" data-v="${v}" aria-label="Reprendre ${v} euro${v > 1 ? 's' : ''}">${sou(v)}</button>`).join('')}</div>`
         + (etat.aide >= 2 ? `<div class="idee"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.700V17h8v-2.300A7 7 0 0 0 12 2zM9 19h6v2H9z" fill="#f0a52c"/></svg>${decoupe(r).map(v => `<span class="sou">${sou(v)}</span>`).join('')}</div>` : '') + '</div></div>';
     }
     elAtelier.innerHTML = h;
@@ -791,8 +796,8 @@ function fin() {
   const { age, n, premier } = etat, etoiles = premier === n ? 3 : premier >= n - 2 ? 2 : 1;
   garde.parties[age]++; garde.etoiles[age] = Math.max(garde.etoiles[age], etoiles); sauver();
   $('#etoilesFin').innerHTML = etoiles3(etoiles); $('#etoilesFin').setAttribute('aria-label', `${etoiles} étoile${etoiles > 1 ? 's' : ''} sur 3`);
-  $('#bilan').textContent = premier === n ? `${n} clients servis, tous du premier coup : ton chalet est le plus beau du marché !`
-    : `${n} clients servis, dont ${premier} du premier coup !`;
+  $('#bilan').textContent = premier === n ? `${n} clients servis, tous du premier coup\u00a0: ton chalet est le plus beau du marché\u00a0!`
+    : premier ? `${n} clients servis, dont ${premier} du premier coup\u00a0!` : `${n} clients servis\u00a0!`;
   /* un paquet de Cartes des sciences par âge et par jour : la raison est unique, rejouer dix fois de suite n'en donne qu'un */
   let adresse = '';
   try { const j = new Date(), jour = [j.getFullYear(), j.getMonth() + 1, j.getDate()].map(x => String(x).padStart(2, '0')).join('-');
@@ -809,13 +814,14 @@ function accueil() {
 }
 function feu(c) {
   const x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
-  const coul = ['#f6c85f', '#ff6b5e', '#7fe0a8', '#ffffff', '#8fc4ff', '#ff8fd0']; let ps = [], actif = true, t0 = 0;
+  const coul = ['#f6c85f', '#ff6b5e', '#7fe0a8', '#ffffff', '#8fc4ff', '#ff8fd0']; let ps = [], actif = true, t0 = 0, tp = 0;
   const boum = () => { const bx = c.width * (.1 + Math.random() * .8), by = c.height * (.1 + Math.random() * .4), k = pioche(coul), f = c.height / 700;
     for (let i = 0; i < 44; i++) { const a = i / 44 * 6.283, v = (1.4 + Math.random() * 3.2) * f; ps.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, k, vie: 1 }); } };
   const dessin = () => { x.clearRect(0, 0, c.width, c.height); for (const q of ps) { x.globalAlpha = Math.max(0, q.vie); x.fillStyle = q.k; x.beginPath(); x.arc(q.x, q.y, 1.6 + c.height / 400, 0, 6.283); x.fill(); } };
   if (calme) { for (let b = 0; b < 4; b++) boum(); ps.forEach(q => { const d = 12 + Math.random() * 22; q.x += q.vx * d; q.y += q.vy * d; }); dessin(); return () => x.clearRect(0, 0, c.width, c.height); }
   const tic = t => { if (!actif) return; if (t - t0 > 620) { boum(); t0 = t; }
-    ps = ps.filter(q => q.vie > 0); for (const q of ps) { q.x += q.vx; q.y += q.vy; q.vy += .035; q.vx *= .985; q.vy *= .985; q.vie -= .011; }
+    const k = tp ? Math.min(4, (t - tp) / 16.7) : 1, fr = .985 ** k; tp = t;   // même feu à 30, 60 ou 120 images par seconde (sinon, sur un appareil lent, les étincelles s'accumulent)
+    ps = ps.filter(q => q.vie > 0); for (const q of ps) { q.x += q.vx * k; q.y += q.vy * k; q.vy += .035 * k; q.vx *= fr; q.vy *= fr; q.vie -= .011 * k; }
     dessin(); requestAnimationFrame(tic); };
   requestAnimationFrame(tic);
   return () => { actif = false; x.clearRect(0, 0, c.width, c.height); };
@@ -824,7 +830,7 @@ function feu(c) {
 /* ================= gestes ================= */
 let glisse = null;
 jeu.addEventListener('pointerdown', e => {
-  const s = e.target.closest('[data-src]'); if (!s || occupe || !etat) return;
+  const s = e.target.closest('[data-src]'); if (!s || occupe || !etat || (glisse && glisse.f)) return;   // un 2e doigt ne remplace pas l'objet déjà tenu
   glisse = { s, x: e.clientX, y: e.clientY, id: e.pointerId, f: null };
 });
 addEventListener('pointermove', e => {

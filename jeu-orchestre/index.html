@@ -25,8 +25,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--or); outline-of
 
 /* ---------- le décor : la nuit, l'aurore, la clairière ---------- */
 #bg { position: fixed; inset: 0; z-index: 0; }
-#bg svg { width: 100%; height: 100%; display: block; }
-.aur { animation: aurore 14s ease-in-out infinite alternate; transform-origin: 50% 0; }
+#bg svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; } /* des calques superposés : seuls l'aurore et les étoiles bougent, sans rien redessiner */
+.aur { animation: aurore 14s ease-in-out infinite alternate; transform-origin: 50% 0; overflow: visible; }
 .aur.b { animation-duration: 19s; animation-delay: -6s; }
 @keyframes aurore { from { opacity: .35; transform: translateX(-3%) skewX(-6deg) scaleY(.9); } to { opacity: .8; transform: translateX(3%) skewX(7deg) scaleY(1.08); } }
 .etoile { animation: scintille 3.2s ease-in-out infinite; }
@@ -148,8 +148,9 @@ body[data-age="4"] .prompt { padding: 6px; }
   background: color-mix(in srgb, var(--c) 28%, #20264f); transition: background .15s, box-shadow .15s, transform .15s; }
 .bulb::before { content: ""; position: absolute; left: 30%; right: 30%; top: -18%; height: 24%; background: #2c3a2a; border-radius: 2px; }
 .bulb.on { background: var(--c); box-shadow: 0 0 calc(var(--u) * 2.4) var(--c), inset 0 0 calc(var(--u) * .8) rgba(255, 255, 255, .7); transform: scale(1.18); }
-.garland.deco .bulb { animation: guirlande 2.4s ease-in-out infinite; animation-delay: calc(var(--k) * -.37s); }
-@keyframes guirlande { 0%, 100% { background: color-mix(in srgb, var(--c) 28%, #20264f); box-shadow: none; } 50% { background: var(--c); box-shadow: 0 0 calc(var(--u) * 1.8) var(--c); } }
+.garland.deco .bulb::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--c); box-shadow: 0 0 calc(var(--u) * 1.8) var(--c); opacity: 0;
+  animation: guirlande 2.4s ease-in-out infinite; animation-delay: calc(var(--k) * -.37s); } /* l'ampoule allumée est posée par-dessus : seule son opacité bouge, rien n'est repeint */
+@keyframes guirlande { 50% { opacity: 1; } }
 
 .lantern { position: absolute; left: 50%; top: calc(var(--u) * 5.2); width: calc(var(--u) * 10); margin-left: calc(var(--u) * -5); --lc: #f6c85f; pointer-events: none; }
 .lantern svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -175,8 +176,10 @@ body[data-age="4"] .prompt { padding: 6px; }
 .elf { position: relative; flex: none; width: calc(var(--u) * min(var(--ew), var(--ewmax, 99))); padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; }
 .elf-clip { display: block; width: 100%; overflow: hidden; padding-top: calc(var(--u) * 3); margin-bottom: -1px; }
 .elf-svg { display: block; width: 100%; height: auto; overflow: visible; transition: transform .45s cubic-bezier(.3, 1.3, .5, 1); }
-.e-all { animation: dandine 2.6s ease-in-out infinite; animation-delay: calc(var(--h, 0) * -.33s); transform-origin: 50% 100%; transform-box: fill-box; }
+.picto .e-all { animation: dandine 2.6s ease-in-out infinite; animation-delay: calc(var(--h, 0) * -.33s); transform-origin: 50% 100%; transform-box: fill-box; }
 @keyframes dandine { 50% { transform: rotate(1.6deg) translateY(-1.2%); } }
+.elf-svg { animation: berce 2.6s ease-in-out infinite; animation-delay: calc(var(--h, 0) * -.33s); } /* le même dandinement, porté par le dessin entier : le lutin n'est plus repeint à chaque image */
+@keyframes berce { 50% { rotate: 1.6deg; translate: 1.7% -1.2%; } }
 .e-eye { animation: cligne 4.4s infinite; animation-delay: calc(var(--h, 0) * -.7s); transform-origin: center; transform-box: fill-box; }
 @keyframes cligne { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
 .e-bell { transform-origin: 50% 0; transform-box: fill-box; }
@@ -287,6 +290,8 @@ body[data-age="4"] .air { padding: calc(var(--u) * .7); }
 .cell.on { background: var(--c); box-shadow: inset 0 calc(var(--u) * -.5) 0 rgba(0, 0, 0, .22), inset 0 0 0 2px rgba(255, 255, 255, .5); }
 .cell.now { background: rgba(255, 255, 255, .34); }
 .cell.on.now { background: #fff; transform: scale(1.16); box-shadow: 0 0 calc(var(--u) * 2.2) var(--c), inset 0 0 0 calc(var(--u) * .7) var(--c); }
+@media (max-width: 1000px) { .prompt { position: static; transform: none; padding: 6px; } .prompt .p-txt { display: none; } } /* tablette debout : centrée, la consigne recouvrait les points de la manche ; on garde son image, rangée dans la barre */
+@media (max-width: 700px) { #play .bar { gap: 6px; padding: 8px; } .lvl svg { width: 26px; height: 26px; } .dots { padding: 6px 8px; gap: 4px; } .dots i { width: 11px; height: 11px; } } /* petite tablette : la barre tient dans l'écran */
 @media (max-width: 560px) { #atelier .bar { flex-wrap: wrap; row-gap: 8px; } #atelier .bar .sp { flex-basis: 100%; height: 0; } #atelier .outils { gap: 10px; } }
 @media (max-width: 560px) { .bar { gap: 6px; padding: 8px; } .rond { width: 44px; height: 44px; } .lvl svg { width: 20px; height: 20px; } .dots { padding: 6px 8px; gap: 4px; } .dots i { width: 11px; height: 11px; }
   .prompt { position: static; transform: none; } .prompt .p-ico { width: 38px; height: 38px; } .prompt .p-txt { display: none; }
@@ -371,7 +376,7 @@ body[data-age="4"] .air { padding: calc(var(--u) * .7); }
   <div class="grille-zone"><div class="grille" id="grille"></div></div>
 </section>
 
-<button id="cheer" hidden aria-label="Bravo ! Continuer"><div class="cheer-in"><svg class="gros" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><div class="etoiles" id="cheer-stars"></div><p class="t7">Bravo !</p></div></button>
+<button id="cheer" hidden aria-label="Bravo ! Continuer"><div class="cheer-in"><svg class="gros" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><div class="etoiles" id="cheer-stars"></div><p class="t7">Bravo&nbsp;!</p></div></button>
 <canvas id="fx" aria-hidden="true"></canvas>
 <noscript><p style="position:fixed;inset:auto 0 20px;text-align:center;z-index:10">Ce jeu a besoin de JavaScript.</p></noscript>
 
@@ -442,13 +447,14 @@ function audio() {
     if (!C) return null;
     AC = new C();
     const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .004;
-    const vol = AC.createGain(); vol.gain.value = .85;
+    const vol = AC.createGain(); vol.gain.value = .573; // .85 divisé par le gain de rattrapage (1,483) du garde-fou ci-dessous : une note seule garde son volume
+    const lim = AC.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .1; // garde-fou : plusieurs cloches ensemble ne saturent plus la sortie
     OUT = AC.createGain();
     const wet = AC.createGain(); wet.gain.value = .26;
     const cv = AC.createConvolver(), len = AC.sampleRate * 2.4 | 0, buf = AC.createBuffer(2, len, AC.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4); }
     cv.buffer = buf; // une petite salle de bois, fabriquée ici
-    OUT.connect(comp); OUT.connect(cv); cv.connect(wet); wet.connect(comp); comp.connect(vol); vol.connect(AC.destination);
+    OUT.connect(comp); OUT.connect(cv); cv.connect(wet); wet.connect(comp); comp.connect(vol); vol.connect(lim); lim.connect(AC.destination);
     NOISE = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
     const nd = NOISE.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
   }
@@ -593,17 +599,18 @@ const PICTO = {
 
 /* ---------- le décor de fond ---------- */
 (function decor() {
-  let st = ''; for (let i = 0; i < 70; i++) st += `<circle class="etoile" cx="${rnd(1200)}" cy="${rnd(430)}" r="${(Math.random() * 1.6 + .6).toFixed(1)}" fill="#fff" style="animation-delay:-${(Math.random() * 3).toFixed(2)}s" opacity="${(Math.random() * .6 + .4).toFixed(2)}"/>`;
+  const cadre = 'viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice"', st = ['', '', '']; for (let i = 0; i < 70; i++) st[i % 3] += `<circle cx="${rnd(1200)}" cy="${rnd(430)}" r="${(Math.random() * 1.6 + .6).toFixed(1)}" fill="#fff" opacity="${(Math.random() * .6 + .4).toFixed(2)}"/>`;
   const fir = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-5" y="-6" width="10" height="16" fill="#3b2415"/>${[[40, 0], [32, -30], [24, -58]].map((t, k) => `<path d="M${-t[0]} ${t[1]}L0 ${t[1] - 52}L${t[0]} ${t[1]}z" fill="${c}"/><path d="M${-t[0] * .46} ${t[1] - 28}L0 ${t[1] - 52}L${t[0] * .46} ${t[1] - 28}q-${t[0] * .2} 7-${t[0] * .46} 0-${t[0] * .26} 7-${t[0] * .46} 0z" fill="#eef4ff" opacity="${k ? .95 : .8}"/>`).join('')}</g>`;
-  $('#bg').innerHTML = `<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice"><defs>
+  $('#bg').innerHTML = `<svg ${cadre}><defs>
     <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060a26"/><stop offset=".5" stop-color="#162466"/><stop offset=".82" stop-color="#3a4aa3"/><stop offset="1" stop-color="#6d6fc4"/></linearGradient>
     <linearGradient id="au1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ff0b8" stop-opacity="0"/><stop offset=".45" stop-color="#4ff0b8" stop-opacity=".55"/><stop offset="1" stop-color="#7b6cff" stop-opacity="0"/></linearGradient>
     <linearGradient id="au2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b56cff" stop-opacity="0"/><stop offset=".5" stop-color="#ff7bd0" stop-opacity=".35"/><stop offset="1" stop-color="#4ff0b8" stop-opacity="0"/></linearGradient>
     <radialGradient id="lune"><stop offset="0" stop-color="#fff9dc"/><stop offset=".55" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#ffe9a8" stop-opacity=".28"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
     <filter id="flou"><feGaussianBlur stdDeviation="16"/></filter></defs>
-    <rect width="1200" height="800" fill="url(#ciel)"/>
-    <g filter="url(#flou)"><path class="aur" d="M-60 120q220-110 420-30t440-50 460 40v240q-240-90-460-30t-440 30-420-10z" fill="url(#au1)"/><path class="aur b" d="M-60 40q300 90 560 10t760 60v200q-380-90-700-20t-620-40z" fill="url(#au2)"/></g>
-    ${st}<circle cx="1010" cy="120" r="120" fill="url(#lune)"/>
+    <rect width="1200" height="800" fill="url(#ciel)"/></svg>
+    <svg class="aur" ${cadre}><path filter="url(#flou)" d="M-60 120q220-110 420-30t440-50 460 40v240q-240-90-460-30t-440 30-420-10z" fill="url(#au1)"/></svg><svg class="aur b" ${cadre}><path filter="url(#flou)" d="M-60 40q300 90 560 10t760 60v200q-380-90-700-20t-620-40z" fill="url(#au2)"/></svg>
+    ${st.map((c, k) => `<svg class="etoile" ${cadre} style="animation-delay:-${k * 1.07}s">${c}</svg>`).join('')}
+    <svg ${cadre}><circle cx="1010" cy="120" r="120" fill="url(#lune)"/>
     <path d="M0 520q180-90 360-30t340-50 500 40v320H0z" fill="#1b2a6e"/><path d="M0 560q160-60 330-16t360-30 510 26v260H0z" fill="#31449a"/>
     ${[[60, 590, 1.5], [150, 610, 1.1], [1130, 600, 1.6], [1040, 618, 1.15], [250, 600, .8], [960, 602, .85]].map(t => fir(t[0], t[1], t[2], '#12314b')).join('')}
     <g transform="translate(600 566)"><path d="M-46 0v-34l46-30 46 30V0z" fill="#3b2415"/><path d="M-56-30L0-70l56 40-8 8L0-54l-48 32z" fill="#eef4ff"/><rect class="fenetre" x="-30" y="-26" width="18" height="16" rx="2" fill="#ffc94d"/><rect class="fenetre" x="12" y="-26" width="18" height="16" rx="2" fill="#ffc94d" style="animation-delay:-1.200s"/><rect x="-6" y="-22" width="12" height="22" rx="2" fill="#d8443a"/></g>
@@ -680,7 +687,7 @@ function setGarland(n, deco) {
 function bulb(k, color, on = true) { const b = garland.querySelectorAll('.bulb')[k]; if (!b) return; if (color) b.style.setProperty('--c', color); b.classList.toggle('on', on); }
 function prompt(p) { const el = $('#prompt'); el.dataset.p = p;
   el.querySelector('.p-ico').innerHTML = p === 'ear' ? ICO.oreille : p === 'hand' ? ICO.main : p === 'star' ? ICO.etoile : '';
-  el.querySelector('.p-txt').textContent = p === 'ear' ? 'Écoute…' : p === 'hand' ? 'À toi !' : p === 'star' ? 'Bravo !' : '';
+  el.querySelector('.p-txt').textContent = p === 'ear' ? 'Écoute…' : p === 'hand' ? 'À toi\u00a0!' : p === 'star' ? 'Bravo\u00a0!' : '';
   el.setAttribute('aria-label', p === 'ear' ? 'Écoute' : p === 'hand' ? 'À toi' : p === 'star' ? 'Bravo' : ''); }
 function bandeau(txt, ms = 2200) { ribbon.textContent = txt; ribbon.hidden = false; clearTimeout(bandeau.t); bandeau.t = setTimeout(() => { ribbon.hidden = true; }, ms); }
 
@@ -688,7 +695,7 @@ function bandeau(txt, ms = 2200) { ribbon.textContent = txt; ribbon.hidden = fal
 buildElves($('#trio'), [0, 2, 4]); $('#trio').style.setProperty('--ew', 15);
 for (const b of document.querySelectorAll('.boule')) b.addEventListener('click', () => { audio(); sfx.clic(); S.age = +b.dataset.age; save(); menu(); });
 $('#m-home').addEventListener('click', () => { quitter(); show('home'); });
-const JEUX = { 4: [['qui', 'Qui a joué ?'], ['haut', 'Aigu ou grave ?'], ['suite', 'Refais la suite']], 7: [['melodie', 'La mélodie'], ['rythme', 'Le rythme'], ['sens', 'Monte ou descend ?']] };
+const JEUX = { 4: [['qui', 'Qui a joué\u00a0?'], ['haut', 'Aigu ou grave\u00a0?'], ['suite', 'Refais la suite']], 7: [['melodie', 'La mélodie'], ['rythme', 'Le rythme'], ['sens', 'Monte ou descend\u00a0?']] };
 const concertOuvert = () => Object.values(S.stars[S.age]).every(v => v > 0);
 function menu(neuf) {
   quitter(); document.body.dataset.age = S.age; show('menu');
@@ -713,7 +720,7 @@ const B = 520; // une pulsation, en millisecondes
 const AIRS = { // petits bouts d'airs traditionnels, tous du domaine public ; [numéros de lutin], [durées en pulsations]
   jacques1: ['Frère Jacques', [0, 1, 2, 0], [1, 1, 1, 1]], nuit: ['Douce nuit', [4, 5, 4, 2], [1.5, .5, 1, 2]],
   vent: ['Vive le vent', [2, 4, 0, 1, 2], [1, 1, 1.5, .5, 2]], lune: ['Au clair de la lune', [0, 0, 0, 1, 2, 1], [1, 1, 1, 1, 2, 2]],
-  jacques2: ['Frère Jacques', [4, 5, 4, 3, 2, 0], [.5, .5, .5, .5, 1, 1]], maman: ['Ah ! vous dirai-je, maman', [0, 0, 4, 4, 5, 5, 4], [1, 1, 1, 1, 1, 1, 2]]
+  jacques2: ['Frère Jacques', [4, 5, 4, 3, 2, 0], [.5, .5, .5, .5, 1, 1]], maman: ['Ah\u00a0! vous dirai-je, maman', [0, 0, 4, 4, 5, 5, 4], [1, 1, 1, 1, 1, 1, 2]]
 };
 const DEF = {
   qui: { rounds: 4, levels: [[0, 4, 7], [0, 2, 4, 7], [0, 1, 2, 4, 5]] },
@@ -786,10 +793,10 @@ async function ask() {
     if (G.err >= 2) elfEl(q.a).classList.add('hint');
   } else if (G.id === 'suite' || G.id === 'melodie') {
     setGarland(q.seq.length, false);
-    const lent = G.err >= 2 ? 1.35 : 1; await wait(200);
+    const lent = G.err >= 2 ? 1.35 : 1; await wait(200); let t = performance.now(); // chaque note vise son échéance : un retard de la page ne s'ajoute plus au suivant
     for (let k = 0; k < q.seq.length; k++) { const i = q.seq[k];
       if (S.eye) { ring(i); lamp(NOTE[i].c); bulb(k, NOTE[i].c); } else { son(NOTE[i].m); lamp(); bulb(k, OR); }
-      await wait(B * q.dur[k] * lent); }
+      t += B * q.dur[k] * lent; await wait(t - performance.now()); }
     await wait(250); for (let k = 0; k < q.seq.length; k++) bulb(k, null, false);
     if (G.err >= 2) elfEl(q.seq[0]).classList.add('hint');
   } else if (G.id === 'haut') { // un seul son, très haut ou très bas
@@ -805,10 +812,10 @@ async function ask() {
   } else if (G.id === 'rythme') {
     const span = q.on[q.on.length - 1] + 1, A = $('#beads-a'); $('#beads-b').innerHTML = ''; G.taps = [];
     A.innerHTML = q.on.map(o => `<i class="bead" style="left:${((o + .5) / span * 100).toFixed(1)}%"></i>`).join('');
-    A.style.visibility = S.eye ? '' : 'hidden'; await wait(250);
-    for (let k = 0; k < q.on.length; k++) { tambour(); lamp(); kick($('#drum'), 'hit', 170); kick($('#batteur').firstChild, 'ring', 300); A.children[k].classList.add('on');
-      if (k < q.on.length - 1) await wait((q.on[k + 1] - q.on[k]) * B); }
-    await wait(B); for (const b of A.children) b.classList.remove('on');
+    A.style.visibility = S.eye ? '' : 'hidden'; const t0 = performance.now() + 250, moi = run, reste = o => t0 + o * B - performance.now();
+    for (let k = 0; k < q.on.length; k++) { await wait(reste(q.on[k]) - 150); const dt = Math.max(0, reste(q.on[k])); tambour({ in: dt }); // chaque coup est posé un peu en avance sur l'horloge du son : le modèle ne dérive pas
+      setTimeout(() => { if (moi !== run) return; lamp(); kick($('#drum'), 'hit', 170); kick($('#batteur').firstChild, 'ring', 300); A.children[k].classList.add('on'); }, dt); }
+    await wait(reste(q.on[q.on.length - 1] + 1)); for (const b of A.children) b.classList.remove('on');
   }
   G.phase = 'input'; prompt('hand');
   const moi = G; G.attente = setTimeout(() => { if (G === moi && G.phase === 'input') $('#b-replay').classList.add('appel'); }, 7000);
@@ -834,10 +841,10 @@ function devoiler() { // la bonne réponse trouvée à l'oreille : les points de
   if (G.id === 'haut' && pts[0]) { pts[0].style.bottom = (q.a > 0 ? 84 : 14) + '%'; pts[0].style.setProperty('--c', q.a > 0 ? NOTE[7].c : NOTE[5].c); }
   if (G.id === 'sens') { const lo = Math.min(...q.ms), hi = Math.max(...q.ms); pts.forEach((p, k) => { p.style.bottom = (hi === lo ? 50 : 16 + (q.ms[k] - lo) / (hi - lo) * 68) + '%'; p.style.setProperty('--c', NOTE[k % 8].c); }); }
 }
-tap($('#drum'), () => {
+tap($('#drum'), ev => {
   audio(); if (!G || G.id !== 'rythme') return;
   tambour(); kick($('#drum'), 'hit', 170); if (G.phase !== 'input') return;
-  const now = performance.now(), q = G.q, span = (q.on[q.on.length - 1] + 1) * B; G.taps.push(now);
+  const now = ev && ev.timeStamp || performance.now(), q = G.q, span = (q.on[q.on.length - 1] + 1) * B; G.taps.push(now); // l'heure du doigt sur l'écran, pas celle où la page a eu le temps de s'en occuper
   const b = document.createElement('i'); b.className = 'bead'; b.style.left = Math.min(98, (now - G.taps[0] + B / 2) / span * 100).toFixed(1) + '%'; $('#beads-b').appendChild(b);
   clearTimeout(G.idle);
   if (G.taps.length >= q.on.length) { G.phase = 'check'; G.idle = setTimeout(jugeRythme, 380); } else G.idle = setTimeout(jugeRythme, 2200);
@@ -934,7 +941,7 @@ function chante(k) {
   jouer(ev, total + 300, () => { // le salut final
     elves.classList.remove('sway'); [0, 2, 4, 7].forEach((i, j) => son(NOTE[i].m, { in: j * 60 })); son(48, { t: 'basse' }); for (let i = 0; i < 8; i++) setTimeout(() => { if (G && G.id === 'concert') anime(i); }, i * 70);
     confettis(); for (let i = 0; i < 5; i++) setTimeout(() => feu(W * (.15 + Math.random() * .7), H * (.15 + Math.random() * .3)), i * 260); for (let i = 0; i < 5; i++) grelots({ in: 200 + i * 140, v: .7 });
-    bandeau('Bravo les lutins !', 4000); for (const b of $('#concertbar').children) b.setAttribute('aria-pressed', false);
+    bandeau('Bravo les lutins\u00a0!', 4000); for (const b of $('#concertbar').children) b.setAttribute('aria-pressed', false);
   });
 }
 scene.addEventListener('pointerdown', e => { if (G && G.id === 'concert' && !e.target.closest('button')) { eclats(e.clientX, e.clientY, COULEURS, 14); grelots({ v: .6 }); } });
@@ -944,7 +951,7 @@ scene.addEventListener('pointerdown', e => { if (G && G.id === 'concert' && !e.t
  * ==================================================================================================== */
 const AT = { on: false, step: 0, next: 0, id: 0, paint: null, cells: [] };
 // lignes du haut (aigu) vers le bas (grave) ; -1 est la ligne des grelots. À 4 ans : cinq notes qui sonnent toujours bien ensemble.
-function atCfg(sg) { const cols = sg ? sg.g[0].length : (S.age === 4 || innerWidth < 620 ? 8 : 16); return { cols, rows: S.age === 4 ? [7, 5, 4, 2, 1, 0, -1] : [7, 6, 5, 4, 3, 2, 1, 0, -1], pas: cols === 8 ? [460, 320, 230] : [300, 215, 160] }; }
+function atCfg(sg) { const cols = sg ? sg.g[0].length : (S.age === 4 || innerWidth < 1000 ? 8 : 16); return { cols, rows: S.age === 4 ? [7, 5, 4, 2, 1, 0, -1] : [7, 6, 5, 4, 3, 2, 1, 0, -1], pas: cols === 8 ? [460, 320, 230] : [300, 215, 160] }; }
 function chanson() { const a = S.age, k = S.slot[a]; let sg = S.songs[a][k]; const rows = atCfg().rows.length;
   if (!sg || !Array.isArray(sg.g) || sg.g.length !== rows) { const c = atCfg().cols; sg = S.songs[a][k] = { g: Array.from({ length: rows }, () => '0'.repeat(c)), tempo: 1, timbre: 'cloche' }; }
   return sg; }
@@ -1000,7 +1007,9 @@ $('#at-menu').addEventListener('click', () => menu());
 document.body.dataset.age = S.age || 4;
 if (S.age) menu();
 addEventListener('pointerdown', audio, { once: true });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { stopPlayer(); atStop(); } });
+for (const ev of ['pointerup', 'touchend']) addEventListener(ev, () => { if (AC && AC.state !== 'running') AC.resume().catch(() => {}); }); // au doigt, c'est en le relevant que le navigateur autorise le son (premier toucher, retour d'arrière-plan)
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (player) { elves.classList.remove('sway'); for (const b of $('#concertbar').children) b.setAttribute('aria-pressed', false); } // le concert s'arrête : son bouton s'éteint aussi
+  stopPlayer(); atStop(); } });
 window.orchestre = { get jeu() { return G; }, get etat() { return S; } }; // pour regarder où en est le jeu depuis la console
 </script>
 </body>

@@ -49,7 +49,7 @@
       objet: 'calendrier', nomObjet: "Un calendrier de l'Avent", teinte: '#ffe9b8' },
     { id: 'suede', pays: 'Suède', le: 'la Suède', lat: 62, lon: 15, genre: 'noel', fete: 'La Sainte-Lucie',
       indices: ['Il faut traverser la mer Baltique.', "Ses voisins : la Norvège à l'ouest, la Finlande à l'est.", "C'est un long pays étiré du sud au nord, en Scandinavie."],
-      recit: "Le 13 décembre, la Suède fête la Sainte-Lucie, une fête de la lumière au cœur de l'hiver. Des enfants habillés de blanc chantent en cortège, et l'une d'elles porte une couronne de bougies. On mange des brioches au safran.",
+      recit: "Le 13 décembre, la Suède fête la Sainte-Lucie, une fête de la lumière au cœur de l'hiver. Des enfants habillés de blanc chantent en cortège, et une jeune fille porte une couronne de bougies. On mange des brioches au safran.",
       objet: 'couronne', nomObjet: 'Une couronne de bougies', teinte: '#24408f' },
     { id: 'egypte', pays: 'Égypte', le: "l'Égypte", lat: 27, lon: 30, avant: [['continent', 'AF']], genre: 'autre', fete: "L'Aïd et le Noël copte",
       indices: ['Il faut traverser toute l\'Europe, puis la mer Méditerranée.', "Ses voisins : la Libye à l'ouest, le Soudan au sud.", "C'est le coin nord-est de l'Afrique. Un très long fleuve, le Nil, le traverse."],
@@ -169,7 +169,18 @@
       if (Math.abs(a) > Math.abs(aire)) { aire = a; cxl = gx / (3 * a); cyl = gy / (3 * a); }
     }
     const ici = ETIQUETTES[nom] || [cyl, cxl], taille = nom === 'Antarctique' ? 40 : Math.sqrt(Math.abs(aire) / 2 * Math.cos(cyl * D));
-    return { nom, cont, rings, bbox: [x0, x1, y0, y1], biome, court: COURTS[nom] || nom, v: vec(ici[0], ici[1]), taille };
+    // un pays à cheval sur deux continents (la Russie) : ses contours coupés au 60e méridien, comme dans continentDe(), pour n'éclairer que la bonne moitié
+    const moitie = (ll, est) => {
+      const o = [];
+      for (let i = 0, j = ll.length - 2; i < ll.length; j = i, i += 2) {
+        const a = ll[j] > 60 === est, b = ll[i] > 60 === est;
+        if (a !== b) o.push(...vec(ll[j + 1] + (ll[i + 1] - ll[j + 1]) * (60 - ll[j]) / (ll[i] - ll[j]), 60));
+        if (b) o.push(...vec(ll[i + 1], ll[i]));
+      }
+      return new Float32Array(o);
+    };
+    const moities = cont === 'EU+AS' ? { EU: rings.map(r => moitie(r.ll, false)), AS: rings.map(r => moitie(r.ll, true)) } : null;
+    return { nom, cont, rings, moities, bbox: [x0, x1, y0, y1], biome, court: COURTS[nom] || nom, v: vec(ici[0], ici[1]), taille };
   });
   const PAR_TAILLE = PAYS.filter(p => p.court).sort((a, b) => b.taille - a.taille);
   const enVecteurs = a => { const v = new Float32Array(a.length / 2 * 3); for (let i = 0; i < a.length / 2; i++) { const p = vec(a[2 * i + 1] / 10, a[2 * i] / 10); v[3 * i] = p[0]; v[3 * i + 1] = p[1]; v[3 * i + 2] = p[2]; } return v; };
@@ -203,8 +214,8 @@
   const avecArticle = nom => {
     if (SANS_ARTICLE.has(nom)) return nom;
     if (/^(Îles|États|Émirats|Philippines|Pays-Bas|Bahamas|Terres)/.test(nom)) return 'les ' + nom;
-    if (/^[AEIOUYÉÈÎ]/.test(nom)) return "l'" + nom;
-    return (/e$/.test(nom.split(/[ -]/)[0]) && !MASCULINS_EN_E.has(nom) ? 'la ' : 'le ') + nom;
+    if (/^[AEIOUÉÈÎ]/.test(nom)) return "l'" + nom;
+    return (nom === 'Sierra Leone' || /e$/.test(nom.split(/[ -]/)[0]) && !MASCULINS_EN_E.has(nom) ? 'la ' : 'le ') + nom;
   };
   const continentDe = (p, lon) => p.cont === 'EU+AS' ? (lon < 60 && lon > 0 ? 'EU' : 'AS') : p.cont;
   // à quel(s) océan(s) appartient ce point d'eau ? Les mers bordières douteuses répondent à deux noms, les mers fermées à aucun.
@@ -212,12 +223,12 @@
     if (lat > 66) return ['ARC'];
     if (lat < -60) return ['AUS'];
     if (lat > 30) {
-      if (lon > -6 && lon < 60 && lat < 48) return [];                       // Méditerranée, mer Noire, Caspienne
+      if (lon > -6 && lon < 60 && lat < 48 && !(lon < 0 && lat > 43.3)) return [];   // Méditerranée, mer Noire, Caspienne (mais pas le golfe de Gascogne)
       if (lon > -96 && lon < -75 && lat > 50) return ['ATL', 'ARC'];         // baie d'Hudson
       return lon > -100 && lon < 60 ? ['ATL'] : ['PAC'];
     }
     if (lon >= 20 && lon < 100) return ['IND'];
-    if (lon >= 100 && lon < 147) return lat < -10 ? ['IND'] : ['IND', 'PAC'];  // mers d'Asie du Sud-Est
+    if (lon >= 100 && lon < 147) return lat < -10 ? (lon > 142 && lat > -30 ? ['PAC'] : ['IND']) : ['IND', 'PAC'];  // mers d'Asie du Sud-Est ; mer de Corail
     if (lat < 0) return lon > -70 && lon < 20 ? ['ATL'] : ['PAC'];
     const bord = lat < 8 ? -77 : lat < 18 ? -77 - (lat - 8) * 2.1 : -100;     // l'isthme d'Amérique centrale
     return lon > bord && lon < 20 ? ['ATL'] : ['PAC'];
@@ -320,7 +331,7 @@
     let devant = false;
     for (let i = 0; i < m; i++) if (v[3 * i] * c[0] + v[3 * i + 1] * c[1] + v[3 * i + 2] * c[2] > 0) { devant = true; break; }
     if (!devant) return;
-    let derriereAvant = false, aAvant = 0;
+    let derriereAvant = false, aAvant = 0, xDebut = 0, yDebut = 0;
     for (let i = 0; i < m; i++) {
       const px = v[3 * i], py = v[3 * i + 1], pz = v[3 * i + 2];
       let x = px * e[0] + py * e[1], y = -(px * n[0] + py * n[1] + pz * n[2]);
@@ -336,9 +347,11 @@
         aAvant = a;
       }
       derriereAvant = derriere;
-      if (i) ctx.lineTo(vue.cx + R * x, vue.cy + R * y); else ctx.moveTo(vue.cx + R * x, vue.cy + R * y);
+      if (i) ctx.lineTo(vue.cx + R * x, vue.cy + R * y); else ctx.moveTo(xDebut = vue.cx + R * x, yDebut = vue.cy + R * y);
     }
-    ctx.closePath();
+    // on referme en revenant au premier point : même dessin que closePath() (les bouts de trait sont ronds), mais closePath()
+    // coûte très cher dans un chemin de plusieurs milliers de points (environ 3 ms par image du globe, mesurés)
+    ctx.lineTo(xDebut, yDebut);
   }
   function ligne(points, ferme) {                       // une ligne tracée seulement sur la face visible
     let leve = true;
@@ -407,7 +420,7 @@
     if (surligne) {
       const a = reduit ? 0.8 : 0.55 + 0.35 * Math.sin((temps - surligne.depuis) / 160);
       ctx.beginPath();
-      for (const p of PAYS) if (surligne.pays ? surligne.pays.has(p.nom) : p.cont.includes(surligne.cont)) for (const r of p.rings) tracerAnneau(r.v);
+      for (const p of PAYS) if (surligne.pays ? surligne.pays.has(p.nom) : p.cont.includes(surligne.cont)) { if (surligne.cont && p.moities) for (const v of p.moities[surligne.cont]) tracerAnneau(v); else for (const r of p.rings) tracerAnneau(r.v); }
       ctx.fillStyle = `rgba(255,196,46,${a})`; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
     }
     if (sept) {                                         // l'équateur, pour parler des saisons
@@ -419,8 +432,11 @@
     if (trajets.length) {
       ctx.beginPath();
       for (const t of trajets) {
+        if (t.points) { ligne(t.points); continue; }      // une étape finie ne change plus : ses points sont gardés, pas recalculés à chaque image
         const a = vec(t.a.lat, t.a.lon), b = vec(t.b.lat, t.b.lon), k = Math.max(2, Math.ceil(angle(a, b) / 0.05));
-        ligne(Array.from({ length: Math.floor(k * t.t) + 1 }, (_, i) => slerp(a, b, i / k)));
+        const points = Array.from({ length: Math.floor(k * t.t) + 1 }, (_, i) => slerp(a, b, i / k));
+        if (t.t === 1) t.points = points;
+        ligne(points);
       }
       ctx.setLineDash([2, 9]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke();
       ctx.strokeStyle = '#f6a81f'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.setLineDash([]);
@@ -549,18 +565,18 @@
 
   /* ----- le doigt, la souris, le clavier ----- */
   const doigts = new Map(), vit = { x: 0, y: 0 };
-  let geste = null, pince = 0;
+  let geste = null, pince = 0, aGlisse = false;      // aGlisse : le doigt posé sur une pastille a fait tourner le globe, ce n'est pas une réponse
   const zoomMax = () => etat.age === 7 ? 3 : 1.5;
   const borner = () => { vue.phi = Math.max(-78, Math.min(78, vue.phi)); vue.zoom = Math.max(1, Math.min(zoomMax(), vue.zoom)); vue.lam = ((vue.lam + 540) % 360) - 180; sale = true; };
   const local = ev => { const r = cv.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
-  cv.addEventListener('pointerdown', ev => {
+  const appuyer = ev => {
     if (ecran !== 'jeu') return;
-    cv.setPointerCapture(ev.pointerId); clavier = false;
+    (ev.target.closest('.pastille') || cv).setPointerCapture(ev.pointerId); clavier = false; aGlisse = false;
     const p = local(ev); doigts.set(ev.pointerId, p);
-    if (doigts.size === 1) { geste = { x0: p.x, y0: p.y, t0: performance.now(), chemin: 0 }; vit.x = vit.y = 0; camAnim++; }
+    if (doigts.size === 1) { geste = { x0: p.x, y0: p.y, t0: performance.now(), tEv: ev.timeStamp, chemin: 0 }; vit.x = vit.y = 0; camAnim++; }
     else if (doigts.size === 2) { const [a, b] = [...doigts.values()]; pince = Math.hypot(a.x - b.x, a.y - b.y); geste = null; }
-  });
-  cv.addEventListener('pointermove', ev => {
+  };
+  const glisser = ev => {
     const avant = doigts.get(ev.pointerId); if (!avant) return;
     const p = local(ev); doigts.set(ev.pointerId, p);
     if (doigts.size === 2) {
@@ -570,19 +586,25 @@
     if (etat.occupe) return;
     const dx = p.x - avant.x, dy = p.y - avant.y, k = 1 / (base.R * D);
     if (geste) geste.chemin += Math.abs(dx) + Math.abs(dy);
-    vue.lam -= dx * k; vue.phi += dy * k; vit.x = vit.x * 0.4 + dx * 0.6; vit.y = vit.y * 0.4 + dy * 0.6; geste && (geste.tMove = performance.now()); borner();
+    // l'élan se compte en pixels par soixantième de seconde : sur un appareil lent, les mouvements du doigt arrivent groupés (un seul
+    // événement pour plusieurs images) et le globe repartait bien plus vite que le doigt
+    const v60 = geste ? 16.7 / Math.max(4, ev.timeStamp - geste.tEv) : 1; if (geste) geste.tEv = ev.timeStamp;
+    vue.lam -= dx * k; vue.phi += dy * k; vit.x = vit.x * 0.4 + dx * v60 * 0.6; vit.y = vit.y * 0.4 + dy * v60 * 0.6; geste && (geste.tMove = performance.now()); borner();
     if (geste && geste.chemin > 40) $('#geste').hidden = true;
-  });
+    if (geste && geste.chemin >= 24 && ev.currentTarget !== cv) aGlisse = true;
+  };
   const lever = ev => {
     if (!doigts.has(ev.pointerId)) return;
+    if (aGlisse) setTimeout(() => { aGlisse = false; }, 0);      // le « click » éventuel de la souris passe avant
     const p = doigts.get(ev.pointerId); doigts.delete(ev.pointerId); pince = 0;
     if (geste && doigts.size === 0) {
       const g = geste; geste = null;
-      if (g.chemin < 12 && performance.now() - g.t0 < 700 && ev.type === 'pointerup') { vit.x = vit.y = 0; toucherGlobe(p.x, p.y); }
+      if (g.chemin < 12 && performance.now() - g.t0 < 700 && ev.type === 'pointerup') { vit.x = vit.y = 0; if (ev.currentTarget === cv) toucherGlobe(p.x, p.y); }
       else if (!g.tMove || performance.now() - g.tMove > 90) vit.x = vit.y = 0;      // doigt arrêté avant d'être levé : pas d'élan
     }
   };
-  cv.addEventListener('pointerup', lever); cv.addEventListener('pointercancel', lever);
+  // les pastilles des animaux recouvrent le globe : un doigt qui glisse en partant de l'une d'elles le fait tourner aussi
+  for (const el of [cv, elPastilles]) { el.addEventListener('pointerdown', appuyer); el.addEventListener('pointermove', glisser); el.addEventListener('pointerup', lever); el.addEventListener('pointercancel', lever); }
   cv.addEventListener('wheel', ev => { if (ecran !== 'jeu') return; ev.preventDefault(); camAnim++; zoomVoulu = Math.max(1, Math.min(zoomMax(), (zoomVoulu || vue.zoom) * Math.exp(-Math.max(-120, Math.min(120, ev.deltaY)) * 0.0022))); sale = true; }, { passive: false });
   cv.tabIndex = 0;
   cv.addEventListener('keydown', ev => {
@@ -646,6 +668,7 @@
   /* ======================= L'état et la sauvegarde ======================= */
   const etat = { age: null, veh: 'ballon', pos: { ...DEPART }, questions: [], iq: 0, q: null, erreurs: 0, nbIndices: 1, occupe: false, faits: 0 };
   let ecran = 'accueil';
+  let partie = 0;                // change à chaque départ et à chaque retour à l'accueil : une réponse encore en vol ne continue pas dans la partie suivante
   const CLE = 'noel-autour-du-monde';
   const lire = () => { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { return {}; } };
   const ecrire = o => { try { localStorage.setItem(CLE, JSON.stringify({ ...lire(), ...o })); } catch (e) { /* navigation privée : on joue sans mémoire */ } };
@@ -664,6 +687,7 @@
   }
 
   function demarrer(age, reprendre = true) {
+    partie++; elVeh.classList.remove('vole'); sensVeh = 1; carteEnCours = null; $('#voile-carte').hidden = true;
     etat.age = age; document.body.dataset.age = age; document.body.dataset.ecran = ecran = 'jeu';
     $('#accueil').hidden = true; $('#final').hidden = true; arreterFeux();
     const sauve = lire(); etat.faits = reprendre ? Math.min(sauve['p' + age] || 0, voyage().length) : 0;
@@ -682,12 +706,12 @@
     $('#progres').innerHTML = Array.from({ length: voyage().length + 1 }, () => '<li></li>').join('');
     majAlbum();
     poserQuestion(true);
-    requestAnimationFrame(() => { mesurer(); vue.zoom = 1; tourner(etat.pos.lat * 0.8, etat.pos.lon, etat.q && etat.q.type === 'pays' ? 1.5 : 1, 900).then(() => { if (etat.faits === 0) $('#geste').hidden = false; }); });
+    requestAnimationFrame(() => { mesurer(); vue.zoom = 1; tourner(etat.pos.lat * 0.8, etat.pos.lon, etat.q && etat.q.type === 'pays' ? 1.5 : 1, 900).then(() => { if (etat.faits === 0 && ecran === 'jeu') $('#geste').hidden = false; }); });
   }
   function ajouterPastille(dessin, lat, lon, fond, nom, action, vu) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'pastille' + (vu ? ' vu' : ''); b.style.setProperty('--fond', fond); b.setAttribute('aria-label', nom);
-    b.innerHTML = `<span>${animaux[dessin]}</span>`; b.onclick = action;
+    b.innerHTML = `<span>${animaux[dessin]}</span>`; b.onclick = () => { if (aGlisse) aGlisse = false; else action(); };
     elPastilles.appendChild(b); const p = { el: b, lat, lon, dessin }; pastilles.push(p); sale = true; return p;
   }
 
@@ -795,17 +819,19 @@
       return;
     }
     etat.occupe = true; $('#geste').hidden = true; cible = null; p.el.classList.remove('cible');
+    const moi = partie;
     sons.bon(); dire('Oui ! ' + s.le + ' !');
-    await attendre(reduit ? 200 : 600);
-    await voler(s);
+    await attendre(reduit ? 200 : 600); if (moi !== partie) return;
+    await voler(s); if (moi !== partie) return;
     p.el.classList.add('vu');
     ouvrirCarte(s, false);
   }
   async function toucherMaison() {
     const q = etat.q; if (etat.occupe || !q || q.type !== 'maison') return;
     etat.occupe = true; cible = null; sons.bon(); dire('Oui ! À la maison !');
-    await attendre(reduit ? 200 : 500);
-    await voler(DEPART);
+    const moi = partie;
+    await attendre(reduit ? 200 : 500); if (moi !== partie) return;
+    await voler(DEPART); if (moi !== partie) return;
     finDuVoyage();
   }
 
@@ -824,7 +850,7 @@
     if (centre.pays) ici = q.type === 'continent' ? CONTINENTS[continentDe(centre.pays, centre.lon)].le : avecArticle(centre.pays.nom);
     else { const o = oceansEn(g.lat, g.lon); ici = o.length ? OCEANS[o[0]].le : 'une mer'; }
     if (q.type === 'pays') ok = lieux.some(l => l.pays && l.pays.nom === q.s.pays);
-    else if (q.type === 'continent') ok = centre.pays ? centre.pays.cont.includes(q.code) : lieux.filter(l => l.pays && l.pays.cont.includes(q.code)).length >= 3;
+    else if (q.type === 'continent') ok = centre.pays ? continentDe(centre.pays, centre.lon) === q.code : lieux.filter(l => l.pays && continentDe(l.pays, l.lon) === q.code).length >= 3;
     else ok = !centre.pays && oceansEn(g.lat, g.lon).includes(q.code);
     if (ok) return reussir(q, g);
     // pas encore : on dit où l'on est, dans quelle direction chercher, et l'indice suivant arrive
@@ -841,34 +867,37 @@
   }
   async function reussir(q, g) {
     etat.occupe = true; $('#geste').hidden = true; cible = null; bulle = null; sons.bon();
+    const moi = partie;
     if (q.type === 'pays') {
       surligne = { pays: new Set([q.s.pays]), depuis: performance.now() };
       montrerEtiquette(q.s.pays, q.s.lat, q.s.lon, 3000); dire(`Bravo ! Voici ${q.s.le}.`);
-      await attendre(reduit ? 300 : 900);
-      await voler(q.s);
+      await attendre(reduit ? 300 : 900); if (moi !== partie) return;
+      await voler(q.s); if (moi !== partie) return;
       visites.add(q.s.pays); surligne = null;
       ouvrirCarte(q.s, false);
       return;
     }
     if (q.type === 'continent') { surligne = { cont: q.code, depuis: performance.now() }; const c = CONTINENTS[q.code]; montrerEtiquette(c.nom, c.ref[0], c.ref[1], 2400); dire(`Oui ! C'est ${c.le}.`); }
     else { const o = OCEANS[q.code]; montrerEtiquette(o.nom, g.lat, g.lon, 2400); dire(`Oui ! C'est ${o.le}.`); }
-    await attendre(reduit ? 500 : 1700);
-    if (q.retour) { await tourner(40, -20, 1, 800); await voler(DEPART); return finDuVoyage(); }
+    await attendre(reduit ? 500 : 1700); if (moi !== partie) return;
+    if (q.retour) { await tourner(40, -20, 1, 800); if (moi !== partie) return; await voler(DEPART); if (moi !== partie) return; return finDuVoyage(); }
     etat.iq++; etat.occupe = false; poserQuestion();
   }
 
   /* ----- le vol ----- */
   async function voler(dest) {
-    const a = vec(etat.pos.lat, etat.pos.lon), b = vec(dest.lat, dest.lon), w = angle(a, b);
+    const a = vec(etat.pos.lat, etat.pos.lon), b = vec(dest.lat, dest.lon), w = angle(a, b), moi = partie;
     const trajet = { a: { ...etat.pos }, b: { lat: dest.lat, lon: dest.lon }, t: 0 }; trajets.push(trajet);
     const duree = 1500 + w * 1500, l0 = vue.lam, p0 = vue.phi, z0 = vue.zoom, zVol = Math.min(z0, 1.15);
     sensVeh = dLon(etat.pos.lon, dest.lon) < 0 && etat.veh === 'traineau' ? -1 : 1;
     elVeh.classList.add('vole'); sons.vol(reduit ? 0.3 : duree / 1000); camAnim++;
     await animer(duree, t => {
+      if (moi !== partie) return;
       const k = lisse(t), p = geo(slerp(a, b, k)), suit = Math.min(1, t * 3), s = suit * suit * (3 - 2 * suit);
       etat.pos = p; trajet.t = k;
       vue.lam = l0 + dLon(l0, p.lon) * s; vue.phi = p0 + (Math.max(-70, Math.min(70, p.lat * 0.85)) - p0) * s; vue.zoom = z0 + (zVol - z0) * s;
     });
+    if (moi !== partie) return;
     etat.pos = { lat: dest.lat, lon: dest.lon }; trajet.t = 1; elVeh.classList.remove('vole'); sensVeh = 1; sale = true;
   }
 
@@ -942,13 +971,14 @@
     try { const j = new Date(), jour = [j.getFullYear(), j.getMonth() + 1, j.getDate()].join('-'); adresse = window.Paquet ? window.Paquet.donner(String(etat.age), `tour-du-monde-${etat.age}-${jour}`) : ''; } catch (e) { /* pas de cartes : le voyage se fête quand même */ }
     $('#final-paquet').hidden = !adresse; if (adresse) $('#final-paquet').href = adresse;
     $('#final').hidden = false; $('#final-rejouer').focus({ preventScroll: true });
-    sons.fete(); lancerFeux(); setTimeout(() => dire(mot), 5200);
+    sons.fete(); lancerFeux(); setTimeout(() => { if (ecran === 'final') dire(mot); }, 5200);
     if (!reduit) v.forEach((_, i) => setTimeout(() => { if (ecran === 'final') ton(880 + i * 40, 0, 0.08, 'triangle', 0.04); }, 500 + i * 160));
   }
   $('#final-dire').onclick = () => { const m = muet; muet = false; dire($('#final-mot').textContent); muet = m; };
   $('#final-rejouer').onclick = () => versAccueil();
   function versAccueil() {
     try { speechSynthesis.cancel(); } catch (e) { /* rien */ }
+    partie++; elVeh.classList.remove('vole'); sensVeh = 1; carteEnCours = null; $('#voile-carte').hidden = true;
     arreterFeux(); ecran = 'accueil'; document.body.dataset.ecran = 'accueil'; delete document.body.dataset.age;
     etat.age = null; etat.q = null; etat.occupe = false;
     $('#final').hidden = true; $('#accueil').hidden = false; elVeh.hidden = true; elPastilles.innerHTML = ''; pastilles.length = 0;
@@ -1017,7 +1047,7 @@
     }
     if (surligne && !reduit) sale = true;
     if (sale) { sale = false; dessiner(t); }
-    if (!reduit) dessinerCiel(t, dt);
+    if (!reduit && ecran !== 'final') dessinerCiel(t, dt);      // l'écran final, opaque, cache le ciel : inutile de le repeindre dessous
     if (feux.on) animerFeux(t, dt);
     requestAnimationFrame(boucle);
   }

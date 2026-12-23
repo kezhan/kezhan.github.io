@@ -179,12 +179,12 @@ function construire() {
     '<g class="cadeau"><rect x="592" y="592" width="40" height="34" rx="3" fill="#4f7fd0"/><path d="M612 592 v34 M592 608 h40" stroke="#ffffff" stroke-width="5"/><path d="M612 592 q-10 -12 -14 -2 q4 6 14 2 q10 -12 14 -2 q-4 6 -14 2" fill="#ffffff"/></g>' +
     '<g class="cadeau"><rect x="540" y="606" width="34" height="24" rx="3" fill="#f6c85f"/><path d="M557 606 v24" stroke="#d8443a" stroke-width="5"/><path d="M557 606 q-9 -11 -13 -2 q4 5 13 2 q9 -11 13 -2 q-4 5 -13 2" fill="#d8443a"/></g></g>';
   // la tour de l'horloge
-  s += '<rect x="885" y="72" width="40" height="52" fill="#f0d7a6"/><rect x="893" y="82" width="24" height="40" rx="12" fill="#5b2e23"/>';
+  s += '<g id="tour"><rect x="885" y="72" width="40" height="52" fill="#f0d7a6"/><rect x="893" y="82" width="24" height="40" rx="12" fill="#5b2e23"/>';
   s += '<g transform="translate(905 84)"><g id="clocheHaut"><path d="M0 0 C-2 0 -3 2 -3 3 C-9 5 -10 12 -10 17 C-10 20 -13 21 -13 24 H13 C13 21 10 20 10 17 C10 12 9 5 3 3 C3 2 2 0 0 0Z" fill="#f6c85f"/><circle cx="0" cy="26" r="3" fill="#e0a11b"/></g></g>';
   s += '<path d="M866 80 L905 36 L944 80Z" fill="#a3352e"/><path d="M866 78 L905 36 L944 78" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>';
   s += '<rect x="815" y="470" width="180" height="170" fill="#f0d7a6"/><rect x="973" y="470" width="22" height="170" fill="#e0c28d"/>';
   s += '<path d="M826 520 h26 M960 600 h-22 M830 610 h20 M948 512 h18" stroke="#dcbf8a" stroke-width="6" stroke-linecap="round"/>';
-  s += '<rect x="798" y="630" width="214" height="18" rx="5" fill="#c9a56b"/><path d="M800 630 q26 -12 52 0 q26 -10 54 0 q26 -12 52 0 q26 -10 52 0" fill="#ffffff"/>';
+  s += '<rect x="798" y="630" width="214" height="18" rx="5" fill="#c9a56b"/><path d="M800 630 q26 -12 52 0 q26 -10 54 0 q26 -12 52 0 q26 -10 52 0" fill="#ffffff"/></g>';
   // rails, panneau de gare, bonhomme de neige, lutins dehors
   s += '<rect x="691" y="604" width="5" height="62" fill="#7a4a2a"/><rect x="660" y="582" width="68" height="28" rx="7" fill="#1f7d55"/><rect x="660" y="582" width="68" height="28" rx="7" fill="none" stroke="#ffffff" stroke-width="2.5"/><text x="694" y="602" text-anchor="middle" font-size="17" fill="#ffffff">GARE</text>';
   s += '<g id="bonhomme" transform="translate(6 -36)"><g id="bh1"><circle cx="70" cy="626" r="23" fill="#ffffff" stroke="#c9d6ee" stroke-width="2"/></g>' +
@@ -232,8 +232,8 @@ function construire() {
 
   var fleche = '<path d="M0 -15 A15 15 0 1 1 -13 7.5" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/><path d="M-19 -2 L-21 12 L-7 6Z" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>';
   s += '<g id="boutons">' +
-    '<g id="btnMoins" class="btn" role="button" tabindex="0" aria-label="Reculer les aiguilles" transform="translate(741 480)"><g class="fond"><circle r="36" fill="#1d2340" stroke="#f6c85f" stroke-width="4"/><g transform="scale(-1 1)">' + fleche + '</g></g></g>' +
-    '<g id="btnPlus" class="btn" role="button" tabindex="0" aria-label="Avancer les aiguilles" transform="translate(1069 480)"><g class="fond"><circle r="36" fill="#1d2340" stroke="#f6c85f" stroke-width="4"/>' + fleche + '</g></g>' +
+    '<g id="btnMoins" class="btn" role="button" tabindex="0" aria-label="Reculer les aiguilles" transform="translate(741 480)"><circle r="43" fill="#fff" fill-opacity="0"/><g class="fond"><circle r="36" fill="#1d2340" stroke="#f6c85f" stroke-width="4"/><g transform="scale(-1 1)">' + fleche + '</g></g></g>' +
+    '<g id="btnPlus" class="btn" role="button" tabindex="0" aria-label="Avancer les aiguilles" transform="translate(1069 480)"><circle r="43" fill="#fff" fill-opacity="0"/><g class="fond"><circle r="36" fill="#1d2340" stroke="#f6c85f" stroke-width="4"/>' + fleche + '</g></g>' +
     '<g id="btnCloche" class="btn" role="button" tabindex="0" aria-label="Sonner la cloche pour vérifier" transform="translate(905 573)"><g class="fond"><circle r="50" fill="#b5802f"/><circle r="45" cy="-3" fill="#f6c85f"/><circle r="45" cy="-3" fill="none" stroke="#fff3b0" stroke-width="3"/>' +
       '<path transform="translate(0 -5) scale(1.15)" d="M0 -24 C-4 -24 -5 -20 -5 -18 C-16 -14 -17 -2 -17 6 C-17 12 -22 14 -22 18 H22 C22 14 17 12 17 6 C17 -2 16 -14 5 -18 C5 -20 4 -24 0 -24Z" fill="#a3352e"/><circle cx="0" cy="22" r="5.5" fill="#a3352e"/></g></g>' +
     '</g>';
@@ -269,7 +269,7 @@ var el = {}, teintes = [], fens = [], lueurs = [], dernierD = -1, dernierEtat = 
 function preparer() {
   ['c1', 'c2', 'etoiles', 'soleil', 'lune', 'traineau', 'train', 'aigH', 'aigM', 'zone', 'baieFond', 'baieNuit', 'zzz', 'intTable', 'intLit', 'intDort', 'intAssis',
     'intLutin', 'feuInt', 'haloLampe', 'lumSapin', 'etoileSapin', 'bh1', 'bh2', 'bh3', 'lutinDehors', 'lanterne', 'luge', 'lugeIn', 'fumeeMaison', 'phare', 'cadeaux',
-    'clocheHaut', 'cadreHorloge', 'brilleH', 'brilleM', 'aideMin', 'secteur', 'fantH', 'fantM', 'btnCloche', 'btnPlus', 'btnMoins', 'horloge']
+    'clocheHaut', 'cadreHorloge', 'brilleH', 'brilleM', 'aideMin', 'secteur', 'fantH', 'fantM', 'btnCloche', 'btnPlus', 'btnMoins', 'horloge', 'tour', 'boutons']
     .forEach(function (id) { el[id] = document.getElementById(id); });
   // tout ce qui est dans #terre (hors .lum) reçoit une teinte de nuit calculée depuis sa couleur de jour
   (function marche(n) {
@@ -301,6 +301,7 @@ function peindre(t, pTraineau) {
   el.c1.setAttribute('stop-color', mel(A[1], B[1], k)); el.c2.setAttribute('stop-color', mel(A[2], B[2], k));
   var d = 1 - doux(6.3, 8.4, h) + doux(16.4, 18.6, h);
   el.etoiles.setAttribute('opacity', doux(.45, .95, d).toFixed(2));
+  el.etoiles.classList.toggle('jour', d <= .45);   // en plein jour, les 90 étoiles invisibles ne scintillent plus pour rien
   var p = (h - 7.3) / 10.4;
   el.soleil.setAttribute('transform', 'translate(' + (500 - 600 * Math.cos(Math.PI * p)).toFixed(1) + ' ' + (640 - 340 * Math.sin(Math.PI * borne(p, -.2, 1.2))).toFixed(1) + ')');
   montre(el.soleil, p > -.15 && p < 1.15);
@@ -400,17 +401,29 @@ function h4(n, cible, depart, ic, titre, bravo, guide, evt) {
 function ordre(cartes, titre, depart) {
   return { type: 'ordre', depart: depart, cartes: cartes, titre: titre, consigne: 'Touche les images dans l’ordre de la journée. Que font les lutins en premier ?', bravo: 'La journée est dans le bon ordre !' };
 }
+/* À chaque rang, plusieurs variantes de même difficulté : `tirer` en prend une au hasard pour chaque partie. */
 var M4 = [
-  ordre(['reveil', 'midi', 'dodo'], 'La journée des lutins', 360),
-  h4(7, 420, 300, 'reveil', 'Les lutins se réveillent à 7 heures.', 'Il est 7 heures. Debout, les lutins !', true),
-  h4(8, 480, 420, 'petitdej', 'Le petit-déjeuner est à 8 heures.', 'Il est 8 heures. Bon appétit !', true),
-  h4(10, 600, 480, 'train', 'Le train des jouets arrive à 10 heures.', 'Il est 10 heures. Tchou tchou, le train est en gare !', false, 'train'),
-  ordre(['petitdej', 'neige', 'gouter', 'dodo'], 'Du matin jusqu’au soir'),
-  h4(12, 720, 600, 'midi', 'À midi, on passe à table : il est 12 heures.', 'Il est midi. Les deux aiguilles sont sur le 12 !'),
-  h4(4, 960, 840, 'gouter', 'Le goûter est à 4 heures.', 'Il est 4 heures. Miam, un chocolat chaud !'),
-  ordre(['reveil', 'midi', 'reveillon', 'perenoel'], 'Le grand jour du réveillon'),
-  h4(6, 1080, 960, 'sapin', 'Le sapin s’allume à 6 heures du soir.', 'Il est 6 heures. Comme le sapin brille !'),
-  h4(9, 1260, 1140, 'dodo', 'Les lutins vont au lit à 9 heures.', 'Il est 9 heures. Bonne nuit, les lutins !')
+  [ordre(['reveil', 'midi', 'dodo'], 'La journée des lutins', 360), ordre(['petitdej', 'midi', 'dodo'], 'La journée des lutins', 360),
+    ordre(['reveil', 'neige', 'dodo'], 'La journée des lutins', 360), ordre(['petitdej', 'neige', 'dodo'], 'La journée des lutins', 360)],
+  [h4(7, 420, 300, 'reveil', 'Les lutins se réveillent à 7 heures.', 'Il est 7 heures. Debout, les lutins !', true),
+    h4(8, 480, 360, 'petitdej', 'Le petit-déjeuner est à 8 heures.', 'Il est 8 heures. Bon appétit !', true)],
+  [h4(8, 480, 420, 'petitdej', 'Le petit-déjeuner est à 8 heures.', 'Il est 8 heures. Bon appétit !', true),
+    h4(9, 540, 480, 'lutin', 'Les lutins sortent jouer à 9 heures.', 'Il est 9 heures. Vite, dans la neige !', true)],
+  [h4(10, 600, 480, 'train', 'Le train des jouets arrive à 10 heures.', 'Il est 10 heures. Tchou tchou, le train est en gare !', false, 'train'),
+    h4(11, 660, 540, 'train', 'Le train des jouets arrive à 11 heures.', 'Il est 11 heures. Tchou tchou, le train est en gare !', false, 'train'),
+    h4(11, 660, 540, 'neige', 'Le bonhomme de neige est fini à 11 heures.', 'Il est 11 heures. Il a même un chapeau !')],
+  [ordre(['petitdej', 'neige', 'gouter', 'dodo'], 'Du matin jusqu’au soir'), ordre(['reveil', 'neige', 'gouter', 'dodo'], 'Du matin jusqu’au soir'),
+    ordre(['reveil', 'midi', 'gouter', 'dodo'], 'Du matin jusqu’au soir')],
+  [h4(12, 720, 600, 'midi', 'À midi, on passe à table : il est 12 heures.', 'Il est midi. Les deux aiguilles sont sur le 12 !')],
+  [h4(2, 840, 720, 'luge', 'La course de luge démarre à 2 heures.', 'Il est 2 heures. Trois, deux, un… partez !'),
+    h4(3, 900, 780, 'train', 'Le train des jouets arrive à 3 heures.', 'Il est 3 heures. Tchou tchou, le train est en gare !', false, 'train'),
+    h4(4, 960, 840, 'gouter', 'Le goûter est à 4 heures.', 'Il est 4 heures. Miam, un chocolat chaud !')],
+  [ordre(['reveil', 'midi', 'reveillon', 'perenoel'], 'Le grand jour du réveillon'), ordre(['petitdej', 'midi', 'reveillon', 'perenoel'], 'Le grand jour du réveillon'),
+    ordre(['reveil', 'neige', 'reveillon', 'perenoel'], 'Le grand jour du réveillon'), ordre(['petitdej', 'neige', 'reveillon', 'perenoel'], 'Le grand jour du réveillon')],
+  [h4(5, 1020, 900, 'lanterne', 'Les lutins allument les lanternes à 5 heures.', 'Il est 5 heures. Que de jolies lumières !'),
+    h4(6, 1080, 960, 'sapin', 'Le sapin s’allume à 6 heures du soir.', 'Il est 6 heures. Comme le sapin brille !')],
+  [h4(8, 1200, 1080, 'reveillon', 'Le repas du réveillon commence à 8 heures du soir.', 'Il est 8 heures. Joyeux réveillon !'),
+    h4(9, 1260, 1140, 'dodo', 'Les lutins vont au lit à 9 heures.', 'Il est 9 heures. Bonne nuit, les lutins !')]
 ];
 function h7(cible, depart, ic, badge, titre, consigne, suite, astuce, evt) {
   return { type: 'heure', cible: cible, depart: depart, ic: ic, badge: badge, long: true, titre: titre, consigne: consigne, bravo: 'Il est ' + enMots(cible) + '. ' + suite, astuce: astuce, evt: evt };
@@ -418,28 +431,74 @@ function h7(cible, depart, ic, badge, titre, consigne, suite, astuce, evt) {
 function duree(depart, min, ic, badge, titre, consigne, suite, astuce, evt) {
   var m = h7(depart + min, depart, ic, badge, titre, consigne, suite, astuce, evt); m.duree = min; return m;
 }
+var compte = function (n) { return [5, 10, 15, 20, 25].slice(0, n / 5).join(', '); };
+function gouter(n) {
+  return h7(960 + n, 930, 'gouter', '4 h ' + n, 'Le goûter est servi à ' + enMots(960 + n) + '.', 'Règle l’horloge sur 4 h ' + n + '.', 'Le chocolat est bien chaud !',
+    'De chiffre en chiffre, la ' + ROUGE + ' compte 5 minutes : ' + compte(n) + '.');
+}
+function lanternes(n) {
+  return h7(1080 - n, 1020, 'lanterne', '6 h moins ' + n, 'Les lutins sortent les lanternes à ' + enMots(1080 - n) + '.', 'Il manque ' + n + ' minutes avant 6 heures.', 'Dans ' + NB[n] + ' minutes, le sapin s’allume !',
+    'Moins ' + NB[n] + ' : il manque ' + n + ' minutes. La ' + ROUGE + ' est sur le ' + (12 - n / 5) + ', ' + { 5: 'un chiffre', 10: 'deux chiffres', 20: 'quatre chiffres' }[n] + ' avant le 12.');
+}
+function pereNoel(n) {
+  return duree(1440 - n, n, 'perenoel', '+ ' + n + ' minutes', 'Il est ' + enMots(1440 - n) + '. Le Père Noël passe dans ' + n + ' minutes.', 'Avance l’horloge jusqu’à son passage.', 'Le voilà !',
+    n + ' minutes : la ' + ROUGE + ' avance de ' + n / 5 + ' chiffres, ' + compte(n) + '.');
+}
 var M7 = [
-  h7(480, 390, 'petitdej', '8 h 00', 'Le petit-déjeuner est servi à 8 heures pile.', 'Règle l’horloge sur huit heures, puis sonne la cloche.', 'Bon appétit, les lutins !',
-    'Pour une heure pile, la ' + ROUGE + ' est tout en haut, sur le 12.'),
-  h7(570, 480, 'lutin', '9 h 30', 'Les lutins sortent jouer à neuf heures et demie.', 'Règle l’horloge sur 9 h 30.', 'Vite, dans la neige !',
-    'Et demie : la ' + ROUGE + ' fait un demi-tour et descend sur le 6.'),
-  h7(615, 570, 'neige', '10 h 15', 'Le bonhomme de neige est terminé à dix heures et quart.', 'Règle l’horloge sur 10 h 15.', 'Il a même un chapeau !',
-    'Et quart : la ' + ROUGE + ' fait un quart de tour, jusqu’au 3.'),
-  h7(750, 660, 'midi', '12 h 30', 'Le repas est prêt à midi et demi.', 'Règle l’horloge sur 12 h 30.', 'À table !',
-    'Et demi : la ' + ROUGE + ' descend sur le 6.'),
-  h7(885, 810, 'luge', '3 h moins le quart', 'La course de luge démarre à trois heures moins le quart.', 'Il manque un quart d’heure avant 3 heures.', 'Trois, deux, un… partez !',
-    'Moins le quart : la ' + ROUGE + ' est sur le 9. Il reste un quart de tour avant 3 heures.'),
-  h7(980, 930, 'gouter', '4 h 20', 'Le goûter est servi à quatre heures vingt.', 'Règle l’horloge sur 4 h 20.', 'Le chocolat est bien chaud !',
-    'De chiffre en chiffre, la ' + ROUGE + ' compte 5 minutes : 5, 10, 15, 20.'),
-  h7(1070, 1020, 'lanterne', '6 h moins 10', 'Les lutins sortent les lanternes à six heures moins dix.', 'Il manque 10 minutes avant 6 heures.', 'Dans dix minutes, le sapin s’allume !',
-    'Moins dix : il manque 10 minutes. La ' + ROUGE + ' est sur le 10, deux chiffres avant le 12.'),
-  duree(1110, 30, 'train', '+ ½ heure', 'Il est six heures et demie. Le dernier train arrive dans une demi-heure.', 'Avance l’horloge jusqu’à l’heure d’arrivée du train.', 'Le dernier train entre en gare !',
-    'Une demi-heure, c’est 30 minutes : la ' + ROUGE + ' fait un demi-tour.', 'train'),
-  duree(1155, 15, 'reveillon', '+ ¼ d’heure', 'Il est sept heures et quart. Le réveillon commence dans un quart d’heure.', 'Avance l’horloge jusqu’au début du repas.', 'Le réveillon commence !',
-    'Un quart d’heure, c’est 15 minutes : la ' + ROUGE + ' fait un quart de tour.'),
-  duree(1420, 20, 'perenoel', '+ 20 minutes', 'Il est minuit moins vingt. Le Père Noël passe dans 20 minutes.', 'Avance l’horloge jusqu’à son passage.', 'Le voilà !',
-    '20 minutes : la ' + ROUGE + ' avance de 4 chiffres, 5, 10, 15, 20.')
+  [h7(420, 330, 'reveil', '7 h 00', 'Les lutins se réveillent à sept heures pile.', 'Règle l’horloge sur sept heures, puis sonne la cloche.', 'Debout, les lutins !',
+      'Pour une heure pile, la ' + ROUGE + ' est tout en haut, sur le 12.'),
+    h7(480, 390, 'petitdej', '8 h 00', 'Le petit-déjeuner est servi à 8 heures pile.', 'Règle l’horloge sur huit heures, puis sonne la cloche.', 'Bon appétit, les lutins !',
+      'Pour une heure pile, la ' + ROUGE + ' est tout en haut, sur le 12.'),
+    h7(540, 450, 'train', '9 h 00', 'Le train des jouets entre en gare à neuf heures pile.', 'Règle l’horloge sur neuf heures, puis sonne la cloche.', 'Tchou tchou !',
+      'Pour une heure pile, la ' + ROUGE + ' est tout en haut, sur le 12.', 'train')],
+  [h7(510, 420, 'petitdej', '8 h 30', 'Les lutins finissent leur petit-déjeuner à huit heures et demie.', 'Règle l’horloge sur 8 h 30.', 'Les bols sont vides !',
+      'Et demie : la ' + ROUGE + ' fait un demi-tour et descend sur le 6.'),
+    h7(570, 480, 'lutin', '9 h 30', 'Les lutins sortent jouer à neuf heures et demie.', 'Règle l’horloge sur 9 h 30.', 'Vite, dans la neige !',
+      'Et demie : la ' + ROUGE + ' fait un demi-tour et descend sur le 6.')],
+  [h7(615, 570, 'neige', '10 h 15', 'Le bonhomme de neige est terminé à dix heures et quart.', 'Règle l’horloge sur 10 h 15.', 'Il a même un chapeau !',
+      'Et quart : la ' + ROUGE + ' fait un quart de tour, jusqu’au 3.'),
+    h7(675, 600, 'lutin', '11 h 15', 'La bataille de boules de neige commence à onze heures et quart.', 'Règle l’horloge sur 11 h 15.', 'Attention, ça vole !',
+      'Et quart : la ' + ROUGE + ' fait un quart de tour, jusqu’au 3.')],
+  [h7(750, 660, 'midi', '12 h 30', 'Le repas est prêt à midi et demi.', 'Règle l’horloge sur 12 h 30.', 'À table !',
+      'Et demi : la ' + ROUGE + ' descend sur le 6.'),
+    h7(810, 720, 'luge', '1 h 30', 'Les lutins sortent les luges à une heure et demie.', 'Règle l’horloge sur 1 h 30.', 'En piste !',
+      'Et demie : la ' + ROUGE + ' descend sur le 6.')],
+  [h7(885, 810, 'luge', '3 h moins le quart', 'La course de luge démarre à trois heures moins le quart.', 'Il manque un quart d’heure avant 3 heures.', 'Trois, deux, un… partez !',
+      'Moins le quart : la ' + ROUGE + ' est sur le 9. Il reste un quart de tour avant 3 heures.'),
+    h7(945, 840, 'luge', '4 h moins le quart', 'La dernière descente de luge part à quatre heures moins le quart.', 'Il manque un quart d’heure avant 4 heures.', 'Accrochez-vous !',
+      'Moins le quart : la ' + ROUGE + ' est sur le 9. Il reste un quart de tour avant 4 heures.')],
+  [gouter(10), gouter(20), gouter(25)],
+  [lanternes(5), lanternes(10), lanternes(20)],
+  [duree(1110, 30, 'train', '+ ½ heure', 'Il est six heures et demie. Le dernier train arrive dans une demi-heure.', 'Avance l’horloge jusqu’à l’heure d’arrivée du train.', 'Le dernier train entre en gare !',
+      'Une demi-heure, c’est 30 minutes : la ' + ROUGE + ' fait un demi-tour.', 'train'),
+    duree(1125, 15, 'train', '+ ¼ d’heure', 'Il est sept heures moins le quart. Le dernier train arrive dans un quart d’heure.', 'Avance l’horloge jusqu’à l’heure d’arrivée du train.', 'Le dernier train entre en gare !',
+      'Un quart d’heure, c’est 15 minutes : la ' + ROUGE + ' fait un quart de tour.', 'train')],
+  [duree(1155, 15, 'reveillon', '+ ¼ d’heure', 'Il est sept heures et quart. Le réveillon commence dans un quart d’heure.', 'Avance l’horloge jusqu’au début du repas.', 'Le réveillon commence !',
+      'Un quart d’heure, c’est 15 minutes : la ' + ROUGE + ' fait un quart de tour.'),
+    duree(1140, 30, 'reveillon', '+ ½ heure', 'Il est sept heures. Le réveillon commence dans une demi-heure.', 'Avance l’horloge jusqu’au début du repas.', 'Le réveillon commence !',
+      'Une demi-heure, c’est 30 minutes : la ' + ROUGE + ' fait un demi-tour.')],
+  [pereNoel(10), pereNoel(20), pereNoel(25)]
 ];
+/* Le tirage d'une partie. La journée ne recule jamais : une heure n'est gardée que si elle vient après celle de la mission d'avant, et l'horloge
+ * repart de là. Deux durées de suite ne sont jamais les mêmes, et deux parties de suite non plus. */
+var derniere = '';
+function tirer(plan) {
+  var liste, cle;
+  do {
+    var avant = 0, suite = false, dureeAvant = 0;
+    liste = plan.map(function (choix) {
+      var bons = choix.filter(function (m) { return m.type !== 'heure' || (m.cible > avant && (!m.duree || (m.depart >= avant && m.duree !== dureeAvant))); }),
+        m = bons[Math.floor(Math.random() * bons.length)];
+      if (m.type !== 'heure') { suite = false; return m; }
+      if (suite && m.depart < avant) { m = Object.create(m); m.depart = avant; }
+      avant = m.cible; suite = true; dureeAvant = m.duree || 0;
+      return m;
+    });
+    cle = liste.map(function (m) { return m.cartes || m.cible; }).join(' ');
+  } while (cle === derniere);
+  derniere = cle;
+  return liste;
+}
 
 /* ───────────────────────── sons et voix ───────────────────────── */
 
@@ -479,11 +538,12 @@ function choisirVoix() {
   if (sur.length) v = sur;
   voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
 }
+var phrase = function (a, b) { return a + (/[.!?…]$/.test(a) ? ' ' : '. ') + b; };   // un titre sans point : la voix marque quand même la pause
 function dire(txt) {
   if (muet || !window.speechSynthesis) return;
   try {
     speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/½/g, 'une demi').replace(/¼/g, 'un quart'));
+    var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/½/g, 'une demi').replace(/¼/g, 'un quart').replace(/ h 00/g, ' heures'));
     u.lang = 'fr-FR'; u.rate = .92; u.pitch = 1.08; if (voix) u.voice = voix;
     speechSynthesis.speak(u);
   } catch (e) { /* pas de voix : les images et le texte suffisent */ }
@@ -544,7 +604,9 @@ function secteur(depart, min) {
   el.secteur.setAttribute('d', 'M0 0 L' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A150 150 0 ' + (min > 30 ? 1 : 0) + ' 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + 'Z');
   el.secteur.classList.add('vu');
 }
-function aider(html) { var a = $('#aide'); a.innerHTML = html; a.hidden = false; dire(html); }
+/* une espace insécable avant « ! », « ? », « : » : la ponctuation ne part jamais seule à la ligne suivante */
+var typo = function (t) { return t.replace(/ ([!?:;])/g, '\u00a0$1'); };
+function aider(html) { var a = $('#aide'); a.innerHTML = typo(html); a.hidden = false; dire(html); }
 
 /* ───────────────────────── déroulement ───────────────────────── */
 
@@ -552,6 +614,7 @@ function ecran(nom) {
   phase = nom === 'jeu' ? 'mission' : nom;
   document.body.dataset.ecran = nom;
   $('#accueil').hidden = nom !== 'titre'; $('#carte').hidden = nom !== 'jeu'; $('#final').hidden = true; $('#maison').hidden = nom === 'titre';
+  cadrer();
 }
 
 function titre() {
@@ -567,14 +630,15 @@ function titre() {
   var dernier = performance.now(), n = anim.n;
   if (!CALME.matches) (function tour(now) {
     if (n !== anim.n || phase !== 'titre') return;
-    decal += (now - dernier) * .03; dernier = now; salir(); requestAnimationFrame(tour);
+    if (now - dernier >= 30) { decal += (now - dernier) * .03; dernier = now; salir(); }   // 30 images par seconde suffisent à cette journée qui passe
+    requestAnimationFrame(tour);
   })(dernier);
   salir();
 }
 
 function commencer(a) {
   toutArreter(); audio(); choisirVoix();
-  age = a; missions = a === 4 ? M4 : M7; idx = 0;
+  age = a; missions = tirer(a === 4 ? M4 : M7); idx = 0;
   T = mod(T + decal, 1440); decal = 0;
   $$('#guirlande i').forEach(function (b) { b.className = ''; });
   ecran('jeu');
@@ -589,7 +653,7 @@ function mission() {
   carte.className = m.type;
   carte.style.animation = 'none'; void carte.offsetWidth; carte.style.animation = '';
   $('#num').textContent = 'Mission ' + (idx + 1) + ' / ' + missions.length;
-  $('#titre').innerHTML = m.titre; $('#consigne').innerHTML = m.consigne;
+  $('#titre').innerHTML = typo(m.titre); $('#consigne').innerHTML = typo(m.consigne);
   var im = $('#images');
   if (m.type === 'ordre') {
     var ordreMel = m.cartes.slice();
@@ -599,7 +663,7 @@ function mission() {
     im.innerHTML = icone(m.ic) + '<div class="badge' + (m.long ? ' long' : '') + '">' + m.badge + '</div>';
     el.zone.setAttribute('aria-valuetext', enMots(T));
   }
-  dire(m.titre + ' ' + m.consigne);
+  dire(phrase(m.titre, m.consigne));
   if (age === 4 && m.type === 'heure' && !m.guide) {     // l'enfant ne trouve pas : au bout d'un moment, le bon chiffre se met à briller
     var ici = idx;
     plusTard(function () { if (idx === ici && phase === 'mission' && essais === 0 && mod(T - m.cible, 720) !== 0) brillerHeure(mod(m.cible / 60, 12) || 12); }, 14000);
@@ -668,7 +732,7 @@ function reussir() {
   if (b) { b.classList.add('on', 'pop'); plusTard(sons.pop, 350); }
   var bravo = BRAVOS[(idx + age) % BRAVOS.length];
   $('#carte').classList.add('bravo');
-  $('#titre').textContent = bravo; $('#consigne').textContent = m.bravo;
+  $('#titre').textContent = typo(bravo); $('#consigne').textContent = typo(m.bravo);
   dire(bravo + ' ' + m.bravo);
   plusTard(function () { idx++; if (idx < missions.length) mission(); else finale(); }, 3600);
 }
@@ -685,7 +749,7 @@ function finale() {
     [0, 1.1, 2.2, 3.3].forEach(function (q) { sons.dong(q); });
     sons.vive(4.6);
     el.cadeaux.classList.add('fete');
-    $('#final').hidden = false;
+    $('#final').hidden = false; cadrer();
     dire('Minuit ! ' + (NOEL ? 'Joyeux Noël ! ' : '') + 'L’horloge du village est réparée, et le Père Noël est passé juste à l’heure. Bravo !' + (adresse ? ' Tu as gagné un paquet de cartes !' : ''));
     lancerFeu();
     if (CALME.matches) { pTraineau = .5; salir(); return; }
@@ -701,8 +765,8 @@ function finale() {
 
 /* ───────────────────────── les aiguilles au doigt ───────────────────────── */
 
-function angleDe(ev) {
-  var p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(el.horloge.getScreenCTM().inverse());
+function angleDe(ev, repere) {
+  var p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(repere);
   return { a: mod(Math.atan2(p.x, -p.y) * 180 / Math.PI, 360), r: Math.hypot(p.x, p.y) };
 }
 var ecartAngle = function (a, b) { return mod(a - b + 180, 360) - 180; };
@@ -727,18 +791,18 @@ function brancher() {
   z.addEventListener('pointerdown', function (ev) {
     if (!jouable()) return;
     ev.preventDefault(); audio(); anim.n++;
-    var p = angleDe(ev), aig = 'h';
+    var repere = el.horloge.getScreenCTM().inverse(), p = angleDe(ev, repere), aig = 'h';   // le repère de l'horloge, lu une fois par geste
     if (age !== 4) {
       var dh = Math.abs(ecartAngle(p.a, mod(T, 720) / 2)), dmn = Math.abs(ecartAngle(p.a, mod(T, 60) * 6));
       aig = (dh < dmn && dh < 35 && p.r < 118) ? 'h' : 'm';
     }
-    prise = { id: ev.pointerId, a: p.a, aig: aig, bouge: 0, x: ev.clientX, y: ev.clientY };
+    prise = { id: ev.pointerId, a: p.a, aig: aig, bouge: 0, x: ev.clientX, y: ev.clientY, repere: repere };
     try { z.setPointerCapture(ev.pointerId); } catch (e) { /* rien */ }
     el.btnCloche.classList.remove('pret');
   });
   z.addEventListener('pointermove', function (ev) {
     if (!prise || ev.pointerId !== prise.id) return;
-    var p = angleDe(ev);
+    var p = angleDe(ev, prise.repere);
     if (p.r < 14) return;                       // trop près du centre : l'angle ne veut plus rien dire
     var d = ecartAngle(p.a, prise.a);
     prise.a = p.a; prise.bouge += Math.hypot(ev.clientX - prise.x, ev.clientY - prise.y); prise.x = ev.clientX; prise.y = ev.clientY;
@@ -748,7 +812,7 @@ function brancher() {
     if (!prise || ev.pointerId !== prise.id) return;
     var pr = prise; prise = null;
     if (pr.bouge < 6 && ev.type === 'pointerup') {   // un simple toucher : l'aiguille va jusqu'au doigt
-      var p = angleDe(ev), cible;
+      var p = angleDe(ev, pr.repere), cible;
       if (pr.aig === 'h') {
         var mn = age === 4 ? 0 : mod(Math.round(T / 5) * 5, 60), hh = Math.round((p.a * 2 - mn) / 60) * 60 + mn, base = Math.floor(T / 720) * 720;
         cible = [base + mod(hh, 720), base + mod(hh, 720) - 720, base + mod(hh, 720) + 720].sort(function (x, y) { return Math.abs(x - T) - Math.abs(y - T); })[0];
@@ -756,9 +820,8 @@ function brancher() {
         var m5 = mod(Math.round(p.a / 30) * 5, 60);
         cible = T + (30 - mod(mod(T, 60) - m5 + 30, 60));   // le plus court chemin ; une demi-heure d'écart : en avant, comme une horloge
       }
-      cible = borne(cible, 0, 1440);
-      occupe = true; sons.pose();
-      glisser(T, cible, 450, function (v) { T = v; }, function () { occupe = false; T = cible; poser(); });
+      occupe = true; sons.pose();            // le 12 se franchit comme sur une vraie horloge : minuit n'arrête pas l'aiguille
+      glisser(T, cible, 450, function (v) { T = v; }, function () { occupe = false; T = mod(cible, 1440); poser(); });
       return;
     }
     sons.pose(); poser();
@@ -767,7 +830,7 @@ function brancher() {
   z.addEventListener('keydown', function (ev) {
     if (!jouable()) return;
     var s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key];
-    if (s) { ev.preventDefault(); audio(); T = borne(Math.round(T / pas()) * pas() + s * pas(), 0, 1440); sons.tic(); poser(); }
+    if (s) { ev.preventDefault(); audio(); T = mod(Math.round(T / pas()) * pas() + s * pas(), 1440); sons.tic(); poser(); }
     if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); verifier(); }
   });
   var bouton = function (g, f) {
@@ -778,9 +841,9 @@ function brancher() {
     return function () {
       if (!jouable()) return;
       audio(); sons.tic();
-      var cible = borne(Math.round(T / pas()) * pas() + s * pas(), 0, 1440);
+      var cible = Math.round(T / pas()) * pas() + s * pas();
       occupe = true;
-      glisser(T, cible, age === 4 ? 420 : 160, function (v) { T = v; }, function () { occupe = false; T = cible; poser(); });
+      glisser(T, cible, age === 4 ? 420 : 160, function (v) { T = v; }, function () { occupe = false; T = mod(cible, 1440); poser(); });
     };
   };
   bouton(el.btnPlus, cran(1)); bouton(el.btnMoins, cran(-1)); bouton(el.btnCloche, verifier);
@@ -789,7 +852,7 @@ function brancher() {
   $$('.age').forEach(function (b) { b.addEventListener('click', function () { commencer(+b.dataset.age); }); });
   $('#redire').addEventListener('click', function () {
     audio(); var a = $('#aide');
-    dire(a.hidden ? $('#titre').textContent + ' ' + $('#consigne').textContent : a.textContent);
+    dire(a.hidden ? phrase($('#titre').textContent, $('#consigne').textContent) : a.textContent);
   });
   $('#rejouer').addEventListener('click', function () { arreterFeu(); el.cadeaux.classList.remove('fete'); pTraineau = null; commencer(age); });
   $('#changer').addEventListener('click', titre);
@@ -799,15 +862,39 @@ function brancher() {
     if (muet && window.speechSynthesis) speechSynthesis.cancel(); else audio();
   });
   window.addEventListener('resize', cadrer);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(cadrer);
   if (window.speechSynthesis) { choisirVoix(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
 }
 
 /* ───────────────────────── décor autour ───────────────────────── */
 
-/* Le cadre montre toujours l'horloge en grand : sur un écran étroit, on garde la droite du village. */
+/* Le cadre montre toujours l'horloge en grand : sur un écran étroit, on garde la droite du village.
+ * Écran debout : le village entier reste en bas, et l'horloge, agrandie, monte dans le ciel entre la carte et les toits (sa tour n'y tiendrait pas).
+ * Les flèches et la cloche la suivent, et la barre du bas se range à côté de la cloche pour ne rien cacher du village. */
 function cadrer() {
-  var w = 700 * window.innerWidth / window.innerHeight, sc = $('#scene');
+  var W = window.innerWidth, H = window.innerHeight, w = 700 * W / H, sc = $('#scene'), ciel = false;
+  if (W <= H) {
+    var large = Math.max(840, 1528 * W / H), s = W / large, village = 382 * s, voile = $('.voile:not([hidden])'), carte = W < 600 ? 290 : 316,
+      place = function (haut) { return Math.min((W - 8) / 408, (H - haut - village - 6) / 521); }, ks = place(carte);
+    ciel = 408 * ks >= 240;                      // trop peu de hauteur pour une horloge maniable : on garde l'ancien cadre
+  }
+  document.body.dataset.pose = ciel ? 'ciel' : '';
+  montre(el.tour, !ciel);
+  if (ciel) {
+    var rang = 100 * ks;
+    if (voile) {                                 // sous le panneau d'accueil ou de fin, l'horloge se fait plus petite
+      var bas = voile.offsetTop + voile.offsetHeight + 8;
+      ks = Math.min(ks, place(bas)); rang = 100 * ks;
+      if (rang < 52) { rang = 52; ks = Math.max(.1, (H - bas - village - 58) / 421); }
+    }
+    var k = ks / s, pose = 'translate(372 ' + (318 - (rang + 6 + 217 * ks) / s).toFixed(1) + ') scale(' + k.toFixed(3) + ')';
+    sc.setAttribute('viewBox', (372 - large / 2).toFixed(0) + ' 0 ' + large.toFixed(0) + ' 700');
+    el.horloge.setAttribute('transform', pose); el.boutons.setAttribute('transform', pose + ' translate(-905 -310)');
+    $('#barre').style.bottom = (village + 6 + (rang - 44) / 2).toFixed(0) + 'px';
+    return;
+  }
+  el.horloge.setAttribute('transform', 'translate(905 310)'); el.boutons.removeAttribute('transform'); $('#barre').style.bottom = '';
   if (w >= 1200) sc.setAttribute('viewBox', '0 0 1200 700');
   else { w = Math.min(1199, Math.max(430, window.innerWidth / 1.1, w)); sc.setAttribute('viewBox', Math.max(0, 1120 - w).toFixed(0) + ' 0 ' + w.toFixed(0) + ' 700'); }
 }

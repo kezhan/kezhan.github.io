@@ -11,17 +11,19 @@
 
   var NOMS = { A: 'Avancer', G: 'Tourner à gauche', D: 'Tourner à droite', C: 'Déposer un cadeau', R: 'Répéter' };
   var MOTS = {
-    mur: 'Oups, un obstacle ! Regarde le bloc qui bouge.',
-    bord: 'Oups, le traîneau sort du village ! Regarde le bloc qui bouge.',
-    vide: 'Pas de maison ici : le cadeau tombe dans la neige.',
+    mur: 'Oups, un obstacle\u00a0! Regarde le bloc qui bouge.',
+    bord: 'Oups, le traîneau sort du village\u00a0! Regarde le bloc qui bouge.',
+    vide: 'Pas de maison ici\u00a0: le cadeau tombe dans la neige.',
     deja: 'Cette maison a déjà son cadeau.',
-    reste: 'Il reste des maisons sans cadeau. Ajoute des ordres !',
-    plein: 'Plus de place ! Enlève un bloc, ou utilise « répéter ».',
+    reste: 'Il reste des maisons sans cadeau. Ajoute des ordres\u00a0!',
+    manque: 'Il reste des maisons sans cadeau. ',
+    plein: 'Plus de place\u00a0! Enlève un bloc, ou utilise «\u00a0répéter\u00a0».',
+    comble: 'Plus de place\u00a0! Enlève un bloc.',
     rien: 'Touche les ordres pour préparer ton programme.',
     fois: 'Touche le nombre vert pour choisir combien de fois répéter.',
     dedans: 'Mets dans la boucle l\'ordre à répéter.',
-    ferme: 'La boucle est prête : ferme-la avec le bouton ✓.',
-    apres: 'Bravo ! La suite se place après la boucle.'
+    ferme: 'La boucle est prête\u00a0: ferme-la avec le bouton ✓.',
+    apres: 'Bravo\u00a0! La suite se place après la boucle.'
   };
   var MAISONS = [
     { mur: '#f6c177', toit: '#d8443a', porte: '#7a4a2c' }, { mur: '#f7ead0', toit: '#2f9e6e', porte: '#b0483a' },
@@ -284,15 +286,17 @@
     var p = etat.plan;
     if (etat.age !== 7 || etat.echecs < 3) return p.mot || '';
     var boucles = TT.lireSolution(p.sol).filter(function (it) { return typeof it !== 'string'; });
-    if (!boucles.length) return 'Indice : on peut y arriver en ' + p.par + ' blocs.';
-    return 'Indice : ' + boucles.map(function (it) { return 'une boucle ×' + it.n + ' avec ' + it.corps.length + ' bloc' + (it.corps.length > 1 ? 's' : '') + ' dedans'; }).join(', puis ') + '.';
+    if (!boucles.length) return 'Indice\u00a0: on peut y arriver en ' + p.par + ' blocs.';
+    return 'Indice\u00a0: ' + boucles.map(function (it) { return 'une boucle ×' + it.n + ' avec ' + it.corps.length + ' bloc' + (it.corps.length > 1 ? 's' : '') + ' dedans'; }).join(', puis ') + '.';
   }
+  /* « répéter » n'est cité que dans les tableaux où ce bloc existe */
+  function motPlein() { return etat.plan.cmd.indexOf('R') < 0 ? MOTS.comble : MOTS.plein; }
   function secouer(el) { el.classList.remove('secoue'); void el.offsetWidth; el.classList.add('secoue'); }
 
   function ajouter(c) {
     if (etat.enMarche) return;
     var prog = etat.prog, nouveau;
-    if (TT.compter(prog) >= etat.plan.max) { SON.plein(); secouer(piste); if (etat.age === 7) dire(MOTS.plein, true); return; }
+    if (TT.compter(prog) >= etat.plan.max) { SON.plein(); secouer(piste); if (etat.age === 7) dire(motPlein(), true); return; }
     etat.coince = null;
     if (c === 'R') { prog.push({ n: 2, corps: [] }); etat.cible = prog.length - 1; nouveau = 'b' + etat.cible; }
     else if (etat.cible !== null && prog[etat.cible]) { prog[etat.cible].corps.push(c); nouveau = etat.cible + '.' + (prog[etat.cible].corps.length - 1); }
@@ -396,7 +400,7 @@
     if (res.issue === 'gagne') { await pause(500); if (jeton === etat.jeton) gagner(); return; }
 
     /* ça coince : on montre où, on laisse regarder, puis le traîneau revient au départ. Rien n'est perdu. */
-    SON.oups(); dire(MOTS[res.issue], true); etat.echecs += 1;
+    SON.oups(); dire(res.issue === 'reste' && TT.compter(etat.prog) >= p.max ? MOTS.manque + motPlein() : MOTS[res.issue], true); etat.echecs += 1;
     if (erreur) {
       etat.coince = erreur.chemin;
       var b = $('[data-chemin="' + erreur.chemin.join('.') + '"]', piste); if (b) { b.classList.remove('actif'); b.classList.add('coince'); }
@@ -441,10 +445,10 @@
     $('#etoiles').innerHTML = h; $('#etoiles').setAttribute('aria-label', etoiles + ' étoile' + (etoiles > 1 ? 's' : '') + ' sur 3');
     var tout = faits(age) === TT.NIVEAUX[age].length;
     $('#bravo-titre').textContent = dernier ? 'Tournée finie\u00a0!' : 'Bravo\u00a0!';
-    $('#bravo-mot').textContent = dernier ? (tout ? 'Toutes les maisons du village ont leur cadeau. Une boule surprise t\'attend sur la guirlande !' : 'Le dernier tableau est réussi. Il reste des boules à allumer sur la guirlande.')
-      : etoiles < 3 ? 'Réussi en ' + blocs + ' blocs. Avec ' + p.par + ' blocs ou moins, tu gagnes 3 étoiles !'
-      : surprise ? garde.bonus[age] + (garde.bonus[age] > 1 ? ' tournées surprises réussies !' : ' tournée surprise réussie !')
-      : p.maisons.length > 1 ? p.maisons.length + ' maisons livrées !' : 'La maison a son cadeau !';
+    $('#bravo-mot').textContent = dernier ? (tout ? 'Toutes les maisons du village ont leur cadeau. Une boule surprise t\'attend sur la guirlande\u00a0!' : 'Le dernier tableau est réussi. Il reste des boules à allumer sur la guirlande.')
+      : etoiles < 3 ? 'Réussi en ' + blocs + ' blocs. Avec ' + p.par + ' blocs ou moins, tu gagnes 3 étoiles\u00a0!'
+      : surprise ? garde.bonus[age] + (garde.bonus[age] > 1 ? ' tournées surprises réussies\u00a0!' : ' tournée surprise réussie\u00a0!')
+      : p.maisons.length > 1 ? p.maisons.length + ' maisons livrées\u00a0!' : 'La maison a son cadeau\u00a0!';
     var lien = $('#bravo-paquet'); lien.hidden = !adresse; if (adresse) lien.href = adresse;
     $('#bravo-suivant').hidden = dernier;
     $('#bravo-suivant').setAttribute('aria-label', surprise ? 'Une autre tournée surprise' : 'Tableau suivant');
@@ -483,7 +487,7 @@
   var avant = 0;
   function boucleNeige(t) {
     var dt = Math.min(0.05, (t - avant) / 1000); avant = t;
-    peindreNeige(dt, t);
+    if ($('#bravo').hidden) peindreNeige(dt, t);   // sous le voile du bravo la neige ne se voit pas : on ne la repeint pas
     imageNeige = calme() || document.hidden ? 0 : requestAnimationFrame(boucleNeige);
   }
   function relancerNeige() {

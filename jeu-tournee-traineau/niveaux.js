@@ -32,13 +32,13 @@
       { g: ['>M.@', '.#.M', '....'], cmd: 'AGDC', max: 10, sol: 'ACADAGAC',
         mot: 'Deux maisons, deux cadeaux.' },
       { g: ['#.#..#', '>....M', '.@..#.'], cmd: 'AGDCR', max: 4, sol: '5(A)C',
-        mot: 'C\'est loin, et tu n\'as que 4 blocs. Essaie « répéter » !' },
+        mot: 'C\'est loin, et tu n\'as que 4 blocs. Essaie «\u00a0répéter\u00a0»\u00a0!' },
       { g: ['..#...', '>MMMM.', '@...#.'], cmd: 'AGDCR', max: 4, sol: '4(AC)',
-        mot: 'Avancer, déposer, avancer, déposer… Qu\'est-ce qui se répète ?' },
+        mot: 'Avancer, déposer, avancer, déposer… Qu\'est-ce qui se répète\u00a0?' },
       { g: ['>...', '##@.', '###M'], cmd: 'AGDCR', max: 6, sol: '3(A)D2(A)C',
         mot: 'Une boucle, puis on tourne.' },
       { g: ['.##M', '.@..', '...#', '>.#.'], cmd: 'AGDCR', max: 7, sol: '3(AGAD)C',
-        mot: 'Un escalier : la même marche, trois fois.' },
+        mot: 'Un escalier\u00a0: la même marche, trois fois.' },
       { g: ['>.M', '.@.', 'M.M'], cmd: 'AGDCR', max: 6, sol: '3(AACD)',
         mot: 'Fais le tour du bonhomme de neige.' },
       { g: ['>...#M', '....#.', '......'], cmd: 'AGDCR', max: 9, sol: '3(A)D3(AAG)C',
@@ -46,7 +46,7 @@
       { g: ['>.M.M', '##@#.', 'M.M..'], cmd: 'AGDCR', max: 13, par: 12, sol: '2(AAC)DAAD2(AAC)',
         mot: 'Un aller, un demi-tour, un retour.' },
       { g: ['>M..##', '..M..@', '#..M..', '##..MM', '###...'], cmd: 'AGDCR', max: 11, sol: '3(ACDAG)2(AC)',
-        mot: 'La grande tournée ! Cherche ce qui se répète.' }
+        mot: 'La grande tournée\u00a0! Cherche ce qui se répète.' }
     ]
   };
 
@@ -174,7 +174,7 @@
       var niv = { g: g, cmd: age === 4 ? 'AGDC' : 'AGDCR', sol: '' }, sol = chemin(lire(niv));
       if (!sol || sol.length < (age === 4 ? 6 : 8) || sol.length > (age === 4 ? 11 : 14)) continue;
       niv.sol = sol;
-      if (age === 7) niv.mot = 'Tournée surprise ! Trouve ton chemin.';
+      if (age === 7) niv.mot = 'Tournée surprise\u00a0! Trouve ton chemin.';
       return niv;
     }
     return NIVEAUX[age][NIVEAUX[age].length - 1];

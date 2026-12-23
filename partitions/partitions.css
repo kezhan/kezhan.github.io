@@ -179,7 +179,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
 .noel button { border: 0; cursor: pointer; font-weight: 800; }
 .noel .encore { min-height: 76px; margin-top: 8px; padding: 0 34px; border-radius: 24px; background: #d42a5f; color: #fff; font-size: 28px; box-shadow: 0 5px 0 rgba(0, 0, 0, .3); }
 .noel .reecouter { display: block; min-height: 56px; margin: 14px auto 0; padding: 0 26px; border: 0; border-radius: 20px; background: var(--vert); color: #fff; font-size: 22px; font-weight: 800; cursor: pointer; }
-.noel .paquet { margin-top: 6px; padding: 0 18px; font-size: 19px; white-space: nowrap; }
+.noel .paquet { margin-top: 6px; padding: 4px 18px; font-size: 19px; line-height: 1.15; }
 .noel .fermer { position: absolute; top: 12px; right: 12px; width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, .2); color: #fff; font-size: 22px; }
 .noel.gagnee .luit { animation: scintille .7s infinite alternate; }
 .noel.gagnee .luit:nth-of-type(2n) { animation-delay: .35s; }
@@ -212,6 +212,22 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
   .feuille { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   .feuille .page { flex: 1; min-height: 0; }
   .feuille svg { height: 100%; }
+}
+/* un écran couché étroit : le mot dit (« J’entends fa, essaie encore. ») passe sous l'aiguille et la série, sans pousser ⏭ hors de la feuille */
+@media (orientation: landscape) and (min-width: 820px) and (max-width: 960px) {
+  .en-jeu .guide.partie { grid-template: "note battue jauge serie passer" auto "note battue mot mot passer" 20px / auto auto minmax(0, 1fr) 76px auto; gap: 0 10px; }
+  .en-jeu .partie .battue { width: 78px; }
+}
+/* un écran couché très bas (un téléphone) : la fin tient dans la feuille */
+@media (orientation: landscape) and (max-height: 480px) {
+  .bravo.noel { gap: 12px; padding: 8px 16px; }
+  .bravo.noel p { margin: 4px 0; font-size: 17px; line-height: 1.25; }
+  .noel .etoiles, .bravo.noel .etoiles { font-size: 44px; line-height: 1; }
+  .noel .etoiles i:nth-child(2) { transform: translateY(-8px); }
+  .noel .mots > b { font-size: 36px; }
+  .noel .encore { min-height: 52px; margin-top: 4px; padding: 0 24px; font-size: 22px; }
+  .noel .reecouter { min-height: 44px; margin-top: 8px; font-size: 18px; }
+  .noel .paquet { min-height: 44px; margin-top: 2px; font-size: 17px; }
 }
 /* une petite tablette : les mêmes commandes, plus serrées */
 @media (orientation: landscape) and (min-width: 820px) and (max-height: 640px) {

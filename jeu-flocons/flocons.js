@@ -24,7 +24,7 @@ try {
   const lu = JSON.parse(localStorage.getItem(CLE) || '{}');
   if (typeof lu.son === 'boolean') memo.son = lu.son;
   for (const a of [4, 7]) if (lu.fait && Array.isArray(lu.fait[a])) memo.fait[a] = lu.fait[a].filter(i => Number.isInteger(i) && i >= 0 && i < 10);
-  if (Array.isArray(lu.flocons)) memo.flocons = lu.flocons.filter(f => f && [1, 2, 4, 6].includes(f.n) && Array.isArray(f.cuts)).slice(-24);
+  if (Array.isArray(lu.flocons)) memo.flocons = lu.flocons.filter(f => f && [1, 2, 4, 6].includes(f.n) && Array.isArray(f.cuts) && f.cuts.every(d => d && (Array.isArray(d.p) || ['rond', 'losange', 'carre', 'tri', 'etoile', 'coeur', 'goutte', 'lune'].includes(d.k)))).slice(-24);
 } catch (e) { /* mémoire illisible : on repart de zéro */ }
 const noter = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* mode privé : le jeu marche sans */ } };
 
@@ -131,7 +131,7 @@ function composerEcart(diff, n, px) {
 
 /* ---------- Vues et dépliage ---------- */
 function ajuster(cv) {
-  const r = cv.getBoundingClientRect(), w = Math.max(1, Math.round(r.width * DPR)), h = Math.max(1, Math.round(r.height * DPR));
+  const r = { width: cv.clientWidth, height: cv.clientHeight }, w = Math.max(1, Math.round(r.width * DPR)), h = Math.max(1, Math.round(r.height * DPR));   // la taille de mise en page, pas celle d'une animation CSS en cours
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
   return [c, r.width, r.height];
@@ -224,9 +224,10 @@ function semer() {
   neige.gros = Array.from({ length: nb }, (_, i) => ({ img: neige.images[i % neige.images.length], x: Math.random(), y: Math.random(), t: hasard(26, 62), v: hasard(.012, .03), rot: hasard(0, TAU), vr: hasard(-.4, .4), ph: hasard(0, TAU) }));
   neige.fixe = false;
 }
+const cielFait = new Map();     // un flocon déjà composé pour le ciel n'est pas recomposé à chaque réussite
 function majCiel() {
   const specs = [...memo.fait[7].map(i => cibleDefi(i)), ...memo.fait[4].map(i => cibleMiroir(i)), ...memo.flocons];
-  neige.images = specs.slice(-26).map(s => composer(s, 96, false)); semer();
+  neige.images = specs.slice(-26).map(s => { const c = JSON.stringify(s); if (!cielFait.has(c)) cielFait.set(c, composer(s, 96, false)); return cielFait.get(c); }); semer();
 }
 function tomber(dt, t) {
   if (calme && neige.fixe) return;
@@ -346,7 +347,7 @@ const paquet = a => { try { return window.Paquet && memo.fait[a].length === 10 ?
 const melange = l => { const m = [...l]; for (let i = m.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; } return m; };
 
 /* ---------- Écrans ---------- */
-let age = 7, courant = null;
+let age = 7, courant = null, change = 0;
 const centreBarre = $('#barre-centre');
 function points(i, liste) { return '<span class="points" aria-hidden="true">' + Array.from({ length: 10 }, (_, j) => `<i class="${j === i ? 'ici' : liste.includes(j) ? 'fait' : ''}"></i>`).join('') + '</span>'; }
 function aller(nom, arg) {
@@ -357,7 +358,10 @@ function aller(nom, arg) {
   centreBarre.innerHTML = '';
   for (const id of ['hub', 'atelier']) $('#ecran-' + id).classList.toggle('sans-texte', age === 4);
   courant.entrer && courant.entrer(arg);
+  change = performance.now();
 }
+// Un double toucher ne doit pas agir sur l'écran qui vient d'arriver : le second toucher est ignoré.
+addEventListener('click', e => { if (e.timeStamp - change < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
 $('#btn-retour').addEventListener('click', () => { son.clic(); aller(courant.nom === 'hub' ? 'accueil' : 'hub'); });
 function majSon() { $('#ico-son').setAttribute('href', memo.son ? '#i-son' : '#i-muet'); $('#btn-son').setAttribute('aria-pressed', memo.son); $('#btn-son').setAttribute('aria-label', memo.son ? 'Couper le son' : 'Remettre le son'); }
 $('#btn-son').addEventListener('click', () => { memo.son = !memo.son; noter(); majSon(); son.clic(); });
@@ -394,7 +398,7 @@ const Hub = {
     centreBarre.textContent = age + ' ans';
     const liste = memo.fait[age], prochain = Array.from({ length: 10 }, (_, i) => i).find(i => !liste.includes(i));
     $('#hub-ico-use').setAttribute('href', age === 4 ? '#i-miroir' : '#i-etoile');
-    $('#hub-titre').textContent = liste.length === 10 ? 'Tous les défis sont réussis !' : 'Les défis';
+    $('#hub-titre').textContent = liste.length === 10 ? 'Tous les défis sont réussis\u00a0!' : 'Les défis';
     const ol = $('#chemin'); ol.innerHTML = '';
     for (let i = 0; i < 10; i++) {
       const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; li.style.display = 'contents';
@@ -452,7 +456,7 @@ const Defi = {
   montrerChoix() {
     this.etat = 'choix'; this.diff = this.diffCompo = null; this.sale = true;
     $('#defi-choix').hidden = false; $('#defi-scene').hidden = true; $('#defi-encore').hidden = true; $('#defi-suivant').hidden = true;
-    $('#defi-question').textContent = 'Quel pliage donne ce flocon ?';
+    $('#defi-question').textContent = 'Quel pliage donne ce flocon\u00a0?';
     const msg = $('#defi-msg'); msg.className = ''; msg.textContent = this.essayes.size ? 'Choisis un autre pliage.' : '';
     document.querySelectorAll('#defi-choix .pliage').forEach(b => { b.disabled = this.essayes.has(+b.dataset.o); });
   },
@@ -469,13 +473,13 @@ const Defi = {
       this.etat = 'bravo'; son.bravo(); feter(...centre($('#defi-scene')));
       if (!memo.fait[7].includes(this.i)) { memo.fait[7].push(this.i); this.nouveau = true; noter(); majCiel(); }
       centreBarre.innerHTML = `<span>Défi ${this.i + 1}</span>` + points(this.i, memo.fait[7]);
-      $('#defi-question').textContent = 'Les deux flocons sont pareils !';
-      msg.className = 'bravo'; msg.textContent = 'Bravo !';
+      $('#defi-question').textContent = 'Les deux flocons sont pareils\u00a0!';
+      msg.className = 'bravo'; msg.textContent = 'Bravo\u00a0!';
       const b = $('#defi-suivant'); b.hidden = false; b.firstChild.textContent = this.i === 9 || (this.nouveau && memo.fait[7].length === 10) ? 'Terminer' : 'Défi suivant'; b.focus({ preventScroll: true });
     } else {
       this.etat = 'diff'; this.diff = e.cv; this.essayes.add(this.o); son.oups();
-      $('#defi-question').textContent = 'Presque ! Ce n\u2019est pas tout à fait le même.';
-      msg.className = ''; msg.textContent = 'Regarde ce qui clignote : c\u2019est là que les deux flocons sont différents.';
+      $('#defi-question').textContent = 'Presque\u00a0! Ce n\u2019est pas tout à fait le même.';
+      msg.className = ''; msg.textContent = 'Regarde ce qui clignote\u00a0: c\u2019est là que les deux flocons sont différents.';
       $('#defi-encore').hidden = false; $('#defi-encore').focus({ preventScroll: true });
     }
   },
@@ -633,16 +637,17 @@ const At = {
   dedans(p) { const m = this.masque || (this.masque = this.lireMasque()), x = Math.round((p[0] + PAD) * 2), y = Math.round((p[1] + R + PAD) * 2); return x >= 0 && y >= 0 && x < m.w && y < m.h && m.d[(y * m.w + x) * 4 + 3] > 127; },
   point(e) { const r = $('#atelier-scene').getBoundingClientRect(), v = this.vue, dx = (e.clientX - r.left - v.x) / v.s, dy = (e.clientY - r.top - v.y) / v.s, c = Math.cos(v.rot), s = Math.sin(v.rot); return [dx * c + dy * s, -dx * s + dy * c]; },
   couper(cut) {
-    const avant = this.aire(this.masque || (this.masque = this.lireMasque())), apres = this.aire(this.lireMasque([...this.cuts, cut]));
+    const avant = this.aire(this.masque || (this.masque = this.lireMasque())), reste = this.lireMasque([...this.cuts, cut]), apres = this.aire(reste);
     if (avant - apres < 6) return false;                                     // à côté du papier
-    if (apres < this.aire(this.lireMasque([])) * .08) { son.oups(); return false; }   // il ne resterait plus rien
+    if (!this.entier || this.entier.n !== this.n) this.entier = { n: this.n, aire: this.aire(this.lireMasque([])) };   // le papier sans découpe : calculé une fois par pliage
+    if (apres < this.entier.aire * .08) { son.oups(); return false; }   // il ne resterait plus rien
     if (!calme && this.plie) {                                               // la chute de papier
       const s = toile(this.plie.width, this.plie.height), c = s.getContext('2d'); s._k = this.k;
       c.setTransform(this.k, 0, 0, this.k, PAD * this.k, (R + PAD) * this.k); c.fillStyle = c.strokeStyle = '#fff'; c.lineJoin = c.lineCap = 'round'; remplirDecoupe(c, cut);
       c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.drawImage(this.plie, 0, 0);
       this.chutes.push({ s, t0: performance.now(), vr: hasard(-.5, .5), vx: hasard(-12, 12) });
     }
-    this.cuts.push(cut); this.dejaCoupe = true; this.refaire(); this.panneaux(); return true;
+    this.cuts.push(cut); this.dejaCoupe = true; this.refaire(); this.masque = reste; this.panneaux(); return true;   // le masque déjà lu sert à la découpe suivante
   },
   finTrait(pts) {
     let long = 0; for (let i = 1; i < pts.length; i++) long += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
@@ -651,7 +656,7 @@ const At = {
     const plat = q => q.flatMap(p => [arr(p[0]), arr(p[1])]), a = pts[0], b = pts[pts.length - 1];
     let cut = { p: plat(pts), w: 3.5 };
     if (!this.dedans(a) && !this.dedans(b)) {       // d'un bord à l'autre : le plus petit des deux morceaux tombe
-      const ce = this.n === 1 ? [45, 0] : pol(55, al(this.n) / 2), ang = p => Math.atan2(p[1] - ce[1], p[0] - ce[0]), base = this.lireMasque();
+      const ce = this.n === 1 ? [45, 0] : pol(55, al(this.n) / 2), ang = p => Math.atan2(p[1] - ce[1], p[0] - ce[0]), base = this.masque || (this.masque = this.lireMasque());
       let mieux = null;
       for (const sens of [1, -1]) {
         let d = ang(a) - ang(b); if (sens > 0) while (d < 0) d += TAU; else while (d > 0) d -= TAU;
@@ -729,16 +734,18 @@ const At = {
 {
   const cv = $('#atelier-scene');
   cv.addEventListener('pointerdown', e => {
-    if (At.etat !== 'plie' || !At.vue) return;
-    e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* pas grave */ }
+    if (At.etat !== 'plie' || !At.vue || e.timeStamp - change < 400 || At.trait || At.apercu) return;   // un seul doigt découpe : la paume ou un second doigt ne compte pas
+    At.doigt = e.pointerId; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* pas grave */ }
     const p = At.point(e); audio();
     if (At.outil === 'ciseaux') At.trait = [p]; else At.apercu = { k: At.outil, x: p[0], y: p[1], s: TAILLE[At.n], a: At.n === 1 ? 0 : Math.atan2(p[0], -p[1]) };
   });
   cv.addEventListener('pointermove', e => {
+    if (e.pointerId !== At.doigt) return;
     if (At.trait) { const p = At.point(e), q = At.trait[At.trait.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 1.6 && At.trait.length < 400) At.trait.push(p); }
     else if (At.apercu) { const p = At.point(e); At.apercu.x = p[0]; At.apercu.y = p[1]; At.apercu.a = At.n === 1 ? 0 : Math.atan2(p[0], -p[1]); }
   });
   const fin = e => {
+    if (e.pointerId !== At.doigt) return;
     if (At.trait) { const pts = At.trait; At.trait = null; if (e.type === 'pointerup') { let q = pts; while (q.length > 70) q = q.filter((_, i) => i % 2 === 0 || i === q.length - 1); At.finTrait(q); } }
     else if (At.apercu) { const d = At.apercu; At.apercu = null; if (e.type === 'pointerup' && At.couper({ k: d.k, x: d.x, y: d.y, s: d.s, a: d.a })) son.pop(); }
     At.sale = true;
@@ -778,7 +785,7 @@ const ecrans = { accueil: Accueil, hub: Hub, defi: Defi, miroir: Miroir, atelier
 
 /* ---------- Mise en route ---------- */
 { // les étoiles du ciel
-  let s = ''; for (let i = 0; i < 70; i++) s += `<circle cx="${(hasard(0, 1200)).toFixed(0)}" cy="${(hasard(0, 470)).toFixed(0)}" r="${hasard(.6, 1.9).toFixed(1)}" style="animation-delay:-${hasard(0, 3.2).toFixed(2)}s" opacity="${hasard(.4, 1).toFixed(2)}"/>`;
+  let s = ''; for (let i = 0; i < 70; i++) s += `<circle cx="${(hasard(0, 1200)).toFixed(0)}" cy="${(hasard(0, 470)).toFixed(0)}" r="${hasard(.6, 1.9).toFixed(1)}" style="animation-delay:-${hasard(0, 3.2).toFixed(1)}s" opacity="${hasard(.4, 1).toFixed(2)}"/>`;
   $('#etoiles').innerHTML = s;
 }
 let dernier = 0, attente = 0;
