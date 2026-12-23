@@ -10,7 +10,12 @@
 
   // ---------- mémoire ----------
   var CLE = 'jardin-enigmes', memo = { son: true, 4: { faits: [] }, 7: { faits: [] } };
-  try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && lu[4] && lu[7] && Array.isArray(lu[4].faits) && Array.isArray(lu[7].faits)) memo = lu; } catch (e) { /* pas de mémoire : on joue quand même */ }
+  // On ne garde d'une sauvegarde que ce qui a un sens : des numéros de parterres qui existent, chacun une fois.
+  function propre(l, nb) { var vus = {}, r = []; if (!Array.isArray(l)) return r; l.forEach(function (x) { if (typeof x === 'number' && x % 1 === 0 && x >= 0 && x < nb && !vus[x]) { vus[x] = 1; r.push(x); } }); return r; }
+  try {
+    var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
+    if (lu && typeof lu === 'object') { memo.son = lu.son !== false; [4, 7].forEach(function (a) { memo[a].faits = propre(lu[a] && lu[a].faits, N[a].length); }); }
+  } catch (e) { /* pas de mémoire, ou mémoire abîmée : on joue quand même */ }
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* tant pis */ } }
 
   // Les allées : chaque allée terminée donne un paquet de cartes (une seule fois).
@@ -38,6 +43,7 @@
     }
     return {
       reveil: audio,
+      dors: function () { if (ac && ac.state === 'running') { try { ac.suspend(); } catch (e) { /* rien */ } } },
       clic: function () { note(660, 0.06, { type: 'triangle', vol: 0.07 }); },
       prend: function () { note(520, 0.08, { vers: 700, vol: 0.08 }); },
       pose: function () { note(392, 0.1, { type: 'triangle', vol: 0.13 }); note(784, 0.16, { quand: 0.06, vol: 0.09 }); },
@@ -69,6 +75,9 @@
   }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
 
+  // ---------- typographie française : espaces insécables avant ? ! ; : et dans les guillemets ----------
+  function typo(s) { return String(s).replace(/ ([?!;])/g, '\u202F$1').replace(/ :/g, '\u00A0:').replace(/« /g, '«\u00A0').replace(/ »/g, '\u00A0»'); }
+
   // ---------- minuteries (annulées quand on quitte un casse-tête) ----------
   var minuteries = [];
   function apres(ms, f) { var id = setTimeout(function () { minuteries.splice(minuteries.indexOf(id), 1); f(); }, reduit ? Math.min(ms, 250) : ms); minuteries.push(id); return id; }
@@ -87,7 +96,15 @@
   }
 
   // ---------- les écrans ----------
+  // Juste après un changement d'écran ou l'arrivée d'une énigme, les touchers sont ignorés un instant : un double toucher
+  // sur « Suivant » ou sur une réponse ne doit pas répondre au hasard à ce qui vient d'apparaître sous le doigt.
+  var gel = 0, GEL = 380;
+  var gelMax = 0;
+  function geler() { gel = Date.now() + GEL; gelMax = Date.now() + 1500; }
+  // un enfant qui tambourine au même endroit : tant que les touchers s'enchaînent, on continue de les ignorer (1,5 s au plus)
+  document.addEventListener('click', function (ev) { var t = Date.now(); if (t < gel) { ev.stopPropagation(); ev.preventDefault(); gel = Math.min(Math.max(gel, t + 300), gelMax); } }, true);
   function montrer(ecran) {
+    geler();
     document.body.dataset.ecran = ecran;
     ['accueil', 'carte', 'jeu', 'bravo', 'final'].forEach(function (id) { $(id).hidden = id !== ecran && !(id === 'jeu' && ecran === 'bravo'); });
     $('maison').hidden = ecran === 'accueil' || ecran === 'carte';
@@ -95,12 +112,15 @@
     $('nomNiv').hidden = !enJeu; $('redire').hidden = !enJeu || !window.speechSynthesis;
     $('manches').hidden = !enJeu || (liste()[etat.niv].manches || 1) < 2;
   }
-  function quitter() { annuler(); taire(); if (etat.mod && etat.mod.detruire) etat.mod.detruire(); etat.mod = null; pose.config = null; $('zone').innerHTML = ''; $('pieces').innerHTML = ''; $('outil').innerHTML = ''; }
+  function quitter() {
+    annuler(); taire(); lacher(); if (etat.mod && etat.mod.detruire) etat.mod.detruire(); etat.mod = null; pose.config = null; pose.choisi = null; surligne = [];
+    $('zone').innerHTML = ''; $('pieces').innerHTML = ''; $('outil').innerHTML = ''; $('jeu').style.paddingBottom = '';
+  }
 
-  function accueil() { quitter(); etat.age = null; delete document.body.dataset.age; montrer('accueil'); }
+  function accueil() { clearTimeout(guet); quitter(); etat.age = null; delete document.body.dataset.age; montrer('accueil'); }
   function fleurDe(i) { return ['marguerite', 'tulipe', 'tournesol', 'violette'][i % 4]; }
   function carte() {
-    quitter(); montrer('carte');
+    clearTimeout(guet); quitter(); montrer('carte');
     var boite = $('allees'), k = 0, f = faits(), prochain = -1;
     boite.innerHTML = '';
     liste().forEach(function (n, i) { if (prochain < 0 && f.indexOf(i) < 0) prochain = i; });
@@ -119,17 +139,23 @@
       rang.appendChild(cadeau); boite.appendChild(rang);
     });
     var reste = liste().length - f.length;
-    $('carteTexte').textContent = etat.age === '4' ? '' : reste ? 'Encore ' + reste + ' parterre' + (reste > 1 ? 's' : '') + ' à faire fleurir. Un paquet de cartes t’attend au bout de chaque allée.' : 'Tout est fleuri ! Tu peux rejouer : les énigmes changent à chaque fois.';
+    $('carteTexte').textContent = etat.age === '4' ? '' : typo(reste ? 'Encore ' + reste + ' parterre' + (reste > 1 ? 's' : '') + ' à faire fleurir. Un paquet de cartes t’attend au bout de chaque allée.' : 'Tout est fleuri ! Tu peux rejouer : les énigmes changent à chaque fois.');
     if (etat.age === '4') parler(reste ? 'Touche le parterre qui bouge !' : 'Tout le jardin a fleuri ! Tu peux rejouer.');
   }
 
   // ---------- la bulle de Lili ----------
   function bulle(texte, mode, muet) {
     var c = $('consigne'), b = $('bulle');
-    etat.texte = texte; c.textContent = texte; b.dataset.mode = mode || '';
+    etat.texte = texte; c.textContent = typo(texte); b.dataset.mode = mode || ''; b.scrollTop = 0; c.scrollTop = 0;
     b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
     if (etat.age === '4' && !muet) parler(texte);
-    if (window.requestAnimationFrame) requestAnimationFrame(ajuster);   // la bulle a pu changer de hauteur
+    ajuster(); if (window.requestAnimationFrame) requestAnimationFrame(ajuster);   // la bulle a pu changer de hauteur
+  }
+  // Un texte long : on réduit un peu les lettres plutôt que de faire défiler la bulle (jamais en dessous de 12,5 px).
+  function tasser() {
+    var c = $('consigne'), b = $('bulle'), t, n = 0; c.style.fontSize = '';
+    t = parseFloat(getComputedStyle(c).fontSize) || 16;
+    while (n++ < 12 && t > 12.5 && (c.scrollHeight > c.clientHeight + 1 || b.scrollHeight > b.clientHeight + 1)) { t = Math.max(12.5, t - 0.5); c.style.fontSize = t + 'px'; }
   }
   var surligne = [];
   function montre(els, cls) { (els.length === undefined ? [els] : Array.prototype.slice.call(els)).forEach(function (e) { if (!e) return; e.classList.add(cls || 'montre'); surligne.push([e, cls || 'montre']); }); }
@@ -156,7 +182,7 @@
     }
   });
   $('jeu').addEventListener('pointerdown', function (ev) {
-    var c = pose.config; if (!c || c.direct || etat.fini || ev.button > 0) return;
+    var c = pose.config; if (!c || c.direct || etat.fini || ev.button > 0 || pose.glisse || ev.isPrimary === false) return;   // un seul doigt fait glisser
     var piece = ev.target.closest('.piece'); if (!piece || piece.disabled) return;
     pose.glisse = { piece: piece, x: ev.clientX, y: ev.clientY, id: ev.pointerId, fantome: null };
   });
@@ -181,11 +207,23 @@
     if (cible && ev.type !== 'pointercancel') { choisir(null); poser(g.piece, cible); }
   }
   window.addEventListener('pointerup', finGlisse); window.addEventListener('pointercancel', finGlisse);
+  // on lâche tout (changement d'écran, fenêtre qui perd la main) : pas de pièce fantôme oubliée à l'écran
+  function lacher() {
+    var g = pose.glisse; pose.glisse = null; if (g && g.fantome) { g.fantome.remove(); g.piece.classList.remove('partie'); }
+    Array.prototype.forEach.call(document.querySelectorAll('.fantome'), function (e) { e.remove(); });
+  }
+  window.addEventListener('blur', lacher);
+  // Pendant qu'on fait glisser une pièce (ou le doigt dans le labyrinthe), la page ne doit pas partir avec le doigt. On le dit
+  // ici plutôt qu'avec « touch-action: none » : avec lui, Chrome ignore le toucher qui suit un glisser lâché en plein élan.
+  document.addEventListener('touchmove', function (ev) {
+    if ((pose.glisse || (ev.target.closest && ev.target.closest('.labyrinthe'))) && ev.cancelable) ev.preventDefault();
+  }, { passive: false });
 
   // ---------- la mise à l'échelle : chaque casse-tête dit combien de « cases » il lui faut ----------
   var mesure = null;
   function ajuster() {
-    var z = $('zone'); if (!mesure || z.hidden) return;
+    var z = $('zone'); if (!mesure || $('jeu').hidden) return;
+    if (document.body.dataset.ecran === 'jeu') tasser();
     var W = z.clientWidth, H = z.clientHeight, m = typeof mesure === 'function' ? mesure(W, H) : mesure;
     var serre = window.innerHeight <= 520 || window.innerWidth <= 640;
     // m.cadre : le casse-tête est dans un cadre de bois, dont l'épaisseur dépend de la taille de l'écran (voir style.css)
@@ -193,6 +231,7 @@
     if (m.cadre) { mx = (serre ? 30 : 48) + (m.cols - 1) * (serre ? 4 : 6) + (m.regions ? (serre ? 9 : 14) : 0); my = (serre ? 30 : 48) + (m.rows - 1) * (serre ? 4 : 6) + (m.regions ? (serre ? 9 : 14) : 0); }
     var c = Math.floor(Math.min((W - mx) / m.cols, (H - my) / m.rows, m.max || 110));
     z.style.setProperty('--c', Math.max(c, 20) + 'px');
+    if (document.body.dataset.ecran !== 'jeu') return;   // sous le carton de bravo, il n'y a plus de pièces à ranger
     // les pièces : sur une ligne si elles y tiennent à 44 px au moins, sinon sur deux ou trois
     var pl = $('pieces'), nbp = m.pieces || pl.children.length || 1, st = getComputedStyle(pl), gap = parseFloat(st.columnGap) || 8;
     var utile = pl.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), pmax = window.innerHeight <= 520 ? 58 : m.pmax || 84, p = 44, lignes, k;
@@ -200,14 +239,21 @@
     pl.style.setProperty('--p', Math.max(44, Math.min(pmax, p)) + 'px');
     if (etat.mod && etat.mod.ajuste) etat.mod.ajuste(W, H);
   }
-  window.addEventListener('resize', ajuster);
+  // Le carton de bravo : en bas de l'écran, et le casse-tête terminé remonte au-dessus de lui (téléphone couché : le carton
+  // est dans la colonne de droite, voir style.css).
+  function placerBravo() {
+    var j = $('jeu'), c = $('bravo'); j.style.paddingBottom = '';
+    if (document.body.dataset.ecran === 'bravo' && !(window.innerHeight <= 520 && window.innerWidth > window.innerHeight)) j.style.paddingBottom = Math.max(0, window.innerHeight - c.offsetTop + 44) + 'px';
+    ajuster();
+  }
+  window.addEventListener('resize', placerBravo);
 
   // ---------- le déroulement d'un parterre ----------
   // Combien d'erreurs avant de replanter : assez pour apprendre de l'explication, trop peu pour réussir en tapant au hasard.
   function budget(niv) { var b = niv.type === 'grille' ? (etat.age === '4' && niv.trous <= 5 ? 1 : 2) : niv.type === 'tableau' ? 1 : 0; return Math.max(0, b - etat.replants); }
   var VERROU = 1300;   // après une erreur, le temps d'écouter Lili : les touches au hasard ne servent à rien
   var ctx = {
-    L: L, D: D, el: el, son: son, apres: apres, montre: montre, calme: calme, reduit: reduit, parler: parler,
+    L: L, D: D, el: el, son: son, typo: typo, apres: apres, montre: montre, calme: calme, reduit: reduit, parler: parler,
     zone: $('zone'), pieces: $('pieces'), outil: $('outil'),
     bulle: bulle,
     note: function (texte) { bulle(texte, 'aide'); },
@@ -226,7 +272,7 @@
         // dans un parterre à plusieurs manches, une manche ratée en redonne une à faire : il faut vraiment avoir compris
         var recule = (niv.manches || 1) > 1 && etat.manche > 0; if (recule) { etat.manche--; majManches(); }
         bulle(texte + (recule ? ' On en refait une de plus, pour être sûr.' : niv.type !== 'grille' && niv.type !== 'tableau' ? '' : etat.age === '4' ? ' On en plante un nouveau ?' : ' Ce parterre est tout emmêlé : on en plante un nouveau.'), 'aide');
-        var b = $('ok'); b.hidden = false; b.innerHTML = etat.age === '4' ? '<span class="pic">➜</span>' : 'Un nouveau <span class="pic">➜</span>';
+        var b = $('ok'); b.hidden = false; document.body.classList.add('attente'); ajuster(); b.innerHTML = etat.age === '4' ? '<span class="pic">➜</span>' : 'Un nouveau <span class="pic">➜</span>';
         b.setAttribute('aria-label', 'Planter un nouveau casse-tête'); return true;
       }
       bulle(texte, 'aide'); return false;
@@ -237,7 +283,7 @@
       etat.manche++; majManches();
       if (etat.manche < total) {
         son.manche(); petales(10);
-        bulle(etat.manche === total - 1 ? 'Bien vu ! Encore une, la plus corsée.' : 'Bien vu ! Encore une.', 'bravo');
+        bulle(etat.age === '4' ? 'Bien vu ! Encore un.' : etat.manche === total - 1 && niv.reglages ? 'Bien vu ! Encore une, la plus corsée.' : 'Bien vu ! Encore une.', 'bravo');
         apres(1500, function () { nouvelleManche(false); });
       } else victoire();
     }
@@ -258,7 +304,7 @@
   function nouvelleManche(avecAide) {
     quitter();
     var niv = liste()[etat.niv];
-    etat.erreurs = 0; etat.fini = false; etat.verrou = 0; $('ok').hidden = true; mesure = null;
+    etat.erreurs = 0; etat.fini = false; etat.verrou = Date.now() + GEL; $('ok').hidden = true; document.body.classList.remove('attente'); mesure = null; geler();
     document.body.dataset.type = niv.type;
     majManches();
     var reglage = niv.reglages ? niv.reglages[etat.manche % niv.reglages.length] : niv;
@@ -266,12 +312,35 @@
     $('indice').hidden = false;
     bulle(etat.mod.consigne, '');
     ajuster();
-    if (avecAide) apres(1600, function () { if (!etat.fini && etat.mod) { etat.mod.indice(); } });
+    // après un casse-tête raté, Lili montre par où commencer… sauf si l'enfant s'y est déjà mis
+    if (avecAide) {
+      var parti = false, note = function () { parti = true; };
+      $('jeu').addEventListener('pointerdown', note, true);
+      apres(1600, function () { $('jeu').removeEventListener('pointerdown', note, true); if (!parti && !etat.fini && etat.mod) etat.mod.indice(); });
+    }
+    veille();
   }
+  // À 4 ans, si rien ne se passe pendant un moment, le bouton d'aide fait signe (utile surtout quand il n'y a pas de voix).
+  var guet = 0;
+  function veille() { clearTimeout(guet); $('indice').classList.remove('signe'); if (etat.age !== '4') return; guet = setTimeout(function () { if (document.body.dataset.ecran === 'jeu' && !etat.fini) $('indice').classList.add('signe'); }, 14000); }
+  $('jeu').addEventListener('pointerdown', function () { if (etat.mod) veille(); }, true);
   $('ok').addEventListener('click', function () { if (Date.now() < etat.verrou) return; son.clic(); etat.replants++; nouvelleManche(true); });
   $('indice').addEventListener('click', function () { if (etat.fini || !etat.mod) return; son.reveil(); son.clic(); calme(); etat.mod.indice(); });
   $('redire').addEventListener('click', function () { son.reveil(); parler(etat.texte); });
 
+  // Ce que chaque sorte d'énigme apprend : dit par Lili (4 ans) ou écrit sur le carton (7 ans) quand le parterre fleurit.
+  var RETENIR = {
+    grille: ['Quand il ne manque qu’un seul ami dans une ligne, tu sais lequel c’est.', 'À retenir : commence par les lignes, les colonnes ou les enclos presque pleins.'],
+    tableau: ['Une case se lit avec sa ligne et avec sa colonne.', 'À retenir : une case se lit avec sa ligne et sa colonne.'],
+    laby: ['Avant de partir, on suit le chemin avec les yeux.', 'À retenir : avant d’avancer, cherche ce qui barre la route. D’abord la clé, ensuite le portillon.'],
+    maisons: ['Un indice dit où l’animal habite, ou bien où il n’habite pas.', ''],
+    deduction: ['', 'À retenir : chaque indice barre des cases. Quand il n’en reste qu’une sur une ligne, c’est la bonne.'],
+    formes: ['', 'À retenir : dans une suite, regarde une seule chose à la fois et cherche ce qui se répète.'],
+    nombres: ['', 'À retenir : pour trouver la règle d’une suite, calcule le saut d’un nombre au suivant.'],
+    matrice: ['', 'À retenir : regarde une seule chose à la fois : la forme, puis la couleur, puis le nombre.'],
+    pesees: ['', 'À retenir : si la poire pèse plus que la pomme, et la pomme plus que le citron, alors la poire pèse plus que le citron.'],
+    balance: ['', 'À retenir : une pesée a trois réponses (gauche, droite, équilibre). Avec trois tas égaux, chaque réponse désigne un tas.']
+  };
   function victoire() {
     var i = etat.niv, f = faits(), premiere = f.indexOf(i) < 0, age = etat.age;
     if (premiere) { f.push(i); garder(); }
@@ -285,11 +354,13 @@
     apres(1100, function () {
       montrer('bravo');
       var p = $('paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
-      $('bravoTitre').textContent = ['Bravo !', 'Super !', 'Bien joué !', 'Magnifique !'][Math.floor(Math.random() * 4)];
+      $('bravoTitre').textContent = typo(['Bravo !', 'Super !', 'Bien joué !', 'Magnifique !'][Math.floor(Math.random() * 4)]);
       var texte = complete && premiere ? 'Toute l’allée est fleurie !' : 'Le parterre « ' + liste()[i].nom + ' » a fleuri.';
-      $('bravoTexte').textContent = age === '4' ? '' : texte;
+      var lecon = (RETENIR[liste()[i].type] || ['', ''])[age === '4' ? 0 : 1];
+      $('bravoTexte').textContent = age === '4' ? '' : typo(texte + (lecon ? ' ' + lecon : ''));
       $('suivant').hidden = false; $('suivant').dataset.vers = tout && premiere ? 'final' : i + 1 < liste().length ? 'suite' : 'carte';
-      if (age === '4') parler((complete && premiere ? 'Bravo ! Toute l’allée est fleurie.' : 'Bravo ! Le parterre a fleuri.') + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
+      placerBravo();
+      if (age === '4') parler((complete && premiere ? 'Bravo ! Toute l’allée est fleurie.' : 'Bravo ! Le parterre a fleuri.') + (lecon ? ' ' + lecon : '') + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
     });
   }
   function finale() {
@@ -297,8 +368,8 @@
     var age = etat.age, b = $('bouquet'); b.innerHTML = '';
     ['tulipe', 'marguerite', 'tournesol', 'violette', 'tulipe'].forEach(function (f, i) { var s = el('span', '', D.fleur(f)); s.style.setProperty('--i', i); b.appendChild(s); });
     var lili = el('span', 'reine', D.lili()); b.appendChild(lili);
-    $('finalTexte').textContent = age === '4' ? 'Tu as fait fleurir tous les parterres de Lili. Reviens jouer : les énigmes changent à chaque fois !'
-      : 'Grilles, enquêtes, clés, suites et balances : aucune énigme ne t’a résisté. Reviens quand tu veux, elles changent à chaque partie !';
+    $('finalTexte').textContent = typo(age === '4' ? 'Tu as fait fleurir tous les parterres de Lili. Reviens jouer : les énigmes changent à chaque fois !'
+      : 'Grilles, enquêtes, clés, suites et balances : aucune énigme ne t’a résisté. Reviens quand tu veux, elles changent à chaque partie !');
     son.fanfare(); petales(60); apres(1400, function () { petales(40); });
     parler('Bravo ! Tout le jardin a fleuri !');
   }
@@ -320,6 +391,9 @@
   function majSon() { var b = $('son'); b.setAttribute('aria-pressed', String(!memo.son)); b.setAttribute('aria-label', memo.son ? 'Couper le son' : 'Remettre le son'); }
   $('son').addEventListener('click', function () { memo.son = !memo.son; garder(); majSon(); if (!memo.son) taire(); else son.clic(); });
   window.addEventListener('pagehide', taire);
+  // onglet caché ou tablette en veille : plus de voix, plus de son, et toutes les animations s'arrêtent (voir body.cache dans style.css)
+  function veilleOnglet() { var cache = document.visibilityState === 'hidden'; document.body.classList.toggle('cache', cache); if (cache) { taire(); son.dors(); lacher(); } }
+  document.addEventListener('visibilitychange', veilleOnglet);
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
 
   // ---------- au départ ----------

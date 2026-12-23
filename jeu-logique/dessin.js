@@ -127,13 +127,15 @@
       return '<path d="M50 18c9 0 13 8 14 18 2 12 16 18 16 34 0 14-13 22-30 22s-30-8-30-22c0-16 14-22 16-34 1-10 5-18 14-18Z" fill="#b9d94a"/><path d="M64 36c2 12 16 18 16 34 0 13-11 21-26 22 18-8 22-32 10-56Z" fill="#8fb52f" opacity=".7"/>' +
         '<path d="M50 20c0-6 2-10 5-13" fill="none" stroke="#6b4423" stroke-width="4" stroke-linecap="round"/><ellipse cx="38" cy="62" rx="5" ry="10" fill="#fff" opacity=".4" transform="rotate(14 38 62)"/>';
     } },
-    citrouille: { g: 'f', le: 'la citrouille', lourd: 'lourde', leger: 'légère', dessin: function () {
-      return '<ellipse cx="50" cy="60" rx="42" ry="30" fill="#f2903a"/><ellipse cx="50" cy="60" rx="26" ry="30" fill="#f7a851"/><ellipse cx="50" cy="60" rx="10" ry="30" fill="#f2903a"/>' +
-        '<path d="M46 32c0-8 2-14 8-18l6 4c-4 3-5 8-5 14Z" fill="#4e9e4b"/><path d="M58 22c8-6 18-2 20 6-8 2-14 0-20-6Z" fill="#62b947"/><ellipse cx="26" cy="50" rx="5" ry="10" fill="#fff" opacity=".35" transform="rotate(24 26 50)"/>';
+    // des fruits de taille voisine : n'importe lequel peut être le plus lourd, la balance seule le dit
+    // (avant : une citrouille et un champignon, et le jeu affirmait parfois « le champignon est plus lourd que la citrouille »)
+    peche: { g: 'f', le: 'la pêche', lourd: 'lourde', leger: 'légère', dessin: function () {
+      return '<circle cx="50" cy="56" r="36" fill="#f7a05e"/><path d="M50 20c18 0 36 16 36 36s-16 36-34 36c20-12 24-48-2-72Z" fill="#ec6f5a" opacity=".75"/><path d="M50 22c-6 12-6 26 0 38" fill="none" stroke="#d9603f" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M50 22c0-6 1-9 4-12" fill="none" stroke="#6b4423" stroke-width="4" stroke-linecap="round"/><path d="M55 14c6-8 16-9 24-5-4 9-15 12-24 5Z" fill="#62b947"/><ellipse cx="32" cy="46" rx="6" ry="10" fill="#fff" opacity=".4" transform="rotate(20 32 46)"/>';
     } },
-    champignon: { g: 'm', le: 'le champignon', lourd: 'lourd', leger: 'léger', dessin: function () {
-      return '<path d="M38 52h24c0 12 6 22 6 30 0 8-8 10-18 10s-18-2-18-10c0-8 6-18 6-30Z" fill="#fff3dc"/><path d="M50 10c24 0 42 16 42 36 0 6-8 8-42 8S8 52 8 46c0-20 18-36 42-36Z" fill="#b5653a"/>' +
-        '<ellipse cx="34" cy="28" rx="8" ry="6" fill="#f7d9b0"/><ellipse cx="62" cy="24" rx="6" ry="5" fill="#f7d9b0"/><ellipse cx="72" cy="40" rx="7" ry="5" fill="#f7d9b0"/><ellipse cx="46" cy="42" rx="5" ry="4" fill="#f7d9b0"/>';
+    citron: { g: 'm', le: 'le citron', lourd: 'lourd', leger: 'léger', dessin: function () {
+      return '<path d="M8 54c6-22 22-32 42-32s36 10 42 32c-6 22-22 32-42 32S14 76 8 54Z" fill="#ffd83d"/><path d="M92 54c-6 22-22 32-42 32-10 0-19-3-26-8 28 6 50-6 56-38 5 4 9 8 12 14Z" fill="#eab308" opacity=".7"/>' +
+        '<circle cx="8" cy="54" r="5" fill="#eab308"/><path d="M84 40c2-8 8-12 14-12 0 8-6 14-14 12Z" fill="#62b947"/><ellipse cx="34" cy="42" rx="10" ry="5" fill="#fff" opacity=".45" transform="rotate(-24 34 42)"/>';
     } }
   };
   D.objet = function (nom, or) { return svg(OBJETS[nom].dessin(or)); };
@@ -170,27 +172,38 @@
   };
 
   // ---------- le décor : le jardin ----------
+  // Le fond est un dessin fixe (peint une seule fois). Ce qui bouge — soleil, nuages, papillons, quelques fleurs — est posé
+  // par-dessus en petits calques séparés, animés seulement par transform : le navigateur n'a jamais à redessiner le jardin.
+  function calque(cls, x, y, l, h, contenu, style) {
+    return '<div class="' + cls + '" style="left:' + (x / 12).toFixed(3) + '%;top:' + (y / 8).toFixed(3) + '%;width:' + (l / 12).toFixed(3) + '%;height:' + (h / 8).toFixed(3) + '%;' + (style || '') + '">' +
+      '<svg viewBox="' + x + ' ' + y + ' ' + l + ' ' + h + '" aria-hidden="true" focusable="false">' + contenu + '</svg></div>';
+  }
   D.decor = function () {
-    var fleurs = '', i, x, cs = ['#f59bb5', '#fff', '#ffc83d', '#9a7bd1', '#f2644e'];
+    var fleurs = '', vivantes = '', i, x, cs = ['#f59bb5', '#fff', '#ffc83d', '#9a7bd1', '#f2644e'];
     for (i = 0; i < 26; i++) { x = (i * 97 + 31) % 1200; var y = 690 + (i * 53) % 96, c = cs[i % 5];
-      fleurs += '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 0v18" stroke="#3f8a4a" stroke-width="3" stroke-linecap="round"/><g class="balance" style="animation-delay:' + (-(i % 7) * 0.6) + 's"><circle r="7" fill="' + c + '"/><circle r="3" fill="' + (c === '#ffc83d' ? '#f2903a' : '#ffe08a') + '"/></g></g>'; }
+      var tete = '<circle r="7" fill="' + c + '"/><circle r="3" fill="' + (c === '#ffc83d' ? '#f2903a' : '#ffe08a') + '"/>';
+      fleurs += '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 0v18" stroke="#3f8a4a" stroke-width="3" stroke-linecap="round"/>' + (i % 3 ? tete : '') + '</g>';
+      // une fleur sur trois se balance au vent, autour du pied de sa tige
+      if (i % 3 === 0) vivantes += calque('brin', x - 8, y - 8, 16, 16, '<g transform="translate(' + x + ' ' + y + ')">' + tete + '</g>', 'animation-delay:' + (-(i % 7) * 0.6) + 's'); }
     var piquets = ''; for (i = 0; i < 30; i++) piquets += '<path d="M' + (i * 42 - 10) + ' 540v-58l11-12 11 12v58Z" fill="#fff6e4" stroke="#e3cfa9" stroke-width="2"/>';
-    return '<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">' +
+    function papillon(n, coul) {
+      var aile = '<svg viewBox="-28 -16 28 28" aria-hidden="true" focusable="false"><path d="M0 0c-14-18-30-10-24 4 4 10 16 8 24-4Z" fill="' + coul + '"/></svg>';
+      return '<div class="papillon p' + n + '"><span class="ailes"><i>' + aile + '</i><i>' + aile + '</i></span><b></b></div>';
+    }
+    return '<div class="calque"><svg class="fond" viewBox="0 0 1200 800" aria-hidden="true" focusable="false">' +
       '<defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcf0"/><stop offset=".62" stop-color="#e4f6ea"/><stop offset="1" stop-color="#fff3c9"/></linearGradient></defs>' +
       '<rect width="1200" height="800" fill="url(#ciel)"/>' +
-      '<g class="soleil"><circle cx="1040" cy="120" r="88" fill="#fff3b0" opacity=".55"/><circle cx="1040" cy="120" r="58" fill="#ffd95a"/></g>' +
-      '<g class="nuage n1" fill="#fff" opacity=".92"><ellipse cx="190" cy="120" rx="80" ry="27"/><ellipse cx="150" cy="103" rx="40" ry="27"/><ellipse cx="215" cy="96" rx="46" ry="32"/></g>' +
-      '<g class="nuage n2" fill="#fff" opacity=".8"><ellipse cx="700" cy="70" rx="64" ry="20"/><ellipse cx="676" cy="58" rx="32" ry="20"/><ellipse cx="724" cy="53" rx="35" ry="24"/></g>' +
       '<path d="M0 470c160-80 320-90 470-34 140 52 260 30 400-20 120-42 240-30 330 14v370H0Z" fill="#a9dd8a"/>' +
       '<g fill="#7cc66a"><circle cx="110" cy="420" r="58"/><circle cx="170" cy="440" r="44"/><circle cx="1010" cy="418" r="52"/><circle cx="1070" cy="440" r="62"/><circle cx="1140" cy="430" r="40"/></g>' +
       '<rect x="100" y="440" width="14" height="60" fill="#9c6b3f"/><rect x="1056" y="450" width="16" height="60" fill="#9c6b3f"/>' +
       '<g fill="#f2644e"><circle cx="92" cy="408" r="7"/><circle cx="132" cy="430" r="7"/><circle cx="160" cy="416" r="7"/><circle cx="1036" cy="412" r="7"/><circle cx="1090" cy="424" r="7"/><circle cx="1066" cy="398" r="7"/></g>' +
       piquets + '<rect y="500" width="1200" height="10" fill="#fff6e4" stroke="#e3cfa9" stroke-width="2"/><rect y="522" width="1200" height="10" fill="#fff6e4" stroke="#e3cfa9" stroke-width="2"/>' +
       '<path d="M0 540h1200v260H0Z" fill="#8fd273"/><path d="M0 540c200 26 420-20 620 6s400 22 580-6v30H0Z" fill="#a9dd8a"/>' +
-      '<path d="M0 730c220-34 420 20 640-4s380-30 560 0v74H0Z" fill="#6fbb5c"/>' + fleurs +
-      '<g class="papillon p1"><g class="ailes"><path d="M0 0c-14-18-30-10-24 4 4 10 16 8 24-4Z" fill="#f59bb5"/><path d="M0 0c14-18 30-10 24 4-4 10-16 8-24-4Z" fill="#f59bb5"/></g><rect x="-1.500" y="-7" width="3" height="14" rx="1.500" fill="' + ENCRE + '"/></g>' +
-      '<g class="papillon p2"><g class="ailes"><path d="M0 0c-14-18-30-10-24 4 4 10 16 8 24-4Z" fill="#ffd95a"/><path d="M0 0c14-18 30-10 24 4-4 10-16 8-24-4Z" fill="#ffd95a"/></g><rect x="-1.500" y="-7" width="3" height="14" rx="1.500" fill="' + ENCRE + '"/></g>' +
-      '</svg>';
+      '<path d="M0 730c220-34 420 20 640-4s380-30 560 0v74H0Z" fill="#6fbb5c"/>' + fleurs + '</svg>' +
+      calque('soleil', 948, 28, 184, 184, '<circle cx="1040" cy="120" r="88" fill="#fff3b0" opacity=".55"/><circle cx="1040" cy="120" r="58" fill="#ffd95a"/>') +
+      calque('nuage n1', 106, 62, 168, 88, '<g fill="#fff" opacity=".92"><ellipse cx="190" cy="120" rx="80" ry="27"/><ellipse cx="150" cy="103" rx="40" ry="27"/><ellipse cx="215" cy="96" rx="46" ry="32"/></g>') +
+      calque('nuage n2', 632, 26, 136, 68, '<g fill="#fff" opacity=".8"><ellipse cx="700" cy="70" rx="64" ry="20"/><ellipse cx="676" cy="58" rx="32" ry="20"/><ellipse cx="724" cy="53" rx="35" ry="24"/></g>') +
+      vivantes + papillon(1, '#f59bb5') + papillon(2, '#ffd95a') + '</div>';
   };
 
   D.svg = svg;

@@ -35,6 +35,10 @@ Object.keys(L.IMAGES).forEach(function (n) {
   verif(im[4] === 0 || !/[^éu]e$/.test(im[0]), n + ' : mot en e muet utilisé pour compter');
 });
 Object.keys(L.SONS).forEach(function (s) { if (L.SONS[s][2]) verif(L.sonDe(L.SONS[s][2]) === s, 'son ' + s + ' : l’exemple ' + L.SONS[s][2] + ' ne commence pas par ce son'); });
+Object.keys(L.MOTS2).forEach(function (n) {   // la deuxième aide désigne chaque caisse par sa première lettre : elles doivent toutes différer
+  var t = L.syll(n).concat([L.MOTS2[n]]).map(function (x) { return x.charAt(0); });
+  verif(new Set(t).size === t.length, 'mot de deux syllabes ' + n + ' : deux caisses commencent par la même lettre');
+});
 Object.keys(L.ATTAQUES).forEach(function (n) { verif(L.syll(n)[0] === L.ATTAQUES[n], 'attaque ' + n + ' : ' + L.ATTAQUES[n] + ' n’est pas la première syllabe'); });
 ['z', 'ss', 's'].forEach(function (b) { L.S[b].forEach(function (m) {
   verif(existe(m), 's/z : « ' + m + ' » absent du dictionnaire');
@@ -48,6 +52,18 @@ L.PHRASES.forEach(function (p) {
   m.forEach(function (x) { verif(existe(x), 'phrase « ' + p + ' » : « ' + x + ' » absent du dictionnaire'); });
 });
 
+Object.keys(L.COMME).forEach(function (g) { verif(L.COMME[g].indexOf(g) >= 0 && existe(L.COMME[g]), 'écriture ' + g + ' : le mot repère « ' + L.COMME[g] + ' » ne la contient pas'); });
+L.MUETTES.forEach(function (d) {
+  var l = d[0].charAt(d[1]);
+  verif('tpsdzgclhx'.indexOf(l) >= 0, 'lettre muette « ' + l + ' » de ' + d[0] + ' : une voyelle ne peut pas être la lettre muette ici');
+  if (d[2]) verif(d[2].indexOf(d[0]) === 0 && d[2].length > d[0].length, 'lettre muette : « ' + d[2] + ' » ne prolonge pas « ' + d[0] + ' », on n’y entend pas son ' + l);
+});
+// les machines des 4 ans qui apprennent des lettres : chaque lettre nouvelle revient assez souvent
+[[0, ['a', 'i', 'o']], [1, ['u', 'é']], [3, ['m', 'l', 's', 'r']], [4, ['p', 't', 'f', 'v', 'b', 'n']]].forEach(function (c) {
+  var r = L.ETAPES[4][c[0]].reserve(hasard(c[0] + 1));
+  c[1].forEach(function (x) { verif(r.filter(function (e) { return e.montre.son === x; }).length >= 2, 'machine ' + (c[0] + 1) + ' des 4 ans : la lettre ' + x + ' n’est presque jamais demandée'); });
+});
+
 function controle(age, n, e) {
   var ou = age + ' ans, étape ' + (n + 1) + ', ' + e.id + ' : ';
   verif(e.id && e.court && e.dit && typeof e.aide === 'function' && e.fin && e.fin.dit, ou + 'champ manquant');
@@ -59,7 +75,11 @@ function controle(age, n, e) {
   if (e.k === 'choix') {
     var bons = e.options.filter(function (o) { return o.ok; }), cles = e.options.map(function (o) { return JSON.stringify(o.v).toLowerCase(); });
     verif(bons.length === 1, ou + bons.length + ' bonnes réponses');
-    verif(e.options.length >= (age === 4 ? 4 : 3), ou + 'pas assez de choix');
+    verif(e.options.length >= (age === 4 && n > 0 ? 4 : 3), ou + 'pas assez de choix');   // la toute première machine ne connaît que trois lettres : a, i, o
+    if (age === 4) e.options.forEach(function (o) {   // à 4 ans, on ne propose que des lettres déjà présentées
+      var connues = L.CONNUES[n] || L.CONNUES[4];
+      if (o.k === 'lettre' || o.k === 'syll') o.v.toLowerCase().split('').forEach(function (x) { verif(connues.indexOf(x) >= 0, ou + 'la lettre « ' + x + ' » est proposée avant d’avoir été présentée'); });
+    });
     verif(new Set(cles).size === cles.length, ou + 'deux choix identiques ' + cles.join(' '));
     e.options.forEach(function (o) {
       if (o.k === 'image') verif(D.a(o.v), ou + 'image inconnue ' + o.v);
@@ -95,6 +115,7 @@ function controle(age, n, e) {
       verif(existe(cible), ou + '« ' + cible + ' » absent du dictionnaire');
       permutations(e.tuiles, e.solution.length).forEach(function (p) { if (p.join('|') !== sol) verif(inconnu(p.join('')) && p.join('') !== cible, ou + 'un autre mot se fabrique : ' + p.join('-')); });
     }
+    if (e.genre === 'lettre') e.tuiles.forEach(function (x) { verif(L.CONNUES[4].indexOf(x) >= 0, ou + 'lettre inconnue à souder : ' + x); });
     if (e.genre === 'lettre') verif(e.solution.join('') === m.cible && new Set(e.tuiles).size === 4, ou + 'soudure incohérente');
     for (var r = 0; r < e.solution.length; r++) { aideOk(e.aide(1, r)); aideOk(e.aide(2, r)); }
   } else if (e.k === 'muette') {
@@ -121,6 +142,7 @@ function controle(age, n, e) {
     var mini = Math.min.apply(null, tailles), nb = Object.keys(ids).length;
     verif(mini >= et.but * 1.5, et.titre + ' : réserve trop courte (' + mini + ' pour ' + et.but + ' à réussir)');
     verif(et.titre && et.lecon && et.signe && !/\[[^\]]*\]/.test(L.parle(et.lecon)), et.titre + ' : leçon manquante');
+    verif(et.retiens && et.retiens.length > 20 && !/undefined|[\[\]{}]/.test(L.parle(et.retiens) + L.affiche(et.retiens)), et.titre + ' : pas de phrase à retenir');
     console.log('  ' + (soucis ? '  ' : 'ok ') + (n + 1) + '. ' + et.titre + ' : ' + nb + ' exercices en réserve, ' + et.but + ' à réussir du premier coup');
   });
 });

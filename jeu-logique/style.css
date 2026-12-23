@@ -9,7 +9,11 @@
 [hidden] { display: none !important; }
 html, body { height: 100%; }
 body { margin: 0; overflow: hidden; background: #bfe6f2; color: var(--encre); font-family: "Baloo 2", system-ui, sans-serif;
-  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: pan-x pan-y; }
+/* les cibles : pas de zoom au double toucher, pas d'attente avant le clic */
+a, button, .piece, .cible, .marque, .touche, .pas { touch-action: manipulation; }
+/* onglet caché ou tablette en veille : plus rien ne bouge (voir jeu.js) */
+body.cache *, body.cache *::before, body.cache *::after { animation-play-state: paused !important; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; padding: 0; background: none; }
 button:disabled { cursor: default; }
 a { color: inherit; }
@@ -17,19 +21,28 @@ svg { display: block; width: 100%; height: 100%; }
 :focus-visible { outline: 4px solid var(--lilas); outline-offset: 3px; }
 
 /* ---- le décor ---- */
-#decor { position: fixed; inset: 0; z-index: 0; }
+/* un fond fixe, et de petits calques qui bougent par-dessus (transform seulement : rien n'est redessiné) */
+#decor { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #8fd273; }
+#decor .calque { position: absolute; left: 50%; bottom: 0; width: max(100vw, 150vh); aspect-ratio: 3 / 2; transform: translateX(-50%); }
+#decor .calque > div { position: absolute; }
 #decor::after { content: ""; position: absolute; inset: 0; background: #fff9ec; opacity: 0; transition: opacity .4s; }
 body[data-ecran="jeu"] #decor::after, body[data-ecran="bravo"] #decor::after { opacity: .34; }
+/* pendant qu'on réfléchit, le jardin du fond se tient tranquille : rien ne distrait l'enfant */
+body[data-ecran="jeu"] #decor *, body[data-ecran="bravo"] #decor * { animation-play-state: paused; }
 .nuage { animation: derive 26s ease-in-out infinite alternate; } .nuage.n2 { animation-duration: 38s; animation-direction: alternate-reverse; }
-@keyframes derive { to { transform: translateX(70px); } }
-.soleil { transform-origin: 1040px 120px; animation: respire 6s ease-in-out infinite; }
+@keyframes derive { to { transform: translateX(46%); } }
+.soleil { animation: respire 6s ease-in-out infinite; }
 @keyframes respire { 50% { transform: scale(1.06); } }
-#decor .balance { animation: penche 3.6s ease-in-out infinite; transform-origin: 0 18px; }
+#decor .brin { animation: penche 3.6s ease-in-out infinite; transform-origin: 50% 162%; }
 @keyframes penche { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+/* les papillons : le calque fait la taille du jardin, ses déplacements sont donc des pourcentages du jardin */
+#decor .papillon { inset: 0; pointer-events: none; }
 .papillon.p1 { animation: vol1 19s ease-in-out infinite; } .papillon.p2 { animation: vol2 25s ease-in-out infinite; }
-@keyframes vol1 { 0% { transform: translate(120px, 620px); } 25% { transform: translate(380px, 520px); } 50% { transform: translate(640px, 610px); } 75% { transform: translate(330px, 660px); } 100% { transform: translate(120px, 620px); } }
-@keyframes vol2 { 0% { transform: translate(1080px, 580px); } 30% { transform: translate(840px, 640px); } 60% { transform: translate(960px, 500px); } 100% { transform: translate(1080px, 580px); } }
-.papillon .ailes { animation: bat .5s ease-in-out infinite alternate; }
+@keyframes vol1 { 0% { transform: translate(10%, 77.5%); } 25% { transform: translate(31.7%, 65%); } 50% { transform: translate(53.3%, 76.2%); } 75% { transform: translate(27.5%, 82.5%); } 100% { transform: translate(10%, 77.5%); } }
+@keyframes vol2 { 0% { transform: translate(90%, 72.5%); } 30% { transform: translate(70%, 80%); } 60% { transform: translate(80%, 62.5%); } 100% { transform: translate(90%, 72.5%); } }
+.papillon .ailes { position: absolute; left: -2.333%; top: -2%; width: 4.667%; height: 3.5%; display: flex; animation: bat .5s ease-in-out infinite alternate; }
+.papillon .ailes i { flex: 1; } .papillon .ailes i + i { transform: scaleX(-1); }
+.papillon b { position: absolute; left: -.125%; top: -.875%; width: .25%; height: 1.75%; border-radius: 99px; background: var(--encre); }
 @keyframes bat { to { transform: scaleX(.35); } }
 
 /* ---- la barre du haut ---- */
@@ -127,6 +140,7 @@ body[data-age="4"] #consigne { font-size: 1.22rem; font-weight: 700; }
 #plateau { display: flex; align-items: center; gap: 10px; min-height: 72px; width: min(1000px, 100%); margin: 0 auto; }
 #indice { flex: none; height: 60px; min-width: 60px; padding: 0 16px; border-radius: 30px; background: var(--jaune); border: 4px solid var(--encre); box-shadow: 0 5px 0 var(--encre); font-weight: 800; font-size: 1.1rem;
   display: inline-flex; align-items: center; gap: 6px; }
+#indice.signe { animation: appel 1.2s ease-in-out infinite; }
 #indice:active, #ok:active, .peser:active, .touche:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
 body[data-age="4"] .mot { display: none; }
 #pieces { --p: 80px; flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 24px; background: rgba(255, 249, 236, .88);
@@ -137,7 +151,7 @@ body[data-age="4"] .mot { display: none; }
 /* jetons et pièces */
 .jeton { display: grid; place-items: center; border-radius: 50%; background: var(--fond, #fff); aspect-ratio: 1; }
 .jeton svg { width: 80%; height: 80%; }
-.piece { width: var(--p); height: var(--p); flex: none; touch-action: none; transition: transform .14s; position: relative; }
+.piece { width: var(--p); height: var(--p); flex: none; transition: transform .14s; position: relative; }
 .piece.jeton, .piece.forme, .piece.objet, .piece.pomme { border: 4px solid #fff; box-shadow: 0 5px 0 rgba(45, 42, 74, .26); }
 .piece.forme, .piece.objet, .piece.pomme { border-radius: 24%; background: #fff; display: grid; place-items: center; }
 .piece.forme svg, .piece.objet svg, .piece.pomme svg { width: 80%; height: 80%; }
@@ -169,7 +183,7 @@ body[data-age="4"] .mot { display: none; }
 .montre-b { box-shadow: inset 0 0 0 6px #e9504a !important; }
 .montre-b > *, .dalle.montre-u > svg { animation: battement .9s ease-in-out infinite; }
 .montre { animation: battement .9s ease-in-out infinite; box-shadow: 0 0 0 5px var(--jaune) !important; }
-svg .montre { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 4px var(--jaune)); }
+svg .montre { transform-box: fill-box; transform-origin: center; }
 @keyframes battement { 50% { transform: scale(1.08); } }
 
 /* tableau à double entrée et matrice : des cases de papier */
@@ -185,7 +199,7 @@ svg .montre { transform-box: fill-box; transform-origin: center; filter: drop-sh
 
 /* labyrinthe */
 .labyrinthe { padding: 6px; background: var(--bois); }
-.labyrinthe svg { width: calc(var(--c) * var(--w)); height: calc(var(--c) * var(--h)); touch-action: none; border-radius: 18px; }
+.labyrinthe svg { width: calc(var(--c) * var(--w)); height: calc(var(--c) * var(--h)); border-radius: 18px; }
 .labyrinthe .pas { cursor: pointer; }
 .trace { stroke: var(--corail); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 13; opacity: .9; }
 .perso { transition: transform .11s linear; }
@@ -202,7 +216,7 @@ svg .montre { transform-box: fill-box; transform-origin: center; filter: drop-sh
 .pasRestants b { font-size: 1.5rem; font-weight: 800; } .pasRestants small { font-size: .75rem; font-weight: 700; margin-top: -8px; }
 .pasRestants.peu { background: #ffd9d2; }
 .poche { width: 52px; height: 52px; border-radius: 50%; background: var(--papier); border: 4px dashed #b9b4cc; display: grid; place-items: center; }
-.poche svg { width: 70%; height: 70%; opacity: .25; filter: grayscale(1); transition: opacity .3s, filter .3s; }
+.poche svg { width: 70%; height: 70%; opacity: .25; filter: grayscale(1); transition: opacity .3s; }
 .poche.eue { border-style: solid; border-color: var(--menthe); } .poche.eue svg { opacity: 1; filter: none; animation: pop .45s; }
 
 /* qui habite où : les indices en images et la rue */
@@ -227,7 +241,7 @@ svg .montre { transform-box: fill-box; transform-origin: center; filter: drop-sh
 /* tableau de déduction */
 .enquete { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; max-height: 100%; }
 .enquete.large { flex-direction: row; gap: 26px; }
-.indicesTexte { margin: 0; padding: 10px 14px 10px 40px; background: var(--papier); border-radius: 20px; font-size: 1.04rem; line-height: 1.22; text-align: left; overflow: auto; border: 4px solid #fff;
+.indicesTexte { flex: none; margin: 0; padding: 10px 14px 10px 40px; background: var(--papier); border-radius: 20px; font-size: 1.04rem; line-height: 1.22; text-align: left; overflow: auto; border: 4px solid #fff;
   box-shadow: 0 5px 0 rgba(45, 42, 74, .2); max-width: 100%; }
 .enquete.large .indicesTexte { font-size: 1.22rem; padding: 16px 18px 16px 46px; }
 .enquete.large .indicesTexte li + li { margin-top: 8px; }
@@ -262,7 +276,7 @@ svg .montre { transform-box: fill-box; transform-origin: center; filter: drop-sh
 .saut { position: absolute; left: calc(100% + 6px); top: calc(var(--c) * -.3); transform: translateX(-50%) scale(0); font-style: normal; font-weight: 800; font-size: calc(var(--c) * .22); background: var(--jaune); border-radius: 99px;
   padding: 2px 8px; border: 3px solid var(--encre); white-space: nowrap; transition: transform .3s cubic-bezier(.2, 1.6, .4, 1); z-index: 2; }
 .saut.vu { transform: translateX(-50%) scale(1); }
-.clavier { display: grid; grid-template-columns: repeat(6, var(--p)); gap: 8px; }
+.clavier { display: grid; grid-template-columns: repeat(var(--cl, 6), var(--p)); gap: 8px; }
 .touche { height: min(var(--p), 62px); border-radius: 18px; background: #fff; border: 4px solid var(--encre); box-shadow: 0 4px 0 var(--encre); font-weight: 800; font-size: 1.5rem; display: grid; place-items: center; }
 .touche.valider { background: var(--menthe); color: #fff; } .touche.valider svg { width: 30px; height: 30px; } .touche.effacer { background: #ffe1db; }
 
@@ -275,7 +289,7 @@ svg .montre { transform-box: fill-box; transform-origin: center; filter: drop-sh
 .pesees.large { flex-direction: row; gap: calc(var(--c) * .08) calc(var(--c) * .1); }
 .pesee { margin: 0; background: rgba(255, 249, 236, .92); border-radius: 26px; padding: 6px 10px 2px; border: 4px solid #fff; box-shadow: 0 6px 0 rgba(45, 42, 74, .18); }
 .pesee .balanceBoite { width: calc(var(--c) - 28px); }
-.pesee figcaption { font-weight: 800; font-size: 1rem; text-align: center; color: var(--bois3); }
+.pesee figcaption { font-weight: 800; font-size: 1rem; text-align: center; color: var(--bois3); } .pesee sup { font-size: .65em; line-height: 0; }
 .pesee.montre-u { box-shadow: 0 0 0 5px var(--jaune) !important; }
 .rangement { flex-basis: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; }
 .rangement span { width: 62px; height: 62px; border-radius: 18px; background: var(--papier); border: 4px dashed #b9b4cc; display: grid; place-items: center; }
@@ -289,7 +303,7 @@ svg .montre { transform-box: fill-box; transform-origin: center; filter: drop-sh
 body:has(.pomme.choisi) .plateauCible { border-color: var(--corail); background: rgba(242, 100, 78, .08); animation: battement 1s ease-in-out infinite; }
 .journal { list-style: none; margin: 4px 0 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; min-height: 30px; }
 .journal li { background: var(--papier); border-radius: 99px; padding: 2px 14px; font-size: .98rem; border: 3px solid var(--encre); animation: pop .3s; }
-.journal li::before { content: "Pesée " counter(list-item) " : "; font-weight: 700; color: var(--bois3); }
+.journal li::before { content: "Pesée " counter(list-item) "\00a0: "; font-weight: 700; color: var(--bois3); }
 .peser { height: 60px; padding: 0 22px; border-radius: 30px; background: var(--menthe); color: #fff; border: 4px solid var(--encre); box-shadow: 0 5px 0 var(--encre); font-weight: 800; font-size: 1.25rem; text-shadow: 0 2px 0 rgba(45, 42, 74, .3); }
 .peser:disabled { opacity: .45; }
 .nbPesees { background: var(--papier); border-radius: 99px; padding: 4px 12px; font-weight: 700; border: 3px solid var(--encre); white-space: nowrap; }
@@ -304,7 +318,8 @@ body:has(.pomme.choisi) .plateauCible { border-color: var(--corail); background:
 @keyframes etoile { from { transform: scale(0) rotate(-90deg); } }
 #bravoTexte { margin: 8px 0 0; font-size: 1.08rem; line-height: 1.28; } #bravoTexte:empty { display: none; }
 body[data-age="4"] .carton .pic { font-size: 2.1rem; } body[data-age="4"] #bravoTitre { font-size: 2.6rem; color: var(--corail); }
-body[data-ecran="bravo"] #plateau, body[data-ecran="bravo"] #bulle { opacity: .0; pointer-events: none; }
+/* le carton de bravo se pose sous le casse-tête terminé (jeu.js lui fait de la place) : on voit ce qu'on a réussi */
+body[data-ecran="bravo"] #plateau, body[data-ecran="bravo"] #bulle { display: none; }
 #paquet { display: flex; align-items: center; gap: 16px; text-align: left; margin: 12px auto 0; padding: 10px 16px; border-radius: 22px; background: #fff; max-width: 440px; border: 4px solid var(--encre); box-shadow: 0 6px 0 var(--encre);
   text-decoration: none; font-size: 1rem; line-height: 1.25; }
 #paquet b { display: block; color: var(--corail); font-size: 1.2rem; }
@@ -336,25 +351,39 @@ body[data-ecran="bravo"] #plateau, body[data-ecran="bravo"] #bulle { opacity: .0
   .rangement small { display: none; } .rangement span { width: 52px; height: 52px; }
   #allees { gap: 16px; } .allee { padding: 10px 6px 8px; }
 }
-/* téléphone couché : le casse-tête à gauche, Lili et les pièces à droite */
+/* téléphone couché : le casse-tête à gauche ; à droite Lili en haut, et en bas les pièces, qui gardent toujours leur place */
 @media (max-height: 520px) and (orientation: landscape) {
   #retour, #barre button, #nomNiv, #manches { height: 44px; min-width: 44px; } #nomNiv b { width: 32px; height: 32px; font-size: 1.05rem; }
-  main { padding-top: calc(56px + var(--haut)); }
+  main { padding-top: calc(56px + var(--haut)); padding-bottom: calc(8px + var(--bas)); }
   .panneau { padding: 12px 18px; } h1 { font-size: 2rem; } h1 span { display: inline; } .histoire { margin: 4px auto 8px; font-size: 1rem; } .portrait { display: none; } .ruban { display: none; }
-  #allees { gap: 8px; margin: 8px 0 0; } .allee { padding: 6px; } .plant, .cadeau { height: 46px; } .plant .pousse { width: 46%; bottom: 50%; } .choix { margin-top: 8px; } .choix button, .choix a { min-height: 46px; }
-  #jeu { padding-top: calc(56px + var(--haut)); grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) minmax(210px, 36%); gap: 6px 10px; }
-  #zone { grid-row: 1 / 3; grid-column: 1; } #bulle { grid-column: 2; min-height: 0; align-items: flex-start; flex-wrap: wrap; } #lili { width: 38px; height: 38px; }
-  #bulle { max-height: 50vh; overflow: auto; } #consigne { font-size: .92rem; max-height: none; overflow: visible; } body[data-age="4"] #consigne { font-size: 1rem; }
-  .enquete.large { gap: 10px; } .tableD { padding: 6px; }
-  #plateau { grid-column: 2; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 6px; min-height: 0; overflow: auto; }
-  #indice { height: 48px; min-width: 48px; padding: 0 10px; } #indice .mot { display: none; } #pieces { flex-basis: 100%; order: 3; gap: 6px; padding: 6px; }
+  #carte { width: min(760px, 100%); padding: 8px 14px 10px; } #carte h2 { font-size: 1.5rem; line-height: 46px; text-align: left; padding-left: 4px; } #carte .histoire { display: none; }
+  #carte .choix { position: absolute; top: 8px; right: 14px; margin: 0; } #carte .choix button { min-height: 46px; font-size: 1rem; }
+  #allees { gap: 8px; margin: 6px 0 0; } .allee { padding: 6px 6px 8px; } .plant, .cadeau { height: 48px; } .plant { width: clamp(46px, 9vw, 84px); } .plant .pousse { width: 46%; bottom: 50%; } .choix { margin-top: 8px; } .choix button, .choix a { min-height: 46px; }
+  #final { padding: 14px 18px 16px; } #final .histoire { max-width: 38em; }
+  #jeu { padding-top: calc(56px + var(--haut)); grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr) minmax(250px, 42%); gap: 6px 10px; }
+  #zone { grid-row: 1 / 3; grid-column: 1; }
+  #bulle { grid-column: 2; grid-row: 1; align-self: start; min-height: 0; max-height: 100%; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 4px 8px; align-items: start; padding: 6px 10px 6px 6px; }
+  #lili { width: 38px; height: 38px; } #consigne { font-size: .95rem; line-height: 1.25; max-height: 100%; min-height: 0; overflow: auto; padding: 2px 0; } body[data-age="4"] #consigne { font-size: 1.02rem; }
+  #ok { grid-column: 1 / 3; justify-self: end; min-height: 46px; margin: 0; }
+  .enquete.large { gap: 8px; } .tableD { padding: 6px; } body[data-type="deduction"] #jeu { grid-template-columns: minmax(0, 1fr) minmax(250px, 36%); }
+  #plateau { grid-column: 2; grid-row: 2; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 6px; min-height: 0; }
+  #indice { height: 48px; min-width: 48px; padding: 0 10px; } #indice .mot { display: none; }
+  /* le casse-tête est terminé, on attend « Un nouveau » : l'aide et les outils laissent leur place à l'explication */
+  body.attente #indice, body.attente #outil { display: none; } #pieces { flex-basis: 100%; order: 3; gap: 6px; padding: 6px; min-height: 0; }
   .parterre { padding: 6px; border-width: 5px; } .rang { gap: 3px; } .rang + .rang { margin-top: 3px; } .rang.rb { margin-bottom: 8px; }
-  .carton { padding: 30px 16px 12px; margin-bottom: 0; } .etoiles i { width: 44px; height: 44px; } .etoiles i:nth-child(2) { width: 56px; height: 56px; } .etoiles { top: -26px; }
+  /* le carton de bravo prend la colonne de droite : le casse-tête terminé reste visible à gauche */
+  body[data-ecran="bravo"] #plateau, body[data-ecran="bravo"] #bulle { display: none; }
+  body[data-ecran="bravo"] main { justify-content: flex-end; align-items: center; padding-left: calc(12px + var(--g)); padding-right: calc(12px + var(--d)); }
+  .carton { width: max(250px, calc(42% - 8px)); padding: 26px 12px 12px; margin: 14px 0 0; align-self: center; border-width: 6px; } .etoiles i { width: 44px; height: 44px; } .etoiles i:nth-child(2) { width: 56px; height: 56px; } .etoiles { top: -28px; }
+  body[data-type="deduction"] .carton { width: max(250px, calc(36% - 8px)); }
+  .carton h2 { font-size: 1.6rem; } #bravoTexte { font-size: .95rem; margin-top: 4px; } .carton .choix { gap: 8px; margin-top: 10px; } .carton .choix button { padding: 0 12px; font-size: 1rem; } .carton .choix .grand { min-height: 52px; padding: 0 22px; font-size: 1.2rem; }
+  #paquet { gap: 10px; padding: 6px 10px; margin-top: 8px; font-size: .86rem; line-height: 1.2; border-width: 3px; box-shadow: 0 4px 0 var(--encre); } #paquet b { font-size: 1rem; } #paquet .cartes { width: 38px; height: 48px; } #paquet .cartes i:nth-child(3)::after { font-size: 1.3rem; }
+  body[data-age="4"] #bravoTitre { font-size: 2rem; }
   #bouquet { display: none; } .peser, .pasRestants { height: 46px; } .poche { width: 44px; height: 44px; } .journal li { font-size: .82rem; }
-  .indicesTexte { font-size: .88rem; } .enquete.large .indicesTexte { font-size: .86rem; padding: 6px 8px 6px 30px; max-height: 100%; } .rangement span { width: 44px; height: 44px; } .rangement small { display: none; }
+  .indicesTexte { font-size: .88rem; } .enquete.large { height: 100%; } .enquete.large .indicesTexte { font-size: .86rem; padding: 6px 8px 6px 30px; max-height: 100%; } .enquete.large .indicesTexte li { padding: 1px 6px; } .enquete.large .indicesTexte li + li { margin-top: 4px; } .rangement span { width: 44px; height: 44px; } .rangement small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
-  .nuage, .papillon, .soleil, #decor .balance, .perso .corps, .but, #lili .antennes, .oeil { animation: none !important; }
-  .papillon.p1 { transform: translate(300px, 600px); } .papillon.p2 { transform: translate(900px, 560px); }
+  .nuage, .papillon, .soleil, #decor .brin, .perso .corps, .but, #lili .antennes, .oeil { animation: none !important; }
+  .papillon.p1 { transform: translate(25%, 75%); } .papillon.p2 { transform: translate(75%, 70%); }
 }

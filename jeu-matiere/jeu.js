@@ -16,7 +16,7 @@ try {
 function noter() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
 
 /* ───────────── sons (Web Audio) et voix ───────────── */
-var ac = null, voix = null, bruit = null, dernierSon = {};
+var ac = null, voix = null, sansVoixFr = false, bruit = null, dernierSon = {};
 function audio() {
   if (!mem.son) return null;
   try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; }
@@ -60,11 +60,12 @@ function choisirVoix() {
   if (!window.speechSynthesis) return;
   var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
   voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
+  sansVoixFr = !voix && speechSynthesis.getVoices().length > 0; // des voix, mais aucune en français : mieux vaut se taire que lire avec un accent étranger
 }
 function dire(txt) {
-  if (!mem.son || !window.speechSynthesis) return;
+  if (!mem.son || !window.speechSynthesis || sansVoixFr) return;
   try {
-    speechSynthesis.cancel();
+    speechSynthesis.cancel(); if (!voix) choisirVoix();
     var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/°C/g, 'degrés').replace(/−/g, 'moins '));
     u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.08; if (voix) u.voice = voix;
     speechSynthesis.speak(u);
@@ -85,25 +86,34 @@ function pipo() {
 }
 
 /* ───────────── les écrans ───────────── */
-var age = 4, exps = EXP[4], iExp = 0, exp = null, iE = 0, es = null, sim = null, simNom = '', phase = '', prevu = null, minuteries = [], texteBulle = '';
+var age = 4, exps = EXP[4], iExp = 0, exp = null, essais = [], dernierTirage = {}, iE = 0, es = null, sim = null, simNom = '', phase = '', prevu = null, minuteries = [], texteBulle = '';
+var gele = 0; // juste après un changement d'écran ou d'étape, on ignore les touchers : le deuxième coup d'un double toucher ne choisit rien
+function geler(ms) { // garde anti double-toucher ; sur un appareil lent, elle tient encore 250 ms après l'affichage du nouvel écran
+  gele = performance.now() + (ms || 380);
+  requestAnimationFrame(function () { requestAnimationFrame(function () { gele = Math.max(gele, performance.now() + 250); }); });
+}
+function pret() { return performance.now() >= gele; }
+function melanger(t) { for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
 function apres(ms, fn) { var id = setTimeout(function () { minuteries.splice(minuteries.indexOf(id), 1); fn(); }, ms); minuteries.push(id); }
-function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; taire(); desarmerAide(); $('#bravo').hidden = true; $('#carnet').hidden = true; }
+function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; taire(); desarmerAide(); $('#bravo').hidden = true; $('#carnet').hidden = true; finFete(); }
 function montrer(ecran) {
   document.body.dataset.ecran = ecran;
   ['accueil', 'menu', 'jeu'].forEach(function (k) { $('#' + k).hidden = k !== ecran; });
   $('#maison').hidden = ecran === 'accueil'; $('#progres').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran !== 'jeu'; $('#carnetB').hidden = ecran === 'accueil';
-  if (ecran !== 'jeu') { sim = null; simNom = ''; phase = ''; }
+  if (ecran !== 'jeu') { sim = null; simNom = ''; phase = ''; doigt = null; tenu = false; }
 }
 function fait(e) { return !!mem.faits[age][e.id]; }
 function nbFaits() { return exps.filter(fait).length; }
 function ouverte(i) { if (age === 4) return true; var premier = 0; while (premier < exps.length && fait(exps[premier])) premier++; return i <= premier + 1 || fait(exps[i]); }
 
 function icone(k, t) { // un petit canvas avec le pictogramme k
-  var c = document.createElement('canvas'), r = Math.min(2, window.devicePixelRatio || 1); c.width = c.height = Math.round(t * r); c.style.width = c.style.height = t + 'px'; c.setAttribute('aria-hidden', 'true');
-  var g = c.getContext('2d'); g.scale(r, r); g.translate(t / 2, t / 2); D.icone(g, k, t); return c;
+  var c = document.createElement('canvas'), r = Math.min(2, window.devicePixelRatio || 1), px = Math.round(t * r), cle = k + '@' + px, m = modeles[cle]; c.width = c.height = px; c.style.width = c.style.height = t + 'px'; c.setAttribute('aria-hidden', 'true');
+  if (!m) { m = modeles[cle] = document.createElement('canvas'); m.width = m.height = px; var g = m.getContext('2d'); g.scale(r, r); g.translate(t / 2, t / 2); D.icone(g, k, t); }
+  c.getContext('2d').drawImage(m, 0, 0); return c;
 }
+var modeles = {};
 function allerMenu() {
-  toutArreter(); montrer('menu');
+  toutArreter(); montrer('menu'); geler();
   $('#menuTitre').textContent = age === 4 ? 'Choisis une expérience' : 'Tes expériences';
   $('#compte').textContent = nbFaits() + ' / ' + exps.length;
   var ul = $('#liste'); ul.innerHTML = '';
@@ -111,8 +121,8 @@ function allerMenu() {
   exps.forEach(function (e, i) {
     var li = document.createElement('li'), b = document.createElement('button'), ok = ouverte(i);
     b.type = 'button'; b.className = 'exp' + (fait(e) ? ' fait' : '') + (ok ? '' : ' verrou') + (i === prochaine ? ' ici' : ''); b.dataset.i = i; b.disabled = !ok;
-    b.setAttribute('aria-label', 'Expérience ' + (i + 1) + ' : ' + e.titre + (fait(e) ? ' (réussie)' : ok ? '' : ' (pas encore ouverte)'));
-    var n = document.createElement('i'); n.textContent = i + 1; b.appendChild(n); b.appendChild(icone(e.icone, window.innerWidth > 900 && window.innerHeight > 620 ? 104 : 76));
+    b.setAttribute('aria-label', 'Expérience ' + (i + 1) + '\u00a0: ' + e.titre + (fait(e) ? ' (réussie)' : ok ? '' : ' (pas encore ouverte)'));
+    var n = document.createElement('i'); n.textContent = i + 1; b.appendChild(n); b.appendChild(icone(e.icone, Math.min(window.innerWidth, window.innerHeight) >= 700 ? (age === 7 && window.innerWidth > window.innerHeight ? 104 : 120) : window.innerWidth > 900 && window.innerHeight > 620 ? 104 : 76));
     var s = document.createElement('span'); s.textContent = e.titre; b.appendChild(s);
     if (fait(e)) b.insertAdjacentHTML('beforeend', '<svg class="tampon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M11 21l6 6 12-13"/></svg>');
     else if (!ok) b.insertAdjacentHTML('beforeend', '<svg class="cadenas" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 19v-5a7 7 0 0 1 14 0v5"/><rect x="9" y="19" width="22" height="16" rx="4"/></svg>');
@@ -123,35 +133,50 @@ function ouvrirCarnet() {
   var ul = $('#pages'); ul.innerHTML = ''; $('#carnetAge').textContent = 'Carnet de laboratoire · ' + age + ' ans · ' + nbFaits() + ' / ' + exps.length;
   exps.forEach(function (e, i) {
     var li = document.createElement('li'); li.className = fait(e) ? 'ecrite' : 'vide'; li.appendChild(icone(fait(e) ? e.icone : 'x', 64));
-    var d = document.createElement('div'); d.innerHTML = '<b></b><p></p>'; d.firstChild.textContent = (i + 1) + '. ' + e.titre; d.lastChild.textContent = fait(e) ? e.carnet : 'Page blanche : fais l’expérience pour la remplir.';
+    var d = document.createElement('div'); d.innerHTML = '<b></b><p></p>'; d.firstChild.textContent = (i + 1) + '. ' + e.titre; d.lastChild.textContent = fait(e) ? e.carnet : 'Page blanche\u00a0: fais l’expérience pour la remplir.';
     li.appendChild(d); ul.appendChild(li);
   });
-  $('#carnet').hidden = false; $('#fermer').focus();
+  $('#carnet').hidden = false; ul.scrollTop = 0; $('#fermer').focus({ preventScroll: true }); geler();
   if (age === 4) dire(nbFaits() ? 'Voici ton carnet. Tu as réussi ' + nbFaits() + (nbFaits() > 1 ? ' expériences.' : ' expérience.') : 'Ton carnet est encore vide. Fais une expérience pour le remplir.');
 }
 
 /* ───────────── la scène : un canvas de 1000 × 600, mis à l'échelle ───────────── */
-var toile = $('#toile'), g = toile.getContext('2d'), ech = 1, boucle = false, avant = 0, doigt = null, tenu = false, aide = null, aideId = 0;
+var toile = $('#toile'), g = toile.getContext('2d'), ech = 1, boucle = false, avant = 0, doigt = null, tenu = false, aide = null, aideId = 0, parle = $('#parle'), scene = $('#scene'), fond = null, fondCle = '', ici = [0, 0];
 function tailler() {
   if ($('#jeu').hidden) return;
-  var j = $('#jeu').getBoundingClientRect(), portrait = window.innerWidth < 700 || window.innerWidth < window.innerHeight * 0.95, w, h, pan = $('#panneau');
-  document.body.classList.toggle('portrait', portrait);
-  var R = D.H / D.W;
-  if (portrait) { w = j.width; h = Math.min(w * R, j.height * 0.52); } else { w = j.width - pan.getBoundingClientRect().width - 12; h = j.height; }
-  w = Math.max(120, Math.min(w, h / R) - 8); h = w * R;
+  var W = window.innerWidth, Hh = window.innerHeight, j = $('#jeu').getBoundingClientRect(), portrait = W < 700 || W < Hh * 0.95, w, h, pan = $('#panneau'), R = D.H / D.W;
+  // tablette en largeur : la paillasse est limitée par la largeur, il reste de la hauteur ; la bulle de Pipo passe alors au-dessus d'elle,
+  // en grand, et le panneau de droite ne garde que les choix (sinon : bulle étroite, et un grand vide sous les choix)
+  var HB = age === 4 ? 124 : 112, enHaut = !portrait && Hh > 560 && Math.min(j.width - Math.max(236, Math.min(280, W * 0.22)) - 12, (j.height - HB - 10) / R) >= Math.min(j.width - Math.max(250, Math.min(310, W * 0.25)) - 12, j.height / R) * 0.97;
+  document.body.classList.toggle('portrait', portrait); document.body.classList.toggle('bulleHaut', enHaut);
+  if (enHaut !== (parle.parentNode === scene)) { if (enHaut) scene.insertBefore(parle, toile); else pan.insertBefore(parle, $('#choix')); }
+  if (portrait) { w = j.width; h = Math.min(w * R, j.height * 0.52); } else { w = j.width - pan.getBoundingClientRect().width - 12; h = j.height - (enHaut ? HB + 10 : 0); }
+  w = Math.max(120, Math.min(w, h / R) - 8); h = w * R; parle.style.width = enHaut ? Math.floor(w) + 'px' : ''; parle.style.height = enHaut ? HB + 'px' : '';
   var r = Math.min(2, window.devicePixelRatio || 1);
   toile.style.width = Math.floor(w) + 'px'; toile.style.height = Math.floor(h) + 'px';
   var cw = Math.round(w * r), chh = Math.round(h * r); if (toile.width !== cw || toile.height !== chh) { toile.width = cw; toile.height = chh; }
-  ech = cw / D.W; reveille();
+  ech = cw / D.W; cale(); reveille();
+}
+// le texte de la bulle rapetisse un peu plutôt que de déborder ou de faire défiler le panneau
+function cale() {
+  var b = $('#bulle'), pan = $('#panneau'), haut = parle.parentNode === scene, t, n = 0; var ch = $('#choix'); b.style.fontSize = ''; ch.classList.remove('serre'); if ($('#jeu').hidden) return;
+  if (!haut && pan.scrollHeight > pan.clientHeight + 1) ch.classList.add('serre'); // trop de choix pour la hauteur : image à côté du mot
+  t = parseFloat(getComputedStyle(b).fontSize) || 16; var mini = window.innerHeight < 520 ? 11 : Math.max(12, t * 0.72);
+  while ((haut ? b.offsetHeight > parle.clientHeight : pan.scrollHeight > pan.clientHeight + 1) && t > mini && n++ < 20) { t -= 1; b.style.fontSize = t + 'px'; }
 }
 function decal() { return sim && sim.decor === 'dessus' ? 30 : 0; } // les scènes vues du dessus sont centrées dans la hauteur
 function versScene(e) { var r = toile.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * D.W, (e.clientY - r.top) / r.height * D.H - decal()]; }
 function reveille() { if (!boucle && sim) { boucle = true; avant = performance.now(); requestAnimationFrame(tour); } }
-function tour(t) {
+function tour(t) { // si une image échoue, la boucle n'est pas perdue : le prochain geste la relance
+  var ok = false; try { image(t); ok = true; } finally { if (!ok) boucle = false; }
+}
+function image(t) {
   if (!sim) { boucle = false; return; }
   var dt = Math.min(0.034, Math.max(0.001, (t - avant) / 1000)); avant = t;
   var actif = sim.maj(dt) || tenu;
-  g.setTransform(ech, 0, 0, ech, 0, 0); D.decor(g, sim.decor); g.translate(0, decal()); sim.dessine(g);
+  var cle = sim.decor + '/' + toile.width + '/' + toile.height; // le décor ne change pas : dessiné une fois, recopié à chaque image
+  if (cle !== fondCle) { fond = fond || document.createElement('canvas'); fond.width = toile.width; fond.height = toile.height; var gf = fond.getContext('2d'); gf.setTransform(ech, 0, 0, ech, 0, 0); D.decor(gf, sim.decor); fondCle = cle; }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(fond, 0, 0); g.setTransform(ech, 0, 0, ech, 0, 0); g.translate(0, decal()); sim.dessine(g);
   if (aide) { actif = true; dessineAide(dt); }
   if (phase === 'prevoir') { g.fillStyle = 'rgba(255,250,240,.28)'; g.fillRect(0, -40, D.W, D.H + 40); }
   if (phase === 'essayer' && sim.fini) { phase = 'attente'; desarmerAide(); apres(650, expliquer); }
@@ -181,31 +206,50 @@ toile.addEventListener('pointerdown', function (e) {
   if (!sim || doigt !== null) return; audio();
   if (phase === 'prevoir') { var c = $('#choix'); c.classList.remove('secoue'); void c.offsetWidth; c.classList.add('secoue'); return; }
   if (phase !== 'essayer' && phase !== 'expliquer' && phase !== 'attente') return;
-  var p = versScene(e); desarmerAide();
+  var p = versScene(e); desarmerAide(); ici = p;
   if (sim.bas(p[0], p[1])) { doigt = e.pointerId; tenu = true; try { toile.setPointerCapture(e.pointerId); } catch (x) { /* rien */ } reveille(); e.preventDefault(); }
   else if (phase === 'essayer') armerAide(1200);
 });
-toile.addEventListener('pointermove', function (e) { if (e.pointerId !== doigt || !sim) return; var p = versScene(e); sim.bouge(p[0], p[1]); reveille(); e.preventDefault(); });
-function lache(e) { if (e.pointerId !== doigt) return; doigt = null; tenu = false; if (sim) { var p = versScene(e); sim.haut(p[0], p[1]); reveille(); if (phase === 'essayer') armerAide(); } }
-toile.addEventListener('pointerup', lache); toile.addEventListener('pointercancel', lache);
+toile.addEventListener('pointermove', function (e) { if (e.pointerId !== doigt || !sim) return; var p = ici = versScene(e); sim.bouge(p[0], p[1]); reveille(); e.preventDefault(); });
+// le doigt se lève (ou le système nous le reprend : annule = vrai, et alors ce n'est jamais compté comme un « toucher »)
+function lache(e, annule) {
+  if (e.pointerId !== doigt) return; doigt = null; tenu = false;
+  if (sim) { var p = annule ? ici : versScene(e); sim.haut(p[0], p[1], !!annule); reveille(); if (phase === 'essayer') armerAide(); }
+}
+toile.addEventListener('pointerup', function (e) { lache(e, false); });
+toile.addEventListener('pointercancel', function (e) { lache(e, true); });
+toile.addEventListener('lostpointercapture', function (e) { lache(e, true); });
+toile.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+window.addEventListener('blur', function () { if (doigt !== null) lache({ pointerId: doigt }, true); });
 
 /* ───────────── le déroulé d'une expérience : je prévois, j'essaie, je conclus ───────────── */
-function bulle(txt, voixAussi) { texteBulle = txt; var b = $('#bulle'); b.textContent = txt.replace(/ ([:!?])/g, '\u00a0$1'); b.classList.remove('neuf'); void b.offsetWidth; b.classList.add('neuf'); if (voixAussi) dire(txt); }
+function bulle(txt, voixAussi) { texteBulle = txt; var b = $('#bulle'); b.textContent = txt.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); cale(); b.classList.remove('neuf'); void b.offsetWidth; b.classList.add('neuf'); if (voixAussi) dire(txt); }
 L.dit = function (txt) { bulle(txt, age === 4); };
 function etape(n) { var c = $('#etapes').children; for (var i = 0; i < c.length; i++) { c[i].classList.toggle('ici', i === n); c[i].classList.toggle('vu', i < n); } }
 function majProgres() {
-  var ol = $('#progres'); ol.innerHTML = ''; var n = exp.essais.length + (exp.conclusion ? 1 : 0);
-  for (var i = 0; i < n; i++) { var li = document.createElement('li'); if (i < iE || phase === 'fin') li.className = 'fait'; else if (i === iE) li.className = 'ici'; if (i >= exp.essais.length) li.classList.add('etoile'); ol.appendChild(li); }
+  var ol = $('#progres'); ol.innerHTML = ''; var n = essais.length + (exp.conclusion ? 1 : 0);
+  for (var i = 0; i < n; i++) { var li = document.createElement('li'); if (i < iE || phase === 'fin') li.className = 'fait'; else if (i === iE) li.className = 'ici'; if (i >= essais.length) li.classList.add('etoile'); ol.appendChild(li); }
   ol.setAttribute('aria-label', 'Essai ' + Math.min(n, iE + 1) + ' sur ' + n);
 }
 function vider(el) { el.innerHTML = ''; el.hidden = true; }
+// les essais de cette partie : ordre tiré au sort quand il est libre, variantes, cachette de l'aimant… et jamais deux fois de suite le même tirage
+function tirer(e) {
+  var n = e.libre === 1 ? e.essais.length : e.libre || 0, cle = age + e.id, l, sig, k = 0, c1 = Math.random() < 0.5 ? 0 : 2, c2 = (c1 + 1 + Math.floor(Math.random() * 2)) % 3, nb = 0;
+  do {
+    l = e.essais.map(function (x) { return x.ou ? x.ou[Math.floor(Math.random() * x.ou.length)] : x; }); l = melanger(l.slice(0, n)).concat(l.slice(n));
+    sig = l.map(function (x) { return JSON.stringify(x.o); }).join('|') + c1 + c2;
+  } while (sig === dernierTirage[cle] && ++k < 12);
+  dernierTirage[cle] = sig;
+  // la première cachette n'est jamais la boîte du milieu : la boussole part juste en dessous, et son aiguille n'y serait pas déviée
+  return l.map(function (x) { if (!x.o || x.o.cache !== 'hasard') return x; var y = Object.create(x); y.o = { mode: x.o.mode, cache: nb++ ? c2 : c1 }; return y; });
+}
 function ouvrir(i) {
-  toutArreter(); iExp = i; exp = exps[i]; iE = 0; sim = null; simNom = ''; montrer('jeu');
+  toutArreter(); iExp = i; exp = exps[i]; essais = tirer(exp); iE = 0; sim = null; simNom = ''; montrer('jeu');
   $('#titreExp').textContent = exp.titre; $('#etapes').hidden = age === 4; $('#etapes').lastElementChild.hidden = !exp.conclusion;
   tailler(); lancerEssai();
 }
 function lancerEssai() {
-  es = exp.essais[iE]; var nom = es.sim || exp.sim;
+  es = essais[iE]; var nom = es.sim || exp.sim; doigt = null; tenu = false; geler();
   if (nom !== simNom) { sim = S[nom](); simNom = nom; }
   sim.essai(es.o); prevu = null; vider($('#choix')); vider($('#actions')); $('#suite').hidden = true; $('#panneau').dataset.humeur = '';
   if (es.choix) {
@@ -213,19 +257,20 @@ function lancerEssai() {
     var c = $('#choix'); c.hidden = false; c.className = es.choix.length > 2 ? 'trois' : '';
     es.choix.forEach(function (ch) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'choix' + (ch[2] ? '' : ' mots'); b.dataset.r = ch[0];
-      if (ch[2]) b.appendChild(icone(ch[2], age === 4 ? 92 : 60)); var s = document.createElement('span'); s.textContent = ch[1]; b.appendChild(s); c.appendChild(b);
+      if (ch[2]) b.appendChild(icone(ch[2], tailleImage())); var s = document.createElement('span'); s.textContent = ch[1]; b.appendChild(s); c.appendChild(b);
     });
   } else { phase = 'essayer'; etape(1); bulle(es.q + ' ' + es.faire, age === 4); boutonsSim(); armerAide(); }
-  majProgres(); reveille();
+  majProgres(); cale(); reveille();
 }
+function tailleImage() { var c = document.body.classList, grand = c.contains('portrait') && window.innerWidth >= 600; return age === 4 ? (grand ? 136 : c.contains('bulleHaut') ? 104 : 92) : (grand ? 84 : c.contains('bulleHaut') ? 70 : 60); }
 function boutonsSim() {
   var a = $('#actions'); vider(a); if (!sim.boutons.length) return; a.hidden = false;
-  sim.boutons.forEach(function (bt) { var b = document.createElement('button'); b.type = 'button'; b.textContent = bt.mot; b.addEventListener('click', function () { bt.fn(); reveille(); desarmerAide(); armerAide(); }); a.appendChild(b); });
+  sim.boutons.forEach(function (bt) { var b = document.createElement('button'); b.type = 'button'; b.textContent = bt.mot; b.addEventListener('click', function () { if (!pret()) return; bt.fn(); reveille(); desarmerAide(); armerAide(); }); a.appendChild(b); });
 }
 function prevoir(r) {
   if (phase !== 'prevoir') return; prevu = r; phase = 'essayer'; etape(1); L.son('clic');
   [].forEach.call($('#choix').children, function (b) { b.disabled = true; b.classList.toggle('pris', b.dataset.r === r); });
-  bulle((age === 4 ? '' : 'Vérifions ! ') + es.faire, age === 4); boutonsSim(); reveille(); armerAide();
+  bulle((age === 4 ? '' : 'Vérifions ! ') + es.faire, age === 4); boutonsSim(); cale(); reveille(); armerAide();
 }
 function expliquer() {
   if (phase !== 'attente') return; phase = 'expliquer';
@@ -235,31 +280,35 @@ function expliquer() {
   $('#panneau').dataset.humeur = juste === false ? 'surprise' : 'joie'; L.son(juste === false ? 'ding' : 'bravo');
   bulle(debut + es.pourquoi, age === 4); vider($('#actions'));
   iE++; majProgres(); iE--;
-  var s = $('#suite'); s.hidden = false; s.setAttribute('aria-label', 'Continuer'); if (!tenu) s.focus({ preventScroll: true });
+  var s = $('#suite'); s.hidden = false; s.setAttribute('aria-label', 'Continuer'); cale(); if (!tenu) s.focus({ preventScroll: true });
 }
 function suite() {
-  $('#suite').hidden = true; taire();
-  if (phase === 'expliquer') { iE++; if (iE < exp.essais.length) lancerEssai(); else if (exp.conclusion) conclure(); else terminer(); }
-  else if (phase === 'conclu') terminer();
+  if ((phase !== 'expliquer' && phase !== 'conclu') || !pret()) return; // un deuxième toucher trop rapide ne fait rien (et ne coupe pas la voix)
+  $('#suite').hidden = true; taire(); L.son('clic');
+  if (phase === 'expliquer') { iE++; if (iE < essais.length) lancerEssai(); else if (exp.conclusion) conclure(); else terminer(); }
+  else terminer();
 }
 function conclure() {
-  phase = 'conclure'; etape(2); majProgres(); vider($('#actions')); $('#panneau').dataset.humeur = '';
+  phase = 'conclure'; etape(2); majProgres(); vider($('#actions')); $('#panneau').dataset.humeur = ''; geler();
   var cc = exp.conclusion, c = $('#choix'); bulle('Je conclus. ' + cc.q, false); c.innerHTML = ''; c.hidden = false; c.className = 'phrases';
-  var ordre = cc.choix.map(function (x, i) { return i; }), dec = (exp.id.length + exp.titre.length) % 3; ordre = ordre.slice(dec).concat(ordre.slice(0, dec));
+  var ordre = melanger(cc.choix.map(function (x, i) { return i; })); // la bonne phrase n'est jamais deux parties de suite à la même place
+  if (ordre.indexOf(0) === dernierTirage['c' + exp.id]) ordre.push(ordre.shift()); dernierTirage['c' + exp.id] = ordre.indexOf(0);
   ordre.forEach(function (i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'choix mots'; b.dataset.c = i; var s = document.createElement('span'); s.textContent = cc.choix[i][0]; b.appendChild(s); c.appendChild(b); });
+  cale();
 }
 function conclureAvec(b) {
   if (phase !== 'conclure') return; var ch = exp.conclusion.choix[+b.dataset.c];
-  if (ch[1]) { phase = 'conclu'; b.classList.add('vrai'); [].forEach.call($('#choix').children, function (x) { x.disabled = true; }); $('#panneau').dataset.humeur = 'joie'; L.son('bravo'); bulle('Exactement ! ' + exp.carnet, false); iE++; majProgres(); $('#suite').hidden = false; $('#suite').focus({ preventScroll: true }); }
+  if (ch[1]) { phase = 'conclu'; b.classList.add('vrai'); [].forEach.call($('#choix').children, function (x) { x.disabled = true; }); $('#panneau').dataset.humeur = 'joie'; L.son('bravo'); bulle('Exactement ! ' + exp.carnet, false); iE++; majProgres(); $('#suite').hidden = false; cale(); $('#suite').focus({ preventScroll: true }); }
   else { b.disabled = true; b.classList.add('ecarte'); $('#panneau').dataset.humeur = 'surprise'; L.son('ding'); bulle('Pas tout à fait. ' + ch[2] + ' Relis les autres phrases.', false); }
+  geler(250);
 }
 function terminer() {
-  phase = 'fin'; desarmerAide(); var neuf = !fait(exp), adresse = '';
+  phase = 'fin'; desarmerAide(); geler(650); var neuf = !fait(exp), adresse = '';
   if (neuf) { mem.faits[age][exp.id] = 1; noter(); try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(String(age), 'matiere-' + age + '-' + exp.id) || ''; } catch (e) { adresse = ''; } }
   var tout = nbFaits() === exps.length, suivante = -1;
   for (var k = 1; k <= exps.length && suivante < 0; k++) { var j = (iExp + k) % exps.length; if (!fait(exps[j]) && ouverte(j)) suivante = j; }
-  $('#bravoSur').textContent = tout ? 'Carnet complet !' : 'Expérience réussie !';
-  $('#bravoTitre').textContent = tout ? 'Bravo, grand savant !' : exp.titre;
+  $('#bravoSur').textContent = tout ? 'Carnet complet\u00a0!' : 'Expérience réussie\u00a0!';
+  $('#bravoTitre').textContent = tout ? 'Bravo, grand savant\u00a0!' : exp.titre;
   $('#bravoNote').textContent = exp.carnet; $('#bravoCompte').textContent = nbFaits() + ' / ' + exps.length + (nbFaits() > 1 ? ' pages remplies' : ' page remplie');
   var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
   var sv = $('#suivante'); sv.hidden = suivante < 0; sv.dataset.i = suivante;
@@ -269,13 +318,13 @@ function terminer() {
 }
 
 /* ───────────── la fête : des bulles de toutes les couleurs ───────────── */
+// des bulles en HTML, animées par transform et opacity seulement : c'est le compositeur qui travaille, pas le script
+var feteId = 0;
+function finFete() { clearTimeout(feteId); var c = $('#fete'); c.hidden = true; c.innerHTML = ''; }
 function feter() {
-  if (L.calme) return; var c = $('#fete'), x = c.getContext('2d'), w = c.width = window.innerWidth, h = c.height = window.innerHeight, ps = [], t0 = performance.now(), cs = ['#ffc93c', '#ff6b5e', '#42c6a5', '#3aa7e8', '#e85fb0'];
-  for (var i = 0; i < 46; i++) ps.push({ x: Math.random() * w, y: h + Math.random() * h * 0.5, r: 6 + Math.random() * 16, v: 180 + Math.random() * 260, c: cs[i % 5], p: Math.random() * 6 });
-  c.hidden = false;
-  (function pas(t) { var e = (t - t0) / 1000; x.clearRect(0, 0, w, h); if (e > 3.2 || $('#bravo').hidden) { c.hidden = true; return; }
-    ps.forEach(function (p) { var y = p.y - p.v * e, xx = p.x + Math.sin(e * 3 + p.p) * 18; x.globalAlpha = Math.max(0, 1 - e / 3.2); x.fillStyle = p.c; x.beginPath(); x.arc(xx, y, p.r, 0, 6.3); x.fill(); x.strokeStyle = '#2b2140'; x.lineWidth = 3; x.stroke(); x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.arc(xx - p.r * 0.3, y - p.r * 0.3, p.r * 0.25, 0, 6.3); x.fill(); });
-    requestAnimationFrame(pas); })(t0);
+  finFete(); if (L.calme) return; var c = $('#fete'), cs = ['#ffc93c', '#ff6b5e', '#42c6a5', '#3aa7e8', '#e85fb0'], h = '';
+  for (var i = 0; i < 30; i++) h += '<i style="left:' + (2 + Math.random() * 94).toFixed(1) + '%;width:' + (14 + Math.random() * 30).toFixed(0) + 'px;background:' + cs[i % 5] + ';--d:' + (1.9 + Math.random() * 1.3).toFixed(2) + 's;--t:' + (Math.random() * 0.7).toFixed(2) + 's;--dx:' + (Math.random() * 90 - 45).toFixed(0) + 'px"></i>';
+  c.innerHTML = h; c.hidden = false; feteId = setTimeout(finFete, 4200);
 }
 
 /* ───────────── l'image de l'accueil ───────────── */
@@ -297,26 +346,26 @@ function heros() {
 function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', String(!mem.son)); b.setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
 function demarrer() {
   $('#pipoA').innerHTML = pipo(); $('#pipo').innerHTML = pipo(); $('#pipoB').innerHTML = pipo(); majSon(); heros();
-  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { audio(); L.son('clic'); age = +b.dataset.age; exps = EXP[age]; document.body.dataset.age = age; allerMenu(); if (age === 4) dire('Choisis une expérience.'); }); });
-  $('#liste').addEventListener('click', function (e) { var b = e.target.closest('button.exp'); if (b && !b.disabled) { audio(); L.son('clic'); ouvrir(+b.dataset.i); } });
-  $('#choix').addEventListener('click', function (e) { var b = e.target.closest('button.choix'); if (!b || b.disabled) return; audio(); if (b.dataset.c !== undefined) conclureAvec(b); else prevoir(b.dataset.r); });
-  $('#suite').addEventListener('click', function () { L.son('clic'); suite(); });
-  $('#maison').addEventListener('click', function () { L.son('clic'); if (document.body.dataset.ecran === 'menu') { toutArreter(); montrer('accueil'); heros(); } else allerMenu(); });
+  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { if (!pret()) return; audio(); L.son('clic'); age = +b.dataset.age; exps = EXP[age]; document.body.dataset.age = age; allerMenu(); if (age === 4) dire('Choisis une expérience.'); }); });
+  $('#liste').addEventListener('click', function (e) { var b = e.target.closest('button.exp'); if (b && !b.disabled && pret()) { audio(); L.son('clic'); ouvrir(+b.dataset.i); } });
+  $('#choix').addEventListener('click', function (e) { var b = e.target.closest('button.choix'); if (!b || b.disabled || !pret()) return; audio(); if (b.dataset.c !== undefined) conclureAvec(b); else prevoir(b.dataset.r); });
+  $('#suite').addEventListener('click', suite);
+  $('#maison').addEventListener('click', function () { if (!pret()) return; L.son('clic'); if (document.body.dataset.ecran === 'menu') { toutArreter(); montrer('accueil'); geler(); heros(); } else allerMenu(); });
   $('#redire').addEventListener('click', function () { if (!mem.son) { mem.son = true; noter(); majSon(); } dire(texteBulle); });
   $('#son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (!mem.son) taire(); else L.son('clic'); });
-  $('#carnetB').addEventListener('click', function () { L.son('clic'); ouvrirCarnet(); });
-  $('#fermer').addEventListener('click', function () { $('#carnet').hidden = true; taire(); });
-  $('#suivante').addEventListener('click', function () { L.son('clic'); ouvrir(+this.dataset.i); });
-  $('#versMenu').addEventListener('click', function () { L.son('clic'); allerMenu(); });
-  $('#versCarnet').addEventListener('click', function () { L.son('clic'); allerMenu(); ouvrirCarnet(); });
+  $('#carnetB').addEventListener('click', function () { if (!pret()) return; L.son('clic'); ouvrirCarnet(); });
+  $('#fermer').addEventListener('click', function () { if (!pret()) return; $('#carnet').hidden = true; taire(); geler(); });
+  $('#suivante').addEventListener('click', function () { if (!pret()) return; L.son('clic'); ouvrir(+this.dataset.i); });
+  $('#versMenu').addEventListener('click', function () { if (!pret()) return; L.son('clic'); allerMenu(); });
+  $('#versCarnet').addEventListener('click', function () { if (!pret()) return; L.son('clic'); allerMenu(); ouvrirCarnet(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (!$('#carnet').hidden) $('#carnet').hidden = true; } });
   var rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { tailler(); if (!$('#accueil').hidden) heros(); }, 80); });
   window.addEventListener('pagehide', taire);
   document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); else reveille(); });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { heros(); reveille(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { modeles = {}; fondCle = ''; if (!$('#accueil').hidden) heros(); tailler(); reveille(); });
   // pour les essais automatiques : où en est le jeu, et où poser le doigt
-  window.__labo = { etat: function () { return { phase: phase, age: age, exp: exp && exp.id, essai: iE, fini: !!(sim && sim.fini), resultat: sim && sim.resultat, boucle: boucle }; },
+  window.__labo = { pret: pret, etat: function () { return { phase: phase, age: age, exp: exp && exp.id, essai: iE, fini: !!(sim && sim.fini), resultat: sim && sim.resultat, boucle: boucle }; },
     geste: function () { return sim ? sim.geste() : []; }, ecran: function (p) { var r = toile.getBoundingClientRect(); return [r.left + p[0] / D.W * r.width, r.top + (p[1] + decal()) / D.H * r.height]; } };
 }
 demarrer();

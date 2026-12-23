@@ -8,20 +8,27 @@
 [hidden] { display: none !important; }
 html, body { height: 100%; }
 body { margin: 0; overflow: hidden; color: var(--encre); font-family: "Baloo 2", system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
-  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; touch-action: pan-y; -webkit-touch-callout: none; overscroll-behavior: none;
   background: linear-gradient(100deg, #ffe9c2 0%, #cdeeff 30%, #a9dcff 55%, #8f9fe6 82%, #4a4f9c 100%); }
+html { touch-action: pan-y; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+button, a, .terre { touch-action: manipulation; }
 a { color: inherit; }
 p, h1, h2 { margin: 0; }
 svg text { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; fill: var(--encre); }
 .dessin { display: block; width: 100%; height: auto; }
 
 #decor { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-#decor svg { width: 100%; height: 100%; display: block; }
-#decor .nuages { animation: derive 60s ease-in-out infinite alternate; }
-#decor .scintille { animation: scintille 3.2s ease-in-out infinite; }
-#decor .astre-fond { animation: respire 7s ease-in-out infinite; transform-origin: 110px 110px; }
-@keyframes derive { to { transform: translateX(70px); } }
+#decor { overflow: hidden; contain: strict; }
+#decor > * { position: absolute; }
+#decor svg { display: block; width: 100%; height: 100%; }
+.d-soleil { left: max(-20px, 1vw); top: 4px; width: clamp(130px, 17vw, 210px); aspect-ratio: 1; animation: respire 7s ease-in-out infinite; }
+.d-lune { right: 4vw; top: 56px; width: clamp(64px, 9vw, 116px); aspect-ratio: 120 / 110; }
+.d-etoiles { right: 0; top: 16px; width: 42%; height: 40%; animation: scintille 3.2s ease-in-out infinite; }
+.d-etoiles.e1 { animation-delay: -1.1s; } .d-etoiles.e2 { animation-delay: -2.2s; }
+.d-nuages { left: 12%; top: 5%; width: 62%; height: 30%; animation: derive0 60s ease-in-out infinite alternate; }
+#decor .d-collines { left: 0; bottom: 0; width: 100%; height: 32%; min-height: 200px; }
+@keyframes derive0 { to { transform: translateX(70px); } }
 @keyframes scintille { 50% { opacity: .25; } }
 @keyframes respire { 50% { transform: scale(1.06); } }
 
@@ -64,12 +71,14 @@ h2 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; line-height: 1.1; }
 
 /* ---- l'accueil ---- */
 #accueil { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: center; width: 100%; max-width: 1120px; }
-#grandeRoue { width: min(100%, 76vh); margin: 0 auto; filter: drop-shadow(0 10px 14px rgba(43, 37, 64, .25)); }
+#grandeRoue { width: min(100%, 76vh); margin: 0 auto; }
+/* l'ombre de la roue : un disque flou posé dessous, qu'on ne recalcule jamais (pas de filtre sur un dessin qui bouge) */
+#grandeRoue, #finRoue { position: relative; }
+#grandeRoue::before, #finRoue::before { content: ""; position: absolute; left: 1.4%; top: 5%; width: 97.2%; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 10px 22px rgba(43, 37, 64, .32); }
+#grandeRoue > svg, #finRoue > svg { position: relative; }
+.au-centre { position: absolute; left: 36.5%; top: 35.2%; width: 27.4%; animation: saute 2.4s ease-in-out infinite; pointer-events: none; }
 .roue .tourne { transition: transform 1.5s cubic-bezier(.3, 1.2, .4, 1); }
-.roue .soleil, .orbite .soleil { animation: tourne 40s linear infinite; }
-.orbite .soleil { transform-origin: 210px 132px; }
-.roue .au-centre { animation: saute 2.4s ease-in-out infinite; }
-@keyframes tourne { to { transform: rotate(360deg); } }
+.roue .qm { transform-box: fill-box; transform-origin: center; transition: transform 1.5s cubic-bezier(.3, 1.2, .4, 1); }
 @keyframes saute { 50% { transform: translateY(-6px); } }
 .roue .mois text, .roue .nomsaison { pointer-events: none; }
 .roue .mois .rang { opacity: .55; }
@@ -95,6 +104,7 @@ h2 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; line-height: 1.1; }
 .mini-cal .cal-titre { font-size: .8rem; padding: 0; }
 .mini-cal .cal-grille { gap: 1px; flex: 1; }
 .mini-cal .case, .mini-cal .cal-jour { font-size: .6rem; min-height: 0; height: auto; border-width: 0; border-radius: 4px; line-height: 1.2; }
+.mini-cal .case.ce-jour { background: var(--corail); color: #fff; }
 
 /* ---- la carte des étapes ---- */
 #carte { width: 100%; max-width: 900px; text-align: center; }
@@ -111,6 +121,10 @@ h2 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; line-height: 1.1; }
 #jeu { width: 100%; max-width: 1160px; align-self: stretch; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 #consigne { background: var(--papier); border-radius: 22px; box-shadow: var(--ombre); padding: 8px 18px 9px 10px; display: flex; gap: 12px; align-items: center; border-bottom: 6px solid var(--jaune); }
 #num { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--jaune); border: 3px solid var(--encre); display: grid; place-items: center; font-weight: 800; font-size: 1.35rem; }
+#consigne .mots { flex: 1 1 auto; min-width: 0; }
+#indice { flex: none; height: 52px; margin: -4px 0; display: block; }
+#indice svg { height: 100%; width: auto; border-radius: 12px; border: 3px solid var(--encre); background: #fff; }
+#indice svg.symbole { border: 0; background: none; border-radius: 0; }
 #titre { display: block; color: var(--corail); font-weight: 800; font-size: 1rem; line-height: 1.1; }
 #texte { font-size: clamp(1.08rem, 2vw, 1.34rem); line-height: 1.22; font-weight: 500; }
 #texte b { font-weight: 800; }
@@ -124,8 +138,7 @@ body[data-age="4"] #texte { font-size: clamp(1.2rem, 2.4vw, 1.6rem); }
 #cote { min-height: 0; display: grid; align-content: safe center; }
 #plateau[data-forme="large"] #cote { align-content: start; }
 #reponses, #aide { grid-area: 1 / 1; min-width: 0; }
-.cadre svg { border-radius: 18px; }
-.cadre { filter: drop-shadow(0 4px 0 rgba(43, 37, 64, .2)); }
+.cadre svg { border-radius: 18px; box-shadow: 0 4px 0 rgba(43, 37, 64, .2); }
 .vignette { border-radius: 14px; }
 
 /* les réponses à choix */
@@ -158,6 +171,8 @@ body[data-age="4"] #texte { font-size: clamp(1.2rem, 2.4vw, 1.6rem); }
 /* l'aide de Timi */
 #aide { background: var(--papier); border-radius: 24px; box-shadow: var(--ombre); padding: 14px 18px 16px; display: grid; grid-template-columns: 86px 1fr; gap: 6px 14px; align-items: center; border: 3px solid var(--corail); animation: monte .35s ease-out; align-self: center; }
 #aideTimi svg { width: 86px; }
+#aide.avec-image { grid-template-columns: minmax(96px, 32%) 1fr; }
+#aide.avec-image #aideTimi svg { width: 100%; border-radius: 12px; border: 3px solid var(--encre); }
 #aideTexte { font-size: clamp(1.08rem, 2vw, 1.3rem); line-height: 1.28; font-weight: 500; }
 #aideTexte b { font-weight: 800; color: #c63c2c; }
 #compris { grid-column: 1 / -1; justify-self: center; margin-top: 6px; justify-content: center; }
@@ -166,8 +181,8 @@ body[data-age="4"] #texte { font-size: clamp(1.2rem, 2.4vw, 1.6rem); }
 .bulle { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 12px; }
 .bulle p { background: var(--papier); border-radius: 20px; padding: 12px 16px; font-size: 1.15rem; font-weight: 500; line-height: 1.25; box-shadow: var(--ombre); }
 .grand-timi svg { max-height: min(50vh, 420px); }
-.timi .yeux { animation: cligne 4.5s infinite; transform-origin: 60px 52px; }
-@keyframes cligne { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.timi .yeux { transform-origin: 60px 52px; }
+.cligne .timi .yeux { transform: scaleY(.1); }
 .vignette .zzz { animation: zzz 2.6s ease-in-out infinite; }
 @keyframes zzz { 50% { transform: translateY(-5px); opacity: .6; } }
 .vignette .neige { animation: tombe 5s linear infinite; }
@@ -235,9 +250,9 @@ body[data-age="4"] #aideTexte { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
 .train.touche { padding-top: 13%; gap: 6px 4px; }
 .train.touche .wag { width: 13.2%; min-width: 88px; transition: transform .12s; }
 .train.touche .wag:active { transform: translateY(4px); }
-.train.touche .wag.ici svg.wagon { filter: drop-shadow(0 0 0 var(--encre)); }
 .passager { position: absolute; left: 14%; right: 14%; bottom: 78%; animation: saute 1.8s ease-in-out infinite; pointer-events: none; }
-.wag.montre svg.wagon, .wag.oui svg.wagon { animation: appel .5s ease-in-out infinite alternate; filter: drop-shadow(0 0 6px #1f9d6e) drop-shadow(0 0 2px #1f9d6e); }
+.wag.montre svg.wagon, .wag.oui svg.wagon { animation: appel .5s ease-in-out infinite alternate; }
+.wag.montre svg.wagon > path:first-child, .wag.oui svg.wagon > path:first-child { stroke: #1f9d6e; stroke-width: 7; }
 .wag.non { animation: non .45s; }
 
 /* ranger : le rail, la bande, la frise */
@@ -272,12 +287,14 @@ body[data-age="4"] #aideTexte { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
 .feuille .ms { font-weight: 700; font-size: .98rem; padding: 0 4px; }
 .feuille:not(.ici):not(.cible) { opacity: .55; }
 .escalier { display: grid; gap: 8px; }
-.escalier div { min-height: 44px; border: 3px solid var(--encre); border-radius: 12px; box-shadow: 0 4px 0 var(--encre); display: flex; align-items: center; }
-.escalier span { white-space: nowrap; font-weight: 800; padding: 0 10px; background: rgba(255, 255, 255, .75); border-radius: 8px; margin-left: 6px; }
+.escalier div { min-height: 40px; display: flex; align-items: stretch; gap: 10px; }
+.escalier i { flex: none; width: calc((100% - 10.5em) * var(--l) / 100); min-width: 14px; border: 3px solid var(--encre); border-radius: 12px; box-shadow: 0 4px 0 var(--encre); }
+.escalier span { white-space: nowrap; font-weight: 800; align-self: center; }
 .frise .ligne { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); border-top: 6px solid var(--encre); margin-top: 40px; position: relative; }
 .frise .an { position: relative; text-align: center; padding-top: 12px; font-weight: 800; font-size: clamp(.8rem, 1.5vw, 1.05rem); min-height: 64px; }
 .frise .an i { position: absolute; top: -12px; left: 50%; width: 4px; height: 18px; margin-left: -2px; background: var(--encre); border-radius: 2px; }
-.frise .an em { display: block; font-style: normal; font-size: .8rem; color: #c63c2c; }
+.frise .an em { position: absolute; left: 0; top: 100%; margin-top: -26px; white-space: nowrap; font-style: normal; font-size: .8rem; color: #c63c2c; }
+.frise { padding-bottom: 6px; }
 .frise .an.naissance i { width: 20px; height: 20px; border-radius: 50%; margin-left: -10px; top: -13px; background: var(--corail); border: 3px solid var(--encre); }
 .frise .an.marque span { background: #b6efcf; border-radius: 8px; padding: 0 4px; box-shadow: 0 0 0 3px #1f9d6e; }
 
@@ -307,10 +324,11 @@ body[data-age="4"] #aideTexte { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
 /* ---- tablette en hauteur et téléphone ---- */
 @media (max-width: 820px) and (orientation: portrait), (max-width: 620px) {
   #accueil { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  #grandeRoue { width: min(72vw, 36vh); }
+  #grandeRoue { width: min(72vw, 32vh); }
   .affiche { padding: 14px 16px; text-align: center; }
   .histoire { font-size: 1rem; }
-  #plateau, #plateau[data-forme="large"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: start; }
+  #plateau, #plateau[data-forme="large"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; gap: 16px; }
+  #jeu { gap: 12px; }
   #scene > svg.dessin, #scene .cadre svg, #scene .sans-noms svg, #scene .roue-date svg { max-height: 32vh; }
   .grand-timi { display: none; }
   #scene:has(> .grand-timi) { display: none; }
@@ -324,16 +342,18 @@ body[data-age="4"] #aideTexte { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
   #etoiles { padding: 7px 9px; gap: 1px; } #etoiles span { width: 26px; height: 26px; }
   main { padding-left: calc(8px + var(--g)); padding-right: calc(8px + var(--d)); }
   .panneau { padding: 16px 14px; border-radius: 22px; }
-  #etapes { grid-template-columns: 1fr; gap: 8px; }
-  .etape { min-height: 52px; font-size: 1.02rem; } .etape .no { width: 40px; height: 40px; }
+  #etapes { grid-template-columns: 1fr; gap: 5px; margin-top: 8px; }
+  .etape { min-height: 44px; font-size: 1rem; padding: 2px 14px 2px 4px; } .etape .no { width: 34px; height: 34px; font-size: 1.05rem; border-width: 2px; }
+  #carte .choix { margin-top: 10px; } #carte { padding: 12px 12px 14px; } #changer { min-height: 46px; }
   #consigne { padding: 6px 12px 7px 8px; gap: 8px; border-radius: 18px; } #num { width: 38px; height: 38px; font-size: 1.1rem; }
   .options { gap: 9px; }
   .options.c4, .options.c5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .option { font-size: 1.08rem; padding: 6px 8px; min-height: 54px; border-radius: 16px; }
   .option.image span { font-size: 1.02rem; }
-  .options.c2 .option.nue svg.vignette { max-height: 19vh; }
+  .options.c2 .option.nue svg.vignette { max-height: 18vh; }
   #plateau[data-forme="large"] .options.c4 .option.image svg { max-height: 17vh; }
-  .rail { grid-template-columns: repeat(min(var(--nb), 4), minmax(0, 1fr)); gap: 5px; }
+  .rail { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .rail[style*="--nb:5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .rail li { min-height: 48px; font-size: .92rem; padding: 3px; } .rail li .rang { font-size: 1.1rem; }
   .frise-rail { grid-template-columns: repeat(5, minmax(0, 1fr)); } .frise-rail li { font-size: .7rem; } .rail li b { font-size: 1rem; }
   .train > * { min-width: 0; width: 24%; } .train.touche .wag { min-width: 0; width: 23.5%; } .train.touche { padding-top: 20%; gap: 44px 3px; }
@@ -382,7 +402,43 @@ body[data-age="4"] #aideTexte { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
   .feuille { min-height: 104px; max-width: 150px; } .feuille .nb { font-size: 2rem; }
   .escalier { gap: 5px; } .escalier div { min-height: 34px; }
   #aide { padding: 9px 14px 11px; grid-template-columns: 56px 1fr; } #aideTimi svg { width: 56px; } #aideTexte { font-size: 1rem; } #compris { min-height: 46px; margin-top: 2px; }
-  #bravoTimi { width: 70px; margin-top: 0; } #bravoTexte, #finTexte { font-size: 1rem; } #finRoue { display: none; } .choix { margin-top: 8px; }
+  #finTexte { font-size: 1rem; } #finRoue { display: none; } .choix { margin-top: 8px; }
+  /* la carte des étapes : trois colonnes, le bouton « Changer d'âge » à côté du titre */
+  #carte { max-width: none; position: relative; }
+  #carte h2 { line-height: 44px; font-size: 1.35rem; }
+  #carte .choix { position: absolute; right: 14px; top: 10px; margin: 0; }
+  #changer { min-height: 44px; font-size: .95rem; padding: 2px 16px; }
+  #etapes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px 10px; margin-top: 6px; }
+  .etape { min-height: 46px; font-size: .92rem; gap: 8px; padding: 3px 10px 3px 4px; } .etape .no { width: 36px; height: 36px; font-size: 1.05rem; }
+  /* le bravo : Timi à gauche, le texte à droite, tout tient sans défiler */
+  #bravo { max-width: 700px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; text-align: left; padding: 12px 20px 14px; }
+  #bravoTimi { grid-row: 1 / 3; width: 84px; margin: 0; }
+  #bravoTexte { font-size: 1.02rem; line-height: 1.25; margin-top: 2px; }
+  #paquet, #bravo .choix { grid-column: 1 / -1; }
+  #paquet { margin-top: 10px; padding: 7px 16px; max-width: none; justify-self: center; }
+  #paquet .cartes { width: 34px; height: 42px; }
+  #fin { padding: 14px 20px 16px; }
+  /* l'aide de Timi : elle tient toujours à l'écran */
+  body[data-age="4"] #aideTexte { font-size: 1.05rem; }
+  #aide.avec-image { grid-template-columns: minmax(96px, 24%) 1fr; }
+  #plateau[data-forme="large"]:has(#aide:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; align-items: center; }
+  #plateau[data-forme="large"]:has(#aide:not([hidden])) .train > * { width: 23%; }
+  #plateau[data-forme="large"]:has(#aide:not([hidden])) .train.touche { padding-top: 16%; gap: 30px 3px; }
+  #plateau[data-forme="large"]:has(#aide:not([hidden])) .rail { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #plateau[data-forme="large"]:has(#aide:not([hidden])) .bande > div { width: 22%; }
+  #indice { height: 44px; }
+  /* le calendrier à toucher : il prend toute la hauteur à gauche, la consigne passe à droite, le nom du mois se lit sur le côté */
+  #jeu:has(#plateau[data-type="grille"]) { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 7px 12px; }
+  #jeu:has(#plateau[data-type="grille"]) #plateau { display: contents; }
+  #plateau[data-type="grille"] #scene { grid-column: 1; grid-row: 1 / 3; padding: 0; background: none; box-shadow: none; align-self: center; }
+  #jeu:has(#plateau[data-type="grille"]) #consigne { grid-column: 2; grid-row: 1; position: static; }
+  #plateau[data-type="grille"] #cote { grid-column: 2; grid-row: 2; }
+  #plateau[data-type="grille"] .cal { max-width: none; display: grid; grid-template-columns: auto minmax(0, 1fr); padding: 4px 6px 7px 4px; }
+  #plateau[data-type="grille"] .cal-titre { writing-mode: vertical-rl; transform: rotate(180deg); margin: 0 5px 0 0; padding: 0 1px; font-size: 1.05rem; line-height: 1.3; }
+  #plateau[data-type="grille"] .cal-grille { gap: 2px 3px; }
+  #plateau[data-type="grille"] .cal-jour { font-size: .82rem; line-height: 15px; }
+  #plateau[data-type="grille"] button.case { height: 44px; box-shadow: 0 2px 0 var(--encre); border-radius: 10px; }
+  #plateau[data-type="grille"] .bulle { grid-template-columns: 70px 1fr; }
 }
 .soutien { display: none; width: auto !important; justify-self: center; }
 .soutien svg { height: 24vh; width: auto; display: block; }
@@ -392,8 +448,8 @@ body[data-age="4"] #aideTexte { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
 .voie .paysage { position: absolute; inset: 0; width: 100%; height: 100%; }
 .voie .train { position: relative; }
 .voie::after { content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 13px; background: linear-gradient(var(--encre) 0 6px, transparent 6px), repeating-linear-gradient(90deg, #8a5a3c 0 10px, transparent 10px 26px); }
-.paysage .nuage { animation: derive 14s ease-in-out infinite alternate; }
-.paysage .n2 { animation-duration: 19s; animation-direction: alternate-reverse; }
+.voie > .nuage { position: absolute; left: 30%; top: 9%; width: 11%; height: auto; animation: derive 14s ease-in-out infinite alternate; }
+.voie > .nuage.n2 { left: 70%; top: 17%; width: 12%; animation-duration: 19s; animation-direction: alternate-reverse; }
 @keyframes derive { from { transform: translateX(-30px); } to { transform: translateX(40px); } }
 .rail.debout li::before { display: none; }
 /* quatre grandes cartes à côté de Timi */
@@ -401,9 +457,24 @@ body[data-age="4"] #aideTexte { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
 #plateau[data-forme="cartes"] #scene { background: none; box-shadow: none; padding: 0; }
 #plateau[data-forme="cartes"] .options { width: min(100%, calc((100vh - 230px) * 1.4)); margin: 0 auto; }
 
-/* ---- tablette et ordinateur : tout est plus grand et occupe la hauteur ---- */
-@media (min-width: 821px) and (min-height: 600px) {
-  #plateau[data-forme="large"] { gap: 22px; }
+/* ---- tablette (couchée ou debout) et ordinateur : tout est plus grand ---- */
+@media (min-width: 700px) and (min-height: 600px) {
+  .panneau { padding: 26px 30px; }
+  #carte { max-width: 1010px; }
+  #etapes { gap: 13px 16px; margin-top: 18px; }
+  .etape { min-height: 70px; font-size: 1.32rem; gap: 14px; padding: 5px 18px 5px 7px; border-radius: 36px; }
+  .etape .no { width: 52px; height: 52px; font-size: 1.5rem; } .etape .no svg { width: 30px; height: 30px; }
+  .choix button, .choix a { min-height: 58px; font-size: 1.22rem; padding: 6px 26px; }
+  .choix .grand, #compris { font-size: 1.4rem; min-height: 62px; padding: 6px 30px; }
+  .carton { max-width: 760px; }
+  #bravoTimi { width: 168px; margin-top: -96px; }
+  #bravoTexte, #finTexte { font-size: 1.5rem; line-height: 1.32; margin-top: 12px; }
+  #bravo h2, #fin h2 { font-size: 2.3rem; }
+  #paquet { font-size: 1.2rem; padding: 14px 22px; max-width: 480px; margin-top: 20px; }
+  .choix { margin-top: 22px; gap: 14px; }
+  #finRoue { width: min(60vw, 36vh, 340px); }
+  #titre { font-size: 1.08rem; }
+  #indice { height: 60px; margin: -8px 0; }
   .option { min-height: 84px; font-size: 1.5rem; border-radius: 24px; }
   .option.image span { font-size: 1.4rem; }
   .options.c1 .option { min-height: 74px; font-size: 1.25rem; }
@@ -415,8 +486,25 @@ body[data-age="4"] #aideTexte { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
   .cartes.c5 .option b { font-size: 1.6rem; }
   .rail li { min-height: 112px; font-size: 1.2rem; }
   .rail li b { font-size: 1.6rem; }
-  .rail.images li { height: 27vh; }
   .rail li svg { max-height: 21vh; }
+  .bande .trou span { font-size: 4.5rem; }
+  .cartes.c3 .option { font-size: 1.45rem; }
+  .touches.deux { grid-template-columns: repeat(2, 150px); gap: 14px; }
+  .touches.deux button { height: 124px; font-size: 4.4rem; }
+  .pave .ok.large { width: 314px; height: 100px; }
+  .escalier { gap: 12px; } .escalier div { min-height: 62px; } .escalier span { font-size: 1.3rem; }
+  #aide { grid-template-columns: 116px 1fr; padding: 18px 22px 20px; } #aideTimi svg { width: 116px; }
+  .touches { grid-template-columns: repeat(3, 92px); gap: 11px; }
+  .touches button, .pave .ok { height: 72px; font-size: 1.9rem; }
+  #saisie { height: 74px; line-height: 68px; font-size: 2.6rem; min-width: 220px; }
+  .feuille { max-width: 230px; min-height: 240px; } .feuille .nb { font-size: 4.4rem; } .feuille b { font-size: 1.1rem; padding: 5px 2px; } .feuille .js, .feuille .ms { font-size: 1.15rem; }
+  .bulle { grid-template-columns: 140px 1fr; } .bulle p { font-size: 1.3rem; }
+  .frise .an { font-size: 1.05rem; } .frise .an em { font-size: .95rem; }
+}
+/* ---- tablette couchée et ordinateur : la scène à gauche, les réponses à droite ---- */
+@media (min-width: 821px) and (min-height: 600px) {
+  #plateau[data-forme="large"] { gap: 22px; }
+  .rail.images li { height: 27vh; }
   .rail.debout { grid-template-columns: minmax(0, 1fr); counter-reset: rang; }
   .rail.debout li { counter-increment: rang; flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 0; height: clamp(54px, 8.4vh, 78px); padding: 0 16px 0 10px; font-size: 1.45rem; border-radius: 20px; }
   .rail.debout li::before { display: grid; content: counter(rang); flex: none; width: 40px; height: 40px; border-radius: 50%; place-items: center; background: #e9dfcb; font-size: 1.2rem; }
@@ -427,27 +515,54 @@ body[data-age="4"] #aideTexte { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
   #plateau[data-rail="debout"] .options.c1 .option { font-size: 1.45rem; }
   #plateau[data-rail="roue4"] .options { grid-template-columns: minmax(0, 1fr); width: min(100%, 28vh); margin: 0 auto; }
   .bande > div { width: 23.5%; max-width: none; }
-  .bande .trou span { font-size: 4.5rem; }
   .voie { min-height: 40vh; }
-  .voie:has(.touche) { min-height: 50vh; }
+  .voie:has(.touche) { min-height: 44vh; }
+  #plateau:has(#aide:not([hidden])) .voie:has(.touche) { min-height: 38vh; }
+  /* sous un grand dessin, l'aide est large : Timi à gauche sur toute la hauteur, le texte et le bouton à droite */
+  #plateau[data-forme="large"] #aide:not(.avec-image) #aideTimi { grid-row: 1 / 3; }
+  #plateau[data-forme="large"] #aide:not(.avec-image) #compris { grid-column: 2; }
   .options.c3:not(.cartes) { grid-template-columns: minmax(0, 1fr); width: min(100%, 360px); margin: 0 auto; }
   .options.c3:not(.cartes) .option { font-size: 1.8rem; min-height: 100px; }
   #plateau:not([data-forme="large"]) .options.c4:not(.cartes) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #plateau:not([data-forme="large"]) .options.c4:not(.cartes) .option { font-size: 1.5rem; }
-  .cartes.c3 .option { font-size: 1.45rem; }
   #plateau[data-rail="debout"] .cartes .option { font-size: 1.7rem; min-height: 96px; }
-  .touches.deux { grid-template-columns: repeat(2, 150px); gap: 14px; }
-  .touches.deux button { height: 124px; font-size: 4.4rem; }
-  .pave .ok.large { width: 314px; height: 100px; }
   .soutien { display: block; }
-  .escalier { gap: 12px; } .escalier div { min-height: 62px; } .escalier span { font-size: 1.25rem; padding: 2px 12px; }
-  #aide { grid-template-columns: 116px 1fr; padding: 18px 22px 20px; } #aideTimi svg { width: 116px; }
-  .touches { grid-template-columns: repeat(3, 92px); gap: 11px; }
-  .touches button, .pave .ok { height: 72px; font-size: 1.9rem; }
-  #saisie { height: 74px; line-height: 68px; font-size: 2.6rem; min-width: 220px; }
-  .feuille { max-width: 230px; min-height: 240px; } .feuille .nb { font-size: 4.4rem; } .feuille b { font-size: 1.1rem; padding: 5px 2px; } .feuille .js, .feuille .ms { font-size: 1.15rem; }
-  .bulle { grid-template-columns: 140px 1fr; } .bulle p { font-size: 1.3rem; }
   .compagnon .bulle { grid-template-columns: 120px auto; justify-content: center; }
+}
+/* ---- tablette debout : une colonne, de grands dessins, le tout centré dans la hauteur ---- */
+@media (min-width: 700px) and (max-width: 820px) and (orientation: portrait) {
+  #plateau, #plateau[data-forme="large"] { gap: 26px; }
+  #scene { padding: 16px; }
+  #scene > svg.dessin, #scene .cadre svg, #scene .sans-noms svg, #scene .roue-date svg { max-height: 40vh; }
+  #scene > svg.poings, #scene > svg.perles { max-height: none; }
+  .cadre { display: grid; justify-items: center; } .cadre svg { width: auto; max-width: 100%; height: 31vh; }
+  .options { gap: 16px; }
+  .options.c2 .option.image svg.vignette { max-height: 19vh; width: auto; max-width: 100%; }
+  .options.c2 .option.nue svg.vignette { max-height: 17vh; }
+  #plateau[data-forme="large"] .options.c4 .option.image svg { max-height: none; }
+  .options.c3:not(.cartes) .option { font-size: 1.8rem; min-height: 96px; }
+  .rail.images li { min-height: 150px; }
+  .rail li { min-height: 84px; }
+  #plateau[data-rail="debout"] .rail li { font-size: 1.05rem; padding: 4px 2px; }
+  #plateau[data-rail="debout"] .options { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 560px); margin: 0 auto; }
+  #plateau[data-rail="debout"] .options.c1 { grid-template-columns: minmax(0, 1fr); width: min(100%, 440px); }
+  #plateau[data-rail="debout"] .cartes .option { font-size: 1.6rem; }
+  #plateau[data-rail="roue4"] #scene svg { max-height: 44vh; }
+  .voie { min-height: 30vh; } .voie:has(.touche) { min-height: 38vh; }
+  .cal { max-width: 620px; } .case { height: 66px; font-size: 1.5rem; } .cal-titre { font-size: 1.5rem; } .cal-jour { font-size: 1.15rem; }
+  .cal.petit .case { height: 40px; font-size: 1.05rem; } .cal.petit .cal-jour { font-size: .78rem; } .cal.petit .cal-titre { font-size: 1.2rem; }
+  .fete-scene .gateau { max-height: 30vh; }
+  .ephe { gap: 16px; }
+  .grand-timi, .bulle { display: none; }
+  #texte { font-size: 1.3rem; } body[data-age="4"] #texte { font-size: 1.45rem; }
+  #aideTexte { font-size: 1.35rem; } body[data-age="4"] #aideTexte { font-size: 1.5rem; }
+  .train > * { min-width: 0; width: 23%; } .train { gap: 10px 3px; }
+  .train.touche .wag { width: 23.5%; } .train.touche { padding-top: 14%; gap: 40px 3px; }
+  #accueil { gap: 22px; max-width: 700px; }
+  #grandeRoue { width: min(72vw, 38vh); }
+  .affiche { padding: 22px 26px; }
+  .histoire { font-size: 1.25rem; } #aujourdhui { font-size: 1.2rem; }
+  .age b { font-size: 2rem; } .age > span:last-child { font-size: 1.15rem; }
 }
 /* écrans bas ou étroits : les rangements restent à l'horizontale */
 @media (max-height: 599px) and (min-width: 621px) {

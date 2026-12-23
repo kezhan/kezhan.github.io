@@ -80,7 +80,7 @@ S.bassin = function () {
   function entre(q, v) { q.et = 'eau'; q.t = 0; q.xc = q.x; q.xc = libre(q, q.x); eau.plouf(q.x, 120 + Math.min(700, v) * 0.7 + q.o.w); ps.eclabousse(q.x, SURF, 10, 200 + v * 0.35); L.son('plouf'); q.vy = v * 0.25; }
   s.essai = function (o) {
     objs = objs.filter(function (q) { return q.et === 'eau' || q.et === 'pose'; });
-    cur = { o: O[o.objet], x: HX, y: T - O[o.objet].h / 2, vy: 0, et: 'table', rot: 0, t: 0, xc: HX }; objs.push(cur); s.fini = false; s.resultat = null;
+    cur = { o: O[o.objet], x: HX, y: T - O[o.objet].h / 2, vy: 0, et: 'table', rot: 0, t: 0, xc: HX }; objs.push(cur); pris = null; s.fini = false; s.resultat = null;
   };
   s.maj = function (dt) {
     var actif = eau.actif; eau.maj(dt);
@@ -138,7 +138,7 @@ S.bateau = function () {
     g.save(); D.trait(g, 4, '#c23f90'); g.beginPath(); g.moveTo(-a * 0.5, b * 0.55); g.quadraticCurveTo(0, b * 0.85, a * 0.5, b * 0.55); g.stroke(); g.restore();
   }
   s.essai = function (o) {
-    mode = o.mode; s.fini = false; s.resultat = null; n = 0; vols = []; attente = 0;
+    mode = o.mode; s.fini = false; s.resultat = null; n = 0; vols = []; attente = 0; pris = null;
     if (mode === 'modele') { c = cv = 0; bt = { x: HX, y: T - 49, vy: 0, et: 'table', rot: 0 }; }
     else { c = cv = 1; bt = { x: 650, y: SURF, vy: 0, et: 'eau', rot: 0 }; }
   };
@@ -196,8 +196,9 @@ S.bateau = function () {
     if (!traine && dist(x, y, d0[0], d0[1]) > 14) { traine = true; if (pris === 'pate') bt.et = 'tenu'; }
     if (pris === 'bille') { dx = x; dy = y; } else if (traine) { bt.x = borne(x - dx, 60, D.W - 60); bt.y = borne(y - dy, 50, T - 40); }
   };
-  s.haut = function (x, y) {
+  s.haut = function (x, y, annule) {
     if (!pris) return; var p = pris; pris = null;
+    if (annule && !traine) return; // un geste repris par le système n'est pas un toucher
     if (p === 'bille') {
       if (!traine) vols.push({ x0: 175, y0: T - 60, t: 0 });
       else if (Math.abs(x - bt.x) < 130 && y < bt.y + 50 && y > bt.y - 260) vols.push({ x0: x, y0: y, t: 0.75 });
@@ -380,7 +381,7 @@ S.balance = function () {
   function cible() { var ml = 0, mr = 0; [a, b].forEach(function (q) { if (q.cote < 0) ml += q.o.m; if (q.cote > 0) mr += q.o.m; }); return ml + mr ? 0.3 * Math.tanh(3 * (mr - ml) / (mr + ml)) : 0; }
   s.essai = function (o) {
     a = { o: O[o.a], hx: 150, cote: 0 }; b = { o: O[o.b], hx: 850, cote: 0 };
-    [a, b].forEach(function (q) { q.x = q.hx; q.y = T - q.o.h / 2; }); th = 0; om = 0; s.fini = false; s.resultat = null;
+    [a, b].forEach(function (q) { q.x = q.hx; q.y = T - q.o.h / 2; }); th = 0; om = 0; pris = null; s.fini = false; s.resultat = null;
   };
   s.maj = function (dt) {
     var c = cible(), actif = false; om += (34 * (c - th) - 5 * om) * dt; th += om * dt;

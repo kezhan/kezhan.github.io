@@ -111,5 +111,17 @@ dit(/5 lignes/.test(le7[0].lecon) && /4 interlignes/.test(le7[0].lecon) && /de b
 dit(/deuxième ligne/.test(le7[1].lecon), 'leçon de la clé de sol : elle s’enroule autour de la deuxième ligne');
 dit(/fa la do mi/.test(le7[3].lecon) && /mi sol si ré fa/.test(le7[4].lecon), 'astuces des leçons : interlignes « fa la do mi », lignes « mi sol si ré fa »');
 
+console.log('La langue');
+var textes = [];
+[4, 7].forEach(function (age) { S.ETAPES[age].forEach(function (x) { textes.push(x.titre, x.lecon); }); });
+Object.keys(S.FIGURES).forEach(function (k) { textes.push(S.FIGURES[k].regle, S.FIGURES[k].une, S.FIGURES[k].nom); });
+Object.keys(S.ASTUCES).forEach(function (k) { textes.push(S.ASTUCES[k]); });
+S.MELODIES.forEach(function (m) { textes.push(m.titre, m.origine); });
+var nus = textes.map(function (t) { return t.replace(/<[^>]+>/g, ''); });
+dit(nus.every(function (t) { return t.indexOf("'") < 0 && t.indexOf('"') < 0; }), textes.length + ' textes : apostrophes courbes (’) et guillemets français, jamais de \' ni de "');
+dit(nus.every(function (t) { return !/\.\.\.|  |\s[.,]|,[^\s]|[a-zéèà][?!:;]/.test(t); }), 'ni trois points tapés, ni double espace, ni ponctuation collée de travers (l’espace insécable avant ? ! : ; est posée par le jeu à l’affichage)');
+dit([4, 7].every(function (age) { return S.ETAPES[age].every(function (x) { return /[.!?…]$/.test(x.lecon.replace(/<[^>]+>/g, '')) && /^[A-ZÀÉÇ]/.test(x.titre); }); }), 'chaque leçon se termine par un point, chaque titre commence par une majuscule');
+dit(textes.every(function (t) { return (t.match(/<b>/g) || []).length === (t.match(/<\/b>/g) || []).length; }), 'les mots en gras sont bien refermés');
+
 console.log(soucis ? '\n' + soucis + ' point(s) à corriger.' : '\nTout est juste.');
 process.exit(soucis ? 1 : 0);

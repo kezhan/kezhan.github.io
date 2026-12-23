@@ -86,14 +86,17 @@ preuves.deduction = preuves.maisons;
 [4, 7].forEach(function (age) {
   console.log('\n=== ' + age + ' ans : ' + N[age].length + ' parterres ===');
   N[age].forEach(function (niv, i) {
-    var rates = {}, nbRates = 0, vus = {}, t0 = Date.now(), manches = niv.manches || 1, n = 0;
+    var rates = {}, nbRates = 0, vus = {}, places = {}, nbChoix = 0, t0 = Date.now(), manches = niv.manches || 1, n = 0;
     for (var k = 0; k < PAR; k++) {
       var rnd = L.alea(age * 100000 + i * 1000 + k + 1), manche = k % manches, p = L.creer(niv, manche, rnd), pb;
       n++; total++;
       if (!p) pb = 'le générateur a renoncé'; else pb = preuves[niv.type](p, niv);
       if (pb) { nbRates++; rates[pb] = (rates[pb] || 0) + 1; }
-      else vus[JSON.stringify(p)] = 1;
+      else { vus[JSON.stringify(p)] = 1; if (typeof p.reponse === 'number') { places[p.reponse] = (places[p.reponse] || 0) + 1; nbChoix = Math.max(nbChoix, p.choix.length); } }
     }
+    // la bonne réponse ne doit pas avoir de place préférée parmi les propositions : chaque place sert, aucune plus d'une fois sur deux
+    var placesOk = !nbChoix || (Object.keys(places).length === nbChoix && Object.keys(places).every(function (k) { return places[k] < n * 0.5; }));
+    if (!placesOk) { nbRates++; rates['bonne réponse mal répartie ' + JSON.stringify(places)] = 1; }
     var varies = Object.keys(vus).length, ms = Math.round((Date.now() - t0) / n);
     // « renouvelés » : sauf pour la balance (dont l'énoncé est fixe), on veut beaucoup de casse-tête différents
     var assezVaries = niv.type === 'balance' || varies >= Math.min(n * 0.5, niv.type === 'pesees' ? 6 : niv.type === 'maisons' ? 30 : 40);

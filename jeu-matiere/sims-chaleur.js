@@ -303,11 +303,12 @@ S.bocal = function () {
 
 /* ───────── 7 ans : l'air se comprime, pas l'eau ───────── */
 S.seringue = function () {
-  var s = S.base('labo'), CY = 310, P0 = 340, type, px, pv, pris, off, maxi, effort, secoue;
-  s.essai = function (o) { type = o.type; px = P0; pv = 0; pris = false; maxi = P0; effort = 0; secoue = 0; s.fini = false; s.resultat = null; };
+  var s = S.base('labo'), CY = 310, P0 = 340, type, px, pv, pris, off, maxi, effort, secoue, pousse;
+  s.essai = function (o) { type = o.type; px = P0; pv = 0; pris = false; pousse = false; maxi = P0; effort = 0; secoue = 0; s.fini = false; s.resultat = null; };
   s.maj = function (dt) {
     var actif = false;
     if (!pris && type === 'air' && (Math.abs(px - P0) > 0.5 || Math.abs(pv) > 2)) { pv += (-160 * (px - P0) - 9 * pv) * dt; px += pv * dt; actif = true; }
+    if (pris && pousse) { effort += dt * 1.6; secoue = 0.25; if (Math.random() < dt * 6) L.son('toc'); } // on pousse fort, même sans bouger le doigt : rien ne s'enfonce
     if (secoue > 0) { secoue = Math.max(0, secoue - dt); actif = true; }
     if (!pris && !actif) { if (type === 'air' && maxi > 500) s.fin('oui'); if (type === 'eau' && effort > 0.5) s.fin('non'); }
     return actif || pris;
@@ -336,9 +337,9 @@ S.seringue = function () {
   s.bouge = function (x) {
     if (!pris) return; var c = x - off;
     if (type === 'air') { px = c <= P0 ? Math.max(P0 - 6, c) : P0 + 262 * (1 - Math.exp(-(c - P0) / 200)); if (px > maxi) { if (Math.floor(px / 40) !== Math.floor(maxi / 40)) L.son('pfff'); maxi = px; } }
-    else if (c > P0 + 24) { effort += 0.034; secoue = 0.25; if (Math.random() < 0.1) L.son('toc'); }
+    else pousse = c > P0 + 24;
   };
-  s.haut = function () { if (pris) { pris = false; if (type === 'air' && px > P0 + 30) L.son('pouic'); } };
+  s.haut = function () { if (pris) { pris = false; pousse = false; if (type === 'air' && px > P0 + 30) L.son('pouic'); } };
   s.geste = function () { if (pris || s.fini || (type === 'air' ? maxi > 500 : effort > 0.5)) return []; return [{ chemin: [[px - 200, CY], [px - 60, CY], [px + 60, CY], [px + 100, CY], [px + 102, CY], [px + 100, CY], [px + 102, CY]], lent: 1 }]; };
   return s;
 };

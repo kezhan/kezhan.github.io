@@ -12,14 +12,28 @@
 
   /* ───────────── mémoire ───────────── */
   var mem = { son: true, fait: { 4: [], 7: [] }, vus: {} };
-  try {
-    var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
-    if (lu && lu.fait && lu.fait[4] && lu.fait[7]) { mem.son = lu.son !== false; mem.fait = lu.fait; mem.vus = lu.vus || {}; }
-  } catch (e) { /* navigation privée : on joue sans mémoire */ }
+  // une sauvegarde abîmée (autre version, bricolage, disque plein) ne doit ni planter le jeu ni ouvrir des machines : on ne reprend que ce qui a la bonne forme
+  function relire(lu) {
+    if (!lu || typeof lu !== 'object') return;
+    mem.son = lu.son !== false;
+    [4, 7].forEach(function (a) {
+      var f = lu.fait && lu.fait[a], i;
+      if (Array.isArray(f)) for (i = 0; i < L.ETAPES[a].length; i++) if (f[i] === true) mem.fait[a][i] = true;
+    });
+    if (lu.vus && typeof lu.vus === 'object' && !Array.isArray(lu.vus)) Object.keys(lu.vus).forEach(function (k) {
+      if (/^[47]-\d{1,2}$/.test(k) && Array.isArray(lu.vus[k])) mem.vus[k] = lu.vus[k].filter(function (x) { return typeof x === 'string'; }).slice(-120);
+    });
+  }
+  try { relire(JSON.parse(localStorage.getItem(CLE) || 'null')); } catch (e) { /* navigation privée ou sauvegarde illisible : on joue sans mémoire */ }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
 
   var etat = { ecran: 'accueil', age: null, n: 0, but: 0, score: 0, file: [], exo: null, premier: true, essai: 0, serie: 0, gele: false };
   var minuteries = [];
+  // un doigt qui tape deux fois, ou qui tapote encore quand l'écran change, ne doit pas toucher le bouton qui vient d'apparaître dessous
+  var verrou = 0;
+  function verrouiller(ms) { verrou = Date.now() + ms * (VITE < 1 ? 0.1 : 1); }
+  function tropTot() { return Date.now() < verrou; }
+  var leconDepuis = 0;
   function plusTard(f, ms) { var t = setTimeout(function () { minuteries.splice(minuteries.indexOf(t), 1); f(); }, ms * VITE); minuteries.push(t); return t; }
   function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; jeton++; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
 
@@ -63,7 +77,7 @@
   };
 
   /* ───────────── la voix ───────────── */
-  var voix = null, jeton = 0, dernier = '';
+  var voix = null, jeton = 0, dernier = '', enPanne = false;
   function choisirVoix() {
     if (!window.speechSynthesis) return;
     var v = [];
@@ -71,7 +85,7 @@
     voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
     majVoix();
   }
-  function parlant() { return !!(voix && mem.son); }
+  function parlant() { return !!(voix && mem.son && !enPanne); }
   function majVoix() {
     document.body.dataset.voix = parlant() ? 'oui' : 'non';
     $('#sansVoix').hidden = parlant();
@@ -87,28 +101,36 @@
         speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(texte);
         u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = 1.1; if (voix) u.voice = voix;
-        if (fin && voix) u.onend = function () { setTimeout(suite, 350 * VITE); };
+        // Une voix annoncée ne sort pas toujours (synthèse en panne, voix pas encore téléchargée) : si la phrase n'a pas démarré au bout de trois secondes,
+        // on fait comme s'il n'y avait pas de voix, et tout ce qu'il faut pour répondre s'écrit. Dès qu'une phrase démarre, la voix revient.
+        var partie = false;
+        var entendue = function () { partie = true; if (enPanne) { enPanne = false; majVoix(); } };
+        u.onstart = entendue;
+        u.onend = function () { if (!partie && moi === jeton) entendue(); if (fin && voix) setTimeout(suite, 350 * VITE); };
+        if (voix) setTimeout(function () { if (!partie && moi === jeton && !document.hidden && !enPanne) { enPanne = true; majVoix(); } }, 3000 * VITE);
         speechSynthesis.speak(u);
-      } catch (e) { /* pas de voix : le texte est écrit dans la bulle */ }
+      } catch (e) { if (voix && !enPanne) { enPanne = true; majVoix(); } /* pas de voix : le texte est écrit dans la bulle */ }
     }
     if (fin) setTimeout(suite, (parlant() ? Math.min(2200 + texte.length * 95, 11000) : Math.min(1500 + texte.length * 48, 5200)) * VITE);
   }
 
   /* ───────────── la fête : étincelles de soudure et confettis ───────────── */
   var fete = (function () {
-    var c = $('#fete'), g = c.getContext('2d'), ps = [], tourne = false;
+    var c = $('#fete'), g = c.getContext('2d'), ps = [], tourne = false, dernier = 0;
     function taille() { c.width = window.innerWidth; c.height = window.innerHeight; }
     window.addEventListener('resize', taille); taille();
-    function boucle() {
+    function boucle(t) {
+      // le pas suit le temps écoulé, pas le nombre d'images : sur une tablette lente la fête dure aussi longtemps (1,5 s), elle n'avance pas au ralenti
+      var d = dernier ? Math.min(4, Math.max(0.2, (t - dernier) / 16.67)) : 1; dernier = t;
       g.clearRect(0, 0, c.width, c.height);
       ps = ps.filter(function (p) { return p.vie > 0; });
       ps.forEach(function (p) {
-        p.vy += p.g; p.x += p.vx; p.y += p.vy; p.vie -= 1; p.a += p.va;
+        p.vy += p.g * d; p.x += p.vx * d; p.y += p.vy * d; p.vie -= d; p.a += p.va * d;
         g.globalAlpha = Math.min(1, p.vie / 18); g.fillStyle = p.c;
         g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillRect(-p.t / 2, -p.t / 2, p.t, p.l); g.restore();
       });
       g.globalAlpha = 1;
-      if (ps.length) requestAnimationFrame(boucle); else { tourne = false; g.clearRect(0, 0, c.width, c.height); }
+      if (ps.length) requestAnimationFrame(boucle); else { tourne = false; g.clearRect(0, 0, c.width, c.height); c.classList.remove('tourne'); }
     }
     return {
       gerbe: function (x, y, couleurs, n, force, confetti) {
@@ -118,7 +140,7 @@
           ps.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (confetti ? 5 : 2), g: confetti ? 0.22 : 0.3, vie: 34 + Math.random() * (confetti ? 60 : 22), a: a, va: (Math.random() - 0.5) * 0.4,
             c: couleurs[i % couleurs.length], t: confetti ? 7 + Math.random() * 6 : 3 + Math.random() * 4, l: confetti ? 5 + Math.random() * 5 : 3 + Math.random() * 8 });
         }
-        if (!tourne) { tourne = true; requestAnimationFrame(boucle); }
+        if (!tourne) { tourne = true; dernier = 0; c.classList.add('tourne'); requestAnimationFrame(boucle); }
       }
     };
   })();
@@ -134,6 +156,9 @@
   var I_BAGUETTES = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#2b2140" stroke-width="5" stroke-linecap="round"><path d="M10 8l18 24M38 8L20 32"/></g><circle cx="9" cy="7" r="5" fill="#ffc93c" stroke="#2b2140" stroke-width="3"/><circle cx="39" cy="7" r="5" fill="#ffc93c" stroke="#2b2140" stroke-width="3"/></svg>';
   var I_ETOILE = '<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#ffc93c" stroke="#2b2140" stroke-width="7" stroke-linejoin="round" d="M50 10L61 38L91 40L68 59L76 88L50 72L24 88L32 59L9 40L39 38Z"/></svg>';
   var I_CADENAS = '<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="none" stroke="#8a849a" stroke-width="9" d="M32 46V32a18 18 0 0 1 36 0v14"/><rect x="20" y="44" width="60" height="44" rx="10" fill="#8a849a"/></svg>';
+  // deux grandes icônes pour les vitrines qui n'ont qu'une pancarte : l'oreille qui n'entend rien (lettre muette), la loupe (mot ou pas mot ?)
+  var I_MUET = '<svg class="v-icone" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#2b2140" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffc93c" d="M14 38v24h17l22 18V20L31 38H14z"/><path fill="none" stroke="#ff6b5e" stroke-width="8" d="M66 38l22 24M88 38L66 62"/></g></svg>';
+  var I_LOUPE = '<svg class="v-icone" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#2b2140" stroke-linecap="round"><path fill="none" stroke-width="12" d="M62 62L88 88"/><circle cx="42" cy="42" r="27" fill="#dff3ff" stroke-width="7"/><path fill="none" stroke="#fff" stroke-width="6" d="M27 40a16 16 0 0 1 13-13"/></g></svg>';
   function roue(dents, couleur) {
     var p = '', i, pas = Math.PI * 2 / dents;
     for (i = 0; i < dents; i++) {
@@ -149,7 +174,7 @@
 
   /* ───────────── écrans ───────────── */
   function montrer(ecran) {
-    toutArreter();
+    toutArreter(); verrouiller(380);
     etat.ecran = ecran; document.body.dataset.ecran = ecran;
     ['accueil', 'plan', 'atelier'].forEach(function (id) { $('#' + id).hidden = id !== ecran; });
     $('#lecon').hidden = true; $('#fin').hidden = true;
@@ -184,7 +209,8 @@
   function ouvrirLecon(n) {
     var e = L.ETAPES[etat.age][n];
     etat.n = n;
-    $('#leconNum').textContent = 'Machine ' + (n + 1); $('#leconTitre').textContent = e.titre; $('#leconSigne').textContent = e.signe;
+    verrouiller(380); leconDepuis = Date.now();
+    $('#leconNum').textContent = 'Machine ' + (n + 1); $('#leconTitre').textContent = typo(e.titre); $('#leconSigne').textContent = e.signe;
     $('#leconTexte').textContent = typo(L.affiche(e.lecon)); $('#partir span').textContent = 'C’est parti';
     $('#lecon').hidden = false; $('#partir').focus();
     dire(e.lecon);
@@ -197,6 +223,14 @@
     var r = L.melange(e.reserve(Math.random), Math.random);
     var neufs = r.filter(function (x) { return vus.indexOf(x.id) < 0; }), vieux = r.filter(function (x) { return vus.indexOf(x.id) >= 0; });
     if (neufs.length < e.but) { mem.vus[cle] = []; neufs = r; vieux = []; }
+    // quand la réponse se devine sans regarder (« toujours deux syllabes », « toujours la dernière lettre »), on mêle les cas à parts égales
+    function meler(liste) {
+      var tas = {}, cles = [], sortie = [];
+      liste.forEach(function (x) { if (!tas[x.groupe]) { tas[x.groupe] = []; cles.push(x.groupe); } tas[x.groupe].push(x); });
+      while (sortie.length < liste.length) L.melange(cles, Math.random).forEach(function (c) { if (tas[c].length) sortie.push(tas[c].shift()); });
+      return sortie;
+    }
+    if (r.length && r[0].groupe !== undefined && r.every(function (x) { return x.groupe !== undefined; })) { neufs = meler(neufs.concat(vieux)); vieux = []; }   // dans chaque cas, les pièces pas encore vues passent d'abord
     var file = neufs.concat(vieux), i, j, x;
     for (i = 1; i < file.length; i++) {   // pas deux fois de suite la même lettre ou le même genre de pièce
       if (famille(file[i]) !== famille(file[i - 1])) continue;
@@ -207,9 +241,9 @@
   function demarrer(n) {
     var e = L.ETAPES[etat.age][n];
     montrer('atelier');
-    etat.n = n; etat.but = e.but; etat.score = 0; etat.serie = 0; etat.doubles = 0; etat.file = tirer();
+    etat.n = n; etat.but = e.but; etat.score = 0; etat.serie = 0; etat.ratees = 0; etat.doubles = 0; etat.file = tirer();
     $('#progres').innerHTML = new Array(e.but + 1).join('<li></li>');
-    $('#rivette').innerHTML = D.rivette(); $('#etiquette').textContent = 'Machine ' + (n + 1) + ' · ' + e.titre;
+    $('#rivette').innerHTML = D.rivette(); $('#etiquette').innerHTML = '<span>Machine ' + (n + 1) + ' · </span>' + echappe(e.titre);
     suivant();
   }
   function suivant() {
@@ -224,7 +258,7 @@
 
   function vitrine(exo) {
     var m = exo.montre || {}, h = '';
-    if (exo.k === 'muette') return '<div class="pancarte">Une lettre ne s’entend pas</div>';
+    if (exo.k === 'muette') return '<div class="v-affiche">' + I_MUET + '<div class="pancarte">Une lettre ne s’entend pas</div></div>';
     if (m.son || m.ecoute) h += '<button type="button" class="ecoute" data-redire aria-label="Réécouter">' + I_SON + '</button>';
     if (m.ecoute) h += '<p class="repli">' + echappe(m.cible) + '</p>';
     if (m.son && !m.image) h += '<p class="repli">' + echappe(L.affiche('[' + m.son + ']')) + '</p>';
@@ -232,6 +266,7 @@
     var t = '';
     if (m.trou) t += '<p class="v-mot">' + echappe(m.trou[0]) + '<span class="trou"></span>' + echappe(m.trou[1]) + '</p>';
     if (m.phrase) t += '<p class="v-phrase">' + echappe(m.phrase) + '</p>';
+    if (m.pancarte && !exo.tuiles) return '<div class="v-affiche">' + I_LOUPE + '<div class="pancarte">' + echappe(m.pancarte) + '</div></div>';
     if (m.pancarte) t += '<div class="pancarte">' + echappe(m.pancarte) + '</div>';
     if (m.indice) t += '<p class="indice">' + echappe(m.indice) + '</p>';
     return h + (t ? '<div class="v-textes">' + t + '</div>' : '');
@@ -249,14 +284,31 @@
     return h + (t ? '<div class="v-textes">' + t + '</div>' : '');
   }
 
+  // filet de sécurité : un mot ou une phrase plus large que la vitrine (petit écran, grande police) est rétréci jusqu'à tenir, jamais coupé
+  function ajuster() {
+    var v = $('#vitrine'), large = v.clientWidth;
+    tous('.v-mot, .v-phrase, .v-texte, .repli, .v-syll', v).forEach(function (el) {
+      var t = parseFloat(getComputedStyle(el).fontSize), n = 0;
+      el.style.fontSize = '';
+      while ((el.scrollWidth > large || el.getBoundingClientRect().width > large) && t > 16 && n++ < 12) { t *= 0.9; el.style.fontSize = t + 'px'; }
+    });
+    // … et pas plus haut non plus (phrase sur deux lignes sous une image, tablette debout)
+    var img = $('.v-image', v), haut = 0, coups = 0;
+    if (img) { img.style.height = ''; haut = img.getBoundingClientRect().height; }
+    while (img && v.scrollHeight > v.clientHeight + 1 && haut > 70 && coups++ < 8) { haut *= 0.88; img.style.height = haut + 'px'; }   // l'image cède la place avant le texte
+    var textes = tous('.v-phrase, .v-mot, .v-texte', v), tours = 0;
+    while (textes.length && v.scrollHeight > v.clientHeight + 1 && tours++ < 10) {
+      textes.forEach(function (el) { var t = parseFloat(getComputedStyle(el).fontSize); if (t > 16) el.style.fontSize = (t * 0.9) + 'px'; });
+    }
+  }
   function afficher(exo) {
     etat.exo = exo; etat.premier = true; etat.essai = 0; etat.tour = (etat.tour || 0) + 1;
     var a = $('#atelier'), v = $('#vitrine'), c = $('#caisses');
-    a.dataset.genre = exo.k; a.dataset.tuiles = exo.genre || '';
+    a.dataset.genre = exo.k; a.dataset.tuiles = exo.genre || ''; a.dataset.forme = exo.options ? exo.options[0].k : '';
     v.classList.remove('fin'); v.innerHTML = vitrine(exo);
     $('#casiers').className = ''; $('#casiers').innerHTML = ''; c.className = ''; c.innerHTML = '';
     ({ choix: poseChoix, compte: poseCompte, assemble: poseAssemble, muette: poseMuette, tri: poseTri })[exo.k](exo, c);
-    ecrire(consigneDe(exo), 'consigne'); humeur('parle'); $('#poste').dataset.voyant = '';
+    ecrire(consigneDe(exo), 'consigne'); humeur('parle'); $('#poste').dataset.voyant = ''; ajuster();
     son.roule(); geler(650);
     dire(exo.dit);
   }
@@ -275,6 +327,7 @@
   }
   function toucheChoix(el) {
     var exo = etat.exo, o = exo.options[+el.dataset.opt];
+    el.classList.remove('arrive');
     if (o.ok) { el.classList.add('bon'); reussi(el); }
     else { el.classList.add('non'); el.disabled = true; rate(exo.aide(o.v, o)); }
   }
@@ -345,6 +398,7 @@
   }
   function toucheLettre(el) {
     var exo = etat.exo, j = +el.dataset.lettre;
+    el.classList.remove('arrive');
     if (j === exo.rang) { el.classList.add('bon'); reussi(el); }
     else { el.classList.add('hesite'); setTimeout(function () { el.classList.remove('hesite'); }, 500); rate(exo.aide(j, etat.essai + 1)); }
   }
@@ -370,6 +424,7 @@
     var exo = etat.exo, fautes = [];
     exo.cartes.forEach(function (ca, k) {
       var carte = $('[data-carte="' + k + '"]');
+      carte.classList.remove('arrive');
       if (etat.bacs[k] === ca.bac) carte.classList.add('juste');
       else { fautes.push(ca.mot); carte.classList.add('fausse'); etat.bacs[k] = ''; tous('[data-bac]', carte).forEach(function (b) { b.setAttribute('aria-pressed', 'false'); }); }
     });
@@ -391,18 +446,21 @@
     if (compte) { etat.score++; etat.serie = 0; son.soude(); etincelles(origine); }
     else {
       son.repare(); etat.file.splice(Math.min(2, etat.file.length), 0, exo);
+      // elle reviendra avec ses caisses dans un autre ordre : on ne retient pas une place, on relit
+      if (exo.options) exo.options = L.melange(exo.options, Math.random);
+      if (exo.tuiles && exo.genre !== 'mot') exo.tuiles = L.melange(exo.tuiles, Math.random);
       if (etat.essai >= 2 && (exo.k === 'choix' || exo.k === 'muette')) etat.doubles++;   // encore raté après l'aide : la pièce n'a pas été regardée
       // une pièce ratée demande un peu plus d'entraînement : une pièce de plus à fabriquer (deux au maximum)
       if (etat.but < L.ETAPES[etat.age][etat.n].but + 2) { etat.but++; var plus = document.createElement('li'); plus.className = 'plus pop'; $('#progres').appendChild(plus); }
     }
-    if (f) { v.innerHTML = f; v.classList.remove('fin'); void v.offsetWidth; v.classList.add('fin'); }
+    if (f) { v.innerHTML = f; v.classList.remove('fin'); ajuster(); v.classList.add('fin'); }
     humeur('content'); $('#poste').dataset.voyant = 'vert';
     if (compte) { var li = tous('#progres li')[etat.score - 1]; if (li) li.classList.add('fait', 'pop'); }
     ecrire(compte ? BRAVOS[Math.floor(Math.random() * BRAVOS.length)] : 'Réparé ! Cette pièce reviendra tout à l’heure.', 'bravo');
-    dire(exo.fin.dit, function () { if (etat.score >= etat.but) finir(); else if (etat.serie >= 3 || etat.doubles >= 2) surchauffe(); else suivant(); });
+    dire(exo.fin.dit, function () { if (etat.score >= etat.but) finir(); else if (etat.serie >= 3 || (etat.ratees >= 5 && etat.ratees >= etat.score) || etat.doubles >= 2) surchauffe(); else suivant(); });
   }
   function rate(aide, gel) {
-    if (etat.premier) etat.serie++;   // on compte les pièces ratées de suite, pas les doigts
+    if (etat.premier) { etat.serie++; etat.ratees++; }   // on compte les pièces ratées (de suite, et en tout : cinq dans une machine, et plus que de réussies, c'est qu'on devine), pas les doigts
     etat.premier = false; etat.essai++;
     son.oups(); humeur('pense'); $('#poste').dataset.voyant = 'jaune';
     ecrire(L.affiche(aide), 'aide');
@@ -413,7 +471,7 @@
   var CHAUFFE = 'La machine a chauffé : trop de pièces ratées. Rien de grave ! On respire, on relit la leçon, et on reprend la machine depuis le début. ';
   function surchauffe() {
     var e = L.ETAPES[etat.age][etat.n];
-    toutArreter(); geler(); etat.serie = 0;
+    toutArreter(); geler(); etat.serie = 0; verrouiller(700);
     $('#leconNum').textContent = 'Machine ' + (etat.n + 1) + ' · petite pause'; $('#leconTitre').textContent = typo('On souffle un peu !'); $('#leconSigne').textContent = e.signe;
     $('#leconTexte').textContent = typo(L.affiche(CHAUFFE + e.lecon)); $('#partir span').textContent = 'On reprend';
     $('#lecon').hidden = false; $('#partir').focus();
@@ -427,9 +485,10 @@
     var toutes = liste.every(function (e, i) { return mem.fait[age][i]; });
     var adresse = '';
     try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(String(age), 'fabrique-syllabes-' + age + '-' + (n + 1)) || ''; } catch (e) { adresse = ''; }
-    toutArreter(); geler();
+    toutArreter(); geler(); verrouiller(700);
     $('#finRivette').innerHTML = D.rivette(); $('#fin').dataset.humeur = 'content';
-    $('#finSur').textContent = 'Machine ' + (n + 1) + ' réparée !';
+    $('#finSur').textContent = typo('Machine ' + (n + 1) + ' réparée !');
+    $('#finRetiens').textContent = typo(L.affiche(liste[n].retiens));
     $('#finTitre').textContent = typo(toutes && derniere ? 'Toute la fabrique tourne !' : 'Bravo !');
     var texte = (toutes && derniere ? 'Tu as fait tourner les ' + liste.length + ' machines de l’atelier.' : 'Tu as fabriqué ' + etat.but + ' pièces du premier coup.') + (adresse ? ' Tu gagnes un paquet de cartes !' : '');
     $('#finTexte').textContent = typo(texte);
@@ -439,7 +498,7 @@
     son.fanfare();
     var cs = ['#ffc93c', '#ff6b5e', '#3dbb7d', '#3aa7e8', '#fffaf0'];
     fete.gerbe(window.innerWidth * 0.3, window.innerHeight * 0.5, cs, 46, 9, true); fete.gerbe(window.innerWidth * 0.7, window.innerHeight * 0.5, cs, 46, 9, true);
-    dire($('#finTitre').textContent + ' ' + texte);
+    dire($('#finTitre').textContent + ' ' + texte + ' À retenir : ' + liste[n].retiens);
   }
 
   /* ───────────── branchements ───────────── */
@@ -452,20 +511,24 @@
       var s = syllabes[++tour % syllabes.length];
       $('.h-caisse.c1').textContent = s.charAt(0); $('.h-caisse.c2').textContent = s.charAt(1); $('.h-caisse.c3').textContent = s;
     });
-    tous('.age').forEach(function (b) { b.addEventListener('click', function () { choisirAge(+b.dataset.age); }); });
-    $('#autreAge').addEventListener('click', function () { choisirAge(etat.age === 4 ? 7 : 4); });
+    tous('.age').forEach(function (b) { b.addEventListener('click', function () { if (!tropTot()) choisirAge(+b.dataset.age); }); });
+    $('#autreAge').addEventListener('click', function () { if (!tropTot()) choisirAge(etat.age === 4 ? 7 : 4); });
     $('#machines').addEventListener('click', function (ev) {
-      var b = ev.target.closest('.machine'); if (!b || b.disabled) return;
+      var b = ev.target.closest('.machine'); if (!b || b.disabled || tropTot()) return;
       son.clic(); ouvrirLecon(+b.dataset.etape);
     });
-    $('#partir').addEventListener('click', function () { son.clic(); demarrer(etat.n); });
-    $('#maison').addEventListener('click', function () { son.clic(); if (etat.ecran === 'atelier') versPlan(false); else montrer('accueil'); });
+    $('#partir').addEventListener('click', function () { if (tropTot()) return; son.clic(); demarrer(etat.n); });
+    // une leçon ouverte par erreur se referme en touchant à côté du carton (pas pendant la pause « la machine a chauffé »)
+    $('#lecon').addEventListener('click', function (ev) { if (ev.target !== this || etat.ecran !== 'plan' || tropTot() || Date.now() - leconDepuis < 1200) return; toutArreter(); this.hidden = true; });   // pas dans la seconde qui suit l'ouverture : un double toucher un peu lent ne doit pas la refermer
+    $('#maison').addEventListener('click', function () { if (tropTot()) return; son.clic(); if (etat.ecran === 'atelier') versPlan(false); else montrer('accueil'); });
     $('#redire').addEventListener('click', function () { if (etat.exo && $('#bulle').dataset.ton !== 'bravo') dire($('#bulle').dataset.ton === 'aide' ? dernier : etat.exo.dit); });
     $('#rivette').addEventListener('click', function () { if (etat.exo && $('#bulle').dataset.ton !== 'bravo') dire($('#bulle').dataset.ton === 'aide' ? dernier : etat.exo.dit); });
     $('#son').addEventListener('click', function () {
       mem.son = !mem.son; noter(); majSon(); majVoix();
       if (!mem.son) { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } } else son.clic();
     });
+    // une caisse arrivée ne doit pas « ré-arriver » : sans cela, après la secousse d'une erreur, l'animation d'entrée repartait du bord de l'écran
+    $('#atelier').addEventListener('animationend', function (ev) { if (ev.animationName === 'arrive' || ev.animationName === 'sortie') ev.target.classList.remove('arrive'); });
     $('#atelier').addEventListener('click', function (ev) {
       var el = ev.target.closest('button'); if (!el || !etat.exo) return;
       if (el.hasAttribute('data-redire')) { dire(etat.exo.dit); return; }
@@ -479,10 +542,18 @@
       else if (el.id === 'efface') { videCompte(); son.retire(); }
       else if (el.id === 'ok') { if (etat.exo.k === 'compte') verifieCompte(); else verifieTri(); }
     });
-    $('#suivante').addEventListener('click', function () { son.clic(); $('#fin').hidden = true; versPlan(false); ouvrirLecon(etat.n + 1); });
-    $('#rejouer').addEventListener('click', function () { son.clic(); demarrer(etat.n); });
-    $('#versPlan').addEventListener('click', function () { son.clic(); versPlan(true); });
+    $('#suivante').addEventListener('click', function () { if (tropTot()) return; son.clic(); $('#fin').hidden = true; versPlan(false); ouvrirLecon(etat.n + 1); });
+    $('#rejouer').addEventListener('click', function () { if (tropTot()) return; son.clic(); demarrer(etat.n); });
+    $('#versPlan').addEventListener('click', function () { if (tropTot()) return; son.clic(); versPlan(true); });
+    $('#paquet').addEventListener('click', function (ev) { if (tropTot()) ev.preventDefault(); });
+    window.addEventListener('resize', function () { if (etat.ecran === 'atelier' && etat.exo) ajuster(); });
     window.addEventListener('pagehide', function () { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } });
+    // onglet caché ou tablette en veille : plus un mot, plus un son ; les animations et la boucle des confettis s'arrêtent d'elles-mêmes
+    document.addEventListener('visibilitychange', function () {
+      document.body.classList.toggle('cache', document.hidden);
+      try { if (document.hidden && window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ }
+      try { if (ctx && document.hidden) ctx.suspend(); else if (ctx && mem.son) ctx.resume(); } catch (e) { /* rien */ }
+    });
     if (window.speechSynthesis) {
       choisirVoix();
       if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix);

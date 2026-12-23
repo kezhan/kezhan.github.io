@@ -179,7 +179,7 @@ function roue(o) {
   }
   s += '</g></g>';
   s += '<circle r="90" fill="#fff7e6" stroke="' + E + '" stroke-width="3"/>';
-  s += o.centre === 'timi' ? '<g class="au-centre">' + timiEn(-52, -66, 0.88, { bras: 'haut' }) + '</g>' : '<g class="soleil">' + rayons(0, 0, 54, 74, 16, '#ffb52e') + '<circle r="48" fill="#ffd23f" stroke="#f2a100" stroke-width="4"/><circle cx="-16" cy="-8" r="5" fill="' + E + '"/><circle cx="16" cy="-8" r="5" fill="' + E + '"/><path d="M-18 12c10 14 26 14 36 0" fill="none" ' + T + '/><circle cx="-28" cy="8" r="7" fill="#ff9d6b" opacity=".7"/><circle cx="28" cy="8" r="7" fill="#ff9d6b" opacity=".7"/></g>';
+  s += o.centre === 'vide' ? '' : o.centre === 'timi' ? '<g class="au-centre">' + timiEn(-52, -66, 0.88, { bras: 'haut' }) + '</g>' : '<g class="soleil">' + rayons(0, 0, 54, 74, 16, '#ffb52e') + '<circle r="48" fill="#ffd23f" stroke="#f2a100" stroke-width="4"/><circle cx="-16" cy="-8" r="5" fill="' + E + '"/><circle cx="16" cy="-8" r="5" fill="' + E + '"/><path d="M-18 12c10 14 26 14 36 0" fill="none" ' + T + '/><circle cx="-28" cy="8" r="7" fill="#ff9d6b" opacity=".7"/><circle cx="28" cy="8" r="7" fill="#ff9d6b" opacity=".7"/></g>';
   s += '<path class="repere" d="M-15 -224h30l-15 26z" fill="#ff6b5a" ' + T + '/>';
   return svg('-212 -228 424 440', s, 'dessin roue');
 }
@@ -189,7 +189,7 @@ function roue4(q) {
   for (i = 0; i < 4; i++) {
     var a = -135 + i * 90, p = pol(0, 0, 122, a + 45);
     s += '<g class="quart' + (q[i] ? ' pose' : '') + '" data-s="' + i + '"><path d="' + secteur(62, 200, a, a + 90) + '" fill="' + (q[i] ? COUL_SAISON[i] : '#fff7e6') + '" stroke="' + E + '" stroke-width="3"/>' +
-      (q[i] ? scenette(i, p[0], p[1]) : '<text x="' + p[0] + '" y="' + (+p[1] + 22) + '" text-anchor="middle" font-size="64" fill="#cdbfa6">?</text>') + '</g>';
+      (q[i] ? scenette(i, p[0], p[1]) : '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><text class="qm" y="22" text-anchor="middle" font-size="64" fill="#cdbfa6">?</text></g>') + '</g>';
   }
   s += '</g><circle r="60" fill="#ffd23f" stroke="' + E + '" stroke-width="3"/>' + rayons(0, 0, 36, 50, 12, '#f2a100') + '<circle r="30" fill="#ffe680" stroke="#f2a100" stroke-width="3"/>';
   s += '<path class="repere" d="M-15 -224h30l-15 26z" fill="#ff6b5a" ' + T + '/>';
@@ -248,10 +248,10 @@ function poings(o) {
     var p = pts[m], y = p.bosse ? 56 : 144, actif = o.mois === m + 1;
     s += '<g class="repere-mois' + (actif ? ' actif' : '') + '">' + (actif ? '<circle cx="' + p.x + '" cy="' + (p.bosse ? 92 : 139) + '" r="' + (p.bosse ? 30 : 22) + '" fill="' + (p.bosse ? 'none' : '#fff') + '" stroke="#ff6b5a" stroke-width="5"/>' : '') +
       (p.bosse ? '' : '<path d="M' + p.x + ' 112v12" stroke="' + E + '" stroke-width="3" stroke-linecap="round"/>') +
-      '<text x="' + p.x + '" y="' + y + '" text-anchor="middle" font-size="' + (o.noms ? 16 : 20) + '">' + (o.noms ? MOIS_COURT[m] : m + 1) + '</text>' +
+      '<text x="' + p.x + '" y="' + y + '" text-anchor="middle" font-size="' + (o.noms ? 18 : 22) + '">' + (o.noms ? MOIS_COURT[m] : m + 1) + '</text>' +
       (actif ? '<text x="' + p.x + '" y="' + (p.bosse ? 32 : 186) + '" text-anchor="middle" font-size="20" fill="#e2452a" style="fill:#e2452a">' + (m === 1 ? '28 ou 29' : p.bosse ? '31' : '30') + '</text>' : '') + '</g>';
   }
-  s += '<text x="240" y="230" text-anchor="middle" font-size="16" opacity=".85">une bosse : 31 jours · un creux : 30 jours (février : 28 ou 29)</text>';
+  s += '<text x="240" y="230" text-anchor="middle" font-size="16" opacity=".85">une bosse : 31 jours · un creux : 30 jours (février : 28 ou 29)</text>';
   return svg('0 10 480 228', s, 'dessin poings');
 }
 
@@ -262,7 +262,7 @@ function terreG(i, k) {
   return '<g transform="scale(' + (k || 1) + ')"><defs><clipPath id="' + c + '"><circle r="21"/></clipPath></defs>' +
     '<g transform="rotate(23.4)"><path d="M0 -34v68" stroke="' + E + '" stroke-width="3" stroke-linecap="round"/><circle r="21" fill="#4aa3e8" ' + T + '/>' +
     '<g clip-path="url(#' + c + ')"><path d="M-6 -20c8-2 14 2 12 8c-2 5-8 4-10 9c-2 4 2 8 0 11c-5-2-8-9-8-15s2-10 6-13zM8 4c6-2 12 2 12 8s-6 10-12 8c-4-4-4-12 0-16z" fill="#69c56f"/><path d="M-22 0h44" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 4" opacity=".8"/></g>' +
-    '<circle cx="-2" cy="-11" r="3.6" fill="#ff3d3d" stroke="#fff" stroke-width="1.5"/><text x="0" y="-38" text-anchor="middle" font-size="10">N</text></g>' +
+    '<circle cx="-2" cy="-11" r="3.6" fill="#ff3d3d" stroke="#fff" stroke-width="1.5"/><text x="0" y="-37" text-anchor="middle" font-size="13">N</text></g>' +
     '<g clip-path="url(#' + c + ')"><path d="' + o + '" fill="#101a4a" opacity=".5"/></g></g>';
 }
 function orbite(o) {
@@ -276,7 +276,7 @@ function orbite(o) {
     var p = ORBITE[i];
     s += '<g class="terre" data-pos="' + i + '" tabindex="0" role="button" aria-label="La Terre, position ' + (i + 1) + '"><circle cx="' + p.x + '" cy="' + p.y + '" r="46" fill="#fff" opacity="0" class="cible"/><circle class="halo" cx="' + p.x + '" cy="' + p.y + '" r="36" fill="none" stroke="#ffe680" stroke-width="4"/>' +
       '<g transform="translate(' + p.x + ' ' + p.y + ')">' + terreG(i, 1.2) + '</g>' +
-      '<text class="etiquette" x="' + p.x + '" y="' + (i === 1 ? p.y + 52 : i === 3 ? p.y - 44 : p.y + 54) + '" text-anchor="middle" font-size="15" fill="#fff">' + p.mois + '</text></g>';
+      '<text class="etiquette" x="' + (i === 3 ? p.x - 44 : p.x) + '" y="' + (i === 1 ? p.y + 52 : i === 3 ? p.y + 4 : p.y + 54) + '" text-anchor="' + (i === 3 ? 'end' : 'middle') + '" font-size="15" fill="#fff">' + p.mois + '</text></g>';
   }
   return svg('0 0 420 270', s, 'dessin orbite');
 }
@@ -288,21 +288,31 @@ function perles() {
     var b = i % 4 === 3, x = 48 + i * 55;
     s += '<circle cx="' + x + '" cy="70" r="' + (b ? 27 : 22) + '" fill="' + (b ? '#ffd23f' : '#cfe6fb') + '" ' + T + '/><text x="' + x + '" y="76" text-anchor="middle" font-size="' + (b ? 18 : 15) + '">' + (b ? 366 : 365) + '</text>';
   }
-  s += '<path d="M213 112c-60 20-112 20-165 0M433 112c-60 20-112 20-165 0" fill="none" stroke="#ff6b5a" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8"/><text x="130" y="150" text-anchor="middle" font-size="15">4 ans</text><text x="350" y="150" text-anchor="middle" font-size="15">4 ans</text>';
-  s += '<text x="240" y="26" text-anchor="middle" font-size="15">3 années ordinaires, puis 1 année bissextile : février a 29 jours</text>';
-  return svg('0 0 480 160', s, 'dessin perles');
+  s += '<path d="M213 112c-60 20-112 20-165 0M433 112c-60 20-112 20-165 0" fill="none" stroke="#ff6b5a" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8"/><text x="130" y="152" text-anchor="middle" font-size="18">4 ans</text><text x="350" y="152" text-anchor="middle" font-size="18">4 ans</text>';
+  s += '<text x="240" y="-6" text-anchor="middle" font-size="20">3 années ordinaires, puis 1 année bissextile :</text><text x="240" y="20" text-anchor="middle" font-size="20">février a 29 jours, l’année en compte 366</text>';
+  return svg('0 -28 480 190', s, 'dessin perles');
 }
 
 /* ───────── le décor du fond ───────── */
+// Chaque morceau qui bouge est un élément à part, animé par transform ou opacity : le navigateur ne repeint rien.
 function decor() {
-  var s = '<g class="astre-fond">' + rayons(110, 110, 70, 96, 16, '#ffd98a') + '<circle cx="110" cy="110" r="60" fill="#ffe08a"/></g>';
-  s += '<g class="lune-fond"><path d="M1090 70a52 52 0 1 0 40 86a44 44 0 1 1-40-86z" fill="#fff8d6"/></g>';
-  for (var i = 0; i < 18; i++) s += '<g class="scintille" style="animation-delay:' + (i * 0.37).toFixed(2) + 's">' + etoile(700 + (i * 173) % 480, 30 + (i * 89) % 300, 4 + i % 4, '#fff8d6') + '</g>';
-  s += '<g class="nuages">' + nuage(260, 150, 2.2, '#ffffff') + nuage(560, 90, 1.6, '#ffffff') + nuage(820, 210, 1.9, '#f3ecff') + '</g>';
-  s += '<path d="M0 640c160-70 330-80 520-30s420 40 680-40v250H0z" fill="#8fd694" opacity=".85"/><path d="M0 720c220-60 520-50 760-10s320 20 440-20v130H0z" fill="#6fc37c"/>';
-  return '<svg viewBox="0 0 1200 820" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">' + s + '</svg>';
+  var h = '<div class="d-soleil">' + svg('0 0 200 200', rayons(100, 100, 70, 96, 16, '#ffd98a') + '<circle cx="100" cy="100" r="60" fill="#ffe08a"/>', 'd') + '</div>';
+  h += '<div class="d-lune">' + svg('1030 60 120 110', '<path d="M1090 70a52 52 0 1 0 40 86a44 44 0 1 1-40-86z" fill="#fff8d6"/>', 'd') + '</div>';
+  for (var g = 0; g < 3; g++) {
+    var e = '';
+    for (var i = g; i < 18; i += 3) e += etoile((i * 173) % 480, 14 + (i * 89) % 300, 4 + i % 4, '#fff8d6');
+    h += '<div class="d-etoiles e' + g + '"><svg viewBox="-10 0 500 330" preserveAspectRatio="xMaxYMin meet" aria-hidden="true" focusable="false">' + e + '</svg></div>';
+  }
+  h += '<div class="d-nuages"><svg viewBox="200 40 700 200" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false">' + nuage(260, 150, 2.2, '#ffffff') + nuage(560, 90, 1.6, '#ffffff') + nuage(820, 210, 1.9, '#f3ecff') + '</svg></div>';
+  h += '<svg class="d-collines" viewBox="0 560 1200 260" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 640c160-70 330-80 520-30s420 40 680-40v250H0z" fill="#8fd694" opacity=".85"/><path d="M0 720c220-60 520-50 760-10s320 20 440-20v130H0z" fill="#6fc37c"/></svg>';
+  return h;
+}
+// à 4 ans, sans voix : un petit dessin dans la consigne. Le symbole d'une saison ; une flèche pour hier (−1) ou demain (+1).
+function symbole(s) { return svg('-30 -30 60 60', '<circle r="28" fill="' + COUL_SAISON[s] + '" stroke="' + E + '" stroke-width="3"/>' + icone(s, 0, 0, 1), 'dessin symbole'); }
+function fleche(sens) {
+  return svg('0 0 120 60', '<rect x="2" y="2" width="116" height="56" rx="14" fill="#fff" stroke="' + E + '" stroke-width="3"/><g transform="' + (sens > 0 ? '' : 'translate(120 0) scale(-1 1)') + '"><circle cx="28" cy="30" r="11" fill="' + POIL + '" ' + T + '/><path d="M48 30h44M78 16l16 14-16 14" fill="none" stroke="#ff6b5a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>', 'dessin symbole');
 }
 
-window.Dessin = { timi: timi, moment: moment, saison: saison, chambre: chambre, tenue: tenue, roue: roue, roue4: roue4, wagon: wagon, loco: loco, gateau: gateau, poings: poings, orbite: orbite, perles: perles, decor: decor,
+window.Dessin = { timi: timi, moment: moment, saison: saison, chambre: chambre, tenue: tenue, roue: roue, roue4: roue4, wagon: wagon, loco: loco, gateau: gateau, poings: poings, orbite: orbite, perles: perles, decor: decor, symbole: symbole, fleche: fleche,
   ORBITE: ORBITE, COUL_SAISON: COUL_SAISON, COUL_SAISON2: COUL_SAISON2, COUL_JOURS: COUL_JOURS, CALME: CALME, angle: angle };
 })();

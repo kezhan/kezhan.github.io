@@ -65,7 +65,7 @@ window.CasseTetes = function (ctx) {
       } else if (age === '4' && v !== p.sol[r][c]) {
         secoue(cible);
         // rien ne l'interdit encore, mais ce n'est pas la bonne place : on montre une case dont on peut être sûr
-        if (!ctx.faute('Ici, on ne peut pas encore être sûr.')) indice('Ici, on ne peut pas encore être sûr. ');
+        if (!ctx.faute('Ici, on ne peut pas encore être sûr.')) indice('Ici, on ne peut pas encore être sûr : commençons par une case plus facile. ');
       } else { if (ancien) oter(r, c); mettre(r, c, v); }
     }
     function indice(debut) {
@@ -89,10 +89,13 @@ window.CasseTetes = function (ctx) {
         }
       } else {
         u = unite(s.unite, s.i); ctx.montre(u, 'montre-u');
-        s.bloque.forEach(function (q) { if (q.par) ctx.montre(cases[q.par.r][q.par.c], 'montre-b'); });
-        texte = 'Dans ' + LIEU[s.unite] + ', où mettre ' + le + ' ? Les autres cases vides sont bloquées par ' + (s.bloque.length > 1 ? 'les ' : 'le ') + info(s.v).le.replace(/^(le |la |l’)/, '') + (s.bloque.length > 1 ? 's' : '') + ' qui brille' + (s.bloque.length > 1 ? 'nt' : '') + '. Il ne reste que cette case.';
+        var gardes = {}, nbG = 0;   // les jetons déjà posés qui interdisent les autres cases (le même peut en interdire plusieurs)
+        s.bloque.forEach(function (q) { if (q.par) { ctx.montre(cases[q.par.r][q.par.c], 'montre-b'); if (!gardes[q.par.r + '-' + q.par.c]) { gardes[q.par.r + '-' + q.par.c] = 1; nbG++; } } });
+        texte = 'Dans ' + LIEU[s.unite] + ', où mettre ' + le + ' ? ' + (s.bloque.length > 1 ? 'Les autres cases vides sont interdites' : 'L’autre case vide est interdite') + ' par '
+          + (nbG > 1 ? 'les ' + le.replace(/^(le |la |l’)/, '') + 's qui brillent' : le + ' qui brille') + '. Il ne reste que cette case.';
       }
-      ctx.montre(cible, 'montre-c'); ctx.note(prefixe + texte);
+      ctx.montre(cible, 'montre-c'); if (age === '4') ctx.montre(ctx.pieces.querySelector('.piece[data-v="' + s.v + '"]'), 'montre');
+      ctx.note(prefixe + texte);
     }
     ctx.poseur({ poser: poser, garde: age !== '4', toucher: function (cible) {
       var r = +cible.dataset.r, c = +cible.dataset.c; if (age === '4' || !g[r][c]) return false;
@@ -141,6 +144,7 @@ window.CasseTetes = function (ctx) {
     function indice() {
       for (var r = 0; r < cases.length; r++) for (var c = 0; c < cases[r].length; c++) if (cases[r][c].classList.contains('cible')) {
         ctx.montre([enL[r], enC[c]], 'montre-u'); ctx.montre(cases[r][c], 'montre-c');
+        if (ctx.age() === '4') p.plateau.forEach(function (x, i) { if (x.f === p.formes[r] && x.c === p.couleurs[c]) ctx.montre(ctx.pieces.querySelector('.piece[data-i="' + i + '"]'), 'montre'); });
         ctx.note('Cette case est sur la ligne ' + DU_FORME[p.formes[r]] + ' et dans la colonne ' + D.COULEURS[p.couleurs[c]].f + '. Il lui faut donc ' + attendu(r, c) + '.'); return;
       }
     }
@@ -379,10 +383,11 @@ window.CasseTetes = function (ctx) {
     }
     dessine();
     ctx.mesure(function (W, H) {
-      var large = W > H * 1.2 && W > 480; racine.classList.toggle('large', large);
-      var hl = large ? 0 : Math.min(H * 0.42, p.indices.length * 30 + 16);
-      liste.style.maxHeight = large ? '' : hl + 'px'; liste.style.width = large ? Math.round(Math.min(460, W * 0.42)) + 'px' : '';
-      return large ? { cols: n + 1, rows: n + 1.35, mx: Math.min(460, W * 0.42) + (W < 700 ? 34 : 56) + n * 5, my: 24 + n * 5, max: 104 } : { cols: n + 1, rows: n + 1.35, mx: 22 + n * 5, my: hl + 40 + n * 5, max: 96 };
+      var large = W > H * 1.2 && W > 420; racine.classList.toggle('large', large);
+      var part = W < 560 ? 0.36 : 0.42;   // téléphone couché : un peu moins de place pour la liste, les cases restent assez grandes pour le doigt
+      liste.style.maxHeight = ''; liste.style.width = large ? Math.round(Math.min(460, W * part)) + 'px' : '';
+      var hl = large ? 0 : Math.min(H * 0.62, liste.offsetHeight);   // la liste des indices prend la place qu'il lui faut, sans défiler
+      return large ? { cols: n + 1, rows: n + 1.35, mx: Math.min(460, W * part) + (W < 700 ? 30 : 56) + n * 5, my: 24 + n * 5, max: 104 } : { cols: n + 1, rows: n + 1.35, mx: 22 + n * 5, my: hl + 40 + n * 5, max: 96 };
     });
     table.addEventListener('click', function (ev) {
       var b = ev.target.closest('.marque'); if (!b || enCours) return;
@@ -406,7 +411,7 @@ window.CasseTetes = function (ctx) {
     function indice() {
       var a, h, prefixe = '';
       for (a = 0; a < n; a++) for (h = 0; h < n; h++) if ((m[a][h] === 1) && p.sol[a] !== h || (m[a][h] === -1 && p.sol[a] === h)) {
-        prefixe = m[a][h] === 1 ? 'J’ai retiré un ✓ dont on ne pouvait pas être sûr. ' : 'J’ai retiré une croix en trop : aucun indice ne l’imposait. ';
+        prefixe = m[a][h] === 1 ? 'J’ai retiré un ✓ mis trop vite : on ne pouvait pas en être sûr. ' : 'J’ai retiré une croix mise trop vite : aucun indice ne le dit. ';
         m[a][h] = 0; secoue(cases[a][h]);
       }
       dessine();
@@ -439,13 +444,19 @@ window.CasseTetes = function (ctx) {
   // SUITES DE FORMES
   // =====================================================================================================
   function dalleForme(e) { return D.forme(e.f, e.c, { petit: e.t === 0 }); }
+  // « un grand rond rouge », « une petite étoile bleue » (la taille seulement quand elle compte)
+  function pieceTaille(e) {
+    var nom = nomPiece(e.f, e.c); if (e.t === undefined) return nom;
+    var fem = e.f === 3, taille = e.t ? (fem ? 'grande' : 'grand') : (fem ? 'petite' : 'petit');
+    return nom.replace(/^(une?) /, '$1 ' + taille + ' ');
+  }
   function largeurSuite(len, max) { return function (W, H) { var par = W / len >= 62 ? len : Math.ceil(len / 2), lignes = Math.ceil(len / par); return { cols: par, rows: lignes * 1.1, mx: 20 + par * 8, my: 20, max: max || 108, large: par }; }; }
   types.formes = function (niv, reglage, manche) {
     var p = L.creer(niv, manche, hasard), len = p.elements.length, dalles = [], noms = Object.keys(p.attrs), tour = 0;
     var racine = el('div', 'suite');
     p.elements.forEach(function (e, i) { var d = el('span', 'dalle' + (i === p.trou ? ' trou' : ''), i === p.trou ? '<b>?</b>' : dalleForme(e)); d.style.setProperty('--i', i); dalles.push(d); racine.appendChild(d); });
     ctx.zone.appendChild(racine);
-    p.choix.forEach(function (e, i) { var b = bouton('piece dalle', dalleForme(e), maj(nomPiece(e.f, e.c)) + (e.t === 0 ? ', petit' : e.t === 1 ? ', grand' : '')); b.dataset.i = i; ctx.pieces.appendChild(b); });
+    p.choix.forEach(function (e, i) { var b = bouton('piece dalle', dalleForme(e), maj(pieceTaille(e))); b.dataset.i = i; ctx.pieces.appendChild(b); });
     var mes = largeurSuite(len);
     ctx.mesure(function (W, H) { var x = mes(W, H); racine.style.setProperty('--par', x.large); x.pmax = 88; return x; });
     var QUOI = { f: 'les formes', c: 'les couleurs', t: 'les tailles' }, MEME = { f: 'la même forme', c: 'la même couleur', t: 'la même taille' };
@@ -453,7 +464,7 @@ window.CasseTetes = function (ctx) {
       return p.motifs[a].map(function (v) { return a === 'f' ? D.FORMES[v].nom : a === 'c' ? D.COULEURS[v].nom : v ? 'grand' : 'petit'; }).join(', ');
     }
     function explique() {
-      return noms.map(function (a) { var per = p.periodes[a]; return maj(QUOI[a]) + ' reviennent toutes les ' + per + ' dalles (' + motifDit(a) + ')'; }).join('. ') + '. Il fallait ' + nomPiece(p.elements[p.trou].f, p.elements[p.trou].c) + (p.attrs.t ? (p.elements[p.trou].t ? ', grand' : ', petit') : '') + '.';
+      return noms.map(function (a) { var per = p.periodes[a]; return maj(QUOI[a]) + ' reviennent toutes les ' + per + ' dalles (' + motifDit(a) + ')'; }).join('. ') + '. Il fallait ' + pieceTaille(p.elements[p.trou]) + '.';
     }
     ctx.poseur({ direct: true, poser: function (piece) {
       var i = +piece.dataset.i, d = dalles[p.trou];
@@ -487,7 +498,14 @@ window.CasseTetes = function (ctx) {
     });
     ctx.pieces.appendChild(clavier);
     var mes = largeurSuite(len, 112);
-    ctx.mesure(function (W, H) { var x = mes(W, H); racine.style.setProperty('--par', x.large); x.rows *= 1.25; x.pieces = 6; x.parLigne = 6; x.pmax = 70; return x; });
+    // le clavier : deux rangées de six touches, ou trois rangées de quatre quand la place est étroite (téléphone couché)
+    var ORDRE = { 6: ['1', '2', '3', '4', '5', '⌫', '6', '7', '8', '9', '0', 'ok'], 4: ['1', '2', '3', '⌫', '4', '5', '6', '0', '7', '8', '9', 'ok'] }, colonnes = 6;
+    ctx.mesure(function (W, H) {
+      var x = mes(W, H), nb = ctx.pieces.clientWidth < 330 ? 4 : 6;
+      if (nb !== colonnes) { colonnes = nb; ORDRE[nb].forEach(function (k) { clavier.appendChild(clavier.querySelector('[data-k="' + k + '"]')); }); }
+      clavier.style.setProperty('--cl', nb);
+      racine.style.setProperty('--par', x.large); x.rows *= 1.25; x.pieces = nb; x.parLigne = nb; x.pmax = 70; return x;
+    });
     function affiche() { dalles[p.trou].firstChild.textContent = saisie || '?'; dalles[p.trou].classList.toggle('ecrit', !!saisie); }
     function explique() {
       var r = p.regle, s = p.termes, t = p.trou, fin = ' Il fallait ' + s[t] + '.';
@@ -582,7 +600,7 @@ window.CasseTetes = function (ctx) {
     p.pesees.forEach(function (ps, k) {
       var b = balance(), lourdAGauche = hasard() < 0.5, f = el('figure', 'pesee');
       b.charger(lourdAGauche ? 'g' : 'd', [D.objet(noms[ps[0]])]); b.charger(lourdAGauche ? 'd' : 'g', [D.objet(noms[ps[1]])]); b.pencher(lourdAGauche ? -1 : 1);
-      f.appendChild(el('figcaption', '', (k + 1) + (k ? 'e' : 're') + ' pesée')); f.appendChild(b.racine);
+      f.appendChild(el('figcaption', '', (k + 1) + '<sup>' + (k ? 'e' : 're') + '</sup> pesée')); f.appendChild(b.racine);
       f.setAttribute('role', 'img'); f.setAttribute('aria-label', 'Pesée ' + (k + 1) + ' : ' + objs[ps[0]].le + ' est plus ' + objs[ps[0]].lourd + ' que ' + objs[ps[1]].le);
       figures.push(f); racine.appendChild(f);
     });
@@ -621,12 +639,12 @@ window.CasseTetes = function (ctx) {
     } });
     function indice() {
       figures.forEach(function (f) { ctx.montre(f, 'montre-u'); });
-      ctx.note(p.question === 'lourd' ? 'Le plateau qui descend porte toujours l’objet le plus lourd des deux. Cherche l’objet qui n’est jamais du côté qui monte.'
-        : p.question === 'leger' ? 'Le plateau qui monte porte toujours l’objet le plus léger des deux. Cherche l’objet qui n’est jamais du côté qui descend.'
+      ctx.note(p.question === 'lourd' ? 'Le plateau qui descend porte toujours le fruit le plus lourd des deux. Cherche le fruit qui n’est jamais du côté qui monte.'
+        : p.question === 'leger' ? 'Le plateau qui monte porte toujours le fruit le plus léger des deux. Cherche le fruit qui n’est jamais du côté qui descend.'
           : 'Trouve d’abord le plus lourd (il ne monte jamais) et le plus léger (il ne descend jamais). Celui qui reste va au milieu.');
     }
     return { p: p, noms: noms, indice: indice,
-      consigne: p.question === 'lourd' ? 'Regarde les deux pesées. Quel est l’objet le plus lourd des trois ?' : p.question === 'leger' ? 'Regarde les deux pesées. Quel est l’objet le plus léger des trois ?' : 'Regarde les deux pesées, puis touche les objets du plus léger au plus lourd.' };
+      consigne: p.question === 'lourd' ? 'Regarde les deux pesées. Quel est le fruit le plus lourd des trois ?' : p.question === 'leger' ? 'Regarde les deux pesées. Quel est le fruit le plus léger des trois ?' : 'Regarde les deux pesées, puis touche les fruits du plus léger au plus lourd.' };
   };
 
   // --- chercher la pomme lourde : la balance répond toujours de la façon la moins arrangeante ---
@@ -656,7 +674,7 @@ window.CasseTetes = function (ctx) {
       if (!G.length || !Dr.length) { ctx.note('Pose des pommes sur les deux plateaux : touche une pomme, puis un plateau.'); return; }
       if (G.length !== Dr.length) { ctx.note('Mets autant de pommes de chaque côté. Sinon le côté le plus chargé descend, et on n’apprend rien.'); return; }
       faites++; var res = L.balance.peser(suspects, G, Dr, k - faites, hasard); suspects = res.suspects; b.pencher(res.sens); son.balance();
-      var li = el('li', '', '<b>' + noms(G) + '</b> ' + (res.sens < 0 ? 'plus lourd que' : res.sens > 0 ? 'plus léger que' : 'aussi lourd que') + ' <b>' + noms(Dr) + '</b>'); journal.appendChild(li);
+      var pl = G.length > 1 ? 's' : '', li = el('li', '', '<b>' + noms(G) + '</b> ' + (res.sens < 0 ? 'plus lourde' + pl + ' que' : res.sens > 0 ? 'plus légère' + pl + ' que' : 'aussi lourde' + pl + ' que') + ' <b>' + noms(Dr) + '</b>'); journal.appendChild(li);
       var texte = res.sens === 0 ? 'Équilibre ! La pomme en or n’est sur aucun des deux plateaux.' : 'Le plateau de ' + (res.sens < 0 ? 'gauche' : 'droite') + ' descend : la pomme en or est dessus.';
       mode = 'attente'; dessine();
       if (faites < k) { ctx.bulle(texte + ' Il te reste une pesée : choisis bien quoi peser.', ''); ctx.apres(1700, function () { mode = 'peser'; dessine(); }); }
@@ -678,7 +696,10 @@ window.CasseTetes = function (ctx) {
       if (faites === 0) ctx.note(n === 3 ? 'Tu n’as qu’une pesée. Pose une pomme de chaque côté et laisse la troisième sur la table : si la balance reste droite, l’or est sur la table !'
         : 'Une pesée peut répondre trois choses : gauche, droite ou équilibre. Fais donc trois tas de trois pommes : un tas à gauche, un tas à droite, un tas sur la table.');
       else { suspects.forEach(function (x) { ctx.montre(pommes[x], 'montre-u'); });
-        ctx.note(suspects.length <= 3 ? 'La pomme en or est parmi celles qui brillent. Pèses-en une contre une, et garde la dernière sur la table.' : 'La pomme en or est parmi celles qui brillent : il en reste ' + suspects.length + ', c’est beaucoup pour une seule pesée. Pèse-en autant que possible, puis on réessaiera avec trois tas égaux.'); }
+        var reprendre = sur('G').length || sur('D').length ? ' Pour reprendre une pomme, touche son plateau.' : '';
+        ctx.note(suspects.length === 1 ? 'Une seule pomme brille : c’est forcément elle ! Fais ta dernière pesée, puis montre-la.'
+          : suspects.length === 2 ? 'La pomme en or est l’une des deux qui brillent. Pèses-en une contre l’autre : celle qui descend est en or.' + reprendre
+          : suspects.length === 3 ? 'La pomme en or est parmi celles qui brillent. Pèses-en une contre une, et garde la dernière sur la table.' + reprendre : 'La pomme en or est parmi celles qui brillent : il en reste ' + suspects.length + ', c’est trop pour une seule pesée. Essaie quand même, puis on recommencera avec trois tas égaux.'); }
     }
     ctx.poseur({ sansChoixCase: true, poser: function (piece, cible) { deplacer(+piece.dataset.i, cible.dataset.cote || 'T'); },
       toucher: function (cible) { var c = cible.dataset.cote; if (c === 'T' || mode !== 'peser') return true; var l = sur(c); if (l.length) { lieu[l[l.length - 1]] = 'T'; b.pencher(0); son.ote(); dessine(); } return true; } });

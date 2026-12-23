@@ -148,7 +148,7 @@ var ETAPES = {
     { id: 'portee', titre: 'La portée', type: 'portee', but: 5,
       lecon: 'Les cinq fils forment une <b>portée</b> : 5 lignes et, entre elles, 4 interlignes. On les compte toujours <b>de bas en haut</b>. Un oiseau se pose sur une ligne ou se blottit dans un interligne.' },
     { id: 'cle-de-sol', titre: 'La clé de sol', type: 'lecture', p: { notes: ['fa', 'sol', 'la'], choix: 3 }, but: 5,
-      lecon: 'Au début de la portée, la <b>clé de sol</b> s’enroule autour de la deuxième ligne. Un oiseau posé sur cette ligne chante <b>sol</b>. Juste en dessous c’est <b>fa</b>, juste au-dessus c’est <b>la</b>.' },
+      lecon: 'Au début de la portée, la <b>clé de sol</b> s’enroule autour de la deuxième ligne. Un oiseau posé sur cette ligne chante <b>sol</b>. Juste en dessous, c’est <b>fa</b> ; juste au-dessus, c’est <b>la</b>.' },
     { id: 'do-re-mi', titre: 'Do, ré, mi', type: 'lecture', p: { notes: ['do', 'ré', 'mi'], choix: 3 }, but: 5,
       lecon: 'Tout en bas, le <b>do</b> a sa petite ligne à lui, sous la portée. Le <b>ré</b> se suspend sous la première ligne. Le <b>mi</b> est posé dessus.' },
     { id: 'gamme', titre: 'De do à do', type: 'lecture', p: { notes: ['do', 'ré', 'mi', 'fa', 'sol', 'la', 'si', 'do2'], choix: 4 }, but: 6,
