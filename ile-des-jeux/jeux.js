@@ -49,6 +49,8 @@ window.ILE_DES_JEUX = {
      texte: "Relier piles, fils et ampoules pour faire passer le courant et illuminer le jardin."},
     {dossier: 'jeu-echecs', titre: "Le royaume des échecs", quartier: 'nombres', lieu: 'echecs',
      texte: "Apprendre les échecs pièce par pièce, résoudre des mats en un coup, puis jouer une vraie partie."},
+    {dossier: 'jeu-robot', titre: "Le robot explorateur", quartier: 'nombres', lieu: 'robot',
+     texte: "Programmer un petit robot avec des blocs : flèches, boucles, conditions et chasse au bogue."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
