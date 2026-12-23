@@ -19,7 +19,11 @@
   var memo = { muet: false, fait: { '4': [], '7': [] } };
   try {
     var lu = JSON.parse(localStorage.getItem('engrenages-atelier') || 'null');
-    if (lu && lu.fait) { memo.muet = !!lu.muet; ['4', '7'].forEach(function (a) { if (Array.isArray(lu.fait[a])) memo.fait[a] = lu.fait[a]; }); }
+    // une sauvegarde abîmée ne doit rien casser : on ne garde que « réussi ou pas » pour les défis qui existent
+    if (lu && typeof lu === 'object' && lu.fait && typeof lu.fait === 'object') {
+      memo.muet = lu.muet === true;
+      ['4', '7'].forEach(function (a) { if (Array.isArray(lu.fait[a])) memo.fait[a] = Defis[a].map(function (x, k) { return lu.fait[a][k] === 1 || lu.fait[a][k] === true ? 1 : 0; }); });
+    }
   } catch (x) { /* pas de mémoire : on joue quand même */ }
   function garde() { try { localStorage.setItem('engrenages-atelier', JSON.stringify(memo)); } catch (x) { /* tant pis */ } }
 
@@ -29,7 +33,10 @@
   var ang = {}, tourM = 0;
   var minuteries = [];
   function plusTard(f, ms) { var t = setTimeout(f, ms); minuteries.push(t); return t; }
-  function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; if (window.speechSynthesis) speechSynthesis.cancel(); }
+  function chut() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (x) { /* pas de voix */ } }
+  function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; chut(); }
+  // les textes sont écrits avec des espaces simples : on pose ici les espaces insécables de la typographie française
+  function typo(t) { return String(t).replace(/ ([!?;»])/g, '\u202f$1').replace(/« /g, '«\u202f').replace(/ :/g, '\u00a0:'); }
 
   /* ------------------------------------------------------------------ sons et voix */
   var ac = null;
@@ -63,7 +70,8 @@
   }
   var voix = null;
   function choisirVoix() {
-    var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+    var v = [];
+    try { v = (speechSynthesis.getVoices() || []).filter(function (x) { return /^fr/i.test(x.lang); }); } catch (x) { /* pas de voix */ }
     var ici = v.filter(function (x) { return x.localService; });      // une voix de l'appareil, pas un service en ligne
     voix = ici.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || ici[0] || null;
   }
@@ -929,15 +937,20 @@
       maj(null);
     }, 150);
   }
-  if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
-  window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  if (window.speechSynthesis) { choisirVoix(); try { if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); } catch (x) { /* pas de voix */ } }
+  window.addEventListener('pagehide', chut);
+  // onglet caché, tablette en veille : on se tait, on lâche la pièce tenue ; au retour, l'animation reprend d'elle-même
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { chut(); lache(null); try { if (ac && ac.state === 'running') ac.suspend(); } catch (x) { /* tant pis */ } }
+    else if (d) lance();
+  });
   Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { audio(); son('tic'); commence(b.dataset.age); }); });
   $('#maison').addEventListener('click', function () { son('tic'); accueil(); });
   var bs = $('#son');
   function majSon() { bs.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); bs.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
   bs.addEventListener('click', function () {
     memo.muet = !memo.muet; garde(); majSon();
-    if (memo.muet) { if (window.speechSynthesis) speechSynthesis.cancel(); } else { audio(); son('tic'); }
+    if (memo.muet) chut(); else { audio(); son('tic'); }
   });
   majSon();
   $('#redire').addEventListener('click', function () { audio(); son('tic'); if (consigneDite) dire(consigneDite); });
