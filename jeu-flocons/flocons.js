@@ -346,7 +346,7 @@ const paquet = a => { try { return window.Paquet && memo.fait[a].length === 10 ?
 const melange = l => { const m = [...l]; for (let i = m.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; } return m; };
 
 /* ---------- Écrans ---------- */
-let age = 7, courant = null;
+let age = 7, courant = null, change = 0;
 const centreBarre = $('#barre-centre');
 function points(i, liste) { return '<span class="points" aria-hidden="true">' + Array.from({ length: 10 }, (_, j) => `<i class="${j === i ? 'ici' : liste.includes(j) ? 'fait' : ''}"></i>`).join('') + '</span>'; }
 function aller(nom, arg) {
@@ -357,7 +357,10 @@ function aller(nom, arg) {
   centreBarre.innerHTML = '';
   for (const id of ['hub', 'atelier']) $('#ecran-' + id).classList.toggle('sans-texte', age === 4);
   courant.entrer && courant.entrer(arg);
+  change = performance.now();
 }
+// Un double toucher ne doit pas agir sur l'écran qui vient d'arriver : le second toucher est ignoré.
+addEventListener('click', e => { if (e.timeStamp - change < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
 $('#btn-retour').addEventListener('click', () => { son.clic(); aller(courant.nom === 'hub' ? 'accueil' : 'hub'); });
 function majSon() { $('#ico-son').setAttribute('href', memo.son ? '#i-son' : '#i-muet'); $('#btn-son').setAttribute('aria-pressed', memo.son); $('#btn-son').setAttribute('aria-label', memo.son ? 'Couper le son' : 'Remettre le son'); }
 $('#btn-son').addEventListener('click', () => { memo.son = !memo.son; noter(); majSon(); son.clic(); });
@@ -729,7 +732,7 @@ const At = {
 {
   const cv = $('#atelier-scene');
   cv.addEventListener('pointerdown', e => {
-    if (At.etat !== 'plie' || !At.vue) return;
+    if (At.etat !== 'plie' || !At.vue || e.timeStamp - change < 400) return;
     e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* pas grave */ }
     const p = At.point(e); audio();
     if (At.outil === 'ciseaux') At.trait = [p]; else At.apercu = { k: At.outil, x: p[0], y: p[1], s: TAILLE[At.n], a: At.n === 1 ? 0 : Math.atan2(p[0], -p[1]) };
