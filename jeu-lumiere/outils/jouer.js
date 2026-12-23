@@ -597,7 +597,13 @@ async function unePasse(nav, base) {
   // 7 ans, défi 8 : le prisme
   e = await aller('7', 7);
   var cp = versEcran(e, e.lire.x, e.lire.y);
-  res['tourner le prisme'] = await mesurer(j, 3200, async function () { await vaEtVient(arc(cp, 70 * e.ech, 200, 250, 30), 2); });
+  var mp = await mesurer(j, 3200, async function () { await vaEtVient(arc(cp, 70 * e.ech, 200, 250, 30), 2); });
+  if ((await lire(j)).fini) {                // l'angle de départ est tiré au hasard : si ce geste a gagné en route, on mesure dans l'autre sens
+    e = await aller('7', 7);
+    mp = await mesurer(j, 3200, async function () { await vaEtVient(arc(cp, 70 * e.ech, 250, 200, 30), 2); });
+    ok(!(await lire(j)).fini, 'fluidité : le prisme a gagné pendant la mesure, chiffre non valable');
+  }
+  res['tourner le prisme'] = mp;
   // 7 ans, défi 5 : le Soleil et le bâton
   e = await aller('7', 4);
   var ps = await j.page.evaluate(function () { var l = window.Phare.scene().lire(), out = [], k; for (k = 0; k <= 30; k++) { var q = l.vers(8 + k * 0.25), p = window.Phare.ecran(q[0], q[1]); out.push({ x: p.x, y: p.y }); } return out; });

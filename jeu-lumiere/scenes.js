@@ -76,13 +76,16 @@
      l'objet est près de la lampe. */
   var ECHANTILLONS = [[0, 0]], toileOmbre = document.createElement('canvas');
   (function () { var k; for (k = 0; k < 6; k++) ECHANTILLONS.push([0.5 * Math.cos(k * 60 * RAD), 0.5 * Math.sin(k * 60 * RAD)]); for (k = 0; k < 6; k++) ECHANTILLONS.push([Math.cos((k * 60 + 30) * RAD), Math.sin((k * 60 + 30) * RAD)]); })();
+  var ECHANTILLONS_VITE = [ECHANTILLONS[0]].concat(ECHANTILLONS.slice(7));
   function ombres(c, vue, src, pO, polys, versMur, versSol, decoupe, o) {
     var e = 0.5, w = Math.ceil(c.canvas.width * e), h = Math.ceil(c.canvas.height * e), oc = toileOmbre.getContext('2d'), n = ECHANTILLONS.length;
     if (toileOmbre.width !== w || toileOmbre.height !== h) { toileOmbre.width = w; toileOmbre.height = h; }
     oc.setTransform(1, 0, 0, 1, 0, 0); oc.globalCompositeOperation = 'source-over'; oc.clearRect(0, 0, w, h);
     oc.setTransform(vue.ech * vue.dpr * e, 0, 0, vue.ech * vue.dpr * e, vue.ox * vue.dpr * e, vue.oy * vue.dpr * e);
     oc.globalCompositeOperation = 'lighter'; oc.fillStyle = 'rgba(' + (o.rgb || '10,10,34') + ',' + (1 / n) + ')';
-    ECHANTILLONS.forEach(function (d) {
+    var ech = vue.vite ? ECHANTILLONS_VITE : ECHANTILLONS;   // pendant le glisser, 7 ombres suffisent ; les 13 reviennent quand on lâche
+    n = ech.length; oc.fillStyle = 'rgba(' + (o.rgb || '10,10,34') + ',' + (1 / n) + ')';
+    ech.forEach(function (d) {
       var om = L.ombre({ p: src.p, z: src.z + d[0] * (o.source || 7), y: src.y + d[1] * (o.source || 7) }, pO, polys);
       oc.beginPath();
       om.mur.forEach(function (p) { p.forEach(function (q, i) { var m = versMur(q); if (i) oc.lineTo(m[0], m[1]); else oc.moveTo(m[0], m[1]); }); oc.closePath(); });
@@ -712,7 +715,7 @@
         fins.forEach(function (f, i) {
           if (f.points.length < 3) return;
           var col = couleurNm(NM[i]), pts = f.points.slice(1).map(function (p) { return [p.x, p.y]; });
-          if (i % 2 === 0) { c.strokeStyle = 'rgba(' + col + ',.07)'; c.lineWidth = 11; chemin(c, pts); c.stroke(); }   // la lueur, une couleur sur deux
+          if (i % 2 === 0 && !vue.vite) { c.strokeStyle = 'rgba(' + col + ',.07)'; c.lineWidth = 11; chemin(c, pts); c.stroke(); }   // la lueur, une couleur sur deux, et pas pendant qu'on tourne
           c.strokeStyle = 'rgba(' + col + ',.3)'; c.lineWidth = 2.4; chemin(c, pts); c.stroke();
           if (f.ecran >= 0) { c.strokeStyle = 'rgba(' + col + ',.9)'; c.lineWidth = 4; c.lineCap = 'butt'; c.beginPath(); c.moveTo(E.x + 2, f.y); c.lineTo(E.x + 44, f.y - 17); c.stroke(); c.lineCap = 'round'; }
         });

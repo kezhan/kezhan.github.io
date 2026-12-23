@@ -122,6 +122,7 @@
     peintures++;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.setTransform(vue.ech * vue.dpr, 0, 0, vue.ech * vue.dpr, vue.ox * vue.dpr, vue.oy * vue.dpr);
+    vue.vite = !!prise;                      // dessin allégé tant que le doigt glisse
     scene.dessine(ctx, vue);
   }
   function demande() { if (!enAttente) enAttente = requestAnimationFrame(peindre); }
