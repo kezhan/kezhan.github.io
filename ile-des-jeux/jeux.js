@@ -69,8 +69,8 @@ window.ILE_DES_JEUX = {
      texte: "Mélanger la peinture avec Léon le caméléon, puis découvrir que la lumière se mélange autrement."},
     {dossier: 'jeu-3d-ocean', titre: "La grande plongée", quartier: 'sciences', lieu: 'phare',
      texte: "Piloter un sous-marin en 3D de la surface jusqu'aux abysses et photographier les animaux de l'océan."},
-    {dossier: 'jeu-3d-dinos', titre: 'Les dinosaures en 3D', quartier: 'sciences', lieu: 'dinos',
-     texte: 'Marcher parmi les dinosaures.'},
+    {dossier: 'jeu-3d-dinos', titre: "Le musée des dinosaures", quartier: 'sciences', lieu: 'dinos',
+     texte: "Remonter de grands squelettes en 3D, fouiller au pinceau, comparer les tailles et voir les dinosaures reprendre vie."},
 
     /* --- lettres et langues --- */
     {dossier: 'academia', titre: 'Académia', quartier: 'lettres', lieu: 'ecole',

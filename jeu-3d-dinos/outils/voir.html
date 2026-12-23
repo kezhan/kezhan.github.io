@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Visionneuse des modèles</title>
+<!-- Outil d'atelier : outils/voir.html?m=trex&vue=cote|face|haut|3q&anim=marche&t=0.3&quoi=chair|os|tout -->
+<style>html,body{margin:0;height:100%;background:#cfd8e6}canvas{display:block}</style>
+<script type="module">
+import * as THREE from '../lib/three-gltf.min.js';
+const q = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0xcfd8e6);
+sc.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, 1.6));
+const sol = new THREE.DirectionalLight(0xffffff, 2.2); sol.position.set(4, 10, 6); sc.add(sol);
+new THREE.GLTFLoader().load('../modeles/' + (q.get('m') || 'trex') + '.glb', g => {
+  const quoi = q.get('quoi') || 'tout';
+  g.scene.traverse(o => {
+    if (o.isMesh) { o.material = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .75, side: THREE.DoubleSide}); o.frustumCulled = false; }
+  });
+  const os = new THREE.Group(), ch = g.scene.getObjectByName('animal');
+  g.scene.children.filter(o => o.name.startsWith('os_')).forEach(o => os.add(o));
+  sc.add(g.scene); sc.add(os);
+  const b = new THREE.Box3().setFromObject(ch);
+  const dim = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+  if (quoi === 'tout') { os.position.z = dim.z + 1; c.z += (dim.z + 1) / 2; }
+  if (quoi === 'os') ch.visible = false;
+  if (quoi === 'chair') os.visible = false;
+  const R = Math.max(dim.x, dim.y * 1.6, quoi === 'tout' ? dim.z * 2 : 0) * (+q.get('zoom') || .62);
+  const cam = new THREE.OrthographicCamera(-R * innerWidth / innerHeight, R * innerWidth / innerHeight, R, -R, -200, 400);
+  const vue = {cote: [0, 0, 1], face: [1, .1, 0.02], haut: [0, 1, 0.01], '3q': [.8, .45, 1], arr: [-.8, .5, .9]}[q.get('vue') || '3q'];
+  cam.position.set(c.x + vue[0] * 50, c.y + vue[1] * 50, c.z + vue[2] * 50); cam.lookAt(c);
+  const mix = new THREE.AnimationMixer(g.scene);
+  const a = g.animations.find(a => a.name === q.get('anim'));
+  if (a) { mix.clipAction(a).play(); mix.setTime(a.duration * (+q.get('t') || 0)); }
+  document.title = 'pret ' + g.animations.map(a => a.name + ':' + a.duration.toFixed(2)).join(' ');
+  if (q.get('joue')) { const h = new THREE.Clock(); r.setAnimationLoop(() => { mix.update(h.getDelta()); r.render(sc, cam); }); }
+  else r.render(sc, cam);
+});
+</script>
