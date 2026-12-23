@@ -223,7 +223,7 @@
     if (lat > 66) return ['ARC'];
     if (lat < -60) return ['AUS'];
     if (lat > 30) {
-      if (lon > -6 && lon < 60 && lat < 48) return [];                       // Méditerranée, mer Noire, Caspienne
+      if (lon > -6 && lon < 60 && lat < 48 && !(lon < 0 && lat > 43.3)) return [];   // Méditerranée, mer Noire, Caspienne (mais pas le golfe de Gascogne)
       if (lon > -96 && lon < -75 && lat > 50) return ['ATL', 'ARC'];         // baie d'Hudson
       return lon > -100 && lon < 60 ? ['ATL'] : ['PAC'];
     }
