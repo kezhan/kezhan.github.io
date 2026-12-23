@@ -92,7 +92,7 @@ h1 span { display: block; color: var(--tomate); -webkit-text-stroke: 2.5px var(-
 #carnetMot { font: 700 clamp(17px, 2.4vh, 22px)/1.2 "Baloo 2", sans-serif; background: var(--creme); border: 3px solid var(--encre); border-radius: 16px; padding: 6px 14px; justify-self: start; }
 #etapes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px; overflow: auto; padding: 4px 4px 10px; }
 #etapes li { display: grid; min-height: 0; }
-.etape { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 4px; padding: 14px 10px 10px; border: 4px solid var(--encre); border-radius: 26px; background: var(--creme); box-shadow: 0 6px 0 var(--encre); min-height: 150px; transition: transform .15s; }
+.etape { position: relative; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); justify-items: center; gap: 4px; padding: 14px 10px 10px; border: 4px solid var(--encre); border-radius: 26px; background: var(--creme); box-shadow: 0 6px 0 var(--encre); min-height: 150px; transition: transform .15s; }
 .etape:hover { transform: translateY(-3px); }
 .etape:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--encre); }
 .etape .img { min-height: 0; height: 100%; max-height: 210px; aspect-ratio: 1; max-width: 100%; }
@@ -104,8 +104,9 @@ h1 span { display: block; color: var(--tomate); -webkit-text-stroke: 2.5px var(-
 .etape.faite .num { background: var(--basilic); }
 .etape.fermee { background: #efe6d2; box-shadow: 0 6px 0 #9b8d7c; border-color: #9b8d7c; }
 .etape.fermee .img { filter: grayscale(1); opacity: .45; } .etape.fermee b { opacity: .6; } .etape.fermee .num { background: #b9ad9a; border-color: #9b8d7c; }
-.etape.ici { background: #fff3c4; animation: brille 1.2s ease-in-out infinite alternate; }
-@keyframes brille { from { box-shadow: 0 6px 0 var(--encre), 0 0 0 0 rgba(255, 194, 51, .9); } to { box-shadow: 0 6px 0 var(--encre), 0 0 0 10px rgba(255, 194, 51, .0); } }
+.etape.ici { background: #fff3c4; }
+.etape.ici::after { content: ""; position: absolute; inset: -9px; border-radius: 32px; border: 6px solid var(--safran); pointer-events: none; animation: brille 1.2s ease-in-out infinite alternate; }
+@keyframes brille { from { opacity: .95; transform: scale(.985); } to { opacity: .25; transform: scale(1.015); } }
 .etape.appel { animation: appel .6s cubic-bezier(.3, 1.6, .5, 1) 2; }
 @keyframes appel { 50% { transform: scale(1.08) rotate(-2deg); } }
 .non { animation: non .45s ease-in-out; }
@@ -158,7 +159,7 @@ body[data-age="7"] .jeton i { display: block; font: 800 clamp(11px, 1.5vw, 16px)
 .jeton.nu { padding: 8px 18px; }
 .jeton.choisi { transform: translateY(-8px) scale(1.08) rotate(-3deg); background: #fff3c4; box-shadow: 0 12px 0 rgba(59, 42, 32, .35), 0 0 0 5px var(--safran); z-index: 3; }
 .jeton.porte { z-index: 30; transition: none; box-shadow: 0 16px 0 rgba(59, 42, 32, .25); cursor: grabbing; }
-.jeton.range { width: clamp(40px, 5.4vw, 66px); padding: 4px; border-width: 2.5px; border-radius: 14px; box-shadow: 0 3px 0 var(--encre); opacity: 1; animation: gagne .45s cubic-bezier(.3, 1.6, .5, 1); background: #fff; }
+.jeton.range { width: clamp(40px, 5.4vw, 66px); padding: 4px; border-width: 2.5px; border-radius: 14px; box-shadow: 0 3px 0 var(--encre); opacity: 1; animation: gagne .45s cubic-bezier(.3, 1.6, .5, 1); background: #fff; pointer-events: none; }   /* rangé : on touche le bac à travers lui */
 .jeton.range.texte { width: 100%; max-width: none; min-height: 0; padding: 3px 8px 3px 4px; } .jeton.range.texte svg { width: 30px; height: 30px; } .jeton.range.texte i { font-size: clamp(12px, 1.8vh, 15px); }
 .jeton.range.nu { padding: 5px 10px; }
 .jeton.range:not(.texte):not(.nu) i { display: none; }
@@ -254,7 +255,7 @@ body[data-age="7"] .jeton i { display: block; font: 800 clamp(11px, 1.5vw, 16px)
 .ligne .quoi { font: 600 clamp(15px, 2.6vh, 21px)/1.1 "Baloo 2", sans-serif; }
 .ligne.ok { background: #d9f2c9; border-color: var(--basilic); }
 .ligne.ko { background: #ffe0c2; border-color: #f28c28; animation: non .45s ease-in-out; }
-#valider { align-self: flex-end; }
+#valider { align-self: flex-end; } #valider:disabled { visibility: hidden; }
 
 /* les questions */
 #zone.qcm { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
@@ -302,80 +303,99 @@ body[data-age="7"] .jeton i { display: block; font: 800 clamp(11px, 1.5vw, 16px)
   #finChef { height: 26vh; }
   h1 { font-size: clamp(34px, 11vw, 52px); }
   .age { min-height: 0; flex-basis: 140px; } .age b { font-size: 52px; }
-  #etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; }
-  #etapes li { display: block; }
-  .etape { width: 100%; min-height: 146px; grid-template-rows: 84px auto; align-content: start; } .etape .img { height: 84px; } .etape b { font-size: 15px; }
+  #etapes { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 168px); gap: 10px; align-content: start; }
+  .etape { width: 100%; min-height: 0; padding: 12px 5px 7px; border-radius: 20px; } .etape .img { max-height: 84px; } .etape b { font-size: 14px; align-self: center; min-height: 2.2em; display: grid; place-items: center; }
+  .etape .num { width: 28px; height: 28px; font-size: 15px; left: 6px; top: 6px; } .etape .etat { width: 30px; height: 30px; right: 5px; top: 5px; }
+  #progres li { width: 13px; border-width: 2.5px; } #progres li span { display: none; }
   #carnet header button { padding: 0 12px; font-size: 15px; min-height: 44px; }
-  #carnet h2 { font-size: 26px; }
+  #carnet header { gap: 8px; } #carnet .boutons { flex-flow: column; align-items: stretch; } #carnet .boutons button { justify-content: center; } #carnet h2 { font-size: 23px; }
   #bandeau { min-height: 0; padding: 5px 10px 5px 6px; gap: 8px; border-radius: 20px; flex-wrap: wrap; } #chef { width: 44px; }
   #consigne, body[data-age="4"] #consigne { font-size: 18px; } #aide { font-size: 15px; }
   #suite { padding: 6px 14px; min-height: 48px; font-size: 18px; margin-left: auto; }
   #zone, #zone.tri, #zone.ordre, #zone.carte, #zone.quantites, #zone.qcm, #zone.qcm.lecture { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overflow-x: hidden; padding-bottom: 8px; }
   #zone > * { flex: none; min-height: auto; }
   #zone.trouve .table { flex: 1 0 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; }
-  .image { height: auto; aspect-ratio: 1; max-height: none; }
-  #zone.tri #bacs { flex: 1 0 auto; }
+  .image { height: auto; aspect-ratio: 1; max-height: none; } .image:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
+  #zone.tri { gap: 8px; padding-bottom: 6px; } #zone.tri #bacs { flex: 1 1 0; grid-auto-rows: minmax(0, 1fr); gap: 10px; }
   #zone.tri[data-n="4"] #bacs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bac { min-height: 150px; padding: 8px 4px; border-radius: 20px; } .bac .img { height: clamp(44px, 9vh, 80px); }
+  .bac { min-height: 128px; padding: 8px 4px; border-radius: 20px; } #zone.tri[data-n="4"] .bac .img { height: 44px; } #zone.tri[data-n="4"] .bac { gap: 2px; } .bac .img { height: clamp(44px, 9vh, 80px); }
   #plateau { gap: 8px; padding: 8px; }
-  .jeton.texte { width: calc(50% - 5px); max-width: none; min-height: 48px; padding: 4px 8px 4px 5px; gap: 5px; border-radius: 16px; } .jeton.texte svg { width: 30px; height: 30px; } .jeton.texte i { font-size: 13.5px; }
+  .jeton.texte { width: calc(50% - 5px); max-width: none; min-height: 48px; padding: 4px 8px 4px 5px; gap: 5px; border-radius: 16px; } .jeton.texte svg { width: 30px; height: 30px; } .jeton.texte i { font-size: 13.5px; } .jeton.texte.nu { padding: 4px 9px; } .jeton.texte.nu i { font-size: 15px; }
   .jeton.range.texte { width: 100%; } .jeton.range.texte i { font-size: 12px; }
-  #zone.ordre.textes #cases, #zone.ordre.textes #cartes { grid-template-rows: none; grid-auto-rows: auto; gap: 8px; }
+  #zone.ordre.textes #cases, #zone.ordre.textes #cartes { grid-template-rows: none; grid-auto-rows: auto; gap: 6px; }
   body[data-age="7"] #plateau .jeton:not(.texte) { width: 88px; padding: 5px 3px; } body[data-age="7"] #plateau .jeton:not(.texte) i { font-size: 12px; }
   #zone.ordre.textes .etape-carte svg { display: none; }
-  #zone.ordre.textes .etape-carte, #zone.ordre.textes .case { min-height: 52px; } #zone.ordre.textes .etape-carte { font-size: 15px; }
-  #zone.ordre.images[data-n="4"] #cases, #zone.ordre.images[data-n="4"] #cartes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  #zone.ordre.textes { gap: 7px; } #zone.ordre.textes .etape-carte, #zone.ordre.textes .case { min-height: 48px; } #zone.ordre.textes .etape-carte { font-size: 15px; }
+  #zone.ordre.images[data-n="4"] #cases, #zone.ordre.images[data-n="4"] #cartes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } #zone.ordre.images[data-n="4"] #cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   #zone.ordre.images .etape-carte, #zone.ordre.images .case { aspect-ratio: 1; border-radius: 18px; } #zone.ordre.images .etape-carte { padding: 5px; }
   #zone.ordre.images #cartes { padding: 8px; }
   .case .num { width: 30px; height: 30px; font-size: 16px; }
-  #mappe { aspect-ratio: 1000 / 640; }
+  #mappe { aspect-ratio: 1000 / 620; } #fiche.gagne .ou { display: none; }
   #monde { display: flex; flex-direction: column; }
   #fiche { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; text-align: left; align-items: center; padding: 10px; gap: 4px 10px; overflow: visible; }
   #fiche .img { width: 72px; } #fiche h3 { flex: 1; } #fiche .desc, #fiche .ou { flex-basis: 100%; }
   .fleche { grid-auto-flow: column; align-items: center; justify-content: center; gap: 10px; } .fleche svg { transform: rotate(90deg); width: 34px; }
-  .fiche-q { padding: 10px 12px; } .fiche-q ul { flex: none; grid-auto-rows: auto; gap: 6px; }
-  .fiche-q.modele li { padding: 2px 12px; } .fiche-q header .img { width: 56px; }
+  #zone.quantites { gap: 7px; } .fiche-q { padding: 7px 12px 9px; gap: 5px; } .fiche-q ul { flex: none; grid-auto-rows: auto; gap: 4px; } .pour { font-size: 18px; padding-bottom: 4px; }
+  .ligne { padding: 2px 8px 2px 4px; } .ligne button { width: 46px; } .ligne output { font-size: 25px; } #valider { min-height: 46px; padding: 4px 18px; font-size: 18px; }
+  .fiche-q.modele ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fiche-q.modele li { padding: 2px 8px; gap: 6px; } .fiche-q.modele li b { min-width: 0; font-size: 1.15em; } #valider:disabled { display: none; } body[data-type="quantites"] #consigne { font-size: 16px; } .fiche-q.modele li { font-size: 16px; } .fiche-q header .img { width: 44px; } .fiche-q h3 { font-size: 23px; } .fiche-q small { font-size: 14px; } .fleche svg { width: 26px; } .fleche b { padding: 2px 10px; font-size: 19px; }
   .vignette { width: min(52vw, 30vh); margin: 4px auto 6px; }
   #zone.qcm .gauche { display: block; }
-  .recette { max-height: 42vh; padding: 8px 14px; }
+  .recette { padding: 6px 14px 8px; } .recette h3 { font-size: 25px; } .recette h4 { margin-top: 3px; font-size: 14px; } .recette li { font-size: 16px; line-height: 1.22; } #zone.qcm.lecture { gap: 9px; } #zone.qcm.lecture .reponses { gap: 8px; } #zone.qcm.lecture .reponse { font-size: 18px; }
   .reponse { min-height: 54px; }
   #bravo .carton { margin-left: 0; margin-top: 50px; }
   #bravoChef { right: auto; margin: 0; left: 6px; bottom: 100%; margin-bottom: -22px; width: 78px; }
 }
 /* écrans bas : téléphone couché */
 @media (max-height: 520px) {
-  #barre { top: 4px; height: 42px; } #retour, #barre button { height: 42px; min-width: 42px; }
+  #barre { top: 3px; height: 44px; } #retour, #barre button { height: 44px; min-width: 44px; }
   #jeu, #carnet { top: 52px; gap: 6px; }
   #bandeau { min-height: 0; padding: 3px 10px 3px 6px; border-radius: 18px; } #chef { width: 40px; }
   #consigne, body[data-age="4"] #consigne { font-size: 18px; } #aide { font-size: 15px; margin-top: 2px; }
   #suite, .gros { min-height: 44px; font-size: 18px; padding: 4px 16px; }
   #zone { overflow-y: auto; overflow-x: hidden; padding-bottom: 6px; }
   #accueil, #fin { padding-top: 54px; }
-  #etapes { grid-auto-rows: max-content; align-content: start; } #etapes li { display: block; }
-  .etape { width: 100%; min-height: 132px; grid-template-rows: 70px auto; align-content: start; } .etape .img { height: 70px; } .etape b { font-size: 14px; }
+  #etapes { grid-auto-rows: minmax(0, 1fr); gap: 10px; } #carnet { gap: 5px; }
+  .etape { width: 100%; min-height: 0; padding: 8px 6px 6px; border-radius: 20px; } .etape b { font-size: 14px; } .etape .num { width: 28px; height: 28px; font-size: 15px; } .etape .etat { width: 30px; height: 30px; }
   .ages { flex-wrap: nowrap; gap: 10px; margin-top: 8px; } .age { min-height: 0; padding: 6px 12px 10px; } .age b { font-size: 44px; } .age span { font-size: 14px; }
   h1 { font-size: 38px; } #heros { height: min(72vh, 44vw); }
   #carnetChef { width: 44px; } #carnetMot { font-size: 15px; padding: 3px 10px; } #carnet h2 { font-size: 24px; }
   .image { max-height: none; height: 100%; padding-bottom: 30px; }
-  #zone.tri { display: flex; flex-direction: column; gap: 6px; } #zone.tri > * { flex: none; } #zone.tri #bacs { flex: 1 0 auto; }
-  .bac { flex-direction: row; flex-wrap: wrap; justify-content: center; padding: 6px; min-height: 96px; } .bac .img { height: 44px; } .bac .dedans { flex-basis: 100%; }
-  #plateau { min-height: 0; padding: 6px; gap: 6px; } .jeton { width: clamp(52px, 8vw, 70px); padding: 5px; border-radius: 16px; }
-  .jeton.texte { min-height: 40px; padding: 3px 10px 3px 5px; border-radius: 14px; } .jeton.texte svg { width: 30px; height: 30px; } .jeton.texte i { font-size: 14px; }
+  #zone.tri { display: flex; flex-direction: column; gap: 6px; } #zone.tri > * { flex: none; } #zone.tri #bacs { flex: 1 1 0; }
+  .bac { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 6px; min-height: 78px; } .bac .img { height: 40px; } .bac .dedans { flex-basis: 100%; }
+  #plateau { min-height: 0; padding: 6px; gap: 6px; } .jeton { width: clamp(48px, 7vw, 62px); padding: 5px; border-radius: 16px; }
+  body[data-age="7"] #plateau .jeton:not(.texte) { width: 86px; padding: 4px 3px; justify-items: center; } body[data-age="7"] #plateau .jeton:not(.texte) svg { width: 38px; } body[data-age="7"] #plateau .jeton:not(.texte) i { font-size: 13px; margin: 0; }
+  .jeton.texte { min-height: 44px; padding: 3px 10px 3px 5px; border-radius: 14px; } .jeton.texte svg { width: 30px; height: 30px; } .jeton.texte i { font-size: 14px; }
   .jeton.range.texte { width: auto; } .jeton.range.texte svg { width: 22px; height: 22px; } .jeton.range.texte i { font-size: 12px; }
-  #zone.ordre.textes { grid-template-rows: auto; } #zone.ordre.textes .entete { display: none; }
+  #zone.ordre.textes { grid-template-rows: auto; } #zone.ordre .entete { display: none; } #zone.ordre.images { grid-template-rows: minmax(0, .8fr) minmax(0, 1fr); gap: 8px; } #zone.ordre.images #cartes { padding: 6px; } #zone.ordre.images .etape-carte { padding: 3px; }
   #zone.ordre.textes .etape-carte, #zone.ordre.textes .case { min-height: 44px; } #zone.ordre.textes .etape-carte { font-size: 15px; }
   #zone.ordre.textes #cases, #zone.ordre.textes #cartes { grid-template-rows: none; grid-auto-rows: auto; gap: 6px; }
   #zone.ordre .entete .img { width: 36px; height: 36px; } #zone.ordre h3 { font-size: 18px; padding: 3px 14px; }
-  #zone.carte { grid-template-rows: max-content; align-items: start; }
-  #monde { display: flex; flex-direction: column; gap: 6px; } #mappe { flex: none; height: max(230px, calc(100vh - 215px)); }
-  #fiche { padding: 8px; gap: 4px; overflow: visible; } #fiche .img { width: 30vh; }
+  #zone.carte { grid-template-columns: minmax(0, 1fr) 238px; gap: 10px; }
+  #monde { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); gap: 6px; }
+  #assiettes { flex-flow: column wrap; justify-content: center; align-content: center; gap: 4px; padding: 5px; border-radius: 18px; } #assiettes li { width: 27px; margin: 0; border-width: 2px; } #assiettes li i { display: none; }
+  #fiche { padding: 6px 8px; gap: 3px; } #fiche .img { flex: 0 1 68px; width: auto; height: 68px; min-height: 40px; } #fiche h3 { font-size: 20px; } #fiche .desc { font-size: 14px; line-height: 1.15; } #fiche .ou { font-size: 14px; line-height: 1.15; padding: 4px 8px; border-radius: 12px; }
   #zone.quantites { grid-auto-rows: max-content; align-items: start; }
-  .fiche-q { padding: 8px 12px; gap: 4px; min-height: auto; } .fiche-q ul { flex: none; grid-auto-rows: auto; gap: 4px; } .fiche-q header .img { width: 48px; }
-  .ligne button { width: 44px; }
+  .fiche-q { padding: 8px 12px; gap: 4px; min-height: auto; } .fiche-q ul { flex: none; grid-auto-rows: auto; gap: 4px; } .fiche-q header .img { width: 40px; }
+  body[data-type="quantites"] #consigne { font-size: 15.5px; } #zone.quantites { gap: 8px; } .fiche-q { position: relative; padding: 5px 10px 6px; } .pour { font-size: 16px; padding-bottom: 3px; } .fiche-q h3 { font-size: 21px; } .fiche-q small { font-size: 13px; } .fiche-q.modele li { font-size: 16px; padding: 3px 8px; }
+  .atoi ul { gap: 2px; } .atoi .tetes { display: none; } .atoi .pour { min-height: 40px; } #valider { position: absolute; right: 8px; top: 4px; min-height: 44px; padding: 2px 16px; box-shadow: 0 2px 0 var(--encre); } .ligne { padding: 0 8px 1px 4px; border-width: 1.5px; } .ligne output { font-size: 23px; } .ligne button { width: 44px; box-shadow: 0 2px 0 var(--encre); }
   #zone.qcm { grid-template-rows: minmax(0, 1fr); } .reponses { justify-content: flex-start; gap: 8px; overflow: auto; } .reponse { min-height: 46px; font-size: 17px; flex: none; }
   .vignette { width: min(100%, 46vh); }
+  .recette { padding: 6px 14px; columns: 2; column-gap: 16px; } .recette h3 { font-size: 21px; } .recette li { font-size: 14.5px; line-height: 1.2; } .recette h4 { margin-top: 2px; font-size: 14px; break-after: avoid; } .recette li { break-inside: avoid; }
   #bravo .carton { padding: 12px 18px; gap: 4px; } #bravoEtoile { width: 54px; }
 }
+/* tablette debout : l'ourson en haut, bien grand, puis le titre et les âges ; trois missions par ligne */
+@media (orientation: portrait) and (min-width: 761px) {
+  #accueil { grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; text-align: center; gap: 26px; }
+  #heros { height: 44vh; width: min(100%, 640px); } .globe { width: auto; height: 94%; left: 10%; } #accueil .ages { justify-content: center; }
+  #etapes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fiche-q header .img { width: 56px; } .fiche-q h3 { font-size: 25px; }
+  #zone.carte { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  #monde { display: flex; flex-direction: column; } #mappe { aspect-ratio: 1000 / 600; }
+  #fiche .img { width: 19vh; } #fiche .desc { font-size: 23px; } #fiche .ou { font-size: 21px; }
+  #zone.quantites { align-items: center; }
+}
+/* personne ne touche l'écran depuis un moment, ou l'onglet est caché : tout s'arrête */
+body.repos *, body.repos *::after, body.cache *, body.cache *::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
