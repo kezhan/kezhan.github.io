@@ -87,7 +87,7 @@ class Forme:
         res = bmesh.ops.create_icosphere(self.bm, subdivisions=sub, radius=r, matrix=m)
         self._peint(res['verts'], c, vitre)
 
-    def ruban(self, c, pts, largeurs, ep=0.06):
+    def ruban(self, c, pts, largeurs, ep=0.06, vitre=False):
         """Lame souple (palme, feuille) : elle suit les points `pts`, large de `largeurs[i]` à chacun."""
         pts = [Vector(p) for p in pts]
         coupes = []
@@ -104,9 +104,22 @@ class Forme:
                 self.bm.faces.new((a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]))
         self.bm.faces.new(coupes[0][::-1])
         self.bm.faces.new(coupes[-1])
-        self._peint([v for q in coupes for v in q], c)
+        self._peint([v for q in coupes for v in q], c, vitre)
 
-    def toit(self, c, x, y, z, lx, ly, h, rz=0.0):
+    def prisme(self, c, pts, ep, x=0.0, y=0.0, z=0.0, rx=0.0, ry=0.0, rz=0.0, vitre=False):
+        """Polygone convexe debout (points x, z, face à -y), épais de `ep` le long de y, puis tourné et posé en x, y, z.
+        Pour les triangles, flèches, pièces de tangram."""
+        m = Matrix.Translation((x, y, z)) @ rot(rx, ry, rz)
+        av = [self.bm.verts.new(m @ Vector((px, -ep / 2, pz))) for px, pz in pts]
+        ar = [self.bm.verts.new(m @ Vector((px, ep / 2, pz))) for px, pz in pts]
+        n = len(pts)
+        self.bm.faces.new(av)
+        self.bm.faces.new(ar[::-1])
+        for k in range(n):
+            self.bm.faces.new((av[(k + 1) % n], av[k], ar[k], ar[(k + 1) % n]))
+        self._peint(av + ar, c, vitre)
+
+    def toit(self, c, x, y, z, lx, ly, h, rz=0.0, vitre=False):
         """Toit à deux pans, faîtage le long de x."""
         m = Matrix.Translation((x, y, z)) @ rot(0, 0, rz)
         pts = [(-lx / 2, -ly / 2, 0), (lx / 2, -ly / 2, 0), (lx / 2, ly / 2, 0), (-lx / 2, ly / 2, 0),
@@ -114,7 +127,7 @@ class Forme:
         v = [self.bm.verts.new(m @ Vector(p)) for p in pts]
         for idx in ((0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4), (3, 2, 1, 0)):
             self.bm.faces.new([v[i] for i in idx])
-        self._peint(v, c)
+        self._peint(v, c, vitre)
 
     def pyramide(self, c, x, y, z, lx, ly, h, r2=0.0, rz=0.0):
         """Toit à quatre pans (r2 > 0 : sommet tronqué)."""
@@ -123,10 +136,11 @@ class Forme:
                                     radius1=math.sqrt(0.5), radius2=r2, depth=h, matrix=m)
         self._peint(res['verts'], c)
 
-    def texte(self, c, s, x, y, z, taille, ep=0.3, rz=0.0, debout=True):
-        """Lettres en relief, centrées, debout face à -y (ou à plat)."""
+    def texte(self, c, s, x, y, z, taille, ep=0.3, rz=0.0, debout=True, gras=0.0):
+        """Lettres en relief, centrées, debout face à -y (ou à plat). `gras` épaissit le trait."""
         cu = bpy.data.curves.new('texte', 'FONT')
         cu.body, cu.size, cu.extrude, cu.align_x, cu.resolution_u = s, taille, ep / 2, 'CENTER', 2
+        cu.offset = gras
         ob = bpy.data.objects.new('texte', cu)
         bpy.context.scene.collection.objects.link(ob)
         dg = bpy.context.evaluated_depsgraph_get()
@@ -135,8 +149,20 @@ class Forme:
         n0 = len(self.bm.verts)
         self.bm.from_mesh(me)
         self.bm.verts.ensure_lookup_table()
+        # faces et tranches soudées : chaque lettre devient un volume fermé, dont les faces se tournent bien vers l'extérieur
+        bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts[n0:], dist=1e-4)
+        self.bm.verts.ensure_lookup_table()
         self._peint(self.bm.verts[n0:], c)
         bpy.data.objects.remove(ob)
+        bpy.data.meshes.remove(me)
+
+    def fusionne(self, autre, m):
+        """Verse une autre Forme dans celle-ci, placée par la matrice m (l'autre est vidée)."""
+        autre.bm.transform(m)
+        me = bpy.data.meshes.new('tmp')
+        autre.bm.to_mesh(me)
+        autre.bm.free()
+        self.bm.from_mesh(me)
         bpy.data.meshes.remove(me)
 
     # -- raccourcis -------------------------------------------------------
@@ -171,7 +197,7 @@ class Forme:
                 self.boite(c, cx, cy + u, cz + w - ep / 2, larg, pas, ep, rx=(a - math.pi / 2))
 
     # -- sortie -----------------------------------------------------------
-    def objet(self, nom, pos=(0, 0, 0), rz=0.0, parent=None, ferme=True):
+    def objet(self, nom, pos=(0, 0, 0), rz=0.0, parent=None, ferme=True, props=None):
         if ferme:                                         # volumes fermés : faces tournées vers l'extérieur
             bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces[:])
         me = bpy.data.meshes.new(nom)
@@ -187,14 +213,18 @@ class Forme:
         ob.location, ob.rotation_euler = pos, (0, 0, rz)
         if parent is not None:
             ob.parent = parent
+        for k, v in (props or {}).items():                # propriétés lues par la page (userData)
+            ob[k] = v
         return ob
 
 
-def repere(nom, pos, parent=None):
+def repere(nom, pos, parent=None, props=None):
     """Un point nommé sans maillage (cheminée qui fume, lampe du phare…)."""
     ob = bpy.data.objects.new(nom, None)
     bpy.context.scene.collection.objects.link(ob)
     ob.location = pos
     if parent is not None:
         ob.parent = parent
+    for k, v in (props or {}).items():
+        ob[k] = v
     return ob

@@ -4,6 +4,7 @@
  *   - une île qu'on fait tourner du doigt (ou à la souris), qu'on approche en pinçant ;
  *   - chaque jeu est un lieu : on le touche, la caméra y vole, une étiquette montre
  *     le nom et l'aperçu du jeu ; un second toucher (ou « Jouer ») ouvre le jeu ;
+ *   - au doigt, si les lieux sont trop serrés pour viser (petit écran), le premier toucher approche la vue ;
  *   - l'île vit : le jour passe, les fenêtres s'allument la nuit, le train tourne,
  *     les bateaux naviguent, les cheminées fument, les moutons sautent ;
  *   - une voix dit le nom du jeu touché (bouton pour la couper, choix gardé dans localStorage « ile-des-jeux:muet »).
@@ -100,7 +101,7 @@ function demarrer(gltf) {
   const hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1.4);
   const soleil = new THREE.DirectionalLight(0xffffff, 2.4);
   soleil.castShadow = true;
-  Object.assign(soleil.shadow.camera, {left: -72, right: 72, top: 72, bottom: -72, near: 60, far: 420});
+  Object.assign(soleil.shadow.camera, {left: -86, right: 86, top: 86, bottom: -86, near: 60, far: 420});
   soleil.shadow.camera.updateProjectionMatrix();
   soleil.shadow.bias = -0.0012;
   scene.add(hemi, soleil, soleil.target);
@@ -139,20 +140,21 @@ function demarrer(gltf) {
   etoiles.frustumCulled = false;
   scene.add(etoiles);
 
-  /* La mer : un seul disque. Le rivage est connu par sa formule (la même que dans
-   * outils/modeliser_ile.py), ce qui donne les hauts-fonds turquoise et l'écume sans texture. */
+  /* La mer : un seul disque. Le rivage est connu par sa formule (la même que dans outils/lieux.py, dont les
+   * nombres arrivent avec le modèle : « plan.rivage » et « plan.ilot »), ce qui donne les hauts-fonds turquoise
+   * et l'écume sans texture. */
   const mer = new THREE.Mesh(new THREE.CircleGeometry(1500, 48), new THREE.ShaderMaterial({
     uniforms: {uTemps: U.uTemps, uProfond: {value: new THREE.Color()}, uClair: {value: new THREE.Color()},
       uHorizon: {value: new THREE.Color()}, uAstre: {value: V3(0, 1, 0)}, uAstreC: {value: new THREE.Color()},
-      uJour: {value: 1}},
+      uJour: {value: 1}, uRivage: {value: V3(54, 2.6, 1.8)}, uIlot: {value: V3(70.5, 12.4, 6.5)}},
     vertexShader: 'varying vec3 vMonde; void main(){ vec4 m = modelMatrix * vec4(position, 1.0); vMonde = m.xyz; gl_Position = projectionMatrix * viewMatrix * m; }',
-    fragmentShader: `uniform float uTemps, uJour; uniform vec3 uProfond, uClair, uHorizon, uAstre, uAstreC; varying vec3 vMonde;
+    fragmentShader: `uniform float uTemps, uJour; uniform vec3 uProfond, uClair, uHorizon, uAstre, uAstreC, uRivage, uIlot; varying vec3 vMonde;
       float hasard(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       void main(){
         vec2 p = vec2(vMonde.x, -vMonde.z);
         float a = atan(p.y, p.x);
-        float large = length(p) - (40.0 + 3.0 * sin(3.0 * a + 1.0) + 2.0 * sin(5.0 * a + 2.3));
-        large = min(large, length(p - vec2(57.12, -10.07)) - 6.5);
+        float large = length(p) - (uRivage.x + uRivage.y * sin(3.0 * a + 1.0) + uRivage.z * sin(5.0 * a + 2.3));
+        large = min(large, length(p - vec2(uIlot.x, -uIlot.y)) - uIlot.z);
         float houle = sin(p.x * 0.21 + uTemps * 0.7) * sin(p.y * 0.17 - uTemps * 0.5);
         vec3 col = mix(uClair, uProfond, smoothstep(0.5, 17.0, large + houle * 1.6));
         vec2 g = p * 0.16 + vec2(uTemps * 0.05, uTemps * 0.03);                 /* facettes */
@@ -257,6 +259,9 @@ function demarrer(gltf) {
   scene.add(racine);
   const plan = (racine.getObjectByName('plan') || {userData: {}}).userData;
   const terrain = racine.getObjectByName('terrain');
+  if (plan.rivage) mer.material.uniforms.uRivage.value.fromArray(plan.rivage);
+  if (plan.ilot) mer.material.uniforms.uIlot.value.fromArray(plan.ilot);
+  const BORD = (plan.rivage ? plan.rivage[0] + plan.rivage[1] + plan.rivage[2] : 45) / 45;   /* la taille de l'île, 1 pour la première île */
 
   function semer(modele, liste, ombre) {
     const n = Math.floor(liste.length / 5);
@@ -317,8 +322,9 @@ function demarrer(gltf) {
 
   const bouge = (nom) => racine.getObjectByName(nom);
   const aiguilleH = bouge('aiguille_h'), aiguilleM = bouge('aiguille_m');
-  const tournants = [[bouge('tourne_eolienne'), 'z', 1.6], [bouge('tourne_moulin'), 'z', 0.7], [bouge('tourne_planetes'), 'y', 0.5]]
-    .filter((x) => x[0]);
+  /* tout objet « tourne_<nom> » tourne seul : son axe et sa vitesse sont écrits dans le modèle (outils/lieux.py) */
+  const tournants = [];
+  racine.traverse((o) => { if (o.name.indexOf('tourne_') === 0) tournants.push([o, o.userData.axe === 'y' ? 'y' : 'z', +o.userData.vitesse || 1]); });
   const ballon = bouge('flotte_ballon');
   const ballonY = ballon ? ballon.position.y : 0;
 
@@ -337,7 +343,7 @@ function demarrer(gltf) {
     b.p.copy(p); b.v.set(vx, vy, vz); b.age = 0; b.vie = vie || 3; b.taille = taille;
   }
   const cheminees = [];
-  racine.traverse((o) => { if (o.name.indexOf('fumee_') === 0) cheminees.push(o.getWorldPosition(V3())); });
+  racine.traverse((o) => { if (o.name.indexOf('fumee_') === 0) cheminees.push({p: o.getWorldPosition(V3()), taille: +o.userData.taille || 0.3}); });
 
   /* le petit train : une locomotive et trois wagons sur la voie ronde, avec un arrêt en gare */
   const RAIL = plan.rail ? plan.rail[0] : 17, RAIL_Y = (plan.rail ? plan.rail[1] : 2.12) + 0.14;
@@ -360,7 +366,7 @@ function demarrer(gltf) {
     o.material = peint(new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.25));
     o.scale.setScalar(1.5);
     scene.add(o);
-    return {o, r: 82 + i * 16, a: i * 2.3 + 0.6, v: (i % 2 ? -1 : 1) * (0.032 - i * 0.006)};
+    return {o, r: 104 + i * 18, a: i * 2.3 + 0.6, v: (i % 2 ? -1 : 1) * (0.032 - i * 0.006)};
   });
 
   /* nuages */
@@ -373,38 +379,36 @@ function demarrer(gltf) {
     nuagesEtat.push({x: -260 + (i * 520) / N_NUAGES + Math.sin(i * 7) * 20, y: 36 + (i * 37 % 22), z: -150 + (i * 97 % 300), s: 3 + (i * 13 % 5) * 0.9, v: 1.6 + (i % 3) * 0.6, k: 1});
   }
 
-  /* moutons, canards, mouettes, baleine */
+  /* moutons, canards, mouettes, baleine. Chaque espèce est dessinée d'un seul coup (InstancedMesh) : un appel de
+   * dessin pour tous les moutons, un pour les canards, trois pour les mouettes (le corps et chaque aile). */
+  const troupeau = (modele, n, ombre) => {
+    const im = new THREE.InstancedMesh(modele.geometry, MAT, Math.max(1, n));
+    im.count = n; im.castShadow = !!ombre; im.receiveShadow = true; im.frustumCulled = false;
+    scene.add(im);
+    return im;
+  };
   const moutons = [];
   for (let i = 0; plan.moutons && i + 3 < plan.moutons.length; i += 4) {
-    const o = modeles.mouton.clone();
-    o.position.set(plan.moutons[i], plan.moutons[i + 1], plan.moutons[i + 2]);
-    o.rotation.y = plan.moutons[i + 3];
-    scene.add(o);
-    moutons.push({o, y: o.position.y, phase: i * 1.7});
+    moutons.push({p: V3(plan.moutons[i], plan.moutons[i + 1], plan.moutons[i + 2]), y: plan.moutons[i + 1], tour: plan.moutons[i + 3], phase: i * 1.7});
   }
+  const moutonsIM = troupeau(modeles.mouton, moutons.length, true);
   const canards = [];
-  if (plan.mare) {
-    for (let i = 0; i < 3; i++) {
-      const o = modeles.canard.clone();
-      o.castShadow = false;
-      scene.add(o);
-      canards.push({o, a: i * 2.1, r: 0.8 + i * 0.45});
-    }
-  }
+  if (plan.mare) for (let i = 0; i < 3; i++) canards.push({a: i * 2.1, r: 0.8 + i * 0.45});
+  const canardsIM = troupeau(modeles.canard, canards.length, false);
   const mouettes = [];
+  const aileG = modeles.mouette.getObjectByName('aile_g'), aileD = modeles.mouette.getObjectByName('aile_d');
+  const nidPhare = plan.ilot ? V3(plan.ilot[0], 0, plan.ilot[1]) : V3(57, 0, 10);
+  const nidPort = racine.getObjectByName('lieu_port') ? racine.getObjectByName('lieu_port').position.clone().setY(0) : V3(-28, 0, -38);
   for (let i = 0; i < 6; i++) {
-    const o = modeles.mouette.clone();
-    o.scale.setScalar(1.6);
-    o.traverse((x) => { x.castShadow = false; });
-    scene.add(o);
-    const pres = i < 3 ? V3(57, 0, 10) : V3(-28, 0, -38);         /* autour du phare, autour du port */
-    mouettes.push({o, g: o.getObjectByName('aile_g'), d: o.getObjectByName('aile_d'), c: pres, r: 7 + i * 2.2, a: i * 1.3, h: 13 + (i % 3) * 2.5, v: 0.5 + (i % 2) * 0.18});
+    mouettes.push({c: i < 3 ? nidPhare : nidPort, r: 7 + i * 2.2, a: i * 1.3, h: 13 + (i % 3) * 2.5, v: 0.5 + (i % 2) * 0.18});   /* autour du phare, autour du port */
   }
+  const mouettesIM = [modeles.mouette, aileG, aileD].map((m) => troupeau(m, mouettes.length, false));
+  const aile = new THREE.Matrix4(), bat4 = new THREE.Matrix4(), euler = new THREE.Euler();
   const baleine = modeles.baleine.clone();
   baleine.visible = false;
   baleine.traverse((x) => { x.castShadow = false; });
   scene.add(baleine);
-  const baleineEtat = {t: -6, a: 0, r: 70};
+  const baleineEtat = {t: -6, a: 0, r: 70 * BORD};
 
   /* halos des lampes, la nuit, et faisceau du phare */
   const halo = (() => {
@@ -500,7 +504,7 @@ function demarrer(gltf) {
         souffler(pos.set(RAIL * Math.cos(a), RAIL_Y + 2.3, -RAIL * Math.sin(a)), 0.34, 0, 1.5, 0, 2.2);
       }
       fumeeTour = (fumeeTour + 1) % 3;
-      if (fumeeTour === 0) cheminees.forEach((c) => souffler(c, 0.3, 0.25, 1.0, 0.1, 3.6));
+      if (fumeeTour === 0) cheminees.forEach((c) => souffler(c.p, c.taille, 0.25, 1.0, 0.1, 3.6));
     }
     bouffees.forEach((b, i) => {
       b.age += dt;
@@ -540,31 +544,42 @@ function demarrer(gltf) {
     });
     nuages.instanceMatrix.needsUpdate = true;
 
-    moutons.forEach((m) => {
+    moutons.forEach((m, i) => {
       const cycle = (t * 0.5 + m.phase) % 7;
       const saute = cycle < 1.2 ? Math.abs(Math.sin(cycle / 1.2 * Math.PI * 2)) : 0;
-      m.o.position.y = m.y + saute * 0.45;
-      if (saute > 0) m.o.rotation.y += dt * 0.6;
+      m.p.y = m.y + saute * 0.45;
+      if (saute > 0) m.tour += dt * 0.6;
+      mat4.compose(m.p, quat.setFromAxisAngle(AXE_Y, m.tour), ech.set(1, 1, 1));
+      moutonsIM.setMatrixAt(i, mat4);
     });
-    canards.forEach((c) => {
+    moutonsIM.instanceMatrix.needsUpdate = true;
+    canards.forEach((c, i) => {
       c.a += dt * 0.35;
-      c.o.position.set(plan.mare[0] + c.r * Math.cos(c.a), plan.mare[1] + Math.sin(t * 2 + c.r * 5) * 0.02, plan.mare[2] + c.r * Math.sin(c.a));
-      c.o.rotation.y = -c.a - Math.PI / 2;
+      pos.set(plan.mare[0] + c.r * Math.cos(c.a), plan.mare[1] + Math.sin(t * 2 + c.r * 5) * 0.02, plan.mare[2] + c.r * Math.sin(c.a));
+      mat4.compose(pos, quat.setFromAxisAngle(AXE_Y, -c.a - Math.PI / 2), ech.set(1, 1, 1));
+      canardsIM.setMatrixAt(i, mat4);
     });
+    canardsIM.instanceMatrix.needsUpdate = true;
     mouettes.forEach((m, i) => {
       m.a += m.v * dt;
-      m.o.position.set(m.c.x + m.r * Math.cos(m.a), m.h + Math.sin(t * 0.6 + i) * 1.2, m.c.z + m.r * Math.sin(m.a));
-      m.o.rotation.set(0.25, -m.a - Math.PI / 2, 0);
+      pos.set(m.c.x + m.r * Math.cos(m.a), m.h + Math.sin(t * 0.6 + i) * 1.2, m.c.z + m.r * Math.sin(m.a));
+      mat4.compose(pos, quat.setFromEuler(euler.set(0.25, -m.a - Math.PI / 2, 0)), ech.set(1.6, 1.6, 1.6));
+      mouettesIM[0].setMatrixAt(i, mat4);
       const bat = Math.sin(t * 7 + i * 2) * 0.55;
-      if (m.g) { m.g.rotation.x = bat; m.d.rotation.x = -bat; }
+      [aileG, aileD].forEach((a, k) => {              /* chaque aile : sa place sur le corps, puis son battement */
+        if (!a) return;
+        aile.compose(a.position, a.quaternion, a.scale).multiply(bat4.makeRotationX(k ? -bat : bat)).premultiply(mat4);
+        mouettesIM[k + 1].setMatrixAt(i, aile);
+      });
     });
+    mouettesIM.forEach((im) => { im.instanceMatrix.needsUpdate = true; });
 
     /* la baleine saute de temps en temps */
     baleineEtat.t += dt;
     if (baleineEtat.t > 16) {
       baleineEtat.t = 0;
       baleineEtat.a = etat.az + Math.PI / 2 + (Math.random() - 0.5) * 2.4;      /* du côté que la caméra regarde */
-      baleineEtat.r = 58 + Math.random() * 20;
+      baleineEtat.r = (58 + Math.random() * 20) * BORD;
     }
     const kb = baleineEtat.t / 3.2;
     baleine.visible = kb >= 0 && kb < 1;
@@ -593,14 +608,14 @@ function demarrer(gltf) {
   /* ----- la caméra ------------------------------------------------------ */
 
   const etat = {az: 0.35, pol: 0.98, dist: 130, cible: V3(6, 2.5, 0), ox: 0, oy: 0,   /* où est la caméra */
-    lieu: null, quartier: null};
+    lieu: null, quartier: null, pres: false};       /* pres : la vue s'est approchée d'un coin de l'île, sans lieu choisi */
   let vol = null;                                 /* le vol en cours : {t, duree, de, a} */
   let inertie = 0, repos = 0;
   let large = 1, haut = 1;
 
   function vueIle() {
     const tv = Math.tan(camera.fov * Math.PI / 360), aspect = large / haut;
-    return {az: etat.az, pol: 0.98, dist: Math.max((aspect < 1 ? 49 : 57) / (tv * aspect), 41 / tv), cible: V3(6, 2.5, 0), ox: 0, oy: 0};
+    return {az: etat.az, pol: 0.98, dist: Math.max((aspect < 1 ? 49 : 57) * BORD / (tv * aspect), 43 * BORD / tv), cible: V3(6 * BORD, 2.5, 0), ox: 0, oy: 0};
   }
   function decalage() {                           /* l'étiquette cache un bord de l'écran : on décale la vue */
     const e = $('etiquette');
@@ -648,7 +663,7 @@ function demarrer(gltf) {
     } else {
       if (Math.abs(inertie) > 0.0005) { etat.az += inertie * dt; inertie *= Math.pow(0.04, dt); }
       repos += dt;
-      if (!calme && !etat.lieu && !etat.quartier && repos > 5 && doigts.size === 0) etat.az += dt * 0.035 * lisse((repos - 5) / 3);
+      if (!calme && !etat.lieu && !etat.quartier && !etat.pres && repos > 5 && doigts.size === 0) etat.az += dt * 0.035 * lisse((repos - 5) / 3);
     }
     const s = Math.sin(etat.pol);
     camera.position.set(etat.cible.x + etat.dist * s * Math.sin(etat.az), etat.cible.y + etat.dist * Math.cos(etat.pol),
@@ -757,7 +772,7 @@ function demarrer(gltf) {
   }
 
   function majBoutons() {
-    retourB.hidden = !(etat.lieu || etat.quartier);
+    retourB.hidden = !(etat.lieu || etat.quartier || etat.pres);
     zone.classList.toggle('choisi', !!etat.lieu);
     barreQ.querySelectorAll('button').forEach((b) => {
       const q = etat.quartier || (etat.lieu && etat.lieu.quartier);
@@ -771,6 +786,7 @@ function demarrer(gltf) {
     if (!sansVoix) dire(phrase(l));
     etat.lieu = l;
     etat.quartier = null;
+    etat.pres = false;
     l.saut = 1;
     montrerEtiquette(l);
     majBoutons();
@@ -786,6 +802,7 @@ function demarrer(gltf) {
     if (etat.quartier === q) { retour(); return; }
     etat.quartier = q;
     etat.lieu = null;
+    etat.pres = false;
     etiquette.hidden = true;
     anneau.visible = false;
     majBoutons();
@@ -798,6 +815,7 @@ function demarrer(gltf) {
   function retour() {
     etat.lieu = null;
     etat.quartier = null;
+    etat.pres = false;
     etiquette.hidden = true;
     anneau.visible = false;
     majBoutons();
@@ -815,10 +833,36 @@ function demarrer(gltf) {
     taire();
     location.href = l.url;
   }
-  function toucher(x, y) {
+  /* Au doigt, de loin, les lieux sont parfois trop serrés pour qu'on vise juste (un téléphone montre toute l'île
+   * dans la largeur d'une main). Si un autre lieu est à moins d'un doigt de celui qu'on touche, la vue s'approche
+   * d'abord de ce coin de l'île : les lieux s'écartent, et le toucher suivant choisit sans se tromper. */
+  const DOIGT = 44, AISE = 84;                    /* en pixels : l'écart minimal pour un doigt, l'écart visé après l'approche */
+  function approcher(l) {
+    ecran.copy(l.centre).project(camera);
+    const sx = ecran.x * 0.5 * large, sy = ecran.y * 0.5 * haut;
+    let ecartVoisin = Infinity;                   /* l'écart, à l'écran, entre ce lieu et son plus proche voisin */
+    lieux.forEach((v) => {
+      if (v === l) return;
+      ecran.copy(v.centre).project(camera);
+      if (ecran.z < 1) ecartVoisin = Math.min(ecartVoisin, Math.hypot(ecran.x * 0.5 * large - sx, ecran.y * 0.5 * haut - sy));
+    });
+    const dist = Math.max(46, etat.dist * ecartVoisin / AISE);
+    if (ecartVoisin >= DOIGT || dist > etat.dist * 0.8) return false;     /* assez de place, ou déjà tout près */
+    etat.lieu = null; etat.quartier = null; etat.pres = true;
+    etiquette.hidden = true;
+    anneau.visible = false;
+    majBoutons();
+    aide.classList.add('parti');
+    memoire(null);
+    l.saut = 1;
+    voler({az: etat.az, pol: etat.pol, dist, cible: V3(l.centre.x, l.bas + (l.haut - l.bas) * 0.42, l.centre.z), ox: 0, oy: 0}, 1.1);
+    return true;
+  }
+  function toucher(x, y, auDoigt) {
     const l = viser(x, y);
     if (l) {
       /* le second toucher ouvre le jeu ; deux touchers coup sur coup (doigt qui rebondit) n'en font qu'un */
+      if (etat.lieu !== l && auDoigt && approcher(l)) return;
       if (etat.lieu !== l) choisir(l);
       else if (l.ouvert && performance.now() - choisiA > 600) ouvrir(l);
       else if (!l.ouvert) { l.saut = 1; dire(phrase(l)); }
@@ -837,6 +881,12 @@ function demarrer(gltf) {
   });
   retourB.addEventListener('click', retour);
   etiquette.querySelector('.fermer').addEventListener('click', retour);
+  /* Au doigt, le navigateur envoie encore un « clic » après le toucher, là où le doigt s'est posé. Si la fiche vient
+   * d'apparaître sous le doigt, ce clic tomberait sur « Jouer » ou sur la croix : le jeu s'ouvrirait (ou la fiche se
+   * fermerait) avant qu'on ait rien vu. La fiche n'écoute donc pas les clics pendant son premier instant. */
+  etiquette.addEventListener('click', (e) => {
+    if (performance.now() - choisiA < 600) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
   etiquette.querySelector('.jouer').addEventListener('click', () => { if (etat.lieu) memoire(etat.lieu.nom); });
 
   /* ----- doigts, souris, clavier ---------------------------------------- */
@@ -894,7 +944,7 @@ function demarrer(gltf) {
     if (!d) return;
     doigts.delete(e.pointerId);
     if (doigts.size === 0) canvas.classList.remove('prise');
-    if (e.type === 'pointerup' && !glisse && doigts.size === 0) toucher(d.x, d.y);
+    if (e.type === 'pointerup' && !glisse && doigts.size === 0) toucher(d.x, d.y, e.pointerType !== 'mouse');
     if (doigts.size === 0 && !glisse) inertie = 0;
     if (doigts.size === 1) inertie = 0;           /* un doigt reste après un pincement : pas d'élan */
     if (doigts.size === 0 && glisse && !aideDite && !etat.lieu) { aideDite = true; dire('Touche un lieu pour voir son jeu !'); }
@@ -932,7 +982,7 @@ function demarrer(gltf) {
     if (pas) { voler(Object.assign({}, etat, {az: etat.az + pas, cible: etat.cible.clone()}), 0.3); repos = 0; e.preventDefault(); }
     else if (e.key === 'ArrowUp' || e.key === '+') { zoomer(0.85); e.preventDefault(); }
     else if (e.key === 'ArrowDown' || e.key === '-') { zoomer(1.18); e.preventDefault(); }
-    else if (e.key === 'Escape' && (etat.lieu || etat.quartier)) retour();
+    else if (e.key === 'Escape' && (etat.lieu || etat.quartier || etat.pres)) retour();
   });
 
   /* le bouton du soleil : jour, soir, nuit */
@@ -971,7 +1021,7 @@ function demarrer(gltf) {
     reglerQualite();
     if (etat.lieu) voler(vueLieu(etat.lieu), 0);
     else if (etat.quartier) voler(vueQuartier(etat.quartier), 0);
-    else if (!vol) Object.assign(etat, vueIle());
+    else if (!vol && !etat.pres) Object.assign(etat, vueIle());
     if (boucleId && contexte) { placerCamera(0); renderer.render(scene, camera); }   /* pas d'image vide après un changement de taille */
   }
   if (window.ResizeObserver) new ResizeObserver(tailler).observe(toile); else window.addEventListener('resize', tailler);
@@ -1079,7 +1129,7 @@ function demarrer(gltf) {
   /* pour les essais : l'état de l'île, sans rien d'autre */
   window.ileDesJeux = {
     etat: () => ({ips: Math.round(mesure.ips), niveau, images: mesure.total, heure, lieu: etat.lieu && etat.lieu.nom,
-      quartier: etat.quartier && etat.quartier.id, enVol: !!vol, enMarche: !!boucleId, veille, plafond30, muet,
+      quartier: etat.quartier && etat.quartier.id, pres: etat.pres, enVol: !!vol, enMarche: !!boucleId, veille, plafond30, muet,
       az: etat.az, dist: etat.dist, pol: etat.pol, camY: camera.position.y, cpuMs: Math.round(mesure.cpuMs * 100) / 100,
       pixels: renderer.getPixelRatio(), ombres: renderer.shadowMap.enabled ? soleil.shadow.mapSize.x : 0,
       appels: renderer.info.render.calls, triangles: renderer.info.render.triangles}),

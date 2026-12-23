@@ -44,7 +44,9 @@ const sommaire = [];
 
 // ----- le modèle : les nœuds de ile.glb -----
 const glb = fs.readFileSync(path.join(ILE, 'modeles', 'ile.glb'));
-const noeuds = new Set(JSON.parse(glb.slice(20, 20 + glb.readUInt32LE(12)).toString('utf8')).nodes.map((n) => n.name));
+const gltf = JSON.parse(glb.slice(20, 20 + glb.readUInt32LE(12)).toString('utf8'));
+const noeuds = new Set(gltf.nodes.map((n) => n.name));
+const plan = (gltf.nodes.find((n) => n.name === 'plan') || {}).extras || {};
 
 // ----- sommaires → île -----
 const parDossier = {};
@@ -80,6 +82,8 @@ D.jeux.forEach((j) => {
 Object.keys(D.lieux).forEach((l) => { if (!noeuds.has('lieu_' + l)) ok(false, `lieux.${l} n'a pas d'objet lieu_${l} dans ile.glb`); });
 const libres = Object.keys(D.lieux).filter((l) => !occupe[l]);
 console.log('     lieux sans jeu (décor) : ' + (libres.join(', ') || 'aucun'));
+console.log('     emplacements libres pour de futurs lieux : ' + (plan.libres ? plan.libres.length / 4 : 0) + ' (LIBRES dans outils/lieux.py)');
+gltf.nodes.filter((n) => /^lieu_/.test(n.name) && !D.lieux[n.name.slice(5)]).forEach((n) => ok(false, `l'objet ${n.name} de ile.glb n'a pas de nom affiché dans « lieux » (jeux.js)`));
 D.quartiers.forEach((q) => ok(D.jeux.some((j) => j.quartier === q.id), `le quartier « ${q.nom} » a au moins un jeu`));
 
 console.log(echecs ? `\n${echecs} ÉCHEC(S)` : '\nTout correspond : ' + D.jeux.length + ' jeux sur l\'île, ' + (sommaire.length - 1) + ' dans les sommaires (hors île).');
