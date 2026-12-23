@@ -47,22 +47,25 @@
       e.annule ? 'PV de la carte adverse × 0' : e.moitie ? 'PV de la carte adverse ÷ 2' : 'Manche annulée : personne ne marque';
   }
 
-  // Le dessin d'une carte. `cachee` : pas encore gagnée, on ne voit que sa silhouette et son numéro.
+  // Le dessin d'une carte : tout se lit sur sa face (Kezhan, 22-12 : « plus de textes sur la carte », « plus de
+  // descriptions »). `cachee` : pas encore gagnée, on ne voit que sa silhouette et son numéro. Le texte long (ce que
+  // c'est, puis le fait) rapetisse d'un cran ou deux ; sur une petite vignette, la feuille de style ne garde que le chiffre.
   function carte(c, o) {
     o = o || {};
-    var a = lire().cartes[c.id], etoiles = a ? a.e || 0 : 0, perso = c.sorte === 'perso';
-    var classes = 'carte f-' + c.famille + ' r-' + rarete(c) + ' s-' + c.sorte + (o.cachee ? ' cachee' : '') + (c.nom.length > 17 ? ' long' : '');
+    var a = lire().cartes[c.id], etoiles = a ? a.e || 0 : 0, perso = c.sorte === 'perso', lu = ((c.decrit || '') + c.fait).length;
+    var classes = 'carte f-' + c.famille + ' r-' + rarete(c) + ' s-' + c.sorte + (o.cachee ? ' cachee' : '') + (c.nom.length > 17 ? ' long' : '') + (lu > 270 ? ' t3' : lu > 200 ? ' t2' : '');
+    var texte = (c.decrit ? '<p class="decrit">' + echappe(c.decrit) + '</p>' : '') + '<p class="fait">' + echappe(c.fait) + '</p>';
     var corps = o.cachee ? '<p class="mystere">' + NOM_RARETE[rarete(c)] + '</p>' :
-      (perso ? '<p class="type">' + echappe(c.type) + '</p><p class="stat">' + echappe(c.stat) + '</p><p class="attaque">' + echappe(c.attaque) + '</p>'
-             : '<p class="type">' + NOM_SORTE[c.sorte] + '</p><p class="stat effet">' + echappe(effet(c)) + '</p>');
+      (perso ? '<div class="texte"><p class="stat">' + echappe(c.stat) + '</p>' + texte + '</div><p class="attaque">' + echappe(c.attaque) + '</p>'
+             : '<div class="texte"><p class="stat effet">' + echappe(effet(c)) + '</p>' + texte + '</div>');
     return '<article class="' + classes + '" data-id="' + c.id + '"><div class="face">' +
-      '<header><b class="nom">' + (o.cachee ? '???' : echappe(c.nom)) + '</b></header>' +
+      '<header><b class="nom">' + (o.cachee ? '???' : echappe(c.nom)) + '</b>' + (c.surnom && !o.cachee ? '<small class="surnom">' + echappe(c.surnom) + '</small>' : '') + '</header>' +
       '<div class="image"><img src="images/' + c.id + '.webp" alt="" loading="lazy" draggable="false" onerror="this.style.visibility=\'hidden\'">' +
+      (o.cachee ? '' : '<span class="type">' + (perso ? echappe(c.type) : NOM_SORTE[c.sorte]) + '</span>') +
       (perso && !o.cachee ? '<span class="pv"><small>PV</small> ' + nombre(c.pv) + '</span>' : '') + '</div>' + corps +
       '<footer><span>n° ' + c.numero + '</span><span class="etoiles">' + (o.cachee ? '' : '★'.repeat(etoiles) + '<i>' + '★'.repeat(3 - etoiles) + '</i>') + '</span></footer>' +
       '</div></article>';
   }
-  var dos = '<article class="carte dos"><div class="face"><span>?</span></div></article>';
 
   // La voix du navigateur, pour le petit qui ne lit pas et pour le grand qui vérifie sa lecture.
   function dire(texte) {
@@ -98,38 +101,40 @@
   function etoile(id) { var a = lire(); if (a.cartes[id] && (a.cartes[id].e || 0) < 3) { a.cartes[id].e = (a.cartes[id].e || 0) + 1; ecrire(a); return true; } return false; }
   function paquets(n) { var a = lire(); a.paquets = Math.max(0, a.paquets + n); ecrire(a); return a.paquets; }
 
-  // L'ouverture des paquets : un dos de carte, on touche, la carte se retourne. Le premier paquet est celui du départ
-  // (cinq cartes) ; un paquet gagné ensuite donne une carte.
+  // L'ouverture des paquets : les cartes gagnées arrivent face visible, sans rien retourner (Kezhan, 22-12 :
+  // « retourner les cartes, ça sert à rien, non ? »). Le premier paquet est celui du départ (cinq cartes) ; un paquet
+  // gagné ensuite donne une carte, et les paquets en attente s'ouvrent ensemble, cinq cartes à l'écran au plus.
   function ouvrir(apres) {
-    var a = lire(), depart = !a.depart, reste = depart ? 5 : a.paquets, rang = 0;
-    if (!reste) { if (apres) apres(); return; }
+    var a = lire();
+    if (a.depart && !a.paquets) { if (apres) apres(); return; }
     var voile = document.createElement('div'); voile.className = 'paquet';
-    voile.innerHTML = '<p class="titre"></p><div class="scene"></div><p class="dit"></p><button type="button" class="gros"></button>';
+    voile.innerHTML = '<p class="titre"></p><div class="scene"></div><button type="button" class="gros"></button>';
     document.body.appendChild(voile);
-    var scene = un('.scene', voile), bouton = un('button', voile), titre = un('.titre', voile), dit = un('.dit', voile), ouverte = true;
-    function suivante() {
-      ouverte = false; rang++; scene.innerHTML = dos; dit.textContent = '';
-      titre.textContent = depart ? 'Ton paquet de départ : carte ' + rang + ' sur 5' : reste > 1 ? 'Paquet surprise : encore ' + reste + ' à ouvrir' : 'Paquet surprise';
-      bouton.textContent = 'Retourner la carte';
+    var scene = un('.scene', voile), bouton = un('button', voile), titre = un('.titre', voile);
+    function lot() {
+      var tirees = [], depart = !lire().depart, n = depart ? 5 : Math.min(5, lire().paquets), etat;
+      for (var k = 1; k <= n; k++) {
+        var c = !depart ? tirer(lire()) : tirer(lire(), k === 5 ? function (x) { return x.sorte !== 'perso' && rarete(x) === 'commune'; } :
+          k === 4 ? function (x) { return x.sorte === 'perso' && rarete(x) === 'rare'; } : function (x) { return x.sorte === 'perso' && rarete(x) === 'commune'; });
+        tirees.push({ c: c, neuve: gagner(c) });
+      }
+      if (depart) { etat = lire(); etat.depart = true; ecrire(etat); } else paquets(-n);
+      titre.textContent = depart ? 'Ton paquet de départ' : n > 1 ? n + ' paquets surprise' : 'Paquet surprise';
+      scene.style.setProperty('--n', n); scene.classList.toggle('une', n === 1);
+      scene.innerHTML = tirees.map(function (t, i) {
+        return '<div class="gagnee" style="animation-delay:' + (i * 0.15) + 's">' + carte(t.c) + '<p>' + (t.neuve ? 'Nouvelle carte' + { commune: '', rare: ' rare', legendaire: ' légendaire' }[rarete(t.c)] + ' !' : 'Déjà gagnée : une étoile de plus') + '</p></div>';
+      }).join('');
+      bouton.textContent = lire().paquets ? 'Paquets suivants' : 'Ranger dans l’album';
+      son(true); if (age() === '4') dire(tirees.map(function (t) { return t.c.nom; }).join('. '));
     }
-    function retourner() {
-      var etat = lire(), c;
-      if (depart) c = tirer(etat, rang === 5 ? function (x) { return x.sorte !== 'perso' && rarete(x) === 'commune'; } :
-        function (x) { return x.sorte === 'perso' && rarete(x) === (rang === 4 ? 'rare' : 'commune'); });
-      else { c = tirer(etat); paquets(-1); }
-      var neuve = gagner(c); reste--; ouverte = true;
-      if (depart && !reste) { etat = lire(); etat.depart = true; ecrire(etat); }
-      scene.innerHTML = carte(c); scene.firstChild.classList.add('retournee');
-      dit.textContent = neuve ? NOM_RARETE[rarete(c)] + ' : nouvelle carte !' : 'Tu l’avais déjà : elle gagne une étoile.';
-      if (depart && !reste) { depart = false; reste = lire().paquets; }   // les paquets gagnés avant le départ s'ouvrent à la suite
-      bouton.textContent = reste ? 'Carte suivante' : 'Ranger dans l’album';
-      son(true); if (age() === '4') dire(c.nom);
-    }
-    bouton.addEventListener('click', function () {
-      if (!ouverte) retourner(); else if (reste) suivante(); else { voile.remove(); if (apres) apres(); }
+    bouton.addEventListener('click', function () { if (lire().paquets) lot(); else { voile.remove(); if (apres) apres(); } });
+    // À plusieurs, les cartes sont des vignettes : on en touche une pour la lire en grand, on la touche encore pour la reposer.
+    voile.addEventListener('click', function (e) {
+      var z = e.target.closest('.zoom'), g = !z && !scene.classList.contains('une') && e.target.closest('.gagnee');
+      if (z) z.remove();
+      else if (g) { z = document.createElement('div'); z.className = 'zoom'; z.innerHTML = un('.carte', g).outerHTML; voile.appendChild(z); }
     });
-    scene.addEventListener('click', function () { if (!ouverte) retourner(); });
-    suivante();
+    lot();
   }
 
   // La barre du haut, la même sur les quatre pages : où l'on est, les jeux, l'âge.
@@ -158,6 +163,6 @@
   }
 
   window.Album = { lire: lire, ecrire: ecrire, un: un, tous: tous, nombre: nombre, hasard: hasard, melange: melange, faux: faux, echappe: echappe, age: age, rarete: rarete,
-    effet: effet, carte: carte, dos: dos, dire: dire, son: son, gagner: gagner, etoile: etoile, paquets: paquets, ouvrir: ouvrir, barre: barre, parId: PAR_ID,
+    effet: effet, carte: carte, dire: dire, son: son, gagner: gagner, etoile: etoile, paquets: paquets, ouvrir: ouvrir, barre: barre, parId: PAR_ID,
     persos: CARTES.filter(function (c) { return c.sorte === 'perso'; }), atouts: CARTES.filter(function (c) { return c.sorte !== 'perso'; }) };
 })();

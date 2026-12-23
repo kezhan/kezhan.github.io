@@ -27,18 +27,24 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4
 .carte { container-type: inline-size; aspect-ratio: 5 / 7; width: 100%; margin: 0; --c1: #7b8794; --c2: #52606d; }
 .carte .face { display: flex; flex-direction: column; height: 100%; padding: 3.5cqw; border-radius: 6cqw; background: linear-gradient(160deg, var(--c1), var(--c2)); color: var(--encre);
   box-shadow: 0 1.5cqw 4cqw rgba(29, 35, 64, .28); overflow: hidden; position: relative; }
-.carte header { display: flex; align-items: center; min-height: 12cqw; padding: 0 2cqw 1cqw; }
+.carte header { display: flex; flex-direction: column; justify-content: center; min-height: 12cqw; padding: 0 2cqw 1cqw; }
+.carte .surnom { color: rgba(255, 255, 255, .94); font-size: 4.4cqw; font-weight: 800; line-height: 1.1; }
 .carte .nom { font-size: 8cqw; line-height: 1; color: #fff; text-shadow: 0 .4cqw .8cqw rgba(0, 0, 0, .45); }
 .carte.long .nom { font-size: 6.6cqw; }
-.carte .image { position: relative; aspect-ratio: 93 / 74; border-radius: 3.5cqw; overflow: hidden; background: #0e1230; border: .8cqw solid rgba(255, 255, 255, .85); flex: none; }
+.carte .image { position: relative; aspect-ratio: 93 / 50; border-radius: 3.5cqw; overflow: hidden; background: #0e1230; border: .8cqw solid rgba(255, 255, 255, .85); flex: none; }
 .carte .image img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .carte .pv { position: absolute; left: 2cqw; bottom: 2cqw; padding: .5cqw 3cqw; border-radius: 99cqw; background: var(--rouge); color: #fff; font-size: 7cqw; font-weight: 800; line-height: 1.25; }
 .carte .pv small { font-size: 4.4cqw; }
-.carte .type, .carte .stat, .carte .attaque { margin-top: 1.6cqw; padding: 0 2.5cqw; border-radius: 2.5cqw; line-height: 1.15; }
-.carte .type { align-self: flex-start; margin-left: 1cqw; padding: .6cqw 3cqw; border-radius: 99cqw; background: rgba(255, 255, 255, .88); font-size: 4.6cqw; font-weight: 800; }
-.carte .stat { flex: 1; display: flex; align-items: center; background: var(--papier); font-size: 5.6cqw; font-weight: 800; }
-.carte .stat.effet { font-size: 6.6cqw; justify-content: center; text-align: center; }
-.carte .attaque { padding: 1.4cqw 2.5cqw; background: var(--encre); color: #fff; font-size: 5.6cqw; font-weight: 800; }
+.carte .type { position: absolute; left: 2cqw; top: 2cqw; padding: .6cqw 3cqw; border-radius: 99cqw; background: rgba(255, 255, 255, .9); font-size: 4.4cqw; font-weight: 800; line-height: 1.15; }
+/* le texte de la carte : son chiffre, ce que c'est, puis le fait ; il rapetisse quand il est long (t2, t3) */
+.carte .texte { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.2cqw; margin-top: 1.6cqw; padding: 1.4cqw 3cqw; border-radius: 2.5cqw; background: var(--papier); overflow: hidden; --t: 4.6cqw; }
+.carte.t2 .texte { --t: 4.2cqw; } .carte.t3 .texte { --t: 3.8cqw; }
+.carte .texte p { margin: 0; }
+.carte .decrit, .carte .fait { font-size: var(--t); font-weight: 600; line-height: 1.16; }
+.carte .fait::before { content: "💡 "; }
+.carte .stat { color: #b3263f; font-size: 5.2cqw; font-weight: 800; line-height: 1.1; }
+.carte .stat.effet { font-size: 6cqw; text-align: center; }
+.carte .attaque { margin-top: 1.6cqw; padding: 1.4cqw 2.5cqw; border-radius: 2.5cqw; background: var(--encre); color: #fff; font-size: 5.6cqw; font-weight: 800; line-height: 1.15; }
 .carte footer { display: flex; justify-content: space-between; align-items: center; padding: 1cqw 2cqw 0; color: rgba(255, 255, 255, .92); font-size: 4.4cqw; font-weight: 800; }
 .carte .etoiles { color: var(--or); font-size: 5.6cqw; letter-spacing: .4cqw; }
 .carte .etoiles i { font-style: normal; color: rgba(255, 255, 255, .35); }
@@ -51,10 +57,12 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4
 .carte.cachee .image { background: #5b6690; }
 .carte.cachee .image::before { content: "?"; position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 38cqw; font-weight: 800; line-height: 1; text-shadow: 0 1cqw 3cqw rgba(0, 0, 0, .5); }
 .carte .mystere { flex: 1; display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, .92); font-size: 7cqw; font-weight: 800; line-height: 1; }
-.carte.dos .face { align-items: center; justify-content: center; background: repeating-linear-gradient(45deg, #2a3162 0 6cqw, #1d2340 6cqw 12cqw); box-shadow: 0 0 0 2.5cqw var(--or) inset, 0 1.5cqw 4cqw rgba(29, 35, 64, .28); }
-.carte.dos span { display: flex; align-items: center; justify-content: center; width: 46cqw; height: 46cqw; border-radius: 50%; background: var(--or); font-size: 30cqw; font-weight: 800; }
-.carte.retournee { animation: retourne .55s ease-out; }
-@keyframes retourne { from { transform: rotateY(90deg) scale(.9); } to { transform: none; } }
+/* une vignette (moins de 260 px à l'écran) : l'image reprend sa place, il reste le chiffre ; la carte se lit en l'ouvrant */
+@media screen { @container (max-width: 259px) {
+  .carte .image { aspect-ratio: 93 / 74; }
+  .carte .decrit, .carte .fait, .carte .surnom { display: none; }
+  .carte .stat { font-size: 5.6cqw; } .carte .stat.effet { font-size: 6.6cqw; }
+} }
 .f-feu { --c1: #f2784b; --c2: #c0392b; } .f-eau { --c1: #4aa3df; --c2: #1f5fa8; } .f-terre { --c1: #b08968; --c2: #7f5539; } .f-air { --c1: #7fc8f8; --c2: #3a86c8; }
 .f-electrique { --c1: #f7d046; --c2: #d99a06; } .f-cosmos { --c1: #6c5ce7; --c2: #2d2a6e; } .f-vivant { --c1: #58b368; --c2: #2d7d46; } .f-prehistoire { --c1: #c49a4a; --c2: #7d5a1e; }
 .f-tenebres { --c1: #5c5470; --c2: #2a2438; } .f-psy { --c1: #c77dff; --c2: #7b2cbf; } .f-corps { --c1: #f08fb0; --c2: #c2456e; } .f-savants { --c1: #3fa7a3; --c2: #1d6f78; }
@@ -77,16 +85,24 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4
 
 /* la fiche d'une carte, l'ouverture d'un paquet : par-dessus la page */
 .fiche, .paquet { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 4vw; padding: 16px; background: rgba(20, 24, 50, .86); }
-.fiche .grande, .paquet .scene { width: min(42vw, 58vh); flex: none; }
+.fiche .grande { width: min(56vw, 62vh); flex: none; }
 .fiche .savoir { max-width: 440px; padding: 22px; border-radius: 24px; background: var(--papier); font-size: 21px; line-height: 1.3; }
 .fiche .savoir h2 { margin: 0 0 6px; font-size: 26px; line-height: 1.1; }
-.fiche .savoir .boutons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.fiche .savoir .boutons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.fiche .savoir p + .boutons { margin-top: 16px; }
 .fiche .savoir a.source { font-size: 15px; }
 .rond { min-width: 56px; min-height: 56px; border: 0; border-radius: 50%; background: var(--or); font-size: 26px; }
 .paquet { flex-direction: column; gap: 12px; color: #fff; text-align: center; }
 .paquet .titre { font-size: 24px; font-weight: 800; }
-.paquet .dit { min-height: 30px; font-size: 22px; font-weight: 800; color: var(--or); }
-.paquet .scene { width: min(60vw, 46vh); cursor: pointer; }
+.paquet .scene { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; }
+.paquet .gagnee { width: max(104px, min(calc((100vw - 32px - (var(--n) - 1) * 12px) / var(--n)), 34vh)); animation: arrive .45s backwards cubic-bezier(.2, 1.4, .4, 1); }
+.paquet .une .gagnee { width: min(72vw, 46vh); }
+.paquet .gagnee > p { margin: 6px 0 0; color: var(--or); font-size: 15px; font-weight: 800; line-height: 1.1; text-wrap: balance; }
+.paquet .carte { text-align: left; }
+.paquet .scene:not(.une) .gagnee { cursor: zoom-in; }
+.paquet .zoom { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20, 24, 50, .92); cursor: zoom-out; }
+.paquet .zoom .carte { width: min(86vw, 60vh); }
+@keyframes arrive { from { transform: translateY(30px) scale(.7); opacity: 0; } }
 .paquet .gros { background: var(--or); color: var(--encre); }
 
 /* le défi : une question, trois réponses */
@@ -147,7 +163,7 @@ body[data-age="4"] .choix button.image { width: min(28vw, 44vh); }
   .barre nav { order: 3; flex-basis: 100%; }
   .barre nav a { flex: 1; justify-content: center; padding: 0 8px; font-size: 17px; }
   .fiche { flex-direction: column; overflow: auto; }
-  .fiche .grande { width: min(62vw, 40vh); }
+  .fiche .grande { width: min(86vw, 52vh); }
   .fiche .savoir { font-size: 18px; padding: 16px; }
   .choix { gap: 8px; }
   .choix button { min-width: 0; width: 100%; }

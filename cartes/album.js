@@ -11,14 +11,13 @@
     return t.filter(function (c) { return a[c.id]; }).concat(t.filter(function (c) { return !a[c.id]; }));
   }
 
-  // Combien de cartes tiennent sur l'écran : la plus grande page dont les cartes restent lisibles (170 px de large,
-  // 130 sur un téléphone, où l'on ouvre la carte pour la lire).
+  // Combien de cartes tiennent sur l'écran : la plus grande page dont les cartes se lisent (260 px de large, la taille
+  // où la carte montre sa description ; 150 sur un téléphone, où l'on ouvre la carte pour la lire).
   function mesurer() {
-    var l = classeur.clientWidth, h = classeur.clientHeight, e = 10, mieux = { n: 0 }, mini = l < 500 ? 130 : 170;
-    for (var rangs = 1; rangs <= 5; rangs++) {
-      var haut = (h - (rangs - 1) * e) / rangs, large = Math.floor(haut * 5 / 7), cols = Math.floor((l + e) / (large + e));
-      if (cols < 1) { cols = 1; large = Math.min(large, l); }
-      if ((large >= mini || rangs === 1) && rangs * cols > mieux.n) mieux = { n: rangs * cols, cols: cols, large: large };
+    var l = classeur.clientWidth, h = classeur.clientHeight, e = 10, mieux = { n: 0, cols: 1, large: 0 }, mini = l < 500 ? 150 : 260;
+    for (var rangs = 1; rangs <= 5; rangs++) for (var cols = 1; cols <= 8; cols++) {
+      var large = Math.floor(Math.min((h - (rangs - 1) * e) / rangs * 5 / 7, (l - (cols - 1) * e) / cols)), n = rangs * cols;
+      if ((large >= mini || n === 1) && (n > mieux.n || (n === mieux.n && large > mieux.large))) mieux = { n: n, cols: cols, large: large };
     }
     parPage = mieux.n;
     classeur.style.gridTemplateColumns = 'repeat(' + mieux.cols + ', ' + mieux.large + 'px)';
@@ -41,14 +40,13 @@
     var gagnee = !!A.lire().cartes[c.id], f = document.createElement('div');
     f.className = 'fiche';
     f.innerHTML = '<div class="grande">' + A.carte(c, { cachee: !gagnee }) + '</div><div class="savoir">' +
-      (gagnee ? '<h2>' + A.echappe(c.nom) + (c.surnom ? ', ' + A.echappe(c.surnom) : '') + '</h2><p>' + A.echappe(c.fait) + '</p>'
-              : '<h2>Carte n° ' + c.numero + '</h2><p>Pas encore gagnée. Réussis un défi pour ouvrir un paquet !</p>') +
+      (gagnee ? '' : '<h2>Carte n° ' + c.numero + '</h2><p>Pas encore gagnée. Réussis un défi pour ouvrir un paquet !</p>') +
       '<div class="boutons">' + (gagnee ? '<button type="button" class="rond ecoute" aria-label="Écouter">🔊</button>' : '<a class="gros or" href="defi.html" style="display:inline-flex;align-items:center;text-decoration:none">Défi</a>') +
       '<button type="button" class="gros fermer">Fermer</button>' +
       (gagnee ? '<a class="source" href="' + A.echappe(c.source) + '" target="_blank" rel="noopener">Source : Wikipédia</a>' : '') + '</div></div>';
     document.body.appendChild(f);
     f.addEventListener('click', function (e) {
-      if (e.target.closest('.ecoute')) A.dire(c.nom + '. ' + c.fait);
+      if (e.target.closest('.ecoute')) A.dire(c.nom + '. ' + (c.decrit ? c.decrit + ' ' : '') + c.fait);
       else if (e.target === f || e.target.closest('.fermer')) { if (window.speechSynthesis) speechSynthesis.cancel(); f.remove(); }
     });
   }
