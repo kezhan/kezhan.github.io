@@ -62,7 +62,7 @@ externe (hors polices), un bouton qui dépasse de l'écran ou caché par un autr
 texte coupé, deux panneaux qui se recouvrent, une consigne qui passe sous la barre du haut, un bouton tenu que
 le jeu ne voit pas, une progression non gardée ou un paquet de cartes donné deux fois.
 
-    node jeu-3d-fusee/outils/essai-doigts.js captures/ 844 390
+    node jeu-3d-fusee/outils/essai-doigts.js 844 390        # largeur, hauteur
 
 `essai-doigts.js` malmène les doigts et la sauvegarde : appui très long, doigt qui glisse hors du bouton, toucher
 annulé par le système, deux boutons à la fois, deux doigts sur le même bouton, onglet caché pendant l'appui,
