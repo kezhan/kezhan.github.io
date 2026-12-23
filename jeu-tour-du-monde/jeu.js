@@ -169,7 +169,18 @@
       if (Math.abs(a) > Math.abs(aire)) { aire = a; cxl = gx / (3 * a); cyl = gy / (3 * a); }
     }
     const ici = ETIQUETTES[nom] || [cyl, cxl], taille = nom === 'Antarctique' ? 40 : Math.sqrt(Math.abs(aire) / 2 * Math.cos(cyl * D));
-    return { nom, cont, rings, bbox: [x0, x1, y0, y1], biome, court: COURTS[nom] || nom, v: vec(ici[0], ici[1]), taille };
+    // un pays à cheval sur deux continents (la Russie) : ses contours coupés au 60e méridien, comme dans continentDe(), pour n'éclairer que la bonne moitié
+    const moitie = (ll, est) => {
+      const o = [];
+      for (let i = 0, j = ll.length - 2; i < ll.length; j = i, i += 2) {
+        const a = ll[j] > 60 === est, b = ll[i] > 60 === est;
+        if (a !== b) o.push(...vec(ll[j + 1] + (ll[i + 1] - ll[j + 1]) * (60 - ll[j]) / (ll[i] - ll[j]), 60));
+        if (b) o.push(...vec(ll[i + 1], ll[i]));
+      }
+      return new Float32Array(o);
+    };
+    const moities = cont === 'EU+AS' ? { EU: rings.map(r => moitie(r.ll, false)), AS: rings.map(r => moitie(r.ll, true)) } : null;
+    return { nom, cont, rings, moities, bbox: [x0, x1, y0, y1], biome, court: COURTS[nom] || nom, v: vec(ici[0], ici[1]), taille };
   });
   const PAR_TAILLE = PAYS.filter(p => p.court).sort((a, b) => b.taille - a.taille);
   const enVecteurs = a => { const v = new Float32Array(a.length / 2 * 3); for (let i = 0; i < a.length / 2; i++) { const p = vec(a[2 * i + 1] / 10, a[2 * i] / 10); v[3 * i] = p[0]; v[3 * i + 1] = p[1]; v[3 * i + 2] = p[2]; } return v; };
@@ -407,7 +418,7 @@
     if (surligne) {
       const a = reduit ? 0.8 : 0.55 + 0.35 * Math.sin((temps - surligne.depuis) / 160);
       ctx.beginPath();
-      for (const p of PAYS) if (surligne.pays ? surligne.pays.has(p.nom) : p.cont.includes(surligne.cont)) for (const r of p.rings) tracerAnneau(r.v);
+      for (const p of PAYS) if (surligne.pays ? surligne.pays.has(p.nom) : p.cont.includes(surligne.cont)) { if (surligne.cont && p.moities) for (const v of p.moities[surligne.cont]) tracerAnneau(v); else for (const r of p.rings) tracerAnneau(r.v); }
       ctx.fillStyle = `rgba(255,196,46,${a})`; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
     }
     if (sept) {                                         // l'équateur, pour parler des saisons
@@ -828,7 +839,7 @@
     if (centre.pays) ici = q.type === 'continent' ? CONTINENTS[continentDe(centre.pays, centre.lon)].le : avecArticle(centre.pays.nom);
     else { const o = oceansEn(g.lat, g.lon); ici = o.length ? OCEANS[o[0]].le : 'une mer'; }
     if (q.type === 'pays') ok = lieux.some(l => l.pays && l.pays.nom === q.s.pays);
-    else if (q.type === 'continent') ok = centre.pays ? centre.pays.cont.includes(q.code) : lieux.filter(l => l.pays && l.pays.cont.includes(q.code)).length >= 3;
+    else if (q.type === 'continent') ok = centre.pays ? continentDe(centre.pays, centre.lon) === q.code : lieux.filter(l => l.pays && continentDe(l.pays, l.lon) === q.code).length >= 3;
     else ok = !centre.pays && oceansEn(g.lat, g.lon).includes(q.code);
     if (ok) return reussir(q, g);
     // pas encore : on dit où l'on est, dans quelle direction chercher, et l'indice suivant arrive
