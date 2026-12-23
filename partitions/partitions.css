@@ -218,6 +218,17 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
   .en-jeu .guide.partie { grid-template: "note battue jauge serie passer" auto "note battue mot mot passer" 20px / auto auto minmax(0, 1fr) 76px auto; gap: 0 10px; }
   .en-jeu .partie .battue { width: 78px; }
 }
+/* un écran couché très bas (un téléphone) : la fin tient dans la feuille */
+@media (orientation: landscape) and (max-height: 480px) {
+  .bravo.noel { gap: 12px; padding: 8px 16px; }
+  .bravo.noel p { margin: 4px 0; font-size: 17px; line-height: 1.25; }
+  .noel .etoiles, .bravo.noel .etoiles { font-size: 44px; line-height: 1; }
+  .noel .etoiles i:nth-child(2) { transform: translateY(-8px); }
+  .noel .mots > b { font-size: 36px; }
+  .noel .encore { min-height: 52px; margin-top: 4px; padding: 0 24px; font-size: 22px; }
+  .noel .reecouter { min-height: 44px; margin-top: 8px; font-size: 18px; }
+  .noel .paquet { min-height: 44px; margin-top: 2px; font-size: 17px; }
+}
 /* une petite tablette : les mêmes commandes, plus serrées */
 @media (orientation: landscape) and (min-width: 820px) and (max-height: 640px) {
   .commandes { gap: 7px; }
