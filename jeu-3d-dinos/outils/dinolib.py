@@ -161,15 +161,14 @@ def boule(F, c, r, coul, poids=None, n=8, m=5, rot=None, lisse=True):
             F.face([an[j][k], an[j + 1][k], an[j + 1][(k + 1) % n], an[j][(k + 1) % n]], lisse)
 
 
-def pointe(F, a, b, r, coul, poids=None, n=6, courbe=None, coul2=None, lisse=True, cote=Y, aplat=1.0):
+def pointe(F, a, b, r, coul, poids=None, n=6, courbe=None, coul2=None, lisse=True, cote=Y, aplat=1.0, ts=(0, 0.35, 0.7, 1.0), bouts=(True, True)):
     """Corne, dent, griffe : de la base a à la pointe b, rayon r à la base. `courbe` décale le milieu."""
     a = np.array(a, float); b = np.array(b, float)
     cb = np.zeros(3) if courbe is None else np.array(courbe, float)
-    ts = [0, 0.35, 0.7, 1.0]
     C = [a + (b - a) * t + cb * math.sin(math.pi * t) for t in ts]
     W = [r * (1 - t) ** 0.8 + 0.001 for t in ts]
     c2 = coul2 or coul
-    tube(F, C, W, [w * aplat for w in W], cote=cote, n=n, coul=lambda i, cy, p: mel(coul, c2, ts[i]), poids=(lambda i, p: poids) if poids else None, lisse=lisse)
+    tube(F, C, W, [w * aplat for w in W], cote=cote, n=n, coul=lambda i, cy, p: mel(coul, c2, ts[i]), poids=(lambda i, p: poids) if poids else None, lisse=lisse, bouts=bouts)
 
 
 class Corps:
@@ -256,7 +255,7 @@ def patte_chair(F, spec, pat, cote):
     sombre = mel(pal['flanc'], pal['dos'], 0.6)
     def coul(i, cy, p):
         return mel(mel(pal['flanc'], pal['ventre'], 0.3 * (p[1] < P[0][1])), sombre, doux(us[i] / (K - 1)) * 0.5)
-    tube(F, V[:, :3], V[:, 4], V[:, 3], cote=Y, n=pat.get('cotes', 10), coul=coul, poids=poids)
+    tube(F, V[:, :3], V[:, 4], V[:, 3], cote=Y, n=pat.get('cotes', 12), coul=coul, poids=poids)     # 12 côtés : une cuisse ronde, sans arêtes
     fin = V[-1]; w_pied = {os[-1][0]: 1.0}
     c_pied = coul(N - 1, 0, fin)
     ongle = pal.get('ongle', lin('#3a3230'))
@@ -284,7 +283,7 @@ def patte_chair(F, spec, pat, cote):
 def chair(spec):
     C = Corps(spec); F = Forme()
     pal = spec['coul']
-    N, n = spec.get('anneaux', 40), spec.get('cotes', 12)
+    N, n = spec.get('anneaux', 42), spec.get('cotes', 16)       # assez d'anneaux et de côtés pour un dos et un ventre bien ronds
     us = np.linspace(0, C.K - 1, N)
     an = []
     ssouf = spec.get('souffle')
@@ -594,7 +593,9 @@ def crane_os(F, C, spec):
     for u, ang, r in cr.get('trous', []):
         p = C.surface(u, ang, 0.9)
         rr = np.broadcast_to(np.array(r, float), (2,)) if not np.isscalar(r) else (r, r)
-        boule(F, p, (rr[0], min(rr) * 0.35, rr[1]), CREUX, n=8, m=3)
+        t, _ = C.repere(u); nrm = p - C.centre(u); nrm = unit(nrm - t * np.dot(nrm, t))
+        # un disque sombre couché sur l'os, presque à fleur : une orbite, pas une verrue
+        boule(F, p, (rr[0], min(rr) * 0.16, rr[1]), CREUX, n=8, m=3, rot=np.column_stack([t, nrm, np.cross(t, nrm)]))
     d = cr.get('dents')
     if d:
         ud0, ud1 = d['u']

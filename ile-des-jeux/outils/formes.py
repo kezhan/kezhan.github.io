@@ -87,6 +87,25 @@ class Forme:
         res = bmesh.ops.create_icosphere(self.bm, subdivisions=sub, radius=r, matrix=m)
         self._peint(res['verts'], c, vitre)
 
+    def ruban(self, c, pts, largeurs, ep=0.06):
+        """Lame souple (palme, feuille) : elle suit les points `pts`, large de `largeurs[i]` à chacun."""
+        pts = [Vector(p) for p in pts]
+        coupes = []
+        for i, p in enumerate(pts):
+            t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+            cote = t.cross(Vector((0, 0, 1)))
+            cote = cote.normalized() if cote.length > 1e-6 else Vector((1, 0, 0))
+            haut = cote.cross(t).normalized()
+            l = largeurs[i] / 2
+            coupes.append([self.bm.verts.new(p + cote * sx * l + haut * sz * ep / 2)
+                           for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+        for a, b in zip(coupes, coupes[1:]):
+            for k in range(4):
+                self.bm.faces.new((a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]))
+        self.bm.faces.new(coupes[0][::-1])
+        self.bm.faces.new(coupes[-1])
+        self._peint([v for q in coupes for v in q], c)
+
     def toit(self, c, x, y, z, lx, ly, h, rz=0.0):
         """Toit à deux pans, faîtage le long de x."""
         m = Matrix.Translation((x, y, z)) @ rot(0, 0, rz)

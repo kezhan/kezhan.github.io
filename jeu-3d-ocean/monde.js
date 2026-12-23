@@ -92,11 +92,13 @@ function habille(mat, opt = {}) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uTemps;\nuniform float uCaust;\nuniform vec3 uRim;\nvarying vec3 vMonde;')
       .replace('#include <opaque_fragment>', `
-        { vec2 p = vMonde.xz * 0.42 + vMonde.y * 0.17;
-          vec2 q = p + 0.5 * vec2(sin(p.y * 1.3 + uTemps * 0.9), sin(p.x * 1.1 - uTemps * 0.7));
-          float c = pow(0.5 + 0.5 * sin(q.x * 2.1 + sin(q.y * 1.7 + uTemps * 0.6) * 1.5), 4.0)
-                  + pow(0.5 + 0.5 * sin(q.y * 2.3 + sin(q.x * 1.9 - uTemps * 0.5) * 1.5), 4.0);
-          outgoingLight *= 1.0 + uCaust * (c * 0.8 - 0.25);
+        { if (uCaust > 0.002) {   // sous 600 m, ou en qualité réduite : pas de reflets, donc rien à calculer
+            vec2 p = vMonde.xz * 0.42 + vMonde.y * 0.17;
+            vec2 q = p + 0.5 * vec2(sin(p.y * 1.3 + uTemps * 0.9), sin(p.x * 1.1 - uTemps * 0.7));
+            float c = pow(0.5 + 0.5 * sin(q.x * 2.1 + sin(q.y * 1.7 + uTemps * 0.6) * 1.5), 4.0)
+                    + pow(0.5 + 0.5 * sin(q.y * 2.3 + sin(q.x * 1.9 - uTemps * 0.5) * 1.5), 4.0);
+            outgoingLight *= 1.0 + uCaust * (c * 0.8 - 0.25);
+          }
           float bord = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 3.0);
           outgoingLight += uRim * bord; }
         #include <opaque_fragment>`);
@@ -121,7 +123,8 @@ export function webglPossible() {
 export function creerMonde(toile, opt = {}) {
   const calme = !!opt.calme;
   const rendu = new T.WebGLRenderer({canvas: toile, antialias: true, powerPreference: 'high-performance'});
-  let ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  const ratioPlein = Math.min(window.devicePixelRatio || 1, 1.5);   // au-delà, on ne voit pas la différence et la tablette chauffe
+  let ratio = ratioPlein;
   rendu.setPixelRatio(ratio);
   const scene = new T.Scene();
   const amb = {brume: new T.Color(), teinte: new T.Color(), densite: 0.01, soleil: 1, ciel: 1};
@@ -132,7 +135,6 @@ export function creerMonde(toile, opt = {}) {
 
   const ciel = new T.HemisphereLight(0xffffff, 0x3a6a8a, 2.2); scene.add(ciel);
   const soleil = new T.DirectionalLight(0xffffff, 2.4); soleil.position.set(-0.3, 1, 0.45); scene.add(soleil);
-  const flash = new T.PointLight(0xffffff, 0, 0, 0);
 
   /* ---- matières partagées ---- */
   const mats = {
@@ -178,7 +180,7 @@ export function creerMonde(toile, opt = {}) {
     g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
     g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
     g.setIndex(idx); g.computeVertexNormals();
-    const m = new T.Mesh(g, mats.sol); m.frustumCulled = false; scene.add(m);
+    const m = new T.Mesh(g, mats.sol); m.frustumCulled = false; m.renderOrder = 2; scene.add(m);   // dessiné après le décor : ses pixels cachés ne coûtent rien
   })();
 
   /* ---- la surface vue d'en dessous, et les rayons du soleil ---- */
@@ -196,7 +198,7 @@ export function creerMonde(toile, opt = {}) {
         float f = 1.0 - exp(-dens * dens * d * d * 0.35);
         gl_FragColor = vec4(mix(col, brume, f), 1.0);
       }`}));
-  surface.rotation.x = Math.PI / 2; scene.add(surface);
+  surface.rotation.x = Math.PI / 2; surface.renderOrder = 3; scene.add(surface);
 
   const NR = 18;
   const rayons = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({
@@ -325,7 +327,11 @@ export function creerMonde(toile, opt = {}) {
     let faits = 0;
     return Promise.all(noms.map(n => new Promise((ok, rate) => {
       chargeur.load('modeles/' + n + '.glb', g => { gabarits[n] = {scene: g.scene, anims: g.animations}; progres && progres(++faits / noms.length); ok(); }, undefined, rate);
-    }))).then(() => { construire(); });
+    }))).then(() => {
+      construire();
+      // tous les programmes sont fabriqués maintenant, pendant l'écran de chargement, et pas au premier animal croisé
+      try { rendu.compile(scene, camera); } catch (e) { /* tant pis : ils se feront en route */ }
+    });
   }
 
   function construire() {
@@ -347,6 +353,9 @@ export function creerMonde(toile, opt = {}) {
       for (let i = 0; i < n; i++) {
         const x = -66 + rnd() * 57, z = zmin + Math.pow(rnd(), 0.8) * (zmax - zmin), e = e0 + rnd() * (e1 - e0);
         if (!libre(x, z, haut * e)) { continue; }
+        // tout au fond du récif, noyé dans la brume, une pièce sur deux suffit (ces triangles servent au premier plan) ;
+        // on tire quand même son angle, pour que le reste du récif ne change pas de place
+        if (z < -22 && i % 2) { rnd(); continue; }
         seme(nom, x, sol(x, z) - 0.12 * e, z, e);
       }
     };
@@ -372,6 +381,14 @@ export function creerMonde(toile, opt = {}) {
     const cl = ANIMAUX.find(a => a.id === 'clown'), pv = ANIMAUX.find(a => a.id === 'pieuvre');
     seme('rocher2', cl.x, cl.y - 3.9, cl.z - 0.4, 3.4); seme('anemone', cl.x, cl.y - 1.45, cl.z, 1.9);
     seme('rocher1', pv.x, pv.y - 2.35, pv.z, 3.3);
+    // le bord avant du récif, plus bas que le sous-marin : un écran en hauteur le montre, autant qu'il soit habité
+    // (rien de haut ici : cela passerait devant le sous-marin)
+    const devant = ['rocher1', 'rocher2', 'rocher3', 'corail_boule', 'corail_boule', 'corail_table', 'corail_tubes', 'herbe', 'herbe', 'herbe', 'etoile'];
+    for (let i = 0; i < 46; i++) {
+      const x = -70 + rnd() * 57, z = 4.3 + Math.pow(rnd(), 1.3) * 5.2, nom = devant[Math.floor(rnd() * devant.length)];
+      const e = nom[0] === 'r' ? 0.7 + rnd() * 1.1 : nom === 'herbe' ? 0.9 + rnd() * 0.8 : 0.65 + rnd() * 0.45;
+      seme(nom, x, sol(x, z) - (nom === 'etoile' ? -0.03 : 0.15 * e), z, e);
+    }
     const matDe = n => n.startsWith('rocher') ? mats.roche : (n === 'algue' || n === 'plume') ? mats.plante : (n === 'anemone' || n === 'herbe') ? mats.souple : mats.corail;
     const blanc = new T.Color();
     for (const cle in semis) {
@@ -383,7 +400,7 @@ export function creerMonde(toile, opt = {}) {
         im.setMatrixAt(i, _m.compose(_v.set(d[0], d[1], d[2]), _q, _s));
         im.setColorAt(i, blanc.setScalar(d[5] === undefined ? 1 : d[5]));
       });
-      im.frustumCulled = false; scene.add(im);
+      im.frustumCulled = false; im.renderOrder = 1; scene.add(im);
     }
 
     // les animaux
@@ -515,7 +532,7 @@ export function creerMonde(toile, opt = {}) {
   }
 
   /* ---- la caméra ---- */
-  let recul = 19, largeur = 1, hauteurPx = 1;
+  let recul = 19, largeur = 1, hauteurPx = 1, decalMax = 0, decal = -1;
   const visee = new T.Vector3(sub.x, sub.y, 0);
   function majCamera(dt, sec) {
     const k = sec ? 1 : 1 - Math.exp(-dt * (calme ? 6 : 3));
@@ -524,17 +541,34 @@ export function creerMonde(toile, opt = {}) {
     const bx = calme ? 0 : Math.sin(temps * 0.23) * 0.5, by = calme ? 0 : Math.sin(temps * 0.31) * 0.25;
     camera.position.set(visee.x + bx, visee.y + 1.4 + by, recul);
     camera.lookAt(visee.x, visee.y, 0);
+    // écran en hauteur : près du récif et près du fond des abysses, on décale l'image vers le bas (comme un objectif à
+    // décentrement) pour montrer l'eau au-dessus plutôt que la pente de sable vide du premier plan
+    const d = Math.round(decalMax * Math.max(lisse(-34, -8, visee.y), lisse(FOND + 34, FOND + 10, visee.y)) * 500) / 500;
+    if (d !== decal) {
+      decal = d;
+      if (d > 0) camera.setViewOffset(largeur, hauteurPx, 0, -d * hauteurPx / 2, largeur, hauteurPx); else camera.clearViewOffset();
+    }
   }
 
+  let images = 0;   // images dessinées depuis le début
   function taille() {
     const w = toile.clientWidth || window.innerWidth, h = toile.clientHeight || window.innerHeight;
     largeur = w; hauteurPx = h;
     rendu.setPixelRatio(ratio);
     rendu.setSize(w, h, false);
     camera.aspect = w / h;
-    recul = 19 * Math.max(1, 1.28 / camera.aspect);
+    // écran étroit : on recule pour garder de la largeur, mais pas autant qu'il faudrait (tout deviendrait minuscule)
+    recul = 19 * Math.pow(Math.max(1, 1.28 / camera.aspect), 0.8);
+    // où tombe, en demi-hauteurs d'écran sous le centre, le bord avant du récif ? S'il est trop haut, on décalera l'image.
+    const bord = 8.2 / (recul - 3.4) / Math.tan(camera.fov * Math.PI / 360);
+    decalMax = borne(0.86 - bord, 0, 0.4); decal = -1;
+    camera.clearViewOffset();
     camera.updateProjectionMatrix();
     uPts.px.value = h / 700 * ratio;
+    majCamera(0, true);
+    // changer la taille de la toile l'efface : on la redessine tout de suite, sinon l'écran reste vide (un éclair bleu)
+    // jusqu'à l'image suivante, ce qui se voit quand la qualité s'ajuste sur un appareil lent
+    if (images) { rendu.render(scene, camera); }
   }
 
   /* ---- une image ---- */
@@ -550,10 +584,10 @@ export function creerMonde(toile, opt = {}) {
     uEau.force.value = amb.soleil * amb.soleil;
     ciel.intensity = 1.55 * amb.ciel; ciel.color.copy(amb.teinte); ciel.groundColor.copy(amb.teinte).multiplyScalar(0.42);
     soleil.intensity = 1.7 * amb.soleil; soleil.color.copy(amb.teinte);
-    U.uCaust.value = amb.soleil * amb.soleil * 0.6;
+    U.uCaust.value = leger ? 0 : amb.soleil * amb.soleil * 0.6;
     U.uRim.value.copy(amb.brume).multiplyScalar(0.55 + 0.6 * amb.soleil);
     uPts.eclat.value = 0.12 + 0.88 * amb.ciel; uPts.lueur.value = 1 - lisse(0.1, 0.5, amb.ciel);
-    rayons.visible = amb.soleil > 0.03; rayons.position.x = Math.round(camera.position.x / 44) * 44;
+    rayons.visible = amb.soleil > 0.03 && !leger; rayons.position.x = Math.round(camera.position.x / 44) * 44;
     surface.position.x = camera.position.x; surface.visible = camera.position.y > -75;
     // le phare
     lueurLampe += ((sub.phare ? 1 : 0) - lueurLampe) * (1 - Math.exp(-dt * 6));
@@ -564,7 +598,10 @@ export function creerMonde(toile, opt = {}) {
     haloPhare.material.opacity = lueurLampe * (0.35 + 0.6 * sombre);
     veilleuse.intensity = 4 + 24 * sombre; veilleuse.position.set(sub.x, sub.groupe.position.y + 1.1, 3.4);
     const cx = camera.position.x, cy = camera.position.y;
-    const vr = cx < 28 && cy > -52, vt = cx < 72 && cy < -4 || cx > -22 && cx < 72, va = cy < -128;
+    // ce que la caméra peut voir sur les côtés, jusqu'au fond du décor (z = -30), avec une marge pour les grosses pièces
+    // (avant, le tombant surgissait d'un coup en plein écran quand on longeait la surface vers la droite)
+    const cote = (recul + 26) * Math.tan(camera.fov * Math.PI / 360) * camera.aspect + 4;
+    const vr = cx - cote < -3 && cy > -52, vt = cx + cote > -11 && cx - cote < 36, va = cy < -128 && cx + cote > 36;
     for (const o of regions.recif) o.visible = vr;
     for (const o of regions.tombant) o.visible = vt;
     for (const o of regions.abysses) o.visible = va;
@@ -572,7 +609,8 @@ export function creerMonde(toile, opt = {}) {
     for (const s of SOURCES) if (Math.abs(s[0] - camera.position.x) < 40 && Math.random() < dt * 5) bulle(s[0] + (Math.random() - 0.5) * 0.5, sol(s[0], s[1]) + 0.3, s[1], 0.09);
     majBulles(dt, temps);
   }
-  function rendre() { rendu.render(scene, camera); }
+  // (le compteur « images » est déclaré plus haut, avant taille())
+  function rendre() { rendu.render(scene, camera); images++; }
 
   /* ---- viser avec le doigt ---- */
   const rayon = new T.Raycaster(), plan = new T.Plane(new T.Vector3(0, 0, 1), 0), souris = new T.Vector2();
@@ -614,13 +652,19 @@ export function creerMonde(toile, opt = {}) {
     const d = L / (0.62 * ch / H);
     _v.set(0.3 * a.sens, 0.12, 1).normalize().multiplyScalar(d).add(a.pos);
     camPhoto.position.copy(_v); camPhoto.lookAt(a.pos);
-    sub.groupe.visible = false;
-    flash.position.copy(_v); flash.intensity = 2.6 * (1 - amb.ciel * 0.85); scene.add(flash);
+    // le flash : la veilleuse du sous-marin, déplacée le temps du cliché. On n'ajoute ni ne retire aucune lumière
+    // (three.js refabriquerait tous ses programmes : la première photo figeait l'image une demi-seconde).
+    const coque = sub.groupe.children.filter(o => !o.isLight && o !== lampe.target && o.visible);
+    coque.forEach(o => { o.visible = false; });
+    const vi = veilleuse.intensity, vd = veilleuse.distance, vc = veilleuse.decay;
+    veilleuse.position.copy(_v); veilleuse.intensity = 2.6 * (1 - amb.ciel * 0.85); veilleuse.distance = 0; veilleuse.decay = 0; veilleuse.color.setHex(0xffffff);
     const dens = scene.fog.density; scene.fog.density = dens * 0.45;
     rendu.render(scene, camPhoto);
     const url = copie(w, h);
-    scene.remove(flash); scene.fog.density = dens; sub.groupe.visible = true;
-    rendre();
+    scene.fog.density = dens; coque.forEach(o => { o.visible = true; });
+    veilleuse.intensity = vi; veilleuse.distance = vd; veilleuse.decay = vc; veilleuse.color.setHex(0xffe9c0);
+    veilleuse.position.set(sub.x, sub.groupe.position.y + 1.1, 3.4);
+    rendu.render(scene, camera);
     return url;
   }
 
@@ -629,6 +673,8 @@ export function creerMonde(toile, opt = {}) {
     const studio = new T.Scene(), res = {};
     studio.add(new T.HemisphereLight(0xffffff, 0x4a7a9a, 2.6));
     const dl = new T.DirectionalLight(0xffffff, 2.2); dl.position.set(-0.4, 1, 0.8); studio.add(dl);
+    // même nombre de lumières et même brume que la mer (éteintes) : les programmes déjà fabriqués resservent
+    studio.add(new T.PointLight(0, 0), new T.SpotLight(0, 0)); studio.fog = new T.FogExp2(0, 0);
     const caust = U.uCaust.value, rim = U.uRim.value.clone();
     U.uCaust.value = 0; U.uRim.value.setRGB(0.1, 0.16, 0.2);
     const W = toile.width, H = toile.height, ch = Math.min(H, W * h / w);
@@ -640,32 +686,62 @@ export function creerMonde(toile, opt = {}) {
       studio.background = new T.Color(a.y > -45 ? 0x2aa7d6 : a.y > -90 ? 0x12508c : 0x0a1a44);
       const droit = a.nage !== 'ronde';
       if (a.id === 'pieuvre' || a.id === 'dumbo') ins.objet.rotation.y = -0.9;
-      const d = (droit ? 2.0 : 1.5) / (0.5 * ch / H);
+      // la baudroie (avec sa canne) et le calmar (avec ses tentacules) dépassent : on recule un peu pour ne rien couper
+      const large = a.id === 'baudroie' ? 1.22 : a.id === 'calmar' ? 1.2 : 1;
+      const d = (droit ? 2.0 : 1.5) * large / (0.5 * ch / H);
       camPhoto.position.set(0.32, droit ? 0.25 : 0.14, 1).normalize().multiplyScalar(d);
       const cible = a.id === 'meduse' ? -0.25 : a.id === 'dumbo' ? 0.1 : a.id === 'pieuvre' ? 0.25 : 0;
-      camPhoto.position.y += cible; camPhoto.lookAt(0, cible, 0);
+      const cx = a.id === 'baudroie' ? 0.1 : a.id === 'calmar' ? -0.22 : 0, haut = a.id === 'baudroie' ? 0.12 : 0;
+      camPhoto.position.x += cx; camPhoto.position.y += cible + haut; camPhoto.lookAt(cx, cible + haut, 0);
       rendu.render(studio, camPhoto);
       res[a.id] = copie(w, h);
       studio.remove(ins.objet);
+      ins.objet.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); });   // sinon douze textures d'os restent en mémoire
     }
     U.uCaust.value = caust; U.uRim.value.copy(rim);
     return res;
   }
 
-  /* ---- résolution adaptée : si la tablette peine, on dessine moins de pixels ---- */
-  let debutMesure = 0, images = 0, ips = 60;
-  function mesure() {   // en temps réel, pas en temps de jeu
-    const n = performance.now();
-    if (!debutMesure || n - debutMesure > 5000) { debutMesure = n; images = 0; return; }
-    images++;
+  /* ---- qualité adaptée : si la tablette peine, on dessine moins de pixels, puis moins d'effets ----
+   * Niveau 0 : tout. Ensuite, dans l'ordre : moins de pixels tant qu'on reste au-dessus d'un pixel d'écran (cela ne se
+   * voit pas), puis sans reflets du soleil, sans rayons et avec moitié moins de plancton, puis moins de pixels encore.
+   * On juge sur des fenêtres d'une seconde et demie de temps réel, et il en faut deux mauvaises de suite : un à-coup
+   * (un onglet qui se réveille, un programme fabriqué) ne suffit pas. Le seuil est sous 30 images par seconde, pour ne
+   * pas punir les appareils bridés à 30 (mode économie d'énergie). Une seule remontée est tentée, après un long calme. */
+  const PALIERS = [{ratio: ratioPlein, leger: false}];
+  for (let r = ratioPlein; r > 1.001;) { r = Math.max(1, r * 0.8); PALIERS.push({ratio: r, leger: false}); }
+  PALIERS.push({ratio: Math.min(1, ratioPlein), leger: true}, {ratio: 0.8, leger: true}, {ratio: 0.62, leger: true});
+  let niveau = 0, leger = false, adapte = opt.adapte !== false;
+  function qualite(n, force) {   // force : un nombre de pixels imposé (pour les mesures)
+    niveau = borne(n, 0, PALIERS.length - 1);
+    leger = PALIERS[niveau].leger; ratio = force || PALIERS[niveau].ratio;
+    adapte = !force && opt.adapte !== false;
+    points.geometry.setDrawRange(0, leger ? NP >> 1 : NP);
+    taille();
+  }
+  let debutMesure = 0, dernierAppel = 0, compte = 0, ips = 60, lentes = 0, bonnes = 0, remontees = 0;
+  function mesure() {   // en temps réel, pas en temps de jeu ; appelée à chaque image dessinée à plein régime
+    const n = performance.now(), trou = n - dernierAppel > 400;
+    dernierAppel = n;
+    if (!debutMesure || trou) { debutMesure = n; compte = 0; lentes = 0; return; }   // après une pause, on repart de zéro
+    compte++;
     if (n - debutMesure < 1500) return;
-    ips = images * 1000 / (n - debutMesure); debutMesure = n; images = 0;
-    if (ips < 33 && ratio > 0.62 && opt.adapte !== false) { ratio = Math.max(0.6, ratio * 0.82); taille(); }
+    ips = compte * 1000 / (n - debutMesure); debutMesure = n; compte = 0;
+    if (!adapte) return;
+    if (ips < 26) {
+      bonnes = 0;
+      if (++lentes >= 2 && niveau < PALIERS.length - 1) { lentes = 0; qualite(niveau + 1); }
+    } else {
+      lentes = 0;
+      if (ips > 50 && niveau > 0 && remontees < 1 && ++bonnes >= 14) { bonnes = 0; remontees++; qualite(niveau - 1); }
+    }
   }
 
   taille();
-  return {charger, maj, rendre, taille, viser, ecran, photo, portraits, mesure, allerVers, suivre, arreter, touches, sub, animaux, camera, amb,
-          placer(x, y) { sub.x = x; sub.y = y; sub.vx = sub.vy = 0; arreter(); majCamera(0, true); },
-          get but() { return but; }, get ips() { return ips; }, get ratio() { return ratio; }, get temps() { return temps; },
+  return {charger, maj, rendre, taille, viser, ecran, photo, portraits, mesure, qualite, allerVers, suivre, arreter, touches, sub, animaux, camera, amb,
+          placer(x, y) { sub.x = x; sub.y = y; sub.vx = sub.vy = 0; sub.groupe.position.set(x, y, 0); arreter(); visee.set(x, borne(y, FOND + 7.5, -5.2), 0); majCamera(0, true); },
+          solSous() { return sol(sub.x, 0); },
+          get but() { return but; }, get ips() { return ips; }, get ratio() { return ratio; }, get niveau() { return niveau; }, get temps() { return temps; },
+          get images() { return images; },
           phare(on) { sub.phare = on; }, scene, rendu};
 }

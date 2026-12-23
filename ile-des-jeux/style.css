@@ -1,3 +1,7 @@
+/* Baloo 2, servie d'ici (pas de serveur extérieur) : une seule police variable pour toutes les graisses. Licence : lib/LICENCE-baloo2.txt */
+@font-face { font-family: "Baloo 2"; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url(lib/baloo2-latin.woff2) format("woff2"); }
+
 :root { --encre: #1d2340; --papier: #fff8ec; --or: #f6c85f; --quartier: #4a90d9; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -12,6 +16,10 @@ button, a { font: inherit; color: inherit; -webkit-tap-highlight-color: transpar
   border-radius: 18px; background: var(--papier); font-size: 19px; font-weight: 800; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer;
   box-shadow: 0 4px 0 rgba(29, 35, 64, .85); }
 .rond { width: 52px; padding: 0; border-radius: 50%; }
+.rond svg, .bouton svg { flex: none; }
+#bouton-son .croix, #bouton-son.coupe .ondes { display: none; }
+#bouton-son.coupe .croix { display: inline; }
+#bouton-son.coupe { background: #e3e0d8; }
 .bouton:active, .rond:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 35, 64, .85); }
 
 /* ----- la scène 3D ----- */
@@ -93,7 +101,10 @@ h1 { margin: 0; padding: 4px 20px 2px; border: 3px solid var(--encre); border-ra
   #etiquette .vignette { grid-row: 1 / 5; aspect-ratio: auto; min-height: 100%; }
   #etiquette.chantier .vignette { height: auto; }
   #etiquette .ou, #etiquette h2, #etiquette .quoi, #etiquette .jouer { margin-left: 0; margin-right: 0; }
-  #etiquette .ou { margin-top: 10px; padding-right: 44px; }
+  #etiquette .ou { margin-top: 10px; }
+  #etiquette .fermer { left: 8px; right: auto; }
+  #vers-liste { width: 48px; padding: 0; }
+  #vers-liste .mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #etiquette h2 { font-size: 21px; }
   #etiquette .quoi { font-size: 15px; }
   #etiquette .jouer { min-height: 52px; margin: 8px 0 12px; font-size: 22px; }
@@ -113,7 +124,7 @@ h1 { margin: 0; padding: 4px 20px 2px; border: 3px solid var(--encre); border-ra
   #etiquette { width: min(420px, 52vw); display: grid; grid-template-columns: 40% 1fr; column-gap: 12px; padding: 0 12px 0 0; }
   #etiquette .vignette { grid-row: 1 / 5; aspect-ratio: auto; min-height: 100%; }
   #etiquette .ou, #etiquette h2, #etiquette .quoi, #etiquette .jouer { margin-left: 0; margin-right: 0; }
-  #etiquette .ou { padding-right: 40px; }
+  #etiquette .fermer { left: 8px; right: auto; }
   #etiquette .jouer { margin-bottom: 12px; }
   #scene.choisi #quartiers { display: none; }
 }

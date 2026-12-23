@@ -14,6 +14,8 @@ const sol = new THREE.DirectionalLight(0xffffff, 2.2); sol.position.set(4, 10, 6
 new THREE.GLTFLoader().load('../modeles/' + (q.get('m') || 'trex') + '.glb', g => {
   const quoi = q.get('quoi') || 'tout';
   g.scene.traverse(o => {
+    const gq = o.geometry, k = gq && gq.userData.q;      // modèles allégés (outils/alleger.py) : on remet les positions en mètres
+    if (k && !gq.userData.deplie) { const p = gq.attributes.position, f = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { f[i * 3] = k[0] + p.getX(i) * k[3]; f[i * 3 + 1] = k[1] + p.getY(i) * k[4]; f[i * 3 + 2] = k[2] + p.getZ(i) * k[5]; } gq.setAttribute('position', new THREE.BufferAttribute(f, 3)); gq.userData.deplie = true; gq.computeBoundingBox(); gq.computeBoundingSphere(); }
     if (o.isMesh) { o.material = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .75, side: THREE.DoubleSide}); o.frustumCulled = false; }
   });
   const os = new THREE.Group(), ch = g.scene.getObjectByName('animal');

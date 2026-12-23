@@ -16,9 +16,9 @@ export const ANIMAUX = {
     nom: 'Tricératops', le: 'le tricératops', periode: 'cretace', jambe: 1.9, pas: .3,
     indice: 'Le tricératops a trois cornes et une grande collerette derrière la tête.',
     vie4: 'Le tricératops reprend vie ! Il a trois cornes, et il mange des plantes.',
-    vie7: 'Le tricératops reprend vie ! Son nom veut dire : tête à trois cornes.',
+    vie7: 'Le tricératops reprend vie ! Son nom veut dire : visage à trois cornes.',
     faits4: [['🌿', 'Il mange des plantes'], ['🦏', 'Il a 3 cornes']],
-    faits7: [['📏', '8 à 9 m de long'], ['⏳', 'Crétacé : il y a 68 à 66 millions d’années'], ['🌿', 'Herbivore : un bec pour couper les plantes'], ['💡', 'Son nom veut dire « tête à trois cornes »']],
+    faits7: [['📏', '8 à 9 m de long'], ['⏳', 'Crétacé : il y a 68 à 66 millions d’années'], ['🌿', 'Herbivore : un bec pour couper les plantes'], ['💡', 'Son nom veut dire « visage à trois cornes »']],
     dents: 'Un bec pour couper, et des dents serrées au fond pour hacher : il mangeait des plantes.',
     quand: 'Le tricératops vivait à la fin du Crétacé, il y a 68 à 66 millions d’années.'
   },
@@ -48,7 +48,7 @@ export const ANIMAUX = {
     vie4: 'Le stégosaure reprend vie ! Il a des plaques sur le dos, et il mange des plantes.',
     vie7: 'Le stégosaure reprend vie ! Il portait dix-sept plaques sur le dos et quatre piques sur la queue.',
     faits4: [['🌿', 'Il mange des plantes'], ['🔶', 'Des plaques sur le dos']],
-    faits7: [['📏', 'Environ 7 m de long'], ['⏳', 'Jurassique : il y a environ 150 millions d’années'], ['🌿', 'Herbivore : une toute petite tête'], ['💡', '17 plaques sur le dos, 4 piques sur la queue']],
+    faits7: [['📏', 'Environ 7 m de long'], ['⏳', 'Jurassique : il y a environ 150 millions d’années'], ['🌿', 'Herbivore : il broutait les plantes basses'], ['💡', '17 plaques sur le dos, 4 piques sur la queue']],
     dents: 'Un petit bec et de toutes petites dents : il mangeait des plantes basses.',
     quand: 'Le stégosaure vivait au Jurassique, il y a environ 150 millions d’années.'
   },
@@ -100,7 +100,7 @@ export function groupes(id, age) {
 const O = (t, ico, ok, non) => ({ t, ico, ok: !!ok, non });
 const PLANTES = (ok, non) => O('Des plantes', '🌿', ok, non), VIANDE = (ok, non) => O('De la viande', '🥩', ok, non), POISSON = (ok, non) => O('Des poissons', '🐟', ok, non);
 const regime = (a, bon, a7) => ({
-  scene: { t: 'crane', a }, q: 'Regarde bien ses dents. Que mange-t-il ?', img: ['🦷', '❓'],
+  scene: { t: 'crane', a }, q: a === 'pteranodon' ? 'Regarde bien son long bec. Que mange-t-il ?' : 'Regarde bien ses dents. Que mange-t-il ?', img: ['🦷', '❓'],
   options: (a7 ? [PLANTES, VIANDE, POISSON] : [PLANTES, VIANDE]).map((f, i) => f(i === bon, 'Regarde encore : ' + ANIMAUX[a].dents.split(':')[0].trim().replace(/^./, c => c.toLowerCase()) + '.')),
   bravo: 'Oui ! C’est le crâne ' + { triceratops: 'du tricératops', trex: 'du tyrannosaure', diplodocus: 'du diplodocus', stegosaure: 'du stégosaure', pteranodon: 'du ptéranodon' }[a] + '. ' + ANIMAUX[a].dents
 });
@@ -133,7 +133,7 @@ export const MISSIONS = {
   ],
   7: [
     { ico: '🖌️', etapes: [{ t: 'fouille', a: 'triceratops', q: 'À qui est ce crâne ?', options: ['stegosaure', 'triceratops', 'trex'],
-      non: 'Regarde : trois cornes et une grande collerette.', bravo: 'Oui ! Trois cornes et une collerette : c’est un crâne de tricératops.' }] },
+      non: 'Regarde : trois cornes et une grande collerette.', bravo: 'Oui ! Trois cornes et une collerette : c’est un crâne de tricératops. Les paléontologues dégagent ainsi les fossiles, tout doucement, au pinceau.' }] },
     { ico: '🦴', etapes: [{ t: 'monte', a: 'triceratops' }] },
     { ico: '📏', etapes: [{ t: 'choix', manches: [
       { scene: { t: 'taille', a: 'trex', avec: [{ quoi: 'bus' }, { quoi: 'enfant', cote: 'tete' }] }, img: ['📏', '🚌'], q: 'Le tyrannosaure et le bus : lequel est le plus long ?',

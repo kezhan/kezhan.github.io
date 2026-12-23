@@ -6,12 +6,14 @@ Repère Blender : le nez vers +X, le haut vers +Z. (glTF tourne le tout : haut =
 """
 import math
 import os
+import sys
 
 import bpy
 import bmesh
 from mathutils import Matrix, Quaternion, Vector
 
-SORTIE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'modeles'))
+# où écrire les GLB : ../modeles, ou le dossier donné par PLONGEE_SORTIE (pour essayer sans toucher au jeu)
+SORTIE = os.environ.get('PLONGEE_SORTIE') or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'modeles'))
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 TAU = math.tau
 
@@ -378,4 +380,12 @@ def exporte(nom, objets, anim=True):
                               export_skins=True, export_cameras=False, export_lights=False,
                               export_force_sampling=True, export_optimize_animation_size=True)
     tris = sum(len(p.vertices) - 2 for o in objets if o.type == 'MESH' for p in o.data.polygons)
-    print('%-14s %6.1f ko  %5d triangles' % (nom, os.path.getsize(chemin) / 1024, tris))
+    brut = os.path.getsize(chemin)
+    try:   # puis on allège le fichier (normales, couleurs et poids sur moins d'octets : même image, 30 % de moins à télécharger)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        sys.dont_write_bytecode = True   # pas de __pycache__ dans le dépôt
+        import alleger
+        alleger.alleger(chemin)
+    except Exception as e:
+        print('  (pas allégé : %s)' % e)
+    print('%-14s %6.1f ko -> %6.1f ko  %5d triangles' % (nom, brut / 1024, os.path.getsize(chemin) / 1024, tris))

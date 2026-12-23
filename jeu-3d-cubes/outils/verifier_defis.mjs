@@ -1,5 +1,6 @@
 // Vérifie chaque défi du jeu, sans navigateur :   node outils/verifier_defis.mjs
 //  - défis à choix : la bonne réponse est calculée, elle figure une seule fois parmi les choix ;
+//  - compter (4 ans) : aucun cube caché dans la vue de départ ;
 //  - recopie et miroir : le modèle est accepté, tourné ou déplacé aussi, une construction voisine est refusée ;
 //  - vues : on énumère TOUTES les constructions qui donnent ces vues, chacune est acceptée ; les voisines sont refusées ;
 //  - patrons : parmi les 35 hexaminos, le pliage en trouve exactement 11 qui donnent un cube.
@@ -14,6 +15,7 @@ for (const age of [4, 7]) for (const d of D.DEFIS[age]) {
     const r = D.reponse(d), liste = d.choix || d.patrons;
     dit(r >= 0, 'pas de bonne réponse parmi les choix');
     if (d.type === 'compte' || d.type === 'caches') { dit(new Set(d.choix).size === d.choix.length, 'choix en double'); note = 'réponse ' + D.total(h); }
+    if (d.type === 'compte') { dit(D.caches(h) === 0, 'à 4 ans, un cube à compter est caché (vu de devant-droite)'); dit(Math.max(...d.choix) <= 6, 'nombre sans points sur le bouton'); }
     if (d.type === 'caches') { dit(D.caches(h) >= 1, 'aucun cube caché'); dit(d.choix.includes(D.total(h) - D.caches(h)), 'le piège « cubes visibles » manque'); note += ', dont ' + D.caches(h) + ' cachés'; }
     if (d.type === 'solide') dit(d.choix.filter(s => s === d.cible).length === 1 && d.choix.every(s => D.SOLIDES[s]), 'choix de solides');
     if (d.type === 'objet') dit(d.choix.filter(o => D.OBJETS[o].solide === d.cible).length === 1, 'un seul objet doit avoir la forme');
@@ -51,4 +53,11 @@ for (let n = 1; n < 6; n++) { const s = new Map(); for (const c of niveau.values
 let cubes = 0; for (const c of niveau.values()) { const x0 = Math.min(...c.map(p => p[0])), y0 = Math.min(...c.map(p => p[1])), g = Array.from({ length: 6 }, () => Array(6).fill('.')); c.forEach(p => { g[p[1] - y0][p[0] - x0] = '#'; }); if (D.plier(g.map(l => l.join(''))).valide) cubes++; }
 dit(niveau.size === 35 && cubes === 11, `hexaminos ${niveau.size}, patrons de cube ${cubes}`);
 console.log(`patrons : ${niveau.size} hexaminos, ${cubes} donnent un cube (attendu : 35 et 11)`);
+// chaque défi laisse un fait exact à retenir (dit et affiché à la réussite)
+for (const age of [4, 7]) for (const d of D.DEFIS[age]) {
+  const f = D.fait(d); dit(typeof f === 'string' && f.length > 20 && /[.!]$/.test(f), `${d.id} : pas de fait à retenir`);
+  if (d.type === 'copie') dit(f.includes(['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six'][D.total(D.lire(d.plan))]), `${d.id} : le fait ne donne pas le bon nombre de cubes`);
+  if (d.type === 'caches') { const h = D.lire(d.plan), c = D.caches(h); dit(c > 0 && f.includes(`que ${D.total(h) - c} :`), `${d.id} : le fait ne donne pas le bon nombre de cubes visibles`); }
+  if (d.type === 'compte' && /dessous/.test(f)) dit(Math.max(...D.lire(d.plan).flat()) > 1, `${d.id} : pas de cube du dessous`);
+}
 console.log(fautes ? `\n${fautes} FAUTE(S)` : '\nTous les défis sont bons.'); process.exit(fautes ? 1 : 0);

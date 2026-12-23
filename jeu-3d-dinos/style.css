@@ -1,3 +1,6 @@
+/* police hébergée ici : aucune requête externe */
+@font-face { font-family: "Baloo 2"; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url(lib/baloo2-latin.woff2) format("woff2"); }
 /* Le musée des dinosaures : la scène 3D occupe tout l'écran, l'interface flotte dessus. */
 :root {
   --encre: #2a2438; --papier: #fff8ec; --or: #f0b842; --rouge: #d8563c; --vert: #3f9a62; --nuit: #2b2a3a;
@@ -21,7 +24,7 @@ h1, h2, h3, p { margin: 0; }
 #haut { position: fixed; z-index: 8; top: calc(var(--haut) + .5em); left: .6em; right: .6em; display: flex; gap: .5em; align-items: center; pointer-events: none; }
 #haut > * { pointer-events: auto; }
 .pousse { flex: 1; pointer-events: none !important; }
-#haut a, #haut button { display: inline-flex; align-items: center; justify-content: center; gap: .2em; min-width: 3.3em; height: 3.3em; padding: 0 .7em;
+#haut a, #haut button { display: inline-flex; align-items: center; justify-content: center; gap: .2em; min-width: max(3.3em, 44px); height: max(3.3em, 44px); padding: 0 .7em;
   border-radius: 1.7em; background: var(--papier); color: var(--encre); text-decoration: none; font-weight: 700; font-size: 1em;
   box-shadow: 0 .2em 0 rgba(42, 36, 56, .28), 0 .4em 1em rgba(0, 0, 0, .18); }
 #haut svg { width: 1.7em; height: 1.7em; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; fill: currentColor; }
@@ -43,7 +46,7 @@ h1 { font-size: clamp(2.1em, 8.6vmin, 4.8em); line-height: .95; font-weight: 800
 h1 span { display: block; color: var(--or); }
 h2 { font-size: clamp(1.7em, 6vmin, 3.2em); font-weight: 800; line-height: 1; color: var(--or); text-shadow: 0 .06em 0 rgba(0, 0, 0, .35); }
 .sur { font-size: 1.25em; font-weight: 700; opacity: .92; }
-.histoire { font-size: 1.35em; max-width: 30em; line-height: 1.25; text-shadow: 0 .08em .3em rgba(0, 0, 0, .5); }
+.histoire { font-size: 1.35em; max-width: 30em; line-height: 1.25; text-wrap: balance; text-shadow: 0 .08em .3em rgba(0, 0, 0, .5); }
 .jauge { width: min(70vw, 22em); height: 1.1em; border-radius: 1em; background: rgba(255, 255, 255, .18); overflow: hidden; }
 .jauge i { display: block; height: 100%; width: 0; background: var(--or); border-radius: 1em; transition: width .3s; }
 .ages { display: flex; gap: 1.2em; margin-top: .6em; flex-wrap: wrap; justify-content: center; }
@@ -58,7 +61,7 @@ h2 { font-size: clamp(1.7em, 6vmin, 3.2em); font-weight: 800; line-height: 1; co
   background: var(--or); color: var(--encre); text-decoration: none; box-shadow: 0 .28em 0 #b9861f, 0 .7em 1.2em rgba(0, 0, 0, .28); }
 .gros:active { transform: translateY(.2em); box-shadow: 0 .08em 0 #b9861f; }
 .gros.cadeau { background: #ff8a5c; box-shadow: 0 .28em 0 #c4552c, 0 .7em 1.2em rgba(0, 0, 0, .28); animation: bat 1.1s ease-in-out infinite alternate; }
-.petit { background: transparent; color: var(--papier); text-decoration: underline; font-size: 1.1em; min-height: 2.8em; padding: 0 1em; }
+.petit { background: transparent; color: var(--papier); text-decoration: underline; font-size: 1.1em; min-height: max(2.8em, 44px); padding: 0 1em; }
 @keyframes bat { to { transform: scale(1.06); } }
 
 /* le plan : deux salles, quatre missions chacune */
@@ -79,7 +82,8 @@ h2 { font-size: clamp(1.7em, 6vmin, 3.2em); font-weight: 800; line-height: 1; co
 /* pendant une mission */
 #jeu { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
 #jeu > * { pointer-events: auto; }
-#consigne { position: absolute; top: calc(var(--haut) + .5em); left: 50%; transform: translateX(-50%); max-width: min(calc(100vw - 17em), 38em); display: flex; align-items: center; gap: .7em;
+/* la consigne se centre dans la place laissée par les boutons du haut (plus nombreux à gauche qu'à droite) */
+#consigne { position: absolute; top: calc(var(--haut) + .5em); left: 19.5em; right: 9em; margin: 0 auto; width: fit-content; max-width: 38em; min-height: max(3.3em, 44px); display: flex; align-items: center; gap: .7em;
   background: var(--papier); border-radius: 1.5em; padding: .45em 1.1em .45em .6em; box-shadow: 0 .25em 0 rgba(42, 36, 56, .22), 0 .5em 1.2em rgba(0, 0, 0, .2); pointer-events: none; }
 #images { display: flex; align-items: center; gap: .15em; font-size: 1.9em; line-height: 1; flex: none; }
 #images img { height: 1.5em; width: auto; border-radius: .25em; display: block; }
@@ -103,7 +107,7 @@ h2 { font-size: clamp(1.7em, 6vmin, 3.2em); font-weight: 800; line-height: 1; co
 .periode { border-radius: 1.2em; padding: .35em .5em .45em; min-height: 6.6em; color: #fff; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: .1em;
   box-shadow: 0 .28em 0 rgba(0, 0, 0, .28), 0 .6em 1.2em rgba(0, 0, 0, .25); transition: transform .12s; }
 .periode b { font-size: 1.3em; line-height: 1.05; }
-.periode small { font-size: .82em; font-weight: 500; line-height: 1.05; }
+.periode small { font-size: .95em; font-weight: 600; line-height: 1.1; text-wrap: balance; }
 .periode .rang { display: flex; gap: .2em; min-height: 2.4em; align-items: center; flex-wrap: wrap; justify-content: center; }
 .periode .rang img { height: 2.3em; border-radius: .4em; background: rgba(255, 255, 255, .85); animation: oui .5s; }
 .periode[data-p="trias"] { background: #8a4f9a; } .periode[data-p="jurassique"] { background: #2f8fb0; } .periode[data-p="cretace"] { background: #5f9a3a; }
@@ -119,7 +123,10 @@ h2 { font-size: clamp(1.7em, 6vmin, 3.2em); font-weight: 800; line-height: 1; co
 #ficheCouleurs { font-size: .95em; line-height: 1.15; background: #f3e7cf; border-radius: .8em; padding: .35em .6em; }
 #suite { position: absolute; right: .8em; bottom: calc(var(--bas) + .9em); animation: arrive2 .4s; }
 @keyframes arrive2 { from { opacity: 0; transform: translateY(1em); } }
-body[data-etape="vie"] #consigne { left: .8em; transform: none; top: calc(var(--haut) + 5.2em); max-width: min(46vw, 24em); }
+#suite.appelle { animation: bat .7s ease-in-out infinite alternate; }
+#panne { z-index: 9; }
+body[data-etape="vie"] #consigne { left: .8em; right: auto; margin: 0; top: calc(var(--haut) + 5.2em); max-width: min(46vw, 24em); }
+#frise:not([hidden]) ~ #suite { bottom: calc(var(--bas) + 9.2em); }
 
 .noscript { position: fixed; inset: auto 0 0 0; background: var(--papier); padding: 1em; text-align: center; z-index: 20; }
 
@@ -132,7 +139,7 @@ body[data-etape="vie"] #consigne { left: .8em; transform: none; top: calc(var(--
 }
 /* écran debout : la fiche passe en bas, la consigne sous la barre */
 @media (orientation: portrait) {
-  #consigne, body[data-etape="vie"] #consigne { top: calc(var(--haut) + 4.6em); left: .6em; right: .6em; transform: none; max-width: none; }
+  #consigne, body[data-etape="vie"] #consigne { top: calc(var(--haut) + 4.6em); left: .6em; right: .6em; margin: 0; width: auto; max-width: none; }
   #aide { top: calc(var(--haut) + 10em); }
   #fiche { left: .6em; right: .6em; top: auto; bottom: calc(var(--bas) + 6.4em); width: auto; }
   #suite { left: 50%; right: auto; transform: translateX(-50%); animation: none; white-space: nowrap; }

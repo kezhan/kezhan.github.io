@@ -1,8 +1,11 @@
 """Tous les modèles 3D de « La grande plongée », fabriqués dans Blender puis exportés en GLB.
 
-    pip install bpy
+    pip install bpy                      # (essayé avec Blender 5.3 ; ou : blender --background --python outils/modeles.py)
     python3 outils/modeles.py            # refait tout ../modeles/
     python3 outils/modeles.py requin     # un seul
+    PLONGEE_SORTIE=/tmp/essai python3 outils/modeles.py   # écrit ailleurs, pour comparer sans toucher au jeu
+
+Chaque GLB est ensuite allégé par outils/alleger.py (appelé tout seul à l'export).
 
 Chaque animal mesure environ 2 unités de long, nez vers +X ; le jeu choisit sa taille.
 """
@@ -10,6 +13,7 @@ import math
 import random
 import sys
 
+sys.dont_write_bytecode = True   # pas de __pycache__ dans le dépôt
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from atelier import *  # noqa: E402,F401
 
@@ -133,7 +137,7 @@ def baudroie():
     def couleur(t, a, co):
         if co.x > 0.69 and -0.27 < co.z < 0.13 and abs(co.y) < 0.3:
             return bouche
-        return mel(sombre, peau, lisse(-0.7, 0.5, sin(a)) * 0.8 + 0.2 * sin(co.x * 23) * sin(co.z * 17))
+        return mel(sombre, peau, lisse(-0.7, 0.5, sin(a)) * 0.86 + 0.07 * sin(co.x * 23) * sin(co.z * 17))   # une peau à peine marbrée (trop fort, cela faisait un damier)
     m.corps(sts, 12, couleur, par_face=True)
     dent = hexa('#f3efdc')
     for i in range(7):   # de longues dents fines
@@ -177,11 +181,22 @@ def poisson():
 
 
 # --------------------------------------------------------------------------- cétacés
-def queue_cetace(m, x, z, env, couleur, creux=0.1, bord=None):
+def queue_cetace(m, x, z, env, couleur, creux=0.1, bord=None, ep=0.03):
     pts = [(x + 0.1, 0, z), (x - 0.03, env * 0.5, z), (x - 0.16, env, z), (x - 0.22, env * 0.94, z),
            (x - 0.14, env * 0.45, z), (x - 0.06 - creux * 0.4, 0, z),
            (x - 0.14, -env * 0.45, z), (x - 0.22, -env * 0.94, z), (x - 0.16, -env, z), (x - 0.03, -env * 0.5, z)]
-    m.plaque(pts, couleur, bord=bord, k=0.85)
+    # Une nageoire en lentille, épaisse au milieu et fine au bord. (Une plaque sans épaisseur disparaissait vue de côté,
+    # et le jeu regarde justement les animaux de côté : la queue n'était plus qu'un trait.)
+    bm = m.bm
+    tour = [bm.verts.new(q) for q in pts]
+    faces = []
+    for sens in (1, -1):
+        c = bm.verts.new((x - 0.02, 0, z + sens * ep))
+        for i in range(len(tour)):
+            a, b = tour[i], tour[(i + 1) % len(tour)]
+            faces.append(bm.faces.new((c, a, b) if sens > 0 else (c, b, a)))
+    lisere = bord or couleur
+    m._peint(faces, lambda f, l: lisere if l.vert in tour else couleur, 'peau', True)
 
 
 def dauphin():
@@ -424,9 +439,9 @@ def calmar():
     for s, c in ((1, 'g'), (-1, 'd')):
         m.ajoute_os('aile_' + c, (0.7, 0.05 * s, 0), (0.7, 0.32 * s, 0), 'corps')
     def tach(t, a, co):
-        return mel(rouge, fonce, 0.5 + 0.5 * sin(co.x * 25) * sin(a * 5))
+        return mel(rouge, fonce, 0.3 + 0.22 * sin(co.x * 25) * sin(a * 5) + 0.3 * lisse(0.1, -0.7, sin(a)))   # marbré léger, dos plus sombre
     m.corps(affine([(1.0, 0, 0, 0), (0.92, 0, 0.045, 0.045), (0.6, 0, 0.105, 0.105), (0.2, 0, 0.135, 0.135), (-0.1, 0, 0.13, 0.13),
-                    (-0.2, 0, 0.115, 0.115), (-0.21, 0, 0.07, 0.07)], 1), 10, tach, os='corps', par_face=True)
+                    (-0.2, 0, 0.115, 0.115), (-0.21, 0, 0.07, 0.07)], 1), 10, tach, os='corps')
     m.corps([(-0.16, 0, 0.065, 0.065), (-0.3, 0, 0.095, 0.09), (-0.4, 0, 0.08, 0.075), (-0.47, 0, 0.05, 0.05)], 8, rouge, os='corps')
     for s, c in ((1, 'g'), (-1, 'd')):
         m.plaque([(0.97, 0.02 * s, 0), (0.86, 0.2 * s, 0), (0.7, 0.33 * s, 0), (0.55, 0.26 * s, 0), (0.46, 0.1 * s, 0)], rouge,
@@ -471,10 +486,15 @@ def dumbo():
            [0, 0.17, 0.3, 0.35, 0.37, 0.5, 0.62, 0.34, 0], 16, couleur, base=(X, Y),
            os=lambda co: {'jupe': lisse(0.05, -0.2, co.z), 'corps': 1 - lisse(0.05, -0.2, co.z)},
            forme=lambda t, a: ((1 + 0.16 * lisse(0.45, 0.75, t) * cos(a * 8),) * 2))
-    for s, c in ((1, 'g'), (-1, 'd')):   # les « oreilles » sont des nageoires
-        m.plaque([(0.03, 0.26 * s, 0.44), (0.14, 0.44 * s, 0.6), (0.08, 0.62 * s, 0.68), (-0.04, 0.68 * s, 0.64),
-                  (-0.14, 0.52 * s, 0.5), (-0.08, 0.28 * s, 0.36)], rose, bord=fonce, k=0.82,
-                 os=lambda co, c=c: {'oreille_' + c: lisse(0.26, 0.4, abs(co.y)), 'corps': 1 - lisse(0.26, 0.4, abs(co.y))})
+    for s, c in ((1, 'g'), (-1, 'd')):   # les « oreilles » sont des nageoires : de vraies palettes charnues, lisibles sous tous les angles
+        # (une plaque sans épaisseur, vue par la tranche, ressemblait à une brindille)
+        racine = Vector((0, 0.2 * s, 0.4))
+        tourne = Matrix.Rotation(0.5 * s, 3, 'X')   # relevées vers le haut, comme des oreilles d'éléphanteau
+        def releve(co, racine=racine, tourne=tourne):
+            return racine + tourne @ (co - racine)
+        m.boule((0.0, 0.47 * s, 0.4), 1.0, lambda co, s=s: mel(rose, fonce, 0.75 * lisse(0.45, 0.72, abs(co.y)) + 0.25 * lisse(0.0, -0.12, co.x)),
+                sub=2, echelle=(0.075, 0.27, 0.17), bruit=releve,
+                os=lambda co, c=c: {'oreille_' + c: lisse(0.24, 0.4, abs(co.y)), 'corps': 1 - lisse(0.24, 0.4, abs(co.y))})
     m.yeux((0.3, 0.15, 0.2), 0.075, vers=None, pupille=0.68, os='corps')
 
     def anim(t):

@@ -1,12 +1,14 @@
 # Le décor des « Cubes de l'architecte », modélisé dans Blender puis exporté en un seul GLB léger.
 #
-#   pip install bpy            (Blender en module Python)
+#   pip install bpy            (Blender en module Python ; essayé avec bpy 5.3)
 #   python3 outils/decor_blender.py        (depuis jeu-3d-cubes/)  ->  modeles/decor.glb
+#   ou bien : blender --background --python outils/decor_blender.py
+# Budget à tenir (affiché à la fin) : pas plus de 21 520 triangles ni de 513 ko, les chiffres de la première version.
 #
 # Chaque objet de premier niveau porte un nom que monde.js retrouve (grue_mat, arbre_rond, obj_ballon...).
 # Tout est posé au sol (z = 0 dans Blender, y = 0 dans three.js), centré sur l'origine, en mètres « cubes » :
 # un cube du jeu mesure 1. Les couleurs sont des matières unies (pas de texture), les arêtes sont biseautées.
-import bpy, math, os
+import bpy, bmesh, math, os
 from math import radians as rad
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -46,8 +48,23 @@ def finir(o, m, biseau=0.0, lisse=True, angle=40):
     if lisse:
         o.data.shade_smooth()
         try: o.data.set_sharp_from_angle(angle=rad(angle))
+        except Exception:                                   # anciennes versions de Blender
+            try: o.data.use_auto_smooth = True; o.data.auto_smooth_angle = rad(angle)
+            except Exception: pass
+    if biseau and lisse:
+        # normales pondérées par la surface : les grandes faces restent bien plates, seul le biseau s'arrondit
+        # (sans cela, le lissage « gonfle » les faces des boîtes et on voit des dégradés sales)
+        try:
+            mod = o.modifiers.new('normales', 'WEIGHTED_NORMAL'); mod.keep_sharp = True; mod.weight = 100
+            bpy.ops.object.modifier_apply(modifier=mod.name)
         except Exception: pass
     return o
+
+def couper(o, garde):
+    """Ne garde que les sommets pour lesquels garde(x, y, z) est vrai (coordonnées de l'objet, origine comprise)."""
+    bm = bmesh.new(); bm.from_mesh(o.data); org = o.location
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not garde(v.co.x + org.x, v.co.y + org.y, v.co.z + org.z)], context='VERTS')
+    bm.to_mesh(o.data); bm.free(); return o
 
 def boite(m, pos, taille, rot=(0, 0, 0), biseau=0.04):
     bpy.ops.mesh.primitive_cube_add(size=1, location=pos, rotation=rot); o = bpy.context.object
@@ -66,8 +83,8 @@ def cone(m, pos, r, h, seg=28, rot=(0, 0, 0)):
     bpy.ops.mesh.primitive_cone_add(radius1=r, radius2=0, depth=h, location=pos, rotation=rot, vertices=seg)
     return finir(bpy.context.object, m, angle=50)
 
-def tore(m, pos, R, r, rot=(0, 0, 0)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, location=pos, rotation=rot, major_segments=24, minor_segments=8)
+def tore(m, pos, R, r, rot=(0, 0, 0), seg=24, petit=6):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, location=pos, rotation=rot, major_segments=seg, minor_segments=petit)
     return finir(bpy.context.object, m, angle=80)
 
 def objet(nom, pieces):
@@ -84,7 +101,7 @@ def objet(nom, pieces):
 H = 7.2
 p = [boite(BETON, (0, 0, .2), (1.7, 1.7, .4), biseau=.06), boite(JAUNE_F, (0, 0, .55), (1.0, 1.0, .3))]
 for sx in (-.3, .3):
-    for sy in (-.3, .3): p.append(boite(JAUNE, (sx, sy, H / 2 + .3), (.11, .11, H - .6), biseau=.02))
+    for sy in (-.3, .3): p.append(boite(JAUNE, (sx, sy, H / 2 + .3), (.11, .11, H - .6), biseau=0))
 n = 9
 for i in range(n):                       # le treillis : des barres en zigzag sur les quatre faces
     z = .9 + i * (H - 1.4) / n; s = 1 if i % 2 == 0 else -1; a = math.atan2((H - 1.4) / n, .6)
@@ -97,13 +114,13 @@ p.append(cyl(GRIS, (0, 0, H + .05), .5, .22))
 objet('grue_mat', p)
 
 L = 6.2
-p = [boite(JAUNE, (L / 2 - .9, 0, .55), (L + 1.8, .16, .14), biseau=.02),          # la flèche (deux membrures)
-     boite(JAUNE, (L / 2 - .2, 0, 1.0), (L + .4, .12, .1), biseau=.02),
+p = [boite(JAUNE, (L / 2 - .9, 0, .55), (L + 1.8, .16, .14), biseau=0),          # la flèche (deux membrures)
+     boite(JAUNE, (L / 2 - .2, 0, 1.0), (L + .4, .12, .1), biseau=0),
      boite(GRIS, (-2.2, 0, .3), (1.1, .8, .7), biseau=.08),                        # le contrepoids
      boite(JAUNE_F, (0, 0, .3), (.9, .9, .5), biseau=.05),
      boite(BLANC, (.55, -.62, .15), (.8, .6, .8), biseau=.1),                      # la cabine
      boite(VITRE, (.75, -.64, .25), (.5, .64, .42), biseau=.05),
-     boite(JAUNE, (0, 0, 1.55), (.14, .14, 1.9), biseau=.02),
+     boite(JAUNE, (0, 0, 1.55), (.14, .14, 1.9), biseau=0),
      boite(NOIR, (-1.0, 0, 1.6), (2.2, .04, .04), rot=(0, rad(-33), 0), biseau=0),  # les haubans
      boite(NOIR, (2.2, 0, 1.75), (4.6, .04, .04), rot=(0, rad(18), 0), biseau=0)]
 for i in range(11):
@@ -116,8 +133,10 @@ p = [boite(NOIR, (0, 0, .38), (.5, .3, .16), biseau=.03), cyl(NOIR, (0, 0, -1.0)
 objet('grue_crochet', p)
 
 # ───────────── arbres, buisson, nuage ─────────────
-objet('arbre_rond', [cyl(BOIS, (0, 0, .6), .16, 1.2, seg=10, r2=.11), boule(FEUILLE, (0, 0, 1.75), .85, seg=14, ann=9),
-                     boule(FEUILLE_F, (.5, .2, 1.35), .5, seg=12, ann=8), boule(FEUILLE, (-.45, -.25, 1.45), .55, seg=12, ann=8)])
+objet('arbre_rond', [cyl(BOIS, (0, 0, .6), .2, 1.2, seg=10, r2=.1),                                                          # un tronc évasé
+                     boule(FEUILLE, (0, 0, 1.8), .8, (1, 1, .92), 12, 8), boule(FEUILLE_F, (.52, .2, 1.38), .5, seg=10, ann=6),
+                     boule(FEUILLE, (-.48, -.25, 1.45), .55, seg=10, ann=6), boule(FEUILLE_F, (-.1, .5, 1.5), .46, seg=10, ann=6),
+                     boule(FEUILLE, (.2, -.48, 1.62), .44, seg=10, ann=6)])
 objet('arbre_sapin', [cyl(BOIS, (0, 0, .35), .15, .7, seg=10), cone(SAPIN, (0, 0, 1.15), .95, 1.2, seg=12),
                       cone(SAPIN, (0, 0, 1.85), .72, 1.05, seg=12), cone(FEUILLE_F, (0, 0, 2.5), .48, .9, seg=12)])
 objet('buisson', [boule(FEUILLE_F, (0, 0, .3), .42, (1, 1, .8), 12, 8), boule(FEUILLE, (.35, .1, .25), .3, seg=10, ann=7), boule(FEUILLE, (-.3, -.12, .22), .28, seg=10, ann=7)])
@@ -128,8 +147,12 @@ objet('nuage', [boule(BLANC, (0, 0, 0), 1.0, (1.3, 1, .7), 14, 9), boule(BLANC, 
 def perso(nom, habit, peau, casque, extra=None):
     p = [cyl(habit, (0, 0, .52), .27, .62, seg=16, biseau=.08, r2=.2), boule(peau, (0, 0, 1.08), .27, seg=18, ann=12),
          boule(casque, (0, 0, 1.19), .3, (1, 1, .72), 18, 10), cyl(casque, (0, -.08, 1.14), .36, .04, seg=18),
-         boule(NOIR, (-.1, -.245, 1.1), .035, seg=8, ann=6), boule(NOIR, (.1, -.245, 1.1), .035, seg=8, ann=6),
-         cyl(NOIR, (-.11, 0, .12), .09, .24, seg=10), cyl(NOIR, (.11, 0, .12), .09, .24, seg=10),
+         boule(NOIR, (-.1, -.245, 1.1), .037, seg=8, ann=5), boule(NOIR, (.1, -.245, 1.1), .037, seg=8, ann=5),
+         cyl(NOIR, (-.11, 0, .15), .085, .2, seg=10), cyl(NOIR, (.11, 0, .15), .085, .2, seg=10),
+         boule(NOIR, (-.11, -.05, .06), .1, (1, 1.5, .6), 10, 6), boule(NOIR, (.11, -.05, .06), .1, (1, 1.5, .6), 10, 6),          # des chaussures
+         couper(tore(NOIR, (0, -.243, 1.02), .075, .016, rot=(rad(90), 0, 0), seg=14, petit=5), lambda x, y, z: z < 1.012),   # un sourire
+         boule(ROSE, (-.165, -.2, 1.0), .045, (1, .45, .8), 8, 5), boule(ROSE, (.165, -.2, 1.0), .045, (1, .45, .8), 8, 5),         # les joues
+         cyl(BLANC, (0, -.005, .52), .245, .1, seg=16, r2=.235),                                                                      # une ceinture claire
          cyl(habit, (-.31, 0, .56), .07, .42, seg=8, rot=(0, rad(-18), 0)), cyl(habit, (.31, -.06, .64), .07, .42, seg=8, rot=(rad(50), rad(18), 0)),
          boule(peau, (-.38, 0, .36), .08, seg=8, ann=6), boule(peau, (.4, -.22, .78), .08, seg=8, ann=6)]
     if extra: p += extra()
@@ -140,24 +163,24 @@ perso('perso_aide_b', VERT, PEAU, ORANGE)
 
 # ───────────── les objets du quotidien, deux par solide (hauteur voisine de 1,3) ─────────────
 # boule
-objet('obj_ballon', [boule(ROUGE, (0, 0, .62), .62, seg=28, ann=16), tore(BLANC, (0, 0, .62), .615, .035), tore(BLANC, (0, 0, .62), .615, .035, rot=(rad(90), 0, 0))])
+objet('obj_ballon', [boule(ROUGE, (0, 0, .62), .62, seg=28, ann=14), tore(BLANC, (0, 0, .62), .615, .035), tore(BLANC, (0, 0, .62), .615, .035, rot=(rad(90), 0, 0))])
 objet('obj_orange', [boule(ORANGE, (0, 0, .58), .58, seg=28, ann=16), cyl(BOIS, (0, 0, 1.17), .035, .08, seg=8),
                      boule(FEUILLE, (.14, 0, 1.17), .14, (1, .5, .2), 10, 6)])
 # cylindre
-objet('obj_conserve', [cyl(ACIER, (0, 0, .6), .46, 1.2, seg=32, biseau=.02), cyl(ROUGE, (0, 0, .6), .472, .8, seg=32),
-                       cyl(BLANC, (0, 0, .6), .478, .3, seg=32), tore(ACIER, (0, 0, 1.19), .455, .02), tore(ACIER, (0, 0, .02), .455, .02)])
-objet('obj_tambour', [cyl(BLEU, (0, 0, .5), .6, .9, seg=32), cyl(BLANC, (0, 0, .96), .58, .04, seg=32),
+objet('obj_conserve', [cyl(ACIER, (0, 0, .6), .46, 1.2, seg=28, biseau=.02), cyl(ROUGE, (0, 0, .6), .472, .8, seg=28),
+                       cyl(BLANC, (0, 0, .6), .478, .3, seg=28), tore(ACIER, (0, 0, 1.19), .455, .02), tore(ACIER, (0, 0, .02), .455, .02)])
+objet('obj_tambour', [cyl(BLEU, (0, 0, .5), .6, .9, seg=28), cyl(BLANC, (0, 0, .96), .58, .04, seg=28),
                       tore(OR, (0, 0, .95), .6, .05), tore(OR, (0, 0, .06), .6, .05)]
       + [boite(BLANC, (.607 * math.cos(a), .607 * math.sin(a), .5), (.03, .05, .9), rot=(0, 0, a), biseau=0) for a in [i * math.tau / 8 for i in range(8)]])
 # cône
-objet('obj_chapeau', [cone(VIOLET, (0, 0, .7), .5, 1.4, seg=32), tore(JAUNE, (0, 0, .03), .5, .04),
-                      cyl(JAUNE, (0, 0, .42), .385, .1, seg=32, r2=.35), cyl(ROSE, (0, 0, .78), .255, .1, seg=32, r2=.22)])
-objet('obj_plot', [cone(ORANGE, (0, 0, .78), .42, 1.4, seg=32), cyl(BLANC, (0, 0, .62), .315, .22, seg=32, r2=.25),
-                   cyl(ORANGE, (0, 0, .04), .56, .08, seg=32)])
+objet('obj_chapeau', [cone(VIOLET, (0, 0, .7), .5, 1.4, seg=28), tore(JAUNE, (0, 0, .03), .5, .04),
+                      cyl(JAUNE, (0, 0, .42), .385, .1, seg=28, r2=.35), cyl(ROSE, (0, 0, .78), .255, .1, seg=28, r2=.22)])
+objet('obj_plot', [cone(ORANGE, (0, 0, .78), .42, 1.4, seg=28), cyl(BLANC, (0, 0, .62), .315, .22, seg=28, r2=.25),
+                   cyl(ORANGE, (0, 0, .04), .56, .08, seg=28)])
 # cube
 def cadeau():
-    p = [boite(ROUGE, (0, 0, .55), (1.1, 1.1, 1.1), biseau=.05), boite(JAUNE, (0, 0, .55), (1.12, .2, 1.12), biseau=.02),
-         boite(JAUNE, (0, 0, .55), (.2, 1.12, 1.12), biseau=.02)]
+    p = [boite(ROUGE, (0, 0, .55), (1.1, 1.1, 1.1), biseau=.05), boite(JAUNE, (0, 0, .55), (1.12, .2, 1.12), biseau=0),
+         boite(JAUNE, (0, 0, .55), (.2, 1.12, 1.12), biseau=0)]
     return p
 objet('obj_cadeau', cadeau())
 def de():
@@ -167,7 +190,7 @@ def de():
     faces = [(1, lambda u, v: (u, v, 1.1), (1, 1, .25)), (6, lambda u, v: (u, v, 0), (1, 1, .25)), (2, lambda u, v: (u, -.55, .55 + v), (1, .25, 1)),
              (5, lambda u, v: (u, .55, .55 + v), (1, .25, 1)), (3, lambda u, v: (.55, u, .55 + v), (.25, 1, 1)), (4, lambda u, v: (-.55, u, .55 + v), (.25, 1, 1))]
     for nb, f, e in faces:
-        for (u, v) in pts[nb]: p.append(boule(NOIR, f(u, v), .095, e, 10, 6))
+        for (u, v) in pts[nb]: p.append(boule(NOIR, f(u, v), .095, e, 8, 4))
     return p
 objet('obj_de', de())
 # pyramide
@@ -180,16 +203,21 @@ objet('obj_pyramide', [pyramide(SABLE, (0, 0, .6), 1.4, 1.2), boite(BOIS, (0, -.
                        boite(SABLE, (0, 0, .02), (1.6, 1.6, .04), biseau=0)])
 
 # ───────────── le mobilier de la ville ─────────────
-objet('lampadaire', [cyl(NOIR, (0, 0, .08), .16, .16, seg=10), cyl(NOIR, (0, 0, 1.1), .045, 2.1, seg=8), boule(LUMIERE, (0, 0, 2.3), .2, seg=12, ann=8),
+objet('lampadaire', [cyl(NOIR, (0, 0, .09), .17, .18, seg=10, r2=.08), cyl(NOIR, (0, 0, 1.1), .04, 2.1, seg=8), cyl(NOIR, (0, 0, 2.1), .09, .06, seg=8, r2=.05),
+                     boule(LUMIERE, (0, 0, 2.3), .2, seg=12, ann=8),
                      cyl(NOIR, (0, 0, 2.5), .22, .06, seg=10, r2=.05)])
-objet('banc', [boite(BOIS_C, (0, 0, .32), (1.2, .4, .07), biseau=.02), boite(BOIS_C, (0, .19, .58), (1.2, .06, .3), biseau=.02),
+objet('banc', [boite(BOIS_C, (0, 0, .32), (1.2, .4, .07), biseau=0), boite(BOIS_C, (0, .19, .58), (1.2, .06, .3), biseau=0),
                boite(NOIR, (-.48, 0, .15), (.07, .36, .3), biseau=0), boite(NOIR, (.48, 0, .15), (.07, .36, .3), biseau=0)])
 def voiture(nom, m):
     p = [boite(m, (0, 0, .36), (1.7, .86, .4), biseau=.1), boite(m, (-.08, 0, .7), (.95, .78, .38), biseau=.12),
          boite(VITRE, (-.08, 0, .72), (.8, .8, .26), biseau=.04), boite(VITRE, (-.08, 0, .72), (.97, .6, .26), biseau=.04),
          boule(LUMIERE, (.85, -.25, .4), .07, seg=8, ann=6), boule(LUMIERE, (.85, .25, .4), .07, seg=8, ann=6)]
+    p += [boite(GRIS, (.86, 0, .24), (.1, .84, .1), biseau=.03), boite(GRIS, (-.86, 0, .24), (.1, .84, .1), biseau=.03),           # les pare-chocs
+          boite(ROUGE if m is not ROUGE else ORANGE, (-.855, -.3, .42), (.03, .16, .08), biseau=0), boite(ROUGE if m is not ROUGE else ORANGE, (-.855, .3, .42), (.03, .16, .08), biseau=0)]
     for x in (-.52, .52):
-        for y in (-.42, .42): p.append(cyl(NOIR, (x, y, .2), .2, .14, rot=(rad(90), 0, 0), seg=14, biseau=.03))
+        for y in (-.42, .42):
+            p.append(cyl(NOIR, (x, y, .2), .2, .14, rot=(rad(90), 0, 0), seg=14, biseau=.03))
+            p.append(cyl(BLANC, (x, y * 1.02, .2), .1, .15, rot=(rad(90), 0, 0), seg=8))                                          # les enjoliveurs
     objet(nom, p)
 voiture('voiture_a', ROUGE); voiture('voiture_b', JAUNE)
 # le projecteur du défi des ombres : il éclaire vers +y (Blender), donc vers -z dans three.js

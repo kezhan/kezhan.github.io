@@ -137,7 +137,7 @@ export const DEFIS = {
     { id: 'a3', type: 'solide', cible: 'cube', choix: ['boule', 'cube', 'cylindre'], bat: ['2'] },
     { id: 'a4', type: 'copie', taille: 3, plan: ['21'] },
     { id: 'a5', type: 'objet', cible: 'boule', choix: ['obj_cadeau', 'obj_ballon', 'obj_chapeau'], bat: ['12'] },
-    { id: 'a6', type: 'compte', taille: 3, plan: ['000', '210', '100'], choix: [3, 4, 5] },
+    { id: 'a6', type: 'compte', taille: 3, plan: ['000', '120', '100'], choix: [3, 4, 5] },   // à 4 ans, aucun cube caché : on doit pouvoir tous les voir et les toucher sans tourner
     { id: 'a7', type: 'copie', taille: 3, plan: ['11', '10'] },
     { id: 'a8', type: 'solide', cible: 'pyramide', choix: ['cone', 'cylindre', 'pyramide', 'boule'], bat: ['3'] },
     { id: 'a9', type: 'objet', cible: 'cylindre', choix: ['obj_plot', 'obj_de', 'obj_tambour', 'obj_tente'], bat: ['21', '10'] },
@@ -189,3 +189,23 @@ export function verifier(d, h) {
 }
 /* La construction qui part dans la ville. */
 export const batiment = d => lire(d.bat || (d.type === 'miroir' ? cibleMiroir(lire(d.plan)).map(r => r.join('')) : d.plan));
+
+/* Ce que l'enfant retient de chaque défi : une phrase vraie, dite par la voix et affichée à la réussite.
+ * Les nombres sont calculés à partir du défi ; outils/verifier_defis.mjs vérifie que chaque défi a la sienne. */
+const FAITS_SOLIDES = {
+  cube: 'Le cube a 6 faces, et ce sont 6 carrés.', boule: 'La boule est ronde de partout : elle roule dans tous les sens.',
+  cylindre: 'Le cylindre a 2 faces plates et rondes ; couché, il roule.', cone: 'Le cône a une pointe et une seule face plate, toute ronde.',
+  pyramide: 'La pyramide a une pointe, et ses côtés sont des triangles.'
+};
+export function fait(d) {
+  const h = d.plan ? lire(d.plan) : null, n = h ? total(h) : 0, nom = k => ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'][k] || String(k);
+  if (d.type === 'copie') return `Ta construction et le modèle ont le même nombre de cubes : ${nom(n)}.`;
+  if (d.type === 'compte') return Math.max(...h.flat()) > 1 ? 'Le cube du dessous compte aussi.' : 'Pour bien compter, on touche chaque cube une seule fois.';
+  if (d.type === 'solide' || d.type === 'objet') return FAITS_SOLIDES[d.cible];
+  if (d.type === 'vues') return 'De face ou de côté, on ne voit que la plus haute tour de chaque rangée.';
+  if (d.type === 'caches') { const c = caches(h); return `Au départ, on n’en voyait que ${n - c} : ${c > 1 ? c + ' cubes étaient cachés' : 'un cube était caché'} sous les autres ou derrière eux.`; }
+  if (d.type === 'ombre') return 'L’ombre ne garde que la plus haute tour de chaque rangée.';
+  if (d.type === 'patron') return d.patrons.length > 2 ? 'Il existe 11 patrons différents du cube, pas un de plus.' : 'Un cube a 6 faces : son patron a toujours 6 carrés.';
+  if (d.type === 'miroir') return 'Un cube et son reflet sont à la même distance du miroir.';
+  return '';
+}

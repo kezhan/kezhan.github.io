@@ -1,0 +1,86 @@
+// Vérifie que l'île, les sommaires et les dossiers disent la même chose. Rien à installer, pas de serveur :
+//   node ile-des-jeux/outils/verifier.js
+// (depuis n'importe où). Affiche OK / ÉCHEC ligne à ligne et sort avec le code 1 au moindre ÉCHEC.
+//
+// Ce qui est comparé :
+//   - chaque jeu des sommaires ../jeux/index.html et ../jeux/noel.html est dans jeux.js, avec le même titre et le même texte ;
+//   - chaque jeu de jeux.js a son dossier (avec index.html), un quartier connu, un lieu connu, modélisé dans ile.glb,
+//     et qu'aucun autre jeu n'occupe ; il a une image d'aperçu ; il figure dans un sommaire ;
+//   - les lieux nommés dans jeux.js existent tous dans le modèle.
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ILE = path.join(__dirname, '..');
+const SITE = path.join(ILE, '..');
+let echecs = 0;
+const ok = (c, m) => { if (!c) echecs++; console.log((c ? 'OK   ' : 'ÉCHEC') + ' ' + m); };
+const existe = (...p) => fs.existsSync(path.join(...p));
+
+// ----- jeux.js -----
+const bac = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(ILE, 'jeux.js'), 'utf8'), bac);
+const D = bac.window.ILE_DES_JEUX;
+ok(D && Array.isArray(D.jeux) && D.jeux.length > 0, 'jeux.js se lit : ' + (D ? D.jeux.length : 0) + ' jeux, ' + (D ? D.quartiers.length : 0) + ' quartiers');
+if (!D) process.exit(1);
+
+// ----- les sommaires -----
+const decode = (s) => s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+  .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, '\u00a0').replace(/&amp;/g, '&')
+  .replace(/\s+/g, ' ').trim();
+const sommaire = [];
+['index.html', 'noel.html'].forEach((f) => {
+  const html = fs.readFileSync(path.join(SITE, 'jeux', f), 'utf8');
+  const re = /<a class="jeu" href="\.\.\/([^"\/]+)\/">([\s\S]*?)<\/a>/g;
+  let m, n = 0;
+  while ((m = re.exec(html))) {
+    n++;
+    const titre = /<b>([\s\S]*?)<\/b>/.exec(m[2]), texte = /<span>([\s\S]*?)<\/span>/.exec(m[2]), img = /<img src="([^"]+)"/.exec(m[2]);
+    sommaire.push({ page: f, dossier: m[1], titre: titre ? decode(titre[1]) : '', texte: texte ? decode(texte[1]) : '', image: img ? img[1] : '' });
+  }
+  ok(n > 0, 'jeux/' + f + ' : ' + n + ' tuiles lues');
+});
+
+// ----- le modèle : les nœuds de ile.glb -----
+const glb = fs.readFileSync(path.join(ILE, 'modeles', 'ile.glb'));
+const noeuds = new Set(JSON.parse(glb.slice(20, 20 + glb.readUInt32LE(12)).toString('utf8')).nodes.map((n) => n.name));
+
+// ----- sommaires → île -----
+const parDossier = {};
+D.jeux.forEach((j) => { (parDossier[j.dossier] = parDossier[j.dossier] || []).push(j); });
+sommaire.filter((s) => s.dossier !== 'ile-des-jeux').forEach((s) => {
+  const j = (parDossier[s.dossier] || [])[0];
+  if (!j) { ok(false, `« ${s.titre} » (${s.dossier}, jeux/${s.page}) n'est pas sur l'île`); return; }
+  const pareil = j.titre === s.titre && j.texte === s.texte;
+  ok(pareil, `${s.dossier} : même titre et même texte que jeux/${s.page}` +
+    (pareil ? '' : `\n        sommaire : ${s.titre} — ${s.texte}\n        île      : ${j.titre} — ${j.texte}`));
+});
+
+// ----- île → dossiers, quartiers, lieux, images, sommaires -----
+const quartiers = new Set(D.quartiers.map((q) => q.id));
+const occupe = {};
+D.jeux.forEach((j) => {
+  const soucis = [];
+  if (parDossier[j.dossier].length > 1) soucis.push('dossier en double');
+  if (!existe(SITE, j.dossier, 'index.html')) soucis.push('pas de ' + j.dossier + '/index.html');
+  if (!quartiers.has(j.quartier)) soucis.push('quartier inconnu « ' + j.quartier + ' »');
+  if (!D.lieux[j.lieu]) soucis.push('lieu sans nom affiché « ' + j.lieu + ' »');
+  if (!noeuds.has('lieu_' + j.lieu)) soucis.push('pas d\'objet lieu_' + j.lieu + ' dans ile.glb');
+  if (occupe[j.lieu]) soucis.push('lieu déjà pris par ' + occupe[j.lieu]); else occupe[j.lieu] = j.dossier;
+  const images = [j.apercu && path.join(ILE, j.apercu), path.join(SITE, j.dossier, 'apercu.jpg'), path.join(SITE, 'jeux', 'apercus', j.dossier + '.jpg')].filter(Boolean);
+  if (j.apercu && !fs.existsSync(images[0])) soucis.push('aperçu annoncé introuvable : ' + j.apercu);
+  if (!images.some((f) => fs.existsSync(f))) soucis.push('aucune image d\'aperçu');
+  if (!sommaire.some((s) => s.dossier === j.dossier)) soucis.push('absent des sommaires jeux/index.html et jeux/noel.html');
+  if (!j.titre || !j.texte) soucis.push('titre ou texte vide');
+  if (j.texte && !/[.!?…]$/.test(j.texte)) soucis.push('le texte ne finit pas par une ponctuation');
+  if (/\.\.\.|  | [,.]|[^ \u00a0\u202f][:;!?]/.test((j.titre + ' ' + j.texte).replace(/[.!?…]$/, ''))) soucis.push('typographie (trois points au lieu de « … », double espace, espace avant une virgule ou manquante avant : ; ! ?)');
+  ok(!soucis.length, `${j.dossier} → ${D.lieux[j.lieu] || j.lieu} (${j.quartier})` + (soucis.length ? ' : ' + soucis.join(' ; ') : ''));
+});
+Object.keys(D.lieux).forEach((l) => { if (!noeuds.has('lieu_' + l)) ok(false, `lieux.${l} n'a pas d'objet lieu_${l} dans ile.glb`); });
+const libres = Object.keys(D.lieux).filter((l) => !occupe[l]);
+console.log('     lieux sans jeu (décor) : ' + (libres.join(', ') || 'aucun'));
+D.quartiers.forEach((q) => ok(D.jeux.some((j) => j.quartier === q.id), `le quartier « ${q.nom} » a au moins un jeu`));
+
+console.log(echecs ? `\n${echecs} ÉCHEC(S)` : '\nTout correspond : ' + D.jeux.length + ' jeux sur l\'île, ' + (sommaire.length - 1) + ' dans les sommaires (hors île).');
+process.exit(echecs ? 1 : 0);

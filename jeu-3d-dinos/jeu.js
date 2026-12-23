@@ -14,6 +14,10 @@ const SOCLE = 0.5;
 const borne = (x, a, b) => Math.max(a, Math.min(b, x));
 const doux = t => { t = borne(t, 0, 1); return t * t * (3 - 2 * t); };
 const attends = ms => new Promise(r => setTimeout(r, ms));
+const VITE = Q.has('vite');             // pour les essais : n'attend pas le temps de lecture
+/** Typographie française : espaces insécables devant ! ? ; : et entre un nombre et son unité. */
+const typo = t => String(t).replace(/ ([!?;])/g, '\u202f$1').replace(/ :/g, '\u00a0:').replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»')
+  .replace(/(\d) (m|mètres?|millions?|bus|ans)(?![a-zà-ÿ])/g, '$1\u00a0$2').replace(/ (➜|✨)/g, '\u00a0$1');
 
 // ------------------------------------------------------------------ sons et voix
 const Son = {
@@ -52,28 +56,74 @@ const Son = {
   toc() { this.note(660, .07, 'sine', .08); }
 };
 let dernierDit = '';
+const parole = { u: null, fin: null };      // la phrase en cours (gardée : sans cela Chrome l'oublie avant la fin)
 function dire(t, garde = true) {
   if (garde) dernierDit = t;
-  if (!Son.actif || !('speechSynthesis' in window)) return;
+  parole.u = parole.fin = null;
+  if (!Son.actif || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t.replace(/[«»]/g, ''));
+    const u = new SpeechSynthesisUtterance(t.replace(/[«»]/g, '').replace(/[\u00a0\u202f]/g, ' '));
     u.lang = 'fr-FR'; u.rate = .95;
     const v = speechSynthesis.getVoices().find(v => /^fr/i.test(v.lang));
     if (v) u.voice = v;
+    parole.u = u; parole.fin = new Promise(r => { u.onend = u.onerror = r; });
     speechSynthesis.speak(u);
-  } catch (e) {}
+  } catch (e) { parole.u = parole.fin = null; }
 }
-const tais = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+const tais = () => { parole.u = parole.fin = null; try { speechSynthesis.cancel(); } catch (e) {} };
+/** Laisse le temps de lire (ou d'écouter jusqu'au bout) la phrase qui vient d'être affichée. */
+async function lecture(t) {
+  if (VITE) return attends(350);
+  const n = t.length, fin = parole.fin;
+  await Promise.race([Promise.all([attends(1200 + n * 28), fin || attends(1300 + n * 62)]), attends(2600 + n * 95)]);
+  if (fin) await attends(450);
+}
 
 // ------------------------------------------------------------------ la scène
-if (!window.MUSEE_GL) throw new Error('pas de WebGL');
 const toile = $('toile');
-const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, powerPreference: 'high-performance' });
-rendu.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-rendu.shadowMap.enabled = true;
-rendu.shadowMap.type = THREE.PCFShadowMap;
-rendu.toneMapping = THREE.ACESFilmicToneMapping; rendu.toneMappingExposure = 1.12;
+function sansGL() {
+  document.body.dataset.ecran = 'sansgl';
+  for (const id of ['charge', 'accueil', 'plan', 'jeu', 'fin']) $(id).hidden = true;
+  $('sansgl').hidden = false;
+}
+let rendu = null;
+try { if (window.MUSEE_GL !== false) rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, powerPreference: 'high-performance' }); } catch (e) { rendu = null; }
+// Le nombre de points dessinés : jamais plus de 1,75 par point d'écran, ni plus de 2,4 millions en tout (sauf écran géant) ;
+// puis la qualité baisse toute seule si l'appareil peine (voir `mesure`).
+const qualite = { niveau: Q.has('q') ? +Q.get('q') || 0 : 0, fixe: Q.has('q'), pr: 1, n: 0, somme: 0, attente: 0, vite: 0, montees: 0, ombres: 1024 };
+const NIVEAUX = [{ k: 1, ombres: 1024 }, { k: .8, ombres: 1024 }, { k: .65, ombres: 512 }, { k: .5, ombres: 512 }, { k: .5, ombres: 0 }];
+function prDeBase() { const d = window.devicePixelRatio || 1; return Math.max(Math.min(d, 1), Math.min(d, 1.75, Math.sqrt(2.4e6 / Math.max(1, innerWidth * innerHeight)))); }
+function regleQualite() {
+  const N = NIVEAUX[qualite.niveau = borne(qualite.niveau, 0, NIVEAUX.length - 1)];
+  qualite.pr = Math.max(Math.min(.6, prDeBase()), prDeBase() * N.k);
+  rendu.setPixelRatio(qualite.pr);
+  if (N.ombres !== qualite.ombres) {
+    qualite.ombres = N.ombres;
+    soleil.castShadow = N.ombres > 0;
+    if (N.ombres) { soleil.shadow.mapSize.set(N.ombres, N.ombres); if (soleil.shadow.map) { soleil.shadow.map.dispose(); soleil.shadow.map = null; } }
+  }
+  qualite.n = qualite.somme = qualite.vite = 0; qualite.attente = performance.now() + 700; sale = 4;
+}
+/** Chaque image dessinée donne sa durée : sous 25 images par seconde, on dessine moins de points, puis des ombres plus simples. */
+function mesure(ms) {
+  if (qualite.fixe) return;
+  const t = performance.now();
+  if (t < qualite.attente) return;                               // juste après un changement de scène, les images ne comptent pas
+  if (ms > 400) { qualite.n = qualite.somme = 0; return; }      // un à-coup (onglet caché, chargement) non plus
+  qualite.somme += ms;
+  if (++qualite.n < 10 || (qualite.somme < 1000 && qualite.n < 60)) return;
+  const moy = qualite.somme / qualite.n; qualite.n = qualite.somme = 0;
+  if (moy > 40 && qualite.niveau < NIVEAUX.length - 1) { qualite.niveau += moy > 90 ? 2 : 1; regleQualite(); taille(); }
+  else if (moy < 19 && qualite.niveau > 0 && qualite.montees < 2) { if (++qualite.vite >= 8) { qualite.montees++; qualite.niveau--; regleQualite(); taille(); } }
+  else qualite.vite = 0;
+}
+let sale = 4;                            // nombre d'images à dessiner même si rien ne bouge
+if (rendu) {
+  rendu.shadowMap.enabled = true;
+  rendu.shadowMap.type = THREE.PCFShadowMap;
+  rendu.toneMapping = THREE.ACESFilmicToneMapping; rendu.toneMappingExposure = 1.12;
+}
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#2b2a3a');
 const cam = new THREE.PerspectiveCamera(38, 1, .2, 700);
@@ -125,6 +175,7 @@ const amb = { m: -1 };
 const C = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 function ambiance(m) {
   if (m === amb.m) return;
+  sale = 4;
   const entre = m > 0 && m < 1, avant = amb.m > 0 && amb.m < 1;
   amb.m = m;
   musee.visible = m < 1; paysage.visible = m > 0; ciel.visible = m > 0;
@@ -154,7 +205,7 @@ function viser(o, direct) {
   Object.assign(vue.b, { az: o.az ?? vue.b.az, el: o.el ?? vue.b.el, dist: o.dist ?? vue.b.dist });
   if (o.cible) vue.b.cible.copy(o.cible);
   if (direct || calme) { vue.az = vue.b.az; vue.el = vue.b.el; vue.dist = vue.b.dist; vue.cible.copy(vue.b.cible); }
-  placeCam();
+  placeCam(); sale = 4;
 }
 function placeCam() {
   const ce = Math.cos(vue.el);
@@ -166,9 +217,12 @@ function distPour(larg, haut, mx = 1.3, my = 1.6) {
   return Math.max(haut * my / 2 / t, larg * mx / 2 / (t * cam.aspect));
 }
 function taille() {
-  const w = window.innerWidth, h = window.innerHeight;
-  rendu.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+  const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+  const pr = Math.max(Math.min(.6, prDeBase()), prDeBase() * NIVEAUX[qualite.niveau].k);
+  if (Math.abs(pr - qualite.pr) > .01) { qualite.pr = pr; rendu.setPixelRatio(pr); }
+  rendu.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); sale = 4;
 }
+let recadre = null;                      // l'étape en cours sait se recadrer quand l'écran change de taille ou tourne
 function ecran(p) { const v = p.clone().project(cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, devant: v.z < 1 }; }
 const rayon = new THREE.Raycaster();
 function rai(x, y) { rayon.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), cam); return rayon.ray; }
@@ -196,6 +250,7 @@ function fabriqueEtincelles() {
 }
 function etincelles(n, centre, etendue, grosseur = .5, monte = 1, couleur = [1, .85, .45]) {
   if (calme) n = Math.ceil(n / 4);
+  etinc.vivantes = true;
   points.material.size = grosseur;
   for (let k = 0; k < n; k++) {
     const i = etinc.i = (etinc.i + 1) % NB_ET;
@@ -208,15 +263,22 @@ function etincelles(n, centre, etendue, grosseur = .5, monte = 1, couleur = [1, 
 
 // ------------------------------------------------------------------ chargement
 const chargeur = new THREE.GLTFLoader();
-const charge = nom => new Promise((ok, non) => chargeur.load('modeles/' + nom + '.glb', ok, undefined, non));
-
-async function demarre() {
-  taille(); fabriqueCiel(); fabriqueEtincelles();
-  const noms = ['decor', ...Object.keys(ANIMAUX)];
-  let faits = 0;
-  const gl = await Promise.all(noms.map(n => charge(n).then(g => { $('jauge').style.width = (++faits / noms.length * 100) + '%'; return g; })));
-  // le décor
-  const d = gl[0].scene;
+const charge1 = nom => new Promise((ok, non) => chargeur.load('modeles/' + nom + '.glb', ok, undefined, non));
+const charge = nom => charge1(nom).catch(() => attends(1500).then(() => charge1(nom)));     // un second essai si le réseau a hoqueté
+/** Les modèles sont rangés en nombres courts (outils/alleger.py) : on remet les positions en mètres. */
+function deplie(racine) {
+  racine.traverse(o => {
+    const g = o.geometry, q = g && g.userData.q;
+    if (!q || g.userData.deplie) return;
+    const p = g.attributes.position, f = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) { f[i * 3] = q[0] + p.getX(i) * q[3]; f[i * 3 + 1] = q[1] + p.getY(i) * q[4]; f[i * 3 + 2] = q[2] + p.getZ(i) * q[5]; }
+    g.setAttribute('position', new THREE.BufferAttribute(f, 3)); g.userData.deplie = true;
+    g.computeBoundingBox(); g.computeBoundingSphere();
+  });
+  return racine;
+}
+function installeDecor(g) {
+  const d = deplie(g.scene);
   const prends = n => d.getObjectByName(n);
   const m = prends('musee'), v = prends('musee_vitres'); socle = prends('socle');
   const ry = prends('musee_rayons'); ry.material = mat.rayons; ry.renderOrder = 3;
@@ -224,29 +286,49 @@ async function demarre() {
   musee.add(m, v, ry); monde.add(socle);
   const p = prends('paysage'); p.material = mat.paysage; p.receiveShadow = true; paysage.add(p);
   for (const n of ['enfant', 'bus', 'maison']) { const o = prends(n); o.material = mat.objet; o.castShadow = true; objets[n] = o; reserve.add(o); }
-  // les animaux
-  noms.slice(1).forEach((id, i) => {
-    const g = gl[i + 1], a = A[id] = { id, os: {}, racine: new THREE.Group() };
-    const animal = g.scene.getObjectByName('animal');
-    a.racine.add(animal); reserve.add(a.racine);
-    animal.traverse(o => { if (o.isMesh) { o.material = (id === 'pteranodon' ? mat.aile : mat.peau).clone(); o.frustumCulled = false; o.castShadow = true; a.chair = o; } });
-    const b = new THREE.Box3().setFromObject(a.chair);
-    a.boite = b; a.L = b.max.x - b.min.x; a.H = b.max.y - Math.min(0, b.min.y); a.W = b.max.z - b.min.z; a.cx = (b.max.x + b.min.x) / 2; a.ymin = b.min.y;
-    a.mix = new THREE.AnimationMixer(animal);
-    a.act = {}; for (const c of g.animations) a.act[c.name] = a.mix.clipAction(c);
-    for (const o of [...g.scene.children]) if (o.name.startsWith('os_')) {
-      o.material = mat.os; o.castShadow = true; o.userData.maison = o.position.clone();
-      a.os[o.name.slice(3)] = o; reserve.add(o);
-    }
-  });
-  for (const id in A) A[id].vignette = vignette(id);
-  window.addEventListener('resize', () => { taille(); placeCam(); });
+}
+function installeAnimal(id, g) {
+  deplie(g.scene);
+  const a = { id, os: {}, racine: new THREE.Group() };
+  const animal = g.scene.getObjectByName('animal');
+  a.racine.add(animal); reserve.add(a.racine);
+  animal.traverse(o => { if (o.isMesh) { o.material = (id === 'pteranodon' ? mat.aile : mat.peau).clone(); o.frustumCulled = false; o.castShadow = true; a.chair = o; } });
+  const b = new THREE.Box3().setFromObject(a.chair);
+  a.boite = b; a.L = b.max.x - b.min.x; a.H = b.max.y - Math.min(0, b.min.y); a.W = b.max.z - b.min.z; a.cx = (b.max.x + b.min.x) / 2; a.ymin = b.min.y;
+  a.mix = new THREE.AnimationMixer(animal);
+  a.act = {}; for (const c of g.animations) a.act[c.name] = a.mix.clipAction(c);
+  for (const o of [...g.scene.children]) if (o.name.startsWith('os_')) {
+    o.material = mat.os; o.castShadow = true; o.userData.maison = o.position.clone();
+    a.os[o.name.slice(3)] = o; reserve.add(o);
+  }
+  A[id] = a;
+  a.vignette = vignette(id);
+}
+
+// Le décor et le tyrannosaure de l'entrée d'abord ; les autres animaux arrivent pendant que l'enfant choisit son âge.
+let tous = null, tousPrets = false;
+async function demarre() {
+  regleQualite(); taille(); fabriqueCiel(); fabriqueEtincelles();
+  let faits = 0;
+  const avance = sur => g => { $('jauge').style.width = (++faits / sur * 100) + '%'; return g; };
+  const [dec, rex] = await Promise.all([charge('decor').then(avance(2)), charge('trex').then(avance(2))]);
+  installeDecor(dec); installeAnimal('trex', rex);
+  const autres = Object.keys(ANIMAUX).filter(id => id !== 'trex');
+  faits = 0; $('jauge').style.width = '0%';
+  tous = Promise.all(autres.map(id => charge(id).then(avance(autres.length)).then(g => installeAnimal(id, g)))).then(() => { tousPrets = true; });
+  tous.catch(() => {});
+  window.addEventListener('resize', () => { taille(); if (recadre) recadre(); placeCam(); });
   document.addEventListener('visibilitychange', () => { document.hidden ? pause() : reprise(); });
+  // l'affichage 3D peut se perdre (tablette qui manque de mémoire) : s'il ne revient pas tout seul, on propose de recharger
+  let tPerte = 0;
+  toile.addEventListener('webglcontextlost', e => { e.preventDefault(); clearTimeout(tPerte); tPerte = setTimeout(() => { $('panne').hidden = false; }, 2500); });
+  toile.addEventListener('webglcontextrestored', () => { clearTimeout(tPerte); $('panne').hidden = true; sale = 8; });
+  $('recharge').onclick = $('recharge2').onclick = () => location.reload();
   branche();
+  window.__jeu = { etat, A, vue, THREE, cam, scene, rendu, qualite, anims: () => anims.length, get ips() { return ips; }, get dessinees() { return nDessin; }, get dessins() { return rendu.info.render; }, get pret() { return tousPrets; } };
   const age = +Q.get('age'), mi = +Q.get('m');
-  if ((age === 4 || age === 7) && mi) { etat.age = age; joue(mi - 1); } else accueil();
+  if ((age === 4 || age === 7) && MISSIONS[age][mi - 1]) { etat.age = age; joue(mi - 1); } else accueil();
   reprise();
-  window.__jeu = { etat, A, vue, THREE, cam, scene, get ips() { return ips; }, get dessins() { return rendu.info.render; } };
 }
 
 /** Une petite image de l'animal, prise avec la même 3D (pour la frise et les boutons). */
@@ -261,48 +343,61 @@ function vignette(id) {
   const c = new THREE.OrthographicCamera(-lx, lx, ly, -ly, -100, 200);
   const centre = new V3(a.cx, vol ? .15 : Math.max(a.H * .5, ly * .8 - (ly - a.H) * .3), 0);
   c.position.copy(centre).add(vol ? new V3(.5, .9, .8) : new V3(.35, .12, 1)); c.lookAt(centre);
-  const pr = rendu.getPixelRatio();
   rendu.setPixelRatio(1); rendu.setSize(w, h, false); rendu.shadowMap.enabled = false;
   rendu.render(s, c);
   const url = toile.toDataURL('image/jpeg', .85);
-  rendu.shadowMap.enabled = true; rendu.setPixelRatio(pr); taille();
+  rendu.shadowMap.enabled = true; rendu.setPixelRatio(qualite.pr); taille();
   reserve.add(a.racine);
+  if (tourne) { placeCam(); rendu.render(scene, cam); }       // la toile ne doit pas rester sur la vignette, même une image
   return url;
 }
 
 // ------------------------------------------------------------------ la boucle
-let tourne = false, dernier = 0, ips = 0, nImg = 0, tIps = 0;
-const maj = new Set();                  // ce que l'étape en cours met à jour à chaque image
+let tourne = false, dernier = 0, ips = 0, nImg = 0, tIps = 0, nDessin = 0, tDessin = -1e9, suivi = false;
+const maj = new Set();                  // ce que l'étape en cours met à jour à chaque image (rend `false` si rien n'a bougé)
+/** Une image. On ne redessine que si quelque chose a bougé (ou deux fois par seconde, par prudence) : la tablette se repose. */
 function image(t) {
-  const dt = Math.min(.05, (t - dernier) / 1000 || 0); dernier = t;
+  const brut = t - dernier, dt = Math.min(.05, brut / 1000 || 0); dernier = t;
   nImg++; if (t - tIps > 1000) { ips = Math.round(nImg * 1000 / (t - tIps)); nImg = 0; tIps = t; }
+  let bouge = sale > 0 || pointeur.tient || anims.length > 0;
   for (const a of anims) {
     if (a.jeton !== etat.jeton) { a.mort = true; continue; }
     a.t += dt; const k = Math.min(1, a.t / a.d);
     a.f(a.courbe(k), k); if (k >= 1) { a.mort = true; a.fin(); }
   }
-  anims = anims.filter(a => !a.mort);
-  for (const f of maj) f(dt, t / 1000);
-  for (const id in A) if (A[id].racine.parent !== reserve) A[id].mix.update(dt);
+  if (anims.length) anims = anims.filter(a => !a.mort);
+  for (const f of maj) if (f(dt, t / 1000) !== false) bouge = true;
+  for (const id in A) if (A[id].racine.parent !== reserve) { A[id].mix.update(dt); bouge = true; }
   // caméra
   if (vue.suit) vue.b.cible.copy(vue.suit());
   if (vue.auto && !calme && !pointeur.tient) vue.b.az += vue.auto * dt;
-  const k = 1 - Math.exp(-dt * 3.4);
-  vue.az += (vue.b.az - vue.az) * k; vue.el += (vue.b.el - vue.el) * k; vue.dist += (vue.b.dist - vue.dist) * k; vue.cible.lerp(vue.b.cible, k);
+  const ecart = Math.abs(vue.b.az - vue.az) + Math.abs(vue.b.el - vue.el) + (Math.abs(vue.b.dist - vue.dist) + vue.cible.distanceTo(vue.b.cible)) / Math.max(1, vue.dist);
+  if (ecart > 2e-4) {
+    const k = 1 - Math.exp(-dt * 3.4);
+    vue.az += (vue.b.az - vue.az) * k; vue.el += (vue.b.el - vue.el) * k; vue.dist += (vue.b.dist - vue.dist) * k; vue.cible.lerp(vue.b.cible, k);
+    bouge = true;
+  }
+  // étincelles
+  if (etinc.vivantes) {
+    let reste = false;
+    for (let i = 0; i < NB_ET; i++) if (etinc.vie[i] > 0) {
+      etinc.vie[i] -= dt;
+      for (let j = 0; j < 3; j++) etinc.pos[i * 3 + j] += etinc.vit[i * 3 + j] * dt;
+      if (etinc.vie[i] <= 0) etinc.pos[i * 3 + 1] = -999;
+      else { reste = true; if (etinc.vie[i] < .4) for (let j = 0; j < 3; j++) etinc.col[i * 3 + j] *= .92; }
+    }
+    etinc.vivantes = reste; bouge = true;
+    points.geometry.attributes.position.needsUpdate = true; points.geometry.attributes.color.needsUpdate = true;
+  }
+  if (!bouge && t - tDessin < 500) { suivi = false; return; }
   placeCam();
   if (ciel.visible) ciel.position.copy(cam.position);
-  // étincelles
-  for (let i = 0; i < NB_ET; i++) if (etinc.vie[i] > 0) {
-    etinc.vie[i] -= dt;
-    for (let j = 0; j < 3; j++) etinc.pos[i * 3 + j] += etinc.vit[i * 3 + j] * dt;
-    if (etinc.vie[i] <= 0) etinc.pos[i * 3 + 1] = -999;
-    else if (etinc.vie[i] < .4) for (let j = 0; j < 3; j++) etinc.col[i * 3 + j] *= .92;
-  }
-  points.geometry.attributes.position.needsUpdate = true; points.geometry.attributes.color.needsUpdate = true;
   rendu.render(scene, cam);
+  if (suivi) mesure(brut);
+  suivi = true; tDessin = t; nDessin++; if (sale > 0) sale--;
 }
-function pause() { tourne = false; rendu.setAnimationLoop(null); tais(); if (Son.ctx) Son.ctx.suspend(); }
-function reprise() { if (tourne || document.hidden) return; tourne = true; dernier = performance.now(); rendu.setAnimationLoop(image); }
+function pause() { tourne = false; suivi = false; pointeur.tient = false; rendu.setAnimationLoop(null); tais(); if (Son.ctx) Son.ctx.suspend(); }
+function reprise() { if (tourne || document.hidden) return; tourne = true; dernier = performance.now(); sale = 4; rendu.setAnimationLoop(image); }
 
 // ------------------------------------------------------------------ le doigt, la souris
 const pointeur = { tient: false, x: 0, y: 0, x0: 0, y0: 0, bouge: 0, id: null };
@@ -343,45 +438,66 @@ function branche() {
 
 // ------------------------------------------------------------------ l'interface
 const etat = { age: 0, mission: -1, jeton: 0 };
-function sauve() { try { return JSON.parse(localStorage.getItem('musee-dinos') || '{}'); } catch (e) { return {}; } }
-function faites(age) { const s = sauve(); return Array.isArray(s[age]) ? s[age] : []; }
-function note(age, i) { try { const s = sauve(), f = faites(age); if (!f.includes(i)) f.push(i); s[age] = f; localStorage.setItem('musee-dinos', JSON.stringify(s)); } catch (e) {} }
+// La progression : { "4": [missions réussies], "7": [...] } sous la clé « musee-dinos ». Si le navigateur refuse de
+// garder quoi que ce soit (navigation privée stricte), on la garde en mémoire, le temps de la visite.
+let memoire = null;
+function sauve() {
+  if (memoire) return memoire;
+  let brut = null;
+  try { brut = localStorage.getItem('musee-dinos'); } catch (e) { return memoire = {}; }
+  try { const s = JSON.parse(brut || '{}'); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; } catch (e) { return {}; }
+}
+function faites(age) { const s = sauve(); return Array.isArray(s[age]) ? s[age].filter(i => Number.isInteger(i) && i >= 0 && i < MISSIONS[age].length) : []; }
+function note(age, i) {
+  const s = sauve(), f = faites(age); if (!f.includes(i)) f.push(i); s[age] = f;
+  try { localStorage.setItem('musee-dinos', JSON.stringify(s)); } catch (e) { memoire = s; }
+}
 
 function montre(ecranNom) {
   document.body.dataset.ecran = ecranNom; delete document.body.dataset.etape;
   for (const id of ['charge', 'accueil', 'plan', 'jeu', 'fin']) $(id).hidden = id !== ecranNom;
   $('versPlan').hidden = !(ecranNom === 'jeu' || ecranNom === 'fin'); $('num').hidden = ecranNom !== 'jeu'; $('redire').hidden = ecranNom !== 'jeu';
 }
-function consigne(txt, images, parle = true) {
-  $('texte').textContent = txt;
+function consigne(txt, images, parle = true, dit = '') {
+  $('texte').textContent = typo(txt);
   $('images').innerHTML = '';
   (images || []).forEach((im, i) => {
     if (i) { const f = document.createElement('span'); f.className = 'fleche'; f.textContent = '➜'; $('images').append(f); }
     if (im.startsWith('data:')) { const g = new Image(); g.src = im; g.alt = ''; $('images').append(g); } else $('images').append(im);
   });
   $('consigne').hidden = !txt;
-  if (parle && txt) dire(txt);
+  if (parle && txt) { dire(dit || txt); dernierDit = dit || txt; }
 }
 let tAide = 0;
 function aide(txt, parle = true) {
   clearTimeout(tAide);
-  $('aide').hidden = !txt; $('aide').textContent = txt || '';
+  $('aide').hidden = !txt; $('aide').textContent = typo(txt || '');
   if (txt && parle) dire(txt, false);
   if (txt) tAide = setTimeout(() => { $('aide').hidden = true; }, 7000);
 }
-function bouton(txt) {
-  const b = $('suite'); b.textContent = txt; b.hidden = false;
-  const jeton = etat.jeton;
+/** Le gros bouton jaune. Si l'enfant ne le touche pas, il se met à battre, et à 4 ans la voix dit quoi faire. */
+function bouton(txt, dit) {
+  const b = $('suite'), jeton = etat.jeton;
+  b.textContent = typo(txt); b.hidden = false; b.classList.remove('appelle');
+  Promise.race([parole.fin || attends(0), attends(16000)]).then(() => attends(VITE ? 1e7 : 7000)).then(() => {
+    if (jeton !== etat.jeton || b.hidden) return;
+    b.classList.add('appelle');
+    if (etat.age === 4) dire(dit || 'Touche le gros bouton jaune pour continuer.', false);
+  });
   return new Promise(ok => { b.onclick = () => { if (jeton !== etat.jeton) return; Son.toc(); b.hidden = true; ok(); }; });
 }
+/** Un fondu au blanc ; `f` change la scène au milieu, sauf si l'enfant est parti ailleurs entre-temps. */
 async function fondu(f) {
-  const v = $('voile'); v.classList.add('vu'); await attends(calme ? 60 : 300);
-  f(); await attends(60); v.classList.remove('vu');
+  const c = etat.course, v = $('voile'); v.classList.add('vu'); await attends(calme ? 60 : 300);
+  if (c === etat.course) f();
+  await attends(60); v.classList.remove('vu');
 }
 
 /** Remet la scène à zéro entre deux étapes. */
 function nettoie() {
-  etat.jeton++;
+  etat.jeton++; etat.etape = '';
+  recadre = null; sale = 4; etinc.vivantes = true; qualite.n = qualite.somme = 0; qualite.attente = performance.now() + 700;
+  if (window.__jeu) window.__jeu.pieces = window.__jeu.cibles = window.__jeu.fouille = null;
   maj.clear(); geste.bas = geste.bouge = geste.haut = geste.touche = null; pointeur.pris = false;
   for (const id in A) {
     const a = A[id];
@@ -399,7 +515,7 @@ function nettoie() {
   socle.visible = false; socle.position.set(0, 0, 0); musee.scale.setScalar(1);
   vue.libre = false; vue.auto = 0; vue.suit = null;
   etinc.vie.fill(0); etinc.pos.fill(-999);
-  aide(''); $('choix').hidden = true; $('frise').hidden = true; $('fiche').hidden = true; $('suite').hidden = true; $('consigne').hidden = true;
+  aide(''); $('choix').hidden = true; $('frise').hidden = true; $('fiche').hidden = true; $('suite').hidden = true; $('suite').classList.remove('appelle'); $('consigne').hidden = true;
   delete document.body.dataset.etape;
   const pin = $('pinceau'); if (pin) pin.remove();
 }
@@ -422,26 +538,26 @@ function accueil() {
   nettoie(); tais(); montre('accueil'); ambiance(0);
   decorAccueil();
 }
-function decorAccueil() {
+function decorAccueil(tourne = true) {
   const a = A.trex, st = new THREE.Group();
   for (const n in a.os) st.add(a.os[n]);
   st.position.set(-a.cx, SOCLE, 0); scn.add(st);
   poseSocle(a.L / 2 + 1, a.W / 2 + 1.2);
   eclaire(new V3(0, 2, 0), 9);
-  const large = innerWidth > innerHeight;
-  viser({ az: .7, el: .1, dist: distPour(a.L * .9, a.H, 1.25, large ? 1.9 : 2.6), cible: new V3(0, SOCLE + a.H * .52, 0) }, true);
-  vue.auto = .1; vue.libre = true; vue.dmin = 8; vue.dmax = 28;
+  const cadre = d => { const large = innerWidth > innerHeight; viser({ az: d ? .7 : vue.b.az, el: .1, dist: distPour(a.L * .9, a.H, 1.25, large ? 1.9 : 2.6), cible: new V3(0, SOCLE + a.H * .52, 0) }, true); };
+  cadre(true); recadre = () => cadre(false);
+  vue.auto = tourne ? .1 : 0; vue.libre = true; vue.dmin = 8; vue.dmax = 28;
 }
 function plan() {
   etat.course = (etat.course || 0) + 1;
-  nettoie(); tais(); montre('plan'); ambiance(0); decorAccueil();
+  nettoie(); tais(); montre('plan'); ambiance(0); decorAccueil(false);      // derrière le plan, le squelette ne tourne pas : rien à redessiner
   const age = etat.age, f = faites(age), M = MISSIONS[age];
   const suivante = M.findIndex((_, i) => !f.includes(i));
   $('salles').innerHTML = '';
   SALLES[age].forEach((s, k) => {
     const d = document.createElement('div'); d.className = 'salle';
     const finie = [0, 1, 2, 3].every(j => f.includes(k * 4 + j)); if (finie) d.classList.add('finie');
-    d.innerHTML = `<h3>${s.nom}</h3><p>${s.quoi}</p><div class="missions"></div>`;
+    d.innerHTML = `<h3>${s.nom}</h3><p>${typo(s.quoi)}</p><div class="missions"></div>`;
     for (let j = 0; j < 4; j++) {
       const i = k * 4 + j, b = document.createElement('button');
       b.type = 'button'; b.className = 'mission' + (f.includes(i) ? ' faite' : '') + (i === suivante ? ' suivante' : '');
@@ -458,15 +574,22 @@ function plan() {
 
 const ETAPES = {};
 async function joue(i) {
-  const age = etat.age, mis = MISSIONS[age][i];
+  const age = etat.age, mis = MISSIONS[age] && MISSIONS[age][i];
+  if (!mis) return;
   etat.mission = i;
-  nettoie();
+  nettoie(); tais();
   const course = etat.course = (etat.course || 0) + 1;
+  if (!tousPrets) {            // les derniers squelettes ne sont pas encore arrivés : on patiente devant la jauge
+    montre('charge'); $('chargeTxt').textContent = 'Les squelettes arrivent…';
+    try { await tous; } catch (e) { return panne(); }
+    if (course !== etat.course) return;
+  }
   montre('jeu');
   $('num').textContent = 'Mission ' + (i + 1) + ' / ' + MISSIONS[age].length;
   for (const e of mis.etapes) {
     await fondu(() => { nettoie(); montre('jeu'); });
     if (course !== etat.course) return;
+    etat.etape = e.t;
     await ETAPES[e.t](e);
     if (course !== etat.course) return;
   }
@@ -485,7 +608,7 @@ function finSalle(k) {
   $('finSur').textContent = 'Salle terminée !';
   $('finTitre').textContent = SALLES[age][k].nom;
   const cadeau = adresse ? ' Tu gagnes un paquet de Cartes des sciences !' : '';
-  $('finTxt').textContent = (tout ? 'Bravo ! Tu as visité tout le musée des dinosaures.' : 'Bravo ! Tous les squelettes de cette salle sont debout.') + cadeau;
+  $('finTxt').textContent = typo((tout ? 'Bravo ! Tu as visité tout le musée des dinosaures.' : 'Bravo ! Tu as fini toutes les missions de cette salle.') + cadeau);
   $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
   $('finSuite').textContent = tout && k === 1 ? 'Revoir le plan' : 'Continuer la visite';
   $('finSuite').onclick = () => { Son.toc(); plan(); };
@@ -504,22 +627,28 @@ ETAPES.monte = async function (e) {
   ambiance(0);
   const leve = d.vol ? 1.7 : 0, haut = a.H + leve;
   const st = new THREE.Group(); st.position.set(-a.cx, SOCLE + leve - (d.vol ? 0 : 0), 0); scn.add(st);
-  poseSocle(a.L / 2 + 1, a.W / 2 + 1.1);
+  if (d.vol) poseSocle(1.5, 1.5); else poseSocle(a.L / 2 + 1, a.W / 2 + 1.1);      // l'animal volant tient sur une tige, au-dessus d'un petit socle rond
   if (d.vol) {
     const tige = new THREE.Mesh(new THREE.CylinderGeometry(.04, .07, leve, 8), new THREE.MeshStandardMaterial({ color: 0x8a8f9a, metalness: .6, roughness: .4 }));
     tige.position.set(st.position.x, SOCLE + leve / 2 - .1, 0); tige.castShadow = true; scn.add(tige);
   }
   eclaire(new V3(0, haut / 2, 0), Math.max(a.L, 6) * .62);
-  const large = innerWidth >= innerHeight;
-  const az = a.L > 20 ? .3 : large ? .42 : .3, el = .2;
-  const etend = a.L * Math.cos(az) + a.W * Math.sin(az);
-  const dist = distPour(etend, haut + SOCLE, 1.16, large ? 2.5 : 3.1);
-  agrandisMusee(dist);
-  const visH = 2 * dist * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
-  viser({ az, el, dist, cible: new V3(0, SOCLE + haut * .5 - visH * .2, 0) }, true);
-  const camDir = cam.getWorldDirection(new V3());
+  // le ptéranodon se regarde de face et d'un peu haut : ses ailes s'ouvrent alors sur toute la largeur de l'écran
+  const tv = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2), el = d.vol ? .36 : .2, camDir = new V3();
+  let large, az, etend, marge;
+  const cadreVue = () => {
+    large = innerWidth >= innerHeight; marge = large ? .06 : .04;
+    az = d.vol ? 1.0 : a.L > 20 ? .3 : large ? .42 : .3;
+    etend = a.L * Math.cos(az) + a.W * Math.sin(az);
+    const dist = distPour(etend, haut + SOCLE, 1.16, large ? 2.5 : 3.1);
+    agrandisMusee(dist);
+    viser({ az, el, dist, cible: new V3(0, SOCLE + haut * .5 - 2 * dist * tv * .2, 0) }, true);
+    cam.getWorldDirection(camDir);
+  };
+  cadreVue();
 
-  // les pièces, leurs fantômes sur le socle, et le plateau devant
+  // les pièces, leurs fantômes sur le socle, et le plateau devant (les os fins du ptéranodon ont un fantôme plus marqué)
+  const opFan = (age === 4 ? .26 : .16) * (d.vol ? 1.9 : 1);
   const G = groupes(id, age).map(g => {
     const membres = g.membres.map(n => a.os[n]).filter(Boolean);
     const b = boiteDe(membres), c = b.getCenter(new V3()), t = b.getSize(new V3());
@@ -529,30 +658,38 @@ ETAPES.monte = async function (e) {
       const f = new THREE.Mesh(o.geometry, mat.fantome.clone()); f.position.copy(o.position); fan.add(f);
     }
     grp.position.copy(c); fan.position.copy(c); st.add(fan, grp);
-    fan.traverse(o => { if (o.isMesh) o.material.opacity = age === 4 ? .26 : .16; });
+    fan.traverse(o => { if (o.isMesh) o.material.opacity = opFan; });
     return { nom: g.nom, grp, fan, maison: c, t, place: false, err: 0 };
   });
-  const n = G.length, marge = large ? .06 : .04;
+  const n = G.length;
   const ordre = G.map((_, i) => i).sort(() => Math.random() - .5);
-  const tv = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
-  ordre.forEach((gi, i) => {
-    const g = G[gi];
-    const rangs = n <= 5 ? 1 : 2, parRang = Math.ceil(n / rangs), col = i % parRang, rg = Math.floor(i / parRang);
-    const sx = marge + (col + .5 + (rg ? .0 : 0)) / parRang * (1 - 2 * marge), sy = rangs === 1 ? (large ? .84 : .8) : .74 + rg * .16;
-    const r = rai(sx * innerWidth, sy * innerHeight), p = new V3();
-    r.intersectPlane(new THREE.Plane(new V3(0, 1, 0), -.02), p);
-    const dp = p.distanceTo(cam.position), visW = 2 * dp * tv * cam.aspect;
-    const ext = g.t.x * Math.cos(az) + g.t.z * Math.sin(az);
-    g.s0 = Math.min(2.2, visW * (1 - 2 * marge) / parRang * .84 / ext, 2 * dp * tv * (rangs === 2 ? .13 : large ? .2 : .1) / g.t.y);
-    g.depart = p.clone().add(new V3(0, g.t.y * g.s0 / 2 + .03, 0)).sub(st.position);
-    g.grp.position.copy(g.depart); g.grp.scale.setScalar(g.s0);
-  });
+  let tenu = null;
+  /** Range sur le plateau, en bas de l'écran, les pièces qui ne sont pas encore posées (aussi quand l'écran tourne). */
+  const plateau = () => {
+    ordre.forEach((gi, i) => {
+      const g = G[gi];
+      const rangs = n <= 5 ? 1 : 2, parRang = Math.ceil(n / rangs), col = i % parRang, rg = Math.floor(i / parRang);
+      const sx = marge + (col + .5) / parRang * (1 - 2 * marge), sy = rangs === 1 ? (large ? .84 : .8) : .74 + rg * .16;
+      const r = rai(sx * innerWidth, sy * innerHeight), p = new V3();
+      if (!r.intersectPlane(new THREE.Plane(new V3(0, 1, 0), -.02), p)) return;
+      const dp = p.distanceTo(cam.position), visW = 2 * dp * tv * cam.aspect;
+      const ext = g.t.x * Math.cos(az) + g.t.z * Math.sin(az);
+      g.s0 = Math.min(2.2, visW * (1 - 2 * marge) / parRang * .84 / ext, 2 * dp * tv * (rangs === 2 ? .13 : large ? .2 : .1) / g.t.y);
+      g.depart = p.clone().add(new V3(0, g.t.y * g.s0 / 2 + .03, 0)).sub(st.position);
+      if (!g.place && !(tenu && tenu.g === g)) { g.grp.position.copy(g.depart); g.grp.scale.setScalar(g.s0); }
+    });
+    // la lumière couvre aussi le plateau : chaque pièce y pose une vraie ombre
+    const loin = Math.max(...G.map(g => g.depart ? Math.hypot(g.depart.x + st.position.x, g.depart.z) + g.t.x * g.s0 * .5 : 0));
+    eclaire(new V3(0, haut / 2, 0), Math.max(Math.max(a.L, 6) * .62, loin / 1.25 + .4));
+  };
+  plateau();
+  recadre = () => { cadreVue(); plateau(); };
 
   const vig = a.vignette;
   consigne(age === 4 ? 'Remets les os du squelette à leur place.' : 'Remonte le squelette ' + d.le.replace(/^le /, 'du ') + ' : chaque os à sa place.', ['🦴', vig]);
   const tol = () => Math.min(innerWidth, innerHeight) * (age === 4 ? .17 : .1);
   const mondeDe = p => p.clone().add(st.position);
-  let tenu = null, dernierGeste = performance.now(), fini;
+  let dernierGeste = performance.now(), fini;
   const termine = new Promise(r => fini = r);
   const pulse = new Set();
   const aimante = g => {
@@ -595,7 +732,7 @@ ETAPES.monte = async function (e) {
     if (g.err >= (age === 4 ? 1 : 2)) {
       pulse.add(g);
       aide('Pose ' + g.nom + ' sur la forme qui brille.');
-    } else aide('Presque ! Essaie encore : cherche où va ' + g.nom + '.');
+    } else aide('Presque ! Essaie encore : cherche où placer ' + g.nom + '.');
   };
   const planHome = new THREE.Plane();
   maj.add((dt, t) => {
@@ -612,15 +749,16 @@ ETAPES.monte = async function (e) {
       if (age === 4 && tenu.tau > .5 && pres(g, pointeur.x, pointeur.y)) aimante(g);
     }
     for (const g of G) if (!g.place) {
-      const fort = pulse.has(g), op = fort ? .35 + .3 * Math.sin(t * 6) : (age === 4 ? .26 : .16);
+      const fort = pulse.has(g), op = fort ? .35 + .3 * Math.sin(t * 6) : opFan;
       g.fan.traverse(o => { if (o.isMesh) { o.material.opacity = op; o.material.color.set(fort ? 0xffe28a : 0xcfe9ff); } });
     }
     // personne ne bouge ? une pièce sautille pour montrer quoi faire
     if (!tenu && performance.now() - dernierGeste > 9000) {
       dernierGeste = performance.now();
       const g = G.find(x => !x.place);
-      if (g) { pulse.add(g); const y0 = g.depart.y; anime(.7, k => { if (!g.place && tenu?.g !== g) g.grp.position.y = y0 + Math.sin(k * Math.PI * 2) ** 2 * g.t.y * g.s0 * .25; }); aide('Attrape un os avec ton doigt, et glisse-le sur le squelette.'); }
+      if (g) { pulse.add(g); anime(.7, k => { if (!g.place && tenu?.g !== g) g.grp.position.y = g.depart.y + Math.sin(k * Math.PI * 2) ** 2 * g.t.y * g.s0 * .25; }); aide('Attrape un os avec ton doigt, et glisse-le sur le squelette.'); }
     }
+    return !!tenu || pulse.size > 0;
   });
   window.__jeu.pieces = () => G.filter(g => !g.place).map(g => ({ nom: g.nom, de: ecran(mondeDe(g.grp.position)), vers: ecran(mondeDe(g.maison)) }));
 
@@ -630,9 +768,11 @@ ETAPES.monte = async function (e) {
   Son.bravo();
   etincelles(60, new V3(0, SOCLE + haut / 2, 0), new V3(a.L * .8, haut, a.W), Math.max(.3, a.L * .04));
   vue.libre = true; vue.auto = .22; vue.dmin = a.L * .4; vue.dmax = a.L * 3 + 12;
-  viser({ dist: distPour(etend, haut + SOCLE, 1.2, d.vol ? 1.5 : 1.9), cible: new V3(0, SOCLE + (d.vol ? leve : haut * .45), 0), el: .16 });
-  consigne('Bravo ! Le squelette est debout. Fais-le tourner avec ton doigt.', ['👆', '🔄']);
-  await bouton('Réveille-le ! ✨');
+  recadre = () => { viser({ dist: distPour(etend, haut + SOCLE, 1.2, d.vol ? 1.5 : 1.9), cible: new V3(0, SOCLE + (d.vol ? leve : haut * .45), 0), el: .16 }); };
+  recadre();
+  consigne('Bravo ! Le squelette est debout. Fais-le tourner avec ton doigt.', ['👆', '🔄'], true,
+    age === 4 ? 'Bravo ! Le squelette est debout. Fais-le tourner avec ton doigt. Puis touche le gros bouton jaune pour le réveiller.' : '');
+  await bouton('Réveille-le ! ✨', 'Touche le gros bouton jaune pour réveiller le squelette.');
   if (jeton !== etat.jeton) return;
   await vie(id, st);
 };
@@ -683,14 +823,14 @@ async function vie(id, st) {
   vue.suit = () => { pivot.updateMatrixWorld(); pm.set(0, y1 + (d.vol ? .2 : a.H * .5), R).applyMatrix4(pivot.matrixWorld); return pm.clone(); };
   eclaire(new V3(0, 0, -R), R + a.L * .6);
   vue.libre = true; vue.auto = .1; vue.dmin = a.L * .5; vue.dmax = a.L * 3 + 14;
-  const large = innerWidth >= innerHeight;
-  viser({ az: vue.b.az, el: d.vol ? .12 : .14, dist: distPour(a.L * (d.vol ? 1.6 : 1), a.H, large ? 1.75 : 1.4, large ? 2.5 : 4) });
+  recadre = () => { const large = innerWidth >= innerHeight; viser({ az: vue.b.az, el: d.vol ? .34 : .14, dist: distPour(a.L * (d.vol ? 1.6 : 1), a.H, large ? 1.75 : 1.4, large ? 2.5 : 4) }); };
+  recadre();
   if (!d.vol) Son.appel();
   geste.touche = () => { Son.appel(); };
   // la fiche
   $('ficheNom').textContent = d.nom;
   $('ficheFaits').innerHTML = '';
-  for (const [ico, t] of (age === 4 ? d.faits4 : d.faits7)) { const li = document.createElement('li'); li.innerHTML = `<i>${ico}</i><span></span>`; li.lastChild.textContent = t; $('ficheFaits').append(li); }
+  for (const [ico, t] of (age === 4 ? d.faits4 : d.faits7)) { const li = document.createElement('li'); li.innerHTML = `<i>${ico}</i><span></span>`; li.lastChild.textContent = typo(t); $('ficheFaits').append(li); }
   $('fiche').hidden = false;
   dire((age === 4 ? d.vie4 : d.vie7) + ' Ses couleurs sont imaginées : personne n’a jamais vu sa vraie peau.');
   await bouton('Continuer ➜');
@@ -713,7 +853,7 @@ ETAPES.touche = async function (e) {
   ambiance(1);
   for (let mi = 0; mi < e.manches.length; mi++) {
     const M = e.manches[mi];
-    if (mi) await fondu(() => { const j = etat.jeton; nettoieScene(); etat.jeton = j; });
+    if (mi) await fondu(nettoieScene);
     if (jeton !== etat.jeton) return;
     const tourneY = -.55;
     let x = 0; const places = [];
@@ -734,9 +874,21 @@ ETAPES.touche = async function (e) {
     for (const p of places) p.h.position.x -= larg / 2;
 
     eclaire(new V3(0, 0, 0), larg * .6 + 2);
-    const large = innerWidth >= innerHeight;
-    viser({ az: 0, el: .11, dist: distPour(larg, hmax, 1.02, large ? 2.1 : 3), cible: new V3(0, hmax * .5, 0) }, true);
-    posePaysage(Math.max(.4, (vue.dist + 3) / 20), false);
+    recadre = () => {
+      const large = innerWidth >= innerHeight, cible = new V3(0, hmax * .5, 0);
+      let dist = distPour(larg, hmax, 1.02, large ? 2.1 : 3);
+      for (let k = 0; k < 3; k++) {            // on mesure à l'écran : aucun museau, aucune queue ne doit sortir du cadre
+        viser({ az: 0, el: .11, dist, cible }, true); scn.updateMatrixWorld(true);
+        let x0 = 1e9, x1 = -1e9;
+        for (const p of places) { const b = boiteEcran(p.h); x0 = Math.min(x0, b.x0); x1 = Math.max(x1, b.x1); }
+        const tv = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+        cible.x += ((x0 + x1) / 2 - innerWidth / 2) / innerWidth * 2 * dist * tv * cam.aspect;
+        dist *= Math.max(1, (x1 - x0) / (innerWidth * .93));
+      }
+      viser({ az: 0, el: .11, dist, cible }, true);
+      posePaysage(Math.max(.4, (vue.dist + 3) / 20), false);
+    };
+    recadre();
     consigne(M.q, e.img);
     let err = 0, fait;
     const gagne = new Promise(r => fait = r);
@@ -754,7 +906,7 @@ ETAPES.touche = async function (e) {
         anime(.7, k => { choisi.h.position.y = y0 + Math.sin(k * Math.PI) * choisi.haut * .12; }, k => k);
         etincelles(30, choisi.h.position.clone().add(new V3(0, choisi.haut / 2, 0)), new V3(choisi.emp, choisi.haut, 2), Math.max(.3, larg * .02));
         consigne(M.bravo, e.img);
-        setTimeout(fait, calme ? 2600 : 1200 + M.bravo.length * 62);
+        lecture(M.bravo).then(fait);
       } else {
         err++; Son.oups();
         const r0 = choisi.h.rotation.y;
@@ -770,11 +922,11 @@ ETAPES.touche = async function (e) {
   }
 };
 /** Vide la scène entre deux manches, sans changer d'étape. */
-function nettoieScene() { const j = etat.jeton, c = etat.course; nettoie(); etat.jeton = j; etat.course = c; }
+function nettoieScene() { const j = etat.jeton, c = etat.course, e = etat.etape; nettoie(); etat.jeton = j; etat.course = c; etat.etape = e; }
 
 // ------------------------------------------------------------------ étape : choisir une réponse
 function poseScene(s) {
-  const large = innerWidth >= innerHeight;
+  const estLarge = () => innerWidth >= innerHeight;
   if (s.t === 'crane') {             // un crâne sur un petit socle, dans le musée
     ambiance(0);
     const a = A[s.a], o = a.os.crane, g = new THREE.Group();
@@ -786,7 +938,8 @@ function poseScene(s) {
     tige.position.y = SOCLE + .5; scn.add(tige);
     poseSocle(2.2, 2.2);
     eclaire(new V3(0, 2, 0), 5);
-    viser({ az: .75, el: .06, dist: distPour(t.x * k, t.y * k + 2, 1.5, large ? 2.5 : 3.2), cible: new V3(0, SOCLE + .9 + t.y * k * (large ? .3 : .45), 0) }, true);
+    recadre = () => { const large = estLarge(); viser({ az: .75, el: .06, dist: distPour(t.x * k, t.y * k + 2, 1.5, large ? 2.0 : 2.7), cible: new V3(0, SOCLE + .9 + t.y * k * (large ? .3 : .45), 0) }, true); };
+    recadre();
     vue.libre = true; vue.auto = .25; vue.dmin = 3; vue.dmax = 20;
     maj.add((dt, t2) => { vue.b.az = .75 + Math.sin(t2 * .5) * .55; });
     vue.auto = 0;
@@ -798,9 +951,14 @@ function poseScene(s) {
     a.act[d.vol ? 'marche' : 'repos'].reset().play();
 
     eclaire(new V3(0, 0, 0), a.L * .6 + 2);
-    viser({ az: .6, el: .12, dist: distPour(d.vol ? a.W : a.L, a.H + y, 1.5, large ? 2.6 : 3.4), cible: new V3(0, y + a.H * (large ? .3 : .5) - (large ? a.H * .15 : 0), 0) }, true);
-    posePaysage(Math.max(.4, (vue.dist + 3) / 20), false);
-    vue.libre = true; vue.auto = .15; vue.dmin = a.L * .5; vue.dmax = vue.dist * 1.05;
+    recadre = () => {
+      const large = estLarge();
+      viser({ az: .6, el: .12, dist: distPour(d.vol ? a.W : a.L, a.H + y, 1.5, large ? 2.6 : 3.4), cible: new V3(0, y + a.H * (large ? .3 : .5) - (large ? a.H * .15 : 0), 0) }, true);
+      posePaysage(Math.max(.4, (vue.dist + 3) / 20), false);
+      vue.dmin = a.L * .5; vue.dmax = vue.dist * 1.05;
+    };
+    recadre();
+    vue.libre = true; vue.auto = .15;
   } else if (s.t === 'taille') {     // l'animal à côté d'un enfant, d'un bus, d'une maison, à la même échelle
     ambiance(1);
     const a = A[s.a], d = ANIMAUX[s.a], y = d.vol ? 9.2 : 0;
@@ -824,9 +982,14 @@ function poseScene(s) {
     for (const q of (s.apres || [])) if (q.quoi === 'bus') b.max.x = Math.max(b.max.x, queue + 12.4 * (q.rang + 1));
     const c = b.getCenter(new V3()), t = b.getSize(new V3());
     eclaire(c.clone().setY(0), t.x * .6 + 2);
-    viser({ az: d.vol ? 0 : .14, el: d.vol ? .16 : .36, dist: distPour(t.x + t.z * .2, t.y + t.z * .4, 1.12, large ? 1.9 : 2.6), cible: new V3(c.x, t.y * (large ? .28 : .42), c.z) }, true);
-    posePaysage(Math.max(.6, (vue.dist + 3) / 20), false);
-    vue.libre = true; vue.dmin = t.x * .4; vue.dmax = vue.dist * 1.05;
+    recadre = () => {
+      const large = estLarge();
+      viser({ az: d.vol ? 0 : .14, el: d.vol ? .03 : .36, dist: distPour(t.x + t.z * .2, t.y + t.z * .4, 1.12, large ? 1.9 : 2.6), cible: new V3(c.x, t.y * (large ? .28 : .42), c.z) }, true);
+      posePaysage(Math.max(.6, (vue.dist + 3) / 20), false);
+      vue.dmin = t.x * .4; vue.dmax = vue.dist * 1.05;
+    };
+    recadre();
+    vue.libre = true;
   }
 }
 function options(liste, surChoix) {
@@ -835,14 +998,15 @@ function options(liste, surChoix) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'option';
     if (o.img) { const g = new Image(); g.src = o.img; g.alt = ''; b.append(g); }
     else if (o.ico) { const s = document.createElement('span'); s.className = 'ico'; s.textContent = o.ico; b.append(s); }
-    const t = document.createElement('span'); t.textContent = o.t; b.append(t);
+    const t = document.createElement('span'); t.textContent = typo(o.t); b.append(t);
     b.onclick = () => surChoix(o, b);
     z.append(b);
   });
 }
 function question(M, images) {
   const jeton = etat.jeton;
-  consigne(M.q, images || M.img);
+  // à 4 ans on ne sait pas lire les boutons : la voix dit aussi les réponses possibles
+  consigne(M.q, images || M.img, true, etat.age === 4 ? M.q + ' ' + M.options.map(o => o.t).join(', ou ') + ' ?' : '');
   return new Promise(fait => {
     let err = 0;
     options(M.options, (o, b) => {
@@ -860,7 +1024,6 @@ function question(M, images) {
     $('choix').dataset.fini = '';
   });
 }
-const tempsLecture = t => calme ? 3000 : 1300 + t.length * 62;
 ETAPES.choix = async function (e) {
   const jeton = etat.jeton;
   for (let mi = 0; mi < e.manches.length; mi++) {
@@ -871,8 +1034,10 @@ ETAPES.choix = async function (e) {
     await question(M);
     if (jeton !== etat.jeton) return;
     for (const o of (M.scene.plus || [])) { o.visible = true; const s = o.scale.x; anime(.5, k => o.scale.setScalar(s * (.2 + .8 * k))); Son.clac(); }
-    if (mi < e.manches.length - 1) { await attends(tempsLecture(M.bravo)); $('choix').hidden = true; }
-    else { await attends(700); $('choix').hidden = true; await bouton('Continuer ➜'); }
+    if (mi < e.manches.length - 1) await lecture(M.bravo); else await attends(700);
+    if (jeton !== etat.jeton) return;                    // l'enfant est reparti au plan : on ne touche plus à rien
+    $('choix').hidden = true;
+    if (mi === e.manches.length - 1) await bouton('Continuer ➜');
     if (jeton !== etat.jeton) return;
   }
 };
@@ -885,7 +1050,7 @@ ETAPES.frise = async function (e) {
     z.innerHTML = ''; z.hidden = false;
     for (const p of PERIODES) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'periode'; b.dataset.p = p.cle;
-      b.innerHTML = `<b>${p.nom}</b><small>${p.dates}</small><span class="rang"></span>`;
+      b.innerHTML = `<b>${p.nom}</b><small>${typo(p.dates)}</small><span class="rang"></span>`;
       for (const id of places[p.cle]) { const g = new Image(); g.src = A[id].vignette; g.alt = ANIMAUX[id].nom; b.querySelector('.rang').append(g); }
       z.append(b);
     }
@@ -915,10 +1080,10 @@ ETAPES.frise = async function (e) {
       z.dataset.fini = '';
     });
     if (jeton !== etat.jeton) return;
-    await attends(tempsLecture(d.quand));
+    await lecture('Oui ! ' + d.quand);
     if (jeton !== etat.jeton) return;
   }
-  consigne('La frise est complète ! Le stégosaure avait disparu depuis 80 millions d’années quand le tyrannosaure est né : ils ne se sont jamais rencontrés.', ['⏳', '💡']);
+  consigne('La frise est complète ! Le stégosaure avait disparu depuis environ 80 millions d’années quand le tyrannosaure est apparu : ils ne se sont jamais rencontrés.', ['⏳', '💡']);
   Son.bravo();
   await bouton('Continuer ➜');
 };
@@ -952,8 +1117,9 @@ ETAPES.fouille = async function (e) {
   const sable = new THREE.Mesh(new THREE.PlaneGeometry(T, T), new THREE.MeshLambertMaterial({ map: tex, alphaTest: .5 }));
   sable.rotation.x = -Math.PI / 2; sable.position.y = ySable; sable.receiveShadow = true; scn.add(sable);
   eclaire(new V3(0, 0, 0), T);
-  const large = innerWidth >= innerHeight;
-  viser({ az: 0, el: 1.0, dist: distPour(T, T * .86, large ? 1.2 : 1.12, large ? 1.42 : 1.2), cible: new V3(0, 0, large ? -T * .06 : 0) }, true);
+  const estLarge = () => innerWidth >= innerHeight;
+  recadre = () => { const large = estLarge(); viser({ az: 0, el: 1.0, dist: distPour(T, T * .86, large ? 1.2 : 1.22, large ? 1.42 : 1.2), cible: new V3(0, 0, large ? -T * .06 : 0) }, true); };
+  recadre();
   // quelles cases du quadrillage sont au-dessus du fossile ?
   const Gd = 22, masque = new Uint8Array(Gd * Gd), degage = new Uint8Array(Gd * Gd);
   scn.updateMatrixWorld(true);
@@ -995,6 +1161,7 @@ ETAPES.fouille = async function (e) {
   let degagé = false;
   maj.add(() => {
     if (!degagé && performance.now() - dernierGeste > 8000) { dernierGeste = performance.now(); aide(nb > 0 ? 'Continue : il reste du sable sur le fossile. Frotte partout !' : 'Pose ton doigt sur le sable et frotte, comme avec un pinceau.'); }
+    return false;
   });
   window.__jeu.fouille = () => { const a2 = ecran(new V3(-T / 2, ySable, -T / 2)), b2 = ecran(new V3(T / 2, ySable, T / 2)); return { x0: a2.x, y0: a2.y, x1: b2.x, y1: b2.y, reste: 1 - nb / total }; };
   await fini;
@@ -1008,7 +1175,8 @@ ETAPES.fouille = async function (e) {
   // le fossile se lève, on peut le tourner
   const haut = T * .42;
   anime(1.4, k => { fos.rotation.x = -Math.PI / 2 * (1 - k); couche.scale.z = .2 + .8 * k; fos.position.y = ep / 2 + (haut - ep / 2) * k; });
-  viser({ az: .5, el: .22, dist: distPour(T, T * .7, 1.5, large ? 2.3 : 3), cible: new V3(0, haut * (large ? .7 : .9), 0) });
+  recadre = () => { const large = estLarge(); viser({ az: .5, el: .22, dist: distPour(T, T * .7, 1.5, large ? 2.3 : 3), cible: new V3(0, haut * (large ? .7 : .9), 0) }); };
+  recadre();
   vue.libre = true; vue.dmin = T * .5; vue.dmax = T * 4;
   maj.add((dt, t2) => { if (!pointeur.tient && !calme) vue.b.az = .5 + Math.sin(t2 * .5) * .5; });
   await attends(calme ? 300 : 1500);
@@ -1016,11 +1184,17 @@ ETAPES.fouille = async function (e) {
   o.material = mat.os;
   await question({ q: e.q, options: e.options.map(id => ({ t: ANIMAUX[id].nom, img: A[id].vignette, ok: id === e.a, non: e.non })), bravo: e.bravo }, ['🦴', '❓']);
   if (jeton !== etat.jeton) return;
-  await attends(700); $('choix').hidden = true;
+  await attends(700);
+  if (jeton !== etat.jeton) return;
+  $('choix').hidden = true;
   await bouton('Continuer ➜');
 };
 
-demarre().catch(err => {
-  console.error(err);
-  $('chargeTxt').textContent = 'Oh, le musée n’a pas pu ouvrir. Vérifie la connexion, puis recharge la page.';
-});
+function panne() {
+  for (const id of ['accueil', 'plan', 'jeu', 'fin']) $(id).hidden = true;
+  document.body.dataset.ecran = 'charge'; $('charge').hidden = false; $('versPlan').hidden = $('num').hidden = $('redire').hidden = true;
+  $('chargeTxt').textContent = typo('Oh ! Le musée n’a pas pu ouvrir. Vérifie la connexion, puis touche le bouton.');
+  $('recharge').hidden = false;
+}
+if (rendu) demarre().catch(err => { console.warn(err); panne(); });
+else sansGL();
