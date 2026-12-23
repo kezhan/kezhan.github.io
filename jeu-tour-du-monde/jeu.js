@@ -228,7 +228,7 @@
       return lon > -100 && lon < 60 ? ['ATL'] : ['PAC'];
     }
     if (lon >= 20 && lon < 100) return ['IND'];
-    if (lon >= 100 && lon < 147) return lat < -10 ? ['IND'] : ['IND', 'PAC'];  // mers d'Asie du Sud-Est
+    if (lon >= 100 && lon < 147) return lat < -10 ? (lon > 142 && lat > -30 ? ['PAC'] : ['IND']) : ['IND', 'PAC'];  // mers d'Asie du Sud-Est ; mer de Corail
     if (lat < 0) return lon > -70 && lon < 20 ? ['ATL'] : ['PAC'];
     const bord = lat < 8 ? -77 : lat < 18 ? -77 - (lat - 8) * 2.1 : -100;     // l'isthme d'Amérique centrale
     return lon > bord && lon < 20 ? ['ATL'] : ['PAC'];
