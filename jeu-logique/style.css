@@ -380,7 +380,7 @@ body[data-ecran="bravo"] #plateau, body[data-ecran="bravo"] #bulle { display: no
   #paquet { gap: 10px; padding: 6px 10px; margin-top: 8px; font-size: .86rem; line-height: 1.2; border-width: 3px; box-shadow: 0 4px 0 var(--encre); } #paquet b { font-size: 1rem; } #paquet .cartes { width: 38px; height: 48px; } #paquet .cartes i:nth-child(3)::after { font-size: 1.3rem; }
   body[data-age="4"] #bravoTitre { font-size: 2rem; }
   #bouquet { display: none; } .peser, .pasRestants { height: 46px; } .poche { width: 44px; height: 44px; } .journal li { font-size: .82rem; }
-  .indicesTexte { font-size: .88rem; } .enquete.large .indicesTexte { font-size: .86rem; padding: 6px 8px 6px 30px; max-height: 100%; } .rangement span { width: 44px; height: 44px; } .rangement small { display: none; }
+  .indicesTexte { font-size: .88rem; } .enquete.large { height: 100%; } .enquete.large .indicesTexte { font-size: .86rem; padding: 6px 8px 6px 30px; max-height: 100%; } .enquete.large .indicesTexte li { padding: 1px 6px; } .enquete.large .indicesTexte li + li { margin-top: 4px; } .rangement span { width: 44px; height: 44px; } .rangement small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
