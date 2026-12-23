@@ -820,9 +820,8 @@ function brancher() {
         var m5 = mod(Math.round(p.a / 30) * 5, 60);
         cible = T + (30 - mod(mod(T, 60) - m5 + 30, 60));   // le plus court chemin ; une demi-heure d'écart : en avant, comme une horloge
       }
-      cible = borne(cible, 0, 1440);
-      occupe = true; sons.pose();
-      glisser(T, cible, 450, function (v) { T = v; }, function () { occupe = false; T = cible; poser(); });
+      occupe = true; sons.pose();            // le 12 se franchit comme sur une vraie horloge : minuit n'arrête pas l'aiguille
+      glisser(T, cible, 450, function (v) { T = v; }, function () { occupe = false; T = mod(cible, 1440); poser(); });
       return;
     }
     sons.pose(); poser();
@@ -831,7 +830,7 @@ function brancher() {
   z.addEventListener('keydown', function (ev) {
     if (!jouable()) return;
     var s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key];
-    if (s) { ev.preventDefault(); audio(); T = borne(Math.round(T / pas()) * pas() + s * pas(), 0, 1440); sons.tic(); poser(); }
+    if (s) { ev.preventDefault(); audio(); T = mod(Math.round(T / pas()) * pas() + s * pas(), 1440); sons.tic(); poser(); }
     if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); verifier(); }
   });
   var bouton = function (g, f) {
@@ -842,9 +841,9 @@ function brancher() {
     return function () {
       if (!jouable()) return;
       audio(); sons.tic();
-      var cible = borne(Math.round(T / pas()) * pas() + s * pas(), 0, 1440);
+      var cible = Math.round(T / pas()) * pas() + s * pas();
       occupe = true;
-      glisser(T, cible, age === 4 ? 420 : 160, function (v) { T = v; }, function () { occupe = false; T = cible; poser(); });
+      glisser(T, cible, age === 4 ? 420 : 160, function (v) { T = v; }, function () { occupe = false; T = mod(cible, 1440); poser(); });
     };
   };
   bouton(el.btnPlus, cran(1)); bouton(el.btnMoins, cran(-1)); bouton(el.btnCloche, verifier);
