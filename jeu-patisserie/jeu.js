@@ -10,11 +10,17 @@
 
   /* ───────── ce qu'on retient (dans ce navigateur seulement) ───────── */
   var memo = { fait: { 4: [], 7: [] }, paquets: {}, muet: false };
+  function connues(t, liste) {             // seulement de vraies recettes, une fois chacune : une mémoire abîmée ne casse rien
+    var vues = {};
+    return (Array.isArray(t) ? t : []).filter(function (id) { var bon = !vues[id] && liste.some(function (r) { return r.id === id; }); vues[id] = 1; return bon; });
+  }
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
-    if (lu && lu.fait) { memo.fait[4] = (lu.fait[4] || []).filter(String); memo.fait[7] = (lu.fait[7] || []).filter(String); }
-    if (lu && lu.paquets) memo.paquets = lu.paquets;
-    memo.muet = !!(lu && lu.muet);
+    if (lu && typeof lu === 'object') {
+      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connues(lu.fait[4], P.R4); memo.fait[7] = connues(lu.fait[7], P.R7); }
+      if (lu.paquets && typeof lu.paquets === 'object' && !Array.isArray(lu.paquets)) memo.paquets = lu.paquets;
+      memo.muet = !!lu.muet;
+    }
   } catch (e) { /* mode privé : le jeu marche sans mémoire */ }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* tant pis */ } }
 
@@ -75,17 +81,18 @@
   }
 
   /* ───────── petits outils ───────── */
-  var minuteries = [];
+  var minuteries = [], tour = 0;                       // tour : change dès qu'on quitte l'écran en cours
   function plusTard(f, ms) { var id = setTimeout(f, CALME.matches ? Math.min(ms, 400) : ms); minuteries.push(id); return id; }
-  function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; if (window.speechSynthesis) speechSynthesis.cancel(); arreterConfettis(); }
+  function toutArreter() { tour++; clearTimeout(rappel); minuteries.forEach(clearTimeout); minuteries = []; if (window.speechSynthesis) speechSynthesis.cancel(); arreterConfettis(); }
   function ic(nom, cls) { return D.svg(D.ing[nom] || D.petit[nom] || '', '0 0 100 100', cls); }
   function fois(n, f) { var s = ''; for (var i = 0; i < n; i++) s += f(i); return s; }
   function r1(x) { return Math.round(x * 10) / 10; }
   function secoue(elt) { elt.classList.remove('non'); void elt.getBoundingClientRect(); elt.classList.add('non'); }
   function pop(elt) { if (!elt) return; elt.classList.remove('pop'); void elt.getBoundingClientRect(); elt.classList.add('pop'); }
 
-  // fait voler une image d'un élément à un autre, puis appelle fin()
+  // fait voler une image d'un élément à un autre, puis appelle fin() — sauf si l'enfant est parti entre-temps
   function voler(de, vers, html, fin) {
+    var t = tour;
     if (CALME.matches || !de || !vers) { if (fin) fin(); return; }
     var a = de.getBoundingClientRect(), b = vers.getBoundingClientRect(), v = document.createElement('div');
     v.className = 'vol'; v.innerHTML = html;
@@ -93,7 +100,7 @@
     document.body.appendChild(v);
     var dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
     requestAnimationFrame(function () { requestAnimationFrame(function () { v.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(.55) rotate(25deg)'; }); });
-    setTimeout(function () { v.remove(); if (fin) fin(); }, 430);
+    setTimeout(function () { v.remove(); if (fin && t === tour) fin(); }, 430);
   }
 
   /* ───────── écrans ───────── */
@@ -116,7 +123,7 @@
   function choisirAge(a) {
     age = a; recettes = a === 4 ? P.R4 : P.R7; document.body.dataset.age = a;
     vitrine();
-    dire(memo.fait[age].length ? 'Choisis une recette.' : 'Bienvenue dans ma pâtisserie ! Touche le premier gâteau.');
+    dire(memo.fait[age].length ? 'Choisis une recette.' : 'Bienvenue dans ma pâtisserie\u00a0! Touche le premier gâteau.');
   }
 
   function vitrine(nouveau) {
@@ -138,41 +145,62 @@
   }
 
   /* ───────── une recette ───────── */
-  var jeu = { i: 0, k: 0, r: null, e: null, s: null, essais: 0, vue: null, bloque: false };
+  var jeu = { i: 0, k: 0, r: null, e: null, s: null, essais: 0, vue: null, bloque: false, encore: false, cloche: false, dit: '' };
+  var serie = 0, rappel = 0;
   var fiche = $('#fiche'), at = $('#atelier');
 
   function lancer(i) {
     toutArreter(); audio();
-    jeu.i = i; jeu.r = recettes[i]; jeu.k = 0;
+    jeu.i = i; jeu.r = recettes[i]; jeu.k = 0; jeu.cloche = false;
     montrer('jeu'); etape();
   }
   function humeur(h) { var c = $('.chef', fiche); if (c) c.innerHTML = D.souris(h); }
 
-  function etape() {
-    var r = jeu.r, e = r.etapes[jeu.k];
-    jeu.e = e; jeu.s = P.depart(e); jeu.essais = 0; jeu.bloque = false;
+  // etape() : l'étape jeu.k, avec des nombres tirés au sort parmi ses variantes (on ne rejoue pas deux fois la même partie).
+  // etape(e2) : la même étape une seconde fois, avec d'autres nombres (après une réponse trouvée avec l'aide).
+  function etape(e2) {
+    var r = jeu.r, e = e2 || P.varier(r.etapes[jeu.k]);
+    jeu.e = e; jeu.s = P.depart(e); jeu.essais = 0; jeu.bloque = false; jeu.encore = !!e2;
+    P.encours = { e: e, s: jeu.s };                    // pour outils/jouer.js : l'étape telle qu'elle est posée
     $('#ou').innerHTML = '<b>' + r.nom + '</b><span class="pts">' + r.etapes.map(function (x, j) { return '<i class="' + (j < jeu.k ? 'ok' : j === jeu.k ? 'ici' : '') + '"></i>'; }).join('') + '</span>';
-    at.className = 'at-' + e.type; at.innerHTML = ''; document.body.dataset.type = e.type;
+    at.className = 'at-' + e.type; at.innerHTML = ''; at.dataset.serie = ++serie; document.body.dataset.type = e.type;
     fiche.innerHTML = '<div class="chef">' + D.souris('') + '</div><div class="carton"><p class="consigne">' + P.consigne(e) + '</p><div class="picto"></div><p class="aide" role="status" hidden></p></div>';
     jeu.vue = Vues[e.type](e, jeu.s, at, $('.picto', fiche));
     $('#pret').hidden = !jeu.vue.cloche;
     pop(at);
-    dire((e.base != null && jeu.k === 0 ? 'La recette est pour ' + r.pour + '. Aujourd’hui, on la fait pour ' + r.pour * r.fois + '. ' : '') + P.consigne(e));
+    // la cloche : on la présente une fois par recette aux petits, et aux grands tant qu'ils n'ont rien réussi
+    var sonne = jeu.vue.cloche && !jeu.cloche && (age === 4 || !memo.fait[7].length);
+    if (sonne) jeu.cloche = true;
+    jeu.dit = (e2 ? 'Encore une fois, sans aide\u00a0! ' : '') +
+      (e.base != null && jeu.k === 0 ? 'La recette est pour ' + r.pour + ' personnes. Aujourd’hui, on la fait pour ' + r.pour * r.fois + '. ' : '') +
+      P.consigne(e) + (sonne ? ' Quand tu as fini, sonne la cloche\u00a0!' : '');
+    dire(jeu.dit);
+  }
+  // si l'enfant a commencé puis ne fait plus rien, la cloche se rappelle à lui (un sursaut, sans dire si c'est juste)
+  function rappeler() {
+    clearTimeout(rappel);
+    if (document.body.dataset.ecran !== 'jeu' || !jeu.vue || !jeu.vue.cloche) return;
+    rappel = setTimeout(function () {
+      if (!jeu.bloque && document.body.dataset.ecran === 'jeu' && JSON.stringify(jeu.s) !== JSON.stringify(P.depart(jeu.e))) pop($('#pret'));
+    }, 6000);
   }
 
+  var sourde = 0;                       // après une erreur, la cloche n'entend plus rien un court instant : la marteler ne sert à rien
   function valider() {
-    if (jeu.bloque) return;
+    if (jeu.bloque || Date.now() < sourde) return;
     audio();
     var j = P.juge(jeu.e, jeu.s);
     if (j.ok) reussi(); else rate(j.indice);
   }
   function rate(indice) {
     jeu.essais++;
-    var niveau = Math.min(jeu.essais, 2), txt = P.aide(jeu.e, indice, niveau), a = $('.aide', fiche);
+    var niveau = Math.min(jeu.essais, 2), txt = P.aide(jeu.e, indice, niveau, jeu.s), a = $('.aide', fiche);
     sons.oups(); humeur('pense');
     a.innerHTML = txt; a.hidden = false; pop(a);
     dire(txt);
     if (jeu.vue.aide) jeu.vue.aide(indice, niveau);
+    // là où l'on répond d'un seul doigt, une courte pause : taper partout très vite ne mène à rien
+    if (!jeu.vue.cloche) { jeu.bloque = true; plusTard(function () { jeu.bloque = false; }, 700); } else sourde = Date.now() + (CALME.matches ? 400 : 700);
   }
   function reussi() {
     if (jeu.bloque) return;
@@ -202,28 +230,29 @@
     var p = ev.target.closest('[data-prise]');
     if (!p || jeu.bloque || (ev.pointerType === 'mouse' && ev.button)) return;
     audio();
-    var x0 = ev.clientX, y0 = ev.clientY, f = null, id = ev.pointerId;
+    var x0 = ev.clientX, y0 = ev.clientY, f = null, id = ev.pointerId, vue = jeu.vue, cote = 0;
     function bouge(m) {
       if (m.pointerId !== id) return;
       if (!f && Math.hypot(m.clientX - x0, m.clientY - y0) > 10) {
-        f = document.createElement('div'); f.className = 'fantome'; f.innerHTML = jeu.vue.fantome(p);
-        var b = p.getBoundingClientRect(), c = Math.max(48, Math.min(b.width, b.height, 130));
-        f.style.width = f.style.height = c + 'px';
+        f = document.createElement('div'); f.className = 'fantome'; f.innerHTML = vue.fantome(p);
+        var b = p.getBoundingClientRect(); cote = Math.max(48, Math.min(b.width, b.height, 130));
+        f.style.width = f.style.height = cote + 'px';
         document.body.appendChild(f); p.classList.add('pris');
       }
-      if (f) { f.style.transform = 'translate(' + (m.clientX - f.offsetWidth / 2) + 'px,' + (m.clientY - f.offsetHeight * 0.6) + 'px)'; m.preventDefault(); }
+      if (f) f.style.transform = 'translate(' + r1(m.clientX - cote / 2) + 'px,' + r1(m.clientY - cote * 0.6) + 'px)';
     }
     function fin(u) {
       if (u.pointerId !== id) return;
       window.removeEventListener('pointermove', bouge); window.removeEventListener('pointerup', fin); window.removeEventListener('pointercancel', fin);
       if (!f) return;
       f.remove(); p.classList.remove('pris'); finGlisse = Date.now();
-      if (u.type === 'pointercancel') return;
+      if (u.type === 'pointercancel' || vue !== jeu.vue || jeu.bloque) return;      // l'étape a changé pendant le geste : on ne lâche rien
       var t = document.elementFromPoint(u.clientX, u.clientY), c = t && t.closest('[data-cible]');
-      jeu.vue.lacher(p, c ? c.dataset.cible : null);
+      vue.lacher(p, c ? c.dataset.cible : null);
     }
-    window.addEventListener('pointermove', bouge, { passive: false }); window.addEventListener('pointerup', fin); window.addEventListener('pointercancel', fin);
+    window.addEventListener('pointermove', bouge, { passive: true }); window.addEventListener('pointerup', fin); window.addEventListener('pointercancel', fin);
   });
+  at.addEventListener('pointerup', rappeler, { passive: true });
   at.addEventListener('click', function (ev) {
     if (jeu.bloque || Date.now() - finGlisse < 120) return;
     audio();
@@ -238,9 +267,16 @@
     function stop() { clearInterval(t); t = null; b.classList.remove('tenu'); }
     b.addEventListener('pointerdown', function (ev) {
       if (jeu.bloque || (ev.pointerType === 'mouse' && ev.button)) return;
+      // le bouton garde le doigt pour lui : s'il bouge un peu sous le doigt (il s'enfonce, l'atelier sursaute), le geste continue
+      try { b.setPointerCapture(ev.pointerId); } catch (e) { /* tant pis */ }
       audio(); f(); b.classList.add('tenu'); clearInterval(t); t = setInterval(function () { if (jeu.bloque || !b.isConnected) stop(); else f(); }, 300);
     });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { b.addEventListener(n, stop); });
+    b.addEventListener('pointermove', function (ev) {        // … mais le doigt qui s'en va vraiment arrête tout
+      if (t === null) return;
+      var r = b.getBoundingClientRect(), m = 14;
+      if (ev.clientX < r.left - m || ev.clientX > r.right + m || ev.clientY < r.top - m || ev.clientY > r.bottom + m) stop();
+    }, { passive: true });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { b.addEventListener(n, stop); });
     b.addEventListener('click', function (ev) { if (!ev.detail && !jeu.bloque) { audio(); f(); } });   // clavier
     b.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
   }
@@ -270,7 +306,7 @@
     return {
       geste: function (g, b) {
         if (g !== e.ordre[s.fait]) { secoue(b); rate('suite'); return; }
-        s.fait++; sons.pose(); $$('.ing', at).forEach(function (x) { x.classList.remove('indice'); });
+        s.fait++; jeu.essais = 0; sons.pose(); $$('.ing', at).forEach(function (x) { x.classList.remove('indice'); });
         var fini = P.juge(e, s).ok; if (fini) jeu.bloque = true;
         dire(P.LE[g]);
         voler(b, $('.bolzone', at), ic(g), function () {
@@ -332,13 +368,20 @@
     at.innerHTML = '<div class="bocaux">' + ['a', 'b'].map(function (c) {
       return '<button type="button" class="bocal" data-geste="' + c + '" aria-label="Le bocal de ' + (c === 'a' ? 'gauche' : 'droite') + '">' + bocal(e.quoi, e[c]) + '</button>';
     }).join('') + '</div><div class="rangs" hidden></div>';
+    var aide = false;
     return {
       geste: function (c, b) {
         s.choix = c;
-        if (c !== bon) { secoue(b); s.choix = null; rate('compare'); return; }
+        if (c !== bon) { secoue(b); s.choix = null; aide = true; rate('compare'); return; }
         jeu.bloque = true; sons.pose();
         b.classList.add('choisi');
-        voler(b, $('.chef', fiche), bocal(e.quoi, e[c]), function () { jeu.bloque = false; reussi(); });
+        voler(b, $('.chef', fiche), bocal(e.quoi, e[c]), function () {
+          jeu.bloque = false;
+          if (!aide || jeu.encore) { reussi(); return; }
+          // trouvé, mais après s'être trompé (une chance sur deux en tapant au hasard) : on recommence une fois, avec d'autres bocaux
+          jeu.bloque = true; sons.ding(); humeur('joie');
+          plusTard(function () { etape(P.varier(jeu.r.etapes[jeu.k], Math.random, e)); }, 1100);
+        });
       },
       aide: function () {
         var m = Math.min(e.a, e.b), r = $('.rangs', at);
@@ -413,13 +456,15 @@
   }
   var nGateau = 0;
   // dessine le gâteau : montre(i) → 'oui' (la part est là), 'ombre' (elle est partie), '' (rien)
-  function gateau(forme, n, montre, d, attr) {
+  function gateau(forme, n, montre, d, attr, doigt) {
     var F = D.formes[forme], id = 'g' + (++nGateau) + '_', vb = F.barre ? '-112 -74 224 148' : '-112 -112 224 224', s = '';
     s += '<defs><g id="' + id + 'e">' + F.entier + '</g>' + fois(n, function (i) { return '<clipPath id="' + id + i + '"><path d="' + chemin(forme, n, i) + '"/></clipPath>'; }) + '</defs>';
     s += fois(n, function (i) {
       var m = montre(i), t = ecart(forme, n, i, d);
       if (!m) return '';
-      return '<g class="part ' + m + '" style="transform:translate(' + t[0] + 'px,' + t[1] + 'px)"' + (m === 'oui' && attr ? attr(i) : '') + '><g clip-path="url(#' + id + i + ')"><use href="#' + id + 'e"/></g></g>';
+      var c = doigt ? ecart(forme, n, i, F.barre ? 200 / 0.9 / n : 58) : null;      // le milieu de la part
+      return '<g class="part ' + m + '" style="transform:translate(' + t[0] + 'px,' + t[1] + 'px)"' + (m === 'oui' && attr ? attr(i) : '') + '><g clip-path="url(#' + id + i + ')"><use href="#' + id + 'e"/></g>' +
+        (c ? '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + r1(doigt) + '" fill="transparent"/>' : '') + '</g>';
     });
     return '<svg viewBox="' + vb + '" class="gateau ' + (F.barre ? 'g-barre' : 'g-rond') + '" aria-hidden="true">' + s + '<g class="guide"></g></svg>';
   }
@@ -429,6 +474,7 @@
   }
   Vues.couper = function (e, s, at, picto) {
     var tous = !!e.pourTous, noms = tous ? e.amis : ['souris'], ou = [], guide = 0, teinte = false;
+    if (!tous) at.classList.add('seul');
     function refaire(n) { s.parts = n; ou = []; for (var i = 0; i < n; i++) ou.push(-1); s.a = s.a.map(function () { return 0; }); }
     refaire(s.parts);
     picto.innerHTML = tous ? pictoPareil('biscuit') : '<div class="fraction"><span class="frac"><b>' + e.num + '</b><i>' + e.den + '</i></span><span class="mots">' + P.nomFraction(e) + '</span></div>';
@@ -442,7 +488,8 @@
       var F = e.forme;
       $('.surplanche', at).innerHTML = gateau(F, s.parts, function (i) { return ou[i] < 0 ? 'oui' : 'ombre'; }, s.parts > 1 ? 5 : 0, function (i) { return ' data-prise="' + i + '"'; });
       $$('.ami', at).forEach(function (el, j) {
-        $('.assiette', el).innerHTML = gateau(F, s.parts, function (i) { return ou[i] === j ? 'oui' : ''; }, 0, function (i) { return ' data-prise="' + i + '"'; });
+        var as = $('.assiette', el);       // dans l'assiette, chaque part a autour d'elle de quoi poser le doigt (48 px)
+        as.innerHTML = gateau(F, s.parts, function (i) { return ou[i] === j ? 'oui' : ''; }, 0, function (i) { return ' data-prise="' + i + '"'; }, 24 * 224 / Math.max(40, as.clientWidth * 0.86));
         el.classList.toggle('servi', s.a[j] > 0);
       });
       var n = $('.nparts', at); if (n) n.innerHTML = '<b>' + s.parts + '</b> part' + (s.parts > 1 ? 's' : '');
@@ -472,11 +519,11 @@
       geste: function (g) {
         var n = s.parts + (g === 'plus' ? 1 : -1);
         if (n < 1 || n > e.partsMax) { secoue($('.surplanche', at)); return; }
-        refaire(n); sons.coupe(); maj(); pop($('.surplanche .gateau', at));
+        teinte = false; refaire(n); sons.coupe(); maj(); pop($('.surplanche .gateau', at));
       },
       aide: function (indice, niveau) {
         if (indice === 'parts' && niveau > 1) { guide = tous ? noms.length : e.den; maj(); }
-        else if (!tous && e.fixe && niveau > 1) { teinte = true; maj(); }
+        else if (!tous && niveau > 1 && indice !== 'parts') { teinte = true; maj(); }
         else if (indice === 'peu-de-parts' || indice === 'parts') pop($('.couteau', at));
         else if (indice === 'reste') pop($('.surplanche', at));
         else $$('.ami', at).forEach(pop);
@@ -522,7 +569,7 @@
       '<rect x="30" y="' + (Y0 - H) + '" width="140" height="5" fill="#fff" opacity=".7"/></g></g>' +
       '<rect class="filet" x="92" y="0" width="12" height="250" rx="6" fill="' + col[1] + '"/>' +
       '<g class="grad">' + grad + '<text x="150" y="26" text-anchor="end" class="unite">mL</text></g>' +
-      '<g class="repere" hidden><path d="M38 ' + y(c) + 'H160" stroke="#ef6f8a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 9"/><path d="M22 ' + y(c) + 'l-16-10v20z" fill="#ef6f8a"/></g>' +
+      '<g class="repere" hidden><path d="M100 ' + y(c) + 'H160" stroke="#ef6f8a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 9"/><path d="M22 ' + y(c) + 'l-16-10v20z" fill="#ef6f8a"/></g>' +
       '<path d="M30 30h136l-6 216a14 14 0 0 1-14 14H50a14 14 0 0 1-14-14z" fill="none" stroke="#a9d6e0" stroke-width="6" stroke-linejoin="round"/><path d="M30 30l-14-8" stroke="#a9d6e0" stroke-width="6" stroke-linecap="round"/>' +
       '<g class="lu"' + (e.affiche ? '' : ' hidden') + '><rect x="168" y="-16" width="70" height="32" rx="16" fill="#5a3327"/><path d="M170 0l-12 0" stroke="#5a3327" stroke-width="4"/><text x="203" y="7" text-anchor="middle"></text></g></svg></div></div>';
     var liq = $('.liquide', at), lu = $('.lu', at);
@@ -559,7 +606,7 @@
     function angle(v) { return -135 + v / e.max * 270; }
     function pt(v, r) { var a = (angle(v) - 90) * Math.PI / 180; return [r1(cx + Math.cos(a) * r), r1(cy + Math.sin(a) * r)]; }
     for (var v = 0; v <= e.max; v += 10) {
-      var gros = v % 100 === 0, moyen = v % 50 === 0, a = pt(v, R - 4), b = pt(v, R - (gros ? 18 : moyen ? 14 : 9)), t = pt(v, R - 30);
+      var gros = v % 100 === 0, moyen = v % 50 === 0, a = pt(v, R - 4), b = pt(v, R - (gros ? 15 : moyen ? 12 : 8)), t = pt(v, R - 31);
       cad += '<path d="M' + a[0] + ' ' + a[1] + 'L' + b[0] + ' ' + b[1] + '" stroke="#5a3327" stroke-width="' + (gros ? 3 : moyen ? 2.2 : 1.2) + '" stroke-linecap="round" opacity="' + (gros || moyen ? 0.9 : 0.5) + '"/>' +
         (gros ? '<text x="' + t[0] + '" y="' + (t[1] + 5) + '" text-anchor="middle">' + v + '</text>' : '');
     }
@@ -605,13 +652,13 @@
   /* compter des œufs, des pommes */
   Vues.unites = function (e, s, at, picto) {
     picto.innerHTML = pictoQuantite(e);
-    at.innerHTML = '<div class="unites"><div class="boite n' + e.max + '"></div><div class="saladier" data-geste="rien"><div class="dedans"></div><b class="nb" hidden></b></div></div>';
+    at.innerHTML = '<div class="unites u' + e.max + '"><div class="boite n' + e.max + '"></div><div class="saladier" data-geste="rien"><div class="dedans"></div><b class="nb" hidden></b></div></div>';
     var montre = false, nom = P.DES[e.quoi];
     function maj() {
       $('.boite', at).innerHTML = fois(e.max, function (i) {
-        return i < e.max - s.v ? '<button type="button" class="un" data-geste="plus" aria-label="Prendre : ' + nom + '">' + ic(e.quoi) + '</button>' : '<span class="un vide"></span>';
+        return i < e.max - s.v ? '<button type="button" class="un" data-geste="plus" aria-label="Prendre\u00a0: ' + nom + '">' + ic(e.quoi) + '</button>' : '<span class="un vide"></span>';
       });
-      $('.dedans', at).innerHTML = fois(s.v, function () { return '<button type="button" class="un" data-geste="moins" aria-label="Remettre : ' + nom + '">' + ic(e.quoi) + '</button>'; });
+      $('.dedans', at).innerHTML = fois(s.v, function () { return '<button type="button" class="un" data-geste="moins" aria-label="Remettre\u00a0: ' + nom + '">' + ic(e.quoi) + '</button>'; });
       var nb = $('.nb', at); nb.hidden = !montre; nb.textContent = s.v;
     }
     maj();
@@ -637,7 +684,7 @@
   function lancerConfettis() {
     var c = $('#pluie'), g = c.getContext('2d'), L = c.width = innerWidth, Hh = c.height = innerHeight, t0 = performance.now();
     var cols = ['#ef6f8a', '#f5c542', '#8fd0c0', '#6fbfe0', '#ffffff', '#f79bb0', '#b9dcae'];
-    var p = []; for (var i = 0; i < 150; i++) p.push({ x: Math.random() * L, y: -Math.random() * Hh, v: 2 + Math.random() * 3.5, a: Math.random() * 6.3, w: Math.random() * 0.2 - 0.1, l: 10 + Math.random() * 12, c: cols[i % cols.length], d: Math.random() * 6.3 });
+    var p = []; for (var i = 0; i < 110; i++) p.push({ x: Math.random() * L, y: -Math.random() * Hh, v: 2 + Math.random() * 3.5, a: Math.random() * 6.3, w: Math.random() * 0.2 - 0.1, l: 10 + Math.random() * 12, c: cols[i % cols.length], d: Math.random() * 6.3 });
     function dessin(fixe) {
       g.clearRect(0, 0, L, Hh); g.lineCap = 'round'; g.lineWidth = 6;
       p.forEach(function (q) {
@@ -675,23 +722,26 @@
     complet = recettes.slice(etagere * 5, etagere * 5 + 5).every(estFait);
     var raison = 'patisserie-' + age + '-etagere-' + (etagere + 1), offert = false;
     if (complet && !memo.paquets[raison]) {
-      memo.paquets[raison] = 1; offert = true;
-      try { if (window.Paquet && window.Paquet.donner) paquet = window.Paquet.donner(String(age), raison) || ''; } catch (e) { paquet = ''; }
+      // 1 : le paquet a été demandé à l'album. 0 : l'album manquait (jeu ouvert seul) ; on fête l'étagère une fois, et le paquet sera redemandé.
+      var fetee = raison in memo.paquets, demande = false;
+      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(String(age), raison) || ''; demande = true; } } catch (e) { paquet = ''; }
+      memo.paquets[raison] = demande ? 1 : 0; offert = !fetee || !!paquet;
     }
     noter();
     var suivant = jeu.i + 1 < recettes.length ? jeu.i + 1 : -1, tout = memo.fait[age].length === recettes.length;
     var f = $('#fete');
     f.className = '';
     f.innerHTML = '<canvas id="pluie" aria-hidden="true"></canvas><div class="aufour">' + four(D.gateaux[r.dessin]) + '</div>' +
-      '<div class="gloire"><div class="halo"><i class="rayons"></i><span class="vapeur"><i></i><i></i><i></i></span>' + D.svg(D.gateaux[r.dessin], '0 0 200 170', 'gateau') + '</div>' +
-      '<p class="sur">C’est prêt !</p><h2>' + r.nom + '</h2>' +
-      (offert ? '<div class="cadeau">' + paquetSvg() + '<p><b>' + (tout ? 'Toute la vitrine est pleine !' : 'Une étagère toute pleine !') + '</b>' +
-        (paquet ? ' Tu gagnes un paquet de Cartes des sciences.</p><a class="btn or" href="' + paquet + '">Ouvrir mon paquet</a>' : ' Bravo, quel beau travail !</p>') + '</div>' : '') +
-      '<div class="choix">' + (suivant >= 0 ? '<button type="button" class="btn" id="suivante">Recette suivante</button>' : '') + '<button type="button" class="btn clair" id="versvitrine">Ma vitrine</button></div></div>';
+      '<div class="gloire"><div class="halo"><i class="rayons"></i><span class="vapeur"><i></i><i></i><i></i></span><div class="flotte">' + D.svg(D.gateaux[r.dessin], '0 0 200 170', 'gateau') + '</div></div>' +
+      '<p class="sur">C’est prêt\u00a0!</p><h2>' + r.nom + '</h2>' +
+      (offert ? '<div class="cadeau">' + paquetSvg() + '<p><b>' + (tout ? 'Toute la vitrine est pleine\u00a0!' : 'Une étagère toute pleine\u00a0!') + '</b>' +
+        (paquet ? ' Tu gagnes un paquet de Cartes des sciences.</p><a class="btn or" href="' + paquet + '">Ouvrir mon paquet</a>' : ' Bravo, quel beau travail\u00a0!</p>') + '</div>' : '') +
+      '<div class="choix">' + (suivant >= 0 ? '<button type="button" class="btn" id="suivante">Recette suivante<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.500 5.500 19 12l-6.500 6.500"/></svg></button>' : '') +
+      '<button type="button" class="btn clair" id="versvitrine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500 12 4l8.500 7.500M6 10v9.500h12V10"/></svg>Ma vitrine</button></div></div>';
     montrer('fete');
     function gloire() {
       f.classList.add('sorti'); sons.bravo(); lancerConfettis();
-      dire('Bravo ! ' + r.nom + ' : c’est prêt !' + (offert && paquet ? ' Et tu gagnes un paquet de cartes !' : ''));
+      dire('Bravo\u00a0! ' + r.nom + '\u00a0: c’est prêt\u00a0!' + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0!' : ''));
       var b = $('#suivante') || $('#versvitrine'); if (b) plusTard(function () { b.focus({ preventScroll: true }); }, 900);
     }
     if (CALME.matches) { gloire(); return; }
@@ -708,10 +758,13 @@
     if (b.id === 'age4' || b.id === 'age7') { audio(); choisirAge(b.id === 'age4' ? 4 : 7); }
     else if (b.classList.contains('case')) { audio(); lancer(+b.dataset.i); }
     else if (b.id === 'pret') valider();
-    else if (b.id === 'suivante') lancer(jeu.i + 1);
+    else if (b.id === 'suivante') { if (document.body.dataset.ecran === 'fete') lancer(jeu.i + 1); }
     else if (b.id === 'versvitrine') vitrine(jeu.r.id);
     else if (b.id === 'maison') { if (document.body.dataset.ecran === 'vitrine') accueil(); else vitrine(); }
-    else if (b.id === 'redire') { audio(); dire(P.consigne(jeu.e)); pop($('.carton', fiche)); }
+    else if (b.id === 'redire') {      // la consigne, et l'aide si elle est affichée : tout ce qui est écrit peut se réécouter
+      var a = $('.aide', fiche);
+      audio(); dire(jeu.dit + (a && !a.hidden ? ' ' + a.innerHTML : '')); pop($('.carton', fiche));
+    }
     else if (b.id === 'son') {
       memo.muet = !memo.muet; noter(); majSon();
       if (memo.muet) { if (window.speechSynthesis) speechSynthesis.cancel(); } else { audio(); sons.ding(); }
@@ -721,6 +774,13 @@
   majSon();
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+
+  // la souris cligne des yeux : une classe posée un instant, plutôt qu'une animation qui tourne sans arrêt
+  setInterval(function () {
+    if (document.hidden || CALME.matches) return;
+    var y = $$('.souris .yeux'); y.forEach(function (x) { x.classList.add('cligne'); });
+    setTimeout(function () { y.forEach(function (x) { x.classList.remove('cligne'); }); }, 140);
+  }, 4600);
 
   // l'accueil : les dessins des deux portes
   $('#age4 .dessin').innerHTML = D.svg(D.gateaux.cupcakes, '0 0 200 170');
