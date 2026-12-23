@@ -240,7 +240,8 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
 @media (max-width: 760px), (orientation: portrait) and (max-width: 1100px) {
   #retour { padding: 0 12px; font-size: 15px; }
   #barre { gap: 6px; } #progres { padding: 5px 8px; }
-  #accueil { grid-template-columns: 1fr; align-content: safe center; gap: 6px; padding-top: 62px; }
+  #accueil { grid-template-columns: 1fr; align-content: safe center; gap: clamp(16px, 2.4vh, 30px); padding-top: 62px; }
+  body[data-ecran="accueil"] .sol { bottom: -42vh; }   /* la piste reste sous le texte d'accueil */
   #heros { max-width: min(100%, 44vh); }
   .titre { text-align: center; } .histoire { margin-inline: auto; } .ages { justify-content: center; }
   h1 { font-size: clamp(38px, 12vw, 92px); }
@@ -269,6 +270,12 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
   body[data-age="4"] .mots .option { flex: 1 1 0; font-size: clamp(30px, 11vw, 80px); min-height: clamp(96px, 15vh, 180px); }
   .images .option, .malles .option { padding: 6px; } .images .option span:not(.lot), .malles .option span { font-size: clamp(14px, 2.2vw + 6px, 28px); }
   .bande { font-size: clamp(20px, 4vw + 5px, 42px); gap: 14px 8px; } .tuile { min-height: clamp(52px, 7vh, 88px); border-radius: 14px; border-width: 3px; }
+}
+/* téléphone debout : Capucine et sa bulle sur une ligne, « Changer d'âge » dessous, pour une bulle large et courte */
+@media (max-width: 520px) and (orientation: portrait) {
+  #programme .loge { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 14px; }
+  #programme .capucine { grid-column: 1; grid-row: 1; } #programme .bulle { grid-column: 2; grid-row: 1; font-size: 16px; }
+  #changer { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
 }
 /* tablette tenue en hauteur : les affiches tiennent toutes à l'écran, sur trois colonnes */
 @media (orientation: portrait) and (min-width: 600px) and (max-width: 1100px) and (min-height: 900px) {

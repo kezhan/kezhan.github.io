@@ -214,7 +214,7 @@
     'Où est passé le lapin du magicien': 'lapin', 'Combien de balles lance le jongleur': 'balle', 'Est-ce que tu aimes les clowns': 'clown', 'Pourquoi le clown pleure-t-il': 'c-triste', 'Qui a caché mon chapeau': 'chapeau',
     'Comme ce tigre est grand': 'tigre', 'Comme ce clown est drôle': 'clown', 'Que ce chapiteau est beau': 'chapiteau',
     'J’habite sous le grand chapiteau': 'chapiteau', 'Je range mon chapeau dans la malle': 'chapeau',
-    'Le jongleur lance des balles': 'quilles', 'Dans la ménagerie, il y a des lions': 'lion', 'Le clown porte un nez rouge': 'clown', 'La fanfare a un tambour': 'tambour', 'Au cirque, on voit des clowns': 'chapiteau'
+    'Le jongleur lance des balles': 'balle', 'Dans la ménagerie, il y a des lions': 'lion', 'Le clown porte un nez rouge': 'clown', 'La fanfare a un tambour': 'tambour', 'Au cirque, on voit des clowns': 'chapiteau'
   };
   function sujetEtVerbe(s, forme) { return s.t === 'Je' && voyelle(forme) ? 'j’' + forme : (s.comme ? s.t : s.t.toLowerCase()) + ' ' + forme; }
   function debut(s, forme) { return s.t === 'Je' && voyelle(forme) ? 'J’' : s.t; }
