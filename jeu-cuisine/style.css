@@ -391,7 +391,7 @@ body[data-age="7"] .jeton i { display: block; font: 800 clamp(11px, 1.5vw, 16px)
   .fiche-q header .img { width: 56px; } .fiche-q h3 { font-size: 25px; }
   #zone.carte { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   #monde { display: flex; flex-direction: column; } #mappe { aspect-ratio: 1000 / 600; }
-  #fiche .img { width: 19vh; } #fiche .desc { font-size: 23px; } #fiche .ou { font-size: 21px; }
+  #fiche { gap: 8px; padding: 10px 14px; } #fiche .img { flex: none; width: 13vh; } #fiche .desc { font-size: 22px; } #fiche .ou { font-size: 20px; }
   #zone.quantites { align-items: center; }
 }
 /* personne ne touche l'écran depuis un moment, ou l'onglet est caché : tout s'arrête */
