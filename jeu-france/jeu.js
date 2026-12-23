@@ -1,0 +1,495 @@
+// Le tour de France des explorateurs : le moteur du jeu.
+// Une étape est gagnée quand chaque question a été réussie du premier coup ; une question ratée déclenche une aide
+// qui explique, puis revient plus tard. Rien ne tourne en boucle : les animations sont courtes et s'arrêtent seules.
+(function () {
+  'use strict';
+  var D = window.DONNEES, M = window.MISSIONS, R = M.REPERES, G = window.Geo.creer(D, R), Des = window.Dessins;
+  function $(id) { return document.getElementById(id); }
+  var calme = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var NS = 'http://www.w3.org/2000/svg';
+
+  // ---------- mémoire ----------
+  var CLE = 'france-progres', mem = { son: true, 4: {}, 7: {}, paquets: {} };
+  try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && lu[4] && lu[7]) { mem = lu; mem.paquets = mem.paquets || {}; } } catch (e) { /* pas de mémoire : on joue quand même */ }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
+
+  // ---------- sons (WebAudio) ----------
+  var ac = null;
+  function audio() {
+    if (!mem.son) return null;
+    try { if (!ac) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); } if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; }
+    return ac;
+  }
+  function note(f, quand, duree, type, vol, f2) {
+    var a = audio(); if (!a) return;
+    try {
+      var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + quand;
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + duree);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.16, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + duree + 0.05);
+    } catch (e) { /* pas de son */ }
+  }
+  var son = {
+    clic: function () { note(520, 0, 0.08, 'triangle', 0.1); },
+    juste: function () { note(660, 0, 0.14, 'triangle'); note(880, 0.11, 0.16, 'triangle'); note(1320, 0.22, 0.26, 'sine', 0.12); },
+    oui: function () { note(660, 0, 0.12, 'triangle', 0.1); note(784, 0.1, 0.18, 'triangle', 0.1); },
+    aide: function () { note(392, 0, 0.18, 'sine', 0.12); note(330, 0.16, 0.26, 'sine', 0.12); },
+    vol: function () { note(300, 0, 0.9, 'sine', 0.07, 700); },
+    bravo: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { note(f, i * 0.11, 0.3, 'triangle', 0.14); }); note(1568, 0.6, 0.5, 'sine', 0.1); }
+  };
+
+  // ---------- voix ----------
+  var voix = null;
+  function choisirVoix() {
+    try { var v = window.speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null; } catch (e) { voix = null; }
+  }
+  function parle() { return !!(mem.son && window.speechSynthesis && window.SpeechSynthesisUtterance); }
+  function dire(texte) {
+    if (!parle() || !texte) return;
+    try { window.speechSynthesis.cancel(); var u = new window.SpeechSynthesisUtterance(texte.replace(/…/g, ' ')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92; window.speechSynthesis.speak(u); } catch (e) { /* muet */ }
+  }
+  function taire() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+
+  // ---------- minuteries : tout s'annule quand on quitte une étape ----------
+  var minuteries = [], images = [];
+  function plusTard(f, ms) { var t = setTimeout(function () { minuteries = minuteries.filter(function (x) { return x !== t; }); f(); }, ms); minuteries.push(t); return t; }
+  function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; images.forEach(cancelAnimationFrame); images = []; taire(); }
+
+  // =====================================================================
+  //  La carte
+  // =====================================================================
+  function chemin(o) { var s = 'M' + o[0] + ' ' + o[1]; for (var i = 2; i < o.length; i += 2) s += 'L' + o[i] + ' ' + o[i + 1]; return s + 'Z'; }
+  function ligne(o) { var s = 'M' + o[0] + ' ' + o[1]; for (var i = 2; i < o.length; i += 2) s += 'L' + o[i] + ' ' + o[i + 1]; return s; }
+  function ech(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  var TEINTE = { hdf: 'a', nor: 'b', idf: 'c', ges: 'd', bre: 'c', pdl: 'a', cvl: 'd', bfc: 'b', naq: 'c', ara: 'a', occ: 'b', paca: 'd', cor: 'e' };
+  var COUPE = { paca: ['Provence-Alpes-', 'Côte d’Azur'], ara: ['Auvergne-', 'Rhône-Alpes'], bfc: ['Bourgogne-', 'Franche-Comté'], naq: ['Nouvelle-', 'Aquitaine'], cvl: ['Centre-', 'Val de Loire'], pdl: ['Pays de', 'la Loire'], hdf: ['Hauts-de-', 'France'], idf: ['Île-de-', 'France'] };
+  var NOM_PAYS = { esp: [42.0, -3.3], ita: [45.1, 8.7], che: [46.85, 8.2], deu: [50.3, 8.7], bel: [50.6, 4.7], gbr: [51.2, -1.6], lux: [49.78, 6.12], and: [42.33, 1.6], mco: [43.55, 7.75] };
+  var COTE_VILLE = { marseille: 'b', clermont: 'b', brest: 'b', nice: 'h', strasbourg: 'h', lille: 'h' };
+  var NOM_FLEUVE = { seine: [48.35, 3.75, 'la Seine'], loire: [47.62, 0.1, 'la Loire'], garonne: [44.2, 0.95, 'la Garonne'], rhone: [44.5, 5.25, 'le Rhône'] };
+  var NOM_MASSIF = { alpes: [44.95, 7.25, 'Alpes'], pyrenees: [42.45, 0.3, 'Pyrénées'], central: [44.85, 2.8, 'Massif central'], vosges: [48.35, 6.5, 'Vosges'], jura: [46.75, 5.6, 'Jura'] };
+  var COTE_LIEU = { eiffel: 'h', bretzel: 'h', camembert: 'h', msm: 'g', carnac: 'b', chambord: 'b', gard: 'b', blanc: 'b', pilat: 'd' };
+
+  function mont(m, id) {
+    var x = m[0], y = m[1], s = m[2] * (id === 'vosges' || id === 'jura' ? 15 : 20);
+    if (id === 'alpes' || id === 'pyrenees') {
+      return '<path d="M' + (x - s) + ' ' + (y + s * 0.6) + 'L' + x + ' ' + (y - s) + 'L' + (x + s) + ' ' + (y + s * 0.6) + 'Z" class="roc"/>' +
+        '<path d="M' + x + ' ' + (y - s) + 'L' + (x + s) + ' ' + (y + s * 0.6) + 'L' + (x + s * 0.15) + ' ' + (y + s * 0.6) + 'Z" class="rocOmbre"/>' +
+        '<path d="M' + x + ' ' + (y - s) + 'L' + (x - s * 0.42) + ' ' + (y - s * 0.33) + 'L' + (x - s * 0.12) + ' ' + (y - s * 0.2) + 'L' + (x + s * 0.1) + ' ' + (y - s * 0.4) + 'L' + (x + s * 0.4) + ' ' + (y - s * 0.36) + 'Z" class="neige"/>';
+    }
+    if (id === 'central') {
+      return '<path d="M' + (x - s) + ' ' + (y + s * 0.5) + 'Q' + (x - s * 0.45) + ' ' + (y - s * 0.7) + ' ' + (x - s * 0.25) + ' ' + (y - s * 0.6) + 'Q' + x + ' ' + (y - s * 0.4) + ' ' + (x + s * 0.25) + ' ' + (y - s * 0.6) + 'Q' + (x + s * 0.45) + ' ' + (y - s * 0.7) + ' ' + (x + s) + ' ' + (y + s * 0.5) + 'Z" class="puy"/>';
+    }
+    return '<path d="M' + (x - s) + ' ' + (y + s * 0.5) + 'Q' + x + ' ' + (y - s * 1.3) + ' ' + (x + s) + ' ' + (y + s * 0.5) + 'Z" class="ballonMont"/>';
+  }
+  function nom(x, y, lignes, classe, de, ancre) {
+    var h = classe.indexOf('n-pays') > -1 ? 30 : 26, y0 = y - (lignes.length - 1) * h / 2, t = '';
+    lignes.forEach(function (l, i) { t += '<tspan x="' + x + '" y="' + (y0 + i * h) + '">' + ech(l) + '</tspan>'; });
+    return '<text class="nom ' + classe + '"' + (de ? ' data-de="' + de + '"' : '') + ' text-anchor="' + (ancre || 'middle') + '">' + t + '</text>';
+  }
+  function nomVille(v, garde) {
+    var c = COTE_VILLE[v.id] || 'd', x = v.x, y = v.y + 9, a = 'start';
+    if (c === 'd') x += 22; else { a = 'middle'; y = c === 'b' ? v.y + 44 : v.y - 24; }
+    return nom(x, y, [v.nom], 'n-villes' + (garde ? ' garde' : ''), 'ville:' + v.id, a);
+  }
+  function marqueVille(v) { return '<g class="ville" data-id="ville:' + v.id + '" transform="translate(' + v.x + ' ' + v.y + ')"><circle r="15"/><circle r="5" class="coeur"/></g>'; }
+
+  function carteFrance(c, garde) {
+    c = c || {}; garde = garde || c.garde || {};
+    var noms = c.noms || {}, h = '', n = '';
+    h += '<defs><pattern id="vagues" width="64" height="36" patternUnits="userSpaceOnUse"><path d="M4 12q7-7 14 0t14 0M36 30q7-7 14 0t14 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" stroke-linecap="round"/></pattern></defs>';
+    h += '<rect class="mer" data-id="zone:mer" width="' + D.vue[0] + '" height="' + D.vue[1] + '"/><rect class="houle" width="' + D.vue[0] + '" height="' + D.vue[1] + '" fill="url(#vagues)"/>';
+    h += '<g class="lesPays">' + D.pays.map(function (p) { return '<path class="pay" data-id="pays:' + p.id + '" d="' + p.polys.map(chemin).join('') + '"/>'; }).join('') + '</g>';
+    var tout = D.regions.map(function (r) { return r.polys.map(chemin).join(''); }).join('');
+    h += '<path class="rivage" d="' + tout + '"/>';
+    h += '<g class="lesRegions' + (c.regions ? ' couleurs' : '') + '">' + D.regions.map(function (r) { return '<path class="reg t-' + TEINTE[r.id] + '" data-id="region:' + r.id + '" d="' + r.polys.map(chemin).join('') + '"/>'; }).join('') + '</g>';
+    if (c.massifs) h += '<g class="lesMassifs">' + D.massifs.map(function (m) { return '<g class="massif m-' + m.id + '" data-id="massif:' + m.id + '"><path class="socle" d="' + chemin(m.poly) + '"/>' + m.monts.map(function (q) { return mont(q, m.id); }).join('') + '</g>'; }).join('') + '</g>';
+    if (c.fleuves) h += '<g class="lesFleuves">' + D.fleuves.filter(function (f) { return c.fleuves.indexOf(f.id) > -1; }).map(function (f) { return '<g class="fleuve" data-id="fleuve:' + f.id + '"><path class="lit" d="' + ligne(f.pts) + '"/><path class="eau" d="' + ligne(f.pts) + '"/></g>'; }).join('') + '</g>';
+    if (c.decor) {
+      h += '<g class="decor">';
+      R.decor.arbres.forEach(function (p, i) { var x = G.X(p[1]), y = G.Y(p[0]); h += i % 3 === 2 ? '<path d="M' + (x - 12) + ' ' + (y + 12) + 'L' + x + ' ' + (y - 20) + 'L' + (x + 12) + ' ' + (y + 12) + 'Z" class="sapin"/>' : '<path d="M' + x + ' ' + (y + 14) + 'v-10" class="tronc"/><circle cx="' + x + '" cy="' + (y - 4) + '" r="12" class="feuille"/>'; });
+      R.decor.voiliers.forEach(function (p) { var x = G.X(p[1]), y = G.Y(p[0]); h += '<g transform="translate(' + (x - 22) + ' ' + (y - 24) + ') scale(.4)">' + Des.g('bateau') + '</g>'; });
+      R.decor.poissons.forEach(function (p) { var x = G.X(p[1]), y = G.Y(p[0]); h += '<g transform="translate(' + (x - 18) + ' ' + (y - 18) + ') scale(.3)">' + Des.g('poisson') + '</g>'; });
+      h += '</g>';
+    }
+    if (c.rose) {
+      var rx = G.X(-4.5), ry = G.Y(44.4);
+      h += '<g class="rose" transform="translate(' + rx + ' ' + ry + ')"><g transform="translate(-78 -78) scale(1.3)">' + Des.g('rose') + '</g>' +
+        '<text y="-84">N</text><text y="112">S</text><text x="98" y="12">E</text><text x="-98" y="12">O</text></g>';
+    }
+    if (c.bouches) h += '<g class="lesBouches">' + Object.keys(R.bouches).map(function (k) { var b = R.bouches[k]; return '<g class="bouche" data-id="bouche:' + k + '" transform="translate(' + b.x + ' ' + b.y + ')"><circle r="24"/><path d="M-13 2q6.500-7 13 0t13 0"/></g>'; }).join('') + '</g>';
+    h += '<g id="lesVilles"></g>';
+    if (c.lieux) h += '<g class="lesLieux">' + c.lieux.map(function (k) { var l = R.lieux[k]; return '<g class="lieu" data-id="lieu:' + k + '" transform="translate(' + l.x + ' ' + l.y + ')"><path d="M0 0C-16 -22 -20 -30 -20 -40a20 20 0 0 1 40 0c0 10-4 18-20 40z"/><circle cy="-40" r="8"/></g>'; }).join('') + '</g>';
+    // les noms : cachés pendant les questions, sauf ceux que l'étape garde (classe « garde »)
+    D.pays.forEach(function (p) { var q = NOM_PAYS[p.id]; if (q) n += nom(G.X(q[1]), G.Y(q[0]), [p.nom], 'n-pays' + (p.id === 'lux' || p.id === 'and' || p.id === 'mco' ? ' petit' : '') + (noms.pays ? '' : ' jamais') + (garde.pays ? ' garde' : ''), 'pays:' + p.id); });
+    Object.keys(R.mers).forEach(function (k) { var m = R.mers[k]; n += nom(m.x, m.y, m.mot, 'n-mers' + (noms.mers ? '' : ' jamais') + (garde.mers ? ' garde' : ''), 'mer:' + k); });
+    D.regions.forEach(function (r) { n += nom(r.centre[0], r.centre[1] + 8, COUPE[r.id] || [r.nom], 'n-regions' + (noms.regions ? '' : ' jamais'), 'region:' + r.id); });
+    if (c.massifs) D.massifs.forEach(function (m) { var q = NOM_MASSIF[m.id]; n += nom(G.X(q[1]), G.Y(q[0]), [q[2]], 'n-massifs' + (noms.massifs ? '' : ' jamais'), 'massif:' + m.id); });
+    if (c.fleuves) D.fleuves.forEach(function (f) { if (c.fleuves.indexOf(f.id) < 0) return; var q = NOM_FLEUVE[f.id]; n += nom(G.X(q[1]), G.Y(q[0]), [q[2]], 'n-fleuves' + (noms.fleuves ? '' : ' jamais'), 'fleuve:' + f.id); });
+    if (c.lieux) c.lieux.forEach(function (k) {
+      var l = R.lieux[k], co = COTE_LIEU[k], x = l.x, y = l.y - 70, a = 'middle';
+      if (co === 'b') y = l.y + 30; else if (co === 'd') { x = l.x + 26; y = l.y - 30; a = 'start'; } else if (co === 'g') { x = l.x - 26; y = l.y - 30; a = 'end'; }
+      n += nom(x, y, [l.nom], 'n-lieux', 'lieu:' + k, a);
+    });
+    h += '<g id="lesNoms">' + n + '</g><g id="nomsVilles"></g><g id="jetons"></g><g id="ballon" hidden><g transform="translate(-45 -112) scale(.75)">' + Des.g('ballon') + '</g></g><g id="effets"></g>';
+    return h;
+  }
+
+  var COUL_OM = { guadeloupe: '#ff6b5a', martinique: '#f0a81e', guyane: '#2fa888', mayotte: '#a06fd6', reunion: '#2e9dbd' };
+  var BULLE_OM = { guadeloupe: [-44, -44], martinique: [56, -18], guyane: [52, 34], mayotte: [-40, -44], reunion: [42, 34] };
+  function carteMonde() {
+    var W = D.monde, P = W.proj, h = '';
+    function x(lon) { return (lon - P.ouest) * P.k; } function y(lat) { return (P.nord - lat) * P.k; }
+    h += '<defs><pattern id="vagues" width="64" height="36" patternUnits="userSpaceOnUse"><path d="M4 12q7-7 14 0t14 0M36 30q7-7 14 0t14 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.2" stroke-linecap="round"/></pattern></defs>';
+    h += '<rect class="mer" width="' + W.vue[0] + '" height="' + W.vue[1] + '"/><rect class="houle" width="' + W.vue[0] + '" height="' + W.vue[1] + '" fill="url(#vagues)"/>';
+    h += '<path class="terre" d="' + W.terres.map(chemin).join('') + '"/><path class="metropole" d="' + W.france.map(chemin).join('') + '"/>';
+    [['Amérique', 'du Nord', 48, -98, 'start'], ['Amérique', 'du Sud', -12, -57, 'middle'], ['Afrique', '', 12, 20, 'middle'], ['Europe', '', 52, 30, 'middle']].forEach(function (c) { h += '<text class="continent" text-anchor="' + c[4] + '"><tspan x="' + (x(c[3]) + (c[4] === 'start' ? 10 : 0)) + '" y="' + y(c[2]) + '">' + c[0] + '</tspan>' + (c[1] ? '<tspan x="' + (x(c[3]) + (c[4] === 'start' ? 10 : 0)) + '" dy="24">' + c[1] + '</tspan>' : '') + '</text>'; });
+    [['océan', 'Atlantique', 30, -42], ['océan', 'Indien', -30, 72]].forEach(function (c) { h += '<text class="ocean" text-anchor="middle"><tspan x="' + x(c[3]) + '" y="' + y(c[2]) + '">' + c[0] + '</tspan><tspan x="' + x(c[3]) + '" dy="24">' + c[1] + '</tspan></text>'; });
+    h += '<text class="laFrance" x="' + (x(2) + 34) + '" y="' + (y(47) - 22) + '">France</text><path class="trait" d="M' + (x(2) + 30) + ' ' + (y(47) - 20) + 'L' + (x(2.5) + 4) + ' ' + (y(47) - 4) + '"/>';
+    D.outremer.forEach(function (o) {
+      var b = BULLE_OM[o.id];
+      h += '<g class="om" data-id="om:' + o.id + '"><path class="trait" d="M' + o.x + ' ' + o.y + 'l' + b[0] + ' ' + b[1] + '"/><circle cx="' + o.x + '" cy="' + o.y + '" r="5" fill="' + COUL_OM[o.id] + '"/><circle class="bulle" cx="' + (o.x + b[0]) + '" cy="' + (o.y + b[1]) + '" r="20" fill="' + COUL_OM[o.id] + '"/></g>';
+    });
+    return h + '<g id="effets"></g>';
+  }
+
+  // =====================================================================
+  //  État du jeu
+  // =====================================================================
+  var etat = { age: null, m: null, q: null, phase: 'accueil', file: [], maitrise: {}, premiere: true, carteDe: null, ballon: null };
+  var svg = $('carte');
+
+  function ecran(nom) {
+    document.body.dataset.ecran = nom;
+    ['accueil', 'carnet', 'jeu'].forEach(function (s) { $(s).hidden = s !== nom; });
+    $('bravo').hidden = true;
+    $('versCarnet').hidden = nom !== 'jeu'; $('progres').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu' || !(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  }
+  function missions() { return M[etat.age]; }
+  function faite(m) { return !!mem[etat.age][m.id]; }
+  function ouverte(i) { return i === 0 || faite(missions()[i - 1]) || faite(missions()[i]); }
+
+  // ---------- accueil ----------
+  function accueil() {
+    toutArreter(); etat.phase = 'accueil'; delete document.body.dataset.age; ecran('accueil');
+    var v = $('vitrine');
+    if (!v.firstChild) {
+      v.setAttribute('viewBox', '0 0 ' + D.vue[0] + ' ' + D.vue[1]);
+      v.innerHTML = carteFrance({ decor: 1, massifs: 1, fleuves: ['seine', 'loire', 'garonne', 'rhone'] });
+      var paris = G.index['ville:paris'], b = v.querySelector('#ballon'); b.removeAttribute('hidden'); b.setAttribute('transform', 'translate(' + paris.x + ' ' + (paris.y - 6) + ') scale(1.5)');
+      v.querySelector('#lesVilles').innerHTML = marqueVille(paris);
+      Array.prototype.forEach.call(v.querySelectorAll('[id]'), function (e) { if (e.id !== 'vagues') e.removeAttribute('id'); });
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-dessin]'), function (e) { e.innerHTML = Des.svg(e.dataset.dessin); });
+
+  // ---------- carnet ----------
+  function carnet() {
+    toutArreter(); etat.phase = 'carnet'; etat.m = null; ecran('carnet');
+    var liste = missions(), nb = liste.filter(faite).length, tout = nb === liste.length;
+    $('carnetAge').textContent = etat.age + ' ans';
+    $('carnetTexte').textContent = tout ? 'Tous les tampons sont gagnés. Tu peux rejouer les étapes que tu veux !' : (etat.age === '4' ? 'Gagne un tampon à chaque étape.' : 'Gagne un tampon à chaque étape : ' + nb + ' sur ' + liste.length + '.');
+    var prochaine = -1; liste.forEach(function (m, i) { if (prochaine < 0 && !faite(m)) prochaine = i; });
+    $('tampons').innerHTML = liste.map(function (m, i) {
+      var ok = ouverte(i);
+      return '<li><button type="button" class="tampon' + (faite(m) ? ' fait' : '') + (i === prochaine ? ' ici' : '') + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + ' aria-label="Étape ' + (i + 1) + ' : ' + ech(m.titre) + (faite(m) ? ' (réussie)' : ok ? '' : ' (fermée)') + '">' +
+        '<span class="rond">' + Des.svg(m.icone) + '<i>' + (i + 1) + '</i></span><b>' + ech(m.titre) + '</b></button></li>';
+    }).join('');
+    if (etat.age === '4') dire(tout ? 'Bravo ! Tu as tous les tampons.' : 'Choisis une étape.');
+  }
+  $('tampons').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; son.clic(); ouvrir(missions()[+b.dataset.i]); });
+
+  // ---------- une étape ----------
+  function ouvrir(m) {
+    toutArreter(); ecran('jeu');
+    etat.m = m; etat.maitrise = {}; etat.file = m.questions.slice(); etat.q = null; etat.premiere = true; etat.carteDe = null; etat.revision = false;
+    $('etape').textContent = (missions().indexOf(m) + 1) + '. ' + m.titre;
+    $('tampon').innerHTML = '<span class="rond">' + Des.svg(m.icone) + '</span><b id="compte"></b>';
+    progres();
+    if (m.observe) observer(); else if (m.demo) demo(); else suivante();
+  }
+  function progres() {
+    var m = etat.m, n = 0;
+    $('progres').innerHTML = m.questions.map(function (q) { var ok = etat.maitrise[q.id]; if (ok) n++; return '<li class="' + (ok ? 'ok' : '') + (etat.q === q && etat.phase !== 'observe' ? ' ici' : '') + '"></li>'; }).join('');
+    var c = $('compte'); if (c) c.textContent = n + ' / ' + m.questions.length;
+    $('tampon').style.setProperty('--plein', (n / m.questions.length * 100) + '%');
+  }
+
+  function poserCarte(q) {
+    var m = etat.m, c = (q && q.calques) || m.calques || {}, monde = q ? (q.calques ? q.monde : m.monde) : m.monde, sans = !!m.sansCarte && !(q && q.calques);
+    document.body.dataset.mode = sans ? 'sans' : monde ? 'monde' : 'carte';
+    if (sans) return;
+    var cle = monde ? 'monde' : c;
+    if (etat.carteDe !== cle) {
+      etat.carteDe = cle; etat.ballon = null;
+      var vue = monde ? D.monde.vue : D.vue;
+      svg.setAttribute('viewBox', '0 0 ' + vue[0] + ' ' + vue[1]);
+      $('cadre').style.setProperty('--ratio', vue[0] / vue[1]);
+      svg.setAttribute('class', monde ? 'monde' : 'france');
+      svg.innerHTML = monde ? carteMonde() : carteFrance(c);
+      etat.calques = c; etat.monde = !!monde;
+      if (!monde && c.ballon) placerBallon(G.index['ville:' + c.ballon]);
+    }
+  }
+  function villesDe(q, c) {
+    var ids = (c.villes || []).slice();
+    if (q && q.cibles) q.cibles.forEach(function (id) { if (id.indexOf('ville:') === 0 && ids.indexOf(id.slice(6)) < 0) ids.push(id.slice(6)); });
+    if (q && q.seules) ids = q.cibles.map(function (id) { return id.slice(6); }).concat([q.depart]);
+    return ids.map(function (id) { return G.index['ville:' + id]; });
+  }
+  function poserVilles(q) {
+    if (etat.monde || document.body.dataset.mode === 'sans') return;
+    var c = etat.calques, v = villesDe(q, c), garde = c.garde && c.garde.villes;
+    svg.querySelector('#lesVilles').innerHTML = v.map(marqueVille).join('');
+    svg.querySelector('#nomsVilles').innerHTML = v.map(function (x) { return nomVille(x, garde); }).join('');
+  }
+  function nettoyer() {
+    Array.prototype.forEach.call(svg.querySelectorAll('.aide,.montre,.brille,.non'), function (e) { e.classList.remove('aide', 'montre', 'brille', 'non'); });
+    var e = svg.querySelector('#effets'); if (e) e.innerHTML = '';
+    var j = svg.querySelector('#jetons'); if (j) j.innerHTML = '';
+  }
+  function panneau(o) {
+    $('consigne').textContent = o.consigne || '';
+    $('intro').hidden = !o.intro; $('intro').textContent = o.intro || '';
+    var v = $('vignette'); v.hidden = !o.montre; v.innerHTML = o.montre ? Des.svg(o.montre) + (o.legende ? '<b>' + ech(o.legende) + '</b>' : '') : '';
+    var a = $('aide'); a.hidden = true; a.className = ''; a.textContent = '';
+    $('pret').hidden = !o.pret; $('suite').hidden = true;
+    var ch = $('choix'); ch.hidden = !o.choix; ch.innerHTML = ''; ch.className = '';
+    if (o.choix) {
+      var liste = o.choix.slice();
+      if (o.melange) for (var i = liste.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = liste[i]; liste[i] = liste[k]; liste[k] = t; }
+      ch.className = liste[0].dessin ? 'scenes n' + liste.length : liste[0].om ? 'om' : o.croix ? 'mots croix' : 'mots';
+      ch.innerHTML = liste.map(function (c) {
+        if (c.om) { var t = G.index['om:' + c.id]; return '<button type="button" data-id="' + c.id + '" style="--c:' + COUL_OM[c.id] + '"><svg viewBox="-6 -6 112 112" aria-hidden="true"><path d="' + t.polys.map(chemin).join('') + '"/></svg><i></i><b>' + ech(M.NOM_OM[c.id].replace(/^la /, '')) + '</b></button>'; }
+        if (c.dessin) return '<button type="button" data-id="' + c.id + '" aria-label="' + ech(c.mot) + '">' + Des.svg(c.dessin) + '</button>';
+        return '<button type="button" data-id="' + c.id + '" class="c-' + c.id + '">' + ech(c.mot) + '</button>';
+      }).join('') + (o.croix ? '<span class="milieu" aria-hidden="true">' + Des.svg('rose') + '</span>' : '');
+    }
+  }
+  function message(texte, genre) { var a = $('aide'); a.hidden = !texte; a.className = genre || ''; a.textContent = texte || ''; }
+
+  // ---------- observer (7 ans) : la carte avec ses noms, avant les questions ----------
+  function observer() {
+    var m = etat.m; etat.phase = 'observe'; etat.q = null;
+    poserCarte(null); poserVilles(null); nettoyer(); svg.classList.add('observe');
+    panneau({ consigne: m.intro, pret: true, choix: m.monde ? m.questions[0].choix : null });
+    if (m.monde) $('choix').classList.add('observe');
+    message(m.monde ? 'Touche une carte pour en savoir plus.' : 'Touche la carte pour en savoir plus, puis lance-toi !', 'info');
+    progres();
+  }
+  function info(id) {
+    var k = id.split(':')[1], t = id.split(':')[0];
+    if (t === 'ville') return M.AIDE_VILLE[k] || G.index[id].nom;
+    if (t === 'fleuve') return M.AIDE_FLEUVE[k];
+    if (t === 'massif') return M.AIDE_MASSIF[k];
+    if (t === 'region') return M.AIDE_REGION[k];
+    if (t === 'lieu') return M.TRESORS[k][1];
+    if (t === 'om') return M.AIDE_OM[k];
+    return M.AIDE_VOISIN[id] ? M.AIDE_VOISIN[id][1] : '';
+  }
+  function decouvrables() { var s = []; etat.m.questions.forEach(function (q) { (q.cibles || []).forEach(function (c) { if (s.indexOf(c) < 0) s.push(c); }); }); return s; }
+  $('pret').addEventListener('click', function () { son.clic(); svg.classList.remove('observe'); suivante(); });
+
+  // ---------- démonstration (4 ans) ----------
+  function demo() {
+    var m = etat.m; etat.phase = 'demo';
+    poserCarte(null); nettoyer();
+    var v = G.index[m.demo];
+    svg.querySelector('#lesVilles').innerHTML = marqueVille(v);
+    panneau({ consigne: m.intro, montre: 'eiffel' }); progres();
+    halo(m.demo); jeton('eiffel', v.x, v.y - 20, 0.8);
+    dire(m.intro);
+    plusTard(function () { etat.premiere = false; suivante(); }, parle() ? 5200 : 3200);
+  }
+
+  // ---------- les questions ----------
+  function suivante() {
+    var m = etat.m;
+    if (!etat.file.length) return gagner();
+    var q = etat.file.shift();
+    etat.q = q; etat.phase = 'quiz'; etat.touche = null;
+    poserCarte(q); nettoyer(); svg.classList.remove('observe'); poserVilles(q);
+    panneau({ consigne: q.t, montre: q.montre || (etat.age === '4' && !m.sansCarte ? (q.fleuve ? 'bateau' : m.icone) : null), legende: q.legende, choix: q.choix, melange: m.melange, croix: q.croix, intro: etat.premiere && !m.observe && etat.age === '7' ? m.intro : '' });
+    if (q.fleuve) { var f = svg.querySelector('[data-id="fleuve:' + q.fleuve + '"]'); if (f) f.classList.add('brille'); var p = G.surLigne(G.index['fleuve:' + q.fleuve].pts, 0.03); jeton('bateau', p[0], p[1] - 10, 0.5, 'barque'); }
+    if (q.depart && !etat.monde) placerBallon(G.index['ville:' + q.depart]);
+    progres();
+    if (etat.age === '4') dire((etat.premiere && m.intro ? m.intro + ' ' : '') + (q.dit || q.t));
+    etat.premiere = false;
+  }
+  function relire() { var q = etat.q; if (etat.phase === 'observe' || etat.phase === 'demo') return dire(etat.m.intro); if (!q) return; dire(etat.phase === 'aide' ? q.aide : (q.dit || q.t)); }
+
+  function repondre(id, x, y, bouton) {
+    var q = etat.q;
+    if (!q || (etat.phase !== 'quiz' && etat.phase !== 'aide')) return;
+    if (id === q.bon) {
+      var premier = etat.phase === 'quiz';
+      etat.phase = 'anim';
+      if (premier) { etat.maitrise[q.id] = true; son.juste(); } else { son.oui(); etat.file.push(q); reviser(); }
+      if (bouton) bouton.classList.add('juste');
+      var but = cibleXY(q.bon), px = x == null ? (but ? but[0] : null) : x, py = y == null ? (but ? but[1] : null) : y;
+      if (px != null && !etat.monde && document.body.dataset.mode !== 'sans') { eclat(px, py); if (q.montre && etat.age === '4') jeton(q.montre, px, py, 0.7); }
+      if (q.revele && but) jeton(q.revele, but[0], but[1] - 34, 0.7);
+      if (q.nomme || q.choix) nommer(q.bon);
+      Array.prototype.forEach.call(svg.querySelectorAll('.aide'), function (e) { e.classList.remove('aide'); });
+      progres();
+      var texte = etat.age === '4' ? (premier ? q.bravo || 'Bravo !' : 'Oui, c’est là !') : (premier ? 'Bravo ! ' : 'Oui. ') + q.aide;
+      message(texte, premier ? 'bien' : 'info');
+      if (etat.age === '4') dire(texte);
+      var apres = function () {
+        if (etat.age === '7' && etat.file.length) { etat.phase = 'lu'; $('suite').hidden = false; $('suite').focus({ preventScroll: true }); }
+        else plusTard(suivante, etat.age === '7' ? 1700 : (parle() ? 1300 + texte.length * 62 : 1500));
+      };
+      if (q.vol && !etat.monde) voler(q.arrivee ? cibleXY('ville:' + q.arrivee) : [px, py], apres);
+      else if (q.fleuve) descendre(q.fleuve, apres);
+      else apres();
+    } else {
+      son.aide();
+      if (bouton) { bouton.classList.add('non'); bouton.disabled = true; }
+      if (x != null) rond(x, y);
+      etat.phase = 'aide';
+      message(q.aide, 'aide'); montrer(q.bon); if (q.nomme) nommer(q.bon);
+      if (etat.age === '4') dire(q.aide + ' À toi : touche ce qui clignote.');
+    }
+  }
+  // quand il ne reste que la question ratée, une question déjà réussie passe avant : on ne redemande pas tout de suite ce qu'on vient de montrer
+  function reviser() {
+    if (etat.file.length !== 1) return;
+    var faites = etat.m.questions.filter(function (x) { return etat.maitrise[x.id] && x !== etat.q; });
+    if (faites.length) etat.file.unshift(faites[Math.floor(Math.random() * faites.length)]);
+  }
+  $('suite').addEventListener('click', function () { if (etat.phase !== 'lu') return; son.clic(); suivante(); });
+
+  function cibleXY(id) { if (etat.monde || document.body.dataset.mode === 'sans' || !/:/.test(id)) return null; return G.centre(id); }
+  function nommer(id) {
+    Array.prototype.forEach.call(svg.querySelectorAll('.nom'), function (e) { if (e.dataset.de === id || e.dataset.de === 'fleuve:' + id) e.classList.add('montre'); });
+    var b = $('choix').querySelector('[data-id="' + id + '"]'); if (b) b.classList.add('nomme');
+  }
+  function montrer(id) {
+    var b = $('choix').querySelector('[data-id="' + id + '"]');
+    if (b) { b.classList.add('aide'); return; }
+    if (id.indexOf('zone:') === 0) {
+      var sel = { 'zone:mer': '.mer', 'zone:terre': '.lesRegions,.lesPays', 'zone:montagne': '.lesMassifs', 'zone:campagne': '.lesRegions' }[id];
+      Array.prototype.forEach.call(svg.querySelectorAll(sel), function (e) { e.classList.add('aide'); });
+    } else { var e = svg.querySelector('[data-id="' + id + '"]'); if (e) e.classList.add('aide'); }
+    halo(id);
+  }
+  function el(nom, attrs) { var e = document.createElementNS(NS, nom); Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
+  function halo(id) { var p = G.centre(id), f = svg.querySelector('#effets'); if (!p || !f) return; f.appendChild(el('circle', { 'class': 'halo', cx: p[0], cy: p[1], r: /^(region|pays|massif|mer|zone)/.test(id) ? 60 : 38 })); }
+  function rond(x, y) { var f = svg.querySelector('#effets'); if (!f) return; var c = el('circle', { 'class': 'rate', cx: x, cy: y, r: 26 }); f.appendChild(c); plusTard(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 900); }
+  function eclat(x, y) {
+    var f = svg.querySelector('#effets'); if (!f) return;
+    var g = el('g', { 'class': 'eclat', transform: 'translate(' + x + ' ' + y + ')' }), h = '';
+    for (var i = 0; i < 8; i++) h += '<path style="--a:' + (i * 45) + 'deg" d="M0 -9l2.6 6 6.4.600-4.800 4.300 1.500 6.300L0 4l-5.700 3.200 1.500-6.300-4.800-4.300 6.400-.600z"/>';
+    g.innerHTML = h; f.appendChild(g);
+    plusTard(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 1000);
+  }
+  function jeton(dessin, x, y, e, classe) {
+    var j = svg.querySelector('#jetons'); if (!j) return null;
+    var g = el('g', { 'class': 'jeton ' + (classe || ''), transform: 'translate(' + x + ' ' + y + ')' });
+    g.innerHTML = '<g class="pop"><g transform="translate(' + (-60 * e) + ' ' + (-60 * e) + ') scale(' + e + ')">' + Des.g(dessin) + '</g></g>';
+    j.appendChild(g); return g;
+  }
+
+  // ---------- le ballon et le petit bateau : des trajets courts, qui s'arrêtent seuls ----------
+  function placerBallon(p) { var b = svg.querySelector('#ballon'); if (!b || !p) return; b.removeAttribute('hidden'); var x = p.x == null ? p[0] : p.x, y = p.y == null ? p[1] : p.y; etat.ballon = [x, y]; b.setAttribute('transform', 'translate(' + x + ' ' + y + ')'); }
+  function anime(duree, pas, fin) {
+    if (calme.matches || document.hidden) { pas(1); fin(); return; }
+    var t0 = null, id;
+    function image(t) {
+      images = images.filter(function (x) { return x !== id; });
+      if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / duree); pas(k);
+      if (k < 1) { id = requestAnimationFrame(image); images.push(id); } else fin();
+    }
+    id = requestAnimationFrame(image); images.push(id);
+  }
+  function voler(vers, fin) {
+    var b = svg.querySelector('#ballon'); if (!b || !vers || !etat.ballon) return fin();
+    var de = etat.ballon.slice(), d = Math.hypot(vers[0] - de[0], vers[1] - de[1]);
+    son.vol();
+    anime(900 + d * 1.6, function (k) {
+      var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, x = de[0] + (vers[0] - de[0]) * e, y = de[1] + (vers[1] - de[1]) * e - Math.sin(Math.PI * e) * Math.min(70, d * 0.18);
+      b.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + (1 + Math.sin(Math.PI * e) * 0.18).toFixed(3) + ')');
+    }, function () { placerBallon(vers); fin(); });
+  }
+  function descendre(f, fin) {
+    var barque = svg.querySelector('.barque'), pts = G.index['fleuve:' + f].pts, bouche = G.index['bouche:' + f], L = G.longueur(pts);
+    if (!barque) return fin();
+    var reste = Math.hypot(bouche.x - pts[pts.length - 2], bouche.y - pts[pts.length - 1]), tot = L + reste;
+    anime(2600, function (k) {
+      var s = k * tot, p = s <= L ? G.surLigne(pts, s / L) : [pts[pts.length - 2] + (bouche.x - pts[pts.length - 2]) * (s - L) / (reste || 1), pts[pts.length - 1] + (bouche.y - pts[pts.length - 1]) * (s - L) / (reste || 1)];
+      barque.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + (p[1] - 10).toFixed(1) + ')');
+    }, fin);
+  }
+
+  // ---------- gagner une étape ----------
+  function gagner() {
+    var m = etat.m, liste = missions(), i = liste.indexOf(m), neuf = !faite(m);
+    etat.phase = 'fin'; etat.q = null; progres();
+    mem[etat.age][m.id] = 1;
+    var adresse = '';
+    if (neuf) {                       // un seul paquet par étape réussie : la raison porte le nom de l'étape
+      try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(etat.age, 'france-' + m.id) || ''; } catch (e) { adresse = ''; }
+    }
+    garder();
+    var tout = liste.every(faite), derniere = i === liste.length - 1;
+    $('bravoTampon').innerHTML = '<span class="rond">' + Des.svg(m.icone) + '</span>';
+    $('bravoTitre').textContent = tout && derniere ? 'Tour de France terminé !' : 'Tampon gagné !';
+    $('bravoTexte').textContent = tout && derniere ? (etat.age === '4' ? 'Tu connais la mer, la montagne, les fleuves et Paris. Bravo, explorateur !' : 'Villes, fleuves, montagnes, régions, outre-mer : tu connais la France comme un vrai explorateur.')
+      : 'Étape ' + (i + 1) + ' réussie : ' + m.titre + '.';
+    var p = $('paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
+    $('bravoSuite').hidden = derniere; $('bravoJeux').hidden = !derniere;
+    $('bravo').hidden = false; document.body.dataset.ecran = 'bravo';
+    son.bravo();
+    if (etat.age === '4') dire(tout && derniere ? 'Bravo ! Tu as fini le tour de France !' : 'Bravo ! Tu as gagné un tampon !');
+    (derniere ? $('bravoCarnet') : $('bravoSuite')).focus({ preventScroll: true });
+  }
+  $('bravoCarnet').addEventListener('click', function () { son.clic(); carnet(); });
+  $('bravoSuite').addEventListener('click', function () { son.clic(); var l = missions(), i = l.indexOf(etat.m); if (i + 1 < l.length) ouvrir(l[i + 1]); else carnet(); });
+
+  // ---------- toucher la carte ----------
+  function pointCarte(e) {
+    var m = svg.getScreenCTM(); if (!m) return null;
+    var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; p = p.matrixTransform(m.inverse()); return [p.x, p.y];
+  }
+  svg.addEventListener('click', function (e) {
+    var p = pointCarte(e); if (!p) return;
+    if (etat.phase === 'observe') {
+      if (etat.monde) return;
+      var id = G.cible(p[0], p[1], decouvrables());
+      nettoyer(); if (!id) return;
+      son.clic(); montrer(id); message(info(id), 'info'); return;
+    }
+    var q = etat.q; if (!q || !q.cibles || etat.monde) return;
+    if (etat.phase !== 'quiz' && etat.phase !== 'aide') return;
+    var c = G.cible(p[0], p[1], q.cibles);
+    if (!c) return;                    // ni juste ni faux : un endroit qui n'est pas une réponse
+    repondre(c, p[0], p[1], null);
+  });
+  $('choix').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (etat.phase === 'observe') { son.clic(); Array.prototype.forEach.call($('choix').children, function (x) { x.classList.remove('aide'); }); b.classList.add('aide'); message(info('om:' + b.dataset.id), 'info'); return; }
+    repondre(b.dataset.id, null, null, b);
+  });
+
+  // ---------- boutons ----------
+  Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) {
+    b.addEventListener('click', function () { etat.age = b.dataset.age; document.body.dataset.age = etat.age; son.clic(); carnet(); });
+  });
+  $('changer').addEventListener('click', function () { son.clic(); accueil(); });
+  $('versCarnet').addEventListener('click', function () { son.clic(); carnet(); });
+  $('redire').addEventListener('click', relire);
+  function majSon() { $('son').setAttribute('aria-pressed', mem.son ? 'false' : 'true'); $('son').setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
+  $('son').addEventListener('click', function () { mem.son = !mem.son; garder(); majSon(); if (!mem.son) taire(); else son.clic(); });
+  majSon();
+  document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); });
+  window.addEventListener('pagehide', taire);
+  if (window.speechSynthesis) { choisirVoix(); if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
+
+  // Pour les essais automatiques (outils/jouer.js) : où en est le jeu, et où toucher pour désigner une cible.
+  window.JeuFrance = {
+    etat: function () { var q = etat.q; return { age: etat.age, etape: etat.m && etat.m.id, phase: etat.phase, question: q && q.id, bon: q && q.bon, cibles: q && (q.cibles || q.choix.map(function (c) { return c.id; })), carte: !!(q && q.cibles), reste: etat.file.length, reussies: Object.keys(etat.maitrise).length }; },
+    viser: function (id) { var p = G.centre(id), m = svg.getScreenCTM(); if (!p || !m) return null; var s = svg.createSVGPoint(); s.x = p[0]; s.y = p[1]; s = s.matrixTransform(m); return { x: s.x, y: s.y }; }
+  };
+
+  accueil();
+})();

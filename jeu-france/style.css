@@ -1,0 +1,276 @@
+/* Le tour de France des explorateurs : une carte de papier posée sur la table, un panneau de consignes à côté. */
+:root {
+  --encre: #2b2540; --papier: #fff8ea; --corail: #ff6b5a; --jaune: #ffc93c; --menthe: #3fbf9f; --eau: #2e9dbd; --mer: #9fd8ea; --bois: #c98a4b; --bois2: #8f5f2c;
+  --haut: env(safe-area-inset-top, 0px); --bas: env(safe-area-inset-bottom, 0px); --g: env(safe-area-inset-left, 0px); --d: env(safe-area-inset-right, 0px);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; overflow: hidden; color: var(--encre); font-family: "Baloo 2", system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation; display: flex; flex-direction: column;
+  background: #f3dfb8 repeating-linear-gradient(90deg, rgba(143, 95, 44, .07) 0 3px, transparent 3px 46px, rgba(143, 95, 44, .05) 46px 48px, transparent 48px 110px); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+a { color: inherit; }
+:focus-visible { outline: 4px solid var(--encre); outline-offset: 3px; }
+
+/* ---- la barre ---- */
+#barre { flex: none; display: flex; align-items: center; gap: 8px; padding: calc(8px + var(--haut)) calc(12px + var(--d)) 0 calc(12px + var(--g)); }
+#retour, #barre button { height: 50px; min-width: 50px; border-radius: 25px; background: var(--papier); box-shadow: 0 4px 0 rgba(43, 37, 64, .22); display: inline-flex; align-items: center;
+  justify-content: center; font-weight: 800; font-size: 1.05rem; text-decoration: none; padding: 0 16px; flex: none; }
+#barre button { padding: 0; }
+#barre button:active, #retour:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(43, 37, 64, .22); }
+#barre svg { width: 28px; height: 28px; fill: var(--encre); stroke: var(--encre); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#versCarnet svg { fill: none; }
+#son { margin-left: auto; } #progres:not([hidden]) ~ #son, #redire:not([hidden]) ~ #son { margin-left: 0; } #redire { margin-left: auto; } #progres:not([hidden]) ~ #redire { margin-left: 0; }
+#son .croix { display: none; } #son[aria-pressed="true"] .ondes { display: none; } #son[aria-pressed="true"] .croix { display: block; }
+#progres { flex: 1 1 auto; min-width: 0; list-style: none; margin: 0; padding: 0 6px; display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; max-height: 50px; overflow: hidden; }
+#progres li { width: 26px; height: 26px; flex: none; background: rgba(43, 37, 64, .16); clip-path: polygon(50% 0, 62% 35%, 98% 36%, 69% 58%, 80% 94%, 50% 72%, 20% 94%, 31% 58%, 2% 36%, 38% 35%); transition: background .3s, transform .3s; }
+#progres li.ok { background: var(--corail); transform: scale(1.18); }
+#progres li.ici:not(.ok) { background: var(--encre); }
+
+main { flex: 1 1 auto; min-height: 0; position: relative; padding: 10px calc(14px + var(--d)) calc(14px + var(--bas)) calc(14px + var(--g)); }
+main > section { height: 100%; }
+.ruban { display: inline-block; margin: 0 0 6px; padding: 2px 16px; border-radius: 99px; background: var(--jaune); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: .8rem; border: 3px solid var(--encre); }
+h1, h2 { margin: 0; font-weight: 800; line-height: 1; letter-spacing: -.01em; }
+h1 { font-size: clamp(2rem, 4.6vw, 3.5rem); } h1 span { display: block; color: var(--corail); }
+h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
+.histoire { margin: 10px 0 16px; font-size: 1.15rem; line-height: 1.3; }
+
+/* ---- la carte dans son cadre : elle garde ses proportions, le cadre l'épouse ---- */
+.boite { container-type: size; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.cadre { --ratio: 1.096; width: min(100cqw, 100cqh * var(--ratio)); aspect-ratio: var(--ratio); background: var(--mer); border: 7px solid #fff; border-radius: 22px; overflow: hidden;
+  box-shadow: 0 0 0 3px var(--encre), 0 9px 0 var(--bois2), 0 18px 30px rgba(43, 37, 64, .28); }
+.cadre svg { display: block; width: 100%; height: 100%; font-family: inherit; }
+#carte { cursor: pointer; touch-action: manipulation; }
+.mer { fill: var(--mer); }
+.houle { pointer-events: none; }
+.pay { fill: #f1e6cd; stroke: #c9b78f; stroke-width: 2; stroke-linejoin: round; }
+.rivage { fill: none; stroke: var(--encre); stroke-width: 7; stroke-linejoin: round; }
+.reg { fill: #d8ecae; stroke: #d8ecae; stroke-width: 1.5; stroke-linejoin: round; }
+.couleurs .reg { stroke: #fff; stroke-width: 3.5; }
+.couleurs .t-a { fill: #f9c8a0; } .couleurs .t-b { fill: #bfe3b4; } .couleurs .t-c { fill: #f7e39c; } .couleurs .t-d { fill: #cfc8f0; } .couleurs .t-e { fill: #f5b5c8; }
+.socle { fill: #b89a6a; fill-opacity: .3; stroke: none; }
+.roc { fill: #a3abcb; stroke: var(--encre); stroke-width: 2; stroke-linejoin: round; } .rocOmbre { fill: #7f88ad; } .neige { fill: #fff; stroke: var(--encre); stroke-width: 1.5; stroke-linejoin: round; }
+.puy { fill: #9cba6c; stroke: var(--encre); stroke-width: 2; stroke-linejoin: round; } .m-central .socle { fill: #8fa85a; }
+.ballonMont { fill: #6fae6a; stroke: var(--encre); stroke-width: 2; stroke-linejoin: round; } .m-vosges .socle, .m-jura .socle { fill: #6fae6a; }
+.lit { fill: none; stroke: #fff; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.eau { fill: none; stroke: #2e8fd0; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.fleuve.brille .lit { stroke: var(--jaune); stroke-width: 20; } .fleuve.brille .eau { stroke: #1670b8; stroke-width: 8; }
+.sapin { fill: #3e8f55; stroke: var(--encre); stroke-width: 2; stroke-linejoin: round; } .tronc { stroke: #8f5f2c; stroke-width: 5; stroke-linecap: round; } .feuille { fill: #58b368; stroke: var(--encre); stroke-width: 2; }
+.ville circle { fill: var(--corail); stroke: var(--encre); stroke-width: 4.5; } .ville .coeur { fill: #fff; stroke: none; }
+body[data-age="4"] .ville circle:first-child { r: 22px; } body[data-age="4"] .ville .coeur { r: 7px; }
+.bouche circle { fill: #fff; stroke: var(--encre); stroke-width: 4.5; } .bouche path { fill: none; stroke: var(--eau); stroke-width: 5; stroke-linecap: round; }
+.lieu path { fill: var(--jaune); stroke: var(--encre); stroke-width: 4; stroke-linejoin: round; } .lieu circle { fill: #fff; stroke: var(--encre); stroke-width: 3; }
+.rose text { font-weight: 800; font-size: 34px; text-anchor: middle; fill: var(--encre); paint-order: stroke; stroke: #fff; stroke-width: 7px; stroke-linejoin: round; }
+.rose { pointer-events: none; }
+.decor { pointer-events: none; }
+.nom { font-weight: 800; font-size: 27px; fill: var(--encre); paint-order: stroke; stroke: #fff; stroke-width: 7px; stroke-linejoin: round; pointer-events: none; display: none; }
+.observe .nom:not(.jamais), .nom.garde, .nom.montre { display: block; }
+.n-pays { font-size: 30px; letter-spacing: .08em; text-transform: uppercase; fill: #8a7550; stroke: #f8f0dc; } .n-pays.petit { font-size: 20px; letter-spacing: 0; text-transform: none; }
+.n-mers { font-size: 29px; font-style: italic; fill: #1f6f95; stroke: #d3eef7; }
+.n-fleuves { font-size: 24px; font-style: italic; fill: #1670b8; }
+.n-massifs { font-size: 26px; font-style: italic; fill: #6b4a1e; }
+.n-regions { font-size: 23px; }
+.n-lieux { font-size: 23px; }
+.nom.montre { fill: #b3261a; }
+.jeton { pointer-events: none; } #ballon { pointer-events: none; }
+.pop { transform-box: fill-box; transform-origin: center; animation: pop .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes pop { from { transform: scale(0); } }
+.halo { fill: none; stroke: var(--corail); stroke-width: 9; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: halo 1s ease-in-out 3 both; }
+@keyframes halo { 0% { transform: scale(.55); opacity: 1; } 60% { transform: scale(1.25); opacity: .5; } 100% { transform: scale(1); opacity: 1; } }
+.rate { fill: none; stroke: #6b6880; stroke-width: 5; stroke-dasharray: 7 7; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: rate .9s ease-out both; }
+@keyframes rate { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+.eclat path { fill: var(--jaune); stroke: var(--encre); stroke-width: 1.2; animation: eclat .9s ease-out both; }
+@keyframes eclat { from { transform: rotate(var(--a)) translateY(-6px) scale(.6); opacity: 1; } to { transform: rotate(var(--a)) translateY(-78px) scale(2.2); opacity: 0; } }
+.reg.aide, .pay.aide { fill: #ffd98a; stroke: var(--corail); stroke-width: 5; }
+.lesRegions.aide .reg { fill: #ffd98a; stroke: #ffd98a; } .lesPays.aide .pay { fill: #ffe7b3; }
+.massif.aide .socle, .lesMassifs.aide .socle { fill: var(--jaune); fill-opacity: .75; stroke: var(--corail); stroke-width: 5; stroke-linejoin: round; }
+.mer.aide { fill: #c9f0ff; animation: clin 1s ease-in-out 3; }
+@keyframes clin { 50% { fill: #5fc3ea; } }
+.fleuve.aide .lit { stroke: var(--jaune); stroke-width: 22; } .ville.aide circle:first-child, .bouche.aide circle, .lieu.aide path { fill: var(--jaune); }
+/* le monde */
+.monde .terre { fill: #f1e6cd; stroke: #c9b78f; stroke-width: 1.5; stroke-linejoin: round; } .monde .metropole { fill: var(--corail); stroke: var(--encre); stroke-width: 1.5; stroke-linejoin: round; }
+.monde .trait { stroke: var(--encre); stroke-width: 2.5; fill: none; } .monde .bulle { stroke: var(--encre); stroke-width: 3.5; } .monde .om circle { stroke: var(--encre); stroke-width: 1.5; }
+.monde text { font-weight: 800; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
+.monde .continent { font-size: 21px; fill: #8a7550; stroke: #f8f0dc; stroke-width: 5px; } .monde .ocean { font-size: 21px; font-style: italic; fill: #1f6f95; stroke: #d3eef7; stroke-width: 5px; }
+.monde .laFrance { font-size: 24px; fill: #b3261a; stroke: #fff; stroke-width: 6px; }
+
+/* ---- accueil ---- */
+#accueil { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 26px; align-items: center; }
+#accueil .boite { height: 100%; }
+#accueil .cadre { transform: rotate(-1.5deg) scale(.96); }
+.titre { background: var(--papier); border: 4px solid var(--encre); border-radius: 28px; padding: 22px 24px 24px; box-shadow: 0 8px 0 var(--bois2), 0 18px 30px rgba(43, 37, 64, .22); text-align: center; }
+.ages { display: flex; gap: 14px; justify-content: center; }
+.age { flex: 1 1 0; max-width: 250px; background: #fff; border-radius: 22px; padding: 10px 10px 12px; display: flex; flex-direction: column; align-items: center; border: 4px solid var(--encre);
+  box-shadow: 0 6px 0 var(--encre); transition: transform .15s; }
+.age:hover, .age:focus-visible { transform: translateY(-3px) rotate(-1deg); } .age:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--encre); }
+.age .img { width: 100%; height: 104px; display: flex; align-items: center; justify-content: center; border-radius: 14px; overflow: hidden; background: #cdeefa; }
+.age .img svg { height: 100%; width: 100%; } .age[data-age="7"] .img svg { height: 92%; width: auto; }
+.age b { font-size: 2rem; font-weight: 800; line-height: 1.1; margin-top: 4px; } .age > span:last-child { font-size: .98rem; line-height: 1.15; }
+.age[data-age="4"] b { color: var(--corail); } .age[data-age="7"] b { color: var(--eau); }
+
+/* ---- carnet de voyage ---- */
+#carnet { background: var(--papier); border: 4px solid var(--encre); border-radius: 28px; padding: 16px 22px 18px; box-shadow: 0 8px 0 var(--bois2), 0 18px 30px rgba(43, 37, 64, .22); text-align: center;
+  max-width: 1040px; margin: 0 auto; height: auto; max-height: 100%; overflow: auto; position: relative; top: 50%; transform: translateY(-50%);
+  background-image: repeating-linear-gradient(transparent 0 37px, rgba(46, 157, 189, .16) 37px 39px); }
+#carnet .histoire { margin: 6px 0 12px; }
+#tampons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 10px; }
+body[data-age="7"] #tampons { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tampon { width: 100%; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 2px; border-radius: 18px; }
+.rond { position: relative; display: block; width: min(124px, 100%); aspect-ratio: 1; border-radius: 50%; background: #fff; border: 4px solid var(--encre); box-shadow: 0 5px 0 var(--encre);
+  outline: 3px dashed rgba(43, 37, 64, .35); outline-offset: -13px; }
+.rond svg { position: absolute; inset: 19%; width: 62%; height: 62%; }
+.rond i { position: absolute; top: -6px; left: -6px; width: 34px; height: 34px; border-radius: 50%; background: var(--encre); color: #fff; font-style: normal; font-weight: 800; display: grid; place-items: center; font-size: 1.05rem; }
+.tampon b { font-size: .98rem; line-height: 1.1; font-weight: 700; }
+.tampon:not(:disabled):active .rond { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
+.tampon.fait .rond { background: #dff5e6; outline-color: var(--menthe); } .tampon.fait .rond::after { content: "★"; position: absolute; right: -8px; bottom: -8px; font-size: 2rem; line-height: 1; color: var(--jaune); -webkit-text-stroke: 2px var(--encre); }
+.tampon.ici .rond { background: #ffe9a8; animation: appel 1.2s ease-in-out 3; }
+@keyframes appel { 50% { transform: scale(1.07); } }
+.tampon:disabled { cursor: default; } .tampon:disabled .rond { filter: grayscale(1); opacity: .45; box-shadow: none; } .tampon:disabled b { opacity: .5; }
+.actions { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.actions button, .actions a, .gros { min-height: 54px; padding: 0 22px; border-radius: 27px; background: #fff; font-weight: 800; font-size: 1.1rem; border: 4px solid var(--encre); box-shadow: 0 5px 0 var(--encre);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.actions button:active, .actions a:active, .gros:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
+.gros, .actions .gros { background: var(--menthe); color: #fff; text-shadow: 0 2px 0 rgba(43, 37, 64, .35); font-size: 1.3rem; min-height: 62px; }
+
+/* ---- le jeu ---- */
+#jeu { display: grid; grid-template-columns: minmax(0, 1fr) clamp(270px, 31vw, 390px); gap: 16px; }
+#panneau { background: var(--papier); border: 4px solid var(--encre); border-radius: 26px; padding: 14px 16px 16px; box-shadow: 0 8px 0 var(--bois2); display: flex; flex-direction: column; align-items: center; gap: 10px;
+  text-align: center; min-height: 0; overflow: auto; }
+#etape { margin: 0 0 auto; flex: none; }
+#consigne { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
+body[data-age="4"] #consigne { font-size: 1.9rem; color: var(--eau); }
+#intro { margin: 0; font-size: 1.02rem; line-height: 1.25; opacity: .85; }
+#vignette { flex: none; width: min(190px, 60%); background: #fff; border: 4px solid var(--encre); border-radius: 22px; padding: 8px; box-shadow: 0 5px 0 var(--encre); transform: rotate(-2deg); }
+body[data-age="4"] #vignette { width: min(250px, 78%); }
+body[data-age="4"] #panneau { gap: 14px; }
+#vignette svg { display: block; width: 100%; height: auto; } #vignette b { display: block; font-size: 1.05rem; line-height: 1.1; padding: 2px 0 4px; }
+#aide { margin: 0; padding: 10px 14px; border-radius: 18px; font-size: 1.08rem; line-height: 1.25; background: #fff; border: 3px solid var(--encre); width: 100%; animation: arrive .35s ease-out both; }
+#aide.aide { background: #fff1c9; border-color: #d9a520; }
+#aide.bien { background: #dff5e6; border-color: var(--menthe); font-weight: 700; }
+#aide.info { background: #e6f4fa; border-color: var(--eau); }
+@keyframes arrive { from { transform: translateY(10px); opacity: 0; } }
+#pret, #suite { flex: none; width: 100%; }
+#tampon { margin-top: auto; display: flex; align-items: center; gap: 12px; flex: none; opacity: .95; }
+#tampon .rond { width: 92px; box-shadow: none; outline-offset: -9px; background: linear-gradient(to top, #ffe08a var(--plein, 0%), #fff var(--plein, 0%)); }
+#tampon b { font-size: 1.5rem; }
+body[data-age="4"] #tampon b { display: none; }
+
+#choix { display: grid; gap: 10px; width: 100%; }
+#choix button { background: #fff; border: 4px solid var(--encre); border-radius: 20px; box-shadow: 0 5px 0 var(--encre); font-weight: 800; font-size: 1.3rem; min-height: 58px; padding: 6px 12px; transition: transform .12s; position: relative; }
+#choix button:not(:disabled):active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
+#choix button.non { opacity: .45; box-shadow: none; animation: non .4s; }
+@keyframes non { 30% { transform: translateX(-6px); } 65% { transform: translateX(5px); } }
+#choix button.aide { background: #ffe9a8; animation: appel 1s ease-in-out 3; }
+#choix button.juste { background: #c8f0d8; animation: saute .5s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes saute { 40% { transform: scale(1.08) rotate(-2deg); } }
+#choix.mots { grid-template-columns: 1fr 1fr; }
+#choix.croix { grid-template-columns: 1fr 1fr 1fr; grid-template-areas: ". n ." "o m e" ". s ."; max-width: 330px; }
+#choix.croix .c-nord { grid-area: n; } #choix.croix .c-sud { grid-area: s; } #choix.croix .c-est { grid-area: e; } #choix.croix .c-ouest { grid-area: o; }
+#choix.croix button { padding: 6px 2px; font-size: 1.15rem; } #choix.croix .milieu { grid-area: m; display: grid; place-items: center; } #choix.croix .milieu svg { width: 64px; height: 64px; }
+#choix.om { grid-template-columns: repeat(3, 1fr); }
+#choix.om button { min-width: 0; padding: 4px 4px 6px; display: flex; flex-direction: column; align-items: center; min-height: 0; }
+#choix.om svg { width: 100%; max-width: 84px; aspect-ratio: 1; height: auto; } #choix.om path { fill: var(--c); stroke: var(--encre); stroke-width: 2.5; stroke-linejoin: round; }
+#choix.om i { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--c); border: 3px solid var(--encre); }
+#choix.om b { font-size: .9rem; line-height: 1.05; visibility: hidden; min-height: 1.05em; } #choix.om.observe b, #choix.om .nomme b, #choix.om .aide b { visibility: visible; }
+#choix.scenes { grid-template-columns: 1fr 1fr; }
+#choix.scenes button.aide { outline: 9px solid var(--jaune); outline-offset: 0; box-shadow: 0 5px 0 var(--encre), 0 0 0 13px var(--corail); z-index: 1; }
+#choix.scenes button.juste { outline: 9px solid var(--menthe); outline-offset: 0; }
+#choix.scenes button { padding: 0; overflow: hidden; border-radius: 22px; } #choix.scenes svg { display: block; width: 100%; height: auto; }
+
+/* sans carte (les paysages des 4 ans) : les images prennent toute la place */
+body[data-mode="sans"] #jeu { grid-template-columns: minmax(0, 1fr); }
+body[data-mode="sans"] #carteBoite { display: none; }
+body[data-mode="sans"] #panneau { justify-content: center; gap: 14px; }
+body[data-mode="sans"] #vignette { width: min(170px, 22vh, 36vw); }
+body[data-mode="sans"] #choix.scenes { width: min(100%, (100vh - 335px) * 1.5); max-width: 820px; }
+body[data-mode="sans"] #choix.scenes.n3 { grid-template-columns: 1fr 1fr 1fr; max-width: 1040px; width: 100%; }
+body[data-mode="sans"] #tampon { display: none; } body[data-mode="sans"] #etape { margin-bottom: 0; } body[data-mode="sans"] #aide { max-width: 760px; }
+
+/* le monde (l'outre-mer) : la carte est large, les cartes à choisir passent au-dessus */
+body[data-mode="monde"] #jeu { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
+body[data-mode="monde"] #panneau { order: -1; flex-direction: row; flex-wrap: wrap; justify-content: center; padding: 10px 14px 12px; gap: 8px 16px; }
+body[data-mode="monde"] #etape, body[data-mode="monde"] #tampon { display: none; }
+body[data-mode="monde"] #consigne { flex: 1 1 300px; font-size: 1.3rem; }
+body[data-mode="monde"] #choix.om { grid-template-columns: repeat(5, 92px); width: auto; flex: none; }
+body[data-mode="monde"] #aide { flex: 1 1 60%; width: auto; }
+body[data-mode="monde"] #pret, body[data-mode="monde"] #suite { width: auto; flex: 0 0 auto; min-width: 200px; }
+
+/* ---- le carton de réussite ---- */
+.carton { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100% - 28px)); height: auto !important; max-height: calc(100% - 20px); overflow: auto; z-index: 5; text-align: center;
+  background: var(--papier); border: 5px solid var(--encre); border-radius: 30px; padding: 18px 22px 20px; box-shadow: 0 10px 0 var(--bois2), 0 0 0 200vmax rgba(43, 37, 64, .45); animation: carton .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes carton { from { transform: translate(-50%, -40%) scale(.9); opacity: 0; } }
+#bravoTampon .rond { width: 128px; margin: 0 auto 10px; background: #ffe9a8; transform: rotate(-8deg); animation: tamponne .6s cubic-bezier(.2, 1.5, .4, 1) .2s both; }
+@keyframes tamponne { from { transform: rotate(14deg) scale(2.2); opacity: 0; } }
+#bravoTitre { color: var(--corail); font-size: clamp(1.5rem, 3.4vw, 2.1rem); } #bravoTexte { margin: 8px 0 0; font-size: 1.12rem; line-height: 1.28; }
+body[data-ecran="bravo"] #jeu { display: grid; }
+#paquet { display: flex; align-items: center; gap: 14px; text-align: left; margin: 12px auto 0; padding: 10px 16px; border-radius: 20px; background: #fff; border: 4px solid var(--encre); box-shadow: 0 5px 0 var(--encre);
+  text-decoration: none; font-size: 1rem; line-height: 1.2; }
+#paquet b { display: block; color: var(--corail); font-size: 1.2rem; }
+.cartes { position: relative; width: 50px; height: 62px; flex: none; }
+.cartes i { position: absolute; inset: 0; border-radius: 8px; border: 3px solid var(--encre); background: var(--jaune); }
+.cartes i:nth-child(1) { transform: rotate(-14deg); background: var(--menthe); } .cartes i:nth-child(2) { transform: rotate(9deg); background: var(--corail); }
+.cartes i:nth-child(3)::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 1.7rem; }
+body[data-age="4"] .carton .mot { display: none; } body[data-age="4"] .carton .pic { font-size: 2rem; line-height: 1; }
+.carton .pic svg { width: 1.1em; height: 1.1em; display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } body[data-age="4"] #bravoSuite { min-width: 120px; min-height: 72px; }
+
+/* ---- écrans en hauteur (téléphone tenu droit, tablette droite) : le panneau passe au-dessus de la carte ---- */
+@media (max-aspect-ratio: 1/1) {
+  #jeu { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+  #panneau { order: -1; padding: 8px 12px 10px; gap: 6px; border-radius: 20px; flex-direction: row; flex-wrap: wrap; justify-content: center; max-height: 52vh; }
+  #etape, #tampon { display: none; }
+  #consigne { font-size: 1.25rem; flex: 1 1 60%; } body[data-age="4"] #consigne { font-size: 1.5rem; }
+  #vignette, body[data-age="4"] #vignette { width: 84px; padding: 4px; border-radius: 14px; border-width: 3px; } #vignette b { font-size: .8rem; }
+  .boite { align-items: flex-start; } #accueil .boite { align-items: center; }
+  #intro { font-size: .92rem; flex-basis: 100%; }
+  #aide { font-size: .98rem; padding: 7px 10px; }
+  #choix button { font-size: 1.1rem; min-height: 48px; }
+  #choix.mots { grid-template-columns: repeat(4, 1fr); } #choix.mots button { font-size: 1rem; padding: 4px; }
+  #choix.croix { grid-template-areas: "o n e" "o s e"; max-width: none; } #choix.croix .milieu { display: none; }
+  #choix.om, body[data-mode="monde"] #choix.om { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; width: 100%; flex: 1 1 100%; }
+  body[data-mode="monde"] #consigne { font-size: 1.1rem; flex-basis: 100%; } #choix.om svg { max-width: 60px; } #choix.om b { font-size: .62rem; letter-spacing: -.02em; } #choix.om button { padding: 4px 1px 5px; } #choix.om i { width: 14px; height: 14px; top: 3px; left: 3px; border-width: 2px; }
+  .gros { min-height: 50px; font-size: 1.15rem; }
+  body[data-mode="sans"] #jeu { grid-template-rows: minmax(0, 1fr); }
+  body[data-mode="sans"] #panneau { flex-direction: column; flex-wrap: nowrap; max-height: none; }
+  body[data-mode="sans"] #consigne { flex: none; }
+  body[data-mode="sans"] #choix.scenes, body[data-mode="sans"] #choix.scenes.n3 { width: 100%; max-width: 520px; }
+  body[data-mode="sans"] #choix.scenes.n3 { grid-template-columns: 1fr 1fr; }
+  body[data-mode="sans"] #vignette { width: min(120px, 30vw); }
+  #accueil { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 10px; }
+  #accueil .cadre { transform: none; }
+  .titre { padding: 12px 14px 14px; border-radius: 22px; } .histoire { font-size: 1rem; margin: 6px 0 10px; }
+  .age .img { height: 70px; } .age b { font-size: 1.5rem; } .age > span:last-child { font-size: .85rem; }
+  #tampons, body[data-age="7"] #tampons { grid-template-columns: repeat(3, minmax(0, 1fr)); } body[data-age="4"] #tampons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rond { width: min(96px, 100%); } .tampon b { font-size: .88rem; }
+  #carnet { padding: 12px 12px 14px; }
+  .nom { font-size: 34px; } .n-pays { font-size: 34px; } .n-regions, .n-lieux { font-size: 27px; } .n-pays.petit { font-size: 24px; }
+}
+@media (max-height: 660px) { #tampon { display: none; } #etape { margin-bottom: 0; } #panneau { justify-content: center; } }
+/* ---- écrans bas (téléphone couché) ---- */
+@media (max-height: 520px) {
+  #barre { padding-top: calc(4px + var(--haut)); } #retour, #barre button { height: 40px; min-width: 40px; font-size: .92rem; padding: 0 12px; } #barre button { padding: 0; } #barre svg { width: 22px; height: 22px; }
+  #progres li { width: 18px; height: 18px; }
+  main { padding: 6px calc(10px + var(--d)) calc(8px + var(--bas)) calc(10px + var(--g)); }
+  .cadre { border-width: 4px; border-radius: 14px; box-shadow: 0 0 0 3px var(--encre), 0 5px 0 var(--bois2); }
+  #panneau { padding: 8px 10px; gap: 6px; border-radius: 18px; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; } #etape, #tampon { display: none; }
+  #consigne { flex: 1 1 55%; } #aide, #intro, #choix, #pret, #suite { flex-basis: 100%; }
+  #consigne { font-size: 1.1rem; } body[data-age="4"] #consigne { font-size: 1.3rem; } #vignette, body[data-age="4"] #vignette { width: 64px; padding: 3px; border-width: 3px; border-radius: 12px; box-shadow: 0 3px 0 var(--encre); } #vignette b { font-size: .7rem; }
+  #aide { font-size: .9rem; padding: 6px 9px; } #intro { font-size: .85rem; }
+  #choix { gap: 6px; } #choix button { font-size: 1rem; min-height: 40px; border-width: 3px; box-shadow: 0 3px 0 var(--encre); border-radius: 14px; }
+  #choix.croix { grid-template-areas: "o n e" "o s e"; max-width: none; } #choix.croix .milieu { display: none; } #choix.croix button { min-height: 34px; } body[data-mode="monde"] #choix.om { grid-template-columns: repeat(5, 70px); } #choix.om svg { max-width: 40px; } body[data-mode="monde"] #consigne { font-size: 1rem; } #choix.om b { font-size: .68rem; }
+  .gros { min-height: 44px; font-size: 1.05rem; }
+  body[data-mode="sans"] #panneau { flex-direction: row; flex-wrap: wrap; align-content: center; } body[data-mode="sans"] #consigne { flex-basis: 100%; }
+  body[data-mode="sans"] #choix.scenes, body[data-mode="sans"] #choix.scenes.n3 { grid-template-columns: repeat(4, 1fr); max-width: none; width: auto; flex: 1 1 60%; } body[data-mode="sans"] #choix.scenes.n3 { grid-template-columns: repeat(3, 1fr); max-width: 520px; }
+  body[data-mode="sans"] #aide { flex-basis: 100%; }
+  h1 { font-size: 1.6rem; } h1 span { display: inline; } .titre { padding: 8px 12px 10px; border-radius: 18px; } .histoire { font-size: .9rem; margin: 4px 0 8px; } .ruban { font-size: .7rem; margin-bottom: 2px; }
+  .age { padding: 6px; border-radius: 16px; } .age .img { height: 54px; } .age b { font-size: 1.3rem; } .age > span:last-child { font-size: .78rem; }
+  #carnet { padding: 8px 12px 10px; } #carnet .histoire { margin: 2px 0 6px; } h2 { font-size: 1.3rem; }
+  #tampons, body[data-age="7"] #tampons { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } body[data-age="4"] #tampons { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .rond { width: min(64px, 100%); border-width: 3px; outline-offset: -8px; outline-width: 2px; } .rond i { width: 22px; height: 22px; font-size: .8rem; } .tampon b { font-size: .7rem; } .actions { margin-top: 8px; } .actions button, .actions a { min-height: 40px; font-size: .95rem; }
+  .carton { padding: 10px 16px 12px; } #bravoTampon .rond { width: 70px; margin-bottom: 4px; } #bravoTexte { font-size: .95rem; margin-top: 4px; } #paquet { margin-top: 6px; padding: 6px 12px; }
+  .nom { font-size: 34px; } .n-pays { font-size: 34px; } .n-regions, .n-lieux { font-size: 27px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
