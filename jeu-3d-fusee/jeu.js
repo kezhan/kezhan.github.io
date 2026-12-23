@@ -1,13 +1,14 @@
 // Mission fusée — le jeu : l'accueil, le choix de l'âge, le plan des missions, la progression gardée, les récompenses.
 // monde.js bâtit les lieux en 3D, missions.js raconte les seize missions, interface.js tient les boutons et les jauges.
-import { $, Q, E, Son, Stop, arrete, creeRendu, branchesDoigt, demarre, suspend, viser, vue, redire, tais, image, V3, ecran, centre, vise, rendu, toile, calme } from './moteur.js';
+import { $, Q, E, Son, Stop, arrete, creeRendu, branchesDoigt, demarre, suspend, viser, vue, redire, tais, dire, amorceVoix, image, V3, ecran, centre, vise, rendu, toile, calme } from './moteur.js';
 import { charge, aller, remonte, montre, F, G, astres } from './monde.js';
 import { MISSIONS, icone, nettoie } from './missions.js';
-import { etat, range, voile, tenu } from './interface.js';
+import { etat, range, voile, tenu, relache, typo } from './interface.js';
 
 const CLE = 'mission-fusee';
-const sauve = () => { try { return JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { return {}; } };
-const faites = age => (sauve()[age] || []).filter(i => i >= 0 && i < 8);
+// Une sauvegarde abîmée (autre chose qu'un objet, des listes qui n'en sont pas, des numéros impossibles) ne bloque rien.
+const sauve = () => { try { const s = JSON.parse(localStorage.getItem(CLE) || '{}'); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; } catch (e) { return {}; } };
+const faites = age => { const f = sauve()[age]; return Array.isArray(f) ? [...new Set(f.filter(i => Number.isInteger(i) && i >= 0 && i < 8))] : []; };
 function note(age, i) { try { const s = sauve(), f = faites(age); if (!f.includes(i)) f.push(i); s[age] = f; localStorage.setItem(CLE, JSON.stringify(s)); } catch (e) {} }
 
 let courante = -1;
@@ -16,12 +17,13 @@ function ecranDe(nom) {
   for (const id of ['charge', 'accueil', 'plan', 'jeu', 'fin']) $(id).hidden = id !== nom && !(id === 'jeu' && nom === 'fin');
   $('versPlan').hidden = nom !== 'jeu' && nom !== 'fin';
   $('num').hidden = nom !== 'jeu';
-  $('redire').hidden = nom !== 'jeu';
+  $('redire').hidden = nom !== 'jeu' && nom !== 'fin';
   if (nom !== 'jeu' && nom !== 'fin') tais();
+  E.eco = nom === 'plan' ? 2 : nom === 'fin' ? 3 : 1;
 }
 function decorAccueil() {
   aller('pas'); remonte(['etage1', 'etage2', 'vaisseau', 'coiffe']); montre(F.g); G.passerelle.rotation.y = 0;
-  viser({ cible: new V3(0, 6.4, 0), dist: 50, az: .7, el: .07, champ: 40 }, true);
+  viser({ cible: new V3(0, 10.4, 0), dist: 54, az: .7, el: .07, champ: 40 }, true);      // la fusée sous le titre, pas derrière
   vue.tourne = .07; vue.libre = true; vue.elMin = .02; vue.elMax = .6;
 }
 function accueil() { arrete(); nettoie(); voile(false); decorAccueil(); ecranDe('accueil'); }
@@ -34,7 +36,7 @@ function plan() {
   MISSIONS[E.age].forEach((m, i) => {
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button'; b.className = 'mission' + (f.includes(i) ? ' faite' : '') + (i === suivante ? ' suivante' : '');
-    b.innerHTML = `<i>${i + 1}</i>${icone(m.ico)}<b></b>`; b.querySelector('b').textContent = m.titre;
+    b.innerHTML = `<i>${i + 1}</i>${icone(m.ico)}<b></b>`; b.querySelector('b').textContent = typo(m.titre);
     b.disabled = !(f.includes(i) || i === suivante || Q.has('tout'));
     b.setAttribute('aria-label', `Mission ${i + 1} : ${m.titre}` + (f.includes(i) ? ' (réussie)' : b.disabled ? ' (à débloquer)' : ''));
     b.onclick = () => lance(i);
@@ -65,18 +67,20 @@ function reussie(i) {
   let adresse = '';
   try { if (window.Paquet) adresse = window.Paquet.donner(String(age), 'mission-fusee-' + age + '-' + (i + 1)) || ''; } catch (e) {}
   $('finSur').innerHTML = '<span class="etoiles">★★★</span>';
-  $('finTitre').textContent = dernier ? 'Mission accomplie !' : 'Mission réussie !';
-  $('finTxt').textContent = m.bravo + (dernier ? ' Tu as fait tout le voyage, du pas de tir jusqu’à la Lune.' : '');
+  $('finTitre').textContent = typo(dernier ? 'Mission accomplie !' : 'Mission réussie !');
+  $('finTxt').textContent = typo(m.bravo + (dernier ? ' Tu as fait tout le voyage, du pas de tir jusqu’à la Lune.' : ''));
   $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
   $('finSuite').textContent = dernier ? 'Revoir les missions' : 'Mission suivante';
   $('finSuite').onclick = () => dernier ? plan() : lance(i + 1);
   $('voile').classList.remove('vu');
   ecranDe('fin');
   Son.bravo();
+  // à 4 ans on ne lit pas encore : le bravo (et ce qu'il faut retenir) est dit à voix haute, et le bouton haut-parleur le redit
+  dire($('finTitre').textContent + ' ' + $('finTxt').textContent, true, age !== 4);
 }
 
 // ------------------------------------------------------------------ les boutons
-for (const b of document.querySelectorAll('.age')) b.onclick = () => { Son.pret(); Son.toc(); E.age = +b.dataset.age; document.body.dataset.age = E.age; plan(); };
+for (const b of document.querySelectorAll('.age')) b.onclick = () => { Son.pret(); Son.toc(); if (Son.actif) amorceVoix(); E.age = +b.dataset.age; document.body.dataset.age = E.age; plan(); };
 $('changerAge').onclick = accueil;
 $('versPlan').onclick = () => { Son.toc(); plan(); };
 $('finPlan').onclick = plan;
@@ -88,7 +92,11 @@ $('son').onclick = () => {
   try { localStorage.setItem(CLE + '-son', Son.actif ? '1' : '0'); } catch (e) {}
 };
 try { if (localStorage.getItem(CLE + '-son') === '0') { Son.actif = false; $('son').setAttribute('aria-pressed', 'false'); $('son').setAttribute('aria-label', 'Remettre le son'); } } catch (e) {}
-document.addEventListener('visibilitychange', () => suspend(document.hidden));
+document.addEventListener('visibilitychange', () => { relache(); suspend(document.hidden); });
+addEventListener('blur', relache);
+// ni zoom de la page par pincement (Safari), ni menu sur un appui long
+for (const e of ['gesturestart', 'gesturechange']) document.addEventListener(e, x => x.preventDefault());
+document.addEventListener('contextmenu', e => { if (!e.target.closest || !e.target.closest('a')) e.preventDefault(); });
 addEventListener('pagehide', () => { tais(); });
 toile.addEventListener('webglcontextlost', e => { e.preventDefault(); suspend(true); });
 toile.addEventListener('webglcontextrestored', () => location.reload());
@@ -108,7 +116,7 @@ charge(p => { $('jauge').style.width = Math.round(p * 100) + '%'; }).then(() => 
 
 // Pour les essais (outils/essai.js) : l'état du jeu et où toucher à l'écran.
 window.__jeu = {
-  E, etat, vue, tenu, image, G, astres, Son, calme,
+  E, etat, vue, tenu, image, G, astres, Son, calme, get rendu() { return rendu; },
   get ecran() { return document.body.dataset.ecran; },
   get mission() { return courante; },
   /** Où un point de la scène tombe à l'écran. */

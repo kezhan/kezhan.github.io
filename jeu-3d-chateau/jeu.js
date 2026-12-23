@@ -11,6 +11,12 @@ const borne = (x, a, b) => Math.max(a, Math.min(b, x));
 const doux = t => { t = borne(t, 0, 1); return t * t * (3 - 2 * t); };
 const droit = t => t;
 const attends = ms => new Promise(r => setTimeout(r, ms * VITE));
+// la typographie française : pas de « ! », « ? », « : » ou « ; » seul en début de ligne, guillemets collés à leur mot,
+// et le « e » des siècles en exposant (XIIe)
+const typo = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  .replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/\b([XVI]{2,})e\b/g, '$1<sup>e</sup>');
+// « Ça, c'est le donjon. » mais « Ça, ce sont les douves. »
+const cEst = (nom, debut = 'Ça') => `${debut}, ${/^les /.test(nom) ? 'ce sont' : 'c’est'} ${nom}.`;
 
 const etat = { ecran: 'charge', age: 0, mi: -1, ei: 0, jeton: 0, geste: null, indice: null, minuteur: 0, type: '', fautes: 0 };
 
@@ -70,11 +76,13 @@ const tais = () => { try { speechSynthesis.cancel(); } catch (e) {} };
 const vue = { az: .62, el: .3, dist: 128, cible: new V3(0, 9, 4), b: { az: .62, el: .3, dist: 128, cible: new V3(0, 9, 4) }, base: 128, touche: 0 };
 function facteur() {        // sur un écran étroit, on recule pour garder la même largeur de paysage
   const c = M.cam, h = Math.tan(THREE.MathUtils.degToRad(c.fov) / 2) * c.aspect;
-  return Math.min(1.8, Math.max(1, .44 / h));
+  return Math.min(1.8, Math.max(1, .38 / h));
 }
+let vueChoisie = null;
 function viser(v, direct) {
   if (typeof v === 'string') v = VUES[v];
   if (!v) return;
+  vueChoisie = v;
   if (v.debout && M.cam.aspect < 1) v = Object.assign({}, v, v.debout);
   let az = v.az;
   while (az - vue.b.az > Math.PI) az -= 2 * Math.PI;
@@ -89,7 +97,7 @@ function placeCam() {
   c.lookAt(vue.cible); c.updateMatrixWorld();
 }
 function suisCam(dt) {
-  const k = 1 - Math.exp(-dt * 3.4);
+  const k = 1 - Math.exp(-dt * 3.4 / VITE);
   vue.az += (vue.b.az - vue.az) * k; vue.el += (vue.b.el - vue.el) * k; vue.dist += (vue.b.dist - vue.dist) * k;
   vue.cible.lerp(vue.b.cible, k);
   placeCam();
@@ -260,7 +268,7 @@ function montre(nom) {
   $('redire').hidden = nom !== 'jeu';
 }
 function consigne(txt, img, parle = etat.age === 4) {
-  $('texte').textContent = txt;
+  $('texte').innerHTML = typo(txt);
   $('images').innerHTML = img ? `<img src="${img}" alt="">` : '';
   dernierDit = txt;
   if (parle) dire(txt);
@@ -268,7 +276,7 @@ function consigne(txt, img, parle = etat.age === 4) {
 function aide(txt, bravo = false, parle = etat.age === 4) {
   const a = $('aide');
   a.hidden = true; void a.offsetWidth;
-  a.textContent = txt; a.classList.toggle('bravo', bravo); a.hidden = false;
+  a.innerHTML = typo(txt); a.classList.toggle('bravo', bravo); a.hidden = false;
   if (parle) dire(txt, false);
 }
 const cacheAide = () => { $('aide').hidden = true; };
@@ -278,7 +286,7 @@ function options(liste, surChoix, classe = '') {
   liste.forEach((o, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'option'; b.dataset.i = i;
-    b.innerHTML = (o.rang ? '<span class="rang"></span>' : '') + (o.img ? `<img src="${o.img}" alt="${o.alt || ''}">` : '') + (o.txt ? `<span>${o.txt}</span>` : '');
+    b.innerHTML = (o.rang ? '<span class="rang"></span>' : '') + (o.img ? `<img src="${o.img}" alt="${o.alt || ''}">` : '') + (o.txt ? `<span>${typo(o.txt)}</span>` : '');
     b.addEventListener('click', () => { Son.pret(); surChoix(o, b, i); });
     c.appendChild(b);
   });
@@ -286,7 +294,7 @@ function options(liste, surChoix, classe = '') {
 function fiche(txt, bouton = 'Continuer', info = false) {
   cacheAide();
   const f = $('fiche'), j = etat.jeton;
-  $('ficheTxt').textContent = txt; $('suite').textContent = bouton; f.classList.toggle('info', info);
+  $('ficheTxt').innerHTML = typo(txt); $('suite').innerHTML = typo(bouton); f.classList.toggle('info', info);
   $('choix').hidden = true; f.hidden = false; dernierDit = txt;
   return new Promise(fin => {
     const clic = () => { $('suite').removeEventListener('click', clic); f.hidden = true; fiche.annule = null; Son.toc(); fin(); };
@@ -309,9 +317,9 @@ async function fondu(f) {
   v.classList.remove('vu');
 }
 const etiquettes = [];
-function etiquette(html, pos) {
+function etiquette(html, pos, de) {
   const e = document.createElement('div'); e.className = 'etiquette'; e.innerHTML = html;
-  $('etiquettes').appendChild(e); etiquettes.push({ e, pos });
+  $('etiquettes').appendChild(e); etiquettes.push({ e, pos, de });
 }
 function placeEtiquettes() {
   for (const { e, pos } of etiquettes) {
@@ -321,8 +329,10 @@ function placeEtiquettes() {
 }
 
 // ------------------------------------------------------------------ la progression
-function sauve() { try { return JSON.parse(localStorage.getItem('chateau-fort') || '{}'); } catch (e) { return {}; } }
-function faites(age) { const s = sauve(); return Array.isArray(s[age]) ? s[age] : []; }
+function sauve() {      // une sauvegarde abîmée (autre chose qu'un objet) vaut une sauvegarde vide
+  try { const s = JSON.parse(localStorage.getItem('chateau-fort') || '{}'); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; } catch (e) { return {}; }
+}
+function faites(age) { const s = sauve(); return Array.isArray(s[age]) ? s[age].filter(i => Number.isInteger(i) && i >= 0 && i < 8) : []; }
 function note(age, i) { try { const s = sauve(), f = faites(age); if (!f.includes(i)) f.push(i); s[age] = f; localStorage.setItem('chateau-fort', JSON.stringify(s)); } catch (e) {} }
 
 // ------------------------------------------------------------------ remettre le monde en ordre
@@ -398,7 +408,14 @@ function installeFrise() {
   }
   solFrise.visible = true; histoire.visible = true; M.fumee.visible = false;
   histoire.children.forEach(o => { o.position.y = 0; });
+  rangeFrise();
   M.scene.fog.near = 400; M.scene.fog.far = 1400;
+}
+
+function rangeFrise() {      // écran couché : les trois châteaux côte à côte ; écran debout : l'un derrière l'autre, pour rester grands
+  const debout = M.cam.aspect < 1;
+  ORDRE_FRISE.forEach((n, i) => { const o = protos[n]; o.position.set(debout ? 0 : (i - 1) * 46, o.position.y, debout ? (i - 1) * 52 : 0); });
+  for (const q of etiquettes) if (q.de) { q.pos.x = q.de.position.x; q.pos.z = q.de.position.z; }
 }
 
 // ------------------------------------------------------------------ toucher dans la scène
@@ -421,8 +438,13 @@ function zoneSous(x, y, cibles) {      // la zone touchée ; pour les petites ci
   const h = vise(x, y, [M.chateau]);
   const z = h ? h.zone : '';
   if (cibles.includes(z)) return z;
+  // marge autour de la cible, et jamais moins de 48 points de large et de haut (petit écran : la cible est minuscule)
   const m = etat.age === 4 ? 22 : 12;
-  for (const c of cibles) if (PETITES.includes(c) && dans(rectEcran(M.zones[c], m), x, y)) return c;
+  for (const c of cibles) if (PETITES.includes(c)) {
+    const r = rectEcran(M.zones[c], 0); if (!r) continue;
+    const mx = Math.max(m, (48 - (r.x1 - r.x0)) / 2), my = Math.max(m, (48 - (r.y1 - r.y0)) / 2);
+    if (x >= r.x0 - mx && x <= r.x1 + mx && y >= r.y0 - my && y <= r.y1 + my) return c;
+  }
   return z;
 }
 function persoSous(x, y) {
@@ -471,14 +493,14 @@ const ETAPES = {
         if (cibles.includes(z)) { etincelles(40, centreZone(z), 5); fin(); return; }
         if (!z || !NOMS[z]) { Son.toc(); return; }
         fautes++;
-        erreur(`Ça, c’est ${NOMS[z]}. ${E.aide}`);
+        erreur(`${cEst(NOMS[z])} ${E.aide}`);
         if (fautes >= (etat.age === 4 ? 1 : 2)) indice();
       };
     });
   },
   perso(E) {
     return new Promise(fin => {
-      const reste = [].concat(E.qui);
+      const reste = [].concat(E.qui), trajets = [];
       let fautes = 0;
       const indice = () => { const p = persos[reste[0]]; if (p) marque(p.position.clone().setY(p.position.y + .2), 2.6); };
       indiceApres(indice);
@@ -490,13 +512,15 @@ const ETAPES = {
           reste.splice(reste.indexOf(id), 1);
           marqueur.visible = false;
           etincelles(30, p.position.clone().setY(p.position.y + 3), 2.5);
-          if (E.apresChacun) { Son.oui(); EFFETS[E.apresChacun](id, reste.length); } else saute(p);
-          if (!E.tous || !reste.length) fin(); else indiceApres(indice, 9000);
+          if (E.apresChacun) { Son.oui(); trajets.push(EFFETS[E.apresChacun](id, reste.length)); } else saute(p);
+          if (!E.tous) fin();
+          else if (!reste.length) { etat.geste = null; Promise.all(trajets).then(fin); }      // on attend que chacun soit arrivé
+          else indiceApres(indice, 9000);
           return;
         }
         if (E.tous) { Son.toc(); return; }
         fautes++;
-        erreur(`Là, c’est ${GENS[p.userData.modele]}. ${E.aide}`);
+        erreur(`${cEst(GENS[p.userData.modele], 'Là')} ${E.aide}`);
         if (fautes >= (etat.age === 4 ? 1 : 2)) indice();
       };
     });
@@ -530,7 +554,7 @@ const ETAPES = {
         if (quoi === 'herse' && z !== 'herse' && dans(rectEcran(M.zones.herse, 26), x, y)) z = 'herse';
         if (!cibles.includes(z)) {
           if (!z || !NOMS[z]) { Son.toc(); return; }
-          fautes++; erreur(`Ça, c’est ${NOMS[z]}. ${E.aide}`); if (fautes >= 1) indice();
+          fautes++; erreur(`${cEst(NOMS[z])} ${E.aide}`); if (fautes >= 1) indice();
           return;
         }
         occupe = true;
@@ -561,7 +585,7 @@ const ETAPES = {
         const z = zoneSous(x, y, [E.zone]);
         if (z !== E.zone) {
           if (!z || !NOMS[z]) { Son.toc(); return; }
-          fautes++; erreur(`Ça, c’est ${NOMS[z]}. ${E.aide}`); if (fautes >= 1) indice();
+          fautes++; erreur(`${cEst(NOMS[z])} ${E.aide}`); if (fautes >= 1) indice();
           return;
         }
         etat.geste = null; flottant = null;
@@ -642,7 +666,7 @@ const ETAPES = {
         const o = protos[id], j = etat.jeton;
         Son.oui(); etincelles(50, o.position.clone().setY(12), 12);
         await anime(.5, k => { o.position.y = Math.sin(k * Math.PI) * 5; M.ombreSale = 2; }, droit);
-        etiquette(`<b>${n + 1}</b>${E.dates[n]}`, o.position.clone().setY(id === 'motte' ? 22 : 30));
+        etiquette(`<b>${n + 1}</b>${E.dates[n]}`, o.position.clone().setY(id === 'motte' ? 22 : 30), o);
         if (j !== etat.jeton) return;
         await fiche(E.faits[n]);
         if (j !== etat.jeton) return;
@@ -770,7 +794,7 @@ function plan() {
     b.type = 'button'; b.className = 'mission' + (f.includes(i) ? ' faite' : '') + (i === suivante ? ' suivante' : '');
     b.disabled = !(f.includes(i) || i === suivante || Q.has('tout'));
     b.setAttribute('aria-label', `Mission ${i + 1} : ${m.titre}` + (f.includes(i) ? ' (réussie)' : b.disabled ? ' (à débloquer)' : ''));
-    b.innerHTML = `<img src="${imageDe(m.image)}" alt=""><span class="n">${i + 1}</span><span class="t">${m.titre}</span>`;
+    b.innerHTML = `<img src="${imageDe(m.image)}" alt=""><span class="n">${i + 1}</span><span class="t">${typo(m.titre)}</span>`;
     b.addEventListener('click', () => { Son.pret(); Son.toc(); joue(i); });
     c.appendChild(b);
   });
@@ -812,7 +836,7 @@ async function etape(E, j) {
     img = imageDe(['@' + E.montre]);
   }
   if (E.t === 'range') img = imageDe(['#' + E.objet]);
-  if (E.t !== 'info') consigne(E.dis, img); else consigne('Le chantier du château', null, false);
+  if (E.t !== 'info') consigne(E.dis, img); else consigne(MISSIONS[etat.age][etat.mi].titre, null, false);
   await ETAPES[E.t](E);
   if (j !== etat.jeton) return;
   finIndice();
@@ -829,27 +853,33 @@ function reussi(i) {
   try { if (!deja && window.Paquet) adresse = window.Paquet.donner(String(age), 'chateau-fort-' + age + '-mission-' + (i + 1)) || ''; } catch (e) {}
   const tout = liste.every((_, k) => faites(age).includes(k));
   const reste = liste.findIndex((_, k) => !faites(age).includes(k));
-  $('finSur').textContent = `Mission ${i + 1} réussie !`;
-  $('finTitre').textContent = liste[i].titre;
-  $('finTxt').textContent = tout ? 'Tu as réussi toutes les missions. Le château n’a plus de secrets pour toi !' : (age === 4 ? 'Bravo ! Le château te dit merci.' : 'Bravo ! Tu en sais un peu plus sur les châteaux forts.');
+  $('finSur').innerHTML = typo(`Mission ${i + 1} réussie !`);
+  $('finTitre').innerHTML = typo(liste[i].titre);
+  // ce qu'on garde de la mission : une phrase, dite aux petits
+  const retiens = liste[i].retiens || '';
+  $('finTxt').innerHTML = (tout ? typo('Tu as réussi toutes les missions : le château n’a plus de secrets pour toi ! ') : '') + (retiens ? `<b>${typo('À retenir :')}</b> ${typo(retiens)}` : typo('Bravo !'));
   const p = $('paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
   const s = $('finSuite');
   s.textContent = reste >= 0 ? 'Mission suivante' : 'Rejouer';
   s.onclick = () => { Son.toc(); joue(reste >= 0 ? reste : i); };
   montre('fin');
   Son.bravo();
-  if (age === 4) dire(tout ? 'Bravo ! Tu as réussi toutes les missions !' : 'Bravo ! Mission réussie !');
+  if (age === 4) dire((tout ? 'Bravo ! Tu as réussi toutes les missions ! ' : 'Bravo ! Mission réussie ! ') + retiens);
+  else dernierDit = retiens;
 }
 
 // ------------------------------------------------------------------ les gestes : tourner, zoomer, toucher
 function branche() {
   const toile = $('toile'), doigts = new Map();
-  let glisse = 0, t0 = 0, ecart0 = 0, dist0 = 0, seul = false;
+  // Un toucher d'enfant est souvent long et tremblé : on mesure de combien le doigt s'est éloigné de son point de
+  // départ (et non le chemin parcouru, qui grossit à chaque tremblement), et on laisse une seconde et demie.
+  const JEU = 14, LONG = 4000;      // un petit appuie longtemps et son doigt tremble : c'est quand même un toucher
+  let glisse = 0, tire = false, t0 = 0, x0 = 0, y0 = 0, ecart0 = 0, dist0 = 0, seul = false;
   toile.addEventListener('pointerdown', e => {
     Son.pret();
     try { toile.setPointerCapture(e.pointerId); } catch (x) {}
     doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (doigts.size === 1) { glisse = 0; t0 = performance.now(); seul = true; }
+    if (doigts.size === 1) { glisse = 0; tire = false; t0 = performance.now(); x0 = e.clientX; y0 = e.clientY; seul = true; }
     else { seul = false; const [a, b] = [...doigts.values()]; ecart0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = vue.b.dist; }
     vue.touche = performance.now();
   });
@@ -858,8 +888,9 @@ function branche() {
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     d.x = e.clientX; d.y = e.clientY; vue.touche = performance.now();
     if (doigts.size === 1) {
-      glisse += Math.abs(dx) + Math.abs(dy);
-      if (glisse > 10) {
+      glisse = Math.max(glisse, Math.hypot(e.clientX - x0, e.clientY - y0));
+      if (!tire && glisse > JEU) tire = true;
+      if (tire) {
         toile.classList.add('tire');
         vue.b.az -= dx * .0062; vue.b.el = borne(vue.b.el + dy * .005, .07, 1.3);
         vue.az = vue.b.az; vue.el = vue.b.el;
@@ -872,8 +903,8 @@ function branche() {
   const leve = e => {
     const d = doigts.get(e.pointerId); if (!d) return;
     doigts.delete(e.pointerId); toile.classList.remove('tire');
-    if (e.type === 'pointerup' && seul && glisse <= 10 && performance.now() - t0 < 700 && etat.ecran === 'jeu' && etat.geste) etat.geste(e.clientX, e.clientY);
-    if (!doigts.size) seul = false;
+    if (e.type === 'pointerup' && seul && !tire && performance.now() - t0 < LONG && etat.ecran === 'jeu' && etat.geste) etat.geste(x0, y0);
+    if (!doigts.size) seul = false; else tire = true;
   };
   toile.addEventListener('pointerup', leve); toile.addEventListener('pointercancel', leve);
   toile.addEventListener('wheel', e => { e.preventDefault(); vue.b.dist = borne(vue.b.dist * Math.exp(e.deltaY * .0012), vue.base * .45, vue.base * 1.7); vue.touche = performance.now(); }, { passive: false });
@@ -893,16 +924,24 @@ function branche() {
   });
   try { if (localStorage.getItem('chateau-fort-son') === '0') { Son.actif = false; $('son').setAttribute('aria-pressed', 'false'); $('son').setAttribute('aria-label', 'Remettre le son'); } } catch (e) {}
   let redim = 0;
-  window.addEventListener('resize', () => { clearTimeout(redim); redim = setTimeout(() => { taille(); vue.base = vue.base; M.ombreSale = 1; }, 80); });
+  window.addEventListener('resize', () => { clearTimeout(redim); redim = setTimeout(() => {
+    const avant = M.cam.aspect < 1;
+    taille(); M.ombreSale = 1;
+    // l'écran a tourné : on reprend le point de vue prévu pour ce sens-là
+    if (vueChoisie && avant !== (M.cam.aspect < 1)) { if (histoire.visible) rangeFrise(); viser(vueChoisie, true); }
+  }, 80); });
   document.addEventListener('visibilitychange', () => { document.hidden ? pause() : reprise(); });
+  // si la tablette reprend la mémoire de la carte graphique, three.js redessine tout dès qu'elle la rend
+  toile.addEventListener('webglcontextlost', e => { e.preventDefault(); });
+  toile.addEventListener('webglcontextrestored', () => { M.ombreSale = 3; });
 }
 
 // ------------------------------------------------------------------ la boucle
-let tourne = false, dernier = 0, lent = 0, images = 0, cumul = 0;
+let tourne = false, dernier = 0, lent = 0, images = 0, cumul = 0, figees = 0;
 function boucle(maintenant) {
   const brut = (maintenant - dernier) / 1000 || .016, dt = Math.min(.08, brut); dernier = maintenant;
   // si l'appareil peine, on allège : moins de pixels, des ombres plus simples
-  if (!Q.has('q') && M.qualite < 2) {
+  if (!Q.has('q') && M.qualite < 2 && etat.ecran !== 'fin') {
     images++; cumul += Math.min(brut, .5);
     if (images >= 50 || (cumul > 1.5 && images >= 3)) {
       if (cumul / images > 1 / 26) lent++; else lent = 0;
@@ -912,6 +951,8 @@ function boucle(maintenant) {
   }
   if (etat.ecran === 'accueil' && !calme && maintenant - vue.touche > 3500) vue.b.az += dt * .045;
   avanceAnims(dt); suisCam(dt); avanceEtincelles(dt);
+  // l'écran de fin recouvre presque toute la scène : inutile de la redessiner soixante fois par seconde
+  if (etat.ecran === 'fin' && !anims.length && ++figees % 12) return;
   imageMonde(dt);
   if (etiquettes.length) placeEtiquettes();
 }
@@ -969,6 +1010,8 @@ function outilsEssai() {
     hist: id => cherche((x, y) => { const h = vise(x, y, [histoire]); for (let o = h && h.objet; o; o = o.parent) if (o.userData.hist) return o.userData.hist === id; return false; }),
     etape: () => (etat.mi >= 0 && MISSIONS[etat.age] && MISSIONS[etat.age][etat.mi].etapes[etat.ei]) || null,
     stable: () => Math.abs(vue.dist - vue.b.dist) < .6 && Math.abs(vue.az - vue.b.az) < .01 && Math.abs(vue.el - vue.b.el) < .01 && vue.cible.distanceTo(vue.b.cible) < .4,
+    touche: (x, y) => { if (etat.geste) etat.geste(x, y); },
+    facteur, viser: v => viser(v, true), finir: () => reussi(etat.mi),
     vue, M
   };
 }

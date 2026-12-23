@@ -13,7 +13,7 @@ export function matieres(T) {
     sol: new T.MeshLambertMaterial({ vertexColors: true }),
     beton: S({ roughness: .9 }),
     nuage: new T.MeshLambertMaterial({ vertexColors: true, emissive: 0x556070 }),
-    mur: S({ roughness: .8 }),
+    mur: new T.MeshLambertMaterial({ vertexColors: true }),          // les parois de la station : mates, donc au plus simple
     coiffe: S({ roughness: .5, side: T.DoubleSide })
   };
 }

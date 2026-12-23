@@ -3,7 +3,7 @@
 // Les faits (distances, durées, vitesses, gravité) sont relus dans outils/LISEZMOI.md.
 import { THREE, V3, E, $, Son, dire, vue, viser, anime, attends, chaque, promesse, doigt, rai, fumee, feu, dose, etincelles, hasard, borne, mel, doux, scene, cam, calme } from './moteur.js';
 import { G, F, astres, aller, remonte, allume, habille, pose, copieAstro, amarreLunaire, montre, acteur, orbite, hLune, trace, RT, dirSoleil, lieux } from './monde.js';
-import { etat, consigne, aide, cacheAide, explique, choisir, bouton, toucher, pointe, tableau, jauge, tenu, manette, actions, glissiere, grand, range, voile, fete } from './interface.js';
+import { typo, etat, consigne, aide, cacheAide, explique, choisir, bouton, toucher, pointe, tableau, jauge, tenu, manette, actions, glissiere, grand, range, voile, fete } from './interface.js';
 
 const v3 = (x, y, z) => new V3(x, y, z);
 const A4 = () => E.age === 4;
@@ -102,7 +102,7 @@ async function habiller() {
   aller('vestiaire'); montre(a.racine);
   a.racine.position.set(0, .06, 0); a.racine.rotation.set(0, 0, 0); a.racine.scale.setScalar(1);
   habille(a, []); pose(a, { bg: .42, bd: -.42 });
-  viser({ cible: v3(0, 1.45, 0), dist: 10.5, az: 0, el: .1, champ: 40 }, true);
+  viser({ cible: v3(0, 1.5, 0), dist: 9.3, az: 0, el: .1, champ: 40 }, true);
   if (!etals) { etals = {}; for (const k of ordre) { etals[k] = copieAstro(); acteur(etals[k].racine); } }
   const OU = { combi: [-1.55, 0, -1.9], botte: [-2.85, .1, -.35], gant: [-2.85, 1.63, -.35], casque: [2.85, 1.63, -.35], sac: [2.85, .1, -.35] };
   for (const k of ordre) {
@@ -250,7 +250,7 @@ async function poussee() {
   while (true) {
     etat.attente = 'actions';
     await promesse(ok => actions([
-      { t: paire ? 'Retirer les deux fusées d’appoint' : 'Ajouter deux fusées d’appoint (2 × 80 t)', id: 'bAppoint', f: bt => { paire = !paire; F.p.appoint_g.visible = F.p.appoint_d.visible = paire; if (paire) { Son.clac(); etincelles(20, v3(0, 3, 0), 3, .5); } bt.textContent = paire ? 'Retirer les deux fusées d’appoint' : 'Ajouter deux fusées d’appoint (2 × 80 t)'; maj(); } },
+      { t: paire ? 'Retirer les deux fusées d’appoint' : 'Ajouter deux fusées d’appoint (2 × 80 t)', id: 'bAppoint', f: bt => { paire = !paire; F.p.appoint_g.visible = F.p.appoint_d.visible = paire; if (paire) { Son.clac(); etincelles(20, v3(0, 3, 0), 3, .5); } bt.textContent = typo(paire ? 'Retirer les deux fusées d’appoint' : 'Ajouter deux fusées d’appoint (2 × 80 t)'); maj(); } },
       { t: 'Allumer les moteurs', rouge: true, id: 'bAllumer', f: ok }]));
     actions(null); $('glisse').hidden = true; cacheAide();
     for (let n = 3; n >= 1; n--) { grand(n); Son.bip(false); await attends(.6); }
@@ -391,7 +391,7 @@ async function newton() {
   const Rm = 30, km = Rm / 6371;
   astres.pivot.position.set(0, 0, 0); astres.pivot.scale.setScalar(Rm / RT);
   const tient = chaque(() => { astres.pivot.position.set(0, 0, 0); orbite.v = 0; });
-  const c = G.capsule; c.visible = true; c.scale.setScalar(.8);
+  const c = G.capsule; c.visible = true; c.scale.setScalar(2.4);
   if (!ligne) { ligne = acteur(new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(1500 * 3), 3)), new THREE.LineBasicMaterial({ color: 0xffd36a }))); ligne.frustumCulled = false;
     // la même trajectoire en pointillés épais, pour qu'on la voie bien sur un petit écran
     const pts = new THREE.Points(ligne.geometry, new THREE.PointsMaterial({ color: 0xffd36a, size: 5, sizeAttenuation: false })); pts.frustumCulled = false; ligne.add(pts); }
@@ -472,7 +472,7 @@ async function amarrer() {
   let d = a4 ? 15 : 30, vd = 0;
   c.position.set(PORT + d, e.y, e.z);
   if (a4) {
-    viser({ cible: v3(11, .5, 0), dist: 27, az: Math.PI / 2 - .62, el: .2, champ: 40 }, true);
+    viser({ cible: v3(11, .5, 0), dist: 24, az: Math.PI / 2 - .62, el: .2, champ: 40 }, true);
     consigne('Glisse la capsule devant le rond vert', 'Voilà la station ! Pose ton doigt sur la capsule, et fais-la glisser devant le rond vert.');
     etat.etape = 'glisser';
     let but = { ...e }, tenue = 0, attente = 0, pris = false;
@@ -499,14 +499,14 @@ async function amarrer() {
     await accoste(c, e, d);
   } else {
     viser({ cible: v3(PORT + d - 7, .6, 0), dist: 15, az: Math.PI / 2 - .42, el: .2, champ: 44 }, true);
-    consigne('Aligne la capsule avec les flèches (le point jaune au centre du viseur), puis avance doucement. Au contact : moins de 0,8 m/s, et bien en face.');
+    consigne('Avec les flèches, amène le point jaune au centre du viseur : la capsule sera en face du port. Puis avance doucement : au contact, moins de 0,8 m/s.');
     tableau([{ id: 'dist', nom: 'Distance', sansBarre: true }, { id: 'vit', nom: 'Vitesse', zone: [0, .8 / 3] }, { id: 'ecart', nom: 'Écart', sansBarre: true }]);
     $('viseur').hidden = false;
     manette([{ croix: true, touches: [{ k: 'haut', t: '▲', nom: 'Jet vers le haut' }, { k: 'gauche', t: '◀', nom: 'Jet vers la gauche' }, { k: 'bas', t: '▼', nom: 'Jet vers le bas' }, { k: 'droite', t: '▶', nom: 'Jet vers la droite' }] },
       { touches: [{ k: 'frein', t: 'Freiner' }, { k: 'avance', t: 'Avancer', rouge: true }] }]);
     etat.etape = 'piloter';
     etat.capsule = () => ({ e, d, vd, vl });
-    let recule = false, sonJet = 0;
+    let recule = false, sonJet = 0, reculs = 0;
     await promesse(ok => chaque(dt => {
       if (!recule) {
         const ay = (tenu.haut ? 1 : 0) - (tenu.bas ? 1 : 0), az = (tenu.gauche ? 1 : 0) - (tenu.droite ? 1 : 0);
@@ -518,12 +518,13 @@ async function amarrer() {
       }
       c.position.set(PORT + d, e.y, e.z);
       vue.b.cible.set(PORT + d - 7, .6 + e.y * .5, e.z * .5);
-      const ecart = Math.hypot(e.y, e.z), bon = ecart < .7;
+      // après trois essais manqués, l'ordinateur de bord aide un peu : la tolérance s'élargit (sans le dire)
+      const large = Math.min(3, Math.max(0, reculs - 2)), ecart = Math.hypot(e.y, e.z), bon = ecart < .7 + large * .2, vMax = .8 + large * .2;
       jauge('dist', 0, virgule(Math.max(0, d)) + ' m'); jauge('vit', Math.abs(vd) / 3, virgule(vd) + ' m/s', vd <= .8 ? 'bon' : 'mal'); jauge('ecart', 0, virgule(ecart) + ' m', bon ? 'bon' : 'mal');
       $('point').style.transform = `translate(${borne(-e.z / 6, -1, 1) * 4.2}em, ${borne(-e.y / 6, -1, 1) * 4.2}em)`; $('viseur').classList.toggle('bon', bon);
       if (d <= 0 && !recule) {
-        if (bon && vd <= .8) { ok(); return false; }
-        recule = true; Son.jet();
+        if (bon && vd <= vMax) { ok(); return false; }
+        recule = true; reculs++; Son.jet();
         aide(!bon ? `Pas en face : la capsule est à ${virgule(ecart)} m du centre. L’ordinateur de bord la fait reculer : ramène le point jaune dans le rond vert avant d’avancer.`
           : `Trop vite : ${virgule(vd)} m/s ! Au contact, il faut moins de 0,8 m/s. L’ordinateur de bord fait reculer la capsule : freine avant d’arriver.`);
         const d0 = d; vd = 0; vl.y = vl.z = 0;
@@ -614,7 +615,7 @@ async function vivre() {
     aide(p < .3 ? 'Les panneaux tournent presque le dos au Soleil : ils ne reçoivent presque rien. Tourne-les encore.' : `Seulement ${Math.round(p * 100)} % : les panneaux sont de travers. Mets-les bien face au Soleil, comme un tournesol.`);
   }
   $('glisse').hidden = true; Son.oui();
-  await explique('100 % ! Bien face au Soleil, les panneaux reçoivent le plus de lumière : la station a de l’électricité pour ses lampes, ses ordinateurs et sa cuisine.');
+  await explique('Parfait ! Bien face au Soleil, les panneaux reçoivent le plus de lumière : la station a de l’électricité pour ses lampes, ses ordinateurs et sa cuisine.');
   await voile(true); tableau(null);
   // puis dedans : manger, boire, dormir
   const noms = ['sachet', 'biscuit', 'gourde', 'brosse', 'tablette', 'cle'], a = sceneDedans(noms, 1.7);
@@ -773,13 +774,14 @@ function poussiere(x, n) {
     fumee.emet(P, W, hasard(1.6, 3), .8, hasard(2.5, 4.5), [.78, .77, .74, .5], [.7, .7, .68, 0], 0, 1.62);
   }
 }
+const GROS = 1.9;
 async function sortie(L, a4) {
   // l'astronaute descend et fait ses premiers bonds : sur la Lune, on retombe six fois plus doucement
   const a = G.astro;
   montre(a.racine); habille(a, ['combi', 'botte', 'gant', 'sac', 'casque']); pose(a, { bg: .5, bd: -.5 });
-  const x0 = L.position.x + 3.1, z0 = 3.1;
+  const x0 = L.position.x + 5, z0 = 3.6;
   a.racine.scale.setScalar(1.25); a.racine.rotation.set(0, .5, 0); a.racine.position.set(x0, hLune(x0, z0), z0);
-  viser({ cible: v3(L.position.x + 2.5, 2.6, 1), dist: 21, az: .42, el: .07 });
+  viser({ cible: v3(L.position.x + 3, 3.6, 1), dist: 25, az: .42, el: .07 });
   const saut = async (dx, v0 = 2.6) => {
     const x1 = a.racine.position.x, T = 2 * v0 / 1.62;
     Son.pop();
@@ -793,20 +795,25 @@ async function sortie(L, a4) {
 }
 async function alunir() {
   const a4 = A4(), L = G.lunaire;
-  aller('lune', { terre: [-1150, 430, -2300, .3] }); montre(L);
+  aller('lune', { terre: [-405, 320, -2558, .3] }); montre(L);       // la Terre, basse sur l'horizon, à l'écart du module
   G.balises.visible = !a4; G.traces.clear();
-  L.rotation.set(0, 0, 0); L.scale.setScalar(1);
-  const s = { x: a4 ? 0 : -24, y: a4 ? 42 : 60, vx: a4 ? 0 : 3.2, vy: a4 ? -1.5 : -2, carb: 1 };
+  // le module est grossi (à côté de l'astronaute, c'est d'ailleurs sa vraie taille) et part d'assez bas pour qu'on le voie bien
+  L.rotation.set(0, 0, 0); L.scale.setScalar(GROS);
+  const s = { x: a4 ? 0 : -22, y: a4 ? 34 : 48, vx: a4 ? 0 : 3.2, vy: a4 ? -1.5 : -2, carb: 1 };
   const depart = { ...s };
   L.position.set(s.x, s.y, 0);
-  viser({ cible: v3(s.x * .8, s.y * .56 + 3, 0), dist: 44 + s.y * 1.1, az: .3, el: .06, champ: 42 }, true);
+  // Le cadrage suit la forme de l'écran : le module juste sous la consigne, le sol où se poser juste au-dessus des
+  // boutons, le module à gauche et l'aire à droite. Debout, le champ est plus haut : la caméra s'approche d'autant.
+  const cadre = () => { const t = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), D = Math.max(46, (s.y + 3) / (1.08 * t)); return { cible: v3(a4 ? .24 * D * t * cam.aspect : s.x * .5, .56 * D * t, 0), dist: D }; };
+  viser({ az: .3, el: .06, champ: 42 }, true); viser(cadre(), true);
   etat.module = () => s;
   const G_LUNE = 1.62;
   let pose_ = false, sonJet = 0;
   if (a4) {
     consigne('Appuie sur le gros bouton pour freiner', 'Voilà la Lune ! Pour te poser tout doucement, appuie sur le gros bouton rouge et garde ton doigt dessus.');
     tableau([{ id: 'vit', nom: 'Vitesse', zone: [0, .5] }]);
-    manette([{ touches: [{ k: 'feu', t: 'Freiner', rouge: true, geant: true, nom: 'Freiner (garder appuyé)' }] }]);
+    // le gros bouton à droite, le module à gauche : le sol où l'on se pose reste visible jusqu'au bout
+    manette([{ touches: [] }, { touches: [{ k: 'feu', t: 'Freiner', rouge: true, geant: true, nom: 'Freiner (garder appuyé)' }] }]);
   } else {
     consigne('Pose le module entre les balises vertes. Au contact : moins de 2 m/s en descente, et presque pas de vitesse de côté. Surveille le carburant !');
     tableau([{ id: 'alt', nom: 'Altitude', sansBarre: true }, { id: 'vit', nom: 'Descente', zone: [0, 2 / 14] }, { id: 'cote', nom: 'De côté', sansBarre: true }, { id: 'carb', nom: 'Carburant' }]);
@@ -832,7 +839,9 @@ async function alunir() {
       L.rotation.z = a4 ? 0 : borne(-s.vx * .03, -.2, .2);
       if (s.y <= sol) {
         s.y = sol;
-        const dedans = a4 || Math.abs(s.x) < 6.2, doux_ = -s.vy <= (a4 ? 3.6 : 2.05), droit = a4 || Math.abs(s.vx) <= 1.2;
+        // après trois essais manqués, les pieds du module amortissent un peu plus (jamais de mission infaisable)
+        const large = Math.min(3, Math.max(0, essais - 2));
+        const dedans = a4 || Math.abs(s.x) < 6.2 + large * .6, doux_ = -s.vy <= (a4 ? 3.6 : 2.05 + large * .45), droit = a4 || Math.abs(s.vx) <= 1.2 + large * .3;
         if (dedans && doux_ && droit) { pose_ = true; ok(); return false; }
         // raté : jamais de casse, les pieds amortissent et l'ordinateur de bord remonte le module
         gele = true; essais++; allume('lunaire', 1); Son.sourd(); poussiere(s.x, 30); vue.secousse = .2;
@@ -851,7 +860,7 @@ async function alunir() {
       }
     }
     L.position.set(s.x, s.y, 0);
-    vue.b.cible.set(s.x * .8, s.y * .56 + 3, 0); vue.b.dist = 44 + s.y * 1.1;
+    const c = cadre(); vue.b.cible.copy(c.cible); vue.b.dist = c.dist;
     const h = Math.max(0, s.y - sol);
     if (a4) jauge('vit', -s.vy / 7, s.vy > -3.6 ? 'doucement' : 'trop vite !', s.vy > -3.6 ? 'bon' : 'mal');
     else { jauge('alt', 0, virgule(h) + ' m'); jauge('vit', -s.vy / 14, virgule(Math.max(0, -s.vy)) + ' m/s', -s.vy <= 2.05 ? 'bon' : 'mal'); jauge('cote', 0, virgule(Math.abs(s.vx)) + ' m/s', Math.abs(s.vx) <= 1.2 ? 'bon' : 'mal'); jauge('carb', s.carb, Math.round(s.carb * 100) + ' %', s.carb < .2 ? 'mal' : ''); }
@@ -866,7 +875,7 @@ async function alunir() {
     etat.etape = 'sauts';
     for (let i = 0; i < 3; i++) { await toucher([{ nom: 'astro', objet: a.racine, bon: true, marge: 110 }]); await saut(i === 1 ? -1.2 : 1.2, 3.1); }
     consigne('Là-haut, la Terre !', 'Regarde, là-haut : c’est la Terre, notre maison, toute petite dans le ciel noir.');
-    viser({ cible: v3(s.x + 6, 9, -6), dist: 30, az: .22, el: -.12 });
+    viser({ cible: v3(s.x + 3, 9, -6), dist: 30, az: .06, el: -.12 });
     await attends(3);
   } else {
     etat.etape = 'gravite';
@@ -877,14 +886,14 @@ async function alunir() {
       { t: '5 cm seulement', aide: 'C’est l’inverse ! Une gravité plus faible te retient moins : tu montes plus haut, pas plus bas.' }], false);
     saut(1.4, 2.42);
     await explique('Six fois plus haut : 6 × 30 cm = 1 m 80. Et tu retombes tout doucement, comme au ralenti.');
-    consigne('Avec sa combinaison, l’astronaute pèse 120 kg sur Terre. Sur une balance posée sur la Lune, qu’affiche-t-elle ?');
+    consigne('Avec sa combinaison, l’astronaute pèse 120 kg sur Terre. Sur la Lune, qu’affiche la balance ?');
     await choisir([
       { t: '20 kg', ok: true },
       { t: '120 kg', aide: 'Sur Terre, oui. Mais sur la Lune tout pèse six fois moins : partage 120 en six.' },
       { t: '720 kg', aide: 'Tu as multiplié par six : c’est l’inverse. Sur la Lune, tout pèse six fois moins.' }], false);
     await explique('120 ÷ 6 = 20. L’astronaute n’a pas maigri : c’est la Lune, bien plus petite et plus légère que la Terre, qui l’attire moins fort.');
     consigne('Pas d’air, pas de vent, pas de pluie : ces empreintes de pas resteront là pendant des millions d’années.');
-    viser({ cible: v3(s.x + 6, 9, -6), dist: 30, az: .22, el: -.12 });
+    viser({ cible: v3(s.x + 3, 9, -6), dist: 30, az: .06, el: -.12 });
     await saut(1.2, 2.42);
     await attends(2.5);
   }
@@ -906,14 +915,14 @@ const ICO = {
 export const icone = n => `<svg viewBox="0 0 48 48" aria-hidden="true">${ICO[n]}</svg>`;
 export const MISSIONS = {
   4: [
-    { titre: 'Je construis la fusée', ico: 'fusee', jouer: assembler, bravo: 'Ta fusée est toute droite, prête à partir.' },
+    { titre: 'Je construis la fusée', ico: 'fusee', jouer: assembler, bravo: 'Le gros étage en bas, le petit par-dessus, la capsule et son chapeau pointu tout en haut : ta fusée est prête.' },
     { titre: 'J’habille l’astronaute', ico: 'casque', jouer: habiller, bravo: 'L’astronaute a sa combinaison, ses bottes, ses gants, son sac et son casque.' },
-    { titre: 'Le compte à rebours', ico: 'compte', jouer: rebours, bravo: 'Tu sais compter à l’envers, de 10 jusqu’à 0. Décollage !' },
-    { titre: 'Je lâche les étages', ico: 'flamme', jouer: separer, bravo: 'Les étages vides sont lâchés : la capsule est dans l’espace.' },
-    { titre: 'J’arrive à la station', ico: 'station', jouer: amarrer, bravo: 'La capsule est accrochée à la station.' },
+    { titre: 'Le compte à rebours', ico: 'compte', jouer: rebours, bravo: 'Avant de décoller, on compte à l’envers, de 10 jusqu’à 0. Et tu sais le faire !' },
+    { titre: 'Je lâche les étages', ico: 'flamme', jouer: separer, bravo: 'Une fusée lâche ses étages vides pour être plus légère. Te voilà dans l’espace !' },
+    { titre: 'J’arrive à la station', ico: 'station', jouer: amarrer, bravo: 'La capsule est accrochée à la station : c’est la maison des astronautes dans l’espace.' },
     { titre: 'Tout flotte !', ico: 'pomme', jouer: attraper, bravo: 'Tu as tout rattrapé. Dans la station, tout flotte !' },
     { titre: 'Par le hublot', ico: 'terre', jouer: hublot, bravo: 'Tu reconnais la Terre, la Lune, le Soleil et les étoiles.' },
-    { titre: 'Je me pose sur la Lune', ico: 'lune', jouer: alunir, bravo: 'Tu t’es posé tout doucement sur la Lune. Quelle aventure !' }],
+    { titre: 'Je me pose sur la Lune', ico: 'lune', jouer: alunir, bravo: 'Tu t’es posé tout doucement sur la Lune. Là-bas, on saute très haut et on retombe lentement.' }],
   7: [
     { titre: 'Les étages de la fusée', ico: 'fusee', jouer: assembler, bravo: 'Tu sais à quoi sert chaque étage, et pourquoi on lâche les réservoirs vides.' },
     { titre: 'La combinaison', ico: 'casque', jouer: habiller, bravo: 'De l’air, la bonne température, une visière dorée, une radio : la combinaison est un petit vaisseau.' },

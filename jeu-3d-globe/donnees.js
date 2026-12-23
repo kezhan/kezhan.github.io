@@ -36,7 +36,7 @@ export const NOMS_FLEUVES = {
 
 export const ANIMAUX = [
   {id: 'manchot', nom: 'le manchot', lat: -72.5, lon: 14},
-  {id: 'ours', nom: 'l’ours blanc', lat: 79.5, lon: 8},
+  {id: 'ours', nom: 'l’ours blanc', lat: 77, lon: 8},
   {id: 'lion', nom: 'le lion', lat: -3, lon: 35},
   {id: 'kangourou', nom: 'le kangourou', lat: -24, lon: 134}
 ];
@@ -105,12 +105,12 @@ const M4 = [
     aide: 'Le kangourou est sur une grande île, l’Australie.',
     bravo: 'C’est le kangourou ! Il vit en Australie. Son bébé grandit bien au chaud dans sa poche.'}]},
   {id: 'france', nom: 'La France', picto: 'france', etapes: [{
-    type: 'touche', cible: {g: 'pays', id: 'france'}, vue: [46.5, 2.5, 1.5], depart: [28, 22], montre: {pays: ['france']}, etiquette: 'France',
+    type: 'touche', cible: {g: 'pays', id: 'france'}, vue: [46.5, 2.5, 1.5], depart: [34, 14, 1.3], montre: {pays: ['france']}, etiquette: 'France',
     texte: 'Trouve la France !',
     dit: 'Trouve la France. Regarde bien : elle brille !',
     aide: 'La France est là : elle brille. Touche-la !',
     bravo: 'Bravo ! C’est la France. Sa capitale s’appelle Paris.'}]},
-  {id: 'nuit', nom: 'Le jour et la nuit', picto: 'nuit', etapes: [{
+  {id: 'nuit', nom: 'Le jour et la nuit', picto: 'nuit', nuit: true, etapes: [{
     type: 'touche', cible: {g: 'nuit'}, vue: null,
     texte: 'Où fait-il nuit ?',
     dit: 'Où fait-il nuit ? Touche le côté tout sombre.',
@@ -171,7 +171,7 @@ const M7 = [
       'Le pôle Nord ! Il n’y a pas de terre ici : seulement la banquise, de la glace qui flotte sur l’océan Arctique.'),
     touche('Touche le pôle Sud.', {g: 'zone', lat: -90, lon: 0, rayon: 11}, [-90, 0], 'Pôle Sud',
       'Le pôle Sud est tout en bas du globe, au milieu de l’Antarctique.',
-      'Le pôle Sud ! Lui est posé sur un continent, l’Antarctique, sous une couche de glace de près de 3 kilomètres d’épaisseur.'),
+      'Le pôle Sud ! Lui se trouve sur un continent, l’Antarctique. Ici, la terre est cachée sous près de 3 kilomètres de glace.'),
     touche('Touche l’équateur.', {g: 'equateur'}, [0, 20], null,
       'L’équateur est une ligne imaginaire qui fait le tour de la Terre, à égale distance des deux pôles : au milieu.',
       'L’équateur ! Cette ligne imaginaire partage la Terre en deux moitiés : l’hémisphère Nord et l’hémisphère Sud. Elle mesure environ 40 000 kilomètres.',
@@ -184,7 +184,7 @@ const M7 = [
   {id: 'pays', nom: 'Des pays du monde', picto: 'france', etapes: [
     touche('Touche la France.', {g: 'pays', id: 'france'}, [46.5, 2.5, 1.5], 'France',
       'La France est à l’ouest de l’Europe, au bord de l’océan Atlantique. Elle a la forme d’un hexagone.',
-      'La France ! On la surnomme l’Hexagone, parce qu’elle a six côtés.'),
+      'La France ! On la surnomme l’Hexagone, parce que sa forme a à peu près six côtés.'),
     touche('Touche le Brésil.', {g: 'pays', id: 'bresil'}, [-10, -52], 'Brésil',
       'Le Brésil occupe presque la moitié de l’Amérique du Sud, du côté de l’océan Atlantique.',
       'Le Brésil ! C’est le plus grand pays d’Amérique du Sud. On y parle portugais.'),
@@ -254,19 +254,19 @@ const M7 = [
       {t: 'Un endroit où il ne pleut presque jamais', ok: true}],
       'Oui ! Un désert est un endroit où il ne pleut presque jamais. Il peut être brûlant comme le Sahara, ou glacé comme l’Antarctique, le plus grand désert du monde.',
       {vue: [23, 10]})]},
-  {id: 'journuit', nom: 'Le jour et la nuit', picto: 'nuit', etapes: [
+  {id: 'journuit', nom: 'Le jour et la nuit', picto: 'nuit', nuit: true, etapes: [
     touche('Touche un endroit où il fait nuit en ce moment.', {g: 'nuit'}, null, null,
       'Le Soleil est à droite. Le côté de la Terre qu’il n’éclaire pas est sombre : c’est là qu’il fait nuit.',
       'Oui ! Le Soleil n’éclaire qu’une moitié de la Terre à la fois : là, c’est le jour. Dans l’autre moitié, c’est la nuit.',
       {sinon: () => 'Ici, il fait jour. '}),
-    {type: 'tourne', lieu: [46.5, 2.5], nuit: true, texte: 'Fais tourner la Terre pour que la nuit tombe sur la France.', montre: {pays: ['france']}, vue: [35, 2.5],
-     aide: 'Fais glisser le globe sur le côté : quand la France passe du côté sombre, il y fait nuit.',
+    {type: 'tourne', lieu: [46.5, 2.5], nuit: true, texte: 'Fais tourner la Terre pour que la nuit tombe sur la France.', montre: {pays: ['france']}, vue: [35, -42],
+     aide: 'Fais glisser le globe vers la gauche : quand la France passe du côté sombre, il y fait nuit.',
      bravo: 'La nuit tombe sur la France ! Personne n’a éteint le Soleil : c’est la Terre qui a tourné.'},
-    quiz('Pourquoi fait-il nuit ?', [
-      {t: 'Parce que le Soleil s’éteint', aide: 'Le Soleil brille tout le temps ! Mais il n’éclaire qu’un côté de la Terre à la fois.'},
+    quiz('Pourquoi le jour et la nuit se suivent-ils ?', [
+      {t: 'Parce que le Soleil s’éteint', aide: 'Le Soleil brille tout le temps ! Il éclaire toujours un côté de la Terre, jamais les deux.'},
       {t: 'Parce que la Terre tourne sur elle-même', ok: true},
       {t: 'Parce que les nuages cachent le Soleil', aide: 'Les nuages rendent le jour plus gris, mais ils ne font pas la nuit.'}],
-      'Oui ! La Terre tourne sur elle-même comme une toupie. Elle fait un tour complet en 24 heures : un jour et une nuit.'),
+      'Oui ! La Terre tourne sur elle-même comme une toupie : chaque endroit passe du côté éclairé, puis du côté sombre. Un tour complet dure 24 heures : un jour et une nuit.'),
     quiz('Quand il est midi à Paris, que se passe-t-il en Nouvelle-Zélande, de l’autre côté du globe ?', [
       {t: 'Il est midi aussi', aide: 'Non : le Soleil ne peut pas éclairer les deux côtés de la Terre en même temps.'},
       {t: 'C’est le milieu de la nuit', ok: true},
@@ -308,7 +308,7 @@ const M7 = [
     touche('Touche le pays des kangourous.', {g: 'pays', id: 'australie'}, [-25, 134], 'Australie',
       'C’est l’Australie, la très grande île de l’hémisphère Sud.', 'L’Australie !'),
     touche('Pour finir, rentre à la maison : touche la France.', {g: 'pays', id: 'france'}, [46.5, 2.5, 1.5], 'France',
-      'La France est à l’ouest de l’Europe, au bord de l’océan Atlantique.', 'Te voilà de retour en France. Quel tour du monde !')]}
+      'La France est à l’ouest de l’Europe, au bord de l’océan Atlantique.', 'Te voilà de retour en France. Quel voyage ! Faire le tour de la Terre, c’est parcourir environ 40 000 kilomètres.')]}
 ];
 
 export const MISSIONS = {4: M4, 7: M7};
