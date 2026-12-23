@@ -30,7 +30,7 @@ svg { display: block; width: 100%; height: 100%; }
 /* ---------- la barre ---------- */
 .barre { position: fixed; z-index: 5; left: 0; right: 0; top: 0; height: var(--barre); display: flex; align-items: center; gap: 10px;
   padding: 0 max(var(--marge), env(safe-area-inset-right)) 0 max(var(--marge), env(safe-area-inset-left)); }
-.retour { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 999px;
+.retour { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px; border-radius: 999px;
   background: rgba(255, 255, 255, .12); color: #fff; text-decoration: none; font-weight: 800; font-size: 17px; backdrop-filter: blur(6px); }
 .retour:hover { background: rgba(255, 255, 255, .22); }
 .progres { flex: 1; display: flex; justify-content: center; align-items: center; gap: clamp(3px, .7vw, 9px); list-style: none; margin: 0; padding: 0; min-width: 0; }
@@ -228,7 +228,7 @@ body:not([data-ecran="accueil"]) .source { display: none; }
 /* ---------- petits écrans ---------- */
 @media (max-height: 640px) and (orientation: landscape) {
   :root { --barre: 48px; }
-  .rond { width: 40px; height: 40px; padding: 8px; }
+  .rond { width: 44px; height: 44px; padding: 9px; }
   .carnet { border-width: 7px; border-radius: 22px; }
   .bouton { min-height: 48px; font-size: 17px; }
   .bouton.son { width: 50px; height: 50px; padding: 11px; }
