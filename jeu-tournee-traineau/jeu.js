@@ -17,7 +17,11 @@
     deja: 'Cette maison a déjà son cadeau.',
     reste: 'Il reste des maisons sans cadeau. Ajoute des ordres !',
     plein: 'Plus de place ! Enlève un bloc, ou utilise « répéter ».',
-    rien: 'Touche les ordres pour préparer ton programme.'
+    rien: 'Touche les ordres pour préparer ton programme.',
+    fois: 'Touche le nombre vert pour choisir combien de fois répéter.',
+    dedans: 'Mets dans la boucle l\'ordre à répéter.',
+    ferme: 'La boucle est prête : ferme-la avec le bouton ✓.',
+    apres: 'Bravo ! La suite se place après la boucle.'
   };
   var MAISONS = [
     { mur: '#f6c177', toit: '#d8443a', porte: '#7a4a2c' }, { mur: '#f7ead0', toit: '#2f9e6e', porte: '#b0483a' },
@@ -28,10 +32,10 @@
 
   /* ---------- la progression, gardée sur l'appareil ---------- */
   var CLE = 'tournee-traineau-v1';
-  var garde = { e: { 4: [], 7: [] }, son: true };
+  var garde = { e: { 4: [], 7: [] }, son: true, bonus: { 4: 0, 7: 0 } };   // bonus : tournées surprises réussies (ajouté après coup, « e » et « son » n'ont pas changé)
   try {
     var lu = JSON.parse(window.localStorage.getItem(CLE) || 'null');
-    if (lu && lu.e) { garde.e[4] = lu.e[4] || []; garde.e[7] = lu.e[7] || []; garde.son = lu.son !== false; }
+    if (lu && lu.e) { garde.e[4] = lu.e[4] || []; garde.e[7] = lu.e[7] || []; garde.son = lu.son !== false; if (lu.bonus) { garde.bonus[4] = +lu.bonus[4] || 0; garde.bonus[7] = +lu.bonus[7] || 0; } }
   } catch (e) { /* stockage indisponible : on joue sans mémoire */ }
   function sauver() { try { window.localStorage.setItem(CLE, JSON.stringify(garde)); } catch (e) { /* tant pis */ } }
   function faits(age) { return TT.NIVEAUX[age].filter(function (n, i) { return garde.e[age][i] > 0; }).length; }
@@ -89,7 +93,8 @@
   });
 
   /* ---------- les écrans ---------- */
-  var etat = { age: 4, n: 0, plan: null, prog: [], cible: null, enMarche: false, jeton: 0, coince: null, angle: 0, attente: [] };
+  var etat = { age: 4, n: 0, niv: null, plan: null, prog: [], cible: null, enMarche: false, jeton: 0, coince: null, angle: 0, attente: [], echecs: 0 };
+  var PREMIERE_BOUCLE = TT.NIVEAUX[7].findIndex(function (n) { return n.cmd.indexOf('R') >= 0; });
   function montrer(nom) {
     ['accueil', 'carte', 'jeu'].forEach(function (id) { $('#' + id).hidden = id !== nom; });
     document.body.dataset.ecran = nom;
@@ -121,6 +126,11 @@
           (ok ? '' : ' disabled') + ' aria-label="Tableau ' + (i + 1) + (n ? ', réussi, ' + n + ' étoile' + (n > 1 ? 's' : '') : ok ? '' : ', pas encore ouvert') + '">' + (i + 1) +
           '</button><span class="notes" aria-hidden="true">' + notes + '</span></li>';
       }
+      /* tout est réussi : une boule de plus, qui tire une tournée au hasard autant de fois qu'on veut */
+      if (r + 5 >= liste.length && prochaine < 0) {
+        html += '<li><button type="button" class="boule surprise" data-n="-1" aria-label="Tournée surprise' + (garde.bonus[age] ? ', ' + garde.bonus[age] + ' réussie' + (garde.bonus[age] > 1 ? 's' : '') : '') + '">' +
+          svg('cadeau') + '</button><span class="notes compte-bonus" aria-hidden="true">' + (garde.bonus[age] ? svg('etoile', 'oui') + '<b>' + garde.bonus[age] + '</b>' : '') + '</span></li>';
+      }
       html += '</ol>';
     }
     $('#guirlande').innerHTML = html;
@@ -128,27 +138,29 @@
   }
   $('#guirlande').addEventListener('click', function (ev) {
     var b = ev.target.closest('.boule'); if (!b || b.disabled) return;
-    SON.pose('C'); ouvrir(etat.age, +b.dataset.n);
+    SON.pose('C'); ouvrir(etat.age, +b.dataset.n);   // -1 : tournée surprise
   });
 
   /* ---------- un tableau ---------- */
   var plateau = $('#plateau'), piste = $('#piste'), palette = $('#palette'), zoneJeu = $('#jeu');
   var traineau = null, fantome = null;
 
-  function ouvrir(age, n) {
+  /* n : rang du tableau, ou -1 pour une tournée surprise (niv : la rejouer telle quelle) */
+  function ouvrir(age, n, niv) {
     arreter();
-    etat.age = age; etat.n = n; etat.plan = TT.lire(TT.NIVEAUX[age][n]);
-    etat.prog = []; etat.cible = null; etat.coince = null;
+    etat.age = age; etat.n = n; etat.niv = n < 0 ? (niv || TT.hasard(age)) : TT.NIVEAUX[age][n]; etat.plan = TT.lire(etat.niv);
+    etat.prog = []; etat.cible = null; etat.coince = null; etat.echecs = 0;
+    etat.teinte = n < 0 ? Math.floor(Math.random() * 20) : n;
     document.body.dataset.age = age;
     document.documentElement.style.setProperty('--pas', (calme() ? 160 : age === 4 ? 620 : 470) + 'ms');
-    $('#jeu-titre').textContent = 'Tableau ' + (n + 1) + ' sur ' + TT.NIVEAUX[age].length + ', ' + age + ' ans';
+    $('#jeu-titre').textContent = (n < 0 ? 'Tournée surprise' : 'Tableau ' + (n + 1) + ' sur ' + TT.NIVEAUX[age].length) + ', ' + age + ' ans';
     $('#puces').innerHTML = TT.NIVEAUX[age].map(function (x, i) {
       return i === n ? '<i class="ici">' + (i + 1) + '</i>' : '<i' + (garde.e[age][i] > 0 ? ' class="faite"' : '') + '></i>';
-    }).join('');
+    }).join('') + (n < 0 ? '<i class="ici surprise">' + svg('cadeau') + '</i>' : '');
     palette.innerHTML = etat.plan.cmd.split('').map(function (c) {
       return '<button type="button" class="bloc c-' + c + '" data-c="' + c + '" aria-label="' + NOMS[c] + '">' + svg('i-' + c) + '</button>';
     }).join('');
-    dire(etat.plan.mot || MOTS.rien);
+    dire(motCourant() || MOTS.rien);
     monter(); montrer('jeu'); ajuster(); dessinerProg();
   }
 
@@ -170,7 +182,7 @@
       o.style.zIndex = 10 + Math.floor(cle / p.cols);
     });
     p.maisons.forEach(function (m, i) {
-      var t = MAISONS[(i + etat.n) % MAISONS.length], k = CADEAUX[(i + etat.n) % CADEAUX.length];
+      var t = MAISONS[(i + etat.teinte) % MAISONS.length], k = CADEAUX[(i + etat.teinte) % CADEAUX.length];
       var el = pion('maison', m.x, m.y, svg('maison', 'batisse') + '<div class="voeu">' + svg('cadeau') + '</div><div class="recu">' + svg('cadeau') + '</div>');
       el.dataset.i = i; el.style.zIndex = 10 + m.y;
       el.style.setProperty('--mur', t.mur); el.style.setProperty('--toit', t.toit); el.style.setProperty('--porte', t.porte);
@@ -234,13 +246,46 @@
     fantome.hidden = (x === p.depart.x && y === p.depart.y && d === p.depart.d);
     pos(fantome, x, y); fantome.style.setProperty('--a', d * 90);
   }
-  /* au tout premier tableau des petits, on montre le bouton à toucher */
+  /* Le coup de pouce : un bouton qui « respire » pour dire où toucher.
+   * 4 ans : au tout premier tableau, puis dans n'importe quel tableau après deux essais ratés. On montre le prochain
+   *         ordre du plus court chemin depuis l'endroit où le programme préparé emmène le traîneau ; la gomme s'il se trompe.
+   * 7 ans : au premier tableau qui demande « répéter », on montre les gestes de la boucle (la poser, choisir le nombre
+   *         de fois, la fermer), tant que l'enfant suit ; ensuite il n'y a plus que les mots. */
   function guider() {
     $$('.montre').forEach(function (el) { el.classList.remove('montre'); });
-    if (etat.enMarche || etat.age !== 4 || etat.n !== 0 || garde.e[4][0] > 0) return;
-    var fait = etat.prog.join(''), sol = etat.plan.sol;
-    var cible = sol.indexOf(fait) === 0 && fait.length < sol.length ? $('[data-c="' + sol[fait.length] + '"]', palette) : fait === sol ? $('#go') : null;
+    if (etat.enMarche || !etat.plan) return;
+    var p = etat.plan, cible = null;
+    if (etat.age === 4) {
+      if (!(etat.echecs >= 2 || (etat.n === 0 && !(garde.e[4][0] > 0)))) return;
+      var res = TT.simuler(p, etat.prog);
+      if (res.issue === 'gagne') cible = $('#go');
+      else if (res.issue !== 'reste') cible = $('#gomme');
+      else {
+        var fin = res.trace.length ? res.trace[res.trace.length - 1] : p.depart;
+        var suite = TT.chemin(p, { x: fin.x, y: fin.y, d: fin.d, fait: res.fait }, p.cmd.replace('R', ''));
+        cible = suite && TT.compter(etat.prog) + suite.length <= p.max ? $('[data-c="' + suite[0] + '"]', palette) : $('#gomme');
+      }
+    } else if (etat.n === PREMIERE_BOUCLE && !(garde.e[7][etat.n] > 0)) {
+      var sol = TT.lireSolution(p.sol), b = etat.prog[0], modele = sol[0], mot = '';
+      if (!etat.prog.length) cible = $('[data-c="R"]', palette);
+      else if (etat.prog.length === 1 && typeof b !== 'string' && typeof modele !== 'string') {
+        var pareil = b.corps.join('') === modele.corps.join('');
+        if (etat.cible === 0 && !b.corps.length && b.n !== modele.n) { cible = $('.fois', piste); mot = MOTS.fois; }
+        else if (etat.cible === 0 && !pareil && modele.corps.join('').indexOf(b.corps.join('')) === 0) { cible = $('[data-c="' + modele.corps[b.corps.length] + '"]', palette); mot = MOTS.dedans; }
+        else if (etat.cible === 0 && pareil && b.n === modele.n) { cible = $('.fermer', piste); mot = MOTS.ferme; }
+        else if (etat.cible === null && pareil && b.n === modele.n && typeof sol[1] === 'string') { cible = $('[data-c="' + sol[1] + '"]', palette); mot = MOTS.apres; }
+      } else if (TT.simuler(p, etat.prog).issue === 'gagne') cible = $('#go');
+      if (mot && !$('#mot').classList.contains('alerte')) dire(mot);
+    }
     if (cible) cible.classList.add('montre');
+  }
+  /* à 7 ans, après trois essais ratés, la consigne laisse la place à un indice sur la forme de la solution */
+  function motCourant() {
+    var p = etat.plan;
+    if (etat.age !== 7 || etat.echecs < 3) return p.mot || '';
+    var boucles = TT.lireSolution(p.sol).filter(function (it) { return typeof it !== 'string'; });
+    if (!boucles.length) return 'Indice : on peut y arriver en ' + p.par + ' blocs.';
+    return 'Indice : ' + boucles.map(function (it) { return 'une boucle ×' + it.n + ' avec ' + it.corps.length + ' bloc' + (it.corps.length > 1 ? 's' : '') + ' dedans'; }).join(', puis ') + '.';
   }
   function secouer(el) { el.classList.remove('secoue'); void el.offsetWidth; el.classList.add('secoue'); }
 
@@ -252,7 +297,7 @@
     if (c === 'R') { prog.push({ n: 2, corps: [] }); etat.cible = prog.length - 1; nouveau = 'b' + etat.cible; }
     else if (etat.cible !== null && prog[etat.cible]) { prog[etat.cible].corps.push(c); nouveau = etat.cible + '.' + (prog[etat.cible].corps.length - 1); }
     else { etat.cible = null; prog.push(c); nouveau = String(prog.length - 1); }
-    SON.pose(c); dire(etat.plan.mot || ''); dessinerProg(nouveau);
+    SON.pose(c); dire(motCourant()); dessinerProg(nouveau);
     var dernier = piste.querySelector('.prochain') || piste.lastElementChild;
     if (dernier && dernier.scrollIntoView) dernier.scrollIntoView({ block: 'nearest' });
   }
@@ -271,6 +316,7 @@
   palette.addEventListener('click', function (ev) { var b = ev.target.closest('[data-c]'); if (b) ajouter(b.dataset.c); });
   piste.addEventListener('click', function (ev) {
     if (etat.enMarche) return;
+    if ($('#mot').classList.contains('alerte')) dire(motCourant());
     var t = ev.target, el;
     if ((el = t.closest('.fois'))) { var it = etat.prog[+el.dataset.i]; it.n = it.n >= 6 ? 2 : it.n + 1; etat.cible = +el.dataset.i; etat.coince = null; SON.pose('R'); dessinerProg(); }
     else if ((el = t.closest('.oter'))) retirer([+el.dataset.i]);
@@ -319,7 +365,7 @@
     var p = etat.plan, res = TT.simuler(p, etat.prog), jeton = etat.jeton += 1;
     var pas = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pas')) || 470;
     etat.coince = null; etat.cible = null; etat.enMarche = true;
-    dessinerProg(); remettre(); dire(etat.plan.mot || '');
+    dessinerProg(); remettre(); dire(motCourant());
     zoneJeu.classList.add('enmarche'); $('#go').setAttribute('aria-label', 'Arrêter le traîneau');
     await pause(350);
     var x = p.depart.x, y = p.depart.y, erreur = null;
@@ -350,7 +396,7 @@
     if (res.issue === 'gagne') { await pause(500); if (jeton === etat.jeton) gagner(); return; }
 
     /* ça coince : on montre où, on laisse regarder, puis le traîneau revient au départ. Rien n'est perdu. */
-    SON.oups(); dire(MOTS[res.issue], true);
+    SON.oups(); dire(MOTS[res.issue], true); etat.echecs += 1;
     if (erreur) {
       etat.coince = erreur.chemin;
       var b = $('[data-chemin="' + erreur.chemin.join('.') + '"]', piste); if (b) { b.classList.remove('actif'); b.classList.add('coince'); }
@@ -370,29 +416,44 @@
     await pause(calme() ? 2200 : 1900);
     if (jeton !== etat.jeton) return;
     etat.enMarche = false; zoneJeu.classList.remove('enmarche'); $('#go').setAttribute('aria-label', 'Lancer le traîneau');
+    if (etat.age === 7 && etat.echecs >= 3) dire(motCourant());
     remettre(); dessinerProg();
   }
   $('#go').addEventListener('click', lancer);
 
   /* ---------- la fin du tableau ---------- */
+  /* Un rang de la guirlande (5 tableaux) terminé : un paquet de Cartes des sciences dans l'album de l'enfant.
+   * ../cartes/paquet.js s'en charge ; s'il manque (jeu ouvert seul), on joue sans. La raison est unique par âge et par
+   * rang : chaque rang ne donne qu'un paquet, même rejoué cent fois (les tournées surprises n'en donnent pas). */
+  function paquet(age, n) {
+    var rang = Math.floor(n / 5), liste = TT.NIVEAUX[age];
+    for (var i = rang * 5; i < Math.min(rang * 5 + 5, liste.length); i += 1) if (!(garde.e[age][i] > 0)) return '';
+    try { return window.Paquet ? window.Paquet.donner(String(age), 'traineau-' + age + '-rang-' + (rang + 1)) || '' : ''; } catch (e) { return ''; }
+  }
   function gagner() {
-    var age = etat.age, n = etat.n, p = etat.plan, blocs = TT.compter(etat.prog), dernier = n === TT.NIVEAUX[age].length - 1;
-    var etoiles = age === 4 || blocs <= p.par ? 3 : blocs <= p.par + 2 ? 2 : 1;
-    garde.e[age][n] = Math.max(garde.e[age][n] || 0, etoiles); sauver();
+    var age = etat.age, n = etat.n, p = etat.plan, blocs = TT.compter(etat.prog), surprise = n < 0, dernier = n === TT.NIVEAUX[age].length - 1;
+    var etoiles = age === 4 || blocs <= p.par ? 3 : blocs <= p.par + 2 ? 2 : 1, adresse = '';
+    if (surprise) garde.bonus[age] += 1; else garde.e[age][n] = Math.max(garde.e[age][n] || 0, etoiles);
+    sauver();
+    if (!surprise) adresse = paquet(age, n);
     etat.enMarche = false; zoneJeu.classList.remove('enmarche'); $('#go').setAttribute('aria-label', 'Lancer le traîneau');
     var h = ''; for (var s = 1; s <= 3; s += 1) h += svg('etoile', s <= etoiles ? 'oui' : '');
     $('#etoiles').innerHTML = h; $('#etoiles').setAttribute('aria-label', etoiles + ' étoile' + (etoiles > 1 ? 's' : '') + ' sur 3');
     var tout = faits(age) === TT.NIVEAUX[age].length;
-    $('#bravo-titre').textContent = dernier ? 'Tournée finie !' : 'Bravo !';
-    $('#bravo-mot').textContent = dernier ? (tout ? 'Toutes les maisons du village ont leur cadeau. Joyeux Noël !' : 'Le dernier tableau est réussi. Il reste des boules à allumer sur la guirlande.')
-      : etoiles < 3 ? 'Réussi en ' + blocs + ' blocs. Avec ' + p.par + ' blocs ou moins, tu gagnes 3 étoiles !' : p.maisons.length > 1 ? p.maisons.length + ' maisons livrées !' : 'La maison a son cadeau !';
+    $('#bravo-titre').textContent = dernier ? 'Tournée finie\u00a0!' : 'Bravo\u00a0!';
+    $('#bravo-mot').textContent = dernier ? (tout ? 'Toutes les maisons du village ont leur cadeau. Une boule surprise t\'attend sur la guirlande !' : 'Le dernier tableau est réussi. Il reste des boules à allumer sur la guirlande.')
+      : etoiles < 3 ? 'Réussi en ' + blocs + ' blocs. Avec ' + p.par + ' blocs ou moins, tu gagnes 3 étoiles !'
+      : surprise ? garde.bonus[age] + (garde.bonus[age] > 1 ? ' tournées surprises réussies !' : ' tournée surprise réussie !')
+      : p.maisons.length > 1 ? p.maisons.length + ' maisons livrées !' : 'La maison a son cadeau !';
+    var lien = $('#bravo-paquet'); lien.hidden = !adresse; if (adresse) lien.href = adresse;
     $('#bravo-suivant').hidden = dernier;
+    $('#bravo-suivant').setAttribute('aria-label', surprise ? 'Une autre tournée surprise' : 'Tableau suivant');
     $('#bravo').hidden = false;
-    SON.bravo(); feter(dernier ? 260 : 130);
+    SON.bravo(); feter(dernier || adresse ? 260 : 130);
     setTimeout(function () { (dernier ? $('#bravo-carte') : $('#bravo-suivant')).focus({ preventScroll: true }); }, 60);
   }
-  $('#bravo-suivant').addEventListener('click', function () { ouvrir(etat.age, etat.n + 1); });
-  $('#bravo-rejouer').addEventListener('click', function () { ouvrir(etat.age, etat.n); });
+  $('#bravo-suivant').addEventListener('click', function () { ouvrir(etat.age, etat.n < 0 ? -1 : etat.n + 1); });
+  $('#bravo-rejouer').addEventListener('click', function () { ouvrir(etat.age, etat.n, etat.niv); });
   $('#bravo-carte').addEventListener('click', ouvrirCarte);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('#bravo').hidden) ouvrirCarte(); });
 

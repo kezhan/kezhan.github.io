@@ -126,8 +126,62 @@
     return { trace: trace, issue: issue, fait: fait };
   }
 
+  /* Le plus court programme sans boucle qui livre les maisons restantes, depuis un état donné
+   * ({ x, y, d, fait: [vrai/faux par maison] }, le départ par défaut). Rend une suite d'ordres (« AAGAC »), ou null.
+   * Sert au coup de pouce des petits et à fabriquer les tournées surprises. */
+  function chemin(plan, depuis, ordres) {
+    var dep = depuis || { x: plan.depart.x, y: plan.depart.y, d: plan.depart.d, fait: [] };
+    var plein = (1 << plan.maisons.length) - 1, m0 = 0;
+    plan.maisons.forEach(function (m, i) { if (dep.fait[i]) m0 |= 1 << i; });
+    ordres = ordres || 'AGDC';
+    var cle = function (e) { return ((e.y * plan.cols + e.x) * 4 + e.d) * (plein + 1) + e.m; };
+    var debut = { x: dep.x, y: dep.y, d: dep.d, m: m0, s: '' }, file = [debut], vus = {}, k = 0;
+    vus[cle(debut)] = true;
+    while (k < file.length) {
+      var e = file[k]; k += 1;
+      if (e.m === plein) return e.s;
+      for (var i = 0; i < ordres.length; i += 1) {
+        var c = ordres[i], n = null;
+        if (c === 'G') n = { x: e.x, y: e.y, d: (e.d + 3) % 4, m: e.m };
+        else if (c === 'D') n = { x: e.x, y: e.y, d: (e.d + 1) % 4, m: e.m };
+        else if (c === 'A') {
+          var nx = e.x + DIRS[e.d][0], ny = e.y + DIRS[e.d][1];
+          if (nx >= 0 && ny >= 0 && nx < plan.cols && ny < plan.rows && !plan.obstacles[ny * plan.cols + nx]) n = { x: nx, y: ny, d: e.d, m: e.m };
+        } else if (c === 'C') {
+          var idx = plan.maisonEn[e.y * plan.cols + e.x];
+          if (idx !== undefined && !(e.m & (1 << idx))) n = { x: e.x, y: e.y, d: e.d, m: e.m | (1 << idx) };
+        }
+        if (n && !vus[cle(n)]) { vus[cle(n)] = true; n.s = e.s + c; file.push(n); }
+      }
+    }
+    return null;
+  }
+
+  /* Une tournée surprise, tirée au hasard et toujours soluble (la solution vient de « chemin »).
+   * 4 ans : petite grille sans obstacle. 7 ans : sapins et bonshommes à contourner, « répéter » permis mais pas obligé. */
+  function hasard(age, alea) {
+    alea = alea || Math.random;
+    var entre = function (a, b) { return a + Math.floor(alea() * (b - a + 1)); };
+    for (var essai = 0; essai < 400; essai += 1) {
+      var cols = age === 4 ? entre(3, 4) : entre(4, 5), rows = age === 4 ? entre(2, 3) : entre(3, 4);
+      var cases = [], i, g = [];
+      for (i = 0; i < cols * rows; i += 1) cases.push('.');
+      var libre = function () { var k; do k = entre(0, cases.length - 1); while (cases[k] !== '.'); return k; };
+      cases[libre()] = '^>v<'[entre(0, 3)];
+      for (i = entre(2, 3); i > 0; i -= 1) cases[libre()] = 'M';
+      if (age === 7) for (i = entre(3, 5); i > 0; i -= 1) cases[libre()] = alea() < 0.3 ? '@' : '#';
+      for (i = 0; i < rows; i += 1) g.push(cases.slice(i * cols, (i + 1) * cols).join(''));
+      var niv = { g: g, cmd: age === 4 ? 'AGDC' : 'AGDCR', sol: '' }, sol = chemin(lire(niv));
+      if (!sol || sol.length < (age === 4 ? 6 : 8) || sol.length > (age === 4 ? 11 : 14)) continue;
+      niv.sol = sol;
+      if (age === 7) niv.mot = 'Tournée surprise ! Trouve ton chemin.';
+      return niv;
+    }
+    return NIVEAUX[age][NIVEAUX[age].length - 1];
+  }
+
   var api = { NIVEAUX: NIVEAUX, DIRS: DIRS, lire: lire, lireSolution: lireSolution, compter: compter,
-    derouler: derouler, simuler: simuler };
+    derouler: derouler, simuler: simuler, chemin: chemin, hasard: hasard };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else racine.Tournee = api;
 })(typeof window !== 'undefined' ? window : this);
