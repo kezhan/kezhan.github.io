@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le labo des couleurs</title>
+<meta name="description" content="Mélanger la peinture avec Léon le caméléon, puis découvrir que la lumière se mélange autrement. Un jeu pour les 4 et 7 ans, avec un atelier pour peindre.">
+<meta name="theme-color" content="#fbf1dc">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<!-- Les motifs des cinq peintures et des trois lumières : on ne reconnaît jamais une couleur à sa couleur seule. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="m-pois" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.2"/><circle cx="9" cy="9" r="2.2"/></pattern>
+    <pattern id="m-rayures" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="9"/></pattern>
+    <pattern id="m-vagues" width="16" height="9" patternUnits="userSpaceOnUse"><path d="M0 5 Q4 0 8 5 T16 5" fill="none" stroke="#000" stroke-width="2.2"/></pattern>
+    <pattern id="m-croix" width="11" height="11" patternUnits="userSpaceOnUse"><path d="M2 2 L8 8 M8 2 L2 8" fill="none" stroke="#000" stroke-width="2"/></pattern>
+    <pattern id="m-uni" width="8" height="8" patternUnits="userSpaceOnUse"></pattern>
+    <pattern id="m-damier" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="5"/><rect x="5" y="5" width="5" height="5"/></pattern>
+  </defs>
+</svg>
+
+<div id="fond" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir à l’accueil du labo" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <ol id="progres" aria-label="Défis de la série" hidden></ol>
+  <button type="button" id="redire" aria-label="Réécouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H10l-5 4z" fill="none"/><path d="M9 10h6" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div id="heros" aria-hidden="true"></div>
+    <div class="titre">
+      <p class="sur">Peinture et lumière</p>
+      <h1>Le labo <span id="mot">des couleurs</span></h1>
+      <p class="histoire">Léon le caméléon veut changer de couleur. Aide-le à mélanger !</p>
+      <div class="ages">
+        <button type="button" class="age" data-age="4"><b>4</b><i>ans</i><span>Mélanger deux peintures</span></button>
+        <button type="button" class="age" data-age="7"><b>7</b><i>ans</i><span>Doser, puis la lumière</span></button>
+        <button type="button" class="age atelier" id="versAtelier"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40c6 0 9-3 9-8l15-19c2-3 7 1 5 4L22 36c-4 1-6 4-14 4z"/><path d="M27 19l6 5" fill="none"/></svg><span>Atelier libre</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="labo" hidden>
+    <div id="modele">
+      <p id="consigne" aria-live="polite"></p>
+      <div id="tableau">
+        <div id="leon"></div>
+        <div id="cible"><div id="objet"></div><canvas id="mini" width="320" height="220" hidden></canvas><b id="nomCible"></b></div>
+      </div>
+      <div id="indices"></div>
+      <div id="jauge" hidden><span>Ressemblance</span><div><i></i></div><b></b></div>
+    </div>
+    <div id="paillasse">
+      <canvas id="bol" aria-hidden="true"></canvas>
+      <canvas id="ecran" aria-hidden="true" hidden></canvas>
+      <div id="outils">
+        <p id="nomMelange" role="status"><small>Dans le bocal</small><b>vide</b></p>
+        <ul id="puces" aria-label="Gouttes dans le bocal"></ul>
+        <button type="button" id="vider" class="rond" aria-label="Vider le bocal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13" fill="none"/></svg></button>
+        <button type="button" id="valider" class="gros">C’est prêt !</button>
+        <button type="button" id="garder" class="gros" hidden>Garder cette couleur</button>
+      </div>
+    </div>
+    <div id="etagere"></div>
+    <p id="aide" role="status" hidden></p>
+  </section>
+
+  <section id="atelier" hidden>
+    <div id="feuille"><canvas id="papier" width="1200" height="800" aria-label="Ta feuille de dessin"></canvas></div>
+    <div id="boite">
+      <div id="palette" role="group" aria-label="Tes couleurs"></div>
+      <div id="pinceaux" role="group" aria-label="Taille du pinceau">
+        <button type="button" data-taille="8" aria-label="Pinceau fin"><i style="--t:8px"></i></button>
+        <button type="button" data-taille="22" aria-label="Pinceau moyen" aria-pressed="true"><i style="--t:18px"></i></button>
+        <button type="button" data-taille="52" aria-label="Gros pinceau"><i style="--t:32px"></i></button>
+        <button type="button" id="gomme" aria-label="Gomme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l9-10 7 6-8 9H7z M9 11l7 6" fill="none"/></svg></button>
+      </div>
+      <div id="actions">
+        <button type="button" id="fabriquer">+ Fabriquer une couleur</button>
+        <button type="button" id="annuler">Annuler</button>
+        <button type="button" id="effacer">Tout effacer</button>
+        <button type="button" id="sauver">Garder mon dessin</button>
+        <button type="button" id="voir">Mes dessins</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="fin" hidden>
+    <div id="finLeon" aria-hidden="true"></div>
+    <div class="titre">
+      <p class="sur" id="finSur">Série terminée !</p>
+      <h2 id="finTitre">Bravo, chimiste des couleurs !</h2>
+      <p class="histoire" id="finTexte"></p>
+      <div id="finPalette" aria-hidden="true"></div>
+      <div class="choix">
+        <a id="paquet" href="#" hidden>Ouvrir mon paquet de cartes</a>
+        <button type="button" id="finAtelier">Peindre avec mes couleurs</button>
+        <button type="button" id="rejouer">Rejouer</button>
+        <a href="../jeux/">Retour aux jeux</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="bravo" hidden>
+  <div class="carton">
+    <div id="bravoTache" aria-hidden="true"></div>
+    <p id="bravoMot"></p>
+    <p id="bravoRecette" aria-live="polite"></p>
+    <button type="button" id="suivant" aria-label="Défi suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l10 7-10 7z"/></svg></button>
+  </div>
+</div>
+
+<div id="galerie" hidden role="dialog" aria-label="Mes dessins">
+  <div class="carton">
+    <h2>Mes dessins</h2>
+    <p id="galerieVide" hidden>Pas encore de dessin gardé. Peins, puis touche « Garder mon dessin ».</p>
+    <ul id="dessins"></ul>
+    <button type="button" id="fermer" class="gros">Fermer</button>
+  </div>
+</div>
+
+<canvas id="fete" aria-hidden="true"></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="couleurs.js"></script>
+<script src="defis.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
