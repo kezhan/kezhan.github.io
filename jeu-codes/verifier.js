@@ -1,0 +1,117 @@
+// Contrôle des enquêtes : node verifier.js
+// Pour chaque étape, on cherche toutes les réponses possibles et on exige qu'il y en ait une seule, celle du jeu.
+'use strict';
+var D = require('./donnees.js'), G = D.glyphes, erreurs = 0, total = 0;
+function dire(ok, quoi, detail) { total++; if (!ok) erreurs++; console.log((ok ? '  ok   ' : '  FAUX ') + quoi + (detail ? ' : ' + detail : '')); }
+function connu(g) { return Object.prototype.hasOwnProperty.call(G, g); }
+
+// Une ligne « se répète » si un motif de 1 à 4 dessins, vu au moins deux fois en entier, la recouvre toute.
+function periodes(l) {
+  var r = [], p, i, ok;
+  for (p = 1; p <= 4 && p * 2 <= l.length; p++) { ok = true; for (i = 0; i + p < l.length; i++) if (l[i] !== l[i + p]) { ok = false; break; } if (ok) r.push(p); }
+  return r;
+}
+function suite(e) {
+  var trou = e.ligne.indexOf(null), bons = e.choix.filter(function (c) { var l = e.ligne.slice(); l[trou] = c; return periodes(l).length > 0; });
+  var l = e.ligne.slice(); l[trou] = e.reponse;
+  if (e.ligne.filter(function (x) { return x === null; }).length !== 1) return 'il faut un seul trou';
+  if (!e.ligne.concat(e.choix).every(function (g) { return g === null || connu(g); })) return 'dessin inconnu';
+  if (new Set(e.choix).size !== e.choix.length) return 'choix en double';
+  if (bons.length !== 1 || bons[0] !== e.reponse) return 'choix qui marchent : ' + bons.join(', ');
+  if (periodes(l)[0] !== e.p) return 'motif annoncé ' + e.p + ', trouvé ' + periodes(l)[0];
+  // même sans regarder les choix : aucun autre dessin du jeu ne complète la ligne
+  if (Object.keys(G).filter(function (g) { var m = e.ligne.slice(); m[trou] = g; return periodes(m).length > 0; }).length !== 1) return 'un autre dessin complète la ligne';
+  return '';
+}
+function signature(c) { return c.g + '|' + (c.t || 1) + '|' + (c.s || 1); }
+function intrus(e) {
+  var seuls = e.cartes.map(signature).map(function (s, i, t) { return t.filter(function (x) { return x === s; }).length === 1 ? i : -1; }).filter(function (i) { return i >= 0; });
+  if (!e.cartes.every(function (c) { return connu(c.g); })) return 'dessin inconnu';
+  if (e.cartes.some(function (c) { return c.s === -1 && !G[c.g].sens; })) return 'dessin symétrique retourné : on ne verrait rien';
+  if (new Set(e.cartes.map(signature)).size !== 2) return 'il faut un groupe de pareils et un seul différent';
+  if (seuls.length !== 1 || seuls[0] !== e.reponse) return 'cartes seules : ' + seuls.join(', ');
+  // la différence ne tient jamais à la couleur seule : forme, taille ou sens
+  var a = e.cartes[e.reponse], b = e.cartes[e.reponse === 0 ? 1 : 0];
+  if (a.g === b.g && (a.t || 1) === (b.t || 1) && (a.s || 1) === (b.s || 1)) return 'aucune différence visible';
+  return '';
+}
+function coffre(e) {
+  if (!e.code.concat(e.touches).every(connu)) return 'dessin inconnu';
+  if (new Set(e.touches).size !== e.touches.length) return 'touche en double';
+  if (!e.code.every(function (g) { return e.touches.indexOf(g) >= 0; })) return 'un dessin du code n’a pas de touche';
+  return '';
+}
+function lettres(t) { return /^[A-Z]+( [A-Z]+)*$/.test(t); }
+function symboles(e) {
+  var S = D.symboles, vus = Object.keys(S).map(function (k) { return S[k]; });
+  if (!lettres(e.clair)) return 'message hors A-Z';
+  if (Object.keys(S).length !== 26 || new Set(vus).size !== 26 || !vus.every(connu)) return 'la clé des symboles n’est pas une lettre pour un dessin';
+  if (e.legende && !e.clair.replace(/ /g, '').split('').every(function (c) { return e.legende.indexOf(c) >= 0; })) return 'lettre absente de la clé affichée';
+  if (e.legende && new Set(e.legende).size !== e.legende.length) return 'clé affichée en double';
+  return '';
+}
+function cesar(e) {
+  var code = function (t, k) { return t.replace(/[A-Z]/g, function (c) { return String.fromCharCode((c.charCodeAt(0) - 65 + k + 26) % 26 + 65); }); };
+  if (!lettres(e.clair)) return 'message hors A-Z';
+  if (!(e.cle >= 1 && e.cle <= 25)) return 'clé hors 1-25';
+  if (code(code(e.clair, e.cle), -e.cle) !== e.clair) return 'aller-retour différent';
+  return '';
+}
+function morse(e) {
+  var M = D.morse, codes = Object.keys(M).map(function (k) { return M[k]; });
+  if (!lettres(e.clair)) return 'message hors A-Z';
+  if (codes.length !== 26 || new Set(codes).size !== 26 || !codes.every(function (c) { return /^[.-]{1,4}$/.test(c); })) return 'table morse incorrecte';
+  return '';
+}
+function miroir(e) { return lettres(e.clair) && e.clair.split('').reverse().reverse().join('') === e.clair ? '' : 'message hors A-Z'; }
+
+// Suite de nombres : toutes les règles simples qui collent aux termes connus doivent annoncer le même nombre.
+function nombres(e) {
+  var t = e.termes, n = t.length, d = [], i, vus = {}, noms = [];
+  for (i = 1; i < n; i++) d.push(t[i] - t[i - 1]);
+  function tous(f) { for (var j = 0; j < n; j++) if (!f(j)) return false; return true; }
+  function note(nom, v) { vus[v] = 1; noms.push(nom + ' → ' + v); }
+  if (d.every(function (x) { return x === d[0]; })) note('on ajoute toujours ' + d[0], t[n - 1] + d[0]);
+  if (t[0] !== 0 && tous(function (j) { return j === 0 || t[j] === t[j - 1] * (t[1] / t[0]); }) && t[1] % t[0] === 0 && t[1] !== t[0]) note('on multiplie par ' + t[1] / t[0], t[n - 1] * t[1] / t[0]);
+  if (n >= 4 && d.every(function (x, j) { return j === 0 || x - d[j - 1] === d[1] - d[0]; }) && d[1] !== d[0]) note('les bonds grandissent de ' + (d[1] - d[0]), t[n - 1] + d[n - 2] + d[1] - d[0]);
+  if (n >= 5 && d[0] !== d[1] && d.every(function (x, j) { return x === d[j % 2]; })) note('deux bonds en alternance', t[n - 1] + d[(n - 1) % 2]);
+  if (n >= 4 && tous(function (j) { return j < 2 || t[j] === t[j - 1] + t[j - 2]; })) note('somme des deux précédents', t[n - 1] + t[n - 2]);
+  if (Object.keys(vus).length !== 1 || !vus[e.reponse]) return 'règles possibles : ' + (noms.join(' ; ') || 'aucune');
+  var suiteEntiere = t.concat([e.reponse]);
+  if (e.sauts.length !== n || !e.sauts.every(function (s, j) { return suiteEntiere[j] + Number(s) === suiteEntiere[j + 1]; })) return 'bonds affichés faux';
+  return '';
+}
+function retour(essai, code) { var b = 0, m = 0; essai.forEach(function (x, i) { if (code[i] === x) b++; else if (code.indexOf(x) >= 0) m++; }); return b + '/' + m; }
+function mastermind(e) {
+  var sols = [], n = e.code.length;
+  (function f(a) {
+    if (a.length === n) { if (e.indices.every(function (c) { return retour(c.essai, a) === c.bien + '/' + c.mal; })) sols.push(a.join(' ')); return; }
+    e.symboles.forEach(function (s) { if (a.indexOf(s) < 0) f(a.concat([s])); });
+  })([]);
+  if (new Set(e.symboles).size !== e.symboles.length) return 'symbole en double';
+  if (e.indices.some(function (c) { return c.essai.join() === e.code.join(); })) return 'un indice donne déjà le code';
+  if (sols.length !== 1 || sols[0] !== e.code.join(' ')) return sols.length + ' codes possibles : ' + sols.join(' | ');
+  return '';
+}
+// L'atelier d'écriture n'a pas de réponse : on prouve que chaque code se défait, pour toutes les lettres.
+function ecrire() {
+  var abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), S = D.symboles, M = D.morse, inv = {}, invM = {}, k;
+  abc.forEach(function (c) { inv[S[c]] = c; invM[M[c]] = c; });
+  if (!abc.every(function (c) { return inv[S[c]] === c && invM[M[c]] === c; })) return 'un code ne se défait pas';
+  for (k = 1; k <= 25; k++) if (!abc.every(function (c, i) { return (((i + k) % 26) - k + 26) % 26 === i; })) return 'décalage ' + k;
+  return '';
+}
+var CONTROLES = { suite: suite, intrus: intrus, coffre: coffre, symboles: symboles, cesar: cesar, morse: morse, miroir: miroir, nombres: nombres, mastermind: mastermind, ecrire: ecrire };
+
+Object.keys(D.enquetes).forEach(function (age) {
+  console.log('\n' + age + ' ans : ' + D.enquetes[age].length + ' enquêtes');
+  D.enquetes[age].forEach(function (q, i) {
+    q.etapes.forEach(function (e, j) {
+      var c = CONTROLES[e.type], pb = c ? c(e) : 'type inconnu';
+      if (!pb && age === '7' && (!e.dit || !e.chute)) pb = 'consigne ou chute manquante';
+      dire(!pb, (i + 1) + '.' + (j + 1) + ' ' + q.titre + ' [' + e.type + ']', pb);
+    });
+  });
+});
+console.log('\n' + (total - erreurs) + ' / ' + total + ' étapes vérifiées' + (erreurs ? ' : ' + erreurs + ' à corriger' : ', chacune avec une seule bonne réponse'));
+process.exit(erreurs ? 1 : 0);
