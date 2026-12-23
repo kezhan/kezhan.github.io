@@ -71,6 +71,8 @@ window.ILE_DES_JEUX = {
      texte: "Écrire en chinois : les huit gestes du pinceau, 60 caractères dans le bon ordre des traits, les tons et les premiers mots."},
     {dossier: 'jeu-emotions', titre: "Le pays des émotions", quartier: 'monde', lieu: 'emotions',
      texte: "Reconnaître la joie, la colère ou la peur, composer des visages, mesurer une émotion et trouver ce qui aide à se calmer."},
+    {dossier: 'jeu-formes', titre: "L'atelier des formes", quartier: 'nombres', lieu: 'formes',
+     texte: "Encastrer rond, carré et triangle, construire maison et fusée, puis relever 14 tangrams, des pavages, périmètres et aires."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
