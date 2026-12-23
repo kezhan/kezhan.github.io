@@ -12,15 +12,31 @@ Rien ici n'est chargé par le jeu : ce sont les scripts qui ont fabriqué `../mo
 
 (Marche aussi avec `blender --background --python outils/dinos.py`. Vérifié avec le module bpy de Blender 5.3.)
 `alleger.py` n'a besoin que de numpy ; le jeu remet les positions en mètres au chargement (`deplie` dans jeu.js,
-même chose dans voir.html). Budget à tenir : pas plus de 40 000 triangles à l'écran (le paysage en fait 14 400, un
-animal vivant 2 300 à 4 900, un squelette environ 7 000), 2 Mo de modèles en tout.
+même chose dans voir.html).
+
+Budget à tenir : pas plus de 45 000 triangles par image en moyenne et 40 appels de dessin (l'ombre du soleil n'est
+recalculée qu'une image sur deux, voir `image` dans jeu.js ; une image avec ombre peut monter à 53 000 triangles quand
+trois animaux sont à l'écran), 2,8 Mo de modèles, 5 Mo pour tout le dossier. Un animal vivant fait 3 400 à 5 900
+triangles, un squelette environ 7 000, le paysage 31 000 en tout dont un tiers à peine est dessiné à la fois.
 
 - `dinolib.py` : la bibliothèque. Un animal est décrit par des « stations » le long de la colonne (position, largeur,
-  hauteur) ; elle en tire la chair (un seul maillage, couleurs par sommet, squelette d'animation, animations `marche`
-  et `repos`) et les os (des pièces séparées nommées `os_*`, que le jeu regroupe en gros morceaux selon l'âge).
-- `dinos.py` : les mesures de chaque animal (longueurs vraies : 1 unité = 1 mètre).
-- `decor.py` : la rotonde du musée et le paysage.
-- Axes : dans Blender x vers l'avant, z vers le haut ; dans le jeu +X vers l'avant, Y vers le haut.
+  hauteur) ; elle en tire la chair (un seul maillage, squelette d'animation, animations `marche` et `repos`) et les os
+  (des pièces séparées nommées `os_*`, que le jeu regroupe en gros morceaux selon l'âge). La peau a trois couches :
+  - les volumes : `bosses` dans la fiche de l'animal (épaules, cuisses, joues… des renflements posés sur le corps) ;
+  - les couleurs par sommet : ventre clair, dos sombre, bec, et l'ombre des creux (`ombre_creux` lance des rayons
+    autour de chaque sommet et assombrit ceux qui sont enfermés : aisselles, dessous de la queue, entre les plaques) ;
+  - une image de 512 x 256 points par animal (`Toile`, fonction `motif_…` de chaque fiche dans dinos.py) : rayures,
+    taches, écailles, anneaux des pattes. Elle multiplie les couleurs des sommets ; elle est rangée dans le .glb (JPEG).
+  Les yeux ont un iris, une pupille, un reflet et une paupière : l'os `paupiere.G/.D` grossit pour fermer l'œil
+  (`cligne` dans jeu.js).
+- `dinos.py` : les mesures de chaque animal (longueurs vraies : 1 unité = 1 mètre), ses bosses, ses couleurs, son motif.
+- `decor.py` : la rotonde du musée et le paysage du Mésozoïque (pas d'herbe ni de fleurs : fougères, prêles, cycas,
+  fougères arborescentes, ginkgos, araucarias). Le paysage sort en plusieurs objets : `sol`, `eau`, `ombres` (des ombres
+  peintes sous les plantes trop lointaines pour la vraie ombre), `lointain` (lisière, collines, volcan, nuages) et
+  `plantes0` (la clairière) à `plantes8` (le tour, par quartiers : le jeu ne dessine que ceux qui sont dans le champ).
+  Une allée reste libre au milieu (|y| < 3,4) : c'est là que se tiennent les animaux, le bus et la maison.
+- Axes : dans Blender x vers l'avant, z vers le haut ; dans le jeu +X vers l'avant, Y vers le haut (y de Blender = -Z
+  du jeu : le lac, à y = +62, est au fond de l'image).
 
 ## Voir un modèle
 
@@ -28,10 +44,12 @@ animal vivant 2 300 à 4 900, un squelette environ 7 000), 2 Mo de modèles en t
 
 ## three.js
 
-`lib/three-gltf.min.js` est three.js (paquet npm `three`, version 0.188) et son GLTFLoader réunis en un seul module :
+`lib/three-gltf.min.js` est three.js (paquet npm `three`, version 0.188) et son GLTFLoader réunis en un seul module.
+Seuls les noms dont le jeu et voir.html se servent sont gardés (641 Ko au lieu de 807) : si le jeu appelle un jour
+un nouveau `THREE.Truc`, il faut l'ajouter à la liste et refaire le fichier.
 
-    npm install three esbuild
-    echo "export * from 'three'; export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';" > entree.js
+    npm install three@0.188.0 esbuild
+    echo "export { ACESFilmicToneMapping, AdditiveBlending, AnimationMixer, BackSide, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Clock, Color, CylinderGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute, Fog, Group, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, MultiplyBlending, OrthographicCamera, PCFShadowMap, PerspectiveCamera, Plane, PlaneGeometry, Points, PointsMaterial, Raycaster, RepeatWrapping, RingGeometry, SRGBColorSpace, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer, Matrix4, Quaternion, Euler, Sphere, Box2, Texture } from 'three'; export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';" > entree.js
     npx esbuild entree.js --bundle --format=esm --minify --outfile=three-gltf.min.js
 
 ## Essais

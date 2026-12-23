@@ -126,24 +126,30 @@ if (rendu) {
 }
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#2b2a3a');
-const cam = new THREE.PerspectiveCamera(38, 1, .2, 700);
+const cam = new THREE.PerspectiveCamera(38, 1, .2, 4200);
 const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x4a4038, 1.0); scene.add(hemi);
 const soleil = new THREE.DirectionalLight(0xfff4dc, 2.6); soleil.castShadow = true;
 soleil.shadow.mapSize.set(1024, 1024); soleil.shadow.bias = -.0006; soleil.shadow.normalBias = .04; soleil.shadow.radius = 5;
+soleil.shadow.autoUpdate = false;       // l'ombre n'est recalculée qu'une image sur deux (voir `image`) : c'est invisible, et deux fois moins de travail
 scene.add(soleil, soleil.target);
 const appoint = new THREE.DirectionalLight(0x9ec6ff, .55); scene.add(appoint);
-const brume = new THREE.Fog(0xbfe0fb, 110, 520);
+const brume = new THREE.Fog(0xcfe6f2, 70, 460);       // la brume de distance : ses bornes suivent l'échelle du paysage (voir `echellePaysage`)
 
 const mat = {
   os: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55 }),
   fossile: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, color: 0xd8c4a0 }),
-  peau: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .68 }),
-  aile: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .68, side: THREE.DoubleSide }),
+  peau: new THREE.MeshLambertMaterial({ vertexColors: true }),
+  aile: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
   objet: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7 }),
   musee: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
   vitre: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }),
   rayons: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
-  paysage: new THREE.MeshLambertMaterial({ vertexColors: true, color: 0xd0d0d0, side: THREE.DoubleSide }),
+  sol: new THREE.MeshLambertMaterial({ vertexColors: true, color: 0xf4f4f4, side: THREE.DoubleSide }),
+  plantes: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
+  lointain: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
+  eau: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .16, metalness: .1 }),
+  // les ombres peintes sous les plantes lointaines (trop loin pour la vraie ombre du soleil) : elles assombrissent le sol
+  ombres: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.MultiplyBlending, premultipliedAlpha: true, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   fantome: new THREE.MeshBasicMaterial({ color: 0xcfe9ff, transparent: true, opacity: .2, depthWrite: false }),
   brille: new THREE.MeshBasicMaterial({ color: 0xffe28a, transparent: true, opacity: .5, depthWrite: false })
 };
@@ -157,16 +163,18 @@ const objets = {};                       // enfant, bus, maison
 function ombres(o, jette, recoit) { o.traverse(m => { if (m.isMesh) { m.castShadow = jette; m.receiveShadow = recoit; } }); }
 
 function fabriqueCiel() {
-  const g = new THREE.SphereGeometry(520, 24, 14), p = g.attributes.position, c = new Float32Array(p.count * 3);
-  const haut = new THREE.Color('#3688e0'), bas = new THREE.Color('#bfe0fb'), sol = new THREE.Color('#a9c98a'), k = new THREE.Color();
+  const R = 3600, g = new THREE.SphereGeometry(R, 32, 24), p = g.attributes.position, c = new Float32Array(p.count * 3);
+  const haut = new THREE.Color('#2f7fdc'), mi = new THREE.Color('#7fbdf0'), bas = new THREE.Color('#cfe6f2'), chaud = new THREE.Color('#f3ead2'), sol = new THREE.Color('#a9c98a'), k = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
-    const y = p.getY(i) / 520;
-    if (y >= 0) k.copy(bas).lerp(haut, Math.pow(y, .42)); else k.copy(bas).lerp(sol, borne(-y * 6, 0, 1));
+    const y = p.getY(i) / R;
+    // un bleu profond en haut, plus clair vers l'horizon, et une lueur chaude du côté du soleil
+    if (y >= 0) { k.copy(bas).lerp(mi, Math.pow(Math.min(1, y * 3.2), .7)).lerp(haut, Math.pow(y, .75)); const s = borne((p.getX(i) * .64 + p.getZ(i) * .77) / R, 0, 1); k.lerp(chaud, s * s * Math.pow(1 - y, 6) * .55); }
+    else k.copy(bas).lerp(sol, borne(-y * 6, 0, 1));
     c.set([k.r, k.g, k.b], i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(c, 3));
   ciel = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
-  ciel.renderOrder = -1; ciel.frustumCulled = false;
+  ciel.renderOrder = 9; ciel.frustumCulled = false;      // dessiné après le reste : le ciel caché par le paysage ne coûte rien
   scene.add(ciel);
 }
 
@@ -284,15 +292,43 @@ function installeDecor(g) {
   const ry = prends('musee_rayons'); ry.material = mat.rayons; ry.renderOrder = 3;
   m.material = mat.musee; v.material = mat.vitre; socle.material = mat.musee; m.receiveShadow = true; socle.receiveShadow = true;
   musee.add(m, v, ry); monde.add(socle);
-  const p = prends('paysage'); p.material = mat.paysage; p.receiveShadow = true; paysage.add(p);
+  // le paysage : le sol (avec un grain dessiné pour qu'il ne soit jamais un aplat), l'eau, les ombres peintes, les plantes
+  // rangées par secteurs (ceux qui sont hors champ ne sont pas dessinés) et les lointains
+  const sol = prends('sol'), ps = sol.geometry.attributes.position, uv = new Float32Array(ps.count * 2);
+  for (let i = 0; i < ps.count; i++) { uv[i * 2] = ps.getX(i) / 9; uv[i * 2 + 1] = ps.getZ(i) / 9; }
+  sol.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  mat.sol.map = grainDuSol(); sol.material = mat.sol; sol.receiveShadow = true;
+  const eau = prends('eau'); eau.material = mat.eau;
+  const om = prends('ombres'), co = om.geometry.attributes.color, c2 = new Float32Array(co.count * 3);
+  for (let i = 0; i < co.count; i++) { const f = co.getX(i); c2.set([1 - f * 1.05, 1 - f * .8, 1 - f * .95], i * 3); }
+  om.geometry.setAttribute('color', new THREE.BufferAttribute(c2, 3)); om.material = mat.ombres; om.renderOrder = 1;
+  const loin = prends('lointain'); loin.material = mat.lointain;
+  paysage.add(sol, eau, om, loin);
+  for (let i = 0, pl; (pl = prends('plantes' + i)); i++) { pl.material = mat.plantes; paysage.add(pl); }
   for (const n of ['enfant', 'bus', 'maison']) { const o = prends(n); o.material = mat.objet; o.castShadow = true; objets[n] = o; reserve.add(o); }
+}
+/** Une petite image qui se répète : des touffes claires et sombres, des brins, des grains de terre. Elle multiplie la couleur du sol. */
+function grainDuSol() {
+  const n = 256, c = document.createElement('canvas'); c.width = c.height = n;
+  const x = c.getContext('2d');
+  x.fillStyle = '#e6e6e6'; x.fillRect(0, 0, n, n);
+  let g = 12345; const h = () => (g = (g * 16807) % 2147483647) / 2147483647;
+  const tache = (px, py, r, coul) => { for (const dx of [-n, 0, n]) for (const dy of [-n, 0, n]) { const d = x.createRadialGradient(px + dx, py + dy, 0, px + dx, py + dy, r); d.addColorStop(0, coul); d.addColorStop(1, coul.replace(/[\d.]+\)$/, '0)')); x.fillStyle = d; x.fillRect(px + dx - r, py + dy - r, 2 * r, 2 * r); } };
+  for (let i = 0; i < 70; i++) tache(h() * n, h() * n, 14 + h() * 30, h() < .5 ? 'rgba(255,255,255,.22)' : 'rgba(150,160,120,.2)');
+  for (let i = 0; i < 900; i++) { const px = h() * n, py = h() * n, l = 2 + h() * 5, a = (h() - .5) * 1.2; x.strokeStyle = h() < .55 ? 'rgba(255,255,240,.28)' : 'rgba(110,130,90,.3)'; x.lineWidth = 1; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.sin(a) * l, py - Math.cos(a) * l); x.stroke(); }
+  for (let i = 0; i < 260; i++) { x.fillStyle = h() < .5 ? 'rgba(120,105,80,.3)' : 'rgba(255,250,225,.3)'; x.fillRect(h() * n, h() * n, 1 + h() * 2, 1 + h() * 2); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 function installeAnimal(id, g) {
   deplie(g.scene);
   const a = { id, os: {}, racine: new THREE.Group() };
   const animal = g.scene.getObjectByName('animal');
   a.racine.add(animal); reserve.add(a.racine);
-  animal.traverse(o => { if (o.isMesh) { o.material = (id === 'pteranodon' ? mat.aile : mat.peau).clone(); o.frustumCulled = false; o.castShadow = true; a.chair = o; } });
+  // la peau garde l'image de ses motifs (rayures, taches, écailles), qui multiplie les couleurs peintes sur les sommets
+  animal.traverse(o => { if (o.isMesh) { const peau = o.material.map; o.material = (id === 'pteranodon' ? mat.aile : mat.peau).clone(); if (peau) o.material.map = peau; o.frustumCulled = false; o.castShadow = true; a.chair = o; } });
+  a.paupieres = []; animal.traverse(o => { if (o.isBone && /^paupiere/.test(o.name)) a.paupieres.push(o); });
+  a.tClin = 1 + Math.random() * 3; a.clin = 0;
   const b = new THREE.Box3().setFromObject(a.chair);
   a.boite = b; a.L = b.max.x - b.min.x; a.H = b.max.y - Math.min(0, b.min.y); a.W = b.max.z - b.min.z; a.cx = (b.max.x + b.min.x) / 2; a.ymin = b.min.y;
   a.mix = new THREE.AnimationMixer(animal);
@@ -325,12 +361,19 @@ async function demarre() {
   toile.addEventListener('webglcontextrestored', () => { clearTimeout(tPerte); $('panne').hidden = true; sale = 8; });
   $('recharge').onclick = $('recharge2').onclick = () => location.reload();
   branche();
-  window.__jeu = { etat, A, vue, THREE, cam, scene, rendu, qualite, anims: () => anims.length, get ips() { return ips; }, get dessinees() { return nDessin; }, get dessins() { return rendu.info.render; }, get pret() { return tousPrets; } };
+  window.__jeu = { etat, A, vue, THREE, cam, scene, rendu, qualite, soleil, anims: () => anims.length, get ips() { return ips; }, get dessinees() { return nDessin; }, get dessins() { return rendu.info.render; }, get pret() { return tousPrets; } };
   const age = +Q.get('age'), mi = +Q.get('m');
   if ((age === 4 || age === 7) && MISSIONS[age][mi - 1]) { etat.age = age; joue(mi - 1); } else accueil();
   reprise();
 }
 
+/** Les yeux clignent de temps en temps : la paupière (une demi-boule cachée dans l'œil) grossit un instant et le recouvre. */
+function cligne(a, dt) {
+  if (!a.paupieres.length) return;
+  if (a.clin <= 0 && (a.tClin -= dt) < 0 && !calme) { a.clin = .2; a.tClin = 2.2 + Math.random() * 3.5; }
+  const f = a.clin > 0 ? Math.sin(Math.PI * (1 - (a.clin -= dt) / .2)) : 0;
+  for (const p of a.paupieres) p.scale.setScalar(1 + 1.45 * Math.max(0, f));
+}
 /** Une petite image de l'animal, prise avec la même 3D (pour la frise et les boutons). */
 function vignette(id) {
   const a = A[id], s = new THREE.Scene();
@@ -367,7 +410,7 @@ function image(t) {
   }
   if (anims.length) anims = anims.filter(a => !a.mort);
   for (const f of maj) if (f(dt, t / 1000) !== false) bouge = true;
-  for (const id in A) if (A[id].racine.parent !== reserve) { A[id].mix.update(dt); bouge = true; }
+  for (const id in A) if (A[id].racine.parent !== reserve) { A[id].mix.update(dt); cligne(A[id], dt); bouge = true; }
   // caméra
   if (vue.suit) vue.b.cible.copy(vue.suit());
   if (vue.auto && !calme && !pointeur.tient) vue.b.az += vue.auto * dt;
@@ -392,6 +435,7 @@ function image(t) {
   if (!bouge && t - tDessin < 500) { suivi = false; return; }
   placeCam();
   if (ciel.visible) ciel.position.copy(cam.position);
+  soleil.shadow.needsUpdate = nDessin % 2 === 0 || sale > 0 || !bouge;
   rendu.render(scene, cam);
   if (suivi) mesure(brut);
   suivi = true; tDessin = t; nDessin++; if (sale > 0) sale--;
@@ -510,7 +554,7 @@ function nettoie() {
   for (const n in objets) reserve.add(objets[n]);
   for (const o of [...scn.children]) scn.remove(o);
   scn.position.set(0, 0, 0);
-  paysage.position.set(0, -.04, 0); paysage.scale.setScalar(1);
+  paysage.position.set(0, -.04, 0); echellePaysage(1);
   if (cam.fov !== 38) { cam.fov = 38; cam.updateProjectionMatrix(); }
   socle.visible = false; socle.position.set(0, 0, 0); musee.scale.setScalar(1);
   vue.libre = false; vue.auto = 0; vue.suit = null;
@@ -519,7 +563,9 @@ function nettoie() {
   delete document.body.dataset.etape;
   const pin = $('pinceau'); if (pin) pin.remove();
 }
-function posePaysage(k, recule = true) { paysage.scale.setScalar(k); paysage.position.set(0, -.04, recule ? -12 * k : 0); }
+/** Le paysage grandit avec le sujet (un diplodocus et un platéosaure y ont la même place) ; la brume suit. */
+function echellePaysage(k) { paysage.scale.setScalar(k); brume.near = 40 * k; brume.far = 340 * k; }
+function posePaysage(k, recule = true) { echellePaysage(k); paysage.position.set(0, -.04, recule ? -12 * k : 0); }
 /** Une règle au sol, graduée tous les mètres, avec un trait à chaque bout. */
 function regle(x0, x1, z, z0, z1) {
   const pos = [], col = [], rouge = [.85, .2, .15], blanc = [1, 1, 1], sombre = [.2, .18, .25];
@@ -544,9 +590,15 @@ function decorAccueil(tourne = true) {
   st.position.set(-a.cx, SOCLE, 0); scn.add(st);
   poseSocle(a.L / 2 + 1, a.W / 2 + 1.2);
   eclaire(new V3(0, 2, 0), 9);
-  const cadre = d => { const large = innerWidth > innerHeight; viser({ az: d ? .7 : vue.b.az, el: .1, dist: distPour(a.L * .9, a.H, 1.25, large ? 1.9 : 2.6), cible: new V3(0, SOCLE + a.H * .52, 0) }, true); };
+  // debout, la caméra recule pour voir tout le squelette : la salle grandit avec elle, sinon on en sortirait
+  const cadre = d => {
+    const large = innerWidth > innerHeight, dist = distPour(a.L * .9, a.H, 1.25, large ? 1.9 : 2.6);
+    agrandisMusee(dist);
+    viser({ az: d ? .7 : vue.b.az, el: large ? .1 : .16, dist, cible: new V3(0, SOCLE + a.H * (large ? .52 : .3), 0) }, true);
+    vue.dmin = 8; vue.dmax = Math.max(28, dist * 1.05);
+  };
   cadre(true); recadre = () => cadre(false);
-  vue.auto = tourne ? .1 : 0; vue.libre = true; vue.dmin = 8; vue.dmax = 28;
+  vue.auto = tourne ? .1 : 0; vue.libre = true;
 }
 function plan() {
   etat.course = (etat.course || 0) + 1;
@@ -802,7 +854,7 @@ async function vie(id, st) {
   // le musée s'efface
   const k0 = borne(a.L / 26, .32, 1);
   const R = d.vol ? 7 : Math.max(3.5, a.L * .62);
-  paysage.scale.setScalar(d.vol ? .45 : k0); paysage.position.set(0, -.04, -R);
+  echellePaysage(d.vol ? .45 : k0); paysage.position.set(0, -.04, -R);
   const y0 = st.position.y, y1 = d.vol ? 4.2 : 0;
   await anime(2.2, k => {
     ambiance(borne(k, .001, .999));
@@ -820,10 +872,18 @@ async function vie(id, st) {
   a.act.marche.reset().setEffectiveTimeScale(cadence).play(); a.act.repos.crossFadeTo(a.act.marche, 1.2, false);
   maj.add(dt => { pivot.rotation.y += vitesse / R * dt; });
   const pm = new V3();
-  vue.suit = () => { pivot.updateMatrixWorld(); pm.set(0, y1 + (d.vol ? .2 : a.H * .5), R).applyMatrix4(pivot.matrixWorld); return pm.clone(); };
+  // la caméra vise un peu à côté de l'animal : il reste ainsi à gauche de la fiche (ou dessous, écran debout), jamais derrière
+  const tvV = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2), dec = new V3();
+  vue.suit = () => {
+    pivot.updateMatrixWorld(); pm.set(0, y1 + (d.vol ? .2 : a.H * .5), R).applyMatrix4(pivot.matrixWorld);
+    const large = innerWidth >= innerHeight;
+    if (large) pm.addScaledVector(dec.setFromMatrixColumn(cam.matrixWorld, 0), vue.dist * tvV * cam.aspect * .3);
+    else pm.addScaledVector(dec.setFromMatrixColumn(cam.matrixWorld, 1), -vue.dist * tvV * .3);      // debout, la fiche est en bas
+    return pm.clone();
+  };
   eclaire(new V3(0, 0, -R), R + a.L * .6);
   vue.libre = true; vue.auto = .1; vue.dmin = a.L * .5; vue.dmax = a.L * 3 + 14;
-  recadre = () => { const large = innerWidth >= innerHeight; viser({ az: vue.b.az, el: d.vol ? .34 : .14, dist: distPour(a.L * (d.vol ? 1.6 : 1), a.H, large ? 1.75 : 1.4, large ? 2.5 : 4) }); };
+  recadre = () => { const large = innerWidth >= innerHeight; viser({ az: vue.b.az, el: d.vol ? .34 : .14, dist: distPour(d.vol ? a.W * 1.15 : a.L, a.H, large ? (a.L > 20 ? 1.2 : 1.5) : 1.12, large ? (d.vol ? 3.4 : 2.1) : 3.2) }); };
   recadre();
   if (!d.vol) Son.appel();
   geste.touche = () => { Son.appel(); };
@@ -844,6 +904,15 @@ function boiteEcran(o) {
   }
   return r;
 }
+/** Le rectangle qu'un animal occupe à l'écran, au plus juste : les coins de sa propre boîte, tournée avec lui. */
+function boiteAnimal(a) {
+  const b = a.boite, r = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }, v = new V3();
+  a.racine.updateWorldMatrix(true, false);
+  for (const x of [b.min.x, b.max.x]) for (const y of [Math.min(0, b.min.y), b.max.y]) for (const z of [b.min.z, b.max.z]) {
+    const p = ecran(v.set(x, y, z).applyMatrix4(a.racine.matrixWorld)); r.x0 = Math.min(r.x0, p.x); r.x1 = Math.max(r.x1, p.x); r.y0 = Math.min(r.y0, p.y); r.y1 = Math.max(r.y1, p.y);
+  }
+  return r;
+}
 function anneau(r) {
   const m = new THREE.Mesh(new THREE.RingGeometry(r * .82, r, 40), new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: .85, depthWrite: false, side: THREE.DoubleSide }));
   m.rotation.x = -Math.PI / 2; m.position.y = .06; return m;
@@ -855,56 +924,75 @@ ETAPES.touche = async function (e) {
     const M = e.manches[mi];
     if (mi) await fondu(nettoieScene);
     if (jeton !== etat.jeton) return;
-    const tourneY = -.55;
-    let x = 0; const places = [];
-    const ref = 7;
-    for (const id of M.animaux) {
+    // Les animaux se présentent de trois quarts. À la même taille (échelle « comme »), ils se placent en quinconce
+    // — l'un devant, l'autre derrière — pour être plus grands à l'écran ; en hauteur (tablette debout), ils s'étagent.
+    // À leur vraie taille, ils restent côte à côte, à la même distance : la perspective ne doit pas fausser la comparaison.
+    const vraie = M.echelle === 'vraie', ref = 7, n = M.animaux.length;
+    let tourneY = -.72;
+    const places = M.animaux.map(id => {
       const a = A[id], d = ANIMAUX[id];
-      const s = M.echelle === 'vraie' ? 1 : ref / (id === 'pteranodon' ? a.W : Math.sqrt(a.L * a.H * 2.2));
-      const emp = (a.L * Math.cos(tourneY) + a.W * Math.abs(Math.sin(tourneY))) * s * (id === 'pteranodon' ? .8 : 1);
+      const s = vraie ? 1 : ref / (id === 'pteranodon' ? a.W : Math.sqrt(a.L * a.H * 2.2));
       const h = new THREE.Group();
-      h.add(a.racine); a.racine.position.set(-a.cx, d.vol ? 1.6 / s + (M.echelle === 'vraie' ? .6 : 0) : 0, 0);
-      h.scale.setScalar(s); h.rotation.y = tourneY;
-      const ecart = .6;
-      h.position.x = x + emp / 2; x += emp + ecart;
+      h.add(a.racine); a.racine.position.set(-a.cx, d.vol ? 1.6 / s + (vraie ? .6 : 0) : 0, 0);
+      h.scale.setScalar(s);
       scn.add(h); a.act.repos.reset().play(); a.act.repos.time = Math.random() * 3;
-      places.push({ id, h, emp, haut: a.H * s + (d.vol ? 1.6 : 0) });
-    }
-    const larg = x - .6, hmax = Math.max(...places.map(p => p.haut));
-    for (const p of places) p.h.position.x -= larg / 2;
-
-    eclaire(new V3(0, 0, 0), larg * .6 + 2);
+      return { id, h, a, s, emp: 1, haut: a.H * s + (d.vol ? 1.6 : 0) };
+    });
+    let larg = 0;
+    const range = () => {
+      const large = innerWidth >= innerHeight;
+      tourneY = large ? -.72 : -1.02;                  // debout, l'écran est étroit : les animaux se tournent davantage vers nous
+      let x = 0;
+      places.forEach((p, i) => {
+        p.h.rotation.y = tourneY;
+        p.emp = (p.a.L * Math.cos(tourneY) + p.a.W * Math.abs(Math.sin(tourneY))) * p.s * (p.id === 'pteranodon' ? .8 : 1);
+        if (vraie) { p.h.position.set(x + p.emp / 2, 0, 0); x += p.emp + .6; }
+        else if (large) { p.h.position.set(x + p.emp / 2, 0, (i % 2 ? 1 : -1) * ref * .42); x += p.emp * .87; if (i === n - 1) x += p.emp * .13 + .6; }
+        else { p.h.position.set((i % 2 ? 1 : -1) * p.emp * (innerWidth < innerHeight * .6 ? .1 : .22), 0, (i - (n - 1) / 2) * ref * 1.05); x = Math.max(x, p.emp * 1.44 + .6); }
+      });
+      larg = x - .6;
+      if (vraie || large) for (const p of places) p.h.position.x -= larg / 2;
+    };
+    range();
+    const hmax = Math.max(...places.map(p => p.haut));
     recadre = () => {
-      const large = innerWidth >= innerHeight, cible = new V3(0, hmax * .5, 0);
+      range();
+      const large = innerWidth >= innerHeight, el = vraie ? .12 : large ? .17 : .34, cible = new V3(0, hmax * .5, 0);
+      eclaire(new V3(0, 0, 0), (large || vraie ? larg * .6 : ref * 1.6) + 2);
+      // on mesure à l'écran : les animaux remplissent la place libre sous la consigne, sans qu'un museau ni une queue ne sorte
+      const haut = $('consigne').hidden ? 70 : $('consigne').getBoundingClientRect().bottom + 6;
+      const R = { x0: innerWidth * .025, x1: innerWidth * .975, y0: Math.max(haut, innerHeight * (large ? .25 : .2)), y1: innerHeight * (large ? .97 : .95) };      // le haut de l'écran reste au ciel et aux lointains
       let dist = distPour(larg, hmax, 1.02, large ? 2.1 : 3);
-      for (let k = 0; k < 3; k++) {            // on mesure à l'écran : aucun museau, aucune queue ne doit sortir du cadre
-        viser({ az: 0, el: .11, dist, cible }, true); scn.updateMatrixWorld(true);
-        let x0 = 1e9, x1 = -1e9;
-        for (const p of places) { const b = boiteEcran(p.h); x0 = Math.min(x0, b.x0); x1 = Math.max(x1, b.x1); }
-        const tv = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
-        cible.x += ((x0 + x1) / 2 - innerWidth / 2) / innerWidth * 2 * dist * tv * cam.aspect;
-        dist *= Math.max(1, (x1 - x0) / (innerWidth * .93));
+      const tv = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2), dr = new V3(), up = new V3();
+      for (let k = 0; k < 5; k++) {
+        viser({ az: 0, el, dist, cible }, true); scn.updateMatrixWorld(true);
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        for (const p of places) { const b = boiteAnimal(p.a); x0 = Math.min(x0, b.x0); x1 = Math.max(x1, b.x1); y0 = Math.min(y0, b.y0); y1 = Math.max(y1, b.y1); }
+        const parPx = 2 * dist * tv / innerHeight;
+        dr.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+        cible.addScaledVector(dr, ((x0 + x1) / 2 - (R.x0 + R.x1) / 2) * parPx).addScaledVector(up, -((y0 + y1) / 2 - (R.y0 + R.y1) / 2) * parPx);
+        dist *= Math.max((x1 - x0) / (R.x1 - R.x0), (y1 - y0) / (R.y1 - R.y0), .25);
       }
-      viser({ az: 0, el: .11, dist, cible }, true);
+      viser({ az: 0, el, dist, cible }, true);
       posePaysage(Math.max(.4, (vue.dist + 3) / 20), false);
     };
-    recadre();
     consigne(M.q, e.img);
+    recadre();
     let err = 0, fait;
     const gagne = new Promise(r => fait = r);
-    window.__jeu.cibles = () => places.map(p => { const b = boiteEcran(p.h); return { id: p.id, x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, bon: p.id === M.cible }; });
+    window.__jeu.cibles = () => places.map(p => { const b = boiteAnimal(p.a); return { id: p.id, x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, bon: p.id === M.cible }; });
     geste.touche = (px, py) => {
       let choisi = null, dm = 1e9;
       for (const p of places) {
-        const b = boiteEcran(p.h), mx = 14;
-        if (px > b.x0 - mx && px < b.x1 + mx && py > b.y0 - mx && py < b.y1 + mx) { const dd = Math.abs(px - (b.x0 + b.x1) / 2); if (dd < dm) { dm = dd; choisi = p; } }
+        const b = boiteAnimal(p.a), mx = 14;
+        if (px > b.x0 - mx && px < b.x1 + mx && py > b.y0 - mx && py < b.y1 + mx) { const dd = Math.hypot((px - (b.x0 + b.x1) / 2) / (b.x1 - b.x0), (py - (b.y0 + b.y1) / 2) / (b.y1 - b.y0)); if (dd < dm) { dm = dd; choisi = p; } }
       }
       if (!choisi) return;
       if (choisi.id === M.cible) {
         geste.touche = null; Son.oui(); aide('');
         const y0 = choisi.h.position.y;
         anime(.7, k => { choisi.h.position.y = y0 + Math.sin(k * Math.PI) * choisi.haut * .12; }, k => k);
-        etincelles(30, choisi.h.position.clone().add(new V3(0, choisi.haut / 2, 0)), new V3(choisi.emp, choisi.haut, 2), Math.max(.3, larg * .02));
+        etincelles(30, choisi.h.position.clone().add(new V3(0, choisi.haut / 2, 0)), new V3(choisi.emp, choisi.haut, 2), Math.max(.3, vue.dist * .016));
         consigne(M.bravo, e.img);
         lecture(M.bravo).then(fait);
       } else {
@@ -914,7 +1002,7 @@ ETAPES.touche = async function (e) {
         const autre = ANIMAUX[choisi.id], bon = ANIMAUX[M.cible];
         aide(M.echelle === 'vraie' ? 'Regarde bien les deux animaux, de la tête à la queue. ' + M.q.replace('Touche', 'Cherche')
           : 'Ça, c’est ' + autre.le + '. ' + bon.indice);
-        if (err >= 2) { const p = places.find(p => p.id === M.cible), an = anneau(p.emp * .5); an.position.x = p.h.position.x; scn.add(an); maj.add((dt, t) => { an.material.opacity = .5 + .4 * Math.sin(t * 5); }); }
+        if (err >= 2) { const p = places.find(p => p.id === M.cible), an = anneau(p.emp * .5); an.position.x = p.h.position.x; an.position.z = p.h.position.z; scn.add(an); maj.add((dt, t) => { an.material.opacity = .5 + .4 * Math.sin(t * 5); }); }
       }
     };
     await gagne;
@@ -953,7 +1041,10 @@ function poseScene(s) {
     eclaire(new V3(0, 0, 0), a.L * .6 + 2);
     recadre = () => {
       const large = estLarge();
-      viser({ az: .6, el: .12, dist: distPour(d.vol ? a.W : a.L, a.H + y, 1.5, large ? 2.6 : 3.4), cible: new V3(0, y + a.H * (large ? .3 : .5) - (large ? a.H * .15 : 0), 0) }, true);
+      // l'animal remplit la place libre entre la consigne et les boutons du bas, même quand il se montre de profil
+      const tv = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+      const dist = distPour(d.vol ? a.W : a.L, a.H + (d.vol ? 1.6 : 0), 1.22, large ? 2.5 : 2.8);
+      viser({ az: .6, el: .12, dist, cible: new V3(0, y + a.H * .5 - (large ? .1 : .14) * dist * tv, 0) }, true);
       posePaysage(Math.max(.4, (vue.dist + 3) / 20), false);
       vue.dmin = a.L * .5; vue.dmax = vue.dist * 1.05;
     };

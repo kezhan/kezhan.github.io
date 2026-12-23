@@ -153,8 +153,10 @@ async function joueFrise(p, e, o) {
       const a = await aide(p), tot = PERIODES.findIndex(x => x.cle === faux) > PERIODES.findIndex(x => x.cle === d.periode);
       ok(new RegExp(tot ? 'plus tôt.*gauche' : 'plus tard.*droite').test(a), `${nom} : mauvaise période → « ${a} »`);
     }
-    await clic(p, `.periode[data-p="${d.periode}"]`); await p.waitForTimeout(250);
-    ok((await texte(p)) === 'Oui ! ' + d.quand, `${nom} : ${d.nom} → ${d.periode}`);
+    // le « Oui ! » ne reste que 350 ms à l'écran avec ?vite : on le guette dès le clic, sans attendre un délai fixe
+    const oui = p.waitForFunction(t => document.getElementById('texte').textContent.replace(/[\u00a0\u202f]/g, ' ') === t, 'Oui ! ' + d.quand, { timeout: 3000, polling: 30 }).then(() => true, () => false);
+    await clic(p, `.periode[data-p="${d.periode}"]`);
+    ok(await oui, `${nom} : ${d.nom} → ${d.periode}`); await p.waitForTimeout(100);
   }
   await attendSuite(p);
   const rangs = await p.evaluate(() => [...document.querySelectorAll('.periode')].map(b => b.querySelectorAll('img').length));
@@ -432,7 +434,7 @@ async function perf(b) {
   await p.reload(); await pret(p, false); const tAccueil = Date.now() - t0; await pret(p, true); const tTout = Date.now() - t0;
   await p.waitForTimeout(500);
   console.log(`      poids transféré : ${(octets / 1024).toFixed(0)} Ko (modèles ${(glb / 1024).toFixed(0)} Ko) ; accueil utilisable en ${tAccueil} ms, tout chargé en ${tTout} ms`);
-  ok(glb < 2.1e6, `les modèles pèsent moins de 2,1 Mo (${(glb / 1e6).toFixed(2)} Mo)`);
+  ok(glb < 2.8e6, `les modèles pèsent moins de 2,8 Mo (${(glb / 1e6).toFixed(2)} Mo)`);      // 2,1 Mo avant les peaux en image et le nouveau paysage
   await p.context().close();
   const scenes = [['accueil', ''], ['plan', '', true], ['4 ans monter', '?age=4&m=1'], ['4 ans toucher', '?age=4&m=2'], ['4 ans crâne', '?age=4&m=6'], ['7 ans fouille', '?age=7&m=1'], ['7 ans tailles', '?age=7&m=3'], ['7 ans frise', '?age=7&m=5']];
   const T = {};
@@ -443,15 +445,21 @@ async function perf(b) {
     T[nom] = await p.evaluate(() => new Promise(res => {
       const r = __jeu.rendu, gl = r.getContext(), px = new Uint8Array(4), n0 = __jeu.dessinees, t0 = performance.now(); let n = 0;
       (function f(t) { n++; if (t - t0 < 3000) return requestAnimationFrame(f);
-        let s = 0; for (let i = 0; i < 5; i++) { const a = performance.now(); r.render(__jeu.scene, __jeu.cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); s += performance.now() - a; }
-        res({ 'tours/s': Math.round(n / 3), 'dessinées/s': Math.round((__jeu.dessinees - n0) / 3 * 10) / 10, 'ms par image': Math.round(s / 5), appels: r.info.render.calls, triangles: r.info.render.triangles });
+        // comme dans le jeu, l'ombre du soleil n'est recalculée qu'une image sur deux : on mesure les deux sortes d'images
+        let s = 0, tri = 0, triMax = 0, appels = 0;
+        for (let i = 0; i < 6; i++) {
+          if (__jeu.soleil) __jeu.soleil.shadow.needsUpdate = i % 2 === 0;
+          const a = performance.now(); r.render(__jeu.scene, __jeu.cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); s += performance.now() - a;
+          tri += r.info.render.triangles; triMax = Math.max(triMax, r.info.render.triangles); appels = Math.max(appels, r.info.render.calls);
+        }
+        res({ 'tours/s': Math.round(n / 3), 'dessinées/s': Math.round((__jeu.dessinees - n0) / 3 * 10) / 10, 'ms par image': Math.round(s / 6), appels, triangles: Math.round(tri / 6), 'triangles (image avec ombre)': triMax });
       })(t0);
     }));
     sansErreur(p, 'perf ' + nom); await p.context().close();
   }
   console.table(T);
   ok(T.plan['dessinées/s'] <= 3 && T['4 ans monter']['dessinées/s'] <= 3 && T['7 ans fouille']['dessinées/s'] <= 3, 'rien ne bouge (plan, plateau d\'os, bac de fouille) : presque plus rien n\'est redessiné');
-  ok(Object.values(T).every(x => x.appels <= 40 && x.triangles <= 45000), 'jamais plus de 40 appels de dessin ni de 45 000 triangles');
+  ok(Object.values(T).every(x => x.appels <= 40 && x.triangles <= 45000), 'jamais plus de 40 appels de dessin ni de 45 000 triangles par image en moyenne');
   // la qualité baisse toute seule sur un appareil lent (ici : le rendu logiciel, écran à 2 points par point)
   p = await ouvrir(b, { deviceScaleFactor: 2 }, ''); await pret(p, false);
   const q0 = await p.evaluate(() => ({ n: __jeu.qualite.niveau, pr: __jeu.qualite.pr, w: __jeu.rendu.domElement.width }));
