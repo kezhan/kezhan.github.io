@@ -642,7 +642,8 @@ async function epreuves(nav, dossier) {
   for (k = 0; k < 2; k++) {
     ou = k ? 'police Baloo 2 chargée' : 'police bloquée';
     p = await ouvrir(nav, { stockage: { 'sante-progres': TOUT_OUVERT }, route: k ? null : async function (pg) { await pg.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.abort(); }); } });
-    await p.waitForTimeout(k ? 4000 : 100);
+    await p.waitForTimeout(100);
+    if (k) await p.waitForFunction(function () { return Array.prototype.some.call(document.fonts, function (f) { return /Baloo/.test(f.family) && f.status === 'loaded'; }); }, null, { timeout: 12000 }).catch(function () { });
     var police = await p.evaluate(function () { return document.fonts.check('800 20px "Baloo 2"') && Array.prototype.some.call(document.fonts, function (f) { return /Baloo/.test(f.family) && f.status === 'loaded'; }); });
     if (k && !police) { console.log('  (note) la police Baloo 2 ne se charge pas ici (réseau) : seule la police de repli est vérifiée'); await fermer(p, ou); break; }
     if (!k && police) souci(ou + ' : la police est chargée malgré le blocage');
