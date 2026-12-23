@@ -1,7 +1,7 @@
 /* Les cubes de l'architecte : le déroulement du jeu (écrans, défis, panneau, sons, sauvegarde).
  * La 3D est dans monde.js, les défis et leur vérification dans defis.js.
  * Rien n'est envoyé nulle part : l'avancée, la ville et le chantier libre restent dans le navigateur (localStorage). */
-import { DEFIS, SOLIDES, OBJETS, lire, plateau, reponse, verifier, batiment, vues, plier, ombre, total } from './defis.js';
+import { DEFIS, SOLIDES, OBJETS, lire, plateau, reponse, verifier, batiment, vues, plier, ombre, total, fait } from './defis.js';
 import { creerMonde, webglPossible, PALETTE } from './monde.js';
 
 const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
@@ -11,7 +11,18 @@ const params = new URLSearchParams(location.search);
 /* ───────── ce qu'on garde ───────── */
 const CLE = 'cubes-architecte-v1';
 let garde = { son: true, faits: { 4: [], 7: [] }, series: { 4: 0, 7: 0 }, libre: null };
-try { const g = JSON.parse(localStorage.getItem(CLE) || 'null'); if (g && g.faits) garde = Object.assign(garde, g); } catch (e) { /* navigation privée : on joue sans mémoire */ }
+try {                                       // on ne reprend que ce qui a la bonne forme : une sauvegarde abîmée ne doit pas casser le jeu
+  const g = JSON.parse(localStorage.getItem(CLE) || 'null');
+  if (g && typeof g === 'object') {
+    if (typeof g.son === 'boolean') garde.son = g.son;
+    [4, 7].forEach(a => {
+      const f = g.faits && g.faits[a], n = g.series && Math.floor(+g.series[a]);
+      if (Array.isArray(f)) garde.faits[a] = DEFIS[a].map(d => d.id).filter(id => f.includes(id));
+      if (n > 0) garde.series[a] = n;
+    });
+    if (Array.isArray(g.libre)) garde.libre = g.libre;
+  }
+} catch (e) { /* navigation privée : on joue sans mémoire */ }
 const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(garde)); } catch (e) { /* tant pis */ } };
 
 /* ───────── les sons (Web Audio) et la voix ───────── */
@@ -90,7 +101,7 @@ const picto = (...noms) => `<div class="picto">${noms.map(n => `<svg viewBox="0 
 
 /* ───────── l'état du jeu ───────── */
 let tour = 0;   // change à chaque nouveau défi : une minuterie d'un défi quitté ne touche plus à rien
-let age = 4, rang = 0, defi = null, essais = 0, gagne = false, libre = false, voulu = null, compte = 0, occupe = false, aideVues = false;
+let age = 4, rang = 0, defi = null, essais = 0, gagne = false, libre = false, voulu = null, compte = 0, occupe = false, aideVues = false, minuterie = 0;
 const el = { panneau: $('#panneau'), consigne: $('#consigne'), contenu: $('#contenu'), aide: $('#aide'), verifier: $('#verifier'), suivant: $('#suivant'), num: $('#num'), progres: $('#progres'), outils: $('#outils') };
 const debout = () => window.matchMedia('(max-aspect-ratio: 1/1)').matches;
 function cadre() {
@@ -99,12 +110,14 @@ function cadre() {
     const c = (document.body.dataset.ecran === 'fin' ? $('#final') : $('#accueil')).getBoundingClientRect();
     monde.cadre(debout() ? { x: 0, y: 0, w: W, h: Math.max(140, c.top) } : { x: c.right, y: 0, w: Math.max(200, W - c.right), h: H }); return;
   }
-  const p = el.panneau.getBoundingClientRect();
-  monde.cadre(debout() ? { x: 0, y: 150, w: W, h: Math.max(120, p.top - 160) } : { x: 0, y: 56, w: p.left, h: H - 56 - 76 });
+  const p = el.panneau.getBoundingClientRect(), o = el.outils.getBoundingClientRect(), b = $('#barre').getBoundingClientRect();
+  if (debout()) { const haut = Math.max(b.bottom, o.bottom) + 6; monde.cadre({ x: 0, y: haut, w: W, h: Math.max(120, p.top - 8 - haut) }); }
+  else monde.cadre({ x: 0, y: b.bottom + 2, w: Math.max(120, p.left), h: Math.max(120, (o.height ? o.top : H) - b.bottom - 8) });
 }
 window.addEventListener('resize', cadre);
-const aide = (t, bravo) => { el.aide.textContent = t || ''; el.aide.classList.toggle('bravo', !!bravo); };
-function consigne(t, voix) { el.consigne.textContent = t; derniereConsigne = voix || t; dire(derniereConsigne); }
+const typo = t => String(t || '').replace(/ ([!?:;])/g, '\u00a0$1');     // l'espace insécable du français : jamais de « ! » seul en début de ligne
+const aide = (t, bravo) => { el.aide.textContent = typo(t); el.aide.classList.toggle('bravo', !!bravo); };
+function consigne(t, voix) { el.consigne.textContent = typo(t); derniereConsigne = voix || t; dire(derniereConsigne); }
 
 function avancees() {
   [4, 7].forEach(a => { $(`[data-avance="${a}"]`).innerHTML = DEFIS[a].map(d => `<i class="${garde.faits[a].includes(d.id) ? 'fait' : ''}"></i>`).join(''); });
@@ -125,7 +138,7 @@ function ecran(nom) {
   monde.titre(!jeu); cadre();
 }
 function accueil() {
-  tour++; libre = false; if (window.speechSynthesis) speechSynthesis.cancel(); avancees(); ville();
+  tour++; libre = false; taire(); avancees(); ville();
   monde.preparer({ W: 3, D: 3, mode: 'regarder' }); [[0, 1, 0], [1, 1, 1], [1, 2, 2], [2, 1, 3], [1, 0, 4], [1, 1, 5], [1, 1, 0]].forEach(c => monde.poser(c[0], c[1], { coul: c[2], sansAnim: true, sansHistoire: true }));
   ecran('titre');
 }
@@ -139,13 +152,14 @@ function lancer(i) {
   const d = defi, p = plateau(d), h = d.plan ? lire(d.plan) : null, pose = (o = {}) => h.forEach((r, z) => r.forEach((n, x) => { for (let y = 0; y < n; y++) monde.poser(x, z, Object.assign({ coul: (x + z * 2 + y) % 6, sansAnim: true, sansHistoire: true }, o)); }));
   if (d.type === 'copie') {
     monde.preparer({ W: p.W, D: p.D, hmax: p.hmax, mode: 'construire' }); monde.montrerModele(h, i % 6); chantier(true); el.verifier.hidden = false;
-    el.contenu.innerHTML = picto('copie'); consigne('Construis la même chose que le modèle.', 'Regarde bien le modèle, et construis la même chose sur ton plateau !');
-    if (!garde.faits[age].length) aide('Appuie sur une case : le cube tombe où tu vois le cube clair.');
+    const debut = !garde.faits[age].length;
+    el.contenu.innerHTML = picto('copie'); consigne('Construis la même chose que le modèle.', 'Regarde bien le modèle, et construis la même chose sur ton plateau !' + (debut ? ' Appuie sur une case pour y poser un cube.' : ''));
+    if (debut) aide('Appuie sur une case : le cube tombe où tu vois le cube clair.');
   } else if (d.type === 'compte' || d.type === 'caches') {
     monde.preparer({ W: p.W, D: p.D, hmax: p.hmax, mode: 'toucher' }); pose({ touchable: d.type === 'compte' }); monde.mode('toucher');
     el.contenu.innerHTML = `<div class="grille">${d.choix.map((n, k) => `<button type="button" class="rep" data-k="${k}" aria-label="${n}">${n}${n <= 6 ? `<span class="points">${'<i></i>'.repeat(n)}</span>` : ''}</button>`).join('')}</div>`;
     if (d.type === 'compte') consigne('Combien y a-t-il de cubes ?', 'Combien y a-t-il de cubes ? Touche les cubes pour les compter, puis choisis le bon nombre.');
-    else consigne('Combien de cubes en tout ? Attention : certains sont cachés !', 'Combien de cubes y a-t-il en tout ? Attention, certains sont cachés ! Fais tourner le plateau.');
+    else consigne('Combien de cubes en tout ? Attention : certains sont cachés ! Fais tourner le plateau.', 'Combien de cubes y a-t-il en tout ? Attention, certains sont cachés ! Fais tourner le plateau.');
   } else if (d.type === 'solide' || d.type === 'objet') {
     monde.preparer({ W: 4, D: 4, grille: false, mode: 'toucher' }); monde.montrerSolide(d.cible); monde.placerChoix(d.choix);
     el.contenu.innerHTML = picto(d.cible, 'doigt');
@@ -153,14 +167,14 @@ function lancer(i) {
     else consigne(`Quel objet a la forme ${SOLIDES[d.cible].de} ?`, `Regarde ${SOLIDES[d.cible].nom} en or. Quel objet a la même forme ? Touche-le.`);
   } else if (d.type === 'vues') {
     monde.preparer({ W: p.W, D: p.D, hmax: p.hmax, mode: 'construire', temoins: true }); chantier(true); el.verifier.hidden = false; voulu = vues(h); peindreVues();
-    consigne('Construis ce que voient l’architecte (de face) et son aide (de côté).', 'Construis une maison qui donne ces trois vues : de face, de côté, et de dessus.');
+    consigne('Construis la maison qui donne ces trois vues.', 'Construis la maison qui donne ces trois vues : de face, de côté, et de dessus. L’architecte la regarde de face, son aide la regarde de côté.');
   } else if (d.type === 'ombre') {
     monde.preparer({ W: p.W, D: p.D, hmax: p.hmax, mode: 'toucher' }); pose(); monde.montrerMur(d.lampe); monde.mode('toucher');
     el.contenu.innerHTML = `<div class="grille trois">${d.choix.map((c, k) => `<button type="button" class="rep" data-k="${k}" aria-label="Ombre ${k + 1}">${dessinOmbre(c, p.hmax)}</button>`).join('')}</div>`;
     consigne('La lampe éclaire la construction. Quelle ombre voit-on sur le mur ?');
   } else if (d.type === 'patron') {
     monde.preparer({ W: d.patrons.length === 2 ? 7 : 9, D: 5, grille: false, mode: 'toucher' }); monde.montrerPatrons(d.patrons.map((q, k) => ({ pli: plier(q), coul: [2, 3, 5][k] })));
-    el.contenu.innerHTML = picto('patron', 'doigt'); consigne('Quel patron se plie en cube ? Touche-le pour le plier.');
+    el.contenu.innerHTML = picto('patron', 'doigt'); consigne('Quel patron se plie en cube ? Touche un patron pour le plier.');
   } else if (d.type === 'miroir') {
     monde.preparer({ W: p.W, D: p.D, hmax: p.hmax, libreDepuis: p.libreDepuis, mode: 'construire' });
     h.forEach((r, z) => r.forEach((n, x) => { for (let y = 0; y < n; y++) monde.poser(x, z, { fixe: true, sansAnim: true }); }));
@@ -180,17 +194,20 @@ function peindreVues(fait) {
 function ouvrirLibre() {
   tour++; libre = true; defi = { type: 'libre' }; gagne = false; ecran('jeu'); el.num.textContent = 'Chantier libre'; el.verifier.hidden = true; el.suivant.hidden = true; aide('');
   monde.preparer({ W: 6, D: 6, hmax: 6, mode: 'construire', temoins: true }); chantier(true);
-  if (garde.libre) garde.libre.forEach((r, z) => r.forEach((pile, x) => pile.forEach(c => monde.poser(x, z, { coul: c, sansAnim: true, sansHistoire: true }))));
+  try { if (garde.libre) garde.libre.slice(0, 6).forEach((r, z) => r.slice(0, 6).forEach((pile, x) => pile.slice(0, 6).forEach(c => monde.poser(x, z, { coul: (c | 0) % 6, sansAnim: true, sansHistoire: true })))); } catch (e) { garde.libre = null; }
   consigne('Construis ce que tu veux ! Tes trois vues se dessinent ici.', 'Chantier libre : construis ce que tu veux !'); vuesLibres(); requestAnimationFrame(cadre);
 }
 function vuesLibres() { voulu = vues(monde.hauteurs()); peindreVues(); }
 
 /* ───────── réussir, se tromper ───────── */
+function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* une voix en panne ne doit rien casser */ }
+}
 const BRAVOS = ['Bravo !', 'Super !', 'Magnifique !', 'Quel architecte !', 'Parfait !'];
+
 function reussi(mot, x) {
   if (gagne) return; gagne = true; monde.gele = true; const d = defi, premiere = !garde.faits[age].includes(d.id);
   son('bravo'); monde.fete(x || 0); monde.effacerDifference(); chantier(false); monde.mode('regarder'); el.verifier.hidden = true;
-  const b = BRAVOS[(rang + age) % BRAVOS.length]; aide(mot || b, true); dire(mot || b);
+  const b = (mot || BRAVOS[(rang + age) % BRAVOS.length]) + ' ' + fait(d); aide(b, true); dire(b);
   if (premiere) { garde.faits[age].push(d.id); sauver(); }
   peindreProgres();
   const construit = ['copie', 'vues', 'miroir'].includes(d.type) ? monde.hauteurs() : batiment(d), jeton = tour, parcelle = (age === 7 ? 10 : 0) + rang;
@@ -205,8 +222,8 @@ function rate(mot) { essais++; son('oups'); aide(mot); dire(mot); }
 
 function controler() {
   if (gagne || libre || !defi) return; const d = defi, h = monde.hauteurs(), r = verifier(d, h);
-  if (r.ok) { reussi(); return; }
-  if (d.type === 'vues') { aideVues = true; peindreVues(r.fait); rate(total(h) ? 'Presque ! Regarde les cases qui clignotent : il manque un cube. Les cases rouges : il y en a un en trop.' : 'Pose des cubes sur le plateau, puis vérifie.'); requestAnimationFrame(cadre); return; }
+  if (r.ok) { if (d.type === 'vues' && aideVues) peindreVues(vues(h)); reussi(); return; }   // plus de croix ni de pointillés sur une maison juste
+  if (d.type === 'vues') { aideVues = true; peindreVues(r.fait); rate(total(h) ? 'Presque ! Pointillés verts : il manque un cube. Croix rouge : un cube en trop.' : 'Pose des cubes sur le plateau, puis vérifie.'); requestAnimationFrame(cadre); return; }
   monde.difference(r.cible);
   rate(d.type === 'miroir' ? 'Presque ! Les cubes verts montrent le reflet qui manque, les rouges sont en trop.' : 'Presque ! Les cubes verts manquent, les cubes rouges sont en trop.');
 }
@@ -223,15 +240,15 @@ function repondre(k, bouton) {
   if (k === bon) {
     bouton.classList.add('oui');
     if (d.type === 'ombre') { monde.revelerOmbre(); monde.regarder(d.lampe === 'cote' ? Math.PI / 2 - 0.35 : 0.35, 0.5); reussi('Oui ! Voilà l’ombre sur le mur.'); }
-    else if (d.type === 'caches') { monde.eclater(1); reussi(`Oui ! Il y a ${d.choix[k]} cubes : regarde, je les écarte.`); }
-    else reussi(`Oui, ${NOMS_NOMBRES[d.choix[k]] || d.choix[k]} cubes ! Bravo !`);
+    else if (d.type === 'caches') { clearTimeout(minuterie); monde.eclater(1); reussi(`Oui, ${d.choix[k]} cubes ! Regarde, je les écarte.`); }
+    else reussi(`Oui, ${NOMS_NOMBRES[d.choix[k]] || d.choix[k]} cubes !`);
     return;
   }
   bouton.classList.add('non'); bouton.disabled = true;
   if (d.type === 'compte') { monde.cubes().forEach(c => monde.marquer(c, 0)); compte = 0; rate('Pas tout à fait. Touche chaque cube, un par un, pour les compter.'); }
-  else if (d.type === 'caches') {
-    const jeton = tour; occupe = true; monde.eclater(1); rate('Pas tout à fait. Regarde : j’écarte les cubes pour montrer ceux qui étaient cachés. Compte encore !');
-    setTimeout(() => { if (jeton !== tour) return; occupe = false; if (!gagne) monde.eclater(0); }, calme ? 2500 : 5000);
+  else if (d.type === 'caches') {            // les cubes restent écartés un moment ; l'enfant peut répondre tout de suite s'il a compté
+    const jeton = tour; monde.eclater(1); rate('Pas tout à fait. Regarde : j’écarte les cubes pour montrer ceux qui étaient cachés. Compte encore !');
+    clearTimeout(minuterie); minuterie = setTimeout(() => { if (jeton === tour && !gagne) monde.eclater(0); }, 6000);
   } else if (d.type === 'ombre') { monde.regarder(d.lampe === 'cote' ? Math.PI / 2 : 0, 0.43); rate('Pas tout à fait. Regarde la construction depuis la lampe : l’ombre a la même forme.'); }
 }
 function toucher(u, objet) {
@@ -244,13 +261,13 @@ function toucher(u, objet) {
   if (d.type === 'solide' || d.type === 'objet') {
     const forme = d.type === 'solide' ? u.nom : OBJETS[u.nom].solide;
     const Nom = d.type === 'objet' ? OBJETS[u.nom].nom[0].toUpperCase() + OBJETS[u.nom].nom.slice(1) : '';
-    if (u.choix === reponse(d)) { monde.sauter(objet); reussi(d.type === 'solide' ? `Oui, c’est ${SOLIDES[forme].nom} !` : `Oui ! ${Nom} a la forme d’${SOLIDES[forme].un} !`, objet.position.x); }
-    else { monde.secouer(objet); monde.revelerForme(objet, forme); rate(d.type === 'solide' ? `Ça, c’est ${SOLIDES[forme].un}. Cherche ${SOLIDES[d.cible].nom} !` : `${Nom} ressemble à ${SOLIDES[forme].un}. Cherche ${SOLIDES[d.cible].nom} !`); }
+    if (u.choix === reponse(d)) { monde.sauter(objet); reussi(d.type === 'solide' ? `Oui, c’est ${SOLIDES[forme].nom} !` : `Oui ! ${Nom} a la forme d’${SOLIDES[forme].un}.`, objet.position.x); }
+    else { monde.secouer(objet); monde.revelerForme(objet, forme); rate(d.type === 'solide' ? `Ça, c’est ${SOLIDES[forme].un}. Cherche ${SOLIDES[d.cible].nom} !` : `${Nom} ressemble à ${SOLIDES[forme].un}. Cherche l’objet qui a la forme ${SOLIDES[d.cible].de} !`); }
   } else if (d.type === 'patron') {
     const jeton = tour; occupe = true; const pli = plier(d.patrons[u.choix]); son('clic');
     monde.plier(u.choix, 1).then(() => {
       if (jeton !== tour) return;
-      if (pli.valide) { occupe = false; monde.tournerPatron(u.choix); reussi('Oui ! Les six carrés font les six faces du cube.', objet.position.x); return; }
+      if (pli.valide) { occupe = false; monde.tournerPatron(u.choix); reussi('Oui ! Ce patron se referme en cube.', objet.position.x); return; }
       monde.montrerDoublons(u.choix); rate('Ce patron ne ferme pas le cube : des carrés se recouvrent, et il reste un trou. Essaie un autre patron !');
       setTimeout(() => { if (jeton === tour) monde.plier(u.choix, 0).then(() => { if (jeton === tour) occupe = false; }); }, calme ? 1500 : 2200);
     });
@@ -275,8 +292,13 @@ if (monde) {
   monde.sur.son = son;
   monde.sur.change = apresGeste;
   monde.sur.touche = toucher;
-  monde.sur.plein = () => { if (!gagne) aide('Cette tour est assez haute !'); };
+  monde.sur.plein = () => { const m = 'Cette tour est assez haute !'; if (!gagne && el.aide.textContent !== typo(m)) { aide(m); dire(m); } };   // dit une seule fois, pas à chaque appui
   monde.sur.geste = audio;
+  // la carte graphique a repris sa mémoire : si elle ne la rend pas vite, on propose de réveiller le jeu (rien n'est perdu, tout est gardé)
+  let sommeil = 0;
+  monde.sur.perdu = () => { clearTimeout(sommeil); sommeil = setTimeout(() => { $('#endormi').hidden = false; }, 2500); };
+  monde.sur.retrouve = () => { clearTimeout(sommeil); $('#endormi').hidden = true; };
+  $('#reveiller').addEventListener('click', () => location.reload());
   $$('.age').forEach(b => b.addEventListener('click', () => { audio(); son('clic'); commencer(+b.dataset.age); }));
   $('#libre').addEventListener('click', () => { audio(); son('clic'); ouvrirLibre(); });
   $('#maison').addEventListener('click', () => { son('clic'); accueil(); });
@@ -284,12 +306,13 @@ if (monde) {
   $('#rejouer').addEventListener('click', () => { son('clic'); garde.faits[age] = []; garde.series[age] = (garde.series[age] || 0) + 1; sauver(); ville(); commencer(age); });
   $('#son').addEventListener('click', e => {
     garde.son = !garde.son; sauver(); e.currentTarget.setAttribute('aria-pressed', String(!garde.son)); e.currentTarget.setAttribute('aria-label', garde.son ? 'Couper le son' : 'Remettre le son');
-    if (!garde.son && window.speechSynthesis) speechSynthesis.cancel(); else { audio(); son('clic'); }
+    if (!garde.son) taire(); else { audio(); son('clic'); }
   });
   $('#son').setAttribute('aria-pressed', String(!garde.son));
   $('#redire').addEventListener('click', () => { audio(); dire(derniereConsigne); });
   el.verifier.addEventListener('click', () => { audio(); controler(); });
   el.suivant.addEventListener('click', () => {
+    if (!gagne || el.suivant.hidden) return;      // un double appui ne saute pas un défi
     son('clic'); const reste = DEFIS[age].findIndex((d, i) => i > rang && !garde.faits[age].includes(d.id)), autre = DEFIS[age].findIndex(d => !garde.faits[age].includes(d.id));
     if (autre < 0) fin(true); else lancer(reste >= 0 ? reste : autre);
   });
@@ -300,7 +323,7 @@ if (monde) {
   $('#annuler').addEventListener('click', () => { if (monde.annuler()) apresGeste(); });
   $('#gomme').addEventListener('click', e => { const v = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', String(v)); monde.gomme(v); son('clic'); });
   $('#effacer').addEventListener('click', () => { monde.toutEffacer(); son('retire'); apresGeste(); });
-  $('#palette').innerHTML = PALETTE.map((c, i) => `<button type="button" style="--c:${c}" data-c="${i}" aria-label="Couleur ${i + 1}" aria-pressed="${i === 0}"></button>`).join('');
+  $('#palette').innerHTML = PALETTE.map((c, i) => `<button type="button" style="--c:${c}" data-c="${i}" aria-label="${['Rouge', 'Jaune', 'Bleu', 'Vert', 'Rose', 'Violet'][i]}" aria-pressed="${i === 0}"></button>`).join('');
   $('#palette').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; $$('#palette button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     monde.couleur(+b.dataset.c); $('#gomme').setAttribute('aria-pressed', 'false'); monde.gomme(false); son('clic');
@@ -310,9 +333,9 @@ if (monde) {
     if (e.key === 'ArrowLeft') monde.tourner(-1); else if (e.key === 'ArrowRight') monde.tourner(1);
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { if (monde.annuler()) apresGeste(); }
   });
-  window.addEventListener('pagehide', () => { if (window.speechSynthesis) speechSynthesis.cancel(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } });
-  window.__cubes = { monde, etat: () => ({ age, rang, defi, gagne, libre, essais, occupe, garde }) };   // pour les essais automatiques
+  window.addEventListener('pagehide', () => { taire(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { taire(); if (ctx && ctx.state === 'running') ctx.suspend(); } });
+  window.__cubes = { monde, etat: () => ({ age, rang, defi, gagne, libre, essais, occupe, garde }), aller: (a, i) => { age = a; libre = false; ecran('jeu'); lancer(i); } };   // pour les essais automatiques
   monde.charger().then(() => { if (document.body.dataset.ecran === 'titre') accueil(); else ville(); });
   accueil();
 }

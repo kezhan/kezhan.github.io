@@ -6,9 +6,7 @@
 <title>Les cubes de l’architecte</title>
 <meta name="description" content="Un jeu en 3D pour voir et construire dans l’espace : pose des cubes, fais tourner le plateau, lis les vues, plie les patrons, et fais grandir ta ville.">
 <meta name="theme-color" content="#4aa8f0">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="preload" href="lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-ecran="titre">
@@ -17,7 +15,7 @@
 
 <main>
   <section id="accueil" class="voile">
-    <p class="sur">Bienvenue sur le chantier !</p>
+    <p class="sur">Bienvenue sur le chantier&nbsp;!</p>
     <h1>Les cubes <span>de l’architecte</span></h1>
     <p class="histoire">Pose des cubes, fais tourner le plateau, et chaque défi réussi devient un bâtiment de ta ville.</p>
     <div class="ages">
@@ -69,8 +67,8 @@
   </div>
 
   <section id="final" class="voile" hidden>
-    <p class="sur">Les 10 défis sont réussis !</p>
-    <h2>Ta ville est construite !</h2>
+    <p class="sur">Les 10 défis sont réussis&nbsp;!</p>
+    <h2>Ta ville est construite&nbsp;!</h2>
     <p class="histoire" id="motFinal">Dix bâtiments de plus sur ton île. Bravo, l’architecte&nbsp;!</p>
     <a id="paquet" class="grand" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none"/><path d="M12 8l1.200 2.600 2.800.300-2.100 1.900.600 2.800L12 14.200 9.500 15.600l.600-2.800L8 10.900l2.800-.300z"/></svg> Ouvrir mon paquet de cartes
@@ -82,9 +80,15 @@
     </div>
   </section>
 
+  <section id="endormi" class="voile" hidden>
+    <h2>Le chantier s’est endormi</h2>
+    <p class="histoire">Pas de panique&nbsp;: ta ville et tes défis sont bien gardés. Appuie sur le bouton pour le réveiller.</p>
+    <div class="choix"><button type="button" id="reveiller" class="grand">Réveiller le chantier</button><a href="../jeux/">← Retour aux jeux</a></div>
+  </section>
+
   <section id="sanswebgl" class="voile" hidden>
-    <h2>Oh ! Le chantier ne peut pas ouvrir ici</h2>
-    <p class="histoire">Ce jeu dessine en 3D, et cet appareil ou ce navigateur ne sait pas le faire pour l’instant. Essaie avec un autre navigateur ou une autre tablette… ou choisis un autre jeu !</p>
+    <h2>Oh&nbsp;! Le chantier ne peut pas ouvrir ici</h2>
+    <p class="histoire">Ce jeu dessine en 3D, et cet appareil ou ce navigateur ne sait pas le faire pour l’instant. Essaie avec un autre navigateur ou une autre tablette… ou choisis un autre jeu&nbsp;!</p>
     <div class="choix"><a href="../jeux/">← Retour aux jeux</a></div>
   </section>
 </main>
