@@ -94,8 +94,25 @@ const tais = () => { try { speechSynthesis.cancel(); } catch (e) {} };
 
 // ------------------------------------------------------------------ ce qui est gardé
 const CLE = 'safari-3d';
-function lis() { try { return JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { return {}; } }
-function ecris(f) { try { const s = lis(); f(s); localStorage.setItem(CLE, JSON.stringify(s)); } catch (e) {} }
+let memoire = null;                                     // la copie en mémoire : si le stockage est interdit ou plein, la partie continue quand même
+function propre(s) {                                    // une sauvegarde abîmée ne doit jamais casser le jeu : on ne garde que ce qui a la bonne forme
+  const r = {};
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return r;
+  for (const age of [4, 7]) {
+    const a = s[age]; if (!a || typeof a !== 'object') continue;
+    r[age] = { faites: Array.isArray(a.faites) ? [...new Set(a.faites.filter(i => Number.isInteger(i) && i >= 0 && i < MISSIONS[age].length))] : [],
+      album: Array.isArray(a.album) ? [...new Set(a.album.filter(id => typeof id === 'string' && A[id]))] : [] };
+  }
+  if (s.muet === true) r.muet = true;
+  if (s.age === 4 || s.age === 7) r.age = s.age;
+  return r;
+}
+function lis() {
+  if (memoire) return memoire;
+  let s = null; try { s = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) {}
+  return memoire = propre(s);
+}
+function ecris(f) { const s = lis(); f(s); try { localStorage.setItem(CLE, JSON.stringify(s)); } catch (e) {} }
 const faites = age => (lis()[age] || {}).faites || [];
 const album = age => (lis()[age] || {}).album || [];
 function note(age, i) { ecris(s => { const a = s[age] = s[age] || {}; a.faites = a.faites || []; if (!a.faites.includes(i)) a.faites.push(i); }); }
@@ -110,6 +127,18 @@ function ecran(nom) {
   $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin');
   $('num').hidden = nom !== 'jeu'; $('ouvreAlbum').hidden = !(nom === 'jeu' || nom === 'plan');
   $('redire').hidden = nom !== 'jeu';
+  Monde.rythme(nom === 'jeu' ? 1 : 2);                  // derrière un écran de menu, le paysage se contente d'une image sur deux
+  mesureZone();
+}
+// la bande de l'écran que l'interface laisse libre : le paysage s'y cadre (voir Monde.zoneLibre)
+function mesureZone() {
+  if (!M.pret) return;
+  const H = innerHeight; let haut = $('haut').getBoundingClientRect().bottom, bas = H;
+  if (etat.ecran === 'jeu') {
+    for (const id of ['consigne', 'aide']) { const e = $(id); if (!e.hidden && e.className !== 'info') haut = Math.max(haut, e.getBoundingClientRect().bottom); }
+    for (const id of ['choix', 'ordre', 'suite', 'milieux']) { const e = $(id); if (e.hidden) continue; const r = e.getBoundingClientRect(); if (r.height) bas = Math.min(bas, r.top); }
+  } else { haut = H * .1; bas = H * .9; }
+  Monde.zoneLibre(haut / H, bas / H);
 }
 const ICONES = {
   savane: '<svg viewBox="0 0 48 48"><circle cx="35" cy="12" r="6" fill="#ffd84a"/><path d="M4 40h40" stroke="#8a6a2a" stroke-width="3" stroke-linecap="round"/><path d="M22 40c0-8 1-12 3-16M25 24c-3-3-8-4-14-3 3-6 22-8 30 0-6-1-12 0-16 3" fill="#5f8a2c" stroke="#3f6a1c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
@@ -132,7 +161,7 @@ const EMPREINTES = {
 // ------------------------------------------------------------------ le plan des missions
 function ouvertes(age) { const f = faites(age); return Q.has('tout') ? 99 : Math.max(-1, ...f) + 1; }
 function plan() {
-  tais(); etat.jeton++; etat.mission = -1; Monde.zoomSur(null); Monde.montre(null);
+  tais(); etat.jeton++; etat.mission = -1; etat.attend = null; clearTimeout(tCoup); Monde.zoomSur(null); Monde.montre(null);
   const age = etat.age, L = MISSIONS[age], f = faites(age), max = ouvertes(age);
   $('missions').innerHTML = '';
   L.forEach((m, i) => {
@@ -200,7 +229,7 @@ async function etape() {
   Monde.montre(null); Monde.zoomSur(null); clignote(-1);
   clearTimeout(tCoup);
   // une question se pose devant le bon paysage : la jeep y va toute seule
-  if (e.t !== 'photo' && e.lieu != null && e.lieu !== M.lieuIci) {
+  if (e.t !== 'photo' && e.lieu != null && (e.lieu !== M.lieuIci || M.enRoute)) {
     $('texte').textContent = 'En route ' + ['pour la savane', 'pour la jungle', 'pour la banquise', 'pour le désert'][e.lieu] + '…';
     $('jeu').dataset.type = 'route';
     if (etat.age === 4) dire($('texte').textContent, false);
@@ -242,15 +271,22 @@ function coupDePouce(jeton, tour = 0) {
   clearTimeout(tCoup);
   tCoup = setTimeout(() => {
     if (jeton !== etat.jeton || etat.attend !== 'photo') return;
-    const e = etapeIci();
+    const e = etapeIci(); if (!e) return;
     if (!M.enRoute && $('album').hidden) {
-      if (e.lieu != null && e.lieu !== M.lieuIci) clignote(e.lieu);
+      const k = lieuDe(e);
+      if (k != null && k !== M.lieuIci) { if (e.lieu != null || tour >= 1) clignote(k); }
       else if (etat.age === 4 && tour >= 1) montreCible(e);
     }
     coupDePouce(jeton, tour + 1);
-  }, etat.age === 4 ? 14000 : 40000);
+  }, etat.age === 4 ? (tour ? 14000 : 9000) : 40000);
 }
 function montreCible(e) { const id = ANIMAUX.find(a => e.bon(a.id) && a.milieu === M.lieuIci); if (id) Monde.montre(id.id); }
+// le milieu où il faut aller pour cette photo : celui de l'étape, ou, s'il n'est pas donné, celui d'un bon animal (rien s'il y en a un ici)
+function lieuDe(e) {
+  if (e.lieu != null) return e.lieu;
+  const bons = ANIMAUX.filter(a => e.bon(a.id));
+  return bons.some(a => a.milieu === M.lieuIci) || !bons.length ? null : bons[0].milieu;
+}
 
 // ------------------------------------------------------------------ toucher un animal : la photo
 function touche(id) {
@@ -276,12 +312,13 @@ function touche(id) {
   setTimeout(() => Son.oups(), 500);
   aide(t); if (age === 4) dire(t, false);
   if (etat.erreurs >= 2) {
-    if (e.lieu != null && e.lieu !== M.lieuIci) clignote(e.lieu); else if (age === 4 || etat.erreurs >= 3) montreCible(e);
+    const k = lieuDe(e);
+    if (k != null && k !== M.lieuIci) { if (e.lieu != null || etat.erreurs >= 3) clignote(k); } else if (age === 4 || etat.erreurs >= 3) montreCible(e);
   }
   coupDePouce(etat.jeton);
 }
 function reussi(id) {
-  const e = etapeIci();
+  const e = etapeIci(); if (!e) return;
   etat.attend = null; clearTimeout(tCoup); Monde.montre(null); clignote(-1);
   setTimeout(() => Son.oui(), 420);
   cache('aide'); cache('choix'); cache('ordre'); cache('image'); cache('ecoute');
@@ -292,6 +329,7 @@ function reussi(id) {
   if (etat.age === 4) dire(e.apres); else dernierDit = e.apres;
 }
 $('suite').onclick = async () => {
+  if ($('suite').hidden || !etapeIci()) return;
   Son.toc(); tais();
   const e = etapeIci(), L = MISSIONS[etat.age][etat.mission].etapes;
   cache('suite');
@@ -303,7 +341,7 @@ $('suite').onclick = async () => {
 function repond(b, o) {
   if (etat.attend !== 'choix') return;
   Son.pret();
-  if (o.ok) { b.classList.add('juste'); for (const x of $('choix').children) x.disabled = true; etat.attend = null; setTimeout(() => reussi(), 650); Son.toc(); return; }
+  if (o.ok) { b.classList.add('juste'); for (const x of $('choix').children) x.disabled = true; etat.attend = null; const j = etat.jeton; setTimeout(() => j === etat.jeton && reussi(), 650); Son.toc(); return; }
   etat.erreurs++; b.classList.add('faux'); b.disabled = true; Son.oups();
   aide(o.pourquoi); if (etat.age === 4) dire(o.pourquoi, false);
 }
@@ -326,7 +364,7 @@ function prepareOrdre(e) {
       if (etat.attend !== 'ordre') return;
       const libre = etat.choisi.indexOf(null); if (libre < 0) return;
       Son.pret(); Son.toc(); etat.choisi[libre] = i; majOrdre(e);
-      if (!etat.choisi.includes(null)) setTimeout(() => verifieOrdre(e), 450);
+      if (!etat.choisi.includes(null)) { const j = etat.jeton; setTimeout(() => j === etat.jeton && verifieOrdre(e), 450); }
     };
     tuiles.append(b);
   }
@@ -338,14 +376,14 @@ function majOrdre(e) {
 }
 function verifieOrdre(e) {
   if (etat.attend !== 'ordre') return;
-  if (etat.choisi.every((v, i) => v === i)) { etat.attend = null; for (const c of $('cases').querySelectorAll('.case')) c.classList.add('juste'); setTimeout(() => reussi(), 700); return; }
+  if (etat.choisi.every((v, i) => v === i)) { etat.attend = null; for (const c of $('cases').querySelectorAll('.case')) c.classList.add('juste'); const j = etat.jeton; setTimeout(() => j === etat.jeton && reussi(), 700); return; }
   etat.erreurs++; Son.oups();
   const cs = [...$('cases').querySelectorAll('.case')];
   const premier = etat.choisi[0];
-  aide(premier !== 0 ? `Une chaîne alimentaire commence par ce qui ne mange personne : ${e.chaine[0]}. Les bonnes cases restent en place, replace les autres.`
+  aide(premier !== 0 ? `Une chaîne alimentaire commence par ce qui grandit grâce au soleil, sans manger personne : ${e.chaine[0]}. Les bonnes cases restent en place, replace les autres.`
     : `Bon début ! Maintenant : qui mange ${e.chaine[0]} ? Et qui est le plus fort, tout au bout de la chaîne ? Replace les autres cases.`);
   etat.choisi.forEach((v, i) => { if (v !== i) { cs[i].classList.add('faux'); } });
-  setTimeout(() => { if (etat.attend !== 'ordre') return; etat.choisi = etat.choisi.map((v, i) => v === i ? v : null); majOrdre(e); }, 900);
+  const j = etat.jeton; setTimeout(() => { if (j !== etat.jeton || etat.attend !== 'ordre') return; etat.choisi = etat.choisi.map((v, i) => v === i ? v : null); majOrdre(e); }, 900);
 }
 
 // ------------------------------------------------------------------ la fin d'une mission
@@ -383,14 +421,14 @@ function ouvreAlbum() {
     }
     p.append(rang);
   });
-  $('album').hidden = false;
+  $('album').hidden = false; Monde.rythme(3);
 }
 function fiche(a) {
   const m = MILIEUX[a.milieu], L = [];
   $('ficheImg').src = IMG[a.id]; $('ficheImg').hidden = false; $('ficheNom').textContent = Maj(a.le);
   if (etat.age === 4) { L.push(a.signe, `Il vit ${m.dans} : il y fait ${m.temp}.`.replace(/^Il/, /^la /.test(a.le) ? 'Elle' : 'Il'), a.verbe); dire(`${Maj(a.le)}. ${a.signe} ${a.verbe}`, false); setTimeout(() => Son.cri(a.id), 300); }
   else {
-    L.push(`<b>Milieu :</b> ${m.nom.toLowerCase()}, ${m.ou}.`, `<b>Famille :</b> ${a.classe}${a.regime ? ', ' + a.regime : ''}. ${a.mange}`, a.fait, `<b>Cri :</b> ${a.verbe}`);
+    L.push(`<b>Milieu :</b> ${m.nom.toLowerCase()}, ${m.ou}.`, `<b>Groupe :</b> ${a.classe}${a.regime ? ', ' + a.regime : ''}. ${a.mange}`, a.fait, `<b>Cri :</b> ${a.verbe}`);
     if (a.menace) L.push(`<b class="alerte">${a.menace}</b>`);
     if (a.id === 'ours') L.push('Les manchots, eux, vivent au sud de la Terre : ils ne croisent jamais l’ours polaire.');
     setTimeout(() => Son.cri(a.id), 200);
@@ -400,9 +438,10 @@ function fiche(a) {
 }
 function ficheVide(m) { $('ficheImg').hidden = true; $('ficheNom').textContent = 'À trouver…'; $('ficheFaits').innerHTML = `<li>Cet animal vit ${m.dans}, ${m.ou}. Va le photographier !</li>`; $('fiche').hidden = false; }
 $('ouvreAlbum').onclick = () => { Son.pret(); Son.toc(); ouvreAlbum(); };
-$('fermeAlbum').onclick = () => { Son.toc(); tais(); $('album').hidden = true; };
-$('album').addEventListener('click', ev => { if (ev.target === $('album')) $('album').hidden = true; });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('album').hidden) $('album').hidden = true; });
+function fermeAlbum() { tais(); $('album').hidden = true; Monde.rythme(etat.ecran === 'jeu' ? 1 : 2); }
+$('fermeAlbum').onclick = () => { Son.toc(); fermeAlbum(); };
+$('album').addEventListener('click', ev => { if (ev.target === $('album')) fermeAlbum(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('album').hidden) fermeAlbum(); });
 
 // ------------------------------------------------------------------ les boutons
 $('son').onclick = () => {
@@ -420,7 +459,10 @@ for (const b of document.querySelectorAll('.age')) b.onclick = () => { Son.pret(
 // le doigt sur le paysage : toucher un animal le photographie, glisser tourne le regard
 const toile = $('toile');
 let doigt = null;
-toile.addEventListener('pointerdown', ev => { doigt = { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, glisse: false, id: ev.pointerId }; try { toile.setPointerCapture(ev.pointerId); } catch (e) {} });
+toile.addEventListener('pointerdown', ev => {
+  if (doigt) { doigt.annule = true; return; }             // un deuxième doigt : ce n'est pas une photo, et le premier garde la main
+  doigt = { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, glisse: false, id: ev.pointerId }; try { toile.setPointerCapture(ev.pointerId); } catch (e) {}
+});
 toile.addEventListener('pointermove', ev => {
   if (!doigt || ev.pointerId !== doigt.id) return;
   if (!doigt.glisse && Math.hypot(ev.clientX - doigt.x0, ev.clientY - doigt.y0) > 12) doigt.glisse = true;
@@ -430,16 +472,26 @@ toile.addEventListener('pointermove', ev => {
 const leve = ev => {
   if (!doigt || ev.pointerId !== doigt.id) return;
   const d = doigt; doigt = null;
-  if (d.glisse || ev.type === 'pointercancel' || etat.ecran !== 'jeu' || M.enRoute) return;
+  if (d.glisse || d.annule || ev.type === 'pointercancel' || etat.ecran !== 'jeu' || M.enRoute) return;
   const id = Monde.animalSous(ev.clientX, ev.clientY, etat.age === 4 ? 44 : 24);
   if (id) touche(id);
 };
 toile.addEventListener('pointerup', leve); toile.addEventListener('pointercancel', leve);
+window.addEventListener('blur', () => { doigt = null; });
 
 // ------------------------------------------------------------------ démarrage
-M.surImage = () => { Son.roule(Monde.etatJeep()); };
+let tZone = 0;
+M.surImage = (dt, t) => { Son.roule(Monde.etatJeep()); if (t - tZone > .25 || t < tZone) { tZone = t; mesureZone(); } };
+window.addEventListener('resize', () => setTimeout(mesureZone, 60));
+// la carte graphique a lâché (onglet resté longtemps en arrière-plan, mémoire…) : on attend qu'elle revienne, sinon on propose de recharger
+let tPerte = 0;
+M.surPerte = () => { tais(); Son.roule(0); $('perteTxt').textContent = 'Un instant… l’image revient.'; $('recharge').hidden = true; $('perte').hidden = false;
+  clearTimeout(tPerte); tPerte = setTimeout(() => { $('perteTxt').textContent = 'Oh ! L’image du safari s’est arrêtée. Recharge la page : tes photos et tes missions sont gardées.'; $('recharge').hidden = false; }, 4000); };
+M.surRetour = () => { clearTimeout(tPerte); $('perte').hidden = true; if (!document.hidden) Monde.marche(true); };
+$('recharge').onclick = () => location.reload();
+$('reessaie').onclick = () => location.reload();
 function pause() { Monde.marche(false); tais(); Son.roule(0); if (Son.ctx && Son.ctx.state === 'running') Son.ctx.suspend(); }
-function reprise() { if (!M.pret) return; Monde.marche(true); if (Son.ctx && Son.actif) Son.ctx.resume(); }
+function reprise() { if (!M.pret || M.perdu) return; Monde.marche(true); if (Son.ctx && Son.actif) Son.ctx.resume(); }
 document.addEventListener('visibilitychange', () => { document.hidden ? pause() : reprise(); });
 window.addEventListener('pagehide', tais);
 
@@ -453,14 +505,17 @@ async function demarre() {
     IMG = Monde.portraits();
   } catch (err) {
     console.error(err);
-    $('chargeTxt').textContent = 'Oh ! Le safari n’a pas pu se charger. Vérifie la connexion, puis recharge la page.';
+    $('chargeTxt').textContent = 'Oh ! Le safari n’a pas pu se charger. Vérifie la connexion, puis réessaie.';
+    document.querySelector('#charge .jauge').hidden = true; $('reessaie').hidden = false; $('chargeRetour').hidden = false;
     return;
   }
   if (Q.has('q')) { Monde.qualite(+Q.get('q')); M.figeQualite = true; }
+  if (Q.has('vite')) M.vite = true;                    // pour les essais : la jeep fait le trajet en une seconde
   Monde.marche(!document.hidden);
-  window.__safari = { M, etat, Monde, A, IMG: () => IMG, etapeIci, ou: id => Monde.ecran(id), infos: () => M.rendu.info.render };
+  window.__safari = { M, etat, Monde, A, IMG: () => IMG, etapeIci, ou: id => Monde.ecran(id), masque: id => Monde.masque(id), infos: () => M.rendu.info.render, son: Son };
   const age = +Q.get('age');
-  if (age === 4 || age === 7) { etat.age = age; document.body.dataset.age = age; if (Q.has('m')) mission(Math.max(0, Math.min(MISSIONS[age].length - 1, +Q.get('m') - 1))); else plan(); }
+  if (age === 4 || age === 7) { etat.age = age; document.body.dataset.age = age; if (Q.has('m')) mission(Math.max(0, Math.min(MISSIONS[age].length - 1, (+Q.get('m') || 1) - 1))); else plan(); }
+  else if (s.age) { etat.age = s.age; document.body.dataset.age = s.age; plan(); }      // la page a été rechargée : on retrouve ses missions
   else ecran('accueil');
 }
 demarre();
