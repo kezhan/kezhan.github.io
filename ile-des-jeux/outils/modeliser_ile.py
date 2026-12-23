@@ -2,6 +2,9 @@
 
     pip install bpy
     python3 outils/modeliser_ile.py        (écrit modeles/ile.glb)
+ou bien, avec Blender installé :
+    blender --background --python outils/modeliser_ile.py
+(vérifié avec Blender / bpy 5.3 ; le résultat est le même à l'octet près d'un lancement à l'autre)
 
 Le fichier contient : le terrain, un objet « lieu_<nom> » par lieu (posé sur
 l'île, façade vers la mer), le décor fixe, et des modèles « modele_<nom> » à
@@ -57,7 +60,9 @@ def brut(x, y):
     if r < 13:                                            # la montagne
         rr = max(r, 3.2)
         k = (1 - (rr / 13) ** 2) ** 2
-        h += 13.5 * k + lisse((r - 3.2) / 2) * k * 2.2 * noise.noise((x * 0.33, y * 0.33, 5.0))
+        # des arêtes et des ravines, pour une vraie montagne et non un dôme lisse
+        relief = 2.6 * noise.noise((x * 0.33, y * 0.33, 5.0)) + 1.7 * (abs(noise.noise((x * 0.62, y * 0.62, 2.0))) - 0.35)
+        h += 13.5 * k + lisse((r - 3.2) / 2) * k * relief
     di = 6.5 - hypot(x - ILOT[0], y - ILOT[1])            # l'îlot du phare
     hi = 0.45 * di if di < 0 else 1.8 * (1 - (1 - min(di, 4) / 4) ** 2)
     return max(h, hi)
@@ -82,7 +87,7 @@ def melange(c1, c2, t):
 
 
 HERBE, HERBE2, SABLE, SABLE_M = lin('#84CB6C'), lin('#63B869'), lin('#F6E4A6'), lin('#E3CB8B')
-ROCHE, ROCHE2, NEIGE, PAVE, BALLAST = lin('#A39E9A'), lin('#85807F'), lin('#F2F6FF'), lin('#EBDCB4'), lin('#C7B595')
+ROCHE, ROCHE2, NEIGE, PAVE, BALLAST = lin('#9C948F'), lin('#746E74'), lin('#F4F7FF'), lin('#EBDCB4'), lin('#C7B595')
 
 
 def teinte(x, y, h):
@@ -96,8 +101,8 @@ def teinte(x, y, h):
         c = melange(SABLE_M, c, lisse((h + 0.2) / 0.45))
     if r < 13:                                            # roche puis neige
         n = noise.noise((x * 0.5, y * 0.5, 3.0))
-        c = melange(c, melange(ROCHE, ROCHE2, 0.5 + n), lisse((h - 5.0 + n) / 2.5))
-        c = melange(c, NEIGE, lisse((h - 11.6 + 1.8 * n) / 1.0))
+        c = melange(c, melange(ROCHE, ROCHE2, 0.5 + 1.2 * n), lisse((h - 5.0 + n) / 2.5))
+        c = melange(c, NEIGE, lisse((h - 11.9 + 2.4 * n) / 0.5))     # la neige : une limite nette, en dents de scie
     for nom, (cx, cy), rad in CENTRES:
         if rad and nom not in ('observatoire', 'foret', 'dinos'):
             c = melange(c, PAVE, 0.85 * (1 - lisse((hypot(x - cx, y - cy) - rad + 1.2) / 1.4)))
@@ -201,9 +206,10 @@ def decor(plan):
     for k in range(120):                                  # la voie ferrée
         a = k * 2 * pi / 120
         f.boite(BOIS_F, RAIL * cos(a), RAIL * sin(a), RAIL_Z, 1.5, 0.3, 0.08, rz=a)
-        for dr in (-0.42, 0.42):
-            r = RAIL + dr
-            f.boite('#6B6F7A', r * cos(a), r * sin(a), RAIL_Z + 0.08, 0.1, r * 2 * pi / 120 * 1.04, 0.1, rz=a)
+        if k % 2 == 0:                                    # un tronçon de rail pour deux traverses : la courbe reste ronde
+            for dr in (-0.42, 0.42):
+                r = RAIL + dr
+                f.boite('#6B6F7A', r * cos(a), r * sin(a), RAIL_Z + 0.08, 0.1, r * 2 * pi / 60 * 1.02, 0.1, rz=a)
     lampes = []
     for nom, a, r, rad, _ in LIEUX:                       # un réverbère par lieu
         if nom in ('pont', 'observatoire', 'cubes'):
@@ -262,8 +268,8 @@ def modeles():
     """Les modèles que la page copie : chacun à l'origine, l'avant vers +x."""
     f = Forme()                                           # sapin
     f.cyl(BOIS_F, 0, 0, 0, 0.16, 0.7, n=5)
-    for k in range(3):
-        f.cyl('#2F8F5B' if k % 2 else '#3BA36A', 0, 0, 0.5 + k * 0.75, 0.95 - k * 0.24, 1.15, n=6, r2=0.08)
+    for k in range(3):                                    # trois étages pointus (r2 = 0 : deux fois moins de triangles)
+        f.cyl('#2F8F5B' if k % 2 else '#3BA36A', 0, 0, 0.5 + k * 0.75, 0.95 - k * 0.24, 1.15 + 0.12 * (k == 2), n=6, r2=0.0, rz=k * 0.5)
     f.objet('modele_pin')
     f = Forme()                                           # feuillu
     f.cyl(BOIS_F, 0, 0, 0, 0.2, 1.3, n=5, r2=0.14)
@@ -274,10 +280,14 @@ def modeles():
     tronc = [(0, 0, 0), (0.25, 0, 1.0), (0.4, 0, 2.0), (0.45, 0, 2.9)]
     for i in range(3):
         f.tube('#B98B5E', tronc[i], tronc[i + 1], 0.2 - i * 0.03, 0.17 - i * 0.03, n=5)
-    for k in range(6):
-        a = k * pi / 3
-        f.boite('#4FB05A', 0.45 + 0.75 * cos(a), 0.75 * sin(a), 2.72, 1.7, 0.5, 0.07, rz=a, ry=0.5)
+    for k in range(7):                                    # sept palmes arquées, effilées, qui retombent
+        a = k * 2 * pi / 7 + 0.2
+        l, chute = (1.95, 0.55) if k % 2 else (1.65, 0.2)
+        ca, sa = cos(a), sin(a)
+        pts = [(0.45 + ca * d, sa * d, 2.86 + dz) for d, dz in ((0.05, 0.0), (l * 0.5, 0.34), (l, -chute))]
+        f.ruban('#4FB05A' if k % 2 else '#3E9E55', pts, (0.3, 0.62, 0.08), ep=0.07)
     f.sphere('#8A5A3A', 0.45, 0, 2.8, 0.2, sub=0)
+    f.sphere('#6E4429', 0.62, 0.14, 2.62, 0.14, sub=0)    # une noix de coco
     f.objet('modele_palmier')
     f = Forme()                                           # nuage
     for x, y, z, r in ((0, 0, 0, 1.6), (1.7, 0.2, -0.2, 1.2), (-1.6, -0.1, -0.25, 1.1), (0.6, 0.3, 0.8, 1.0), (2.9, 0, -0.45, 0.75)):
@@ -398,6 +408,47 @@ def construire():
     return plan
 
 
+def alleger(chemin):
+    """Réécrit le GLB avec des couleurs sur 8 bits par composante au lieu de 16 (l'œil n'y voit rien,
+    l'alpha 0 des vitres est gardé tel quel) : une centaine de kilo-octets de moins à télécharger."""
+    import json
+    import struct
+    brut_ = open(chemin, 'rb').read()
+    lj = struct.unpack_from('<I', brut_, 12)[0]
+    j = json.loads(brut_[20:20 + lj])
+    bin_ = brut_[20 + lj + 8:]
+    couleurs = {p['attributes']['COLOR_0'] for m in j['meshes'] for p in m['primitives'] if 'COLOR_0' in p['attributes']}
+    taille = {5121: 1, 5123: 2, 5125: 4, 5126: 4}
+    nombre = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
+    vues, sortie = [], bytearray()
+    for i, a in enumerate(j['accessors']):
+        v = j['bufferViews'][a['bufferView']]
+        assert 'byteStride' not in v and not a.get('byteOffset'), 'tampon entrelacé : cas non prévu'
+        n = a['count'] * nombre[a['type']]
+        d = bin_[v.get('byteOffset', 0):v.get('byteOffset', 0) + n * taille[a['componentType']]]
+        if i in couleurs and a['componentType'] == 5123 and a.get('normalized'):
+            d = bytes((x * 255 + 32767) // 65535 for x in struct.unpack('<%dH' % n, d))
+            a['componentType'] = 5121
+        while len(sortie) % 4:
+            sortie.append(0)
+        vue = {'buffer': 0, 'byteOffset': len(sortie), 'byteLength': len(d)}
+        if 'target' in v:
+            vue['target'] = v['target']
+        vues.append(vue)
+        a['bufferView'] = i
+        sortie += d
+    while len(sortie) % 4:
+        sortie.append(0)
+    j['bufferViews'] = vues
+    j['buffers'] = [{'byteLength': len(sortie)}]
+    texte = json.dumps(j, separators=(',', ':'), ensure_ascii=False).encode('utf8')
+    texte += b' ' * (-len(texte) % 4)
+    total = 12 + 8 + len(texte) + 8 + len(sortie)
+    with open(chemin, 'wb') as f:
+        f.write(struct.pack('<4sII', b'glTF', 2, total) + struct.pack('<I4s', len(texte), b'JSON') + texte
+                + struct.pack('<I4s', len(sortie), b'BIN\0') + bytes(sortie))
+
+
 if __name__ == '__main__':
     plan = construire()
     sortie = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'modeles', 'ile.glb')
@@ -407,6 +458,8 @@ if __name__ == '__main__':
                               export_active_vertex_color_when_no_material=True,
                               export_extras=True, export_animations=False, export_skins=False,
                               export_morph=False, export_cameras=False, export_lights=False)
+    print('octets avant allègement', os.path.getsize(sortie))
+    alleger(os.path.abspath(sortie))
     tris = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH')
     print('objets', len(bpy.data.objects), 'faces', tris, 'arbres', {k: len(v) // 5 for k, v in plan.items() if k in ('pins', 'feuillus', 'palmiers')})
     print('octets', os.path.getsize(sortie))

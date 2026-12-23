@@ -5,7 +5,11 @@
  *   - chaque jeu est un lieu : on le touche, la caméra y vole, une étiquette montre
  *     le nom et l'aperçu du jeu ; un second toucher (ou « Jouer ») ouvre le jeu ;
  *   - l'île vit : le jour passe, les fenêtres s'allument la nuit, le train tourne,
- *     les bateaux naviguent, les cheminées fument, les moutons sautent.
+ *     les bateaux naviguent, les cheminées fument, les moutons sautent ;
+ *   - une voix dit le nom du jeu touché (bouton pour la couper, choix gardé dans localStorage « ile-des-jeux:muet »).
+ *
+ * Ce qui ne se voit pas : la qualité baisse seule sur un appareil lent, le dessin ralentit quand personne
+ * ne touche l'île et s'arrête quand elle n'est plus à l'écran. Essais : outils/essai.js et outils/verifier.js.
  *
  * Les jeux viennent de jeux.js, les modèles de modeles/ile.glb (faits dans Blender,
  * voir outils/). La liste ordinaire (liste.js) reste la voie du clavier et des
@@ -46,7 +50,24 @@ function demarrer(gltf) {
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
   toile.appendChild(canvas);
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); arreter(); sans3d(); });
+  /* Le navigateur peut reprendre la carte graphique (onglet en veille, mémoire) : on attend son retour,
+   * et si rien ne revient en quelques secondes, la liste ordinaire devient la page. */
+  let contexte = true, attenteContexte = 0;
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    contexte = false;
+    arreter();
+    clearTimeout(attenteContexte);
+    attenteContexte = setTimeout(sans3d, 4000);
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    clearTimeout(attenteContexte);
+    contexte = true;
+    document.documentElement.classList.remove('sans-3d');
+    renderer.shadowMap.needsUpdate = true;
+    tailler();
+    reprendre();
+  });
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
 
@@ -143,7 +164,7 @@ function demarrer(gltf) {
         vec3 n = normalize(vec3((h1 - 0.5) * 0.5, 1.0, (h2 - 0.5) * 0.5));
         vec3 v = normalize(cameraPosition - vMonde);
         float reflet = pow(max(dot(reflect(-v, n), uAstre), 0.0), 70.0);
-        col += uAstreC * reflet * 0.9;
+        col += min(uAstreC, vec3(1.0)) * reflet * 0.3 * smoothstep(0.45, 0.85, uAstre.y);   /* soleil bas : pas de grands triangles roses */
         float vague = sin(large * 1.5 - uTemps * 1.3 + houle * 2.0);         /* écume */
         float ecume = smoothstep(0.82, 0.97, vague) * (1.0 - smoothstep(0.5, 6.5, large)) * 0.75;
         ecume = max(ecume, 1.0 - smoothstep(0.0, 0.55, large + 0.25 * sin(uTemps * 1.1 + a * 24.0)));
@@ -176,6 +197,9 @@ function demarrer(gltf) {
   const DUREE_JOUR = 240;                       /* secondes pour un tour complet */
   let heure = 0.16, heureVisee = null;
   const astre = V3(0, 1, 0), tmpC = new THREE.Color();
+  /* La course du soleil est tournée d'un quart de tour : à l'arrivée il éclaire l'île de côté, et non dans le dos
+   * de la caméra. Les ombres se voient, les volumes se lisent. */
+  const AXE_SOLEIL = V3(0, 1, 0), TOUR_SOLEIL = -1.3;
 
   function reglerHeure(h) {
     let i = 0;
@@ -191,6 +215,7 @@ function demarrer(gltf) {
       const u = ((h + 0.025) % 1) / 0.655, e = 0.2 + 0.85 * Math.sin(Math.PI * u);
       astre.set(Math.cos(Math.PI * u) * Math.cos(e), Math.sin(e), Math.cos(e) * (0.25 + 0.75 * Math.sin(Math.PI * u))).normalize();
     }
+    astre.applyAxisAngle(AXE_SOLEIL, TOUR_SOLEIL);
     soleil.position.copy(astre).multiplyScalar(240);
     coul('sol', soleil.color);
     soleil.intensity = mix('is');
@@ -345,7 +370,7 @@ function demarrer(gltf) {
   scene.add(nuages);
   const nuagesEtat = [];
   for (let i = 0; i < N_NUAGES; i++) {
-    nuagesEtat.push({x: -260 + (i * 520) / N_NUAGES + Math.sin(i * 7) * 20, y: 36 + (i * 37 % 22), z: -150 + (i * 97 % 300), s: 3 + (i * 13 % 5) * 0.9, v: 1.6 + (i % 3) * 0.6});
+    nuagesEtat.push({x: -260 + (i * 520) / N_NUAGES + Math.sin(i * 7) * 20, y: 36 + (i * 37 % 22), z: -150 + (i * 97 % 300), s: 3 + (i * 13 % 5) * 0.9, v: 1.6 + (i % 3) * 0.6, k: 1});
   }
 
   /* moutons, canards, mouettes, baleine */
@@ -419,7 +444,7 @@ function demarrer(gltf) {
   anneau.visible = false;
   scene.add(anneau);
 
-  const mat4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), ech = V3(), pos = V3(), AXE_Y = V3(0, 1, 0);
+  const mat4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), ech = V3(), pos = V3(), tmpA = V3(), tmpB = V3(), AXE_Y = V3(0, 1, 0);
 
   function vivre(dt, t) {
     const maintenant = new Date();
@@ -497,10 +522,20 @@ function demarrer(gltf) {
       b.o.rotation.set(Math.sin(t * 0.9 + i) * 0.07, -b.a - (b.v > 0 ? Math.PI / 2 : -Math.PI / 2), Math.sin(t * 1.1 + i * 3) * 0.05);
     });
 
+    /* un nuage qui passerait entre la caméra et ce qu'on regarde rétrécit jusqu'à disparaître */
+    const versCible = tmpA.copy(etat.cible).sub(camera.position), portee = Math.max(1, versCible.lengthSq());
+    const gene = etat.lieu || etat.quartier ? etat.dist * 0.3 : 0;
     nuagesEtat.forEach((n, i) => {
       n.x += n.v * dt;
       if (n.x > 280) n.x = -280;
-      mat4.compose(pos.set(n.x, n.y, n.z), quat.identity(), ech.set(n.s, n.s * 0.8, n.s));
+      pos.set(n.x, n.y, n.z);
+      const le = Math.min(1, Math.max(0, tmpB.copy(pos).sub(camera.position).dot(versCible) / portee));
+      const ecartVue = tmpB.copy(camera.position).addScaledVector(versCible, le).distanceTo(pos);
+      const libre = n.s * 5 + gene * le;
+      const veut = lisse((ecartVue - libre) / (n.s * 3));
+      n.k += (veut - n.k) * Math.min(1, dt * 3);
+      const s = n.s * n.k;
+      mat4.compose(pos, quat.identity(), ech.set(s, s * 0.8, s));
       nuages.setMatrixAt(i, mat4);
     });
     nuages.instanceMatrix.needsUpdate = true;
@@ -577,7 +612,7 @@ function demarrer(gltf) {
   function vueLieu(l) {
     const tv = Math.tan(camera.fov * Math.PI / 360), aspect = large / haut;
     const d = decalage();
-    const place = Math.min(1, aspect * (1 - 2 * d.ox / large)) * (1 - 2 * d.oy / haut);
+    const place = Math.min(1, aspect * (1 - 2 * d.ox / large), 1 - 2 * d.oy / haut);    /* la part libre de l'écran, en largeur et en hauteur */
     const dist = Math.min(vueIle().dist * 0.8, Math.max(24, (l.rayon * 1.9 + 3.5) / (tv * Math.max(0.35, place))));
     return {az: l.az, pol: 1.04, dist, cible: V3(l.centre.x, l.bas + (l.haut - l.bas) * 0.42, l.centre.z), ox: d.ox, oy: d.oy};
   }
@@ -598,6 +633,7 @@ function demarrer(gltf) {
     if (da < -Math.PI) da += TAU;
     vue.az = de.az + da;
     inertie = 0;
+    repos = Math.min(repos, VEILLE - 6);          /* un vol (bouton, clavier) réveille l'île */
     if (calme || duree === 0) { Object.assign(etat, vue, {cible: vue.cible.clone()}); vol = null; return; }
     vol = {t: 0, duree: duree || 1.5, de, a: vue};
   }
@@ -655,6 +691,53 @@ function demarrer(gltf) {
     try { if (nom) sessionStorage.setItem(SOUVENIR, nom); else sessionStorage.removeItem(SOUVENIR); } catch (e) { /* tant pis */ }
   }
 
+  /* ----- la voix : l'île dit le nom du jeu à qui ne sait pas encore lire --- */
+
+  const MUET = 'ile-des-jeux:muet';
+  const boutonSon = $('bouton-son');
+  let synthese = null, voix = null, muet = false, aideDite = false;
+  try { if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') synthese = window.speechSynthesis; } catch (e) { /* pas de voix */ }
+  try { muet = localStorage.getItem(MUET) === '1'; } catch (e) { /* tant pis : la voix reste allumée */ }
+  function chercherVoix() {
+    try {
+      const v = synthese.getVoices();
+      voix = v.find((x) => /^fr[-_]FR/i.test(x.lang)) || v.find((x) => /^fr/i.test(x.lang)) || null;
+    } catch (e) { voix = null; }
+  }
+  function taire() { try { if (synthese) synthese.cancel(); } catch (e) { /* rien */ } }
+  function dire(texte) {
+    if (muet || !synthese || !texte) return;
+    try {
+      synthese.cancel();
+      const u = new SpeechSynthesisUtterance(texte);
+      u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.1;
+      if (voix) u.voice = voix;
+      synthese.speak(u);
+    } catch (e) { /* rien */ }
+  }
+  function majSon() {
+    boutonSon.classList.toggle('coupe', muet);
+    boutonSon.setAttribute('aria-pressed', muet ? 'false' : 'true');
+    boutonSon.title = muet ? 'La voix est coupée' : 'La voix dit le nom des jeux';
+  }
+  if (synthese) {
+    chercherVoix();
+    try { if (synthese.addEventListener) synthese.addEventListener('voiceschanged', chercherVoix); } catch (e) { /* rien */ }
+    boutonSon.hidden = false;
+    majSon();
+    boutonSon.addEventListener('click', () => {
+      muet = !muet;
+      try { localStorage.setItem(MUET, muet ? '1' : '0'); } catch (e) { /* tant pis */ }
+      majSon();
+      if (muet) taire(); else dire(etat.lieu ? phrase(etat.lieu) : 'Coucou ! Je te dis le nom des jeux.');
+    });
+    window.addEventListener('pagehide', taire);
+  }
+  function phrase(l) {
+    return l.ouvert ? l.jeu.titre + '. ' + l.jeu.texte : l.titre + '. ' + CHANTIER;
+  }
+  const CHANTIER = 'En chantier : un nouveau jeu arrive bientôt ici !';
+
   function montrerEtiquette(l) {
     etiquette.hidden = false;
     etiquette.classList.toggle('chantier', !l.ouvert);
@@ -667,7 +750,7 @@ function demarrer(gltf) {
     if (l.ouvert) vignette.appendChild(D.image(l.jeu));
     etiquette.querySelector('.ou').textContent = l.ouvert ? l.titre : l.quartier.nom;
     etiquette.querySelector('h2').textContent = l.ouvert ? l.jeu.titre : l.titre;
-    etiquette.querySelector('.quoi').textContent = l.ouvert ? l.jeu.texte : 'En chantier : un nouveau jeu arrive bientôt ici !';
+    etiquette.querySelector('.quoi').textContent = l.ouvert ? l.jeu.texte : CHANTIER;
     const jouer = etiquette.querySelector('.jouer');
     jouer.hidden = !l.ouvert;
     if (l.ouvert) { jouer.href = l.url; jouer.setAttribute('aria-label', 'Jouer à ' + l.jeu.titre); }
@@ -682,7 +765,10 @@ function demarrer(gltf) {
     });
   }
 
-  function choisir(l, sansVol) {
+  let choisiA = -1e9;                             /* quand le lieu a été choisi */
+  function choisir(l, sansVol, sansVoix) {
+    if (etat.lieu !== l) choisiA = performance.now();
+    if (!sansVoix) dire(phrase(l));
     etat.lieu = l;
     etat.quartier = null;
     l.saut = 1;
@@ -706,6 +792,7 @@ function demarrer(gltf) {
     aide.classList.add('parti');
     memoire(null);
     q.lieux.forEach((l, i) => { l.saut = 1 + i * 0.12; });
+    dire(q.nom);
     voler(vueQuartier(q), 1.5);
   }
   function retour() {
@@ -716,16 +803,26 @@ function demarrer(gltf) {
     majBoutons();
     memoire(null);
     repos = 0;
+    taire();
     voler(vueIle(), 1.4);
   }
+  let parti = false;
   function ouvrir(l) {
+    if (parti) return;                            /* une seule fois, même si l'enfant tapote */
+    parti = true;
+    setTimeout(() => { parti = false; }, 4000);   /* (la page revient telle quelle par le bouton « retour ») */
     memoire(l.nom);
+    taire();
     location.href = l.url;
   }
   function toucher(x, y) {
     const l = viser(x, y);
-    if (l) { if (etat.lieu === l && l.ouvert) ouvrir(l); else choisir(l); }
-    else if (etat.lieu) retour();
+    if (l) {
+      /* le second toucher ouvre le jeu ; deux touchers coup sur coup (doigt qui rebondit) n'en font qu'un */
+      if (etat.lieu !== l) choisir(l);
+      else if (l.ouvert && performance.now() - choisiA > 600) ouvrir(l);
+      else if (!l.ouvert) { l.saut = 1; dire(phrase(l)); }
+    } else if (etat.lieu) retour();
   }
 
   D.quartiers.forEach((q) => {
@@ -745,7 +842,11 @@ function demarrer(gltf) {
   /* ----- doigts, souris, clavier ---------------------------------------- */
 
   const doigts = new Map();
-  let ecart = 0, glisse = false, dernierSurvol = 0;
+  let ecart = 0, angle2 = 0, glisse = false, dernierSurvol = 0;
+  const deuxDoigts = () => {
+    const d = [...doigts.values()];
+    return {ecart: Math.hypot(d[0].x - d[1].x, d[0].y - d[1].y), angle: Math.atan2(d[1].y - d[0].y, d[1].x - d[0].x)};
+  };
   const local = (e) => { const r = canvas.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
 
   canvas.addEventListener('pointerdown', (e) => {
@@ -754,7 +855,8 @@ function demarrer(gltf) {
     const p = local(e);
     doigts.set(e.pointerId, {x: p.x, y: p.y, x0: p.x, y0: p.y});
     if (doigts.size === 1) glisse = false;
-    if (doigts.size === 2) { const d = [...doigts.values()]; ecart = Math.hypot(d[0].x - d[1].x, d[0].y - d[1].y); glisse = true; }
+    if (doigts.size >= 2) glisse = true;          /* plusieurs doigts : ce n'est plus un toucher */
+    if (doigts.size === 2) { const d = deuxDoigts(); ecart = d.ecart; angle2 = d.angle; }
     inertie = 0;
     repos = 0;
     canvas.classList.add('prise');
@@ -777,9 +879,13 @@ function demarrer(gltf) {
         aide.classList.add('parti');
       }
     } else if (doigts.size === 2) {
-      const dd = [...doigts.values()], e2 = Math.hypot(dd[0].x - dd[1].x, dd[0].y - dd[1].y);
-      if (ecart > 0) zoomer(ecart / e2);
-      ecart = e2;
+      const dd = deuxDoigts();
+      if (ecart > 0 && dd.ecart > 0) zoomer(ecart / dd.ecart);
+      let da = dd.angle - angle2;
+      if (da > Math.PI) da -= TAU; else if (da < -Math.PI) da += TAU;
+      if (dd.ecart > 40) etat.az += da;           /* doigts trop serrés : l'angle ne veut plus rien dire */
+      ecart = dd.ecart; angle2 = dd.angle;
+      aide.classList.add('parti');
     }
     repos = 0;
   });
@@ -790,6 +896,8 @@ function demarrer(gltf) {
     if (doigts.size === 0) canvas.classList.remove('prise');
     if (e.type === 'pointerup' && !glisse && doigts.size === 0) toucher(d.x, d.y);
     if (doigts.size === 0 && !glisse) inertie = 0;
+    if (doigts.size === 1) inertie = 0;           /* un doigt reste après un pincement : pas d'élan */
+    if (doigts.size === 0 && glisse && !aideDite && !etat.lieu) { aideDite = true; dire('Touche un lieu pour voir son jeu !'); }
     repos = 0;
   }
   canvas.addEventListener('pointerup', lacher);
@@ -800,7 +908,9 @@ function demarrer(gltf) {
 
   function zoomer(facteur) {
     vol = null;
-    etat.dist = Math.min(vueIle().dist * 1.25, Math.max(20, etat.dist * facteur));
+    /* de près, on regarde un lieu ; sans lieu choisi, on s'arrête au-dessus des arbres (sinon l'écran n'est plus que sapins) */
+    const pres = etat.lieu ? 20 : etat.quartier ? 32 : 46;
+    etat.dist = Math.min(vueIle().dist * 1.25, Math.max(Math.min(pres, etat.dist), etat.dist * facteur));
   }
   function survoler(x, y) {
     const l = doigts.size ? null : viser(x, y);
@@ -834,7 +944,9 @@ function demarrer(gltf) {
 
   /* ----- qualité, taille, boucle ---------------------------------------- */
 
-  const NIVEAUX = [{pr: 0.75, ombres: 0}, {pr: 1, ombres: 0}, {pr: 1.5, ombres: 1024, pas: 2}, {pr: 2, ombres: 2048, pas: 1}];
+  /* Quatre niveaux, du plus léger au plus beau. « pas » : les ombres sont redessinées une image sur « pas »
+   * (le soleil est lent, et l'ombre du train peut avoir une image de retard sans que l'œil le voie). */
+  const NIVEAUX = [{pr: 0.75, ombres: 0}, {pr: 1, ombres: 0}, {pr: 1.5, ombres: 1024, pas: 3}, {pr: 2, ombres: 2048, pas: 2}];
   const tactile = matchMedia('(pointer: coarse)').matches;
   let adapte = true;
   let niveau = tactile || (navigator.hardwareConcurrency || 8) <= 4 ? 2 : 3;
@@ -860,16 +972,46 @@ function demarrer(gltf) {
     if (etat.lieu) voler(vueLieu(etat.lieu), 0);
     else if (etat.quartier) voler(vueQuartier(etat.quartier), 0);
     else if (!vol) Object.assign(etat, vueIle());
-    if (boucleId) { placerCamera(0); renderer.render(scene, camera); }   /* pas d'image vide après un changement de taille */
+    if (boucleId && contexte) { placerCamera(0); renderer.render(scene, camera); }   /* pas d'image vide après un changement de taille */
   }
   if (window.ResizeObserver) new ResizeObserver(tailler).observe(toile); else window.addEventListener('resize', tailler);
 
-  const mesure = {images: 0, depuis: 0, ips: 0, lent: 0, total: 0};
+  const mesure = {images: 0, depuis: 0, ips: 0, lent: 0, total: 0, cales: 0, cpu: 0, cpuMs: 0};
   let boucleId = 0, dernier = 0, temps = 0, image = 0, visible = true;
+  let plafond30 = false, essai = null, veille = false;
+  const VEILLE = 20;                              /* secondes sans geste avant de dessiner moins souvent */
+
+  /* Une fois par seconde : l'appareil suit-il ? Trop lent deux secondes de suite, on descend d'un niveau.
+   * Un écran calé à 30 images/s (mode économie d'énergie d'un téléphone) n'est pas un appareil lent :
+   * on essaie un niveau plus bas, et si rien n'y gagne on remonte et on n'y touche plus. */
+  function jugerVitesse(ips, cale) {
+    if (!adapte || mesure.total <= 40) return;
+    if (essai) {
+      if (--essai.attente > 0) return;
+      if (cale && ips < essai.ips * 1.2) { niveau = essai.niveau; plafond30 = true; reglerQualite(); }
+      essai = null;
+      mesure.lent = 0;
+      return;
+    }
+    mesure.lent = (plafond30 ? ips < 26 : ips < 34) ? mesure.lent + 1 : 0;
+    if (mesure.lent >= 2 && niveau > 0) {
+      if (cale && !plafond30) essai = {niveau, ips, attente: 2};
+      niveau--;
+      mesure.lent = 0;
+      reglerQualite();
+    }
+  }
 
   function dessiner(t) {
     boucleId = requestAnimationFrame(dessiner);
-    const dt = Math.min(0.06, Math.max(0, (t - dernier) / 1000));
+    /* personne ne touche l'île depuis un moment : une image sur deux suffit (la batterie dit merci) */
+    const enVeille = repos > VEILLE && !vol && heureVisee == null;
+    if (enVeille !== veille) { veille = enVeille; mesure.depuis = t; mesure.images = 0; mesure.cales = 0; mesure.lent = 0; }
+    if (veille && t - dernier < 30) return;
+    const debut = performance.now();
+    const ecartMs = t - dernier;
+    if (ecartMs >= 30 && ecartMs <= 37.5) mesure.cales++;
+    const dt = Math.min(0.06, Math.max(0, ecartMs / 1000));
     dernier = t;
     temps += dt;
     image++;
@@ -884,18 +1026,18 @@ function demarrer(gltf) {
     placerCamera(dt);
     mesure.images++;
     mesure.total++;
-    if (t - mesure.depuis >= 1000) {              /* trop lent deux secondes de suite : on allège */
+    if (t - mesure.depuis >= 1000) {
       mesure.ips = mesure.images * 1000 / (t - mesure.depuis);
-      mesure.images = 0;
+      const cale = mesure.cales >= mesure.images * 0.75 && mesure.ips > 27 && mesure.ips < 33;
+      mesure.cpuMs = mesure.cpu / Math.max(1, mesure.images);
+      mesure.images = 0; mesure.cales = 0; mesure.cpu = 0;
       mesure.depuis = t;
-      if (mesure.total > 40) {
-        mesure.lent = mesure.ips < 34 ? mesure.lent + 1 : 0;
-        if (adapte && mesure.lent >= 2 && niveau > 0) { niveau--; mesure.lent = 0; reglerQualite(); }
-      }
+      if (!veille) jugerVitesse(mesure.ips, cale);
     }
     const n = NIVEAUX[niveau];
     if (n.ombres && image % n.pas === 0) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
+    mesure.cpu += performance.now() - debut;
 
     if (image === 2) {
       $('chargement').classList.add('parti');
@@ -904,8 +1046,11 @@ function demarrer(gltf) {
   }
   function arreter() { if (boucleId) cancelAnimationFrame(boucleId); boucleId = 0; }
   function reprendre() {
-    const doit = !document.hidden && visible;
-    if (doit && !boucleId) { dernier = performance.now(); mesure.depuis = dernier; mesure.images = 0; boucleId = requestAnimationFrame(dessiner); }
+    const doit = !document.hidden && visible && contexte;
+    if (doit && !boucleId) {
+      dernier = performance.now(); mesure.depuis = dernier; mesure.images = 0; mesure.cales = 0; mesure.lent = 0; essai = null;
+      boucleId = requestAnimationFrame(dessiner);
+    }
     else if (!doit) arreter();
   }
   document.addEventListener('visibilitychange', reprendre);
@@ -919,6 +1064,7 @@ function demarrer(gltf) {
   /* ----- c'est parti ----------------------------------------------------- */
 
   tailler();
+  if (large < haut) etat.az = 1.3;                /* écran debout : l'île se présente dans sa longueur, le phare devant */
   Object.assign(etat, vueIle());
   barreQ.hidden = false;
   aide.hidden = false;
@@ -926,21 +1072,27 @@ function demarrer(gltf) {
   let souvenir = null;
   try { souvenir = sessionStorage.getItem(SOUVENIR); } catch (e) { /* tant pis */ }
   const revenu = souvenir && lieux.find((l) => l.nom === souvenir);
-  if (revenu) { choisir(revenu, true); revenu.saut = 0; }
+  if (revenu) { choisir(revenu, true, true); revenu.saut = 0; }
   reglerHeure(heure);
   reprendre();
 
   /* pour les essais : l'état de l'île, sans rien d'autre */
   window.ileDesJeux = {
     etat: () => ({ips: Math.round(mesure.ips), niveau, images: mesure.total, heure, lieu: etat.lieu && etat.lieu.nom,
-      quartier: etat.quartier && etat.quartier.id, enVol: !!vol, enMarche: !!boucleId,
+      quartier: etat.quartier && etat.quartier.id, enVol: !!vol, enMarche: !!boucleId, veille, plafond30, muet,
+      az: etat.az, dist: etat.dist, pol: etat.pol, camY: camera.position.y, cpuMs: Math.round(mesure.cpuMs * 100) / 100,
+      pixels: renderer.getPixelRatio(), ombres: renderer.shadowMap.enabled ? soleil.shadow.mapSize.x : 0,
       appels: renderer.info.render.calls, triangles: renderer.info.render.triangles}),
     lieux: () => lieux.map((l) => {
       ecran.copy(l.centre).project(camera);
       return {nom: l.nom, ouvert: l.ouvert, x: (ecran.x * 0.5 + 0.5) * large, y: (-ecran.y * 0.5 + 0.5) * haut, cache: viserCache(l)};
     }),
     heure: (h) => { heure = h; heureVisee = null; },
-    niveau: (n, fige) => { niveau = n; adapte = !fige; reglerQualite(); }
+    niveau: (n, fige) => { niveau = n; adapte = !fige; reglerQualite(); },
+    choisir: (nom) => { const l = lieux.find((x) => x.nom === nom); if (l) choisir(l, true, true); return !!l; },
+    repos: (s) => { repos = s; },
+    juger: (ips, cale) => { const a = adapte; adapte = true; mesure.total = Math.max(mesure.total, 41); jugerVitesse(ips, cale); adapte = a; return niveau; },
+    renderer
   };
   function viserCache(l) {
     ecran.copy(l.centre).project(camera);

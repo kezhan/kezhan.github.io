@@ -25,17 +25,34 @@
       .then(function (ok) { clearTimeout(minuterie); return ok; });
   }
 
-  function image(jeu) {
+  /* Les images de la liste ne se chargent que lorsque la liste approche de l'écran : tant qu'on regarde
+   * l'île, elles ne pèsent rien (un bon mégaoctet de moins). Sans IntersectionObserver, elles se chargent tout de suite. */
+  var guet = null;
+  if (window.IntersectionObserver) {
+    guet = new IntersectionObserver(function (vues) {
+      vues.forEach(function (v) {
+        if (!v.isIntersecting) return;
+        guet.unobserve(v.target);
+        if (v.target.charger) v.target.charger();
+      });
+    }, {rootMargin: '150px 0px'});
+  }
+
+  /* plusTard : l'image attend d'approcher de l'écran (la liste) ; sinon elle se charge tout de suite (l'étiquette de l'île) */
+  function image(jeu, plusTard) {
     var img = document.createElement('img');
     var essais = [jeu.apercu, '../' + jeu.dossier + '/apercu.jpg', '../jeux/apercus/' + jeu.dossier + '.jpg']
       .filter(Boolean);
     img.alt = '';
     img.width = 640; img.height = 360;
-    img.loading = 'lazy';
+    img.decoding = 'async';
     img.onerror = function () {
       if (essais.length) img.src = essais.shift(); else img.classList.add('sans-image');
     };
-    img.src = essais.shift();
+    if (plusTard && guet) {
+      img.charger = function () { img.charger = null; img.src = essais.shift(); };
+      guet.observe(img);
+    } else img.src = essais.shift();
     return img;
   }
   D.image = image;
@@ -68,7 +85,7 @@
         var a = document.createElement('a');
         a.className = 'jeu';
         a.href = '../' + j.dossier + '/';
-        a.appendChild(image(j));
+        a.appendChild(image(j, true));
         a.appendChild(texte('b', j.titre));
         a.appendChild(texte('span', j.texte));
         li.appendChild(a);

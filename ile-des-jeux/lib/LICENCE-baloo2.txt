@@ -1,0 +1,8 @@
+Baloo 2 (fichier baloo2-latin.woff2 : police variable, graisses 400 à 800, sous-ensemble latin)
+Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+
+Cette police est distribuée sous la licence SIL Open Font License, version 1.1.
+Le texte de la licence et sa FAQ : https://openfontlicense.org
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://openfontlicense.org
