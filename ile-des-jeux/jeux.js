@@ -55,6 +55,8 @@ window.ILE_DES_JEUX = {
      texte: "Premiers mots d'anglais en montgolfière : écouter, toucher, puis lire, écrire et faire de petites phrases."},
     {dossier: 'jeu-engrenages', titre: "L'atelier des engrenages", quartier: 'nombres', lieu: 'engrenages',
      texte: "Réparer de drôles de machines : roues dentées, sens et vitesse, puis leviers, poulies et plan incliné."},
+    {dossier: 'jeu-potager', titre: "Le potager des saisons", quartier: 'sciences', lieu: 'potager',
+     texte: "Semer, arroser et récolter, puis faire de vraies expériences : germination, besoins des plantes, pollinisation."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
