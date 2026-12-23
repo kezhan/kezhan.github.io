@@ -93,7 +93,8 @@ h1 span { display: block; } .h1-or { color: var(--or); }
 .pastille { width: 46px; height: 46px; flex: none; transition: transform .12s, box-shadow .12s; border-radius: 50%; border: 3px solid var(--encre); background: var(--papier); font-weight: 800; font-size: 18px; display: grid; place-items: center; padding: 0; box-shadow: 0 3px 0 var(--encre); }
 .pastille svg { width: 22px; height: 22px; } .pastille.faite { background: var(--turq); } .pastille.prochaine { background: var(--or); }
 .pastille:disabled { opacity: .35; box-shadow: none; cursor: default; }
-.bulle-machine { position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); width: min(92vw, 34em); z-index: 6; }
+/* centrée par ses marges : son apparition (une translation) ne la décale plus vers la droite */
+.bulle-machine { position: fixed; left: 0; right: 0; margin: 0 auto; bottom: 4vh; width: min(92vw, 34em); z-index: 6; }
 
 /* ---------- La mission ---------- */
 #jeu { display: flex; flex-direction: column; gap: clamp(6px, 1vh, 12px); padding: 0 var(--marge) var(--marge); }

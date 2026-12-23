@@ -102,7 +102,7 @@
     // Le fond (un dégradé fixe) est laissé à la feuille de style : rien à repeindre à chaque image.
     const c = $('#vortex'), x = c.getContext('2d'); let L = 0, Ht = 0, t0 = 0, marche = 0, grains = [], actif = false;
     const CH = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
-    const taille = () => { L = innerWidth; Ht = innerHeight; const d = Math.min(1, 760 / Math.max(L, Ht)); c.width = Math.round(L * d); c.height = Math.round(Ht * d); x.setTransform(d, 0, 0, d, 0, 0); };
+    const taille = () => { L = innerWidth; Ht = innerHeight; const d = Math.min(1, 640 / Math.max(L, Ht)); c.width = Math.round(L * d); c.height = Math.round(Ht * d); x.setTransform(d, 0, 0, d, 0, 0); };
     function dessiner(t) {
       const cx = L / 2, cy = Ht / 2, R = Math.hypot(L, Ht) / 2;
       x.setLineDash([]); x.clearRect(0, 0, L, Ht);
@@ -173,7 +173,8 @@
     if (p && !p.disabled) { sons.clic(); const m = missions().find(z => z.id === p.dataset.mission); partir(m); return; }
     if (!b) return;
     const i = EP.findIndex(z => z.id === b.dataset.ep), ep = EP[i];
-    if (!epOuverte(i)) { sons.oups(); const t = 'Pour aller plus loin, termine d’abord\u00a0: ' + EP[i - 1].nom + '.'; bulleMachine(t); return; }
+    // époque fermée : on nomme la première époque à finir, celle que l'enfant peut jouer
+    if (!epOuverte(i)) { sons.oups(); const t = 'Pour aller plus loin, termine d’abord\u00a0: ' + (EP.find(e => !epFinie(e.id)) || EP[i - 1]).nom + '.'; bulleMachine(t); return; }
     sons.clic(); const ms = deEp(ep.id); partir(ms.find(m => !estFait(m)) || ms[0]);
   });
   function bulleMachine(t) { const b = $('#bulle-machine'); b.innerHTML = '<span class="aide-tete">' + D.mascotte() + '</span><p>' + t + '</p>'; b.hidden = false; b.classList.remove('visible'); void b.offsetWidth; b.classList.add('visible'); if (age === '4') dire(t); plusTard(() => { b.hidden = true; }, duree(t) + 1200); }
