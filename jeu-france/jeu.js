@@ -5,6 +5,7 @@
   'use strict';
   var D = window.DONNEES, M = window.MISSIONS, R = M.REPERES, G = window.Geo.creer(D, R), Des = window.Dessins;
   function $(id) { return document.getElementById(id); }
+  var typo = M.typo;                   // espaces insécables de la typographie française, pour les textes écrits ici
   var calme = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   var NS = 'http://www.w3.org/2000/svg';
 
@@ -54,11 +55,29 @@
     try { var v = window.speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null; } catch (e) { voix = null; }
   }
   function parle() { return !!(mem.son && window.speechSynthesis && window.SpeechSynthesisUtterance); }
+  // On sait quand la voix a fini (ou n'a rien dit du tout : pas de voix installée) : la suite n'attend pas pour rien.
+  var parole = { u: null, finie: true, duree: 0, suite: null };
   function dire(texte) {
     if (!parle() || !texte) return;
-    try { window.speechSynthesis.cancel(); var u = new window.SpeechSynthesisUtterance(texte.replace(/…/g, ' ')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92; window.speechSynthesis.speak(u); } catch (e) { /* muet */ }
+    try {
+      window.speechSynthesis.cancel();
+      var u = parole.u = nouvelleParole(texte), debut = maintenant();
+      parole.finie = false; parole.suite = null;
+      u.onend = u.onerror = function () { if (parole.u !== u) return; parole.finie = true; parole.duree = maintenant() - debut; var f = parole.suite; parole.suite = null; if (f) f(); };
+      window.speechSynthesis.speak(u);
+    } catch (e) { parole.u = null; parole.finie = true; parole.duree = 0; }
   }
-  function taire() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+  // Lance f quand la voix a fini de parler, et au plus tard dans « max » ms ; « muet » : le délai quand rien n'a été dit.
+  function apresParole(f, max, muet) {
+    if (!parle()) return plusTard(f, muet);
+    if (parole.finie) return plusTard(f, parole.duree < 400 ? muet : 700);
+    var t = plusTard(function () { parole.suite = null; f(); }, max);
+    parole.suite = function () { clearTimeout(t); minuteries = minuteries.filter(function (x) { return x !== t; }); plusTard(f, parole.duree < 400 ? muet : 700); };
+  }
+  function nouvelleParole(texte) {
+    var u = new window.SpeechSynthesisUtterance(texte.replace(/(\d)[\u202f\u00a0 ](\d{3})(?!\d)/g, '$1$2').replace(/[…\u202f\u00a0«»]/g, ' ')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92; return u;
+  }
+  function taire() { parole.u = null; parole.suite = null; parole.finie = true; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* rien */ } }
 
   // ---------- minuteries : tout s'annule quand on quitte une étape ----------
   var minuteries = [], images = [];
@@ -71,7 +90,8 @@
   var gel = 0;
   function maintenant() { return window.performance && performance.now ? performance.now() : Date.now(); }
   function geler(ms) { gel = Math.max(gel, maintenant() + ms); }
-  document.addEventListener('click', function (e) { if (maintenant() < gel) { e.stopPropagation(); e.preventDefault(); } }, true);
+  // (pas la barre du haut : le retour, le carnet, le son et « écouter » répondent toujours)
+  document.addEventListener('click', function (e) { if (maintenant() < gel && !(e.target.closest && e.target.closest('#barre'))) { e.stopPropagation(); e.preventDefault(); } }, true);
   // deux doigts sur l'écran : ni zoom ni pincement (la page resterait agrandie, et l'enfant coincé)
   document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
   ['gesturestart', 'gesturechange'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
@@ -82,6 +102,9 @@
   var sansCq = !(window.CSS && CSS.supports && CSS.supports('width', '1cqw') && CSS.supports('aspect-ratio', '1'));
   function recadrer() {
     if (!sansCq) return;
+    recadrerVrai(); if (typeof grossir === 'function') grossir();
+  }
+  function recadrerVrai() {
     Array.prototype.forEach.call(document.querySelectorAll('.boite'), function (b) {
       var c = b.firstElementChild; if (!c || !b.getClientRects().length) return;
       c.style.width = '0px'; c.style.height = '0px';                    // la boîte reprend sa taille propre avant d'être mesurée
@@ -89,6 +112,7 @@
       c.style.width = w + 'px'; c.style.height = (w / r) + 'px';
     });
   }
+  window.addEventListener('resize', function () { if (!sansCq && document.body.dataset.ecran === 'jeu') grossir(); });
   if (sansCq) {
     document.documentElement.className += ' sans-cq';
     window.addEventListener('resize', recadrer); window.addEventListener('orientationchange', function () { setTimeout(recadrer, 300); });
@@ -127,19 +151,26 @@
     lignes.forEach(function (l, i) { t += '<tspan x="' + x + '" y="' + (y0 + i * h) + '">' + ech(l) + '</tspan>'; });
     return '<text class="nom ' + classe + '"' + (de ? ' data-de="' + de + '"' : '') + ' text-anchor="' + (ancre || 'middle') + '">' + t + '</text>';
   }
+  // Sur un petit écran, la carte rétrécit : les points des villes, les épingles et les embouchures grossissent d'autant
+  // (--gros, de 1 à 1,7) pour rester bien visibles ; les noms s'écartent du même pas.
+  var gros = 1;
+  function grossir() { var w = $('cadre').clientWidth; if (w) { gros = Math.max(1, Math.min(1.7, 600 / w)); svg.style.setProperty('--gros', gros.toFixed(3)); } }
+  function rayonVille() { return (etat.age === '4' ? 22 : 15) * gros; }
   function nomVille(v, garde) {
-    var c = COTE_VILLE[v.id] || 'd', x = v.x, y = v.y + 9, a = 'start';
-    if (c === 'd') x += 22; else { a = 'middle'; y = c === 'b' ? v.y + 44 : v.y - 24; }
+    var c = COTE_VILLE[v.id] || 'd', x = v.x, y = v.y + 9, a = 'start', r = rayonVille();
+    if (c === 'd') x += r + 7; else { a = 'middle'; y = c === 'b' ? v.y + r + 29 : v.y - r - 9; }
     return nom(x, y, [v.nom], 'n-villes' + (garde ? ' garde' : ''), 'ville:' + v.id, a);
   }
   // les rayons sont écrits dans le dessin (et non en CSS : d'anciens Safari ignorent la propriété « r ») ; plus gros pour les 4 ans
-  function marqueVille(v) { var g = etat.age === '4'; return '<g class="ville" data-id="ville:' + v.id + '" transform="translate(' + v.x + ' ' + v.y + ')"><circle r="' + (g ? 22 : 15) + '"/><circle r="' + (g ? 7 : 5) + '" class="coeur"/></g>'; }
+  function marqueVille(v) { var g = etat.age === '4'; return '<g class="ville" data-id="ville:' + v.id + '" transform="translate(' + v.x + ' ' + v.y + ')"><g class="gros"><circle r="' + (g ? 22 : 15) + '"/><circle r="' + (g ? 7 : 5) + '" class="coeur"/></g></g>'; }
 
-  function carteFrance(c, garde) {
-    c = c || {}; garde = garde || c.garde || {};
-    var noms = c.noms || {}, h = '', n = '';
-    h += '<defs><pattern id="vagues" width="64" height="36" patternUnits="userSpaceOnUse"><path d="M4 12q7-7 14 0t14 0M36 30q7-7 14 0t14 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" stroke-linecap="round"/></pattern></defs>';
-    h += '<rect class="mer" data-id="zone:mer" width="' + D.vue[0] + '" height="' + D.vue[1] + '"/><rect class="houle" width="' + D.vue[0] + '" height="' + D.vue[1] + '" fill="url(#vagues)"/>';
+  // Le fond de la carte. « vagues » : l'identifiant du motif des vagues, différent pour la carte de l'accueil
+  // (deux motifs du même nom, et c'est celui de la carte cachée qui serait pris : plus de vagues en jeu).
+  function carteFrance(c, vagues) {
+    c = c || {}; vagues = vagues || 'vagues';
+    var garde = c.garde || {}, noms = c.noms || {}, h = '', n = '';
+    h += '<defs><pattern id="' + vagues + '" width="64" height="36" patternUnits="userSpaceOnUse"><path d="M4 12q7-7 14 0t14 0M36 30q7-7 14 0t14 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" stroke-linecap="round"/></pattern></defs>';
+    h += '<rect class="mer" data-id="zone:mer" width="' + D.vue[0] + '" height="' + D.vue[1] + '"/><rect class="houle" width="' + D.vue[0] + '" height="' + D.vue[1] + '" fill="url(#' + vagues + ')"/>';
     h += '<g class="lesPays">' + D.pays.map(function (p) { return '<path class="pay" data-id="pays:' + p.id + '" d="' + p.polys.map(chemin).join('') + '"/>'; }).join('') + '</g>';
     var tout = D.regions.map(function (r) { return r.polys.map(chemin).join(''); }).join('');
     h += '<path class="rivage" d="' + tout + '"/>';
@@ -158,23 +189,26 @@
       h += '<g class="rose" transform="translate(' + rx + ' ' + ry + ')"><g transform="translate(-78 -78) scale(1.3)">' + Des.g('rose') + '</g>' +
         '<text y="-84">N</text><text y="112">S</text><text x="98" y="12">E</text><text x="-98" y="12">O</text></g>';
     }
-    if (c.bouches) h += '<g class="lesBouches">' + Object.keys(R.bouches).map(function (k) { var b = R.bouches[k]; return '<g class="bouche" data-id="bouche:' + k + '" transform="translate(' + b.x + ' ' + b.y + ')"><circle r="24"/><path d="M-13 2q6.500-7 13 0t13 0"/></g>'; }).join('') + '</g>';
+    if (c.bouches) h += '<g class="lesBouches">' + Object.keys(R.bouches).map(function (k) { var b = R.bouches[k]; return '<g class="bouche" data-id="bouche:' + k + '" transform="translate(' + b.x + ' ' + b.y + ')"><g class="gros"><circle r="24"/><path d="M-13 2q6.500-7 13 0t13 0"/></g></g>'; }).join('') + '</g>';
     h += '<g id="lesVilles"></g>';
-    if (c.lieux) h += '<g class="lesLieux">' + c.lieux.map(function (k) { var l = R.lieux[k]; return '<g class="lieu" data-id="lieu:' + k + '" transform="translate(' + l.x + ' ' + l.y + ')"><path d="M0 0C-16 -22 -20 -30 -20 -40a20 20 0 0 1 40 0c0 10-4 18-20 40z"/><circle cy="-40" r="8"/></g>'; }).join('') + '</g>';
+    if (c.lieux) h += '<g class="lesLieux">' + c.lieux.map(function (k) { var l = R.lieux[k]; return '<g class="lieu" data-id="lieu:' + k + '" transform="translate(' + l.x + ' ' + l.y + ')"><g class="gros"><path d="M0 0C-16 -22 -20 -30 -20 -40a20 20 0 0 1 40 0c0 10-4 18-20 40z"/><circle cy="-40" r="8"/></g></g>'; }).join('') + '</g>';
     // les noms : cachés pendant les questions, sauf ceux que l'étape garde (classe « garde »)
     D.pays.forEach(function (p) { var q = NOM_PAYS[p.id]; if (q) n += nom(G.X(q[1]), G.Y(q[0]), [p.nom], 'n-pays' + (p.id === 'lux' || p.id === 'and' || p.id === 'mco' ? ' petit' : '') + (noms.pays ? '' : ' jamais') + (garde.pays ? ' garde' : ''), 'pays:' + p.id); });
     Object.keys(R.mers).forEach(function (k) { var m = R.mers[k]; n += nom(m.x, m.y, m.mot, 'n-mers' + (noms.mers ? '' : ' jamais') + (garde.mers ? ' garde' : ''), 'mer:' + k); });
+    n += nom(G.X(2.45), G.Y(51.33), ['mer', 'du Nord'], 'n-mers menue' + (noms.mers ? '' : ' jamais') + (garde.mers ? ' garde' : ''), 'mer:nord');
     D.regions.forEach(function (r) { n += nom(r.centre[0], r.centre[1] + 8, COUPE[r.id] || [r.nom], 'n-regions' + (noms.regions ? '' : ' jamais'), 'region:' + r.id); });
     if (c.massifs) D.massifs.forEach(function (m) { var q = NOM_MASSIF[m.id]; n += nom(G.X(q[1]), G.Y(q[0]), [q[2]], 'n-massifs' + (noms.massifs ? '' : ' jamais'), 'massif:' + m.id); });
     if (c.fleuves) D.fleuves.forEach(function (f) { if (c.fleuves.indexOf(f.id) < 0) return; var q = NOM_FLEUVE[f.id]; n += nom(G.X(q[1]), G.Y(q[0]), [q[2]], 'n-fleuves' + (noms.fleuves ? '' : ' jamais'), 'fleuve:' + f.id); });
     if (c.lieux) c.lieux.forEach(function (k) {
-      var l = R.lieux[k], co = COTE_LIEU[k], x = l.x, y = l.y - 70, a = 'middle';
-      if (co === 'b') y = l.y + 30; else if (co === 'd') { x = l.x + 26; y = l.y - 30; a = 'start'; } else if (co === 'g') { x = l.x - 26; y = l.y - 30; a = 'end'; }
+      var l = R.lieux[k], co = COTE_LIEU[k], x = l.x, y = l.y - 60 * gros - 10, a = 'middle';
+      if (co === 'b') y = l.y + 30; else if (co === 'd') { x = l.x + 26 * gros; y = l.y - 30 * gros; a = 'start'; } else if (co === 'g') { x = l.x - 26 * gros; y = l.y - 30 * gros; a = 'end'; }
       n += nom(x, y, [l.nom], 'n-lieux', 'lieu:' + k, a);
     });
-    h += '<g id="lesNoms">' + n + '</g><g id="nomsVilles"></g><g id="jetons"></g><g id="ballon" hidden><g transform="translate(-45 -112) scale(.75)">' + Des.g('ballon') + '</g></g><g id="effets"></g>';
-    return h;
+    return h + '<g id="lesNoms">' + n + '</g><g id="nomsVilles"></g>';
   }
+  // Ce qui bouge (ballon, petit bateau, jetons, halos, éclats) est dessiné à part, dans #dessus, posé sur la carte :
+  // une animation ne fait repeindre que ce calque léger, jamais le fond avec ses côtes et ses centaines de sommets.
+  function calqueMobile() { return '<g id="jetons"></g><g id="ballon" hidden><g transform="translate(-45 -112) scale(.75)">' + Des.g('ballon') + '</g></g><g id="effets"></g>'; }
 
   var COUL_OM = { guadeloupe: '#ff6b5a', martinique: '#f0a81e', guyane: '#2fa888', mayotte: '#a06fd6', reunion: '#2e9dbd' };
   var BULLE_OM = { guadeloupe: [-44, -44], martinique: [56, -18], guyane: [52, 34], mayotte: [-40, -44], reunion: [42, 34] };
@@ -191,19 +225,19 @@
       var b = BULLE_OM[o.id];
       h += '<g class="om" data-id="om:' + o.id + '"><path class="trait" d="M' + o.x + ' ' + o.y + 'l' + b[0] + ' ' + b[1] + '"/><circle cx="' + o.x + '" cy="' + o.y + '" r="5" fill="' + COUL_OM[o.id] + '"/><circle class="bulle" cx="' + (o.x + b[0]) + '" cy="' + (o.y + b[1]) + '" r="20" fill="' + COUL_OM[o.id] + '"/></g>';
     });
-    return h + '<g id="effets"></g>';
+    return h;
   }
 
   // =====================================================================
   //  État du jeu
   // =====================================================================
   var etat = { age: null, m: null, q: null, phase: 'accueil', file: [], maitrise: {}, premiere: true, carteDe: null, ballon: null };
-  var svg = $('carte');
+  var svg = $('carte'), dessus = $('dessus');
 
   function ecran(nom) {
     document.body.dataset.ecran = nom; geler(350);
     ['accueil', 'carnet', 'jeu'].forEach(function (s) { $(s).hidden = s !== nom; });
-    $('bravo').hidden = true;
+    $('bravo').hidden = true; $('voile').hidden = true; $('confettis').innerHTML = '';
     $('versCarnet').hidden = nom !== 'jeu'; $('progres').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu' || !(window.speechSynthesis && window.SpeechSynthesisUtterance);
     recadrer();
   }
@@ -217,10 +251,10 @@
     var v = $('vitrine');
     if (!v.firstChild) {
       v.setAttribute('viewBox', '0 0 ' + D.vue[0] + ' ' + D.vue[1]);
-      v.innerHTML = carteFrance({ decor: 1, massifs: 1, fleuves: ['seine', 'loire', 'garonne', 'rhone'] });
+      v.innerHTML = carteFrance({ decor: 1, massifs: 1, fleuves: ['seine', 'loire', 'garonne', 'rhone'] }, 'vagues-accueil') + calqueMobile();
       var paris = G.index['ville:paris'], b = v.querySelector('#ballon'); b.removeAttribute('hidden'); b.setAttribute('transform', 'translate(' + paris.x + ' ' + (paris.y - 6) + ') scale(1.5)');
       v.querySelector('#lesVilles').innerHTML = marqueVille(paris);
-      Array.prototype.forEach.call(v.querySelectorAll('[id]'), function (e) { if (e.id !== 'vagues') e.removeAttribute('id'); });
+      Array.prototype.forEach.call(v.querySelectorAll('[id]'), function (e) { if (e.id !== 'vagues-accueil') e.removeAttribute('id'); });
     }
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-dessin]'), function (e) { e.innerHTML = Des.svg(e.dataset.dessin); });
@@ -230,11 +264,11 @@
     toutArreter(); etat.phase = 'carnet'; etat.m = null; ecran('carnet');
     var liste = missions(), nb = liste.filter(faite).length, tout = nb === liste.length;
     $('carnetAge').textContent = etat.age + ' ans';
-    $('carnetTexte').textContent = tout ? 'Tous les tampons sont gagnés. Tu peux rejouer les étapes que tu veux !' : (etat.age === '4' ? 'Gagne un tampon à chaque étape.' : 'Gagne un tampon à chaque étape : ' + nb + ' sur ' + liste.length + '.');
+    $('carnetTexte').textContent = typo(tout ? 'Tous les tampons sont gagnés. Tu peux rejouer les étapes que tu veux !' : (etat.age === '4' ? 'Gagne un tampon à chaque étape.' : 'Gagne un tampon à chaque étape : ' + nb + ' sur ' + liste.length + '.'));
     var prochaine = -1; liste.forEach(function (m, i) { if (prochaine < 0 && !faite(m)) prochaine = i; });
     $('tampons').innerHTML = liste.map(function (m, i) {
       var ok = ouverte(i);
-      return '<li><button type="button" class="tampon' + (faite(m) ? ' fait' : '') + (i === prochaine ? ' ici' : '') + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + ' aria-label="Étape ' + (i + 1) + ' : ' + ech(m.titre) + (faite(m) ? ' (réussie)' : ok ? '' : ' (fermée)') + '">' +
+      return '<li><button type="button" class="tampon' + (faite(m) ? ' fait' : '') + (i === prochaine ? ' ici' : '') + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + ' aria-label="Étape ' + (i + 1) + '\u00a0: ' + ech(m.titre) + (faite(m) ? ' (réussie)' : ok ? '' : ' (fermée)') + '">' +
         '<span class="rond">' + Des.svg(m.icone) + '<i>' + (i + 1) + '</i></span><b>' + ech(m.titre) + '</b></button></li>';
     }).join('');
     if (etat.age === '4') dire(tout ? 'Bravo ! Tu as tous les tampons.' : 'Choisis une étape.');
@@ -279,13 +313,14 @@
     document.body.dataset.mode = sans ? 'sans' : monde ? 'monde' : 'carte';
     if (sans) return;
     var cle = monde ? 'monde' : c;
+    grossir();
     if (etat.carteDe !== cle) {
       etat.carteDe = cle; etat.ballon = null;
       var vue = monde ? D.monde.vue : D.vue;
-      svg.setAttribute('viewBox', '0 0 ' + vue[0] + ' ' + vue[1]);
-      $('cadre').style.setProperty('--ratio', vue[0] / vue[1]);
+      svg.setAttribute('viewBox', '0 0 ' + vue[0] + ' ' + vue[1]); dessus.setAttribute('viewBox', '0 0 ' + vue[0] + ' ' + vue[1]);
+      $('cadre').style.setProperty('--ratio', vue[0] / vue[1]); $('carteBoite').style.setProperty('--ratio', vue[0] / vue[1]);
       svg.setAttribute('class', monde ? 'monde' : 'france');
-      svg.innerHTML = monde ? carteMonde() : carteFrance(c);
+      svg.innerHTML = monde ? carteMonde() : carteFrance(c); dessus.innerHTML = calqueMobile();
       etat.calques = c; etat.monde = !!monde;
       if (!monde && c.ballon) placerBallon(G.index['ville:' + c.ballon]);
     }
@@ -304,8 +339,8 @@
   }
   function nettoyer() {
     Array.prototype.forEach.call(svg.querySelectorAll('.aide,.montre,.brille,.non'), function (e) { e.classList.remove('aide', 'montre', 'brille', 'non'); });
-    var e = svg.querySelector('#effets'); if (e) e.innerHTML = '';
-    var j = svg.querySelector('#jetons'); if (j) j.innerHTML = '';
+    var e = dessus.querySelector('#effets'); if (e) e.innerHTML = '';
+    var j = dessus.querySelector('#jetons'); if (j) j.innerHTML = '';
   }
   function panneau(o) {
     $('consigne').textContent = o.consigne || '';
@@ -331,7 +366,7 @@
     if (!deja) { deja = [choix, melanger(choix)]; etat.melanges.push(deja); }
     return deja[1].slice();
   }
-  function message(texte, genre) { var a = $('aide'); a.hidden = !texte; a.className = genre || ''; a.textContent = texte || ''; recadrer(); }
+  function message(texte, genre) { var a = $('aide'); a.hidden = !texte; a.className = genre || ''; a.textContent = typo(texte || ''); $('panneau').classList.toggle('dit', !!texte && etat.phase !== 'observe'); recadrer(); }
 
   // ---------- observer (7 ans) : la carte avec ses noms, avant les questions ----------
   function observer() {
@@ -364,7 +399,7 @@
     panneau({ consigne: m.intro, montre: 'eiffel' }); progres();
     halo(m.demo); jeton('eiffel', v.x, v.y - 20, 0.8);
     dire(m.intro);
-    plusTard(function () { etat.premiere = false; suivante(); }, parle() ? 5200 : 3200);
+    apresParole(function () { etat.premiere = false; suivante(); }, 6500, 3200);
   }
 
   // ---------- les questions ----------
@@ -403,7 +438,8 @@
       if (etat.age === '4') dire(texte);
       var apres = function () {
         if (etat.age === '7' && etat.file.length) montrerSuite();
-        else plusTard(suivante, etat.age === '7' ? 1700 : (parle() ? 1300 + texte.length * 62 : 1500));
+        else if (etat.age === '7') plusTard(suivante, 1700);
+        else apresParole(suivante, 1300 + texte.length * 62, 1500);
       };
       if (q.vol && !etat.monde) voler(q.arrivee ? cibleXY('ville:' + q.arrivee) : [px, py], apres);
       else if (q.fleuve) descendre(q.fleuve, apres);
@@ -447,32 +483,49 @@
   }
   function montrer(id) {
     var b = $('choix').querySelector('[data-id="' + id + '"]');
-    if (b) { b.classList.add('aide'); return; }
+    if (b) {
+      b.classList.add('aide');
+      if (etat.monde) { var o = svg.querySelector('[data-id="om:' + id + '"]'); if (o) o.classList.add('aide'); halo(id); }
+      return;
+    }
     if (id.indexOf('zone:') === 0) {
       var sel = { 'zone:mer': '.mer', 'zone:terre': '.lesRegions,.lesPays', 'zone:montagne': '.lesMassifs', 'zone:campagne': '.lesRegions' }[id];
       Array.prototype.forEach.call(svg.querySelectorAll(sel), function (e) { e.classList.add('aide'); });
     } else { var e = svg.querySelector('[data-id="' + id + '"]'); if (e) e.classList.add('aide'); }
     halo(id);
   }
+  // où faire clignoter le halo : le repère de la cible ; sur la carte du monde, la bulle de couleur
+  function centreAide(id) {
+    if (!etat.monde) return G.centre(id);
+    var o = G.index['om:' + id.replace(/^om:/, '')], b = o && BULLE_OM[o.id]; return o ? [o.x + b[0], o.y + b[1]] : null;
+  }
+  function bulleIci(x, y) {            // la terre d'outre-mer désignée sur la carte du monde : sa bulle, ou son point
+    var best = null, bd = 1e9;
+    D.outremer.forEach(function (o) {
+      var b = BULLE_OM[o.id], d = Math.min(Math.hypot(x - o.x - b[0], y - o.y - b[1]) - 20, Math.hypot(x - o.x, y - o.y));
+      if (d < 16 && d < bd) { bd = d; best = o.id; }
+    });
+    return best;
+  }
   function el(nom, attrs) { var e = document.createElementNS(NS, nom); Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
-  function halo(id) { var p = G.centre(id), f = svg.querySelector('#effets'); if (!p || !f) return; f.appendChild(el('circle', { 'class': 'halo', cx: p[0], cy: p[1], r: /^(region|pays|massif|mer|zone)/.test(id) ? 60 : 38 })); }
-  function rond(x, y) { var f = svg.querySelector('#effets'); if (!f) return; var c = el('circle', { 'class': 'rate', cx: x, cy: y, r: 26 }); f.appendChild(c); plusTard(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 900); }
+  function halo(id) { var p = centreAide(id), f = dessus.querySelector('#effets'); if (!p || !f) return; f.appendChild(el('circle', { 'class': 'halo', cx: p[0], cy: p[1], r: /^(region|pays|massif|mer|zone)/.test(id) ? 60 : 38 })); }
+  function rond(x, y) { var f = dessus.querySelector('#effets'); if (!f) return; var c = el('circle', { 'class': 'rate', cx: x, cy: y, r: 26 }); f.appendChild(c); plusTard(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 900); }
   function eclat(x, y) {
-    var f = svg.querySelector('#effets'); if (!f) return;
+    var f = dessus.querySelector('#effets'); if (!f) return;
     var g = el('g', { 'class': 'eclat', transform: 'translate(' + x + ' ' + y + ')' }), h = '';
     for (var i = 0; i < 8; i++) h += '<path style="--a:' + (i * 45) + 'deg" d="M0 -9l2.6 6 6.4.600-4.800 4.300 1.500 6.300L0 4l-5.700 3.200 1.500-6.300-4.800-4.300 6.400-.600z"/>';
     g.innerHTML = h; f.appendChild(g);
     plusTard(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 1000);
   }
   function jeton(dessin, x, y, e, classe) {
-    var j = svg.querySelector('#jetons'); if (!j) return null;
+    var j = dessus.querySelector('#jetons'); if (!j) return null;
     var g = el('g', { 'class': 'jeton ' + (classe || ''), transform: 'translate(' + x + ' ' + y + ')' });
     g.innerHTML = '<g class="pop"><g transform="translate(' + (-60 * e) + ' ' + (-60 * e) + ') scale(' + e + ')">' + Des.g(dessin) + '</g></g>';
     j.appendChild(g); return g;
   }
 
   // ---------- le ballon et le petit bateau : des trajets courts, qui s'arrêtent seuls ----------
-  function placerBallon(p) { var b = svg.querySelector('#ballon'); if (!b || !p) return; b.removeAttribute('hidden'); var x = p.x == null ? p[0] : p.x, y = p.y == null ? p[1] : p.y; etat.ballon = [x, y]; b.setAttribute('transform', 'translate(' + x + ' ' + y + ')'); }
+  function placerBallon(p) { var b = dessus.querySelector('#ballon'); if (!b || !p) return; b.removeAttribute('hidden'); var x = p.x == null ? p[0] : p.x, y = p.y == null ? p[1] : p.y; etat.ballon = [x, y]; b.setAttribute('transform', 'translate(' + x + ' ' + y + ')'); }
   function anime(duree, pas, fin) {
     if (calme.matches || document.hidden) { pas(1); fin(); return; }
     var t0 = null, id;
@@ -485,7 +538,7 @@
     id = requestAnimationFrame(image); images.push(id);
   }
   function voler(vers, fin) {
-    var b = svg.querySelector('#ballon'); if (!b || !vers || !etat.ballon) return fin();
+    var b = dessus.querySelector('#ballon'); if (!b || !vers || !etat.ballon) return fin();
     var de = etat.ballon.slice(), d = Math.hypot(vers[0] - de[0], vers[1] - de[1]);
     son.vol();
     anime(900 + d * 1.6, function (k) {
@@ -494,7 +547,7 @@
     }, function () { placerBallon(vers); fin(); });
   }
   function descendre(f, fin) {
-    var barque = svg.querySelector('.barque'), pts = G.index['fleuve:' + f].pts, bouche = G.index['bouche:' + f], L = G.longueur(pts);
+    var barque = dessus.querySelector('.barque'), pts = G.index['fleuve:' + f].pts, bouche = G.index['bouche:' + f], L = G.longueur(pts);
     if (!barque) return fin();
     var reste = Math.hypot(bouche.x - pts[pts.length - 2], bouche.y - pts[pts.length - 1]), tot = L + reste;
     anime(2600, function (k) {
@@ -515,15 +568,25 @@
     garder();
     var tout = liste.every(faite), derniere = i === liste.length - 1;
     $('bravoTampon').innerHTML = '<span class="rond">' + Des.svg(m.icone) + '</span>';
-    $('bravoTitre').textContent = tout && derniere ? 'Tour de France terminé !' : 'Tampon gagné !';
-    $('bravoTexte').textContent = tout && derniere ? (etat.age === '4' ? 'Tu connais la mer, la montagne, les fleuves et Paris. Bravo, explorateur !' : 'Villes, fleuves, montagnes, régions, outre-mer : tu connais la France comme un vrai explorateur.')
-      : 'Étape ' + (i + 1) + ' réussie : ' + m.titre + '.';
+    $('bravoTitre').textContent = typo(tout && derniere ? 'Tour de France terminé !' : 'Tampon gagné !');
+    $('bravoTexte').textContent = typo(tout && derniere ? (etat.age === '4' ? 'Tu connais la mer, la montagne, les fleuves et Paris. Bravo, explorateur !' : 'Villes, fleuves, montagnes, régions, outre-mer : tu connais la France comme un vrai explorateur.')
+      : 'Étape ' + (i + 1) + ' réussie : « ' + m.titre + ' »');
+    var ret = $('bravoRetiens'); ret.hidden = !m.retiens; ret.innerHTML = m.retiens ? '<b>À retenir</b> ' + ech(m.retiens) : '';
     var p = $('paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
     $('bravoSuite').hidden = derniere; $('bravoJeux').hidden = !derniere;
-    $('bravo').hidden = false; document.body.dataset.ecran = 'bravo'; geler(600);
+    $('voile').hidden = false; $('bravo').hidden = false; document.body.dataset.ecran = 'bravo'; geler(600); recadrer();
+    confettis();
     son.bravo();
-    if (etat.age === '4') dire(tout && derniere ? 'Bravo ! Tu as fini le tour de France !' : 'Bravo ! Tu as gagné un tampon !');
+    if (etat.age === '4') dire((tout && derniere ? 'Bravo ! Tu as fini le tour de France !' : 'Bravo ! Tu as gagné un tampon !') + (m.retiens ? ' ' + m.retiens : ''));
     (derniere ? $('bravoCarnet') : $('bravoSuite')).focus({ preventScroll: true });
+  }
+  // une pluie de confettis, une seule fois : des petits papiers qui ne bougent que par transform (aucune mise en page), puis s'en vont
+  function confettis() {
+    var c = $('confettis'), h = '', COUL = ['#ff6b5a', '#ffc93c', '#3fbf9f', '#2e9dbd', '#a06fd6'];
+    if (calme.matches) { c.innerHTML = ''; return; }
+    for (var i = 0; i < 22; i++) h += '<i style="left:' + (2 + Math.random() * 96).toFixed(1) + '%;background:' + COUL[i % COUL.length] + ';--t:' + (Math.random() * 0.5).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg;--x:' + Math.round(Math.random() * 120 - 60) + 'px' + (i % 3 ? '' : ';border-radius:50%') + '"></i>';
+    c.innerHTML = h;
+    plusTard(function () { c.innerHTML = ''; }, 2600);
   }
   $('bravoCarnet').addEventListener('click', function () { son.clic(); carnet(); });
   $('bravoSuite').addEventListener('click', function () { son.clic(); var l = missions(), i = l.indexOf(etat.m); if (i + 1 < l.length) ouvrir(l[i + 1]); else carnet(); });
@@ -535,13 +598,17 @@
   }
   svg.addEventListener('click', function (e) {
     var p = pointCarte(e); if (!p) return;
+    if (etat.monde) {                  // la carte du monde : toucher une bulle, c'est choisir la carte de cette terre
+      var om = bulleIci(p[0], p[1]), carte = om && $('choix').querySelector('[data-id="' + om + '"]');
+      if (carte) carte.click();
+      return;
+    }
     if (etat.phase === 'observe') {
-      if (etat.monde) return;
       var id = G.cible(p[0], p[1], decouvrables());
       nettoyer(); if (!id) return;
       son.clic(); montrer(id); message(info(id), 'info'); return;
     }
-    var q = etat.q; if (!q || !q.cibles || etat.monde) return;
+    var q = etat.q; if (!q || !q.cibles) return;
     if (etat.phase !== 'quiz' && etat.phase !== 'aide') return;
     var c = G.cible(p[0], p[1], q.cibles);
     if (!c) return;                    // ni juste ni faux : un endroit qui n'est pas une réponse
@@ -549,7 +616,7 @@
   });
   $('choix').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled) return;
-    if (etat.phase === 'observe') { son.clic(); Array.prototype.forEach.call($('choix').children, function (x) { x.classList.remove('aide'); }); b.classList.add('aide'); message(info('om:' + b.dataset.id), 'info'); return; }
+    if (etat.phase === 'observe') { son.clic(); nettoyer(); Array.prototype.forEach.call($('choix').children, function (x) { x.classList.remove('aide'); }); montrer(b.dataset.id); message(info('om:' + b.dataset.id), 'info'); return; }
     repondre(b.dataset.id, null, null, b);
   });
 
