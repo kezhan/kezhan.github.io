@@ -1,0 +1,451 @@
+// La tirelire et la petite épicerie : l'écran. Les règles sont dans monnaie.js, les dessins dans dessins.js.
+(function () {
+  'use strict';
+  var M = window.Monnaie, D = window.Dessins;
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  var CALME = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var CLE = 'jeu-monnaie';
+
+  /* ───────────── mémoire ───────────── */
+  var mem = { son: true, fait: { 4: [], 7: [] } };
+  try {
+    var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
+    if (lu && lu.fait) { mem.son = lu.son !== false; [4, 7].forEach(function (a) { if (Array.isArray(lu.fait[a])) mem.fait[a] = lu.fait[a].slice(0, 10).map(Boolean); }); }
+  } catch (e) { /* navigation privée : on joue sans mémoire */ }
+  function noter() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
+  var TOUT_OUVERT = /[?&]tout\b/.test(location.search);
+
+  /* ───────────── sons et voix ───────────── */
+  var ac = null;
+  function note(f, quand, duree, forme, vol, glisse) {
+    if (!mem.son) return;
+    try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; }
+    if (!ac) return;
+    var t = ac.currentTime + (quand || 0), o = ac.createOscillator(), g = ac.createGain();
+    o.type = forme || 'sine'; o.frequency.setValueAtTime(f, t);
+    if (glisse) o.frequency.exponentialRampToValueAtTime(glisse, t + duree);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + duree + 0.03);
+  }
+  var son = {
+    clic: function () { note(660, 0, 0.07, 'triangle', 0.1); },
+    piece: function () { note(1760, 0, 0.22, 'sine', 0.13); note(2640, 0.02, 0.3, 'sine', 0.07); },
+    retire: function () { note(880, 0, 0.14, 'sine', 0.1, 600); },
+    touche: function (n) { note(440 + n * 44, 0, 0.09, 'triangle', 0.1); },
+    oups: function () { note(392, 0, 0.18, 'triangle', 0.12); note(330, 0.16, 0.28, 'triangle', 0.12); },
+    bravo: function () { [523, 659, 784, 1047].forEach(function (f, i) { note(f, i * 0.09, 0.3, 'triangle', 0.16); }); note(2093, 0.4, 0.45, 'sine', 0.06); },
+    caisse: function () { note(1319, 0, 0.12, 'square', 0.05); note(1976, 0.1, 0.5, 'sine', 0.12); note(2637, 0.12, 0.6, 'sine', 0.07); },
+    fanfare: function () { [523, 523, 659, 784, 659, 784, 1047].forEach(function (f, i) { note(f, i * 0.14, 0.3, 'triangle', 0.17); }); }
+  };
+  var voix = null, dernierDit = '';
+  function choisirVoix() {
+    if (!window.speechSynthesis) return;
+    var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+    voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
+  }
+  function pourVoix(t) {
+    return String(t).replace(/<[^>]+>/g, ' ').replace(/&lt;/g, 'plus petit que').replace(/(\d+),(\d\d) €/g, '$1 euros $2').replace(/(\d+) €/g, '$1 euros').replace(/(\d+) c\b/g, '$1 centimes').replace(/−/g, ' moins ').replace(/=/g, ' égale ');
+  }
+  function dire(txt, garde) {
+    if (!garde) dernierDit = txt;
+    if (!mem.son || !window.speechSynthesis) return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(pourVoix(txt));
+      u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = 1.08; if (voix) u.voice = voix;
+      speechSynthesis.speak(u);
+    } catch (e) { /* pas de voix : les images suffisent */ }
+  }
+
+  /* ───────────── pluie de pièces (canvas) ───────────── */
+  var fete = (function () {
+    var c = $('#fete'), x = c.getContext('2d'), ps = [], tourne = false, ratio = 1;
+    function taille() { ratio = Math.min(window.devicePixelRatio || 1, 2); c.width = innerWidth * ratio; c.height = innerHeight * ratio; }
+    function pas() {
+      x.clearRect(0, 0, c.width, c.height);
+      ps = ps.filter(function (p) { return p.y < innerHeight + 40 && p.vie > 0; });
+      ps.forEach(function (p) {
+        p.vy += 0.32; p.x += p.vx; p.y += p.vy; p.a += p.va; p.vie--;
+        var l = Math.cos(p.a);
+        x.save(); x.translate(p.x * ratio, p.y * ratio); x.scale(l * ratio, ratio); x.globalAlpha = Math.min(1, p.vie / 20);
+        x.beginPath(); x.arc(0, 0, p.r, 0, 6.3); x.fillStyle = p.c; x.fill(); x.lineWidth = 2.5; x.strokeStyle = '#2b2140'; x.stroke();
+        x.beginPath(); x.arc(0, 0, p.r * 0.55, 0, 6.3); x.strokeStyle = 'rgba(43,33,64,.35)'; x.lineWidth = 1.5; x.stroke();
+        x.restore();
+      });
+      if (ps.length) requestAnimationFrame(pas); else { tourne = false; x.clearRect(0, 0, c.width, c.height); }
+    }
+    function lance() { if (!tourne) { tourne = true; taille(); requestAnimationFrame(pas); } }
+    var TEINTES = ['#ffd447', '#ffd447', '#f29a52', '#e6ebf2'];
+    return {
+      gerbe: function (px, py, n) {
+        if (CALME.matches) return;
+        for (var i = 0; i < n; i++) ps.push({ x: px, y: py, vx: (Math.random() - 0.5) * 11, vy: -5 - Math.random() * 8, a: Math.random() * 6, va: 0.2 + Math.random() * 0.3, r: 7 + Math.random() * 7, c: TEINTES[i % 4], vie: 90 });
+        lance();
+      },
+      pluie: function (n) {
+        if (CALME.matches) return;
+        for (var i = 0; i < n; i++) ps.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * 0.6, vx: (Math.random() - 0.5) * 2, vy: 1 + Math.random() * 3, a: Math.random() * 6, va: 0.15 + Math.random() * 0.3, r: 8 + Math.random() * 8, c: TEINTES[i % 4], vie: 260 });
+        lance();
+      },
+      taille: taille
+    };
+  })();
+
+  /* ───────────── écrans ───────────── */
+  var etat = { ecran: 'accueil', age: 4, k: 0, i: 0, ex: null, repare: false, occupe: false, dernier: '' };
+  var minuteries = [];
+  function plusTard(f, ms) { var id = setTimeout(function () { minuteries.splice(minuteries.indexOf(id), 1); f(); }, ms); minuteries.push(id); return id; }
+  function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; etat.occupe = false; if (window.speechSynthesis) speechSynthesis.cancel(); $('#bravo').hidden = true; }
+  function montrer(ecran) {
+    etat.ecran = ecran; document.body.dataset.ecran = ecran;
+    ['accueil', 'carte', 'jeu'].forEach(function (id) { $('#' + id).hidden = id !== ecran; });
+    $('#maison').hidden = ecran === 'accueil'; $('#etoiles').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran !== 'jeu';
+    $('#maison').setAttribute('aria-label', ecran === 'jeu' ? 'Revenir aux étapes' : 'Revenir à l’accueil');
+  }
+  function icone(nom) {
+    if (/^p\d+$/.test(nom)) return D.sou(+nom.slice(1));
+    if (/^b\d+$/.test(nom)) return D.sou(+nom.slice(1) * 100);
+    if (nom === 'tirelire') return D.tirelire();
+    return D.objet(nom);
+  }
+  function ouvert(age, k) { return TOUT_OUVERT || k === 0 || mem.fait[age][k - 1] || mem.fait[age][k]; }
+  function versCarte(age) {
+    toutArreter();
+    etat.age = age; document.body.dataset.age = age;
+    var faits = mem.fait[age].filter(Boolean).length, prochain = -1;
+    $('#carteTitre').innerHTML = age === 4 ? 'Choisis une étape' : 'Choisis une étape <small>' + faits + ' sur 10</small>';
+    $('#etapes').innerHTML = M.ETAPES[age].map(function (e, k) {
+      var fait = !!mem.fait[age][k], ok = ouvert(age, k), ici = ok && !fait && prochain < 0;
+      if (ici) prochain = k;
+      return '<li><button type="button" class="etape' + (fait ? ' fait' : '') + (ici ? ' ici' : '') + (ok ? '' : ' ferme') + '" data-k="' + k + '"' + (ok ? '' : ' aria-disabled="true"') +
+        ' aria-label="Étape ' + (k + 1) + ' : ' + e.titre + (fait ? ', réussie' : ok ? '' : ', fermée') + '" style="--i:' + k + '">' +
+        '<span class="no">' + (k + 1) + '</span><span class="ico">' + icone(e.icone) + '</span><span class="nom">' + e.titre + '</span>' +
+        '<span class="etat">' + (fait ? D.etoile : ok ? '' : D.cadenas) + '</span></button></li>';
+    }).join('');
+    montrer('carte');
+    if (age === 4) dire('Choisis une étape.');
+  }
+  function ouvrirEtape(k) {
+    toutArreter();
+    etat.k = k; etat.i = 0; etat.repare = false; etat.dernier = '';
+    var nb = M.ETAPES[etat.age][k].nb, h = '';
+    for (var i = 0; i < nb; i++) h += '<li>' + D.etoile + '</li>';
+    $('#etoiles').innerHTML = h;
+    montrer('jeu');
+    poser();
+  }
+
+  /* ───────────── petits morceaux de scène ───────────── */
+  function etiquette(prix, points) {
+    var p = '';
+    if (points) { for (var i = 0; i < prix / 100; i++) p += '<i></i>'; p = '<span class="points">' + p + '</span>'; }
+    return '<span class="etiq"><b>' + M.fmt(prix) + '</b>' + p + '</span>';
+  }
+  function plusieurs(id, n, cl) { var h = ''; for (var i = 0; i < n; i++) h += '<span class="o ' + (cl || '') + '" style="--r:' + ((i * 37) % 21 - 10) + 'deg">' + D.objet(id) + '</span>'; return h; }
+  function bande(n) { var h = ''; for (var i = 1; i <= n; i++) h += '<button type="button" class="num" data-n="' + i + '">' + i + '</button>'; return '<div class="bande" data-n="' + n + '">' + h + '</div>'; }
+  function clavier(unite) {
+    var h = '';
+    [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (n) { h += '<button type="button" data-n="' + n + '">' + n + '</button>'; });
+    h += '<button type="button" data-n="x" class="eff" aria-label="Effacer">⌫</button><button type="button" data-n="0">0</button><button type="button" data-n="ok" class="ok" aria-label="Valider">' + D.coche + '</button>';
+    return '<div class="clavier"><div class="ecran"><b id="saisie" aria-live="polite">?</b><span>' + (unite === 'c' ? 'c' : '€') + '</span></div><div class="touches">' + h + '</div></div>';
+  }
+  var RAYONS = [['confiture', 'miel', 'lait', 'jus', 'confiture', 'miel'], ['pain', 'fromage', 'biscuit', 'gateau', 'pain', 'fromage']];
+  function rayons() { return '<div class="rayons" aria-hidden="true">' + RAYONS.map(function (r) { return '<div class="rayon">' + r.map(D.objet).join('') + '</div>'; }).join('') + '</div>'; }
+  function comptoir(contenu, petit, nu) { return '<div class="comptoir' + (petit ? ' petit' : '') + '">' + (nu ? '' : rayons()) + '<div class="marcel">' + D.marchand() + '</div>' + (contenu || '') + '</div>'; }
+
+  /* ───────────── poser un exercice ───────────── */
+  var mo = null, saisie = '', file = null;
+  var RENDU = {
+    compte: function (ex) { return [comptoir('<div class="cagette n' + ex.n + '">' + plusieurs(ex.objet, ex.n) + '</div>', true, true), bande(ex.bande)]; },
+    un: function (ex) {
+      var h = '';
+      for (var i = 1; i <= 10; i++) h += '<span class="case' + (i <= ex.n ? ' pleine' : '') + (ex.sens > 0 && i === ex.n + 1 ? ' arrive' : '') + (ex.sens < 0 && i === ex.n ? ' part' : '') + '">' + (i <= ex.n || (ex.sens > 0 && i === ex.n + 1) ? D.sou(100) : '') + '</span>';
+      return ['<div class="coffre"><div class="pepite">' + D.tirelire() + '<b class="signe">' + (ex.sens > 0 ? '+ 1' : '− 1') + '</b></div><div class="dix">' + h + '</div></div>', bande(10)];
+    },
+    plus: function (ex) {
+      return [comptoir('', true), '<div class="cartes">' + ex.paniers.map(function (n, i) { return '<button type="button" class="carte panier" data-i="' + i + '" aria-label="Panier ' + (i + 1) + '"><span class="cagette n' + n + '">' + plusieurs(ex.objet, n) + '</span></button>'; }).join('') + '</div>'];
+    },
+    touche: function (ex) {
+      return [comptoir('', true), '<div class="cartes sous">' + ex.valeurs.map(function (v, i) { return '<button type="button" class="carte" data-i="' + i + '" aria-label="' + M.nomDe(v) + '">' + D.sou(v) + '</button>'; }).join('') + '</div>'];
+    },
+    compare: function (ex) {
+      return [comptoir('', true), '<div class="cartes">' + ex.prix.map(function (p, i) { return '<button type="button" class="carte article" data-i="' + i + '" aria-label="' + M.OBJETS[ex.objets[i]].un + ', ' + M.parle(p) + '">' + D.objet(ex.objets[i]) + etiquette(p) + '</button>'; }).join('') + '</div>'];
+    },
+    tri: function (ex) {
+      file = ex.pieces.slice();
+      var coul = ex.critere === 'couleur';
+      return ['<div class="file"></div>', '<div class="boites ' + ex.critere + '">' + ex.boites.map(function (b, i) {
+        return '<button type="button" class="boite ' + b.cat + '" data-i="' + i + '" aria-label="Tirelire ' + b.mot + '">' + (coul ? D.tirelire(i ? '#ffd447' : '#f29a52', i ? '#e3a116' : '#d9692b') : D.tirelire()) + '<i class="compte"></i></button>';
+      }).join('') + '</div>'];
+    },
+    donne: function (ex) { return [comptoir('<div class="article">' + D.objet(ex.objet) + etiquette(ex.prix, true) + '</div>'), monnaie(ex)]; },
+    paye: function (ex) { return [comptoir('<div class="article">' + D.objet(ex.objet) + etiquette(ex.prix) + '</div>'), monnaie(ex)]; },
+    rends: function (ex) { return [comptoir('<div class="article">' + D.objet(ex.objet) + etiquette(ex.prix) + '</div><div class="client"><small>Le client donne</small>' + D.sou(ex.paye) + '</div>'), monnaie(ex)]; },
+    facons: function (ex) { return [comptoir('<div class="article seul">' + etiquette(ex.cible) + '</div>', true), monnaie(ex)]; },
+    partage: function (ex) { return ['<div class="tas-commun"></div>', monnaie(ex)]; },
+    total: function (ex) { return ['<div class="tapis">' + ex.pieces.map(function (v) { return D.sou(v); }).join('') + '</div>', clavier(ex.unite)]; },
+    calcul: function (ex) {
+      var h = '';
+      if (ex.porte) h += '<div class="bourse-vue"><small>Tu as</small>' + (ex.porte >= 500 && M.BILLETS.indexOf(ex.porte) >= 0 ? D.sou(ex.porte) : '<b>' + M.fmt(ex.porte) + '</b>') + '</div>';
+      h += ex.etals.map(function (e) { return '<div class="article' + (e.promo ? ' promo' : '') + '">' + D.objet(e.objet) + etiquette(e.prix) + (e.fois ? '<i class="fois">× ' + e.fois + '</i>' : '') + (e.promo ? '<i class="ruban">moitié prix</i>' : '') + '</div>'; }).join('');
+      return ['<div class="etals">' + h + '</div>' + (ex.operation && ex.t !== 'probleme' ? '<p class="operation">' + ex.operation + ' = ?</p>' : ''), clavier(ex.unite)];
+    }
+  };
+  RENDU.vaut = RENDU.touche; RENDU.addition = RENDU.soustraction = RENDU.double = RENDU.moitie = RENDU.probleme = RENDU.calcul;
+
+  function monnaie(ex) {
+    mo = { bourse: {}, zones: [], actif: 0 };
+    for (var v in ex.bourse) mo.bourse[v] = ex.bourse[v];
+    for (var z = 0; z < ex.zones; z++) mo.zones.push([]);
+    var h = '<div class="plateaux' + (ex.tirer ? ' amis' : '') + (ex.zones > 1 ? ' deux' : '') + '">';
+    for (z = 0; z < ex.zones; z++) {
+      h += '<div class="plateau" data-z="' + z + '"' + (ex.zones > 1 ? ' role="button" tabindex="0" aria-label="' + (ex.tirer ? 'Donner à l’ami ' : 'Plateau ') + (z + 1) + '"' : '') + '>' +
+        (ex.tirer ? '<span class="ami">' + D.marchand(z ? '#e8743b' : '#4a8fd9') + '</span>' : ex.zones > 1 ? '<span class="lab">' + (z + 1) + '</span>' : '') +
+        '<div class="pose"></div>' + (ex.compteur ? '<b class="compteur"></b>' : '') + '</div>';
+    }
+    h += '</div><div class="bas">' + (ex.tirer ? '' : '<div class="bourse' + (ex.etale ? ' etale' : '') + '"></div>') +
+      '<button type="button" id="valider" class="gros">' + (ex.age === 4 ? D.coche + '<span>Voilà !</span>' : 'Voilà !') + '</button></div>';
+    return h;
+  }
+  function jeton(v, ex) { return v === 'obj' ? '<span class="o">' + D.objet(ex.objet) + '</span>' : D.sou(+v); }
+  function nomJeton(v, ex) { return v === 'obj' ? M.OBJETS[ex.objet].un : M.nomDe(+v); }
+  function majMonnaie() {
+    var ex = etat.ex, h = '', v, i;
+    var vs = Object.keys(ex.bourse).sort(function (a, b) { return a - b; });
+    if (ex.tirer) {
+      for (i = 0; i < mo.bourse.obj; i++) h += '<span class="o" style="--r:' + ((i * 37) % 21 - 10) + 'deg">' + D.objet(ex.objet) + '</span>';
+      $('.tas-commun').innerHTML = h || '<em class="vide">' + D.coche + '</em>';
+    } else if (ex.etale) {
+      for (i = 0; i < ex.bourse[100]; i++) h += '<button type="button" class="tas seul' + (i < mo.bourse[100] ? '' : ' pris') + '" data-v="100"' + (i < mo.bourse[100] ? '' : ' disabled') + ' aria-label="' + M.nomDe(100) + '">' + D.sou(100) + '</button>';
+      $('.bourse').innerHTML = h;
+    } else {
+      vs.forEach(function (v) {
+        h += '<button type="button" class="tas' + (mo.bourse[v] ? '' : ' pris') + '" data-v="' + v + '"' + (mo.bourse[v] ? '' : ' disabled') + ' aria-label="' + M.nomDe(+v) + ', il en reste ' + mo.bourse[v] + '">' + D.sou(+v) + '<i class="nbr">× ' + mo.bourse[v] + '</i></button>';
+      });
+      $('.bourse').innerHTML = h;
+    }
+    $$('.plateau').forEach(function (p, z) {
+      p.classList.toggle('actif', ex.zones > 1 && !ex.tirer && z === mo.actif);
+      $('.pose', p).innerHTML = mo.zones[z].map(function (v, i) { return '<button type="button" class="pris-b" data-i="' + i + '" aria-label="Reprendre : ' + nomJeton(v, ex) + '">' + jeton(v, ex) + '</button>'; }).join('');
+      var c = $('.compteur', p); if (c) { var s = mo.zones[z].reduce(function (a, b) { return a + (+b); }, 0); c.textContent = s ? M.fmt(s) : '0'; c.classList.toggle('bon', s === ex.cible && ex.t === 'facons'); }
+    });
+  }
+  function tas(z) { var m = {}; mo.zones[z].forEach(function (v) { m[v] = (m[v] || 0) + 1; }); return m; }
+
+  // une pièce vole d'un rectangle à un élément
+  function voler(html, de, vers) {
+    if (CALME.matches || !de || !vers || !vers.animate) return;
+    var a = vers.getBoundingClientRect();
+    if (!a.width || !de.width) return;
+    var g = document.createElement('div');
+    g.className = 'vol'; g.innerHTML = html;
+    g.style.cssText = 'left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px;height:' + a.height + 'px';
+    document.body.appendChild(g);
+    vers.style.visibility = 'hidden';
+    var dx = de.left + de.width / 2 - (a.left + a.width / 2), dy = de.top + de.height / 2 - (a.top + a.height / 2);
+    var an = g.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + Math.max(0.4, Math.min(2.2, de.width / a.width)) + ')' }, { transform: 'translate(' + dx * 0.4 + 'px,' + (dy * 0.4 - 26) + 'px) scale(1.12)', offset: 0.6 }, { transform: 'none' }], { duration: 330, easing: 'cubic-bezier(.3,.7,.4,1)' });
+    var fin = function () { g.remove(); vers.style.visibility = ''; };
+    an.onfinish = fin; an.oncancel = fin;
+  }
+
+  function majFile() {
+    var f = $('.file');
+    f.innerHTML = file.map(function (p, i) { return '<span class="f' + (i === 0 ? ' devant' : '') + '">' + D.sou(p.v, p.g === 'petit' ? 0.6 : 1) + '</span>'; }).join('');
+  }
+
+  function poser() {
+    var ex = etat.ex = M.tirer(etat.age, etat.k, etat.i, etat.dernier);
+    etat.dernier = ex.cle; etat.occupe = false; saisie = ''; mo = null; file = null;
+    $('#aide').hidden = true; $('#mot').hidden = true;
+    var j = $('#jeu'); j.dataset.mode = ex.mode; j.dataset.t = ex.t;
+    $('#consigne').innerHTML = ex.consigne;
+    var r = RENDU[ex.t](ex);
+    $('#scene').innerHTML = r[0]; $('#reponse').innerHTML = r[1];
+    if (ex.mode === 'monnaie') majMonnaie();
+    if (ex.t === 'tri') majFile();
+    j.classList.remove('entre'); void j.offsetWidth; j.classList.add('entre');
+    $$('#etoiles li').forEach(function (li, i) { li.classList.toggle('pleine', i < etat.i); li.classList.toggle('ici', i === etat.i); });
+    dernierDit = ex.dit || ex.consigne;
+    if (etat.age === 4) dire(dernierDit);
+  }
+
+  /* ───────────── répondre ───────────── */
+  var BRAVOS = ['Bravo !', 'Super !', 'Oui, c’est ça !', 'Très bien !'];
+  function marcel(cl) { var m = $('#scene .marchand'); if (m) { m.classList.remove('content', 'oh'); void m.getBoundingClientRect(); if (cl) m.classList.add(cl); } }
+  function reussi(el) {
+    var ex = etat.ex, nb = M.ETAPES[etat.age][etat.k].nb, mot;
+    etat.occupe = true;
+    if (el) el.classList.add('juste');
+    marcel('content');
+    if (ex.t === 'un') montrerUn();
+    if (ex.t === 'paye' || ex.t === 'rends' || ex.t === 'donne') son.caisse(); else son.bravo();
+    var r = (el || $('#reponse')).getBoundingClientRect();
+    fete.gerbe(r.left + r.width / 2, r.top + r.height / 2, 14);
+    if (etat.repare) { etat.repare = false; mot = 'Oui ! Encore un pour gagner l’étoile.'; }
+    else {
+      etat.i++; mot = etat.age === 4 ? BRAVOS[Math.floor(Math.random() * BRAVOS.length)] : (ex.succes || 'Bravo !');
+      var li = $$('#etoiles li')[etat.i - 1]; if (li) { li.classList.remove('ici'); li.classList.add('pleine', 'pop'); }
+    }
+    var m = $('#mot'); m.innerHTML = mot; m.hidden = false;
+    if (etat.age === 4) dire(mot, true);
+    plusTard(etat.i >= nb ? finEtape : poser, etat.age === 4 ? 1700 : 1900);
+  }
+  function devinable(ex) { return ex.mode === 'choix' || (ex.mode === 'bande' && ex.bande <= 5); }
+  function rate(rep, el) {
+    var ex = etat.ex, e = M.explique(ex, rep), reste = ex.mode === 'monnaie' || ex.mode === 'tri';
+    etat.occupe = true; son.oups(); marcel('oh');
+    if (el) { el.classList.remove('secoue'); void el.offsetWidth; el.classList.add('secoue'); if (!reste) el.classList.add('faux'); }
+    if (!reste) {
+      etat.repare = devinable(ex);
+      if (ex.mode === 'choix') { var b = $('#reponse [data-i="' + ex.solution + '"]'); if (b) b.classList.add('juste'); }
+      if (ex.mode === 'bande') { var n = $('#reponse .num[data-n="' + ex.solution + '"]'); if (n) n.classList.add('juste'); }
+      if (ex.mode === 'clavier') { $('#saisie').textContent = ex.solution; $('.ecran').classList.add('corrige'); }
+    }
+    var parole = e.dit || e.lignes.join(' ');
+    if (ex.t === 'compte') parole = compter($$('#scene .cagette .o'), M.OBJETS[ex.objet].des);
+    if (ex.t === 'un') montrerUn();
+    if (ex.t === 'plus') { $$('#reponse .panier').forEach(function (p, i) { p.insertAdjacentHTML('beforeend', '<b class="combien">' + ex.paniers[i] + '</b>'); }); }
+    if (ex.t === 'tri') { var bo = $('#reponse .boite.' + rep.piece.cat); if (bo) bo.classList.add('montre'); }
+    $('#aideTexte').innerHTML = e.lignes.map(function (l) { return '<p>' + l + '</p>'; }).join('');
+    $('#aide').dataset.reste = reste ? '1' : '';
+    $('#aide').hidden = false;
+    if (etat.age === 4) dire(parole, true);
+  }
+  // compter à voix haute en montrant chaque objet
+  function compter(els, mot) {
+    var nums = [];
+    els.forEach(function (o, i) { nums.push(i + 1); o.dataset.n = i + 1; plusTard(function () { o.classList.add('compte'); son.touche(i); }, CALME.matches ? 0 : 250 + i * 420); });
+    return 'Comptons ensemble. ' + nums.join(', ') + '. Il y a ' + els.length + ' ' + (els.length > 1 ? mot : mot.replace(/s\b/g, '')) + '.';
+  }
+  function montrerUn() {
+    var ex = etat.ex, c = $('#scene .coffre'); if (!c) return;
+    c.classList.add('fait');
+    $$('.case', c).forEach(function (k, i) { if (i < ex.n + ex.sens) k.dataset.n = i + 1; });
+  }
+  function fermerAide() {
+    var reste = $('#aide').dataset.reste === '1';
+    $('#aide').hidden = true; marcel('');
+    $$('.montre').forEach(function (x) { x.classList.remove('montre'); });
+    if (reste) { etat.occupe = false; if (etat.age === 4 && window.speechSynthesis) speechSynthesis.cancel(); } else poser();
+  }
+
+  function clicReponse(ev) {
+    if (etat.occupe || etat.ecran !== 'jeu') return;
+    var ex = etat.ex, c = ev.target.closest('button, .plateau'), el;
+    if (!c || !$('#jeu').contains(c)) return;
+    if (c.classList.contains('num')) { var n = +c.dataset.n; son.clic(); if (M.verifie(ex, n)) reussi(c); else rate(n, c); return; }
+    if (c.classList.contains('carte')) { var i = +c.dataset.i; son.clic(); if (M.verifie(ex, i)) reussi(c); else rate(i, c); return; }
+    if (c.classList.contains('boite')) { trier(+c.dataset.i, c); return; }
+    if (c.closest('.clavier')) { taper(c.dataset.n); return; }
+    if (c.id === 'valider') {
+      var rep = mo.zones.map(function (_, z) { return tas(z); });
+      son.clic();
+      if (M.verifie(ex, rep)) reussi($('.plateaux')); else rate(rep, $('.plateaux'));
+      return;
+    }
+    if (!mo) return;
+    if (c.classList.contains('tas')) {
+      var v = c.dataset.v, z = mo.actif;
+      if (!mo.bourse[v]) return;
+      if (mo.zones[z].length >= 12) { secoue($$('.plateau')[z]); return; }
+      var de = $('.sou', c).getBoundingClientRect();
+      mo.bourse[v]--; mo.zones[z].push(v); son.piece(); majMonnaie();
+      el = $$('.plateau')[z].querySelector('.pose').lastElementChild;
+      voler(jeton(v, ex), de, el.firstElementChild);
+      return;
+    }
+    if (c.classList.contains('pris-b')) {
+      var p = c.closest('.plateau'), zz = +p.dataset.z, k = +c.dataset.i, vv = mo.zones[zz][k], d2 = c.firstElementChild.getBoundingClientRect();
+      mo.zones[zz].splice(k, 1); mo.bourse[vv]++; son.retire(); majMonnaie();
+      el = ex.tirer ? $('.tas-commun').lastElementChild : ex.etale ? $$('.bourse .tas:not(.pris)').pop() : $('.bourse .tas[data-v="' + vv + '"] .sou');
+      voler(jeton(vv, ex), d2, ex.etale ? el.firstElementChild : el);
+      return;
+    }
+    if (c.classList.contains('plateau') && ex.zones > 1) {
+      var za = +c.dataset.z;
+      if (!ex.tirer) { if (mo.actif !== za) { mo.actif = za; son.clic(); majMonnaie(); } return; }
+      if (!mo.bourse.obj) { secoue(c); return; }
+      if (mo.zones[za].length >= 12) { secoue(c); return; }
+      var src = $('.tas-commun').lastElementChild.getBoundingClientRect();
+      mo.bourse.obj--; mo.zones[za].push('obj'); son.piece(); majMonnaie();
+      el = $('.pose', c).lastElementChild;
+      voler(jeton('obj', ex), src, el.firstElementChild);
+    }
+  }
+  function secoue(el) { el.classList.remove('secoue'); void el.offsetWidth; el.classList.add('secoue'); son.retire(); }
+  function taper(n) {
+    var ex = etat.ex;
+    if (n === 'ok') { if (!saisie) { secoue($('.ecran')); return; } var r = parseInt(saisie, 10); if (M.verifie(ex, r)) reussi($('.ecran')); else rate(r, $('.ecran')); return; }
+    if (n === 'x') saisie = saisie.slice(0, -1); else if (saisie.length < 3) saisie = (saisie === '0' ? '' : saisie) + n;
+    son.touche(n === 'x' ? 0 : +n);
+    $('#saisie').textContent = saisie || '?';
+  }
+  function trier(i, bouton) {
+    var ex = etat.ex, p = file[0];
+    if (!p) return;
+    if (ex.boites[i].cat === p.cat) {
+      var de = $('.file .devant .sou').getBoundingClientRect();
+      file.shift(); son.piece(); majFile();
+      var cpt = $('.compte', bouton); cpt.textContent = (+cpt.textContent || 0) + 1;
+      voler(D.sou(p.v, p.g === 'petit' ? 0.6 : 1), de, cpt);
+      bouton.classList.remove('avale'); void bouton.offsetWidth; bouton.classList.add('avale');
+      if (!file.length) plusTard(function () { reussi($('.boites')); }, 350);
+    } else {
+      // pas de punition : une pièce de la même famille s'ajoute au bout de la file, pour s'exercer encore
+      if (file.length < 9) file.push({ v: p.v, g: p.g, cat: p.cat });
+      rate({ piece: p }, bouton);
+    }
+  }
+
+  /* ───────────── fin d'étape : une étoile, un paquet de cartes ───────────── */
+  function finEtape() {
+    var age = etat.age, k = etat.k, e = M.ETAPES[age][k], adresse = '';
+    var tout = function () { return M.ETAPES[age].every(function (_, j) { return mem.fait[age][j]; }); }, avant = tout();
+    mem.fait[age][k] = true; noter();
+    try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(String(age), 'monnaie-' + age + '-etape-' + (k + 1)) || ''; } catch (err) { adresse = ''; }
+    var fini = tout(), dernier = k === 9;
+    $('#bravoDessin').innerHTML = D.tirelire() + '<i>' + D.sou(100) + '</i><i>' + D.sou(20) + '</i><i>' + D.sou(200) + '</i>';
+    $('#bravoSur').textContent = fini && !avant ? 'Les dix étapes sont réussies !' : 'Étape ' + (k + 1) + ' réussie !';
+    $('#bravoTitre').textContent = fini && !avant ? 'Bravo, tu sais tenir l’épicerie !' : e.titre;
+    $('#bravoTexte').textContent = adresse ? 'Tu gagnes un paquet de cartes.' : 'Une étoile de plus dans ta tirelire.';
+    var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
+    var s = $('#suite'); s.textContent = dernier ? 'Rejouer cette étape' : 'Étape suivante'; s.dataset.k = dernier ? k : k + 1;
+    $('#bravo').hidden = false;
+    son.fanfare(); fete.pluie(fini && !avant ? 70 : 36);
+    dire('Bravo ! Étape réussie.' + (adresse ? ' Tu gagnes un paquet de cartes.' : ''), true);
+    s.focus();
+  }
+
+  /* ───────────── départ ───────────── */
+  function majSon() { $('#son').setAttribute('aria-pressed', String(!mem.son)); $('#son').setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
+  function accueil() {
+    toutArreter(); montrer('accueil');
+  }
+  $('#heros').innerHTML = D.devanture() + '<div class="h-marcel">' + D.marchand() + '</div><div class="h-tirelire">' + D.tirelire() + '<i>' + D.sou(100) + '</i><i>' + D.sou(50) + '</i><i>' + D.sou(200) + '</i></div>';
+  $$('.age').forEach(function (b) { b.addEventListener('click', function () { son.clic(); versCarte(+b.dataset.age); }); });
+  $('#etapes').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.etape'); if (!b) return;
+    if (b.classList.contains('ferme')) { secoue(b); if (etat.age === 4) dire('Finis d’abord l’étape d’avant.'); return; }
+    son.clic(); ouvrirEtape(+b.dataset.k);
+  });
+  $('#jeu').addEventListener('click', clicReponse);
+  $('#jeu').addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList.contains('plateau')) { ev.preventDefault(); clicReponse(ev); } });
+  document.addEventListener('keydown', function (ev) {
+    if (etat.ecran !== 'jeu' || etat.occupe || !etat.ex || etat.ex.mode !== 'clavier' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (/^\d$/.test(ev.key)) taper(ev.key); else if (ev.key === 'Backspace') taper('x'); else if (ev.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') taper('ok');
+  });
+  $('#compris').addEventListener('click', function () { son.clic(); fermerAide(); });
+  $('#maison').addEventListener('click', function () { son.clic(); if (etat.ecran === 'jeu') versCarte(etat.age); else accueil(); });
+  $('#redire').addEventListener('click', function () { if (!mem.son) { mem.son = true; noter(); majSon(); } dire(dernierDit); });
+  $('#son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (!mem.son && window.speechSynthesis) speechSynthesis.cancel(); else son.clic(); });
+  $('#suite').addEventListener('click', function () { son.clic(); ouvrirEtape(+this.dataset.k); });
+  $('#versCarte').addEventListener('click', function () { son.clic(); versCarte(etat.age); });
+  window.addEventListener('resize', fete.taille);
+  window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
+  majSon(); montrer('accueil');
+
+  // pour les essais automatiques : l'exercice affiché et l'état de la partie
+  window.JeuMonnaie = { exercice: function () { return etat.ex; }, etat: function () { return { ecran: etat.ecran, age: etat.age, etape: etat.k, etoiles: etat.i, occupe: etat.occupe, repare: etat.repare, file: file ? file.slice() : null }; } };
+})();
