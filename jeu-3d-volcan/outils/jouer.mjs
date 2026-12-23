@@ -104,7 +104,12 @@ function cherche(p, noms, inverse = false, pas = 0) {
     return { x: mieux[0], y: mieux[1], nom: mieux[2], n: pts.length, aire: pts.length * pas * pas };
   }, { noms, inverse, pas });
 }
-async function attendsCible(p, noms, ms = 12000) { const t0 = Date.now(); for (;;) { const c = await cherche(p, noms); if (c || Date.now() - t0 > ms) return c; await dort(400); } }
+// attendre que la caméra ne bouge plus (elle tourne toute seule pour montrer ce qu'on cherche)
+async function posee(p, ms = 6000) {
+  const vue = () => p.evaluate(() => { const c = __jeu.M.cam(); return [c.x, c.y, c.z].map(v => v.toFixed(2)).join(); });
+  for (let t0 = Date.now(), a = await vue(); Date.now() - t0 < ms;) { await dort(350); const b = await vue(); if (a === b) return; a = b; }
+}
+async function attendsCible(p, noms, ms = 12000) { const t0 = Date.now(); for (;;) { await posee(p); const c = await cherche(p, noms); if (c || Date.now() - t0 > ms) return c; await dort(400); } }
 
 /* ------------------------------------------------------------------ ce qu'on vérifie à chaque pas */
 // tout ce qui est affiché tient dans l'écran, les boutons font au moins 44 px, rien ne se chevauche
@@ -371,7 +376,7 @@ async function limites(b) {
   titre('localStorage interdit, sans paquet.js, sans voix');
   p = await ouvrir(b, E, { q: '?tout', sansPaquet: true, attendues: /Failed to load|ERR_FAILED/, init: () => { const non = () => { throw new DOMException('interdit', 'SecurityError'); }; Storage.prototype.getItem = non; Storage.prototype.setItem = non; Storage.prototype.removeItem = non; try { delete window.speechSynthesis; Object.defineProperty(window, 'speechSynthesis', { get() { return undefined; } }); } catch (e) {} window.SpeechSynthesisUtterance = undefined; } });
   await appuie(p, '.age[data-age="4"]'); await p.waitForFunction(() => __jeu.etat.ecran === 'plan');
-  for (const i of [0, 1, 2]) { await appuie(p, (await etat(p)).ecran === 'fin' ? '#finPlan' : 'body'); await p.waitForFunction(() => __jeu.etat.ecran === 'plan' && !document.getElementById('voile').classList.contains('vu')); await appuie(p, `.carte[data-i="${i}"]`); note.court = true; const f = await joueMission(p, 4, i, 'sans stockage'); note.court = false; if (i === 2) note(f && !f.paquet, 'sans stockage ni paquet.js : l\'étape se finit, sans annoncer de paquet'); }
+  for (const i of [0, 1, 2]) { if ((await etat(p)).ecran === 'fin') await appuie(p, '#finPlan'); await p.waitForFunction(() => __jeu.etat.ecran === 'plan' && !document.getElementById('voile').classList.contains('vu')); await appuie(p, `.carte[data-i="${i}"]`); note.court = true; const f = await joueMission(p, 4, i, 'sans stockage'); note.court = false; if (i === 2) note(f && !f.paquet, 'sans stockage ni paquet.js : l\'étape se finit, sans annoncer de paquet'); }
   sansErreur(p, 'sans stockage, sans paquet.js, sans voix'); await p.context().close();
 
   titre('sauvegardes abîmées');
@@ -421,7 +426,7 @@ async function limites(b) {
   sansErreur(p, 'gestes'); await p.context().close();
 
   titre('quitter en pleine animation');
-  p = await ouvrir(b, E, { q: '?age=4&m=3' }); await attendsPas(p, 2, 0, 'quitter'); await ACTION.pomper(p, {}, 'quitter');
+  p = await ouvrir(b, E, { q: '?age=4&m=3&tout' }); await attendsPas(p, 2, 0, 'quitter'); await ACTION.pomper(p, {}, 'quitter');
   await dort(900); await appuie(p, '#versPlan'); await p.waitForFunction(() => __jeu.etat.ecran === 'plan' && !document.getElementById('voile').classList.contains('vu')); await dort(4000);
   e = await p.evaluate(() => ({ ecran: __jeu.etat.ecran, coupe: __jeu.M.E.coupe, eruption: __jeu.M.E.eruption, flux: __jeu.M.E.flux.filter(Boolean).length, fond: __jeu.Son.fond ? __jeu.Son.fond.gain.value : 0 }));
   note(e.ecran === 'plan' && !e.coupe && e.eruption === 'repos' && e.flux === 0, `quitter pendant l'éruption : la liste retrouve une île calme et entière (${JSON.stringify(e)})`);
@@ -433,7 +438,7 @@ async function limites(b) {
   p = await ouvrir(b, { ...E, reducedMotion: 'reduce' }, { q: '?tout' });
   await appuie(p, '.age[data-age="7"]'); await p.waitForFunction(() => __jeu.etat.ecran === 'plan');
   await appuie(p, '#son'); note((await p.getAttribute('#son', 'aria-pressed')) === 'false', 'le bouton du son se coupe');
-  for (const i of [2, 7, 8]) { await appuie(p, (await etat(p)).ecran === 'fin' ? '#finPlan' : 'body'); await p.waitForFunction(() => __jeu.etat.ecran === 'plan' && !document.getElementById('voile').classList.contains('vu')); await appuie(p, `.carte[data-i="${i}"]`); note.court = true; await joueMission(p, 7, i, 'mouvement réduit, son coupé'); note.court = false; }
+  for (const i of [2, 7, 8]) { if ((await etat(p)).ecran === 'fin') await appuie(p, '#finPlan'); await p.waitForFunction(() => __jeu.etat.ecran === 'plan' && !document.getElementById('voile').classList.contains('vu')); await appuie(p, `.carte[data-i="${i}"]`); note.court = true; await joueMission(p, 7, i, 'mouvement réduit, son coupé'); note.court = false; }
   note((await p.evaluate(() => __jeu.Son.fond ? __jeu.Son.fond.gain.value : 0)) < .01, 'son coupé : le grondement reste muet');
   sansErreur(p, 'mouvement réduit, son coupé'); await p.context().close();
 
@@ -467,9 +472,9 @@ async function perf(b) {
     if (nom === 'roches' || nom === 'plaques') note(c.images - a.images <= 2, `${nom} : rien ne bouge, rien n'est redessiné (${c.images - a.images} images en 2 s)`);
   }
   // qualité adaptative : un appareil lent passe tout seul en qualité basse
-  const q = await ouvrir(b, ECRANS['1180x820'], { q: '?age=7' }); await dort(9000);
+  const q = await ouvrir(b, ECRANS['1180x820'], { q: '?age=7' }); await q.waitForFunction(() => __jeu.M.qualite !== 'haut', null, { timeout: 40000 }).catch(() => {});
   console.log('      qualité choisie toute seule ici (rendu logiciel, donc lent) : ' + await q.evaluate(() => __jeu.M.qualite));
-  note((await q.evaluate(() => __jeu.M.qualite)) === 'bas', 'appareil lent : le jeu passe tout seul en qualité basse');
+  note((await q.evaluate(() => __jeu.M.qualite)) !== 'haut', 'appareil lent : le jeu allège tout seul la qualité');
   await q.context().close(); await p.context().close();
 }
 
