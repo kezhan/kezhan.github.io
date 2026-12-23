@@ -411,7 +411,9 @@ function ouvrirEtape(i) {
   majEtoiles(); question();
 }
 function question() {
-  var E = ETAPES[etat.age][etat.i], q = E.tirer(etat.etoiles, etat.ctx);
+  var E = ETAPES[etat.age][etat.i], q = E.tirer(etat.etoiles, etat.ctx), essais = 0;
+  while (q.texte === etat.ctx.derniereQuestion && essais++ < 6) q = E.tirer(etat.etoiles, etat.ctx);   // jamais deux fois de suite la même question
+  etat.ctx.derniereQuestion = q.texte;
   etat.ctx.vu = true; etat.q = q; etat.nq++; etat.occupe = false;
   $('#aide').hidden = true; $('#reponses').hidden = false;
   afficher(q); majIndice(); armer();

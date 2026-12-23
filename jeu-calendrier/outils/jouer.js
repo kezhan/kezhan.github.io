@@ -137,7 +137,7 @@ async function verifier(page, erreurs, ou, capture) {
 }
 const etatJeu = page => page.evaluate(() => {
   const e = window.RondeDuTemps.etat, q = e.q || {};
-  return { ecran: e.ecran, age: e.age, i: e.i, etoiles: e.etoiles, occupe: e.occupe, type: q.type, reponse: q.reponse, fait: q.fait, nb: q.nb,
+  return { nq: e.nq, ecran: e.ecran, age: e.age, i: e.i, etoiles: e.etoiles, occupe: e.occupe, type: q.type, reponse: q.reponse, fait: q.fait, nb: q.nb,
     bon: q.options ? q.options.findIndex(o => o.ok) : -1, nbOptions: q.options ? q.options.length : 0, suivantId: q.items && q.items[q.fait] ? String(q.items[q.fait].id) : null,
     ids: q.items ? q.items.map(x => String(x.id)) : null, texte: document.querySelector('#texte').textContent, n: window.RondeDuTemps.etapes[e.age][e.i].n,
     cal2: !!q.cal2, genre: q.genre || '', forme: q.forme || '', rail: q.rail || '' };
@@ -176,7 +176,7 @@ async function jouerEtape(page, erreurs, ou, prefixe, journal, o) {
     if (e.ecran !== 'jeu') break;
     if (++tours > 60) throw new Souci('[' + ou + '] étape sans fin');
     const cle = e.type + '-' + e.etoiles + '-' + (e.fait || 0);
-    if (journal && !(e.type === 'ordre' && e.fait > 0)) { journal.textes.push(e.texte); if (e.type === 'choix') journal.places.push(e.bon); }
+    if (journal && !(e.type === 'ordre' && e.fait > 0) && journal.nq !== e.nq) { journal.nq = e.nq; journal.textes.push(e.texte); if (e.type === 'choix') journal.places.push(e.bon); }
     if (!vus[e.type + e.etoiles] && !(e.type === 'ordre' && e.fait > (e.rail === 'roue4' ? 1 : 0))) { vus[e.type + e.etoiles] = 1; await verifier(page, erreurs, ou + ' q' + e.etoiles + ' ' + e.type, prefixe ? prefixe + '_q' + e.etoiles + '_' + e.type : null); }
     else { erreurs.splice(0).forEach(x => souci(ou, x)); }
     if (!fauteFaite && e.etoiles === (o.fauteA || 0)) {
@@ -355,6 +355,8 @@ const EPREUVES = {
         // 1) marteler dès que la question s'affiche, avant que les réponses soient armées : rien ne doit se passer
         let alea = 12345; const hasard = () => (alea = (alea * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
         const enAttente = () => page.evaluate(() => { const e = window.RondeDuTemps.etat; return document.querySelector('#plateau').classList.contains('attente') || performance.now() < e.arme; });
+        // on note, pour chaque clic reçu par la page, si le délai courait encore à cet instant (sur une machine chargée, le clic peut arriver bien après le toucher)
+        await page.evaluate(() => { window.__clics = []; document.addEventListener('click', () => { const e = window.RondeDuTemps.etat; window.__clics.push(document.querySelector('#plateau').classList.contains('attente') || performance.now() < e.arme); }, true); });
         let avant = 0;
         for (let essai = 0; essai < 4 && !avant; essai++) {
         if (essai) await page.evaluate(a => window.RondeDuTemps.aller(a[0], a[1]), [age, i]);   // machine chargée : on redemande la question
@@ -362,8 +364,10 @@ const EPREUVES = {
           const c = await page.evaluate(() => [].slice.call(document.querySelectorAll('#reponses .option, #scene button.case, #scene .wag[data-v], .touches button')).filter(e => e.getBoundingClientRect().width > 0 && !e.closest('[hidden]')).map(e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }));
           if (!c.length || !(await enAttente())) break;
           const p = c[Math.floor(hasard() * c.length)]; await page.touchscreen.tap(p[0], p[1]);
-          if (!(await enAttente())) break;   // le délai est passé pendant le toucher : ce toucher-là ne prouve rien
-          avant++; await attendre(page, 60);
+          await attendre(page, 60);
+          const recus = await page.evaluate(() => window.__clics.splice(0));
+          if (!recus.length || recus.some(x => !x)) break;   // le clic est arrivé après le délai (ou pas encore) : ce toucher-là ne prouve rien
+          avant++;
           const s0 = await etatJeu(page);
           if (s0.etoiles > 0 || s0.ecran !== 'jeu' || !(await page.evaluate(() => document.querySelector('#aide').hidden))) { souci(ou, 'un toucher avant la fin du délai a compté comme une réponse'); break; }
         }
