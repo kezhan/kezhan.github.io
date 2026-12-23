@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La petite pâtisserie</title>
+<meta name="description" content="Un jeu pour mesurer et partager : suivre une recette en images à 4 ans, verser, peser, couper en fractions et doubler une recette à 7 ans.">
+<meta name="theme-color" content="#ffe9d6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Pacifico&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil" data-age="4">
+
+<div id="decor" aria-hidden="true">
+  <div class="fanions"></div>
+  <div class="comptoir"></div>
+</div>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500" fill="none"/></svg><span>Jeux</span>
+  </a>
+  <button type="button" id="maison" aria-label="Revenir à la vitrine" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500 12 4l8.500 7.500M6 10v9.500h12V10" fill="none"/></svg>
+  </button>
+  <div id="ou" hidden></div>
+  <button type="button" id="redire" aria-label="Réécouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 0 0-4 4v4a4 4 0 0 0 8 0V8a4 4 0 0 0-4-4z" fill="none"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500V21" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/><path class="croix" d="M16.500 9.500l5 5M21.500 9.500l-5 5" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div class="enseigne">
+      <p class="sur">Bienvenue dans</p>
+      <h1>La petite pâtisserie</h1>
+      <p class="dit">Mesure, coupe, partage… et remplis la vitrine de gâteaux !</p>
+    </div>
+    <div class="portes">
+      <div class="chef"></div>
+      <button type="button" class="porte" id="age4">
+        <span class="dessin"></span><b>4 ans</b><span class="quoi">Suivre la recette, comparer, partager</span><span class="ou"></span>
+      </button>
+      <button type="button" class="porte" id="age7">
+        <span class="dessin"></span><b>7 ans</b><span class="quoi">Verser, peser, couper, doubler</span><span class="ou"></span>
+      </button>
+    </div>
+  </section>
+
+  <section id="vitrine" hidden>
+    <div class="fronton"><div class="chef"></div><h2>Ma vitrine</h2><span id="compte"></span></div>
+    <div id="etageres"></div>
+  </section>
+
+  <section id="jeu" hidden>
+    <aside id="fiche"></aside>
+    <div id="atelier"></div>
+    <button type="button" id="pret" aria-label="C’est prêt !">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 66a32 32 0 0 1 64 0z" fill="#ffd34d"/><path d="M50 34a32 32 0 0 1 32 32H66c0-14-6-26-16-32z" fill="#f2b42a"/><rect x="10" y="66" width="80" height="11" rx="5.500" fill="#d9942a"/><rect x="45" y="20" width="10" height="14" rx="4" fill="#d9942a"/><circle cx="50" cy="18" r="7" fill="#ffd34d"/><path d="M30 56c2-8 8-14 14-16" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"/></svg>
+    </button>
+  </section>
+
+  <section id="fete" hidden></section>
+</main>
+
+<script src="../cartes/paquet.js"></script>
+<script src="dessins.js"></script>
+<script src="recettes.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
