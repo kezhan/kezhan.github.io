@@ -446,7 +446,7 @@ const perso = (c, h = 'neutre') => `<svg viewBox="0 0 200 222" aria-hidden="true
 }
 
 /* ================= neige ================= */
-const cv = $('#neige'), cx = cv.getContext('2d'); let flocons = [];
+const cv = $('#neige'), cx = cv.getContext('2d'); let flocons = [], tNeige = 0;
 function taille() {
   cv.width = innerWidth; cv.height = innerHeight;
   flocons = Array.from({ length: Math.round(innerWidth / 13) }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: 1 + Math.random() * 2.8, v: .3 + Math.random() * .9, p: Math.random() * 6.28 }));
@@ -456,8 +456,9 @@ function taille() {
 }
 function neige(t) {
   cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = '#fff';
+  const k = tNeige ? Math.min(4, (t - tNeige) / 16.7) : 1; tNeige = t;   // même vitesse de chute à 30, 60 ou 120 images par seconde
   for (const f of flocons) {
-    if (!calme) { f.y += f.v; f.x += Math.sin(t / 1400 + f.p) * .4; if (f.y > cv.height + 4) { f.y = -4; f.x = Math.random() * cv.width; } }
+    if (!calme) { f.y += f.v * k; f.x += Math.sin(t / 1400 + f.p) * .4 * k; if (f.y > cv.height + 4) { f.y = -4; f.x = Math.random() * cv.width; } }
     cx.globalAlpha = .35 + f.r / 5; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
   }
   if (!calme) requestAnimationFrame(neige);
