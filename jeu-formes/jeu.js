@@ -94,6 +94,8 @@
   function consigne(titre, texte, alerte) {
     $('titre').textContent = titre || ''; $('texte').textContent = texte || '';
     var c = $('consigne'); c.classList.remove('alerte'); if (alerte) { void c.offsetWidth; c.classList.add('alerte'); }
+    // la bulle a grandi (une explication plus longue) : les plateaux descendent pour ne pas passer dessous
+    if (E.pret && document.body.getAttribute('data-ecran') === 'jeu' && Math.round($('barre').getBoundingClientRect().bottom + 8) > Z.haut && !E.pieces.some(function (p) { return p.doigt !== null; })) disposer();
   }
   // une explication : écrite pour les 7 ans, dite à voix haute pour les 4 ans
   function expliquer(texte) {
@@ -206,21 +208,38 @@
     return Z;
   }
   function boite(el, z) { el.style.left = z.x + 'px'; el.style.top = z.y + 'px'; el.style.width = z.l + 'px'; el.style.height = z.h + 'px'; }
-  // les places de repos des pièces sur l'étagère, rangées en lignes ; rend null si elles ne tiennent pas à cette échelle
+  // la place que prend une pièce telle qu'elle est tournée, autour de son point d'attache
+  function emprise(p) {
+    if (p.rond) return { x0: -p.rond, x1: p.rond, y0: -p.rond, y1: p.rond };
+    var q = G.poser(p.pts, p.tours, p.envers), xs = q.map(function (v) { return v[0]; }), ys = q.map(function (v) { return v[1]; });
+    return { x0: Math.min.apply(0, xs), x1: Math.max.apply(0, xs), y0: Math.min.apply(0, ys), y1: Math.max.apply(0, ys) };
+  }
+  // les places de repos des pièces sur l'étagère, rangées en lignes d'après leur vraie emprise ; rend null si elles ne tiennent pas à cette échelle
   function ranger(pieces, u, z) {
-    var marge = 8, lignes = [[]], x = 0, larg = z.l - 2 * marge, tailles = pieces.map(function (p) { return Math.max(34, 2 * p.rayon * u * 0.87) + 8; });
-    pieces.forEach(function (p, i) {
-      var l = lignes[lignes.length - 1];
-      if (l.length && x + tailles[i] > larg) { lignes.push(l = []); x = 0; }
-      l.push(i); x += tailles[i];
+    var marge = Math.max(12, Math.min(26, z.l * 0.05)), jeu = Math.max(12, Math.min(24, u * 0.22)), bas = 8, larg = z.l - 2 * marge, haut = z.h - 2 * marge;
+    var cs = pieces.map(function (p) {
+      var e = emprise(p);
+      return { l: Math.max(30, (e.x1 - e.x0) * u) + jeu, h: Math.max(30, (e.y1 - e.y0) * u) + jeu + bas, dx: (e.x0 + e.x1) / 2 * u, dy: (e.y0 + e.y1) / 2 * u + bas / 2 };
     });
-    var hs = lignes.map(function (l) { return Math.max.apply(0, l.map(function (i) { return tailles[i]; })); }), total = hs.reduce(function (a, b) { return a + b; }, 0);
-    if (total > z.h - 2 * marge || tailles.some(function (t) { return t > larg; })) return null;
-    var out = [], y = z.y + marge + (z.h - 2 * marge - total) / 2;
-    lignes.forEach(function (l, k) {
-      var w = l.reduce(function (a, i) { return a + tailles[i]; }, 0), xx = z.x + marge + (larg - w) / 2;
-      l.forEach(function (i) { out[i] = { x: xx + tailles[i] / 2, y: y + hs[k] / 2 }; xx += tailles[i]; });
-      y += hs[k];
+    if (cs.some(function (c) { return c.l > larg || c.h > haut; })) return null;
+    // les plus hautes d'abord, chacune dans la première ligne où elle tient
+    var ordre = cs.map(function (c, i) { return i; }).sort(function (a, b) { return cs[b].h - cs[a].h || a - b; }), lignes = [];
+    ordre.forEach(function (i) {
+      var l = null;
+      lignes.forEach(function (k) { if (!l && k.l + cs[i].l <= larg) l = k; });
+      if (!l) lignes.push(l = { l: 0, h: cs[i].h, qui: [] });
+      l.qui.push(i); l.l += cs[i].l;
+    });
+    var total = lignes.reduce(function (a, k) { return a + k.h; }, 0);
+    if (total > haut) return null;
+    var out = [], vide = (haut - total) / (lignes.length + 1), y = z.y + marge + vide;
+    lignes.forEach(function (k) {
+      var trou = (larg - k.l) / (k.qui.length + 1), x = z.x + marge + trou;
+      k.qui.sort(function (a, b) { return a - b; }).forEach(function (i) {
+        out[i] = { x: x + cs[i].l / 2 - cs[i].dx, y: y + k.h / 2 - cs[i].dy };
+        x += cs[i].l + trou;
+      });
+      y += k.h + vide;
     });
     return out;
   }
@@ -519,7 +538,7 @@
   function lancer(n) {
     toutArreter();
     var age = E.age, d = D[age][n];
-    E.n = n; E.defi = d; E.erreurs = E.aides = E.suite = 0; E.bloque = false; E.fini = false; E.choisie = null; E.q = 0; E.pieces = []; E.slots = [];
+    E.n = n; E.defi = d; E.erreurs = E.aides = E.suite = 0; E.bloque = false; E.fini = false; E.choisie = null; E.q = 0; E.pieces = []; E.slots = []; E.pret = false;
     d.quiz = !/^(puzzle|tangram|pavage)$/.test(d.type);
     d.guide = d.type === 'puzzle';
     d.pas = age === '4' || d.type === 'pavage' ? 2 : 1;
@@ -530,7 +549,7 @@
     $('quiz').hidden = !d.quiz; $('planche').hidden = $('etagere').hidden = d.quiz;
     $('recommencer').hidden = false; $('indice').hidden = false; $('retourner').hidden = true;
     if (age === '4') { consigne('', d.dire); plusTard(function () { dire(d.dire); }, 350); } else consigne(d.titre, d.texte);
-    if (d.quiz) { zones(); disposer(); quiz.lancer(); return; }
+    if (d.quiz) { zones(); disposer(); quiz.lancer(); E.pret = true; disposer(); return; }
 
     var fig = E.fig = charger(d.figure, age === '4');
     E.slots = fig.slots;
@@ -557,6 +576,7 @@
     E.pieces = melanger(pieces.filter(function (p) { return !p.fige; })).concat(pieces.filter(function (p) { return p.fige; }));
     E.pieces.forEach(function (p) { $('pieces').appendChild(p.el); });
     $('retourner').hidden = d.guide || !E.pieces.some(function (p) { return chirale(p.pts); });
+    E.pret = true;
     disposer();
   }
 
