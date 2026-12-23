@@ -8,7 +8,10 @@
 
   // ---------- ce qu'on garde (dans ce navigateur seulement) ----------
   var etat = { son: true, prenom: '', cahier: { '4': {}, '7': {} }, pages: { '4': {}, '7': {} } };
-  try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && lu.cahier) { etat = lu; etat.pages = etat.pages || { '4': {}, '7': {} }; } } catch (e) { }
+  try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && typeof lu === 'object' && lu.cahier) {      // un cahier abîmé ou d'une version plus ancienne est repris morceau par morceau
+      ['cahier', 'pages'].forEach(function (k) { ['4', '7'].forEach(function (a) { var v = lu[k] && lu[k][a]; if (v && typeof v === 'object' && !Array.isArray(v)) etat[k][a] = v; }); });
+      etat.son = lu.son !== false; etat.prenom = typeof lu.prenom === 'string' ? lu.prenom.slice(0, 12) : '';
+    } } catch (e) { }
   function garde() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { } }
   function jour() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 
@@ -94,7 +97,9 @@
 
   function fichesPrenom() { return etat.prenom.split('').filter(function (c) { return L.capitale(c); }).map(function (c) { return L.fiche('cap', c); }); }
   function lesPages() {
+    var dejaLa = document.body.dataset.ecran === 'pages';
     ecran('pages'); craie(age === '4' ? 'Choisis ta page' : 'Choisis ta page d’écriture', age + ' ans');
+    if (!dejaLa) dis('Choisis ta page.');
     var s = '';
     L.PAGES[age].forEach(function (p, i) {
       var f = p.prenom ? (etat.prenom ? L.fiche('cap', etat.prenom[0]) : L.fiche('cap', 'A')) : p.fiches[p.id === 'ronds' && age === '4' ? 2 : 0];
@@ -134,8 +139,13 @@
   // ---------- une page d'écriture ----------
   function ouvre(p) {
     page = p; libre = false; rang = 0; ecrits = [];
-    page.liste = p.prenom ? fichesPrenom() : p.fiches;
+    page.liste = p.prenom ? fichesPrenom() : p.tirage ? tirage(p) : p.fiches;
     ecran('ecrire'); perles(); fiche(page.liste[0]);
+  }
+  function tirage(p) {                   // les pages de mots changent d'une fois à l'autre : d'abord les mots pas encore écrits
+    var c = etat.cahier[age], m = p.fiches.map(function (f) { return { f: f, k: (c[f.id] ? 1 : 0) + Math.random() }; });
+    m.sort(function (a, b) { return a.k - b.k; });
+    return m.slice(0, p.tirage).map(function (o) { return o.f; }).sort(function (a, b) { return p.fiches.indexOf(a) - p.fiches.indexOf(b); });
   }
   function perles() {
     var s = ''; if (!libre) page.liste.forEach(function (f, i) { s += '<i class="' + (i < rang ? 'ok' : i === rang ? 'ici' : '') + '"></i>'; });
@@ -262,7 +272,7 @@
   $('montre').addEventListener('click', function () { if (T.fini) return; audio(); SON.clic(); conseil(''); demo(T.ti, T.ti, T.prog); });
   $('efface').addEventListener('click', function () { audio(); SON.clic(); fiche(F); });
   $('redire').addEventListener('click', function () { audio(); dis(parole(F)); });
-  function conseil(t) { var c = $('conseil'); c.hidden = !t; if (t) { c.textContent = t; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; } }
+  function conseil(t) { var c = $('conseil'); c.hidden = !t; if (t) { c.textContent = t; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; dis(t); } }   // dit aussi : à 4 ans on ne lit pas encore
 
   // ---------- tracer et juger ----------
   var course = null;
@@ -334,7 +344,7 @@
     T.raison = raison;
     if (!CALME) demo(T.ti, T.ti, T.prog);
   }
-  toile.addEventListener('pointerup', leve); toile.addEventListener('pointercancel', leve);
+  toile.addEventListener('pointerup', leve); toile.addEventListener('pointercancel', leve); toile.addEventListener('lostpointercapture', leve);
   toile.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   feuille.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
 
@@ -396,11 +406,20 @@
     var adresse = '';
     try { if (window.Paquet) adresse = window.Paquet.donner(age, 'lettres-' + age + '-' + page.id + '-' + jour()) || ''; } catch (e) { }
     $('cadeau').hidden = !adresse; $('range').hidden = !!adresse; if (adresse) $('cadeau').href = adresse;
+ajuste();
+        dis('Bravo ! Ta page est finie. Tu as gagné ' + total + (total > 1 ? ' étoiles.' : ' étoile.') + (adresse ? ' Et voici un paquet de cartes pour toi !' : ''));
     var t = CALME ? 300 : Math.min(5200, retard * 1000 + 300);
     minuterie = setTimeout(function () {
       fin.classList.add('frappe'); SON.tampon(); SON.fete(); confettis();
       minuterie = setTimeout(function () { fin.classList.add('suiteVue'); }, 500);
     }, t);
+  }
+  function ajuste() {                    // la copie rapetisse jusqu'à ce que les boutons tiennent à l'écran, sans faire défiler
+    var fin = $('fin'), h = Math.min(200, Math.max(96, innerHeight * 0.25));
+    fin.style.setProperty('--hl', h + 'px');
+    function bas() { return fin.querySelector('.suite').getBoundingClientRect().bottom + window.scrollY + 14; }
+    while (h > 64 && bas() > innerHeight) { h *= 0.93; fin.style.setProperty('--hl', h + 'px'); }
+    if (bas() > innerHeight) fin.style.setProperty('--hl', Math.min(110, Math.max(84, innerHeight * 0.2)) + 'px');   // petit écran : on fera défiler, mais on lit ce qu'on a écrit
   }
   function confettis() {
     if (CALME) return; var s = '', i, cs = FEUTRES.concat(['#f6c85f', '#27348b']);
@@ -435,11 +454,11 @@
   });
 
   var redim = 0;
-  window.addEventListener('resize', function () { clearTimeout(redim); redim = setTimeout(function () { if (document.body.dataset.ecran === 'ecrire' && F) { course = null; stopDemo(); mesure(); dessine(); } }, 120); });
+  window.addEventListener('resize', function () { clearTimeout(redim); redim = setTimeout(function () { if (document.body.dataset.ecran === 'ecrire' && F) { course = null; stopDemo(); mesure(); dessine(); } else if (document.body.dataset.ecran === 'fin') ajuste(); }, 120); });
 
   // pour les essais automatiques : les points du trait attendu, en pixels de la page
   window.EcoleLettres = { trait: function () { if (!F || T.fini) return null; var r = toile.getBoundingClientRect(); return F.traits[T.ti].slice(T.prog).map(function (p) { var q = px(p); return { x: q.x + r.left, y: q.y + r.top }; }); },
-    etat: function () { return { fiche: F && F.id, ti: T && T.ti, prog: T && T.prog, fini: T && T.fini, raison: T && T.raison, rang: rang, ecran: document.body.dataset.ecran, traits: F && F.traits.length }; } };
+    etat: function () { return { fiche: F && F.id, ti: T && T.ti, prog: T && T.prog, fini: T && T.fini, raison: T && T.raison, rang: rang, ecran: document.body.dataset.ecran, traits: F && F.traits.length, total: page && page.liste ? page.liste.length : 0 }; } };
 
   accueil();
 })();

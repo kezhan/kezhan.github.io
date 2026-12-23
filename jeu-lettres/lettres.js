@@ -240,8 +240,9 @@
       { id: 'malices', titre: 'Les malicieuses', sous: 's x z é à ç', fiches: serie('cur', ['s', 'x', 'z', 'é', 'à', 'ç']) },
       { id: 'liaisons1', titre: 'Les liaisons du bas', sous: 'il le un ch ai', fiches: serie('cur', ['il', 'le', 'un', 'ch', 'ai', 'eu']) },
       { id: 'liaisons2', titre: 'Les liaisons du haut', sous: 'ou on oi br ve', fiches: serie('cur', ['ou', 'on', 'oi', 'br', 've', 'bl']) },
-      { id: 'mots1', titre: 'Petits mots', sous: 'ami lune papa…', fiches: serie('cur', ['ami', 'lune', 'papa', 'chat', 'vélo']) },
-      { id: 'mots2', titre: 'Mots de l’école', sous: 'école livre bravo…', fiches: serie('cur', ['école', 'livre', 'stylo', 'maman', 'bravo']) }
+      // tirage : la page propose ce nombre de mots, pris au hasard dans la liste (ceux qu'on n'a pas encore écrits d'abord)
+      { id: 'mots1', titre: 'Petits mots', sous: 'ami lune papa…', tirage: 5, fiches: serie('cur', ['ami', 'lune', 'papa', 'chat', 'vélo', 'moto', 'rose', 'nuit', 'joli', 'pomme']) },
+      { id: 'mots2', titre: 'Mots de l’école', sous: 'école livre bravo…', tirage: 5, fiches: serie('cur', ['école', 'livre', 'stylo', 'maman', 'bravo', 'table', 'crayon', 'élève', 'lire', 'mardi']) }
     ]
   };
 

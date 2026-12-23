@@ -155,7 +155,7 @@ body.bravo #cocci .saute { animation: danse .7s ease-in-out 2; }
 #date { margin: 0; text-align: right; font-size: 18px; color: var(--encre); opacity: .8; text-decoration: underline; text-decoration-color: var(--rouge); text-underline-offset: 4px; }
 #fin h2 { margin: 0 0 8px; font-size: clamp(24px, 4vw, 36px); color: var(--encre); line-height: 1.1; }
 #lignes { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: flex-end; justify-content: center; min-height: 110px; padding-right: clamp(0px, 9vw, 110px); }
-#lignes svg { height: clamp(96px, 25vh, 200px); width: auto; max-width: 100%; overflow: visible; }
+#lignes svg { height: var(--hl, clamp(96px, 25vh, 200px)); width: auto; max-width: 100%; overflow: visible; }
 #lignes .e { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ecrit .5s ease-in-out forwards; }
 #points { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 6px; padding-right: clamp(90px, 18vw, 170px); min-height: 30px; }
 #points i { width: 26px; height: 26px; background: var(--or); clip-path: polygon(50% 0, 62% 35%, 100% 38%, 70% 60%, 80% 100%, 50% 77%, 20% 100%, 30% 60%, 0 38%, 38% 35%); animation: pop .45s backwards; }
@@ -197,7 +197,7 @@ body.bravo #cocci .saute { animation: danse .7s ease-in-out 2; }
 #prenom { display: grid; place-items: center; }
 .carton { width: min(820px, 100%); padding: 16px 20px 22px; border-radius: 22px; background: var(--papier); text-align: center; box-shadow: 0 12px 30px rgba(60, 30, 5, .4); }
 .carton h2 { margin: 0; font-size: clamp(24px, 4vw, 34px); color: var(--encre); }
-#prenomLu { min-height: 60px; margin: 10px auto; padding: 0 14px; border-bottom: 3px solid #8f7fd6; max-width: 520px; font-size: 44px; font-weight: 800; letter-spacing: 4px; line-height: 60px; color: var(--encre); }
+#prenomLu { min-height: 60px; margin: 10px auto; padding: 0 6px; border-bottom: 3px solid #8f7fd6; max-width: 520px; font-size: clamp(22px, 6.4vw, 44px); font-weight: 800; letter-spacing: .06em; line-height: 60px; color: var(--encre); white-space: nowrap; }
 #prenomLu:empty::before { content: "…"; opacity: .3; }
 #clavier { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-bottom: 16px; }
 .touche { width: 52px; height: 52px; border-radius: 12px; background: #eef1ff; color: var(--encre); font-size: 26px; font-weight: 800; box-shadow: 0 3px 0 #c9cfea; }
@@ -207,11 +207,11 @@ body.bravo #cocci .saute { animation: danse .7s ease-in-out 2; }
 /* ----- écrans bas ou étroits ----- */
 @media (max-height: 640px) {
   :root { --haut: 54px; }
-  .rond { height: 40px; min-width: 40px; }
+  .rond { height: 44px; min-width: 44px; }
   #ecrire { padding-top: 10px; padding-bottom: calc(10px + var(--bas)); gap: 10px; }
   #outils { width: 92px; gap: 8px; } .outil { min-height: 66px; font-size: 14px; } .outil svg { width: 28px; height: 28px; } .outil.va { min-height: 78px; }
   .histoire { margin-bottom: .5em; } .couverture .petit { margin-top: 8px; }
-  .touche { width: 46px; height: 44px; font-size: 22px; } #prenomLu { min-height: 46px; line-height: 46px; font-size: 34px; margin: 4px auto 8px; }
+  .touche { width: 46px; height: 44px; font-size: 22px; } #prenomLu { min-height: 46px; line-height: 46px; font-size: clamp(22px, 6.4vw, 34px); margin: 4px auto 8px; }
 }
 @media (max-height: 460px) {
   .sur, .couverture .petit { display: none; } .age svg { display: none; } .histoire { font-size: 16px; }
@@ -224,7 +224,10 @@ body.bravo #cocci .saute { animation: danse .7s ease-in-out 2; }
   .ages { flex-direction: column; align-items: center; } .age { width: 100%; flex: none; flex-direction: row; gap: 10px; text-align: left; flex-wrap: wrap; } .age svg { width: 64px; display: block; } .age span { flex-basis: 100%; }
   #retour span { display: none; }
   #fiches { grid-template-columns: repeat(2, 1fr); gap: 12px; } .fiche b { font-size: 17px; } .fiche span { font-size: 14px; }
-  .copie { padding-left: 52px; } .touche { width: 42px; height: 44px; font-size: 21px; }
+  .copie { padding-left: 52px; } .touche { width: 44px; height: 44px; font-size: 21px; } #clavier { gap: 6px; } #prenom .carton { padding: 14px 10px 18px; }
+  #tableau { gap: 6px; } #craie { white-space: normal; font-size: 15px; line-height: 1.12; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  #craie small { margin-left: .35em; } #perles { gap: 3px; } #perles i { width: 12px; height: 12px; }
+  #conseil { white-space: normal; width: 94%; text-align: center; line-height: 1.15; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
