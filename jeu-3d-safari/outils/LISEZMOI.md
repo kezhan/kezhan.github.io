@@ -34,8 +34,30 @@ le même fichier que celui du musée des dinosaures :
     echo "export * from 'three'; export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';" > entree.js
     npx esbuild entree.js --bundle --format=esm --minify --outfile=three-gltf.min.js
 
+## La police
+
+`lib/baloo2-latin.woff2` est Baloo 2 (graisses 400 à 800, sous-ensemble latin, licence OFL dans `lib/LICENCE-baloo2.txt`),
+le même fichier que celui du musée des dinosaures. Rien n'est chargé depuis un autre serveur.
+
 ## Essais
 
 Le jeu accepte `?age=4&m=5` (aller droit à une mission), `?tout` (tout ouvrir), `?q=0…3` (fixer la qualité : 0 = tout,
-2 = sans ombres, 3 = image réduite) et `?sansgl=1` (voir le message sans WebGL). `window.__safari` donne l'état, le
-nombre d'images par seconde (`M.ips`), les appels de dessin (`infos()`) et la place des animaux à l'écran (`ou(id)`).
+2 = sans ombres, 3 = image réduite), `?vite` (la jeep fait chaque trajet en une seconde) et `?sansgl=1` (voir le message
+sans WebGL). `window.__safari` donne l'état, le nombre d'images par seconde (`M.ips`), les appels de dessin (`infos()`),
+la place des animaux à l'écran (`ou(id)`) et ce qui les cache éventuellement (`masque(id)`).
+
+`outils/jouer.mjs` rejoue tout le jeu dans Chromium (Playwright) et affiche OK / ÉCHEC :
+
+    python3 -m http.server 8766                      # à la racine du site
+    node jeu-3d-safari/outils/jouer.mjs              # tout : parcours, limites, perf (environ une heure sans carte graphique)
+    node jeu-3d-safari/outils/jouer.mjs '' '' limites,perf
+    node jeu-3d-safari/outils/jouer.mjs '' /tmp/captures parcours 390x844
+
+- parcours : les 8 missions des deux âges jusqu'au bout, à 1180×820, 820×1180, 1024×768, 844×390 et 390×844, avec une
+  erreur volontaire puis la bonne réponse à chaque étape. Il vérifie que l'animal à toucher est à l'écran, pas sous un
+  bouton ni derrière un arbre, que les boutons font 44 px, que rien ne dépasse de l'écran, que chaque erreur donne une aide.
+- limites : pas de WebGL, contexte perdu puis rendu, modèle manquant, sauvegarde abîmée, localStorage interdit ou plein,
+  rechargement, mouvement réduit, son coupé, `paquet.js` manquant, deux doigts, onglet caché, écran qui tourne.
+- perf : triangles, appels de dessin, images par seconde, poids du dossier.
+
+`outils/avant-apres/` garde des captures du jeu avant et après la reprise de décembre 2026 (cadrage, modèles).
