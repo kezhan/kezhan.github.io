@@ -248,27 +248,71 @@ body[data-age="4"] #bulle span { font-size: 1.25rem; font-weight: 700; }
   #retour { padding: 0 12px; font-size: .98rem; }
   main { padding-top: calc(60px + var(--haut)); }
 }
-/* écrans bas (téléphone couché) */
+/* petit téléphone debout : le plateau prend toute la largeur, avec un cadre fin (les cases d'un plateau de 8 sur 8
+   font ainsi 44 px au moins sur un écran de 390 px de large) */
+@media (max-aspect-ratio: 1/1) and (max-width: 520px) {
+  :root { --t: min(100vw - 12px - var(--g) - var(--d), 100vh - 330px - var(--haut) - var(--bas)); }
+  @supports (height: 100dvh) { :root { --t: min(100vw - 12px - var(--g) - var(--d), 100dvh - 330px - var(--haut) - var(--bas)); } }
+  main { padding-left: calc(6px + var(--g)); padding-right: calc(6px + var(--d)); }
+  #cadre { padding: 1.2%; border-width: 3px; box-shadow: 0 6px 0 var(--prune2), 0 12px 20px rgba(46, 35, 80, .25); }
+  .panneau { margin: 0 4px; }
+  #barre { gap: 5px; } #num { padding: 0 10px; font-size: .98rem; }
+  .etape { padding: 4px 8px 6px 4px; gap: 4px 10px; } .etape .blason { width: 40px; height: 40px; border-radius: 12px; }
+  #etapes { gap: 6px; margin-top: 8px; }
+  .carton { padding: 18px 14px; } .carton .choix { gap: 10px 8px; } .carton .choix button:not(.grand) { padding: 0 16px; font-size: 1.05rem; }
+}
+/* écrans bas (téléphone couché) : en jeu, le plateau prend toute la hauteur et la barre passe au-dessus de la colonne
+   de droite (sinon les cases d'un plateau de 8 sur 8 seraient trop petites pour un doigt) */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
-  :root { --cote: 270px; --t: min(100vh - 74px - var(--haut) - var(--bas), 100vw - var(--cote) - 40px - var(--g) - var(--d)); }
-  #retour, #barre button, #num { height: 42px; min-width: 42px; }
-  main { padding-top: calc(54px + var(--haut)); padding-bottom: 6px; }
-  #jeu { gap: 12px; }
+  :root { --t: min(100vh - 14px - var(--haut) - var(--bas), 100vw - 290px - var(--g) - var(--d)); --cote: calc(100vw - var(--t) - 34px - var(--g) - var(--d)); }
+  @supports (height: 100dvh) { :root { --t: min(100dvh - 14px - var(--haut) - var(--bas), 100vw - 290px - var(--g) - var(--d)); } }
+  #retour, #barre button, #num { height: 44px; min-width: 44px; }
+  #retour { padding: 0 12px; } #num { padding: 0 12px; font-size: 1rem; }
+  main { padding-top: calc(56px + var(--haut)); padding-bottom: calc(6px + var(--bas)); }
+  body[data-ecran="jeu"] main { padding: calc(4px + var(--haut)) calc(10px + var(--d)) calc(8px + var(--bas)) calc(10px + var(--g)); }
+  body[data-ecran="jeu"] #barre { left: calc(24px + var(--g) + var(--t)); right: calc(10px + var(--d)); top: calc(6px + var(--haut)); gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  body[data-ecran="jeu"] #barre #retour { margin-right: auto; }
+  body[data-ecran="jeu"] #barre #num, body[data-ecran="jeu"] #barre #son { margin-left: 0; }
+  #jeu { gap: 14px; justify-content: flex-start; }
+  #cote { gap: 6px; align-self: stretch; justify-content: center; padding-top: 50px; max-width: 460px; margin: 0 auto; }
+  #cadre { padding: 1.2%; border-width: 3px; box-shadow: 0 5px 0 var(--prune2); }
   #mascotte { display: none; }
-  #cote { gap: 6px; }
   #bulle { padding: 6px 12px; border-width: 3px; } #bulle b { font-size: 1rem; } #bulle span { font-size: .9rem; }
   body[data-age="4"] #bulle b { font-size: 1.15rem; } body[data-age="4"] #bulle span { font-size: 1rem; }
   #compteurs { min-height: 32px; padding: 2px 10px; font-size: .95rem; } #compteurs .rang svg { width: 24px; height: 24px; }
   #compteurs .pris { min-height: 0; } #compteurs .pris svg { width: 20px; height: 20px; }
-  #niveaux button { min-height: 38px; font-size: .9rem; padding: 2px; } #niveaux button small { display: none; }
-  #actions button { min-height: 42px; font-size: .92rem; padding: 0 10px; border-width: 3px; box-shadow: 0 3px 0 var(--encre); }
+  #niveaux button { min-height: 44px; font-size: .9rem; padding: 2px; } #niveaux button small { display: none; }
+  #actions { gap: 8px; flex-wrap: nowrap; }
+  #actions button { min-height: 44px; font-size: .92rem; padding: 0 10px; border-width: 3px; box-shadow: 0 3px 0 var(--encre); flex: 1 1 0; min-width: 0; gap: 5px; white-space: nowrap; }
   .panneau { padding: 10px 16px; border-width: 5px; }
   h1 { font-size: 1.9rem; } h2 { font-size: 1.4rem; } h1 span { display: inline; } .histoire { margin: 4px auto 8px; font-size: .95rem; }
   .ruban { display: none; }
   .portrait { max-width: 150px; } .age b { font-size: 1.3rem; } .age > span:last-child { font-size: .85rem; }
-  .pas { width: 46px; height: 46px; font-size: 1.2rem; } .etape .blason { width: 46px; height: 46px; } .etape { padding: 4px 10px 4px 4px; } #etapes { gap: 6px; margin-top: 6px; }
-  .carton { padding: 12px 16px; } .etoiles i { width: 40px; height: 40px; } .etoiles i:nth-child(2) { width: 50px; height: 50px; }
-  .choix { margin-top: 8px; } .choix button, .choix a { min-height: 46px; } .choix .grand { min-height: 52px; font-size: 1.2rem; }
+  /* le chemin : les étapes sur deux colonnes, pour tout voir sans faire défiler */
+  #carte { width: 100%; }
+  #etapes { grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+  .etape { flex-wrap: nowrap; padding: 3px 6px 5px 4px; gap: 6px; border-radius: 16px; }
+  .etape .blason { width: 36px; height: 36px; border-radius: 10px; border-width: 2px; }
+  .etape h3 { flex: 1 1 0; min-width: 0; font-size: .95rem; } .etape h3 small { font-size: .7rem; }
+  .etape ol { width: auto; margin-left: auto; gap: 4px; flex-wrap: nowrap; flex: none; }
+  .pas { width: 44px; height: 44px; font-size: 1.1rem; } .pas.fait::after { width: 20px; height: 20px; right: -4px; top: -5px; }
+  #changer { min-height: 44px; margin-top: 6px; padding: 0 18px; font-size: 1rem; }
+  /* le carton de réussite, serré pour tenir dans la hauteur */
+  .voile { padding: 6px; }
+  .carton { width: min(720px, 100%); padding: 8px 16px 12px; }
+  .etoiles { margin-bottom: 0; } .etoiles i { width: 30px; height: 30px; } .etoiles i:nth-child(2) { width: 38px; height: 38px; margin-top: -4px; }
+  .carton h2 { font-size: 1.35rem; }
+  .carton p { font-size: .98rem; margin-top: 2px; line-height: 1.2; }
+  #retiens { margin-top: 5px; padding: 3px 12px 4px; font-size: .92rem; max-width: 46em; border-width: 2px; }
+  #retiens b { font-size: .7rem; }
+  #paquet { margin-top: 6px; padding: 4px 14px; max-width: 520px; border-width: 3px; box-shadow: 0 3px 0 var(--encre); font-size: .95rem; }
+  #paquet b { font-size: 1rem; } .paquetCartes { width: 46px; height: 44px; } .paquetCartes i { inset: 4px 10px; border-width: 2px; }
+  .choix { margin-top: 8px; } .choix button, .choix a { min-height: 46px; } .choix .grand { min-height: 48px; font-size: 1.15rem; }
+  #promoChoix button { width: 84px; }
+}
+/* téléphone couché étroit : la barre tient sur deux rangs au-dessus de la colonne */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) and (max-width: 780px) {
+  #cote { padding-top: 100px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
