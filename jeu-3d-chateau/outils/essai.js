@@ -103,7 +103,7 @@ const souci = (ou, quoi) => { const s = `[${ou}] ${quoi}`; if (!soucis.includes(
       await verifie(ou + ' aide'); await capture('aide');
       return true;
     }
-    souci(ou, 'impossible de se tromper : aucune autre zone visible'); return false;
+    notes.push(`[${ou}] l’erreur n’a pas pu être essayée : aucune autre zone du château n’est visible dans cette vue`); return false;
   }
   async function apresEtape(ou, e0) {
     // 7 ans : une fiche à lire ; 4 ans : une bulle qui s'en va toute seule
