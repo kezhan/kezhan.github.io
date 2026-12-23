@@ -155,11 +155,13 @@
   function legal(s, m) { var c = s.sq[m.de].c; return !enEchec(jouer(s, m), c); }
   // tous les coups permis du joueur au trait (ou d'une seule case).
   function coups(s, de) {
-    var r = [], i, k, m;
+    var r = [], i, k, m, adv = autre(s.tour), libre = roi(s, s.tour) < 0;
+    // sans roi à protéger, ou sans aucune pièce adverse (petits plateaux des défis), tout coup est permis
+    if (!libre) { libre = true; for (i = 0; i < s.sq.length; i++) if (s.sq[i] && s.sq[i].c === adv) { libre = false; break; } }
     for (i = (de == null ? 0 : de); i < (de == null ? s.sq.length : de + 1); i++) {
       var p = s.sq[i]; if (!p || p.c !== s.tour) continue;
       m = pseudo(s, i, false);
-      for (k = 0; k < m.length; k++) if (legal(s, m[k])) r.push(m[k]);
+      for (k = 0; k < m.length; k++) if (libre || legal(s, m[k])) r.push(m[k]);
     }
     return r;
   }
@@ -168,11 +170,12 @@
     for (var i = 0; i < s.sq.length; i++) { var p = s.sq[i]; if (!p || p.t === 'K') continue; if (p.t === 'N' || p.t === 'B') mineures++; else return false; }
     return mineures <= 1;
   }
-  // 'mat', 'pat', 'nulle' (plus assez de pièces, 50 coups) ou '' : la partie continue.
+  // 'mat', 'pat', 'nulle' (plus assez de pièces pour faire mat), 'cinquante' (50 coups de chaque joueur sans prise ni
+  // coup de pion) ou '' : la partie continue.
   function statut(s) {
     if (!coups(s).length) return enEchec(s, s.tour) ? 'mat' : 'pat';
-    if (materielInsuffisant(s) || s.demi >= 100) return 'nulle';
-    return '';
+    if (materielInsuffisant(s)) return 'nulle';
+    return s.demi >= 100 ? 'cinquante' : '';
   }
   function cle(s) { return s.sq.map(function (p) { return p ? (p.c === 'w' ? p.t : p.t.toLowerCase()) : '.'; }).join('') + s.tour + s.roque + s.ep; }
   function perft(s, n) { var m = coups(s); if (n === 1) return m.length; var t = 0; for (var i = 0; i < m.length; i++) t += perft(jouer(s, m[i]), n - 1); return t; }
@@ -192,9 +195,10 @@
   }
   function ordre(a, b) { return (b.prise ? 1 : 0) + (b.promo ? 1 : 0) - (a.prise ? 1 : 0) - (a.promo ? 1 : 0); }
   function chercher(s, prof, alpha, beta) {
+    // à l'horizon, on ne cherche les coups que si le roi est en échec (pour voir un mat) : sinon on compte les pièces
+    if (prof === 0) return enEchec(s, s.tour) && !coups(s).length ? -100000 : evaluer(s);
     var m = coups(s);
     if (!m.length) return enEchec(s, s.tour) ? -100000 - prof : 0;
-    if (prof === 0) return evaluer(s);
     m.sort(ordre);
     for (var i = 0; i < m.length; i++) {
       var v = -chercher(jouer(s, m[i]), prof - 1, -beta, -alpha);
@@ -203,19 +207,30 @@
     return alpha;
   }
   // niveau 1 : au hasard, mais prend souvent ce qu'on lui offre ; 2 : regarde la réponse ; 3 : un coup plus loin.
-  function choisir(s, niveau, hasard) {
+  // penser() rend une réflexion qu'on fait avancer par petites tranches (pour ne jamais geler l'écran) : r.avancer(ms) rend
+  // vrai quand r.coup est choisi. choisir() fait tout d'un trait.
+  function penser(s, niveau, hasard) {
     hasard = hasard || Math.random;
-    var m = coups(s); if (!m.length) return null;
-    if (niveau <= 1 && hasard() < 0.55) return m[Math.floor(hasard() * m.length)];
-    var prof = niveau <= 1 ? 0 : niveau === 2 ? 1 : 2, bruit = niveau <= 1 ? 60 : niveau === 2 ? 30 : 8, mieux = null, score = -Infinity;
-    m.forEach(function (c) {
-      var v = -chercher(jouer(s, c), prof, -1e9, 1e9) + hasard() * bruit;
-      if (v > score) { score = v; mieux = c; }
-    });
-    return mieux;
+    var m = coups(s), r = { coup: null, fini: false }, k = 0, score = -Infinity;
+    var prof = niveau <= 1 ? 0 : niveau === 2 ? 1 : 2, bruit = niveau <= 1 ? 60 : niveau === 2 ? 30 : 8;
+    if (!m.length) r.fini = true;
+    else if (niveau <= 1 && hasard() < 0.55) { r.coup = m[Math.floor(hasard() * m.length)]; r.fini = true; }
+    r.avancer = function (ms) {
+      var fin = ms ? Date.now() + ms : 0;
+      while (!r.fini) {
+        // un coup qui ne peut plus rattraper le meilleur, même avec toute sa part de hasard, n'est pas calculé jusqu'au bout
+        var v = -chercher(jouer(s, m[k]), prof, -1e9, bruit - score) + hasard() * bruit;
+        if (v > score) { score = v; r.coup = m[k]; }
+        if (++k >= m.length) r.fini = true;
+        else if (fin && Date.now() >= fin) break;
+      }
+      return r.fini;
+    };
+    return r;
   }
+  function choisir(s, niveau, hasard) { var r = penser(s, niveau, hasard); r.avancer(0); return r.coup; }
 
   var api = { creer: creer, depuisFEN: depuisFEN, DEPART: DEPART, autre: autre, roi: roi, attaquee: attaquee, attaquants: attaquants, enEchec: enEchec,
-    pseudo: pseudo, jouer: jouer, coups: coups, statut: statut, cle: cle, perft: perft, choisir: choisir, evaluer: evaluer, VALEUR: VALEUR };
+    pseudo: pseudo, jouer: jouer, coups: coups, statut: statut, cle: cle, perft: perft, choisir: choisir, penser: penser, evaluer: evaluer, VALEUR: VALEUR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.Echecs = api;
 })(this);

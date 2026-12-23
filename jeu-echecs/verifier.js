@@ -22,6 +22,15 @@ console.log('=== moteur : nombre de positions (perft) ===');
   dire(E.statut(mat) === 'mat', 'le mat du lion est reconnu comme un mat');
   dire(E.statut(E.depuisFEN('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1')) === 'pat', 'un pat est reconnu comme un pat');
   dire(E.statut(E.depuisFEN('7k/8/6K1/8/8/8/8/8 b - - 0 1')) === 'nulle', 'roi contre roi : partie nulle');
+  dire(E.statut(E.depuisFEN('7k/8/6K1/8/8/8/8/R7 b - - 100 90')) === 'cinquante' && E.statut(E.depuisFEN('7k/8/6K1/8/8/8/8/R7 b - - 99 90')) === '', 'cinquante coups sans prise ni pion : partie nulle, pas avant');
+  var roq = E.coups(E.depuisFEN('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1'), 60).filter(function (m) { return m.roque; }).length;
+  var roqAttaque = E.coups(E.depuisFEN('r3kr2/8/8/8/8/8/8/R3K2R w KQkq - 0 1'), 60).filter(function (m) { return m.roque; }).map(function (m) { return m.roque; }).join();
+  var roqEchec = E.coups(E.depuisFEN('r3k3/8/8/8/8/8/4r3/R3K2R w KQkq - 0 1'), 60).filter(function (m) { return m.roque; }).length;
+  dire(roq === 2 && roqAttaque === 'Q' && roqEchec === 0, 'roque : des deux côtés, jamais à travers une case attaquée, jamais en échec');
+  var apresRoi = E.jouer(E.jouer(E.depuisFEN('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1'), { de: 60, a: 52, t: 'K' }), { de: 4, a: 12, t: 'K' });
+  dire(apresRoi.roque === '', 'roque : perdu pour de bon quand le roi a bougé');
+  var ep = E.jouer(E.depuisFEN('4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1'), E.coups(E.depuisFEN('4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1'), 28).filter(function (m) { return m.ep; })[0]);
+  dire(ep.sq[27] === null && ep.sq[19].t === 'P', 'prise en passant : le pion pris est enlevé');
 })();
 
 [4, 7].forEach(function (age) {
@@ -33,8 +42,22 @@ console.log('=== moteur : nombre de positions (perft) ===');
   D[age].forEach(function (defi, i) {
     var titre = 'défi ' + (i + 1) + ' (' + defi.type + (defi.but ? ' ' + defi.but : '') + ')';
     var manches = defi.manches || [defi];
+    if (defi.type !== 'partie') dire(typeof defi.retiens === 'string' && defi.retiens.length > 20, titre + ' : une phrase à retenir');
     if (defi.type === 'trouve') {
-      dire(manches.every(function (m) { return m.choix.filter(function (c) { return c === m.cible; }).length === 1; }), titre + ' : ' + manches.length + ' manches, la pièce cherchée est là une seule fois');
+      // 200 tirages : la pièce cherchée est là une seule fois, le bon nombre de cartes, chaque pièce demandée « fois » fois, jamais deux fois de suite
+      var bon = true, departs = {};
+      for (var n = 0; n < 200; n++) {
+        var t = D.tirer(defi), compte = {};
+        departs[JSON.stringify(t[0])] = 1;
+        t.forEach(function (m, k) {
+          compte[m.cible] = (compte[m.cible] || 0) + 1;
+          if (m.choix.length !== defi.choix || m.choix.filter(function (c) { return c === m.cible; }).length !== 1) bon = false;
+          if (m.choix.some(function (c, j) { return m.choix.indexOf(c) !== j; })) bon = false;
+          if (k && t[k - 1].cible === m.cible) bon = false;
+        });
+        if (t.length !== defi.parmi.length * defi.fois || defi.parmi.some(function (c) { return compte[c] !== defi.fois; })) bon = false;
+      }
+      dire(bon, titre + ' : ' + defi.parmi.length * defi.fois + ' manches de ' + defi.choix + ' cartes, la pièce cherchée y est une seule fois (200 tirages, ' + Object.keys(departs).length + ' premières manches différentes)');
       return;
     }
     if (defi.type === 'partie') {
@@ -43,43 +66,75 @@ console.log('=== moteur : nombre de positions (perft) ===');
       var s = D.position(defi), n = 0, st = '';
       while (!(st = E.statut(s)) && n < 300) { s = E.jouer(s, E.choisir(s, s.tour === 'w' ? 3 : 1, alea)); n++; }
       dire(st === 'mat' && s.tour === 'b', titre + ' : partie simulée finie en ' + n + ' demi-coups : ' + (st || 'pas finie') + (st === 'mat' ? ' (les ' + (s.tour === 'b' ? 'blancs' : 'noirs') + ' gagnent)' : ''));
+      // la réflexion par tranches choisit le même coup que la réflexion d'un trait
+      var memes = true, p = E.depuisFEN('r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN2/PP1N1PPP/R2QK2R w KQ - 0 8');
+      [1, 2, 3].forEach(function (niv) {
+        var g1 = 7, g2 = 7, a1 = function () { g1 = (g1 * 1103515245 + 12345) & 0x7fffffff; return g1 / 0x7fffffff; }, a2 = function () { g2 = (g2 * 1103515245 + 12345) & 0x7fffffff; return g2 / 0x7fffffff; };
+        var d = E.choisir(p, niv, a1), r = E.penser(p, niv, a2), tranches = 0; while (!r.avancer(1) && tranches++ < 10000);
+        if (!r.coup || r.coup.de !== d.de || r.coup.a !== d.a) memes = false;
+      });
+      dire(memes, titre + ' : réfléchir par tranches donne le même coup que réfléchir d’un trait (niveaux 1, 2, 3)');
       return;
     }
     manches.forEach(function (m, k) {
-      var t = titre + (defi.manches ? ' manche ' + (k + 1) : ''), s = D.position(defi, k);
-      var taille = s.w + 'x' + s.h;
-      if (age === 4) dire(s.w === s.h && s.w >= 4 && s.w <= 6, t + ' : plateau ' + taille);
-      if (defi.type === 'solo') {
-        var sol = D.resoudre(defi, s, s.etoiles);
-        var ok = !!sol && (!defi.max || sol.length <= defi.max);
-        dire(ok, t + ' ' + taille + ' : ' + (sol ? 'résolu en ' + sol.length + ' coups' + (defi.max ? ' (limite ' + defi.max + ')' : '') + ' : ' + sol.map(function (c, j) { var r = coup(j ? null || s : s, c); return r; }).join(' ') : 'PAS DE SOLUTION'));
-        if (defi.but === 'promotion') {
-          // il doit exister un piège (pion bloqué) seulement au second défi ; sinon tant mieux
-          dire(s.sq.filter(function (p) { return p && p.c === 'w'; }).length === 1, t + ' : un seul pion blanc');
-        }
-        return;
-      }
-      if (defi.type === 'danger') {
-        var d = D.enDanger(s), blanches = s.sq.filter(function (p) { return p && p.c === 'w'; }).length;
-        dire(d.length >= 1 && d.length < blanches, t + ' : ' + d.length + ' pièce(s) en danger sur ' + blanches + ' : ' + d.map(function (i) { return s.sq[i].t + nom(s, i); }).join(' '));
-        return;
-      }
-      var tous = E.coups(s), bons = tous.filter(function (c) { return D.juger(defi.type, s, c).ok; });
-      var liste = bons.map(function (c) { return coup(s, c); }).join(' ');
-      if (defi.type !== 'gratuit') dire(E.roi(s, 'w') >= 0 && E.roi(s, 'b') >= 0 && !E.enEchec(s, 'b'), t + ' : deux rois, et le roi noir n’est pas déjà en échec');
-      if (defi.type === 'gratuit') {
-        var prises = tous.filter(function (c) { return c.prise; });
-        dire(bons.length === 1 && prises.length >= 3, t + ' : ' + prises.length + ' prises possibles, une seule gratuite : ' + liste);
-      } else if (defi.type === 'echec') {
-        dire(bons.length >= 1 && bons.length < tous.length && !E.enEchec(s, 'w'), t + ' : ' + bons.length + ' échec(s) sur ' + tous.length + ' coups : ' + liste);
-      } else if (defi.type === 'sortir') {
-        var faux = 0; s.sq.forEach(function (p, i) { if (p && p.c === 'w') faux += E.pseudo(s, i).length; }); faux -= tous.length;
-        var facons = {}; tous.forEach(function (c) { facons[D.juger('sortir', s, c).comment] = 1; });
-        dire(E.enEchec(s, 'w') && tous.length >= 1 && faux >= 1, t + ' : roi blanc en échec, ' + tous.length + ' parade(s) (' + Object.keys(facons).join(', ') + '), ' + faux + ' coups interdits : ' + liste);
-      } else if (defi.type === 'mat') {
-        var echecs = tous.filter(function (c) { return E.enEchec(E.jouer(s, c), 'b'); });
-        dire(bons.length >= 1 && bons.length <= 2 && !E.enEchec(s, 'w'), t + ' ' + taille + ' : ' + bons.length + ' mat(s) parmi ' + echecs.length + ' échecs et ' + tous.length + ' coups : ' + liste);
-      }
+      var plateaux = m.fen ? [null] : D.variantes(m);
+      dire(plateaux.length >= 1, titre + (defi.manches ? ' manche ' + (k + 1) : '') + ' : ' + plateaux.length + ' départ(s)' + (m.fen ? ' (position réelle, jamais retournée)' : ', chacun aussi retourné gauche-droite'));
+      plateaux.forEach(function (_, v) {
+        (m.fen ? [0] : [0, 1]).forEach(function (retourne) {
+          var t = titre + (defi.manches ? ' manche ' + (k + 1) : '') + (plateaux.length > 1 ? ' départ ' + (v + 1) : '') + (retourne ? ' retourné' : ''), s = D.position(defi, k, v, retourne);
+          var taille = s.w + 'x' + s.h;
+          if (!m.fen) dire(s.w === s.h && s.sq.length === s.w * s.w && (m.plateaux || [m.plateau])[v].every(function (l) { return l.length === s.w; }), t + ' : plateau carré ' + taille);
+          if (age === 4) dire(s.w >= 4 && s.w <= 6, t + ' : petit plateau ' + taille);
+          if (defi.type === 'solo') {
+            var sol = D.resoudre(defi, s, s.etoiles);
+            var ok = !!sol && (!defi.max || sol.length <= defi.max);
+            dire(ok, t + ' ' + taille + ' : ' + (sol ? 'résolu en ' + sol.length + ' coups' + (defi.max ? ' (limite ' + defi.max + ')' : '') + ' : ' + sol.map(function (c) { return coup(s, c); }).join(' ') : 'PAS DE SOLUTION'));
+            // le solveur par tranches trouve un chemin aussi court
+            var r = D.chercheur(defi, s, s.etoiles), tr = 0; while (!r.avancer(1) && tr++ < 100000);
+            dire(!!r.chemin && !!sol && r.chemin.length === sol.length, t + ' : l’indice (recherche par tranches) trouve un chemin aussi court');
+            // les nombres écrits dans la consigne sont ceux du plateau
+            var txt = D.texte(defi, s) + ' ' + (defi.dit || ''), nb = (txt.match(/les (\d+|trois|deux) (étoiles|pions)/) || [])[1];
+            if (nb) { nb = nb === 'trois' ? 3 : nb === 'deux' ? 2 : +nb; var vrai = defi.but === 'captures' ? s.sq.filter(function (p) { return p && p.c === 'b'; }).length : s.etoiles.length; dire(nb === vrai, t + ' : la consigne annonce ' + nb + ', le plateau en a ' + vrai); }
+            var lim = (txt.match(/en (\d+) (coups|sauts)/) || [])[1];
+            if (lim) dire(+lim === defi.max, t + ' : la consigne annonce ' + lim + ' coups, la limite est ' + defi.max);
+            // les blancs jouent seuls : jamais un roi blanc face à des pièces noires (sinon il faudrait les règles de l'échec)
+            dire(!(E.roi(s, 'w') >= 0 && s.sq.some(function (p) { return p && p.c === 'b'; })), t + ' : pas de roi blanc face à des pièces noires');
+            if (defi.but === 'promotion') dire(s.sq.filter(function (p) { return p && p.c === 'w'; }).length === 1, t + ' : un seul pion blanc');
+            if (defi.but === 'etoiles' && age === 4) dire(s.etoiles.every(function (e) { return !s.sq[e]; }) && s.etoiles.length >= 2, t + ' : ' + s.etoiles.length + ' étoiles');
+            return;
+          }
+          if (defi.type === 'danger') {
+            var d = D.enDanger(s), blanches = s.sq.filter(function (p) { return p && p.c === 'w'; }).length;
+            dire(d.length >= 1 && d.length <= 2 && blanches - d.length >= 2, t + ' : ' + d.length + ' pièce(s) en danger sur ' + blanches + ' : ' + d.map(function (i) { return s.sq[i].t + nom(s, i); }).join(' '));
+            return;
+          }
+          var tous = E.coups(s), bons = tous.filter(function (c) { return D.juger(defi.type, s, c).ok; });
+          var liste = bons.map(function (c) { return coup(s, c); }).join(' ');
+          if (defi.type !== 'gratuit') {
+            var kw = E.roi(s, 'w'), kb = E.roi(s, 'b');
+            dire(kw >= 0 && kb >= 0 && !E.enEchec(s, 'b'), t + ' : deux rois, et le roi noir n’est pas déjà en échec (position possible)');
+            dire(s.sq.filter(function (p) { return p && p.t === 'K'; }).length === 2 && Math.max(Math.abs(kw % s.w - kb % s.w), Math.abs(Math.floor(kw / s.w) - Math.floor(kb / s.w))) > 1, t + ' : un seul roi par camp, et ils ne se touchent pas');
+            dire(!s.sq.some(function (p, j) { return p && p.t === 'P' && (j < s.w || j >= s.sq.length - s.w); }), t + ' : aucun pion sur la première ni la dernière rangée');
+          }
+          if (defi.type === 'gratuit') {
+            var prises = tous.filter(function (c) { return c.prise; });
+            dire(bons.length === 1 && prises.length >= 3, t + ' : ' + prises.length + ' prises possibles, une seule gratuite : ' + liste);
+          } else if (defi.type === 'echec') {
+            dire(bons.length >= 1 && bons.length <= 2 && tous.length >= 8 && !E.enEchec(s, 'w'), t + ' : ' + bons.length + ' échec(s) sur ' + tous.length + ' coups : ' + liste);
+            dire(bons.every(function (c) { var s2 = E.jouer(s, c); return !E.attaquee(s2, c.a, 'b'); }), t + ' : l’échec ne donne pas la pièce');
+          } else if (defi.type === 'sortir') {
+            var faux = 0; s.sq.forEach(function (p, j) { if (p && p.c === 'w') faux += E.pseudo(s, j).length; }); faux -= tous.length;
+            var facons = {}; tous.forEach(function (c) { facons[D.juger('sortir', s, c).comment] = 1; });
+            var attendu = ['fuite', 'capture', 'barrage'][k];
+            dire(E.enEchec(s, 'w') && tous.length >= 1 && faux >= 1 && Object.keys(facons).join() === attendu, t + ' : roi blanc en échec, ' + tous.length + ' parade(s), toutes par ' + Object.keys(facons).join(', ') + ' (attendu : ' + attendu + '), ' + faux + ' coups interdits : ' + liste);
+          } else if (defi.type === 'mat') {
+            var echecs = tous.filter(function (c) { return E.enEchec(E.jouer(s, c), 'b'); });
+            dire(bons.length >= 1 && bons.length <= 2 && echecs.length > bons.length - (k === 0 && i === 11 ? 1 : 0) && !E.enEchec(s, 'w'), t + ' ' + taille + ' : ' + bons.length + ' mat(s) parmi ' + echecs.length + ' échecs et ' + tous.length + ' coups : ' + liste);
+            // chaque mat annoncé est un vrai mat : le roi noir est en échec et les noirs n'ont plus aucun coup
+            dire(bons.every(function (c) { var s2 = E.jouer(s, c); return E.statut(s2) === 'mat' && s2.tour === 'b'; }), t + ' : après le coup, le moteur dit bien « mat »');
+          }
+        });
+      });
     });
   });
 });

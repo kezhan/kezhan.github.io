@@ -90,7 +90,8 @@
 
   function svg(type, couleur, classe) {
     var t = TEINTES[couleur] || TEINTES.w;
-    return '<svg class="' + (classe || 'dessin') + '" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g stroke="' + t.trait +
+    // l'ombre au sol est dessinée ici (une ellipse) : pas de filtre CSS, qui coûte cher sur une pièce qui bouge
+    return '<svg class="' + (classe || 'dessin') + '" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><ellipse cx="50" cy="93.5" rx="' + (type === 'X' ? 44 : type === 'P' ? 33 : 37) + '" ry="5" fill="#2e2350" opacity=".2"/><g stroke="' + t.trait +
       '" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">' + DESSINS[type](t) + '</g></svg>';
   }
   var ETOILE = '<svg class="dessin" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12 L61 37 L88 40 L68 58 L74 85 L50 71 L26 85 L32 58 L12 40 L39 37Z" fill="#ffc93c" stroke="#b9650a" stroke-width="5" stroke-linejoin="round"/><path d="M41 44 q9 -9 18 0" fill="none" stroke="#fff3c4" stroke-width="5" stroke-linecap="round"/></svg>';
