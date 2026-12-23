@@ -77,6 +77,8 @@ window.ILE_DES_JEUX = {
      texte: "En jeep dans quatre milieux en 3D : photographier les animaux, puis découvrir leurs adaptations, leurs repas et leurs empreintes."},
     {dossier: 'jeu-ecriture', titre: "Mon cahier d'écriture", quartier: 'lettres', lieu: 'ecriture',
      texte: "Écrire pour de vrai sur des lignes de cahier : traits et capitales, puis lettres attachées, mots, phrases et dictée."},
+    {dossier: 'jeu-route', titre: "Le chemin de l'école", quartier: 'monde', lieu: 'route',
+     texte: "Traverser, lire les panneaux, rouler à vélo : la sécurité routière sans jamais d'accident."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
