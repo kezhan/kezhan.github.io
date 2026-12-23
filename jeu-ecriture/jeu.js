@@ -221,7 +221,7 @@
   }
   // tolérance, en unités du modèle (100 = un interligne) : large à 4 ans, jamais plus fine qu'un bout de doigt
   function tol() {
-    var base = age === '4' ? (F.genre === 'geste' ? 64 : 54) : (F.txt.length > 2 ? 31 : 27), minPx = age === '4' ? 22 : 15;
+    var base = age === '4' ? (F.genre === 'geste' ? 42 : 36) : (F.txt.length > 2 ? 21 : 19), minPx = age === '4' ? 22 : 15;
     base = Math.max(base, minPx / G.k);
     if (T.phase !== 'pointille') base *= 1.15;
     return base * (1 + 0.15 * Math.min(3, T.essais));
@@ -411,7 +411,7 @@
     F = liste[rang];
     if (F.genre === 'geste') { var rp = page.getBoundingClientRect(); if (rp.width < 1.05 * rp.height) F = etroit(F); } clearTimeout(minuterie); stopDemo();
     var phase = etape.phases[iPhase];
-    T = { phase: phase, ti: 0, att: null, pos: 0, dec: { x: 0, y: 0 }, essais: 0, fautes: 0, lignes: 0, somme: 0, poids: 0, encres: [], fondus: [], fini: false, indice: false,
+    T = { phase: phase, ti: 0, att: null, pos: 0, dec: { x: 0, y: 0 }, essais: 0, fautes: 0, lignes: 0, somme: 0, poids: 0, encres: [], fondus: [], fini: false, indice: false, aides: 0, taps: 0,
       libre: !!F.libre && F.traits.length > 1, faits: {}, raison: '', couleur: age === '4' ? FEUTRES[(rang + iPhase) % FEUTRES.length] : PLUME };
     T.att = F.traits[0].pts;
     document.body.classList.remove('bravo'); page.dataset.phase = phase;
@@ -467,22 +467,37 @@
   }
   function milieu(pts) { var x = 0, y = 0; pts.forEach(function (p) { x += p.x; y += p.y; }); return { x: x / pts.length, y: y / pts.length }; }
   function borne(v, lim) { return Math.max(-lim, Math.min(lim, v)); }
-  function dtw(A, B) {                   // écart moyen entre deux traits, en laissant un peu de jeu sur le rythme
-    var n = A.length, r = Math.max(4, Math.round(n * 0.14)), INF = 1e12, prev = new Float64Array(n), curr = new Float64Array(n), i, j, d, m;
-    for (i = 0; i < n; i++) {
-      for (j = 0; j < n; j++) curr[j] = INF;
-      for (j = Math.max(0, i - r); j <= Math.min(n - 1, i + r); j++) {
-        d = Math.hypot(A[i].x - B[j].x, A[i].y - B[j].y);
-        if (i === 0 && j === 0) { curr[j] = 2 * d; continue; }
-        m = INF;
-        if (i > 0 && j > 0 && prev[j - 1] + 2 * d < m) m = prev[j - 1] + 2 * d;
-        if (i > 0 && prev[j] + d < m) m = prev[j] + d;
-        if (j > 0 && curr[j - 1] + d < m) m = curr[j - 1] + d;
-        curr[j] = m;
-      }
-      var tmp = prev; prev = curr; curr = tmp;
+  function rayon(pts, c) { var s = 0; pts.forEach(function (p) { s += (p.x - c.x) * (p.x - c.x) + (p.y - c.y) * (p.y - c.y); }); return Math.sqrt(s / pts.length); }
+  // Apparie deux traits de n points en laissant un peu de jeu sur le rythme, et rend trois mesures :
+  //   d : l'écart moyen ; p90 : l'écart que neuf points sur dix ne dépassent pas ;
+  //   dir : l'accord des directions le long du chemin (1 : on avance partout comme le modèle ; 0 : rien à voir ; -1 : à l'envers).
+  // L'écart moyen seul laissait passer un gribouillage resté près du trait, ou un trait droit à la place d'une courbe.
+  function compare(A, B) {
+    var n = A.length, r = Math.max(4, Math.round(n * 0.14)), INF = 1e12, D = new Float64Array(n * n), i, j, d, m;
+    for (i = 0; i < n * n; i++) D[i] = INF;
+    for (i = 0; i < n; i++) for (j = Math.max(0, i - r); j <= Math.min(n - 1, i + r); j++) {
+      d = Math.hypot(A[i].x - B[j].x, A[i].y - B[j].y);
+      if (!i && !j) { D[0] = 2 * d; continue; }
+      m = INF;
+      if (i && j && D[(i - 1) * n + j - 1] + 2 * d < m) m = D[(i - 1) * n + j - 1] + 2 * d;
+      if (i && D[(i - 1) * n + j] + d < m) m = D[(i - 1) * n + j] + d;
+      if (j && D[i * n + j - 1] + d < m) m = D[i * n + j - 1] + d;
+      D[i * n + j] = m;
     }
-    return prev[n - 1] / (2 * n);
+    var w = Math.max(2, Math.min(4, Math.round(n / 12))), ec = [], sc = 0, sp = 0;
+    i = j = n - 1;
+    for (;;) {                           // on remonte l'appariement, de la fin au début
+      ec.push(Math.hypot(A[i].x - B[j].x, A[i].y - B[j].y));
+      var a0 = A[Math.max(0, i - w)], a1 = A[Math.min(n - 1, i + w)], b0 = B[Math.max(0, j - w)], b1 = B[Math.min(n - 1, j + w)];
+      var ax = a1.x - a0.x, ay = a1.y - a0.y, bx = b1.x - b0.x, by = b1.y - b0.y, la = Math.hypot(ax, ay);
+      if (la > 1e-6) sc += (ax * bx + ay * by) / la;
+      sp += Math.hypot(bx, by);
+      if (!i && !j) break;
+      var c1 = i && j ? D[(i - 1) * n + j - 1] : INF, c2 = i ? D[(i - 1) * n + j] : INF, c3 = j ? D[i * n + j - 1] : INF;
+      if (c1 <= c2 && c1 <= c3) { i--; j--; } else if (c2 <= c3) i--; else j--;
+    }
+    ec.sort(function (x, y) { return x - y; });
+    return { d: D[n * n - 1] / (2 * n), p90: ec[Math.floor(0.9 * (ec.length - 1))], dir: sp > 1e-6 ? sc / sp : 1 };
   }
   function aire(P, a, b) {                // aire signée balayée entre les points a et b (son signe dit dans quel sens ça tourne)
     var s = 0, i; for (i = a; i < b; i++) s += P[i].x * P[i + 1].y - P[i + 1].x * P[i].y;
@@ -499,23 +514,56 @@
     }
     return false;
   }
-  // compare le trait U de l'enfant au trait attendu E (ou à son début, si l'enfant a levé le crayon en route)
-  function essai(U, E, lim) {
+  function boiteDe(pts) { var b = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }; pts.forEach(function (p) { b.x0 = Math.min(b.x0, p.x); b.x1 = Math.max(b.x1, p.x); b.y0 = Math.min(b.y0, p.y); b.y1 = Math.max(b.y1, p.y); }); return b; }
+  // Pose le trait U de l'enfant à côté du trait E : ramenés au même nombre de points, U est recentré sur E (de « lim » au plus)
+  // et, si « ech » le permet, remis à sa taille : [mini, maxi] garde les proportions (un geste un peu plus petit ou plus grand
+  // reste le bon geste) ; 'libre' étire largeur et hauteur à part, sans limite de place (la bonne forme, mais mal posée ?).
+  function forme(U, E, lim, ech) {
+    var Lu = longueur(U), Le = longueur(E), N = Math.max(12, Math.min(150, Math.round(Math.max(Lu, Le) / 11)));
+    var Eu = echant(E, N), Uu = echant(U, N), ce = milieu(Eu), cu = milieu(Uu), sx = 1, sy = 1;
+    if (ech === 'libre') {
+      var be = boiteDe(Eu), bu = boiteDe(Uu);
+      if (be.x1 - be.x0 > 40 && bu.x1 - bu.x0 > 8) sx = Math.max(0.4, Math.min(2.5, (be.x1 - be.x0) / (bu.x1 - bu.x0)));
+      if (be.y1 - be.y0 > 40 && bu.y1 - bu.y0 > 8) sy = Math.max(0.4, Math.min(2.5, (be.y1 - be.y0) / (bu.y1 - bu.y0)));
+      ce = { x: (be.x0 + be.x1) / 2, y: (be.y0 + be.y1) / 2 }; cu = { x: (bu.x0 + bu.x1) / 2, y: (bu.y0 + bu.y1) / 2 };
+    } else if (ech) { var re = rayon(Eu, ce), ru = rayon(Uu, cu); if (re > 20 && ru > 4) sx = sy = Math.max(ech[0], Math.min(ech[1], re / ru)); }
+    var t = { x: borne(ce.x - cu.x, lim.x), y: borne(ce.y - cu.y, lim.y) };
+    var Ut = Uu.map(function (p) { return { x: cu.x + (p.x - cu.x) * sx + t.x, y: cu.y + (p.y - cu.y) * sy + t.y }; }), c = compare(Ut, Eu);
+    var bt = boiteDe(Ut), bm = boiteDe(Eu);
+    c.deb = dist(Ut[0], Eu[0]); c.fin = dist(Ut[N - 1], Eu[N - 1]); c.t = t; c.s = sx; c.sy = sy;
+    c.boite = Math.max(Math.abs(bt.x1 - bt.x0 - bm.x1 + bm.x0), Math.abs(bt.y1 - bt.y0 - bm.y1 + bm.y0));    // un « < » n'est pas un trait debout : il prend bien plus de place en largeur
+    c.ratio = longueur(Uu) / Math.max(1, longueur(Eu)); c.tourne = tourneMal(Uu, Eu, Math.max(Lu, Le)); c.j = E.length - 1;
+    return c;
+  }
+  // L'enfant a peut-être levé le crayon en route : on cherche le début de E qui va jusque-là où il s'est arrêté. Quand le
+  // modèle repasse sur lui-même (les jambes du n, du m, du p), plusieurs endroits conviennent : on garde celui qui ressemble le plus.
+  function debutDe(U, E, lim) {
     var Lu = longueur(U), n = E.length, uf = U[U.length - 1];
     var t0 = { x: borne(E[0].x - U[0].x, lim.x), y: borne(E[0].y - U[0].y, lim.y) };
-    var jmin = Math.min(n - 1, Math.floor(0.55 * Lu / PAS)), jmax = Math.min(n - 1, Math.ceil(1.7 * Lu / PAS) + 3), j, best = jmax, dm = 1e9, d;
-    for (j = jmin; j <= jmax; j++) { d = Math.hypot(E[j].x - uf.x - t0.x, E[j].y - uf.y - t0.y); if (d < dm - 0.01) { dm = d; best = j; } }
-    var finE = Math.max(2, Math.round(Math.min(40, 0.1 * n * PAS) / PAS));
-    if (best >= n - 1 - finE) best = n - 1;
-    var Ej = E.slice(0, best + 1), Lj = best * PAS, N = Math.max(12, Math.min(150, Math.round(Math.max(Lu, Lj) / 11)));
-    var Eu = echant(Ej, N), Uu = echant(U, N), ce = milieu(Eu), cu = milieu(Uu), t = { x: borne(ce.x - cu.x, lim.x), y: borne(ce.y - cu.y, lim.y) };
-    var Ut = Uu.map(function (p) { return { x: p.x + t.x, y: p.y + t.y }; });
-    return { d: dtw(Ut, Eu), tourne: tourneMal(Uu, Eu, Math.max(Lu, Lj)), j: best, t: t, complet: best === n - 1, ratio: Lu / Math.max(1, Lj), Lu: Lu, libreD: dtw(Uu.map(function (p) { return { x: p.x + ce.x - cu.x, y: p.y + ce.y - cu.y }; }), Eu) };
+    var jmin = Math.min(n - 1, Math.floor(0.55 * Lu / PAS)), jmax = Math.min(n - 1, Math.ceil(1.7 * Lu / PAS) + 3), j, ds = [], cands = [], dmin = 1e9;
+    for (j = jmin; j <= jmax; j++) { ds[j] = Math.hypot(E[j].x - uf.x - t0.x, E[j].y - uf.y - t0.y); dmin = Math.min(dmin, ds[j]); }
+    for (j = jmin; j <= jmax; j++) if ((j === jmin || ds[j] <= ds[j - 1]) && (j === jmax || ds[j] < ds[j + 1]) && ds[j] <= dmin + 30) cands.push(j);
+    cands.sort(function (a, b) { return ds[a] - ds[b]; });
+    var finE = Math.max(2, Math.round(Math.min(40, 0.1 * n * PAS) / PAS)), mieux = null, vus = {};
+    cands.slice(0, 4).forEach(function (best) {
+      if (best >= n - 1 - finE) best = n - 1;
+      if (vus[best]) return; vus[best] = 1;
+      var c = forme(U, E.slice(0, best + 1), lim, null); c.j = best; c.ratio = Lu / Math.max(1, best * PAS); c.cout = c.d * (1 + Math.abs(1 - c.ratio)) / Math.max(0.2, c.dir);
+      if (!mieux || c.cout < mieux.cout) mieux = c;
+    });
+    return mieux;
   }
+  // les seuils du regard, selon l'âge : plus larges à 4 ans. p90, deb, fin : en multiples de la tolérance.
+  // Réglés sur des milliers de tracés simulés (outils/traces.js) : une main qui tremble fort donne au pire d = 0,3 tolérance,
+  // p90 = 0,6, deb = fin = 0,65, boite = 0,9 et dir = 0,84 ; un gribouillage, un trait droit pour une courbe ou un autre trait
+  // dépassent presque toujours l'un de ces seuils. Chaque refus relâche un peu la tolérance : personne ne reste coincé.
+  function seuils() { return age === '4' ? SEUILS4 : SEUILS7; }
+  var SEUILS4 = { dir: 0.62, p90: 1.8, deb: 1.6, fin: 1.8, boite: 2.2, ech: [0.7, 1.4], long: [0.55, 2] }, SEUILS7 = { dir: 0.68, p90: 1.8, deb: 1.5, fin: 1.7, boite: 2.2, ech: [0.78, 1.28], long: [0.6, 1.7] };
+  function bonne(c, tl, S, fin) { return c.d <= tl && c.dir >= S.dir && c.p90 <= S.p90 * tl && c.deb <= S.deb * tl && c.boite <= S.boite * tl && (!fin || c.fin <= S.fin * tl); }
   function limites() {                   // de combien le geste peut être décalé par rapport à l'endroit prévu
     if (T.phase === 'pointille') { var t = tol() * 0.55; return { x: t, y: t }; }
     var premier = T.ti === 0 && T.pos === 0;
-    if (age === '4') return premier ? { x: 150, y: 70 } : { x: 70, y: 55 };
+    if (age === '4') return premier ? { x: 150, y: 70 } : { x: 55, y: 45 };
     return premier ? { x: F.txt.length > 2 ? 120 : 90, y: 36 } : { x: 48, y: 30 };
   }
   function attenduDe(i) { var d = T.dec; return (i === T.ti ? T.att : F.traits[i].pts).map(function (p) { return { x: p.x + d.x, y: p.y + d.y }; }); }
@@ -523,7 +571,7 @@
   // les hauteurs sur les lignes du cahier (7 ans) : rend un conseil, ou '' si tout va bien
   function lignes(U, E) {
     if (!estCur() || longueur(E) < 60) return '';
-    var u = hautBas(U), e = hautBas(E), seuil = Math.max(36, 17 / G.k), dh = u.haut - e.haut, db = u.bas - e.bas;
+    var u = hautBas(U), e = hautBas(E), seuil = Math.max(36, 0.1 * (e.bas - e.haut), 17 / G.k), dh = u.haut - e.haut, db = u.bas - e.bas;   // un f, haut de cinq interlignes, a droit à un peu plus de jeu qu'un e
     var cible = Math.round(-e.haut / 100), sous = Math.round(e.bas / 100);
     if (dh > seuil) return cible >= 3 ? 'Ta boucle doit monter jusqu’à la troisième ligne.' : cible === 2 ? 'Monte jusqu’à la deuxième ligne.' : 'Ta lettre doit toucher la première petite ligne.';
     if (dh < -seuil) return cible >= 3 ? 'Pas plus haut que la troisième ligne.' : cible === 2 ? 'Arrête-toi à la deuxième ligne.' : 'Pas si haut : arrête-toi à la première petite ligne.';
@@ -546,7 +594,8 @@
     if (T.libre) {
       var mieux = -1, dm = 1e9;
       for (i = 0; i < F.traits.length; i++) if (!T.faits[i]) { var a = F.traits[i].pts, d = Math.min(dist(U[0], a[0]), dist(U[0], a[a.length - 1])); if (d < dm) { dm = d; mieux = i; } }
-      cible = mieux; T.ti = cible; T.att = F.traits[cible].pts; T.pos = 0;
+      // un trait commencé puis lâché en route se reprend là où il s'est arrêté (avant, on le faisait recommencer du début)
+      if (!(T.pos > 0 && !T.faits[T.ti] && dist(U[0], T.att[0]) <= dm)) { cible = mieux; T.ti = cible; T.att = F.traits[cible].pts; T.pos = 0; }
     }
     E = attenduDe(cible);
     if (E.length < 2) {                  // un point à poser
@@ -554,36 +603,51 @@
       if (dist(cu, E[0]) <= rayon && Lu <= Math.max(70, 26 / G.k)) return { ok: true, complet: true, d: dist(cu, E[0]) * 0.4, t: { x: 0, y: 0 }, pts: [cu] };
       return { ok: false, raison: 'point' };
     }
-    if (Lu < Math.max(10, 7 / G.k)) return { ok: false, raison: 'rien' };
-    if ((E.length - 1) * PAS * G.k < 34) {  // un tout petit trait à l'écran (barre du t, accent) : sa place et son sens suffisent
+    var petitTrait = (E.length - 1) * PAS * G.k < 34;
+    if (Lu < (petitTrait ? 3 / G.k : Math.max(10, 7 / G.k))) return { ok: false, raison: 'rien' };
+    if (petitTrait) {                    // un tout petit trait à l'écran (barre du t, accent) : sa place et son sens suffisent
       var cE = milieu(E), cU = milieu(U), sE = { x: E[E.length - 1].x - E[0].x, y: E[E.length - 1].y - E[0].y }, sU = { x: U[U.length - 1].x - U[0].x, y: U[U.length - 1].y - U[0].y };
       if (dist(cE, cU) <= tl + Math.max(lim.x, lim.y) * 0.6 && Lu * G.k < 80) {
-        if (Math.hypot(sE.x, sE.y) > 30 && sE.x * sU.x + sE.y * sU.y < 0) return { ok: false, raison: 'sens' };
+        if (Math.hypot(sE.x, sE.y) > 30 && Lu * G.k > 9 && sE.x * sU.x + sE.y * sU.y < 0) return { ok: false, raison: 'sens' };
         return { ok: true, complet: true, d: dist(cE, cU) * 0.5, t: { x: 0, y: 0 } };
       }
     }
-    r = essai(U, E, lim);
+    var S = seuils(), relache = 1 + 0.12 * Math.min(3, T.essais), Sr = { dir: S.dir / relache, p90: S.p90, deb: S.deb, fin: S.fin, boite: S.boite };
+    // 1. le trait entier, à sa taille près ; 2. sinon, peut-être seulement son début (le crayon levé en route)
+    r = forme(U, E, lim, S.ech); T.vu = { d: r.d, p90: r.p90, dir: r.dir, deb: r.deb, fin: r.fin, boite: r.boite, ratio: r.ratio, s: r.s, tl: tl };
+    var bon = bonne(r, tl, Sr, true) && r.ratio > S.long[0] && r.ratio < S.long[1];      // la longueur : une main qui tremble allonge le trait, un gribouillage le double
+    if (!bon) {                          // un morceau seulement : il doit alors bien suivre le chemin, plus près qu'un trait entier
+      var rp = debutDe(U, E, lim);
+      if (rp && (rp.j === E.length - 1 ? bonne(rp, tl, Sr, true) && rp.ratio > 0.55 && rp.ratio < 1.8 : bonne(rp, 0.7 * tl, Sr, true) && rp.ratio > 0.7 && rp.ratio < 1.45)) { r = rp; bon = true; }
+    }
     var corde = { x: E[r.j].x - E[0].x, y: E[r.j].y - E[0].y }, cu2 = { x: U[U.length - 1].x - U[0].x, y: U[U.length - 1].y - U[0].y };
     var envers = Math.hypot(corde.x, corde.y) > 30 && (corde.x * cu2.x + corde.y * cu2.y) < 0;
-    var bon = r.d <= tl && r.ratio > 0.55 && r.ratio < 1.8 && !envers;
-    if (bon && r.tourne) return { ok: false, raison: 'sens', texte: 'Tu tournes dans le mauvais sens. Regarde bien le geste, puis à toi.' };
+    if (envers) bon = false;
+    if (bon && r.tourne && T.essais < 2) return { ok: false, raison: 'sens', texte: 'Tu tournes dans le mauvais sens. Regarde bien le geste, puis à toi.' };
     if (bon) {
-      if (r.complet) {
+      var note = r.d + 0.8 * tl * Math.abs(1 - r.s);                     // pour les étoiles : l'écart, et la taille si elle n'y est pas
+      if (r.j === E.length - 1) {
         var lg = T.lignes < 2 ? lignes(U, E) : '';
         if (lg) return { ok: false, raison: 'ligne', texte: lg };
         if (age === '4' && T.phase !== 'pointille' && F.genre !== 'geste' && T.lignes < 1) { var hu = hautBas(U), he = hautBas(E); if (he.bas - he.haut > 200 && (hu.bas - hu.haut) < 0.6 * (he.bas - he.haut)) return { ok: false, raison: 'ligne', texte: 'Plus grand ! De la ligne du bas jusqu’à la ligne du haut.' }; }
-        return { ok: true, complet: true, d: r.d, t: r.t };
+        return { ok: true, complet: true, d: note, t: r.t };
       }
       // l'enfant a levé le crayon en chemin : on garde ce morceau s'il est assez long, et on repart de là
-      if (E.length * PAS >= 200 && r.j * PAS >= Math.max(50, 0.08 * E.length * PAS)) return { ok: true, complet: false, d: r.d, t: r.t, j: r.j };
+      if (E.length * PAS >= 200 && r.j * PAS >= Math.max(50, 0.08 * E.length * PAS)) return { ok: true, complet: false, d: note, t: r.t, j: r.j };
       return { ok: false, raison: 'bout' };
     }
-    // pourquoi ça ne va pas : à l'envers ? un autre trait d'abord ? mal placé ? ou la forme ?
-    var Er = E.slice().reverse(), rr = essai(U, Er, { x: lim.x + tl, y: lim.y + tl });
-    if (envers || (rr.d <= tl * 1.1 && rr.d < r.d * 0.8 && rr.j > 0.5 * E.length)) return { ok: false, raison: 'sens' };
-    if (!T.libre) for (i = T.ti + 1; i < F.traits.length; i++) { var Ek = attenduDe(i); if (Ek.length > 1 && dist(U[0], Ek[0]) < dist(U[0], E[0]) && essai(U, Ek, lim).d <= tl) return { ok: false, raison: 'ordre' }; }
+    // pourquoi ça ne va pas : à l'envers ? un autre trait d'abord ? la bonne forme mal posée ou pas à la bonne taille ? ou la forme ?
+    var Er = E.slice().reverse(), large = { x: lim.x + tl, y: lim.y + tl }, rr = forme(U, Er, large, S.ech);
+    if (envers || (rr.d <= tl * 1.1 && rr.dir >= S.dir && rr.d < r.d * 0.8)) return { ok: false, raison: 'sens' };
+    if (!T.libre) for (i = T.ti + 1; i < F.traits.length; i++) { var Ek = attenduDe(i); if (Ek.length > 1 && dist(U[0], Ek[0]) < dist(U[0], E[0])) { var rk = forme(U, Ek, lim, S.ech); if (bonne(rk, tl, S, true)) return { ok: false, raison: 'ordre' }; } }
+    var rl = forme(U, E, { x: 1e9, y: 1e9 }, 'libre');
+    if (rl.d <= tl && rl.dir >= S.dir && rl.p90 <= S.p90 * tl && rl.ratio > 0.4 && rl.ratio < 2.2) {
+      if (estCur()) { var l2 = lignes(U, E); if (l2) return { ok: false, raison: 'ligne', texte: l2 }; }
+      if (dist(U[0], E[0]) > Math.max(lim.x, lim.y) + tl * 1.2) return { ok: false, raison: 'depart', texte: ou(E) };
+      if (rl.s > 1.3 || rl.sy > 1.3) return { ok: false, raison: 'taille', texte: age === '4' ? 'C’est ça ! Mais plus grand, sur tout le chemin.' : 'C’est la bonne forme, mais trop petite. Regarde les lignes.' };
+      if (rl.s < 0.77 || rl.sy < 0.77) return { ok: false, raison: 'taille', texte: age === '4' ? 'C’est ça ! Mais moins grand, reste sur le chemin.' : 'C’est la bonne forme, mais trop grande. Regarde les lignes.' };
+    }
     if (dist(U[0], E[0]) > Math.max(lim.x, lim.y) + tl * 1.2 && dist(U[0], E[0]) > 0.3 * Lu) return { ok: false, raison: 'depart', texte: ou(E) };
-    if (r.libreD <= tl && r.ratio > 0.55 && r.ratio < 1.8 && estCur()) { var l2 = lignes(U, E); if (l2) return { ok: false, raison: 'ligne', texte: l2 }; }
     if (r.ratio <= 0.55) return { ok: false, raison: 'bout' };
     return { ok: false, raison: 'forme' };
   }
@@ -597,7 +661,8 @@
     var dt = Math.max(1, ev.timeStamp - c.t), v = d / dt, e;
     c.t = ev.timeStamp;
     if (ev.pointerType === 'pen' && ev.pressure > 0 && ev.pressure !== 0.5) e = 0.55 + 0.9 * ev.pressure;
-    else e = 1.12 - Math.min(0.34, v * 0.16);                           // le trait s'affine un peu quand la main va vite
+    else if (age === '7') e = 0.95 + 0.33 * (p.y - ly) * G.k / d - Math.min(0.16, v * 0.08);   // la plume : des pleins en descendant, des déliés en montant
+    else e = 1.12 - Math.min(0.34, v * 0.16);                           // le feutre : le trait s'affine un peu quand la main va vite
     e = c.e + (e - c.e) * 0.35; c.e = e;
     // on ne dessine que le petit bout nouveau
     var k = G.k, ox = G.ze.x, oy = G.ze.y, ax = ox + lx * k, ay = oy + ly * k, bx = ox + p.x * k, by = oy + p.y * k, nx = (ax + bx) / 2, ny = (ay + by) / 2;
@@ -611,11 +676,15 @@
     if (ev.pointerType === 'pen') dernierStylet = ev.timeStamp;
     // la paume : un doigt qui se pose pendant ou juste après le stylet, ou un contact très large, n'écrit pas
     if (ev.pointerType === 'touch' && (ev.timeStamp - dernierStylet < 1500 || ev.width > 64 || ev.height > 64)) return;
-    if (course) { if (ev.pointerType === 'pen' && course.type === 'touch') { course = null; encre(); } else return; }
+    if (course) {
+      // le stylet l'emporte sur un doigt ; et un doigt posé qui ne bouge pas (la main qui tient la tablette, le bord de la paume)
+      // laisse la place au doigt qui arrive pour écrire. Sinon, un second doigt pendant le tracé est ignoré.
+      if ((ev.pointerType === 'pen' && course.type === 'touch') || (ev.pointerType === 'touch' && course.type === 'touch' && course.long < 14 && ev.timeStamp - course.t0 > 180)) { course = null; encre(); } else return;
+    }
     ev.preventDefault(); audio(); stopDemo(); clearTimeout(minuterie); conseil('');
     try { toile.setPointerCapture(ev.pointerId); } catch (e) { }
     var r = toile.getBoundingClientRect(), p = ici(ev, r);
-    course = { id: ev.pointerId, type: ev.pointerType, p: [p.x, p.y, 1], e: 1, long: 0, t: ev.timeStamp, mx: G.ze.x + p.x * G.k, my: G.ze.y + p.y * G.k, r: r };
+    course = { id: ev.pointerId, type: ev.pointerType, p: [p.x, p.y, 1], e: 1, long: 0, t: ev.timeStamp, t0: ev.timeStamp, mx: G.ze.x + p.x * G.k, my: G.ze.y + p.y * G.k, r: r };
     c2.fillStyle = T.couleur; c2.beginPath(); c2.arc(course.mx, course.my, G.trait * 0.5, 0, 6.3); c2.fill();
   });
   toile.addEventListener('pointermove', function (ev) {
@@ -632,13 +701,18 @@
     var n = c.p.length; c2.strokeStyle = T.couleur; c2.lineWidth = G.trait * c.e; c2.beginPath(); c2.moveTo(c.mx, c.my); c2.lineTo(G.ze.x + c.p[n - 3] * G.k, G.ze.y + c.p[n - 2] * G.k); c2.stroke();
     var v = juge(c);
     if (v.ok) return reussi(c, v);
-    if (v.raison === 'rien') { encre(); return; }
-    // pas encore : l'encre pâlit, un conseil, et on remontre. Jamais de punition.
-    T.essais++; T.fautes++; if (v.raison === 'ligne') T.lignes++; T.raison = v.raison; faitPalir(c.p); SON.doux();
+    if (v.raison === 'rien') {           // un simple tapotement : ce n'est pas une faute, mais l'enfant ne sait peut-être pas quoi faire : on lui montre
+      encre(); T.taps = (T.taps || 0) + 1; T.aides++;
+      if (T.taps >= 2) conseil(age === '4' ? 'Pose ton doigt sur le point vert, et glisse sans le lever.' : 'Pose ton doigt ou ton stylet sur le point vert, puis glisse pour écrire.');
+      if (T.phase === 'dictee') { if (T.taps >= 2) { T.indice = true; guides(); } return; }
+      minuterie = setTimeout(demoTrait, 350); return;
+    }
+    // pas encore : l'encre pâlit, un conseil, et on remontre le bon geste. Jamais de punition.
+    T.essais++; T.fautes++; T.aides++; T.taps = 0; if (v.raison === 'ligne') T.lignes++; T.raison = v.raison; faitPalir(c.p); SON.doux();
     conseil(v.texte || { point: 'Pose juste un petit point, ici.', ordre: 'Pas encore celui-là : d’abord le trait du point vert.', sens: 'Dans l’autre sens ! Regarde bien, puis à toi.',
       depart: 'Pars du point vert.', bout: 'Continue jusqu’au bout du chemin.', forme: T.phase === 'pointille' ? 'Presque ! Suis bien le chemin.' : 'Presque ! Regarde encore le geste.' }[v.raison]);
     if (T.phase === 'dictee') { if (T.essais >= 2) { T.indice = true; guides(); } return; }
-    if (v.raison === 'sens' || v.raison === 'forme' || v.raison === 'depart' || T.essais >= 2) minuterie = setTimeout(demoTrait, 500);
+    minuterie = setTimeout(demoTrait, 500);
   }
   toile.addEventListener('pointerup', leve); toile.addEventListener('pointercancel', leve);
   toile.addEventListener('contextmenu', function (e) { e.preventDefault(); });
@@ -646,7 +720,7 @@
 
   function reussi(c, v) {
     var poids = Math.max(20, c.long / G.k), q = Math.max(0, 1 - v.d / tol());
-    T.somme += q * poids; T.poids += poids; T.raison = 'ok'; T.essais = 0; T.lignes = 0; T.indice = false;
+    T.somme += q * poids; T.poids += poids; T.raison = 'ok'; T.essais = 0; T.lignes = 0; T.taps = 0; T.indice = false;
     T.encres.push({ p: c.p, c: T.couleur });
     if (T.phase !== 'pointille') { T.dec.x += v.t.x * -1; T.dec.y += v.t.y * -1; }   // la suite se pose là où l'enfant a vraiment écrit
     if (!v.complet) {                    // un morceau du fil : on repart d'où l'on s'est arrêté
@@ -750,7 +824,7 @@
     },
     etat: function () {
       return { ecran: document.body.dataset.ecran, age: age, etape: etape && etape.id, fiche: F && F.id, rang: rang, nb: liste.length, phase: T && T.phase, ti: T && T.ti, pos: T && T.pos, traits: F && F.traits.length, fini: T && T.fini,
-        raison: T && T.raison, libre: T && T.libre, faits: T && Object.keys(T.faits).length, k: G.k, empile: G.empile, conseil: $('conseil').hidden ? '' : $('conseil').textContent, fautes: T && T.fautes };
+        raison: T && T.raison, vu: T && T.vu, libre: T && T.libre, faits: T && Object.keys(T.faits).length, k: G.k, empile: G.empile, conseil: $('conseil').hidden ? '' : $('conseil').textContent, fautes: T && T.fautes, aides: T && T.aides };
     },
     garde: function () { return JSON.parse(JSON.stringify(etat)); },
     // ouvre directement une fiche (âge, page, rang, phase) : pour outils/traces.js et outils/jouer.js

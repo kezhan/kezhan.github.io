@@ -1,6 +1,7 @@
 // Mesure la reconnaissance du tracé : des centaines de tracés simulés (graine fixe), envoyés au jeu comme de vrais
 // événements de pointeur, pour chaque modèle, chaque trait, chaque phase, aux deux âges.
-//   - tracés JUSTES mais maladroits (doivent être acceptés) : exact, tremblé, très tremblé, décalé, lent, rapide, plus petit, plus grand,
+//   - tracés JUSTES mais maladroits (doivent être acceptés) : exact, tremblé, très tremblé, extrême (tremblement x 2,4,
+//     décalage x 1,5 et taille de 0,8 à 1,25 à la fois : pour voir la marge, on n'exige pas qu'ils passent tous), décalé, lent, rapide, plus petit, plus grand,
 //     maladroit (tout à la fois), en deux fois (crayon levé au milieu) ;
 //   - tracés FAUX (doivent être refusés, avec un conseil) : à l'envers, un autre trait d'abord (ordre), une autre forme
 //     (droit au lieu de courbe, miroir, trait d'une autre fiche), gribouillage, tapotement, mauvaise hauteur (7 ans).
@@ -59,23 +60,27 @@ function dansLaPage(arg) {
 
   // les tracés justes : (trait attendu en pixels, âge, ligne d'écriture en pixels) -> points
   var P4 = { amp: 9, grain: 2, dec: 14, petit: 0.85, grand: 1.18 }, P7 = { amp: 6, grain: 1.5, dec: 9, petit: 0.87, grand: 1.15 };
+  // Sur un petit écran l'écriture est petite et la main ralentit : le tremblement, le décalage et l'écart entre deux points
+  // ne dépassent jamais une part de l'interligne à l'écran (I = 100 k pixels).
   var JUSTES = {
     exact: function (E) { return echant(E, 6); },
-    tremble: function (E, R) { return tremble(echant(E, 5), R.amp, R.grain); },
-    'tres-tremble': function (E, R) { return tremble(echant(E, 5), R.amp * 1.6, R.grain * 1.3); },
-    decale: function (E, R) { var a = entre(0, 6.283); return decale(echant(E, 6), R.dec * Math.cos(a), R.dec * Math.sin(a)); },
-    lent: function (E) { var P = tremble(echant(E, 1.5), 2.5, 0.7), out = []; P.forEach(function (p) { out.push(p); if (alea() < 0.06) { out.push({ x: p.x + 0.3, y: p.y }); out.push({ x: p.x, y: p.y + 0.3 }); } }); return out; },
-    rapide: function (E) { return echant(E, 28); },
+    tremble: function (E, R, I) { return tremble(echant(E, 5), Math.min(R.amp, 0.12 * I), Math.min(R.grain, 0.03 * I)); },
+    'tres-tremble': function (E, R, I) { return tremble(echant(E, 5), Math.min(R.amp * 1.6, 0.19 * I), Math.min(R.grain * 1.3, 0.04 * I)); },
+    extreme: function (E, R, I) { var a = entre(0, 6.283), k = entre(0.8, 1.25), d = 1.5 * Math.min(R.dec, 0.18 * I); return decale(echelle(tremble(echant(E, 6), Math.min(R.amp * 2.4, 0.28 * I), Math.min(R.grain * 1.5, 0.05 * I)), k), d * Math.cos(a), d * Math.sin(a)); },
+    decale: function (E, R, I) { var a = entre(0, 6.283), d = Math.min(R.dec, 0.18 * I); return decale(echant(E, 6), d * Math.cos(a), d * Math.sin(a)); },
+    lent: function (E, R, I) { var P = tremble(echant(E, 1.5), Math.min(2.5, 0.05 * I), 0.7), out = []; P.forEach(function (p) { out.push(p); if (alea() < 0.06) { out.push({ x: p.x + 0.3, y: p.y }); out.push({ x: p.x, y: p.y + 0.3 }); } }); return out; },
+    rapide: function (E, R, I) { return echant(E, Math.max(8, Math.min(28, 0.35 * I))); },
     petit: function (E, R) { return echelle(echant(E, 6), R.petit); },
     grand: function (E, R) { return echelle(echant(E, 6), R.grand); },
-    maladroit: function (E, R) { var a = entre(0, 6.283), k = entre(0.9, 1.12); return decale(echelle(tremble(echant(E, 7), R.amp * 0.75, R.grain), k), 0.6 * R.dec * Math.cos(a), 0.6 * R.dec * Math.sin(a)); }
+    maladroit: function (E, R, I) { var a = entre(0, 6.283), k = entre(0.9, 1.12), d = 0.6 * Math.min(R.dec, 0.18 * I); return decale(echelle(tremble(echant(E, 7), Math.min(R.amp * 0.75, 0.1 * I), Math.min(R.grain, 0.03 * I)), k), d * Math.cos(a), d * Math.sin(a)); }
   };
   var FAUX = {
     envers: function (E) { return echant(E.slice().reverse(), 6); },
     droit: function (E) { return long(E) > 1.5 * Math.hypot(E[E.length - 1].x - E[0].x, E[E.length - 1].y - E[0].y) + 30 ? null : 'sans objet'; },   // rempli plus bas
     gribouille: function (E) {
-      var b = boite(E), w = Math.max(60, b.x1 - b.x0), h = Math.max(60, b.y1 - b.y0), L = Math.max(260, long(E) * entre(0.8, 1.6)), P = [{ x: entre(b.x0, b.x1), y: entre(b.y0, b.y1) }], l = 0;
-      while (l < L) { var q = { x: entre(b.x0 - 0.1 * w, b.x1 + 0.1 * w), y: entre(b.y0 - 0.1 * h, b.y1 + 0.1 * h) }; l += Math.hypot(q.x - P[P.length - 1].x, q.y - P[P.length - 1].y); P.push(q); }
+      // des allers-retours au hasard autour du trait attendu, au moins six, dans un cadre d'au moins 110 px de côté
+      var b = boite(E), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, w = Math.max(110, b.x1 - b.x0), h = Math.max(110, b.y1 - b.y0), L = Math.max(260, long(E) * entre(0.8, 1.6)), P = [{ x: cx + entre(-w, w) / 2, y: cy + entre(-h, h) / 2 }], l = 0;
+      while (l < L || P.length < 7) { var q = { x: cx + entre(-0.55 * w, 0.55 * w), y: cy + entre(-0.55 * h, 0.55 * h) }; l += Math.hypot(q.x - P[P.length - 1].x, q.y - P[P.length - 1].y); P.push(q); }
       return echant(P, 7);
     },
     tape: function (E) { var p = alea() < 0.5 ? E[0] : { x: E[0].x + entre(-60, 60), y: E[0].y + entre(-60, 60) }; return [p, { x: p.x + 1, y: p.y }, { x: p.x + 1, y: p.y + 1 }]; }
@@ -90,10 +95,10 @@ function dansLaPage(arg) {
   }
   function joue(pts) {                   // rend ce que le jeu en a pensé
     var a = etat(); trace(pts); var b = etat();
-    if (b.fini || b.ti !== a.ti || b.faits !== a.faits) return { v: 'accepte' };
-    if (b.pos !== a.pos) return { v: 'partiel' };
-    if (b.fautes > a.fautes) return { v: 'refuse', raison: b.raison, conseil: b.conseil };
-    return { v: 'rien', conseil: b.conseil };
+    if (b.fini || b.faits !== a.faits || (!a.libre && b.ti !== a.ti)) return { v: 'accepte', vu: b.vu };
+    if (b.pos !== a.pos) return { v: 'partiel', vu: b.vu };
+    if (b.fautes > a.fautes) return { v: 'refuse', raison: b.raison, conseil: b.conseil, aide: b.aides > a.aides || !!b.conseil, vu: b.vu };
+    return { v: 'rien', conseil: b.conseil, aide: b.aides > a.aides, vu: b.vu };
   }
 
   var res = [], ages = SEUL_AGE ? [SEUL_AGE] : ['4', '7'];
@@ -110,7 +115,7 @@ function dansLaPage(arg) {
           function essai(nom, juste, fab) {
             ouvre(age, e.id, rang, ph); if (!avanceJusqua(ti)) return;
             var E = C.attendu(), pts = fab(E); if (!pts || pts === 'sans objet') return;
-            var r = joue(pts), o = { nom: nom, juste: juste }, k2; for (k2 in base) o[k2] = base[k2]; o.v = r.v; o.raison = r.raison || ''; o.conseil = r.conseil || ''; res.push(o);
+            var r = joue(pts), o = { nom: nom, juste: juste }, k2; for (k2 in base) o[k2] = base[k2]; o.v = r.v; o.raison = r.raison || ''; o.conseil = r.conseil || ''; o.aide = !!r.aide; o.vu = r.vu || null; res.push(o);
           }
           if (point) {                   // un point à poser : un tapotement dessus est juste, un grand trait est faux
             essai('point', true, function (E) { return [E[0], { x: E[0].x + 1.5, y: E[0].y + 1 }]; });
@@ -118,7 +123,7 @@ function dansLaPage(arg) {
             essai('point-trait', false, function (E) { return echant([E[0], { x: E[0].x + 150, y: E[0].y + 40 }], 6); });
             continue;
           }
-          Object.keys(JUSTES).forEach(function (nom) { essai(nom, true, function (E) { return JUSTES[nom](E, R); }); });
+          Object.keys(JUSTES).forEach(function (nom) { essai(nom, true, function (E) { return JUSTES[nom](E, R, 100 * st.k); }); });
           if (long(E0) > 330) {          // en deux fois : on lève le crayon vers le milieu, puis on repart de là
             ouvre(age, e.id, rang, ph);
             if (avanceJusqua(ti)) {
@@ -161,7 +166,7 @@ function dansLaPage(arg) {
 }
 
 function tableau(res) {
-  const juste = ['exact', 'tremble', 'tres-tremble', 'decale', 'lent', 'rapide', 'petit', 'grand', 'maladroit', 'deux-fois', 'point', 'point-decale'];
+  const juste = ['exact', 'tremble', 'tres-tremble', 'extreme', 'decale', 'lent', 'rapide', 'petit', 'grand', 'maladroit', 'deux-fois', 'point', 'point-decale'];
   const faux = ['envers', 'ordre', 'droit', 'miroir', 'autre', 'gribouille', 'tape', 'trop-petit', 'trop-grand', 'point-trait'];
   const groupes = { '4 ans gestes': r => r.age === '4' && /^geste/.test(r.fiche), '4 ans chiffres+capitales': r => r.age === '4' && !/^geste/.test(r.fiche), '7 ans lettres': r => r.age === '7' && r.fiche.length <= 5, '7 ans mots+phrases': r => r.age === '7' && r.fiche.length > 5 };
   const pc = (a, b) => b ? (100 * a / b).toFixed(1).padStart(5) + ' % (' + a + '/' + b + ')' : '      —';
@@ -172,9 +177,9 @@ function tableau(res) {
     let tj = [0, 0, 0, 0];
     juste.forEach(n => { const r = R.filter(x => x.nom === n); if (!r.length) return; const a = r.filter(x => x.v === 'accepte').length, p = r.filter(x => x.v === 'partiel').length, f = r.length - a - p; tj[0] += a; tj[1] += p; tj[2] += f; tj[3] += r.length; out += '  ' + n.padEnd(14) + pc(a, r.length).padEnd(26) + pc(a + p, r.length).padEnd(26) + f + '\n'; });
     out += '  ' + 'TOTAL'.padEnd(14) + pc(tj[0], tj[3]).padEnd(26) + pc(tj[0] + tj[1], tj[3]).padEnd(26) + tj[2] + '\n';
-    out += '  FAUX (à refuser)           refusé avec conseil     ignoré (sans rien dire)   accepté à tort (dont « continue »)\n';
+    out += '  FAUX (à refuser)           refusé avec une aide    ignoré (sans rien dire)   accepté à tort (dont « continue »)\n';
     let tf = [0, 0, 0, 0];
-    faux.forEach(n => { const r = R.filter(x => x.nom === n); if (!r.length) return; const f = r.filter(x => x.v === 'refuse' && x.conseil).length, i = r.filter(x => x.v === 'rien' || (x.v === 'refuse' && !x.conseil)).length, a = r.filter(x => x.v === 'accepte').length, p = r.filter(x => x.v === 'partiel').length; tf[0] += f; tf[1] += i; tf[2] += a + p; tf[3] += r.length; out += '  ' + n.padEnd(14) + pc(f, r.length).padEnd(26) + pc(i, r.length).padEnd(26) + (a + p) + ' (' + p + ')\n'; });
+    faux.forEach(n => { const r = R.filter(x => x.nom === n); if (!r.length) return; const f = r.filter(x => (x.v === 'refuse' && x.conseil) || (x.v === 'rien' && x.aide)).length, i = r.filter(x => (x.v === 'rien' && !x.aide) || (x.v === 'refuse' && !x.conseil)).length, a = r.filter(x => x.v === 'accepte').length, p = r.filter(x => x.v === 'partiel').length; tf[0] += f; tf[1] += i; tf[2] += a + p; tf[3] += r.length; out += '  ' + n.padEnd(14) + pc(f, r.length).padEnd(26) + pc(i, r.length).padEnd(26) + (a + p) + ' (' + p + ')\n'; });
     out += '  ' + 'TOTAL'.padEnd(14) + pc(tf[0], tf[3]).padEnd(26) + pc(tf[1], tf[3]).padEnd(26) + tf[2] + '\n';
   }
   return out;
