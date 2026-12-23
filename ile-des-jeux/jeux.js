@@ -109,6 +109,10 @@ window.ILE_DES_JEUX = {
      texte: "La carte de France : mers, montagnes, fleuves, villes, régions, monuments et outre-mer."},
     {dossier: 'jeu-ferme', titre: "La ferme des quatre saisons", quartier: 'sciences', lieu: 'ferme',
      texte: "Les animaux et leurs petits, d'où viennent le pain, le lait et le fromage, les récoltes au fil des saisons."},
+    {dossier: 'jeu-metiers', titre: "La ville des métiers", quartier: 'monde', lieu: 'metiers',
+     texte: "Douze métiers, leurs outils et leurs lieux : qui fait quoi, qui a besoin de qui, du blé au pain."},
+    {dossier: 'jeu-3d-abeilles', titre: "La ruche en 3D", quartier: 'sciences', lieu: 'abeilles',
+     texte: "Vole de fleur en fleur et entre dans la ruche : nectar, pollen, reine, alvéoles, miel et danse des abeilles."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
@@ -188,5 +192,5 @@ window.ILE_DES_JEUX = {
   /* Les lieux déjà bâtis pour des jeux qui arrivent : ils sont sur l'île, en décor, et n'attendent que leur jeu.
    * Le jour où le jeu est là : l'ajouter à « jeux » avec ce lieu (ferme et abeilles : quartier sciences ;
    * grammaire : lettres ; france : monde) et retirer le nom d'ici. */
-  enAttente: ['abeilles']
+  enAttente: []
 };
