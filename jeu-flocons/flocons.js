@@ -24,7 +24,7 @@ try {
   const lu = JSON.parse(localStorage.getItem(CLE) || '{}');
   if (typeof lu.son === 'boolean') memo.son = lu.son;
   for (const a of [4, 7]) if (lu.fait && Array.isArray(lu.fait[a])) memo.fait[a] = lu.fait[a].filter(i => Number.isInteger(i) && i >= 0 && i < 10);
-  if (Array.isArray(lu.flocons)) memo.flocons = lu.flocons.filter(f => f && [1, 2, 4, 6].includes(f.n) && Array.isArray(f.cuts)).slice(-24);
+  if (Array.isArray(lu.flocons)) memo.flocons = lu.flocons.filter(f => f && [1, 2, 4, 6].includes(f.n) && Array.isArray(f.cuts) && f.cuts.every(d => d && (Array.isArray(d.p) || ['rond', 'losange', 'carre', 'tri', 'etoile', 'coeur', 'goutte', 'lune'].includes(d.k)))).slice(-24);
 } catch (e) { /* mémoire illisible : on repart de zéro */ }
 const noter = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* mode privé : le jeu marche sans */ } };
 
