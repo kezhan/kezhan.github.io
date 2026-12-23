@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le cirque des mots</title>
+<meta name="description" content="La grammaire et la conjugaison en jouant, sous le chapiteau de Capucine la renarde. Un jeu pour les 4 et 7 ans : un ou une, les rimes, les contraires, le verbe, le sujet, les accords, le présent.">
+<meta name="theme-color" content="#232863">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<div id="decor" aria-hidden="true"><i class="faisceau f1"></i><i class="faisceau f2"></i><i class="sol"></i><i class="frise"></i></div>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir au programme du cirque" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 14h4v4H4zM10 14h4v4h-4zM16 14h4v4h-4z"/></svg>
+  </button>
+  <ol id="progres" hidden></ol>
+  <button type="button" id="redire" aria-label="Réécouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z" fill="none"/><path d="M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01" fill="none" stroke-width="2.600"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div id="heros" aria-hidden="true"></div>
+    <div class="titre">
+      <p class="sur">Grammaire et conjugaison</p>
+      <h1>Le cirque <span id="mot">des mots</span></h1>
+      <p class="histoire">Capucine la renarde prépare le grand spectacle. Sous son chapiteau, ce sont les mots qui font les numéros !</p>
+      <div class="ages">
+        <button type="button" class="age" data-age="4"><b>4</b><i>ans</i><span>Un ou une, les rimes, les contraires</span></button>
+        <button type="button" class="age" data-age="7"><b>7</b><i>ans</i><span>Le verbe, le sujet, les accords</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="programme" hidden>
+    <div class="loge">
+      <p class="bulle" id="bulleProgramme"></p>
+      <div class="capucine" id="capucineProgramme"></div>
+      <button type="button" id="changer">Changer d’âge</button>
+    </div>
+    <div id="affichage">
+      <h2 id="titreProgramme">Le programme</h2>
+      <ol id="affiches"></ol>
+    </div>
+  </section>
+
+  <section id="piste" hidden>
+    <div class="loge">
+      <div class="bulle" id="bulle">
+        <p id="consigne" aria-live="polite"></p>
+        <p id="aide" role="status" hidden></p>
+        <button type="button" id="continuer" hidden><span>Continuer</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l10 7-10 7z"/></svg></button>
+      </div>
+      <div class="capucine" id="capucine"></div>
+    </div>
+    <div id="numero">
+      <div id="support"></div>
+      <div id="reponses"></div>
+    </div>
+  </section>
+</main>
+
+<div id="bravo" hidden role="dialog" aria-labelledby="bravoTitre">
+  <div class="carton">
+    <div id="bravoEtoiles" aria-hidden="true"></div>
+    <h2 id="bravoTitre"></h2>
+    <p id="bravoTexte"></p>
+    <a id="paquet" href="#" hidden><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><span>Tu as gagné un paquet de cartes !<b>Ouvrir mon paquet</b></span></a>
+    <div class="boutons">
+      <button type="button" id="suivant" class="gros">Numéro suivant</button>
+      <button type="button" id="rejouer">Rejouer</button>
+      <button type="button" id="versProgramme">Le programme</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="fete" aria-hidden="true"></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="donnees.js"></script>
+<script src="dessins.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
