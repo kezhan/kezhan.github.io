@@ -295,6 +295,7 @@ const MISSIONS = {
       await numero(p, J, n);
     }
     await actif(p, '#scene .ordre .carte[data-k="ou"]'); await voir(p, J, 'dire'); await garde(p);
+    J.tirage += ' / ' + await p.evaluate(() => [...document.querySelectorAll('#scene .ordre .carte')].map(c => c.dataset.k).join(','));      // deux mélanges : le même ordre deux fois de suite est très rare
     for (const m of ['midi', 'raccroche']) if (J.erreur()) { await toucher(p, '#scene .carte[data-k="' + m + '"]'); await aide(p, J, m); await garde(p); }
     for (const k of ['ou', 'quoi', 'combien']) { await toucher(p, '#scene .carte[data-k="' + k + '"]'); await pause(80); }
   }
