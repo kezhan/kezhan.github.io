@@ -7,6 +7,7 @@
 //   range   : porter un objet au bon endroit                                tour : remonter la tour pièce par pièce
 //   ordre   : remettre les travaux du chantier dans l'ordre                 frise : du plus ancien au plus récent
 //   info    : une histoire à lire, puis « Continuer »
+// Chaque mission a son « retiens » : la phrase à garder en tête, montrée (et dite aux petits) sur l'écran de fin.
 // Repère des positions : x vers l'est, z vers le sud (la porte du château est en z = +23).
 
 export const NOMS = {
@@ -18,27 +19,29 @@ export const GENS = {
   seigneur: 'le seigneur', dame: 'la dame du château', chevalier: 'le chevalier', forgeron: 'le forgeron', paysan: 'le paysan', paysanne: 'la paysanne', cheval: 'le cheval'
 };
 
-// les points de vue : az (tour autour du château, 0 = face à la porte), el (hauteur), dist, cible [x, y, z]
+// les points de vue : az (tour autour du château, 0 = face à la porte), el (hauteur), dist, cible [x, y, z] ;
+// « debout » : ce qui change quand l'écran est plus haut que large
 export const VUES = {
-  general: { az: .5, el: .36, dist: 122, cible: [0, 8, 3] },
-  accueil: { az: .62, el: .3, dist: 128, cible: [0, 9, 4] },
-  entree: { az: .2, el: .13, dist: 58, cible: [0, 5.5, 25] },
-  porte: { az: .12, el: .12, dist: 40, cible: [0, 4, 26] },
-  cour: { az: .3, el: .82, dist: 66, cible: [0, 3, -1] },
+  general: { az: .5, el: .36, dist: 122, cible: [0, 8, 3], debout: { el: .62, dist: 66, cible: [0, 6, 6] } },
+  accueil: { az: .62, el: .3, dist: 128, cible: [0, 9, 4], debout: { el: .55, dist: 72, cible: [0, 8, 4] } },
+  entree: { az: .2, el: .16, dist: 50, cible: [0, 5, 27], debout: { az: .05, el: .3, dist: 34 } },
+  porte: { az: .12, el: .12, dist: 40, cible: [0, 4, 26], debout: { az: .04, el: .2, dist: 27 } },
+  cour: { az: .3, el: .82, dist: 66, cible: [0, 3, -1], debout: { dist: 58 } },
   gens: { az: .06, el: .15, dist: 22, cible: [0, 3, 41] },
   creneaux: { az: -.75, el: .34, dist: 44, cible: [-13, 10, 18] },
   meurtrieres: { az: .7, el: .12, dist: 36, cible: [15, 6, 21] },
-  douves: { az: .95, el: .42, dist: 96, cible: [8, 2, 10] },
+  douves: { az: .95, el: .42, dist: 96, cible: [8, 2, 10], debout: { el: .62, dist: 64 } },
   tours: { az: .78, el: .26, dist: 60, cible: [18, 11, 18] },
   tourjeu: { az: .7, el: .3, dist: 66, cible: [19, 9, 19] },
   hourds: { az: -.55, el: .13, dist: 38, cible: [-12, 9.5, 21] },
-  siege: { az: 1.0, el: .3, dist: 56, cible: [38, 4, 38] },
+  siege: { az: -.1, el: .24, dist: 46, cible: [33, 5, 33], debout: { az: -.5, el: .26, dist: 26, cible: [38, 5, 38] } },
   village: { az: .25, el: .42, dist: 96, cible: [0, 3, 52] },
   alerte: { az: .28, el: .5, dist: 120, cible: [0, 3, 34] },
-  refuge: { az: .22, el: .46, dist: 74, cible: [0, 3, 46] },
+  refuge: { az: .22, el: .42, dist: 54, cible: [0, 3, 53], debout: { az: .1, el: .6, dist: 34, cible: [0, 3, 52] } },
   donjon: { az: .55, el: .3, dist: 78, cible: [-6, 14, -6] },
-  chantier: { az: .5, el: .4, dist: 126, cible: [7, 0, 17] },
-  frise: { az: 0, el: .36, dist: 172, cible: [0, 5, 0] }
+  chantier: { az: .5, el: .4, dist: 126, cible: [7, 0, 17], debout: { el: .7, dist: 92, cible: [0, 0, 6] } },
+  frise: { az: 0, el: .2, dist: 150, cible: [0, 7, 0], debout: { el: .65, dist: 116, cible: [0, 6, 10] } },
+  defi: { az: -.25, el: .2, dist: 56, cible: [-5, 7, 25], debout: { az: -.3, el: .3, dist: 36, cible: [-7, 7, 24] } }
 };
 
 const P4 = (id, modele, x, z, rot = 0) => ({ id, modele, x, z, rot });
@@ -46,16 +49,16 @@ const P4 = (id, modele, x, z, rot = 0) => ({ id, modele, x, z, rot });
 export const MISSIONS = {
   4: [
     {
-      titre: 'Le tour du château', image: ['donjon', 'toit_donjon'], decor: { vue: 'general' },
+      titre: 'Le tour du château', retiens: 'Le donjon est la plus haute tour. L’eau autour du château, ce sont les douves.', image: ['donjon', 'toit_donjon'], decor: { vue: 'general' },
       etapes: [
         { t: 'touche', zone: 'donjon', dis: 'Touche le donjon : c’est la plus haute tour !', aide: 'Le donjon, c’est la tour carrée, la plus haute de toutes.', fait: 'Bravo ! Le donjon est la plus haute tour.' },
-        { t: 'touche', zone: 'tour', dis: 'Touche une tour ronde, au coin du château.', aide: 'Les tours rondes ont un toit pointu et bleu.', fait: 'Oui ! Les tours sont rondes et solides.' },
+        { t: 'touche', zones: ['tour', 'chatelet'], dis: 'Touche une tour ronde, au coin du château.', aide: 'Les tours rondes ont un toit pointu et bleu.', fait: 'Oui ! Les tours sont rondes et solides.' },
         { t: 'touche', zone: 'pont', dis: 'Touche le pont, devant la porte.', aide: 'Le pont est en bois. Il passe par-dessus l’eau.', fait: 'C’est le pont-levis : il peut se lever !', vue: 'entree' },
         { t: 'touche', zone: 'douves', dis: 'Touche l’eau tout autour du château.', aide: 'L’eau est bleue. Elle fait le tour des murs.', fait: 'Cette eau, ce sont les douves.', vue: 'general' }
       ]
     },
     {
-      titre: 'Le pont-levis', image: ['chatelet', 'toit_go', 'toit_ge', 'pont'],
+      titre: 'Le pont-levis', retiens: 'Le pont-levis se lève et la herse se baisse : le château est fermé.', image: ['chatelet', 'toit_go', 'toit_ge', 'pont'],
       decor: { vue: 'entree', pont: 1, herse: 0, persos: [P4('chevalier', 'chevalier', 1.4, 41, Math.PI), P4('cheval', 'cheval', -1.6, 42.5, Math.PI)] },
       etapes: [
         { t: 'pont', vers: 0, dis: 'Le chevalier veut rentrer. Touche le pont-levis pour le baisser !', aide: 'Le pont-levis est levé, tout droit devant la porte. Touche-le encore !', fait: 'Le pont est baissé !' },
@@ -64,7 +67,7 @@ export const MISSIONS = {
       ]
     },
     {
-      titre: 'Qui vit ici ?', image: ['@seigneur'],
+      titre: 'Qui vit ici ?', retiens: 'Le seigneur est le chef du château. Le chevalier le protège.', image: ['@seigneur'],
       decor: { vue: 'gens', persos: [P4('forgeron', 'forgeron', -5.4, 41.5), P4('seigneur', 'seigneur', -1.8, 41), P4('paysan', 'paysan', 1.8, 41), P4('chevalier', 'chevalier', 5.4, 41.5)] },
       etapes: [
         { t: 'perso', qui: 'seigneur', dis: 'Touche le seigneur. C’est le chef du château.', aide: 'Le seigneur porte un chapeau rouge et un col de fourrure blanche.', fait: 'Bonjour, seigneur !' },
@@ -74,7 +77,7 @@ export const MISSIONS = {
       ]
     },
     {
-      titre: 'Chacun à sa place', image: ['@forgeron'],
+      titre: 'Chacun à sa place', retiens: 'Le forgeron travaille à la forge. Le cheval dort à l’écurie. Le paysan habite au village.', image: ['@forgeron'],
       decor: { vue: 'cour', persos: [P4('forgeron', 'forgeron', -2, 4)] },
       etapes: [
         { t: 'touche', zone: 'forge', montre: 'forgeron', dis: 'Où travaille le forgeron ? Touche sa forge.', aide: 'La forge est contre le mur. Sa cheminée fume.', fait: 'Le forgeron travaille à la forge, près du feu.', apres: 'va:forgeron:-11.5:8.5' },
@@ -84,7 +87,7 @@ export const MISSIONS = {
       ]
     },
     {
-      titre: 'Range les objets', image: ['#marteau'], decor: { vue: 'cour' },
+      titre: 'Range les objets', retiens: 'On tire l’eau du puits avec un seau.', image: ['#marteau'], decor: { vue: 'cour' },
       etapes: [
         { t: 'range', objet: 'marteau', zone: 'forge', dis: 'Où va le marteau ? Touche le bon endroit.', aide: 'Le marteau est l’outil du forgeron. Cherche la forge et son feu.', fait: 'Le marteau est rangé à la forge.' },
         { t: 'range', objet: 'foin', zone: 'ecurie', dis: 'Le foin est pour le cheval. Où le portes-tu ?', aide: 'Le cheval mange son foin à l’écurie, sous le toit de paille.', fait: 'Miam ! Du foin pour le cheval.' },
@@ -93,7 +96,7 @@ export const MISSIONS = {
       ]
     },
     {
-      titre: 'Reconstruis la tour', image: ['tourjeu_0', 'tourjeu_1', 'tourjeu_2', 'tourjeu_3'], decor: { vue: 'tourjeu', tourCassee: true },
+      titre: 'Reconstruis la tour', retiens: 'Une tour se bâtit de bas en haut : le toit vient en dernier.', image: ['tourjeu_0', 'tourjeu_1', 'tourjeu_2', 'tourjeu_3'], decor: { vue: 'tourjeu', tourCassee: true },
       etapes: [
         { t: 'tour', dis: 'Il manque une tour ! Choisis les morceaux, du bas vers le haut.',
           aides: ['D’abord le pied de la tour : le morceau le plus large.', 'Maintenant le mur rond, tout droit.', 'Puis le haut, avec les créneaux qui font comme des dents.', 'Et pour finir, le toit pointu !'],
@@ -101,7 +104,7 @@ export const MISSIONS = {
       ]
     },
     {
-      titre: 'Cherche bien', image: ['puits'], decor: { vue: 'cour', herse: 0 },
+      titre: 'Cherche bien', retiens: 'Le rempart est le grand mur qui protège le château.', image: ['puits'], decor: { vue: 'cour', herse: 0 },
       etapes: [
         { t: 'touche', zone: 'puits', dis: 'Touche le puits. On y tire l’eau.', aide: 'Le puits est un rond de pierre, au milieu de la cour, avec un petit toit.', fait: 'Voilà le puits !' },
         { t: 'touche', zone: 'herse', dis: 'Touche la herse : la grande grille de la porte.', aide: 'La herse est une grille, juste derrière le pont.', fait: 'La herse ferme la porte.', vue: 'porte' },
@@ -110,7 +113,7 @@ export const MISSIONS = {
       ]
     },
     {
-      titre: 'Tous à l’abri !', image: ['@paysan'],
+      titre: 'Tous à l’abri !', retiens: 'Quand il y a du danger, tout le monde se met à l’abri dans le château.', image: ['@paysan'],
       decor: { vue: 'refuge', persos: [P4('paysan', 'paysan', -4.5, 52, .4), P4('paysanne', 'paysanne', 5, 57, -.3), P4('paysan2', 'paysan', 1.5, 66, 0)] },
       etapes: [
         { t: 'perso', qui: ['paysan', 'paysanne', 'paysan2'], tous: true, dis: 'Alerte ! Touche les paysans pour les mettre à l’abri dans le château.', aide: 'Les paysans sont au village, près du chemin. Touche-les un par un.', fait: 'Tout le monde est dans le château !', apresChacun: 'refuge' },
@@ -122,7 +125,7 @@ export const MISSIONS = {
 
   7: [
     {
-      titre: 'La visite du château', image: ['donjon', 'toit_donjon'], decor: { vue: 'general' },
+      titre: 'La visite du château', retiens: 'Donjon, remparts, tours, châtelet, douves, logis : ce sont les six grandes parties d’un château fort.', image: ['donjon', 'toit_donjon'], decor: { vue: 'general' },
       etapes: [
         { t: 'touche', zone: 'donjon', dis: 'Touche le donjon.', aide: 'Le donjon est la tour la plus haute et la plus solide du château.', fait: 'Le donjon : la plus haute tour. De là-haut, les guetteurs voient loin. C’est aussi le dernier refuge si l’ennemi entre dans la cour.' },
         { t: 'touche', zone: 'rempart', dis: 'Touche un rempart.', aide: 'Les remparts sont les grands murs qui relient les tours.', fait: 'Les remparts (on dit aussi les courtines) : de hauts murs épais. En haut, les gardes marchent sur le chemin de ronde.' },
@@ -133,7 +136,7 @@ export const MISSIONS = {
       ]
     },
     {
-      titre: 'À quoi ça sert ?', image: ['rempart'], decor: { vue: 'creneaux' },
+      titre: 'À quoi ça sert ?', retiens: 'On tire par les créneaux, on s’abrite derrière les merlons, et les archers visent par les meurtrières.', image: ['rempart'], decor: { vue: 'creneaux' },
       etapes: [
         { t: 'choix', vue: 'creneaux', dis: 'En haut des murs alternent des creux et des pleins. À quoi servent-ils ?',
           options: [{ txt: 'À tirer par les creux et à s’abriter derrière les pleins', ok: 1 }, { txt: 'À décorer le château', aide: 'C’est joli, mais ce n’est pas pour cela. Regarde : un défenseur peut se cacher derrière un plein.' }, { txt: 'À laisser couler la pluie', aide: 'La pluie s’écoule par de petites gouttières de pierre. Imagine plutôt un archer là-haut…' }],
@@ -153,7 +156,7 @@ export const MISSIONS = {
       ]
     },
     {
-      titre: 'Les gens du château', image: ['@chevalier'],
+      titre: 'Les gens du château', retiens: 'Le seigneur commande et protège. En échange, les paysans, neuf personnes sur dix, lui donnent une part de leurs récoltes.', image: ['@chevalier'],
       decor: { vue: 'gens', persos: [P4('forgeron', 'forgeron', -6.4, 41.8), P4('dame', 'dame', -3.2, 41.2), P4('seigneur', 'seigneur', 0, 41), P4('paysan', 'paysan', 3.2, 41.2), P4('chevalier', 'chevalier', 6.4, 41.8)] },
       etapes: [
         { t: 'perso', qui: 'seigneur', dis: '« Je commande le château et je protège les habitants de mes terres. En échange, ils me donnent une part de leurs récoltes. » Qui suis-je ?', aide: 'Celui qui commande porte un riche habit bordé de fourrure.', fait: 'Le seigneur. Il rend aussi la justice. Il ne porte pas de couronne comme un roi.' },
@@ -164,7 +167,7 @@ export const MISSIONS = {
       ]
     },
     {
-      titre: 'Le chantier', image: ['fondations'], decor: { vue: 'chantier', chantier: true },
+      titre: 'Le chantier', retiens: 'On bâtit de bas en haut : les fondations, les murs, puis les toits. Il fallait souvent cinq à dix ans.', image: ['fondations'], decor: { vue: 'chantier', chantier: true },
       etapes: [
         { t: 'info', dis: 'Bâtir un château fort en pierre demande plusieurs années et des centaines d’ouvriers. Le maître d’œuvre a tracé le plan au sol. À toi de diriger le chantier !', bouton: 'Au travail !' },
         { t: 'ordre', dis: 'Par quoi commence-t-on ? Touche les travaux dans le bon ordre.',
@@ -179,7 +182,7 @@ export const MISSIONS = {
       ]
     },
     {
-      titre: 'La vie au château', image: ['logis'], decor: { vue: 'cour', persos: [P4('dame', 'dame', 4, -8, .3), P4('forgeron', 'forgeron', -11.5, 8.5, 1.2), P4('cheval', 'cheval', 9.5, 9, -1.4)] },
+      titre: 'La vie au château', retiens: 'Un château a besoin d’un puits : sans eau, il ne résiste pas longtemps à un siège.', image: ['logis'], decor: { vue: 'cour', persos: [P4('dame', 'dame', 4, -8, .3), P4('forgeron', 'forgeron', -11.5, 8.5, 1.2), P4('cheval', 'cheval', 9.5, 9, -1.4)] },
       etapes: [
         { t: 'touche', zone: 'puits', dis: 'Le château est entouré d’ennemis, personne ne peut sortir. Où trouve-t-on de l’eau à boire ? Touche l’endroit.', aide: 'L’eau des douves est sale. Cherche, dans la cour, un rond de pierre avec une corde et un seau.', fait: 'Au puits ! On recueille aussi l’eau de pluie dans une citerne. Sans eau, un château ne peut pas résister longtemps.' },
         { t: 'choix', dis: 'Dans la grande salle, c’est l’heure du repas. Sur quoi pose-t-on souvent sa viande ?',
@@ -196,13 +199,13 @@ export const MISSIONS = {
       ]
     },
     {
-      titre: 'Défends le château', image: ['siege'], decor: { vue: 'alerte', siege: true, persos: [P4('paysan', 'paysan', -4.5, 52, .4), P4('paysanne', 'paysanne', 5, 57, -.3)] },
+      titre: 'Défends le château', retiens: 'Assiéger un château, c’est l’entourer et attendre que ses habitants n’aient plus rien à manger ni à boire.', image: ['siege'], decor: { vue: 'alerte', siege: true, persos: [P4('paysan', 'paysan', -4.5, 52, .4), P4('paysanne', 'paysanne', 5, 57, -.3)] },
       etapes: [
         { t: 'info', dis: 'Alerte ! Le guetteur du donjon a vu des ennemis. Les paysans du village courent se réfugier dans la cour, avec leurs bêtes.', bouton: 'Aux remparts !', apres: 'refugeTous' },
         { t: 'choix', vue: 'entree', dis: 'Tout le monde est rentré. Que fais-tu d’abord ?',
           options: [{ txt: 'J’envoie les chevaliers se promener', aide: 'Ce n’est pas le moment ! Il faut d’abord empêcher les ennemis d’entrer.' }, { txt: 'Je lève le pont-levis et je baisse la herse', ok: 1 }, { txt: 'J’ouvre grand la porte', aide: 'Surtout pas : les ennemis entreraient tout droit dans la cour !' }],
           fait: 'Le pont-levis se lève, la herse tombe : la porte est doublement fermée.', apresOk: 'ferme' },
-        { t: 'touche', zones: ['rempart', 'tour', 'hourds', 'chatelet'], vue: 'general', dis: 'Où places-tu tes archers ? Touche l’endroit.', aide: 'Il faut être en hauteur et à l’abri : pense aux créneaux.', fait: 'En haut des remparts et des tours, sur le chemin de ronde, à l’abri derrière les merlons.' },
+        { t: 'touche', zones: ['rempart', 'tour', 'hourds', 'chatelet', 'donjon'], vue: 'general', dis: 'Où places-tu tes archers ? Touche l’endroit.', aide: 'Il faut être en hauteur et à l’abri : pense aux créneaux.', fait: 'En haut des remparts et des tours, sur le chemin de ronde, à l’abri derrière les merlons.' },
         { t: 'touche', zone: 'hourds', vue: 'hourds', dis: 'Des ennemis sont arrivés au pied du mur : d’en haut, on ne les voit plus. Touche la galerie de bois qui permet de les atteindre.', aide: 'C’est une galerie en bois accrochée en haut du rempart, qui dépasse au-dessus du vide.', fait: 'Ce sont les hourds. Par les trous de leur plancher, on lâche des pierres sur les assaillants. Plus tard, on les construira en pierre : ce seront les mâchicoulis.' },
         { t: 'choix', dis: 'Du haut des murs, que jetait-on le plus souvent sur les assaillants ?',
           options: [{ txt: 'De l’huile bouillante', aide: 'C’est surtout une légende : l’huile était bien trop précieuse pour être jetée par-dessus les murs !' }, { txt: 'Des pierres', ok: 1 }, { txt: 'Des pièces d’or', aide: 'Les ennemis en auraient été ravis !' }],
@@ -216,7 +219,7 @@ export const MISSIONS = {
       ]
     },
     {
-      titre: 'De la motte au château', image: ['%motte'], decor: { vue: 'frise', frise: true },
+      titre: 'De la motte au château', retiens: 'D’abord la motte de terre et de bois (vers l’an 1000), puis le donjon de pierre, enfin le château fort (vers 1200).', image: ['%motte'], decor: { vue: 'frise', frise: true },
       etapes: [
         { t: 'frise', dis: 'Voici trois châteaux d’époques différentes. Touche-les du plus ancien au plus récent.',
           ordre: ['motte', 'vieux_donjon', 'mini'],
@@ -234,14 +237,14 @@ export const MISSIONS = {
       ]
     },
     {
-      titre: 'Le défi du bâtisseur', image: ['chatelet', 'toit_go', 'toit_ge', 'herse'], decor: { vue: 'general', herse: 0 },
+      titre: 'Le défi du bâtisseur', retiens: 'Tous les châteaux n’avaient pas de douves, et presque tout le monde vivait au village, pas au château.', image: ['chatelet', 'toit_go', 'toit_ge', 'herse'], decor: { vue: 'general', herse: 0 },
       etapes: [
         { t: 'touche', zone: 'herse', vue: 'entree', dis: 'Touche ce qui ferme la porte en glissant de haut en bas.', aide: 'C’est une lourde grille de bois et de fer, dans le passage de la porte.', fait: 'La herse !' },
         { t: 'touche', zone: 'donjon', vue: 'cour', dis: 'L’ennemi est entré dans la cour ! Touche le dernier refuge des défenseurs.', aide: 'C’est la tour la plus haute, aux murs les plus épais.', fait: 'Le donjon. Regarde sa porte : elle est en hauteur ! On y monte par un escalier de bois, qu’on peut retirer en cas de danger.' },
         { t: 'choix', dis: 'Vrai ou faux ? « Un chevalier en armure est si lourd qu’il ne peut pas monter à cheval tout seul. »',
           options: [{ txt: 'Vrai', aide: 'On le voit dans certains films, mais c’est une idée fausse. Avec une armure pareille, comment se battre ?' }, { txt: 'Faux', ok: 1 }],
           fait: 'Faux ! Une armure complète pèse 20 à 25 kilos, bien répartis sur tout le corps. Un chevalier entraîné court, saute et monte en selle sans aide.' },
-        { t: 'touche', zone: 'hourds', vue: 'general', dis: 'Touche ce qui permet de défendre le pied des murs.', aide: 'C’est une galerie de bois accrochée en haut d’un rempart, près de la porte.', fait: 'Les hourds, avec leur plancher percé.' },
+        { t: 'touche', zone: 'hourds', vue: 'defi', dis: 'Touche ce qui permet de défendre le pied des murs.', aide: 'C’est une galerie de bois accrochée en haut d’un rempart, près de la porte.', fait: 'Les hourds, avec leur plancher percé.' },
         { t: 'choix', dis: 'Vrai ou faux ? « Tous les châteaux forts étaient entourés de douves pleines d’eau. »',
           options: [{ txt: 'Vrai', aide: 'Pense à un château bâti tout en haut d’un rocher : comment y garder de l’eau ?' }, { txt: 'Faux', ok: 1 }],
           fait: 'Faux ! Beaucoup de châteaux sont perchés sur une colline ou un rocher, protégés par la pente ou par un fossé sec.' },
