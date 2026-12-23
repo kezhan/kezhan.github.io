@@ -8,6 +8,7 @@ window.Dessins = (function () {
   const fleur5 = (x, y, r, c, coeur) => { let s = '<g class="fl5">'; for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.57; s += '<circle fill="' + c + '" cx="' + (x + Math.cos(a) * r).toFixed(1) + '" cy="' + (y + Math.sin(a) * r).toFixed(1) + '" r="' + (r * .78).toFixed(1) + '"/>'; } return s + '<circle fill="' + (coeur || '#f2a51c') + '" cx="' + x + '" cy="' + y + '" r="' + (r * .62).toFixed(1) + '"/></g>'; };
   const arbre = (f, sol, extra) => '<path class="nu" fill="' + sol + '" d="M0 78Q50 66 100 78V100H0Z"/><path fill="#8a5a36" d="M44 84Q48 60 46 44H54Q52 60 56 84Z"/>' + (f ? '<circle fill="' + f + '" cx="32" cy="40" r="18"/><circle fill="' + f + '" cx="68" cy="40" r="18"/><circle fill="' + f + '" cx="50" cy="26" r="22"/>' : L('#8a5a36', 5, 'M50 46 30 22M50 46 70 22M50 44V12M38 31 24 30M62 31 76 30')) + (extra || '');
 
+  const AILES = '<g class="ailes"><ellipse fill="#eaf6ff" cx="46" cy="28" rx="13" ry="21" transform="rotate(-22 46 28)"/><ellipse fill="#eaf6ff" cx="66" cy="30" rx="12" ry="19" transform="rotate(22 66 30)"/></g>';
   const I = {
     /* --- Fruits et légumes --- */
     carotte: '<path fill="#58a845" d="M50 40C38 34 30 20 34 6 44 12 50 24 50 40ZM50 40C62 34 70 20 66 6 56 12 50 24 50 40ZM50 42C44 28 46 12 50 2 54 12 56 28 50 42Z"/><path fill="#f58a2c" d="M34 44Q50 32 66 44 62 74 50 97 38 74 34 44Z"/>' + L('#c9641a', 2.6, 'M40 54h9M53 63h7M44 73h7') + reflet('M39 46q4-5 9-5-5 6-5 16Z'),
@@ -77,7 +78,7 @@ window.Dessins = (function () {
     /* --- Petites bêtes --- */
     ver: L('#4b2e1e', 20, 'M14 70Q30 26 50 58T86 38') + L('#f2a0a8', 14, 'M14 70Q30 26 50 58T86 38') + L('#e07a88', 14, 'M44 51q4 6 10 7') + yeux(82, 36, 89, 40, 2.2),
     coccinelle: '<path fill="#2b2320" d="M28 36Q50 6 72 36Z"/><circle fill="#e5392f" cx="50" cy="58" r="32"/>' + L('#2b2320', 3, 'M50 26V90M40 16l-6-9M60 16l6-9') + '<g class="nu" fill="#2b2320"><circle cx="34" cy="50" r="6"/><circle cx="66" cy="50" r="6"/><circle cx="36" cy="72" r="5"/><circle cx="64" cy="72" r="5"/></g><g class="nu" fill="#fff"><circle cx="42" cy="26" r="3"/><circle cx="58" cy="26" r="3"/></g>',
-    abeille: '<g class="ailes"><ellipse fill="#eaf6ff" cx="46" cy="28" rx="13" ry="21" transform="rotate(-22 46 28)"/><ellipse fill="#eaf6ff" cx="66" cy="30" rx="12" ry="19" transform="rotate(22 66 30)"/></g><path fill="#2b2320" d="M84 56l11 4-11 5Z"/><ellipse fill="#f7c531" cx="52" cy="60" rx="34" ry="23"/><path class="nu" fill="#2b2320" d="M46 38.500h9v43h-9ZM64 41h9v38h-9Z"/><circle class="nu" fill="#2b2320" cx="29" cy="55" r="4"/>' + L('#2b2320', 2.600, 'M26 66q5 5 10 1M26 42l-8-10M34 40l-2-12') + '<g class="pollen nu" fill="#ffb300"><circle cx="40" cy="82" r="5"/><circle cx="56" cy="85" r="5"/><circle cx="70" cy="80" r="4"/></g>',
+    abeille: AILES + '<path fill="#2b2320" d="M84 56l11 4-11 5Z"/><ellipse fill="#f7c531" cx="52" cy="60" rx="34" ry="23"/><path class="nu" fill="#2b2320" d="M46 38.500h9v43h-9ZM64 41h9v38h-9Z"/><circle class="nu" fill="#2b2320" cx="29" cy="55" r="4"/>' + L('#2b2320', 2.600, 'M26 66q5 5 10 1M26 42l-8-10M34 40l-2-12') + '<g class="pollen nu" fill="#ffb300"><circle cx="40" cy="82" r="5"/><circle cx="56" cy="85" r="5"/><circle cx="70" cy="80" r="4"/></g>',
     herisson: '<path fill="#7a5540" d="M12 78 6 64 16 62 10 48 22 50 20 36 32 42 34 26 44 38 52 22 58 38 70 28 70 44 82 40 78 56Q86 66 80 78Z"/><path fill="#e9c9a0" d="M54 78Q56 54 74 56 86 60 96 71 92 79 80 79Z"/><circle class="nu" fill="#2b2320" cx="77" cy="65" r="3"/><circle fill="#2b2320" cx="95" cy="71" r="3.400"/>' + L('#4b2e1e', 5, 'M30 80v8M62 80v8'),
     puceron: L('#4b2e1e', 3, 'M30 50 14 42M30 62 12 64M32 74 16 86M70 50 86 42M70 62 88 64M68 74 84 86M44 20 36 6M56 20 64 6') + '<ellipse fill="#a5d86a" cx="50" cy="60" rx="24" ry="30"/><circle fill="#a5d86a" cx="50" cy="28" r="13"/>' + yeux(45, 26, 55, 26, 2.6),
     limace: L('#4b2e1e', 3.400, 'M78 34 72 14M86 36l6-16') + '<path fill="#c98a4a" d="M6 82Q8 58 38 56 60 54 70 40 76 28 86 34 94 42 86 54 82 82 60 84Z"/><g class="nu" fill="#2b2320"><circle cx="72" cy="13" r="3.400"/><circle cx="93" cy="19" r="3.400"/></g>' + L('#a8733a', 3, 'M22 70q8-4 16 0M46 68q6-4 12 0'),
@@ -88,6 +89,9 @@ window.Dessins = (function () {
   };
 
   const i = (id, cls) => '<svg class="dessin' + (cls ? ' ' + cls : '') + '" viewBox="0 0 100 100" aria-hidden="true"><g class="trait">' + (I[id] || '') + '</g></svg>';
+
+  /* L'abeille qui vole : les ailes sont un dessin à part, posé sous le corps, pour battre sans redessiner l'abeille. */
+  const abeille = () => '<svg class="dessin ailes-b" viewBox="0 0 100 100" aria-hidden="true"><g class="trait">' + AILES + '</g></svg><svg class="dessin corps-b" viewBox="0 0 100 100" aria-hidden="true"><g class="trait">' + I.abeille.slice(AILES.length) + '</g></svg>';
 
   /* ---------- Les plantes qui poussent : le stade (0 à 5) est porté par data-stade, le CSS fait grandir ---------- */
   const feuilleG = (y, t) => 'M60 ' + y + 'C' + (60 - t * .5) + ' ' + (y + 2) + ' ' + (60 - t) + ' ' + (y - 8) + ' ' + (60 - t - 4) + ' ' + (y - 20) + ' ' + (60 - t * .5) + ' ' + (y - 24) + ' ' + 58 + ' ' + (y - 14) + ' 60 ' + y + 'Z';
@@ -205,5 +209,5 @@ window.Dessins = (function () {
     return '<svg class="dessin" viewBox="0 0 100 100" aria-hidden="true"><g class="trait"><circle class="peau" cx="50" cy="58" r="33"/><path fill="#4c9a3f" d="M50 31 43 18 46 30 30 26 42 34 32 42 46 37 50 46 54 37 68 42 58 34 70 26 54 30 57 18Z"/>' + reflet('M26 54q4-15 17-18-10 8-11 21Z') + '</g></svg>';
   }
 
-  return { i: i, plante: plante, bocal: bocal, pot: pot, planche: planche, decor: decor, fleurFraise: fleurFraise, fleurCourgette: fleurCourgette, tomateB: tomateB, existe: id => !!I[id] };
+  return { i: i, abeille: abeille, plante: plante, bocal: bocal, pot: pot, planche: planche, decor: decor, fleurFraise: fleurFraise, fleurCourgette: fleurCourgette, tomateB: tomateB, existe: id => !!I[id] };
 })();

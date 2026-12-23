@@ -10,19 +10,59 @@
   var TEMPS = ['soleil', 'pluie', 'neige', 'vent', 'orage', 'nuages'], SAISONS = ['printemps', 'ete', 'automne', 'hiver'];
 
   /* ───────── mémoire ───────── */
+  // Une sauvegarde abîmée (texte illisible, valeurs absurdes) ne doit ni bloquer le jeu ni se propager : on ne reprend que ce qui a du sens.
   var memo = { son: true, 4: { faits: [], etoiles: {} }, 7: { faits: [], etoiles: {} } };
-  try { var lu = JSON.parse(localStorage.getItem('meteo-progres') || 'null'); if (lu && lu[4] && lu[7] && lu[4].faits && lu[7].faits) { memo = lu; memo[4].etoiles = memo[4].etoiles || {}; memo[7].etoiles = memo[7].etoiles || {}; } } catch (e) {}
+  function relire(lu) {
+    if (!lu || typeof lu !== 'object') return;
+    if (lu.son === false) memo.son = false;
+    ['4', '7'].forEach(function (a) {
+      var p = lu[a], nb = M[a].length, n;
+      if (!p || typeof p !== 'object') return;
+      if (Array.isArray(p.faits)) p.faits.forEach(function (i) { if (typeof i === 'number' && i % 1 === 0 && i >= 0 && i < nb && memo[a].faits.indexOf(i) < 0) memo[a].faits.push(i); });
+      if (p.etoiles && typeof p.etoiles === 'object') memo[a].faits.forEach(function (i) { n = p.etoiles[i]; if (typeof n === 'number' && n >= 1) memo[a].etoiles[i] = Math.min(3, Math.floor(n)); });
+    });
+  }
+  try { relire(JSON.parse(localStorage.getItem('meteo-progres') || 'null')); } catch (e) {}
   function garder() { try { localStorage.setItem('meteo-progres', JSON.stringify(memo)); } catch (e) {} }
 
-  var age = null, iM = 0, iK = 0, mission = null, manche = null, erreurs = 0, resolu = false, apres = null, minuteries = [];
+  var age = null, iM = 0, iK = 0, mission = null, manches = [], manche = null, erreurs = 0, resolu = false, apres = null, minuteries = [], comptes = [];
   function plusTard(fn, ms) { var t = setTimeout(fn, ms); minuteries.push(t); return t; }
-  function oublier() { minuteries.forEach(clearTimeout); minuteries = []; }
+  function oublier() { minuteries.forEach(clearTimeout); minuteries = []; comptes.forEach(clearTimeout); comptes = []; }
+  // Un enfant tape souvent deux fois : pendant un court instant après l'arrivée d'un nouvel écran, ses boutons n'écoutent pas encore,
+  // pour que le second toucher ne réponde pas à la question suivante ou ne saute pas ce qu'il y a à lire.
+  var sourd = 0;
+  function patience(ms) { sourd = Date.now() + ms; }
+  function tropTot() { return Date.now() < sourd; }
+
+  /* ───────── le hasard : d'une partie à l'autre, ni les mêmes mesures ni les réponses à la même place ───────── */
+  function melanger(t) { t = t.slice(); for (var i = t.length - 1, j, x; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
+  var deja = {};     // la variante jouée la dernière fois, manche par manche : on en change
+  function tirer(mi) {
+    var liste = mi.manches.slice(), iv = -1;
+    (mi.permute || []).forEach(function (g) { var m = melanger(g.map(function (i) { return mi.manches[i]; })); g.forEach(function (i, k) { liste[i] = m[k]; }); });
+    return liste.map(function (base, k) {
+      var m = {}, c, v, cle = age + '/' + mi.id + '/' + mi.manches.indexOf(base), n = base.var ? base.var.length : 0;
+      for (c in base) if (c !== 'var') m[c] = base[c];
+      if (n) {
+        if (!base.suit || iv < 0 || iv >= n) { do iv = Math.floor(Math.random() * n); while (n > 1 && iv === deja[cle]); }
+        deja[cle] = iv; v = base.var[iv]; for (c in v) m[c] = v[c];
+      }
+      if (m.q2 && k > 0 && liste[k - 1].q2) m.q = m.q2;
+      if (m.options && !m.fixe) { do m.options = melanger(m.options); while (m.type === 'ordre' && m.options.join() === m.ordre.join()); }
+      return m;
+    });
+  }
+
+  /* ───────── la typographie française : espaces insécables avant ? ! : ; », après «, et entre un nombre et son unité ───────── */
+  function typo(s) {
+    return String(s).replace(/ ([?!;:»])/g, '\u202f$1').replace(/« /g, '«\u202f').replace(/(\d) (°C|mm|km|litres?|degrés?|secondes?|mètres?|jours?)(?![a-zé])/g, '$1\u00a0$2').replace(/ (÷|=|−|\+) /g, '\u00a0$1 ');
+  }
 
   /* ───────── sons (Web Audio, rien à télécharger) ───────── */
   var son = (function () {
     var ac = null;
     function audio() {
-      if (!memo.son) return null;
+      if (!memo.son || document.hidden) return null;
       if (!ac) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; try { ac = new A(); } catch (e) { return null; } }
       if (ac.state === 'suspended') { try { ac.resume(); } catch (e) {} }
       return ac;
@@ -45,7 +85,7 @@
       src.connect(fl); fl.connect(g); g.connect(a.destination); src.start(t);
     }
     return {
-      reveil: audio,
+      reveil: audio, pause: function () { try { if (ac && ac.state === 'running') ac.suspend(); } catch (e) {} }, reprise: function () { try { if (ac && memo.son && ac.state === 'suspended') ac.resume(); } catch (e) {} },
       clic: function () { note(520, 0.08, { vers: 760, vol: 0.09 }); },
       pop: function () { note(440, 0.1, { vers: 880, vol: 0.12, type: 'triangle' }); },
       tic: function () { note(900, 0.05, { type: 'triangle', vol: 0.1 }); },
@@ -61,21 +101,34 @@
       bulle: function () { note(300, 0.22, { vers: 900, vol: 0.09 }); }
     };
   })();
-  var voix = null;
-  function choisirVoix() { try { var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null; } catch (e) {} }
+  // La voix : seulement si l'appareil sait parler français. (Une voix étrangère lisant du français, c'est pire que le silence.)
+  // Tant que la liste des voix n'est pas arrivée (elle arrive souvent après coup), on laisse le navigateur choisir d'après la langue.
+  var voix = null, parle = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  function choisirVoix() {
+    try {
+      var toutes = speechSynthesis.getVoices() || [], v = toutes.filter(function (x) { return /^fr/i.test(x.lang); });
+      voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang) && x.localService; })[0] || v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
+      parle = !!voix || !toutes.length;
+    } catch (e) { parle = false; }
+    var r = $('redire'); if (r) r.hidden = !parle || document.body.getAttribute('data-ecran') !== 'jeu';
+  }
   function dire(texte) {
-    if (!memo.son || !window.speechSynthesis || !texte) return;
-    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(texte.replace(/−/g, 'moins ')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) {}
+    if (!memo.son || !parle || !texte) return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(texte.replace(/[\u00a0\u202f]/g, ' ').replace(/−\s?/g, 'moins ').replace(/÷/g, 'divisé par').replace(/\(°C\)/g, '').replace(/°C/g, 'degrés').replace(/(\d) mm\b/g, '$1 millimètres').replace(/\(mm\)/g, '').replace(/(\d) km\b/g, '$1 kilomètres'));
+      u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92; speechSynthesis.speak(u);
+    } catch (e) {}
   }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
 
   /* ───────── le ciel qui tombe : pluie, neige, feuilles, confettis (canvas) ───────── */
   var ciel = (function () {
-    var cv = $('meteo'), c = cv.getContext('2d'), W = 0, H = 0, mode = '', parts = [], confs = [], dernier = 0, sale = false;
+    var cv = $('meteo'), c = cv.getContext('2d'), W = 0, H = 0, mode = '', parts = [], confs = [], dernier = 0, sale = false, tourne = 0;
     var NB = { pluie: 110, orage: 180, bruine: 46, neige: 90, vent: 30 };
     function taille() {
       var r = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
-      cv.width = Math.round(W * r); cv.height = Math.round(H * r); c.setTransform(r, 0, 0, r, 0, 0); if (calme) fige();
+      cv.width = Math.round(W * r); cv.height = Math.round(H * r); c.setTransform(r, 0, 0, r, 0, 0); if (calme) fige(); else { sale = true; marche(); }
     }
     function nouveau(p, haut) {
       p.x = Math.random() * (W + 200) - 100; p.y = haut ? -20 - Math.random() * 60 : Math.random() * H; p.a = Math.random() * 6.3; p.k = Math.random();
@@ -86,7 +139,7 @@
       if (m === mode) return; mode = m; parts = [];
       var n = Math.round((NB[m] || 0) * Math.min(1.4, Math.max(0.45, W * H / 968000)));
       for (var i = 0; i < n; i++) parts.push(nouveau({}, false));
-      if (calme) fige();
+      if (calme) fige(); else marche();
     }
     function dessine(dt, T) {
       var i, p, v;
@@ -119,18 +172,22 @@
       }
     }
     function fige() { dessine(0, 0); }
+    // La boucle s'arrête dès qu'il n'y a plus rien à faire tomber (accueil, carte, beau temps) et quand l'onglet est caché.
     function boucle(t) {
-      var dt = Math.min(0.05, (t - dernier) / 1000 || 0); dernier = t;
-      if (!calme && (parts.length || confs.length || sale)) dessine(dt, t / 1000);
-      requestAnimationFrame(boucle);
+      var dt = dernier ? Math.min(0.05, (t - dernier) / 1000) : 0; dernier = t; tourne = 0;
+      if (calme || document.hidden) return;
+      if (parts.length || confs.length || sale) dessine(dt, t / 1000);
+      if (parts.length || confs.length || sale) tourne = requestAnimationFrame(boucle); else dernier = 0;
     }
+    function marche() { if (!tourne && !calme && !document.hidden && (parts.length || confs.length || sale)) { dernier = 0; tourne = requestAnimationFrame(boucle); } }
     function confettis(x, y, n) {
       if (calme) return;
       var coul = ['#ff6b5a', '#ffc93c', '#3fbf9f', '#3aa7e8', '#9a55c9', '#fff'];
       for (var i = 0; i < n; i++) confs.push({ x: x + (Math.random() - 0.5) * 60, y: y, vx: (Math.random() - 0.5) * 640, vy: -260 - Math.random() * 480, vie: 2.2 + Math.random(), r: 5 + Math.random() * 5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, coul: coul[i % coul.length] });
+      marche();
     }
-    window.addEventListener('resize', taille); taille(); requestAnimationFrame(boucle);
-    return { regler: regler, confettis: confettis };
+    window.addEventListener('resize', taille); taille();
+    return { regler: regler, confettis: confettis, marche: marche };
   })();
 
   /* ───────── le paysage et son état ───────── */
@@ -160,7 +217,7 @@
     document.body.setAttribute('data-ecran', nom);
     $('accueil').hidden = nom !== 'accueil'; $('carte').hidden = nom !== 'carte'; $('bravo').hidden = nom !== 'bravo';
     $('pupitre').hidden = nom !== 'jeu'; $('consigne').hidden = nom !== 'jeu'; $('maison').hidden = nom === 'accueil' || nom === 'carte';
-    $('redire').hidden = nom !== 'jeu' || !window.speechSynthesis;
+    $('redire').hidden = nom !== 'jeu' || !parle;
     if (nom !== 'jeu') { $('tableau').hidden = true; $('bulle').hidden = true; extra.innerHTML = ''; paysage.removeAttribute('data-cycle'); paysage.classList.remove('crue'); compteActif = false; }
     mesurer();
   }
@@ -174,9 +231,9 @@
   window.addEventListener('resize', mesurer);
   if (window.ResizeObserver) new ResizeObserver(mesurer).observe($('pupitre'));
 
-  function versAccueil() { oublier(); taire(); poser({ t: 'soleil', s: 'ete' }, true); ecran('accueil'); }
+  function versAccueil() { oublier(); taire(); poser({ t: 'soleil', s: 'ete' }, true); ecran('accueil'); patience(350); M.enCours = null; }
   function versCarte() {
-    oublier(); taire(); poser({ t: 'soleil', s: 'printemps' }, true);
+    oublier(); taire(); poser({ t: 'soleil', s: 'printemps' }, true); M.enCours = null;
     var ol = $('missions'), faits = memo[age].faits, prochain = 0; while (faits.indexOf(prochain) >= 0) prochain++;
     ol.innerHTML = '';
     M[age].forEach(function (mi, i) {
@@ -184,18 +241,18 @@
       b.type = 'button'; b.disabled = i > prochain; b.setAttribute('data-m', i);
       b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + mi.titre + (i > prochain ? ' (à débloquer)' : faits.indexOf(i) >= 0 ? ' (réussie)' : ''));
       b.innerHTML = '<span class="no">' + (i + 1) + '</span>' + D.ic(mi.icone) + '<b>' + mi.titre + '</b><span class="et" aria-hidden="true">' + (faits.indexOf(i) >= 0 ? '★★★'.slice(0, n || 1) + '<i>' + '★★★'.slice(n || 1) + '</i>' : i > prochain ? '<span class="cadenas"></span>' : '') + '</span>';
-      b.addEventListener('click', function () { son.clic(); lancer(i); });
+      b.addEventListener('click', function () { if (tropTot()) return; son.clic(); lancer(i); });
       li.appendChild(b); ol.appendChild(li);
     });
-    ecran('carte');
+    ecran('carte'); patience(350);
     var ici = ol.querySelector('.ici') || ol.querySelector('button'); if (ici) ici.focus({ preventScroll: true });
   }
-  function lancer(i) { iM = i; mission = M[age][i]; iK = 0; erreurs = 0; ecran('jeu'); jouer(); }
+  function lancer(i) { iM = i; mission = M[age][i]; manches = tirer(mission); iK = 0; erreurs = 0; ecran('jeu'); jouer(); }
 
   /* ───────── une manche ───────── */
-  function consigne(texte) { $('texte').textContent = texte; if (age === '4') dire(texte); }
+  function consigne(texte) { $('texte').textContent = typo(texte); if (age === '4') dire(texte); }
   function bulle(texte) {
-    var b = $('bulle'); $('bulleTexte').textContent = texte; b.hidden = false; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    var b = $('bulle'); $('bulleTexte').textContent = typo(texte); b.hidden = false; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
     if (age === '4') dire(texte);
   }
   function rater(texte, bouton) {
@@ -203,22 +260,22 @@
     bulle(texte);
   }
   function montrerSavoir(texte, suite) {
-    $('bulle').hidden = true; $('options').hidden = true; $('savoir').hidden = false; $('savoirTexte').innerHTML = texte; apres = suite;
-    mesurer(); $('continuer').focus({ preventScroll: true });
+    $('bulle').hidden = true; $('options').hidden = true; $('savoir').hidden = false; $('savoirTexte').innerHTML = typo(texte); apres = suite;
+    patience(600); mesurer(); $('continuer').focus({ preventScroll: true });
   }
   function reussir() {
     if (resolu) return; resolu = true; oublier(); son.juste(); if (manche.ap) changer(manche.ap);
     louSaute(); ciel.confettis(window.innerWidth / 2, window.innerHeight * 0.55, 26);
     montrerSavoir(manche.savoir || 'Bravo !', suivante); if (age === '4') dire(manche.savoir || 'Bravo !');
   }
-  function suivante() { iK++; if (iK < mission.manches.length) jouer(); else finMission(); }
-  $('continuer').addEventListener('click', function () { son.clic(); var s = apres; apres = null; if (s) s(); });
+  function suivante() { iK++; if (iK < manches.length) jouer(); else finMission(); }
+  $('continuer').addEventListener('click', function () { if (tropTot()) return; son.clic(); var s = apres; apres = null; if (s) s(); });
 
   function bouton(o, m) {
     var dessin = !m.texte && D.ic(o), b = el('button', 'opt ' + (dessin ? 'image' : 'texte'));
     b.type = 'button'; b.setAttribute('data-o', o);
     if (dessin) { b.innerHTML = dessin + '<span class="nom">' + (M.OPT[o] || o) + '</span>'; b.setAttribute('aria-label', M.OPT[o] || o); }
-    else b.textContent = m.texte ? M.OPT[o] : o;
+    else b.textContent = typo(m.texte ? M.OPT[o] : o);
     return b;
   }
   function tableau(t) {
@@ -227,16 +284,16 @@
     T.hidden = false; T.setAttribute('data-k', t.k); T.innerHTML = t.k === 'compte' ? D.tab.compte() : D.tab[t.k](t);
     if (t.k === 'orbite') preparerOrbite(t);
     if (t.k === 'carte' && t.montre) for (var z in t.montre) poserPicto(z, t.montre[z]);
-    if (t.k === 'compte') { compteActif = true; $('rejouer').addEventListener('click', function () { son.clic(); compter(t.sec); }); plusTard(function () { compter(t.sec); }, 900); }
+    if (t.k === 'compte') { compteActif = true; $('rejouer').addEventListener('click', function () { if (resolu) return; son.clic(); compter(t.sec); }); plusTard(function () { compter(t.sec); }, 900); }
   }
   function jouer() {
-    oublier(); manche = mission.manches[iK]; resolu = false; apres = null;
+    oublier(); manche = M.enCours = manches[iK]; resolu = false; apres = null; patience(350);
     var m = manche, O = $('options');
     $('bulle').hidden = true; $('savoir').hidden = true; O.hidden = false; O.innerHTML = ''; O.className = '';
     extra.innerHTML = ''; paysage.removeAttribute('data-cycle'); paysage.classList.remove('crue');
     document.body.setAttribute('data-type', m.type);
     poser(m.sc); tableau(m.tab);
-    $('pas').innerHTML = mission.manches.map(function (x, k) { return '<li class="' + (k < iK ? 'fait' : k === iK ? 'ici' : '') + '"></li>'; }).join('');
+    $('pas').innerHTML = manches.map(function (x, k) { return '<li class="' + (k < iK ? 'fait' : k === iK ? 'ici' : '') + '"></li>'; }).join('');
     consigne(m.q);
     ({ choix: mChoix, multi: mMulti, regle: mRegle, ordre: mOrdre, orbite: mOrbite, carte: mCarte, cycle: mCycle, info: mInfo })[m.type](m, O);
     mesurer();
@@ -248,7 +305,7 @@
     m.options.forEach(function (o) {
       var b = bouton(o, m);
       b.addEventListener('click', function () {
-        if (resolu) return;
+        if (resolu || tropTot()) return;
         if (o === m.bon) { b.classList.add('oui'); reussir(); return; }
         rater((m.aides && m.aides[o]) || m.aide || 'Essaie encore.', b);
         if (m.ap && m.ap.t && TEMPS.indexOf(o) >= 0) { changer({ t: o }); plusTard(function () { if (!resolu) changer({ t: (m.sc && m.sc.t) || 'soleil' }); }, 2400); }
@@ -264,7 +321,7 @@
     m.options.forEach(function (o) {
       var b = bouton(o, m);
       b.addEventListener('click', function () {
-        if (resolu || b.disabled) return;
+        if (resolu || b.disabled || tropTot()) return;
         if (m.bons.indexOf(o) < 0) { rater((m.aides && m.aides[o]) || m.aide || 'Essaie encore.', b); return; }
         b.classList.add('oui'); b.disabled = true; reste--; $('bulle').hidden = true;
         if (m.genre === 'habit') { scene.h.push(o); appliquer(); son.pop(); louSaute(); } else changer({ t: o });
@@ -281,14 +338,14 @@
       var b = el('button', 'opt pas' + (p[0] < 0 ? ' froid' : ' chaud'), p[1]); b.type = 'button'; b.setAttribute('data-pas', p[0]);
       b.setAttribute('aria-label', (p[0] < 0 ? 'Baisser de ' : 'Monter de ') + Math.abs(p[0]) + (Math.abs(p[0]) > 1 ? ' degrés' : ' degré'));
       b.addEventListener('click', function () {
-        if (resolu) return; v = Math.max(-20, Math.min(40, v + p[0])); son.tic(); D.tab.reglerThermo($('tableau'), v);
+        if (resolu || tropTot()) return; v = Math.max(-20, Math.min(40, v + p[0])); son.tic(); D.tab.reglerThermo($('tableau'), v);
         if (!!scene.gel !== (v <= 0)) changer({ gel: v <= 0 ? 1 : 0 });
       });
       O.appendChild(b);
     });
     var ok = el('button', 'opt valider', '<span class="mot">Valider</span><span class="pic">✓</span>'); ok.type = 'button'; ok.id = 'valider';
     ok.addEventListener('click', function () {
-      if (resolu) return;
+      if (resolu || tropTot()) return;
       if (v === m.cible) reussir(); else rater(m.aide + (v > m.cible ? ' Pour l’instant, le liquide est trop haut.' : ' Pour l’instant, le liquide est trop bas.'));
     });
     O.appendChild(ok);
@@ -299,7 +356,7 @@
     m.options.forEach(function (o) {
       var b = bouton(o, m);
       b.addEventListener('click', function () {
-        if (resolu || b.classList.contains('oui')) return;
+        if (resolu || b.classList.contains('oui') || tropTot()) return;
         if (o !== m.ordre[k]) { erreurs++; son.doux(); b.classList.remove('hesite'); void b.offsetWidth; b.classList.add('hesite'); bulle((m.aides && m.aides[m.ordre[k]]) || m.aide); return; }
         k++; b.classList.add('oui'); b.insertBefore(el('span', 'rang', String(k)), b.firstChild); b.style.order = k; son.pop(); $('bulle').hidden = true;
         if (k === m.ordre.length) plusTard(reussir, 400);
@@ -309,7 +366,7 @@
   }
   function mInfo(m, O) {
     var b = el('button', 'opt valider', '<span class="mot">J’ai bien observé</span><span class="pic">➜</span>'); b.type = 'button'; b.id = 'observe';
-    b.addEventListener('click', function () { son.clic(); suivante(); }); O.className = 'seul'; O.appendChild(b);
+    b.addEventListener('click', function () { if (tropTot()) return; son.clic(); suivante(); }); O.className = 'seul'; O.appendChild(b); patience(600);
   }
 
   /* ───────── la Terre autour du Soleil ───────── */
@@ -323,6 +380,7 @@
     Array.prototype.forEach.call(terres, function (g) {
       function touche() {
         var s = g.getAttribute('data-s'), m = manche;
+        if (tropTot()) return;
         if (t.libre) { son.pop(); g.classList.add('vu'); bulle(DIT[s]); changer({ s: s, t: s === 'hiver' ? 'neige' : 'soleil' }); return; }
         if (resolu || g.classList.contains('non')) return;
         if (s === m.bon) { g.classList.add('vu', 'bon'); reussir(); } else { g.classList.add('non'); rater(m.aide); }
@@ -345,7 +403,7 @@
     m.palette.forEach(function (o) {
       var b = bouton(o, m);
       b.addEventListener('click', function () {
-        if (resolu) return; son.clic(); choisi = o; $('bulle').hidden = true;
+        if (resolu || tropTot()) return; son.clic(); choisi = o; $('bulle').hidden = true;
         Array.prototype.forEach.call(O.querySelectorAll('.image'), function (x) { x.classList.toggle('choisi', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       });
       O.appendChild(b);
@@ -353,7 +411,7 @@
     Array.prototype.forEach.call(T.querySelectorAll('.zone'), function (g) {
       var z = g.getAttribute('data-z');
       function touche() {
-        if (resolu) return;
+        if (resolu || tropTot()) return;
         if (place[z] && (!choisi || place[z] === choisi)) { delete place[z]; poserPicto(z, null); son.clic(); return; }
         if (!choisi) { bulle('Choisis d’abord un pictogramme en bas, puis touche une région de l’île.'); return; }
         place[z] = choisi; poserPicto(z, choisi); son.pop();
@@ -363,7 +421,7 @@
     });
     var ok = el('button', 'opt valider', '<span class="mot">Présenter</span><span class="pic">✓</span>'); ok.type = 'button'; ok.id = 'valider';
     ok.addEventListener('click', function () {
-      if (resolu) return;
+      if (resolu || tropTot()) return;
       var z, manque = [], faux = [], trop = [];
       for (z in m.bulletin) { if (!place[z]) manque.push(z); else if (place[z] !== m.bulletin[z]) faux.push(z); }
       for (z in place) if (!m.bulletin[z]) trop.push(z);
@@ -378,9 +436,9 @@
 
   /* ───────── l'éclair, puis le tonnerre : on compte ───────── */
   function compter(sec) {
-    oublier(); var n = $('secondes'), b = $('boum'); if (!n) return;
-    n.textContent = '0'; b.textContent = 'éclair !'; b.className = 'vu'; eclair(false);
-    for (var i = 1; i <= sec; i++) (function (k) { plusTard(function () { if (!$('secondes')) return; n.textContent = k; b.className = ''; b.textContent = k < sec ? '…' : 'BOUM ! le tonnerre'; if (k < sec) son.tic(); else { b.className = 'vu boum'; son.tonnerre(); } }, k * 1000); })(i);
+    comptes.forEach(clearTimeout); comptes = []; var n = $('secondes'), b = $('boum'); if (!n) return;
+    n.textContent = '0'; b.textContent = typo('L’éclair !'); b.className = 'vu'; eclair(false);
+    for (var i = 1; i <= sec; i++) (function (k) { comptes.push(setTimeout(function () { if (!$('secondes') || n !== $('secondes')) return; n.textContent = k; b.className = ''; b.textContent = k < sec ? '…' : typo('Boum ! Le tonnerre'); if (k < sec) son.tic(); else { b.className = 'vu boum'; son.tonnerre(); } }, k * 1000)); })(i);
   }
 
   /* ───────── le cycle de l'eau, à faire tourner soi-même ───────── */
@@ -405,7 +463,7 @@
     }, calme ? 200 : 1100);
   }
   function cycleTouche(c, cible) {
-    if (cPause || !manche || manche.type !== 'cycle') return;
+    if (cPause || tropTot() || !manche || manche.type !== 'cycle' || document.body.getAttribute('data-ecran') !== 'jeu') return;
     var e = M.CYCLE[ce], g, k, N = $('cNuage');
     if (c !== e.cible) { rater(e.aide); return; }
     $('bulle').hidden = true;
@@ -446,12 +504,12 @@
     if (complet && (iM === 3 || iM === 7)) { try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(age, 'meteo-' + age + '-etape-' + (etape + 1)) || ''; } catch (e) { adresse = ''; } }
     $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
     $('bravo').setAttribute('data-n', n);
-    $('bravoTitre').textContent = dernier ? 'Tu es chef de la station !' : 'Mission réussie !';
+    $('bravoTitre').textContent = typo(dernier ? 'Tu es chef de la station !' : 'Mission réussie !');
     var t = dernier ? (age === '4' ? 'Soleil, pluie, neige, vent, orage et saisons : tu connais tout le ciel.' : 'Instruments, nuages, cycle de l’eau, saisons et bulletin : tu sais lire le ciel.')
-      : '« ' + mission.titre + ' »' + (n === 3 && age !== '4' ? ', sans aucune aide !' : ' : bien joué !');
-    $('bravoTexte').textContent = t; $('suivant').hidden = dernier;
+      : '« ' + mission.titre + ' »' + (n === 3 && age !== '4' ? ', sans aucune erreur !' : ' : bien joué !');
+    $('bravoTexte').textContent = typo(t); $('suivant').hidden = dernier;
     tableau(null); extra.innerHTML = ''; paysage.removeAttribute('data-cycle'); paysage.classList.remove('crue');
-    poser({ t: 'pluie', arc: 1, s: 'printemps' }, true); ecran('bravo');
+    poser({ t: 'pluie', arc: 1, s: 'printemps' }, true); ecran('bravo'); patience(600); M.enCours = null;
     if (dernier) son.fanfare(); else son.bravo();
     ciel.confettis(window.innerWidth * 0.3, window.innerHeight * 0.5, 50); ciel.confettis(window.innerWidth * 0.7, window.innerHeight * 0.5, 50);
     if (age === '4') dire((dernier ? 'Bravo ! Tu es chef de la station !' : 'Bravo ! Mission réussie !') + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
@@ -463,16 +521,22 @@
   $('son').addEventListener('click', function () { memo.son = !memo.son; garder(); majSon(); if (!memo.son) taire(); else son.clic(); });
   $('redire').addEventListener('click', function () { son.reveil(); dire(!$('bulle').hidden ? $('bulleTexte').textContent : !$('savoir').hidden ? $('savoirTexte').textContent : $('texte').textContent); });
   $('maison').addEventListener('click', function () { son.clic(); versCarte(); });
-  $('changer').addEventListener('click', function () { son.clic(); versAccueil(); });
-  $('refaire').addEventListener('click', function () { son.clic(); lancer(iM); });
-  $('versCarte').addEventListener('click', function () { son.clic(); versCarte(); });
-  $('suivant').addEventListener('click', function () { son.clic(); if (iM + 1 < M[age].length) lancer(iM + 1); else versCarte(); });
+  $('changer').addEventListener('click', function () { if (tropTot()) return; son.clic(); versAccueil(); });
+  $('refaire').addEventListener('click', function () { if (tropTot()) return; son.clic(); lancer(iM); });
+  $('versCarte').addEventListener('click', function () { if (tropTot()) return; son.clic(); versCarte(); });
+  $('suivant').addEventListener('click', function () { if (tropTot()) return; son.clic(); if (iM + 1 < M[age].length) lancer(iM + 1); else versCarte(); });
   Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) {
-    b.addEventListener('click', function () { age = b.getAttribute('data-age'); document.body.setAttribute('data-age', age); son.reveil(); son.clic(); versCarte(); });
+    b.addEventListener('click', function () { if (tropTot()) return; age = b.getAttribute('data-age'); document.body.setAttribute('data-age', age); son.reveil(); son.clic(); versCarte(); });
   });
   document.querySelector('[data-v="4"]').innerHTML = '<svg viewBox="-120 -340 280 350" class="p-parapluie p-bottes p-cire" aria-hidden="true">' + D.lou() + '</svg>';
   document.querySelector('[data-v="7"]').innerHTML = D.ic('thermo') + D.ic('girouette') + D.ic('pluvio');
   window.addEventListener('pagehide', taire);
-  if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });      // pas de zoom au pincement (anciens Safari)
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { taire(); clearTimeout(orageT); son.pause(); } else { son.reprise(); appliquer(true); ciel.marche(); }
+  });
+  // retour arrière du navigateur : la page ressort du cache telle qu'elle était, on relance ce qui tournait
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { appliquer(true); ciel.marche(); mesurer(); } });
+  if (window.speechSynthesis) { choisirVoix(); try { if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); } catch (e) {} }
   majSon(); versAccueil();
 })();

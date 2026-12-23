@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le phare et les ombres</title>
-<meta name="description" content="Un laboratoire de lumière pour les enfants de 4 et 7 ans : ombres qui grandissent, miroirs à tourner, jour et nuit, matières transparentes ou opaques, prisme et arc-en-ciel, cadran solaire et phases de la Lune.">
+<meta name="description" content="Un laboratoire de lumière pour les enfants de 4 et 7 ans&nbsp;: ombres qui grandissent, miroirs à tourner, jour et nuit, matières transparentes ou opaques, prisme et arc-en-ciel, cadran solaire et phases de la Lune.">
 <meta name="theme-color" content="#0b1030">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,42 +13,47 @@
 </head>
 <body data-ecran="accueil">
 
-<svg id="decor" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <defs>
-    <linearGradient id="d-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070a22"/><stop offset=".62" stop-color="#18205a"/><stop offset="1" stop-color="#3b3a7c"/></linearGradient>
-    <linearGradient id="d-mer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2a6a"/><stop offset="1" stop-color="#0a0f30"/></linearGradient>
-    <linearGradient id="d-feu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".85"/><stop offset=".5" stop-color="#ffd76a" stop-opacity=".22"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></linearGradient>
-    <radialGradient id="d-halo"><stop offset="0" stop-color="#fff3c2" stop-opacity=".9"/><stop offset=".4" stop-color="#ffd76a" stop-opacity=".3"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
-  </defs>
-  <rect width="1200" height="800" fill="url(#d-ciel)"/>
-  <g id="d-etoiles"></g>
-  <g transform="translate(1010 130)"><circle r="46" fill="#f6efd4"/><circle cx="20" cy="-10" r="42" fill="#0b1030"/></g>
-  <g class="feu" transform="translate(236 318)">
-    <path class="f1" d="M0 0 L1100 -210 L1100 60 Z" fill="url(#d-feu)"/>
-    <path class="f2" d="M0 0 L-420 -120 L-420 20 Z" fill="url(#d-feu)" opacity=".5"/>
-  </g>
-  <path d="M0 640h1200v160H0z" fill="url(#d-mer)"/>
-  <g fill="none" stroke="#6f86d8" stroke-opacity=".35" stroke-width="3" stroke-linecap="round">
-    <path d="M430 676q22-12 44 0t44 0"/><path d="M640 716q22-12 44 0t44 0"/><path d="M900 668q22-12 44 0t44 0"/><path d="M1040 736q22-12 44 0t44 0"/><path d="M520 762q22-12 44 0t44 0"/>
-  </g>
-  <path d="M250 640 L700 664 L560 648 Z" fill="#ffd76a" opacity=".16"/>
-  <path d="M-20 800 L-20 640 Q40 596 120 590 Q170 556 240 560 Q330 556 370 610 Q430 628 470 680 Q500 730 480 800 Z" fill="#0b0e2a"/>
-  <path d="M60 640 Q130 600 200 606 M300 600 Q360 610 400 650" fill="none" stroke="#283070" stroke-width="4" stroke-linecap="round"/>
-  <g transform="translate(236 0)">
-    <path d="M-46 566 L-30 352 H30 L46 566 Z" fill="#fff4dc"/>
-    <path d="M-42.5 520 L-39 474 H39 L42.5 520 Z M-35.5 428 L-32 382 H32 L35.5 428 Z" fill="#ff7f6e"/>
-    <path d="M30 352 L46 566 H22 L12 352 Z" fill="#0b1030" opacity=".16"/>
-    <rect x="-9" y="530" width="18" height="36" rx="9" fill="#3d2a4f"/>
-    <rect x="-7" y="440" width="14" height="20" rx="7" fill="#3d4580"/>
-    <rect x="-44" y="340" width="88" height="14" rx="5" fill="#2b3470"/>
-    <path d="M-40 340v-18M-20 340v-18M0 340v-18M20 340v-18M40 340v-18M-42 322h84" fill="none" stroke="#2b3470" stroke-width="4" stroke-linecap="round"/>
-    <rect x="-24" y="292" width="48" height="50" rx="5" fill="#ffe9a8"/>
-    <path d="M-8 292v50M8 292v50" stroke="#c9a548" stroke-width="3"/>
-    <path d="M-32 294 Q0 246 32 294 Z" fill="#ff7f6e"/>
-    <circle cy="262" r="6" fill="#ffd76a"/>
-    <circle class="halo" cy="318" r="120" fill="url(#d-halo)"/>
-  </g>
-</svg>
+<!-- Le décor de l'accueil : deux dessins fixes (le ciel, puis la mer et le phare) et, entre les deux, les faisceaux du
+     phare. Tout ce qui bouge (faisceaux, halo, étoiles qui scintillent) est un calque à part, animé seulement en
+     rotation et en opacité : rien n'est repeint pendant l'animation. -->
+<div id="decor" aria-hidden="true"><div class="fond">
+  <svg viewBox="0 0 1200 800" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="d-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070a22"/><stop offset=".62" stop-color="#18205a"/><stop offset="1" stop-color="#3b3a7c"/></linearGradient>
+    </defs>
+    <rect width="1200" height="800" fill="url(#d-ciel)"/>
+    <g id="d-etoiles"></g>
+    <mask id="d-croissant"><rect x="-50" y="-50" width="100" height="100" fill="#fff"/><circle cx="20" cy="-10" r="42"/></mask>
+    <g transform="translate(1010 130)"><circle r="46" fill="#f6efd4" mask="url(#d-croissant)"/></g>
+  </svg>
+  <i class="feu f1"></i><i class="feu f2"></i>
+  <svg viewBox="0 0 1200 800" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="d-mer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2a6a"/><stop offset="1" stop-color="#0a0f30"/></linearGradient>
+    </defs>
+    <path d="M0 640h1200v160H0z" fill="url(#d-mer)"/>
+    <g fill="none" stroke="#6f86d8" stroke-opacity=".35" stroke-width="3" stroke-linecap="round">
+      <path d="M430 676q22-12 44 0t44 0"/><path d="M640 716q22-12 44 0t44 0"/><path d="M900 668q22-12 44 0t44 0"/><path d="M1040 736q22-12 44 0t44 0"/><path d="M520 762q22-12 44 0t44 0"/>
+    </g>
+    <path d="M250 640 L700 664 L560 648 Z" fill="#ffd76a" opacity=".16"/>
+    <path d="M-20 800 L-20 640 Q40 596 120 590 Q170 556 240 560 Q330 556 370 610 Q430 628 470 680 Q500 730 480 800 Z" fill="#0b0e2a"/>
+    <path d="M60 640 Q130 600 200 606 M300 600 Q360 610 400 650" fill="none" stroke="#283070" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(236 0)">
+      <path d="M-46 566 L-30 352 H30 L46 566 Z" fill="#fff4dc"/>
+      <path d="M-42.5 520 L-39 474 H39 L42.5 520 Z M-35.5 428 L-32 382 H32 L35.5 428 Z" fill="#ff7f6e"/>
+      <path d="M30 352 L46 566 H22 L12 352 Z" fill="#0b1030" opacity=".16"/>
+      <rect x="-9" y="530" width="18" height="36" rx="9" fill="#3d2a4f"/>
+      <rect x="-7" y="440" width="14" height="20" rx="7" fill="#3d4580"/>
+      <rect x="-44" y="340" width="88" height="14" rx="5" fill="#2b3470"/>
+      <path d="M-40 340v-18M-20 340v-18M0 340v-18M20 340v-18M40 340v-18M-42 322h84" fill="none" stroke="#2b3470" stroke-width="4" stroke-linecap="round"/>
+      <rect x="-24" y="292" width="48" height="50" rx="5" fill="#ffe9a8"/>
+      <path d="M-8 292v50M8 292v50" stroke="#c9a548" stroke-width="3"/>
+      <path d="M-32 294 Q0 246 32 294 Z" fill="#ff7f6e"/>
+      <circle cy="262" r="6" fill="#ffd76a"/>
+    </g>
+  </svg>
+  <i class="halo"></i>
+</div></div>
 
 <nav id="barre">
   <a id="retour" href="../jeux/">← Jeux</a>
@@ -65,17 +70,17 @@
     <div class="enseigne">
       <p class="sur">La nuit tombe sur la mer…</p>
       <h1>Le phare <span>et les ombres</span></h1>
-      <p class="histoire">Plume, la petite chouette, garde le phare. Aide-la à jouer avec la lumière : les ombres, les miroirs, les couleurs !</p>
+      <p class="histoire">Plume, la petite chouette, garde le phare. Aide-la à jouer avec la lumière&nbsp;: les ombres, les miroirs, les couleurs&nbsp;!</p>
     </div>
     <div class="ages">
       <button type="button" class="age" data-age="4">
         <canvas width="400" height="200" aria-hidden="true" data-dessin="4"></canvas>
-        <b>4 ans</b><span class="quoi">Les ombres, le miroir, le jour et la nuit</span>
+        <b>4&nbsp;ans</b><span class="quoi">Les ombres, le miroir, le jour et la nuit</span>
         <span class="ou" data-fait="4"></span>
       </button>
       <button type="button" class="age" data-age="7">
         <canvas width="400" height="200" aria-hidden="true" data-dessin="7"></canvas>
-        <b>7 ans</b><span class="quoi">Miroirs, cadran solaire, prisme, phases de la Lune</span>
+        <b>7&nbsp;ans</b><span class="quoi">Miroirs, cadran solaire, prisme, phases de la Lune</span>
         <span class="ou" data-fait="7"></span>
       </button>
     </div>
@@ -111,12 +116,12 @@
   <section id="final" class="voile" hidden>
     <div class="carte">
       <canvas id="fin-dessin" width="360" height="200" aria-hidden="true"></canvas>
-      <p class="sur">Tous les défis sont réussis !</p>
+      <p class="sur">Tous les défis sont réussis&nbsp;!</p>
       <h2>Le phare brille sur la mer</h2>
       <p class="histoire" id="mot-fin"></p>
       <a id="paquet" hidden>
         <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="12" width="32" height="28" rx="5" fill="#ff7f6e"/><rect x="8" y="12" width="32" height="9" rx="4" fill="#ffd24d"/><path d="M24 12v28" stroke="#fff4dc" stroke-width="4"/><path d="M24 12c-8-9-14 0-6 0zM24 12c8-9 14 0 6 0z" fill="#fff4dc"/></svg>
-        <span>Tu as gagné un paquet de <b>Cartes des sciences</b> ! Ouvre-le</span>
+        <span>Tu as gagné un paquet de <b>Cartes des sciences</b>&nbsp;! Ouvre-le.</span>
       </a>
       <div class="choix-fin">
         <button type="button" id="rejouer">Rejouer</button>

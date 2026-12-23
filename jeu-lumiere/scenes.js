@@ -51,7 +51,7 @@
   function hasard(graine) { var s = graine; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 
   // un fond qui ne change pas est peint une fois dans une image à la taille du canvas, puis recopié
-  function fond(c, vue, memoire, cle, peindre) {
+  function fond(c, vue, memoire, cle, peindre, alpha) {
     var w = c.canvas.width, h = c.canvas.height;
     if (!memoire.img || memoire.cle !== cle || memoire.img.width !== w || memoire.img.height !== h) {
       memoire.img = memoire.img || document.createElement('canvas'); memoire.img.width = w; memoire.img.height = h; memoire.cle = cle;
@@ -59,7 +59,7 @@
       o.setTransform(vue.ech * vue.dpr, 0, 0, vue.ech * vue.dpr, vue.ox * vue.dpr, vue.oy * vue.dpr);
       peindre(o);
     }
-    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(memoire.img, 0, 0); c.restore();
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); if (alpha !== undefined) c.globalAlpha = alpha; c.drawImage(memoire.img, 0, 0); c.restore();
   }
 
   // le rayon lumineux : plusieurs traits superposés qui s'additionnent, du halo large au cœur blanc
@@ -76,13 +76,16 @@
      l'objet est près de la lampe. */
   var ECHANTILLONS = [[0, 0]], toileOmbre = document.createElement('canvas');
   (function () { var k; for (k = 0; k < 6; k++) ECHANTILLONS.push([0.5 * Math.cos(k * 60 * RAD), 0.5 * Math.sin(k * 60 * RAD)]); for (k = 0; k < 6; k++) ECHANTILLONS.push([Math.cos((k * 60 + 30) * RAD), Math.sin((k * 60 + 30) * RAD)]); })();
+  var ECHANTILLONS_VITE = [ECHANTILLONS[0]].concat(ECHANTILLONS.slice(7));
   function ombres(c, vue, src, pO, polys, versMur, versSol, decoupe, o) {
     var e = 0.5, w = Math.ceil(c.canvas.width * e), h = Math.ceil(c.canvas.height * e), oc = toileOmbre.getContext('2d'), n = ECHANTILLONS.length;
     if (toileOmbre.width !== w || toileOmbre.height !== h) { toileOmbre.width = w; toileOmbre.height = h; }
     oc.setTransform(1, 0, 0, 1, 0, 0); oc.globalCompositeOperation = 'source-over'; oc.clearRect(0, 0, w, h);
     oc.setTransform(vue.ech * vue.dpr * e, 0, 0, vue.ech * vue.dpr * e, vue.ox * vue.dpr * e, vue.oy * vue.dpr * e);
     oc.globalCompositeOperation = 'lighter'; oc.fillStyle = 'rgba(' + (o.rgb || '10,10,34') + ',' + (1 / n) + ')';
-    ECHANTILLONS.forEach(function (d) {
+    var ech = vue.vite ? ECHANTILLONS_VITE : ECHANTILLONS;   // pendant le glisser, 7 ombres suffisent ; les 13 reviennent quand on lâche
+    n = ech.length; oc.fillStyle = 'rgba(' + (o.rgb || '10,10,34') + ',' + (1 / n) + ')';
+    ech.forEach(function (d) {
       var om = L.ombre({ p: src.p, z: src.z + d[0] * (o.source || 7), y: src.y + d[1] * (o.source || 7) }, pO, polys);
       oc.beginPath();
       om.mur.forEach(function (p) { p.forEach(function (q, i) { var m = versMur(q); if (i) oc.lineTo(m[0], m[1]); else oc.moveTo(m[0], m[1]); }); oc.closePath(); });
@@ -311,7 +314,8 @@
       },
       etat: function () { return { gagne: false, aide: 'indice' }; },
       montre: function () { return null; }, cache: function () { compare = null; },
-      indice: function () { return 'Une ombre a la même forme que l’objet qui arrête la lumière. ' + D.FORMES[defi.objet].indice; }
+      indice: function () { return 'Une ombre a la même forme que l’objet qui arrête la lumière. ' + D.FORMES[defi.objet].indice; },
+      lire: function () { return { juste: defi.objet }; }
     };
   };
 
@@ -350,13 +354,13 @@
           for (k = 0; k <= 10; k++) { o.beginPath(); o.moveTo(340 + k * 64, 400); o.lineTo(340 + k * 64 + AX * 470, 400 + AY * 470); o.stroke(); }
           o.restore();
           o.fillStyle = '#12173a'; o.fillRect(340, 388, 640, 12);
+          // la lumière de la lampe sur le mur : la lampe glisse sans changer de hauteur, cette tache ne bouge donc pas
+          g = o.createRadialGradient(X0, Y0 - r.S.y, 10, X0, Y0 - r.S.y, 520);
+          g.addColorStop(0, 'rgba(255,240,196,.92)'); g.addColorStop(0.4, 'rgba(255,220,150,.55)'); g.addColorStop(1, 'rgba(255,200,120,0)');
+          o.fillStyle = g; o.fillRect(340, 28, 640, 372);
         });
         var src = P3(pos.lampe, 0, r.S.y), g;
-        // la lumière de la lampe sur le mur et sur le sol
-        c.save(); c.beginPath(); c.rect(340, 28, 640, 372); c.clip();
-        g = c.createRadialGradient(X0, Y0 - r.S.y, 10, X0, Y0 - r.S.y, 520);
-        g.addColorStop(0, 'rgba(255,240,196,.92)'); g.addColorStop(0.4, 'rgba(255,220,150,.55)'); g.addColorStop(1, 'rgba(255,200,120,0)');
-        c.fillStyle = g; c.fillRect(340, 28, 640, 372); c.restore();
+        // la lumière de la lampe sur le sol
         c.save(); sol(c); c.clip();
         var cs = Sol([0, pos.lampe * 0.45]); g = c.createRadialGradient(cs[0], cs[1], 10, cs[0], cs[1], 430);
         g.addColorStop(0, 'rgba(255,226,160,.5)'); g.addColorStop(1, 'rgba(255,200,120,0)');
@@ -543,7 +547,7 @@
     o.fillStyle = '#fff4c2'; disque(o, x, y, 96); o.fill();
   }
   S.terre = function (defi, env) {
-    var CX = 610, CY = 305, R = 170, a = 180, decal = 0, etape = 0, memoire = {}, guide = false;
+    var CX = 610, CY = 305, R = 170, a = defi.depart || 180, decal = 0, etape = 0, memoire = {}, guide = false;
     var TERRES = [[40, 0.55, 46, 30], [150, 0.62, 34, 44], [215, 0.36, 26, 20], [290, 0.6, 52, 26], [95, 0.86, 20, 12], [330, 0.9, 22, 13]];
     function juge() { return D.regles.terre(defi.etapes[etape].but, a); }
     return {
@@ -603,12 +607,15 @@
     function calc() { r = D.regles.soleil(defi, question ? 0 : etape, h); }
     calc();
     function astre(hh) { var s = L.soleil(hh, D.LAT, 0); return P(s.E * RS, s.N * RS, s.U * RS); }
+    var cielBas = {}, cielHaut = {};
+    function ciel2(o, vue, a, b, d) { var g = o.createLinearGradient(0, vue.y0, 0, vue.y1); g.addColorStop(0, a); g.addColorStop(0.72, b); g.addColorStop(1, d); o.fillStyle = g; o.fillRect(vue.x0 - 2, vue.y0 - 2, vue.x1 - vue.x0 + 4, vue.y1 - vue.y0 + 4); }
     function jardin(c) { c.beginPath(); for (var k = 0; k < 72; k++) { var q = P(Math.cos(k * 5 * RAD) * 152, Math.sin(k * 5 * RAD) * 152); if (k) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); } c.closePath(); }
     return {
       dessine: function (c, vue) {
         var t = borne(r.s.hauteur / 34, 0, 1), k, q;
-        var g = c.createLinearGradient(0, vue.y0, 0, vue.y1); g.addColorStop(0, mel('#27306f', '#2f86dc', t)); g.addColorStop(0.72, mel('#f0a073', '#a9dcff', t)); g.addColorStop(1, mel('#f6c08a', '#cfeeff', t));
-        c.fillStyle = g; c.fillRect(vue.x0 - 2, vue.y0 - 2, vue.x1 - vue.x0 + 4, vue.y1 - vue.y0 + 4);
+        // le ciel : deux dégradés peints une fois (Soleil bas, Soleil haut), fondus l'un dans l'autre selon la hauteur du Soleil
+        fond(c, vue, cielBas, 'bas', function (o) { ciel2(o, vue, '#27306f', '#f0a073', '#f6c08a'); });
+        if (t > 0) fond(c, vue, cielHaut, 'haut', function (o) { ciel2(o, vue, '#2f86dc', '#a9dcff', '#cfeeff'); }, t);
         // la course apparente du Soleil, de l'est (à gauche quand on regarde vers le sud) à l'ouest
         c.save(); c.setLineDash([3, 11]); c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 3.5; c.beginPath();
         for (k = 0; k <= 60; k++) { q = astre(6 + k * 0.2); if (k) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }
@@ -650,7 +657,7 @@
           c.lineCap = 'round'; c.strokeStyle = '#0a0e28'; c.lineWidth = 15; c.beginPath(); c.moveTo(b0[0], b0[1]); c.lineTo(b1[0], b1[1]); c.stroke();
           c.strokeStyle = '#b9794a'; c.lineWidth = 10; c.beginPath(); c.moveTo(b0[0], b0[1]); c.lineTo(b1[0], b1[1]); c.stroke();
           c.strokeStyle = '#e2b48a'; c.lineWidth = 3; c.beginPath(); c.moveTo(b0[0] - 2, b0[1] - 4); c.lineTo(b1[0] - 2, b1[1] + 3); c.stroke();
-          texte(c, vue, 'ombre = ' + r.rapport.toFixed(1).replace('.', ',') + ' × le bâton', vue.x1 - 20, 34, { t: 19, al: 'right', c: '#231b3a', fond: r.gagne && defi.etapes[etape].but === 'double' ? '#7ef0c4' : '#fff4dc' });
+          texte(c, vue, 'ombre = ' + r.rapport.toFixed(1).replace('.', ',') + ' × le bâton', vue.x1 - 20, 34, { t: 19, al: 'right', c: '#231b3a', fond: r.gagne && defi.etapes[etape].but === 'fois' ? '#7ef0c4' : '#fff4dc' });
         }
         if (env.fini || question) { var hh = Math.floor(h + 1e-6), mm = Math.round((h - hh) * 60); texte(c, vue, env.fini ? 'heure solaire : ' + hh + ' h' + (mm ? ' ' + (mm < 10 ? '0' : '') + mm : '') : 'Quelle heure est-il ?', vue.x0 + 20, 34, { t: 19, al: 'left', c: '#231b3a', fond: '#fff4dc' }); }
       },
@@ -708,7 +715,7 @@
         fins.forEach(function (f, i) {
           if (f.points.length < 3) return;
           var col = couleurNm(NM[i]), pts = f.points.slice(1).map(function (p) { return [p.x, p.y]; });
-          c.strokeStyle = 'rgba(' + col + ',.035)'; c.lineWidth = 11; chemin(c, pts); c.stroke();
+          if (i % 2 === 0 && !vue.vite) { c.strokeStyle = 'rgba(' + col + ',.07)'; c.lineWidth = 11; chemin(c, pts); c.stroke(); }   // la lueur, une couleur sur deux, et pas pendant qu'on tourne
           c.strokeStyle = 'rgba(' + col + ',.3)'; c.lineWidth = 2.4; chemin(c, pts); c.stroke();
           if (f.ecran >= 0) { c.strokeStyle = 'rgba(' + col + ',.9)'; c.lineWidth = 4; c.lineCap = 'butt'; c.beginPath(); c.moveTo(E.x + 2, f.y); c.lineTo(E.x + 44, f.y - 17); c.stroke(); c.lineCap = 'round'; }
         });
@@ -722,7 +729,10 @@
         c.moveTo(v[0][0] + (v[1][0] - v[0][0]) * 0.18 + (defi.prisme.x - v[0][0]) * 0.12, v[0][1] + (v[1][1] - v[0][1]) * 0.18 + (defi.prisme.y - v[0][1]) * 0.12);
         c.lineTo(v[0][0] + (v[1][0] - v[0][0]) * 0.55 + (defi.prisme.x - v[0][0]) * 0.12, v[0][1] + (v[1][1] - v[0][1]) * 0.55 + (defi.prisme.y - v[0][1]) * 0.12); c.stroke();
         if (!env.fini && etape === 0) tournable(c, defi.prisme.x, defi.prisme.y, defi.prisme.c * 0.72, env.actif || guide);
-        if (sp.ok) [0, 3, 6].forEach(function (i) { texte(c, vue, L.COULEURS[i].nom, E.x + 60, sp.rayons[i].y - 12, { t: 17, al: 'left', c: 'rgb(' + couleurNm(L.COULEURS[i].nm) + ')', fond: 'rgba(9,12,36,.85)' }); });
+        // les trois noms ne doivent pas se chevaucher, même quand l'arc-en-ciel est étroit
+        var pasNom = Math.max(17, 11.5 / vue.ech) * 1.55, yNom = sp.ok ? [sp.rayons[0].y - 12, sp.rayons[3].y - 12, sp.rayons[6].y - 12] : [];
+        if (sp.ok) { var haut = yNom[0] < yNom[2] ? 0 : 2; yNom[haut] = Math.min(yNom[haut], yNom[1] - pasNom); yNom[2 - haut] = Math.max(yNom[2 - haut], yNom[1] + pasNom); }
+        if (sp.ok) [0, 3, 6].forEach(function (i, k) { texte(c, vue, L.COULEURS[i].nom, E.x + 60, yNom[k], { t: 17, al: 'left', c: ['#ff7b72', '#7be495', '#c3a6ff'][k], fond: 'rgba(9,12,36,.85)' }); });   // teintes éclaircies : lisibles sur le fond sombre
         torche(c, defi.lampe.x, defi.lampe.y, defi.lampe.a);
         texte(c, vue, 'lumière blanche', defi.lampe.x + 20, defi.lampe.y + 62, { t: 17, al: 'left', fond: 'rgba(9,12,36,.7)' });
       },
@@ -794,7 +804,7 @@
         texte(c, vue, 'Vue depuis la Terre', X, 130, { t: 20, c: '#7ef0c4' });
         disqueLune(c, X, 268, 96, ph.e);
         texte(c, vue, ph.nom, X, 396, { t: ph.nom.length > 18 ? 17 : 21, c: '#fff4dc', gras: 800 });
-        texte(c, vue, Math.round(ph.fraction * 100) + ' % du disque éclairé', X, 428, { t: 16, c: 'rgba(255,244,220,.75)', gras: 500 });
+        if (vue.ech > 0.5) texte(c, vue, Math.round(ph.fraction * 100) + ' % du disque éclairé', X, 428, { t: 16, c: 'rgba(255,244,220,.75)', gras: 500 });
         texte(c, vue, 'À trouver : ' + L.lune(but).nom, X, 478, { t: 17, c: '#231b3a', fond: D.regles.lune(but, e).gagne ? '#7ef0c4' : '#ffd76a' });
         texte(c, vue, 'Tailles et distances ne sont pas à l’échelle.', TX + 30, 578, { t: 14, c: 'rgba(255,244,220,.5)', gras: 500 });
       },
