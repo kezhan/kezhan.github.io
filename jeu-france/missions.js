@@ -32,6 +32,9 @@
       atlantique:   { nom: 'l’océan Atlantique', mot: ['océan', 'Atlantique'], lat: 46.75, lon: -4.3, boite: [-6.6, 40.9, -0.9, 48.45] },
       mediterranee: { nom: 'la mer Méditerranée', mot: ['mer', 'Méditerranée'], lat: 42.45, lon: 5.9, boite: [2.9, 40.9, 10.6, 44.45] }
     },
+    centres: {                       // là où l'aide clignote pour ces massifs : du côté français (leur contour déborde sur la Suisse et l'Italie)
+      'massif:alpes': { lat: 45.0, lon: 6.35 }, 'massif:jura': { lat: 47.14, lon: 6.65 }
+    },
     zones: {                         // un point sûr de chaque grand milieu, pour l'aide
       mer: { lat: 46.1, lon: -4.2 }, terre: { lat: 47.3, lon: 2.3 }, montagne: { lat: 45.0, lon: 6.4 }, campagne: { lat: 48.25, lon: 1.4 }
     },
@@ -146,16 +149,16 @@
     nantes: 'Nantes est à l’ouest, sur la Loire, près de l’océan Atlantique.'
   };
   var AIDE_FLEUVE = {
-    seine: 'La Seine traverse Paris et se jette dans la Manche, près du Havre.',
-    loire: 'La Loire est le plus long fleuve de France : environ 1 000 kilomètres. Elle rejoint l’océan Atlantique après Nantes.',
-    garonne: 'La Garonne descend des Pyrénées, passe à Toulouse puis à Bordeaux.',
+    seine: 'La Seine naît en Bourgogne, traverse Paris et se jette dans la Manche, près du Havre.',
+    loire: 'La Loire est le plus long fleuve de France : environ 1 000 kilomètres. Née dans le Massif central, elle rejoint l’océan Atlantique après Nantes.',
+    garonne: 'La Garonne descend des Pyrénées, passe à Toulouse puis à Bordeaux, et rejoint l’océan Atlantique.',
     rhone: 'Le Rhône vient des Alpes suisses, traverse le lac Léman, passe à Lyon et rejoint la mer Méditerranée.'
   };
   var AIDE_MASSIF = {
     alpes: 'Les Alpes sont à l’est, à la frontière de l’Italie et de la Suisse. On y trouve le mont Blanc, le plus haut sommet de France : environ 4 800 mètres.',
     pyrenees: 'Les Pyrénées sont au sud-ouest : elles séparent la France de l’Espagne.',
     central: 'Le Massif central est au centre-sud de la France. Ses volcans d’Auvergne sont endormis depuis des milliers d’années.',
-    vosges: 'Les Vosges sont au nord-est, près de l’Alsace. Leurs sommets arrondis s’appellent des ballons.',
+    vosges: 'Les Vosges sont au nord-est, entre la Lorraine et l’Alsace. Leurs sommets arrondis s’appellent des ballons.',
     jura: 'Le Jura est à l’est, le long de la Suisse, entre les Vosges et les Alpes.'
   };
   var AIDE_REGION = {
@@ -205,12 +208,12 @@
   }
   var TRESORS = {
     eiffel: ['Où se dresse la tour Eiffel ?', 'La tour Eiffel est à Paris. Elle mesure environ 330 mètres de haut.'],
-    msm: ['Où se trouve le Mont-Saint-Michel ?', 'Le Mont-Saint-Michel est en Normandie, sur un îlot que la mer entoure à marée haute.'],
+    msm: ['Où se trouve le Mont-Saint-Michel ?', 'Le Mont-Saint-Michel est en Normandie, sur un îlot rocheux que la mer entoure lors des grandes marées.'],
     chambord: ['Où se trouve le château de Chambord ?', 'Chambord est dans le Centre-Val de Loire, près de la Loire, comme beaucoup de grands châteaux.'],
     carnac: ['Où sont les menhirs de Carnac ?', 'Carnac est en Bretagne : près de 3 000 pierres y ont été dressées il y a des milliers d’années.'],
     gard: ['Où se trouve le pont du Gard ?', 'Le pont du Gard est en Occitanie, près de Nîmes : les Romains l’ont construit pour transporter de l’eau.'],
     blanc: ['Où s’élève le mont Blanc ?', 'Le mont Blanc est dans les Alpes : c’est le plus haut sommet de France, environ 4 800 mètres.'],
-    pilat: ['Où se trouve la dune du Pilat ?', 'La dune du Pilat est au bord de l’océan Atlantique, près de Bordeaux : c’est la plus haute dune de sable d’Europe.'],
+    pilat: ['Où se trouve la dune du Pilat ?', 'La dune du Pilat est au bord de l’océan Atlantique, près d’Arcachon, au sud-ouest de Bordeaux : c’est la plus haute dune de sable d’Europe.'],
     bretzel: ['D’où vient le bretzel ?', 'Le bretzel est une spécialité d’Alsace, autour de Strasbourg, dans le Grand Est.'],
     camembert: ['D’où vient le camembert ?', 'Le camembert est un fromage de Normandie.']
   };

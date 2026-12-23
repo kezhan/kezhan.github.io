@@ -162,5 +162,9 @@ M[4][0].questions.forEach(function (q) { dire(q.bon === ({ bateau: 'zone:mer', p
 M[4][1].questions.forEach(function (q) { dire(q.bon === ({ mer: 'mer', montagne: 'montagne', ville: 'ville', campagne: 'campagne', neige: 'montagne', sable: 'mer', immeubles: 'ville', ferme: 'campagne', voilier: 'mer', voitures: 'ville' })[q.id], '4 ans paysages : ' + q.id + ' → ' + q.bon); });
 M[4][3].questions.forEach(function (q) { dire(q.bon === ({ dauphin: 'mer', poisson: 'mer', marmotte: 'montagne', bouquetin: 'montagne', vache: 'campagne', poule: 'campagne' })[q.id], '4 ans animaux : ' + q.id + ' → ' + q.bon); });
 
+titre('Repères de l’aide, source de la Seine');
+Object.keys(R.centres).forEach(function (id) { var p = G.centre(id), r = G.regionIci(p[0], p[1]); dire(!!r, 'le repère de ' + id + ' est en France (' + (r ? r.nom : 'hors de France') + ')'); });
+var seine = G.index['fleuve:seine'].pts, src = G.regionIci(seine[0], seine[1]); dire(src && src.id === 'bfc', 'la Seine naît en ' + (src ? src.nom : '?') + ' (attendu : Bourgogne-Franche-Comté)');
+
 console.log('\n' + total + ' questions, ' + controles + ' contrôles, ' + erreurs + ' écart(s).');
 process.exit(erreurs ? 1 : 0);
