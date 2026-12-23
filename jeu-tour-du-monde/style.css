@@ -135,7 +135,7 @@ body[data-age="4"] .consigne { font-size: clamp(26px, 3.4vw, 42px); }
 .bouton.paquet { background: var(--menthe); color: var(--encre); text-decoration: none; padding-left: 12px; animation: appel-paquet 1.4s ease-in-out infinite; }
 .bouton.paquet svg { width: 40px; height: 40px; flex: none; }
 @keyframes appel-paquet { 50% { transform: scale(1.06) rotate(-1.5deg); box-shadow: 0 0 0 5px rgba(61, 219, 180, .35), 0 5px 0 rgba(0, 0, 0, .28); } }
-.lien { border: 0; background: none; padding: 8px 10px; font-weight: 600; font-size: 16px; text-decoration: underline; color: #5b607a; }
+.lien { border: 0; background: none; min-height: 44px; padding: 8px 10px; font-weight: 600; font-size: 16px; text-decoration: underline; color: #5b607a; }
 
 /* ---------- l'accueil ---------- */
 .accueil { position: fixed; inset: var(--barre) 0 0 0; z-index: 4; display: grid; place-items: center; padding: var(--marge); overflow-y: auto; }
