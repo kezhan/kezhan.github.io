@@ -139,7 +139,7 @@
     var g = zone.querySelector('.grille.img, .grille.memo'); if (!g) return;
     var n = g.children.length, W = g.clientWidth, H = g.clientHeight, trou = W < 500 ? 8 : 14, mieux = 0, cols = 1, c, l, t;
     for (c = 1; c <= n; c++) { l = Math.ceil(n / c); t = Math.min((W - trou * (c - 1)) / c, (H - trou * (l - 1)) / l); if (t > mieux + 0.5) { mieux = t; cols = c; } }
-    g.style.setProperty('--t', Math.max(56, Math.min(250, Math.floor(mieux))) + 'px'); g.style.setProperty('--c', cols); g.style.setProperty('--trou', trou + 'px');
+    g.style.setProperty('--t', Math.max(56, Math.min(300, Math.floor(mieux))) + 'px'); g.style.setProperty('--c', cols); g.style.setProperty('--trou', trou + 'px');
   }
 
   // ---------- écrans ----------
@@ -167,7 +167,26 @@
   function arbre(x, y, t, f) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + t + ')"><rect x="-3" y="-14" width="6" height="16" rx="2" fill="#8a5a3c"/><circle cx="0" cy="-24" r="14" fill="' + f + '"/></g>'; }
   function maisonnette(x, y, t, f) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + t + ')"><rect x="-13" y="-18" width="26" height="18" rx="2" fill="#fff3d6"/><path d="M-17-17L0-32L17-17z" fill="' + f + '"/><rect x="-4" y="-10" width="8" height="10" fill="#8a5a3c"/></g>'; }
   function nuagePlan(x, y, t, cls) { return '<g class="nuage ' + cls + '"><g transform="translate(' + x + ' ' + y + ') scale(' + t + ')" fill="#fff" opacity=".92"><circle cx="0" cy="0" r="22"/><circle cx="26" cy="-10" r="26"/><circle cx="54" cy="0" r="20"/><rect x="-18" y="0" width="88" height="22" rx="11"/></g></g>'; }
-  function posBallon(G, i) { var q = G.P[Math.max(0, Math.min(LIEUX.length - 1, i))]; return [q[0] + 66 * G.s, q[1] - 70 * G.s]; }
+  // où poser le ballon près d'une escale : jamais sur une étiquette, une pastille ou des étoiles, le moins possible sur un dessin
+  function posBallon(G, i) {
+    i = Math.max(0, Math.min(LIEUX.length - 1, i)); if (G.pos && G.pos[i]) return G.pos[i];
+    var s = G.s, q = G.P[i], interdits = [], dessins = [], mieux = null, note, dx, dy, b;
+    function croise(a, c) { return Math.max(0, Math.min(a[2], c[2]) - Math.max(a[0], c[0])) * Math.max(0, Math.min(a[3], c[3]) - Math.max(a[1], c[1])); }
+    G.P.forEach(function (o, k) {
+      var lw = Math.max(96, LIEUX[k].nom.length * 11 + 34) * s;
+      interdits.push([o[0] - lw / 2 - 6, o[1] + 4 * s, o[0] + lw / 2 + 6, o[1] + 44 * s], [o[0] - 92 * s, o[1] - 116 * s, o[0] - 48 * s, o[1] - 72 * s], [o[0] - 42 * s, o[1] - 150 * s, o[0] + 42 * s, o[1] - 122 * s]);
+      dessins.push([o[0] - 78 * s, o[1] - 124 * s, o[0] + 78 * s, o[1]]);
+    });
+    for (dx = -130; dx <= 130; dx += 10) for (dy = -210; dy <= 10; dy += 10) {
+      b = [q[0] + dx * s - 54 * s, q[1] + dy * s - 143 * s, q[0] + dx * s + 54 * s, q[1] + dy * s + 8 * s];
+      if (b[0] < 4 || b[2] > G.W - 4 || b[1] < 4) continue;
+      note = Math.abs(dx) * 30 + Math.abs(dy + 100) * 30;
+      interdits.forEach(function (r) { note += croise(b, r) * 1000; }); dessins.forEach(function (r) { note += croise(b, r); });
+      if (!mieux || note < mieux[0]) mieux = [note, q[0] + dx * s, q[1] + dy * s];
+    }
+    G.pos = G.pos || []; G.pos[i] = mieux ? [mieux[1], mieux[2]] : [q[0] + 66 * s, q[1] - 70 * s];
+    return G.pos[i];
+  }
   function dessinePlan() {
     var boite = $('plan'), large = boite.clientWidth / Math.max(1, boite.clientHeight) > 1.05, G = large ? PAYS : PORT, W = G.W, H = G.H, s = G.s, x0 = -900, w = W + 1800, i, x, y, h, d, g = 7, np = prochain();
     planLarge = large;

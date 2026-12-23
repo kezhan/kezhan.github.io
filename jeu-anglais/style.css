@@ -209,6 +209,18 @@ h2 { margin: 4px 0 6px; font-size: clamp(20px, 3vw, 30px); color: var(--nuit); l
   #titre small { display: none; }
   .gros { min-height: 50px; font-size: 19px; padding: 4px 22px; }
 }
+/* tablette tenue debout : Kiko et sa bulle au-dessus, les cartes sur toute la largeur */
+@media (orientation: portrait) and (min-width: 761px) {
+  #jeu { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  #cote { flex-direction: row-reverse; align-items: center; gap: 22px; }
+  #pied { width: 250px; height: 150px; }
+  #bulle { flex: 1; min-width: 0; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 6px 16px; }
+  #bulle::after { right: auto; left: -15px; bottom: 40px; border: 0; border-left: 3px solid var(--encre); border-bottom: 3px solid var(--encre); }
+  #consigne { flex: 1 1 260px; text-align: left; font-size: 22px; }
+  #aide { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px 14px; flex: 1 1 100%; order: 3; }
+  #aide svg.img { width: 76px; height: 76px; }
+  .affiche { flex-direction: column; gap: 10px; } .texte { flex: none; width: 100%; } #grandBallon { width: clamp(150px, 22vh, 250px); }
+}
 @media (max-width: 560px) {
   .affiche { flex-direction: column; gap: 4px; } #grandBallon { width: clamp(84px, 16vh, 140px); }
   .texte { flex: none; width: 100%; padding: 12px 10px; border-radius: 22px; } .ages { gap: 8px; } .age { padding: 8px 6px 10px; border-radius: 18px; }
