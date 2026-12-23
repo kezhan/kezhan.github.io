@@ -402,6 +402,7 @@
   }
   function suivante(etat, jouee) {
     var defaut = '', retard = 0;
+    if (rang >= etapes.length) return;   // la dernière note se tient encore : la rejouer ne compte plus
     if (rythme) {
       retard = frappe === null ? 0 : (performance.now() - frappe) / 1000 - ecart;
       defaut = mesurer();
