@@ -151,7 +151,14 @@
   }, 4300);
 
   /* ───────────── les écrans ───────────── */
+  // le bouton « retour » de la tablette, en pleine mission, ramène à la carte des missions au lieu de quitter le jeu
+  var pas = false;
+  addEventListener('popstate', function () { if (!pas) return; pas = false; if (etat.ecran === 'jeu') carte(); });
   function montrer(nom) {
+    try {
+      if (nom === 'jeu' && !pas) { history.pushState({ sante: 'jeu' }, ''); pas = true; }
+      else if (nom !== 'jeu' && pas) { pas = false; history.back(); }
+    } catch (e) { pas = false; }
     etat.ecran = nom; document.body.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu'].forEach(function (n) { $('#' + n).hidden = n !== nom; });
     $('#bravo').hidden = true; document.body.classList.remove('fin');
