@@ -1,0 +1,435 @@
+// La chasse aux mots : le jeu. Les mots et les explications sont dans mots.js, les dessins dans images.js.
+// Rien n'est envoyé nulle part : la progression et le réglage du son restent dans localStorage.
+(function () {
+  'use strict';
+  var Mots = window.Mots, Images = window.Images, LEX = Mots.LEX;
+  var CALME = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function $(id) { return document.getElementById(id); }
+  function el(tag, classe, texte) { var e = document.createElement(tag); if (classe) e.className = classe; if (texte !== undefined) e.textContent = texte; return e; }
+  function melange(t) { t = t.slice(); for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
+  function lettres(mot) { return Array.from(mot); }
+  function majuscule(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  /* ───────────── mémoire ───────────── */
+  var CLE = 'chasse-aux-mots', mem = { son: true, p: { 4: {}, 7: {} } };
+  try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && lu.p && lu.p[4] && lu.p[7]) mem = lu; } catch (e) { /* pas de mémoire : on joue quand même */ }
+  function noter() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
+  function nbFaits(age) { return Mots.M[age].filter(function (m) { return mem.p[age][m.id]; }).length; }
+
+  /* ───────────── sons (Web Audio) et voix ───────────── */
+  var ac = null, voix = null, dernierDit = '';
+  function audio() {
+    if (!mem.son) return null;
+    try { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; if (!ac) ac = new A(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; }
+    return ac;
+  }
+  function note(f, quand, duree, type, vol, glisse) {
+    var a = audio(); if (!a) return;
+    var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (quand || 0);
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    if (glisse) o.frequency.exponentialRampToValueAtTime(glisse, t + duree);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + duree + 0.05);
+  }
+  function souffle(quand, duree, vol) {
+    var a = audio(); if (!a) return;
+    var n = Math.floor(a.sampleRate * duree), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    var s = a.createBufferSource(), g = a.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(a.destination); s.start(a.currentTime + (quand || 0));
+  }
+  var son = {
+    clic: function () { note(520, 0, 0.07, 'triangle', 0.12); },
+    pose: function (i) { note(440 + 60 * (i || 0), 0, 0.12, 'triangle', 0.18); note(880 + 120 * (i || 0), 0.03, 0.1, 'sine', 0.08); },
+    retire: function () { note(360, 0, 0.1, 'triangle', 0.1, 240); },
+    tam: function (q) { note(150, q || 0, 0.22, 'sine', 0.5, 55); souffle(q || 0, 0.07, 0.16); },
+    oups: function () { note(392, 0, 0.16, 'sine', 0.13); note(330, 0.15, 0.24, 'sine', 0.13); },
+    bon: function () { [523, 659, 784, 1047].forEach(function (f, i) { note(f, i * 0.085, 0.3, 'triangle', 0.17); }); note(1568, 0.36, 0.4, 'sine', 0.07); },
+    fanfare: function () { [523, 523, 659, 784, 659, 784, 1047].forEach(function (f, i) { note(f, i * 0.14, 0.32, 'triangle', 0.18); note(f / 2, i * 0.14, 0.3, 'sine', 0.08); }); }
+  };
+  function choisirVoix() {
+    if (!window.speechSynthesis) return;
+    var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+    voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
+  }
+  // Les mots en capitales sont dits en minuscules : sinon certaines voix les épellent.
+  function pourLaVoix(t) { return String(t).replace(/[A-ZÀ-Ý]{2,}/g, function (m) { return m.toLowerCase(); }).replace(/[«»]/g, '').replace(/ – /g, ', '); }
+  function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+  function dire(txt, force) {
+    dernierDit = txt;
+    if (!mem.son || !window.speechSynthesis || !txt || (etat.age !== 4 && !force)) return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(pourLaVoix(txt));
+      u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = 1.08; if (voix) u.voice = voix;
+      speechSynthesis.speak(u);
+    } catch (e) { /* pas de voix : les images et le texte suffisent */ }
+  }
+
+  /* ───────────── confettis ───────────── */
+  var fete = (function () {
+    var c = $('fete'), x = c.getContext('2d'), ps = [], tourne = false, COUL = ['#ff6b5e', '#ffcf4a', '#4aa8ff', '#2fbf8a', '#8b6fe8', '#ff9ecb'];
+    function taille() { c.width = window.innerWidth; c.height = window.innerHeight; }
+    function pas() {
+      x.clearRect(0, 0, c.width, c.height);
+      ps = ps.filter(function (p) { return p.v > 0 && p.y < c.height + 30; });
+      ps.forEach(function (p) {
+        p.vy += 0.25; p.x += p.vx; p.y += p.vy; p.a += p.va; p.v -= 1;
+        x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.globalAlpha = Math.min(1, p.v / 25); x.fillStyle = p.c;
+        if (p.rond) { x.beginPath(); x.arc(0, 0, p.t / 2, 0, 7); x.fill(); } else x.fillRect(-p.t / 2, -p.t / 3, p.t, p.t / 1.6);
+        x.restore();
+      });
+      if (ps.length) requestAnimationFrame(pas); else { tourne = false; x.clearRect(0, 0, c.width, c.height); }
+    }
+    window.addEventListener('resize', taille); taille();
+    return { vide: function () { ps = []; }, gerbe: function (px, py, n) {
+      if (CALME.matches) return;
+      for (var i = 0; i < n; i++) { var a = Math.random() * Math.PI * 2, f = 3 + Math.random() * 8;
+        ps.push({ x: px, y: py, vx: Math.cos(a) * f, vy: Math.sin(a) * f - 5, a: a, va: (Math.random() - 0.5) * 0.4, t: 8 + Math.random() * 9, c: COUL[i % COUL.length], v: 70 + Math.random() * 40, rond: i % 3 === 0 }); }
+      if (!tourne) { tourne = true; requestAnimationFrame(pas); }
+    } };
+  })();
+
+  /* ───────────── état et écrans ───────────── */
+  var etat = { ecran: 'accueil', age: 0, mi: 0, qi: 0, fautes: 0, fautesQ: 0, fini: false };
+  var minuteries = [];
+  function plusTard(f, ms) { var id = setTimeout(function () { minuteries = minuteries.filter(function (x) { return x !== id; }); f(); }, ms); minuteries.push(id); return id; }
+  function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; taire(); }
+  function montrer(ecran) {
+    toutArreter(); fete.vide();
+    etat.ecran = ecran; document.body.dataset.ecran = ecran;
+    ['accueil', 'carte', 'jeu'].forEach(function (id) { $(id).hidden = id !== ecran; });
+    $('bravo').hidden = true;
+    $('maison').hidden = ecran === 'accueil';
+    $('maison').setAttribute('aria-label', ecran === 'jeu' ? 'Revenir aux missions' : 'Changer d’âge');
+    $('progres').hidden = ecran !== 'jeu';
+    $('redire').hidden = ecran !== 'jeu' || !window.speechSynthesis;
+  }
+  function majSon() { $('son').setAttribute('aria-pressed', String(!mem.son)); $('son').setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
+
+  function accueil() {
+    montrer('accueil'); delete document.body.dataset.age; etat.age = 0;
+    [4, 7].forEach(function (a) { var n = nbFaits(a), t = Mots.M[a].length; $('fait' + a).textContent = n ? (n === t ? '★ Tout est fini !' : '★ ' + n + ' sur ' + t) : t + ' missions'; });
+  }
+  function etoilesHtml(n) { return '<span class="etoiles" aria-label="' + n + ' étoiles sur 3">' + [1, 2, 3].map(function (i) { return '<i' + (i <= n ? ' class="oui"' : '') + '></i>'; }).join('') + '</span>'; }
+  function carte(age) {
+    etat.age = age; document.body.dataset.age = age; montrer('carte');
+    $('carteSur').textContent = age + ' ans · ' + nbFaits(age) + ' sur ' + Mots.M[age].length + ' missions réussies';
+    var ol = $('missions'); ol.innerHTML = ''; ol.dataset.n = Mots.M[age].length;
+    var ouvert = true, prochain = null;
+    Mots.M[age].forEach(function (m, i) {
+      var fait = mem.p[age][m.id] || 0, li = el('li'), b = el('button', 'mission' + (fait ? ' fait' : '') + (ouvert ? '' : ' ferme'));
+      b.type = 'button'; b.dataset.i = i; b.disabled = !ouvert;
+      b.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="ico">' + Images.image(m.icone) + '</span><b>' + m.titre + '</b>' +
+        (ouvert ? etoilesHtml(fait) : '<span class="cadenas" aria-label="Mission fermée : réussis d’abord la précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none"/><rect x="5" y="11" width="14" height="10" rx="3"/></svg></span>');
+      if (ouvert && !fait && prochain === null) { prochain = b; b.classList.add('prochain'); }
+      b.addEventListener('click', function () { son.clic(); lancer(i); });
+      li.appendChild(b); ol.appendChild(li);
+      if (!fait) ouvert = false;
+    });
+    if (prochain && prochain.scrollIntoView) prochain.scrollIntoView({ block: 'nearest' });
+  }
+
+  /* ───────────── une mission ───────────── */
+  var CONSIGNES = {
+    o: 'Complète le mot : o, au ou eau ?', an: 'Complète le mot : comment s’écrit le son ?', e: 'Complète : é, er ou ez ?', f: 'Complète le mot : f ou ph ?',
+    s: 'Complète le mot : s, ss, c ou ç ?', g: 'Complète : g, gu ou ge ?', m: 'm ou n ? Regarde bien la lettre qui vient après.',
+    muettes: 'Quelle lettre muette termine le mot ? Aide-toi du mot de la même famille.'
+  };
+  function mission() { return Mots.M[etat.age][etat.mi]; }
+  function aff(s) { return etat.age === 4 ? s.toUpperCase() : s; }
+  function lancer(i) {
+    etat.mi = i; etat.qi = 0; etat.fautes = 0;
+    montrer('jeu');
+    $('pepin').innerHTML = Images.pepin(false);
+    var ol = $('progres'); ol.innerHTML = '';
+    mission().q.forEach(function () { ol.appendChild(el('li')); });
+    poser();
+  }
+  function majProgres() { Array.prototype.forEach.call($('progres').children, function (li, i) { li.className = i < etat.qi ? 'fait' : i === etat.qi ? 'ici' : ''; }); }
+  function bulle(genre, texte, muet) {
+    var b = $('bulle'); b.dataset.genre = genre; $('consigne').textContent = texte;
+    b.classList.remove('saute'); void b.offsetWidth; b.classList.add('saute');
+    if (!muet) dire(texte);
+  }
+  function humeur(h) { var p = $('pepin'); p.className = ''; void p.offsetWidth; if (h) p.className = h; }
+  function etiquette(html) { var e = $('etiquette'); e.hidden = html === null; if (html !== null) e.innerHTML = html; }
+  function enLettres(mot, classe) { return lettres(mot).map(function (l, i) { return '<span' + (classe ? ' class="' + classe(l, i) + '"' : '') + '>' + l + '</span>'; }).join(''); }
+
+  function poser() {
+    var q = mission().q[etat.qi];
+    toutArreter(); etat.fautesQ = 0; etat.fini = false; etat.touche = null; etat.occupe = false;
+    majProgres();
+    $('suivant').classList.add('cache'); $('suivant').disabled = true;
+    $('cadre').className = ''; humeur('');
+    var z = $('zone'); z.innerHTML = ''; z.className = 't-' + q.t; $('scene').dataset.t = q.t;
+    var cle = q.img || q.mot;
+    $('image').innerHTML = Images.image(cle, LEX[cle].mot);
+    etiquette(null);
+    TYPES[q.t](q, z);
+  }
+
+  function reussi(texte) {
+    etat.fini = true;
+    Array.prototype.forEach.call($('zone').querySelectorAll('button'), function (b) { b.disabled = true; });
+    son.bon(); humeur('joie'); $('cadre').className = 'joie';
+    var r = $('cadre').getBoundingClientRect(); fete.gerbe(r.left + r.width / 2, r.top + r.height / 2, 34);
+    bulle('bravo', texte);
+    var li = $('progres').children[etat.qi]; if (li) li.className = 'fait pop';
+    var s = $('suivant'); s.classList.remove('cache'); s.disabled = false;
+    s.setAttribute('aria-label', etat.qi + 1 < mission().q.length ? 'Question suivante' : 'Finir la mission');
+    plusTard(function () { try { s.focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 350);
+  }
+  // Une erreur n'enlève rien : Pépin explique, le mauvais choix s'efface, et on réessaie.
+  function rate(texte, bouton) {
+    etat.fautes++; etat.fautesQ++;
+    son.oups(); humeur('pense');
+    if (bouton) { bouton.classList.add('non'); bouton.disabled = true; }
+    bulle('aide', majuscule(texte));
+  }
+  function suivant() {
+    if (!etat.fini) return;
+    son.clic(); etat.qi++;
+    if (etat.qi < mission().q.length) poser(); else finMission();
+  }
+
+  // des boutons de réponse ; `bon` désigne le seul bon
+  function choix(z, liste, classe, bon, surChoix) {
+    var boite = el('div', 'choix ' + classe);
+    melange(liste).forEach(function (c) {
+      var b = el('button', 'rep'); b.type = 'button'; b.dataset.v = c.v; b.innerHTML = c.html;
+      b.addEventListener('click', function () {
+        if (etat.fini || b.disabled) return;
+        if (c.v === bon) { b.classList.add('oui'); surChoix(c.v, b, true); }
+        else {
+          surChoix(c.v, b, false);
+          if (etat.fautesQ >= 2) { var juste = boite.querySelector('[data-v="' + bon + '"]'); if (juste) juste.classList.add('indice'); }
+        }
+      });
+      boite.appendChild(b);
+    });
+    z.appendChild(boite);
+    return boite;
+  }
+  function debutDe(cle) { var s = LEX[cle].son; return s === 'ch' ? 'CH' : LEX[cle].mot.charAt(0).toUpperCase(); }
+
+  var TYPES = {
+    lettre: function (q, z) {
+      var W = aff(LEX[q.mot].mot), L = W.charAt(0);
+      z.style.setProperty('--n', W.length); var m = el('p', 'modele'); m.innerHTML = enLettres(W, function (l, i) { return i ? '' : 'prem'; }); z.appendChild(m);
+      choix(z, q.choix.map(function (c) { return { v: c, html: c }; }), 'lettres', L, function (v, b, ok) {
+        if (ok) reussi('Bravo ! ' + W + ' commence par la lettre ' + L + '.');
+        else rate('Ça, c’est la lettre ' + v + '. Regarde bien le début du mot ' + W + '.', b);
+      });
+      bulle('', 'Quelle est la première lettre de ' + W + ' ?');
+    },
+    debut: function (q, z) {
+      var W = aff(LEX[q.mot].mot), bon = q.choix.filter(function (c) { return LEX[c].son === LEX[q.mot].son; })[0];
+      etiquette(enLettres(W));
+      var boite = choix(z, q.choix.map(function (c) { return { v: c, html: Images.image(c, LEX[c].mot) + '<span class="nom">' + aff(LEX[c].mot) + '</span>' }; }), 'images', bon, function (v, b, ok) {
+        var X = aff(LEX[v].mot);
+        b.classList.add('nomme');
+        if (ok) { Array.prototype.forEach.call(boite.children, function (x) { x.classList.add('nomme'); }); reussi('Oui ! ' + W + ' et ' + X + ' commencent pareil : par ' + debutDe(v) + '.'); }
+        else rate(X + ' commence par ' + debutDe(v) + '. On cherche une image qui commence par ' + debutDe(q.mot) + ', comme ' + W + '.', b);
+      });
+      bulle('', 'Quelle image commence comme ' + W + ' ?');
+    },
+    pareil: function (q, z) {
+      var W = aff(LEX[q.mot].mot);
+      etiquette(enLettres(W));
+      choix(z, q.choix.map(function (c) { return { v: c, html: enLettres(c) }; }), 'mots', W, function (v, b, ok) {
+        if (ok) return reussi('Bravo ! C’est le même mot : ' + W + '.');
+        Array.prototype.forEach.call(b.children, function (s, i) { if (s.textContent !== W.charAt(i)) s.className = 'diff'; });
+        rate('Là, c’est écrit ' + v + '. Compare les lettres une par une avec ' + W + '.', b);
+      });
+      bulle('', 'Trouve le même mot : ' + W + '.');
+    },
+    ou: function (q, z) {
+      var W = aff(LEX[q.mot].mot);
+      choix(z, q.choix.map(function (c) { return { v: c, html: enLettres(c) }; }), 'mots', W, function (v, b, ok) {
+        if (ok) { etiquette(enLettres(W)); return reussi('Bravo ! Là, c’est écrit ' + W + '.'); }
+        var t = 'Là, c’est écrit ' + v + '. ';
+        if (v.charAt(0) !== W.charAt(0)) t += v + ' commence par la lettre ' + v.charAt(0) + '. ' + W + ' commence par la lettre ' + W.charAt(0) + '.';
+        else t += 'C’est un mot ' + (v.length > W.length ? 'long' : 'court') + '. ' + W + ' est un mot ' + (v.length > W.length ? 'court' : 'long') + '.';
+        if (etat.fautesQ >= 1) etiquette(enLettres(W));
+        rate(t, b);
+      });
+      bulle('', 'Où est écrit ' + W + ' ?');
+    },
+    syllabes: function (q, z) {
+      var W = aff(LEX[q.mot].mot), S = LEX[q.mot].syll.map(aff), n = S.length, tapes = 0, MAX = 5;
+      var pts = el('div', 'points'); for (var i = 0; i < MAX; i++) pts.appendChild(el('i'));
+      var rang = el('div', 'rang'), tam = el('button', 'tam'), ok = el('button', 'fini');
+      tam.type = 'button'; tam.setAttribute('aria-label', 'Taper sur le tambour'); tam.innerHTML = Images.image('tambour');
+      ok.type = 'button'; ok.disabled = true; ok.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5" fill="none"/></svg><span>C’est tout !</span>';
+      function maj() { Array.prototype.forEach.call(pts.children, function (p, j) { p.className = j < tapes ? 'on' : ''; }); ok.disabled = !tapes; }
+      tam.addEventListener('click', function () {
+        if (etat.fini || etat.occupe) return;
+        if (tapes >= MAX) tapes = 0;
+        tapes++; son.tam(); maj();
+        tam.classList.remove('boum'); void tam.offsetWidth; tam.classList.add('boum');
+      });
+      function decoupe(anime) {
+        etiquette(S.map(function (s) { return '<span class="syll">' + s + '</span>'; }).join('<span class="pt">·</span>'));
+        if (!anime) return;
+        Array.prototype.forEach.call($('etiquette').querySelectorAll('.syll'), function (sp, j) {
+          sp.classList.add('attend');
+          plusTard(function () { sp.classList.remove('attend'); sp.classList.add('pop'); son.tam(); }, 500 + j * 650);
+        });
+      }
+      ok.addEventListener('click', function () {
+        if (etat.fini || etat.occupe) return;
+        if (tapes === n) { decoupe(false); return reussi(n > 1 ? 'Bravo ! ' + S.join(' – ') + ' : ' + W + ' a ' + n + ' morceaux.' : 'Bravo ! ' + W + ' se dit d’un seul coup : 1 morceau.'); }
+        etat.occupe = true; decoupe(true);
+        rate(n > 1 ? 'Écoute bien : ' + S.join(' – ') + '. ' + W + ' a ' + n + ' morceaux. Recommence !' : 'Écoute bien : ' + W + '. Il se dit d’un seul coup : 1 morceau. Recommence !');
+        plusTard(function () { etat.occupe = false; tapes = 0; maj(); }, 700 + n * 650);
+      });
+      rang.appendChild(tam); rang.appendChild(ok); z.appendChild(pts); z.appendChild(rang);
+      etat.occupe = false;
+      bulle('', 'Tape sur le tambour pour chaque morceau du mot ' + W + '. Puis touche le bouton vert.');
+    },
+    ecrire: function (q, z) {
+      var W = aff(LEX[q.mot].mot), L = lettres(W), n = L.length, guide = !!q.modele, essais = 0;
+      var tuiles = L.concat((q.plus || []).map(aff)), ordre;
+      do { ordre = melange(tuiles.map(function (l, i) { return i; })); } while (ordre.slice(0, n).every(function (k, i) { return tuiles[k] === L[i]; }));
+      var cases = el('div', 'cases'), bac = el('div', 'tuiles'), dans = [], fixe = [], boutons = {};
+      z.style.setProperty('--n', n); z.style.setProperty('--m', Math.min(tuiles.length, 7));
+      if (guide) etiquette(enLettres(W));
+      function libre() { for (var i = 0; i < n; i++) if (dans[i] === undefined) return i; return -1; }
+      function mettre(k, i, verrou) {
+        dans[i] = k; var c = cases.children[i]; c.textContent = tuiles[k]; c.classList.add('plein'); c.disabled = !!verrou || guide;
+        if (verrou) { fixe[i] = true; c.classList.add('ok'); }
+        boutons[k].classList.add('partie'); boutons[k].disabled = true;
+      }
+      function enlever(i) {
+        var k = dans[i]; if (k === undefined || fixe[i]) return;
+        dans[i] = undefined; var c = cases.children[i]; c.textContent = ''; c.className = 'case'; c.disabled = true;
+        boutons[k].classList.remove('partie'); boutons[k].disabled = false;
+      }
+      function verifier() {
+        if (dans.map(function (k) { return tuiles[k]; }).join('') === W) {
+          Array.prototype.forEach.call(cases.children, function (c) { c.classList.add('ok'); });
+          etiquette(enLettres(W));
+          return reussi(guide ? 'Bravo ! Tu as écrit ' + W + '.' : 'Bravo ! Tu as écrit ' + W + ' sans modèle.');
+        }
+        essais++;
+        for (var i = 0; i < n; i++) { if (tuiles[dans[i]] === L[i]) { fixe[i] = true; cases.children[i].classList.add('ok'); cases.children[i].disabled = true; } else enlever(i); }
+        // au troisième essai manqué, Pépin pose lui-même une lettre de plus
+        if (essais >= 3) { var p = libre(), k = -1; ordre.forEach(function (o) { if (k < 0 && tuiles[o] === L[p] && !boutons[o].disabled) k = o; }); if (p >= 0 && k >= 0) mettre(k, p, true); }
+        rate(q.aide + (fixe.some(Boolean) ? ' Les lettres vertes sont à leur place.' : ''));
+      }
+      for (var i = 0; i < n; i++) (function (i) {
+        var c = el('button', 'case'); c.type = 'button'; c.disabled = true; c.setAttribute('aria-label', 'Case ' + (i + 1));
+        c.addEventListener('click', function () { if (etat.fini || guide || etat.occupe) return; son.retire(); enlever(i); });
+        cases.appendChild(c);
+      })(i);
+      ordre.forEach(function (k) {
+        var b = el('button', 'tuile', tuiles[k]); b.type = 'button'; b.dataset.l = tuiles[k]; boutons[k] = b;
+        b.addEventListener('click', function () {
+          if (etat.fini || b.disabled) return;
+          var i = libre(); if (i < 0) return;
+          if (guide) {
+            if (tuiles[k] !== L[i]) {
+              b.classList.remove('hesite'); void b.offsetWidth; b.classList.add('hesite');
+              var m = $('etiquette').children[i]; if (m) { Array.prototype.forEach.call($('etiquette').children, function (s) { s.classList.remove('vise'); }); m.classList.add('vise'); }
+              return rate('Regarde le modèle : ' + (i ? 'la lettre d’après' : 'la première lettre') + ', c’est ' + L[i] + '.');
+            }
+            Array.prototype.forEach.call($('etiquette').children, function (s) { s.classList.remove('vise'); });
+            mettre(k, i, true); son.pose(i);
+            if (libre() < 0) verifier();
+            return;
+          }
+          mettre(k, i); son.pose(i);
+          if (libre() < 0) { etat.occupe = true; plusTard(function () { etat.occupe = false; verifier(); }, 450); }
+        });
+        bac.appendChild(b);
+      });
+      z.appendChild(cases); z.appendChild(bac);
+      etat.touche = function (car) {
+        var b = Array.prototype.filter.call(bac.children, function (x) { return !x.disabled && x.dataset.l.toLowerCase() === car; })[0];
+        if (b) b.click();
+      };
+      bulle('', guide ? 'Écris ' + W + ' avec les lettres, comme le modèle.' : 'Écris le mot avec les lettres. Attention : il y a ' + (q.plus || []).length + ' lettres en trop !');
+    },
+    trou: function (q, z) {
+      if (q.contexte) z.appendChild(el('p', 'contexte', q.contexte));
+      var p = el('p', 'motTrou');
+      p.innerHTML = '<span>' + q.avant + '</span><span class="trou" aria-label="lettres à trouver"></span><span>' + q.apres + '</span>';
+      z.appendChild(p);
+      if (q.famille) { var f = el('p', 'famille'); f.innerHTML = 'Mot de la même famille : <b>' + q.famille + '</b>'; z.appendChild(f); }
+      completer(q, z, p.querySelector('.trou'));
+      bulle('', q.consigne || CONSIGNES[mission().id] || 'Complète le mot.');
+    },
+    phrase: function (q, z) {
+      var p = el('p', 'phrase');
+      p.innerHTML = '<span>' + q.avant + '</span><span class="trou" aria-label="mot à trouver"></span><span>' + q.apres + '</span>';
+      z.appendChild(p);
+      completer(q, z, p.querySelector('.trou'));
+      bulle('', q.consigne || CONSIGNES[mission().id] || 'Complète la phrase.');
+    }
+  };
+  function completer(q, z, trou) {
+    var long = q.choix.some(function (c) { return c.length > 4; });
+    choix(z, q.choix.map(function (c) { return { v: c, html: c }; }), 'graphies' + (long ? ' longs' : ''), q.bon, function (v, b, ok) {
+      if (ok) { trou.textContent = q.bon; trou.classList.remove('faux'); trou.classList.add('plein'); return reussi('Bravo ! ' + majuscule(q.aide)); }
+      trou.textContent = v; trou.classList.add('faux');
+      plusTard(function () { if (!etat.fini) { trou.textContent = ''; trou.classList.remove('faux'); } }, 1100);
+      rate((q.non && q.non[v]) || q.aide, b);
+    });
+  }
+
+  /* ───────────── fin d'une mission : étoiles, mots attrapés, paquet de cartes ───────────── */
+  function finMission() {
+    var age = etat.age, m = mission(), liste = Mots.M[age], n = etat.fautes <= 1 ? 3 : etat.fautes <= 4 ? 2 : 1;
+    mem.p[age][m.id] = Math.max(mem.p[age][m.id] || 0, n); noter();
+    var tout = nbFaits(age) === liste.length, dernier = etat.mi === liste.length - 1;
+    toutArreter();
+    $('bravoPepin').innerHTML = Images.pepin(true);
+    Array.prototype.forEach.call($('bravoEtoiles').children, function (i, j) { i.className = j < n ? 'oui' : ''; i.style.animationDelay = (0.25 + j * 0.25) + 's'; });
+    $('bravoTitre').textContent = tout && dernier ? 'Tous les mots sont attrapés !' : 'Mission réussie !';
+    $('bravoTexte').textContent = tout && dernier ? (age === 4 ? 'Tu connais les lettres, les sons et les syllabes. Pépin est très fier de toi !' : 'Sons, lettres muettes, mots jumeaux : tu écris comme un champion. Pépin est très fier de toi !')
+      : 'Voici les mots que tu as attrapés avec Pépin :';
+    var vus = {}, ul = $('bravoMots'); ul.innerHTML = '';
+    m.q.forEach(function (q) { var w = q.t === 'phrase' ? (q.avant.split(' ').pop() + q.bon + q.apres.split(/[ ,.]/)[0]).toLowerCase() : aff(Mots.ecriture(q)); if (!vus[w]) { vus[w] = 1; ul.appendChild(el('li', '', w)); } });
+    // un seul paquet par mission réussie : la raison empêche de le redonner
+    var adresse = '';
+    try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(String(age), 'chasse-aux-mots-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; }
+    var p = $('paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
+    var c = $('continuer'); c.hidden = dernier; c.textContent = 'Mission suivante';
+    $('bravo').hidden = false;
+    son.fanfare();
+    plusTard(function () { fete.gerbe(window.innerWidth * 0.3, window.innerHeight * 0.45, 60); fete.gerbe(window.innerWidth * 0.7, window.innerHeight * 0.45, 60); }, 250);
+    dire(tout && dernier ? 'Bravo ! Tous les mots sont attrapés !' : 'Bravo ! Mission réussie !' + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
+    plusTard(function () { try { (dernier ? $('versCarte') : c).focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 400);
+  }
+
+  /* ───────────── décor de l'accueil ───────────── */
+  function heros() {
+    var h = $('heros');
+    h.innerHTML = '<div class="grand">' + Images.pepin(true) + '</div>' +
+      ['M', 'O', 'T', 'S'].map(function (l, i) { return '<b class="vol v' + i + '">' + l + '</b>'; }).join('') +
+      ['papillon', 'lune', 'chat', 'bateau'].map(function (k, i) { return '<span class="bulleImg b' + i + '">' + Images.image(k) + '</span>'; }).join('');
+    $('motTitre').innerHTML = lettres('aux mots').map(function (l, i) { return l === ' ' ? ' ' : '<i style="--d:' + (i * 0.12) + 's;--c:' + ['#ff6b5e', '#ffcf4a', '#4aa8ff', '#2fbf8a', '#8b6fe8', '#ff9ecb', '#ff9f43', '#4aa8ff'][i] + '">' + l + '</i>'; }).join('');
+    $('cartePepin').innerHTML = Images.pepin(true);
+  }
+
+  /* ───────────── branchements ───────────── */
+  function demarrer() {
+    heros(); majSon();
+    Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { son.clic(); carte(Number(b.dataset.age)); }); });
+    $('maison').addEventListener('click', function () { son.clic(); if (etat.ecran === 'jeu') carte(etat.age); else accueil(); });
+    $('son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (!mem.son) taire(); else son.clic(); });
+    $('redire').addEventListener('click', function () { if (dernierDit) dire(dernierDit, true); });
+    $('suivant').addEventListener('click', suivant);
+    $('versCarte').addEventListener('click', function () { son.clic(); carte(etat.age); });
+    $('continuer').addEventListener('click', function () { son.clic(); lancer(etat.mi + 1); });
+    document.addEventListener('keydown', function (e) {
+      if (etat.ecran !== 'jeu' || !$('bravo').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Backspace' && etat.touche && !etat.fini) { var pleines = $('zone').querySelectorAll('.case.plein:not(:disabled)'); if (pleines.length) pleines[pleines.length - 1].click(); return; }
+      if (e.key && e.key.length === 1 && etat.touche && !etat.fini && !etat.occupe) etat.touche(e.key.toLowerCase());
+    });
+    window.addEventListener('pagehide', taire);
+    if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
+    accueil();
+  }
+  demarrer();
+})();
