@@ -853,9 +853,9 @@
   }
   var tFeux = [];
   function final() {
-    toutArreter(); ecran('final'); son('fin');
-    $('#mot-fin').textContent = age === '4' ? 'Les roues se touchent, se poussent et tournent : tu es un vrai mécano !'
-      : 'Sens, vitesse, levier, poulies, plan incliné : tu connais les secrets des machines simples.';
+    toutArreter(); ecran('final'); son('fin'); lache(null);
+    $('#mot-fin').textContent = typo(age === '4' ? 'Les roues se touchent, se poussent et tournent : tu es un vrai mécano !'
+      : 'Sens, vitesse, levier, poulies, plan incliné : tu connais les secrets des machines simples.');
     var adresse = '', j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2);
     // un paquet de Cartes des sciences par âge et par jour : la raison empêche d'en regagner en boucle
     try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(age, 'engrenages-' + age + '-' + jour) || ''; } catch (x) { adresse = ''; }
@@ -866,8 +866,17 @@
     }, 200 + k * 600));
     if (age === '4') dire('Bravo ! Toutes les machines sont réparées !');
   }
-  function accueil() { toutArreter(); vivant = false; d = null; ecran('accueil'); }
+  function accueil() { toutArreter(); lache(null); vivant = false; d = null; tirage = null; ecran('accueil'); }
+  // le bouton « retour » du navigateur, en pleine partie, ramène à l'accueil du jeu au lieu de quitter le jeu
+  function quitte() {
+    try { if (history.state && history.state.atelier) { history.back(); return; } } catch (x) { /* pas d'historique */ }
+    accueil();
+  }
+  window.addEventListener('popstate', function () { if (document.body.getAttribute('data-ecran') !== 'accueil') accueil(); });
+  try { if (history.state && history.state.atelier) history.replaceState(null, ''); } catch (x) { /* pas d'historique */ }
   function commence(a) {
+    if (document.body.getAttribute('data-ecran') !== 'accueil') return;        // deuxième toucher d'un double toucher
+    try { if (!(history.state && history.state.atelier)) history.pushState({ atelier: 1 }, ''); } catch (x) { /* pas d'historique */ }
     age = a; document.body.setAttribute('data-age', a);
     var n = 0, liste = Defis[a]; while (n < liste.length && memo.fait[a][n]) n++;
     charge(n >= liste.length ? 0 : n);
@@ -945,7 +954,7 @@
     else if (d) lance();
   });
   Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { audio(); son('tic'); commence(b.dataset.age); }); });
-  $('#maison').addEventListener('click', function () { son('tic'); accueil(); });
+  $('#maison').addEventListener('click', function () { son('tic'); quitte(); });
   var bs = $('#son');
   function majSon() { bs.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); bs.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
   bs.addEventListener('click', function () {
@@ -958,7 +967,7 @@
   $('#refaire').addEventListener('click', function () { son('tic'); charge(num); });
   $('#suivant').addEventListener('click', function () { son('tic'); if (num + 1 < Defis[age].length) charge(num + 1); else final(); });
   $('#rejouer').addEventListener('click', function () { son('tic'); charge(0); });
-  $('#changer').addEventListener('click', function () { son('tic'); accueil(); });
+  $('#changer').addEventListener('click', function () { son('tic'); quitte(); });
 
   // pour les essais automatiques (Playwright) : l'état du jeu, sans rien pouvoir changer
   window.__atelier = { etat: function () {
