@@ -8,6 +8,8 @@
  * Écriture courte d'un programme : « 3(AP) » répète 3 fois avancer-ramasser ; « ?(D) » tourne à droite si obstacle ; « F ».
  * max    : nombre de blocs disponibles (ceux de la fonction comptent). À 7 ans, c'est lui qui oblige à trouver la boucle.
  * bogue  : un programme faux, déjà posé, à réparer.
+ * Rien ne doit être caché à l'écran : la fusée est haute, on ne met ni cristal, ni départ, ni chemin juste derrière elle
+ *          (la case x-1, y-1) ; verifier.js le contrôle avec les formes ci-dessous.
  * Gagné dès que tous les cristaux sont ramassés et que le robot est sur la fusée (s'il y en a une).
  */
 (function (racine) {
@@ -30,13 +32,13 @@
         dit: 'Il y a deux cristaux à ramasser.' },
       { g: ['#B.', '>..', '...'], cmd: 'AG', max: 4, sol: 'AGA', titre: 'On tourne',
         dit: 'La fusée est sur le côté. Avance, puis tourne avec la flèche ronde.' },
-      { g: ['>..', '.#B', '...'], cmd: 'AD', max: 5, sol: 'AADA', titre: 'De l’autre côté',
+      { g: ['..v', '.#.', '.B.'], cmd: 'AD', max: 5, sol: 'AADA', titre: 'De l’autre côté',
         dit: 'Cette fois, il faut tourner de l’autre côté.' },
       { g: ['..B', '.#.', '>..'], cmd: 'AGD', max: 6, sol: 'AAGAA', titre: 'Le rocher',
         dit: 'Attention au rocher ! Trouve le chemin jusqu’à la fusée.' },
-      { g: ['>.*', '.#B', '...'], cmd: 'AGDP', max: 6, sol: 'AAPDA', titre: 'Cristal au coin',
+      { g: ['..v', '.#.', '.B*'], cmd: 'AGDP', max: 6, sol: 'AAPDA', titre: 'Cristal au coin',
         dit: 'Ramasse le cristal, puis tourne vers la fusée.' },
-      { g: ['>o.', '..B', '...'], cmd: 'AGD', max: 6, sol: 'DAGAA', titre: 'Le trou',
+      { g: ['..v', '..o', '.B.'], cmd: 'AGD', max: 6, sol: 'DAGAA', titre: 'Le trou',
         dit: 'Attention au trou ! Il faut passer à côté.' },
       { g: ['*.B', '^#.', '...'], cmd: 'AGDP', max: 6, sol: 'APDAA', titre: 'Tout droit d’abord',
         dit: 'Le cristal est juste devant. Ensuite, direction la fusée !' },
@@ -44,7 +46,7 @@
         dit: 'Dernière mission ! Le cristal est tout là-haut, et la fusée juste après.' }
     ],
     7: [
-      { g: ['>.#', '.*.', '..B'], cmd: 'AGDP', max: 8, sol: 'ADAPGADA', titre: 'Premier programme',
+      { g: ['..v', '.*.', 'B.#'], cmd: 'AGDP', max: 8, sol: 'ADAPGADA', titre: 'Premier programme',
         mot: 'Ramasse le cristal, puis rejoins la fusée. Pose tes blocs dans l’ordre, puis appuie sur Partir.',
         aide: 'Boulon tourne sur place : « à droite » et « à gauche », c’est de son point de vue à lui.' },
       { g: ['..#....', '>.....B', '....#..'], cmd: 'AGDPR', max: 2, sol: '6(A)', titre: 'La boucle',
@@ -65,13 +67,13 @@
       { g: ['>...', '###.', 'B...'], cmd: 'AGDPRS', max: 4, sol: '8(?(D)A)', titre: 'Si obstacle',
         mot: 'Nouveau bloc : « si obstacle ». Boulon regarde devant lui : rocher, trou ou vide ? Alors il fait ce qu’il y a dans la boîte.',
         aide: 'Dans « répète » : d’abord « si obstacle » avec « à droite » dedans, puis « avance ». Il faut 8 tours.' },
-      { g: ['>..*', '#B#.', '#*..'], cmd: 'AGDPRS', max: 5, sol: '8(?(D)AP)', titre: 'Le grand virage',
+      { g: ['##v', '**.', '.#.', '..*'], cmd: 'AGDPRS', max: 5, sol: '8(?(D)AP)', titre: 'Le grand virage',
         mot: 'Les virages ne sont pas à la même distance. Laisse Boulon décider tout seul quand tourner !',
         aide: 'Ramasser sur une case vide ne gêne pas : mets « ramasse » dans la boucle, après « avance ».' },
       { g: ['..*.*', '.#...', '>.*.#'], cmd: 'AGDPRF', max: 8, sol: 'FGFDF', fn: 'AAP', titre: 'Ma fonction',
         mot: 'Nouveau : la fonction. Range dedans les blocs qui reviennent souvent, puis appelle-la avec le bloc étoile.',
         aide: 'Dans la fonction : avance, avance, ramasse. Dans le programme : étoile, à gauche, étoile, à droite, étoile.' },
-      { g: ['>.#.', '#..#', '.#..', '..#B'], cmd: 'AGDPR', max: 5, sol: '3(ADAG)', bogue: '3(ADAD)', titre: 'Le bogue de l’escalier',
+      { g: ['..#v', '.#..', '#..#', 'B.#.'], cmd: 'AGDPR', max: 5, sol: '3(ADAG)', bogue: '3(ADAD)', titre: 'Le bogue de l’escalier',
         mot: 'Encore un bogue ! Boulon se cogne. Trouve le bloc qui ne va pas et remplace-le.',
         aide: 'Touche le mauvais bloc pour l’enlever, puis touche le bon bloc : il prend sa place.' },
       { g: ['*...*', '.ooo.', '.o#o.', '.ooo.', '^...*'], cmd: 'AGDPR', max: 5, sol: '3(4(A)PD)', titre: 'Boucle dans la boucle',
@@ -200,8 +202,35 @@
     return { n: -1, p: '' };
   }
 
+  // Ce que chaque chose occupe à l'écran, en largeurs de dalle autour du centre de sa case : [gauche, droite, haut, bas].
+  // dessin.js s'en sert pour rendre translucide ce qui passerait devant Boulon ou un cristal ; verifier.js pour
+  // prouver qu'aucune mission ne cache un cristal, le départ, le robot ou une case du chemin.
+  var FORMES = {
+    fusee: [[-0.25, 0.25, -0.4, 0.02], [-0.17, 0.17, -1.0, -0.4]],
+    rocher: [[-0.33, 0.13, -0.47, 0.06], [0, 0.31, -0.16, 0.12]],
+    cristal: [[-0.17, 0.17, -0.64, -0.08]],
+    robot: [[-0.2, 0.2, -0.5, 0], [-0.25, 0.25, -0.97, -0.45]],
+    coeur: [[-0.2, 0.05, -0.4, 0]],          // le cœur d'un rocher : ce qu'il faut en voir pour le reconnaître
+    dalle: [[-0.12, 0.12, -0.06, 0.06]]
+  };
+  // L'objet posé en (ox, oy) est-il devant la cible posée en (cx, cy), et la recouvre-t-il ?
+  function recouvre(type, ox, oy, cible, cx, cy) {
+    if (ox + oy <= cx + cy + 0.01) return false;
+    var dx = ((ox - oy) - (cx - cy)) / 2, dy = ((ox + oy) - (cx + cy)) / 4, M = 0.04;
+    return FORMES[type].some(function (a) {
+      return FORMES[cible].some(function (b) { return a[0] + dx < b[1] - M && b[0] < a[1] + dx - M && a[2] + dy < b[3] - M && b[2] < a[3] + dy - M; });
+    });
+  }
+  // Ce qui cache la cible dans ce monde : la liste des rochers et de la fusée passés devant elle.
+  function cachePar(m, cible, cx, cy) {
+    var r = [];
+    for (var y = 0; y < m.h; y++) for (var x = 0; x < m.l; x++) if (m.cases[y][x] === '#' && recouvre('rocher', x, y, cible, cx, cy)) r.push('rocher ' + x + ',' + y);
+    if (m.base && recouvre('fusee', m.base.x, m.base.y, cible, cx, cy)) r.push('fusée');
+    return r;
+  }
+
   var Robot = { NIVEAUX: NIVEAUX, DIRS: DIRS, lire: lire, analyser: analyser, ecrire: ecrire, compter: compter,
-    executer: executer, plusCourt: plusCourt, libre: libre, id: id };
+    executer: executer, plusCourt: plusCourt, libre: libre, id: id, FORMES: FORMES, recouvre: recouvre, cachePar: cachePar };
   if (typeof module !== 'undefined' && module.exports) module.exports = Robot;
   else racine.Robot = Robot;
 })(typeof window !== 'undefined' ? window : this);

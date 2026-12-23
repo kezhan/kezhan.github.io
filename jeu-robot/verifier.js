@@ -40,6 +40,23 @@ function comptes(s) { return s.every(function (n) { return (n.t !== 'R' || (n.n 
       dire(rb.fin !== 'gagne' && R.compter(b) + R.compter(bf) <= niv.max && niv.bogue !== niv.sol, nom + ' : le programme à bogue ' + niv.bogue + ' échoue bien (« ' + rb.fin + ' ») et se répare en ' + niv.sol);
     }
     dire(R.executer(m, [], []).fin === 'rien', nom + ' : un programme vide ne gagne pas');
+    // rien ne doit être caché : ni un cristal, ni le départ, ni Boulon le long du chemin, ni une case de ce chemin
+    var caches = [];
+    m.cristaux.forEach(function (q) { R.cachePar(m, 'cristal', q.x, q.y).forEach(function (o) { caches.push('cristal ' + q.x + ',' + q.y + ' derrière ' + o); }); });
+    [{ x: m.depart.x, y: m.depart.y }].concat(res.pas).forEach(function (p) {
+      R.cachePar(m, 'robot', p.x, p.y).forEach(function (o) { caches.push('robot en ' + p.x + ',' + p.y + ' derrière ' + o); });
+      R.cachePar(m, 'dalle', p.x, p.y).forEach(function (o) { caches.push('case ' + p.x + ',' + p.y + ' derrière ' + o); });
+    });
+    m.cristaux.forEach(function (q) {      // un cristal posé juste devant le départ ou devant un autre cristal gêne aussi
+      if (R.recouvre('cristal', q.x, q.y, 'robot', m.depart.x, m.depart.y)) caches.push('départ derrière le cristal ' + q.x + ',' + q.y);
+      m.cristaux.forEach(function (o) { if (R.recouvre('cristal', q.x, q.y, 'cristal', o.x, o.y)) caches.push('cristal ' + o.x + ',' + o.y + ' derrière le cristal ' + q.x + ',' + q.y); });
+    });
+    for (var cy = 0; cy < m.h; cy++) for (var cx = 0; cx < m.l; cx++) {      // les dangers aussi doivent se voir : un trou entier, un rocher pas derrière la fusée
+      if (m.cases[cy][cx] === 'o') R.cachePar(m, 'dalle', cx, cy).forEach(function (o) { caches.push('trou ' + cx + ',' + cy + ' derrière ' + o); });
+      if (m.cases[cy][cx] === '#' && m.base && R.recouvre('fusee', m.base.x, m.base.y, 'coeur', cx, cy)) caches.push('rocher ' + cx + ',' + cy + ' derrière fusée');
+    }
+    caches = caches.filter(function (c, k) { return caches.indexOf(c) === k; });
+    dire(!caches.length, nom + ' : rien n’est caché à l’écran' + (caches.length ? ' — ' + caches.join(' ; ') : ' (cristaux, départ, robot, cases du chemin, trous et rochers)'));
   });
 });
 
@@ -56,6 +73,9 @@ dire(R.executer(essai, R.analyser('D2(A)PG2(?(G)A)'), []).fin === 'gagne', 'bouc
 dire(R.executer(essai, R.analyser('DFPGF'), R.analyser('AA')).fin === 'gagne', 'la fonction appelée deux fois');
 dire(R.executer(essai, R.analyser('F'), R.analyser('F')).fin !== 'gagne', 'une fonction qui s’appelle elle-même ne tourne pas sans fin');
 dire(R.executer(essai, R.analyser('12(12(12(G)))'), []).fin === 'long', 'un programme interminable est arrêté');
+
+dire(R.recouvre('fusee', 2, 2, 'cristal', 1, 1) && R.recouvre('fusee', 2, 2, 'robot', 1, 1) && !R.recouvre('fusee', 1, 1, 'robot', 2, 2), 'la fusée cache ce qui est juste derrière elle, pas ce qui est devant');
+dire(!R.recouvre('rocher', 2, 2, 'cristal', 1, 1) && !R.recouvre('rocher', 2, 1, 'robot', 1, 1) && !R.recouvre('fusee', 2, 1, 'robot', 1, 1), 'un rocher ou une fusée à côté ne cache rien');
 
 console.log(erreurs ? '\n' + erreurs + ' erreur(s).' : '\nTout est bon.');
 process.exit(erreurs ? 1 : 0);
