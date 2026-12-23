@@ -159,7 +159,7 @@ const SEPT = [
        {t: 'Pour chasser les mouches', aide: 'Non : regarde comme le nectar est liquide. Le courant d’air le fait changer…'}],
      bravo: 'Oui ! Le courant d’air fait partir l’eau : le nectar s’épaissit et devient du miel.'},
    // nectar : beaucoup d'eau ; miel mûr : moins de 20 % d'eau, il se conserve très longtemps
-   fait: 'Le nectar est plein d’eau. Les abeilles le ventilent avec leurs ailes pour le sécher : il devient du miel, qu’elles ferment avec un bouchon de cire.'},
+   fait: 'Le nectar est plein d’eau. Les abeilles le ventilent avec leurs ailes pour le sécher : il devient du miel. Elles ferment alors l’alvéole avec un bouchon de cire.'},
   {id: 'danse', lieu: 'ruche', type: 'danse', image: 'abeille', titre: 'La danse',
    texte: 'Regarde la danseuse : de quel côté frétille-t-elle ? Elle montre où sont les fleurs.',
    dit: 'Une butineuse a trouvé des fleurs. Elle danse pour dire aux autres où elles sont. Regarde bien de quel côté elle avance en frétillant.',

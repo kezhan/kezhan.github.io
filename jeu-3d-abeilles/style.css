@@ -60,7 +60,7 @@ h1 span, .panneau h2 span { color: var(--or); }
 .age b { font-size: calc(var(--u) * 2.6); font-weight: 800; line-height: 1.1; margin-top: .15em; }
 .age .quoi { font-size: calc(var(--u) * 1.2); font-weight: 500; }
 .choix { display: flex; flex-wrap: wrap; gap: calc(var(--u) * .9); justify-content: center; margin-top: .5em; }
-.choix button, .choix a, .grand { display: inline-flex; align-items: center; justify-content: center; min-height: calc(var(--u) * 3.8); padding: 0 calc(var(--u) * 1.6);
+.choix button, .choix a, .grand { display: inline-flex; align-items: center; justify-content: center; min-height: max(44px, calc(var(--u) * 3.8)); padding: 0 calc(var(--u) * 1.6);
   border-radius: 999px; background: var(--papier); color: var(--encre); font-weight: 800; font-size: calc(var(--u) * 1.45); text-decoration: none;
   box-shadow: 0 5px 0 rgba(90, 48, 0, .5); transition: transform .12s; }
 .choix button:active, .choix a:active, .grand:active { transform: scale(.95); }
@@ -93,7 +93,7 @@ body[data-age="4"] .alv b { font-size: calc(var(--l) * .2); }
 .alv.fermee img { filter: grayscale(1); opacity: .45; }
 .alv:not(.fermee):active { transform: scale(.94); }
 #rSavoir { max-width: 40em; margin: 0 auto; text-align: left; background: rgba(255, 250, 240, .95); color: var(--encre); border-radius: calc(var(--u) * 1.2); padding: calc(var(--u) * .5) calc(var(--u) * 1.2); }
-#rSavoir summary { font-weight: 800; cursor: pointer; min-height: 34px; display: flex; align-items: center; }
+#rSavoir summary { font-weight: 800; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 #rSavoir ul { margin: .2em 0 .4em; padding-left: 1.2em; font-size: calc(var(--u) * 1.2); font-weight: 500; }
 #rSavoir li { margin-bottom: .3em; }
 
@@ -184,7 +184,7 @@ body[data-age="4"] #bFait { font-size: calc(var(--u) * 2); }
 .carte.quiz { flex-direction: column; align-items: stretch; text-align: center; width: min(94vw, 42em); }
 .carte.quiz h2 { font-size: calc(var(--u) * 2); line-height: 1.1; }
 #qChoix { display: flex; flex-direction: column; gap: calc(var(--u) * .7); margin: .3em 0 .6em; }
-#qChoix button { min-height: calc(var(--u) * 4.2); padding: .3em 1em; border-radius: calc(var(--u) * 1.3); background: #dff0ff; color: var(--encre);
+#qChoix button { min-height: max(44px, calc(var(--u) * 4.2)); padding: .3em 1em; border-radius: calc(var(--u) * 1.3); background: #dff0ff; color: var(--encre);
   font-weight: 700; font-size: calc(var(--u) * 1.5); box-shadow: 0 4px 0 #8fbfe6; transition: transform .12s; }
 #qChoix button:active { transform: scale(.97); }
 #qChoix button.non { background: #ece7dc; color: #9a917f; box-shadow: none; animation: non .4s; }
