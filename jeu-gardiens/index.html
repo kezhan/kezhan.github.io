@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les gardiens de la planète</title>
+<meta name="description" content="Une petite ville grise à faire reverdir : trier, éteindre, planter, comprendre l'énergie, l'eau et la nature. Un jeu d'écogestes pour les enfants de 4 et 7 ans.">
+<meta name="theme-color" content="#1d3a36">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil" data-age="">
+
+<!-- Le ciel (gris puis bleu) et la ville, dessinée par dessins.js : elle change à chaque mission réussie -->
+<div id="ciel" aria-hidden="true"><div class="ciel-gris"></div><div class="ciel-bleu"></div></div>
+<div id="ville-cadre" aria-hidden="true"><svg id="ville" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax meet"></svg></div>
+
+<div id="app">
+  <header class="barre">
+    <a class="bouton-rond" id="lien-jeux" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jeux</span></a>
+    <button type="button" class="bouton-rond" id="btn-retour" hidden aria-label="Changer d’âge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Âge</span></button>
+    <div class="barre-centre"></div>
+    <button type="button" class="bouton-rond" id="btn-son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path class="ondes" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="croix" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </header>
+
+  <main>
+    <section class="ecran" id="accueil">
+      <div class="enseigne">
+        <p class="sur-titre">Nature et écogestes</p>
+        <h1><span>Les gardiens</span> <span class="h1-vert">de la planète</span></h1>
+        <p class="accroche">La ville est toute grise… Aide-la à redevenir verte et vivante !</p>
+        <div class="ages">
+          <button type="button" class="age" data-age="4"><b>4</b><span>ans</span><i>Je trie, j’éteins, je plante</i></button>
+          <button type="button" class="age" data-age="7"><b>7</b><span>ans</span><i>Je comprends et je décide</i></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ecran" id="carte" hidden>
+      <div id="jauge"></div>
+      <div id="annonce" class="annonce" role="status" hidden></div>
+      <div id="missions" role="group" aria-label="Les missions"></div>
+    </section>
+
+    <section class="ecran" id="jeu" hidden>
+      <div id="fiche">
+        <button type="button" id="redire" aria-label="Réécouter la consigne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="fiche-txt" aria-live="polite">
+          <p id="titre-mission"></p>
+          <p id="consigne"></p>
+          <div id="aide" hidden><span class="ico"></span><p></p></div>
+        </div>
+        <div id="pas" role="img"></div>
+      </div>
+      <div class="scene" id="scene"></div>
+    </section>
+  </main>
+</div>
+
+<div class="voile" id="fin" hidden><div id="fin-dedans" role="dialog" aria-modal="true" aria-label="Mission réussie"></div></div>
+<canvas id="fete" aria-hidden="true"></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="dessins.js"></script>
+<script src="missions.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
