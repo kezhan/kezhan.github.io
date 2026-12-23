@@ -147,10 +147,14 @@
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + duree);
     o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + duree + .05);
   }
+  var bruit = null;
   function souffle(duree, vol) {
     var c = audio(); if (!c) return;
-    var n = Math.floor(c.sampleRate * duree), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
-    for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    var n = Math.floor(c.sampleRate * duree), b = bruit;
+    if (!b || b.length !== n) {   // le bruit du décollage est fabriqué une seule fois (40 000 tirages au sort à chaque toucher faisaient attendre la tablette)
+      b = bruit = c.createBuffer(1, n, c.sampleRate); var d = b.getChannelData(0);
+      for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    }
     var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
     s.buffer = b; f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2400, t + duree);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + duree * .25); g.gain.exponentialRampToValueAtTime(.0008, t + duree);
@@ -401,7 +405,7 @@
     sonde = function () { return { cible: m.cible, astres: [].map.call(couches.corps.querySelectorAll('.corps'), function (e) { return e._; }) }; };
     melange(m.choix).forEach(function (id, i) {   // jamais deux fois à la même place : il faut reconnaître l'astre, pas retenir l'endroit
       var r = (m.r && m.r[id]) || A[id].r, x = pos[i][0], y = pos[i][1], e = corps(id, x, y, r);
-      e.classList.add('flotte'); e.style.animationDelay = (-i * 1.3) + 's';
+      e.classList.add('flotte');
       if (id === m.cible) bon = e;
       bouton(e, 'Un astre', function () {
         if (occupe) return;
@@ -859,12 +863,13 @@
     }
     place(0);
     if (CALME.matches) return;
-    var dernier = 0;
+    var dernier = 0, vu = -1;
     requestAnimationFrame(function f(t) {
       if (j !== jeton) return;
       if (t0 === null) t0 = t;
-      var k = (t - t0) / 1000; place(k);
-      if (fete && k - dernier > .07) { dernier = k; fumee(F.x, F.y); }
+      var k = (t - t0) / 1000;
+      // décor derrière un carton : trente images par seconde suffisent, et la tablette garde son souffle pour les boutons
+      if (k - vu >= .03) { vu = k; place(k); if (fete && k - dernier > .07) { dernier = k; fumee(F.x, F.y); } }
       requestAnimationFrame(f);
     });
   }
@@ -872,7 +877,7 @@
   /* ───────────────────────── la fête de fin ───────────────────────── */
   var feteId = 0;
   function feuArtifice() {
-    var cv = $('#fete'), c = cv.getContext('2d'), id = ++feteId, parts = [], t0 = performance.now(), prochain = 0;
+    var cv = $('#fete'), c = cv.getContext('2d'), id = ++feteId, vide = true, parts = [], t0 = performance.now(), prochain = 0;
     if (CALME.matches) return;
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     function taille() { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
@@ -888,7 +893,8 @@
       if (cv.width !== Math.round(innerWidth * dpr)) taille();
       var depuis = (t - t0) / 1000;
       if (t > prochain) { boum(); prochain = t + (depuis < 7 ? 420 + Math.random() * 380 : 1500 + Math.random() * 1500); }
-      c.clearRect(0, 0, cv.width, cv.height);
+      if (!parts.length) { if (!vide) { c.clearRect(0, 0, cv.width, cv.height); vide = true; } requestAnimationFrame(f); return; }   // rien ne bouge : on ne redessine pas
+      vide = false; c.clearRect(0, 0, cv.width, cv.height);
       parts = parts.filter(function (p) { return p.vie > 0; });
       parts.forEach(function (p) {
         p.x += p.vx; p.y += p.vy; p.vy += .035 * dpr; p.vx *= .985; p.vy *= .985; p.vie -= .012;
@@ -960,6 +966,12 @@
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
   scene.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
+  // le flottement des astres et de la fusée au repos (voir style.css) ; rien ne tourne si l'onglet est caché ou hors du jeu
+  setInterval(function () {
+    if (document.hidden || CALME.matches || document.body.dataset.ecran !== 'jeu') return;
+    var t = performance.now() / 5000, l = scene.querySelectorAll('.flotte'), i;
+    for (i = 0; i < l.length; i++) l[i].style.translate = '0 ' + (-4.5 + 4.5 * Math.cos(6.2832 * (t + i * .26))).toFixed(1) + 'px';
+  }, 85);
   window.MissionPlanetes = {   // pour verifier.js : où en est le jeu, et ce que la mission attend
     etat: function () { return { ecran: document.body.dataset.ecran, age: age, mission: idx, type: document.body.dataset.type, occupe: occupe, suivant: !$('#suivant').hidden, dit: dernierDit, journal: compte() }; },
     sonde: function () { return sonde ? sonde() : null; },
