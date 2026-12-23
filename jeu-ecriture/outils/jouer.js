@@ -77,7 +77,7 @@ async function miseEnPage(p, ou) {
     if (document.documentElement.scrollWidth > W + 1) out.push('la page déborde en largeur (' + document.documentElement.scrollWidth + ' > ' + W + ')');
     if (ecran === 'ecrire' && document.documentElement.scrollHeight > H + 1) out.push('la page d’écriture déborde en hauteur');
     document.querySelectorAll('button, a, input').forEach(e => { if (!vis(e)) return; const b = e.getBoundingClientRect(); if (b.width < 43.5 || b.height < 43.5) out.push('cible trop petite : ' + (e.id || e.className || e.tagName) + ' ' + Math.round(b.width) + 'x' + Math.round(b.height)); if (b.left < -1 || b.right > W + 1 || (ecran === 'ecrire' && (b.top < -1 || b.bottom > H + 1))) out.push('hors écran : ' + (e.id || e.className)); });
-    document.querySelectorAll('#consigne b, #consigne small, .etape b, .etape span, .outil span, #phases li, .gros, .age span, .age b, #finTitre, #conseil, figcaption').forEach(e => { if (!vis(e)) return; if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') out.push('texte coupé : « ' + e.textContent.trim().slice(0, 40) + ' » (' + (e.id || e.parentNode.id || e.className) + ')'); });
+    document.querySelectorAll('#consigne b, #consigne small, .etape b, .etape span, .outil span, #phases li, .gros, .age span, .age b, #finTitre, #conseil, figcaption').forEach(e => { if (!vis(e)) return; if ((e.scrollWidth > e.clientWidth + 1 || (getComputedStyle(e).webkitLineClamp !== 'none' && e.scrollHeight > e.clientHeight + 3)) && getComputedStyle(e).overflow !== 'visible') out.push('texte coupé : « ' + e.textContent.trim().slice(0, 40) + ' » (' + (e.id || e.parentNode.id || e.className) + ')'); });
     if (ecran === 'ecrire') {
       const pg = document.getElementById('page').getBoundingClientRect(), tr = document.getElementById('trousse').getBoundingClientRect();
       if (pg.width < 200 || pg.height < 150) out.push('page d’écriture minuscule : ' + Math.round(pg.width) + 'x' + Math.round(pg.height));
@@ -133,7 +133,7 @@ async function partie(p, age, nom, captures) {
     }
     st = await etat(p);
     if (!note(st.ecran === 'fin', nom + ' ' + age + ' ans page ' + (ie + 1) + ' (' + idEtape + ') : le bon point arrive')) { if (st.ecran !== 'sommaire') { await p.goto(URL0); await tape(p, '.age[data-age="' + age + '"]'); } continue; }
-    await p.waitForTimeout(captures ? 900 : 150);
+    await p.waitForTimeout(captures ? 2600 : 150);
     const fin = await p.evaluate(() => ({ minis: document.querySelectorAll('#lignes .mini').length, titre: document.getElementById('finTitre').textContent, cadeau: !document.getElementById('cadeau').hidden, href: document.getElementById('cadeau').getAttribute('href') || '', range: !document.getElementById('range').hidden, suite: document.getElementById('etapeSuivante').textContent }));
     note(fin.minis > 0 && fin.titre.length > 2 && (fin.cadeau ? /album|cartes/.test(fin.href) : fin.range), nom + ' ' + age + ' ans ' + idEtape + ' : la copie montre ' + fin.minis + ' écriture(s), ' + (fin.cadeau ? 'un paquet de cartes (' + fin.href + ')' : 'le carnet'));
     await miseEnPage(p, nom + ' ' + age + ' ans fin ' + idEtape);
@@ -145,7 +145,7 @@ async function partie(p, age, nom, captures) {
   const fait = await p.evaluate(() => [document.querySelectorAll('.etape.faite').length, document.querySelectorAll('.etape').length]);
   note(fait[0] === fait[1], nom + ' ' + age + ' ans : ' + fait[0] + ' pages cochées sur ' + fait[1]);
   await p.waitForTimeout(500); if (captures) await p.screenshot({ path: path.join(OUT, nom + '-' + age + '-98-sommaire-fini.png'), fullPage: true });
-  await tape(p, '#versCarnet'); await p.waitForTimeout(900); await miseEnPage(p, nom + ' carnet');
+  await tape(p, '#versCarnet'); await p.waitForTimeout(captures ? 2600 : 900); await miseEnPage(p, nom + ' carnet');
   const nc = await p.evaluate(() => document.querySelectorAll('#feuillets figure').length), g = await garde(p);
   note(nc > 0 && g !== 'illisible' && Object.keys(g.carnet[age]).length === nc, nom + ' ' + age + ' ans : le carnet garde ' + nc + ' écritures, la sauvegarde est lisible');
   if (captures) await p.screenshot({ path: path.join(OUT, nom + '-' + age + '-99-carnet.png'), fullPage: true });
@@ -307,7 +307,7 @@ async function pannes(b) {
   // 4. mouvements réduits
   p = await ouvrir(b, 1024, 768, 'souris', { reducedMotion: 'reduce' }); await p.goto(URL0); await p.waitForTimeout(300);
   await tape(p, '.age[data-age="7"]'); await p.waitForTimeout(100); await tape(p, '.etape[data-i="0"]'); await p.waitForTimeout(800);
-  const calme = await p.evaluate(() => ({ fond: !!document.getElementById('demoFond').getAttribute('d'), plume: getComputedStyle(document.getElementById('plume')).display, anim: getComputedStyle(document.querySelector('#depart .halo')).animationName }));
+  const calme = await p.evaluate(() => ({ fond: !!document.getElementById('demoFond').getAttribute('d'), plume: getComputedStyle(document.getElementById('plume')).display, anim: getComputedStyle(document.querySelector('#halos i')).animationName }));
   note(calme.fond && calme.anim === 'none', 'mouvements réduits : le geste est montré d’un coup, sans animation (halo : ' + calme.anim + ')');
   await p.screenshot({ path: path.join(OUT, 'panne-mouvements-reduits.png') });
   await p.goto(URL0); await p.waitForTimeout(200); await jouerUnePage(p, '7', 0, 'mouvements réduits');

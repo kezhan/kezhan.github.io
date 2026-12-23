@@ -98,9 +98,9 @@ main { padding-top: var(--haut); min-height: 100%; }
 /* ----- écrire : la page et la trousse ----- */
 #ecrire { position: fixed; top: var(--haut); left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; padding: 10px max(10px, env(safe-area-inset-right)) calc(8px + var(--bas)) max(10px, env(safe-area-inset-left)); gap: 8px; }
 #page { position: relative; flex: 1; min-height: 0; background: var(--papier); border-radius: 6px 14px 14px 6px; overflow: hidden; box-shadow: 0 10px 26px rgba(5, 10, 30, .5), inset 6px 0 8px -6px rgba(0, 0, 0, .25); }
-#page svg, #encre { position: absolute; inset: 0; width: 100%; height: 100%; }
+#page svg, #encre, #halos { position: absolute; inset: 0; width: 100%; height: 100%; }
 #encre { touch-action: none; cursor: crosshair; }
-#dessus { pointer-events: none; }
+#dessus, #halos { pointer-events: none; }
 .sb { stroke: #8491e4; stroke-width: 2.2; } .sf { stroke: #c3caf4; stroke-width: 1.2; } .sv { stroke: var(--seyes2); stroke-width: 1; } .lm { stroke: var(--marge); stroke-width: 2; }
 .chemin { fill: rgba(246, 196, 83, .14); }
 .mod .mtr { fill: none; stroke: #49527a; stroke-linecap: round; stroke-linejoin: round; } .mod .mpt { fill: #49527a; } .mod .mdep { fill: var(--vert); stroke: #fff; stroke-width: 3; }
@@ -108,7 +108,8 @@ main { padding-top: var(--haut); min-height: 100%; }
 .ppt { fill: #b3badb; } .ppt.ici { fill: #6f7cc0; }
 .fl { fill: none; stroke: #f0902a; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 .num circle { fill: #fff; stroke: #6f7cc0; stroke-width: 2; } .num text { font: 800 14px "Baloo 2", sans-serif; text-anchor: middle; fill: #49527a; }
-#depart .pt { fill: var(--vert); stroke: #fff; stroke-width: 3; } #depart .halo { fill: rgba(47, 163, 107, .28); transform-box: fill-box; transform-origin: center; animation: bat 1.3s ease-in-out infinite; }
+#depart .pt { fill: var(--vert); stroke: #fff; stroke-width: 3; }
+#halos i { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: rgba(47, 163, 107, .28); animation: bat 1.3s ease-in-out infinite; will-change: transform, opacity; }
 #demo, #demoFond { fill: none; stroke-linecap: round; stroke-linejoin: round; } #demoFond { opacity: .4; }
 #plume { filter: drop-shadow(2px 4px 3px rgba(20, 20, 60, .35)); }
 @keyframes bat { 50% { transform: scale(1.5); opacity: .4; } }
@@ -190,22 +191,32 @@ figcaption { display: flex; justify-content: space-between; align-items: center;
   .age b { font-size: 24px; } .age span { font-size: 13px; } .age svg { width: 84px; height: 56px; }
   #finTitre { padding-right: 96px; } #bonpoint { width: 92px; }
   #etoiles i { width: 26px; height: 26px; }
+  /* sur un téléphone debout, la consigne n'a que 130 px à côté des boutons : elle passe sous eux, sur toute la largeur, en entier */
+  body[data-ecran="ecrire"] { --haut: 92px; }
+  body[data-ecran="ecrire"] #regle { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; grid-template-rows: 48px minmax(0, 1fr); align-items: center; gap: 0 8px; padding-bottom: 16px; }
+  body[data-ecran="ecrire"] #consigne { display: contents; }
+  body[data-ecran="ecrire"] #consigne small { grid-column: 1 / -1; grid-row: 2; align-self: center; white-space: normal; font-size: 13px; line-height: 1.12; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; opacity: .9; }
 }
 /* téléphone couché : la trousse passe sur le côté, du côté opposé à la main qui écrit */
 @media (max-height: 520px) and (orientation: landscape) {
-  :root { --haut: 46px; }
-  .rond { height: 38px; min-width: 38px; }
+  :root { --haut: 52px; }
   #ecrire { flex-direction: row-reverse; padding-top: 8px; }
   body[data-main="g"] #ecrire { flex-direction: row; }
   #trousse, body[data-main="g"] #trousse { flex-direction: column; justify-content: center; padding: 12px 6px 6px; width: 96px; }
   #phases { flex-direction: column; } #phases li { font-size: 11px; padding: 1px 6px 1px 4px; white-space: normal; line-height: 1.05; } #phases li i { width: 10px; height: 10px; flex: none; }
-  .outils { flex-direction: column; gap: 5px; } .outil { min-height: 40px; min-width: 0; width: 100%; flex-direction: row; gap: 4px; font-size: 11px; } .outil svg { width: 20px; height: 20px; flex: none; }
+  .outils { flex-direction: column; gap: 5px; } .outil { min-height: 44px; min-width: 0; width: 100%; flex-direction: row; gap: 4px; font-size: 11px; } .outil svg { width: 20px; height: 20px; flex: none; }
   .bureau { flex-wrap: nowrap; } .couverture { width: 170px; } .etiquette .sur { font-size: 15px; } .nomLigne { display: none; }
-  .histoire { font-size: 16px; margin-bottom: 8px; } .age svg { width: 70px; height: 44px; } .age b { font-size: 22px; } .age span { font-size: 12px; } .mains { margin: 8px 0 4px; font-size: 14px; } .mainB { min-height: 36px; }
+  .histoire { font-size: 16px; margin-bottom: 8px; } .age svg { width: 70px; height: 44px; } .age b { font-size: 22px; } .age span { font-size: 12px; } .mains { margin: 8px 0 4px; font-size: 14px; } .mainB { min-height: 44px; }
   #accueil { padding: 8px 12px; } .choix .petit { display: none; }
+  /* la page du bon point : la copie à gauche, le paquet de cartes et les boutons à droite, pour que « la page suivante » se voie sans faire défiler */
+  #fin { flex-direction: row; align-items: flex-start; justify-content: center; padding: 12px 12px calc(12px + var(--bas)); gap: 12px; }
+  #fin .copie { flex: 1; min-width: 0; padding: 10px 14px 14px 40px; } #fin .suite { flex: none; width: 236px; gap: 10px; }
+  #finTitre { font-size: 22px; padding-right: 104px; } #bonpoint { width: 96px; } #lignes .mini { height: 78px; }
+  #cadeau { padding: 8px 12px 8px 8px; gap: 8px; } #cadeau svg { width: 38px; } #cadeau span { font-size: 13px; } #cadeau b { font-size: 15px; }
+  #fin .boutons { flex-direction: column; width: 100%; gap: 8px; } #fin .boutons .gros { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; }
-  #depart .halo { animation: none; }
+  #halos i { animation: none; }
 }
 body[data-ecran="fin"] { overflow-x: hidden; }

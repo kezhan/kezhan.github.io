@@ -233,7 +233,7 @@
 
   // ---------- la page : mesures et lignes ----------
   var G = {}, T = null;
-  var page = $('page'), toile = $('encre'), c2 = toile.getContext('2d', { desynchronized: true }) || toile.getContext('2d'), fond = $('fond'), dessus = $('dessus');
+  var page = $('page'), toile = $('encre'), c2 = toile.getContext('2d', { desynchronized: true }) || toile.getContext('2d'), fond = $('fond'), dessus = $('dessus'), halos = $('halos');
   function estCur() { return F.genre === 'cur'; }
   function mesure() {
     var r = page.getBoundingClientRect(), d = Math.min(2.5, window.devicePixelRatio || 1), phase = T.phase, cur = estCur();
@@ -264,7 +264,9 @@
       if (F.etroit) G.ze.x = G.m + 10 * k;
     }
     G.trait = age === '4' ? Math.max(6, Math.min(13, k * 15)) : Math.max(3, Math.min(6.5, k * 9));
-    toile.width = Math.round(G.W * d); toile.height = Math.round(G.H * d); c2.setTransform(d, 0, 0, d, 0, 0);
+    var lw = Math.round(G.W * d), lh = Math.round(G.H * d);
+    if (toile.width !== lw || toile.height !== lh) { toile.width = lw; toile.height = lh; }      // changer la taille d'un canvas le recrée : seulement si la page a changé
+    c2.setTransform(d, 0, 0, d, 0, 0);
     fond.setAttribute('viewBox', '0 0 ' + G.W + ' ' + G.H); dessus.setAttribute('viewBox', '0 0 ' + G.W + ' ' + G.H);
   }
   // tolérance, en unités du modèle (100 = un interligne) : large à 4 ans, jamais plus fine qu'un bout de doigt
@@ -302,7 +304,7 @@
     }
     s += '<g id="guide" transform="' + zone(G.ze) + '"></g>';
     fond.innerHTML = s;
-    dessus.innerHTML = '<g id="zdemo"><path id="demoFond"/><path id="demo" pathLength="1"/></g><g id="depart"><circle class="halo" r="17"/><circle class="pt" r="8"/></g>' +
+    dessus.innerHTML = '<g id="zdemo"><path id="demoFond"/><path id="demo" pathLength="1"/></g><g id="depart"></g>' +
       '<g id="plume"><path d="M0 0l7 -20l10 5z" fill="#39405c"/><path d="M7 -20l26 -52l10 5l-26 52z" fill="' + T.couleur + '"/><path d="M33 -72l5 -9a5.500 5.500 0 0 1 10 5l-5 9z" fill="#f29a9a"/></g>';
     guides(); encre();
   }
@@ -325,24 +327,23 @@
       s += '<path class="ptr ici" stroke-width="' + (ep * 0.8) + '" stroke-dasharray="0.1 ' + (ep * 2.1) + '" d="' + chemin(att.slice(0, fin + 1).map(function (p) { return { x: p.x + dx, y: p.y + dy }; })) + '"/>';
     }
     g.innerHTML = s;
-    var d = $('depart');
-    if (T.fini) { d.style.display = 'none'; return; }
-    d.style.display = '';
-    if (T.libre) {                       // plusieurs traits au choix : un point de départ sur chacun
-      var extra = ''; for (i = 0; i < F.traits.length; i++) if (!T.faits[i]) { var q = px({ x: F.traits[i].pts[0].x, y: F.traits[i].pts[0].y }); extra += '<g transform="translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ')"><circle class="halo" r="17"/><circle class="pt" r="8"/></g>'; }
-      d.removeAttribute('transform'); d.innerHTML = extra; return;
+    // les points de départ (un seul, ou un par trait dans les gestes libres) ; leur halo qui bat est en HTML, animé par le
+    // compositeur : dans le SVG, il faisait recalculer et repeindre la page à chaque image, même quand personne n'écrit
+    var d = $('depart'), pts = [], sd = '', sh = '';
+    if (!T.fini) {
+      if (T.libre) { for (i = 0; i < F.traits.length; i++) if (!T.faits[i]) pts.push(px(F.traits[i].pts[0])); }
+      else pts.push(px({ x: att[0].x + dx, y: att[0].y + dy }));
     }
-    if (d.children.length !== 2) d.innerHTML = '<circle class="halo" r="17"/><circle class="pt" r="8"/>';
-    var p = px({ x: att[0].x + dx, y: att[0].y + dy });
-    d.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')');
+    pts.forEach(function (q) { sd += '<circle class="pt" r="8" cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '"/>'; sh += '<i style="left:' + q.x.toFixed(1) + 'px;top:' + q.y.toFixed(1) + 'px"></i>'; });
+    d.innerHTML = sd; if (halos.dataset.vu !== sh) { halos.dataset.vu = sh; halos.innerHTML = sh; }
   }
   function px(p) { return { x: G.ze.x + p.x * G.k, y: G.ze.y + p.y * G.k }; }
 
   // ---------- l'encre ----------
   // T.encres : les traits gardés, en unités du modèle : [{ p: [x, y, e, x, y, e...], c }] (e : épaisseur relative)
-  function traceEncre(p, couleur, alpha) {
+  function traceEncre(c2, p, couleur) {
     var n = p.length / 3, i, k = G.k, ox = G.ze.x, oy = G.ze.y;
-    c2.globalAlpha = alpha; c2.strokeStyle = c2.fillStyle = couleur; c2.lineCap = c2.lineJoin = 'round';
+    c2.strokeStyle = c2.fillStyle = couleur; c2.lineCap = c2.lineJoin = 'round';
     if (n < 2) { c2.beginPath(); c2.arc(ox + p[0] * k, oy + p[1] * k, G.trait * 0.62, 0, 6.3); c2.fill(); return; }
     var mx = ox + p[0] * k, my = oy + p[1] * k;
     for (i = 1; i < n; i++) {
@@ -353,11 +354,12 @@
   }
   function encre() {                     // on ne redessine tout que lorsque la page change (taille, effacement, encre qui pâlit)
     c2.clearRect(0, 0, G.W, G.H);
-    T.encres.forEach(function (e) { traceEncre(e.p, e.c, 1); });
-    T.fondus.forEach(function (e) { traceEncre(e.p, '#9aa0b8', e.a); });
-    if (course) traceEncre(course.p, T.couleur, 1);
+    T.encres.forEach(function (e) { traceEncre(c2, e.p, e.c); });
+    T.fondus.forEach(function (e) { c2.globalAlpha = e.a; traceEncre(c2, e.p, '#9aa0b8'); });
     c2.globalAlpha = 1;
+    if (course) traceEncre(c2, course.p, T.couleur);
   }
+  // l'encre refusée pâlit en un tiers de seconde, sur le même canvas (un second canvas par-dessus coûtait bien plus cher à composer)
   var fondEnCours = false;
   function palit() {
     T.fondus.forEach(function (e) { e.a -= CALME ? 1 : 0.05; }); T.fondus = T.fondus.filter(function (e) { return e.a > 0; });
@@ -783,8 +785,9 @@
     if (pts.length < 3) return pts;
     var keep = [], pile = [[0, pts.length - 1]], a, b, d, dm, im, s; keep[0] = keep[pts.length - 1] = true;
     while ((s = pile.pop())) {
+      // (un rond refermé pile sur son départ : on mesure alors l'écart au point, sans quoi il ne restait que deux points dans le carnet)
       a = pts[s[0]]; b = pts[s[1]]; dm = 0; im = -1; var l = dist(a, b) || 1;
-      for (i = s[0] + 1; i < s[1]; i++) { d = Math.abs((b.x - a.x) * (a.y - pts[i].y) - (a.x - pts[i].x) * (b.y - a.y)) / l; if (d > dm) { dm = d; im = i; } }
+      for (i = s[0] + 1; i < s[1]; i++) { d = dist(a, b) < 0.5 ? dist(a, pts[i]) : Math.abs((b.x - a.x) * (a.y - pts[i].y) - (a.x - pts[i].x) * (b.y - a.y)) / l; if (d > dm) { dm = d; im = i; } }
       if (dm > eps) { keep[im] = true; pile.push([s[0], im], [im, s[1]]); }
     }
     return pts.filter(function (q, k) { return keep[k]; });
