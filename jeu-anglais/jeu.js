@@ -7,8 +7,21 @@
   var zone = $('zone');
 
   // ---------- ce qu'on garde (dans ce navigateur seulement) ----------
-  var etat = { son: true, fait: { '4': {}, '7': {} }, mots: { '4': {}, '7': {} } };
-  try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && lu.fait && lu.mots && lu.fait['4'] && lu.fait['7'] && lu.mots['4'] && lu.mots['7']) { etat = lu; etat.son = lu.son !== false; } } catch (e) { }
+  // Une sauvegarde abîmée (autre version, valeurs absurdes, fichier coupé) ne doit rien casser : on ne reprend que ce qui a un sens.
+  function entier(x, min, max) { x = Math.round(Number(x)); return x >= min ? Math.min(max, x) : min; }
+  function relis(lu) {
+    var e = { son: true, fait: { '4': {}, '7': {} }, mots: { '4': {}, '7': {} } };
+    if (!lu || typeof lu !== 'object') return e;
+    e.son = lu.son !== false;
+    ['4', '7'].forEach(function (a) {
+      var f = lu.fait && lu.fait[a], m = lu.mots && lu.mots[a];
+      if (f && typeof f === 'object') LIEUX.forEach(function (l) { var n = entier(f[l.id], 0, 3); if (n > 0) e.fait[a][l.id] = n; });
+      if (m && typeof m === 'object') Object.keys(M).forEach(function (id) { var x = Object.prototype.hasOwnProperty.call(m, id) ? m[id] : null; if (x && typeof x === 'object') e.mots[a][id] = { e: entier(x.e, 0, 6), v: entier(x.v, 0, 9999) }; });
+    });
+    return e;
+  }
+  var etat = relis(null);
+  try { etat = relis(JSON.parse(localStorage.getItem(CLE) || 'null')); } catch (e) { }
   function garde() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { } }
   function jour() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function alea(n) { return Math.floor(Math.random() * n); }
