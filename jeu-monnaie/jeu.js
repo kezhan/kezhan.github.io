@@ -45,7 +45,7 @@
     voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
   }
   function pourVoix(t) {
-    return String(t).replace(/<[^>]+>/g, ' ').replace(/&lt;/g, 'plus petit que').replace(/(\d+),(\d\d) €/g, '$1 euros $2').replace(/(\d+) €/g, '$1 euros').replace(/(\d+) c\b/g, '$1 centimes').replace(/−/g, ' moins ').replace(/=/g, ' égale ');
+    return String(t).replace(/<[^>]+>/g, ' ').replace(/[\u00a0\u202f]/g, ' ').replace(/(\d) (\d{3})\b/g, '$1$2').replace(/&lt;/g, 'plus petit que').replace(/(\d+),(\d\d) €/g, '$1 euros $2').replace(/(\d+) €/g, '$1 euros').replace(/(\d+) c\b/g, '$1 centimes').replace(/−/g, ' moins ').replace(/=/g, ' égale ');
   }
   function dire(txt, garde) {
     if (!garde) dernierDit = txt;
@@ -61,8 +61,10 @@
   /* ───────────── pluie de pièces (canvas) ───────────── */
   var fete = (function () {
     var c = $('#fete'), x = c.getContext('2d'), ps = [], tourne = false, ratio = 1;
-    function taille() { ratio = Math.min(window.devicePixelRatio || 1, 2); c.width = innerWidth * ratio; c.height = innerHeight * ratio; }
+    function taille() { if (!tourne) return; ratio = Math.min(window.devicePixelRatio || 1, 2); c.width = innerWidth * ratio; c.height = innerHeight * ratio; }
+    function fin() { ps = []; tourne = false; c.hidden = true; }      // le canvas ne coûte rien quand il ne pleut pas
     function pas() {
+      if (!tourne) return;
       x.clearRect(0, 0, c.width, c.height);
       ps = ps.filter(function (p) { return p.y < innerHeight + 40 && p.vie > 0; });
       ps.forEach(function (p) {
@@ -73,10 +75,11 @@
         x.beginPath(); x.arc(0, 0, p.r * 0.55, 0, 6.3); x.strokeStyle = 'rgba(43,33,64,.35)'; x.lineWidth = 1.5; x.stroke();
         x.restore();
       });
-      if (ps.length) requestAnimationFrame(pas); else { tourne = false; x.clearRect(0, 0, c.width, c.height); }
+      if (ps.length) requestAnimationFrame(pas); else fin();
     }
-    function lance() { if (!tourne) { tourne = true; taille(); requestAnimationFrame(pas); } }
-    var TEINTES = ['#ffd447', '#ffd447', '#f29a52', '#e6ebf2'];
+    function lance() { if (document.hidden) { ps = []; return; } if (!tourne) { tourne = true; c.hidden = false; taille(); requestAnimationFrame(pas); } }
+    var TEINTES = [D.METAL.or[0], D.METAL.or[0], D.METAL.cuivre[0], D.METAL.argent[0]];
+    c.hidden = true;
     return {
       gerbe: function (px, py, n) {
         if (CALME.matches) return;
@@ -88,15 +91,17 @@
         for (var i = 0; i < n; i++) ps.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * 0.6, vx: (Math.random() - 0.5) * 2, vy: 1 + Math.random() * 3, a: Math.random() * 6, va: 0.15 + Math.random() * 0.3, r: 8 + Math.random() * 8, c: TEINTES[i % 4], vie: 260 });
         lance();
       },
-      taille: taille
+      taille: taille, stop: fin
     };
   })();
 
   /* ───────────── écrans ───────────── */
-  var etat = { ecran: 'accueil', age: 4, k: 0, i: 0, ex: null, repare: false, occupe: false, dernier: '' };
+  // dette : le nombre de réussites à faire avant de regagner des étoiles, après des erreurs (on ne gagne pas en tapant au hasard)
+  var etat = { ecran: 'accueil', age: 4, k: 0, i: 0, ex: null, dette: 0, fautif: false, occupe: false, dernier: '' };
+  var DETTE_MAX = 5;
   var minuteries = [];
   function plusTard(f, ms) { var id = setTimeout(function () { minuteries.splice(minuteries.indexOf(id), 1); f(); }, ms); minuteries.push(id); return id; }
-  function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; etat.occupe = false; if (window.speechSynthesis) speechSynthesis.cancel(); $('#bravo').hidden = true; }
+  function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; etat.occupe = false; if (window.speechSynthesis) speechSynthesis.cancel(); $('#bravo').hidden = true; fete.stop(); }
   function montrer(ecran) {
     etat.ecran = ecran; document.body.dataset.ecran = ecran;
     ['accueil', 'carte', 'jeu'].forEach(function (id) { $('#' + id).hidden = id !== ecran; });
@@ -119,7 +124,7 @@
       var fait = !!mem.fait[age][k], ok = ouvert(age, k), ici = ok && !fait && prochain < 0;
       if (ici) prochain = k;
       return '<li><button type="button" class="etape' + (fait ? ' fait' : '') + (ici ? ' ici' : '') + (ok ? '' : ' ferme') + '" data-k="' + k + '"' + (ok ? '' : ' aria-disabled="true"') +
-        ' aria-label="Étape ' + (k + 1) + ' : ' + e.titre + (fait ? ', réussie' : ok ? '' : ', fermée') + '" style="--i:' + k + '">' +
+        ' aria-label="Étape ' + (k + 1) + '\u00a0: ' + e.titre + (fait ? ', réussie' : ok ? '' : ', fermée') + '" style="--i:' + k + '">' +
         '<span class="no">' + (k + 1) + '</span><span class="ico">' + icone(e.icone) + '</span><span class="nom">' + e.titre + '</span>' +
         '<span class="etat">' + (fait ? D.etoile : ok ? '' : D.cadenas) + '</span></button></li>';
     }).join('');
@@ -128,7 +133,8 @@
   }
   function ouvrirEtape(k) {
     toutArreter();
-    etat.k = k; etat.i = 0; etat.repare = false; etat.dernier = '';
+    etat.k = k; etat.i = 0; etat.dette = 0; etat.dernier = '';
+    gele = Date.now() + 400;      // un double toucher sur « Étape suivante » ou sur l'étape ne doit pas répondre à la place de l'enfant
     var nb = M.ETAPES[etat.age][k].nb, h = '';
     for (var i = 0; i < nb; i++) h += '<li>' + D.etoile + '</li>';
     $('#etoiles').innerHTML = h;
@@ -140,7 +146,7 @@
   function etiquette(prix, points) {
     var p = '';
     if (points) { for (var i = 0; i < prix / 100; i++) p += '<i></i>'; p = '<span class="points">' + p + '</span>'; }
-    return '<span class="etiq' + (prix < 100 ? ' long' : '') + '"><b>' + (prix < 100 ? prix + '<i> ' + (prix > 1 ? 'centimes' : 'centime') + '</i>' : M.fmt(prix)) + '</b>' + p + '</span>';
+    return '<span class="etiq' + (prix < 100 ? ' long' : '') + '"><b>' + (prix < 100 ? prix + '<i>\u00a0' + (prix > 1 ? 'centimes' : 'centime') + '</i>' : M.fmt(prix)) + '</b>' + p + '</span>';
   }
   function plusieurs(id, n, cl) { var h = ''; for (var i = 0; i < n; i++) h += '<span class="o ' + (cl || '') + '" style="--r:' + ((i * 37) % 21 - 10) + 'deg">' + D.objet(id) + '</span>'; return h; }
   function bande(n) { var h = ''; for (var i = 1; i <= n; i++) h += '<button type="button" class="num" data-n="' + i + '">' + i + '</button>'; return '<div class="bande" data-n="' + n + '">' + h + '</div>'; }
@@ -161,7 +167,7 @@
     un: function (ex) {
       var h = '';
       for (var i = 1; i <= 10; i++) h += '<span class="case' + (i <= ex.n ? ' pleine' : '') + (ex.sens > 0 && i === ex.n + 1 ? ' arrive' : '') + (ex.sens < 0 && i === ex.n ? ' part' : '') + '">' + (i <= ex.n || (ex.sens > 0 && i === ex.n + 1) ? D.sou(100) : '') + '</span>';
-      return [comptoir('<div class="coffre"><div class="pepite">' + D.tirelire() + '<b class="signe">' + (ex.sens > 0 ? '+ 1' : '− 1') + '</b></div><div class="dix">' + h + '</div></div>', true), bande(10)];
+      return [comptoir('<div class="coffre"><div class="pepite">' + D.tirelire() + '<b class="signe">' + (ex.sens > 0 ? '+\u00a01' : '−\u00a01') + '</b></div><div class="dix">' + h + '</div></div>', true), bande(10)];
     },
     plus: function (ex) {
       return [comptoir(''), '<div class="cartes">' + ex.paniers.map(function (n, i) { return '<button type="button" class="carte panier" data-i="' + i + '" aria-label="Panier ' + (i + 1) + '"><span class="cagette n' + n + '">' + plusieurs(ex.objet, n) + '</span></button>'; }).join('') + '</div>'];
@@ -176,7 +182,7 @@
       file = ex.pieces.slice();
       var coul = ex.critere === 'couleur';
       return [comptoir('<div class="file"></div>', true), '<div class="boites ' + ex.critere + '">' + ex.boites.map(function (b, i) {
-        return '<button type="button" class="boite ' + b.cat + '" data-i="' + i + '" aria-label="Tirelire ' + b.mot + '">' + (coul ? D.tirelire(i ? '#ffd447' : '#f29a52', i ? '#e3a116' : '#d9692b') : D.tirelire()) + '<i class="compte"></i></button>';
+        return '<button type="button" class="boite ' + b.cat + '" data-i="' + i + '" aria-label="Tirelire ' + b.mot + '">' + (coul ? D.tirelire(D.METAL[b.cat][0], D.METAL[b.cat][1]) : D.tirelire()) + '<i class="compte"></i></button>';
       }).join('') + '</div>'];
     },
     donne: function (ex) { return [comptoir('<div class="article">' + D.objet(ex.objet) + etiquette(ex.prix, true) + '</div>'), monnaie(ex)]; },
@@ -188,8 +194,8 @@
     calcul: function (ex) {
       var h = '';
       if (ex.porte) h += '<div class="bourse-vue"><small>Tu as</small>' + (ex.porte >= 500 && M.BILLETS.indexOf(ex.porte) >= 0 ? D.sou(ex.porte) : '<b>' + M.fmt(ex.porte) + '</b>') + '</div>';
-      h += ex.etals.map(function (e) { return '<div class="article' + (e.promo ? ' promo' : '') + '">' + D.objet(e.objet) + etiquette(e.prix) + (e.fois ? '<i class="fois">× ' + e.fois + '</i>' : '') + (e.promo ? '<i class="ruban">moitié prix</i>' : '') + '</div>'; }).join('');
-      return [comptoir('<div class="pile"><div class="etals">' + h + '</div>' + (ex.operation && ex.t !== 'probleme' ? '<p class="operation">' + ex.operation + ' = ?</p>' : '') + '</div>', true), clavier(ex.unite)];
+      h += ex.etals.map(function (e) { return '<div class="article' + (e.promo ? ' promo' : '') + '">' + D.objet(e.objet) + etiquette(e.prix) + (e.fois ? '<i class="fois">×\u00a0' + e.fois + '</i>' : '') + (e.promo ? '<i class="ruban">moitié prix</i>' : '') + '</div>'; }).join('');
+      return [comptoir('<div class="pile"><div class="etals">' + h + '</div>' + (ex.operation && ex.t !== 'probleme' ? '<p class="operation">' + ex.operation + ' =\u00a0?</p>' : '') + '</div>', true), clavier(ex.unite)];
     }
   };
   RENDU.vaut = RENDU.touche; RENDU.addition = RENDU.soustraction = RENDU.double = RENDU.moitie = RENDU.probleme = RENDU.calcul;
@@ -204,8 +210,8 @@
         (ex.tirer ? '<span class="ami">' + D.marchand(z ? '#e8743b' : '#4a8fd9') + '</span>' : ex.zones > 1 ? '<span class="lab">' + (z + 1) + '</span>' : '') +
         '<div class="pose"></div>' + (ex.compteur ? '<b class="compteur"></b>' : '') + '</div>';
     }
-    h += '</div><div class="bas">' + (ex.tirer ? '' : '<div class="bourse' + (ex.etale ? ' etale' : '') + '"></div>') +
-      '<button type="button" id="valider" class="gros">' + (ex.age === 4 ? D.coche + '<span>Voilà !</span>' : 'Voilà !') + '</button></div>';
+    h += '</div><div class="bas">' + (ex.tirer ? '' : '<div class="bourse' + (ex.etale ? ' etale' + (ex.bourse[100] > 9 ? ' beaucoup' : '') : '') + '"></div>') +
+      '<button type="button" id="valider" class="gros">' + (ex.age === 4 ? D.coche + '<span>Voilà\u00a0!</span>' : 'Voilà\u00a0!') + '</button></div>';
     return h;
   }
   function jeton(v, ex) { return v === 'obj' ? '<span class="o">' + D.objet(ex.objet) + '</span>' : D.sou(+v); }
@@ -221,13 +227,13 @@
       $('.bourse').innerHTML = h;
     } else {
       vs.forEach(function (v) {
-        h += '<button type="button" class="tas' + (mo.bourse[v] ? '' : ' pris') + '" data-v="' + v + '"' + (mo.bourse[v] ? '' : ' disabled') + ' aria-label="' + M.nomDe(+v) + ', il en reste ' + mo.bourse[v] + '">' + D.sou(+v) + '<i class="nbr">× ' + mo.bourse[v] + '</i></button>';
+        h += '<button type="button" class="tas' + (mo.bourse[v] ? '' : ' pris') + '" data-v="' + v + '"' + (mo.bourse[v] ? '' : ' disabled') + ' aria-label="' + M.nomDe(+v) + ', il en reste ' + mo.bourse[v] + '">' + D.sou(+v) + '<i class="nbr">×\u00a0' + mo.bourse[v] + '</i></button>';
       });
       $('.bourse').innerHTML = h;
     }
     $$('.plateau').forEach(function (p, z) {
       p.classList.toggle('actif', ex.zones > 1 && !ex.tirer && z === mo.actif);
-      $('.pose', p).innerHTML = mo.zones[z].map(function (v, i) { return '<button type="button" class="pris-b" data-i="' + i + '" aria-label="Reprendre : ' + nomJeton(v, ex) + '">' + jeton(v, ex) + '</button>'; }).join('');
+      $('.pose', p).innerHTML = mo.zones[z].map(function (v, i) { return '<button type="button" class="pris-b" data-i="' + i + '" aria-label="Reprendre\u00a0: ' + nomJeton(v, ex) + '">' + jeton(v, ex) + '</button>'; }).join('');
       var c = $('.compteur', p); if (c) { var s = mo.zones[z].reduce(function (a, b) { return a + (+b); }, 0); c.textContent = s ? M.fmt(s) : '0'; c.classList.toggle('bon', s === ex.cible && ex.t === 'facons'); }
     });
   }
@@ -249,14 +255,15 @@
     an.onfinish = fin; an.oncancel = fin;
   }
 
+  var ECHELLE = { petit: 0.85, grand: 1.12 };   // au tri par taille, l'écart est un peu grossi ; l'ordre des vraies pièces est gardé
   function majFile() {
     var f = $('.file');
-    f.innerHTML = file.map(function (p, i) { return '<span class="f' + (i === 0 ? ' devant' : '') + '">' + D.sou(p.v, p.g === 'petit' ? 0.6 : 1) + '</span>'; }).join('');
+    f.innerHTML = file.map(function (p, i) { return '<span class="f' + (i === 0 ? ' devant' : '') + '">' + D.sou(p.v, ECHELLE[p.g]) + '</span>'; }).join('');
   }
 
   function poser() {
     var ex = etat.ex = M.tirer(etat.age, etat.k, etat.i, etat.dernier);
-    etat.dernier = ex.cle; etat.occupe = false; saisie = ''; mo = null; file = null;
+    etat.dernier = ex.cle; etat.occupe = false; etat.fautif = false; saisie = ''; mo = null; file = null;
     $('#aide').hidden = true; $('#mot').hidden = true;
     var j = $('#jeu'); j.dataset.mode = ex.mode; j.dataset.t = ex.t;
     $('#consigne').innerHTML = ex.consigne;
@@ -271,7 +278,7 @@
   }
 
   /* ───────────── répondre ───────────── */
-  var BRAVOS = ['Bravo !', 'Super !', 'Oui, c’est ça !', 'Très bien !'];
+  var BRAVOS = ['Bravo !', 'Super !', 'Oui !', 'Très bien !'].map(M.typo);
   function marcel(cl) { var m = $('#scene .marchand'); if (m) { m.classList.remove('content', 'oh'); void m.getBoundingClientRect(); if (cl) m.classList.add(cl); } }
   function reussi(el) {
     var ex = etat.ex, nb = M.ETAPES[etat.age][etat.k].nb, mot;
@@ -282,22 +289,29 @@
     if (ex.t === 'paye' || ex.t === 'rends' || ex.t === 'donne') son.caisse(); else son.bravo();
     var r = (el || $('#reponse')).getBoundingClientRect();
     fete.gerbe(r.left + r.width / 2, r.top + r.height / 2, 14);
-    if (etat.repare) { etat.repare = false; mot = 'Oui ! Encore un pour gagner l’étoile.'; }
+    var long = false;
+    if (etat.dette > 0) { etat.dette--; mot = M.typo(etat.dette ? 'Oui ! Encore ' + (etat.dette + 1) + ' pour gagner l’étoile.' : 'Oui ! Encore un pour gagner l’étoile.'); }
     else {
-      etat.i++; mot = etat.age === 4 ? BRAVOS[Math.floor(Math.random() * BRAVOS.length)] : (ex.succes || 'Bravo !');
+      // à 4 ans : un bravo, puis ce qu'il faut retenir, dit à voix haute ; à 7 ans : le calcul juste
+      etat.i++; long = etat.age === 4 && !!ex.succes;
+      mot = etat.age === 4 ? BRAVOS[Math.floor(Math.random() * BRAVOS.length)] + (ex.succes ? ' ' + ex.succes : '') : (ex.succes || M.typo('Bravo !'));
       var li = $$('#etoiles li')[etat.i - 1]; if (li) { li.classList.remove('ici'); li.classList.add('pleine', 'pop'); }
     }
     var m = $('#mot'); m.innerHTML = mot; m.hidden = false;
     if (etat.age === 4) dire(mot, true);
-    plusTard(etat.i >= nb ? finEtape : poser, etat.age === 4 ? 1700 : 1900);
+    plusTard(etat.i >= nb ? finEtape : poser, long ? 2900 : etat.age === 4 ? 1800 : 1900);
   }
-  function devinable(ex) { return ex.mode === 'choix' || (ex.mode === 'bande' && ex.bande <= 5); }
   function rate(rep, el) {
     var ex = etat.ex, e = M.explique(ex, rep), reste = ex.mode === 'monnaie' || ex.mode === 'tri';
     etat.occupe = true; son.oups(); marcel('oh');
+    // une erreur : cet exercice ne donnera pas d'étoile, et il faudra une réussite de plus avant la prochaine.
+    // Là où l'on peut tomber juste par hasard (choisir, compter, trier, donner, partager), chaque erreur compte ;
+    // payer, rendre la monnaie : une seule fois par exercice ; au clavier on ne devine pas : pas de dette.
+    var hasard = ex.mode === 'choix' || ex.mode === 'bande' || ex.mode === 'tri' || ex.t === 'donne' || ex.t === 'partage';
+    if (ex.mode !== 'clavier' && (hasard || !etat.fautif)) etat.dette = Math.min(etat.dette + 1, DETTE_MAX);
+    etat.fautif = true;
     if (el) { el.classList.remove('secoue'); void el.offsetWidth; el.classList.add('secoue'); if (!reste) el.classList.add('faux'); }
     if (!reste) {
-      etat.repare = devinable(ex);
       if (ex.mode === 'choix') { var b = $('#reponse [data-i="' + ex.solution + '"]'); if (b) b.classList.add('juste'); }
       if (ex.mode === 'bande') { var n = $('#reponse .num[data-n="' + ex.solution + '"]'); if (n) n.classList.add('juste'); }
       if (ex.mode === 'clavier') { $('#saisie').textContent = ex.solution; $('.ecran').classList.add('corrige'); }
@@ -330,8 +344,9 @@
     if (reste) { etat.occupe = false; if (etat.age === 4 && window.speechSynthesis) speechSynthesis.cancel(); } else poser();
   }
 
+  var gele = 0;
   function clicReponse(ev) {
-    if (etat.occupe || etat.ecran !== 'jeu') return;
+    if (etat.occupe || etat.ecran !== 'jeu' || Date.now() < gele) return;
     var ex = etat.ex, c = ev.target.closest('button, .plateau'), el;
     if (!c || !$('#jeu').contains(c)) return;
     if (c.classList.contains('num')) { var n = +c.dataset.n; son.clic(); if (M.verifie(ex, n)) reussi(c); else rate(n, c); return; }
@@ -388,12 +403,10 @@
       var de = $('.file .devant .sou').getBoundingClientRect();
       file.shift(); son.piece(); majFile();
       var cpt = $('.compte', bouton); cpt.textContent = (+cpt.textContent || 0) + 1;
-      voler(D.sou(p.v, p.g === 'petit' ? 0.6 : 1), de, cpt);
+      voler(D.sou(p.v, ECHELLE[p.g]), de, cpt);
       bouton.classList.remove('avale'); void bouton.offsetWidth; bouton.classList.add('avale');
       if (!file.length) plusTard(function () { reussi($('.boites')); }, 350);
     } else {
-      // pas de punition : une pièce de la même famille s'ajoute au bout de la file, pour s'exercer encore
-      if (file.length < 9) file.push({ v: p.v, g: p.g, cat: p.cat });
       rate({ piece: p }, bouton);
     }
   }
@@ -406,14 +419,15 @@
     try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(String(age), 'monnaie-' + age + '-etape-' + (k + 1)) || ''; } catch (err) { adresse = ''; }
     var fini = tout(), dernier = k === 9;
     $('#bravoDessin').innerHTML = D.tirelire() + '<i>' + D.sou(100) + '</i><i>' + D.sou(20) + '</i><i>' + D.sou(200) + '</i>';
-    $('#bravoSur').textContent = fini && !avant ? 'Les dix étapes sont réussies !' : 'Étape ' + (k + 1) + ' réussie !';
-    $('#bravoTitre').textContent = fini && !avant ? 'Bravo, tu sais tenir l’épicerie !' : e.titre;
+    $('#bravoSur').textContent = M.typo(fini && !avant ? 'Les dix étapes sont réussies !' : 'Étape ' + (k + 1) + ' réussie !');
+    $('#bravoTitre').textContent = M.typo(fini && !avant ? 'Bravo, tu sais tenir l’épicerie !' : e.titre);
+    $('#bravoRetiens').textContent = e.retiens;
     $('#bravoTexte').textContent = adresse ? 'Tu gagnes un paquet de cartes.' : 'Une étoile de plus dans ta tirelire.';
     var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
     var s = $('#suite'); s.textContent = dernier ? 'Rejouer cette étape' : 'Étape suivante'; s.dataset.k = dernier ? k : k + 1;
     $('#bravo').hidden = false;
     son.fanfare(); fete.pluie(fini && !avant ? 70 : 36);
-    dire('Bravo ! Étape réussie.' + (adresse ? ' Tu gagnes un paquet de cartes.' : ''), true);
+    dire('Bravo ! Étape réussie. ' + e.retiens + (adresse ? ' Tu gagnes un paquet de cartes.' : ''), true);
     s.focus();
   }
 
@@ -443,9 +457,16 @@
   $('#versCarte').addEventListener('click', function () { son.clic(); versCarte(etat.age); });
   window.addEventListener('resize', fete.taille);
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  // onglet caché ou tablette en veille : plus de pluie, plus de voix, plus de clin d'œil
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { fete.stop(); if (window.speechSynthesis) speechSynthesis.cancel(); } });
+  // Marcel et Pépite clignent des yeux de temps en temps : une classe posée un instant, pas une animation qui tourne sans fin
+  setInterval(function () {
+    if (document.hidden || CALME.matches) return;
+    document.body.classList.add('cligne'); setTimeout(function () { document.body.classList.remove('cligne'); }, 150);
+  }, 4300);
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   majSon(); montrer('accueil');
 
   // pour les essais automatiques : l'exercice affiché et l'état de la partie
-  window.JeuMonnaie = { exercice: function () { return etat.ex; }, etat: function () { return { ecran: etat.ecran, age: etat.age, etape: etat.k, etoiles: etat.i, occupe: etat.occupe, repare: etat.repare, file: file ? file.slice() : null }; } };
+  window.JeuMonnaie = { exercice: function () { return etat.ex; }, etat: function () { return { ecran: etat.ecran, age: etat.age, etape: etat.k, etoiles: etat.i, occupe: etat.occupe, dette: etat.dette, file: file ? file.slice() : null }; } };
 })();
