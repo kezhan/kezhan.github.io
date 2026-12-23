@@ -128,8 +128,8 @@ main > * { pointer-events: auto; }
   background: var(--vert); color: #fff; font: 800 20px/32px "Baloo 2", sans-serif; text-align: center; box-shadow: 0 0 0 3px #fff; }
 .tuile.faux { animation: secoue .45s; }
 @keyframes secoue { 20% { transform: translateX(-8px) rotate(-4deg); } 60% { transform: translateX(8px) rotate(4deg); } }
-.tuile.indice .ico { animation: indice .7s ease-in-out infinite alternate; }
-@keyframes indice { to { box-shadow: 0 0 0 6px var(--or), 0 0 24px 8px var(--or); transform: scale(1.06); } }
+.tuile.indice .ico { box-shadow: 0 0 0 5px var(--or), 0 0 20px 6px var(--or); animation: indice .7s ease-in-out infinite alternate; }
+@keyframes indice { to { transform: scale(1.09); } }
 .fleche { order: 98; display: none; }
 
 /* accueil et fin */
