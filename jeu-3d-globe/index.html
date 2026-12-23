@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le globe des explorateurs</title>
+<meta name="description" content="Un jeu en 3D pour découvrir la Terre : fais tourner le globe, trouve les continents, les océans, les pays, les animaux, et comprends le jour, la nuit et les saisons.">
+<meta name="theme-color" content="#071233">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="charge">
+
+<canvas id="toile" aria-label="La Terre en 3D : fais-la tourner avec ton doigt"></canvas>
+<div id="soleil" aria-hidden="true"><i></i></div>
+
+<main>
+  <section id="charge" class="panneau">
+    <p class="sur">On gonfle le globe…</p>
+    <h1>Le globe des <span>explorateurs</span></h1>
+    <div class="barreCharge" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100"><i id="avance"></i></div>
+  </section>
+
+  <section id="sansgl" class="panneau" hidden>
+    <h1>Le globe des <span>explorateurs</span></h1>
+    <p class="histoire">Oh ! Ton appareil ne sait pas dessiner la Terre en 3D, alors le globe reste dans sa boîte pour cette fois.
+      Essaie avec une autre tablette ou un autre navigateur. En attendant, plein d’autres jeux t’attendent !</p>
+    <div class="choix"><a class="grand" href="../jeux/">← Retour aux jeux</a></div>
+  </section>
+
+  <section id="accueil" class="panneau" hidden>
+    <p class="sur">Un tour du monde du bout du doigt</p>
+    <h1>Le globe des <span>explorateurs</span></h1>
+    <p class="histoire">Fais tourner la Terre, suis le petit avion et remplis ton passeport de tampons !</p>
+    <div class="ages">
+      <button type="button" class="age" data-age="4">
+        <img alt="" id="imgAge4">
+        <b>4 ans</b><span class="quoi">Je découvre la Terre</span><span class="ou" id="ou4"></span>
+      </button>
+      <button type="button" class="age" data-age="7">
+        <img alt="" id="imgAge7">
+        <b>7 ans</b><span class="quoi">Je fais le tour du monde</span><span class="ou" id="ou7"></span>
+      </button>
+    </div>
+  </section>
+
+  <div id="hud" hidden>
+    <div id="mission">
+      <div id="mImage"><img alt="" id="mPhoto" hidden><span id="mPicto"></span></div>
+      <div class="txt" aria-live="polite">
+        <span id="mNum"></span>
+        <p id="mTexte"></p>
+        <div id="mPas" aria-hidden="true"></div>
+      </div>
+      <button type="button" id="redire" aria-label="Écouter la consigne">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+      </button>
+    </div>
+
+    <div id="outils">
+      <button type="button" id="bPasseport" aria-label="Ouvrir mon passeport">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="none"/><circle cx="12" cy="10" r="3.2" fill="none"/><path d="M9 16.5h6" fill="none"/></svg>
+        <span id="compte">0</span>
+      </button>
+      <button type="button" id="bAide" aria-label="Demander de l’aide">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none"/><circle cx="12" cy="12" r="4" fill="none"/><path d="M5.6 5.6l3.6 3.6M18.4 5.6l-3.6 3.6M5.6 18.4l3.6-3.6M18.4 18.4l-3.6-3.6" fill="none"/></svg>
+      </button>
+    </div>
+
+    <div id="zoom">
+      <button type="button" id="zPlus" aria-label="Voir de plus près"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none"/></svg></button>
+      <button type="button" id="zMoins" aria-label="Voir de plus loin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none"/></svg></button>
+    </div>
+
+    <div id="saisons" role="group" aria-label="Choisir le mois" hidden>
+      <button type="button" data-saison="juin" aria-pressed="false">Juin</button>
+      <button type="button" data-saison="decembre" aria-pressed="false">Décembre</button>
+    </div>
+
+    <div id="etiquettes" aria-hidden="true"></div>
+
+    <div id="bulle" role="status" hidden>
+      <p id="bTexte"></p>
+      <button type="button" class="grand" id="bSuite" hidden>Continuer</button>
+    </div>
+    <div id="touche" aria-hidden="true"></div>
+  </div>
+
+  <section id="quiz" class="fenetre" role="dialog" aria-modal="true" aria-labelledby="qQuestion" hidden>
+    <div class="carte quiz">
+      <p class="sur" id="qSur"></p>
+      <h2 id="qQuestion"></h2>
+      <div id="qChoix"></div>
+      <p id="qAide" class="conseil" role="status" hidden></p>
+      <button type="button" class="grand" id="qSuite" hidden>Continuer</button>
+    </div>
+  </section>
+
+  <section id="tampon" class="fenetre" role="dialog" aria-modal="true" aria-labelledby="tTitre" hidden>
+    <div class="carte reussite">
+      <div class="sceau" id="tSceau" aria-hidden="true"></div>
+      <div class="texte">
+        <p class="sur">Mission réussie !</p>
+        <h2 id="tTitre"></h2>
+        <p id="tTexte"></p>
+        <p id="tPaquet" hidden><a class="grand or" id="tLien" href="../cartes/">Ouvrir mon paquet de cartes</a></p>
+        <button type="button" class="grand" id="tSuite">Mission suivante</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="passeport" class="fenetre" role="dialog" aria-modal="true" aria-labelledby="pTitre" hidden>
+    <div class="carte livre">
+      <div class="tete">
+        <h2 id="pTitre">Mon passeport d’explorateur</h2>
+        <span id="pCompte"></span>
+        <button type="button" id="pFermer" aria-label="Fermer le passeport">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none"/></svg>
+        </button>
+      </div>
+      <ul id="pPages"></ul>
+      <p id="pLecture" role="status"></p>
+    </div>
+  </section>
+
+  <section id="final" class="panneau" hidden>
+    <p class="sur">Passeport complet !</p>
+    <h2>Bravo, grand <span>explorateur</span> !</h2>
+    <p class="histoire" id="fTexte"></p>
+    <p id="fPaquet" hidden><a class="grand or" id="fLien" href="../cartes/">Ouvrir mes paquets de cartes</a></p>
+    <div class="choix">
+      <button type="button" id="explorer">Explorer le globe</button>
+      <button type="button" id="rejouer">Rejouer</button>
+      <button type="button" id="changer">Changer d’âge</button>
+      <a href="../jeux/">Retour aux jeux</a>
+    </div>
+  </section>
+</main>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir au choix de l’âge" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<script src="../cartes/paquet.js"></script>
+<script nomodule>document.getElementById('charge').hidden = true; document.getElementById('sansgl').hidden = false; document.body.setAttribute('data-ecran', 'sansgl');</script>
+<script type="module" src="jeu.js"></script>
+</body>
+</html>
