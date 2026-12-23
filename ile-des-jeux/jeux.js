@@ -79,6 +79,8 @@ window.ILE_DES_JEUX = {
      texte: "Écrire pour de vrai sur des lignes de cahier : traits et capitales, puis lettres attachées, mots, phrases et dictée."},
     {dossier: 'jeu-route', titre: "Le chemin de l'école", quartier: 'monde', lieu: 'route',
      texte: "Traverser, lire les panneaux, rouler à vélo : la sécurité routière sans jamais d'accident."},
+    {dossier: 'jeu-pixel', titre: "L'atelier des mosaïques", quartier: 'nombres', lieu: 'pixel',
+     texte: "Case par case : copier un modèle, lire un dessin codé, faire une symétrie, agrandir."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
