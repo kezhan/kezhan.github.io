@@ -210,9 +210,12 @@ body[data-mode="monde"] #pret, body[data-mode="monde"] #suite { width: auto; fle
    un calque de plusieurs fois l'écran pendant son animation) ; il laisse passer les touchers vers la barre */
 #voile { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 4; background: rgba(43, 37, 64, .45); pointer-events: none; animation: voile .35s ease-out both; }
 @keyframes voile { from { opacity: 0; } }
-#confettis { position: fixed; left: 0; top: 0; right: 0; height: 0; z-index: 6; pointer-events: none; }
-#confettis i { position: absolute; top: -24px; width: 12px; height: 18px; border-radius: 3px; animation: confetti 1.9s cubic-bezier(.3, .2, .6, 1) var(--t) both; }
-@keyframes confetti { from { transform: translate3d(0, 0, 0) rotate(0); opacity: 1; } 85% { opacity: 1; } to { transform: translate3d(var(--x), 105vh, 0) rotate(var(--r)); opacity: 0; } }
+#confettis { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+#confettis:empty { display: none; }
+#confettis b { position: absolute; left: 0; right: 0; top: 0; height: 100%; will-change: transform; animation: pluie 2.2s cubic-bezier(.4, .15, .75, 1) both; }
+#confettis b:nth-child(2) { animation-duration: 2.7s; animation-delay: .12s; } #confettis b:nth-child(3) { animation-duration: 1.9s; animation-delay: .3s; }
+#confettis i { position: absolute; width: 12px; height: 18px; border-radius: 3px; }
+@keyframes pluie { from { transform: translate3d(0, -100%, 0); } to { transform: translate3d(0, 100%, 0); } }
 #bravoRetiens { margin: 10px 0 0; padding: 8px 14px 9px; border-radius: 16px; background: #e6f4fa; border: 3px solid var(--eau); font-size: 1.05rem; line-height: 1.25; }
 #bravoRetiens b { display: block; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: #1f6f95; }
 #bravoTampon .rond { width: 128px; margin: 0 auto 10px; background: #ffe9a8; transform: rotate(-8deg); animation: tamponne .6s cubic-bezier(.2, 1.5, .4, 1) .2s both; }

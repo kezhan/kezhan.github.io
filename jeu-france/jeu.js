@@ -580,13 +580,19 @@
     if (etat.age === '4') dire((tout && derniere ? 'Bravo ! Tu as fini le tour de France !' : 'Bravo ! Tu as gagné un tampon !') + (m.retiens ? ' ' + m.retiens : ''));
     (derniere ? $('bravoCarnet') : $('bravoSuite')).focus({ preventScroll: true });
   }
-  // une pluie de confettis, une seule fois : des petits papiers qui ne bougent que par transform (aucune mise en page), puis s'en vont
+  // Une pluie de confettis, une seule fois. Les papiers sont posés sur trois feuilles transparentes qui tombent à des vitesses
+  // différentes : trois animations de transform en tout (et non une par papier), aucune mise en page, puis tout est retiré.
   function confettis() {
-    var c = $('confettis'), h = '', COUL = ['#ff6b5a', '#ffc93c', '#3fbf9f', '#2e9dbd', '#a06fd6'];
-    if (calme.matches) { c.innerHTML = ''; return; }
-    for (var i = 0; i < 22; i++) h += '<i style="left:' + (2 + Math.random() * 96).toFixed(1) + '%;background:' + COUL[i % COUL.length] + ';--t:' + (Math.random() * 0.5).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg;--x:' + Math.round(Math.random() * 120 - 60) + 'px' + (i % 3 ? '' : ';border-radius:50%') + '"></i>';
+    var c = $('confettis'), COUL = ['#ff6b5a', '#ffc93c', '#3fbf9f', '#2e9dbd', '#a06fd6'], h = '', n = 0;
+    c.innerHTML = '';
+    if (calme.matches) return;
+    for (var f = 0; f < 3; f++) {
+      h += '<b>';
+      for (var i = 0; i < 7; i++, n++) h += '<i style="left:' + (2 + Math.random() * 95).toFixed(1) + '%;top:' + (4 + Math.random() * 88).toFixed(1) + '%;background:' + COUL[n % COUL.length] + ';transform:rotate(' + Math.round(Math.random() * 360) + 'deg)' + (n % 3 ? '' : ';border-radius:50%') + '"></i>';
+      h += '</b>';
+    }
     c.innerHTML = h;
-    plusTard(function () { c.innerHTML = ''; }, 2600);
+    plusTard(function () { c.innerHTML = ''; }, 2900);
   }
   $('bravoCarnet').addEventListener('click', function () { son.clic(); carnet(); });
   $('bravoSuite').addEventListener('click', function () { son.clic(); var l = missions(), i = l.indexOf(etat.m); if (i + 1 < l.length) ouvrir(l[i + 1]); else carnet(); });
