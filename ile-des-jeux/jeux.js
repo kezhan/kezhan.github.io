@@ -53,6 +53,8 @@ window.ILE_DES_JEUX = {
      texte: "Programmer un petit robot avec des blocs : flèches, boucles, conditions et chasse au bogue."},
     {dossier: 'jeu-anglais', titre: "Hello ! Le voyage en ballon", quartier: 'lettres', lieu: 'anglais',
      texte: "Premiers mots d'anglais en montgolfière : écouter, toucher, puis lire, écrire et faire de petites phrases."},
+    {dossier: 'jeu-engrenages', titre: "L'atelier des engrenages", quartier: 'nombres', lieu: 'engrenages',
+     texte: "Réparer de drôles de machines : roues dentées, sens et vitesse, puis leviers, poulies et plan incliné."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',

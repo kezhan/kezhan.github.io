@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’atelier des engrenages</title>
+<meta name="description" content="Un jeu pour découvrir les mécanismes à 4 et 7 ans : engrenages, balançoire, levier, poulies et plan incliné. Répare les drôles de machines de l’atelier !">
+<meta name="theme-color" content="#12323b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<svg id="decor" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir à l’accueil du jeu" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<div id="etapes" role="group" aria-label="Les défis"></div>
+
+<main>
+  <section id="accueil">
+    <div class="enseigne">
+      <p class="sur">Clic, clac, tic, tac…</p>
+      <h1>L’atelier <span>des engrenages</span></h1>
+      <p class="histoire">Les drôles de machines de l’inventeur sont en panne. Répare-les avec Boulon le robot !</p>
+    </div>
+    <div class="ages">
+      <button type="button" class="age" data-age="4">
+        <svg viewBox="0 0 240 110" aria-hidden="true" data-dessin="petit"></svg>
+        <b>4 ans</b><span class="quoi">Pose la roue qui manque</span>
+      </button>
+      <button type="button" class="age" data-age="7">
+        <svg viewBox="0 0 240 110" aria-hidden="true" data-dessin="grand"></svg>
+        <b>7 ans</b><span class="quoi">Sens, vitesse, levier, poulies et plan incliné</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="jeu" hidden>
+    <header id="fiche">
+      <span id="num"></span>
+      <div class="txt" aria-live="polite">
+        <p id="titre"></p>
+        <p id="consigne"></p>
+      </div>
+      <div class="outils">
+        <button type="button" id="redire" aria-label="Écouter la consigne">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+        </button>
+        <button type="button" id="coup-de-pouce" aria-label="Montrer une aide">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none"/></svg>
+        </button>
+        <button type="button" id="refaire" aria-label="Recommencer ce défi">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.3-5.2M4 4v4.5h4.5" fill="none"/></svg>
+        </button>
+      </div>
+    </header>
+    <div id="zone"><svg id="scene" role="application" aria-label="Le plan de travail : glisse les pièces du tiroir sur la machine"></svg></div>
+    <div id="choix" role="group" aria-label="Choisis ta réponse" hidden></div>
+    <div id="bandeau" role="status" hidden>
+      <svg viewBox="-30 -30 60 60" aria-hidden="true" id="medaille"></svg>
+      <p id="lecon"></p>
+      <button type="button" id="suivant">Défi suivant <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+
+  <section id="final" class="voile" hidden>
+    <div class="carte">
+      <p class="sur">Toutes les machines sont réparées !</p>
+      <h2>L’atelier tourne rond</h2>
+      <p class="histoire" id="mot-fin"></p>
+      <a id="paquet" hidden>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="12" width="32" height="28" rx="5" fill="#ff7a59"/><rect x="8" y="12" width="32" height="9" rx="4" fill="#ffc93c"/><path d="M24 12v28" stroke="#fff4dc" stroke-width="4"/><path d="M24 12c-8-9-14 0-6 0zM24 12c8-9 14 0 6 0z" fill="#fff4dc"/></svg>
+        <span>Tu as gagné un paquet de <b>Cartes des sciences</b> ! Ouvre-le</span>
+      </a>
+      <div class="choix-fin">
+        <button type="button" id="rejouer">Rejouer</button>
+        <button type="button" id="changer">Changer d’âge</button>
+        <a href="../jeux/">Retour aux jeux</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<canvas id="confettis" aria-hidden="true"></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="sim.js"></script>
+<script src="defis.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
