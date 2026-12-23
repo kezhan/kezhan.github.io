@@ -603,7 +603,9 @@ function secteur(depart, min) {
   el.secteur.setAttribute('d', 'M0 0 L' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A150 150 0 ' + (min > 30 ? 1 : 0) + ' 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + 'Z');
   el.secteur.classList.add('vu');
 }
-function aider(html) { var a = $('#aide'); a.innerHTML = html; a.hidden = false; dire(html); }
+/* une espace insécable avant « ! », « ? », « : » : la ponctuation ne part jamais seule à la ligne suivante */
+var typo = function (t) { return t.replace(/ ([!?:;])/g, '\u00a0$1'); };
+function aider(html) { var a = $('#aide'); a.innerHTML = typo(html); a.hidden = false; dire(html); }
 
 /* ───────────────────────── déroulement ───────────────────────── */
 
@@ -650,7 +652,7 @@ function mission() {
   carte.className = m.type;
   carte.style.animation = 'none'; void carte.offsetWidth; carte.style.animation = '';
   $('#num').textContent = 'Mission ' + (idx + 1) + ' / ' + missions.length;
-  $('#titre').innerHTML = m.titre; $('#consigne').innerHTML = m.consigne;
+  $('#titre').innerHTML = typo(m.titre); $('#consigne').innerHTML = typo(m.consigne);
   var im = $('#images');
   if (m.type === 'ordre') {
     var ordreMel = m.cartes.slice();
@@ -729,7 +731,7 @@ function reussir() {
   if (b) { b.classList.add('on', 'pop'); plusTard(sons.pop, 350); }
   var bravo = BRAVOS[(idx + age) % BRAVOS.length];
   $('#carte').classList.add('bravo');
-  $('#titre').textContent = bravo; $('#consigne').textContent = m.bravo;
+  $('#titre').textContent = typo(bravo); $('#consigne').textContent = typo(m.bravo);
   dire(bravo + ' ' + m.bravo);
   plusTard(function () { idx++; if (idx < missions.length) mission(); else finale(); }, 3600);
 }
