@@ -248,6 +248,8 @@ h1 span { color: var(--or); }
   .age i { font-size: 14px; } .age span { font-size: 20px; }
   .chemin { gap: 6px; }
   #lien-jeux span { display: none; } #lien-jeux { padding: 0 12px; }
+  #barre-centre { gap: 8px; font-size: 19px; white-space: nowrap; }   /* « Défi 10 » et ses dix points sur une seule ligne */
+  .points { gap: 4px; } .points i { width: 10px; height: 10px; }
 }
 /* Téléphone couché */
 @media (max-height: 460px) {
