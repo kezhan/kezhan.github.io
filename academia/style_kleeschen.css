@@ -41,25 +41,49 @@
 @media (max-width:440px){ #btnKleeschen{font-size:22px; padding:6px 16px} }
 @media (prefers-reduced-motion:reduce){ .chausson[data-etat="jour"]{animation:none} }
 
-/* Noël (js/noel.js) : un soir d'hiver où la neige tombe doucement ; au milieu le sapin en grand, les places de ses
-   cinq boules (celle du jour bat, les vides en pointillés) et son étoile à toucher ; en bas la bulle du Sage et le gros
-   bouton ; le cadeau s'ouvre au pied du sapin. Tout tient sans défiler ; sur un écran bas, le sapin à gauche. */
-#noel{overflow:hidden; background:
-  radial-gradient(circle at 9% 12%, #FFF 0 2px, transparent 3px), radial-gradient(circle at 27% 6%, #FFF 0 1.5px, transparent 2.5px),
-  radial-gradient(circle at 71% 10%, #FFF 0 2px, transparent 3px), radial-gradient(circle at 88% 20%, #FFF 0 1.5px, transparent 2.5px),
-  linear-gradient(180deg, #16215A 0, #2E3F94 56%, #F2F6FF 56%, #DCE5F8 100%)}
-/* the snow: a layer one period taller than the screen, moved by transform (the tablet does not repaint it each frame) */
-#noel::before{content:""; position:absolute; left:0; right:0; top:-180px; bottom:0; pointer-events:none; opacity:.75; will-change:transform;
-  background-image:radial-gradient(circle, #FFF 0 2px, transparent 2.6px), radial-gradient(circle, #FFF 0 1.4px, transparent 2px);
-  background-size:150px 180px, 230px 180px; background-position:0 0, 60px 90px; animation:neige-noel 18s linear infinite}
-@keyframes neige-noel{to{transform:translateY(180px)}}
+/* Noël (js/noel.js) : un soir d'hiver. Derrière, le décor posé par js/noel.js (preparerDecorNoel) : le ciel du soir,
+   la lune, des étoiles qui clignent, deux montagnes, une colline et sa maison éclairée, des sapins enneigés, le sol
+   de neige ; la neige tombe sur deux toiles, le plan lointain derrière le sapin, les autres devant lui. Au milieu le
+   sapin en grand dans sa lueur, ses ampoules qui scintillent doucement, les places de ses cinq boules (celle du jour
+   bat, les vides en pointillés) et son étoile à toucher ; en bas la bulle du Sage et le gros bouton ; le cadeau
+   s'ouvre au pied du sapin. Tout tient sans défiler ; sur un écran bas, le sapin à gauche.
+   --hz : la ligne du sol ; --u : l'unité du décor, qui suit la taille de l'écran. */
+#noel{overflow:hidden; --hz:57%; --u:min(1vh, 1.7vw);
+  background:linear-gradient(180deg, #0E1446 0, #1F2874 26%, #3C3F9C 42%, #7663BC 52%, #B48FCB 57%, #DCE5F8 57%)}
+.noel-decor{position:absolute; inset:0; overflow:hidden; pointer-events:none}
+.noel-decor img{position:absolute; display:block}
+.noel-lune{left:10%; top:13%; width:calc(13 * var(--u)); filter:drop-shadow(0 0 calc(3 * var(--u)) rgba(255,238,190,.5))}
+.noel-astre{width:calc(3 * var(--u) * var(--t)); transform:translate(-50%, -50%); animation:astre-noel 4s ease-in-out infinite}
+@keyframes astre-noel{50%{opacity:.3; transform:translate(-50%, -50%) scale(.7)}}
+.noel-mont{bottom:calc(100% - var(--hz)); width:calc(var(--l) * var(--u)); opacity:.5}
+.noel-colline{position:absolute; left:-12%; width:70%; top:calc(var(--hz) - 9 * var(--u)); height:calc(30 * var(--u)); border-radius:50%; background:linear-gradient(180deg, #C3CFF0, #AFBEE8)}
+.noel-colline::after{content:""; position:absolute; left:95%; width:110%; top:22%; height:100%; border-radius:50%; background:linear-gradient(180deg, #B4C2EA, #A6B5E2)}
+.noel-chalet{left:19%; bottom:calc(100% - var(--hz) + 6.5 * var(--u)); width:calc(12 * var(--u)); filter:drop-shadow(0 0 calc(2 * var(--u)) rgba(255,214,130,.6))}
+.noel-arbre{bottom:calc(100% - var(--hz) - var(--y) * var(--u)); height:calc(var(--h) * var(--u)); transform:translateX(-50%)}
+.noel-sol{position:absolute; left:-10%; right:-10%; top:calc(var(--hz) - 3 * var(--u)); bottom:0; border-radius:50% 50% 0 0 / calc(8 * var(--u)) calc(8 * var(--u)) 0 0;
+  background:linear-gradient(180deg, #F7FAFF 0, #E6EDFB 40%, #CEDAF4 100%)}
+.noel-neige{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+.noel-neige.avant{z-index:1}
+#noel .chantier-bas{position:relative; z-index:3}
 .noel-corps{position:absolute; inset:64px 0 0 0; display:flex; flex-direction:column; align-items:center; justify-content:space-evenly; gap:8px;
   padding:0 max(14px, env(safe-area-inset-right)) 12px max(14px, env(safe-area-inset-left))}
 .noel-scene{position:relative; display:flex; justify-content:center; min-height:0}
-.noel-sapin{position:relative; height:clamp(190px, calc(100dvh - 310px), 460px); aspect-ratio:288/424}
+.noel-sapin{position:relative; isolation:isolate; height:clamp(190px, calc(100dvh - 310px), 460px); aspect-ratio:288/424}
+/* the tree's warm halo in the evening air, and the light it throws on the snow at its foot */
+.noel-sapin::before{content:""; position:absolute; left:-48%; right:-48%; top:-4%; bottom:-4%; z-index:-1; border-radius:50%; pointer-events:none;
+  background:radial-gradient(closest-side, rgba(255,208,120,.5), rgba(255,190,110,.2) 55%, rgba(255,190,110,0)); animation:halo-noel 4.6s ease-in-out infinite}
+.noel-sapin::after{content:""; position:absolute; left:-34%; right:-34%; bottom:-6%; height:17%; z-index:-1; border-radius:50%; pointer-events:none;
+  background:radial-gradient(closest-side, rgba(255,216,140,.6), rgba(255,216,140,0))}
+@keyframes halo-noel{50%{opacity:.68}}
+.noel-lumieres{position:absolute; inset:0; pointer-events:none}
+.noel-lumieres i{position:absolute; width:10%; aspect-ratio:1; transform:translate(-50%, -50%); border-radius:50%;
+  background:radial-gradient(closest-side, rgba(255,255,255,.95) 0 10%, var(--c) 34%, transparent); animation:lueur-noel 3s ease-in-out infinite}
+@keyframes lueur-noel{50%{opacity:.3}}
 #noelSapinImage{display:block; width:100%; height:100%; filter:drop-shadow(0 6px 0 rgba(29,22,64,.18)); cursor:pointer}
 .noel-etoile{position:absolute; left:50%; top:8.5%; width:22%; aspect-ratio:1; transform:translate(-50%, -50%); padding:0; border:0;
   border-radius:50%; background:none; cursor:pointer}
+.noel-etoile::before{content:""; position:absolute; inset:-60%; border-radius:50%; pointer-events:none;
+  background:radial-gradient(closest-side, rgba(255,240,170,.75), rgba(255,226,122,.25) 50%, rgba(255,226,122,0)); animation:halo-noel 2.8s ease-in-out infinite}
 .boule-noel{position:absolute; width:16.7%; aspect-ratio:48/56; transform:translate(-50%, -57%); padding:0; border:0; background:none; cursor:pointer}
 .boule-noel::after{content:""; position:absolute; inset:-14%}
 .boule-noel img{display:block; width:100%; height:100%}
@@ -86,4 +110,5 @@
 }
 @media (max-width:440px){ #btnNoel{font-size:22px; padding:6px 16px} }
 @media (min-width:600px) and (min-height:900px){ .noel-sapin{height:clamp(190px, calc(100dvh - 340px), 620px)} }
-@media (prefers-reduced-motion:reduce){ #noel::before, .boule-noel[data-etat="jour"]::before{animation:none} }
+@media (prefers-reduced-motion:reduce){ .noel-astre, .noel-sapin::before, .noel-lumieres i, .noel-etoile::before, .boule-noel[data-etat="jour"]::before{animation:none} }
+@media (max-aspect-ratio:3/4){ .noel-chalet{display:none} }
