@@ -811,13 +811,14 @@ function accueil() {
 }
 function feu(c) {
   const x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
-  const coul = ['#f6c85f', '#ff6b5e', '#7fe0a8', '#ffffff', '#8fc4ff', '#ff8fd0']; let ps = [], actif = true, t0 = 0;
+  const coul = ['#f6c85f', '#ff6b5e', '#7fe0a8', '#ffffff', '#8fc4ff', '#ff8fd0']; let ps = [], actif = true, t0 = 0, tp = 0;
   const boum = () => { const bx = c.width * (.1 + Math.random() * .8), by = c.height * (.1 + Math.random() * .4), k = pioche(coul), f = c.height / 700;
     for (let i = 0; i < 44; i++) { const a = i / 44 * 6.283, v = (1.4 + Math.random() * 3.2) * f; ps.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, k, vie: 1 }); } };
   const dessin = () => { x.clearRect(0, 0, c.width, c.height); for (const q of ps) { x.globalAlpha = Math.max(0, q.vie); x.fillStyle = q.k; x.beginPath(); x.arc(q.x, q.y, 1.6 + c.height / 400, 0, 6.283); x.fill(); } };
   if (calme) { for (let b = 0; b < 4; b++) boum(); ps.forEach(q => { const d = 12 + Math.random() * 22; q.x += q.vx * d; q.y += q.vy * d; }); dessin(); return () => x.clearRect(0, 0, c.width, c.height); }
   const tic = t => { if (!actif) return; if (t - t0 > 620) { boum(); t0 = t; }
-    ps = ps.filter(q => q.vie > 0); for (const q of ps) { q.x += q.vx; q.y += q.vy; q.vy += .035; q.vx *= .985; q.vy *= .985; q.vie -= .011; }
+    const k = tp ? Math.min(4, (t - tp) / 16.7) : 1, fr = .985 ** k; tp = t;   // même feu à 30, 60 ou 120 images par seconde (sinon, sur un appareil lent, les étincelles s'accumulent)
+    ps = ps.filter(q => q.vie > 0); for (const q of ps) { q.x += q.vx * k; q.y += q.vy * k; q.vy += .035 * k; q.vx *= fr; q.vy *= fr; q.vie -= .011 * k; }
     dessin(); requestAnimationFrame(tic); };
   requestAnimationFrame(tic);
   return () => { actif = false; x.clearRect(0, 0, c.width, c.height); };
