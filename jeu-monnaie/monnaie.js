@@ -18,8 +18,8 @@
   /* ───────────── pièces, billets, mots ───────────── */
   var PIECES = [1, 2, 5, 10, 20, 50, 100, 200], BILLETS = [500, 1000, 2000, 5000];
   function metal(v) { return v <= 5 ? 'cuivre' : v <= 50 ? 'or' : v <= 200 ? 'bicolore' : 'billet'; }
-  // sur une étiquette : 85 c, 3 €, 3,40 €
-  function fmt(c) { if (c < 100) return c + ' c'; var e = Math.floor(c / 100), r = c % 100; return r ? e + ',' + (r < 10 ? '0' : '') + r + ' €' : e + ' €'; }
+  // partout : 85 centimes, 3 €, 3,40 €
+  function fmt(c) { if (c < 100) return c + (c > 1 ? ' centimes' : ' centime'); var e = Math.floor(c / 100), r = c % 100; return r ? e + ',' + (r < 10 ? '0' : '') + r + ' €' : e + ' €'; }
   // dans une phrase : 85 centimes, 3 €, 3,40 €
   function ecrit(c) { return c < 100 ? c + (c > 1 ? ' centimes' : ' centime') : fmt(c); }
   // à voix haute : 3 euros 40
@@ -355,10 +355,10 @@
         dit = l.join(' ').replace(/<[^>]+>/g, ''); break;
       case 'touche':
         a = ex.valeurs[rep];
-        l = ['Tu as touché ' + nomLe(a) + ' (' + fmt(a) + ').', 'On cherche <b>' + nomLe(ex.v) + '</b>.', jumeau(ex.v) === a ? 'Le nombre est le même : lis bien le mot, « ' + (ex.v < 100 ? 'cent' : 'euro') + ' ».' : 'Regarde le nombre et le mot écrits dessus.']; break;
+        l = ['Tu as touché ' + nomLe(a) + ' (' + fmt(a) + ').', 'On cherche <b>' + nomLe(ex.v) + '</b>.', jumeau(ex.v) === a ? 'Le nombre est le même : lis bien le mot, « ' + (ex.v < 100 ? 'centime' : 'euro') + ' ».' : 'Regarde le nombre et le mot écrits dessus.']; break;
       case 'vaut':
         d = ex.valeurs.slice().sort(function (x, y) { return x - y; });
-        l = ['1 € = 100 centimes. En centimes :', d.map(function (x) { return x >= 100 ? fmt(x) + ' = ' + x + ' c' : x + ' c'; }).join(' &lt; '), '<b>' + cap(nomLe(ex.valeurs[ex.solution])) + '</b> vaut le ' + ex.sens + '.']; break;
+        l = ['1 € = 100 centimes. Donc ' + d.filter(function (x) { return x >= 100; }).map(function (x) { return fmt(x) + ' = ' + x + ' centimes'; }).join(', ') + '.', 'En centimes : ' + d.join(' &lt; '), '<b>' + cap(nomLe(ex.valeurs[ex.solution])) + '</b> vaut le ' + ex.sens + '.']; break;
       case 'total':
         d = ex.pieces.slice().sort(function (x, y) { return y - x; }).map(function (x) { return ex.unite === 'c' ? x : x / 100; });
         l = ['Commence par les plus grosses :'].concat(suite(d, ex.unite === 'c' ? 'centimes' : '€')); break;
@@ -379,7 +379,7 @@
         break;
       case 'compare':
         d = ex.prix.slice().sort(function (x, y) { return x - y; });
-        l = ['Mets tous les prix en centimes (1 € = 100 c) :', d.map(function (x) { return x >= 100 ? fmt(x) + ' = ' + x + ' c' : x + ' c'; }).join(' &lt; '), '<b>' + cap(OBJETS[ex.objets[ex.solution]].le) + '</b> est le ' + ex.sens + ' cher.']; break;
+        l = ['1 € = 100 centimes. Donc ' + d.filter(function (x) { return x >= 100; }).map(function (x) { return fmt(x) + ' = ' + x + ' centimes'; }).join(', ') + '.', 'En centimes : ' + d.join(' &lt; '), '<b>' + cap(OBJETS[ex.objets[ex.solution]].le) + '</b> est le ' + ex.sens + ' cher.']; break;
       case 'addition':
         a = ex.a; b = ex.b; d = a - a % 10 + b - b % 10; u = a % 10 + b % 10;
         l = ['Les dizaines : ' + (a - a % 10) + ' + ' + (b - b % 10) + ' = ' + d, 'Les unités : ' + a % 10 + ' + ' + b % 10 + ' = ' + u, d + ' + ' + u + ' = <b>' + (a + b) + '</b>']; break;

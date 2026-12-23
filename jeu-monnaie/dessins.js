@@ -9,7 +9,7 @@
   var METAL = { cuivre: ['#f29a52', '#d9692b', '#ffc08a'], or: ['#ffd447', '#e3a116', '#fff0a8'], argent: ['#e6ebf2', '#aeb8c6', '#ffffff'] };
   var DIAM = { 1: 16, 2: 19, 5: 21, 10: 20, 20: 22, 50: 24, 100: 23, 200: 26 };
   function piece(v) {
-    var n = v >= 100 ? v / 100 : v, mot = v >= 100 ? 'euro' : 'cent', bord, face;
+    var n = v >= 100 ? v / 100 : v, mot = v >= 100 ? 'euro' : 'centime', bord, face;
     if (v === 100) { bord = METAL.or; face = METAL.argent; } else if (v === 200) { bord = METAL.argent; face = METAL.or; } else bord = face = METAL[v <= 5 ? 'cuivre' : 'or'];
     var deux = v >= 100, taille = String(n).length > 1 ? 36 : 44;
     return svg('0 0 100 100',
@@ -18,8 +18,8 @@
       (deux ? '<circle cx="50" cy="50" r="40.5" fill="none" stroke="' + bord[1] + '" stroke-width="3" stroke-dasharray="1 6.1" stroke-linecap="round"/>' : '') +
       '<path d="M24 34a30 30 0 0 1 22-13" fill="none" stroke="' + face[2] + '" stroke-width="5" stroke-linecap="round" opacity=".9"/>' +
       '<path d="M50 ' + (deux ? 21 : 16) + 'q6 4 0 9q-6-5 0-9z" fill="' + E + '" opacity=".55"/>' +
-      '<text x="50" y="' + (taille > 40 ? 65 : 63) + '" text-anchor="middle" font-family="\'Baloo 2\',system-ui,sans-serif" font-weight="800" font-size="' + taille + '" fill="' + E + '">' + n + '</text>' +
-      '<text x="50" y="' + (deux ? 78 : 81) + '" text-anchor="middle" font-family="\'Baloo 2\',system-ui,sans-serif" font-weight="800" font-size="' + (deux ? 12 : 13) + '" letter-spacing="1" fill="' + E + '">' + mot + (n > 1 ? 's' : '') + '</text>', 'sou-d');
+      '<text x="50" y="' + (deux ? (taille > 40 ? 65 : 63) : (taille > 40 ? 61 : 59)) + '" text-anchor="middle" font-family="\'Baloo 2\',system-ui,sans-serif" font-weight="800" font-size="' + taille + '" fill="' + E + '">' + n + '</text>' +
+      '<text x="50" y="' + (deux ? 78 : 76) + '" text-anchor="middle" font-family="\'Baloo 2\',system-ui,sans-serif" font-weight="800" font-size="' + (deux ? 12 : 11.5) + '" letter-spacing="' + (deux ? 1 : 0.2) + '" fill="' + E + '">' + mot + (n > 1 ? 's' : '') + '</text>', 'sou-d');
   }
   /* ───────────── billets ───────────── */
   var PAPIER = { 500: ['#c9dcc0', '#8fb08a'], 1000: ['#ffc0bd', '#e57f7c'], 2000: ['#b5d6f7', '#6ea6de'], 5000: ['#ffd29a', '#eb9a3c'] };
@@ -51,7 +51,7 @@
     tomate: '<ellipse cx="50" cy="58" rx="36" ry="32" fill="#f0553f"' + T + '/><path d="M50 30l-14-8l10 12l-16 2l16 4l-4 12l8-10l8 10l-4-12l16-4l-16-2l10-12z" fill="#4caf58"' + T + '/><path d="M24 54q2-10 9-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>',
     carotte: '<path d="M62 30c12 6 12 20 4 28L26 92q-8 2-10-6L44 34q8-10 18-4z" fill="#f58a2e"' + T + '/><path d="M60 30q-2-14-12-20M64 30q4-12 16-16M68 34q12-6 22 0" fill="none" stroke="#4caf58" stroke-width="6" stroke-linecap="round"/><path d="M44 52l8 6M34 68l8 6" fill="none"' + T + '/>',
     oeuf: '<path d="M50 10c-18 0-32 28-32 48c0 20 14 32 32 32s32-12 32-32c0-20-14-48-32-48z" fill="#fff3dc"' + T + '/><path d="M32 46q3-14 12-20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="62" cy="62" r="3" fill="#e0c9a0"/><circle cx="54" cy="74" r="2.500" fill="#e0c9a0"/>',
-    cerise: '<path d="M32 60Q40 26 70 12Q62 34 68 56" fill="none" stroke="#4c8f3a" stroke-width="5" stroke-linecap="round"/><path d="M70 12q16-6 22 6q-14 8-22-6z" fill="#58b85c"' + T + '/><circle cx="30" cy="70" r="20" fill="#d9263c"' + T + '/><circle cx="68" cy="68" r="20" fill="#e6344a"' + T + '/><path d="M20 64q2-6 7-8M58 62q2-6 7-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>',
+    cerise: '<path d="M46 46Q50 24 70 10" fill="none" stroke="#4c8f3a" stroke-width="5" stroke-linecap="round"/><path d="M70 10q18-4 22 10q-16 6-22-10z" fill="#58b85c"' + T + '/><circle cx="46" cy="64" r="28" fill="#e6344a"' + T + '/><path d="M30 58q2-9 10-13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>',
     fraise: '<path d="M50 94C28 82 14 62 16 44c1-12 16-18 34-18s33 6 34 18c2 18-12 38-34 50z" fill="#ef3f52"' + T + '/><path d="M50 30l-18-10l8 14l-14 6h48l-14-6l8-14z" fill="#4caf58"' + T + '/><g fill="#ffe9a8"><circle cx="36" cy="52" r="2.800"/><circle cx="52" cy="50" r="2.800"/><circle cx="66" cy="54" r="2.800"/><circle cx="42" cy="66" r="2.800"/><circle cx="58" cy="66" r="2.800"/><circle cx="50" cy="80" r="2.800"/></g>',
     biscuit: '<circle cx="50" cy="52" r="38" fill="#e0a45a"' + T + '/><g fill="#6b3d1e"><circle cx="36" cy="40" r="5"/><circle cx="60" cy="36" r="4.500"/><circle cx="66" cy="58" r="5.500"/><circle cx="42" cy="64" r="5"/><circle cx="54" cy="76" r="4"/><circle cx="28" cy="58" r="3.500"/></g>',
     pain: '<path d="M14 78C6 62 20 30 46 18c22-10 40-4 42 8c2 16-18 46-44 58c-14 6-26 2-30-6z" fill="#e3a651"' + T + '/><path d="M34 46l12 10M48 36l12 10M62 26l12 10M24 60l10 8" fill="none" stroke="#b8742c" stroke-width="5" stroke-linecap="round"/>',
