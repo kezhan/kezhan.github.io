@@ -85,6 +85,9 @@ export function creerMonde(toile, opt = {}) {
     nymphe: new T.MeshStandardMaterial({color: 0xf6ecd4, roughness: 0.6}),
     nympheOeil: new T.MeshStandardMaterial({color: 0xb98a7a, roughness: 0.3})
   };
+  /* les pétales laissent passer la lumière : sans cela, ceux qui tournent le dos au soleil paraissent noirs */
+  mats.petale = new T.MeshStandardMaterial({vertexColors: true, side: T.DoubleSide, roughness: 0.8});
+  mats.petale.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb * 0.24;'); };
   const gab = {};
   function habiller(o, ombre = true) {
     o.traverse(m => {
@@ -167,7 +170,7 @@ export function creerMonde(toile, opt = {}) {
   let herbe = null, herbeTotal = 0;
   const uVent = {value: 0};
   const abeille = {pos: new T.Vector3(0, 2.6, 3), vit: new T.Vector3(), cap: Math.PI / 2, roulis: 0, tangage: 0, but: null, mode: 'vol', action: 0, actionDuree: 0, apres: null,
-    groupe: new T.Group(), pivot: new T.Group(), ailes: [], pelotes: [], langue: null, pollen: 0, touches: {x: 0, y: 0}, vitesseMax: 10, ombre: null, fleur: null};
+    groupe: new T.Group(), pivot: new T.Group(), ailes: [], pelotes: [], langue: null, suite: null, pollen: 0, touches: {x: 0, y: 0}, vitesseMax: 10, ombre: null, fleur: null};
   const cam = {foyer: new T.Vector3(0, 0, 3), zoom: 0, zoomVoulu: 0, secousse: 0};
 
   function construirePre() {
@@ -189,7 +192,7 @@ export function creerMonde(toile, opt = {}) {
       pre.add(g); nuages.push(g);
     }
     /* le sol : collines douces, chemin de terre devant la ruche, jardin à semer */
-    const N = 150, geo = new T.PlaneGeometry(420, 420, N, N); geo.rotateX(-Math.PI / 2);
+    const N = 120, geo = new T.PlaneGeometry(420, 420, N, N); geo.rotateX(-Math.PI / 2);
     const p = geo.attributes.position, col = new Float32Array(p.count * 3);
     const vert1 = new T.Color(0x6fc546), vert2 = new T.Color(0x4aa73a), vert3 = new T.Color(0xa8dc5a), terre = new T.Color(0x8d5b34), sable = new T.Color(0xd8c58c), loin = new T.Color(0x5fae6a);
     for (let i = 0; i < p.count; i++) {
@@ -216,13 +219,13 @@ export function creerMonde(toile, opt = {}) {
     const brins = [], coulB = [], idx = [];
     for (let b = 0; b < 5; b++) {
       const a = b * TAU / 5 + 0.4, pen = 0.25 + 0.2 * (b % 3), l = 0.065, hb = 0.52 + 0.2 * (b % 2), base = brins.length / 3;
-      for (let k = 0; k <= 3; k++) {
-        const t = k / 3, w = l * (1 - t * 0.85), d = pen * t * t * hb;
+      for (let k = 0; k <= 2; k++) {
+        const t = k / 2, w = l * (1 - t * 0.85), d = pen * t * t * hb;
         const cx = Math.cos(a) * (0.12 + d), cz = Math.sin(a) * (0.12 + d), sx = -Math.sin(a) * w, sz = Math.cos(a) * w;
         brins.push(cx - sx, t * hb, cz - sz, cx + sx, t * hb, cz + sz);
         const c = mel(0.55, 1.12, t); coulB.push(c, c, c, c, c, c);
       }
-      for (let k = 0; k < 3; k++) { const i = base + k * 2; idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); }
+      for (let k = 0; k < 2; k++) { const i = base + k * 2; idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); }
     }
     const geoH = new T.BufferGeometry();
     geoH.setAttribute('position', new T.Float32BufferAttribute(brins, 3)); geoH.setAttribute('color', new T.Float32BufferAttribute(coulB, 3)); geoH.setIndex(idx);
@@ -342,7 +345,7 @@ export function creerMonde(toile, opt = {}) {
   function ajouterFleur(espece, x, z, ech, tourne, jeune = false) {
     const o = copie(espece), y = hauteur(x, z);
     o.scale.setScalar(ech); o.rotation.y = tourne; o.position.set(x, y, z); pre.add(o);
-    const corolle = piece(o, 'corolle'); corolle.scale.setScalar(1.35);
+    const corolle = piece(o, 'corolle'); corolle.scale.setScalar(1.35); corolle.traverse(m => { if (m.isMesh && m.material === mats.peau) m.material = mats.petale; });
     o.updateMatrixWorld(true);
     const coeur = piece(o, 'coeur').getWorldPosition(new T.Vector3());
     const f = {espece, pos: new T.Vector3(x, y, z), coeur, objet: o, corolle, ech, ph: x * 0.7 + z * 0.4, butinee: 0, pollinisee: false, graine: null, saut: 0, pousse: jeune ? 0.001 : 1, cible: null};
@@ -392,17 +395,18 @@ export function creerMonde(toile, opt = {}) {
 
   /* ---- l'abeille vole ---- */
   function volerVers(x, z) {
+    if (abeille.mode === 'pose' && abeille.action > 0) { abeille.suite = {x, z}; return; }      // elle finit d'abord ce qu'elle fait
     if (abeille.mode === 'pose') decoller();
     x = borne(x, LIMITES.x0, LIMITES.x1); z = borne(z, LIMITES.z0, LIMITES.z1);
     abeille.but = {pos: new T.Vector3(x, hauteur(x, z) + 2.7, z), cible: null};
   }
   function allerSur(cible) {
-    if (abeille.mode === 'pose') { if (abeille.fleur === cible.ref) return; decoller(); }
+    if (abeille.mode === 'pose') { if (abeille.fleur === cible.ref) return; if (abeille.action > 0) { abeille.suite = {cible}; return; } decoller(); }
     abeille.but = {pos: cible.atterrir, cible};
     if (cible.type === 'bete') cible.ref.attend = 6;
   }
-  function decoller() { abeille.mode = 'vol'; abeille.fleur = null; abeille.langue.visible = false; cam.zoomVoulu = 0; abeille.action = 0; abeille.apres = null; }
-  function arreter() { abeille.but = null; abeille.touches.x = abeille.touches.y = 0; }
+  function decoller() { abeille.suite = null; abeille.mode = 'vol'; abeille.fleur = null; abeille.langue.visible = false; cam.zoomVoulu = 0; abeille.action = 0; abeille.apres = null; }
+  function arreter() { abeille.suite = null; abeille.but = null; abeille.touches.x = abeille.touches.y = 0; }
   function placer(x, z) {
     decoller(); abeille.pos.set(x, hauteur(x, z) + 2.7, z); abeille.vit.set(0, 0, 0); abeille.but = null; abeille.cap = Math.PI / 2;
     cam.foyer.set(borne(x, -22, 22), 0, borne(z, -2, 21)); cam.zoom = 0;
@@ -456,7 +460,10 @@ export function creerMonde(toile, opt = {}) {
       if (a.action > 0) {
         a.action -= dt;
         if (a.langue.visible) a.langue.scale.y = 0.8 + 0.35 * Math.sin(temps * 14);
-        if (a.action <= 0) { const f = a.apres; a.apres = null; a.langue.visible = false; cam.zoomVoulu = 0; if (f) f(); }
+        if (a.action <= 0) {
+          const f = a.apres, s = a.suite; a.apres = null; a.suite = null; a.langue.visible = false; cam.zoomVoulu = 0; if (f) f();
+          if (s) { if (s.cible) { if (!s.cible.inactif) allerSur(s.cible); } else volerVers(s.x, s.z); }      // là où le doigt a touché pendant qu'elle était occupée
+        }
       }
     }
     const flotte = a.mode === 'vol' ? Math.sin(temps * 3.1) * 0.12 : 0;
@@ -592,7 +599,8 @@ export function creerMonde(toile, opt = {}) {
   const etincellesRuche = nappe(dedans, 260), signauxRuche = signaux(dedans, 8);
   const rucheCam = {x: 0, y: 0, w: 20, h: 12, cx: 0, cy: 0, d: 20, px: 0, py: 0};
   let rims = null, cotes = null, fleche = null, soleilRayon = null, danse = null, zoneLibre = null;
-  const geo = {}, matR = {};
+  const geo = {}, matR = {}, lots = {};
+  const ZERO = new T.Matrix4().makeScale(0, 0, 0);
   const COUL_POLLEN = [0xf2a200, 0xffd23a, 0xe86a1a, 0xc9d43a, 0xb07ad0];
 
   function construireRuche() {
@@ -620,9 +628,9 @@ export function creerMonde(toile, opt = {}) {
       const b = new T.Mesh(new T.BoxGeometry(w, h, 2.2), bois); b.position.set(x - PAS * 0.25, y + 0.2, -0.3); b.receiveShadow = true; b.castShadow = true; dedans.add(b);
     }
     /* les pièces qu'on met dans les alvéoles */
-    geo.disque = new T.CylinderGeometry(R * 0.86, R * 0.86, 0.12, 6); geo.disque.rotateX(Math.PI / 2); geo.disque.rotateZ(Math.PI / 6);
+    geo.disque = new T.CylinderGeometry(R * 0.86, R * 0.86, 0.12, 6); geo.disque.rotateX(Math.PI / 2);      // une pointe en haut, comme l'alvéole
     geo.bouchon = new T.SphereGeometry(R * 0.93, 6, 5, 0, TAU, 0, Math.PI / 2); geo.bouchon.rotateX(Math.PI / 2); geo.bouchon.rotateZ(Math.PI / 6); geo.bouchon.scale(1, 1, 0.16);
-    geo.boule = new T.IcosahedronGeometry(1, 1);
+    geo.boule = new T.IcosahedronGeometry(1, 2);
     geo.oeuf = new T.CapsuleGeometry(0.075, 0.42, 4, 10);
     matR.miel = new T.MeshStandardMaterial({color: 0xf79a08, roughness: 0.08, emissive: 0xc05a00, emissiveIntensity: 0.55});
     matR.nectar = new T.MeshStandardMaterial({color: 0xffe37a, roughness: 0.05, emissive: 0xa98a10, emissiveIntensity: 0.5, transparent: true, opacity: 0.8});
@@ -632,10 +640,21 @@ export function creerMonde(toile, opt = {}) {
     matR.oeuf = new T.MeshStandardMaterial({color: 0xffffff, roughness: 0.35, emissive: 0x777777, emissiveIntensity: 0.4});
     matR.pollen = COUL_POLLEN.map(c => new T.MeshStandardMaterial({color: c, roughness: 0.9}));
     matR.fondSombre = new T.MeshStandardMaterial({color: 0x5a3008, roughness: 0.8});
+    /* le décor du rayon (tout ce qu'on ne touche pas) est dessiné par lots : une seule commande de dessin par sorte de pièce */
+    const N = COLS * RANGS, lot = (nom, g, m, n = N) => { const im = new T.InstancedMesh(g, m, n); im.count = 0; im.receiveShadow = true; im.frustumCulled = false; dedans.add(im); lots[nom] = im; return im; };
+    lot('miel', geo.disque, matR.miel); lot('nectar', geo.disque, matR.nectar); lot('fond', geo.disque, matR.fondSombre);
+    lot('cire', geo.bouchon, matR.cire); lot('couvain', geo.bouchon, matR.couvain); lot('oeuf', geo.oeuf, matR.oeuf).castShadow = true;
+    matR.pollen.forEach((m, k) => lot('pollen' + k, geo.boule, m, N * 2));
+    { const l = gab.larve.clone(true); l.rotation.x = Math.PI / 2; l.scale.setScalar(1.28); l.position.z = -PROF + 0.34; l.updateMatrixWorld(true);
+      let me = null; l.traverse(o => { if (!me && o.isMesh) me = o; });
+      lot('larve', me.geometry, mats[me.material.name] || mats.peau).castShadow = true; lots.larve.userData.base = me.matrixWorld.clone(); }
     /* les six côtés d'une alvéole, qu'on peut allumer un par un */
     cotes = new T.Group(); cotes.visible = false; cotes.userData.barres = [];
+    // chaque côté est un petit trapèze : les six se rejoignent bien dans les coins
+    const cote = new T.Shape(), t30 = Math.tan(Math.PI / 6); [[0.77, -1], [0.97, -1], [0.97, 1], [0.77, 1]].forEach(([r, s], i) => cote[i ? 'lineTo' : 'moveTo'](r - 0.87, s * (r * t30 - 0.018)));
+    const geoCote = new T.ExtrudeGeometry(cote, {depth: 0.12, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.012, bevelSegments: 2}); geoCote.translate(0, 0, -0.06);
     for (let k = 0; k < 6; k++) {
-      const a = k * TAU / 6, b = new T.Mesh(new T.BoxGeometry(0.2, R * 1.0, 0.2), new T.MeshStandardMaterial({color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.2, roughness: 0.4}));
+      const a = k * TAU / 6, b = new T.Mesh(geoCote, new T.MeshStandardMaterial({color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.2, roughness: 0.4}));
       b.position.set(Math.cos(a) * R * 0.87, Math.sin(a) * R * 0.87, 0.06); b.rotation.z = a; cotes.add(b); cotes.userData.barres.push(b);
     }
     dedans.add(cotes);
@@ -659,7 +678,9 @@ export function creerMonde(toile, opt = {}) {
   /* remplir une alvéole : vide, nectar, miel, ferme (miel bouché), pollen, oeuf, larve, nymphe, couvain (bouché), naissance */
   function poser(cel, etat, o = {}) {
     if (cel.groupe) { dedans.remove(cel.groupe); cel.groupe = null; }
+    if (cel.lot) { for (const [nom, k] of cel.lot) { lots[nom].setMatrixAt(k, ZERO); lots[nom].instanceMatrix.needsUpdate = true; } cel.lot = null; }
     cel.etat = etat; cel.objet = null; cel.anim = o.anime ? 0.0001 : 1;
+    cel.nourrie = false; cel.joie = 0; cel.murit = undefined; cel.lance = false; cel.pret = false;      // une alvéole remise à neuf oublie la partie d'avant
     if (etat === 'vide') return;
     const g = new T.Group(); g.position.set(cel.x, cel.y, 0); cel.groupe = g; dedans.add(g);
     const ajoute = (geoX, mat, z, ech = 1) => { const m = new T.Mesh(geoX, mat); m.position.z = z; m.scale.setScalar(ech); m.receiveShadow = true; g.add(m); return m; };
@@ -692,6 +713,8 @@ export function creerMonde(toile, opt = {}) {
   /* le décor ordinaire d'un rayon : le miel en haut, le pollen autour, les petits au milieu */
   function garnir() {
     const alea = hasard(4242);
+    for (const nom in lots) lots[nom].count = 0;
+    for (const cel of cellules) cel.lot = null;
     for (const cel of cellules) {
       const dx = (cel.x + 1) / 13, dy = (cel.y + 1.5) / 6.4, d = Math.hypot(dx, dy), h = alea();
       let e = 'vide';
@@ -701,8 +724,25 @@ export function creerMonde(toile, opt = {}) {
       else if (d < 0.98) e = h < 0.55 ? 'pollen' : h < 0.75 ? 'vide' : 'miel';
       else if (cel.y > -3) e = h < 0.5 ? 'ferme' : h < 0.8 ? 'miel' : h < 0.9 ? 'nectar' : 'vide';
       else e = h < 0.3 ? 'miel' : 'vide';
-      poser(cel, e);
+      figer(cel, e);
     }
+    for (const nom in lots) { lots[nom].instanceMatrix.needsUpdate = true; }
+  }
+  /* la même chose que poser(), mais pour le décor : la pièce va dans un lot, rien ne bouge ensuite */
+  function figer(cel, etat) {
+    poser(cel, 'vide'); cel.etat = etat; cel.lot = [];
+    const met = (nom, z, ech = 1, dx = 0, dy = 0, rot = null) => {
+      const im = lots[nom], k = im.count++;
+      if (rot) _q.setFromEuler(_e.set(rot[0], rot[1], rot[2])); else _q.identity();
+      im.setMatrixAt(k, _m.compose(_v.set(cel.x + dx, cel.y + dy, z), _q, _s.set(ech, ech, ech))); cel.lot.push([nom, k]);
+    };
+    if (etat === 'miel') { cel.niveau = cel.niveauVoulu = 0.85; met('miel', -PROF + 0.1 + 0.85 * 0.78); }
+    else if (etat === 'nectar') { cel.niveau = cel.niveauVoulu = 0.5; met('nectar', -PROF + 0.1 + 0.5 * 0.78); }
+    else if (etat === 'ferme') { met('miel', -0.22); met('cire', -0.03); }
+    else if (etat === 'couvain') met('couvain', -0.03);
+    else if (etat === 'pollen') { met('fond', -PROF + 0.2); for (let k = 0; k < 7; k++) { const a = k * 2.4 + cel.i, d = k ? 0.45 : 0; met('pollen' + (cel.i + (k > 3 ? 1 : 0)) % 5, -PROF + 0.5 + (k % 3) * 0.1, 0.3, Math.cos(a) * d, Math.sin(a) * d); } }
+    else if (etat === 'oeuf') met('oeuf', -PROF + 0.3, 1.25, 0, 0, [0.9, 0, 0.5]);
+    else if (etat === 'larve') { const im = lots.larve, k = im.count++; im.setMatrixAt(k, _m.makeTranslation(cel.x, cel.y, 0).multiply(im.userData.base)); cel.lot.push(['larve', k]); }
   }
 
   function habitant(role, x, y, o = {}) {
@@ -824,6 +864,13 @@ export function creerMonde(toile, opt = {}) {
         }
         fleche.visible = danse.montre; if (danse.montre) fleche.material.opacity = danse.t < T1 ? 0.9 : 0.35;
       }
+      if (h.mode === 'marche') {      // deux abeilles ne restent pas l'une sur l'autre : on doit pouvoir les reconnaître et les toucher
+        for (const o of habitants) {
+          if (o === h) continue;
+          const ex = h.x - o.x, ey = h.y - o.y, e = Math.hypot(ex, ey), mini = (h.rayon + o.rayon) * 0.8;
+          if (e < mini) { const k = Math.min(1, dt * 2.5) * (mini - e) / (e || 1), nx = h.x + (e ? ex : 1) * k, ny = h.y + (e ? ey : 0) * k; if (horsZone(nx, ny)) { h.x = nx; h.y = ny; } }
+        }
+      }
       h.g.position.set(h.x, h.y, 0.42 + Math.abs(Math.sin(h.joie * 10)) * h.joie * 0.5);
       h.g.rotation.z = h.cap;
       h.piv.rotation.x = Math.sin(temps * 13 + h.ph) * 0.05 * frotte; h.piv.position.y = Math.sin(temps * 17 + h.ph) * 0.03 * frotte;
@@ -879,7 +926,9 @@ export function creerMonde(toile, opt = {}) {
     const sig = lieu === 'pre' ? signauxPre : signauxRuche;
     for (const s of sig) if (s.visible) { const k = s.userData.taille * (1 + 0.14 * Math.sin(temps * 5)); s.scale.set(k, k, 1); s.material.rotation = temps * 0.6; }
   }
-  function rendre() { rendu.render(lieu === 'pre' ? pre : dedans, camera); }
+  let nOmbre = 0, lieuOmbre = '';
+  soleil.shadow.autoUpdate = lampe.shadow.autoUpdate = false;      // les ombres sont refaites une image sur deux : personne ne le voit, la tablette respire
+  function rendre() { if (lieuOmbre !== lieu || (nOmbre++ & 1) === 0) { lieuOmbre = lieu; soleil.shadow.needsUpdate = lampe.shadow.needsUpdate = true; } rendu.render(lieu === 'pre' ? pre : dedans, camera); }
   /* des ronds de lumière sur ce qu'il faut toucher : [{pos, taille}] ; liste vide pour les éteindre */
   function signaler(liste) {
     const sig = lieu === 'pre' ? signauxPre : signauxRuche;
@@ -891,7 +940,8 @@ export function creerMonde(toile, opt = {}) {
   }
   /* si l'appareil peine, on allège par paliers : moins de points, des ombres plus simples, moins d'herbe, puis plus d'ombres */
   let debutMesure = 0, images = 0, ips = 60, lent = 0;
-  function mesure() {
+  function mesure(pause) {
+    if (pause) { debutMesure = 0; return; }
     images++;
     const n = performance.now();
     if (!debutMesure) { debutMesure = n; images = 0; return; }
@@ -954,7 +1004,7 @@ export function creerMonde(toile, opt = {}) {
     cellules, habitants, cellule, poser, installer, appeler, allumerCotes, coteTouche, allumerCote, danser, rucheCam, R, PAS, C0, R0,
     montrerFleche(oui) { if (danse) danse.montre = oui; },
     jetRuche: (...a) => etincellesRuche.jet(...a),
-    get lieu() { return lieu; }, get ips() { return ips; }, get ratio() { return ratio; }, get niveau() { return niveau; }, get temps() { return temps; }, camera, entree: null
+    get lieu() { return lieu; }, get ips() { return ips; }, get ratio() { return ratio; }, get niveau() { return niveau; }, get temps() { return temps; }, get info() { return rendu.info.render; }, camera, entree: null
   };
   return monde;
 }
