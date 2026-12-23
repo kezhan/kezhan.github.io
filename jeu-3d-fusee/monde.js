@@ -166,6 +166,10 @@ export function aller(nom, o = {}) {
   vue.secousse = 0; vue.tourne = 0; vue.libre = false; vue.vite = 3; vue.elMin = -.2; vue.elMax = 1.3;
   for (const n in F.feux) allume(n, 0);
   eclaire(new V3(0, 5, 0), nom === 'pas' ? 30 : nom === 'lune' ? 34 : 16);
+  // les ombres : aucune dans la station (ses lampes éclairent de partout), une carte deux fois plus petite en qualité moyenne
+  soleil.castShadow = nom !== 'dedans';
+  const cote = E.qualite ? 1024 : 2048;
+  if (soleil.shadow.mapSize.x !== cote) { soleil.shadow.mapSize.set(cote, cote); if (soleil.shadow.map) { soleil.shadow.map.dispose(); soleil.shadow.map = null; } }
 }
 /** La vitesse à laquelle la Terre défile sous nous (tours par seconde autour de l'axe de l'orbite). */
 export const orbite = { v: .0035 };
@@ -279,6 +283,19 @@ export function amarreLunaire() {
 function dedans() {
   const g = lieux.dedans = new THREE.Group();
   g.add(G.interieur);
+  // Le décor s'efface derrière ce qui flotte : ses couleurs sont adoucies (moins vives, un peu plus sombres),
+  // pour que la pomme, la gourde ou le sachet se détachent du premier coup d'œil.
+  const lumDedans = M.lum.clone(); lumDedans.color.setRGB(.62, .7, .8);      // les voyants et la lampe de la serre : en veilleuse
+  G.interieur.traverse(o => {
+    if (o.isMesh && o.material === M.lum) o.material = lumDedans;
+    if (!o.isMesh || o.material === lumDedans || !o.geometry.attributes.color) return;
+    const c = o.geometry.attributes.color;
+    for (let i = 0; i < c.count; i++) {
+      const r = c.getX(i), v = c.getY(i), b = c.getZ(i), l0 = .3 * r + .59 * v + .11 * b, l = (l0 + (.5 - l0) * .4) * .8, k = .88;
+      c.setXYZ(i, r * .8 + (l * .95 - r * .8) * k, v * .8 + (l * .99 - v * .8) * k, b * .8 + (l * 1.08 - b * .8) * k);
+    }
+    c.needsUpdate = true;
+  });
   for (const [x, c, f] of [[2.5, 0xfff2dc, 26], [7, 0xfff6e8, 30], [11, 0xe8f2ff, 22]]) { const p = new THREE.PointLight(c, f, 14, 1.6); p.position.set(x, 1.5, 0); g.add(p); }
   scene.add(g);
   G.o = {};
@@ -355,9 +372,13 @@ export function hLune(x, z) {
 }
 function lune() {
   const g = lieux.lune = new THREE.Group();
-  const geo = new THREE.PlaneGeometry(640, 640, 180, 180).rotateX(-Math.PI / 2), p = geo.attributes.position, c = new Float32Array(p.count * 3);
+  // un maillage serré près de l'aire d'alunissage (un point tous les 60 cm) et lâche au loin (les collines) :
+  // deux fois moins de triangles qu'une grille régulière, et un sol plus fin là où l'on se pose
+  const geo = new THREE.PlaneGeometry(640, 640, 128, 128).rotateX(-Math.PI / 2), p = geo.attributes.position, c = new Float32Array(p.count * 3);
+  const serre = u => Math.sign(u) * Math.pow(Math.abs(u) / 320, 1.55) * 320;
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), h = hLune(x, z);
+    const x = serre(p.getX(i)), z = serre(p.getZ(i)), h = hLune(x, z);
+    p.setX(i, x); p.setZ(i, z);
     p.setY(i, h);
     const v = .47 + .06 * Math.sin(x * .7 + z * .4) * Math.sin(z * .9 - x * .3) + .05 * Math.sin(x * .09) * Math.cos(z * .07) + borne(h * .012, -.06, .1) + hasard(-.02, .02);
     c.set([v * 1.0, v * .99, v * .96], i * 3);
@@ -377,10 +398,13 @@ function lune() {
   // quatre balises autour de l'aire d'alunissage (pour les 7 ans)
   G.balises = new THREE.Group();
   for (const [x, z] of [[-6, -5], [6, -5], [6, 5], [-6, 5]]) {
-    const b = new THREE.Mesh(new THREE.SphereGeometry(.22, 10, 8), new THREE.MeshBasicMaterial({ color: '#7dffb0', toneMapped: false })); b.position.set(x, .25, z);
-    const pied = new THREE.Mesh(new THREE.CylinderGeometry(.05, .1, .25, 6), rm); pied.position.set(x, .1, z);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(.38, 12, 8), new THREE.MeshBasicMaterial({ color: '#7dffb0', toneMapped: false })); b.position.set(x, .55, z);
+    const pied = new THREE.Mesh(new THREE.CylinderGeometry(.06, .14, .5, 6), rm); pied.position.set(x, .2, z);
     G.balises.add(b, pied);
   }
+  // l'aire où se poser, tracée au sol : on la repère de tout en haut
+  const aire = new THREE.Mesh(new THREE.RingGeometry(6.6, 7.2, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#7dffb0', transparent: true, opacity: .5, depthWrite: false, toneMapped: false }));
+  aire.position.y = .06; aire.scale.z = .8; G.balises.add(aire);
   g.add(G.balises);
   G.traces = new THREE.Group(); g.add(G.traces);
   scene.add(g);

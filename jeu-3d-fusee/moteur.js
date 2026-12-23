@@ -13,7 +13,7 @@ export const mel = (a, b, t) => a + (b - a) * t;
 export const hasard = (a, b) => a + Math.random() * (b - a);
 
 // ------------------------------------------------------------------ l'état partagé et l'arrêt propre d'une mission
-export const E = { jeton: 0, age: 4, t: 0, dt: 0, ips: 60, qualite: 0, pause: false };
+export const E = { jeton: 0, age: 4, t: 0, dt: 0, ips: 60, qualite: 0, pause: false, eco: 1, dessins: 0 };
 export class Stop extends Error {}
 const attentes = new Set();
 let anims = [], suivis = [];
@@ -133,11 +133,14 @@ export function creeRendu() {
   if (window.visualViewport) visualViewport.addEventListener('resize', taille);
   return rendu;
 }
-const RAPPORTS = [1.75, 1.3, 1];
+const RAPPORTS = [1.75, 1.3, 1], POINTS = [2.4e6, 1.5e6, 1e6];
+// La finesse de l'image : celle de l'écran, plafonnée selon la qualité, et jamais plus de points au total que ce
+// qu'une tablette dessine sans peine (un grand écran très fin ne quadruple pas le travail).
+const rapport = () => { const e = window.devicePixelRatio || 1; return Math.max(Math.min(e, 1), Math.min(e, RAPPORTS[E.qualite], Math.sqrt(POINTS[E.qualite] / (innerWidth * innerHeight)))); };
 /** 0 = belle, 1 = moyenne, 2 = légère (plus d'ombres, moins de points, moins de particules). */
 export function qualite(n) {
   E.qualite = borne(n, 0, 2);
-  rendu.setPixelRatio(Math.min(window.devicePixelRatio || 1, RAPPORTS[E.qualite]));
+  rendu.setPixelRatio(rapport());
   rendu.shadowMap.enabled = E.qualite < 2;
   scene.traverse(o => { if (o.material && o.material.isMeshStandardMaterial) o.material.needsUpdate = true; });
   taille();
@@ -145,6 +148,7 @@ export function qualite(n) {
 export function taille() {
   if (!rendu) return;
   const w = window.innerWidth, h = window.innerHeight;
+  if (rendu.getPixelRatio() !== rapport()) rendu.setPixelRatio(rapport());
   rendu.setSize(w, h, false); cam.aspect = w / h;
   regleChamp(); cam.updateProjectionMatrix();
 }
@@ -190,30 +194,40 @@ export function rai(x, y) { rayon.setFromCamera(new THREE.Vector2(x / innerWidth
 // ------------------------------------------------------------------ le doigt : toucher, glisser, tourner autour
 export const doigt = { touche: null, glisse: null, bas: false, x: 0, y: 0 };
 export function branchesDoigt() {
-  let depart = null;
+  // Chaque doigt posé sur la scène est suivi à part : une paume qui traîne n'empêche pas un autre doigt de toucher,
+  // et deux doigts qui pincent ne comptent pas pour une réponse. Le dernier doigt posé mène (glisser, tourner autour).
+  const poses = new Map();
+  let meneur = -1;
   toile.addEventListener('pointerdown', e => {
     Son.pret();
-    depart = { x: e.clientX, y: e.clientY, az: vue.b.az, el: vue.b.el, t: performance.now(), bouge: false };
+    for (const d of poses.values()) { d.seul = false; d.repos = true; }       // un doigt déjà posé (une paume) ne répondra pas
+    poses.set(e.pointerId, { x: e.clientX, y: e.clientY, az: vue.b.az, el: vue.b.el, bouge: false, seul: poses.size === 0, repos: false });
+    meneur = e.pointerId;
     doigt.bas = true; doigt.x = e.clientX; doigt.y = e.clientY;
     try { toile.setPointerCapture(e.pointerId); } catch (err) {}
     if (doigt.glisse) doigt.glisse(e.clientX, e.clientY, 'debut');
   });
   toile.addEventListener('pointermove', e => {
+    const d = poses.get(e.pointerId);
+    if (!d) { if (!poses.size) { doigt.x = e.clientX; doigt.y = e.clientY; } return; }
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (Math.hypot(dx, dy) > 26) d.bouge = true;        // un doigt de 4 ans glisse un peu en tapant
+    if (e.pointerId !== meneur) return;
     doigt.x = e.clientX; doigt.y = e.clientY;
-    if (!depart) return;
-    const dx = e.clientX - depart.x, dy = e.clientY - depart.y;
-    if (Math.hypot(dx, dy) > 26) depart.bouge = true;   // un doigt de 4 ans glisse un peu en tapant
     if (doigt.glisse) doigt.glisse(e.clientX, e.clientY, 'bouge');
-    else if (vue.libre && depart.bouge) { vue.b.az = depart.az - dx * .006; vue.b.el = borne(depart.el + dy * .004, vue.elMin, vue.elMax); }
+    else if (vue.libre && d.bouge && d.seul) { vue.b.az = d.az - dx * .006; vue.b.el = borne(d.el + dy * .004, vue.elMin, vue.elMax); }
   });
-  const fin = e => {
-    if (!depart) return;
-    const d = depart; depart = null; doigt.bas = false;
-    if (doigt.glisse) doigt.glisse(e.clientX, e.clientY, 'fin');
-    if (!d.bouge && doigt.touche) doigt.touche(e.clientX, e.clientY);
+  const fin = (e, annule) => {
+    const d = poses.get(e.pointerId);
+    if (!d) return;
+    poses.delete(e.pointerId); doigt.bas = poses.size > 0;
+    if (e.pointerId === meneur) { meneur = -1; if (doigt.glisse) doigt.glisse(e.clientX, e.clientY, 'fin'); }
+    // un toucher compte s'il n'a pas glissé, et pas pendant un pincement (deux doigts qui bougent)
+    if (!annule && !d.bouge && !d.repos && doigt.touche && ![...poses.values()].some(x => x.bouge)) doigt.touche(e.clientX, e.clientY);
   };
-  toile.addEventListener('pointerup', fin);
-  toile.addEventListener('pointercancel', () => { depart = null; doigt.bas = false; });
+  toile.addEventListener('pointerup', e => fin(e, false));
+  toile.addEventListener('pointercancel', e => fin(e, true));
+  addEventListener('blur', () => { poses.clear(); meneur = -1; doigt.bas = false; if (doigt.glisse) doigt.glisse(doigt.x, doigt.y, 'fin'); });
 }
 /** Quelle cible est sous le doigt ? D'abord le rayon exact, sinon la plus proche à l'écran (les petits doigts visent large). */
 export function vise(cibles, x, y, marge = 46) {
@@ -308,7 +322,7 @@ export function etincelles(n, ou, etendue = 1, taille = .5, couleur = [1, .85, .
 // ------------------------------------------------------------------ la boucle
 const maj = [];
 export const aChaqueImage = f => maj.push(f);
-let dernier = 0, lent = 0, rapide = 0, images = 0, depuis = 0, rafId = 0;
+let dernier = 0, lent = 0, images = 0, depuis = 0, rafId = 0, tour = 0;
 function boucle(t) {
   rafId = requestAnimationFrame(boucle);
   let dt = (t - dernier) / 1000; dernier = t;
@@ -327,7 +341,8 @@ function boucle(t) {
   fumee.maj(dt); feu.maj(dt);
   if (vue.secousse > 0) vue.secousse = Math.max(0, vue.secousse - dt * .5 * Math.max(.2, vue.secousse));
   placeCam(dt);
-  rendu.render(scene, cam);
+  // derrière le plan des missions ou l'écran de fin (presque opaques), une image sur deux ou trois suffit
+  if (++tour % E.eco === 0) { rendu.render(scene, cam); E.dessins++; }
   images++;
 }
 // Si l'appareil peine (moins de 27 images par seconde pendant trois secondes), on allège ; jamais l'inverse en cours de route.
