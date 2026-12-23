@@ -33,6 +33,8 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 
 RAIL, RAIL_Z = 17.0, 2.12
 ILOT = next(place(a, r) for n, a, r, _, _ in LIEUX if n == 'phare')
+ILOT_TRESOR = next(place(a, r) for n, a, r, _, _ in LIEUX if n == 'tresor')
+ILOTS = [(ILOT, 6.5), (ILOT_TRESOR, 6.2)]                # l'îlot du phare, l'îlot au trésor
 PONT = place(350, rivage(radians(350)) - 2.4)             # l'entrée du pont, côté île
 MARE = place(145, 21.6)
 PRES = [place(290, 22.3), place(27, 21)]
@@ -60,9 +62,10 @@ def brut(x, y):
         # des arêtes et des ravines, pour une vraie montagne et non un dôme lisse
         relief = 2.6 * noise.noise((x * 0.33, y * 0.33, 5.0)) + 1.7 * (abs(noise.noise((x * 0.62, y * 0.62, 2.0))) - 0.35)
         h += 13.5 * k + lisse((r - 3.2) / 2) * k * relief
-    di = 6.5 - hypot(x - ILOT[0], y - ILOT[1])            # l'îlot du phare
-    hi = 0.45 * di if di < 0 else 1.8 * (1 - (1 - min(di, 4) / 4) ** 2)
-    return max(h, hi)
+    for (ix, iy), ri in ILOTS:                            # les îlots
+        di = ri - hypot(x - ix, y - iy)
+        h = max(h, 0.45 * di if di < 0 else 1.8 * (1 - (1 - min(di, 4) / 4) ** 2))
+    return h
 
 
 def sol(x, y):
@@ -91,7 +94,7 @@ def teinte(x, y, h):
     r, a = hypot(x, y), atan2(y, x)
     d = rivage(a) - r
     c = melange(HERBE, HERBE2, 0.5 + 0.9 * noise.noise((x * 0.2, y * 0.2, 9.0)))
-    di = 6.5 - hypot(x - ILOT[0], y - ILOT[1])
+    di = max(ri - hypot(x - ix, y - iy) for (ix, iy), ri in ILOTS)
     bord = max(d, di * 1.6)
     c = melange(SABLE, c, lisse((bord - 3.4) / 1.6))
     if h < 0.25:
@@ -202,6 +205,11 @@ def semer():
         a = 0.6 + k * 1.2
         x, y = ILOT[0] + 4.2 * cos(a), ILOT[1] + 4.2 * sin(a)
         palmiers.append((x, y, sol(x, y), 1.0, a))
+    ta = atan2(ILOT_TRESOR[1], ILOT_TRESOR[0])            # et sur l'îlot au trésor, du côté de la grande île
+    for k in range(4):
+        a = ta + pi + (k - 1.5) * 0.55
+        x, y = ILOT_TRESOR[0] + 4.7 * cos(a), ILOT_TRESOR[1] + 4.7 * sin(a)
+        palmiers.append((x, y, sol(x, y), 1.05 + 0.1 * (k % 2), a))
     return pins, feuillus, palmiers
 
 
@@ -216,7 +224,7 @@ def decor(plan):
                 f.boite('#6B6F7A', r * cos(a), r * sin(a), RAIL_Z + 0.08, 0.1, r * 2 * pi / 60 * 1.02, 0.1, rz=a)
     lampes = []
     for nom, a, r, rad, _ in LIEUX:                       # un réverbère par lieu
-        if nom in ('pont', 'observatoire', 'cubes', 'volcan', 'chateau'):
+        if nom in ('pont', 'observatoire', 'cubes', 'volcan', 'chateau', 'tresor'):
             continue
         cx, cy = place(a, r)
         rz = radians(a) + pi / 2

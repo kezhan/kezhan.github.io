@@ -154,6 +154,8 @@ window.ILE_DES_JEUX = {
     /* à venir */
     {dossier: 'jeu-lettres', titre: "L'école des lettres", quartier: 'lettres', lieu: 'poste',
      texte: "Tracer au doigt les lignes, les chiffres et les lettres, puis les lettres attachées."},
+    {dossier: 'jeu-moulin', titre: "Le moulin à mots", quartier: 'lettres', lieu: 'moulin',
+     texte: "Taper les syllabes, chasser les sons et les rimes, puis remettre lettres et mots en ordre au moulin."},
 
     /* --- musique --- */
     {dossier: 'partitions', titre: 'Partitions de piano', quartier: 'musique', lieu: 'piano',
@@ -169,11 +171,13 @@ window.ILE_DES_JEUX = {
      apercu: '../jeux/apercus/jeu-tour-du-monde.jpg'},
     {dossier: 'calendriers-avent', titre: "Calendriers de l'avent", quartier: 'monde', lieu: 'avent',
      texte: 'Du 1er au 24 décembre, une fenêtre par jour : un mot en cinq langues et les jeux derrière.',
-     apercu: '../jeux/apercus/vaisseau.jpg'}
+     apercu: '../jeux/apercus/vaisseau.jpg'},
+    {dossier: 'jeu-tresor', titre: "La carte au trésor", quartier: 'monde', lieu: 'tresor',
+     texte: "Lire un plan, suivre la boussole et déchiffrer les cartes pour retrouver les trésors de l'archipel."}
   ],
 
   /* Les lieux modélisés sur l'île (modeles/ile.glb, objets « lieu_<nom> ») et leur nom affiché.
-   * Un lieu sans jeu reste un simple décor : « moulin » est libre pour un prochain jeu.
+   * Un lieu sans jeu reste un simple décor.
    * L'île garde aussi quatre emplacements libres (un terre-plein et un panneau à la couleur du quartier) :
    * pour y bâtir un nouveau lieu, voir LIBRES dans outils/lieux.py. */
   lieux: {
@@ -183,7 +187,7 @@ window.ILE_DES_JEUX = {
     musee: 'Le musée', dinos: 'Le dinosaure', corps: 'La maison du corps', couleurs: "L'atelier des couleurs",
     foret: 'La cabane de la forêt', observatoire: "L'observatoire", ecole: "L'école-château",
     poste: 'La poste des lettres', port: 'Le port', kiosque: 'Le kiosque à musique', piano: 'Le piano géant',
-    ballon: 'La montgolfière', avent: 'Le grand sapin', moulin: 'Le moulin',
+    ballon: 'La montgolfière', avent: 'Le grand sapin', moulin: 'Le moulin à mots', tresor: "L'îlot au trésor",
     echecs: "L'échiquier géant", robot: 'La piste du robot', engrenages: 'Les grands engrenages', formes: 'Le tangram géant',
     potager: 'Le potager', meteo: 'La station météo', volcan: 'Le volcan', lumiere: "Le théâtre d'ombres",
     gardiens: 'La cabane des gardiens', anglais: 'Le bus anglais', chinois: 'La pagode du panda',

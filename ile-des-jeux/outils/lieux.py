@@ -2222,6 +2222,36 @@ def abeilles(f):
     return [('tourne_abeilles', v, (hx, hy, 1.9), {'axe': 'y', 'vitesse': 0.9})]
 
 
+def tresor(f):
+    for x, y, r in ((-1.6, 2.2, 1.3), (0.2, 2.7, 1.7), (1.9, 2.1, 1.2)):   # les rochers du fond
+        f.sphere(PIERRE, x, y, r * 0.5, r, sub=1, ez=0.9)
+    f.sphere(NOIR, 0.2, 1.75, 0.6, 0.75, sub=1, ey=0.4)   # l'entrée de la grotte
+    f.boite(BOIS_F, 0, -0.2, 0, 1.9, 1.2, 0.95)           # le coffre ouvert
+    for x in (-0.7, 0.7):
+        f.boite(JAUNE, x, -0.2, 0, 0.16, 1.26, 0.98)
+    f.boite(JAUNE, 0, -0.83, 0.45, 0.3, 0.06, 0.3)
+    f.boite(BOIS_F, 0, 0.62, 0.9, 1.9, 0.2, 1.1, rx=-0.35)
+    for x in (-0.7, 0.7):
+        f.boite(JAUNE, x, 0.62, 0.9, 0.16, 0.24, 1.12, rx=-0.35)
+    for x, y, z in ((-0.5, -0.3, 1.0), (0.0, -0.1, 1.1), (0.5, -0.35, 1.0), (-0.2, -0.5, 1.05), (0.3, 0.1, 1.08)):
+        f.sphere(JAUNE, x, y, z, 0.3, sub=1, ez=0.7, vitre=True)
+    f.sphere(ROUGE, 0.1, -0.3, 1.32, 0.14, sub=0)
+    f.sphere(BLEU, -0.4, -0.1, 1.28, 0.12, sub=0)
+    for x, y in ((-1.3, -1.0), (1.2, -0.9), (0.4, -1.3)):  # des pièces tombées
+        f.cyl(JAUNE, x, y, 0.02, 0.16, 0.05, n=8, vitre=True)
+    for rz in (0.78, -0.78):                              # la croix rouge de la carte
+        f.boite(ROUGE, -2.4, -1.6, 0.02, 1.5, 0.3, 0.06, rz=rz)
+    f.cyl(BOIS, 2.2, -1.2, 0, 0.06, 1.5, n=5, ry=0.25)    # la pelle plantée
+    f.boite(GRIS, 2.0, -1.2, 0.0, 0.36, 0.06, 0.45, ry=0.25)
+    f.cyl(BOIS_F, -2.5, 0.8, 0, 0.09, 4.4, n=6)           # le mât et son fanion
+    f.boite(ROUGE, -1.85, 0.8, 3.5, 1.3, 0.05, 0.8)
+    f.boite(JAUNE, -1.85, 0.76, 3.83, 0.5, 0.05, 0.14, ry=0.78)
+    f.boite(JAUNE, -1.85, 0.76, 3.83, 0.5, 0.05, 0.14, ry=-0.78)
+    f.sphere(BOIS, 3.0, 0.8, 0.25, 0.6, sub=1, ex=2.2, ez=0.7, rz=0.5)    # une barque tirée sur le sable
+    f.boite(BOIS_F, 3.0, 0.8, 0.45, 0.2, 1.0, 0.08, rz=0.5)
+    return []
+
+
 def rivage(a):
     """Distance du centre au rivage dans la direction a (radians). La page lit les mêmes nombres dans « plan »."""
     return RIVAGE[0] + RIVAGE[1] * sin(3 * a + 1) + RIVAGE[2] * sin(5 * a + 2.3)
@@ -2270,6 +2300,7 @@ LIEUX = [
     ('sante', 11.5, 37, 4.2, sante), ('matiere', 358, 40.5, 4.2, matiere),
     ('tables', 244, cote(244), 4.2, tables), ('logique', 283, cote(283), 4.4, logique), ('monnaie', 308, 35.5, 4.4, monnaie),
     ('pixel', 335, cote(335), 4.0, pixel),
+    ('tresor', 183, round(rivage(radians(183)) + 13.5, 1), 3.2, tresor),      # sur son îlot, au large du quartier du monde
 ]
 
 # Les emplacements libres : un terre-plein pavé, un panneau à la couleur du quartier, et rien d'autre.
@@ -2283,4 +2314,4 @@ QUARTIERS = {'nombres': '#F28C38', 'sciences': '#3FA66B', 'lettres': '#4A90D9', 
 
 # Le sol d'un terre-plein : pavé clair par défaut ; ici, les lieux qui en veulent un autre (None : l'herbe reste).
 SOLS = {'observatoire': None, 'foret': None, 'potager': None, 'dinos': '#F6E4A6', 'safari': '#E8CF86', 'volcan': '#6E5F5A',
-        'echecs': '#D9E6C3', 'chateau': None, 'logique': '#E9DFC2', 'ferme': '#E3D29B', 'abeilles': None}
+        'echecs': '#D9E6C3', 'chateau': None, 'logique': '#E9DFC2', 'ferme': '#E3D29B', 'abeilles': None, 'tresor': '#F6E4A6'}

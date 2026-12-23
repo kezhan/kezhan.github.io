@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le moulin à mots</title>
+<meta name="description" content="Un moulin qui moud des syllabes et des sons pour fabriquer des mots : syllabes à taper, rimes, lettres mélangées, sons cachés et phrases à trous, pour les enfants de 4 et 7 ans.">
+<meta name="theme-color" content="#7cc4ea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<!-- La colline du moulin : ciel, champs de blé (les épis du premier plan sont plantés par jeu.js) -->
+<svg id="decor" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fbde8"/><stop offset=".6" stop-color="#bfe6f7"/><stop offset="1" stop-color="#fff3cf"/></linearGradient>
+    <radialGradient id="g-halo"><stop offset="0" stop-color="#fff8d6" stop-opacity=".9"/><stop offset=".45" stop-color="#fff8d6" stop-opacity=".25"/><stop offset="1" stop-color="#fff8d6" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#g-ciel)"/>
+  <circle cx="210" cy="150" r="190" fill="url(#g-halo)"/><circle cx="210" cy="150" r="46" fill="#ffe680"/>
+  <g class="nuages" fill="#fff">
+    <g class="nuage n1"><ellipse cx="520" cy="130" rx="90" ry="26"/><ellipse cx="480" cy="114" rx="46" ry="26"/><ellipse cx="552" cy="104" rx="56" ry="32"/></g>
+    <g class="nuage n2"><ellipse cx="900" cy="210" rx="74" ry="21"/><ellipse cx="868" cy="197" rx="38" ry="21"/><ellipse cx="926" cy="190" rx="44" ry="25"/></g>
+    <g class="nuage n3"><ellipse cx="120" cy="330" rx="64" ry="18"/><ellipse cx="96" cy="319" rx="32" ry="18"/><ellipse cx="142" cy="313" rx="38" ry="21"/></g>
+  </g>
+  <path d="M0 470C150 400 300 410 450 450S730 380 880 430 1100 400 1200 440V800H0Z" fill="#a9dba0"/>
+  <path d="M0 530C180 470 340 490 520 520S840 470 1000 505 1150 495 1200 510V800H0Z" fill="#8ccf7c"/>
+  <path d="M0 590C200 540 420 560 620 585S1010 545 1200 575V800H0Z" fill="#f7d774"/>
+  <g stroke="#e9bf4a" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8">
+    <path d="M40 640q200-50 420-30M120 700q260-60 520-30M700 630q200-40 460-30M620 700q260-40 560-20"/>
+  </g>
+  <path d="M430 800C500 730 640 700 610 650S560 610 600 585C640 600 690 620 720 660S700 750 770 800Z" fill="#fbe9b4" opacity=".85"/>
+  <path d="M0 720C220 680 400 696 600 716S960 690 1200 706V800H0Z" fill="#f2c14e"/>
+  <g id="bles"></g>
+</svg>
+
+<div id="app">
+  <header class="barre">
+    <a class="bouton-rond" id="lien-jeux" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jeux</span></a>
+    <button type="button" class="bouton-rond" id="btn-retour" hidden aria-label="Changer d’âge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h4.5V15h3v4.5H18V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Âge</span></button>
+    <div id="barre-centre"></div>
+    <button type="button" class="bouton-rond" id="btn-etal" hidden aria-label="Voir l’étal du boulanger"><span class="mini-pain" id="mini-pain"></span><span id="compte-etal">0</span></button>
+    <button type="button" class="bouton-rond" id="btn-son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path class="ondes" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="croix" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </header>
+
+  <main>
+    <section class="ecran" id="accueil">
+      <div class="titre-bloc">
+        <p class="sur-titre">Lettres et langues</p>
+        <h1><span>Le moulin</span> <span class="h1-or">à mots</span></h1>
+        <p class="accroche">Le meunier moud des syllabes et des sons. Viens fabriquer des mots !</p>
+        <div class="ages">
+          <button type="button" class="age" data-age="4"><b>4</b><span>ans</span><i>J’écoute les mots</i></button>
+          <button type="button" class="age" data-age="7"><b>7</b><span>ans</span><i>Je lis et j’écris</i></button>
+        </div>
+      </div>
+      <div class="vedette" id="vedette" aria-hidden="true"></div>
+    </section>
+
+    <section class="ecran" id="carte" hidden>
+      <h2 class="titre-carte">Quel sac veux-tu moudre ?</h2>
+      <div class="sacs" id="sacs"></div>
+    </section>
+
+    <section class="ecran" id="jeu" hidden>
+      <div class="consigne" id="consigne">
+        <span class="consigne-meunier" id="consigne-meunier" aria-hidden="true"></span>
+        <p id="consigne-txt" aria-live="polite"></p>
+        <button type="button" class="redire" id="redire" aria-label="Réécouter la consigne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="scene" id="scene"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Fin de série (le pain sort du four) et étal du boulanger (la collection) -->
+<div class="voile" id="fin" hidden><div class="rayons-fete" aria-hidden="true"></div><div class="fin-dedans" id="fin-dedans" role="dialog" aria-modal="true" aria-label="Série terminée"></div></div>
+<div class="voile" id="etal" hidden><div class="etal-dedans" id="etal-dedans" role="dialog" aria-modal="true" aria-label="L’étal du boulanger"></div></div>
+<canvas id="fete" aria-hidden="true"></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="dessins.js"></script>
+<script src="donnees.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
