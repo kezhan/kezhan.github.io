@@ -138,7 +138,7 @@ function versCarte() {
   MISSIONS[age].forEach(function (m, i) {
     var li = document.createElement('li'), b = document.createElement('button'), n = fait[m.id] || 0, ouvert = n > 0 || premier;
     b.type = 'button'; b.className = 'mission' + (n ? ' faite' : '') + (ouvert && !n ? ' ici' : ''); b.disabled = !ouvert; b.dataset.i = i;
-    b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + m.titre + (n ? ', réussie' : ouvert ? '' : ', à débloquer'));
+    b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + m.titre + (n ? ', réussie' : ouvert ? '' : ', à débloquer'));
     b.innerHTML = '<span class="no">' + (i + 1) + '</span>' + m.img + '<b>' + m.titre + '</b><span class="et">' + [0, 1, 2].map(function (k) { return '<i class="' + (k < n ? 'on' : '') + '">' + I.etoile + '</i>'; }).join('') + '</span>';
     b.addEventListener('click', function () { sons.clic(); lancer(i); });
     li.appendChild(b); ol.appendChild(li); if (!n) premier = false;
@@ -205,9 +205,9 @@ function contexte(m, i) {
     // l'agente arrête le temps et explique le danger : jamais d'accident à l'écran
     erreur: function (txt) {
       M.fautes++; var avant = Monde.etat.fige; Monde.etat.fige = true; sons.stop();
-      return dialogue('stop', M.quatre ? 'Stop !' : 'Stop ! Le temps s’arrête.', txt, M.quatre ? I.encore : '', M.quatre ? '' : 'Je réessaie').then(function () { Monde.etat.fige = avant; if (M.consigne && M.quatre) parler(M.consigne); });
+      return dialogue('stop', M.quatre ? 'Stop !' : 'Stop ! Le temps s’arrête.', txt, M.quatre ? I.encore : '', M.quatre ? '' : 'Je réessaie').then(function () { Monde.etat.fige = avant; if (M.consigne && M.quatre) parler(M.consigne); });
     },
-    info: function (txt, titre) { sons.pose(); return dialogue('', titre || 'Bien vu !', txt, M.quatre ? I.suite : '', M.quatre ? '' : 'Continuer'); },
+    info: function (txt, titre) { sons.pose(); return dialogue('', titre || 'Bien vu !', txt, M.quatre ? I.suite : '', M.quatre ? '' : 'Continuer'); },
     hud: function (html, classe) { var h = $('hud'); h.hidden = !html; h.innerHTML = html || ''; h.className = classe || ''; return h; },
     scene: function (html, classe) { var s = $('scene'); s.hidden = false; s.className = classe || ''; s.style.removeProperty('--act'); s.innerHTML = html; return s; },
     finScene: function () { $('scene').hidden = true; $('scene').textContent = ''; },
@@ -245,12 +245,12 @@ function contexte(m, i) {
         var x0 = null, fini = false;
         function vers(d) {
           if (fini) return;
-          if (d !== ordre[k]) { sons.doux(); M.fautes += M.quatre ? 0 : 1; var mot = ordre[k] === 'G' ? (k ? 'encore à gauche' : 'd’abord à gauche') : 'maintenant à droite'; var t = 'Regarde ' + mot + ' !' + (k === 0 ? ' Les voitures les plus proches arrivent de la gauche.' : ''); $('texte').innerHTML = t; if (M.quatre) parler(t); secoue($('consigne')); return; }
+          if (d !== ordre[k]) { sons.doux(); M.fautes += M.quatre ? 0 : 1; var mot = ordre[k] === 'G' ? (k ? 'encore à gauche' : 'd’abord à gauche') : 'maintenant à droite'; var t = 'Regarde ' + mot + ' !' + (k === 0 ? ' Les voitures les plus proches arrivent de la gauche.' : ''); $('texte').innerHTML = t; if (M.quatre) parler(t); secoue($('consigne')); return; }
           var vus = Monde.vehs.filter(function (v) { var c = Math.cos(v.a); return Math.abs(v.y - route) < 40 && (d === 'G' ? c > .7 && v.x < noa.x && noa.x - v.x < 330 : c < -.7 && v.x > noa.x && v.x - noa.x < 330); });
           cone = { d: d, vus: vus }; noa.tete = d === 'G' ? -1 : 1; noa.dx = 0; noa.dy = 1; sons.regard(k);
           h.querySelectorAll('i')[k].classList.add('fait'); k++;
           var cote = d === 'G' ? 'À gauche' : 'À droite', quoi = vus.length ? (vus.length > 1 ? 'des véhicules arrivent' : (vus[0].genre === 'velo' ? 'un vélo arrive' : vus[0].genre === 'bus' ? 'un bus arrive' : 'une voiture arrive')) : 'rien n’arrive';
-          $('texte').innerHTML = cote + ' : ' + quoi + '.'; if (M.quatre) parler(cote + ', ' + quoi + '.');
+          $('texte').innerHTML = cote + ' : ' + quoi + '.'; if (M.quatre) parler(cote + ', ' + quoi + '.');
           $('regG').classList.toggle('appel', ordre[k] === 'G'); $('regD').classList.toggle('appel', ordre[k] === 'D');
           if (k >= 3) { fini = true; setTimeout(function () { if (gen !== g0) return; cone = null; noa.tete = 0; noa.dy = -1; $('regG').hidden = $('regD').hidden = true; M.hud(''); var q = Monde.dessus.indexOf(calque); if (q >= 0) Monde.dessus.splice(q, 1); enlever(); res(); }, 900); }
         }
@@ -293,11 +293,11 @@ function reussite(M) {
   try { if (window.Paquet && typeof window.Paquet.donner === 'function') adr = window.Paquet.donner(age, 'route-' + age + '-' + m.id) || ''; } catch (e) { adr = ''; }
   ecran('bravo'); corps.dataset.ecran = 'bravo';
   $('etoiles').innerHTML = [0, 1, 2].map(function (k) { return '<i class="' + (k < n ? 'on' : '') + '">' + I.etoile + '</i>'; }).join('');
-  $('bravoTitre').textContent = m.bravo || 'Bravo !'; $('bravoTexte').innerHTML = m.regle || '';
-  var p = $('paquet'); p.hidden = !adr; if (adr) { p.href = adr; p.innerHTML = I.paquet + '<span>Tu as gagné un paquet de cartes !<b>Ouvrir mon paquet</b></span>'; }
+  $('bravoTitre').textContent = m.bravo || 'Bravo !'; $('bravoTexte').innerHTML = m.regle || '';
+  var p = $('paquet'); p.hidden = !adr; if (adr) { p.href = adr; p.innerHTML = I.paquet + '<span>Tu as gagné un paquet de cartes !<b>Ouvrir mon paquet</b></span>'; }
   var dernier = courante >= MISSIONS[age].length - 1;
   $('refaire').querySelector('.pic').innerHTML = I.encore; $('suivant').querySelector('.pic').innerHTML = I.suite; $('suivant').querySelector('.mot').textContent = dernier ? 'Les missions' : 'Suivant';
-  sons.fanfare(); if (M.quatre) setTimeout(function () { if (corps.dataset.ecran === 'bravo') parler((m.bravo || 'Bravo !') + ' ' + (m.regle || '')); }, 900);
+  sons.fanfare(); if (M.quatre) setTimeout(function () { if (corps.dataset.ecran === 'bravo') parler((m.bravo || 'Bravo !') + ' ' + (m.regle || '')); }, 900);
   feter();
 }
 function feter() {
