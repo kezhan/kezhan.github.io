@@ -49,7 +49,7 @@
       objet: 'calendrier', nomObjet: "Un calendrier de l'Avent", teinte: '#ffe9b8' },
     { id: 'suede', pays: 'Suède', le: 'la Suède', lat: 62, lon: 15, genre: 'noel', fete: 'La Sainte-Lucie',
       indices: ['Il faut traverser la mer Baltique.', "Ses voisins : la Norvège à l'ouest, la Finlande à l'est.", "C'est un long pays étiré du sud au nord, en Scandinavie."],
-      recit: "Le 13 décembre, la Suède fête la Sainte-Lucie, une fête de la lumière au cœur de l'hiver. Des enfants habillés de blanc chantent en cortège, et l'une d'elles porte une couronne de bougies. On mange des brioches au safran.",
+      recit: "Le 13 décembre, la Suède fête la Sainte-Lucie, une fête de la lumière au cœur de l'hiver. Des enfants habillés de blanc chantent en cortège, et une jeune fille porte une couronne de bougies. On mange des brioches au safran.",
       objet: 'couronne', nomObjet: 'Une couronne de bougies', teinte: '#24408f' },
     { id: 'egypte', pays: 'Égypte', le: "l'Égypte", lat: 27, lon: 30, avant: [['continent', 'AF']], genre: 'autre', fete: "L'Aïd et le Noël copte",
       indices: ['Il faut traverser toute l\'Europe, puis la mer Méditerranée.', "Ses voisins : la Libye à l'ouest, le Soudan au sud.", "C'est le coin nord-est de l'Afrique. Un très long fleuve, le Nil, le traverse."],
