@@ -11,6 +11,7 @@ Ce que ça change (extension glTF KHR_mesh_quantization, lue telle quelle par le
   normales    3 x 32 bits -> 3 x 8 bits normalisés
   couleurs    4 x 16 bits -> 4 x 8 bits normalisés
   poids d'os  4 x 32 bits -> 4 x 8 bits normalisés (somme exacte 255)
+  place dans l'image de peau  2 x 32 bits -> 2 x 16 bits normalisés ; l'image elle-même (JPEG) n'est pas touchée
 Les index, les articulations et les animations ne changent pas. À relancer après outils/dinos.py ou outils/decor.py.
 """
 import json, struct, sys, glob, os
@@ -95,9 +96,15 @@ def allege(chemin):
                 ordre = np.argsort(-(w[k] * 255 - q[k]))
                 for t in range(reste): q[k, ordre[t % 4]] += 1
             a.update(componentType=5121, normalized=True, bufferView=range_(q.astype(np.uint8).tobytes(), 34962))
+        elif r == 'TEXCOORD_0' and x.min() >= 0 and x.max() <= 1:
+            a.update(componentType=5123, normalized=True, bufferView=range_(np.round(x * 65535).astype(np.uint16).tobytes(), 34962)); a.pop('min', None); a.pop('max', None)
         else:
             t = CT[a['componentType']]
             a['bufferView'] = range_(x.astype(t).tobytes(), 34963 if r == 'INDEX' else 34962 if r else None)
+    for im in j.get('images', []):                    # les images de peau (JPEG) sont recopiées telles quelles
+        if 'bufferView' in im:
+            v = j['bufferViews'][im['bufferView']]
+            im['bufferView'] = range_(bytes(bin_[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']]))
     j['bufferViews'] = vues
     while taille % 4: morceaux.append(b'\0'); taille += 1
     j['buffers'] = [{'byteLength': taille}]

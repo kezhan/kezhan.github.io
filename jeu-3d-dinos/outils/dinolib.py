@@ -5,11 +5,12 @@
 #   - son squelette : des pièces séparées (crâne, cou, dos, bassin, queue, pattes…), calculées à partir
 #     du même corps, donc le squelette tient exactement dans l'animal.
 # Repère Blender : x vers l'avant (le museau), y vers la gauche, z vers le haut, en mètres.
-import bpy, bmesh, math
+import bpy, bmesh, math, os, tempfile
 import numpy as np
 from mathutils import Matrix, Vector
 
 Y = np.array([0.0, 1.0, 0.0])
+BLANC = (0.5, 0.012)        # un coin tout blanc de l'image de peau : là, seule la couleur du sommet compte
 TAU = math.pi * 2
 
 
@@ -64,13 +65,15 @@ def poids_chaine(os, u):
 class Forme:
     """Un maillage en construction : sommets, couleur et poids par sommet, faces (lisses ou à facettes)."""
     def __init__(s):
-        s.v, s.c, s.p, s.f, s.l = [], [], [], [], []
+        s.v, s.c, s.p, s.f, s.l, s.uv, s.fuv = [], [], [], [], [], [], {}
 
-    def som(s, p, c, poids=None):
-        s.v.append((float(p[0]), float(p[1]), float(p[2]))); s.c.append(c); s.p.append(poids or {})
+    def som(s, p, c, poids=None, uv=None):
+        s.v.append((float(p[0]), float(p[1]), float(p[2]))); s.c.append(c); s.p.append(poids or {}); s.uv.append(uv or BLANC)
         return len(s.v) - 1
 
-    def face(s, idx, lisse=True):
+    def face(s, idx, lisse=True, uvs=None):
+        """uvs : pour une face à cheval sur la couture de l'image, la place de chaque coin dans l'image."""
+        if uvs: s.fuv[len(s.f)] = uvs
         s.f.append(tuple(idx)); s.l.append(lisse)
 
     def miroir(s, depuis, renomme=None):
@@ -81,9 +84,9 @@ class Forme:
             x, y, z = s.v[i]
             p = s.p[i]
             if renomme: p = {renomme(k): w for k, w in p.items()}
-            s.som((x, -y, z), s.c[i], p)
+            s.som((x, -y, z), s.c[i], p, s.uv[i])
         for i in range(f0, nf):
-            s.face([j - depuis + nv for j in reversed(s.f[i])], s.l[i])
+            s.face([j - depuis + nv for j in reversed(s.f[i])], s.l[i], list(reversed(s.fuv[i])) if i in s.fuv else None)
 
     def objet(s, nom, mat, centre=False):
         me = bpy.data.meshes.new(nom)
@@ -100,6 +103,13 @@ class Forme:
         col = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
         for i, c in enumerate(s.c): col.data[i].color = (c[0], c[1], c[2], 1.0)
         me.color_attributes.active_color = col
+        if any(u != BLANC for u in s.uv):
+            uvl = me.uv_layers.new(name='UVMap')
+            for pol in me.polygons:
+                fu = dict(zip(s.f[pol.index], s.fuv[pol.index])) if pol.index in s.fuv else None
+                for j, li in enumerate(pol.loop_indices):
+                    vi = me.loops[li].vertex_index
+                    uvl.data[li].uv = fu[vi] if fu and vi in fu else s.uv[vi]
         me.materials.append(mat)
         ob = bpy.data.objects.new(nom, me)
         ob.location = tuple(o)
@@ -115,7 +125,7 @@ class Forme:
         return sum(len(f) - 2 for f in s.f)
 
 
-def tube(F, C, W, H=None, cote=Y, n=8, e=2.0, coul=None, poids=None, bouts=(True, True), lisse=True, H2=None):
+def tube(F, C, W, H=None, cote=Y, n=8, e=2.0, coul=None, poids=None, bouts=(True, True), lisse=True, H2=None, uv=None):
     """Loft le long des centres C : anneaux de demi-largeur W (selon `cote`) et demi-hauteur H (H2 vers le bas)."""
     C = np.array(C, float); N = len(C)
     W = np.broadcast_to(np.array(W, float), (N,))
@@ -133,27 +143,28 @@ def tube(F, C, W, H=None, cote=Y, n=8, e=2.0, coul=None, poids=None, bouts=(True
             ca, sa = math.cos(a), math.sin(a)
             cx = math.copysign(abs(ca) ** (2 / e), ca); cy = math.copysign(abs(sa) ** (2 / e), sa)
             p = C[i] + sd * W[i] * cx + up * (H[i] if cy >= 0 else H2[i]) * cy
-            r.append(F.som(p, coul(i, cy, p) if coul else (1, 1, 1), poids(i, p) if poids else None))
+            r.append(F.som(p, coul(i, cy, p) if coul else (1, 1, 1), poids(i, p) if poids else None, uv(i, k / n) if uv else None))
         an.append(r)
     for i in range(N - 1):
         for k in range(n):
-            F.face([an[i][k], an[i][(k + 1) % n], an[i + 1][(k + 1) % n], an[i + 1][k]], lisse)
+            F.face([an[i][k], an[i][(k + 1) % n], an[i + 1][(k + 1) % n], an[i + 1][k]], lisse,
+                   [uv(i, k / n), uv(i, 1.0), uv(i + 1, 1.0), uv(i + 1, k / n)] if uv and k == n - 1 else None)
     for bout, i in ((bouts[0], 0), (bouts[1], N - 1)):
         if bout:
             F.face(an[i] if i else list(reversed(an[i])), lisse and n > 6)
     return an
 
 
-def boule(F, c, r, coul, poids=None, n=8, m=5, rot=None, lisse=True):
+def boule(F, c, r, coul, poids=None, n=8, m=5, rot=None, lisse=True, uv=None):
     """Ellipsoïde de centre c et de rayons r (3), éventuellement tourné par la matrice 3x3 `rot`."""
     c = np.array(c, float); r = np.broadcast_to(np.array(r, float), (3,))
     R = np.eye(3) if rot is None else np.array(rot, float)
     def pt(v): return c + R @ (np.array(v) * r)
-    haut = F.som(pt((0, 0, 1)), coul, poids); bas = F.som(pt((0, 0, -1)), coul, poids)
+    haut = F.som(pt((0, 0, 1)), coul, poids, uv); bas = F.som(pt((0, 0, -1)), coul, poids, uv)
     an = []
     for j in range(1, m):
         ph = math.pi * j / m
-        an.append([F.som(pt((math.sin(ph) * math.cos(TAU * k / n), math.sin(ph) * math.sin(TAU * k / n), math.cos(ph))), coul, poids) for k in range(n)])
+        an.append([F.som(pt((math.sin(ph) * math.cos(TAU * k / n), math.sin(ph) * math.sin(TAU * k / n), math.cos(ph))), coul, poids, uv) for k in range(n)])
     for k in range(n):
         F.face([haut, an[0][k], an[0][(k + 1) % n]], lisse)
         F.face([bas, an[-1][(k + 1) % n], an[-1][k]], lisse)
@@ -205,6 +216,24 @@ class Corps:
         ca, sa = math.cos(a), math.sin(a)
         return s.point(u, k * math.copysign(abs(ca) ** (2 / e), ca), k * math.copysign(abs(sa) ** (2 / e), sa))
 
+    def peau(s, u, ang, k=1.0):
+        """Comme `surface`, plus les bosses de la chair (cuisses, épaules, joues, arcades…) : le squelette, lui, les ignore.
+        Une bosse : (u, angle, étendue en u, étendue en degrés, hauteur en mètres) ; elle existe des deux côtés."""
+        p = s.surface(u, ang, k)
+        B = s.spec.get('bosses')
+        if not B: return p
+        h = 0.0
+        a = (ang + 90) % 360 - 90               # entre -90 et 270
+        for ub, ab, du, da, hb in B:
+            if abs(u - ub) > 2.6 * du: continue
+            for am in (ab, 180 - ab):
+                d = abs(a - ((am + 90) % 360 - 90)); d = min(d, 360 - d)
+                if d < 2.6 * da: h += hb * math.exp(-((u - ub) / du) ** 2 - (d / da) ** 2)
+                if ab == 90 or ab == -90: break
+        if h == 0: return p
+        c = s.centre(u)
+        return p + unit(p - c) * h
+
     def poids(s, u):
         return poids_chaine(s.os, u)
 
@@ -218,32 +247,199 @@ class Corps:
 
 # ------------------------------------------------------------------ l'animal vivant
 
-def couleur_peau(spec, u, cy):
+def _h(i, j, k):
+    x = math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453
+    return x - math.floor(x)
+
+
+def bruit(p, s=1.0):
+    """Bruit lisse entre 0 et 1 au point p (3 nombres), de taille de grain s (en mètres)."""
+    x, y, z = p[0] / s, p[1] / s, p[2] / s
+    i, j, k = math.floor(x), math.floor(y), math.floor(z)
+    fx, fy, fz = doux(x - i), doux(y - j), doux(z - k)
+    def L(a, b, t): return a + (b - a) * t
+    return L(L(L(_h(i, j, k), _h(i + 1, j, k), fx), L(_h(i, j + 1, k), _h(i + 1, j + 1, k), fx), fy),
+             L(L(_h(i, j, k + 1), _h(i + 1, j, k + 1), fx), L(_h(i, j + 1, k + 1), _h(i + 1, j + 1, k + 1), fx), fy), fz)
+
+
+def motifs(spec, c, p, u, cy):
+    """Les motifs peints sur la peau : raies, taches, grain. p : le point (le côté droit est peint comme le gauche)."""
+    pal = spec['coul']; T = spec.get('taille_motif', 1.0)
+    q = (p[0], abs(p[1]), p[2])
+    g = bruit(q, .16 * T) - .5 + (bruit(q, .07 * T) - .5) * .6
+    k = 1 + pal.get('grain', .05) * g
+    return (c[0] * k, c[1] * k, c[2] * k)
+
+
+def couleur_peau(spec, u, cy, p=None):
     pal = spec['coul']
     t = (cy + 1) / 2
-    c = mel(pal['ventre'], pal['flanc'], doux(t / 0.42)) if t < 0.42 else mel(pal['flanc'], pal['dos'], doux((t - 0.42) / 0.4))
-    if 'raies' in pal and cy > -0.1:
-        f, u0, u1 = pal.get('raies_f', 1.4), pal.get('raies_u', (0, 99))[0], pal.get('raies_u', (0, 99))[1]
-        if u0 <= u <= u1:
-            k = 0.5 + 0.5 * math.sin(u * f * TAU)
-            c = mel(c, pal['raies'], doux((k - 0.45) / 0.25) * doux((cy + 0.1) / 0.5) * 0.75)
-    if 'bec' in pal and u > pal['bec_u']:
-        c = mel(c, pal['bec'], doux((u - pal['bec_u']) / 0.5))
+    c = mel(pal['ventre'], pal['flanc'], doux((t - .12) / 0.36)) if t < 0.48 else mel(pal['flanc'], pal['dos'], doux((t - 0.48) / 0.36))
+    if 'echine' in pal: c = mel(c, pal['echine'], doux((cy - .86) / .14) * .8)
+    if p is not None: c = motifs(spec, c, p, u, cy)
+    for cle, sens in (('bec', 1), ('bout', -1)):          # le bec (ou le bout de la queue) change de couleur
+        if cle in pal:
+            k = doux(sens * (u - pal[cle + '_u']) / pal.get(cle + '_l', .5))
+            if k > 0: c = mel(c, pal[cle], k * pal.get(cle + '_force', 1))
     return c
 
 
-def patte_chair(F, spec, pat, cote):
+# L'image de peau : 512 x 256 points. En haut (les trois quarts), le corps déroulé : de la queue (à gauche) au museau,
+# et du ventre (en bas) au dos (au milieu) puis au ventre de l'autre côté. En bas, une bande pour les pattes (du haut
+# de la patte, à gauche, au pied) et un liseré blanc. L'image multiplie la couleur des sommets : blanc = rien.
+TW, TH = 512, 256
+V_CORPS = (.27, .995); V_PATTE = (.035, .25); PW = 160
+
+
+def uv_corps(C, u, a):
+    return (.002 + .996 * u / (C.K - 1), V_CORPS[0] + (V_CORPS[1] - V_CORPS[0]) * a)
+
+
+def uv_patte(t, a):
+    return (.012 + .29 * t, V_PATTE[0] + (V_PATTE[1] - V_PATTE[0]) * a)
+
+
+def uv_plus(x, y):
+    """La zone libre, en bas à droite de l'image : pour une collerette, une aile, des plaques… (x, y entre 0 et 1)."""
+    return (.35 + .64 * x, V_PATTE[0] + (V_PATTE[1] - V_PATTE[0]) * y)
+
+
+class Toile:
+    def __init__(s, spec, graine=5):
+        s.spec = spec; s.K = len(spec['corps']); s.rnd = np.random.RandomState(graine)
+        s.h = int(round((V_CORPS[1] - V_CORPS[0]) * TH)); s.hp = int(round((V_PATTE[1] - V_PATTE[0]) * TH))
+        s.img = np.ones((TH, TW, 3))
+        a = (np.arange(s.h) + .5) / s.h
+        s.U, s.A = np.meshgrid((np.arange(TW) + .5) / TW * (s.K - 1), a)
+        s.CY = -np.cos(TAU * s.A)                       # -1 au ventre, 1 sur le dos
+        s.corps = np.ones((s.h, TW, 3)); s.patte = np.ones((s.hp, PW, 3)); s.plus = np.ones((s.hp, TW - 170, 3))
+        s.T, _ = np.meshgrid((np.arange(PW) + .5 - .012 * TW) / (.29 * TW), np.arange(s.hp))
+        s.PX, s.PY = np.meshgrid((np.arange(TW - 170) + .5 - (.35 * TW - 170)) / (.64 * TW), (np.arange(s.hp) + .5) / s.hp)
+
+    def bruit(s, nu, na, forme=None):
+        """Bruit lisse (0..1), le même des deux côtés de l'animal ; nu, na : nombre de grains en long et en travers."""
+        from PIL import Image
+        h, w = forme or (s.h, TW)
+        g = s.rnd.rand(max(2, na // 2 + 2), max(2, nu + 2)).astype(np.float32)
+        im = np.asarray(Image.fromarray(g).resize((w, (h + 1) // 2), Image.BICUBIC))
+        if forme: return np.clip(np.asarray(Image.fromarray(g).resize((w, h), Image.BICUBIC)), 0, 1)
+        return np.clip(np.vstack([im, im[::-1]])[:h], 0, 1)
+
+    @staticmethod
+    def doux(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
+
+    def teinte(s, masque, coul, zone='corps'):
+        z = getattr(s, zone)
+        z *= 1 - masque[..., None] * (1 - np.clip(np.array(coul), 0, 1)[None, None, :])
+
+    def raies(s, f, coul, u=(0, 99), bas=-.2, long=.8, penche=.1, ondule=.25, large=.5, bord=.14, force=1.0, dec=0.0):
+        """Des raies en travers du dos, qui s'affinent en descendant sur les flancs."""
+        ph = s.U * f + dec + penche * (1 - s.CY) + ondule * (s.bruit(int(s.K * 1.2), 6) - .5) + .08 * (s.bruit(s.K * 5, 24) - .5)
+        k = .5 + .5 * np.sin(ph * TAU)
+        haut = s.doux((s.CY - bas) / long)
+        m = s.doux((k - (1 - large * haut)) / bord) * s.doux((s.U - u[0]) / .5) * s.doux((u[1] - s.U) / .5)
+        s.teinte(m * force, coul)
+
+    def taches(s, coul, grain=(40, 16), seuil=.58, bord=.06, bas=-.6, haut=2.0, u=(0, 99), force=1.0):
+        k = s.bruit(*grain) * .7 + s.bruit(grain[0] * 2, grain[1] * 2) * .3
+        m = s.doux((k - seuil) / bord) * s.doux((s.CY - bas) / .4) * s.doux((haut - s.CY) / .3) * s.doux((s.U - u[0]) / .5) * s.doux((u[1] - s.U) / .5)
+        s.teinte(m * force, coul)
+
+    def bande_dos(s, coul, large=.25, force=1.0, u=(0, 99)):
+        s.teinte(s.doux((s.CY - (1 - large)) / (large * .7)) * force * s.doux((s.U - u[0]) / .5) * s.doux((u[1] - s.U) / .5), coul)
+
+    def anneaux_pattes(s, coul, n=4, de=.25, force=.8, large=.45):
+        k = .5 + .5 * np.sin((s.T * n + .3 * (s.bruit(6, 4, (s.hp, PW)) - .5)) * TAU)
+        s.teinte(s.doux((k - (1 - large)) / .15) * s.doux((s.T - de) / .15) * force, coul, 'patte')
+
+    def ecailles(s, taille=7, force=.16, zone='corps'):
+        """Un pavage de petites écailles rondes : le bord de chacune est un peu plus sombre."""
+        z = getattr(s, zone); h, w = z.shape[:2]
+        ny, nx = h // taille + 3, w // taille + 3
+        px = (np.arange(nx)[None, :] + s.rnd.rand(ny, nx) * .8 + .1) * taille - taille
+        py = (np.arange(ny)[:, None] + s.rnd.rand(ny, nx) * .8 + .1) * taille - taille
+        ton = s.rnd.rand(ny, nx)
+        X, Yy = np.meshgrid(np.arange(w) + .5, np.arange(h) + .5)
+        ci, cj = (Yy // taille).astype(int) + 1, (X // taille).astype(int) + 1
+        d1 = np.full((h, w), 1e9); d2 = np.full((h, w), 1e9); t1 = np.zeros((h, w))
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1):
+                i = np.clip(ci + di, 0, ny - 1); j = np.clip(cj + dj, 0, nx - 1)
+                d = np.hypot(X - px[i, j], Yy - py[i, j])
+                pres = d < d1
+                d2 = np.where(pres, d1, np.minimum(d2, d)); t1 = np.where(pres, ton[i, j], t1); d1 = np.where(pres, d, d1)
+        bordure = 1 - s.doux((d2 - d1) / (taille * .32))
+        z *= (1 - force * bordure - force * .45 * (t1 - .5))[..., None]
+
+    def grain(s, force=.05, zone='corps'):
+        z = getattr(s, zone); z *= (1 + force * (s.rnd.rand(*z.shape[:2]) - .5) * 2)[..., None]
+
+    def image(s, chemin):
+        from PIL import Image
+        v0 = TH - int(round(V_CORPS[1] * TH)); s.img[v0:v0 + s.h] = s.corps[::-1]          # dans le fichier, le haut de l'image est v = 1
+        p0 = TH - int(round(V_PATTE[1] * TH)); s.img[p0:p0 + s.hp, :PW] = s.patte[::-1]; s.img[p0:p0 + s.hp, 170:] = s.plus[::-1]
+        s.img[v0 + s.h:p0] = s.corps[0][None]; s.img[:v0] = s.corps[-1][None]              # pas de liseré entre les zones
+        Image.fromarray((np.clip(s.img, 0, 1) * 255).astype(np.uint8)).save(chemin, quality=88)
+        return chemin
+
+
+def motif_defaut(T):
+    T.ecailles(); T.ecailles(zone='patte'); T.grain()
+
+
+def peau_fine(T, taille=6, force=.16):
+    T.ecailles(taille, force); T.ecailles(taille, force, zone='patte'); T.ecailles(taille, force * .7, zone='plus'); T.grain()
+
+
+def ombre_creux(ob, rayon, force=.55, n=20, graine=3):
+    """Assombrit les creux (dessous du ventre, plis des pattes, pied des plaques) : pour chaque sommet, la part de
+    ciel cachée par le reste de l'animal dans un rayon donné. Donne du volume sans rien coûter au jeu."""
+    from mathutils.bvhtree import BVHTree
+    import random
+    me = ob.data
+    V = [v.co.copy() for v in me.vertices]
+    arbre = BVHTree.FromPolygons(V, [tuple(p.vertices) for p in me.polygons])
+    rnd = random.Random(graine)
+    dirs = []
+    while len(dirs) < n:
+        d = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1)))
+        if 0.2 < d.length < 1: dirs.append(d.normalized())
+    col = me.color_attributes['Col'].data
+    N = [v.normal.copy() for v in me.vertices]
+    occ = []
+    for i, v in enumerate(V):
+        nrm = N[i]; cache = 0; tot = 0
+        for d in dirs:
+            k = d.dot(nrm)
+            if k < 0: d = -d; k = -k
+            if k < .15: continue
+            tot += k
+            if arbre.ray_cast(v + nrm * rayon * .04, d, rayon)[0] is not None: cache += k
+        occ.append(cache / tot if tot else 0)
+    # un petit lissage entre voisins, pour une ombre douce
+    vois = [[] for _ in V]
+    for e in me.edges: a, b = e.vertices; vois[a].append(b); vois[b].append(a)
+    for _ in range(2):
+        occ = [.5 * occ[i] + .5 * (sum(occ[j] for j in vois[i]) / len(vois[i]) if vois[i] else occ[i]) for i in range(len(V))]
+    for i, o in enumerate(occ):
+        k = 1 - force * doux(o * 1.25)
+        c = col[i].color
+        col[i].color = (c[0] * k, c[1] * k * (1 - .04 * o), c[2] * k, 1.0)
+
+
+def patte_chair(F, spec, pat, cote, C=None):
     """Une patte du côté gauche (y > 0) ; l'appelant la recopie en miroir."""
     pal = spec['coul']
     P = np.array([p[:5] for p in pat['pts']], float)
     K = len(P)
-    N = pat.get('anneaux', 3 * (K - 1) + 1)
+    N = pat.get('anneaux', 4 * (K - 1) + 1)
     us = np.linspace(0, K - 1, N)
     V = np.array([spline(P, u) for u in us])
     V[:, 3:] = np.maximum(V[:, 3:], 0.01)
-    if pat.get('arrondi', True):      # le haut de la cuisse s'arrondit et rentre dans le corps
-        d = V[0].copy(); d[2] += d[3] * 0.3; d[1] -= d[4] * 0.3; d[3:] *= 0.55
-        V = np.vstack([d, V]); us = np.concatenate([[0.0], us]); N += 1
+    if pat.get('arrondi', True):      # le haut de la cuisse s'arrondit en dôme et rentre dans le corps
+        d1 = V[0].copy(); d1[2] += d1[3] * 0.2; d1[1] -= d1[4] * 0.22; d1[3:] *= 0.82
+        d0 = V[0].copy(); d0[2] += d0[3] * 0.34; d0[1] -= d0[4] * 0.4; d0[3:] *= 0.45
+        V = np.vstack([d0, d1, V]); us = np.concatenate([[0.0, 0.0], us]); N += 2
     os = [(f"{b}_{pat['nom']}.G", a, c) for b, a, c in pat['os']]
     racine = pat.get('racine')
     def poids(i, p):
@@ -252,38 +448,120 @@ def patte_chair(F, spec, pat, cote):
             k = 1 - us[i] / 0.5
             w = {n: x * (1 - 0.6 * k) for n, x in w.items()}; w[racine] = 0.6 * k
         return w
-    sombre = mel(pal['flanc'], pal['dos'], 0.6)
+    bas = pal.get('patte', mel(pal['flanc'], pal['dos'], 0.7))
+    haut_cy = pat.get('cy', .1)
+    xs = [st[0] for st in spec['corps']]
+    suit = C is not None and all(b > a for a, b in zip(xs, xs[1:]))
     def coul(i, cy, p):
-        return mel(mel(pal['flanc'], pal['ventre'], 0.3 * (p[1] < P[0][1])), sombre, doux(us[i] / (K - 1)) * 0.5)
-    tube(F, V[:, :3], V[:, 4], V[:, 3], cote=Y, n=pat.get('cotes', 12), coul=coul, poids=poids)     # 12 côtés : une cuisse ronde, sans arêtes
+        t = us[i] / (K - 1)
+        if suit:                        # en haut, la patte porte les mêmes couleurs et les mêmes raies que le flanc qu'elle touche
+            ul = float(np.interp(p[0], xs, range(len(xs)))); v = C.val(ul)
+            ce = (p[2] - v[1]) / (v[3] if p[2] > v[1] else v[4])
+            c = couleur_peau(spec, ul, max(-.05 - .2 * t, min(1.0, ce)), p)
+        else:
+            c = couleur_peau(spec, None, haut_cy - .25 * t, p)
+        dedans = doux((V[i][1] - p[1]) / max(V[i][4], .01) * 1.2)          # la face interne est plus claire, comme le ventre
+        c = mel(c, pal['ventre'], .5 * dedans * (1 - .5 * t))
+        c = mel(c, bas, doux((t - .3) / .7) * pal.get('patte_force', .55))
+        return c
+    tube(F, V[:, :3], V[:, 4], V[:, 3], cote=Y, n=pat.get('cotes', 10), coul=coul, poids=poids, uv=lambda i, a: uv_patte(us[i] / (K - 1), a))
     fin = V[-1]; w_pied = {os[-1][0]: 1.0}
-    c_pied = coul(N - 1, 0, fin)
+    c_pied = coul(N - 1, 0, (fin[0], fin[1] + fin[4], fin[2]))
     ongle = pal.get('ongle', lin('#3a3230'))
     r = fin[3]
-    if pat['pied'] == 'rond':
-        boule(F, (fin[0] + r * 0.25, fin[1], r * 0.55), (r * 1.45, r * 1.25, r * 0.6), c_pied, w_pied, n=8, m=4)
-        for k in (-1, 0, 1):
-            boule(F, (fin[0] + r * 1.45 - abs(k) * r * 0.3, fin[1] + k * r * 0.75, r * 0.3), (r * 0.36, r * 0.36, r * 0.32), ongle, w_pied, n=6, m=3)
-    elif pat['pied'] == 'griffes':
+    if pat['pied'] == 'rond':          # un pied en colonne, comme celui d'un éléphant, avec ses ongles devant
+        boule(F, (fin[0] + r * 0.2, fin[1], r * 0.5), (r * 1.32, r * 1.2, r * 0.56), mel(c_pied, bas, .5), w_pied, n=10, m=4)
+        ng = pat.get('ongles', 3)
+        if ng == 1:                     # diplodocus : une seule grande griffe, au pouce
+            a = np.array([fin[0] + r * .9, fin[1] - r * .7, r * .5])
+            pointe(F, a, a + np.array([r * .9, -r * .35, -r * .42]), r * .36, ongle, w_pied, n=6, courbe=(0, 0, r * .2))
+        else:
+            for k in range(ng):
+                a = (k - (ng - 1) / 2) * (1.9 / max(ng, 3))
+                boule(F, (fin[0] + r * 0.2 + r * 1.22 * math.cos(a), fin[1] + r * 1.12 * math.sin(a), r * 0.3), (r * 0.34, r * 0.3, r * 0.34), ongle, w_pied, n=6, m=4)
+    elif pat['pied'] == 'griffes':     # trois doigts posés à plat, chacun fini par une griffe, et un petit doigt en arrière
         L = pat.get('doigt', r * 4)
         for k in (-1, 0, 1):
-            a = np.array([fin[0], fin[1], max(fin[2], r * 0.7)])
-            b = a + np.array([L * (1 - 0.18 * abs(k)) * math.cos(k * 0.45), L * math.sin(k * 0.45), 0]); b[2] = r * 0.3
-            pointe(F, a, b, r * 0.8, c_pied, w_pied, n=6, coul2=ongle, courbe=(0, 0, r * 0.5))
+            a = np.array([fin[0] - r * .2, fin[1], max(fin[2], r * 0.8)])
+            d = np.array([math.cos(k * 0.42), math.sin(k * 0.42), 0.0])
+            Ld = L * (1 - 0.16 * abs(k))
+            pts = [a, a + d * Ld * .3 + (0, 0, -r * .15), a + d * Ld * .62, a + d * Ld * .8]
+            for q in pts[1:]: q[2] = r * .46
+            pts[3][2] = r * .36
+            tube(F, pts, [r * .7, r * .62, r * .52, r * .36], [r * .6, r * .5, r * .44, r * .32], n=7, cote=np.cross(d, (0, 0, 1)),
+                 coul=lambda i, cy, p: mel(c_pied, bas, .3 + .15 * i), poids=lambda i, p: w_pied, bouts=(False, True))
+            b = pts[3] + d * Ld * .3; b[2] = r * .05
+            pointe(F, pts[3], b, r * .34, ongle, w_pied, n=6, courbe=(0, 0, r * .3))
         a = np.array([fin[0], fin[1], max(fin[2], r)])
-        pointe(F, a, a + np.array([-L * 0.4, -r, 0.0]), r * 0.5, c_pied, w_pied, n=5, coul2=ongle)
+        pointe(F, a, a + np.array([-L * 0.36, -r * 1.1, -r * .3]), r * 0.42, c_pied, w_pied, n=5, coul2=ongle)
     elif pat['pied'] == 'main':
         L = pat.get('doigt', r * 2.5)
         d = unit(V[-1][:3] - V[-2][:3])
+        boule(F, fin[:3] + d * r * .3, r * 1.15, c_pied, w_pied, n=7, m=4)
         for k in pat.get('doigts', (-1, 1)):
-            a = fin[:3]
-            pointe(F, a, a + d * L + Y * k * L * 0.35, r * 0.7, c_pied, w_pied, n=5, coul2=ongle, courbe=(0, 0, -L * 0.25))
+            a = fin[:3] + Y * k * r * .5
+            pointe(F, a, a + d * L + Y * k * L * 0.38, r * 0.62, c_pied, w_pied, n=6, coul2=ongle, courbe=(0, 0, -L * 0.3))
+
+
+def oeil_place(spec, C):
+    """(centre du globe, direction du regard, rayon) de l'œil gauche."""
+    uo, ao, ro = spec['oeil']
+    ro = ro * spec.get('oeil_k', 1.45)
+    p = C.peau(uo, ao, 0.97); t, up = C.repere(uo)
+    nrm = p - C.centre(uo); nrm = unit(nrm - t * np.dot(nrm, t))
+    d = unit(nrm * .55 + Y * .6 + t * .12)
+    return p - d * ro * .28, d, ro, t
+
+
+def tete_chair(F, C, spec):
+    """Les yeux (iris, pupille, reflet, paupière qui cligne), l'arcade, les narines, la bouche, les dents."""
+    pal = spec['coul']
+    noir, blanc = lin('#120e0c'), lin('#ffffff')
+    c, d, ro, t = oeil_place(spec, C)
+    uo = spec['oeil'][0]
+    wt = C.poids(uo)
+    a = unit(t - d * np.dot(t, d)); b = np.cross(d, a)
+    R = np.column_stack([a, b, d])
+    peau = couleur_peau(spec, uo, .75)
+    sombre = mel(peau, noir, 0.55)
+    boule(F, c - d * ro * .12, (ro * 1.3, ro * 1.3, ro * .9), sombre, wt, n=10, m=4, rot=R)            # le tour de l'œil
+    iris = pal.get('iris', lin('#f2a81d'))
+    boule(F, c, ro, iris, wt, n=10, m=6, rot=R)
+    boule(F, c + d * ro * .62, (ro * .56, ro * .62, ro * .42), noir, wt, n=8, m=4, rot=R)             # la pupille
+    boule(F, c + d * ro * .88 + b * ro * -.3 + a * ro * .26, ro * .2, blanc, wt, n=6, m=3)             # le reflet : un œil vivant
+    boule(F, c, ro * .5, mel(peau, noir, .3), {'paupiere.G': 1.0}, n=10, m=6, rot=R)                   # la paupière, cachée dans l'œil ; elle gonfle pour cligner
+    _, up = C.repere(uo)
+    k = spec.get('arcade', 1.0)
+    if k:
+        boule(F, c + up * ro * 1.02 + d * ro * .1 + t * ro * .15, (ro * 1.75 * k, ro * .8 * k, ro * .62 * k), mel(peau, pal['dos'], .5), wt, n=8, m=4,
+              rot=np.column_stack([unit(t - up * .16), d, np.cross(unit(t - up * .16), d)]))
+    if 'narine' in spec:
+        un, a_n, rn = spec['narine']
+        pn = C.peau(un, a_n, 0.99); tn, _ = C.repere(un)
+        boule(F, pn, (rn * 1.5, rn, rn), mel(pal['dos'], noir, 0.75), C.poids(un), n=6, m=3, rot=np.column_stack([tn, Y, np.cross(tn, Y)]))
+    if 'bouche' in spec:
+        u0, u1, a0, a1, rb = spec['bouche'][:5]
+        nb = 10
+        us = [u0 + (u1 - u0) * i / (nb - 1) for i in range(nb)]
+        sourire = spec.get('sourire', 10)
+        angs = [a0 + (a1 - a0) * (i / (nb - 1)) ** 1.6 + sourire * max(0, 1 - i / 2.2) ** 2 for i in range(nb)]
+        pts = [C.peau(us[i], angs[i], 1.005) for i in range(nb)]
+        tube(F, pts, [rb * (0.45 + 0.55 * math.sin(math.pi * (0.12 + 0.86 * i / (nb - 1)))) for i in range(nb)], n=5,
+             coul=lambda i, cy, p: mel(pal['ventre'], noir, 0.78), poids=lambda i, p: C.poids(us[i]))
+        dn = spec.get('dents_chair')
+        if dn:
+            for i in range(dn['n']):
+                f = (i + .5) / dn['n']; u = dn['u'][0] + (dn['u'][1] - dn['u'][0]) * f
+                ang = float(np.interp(u, us, angs)) + dn.get('da', 2)
+                q = C.peau(u, ang, 1.0); _, upq = C.repere(u)
+                Ld = dn['long'] * (.6 + .4 * math.sin(math.pi * (.15 + .8 * f))) * (1 if i % 2 else .78)
+                pointe(F, q, q - upq * Ld + Y * Ld * .12, dn['r'], lin('#fffbee'), C.poids(u), n=5, ts=(0, .5, 1.0), bouts=(False, True))
 
 
 def chair(spec):
     C = Corps(spec); F = Forme()
     pal = spec['coul']
-    N, n = spec.get('anneaux', 42), spec.get('cotes', 16)       # assez d'anneaux et de côtés pour un dos et un ventre bien ronds
+    N, n = spec.get('anneaux', 46), spec.get('cotes', 13)       # assez d'anneaux et de côtés pour un corps bien rond et des motifs nets
     us = np.linspace(0, C.K - 1, N)
     an = []
     ssouf = spec.get('souffle')
@@ -294,36 +572,24 @@ def chair(spec):
             w = {a: b * (1 - k) for a, b in w.items()}; w['souffle'] = k
         r = []
         for k in range(n):
-            ang = 360 * k / n
+            ang = -90 + 360 * k / n           # on part du ventre : la couture de l'image de peau est dessous
             cy = math.sin(math.radians(ang))
-            r.append(F.som(C.surface(u, ang), couleur_peau(spec, u, cy), w))
+            p = C.peau(u, ang)
+            r.append(F.som(p, couleur_peau(spec, u, cy, p), w, uv_corps(C, u, k / n)))
         an.append(r)
     for i in range(N - 1):
         for k in range(n):
-            F.face([an[i][k], an[i][(k + 1) % n], an[i + 1][(k + 1) % n], an[i + 1][k]])
+            F.face([an[i][k], an[i][(k + 1) % n], an[i + 1][(k + 1) % n], an[i + 1][k]], True,
+                   [uv_corps(C, us[i], k / n), uv_corps(C, us[i], 1.0), uv_corps(C, us[i + 1], 1.0), uv_corps(C, us[i + 1], k / n)] if k == n - 1 else None)
     F.face(list(reversed(an[0]))); F.face(an[-1])
-    # les yeux, les narines, la bouche
-    noir, blanc = lin('#16110f'), lin('#ffffff')
-    uo, ao, ro = spec['oeil']
-    wt = C.poids(uo)
+    renomme = lambda nom: nom.replace('.G', '.D')
     d0 = len(F.v)
-    p = C.surface(uo, ao, 0.97)
-    boule(F, p, ro * 1.25, mel(pal['dos'], noir, 0.35), wt, n=8, m=4)
-    boule(F, p + Y * ro * 0.45, ro, noir, wt, n=8, m=5)
-    boule(F, p + np.array([ro * 0.35, ro * 1.1, ro * 0.4]), ro * 0.3, blanc, wt, n=5, m=3)
-    if 'narine' in spec:
-        un, a_n, rn = spec['narine']
-        boule(F, C.surface(un, a_n, 0.98), rn, mel(pal['dos'], noir, 0.7), C.poids(un), n=5, m=3)
-    if 'bouche' in spec:
-        u0, u1, a0, a1, rb = spec['bouche']
-        pts = [C.surface(u0 + (u1 - u0) * i / 7, a0 + (a1 - a0) * (i / 7) ** 1.6, 1.0) for i in range(8)]
-        tube(F, pts, [rb * (0.5 + 0.5 * math.sin(math.pi * (0.15 + 0.85 * i / 7))) for i in range(8)], n=4,
-             coul=lambda i, cy, p: mel(pal['ventre'], noir, 0.72), poids=lambda i, p: C.poids(u0 + (u1 - u0) * i / 7))
-    F.miroir(d0)
+    tete_chair(F, C, spec)
+    F.miroir(d0, renomme)
     for pat in spec['pattes']:
         d0 = len(F.v)
-        (pat.get('chair_fait') or (lambda F, C, pat: patte_chair(F, spec, pat, 1)))(F, C, pat)
-        F.miroir(d0, lambda nom: nom.replace('.G', '.D'))
+        (pat.get('chair_fait') or (lambda F, C, pat: patte_chair(F, spec, pat, 1, C)))(F, C, pat)
+        F.miroir(d0, renomme)
     if 'extras' in spec: spec['extras'](F, C, True)
     return F, C
 
@@ -345,6 +611,9 @@ def os_armature(spec, C):
                 L.append((nom, P[a] * (1, sy, 1), P[c] * (1, sy, 1), par)); par = nom
     for n, a, b, par in spec.get('os_plus', []):
         L.append((n, np.array(a, float), np.array(b, float), par))
+    c, d, ro, t = oeil_place(spec, C)                    # une paupière de chaque côté : le jeu la fait cligner
+    for cote, sy in (('G', 1), ('D', -1)):
+        L.append((f'paupiere.{cote}', c * (1, sy, 1), (c + d * ro) * (1, sy, 1), 'tete'))
     return L
 
 
@@ -629,9 +898,9 @@ def squelette(spec, C, mat):
             patte_os(F, spec, pat)
             if pat['nom'] == 'av' and spec.get('omoplate'): omoplate_os(F, C, pat, *spec['omoplate'])
         n0, f0 = len(F.v), len(F.f)
-        M = Forme(); M.v, M.c, M.p, M.f, M.l = list(F.v), list(F.c), list(F.p), list(F.f), list(F.l)
+        M = Forme(); M.v, M.c, M.p, M.f, M.l, M.uv = list(F.v), list(F.c), list(F.p), list(F.f), list(F.l), list(F.uv)
         M.miroir(0)
-        D = Forme(); D.v, D.c, D.p = M.v[n0:], M.c[n0:], M.p[n0:]
+        D = Forme(); D.v, D.c, D.p, D.uv = M.v[n0:], M.c[n0:], M.p[n0:], M.uv[n0:]
         D.f = [tuple(i - n0 for i in f) for f in M.f[f0:]]; D.l = M.l[f0:]
         pieces[pat['nom'] + '_G'] = F; pieces[pat['nom'] + '_D'] = D
     if 'pieces_plus' in spec:
@@ -657,7 +926,12 @@ def fabrique(spec, sortie, avec_squelette=True):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     F, C = chair(spec)
     peau = materiau('peau'); osm = materiau('os', 0.6)
+    T = Toile(spec); spec.get('motif', motif_defaut)(T)
+    img = bpy.data.images.load(T.image(os.path.join(tempfile.gettempdir(), 'peau_' + spec['nom'] + '.jpg')))
+    nt = peau.node_tree; tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = img
+    nt.links.new(tex.outputs['Color'], nt.nodes['Principled BSDF'].inputs['Base Color'])
     ob = F.objet('chair', peau)
+    if spec.get('ao', True): ombre_creux(ob, spec.get('ao_rayon', .09 * (max(p[0] for p in spec['corps']) - min(p[0] for p in spec['corps'])) ** .75 + .2), spec.get('ao_force', .5))
     arm = armature('animal', os_armature(spec, C))
     ob.parent = arm
     mod = ob.modifiers.new('Armature', 'ARMATURE'); mod.object = arm
@@ -671,5 +945,5 @@ def fabrique(spec, sortie, avec_squelette=True):
                               export_apply=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False,
                               export_skins=True, export_force_sampling=True, export_optimize_animation_size=True,
                               export_optimize_animation_keep_anim_armature=False, export_cameras=False, export_lights=False,
-                              export_texcoords=False)
+                              export_texcoords=True, export_image_format='JPEG', export_jpeg_quality=82)
     return stats
