@@ -38,7 +38,7 @@ function sonde() {
         requestAnimationFrame(function (t) { fini({ script: tm - t0, image: Math.max(t, performance.now()) - t0 }); });
       });
       mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
-      setTimeout(function () { if (!vu) { mo.disconnect(); fini(null); } }, 6000);
+      setTimeout(function () { if (!vu) { mo.disconnect(); removeEventListener('pointerdown', pose, true); removeEventListener('click', clique, true); fini(null); } }, 2500);
     });
   };
 }
@@ -69,9 +69,16 @@ async function unePasse(nav, n) {
   async function reaction(nom, sel) {
     var b = await p.evaluate(function (s) { var e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; var r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
     if (!b) { dit('  (passe ' + n + ') cible introuvable pour « ' + nom + ' » : ' + sel); return; }
-    await p.evaluate(function () { window.__sonde.attente = window.__sonde.guetter(); });   // les guetteurs sont posés avant le toucher
-    await p.touchscreen.tap(b.x, b.y);
-    var r = await p.evaluate(function () { return window.__sonde.attente; });
+    // on laisse l'écran se poser : un toucher envoyé dans les dixièmes de seconde qui suivent l'apparition d'un bouton
+    // est parfois perdu par le navigateur (et la version corrigée du jeu l'ignore exprès) ; s'il se perd, on recommence
+    var r = null;
+    for (var essai = 0; essai < 4 && !r; essai++) {
+      await J.pause(650);
+      await p.waitForFunction(function () { return !/\b(attend|ecoute)\b/.test(document.body.className); }, null, { timeout: 5000 }).catch(function () {});
+      await p.evaluate(function () { window.__sonde.attente = window.__sonde.guetter(); });   // les guetteurs sont posés avant le toucher
+      await p.touchscreen.tap(b.x, b.y);
+      r = await p.evaluate(function () { return window.__sonde.attente; });
+    }
     if (r) R.reactions[nom] = { script: arrondi(r.script, 1), image: arrondi(r.image, 1) }; else dit('  (passe ' + n + ') pas de réaction mesurée pour « ' + nom + ' »');
     await J.pause(350);
   }
@@ -120,9 +127,11 @@ async function unePasse(nav, n) {
     await J.toucher(p, '#continuer', 'mesure'); await J.pause(400);
   }
   // 4. la fête de fin de mission, dès le toucher qui l'ouvre
+  await J.pause(700);
+  await p.waitForFunction(function () { return !/\b(attend|ecoute)\b/.test(document.body.className); }, null, { timeout: 5000 }).catch(function () {});
   var bc = await p.locator('#continuer').boundingBox();
   await scene('fête', async function () { await p.touchscreen.tap(bc.x + bc.width / 2, bc.y + bc.height / 2); await J.pause(3500); });
-  if (!(await J.lire(p)).bravo) dit('  (passe ' + n + ') la fête ne s’est pas ouverte');
+  if (!(await J.lire(p)).bravo) throw new Error('la fête ne s’est pas ouverte (toucher perdu) : passe écartée');
   // une seconde fête, pour le délai du toucher qui l'ouvre et celui qui la referme
   await reaction('fête : Toutes les missions → carte', '#versCarte');
   p.erreurs.forEach(function (e) { dit('  (passe ' + n + ') ' + e); });

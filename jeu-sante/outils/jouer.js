@@ -511,7 +511,14 @@ async function epreuves(nav, dossier) {
   await p.goBack({ waitUntil: 'load', timeout: 3000 }).catch(function () { });
   await p.waitForTimeout(300);
   var apresRetour = p.url();
-  console.log('  retour arrière en cours de partie : ' + (apresRetour === avantRetour ? 'on reste dans le jeu' : 'on quitte le jeu vers ' + apresRetour));
+  console.log('  retour arrière en cours de partie : ' + (apresRetour === avantRetour ? 'on reste dans le jeu, écran « ' + (await lire(p)).ecran + ' »' : 'on quitte le jeu vers ' + apresRetour));
+  if (apresRetour === avantRetour && (await lire(p)).ecran !== 'carte') souci(ou + ' : le retour arrière en pleine mission ne ramène pas à la carte');
+  if (apresRetour === avantRetour) {   // la maison, puis une autre mission, puis retour : toujours la carte, jamais hors du jeu
+    await toucher(p, '.mission[data-k="1"]', ou); await p.waitForTimeout(500); await toucher(p, '#maison', ou); await p.waitForTimeout(500);
+    await toucher(p, '.mission[data-k="0"]', ou); await p.waitForTimeout(500);
+    await p.goBack({ waitUntil: 'load', timeout: 3000 }).catch(function () { }); await p.waitForTimeout(400);
+    if (p.url() !== avantRetour || (await lire(p)).ecran !== 'carte') souci(ou + ' : second retour arrière : ' + p.url() + ', écran « ' + (await lire(p)).ecran + ' »');
+  }
   if (apresRetour !== avantRetour && !/about:blank/.test(apresRetour)) { await p.goForward({ waitUntil: 'load' }).catch(function () { }); await p.waitForTimeout(300); }
   if (/about:blank/.test(p.url())) await p.goto(URL_JEU, { waitUntil: 'load' });
   e = await lire(p);
