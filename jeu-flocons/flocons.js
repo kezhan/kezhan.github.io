@@ -224,9 +224,10 @@ function semer() {
   neige.gros = Array.from({ length: nb }, (_, i) => ({ img: neige.images[i % neige.images.length], x: Math.random(), y: Math.random(), t: hasard(26, 62), v: hasard(.012, .03), rot: hasard(0, TAU), vr: hasard(-.4, .4), ph: hasard(0, TAU) }));
   neige.fixe = false;
 }
+const cielFait = new Map();     // un flocon déjà composé pour le ciel n'est pas recomposé à chaque réussite
 function majCiel() {
   const specs = [...memo.fait[7].map(i => cibleDefi(i)), ...memo.fait[4].map(i => cibleMiroir(i)), ...memo.flocons];
-  neige.images = specs.slice(-26).map(s => composer(s, 96, false)); semer();
+  neige.images = specs.slice(-26).map(s => { const c = JSON.stringify(s); if (!cielFait.has(c)) cielFait.set(c, composer(s, 96, false)); return cielFait.get(c); }); semer();
 }
 function tomber(dt, t) {
   if (calme && neige.fixe) return;
