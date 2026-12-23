@@ -220,6 +220,8 @@ body[data-age="4"] .carte-recit { font-size: clamp(19px, 2.3vw, 26px); font-weig
 .final-timbres .timbre { width: 100%; --dent: clamp(3px, .5vw, 5px); }
 .final-mot { margin: 0; max-width: 40em; font-weight: 500; font-size: clamp(15px, min(2vw, 2.9vh), 22px); line-height: 1.3; }
 .final .bouton.grand { background: var(--or); color: var(--encre); }
+/* l'écran final est opaque : une fois son fondu fini, ce qu'il recouvre (aurores floues, neige, globe, barre) n'a plus à être composé à chaque image */
+body[data-ecran="final"] .ciel, body[data-ecran="final"] .scene, body[data-ecran="final"] .barre { visibility: hidden; transition: visibility 0s .8s; }
 
 .source { position: fixed; z-index: 4; left: 0; right: 0; bottom: 2px; margin: 0; text-align: center; font-weight: 500; font-size: 11px; color: rgba(255, 255, 255, .55); pointer-events: none; }
 .source a { color: inherit; pointer-events: auto; }

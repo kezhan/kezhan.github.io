@@ -1039,7 +1039,7 @@
     }
     if (surligne && !reduit) sale = true;
     if (sale) { sale = false; dessiner(t); }
-    if (!reduit) dessinerCiel(t, dt);
+    if (!reduit && ecran !== 'final') dessinerCiel(t, dt);      // l'écran final, opaque, cache le ciel : inutile de le repeindre dessous
     if (feux.on) animerFeux(t, dt);
     requestAnimationFrame(boucle);
   }
