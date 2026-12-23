@@ -89,6 +89,8 @@ window.ILE_DES_JEUX = {
      texte: "Un globe en 3D à faire tourner : continents, océans, pays, jour et nuit, saisons."},
     {dossier: 'jeu-lecture', titre: "La fabrique des syllabes", quartier: 'lettres', lieu: 'lecture',
      texte: "Apprendre à lire : les lettres et leurs sons, les syllabes, les sons ou, on, an, ch, puis des phrases."},
+    {dossier: 'jeu-tables', titre: "L'école des petits sorciers", quartier: 'nombres', lieu: 'tables',
+     texte: "Compter et doubler à 4 ans ; comprendre puis retenir les tables de multiplication à 7 ans."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
