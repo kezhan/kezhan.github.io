@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Planche des modèles</title>
+<!-- Outil d'atelier : outils/planche.html?m=lion,decor:jeep&vue=cote,3q&t=220  (vues : cote, face, haut, 3q, arr) -->
+<style>html,body{margin:0;background:#cfd8e6;font:12px sans-serif}#g{display:flex;flex-wrap:wrap}figure{margin:2px;position:relative}figcaption{position:absolute;left:4px;top:2px}</style>
+<div id="g"></div>
+<script type="module">
+import * as THREE from '../lib/three-gltf.min.js';
+const q = new URLSearchParams(location.search), T = +q.get('t') || 300;
+const noms = (q.get('m') || 'lion').split(','), vues = (q.get('vue') || 'cote,3q').split(',');
+const r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); r.setSize(T, T);
+const mat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .8, side: THREE.DoubleSide});
+for (const m of noms) {      // « decor:jeep » : une seule pièce du fichier decor.glb
+  const [fich, piece] = m.split(':');
+  const g = await new Promise((ok, ko) => new THREE.GLTFLoader().load('../modeles/' + fich + '.glb', ok, null, ko));
+  if (piece) for (const o of [...g.scene.children]) if (o.name !== piece) g.scene.remove(o);
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xcfd8e6);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, 1.7));
+  const sol = new THREE.DirectionalLight(0xffffff, 2.0); sol.position.set(4, 10, 6); sc.add(sol);
+  let tris = 0;
+  g.scene.traverse(o => { if (o.isMesh) { o.material = mat; o.frustumCulled = false; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+  sc.add(g.scene);
+  const b = new THREE.Box3(); g.scene.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox); } });
+  const dim = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+  for (const v of vues) {
+    const R = Math.max(dim.x, dim.y, dim.z) * .56;
+    const cam = new THREE.OrthographicCamera(-R, R, R, -R, -200, 400);
+    const d = {cote: [0, 0, 1], face: [1, .1, .02], haut: [0, 1, .01], '3q': [.8, .4, 1], arr: [-.8, .5, .9]}[v];
+    cam.position.set(c.x + d[0] * 50, c.y + d[1] * 50, c.z + d[2] * 50); cam.lookAt(c);
+    r.render(sc, cam);
+    const k = document.createElement('canvas'); k.width = k.height = T; k.getContext('2d').drawImage(r.domElement, 0, 0);
+    const f = document.createElement('figure'); f.append(k); f.insertAdjacentHTML('beforeend', `<figcaption>${m} ${v} ${Math.round(tris)} tri, ${dim.x.toFixed(2)}×${dim.y.toFixed(2)}×${dim.z.toFixed(2)} m</figcaption>`);
+    document.getElementById('g').append(f);
+  }
+}
+document.title = 'pret';
+</script>
