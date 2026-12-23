@@ -229,7 +229,7 @@ async function debordement(page, nom) {
   await page.close();
 
   /* ---------- tablette debout, téléphone, téléphone couché ---------- */
-  for (var t of !partie('tailles') ? [] : [{ w: 1180, h: 820, nom: 'tablette couchée' }, { w: 820, h: 1180, nom: 'tablette debout' }, { w: 1024, h: 768, nom: 'petite tablette' }, { w: 844, h: 390, nom: 'téléphone couché', dpr: 2 }, { w: 390, h: 844, nom: 'téléphone', dpr: 2 }]) {
+  for (var t of !partie('tailles') ? [] : [{ w: 1180, h: 820, nom: 'tablette couchée' }, { w: 820, h: 1180, nom: 'tablette debout' }, { w: 1024, h: 768, nom: 'petite tablette' }, { w: 844, h: 390, nom: 'téléphone couché', dpr: 2 }, { w: 390, h: 844, nom: 'téléphone', dpr: 2 }].filter(function (x) { return !process.env.TAILLES || process.env.TAILLES.split(',').indexOf(String(x.w)) >= 0; })) {   // TAILLES=390,844 pour n'en rejouer que certaines
     console.log('\n' + t.nom + ' ' + t.w + ' x ' + t.h);
     for (var ag of ['4', '7']) {
       page = await ouvre(nav, { width: t.w, height: t.h }, { dpr: t.dpr });
@@ -293,19 +293,19 @@ async function debordement(page, nom) {
       dit(e.i === 1 && e.erreurs === 0, cm.age + ' ans : un second doigt posé en plein trait ne le casse pas (trait accepté, ' + e.erreurs + ' faute)');
       await touche('touchEnd', []); await pause(cm.age === '4' ? 1500 : 500); e = await etat(page);
       dit(e.i === 1 && e.erreurs === 0, cm.age + ' ans : quand ce second doigt se lève, rien ne bouge');
-      // 4. la paume d'abord (large contact), puis le doigt trace : accepté
-      var V = long(await attendu(page, 1), 6), paume = [V[0][0] + cote * 0.3, V[V.length - 1][1] + cote * 0.02, 5, 42];
+      // 4. la paume d'abord, qui roule un peu sur place, puis le doigt trace : c'est le contact qui glisse qui est le pinceau
+      var V = long(await attendu(page, 1), 6), paume = [V[0][0] + cote * 0.3, V[V.length - 1][1] + cote * 0.02, 5, 30];
       await touche('touchStart', [paume]); await pause(80);
       await touche('touchStart', [paume, [V[0][0], V[0][1], 6]]);
-      for (i = 1; i < V.length; i++) await touche('touchMove', [[paume[0] + (i % 3), paume[1], 5, 42], [V[i][0], V[i][1], 6]]);
+      for (i = 1; i < V.length; i++) await touche('touchMove', [[paume[0] + (i % 3), paume[1], 5, 30], [V[i][0], V[i][1], 6]]);
       await touche('touchEnd', [[V[V.length - 1][0], V[V.length - 1][1], 6]]); await pause(80); e = await etat(page);
       dit(e.fini && e.erreurs === 0, cm.age + ' ans : la paume posée avant le doigt ne casse pas le tracé (caractère fini, ' + e.erreurs + ' faute)');
       await touche('touchEnd', []);
-      // 5. recommencer ; une main posée sans bouger (petit contact) depuis un moment, puis le doigt trace : c'est le doigt qui compte
+      // 5. recommencer ; une main posée sans bouger un instant plus tôt, puis le doigt trace : c'est le doigt qui compte
       await page.click('#efface'); await pause(200);
       A = long(await attendu(page, 0), 6);
-      var pose = [A[0][0] + cote * 0.25, A[0][1] + cote * 0.3, 3];
-      await touche('touchStart', [pose]); await pause(320);
+      var pose = [A[0][0] + cote * 0.25, A[0][1] + cote * 0.3, 3, cm.age === '7' ? 60 : 9];   // à 7 ans : un très large contact, écarté d'emblée
+      await touche('touchStart', [pose]); await pause(40);
       await touche('touchStart', [pose, [A[0][0], A[0][1], 4]]);
       for (i = 1; i < A.length; i++) await touche('touchMove', [pose, [A[i][0], A[i][1], 4]]);
       await touche('touchEnd', [[A[A.length - 1][0], A[A.length - 1][1], 4]]); await pause(80); e = await etat(page);

@@ -11,7 +11,7 @@ function med(a) { a = a.slice().sort(function (x, y) { return x - y; }); return 
 function p95(a) { a = a.slice().sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length * 0.95)] : 0; }
 
 (async function () {
-  var nav = await chromium.launch(), ctx = await nav.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2, hasTouch: true }), page = await ctx.newPage();
+  var nav = await chromium.launch(), ctx = await nav.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: +(process.env.DPR || 2), hasTouch: true }), page = await ctx.newPage();
   await page.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.fulfill({ status: 200, contentType: 'text/css', body: '' }); });
   // les sondes : durée de chaque image, et pour chaque mouvement du doigt, l'instant où de l'encre est posée
   await page.addInitScript(function () {
@@ -27,6 +27,7 @@ function p95(a) { a = a.slice().sort(function (x, y) { return x - y; }); return 
   async function metriques() { var m = (await cdp.send('Performance.getMetrics')).metrics, o = {}; m.forEach(function (x) { o[x.name] = x.value; }); return o; }
   await page.click('.age[data-age="7"]'); await page.click('.etape[data-i="13"]');
   await page.waitForFunction(function () { return window.__pinceau.J.liste.length > 0; });
+  if (process.env.CSS) await page.addStyleTag({ content: process.env.CSS });   // pour essayer une idée sans toucher au jeu
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
 
   // 1. la démonstration animée (elle part toute seule en mode « demo »)
@@ -37,6 +38,7 @@ function p95(a) { a = a.slice().sort(function (x, y) { return x - y; }); return 
   console.log('  images : ' + im.length + ', soit ' + (im.length / 6).toFixed(1) + ' par seconde ; médiane ' + med(im).toFixed(1) + ' ms, 95e centile ' + p95(im).toFixed(1) + ' ms, de plus de 20 ms : ' + im.filter(function (x) { return x > 20; }).length + ', de plus de 34 ms : ' + im.filter(function (x) { return x > 34; }).length);
   console.log('  script par image : ' + ((b.ScriptDuration - a.ScriptDuration) * 1000 / im.length).toFixed(2) + ' ms ; tâches par image : ' + ((b.TaskDuration - a.TaskDuration) * 1000 / im.length).toFixed(2) + ' ms');
 
+  if (process.env.SEULEMENT === 'demo') { await nav.close(); return; }
   // 2. le tracé : les traits de 熊 l'un après l'autre, 60 mouvements par trait, un toutes les 8 ms environ
   await page.evaluate(function () { var T = window.__pinceau.T; T.recommence(); });
   await pause(400);

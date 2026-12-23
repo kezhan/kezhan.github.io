@@ -313,7 +313,7 @@
 
   /* ---------- la tablette : la feuille quadrillée où l'on trace ---------- */
   var T = (function () {
-    var boite = $('tablette'), cF = $('fond'), cE = $('encre'), cV = $('vif'), xF = cF.getContext('2d'), xE = cE.getContext('2d'), xV = cV.getContext('2d');
+    var boite = $('tablette'), cF = $('fond'), cV = $('vif'), xF = cF.getContext('2d'), xV = cV.getContext('2d');   // deux feuilles seulement : le papier (grille, guides, encre posée) et l'encre vive
     var t = { cote: 0, dpr: 1, k: 1, o: 0, g: null, i: 0, mode: '', actif: false, erreurs: 0, aides: 0, main: [], indice: false, ton: 0, age: '7', fini: null, refus: null };
     var pts = [], doigt = null, larg = 0, anim = 0, fondu = 0, demoEnCours = false;
 
@@ -328,13 +328,14 @@
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (c === t.cote && dpr === t.dpr) return;
       t.cote = c; t.dpr = dpr; t.o = c * 0.075; t.k = c * 0.85 / 1024;
-      [cF, cE, cV].forEach(function (cv) { cv.width = Math.round(c * dpr); cv.height = Math.round(c * dpr); });
-      t.fond(); t.encre();
+      [cF, cV].forEach(function (cv) { cv.width = Math.round(c * dpr); cv.height = Math.round(c * dpr); });
+      t.encre();
     };
 
-    // le quadrillage 田字格 puis, selon le mode, ce qu'il reste à suivre
-    t.fond = function () {
-      if (!t.cote) return;
+    // le papier : le quadrillage 田字格, ce qu'il reste à suivre selon le mode, puis les traits déjà réussis, à l'encre
+    var nMontres = null;
+    t.fond = function () { if (!t.cote) return; grille(); poseEncre(xF); };
+    function grille() {
       var c = t.cote, m = c * 0.035, x = xF, g = t.g;
       vide(x); pixels(x);
       x.lineWidth = Math.max(1.5, c * 0.004); x.strokeStyle = 'rgba(200,55,45,.42)'; x.setLineDash([]);
@@ -385,41 +386,56 @@
     }
 
     // les traits déjà réussis, à l'encre ; nDemo : pendant une démonstration, les traits déjà montrés
-    t.encre = function (nDemo) {
-      if (!t.cote) return;
-      vide(xE); if (!t.g && !t.ton) return; unites(xE);
-      if (t.ton) { if (t.i) { xE.strokeStyle = ENCRE; xE.lineWidth = 64; xE.lineCap = 'round'; xE.lineJoin = 'round'; ligne(xE, lisse(COURBES[t.ton]), 1); } return; }
-      var j, n = nDemo != null ? nDemo : t.i;
-      xE.fillStyle = nDemo != null ? '#5b5650' : ENCRE;
-      for (j = 0; j < n; j++) xE.fill(t.g.chemins[j]);
-    };
+    t.encre = function (nDemo) { nMontres = nDemo == null ? null : nDemo; t.fond(); };
+    function poseEncre(x) {
+      if (!t.g && !t.ton) return; unites(x); x.setLineDash([]);
+      if (t.ton) { if (t.i) { x.strokeStyle = ENCRE; x.lineWidth = 64; x.lineCap = 'round'; x.lineJoin = 'round'; ligne(x, lisse(COURBES[t.ton]), 1); } return; }
+      var j, n = nMontres != null ? nMontres : t.i;
+      x.fillStyle = nMontres != null ? '#5b5650' : ENCRE;
+      for (j = 0; j < n; j++) x.fill(t.g.chemins[j]);
+    }
 
-    function effaceVif() { clearTimeout(fondu); cV.classList.remove('part'); vide(xV); }
+    function effaceVif() { clearTimeout(fondu); cV.classList.remove('part'); vide(xV); rangePinceau(); }
     function partVif(apres) {   // l'encre vive s'efface doucement
       clearTimeout(fondu); cV.classList.add('part');
+      rangePinceau();
       fondu = setTimeout(function () { cV.classList.remove('part'); vide(xV); if (apres) apres(); }, calme ? 30 : 260);
     }
-    function stopAnim() { if (anim) cancelAnimationFrame(anim); anim = 0; clearTimeout(t._att); if (demoEnCours) { demoEnCours = false; t.encre(); } }
+    function stopAnim() { if (anim) cancelAnimationFrame(anim); anim = 0; clearTimeout(t._att); rangePinceau(); if (demoEnCours) { demoEnCours = false; t.encre(); } }
 
-    // montre un trait : le pinceau le peint le long de sa médiane
-    function peint(i, f) {
+    // montre un trait : le pinceau le peint le long de sa médiane. Chaque image n'ajoute que le petit bout nouveau (de f0 à f) au lieu
+    // d'effacer et de repeindre toute la feuille, et le pinceau est un élément à part, déplacé sans rien redessiner.
+    function peint(i, f0, f) {
       var g = t.g, md = g.med[i], n = md.length, a = md[0], b = md[1], y = md[n - 1], z = md[n - 2], la = dist(a, b) || 1, lz = dist(y, z) || 1, e = 70 * g.gras;
       var p = [[a[0] + (a[0] - b[0]) / la * e, a[1] + (a[1] - b[1]) / la * e]].concat(md, [[y[0] + (y[0] - z[0]) / lz * e, y[1] + (y[1] - z[1]) / lz * e]]);
-      unites(xV); xV.save(); xV.clip(g.chemins[i]); xV.strokeStyle = ROUGE; xV.lineWidth = 250 * g.gras; xV.lineCap = 'round'; xV.lineJoin = 'round'; ligne(xV, p, f); xV.restore();
+      unites(xV); xV.save(); xV.clip(g.chemins[i]); xV.strokeStyle = ROUGE; xV.lineWidth = 250 * g.gras; xV.lineCap = 'round'; xV.lineJoin = 'round'; morceau(xV, p, f0, f); xV.restore();
       var q = pointA(md, f); pinceau(q[0], q[1]);
     }
-    function pinceau(ux, uy) {   // le pinceau du panda, posé sur la pointe
-      var px = t.o + ux * t.k, py = t.o + uy * t.k, s = t.cote / 520;
-      pixels(xV); xV.save(); xV.translate(px, py); xV.rotate(0.6); xV.scale(s, s);
-      xV.fillStyle = ENCRE; xV.beginPath(); xV.moveTo(0, 0); xV.quadraticCurveTo(-9, -16, -6, -30); xV.lineTo(6, -30); xV.quadraticCurveTo(9, -16, 0, 0); xV.fill();
-      xV.fillStyle = ROUGE; xV.fillRect(-7, -38, 14, 9); xV.fillStyle = '#b98a4a'; xV.fillRect(-5, -112, 10, 75); xV.strokeStyle = ENCRE; xV.lineWidth = 1.5; xV.strokeRect(-5, -112, 10, 75);
-      xV.restore();
+    function morceau(x, p, f0, f1) {   // la ligne p entre les fractions f0 et f1 de sa longueur
+      var tot = longueur(p), d0 = tot * f0, d1 = tot * f1, acc = 0, i, commence = false; x.beginPath();
+      for (i = 1; i < p.length; i++) {
+        var d = dist(p[i - 1], p[i]), u, v;
+        if (acc + d >= d0 && d > 0) {
+          u = Math.max(0, (d0 - acc) / d); v = Math.min(1, (d1 - acc) / d);
+          if (!commence) { x.moveTo(p[i - 1][0] + (p[i][0] - p[i - 1][0]) * u, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * u); commence = true; }
+          x.lineTo(p[i - 1][0] + (p[i][0] - p[i - 1][0]) * v, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * v);
+        }
+        acc += d; if (acc >= d1) break;
+      }
+      x.stroke();
     }
+    var outil = $('pinceau'), sorti = false;
+    function pinceau(ux, uy) {   // le pinceau du panda, posé sur la pointe
+      outil.style.transform = 'translate(' + (t.o + ux * t.k).toFixed(1) + 'px,' + (t.o + uy * t.k).toFixed(1) + 'px) rotate(0.6rad) scale(' + (t.cote / 520).toFixed(3) + ')';
+      if (!sorti) { outil.removeAttribute('hidden'); sorti = true; }
+    }
+    function rangePinceau() { if (sorti) { outil.setAttribute('hidden', ''); sorti = false; } }
     function animeTrait(i, apres) {
-      var duree = calme ? 1 : borne(t.g.lon[i] / t.g.gras * 1.25, 420, 1150), t0 = 0;
+      var duree = calme ? 1 : borne(t.g.lon[i] / t.g.gras * 1.25, 420, 1150), t0 = 0, fait = 0;
+      vide(xV);
       function pas(h) {
-        if (!t0) t0 = h; var f = Math.min(1, (h - t0) / duree);
-        vide(xV); peint(i, f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f));
+        if (!t0) t0 = h; var f = Math.min(1, (h - t0) / duree), e = f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f);
+        peint(i, Math.max(0, fait - 0.02), e); fait = e;
         if (f < 1) anim = requestAnimationFrame(pas); else { anim = 0; t._att = setTimeout(apres, calme ? 500 : 280); }
       }
       anim = requestAnimationFrame(pas);
@@ -436,14 +452,14 @@
       stopAnim(); effaceVif(); demoEnCours = true; var j = 0;
       (function un() {
         if (j >= t.g.n) { t._att = setTimeout(function () { demoEnCours = false; effaceVif(); t.encre(); if (apres) apres(); }, calme ? 900 : 650); return; }
-        animeTrait(j, function () { j++; vide(xV); t.encre(j); un(); });
+        animeTrait(j, function () { j++; vide(xV); rangePinceau(); t.encre(j); un(); });
       })();
     };
 
     /* le pinceau de l'enfant. L'encre est posée tout de suite, dans le pointermove même (pas une image plus tard) ; le trait passe
        par des courbes entre les points du doigt (pas de coins quand la main va vite), s'épaissit quand la main ralentit,
        commence fin (le pinceau se pose) et finit en pointe quand il est levé en plein élan. */
-    var cadre = null, typeDoigt = '', debut = 0, chemin = 0, milieu = null, vit = 0;
+    var cadre = null, typeDoigt = '', chemin = 0, milieu = null, vit = 0;
     function tampon(x, y, w) { xV.beginPath(); xV.arc(x, y, w / 2, 0, 6.2832); xV.fill(); }
     // de a à b en courbe (c : point de contrôle), l'épaisseur glissant de w0 à w1
     function courbe(a, c, b, w0, w1) {
@@ -464,32 +480,40 @@
     }
     function pos(e) { return [e.clientX - cadre.left, e.clientY - cadre.top, e.timeStamp]; }
     function longueurPx() { var s = 0, i; for (i = 1; i < pts.length; i++) s += Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]); return s; }
+    // Quel contact est le pinceau ? Le premier posé… sauf s'il ne trace pas : tant qu'il n'a pas bougé (une paume, une main posée),
+    // un autre contact qui se met à glisser prend sa place. Dès que le pinceau trace, plus rien ne peut le lui prendre.
+    var attente = {};
+    function commence(id, type, p) {
+      stopAnim(); effaceVif();
+      doigt = id; typeDoigt = type; try { cV.setPointerCapture(id); } catch (er) { }
+      larg = t.cote * 0.024; chemin = 0; milieu = null; vit = 0.6; pts = [[p[0], p[1], p[2], larg]];
+      pixels(xV); xV.fillStyle = ENCRE; tampon(p[0], p[1], larg);
+    }
     cV.addEventListener('pointerdown', function (e) {
       if (!t.actif || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      if (e.pointerType === 'touch' && Math.max(e.width || 0, e.height || 0) > 64) return;   // une paume, pas un doigt
+      if (e.pointerType === 'touch' && Math.max(e.width || 0, e.height || 0) > 90) return;   // un contact aussi large, c'est une paume, pas un doigt
+      e.preventDefault();
       if (doigt !== null) {
-        // un second contact ne casse pas le trait en cours… sauf si le premier ne trace pas : une main posée depuis un moment sans bouger
-        // (la paume), ou un doigt alors que le stylet arrive
-        var pose = e.timeStamp - debut > 180 && longueurPx() < 10, stylet = e.pointerType === 'pen' && typeDoigt !== 'pen';
-        if (!pose && !stylet) return;
-        try { cV.releasePointerCapture(doigt); } catch (er) { }
-        doigt = null; vide(xV);
-      }
-      e.preventDefault(); audio();
-      stopAnim(); effaceVif();
-      doigt = e.pointerId; typeDoigt = e.pointerType; debut = e.timeStamp; try { cV.setPointerCapture(doigt); } catch (er) { }
-      cadre = cV.getBoundingClientRect();
-      var p = pos(e); larg = t.cote * 0.024; chemin = 0; milieu = null; vit = 0.6; pts = [[p[0], p[1], p[2], larg]];
-      pixels(xV); xV.fillStyle = ENCRE; tampon(p[0], p[1], larg);
+        if (e.pointerType === 'pen' && typeDoigt !== 'pen') { try { cV.releasePointerCapture(doigt); } catch (er) { } }   // le stylet arrive : c'est lui le pinceau
+        else { if (longueurPx() < 10) attente[e.pointerId] = pos(e); return; }
+      } else { attente = {}; cadre = cV.getBoundingClientRect(); }
+      audio(); commence(e.pointerId, e.pointerType, pos(e));
     });
     cV.addEventListener('pointermove', function (e) {
-      if (e.pointerId !== doigt) return;
+      if (e.pointerId !== doigt) {
+        var a = attente[e.pointerId], p; if (!a || doigt === null) return;
+        if (longueurPx() >= 10) { delete attente[e.pointerId]; return; }
+        p = pos(e); if (Math.abs(p[0] - a[0]) + Math.abs(p[1] - a[1]) < 10) return;
+        try { cV.releasePointerCapture(doigt); } catch (er) { }
+        delete attente[e.pointerId]; commence(e.pointerId, e.pointerType, a);
+      }
       e.preventDefault();
       var l = e.getCoalescedEvents ? e.getCoalescedEvents() : null, i;
       pixels(xV); xV.fillStyle = ENCRE;
       if (l && l.length) for (i = 0; i < l.length; i++) ajoute(pos(l[i])); else ajoute(pos(e));
     });
     function leve(e) {
+      delete attente[e.pointerId];
       if (e.pointerId !== doigt) return;
       doigt = null;
       if (e.type === 'pointercancel') { pts = []; partVif(); return; }   // le système a repris la main : ce n'était pas un trait
@@ -517,8 +541,8 @@
       var g = t.g, v = verdict(geste, g, t.i, t.age, 7 / t.k);   // moins de 7 pixels de chemin : le doigt s'est seulement posé
       if (v === 'ok') {
         t.main.push(compacte(U)); t.i++; t.indice = false; t.encre(); partVif(); eclat(g.med[t.i - 1]);
-        if (t.i >= g.n) { t.actif = false; t.fond(); t.fini(); }
-        else { t.fond(); t.pose(t.i - 1); if (t.mode === 'guide') animeTrait(t.i, function () { partVif(); }); }
+        if (t.i >= g.n) { t.actif = false; t.fini(); }
+        else { t.pose(t.i - 1); if (t.mode === 'guide') animeTrait(t.i, function () { partVif(); }); }
       } else if (v === 'tape') {   // pas une faute : on montre seulement où poser le pinceau et par où passer
         t.refus('tape'); partVif(function () { if (t.actif) { t.indice = true; t.fond(); } });
       } else {
@@ -549,10 +573,10 @@
       t.age = o.age || '7'; t.actif = true; boite.classList.remove('fini');
       t.fini = function () { boite.classList.add('fini'); o.fini(t.erreurs, t.aides, t.main); };
       t.refus = o.refus || function () { }; t.pose = o.pose || function () { };
-      t.mesure(); t.fond(); t.encre();
+      t.mesure(); t.encre();
       if (o.demo) t.demoTout(); else if (t.mode === 'guide') animeTrait(0, function () { partVif(); });
     };
-    t.recommence = function () { if (!t.g && !t.ton) return; stopAnim(); effaceVif(); t.i = 0; t.main = []; t.indice = false; t.actif = true; boite.classList.remove('fini'); t.fond(); t.encre(); };
+    t.recommence = function () { if (!t.g && !t.ton) return; stopAnim(); effaceVif(); t.i = 0; t.main = []; t.indice = false; t.actif = true; boite.classList.remove('fini'); t.encre(); };
     t.quitte = function () { stopAnim(); effaceVif(); t.actif = false; doigt = null; pts = []; };
     t.lache = function () { if (doigt !== null) { doigt = null; pts = []; effaceVif(); } };   // la page passe à l'arrière-plan au milieu d'un trait
     // pour les essais automatiques : où tracer le trait attendu, en pixels de la page
