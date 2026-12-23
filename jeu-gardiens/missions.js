@@ -49,27 +49,27 @@
   function dechet(d, p) { return { d: d, nom: D4[d], p: p }; }
 
   var M4 = [
-    { id: 'tri1', titre: 'Le verre et le bac jaune', icone: 'bacJaune', ville: 'rues', etapes: [{
+    { id: 'tri1', retiens: 'Le verre va dans le bac du verre. Les emballages et les papiers vont dans le bac jaune.', titre: 'Le verre et le bac jaune', icone: 'bacJaune', ville: 'rues', etapes: [{
       type: 'classer', consigne: 'Mets chaque déchet dans la bonne poubelle.', note: 'Parents : ' + NOTE_TRI.charAt(0).toLowerCase() + NOTE_TRI.slice(1),
-      bacs: [BACS.verre, BACS.jaune], objets: [o4.bouteilleVerre, o4.journal, o4.bocal, o4.carton, o4.bouteillePlastique, o4.conserve] }] },
-    { id: 'maison1', titre: 'Les lumières', icone: 'ampoule', ville: 'energie', etapes: [{
+      bacs: [BACS.verre, BACS.jaune], nb: 6, objets: [o4.bouteilleVerre, o4.journal, o4.bocal, o4.carton, o4.bouteillePlastique, o4.conserve, o4.brique, o4.canette] }] },
+    { id: 'maison1', retiens: 'Quand il fait jour, on éteint les lampes : le soleil suffit.', titre: 'Les lumières', icone: 'ampoule', ville: 'energie', etapes: [{
       type: 'maison', soir: false, consigne: 'Il fait jour ! Touche les lampes pour les éteindre.', bravo: 'Bravo ! Le soleil éclaire toute la maison.' }] },
-    { id: 'plage1', titre: 'La plage', icone: 'gobelet', ville: 'riviere', etapes: [{
+    { id: 'plage1', retiens: 'Un déchet ne se jette jamais par terre : il va à la poubelle.', titre: 'La plage', icone: 'gobelet', ville: 'riviere', etapes: [{
       type: 'plage', consigne: 'Touche les déchets pour les ramasser.', bravo: 'La plage est toute propre !',
       objets: surLaPlage([dechet('bouteillePlastique', 0), dechet('canette', 2), dechet('sacPlastique', 9), dechet('gobelet', 4), dechet('conserve', 5), dechet('brique', 7), dechet('canette', 10), dechet('gobelet', 6)]) }] },
-    { id: 'arbres1', titre: 'Les arbres', icone: 'pousse', ville: 'arbres', etapes: [{
+    { id: 'arbres1', retiens: 'Pour grandir, un arbre a besoin de terre, d’eau et de soleil.', titre: 'Les arbres', icone: 'pousse', ville: 'arbres', etapes: [{
       type: 'planter', outils: false, coins: [170, 390, 610, 830], consigne: 'Touche la terre pour planter un arbre. Touche encore pour l’arroser.', bravo: 'Quatre beaux arbres ! Les oiseaux arrivent.' }] },
-    { id: 'tri2', titre: 'Les quatre poubelles', icone: 'bacCompost', ville: 'transport', etapes: [{
+    { id: 'tri2', retiens: 'Les épluchures vont au compost. Ce qui ne se recycle pas va dans la poubelle grise.', titre: 'Les quatre poubelles', icone: 'bacCompost', ville: 'transport', etapes: [{
       type: 'classer', consigne: 'Quatre poubelles ! Mets chaque déchet dans la bonne.', note: 'Parents : ' + NOTE_TRI.charAt(0).toLowerCase() + NOTE_TRI.slice(1),
-      bacs: [BACS.verre, BACS.jaune, BACS.compost, BACS.reste], objets: [o4.bocal, o4.brique, o4.banane, o4.brosse, o4.canette, o4.trognon, o4.eponge, o4.bouteilleVerre] }] },
-    { id: 'maison2', titre: 'Lumières et robinets', icone: 'robinet', ville: 'parc', etapes: [{
+      bacs: [BACS.verre, BACS.jaune, BACS.compost, BACS.reste], nb: 8, objets: [o4.bocal, o4.brique, o4.banane, o4.brosse, o4.canette, o4.trognon, o4.eponge, o4.bouteilleVerre, o4.journal, o4.carton, o4.bouteillePlastique, o4.conserve] }] },
+    { id: 'maison2', retiens: 'On ferme le robinet et on éteint la lumière dès qu’on n’en a plus besoin.', titre: 'Lumières et robinets', icone: 'robinet', ville: 'parc', etapes: [{
       type: 'maison', soir: true, consigne: 'C’est le soir. Ferme les robinets, et éteins ce qui ne sert à personne.', bravo: 'Bravo ! Plus rien ne coule, plus rien ne brille pour rien.',
       garde: 'Quelqu’un lit ici : cette lampe est utile. On la laisse allumée.' }] },
-    { id: 'plage2', titre: 'Les animaux de la plage', icone: 'crabe', ville: 'vie', etapes: [{
+    { id: 'plage2', retiens: 'On ramasse les déchets, mais on laisse les animaux chez eux.', titre: 'Les animaux de la plage', icone: 'crabe', ville: 'vie', etapes: [{
       type: 'plage', consigne: 'Ramasse les déchets. Laisse les animaux tranquilles !', bravo: 'La plage est propre, et les animaux sont chez eux.',
       objets: surLaPlage([dechet('bouteillePlastique', 0), { d: 'crabe', nom: 'un crabe', animal: 1, p: 1, dire: 'Le crabe habite ici. On le laisse tranquille.' }, dechet('canette', 2), dechet('gobelet', 3), { d: 'etoile', nom: 'une étoile de mer', animal: 1, p: 4, dire: 'L’étoile de mer est vivante. On la laisse tranquille.' }, dechet('sacPlastique', 9), dechet('conserve', 5),
         { d: 'coquillage', nom: 'un coquillage', animal: 1, p: 6, dire: 'Le coquillage fait partie de la plage. On le laisse là.' }, dechet('brique', 7), dechet('canette', 8), dechet('bouteillePlastique', 10), { d: 'crabe', nom: 'un crabe', animal: 1, p: 11, dire: 'Le crabe habite ici. On le laisse tranquille.' }, dechet('gobelet', 12)]) }] },
-    { id: 'jardin', titre: 'Le grand jardin', icone: 'arrosoir', ville: 'facades', etapes: [{
+    { id: 'jardin', retiens: 'Pour planter un arbre : on creuse, on pose la petite pousse, puis on arrose.', titre: 'Le grand jardin', icone: 'arrosoir', ville: 'facades', etapes: [{
       type: 'planter', outils: true, coins: [130, 315, 500, 685, 870], consigne: 'Pour chaque arbre : la pelle, la petite pousse, puis l’arrosoir.', bravo: 'Quel beau jardin ! Tu sais planter un arbre.' }] }
   ];
 
@@ -79,17 +79,23 @@
       savoir: 'Depuis 2024, chaque commune doit proposer une solution pour trier les restes de repas : compost, bac spécial ou point d’apport.',
       etapes: [{ type: 'classer', consigne: 'Trie tout ! Attention aux pièges : certains déchets se rapportent dans un point de collecte.', note: NOTE_TRI,
         bacs: [BACS.verre, BACS.jaune, BACS.compost, { id: 'reste', nom: 'Ordures ménagères', d: 'bacReste' }, BACS.collecte],
+        nb: 11,   // onze déchets tirés parmi seize : la partie change, les pièges restent
         objets: [
+          { d: 'bouteilleVerre', nom: 'Bouteille en verre', bac: 'verre', aide: 'Le verre se recycle à l’infini : les bouteilles vont au conteneur à verre, sans bouchon.' },
+          { d: 'bouteillePlastique', nom: 'Bouteille en plastique', bac: 'jaune', aide: 'Les bouteilles et les flacons en plastique sont des emballages : bac jaune, bien vidés.' },
+          { d: 'carton', nom: 'Boîte en carton', bac: 'jaune', aide: 'Les boîtes en carton sont des emballages : bac jaune, aplaties pour gagner de la place.' },
+          { d: 'banane', nom: 'Épluchures', bac: 'compost', aide: 'Les épluchures sont des biodéchets : au compost ou dans le bac à biodéchets, elles redeviennent de la terre.' },
+          { d: 'brosse', nom: 'Brosse à dents', bac: 'reste', aide: 'Une brosse à dents est en plastique, mais ce n’est pas un emballage : elle va aux ordures ménagères, pas dans le bac jaune.' },
           { d: 'bocal', nom: 'Bocal en verre', bac: 'verre', aide: 'Bouteilles, pots et bocaux en verre vont au conteneur à verre, sans bouchon ni couvercle.' },
           { d: 'brique', nom: 'Brique de lait', bac: 'jaune', aide: 'Tous les emballages vont dans le bac jaune : briques, bouteilles et pots en plastique, boîtes en métal, cartons.' },
           { d: 'canette', nom: 'Canette', bac: 'jaune', aide: 'Les emballages en métal se recyclent très bien : bac jaune.' },
           { d: 'journal', nom: 'Journal', bac: 'jaune', aide: 'Dans la plupart des communes, les papiers se trient avec les emballages, dans le bac jaune.' },
           { d: 'trognon', nom: 'Trognon de pomme', bac: 'compost', aide: 'Les restes de fruits et de légumes vont au compost ou dans le bac à biodéchets.' },
-          { d: 'assiette', nom: 'Assiette cassée', bac: 'reste', aide: 'Piège ! La vaisselle ne fond pas comme le verre des bouteilles : elle ne va pas au conteneur à verre, mais aux ordures ménagères (ou à la déchèterie).' },
+          { d: 'assiette', toujours: 1, nom: 'Assiette cassée', bac: 'reste', aide: 'Piège ! La vaisselle ne fond pas comme le verre des bouteilles : elle ne va pas au conteneur à verre, mais aux ordures ménagères (ou à la déchèterie).' },
           { d: 'eponge', nom: 'Éponge usée', bac: 'reste', aide: 'Une éponge usée ne se recycle pas : ordures ménagères.' },
-          { d: 'pile', nom: 'Pile', bac: 'collecte', aide: 'Les piles contiennent des métaux qui polluent : on les rapporte dans un point de collecte, par exemple à l’entrée d’un magasin.' },
+          { d: 'pile', toujours: 1, nom: 'Pile', bac: 'collecte', aide: 'Les piles contiennent des métaux qui polluent : on les rapporte dans un point de collecte, par exemple à l’entrée d’un magasin.' },
           { d: 'ampoule', nom: 'Ampoule', bac: 'collecte', aide: 'Les ampoules à LED ou à économie d’énergie se rapportent en magasin ou à la déchèterie.' },
-          { d: 'medicaments', nom: 'Médicaments', bac: 'collecte', aide: 'Les médicaments qui restent se rapportent à la pharmacie, jamais à la poubelle ni dans les toilettes.' },
+          { d: 'medicaments', toujours: 1, nom: 'Médicaments', bac: 'collecte', aide: 'Les médicaments qui restent se rapportent à la pharmacie, jamais à la poubelle ni dans les toilettes.' },
           { d: 'tshirt', nom: 'Vieux tee-shirt', bac: 'collecte', aide: 'Les vêtements, même usés, se déposent propres et secs dans une borne à textiles : ils seront portés de nouveau ou recyclés.' }
         ] }] },
     { id: 'recycle', titre: 'Une seconde vie', icone: 'boucle', ville: 'facades',
@@ -172,7 +178,7 @@
       ] },
     { id: 'trajets', titre: 'En route !', icone: 'velo', ville: 'transport',
       savoir: 'Marcher et pédaler ne font pas de fumée et font du bien au corps. Pour aller loin, le bus ou le train partagent le trajet entre beaucoup de passagers.',
-      etapes: [{ type: 'quiz', trajets: true, consigne: 'Quel est le moyen le plus malin pour chaque trajet ?', questions: [
+      etapes: [{ type: 'quiz', trajets: true, melange: true, consigne: 'Quel est le moyen le plus malin pour chaque trajet ?', questions: [
         { q: 'Aller chercher le pain à la boulangerie, à 300 mètres de la maison.', choix: [
           { d: 'pied', nom: 'À pied', ok: 1, msg: 'Parfait : 300 mètres, c’est moins de cinq minutes de marche. Aucune fumée, et ça dégourdit les jambes.' },
           { d: 'velo', nom: 'À vélo', ok: 1, msg: 'Ça marche très bien aussi ! Mais pour 300 mètres, le temps de sortir le vélo, on est déjà arrivé à pied.' },
