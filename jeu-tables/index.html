@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’école des petits sorciers</title>
+<meta name="description" content="Un atelier de potions pour apprendre à compter, à additionner et à multiplier : doubles, paquets de deux et partages à 4 ans, rectangles de cases, tables et tableau magique à 7 ans.">
+<meta name="theme-color" content="#1d1438">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<div id="ciel" aria-hidden="true"></div>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir aux potions" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.500M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <ol id="etoiles" aria-label="Étoiles de l’étape" hidden></ol>
+  <button type="button" id="redire" aria-label="Réécouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H10l-5 4z" fill="none"/><path d="M9 10h6" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div id="decor"></div>
+    <div class="titre">
+      <p class="sur">Additions et multiplications</p>
+      <h1>L’école <span>des petits sorciers</span></h1>
+      <p class="histoire">Mirette la grenouille prépare ses potions. Pour chaque recette, il faut bien compter !</p>
+      <div class="ages">
+        <button type="button" class="age" data-age="4"><b>4</b><i>ans</i><span>Compter, les doubles, partager</span></button>
+        <button type="button" class="age" data-age="7"><b>7</b><i>ans</i><span>Les tables de multiplication</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="carte" hidden>
+    <div class="entete">
+      <h2 id="carteTitre">Les potions</h2>
+      <button type="button" id="changer">Changer d’âge</button>
+    </div>
+    <ol id="potions"></ol>
+    <button type="button" id="versTableau" hidden>
+      <span id="miniTableau" aria-hidden="true"></span>
+      <span class="txt"><b>Le tableau magique</b><i>S’entraîner : les produits ratés reviennent plus souvent</i></span>
+    </button>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="carton">
+      <div id="mascotte" aria-hidden="true"></div>
+      <div id="textes">
+        <span id="etiquette"></span>
+        <p id="consigne" aria-live="polite"></p>
+      </div>
+    </div>
+    <div id="scene"></div>
+    <div id="cote" hidden></div>
+    <div id="reponse"></div>
+  </section>
+</main>
+
+<div id="bravo" hidden role="dialog" aria-labelledby="bravoTitre">
+  <div class="panneau">
+    <div id="bravoDessin" aria-hidden="true"></div>
+    <p class="sur" id="bravoSur"></p>
+    <h2 id="bravoTitre"></h2>
+    <p id="bravoTexte"></p>
+    <div class="choix">
+      <a id="paquet" href="#" hidden>Ouvrir mon paquet de cartes</a>
+      <button type="button" id="suite"></button>
+      <button type="button" id="versCarte">Toutes les potions</button>
+    </div>
+  </div>
+</div>
+
+<div id="fete" aria-hidden="true"></div>
+
+<script src="../cartes/paquet.js"></script>
+<script src="exercices.js"></script>
+<script src="dessin.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
