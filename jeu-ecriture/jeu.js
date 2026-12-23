@@ -752,7 +752,9 @@
       return { ecran: document.body.dataset.ecran, age: age, etape: etape && etape.id, fiche: F && F.id, rang: rang, nb: liste.length, phase: T && T.phase, ti: T && T.ti, pos: T && T.pos, traits: F && F.traits.length, fini: T && T.fini,
         raison: T && T.raison, libre: T && T.libre, faits: T && Object.keys(T.faits).length, k: G.k, empile: G.empile, conseil: $('conseil').hidden ? '' : $('conseil').textContent, fautes: T && T.fautes };
     },
-    garde: function () { return JSON.parse(JSON.stringify(etat)); }
+    garde: function () { return JSON.parse(JSON.stringify(etat)); },
+    // ouvre directement une fiche (âge, page, rang, phase) : pour outils/traces.js et outils/jouer.js
+    va: function (a, id, r, ph) { age = String(a); document.body.dataset.age = age; etape = M.ETAPES[age].filter(function (e) { return e.id === id; })[0]; liste = fichesDe(etape); ecrits = []; rang = r || 0; iPhase = ph || 0; ecran('ecrire'); lance(); return liste.length; }
   };
 
   majMain(); accueil();
