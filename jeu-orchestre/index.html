@@ -1007,6 +1007,7 @@ $('#at-menu').addEventListener('click', () => menu());
 document.body.dataset.age = S.age || 4;
 if (S.age) menu();
 addEventListener('pointerdown', audio, { once: true });
+for (const ev of ['pointerup', 'touchend']) addEventListener(ev, () => { if (AC && AC.state !== 'running') AC.resume().catch(() => {}); }); // au doigt, c'est en le relevant que le navigateur autorise le son (premier toucher, retour d'arrière-plan)
 document.addEventListener('visibilitychange', () => { if (document.hidden) { stopPlayer(); atStop(); } });
 window.orchestre = { get jeu() { return G; }, get etat() { return S; } }; // pour regarder où en est le jeu depuis la console
 </script>
