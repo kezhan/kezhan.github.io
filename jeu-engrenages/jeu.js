@@ -19,16 +19,24 @@
   var memo = { muet: false, fait: { '4': [], '7': [] } };
   try {
     var lu = JSON.parse(localStorage.getItem('engrenages-atelier') || 'null');
-    if (lu && lu.fait) { memo.muet = !!lu.muet; ['4', '7'].forEach(function (a) { if (Array.isArray(lu.fait[a])) memo.fait[a] = lu.fait[a]; }); }
+    // une sauvegarde abîmée ne doit rien casser : on ne garde que « réussi ou pas » pour les défis qui existent
+    if (lu && typeof lu === 'object' && lu.fait && typeof lu.fait === 'object') {
+      memo.muet = lu.muet === true;
+      ['4', '7'].forEach(function (a) { if (Array.isArray(lu.fait[a])) memo.fait[a] = Defis[a].map(function (x, k) { return lu.fait[a][k] === 1 || lu.fait[a][k] === true ? 1 : 0; }); });
+    }
   } catch (x) { /* pas de mémoire : on joue quand même */ }
   function garde() { try { localStorage.setItem('engrenages-atelier', JSON.stringify(memo)); } catch (x) { /* tant pis */ } }
 
   var age = '4', num = 0, d = null, pose = {}, pieces = [], scn = {}, jugement = null;
   var fautes = 0, fini = false, verrou = false, marche = true, demo = null, geste = null, choisie = null;
+  var tirage = null, dernier = {}, gele = 0, tBandeau = 0;       // la présentation tirée pour ce défi ; pas de toucher juste après un changement d'écran
   var ang = {}, tourM = 0;
   var minuteries = [];
   function plusTard(f, ms) { var t = setTimeout(f, ms); minuteries.push(t); return t; }
-  function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; if (window.speechSynthesis) speechSynthesis.cancel(); }
+  function chut() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (x) { /* pas de voix */ } }
+  function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; chut(); }
+  // les textes sont écrits avec des espaces simples : on pose ici les espaces insécables de la typographie française
+  function typo(t) { return String(t).replace(/ ([!?;»])/g, '\u202f$1').replace(/« /g, '«\u202f').replace(/ :/g, '\u00a0:'); }
 
   /* ------------------------------------------------------------------ sons et voix */
   var ac = null;
@@ -62,7 +70,8 @@
   }
   var voix = null;
   function choisirVoix() {
-    var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+    var v = [];
+    try { v = (speechSynthesis.getVoices() || []).filter(function (x) { return /^fr/i.test(x.lang); }); } catch (x) { /* pas de voix */ }
     var ici = v.filter(function (x) { return x.localService; });      // une voix de l'appareil, pas un service en ligne
     voix = ici.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || ici[0] || null;
   }
@@ -70,14 +79,14 @@
     if (memo.muet || !window.speechSynthesis || !voix) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(t.replace(/’/g, "'"));
+      var u = new SpeechSynthesisUtterance(t.replace(/’/g, "'").replace(/[\u00a0\u202f]/g, ' '));
       u.voice = voix; u.lang = voix.lang; u.rate = 0.95; u.pitch = 1.1;
       speechSynthesis.speak(u);
     } catch (x) { /* pas de voix : la consigne reste écrite et montrée */ }
   }
   var consigneDite = '';
   function message(t, classe) {
-    var c = $('#consigne'); c.textContent = t; c.className = classe || '';
+    var c = $('#consigne'); c.textContent = typo(t); c.className = classe || '';
     consigneDite = t;
     if (age === '4') dire(t);
   }
@@ -85,7 +94,8 @@
   /* ------------------------------------------------------------------ confettis (canvas) */
   var toile = $('#confettis'), tc = toile.getContext('2d'), grains = [], pluie = false, dpr = 1;
   var TEINTES = ['#ffc93c', '#ff7a59', '#3fd0a8', '#62b8ff', '#fff4dc', '#c79bff'];
-  function taille() { dpr = Math.min(2, window.devicePixelRatio || 1); toile.width = Math.round(innerWidth * dpr); toile.height = Math.round(innerHeight * dpr); }
+  function taille() { dpr = Math.min(1.5, window.devicePixelRatio || 1);       // des confettis n'ont pas besoin de plus : 2 fois moins de points à effacer à chaque image
+    toile.width = Math.round(innerWidth * dpr); toile.height = Math.round(innerHeight * dpr); }
   function confettis(x, y, n) {
     if (CALME) return;
     for (var k = 0; k < n; k++) {
@@ -257,7 +267,7 @@
   function machineRoues() {
     var nombres = age === '7', rail = d.trous.length >= 4 && d.trous.every(function (t) { return t.y === d.trous[0].y; });
     if (rail) {
-      var x0 = d.trous[0].x, x1 = d.trous[d.trous.length - 1].x, y = d.trous[0].y;
+      var xs = d.trous.map(function (t) { return t.x; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y = d.trous[0].y;
       E('rect', { x: x0 - 28, y: y - 17, width: x1 - x0 + 56, height: 34, rx: 17, fill: '#0e2630', stroke: '#9fb7c2', 'stroke-width': 3 }, gMachine);
     }
     function bloc(o) {                                           // le moteur : un boîtier qui dépasse sous sa roue
@@ -269,13 +279,14 @@
     d.trous.forEach(function (t) { if (t.moteur) bloc({ x: t.x, y: t.y, r: 60 }); });
     d.trous.forEach(function (t) {
       var g = E('g', { 'class': 'trou' + (t.cible ? ' cible' : ''), 'data-id': t.id, transform: 'translate(' + t.x + ',' + t.y + ')' }, gMachine);
-      E('circle', { r: rail ? 24 : 46, 'class': 'touche' }, g);
-      E('circle', { r: rail ? 20 : 30, 'class': 'anneau' }, g);
+      E('circle', { r: rail ? 30 : 46, 'class': 'touche' }, g);
+      E('circle', { r: rail ? 22 : 30, 'class': 'anneau' }, g);
       E('circle', { r: 11, fill: '#0e2630' }, g); E('circle', { r: 6, fill: '#ffc93c' }, g);
       scn.trous[t.id] = { def: t, g: g, x: t.x, y: t.y };
     });
     d.roues.forEach(function (o) {
       var g = E('g', { 'class': 'roue-fixe' + (d.question && /rapide|lente/.test(d.question.type) ? ' reponse' : ''), 'data-id': o.id, transform: 'translate(' + o.x + ',' + o.y + ')' }, gMachine);
+      E('circle', { r: o.r + 2 * d.m + 5, 'class': 'halo' }, g);
       var rot = roue(g, o.n, o.r, { moteur: o.moteur, nombre: nombres });
       scn.fixes[o.id] = { rot: rot, g: g, def: o };
     });
@@ -287,7 +298,8 @@
       if (nombres) { scn.gadgetN = E('g', {}, gg); E('circle', { r: 14, fill: '#fff4dc', stroke: '#16323f', 'stroke-width': 2 }, scn.gadgetN); scn.gadgetT = E('text', { 'class': 'dents', y: 5.5 }, scn.gadgetN, ''); }
     }
     if (c && d.but && d.but.sens) {
-      var R = (c.r || 60) + 0.85 * 2 * d.m + 16, b = E('g', { 'class': 'but-sens', transform: 'translate(' + c.x + ',' + c.y + ') rotate(90)' }, gDessus);   // à droite de la roue, là où il y a de la place
+      var autres = d.roues.concat(d.trous).filter(function (o) { return o !== c; }), mx = autres.reduce(function (t, o) { return t + o.x; }, 0) / Math.max(1, autres.length);
+      var R = (c.r || 60) + 0.85 * 2 * d.m + 16, b = E('g', { 'class': 'but-sens', transform: 'translate(' + c.x + ',' + c.y + ') rotate(' + (c.x >= mx ? 90 : -90) + ')' }, gDessus);   // du côté de la roue où il y a de la place
       fleche(b, R, d.but.sens);
     }
     scn.compteurs = {};
@@ -458,11 +470,14 @@
     pieces = []; pose = {}; choisie = null;
     d.tiroir.forEach(function (def, k) {
       var g = E('g', { 'class': 'piece', 'data-k': k }, gPieces), p = { k: k, def: def, g: g, lieu: null, bas: 0 };
-      var corps = E('g', {}, g);
+      var dessous = E('g', {}, g), corps = E('g', {}, g);
       if (d.genre === 'roues') { p.r = Sim.rayon(def, d.m); p.w = p.h = 2 * (p.r + 2 * d.m); p.rot = roue(corps, def, p.r, { nombre: age === '7' }); p.etq = corps.querySelector('.etq'); }
       else if (d.genre === 'balance') { var R = def.m > 1 ? 48 : 33; p.w = 2 * R + 8; p.h = 2.1 * R; p.bas = R * 1.02; var b = E('g', { transform: 'translate(0,' + p.bas + ')' }, corps); bete(b, def.m); }
       else if (d.machine === 'levier') { p.w = 90; p.h = 140; p.bas = 70; var rb = E('g', { transform: 'translate(0,70)' }, corps); p.robot = boulon(rb, { force: d.force, bras: 80 }); }
       else { p.w = 160; p.h = 116; fiche(corps, def.v); }
+      // l'ombre quand on la tient, le halo quand elle est choisie : deux formes toutes prêtes qu'on montre ou qu'on cache
+      if (d.genre === 'roues') { E('circle', { cy: 9, r: p.r + 1.4 * d.m, 'class': 'ombre' }, dessous); E('circle', { r: p.r + 2 * d.m + 5, 'class': 'halo' }, dessous); }
+      else { E('ellipse', { cy: p.h / 2 + 2, rx: p.w * 0.42, ry: 9, 'class': 'ombre' }, dessous); E('rect', { x: -p.w / 2 - 6, y: -p.h / 2 - 6, width: p.w + 12, height: p.h + 12, rx: 22, 'class': 'halo' }, dessous); }
       E('rect', { x: -Math.max(p.w, 100) / 2, y: -Math.max(p.h, 100) / 2, width: Math.max(p.w, 100), height: Math.max(p.h, 100), 'class': 'touche' }, g);
       pieces.push(p);
     });
@@ -494,7 +509,7 @@
   }
   function place(p) {
     p.g.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ',' + p.y.toFixed(1) + ') scale(' + p.s.toFixed(3) + ')');
-    if (p.etq) p.etq.setAttribute('transform', 'scale(' + Math.max(1, 0.8 / p.s).toFixed(3) + ')');     // le nombre de dents reste lisible dans le tiroir
+    if (p.etq && p.s !== p.sEtq) { p.sEtq = p.s; p.etq.setAttribute('transform', 'scale(' + Math.max(1, 0.8 / p.s).toFixed(3) + ')'); }     // le nombre de dents reste lisible dans le tiroir
   }
   function glisse(p, x, y, s, apres) {
     if (CALME) { p.x = x; p.y = y; p.s = s; place(p); if (apres) apres(); return; }
@@ -540,6 +555,7 @@
       if (j.choix !== null) son(ok ? 'monte' : 'effort');
     }
     Object.keys(scn.trous).forEach(function (id) { scn.trous[id].g.classList.toggle('pris', pose[id] !== undefined); });
+    cacheMain(); lance();
     if (posee) apres(posee, j);
     if (j.gagne && !fini) { verrou = true; plusTard(reussi, d.genre === 'roues' ? 1700 : d.genre === 'balance' ? 1500 : 2700); }
   }
@@ -568,6 +584,7 @@
       scn.compteurs[id].g.style.display = o ? '' : 'none';
       if (o) { scn.compteurs[id].rap = j.wm ? Math.abs(s.w[j.roues.indexOf(o)] / j.wm) : 0; scn.compteurs[id].g.setAttribute('transform', 'translate(' + o.x + ',' + Math.max(30, o.y - o.r - 2 * d.m - 30) + ')'); }
     });
+    scn.tBloque = j.bloque ? performance.now() : 0;
     if (j.bloque && marche) son('coince'); else if (j.tourne && marche && !fini) son('tourne');
   }
 
@@ -575,18 +592,19 @@
   var avant = 0, vivant = false;
   function image(t) {
     if (!vivant) return;
-    var dt = Math.min(0.05, (t - avant) / 1000); avant = t;
-    if (d && scn.genre === 'roues') animeRoues(dt, t);
-    else if (d && scn.barre) animeBarre(dt, t);
-    else if (d && scn.essai) animeEssai(dt);
-    requestAnimationFrame(image);
+    var dt = Math.max(0, Math.min(0.05, (t - avant) / 1000)), bouge = false; avant = t;
+    if (!d || document.body.getAttribute('data-ecran') !== 'jeu') { vivant = false; return; }      // accueil, écran final : plus rien à animer ici
+    if (scn.genre === 'roues') bouge = animeRoues(dt, t);
+    else if (scn.barre) bouge = animeBarre(dt, t);
+    else if (scn.essai) bouge = animeEssai(dt);
+    if (bouge) requestAnimationFrame(image); else vivant = false;                                  // tout est immobile : on ne réveille plus le navigateur 60 fois par seconde
   }
   function lance() { if (!vivant) { vivant = true; avant = performance.now(); requestAnimationFrame(image); } }
 
   function animeRoues(dt, t) {
     var V = CALME ? (demo ? 108 : 45) : (demo ? 158 : 105);      // degrés par seconde pour la roue du moteur
-    if (!scn.act) return;
-    var av = marche ? V * dt : 0;
+    if (!scn.act) return false;
+    var av = marche ? V * dt : 0, coince = !!scn.tBloque && marche && !CALME && t - scn.tBloque < 2600, bouge = !!demo || coince;
     if (demo && demo.reste !== undefined) { av = Math.min(av, demo.reste); demo.reste -= av; if (demo.reste <= 1e-6 && !demo.fait) { demo.fait = true; plusTard(demo.fin, 500); } }
     tourM += av;
     scn.ordre.forEach(function (i) {
@@ -596,14 +614,17 @@
       else ang[a.id] = a.phi + 180 + 180 / a.n - a.k * (ang[a.pid] - a.phi);
     });
     scn.act.forEach(function (a) {
-      var v = ang[a.id] + (a.bloque && marche && !CALME ? 2.2 * Math.sin(t / 38) : 0);
-      a.rot.setAttribute('transform', 'rotate(' + v.toFixed(2) + ')');
+      var v = ang[a.id] + (a.bloque && coince ? 2.2 * Math.sin(t / 38) : 0);
+      if (a.w && marche) bouge = true;
+      v = (Math.round(v * 100) / 100) % 360;
+      if (v !== a.vu) { a.vu = v; a.rot.setAttribute('transform', 'rotate(' + v + ')'); }
     });
     if (scn.gadget && scn.cibleId) scn.gadget.setAttribute('transform', 'rotate(' + ang[scn.cibleId].toFixed(2) + ')');
     Object.keys(scn.compteurs).forEach(function (id) {
       var c = scn.compteurs[id], n = Math.floor(tourM * c.rap / 360 + 0.002), txt = n + (n > 1 ? ' tours' : ' tour');
       if (c.txt !== txt) { c.txt = txt; c.t.textContent = txt; if (n) { c.g.classList.remove('top'); void c.g.getBBox(); c.g.classList.add('top'); } }
     });
+    return bouge;
   }
   function animeBarre(dt, t) {
     var k = CALME ? 400 : 60, c = CALME ? 40 : 9;
@@ -611,6 +632,8 @@
     if (scn.angle > scn.max) { scn.angle = scn.max; scn.vit *= -0.25; } else if (scn.angle < -scn.max) { scn.angle = -scn.max; scn.vit *= -0.25; }
     var tremble = scn.force && !CALME && t - scn.force < 1300 ? 0.5 * Math.sin(t / 30) + 0.5 : 0;
     var a0 = scn.angle; scn.angle = a0 + tremble; tourneBarre(); scn.angle = a0;
+    if (!tremble && Math.abs(scn.cible - scn.angle) < 0.01 && Math.abs(scn.vit) < 0.05) { scn.angle = scn.cible; scn.vit = 0; tourneBarre(); return false; }
+    return true;
   }
   function animeEssai(dt) {
     var e = scn.essai; e.t += dt * (CALME ? 3 : 1);
@@ -628,6 +651,7 @@
       poseConvoi();
       if (e.t > 2.6) scn.essai = null;
     }
+    return !!scn.essai;
   }
 
   /* ------------------------------------------------------------------ les aides : expliquer, jamais punir */
@@ -641,21 +665,19 @@
       if (j.bloque) return erreur(a.bloque || 'Tout est coincé ! Ces roues forment une boucle où deux voisines devraient tourner dans le même sens : impossible. Enlève une roue.');
       if (!s.voisins[i].length) {
         if ((t.moteur || t.cible) && d.trous.some(function (x) { return (x.moteur || x.cible) && pose[x.id] === undefined; })) return message('Bien. Pose maintenant l’autre roue : leurs dents doivent se toucher.', '');
-        return erreur(petit ? 'Trop petite ! Elle ne touche pas les autres roues.' : 'Cette roue ne touche aucune voisine : pour s’entraîner, les dents doivent s’emboîter. Essaie une autre taille ou un autre axe.');
+        return erreur(petit ? 'Trop petite ! Elle ne touche pas les autres roues.' : 'Cette roue ne touche aucune voisine : pour qu’une roue en entraîne une autre, leurs dents doivent s’emboîter. Essaie une autre taille ou un autre axe.');
       }
-      if (j.tourne && !j.sensOk) return erreur(a.sens || 'Ça tourne, mais à l’envers ! Chaque roue inverse le sens de la suivante.');
-      if (j.tourne && !j.rapportOk) {
-        var cle = Object.keys(a.rapport || {}).filter(function (c) { return Math.abs(parseFloat(c) - j.rapport) < 1e-3; })[0];
-        return erreur(cle ? a.rapport[cle] : 'Ça tourne, mais pas à la bonne vitesse : ' + (j.rapport > 1 ? fois(j.rapport) + ' fois plus vite que le moteur.' : j.rapport === 1 ? 'aussi vite que le moteur.' : fois(1 / j.rapport) + ' fois moins vite que le moteur.'));
-      }
+      if (j.tourne && (!j.sensOk || !j.rapportOk)) return erreur(aideBut(j));
       if (s.w[i]) return libres ? message(petit ? 'Elle tourne ! Continue.' : 'Elle tourne ! La machine n’est pas encore réparée : continue.', 'oui')
         : erreur(petit ? 'Elle tourne, mais elle ne touche pas la roue d’après.' : 'Cette roue tourne, mais plus loin deux roues ne se touchent pas : la dernière reste immobile.');
-      if (s.voisins[i].length === 1 && !petit) return message('Elle touche une voisine, mais rien ne la fait tourner : relie-la au moteur.', '');
+      // elle touche une voisine, mais rien ne l'entraîne : ce n'est une erreur que s'il ne reste plus de place pour la relier au moteur
+      if (libres) return message(petit ? 'Elle ne tourne pas encore : il manque une roue avant elle.' : 'Elle touche une voisine, mais rien ne la fait tourner encore : relie-la au moteur.', '');
       return erreur(petit ? 'Elle ne touche pas la roue du moteur. Essaie une autre roue.' : 'Cette roue ne touche pas celle qui devrait l’entraîner. Essaie une autre taille.');
     }
     if (d.genre === 'balance') {
       if (!j.tous) return message('Continue : il reste quelqu’un à asseoir.', '');
-      return erreur((j.moment > 0 ? 'Trop loin ! Ça penche de son côté. Rapproche-le du milieu.' : 'Trop près ! Ça penche de l’autre côté. Éloigne-le du milieu.'));
+      var cote = scn.trous[p.lieu].def.d > 0 ? 1 : -1;                 // le côté où l'on vient de l'asseoir
+      return erreur((j.moment * cote > 0 ? 'Trop loin ! Ça penche de son côté. Rapproche-le du milieu.' : 'Trop près ! Ça penche de l’autre côté. Éloigne-le du milieu.'));
     }
     var faut = fois(j.faut);
     if (d.machine === 'levier') return erreur('Trop dur ! À ' + j.choix + ' pas du pivot, il faut une force de ' + faut + ' : Boulon n’a que ' + d.force + '. Plus loin du pivot, il faut moins de force.');
@@ -663,21 +685,48 @@
       : 'Presque ! Deux brins de corde portent la caisse : chacun porte la moitié, soit ' + faut + '. Boulon n’a que ' + d.force + '.');
     return erreur('Trop raide ! Avec cette planche, il faut une force de ' + faut + ' : Boulon n’a que ' + d.force + '. Une pente plus douce demande moins de force.');
   }
+  // ça tourne, mais pas comme demandé : on dit ce qu'on voit (sens, vitesse) et la loi qui permet de corriger
+  function aideBut(j) {
+    var a = d.aides || {}, nom = d.nom || 'l’hélice', Nom = nom.charAt(0).toUpperCase() + nom.slice(1), but = d.but.rapport, r = j.rapport;
+    if (j.rapportOk) return a.sens || 'Ça tourne, mais à l’envers ! Chaque roue inverse le sens de la suivante : compte les roues.';
+    var loi = 'Pour aller ' + fois(1 / but) + ' fois moins vite, il lui faut ' + fois(1 / but) + ' fois plus de dents que la roue du moteur.';
+    if (!j.sensOk) return Nom + ' tourne à l’envers, et pas à la bonne vitesse. Chaque roue inverse le sens. ' + loi;
+    if (Math.abs(r - 1) < 1e-6) return Nom + ' tourne aussi vite que le moteur : sa roue a autant de dents que celle du moteur. ' + loi;
+    if (r > 1) return 'Oh là ! ' + Nom + ' tourne ' + fois(r) + ' fois plus vite que le moteur : une grande roue entraîne une plus petite. ' + loi;
+    return Nom + ' tourne ' + fois(1 / r) + ' fois moins vite que le moteur : ' + (r < but ? 'c’est trop lent. ' : 'ce n’est pas assez lent. ') + loi;
+  }
   function erreur(t) {
     fautes++; son(jugement && jugement.bloque ? 'coince' : 'non'); message(t, 'dit');
     if (fautes >= (age === '4' ? 2 : 3)) plusTard(function () { indice(true); }, age === '4' ? 2600 : 600);
   }
   function indice(auto) {
     if (fini || verrou) return;
-    if (d.question) { if (!auto) { son('aide'); message(d.question.aide, 'dit'); } if (/sens|tours/.test(d.question.type)) montre(); return; }
+    if (d.question) { if (!auto) { son('aide'); message(d.question.indice || d.question.aide, 'dit'); } if (/sens|tours/.test(d.question.type)) montre(); return; }
     son('aide');
     Array.prototype.forEach.call(scene.querySelectorAll('.indice'), function (e) { e.classList.remove('indice'); });
+    cacheMain();
     var mal = pieces.filter(function (p) { return p.lieu && d.solution[p.lieu] === undefined || p.lieu && typeof p.def === 'number' && d.tiroir[d.solution[p.lieu]] !== p.def || p.lieu && typeof p.def !== 'number' && d.solution[p.lieu] !== p.k; })[0];
     if (mal) { mal.g.classList.add('indice'); return message(age === '4' ? 'Cette pièce n’est pas à sa place. Enlève-la.' : 'Un coup de pouce : la pièce qui clignote n’est pas à sa place, enlève-la.', 'dit'); }
     var id = Object.keys(d.solution).filter(function (t) { return pose[t] === undefined; })[0]; if (!id) return;
     var def = d.tiroir[d.solution[id]], p = pieces.filter(function (q) { return !q.lieu && (typeof def === 'number' ? q.def === def : q.k === d.solution[id]); })[0];
     if (p) p.g.classList.add('indice'); scn.trous[id].g.classList.add('indice');
     message(age === '4' ? 'Regarde : la pièce qui clignote va ici.' : 'Un coup de pouce : la pièce qui clignote va sur la place qui clignote.', 'dit');
+    if (p) montreMain(p, scn.trous[id]);
+  }
+  // une main qui montre le geste, de la pièce jusqu'à sa place : pour ceux qui ne lisent pas encore (et quand il n'y a pas de voix)
+  function cacheMain() { if (scn.main) { scn.main.remove(); scn.main = null; } }
+  function montreMain(p, t) {
+    cacheMain();
+    if (CALME || p.lieu) return;
+    var m = monde(t), g = E('g', { 'class': 'main' }, gDessus), h = E('g', { transform: 'rotate(-18)' }, g);
+    g.style.setProperty('--x0', p.x.toFixed(0) + 'px'); g.style.setProperty('--y0', p.y.toFixed(0) + 'px');
+    g.style.setProperty('--x1', m.x.toFixed(0) + 'px'); g.style.setProperty('--y1', (m.y - p.bas).toFixed(0) + 'px');
+    E('rect', { x: -24, y: 36, width: 56, height: 50, rx: 18, fill: '#fff4dc', stroke: '#0e2630', 'stroke-width': 4 }, h);
+    E('rect', { x: -11, y: 0, width: 22, height: 62, rx: 11, fill: '#fff4dc', stroke: '#0e2630', 'stroke-width': 4 }, h);
+    E('path', { d: 'M-8 40v18M14 46v16M30 52v12', stroke: '#0e2630', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none', opacity: 0.5 }, h);
+    E('rect', { x: -9, y: 38, width: 18, height: 22, fill: '#fff4dc' }, h);
+    g.addEventListener('animationend', function () { if (scn.main === g) cacheMain(); });
+    scn.main = g;
   }
 
   /* ------------------------------------------------------------------ les questions */
@@ -689,9 +738,9 @@
       if (q.type === 'sens') {
         var s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '-34 -34 68 60'); s.setAttribute('aria-hidden', 'true');
         fleche(s, 24, v === 'horaire' ? 1 : -1); b.appendChild(s);
-        var l = document.createElement('span'); l.textContent = v === 'horaire' ? 'Comme les aiguilles d’une montre' : 'Dans l’autre sens'; b.appendChild(l);
+        var l = document.createElement('span'); l.textContent = v === 'horaire' ? 'Comme les aiguilles d’une montre' : 'À l’envers des aiguilles d’une montre'; b.appendChild(l);
         b.setAttribute('aria-label', l.textContent);
-      } else b.textContent = v + (v > 1 ? ' tours' : ' tour');
+      } else b.textContent = v + (v > 1 ? '\u00a0tours' : '\u00a0tour');
       b.addEventListener('click', function () { repond(v, b); });
       c.appendChild(b);
     });
@@ -718,7 +767,7 @@
   }
 
   /* ------------------------------------------------------------------ les gestes : glisser, ou toucher puis toucher */
-  function point(ev) { var m = scene.getScreenCTM().inverse(), p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m); return { x: p.x, y: p.y }; }
+  function point(ev, m) { var p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m || scene.getScreenCTM().inverse()); return { x: p.x, y: p.y }; }
   function trouPres(pt, p) {
     var ids = Object.keys(scn.trous), best = null, bd = 1e9;
     ids.forEach(function (id) { var m = monde(scn.trous[id]), dd = Math.hypot(m.x - pt.x, m.y - (pt.y + (p ? p.bas : 0))); if (dd < bd) { bd = dd; best = scn.trous[id]; } });
@@ -749,15 +798,21 @@
     choisie = p; if (p) p.g.classList.add('choisie');
   }
   scene.addEventListener('pointerdown', function (ev) {
-    if (fini || verrou || geste) return;
-    audio();
+    if (fini || verrou || geste || performance.now() < gele) return;          // un seul doigt à la fois ; rien juste après un changement de défi
+    audio(); cacheMain();
     var e = ev.target.closest('.piece'), tr = ev.target.closest('.trou'), rf = ev.target.closest('.roue-fixe.reponse');
-    if (e) {
-      var p = pieces[+e.dataset.k], pt = point(ev);
-      geste = { p: p, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, bouge: false, pt: pt };
+    if (e && choisie && choisie !== pieces[+e.dataset.k] && pieces[+e.dataset.k].lieu) {      // une pièce choisie, et on touche une roue déjà posée : on vise la place sous le doigt
+      var tp = trouPres(point(ev), null), ch = choisie;
+      if (tp) { choisit(null); tente(ch, tp); }
+    } else if (e) {
+      var m = scene.getScreenCTM().inverse(), p = pieces[+e.dataset.k], pt = point(ev, m);
+      geste = { p: p, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, bouge: false, pt: pt, m: m };
       try { scene.setPointerCapture(ev.pointerId); } catch (x) { /* souris de test */ }
       ev.preventDefault();
-    } else if (tr && choisie) { var c = choisie; choisit(null); tente(c, scn.trous[tr.dataset.id]); }
+    } else if (choisie) {                                                       // une pièce est choisie : la place touchée, ou la plus proche du doigt
+      var t = tr ? scn.trous[tr.dataset.id] : trouPres(point(ev), null);
+      if (t) { var c = choisie; choisit(null); tente(c, t); }
+    }
     else if (rf) repond(rf.dataset.id, null);
   });
   scene.addEventListener('pointermove', function (ev) {
@@ -771,14 +826,16 @@
       p.anim = (p.anim || 0) + 1; geste.dx = p.x - geste.pt.x; geste.dy = p.y - geste.pt.y;
       gPieces.appendChild(p.g); p.g.classList.add('tenue');
     }
-    var pt = point(ev);
+    var pt = point(ev, geste.m);
     geste.dx *= 0.8; geste.dy *= 0.8;                             // la pièce vient se centrer sous le doigt
     p.x = pt.x + geste.dx; p.y = pt.y + geste.dy - (ev.pointerType === 'touch' ? 26 : 0); p.s += (1 - p.s) * 0.3; place(p);
     vise(trouPres({ x: p.x, y: p.y }, p));
   });
   function lache(ev) {
-    if (!geste || ev.pointerId !== geste.id) return;
-    var g = geste, p = g.p; geste = null; p.g.classList.remove('tenue'); vise(null);
+    if (!geste || (ev && ev.pointerId !== geste.id)) return;
+    var g = geste, p = g.p, annule = !ev || ev.type !== 'pointerup'; geste = null; p.g.classList.remove('tenue'); vise(null);
+    try { scene.releasePointerCapture(g.id); } catch (x) { /* déjà relâché */ }
+    if (annule && !g.bouge) return;                               // geste annulé avant d'avoir bougé : il ne s'est rien passé
     if (!g.bouge) {                                               // un simple toucher
       if (p.lieu) { son('retour'); auTiroir(p); maj(null); return; }
       var libres = Object.keys(scn.trous).filter(function (id) { return pose[id] === undefined; });
@@ -786,11 +843,13 @@
       if (choisie === p) choisit(null); else { choisit(p); son('prend'); message(age === '4' ? 'Touche maintenant l’endroit où la poser.' : 'Touche maintenant la place où la poser (ou fais-la glisser).', ''); }
       return;
     }
-    var t = ev.type === 'pointercancel' ? null : trouPres({ x: p.x, y: p.y }, p);
+    var t = annule ? null : trouPres({ x: p.x, y: p.y }, p);
     if (t) tente(p, t); else { son('retour'); auTiroir(p); }
   }
   scene.addEventListener('pointerup', lache);
   scene.addEventListener('pointercancel', lache);
+  scene.addEventListener('lostpointercapture', lache);            // le doigt nous a échappé (geste du système, fenêtre qui change) : la pièce rentre au tiroir
+  window.addEventListener('blur', function () { lache(null); });
 
   /* ------------------------------------------------------------------ le déroulement */
   function ecran(q) {
@@ -806,20 +865,29 @@
       if (k === num) b.setAttribute('aria-current', 'step');
       var s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '-20 -20 40 40'); s.setAttribute('aria-hidden', 'true');
       E('path', { d: cheminRoue(8, 13.5) }, s); E('circle', { r: 5 }, s); b.appendChild(s);
-      b.addEventListener('click', function () { if (k !== num) { son('tic'); charge(k); } });
+      b.addEventListener('click', function () { if (k !== num && !geste) { son('tic'); charge(k); } });
       c.appendChild(b);
     });
   }
-  function charge(n) {
+  function charge(n, garder) {                                    // garder : le même défi, présenté pareil (bouton « recommencer »)
     toutArreter();
-    num = n; d = Defis.lire(Defis[age][n]);
+    var def = Defis[age][n], cle = age + '-' + n, c, essais = 0;
+    if (garder && tirage && tirage.cle === cle) c = tirage.c;
+    else do { c = Defis.tirer(def); } while (++essais < 8 && dernier[cle] === c.v + '/' + c.miroir + '/' + c.sens);       // jamais deux fois de suite la même présentation
+    tirage = { cle: cle, c: c }; dernier[cle] = c.v + '/' + c.miroir + '/' + c.sens;
+    num = n; d = Defis.lire(def, c);
     fautes = 0; fini = false; verrou = false; demo = null; geste = null; ang = {}; tourM = 0;
+    gele = performance.now() + 250;
     marche = !(d.question && /sens|tours/.test(d.question.type));
     $('#bandeau').hidden = true;
-    $('#num').textContent = (n + 1) + '/' + Defis[age].length; $('#titre').textContent = d.titre;
+    $('#num').textContent = (n + 1) + '/' + Defis[age].length; $('#titre').textContent = typo(d.titre);
     ecran('jeu'); dessineEtapes(); dessineChoix(); dessineScene();
     message(d.consigne, '');
     lance();
+    // le tout premier défi des petits : une main montre le geste, tant que rien n'est posé
+    if (age === '4' && n === 0 && pieces.length === 1) (function montrer(ms) {
+      plusTard(function () { if (!fini && !verrou && !geste && !pieces[0].lieu) { montreMain(pieces[0], scn.trous[d.trous[0].id]); montrer(9000); } }, ms);
+    })(1400);
   }
   function reussi() {
     if (fini) return;
@@ -829,19 +897,22 @@
     var r = scene.getBoundingClientRect(); confettis(r.left + r.width / 2, r.top + r.height * 0.35, 70);
     var m = $('#medaille'); vide(m); E('path', { d: cheminRoue(10, 20), fill: '#ffc93c', stroke: '#cf9210', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, m);
     E('path', { d: 'M-9 0l6 7 12-13', fill: 'none', stroke: '#16323f', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, m);
-    $('#lecon').textContent = d.bravo;
+    // ce qu'il faut retenir, avec les nombres de ce que l'enfant vient de faire
+    var lecon = d.bravos && jugement && d.bravos[jugement.choix] || d.bravo;
+    if (jugement && jugement.choix) lecon = lecon.replace(/\{n\}/g, Math.abs(jugement.choix));
+    $('#lecon').textContent = typo(lecon);
     $('#suivant').firstChild.textContent = num + 1 < Defis[age].length ? 'Défi suivant ' : 'Terminer ';
-    $('#bandeau').hidden = false; $('#choix').hidden = true;
-    $('#consigne').textContent = 'Bravo !'; $('#consigne').className = 'oui';
-    if (age === '4') dire('Bravo ! ' + d.bravo);
-    consigneDite = d.bravo;
+    $('#bandeau').hidden = false; $('#choix').hidden = true; tBandeau = performance.now();
+    $('#consigne').textContent = typo('Bravo !'); $('#consigne').className = 'oui';
+    if (age === '4') dire('Bravo ! ' + lecon);
+    consigneDite = lecon;
     try { $('#suivant').focus({ preventScroll: true }); } catch (x) { /* vieux navigateur */ }
   }
   var tFeux = [];
   function final() {
-    toutArreter(); ecran('final'); son('fin');
-    $('#mot-fin').textContent = age === '4' ? 'Les roues se touchent, se poussent et tournent : tu es un vrai mécano !'
-      : 'Sens, vitesse, levier, poulies, plan incliné : tu connais les secrets des machines simples.';
+    toutArreter(); ecran('final'); son('fin'); lache(null);
+    $('#mot-fin').textContent = typo(age === '4' ? 'Les roues se touchent, se poussent et tournent : tu es un vrai mécano !'
+      : 'Sens, vitesse, levier, poulies, plan incliné : tu connais les secrets des machines simples.');
     var adresse = '', j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2);
     // un paquet de Cartes des sciences par âge et par jour : la raison empêche d'en regagner en boucle
     try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(age, 'engrenages-' + age + '-' + jour) || ''; } catch (x) { adresse = ''; }
@@ -852,8 +923,17 @@
     }, 200 + k * 600));
     if (age === '4') dire('Bravo ! Toutes les machines sont réparées !');
   }
-  function accueil() { toutArreter(); vivant = false; d = null; ecran('accueil'); }
+  function accueil() { toutArreter(); lache(null); vivant = false; d = null; tirage = null; ecran('accueil'); }
+  // le bouton « retour » du navigateur, en pleine partie, ramène à l'accueil du jeu au lieu de quitter le jeu
+  function quitte() {
+    try { if (history.state && history.state.atelier) { history.back(); return; } } catch (x) { /* pas d'historique */ }
+    accueil();
+  }
+  window.addEventListener('popstate', function () { if (document.body.getAttribute('data-ecran') !== 'accueil') accueil(); });
+  try { if (history.state && history.state.atelier) history.replaceState(null, ''); } catch (x) { /* pas d'historique */ }
   function commence(a) {
+    if (document.body.getAttribute('data-ecran') !== 'accueil') return;        // deuxième toucher d'un double toucher
+    try { if (!(history.state && history.state.atelier)) history.pushState({ atelier: 1 }, ''); } catch (x) { /* pas d'historique */ }
     age = a; document.body.setAttribute('data-age', a);
     var n = 0, liste = Defis[a]; while (n < liste.length && memo.fait[a][n]) n++;
     charge(n >= liste.length ? 0 : n);
@@ -869,7 +949,8 @@
     E('rect', { width: 1200, height: 800, fill: 'url(#mur)' }, s);
     for (k = 0; k < 9; k++) E('path', { d: 'M' + (k * 150 - 20) + ' 0V640', stroke: '#0f2a32', 'stroke-width': 3, opacity: 0.5 }, s);
     function grande(x, y, n, r, duree, sens) {                 // les grandes roues du mur, qui tournent tout doucement (et à l'endroit)
-      var gg = E('g', { transform: 'translate(' + x + ',' + y + ')', opacity: 0.5 }, s), rr = E('g', { 'class': 'lente', style: 'animation-duration:' + duree + 's;animation-direction:' + (sens > 0 ? 'normal' : 'reverse') }, gg);
+      // si lentes qu'une dizaine de petits pas par seconde suffit : six fois moins d'images à redessiner qu'en continu
+      var gg = E('g', { transform: 'translate(' + x + ',' + y + ')', opacity: 0.5 }, s), rr = E('g', { 'class': 'lente', style: 'animation-duration:' + duree + 's;animation-timing-function:steps(' + duree * 10 + ');animation-direction:' + (sens > 0 ? 'normal' : 'reverse') }, gg);
       E('path', { d: cheminRoue(n, r), fill: '#2b6470', stroke: '#0f2a32', 'stroke-width': 4, 'stroke-linejoin': 'round' }, rr);
       E('circle', { r: r * 0.62, fill: '#1d4d57', stroke: '#0f2a32', 'stroke-width': 4 }, rr);
       for (var i = 0; i < 4; i++) E('rect', { x: -r * 0.08, y: -r * 0.62, width: r * 0.16, height: r * 1.24, fill: '#2b6470', stroke: '#0f2a32', 'stroke-width': 3, transform: 'rotate(' + i * 45 + ')' }, rr);
@@ -899,7 +980,7 @@
         var r = n * m, o = { n: n, r: r, x: prec ? prec.x + prec.r + r : x, y: y, w: prec ? -prec.w * prec.n / n : 1 };
         o.a0 = prec ? 180 + 180 / n - (prec.n / n) * prec.a0 : 0;
         var g = E('g', { transform: 'translate(' + o.x + ',' + o.y + ') rotate(' + o.a0.toFixed(2) + ')' }, svg);
-        var t = E('g', { 'class': 'lente', style: 'animation-duration:' + (0.6 * n).toFixed(1) + 's;animation-direction:' + (o.w > 0 ? 'normal' : 'reverse') }, g);
+        var t = E('g', { 'class': 'lente', style: 'animation-duration:' + (0.6 * n).toFixed(1) + 's;animation-timing-function:steps(' + 18 * n + ');animation-direction:' + (o.w > 0 ? 'normal' : 'reverse') }, g);      // 30 pas par seconde
         roue(t, n, r, { moteur: k === 0 });
         prec = o;
       });
@@ -923,27 +1004,36 @@
       maj(null);
     }, 150);
   }
-  if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
-  window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  if (window.speechSynthesis) { choisirVoix(); try { if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); } catch (x) { /* pas de voix */ } }
+  window.addEventListener('pagehide', chut);
+  // onglet caché, tablette en veille : on se tait, on lâche la pièce tenue ; au retour, l'animation reprend d'elle-même
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { chut(); lache(null); try { if (ac && ac.state === 'running') ac.suspend(); } catch (x) { /* tant pis */ } }
+    else if (d) lance();
+  });
   Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { audio(); son('tic'); commence(b.dataset.age); }); });
-  $('#maison').addEventListener('click', function () { son('tic'); accueil(); });
+  $('#maison').addEventListener('click', function () { son('tic'); quitte(); });
   var bs = $('#son');
   function majSon() { bs.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); bs.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
   bs.addEventListener('click', function () {
     memo.muet = !memo.muet; garde(); majSon();
-    if (memo.muet) { if (window.speechSynthesis) speechSynthesis.cancel(); } else { audio(); son('tic'); }
+    if (memo.muet) chut(); else { audio(); son('tic'); }
   });
   majSon();
   $('#redire').addEventListener('click', function () { audio(); son('tic'); if (consigneDite) dire(consigneDite); });
   $('#coup-de-pouce').addEventListener('click', function () { audio(); indice(false); });
-  $('#refaire').addEventListener('click', function () { son('tic'); charge(num); });
-  $('#suivant').addEventListener('click', function () { son('tic'); if (num + 1 < Defis[age].length) charge(num + 1); else final(); });
+  $('#refaire').addEventListener('click', function () { if (geste) return; son('tic'); charge(num, true); });
+  $('#suivant').addEventListener('click', function () {
+    if (!fini || performance.now() - tBandeau < 400) return;        // le bandeau vient d'apparaître sous le doigt : on laisse le temps de le voir
+    son('tic'); if (num + 1 < Defis[age].length) charge(num + 1); else final();
+  });
   $('#rejouer').addEventListener('click', function () { son('tic'); charge(0); });
-  $('#changer').addEventListener('click', function () { son('tic'); accueil(); });
+  $('#changer').addEventListener('click', function () { son('tic'); quitte(); });
 
   // pour les essais automatiques (Playwright) : l'état du jeu, sans rien pouvoir changer
   window.__atelier = { etat: function () {
     return { age: age, num: num, fini: fini, verrou: verrou, fautes: fautes, pose: JSON.parse(JSON.stringify(pose)), solution: d && d.solution, question: d && d.question,
+      reponse: d && d.question ? d.question.reponse : undefined, defi: d && JSON.parse(JSON.stringify(d)), anime: vivant,
       trous: Object.keys(scn.trous || {}).map(function (id) { var m = monde(scn.trous[id]); return { id: id, x: m.x, y: m.y }; }),
       pieces: pieces.map(function (p) { return { k: p.k, def: p.def, lieu: p.lieu, x: p.x, y: p.y }; }) };
   } };

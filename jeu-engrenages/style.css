@@ -16,6 +16,8 @@ p, h1, h2 { margin: 0; }
 /* ---------- le décor ---------- */
 #decor { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #confettis { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+/* derrière le plan de travail, on ne voit plus le mur : ses roues et celles de l'accueil s'arrêtent, le navigateur n'a plus rien à redessiner */
+body:not([data-ecran="accueil"]) .lente { animation-play-state: paused; }
 .lente { animation: tour 60s linear infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes tour { to { transform: rotate(360deg); } }
 .mascotte .bras { animation: coucou 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 6px 7px; }
@@ -86,7 +88,6 @@ body[data-age="4"] #consigne { font-size: clamp(15px, 2.5vh, 21px); }
 #coup-de-pouce { background: var(--or); box-shadow: 0 3px 0 #cf9210; }
 #coup-de-pouce svg { fill: none; stroke: var(--encre); }
 #refaire svg { fill: none; }
-body[data-age="7"] #redire { display: none; }
 
 #zone { min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 8px; }
 #scene { width: 100%; height: 100%; display: block; touch-action: none; overflow: visible; }
@@ -94,15 +95,24 @@ body[data-age="7"] #redire { display: none; }
 
 .touche { fill: transparent; stroke: none; pointer-events: all; }
 .piece { cursor: grab; }
-.piece.tenue { cursor: grabbing; filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .45)); }
-.piece.choisie > g:first-child { filter: drop-shadow(0 0 7px #fff) drop-shadow(0 0 3px #fff); }
-.piece.refus > g:first-child { animation: refus .5s; }
+/* pas de filtre (flou, ombre portée) sur ce qui bouge : l'ombre et le halo sont de simples formes, montrées ou cachées */
+.ombre { fill: rgba(3, 12, 16, .4); opacity: 0; }
+.halo { fill: rgba(255, 255, 255, .16); stroke: #fff; stroke-width: 6; opacity: 0; pointer-events: none; }
+.piece.tenue { cursor: grabbing; }
+.piece.tenue .ombre, .piece.choisie .halo, .roue-fixe.bon .halo { opacity: 1; }
+.piece.refus > g:nth-child(2) { animation: refus .5s; }
 @keyframes refus { 20%, 60% { translate: -9px 0; } 40%, 80% { translate: 9px 0; } }
-.indice > g:first-child, .trou.indice .anneau { animation: clignote .7s ease-in-out infinite; }
+.indice > g:nth-child(2), .trou.indice .anneau { animation: clignote .7s ease-in-out infinite; }
+.piece.indice .halo { opacity: .9; }
 @keyframes clignote { 50% { opacity: .35; } }
 .trou { cursor: pointer; }
-.anneau { fill: rgba(255, 201, 60, .1); stroke: var(--or); stroke-width: 4; stroke-dasharray: 10 9; stroke-linecap: round; animation: attend 1.6s ease-in-out infinite; }
-@keyframes attend { 50% { fill: rgba(255, 201, 60, .3); } }
+.anneau { fill: rgba(255, 201, 60, .22); stroke: var(--or); stroke-width: 4; stroke-dasharray: 10 9; stroke-linecap: round; animation: attend 1.6s ease-in-out infinite; }
+@keyframes attend { 50% { opacity: .55; } }
+.main { pointer-events: none; animation: montre 2.6s ease-in-out 3 both; }
+@keyframes montre {
+  0% { transform: translate(var(--x0), var(--y0)); opacity: 0; } 12%, 24% { transform: translate(var(--x0), var(--y0)); opacity: 1; }
+  68%, 86% { transform: translate(var(--x1), var(--y1)); opacity: 1; } 100% { transform: translate(var(--x1), var(--y1)); opacity: 0; }
+}
 .trou.pris .anneau, .trou.pris .quoi { display: none; }
 .trou.vise .anneau, .trou.indice .anneau { stroke: #fff; stroke-width: 6; fill: rgba(255, 255, 255, .3); }
 .trou .quoi { font-size: 46px; fill: var(--or); }
@@ -113,18 +123,17 @@ body[data-age="7"] #redire { display: none; }
 .sens { pointer-events: none; }
 .but-sens .sens-o { stroke-width: 12; }
 .but-sens .sens-i { stroke: var(--or); stroke-width: 6; stroke-dasharray: 2 11; }
-.coince > .rot path:first-child { stroke: #e5484d; stroke-width: 5; }
+.coince .rot > path:first-child { stroke: #e5484d; stroke-width: 5; }
 .roue-fixe.reponse { cursor: pointer; }
-.roue-fixe.bon { filter: drop-shadow(0 0 10px #fff); }
 .roue-fixe.non { animation: refus .5s; }
 .gadgets { pointer-events: none; }
-.gadgets > g > .rot { opacity: .5; filter: saturate(.3); transition: opacity .4s, filter .4s; }
-.gadgets > g.vif > .rot { opacity: 1; filter: none; }
+.gadgets > g > .rot { opacity: .45; transition: opacity .4s; }
+.gadgets > g.vif > .rot { opacity: 1; }
 .gadgets > g.attend > .rot { opacity: .3; }
 .compteur rect { fill: var(--creme); stroke: var(--encre); stroke-width: 3; }
 .compteur text { font-size: 20px; fill: var(--encre); }
-.compteur.top rect { animation: top .4s; }
-@keyframes top { 30% { fill: var(--or); } }
+.compteur.top text { animation: top .4s; transform-box: fill-box; transform-origin: center; }
+@keyframes top { 30% { transform: scale(1.3); } }
 .etiquette { font-size: 19px; fill: var(--creme); font-weight: 700 !important; }
 .pas { font-size: 22px; fill: var(--creme); }
 .poids { font-size: 24px; fill: var(--encre); }
@@ -154,6 +163,7 @@ body[data-age="4"] .rep { min-height: 96px; } body[data-age="4"] .rep svg { widt
 #bandeau { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 14px; border-radius: 20px;
   background: var(--creme); box-shadow: 0 5px 0 #d9c7a0, 0 12px 30px rgba(0, 0, 0, .4); animation: monte .35s cubic-bezier(.3, 1.5, .5, 1); }
 @keyframes monte { from { transform: translateY(40px); opacity: 0; } }
+@keyframes descend { from { transform: translateY(-30px); opacity: 0; } }
 #medaille { flex: none; width: 56px; height: 56px; animation: tour 8s linear infinite; }
 #lecon { flex: 1; min-width: 0; font-weight: 700; font-size: clamp(15px, 2.5vh, 21px); line-height: 1.2; color: var(--encre); }
 #suivant { flex: none; min-height: 58px; padding: 6px 24px; border-radius: 29px; background: var(--menthe); color: #073a30; font-weight: 800; font-size: clamp(17px, 2.7vh, 22px);
@@ -179,8 +189,10 @@ body[data-age="4"] .rep { min-height: 96px; } body[data-age="4"] .rep svg { widt
 /* ---------- petits écrans ---------- */
 @media (max-width: 620px) {
   #barre a { padding: 0 10px; font-size: 15px; } #barre { gap: 5px; }
-  #etapes { left: 190px; right: 6px; gap: 0; }
-  #jeu { left: 4px; right: 4px; top: 56px; bottom: calc(4px + var(--bas)); border-radius: 18px; }
+  /* écran étroit : les dix étapes passent sous la barre, sur deux rangées, pour rester assez grandes sous le doigt */
+  #etapes { left: 6px; right: 6px; top: 56px; height: auto; flex-wrap: wrap; gap: 0; }
+  .etape { flex: 0 0 20%; max-width: 68px; }
+  #jeu { left: 4px; right: 4px; top: 146px; bottom: calc(4px + var(--bas)); border-radius: 18px; }
   #fiche { flex-wrap: wrap; gap: 8px; padding: 6px; margin: 6px 6px 0; }
   #fiche .txt { order: 3; flex-basis: 100%; }
   .outils { margin-left: auto; } .outils button, #num { width: 44px; height: 44px; } #num { width: auto; }
@@ -191,14 +203,14 @@ body[data-age="4"] .rep { min-height: 96px; } body[data-age="4"] .rep svg { widt
 }
 @media (max-height: 520px) {
   #jeu { top: 54px; } #fiche { padding: 4px 8px; margin-top: 5px; }
-  #num, .outils button { height: 40px; width: 40px; min-width: 40px; } #num { width: auto; }
+  #num, .outils button { height: 44px; width: 44px; min-width: 44px; } #num { width: auto; }
   .rep { min-height: 52px; flex-direction: row; gap: 8px; } .rep svg { width: 52px; height: 44px; } body[data-age="4"] .rep { min-height: 56px; } body[data-age="4"] .rep svg { width: 60px; height: 50px; }
-  #choix { padding-bottom: 6px; } #bandeau { padding: 6px 10px; } #medaille { width: 40px; height: 40px; } #suivant { min-height: 46px; }
+  /* écran très bas : le bandeau de réussite prend la place de la consigne, en haut, pour ne pas cacher la machine qui tourne */
+  #choix { padding-bottom: 6px; } #bandeau { padding: 5px 10px; top: 5px; bottom: auto; left: 8px; right: 8px; animation-name: descend; } #medaille { width: 40px; height: 40px; } #suivant { min-height: 46px; }
   .enseigne .histoire { display: none; } .age svg { height: 56px; } #accueil { padding-top: 54px; gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lente, .etape.ici svg, #medaille, .mascotte .bras, .anneau, #bandeau, .piece.refus > g:first-child, .compteur.top rect { animation: none; }
-  .indice > g:first-child, .trou.indice .anneau, .roue-fixe.non { animation: none; }
-  .indice > g:first-child { filter: drop-shadow(0 0 8px #fff); }
+  .lente, .etape.ici svg, #medaille, .mascotte .bras, .anneau, #bandeau, .piece.refus > g:nth-child(2) { animation: none; }
+  .indice > g:nth-child(2), .trou.indice .anneau, .roue-fixe.non, .compteur.top text, .main { animation: none; }
   .age, .rep, #suivant, .outils button { transition: none; }
 }
