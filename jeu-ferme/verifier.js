@@ -86,11 +86,11 @@ function tableau(t, sorte, ou) {
     veut(D.existe(m.icone), m.id, 'icône inconnue'); veut(M.SAISONS.indexOf(m.saison) >= 0, m.id, 'saison inconnue'); veut(!!m.bilan && !!m.titre, m.id, 'titre ou bilan manquant');
     veut(manches.length >= m.but, m.id, 'il faut ' + m.but + ' réussites mais il n’y a que ' + manches.length + ' manches');
     manches.forEach(function (src, k) {
-      var tirages = src.gen ? 3000 : 1;
+      var tirages = src.gen ? (src.sorte === 'variante' ? 40 : 3000) : 1;
       for (var r = 0; r < tirages; r++) {
         var t = src.gen ? src.gen() : src, ou = m.id + ' n°' + (k + 1) + (src.gen ? ' (' + src.sorte + ')' : '');
         nb++;
-        if (t.type === 'choix') { choix(t, ou, m); if (src.gen) tableau(t, src.sorte, ou); }
+        if (t.type === 'choix') { choix(t, ou, m); if (src.gen && src.sorte !== 'variante') tableau(t, src.sorte, ou); }
         else if (t.type === 'tri') rangement(t, ou, m);
         else if (t.type === 'ordre') rangee(t, ou, m);
         else souci(ou, 'type inconnu');

@@ -26,6 +26,8 @@
   function au(n) { return Math.floor(Math.random() * n); }
   function q(texte, sujet, bon, faux, fait, o) { var m = { type: 'choix', texte: texte, sujet: sujet, bon: bon, faux: faux, fait: fait }, k; if (o) for (k in o) m[k] = o[k]; return m; }
   function tri(id, bon, fait, mot, texte) { return { type: 'tri', id: id, bon: bon, fait: fait, mot: mot || NOMS[id], texte: texte }; }
+  // deux manches qui se valent : le sort en choisit une à chaque partie (les missions à progression fixe ne sont pas toujours les mêmes)
+  function ouBien(a, b) { return { gen: function () { return au(2) ? a : b; }, sorte: 'variante' }; }
   function ordre(texte, suite, fait, o) { var m = { type: 'ordre', texte: texte, suite: suite, fait: fait }, k; if (o) for (k in o) m[k] = o[k]; return m; }
 
   /* ═════════════ 4 ANS ═════════════ */
@@ -139,19 +141,23 @@
     petrin: 'Pétrir la pâte : farine, eau, sel, levure', pate: 'Laisser gonfler la pâte', four: 'Cuire au four' };
   var PAIN = [
     ordre('Au champ : remets le travail du fermier dans l’ordre.', ['labour', 'semis', 'blevert', 'moisson'], 'Le fermier prépare la terre, sème les grains, laisse pousser le blé, puis le moissonne quand il est mûr.', { legendes: L_PAIN }),
-    q('En France, en quelle saison moissonne-t-on le blé ?', 'moisson', 'en été', ['au printemps', 'en automne', 'en hiver'], 'Le blé est mûr et doré en été : la moisson a lieu surtout en juillet.', { n: 4, sansNom: true }),
+    ouBien(q('En France, en quelle saison moissonne-t-on le blé ?', 'moisson', 'en été', ['au printemps', 'en automne', 'en hiver'], 'Le blé est mûr et doré en été : la moisson a lieu surtout en juillet.', { n: 4, sansNom: true }),
+      q('Quelle machine coupe le blé mûr et sépare les grains de la paille ?', 'moisson', 'la moissonneuse-batteuse', ['la charrue', 'le semoir', 'le moulin'], 'La moissonneuse-batteuse coupe le blé, garde les grains et laisse la paille sur le champ.', { n: 4, sansNom: true })),
     ordre('Du grain au pain : remets les étapes dans l’ordre.', ['moulin', 'petrin', 'pate', 'four'], 'Le meunier moud les grains en farine. Le boulanger pétrit la pâte, la laisse gonfler, puis la cuit au four.', { legendes: L_PAIN }),
-    q('Qu’est-ce qui fait gonfler la pâte à pain ?', 'pate', 'la levure', ['le sel', 'la farine', 'la chaleur du four'], 'La levure est faite de champignons minuscules. Ils fabriquent des bulles de gaz qui font gonfler la pâte.', { n: 4, sansNom: true }),
+    ouBien(q('Qu’est-ce qui fait gonfler la pâte à pain ?', 'pate', 'la levure', ['le sel', 'la farine', 'la chaleur du four'], 'La levure est faite de champignons minuscules. Ils fabriquent des bulles de gaz qui font gonfler la pâte.', { n: 4, sansNom: true }),
+      q('Avec quoi le meunier fabrique-t-il la farine ?', 'moulin', 'des grains de blé', ['de la paille', 'des feuilles de blé', 'du pain sec'], 'Le meunier écrase les grains de blé entre deux meules : ils deviennent une poudre, la farine.', { n: 4, sansNom: true })),
     ordre('Toute l’histoire du pain, du champ à la boulangerie.', ['semis', 'blevert', 'moisson', 'moulin', 'petrin', 'four'], 'On sème, le blé pousse, on le moissonne, on le moud en farine, on pétrit la pâte et on la cuit.', { legendes: L_PAIN })
   ];
   var L_LAIT = { traite: 'Traire la vache', creme: 'Récupérer la crème du lait', baratte: 'Battre la crème longtemps', beurre: 'Le beurre s’est formé',
     caille: 'Faire cailler le lait : il devient solide', moule: 'Égoutter le caillé dans un moule', sel: 'Saler le fromage', cave: 'L’affiner en cave pendant des semaines' };
   var LAITERIE = [
     ordre('Du lait au beurre : remets les étapes dans l’ordre.', ['traite', 'creme', 'baratte', 'beurre'], 'La crème est la partie grasse du lait. Quand on la bat longtemps, elle se change en beurre.', { legendes: L_LAIT }),
-    q('Avec quoi fabrique-t-on le yaourt ?', 'lait', 'du lait et des ferments', ['du lait et de la farine', 'de la crème et du sel', 'du beurre et de l’eau'], 'Les ferments sont des bactéries utiles : gardées au chaud, elles transforment le lait en yaourt.', { n: 4, sansNom: true }),
+    ouBien(q('Avec quoi fabrique-t-on le yaourt ?', 'lait', 'du lait et des ferments', ['du lait et de la farine', 'de la crème et du sel', 'du beurre et de l’eau'], 'Les ferments sont des bactéries utiles : gardées au chaud, elles transforment le lait en yaourt.', { n: 4, sansNom: true }),
+      q('Qu’est-ce que la crème ?', 'creme', 'la partie grasse du lait', ['du lait mélangé à de la farine', 'du lait très sucré', 'du fromage fondu'], 'La crème est la partie grasse du lait. Plus légère, elle remonte à la surface quand le lait repose.', { n: 4, sansNom: true })),
     ordre('Du lait au fromage : remets les étapes dans l’ordre.', ['traite', 'caille', 'moule', 'sel', 'cave'], 'On fait cailler le lait, on égoutte le caillé dans un moule, on le sale, puis le fromage vieillit en cave : c’est l’affinage.', { legendes: L_LAIT }),
     q('Quels animaux de la ferme donnent le lait de nos fromages ?', 'fromage', 'la vache, la chèvre et la brebis', ['la vache, la poule et la truie', 'seulement la vache', 'la vache, la jument et la cane'], 'On fait du fromage avec le lait de la vache, de la chèvre et de la brebis.', { n: 4, sansNom: true }),
-    q('Pour donner du lait, une vache doit d’abord…', 'vache', 'avoir eu un veau', ['manger du fromage', 'avoir été tondue', 'pondre un œuf'], 'Comme tous les mammifères, la vache fabrique du lait pour nourrir son petit.', { n: 4, sansNom: true })
+    ouBien(q('Pour donner du lait, une vache doit d’abord…', 'vache', 'avoir eu un veau', ['manger du fromage', 'avoir été tondue', 'pondre un œuf'], 'Comme tous les mammifères, la vache fabrique du lait pour nourrir son petit.', { n: 4, sansNom: true }),
+      q('Pourquoi laisse-t-on vieillir certains fromages en cave ?', 'cave', 'pour qu’ils prennent du goût', ['pour les faire fondre', 'pour les sucrer', 'pour les faire grossir'], 'En cave, le fromage change peu à peu de goût et de texture : c’est l’affinage. Il peut durer plusieurs mois.', { n: 4, sansNom: true }))
   ];
   var QUESTION_SAISON = 'En France, en quelle saison le récolte-t-on ?';
   var RECOLTES = [
@@ -172,9 +178,11 @@
     ordre('Construis la chaîne : qui est mangé par qui ?', ['herbe', 'lapin', 'renard'], 'Le lapin mange l’herbe, et le renard mange le lapin.', F_CHAINE),
     ordre('Construis la chaîne : qui est mangé par qui ?', ['ble', 'mulot', 'chouette'], 'Le mulot grignote les grains de blé. La chouette chasse le mulot, la nuit.', F_CHAINE),
     ordre('Construis la chaîne : qui est mangé par qui ?', ['salade', 'limace', 'herisson'], 'La limace mange la salade, et le hérisson mange la limace : c’est l’ami du jardinier.', F_CHAINE),
-    q('Par quoi commence une chaîne alimentaire ?', 'herbe', 'par une plante', ['par un gros animal', 'par un chasseur', 'par un insecte'], 'Les plantes fabriquent leur nourriture avec la lumière du soleil. Tous les animaux dépendent d’elles.', { n: 4, sansNom: true }),
+    ouBien(q('Par quoi commence une chaîne alimentaire ?', 'herbe', 'par une plante', ['par un gros animal', 'par un chasseur', 'par un insecte'], 'Les plantes fabriquent leur nourriture avec la lumière du soleil. Tous les animaux dépendent d’elles.', { n: 4, sansNom: true }),
+      q('Comment appelle-t-on un animal qui en chasse d’autres pour les manger ?', 'renard', 'un prédateur', ['une proie', 'un herbivore', 'un ruminant'], 'Le renard est un prédateur : il chasse d’autres animaux. L’animal qu’il chasse est sa proie.', { n: 4, sansNom: true })),
     ordre('Une chaîne plus longue : qui est mangé par qui ?', ['herbe', 'sauterelle', 'poule', 'renard'], 'La sauterelle mange l’herbe, la poule gobe la sauterelle, et le renard attrape la poule.', F_CHAINE),
-    q('Si les chouettes disparaissent de la ferme, que risque-t-il de se passer ?', 'chouette', 'Les mulots deviennent nombreux et mangent plus de blé.', ['Les mulots disparaissent aussi.', 'Le blé pousse mieux.'], 'Sans la chouette pour les chasser, les mulots se multiplient. Chaque maillon de la chaîne compte.', { sansNom: true })
+    ouBien(q('Si les chouettes disparaissent de la ferme, que risque-t-il de se passer ?', 'chouette', 'Les mulots deviennent nombreux et mangent plus de blé.', ['Les mulots disparaissent aussi.', 'Le blé pousse mieux.'], 'Sans la chouette pour les chasser, les mulots se multiplient. Chaque maillon de la chaîne compte.', { sansNom: true }),
+      q('Si les hérissons disparaissent du jardin, que risque-t-il de se passer ?', 'herisson', 'Les limaces deviennent nombreuses et mangent plus de salades.', ['Les limaces disparaissent aussi.', 'Les salades poussent mieux.'], 'Sans le hérisson pour les manger, les limaces se multiplient. Chaque maillon de la chaîne compte.', { sansNom: true }))
   ];
 
   /* le tableau de récolte : des nombres tirés au sort, une seule bonne réponse à chaque fois */
