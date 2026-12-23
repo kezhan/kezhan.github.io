@@ -54,6 +54,10 @@ Object.keys(F.PETITS).forEach(function (nom) {
   dit(D[age].length >= 10 && D[age].length % D.PAR_ETAPE[age] === 0, D[age].length + ' défis, ' + D[age].length / D.PAR_ETAPE[age] + ' étapes');
   var silhouettes = 0;
   D[age].forEach(function (d, i) {
+    // toutes les variantes d'une question tirée au sort sont contrôlées
+    var plat = function (l) { return l && [].concat.apply([], l.map(function (e) { return e.parmi || [e]; })); }, d0 = d, c;
+    d = {}; for (c in d0) d[c] = d0[c]; d.etapes = plat(d0.etapes); d.figures = plat(d0.figures);
+    if (!d.retiens) dit(false, (i + 1) + '. pas de phrase à retenir');
     var n = (i + 1) + '. ' + d.type + ' ';
     if (d.type === 'puzzle' || d.type === 'tangram' || d.type === 'pavage') {
       var existe = age === 4 ? !!F.PETITS[d.figure] : !!(F.DESSINS[d.figure] && S[d.figure]);

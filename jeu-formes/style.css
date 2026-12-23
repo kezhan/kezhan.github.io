@@ -128,10 +128,11 @@ h2 { font-size: clamp(1.6rem, 4.4vw, 2.4rem); }
 .choisie .dessus > :nth-child(3) { stroke-opacity: .8; }
 .tient.non { animation: non .42s; }
 @keyframes non { 20% { transform: rotate(-7deg); } 50% { transform: rotate(6deg); } 80% { transform: rotate(-3deg); } }
-.aidee .dessus { animation: lueur 1.2s; }
-@keyframes lueur { 30%, 60% { filter: brightness(1.35) saturate(1.2); } }
+.aidee .tient { animation: lueur 1.2s; }
+@keyframes lueur { 25% { transform: scale(1.12); } 50% { transform: scale(1); } 75% { transform: scale(1.08); } }
 .oeil { z-index: 100000; position: absolute; border-radius: 50%; background: #fff; border: 2px solid var(--encre); animation: pop .4s cubic-bezier(.2, 1.8, .4, 1) both; }
 .oeil::after { content: ""; position: absolute; width: 46%; height: 46%; right: 12%; top: 27%; border-radius: 50%; background: var(--encre); }
+.oeil.gauche::after { right: auto; left: 12%; }
 @keyframes pop { from { transform: scale(0); } }
 
 /* la figure terminée prend vie */
@@ -150,7 +151,7 @@ h2 { font-size: clamp(1.6rem, 4.4vw, 2.4rem); }
 @keyframes nage { 0%, 100% { transform: translateX(-16px) rotate(-2deg); } 50% { transform: translateX(16px) rotate(2deg); } }
 @keyframes decolle { 0%, 100% { transform: none; } 10% { transform: translateX(-2px); } 14% { transform: translateX(2px); } 18% { transform: translateX(-2px); } 55% { transform: translateY(-46px); } 70% { transform: translateY(-46px) rotate(1.5deg); } }
 @keyframes hoche { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-@keyframes brille { 50% { transform: scale(1.045); filter: brightness(1.12); } }
+@keyframes brille { 50% { transform: scale(1.05); } }
 @keyframes tourne { to { transform: rotate(360deg); } }
 @keyframes roule { 0%, 100% { transform: translateX(-18px); } 50% { transform: translateX(18px); } }
 @keyframes danse { 0%, 100% { transform: rotate(-5deg); } 25% { transform: translateY(-12px); } 50% { transform: rotate(5deg); } 75% { transform: translateY(-12px); } }
@@ -204,6 +205,8 @@ h2 { font-size: clamp(1.6rem, 4.4vw, 2.4rem); }
 @keyframes tombe { from { transform: scale(0) rotate(-90deg); } }
 #bravoTitre { color: var(--corail); }
 #bravoTexte { margin: 8px 0 0; font-size: 1.08rem; line-height: 1.28; }
+#retiens { margin: 10px 0 0; padding: 8px 12px 8px 40px; border-radius: 14px; background: #fff3cf; border: 2px dashed #e0a52a; font-size: 1rem; font-weight: 700; line-height: 1.25; text-align: left; position: relative; }
+#retiens::before { content: "★"; position: absolute; left: 12px; top: 50%; transform: translateY(-52%); color: #e09a12; font-size: 1.3rem; }
 body[data-age="4"] .carton .mot, body[data-age="4"] #actions .mot { display: none; }
 body[data-age="4"] .carton .pic { font-size: 2.2rem; }
 body[data-age="4"] #bravoTitre { font-size: 2.6rem; }
@@ -222,6 +225,7 @@ body[data-age="4"] #bravoTitre { font-size: 2.6rem; }
 #indice { background: var(--jaune) !important; }
 #retourner { background: #d9c7f0 !important; }
 body:not([data-ecran="jeu"]) #actions { display: none; }
+body.reussi #actions { display: none; }
 
 /* ---- la fête ---- */
 #fete { position: fixed; inset: 0; pointer-events: none; z-index: 7; overflow: hidden; }
@@ -255,7 +259,7 @@ body:not([data-ecran="jeu"]) #actions { display: none; }
   #reponses button { width: 64px; height: 56px; font-size: 1.6rem; } #reponses { gap: 10px; }
   #message { font-size: .95rem; } #actions { gap: 6px; } #actions svg { width: 24px; height: 24px; }
   .carton { padding: 34px 14px 14px; } .etoiles i { width: 52px; height: 52px; } .etoiles i:nth-child(2) { width: 64px; height: 64px; }
-  #bravoTexte { font-size: 1rem; }
+  #bravoTexte { font-size: 1rem; } #retiens { font-size: .92rem; padding: 6px 10px 6px 34px; margin-top: 7px; }
 }
 @media (max-width: 620px) {
   #barre { flex-wrap: wrap; }
@@ -264,7 +268,16 @@ body:not([data-ecran="jeu"]) #actions { display: none; }
   #actions .mot { display: none; } #actions button { min-width: 54px; justify-content: center; }
   body[data-age="4"]:not(.sans-voix) #consigne { display: none; }
 }
-@media (max-height: 460px) { #heros { display: none; } .histoire { display: none; } }
+@media (max-height: 460px) { #heros { display: none; } .histoire { display: none; } #fin .histoire { display: block; font-size: .92rem; margin: 6px auto 0; } }
+/* téléphone couché : la figure du quiz à gauche sur toute la hauteur, la question et les réponses à droite ; le carton posé en bas */
+@media (max-height: 560px) and (orientation: landscape) {
+  #quiz { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: 10px; align-items: center; justify-items: center; }
+  #figure { grid-column: 1; grid-row: 1 / 5; height: 100%; min-height: 0; }
+  #pas, #question, #message, #reponses { grid-column: 2; }
+  #question { font-size: 1.05rem; } #reponses { gap: 8px; } #reponses button { width: 58px; }
+  .carton { top: auto; bottom: calc(8px + var(--bas)); margin-top: 0; width: min(440px, 54vw); padding-top: 30px; }
+  #bravoTitre, body[data-age="4"] #bravoTitre { font-size: 1.5rem; } .carton .choix { margin-top: 8px; } #paquet { margin-top: 8px; padding: 6px 12px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

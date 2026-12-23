@@ -15,11 +15,24 @@
   }
   function div(classe, parent) { var e = document.createElement('div'); e.className = classe; if (parent) parent.appendChild(e); return e; }
   function vider(e) { while (e.firstChild) e.removeChild(e.firstChild); }
+  // la typographie française : une espace insécable avant ? ! : ; » et après «
+  function typo(t) { return String(t === undefined || t === null ? '' : t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/n° /g, 'n°\u00a0'); }
+  function ecrire(e, t) { e.textContent = typo(t); }
   var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ───────────── ce que le navigateur garde ───────────── */
   var CLE = 'atelier-formes', memo = { son: true, 4: { etoiles: [] }, 7: { etoiles: [] } };
-  try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && lu[4] && lu[7] && lu[4].etoiles && lu[7].etoiles) memo = lu; } catch (e) {}
+  // une sauvegarde abîmée ne casse rien : on n'en garde que ce qui a la bonne forme
+  try {
+    var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
+    if (lu && typeof lu === 'object') {
+      memo.son = lu.son !== false;
+      ['4', '7'].forEach(function (a) {
+        var e = lu[a] && lu[a].etoiles;
+        if (Array.isArray(e)) memo[a].etoiles = D[a].map(function (d, i) { return e[i] === 1 || e[i] === 2 || e[i] === 3 ? e[i] : 0; });
+      });
+    }
+  } catch (e) {}
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) {} }
   function ouvert(age) { var n = 0, e = memo[age].etoiles; while (e[n]) n++; return Math.min(n, D[age].length - 1); }   // le premier défi pas encore réussi
 
@@ -55,6 +68,14 @@
     if (!memo.son || !window.speechSynthesis || !texte) return;
     try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {}
   }
+  // Les 4 ans écoutent la consigne ; si rien ne peut la dire (pas de voix française, son coupé), elle s'affiche.
+  var voixFr = false;
+  function majVoix() {
+    var avant = document.body.classList.contains('sans-voix'), sans = !window.speechSynthesis || !voixFr || !memo.son;
+    document.body.classList.toggle('sans-voix', sans);
+    if (avant !== sans && E && E.pret) disposer();
+  }
+  function chercherVoix() { try { voixFr = speechSynthesis.getVoices().some(function (v) { return /^fr/i.test(v.lang); }); } catch (e) { voixFr = false; } majVoix(); }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
 
   /* ───────────── les teintes du bois ───────────── */
@@ -82,7 +103,7 @@
   function montrer(ecran) {
     document.body.setAttribute('data-ecran', ecran);
     ['accueil', 'carte', 'jeu', 'fin'].forEach(function (id) { $(id).hidden = id !== ecran; });
-    $('bravo').hidden = true;
+    $('bravo').hidden = true; document.body.classList.remove('reussi');
     $('plan').hidden = ecran === 'accueil' || ecran === 'carte';
     $('consigne').hidden = $('num').hidden = ecran !== 'jeu';
     $('redire').hidden = ecran !== 'jeu' || !window.speechSynthesis;
@@ -92,10 +113,10 @@
   function majSon() { $('son').setAttribute('aria-pressed', String(!memo.son)); $('son').setAttribute('aria-label', memo.son ? 'Couper le son' : 'Remettre le son'); }
 
   function consigne(titre, texte, alerte) {
-    $('titre').textContent = titre || ''; $('texte').textContent = texte || '';
+    ecrire($('titre'), titre || ''); ecrire($('texte'), texte || '');
     var c = $('consigne'); c.classList.remove('alerte'); if (alerte) { void c.offsetWidth; c.classList.add('alerte'); }
     // la bulle a grandi (une explication plus longue) : les plateaux descendent pour ne pas passer dessous
-    if (E.pret && document.body.getAttribute('data-ecran') === 'jeu' && Math.round($('barre').getBoundingClientRect().bottom + 8) > Z.haut && !E.pieces.some(function (p) { return p.doigt !== null; })) disposer();
+    if (E.pret && document.body.getAttribute('data-ecran') === 'jeu' && Math.round($('barre').getBoundingClientRect().bottom + 8) > Z.haut && !E.pieces.some(function (p) { return p.doigt !== null; })) disposer(true);
   }
   // une explication : écrite pour les 7 ans, dite à voix haute pour les 4 ans
   function expliquer(texte) {
@@ -110,8 +131,11 @@
     return c + '|' + Math.abs(G.aire(pts)).toFixed(2);
   }
   function rayon(pts) { return Math.sqrt(Math.max.apply(0, pts.map(function (p) { return p[0] * p[0] + p[1] * p[1]; }))); }
-  function charger(nom, petits) {
+  function charger(nom, petits, miroir) {
     var f = petits ? F.PETITS[nom] : F.DESSINS[nom], slots, compte = {};
+    // la même figure vue dans un miroir : d'une partie à l'autre, le bateau ne vogue pas toujours du même côté
+    if (miroir && petits) f = { nom: f.nom, anim: f.anim, yeux: (f.yeux || []).map(function (y) { return [-y[0], y[1]]; }), pieces: f.pieces.map(function (q) {
+      return { n: q.n, petit: q.petit, r: q.r, c: q.c && [-q.c[0], q.c[1]], p: q.p && q.p.map(function (v) { return [-v[0], v[1]]; }) }; }) };
     if (petits) {
       slots = f.pieces.map(function (p) {
         var pts = p.c ? G.rond(p.c[0], p.c[1], p.r) : p.p, k = compte[p.n] = (compte[p.n] || 0) + 1;
@@ -141,7 +165,7 @@
       s.occupe = null;
     });
     var cases = petits ? [] : M.cases(f.dessin).map(function (c) { return G.poser([[c[0], c[1]], [c[0] + 1, c[1]], [c[0] + 1, c[1] + 1], [c[0], c[1] + 1]], tours, false).map(function (p) { return [p[0] - cx, p[1] - cy]; }); });
-    return { nom: f.nom, anim: f.anim || 'saute', slots: slots, l: bx[1] - bx[0], h: by[1] - by[0], cases: cases,
+    return { nom: f.nom, anim: f.anim || 'saute', miroir: !!(miroir && petits), slots: slots, l: bx[1] - bx[0], h: by[1] - by[0], cases: cases,
       yeux: yeux.map(function (p) { return [p[0] - cx, p[1] - cy]; }) };
   }
   // la pièce change-t-elle quand on la tourne d'un cran ? quand on la retourne ?
@@ -215,8 +239,8 @@
     return { x0: Math.min.apply(0, xs), x1: Math.max.apply(0, xs), y0: Math.min.apply(0, ys), y1: Math.max.apply(0, ys) };
   }
   // les places de repos des pièces sur l'étagère, rangées en lignes d'après leur vraie emprise ; rend null si elles ne tiennent pas à cette échelle
-  function ranger(pieces, u, z) {
-    var marge = Math.max(12, Math.min(26, z.l * 0.05)), jeu = Math.max(12, Math.min(24, u * 0.22)), bas = 8, larg = z.l - 2 * marge, haut = z.h - 2 * marge;
+  function ranger(pieces, u, z, serre) {
+    var marge = serre ? 10 : Math.max(12, Math.min(26, z.l * 0.05)), jeu = serre ? 8 : Math.max(12, Math.min(24, u * 0.22)), bas = serre ? 4 : 8, larg = z.l - 2 * marge, haut = z.h - 2 * marge;
     var cs = pieces.map(function (p) {
       var e = emprise(p);
       return { l: Math.max(30, (e.x1 - e.x0) * u) + jeu, h: Math.max(30, (e.y1 - e.y0) * u) + jeu + bas, dx: (e.x0 + e.x1) / 2 * u, dy: (e.y0 + e.y1) / 2 * u + bas / 2 };
@@ -243,21 +267,42 @@
     });
     return out;
   }
-  function disposer() {
+  // Une pièce tournée ou retournée ne prend plus la même place sur l'étagère : si elle déborde ou touche sa voisine,
+  // on refait le rangement et les pièces au repos glissent à leur nouvelle place.
+  function retasser(p) {
+    if (!E.pret || !E.defi || E.defi.quiz || !p.maison) return;
+    var u = E.u, et = Z.etagere, m = 5;
+    var boiteDe = function (q) { var e = emprise(q); return { x0: E.O.x + (q.maison.x + e.x0) * u, x1: E.O.x + (q.maison.x + e.x1) * u, y0: E.O.y + (q.maison.y + e.y0) * u, y1: E.O.y + (q.maison.y + e.y1) * u }; };
+    var b = boiteDe(p), libres = E.pieces.filter(function (q) { return !q.fige; });
+    var gene = b.x0 < et.x + m || b.x1 > et.x + et.l - m || b.y0 < et.y + m || b.y1 > et.y + et.h - m ||
+      libres.some(function (q) { if (q === p) return false; var c = boiteDe(q); return b.x0 < c.x1 + m && c.x0 < b.x1 + m && b.y0 < c.y1 + m && c.y0 < b.y1 + m; });
+    if (!gene) return;
+    var places = ranger(libres, u, et) || ranger(libres, u, et, true);
+    if (!places) { disposer(true); return; }     // plus assez de place à cette échelle : on refait toute la mise en place, un peu plus petit
+    libres.forEach(function (q, i) {
+      var x = (places[i].x - E.O.x) / u, y = (places[i].y - E.O.y) / u, bouge = Math.abs(x - q.maison.x) + Math.abs(y - q.maison.y) > 0.01;
+      q.maison = { x: x, y: y };
+      if (!bouge || !q.reserve || q.doigt !== null) return;
+      q.el.classList.add('glisse'); q.x = x; q.y = y; poserEl(q);
+      plusTard(function () { if (q.doigt === null) q.el.classList.remove('glisse'); }, calme ? 30 : 460);
+    });
+  }
+  // « garde » : les pièces déjà sorties de l'étagère restent où l'enfant les a posées (leur place est comptée en carreaux de la figure)
+  function disposer(garde) {
     if (!E.defi || document.body.getAttribute('data-ecran') !== 'jeu') return;
     zones();
     var a = $('actions'); a.style.left = Z.actions.x + 'px'; a.style.width = Z.actions.l + 'px';
     if (E.defi.quiz) { quiz.redessiner(); return; }
     boite($('planche'), Z.planche); boite($('etagere'), Z.etagere);
     var fig = E.fig, pad = Math.min(46, Z.planche.l * 0.07), u = Math.min((Z.planche.l - 2 * pad) / fig.l, (Z.planche.h - 2 * pad) / fig.h, 128), places = null;
-    var libres = E.pieces.filter(function (p) { return !p.donnee; });
+    var libres = E.pieces.filter(function (p) { return !p.fige; });
     for (var essai = 0; essai < 60 && !(places = ranger(libres, u, Z.etagere)); essai++) u *= 0.96;
     E.u = u; E.O = { x: Z.planche.x + Z.planche.l / 2, y: Z.planche.y + Z.planche.h / 2 };
     E.pieces.forEach(function (p, i) {
       var pl = (places || [])[libres.indexOf(p)] || { x: Z.etagere.x + Z.etagere.l / 2, y: Z.etagere.y + Z.etagere.h / 2 };
       p.maison = { x: (pl.x - E.O.x) / u, y: (pl.y - E.O.y) / u };
       if (p.doigt !== null) { p.doigt = null; p.leve = false; }
-      if (!p.fige && !p.ok) { p.x = p.maison.x; p.y = p.maison.y; p.reserve = true; }
+      if (garde === true ? p.reserve : !p.fige && !p.ok) { p.x = p.maison.x; p.y = p.maison.y; p.reserve = true; }
       habiller(p, u); poserEl(p);
     });
     dessinerCreux();
@@ -295,7 +340,7 @@
     p.leve = false; poserEl(p);
     plusTard(function () { p.el.classList.remove('glisse'); if (apres) apres(); }, calme ? 30 : (duree || 460));
   }
-  function rentrer(p) { p.reserve = true; p.ok = false; glisser(p, p.maison.x, p.maison.y); }
+  function rentrer(p) { p.reserve = true; p.ok = false; retasser(p); glisser(p, p.maison.x, p.maison.y); }
   function secouer(p) { var t = p.el.firstChild; t.classList.remove('non'); void t.offsetWidth; t.classList.add('non'); }
   function choisir(p) {
     if (E.choisie && E.choisie.el) E.choisie.el.classList.remove('choisie');
@@ -310,7 +355,7 @@
       e.preventDefault();
       try { prise.setPointerCapture(e.pointerId); } catch (x) {}
       p.doigt = e.pointerId; p.el.style.zIndex = ++E.z; p.el.classList.remove('glisse');
-      d = { x: e.clientX, y: e.clientY, px: p.x, py: p.y, bouge: false };
+      d = { x: e.clientX, y: e.clientY, px: p.x, py: p.y, bouge: false, e: emprise(p) };
       choisir(p); son.prise();
     });
     prise.addEventListener('pointermove', function (e) {
@@ -319,8 +364,10 @@
       if (!d.bouge && dx * dx + dy * dy > 64) { d.bouge = true; p.leve = true; p.ok = false; p.reserve = false; }
       if (!d.bouge) return;
       var W = window.innerWidth, H = window.innerHeight, u = E.u;
-      p.x = Math.max((12 - E.O.x) / u, Math.min((W - 12 - E.O.x) / u, d.px + dx / u));
-      p.y = Math.max((Z.haut - E.O.y) / u, Math.min((H - 12 - E.O.y) / u, d.py + dy / u));
+      // la pièce reste tout entière à l'écran, sous la barre du haut : on peut toujours la reprendre
+      var x0 = (6 - E.O.x) / u - d.e.x0, x1 = (W - 6 - E.O.x) / u - d.e.x1, y0 = (Z.haut - E.O.y) / u - d.e.y0, y1 = (H - 6 - E.O.y) / u - d.e.y1;
+      p.x = x0 <= x1 ? Math.max(x0, Math.min(x1, d.px + dx / u)) : d.px + dx / u;
+      p.y = y0 <= y1 ? Math.max(y0, Math.min(y1, d.py + dy / u)) : d.py + dy / u;
       poserEl(p);
     });
     function fin(e) {
@@ -334,19 +381,22 @@
   }
   function tourner(p) {
     p.tours += E.defi.pas; son.tourne(); poserEl(p);
-    if (!p.reserve) evaluer(p, true);
+    if (!p.reserve) evaluer(p, true); else retasser(p);
   }
   function retourner() {
     var p = E.choisie && !E.choisie.fige ? E.choisie : null;
     if (!p || !chirale(p.pts)) p = E.pieces.filter(function (q) { return !q.fige && chirale(q.pts); })[0];
     if (!p) return;
     choisir(p); p.envers = !p.envers; p.ok = false; son.tourne(); p.el.style.zIndex = ++E.z; poserEl(p);
-    if (!p.reserve) evaluer(p, true);
+    if (!p.reserve) evaluer(p, true); else retasser(p);
   }
   function lacher(p) {
     // lâchée sur l'étagère : elle retourne à sa place de repos
     var px = E.O.x + p.x * E.u, py = E.O.y + p.y * E.u, e = Z.etagere;
     if (px > e.x && px < e.x + e.l && py > e.y && py < e.y + e.h) { rentrer(p); return; }
+    // lâchée tout en bas, là où sont les boutons : elle pourrait se cacher dessous, elle rentre aussi
+    var em = emprise(p);
+    if (E.O.y + (p.y + em.y1) * E.u > window.innerHeight - Z.bas + 6 && E.O.x + (p.x + em.x0) * E.u < Z.actions.x + Z.actions.l) { rentrer(p); return; }
     evaluer(p, false);
   }
 
@@ -429,10 +479,11 @@
     var petit = E.age === '4', seuil = petit ? 2 : 3;
     if (E.suite >= seuil) { E.suite = 0; if (genre === 'forme') rentrer(p); plusTard(function () { aider(genre === 'tourne' || genre === 'forme' ? p : null); }, 500); return; }
     if (genre === 'tourne') { expliquer(petit ? 'Presque ! Touche ' + p.nom + ' pour le tourner.' : 'C’est la bonne place ! Touche la pièce pour la tourner.'); poserEl(p); }
-    else if (genre === 'forme') { expliquer(p.nom === slot.nom ? 'Cette pièce ne va pas ici. Cherche sa place.' : (petit ? 'Ça, c’est ' + p.nom + '. Ici, il faut ' + slot.nom + '.' : 'Cette place est pour ' + slot.nom + '. Regarde bien les pointillés.')); rentrer(p); clignoter(p); }
+    else if (genre === 'forme') { expliquer(p.nom === slot.nom ? (aireDe(p) > aireDe(slot) + 0.05 ? 'Cette pièce est trop grande pour cette place. Cherche une place plus grande.' : aireDe(p) < aireDe(slot) - 0.05 ? 'Cette pièce est trop petite pour cette place. Cherche une place plus petite.' : 'Cette pièce ne va pas ici. Cherche sa place.') : (petit ? 'Ça, c’est ' + p.nom + '. Ici, il faut ' + slot.nom + '.' : 'Cette place est pour ' + slot.nom + '. Regarde bien les pointillés.')); rentrer(p); clignoter(p); }
     else if (genre === 'chevauche') expliquer('Deux pièces se chevauchent. Glisse-la juste à côté de l’autre.');
     else expliquer('La pièce dépasse de la silhouette. Essaie de la tourner ou de la glisser.');
   }
+  function aireDe(x) { return x.rond ? Math.PI * x.rond * x.rond : Math.abs(G.aire(x.pts)); }
   // le bon logement de la pièce clignote un instant
   function clignoter(p) {
     var s = E.slots.filter(function (x) { return !x.occupe && crans(p, x) >= 0; })[0], a = { 'class': 'ici', fill: 'none' };
@@ -481,12 +532,12 @@
   }
   function yeux() {
     E.fig.yeux.forEach(function (y) {
-      var o = div('oeil', $('pieces')), t = Math.max(9, E.u * 0.2);
+      var o = div('oeil' + (E.fig.miroir ? ' gauche' : ''), $('pieces')), t = Math.max(9, E.u * 0.2);
       o.style.width = o.style.height = t + 'px'; o.style.left = (E.O.x + y[0] * E.u - t / 2) + 'px'; o.style.top = (E.O.y + y[1] * E.u - t / 2) + 'px';
     });
   }
   function reussi(phrase) {
-    var age = E.age, n = E.n, etoiles = E.erreurs + E.aides === 0 ? 3 : (E.erreurs + E.aides <= 3 ? 2 : 1);
+    var age = E.age, n = E.n, d = E.defi, etoiles = E.erreurs + E.aides === 0 ? 3 : (E.erreurs + E.aides <= 3 ? 2 : 1);
     var avant = memo[age].etoiles[n] || 0;
     memo[age].etoiles[n] = Math.max(avant, etoiles); garder();
     son.bravo();
@@ -498,14 +549,16 @@
     }
     plusTard(function () {
       var b = $('bravo'), dernier = n === D[age].length - 1;
-      b.hidden = false; b.setAttribute('data-etoiles', etoiles);
-      $('bravoTitre').textContent = finie && n === (etape + 1) * par - 1 ? 'Étape réussie !' : 'Bravo !';
-      $('bravoTexte').textContent = phrase + (etoiles < 3 && age !== '4' ? ' Avec un peu d’aide : rejoue pour gagner 3 étoiles.' : '');
+      b.hidden = false; b.setAttribute('data-etoiles', etoiles); document.body.classList.add('reussi');     // les boutons du bas s'effacent sous le carton
+      ecrire($('bravoTitre'), finie && n === (etape + 1) * par - 1 ? 'Étape réussie !' : 'Bravo !');
+      ecrire($('bravoTexte'), phrase + (etoiles < 3 && age !== '4' ? ' Avec un peu d’aide : rejoue pour gagner 3 étoiles.' : ''));
+      ecrire($('retiens'), d.retiens || ''); $('retiens').hidden = !d.retiens;
+      bravoNe = performance.now();
       $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
       $('suivant').setAttribute('aria-label', dernier ? 'Terminer' : 'Défi suivant');
       $('suivant').querySelector('.mot').textContent = dernier ? 'Terminer' : 'Suivant';
       if (finie && n === (etape + 1) * par - 1) son.fanfare();
-      dire(age === '4' ? 'Bravo ! ' + phrase + (adresse ? ' Tu gagnes un paquet de cartes !' : '') : (adresse ? 'Étape réussie ! Tu gagnes un paquet de cartes.' : ''));
+      dire(age === '4' ? 'Bravo ! ' + phrase + ' ' + (d.retiens || '') + (adresse ? ' Tu gagnes un paquet de cartes !' : '') : (adresse ? 'Étape réussie ! Tu gagnes un paquet de cartes.' : ''));
       $('suivant').focus({ preventScroll: true });
     }, calme ? 300 : 1300);
   }
@@ -549,25 +602,27 @@
     $('quiz').hidden = !d.quiz; $('planche').hidden = $('etagere').hidden = d.quiz;
     $('recommencer').hidden = false; $('indice').hidden = false; $('retourner').hidden = true;
     if (age === '4') { consigne('', d.dire); plusTard(function () { dire(d.dire); }, 350); } else consigne(d.titre, d.texte);
-    if (d.quiz) { zones(); disposer(); quiz.lancer(); E.pret = true; disposer(); return; }
+    if (d.quiz) { vider($('figure')); zones(); disposer(); quiz.lancer(); E.pret = true; disposer(); return; }
 
-    var fig = E.fig = charger(d.figure, age === '4');
+    var fig = E.fig = charger(d.figure, age === '4', age === '4' && Math.random() < 0.5);
     E.slots = fig.slots;
     E.creux = []; E.points = [];
     // les points qui aimantent : les coins des logements et, pour accepter d'autres solutions, les nœuds du quadrillage de la silhouette
     var aimant = function (p) { if (!E.points.some(function (q) { return Math.abs(q[0] - p[0]) < 1e-3 && Math.abs(q[1] - p[1]) < 1e-3; })) E.points.push(p); };
     fig.slots.forEach(function (s) { E.creux = E.creux.concat(s.partsMonde); s.pts.forEach(aimant); });
     fig.cases.forEach(function (c) { c.forEach(aimant); });
-    var pieces = fig.slots.map(nouvellePiece), tournables = 0;
+    var pieces = fig.slots.map(nouvellePiece);
     // les pièces données d'avance (les plus grandes), puis les autres, mélangées, tournées, parfois retournées
     var donnees = fig.slots.slice().sort(function (a, b) { return b.rayon - a.rayon; }).slice(0, d.donnes || 0);
+    // chez les 4 ans, quelques pièces attendent tournées : pas toujours les mêmes, ni du même nombre de crans
+    var aTourner = melanger(pieces.filter(function (p) { return !p.rond && !memeApres(p.pts, 2, false); })).slice(0, age === '4' ? d.tournees || 0 : 0);
     pieces.forEach(function (p, i) {
       var s = fig.slots[i], o = G.retrouver(p.pts, s.pts, 1) || { tours: 0, envers: false };
       p.el = div('piece', null);
       p.tours = o.tours; p.envers = o.envers;
       if (donnees.indexOf(s) >= 0) { p.donnee = true; p.fige = true; p.ok = true; p.reserve = false; p.x = s.c[0]; p.y = s.c[1]; s.occupe = p; return; }
       if (p.rond) return;
-      if (age === '4') { if (tournables < (d.tournees || 0) && !memeApres(p.pts, 2, false)) { p.tours -= 2; tournables++; } }
+      if (age === '4') { if (aTourner.indexOf(p) >= 0) { var choixCrans = n < 3 ? [-2] : [-2, 2, 4].filter(function (t) { return !memeApres(p.pts, t, false); }); p.tours += choixCrans[Math.floor(Math.random() * choixCrans.length)]; } }
       else {
         p.tours += d.pas * (1 + Math.floor(Math.random() * (8 / d.pas - 1)));
         if (!d.guide && chirale(p.pts) && Math.random() < 0.6) p.envers = !p.envers;
@@ -583,7 +638,7 @@
   /* ───────────── les questions des 7 ans ───────────── */
   var quiz = (function () {
     var K = 100, fig = $('figure'), etat = {};
-    function message(t) { $('message').textContent = t || ''; }
+    function message(t) { ecrire($('message'), t || ''); }
     function boiteVue(x0, y0, x1, y1, m) { fig.setAttribute('viewBox', [(x0 - m) * K, (y0 - m) * K, (x1 - x0 + 2 * m) * K, (y1 - y0 + 2 * m) * K].join(' ')); }
     function texte(x, y, t, parent, classe) { var e = svg('text', { x: x * K, y: y * K, 'class': classe || 'nombre', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, parent || fig); e.textContent = t; return e; }
     function pips() {
@@ -647,7 +702,7 @@
         var marque = cotes ? svg('line', { x1: p[0] * K, y1: p[1] * K, x2: q[0] * K, y2: q[1] * K, 'class': 'trait compteur' }, fig) : svg('circle', { cx: p[0] * K, cy: p[1] * K, r: 15, 'class': 'point compteur' }, fig);
         els.push([marque, texte(mx + dx / L * 0.36, my + dy / L * 0.36, i + 1, fig, 'nombre compteur')]);
       });
-      $('question').textContent = cotes ? 'Combien de côtés a cette figure ?' : 'Combien de sommets (de coins) a cette figure ?';
+      $('question').textContent = typo(cotes ? 'Combien de côtés a cette figure ?' : 'Combien de sommets (de coins) a cette figure ?');
       reponses(M.choix(n, 3), n, function (lent, apres) { compter(els, lent, false, apres); }, cotes ? 'Cette figure a ' + n + ' côtés.' : 'Cette figure a ' + n + ' sommets.');
     }
 
@@ -667,7 +722,7 @@
           els.push([svg('polygon', { points: poly(m), 'class': 'plein compteur' }, fig), texte(o[0], o[1], c[2] === '#' ? i + 1 : '½', fig, 'nombre compteur' + (c[2] === '#' ? '' : ' demi'))]);
         });
         fin = demis.length ? entiers.length + ' carreaux entiers et ' + demis.length + ' demi-carreaux : cela fait ' + rep + ' carreaux.' : 'L’aire est de ' + rep + ' carreaux.';
-        $('question').textContent = 'Quelle est l’aire de cette figure, en carreaux ?';
+        $('question').textContent = typo('Quelle est l’aire de cette figure, en carreaux ?');
         reponses(M.choix(rep, 1), rep, function (lent, apres) { compter(els, lent, false, apres, function (i) { return i < entiers.length ? String(i + 1) : entiers.length + ' et ' + (i - entiers.length + 1) + ' demi' + (i > entiers.length ? 's' : ''); }); }, fin);
       } else {
         var bord = M.bord(d); rep = bord.length;
@@ -675,7 +730,7 @@
           var nx = -(b[3] - b[1]), ny = b[2] - b[0];
           els.push([svg('line', { x1: b[0] * K, y1: b[1] * K, x2: b[2] * K, y2: b[3] * K, 'class': 'trait compteur' }, fig), texte((b[0] + b[2]) / 2 - nx * 0.3, (b[1] + b[3]) / 2 - ny * 0.3, i + 1, fig, 'nombre petit compteur')]);
         });
-        $('question').textContent = 'Quel est le périmètre de cette figure, en côtés de carreau ?';
+        $('question').textContent = typo('Quel est le périmètre de cette figure, en côtés de carreau ?');
         reponses(M.choix(rep, 1), rep, function (lent, apres) { compter(els, lent, false, apres); }, 'Le tour de la figure mesure ' + rep + ' côtés de carreau.');
       }
     }
@@ -687,7 +742,7 @@
       var liste = G.triangles(e.segs), g = svg('g', {}, fig);
       liste.forEach(function (t) { els.push([svg('polygon', { points: poly(t), 'class': 'plein compteur' }, g)]); });
       e.segs.forEach(function (s) { svg('line', { x1: s[0] * K, y1: s[1] * K, x2: s[2] * K, y2: s[3] * K, 'class': 'baguette' }, fig); });
-      $('question').textContent = 'Combien de triangles vois-tu dans cette figure ?';
+      $('question').textContent = typo('Combien de triangles vois-tu dans cette figure ?');
       reponses(M.choix(liste.length, 1), liste.length, function (lent, apres) {
         compter(els, lent, true, function () { els[els.length - 1][0].classList.remove('vu'); if (apres) apres(); }, function (i) { return 'Triangle n° ' + (i + 1); });
       }, 'Il y a ' + liste.length + ' triangles, en comptant les petits et les grands.');
@@ -713,7 +768,7 @@
         if (trouves.length === droits.length) { E.bloque = true; plusTard(suivante, 1300); }
       }
       pts.forEach(function (p, i) {
-        var h = svg('circle', { cx: p[0] * K, cy: p[1] * K, r: 46, 'class': 'cible', 'data-sommet': i, tabindex: 0, role: 'button', 'aria-label': 'Sommet ' + (i + 1) }, fig);
+        var h = svg('circle', { cx: p[0] * K, cy: p[1] * K, r: 60, 'class': 'cible', 'data-sommet': i, tabindex: 0, role: 'button', 'aria-label': 'Sommet ' + (i + 1) }, fig);
         svg('circle', { cx: p[0] * K, cy: p[1] * K, r: 11, 'class': 'point' }, fig);
         function touche() {
           if (E.bloque || trouves.indexOf(i) >= 0) return;
@@ -730,7 +785,7 @@
         h.addEventListener('click', touche);
         h.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); touche(); } });
       });
-      $('question').textContent = 'Touche tous les angles droits de cette figure.';
+      $('question').textContent = typo('Touche tous les angles droits de cette figure.');
       vider($('reponses'));
       message(droits.length > 1 ? 'Il y en a ' + droits.length + ' à trouver.' : 'Il y en a un seul à trouver.');
       etat.indice = function (auto) {
@@ -743,10 +798,10 @@
     }
 
     function reproduire(e) {
-      var W = e.taille[0] - 1, H = e.taille[1] - 1, cote = Z.paysage || window.innerWidth > 700, ox = cote ? W + 1.6 : 0, oy = cote ? 0 : H + 1.5;
+      var W = e.taille[0] - 1, H = e.taille[1] - 1, cote = window.innerWidth - 2 * Z.planche.x > (window.innerHeight - Z.haut - Z.bas) * 0.95,       /* côte à côte si le cadre est plus large que haut, l'un sous l'autre sinon */ ox = cote ? W + 1.6 : 0, oy = cote ? 0 : H + 1.5;
       var modele = M.pas(e.segs), faits = etat.faits || {}, choisi = null, depart = null, traits = svg('g', {}, null), fantome = svg('g', {}, null);
       etat.faits = faits;
-      boiteVue(0, 0, W + ox, H + oy, 0.75);
+      boiteVue(0, 0, W + ox, H + oy, 0.72);
       [[0, 0, 'Le modèle'], [ox, oy, 'Ta figure']].forEach(function (o, k) {
         svg('rect', { x: (o[0] - 0.5) * K, y: (o[1] - 0.5) * K, width: (W + 1) * K, height: (H + 1) * K, rx: 26, 'class': k ? 'ardoise a-toi' : 'ardoise' }, fig);
         texte(o[0] + W / 2, o[1] - 0.62, o[2], fig, 'legende');
@@ -779,7 +834,7 @@
         return false;
       }
       for (var y = 0; y <= H; y++) for (var x = 0; x <= W; x++) (function (x, y) {
-        var c = svg('circle', { cx: (ox + x) * K, cy: (oy + y) * K, r: 42, 'class': 'cible', 'data-p': x + ',' + y, tabindex: 0, role: 'button', 'aria-label': 'Point colonne ' + (x + 1) + ', ligne ' + (y + 1) }, fig);
+        var c = svg('circle', { cx: (ox + x) * K, cy: (oy + y) * K, r: 50, 'class': 'cible', 'data-p': x + ',' + y, tabindex: 0, role: 'button', 'aria-label': 'Point colonne ' + (x + 1) + ', ligne ' + (y + 1) }, fig);
         function touche() {
           if (E.bloque) return;
           if (choisi && (choisi[0] !== x || choisi[1] !== y)) { tracer(choisi, [x, y]); choisi = [x, y]; }
@@ -791,37 +846,67 @@
         c.addEventListener('pointerup', function () { if (depart && (depart[0] !== x || depart[1] !== y) && !E.bloque && choisi && choisi[0] === depart[0] && choisi[1] === depart[1]) { tracer(depart, [x, y]); choisi = [x, y]; redessine(); } depart = null; });
         c.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); touche(); } });
       })(x, y);
-      $('question').textContent = 'Reproduis le modèle : touche un point, puis un autre, pour tracer un trait.';
+      $('question').textContent = typo('Reproduis le modèle : touche un point, puis un autre, pour tracer un trait.');
       vider($('reponses')); redessine();
       etat.indice = function (auto) {
         var reste = Object.keys(modele).filter(function (k) { return !faits[k]; });
         if (!reste.length || (E.bloque && !auto)) return;
         if (!auto) E.aides++;
         var s = modele[reste[0]]; son.aide(); faits[reste[0]] = 1; choisi = [s[2], s[3]];
-        message('Un coup de main : ce trait va du point (' + (s[0] + 1) + ' ; ' + (s[1] + 1) + ') au point (' + (s[2] + 1) + ' ; ' + (s[3] + 1) + ').');
+        message('Un coup de main : regarde le trait vert. Sur le modèle, compte les points pour trouver où il commence et où il finit.');
         redessine(); traits.lastChild && traits.querySelectorAll('line').forEach(function (l, i, tous) { if (i === tous.length - 1) l.classList.add('aide'); });
         if (fini()) { E.bloque = true; choisi = null; redessine(); etat.faits = null; plusTard(suivante, 1400); }
       };
     }
 
+    // D'une partie à l'autre, les questions changent : une variante tirée au sort, puis la figure vue dans un miroir.
+    function tirer(d) {
+      var hasard = function () { return Math.random() < 0.5; };
+      return (d.etapes || d.figures).map(function (e) {
+        if (e.parmi) e = e.parmi[Math.floor(Math.random() * e.parmi.length)];
+        var h = hasard(), v = hasard(), o = {}, k;
+        var pts = function (p) { return p.map(function (q) { return [h ? 6 - q[0] : q[0], v ? 5 - q[1] : q[1]]; }); };
+        if (d.type === 'angles') return pts(e);
+        for (k in e) o[k] = e[k];
+        if (d.type === 'compte') o.pts = pts(e.pts);
+        else if (d.type === 'mesure') {
+          var L = Math.max.apply(0, e.dessin.map(function (l) { return l.length; })), lignes = e.dessin.map(function (l) { while (l.length < L) l += '.'; return l; });
+          if (h) lignes = lignes.map(function (l) { return l.split('').reverse().map(function (c) { return { a: 'b', b: 'a', c: 'd', d: 'c' }[c] || c; }).join(''); });
+          if (v) lignes = lignes.reverse().map(function (l) { return l.split('').map(function (c) { return { a: 'd', d: 'a', b: 'c', c: 'b' }[c] || c; }).join(''); });
+          o.dessin = lignes;
+        } else {
+          var xs = [], ys = [], W = e.taille ? e.taille[0] - 1 : 0, H = e.taille ? e.taille[1] - 1 : 0;
+          e.segs.forEach(function (t) { xs.push(t[0], t[2]); ys.push(t[1], t[3]); });
+          if (!e.taille) { W = Math.min.apply(0, xs) + Math.max.apply(0, xs); H = Math.min.apply(0, ys) + Math.max.apply(0, ys); }
+          o.segs = e.segs.map(function (t) { return [h ? W - t[0] : t[0], v ? H - t[1] : t[1], h ? W - t[2] : t[2], v ? H - t[3] : t[3]]; });
+        }
+        return o;
+      });
+    }
     function etape() {
-      var d = E.defi; vider(fig); message(''); E.suite = 0; pips();
+      var d = E.defi, e = E.etape = etat.liste[E.q]; vider(fig); message(''); E.suite = 0; pips();
       $('quiz').setAttribute('data-type', d.type);
-      if (d.type === 'compte') compte(d.etapes[E.q]);
-      else if (d.type === 'mesure') mesure(d.etapes[E.q]);
-      else if (d.type === 'triangles') triangles(d.etapes[E.q]);
-      else if (d.type === 'angles') angles(d.figures[E.q]);
-      else reproduire(d.etapes[E.q]);
+      if (d.type === 'compte') compte(e);
+      else if (d.type === 'mesure') mesure(e);
+      else if (d.type === 'triangles') triangles(e);
+      else if (d.type === 'angles') angles(e);
+      else reproduire(e);
     }
     return {
-      lancer: function () { etat.faits = null; etape(); },
+      lancer: function () { etat.faits = null; etat.liste = tirer(E.defi); etape(); },
       redessiner: function () { boite($('quiz'), { x: Z.planche.x, y: Z.haut, l: window.innerWidth - 2 * Z.planche.x, h: window.innerHeight - Z.haut - Z.bas }); if (E.defi.type === 'reproduire' && fig.firstChild && !E.bloque) etape(); },
       indice: function () { if (etat.indice && !E.fini) etat.indice(); }
     };
   })();
 
   /* ───────────── la carte des défis ───────────── */
-  function vignette(d, age) {
+  var carteNee = 0, vignettes = {};
+  function vignette(d, age) {      // dessinée une seule fois, puis recopiée
+    var k = age + '/' + D[age].indexOf(d);
+    if (!vignettes[k]) vignettes[k] = dessinerVignette(d, age);
+    return vignettes[k].cloneNode(true);
+  }
+  function dessinerVignette(d, age) {
     var s = svg('svg', { viewBox: '0 0 48 48', 'aria-hidden': 'true' }, null);
     if (/^(puzzle|tangram|pavage)$/.test(d.type)) {
       var f = charger(d.figure, age === '4'), k = 40 / Math.max(f.l, f.h), g = svg('g', { transform: 'translate(24 24) scale(' + k + ')' }, s);
@@ -852,12 +937,12 @@
         b.appendChild(vignette(d, age));
         var num = document.createElement('b'); num.textContent = n + 1; b.appendChild(num);
         var st = document.createElement('span'); st.className = 'et'; st.textContent = '★★★'.slice(0, et) + '☆☆☆'.slice(0, et ? 3 - et : 0); b.appendChild(st);
-        b.addEventListener('click', function () { son.clic(); lancer(n); });
+        b.addEventListener('click', function () { if (performance.now() - carteNee < 450) return; son.clic(); lancer(n); });
         li.appendChild(b); ol.appendChild(li);
       });
     });
     document.body.setAttribute('data-age', age);
-    montrer('carte');
+    montrer('carte'); carteNee = performance.now();
     var ici = zone.querySelector('.ici') || zone.querySelector('button');
     if (ici) { ici.focus({ preventScroll: true }); if (ici.scrollIntoView) ici.scrollIntoView({ block: 'center' }); }
   }
@@ -904,30 +989,35 @@
   $('changer').addEventListener('click', function () { son.clic(); toutArreter(); document.body.removeAttribute('data-age'); montrer('accueil'); });
   $('plan').addEventListener('click', function () { son.clic(); carte(); });
   $('finCarte').addEventListener('click', function () { son.clic(); carte(); });
-  $('son').addEventListener('click', function () { memo.son = !memo.son; garder(); majSon(); if (!memo.son) taire(); else son.clic(); });
+  $('son').addEventListener('click', function () { memo.son = !memo.son; garder(); majSon(); majVoix(); if (!memo.son) taire(); else son.clic(); });
   $('redire').addEventListener('click', function () { if (!E.defi) return; dire(E.age === '4' ? E.defi.dire : (E.defi.titre + '. ' + $('texte').textContent)); });
   $('indice').addEventListener('click', function () { if (!E.defi || E.fini) return; if (E.defi.quiz) quiz.indice(); else { E.suite = 0; aider(null); } });
   $('retourner').addEventListener('click', retourner);
   $('recommencer').addEventListener('click', function () { if (E.defi) { son.clic(); lancer(E.n); } });
-  $('refaire').addEventListener('click', function () { son.clic(); lancer(E.n); });
+  $('refaire').addEventListener('click', function () { if (performance.now() - bravoNe < 450) return; son.clic(); lancer(E.n); });
   $('suivant').addEventListener('click', function () {
+    if (performance.now() - bravoNe < 450) return;       // un double toucher sur une pièce ne doit pas passer le carton
     son.clic();
     if (E.n >= D[E.age].length - 1) {
       toutArreter(); montrer('fin');
-      $('finTexte').textContent = E.age === '4' ? 'Tu connais le rond, le carré, le triangle et le rectangle, et tu sais construire avec !' : 'Tangrams, pavages, angles droits, aires et périmètres : tu es un vrai maître des formes.';
+      var finTexte = E.age === '4' ? 'Tu connais le rond, le carré, le triangle et le rectangle, et tu sais construire avec !' : 'Tangrams, pavages, angles droits, aires et périmètres : tu es un vrai maître des formes.';
       var gagnees = memo[E.age].etoiles.reduce(function (x, y) { return x + (y || 0); }, 0);
-      $('finTexte').textContent += ' Tu as gagné ' + gagnees + ' étoiles sur ' + 3 * D[E.age].length + '.';
+      ecrire($('finTexte'), finTexte + ' Tu as gagné ' + gagnees + ' étoiles sur ' + 3 * D[E.age].length + '.');
       son.fanfare(); fete(window.innerWidth / 2, window.innerHeight / 2);
       dire(E.age === '4' ? 'Bravo ! Tu as fini tous les défis de l’atelier !' : '');
     } else lancer(E.n + 1);
   });
-  var attente = null;
+  var attente = null, bravoNe = 0;
   window.addEventListener('resize', function () { clearTimeout(attente); attente = setTimeout(disposer, 120); });
   window.addEventListener('pagehide', taire);
   // sur tablette, un doigt posé sur une pièce ne doit jamais faire défiler ni zoomer la page
   $('pieces').addEventListener('touchstart', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
   document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('#pieces')) e.preventDefault(); });
 
-  if (!window.speechSynthesis) document.body.classList.add('sans-voix');
+  // l'accueil ne s'anime pas pour rien quand l'onglet est caché
+  document.addEventListener('visibilitychange', function () { heros.marche(!document.hidden && document.body.getAttribute('data-ecran') === 'accueil'); if (document.hidden) taire(); });
+  if (window.speechSynthesis) { chercherVoix(); try { speechSynthesis.addEventListener('voiceschanged', chercherVoix); } catch (e) {} setTimeout(chercherVoix, 1200); } else majVoix();
+  // la typographie des textes écrits dans la page
+  (function typoPage(n) { for (var c = n.firstChild; c; c = c.nextSibling) { if (c.nodeType === 3) { var t = typo(c.nodeValue); if (t !== c.nodeValue) c.nodeValue = t; } else if (c.nodeType === 1 && !/^(script|style|svg)$/i.test(c.tagName)) typoPage(c); } })(document.body);
   majSon(); vignettesAges(); montrer('accueil');
 })();
