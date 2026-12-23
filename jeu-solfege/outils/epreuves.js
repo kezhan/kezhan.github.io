@@ -268,9 +268,9 @@ function il(faut, quoi) { if (!faut) throw new Error(quoi); }
     const J = await jeu(); await J.ouvrirTout(7); await J.age(7);
     const suites = [];
     for (let partie = 0; partie < 2; partie++) {
-      await J.etape(1); await J.partir();                       // « La clé de sol » : trois cartes fa, sol, la
+      await J.etape(3); await J.partir();                       // « De do à do » : huit notes possibles, quatre cartes
       const suite = [], places = {};
-      for (let k = 0; k < 5; k++) {
+      for (let k = 0; k < 14 && await J.E(() => document.querySelector('#bravo').hidden); k++) {
         await J.libre();
         const r = await J.E(() => { const q = window.__essai.q; q.__vue = 1; const v = String(q.sol.carte); return { cle: window.__essai.dernier, v, place: [].map.call(document.querySelectorAll('#reponses .carte'), c => c.dataset.v).indexOf(v) }; });
         suite.push(r.cle); places[r.place] = 1;
