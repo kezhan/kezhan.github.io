@@ -9,8 +9,8 @@
 //        mode     : tout (défaut) | limites | perf | <LxH> [âge] [missions, ex. 2,3,4]   (ex. : 390x844 7 2,3,4,7,8)
 //        dossier  : où écrire les captures (par défaut : captures-volcan, dans le dossier courant)
 //        adresse  : http://localhost:8765/jeu-3d-volcan/ par défaut
-//   Il faut Playwright (rien n'est installé par ce script). Le rendu logiciel est lent : compter 6 à 10 minutes par
-//   taille d'écran et par âge.
+//   Il faut Playwright (rien n'est installé par ce script). Le rendu logiciel est lent : compter 10 à 20 minutes par
+//   taille d'écran et par âge ; « Q=mini node … » force la qualité la plus légère et va plus vite.
 import { createRequire } from 'module';
 import fs from 'fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -50,7 +50,8 @@ async function ouvrir(b, opts = {}, o = {}) {
   p.on('request', r => p.requetes.push(r.url()));
   p.on('response', async r => { try { p.octets += (await r.body()).length; } catch (e) { /* redirection */ } });
   const t0 = Date.now();
-  await p.goto(URL0 + (o.q || ''));
+  let q = o.q || ''; if (process.env.Q && !/[?&]q=/.test(q)) q += (q ? '&' : '?') + 'q=' + process.env.Q;      // Q=mini node jouer.mjs … : rendu allégé, essais plus rapides
+  await p.goto(URL0 + q);
   if (!o.sansAttente) { await p.waitForFunction(() => window.__jeu, null, { timeout: 180000 }); p.tCharge = Date.now() - t0; }
   return p;
 }
@@ -78,13 +79,23 @@ async function maintiens(p, sel, fini, max = 20000) {
 /* ------------------------------------------------------------------ chercher dans la scène */
 // Les points de l'écran (grille de « pas » px) où le doigt touche un des noms voulus, sans rien de l'interface par-dessus.
 // inverse : les points où l'on touche autre chose (pour faire une erreur). Rend le point le plus central et la surface.
-function cherche(p, noms, inverse = false, pas = 14) {
+function cherche(p, noms, inverse = false, pas = 0) {
   return p.evaluate(({ noms, inverse, pas }) => {
-    const M = __jeu.M, toile = document.getElementById('toile'), pts = [];
+    pas = pas || Math.max(14, Math.round(Math.max(innerWidth, innerHeight) / 52));
+    const M = __jeu.M, toile = document.getElementById('toile'), pts = [], libres = [];
+    M.sous(0, 0);                                            // met les grosses cibles invisibles à la bonne taille
     for (let y = 6; y < innerHeight - 4; y += pas) for (let x = 6; x < innerWidth - 4; x += pas) {
       if (document.elementFromPoint(x, y) !== toile) continue;
-      const n = M.sous(x, y).noms; if (!n.length) continue;
-      if (n.some(a => noms.includes(a)) !== inverse) pts.push([x, y, n[0]]);
+      libres.push([x, y, M.sousPoint(x, y).noms]);
+    }
+    // Un rayon par point d'abord (ce qui est exactement dessous) ; puis, autour des bons points seulement, le vrai toucher
+    // du jeu (M.sous), qui tolère la largeur d'un doigt. Pour une erreur, on se tient à l'écart de cette marge.
+    const bon = q => q[2].some(a => noms.includes(a)), justes = libres.filter(bon);
+    const pres = q => justes.some(j => Math.abs(j[0] - q[0]) <= 2 * pas && Math.abs(j[1] - q[1]) <= 2 * pas);
+    for (const q of libres) {
+      if (inverse) { if (q[2].length && !bon(q) && !pres(q)) pts.push([q[0], q[1], q[2][0]]); continue; }
+      if (bon(q)) pts.push([q[0], q[1], q[2][0]]);
+      else if (pres(q)) { const n = M.sous(q[0], q[1]).noms; if (n.some(a => noms.includes(a))) pts.push([q[0], q[1], n[0]]); }
     }
     if (!pts.length) return null;
     // le point le plus « à l'intérieur » : celui qui a le plus de voisins
