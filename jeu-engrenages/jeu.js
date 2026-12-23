@@ -279,8 +279,8 @@
     d.trous.forEach(function (t) { if (t.moteur) bloc({ x: t.x, y: t.y, r: 60 }); });
     d.trous.forEach(function (t) {
       var g = E('g', { 'class': 'trou' + (t.cible ? ' cible' : ''), 'data-id': t.id, transform: 'translate(' + t.x + ',' + t.y + ')' }, gMachine);
-      E('circle', { r: rail ? 24 : 46, 'class': 'touche' }, g);
-      E('circle', { r: rail ? 20 : 30, 'class': 'anneau' }, g);
+      E('circle', { r: rail ? 30 : 46, 'class': 'touche' }, g);
+      E('circle', { r: rail ? 22 : 30, 'class': 'anneau' }, g);
       E('circle', { r: 11, fill: '#0e2630' }, g); E('circle', { r: 6, fill: '#ffc93c' }, g);
       scn.trous[t.id] = { def: t, g: g, x: t.x, y: t.y };
     });
