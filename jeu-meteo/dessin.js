@@ -165,7 +165,7 @@
   function yT(t) { return 392 - (t + 20) * 5.6; }       // la hauteur d'une température sur le grand thermomètre
   tab.thermo = function (o) {
     var s = '', t, y;
-    s += '<rect x="14" y="10" width="232" height="460" rx="26" fill="#fff8ea" ' + TR + '/><text x="130" y="42" class="tTitre">°C</text>';
+    s += '<rect class="ombre" x="14" y="18" width="232" height="460" rx="26"/><rect x="14" y="10" width="232" height="460" rx="26" fill="#fff8ea" ' + TR + '/><text x="130" y="42" class="tTitre">°C</text>';
     s += '<path d="M112 56 Q130 40 148 56 V396 Q166 408 166 428 Q166 462 130 462 Q94 462 94 428 Q94 408 112 396Z" fill="#fff" ' + TR + '/>';
     s += '<rect class="liquide" x="121" y="' + f(yT(o.v)) + '" width="18" height="' + f(424 - yT(o.v)) + '" rx="6" fill="#e8443a"/><circle cx="130" cy="428" r="25" fill="#e8443a"/><circle cx="121" cy="420" r="7" fill="#fff" opacity=".5"/>';
     for (t = -20; t <= 40; t++) {
@@ -183,10 +183,10 @@
   };
   tab.girouette = function (o) {
     var s = '', i, L = [['N', 0], ['E', 90], ['S', 180], ['O', 270]];
-    s += '<circle cx="170" cy="170" r="158" fill="#fff8ea" ' + TR + '/><circle cx="170" cy="170" r="112" fill="#fff" ' + TR + ' stroke-width="2"/>';
+    s += '<circle class="ombre" cx="170" cy="178" r="158"/><circle cx="170" cy="170" r="158" fill="#fff8ea" ' + TR + '/><circle cx="170" cy="170" r="112" fill="#fff" ' + TR + ' stroke-width="2"/>';
     for (i = 0; i < 16; i++) s += '<path transform="rotate(' + i * 22.5 + ' 170 170)" d="M170 58 v' + (i % 4 === 0 ? 20 : i % 2 === 0 ? 14 : 8) + '" stroke="' + E + '" stroke-width="' + (i % 4 === 0 ? 3.4 : 2) + '"/>';
     L.forEach(function (l) { var a = l[1] * Math.PI / 180; s += '<text x="' + f(170 + 135 * Math.sin(a)) + '" y="' + f(170 - 135 * Math.cos(a) + 12) + '" class="tCard' + (l[0] === 'N' ? ' nord' : '') + '">' + l[0] + '</text>'; });
-    if (o.nuages) s += '<g class="passe"><g transform="translate(170 250) scale(.5)"><g fill="#dfe7f2" ' + TR + '><ellipse cx="0" cy="18" rx="72" ry="22"/><circle cx="-34" cy="4" r="26"/><circle cx="2" cy="-12" r="34"/><circle cx="40" cy="6" r="24"/></g></g></g>';
+    if (o.nuages) s += '<g class="passe' + (o.nuages < 0 ? ' retour' : '') + '"><g transform="translate(170 250) scale(.5)"><g fill="#dfe7f2" ' + TR + '><ellipse cx="0" cy="18" rx="72" ry="22"/><circle cx="-34" cy="4" r="26"/><circle cx="2" cy="-12" r="34"/><circle cx="40" cy="6" r="24"/></g></g></g>';
     s += '<g transform="translate(170 170)"><g class="aiguille" style="transform:rotate(' + o.dir + 'deg)"><path d="M0 74 V-70" stroke="' + E + '" stroke-width="7" stroke-linecap="round"/><path d="M0 -98 L-20 -62 H20Z" fill="#e8574a" ' + TR + '/><path d="M-17 52 L0 40 L17 52 V88 L0 76 L-17 88Z" fill="#ffd23c" ' + TR + '/></g><circle r="11" fill="#ffd23c" ' + TR + '/></g>';
     return svg('0 0 340 340', s, 'class="t-giro"');
   };
@@ -204,11 +204,11 @@
     if (nom) s += '<text x="' + x + '" y="412" class="tNom">' + nom + '</text>';
     return s;
   }
-  tab.pluvio = function (o) { return svg('0 0 260 420', '<rect x="10" y="10" width="240" height="400" rx="26" fill="#fff8ea" ' + TR + '/><text x="130" y="40" class="tTitre">mm</text>' + jauge(112, o.mm, '', true), 'class="t-pluvio"'); };
+  tab.pluvio = function (o) { return svg('0 0 260 420', '<rect class="ombre" x="10" y="18" width="240" height="400" rx="26"/><rect x="10" y="10" width="240" height="400" rx="26" fill="#fff8ea" ' + TR + '/><text x="130" y="40" class="tTitre">mm</text>' + jauge(112, o.mm, '', true), 'class="t-pluvio"'); };
   tab.jours = function (o) {
-    return svg('0 0 520 430', '<rect x="10" y="10" width="500" height="410" rx="26" fill="#fff8ea" ' + TR + '/><text x="260" y="40" class="tTitre">mm</text>' + o.jours.map(function (j, i) { return jauge(88 + i * 164, j[1], j[0]); }).join(''), 'class="t-jours"');
+    return svg('0 0 520 430', '<rect class="ombre" x="10" y="18" width="500" height="410" rx="26"/><rect x="10" y="10" width="500" height="410" rx="26" fill="#fff8ea" ' + TR + '/><text x="260" y="40" class="tTitre">mm</text>' + o.jours.map(function (j, i) { return jauge(88 + i * 164, j[1], j[0]); }).join(''), 'class="t-jours"');
   };
-  function cielCarte(w, h, sombre) { return '<rect x="6" y="6" width="' + (w - 12) + '" height="' + (h - 12) + '" rx="26" fill="' + (sombre ? '#8a97b4' : '#7ec8f2') + '" ' + TR + '/>'; }
+  function cielCarte(w, h, sombre) { return '<rect class="ombre" x="6" y="14" width="' + (w - 12) + '" height="' + (h - 12) + '" rx="26"/><rect x="6" y="6" width="' + (w - 12) + '" height="' + (h - 12) + '" rx="26" fill="' + (sombre ? '#8a97b4' : '#7ec8f2') + '" ' + TR + '/>'; }
   tab.nuage = function (o) {
     var n = o.n, haut = n === 'cirrus', s = cielCarte(440, 330, n === 'cumulonimbus' || n === 'stratus');
     s += '<path d="M8 300 Q120 276 220 292 T432 284 V310 Q432 324 418 324 H22 Q8 324 8 310Z" fill="#8fd16a"/><g transform="translate(60 304) scale(.16)"><g class="arbre">' + arbre() + '</g></g><g transform="translate(380 300) scale(.2)">' + cabane() + '</g>';
@@ -229,7 +229,7 @@
   tab.orbite = function () {
     var s = '', i, et = [[60, 40], [150, 70], [430, 36], [520, 90], [90, 330], [470, 340], [370, 60], [210, 345], [30, 150], [535, 250]];
     s += '<defs><clipPath id="cTerre"><circle r="27"/></clipPath><radialGradient id="gSol"><stop offset=".3" stop-color="#ffe46b"/><stop offset=".62" stop-color="#ffb52e"/><stop offset="1" stop-color="#ffb52e" stop-opacity="0"/></radialGradient></defs>';
-    s += '<rect x="4" y="4" width="552" height="372" rx="26" fill="#1c2147" ' + TR + '/>';
+    s += '<rect class="ombre" x="4" y="12" width="552" height="372" rx="26"/><rect x="4" y="4" width="552" height="372" rx="26" fill="#1c2147" ' + TR + '/>';
     et.forEach(function (p, k) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (k % 3 ? 1.6 : 2.4) + '" fill="#fff" opacity=".8"/>'; });
     s += '<ellipse cx="280" cy="190" rx="210" ry="115" fill="none" stroke="#8f9bd6" stroke-width="2.4" stroke-dasharray="3 9" stroke-linecap="round"/>';
     [[131.5, 271.3, 28.7], [428.5, 271.3, -28.7], [428.5, 108.7, 208.7], [131.5, 108.7, 151.3]].forEach(function (a) { s += '<path transform="translate(' + a[0] + ' ' + a[1] + ') rotate(' + a[2] + ')" d="M10 0 L-8 -8 V8Z" fill="#c9d1ff"/>'; });
@@ -237,17 +237,17 @@
     ORB.forEach(function (o) {
       var ombre = o[0] === 'ete' ? '<rect x="-30" y="-30" width="30" height="60" fill="#0b1030" opacity=".5"/>' : o[0] === 'hiver' ? '<rect x="0" y="-30" width="30" height="60" fill="#0b1030" opacity=".5"/>' : o[0] === 'automne' ? '<rect x="-30" y="-30" width="60" height="60" fill="#0b1030" opacity=".28"/>' : '';
       s += '<g class="terre" data-s="' + o[0] + '" transform="translate(' + o[1] + ' ' + o[2] + ')" role="button" tabindex="0" aria-label="Une position de la Terre">' +
-        '<circle class="halo" r="46"/><path d="M17.2 -40.5 L-17.2 40.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="22" y="-42" class="tPole">N</text>' +
+        '<circle class="halo" r="46"/><path d="M17.2 -40.5 L-17.2 40.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="22" y="-40" class="tPole">N</text>' +
         '<circle r="27" fill="#3d8fe0" stroke="#fff" stroke-width="2.4"/><g clip-path="url(#cTerre)"><path d="M-6 -22 q12 -6 18 2 q4 8 -4 12 q-12 2 -16 -6Z M-2 6 q10 -2 10 8 q-2 10 -8 10 q-8 -6 -2 -18Z M-26 -6 q8 -2 8 6 q-4 6 -8 2Z" fill="#59c26a"/>' +
         '<path d="M-24.9 10.5 L24.9 -10.5" stroke="#fff" stroke-width="1.4" stroke-dasharray="3 3" opacity=".8"/>' + ombre + '</g><circle cx="7.4" cy="-17.4" r="4.6" fill="#ff4d3d" stroke="#fff" stroke-width="1.6"/>' +
-        '<g class="nomS" transform="translate(' + (o[0] === 'printemps' || o[0] === 'automne' ? '92 -62' : '0 0') + ')"><rect x="-52" y="44" width="104" height="38" rx="10" fill="#fff8ea"/><text y="60" class="tSaison">' + o[3] + '</text><text y="75" class="tMois">' + o[4] + '</text></g></g>';
+        '<g class="nomS" transform="translate(' + (o[0] === 'printemps' || o[0] === 'automne' ? '92 -62' : '0 0') + ')"><rect x="-58" y="42" width="116" height="44" rx="10" fill="#fff8ea"/><text y="60" class="tSaison">' + o[3] + '</text><text y="78" class="tMois">' + o[4] + '</text></g></g>';
     });
     return svg('0 0 560 380', s, 'class="t-orbite"');
   };
   var ZONES = { nord: [260, 96], sud: [260, 318], est: [404, 208], ouest: [116, 208], centre: [260, 208] };
   tab.carte = function () {
     var s = '', k;
-    s += '<rect x="6" y="6" width="508" height="408" rx="26" fill="#8fd3f4" ' + TR + '/><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M30 60 q10 -8 20 0 t20 0"/><path d="M440 360 q10 -8 20 0 t20 0"/><path d="M36 350 q10 -8 20 0 t20 0"/></g>';
+    s += '<rect class="ombre" x="6" y="14" width="508" height="408" rx="26"/><rect x="6" y="6" width="508" height="408" rx="26" fill="#8fd3f4" ' + TR + '/><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M30 60 q10 -8 20 0 t20 0"/><path d="M440 360 q10 -8 20 0 t20 0"/><path d="M36 350 q10 -8 20 0 t20 0"/></g>';
     s += '<path d="M260 30 Q360 26 420 90 Q486 150 474 220 Q470 300 392 350 Q320 400 250 386 Q150 384 86 320 Q30 262 48 190 Q52 110 130 66 Q190 30 260 30Z" fill="#f3dfa0" ' + TR + '/>';
     s += '<path d="M260 44 Q352 40 408 98 Q470 154 458 220 Q454 292 382 338 Q316 384 250 372 Q158 370 98 310 Q46 256 62 192 Q66 118 138 78 Q194 44 260 44Z" fill="#9bd66f"/>';
     s += '<g ' + TR + ' stroke-width="2.4"><path d="M204 250 L246 170 L270 208 L286 184 L322 250Z" fill="#a9a3b8"/><path d="M246 170 L258 189 L247 186 L240 194 L235 191Z M286 184 L296 201 L287 199 L281 204 L277 199Z" fill="#fff"/></g>';
@@ -256,11 +256,11 @@
     return svg('0 0 520 420', s, 'class="t-carte"');
   };
   tab.compte = function () {
-    return '<div class="t-compte"><span class="ecl">' + ic('orage') + '</span><b id="secondes">…</b><span id="boum">éclair !</span><button type="button" id="rejouer"><span class="pic">↺</span> Revoir l’éclair</button></div>';
+    return '<div class="t-compte"><span class="ecl">' + ic('orage') + '</span><b id="secondes">…</b><span id="boum">L’éclair\u202f!</span><button type="button" id="rejouer"><span class="pic">↺</span> Revoir l’éclair</button></div>';
   };
 
   /* ───────── le cycle de l'eau : ce qu'on ajoute au paysage ───────── */
-  var BOUEES = [[868, 539], [690, 595], [480, 626], [400, 650]];       // de la montagne à la mer
+  var BOUEES = [[881, 529], [739, 588], [585, 605], [434, 641]];       // de la montagne à la mer
   function cycle() {
     var s = '';
     s += '<circle class="touche" data-c="soleil" cx="190" cy="132" r="112"/><rect class="touche" data-c="mer" x="-400" y="600" width="720" height="200"/>';
@@ -268,7 +268,7 @@
     s += '<g id="cNuage" style="transform:translate(250px,150px) scale(.2);opacity:0"><g class="cDans"><g class="cPluie" stroke="#2e8fdc" stroke-width="5" stroke-linecap="round">';
     for (var i = 0; i < 9; i++) s += '<path class="g' + (i % 3) + '" d="M' + (-64 + i * 16) + ' 34 l-6 22"/>';
     s += '</g><g class="cForme" ' + TR + '><ellipse cx="0" cy="18" rx="80" ry="24"/><circle cx="-38" cy="2" r="30"/><circle cx="4" cy="-16" r="38"/><circle cx="44" cy="4" r="27"/></g><g class="cForme sansbord"><ellipse cx="0" cy="18" rx="78.5" ry="22.5"/><circle cx="-38" cy="2" r="28.5"/><circle cx="4" cy="-16" r="36.5"/><circle cx="44" cy="4" r="25.5"/></g></g><circle class="touche" data-c="nuage" r="120"/></g>';
-    s += '<g id="cBouees">' + BOUEES.map(function (b, k) { return '<g class="bouee" data-c="bouee" data-k="' + k + '" transform="translate(' + b[0] + ' ' + b[1] + ')"><g class="flotte"><circle r="19" fill="#fff" ' + TR + '/><circle r="19" fill="none" stroke="#e8574a" stroke-width="9" stroke-dasharray="14.9 14.9"/><circle r="19" fill="none" ' + TR + '/><circle r="8" fill="#5bb8e8" ' + TR + ' stroke-width="2"/></g><circle class="touche" r="58"/></g>'; }).join('') + '</g>';
+    s += '<g id="cBouees">' + BOUEES.map(function (b, k) { return '<g class="bouee" data-c="bouee" data-k="' + k + '" transform="translate(' + b[0] + ' ' + b[1] + ')"><g class="flotte"><circle r="19" fill="#fff" ' + TR + '/><circle r="19" fill="none" stroke="#e8574a" stroke-width="9" stroke-dasharray="14.9 14.9"/><circle r="19" fill="none" ' + TR + '/><circle r="8" fill="#5bb8e8" ' + TR + ' stroke-width="2"/></g><circle class="touche" r="76"/></g>'; }).join('') + '</g>';
     s += '<circle id="cGoutte" r="11" cx="938" cy="468" fill="#2e8fdc" stroke="#fff" stroke-width="3" opacity="0"/>';
     s += '<g id="cEtiq"></g>';
     return s;
