@@ -563,18 +563,18 @@
 
   /* ----- le doigt, la souris, le clavier ----- */
   const doigts = new Map(), vit = { x: 0, y: 0 };
-  let geste = null, pince = 0;
+  let geste = null, pince = 0, aGlisse = false;      // aGlisse : le doigt posé sur une pastille a fait tourner le globe, ce n'est pas une réponse
   const zoomMax = () => etat.age === 7 ? 3 : 1.5;
   const borner = () => { vue.phi = Math.max(-78, Math.min(78, vue.phi)); vue.zoom = Math.max(1, Math.min(zoomMax(), vue.zoom)); vue.lam = ((vue.lam + 540) % 360) - 180; sale = true; };
   const local = ev => { const r = cv.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
-  cv.addEventListener('pointerdown', ev => {
+  const appuyer = ev => {
     if (ecran !== 'jeu') return;
-    cv.setPointerCapture(ev.pointerId); clavier = false;
+    (ev.target.closest('.pastille') || cv).setPointerCapture(ev.pointerId); clavier = false; aGlisse = false;
     const p = local(ev); doigts.set(ev.pointerId, p);
     if (doigts.size === 1) { geste = { x0: p.x, y0: p.y, t0: performance.now(), tEv: ev.timeStamp, chemin: 0 }; vit.x = vit.y = 0; camAnim++; }
     else if (doigts.size === 2) { const [a, b] = [...doigts.values()]; pince = Math.hypot(a.x - b.x, a.y - b.y); geste = null; }
-  });
-  cv.addEventListener('pointermove', ev => {
+  };
+  const glisser = ev => {
     const avant = doigts.get(ev.pointerId); if (!avant) return;
     const p = local(ev); doigts.set(ev.pointerId, p);
     if (doigts.size === 2) {
@@ -589,17 +589,20 @@
     const v60 = geste ? 16.7 / Math.max(4, ev.timeStamp - geste.tEv) : 1; if (geste) geste.tEv = ev.timeStamp;
     vue.lam -= dx * k; vue.phi += dy * k; vit.x = vit.x * 0.4 + dx * v60 * 0.6; vit.y = vit.y * 0.4 + dy * v60 * 0.6; geste && (geste.tMove = performance.now()); borner();
     if (geste && geste.chemin > 40) $('#geste').hidden = true;
-  });
+    if (geste && geste.chemin >= 24 && ev.currentTarget !== cv) aGlisse = true;
+  };
   const lever = ev => {
     if (!doigts.has(ev.pointerId)) return;
+    if (aGlisse) setTimeout(() => { aGlisse = false; }, 0);      // le « click » éventuel de la souris passe avant
     const p = doigts.get(ev.pointerId); doigts.delete(ev.pointerId); pince = 0;
     if (geste && doigts.size === 0) {
       const g = geste; geste = null;
-      if (g.chemin < 12 && performance.now() - g.t0 < 700 && ev.type === 'pointerup') { vit.x = vit.y = 0; toucherGlobe(p.x, p.y); }
+      if (g.chemin < 12 && performance.now() - g.t0 < 700 && ev.type === 'pointerup') { vit.x = vit.y = 0; if (ev.currentTarget === cv) toucherGlobe(p.x, p.y); }
       else if (!g.tMove || performance.now() - g.tMove > 90) vit.x = vit.y = 0;      // doigt arrêté avant d'être levé : pas d'élan
     }
   };
-  cv.addEventListener('pointerup', lever); cv.addEventListener('pointercancel', lever);
+  // les pastilles des animaux recouvrent le globe : un doigt qui glisse en partant de l'une d'elles le fait tourner aussi
+  for (const el of [cv, elPastilles]) { el.addEventListener('pointerdown', appuyer); el.addEventListener('pointermove', glisser); el.addEventListener('pointerup', lever); el.addEventListener('pointercancel', lever); }
   cv.addEventListener('wheel', ev => { if (ecran !== 'jeu') return; ev.preventDefault(); camAnim++; zoomVoulu = Math.max(1, Math.min(zoomMax(), (zoomVoulu || vue.zoom) * Math.exp(-Math.max(-120, Math.min(120, ev.deltaY)) * 0.0022))); sale = true; }, { passive: false });
   cv.tabIndex = 0;
   cv.addEventListener('keydown', ev => {
@@ -706,7 +709,7 @@
   function ajouterPastille(dessin, lat, lon, fond, nom, action, vu) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'pastille' + (vu ? ' vu' : ''); b.style.setProperty('--fond', fond); b.setAttribute('aria-label', nom);
-    b.innerHTML = `<span>${animaux[dessin]}</span>`; b.onclick = action;
+    b.innerHTML = `<span>${animaux[dessin]}</span>`; b.onclick = () => { if (aGlisse) aGlisse = false; else action(); };
     elPastilles.appendChild(b); const p = { el: b, lat, lon, dessin }; pastilles.push(p); sale = true; return p;
   }
 
