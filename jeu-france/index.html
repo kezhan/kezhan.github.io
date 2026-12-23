@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le tour de France des explorateurs</title>
-<meta name="description" content="Découvrir la France sur une vraie carte : la mer, la montagne, les fleuves, les villes, les régions et l’outre-mer. Un jeu de géographie pour les 4 et 7 ans.">
+<meta name="description" content="Découvrir la France sur une vraie carte&nbsp;: la mer, la montagne, les fleuves, les villes, les régions et l’outre-mer. Un jeu de géographie pour les 4 et 7 ans.">
 <meta name="theme-color" content="#9fd8ea">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,7 +33,7 @@
     <div class="titre">
       <p class="ruban">Géographie</p>
       <h1>Le tour de France <span>des explorateurs</span></h1>
-      <p class="histoire">Monte dans le ballon et pars découvrir la France : la mer, la montagne, les fleuves et les villes !</p>
+      <p class="histoire">Monte dans le ballon et pars découvrir la France&nbsp;: la mer, la montagne, les fleuves et les villes&nbsp;!</p>
       <div class="ages">
         <button type="button" class="age" data-age="4"><span class="img" data-dessin="p-mer"></span><b>4 ans</b><span>Mer, montagne, Paris et animaux</span></button>
         <button type="button" class="age" data-age="7"><span class="img" data-dessin="rose"></span><b>7 ans</b><span>Villes, fleuves, régions, boussole</span></button>
@@ -50,7 +50,7 @@
   </section>
 
   <section id="jeu" hidden>
-    <div class="boite" id="carteBoite"><div class="cadre" id="cadre"><svg id="carte" role="img" aria-label="La carte"></svg></div></div>
+    <div class="boite" id="carteBoite"><div class="cadre" id="cadre"><svg id="carte" role="img" aria-label="La carte"></svg><svg id="dessus" aria-hidden="true"></svg></div></div>
     <aside id="panneau">
       <p class="ruban" id="etape"></p>
       <div id="vignette" hidden></div>
@@ -58,17 +58,20 @@
       <p id="consigne" aria-live="polite"></p>
       <div id="choix" hidden></div>
       <p id="aide" role="status" hidden></p>
-      <button type="button" id="pret" class="gros" hidden>C’est parti !</button>
+      <button type="button" id="pret" class="gros" hidden>C’est parti&nbsp;!</button>
       <button type="button" id="suite" class="gros" hidden>Suivant <span aria-hidden="true">➜</span></button>
       <div id="tampon" aria-hidden="true"></div>
     </aside>
   </section>
 
+  <div id="voile" hidden></div>
+  <div id="confettis" aria-hidden="true"></div>
   <section id="bravo" class="carton" hidden>
     <div id="bravoTampon" aria-hidden="true"></div>
-    <h2 id="bravoTitre">Bravo !</h2>
+    <h2 id="bravoTitre">Bravo&nbsp;!</h2>
     <p id="bravoTexte"></p>
-    <a id="paquet" hidden><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><span>Tu as gagné un paquet de cartes !<b>Ouvrir mon paquet</b></span></a>
+    <p id="bravoRetiens" hidden></p>
+    <a id="paquet" hidden><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><span>Tu as gagné un paquet de cartes&nbsp;!<b>Ouvrir mon paquet</b></span></a>
     <div class="actions">
       <button type="button" id="bravoCarnet" aria-label="Carnet de voyage"><span class="pic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 4v16M12.5 9H16M12.5 13H16"/></svg></span><span class="mot">Carnet</span></button>
       <button type="button" id="bravoSuite" class="gros" aria-label="Étape suivante"><span class="mot">Étape suivante</span> <span class="pic" aria-hidden="true">➜</span></button>

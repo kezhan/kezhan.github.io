@@ -5,9 +5,9 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { height: 100%; }
+html, body { height: 100%; touch-action: pan-x pan-y; }      /* ni zoom au double toucher, ni pincement */
 body { margin: 0; overflow: hidden; color: var(--encre); font-family: "Baloo 2", system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
-  user-select: none; -webkit-user-select: none; touch-action: manipulation; display: flex; flex-direction: column;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; display: flex; flex-direction: column;
   background: #f3dfb8 repeating-linear-gradient(90deg, rgba(143, 95, 44, .07) 0 3px, transparent 3px 46px, rgba(143, 95, 44, .05) 46px 48px, transparent 48px 110px); }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 a { color: inherit; }
@@ -38,10 +38,13 @@ h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
 
 /* ---- la carte dans son cadre : elle garde ses proportions, le cadre l'épouse ---- */
 .boite { container-type: size; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
-.cadre { --ratio: 1.096; width: min(100cqw, 100cqh * var(--ratio)); aspect-ratio: var(--ratio); background: var(--mer); border: 7px solid #fff; border-radius: 22px; overflow: hidden;
+.cadre { --ratio: 1.096; flex: none; width: 100%; width: min(100cqw, 100cqh * var(--ratio)); aspect-ratio: var(--ratio);     /* sans cqw / cqh : jeu.js (recadrer) fixe la taille */ background: var(--mer); border: 7px solid #fff; border-radius: 22px; overflow: hidden;
   box-shadow: 0 0 0 3px var(--encre), 0 9px 0 var(--bois2), 0 18px 30px rgba(43, 37, 64, .28); }
+.cadre { position: relative; }
 .cadre svg { display: block; width: 100%; height: 100%; font-family: inherit; }
-#carte { cursor: pointer; touch-action: manipulation; }
+#carte { cursor: pointer; touch-action: none; }
+/* ce qui bouge (ballon, bateau, halos, éclats) vit dans son propre calque : le fond de la carte n'est pas repeint à chaque image */
+#dessus { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
 .mer { fill: var(--mer); }
 .houle { pointer-events: none; }
 .pay { fill: #f1e6cd; stroke: #c9b78f; stroke-width: 2; stroke-linejoin: round; }
@@ -57,8 +60,8 @@ h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
 .eau { fill: none; stroke: #2e8fd0; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .fleuve.brille .lit { stroke: var(--jaune); stroke-width: 20; } .fleuve.brille .eau { stroke: #1670b8; stroke-width: 8; }
 .sapin { fill: #3e8f55; stroke: var(--encre); stroke-width: 2; stroke-linejoin: round; } .tronc { stroke: #8f5f2c; stroke-width: 5; stroke-linecap: round; } .feuille { fill: #58b368; stroke: var(--encre); stroke-width: 2; }
+.gros { transform: scale(var(--gros, 1)); }      /* les marqueurs grossissent quand la carte rétrécit (jeu.js, grossir) */
 .ville circle { fill: var(--corail); stroke: var(--encre); stroke-width: 4.5; } .ville .coeur { fill: #fff; stroke: none; }
-body[data-age="4"] .ville circle:first-child { r: 22px; } body[data-age="4"] .ville .coeur { r: 7px; }
 .bouche circle { fill: #fff; stroke: var(--encre); stroke-width: 4.5; } .bouche path { fill: none; stroke: var(--eau); stroke-width: 5; stroke-linecap: round; }
 .lieu path { fill: var(--jaune); stroke: var(--encre); stroke-width: 4; stroke-linejoin: round; } .lieu circle { fill: #fff; stroke: var(--encre); stroke-width: 3; }
 .rose text { font-weight: 800; font-size: 34px; text-anchor: middle; fill: var(--encre); paint-order: stroke; stroke: #fff; stroke-width: 7px; stroke-linejoin: round; }
@@ -67,7 +70,7 @@ body[data-age="4"] .ville circle:first-child { r: 22px; } body[data-age="4"] .vi
 .nom { font-weight: 800; font-size: 27px; fill: var(--encre); paint-order: stroke; stroke: #fff; stroke-width: 7px; stroke-linejoin: round; pointer-events: none; display: none; }
 .observe .nom:not(.jamais), .nom.garde, .nom.montre { display: block; }
 .n-pays { font-size: 30px; letter-spacing: .08em; text-transform: uppercase; fill: #8a7550; stroke: #f8f0dc; } .n-pays.petit { font-size: 20px; letter-spacing: 0; text-transform: none; }
-.n-mers { font-size: 29px; font-style: italic; fill: #1f6f95; stroke: #d3eef7; }
+.n-mers { font-size: 29px; font-style: italic; fill: #1f6f95; stroke: #d3eef7; } .n-mers.menue { font-size: 21px; stroke-width: 5px; }
 .n-fleuves { font-size: 24px; font-style: italic; fill: #1670b8; }
 .n-massifs { font-size: 26px; font-style: italic; fill: #6b4a1e; }
 .n-regions { font-size: 23px; }
@@ -85,8 +88,10 @@ body[data-age="4"] .ville circle:first-child { r: 22px; } body[data-age="4"] .vi
 .reg.aide, .pay.aide { fill: #ffd98a; stroke: var(--corail); stroke-width: 5; }
 .lesRegions.aide .reg { fill: #ffd98a; stroke: #ffd98a; } .lesPays.aide .pay { fill: #ffe7b3; }
 .massif.aide .socle, .lesMassifs.aide .socle { fill: var(--jaune); fill-opacity: .75; stroke: var(--corail); stroke-width: 5; stroke-linejoin: round; }
-.mer.aide { fill: #c9f0ff; animation: clin 1s ease-in-out 3; }
-@keyframes clin { 50% { fill: #5fc3ea; } }
+/* la mer clignote par à-coups (six repeintes du fond en tout, au lieu d'une par image pendant trois secondes) */
+.mer.aide { fill: #c9f0ff; animation: clin 1s steps(1, end) 3; }
+@keyframes clin { 50% { fill: #62c4ea; } }
+.monde .om.aide .bulle { stroke: var(--corail); stroke-width: 7; }
 .fleuve.aide .lit { stroke: var(--jaune); stroke-width: 22; } .ville.aide circle:first-child, .bouche.aide circle, .lieu.aide path { fill: var(--jaune); }
 /* le monde */
 .monde .terre { fill: #f1e6cd; stroke: #c9b78f; stroke-width: 1.5; stroke-linejoin: round; } .monde .metropole { fill: var(--corail); stroke: var(--encre); stroke-width: 1.5; stroke-linejoin: round; }
@@ -119,7 +124,8 @@ body[data-age="7"] #tampons { grid-template-columns: repeat(6, minmax(0, 1fr)); 
 .tampon { width: 100%; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 2px; border-radius: 18px; }
 .rond { position: relative; display: block; width: min(124px, 100%); aspect-ratio: 1; border-radius: 50%; background: #fff; border: 4px solid var(--encre); box-shadow: 0 5px 0 var(--encre);
   outline: 3px dashed rgba(43, 37, 64, .35); outline-offset: -13px; }
-.rond svg { position: absolute; inset: 19%; width: 62%; height: 62%; }
+@supports not (aspect-ratio: 1) { .rond::before { content: ""; display: block; padding-top: 100%; } }
+.rond svg { position: absolute; top: 19%; left: 19%; width: 62%; height: 62%; }
 .rond i { position: absolute; top: -6px; left: -6px; width: 34px; height: 34px; border-radius: 50%; background: var(--encre); color: #fff; font-style: normal; font-weight: 800; display: grid; place-items: center; font-size: 1.05rem; }
 .tampon b { font-size: .98rem; line-height: 1.1; font-weight: 700; }
 .tampon:not(:disabled):active .rond { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
@@ -172,7 +178,7 @@ body[data-age="4"] #tampon b { display: none; }
 #choix.om button { min-width: 0; padding: 4px 4px 6px; display: flex; flex-direction: column; align-items: center; min-height: 0; }
 #choix.om svg { width: 100%; max-width: 84px; aspect-ratio: 1; height: auto; } #choix.om path { fill: var(--c); stroke: var(--encre); stroke-width: 2.5; stroke-linejoin: round; }
 #choix.om i { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--c); border: 3px solid var(--encre); }
-#choix.om b { font-size: .9rem; line-height: 1.05; visibility: hidden; min-height: 1.05em; } #choix.om.observe b, #choix.om .nomme b, #choix.om .aide b { visibility: visible; }
+#choix.om b { font-size: .86rem; line-height: 1.05; max-width: 100%; overflow-wrap: anywhere; visibility: hidden; min-height: 1.05em; } #choix.om.observe b, #choix.om .nomme b, #choix.om .aide b { visibility: visible; }
 #choix.scenes { grid-template-columns: 1fr 1fr; }
 #choix.scenes button.aide { outline: 9px solid var(--jaune); outline-offset: 0; box-shadow: 0 5px 0 var(--encre), 0 0 0 13px var(--corail); z-index: 1; }
 #choix.scenes button.juste { outline: 9px solid var(--menthe); outline-offset: 0; }
@@ -198,8 +204,20 @@ body[data-mode="monde"] #pret, body[data-mode="monde"] #suite { width: auto; fle
 
 /* ---- le carton de réussite ---- */
 .carton { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100% - 28px)); height: auto !important; max-height: calc(100% - 20px); overflow: auto; z-index: 5; text-align: center;
-  background: var(--papier); border: 5px solid var(--encre); border-radius: 30px; padding: 18px 22px 20px; box-shadow: 0 10px 0 var(--bois2), 0 0 0 200vmax rgba(43, 37, 64, .45); animation: carton .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+  background: var(--papier); border: 5px solid var(--encre); border-radius: 30px; padding: 18px 22px 20px; box-shadow: 0 10px 0 var(--bois2); animation: carton .5s cubic-bezier(.2, 1.4, .4, 1) both; }
 @keyframes carton { from { transform: translate(-50%, -40%) scale(.9); opacity: 0; } }
+/* le voile sombre derrière le carton : un simple fond fixe (et non une ombre géante attachée au carton, qui obligeait à peindre
+   un calque de plusieurs fois l'écran pendant son animation) ; il laisse passer les touchers vers la barre */
+#voile { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 4; background: rgba(43, 37, 64, .45); pointer-events: none; animation: voile .35s ease-out both; }
+@keyframes voile { from { opacity: 0; } }
+#confettis { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+#confettis:empty { display: none; }
+#confettis b { position: absolute; left: 0; right: 0; top: 0; height: 100%; will-change: transform; animation: pluie 2.2s cubic-bezier(.4, .15, .75, 1) both; }
+#confettis b:nth-child(2) { animation-duration: 2.7s; animation-delay: .12s; } #confettis b:nth-child(3) { animation-duration: 1.9s; animation-delay: .3s; }
+#confettis i { position: absolute; width: 12px; height: 18px; border-radius: 3px; }
+@keyframes pluie { from { transform: translate3d(0, -100%, 0); } to { transform: translate3d(0, 100%, 0); } }
+#bravoRetiens { margin: 10px 0 0; padding: 8px 14px 9px; border-radius: 16px; background: #e6f4fa; border: 3px solid var(--eau); font-size: 1.05rem; line-height: 1.25; }
+#bravoRetiens b { display: block; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: #1f6f95; }
 #bravoTampon .rond { width: 128px; margin: 0 auto 10px; background: #ffe9a8; transform: rotate(-8deg); animation: tamponne .6s cubic-bezier(.2, 1.5, .4, 1) .2s both; }
 @keyframes tamponne { from { transform: rotate(14deg) scale(2.2); opacity: 0; } }
 #bravoTitre { color: var(--corail); font-size: clamp(1.5rem, 3.4vw, 2.1rem); } #bravoTexte { margin: 8px 0 0; font-size: 1.12rem; line-height: 1.28; }
@@ -208,9 +226,9 @@ body[data-ecran="bravo"] #jeu { display: grid; }
   text-decoration: none; font-size: 1rem; line-height: 1.2; }
 #paquet b { display: block; color: var(--corail); font-size: 1.2rem; }
 .cartes { position: relative; width: 50px; height: 62px; flex: none; }
-.cartes i { position: absolute; inset: 0; border-radius: 8px; border: 3px solid var(--encre); background: var(--jaune); }
+.cartes i { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 8px; border: 3px solid var(--encre); background: var(--jaune); }
 .cartes i:nth-child(1) { transform: rotate(-14deg); background: var(--menthe); } .cartes i:nth-child(2) { transform: rotate(9deg); background: var(--corail); }
-.cartes i:nth-child(3)::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 1.7rem; }
+.cartes i:nth-child(3)::after { content: "?"; position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; font-weight: 800; font-size: 1.7rem; }
 body[data-age="4"] .carton .mot { display: none; } body[data-age="4"] .carton .pic { font-size: 2rem; line-height: 1; }
 .carton .pic svg { width: 1.1em; height: 1.1em; display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } body[data-age="4"] #bravoSuite { min-width: 120px; min-height: 72px; }
 
@@ -220,7 +238,7 @@ body[data-age="4"] .carton .mot { display: none; } body[data-age="4"] .carton .p
   #panneau { order: -1; padding: 8px 12px 10px; gap: 6px; border-radius: 20px; flex-direction: row; flex-wrap: wrap; justify-content: center; max-height: 52vh; }
   #etape, #tampon { display: none; }
   #consigne { font-size: 1.25rem; flex: 1 1 60%; } body[data-age="4"] #consigne { font-size: 1.5rem; }
-  #vignette, body[data-age="4"] #vignette { width: 84px; padding: 4px; border-radius: 14px; border-width: 3px; } #vignette b { font-size: .8rem; }
+  #vignette, body[data-age="4"] #vignette { width: 88px; padding: 4px; border-radius: 14px; border-width: 3px; } #vignette b { font-size: .74rem; }
   .boite { align-items: flex-start; } #accueil .boite { align-items: center; }
   #intro { font-size: .92rem; flex-basis: 100%; }
   #aide { font-size: .98rem; padding: 7px 10px; }
@@ -243,21 +261,42 @@ body[data-age="4"] .carton .mot { display: none; } body[data-age="4"] .carton .p
   #tampons, body[data-age="7"] #tampons { grid-template-columns: repeat(3, minmax(0, 1fr)); } body[data-age="4"] #tampons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rond { width: min(96px, 100%); } .tampon b { font-size: .88rem; }
   #carnet { padding: 12px 12px 14px; }
+  @media (max-width: 480px) { #tampons { gap: 8px 6px; } .rond { width: min(84px, 100%); } body[data-age="4"] .rond { width: min(90px, 100%); } .tampon b { font-size: .82rem; line-height: 1.1; } #carnet .histoire { margin: 4px 0 8px; } }
   .nom { font-size: 34px; } .n-pays { font-size: 34px; } .n-regions, .n-lieux { font-size: 27px; } .n-pays.petit { font-size: 24px; }
 }
+/* ---- écrans très hauts (téléphone ou tablette tenus droits) : la carte, limitée par la largeur, laisserait un grand vide en bas ;
+        le panneau et la carte se serrent l'un contre l'autre et se centrent dans la hauteur ---- */
+@supports (aspect-ratio: 1) {
+  @media (max-aspect-ratio: 7/10) {
+    body[data-mode="carte"][data-ecran="jeu"] main, body[data-mode="monde"][data-ecran="jeu"] main, body[data-mode="carte"][data-ecran="bravo"] main, body[data-mode="monde"][data-ecran="bravo"] main { display: flex; flex-direction: column; justify-content: center; }
+    body[data-mode="carte"] #jeu, body[data-mode="monde"] #jeu { height: auto; max-height: 100%; grid-template-rows: auto auto; }
+    body[data-mode="carte"] #carteBoite, body[data-mode="monde"] #carteBoite { width: 100%; aspect-ratio: var(--ratio, 1.096); }
+    body[data-mode="carte"] #panneau, body[data-mode="monde"] #panneau { max-height: calc(100vh - 100vw / 1.096 - 100px); }
+  }
+  @media (max-aspect-ratio: 11/20) { body[data-age="4"] #vignette { width: 112px; padding: 5px; } }
+  @media (max-aspect-ratio: 7/10) and (min-width: 700px) {
+    #panneau { padding: 12px 16px 14px; gap: 10px; } #consigne { font-size: 1.5rem; } body[data-age="4"] #consigne { font-size: 1.9rem; } #vignette, body[data-age="4"] #vignette { width: 104px; padding: 5px; border-width: 4px; border-radius: 16px; } #vignette b { font-size: .85rem; }
+    #aide { font-size: 1.08rem; padding: 8px 14px; } #intro { font-size: 1.05rem; } #choix button { font-size: 1.2rem; min-height: 52px; }
+    #choix.om svg { max-width: 92px; } #choix.om b { font-size: .95rem; letter-spacing: 0; } #choix.om i { width: 20px; height: 20px; top: 6px; left: 6px; border-width: 3px; } body[data-mode="monde"] #consigne { font-size: 1.4rem; }
+  }
+}
+@media (max-height: 800px) { #tampon .rond { width: 60px; outline-offset: -7px; } #tampon b { font-size: 1.2rem; } #panneau { gap: 8px; padding-top: 12px; padding-bottom: 12px; } }
 @media (max-height: 660px) { #tampon { display: none; } #etape { margin-bottom: 0; } #panneau { justify-content: center; } }
 /* ---- écrans bas (téléphone couché) ---- */
 @media (max-height: 520px) {
-  #barre { padding-top: calc(4px + var(--haut)); } #retour, #barre button { height: 40px; min-width: 40px; font-size: .92rem; padding: 0 12px; } #barre button { padding: 0; } #barre svg { width: 22px; height: 22px; }
+  #barre { padding-top: calc(4px + var(--haut)); } #retour, #barre button { height: 44px; min-width: 44px; font-size: .92rem; padding: 0 12px; } #barre button { padding: 0; } #barre svg { width: 22px; height: 22px; }
   #progres li { width: 18px; height: 18px; }
   main { padding: 6px calc(10px + var(--d)) calc(8px + var(--bas)) calc(10px + var(--g)); }
   .cadre { border-width: 4px; border-radius: 14px; box-shadow: 0 0 0 3px var(--encre), 0 5px 0 var(--bois2); }
   #panneau { padding: 8px 10px; gap: 6px; border-radius: 18px; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; } #etape, #tampon { display: none; }
   #consigne { flex: 1 1 55%; } #aide, #intro, #choix, #pret, #suite { flex-basis: 100%; }
-  #consigne { font-size: 1.1rem; } body[data-age="4"] #consigne { font-size: 1.3rem; } #vignette, body[data-age="4"] #vignette { width: 64px; padding: 3px; border-width: 3px; border-radius: 12px; box-shadow: 0 3px 0 var(--encre); } #vignette b { font-size: .7rem; }
-  #aide { font-size: .9rem; padding: 6px 9px; } #intro { font-size: .85rem; }
-  #choix { gap: 6px; } #choix button { font-size: 1rem; min-height: 40px; border-width: 3px; box-shadow: 0 3px 0 var(--encre); border-radius: 14px; }
-  #choix.croix { grid-template-areas: "o n e" "o s e"; max-width: none; } #choix.croix .milieu { display: none; } #choix.croix button { min-height: 34px; } body[data-mode="monde"] #choix.om { grid-template-columns: repeat(5, 70px); } #choix.om svg { max-width: 40px; } body[data-mode="monde"] #consigne { font-size: 1rem; } #choix.om b { font-size: .68rem; }
+  #consigne { font-size: 1.1rem; } body[data-age="4"] #consigne { font-size: 1.3rem; } #vignette, body[data-age="4"] #vignette { width: 78px; padding: 3px; border-width: 3px; border-radius: 12px; box-shadow: 0 3px 0 var(--encre); } #vignette b { font-size: .7rem; }
+  #aide { font-size: .9rem; padding: 6px 9px; } #intro { font-size: .82rem; line-height: 1.2; } #panneau.dit #intro { display: none; }   /* la réponse expliquée prend la place du rappel */
+  #choix { gap: 6px; } #choix button { font-size: 1rem; min-height: 44px; border-width: 3px; box-shadow: 0 3px 0 var(--encre); border-radius: 14px; }
+  #choix.croix { grid-template-areas: "o n e" "o s e"; max-width: none; } #choix.croix .milieu { display: none; } #choix.croix button { min-height: 44px; }
+  /* la carte du monde, large : le panneau passe à côté d'elle (au-dessus, il ne lui laisserait qu'une bande) */
+  body[data-mode="monde"] #jeu { grid-template-columns: minmax(0, 1fr) clamp(290px, 40vw, 350px); grid-template-rows: minmax(0, 1fr); gap: 12px; } body[data-mode="monde"] #panneau { order: 0; padding: 8px 10px; gap: 6px; }
+  body[data-mode="monde"] #consigne, body[data-mode="monde"] #aide { flex: 1 1 100%; } body[data-mode="monde"] #choix.om { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; flex: 1 1 100%; } #choix.om button { padding: 2px 2px 3px; } body[data-mode="monde"] #choix.om svg { max-width: 34px; } body[data-mode="monde"] #choix.om { gap: 5px; } #choix.om svg { max-width: 40px; } body[data-mode="monde"] #consigne { font-size: 1rem; } #choix.om b { font-size: .68rem; }
   .gros { min-height: 44px; font-size: 1.05rem; }
   body[data-mode="sans"] #panneau { flex-direction: row; flex-wrap: wrap; align-content: center; } body[data-mode="sans"] #consigne { flex-basis: 100%; }
   body[data-mode="sans"] #choix.scenes, body[data-mode="sans"] #choix.scenes.n3 { grid-template-columns: repeat(4, 1fr); max-width: none; width: auto; flex: 1 1 60%; } body[data-mode="sans"] #choix.scenes.n3 { grid-template-columns: repeat(3, 1fr); max-width: 520px; }
@@ -266,11 +305,22 @@ body[data-age="4"] .carton .mot { display: none; } body[data-age="4"] .carton .p
   .age { padding: 6px; border-radius: 16px; } .age .img { height: 54px; } .age b { font-size: 1.3rem; } .age > span:last-child { font-size: .78rem; }
   #carnet { padding: 8px 12px 10px; } #carnet .histoire { margin: 2px 0 6px; } h2 { font-size: 1.3rem; }
   #tampons, body[data-age="7"] #tampons { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } body[data-age="4"] #tampons { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-  .rond { width: min(64px, 100%); border-width: 3px; outline-offset: -8px; outline-width: 2px; } .rond i { width: 22px; height: 22px; font-size: .8rem; } .tampon b { font-size: .7rem; } .actions { margin-top: 8px; } .actions button, .actions a { min-height: 40px; font-size: .95rem; }
-  .carton { padding: 10px 16px 12px; } #bravoTampon .rond { width: 70px; margin-bottom: 4px; } #bravoTexte { font-size: .95rem; margin-top: 4px; } #paquet { margin-top: 6px; padding: 6px 12px; }
+  .rond { width: min(56px, 100%); border-width: 3px; outline-offset: -7px; outline-width: 2px; } .rond i { width: 22px; height: 22px; font-size: .8rem; } .tampon b { font-size: .7rem; } .actions { margin-top: 8px; } .actions button, .actions a { min-height: 44px; font-size: .95rem; }
+  /* le carton, couché : le tampon à gauche, le texte à droite, pour tenir dans la hauteur */
+  .carton { padding: 10px 16px 12px; width: min(700px, calc(100% - 28px)); display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; }
+  .carton > * { grid-column: 2; } #bravoTampon { grid-column: 1; grid-row: 1 / span 3; } .carton > #paquet, .carton > .actions { grid-column: 1 / -1; } .carton > #paquet { margin: 8px 0 0; }
+  #bravoTampon .rond { width: 84px; margin: 0; } #bravoTexte { font-size: .95rem; margin-top: 2px; } #bravoRetiens { font-size: .92rem; margin-top: 6px; padding: 5px 12px 6px; } #paquet { padding: 5px 12px; font-size: .9rem; } #paquet b { font-size: 1.05rem; }
+  .cartes { width: 38px; height: 48px; } body[data-age="4"] #bravoSuite { min-height: 54px; min-width: 100px; }
   .nom { font-size: 34px; } .n-pays { font-size: 34px; } .n-regions, .n-lieux { font-size: 27px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* tablette couchée : quand le panneau ne porte qu'une question et son aide, il a de la place : les textes se lisent de loin */
+@media (min-width: 1000px) and (min-height: 700px) {
+  #panneau:has(#choix[hidden]):has(#intro[hidden]):has(#pret[hidden]) #consigne { font-size: 1.75rem; } body[data-age="4"] #panneau:has(#choix[hidden]) #consigne { font-size: 2.2rem; }
+  #panneau:has(#choix[hidden]):has(#intro[hidden]):has(#pret[hidden]) #aide { font-size: 1.25rem; line-height: 1.3; }
+  .tampon b { font-size: 1.12rem; } #carnet .histoire { font-size: 1.2rem; }
 }

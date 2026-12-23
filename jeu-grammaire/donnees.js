@@ -48,11 +48,11 @@
   var COMPTABLES = TOUS.filter(function (m) { return SANS_PLURIEL.indexOf(m) < 0; });
   function deFamille(f) { return TOUS.filter(function (m) { return NOMS[m].f === f; }); }
 
-  // les contraires : dans un même groupe (taille, chaleur), deux mots ne sont jamais proposés ensemble
+  // les contraires : dans un même groupe (taille, chaleur), deux mots ne sont jamais proposés ensemble ; la phrase d'exemple décrit les deux images
   var CONTRAIRES = [
-    ['grand', 'petit', 'taille'], ['long', 'court', 'taille'], ['en haut', 'en bas', 'taille'],
-    ['jour', 'nuit', 'ciel'], ['chaud', 'froid', 'ciel'],
-    ['plein', 'vide', ''], ['ouvert', 'fermé', ''], ['content', 'triste', '']
+    ['grand', 'petit', 'taille', 'Un grand lion, un petit lion.'], ['long', 'court', 'taille', 'Un long ruban, un ruban court.'], ['en haut', 'en bas', 'taille', 'La balle est en haut de l’échelle, ou bien en bas.'],
+    ['jour', 'nuit', 'ciel', 'Le jour, on voit le soleil. La nuit, on voit la lune.'], ['chaud', 'froid', 'ciel', 'Le feu est chaud, la neige est froide.'],
+    ['plein', 'vide', '', 'Le verre est plein de jus, ou bien vide.'], ['ouvert', 'fermé', '', 'La malle est ouverte, ou bien fermée.'], ['content', 'triste', '', 'Le clown content sourit, le clown triste pleure.']
   ];
 
   var Q4 = {
@@ -67,10 +67,28 @@
         aide: 'On dit : ' + le(m) + '. Comme : ' + (masc ? 'le garçon' : 'la fille') + '.', bilan: maj(le(m)) + ' !' };
     },
     plusieurs: function (it, rng) {
-      var m = it.nom, masc = NOMS[m].g === 'm', n = 3 + Math.floor(rng() * 2), mot = it.veut === 'des' ? 'des ' + plurielNom(m) : un(m);
-      var o = melange([{ img: m, n: 1, nom: 'un seul', seul: true }, { img: m, n: n, nom: 'plusieurs' }], rng);
-      return { style: 'images', consigne: 'Touche : ' + mot + '.', support: { mot: mot, grand: true }, options: o, bonne: !!o[0].seul === (it.veut === 'un') ? 0 : 1,
-        aide: it.veut === 'des' ? g(maj(mot)) + ', c’est quand il y en a plusieurs.' : g(maj(mot)) + ', c’est quand il y en a ' + (masc ? 'un seul' : 'une seule') + '.', bilan: maj(mot) + ' !' };
+      var m = it.nom, masc = NOMS[m].g === 'm', n = 3 + Math.floor(rng() * 2), des = it.veut === 'des', mot = des ? 'des ' + plurielNom(m) : un(m);
+      // la troisième image montre autre chose, en même nombre que ce qu'on cherche : il faut écouter le mot ET compter
+      var x = pioche(COMPTABLES.filter(function (a) { return a !== m && NOMS[a].f !== NOMS[m].f; }), rng), motX = des ? 'des ' + plurielNom(x) : un(x);
+      var o = melange([{ img: m, n: 1, nom: un(m), seul: true }, { img: m, n: n, nom: 'des ' + plurielNom(m) },
+        { img: x, n: des ? n : 1, nom: motX, autre: true, aide: (des ? 'Ce sont ' : 'C’est ') + motX + '. Cherche : ' + mot + '.' }], rng);
+      return { style: 'images', consigne: 'Touche : ' + mot + '.', support: { mot: mot, grand: true }, options: o, bonne: o.map(function (y) { return !y.autre && !!y.seul === !des; }).indexOf(true),
+        aide: des ? g(maj(mot)) + ', c’est quand il y en a plusieurs.' : g(maj(mot)) + ', c’est quand il y en a ' + (masc ? 'un seul' : 'une seule') + '.', bilan: maj(mot) + ' !' };
+    },
+    // dans l'autre sens : le petit mot est donné, on cherche l'image qui va avec (une seule des trois est du bon genre)
+    quelun: function (it, rng) {
+      var m = it.nom, masc = NOMS[m].g === 'm', det = masc ? 'un' : 'une', autre = masc ? 'une' : 'un';
+      var x = melange(TOUS.filter(function (a) { return NOMS[a].g !== NOMS[m].g; }), rng).slice(0, 2), o = melange([m].concat(x), rng);
+      return { style: 'images', consigne: 'Touche ce qui va avec ' + g(det) + '.', dire: 'Touche ce qui va avec ' + det + '. ' + maj(det) + '… ' + o.join(', ') + ' ?', support: { mot: det + ' …', grand: true },
+        options: o.map(function (y) { return { img: y, t: y }; }), bonne: o.indexOf(m),
+        aide: 'On dit : ' + det + ' ' + m + '. Mais on dit : ' + autre + ' ' + x[0] + ' et ' + autre + ' ' + x[1] + '.', bilan: maj(det + ' ' + m) + ' !' };
+    },
+    quelle: function (it, rng) {
+      var m = it.nom, masc = NOMS[m].g === 'm', det = masc ? 'le' : 'la', autre = masc ? 'la' : 'le';
+      var x = melange(AVEC_LE.filter(function (a) { return NOMS[a].g !== NOMS[m].g; }), rng).slice(0, 2), o = melange([m].concat(x), rng);
+      return { style: 'images', consigne: 'Touche ce qui va avec ' + g(det) + '.', dire: 'Touche ce qui va avec ' + det + '. ' + maj(det) + '… ' + o.join(', ') + ' ?', support: { mot: det + ' …', grand: true },
+        options: o.map(function (y) { return { img: y, t: y }; }), bonne: o.indexOf(m),
+        aide: 'On dit : ' + det + ' ' + m + '. Mais on dit : ' + autre + ' ' + x[0] + ' et ' + autre + ' ' + x[1] + '.', bilan: maj(det + ' ' + m) + ' !' };
     },
     familles: function (it) {
       var m = it.nom, f = NOMS[m].f;
@@ -84,7 +102,7 @@
       var o = melange([bon].concat(melange(autres, rng).slice(0, 2)), rng).map(function (x) { return { img: 'c-' + x, t: x }; });
       return { style: 'images', consigne: 'Quel est le contraire ?', dire: 'Quel est le contraire de ' + g(mot) + ' ? ' + o.map(function (x) { return x.t; }).join(', ') + ' ?',
         support: { img: 'c-' + mot, mot: mot }, options: o, bonne: o.map(function (x) { return x.t; }).indexOf(bon),
-        aide: 'Le contraire de ' + g(mot) + ', c’est ' + g(bon) + '.', bilan: maj(mot) + ' et ' + bon + ' : des contraires !' };
+        aide: 'Le contraire de ' + g(mot) + ', c’est ' + g(bon) + '. ' + paire[3], bilan: maj(mot) + ' et ' + bon + ' : des contraires !' };
     },
     intrus: function (it, rng) {
       var f = it.fam, trio = melange(deFamille(f), rng).slice(0, 3), x = it.nom, o = melange(trio.concat([x]), rng);
@@ -107,7 +125,9 @@
 
   var B4 = {
     unune: function () { return TOUS.map(function (m) { return { k: 'unune', nom: m, c: NOMS[m].g }; }); },
+    quelun: function () { return TOUS.map(function (m) { return { k: 'quelun', nom: m, c: NOMS[m].g }; }); },
     lela: function () { return AVEC_LE.map(function (m) { return { k: 'lela', nom: m, c: NOMS[m].g }; }); },
+    quelle: function () { return AVEC_LE.map(function (m) { return { k: 'quelle', nom: m, c: NOMS[m].g }; }); },
     plusieurs: function () { var b = []; COMPTABLES.forEach(function (m) { ['un', 'des'].forEach(function (v) { b.push({ k: 'plusieurs', nom: m, veut: v, c: v }); }); }); return b; },
     familles: function () { return TOUS.filter(function (m) { return NOMS[m].f; }).map(function (m) { return { k: 'familles', nom: m, c: NOMS[m].f }; }); },
     contraires: function () { var b = []; CONTRAIRES.forEach(function (p, i) { b.push({ k: 'contraires', p: i, sens: 0, c: 'p' + i }); b.push({ k: 'contraires', p: i, sens: 1, c: 'p' + i }); }); return b; },
@@ -130,31 +150,32 @@
 
   /* ───────────── 7 ans ───────────── */
   // Les phrases du cirque. Groupes séparés par « / » (S sujet, V verbe, C le reste) ; chaque mot porte sa nature :
-  // D déterminant, N nom, A adjectif, V verbe (=infinitif), n nom qu'on ne demande pas, x autre mot, p ponctuation. Après # : l'image.
+  // D déterminant, N nom, A adjectif, V verbe (=infinitif), n nom qu'on ne demande pas, x autre mot, p ponctuation. Après # : l'image,
+  // seulement quand un dessin montre vraiment quelque chose de la phrase. Aucun verbe n'est aussi un nom courant (pas de « porte », « marche », « joue »…).
   var PHRASES = [
-    'S:Le|D petit|A clown|N / V:lance|V=lancer / C:une|D balle|N rouge|A #ballon',
-    'S:Les|D acrobates|N / V:sautent|V=sauter / C:sur|x le|D grand|A trampoline|N #étoile',
-    'S:La|D jongleuse|N / V:attrape|V=attraper / C:trois|x quilles|N dorées|A #étoile',
+    'S:Le|D petit|A clown|N / V:ramasse|V=ramasser / C:une|D balle|N rouge|A #balle',
+    'S:Les|D acrobates|N / V:sautent|V=sauter / C:sur|x le|D grand|A trampoline|N',
+    'S:La|D jongleuse|N / V:attrape|V=attraper / C:trois|x quilles|N dorées|A #quilles',
     'S:Un|D lion|N courageux|A / V:traverse|V=traverser / C:le|D cerceau|N #lion',
-    'C:Ce|D soir|n ,|p / S:la|D fanfare|N / V:joue|V=jouer / C:une|D musique|N joyeuse|A #trompette',
-    'S:Les|D chevaux|N blancs|A / V:galopent|V=galoper / C:autour|x de|x la|D piste|N #chapiteau',
-    'S:Le|D magicien|N / V:cache|V=cacher / C:un|D lapin|N blanc|A / C:dans|x son|D chapeau|N #lapin',
+    'C:Ce|D soir|n ,|p / S:la|D fanfare|N / V:donne|V=donner / C:un|D concert|N joyeux|A #trompette',
+    'S:Les|D chevaux|N blancs|A / V:galopent|V=galoper / C:autour|x de|x la|D piste|N',
+    'S:Le|D magicien|N / V:trouve|V=trouver / C:un|D lapin|N blanc|A / C:dans|x son|D chapeau|N #lapin',
     'C:Sur|x la|D piste|N ,|p / S:deux|x otaries|N / V:jonglent|V=jongler / C:avec|x un|D ballon|N #ballon',
-    'S:La|D funambule|N / V:marche|V=marcher / C:sur|x un|D long|A fil|N #échelle',
-    'S:Les|D enfants|N / V:applaudissent|V=applaudir / C:les|D artistes|N #cœur',
+    'S:La|D funambule|N / V:grimpe|V=grimper / C:sur|x une|D longue|A échelle|N #échelle',
+    'S:Les|D enfants|N / V:applaudissent|V=applaudir / C:les|D artistes|N',
     'S:Un|D énorme|A éléphant|N / V:soulève|V=soulever / C:une|D petite|A souris|N #souris',
     'C:Chaque|x soir|n ,|p / S:le|D public|N / V:remplit|V=remplir / C:le|D chapiteau|N #chapiteau',
-    'S:Mon|D cousin|N / V:adore|V=adorer / C:les|D clowns|N drôles|A #c-content',
-    'S:La|D trapéziste|N / V:porte|V=porter / C:un|D costume|N brillant|A #étoile',
+    'S:Mon|D cousin|N / V:adore|V=adorer / C:les|D clowns|N drôles|A #clown',
+    'S:La|D trapéziste|N / V:enfile|V=enfiler / C:un|D costume|N brillant|A',
     'S:Les|D musiciens|N / V:préparent|V=préparer / C:leurs|D instruments|N #tambour',
-    'C:Dans|x la|D cage|N ,|p / S:le|D tigre|N / V:dort|V=dormir / C:tranquillement|x #lune',
-    'S:Une|D jolie|A écuyère|N / V:salue|V=saluer / C:le|D public|N #fleur',
-    'S:Le|D vieux|A dompteur|N / V:caresse|V=caresser / C:son|D lion|N #lion',
-    'C:Après|x le|D spectacle|N ,|p / S:les|D artistes|N fatigués|A / V:rangent|V=ranger / C:le|D matériel|N #c-fermé',
+    'C:Dans|x la|D cage|N ,|p / S:le|D tigre|N / V:dort|V=dormir / C:tranquillement|x #tigre',
+    'S:Une|D jolie|A écuyère|N / V:salue|V=saluer / C:le|D public|N',
+    'S:Le|D vieux|A dompteur|N / V:nourrit|V=nourrir / C:son|D lion|N #lion',
+    'C:Après|x le|D spectacle|N ,|p / S:les|D artistes|N fatigués|A / V:rangent|V=ranger / C:le|D matériel|N',
     'S:Ma|D sœur|N / V:dessine|V=dessiner / C:un|D chapiteau|N rouge|A #chapiteau'
   ];
   function lire(brut) {
-    var img = brut.split(' #')[1] || 'étoile', groupes = brut.split(' #')[0].split(' / ').map(function (gr) {
+    var img = brut.split(' #')[1] || '', groupes = brut.split(' #')[0].split(' / ').map(function (gr) {
       return { role: gr.charAt(0), mots: gr.slice(2).split(' ').map(function (w) { var a = w.split('|'), b = a[1].split('='); return { t: a[0], nat: b[0], inf: b[1] }; }) };
     });
     return { img: img, groupes: groupes };
@@ -186,6 +207,15 @@
     ['tourner', 'autour de la piste'], ['préparer', 'un numéro'], ['aimer', 'le cirque'], ['écouter', 'la fanfare'], ['arriver', 'sous le chapiteau'], ['entrer', 'en piste']
   ];
   var TERMINAISON = ['-e', '-es', '-e', '-ons', '-ez', '-ent'];
+  // Les illustrations des exercices de 7 ans : un dessin seulement quand il montre le mot ou la phrase (sinon, pas d'image).
+  var IMG_NOM = { clown: 'clown', lion: 'lion', balle: 'balle', tigre: 'tigre', trompette: 'trompette', chapeau: 'chapeau', cerceau: 'cerceau', chapiteau: 'chapiteau', 'gâteau': 'gâteau', souris: 'souris', chat: 'chat' };
+  var IMG_SUITE = { 'du tambour': 'tambour', 'un grand chapeau': 'chapeau', 'le cirque': 'chapiteau', 'la fanfare': 'trompette', 'sous le chapiteau': 'chapiteau', 'au cirque': 'chapiteau', 'un billet': 'billet', 'peur du tigre': 'tigre' };
+  var IMG_PHRASE = {
+    'Où est passé le lapin du magicien': 'lapin', 'Combien de balles lance le jongleur': 'balle', 'Est-ce que tu aimes les clowns': 'clown', 'Pourquoi le clown pleure-t-il': 'c-triste', 'Qui a caché mon chapeau': 'chapeau',
+    'Comme ce tigre est grand': 'tigre', 'Comme ce clown est drôle': 'clown', 'Que ce chapiteau est beau': 'chapiteau',
+    'J’habite sous le grand chapiteau': 'chapiteau', 'Je range mon chapeau dans la malle': 'chapeau',
+    'Le jongleur lance des balles': 'balle', 'Dans la ménagerie, il y a des lions': 'lion', 'Le clown porte un nez rouge': 'clown', 'La fanfare a un tambour': 'tambour', 'Au cirque, on voit des clowns': 'chapiteau'
+  };
   function sujetEtVerbe(s, forme) { return s.t === 'Je' && voyelle(forme) ? 'j’' + forme : (s.comme ? s.t : s.t.toLowerCase()) + ' ' + forme; }
   function debut(s, forme) { return s.t === 'Je' && voyelle(forme) ? 'J’' : s.t; }
 
@@ -235,47 +265,48 @@
     'ère': 'Les noms en -er font leur féminin en -ère', esse: 'Quelques noms font leur féminin en -esse'
   };
 
-  // accords dans le groupe nominal : avant le trou, après, le nom, genre, nombre, adjectifs possibles, image
+  // accords dans le groupe nominal : avant le trou, après, le nom, genre, nombre, adjectifs possibles, image (seulement si aucun des
+  // adjectifs ne la contredit : pas de chapeau bleu à côté de « un chapeau vert »)
   var IRREGULIERS = { long: 'longue', blanc: 'blanche' };
   function accorde(adj, genre, nombre) { var f = genre === 'f' ? (IRREGULIERS[adj] || adj + 'e') : adj; return nombre === 'p' ? f + 's' : f; }
   var GN = [
-    ['Le clown porte un chapeau', '.', 'chapeau', 'm', 's', ['pointu', 'vert', 'noir', 'rond'], 'chapeau'],
-    ['La danseuse a une robe', '.', 'robe', 'f', 's', ['bleu', 'vert', 'doré', 'long', 'blanc'], 'robe'],
-    ['Les acrobates ont des costumes', '.', 'costumes', 'm', 'p', ['brillant', 'bleu', 'doré', 'rayé'], 'étoile'],
-    ['Le jongleur lance des balles', '.', 'balles', 'f', 'p', ['vert', 'bleu', 'rond', 'doré'], 'ballon'],
+    ['Le clown porte un chapeau', '.', 'chapeau', 'm', 's', ['pointu', 'vert', 'noir', 'rond'], ''],
+    ['La danseuse a une robe', '.', 'robe', 'f', 's', ['bleu', 'vert', 'doré', 'long', 'blanc'], ''],
+    ['Les acrobates ont des costumes', '.', 'costumes', 'm', 'p', ['brillant', 'bleu', 'doré', 'rayé'], ''],
+    ['Le jongleur lance des balles', '.', 'balles', 'f', 'p', ['vert', 'bleu', 'rond', 'doré'], ''],
     ['Voici une', 'souris.', 'souris', 'f', 's', ['petit', 'joli'], 'souris'],
-    ['Regarde les', 'éléphants !', 'éléphants', 'm', 'p', ['grand', 'petit'], 'c-grand'],
-    ['Le magicien a une', 'baguette.', 'baguette', 'f', 's', ['petit', 'joli', 'grand', 'long'], 'étoile'],
-    ['Les chevaux', 'galopent.', 'chevaux', 'm', 'p', ['blanc', 'noir'], 'chapiteau'],
-    ['Le dompteur a des bottes', '.', 'bottes', 'f', 'p', ['noir', 'brillant', 'pointu'], 'botte'],
-    ['Un', 'tigre saute dans le cerceau.', 'tigre', 'm', 's', ['grand', 'petit', 'joli'], 'lion'],
-    ['Les', 'filles applaudissent.', 'filles', 'f', 'p', ['petit', 'grand'], 'cœur'],
-    ['Le clown a des chaussures', '.', 'chaussures', 'f', 'p', ['vert', 'bleu', 'géant', 'pointu', 'long'], 'c-content'],
-    ['Elle tient un ballon', '.', 'ballon', 'm', 's', ['rond', 'bleu', 'vert', 'géant'], 'ballon'],
-    ['Les otaries jonglent avec des ballons', '.', 'ballons', 'm', 'p', ['rond', 'bleu', 'rayé'], 'ballon'],
-    ['Une étoile', 'décore le chapiteau.', 'étoile', 'f', 's', ['doré', 'géant', 'brillant', 'bleu'], 'étoile'],
-    ['La trapéziste porte une cape', '.', 'cape', 'f', 's', ['vert', 'noir', 'doré', 'brillant', 'long'], 'robe']
+    ['Regarde les', 'éléphants !', 'éléphants', 'm', 'p', ['grand', 'petit'], ''],
+    ['Le magicien a une', 'baguette.', 'baguette', 'f', 's', ['petit', 'joli', 'grand', 'long'], 'baguette'],
+    ['Les chevaux', 'galopent.', 'chevaux', 'm', 'p', ['blanc', 'noir'], ''],
+    ['Le dompteur a des bottes', '.', 'bottes', 'f', 'p', ['noir', 'brillant', 'pointu'], ''],
+    ['Un', 'tigre saute dans le cerceau.', 'tigre', 'm', 's', ['grand', 'petit', 'joli'], 'tigre'],
+    ['Les', 'filles applaudissent.', 'filles', 'f', 'p', ['petit', 'grand'], ''],
+    ['Le clown a des chaussures', '.', 'chaussures', 'f', 'p', ['vert', 'bleu', 'géant', 'pointu', 'long'], ''],
+    ['Elle tient un ballon', '.', 'ballon', 'm', 's', ['rond', 'bleu', 'vert', 'géant'], ''],
+    ['Les otaries jonglent avec des ballons', '.', 'ballons', 'm', 'p', ['rond', 'bleu', 'rayé'], ''],
+    ['Une étoile', 'décore le chapiteau.', 'étoile', 'f', 's', ['doré', 'géant', 'brillant'], 'étoile'],
+    ['La trapéziste porte une cape', '.', 'cape', 'f', 's', ['vert', 'noir', 'doré', 'brillant', 'long'], '']
   ];
   var GENRE_NOMBRE = { ms: 'masculin singulier', fs: 'féminin singulier', mp: 'masculin pluriel', fp: 'féminin pluriel' };
 
   // passé, présent, futur : la phrase, le verbe conjugué, l'indice de temps s'il y en a un
   var TEMPS = {
     'passé': [
-      ['Hier, le clown a glissé sur une peau de banane.', 'a glissé', 'hier'], ['La semaine dernière, nous avons vu un beau spectacle.', 'avons vu', 'la semaine dernière'],
-      ['Autrefois, le cirque voyageait en roulotte.', 'voyageait', 'autrefois'], ['Hier soir, les lions ont rugi très fort.', 'ont rugi', 'hier soir'],
-      ['L’année dernière, j’ai appris à jongler.', 'ai appris', 'l’année dernière'], ['Il y a longtemps, mon grand-père était acrobate.', 'était', 'il y a longtemps'],
-      ['Le magicien a caché un lapin dans son chapeau.', 'a caché', ''], ['Les enfants ont beaucoup ri.', 'ont ri', '']
+      ['Hier, le clown a glissé sur une peau de banane.', 'a glissé', 'hier', 'banane'], ['La semaine dernière, nous avons vu un beau spectacle.', 'avons vu', 'la semaine dernière'],
+      ['Autrefois, le cirque voyageait en roulotte.', 'voyageait', 'autrefois'], ['Hier soir, les lions ont rugi très fort.', 'ont rugi', 'hier soir', 'lion'],
+      ['L’année dernière, j’ai appris à jongler.', 'ai appris', 'l’année dernière', 'quilles'], ['Il y a longtemps, mon grand-père était acrobate.', 'était', 'il y a longtemps'],
+      ['Le magicien a caché un lapin dans son chapeau.', 'a caché', '', 'lapin'], ['Les enfants ont beaucoup ri.', 'ont ri', '']
     ],
     'présent': [
       ['En ce moment, la trapéziste s’élance dans les airs.', 's’élance', 'en ce moment'], ['Maintenant, le public applaudit.', 'applaudit', 'maintenant'],
-      ['Aujourd’hui, le chapiteau est plein.', 'est', 'aujourd’hui'], ['Les clowns font des grimaces.', 'font', ''], ['Le dompteur ouvre la cage.', 'ouvre', ''],
-      ['Nous sommes au premier rang.', 'sommes', ''], ['Tu manges une barbe à papa.', 'manges', ''], ['En ce moment, les musiciens jouent une marche.', 'jouent', 'en ce moment']
+      ['Aujourd’hui, le chapiteau est plein.', 'est', 'aujourd’hui', 'chapiteau'], ['Les clowns font des grimaces.', 'font', '', 'clown'], ['Le dompteur ouvre la cage.', 'ouvre', ''],
+      ['Nous sommes au premier rang.', 'sommes', ''], ['Tu manges une barbe à papa.', 'manges', ''], ['En ce moment, les musiciens jouent une marche.', 'jouent', 'en ce moment', 'trompette']
     ],
     'futur': [
-      ['Demain, le cirque partira dans une autre ville.', 'partira', 'demain'], ['Bientôt, les acrobates entreront en piste.', 'entreront', 'bientôt'],
-      ['La semaine prochaine, nous irons au cirque.', 'irons', 'la semaine prochaine'], ['Plus tard, je serai funambule.', 'serai', 'plus tard'],
-      ['Dans une heure, le spectacle commencera.', 'commencera', 'dans une heure'], ['Le magicien sortira un lapin de son chapeau.', 'sortira', ''],
-      ['Les musiciens joueront un dernier morceau.', 'joueront', ''], ['Tu verras de beaux numéros.', 'verras', '']
+      ['Demain, le cirque partira dans une autre ville.', 'partira', 'demain', 'chapiteau'], ['Bientôt, les acrobates entreront en piste.', 'entreront', 'bientôt'],
+      ['La semaine prochaine, nous irons au cirque.', 'irons', 'la semaine prochaine', 'chapiteau'], ['Plus tard, je serai funambule.', 'serai', 'plus tard'],
+      ['Dans une heure, le spectacle commencera.', 'commencera', 'dans une heure'], ['Le magicien sortira un lapin de son chapeau.', 'sortira', '', 'lapin'],
+      ['Les musiciens joueront un dernier morceau.', 'joueront', '', 'tambour'], ['Tu verras de beaux numéros.', 'verras', '']
     ]
   };
   var LES_TEMPS = ['passé', 'présent', 'futur'];
@@ -283,17 +314,20 @@
 
   // ponctuation
   var SIGNES = { '.': 'point', '?': 'point d’interrogation', '!': 'point d’exclamation', ',': 'virgule' };
+  // Chaque phrase n'accepte qu'un seul des signes proposés : les questions portent un mot interrogatif ou une inversion ; les exclamations
+  // commencent par « Comme » ou « Que » (jamais par « Quel », qui peut aussi poser une question) ; les phrases qui racontent sont dites
+  // par Capucine à la première personne (on ne se demande pas à soi-même comment on s'appelle).
   var FINS_DE_PHRASE = {
     '?': ['Où est passé le lapin du magicien', 'Combien de balles lance le jongleur', 'Est-ce que tu aimes les clowns', 'Veux-tu une barbe à papa', 'Pourquoi le clown pleure-t-il',
       'À quelle heure commence le spectacle', 'Qui a caché mon chapeau', 'Comment s’appelle la funambule', 'Quel numéro préfères-tu'],
-    '!': ['Quel beau spectacle', 'Comme ce tigre est grand', 'Quelle belle surprise', 'Que cette acrobate est souple', 'Quel numéro extraordinaire'],
-    '.': ['Le spectacle commence à huit heures', 'Les musiciens accordent leurs instruments', 'Le clown a perdu son nez rouge', 'La piste est couverte de sciure', 'Nous avons trois billets',
-      'Le dompteur entre dans la cage']
+    '!': ['Comme ce tigre est grand', 'Que cette acrobate est souple', 'Comme ce clown est drôle', 'Que ce chapiteau est beau', 'Comme les trapézistes volent haut', 'Oh, comme c’est beau'],
+    '.': ['Je m’appelle Capucine', 'J’habite sous le grand chapiteau', 'Je range mon chapeau dans la malle', 'Je vais te présenter les artistes', 'Aujourd’hui, je porte ma veste rouge',
+      'Je prépare le spectacle avec mes amis']
   };
   var AUTRES_SIGNES = { '?': ['.', '!'], '!': ['?', ','], '.': ['?', ','] };        // le point et le point d'exclamation ne sont jamais en concurrence
   var AIDE_SIGNE = {
     '?': 'C’est une question : elle se termine par un point d’interrogation.', '!': 'On s’exclame, on admire : la phrase se termine par un point d’exclamation.',
-    '.': 'Cette phrase raconte quelque chose : elle se termine par un point.'
+    '.': 'Capucine raconte quelque chose, sans poser de question : la phrase se termine par un point.'
   };
   var LISTES = [
     ['Le jongleur lance des balles', 'des quilles et des anneaux.'], ['Dans la ménagerie, il y a des lions', 'des tigres et des chevaux.'],
@@ -305,17 +339,17 @@
   var Q7 = {
     signe: function (it, rng) {
       var o = melange([it.signe].concat(AUTRES_SIGNES[it.signe]), rng).map(function (s) { return { t: s, nom: SIGNES[s] }; });
-      return { style: 'signes', consigne: 'Quel signe termine cette phrase ?', support: { avant: it.phrase, apres: '', serre: true, img: 'trompette' }, options: o, bonne: o.map(function (x) { return x.t; }).indexOf(it.signe),
+      return { style: 'signes', consigne: 'Quel signe termine cette phrase ?', support: { avant: it.phrase, apres: '', serre: true, img: IMG_PHRASE[it.phrase] }, options: o, bonne: o.map(function (x) { return x.t; }).indexOf(it.signe),
         aide: AIDE_SIGNE[it.signe], bilan: it.phrase + (it.signe === '.' ? '' : ' ') + it.signe };
     },
     virgule: function (it, rng) {
       var o = melange([',', '.', '?'], rng).map(function (s) { return { t: s, nom: SIGNES[s] }; });
-      return { style: 'signes', consigne: 'Quel signe manque dans cette phrase ?', support: { avant: it.avant, apres: it.apres, serre: true, img: 'ballon' }, options: o, bonne: o.map(function (x) { return x.t; }).indexOf(','),
+      return { style: 'signes', consigne: 'Quel signe manque dans cette phrase ?', support: { avant: it.avant, apres: it.apres, serre: true, img: IMG_PHRASE[it.avant] }, options: o, bonne: o.map(function (x) { return x.t; }).indexOf(','),
         aide: 'Dans une liste, on sépare les mots par une virgule. Devant le dernier, on écrit « et ».', bilan: it.avant + ', ' + it.apres };
     },
     majuscule: function (it, rng) {
       var p = it.phrase, o = melange([p, p.charAt(0).toLowerCase() + p.slice(1), p.slice(0, -1)], rng);
-      return { style: 'phrases', consigne: 'Quelle phrase est bien écrite ?', support: { phrase: [{ t: 'Une seule de ces phrases est écrite sans erreur.' }], img: 'trompette' }, options: o.map(function (x) { return { t: x }; }), bonne: o.indexOf(p),
+      return { style: 'phrases', consigne: 'Quelle phrase est bien écrite ?', support: { phrase: [{ t: 'Une seule de ces phrases est écrite sans erreur.' }] }, options: o.map(function (x) { return { t: x }; }), bonne: o.indexOf(p),
         aide: 'Une phrase commence par une majuscule et se termine par un point.', bilan: 'Une majuscule au début, un point à la fin : ' + p };
     },
     nature: function (it) {
@@ -347,12 +381,12 @@
     },
     feminin: function (it, rng) {
       var f = FEMININS[it.i], o = melange([f[1]].concat(f[2]), rng);
-      return { style: 'mots', consigne: 'Quel est le féminin ?', support: { paire: ['un ' + f[0], 'une'], img: 'c-content' }, options: o.map(function (x) { return { t: x }; }), bonne: o.indexOf(f[1]),
+      return { style: 'mots', consigne: 'Quel est le féminin ?', support: { paire: ['un ' + f[0], 'une'], img: IMG_NOM[f[0]] }, options: o.map(function (x) { return { t: x }; }), bonne: o.indexOf(f[1]),
         aide: REGLE_FEMININ[f[3]] + ' : un ' + f[0] + ', une ' + f[1] + '.', bilan: 'Un ' + f[0] + ', une ' + f[1] + '.' };
     },
     pluriel: function (it, rng) {
       var p = PLURIELS[it.i], bon = pluriel7(p[0], p[2]), o = melange([bon].concat(fauxPluriels(p[0], p[2])), rng), det = p[1] === 'm' ? 'un ' : 'une ';
-      return { style: 'mots', consigne: 'Quel est le pluriel ?', support: { paire: [det + p[0], 'des'], img: 'chapeau' }, options: o.map(function (x) { return { t: x }; }), bonne: o.indexOf(bon),
+      return { style: 'mots', consigne: 'Quel est le pluriel ?', support: { paire: [det + p[0], 'des'], img: IMG_NOM[p[0]] }, options: o.map(function (x) { return { t: x }; }), bonne: o.indexOf(bon),
         aide: REGLE_PLURIEL[p[2]] + ' : ' + det + p[0] + ', des ' + bon + '.', bilan: maj(det) + p[0] + ', des ' + bon + '.' };
     },
     determinant: function (it, rng) {
@@ -360,7 +394,7 @@
       var bon = pl ? 'Les' : sg, o = melange(pl ? ['Les', sg, a[1] === 'm' ? 'Un' : 'Une'] : [sg, 'Les', 'Des'], rng), aide;
       if (pl) aide = 'Le verbe ' + g(verbe) + ' se termine par -ent' + (a[2] === 'inv' ? '' : ' et le nom ' + g(nom) + ' porte la marque du pluriel') + ' : il y en a plusieurs. On écrit ' + g('Les ' + nom) + '.';
       else aide = 'Le verbe ' + g(verbe) + ' est au singulier' + (a[2] === 'inv' ? '' : ' et le nom ' + g(nom) + ' aussi') + ' : il n’y en a qu’' + (a[1] === 'm' ? 'un' : 'une') + '. On écrit ' + g(sg + ' ' + nom) + '.';
-      return { style: 'mots', consigne: 'Quel mot commence la phrase ?', support: { avant: '', apres: nom + ' ' + verbe + ' ' + a[4] + '.', img: 'chapiteau' }, options: o.map(function (x) { return { t: x }; }), bonne: o.indexOf(bon),
+      return { style: 'mots', consigne: 'Quel mot commence la phrase ?', support: { avant: '', apres: nom + ' ' + verbe + ' ' + a[4] + '.', img: IMG_NOM[a[0]] }, options: o.map(function (x) { return { t: x }; }), bonne: o.indexOf(bon),
         aide: aide, bilan: bon + ' ' + nom + ' ' + verbe + ' ' + a[4] + '.' };
     },
     accord: function (it, rng) {
@@ -375,7 +409,7 @@
       var o = melange([bon].concat(melange(formes.filter(function (f) { return f !== bon; }), rng).slice(0, 3)), rng);
       var regle = s.comme ? g(s.t) + ', c’est comme ' + g(s.comme) + ' : le verbe se termine par ' + TERMINAISON[s.p] + '.' : 'Avec ' + g(s.t.toLowerCase()) + ', un verbe en -er se termine par ' + TERMINAISON[s.p] + '.';
       var dit = maj(sujetEtVerbe(s, bon)) + ' ' + v[1] + '.';
-      return { style: 'mots', consigne: 'Conjugue au présent.', support: { avant: debut(s, bon), apres: v[1] + '.', note: 'verbe ' + v[0], img: 'tambour' }, options: o.map(function (x) { return { t: x }; }), bonne: o.indexOf(bon),
+      return { style: 'mots', consigne: 'Conjugue au présent.', support: { avant: debut(s, bon), apres: v[1] + '.', note: 'verbe ' + v[0], img: IMG_SUITE[v[1]] }, options: o.map(function (x) { return { t: x }; }), bonne: o.indexOf(bon),
         aide: regle + ' ' + dit, bilan: dit };
     },
     etreavoir: function (it, rng) {
@@ -391,12 +425,12 @@
       var dit = maj(sujetEtVerbe(s, bon)) + ' ' + suite + '.';
       var aide = (it.mixte ? (etre ? 'Pour dire où l’on est ou comment l’on est, il faut le verbe être. ' : 'On dit ' + g('avoir ' + suite) + ' : il faut le verbe avoir. ') : '') +
         (s.comme ? g(s.t) + ', c’est comme ' + g(s.comme) + '. ' : '') + 'Le verbe ' + it.verbe + ' : ' + conj + '. ' + dit;
-      return { style: 'mots', consigne: it.mixte ? 'Être ou avoir ? Choisis la bonne forme.' : 'Choisis la bonne forme.', support: { avant: debut(s, bon), apres: suite + '.', note: it.mixte ? 'être ou avoir' : 'verbe ' + it.verbe, img: 'étoile' },
+      return { style: 'mots', consigne: it.mixte ? 'Être ou avoir ? Choisis la bonne forme.' : 'Choisis la bonne forme.', support: { avant: debut(s, bon), apres: suite + '.', note: it.mixte ? 'être ou avoir' : 'verbe ' + it.verbe, img: IMG_SUITE[suite] },
         options: o.map(function (x) { return { t: x }; }), bonne: o.indexOf(bon), aide: aide, bilan: dit };
     },
     temps: function (it) {
       var e = TEMPS[it.t][it.i];
-      return { style: 'mots', consigne: 'Passé, présent ou futur ?', support: { phrase: [{ t: e[0] }], img: it.t === 'passé' ? 'lune' : it.t === 'futur' ? 'c-jour' : 'soleil' }, options: LES_TEMPS.map(function (x) { return { t: x }; }), bonne: LES_TEMPS.indexOf(it.t),
+      return { style: 'mots', consigne: 'Passé, présent ou futur ?', support: { phrase: [{ t: e[0] }], img: e[3] }, options: LES_TEMPS.map(function (x) { return { t: x }; }), bonne: LES_TEMPS.indexOf(it.t),
         aide: 'Le verbe ' + g(e[1]) + ' est au ' + it.t + ' : ' + SUR_LE_TEMPS[it.t] + '.' + (e[2] ? ' L’indice ' + g(e[2]) + ' le montre aussi.' : ''), bilan: maj(SUR_LE_TEMPS[it.t]) + ' : c’est le ' + it.t + '.' };
     }
   };
@@ -425,7 +459,7 @@
     accords: function () { var b = []; GN.forEach(function (t, i) { t[5].forEach(function (a) { b.push({ k: 'accord', i: i, adj: a, c: t[3] + t[4] }); }); }); return b; },
     present: function () {
       var b = [];
-      SUJETS.forEach(function (s, i) { VERBES_ER.forEach(function (v, j) { if (!(v[0] === 'saluer' && /public/.test(s.t))) b.push({ k: 'present', s: i, v: j, c: 'p' + s.p + (s.comme ? 'g' : '') }); }); });
+      SUJETS.forEach(function (s, i) { VERBES_ER.forEach(function (v, j) { b.push({ k: 'present', s: i, v: j, c: 'p' + s.p + (s.comme ? 'g' : '') }); }); });
       return b;
     },
     etreavoir: function () {
@@ -440,13 +474,24 @@
   };
 
   /* ───────────── les missions ───────────── */
-  function mission(age, id, titre, sous, icone, base) {
-    var m = { age: age, id: id, titre: titre, sous: sous, icone: icone, base: base };
+  // retenir : la règle que l'enfant emporte, dite et affichée à la fin du numéro
+  function mission(age, id, titre, sous, icone, base, retenir) {
+    var m = { age: age, id: id, titre: titre, sous: sous, icone: icone, base: base, retenir: retenir };
     m.tirage = function (rng, n) { return equilibre(base(), n, rng); };
     return m;
   }
-  function spectacle(age, liste) {
-    var m = { age: age, id: 'spectacle', titre: 'Le grand spectacle', sous: 'Tout mélangé !', icone: 'chapiteau', base: function () { var b = []; liste.forEach(function (x) { b = b.concat(x.base()); }); return b; } };
+  // deux sortes d'exercices : un tiers de « un ou une ? » à deux réponses, deux tiers d'images à trouver parmi trois.
+  // Avec seulement deux réponses à chaque fois, on réussirait trop souvent en touchant au hasard (verifier.js donne les chances).
+  function moitie(m, a, b) {
+    m.base = function () { return a().concat(b()); };
+    m.tirage = function (rng, n) {
+      var na = n === 1 ? (rng() < 0.34 ? 1 : 0) : Math.floor(n / 3);
+      return melange(equilibre(a(), na, rng).concat(equilibre(b(), n - na, rng)), rng);
+    };
+    return m;
+  }
+  function spectacle(age, liste, retenir) {
+    var m = { age: age, id: 'spectacle', titre: 'Le grand spectacle', sous: 'Tout mélangé !', icone: 'chapiteau', retenir: retenir, base: function () { var b = []; liste.forEach(function (x) { b = b.concat(x.base()); }); return b; } };
     m.tirage = function (rng, n) {
       var ordre = melange(liste, rng), out = [], i;
       for (i = 0; i < n; i++) out.push(ordre[i % ordre.length].tirage(rng, 1)[0]);
@@ -455,19 +500,29 @@
     return m;
   }
   var M4 = [
-    mission(4, 'un-une', 'Un ou une ?', '', 'lune', B4.unune), mission(4, 'le-la', 'Le ou la ?', '', 'ballon', B4.lela), mission(4, 'plusieurs', 'Un ou plusieurs ?', '', 'cerise', B4.plusieurs),
-    mission(4, 'familles', 'Les familles', '', 'malle', B4.familles), mission(4, 'contraires', 'Les contraires', '', 'c-jour', B4.contraires), mission(4, 'intrus', 'L’intrus', '', 'poisson', B4.intrus),
-    mission(4, 'le-la-les', 'Le, la ou les ?', '', 'étoile', B4.lelales), mission(4, 'rimes', 'Les rimes', '', 'chat', B4.rimes)
+    moitie(mission(4, 'un-une', 'Un ou une ?', '', 'lune', null, 'On dit « un » ou « une » devant un mot : un chat, une lune.'), B4.unune, B4.quelun),
+    moitie(mission(4, 'le-la', 'Le ou la ?', '', 'ballon', null, '« Le » va avec « un », « la » va avec « une » : un chat, le chat ; une lune, la lune.'), B4.lela, B4.quelle),
+    mission(4, 'plusieurs', 'Un ou plusieurs ?', '', 'cerise', B4.plusieurs, '« Un » ou « une », c’est un seul. « Des », c’est plusieurs : un chat, des chats.'),
+    mission(4, 'familles', 'Les familles', '', 'malle', B4.familles, 'Les mots se rangent en familles : les animaux, les fruits, les habits.'),
+    mission(4, 'contraires', 'Les contraires', '', 'c-jour', B4.contraires, 'Deux contraires disent l’inverse l’un de l’autre : grand et petit, jour et nuit.'),
+    mission(4, 'intrus', 'L’intrus', '', 'poisson', B4.intrus, 'L’intrus, c’est celui qui n’est pas de la même famille que les autres.'),
+    mission(4, 'le-la-les', 'Le, la ou les ?', '', 'étoile', B4.lelales, 'Un seul : « le » ou « la ». Plusieurs : « les ».'),
+    mission(4, 'rimes', 'Les rimes', '', 'chat', B4.rimes, 'Deux mots riment quand ils finissent par le même son : chapeau, bateau.')
   ];
-  M4.push(spectacle(4, M4.slice()));
+  M4.push(spectacle(4, M4.slice(), 'Tu connais les petits mots un, une, le, la, les, les familles, les contraires et les rimes.'));
   var M7 = [
-    mission(7, 'ponctuation', 'La ponctuation', 'Point, virgule, majuscule', '. ? !', B7.ponctuation), mission(7, 'natures', 'La nature des mots', 'Nom, verbe, adjectif, déterminant', 'abc', B7.natures),
-    mission(7, 'verbe', 'Le verbe', 'Le trouver dans la phrase', 'V', B7.verbe), mission(7, 'sujet', 'Le sujet', 'Qui est-ce qui… ?', 'S', B7.sujet),
-    mission(7, 'feminin', 'Masculin, féminin', 'Un lion, une lionne', '-e', B7.feminin), mission(7, 'pluriel', 'Singulier, pluriel', 'Un cheval, des chevaux', '-s -x', B7.pluriel),
-    mission(7, 'accords', 'Les accords', 'Le nom et son adjectif', '=', B7.accords), mission(7, 'present', 'Le présent', 'Les verbes en -er', '-er', B7.present),
-    mission(7, 'etre-avoir', 'Être et avoir', 'Au présent', 'ê·a', B7.etreavoir), mission(7, 'temps', 'Passé, présent, futur', 'Hier, aujourd’hui, demain', 'c-jour', B7.temps)
+    mission(7, 'ponctuation', 'La ponctuation', 'Point, virgule, majuscule', '. ? !', B7.ponctuation, 'Une phrase commence par une majuscule. Elle se termine par un point, un point d’interrogation ou un point d’exclamation.'),
+    mission(7, 'natures', 'La nature des mots', 'Nom, verbe, adjectif, déterminant', 'abc', B7.natures, 'Le nom désigne une personne, un animal ou une chose. Le déterminant l’accompagne, l’adjectif dit comment il est. Le verbe dit ce que l’on fait.'),
+    mission(7, 'verbe', 'Le verbe', 'Le trouver dans la phrase', 'V', B7.verbe, 'Le verbe dit ce que fait le sujet. C’est le mot qui change avec le temps : il saute, il sautait, il sautera.'),
+    mission(7, 'sujet', 'Le sujet', 'Qui est-ce qui… ?', 'S', B7.sujet, 'Pour trouver le sujet, on pose la question « Qui est-ce qui… ? » devant le verbe.'),
+    mission(7, 'feminin', 'Masculin, féminin', 'Un lion, une lionne', '-e', B7.feminin, 'Au féminin, on ajoute souvent un e : un ami, une amie. Parfois la fin du mot change : un danseur, une danseuse.'),
+    mission(7, 'pluriel', 'Singulier, pluriel', 'Un cheval, des chevaux', '-s -x', B7.pluriel, 'Au pluriel, on ajoute le plus souvent un s. Les noms en -eau prennent un x, les noms en -al font souvent -aux.'),
+    mission(7, 'accords', 'Les accords', 'Le nom et son adjectif', '=', B7.accords, 'L’adjectif s’accorde avec son nom : un e au féminin, un s au pluriel.'),
+    mission(7, 'present', 'Le présent', 'Les verbes en -er', '-er', B7.present, 'Au présent, les verbes en -er se terminent par -e, -es, -e, -ons, -ez, -ent.'),
+    mission(7, 'etre-avoir', 'Être et avoir', 'Au présent', 'ê·a', B7.etreavoir, 'Être : je suis, tu es, il est, nous sommes, vous êtes, ils sont. Avoir : j’ai, tu as, il a, nous avons, vous avez, ils ont.'),
+    mission(7, 'temps', 'Passé, présent, futur', 'Hier, aujourd’hui, demain', 'c-jour', B7.temps, 'Hier, c’est le passé. Maintenant, c’est le présent. Demain, c’est le futur. Le verbe change avec le temps.')
   ];
-  M7.push(spectacle(7, M7.slice()));
+  M7.push(spectacle(7, M7.slice(), 'Tu sais reconnaître les mots, les accorder et conjuguer au présent.'));
 
   function question(it, rng) {
     var q = (Q4[it.k] || Q7[it.k])(it, rng || Math.random);
@@ -482,7 +537,7 @@
   var api = {
     MISSIONS: { 4: M4, 7: M7 }, REGLES: REGLES, question: question, melange: melange,
     NOMS: NOMS, CONTRAIRES: CONTRAIRES, PHRASES: PHRASES, LUES: LUES, SUJETS: SUJETS, SUJETS_EA: SUJETS_EA, VERBES_ER: VERBES_ER, PLURIELS: PLURIELS, ACCORDS_SV: ACCORDS_SV, FEMININS: FEMININS, GN: GN, TEMPS: TEMPS,
-    FINS_DE_PHRASE: FINS_DE_PHRASE, LISTES: LISTES, BIEN_ECRITES: BIEN_ECRITES
+    FINS_DE_PHRASE: FINS_DE_PHRASE, LISTES: LISTES, BIEN_ECRITES: BIEN_ECRITES, IMG_NOM: IMG_NOM, IMG_SUITE: IMG_SUITE, IMG_PHRASE: IMG_PHRASE
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.Cirque = api;
 })(typeof window !== 'undefined' ? window : this);

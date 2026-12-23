@@ -43,6 +43,7 @@
       var pre = { lieux: 'lieu:', bouches: 'bouche:', mers: 'mer:', zones: 'zone:' }[g];
       Object.keys(R[g]).forEach(function (k) { var o = R[g][k]; o.id = k; o.x = Math.round(X(o.lon) * 10) / 10; o.y = Math.round(Y(o.lat) * 10) / 10; index[pre + k] = o; });
     });
+    Object.keys(R.centres || {}).forEach(function (id) { var c = R.centres[id]; if (index[id]) index[id].centre = [Math.round(X(c.lon)), Math.round(Y(c.lat))]; });
     function dansPolys(x, y, r) { return r.polys.some(function (p) { return dansPoly(x, y, p); }); }
     function regionIci(x, y) { for (var i = 0; i < D.regions.length; i++) if (dansPolys(x, y, D.regions[i])) return D.regions[i]; return null; }
     function paysIci(x, y) { for (var i = 0; i < D.pays.length; i++) if (dansPolys(x, y, D.pays[i])) return D.pays[i]; return null; }

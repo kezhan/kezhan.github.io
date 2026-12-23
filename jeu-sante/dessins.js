@@ -188,8 +188,8 @@
       fond: function () { return '<rect x="0" y="0" width="600" height="420" rx="26" fill="#d9f1fb"' + N + '/><path d="M0 330q150-40 300 0t300 0v64a26 26 0 0 1-26 26H26a26 26 0 0 1-26-26z" fill="#bfe6f7"' + N + '/>' + grandeMain(170, false, false) + grandeMain(430, true, true); },
       taches: [
         { x: 170, y: 290, r: 34, mot: 'la paume' }, { x: 100, y: 172, r: 28, mot: 'entre les doigts' }, { x: 62, y: 286, r: 28, mot: 'le pouce' }, { x: 190, y: 96, r: 28, mot: 'le bout des doigts' },
-        { x: 430, y: 280, r: 34, mot: 'le dos de la main' }, { x: 402, y: 104, r: 28, mot: 'les ongles' }, { x: 430, y: 392, r: 26, mot: 'le poignet' }, { x: 498, y: 180, r: 28, mot: 'entre les doigts' },
-        { x: 170, y: 392, r: 26, mot: 'le poignet' }, { x: 240, y: 190, r: 28, mot: 'chaque doigt' }
+        { x: 430, y: 280, r: 34, mot: 'le dos de la main' }, { x: 402, y: 104, r: 28, mot: 'les ongles' }, { x: 430, y: 384, r: 24, mot: 'le poignet' }, { x: 498, y: 180, r: 28, mot: 'entre les doigts' },
+        { x: 170, y: 384, r: 24, mot: 'le poignet' }, { x: 240, y: 190, r: 28, mot: 'chaque doigt' }
       ]
     },
     dents: {
@@ -221,14 +221,16 @@
       taches: [
         { x: 300, y: 122, r: 26, mot: 'le front' }, { x: 300, y: 186, r: 22, mot: 'le nez' }, { x: 232, y: 206, r: 24, mot: 'les joues' }, { x: 368, y: 206, r: 24, mot: 'les joues' },
         { x: 192, y: 170, r: 22, mot: 'les oreilles' }, { x: 408, y: 170, r: 22, mot: 'les oreilles' }, { x: 300, y: 272, r: 22, mot: 'le cou' },
-        { x: 172, y: 330, r: 28, mot: 'les épaules' }, { x: 428, y: 330, r: 28, mot: 'les épaules' }, { x: 164, y: 392, r: 24, mot: 'les bras' }, { x: 436, y: 392, r: 24, mot: 'les bras' }
+        { x: 172, y: 330, r: 28, mot: 'les épaules' }, { x: 428, y: 330, r: 28, mot: 'les épaules' }, { x: 164, y: 386, r: 24, mot: 'les bras' }, { x: 436, y: 386, r: 24, mot: 'les bras' }
       ]
     }
   };
   // ce qui recouvre une tache avant qu'on frotte
   function tache(modele, t, i) {
     var s = '<g class="tache" data-i="' + i + '" transform="translate(' + t.x + ' ' + t.y + ')">';
-    if (modele === 'mains') s += '<g class="sale" transform="scale(' + (t.r / 52) + ') translate(-50 -52)" stroke="' + E + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' + I.microbe + '</g>';
+    // le microbe est mis à l'échelle par un groupe à part : la classe « sale » déplace l'origine des transformations (pour
+    // l'animation), ce qui décalait le dessin d'une vingtaine de points par rapport à l'endroit à frotter
+    if (modele === 'mains') s += '<g transform="scale(' + (t.r / 52) + ') translate(-50 -52)"><g class="sale" stroke="' + E + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' + I.microbe + '</g></g>';
     else if (modele === 'dents') s += '<path class="sale" d="M-22 -4q4-16 16-12t14-2 14 10-4 18-16 8-18-2-6-20z" fill="#e8d36a" stroke="#b89c2a" stroke-width="3"/>';
     else s += '<circle class="sale" r="' + t.r + '" fill="rgba(255,255,255,.35)" stroke="#f0704c" stroke-width="4" stroke-dasharray="9 8"/>';
     s += '<g class="propre">' + (modele === 'creme' ? '<circle r="' + (t.r - 4) + '" fill="#fff" opacity=".78"/>' : '') + '<path d="M0 -15v30M-15 0h30M-10 -10l20 20M10 -10l-20 20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></g>';

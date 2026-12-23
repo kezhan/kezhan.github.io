@@ -3,7 +3,7 @@
 // revient à la fin de la mission. Une erreur n'enlève rien : elle fait parler le docteur Miel, qui explique.
 (function () {
   'use strict';
-  var D = window.Dessins, MI = window.Missions, M = MI.M;
+  var D = window.Dessins, MI = window.Missions, M = MI.M, T = MI.typo;
   var $ = function (s) { return document.querySelector(s); };
   var CALME = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var CLE = 'sante-progres';
@@ -12,7 +12,15 @@
   var mem = { son: true, age: '', 4: { faits: [] }, 7: { faits: [] } };
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
-    if (lu && lu[4] && lu[7] && Array.isArray(lu[4].faits) && Array.isArray(lu[7].faits)) mem = lu;
+    // on ne garde de la sauvegarde que ce qu'on reconnaît : une sauvegarde abîmée ne casse rien
+    if (lu && typeof lu === 'object') {
+      mem.son = lu.son !== false && lu.son !== 0;
+      mem.age = lu.age === '4' || lu.age === '7' ? lu.age : '';
+      ['4', '7'].forEach(function (a) {
+        var f = lu[a] && lu[a].faits, connus = M[a].map(function (m) { return m.id; });
+        if (Array.isArray(f)) mem[a].faits = connus.filter(function (id) { return f.indexOf(id) >= 0; });
+      });
+    }
   } catch (e) { /* pas de mémoire : on joue quand même */ }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
 
@@ -47,10 +55,13 @@
   };
 
   /* ───────────── la voix (pour les 4 ans, et sur demande) ───────────── */
-  var voix = null;
+  var voix = null, nbVoix = 0;
   function choisirVoix() {
-    try { var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null; } catch (e) { voix = null; }
+    try { var toutes = speechSynthesis.getVoices(), v = toutes.filter(function (x) { return /^fr/i.test(x.lang); }); nbVoix = toutes.length; voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null; } catch (e) { voix = null; nbVoix = 0; }
   }
+  // le jeu peut-il parler ? Sinon (son coupé, pas de synthèse vocale, aucune voix installée), à 4 ans, la consigne
+  // complète s'écrit dans la bulle pour qu'un grand puisse la lire.
+  function peutParler() { return !!(mem.son && window.speechSynthesis && nbVoix > 0); }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
   function dire(texte) {
     etat.dit = texte || '';
@@ -65,8 +76,11 @@
   function direSi4(texte) { if (etat.age === '4') dire(texte); else etat.dit = texte; }
 
   /* ───────────── le repos : rien ne tourne quand personne ne joue ou que l'onglet est caché ───────────── */
-  var minuteRepos = 0;
-  function reveil() {
+  var minuteRepos = 0, dernierReveil = 0;
+  function reveil(e) {
+    var t = Date.now();
+    if (e && e.type === 'pointermove' && t - dernierReveil < 1000) return;   // pas à chaque mouvement du doigt
+    dernierReveil = t;
     document.body.classList.remove('repos');
     clearTimeout(minuteRepos);
     minuteRepos = setTimeout(function () { document.body.classList.add('repos'); }, 9000);
@@ -80,17 +94,21 @@
   /* ───────────── les confettis : le canvas ne s'anime que tant qu'il reste des confettis ───────────── */
   var fete = (function () {
     var c = $('#fete'), x = c.getContext('2d'), ps = [], raf = 0, avant = 0;
-    function taille() { c.width = window.innerWidth; c.height = window.innerHeight; }
+    function taille() { if (c.width !== window.innerWidth || c.height !== window.innerHeight) { c.width = window.innerWidth; c.height = window.innerHeight; } }
     function pas(t) {
       var dt = Math.min(40, t - avant) / 16; avant = t;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1;
       x.clearRect(0, 0, c.width, c.height);
       ps = ps.filter(function (p) { return p.y < c.height + 30 && p.vie > 0; });
-      ps.forEach(function (p) {
+      for (var k = 0; k < ps.length; k++) {
+        var p = ps[k], co, si;
         p.vy += 0.25 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.vie -= dt;
-        x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.globalAlpha = Math.min(1, p.vie / 20);
-        x.fillRect(-p.t / 2, -p.t / 3, p.t, p.t * 0.66); x.restore();
-      });
-      if (ps.length) raf = requestAnimationFrame(pas); else { raf = 0; x.clearRect(0, 0, c.width, c.height); }
+        co = Math.cos(p.r); si = Math.sin(p.r);
+        x.setTransform(co, si, -si, co, p.x, p.y); x.fillStyle = p.c; x.globalAlpha = p.vie < 20 ? p.vie / 20 : 1;
+        x.fillRect(-p.t / 2, -p.t / 3, p.t, p.t * 0.66);
+      }
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1;
+      if (ps.length) raf = requestAnimationFrame(pas); else { raf = 0; x.clearRect(0, 0, c.width, c.height); c.hidden = true; }
     }
     return {
       gerbe: function (px, py, n) {
@@ -98,9 +116,10 @@
         taille();
         var cs = ['#37b89a', '#ff7a66', '#ffc94a', '#6cc3f0', '#b9a8f0', '#ffffff'];
         for (var k = 0; k < n; k++) { var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 5 + Math.random() * 9; ps.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, t: 8 + Math.random() * 9, c: cs[k % cs.length], vie: 110 + Math.random() * 50 }); }
+        c.hidden = false;
         if (!raf) { avant = performance.now(); raf = requestAnimationFrame(pas); }
       },
-      stop: function () { ps = []; if (raf) cancelAnimationFrame(raf); raf = 0; x.clearRect(0, 0, c.width, c.height); }
+      stop: function () { ps = []; if (raf) cancelAnimationFrame(raf); raf = 0; x.clearRect(0, 0, c.width, c.height); c.hidden = true; }
     };
   })();
 
@@ -110,18 +129,43 @@
   var minuteries = [];
   function plusTard(f, ms) { var id = setTimeout(function () { minuteries = minuteries.filter(function (m) { return m !== id; }); f(); }, ms); minuteries.push(id); return id; }
   function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; taire(); fete.stop(); }
+  // Un double toucher ne doit rien déclencher de plus : après un changement d'écran ou de manche, les touchers sont
+  // ignorés un court instant (attend). Après une erreur, les réponses se figent le temps d'écouter l'explication (ecoute).
+  var finAttend = 0, finEcoute = 0;
+  function attendre(ms) { document.body.classList.add('attend'); clearTimeout(finAttend); finAttend = setTimeout(function () { document.body.classList.remove('attend'); }, ms); }
+  function ecouter(ms) { document.body.classList.add('ecoute'); clearTimeout(finEcoute); finEcoute = setTimeout(function () { document.body.classList.remove('ecoute'); }, ms); }
+  document.addEventListener('click', function (e) {
+    var b = document.body.classList;
+    if (!e.target.closest) return;
+    if ((b.contains('attend') && e.target.closest('main, #bravo')) || (b.contains('ecoute') && e.target.closest('#scene'))) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
   function humeur(nom) {
-    var o = $('#ours'); o.classList.remove('joie', 'pense'); void o.offsetWidth; if (nom) o.classList.add(nom);
+    var o = $('#ours'), avait = o.classList.contains('joie') || o.classList.contains('pense');
+    o.classList.remove('joie', 'pense'); if (nom) { if (avait) void o.offsetWidth; o.classList.add(nom); }
   }
+  // Le docteur cligne des yeux de temps en temps. Une animation CSS sans fin ferait redessiner l'ourson soixante fois par
+  // seconde pour rien : une minuterie lance un clin d'œil bref, seulement quand quelqu'un joue.
+  if (!CALME) setInterval(function () {
+    if (document.hidden || document.body.classList.contains('repos')) return;
+    document.querySelectorAll('.ours .yeux').forEach(function (y) { if (!y.getClientRects().length) return; y.classList.add('clin'); setTimeout(function () { y.classList.remove('clin'); }, 260); });
+  }, 4300);
 
   /* ───────────── les écrans ───────────── */
+  // le bouton « retour » de la tablette, en pleine mission, ramène à la carte des missions au lieu de quitter le jeu
+  var pas = false;
+  addEventListener('popstate', function () { if (!pas) return; pas = false; if (etat.ecran === 'jeu') carte(); });
   function montrer(nom) {
+    try {
+      if (nom === 'jeu' && !pas) { history.pushState({ sante: 'jeu' }, ''); pas = true; }
+      else if (nom !== 'jeu' && pas) { pas = false; history.back(); }
+    } catch (e) { pas = false; }
     etat.ecran = nom; document.body.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu'].forEach(function (n) { $('#' + n).hidden = n !== nom; });
     $('#bravo').hidden = true; document.body.classList.remove('fin');
     $('#maison').hidden = nom !== 'jeu';
     $('#progres').hidden = nom !== 'jeu';
     $('#redire').hidden = nom !== 'jeu' || !window.speechSynthesis;
+    document.body.classList.remove('ecoute'); attendre(350);
     reveil();
   }
   function majSon() { $('#son').setAttribute('aria-pressed', String(!mem.son)); $('#son').setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
@@ -144,13 +188,13 @@
     $('#missions').innerHTML = l.map(function (m, k) {
       var fait = f.indexOf(m.id) >= 0, ok = ouverte(k);
       if (ok && !fait && premier < 0) premier = k;
-      return '<li><button type="button" class="mission' + (fait ? ' fait' : '') + (ok ? '' : ' fermee') + '" data-k="' + k + '"' + (ok ? '' : ' disabled') + ' style="--t:' + m.teinte + '" aria-label="Mission ' + (k + 1) + ' : ' + echappe(m.titre) + (fait ? ', réussie' : ok ? '' : ', pas encore ouverte') + '">' +
+      return '<li><button type="button" class="mission' + (fait ? ' fait' : '') + (ok ? '' : ' fermee') + '" data-k="' + k + '"' + (ok ? '' : ' disabled') + ' style="--t:' + m.teinte + '" aria-label="Mission ' + (k + 1) + ', ' + echappe(m.titre) + (fait ? ', réussie' : ok ? '' : ', pas encore ouverte') + '">' +
         '<span class="num">' + (k + 1) + '</span><span class="med">' + D.ico(m.ico) + '</span><b>' + echappe(m.titre) + '</b>' +
         '<span class="etat">' + (fait ? D.ico('etoile') : ok ? '' : D.ico('cadenas')) + '</span></button></li>';
     }).join('');
     if (premier >= 0) $('#missions').children[premier].firstChild.classList.add('ici');
     var tout = n === l.length;
-    $('#carteTitre').textContent = tout ? 'Diplôme de petit docteur !' : 'Choisis ta mission';
+    $('#carteTitre').textContent = T(tout ? 'Diplôme de petit docteur !' : 'Choisis ta mission');
     $('#carteTexte').textContent = tout ? 'Tu as réussi les ' + l.length + ' missions. Tu peux les rejouer quand tu veux.' : n + ' mission' + (n > 1 ? 's' : '') + ' réussie' + (n > 1 ? 's' : '') + ' sur ' + l.length + '.';
     direSi4(tout ? 'Bravo, tu as ton diplôme de petit docteur ! Tu peux rejouer les missions.' : 'Choisis ta mission.');
   }
@@ -177,8 +221,11 @@
     if (!etat.file.length) { finMission(); return; }
     var m = M[etat.age][etat.mi];
     etat.i = etat.file.shift(); etat.propre = true; etat.finie = false;
+    document.body.classList.remove('ecoute'); attendre(300);
     var manche = m.manches[etat.i];
-    $('#consigne').textContent = manche.txt; $('#consigne').hidden = false;
+    var consigne = etat.age === '4' && manche.dire && !peutParler() ? manche.dire : manche.txt;
+    $('#consigne').textContent = consigne; $('#consigne').hidden = false;
+    $('#texte').classList.toggle('long', consigne.length > 70);
     $('#aide').hidden = true; $('#savoir').hidden = true; $('#continuer').hidden = true;
     $('#bulle').className = '';
     humeur('');
@@ -190,15 +237,18 @@
   // une erreur : le docteur explique, et la manche reviendra à la fin de la mission
   function erreur(texte) {
     etat.propre = false;
+    texte = T(texte);
     var a = $('#aide'); a.textContent = texte; a.hidden = false;
     $('#bulle').className = 'astuce'; void a.offsetWidth; a.classList.add('neuf');
     humeur('pense'); son.aide();
+    ecouter(etat.age === '4' ? 1100 : 700);
     direSi4(texte);
     majProgres();
   }
   function gagne() {
     if (etat.finie) return;
     etat.finie = true;
+    document.body.classList.remove('ecoute'); attendre(450);
     var manche = M[etat.age][etat.mi].manches[etat.i], propre = etat.propre, texte;
     etat.statut[etat.i] = propre ? 'ok' : 'revoir';
     if (!propre) etat.file.push(etat.i);
@@ -207,11 +257,15 @@
       texte = manche.savoir; son.bon(); humeur('joie');
       var r = $('#scene').getBoundingClientRect(); fete.gerbe(r.left + r.width / 2, r.top + r.height * 0.55, 26);
     } else {
-      texte = (etat.age === '4' ? 'Tu as trouvé ! On le refera une fois pour gagner l’étoile. ' : 'Tu as trouvé, avec un peu d’aide. Cette étape reviendra à la fin pour gagner son étoile. ') + manche.savoir;
+      var note = T(etat.age === '4' ? 'Tu as trouvé ! On le refera une fois pour gagner l’étoile.' : 'Tu as trouvé, avec un peu d’aide. Cette étape reviendra à la fin pour gagner son étoile.');
+      texte = note + ' ' + manche.savoir;
       son.pose();
     }
     $('#consigne').hidden = true; $('#aide').hidden = true;
-    var s = $('#savoir'); s.textContent = texte; s.hidden = false;
+    texte = T(texte);
+    var s = $('#savoir'); s.textContent = ''; s.hidden = false;
+    if (note) { var n = document.createElement('span'); n.className = 'note'; n.textContent = note + ' '; s.appendChild(n); }
+    s.appendChild(document.createTextNode(T(manche.savoir)));
     $('#bulle').className = propre ? 'bravo' : 'presque';
     var b = $('#continuer'); b.hidden = false;
     direSi4(texte);
@@ -226,12 +280,12 @@
     var tout = l.every(function (x) { return f.indexOf(x.id) >= 0; }), suite = etat.mi + 1 < l.length;
     $('#medaille').innerHTML = D.ico(m.ico) + '<span>' + D.ico('etoile') + '</span>';
     $('#medaille').style.setProperty('--t', m.teinte);
-    $('#bravoSur').textContent = tout ? 'Diplôme de petit docteur !' : 'Mission réussie !';
+    $('#bravoSur').textContent = T(tout ? 'Diplôme de petit docteur !' : 'Mission réussie !');
     $('#bravoTitre').textContent = m.titre;
     $('#bravoTexte').textContent = m.retenir;
     var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
     $('#suivante').hidden = !suite;
-    $('#bravo').hidden = false; document.body.classList.add('fin');
+    $('#bravo').hidden = false; document.body.classList.add('fin'); attendre(600);
     son.fanfare();
     fete.gerbe(window.innerWidth * 0.3, window.innerHeight * 0.55, 60); fete.gerbe(window.innerWidth * 0.7, window.innerHeight * 0.55, 60);
     direSi4('Bravo, mission réussie ! ' + m.retenir + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
@@ -303,6 +357,7 @@
         if (pos === liste.length) { fiche.innerHTML = ''; fiche.classList.add('vide'); boite.querySelector('.reste').innerHTML = ''; gagne(); return; }
         if ($('#bulle').className === 'astuce') { $('#aide').hidden = true; $('#bulle').className = ''; humeur(''); }
         poser(true);
+        ecouter(380);   // le temps de voir la carte suivante : un double toucher ne la range pas à l'aveugle
         return;
       }
       void b.offsetWidth; b.classList.add('non'); b.disabled = true;
@@ -315,7 +370,8 @@
 
   /* ── une situation, une seule bonne réponse ── */
   JEUX.choix = function (m, sc) {
-    var opts = melange(m.options);
+    // la bonne réponse et deux mauvaises tirées au sort : jamais moins de trois réponses, et pas toujours les mêmes
+    var opts = melange(m.options.filter(function (o) { return o.ok; }).concat(melange(m.options.filter(function (o) { return !o.ok; })).slice(0, 2)));
     sc.innerHTML = '<div class="choisir n' + opts.length + '">' + (m.img ? '<div class="situation">' + D.image(m.img) + '</div>' : '') + '<div class="options">' +
       opts.map(function (o, k) { return '<button type="button" class="carte option" data-k="' + k + '"><span class="img">' + vignette(o) + '</span><span class="mot">' + echappe(o.mot) + '</span></button>'; }).join('') + '</div></div>';
     var boite = sc.firstChild;
@@ -337,15 +393,26 @@
   JEUX.frotte = function (m, sc) {
     var S = D.SCENES[m.modele], besoin = etat.age === '4' ? 120 : 170;
     sc.innerHTML = '<div class="frotte"><div class="toile"><div class="cadre">' + D.scene(m.modele) + '<span class="outil">' + D.ico(S.outil) + '</span>' + (m.mots ? '<p class="zone" role="status"></p>' : '') +
-      '</div></div><div class="jauge" aria-hidden="true"><i></i>' + D.ico('etoile') + '</div></div>';
+      '</div></div><div class="jauge" aria-hidden="true"><span class="rail"><i></i></span>' + D.ico('etoile') + '</div></div>';
     var boite = sc.firstChild, svg = boite.querySelector('svg.grande'), outil = boite.querySelector('.outil'), mousse = svg.querySelector('.mousse'), cadre = boite.querySelector('.cadre');
     var taches = S.taches.map(function (t, i) { return { t: t, vie: besoin, el: svg.querySelector('.tache[data-i="' + i + '"]') }; });
-    var faits = 0, avant = null, depuisBulle = 0;
-    function point(e) { var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; var ctm = svg.getScreenCTM(); return ctm ? p.matrixTransform(ctm.inverse()) : { x: 0, y: 0 }; }
+    var faits = 0, avant = null, depuisBulle = 0, doigt = null;
+    // la place de l'image à l'écran est lue une fois par geste (et non à chaque mouvement du doigt, ce qui obligeait
+    // le navigateur à refaire sa mise en page soixante fois par seconde)
+    var geo = null, jauge = boite.querySelector('.jauge i');
+    function mesurer() {
+      var r = svg.getBoundingClientRect(); if (!r.width || !r.height) { geo = null; return; }
+      var k = Math.max(600 / r.width, 420 / r.height);   // l'image garde ses proportions, centrée dans sa boîte
+      geo = { l: r.left, t: r.top, k: k, dx: (r.width - 600 / k) / 2, dy: (r.height - 420 / k) / 2 };
+    }
+    function oublier() { geo = null; }
+    window.addEventListener('resize', oublier);
     function frotter(e) {
-      if (etat.finie) return;
-      var p = point(e), r = cadre.getBoundingClientRect();
-      outil.style.transform = 'translate(' + (e.clientX - r.left) + 'px,' + (e.clientY - r.top) + 'px)'; outil.classList.add('la');
+      if (etat.finie || (doigt !== null && e.pointerId !== doigt)) return;   // un seul doigt frotte : le second ne compte pas
+      if (!svg.isConnected) { window.removeEventListener('resize', oublier); return; }
+      if (!geo) mesurer(); if (!geo) return;
+      var p = { x: (e.clientX - geo.l - geo.dx) * geo.k, y: (e.clientY - geo.t - geo.dy) * geo.k };
+      outil.style.transform = 'translate(' + (e.clientX - geo.l) + 'px,' + (e.clientY - geo.t) + 'px)'; if (!outil.classList.contains('la')) outil.classList.add('la');
       if (!avant) { avant = p; return; }
       var d = Math.min(45, Math.hypot(p.x - avant.x, p.y - avant.y)); avant = p;
       if (d < 1) return;
@@ -353,28 +420,31 @@
       taches.forEach(function (o) {
         if (o.vie <= 0 || Math.hypot(p.x - o.t.x, p.y - o.t.y) > o.t.r + 30) return;
         touche = true; o.vie -= d;
-        o.el.style.setProperty('--v', Math.max(0, o.vie / besoin).toFixed(2));
+        var v = Math.max(0, Math.ceil(5 * o.vie / besoin) / 5);   // l'effacement avance par crans : moins de styles à recalculer
+        if (v !== o.v) { o.v = v; o.el.style.setProperty('--v', v); }
         if (o.vie <= 0) {
           o.el.classList.add('fait'); faits++; son.bulle();
-          boite.querySelector('.jauge i').style.width = (100 * faits / taches.length) + '%';
+          jauge.style.transform = 'scaleX(' + (faits / taches.length) + ')';
           if (m.mots) { var z = boite.querySelector('.zone'); z.textContent = o.t.mot; z.classList.remove('neuf'); void z.offsetWidth; z.classList.add('neuf'); }
           if (faits === taches.length) { outil.classList.remove('la'); plusTard(gagne, CALME ? 50 : 500); }
         }
       });
       if (touche) son.frotte();
       depuisBulle += d;
-      if (!CALME && depuisBulle > 26) {
+      if (!CALME && depuisBulle > 40) {
         depuisBulle = 0;
         var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         c.setAttribute('cx', (p.x + (Math.random() - 0.5) * 30).toFixed(1)); c.setAttribute('cy', (p.y + (Math.random() - 0.5) * 30).toFixed(1)); c.setAttribute('r', (6 + Math.random() * 9).toFixed(1));
         mousse.appendChild(c);
-        if (mousse.childNodes.length > 26) mousse.removeChild(mousse.firstChild);
+        if (mousse.childNodes.length > 10) mousse.removeChild(mousse.firstChild);
       }
     }
-    svg.addEventListener('pointerdown', function (e) { avant = null; try { svg.setPointerCapture(e.pointerId); } catch (x) { /* rien */ } frotter(e); });
+    mousse.addEventListener('animationend', function (e) { if (e.target.parentNode === mousse) mousse.removeChild(e.target); });
+    svg.addEventListener('pointerdown', function (e) { if (doigt !== null && e.pointerId !== doigt) return; doigt = e.pointerId; avant = null; mesurer(); try { svg.setPointerCapture(e.pointerId); } catch (x) { /* rien */ } frotter(e); });
     svg.addEventListener('pointermove', frotter);
-    svg.addEventListener('pointerleave', function () { avant = null; outil.classList.remove('la'); });
-    svg.addEventListener('pointerup', function (e) { avant = null; if (e.pointerType !== 'mouse') outil.classList.remove('la'); });
+    svg.addEventListener('pointerleave', function (e) { if (e.pointerId !== doigt && doigt !== null) return; avant = null; outil.classList.remove('la'); });
+    function leve(e) { if (e.pointerId !== doigt) return; doigt = null; avant = null; if (e.pointerType !== 'mouse') outil.classList.remove('la'); }
+    svg.addEventListener('pointerup', leve); svg.addEventListener('pointercancel', leve);
     return '';
   };
 
@@ -387,7 +457,7 @@
       m.cases.filter(function (c) { return c !== 'boisson' && c !== 'dessert'; }).map(caseHtml).join('') + '</div>' +
       (m.cases.length > 3 ? '<div class="cotes">' + ['boisson', 'dessert'].filter(function (c) { return m.cases.indexOf(c) >= 0; }).map(caseHtml).join('') + '</div>' : '') + '</div>' +
       '<div class="service"><div class="plateau">' + m.plateau.map(function (id) { return '<button type="button" class="aliment" data-id="' + id + '">' + D.ico(id) + '<span>' + echappe(A[id].mot) + '</span></button>'; }).join('') + '</div>' +
-      '<button type="button" class="gros pret" disabled>C’est prêt !</button></div></div>';
+      '<button type="button" class="gros pret" disabled>C’est prêt\u00a0!</button></div></div>';
     function caseHtml(c) { return '<button type="button" class="case c-' + c + '" data-c="' + c + '" aria-label="' + echappe(C[c].mot) + '"><span class="dans"></span><em>' + (m.etiquettes ? noms[c] : courts[c]) + '</em></button>'; }
     var boite = sc.firstChild, pret = boite.querySelector('.pret');
     function maj() {
@@ -432,7 +502,7 @@
 
   /* ── composer un numéro d'urgence ── */
   JEUX.appel = function (m, sc) {
-    var tape = '', URG = { 15: 'le SAMU', 18: 'les pompiers', 112: 'le numéro d’urgence européen' };
+    var tape = '', derniere = '', quand = 0, URG = { 15: 'le SAMU', 18: 'les pompiers', 112: 'le numéro d’urgence européen' };
     sc.innerHTML = '<div class="appel"><div class="qui">' + D.image(m.img) + '</div><div class="tel"><div class="ecranTel"><span class="chiffres" role="status"></span></div><div class="touches">' +
       [1, 2, 3, 4, 5, 6, 7, 8, 9].map(touche).join('') +
       '<button type="button" class="touche efface" data-c="x" aria-label="Effacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z" fill="none"/><path d="M12 9l5 6M17 9l-5 6" fill="none"/></svg></button>' + touche(0) +
@@ -454,7 +524,7 @@
       if (c === 'ok') {
         if (tape === m.numero) {
           son.sonnerie(); boite.classList.add('sonne');
-          ecran.innerHTML = '<b class="mis">' + tape + '</b><i>Allô, les secours ?</i>';
+          ecran.innerHTML = '<b class="mis">' + tape + '</b><i>Allô, les secours\u00a0?</i>';
           boite.querySelectorAll('.touche').forEach(function (x) { x.disabled = true; x.classList.remove('ici'); });
           plusTard(gagne, CALME ? 50 : 900); return;
         }
@@ -467,11 +537,12 @@
         var attendu = m.numero[tape.length];
         if (attendu === undefined) { maj(); return; }
         if (c !== attendu) {
+          if (c === derniere && Date.now() - quand < 450) return;   // un doigt qui rebondit sur la touche qu'on vient de taper
           void b.offsetWidth; b.classList.add('non'); plusTard(function () { b.classList.remove('non'); }, 500);
           erreur('Regarde le modèle : il faut maintenant le ' + attendu + '.');
           boite.querySelector('.touche[data-c="' + attendu + '"]').classList.add('ici'); return;
         }
-        tape += c; son.touche(c); maj(); return;
+        tape += c; derniere = c; quand = Date.now(); son.touche(c); maj(); return;
       }
       if (tape.length >= 3) return;
       tape += c; son.touche(c); maj();
@@ -492,6 +563,7 @@
     $('#suivante').addEventListener('click', function () { son.clic(); lancer(etat.mi + 1); });
     $('#versCarte').addEventListener('click', function () { son.clic(); carte(); });
     $('#redire').addEventListener('click', function () { var t = etat.dit; if (!mem.son) { mem.son = true; noter(); majSon(); } dire(t); });
+    $('#ours').addEventListener('click', function () { if (window.speechSynthesis && mem.son) { dire(etat.dit); humeur('joie'); } });   // toucher le docteur : il répète
     $('#son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (!mem.son) taire(); else son.clic(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && etat.ecran === 'jeu') carte(); });
     window.addEventListener('resize', function () { fete.stop(); });

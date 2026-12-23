@@ -1,5 +1,6 @@
 // node verifier.js : tire TOUS les exercices des deux âges (chaque exercice de base, plusieurs tirages des réponses proposées)
-// et prouve que chacun a exactement une bonne réponse. Rien n'est repris du jeu pour juger : genres, familles, rimes, contraires,
+// et prouve que chacun a exactement une bonne réponse, que chaque illustration correspond à sa phrase, que chaque numéro laisse une
+// règle à retenir et qu'aucun ne se réussit en touchant au hasard. Rien n'est repris du jeu pour juger : genres, familles, rimes, contraires,
 // pluriels, féminins, accords, conjugaisons, temps et ponctuation sont recalculés ici, avec les tables et les règles de ce fichier.
 // Sort avec le code 1 au premier souci.
 'use strict';
@@ -31,9 +32,13 @@ function plurielAttendu(m) { if (/[sxz]$/.test(m)) return m; if (/al$/.test(m)) 
 
 // 7 ans
 var DETERMINANTS = ['le', 'la', 'les', 'un', 'une', 'des', 'ce', 'mon', 'ma', 'son', 'leurs'];
-var VERBES_CONJUGUES = { lance: 3, sautent: 6, attrape: 3, traverse: 3, joue: 3, galopent: 6, cache: 3, jonglent: 6, marche: 3, applaudissent: 6, 'soulève': 3, remplit: 3, adore: 3, porte: 3, 'préparent': 6, dort: 3, salue: 3, caresse: 3, rangent: 6, dessine: 3 };
-var ADJECTIFS = ['petit', 'rouge', 'grand', 'dorées', 'courageux', 'joyeuse', 'blancs', 'blanc', 'long', 'énorme', 'petite', 'drôles', 'brillant', 'jolie', 'vieux', 'fatigués'];
-var NOMS_COMMUNS = ['clown', 'balle', 'acrobates', 'trampoline', 'jongleuse', 'quilles', 'lion', 'cerceau', 'soir', 'fanfare', 'musique', 'chevaux', 'piste', 'magicien', 'lapin', 'chapeau', 'otaries', 'ballon', 'funambule', 'fil',
+var VERBES_CONJUGUES = { ramasse: 3, sautent: 6, attrape: 3, traverse: 3, donne: 3, galopent: 6, trouve: 3, jonglent: 6, grimpe: 3, applaudissent: 6, 'soulève': 3, remplit: 3, adore: 3, enfile: 3, 'préparent': 6, dort: 3, salue: 3, nourrit: 3, rangent: 6, dessine: 3 };
+// formes qui sont aussi des noms courants : aucun verbe des phrases ne doit en être (« la porte » et « il porte », « la joue » et « il joue »…)
+var AUSSI_DES_NOMS = ['lance', 'porte', 'marche', 'joue', 'cache', 'caresse', 'danse', 'sort', 'souffle', 'brosse', 'peigne', 'glisse', 'passe', 'ferme', 'montre', 'garde', 'place', 'mouche', 'course', 'chasse', 'pêche', 'cuisine',
+  'colle', 'goutte', 'livre', 'note', 'pompe', 'tente', 'vis', 'avance', 'bouche', 'calme', 'charge', 'commande', 'copie', 'demande', 'fête', 'griffe', 'lutte', 'nage', 'offre', 'peine', 'pince', 'plante', 'rame', 'ride', 'scie', 'signe', 'tache', 'visite', 'voile'];
+Object.keys(VERBES_CONJUGUES).forEach(function (v) { if (AUSSI_DES_NOMS.indexOf(v) >= 0) throw new Error('« ' + v + ' » est aussi un nom : la nature du mot serait ambiguë'); });
+var ADJECTIFS = ['petit', 'rouge', 'grand', 'dorées', 'courageux', 'joyeux', 'blancs', 'blanc', 'longue', 'énorme', 'petite', 'drôles', 'brillant', 'jolie', 'vieux', 'fatigués'];
+var NOMS_COMMUNS = ['clown', 'balle', 'acrobates', 'trampoline', 'jongleuse', 'quilles', 'lion', 'cerceau', 'soir', 'fanfare', 'concert', 'chevaux', 'piste', 'magicien', 'lapin', 'chapeau', 'otaries', 'ballon', 'funambule', 'échelle',
   'enfants', 'artistes', 'éléphant', 'souris', 'public', 'chapiteau', 'cousin', 'clowns', 'trapéziste', 'costume', 'musiciens', 'instruments', 'cage', 'tigre', 'écuyère', 'dompteur', 'spectacle', 'matériel', 'sœur'];
 var AUTRES = ['sur', 'trois', 'autour', 'de', 'dans', 'deux', 'avec', 'chaque', 'tranquillement', 'après'];
 function nature(mot) {
@@ -74,7 +79,11 @@ function tempsDe(phrase) {
 }
 function typePhrase(p) {
   if (/^(Où|Combien|Est-ce que|Pourquoi|À quelle|Qui|Comment|Quand) /.test(p) || /-(tu|il|elle|vous|ils|elles)$/.test(p) || /-(tu|il|elle|vous|ils|elles) /.test(p)) return 'question';
-  if (/^(Quel|Quelle|Quels|Quelles|Comme|Que) /.test(p)) return 'exclamation';
+  // « Quel beau spectacle » peut aussi se lire comme une question : seules les exclamations en « Comme… » et « Que… » sont sans équivoque
+  if (/^(Oh, comme|Comme|Que) /.test(p)) return 'exclamation';
+  if (/^(Quel|Quelle|Quels|Quelles) /.test(p)) throw new Error('« Quel… » sans inversion : question ou exclamation ? ' + p);
+  // une phrase qui raconte peut toujours se dire sur le ton d'une question, sauf quand on parle de soi : on n'accepte que la première personne
+  if (!/^(Je |J’|Aujourd’hui, je )/.test(p)) throw new Error('phrase déclarative qui pourrait aussi être une question : ' + p);
   return 'déclaration';
 }
 // signes qu'un lecteur pourrait accepter à la fin : on est large exprès, pour être sûr qu'un seul est proposé
@@ -90,10 +99,28 @@ var JUGES = {
     return textes(q).map(function (t) { return t === a; });
   },
   plusieurs: function (q) {
-    var c = /^Touche : (un|une|des) (.+)\.$/.exec(q.consigne), plur = c[1] === 'des', m = q.options[0].img;
-    if (q.options[0].img !== q.options[1].img) throw new Error('deux images différentes');
+    var c = /^Touche : (un|une|des) (.+)\.$/.exec(q.consigne), plur = c[1] === 'des', imgs = q.options.map(function (o) { return o.img; });
+    var m = imgs.filter(function (x, i) { return imgs.indexOf(x) !== i; })[0];              // le mot cherché est montré deux fois : un seul, et plusieurs
+    if (q.options.length !== 3 || !m) throw new Error('il faut le mot seul, le mot à plusieurs et un autre mot');
     if (plur ? c[2] !== plurielAttendu(m) : (c[2] !== m || c[1] !== (genre(m) === 'm' ? 'un' : 'une'))) throw new Error('mot mal écrit : ' + c[0]);
-    return q.options.map(function (o) { return (o.n > 1) === plur; });
+    q.options.forEach(function (o) {
+      var attendu = o.n > 1 ? 'des ' + plurielAttendu(o.img) : (genre(o.img) === 'm' ? 'un ' : 'une ') + o.img;
+      if (o.nom !== attendu) throw new Error('image mal nommée : ' + o.nom);
+      if (o.img !== m && (o.n > 1) !== plur) throw new Error('l’autre mot doit être en même nombre que le mot cherché');
+      if (o.img !== m && (!o.aide || o.aide.indexOf(attendu) < 0)) throw new Error('l’aide de l’autre mot doit le nommer');
+    });
+    return q.options.map(function (o) { return o.img === m && (o.n > 1) === plur; });
+  },
+  quelun: function (q) {
+    var d = /« (un|une) »/.exec(q.consigne)[1];
+    if (q.support.mot !== d + ' …') throw new Error('support inattendu');
+    return textes(q).map(function (t) { return (genre(t) === 'm' ? 'un' : 'une') === d; });
+  },
+  quelle: function (q) {
+    var d = /« (le|la) »/.exec(q.consigne)[1];
+    if (q.support.mot !== d + ' …') throw new Error('support inattendu');
+    textes(q).forEach(function (t) { if (/^[aeiouyéèêàâîôûœh]/.test(t) && t !== 'hibou') throw new Error('il faudrait « l’ » devant ' + t); });
+    return textes(q).map(function (t) { return (genre(t) === 'm' ? 'le' : 'la') === d; });
   },
   familles: function (q) { var f = FAMILLE[q.support.img]; if (!f) throw new Error('sans famille'); return q.options.map(function (o) { return o.malle === f; }); },
   contraires: function (q) {
@@ -196,8 +223,24 @@ var JUGES = {
 };
 
 /* ───────────── la tenue des textes ───────────── */
+// ce que chaque dessin montre : à 7 ans, une illustration n'accompagne une phrase que si la phrase en parle
+var MONTRE = { clown: /clown/i, 'c-triste': /clown pleure/, lion: /lion/i, tigre: /tigre/, chat: /\bchat\b/, souris: /souris/, lapin: /lapin/, balle: /balle/, ballon: /ballon/, quilles: /quilles|jongler/, cerceau: /cerceau/,
+  baguette: /baguette/, billet: /billet/, chapeau: /chapeau/, 'gâteau': /gâteau/, banane: /banane/, 'échelle': /échelle/, 'étoile': /étoile/, trompette: /trompette|fanfare|musiciens/, tambour: /tambour|instruments|musiciens/,
+  chapiteau: /chapiteau|cirque/ };
+// avec un dessin, l'adjectif à accorder ne doit pas contredire ce qu'on voit (une couleur, une forme)
+var ADJECTIFS_SANS_RISQUE = { souris: ['petit', 'joli'], baguette: ['petit', 'joli', 'grand', 'long'], tigre: ['grand', 'petit', 'joli'], 'étoile': ['doré', 'géant', 'brillant'] };
+function illustration(q, age) {
+  var s = q.support || {}, img = s.img;
+  if (age !== 7) return;
+  if (!img) return;
+  var texte = [s.avant, s.apres].concat(s.paire || []).concat((s.phrase || []).map(function (m) { return m.t; })).concat(q.forme === 'tuiles' ? q.options.map(function (o) { return o.t; }) : []).join(' ');
+  if (!MONTRE[img]) throw new Error('dessin sans rapport connu : ' + img);
+  if (!MONTRE[img].test(texte)) throw new Error('le dessin « ' + img + ' » ne correspond pas à : ' + texte);
+  if (q.item.k === 'accord' && (ADJECTIFS_SANS_RISQUE[img] || []).indexOf(q.item.adj) < 0) throw new Error('le dessin « ' + img + ' » peut contredire l’adjectif ' + q.item.adj);
+}
 function tenue(q) {
   var t = [q.consigne, q.aide, q.bilan, q.dire || ''], s = q.support || {};
+  q.options.forEach(function (o) { if (o.aide) t.push(o.aide); if (o.nom) t.push(o.nom); });
   [s.mot, s.avant, s.apres, s.note].concat(s.paire || []).concat((s.phrase || []).map(function (m) { return m.t; })).concat(q.options.map(function (o) { return o.t || ''; })).forEach(function (x) { if (x) t.push(x); });
   t.forEach(function (x) {
     if (/undefined|null|NaN|\[object/.test(x)) throw new Error('texte cassé : ' + x);
@@ -221,7 +264,7 @@ function tenue(q) {
         n++; vus++; types[it.k] = 1;
         try {
           if (!juge) throw new Error('pas de juge pour ' + it.k);
-          tenue(q);
+          tenue(q); illustration(q, age);
           var cles = q.options.map(function (o) { return [o.t, o.img, o.n, o.malle].join('|'); });
           if (q.options.length < 2 || q.forme !== 'tuiles' && cles.some(function (c, j) { return cles.indexOf(c) !== j; })) throw new Error('réponses en double ou trop peu de réponses');
           var bons = juge(q), nb = bons.filter(Boolean).length;
@@ -243,13 +286,36 @@ function tenue(q) {
   });
 });
 
-// réussir au hasard : chance de gagner une étape en touchant n'importe quoi (il faut `objectif` réussites du premier coup sur `total`)
-function binome(n, k) { var r = 1, i; for (i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; }
-function auHasard(age, p) { var r = D.REGLES[age], s = 0, k; for (k = r.objectif; k <= r.total; k++) s += binome(r.total, k) * Math.pow(p, k) * Math.pow(1 - p, r.total - k); return (100 * s).toFixed(1) + ' %'; }
+// la règle à retenir de chaque numéro
 [4, 7].forEach(function (age) {
-  var r = D.REGLES[age];
-  console.log('Au hasard, à ' + age + ' ans (' + r.objectif + ' sur ' + r.total + ') : ' + auHasard(age, 1 / 2) + ' avec 2 réponses, ' + auHasard(age, 1 / 3) + ' avec 3, ' + auHasard(age, 1 / 4) + ' avec 4.');
-  if (r.objectif / r.total < 0.74) { soucis++; console.log('  ECHEC la règle des ' + age + ' ans laisse trop de place au hasard'); }
+  D.MISSIONS[age].forEach(function (m) {
+    try { if (!m.retenir || m.retenir.length < 30) throw new Error('pas de règle à retenir'); tenue({ consigne: m.retenir, aide: m.retenir, bilan: m.retenir, options: [] }); if (!/[.!]$/.test(m.retenir)) throw new Error('la règle à retenir doit finir par un point'); }
+    catch (e) { soucis++; console.log('  ECHEC ' + age + ' ans, ' + m.id + ' : ' + e.message); }
+  });
+});
+
+// réussir au hasard : chance de gagner chaque numéro en touchant n'importe quoi, calculée sur de vrais tirages (il faut `objectif`
+// réussites du premier coup sur `total`, et chaque question a ses propres réponses : 2, 3 ou 4). Aucun numéro ne doit dépasser 5 %.
+function chance(ps, objectif) {      // probabilité d'au moins `objectif` réussites, chaque question i réussie avec la probabilité ps[i]
+  var d = [1], i, k;
+  ps.forEach(function (p) { var n = []; for (k = 0; k <= d.length; k++) n[k] = (d[k] || 0) * (1 - p) + (k ? d[k - 1] * p : 0); d = n; });
+  for (i = objectif, k = 0; i < d.length; i++) k += d[i];
+  return k;
+}
+console.log('Réussir un numéro en touchant au hasard :');
+[4, 7].forEach(function (age) {
+  var r = D.REGLES[age], pire = 0, lignes = [];
+  D.MISSIONS[age].forEach(function (m, im) {
+    var somme = 0, max = 0, g, N = 300;
+    for (g = 0; g < N; g++) {
+      var rng = hasard(g * 97 + im * 13 + age), ps = m.tirage(rng, r.lot).slice(0, r.total).map(function (it) { return 1 / D.question(it, rng).options.length; }), c = chance(ps, r.objectif);
+      somme += c; if (c > max) max = c;
+    }
+    lignes.push(m.id + ' ' + (100 * somme / N).toFixed(1) + ' %' + (max > somme / N + 0.001 ? ' (au pire ' + (100 * max).toFixed(1) + ' %)' : ''));
+    if (max > pire) pire = max;
+    if (max > 0.05) { soucis++; console.log('  ECHEC ' + age + ' ans, ' + m.id + ' : ' + (100 * max).toFixed(1) + ' % de chances de réussir au hasard'); }
+  });
+  console.log('  ' + age + ' ans (' + r.objectif + ' sur ' + r.total + ') : ' + lignes.join(', '));
 });
 console.log(soucis ? soucis + ' SOUCI(S) sur ' + vus + ' exercices' : 'Tout est bon : ' + vus + ' exercices tirés, chacun a exactement une bonne réponse.');
 process.exit(soucis ? 1 : 0);
