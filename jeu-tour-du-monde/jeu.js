@@ -571,7 +571,7 @@
     if (ecran !== 'jeu') return;
     cv.setPointerCapture(ev.pointerId); clavier = false;
     const p = local(ev); doigts.set(ev.pointerId, p);
-    if (doigts.size === 1) { geste = { x0: p.x, y0: p.y, t0: performance.now(), chemin: 0 }; vit.x = vit.y = 0; camAnim++; }
+    if (doigts.size === 1) { geste = { x0: p.x, y0: p.y, t0: performance.now(), tEv: ev.timeStamp, chemin: 0 }; vit.x = vit.y = 0; camAnim++; }
     else if (doigts.size === 2) { const [a, b] = [...doigts.values()]; pince = Math.hypot(a.x - b.x, a.y - b.y); geste = null; }
   });
   cv.addEventListener('pointermove', ev => {
@@ -584,7 +584,10 @@
     if (etat.occupe) return;
     const dx = p.x - avant.x, dy = p.y - avant.y, k = 1 / (base.R * D);
     if (geste) geste.chemin += Math.abs(dx) + Math.abs(dy);
-    vue.lam -= dx * k; vue.phi += dy * k; vit.x = vit.x * 0.4 + dx * 0.6; vit.y = vit.y * 0.4 + dy * 0.6; geste && (geste.tMove = performance.now()); borner();
+    // l'élan se compte en pixels par soixantième de seconde : sur un appareil lent, les mouvements du doigt arrivent groupés (un seul
+    // événement pour plusieurs images) et le globe repartait bien plus vite que le doigt
+    const v60 = geste ? 16.7 / Math.max(4, ev.timeStamp - geste.tEv) : 1; if (geste) geste.tEv = ev.timeStamp;
+    vue.lam -= dx * k; vue.phi += dy * k; vit.x = vit.x * 0.4 + dx * v60 * 0.6; vit.y = vit.y * 0.4 + dy * v60 * 0.6; geste && (geste.tMove = performance.now()); borner();
     if (geste && geste.chemin > 40) $('#geste').hidden = true;
   });
   const lever = ev => {
