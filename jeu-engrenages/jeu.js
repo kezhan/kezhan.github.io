@@ -550,6 +550,7 @@
       if (j.choix !== null) son(ok ? 'monte' : 'effort');
     }
     Object.keys(scn.trous).forEach(function (id) { scn.trous[id].g.classList.toggle('pris', pose[id] !== undefined); });
+    cacheMain(); lance();
     if (posee) apres(posee, j);
     if (j.gagne && !fini) { verrou = true; plusTard(reussi, d.genre === 'roues' ? 1700 : d.genre === 'balance' ? 1500 : 2700); }
   }
@@ -651,21 +652,19 @@
       if (j.bloque) return erreur(a.bloque || 'Tout est coincé ! Ces roues forment une boucle où deux voisines devraient tourner dans le même sens : impossible. Enlève une roue.');
       if (!s.voisins[i].length) {
         if ((t.moteur || t.cible) && d.trous.some(function (x) { return (x.moteur || x.cible) && pose[x.id] === undefined; })) return message('Bien. Pose maintenant l’autre roue : leurs dents doivent se toucher.', '');
-        return erreur(petit ? 'Trop petite ! Elle ne touche pas les autres roues.' : 'Cette roue ne touche aucune voisine : pour s’entraîner, les dents doivent s’emboîter. Essaie une autre taille ou un autre axe.');
+        return erreur(petit ? 'Trop petite ! Elle ne touche pas les autres roues.' : 'Cette roue ne touche aucune voisine : pour qu’une roue en entraîne une autre, leurs dents doivent s’emboîter. Essaie une autre taille ou un autre axe.');
       }
-      if (j.tourne && !j.sensOk) return erreur(a.sens || 'Ça tourne, mais à l’envers ! Chaque roue inverse le sens de la suivante.');
-      if (j.tourne && !j.rapportOk) {
-        var cle = Object.keys(a.rapport || {}).filter(function (c) { return Math.abs(parseFloat(c) - j.rapport) < 1e-3; })[0];
-        return erreur(cle ? a.rapport[cle] : 'Ça tourne, mais pas à la bonne vitesse : ' + (j.rapport > 1 ? fois(j.rapport) + ' fois plus vite que le moteur.' : j.rapport === 1 ? 'aussi vite que le moteur.' : fois(1 / j.rapport) + ' fois moins vite que le moteur.'));
-      }
+      if (j.tourne && (!j.sensOk || !j.rapportOk)) return erreur(aideBut(j));
       if (s.w[i]) return libres ? message(petit ? 'Elle tourne ! Continue.' : 'Elle tourne ! La machine n’est pas encore réparée : continue.', 'oui')
         : erreur(petit ? 'Elle tourne, mais elle ne touche pas la roue d’après.' : 'Cette roue tourne, mais plus loin deux roues ne se touchent pas : la dernière reste immobile.');
-      if (s.voisins[i].length === 1 && !petit) return message('Elle touche une voisine, mais rien ne la fait tourner : relie-la au moteur.', '');
+      // elle touche une voisine, mais rien ne l'entraîne : ce n'est une erreur que s'il ne reste plus de place pour la relier au moteur
+      if (libres) return message(petit ? 'Elle ne tourne pas encore : il manque une roue avant elle.' : 'Elle touche une voisine, mais rien ne la fait tourner encore : relie-la au moteur.', '');
       return erreur(petit ? 'Elle ne touche pas la roue du moteur. Essaie une autre roue.' : 'Cette roue ne touche pas celle qui devrait l’entraîner. Essaie une autre taille.');
     }
     if (d.genre === 'balance') {
       if (!j.tous) return message('Continue : il reste quelqu’un à asseoir.', '');
-      return erreur((j.moment > 0 ? 'Trop loin ! Ça penche de son côté. Rapproche-le du milieu.' : 'Trop près ! Ça penche de l’autre côté. Éloigne-le du milieu.'));
+      var cote = scn.trous[p.lieu].def.d > 0 ? 1 : -1;                 // le côté où l'on vient de l'asseoir
+      return erreur((j.moment * cote > 0 ? 'Trop loin ! Ça penche de son côté. Rapproche-le du milieu.' : 'Trop près ! Ça penche de l’autre côté. Éloigne-le du milieu.'));
     }
     var faut = fois(j.faut);
     if (d.machine === 'levier') return erreur('Trop dur ! À ' + j.choix + ' pas du pivot, il faut une force de ' + faut + ' : Boulon n’a que ' + d.force + '. Plus loin du pivot, il faut moins de force.');
@@ -673,21 +672,48 @@
       : 'Presque ! Deux brins de corde portent la caisse : chacun porte la moitié, soit ' + faut + '. Boulon n’a que ' + d.force + '.');
     return erreur('Trop raide ! Avec cette planche, il faut une force de ' + faut + ' : Boulon n’a que ' + d.force + '. Une pente plus douce demande moins de force.');
   }
+  // ça tourne, mais pas comme demandé : on dit ce qu'on voit (sens, vitesse) et la loi qui permet de corriger
+  function aideBut(j) {
+    var a = d.aides || {}, nom = d.nom || 'l’hélice', Nom = nom.charAt(0).toUpperCase() + nom.slice(1), but = d.but.rapport, r = j.rapport;
+    if (j.rapportOk) return a.sens || 'Ça tourne, mais à l’envers ! Chaque roue inverse le sens de la suivante : compte les roues.';
+    var loi = 'Pour aller ' + fois(1 / but) + ' fois moins vite, il lui faut ' + fois(1 / but) + ' fois plus de dents que la roue du moteur.';
+    if (!j.sensOk) return Nom + ' tourne à l’envers, et pas à la bonne vitesse. Chaque roue inverse le sens. ' + loi;
+    if (Math.abs(r - 1) < 1e-6) return Nom + ' tourne aussi vite que le moteur : sa roue a autant de dents que celle du moteur. ' + loi;
+    if (r > 1) return 'Oh là ! ' + Nom + ' tourne ' + fois(r) + ' fois plus vite que le moteur : une grande roue entraîne une plus petite. ' + loi;
+    return Nom + ' tourne ' + fois(1 / r) + ' fois moins vite que le moteur : ' + (r < but ? 'c’est trop lent. ' : 'ce n’est pas assez lent. ') + loi;
+  }
   function erreur(t) {
     fautes++; son(jugement && jugement.bloque ? 'coince' : 'non'); message(t, 'dit');
     if (fautes >= (age === '4' ? 2 : 3)) plusTard(function () { indice(true); }, age === '4' ? 2600 : 600);
   }
   function indice(auto) {
     if (fini || verrou) return;
-    if (d.question) { if (!auto) { son('aide'); message(d.question.aide, 'dit'); } if (/sens|tours/.test(d.question.type)) montre(); return; }
+    if (d.question) { if (!auto) { son('aide'); message(d.question.indice || d.question.aide, 'dit'); } if (/sens|tours/.test(d.question.type)) montre(); return; }
     son('aide');
     Array.prototype.forEach.call(scene.querySelectorAll('.indice'), function (e) { e.classList.remove('indice'); });
+    cacheMain();
     var mal = pieces.filter(function (p) { return p.lieu && d.solution[p.lieu] === undefined || p.lieu && typeof p.def === 'number' && d.tiroir[d.solution[p.lieu]] !== p.def || p.lieu && typeof p.def !== 'number' && d.solution[p.lieu] !== p.k; })[0];
     if (mal) { mal.g.classList.add('indice'); return message(age === '4' ? 'Cette pièce n’est pas à sa place. Enlève-la.' : 'Un coup de pouce : la pièce qui clignote n’est pas à sa place, enlève-la.', 'dit'); }
     var id = Object.keys(d.solution).filter(function (t) { return pose[t] === undefined; })[0]; if (!id) return;
     var def = d.tiroir[d.solution[id]], p = pieces.filter(function (q) { return !q.lieu && (typeof def === 'number' ? q.def === def : q.k === d.solution[id]); })[0];
     if (p) p.g.classList.add('indice'); scn.trous[id].g.classList.add('indice');
     message(age === '4' ? 'Regarde : la pièce qui clignote va ici.' : 'Un coup de pouce : la pièce qui clignote va sur la place qui clignote.', 'dit');
+    if (p) montreMain(p, scn.trous[id]);
+  }
+  // une main qui montre le geste, de la pièce jusqu'à sa place : pour ceux qui ne lisent pas encore (et quand il n'y a pas de voix)
+  function cacheMain() { if (scn.main) { scn.main.remove(); scn.main = null; } }
+  function montreMain(p, t) {
+    cacheMain();
+    if (CALME || p.lieu) return;
+    var m = monde(t), g = E('g', { 'class': 'main' }, gDessus), h = E('g', { transform: 'rotate(-18)' }, g);
+    g.style.setProperty('--x0', p.x.toFixed(0) + 'px'); g.style.setProperty('--y0', p.y.toFixed(0) + 'px');
+    g.style.setProperty('--x1', m.x.toFixed(0) + 'px'); g.style.setProperty('--y1', (m.y - p.bas).toFixed(0) + 'px');
+    E('rect', { x: -24, y: 36, width: 56, height: 50, rx: 18, fill: '#fff4dc', stroke: '#0e2630', 'stroke-width': 4 }, h);
+    E('rect', { x: -11, y: 0, width: 22, height: 62, rx: 11, fill: '#fff4dc', stroke: '#0e2630', 'stroke-width': 4 }, h);
+    E('path', { d: 'M-8 40v18M14 46v16M30 52v12', stroke: '#0e2630', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none', opacity: 0.5 }, h);
+    E('rect', { x: -9, y: 38, width: 18, height: 22, fill: '#fff4dc' }, h);
+    g.addEventListener('animationend', function () { if (scn.main === g) cacheMain(); });
+    scn.main = g;
   }
 
   /* ------------------------------------------------------------------ les questions */
@@ -834,6 +860,10 @@
     ecran('jeu'); dessineEtapes(); dessineChoix(); dessineScene();
     message(d.consigne, '');
     lance();
+    // le tout premier défi des petits : une main montre le geste, tant que rien n'est posé
+    if (age === '4' && n === 0 && pieces.length === 1) (function montrer(ms) {
+      plusTard(function () { if (!fini && !verrou && !geste && !pieces[0].lieu) { montreMain(pieces[0], scn.trous[d.trous[0].id]); montrer(9000); } }, ms);
+    })(1400);
   }
   function reussi() {
     if (fini) return;
@@ -843,7 +873,10 @@
     var r = scene.getBoundingClientRect(); confettis(r.left + r.width / 2, r.top + r.height * 0.35, 70);
     var m = $('#medaille'); vide(m); E('path', { d: cheminRoue(10, 20), fill: '#ffc93c', stroke: '#cf9210', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, m);
     E('path', { d: 'M-9 0l6 7 12-13', fill: 'none', stroke: '#16323f', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, m);
-    $('#lecon').textContent = d.bravo;
+    // ce qu'il faut retenir, avec les nombres de ce que l'enfant vient de faire
+    var lecon = d.bravos && jugement && d.bravos[jugement.choix] || d.bravo;
+    if (jugement && jugement.choix) lecon = lecon.replace(/\{n\}/g, Math.abs(jugement.choix));
+    $('#lecon').textContent = typo(lecon);
     $('#suivant').firstChild.textContent = num + 1 < Defis[age].length ? 'Défi suivant ' : 'Terminer ';
     $('#bandeau').hidden = false; $('#choix').hidden = true;
     $('#consigne').textContent = 'Bravo !'; $('#consigne').className = 'oui';
