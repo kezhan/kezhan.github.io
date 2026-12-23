@@ -400,17 +400,29 @@ function h4(n, cible, depart, ic, titre, bravo, guide, evt) {
 function ordre(cartes, titre, depart) {
   return { type: 'ordre', depart: depart, cartes: cartes, titre: titre, consigne: 'Touche les images dans l’ordre de la journée. Que font les lutins en premier ?', bravo: 'La journée est dans le bon ordre !' };
 }
+/* À chaque rang, plusieurs variantes de même difficulté : `tirer` en prend une au hasard pour chaque partie. */
 var M4 = [
-  ordre(['reveil', 'midi', 'dodo'], 'La journée des lutins', 360),
-  h4(7, 420, 300, 'reveil', 'Les lutins se réveillent à 7 heures.', 'Il est 7 heures. Debout, les lutins !', true),
-  h4(8, 480, 420, 'petitdej', 'Le petit-déjeuner est à 8 heures.', 'Il est 8 heures. Bon appétit !', true),
-  h4(10, 600, 480, 'train', 'Le train des jouets arrive à 10 heures.', 'Il est 10 heures. Tchou tchou, le train est en gare !', false, 'train'),
-  ordre(['petitdej', 'neige', 'gouter', 'dodo'], 'Du matin jusqu’au soir'),
-  h4(12, 720, 600, 'midi', 'À midi, on passe à table : il est 12 heures.', 'Il est midi. Les deux aiguilles sont sur le 12 !'),
-  h4(4, 960, 840, 'gouter', 'Le goûter est à 4 heures.', 'Il est 4 heures. Miam, un chocolat chaud !'),
-  ordre(['reveil', 'midi', 'reveillon', 'perenoel'], 'Le grand jour du réveillon'),
-  h4(6, 1080, 960, 'sapin', 'Le sapin s’allume à 6 heures du soir.', 'Il est 6 heures. Comme le sapin brille !'),
-  h4(9, 1260, 1140, 'dodo', 'Les lutins vont au lit à 9 heures.', 'Il est 9 heures. Bonne nuit, les lutins !')
+  [ordre(['reveil', 'midi', 'dodo'], 'La journée des lutins', 360), ordre(['petitdej', 'midi', 'dodo'], 'La journée des lutins', 360),
+    ordre(['reveil', 'neige', 'dodo'], 'La journée des lutins', 360), ordre(['petitdej', 'neige', 'dodo'], 'La journée des lutins', 360)],
+  [h4(7, 420, 300, 'reveil', 'Les lutins se réveillent à 7 heures.', 'Il est 7 heures. Debout, les lutins !', true),
+    h4(8, 480, 360, 'petitdej', 'Le petit-déjeuner est à 8 heures.', 'Il est 8 heures. Bon appétit !', true)],
+  [h4(8, 480, 420, 'petitdej', 'Le petit-déjeuner est à 8 heures.', 'Il est 8 heures. Bon appétit !', true),
+    h4(9, 540, 480, 'lutin', 'Les lutins sortent jouer à 9 heures.', 'Il est 9 heures. Vite, dans la neige !', true)],
+  [h4(10, 600, 480, 'train', 'Le train des jouets arrive à 10 heures.', 'Il est 10 heures. Tchou tchou, le train est en gare !', false, 'train'),
+    h4(11, 660, 540, 'train', 'Le train des jouets arrive à 11 heures.', 'Il est 11 heures. Tchou tchou, le train est en gare !', false, 'train'),
+    h4(11, 660, 540, 'neige', 'Le bonhomme de neige est fini à 11 heures.', 'Il est 11 heures. Il a même un chapeau !')],
+  [ordre(['petitdej', 'neige', 'gouter', 'dodo'], 'Du matin jusqu’au soir'), ordre(['reveil', 'neige', 'gouter', 'dodo'], 'Du matin jusqu’au soir'),
+    ordre(['reveil', 'midi', 'gouter', 'dodo'], 'Du matin jusqu’au soir')],
+  [h4(12, 720, 600, 'midi', 'À midi, on passe à table : il est 12 heures.', 'Il est midi. Les deux aiguilles sont sur le 12 !')],
+  [h4(2, 840, 720, 'luge', 'La course de luge démarre à 2 heures.', 'Il est 2 heures. Trois, deux, un… partez !'),
+    h4(3, 900, 780, 'train', 'Le train des jouets arrive à 3 heures.', 'Il est 3 heures. Tchou tchou, le train est en gare !', false, 'train'),
+    h4(4, 960, 840, 'gouter', 'Le goûter est à 4 heures.', 'Il est 4 heures. Miam, un chocolat chaud !')],
+  [ordre(['reveil', 'midi', 'reveillon', 'perenoel'], 'Le grand jour du réveillon'), ordre(['petitdej', 'midi', 'reveillon', 'perenoel'], 'Le grand jour du réveillon'),
+    ordre(['reveil', 'neige', 'reveillon', 'perenoel'], 'Le grand jour du réveillon'), ordre(['petitdej', 'neige', 'reveillon', 'perenoel'], 'Le grand jour du réveillon')],
+  [h4(5, 1020, 900, 'lanterne', 'Les lutins allument les lanternes à 5 heures.', 'Il est 5 heures. Que de jolies lumières !'),
+    h4(6, 1080, 960, 'sapin', 'Le sapin s’allume à 6 heures du soir.', 'Il est 6 heures. Comme le sapin brille !')],
+  [h4(8, 1200, 1080, 'reveillon', 'Le repas du réveillon commence à 8 heures du soir.', 'Il est 8 heures. Joyeux réveillon !'),
+    h4(9, 1260, 1140, 'dodo', 'Les lutins vont au lit à 9 heures.', 'Il est 9 heures. Bonne nuit, les lutins !')]
 ];
 function h7(cible, depart, ic, badge, titre, consigne, suite, astuce, evt) {
   return { type: 'heure', cible: cible, depart: depart, ic: ic, badge: badge, long: true, titre: titre, consigne: consigne, bravo: 'Il est ' + enMots(cible) + '. ' + suite, astuce: astuce, evt: evt };
@@ -418,28 +430,74 @@ function h7(cible, depart, ic, badge, titre, consigne, suite, astuce, evt) {
 function duree(depart, min, ic, badge, titre, consigne, suite, astuce, evt) {
   var m = h7(depart + min, depart, ic, badge, titre, consigne, suite, astuce, evt); m.duree = min; return m;
 }
+var compte = function (n) { return [5, 10, 15, 20, 25].slice(0, n / 5).join(', '); };
+function gouter(n) {
+  return h7(960 + n, 930, 'gouter', '4 h ' + n, 'Le goûter est servi à ' + enMots(960 + n) + '.', 'Règle l’horloge sur 4 h ' + n + '.', 'Le chocolat est bien chaud !',
+    'De chiffre en chiffre, la ' + ROUGE + ' compte 5 minutes : ' + compte(n) + '.');
+}
+function lanternes(n) {
+  return h7(1080 - n, 1020, 'lanterne', '6 h moins ' + n, 'Les lutins sortent les lanternes à ' + enMots(1080 - n) + '.', 'Il manque ' + n + ' minutes avant 6 heures.', 'Dans ' + NB[n] + ' minutes, le sapin s’allume !',
+    'Moins ' + NB[n] + ' : il manque ' + n + ' minutes. La ' + ROUGE + ' est sur le ' + (12 - n / 5) + ', ' + { 5: 'un chiffre', 10: 'deux chiffres', 20: 'quatre chiffres' }[n] + ' avant le 12.');
+}
+function pereNoel(n) {
+  return duree(1440 - n, n, 'perenoel', '+ ' + n + ' minutes', 'Il est ' + enMots(1440 - n) + '. Le Père Noël passe dans ' + n + ' minutes.', 'Avance l’horloge jusqu’à son passage.', 'Le voilà !',
+    n + ' minutes : la ' + ROUGE + ' avance de ' + n / 5 + ' chiffres, ' + compte(n) + '.');
+}
 var M7 = [
-  h7(480, 390, 'petitdej', '8 h 00', 'Le petit-déjeuner est servi à 8 heures pile.', 'Règle l’horloge sur huit heures, puis sonne la cloche.', 'Bon appétit, les lutins !',
-    'Pour une heure pile, la ' + ROUGE + ' est tout en haut, sur le 12.'),
-  h7(570, 480, 'lutin', '9 h 30', 'Les lutins sortent jouer à neuf heures et demie.', 'Règle l’horloge sur 9 h 30.', 'Vite, dans la neige !',
-    'Et demie : la ' + ROUGE + ' fait un demi-tour et descend sur le 6.'),
-  h7(615, 570, 'neige', '10 h 15', 'Le bonhomme de neige est terminé à dix heures et quart.', 'Règle l’horloge sur 10 h 15.', 'Il a même un chapeau !',
-    'Et quart : la ' + ROUGE + ' fait un quart de tour, jusqu’au 3.'),
-  h7(750, 660, 'midi', '12 h 30', 'Le repas est prêt à midi et demi.', 'Règle l’horloge sur 12 h 30.', 'À table !',
-    'Et demi : la ' + ROUGE + ' descend sur le 6.'),
-  h7(885, 810, 'luge', '3 h moins le quart', 'La course de luge démarre à trois heures moins le quart.', 'Il manque un quart d’heure avant 3 heures.', 'Trois, deux, un… partez !',
-    'Moins le quart : la ' + ROUGE + ' est sur le 9. Il reste un quart de tour avant 3 heures.'),
-  h7(980, 930, 'gouter', '4 h 20', 'Le goûter est servi à quatre heures vingt.', 'Règle l’horloge sur 4 h 20.', 'Le chocolat est bien chaud !',
-    'De chiffre en chiffre, la ' + ROUGE + ' compte 5 minutes : 5, 10, 15, 20.'),
-  h7(1070, 1020, 'lanterne', '6 h moins 10', 'Les lutins sortent les lanternes à six heures moins dix.', 'Il manque 10 minutes avant 6 heures.', 'Dans dix minutes, le sapin s’allume !',
-    'Moins dix : il manque 10 minutes. La ' + ROUGE + ' est sur le 10, deux chiffres avant le 12.'),
-  duree(1110, 30, 'train', '+ ½ heure', 'Il est six heures et demie. Le dernier train arrive dans une demi-heure.', 'Avance l’horloge jusqu’à l’heure d’arrivée du train.', 'Le dernier train entre en gare !',
-    'Une demi-heure, c’est 30 minutes : la ' + ROUGE + ' fait un demi-tour.', 'train'),
-  duree(1155, 15, 'reveillon', '+ ¼ d’heure', 'Il est sept heures et quart. Le réveillon commence dans un quart d’heure.', 'Avance l’horloge jusqu’au début du repas.', 'Le réveillon commence !',
-    'Un quart d’heure, c’est 15 minutes : la ' + ROUGE + ' fait un quart de tour.'),
-  duree(1420, 20, 'perenoel', '+ 20 minutes', 'Il est minuit moins vingt. Le Père Noël passe dans 20 minutes.', 'Avance l’horloge jusqu’à son passage.', 'Le voilà !',
-    '20 minutes : la ' + ROUGE + ' avance de 4 chiffres, 5, 10, 15, 20.')
+  [h7(420, 330, 'reveil', '7 h 00', 'Les lutins se réveillent à sept heures pile.', 'Règle l’horloge sur sept heures, puis sonne la cloche.', 'Debout, les lutins !',
+      'Pour une heure pile, la ' + ROUGE + ' est tout en haut, sur le 12.'),
+    h7(480, 390, 'petitdej', '8 h 00', 'Le petit-déjeuner est servi à 8 heures pile.', 'Règle l’horloge sur huit heures, puis sonne la cloche.', 'Bon appétit, les lutins !',
+      'Pour une heure pile, la ' + ROUGE + ' est tout en haut, sur le 12.'),
+    h7(540, 450, 'train', '9 h 00', 'Le train des jouets entre en gare à neuf heures pile.', 'Règle l’horloge sur neuf heures, puis sonne la cloche.', 'Tchou tchou !',
+      'Pour une heure pile, la ' + ROUGE + ' est tout en haut, sur le 12.', 'train')],
+  [h7(510, 420, 'petitdej', '8 h 30', 'Les lutins finissent leur petit-déjeuner à huit heures et demie.', 'Règle l’horloge sur 8 h 30.', 'Les bols sont vides !',
+      'Et demie : la ' + ROUGE + ' fait un demi-tour et descend sur le 6.'),
+    h7(570, 480, 'lutin', '9 h 30', 'Les lutins sortent jouer à neuf heures et demie.', 'Règle l’horloge sur 9 h 30.', 'Vite, dans la neige !',
+      'Et demie : la ' + ROUGE + ' fait un demi-tour et descend sur le 6.')],
+  [h7(615, 570, 'neige', '10 h 15', 'Le bonhomme de neige est terminé à dix heures et quart.', 'Règle l’horloge sur 10 h 15.', 'Il a même un chapeau !',
+      'Et quart : la ' + ROUGE + ' fait un quart de tour, jusqu’au 3.'),
+    h7(675, 600, 'lutin', '11 h 15', 'La bataille de boules de neige commence à onze heures et quart.', 'Règle l’horloge sur 11 h 15.', 'Attention, ça vole !',
+      'Et quart : la ' + ROUGE + ' fait un quart de tour, jusqu’au 3.')],
+  [h7(750, 660, 'midi', '12 h 30', 'Le repas est prêt à midi et demi.', 'Règle l’horloge sur 12 h 30.', 'À table !',
+      'Et demi : la ' + ROUGE + ' descend sur le 6.'),
+    h7(810, 720, 'luge', '1 h 30', 'Les lutins sortent les luges à une heure et demie.', 'Règle l’horloge sur 1 h 30.', 'En piste !',
+      'Et demie : la ' + ROUGE + ' descend sur le 6.')],
+  [h7(885, 810, 'luge', '3 h moins le quart', 'La course de luge démarre à trois heures moins le quart.', 'Il manque un quart d’heure avant 3 heures.', 'Trois, deux, un… partez !',
+      'Moins le quart : la ' + ROUGE + ' est sur le 9. Il reste un quart de tour avant 3 heures.'),
+    h7(945, 840, 'luge', '4 h moins le quart', 'La dernière descente de luge part à quatre heures moins le quart.', 'Il manque un quart d’heure avant 4 heures.', 'Accrochez-vous !',
+      'Moins le quart : la ' + ROUGE + ' est sur le 9. Il reste un quart de tour avant 4 heures.')],
+  [gouter(10), gouter(20), gouter(25)],
+  [lanternes(5), lanternes(10), lanternes(20)],
+  [duree(1110, 30, 'train', '+ ½ heure', 'Il est six heures et demie. Le dernier train arrive dans une demi-heure.', 'Avance l’horloge jusqu’à l’heure d’arrivée du train.', 'Le dernier train entre en gare !',
+      'Une demi-heure, c’est 30 minutes : la ' + ROUGE + ' fait un demi-tour.', 'train'),
+    duree(1125, 15, 'train', '+ ¼ d’heure', 'Il est sept heures moins le quart. Le dernier train arrive dans un quart d’heure.', 'Avance l’horloge jusqu’à l’heure d’arrivée du train.', 'Le dernier train entre en gare !',
+      'Un quart d’heure, c’est 15 minutes : la ' + ROUGE + ' fait un quart de tour.', 'train')],
+  [duree(1155, 15, 'reveillon', '+ ¼ d’heure', 'Il est sept heures et quart. Le réveillon commence dans un quart d’heure.', 'Avance l’horloge jusqu’au début du repas.', 'Le réveillon commence !',
+      'Un quart d’heure, c’est 15 minutes : la ' + ROUGE + ' fait un quart de tour.'),
+    duree(1140, 30, 'reveillon', '+ ½ heure', 'Il est sept heures. Le réveillon commence dans une demi-heure.', 'Avance l’horloge jusqu’au début du repas.', 'Le réveillon commence !',
+      'Une demi-heure, c’est 30 minutes : la ' + ROUGE + ' fait un demi-tour.')],
+  [pereNoel(10), pereNoel(20), pereNoel(25)]
 ];
+/* Le tirage d'une partie. La journée ne recule jamais : une heure n'est gardée que si elle vient après celle de la mission d'avant, et l'horloge
+ * repart de là. Deux durées de suite ne sont jamais les mêmes, et deux parties de suite non plus. */
+var derniere = '';
+function tirer(plan) {
+  var liste, cle;
+  do {
+    var avant = 0, suite = false, dureeAvant = 0;
+    liste = plan.map(function (choix) {
+      var bons = choix.filter(function (m) { return m.type !== 'heure' || (m.cible > avant && (!m.duree || (m.depart >= avant && m.duree !== dureeAvant))); }),
+        m = bons[Math.floor(Math.random() * bons.length)];
+      if (m.type !== 'heure') { suite = false; return m; }
+      if (suite && m.depart < avant) { m = Object.create(m); m.depart = avant; }
+      avant = m.cible; suite = true; dureeAvant = m.duree || 0;
+      return m;
+    });
+    cle = liste.map(function (m) { return m.cartes || m.cible; }).join(' ');
+  } while (cle === derniere);
+  derniere = cle;
+  return liste;
+}
 
 /* ───────────────────────── sons et voix ───────────────────────── */
 
@@ -574,7 +632,7 @@ function titre() {
 
 function commencer(a) {
   toutArreter(); audio(); choisirVoix();
-  age = a; missions = a === 4 ? M4 : M7; idx = 0;
+  age = a; missions = tirer(a === 4 ? M4 : M7); idx = 0;
   T = mod(T + decal, 1440); decal = 0;
   $$('#guirlande i').forEach(function (b) { b.className = ''; });
   ecran('jeu');
