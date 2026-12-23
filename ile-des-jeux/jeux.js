@@ -89,7 +89,7 @@ window.ILE_DES_JEUX = {
     {dossier: 'jeu-lettres', titre: "L'école des lettres", quartier: 'lettres', lieu: 'poste',
      texte: "Tracer au doigt les lignes, les chiffres et les lettres, puis les lettres attachées."},
     {dossier: 'jeu-moulin', titre: "Le moulin à mots", quartier: 'lettres', lieu: 'moulin',
-     texte: "À VENIR"},
+     texte: "Taper les syllabes, chasser les sons et les rimes, puis remettre lettres et mots en ordre au moulin."},
 
     /* --- musique --- */
     {dossier: 'partitions', titre: 'Partitions de piano', quartier: 'musique', lieu: 'piano',
