@@ -57,11 +57,12 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4
 .carte.cachee .image { background: #5b6690; }
 .carte.cachee .image::before { content: "?"; position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 38cqw; font-weight: 800; line-height: 1; text-shadow: 0 1cqw 3cqw rgba(0, 0, 0, .5); }
 .carte .mystere { flex: 1; display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, .92); font-size: 7cqw; font-weight: 800; line-height: 1; }
-/* une vignette (moins de 260 px à l'écran) : l'image reprend sa place, il reste le chiffre ; la carte se lit en l'ouvrant */
+/* une vignette (moins de 260 px à l'écran) : l'image reprend sa place, il reste le chiffre ; la carte se lit en l'ouvrant.
+   Pas sur une planche à imprimer : son aperçu montre la carte telle qu'elle sortira sur le papier. */
 @media screen { @container (max-width: 259px) {
-  .carte .image { aspect-ratio: 93 / 74; }
-  .carte .decrit, .carte .fait, .carte .surnom { display: none; }
-  .carte .stat { font-size: 5.6cqw; } .carte .stat.effet { font-size: 6.6cqw; }
+  :not(.planche) > .carte .image { aspect-ratio: 93 / 74; }
+  :not(.planche) > .carte .decrit, :not(.planche) > .carte .fait, :not(.planche) > .carte .surnom { display: none; }
+  :not(.planche) > .carte .stat { font-size: 5.6cqw; } :not(.planche) > .carte .stat.effet { font-size: 6.6cqw; }
 } }
 .f-feu { --c1: #f2784b; --c2: #c0392b; } .f-eau { --c1: #4aa3df; --c2: #1f5fa8; } .f-terre { --c1: #b08968; --c2: #7f5539; } .f-air { --c1: #7fc8f8; --c2: #3a86c8; }
 .f-electrique { --c1: #f7d046; --c2: #d99a06; } .f-cosmos { --c1: #6c5ce7; --c2: #2d2a6e; } .f-vivant { --c1: #58b368; --c2: #2d7d46; } .f-prehistoire { --c1: #c49a4a; --c2: #7d5a1e; }

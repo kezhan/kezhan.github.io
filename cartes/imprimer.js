@@ -7,7 +7,7 @@
   var ETAPES = [['Défi Savoir', 'Réponds à une question ou un calcul pour piocher un Pouvoir ou un Outil !'],
     ['Équipe et Active', 'Pose un Outil ou joue un Pouvoir !'],
     ['Attaque', 'Enlève les PV du Personnage adverse pour gagner !']];
-  var regles = '<article class="carte regles"><div class="face"><header><b class="nom">Règles du jeu</b></header><p class="type">2 joueurs</p><ol class="etapes">' +
+  var regles = '<article class="carte regles"><div class="face"><header><b class="nom">Règles du jeu</b><small class="surnom">2 joueurs</small></header><ol class="etapes">' +
     ETAPES.map(function (e) { return '<li><b>' + A.echappe(e[0]) + '</b>' + A.echappe(e[1]) + '</li>'; }).join('') + '</ol><footer><span>Duel du savoir</span></footer></div></article>';
   function montrer() {
     var cartes = (sorte === 'perso' ? A.persos : A.atouts).map(function (c) { return A.carte(c); }), planches = [];
