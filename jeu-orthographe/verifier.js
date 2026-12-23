@@ -11,7 +11,7 @@ function maj(s) { return s.toUpperCase(); }
 // tous les mots écrits que le jeu fait lire, attraper ou écrire (pour repérer un mauvais choix qui formerait un vrai mot)
 var connus = Mots.VRAIS.slice();
 Object.keys(LEX).forEach(function (k) { connus.push(LEX[k].mot); });
-[4, 7].forEach(function (age) { Mots.M[age].forEach(function (m) { m.q.forEach(function (q) { if (q.avant !== undefined && q.t === 'trou') connus.push(q.avant + q.bon + q.apres); }); }); });
+[4, 7].forEach(function (age) { Mots.M[age].forEach(function (m) { m.q.concat(m.plus || []).forEach(function (q) { if (q.avant !== undefined && q.t === 'trou') connus.push(q.avant + q.bon + q.apres); }); }); });
 
 // le lexique : un dessin par mot, des syllabes qui redonnent le mot, pas de e muet final quand on compte
 Object.keys(LEX).forEach(function (k) {
@@ -100,7 +100,10 @@ var REMPLACE = { a: 'avait', 'à': 'avait', est: 'était', et: 'était', on: 'il
   Mots.M[age].forEach(function (m, i) {
     lignes.push(' ' + (i + 1) + '. ' + m.titre);
     if (Images.noms.indexOf(m.icone) < 0 || m.q.length < 5) dit(false, 'icône ou nombre de questions');
-    m.q.forEach(function (q) {
+    // le tirage : toujours le même nombre de questions, sans doublon, les questions obligatoires présentes
+    for (var n = 0, bonTirage = true; n < 200; n++) { var t = Mots.tirage(m); bonTirage = bonTirage && t.length === m.q.length && sansDoublon(t) && m.q.concat(m.plus || []).every(function (q) { return !(q.garde || q.fin) || t.indexOf(q) >= 0; }); }
+    dit(bonTirage, 'tirage de ' + m.q.length + ' questions parmi ' + (m.q.length + (m.plus || []).length));
+    m.q.concat(m.plus || []).forEach(function (q) {
       var r = verifs[q.t] ? verifs[q.t](q, age) : { ok: false, texte: 'type inconnu ' + q.t };
       if (m.id === 'jumeaux') {
         var cle = q.bon.toLowerCase(), essai = (q.avant + REMPLACE[cle] + q.apres).replace(/^./, function (c) { return c.toUpperCase(); }).replace(/[.]$/, '');

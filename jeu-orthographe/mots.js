@@ -10,6 +10,7 @@
 //   ecrire   : lettres mobiles, avec ou sans modèle                  { mot, modele, plus: [lettres en trop], aide }
 //   trou     : un mot à compléter                                    { mot, avant, bon, apres, choix, aide, non, famille, contexte }
 //   phrase   : une phrase à compléter                                { img, avant, bon, apres, choix, aide, non, consigne }
+// Chaque mission a ses questions (`q`) et une réserve (`plus`) : tirage() en choisit, pour qu'une mission rejouée ne soit pas la même.
 (function (racine) {
   'use strict';
 
@@ -65,6 +66,11 @@
       { t: 'lettre', mot: 'soleil', choix: ['S', 'Z', 'C'] },
       { t: 'lettre', mot: 'ballon', choix: ['B', 'D', 'P'] },
       { t: 'lettre', mot: 'robot', choix: ['R', 'B', 'P'] }
+    ], plus: [
+      { t: 'lettre', mot: 'poisson', choix: ['P', 'B', 'R'] },
+      { t: 'lettre', mot: 'velo', choix: ['V', 'N', 'A'] },
+      { t: 'lettre', mot: 'gateau', choix: ['G', 'C', 'O'] },
+      { t: 'lettre', mot: 'chat', choix: ['C', 'O', 'G'] }
     ] },
     { id: 'debut', titre: 'Le même début', icone: 'chat', q: [
       { t: 'debut', mot: 'moto', choix: ['main', 'lapin', 'bateau'] },
@@ -72,6 +78,11 @@
       { t: 'debut', mot: 'soleil', choix: ['sapin', 'main', 'robot'] },
       { t: 'debut', mot: 'poisson', choix: ['papillon', 'gateau', 'lit'] },
       { t: 'debut', mot: 'chat', choix: ['chapeau', 'moto', 'ballon'] }
+    ], plus: [
+      { t: 'debut', mot: 'lapin', choix: ['lit', 'bus', 'moto'] },
+      { t: 'debut', mot: 'ballon', choix: ['bateau', 'pain', 'lune'] },
+      { t: 'debut', mot: 'sac', choix: ['soleil', 'velo', 'chat'] },
+      { t: 'debut', mot: 'pain', choix: ['poisson', 'sac', 'bol'] }
     ] },
     { id: 'pareil', titre: 'Le même mot', icone: 'lune', q: [
       { t: 'pareil', mot: 'lune', choix: ['LUNE', 'LAME', 'DUNE'] },
@@ -79,13 +90,22 @@
       { t: 'pareil', mot: 'chat', choix: ['CHAT', 'CHAR', 'CHOU'] },
       { t: 'pareil', mot: 'lapin', choix: ['LAPIN', 'SAPIN', 'LUTIN'] },
       { t: 'pareil', mot: 'bateau', choix: ['BATEAU', 'GÂTEAU', 'RADEAU'] }
+    ], plus: [
+      { t: 'pareil', mot: 'robot', choix: ['ROBOT', 'RABOT', 'ROBE'] },
+      { t: 'pareil', mot: 'sapin', choix: ['SAPIN', 'LAPIN', 'SATIN'] },
+      { t: 'pareil', mot: 'bol', choix: ['BOL', 'BAL', 'SOL'] }
     ] },
     { id: 'syllabes', titre: 'Le tambour des syllabes', icone: 'tambour', q: [
       { t: 'syllabes', mot: 'moto' },
-      { t: 'syllabes', mot: 'chat' },
-      { t: 'syllabes', mot: 'papillon' },
+      { t: 'syllabes', mot: 'chat', garde: true },
+      { t: 'syllabes', mot: 'papillon', garde: true },
       { t: 'syllabes', mot: 'robot' },
       { t: 'syllabes', mot: 'elephant' }
+    ], plus: [
+      { t: 'syllabes', mot: 'velo' },
+      { t: 'syllabes', mot: 'bateau' },
+      { t: 'syllabes', mot: 'soleil' },
+      { t: 'syllabes', mot: 'lit' }
     ] },
     { id: 'ou', titre: 'Où est le mot ?', icone: 'soleil', q: [
       { t: 'ou', mot: 'soleil', choix: ['SOLEIL', 'BALLON', 'MOTO'] },
@@ -93,6 +113,11 @@
       { t: 'ou', mot: 'velo', choix: ['VÉLO', 'MAIN', 'BUS'] },
       { t: 'ou', mot: 'gateau', choix: ['GÂTEAU', 'POISSON', 'LUNE'] },
       { t: 'ou', mot: 'pain', choix: ['PAIN', 'PAPILLON', 'LIT'] }
+    ], plus: [
+      { t: 'ou', mot: 'robot', choix: ['ROBOT', 'SOLEIL', 'LIT'] },
+      { t: 'ou', mot: 'moto', choix: ['MOTO', 'LAPIN', 'CHAPEAU'] },
+      { t: 'ou', mot: 'chat', choix: ['CHAT', 'BUS', 'PAPILLON'] },
+      { t: 'ou', mot: 'ballon', choix: ['BALLON', 'SAC', 'VÉLO'] }
     ] },
     { id: 'trois', titre: 'Les petits mots', icone: 'lit', q: [
       { t: 'ecrire', mot: 'lit', modele: true },
@@ -100,6 +125,8 @@
       { t: 'ecrire', mot: 'bol', modele: true },
       { t: 'ecrire', mot: 'bus', modele: true },
       { t: 'ecrire', mot: 'cle', modele: true }
+    ], plus: [
+      { t: 'ecrire', mot: 'nez', modele: true }
     ] },
     { id: 'quatre', titre: 'Les mots de 4 lettres', icone: 'velo', q: [
       { t: 'ecrire', mot: 'chat', modele: true, plus: ['O'] },
@@ -107,6 +134,9 @@
       { t: 'ecrire', mot: 'moto', modele: true, plus: ['N'] },
       { t: 'ecrire', mot: 'pain', modele: true, plus: ['R'] },
       { t: 'ecrire', mot: 'velo', modele: true, plus: ['A'] }
+    ], plus: [
+      { t: 'ecrire', mot: 'main', modele: true, plus: ['O'] },
+      { t: 'ecrire', mot: 'dent', modele: true, plus: ['A'] }
     ] },
     { id: 'chasse', titre: 'La grande chasse', icone: 'papillon', q: [
       { t: 'lettre', mot: 'papillon', choix: ['P', 'B', 'R'] },
@@ -114,7 +144,7 @@
       { t: 'ou', mot: 'bateau', choix: ['BATEAU', 'CHAPEAU', 'ROBOT'] },
       { t: 'syllabes', mot: 'lapin' },
       { t: 'ecrire', mot: 'main', modele: true, plus: ['O', 'T'] },
-      { t: 'ecrire', mot: 'ballon', modele: true, plus: ['M', 'I'] }
+      { t: 'ecrire', mot: 'ballon', modele: true, plus: ['M', 'I'], fin: true }
     ] }
   ];
 
@@ -132,6 +162,10 @@
       { t: 'ecrire', mot: 'velo', plus: ['e', 'a'], aide: 'Dis le mot lentement : vé, lo. Le é porte un accent aigu.' },
       { t: 'ecrire', mot: 'banane', plus: ['o', 'm'], aide: 'Dis le mot lentement : ba, na, ne. Il finit par un e muet.' },
       { t: 'ecrire', mot: 'domino', plus: ['a', 't'], aide: 'Dis le mot lentement : do, mi, no.' }
+    ], plus: [
+      { t: 'ecrire', mot: 'robot', plus: ['a', 'u'], aide: 'Dis le mot lentement : ro, bot. Il finit par un t muet, qu’on entend dans robotique.' },
+      { t: 'ecrire', mot: 'sapin', plus: ['e', 'm'], aide: 'Dis le mot lentement : sa, pin. Ici, le son « in » s’écrit i, n.' },
+      { t: 'ecrire', mot: 'tapis', plus: ['e', 'o'], aide: 'Dis le mot lentement : ta, pis. Il finit par un s muet, qu’on entend dans tapisser.' }
     ] },
     { id: 'o', titre: 'o, au ou eau ?', icone: 'bateau', q: [
       { t: 'trou', mot: 'bateau', avant: 'bat', bon: 'eau', apres: '', choix: ['o', 'au', 'eau'], aide: EAU },
@@ -140,6 +174,9 @@
       { t: 'trou', mot: 'gateau', avant: 'gât', bon: 'eau', apres: '', choix: ['o', 'au', 'eau'], aide: EAU },
       { t: 'trou', mot: 'fauteuil', avant: 'f', bon: 'au', apres: 'teuil', choix: ['o', 'au', 'eau'], aide: 'fauteuil s’écrit avec au. Au milieu d’un mot, on trouve souvent au : jaune, sauter, pauvre.' },
       { t: 'trou', mot: 'domino', avant: 'domin', bon: 'o', apres: '', choix: ['o', 'au', 'eau'], aide: 'domino' + O + 'vélo.' }
+    ], plus: [
+      { t: 'trou', mot: 'chapeau', avant: 'chap', bon: 'eau', apres: '', choix: ['o', 'au', 'eau'], aide: EAU },
+      { t: 'trou', mot: 'moto', avant: 'mot', bon: 'o', apres: '', choix: ['o', 'au', 'eau'], aide: 'moto se termine par un simple o, comme vélo, piano et domino.' }
     ] },
     { id: 'an', titre: 'an, en, in, ain', icone: 'lapin', q: [
       { t: 'trou', mot: 'elephant', avant: 'éléph', bon: 'an', apres: 't', choix: ['an', 'en'], aide: 'éléphant s’écrit avec an, comme son petit, l’éléphanteau. Il n’y a pas de règle : on retient le mot.' },
@@ -150,6 +187,11 @@
       { t: 'trou', mot: 'sapin', avant: 'sap', bon: 'in', apres: '', choix: ['in', 'ain', 'ein'], aide: 'sapin s’écrit in, comme lapin, matin et jardin.' },
       { t: 'trou', mot: 'pain', avant: 'p', bon: 'ain', apres: '', choix: ['in', 'ain', 'ein'], aide: 'Le pain qu’on mange s’écrit ain, comme main et bain.',
         non: { 'in': 'Un pin, c’est un arbre ! Le pain qu’on mange s’écrit ain, comme main et bain.' } }
+    ], plus: [
+      { t: 'trou', mot: 'serpent', avant: 'serp', bon: 'en', apres: 't', choix: ['an', 'en'], aide: 'serpent s’écrit avec en, comme vent et dent. Il faut retenir le mot.' },
+      { t: 'trou', mot: 'tente', avant: 't', bon: 'en', apres: 'te', choix: ['an', 'en'], aide: 'La tente où l’on dort s’écrit avec en.',
+        non: { 'an': 'Une tante, avec an, c’est la sœur de papa ou de maman ! La tente où l’on dort s’écrit avec en.' } },
+      { t: 'trou', mot: 'chant', avant: 'ch', bon: 'an', apres: 't', choix: ['an', 'en'], aide: 'chant s’écrit avec an, comme chanter et chanson : les mots d’une même famille s’écrivent pareil.' }
     ] },
     { id: 'e', titre: 'é, er ou ez ?', icone: 'cle', q: [
       { t: 'trou', mot: 'de', avant: 'd', bon: 'é', apres: '', choix: ['é', 'er', 'ez'], aide: 'dé s’écrit avec é, comme clé, bébé et café.' },
@@ -160,6 +202,9 @@
       { t: 'trou', mot: 'escalier', avant: 'escali', bon: 'er', apres: '', choix: ['é', 'er', 'ez'], aide: 'escalier finit par er. ' + ER },
       { t: 'phrase', img: 'chant', avant: 'Vous chant', bon: 'ez', apres: ' très bien.', choix: ['é', 'er', 'ez'], colle: true,
         aide: 'Avec vous, le verbe finit presque toujours par ez : vous chantez, vous jouez, vous lisez.' }
+    ], plus: [
+      { t: 'phrase', img: 'ballon', avant: 'Vous jou', bon: 'ez', apres: ' au ballon.', choix: ['é', 'er', 'ez'], colle: true,
+        aide: 'Avec vous, le verbe finit presque toujours par ez : vous jouez, vous chantez, vous lisez.' }
     ] },
     { id: 'f', titre: 'f ou ph ?', icone: 'phare', q: [
       { t: 'trou', mot: 'elephant', avant: 'élé', bon: 'ph', apres: 'ant', choix: ['f', 'ph', 'ff'], aide: 'éléphant s’écrit avec ph, comme photo, pharmacie et téléphone. Il faut retenir ces mots.' },
@@ -167,6 +212,8 @@
       { t: 'trou', mot: 'phare', avant: '', bon: 'ph', apres: 'are', choix: ['f', 'ph', 'ff'], aide: 'Le phare qui éclaire la mer s’écrit avec ph, comme photo. Et ff ne commence jamais un mot.' },
       { t: 'trou', mot: 'fleur', avant: '', bon: 'f', apres: 'leur', choix: ['f', 'ph', 'ff'], aide: 'fleur commence par f, la façon la plus courante d’écrire ce son. Et ff ne commence jamais un mot.' },
       { t: 'trou', mot: 'dauphin', avant: 'dau', bon: 'ph', apres: 'in', choix: ['f', 'ph', 'ff'], aide: 'dauphin s’écrit avec ph, comme éléphant et alphabet.' }
+    ], plus: [
+      { t: 'trou', mot: 'fauteuil', avant: '', bon: 'f', apres: 'auteuil', choix: ['f', 'ph', 'ff'], aide: 'fauteuil commence par f, la façon la plus courante d’écrire ce son. Et ff ne commence jamais un mot.' }
     ] },
     { id: 's', titre: 's, ss, c ou ç ?', icone: 'poisson', q: [
       { t: 'trou', mot: 'soleil', avant: '', bon: 's', apres: 'oleil', choix: ['s', 'ss', 'c', 'ç'], aide: 'Au début d’un mot, le son « s » s’écrit souvent s : soleil, sac, sapin.',
@@ -178,6 +225,10 @@
         non: { 'c': 'Sans cédille, c devant o se prononce « k » : on lirait « glakon ». Il faut ç : glaçon, garçon, reçu.' } },
       { t: 'trou', mot: 'tasse', avant: 'ta', bon: 'ss', apres: 'e', choix: ['s', 'ss', 'c', 'ç'], aide: SS },
       { t: 'trou', mot: 'chaussure', avant: 'chau', bon: 'ss', apres: 'ure', choix: ['s', 'ss', 'c', 'ç'], aide: SS }
+    ], plus: [
+      { t: 'trou', mot: 'serpent', avant: '', bon: 's', apres: 'erpent', choix: ['s', 'ss', 'c', 'ç'], aide: 'serpent commence par s : une lettre qui a justement la forme d’un serpent !' },
+      { t: 'trou', mot: 'sapin', avant: '', bon: 's', apres: 'apin', choix: ['s', 'ss', 'c', 'ç'], aide: 'Au début d’un mot, le son « s » s’écrit souvent s : sapin, sac, soleil.',
+        non: { 'c': 'Devant a, la lettre c se prononce « k » : on lirait « kapin ». Au début, on écrit s : sapin.' } }
     ] },
     { id: 'g', titre: 'g, gu ou ge ?', icone: 'guitare', q: [
       { t: 'trou', mot: 'escargot', avant: 'escar', bon: 'g', apres: 'ot', choix: ['g', 'gu', 'ge'], aide: 'Devant a, o et u, la lettre g fait « g » toute seule : escargot, gâteau, légume.' },
@@ -190,14 +241,21 @@
         non: { 'g': 'Devant e, la lettre g se prononce « j » : on lirait « baje ». Il faut gu : bague.' } },
       { t: 'phrase', img: 'gateau', avant: 'Nous man', bon: 'ge', apres: 'ons du gâteau.', choix: ['g', 'gu', 'ge'], colle: true,
         aide: 'nous mangeons : on garde le e après le g pour entendre « j » devant o.' }
+    ], plus: [
+      { t: 'trou', mot: 'gateau', avant: '', bon: 'g', apres: 'âteau', choix: ['g', 'gu', 'ge'], aide: 'Devant a, o et u, la lettre g fait « g » toute seule : gâteau, escargot, légume.' },
+      { t: 'phrase', img: 'dauphin', avant: 'Les dauphins na', bon: 'g', apres: 'ent vite.', choix: ['g', 'gu', 'ge'], colle: true,
+        aide: 'Devant e et i, la lettre g se prononce « j » toute seule : ils nagent, girafe, rouge.' }
     ] },
     { id: 'm', titre: 'm devant m, b, p', icone: 'champignon', q: [
       { t: 'trou', mot: 'champignon', avant: 'cha', bon: 'm', apres: 'pignon', choix: ['m', 'n'], aide: MBP },
       { t: 'trou', mot: 'pantalon', avant: 'pa', bon: 'n', apres: 'talon', choix: ['m', 'n'], aide: 'Devant t, on garde n : pantalon. Le m, c’est seulement devant m, b et p.' },
-      { t: 'trou', mot: 'tambour', avant: 'ta', bon: 'm', apres: 'bour', choix: ['m', 'n'], aide: MBP },
+      { t: 'trou', garde: true, mot: 'tambour', avant: 'ta', bon: 'm', apres: 'bour', choix: ['m', 'n'], aide: MBP },
       { t: 'trou', mot: 'lampe', avant: 'la', bon: 'm', apres: 'pe', choix: ['m', 'n'], aide: MBP },
       { t: 'trou', mot: 'dent', avant: 'de', bon: 'n', apres: 't', choix: ['m', 'n'], aide: 'Devant t, on garde n : dent. Le m, c’est seulement devant m, b et p.' },
-      { t: 'trou', mot: 'bonbon', avant: 'bo', bon: 'n', apres: 'bon', choix: ['m', 'n'], aide: 'Attention, exception ! bonbon garde son n devant b, parce que c’est le mot « bon » répété deux fois.' }
+      { t: 'trou', mot: 'bonbon', avant: 'bo', bon: 'n', apres: 'bon', choix: ['m', 'n'], aide: 'Attention, exception ! bonbon garde son n devant b, parce que c’est le mot « bon » répété deux fois.', fin: true }
+    ], plus: [
+      { t: 'trou', mot: 'serpent', avant: 'serpe', bon: 'n', apres: 't', choix: ['m', 'n'], aide: 'Devant t, on garde n : serpent. Le m, c’est seulement devant m, b et p.' },
+      { t: 'trou', mot: 'tente', avant: 'te', bon: 'n', apres: 'te', choix: ['m', 'n'], aide: 'Devant t, on garde n : tente. Le m, c’est seulement devant m, b et p.' }
     ] },
     { id: 'muettes', titre: 'Les lettres muettes', icone: 'renard', q: [
       { t: 'trou', mot: 'chat', avant: 'cha', bon: 't', apres: '', choix: ['t', 'd', 'p'], famille: 'chaton', aide: 'Dans chaton, on entend le t. Alors chat se termine par un t muet.' },
@@ -206,16 +264,24 @@
       { t: 'trou', img: 'tente', mot: 'camp', avant: 'cam', bon: 'p', apres: '', choix: ['p', 't', 'd'], famille: 'camper', contexte: 'On dort sous la tente, au…', aide: 'Dans camper, on entend le p. Alors camp se termine par un p muet.' },
       { t: 'trou', img: 'serpent', mot: 'long', avant: 'lon', bon: 'g', apres: '', choix: ['g', 't', 'd'], famille: 'longue', contexte: 'Le serpent est…', aide: 'Dans longue, on entend le g. Alors long se termine par un g muet.' },
       { t: 'trou', mot: 'elephant', avant: 'éléphan', bon: 't', apres: '', choix: ['t', 'd', 's'], famille: 'éléphanteau', aide: 'Dans éléphanteau, on entend le t. Alors éléphant se termine par un t muet.' }
+    ], plus: [
+      { t: 'trou', mot: 'dent', avant: 'den', bon: 't', apres: '', choix: ['t', 'd', 's'], famille: 'dentiste', aide: 'Dans dentiste, on entend le t. Alors dent se termine par un t muet.' },
+      { t: 'trou', mot: 'chant', avant: 'chan', bon: 't', apres: '', choix: ['t', 'd', 's'], famille: 'chanter', aide: 'Dans chanter, on entend le t. Alors chant se termine par un t muet.' }
     ] },
     { id: 'jumeaux', titre: 'Les mots jumeaux', icone: 'chapeau', q: [
       { t: 'phrase', img: 'chat', avant: 'Léa ', bon: 'a', apres: ' un chat.', choix: ['a', 'à'], consigne: T_A, aide: '« Léa avait un chat » : ça marche ! Donc on écrit a, sans accent.' },
-      { t: 'phrase', img: 'bus', avant: 'Le bus va ', bon: 'à', apres: ' Paris.', choix: ['a', 'à'], consigne: T_A, aide: '« Le bus va avait Paris » : ça ne veut rien dire. Donc on écrit à, avec un accent.' },
+      { t: 'phrase', img: 'bus', garde: true, avant: 'Le bus va ', bon: 'à', apres: ' Paris.', choix: ['a', 'à'], consigne: T_A, aide: '« Le bus va avait Paris » : ça ne veut rien dire. Donc on écrit à, avec un accent.' },
       { t: 'phrase', img: 'gateau', avant: 'Le gâteau ', bon: 'est', apres: ' bon.', choix: ['et', 'est'], consigne: T_ET, aide: '« Le gâteau était bon » : ça marche ! Donc on écrit est.' },
       { t: 'phrase', img: 'lapin', avant: 'J’ai un lapin ', bon: 'et', apres: ' un chat.', choix: ['et', 'est'], consigne: T_ET, aide: '« J’ai un lapin était un chat » : ça ne veut rien dire. Donc on écrit et.' },
-      { t: 'phrase', img: 'pain', avant: '', bon: 'On', apres: ' mange du pain.', choix: ['On', 'Ont'], consigne: T_ON, aide: '« Il mange du pain » : ça marche ! Donc on écrit on.' },
+      { t: 'phrase', img: 'pain', garde: true, avant: '', bon: 'On', apres: ' mange du pain.', choix: ['On', 'Ont'], consigne: T_ON, aide: '« Il mange du pain » : ça marche ! Donc on écrit on.' },
       { t: 'phrase', img: 'velo', avant: 'Les enfants ', bon: 'ont', apres: ' un vélo.', choix: ['on', 'ont'], consigne: T_ON, aide: '« Les enfants avaient un vélo » : ça marche ! Donc on écrit ont.' },
-      { t: 'phrase', img: 'chapeau', avant: 'Papa met ', bon: 'son', apres: ' chapeau.', choix: ['son', 'sont'], consigne: T_SON, aide: '« Papa met mon chapeau » : ça marche ! Donc on écrit son.' },
-      { t: 'phrase', img: 'fleur', avant: 'Les fleurs ', bon: 'sont', apres: ' jolies.', choix: ['son', 'sont'], consigne: T_SON, aide: '« Les fleurs étaient jolies » : ça marche ! Donc on écrit sont.' }
+      { t: 'phrase', img: 'chapeau', garde: true, avant: 'Papa met ', bon: 'son', apres: ' chapeau.', choix: ['son', 'sont'], consigne: T_SON, aide: '« Papa met mon chapeau » : ça marche ! Donc on écrit son.' },
+      { t: 'phrase', img: 'fleur', garde: true, avant: 'Les fleurs ', bon: 'sont', apres: ' jolies.', choix: ['son', 'sont'], consigne: T_SON, aide: '« Les fleurs étaient jolies » : ça marche ! Donc on écrit sont.' }
+    ], plus: [
+      { t: 'phrase', img: 'pigeon', avant: 'Le pigeon ', bon: 'a', apres: ' faim.', choix: ['a', 'à'], consigne: T_A, aide: '« Le pigeon avait faim » : ça marche ! Donc on écrit a, sans accent.' },
+      { t: 'phrase', img: 'renard', avant: 'Le renard mange ', bon: 'et', apres: ' dort.', choix: ['et', 'est'], consigne: T_ET, aide: '« Le renard mange était dort » : ça ne veut rien dire. Donc on écrit et.' },
+      { t: 'phrase', img: 'lapin', avant: 'Le lapin ', bon: 'est', apres: ' gourmand.', choix: ['et', 'est'], consigne: T_ET, aide: '« Le lapin était gourmand » : ça marche ! Donc on écrit est.' },
+      { t: 'phrase', img: 'ballon', avant: 'Max et Léa ', bon: 'ont', apres: ' un ballon.', choix: ['on', 'ont'], consigne: T_ON, aide: '« Max et Léa avaient un ballon » : ça marche ! Donc on écrit ont.' }
     ] },
     { id: 'invariables', titre: 'Les mots invariables', icone: 'robot', q: [
       { t: 'phrase', img: 'ballon', avant: 'Je joue ', bon: 'toujours', apres: ' au ballon.', choix: ['toujours', 'toujour', 'toujoure'], consigne: INV, aide: 'toujours prend toujours un s !' },
@@ -225,6 +291,11 @@
       { t: 'phrase', img: 'velo', avant: 'Je fais ', bon: 'souvent', apres: ' du vélo.', choix: ['souvent', 'souvant', 'souven'], consigne: INV, aide: 'souvent, c’est sou + vent, comme le vent qui souffle.' },
       { t: 'phrase', img: 'bus', avant: '', bon: 'Maintenant', apres: ', le bus arrive.', choix: ['Maintenant', 'Mintenant', 'Maintenan'], consigne: INV, aide: 'maintenant, c’est main + tenant.' },
       { t: 'phrase', img: 'robot', avant: 'Moi ', bon: 'aussi', apres: ', j’ai un robot.', choix: ['aussi', 'ausi', 'ossi'], consigne: INV, aide: 'aussi : au, puis deux s, puis i.' }
+    ], plus: [
+      { t: 'phrase', img: 'bus', avant: 'Le bus part ', bon: 'demain', apres: '.', choix: ['demain', 'demin', 'deumain'], consigne: INV, aide: 'demain, c’est de + main, comme la main.' },
+      { t: 'phrase', img: 'chat', avant: 'Le chat rentre ', bon: 'chez', apres: ' nous.', choix: ['chez', 'ché', 'chéz'], consigne: INV, aide: 'chez finit par ez, comme nez et assez. Et pas d’accent !' },
+      { t: 'phrase', img: 'lit', avant: 'Le chat dort ', bon: 'sous', apres: ' le lit.', choix: ['sous', 'sou', 'sout'], consigne: INV, aide: 'sous finit par un s muet, comme dans dessous.',
+        non: { 'sou': 'Un sou, sans s, c’est une petite pièce de monnaie ! Le contraire de « sur » s’écrit sous.' } }
     ] },
     { id: 'tresor', titre: 'Le trésor des mots', icone: 'cle', q: [
       { t: 'ecrire', mot: 'bateau', plus: ['o', 's'], aide: 'Dis le mot lentement : ba, teau. À la fin, le son « o » s’écrit eau.' },
@@ -233,12 +304,24 @@
       { t: 'ecrire', mot: 'guitare', plus: ['h', 'o'], aide: 'Dis le mot lentement : gui, ta, re. Il faut gu devant i, et un e muet à la fin.' },
       { t: 'ecrire', mot: 'poisson', plus: ['c', 'a'], aide: 'Dis le mot lentement : poi, sson. Deux s entre deux voyelles.' },
       { t: 'ecrire', mot: 'pantalon', plus: ['e', 'm'], aide: 'Dis le mot lentement : pan, ta, lon. D’abord an, puis on.' }
+    ], plus: [
+      { t: 'ecrire', mot: 'gateau', plus: ['o', 's'], aide: 'Dis le mot lentement : gâ, teau. Il y a un chapeau sur le â, et le son « o » s’écrit eau à la fin.' },
+      { t: 'ecrire', mot: 'tambour', plus: ['n', 'e'], aide: 'Dis le mot lentement : tam, bour. Devant b, on écrit m.' }
     ] }
   ];
 
   // l'écriture attendue d'une question (minuscules pour les 7 ans ; le jeu met des capitales pour les 4 ans)
   function ecriture(q) { return q.avant !== undefined ? q.avant + q.bon + q.apres : LEX[q.mot].mot; }
 
-  var api = { LEX: LEX, M: M, VRAIS: VRAIS, ecriture: ecriture };
+  // les questions d'une partie : autant que dans la liste `q`, tirées dans `q` et `plus`, dans un ordre qui change.
+  // `garde` : toujours tirée ; `fin` : toujours tirée, et posée en dernier (une exception vient après sa règle).
+  function melange(t) { t = t.slice(); for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
+  function tirage(m) {
+    var tout = m.q.concat(m.plus || []), fin = tout.filter(function (q) { return q.fin; }), garde = tout.filter(function (q) { return q.garde; });
+    var reste = melange(tout.filter(function (q) { return !q.fin && !q.garde; })).slice(0, m.q.length - fin.length - garde.length);
+    return melange(garde.concat(reste)).concat(fin);
+  }
+
+  var api = { tirage: tirage, LEX: LEX, M: M, VRAIS: VRAIS, ecriture: ecriture };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.Mots = api;
 })(typeof window !== 'undefined' ? window : this);
