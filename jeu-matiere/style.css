@@ -155,6 +155,7 @@ body[data-age="7"] #choix:not(.phrases):has(.vrai) .choix:disabled:not(.pris):no
   font: 800 17px/1.1 "Baloo 2", sans-serif; text-decoration: none; display: inline-grid; place-items: center; }
 .choixFin button:active, .choixFin a:active, .gros:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
 .gros { background: var(--menthe); font-size: 20px; min-height: 56px; } #paquet { background: var(--soleil); }
+#carnet .gros, #carnet h2 { flex: none; }
 #carnet .carton { width: min(720px, 100%); text-align: left; background: #fff; border-left-width: 22px; border-left-color: var(--corail); display: flex; flex-direction: column; overflow: hidden; }
 #carnet h2 { font-size: clamp(19px, 3.2vh, 28px); margin-bottom: 10px; }
 #pages { list-style: none; margin: 0 -6px 12px 0; padding: 2px 6px 2px 0; display: grid; gap: 8px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; } /* seules les pages défilent : le titre et « Fermer » restent en vue */
@@ -190,6 +191,7 @@ body.bulleHaut #suite { width: 132px; height: 88px; margin-top: 6px; } body.bull
 /* ───────── tablette en hauteur, téléphone ───────── */
 body.portrait #jeu { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: start; }
 body.portrait #panneau { padding-top: 4px; }
+#choix.serre .choix { flex-direction: row; gap: 14px; min-height: 48px !important; padding-top: 4px; padding-bottom: 4px; } #choix.serre .choix svg, #choix.serre .choix canvas, #choix.serre .choix img { width: 58px !important; height: 58px !important; flex: none; }
 body.portrait #choix.phrases:has(.vrai) .choix:not(.vrai) { display: none; } /* une fois conclu, on ne garde que la bonne phrase : la place va à l'explication */
 /* tablette tenue en hauteur : sous la paillasse il y a de la place, alors tout est grand */
 @media (min-width: 600px) {

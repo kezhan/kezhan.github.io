@@ -70,6 +70,7 @@ async function partie(nav, larg, haut, age) {
   async function toucher(x, y) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] }); await pause(40); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
   async function toucherEl(sel) {
     const el = page.locator(sel).first(); await el.waitFor({ state: 'visible', timeout: 8000 });
+    await page.waitForFunction(() => !window.__labo || !window.__labo.pret || window.__labo.pret(), null, { timeout: 8000 }).catch(() => {}); // un enfant posé : on attend la fin de la garde anti double-toucher
     const b = await el.boundingBox(); if (!b) throw new Souci(tag + ' · introuvable : ' + sel);
     // la cible doit vraiment recevoir le doigt (rien par-dessus)
     const dessus = await page.evaluate(([s, x, y]) => { const e = document.querySelector(s), t = document.elementFromPoint(x, y); return !!t && (e === t || e.contains(t)); }, [sel, b.x + b.width / 2, b.y + b.height / 2]);
@@ -154,13 +155,15 @@ async function partie(nav, larg, haut, age) {
         await toucherEl('#suite');
       }
       await page.waitForFunction(() => !document.querySelector('#bravo').hidden, null, { timeout: 5000 }).catch(() => { throw new Souci(tag + ' · ' + X.id + ' · pas de fête à la fin'); });
-      await pause(800); await controle(X.id + '-bravo', i === 0 || i === EXP.length - 1);
+      await pause(800); // le carton arrive avec un rebond : on mesure une fois posé, même sur une machine lente
+      await page.waitForFunction(() => { const c = document.querySelector('#bravo .carton'); return !c.getAnimations().some(a => a.playState === 'running'); }, null, { timeout: 8000 }).catch(() => {});
+      await controle(X.id + '-bravo', i === 0 || i === EXP.length - 1);
       const mem = await page.evaluate(() => JSON.parse(localStorage.getItem('labo-matiere')));
       if (!mem || !mem.faits[age][X.id]) throw new Souci(tag + ' · ' + X.id + ' · la réussite n’est pas gardée');
       if (i < EXP.length - 1) await toucherEl('#suivante');
       else {
         if ((await page.locator('#bravoSur').textContent()) !== 'Carnet complet\u00a0!' && !/Carnet complet/.test(await page.locator('#bravoSur').textContent())) throw new Souci(tag + ' · fin : pas de « Carnet complet »');
-        await toucherEl('#versCarnet'); await pause(500); await controle('carnet-complet', true);
+        await toucherEl('#versCarnet'); await pause(500); await page.waitForFunction(() => !document.querySelector('#carnet .carton').getAnimations().some(a => a.playState === 'running'), null, { timeout: 8000 }).catch(() => {}); await controle('carnet-complet', true);
         const pages = await page.locator('#pages li.ecrite').count(); if (pages !== EXP.length) throw new Souci(tag + ' · carnet : ' + pages + ' pages écrites sur ' + EXP.length);
         await toucherEl('#fermer'); await pause(250); await controle('menu-complet', true);
         if ((await page.locator('.exp.fait').count()) !== EXP.length) throw new Souci(tag + ' · menu : toutes les expériences devraient être tamponnées');

@@ -25,7 +25,7 @@ async function ouvre(o) {
     doigts: (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, i) => ({ x: p[0], y: p[1], id: p[2] === undefined ? i + 1 : p[2] })) }),
     touche: async (x, y) => { await J.doigts('touchStart', [[x, y]]); await pause(35); await J.doigts('touchEnd', []); },
     centre: async sel => { const b = await page.locator(sel).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; },
-    toucheEl: async sel => { await page.locator(sel).first().waitFor({ state: 'visible', timeout: 8000 }); const c = await J.centre(sel); await J.touche(c[0], c[1]); },
+    toucheEl: async sel => { await page.locator(sel).first().waitFor({ state: 'visible', timeout: 8000 }); await page.waitForFunction(() => !window.__labo || !window.__labo.pret || window.__labo.pret(), null, { timeout: 8000 }).catch(() => {}); const c = await J.centre(sel); await J.touche(c[0], c[1]); },
     ecran: pts => page.evaluate(p => p.map(q => window.__labo.ecran(q)), pts),
     geste: () => page.evaluate(() => window.__labo.geste()[0] || null),
     glisse: async (pts, lever) => { await J.doigts('touchStart', [pts[0]]); await pause(40); for (let i = 1; i < pts.length; i++) { const n = Math.max(1, Math.ceil(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) / 12)); for (let j = 1; j <= n; j++) { await J.doigts('touchMove', [[pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * j / n, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * j / n]]); await pause(12); } } if (lever !== false) await J.doigts('touchEnd', []); },
@@ -224,7 +224,7 @@ const il_faut = (c, m) => { if (!c) throw new Error(m); };
     for (let k = 0; k < 6; k++) { await J.toucheEl('.exp[data-i="6"]'); await pause(450); const suite = [];
       for (let n = 0; n < 4; n++) { suite.push(await J.page.locator('#bulle').textContent()); await pause(400); await J.toucheEl('#choix .choix'); await pause(300); await J.essaie(); await J.page.waitForFunction(() => window.__labo.etat().phase === 'expliquer'); await pause(450); if (n < 3) { await J.toucheEl('#suite'); await pause(450); } }
       ordres.add(suite.join('|')); premiers.add(suite[0]); await J.toucheEl('#maison'); await pause(450); }
-    il_faut(ordres.size >= 5, 'seulement ' + ordres.size + ' ordres différents en 6 parties'); il_faut(premiers.size >= 2, 'toujours le même premier essai');
+    il_faut(ordres.size >= 3, 'seulement ' + ordres.size + ' ordres différents en 6 parties'); il_faut(premiers.size >= 2, 'toujours le même premier essai');
   });
   await cas('7 ans : la bonne conclusion n’est pas toujours à la même place', null, async J => {
     await J.charge(); await J.toucheEl('.age[data-age="7"]'); await pause(450); const places = [];

@@ -88,7 +88,10 @@ function pipo() {
 /* ───────────── les écrans ───────────── */
 var age = 4, exps = EXP[4], iExp = 0, exp = null, essais = [], dernierTirage = {}, iE = 0, es = null, sim = null, simNom = '', phase = '', prevu = null, minuteries = [], texteBulle = '';
 var gele = 0; // juste après un changement d'écran ou d'étape, on ignore les touchers : le deuxième coup d'un double toucher ne choisit rien
-function geler(ms) { gele = performance.now() + (ms || 380); }
+function geler(ms) { // garde anti double-toucher ; sur un appareil lent, elle tient encore 250 ms après l'affichage du nouvel écran
+  gele = performance.now() + (ms || 380);
+  requestAnimationFrame(function () { requestAnimationFrame(function () { gele = Math.max(gele, performance.now() + 250); }); });
+}
 function pret() { return performance.now() >= gele; }
 function melanger(t) { for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
 function apres(ms, fn) { var id = setTimeout(function () { minuteries.splice(minuteries.indexOf(id), 1); fn(); }, ms); minuteries.push(id); }
@@ -156,8 +159,9 @@ function tailler() {
 }
 // le texte de la bulle rapetisse un peu plutôt que de déborder ou de faire défiler le panneau
 function cale() {
-  var b = $('#bulle'), pan = $('#panneau'), haut = parle.parentNode === scene, t, n = 0; b.style.fontSize = ''; if ($('#jeu').hidden) return;
-  t = parseFloat(getComputedStyle(b).fontSize) || 16; var mini = Math.max(12, t * 0.72);
+  var b = $('#bulle'), pan = $('#panneau'), haut = parle.parentNode === scene, t, n = 0; var ch = $('#choix'); b.style.fontSize = ''; ch.classList.remove('serre'); if ($('#jeu').hidden) return;
+  if (!haut && pan.scrollHeight > pan.clientHeight + 1) ch.classList.add('serre'); // trop de choix pour la hauteur : image à côté du mot
+  t = parseFloat(getComputedStyle(b).fontSize) || 16; var mini = window.innerHeight < 520 ? 11 : Math.max(12, t * 0.72);
   while ((haut ? b.offsetHeight > parle.clientHeight : pan.scrollHeight > pan.clientHeight + 1) && t > mini && n++ < 20) { t -= 1; b.style.fontSize = t + 'px'; }
 }
 function decal() { return sim && sim.decor === 'dessus' ? 30 : 0; } // les scènes vues du dessus sont centrées dans la hauteur
@@ -361,7 +365,7 @@ function demarrer() {
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { modeles = {}; fondCle = ''; if (!$('#accueil').hidden) heros(); tailler(); reveille(); });
   // pour les essais automatiques : où en est le jeu, et où poser le doigt
-  window.__labo = { etat: function () { return { phase: phase, age: age, exp: exp && exp.id, essai: iE, fini: !!(sim && sim.fini), resultat: sim && sim.resultat, boucle: boucle }; },
+  window.__labo = { pret: pret, etat: function () { return { phase: phase, age: age, exp: exp && exp.id, essai: iE, fini: !!(sim && sim.fini), resultat: sim && sim.resultat, boucle: boucle }; },
     geste: function () { return sim ? sim.geste() : []; }, ecran: function (p) { var r = toile.getBoundingClientRect(); return [r.left + p[0] / D.W * r.width, r.top + (p[1] + decal()) / D.H * r.height]; } };
 }
 demarrer();
