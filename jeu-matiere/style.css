@@ -162,7 +162,7 @@ body[data-age="7"] #choix:not(.phrases):has(.vrai) .choix:disabled:not(.pris):no
 #pages li.vide { border-style: dashed; border-color: #a9a4b8; color: #8c8799; background: #f6f6f2; }
 #pages canvas { flex: none; } #pages b { display: block; font: 800 17px/1.1 "Baloo 2", sans-serif; } #pages p { font: 500 16px/1.25 "Baloo 2", sans-serif; user-select: text; -webkit-user-select: text; }
 #carnet .gros { display: grid; margin: 0 auto; flex: none; } #carnet h2 { flex: none; }
-#fete { position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; contain: strict; }
+#fete { position: absolute; inset: 0; pointer-events: none; overflow: hidden; contain: strict; } /* dans #bravo, derrière le carton : les bulles ne passent pas sur le texte */
 #fete i { position: absolute; top: 100%; aspect-ratio: 1; border: 3px solid var(--encre); border-radius: 50%; will-change: transform, opacity; animation: bulleMonte var(--d) linear var(--t) both; }
 #fete i::after { content: ""; position: absolute; left: 20%; top: 18%; width: 26%; height: 26%; border-radius: 50%; background: rgba(255, 255, 255, .75); }
 @keyframes bulleMonte { from { transform: translate3d(0, 0, 0); opacity: 1; } 70% { opacity: 1; } to { transform: translate3d(var(--dx), -112vh, 0); opacity: 0; } }
@@ -190,6 +190,7 @@ body.bulleHaut #suite { width: 132px; height: 88px; margin-top: 6px; } body.bull
 /* ───────── tablette en hauteur, téléphone ───────── */
 body.portrait #jeu { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: start; }
 body.portrait #panneau { padding-top: 4px; }
+body.portrait #choix.phrases:has(.vrai) .choix:not(.vrai) { display: none; } /* une fois conclu, on ne garde que la bonne phrase : la place va à l'explication */
 /* tablette tenue en hauteur : sous la paillasse il y a de la place, alors tout est grand */
 @media (min-width: 600px) {
   body.portrait #jeu { gap: 16px; }
@@ -210,6 +211,22 @@ body.portrait #panneau { padding-top: 4px; }
   #accueil { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; padding: 64px 6vw 20px; gap: 14px; }
   #heros { height: min(34vh, 54vw); }
   .exp { min-height: 132px; }
+}
+/* tablettes : rien de minuscule */
+@media (min-width: 700px) and (min-height: 700px) {
+  .age { min-height: 156px; max-width: 280px; padding: 14px 16px 16px; border-radius: 30px; } .age b { font-size: 86px; } .age i { font-size: 27px; } .age span { font-size: 19px; margin-top: 6px; }
+  .histoire { font-size: clamp(20px, 2.7vh, 25px); }
+  .carton { width: min(680px, 100%); padding: 28px 32px 26px; } #pipoB { width: 104px; }
+  #bravo h2 { font-size: 44px; } #bravo .sur { font-size: 19px; } #bravoNote { font-size: 23px; padding: 16px 20px 16px 30px; margin: 16px 0 10px; background: repeating-linear-gradient(#fff 0 31px, #cfe8fb 31px 33px); line-height: 33px; } #bravoCompte { font-size: 18px; }
+  .choixFin { gap: 14px; margin-top: 20px; } .choixFin button, .choixFin a { min-height: 60px; font-size: 20px; padding: 10px 22px; } .choixFin .gros, #carnet .gros { min-height: 68px; font-size: 24px; padding: 10px 28px; }
+  #carnet .carton { width: min(800px, 100%); } #carnet h2 { font-size: 30px; } #pages b { font-size: 20px; } #pages p { font-size: 18px; } #pages li { padding: 10px 14px; }
+  #liste { gap: 16px; } .exp { min-height: 180px; } .exp span { font-size: 21px; } .exp i { width: 36px; height: 36px; font-size: 19px; }
+  body[data-age="7"] #liste { grid-template-columns: repeat(5, minmax(0, 1fr)); } body[data-age="7"] .exp span { font-size: 18px; }
+}
+@media (min-width: 600px) and (min-height: 700px) and (orientation: portrait) {
+  #liste, body[data-age="7"] #liste { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } .exp { min-height: 184px; } .exp span, body[data-age="7"] .exp span { font-size: 22px; }
+  #menu h2 { font-size: 40px; }
+  #accueil { align-content: center; gap: 28px; } #heros { height: min(40vh, 58vw); }
 }
 @media (max-width: 520px) {
   #retour { padding: 0 11px; font-size: 15px; } #barre { gap: 5px; left: calc(6px + var(--gauche)); right: calc(6px + var(--droite)); } #barre button, #retour { min-width: 44px; height: 44px; }

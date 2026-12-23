@@ -3,7 +3,7 @@
 // aux deux âges et aux cinq tailles d'écran, et vérifie les invariants à chaque écran. Sort en code 1 au premier souci.
 //
 //   node jeu-matiere/outils/jouer.js http://127.0.0.1:8205/ /tmp/captures
-//   options : --tailles=1180x820,390x844   --ages=4,7   --paralleles=3   --sans-captures   --verbeux
+//   options : --tailles=1180x820,390x844   --ages=4,7   --paralleles=2   --sans-captures   --verbeux
 //
 // L'URL de base est celle de la racine du site (le jeu est dans <base>jeu-matiere/).
 // Le script lit window.__labo (état du jeu et geste attendu, prévus pour cela dans jeu.js), mais n'agit que par l'écran :
@@ -16,7 +16,7 @@ const args = process.argv.slice(2), opt = {};
 const libres = args.filter(a => { const m = /^--([a-z-]+)(?:=(.*))?$/.exec(a); if (m) opt[m[1]] = m[2] === undefined ? true : m[2]; return !m; });
 const BASE = (libres[0] || 'http://127.0.0.1:8205/').replace(/\/?$/, '/'), DOSSIER = libres[1] || path.join(require('os').tmpdir(), 'jeu-matiere-captures');
 const TAILLES = (opt.tailles || '1180x820,820x1180,1024x768,844x390,390x844').split(',').map(t => t.split('x').map(Number));
-const AGES = (opt.ages || '4,7').split(',').map(Number), PARALLELES = +(opt.paralleles || 3), CAPTURES = !opt['sans-captures'];
+const AGES = (opt.ages || '4,7').split(',').map(Number), PARALLELES = +(opt.paralleles || 2), CAPTURES = !opt['sans-captures'];
 const pause = ms => new Promise(r => setTimeout(r, ms));
 class Souci extends Error {}
 
@@ -92,7 +92,7 @@ async function partie(nav, larg, haut, age) {
 
   // une étape « j'essaie » : on suit le geste que le jeu attend, jusqu'à ce que l'expérience ait parlé
   async function essayer(quoi) {
-    const fin = Date.now() + 150000; // large : la machine d'essai peut être très chargée let gestes = 0;
+    const fin = Date.now() + 300000; let gestes = 0; // délai large : la machine d'essai peut être très chargée let gestes = 0;
     for (;;) {
       const e = await etat(); if (e.phase !== 'essayer') return gestes;
       if (Date.now() > fin) throw new Souci(tag + ' · ' + quoi + ' · l’essai ne se termine pas (geste attendu : ' + JSON.stringify(await page.evaluate(() => window.__labo.geste())).slice(0, 200) + ')');

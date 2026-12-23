@@ -119,7 +119,7 @@ function allerMenu() {
     var li = document.createElement('li'), b = document.createElement('button'), ok = ouverte(i);
     b.type = 'button'; b.className = 'exp' + (fait(e) ? ' fait' : '') + (ok ? '' : ' verrou') + (i === prochaine ? ' ici' : ''); b.dataset.i = i; b.disabled = !ok;
     b.setAttribute('aria-label', 'Expérience ' + (i + 1) + '\u00a0: ' + e.titre + (fait(e) ? ' (réussie)' : ok ? '' : ' (pas encore ouverte)'));
-    var n = document.createElement('i'); n.textContent = i + 1; b.appendChild(n); b.appendChild(icone(e.icone, window.innerWidth > 900 && window.innerHeight > 620 ? 104 : 76));
+    var n = document.createElement('i'); n.textContent = i + 1; b.appendChild(n); b.appendChild(icone(e.icone, Math.min(window.innerWidth, window.innerHeight) >= 700 ? (age === 7 && window.innerWidth > window.innerHeight ? 104 : 120) : window.innerWidth > 900 && window.innerHeight > 620 ? 104 : 76));
     var s = document.createElement('span'); s.textContent = e.titre; b.appendChild(s);
     if (fait(e)) b.insertAdjacentHTML('beforeend', '<svg class="tampon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M11 21l6 6 12-13"/></svg>');
     else if (!ok) b.insertAdjacentHTML('beforeend', '<svg class="cadenas" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 19v-5a7 7 0 0 1 14 0v5"/><rect x="9" y="19" width="22" height="16" rx="4"/></svg>');
@@ -157,8 +157,8 @@ function tailler() {
 // le texte de la bulle rapetisse un peu plutôt que de déborder ou de faire défiler le panneau
 function cale() {
   var b = $('#bulle'), pan = $('#panneau'), haut = parle.parentNode === scene, t, n = 0; b.style.fontSize = ''; if ($('#jeu').hidden) return;
-  t = parseFloat(getComputedStyle(b).fontSize) || 16;
-  while ((haut ? b.offsetHeight > parle.clientHeight : pan.scrollHeight > pan.clientHeight + 1) && t > 12 && n++ < 16) { t -= 1; b.style.fontSize = t + 'px'; }
+  t = parseFloat(getComputedStyle(b).fontSize) || 16; var mini = Math.max(12, t * 0.72);
+  while ((haut ? b.offsetHeight > parle.clientHeight : pan.scrollHeight > pan.clientHeight + 1) && t > mini && n++ < 20) { t -= 1; b.style.fontSize = t + 'px'; }
 }
 function decal() { return sim && sim.decor === 'dessus' ? 30 : 0; } // les scènes vues du dessus sont centrées dans la hauteur
 function versScene(e) { var r = toile.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * D.W, (e.clientY - r.top) / r.height * D.H - decal()]; }
