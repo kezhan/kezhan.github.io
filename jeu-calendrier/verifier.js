@@ -48,6 +48,36 @@ function existe(t) {   // « mardi 32 mars 2025 » : la date existe-t-elle, avec
   console.log('calendrier : ' + nb + ' jours vérifiés de 1900 à 2100');
 })();
 
+/* ---- 1 bis. le début exact des saisons, recalculé ici (Meeus, « Astronomical Algorithms », ch. 27), à l'heure de Paris ---- */
+(function () {
+  var TERMES = [[485, 324.96, 1934.136], [203, 337.23, 32964.467], [199, 342.08, 20.186], [182, 27.85, 445267.112], [156, 73.14, 45036.886], [136, 171.52, 22518.443], [77, 222.54, 65928.934], [74, 296.72, 3034.906], [70, 243.58, 9037.513], [58, 119.81, 33718.147], [52, 297.17, 150.678], [50, 21.02, 2281.226], [45, 247.54, 29929.562], [44, 325.15, 31555.956], [29, 60.93, 4443.417], [18, 155.12, 67555.328], [17, 288.79, 4562.452], [16, 198.04, 62894.029], [14, 199.76, 31436.921], [12, 95.39, 14577.848], [12, 287.11, 31931.756], [12, 320.81, 34777.259], [9, 227.73, 1222.114], [8, 15.45, 16859.074]];
+  function instant(a, k) {   // k : 0 équinoxe de mars, 1 solstice de juin, 2 équinoxe de septembre, 3 solstice de décembre
+    var Y = (a - 2000) / 1000, J0 = [2451623.80984 + 365242.37404 * Y + 0.05169 * Y * Y - 0.00411 * Y * Y * Y - 0.00057 * Y * Y * Y * Y, 2451716.56767 + 365241.62603 * Y + 0.00325 * Y * Y + 0.00888 * Y * Y * Y - 0.00030 * Y * Y * Y * Y,
+      2451810.21715 + 365242.01767 * Y - 0.11575 * Y * Y + 0.00337 * Y * Y * Y + 0.00078 * Y * Y * Y * Y, 2451900.05952 + 365242.74049 * Y - 0.06223 * Y * Y - 0.00823 * Y * Y * Y + 0.00032 * Y * Y * Y * Y][k];
+    var T = (J0 - 2451545) / 36525, W = (35999.373 * T - 2.47) * Math.PI / 180, dl = 1 + 0.0334 * Math.cos(W) + 0.0007 * Math.cos(2 * W), S = 0;
+    TERMES.forEach(function (t) { S += t[0] * Math.cos((t[1] + t[2] * T) * Math.PI / 180); });
+    return new Date((J0 + 0.00001 * S / dl - 2440587.5) * 86400000 - (69 + (a - 2020) * 0.3) * 1000);   // temps terrestre → temps universel, à quelques secondes près
+  }
+  var paris = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }), nb = 0, limites = 0;
+  ok(D.EXACT_DE === 2020 && D.EXACT_A >= 2030, 'étendue de la table des saisons');
+  for (var a = D.EXACT_DE; a <= D.EXACT_A; a++) for (var k = 0; k < 4; k++) {
+    var p = {}; paris.formatToParts(instant(a, k)).forEach(function (x) { p[x.type] = +x.value; });
+    var d = D.debutSaison(a, k); nb++;
+    ok(d.m === p.month && d.j === p.day, 'début ' + ['du printemps', 'de l’été', 'de l’automne', 'de l’hiver'][k] + ' ' + a + ' : le jeu dit le ' + d.j + '/' + d.m + ', le calcul donne le ' + p.day + '/' + p.month + ' à ' + p.hour + ' h ' + p.minute);
+    if (p.hour * 60 + p.minute < 5 || p.hour * 60 + p.minute > 1435) limites++;   // à moins de 5 minutes de minuit, le calcul ne tranche pas
+    ok(D.saisonLe(a, d.m, d.j) === k && D.saisonLe(a, d.m, d.j - 1) === (k + 3) % 4, 'saison la veille et le jour du changement, ' + a);
+    ok(Math.abs(d.j - D.DEBUTS[k].j) <= 1, 'la date « vers le… » des questions est à plus d’un jour du vrai début en ' + a);
+  }
+  ok(limites === 0, limites + ' changement(s) de saison trop près de minuit pour être sûrs');
+  ok(D.saisonLe(2026, 12, 23) === 3 && D.saisonLe(2027, 12, 21) === 2 && D.saisonLe(2024, 6, 20) === 1 && D.saisonLe(2026, 1, 1) === 3 && D.saisonLe(2019, 7, 1) === 1 && D.saisonLe(2075, 10, 1) === 2, 'saison d’un jour précis');
+  console.log('saisons : ' + nb + ' débuts de saison recalculés de ' + D.EXACT_DE + ' à ' + D.EXACT_A + ' (heure de Paris)');
+})();
+/* ---- 1 ter. l'astuce des poings ---- */
+(function () {
+  for (var m = 1; m <= 12; m++) ok((D.BOSSES.indexOf(m) >= 0) === (dimO(2025, m) === 31), 'bosse ou creux pour le mois ' + m);
+  for (var i = 0; i < 300; i++) { var m0 = 1 + i % 12, q = D.qJoursDansMois(alea, false, m0); ok(q.mois !== m0, 'le mois à éviter est reposé', q); }
+})();
+
 /* ---- 2. les exercices ---- */
 function unSeulBon(q) {
   var bons = q.options.filter(function (o) { return o.ok; }), vus = {};

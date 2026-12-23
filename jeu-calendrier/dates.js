@@ -37,6 +37,23 @@ function saison(m, j) {   // 0 printemps, 1 été, 2 automne, 3 hiver
   for (var i = 0; i < 4; i++) if (m > DEBUTS[i].m || (m === DEBUTS[i].m && j >= DEBUTS[i].j)) s = i;
   return s;
 }
+// Le jour exact où chaque saison commence, à l'heure de Paris, de 2020 à 2037 (équinoxes et solstices calculés ; verifier.js les recalcule).
+// Une lettre par année : pour le printemps a = 19 mars, b = 20 mars ; l'été a = 20 juin, b = 21 juin ;
+// l'automne a = 22 septembre, b = 23 septembre ; l'hiver a = 21 décembre, b = 22 décembre.
+var AN0 = 2020, EXACT = ['bbbbbbbbbbbbbbbbbb', 'abbbabbbabbbabbbab', 'aabbaabbaabbaabbaa', 'aaabaaabaaabaaabaa'];
+var PREMIER = [19, 20, 22, 21];
+// (en 2038 l'automne commence à minuit et deux minutes : trop juste pour l'affirmer, la table s'arrête avant)
+// le jour du mois où commence la saison s (0 printemps … 3 hiver) de l'année a ; hors de la table, la date habituelle
+function debutSaison(a, s) {
+  var c = a >= AN0 && a < AN0 + EXACT[s].length ? EXACT[s].charAt(a - AN0) : '';
+  return { m: DEBUTS[s].m, j: c ? PREMIER[s] + (c === 'b' ? 1 : 0) : DEBUTS[s].j };
+}
+// la saison d'un jour précis, année comprise (pour l'accueil : « aujourd'hui, c'est l'hiver »)
+function saisonLe(a, m, j) {
+  var s = 3;
+  for (var i = 0; i < 4; i++) { var d = debutSaison(a, i); if (m > d.m || (m === d.m && j >= d.j)) s = i; }
+  return s;
+}
 function nieme(n) { return n === 1 ? '1<sup>er</sup>' : n + '<sup>e</sup>'; }
 function quantieme(j) { return j === 1 ? '1er' : String(j); }
 // « mardi 1er février 2028 »
@@ -182,8 +199,11 @@ function qEntre(alea, niveau) {
 
 /* ---- les mois, leur rang, leur longueur ---- */
 var BOSSES = [1, 3, 5, 7, 8, 10, 12];   // les mois de 31 jours : sur les bosses des poings
-function qJoursDansMois(alea, avecAnnee) {
-  var m = avecAnnee ? 2 : ent(alea, 1, 12), a = ent(alea, 2024, 2040), n = joursDuMois(a, m), nom = MOIS[m - 1];
+// sauf : un mois à ne pas reposer (celui de la question d'avant)
+function qJoursDansMois(alea, avecAnnee, sauf) {
+  var m = avecAnnee ? 2 : ent(alea, 1, 12);
+  while (!avecAnnee && m === sauf) m = ent(alea, 1, 12);
+  var a = ent(alea, 2024, 2040), n = joursDuMois(a, m), nom = MOIS[m - 1];
   var bon = avecAnnee ? String(n) : m === 2 ? '28 ou 29' : String(n);
   var opts = (avecAnnee ? ['28', '29', '30'] : ['28 ou 29', '30', '31']).map(function (t) { return { t: t, ok: t === bon }; });
   return {
@@ -290,7 +310,7 @@ function qFrise(alea, g) {
 var D = {
   JOURS: JOURS, MOIS: MOIS, SAISONS: SAISONS, DEBUTS: DEBUTS, BOSSES: BOSSES,
   bissextile: bissextile, joursDuMois: joursDuMois, joursDeLAnnee: joursDeLAnnee, rang: rang, date: date, jourSemaine: jourSemaine, plus: plus, ecart: ecart,
-  saison: saison, ecrire: ecrire, quantieme: quantieme, nieme: nieme, de: de, ent: ent, pris: pris, melange: melange,
+  saison: saison, saisonLe: saisonLe, debutSaison: debutSaison, EXACT_DE: AN0, EXACT_A: AN0 + EXACT[0].length - 1, ecrire: ecrire, quantieme: quantieme, nieme: nieme, de: de, ent: ent, pris: pris, melange: melange,
   qJourDu: qJourDu, qNieme: qNieme, qCombien: qCombien, qPlusTard: qPlusTard, qPremierSuivant: qPremierSuivant, qVoisin: qVoisin, qEntre: qEntre,
   qJoursDansMois: qJoursDansMois, qRangMois: qRangMois, qRangJour: qRangJour, qDuree: qDuree, qBissextile: qBissextile, qSaisonDe: qSaisonDe, qFrise: qFrise
 };
