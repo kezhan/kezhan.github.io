@@ -67,6 +67,8 @@ window.ILE_DES_JEUX = {
      texte: "Jouer avec les ombres, guider un rayon avec des miroirs, lire un cadran solaire et séparer les couleurs avec un prisme."},
     {dossier: 'jeu-gardiens', titre: "Les gardiens de la planète", quartier: 'sciences', lieu: 'gardiens',
      texte: "Trier, éteindre, nettoyer la plage, puis choisir ses énergies et ses trajets : la ville grise redevient verte."},
+    {dossier: 'jeu-chinois', titre: "Le pinceau du panda", quartier: 'lettres', lieu: 'chinois',
+     texte: "Écrire en chinois : les huit gestes du pinceau, 60 caractères dans le bon ordre des traits, les tons et les premiers mots."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
