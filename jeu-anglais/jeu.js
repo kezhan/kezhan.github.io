@@ -302,7 +302,7 @@
       messageCarte('Pas encore\u00a0! D’abord\u00a0: ' + LIEUX[np].nom + '.'); if (age === '4') dis([FR('Pas encore\u00a0! D’abord, ' + LIEUX[np].nom + '.')]);
       return;
     }
-    SON.clic(); enVol = true; arrete();
+    SON.clic(); enVol = true; arrete(); el.classList.add('choisi');          // l'endroit touché répond tout de suite, avant que le ballon parte
     volVers(i, function () { pousse('jeu'); demarre(i); });
   }
   $('plan').addEventListener('click', function (e) { choisitLieu(e.target.closest('.lieu')); });

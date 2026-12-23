@@ -77,6 +77,7 @@ h1 span { display: inline-block; color: var(--rouge); transform: rotate(-4deg); 
 .lieu .dessin { transform-box: fill-box; transform-origin: 50% 100%; }
 .lieu.ouvert:hover .dessin, .lieu.fait:hover .dessin { transform: scale(1.04); }
 .lieu.refus .dessin { animation: non .45s; }
+.lieu.choisi .dessin { animation: saute .4s; }
 #calque { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; pointer-events: none; }
 #calque > * { position: absolute; }
 #ballon { transition: transform 1.4s cubic-bezier(.5, 0, .3, 1); }
@@ -233,10 +234,12 @@ h2 { margin: 4px 0 6px; font-size: clamp(20px, 3vw, 30px); color: var(--nuit); l
   #aide { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px 14px; flex: 1 1 100%; order: 3; }
   #aide svg.img, #aide .pris svg.img { width: 76px; height: 76px; } #aide { flex-wrap: nowrap; align-items: stretch; } #aide .pris, #aide .cherche { flex: 1 1 0; justify-content: center; padding: 0 6px; } #aide .pris + .cherche { width: auto; padding-top: 0; border-top: 0; border-left: 2px dashed rgba(58, 47, 82, .25); }
   .affiche { flex-direction: column; gap: 10px; } .texte { flex: none; width: 100%; } #grandBallon { width: clamp(150px, 22vh, 250px); }
+  #finMots .vignette { width: 84px; }
 }
 @media (max-width: 560px) {
   .affiche { flex-direction: column; gap: 4px; } #grandBallon { width: clamp(84px, 16vh, 140px); }
   .texte { flex: none; width: 100%; padding: 12px 10px; border-radius: 22px; } .ages { gap: 8px; } .age { padding: 8px 6px 10px; border-radius: 18px; }
+  #finMots .vignette { width: 72px; padding: 4px 2px 3px; } #finMots .vignette b { font-size: 12px; }
   .age .vignette .l { width: 24px; height: 30px; font-size: 20px; } .age .vignette .hp { width: 34px; height: 34px; } .vignette { gap: 3px; } .age .vignette { height: 56px; }
   .rond span { display: none; }
   #barre { gap: 6px; } #titre { font-size: 16px; } #perles { gap: 2px; } #perles i { width: 6px; height: 6px; border-width: 1px; } #perles i.ici { transform: scale(1.5); }
