@@ -252,7 +252,7 @@
     s += '<path d="M260 44 Q352 40 408 98 Q470 154 458 220 Q454 292 382 338 Q316 384 250 372 Q158 370 98 310 Q46 256 62 192 Q66 118 138 78 Q194 44 260 44Z" fill="#9bd66f"/>';
     s += '<g ' + TR + ' stroke-width="2.4"><path d="M204 250 L246 170 L270 208 L286 184 L322 250Z" fill="#a9a3b8"/><path d="M246 170 L258 189 L247 186 L240 194 L235 191Z M286 184 L296 201 L287 199 L281 204 L277 199Z" fill="#fff"/></g>';
     s += '<g transform="translate(462 62) scale(.8)"><circle r="34" fill="#fff8ea" ' + TR + ' stroke-width="2.4"/><path d="M0 -24 L7 0 L0 24 L-7 0Z" fill="#e8574a" ' + TR + ' stroke-width="2"/><path d="M-24 0 L0 -6 L24 0 L0 6Z" fill="#fff" ' + TR + ' stroke-width="2"/><text y="-36" class="tRose nord">N</text><text y="52" class="tRose">S</text><text x="44" y="7" class="tRose">E</text><text x="-44" y="7" class="tRose">O</text></g>';
-    for (k in ZONES) s += '<g class="zone" data-z="' + k + '" transform="translate(' + ZONES[k][0] + ' ' + ZONES[k][1] + ')" role="button" tabindex="0" aria-label="Une région de l’île"><circle r="44"/><g class="picto"></g></g>';
+    for (k in ZONES) s += '<g class="zone" data-z="' + k + '" transform="translate(' + ZONES[k][0] + ' ' + ZONES[k][1] + ')" role="button" tabindex="0" aria-label="Une région de l’île"><circle class="prise" r="54"/><circle r="44"/><g class="picto"></g></g>';
     return svg('0 0 520 420', s, 'class="t-carte"');
   };
   tab.compte = function () {

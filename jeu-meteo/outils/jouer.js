@@ -155,7 +155,7 @@ function controle(MIN) {
     blocs.forEach(function (e) { if (e !== c && croise(R(T), R(e))) d.push('le schéma passe sous ' + nom(e)); });
   }
   var bu = $('bulle');
-  if (vis(bu)) { if (vis(c) && croise(R(bu), R(c))) d.push('la bulle d’aide recouvre la consigne'); if (!p.hidden && R(bu).b > R(p).t + 2 && R(bu).t < R(p).t) d.push('la bulle d’aide recouvre le pupitre'); }
+  if (vis(bu)) { if (vis(c) && croise(R(bu), R(c))) d.push('la bulle d’aide recouvre la consigne'); var hautP = window.innerHeight - p.offsetHeight; /* le pupitre glisse en arrivant : on prend sa place finale */ if (!p.hidden && R(bu).b > hautP + 2 && R(bu).t < hautP) d.push('la bulle d’aide recouvre le pupitre'); }
   var opts = [].slice.call(document.querySelectorAll('#options .opt')).filter(vis);
   for (i = 0; i < opts.length; i++) for (j = i + 1; j < opts.length; j++) if (croise(R(opts[i]), R(opts[j]))) d.push('boutons qui se chevauchent ' + nom(opts[i]) + ' / ' + nom(opts[j]));
   // le pupitre ne mange pas l'écran ; Lou reste visible quand on l'habille
@@ -167,6 +167,12 @@ function controle(MIN) {
   return d;
 }
 async function verifier(page, ou) {
+  // les arrivées (bulle, « à retenir », pupitre, schéma) rebondissent : on mesure une fois posées, même si la machine est chargée
+  await page.evaluate(function () {
+    if (!document.getAnimations) return;
+    var fin = document.getAnimations().filter(function (a) { var e = a.effect && a.effect.target, t = a.effect && a.effect.getComputedTiming(); return e && e.closest && e.closest('#bulle, #savoir, #pupitre, #tableau, #bravo') === e && t && isFinite(t.endTime) && a.playState === 'running'; }).map(function (a) { return a.finished.catch(function () {}); });
+    return Promise.race([Promise.all(fin), new Promise(function (r) { setTimeout(r, 2000); })]).then(function () {});
+  });
   var d = await page.evaluate(controle, MIN); controles++;
   d.forEach(function (x) { defaut(ou, x); });
   page.erreurs.splice(0).forEach(function (x) { defaut(ou, x); });

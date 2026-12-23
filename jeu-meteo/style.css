@@ -292,6 +292,7 @@ h2 { font-size: clamp(1.7rem, 4.6vw, 2.4rem); }
 .terre:hover .halo { stroke: #fff; } .tout .halo { stroke: none; }
 .nomS { display: none; } .vu .nomS, .tout .nomS { display: inline; animation: arrive .4s both; }
 .terre.non { opacity: .4; } .terre.bon .halo { stroke: #ffd23c; stroke-width: 5; stroke-dasharray: none; }
+.zone .prise, .zone.plein .prise, .zone.faux .prise { fill: transparent; stroke: none; animation: none; }
 .zone circle { fill: rgba(255, 255, 255, .3); stroke: var(--encre); stroke-width: 2.5; stroke-dasharray: 7 7; }
 .active .zone { cursor: pointer; } .active .zone:hover circle { fill: rgba(255, 255, 255, .6); }
 .zone.plein circle { fill: var(--papier); stroke-dasharray: none; stroke-width: 3.5; }
@@ -387,6 +388,13 @@ body[data-type="cycle"] #bulle { bottom: auto; top: calc(var(--ch) + 10px + var(
   #missions { grid-template-columns: repeat(8, 1fr); gap: 8px; } #missions b { font-size: .8rem; } #missions .ic { width: 44px; height: 44px; }
   .opt.image, .serre .opt.image { width: clamp(64px, 16vh, 92px); } #pupitre { padding-top: 8px; padding-bottom: calc(8px + var(--bas)); }
   .opt.texte { min-height: 46px; font-size: .98rem; } #savoirTexte { font-size: .98rem; padding: 6px 12px; }
+  #texte { font-size: 1rem; line-height: 1.2; } body[data-age="4"] #texte { font-size: 1.12rem; }
+  body[data-age="7"] .opt.image, body[data-age="7"] .serre .opt.image { width: 88px; } body[data-age="7"] .opt.image .ic { width: 50px; }
+  /* le bulletin sur téléphone couché : pictogrammes serrés pour laisser sa place à la carte */
+  body[data-type="carte"] .opt.image { width: 62px; padding: 3px 3px 2px; border-radius: 14px; } body[data-type="carte"] .opt.image .ic { width: 38px; }
+  body[data-type="carte"] .nom { font-size: .72rem; white-space: nowrap; letter-spacing: -.02em; } body[data-type="carte"] .opt.valider { align-self: center; }
+  body[data-type="carte"] #tableau > svg { height: min(calc(100vh - var(--ph) - var(--ch) - 12px), var(--t)); height: min(calc(100dvh - var(--ph) - var(--ch) - 12px), var(--t)); }
+  .nom { font-size: .72rem; letter-spacing: -.02em; }
   /* téléphone couché : le schéma à gauche, l'aide à droite (elle ne le recouvre plus) ; la fête tient sans défiler */
   #tableau { margin-right: auto; margin-left: max(2vw, var(--g)); }
   #bulle, body[data-type="cycle"] #bulle { left: auto; right: calc(10px + var(--d)); transform: none; max-width: min(430px, 52vw); top: auto; bottom: calc(var(--ph) + 40px); padding: 7px 14px 7px 9px; font-size: .98rem; }
