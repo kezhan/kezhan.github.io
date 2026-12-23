@@ -74,7 +74,7 @@ window.ILE_DES_JEUX = {
     {dossier: 'jeu-3d-dinos', titre: "Le musée des dinosaures", quartier: 'sciences', lieu: 'dinos',
      texte: "Remonter de grands squelettes en 3D, fouiller au pinceau, comparer les tailles et voir les dinosaures reprendre vie."},
     {dossier: 'jeu-potager', titre: "Le potager des saisons", quartier: 'sciences', lieu: 'potager',
-     texte: "À VENIR"},
+     texte: "Semer, arroser et voir pousser, puis enquêter au potager : expériences, abeilles, calendrier et compost."},
     {dossier: 'jeu-meteo', titre: "La station météo", quartier: 'sciences', lieu: 'meteo',
      texte: "Observer le ciel, lire le thermomètre, faire tourner le cycle de l'eau et présenter le bulletin météo."},
 
