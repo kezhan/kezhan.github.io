@@ -205,7 +205,7 @@
     s += '<g class="cycliste"><g transform="translate(0 664)"><circle cx="0" cy="22" r="12" fill="none" stroke="#2c3138" stroke-width="3.5"/><circle cx="40" cy="22" r="12" fill="none" stroke="#2c3138" stroke-width="3.5"/><path d="M0 22l12-18h18l10 18M12 4l10 18H0" fill="none" stroke="#f0705a" stroke-width="3.5" stroke-linejoin="round"/><path d="M16 2 24-18l10 10" fill="none" stroke="#3f78c4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="-28" r="8" fill="#f3c9a0"/><path d="M18-31a8 8 0 0 1 16 0Z" fill="#ffcf4a"/></g></g></g>';
     // la vie
     s += '<g class="si-vie" style="--d:.4s">' + oiseau(0, 250, 1, 0) + oiseau(0, 300, .8, 1) + oiseau(0, 210, .7, 2) + oiseau(0, 340, .6, 3);
-    s += '<g class="papillon" transform="translate(470 730)"><path d="M0 0c-10-14-22-8-16 4 4 8 12 4 16-4ZM0 0c10-14 22-8 16 4-4 8-12 4-16-4Z" fill="#f6a03c"/><path d="M0-4v10" stroke="#33414d" stroke-width="2"/></g><g class="papillon p2" transform="translate(820 740)"><path d="M0 0c-10-14-22-8-16 4 4 8 12 4 16-4ZM0 0c10-14 22-8 16 4-4 8-12 4-16-4Z" fill="#9a7fd6"/><path d="M0-4v10" stroke="#33414d" stroke-width="2"/></g></g>';
+    s += '<g transform="translate(470 730)"><g class="papillon"><path d="M0 0c-10-14-22-8-16 4 4 8 12 4 16-4ZM0 0c10-14 22-8 16 4-4 8-12 4-16-4Z" fill="#f6a03c"/><path d="M0-4v10" stroke="#33414d" stroke-width="2"/></g></g><g transform="translate(820 740)"><g class="papillon p2"><path d="M0 0c-10-14-22-8-16 4 4 8 12 4 16-4ZM0 0c10-14 22-8 16 4-4 8-12 4-16-4Z" fill="#9a7fd6"/><path d="M0-4v10" stroke="#33414d" stroke-width="2"/></g></g></g>';
     s += '<g class="smog" fill="url(#v-smog)"><ellipse cx="300" cy="330" rx="520" ry="80"/><ellipse cx="900" cy="290" rx="460" ry="70"/><ellipse cx="620" cy="420" rx="700" ry="60"/></g>';
     return s;
   }
@@ -277,7 +277,7 @@
     s += '<g transform="translate(850 470)"><ellipse cx="0" cy="96" rx="80" ry="12" fill="#eacf8c"/><g transform="translate(-78 -70) scale(1.6)">' + O.poubelle + '</g></g>';
     objets.forEach(function (o, i) {
       s += '<g class="cible ' + (o.animal ? 'animal' : 'dechet') + '" data-id="p' + i + '" data-type="' + (o.animal ? 'animal' : 'dechet') + '" data-nom="' + o.d + '" tabindex="0" role="button" aria-label="' + o.nom + '" style="--x:' + (850 - o.x) + 'px;--y:' + (470 - o.y) + 'px">' +
-        '<g class="corps"><ellipse cx="' + o.x + '" cy="' + (o.y + 40) + '" rx="34" ry="6" fill="#d9bd74" opacity=".7"/><g class="lui">' + pose(o.d, o.x, o.y, .86).replace('scale(.86)', 'scale(.86) rotate(' + (o.r || 0) + ' 50 50)') + '</g></g><circle class="zone" cx="' + o.x + '" cy="' + o.y + '" r="52"/></g>';
+        '<g class="corps"><ellipse cx="' + o.x + '" cy="' + (o.y + 40) + '" rx="34" ry="6" fill="#d9bd74" opacity=".7"/><g class="lui">' + pose(o.d, o.x, o.y, .86).replace('scale(.86)', 'scale(.86) rotate(' + (o.r || 0) + ' 50 50)') + '</g></g><circle class="zone" cx="' + o.x + '" cy="' + o.y + '" r="56"/></g>';
     });
     return '<svg class="tableau plage-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet">' + s + '</svg>';
   }
@@ -298,7 +298,7 @@
         (i % 2 ? '<g fill="#f0705a"><circle cx="' + (x - 30) + '" cy="' + (y - 150) + '" r="8"/><circle cx="' + (x + 24) + '" cy="' + (y - 190) + '" r="8"/><circle cx="' + (x + 40) + '" cy="' + (y - 120) + '" r="8"/></g>' : '<g fill="#fff6c8"><circle cx="' + (x - 26) + '" cy="' + (y - 186) + '" r="7"/><circle cx="' + (x + 30) + '" cy="' + (y - 160) + '" r="7"/><circle cx="' + (x - 44) + '" cy="' + (y - 124) + '" r="7"/></g>') +
         '<path d="M' + (x - 50) + ' ' + (y + 10) + 'c6-10 26-14 50-14s44 4 50 14Z" fill="#5fae4d"/></g>' +
         '<g class="arrose" fill="#4fb0dc"><circle cx="' + (x - 18) + '" cy="' + (y - 70) + '" r="6"/><circle cx="' + (x + 6) + '" cy="' + (y - 84) + '" r="6"/><circle cx="' + (x + 24) + '" cy="' + (y - 64) + '" r="6"/><circle cx="' + (x - 4) + '" cy="' + (y - 54) + '" r="5"/></g>' +
-        '<circle class="zone" cx="' + x + '" cy="' + (y - 20) + '" r="78"/></g>';
+        '<circle class="zone" cx="' + x + '" cy="' + (y - 20) + '" r="84"/></g>';
     });
     return '<svg class="tableau jardin-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet">' + s + '</svg>';
   }

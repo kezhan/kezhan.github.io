@@ -10,8 +10,14 @@
   /* ---------- Mémoire ---------- */
   const CLE = 'gardiens-planete';
   let memo = { muet: false, fait: { 4: {}, 7: {} } };
-  try { const lu = JSON.parse(localStorage.getItem(CLE) || '{}'); memo.muet = !!lu.muet; memo.fait = Object.assign({ 4: {}, 7: {} }, lu.fait); } catch (e) { /* navigation privée : on joue sans mémoire */ }
+  try {   // une sauvegarde abîmée ne doit jamais empêcher de jouer : on ne garde que ce qui a la bonne forme
+    const lu = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; memo.muet = lu.muet === true;
+    ['4', '7'].forEach(a => { const f = lu.fait && lu.fait[a]; if (f && typeof f === 'object') M[a].forEach(m => { const n = Math.floor(+f[m.id]); if (n >= 1) memo.fait[a][m.id] = Math.min(3, n); }); });
+  } catch (e) { memo = { muet: false, fait: { 4: {}, 7: {} } }; /* navigation privée ou sauvegarde illisible : on joue sans mémoire */ }
   const noter = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* rien */ } };
+
+  const typo = t => String(t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+  (function partout(o) { Object.keys(o).forEach(k => { if (typeof o[k] === 'string') { if (/ [?!:;»]|« /.test(o[k])) o[k] = typo(o[k]); } else if (o[k] && typeof o[k] === 'object') partout(o[k]); }); })(M);
 
   let age = null, mission = null, iEtape = 0, erreurs = 0;
   const scene = $('#scene');
@@ -50,11 +56,11 @@
   /* ---------- Voix (consignes lues à 4 ans) ---------- */
   let voix = null;
   const chercherVoix = () => { try { const v = speechSynthesis.getVoices(); voix = v.find(z => /^fr[-_]FR/i.test(z.lang)) || v.find(z => /^fr/i.test(z.lang)) || null; } catch (e) { /* pas de synthèse */ } };
-  if ('speechSynthesis' in window) { chercherVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', chercherVoix); }
-  function taire() { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+  if (window.speechSynthesis) { chercherVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', chercherVoix); }
+  function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
   function dire(texte, force) {
-    if (memo.muet || !('speechSynthesis' in window) || !texte || (age !== '4' && !force)) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte.replace(/’/g, "'")); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.9; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) { /* rien */ }
+    if (memo.muet || !(window.speechSynthesis) || !texte || (age !== '4' && !force)) return;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte.replace(/’/g, "'").replace(/\u00a0/g, ' ')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.9; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) { /* rien */ }
   }
 
   /* ---------- La fête : des feuilles qui tombent ---------- */
@@ -69,16 +75,16 @@
         q.vy += 0.05 * dt; q.x += (q.vx + Math.sin(q.a * 2) * 0.8) * dt; q.y += q.vy * dt; q.a += q.va * dt;
         x.save(); x.translate(q.x, q.y); x.rotate(q.a); x.fillStyle = q.c; x.beginPath(); x.ellipse(0, 0, q.r, q.r * 0.5, 0, 0, 6.3); x.fill(); x.restore();
       });
-      raf = p.length ? requestAnimationFrame(boucle) : 0;
+      raf = p.length ? requestAnimationFrame(boucle) : 0; if (!raf) c.hidden = true;
     }
     return {
       lancer(n) {
         if (calme.matches) return;
-        c.width = innerWidth; c.height = innerHeight;
+        c.hidden = false; c.width = innerWidth; c.height = innerHeight;
         for (let i = 0; i < n; i++) p.push({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5, vx: (Math.random() - 0.5) * 2, vy: 1.5 + Math.random() * 2.5, a: Math.random() * 6, va: (Math.random() - 0.5) * 0.2, r: 6 + Math.random() * 7, c: COUL[i % COUL.length] });
         if (!raf) { dernier = performance.now(); raf = requestAnimationFrame(boucle); }
       },
-      vider() { p = []; x.clearRect(0, 0, c.width, c.height); }
+      vider() { p = []; x.clearRect(0, 0, c.width, c.height); c.hidden = true; }
     };
   })();
 
@@ -106,8 +112,10 @@
   }
   function accueil() { toutArreter(); age = null; mission = null; document.body.dataset.age = ''; majVille(); montrer('accueil'); }
 
+  let carteNee = 0;
   function carte(nouveau) {
     toutArreter(); mission = null; scene.innerHTML = '';
+    carteNee = performance.now();
     const liste = M[age], n = faits(age).length;
     const suivante = liste.find(m => !memo.fait[age][m.id]);
     $('#missions').innerHTML = liste.map((m, i) => {
@@ -117,7 +125,7 @@
         '<span class="m-titre">' + m.titre + '</span>' +
         '<span class="m-etoiles">' + [1, 2, 3].map(k => '<i class="' + (k <= et ? 'on' : '') + '">' + G.d('etoileOr') + '</i>').join('') + '</span></button>';
     }).join('');
-    $('#jauge').innerHTML = '<b>' + (n === liste.length ? 'Ta ville est verte et vivante !' : n ? 'Ta ville reverdit' : 'Ta ville est toute grise…') + '</b><span class="jauge-barre" role="img" aria-label="' + n + ' missions réussies sur ' + liste.length + '">' + liste.map((m, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</span>';
+    $('#jauge').innerHTML = '<b>' + (n === liste.length ? 'Ta ville est verte et vivante\u00a0!' : n ? 'Ta ville reverdit' : 'Ta ville est toute grise…') + '</b><span class="jauge-barre" role="img" aria-label="' + n + ' missions réussies sur ' + liste.length + '">' + liste.map((m, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</span>';
     montrer('carte'); majVille();
     const an = $('#annonce');
     if (nouveau) {
@@ -126,7 +134,7 @@
     } else { an.hidden = true; apres(() => dire(n === liste.length ? 'Ta ville est verte et vivante ! Tu peux rejouer les missions.' : 'Choisis une mission.'), 350); }
   }
   $('#missions').addEventListener('click', ev => {
-    const b = ev.target.closest('.mission'); if (!b) return;
+    const b = ev.target.closest('.mission'); if (!b || performance.now() - carteNee < 450) return;   // pas de mission lancée par le deuxième toucher d'un double toucher
     if (b.classList.contains('fermee')) { sons.non(); b.classList.remove('refus'); void b.offsetWidth; b.classList.add('refus'); const s = $('.mission.suivante'); if (s) { s.classList.remove('appel'); void s.offsetWidth; s.classList.add('appel'); } dire('Fais d’abord la mission qui brille.'); return; }
     sons.clic(); lancer(M[age].find(m => m.id === b.dataset.id));
   });
@@ -136,7 +144,7 @@
   function consigne(t) { consigneCourante = t; $('#consigne').textContent = t; cacherAide(); }
   function cacherAide() { const a = $('#aide'); a.hidden = true; $('#consigne').hidden = false; }
   function message(texte, genre, parler) {
-    const a = $('#aide'); a.className = genre; $('.ico', a).innerHTML = G.d(genre === 'bien' ? 'bien' : 'aide'); $('p', a).textContent = texte;
+    const a = $('#aide'); a.className = genre; texte = typo(texte); $('.ico', a).innerHTML = G.d(genre === 'bien' ? 'bien' : 'aide'); $('p', a).textContent = texte;
     a.hidden = false; $('#consigne').hidden = true; a.classList.remove('entre'); void a.offsetWidth; a.classList.add('entre');
     if (parler !== false) dire(texte);
   }
@@ -145,10 +153,19 @@
 
   /* ---------- Petits outils ---------- */
   function melange(t) { const a = t.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  // Tirer n objets d'une réserve plus grande : les pièges (toujours) restent, chaque bac reçoit au moins un objet.
+  function tirer(tous, n) {
+    if (!n || n >= tous.length) return tous;
+    const pris = tous.filter(o => o.toujours), reste = melange(tous.filter(o => !o.toujours));
+    Array.from(new Set(tous.map(o => o.bac))).forEach(b => { if (!pris.some(o => o.bac === b)) { const i = reste.findIndex(o => o.bac === b); if (i >= 0) pris.push(reste.splice(i, 1)[0]); } });
+    while (pris.length < n && reste.length) pris.push(reste.pop());
+    return pris;
+  }
   function secoue(el, cls) { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); apres(() => el.classList.remove(cls), 700); }
   function boutonSuite(parent, texte, fn) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'gros suite'; b.innerHTML = texte + FLECHE; parent.appendChild(b);
-    b.addEventListener('click', () => { sons.clic(); b.disabled = true; fn(); }, { once: true });
+    const ne = performance.now();   // un double toucher sur « Vérifier » ne doit pas valider aussi « Continuer », apparu au même endroit
+    b.addEventListener('click', () => { if (b.disabled || performance.now() - ne < 450) return; sons.clic(); b.disabled = true; fn(); });
     apres(() => { try { b.focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 300);
     return b;
   }
@@ -210,7 +227,7 @@
 
   /* ----- Classer : chaque objet dans le bon bac ----- */
   MECA.classer = (e, fini) => {
-    const seul = age === '4', file = melange(e.objets), total = file.length, rates = new Map(); let errs = 0, choisi = null, reste = total, verrou = false;
+    const seul = age === '4', file = melange(tirer(e.objets, e.nb)), total = file.length, rates = new Map(); let errs = 0, choisi = null, reste = total, verrou = false, dernierBon = 0;
     scene.innerHTML = bandeauMare(e) + '<div class="classer' + (seul ? ' seul' : '') + (e.produits ? ' produits' : '') + '"><div class="plateau' + (total <= 6 ? ' peu' : '') + '"></div>' +
       (seul ? '<div class="file" aria-hidden="true">' + file.map(() => '<i></i>').join('') + '</div>' : '') +
       '<div class="bacs n' + e.bacs.length + '">' + e.bacs.map(b => '<button type="button" class="bac" data-bac="' + b.id + '"><span class="bac-img">' + G.d(b.d) + '</span><span class="bac-nom">' + b.nom + '</span></button>').join('') + '</div>' +
@@ -235,16 +252,16 @@
       $$('.file i', scene).forEach((x, i) => x.classList.toggle('fait', i < total - reste));
     };
     if (seul) suivant(); else file.forEach(o => plateau.appendChild(creer(o)));
-    bacs.forEach(c => c.addEventListener('click', () => { if (!choisi) { if (!verrou) aide('Touche d’abord une carte, puis l’endroit où elle va.'); return; } tenter(choisi.o, choisi.b, c); }));
+    bacs.forEach(c => c.addEventListener('click', () => { if (!choisi) { if (!verrou && performance.now() - dernierBon > 700) aide('Touche d’abord une carte, puis l’endroit où elle va.'); return; } tenter(choisi.o, choisi.b, c); }));
     function tenter(o, b, c) {
-      if (verrou || !b.isConnected) return;
+      if (verrou || !b.isConnected || b.classList.contains('vole')) return;
       veille(() => seul ? $('.bac[data-bac="' + (choisi ? choisi.o.bac : '') + '"]', scene) : null);
       if (c.dataset.bac === o.bac) {
-        sons.ok(); cacherAide(); reste--; choisi = null; verrou = seul; bacs.forEach(x => x.classList.remove('indice'));
+        sons.ok(); cacherAide(); reste--; choisi = null; verrou = seul; dernierBon = performance.now();
+        if (!seul && o.aide) bien(o.aide, false);   // à 7 ans, on explique aussi quand c'est juste : une bonne réponse au hasard apprend quand même bacs.forEach(x => x.classList.remove('indice'));
         const bd = $('.bandeau', scene); if (bd && e.repare) bd.className = 'bandeau mare-' + (reste === 0 ? 'reparee' : reste <= total / 2 ? 'mieux' : 'abimee');
         vole(b, $('.bac-img', c), () => {
           b.remove(); secoue(c, 'avale');
-          if (e.produits || !seul) { /* à 7 ans, on explique aussi quand c'est juste, brièvement */ }
           if (reste === 0) { apres(() => fini(errs), 650); return; }
           if (seul) { verrou = false; suivant(); }
         });
@@ -272,8 +289,11 @@
       if (!fait) za.innerHTML = '<button type="button" class="gros verifier"' + (rangs.indexOf(null) >= 0 ? ' disabled' : '') + '>Vérifier</button>';
     }
     rendre();
+    let dernier = 0, dx = 0, dy = 0;
     scene.querySelector('.ordonner').addEventListener('click', ev => {
       if (fait) return;
+      if (ev.timeStamp - dernier < 350 && Math.hypot(ev.clientX - dx, ev.clientY - dy) < 30) return;   // un double toucher au même endroit ne déplace pas deux cartes
+      dernier = ev.timeStamp; dx = ev.clientX; dy = ev.clientY;
       const c = ev.target.closest('.carte'), v = ev.target.closest('.verifier');
       if (c && !c.disabled) {
         const i = +c.dataset.rang, k = rangs.indexOf(i);
@@ -299,8 +319,9 @@
   /* ----- Quiz : choisir la bonne réponse, chaque réponse explique ----- */
   MECA.quiz = (e, fini) => {
     let k = 0, errs = 0;
+    const questions = (e.melange ? melange(e.questions) : e.questions).map(q => q.choix[0].d ? q : Object.assign({}, q, { choix: melange(q.choix) }));
     function poser() {
-      const q = e.questions[k]; cacherAide();
+      const q = questions[k]; cacherAide();
       scene.innerHTML = bandeauMare(e) + '<div class="quiz' + (e.trajets ? ' trajets' : '') + '">' + (e.questions.length > 1 ? '<p class="q-num">' + (e.trajets ? 'Trajet ' : 'Question ') + (k + 1) + ' sur ' + e.questions.length + '</p>' : '') +
         '<p class="question">' + q.q + '</p><div class="choix n' + q.choix.length + '">' + q.choix.map((c, i) => '<button type="button" class="reponse" data-i="' + i + '" data-ok="' + (c.ok ? 1 : 0) + '">' + (c.d ? '<span class="r-img">' + G.d(c.d) + '</span>' : '') + '<span class="r-nom">' + c.nom + '</span></button>').join('') + '</div><div class="actions"></div></div>';
       $$('.reponse', scene).forEach(b => b.addEventListener('click', () => {
@@ -337,13 +358,14 @@
 
   /* ----- La plage : ramasser les déchets, laisser les animaux ----- */
   MECA.plage = (e, fini) => {
-    scene.innerHTML = tableau(G.plage(e.objets)); panorama();
-    const svg = $('svg.tableau', scene); let reste = e.objets.filter(o => !o.animal).length, errs = 0;
+    const places = melange(e.objets.map(o => [o.x, o.y])), objets = e.objets.map((o, i) => Object.assign({}, o, { x: places[i][0], y: places[i][1] }));
+    scene.innerHTML = tableau(G.plage(objets)); panorama();
+    const svg = $('svg.tableau', scene); let reste = objets.filter(o => !o.animal).length, errs = 0;
     const cherche = () => $('.cible.dechet:not(.pris)', svg);
     const toucher = c => {
       if (!c || !reste || c.classList.contains('pris')) return;
       veille(cherche);
-      const o = e.objets[+c.dataset.id.slice(1)];
+      const o = objets[+c.dataset.id.slice(1)];
       if (o.animal) { errs++; sons.pop(); secoue(c, 'coucou'); aide(o.dire); return; }
       c.classList.add('pris'); c.classList.remove('signe'); c.removeAttribute('tabindex'); sons.prend(); apres(sons.ok, 260); cacherAide();
       if (--reste === 0) { clearTimeout(veilleId); svg.classList.add('fini'); bien(e.bravo); apres(() => fini(errs), 2400); }
@@ -468,13 +490,13 @@
     const titre = tout && premiere ? 'La ville est sauvée !' : 'Mission réussie !';
     const texte = tout && premiere ? 'Toutes les missions sont réussies : bravo, la planète peut compter sur toi !' : premiere ? 'Grâce à toi, la ville change. Va vite voir !' : 'Encore réussi ! Les bons gestes, ça s’entretient.';
     $('#fin-dedans').innerHTML = '<div class="fin-carte' + (tout && premiere ? ' finale' : '') + '"><div class="fin-etoiles" role="img" aria-label="' + et + ' étoile' + (et > 1 ? 's' : '') + ' sur 3">' + [1, 2, 3].map(k => '<i class="' + (k <= et ? 'on' : '') + '" style="--i:' + k + '">' + G.d('etoileOr') + '</i>').join('') + '</div>' +
-      '<h2>' + titre + '</h2><p class="fin-texte">' + texte + '</p>' +
-      (age === '7' && m.savoir ? '<div class="savoir"><b>Le sais-tu ?</b><p>' + m.savoir + '</p></div>' : '') +
-      (paquet ? '<a class="paquet" id="lien-paquet" href="' + paquet + '"><svg viewBox="0 0 60 70" aria-hidden="true"><rect x="6" y="6" width="48" height="60" rx="7" fill="#3f8fd4"/><rect x="6" y="6" width="48" height="16" rx="7" fill="#2f6fae"/><path d="M30 28l4.5 9.5 10.5 1.2-7.8 7.2 2.1 10.3L30 51l-9.3 5.2 2.1-10.3-7.8-7.2 10.5-1.2Z" fill="#ffcf4a"/></svg><span><b>Un paquet de Cartes des sciences !</b><small>Touche pour l’ouvrir dans ton album</small></span></a>' : '') +
+      '<h2>' + typo(titre) + '</h2><p class="fin-texte">' + typo(texte) + '</p>' +
+      (age === '7' && m.savoir ? '<div class="savoir"><b>Le sais-tu\u00a0?</b><p>' + m.savoir + '</p></div>' : m.retiens ? '<div class="savoir retiens"><b>À retenir</b><p>' + m.retiens + '</p></div>' : '') +
+      (paquet ? '<a class="paquet" id="lien-paquet" href="' + paquet + '"><svg viewBox="0 0 60 70" aria-hidden="true"><rect x="6" y="6" width="48" height="60" rx="7" fill="#3f8fd4"/><rect x="6" y="6" width="48" height="16" rx="7" fill="#2f6fae"/><path d="M30 28l4.5 9.5 10.5 1.2-7.8 7.2 2.1 10.3L30 51l-9.3 5.2 2.1-10.3-7.8-7.2 10.5-1.2Z" fill="#ffcf4a"/></svg><span><b>Un paquet de Cartes des sciences\u00a0!</b><small>Touche pour l’ouvrir dans ton album</small></span></a>' : '') +
       '<div class="actions"><button type="button" class="gros" id="fin-suite">Voir la ville' + FLECHE + '</button></div></div>';
     const f = $('#fin'); f.hidden = false; f.className = 'voile ouvert';
     sons.fanfare(); Fete.lancer(tout && premiere ? 160 : 90);
-    apres(() => dire(titre + ' ' + texte + (paquet ? ' Tu gagnes un paquet de cartes des sciences !' : '')), 600);
+    apres(() => dire(titre + ' ' + (m.retiens && premiere && !tout ? m.retiens : texte) + (paquet ? ' Tu gagnes un paquet de cartes des sciences !' : '')), 600);
     $('#fin-suite').addEventListener('click', () => { sons.clic(); fermerFin(); carte(premiere ? m.ville : null); });
     apres(() => { try { $('#fin-suite').focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 700);
   }

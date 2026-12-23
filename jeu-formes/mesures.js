@@ -4,7 +4,8 @@
   var M = {};
   // quatre réponses possibles autour de la bonne, jamais en dessous de « mini »
   M.choix = function (rep, mini) {
-    var debut = Math.max(mini === undefined ? 1 : mini, rep - 1 - (rep % 3 === 0 ? 1 : 0)), out = [];
+    // la bonne réponse n'est pas toujours au même rang
+    var debut = Math.max(mini === undefined ? 1 : mini, rep - Math.floor(Math.random() * 4)), out = [];
     for (var i = 0; i < 4; i++) out.push(debut + i);
     return out;
   };

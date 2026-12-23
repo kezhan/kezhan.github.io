@@ -34,7 +34,7 @@ var NIVEAUX = {
   colere:    { nom: 'colères', mots: [['agacé', 'agacée'], ['fâché', 'fâchée'], ['furieux', 'furieuse']] },
   joie:      { nom: 'joies', mots: [['content', 'contente'], ['joyeux', 'joyeuse'], ['fou de joie', 'folle de joie']] },
   tristesse: { nom: 'tristesses', mots: [['un peu triste', 'un peu triste'], ['triste', 'triste'], ['très triste', 'très triste']] },
-  peur:      { nom: 'peurs', mots: [['un peu inquiet', 'un peu inquiète'], ['a peur', 'a peur'], ['a très peur', 'a très peur']] }
+  peur:      { nom: 'peurs', mots: [['un peu peur', 'un peu peur'], ['peur', 'peur'], ['très peur', 'très peur']] }
 };
 
 var CHEMINS = {
