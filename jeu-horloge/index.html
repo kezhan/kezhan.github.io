@@ -27,11 +27,11 @@
     <div class="ages">
       <button type="button" class="age" data-age="4">
         <span class="dessin" data-lutin="petit"></span>
-        <b>4 ans</b><span class="quoi">La journée et les heures pile</span>
+        <b>4 ans</b><i class="medaille" hidden></i><span class="quoi">La journée et les heures pile</span>
       </button>
       <button type="button" class="age" data-age="7">
         <span class="dessin" data-lutin="grand"></span>
-        <b>7 ans</b><span class="quoi">Demies, quarts et minutes</span>
+        <b>7 ans</b><i class="medaille" hidden></i><span class="quoi">Demies, quarts et minutes</span>
       </button>
     </div>
   </section>
@@ -56,11 +56,16 @@
 
   <section id="final" class="voile" hidden>
     <p class="sur">Minuit sonne !</p>
-    <h2>Joyeux Noël !</h2>
+    <h2>Joyeux Noël&nbsp;!</h2>
     <p class="histoire">Tu as rallumé les 10 lumières : l’horloge du village est réparée, et le Père Noël est passé juste à l’heure.</p>
+    <a id="paquet" href="../cartes/" hidden>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="6" width="24" height="34" rx="4" transform="rotate(10 25 23)" fill="#fff8ec" stroke="#1d2340" stroke-width="2.4"/><rect x="9" y="8" width="24" height="34" rx="4" transform="rotate(-8 21 25)" fill="#d8443a" stroke="#1d2340" stroke-width="2.4"/><path d="m20.4 16.5 2.5 5.2 5.7.7-4.2 3.9 1.1 5.6-5.1-2.8-5 2.8 1-5.6-4.1-3.9 5.6-.7z" fill="#f6c85f"/></svg>
+      <span>Un paquet de cartes à ouvrir&nbsp;!</span>
+      <svg class="va" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
     <div class="choix">
-      <button type="button" id="rejouer">Rejouer</button>
-      <button type="button" id="changer">Changer d’âge</button>
+      <button type="button" id="rejouer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M18 3v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Rejouer</button>
+      <button type="button" id="changer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Changer d’âge</button>
       <a href="../jeux/">Retour aux jeux</a>
     </div>
   </section>
