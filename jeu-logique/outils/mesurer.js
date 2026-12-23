@@ -83,10 +83,10 @@ async function ouvrir(navigateur, stockage) {
   await page.waitForFunction(() => window.Jardin && document.body.dataset.ecran === 'accueil');
   const cdp = await contexte.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: RALENTI });
-  page.cdp = cdp; return page;
+  page.cdp = cdp; await attendre(600); return page;   // le jeu ignore les touchers 380 ms après chaque changement d'écran
 }
 async function point(page, sel) { return page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }; }, sel); }
-async function toucher(page, sel) { const c = await point(page, sel); await page.touchscreen.tap(c.x, c.y); }
+async function toucher(page, sel) { await page.waitForSelector(sel, { state: 'visible', timeout: 15000 }); const c = await point(page, sel); await page.touchscreen.tap(c.x, c.y); }
 async function toucherChrono(page, sel) {
   const c = await point(page, sel), attente = page.evaluate(() => window.__m.reaction());
   await attendre(30); await page.touchscreen.tap(c.x, c.y); return attente;
@@ -126,7 +126,8 @@ async function passe(navigateur) {
   page = await ouvrir(navigateur, '');
   await toucher(page, '.age[data-age="4"]'); await attendre(900); await toucher(page, '.plant[data-i="0"]');
   await page.waitForFunction(() => document.body.dataset.ecran === 'jeu' && window.Jardin.etat.mod); await attendre(1500);
-  r.jeu = await fenetre(navigateur, page, async () => { await attendre(1200); const t = []; for (let k = 0; k < 10; k++) { t.push(await toucherChrono(page, `.piece[data-v="${1 + k % 2}"]`)); await attendre(240); } return t; });
+  r.jeu = await fenetre(navigateur, page, async () => { await attendre(1200); const t = [], vs = await page.evaluate(() => [...document.querySelectorAll('.piece')].map(e => e.dataset.v));   // les pièces encore proposées (le tirage change)
+    for (let k = 0; k < 10; k++) { t.push(await toucherChrono(page, `.piece[data-v="${vs[k % Math.min(2, vs.length)]}"]`)); await attendre(240); } return t; });
   await page.context().close();
   // --- le labyrinthe de 4 ans ---
   page = await ouvrir(navigateur, JSON.stringify({ son: true, 4: { faits: [0, 1] }, 7: { faits: [] } }));
