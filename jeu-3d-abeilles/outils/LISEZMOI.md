@@ -26,6 +26,15 @@ débordement et d'erreur de console.
     CALME=1 node outils/jouer.mjs 4                   # avec « réduire les animations »
     SANS_PAQUET=1 node outils/jouer.mjs 7             # comme si ../cartes/paquet.js n'existait pas
 
+## Les cas tordus, la fluidité, les images
+
+    node outils/epreuves.mjs              # sauvegarde abîmée, doigts, écran tourné, sans WebGL, tailles au doigt…
+    node outils/epreuves.mjs mission5     # une seule partie (voir la liste en haut du fichier)
+    node outils/mesurer.mjs               # appels de dessin, triangles, délai du doigt (processeur ralenti 4 fois)
+    node outils/captures.mjs apres        # images de outils/avant-apres/
+
+L'export du modèle range les couleurs et les normales sur 4 octets (`allege` dans `atelier.py`) : fichier un tiers plus léger.
+
 ## Adresses utiles pendant la mise au point
 
 - `index.html?age=7&m=4` : ouvrir directement une mission.
