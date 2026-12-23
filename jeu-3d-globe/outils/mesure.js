@@ -16,8 +16,9 @@ const tout = { muet: true, fait: { 4: {}, 7: {} } };
   const info = () => page.evaluate(() => { const i = __globe.monde.rendu.info; return { appels: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, programmes: i.programs.length }; });
   const lignes = [];
   const noter = async nom => { await pause(1500); const i = await info(); lignes.push([nom, i.appels, i.triangles, i.geometries, i.textures, i.programmes]); };
+  let q = '?q=0';
   const mission = async (age, n) => {
-    await accueil(page, '?q=0');                     // on repart de l'accueil : aucune fenêtre ne traîne
+    await accueil(page, q);                     // on repart de l'accueil : aucune fenêtre ne traîne
     await page.tap('.age[data-age="' + age + '"]'); await pause(600);
     await page.tap('#bPasseport'); await pause(300);
     await page.tap('#pPages li:nth-child(' + n + ') button'); await pause(1800);
@@ -31,8 +32,9 @@ const tout = { muet: true, fait: { 4: {}, 7: {} } };
   console.log(['scène', 'appels', 'triangles', 'géométries', 'textures', 'programmes'].join(' | '));
   lignes.forEach(l => console.log(l.join(' | ')));
 
-  // le délai toucher -> image suivante, processeur ralenti 4 fois
-  await mission(4, 2);
+  // le délai toucher -> image suivante, processeur ralenti 4 fois ; image la plus légère (?q=2), celle d'une tablette lente
+  if (process.env.GLOBE_DELAI === '0') { await nav.close(); return; }
+  q = '?q=2'; await mission(4, 2); await pause(6000);
   await page.evaluate(() => {
     window.__delais = [];
     let t0 = 0;
