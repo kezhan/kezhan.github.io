@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L'île des jeux</title>
+<meta name="description" content="Une île en 3D où chaque lieu est un jeu : on la fait tourner, on touche un lieu, et on joue.">
+<meta name="theme-color" content="#4fa3f0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="saut" href="#liste">Aller à la liste des jeux</a>
+
+<section id="scene" aria-label="L'île en 3D">
+  <div id="toile"></div>
+
+  <header class="barre">
+    <h1>L'île des jeux</h1>
+    <div class="outils">
+      <button type="button" id="bouton-heure" class="rond" aria-label="Changer l'heure sur l'île : jour, soir, nuit" title="Jour, soir, nuit">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M4.9 19.1l1.9-1.9M17.2 6.8l1.9-1.9"/></g></svg>
+      </button>
+      <a class="bouton" href="#liste">Liste des jeux</a>
+    </div>
+  </header>
+
+  <p id="chargement" role="status"><span class="bateau" aria-hidden="true"></span>L'île arrive…</p>
+  <p id="aide" hidden>Fais tourner l'île, puis touche un lieu !</p>
+  <div id="bulle" hidden></div>
+
+  <button type="button" id="retour" class="bouton" hidden>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Toute l'île
+  </button>
+
+  <div id="quartiers" role="group" aria-label="Voler vers un quartier" hidden></div>
+
+  <article id="etiquette" aria-live="polite" hidden>
+    <button type="button" class="fermer" aria-label="Fermer et revoir toute l'île">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+    </button>
+    <div class="vignette"></div>
+    <p class="ou"></p>
+    <h2></h2>
+    <p class="quoi"></p>
+    <a class="jouer" href="#">Jouer</a>
+  </article>
+</section>
+
+<main id="liste" tabindex="-1">
+  <header>
+    <h2>Tous les jeux de l'île</h2>
+    <a class="bouton" href="#scene" id="vers-ile">Retour à l'île</a>
+  </header>
+  <p class="dit">Les mêmes jeux, en simple liste, rangés par quartier.</p>
+  <div id="liste-jeux"><p>La liste arrive…</p></div>
+  <noscript><p>Cette page a besoin de JavaScript. Tous les jeux sont aussi sur <a href="../jeux/">le sommaire des jeux</a>.</p></noscript>
+</main>
+
+<script src="jeux.js"></script>
+<script src="liste.js"></script>
+<script type="module" src="ile.js"></script>
+<script nomodule>document.documentElement.className += ' sans-3d';</script>
+</body>
+</html>
