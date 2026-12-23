@@ -483,7 +483,7 @@
   var avant = 0;
   function boucleNeige(t) {
     var dt = Math.min(0.05, (t - avant) / 1000); avant = t;
-    peindreNeige(dt, t);
+    if ($('#bravo').hidden) peindreNeige(dt, t);   // sous le voile du bravo la neige ne se voit pas : on ne la repeint pas
     imageNeige = calme() || document.hidden ? 0 : requestAnimationFrame(boucleNeige);
   }
   function relancerNeige() {
