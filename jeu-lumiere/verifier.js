@@ -4,20 +4,31 @@
 //   prisme  : même chose en tournant le prisme, et sans prisme la lumière n'atteint pas l'écran ;
 //   ombres, Soleil, Lune, matières, jour et nuit : chaque but est atteignable par le geste permis et n'est pas gagné d'avance ;
 //   physique : l'angle de réflexion égale l'angle d'incidence, l'ombre du style tombe sur les lignes horaires en toute saison…
+//   tirages : chaque défi est un modèle dont D.tirer fait une partie (objet, étoile, heure, question, angles de départ, table
+//             retournée…) ; 150 tirages de chacun sont rejoués : faisables, pas gagnés d'avance, textes complets, et variés.
 'use strict';
 var L = require('./lumiere.js'), D = require('./defis.js');
 var erreurs = 0;
-function note(ok, texte) { console.log((ok ? '  ✓ ' : '  ✗ ') + texte); if (!ok) erreurs++; }
+var muet = false;                        // pendant les tirages, seuls les problèmes sont écrits
+function note(ok, texte) { if (!ok || !muet) console.log((ok ? '  ✓ ' : '  ✗ ') + texte); if (!ok) erreurs++; }
+function graine(g) { var s = g * 7919 + 17; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 function proche(a, b, e) { return Math.abs(a - b) <= (e || 1e-6); }
 
 ['4', '7'].forEach(function (age) {
   var liste = D[age];
   console.log('\n— ' + age + ' ans : ' + liste.length + ' défis —');
   note(liste.length >= 10, 'au moins 10 défis');
-  liste.forEach(function (d, n) {
-    var nom = (n + 1) + '. ' + d.titre + ' (' + d.type + ')';
+  function verifie(d, n, complet, plus) {
+    var nom = (n + 1) + '. ' + d.titre + ' (' + d.type + ')' + (plus || '');
     if (!d.titre || !d.dire || !d.bravo) note(false, nom + ' : texte manquant');
-    if (d.type === 'banc') {
+    if (d.type === 'banc' && !complet) {
+      var s0 = D.regles.banc(d, d.solution), loin = d.miroirs.every(function (m, i) { var e = Math.abs(m.a - d.solution[i]) % 180; return Math.min(e, 180 - e) >= 30; }), presque = false, i, dd;
+      for (i = 0; i < d.miroirs.length; i++) for (dd = -8; dd <= 8; dd += 0.5) { var aa = d.miroirs.map(function (m) { return m.a; }); aa[i] += dd; if (D.regles.banc(d, aa).gagne) presque = true; }
+      note(!D.regles.banc(d).gagne && !presque && loin && s0.gagne && s0.reflets.length === d.miroirs.length, nom + ' : départ ' + JSON.stringify(d.miroirs.map(function (m) { return m.a; })) + ', solution ' + JSON.stringify(d.solution));
+    } else if (d.type === 'prisme' && !complet) {
+      note(!D.regles.prisme(d, d.prisme.a).gagne && !D.regles.prisme(d, d.prisme.a - 12).gagne && !D.regles.prisme(d, d.prisme.a + 12).gagne && D.regles.prisme(d, d.solution).gagne && d.etapes[1].choix.indexOf(d.etapes[1].question) >= 0 && d.etapes[1].choix.every(function (c) { return c === d.etapes[1].question || d.aides[c]; }),
+        nom + ' : départ ' + d.prisme.a + '°, question ' + d.etapes[1].question);
+    } else if (d.type === 'banc') {
       var nb = d.miroirs.length, pas = nb > 2 ? 1 : 0.5, N = Math.round(180 / pas), tot = Math.pow(N, nb), g = 0, moins = 0, k, j, a = [], best = null;
       for (k = 0; k < tot; k++) {
         var r = k; for (j = 0; j < nb; j++) { a[j] = (r % N) * pas; r = Math.floor(r / N); }
@@ -54,17 +65,17 @@ function proche(a, b, e) { return Math.abs(a - b) <= (e || 1e-6); }
       if (d.mode === 'choisir') { var gagnants = d.panneaux.filter(function (m) { return D.regles.matiere(m) === d.but; }); note(gagnants.length === 1 && D.regles.matiere(null) === 'net', nom + ' : un seul panneau convient (' + gagnants.join() + ')'); }
       else note(d.objets.every(function (m) { return { net: 'transparent', diffus: 'translucide', ombre: 'opaque' }[D.regles.matiere(m)] === L.MATIERES[m].genre; }) && ['transparent', 'translucide', 'opaque'].every(function (g) { return d.objets.some(function (m) { return L.MATIERES[m].genre === g; }); }), nom + ' : ' + d.objets.length + ' matières, les trois familles présentes');
     } else if (d.type === 'terre') {
-      note(D.regles.terre('jour', 180).gagne && !D.regles.terre('nuit', 180).gagne && D.regles.terre('nuit', 0).gagne && !D.regles.terre('jour', 90).gagne && !D.regles.terre('nuit', 90).gagne, nom + ' : jour face au Soleil, nuit à l’opposé, ni l’un ni l’autre à la limite');
+      note(!D.regles.terre('nuit', d.depart || 180).gagne && D.regles.terre('jour', d.depart || 180).gagne && D.regles.terre('jour', 180).gagne && !D.regles.terre('nuit', 180).gagne && D.regles.terre('nuit', 0).gagne && !D.regles.terre('jour', 90).gagne && !D.regles.terre('nuit', 90).gagne, nom + ' : jour face au Soleil, nuit à l’opposé, ni l’un ni l’autre à la limite');
     } else if (d.type === 'soleil') {
       d.etapes.forEach(function (e, ne) {
         if (e.question !== undefined) {
           var om = L.ombreStyle(D.SOLEIL.style, D.LAT, L.soleil(e.question, D.LAT, 0));
-          note(e.choix.indexOf(e.question) >= 0 && proche(om.angle, L.ligneHoraire(e.question, D.LAT), 1e-6), nom + ' étape ' + (ne + 1) + ' : à ' + e.question + ' h l’ombre est sur la ligne ' + e.question);
+          note(e.choix.indexOf(e.question) >= 0 && e.choix.length === 3 && e.choix.every(function (c, i) { return c >= 7 && c <= 17 && e.choix.indexOf(c) === i; }) && e.question !== d.etapes[0].but && proche(om.angle, L.ligneHoraire(e.question, D.LAT), 1e-6), nom + ' étape ' + (ne + 1) + ' : à ' + e.question + ' h l’ombre est sur la ligne ' + e.question);
           return;
         }
         var h, ok = [];
         for (h = D.SOLEIL.heures[0]; h <= D.SOLEIL.heures[1]; h += 0.01) if (D.regles.soleil(d, ne, h).gagne) ok.push(h);
-        note(ok.length > 5 && !D.regles.soleil(d, ne, d.depart).gagne, nom + ' étape ' + (ne + 1) + ' : gagné de ' + ok[0].toFixed(2) + ' h à ' + ok[ok.length - 1].toFixed(2) + ' h (' + ok.length + ' centièmes d’heure)');
+        note(ok.length > 5 && !D.regles.soleil(d, ne, ne ? 12 : d.depart).gagne, nom + ' étape ' + (ne + 1) + ' : gagné de ' + ok[0].toFixed(2) + ' h à ' + ok[ok.length - 1].toFixed(2) + ' h (' + ok.length + ' centièmes d’heure)');
       });
     } else if (d.type === 'lune') {
       var e0 = d.depart;
@@ -72,6 +83,27 @@ function proche(a, b, e) { return Math.abs(a - b) <= (e || 1e-6); }
     } else if (d.type === 'theatre') {
       note(d.choix.indexOf(d.objet) >= 0 && d.choix.every(function (c) { return D.FORMES[c]; }), nom + ' : ' + d.objet + ' parmi ' + d.choix.join(', '));
     } else note(false, nom + ' : type inconnu');
+  }
+  liste.forEach(function (modele, n) {
+    muet = false;
+    verifie(modele, n, true);              // le modèle lui-même, avec la recherche de toutes les solutions
+    var vus = {}, k, retourne = null, t, restes = 0;
+    muet = true;
+    for (k = 0; k < 150; k++) {
+      t = D.tirer(modele, graine(k + 1 + n * 1000));
+      if (/\{\w+\}/.test([t.titre, t.dire, t.bravo].concat(Object.keys(t.aides || {}).map(function (c) { return t.aides[c]; }), (t.etapes || []).map(function (e) { return (e.dire || '') + (e.bravo || ''); })).join(' '))) restes++;
+      verifie(t, n, false, ' tirage ' + k);
+      if (t.type === 'banc' && !retourne && t.lampe.x !== modele.lampe.x) retourne = t;
+      vus[JSON.stringify([t.objet, t.choix, t.etoile, t.miroirs && t.miroirs.map(function (m) { return m.a; }), t.lampe && t.lampe.x, t.panneaux, t.type === 'matiere' && t.objets, t.depart, t.prisme && t.prisme.a, (t.etapes || []).map(function (e) { return [e.but, e.fois, e.question, e.choix]; })])] = 1;
+    }
+    muet = false;
+    if (retourne) verifie(retourne, n, true, ', table retournée');
+    note(restes === 0 && Object.keys(vus).length >= 3, (n + 1) + '. ' + modele.titre + ' : 150 tirages rejoués, ' + Object.keys(vus).length + ' parties différentes' + (restes ? ', ' + restes + ' texte(s) incomplet(s)' : ''));
+    if (modele.type === 'theatre' || (modele.type === 'matiere' && modele.mode === 'choisir')) {   // la bonne réponse n'est pas toujours à la même place
+      var places = [0, 0, 0];
+      for (k = 0; k < 150; k++) { t = D.tirer(modele, graine(k + 7 + n * 1000)); if (t.type === 'theatre') places[t.choix.indexOf(t.objet)]++; else places[t.panneaux.map(function (m) { return D.regles.matiere(m) === t.but; }).indexOf(true)]++; }
+      note(Math.min.apply(null, places) >= 25, (n + 1) + '. ' + modele.titre + ' : place de la bonne réponse sur 150 tirages : ' + places.join(' / '));
+    }
   });
 });
 
