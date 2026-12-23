@@ -177,7 +177,7 @@ h1 span { color: var(--or); }
 
 /* L'atelier libre */
 .atelier { height: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) clamp(150px, 19vw, 220px); gap: var(--marge); max-width: 1240px; margin: 0 auto; }
-.outils { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-content: center; }
+.outils { display: grid; grid-template-columns: repeat(2, var(--o)); gap: 10px; align-content: center; }
 .outils { --o: clamp(58px, 7.4vw, 78px); }
 .outil { width: var(--o); height: var(--o); border: 0; border-radius: 22px; padding: 0; display: grid; place-items: center; background: var(--papier); color: var(--encre);
   box-shadow: 0 5px 0 #d3c19c, 0 10px 18px rgba(5, 8, 30, .35); transition: transform .12s; }
