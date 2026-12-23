@@ -39,7 +39,7 @@ export function lieu(k, dr, s, sortie = new V3()) {          // un point d'un mi
   return sortie.set(r * Math.cos(th), 0, r * Math.sin(th));
 }
 // les points d'eau : la mare de la savane, le bras de rivière de la jungle, le trou du phoque, l'oasis
-const MARES = [[0, 29, -1, 6.5, 1.5], [1, 14.5, 10.5, 5.5, 1.5], [2, 10.5, -5.5, 3.3, 1.4], [3, 22, -9, 5.5, 1.4]].map(([k, dr, s, R, p]) => { const c = lieu(k, dr, s); return { x: c.x, z: c.z, R, p, k }; });
+const MARES = [[0, 29, -1, 6.5, 1.5], [1, 14.3, 9.0, 5.5, 1.5], [2, 10.5, -5.5, 3.3, 1.4], [3, 22, -9, 5.5, 1.4]].map(([k, dr, s, R, p]) => { const c = lieu(k, dr, s); return { x: c.x, z: c.z, R, p, k }; });
 const W = [0, 0, 0, 0];
 export function hauteur(x, z) {
   const r = Math.hypot(x, z), th = Math.atan2(z, x), w = poids(th, W), d = r - RT, ad = Math.abs(d);
@@ -52,6 +52,9 @@ export function hauteur(x, z) {
   const hd = dune * dune * 3.6 * doux((ad - 9) / 14) + .6 + (n1 - .5) * 1.4 + bord * (9 + dune * 9) + centre * (5 + dune * 6);
   let h = w[0] * hs + w[1] * hj + w[2] * hb + w[3] * hd;
   h *= doux((ad - 2.4) / 5.5);                               // la piste est plate
+  // la clairière où vivent les animaux est presque plate : aucune bosse ne cache un animal couché (le caïman, la vipère, le phoque)
+  const sa = Math.abs(((th + Math.PI / 4) % (Math.PI / 2) + Math.PI / 2) % (Math.PI / 2) - Math.PI / 4) * RT;
+  h = mel(h, h * .3 + .12, doux((20 - sa) / 5) * doux((d + 1) / 3) * doux((24 - d) / 7));
   for (const m of MARES) { const q = Math.hypot(x - m.x, z - m.z); if (q < m.R * 1.5) h = mel(h, -m.p, doux(1.25 - q / m.R)); }
   return h;
 }
@@ -414,6 +417,8 @@ export function zoneLibre(haut, bas) { haut = borne(haut, 0, .6); bas = borne(ba
 // L'affût : d'où l'appareil regarde la clairière. Le recul est le plus petit qui montre toute la clairière (et la jeep)
 // dans la largeur de l'écran et dans la hauteur de la zone libre : les animaux sont aussi grands que possible.
 const affut = { fait: false, R: 12, H: 5.5, tang: 0 };
+const rayon = new THREE.Raycaster(), vc = new V3();
+const ANGLES = [[.62, .78], [.25, .97], [.88, .47], [-.2, .98], [.98, .15]];   // (vers l'avant, vers la piste) : de trois quarts face d'abord
 function calculeAffut() {
   const v = THREE.MathUtils.degToRad(M.cam.fov), tv = Math.tan(v / 2), th = tv * M.cam.aspect, F = zone.vb - zone.vh;
   // du pied du plus proche à la tête de la girafe (ou un peu de ciel, quand on regarde de haut)
@@ -440,8 +445,18 @@ function cadre(dt, direct) {
     // de trois quarts face, du côté de la piste : on voit sa tête, et le paysage derrière lui
     va.set(Math.cos(b.cap), 0, -Math.sin(b.cap)); vb.set(Math.sin(b.cap), 0, Math.cos(b.cap));
     if (vb.dot(b.N) > 0) vb.negate();
-    vue.bp.copy(vue.bc).addScaledVector(va, dist * .62).addScaledVector(vb, dist * .78);
-    vue.bp.y = Math.max(hauteur(vue.bp.x, vue.bp.z) + 1.3, vue.bc.y + dist * .16);
+    const pose = ([f, l]) => { vue.bp.copy(vue.bc).addScaledVector(va, dist * f).addScaledVector(vb, dist * l); vue.bp.y = Math.max(hauteur(vue.bp.x, vue.bp.z) + 1.3, vue.bc.y + dist * .16); };
+    const cle = vue.zoom + ' ' + innerWidth + ' ' + innerHeight + ' ' + k;
+    if (vue.zcle !== cle) {                                    // une fois par gros plan : si un arbre ou la jeep bouche la vue, on tourne un peu autour de l'animal
+      vue.zcle = cle; vue.zk = ANGLES[0];
+      const obstacles = [M.jeep, ...groupes[b.def.milieu].children.filter(o => o.isInstancedMesh || o.isMesh)];
+      for (const a of ANGLES) {
+        pose(a); vc.copy(vue.bc).sub(vue.bp); const d = vc.length();
+        rayon.set(vue.bp, vc.divideScalar(d)); rayon.far = d - b.rayon * .5;
+        if (!rayon.intersectObjects(obstacles, true).length) { vue.zk = a; break; }
+      }
+    }
+    pose(vue.zk);
   } else if (M.enRoute) {                                      // en route : derrière la jeep, un peu vers l'intérieur
     const s = jeep.sens;
     surPiste(th - s * 12.5 / RT, -3.2, 5.2, vue.bp); surPiste(th + s * 9 / RT, 5, 1.2, vue.bc);
@@ -583,7 +598,6 @@ export function animalSous(x, y, marge = 26) {
   return mieux;
 }
 // pour les essais (outils/jouer.mjs) : ce qui cache un animal à l'appareil — un arbre, la jeep, une dune — ou null si on le voit bien
-const rayon = new THREE.Raycaster();
 export function masque(id) {
   const b = M.betes[id]; b.centre(va); vb.copy(va).sub(M.cam.position); const d = vb.length();
   rayon.set(M.cam.position, vb.divideScalar(d)); rayon.far = d - b.rayon * .6;

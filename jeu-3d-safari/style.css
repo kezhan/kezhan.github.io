@@ -133,7 +133,7 @@ body[data-age="4"] #milieux button { width: 6em; height: 6em; }
 #ordre { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: .7em; padding: .7em .9em; border-radius: 1.5em; background: rgba(255, 249, 234, .9); box-shadow: 0 .4em 1.2em rgba(0, 0, 0, .22); max-width: 100%; }
 #cases, #tuiles { display: flex; gap: .45em; align-items: center; flex-wrap: wrap; justify-content: center; }
 #cases i { font-style: normal; font-size: 1.7em; font-weight: 800; color: #8a7a4a; }
-.case, .tuile { min-width: 7.2em; min-height: 3.1em; padding: .3em .8em; border-radius: 1em; font-size: 1.15em; font-weight: 700; }
+.case, .tuile { min-width: 7.2em; min-height: max(3.1em, 44px); padding: .3em .8em; border-radius: 1em; font-size: 1.15em; font-weight: 700; }
 .case { background: #fff; border: .16em dashed #b89a5a; color: #b89a5a; }
 .case.pleine { border-style: solid; border-color: var(--encre); color: var(--encre); background: #fff6d8; }
 .case.faux { border-color: var(--rouge); background: #ffe2d8; animation: secoue .4s; }
@@ -172,7 +172,7 @@ body[data-age="4"] #milieux button { width: 6em; height: 6em; }
 #fiche li { margin-top: .25em; }
 #fiche .alerte { color: #b23a1c; }
 body[data-age="4"] #fiche ul { font-size: 1.3em; list-style: none; padding: 0; }
-#fermeAlbum { font-size: 1.2em; min-height: 2.8em; }
+#fermeAlbum { font-size: 1.2em; min-height: max(2.8em, 44px); }
 
 /* téléphone et écrans debout */
 @media (max-width: 700px) {

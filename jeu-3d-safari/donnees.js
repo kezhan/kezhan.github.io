@@ -53,7 +53,7 @@ export const ANIMAUX = [
     signe: 'Le singe a une longue queue et un visage clair.',
     fait: 'Très malin : certains capucins se servent de pierres comme d’outils pour casser les noix.',
     menace: null, cri: 'crie', verbe: 'Le singe crie : hou, hou, ha, ha !' },
-  { id: 'caiman', nom: 'caïman', le: 'le caïman', du: 'du caïman', un: 'un caïman', milieu: 1, dr: 9.8, s: 8.4, ech: 1.5, tour: [1.6, 0.6], vit: .35, pas: .5, bas: true,
+  { id: 'caiman', nom: 'caïman', le: 'le caïman', du: 'du caïman', un: 'un caïman', milieu: 1, dr: 9.6, s: 6.9, ech: 1.5, tour: [1.6, 0.6], vit: .35, pas: .5, bas: true,
     classe: 'reptile', regime: 'carnivore', mange: 'Il attrape des poissons et d’autres animaux au bord de l’eau.',
     signe: 'Le caïman est un cousin du crocodile, vert et couvert d’écailles.',
     fait: 'Ses yeux et ses narines sont sur le dessus de la tête : il voit et respire en restant caché sous l’eau.',
