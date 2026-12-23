@@ -214,8 +214,8 @@
   const avecArticle = nom => {
     if (SANS_ARTICLE.has(nom)) return nom;
     if (/^(Îles|États|Émirats|Philippines|Pays-Bas|Bahamas|Terres)/.test(nom)) return 'les ' + nom;
-    if (/^[AEIOUYÉÈÎ]/.test(nom)) return "l'" + nom;
-    return (/e$/.test(nom.split(/[ -]/)[0]) && !MASCULINS_EN_E.has(nom) ? 'la ' : 'le ') + nom;
+    if (/^[AEIOUÉÈÎ]/.test(nom)) return "l'" + nom;
+    return (nom === 'Sierra Leone' || /e$/.test(nom.split(/[ -]/)[0]) && !MASCULINS_EN_E.has(nom) ? 'la ' : 'le ') + nom;
   };
   const continentDe = (p, lon) => p.cont === 'EU+AS' ? (lon < 60 && lon > 0 ? 'EU' : 'AS') : p.cont;
   // à quel(s) océan(s) appartient ce point d'eau ? Les mers bordières douteuses répondent à deux noms, les mers fermées à aucun.
