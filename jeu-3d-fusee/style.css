@@ -133,7 +133,7 @@ body[data-age="7"] #texte { font-size: 1.18em; }
 .touche.rouge { background: var(--corail); color: #fff; box-shadow: 0 .26em 0 #9c2f1d, 0 .6em 1.2em rgba(0, 0, 0, .3); }
 .touche.rouge.tenue { background: #ff8a5c; box-shadow: 0 .06em 0 #9c2f1d; }
 .touche.geant { min-width: 9em; min-height: 4.6em; font-size: 1.5em; border-radius: 2.4em; }
-#tableau { position: absolute; right: .7em; top: calc(var(--haut) + 5em); width: min(46vw, 17em); background: rgba(19, 26, 51, .86); color: var(--papier); border-radius: 1.2em; padding: .6em .8em; display: grid; gap: .45em;
+#tableau { position: absolute; right: .7em; top: calc(var(--haut) + 6.3em); width: min(46vw, 17em); background: rgba(19, 26, 51, .86); color: var(--papier); border-radius: 1.2em; padding: .6em .8em; display: grid; gap: .45em;
   box-shadow: 0 0 0 .12em rgba(255, 255, 255, .2), 0 .5em 1.2em rgba(0, 0, 0, .3); pointer-events: none; }
 .ligne { display: grid; grid-template-columns: 1fr auto; gap: .1em .5em; align-items: baseline; font-weight: 700; line-height: 1.1; }
 .ligne output { font-weight: 800; font-size: 1.15em; font-variant-numeric: tabular-nums; }
@@ -142,7 +142,7 @@ body[data-age="7"] #texte { font-size: 1.18em; }
 .ligne .barre s { position: absolute; top: 0; bottom: 0; background: rgba(125, 255, 176, .3); }
 .ligne[data-etat="bon"] .barre u { background: #6fdc8c; } .ligne[data-etat="bon"] output { color: #8ff0a8; }
 .ligne[data-etat="mal"] .barre u { background: var(--corail); } .ligne[data-etat="mal"] output { color: #ff9c8a; }
-#viseur { position: absolute; left: .7em; top: calc(var(--haut) + 5em); width: 9.5em; height: 9.5em; border-radius: 50%; background: rgba(19, 26, 51, .8); box-shadow: 0 0 0 .14em rgba(255, 255, 255, .3), 0 .5em 1.2em rgba(0, 0, 0, .3); pointer-events: none; overflow: hidden; }
+#viseur { position: absolute; left: .7em; top: calc(var(--haut) + 6.3em); width: 9.5em; height: 9.5em; border-radius: 50%; background: rgba(19, 26, 51, .8); box-shadow: 0 0 0 .14em rgba(255, 255, 255, .3), 0 .5em 1.2em rgba(0, 0, 0, .3); pointer-events: none; overflow: hidden; }
 #viseur .rond { position: absolute; left: 50%; top: 50%; width: 24%; height: 24%; margin: -12% 0 0 -12%; border-radius: 50%; border: .16em solid #7dffb0; }
 #viseur .trait { position: absolute; background: rgba(255, 255, 255, .35); }
 #viseur .trait.h { left: 6%; right: 6%; top: 50%; height: 1px; } #viseur .trait.v { top: 6%; bottom: 6%; left: 50%; width: 1px; }

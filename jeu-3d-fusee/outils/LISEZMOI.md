@@ -76,7 +76,7 @@ seule fois par mission, la voix (lue d'office à 4 ans, sur demande à 7 ans), l
 l'onglet est caché, la qualité qui s'allège toute seule, les mouvements réduits, et l'accueil et le plan à sept
 tailles d'écran.
 
-    node jeu-3d-fusee/outils/mesure.js captures/ 1180 820 2      # largeur, hauteur, points par pixel
+    node jeu-3d-fusee/outils/mesure.js captures/ 1180 820        # largeur, hauteur (2 points par pixel)
     node jeu-3d-fusee/outils/vue.js vue.jpg 7 8 844 390 1500 descente
 
 `mesure.js` relève, au début de chaque mission, les appels de dessin, les triangles, les textures et la taille de
@@ -85,7 +85,19 @@ le processeur ralenti quatre fois. `vue.js` fait une seule capture d'un début d
 
 ### Mesures (décembre 2026, tablette 1180 × 820 à 2 points par pixel, qualité la plus belle)
 
-MESURES
+| | Avant | Après |
+|---|---|---|
+| Image calculée (écran 2360 × 1640) | 2065 × 1435 = 2,96 millions de points | 1858 × 1291 = 2,40 millions (−19 %) |
+| Alunissage, 4 ans / 7 ans | 19 / 27 appels, 107 788 / 108 444 triangles | 19 / 28 appels, 75 756 / 76 620 triangles (−30 %) |
+| Station, 4 ans (« Tout flotte ! ») | 37 appels, 45 140 triangles, ombres portées | 31 appels, 43 126 triangles, sans passe d'ombres |
+| Amarrage, 7 ans | 42 appels, 59 260 triangles | 41 appels, 58 460 triangles |
+| Les autres missions | 9 à 73 appels, 13 690 à 66 000 triangles | inchangées |
+| Derrière le plan / l'écran de fin | une image à chaque tour | une sur deux / une sur trois |
+| Doigt → réaction, processeur ÷ 4 (médiane / pire) | 686 / 1 157 ms | 521 / 857 ms |
+
+Les comptes (appels, triangles, points) sont exacts. Les durées viennent d'un rendu logiciel sur une machine
+partagée : elles ne valent que l'une par rapport à l'autre, et ne disent rien d'une vraie tablette. Textures :
+3 à 13 par scène, la plus grande fait 1536 × 768 (inchangé).
 
 `avant-apres/` garde quelques captures d'avant et d'après ces retouches.
 
