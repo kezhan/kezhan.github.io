@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le royaume des échecs</title>
+<meta name="description" content="Apprendre les échecs pièce par pièce, pour les 4 et 7 ans : la tour, le fou, le roi, le cavalier, le pion, l’échec, le mat en un coup, et une vraie partie pour finir.">
+<meta name="theme-color" content="#bfe3f5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<svg id="decor" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g fill="#fff" opacity=".85"><path d="M120 110 q10 -34 46 -22 q22 -30 54 -4 q34 -4 30 26z"/><path d="M880 70 q8 -26 36 -16 q18 -24 42 -4 q26 -2 24 20z"/><path d="M560 150 q6 -20 28 -12 q14 -18 32 -2 q20 -2 18 14z"/></g>
+  <path d="M0 330 Q180 230 380 310 T760 290 T1200 300 V500 H0Z" fill="#a9dfb8"/>
+  <g class="chateau" transform="translate(905 140)" stroke="#3b2d5c" stroke-width="4" stroke-linejoin="round">
+    <path d="M40 150 V60 h-8 V38 h12 v10 h10 V38 h12 v10 h10 V38 h12 v22 h-8 v90z" fill="#f3e6ff"/>
+    <path d="M150 150 V80 h-8 V58 h12 v10 h10 V58 h12 v10 h10 V58 h12 v22 h-8 v70z" fill="#f3e6ff"/>
+    <path d="M80 150 V96 h70 v54z" fill="#e4d2f7"/>
+    <path d="M26 38 L64 -6 L102 38z" fill="#ff6b5a"/><path d="M136 58 L174 18 L212 58z" fill="#ff6b5a"/>
+    <path d="M64 -6 V-30 l22 8 l-22 8" fill="#ffc93c"/>
+    <path d="M102 150 v-22 q0 -14 13 -14 t13 14 v22z" fill="#7b5ea7"/>
+    <path d="M56 78 v16 M168 96 v14" stroke-linecap="round"/>
+  </g>
+  <path d="M0 390 Q260 300 560 370 T1200 350 V500 H0Z" fill="#7fcf95"/>
+  <path d="M0 450 Q300 400 640 440 T1200 420 V500 H0Z" fill="#5fbf7a"/>
+  <g fill="#3fa565"><path d="M130 392 l22 -50 l22 50z"/><path d="M172 398 l16 -36 l16 36z"/><path d="M700 384 l20 -46 l20 46z"/></g>
+</svg>
+
+<header id="barre">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux">← Jeux</a>
+  <button type="button" id="maison" aria-label="Voir tous les défis" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 14h4v4H4zM10 14h4v4h-4zM16 14h4v4h-4z"/></svg>
+  </button>
+  <span id="num" hidden></span>
+  <button type="button" id="redire" aria-label="Écouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z" fill="none"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" fill="none" stroke-width="2.6"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</header>
+
+<main>
+  <section id="accueil" class="panneau">
+    <p class="ruban">Il était une fois…</p>
+    <h1>Le royaume <span>des échecs</span></h1>
+    <p class="histoire">Dans ce royaume, chaque pièce a sa façon de marcher. Apprends à les connaître, une par une&nbsp;!</p>
+    <div class="ages">
+      <button type="button" class="age" data-age="4"><span class="portrait" data-portrait="4"></span><b>4 ans</b><span>La tour, le fou et le roi</span></button>
+      <button type="button" class="age" data-age="7"><span class="portrait" data-portrait="7"></span><b>7 ans</b><span>Toutes les pièces, le mat, une vraie partie</span></button>
+    </div>
+  </section>
+
+  <section id="carte" class="panneau" hidden>
+    <h2>Le chemin du royaume</h2>
+    <ol id="etapes"></ol>
+    <div class="choix"><button type="button" id="changer">Changer d’âge</button></div>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="scene">
+      <div id="cadre"><div id="plateau" role="application" aria-label="Le plateau du défi"></div></div>
+      <div id="cartes" hidden></div>
+    </div>
+    <aside id="cote">
+      <div id="guide">
+        <div id="mascotte" aria-hidden="true"></div>
+        <div id="bulle" aria-live="polite"><b id="titre"></b><span id="texte"></span></div>
+      </div>
+      <div id="compteurs" aria-live="polite"></div>
+      <div id="niveaux" hidden role="group" aria-label="Force de l’adversaire">
+        <button type="button" data-niveau="1">Page<small>facile</small></button>
+        <button type="button" data-niveau="2">Écuyer<small>moyen</small></button>
+        <button type="button" data-niveau="3">Chevalier<small>fort</small></button>
+      </div>
+      <div id="actions">
+        <button type="button" id="indice" aria-label="Un indice"><span class="pic">?</span><span class="mot">Indice</span></button>
+        <button type="button" id="annuler" hidden aria-label="Reprendre mon dernier coup"><span class="pic">↶</span><span class="mot">Reprendre</span></button>
+        <button type="button" id="recommencer" aria-label="Recommencer"><span class="pic">↺</span><span class="mot">Recommencer</span></button>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<div id="promo" class="voile" hidden>
+  <div class="carton" role="dialog" aria-label="Choisis la pièce de ta promotion">
+    <h2>Ton pion est promu&nbsp;!</h2>
+    <p>Choisis ce qu’il devient&nbsp;:</p>
+    <div id="promoChoix"></div>
+  </div>
+</div>
+
+<div id="voile" class="voile" hidden>
+  <section id="bravo" class="carton" role="dialog" aria-labelledby="bravoTitre">
+    <div class="etoiles" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2 id="bravoTitre">Bravo&nbsp;!</h2>
+    <p id="bravoTexte"></p>
+    <a id="paquet" hidden><span class="paquetCartes" aria-hidden="true"><i></i><i></i><i></i></span><span>Étape réussie&nbsp;: tu as gagné un paquet de cartes&nbsp;!<b>Ouvrir mon paquet</b></span></a>
+    <div class="choix">
+      <button type="button" id="refaire" aria-label="Refaire ce défi"><span class="pic">↺</span><span class="mot">Refaire</span></button>
+      <button type="button" id="versCarte" aria-label="Voir le chemin du royaume"><span class="mot">Le chemin</span></button>
+      <button type="button" id="suivant" class="grand" aria-label="Défi suivant"><span class="mot">Suivant</span><span class="pic">➜</span></button>
+    </div>
+  </section>
+</div>
+<div id="fete" aria-hidden="true"></div>
+
+<script src="../cartes/paquet.js"></script>
+<script src="moteur.js"></script>
+<script src="defis.js"></script>
+<script src="pieces.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
