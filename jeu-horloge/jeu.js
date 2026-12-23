@@ -232,8 +232,8 @@ function construire() {
 
   var fleche = '<path d="M0 -15 A15 15 0 1 1 -13 7.5" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/><path d="M-19 -2 L-21 12 L-7 6Z" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>';
   s += '<g id="boutons">' +
-    '<g id="btnMoins" class="btn" role="button" tabindex="0" aria-label="Reculer les aiguilles" transform="translate(741 480)"><g class="fond"><circle r="36" fill="#1d2340" stroke="#f6c85f" stroke-width="4"/><g transform="scale(-1 1)">' + fleche + '</g></g></g>' +
-    '<g id="btnPlus" class="btn" role="button" tabindex="0" aria-label="Avancer les aiguilles" transform="translate(1069 480)"><g class="fond"><circle r="36" fill="#1d2340" stroke="#f6c85f" stroke-width="4"/>' + fleche + '</g></g>' +
+    '<g id="btnMoins" class="btn" role="button" tabindex="0" aria-label="Reculer les aiguilles" transform="translate(741 480)"><circle r="43" fill="#fff" fill-opacity="0"/><g class="fond"><circle r="36" fill="#1d2340" stroke="#f6c85f" stroke-width="4"/><g transform="scale(-1 1)">' + fleche + '</g></g></g>' +
+    '<g id="btnPlus" class="btn" role="button" tabindex="0" aria-label="Avancer les aiguilles" transform="translate(1069 480)"><circle r="43" fill="#fff" fill-opacity="0"/><g class="fond"><circle r="36" fill="#1d2340" stroke="#f6c85f" stroke-width="4"/>' + fleche + '</g></g>' +
     '<g id="btnCloche" class="btn" role="button" tabindex="0" aria-label="Sonner la cloche pour vérifier" transform="translate(905 573)"><g class="fond"><circle r="50" fill="#b5802f"/><circle r="45" cy="-3" fill="#f6c85f"/><circle r="45" cy="-3" fill="none" stroke="#fff3b0" stroke-width="3"/>' +
       '<path transform="translate(0 -5) scale(1.15)" d="M0 -24 C-4 -24 -5 -20 -5 -18 C-16 -14 -17 -2 -17 6 C-17 12 -22 14 -22 18 H22 C22 14 17 12 17 6 C17 -2 16 -14 5 -18 C5 -20 4 -24 0 -24Z" fill="#a3352e"/><circle cx="0" cy="22" r="5.5" fill="#a3352e"/></g></g>' +
     '</g>';

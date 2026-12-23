@@ -196,15 +196,15 @@ h2 { color: var(--or); }
   #guirlande { height: 30px; } #guirlande i { transform: scale(.7); transform-origin: 50% 0; top: 2px; } #guirlande i:nth-child(2n) { top: 5px; }
   #carte { top: 30px; left: calc(8px + var(--gauche)); width: min(48vw, 400px); padding: 6px 10px 8px; border-radius: 18px; }
   .entete { margin-bottom: 3px; } #num, #periode { font-size: 12px; } #periode svg { width: 16px; height: 16px; }
-  #redire { width: 38px; height: 38px; box-shadow: 0 3px 0 #1c6e4b; }
+  #redire { width: 44px; height: 44px; box-shadow: 0 3px 0 #1c6e4b; }
   .ico, .badge { width: 54px; height: 54px; min-width: 54px; border-radius: 14px; } .badge { font-size: 32px; } .badge.long { font-size: 16px; max-width: 96px; }
   .badge small { font-size: 10px; }
   .tuile .ico { width: 66px; height: 66px; } #carte.ordre #images { gap: 6px; }
   #titre { font-size: 16px; } #consigne { font-size: 13px; margin-top: 2px; } #aide { font-size: 12.5px; padding: 4px 8px; margin-top: 4px; }
   .voile { top: 8px; left: calc(8px + var(--gauche)); padding: 10px 14px 12px; border-radius: 20px; width: min(52vw, 440px); }
   .sur { font-size: 12px; } .histoire { margin-bottom: 8px; font-size: 13px; } .age { padding: 6px 6px 8px; border-radius: 16px; }
-  .choix button, .choix a { padding: 8px 14px; font-size: 15px; }
-  #barre a, #barre button { height: 36px; min-width: 36px; line-height: 36px; font-size: 13px; } #barre button { width: 36px; }
+  .choix button, .choix a { padding: 8px 14px; font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; }
+  #barre a, #barre button { font-size: 13px; }
 }
 /* écran debout : l'horloge prend la largeur, la carte passe au-dessus */
 @media (max-aspect-ratio: 1/1) {
