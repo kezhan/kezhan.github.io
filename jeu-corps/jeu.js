@@ -500,8 +500,8 @@ function moteurPoumons(m, fin) {
   function boucle(t) {
     if (!vivant) return;
     var dt = Math.min(.05, (t - tPrec) / 1000 || 0); tPrec = t;
-    v = Math.max(0, Math.min(1, v + (tenu ? dt / (M && !M.lent ? .55 : 1.5) : -dt / (M && !M.lent ? .45 : 1.1))));
-    lobes.style.transform = 'scale(' + (.9 + v * .2) + ')';
+    var nv = Math.max(0, Math.min(1, v + (tenu ? dt / (M && !M.lent ? .55 : 1.5) : -dt / (M && !M.lent ? .45 : 1.1))));
+    if (nv !== v) { v = nv; lobes.style.transform = 'scale(' + (.9 + v * .2) + ')'; }   // poumons au repos : rien à redessiner
     raf = requestAnimationFrame(boucle);
   }
   function grain(entre) {

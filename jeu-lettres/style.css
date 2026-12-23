@@ -70,7 +70,7 @@ h1 { margin: 0; display: flex; align-items: flex-end; justify-content: center; g
   display: flex; flex-direction: column; align-items: center; line-height: 1.15; transition: transform .15s; }
 .age:nth-child(1) { transform: rotate(-2deg); } .age:nth-child(2) { transform: rotate(1.6deg); }
 .age:hover { transform: translateY(-4px) rotate(0); } .age:active { transform: translateY(4px); box-shadow: 0 3px 0 #d9cfae; }
-.age svg { width: clamp(70px, 14vh, 120px); height: auto; animation: balance 3.4s ease-in-out infinite; }
+.age svg { width: clamp(70px, 14vh, 120px); height: auto; animation: balance 3.4s steps(12) infinite; }   /* petits pas de moins d'un pixel : même mouvement à l'œil, sept dessins par seconde au lieu de soixante */
 .age:nth-child(2) svg { animation-delay: -1.7s; }
 @keyframes balance { 50% { transform: rotate(7deg) translateY(-3px); } }
 .age b { font-size: clamp(28px, 5vh, 40px); font-weight: 800; color: var(--encre); }
@@ -111,11 +111,12 @@ h1 { margin: 0; display: flex; align-items: flex-end; justify-content: center; g
 #modele #demo { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .8; }
 #modele .fl { fill: none; stroke: #6f8fe0; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 #modele .num circle { fill: #fff; stroke: #9aa3c7; stroke-width: 2.5; } #modele .num text { font: 800 17px "Baloo 2", sans-serif; fill: #6b7399; text-anchor: middle; }
-#modele .num.ici circle { fill: var(--vert); stroke: #fff; stroke-width: 3; animation: bat 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+#modele .num.ici circle { fill: var(--vert); stroke: #fff; stroke-width: 3; animation: bat 1.2s steps(5) infinite; transform-box: fill-box; transform-origin: center; }
 #modele .num.ici text { fill: #fff; }
 @keyframes bat { 50% { transform: scale(1.22); } }
 #cocci { pointer-events: none; transition: opacity .3s; }
-#cocci .saute { animation: saute 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+/* fluidité : ces deux petits battements faisaient redessiner toute la feuille soixante fois par seconde pendant que l'enfant écrit ; en pas d'un pixel, huit fois suffisent */
+#cocci .saute { animation: saute 1.3s steps(5) infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes saute { 50% { transform: scale(1.12); } }
 body.bravo #modele #cours, body.bravo #modele #route, body.bravo #modele #avance, body.bravo #modele #fleches, body.bravo #modele #nums, body.bravo #modele .f { opacity: 0; }
 body.bravo #cocci .saute { animation: danse .7s ease-in-out 2; }
