@@ -16,6 +16,7 @@
     vide: 'Pas de maison ici\u00a0: le cadeau tombe dans la neige.',
     deja: 'Cette maison a déjà son cadeau.',
     reste: 'Il reste des maisons sans cadeau. Ajoute des ordres\u00a0!',
+    manque: 'Il reste des maisons sans cadeau. ',
     plein: 'Plus de place\u00a0! Enlève un bloc, ou utilise «\u00a0répéter\u00a0».',
     comble: 'Plus de place\u00a0! Enlève un bloc.',
     rien: 'Touche les ordres pour préparer ton programme.',
@@ -399,7 +400,7 @@
     if (res.issue === 'gagne') { await pause(500); if (jeton === etat.jeton) gagner(); return; }
 
     /* ça coince : on montre où, on laisse regarder, puis le traîneau revient au départ. Rien n'est perdu. */
-    SON.oups(); dire(MOTS[res.issue], true); etat.echecs += 1;
+    SON.oups(); dire(res.issue === 'reste' && TT.compter(etat.prog) >= p.max ? MOTS.manque + motPlein() : MOTS[res.issue], true); etat.echecs += 1;
     if (erreur) {
       etat.coince = erreur.chemin;
       var b = $('[data-chemin="' + erreur.chemin.join('.') + '"]', piste); if (b) { b.classList.remove('actif'); b.classList.add('coince'); }
