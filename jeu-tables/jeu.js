@@ -13,9 +13,22 @@
   // ---------- la mémoire (localStorage) ----------
   var CLE = 'tables-progres';
   var mem = { son: true, fait: { '4': [], '7': [] }, srs: {}, tour: 0 };
+  // On ne reprend de la sauvegarde que ce qui a la bonne forme : une mémoire abîmée (ou écrite par une autre version) ne doit jamais bloquer le jeu.
+  function borne(x, min, max) { x = Math.floor(Number(x)); return x >= min ? Math.min(x, max) : min; }   // NaN, texte, négatif : min
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
-    if (lu && lu.fait && lu.fait['4'] && lu.fait['7']) { mem = lu; mem.srs = mem.srs || {}; mem.tour = mem.tour || 0; }
+    if (lu && typeof lu === 'object') {
+      mem.son = lu.son !== false;
+      mem.tour = borne(lu.tour, 0, 1e9);
+      ['4', '7'].forEach(function (a) {
+        var l = lu.fait && lu.fait[a];
+        if (Array.isArray(l)) T.ETAPES[a].forEach(function (e, i) { if (l[i] === true) mem.fait[a][i] = true; });
+      });
+      if (lu.srs && typeof lu.srs === 'object') T.faits([2, 3, 4, 5, 6, 7, 8, 9, 10]).forEach(function (n) {
+        var f = lu.srs[n];
+        if (f && typeof f === 'object') mem.srs[n] = { b: borne(f.b, 0, T.BOITE_MAX), r: borne(f.r, 0, 3), v: borne(f.v, 0, mem.tour) };
+      });
+    }
   } catch (e) { /* pas de mémoire : on joue quand même */ }
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
   var hasard = T.alea((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0);
@@ -47,42 +60,51 @@
     fanfare: function () { [392, 523, 659, 784, 659, 784, 1047].forEach(function (f, i) { note(f, i * 0.15, 0.3, 'triangle', 0.15); note(f / 2, i * 0.15, 0.3, 'sine', 0.07); }); }
   };
   function choisirVoix() {
-    if (!window.speechSynthesis) return;
-    var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
-    voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
+    try {
+      var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+      voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
+    } catch (e) { voix = null; }
   }
+  // Mirette est-elle en train de parler ? (pour ne pas lui couper la parole en passant à l'exercice suivant)
+  function enTrainDeParler() { try { return !!mem.son && !!window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending); } catch (e) { return false; } }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
   function dire(txt) {
     if (!mem.son || !window.speechSynthesis || !txt) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/×/g, ' fois ').replace(/÷/g, ' partagé en ').replace(/=/g, ' égale '));
+      var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').replace(/×/g, ' fois ').replace(/÷/g, ' partagé en ').replace(/=/g, ' égale '));
       u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = 1.1; if (voix) u.voice = voix;
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix : la consigne reste écrite */ }
   }
 
   // ---------- l'état ----------
-  var J = { age: '4', mode: 'etape', etape: 0, ex: null, i: 0, etoiles: 0, but: 0, erreur: false, dette: false, fini: false, phase: 0, saisie: '', bloque: false, gen: 0,
+  var J = { age: '4', mode: 'etape', etape: 0, ex: null, i: 0, etoiles: 0, but: 0, erreur: false, dette: false, promesse: false, fini: false, phase: 0, saisie: '', bloque: false, gen: 0,
     surValider: null, surTaille: null, voix: '', rythme: 1, frais: 0, session: null };
   function apres(ms, f) { var g = J.gen; setTimeout(function () { if (g === J.gen) f(); }, ms * J.rythme); }
   function humeur(h) { $('mascotte').dataset.humeur = h || ''; }
   function pause(ms) { J.bloque = true; zone.classList.add('attend'); apres(ms, function () { J.bloque = false; zone.classList.remove('attend'); }); }
   function secouer(e) { e.classList.remove('secoue'); void e.offsetWidth; e.classList.add('secoue'); }
 
-  var NOMS = { champignon: ['champignon', 'champignons'], etoile: ['étoile', 'étoiles'], cristal: ['cristal', 'cristaux'], baie: ['baie', 'baies'], plume: ['plume', 'plumes'],
-    luciole: ['luciole', 'lucioles'], feuille: ['feuille', 'feuilles'], biscuit: ['biscuit', 'biscuits'] };
+  var NOMS = { champignon: ['champignon', 'champignons', 'un'], etoile: ['étoile', 'étoiles', 'une'], cristal: ['cristal', 'cristaux', 'un'], baie: ['baie', 'baies', 'une'], plume: ['plume', 'plumes', 'une'],
+    luciole: ['luciole', 'lucioles', 'une'], feuille: ['feuille', 'feuilles', 'une'], biscuit: ['biscuit', 'biscuits', 'un'] };
   function nom(ing, n) { return NOMS[ing][n > 1 ? 1 : 0]; }
+  function de(ing, n) { var x = nom(ing, n); return (/^[aeiouyéèêh]/i.test(x) ? 'd’' : 'de ') + x; }   // « d’étoiles », « de plumes »
+  function un(ing) { return NOMS[ing][2]; }                                                           // « un » champignon, « une » étoile
+  function nb(n, ing) { return n === 1 ? un(ing) : n; }                                               // à voix haute : « une étoile », pas « un étoile »
+  function maj(x) { x = String(x); return x.charAt(0).toUpperCase() + x.slice(1); }
+  // La typographie française : une espace insécable avant ? ! : ; et dans les guillemets, pour qu'aucun signe ne reste seul au début d'une ligne.
+  function typo(html) { return String(html).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
   var POTIONS = ['#7af0c8', '#ff7fa8', '#6fd6ff', '#ffd34d', '#b98aff', '#ff9d6b', '#5fd17a', '#4fe0e0', '#ffb3d1', '#ffe14d', '#9ad0ff', '#ffc94d'];
 
   // ---------- les briques communes ----------
   function consigne(html, parle) {
-    $('consigne').innerHTML = html;
+    $('consigne').innerHTML = typo(html);
     J.voix = parle || html;
     if (J.age === '4') dire(J.voix);
   }
   function aide(html, parle) {
-    aideEl.innerHTML = html; aideEl.hidden = false;
+    aideEl.innerHTML = typo(html); aideEl.hidden = false;
     aideEl.classList.remove('entre'); void aideEl.offsetWidth; aideEl.classList.add('entre');
     if (J.age === '4') dire(parle || html);
   }
@@ -161,7 +183,7 @@
   }
   function bouton(texte, f) {
     forme('valide');
-    var b = cree('button', 'gros', '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 34L24 16" fill="none"/><path d="M28 3l2.500 6 6.500.700-5 4.300 1.600 6.300-5.600-3.400-5.600 3.400 1.600-6.300-5-4.300 6.500-.700z"/></svg><span>' + texte + '</span>');
+    var b = cree('button', 'gros', '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 34L24 16" fill="none"/><path d="M28 3l2.500 6 6.500.700-5 4.300 1.600 6.300-5.600-3.400-5.600 3.400 1.600-6.300-5-4.300 6.500-.700z"/></svg><span>' + typo(texte) + '</span>');
     b.addEventListener('click', function () { if (!J.bloque && !J.fini) f(); });
     zone.appendChild(b);
   }
@@ -214,8 +236,8 @@
     })();
     var gauche = cree('div', 'gauche'); gauche.appendChild(recette); gauche.appendChild(etagere);
     vue.appendChild(gauche); vue.appendChild(marmite);
-    if (autant) consigne('Mets <b>autant</b> de ' + nom(ex.ing, 2) + ' que de ' + nom(ex.modele, 2) + '.');
-    else consigne('Mets <b>' + ex.n + '</b> ' + nom(ex.ing, ex.n) + ' dans le chaudron.');
+    if (autant) consigne('Mets <b>autant</b> ' + de(ex.ing, 2) + ' que ' + de(ex.modele, 2) + '.');
+    else consigne('Mets <b>' + ex.n + '</b> ' + nom(ex.ing, ex.n) + ' dans le chaudron.', 'Mets ' + nb(ex.n, ex.ing) + ' ' + nom(ex.ing, ex.n) + ' dans le chaudron.');
     bouton('Ça y est !', function () {
       var k = dedans.children.length, n = ex.n;
       if (!k) { secouer(etagere); return; }
@@ -226,9 +248,9 @@
         var s = '<span class="deuxrangs">';
         for (var c = 0; c < Math.max(k, n); c++) s += '<span class="duo">' + (c < n ? D.ic(ex.modele) : '<i class="vide"></i>') + (c < k ? D.ic(ex.ing) : '<i class="vide"></i>') + '</span>';
         aide(s + '</span><span>' + (k > n ? 'Il y a <b>' + (k - n) + '</b> ' + nom(ex.ing, k - n) + ' en trop.' : 'Il manque <b>' + (n - k) + '</b> ' + nom(ex.ing, n - k) + '.') + '</span>',
-          'Un ' + nom(ex.ing, 1) + ' pour chaque ' + nom(ex.modele, 1) + '. ' + (k > n ? 'Il y en a ' + (k - n) + ' en trop.' : 'Il en manque ' + (n - k) + '.'));
-      } else if (k > n) aide('Il y en a <b>' + k + '</b>. C’est trop : enlève-en <b>' + (k - n) + '</b>.');
-      else aide('Il y en a <b>' + k + '</b>. Il en faut <b>' + n + '</b> : encore <b>' + (n - k) + '</b> !');
+          maj(un(ex.ing)) + ' ' + nom(ex.ing, 1) + ' pour chaque ' + nom(ex.modele, 1) + '. ' + (k > n ? 'Il y en a ' + nb(k - n, ex.ing) + ' en trop.' : 'Il en manque ' + nb(n - k, ex.ing) + '.'));
+      } else if (k > n) aide('Il y en a <b>' + k + '</b>. C’est trop : enlève-en <b>' + (k - n) + '</b>.', 'Il y en a ' + nb(k, ex.ing) + '. C’est trop : enlève-en ' + nb(k - n, ex.ing) + '.');
+      else aide('Il y en a <b>' + k + '</b>. Il en faut <b>' + n + '</b> : encore <b>' + (n - k) + '</b> !', 'Il y en a ' + nb(k, ex.ing) + '. Il en faut ' + nb(n, ex.ing) + ' : encore ' + nb(n - k, ex.ing) + ' !');
       pause(d);
     });
   };
@@ -248,11 +270,12 @@
       bocal.appendChild(b);
     })();
     vue.appendChild(bocal);
-    consigne('Combien de ' + nom(ex.ing, 2) + ' dans le bocal ?');
+    consigne('Combien ' + de(ex.ing, 2) + ' dans le bocal ?');
     choixNombres(ex.choix, ex.rep, function () {
       vus = ex.n;
       var d = numeroter(bocal.children);
-      aide('Compte en touchant : <b>1, 2, 3…</b>', 'Compte avec moi, en touchant.');
+      var suite = []; for (var v = 1; v <= ex.n; v++) suite.push(v);
+      aide('Compte en touchant : <b>1, 2, 3…</b>', 'Compte avec moi, en touchant : ' + suite.join(', ') + '.');
       return d;
     });
   };
@@ -265,7 +288,7 @@
     vue.appendChild(boite);
     vue.appendChild(cree('div', 'equation petit', '<b>' + ex.n + '</b> et encore <b class="plus">1</b>'));
     apres(900, function () { var c = boite.children[ex.n]; c.innerHTML = D.ic(ex.ing); c.classList.add('nouveau'); son.pose(ex.n + 1); });
-    consigne('<b>' + ex.n + '</b> ' + nom(ex.ing, ex.n) + ', et encore <b>1</b> ! Ça fait combien ?', ex.n + ' ' + nom(ex.ing, ex.n) + ', et encore un. Ça fait combien ?');
+    consigne('<b>' + ex.n + '</b> ' + nom(ex.ing, ex.n) + ', et encore <b>1</b> ! Ça fait combien ?', maj(nb(ex.n, ex.ing)) + ' ' + nom(ex.ing, ex.n) + ', et encore ' + un(ex.ing) + '. Ça fait combien ?');
     choixNombres(ex.choix, ex.rep, function () {
       var s = '<span class="frise">';
       for (var v = 1; v <= 10; v++) s += '<i class="' + (v === ex.n ? 'la' : v === ex.n + 1 ? 'apres' : '') + '">' + (v === ex.n + 1 ? '?' : v) + '</i>';
@@ -398,7 +421,7 @@
       }
       rate();
       convives.children[n.indexOf(max)].classList.add('trop');
-      aide('Ce n’est pas pareil : <b>' + n.join('</b> et <b>') + '</b>. Reprends un biscuit à celui qui en a le plus.', 'Ce n’est pas pareil. Reprends un biscuit à celui qui en a le plus, et donne-le à un autre.');
+      aide('Ce n’est pas pareil : <b>' + n.slice(0, -1).join('</b>, <b>') + '</b> et <b>' + n[n.length - 1] + '</b>. Reprends un biscuit à celui qui en a le plus.', 'Ce n’est pas pareil. Reprends un biscuit à celui qui en a le plus, et donne-le à un autre.');
       pause(900);
     }
     consigne('Partage les <b>' + ex.total + '</b> biscuits : <b>pareil</b> pour chaque hibou.', 'Partage les biscuits. Pareil pour chaque hibou. Touche un hibou pour lui donner un biscuit.');
@@ -408,7 +431,7 @@
   // 7 ans — des paquets égaux : l'addition répétée
   SCENES.groupes = function (ex) {
     vue.className = 's-groupes';
-    var s = '<div class="pots">', somme = [];
+    var s = '<div class="pots" style="--n:' + ex.a + '">', somme = [];
     for (var i = 0; i < ex.a; i++) { s += '<span class="pot" style="--b:' + POTIONS[(i + J.etape) % 12] + '">' + D.fiole() + grille3(ex.b, D.ic('bulle')) + '<b class="cumul" style="animation-delay:' + (CALME.matches ? 0 : i * 260) + 'ms">' + (i === ex.a - 1 ? '?' : (i + 1) * ex.b) + '</b></span>'; somme.push('<b>' + ex.b + '</b>'); }
     vue.innerHTML = s + '</div>' + equation(somme.join(' + ') + ' = ' + TROU) + '<p class="sous">' + ex.a + ' fois ' + ex.b + ', c’est <b>' + ex.a + ' × ' + ex.b + '</b></p>';
     consigne('<b>' + ex.a + '</b> fioles de <b>' + ex.b + '</b> bulles. Combien de bulles en tout ?');
@@ -493,7 +516,7 @@
   SCENES.horloge = function (ex) {
     vue.className = 's-horloge';
     vue.innerHTML = D.horloge(ex.k) + equation('<b>' + ex.k + '</b> × <b>5</b> = ' + TROU);
-    consigne('La grande aiguille montre le <b>' + ex.k + '</b>. Chaque chiffre compte <b>5 minutes</b> : combien de minutes ?');
+    consigne('La grande aiguille montre le <b>' + ex.k + '</b>. Chaque nombre vaut <b>5 minutes</b> : combien de minutes ?');
     attendre(ex.rep, function () {
       vue.querySelectorAll('.minute').forEach(function (m) {
         var i = +m.dataset.i;
@@ -501,7 +524,7 @@
         if (i === ex.k) m.querySelector('text').textContent = '?';
         m.style.animationDelay = (CALME.matches ? 0 : (i - 1) * 200) + 'ms'; m.classList.add('vu');
       });
-      aide('Suis les chiffres en comptant de <b>5 en 5</b> : 5, 10, 15…');
+      aide('Suis les nombres de l’horloge en comptant de <b>5 en 5</b> : 5, 10, 15…');
       return ex.k * 200 + 300;
     });
   };
@@ -587,7 +610,7 @@
     vue.className = 's-division';
     var petit = ex.total <= 30;
     vue.innerHTML = equation('<b>' + ex.total + '</b> ÷ <b>' + ex.parts + '</b> = ' + TROU) + '<div class="appui">' +
-      (petit ? '<div class="tas">' + fois(D.ic('cristal'), ex.total) + '</div>' : '') + '<div class="pots">' + fois('<span class="pot">' + D.fiole() + '</span>', ex.parts) + '</div></div>' +
+      (petit ? '<div class="tas">' + fois(D.ic('cristal'), ex.total) + '</div>' : '') + '<div class="pots" style="--n:' + ex.parts + '">' + fois('<span class="pot">' + D.fiole() + '</span>', ex.parts) + '</div></div>' +
       '<p class="sous">C’est chercher <b>' + ex.parts + ' × ? = ' + ex.total + '</b></p>';
     consigne('<b>' + ex.total + '</b> cristaux à partager entre <b>' + ex.parts + '</b> fioles, pareil dans chacune. Combien par fiole ?');
     attendre(ex.rep, function () {
@@ -598,21 +621,62 @@
   };
 
   // ---------- le déroulement ----------
+  // Ce qu'on retient de l'exercice réussi : Mirette le dit à la place de la consigne (à voix haute à 4 ans). [écrit, dit]
+  function bilan(ex) {
+    var a = ex.a, b = ex.b, r = ex.rep, pl = function (n, mot) { return n + ' ' + mot + (n > 1 ? 's' : ''); };
+    switch (ex.t) {
+      case 'mettre': return ['Oui ! <b>' + ex.n + '</b> ' + nom(ex.ing, ex.n) + '.', 'Oui ! ' + maj(nb(ex.n, ex.ing)) + ' ' + nom(ex.ing, ex.n) + '.'];
+      case 'autant': return ['Oui ! <b>' + ex.n + '</b> et <b>' + ex.n + '</b> : il y en a <b>autant</b>.'];
+      case 'combien': return ['Oui ! Il y a <b>' + ex.n + '</b> ' + nom(ex.ing, ex.n) + '.'];
+      case 'plusun': return ['Oui ! <b>' + ex.n + '</b> et encore <b>1</b>, ça fait <b>' + r + '</b>.', 'Oui ! ' + maj(nb(ex.n, ex.ing)) + ' et encore ' + un(ex.ing) + ', ça fait ' + r + '.'];
+      case 'paires': return ['Oui ! <b>' + ex.p + '</b> paires, ça fait <b>' + r + '</b> chaussettes.'];
+      case 'double': return ['Oui ! <b>' + ex.n + '</b> et <b>' + ex.n + '</b>, ça fait <b>' + r + '</b>.'];
+      case 'sauts': return ['Oui ! De 2 en 2 : <b>' + r.join(', ') + '</b>.'];
+      case 'partage': return ['Oui ! <b>' + ex.total + '</b> biscuits pour <b>' + ex.parts + '</b> hiboux : <b>' + r + '</b> chacun.'];
+      case 'groupes': return [a + ' fois ' + b + ' : <b>' + a + ' × ' + b + ' = ' + r + '</b>.'];
+      case 'rect': return [a + ' rangées de ' + b + ' : <b>' + a + ' × ' + b + ' = ' + r + '</b>.'];
+      case 'fois': return ['À retenir : <b>' + a + ' × ' + b + ' = ' + r + '</b>.'];
+      case 'horloge': return ['La grande aiguille sur le ' + ex.k + ' : <b>' + ex.k + ' × 5 = ' + r + '</b> minutes.'];
+      case 'tourne': return ['<b>' + b + ' × ' + a + ' = ' + a + ' × ' + b + ' = ' + r + '</b> : on peut échanger les deux nombres.'];
+      case 'egal': return ['<b>' + a + ' × ' + b + ' = ' + b + ' × ' + a + '</b> : on peut échanger les deux nombres.'];
+      case 'trou': return [(ex.pos === 2 ? '<b>' + a + ' × ' + r + ' = ' + ex.p + '</b>, comme <b>' + r + ' × ' + a + '</b>' : '<b>' + r + ' × ' + a + ' = ' + ex.p + '</b>') + ' : ' + r + ' paquets de ' + a + '.'];
+      case 'doigts': return ['<b>9 × ' + ex.k + ' = ' + r + '</b> : ' + pl(ex.dizaines, 'dizaine') + ' et ' + pl(ex.unites, 'unité') + '.'];
+      case 'division': return ['<b>' + ex.total + ' ÷ ' + ex.parts + ' = ' + r + '</b>, car <b>' + ex.parts + ' × ' + r + ' = ' + ex.total + '</b>.'];
+    }
+    return ['Oui !'];
+  }
+  var ETOILE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.900 6.300 6.900.800-5.100 4.700 1.400 6.800-6.100-3.400-6.100 3.400 1.400-6.800L2.200 9.100l6.900-.800z"/></svg>';
+  var COEUR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.500 2 12 2 8.200 2 5.300 4.300 3 7.100 3c1.900 0 3.700 1 4.900 2.700C13.200 4 15 3 16.900 3 19.700 3 22 5.300 22 8.200c0 3.800-3 7.300-10 12.800z"/></svg>';
+  // La rangée d'étoiles. À 4 ans, après une erreur, la place de la prochaine étoile montre où l'on en est :
+  // un cœur pendant l'exercice refait ensemble (pas d'étoile en jeu), puis une étoile dorée qui attend (la suivante est pour l'enfant).
   function majEtoiles() {
-    var o = $('etoiles'), s = '', i;
+    var o = $('etoiles'), s = '', i, c;
     if (J.mode === 'tableau') for (i = 0; i < J.session.total; i++) s += '<li class="point' + (J.session.vus[i] === 1 ? ' gagne' : J.session.vus[i] === 0 ? ' aide' : '') + '"></li>';
-    else for (i = 0; i < J.but; i++) s += '<li class="' + (i < J.etoiles ? 'gagne' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.900 6.300 6.900.800-5.100 4.700 1.400 6.800-6.100-3.400-6.100 3.400 1.400-6.800L2.200 9.100l6.900-.800z"/></svg></li>';
+    else for (i = 0; i < J.but; i++) {
+      c = i < J.etoiles ? 'gagne' : i > J.etoiles ? '' : J.dette ? 'ensemble' : J.promesse ? 'promise' : '';
+      s += '<li class="' + c + '">' + (c === 'ensemble' ? COEUR : ETOILE) + '</li>';
+    }
     o.innerHTML = s;
-    o.classList.toggle('rattrape', J.mode !== 'tableau' && J.dette);
-    o.setAttribute('aria-label', J.mode === 'tableau' ? 'Questions de l’entraînement' : J.etoiles + ' étoiles sur ' + J.but);
+    o.setAttribute('aria-label', J.mode === 'tableau' ? 'Questions de l’entraînement' : J.etoiles + ' étoiles sur ' + J.but + (J.dette ? ' ; on refait un exercice ensemble' : J.promesse ? ' ; la prochaine étoile t’attend' : ''));
+  }
+  // Passer à la suite après ms millisecondes, mais sans couper la parole à Mirette (au plus max millisecondes).
+  function quandElleSeTait(ms, max, f) {
+    var g = J.gen, debut = Date.now();
+    (function tour(d) {
+      setTimeout(function () {
+        if (g !== J.gen) return;
+        if (enTrainDeParler() && Date.now() - debut < max * J.rythme) tour(200); else f();
+      }, d);
+    })(ms * J.rythme);
   }
   function poser() {
     J.gen++; J.erreur = false; J.fini = false; J.phase = 0; J.bloque = false; J.saisie = ''; J.surValider = null; J.surTaille = null; J.indice = false;
     humeur(''); vue.className = ''; vue.innerHTML = ''; aideEl.hidden = true; aideEl.innerHTML = ''; sansReponse(); zone.classList.remove('attend');
     $('scene').classList.remove('gagne');
     var e = T.ETAPES[J.age][J.etape];
-    $('etiquette').textContent = J.mode === 'tableau' ? (J.ex.revient ? 'On y revient' : 'Le tableau magique') : J.age === '7' ? 'Potion ' + (J.etape + 1) + ' · ' + e.titre : J.dette ? 'Encore une pour être sûr' : '';
+    $('etiquette').textContent = J.mode === 'tableau' ? (J.ex.revient ? 'On y revient' : 'Le tableau magique') : J.age === '7' ? typo('Potion ' + (J.etape + 1) + ' · ' + e.titre) : J.dette ? 'On refait ensemble' : J.promesse ? 'La prochaine étoile est pour toi' : '';
     $('etiquette').classList.toggle('revient', !!J.ex.revient);
+    $('etiquette').dataset.mot = J.mode === 'tableau' || J.age === '7' ? '' : J.dette ? 'ensemble' : J.promesse ? 'promesse' : '';
     $('scene').style.setProperty('--potion', POTIONS[J.etape % 12]);
     SCENES[J.ex.t](J.ex);
     vue.classList.add('entre');
@@ -632,15 +696,24 @@
     if (J.mode === 'tableau') { suiteTableau(premier); return; }
     // À 4 ans, où l'on choisit parmi quelques nombres : après une erreur, la réussite suivante sert à se rattraper (pas d'étoile,
     // rien de perdu non plus), et les étoiles reviennent à la suivante. Taper au hasard ne remplit donc jamais la rangée d'étoiles.
-    var etoile = premier && !J.dette;
-    if (J.age === '4') J.dette = !premier;
+    // L'enfant ne doit pas rester sans comprendre : Mirette le lui dit gentiment, et la rangée d'étoiles le montre (cœur, puis étoile qui attend).
+    var etoile = premier && !J.dette, rattrape = premier && J.dette, b = bilan(J.ex), ecrit = b[0], dit = b[1] || b[0], mot = '', sorte = '';
+    if (J.age === '4') {
+      J.dette = !premier; J.promesse = rattrape;
+      if (!premier) { mot = 'On en refait une ensemble.'; sorte = 'ensemble'; }
+      else if (rattrape) { ecrit = dit = 'Bravo, tu as compris !'; mot = 'La prochaine étoile est pour toi.'; sorte = 'promesse'; }
+    } else if (!premier) { mot = 'Trouvé avec l’aide : l’étoile, ce sera la prochaine fois.'; sorte = 'ensemble'; }
     if (etoile) { J.etoiles++; son.juste(); } else son.ok();
     majEtoiles();
-    if (etoile) { var li = $('etoiles').children[J.etoiles - 1]; if (li) li.classList.add('pop'); }
-    if (etoile && J.etoiles >= J.but) apres(1500, finEtape); else apres(premier ? 1400 : 1700, suivant);
+    var li = $('etoiles').children[etoile ? J.etoiles - 1 : J.etoiles];
+    if (li && (etoile || sorte)) li.classList.add('pop');
+    if (J.age === '4') { $('etiquette').textContent = ''; $('etiquette').dataset.mot = ''; }      // le mot doux est dans la bulle de Mirette
+    consigne(ecrit + (mot ? ' <span class="mot ' + sorte + '">' + mot + '</span>' : ''), dit + (mot ? ' ' + mot : ''));
+    var gagne = etoile && J.etoiles >= J.but, lire = J.age === '7' && !premier ? 2600 : gagne ? 1500 : premier ? 1400 : 1700;
+    quandElleSeTait(lire, 6000, gagne ? finEtape : suivant);
   }
   function lancerEtape(i) {
-    J.mode = 'etape'; J.etape = i; J.etoiles = 0; J.dette = false; J.i = 0; J.dernier = null; J.but = T.ETAPES[J.age][i].nb;
+    J.mode = 'etape'; J.etape = i; J.etoiles = 0; J.dette = false; J.promesse = false; J.i = 0; J.dernier = null; J.but = T.ETAPES[J.age][i].nb;
     ecran('jeu'); delete $('jeu').dataset.mode; $('cote').hidden = true;
     majEtoiles(); suivant();
   }
@@ -652,14 +725,14 @@
     var dernier = J.etape === n - 1, tout = mem.fait[J.age].filter(Boolean).length >= n;
     $('bravoDessin').innerHTML = '<span class="pot" style="--b:' + POTIONS[J.etape % 12] + '">' + D.fiole() + '</span>' + D.mirette();
     $('bravoDessin').dataset.humeur = 'joie';
-    $('bravoSur').textContent = 'Potion ' + (J.etape + 1) + ' réussie !';
-    $('bravoTitre').textContent = dernier && tout ? 'Te voilà un vrai petit sorcier !' : T.ETAPES[J.age][J.etape].titre;
+    $('bravoSur').textContent = typo('Potion ' + (J.etape + 1) + ' réussie !');
+    $('bravoTitre').textContent = typo(dernier && tout ? 'Te voilà un vrai petit sorcier !' : T.ETAPES[J.age][J.etape].titre);
     $('bravoTexte').textContent = adresse ? 'Tu gagnes un paquet de cartes.' : dernier && tout ? 'Toutes les potions sont prêtes.' : premiereFois ? 'Une nouvelle potion s’ouvre.' : '';
     $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
-    $('suite').hidden = dernier; $('suite').textContent = 'Potion suivante';
-    $('suite').onclick = function () { $('bravo').hidden = true; lancerEtape(J.etape + 1); };
+    $('suite').hidden = dernier; $('suiteTexte').textContent = 'Potion suivante';
+    $('suite').onclick = function () { fermerBravo(); lancerEtape(J.etape + 1); };
     $('bravo').hidden = false; son.fanfare(); fete();
-    if (J.age === '4') dire('Bravo ! La potion est réussie.');
+    if (J.age === '4') dire('Bravo ! La potion est réussie.' + (adresse ? ' Tu gagnes un paquet de cartes.' : ''));
   }
 
   // ---------- le tableau magique : l'entraînement des 7 ans ----------
@@ -712,13 +785,15 @@
     $('bravoSur').textContent = 'Entraînement terminé';
     $('bravoTitre').textContent = s.justes + ' sur ' + s.n + ' du premier coup';
     $('bravoTexte').textContent = sus ? sus + (sus > 1 ? ' produits sont presque sus par cœur.' : ' produit est presque su par cœur.') + ' Ceux qui résistent reviendront plus souvent.' : 'Les produits qui résistent reviendront plus souvent.';
-    $('paquet').hidden = true; $('suite').hidden = false; $('suite').textContent = 'Encore dix';
-    $('suite').onclick = function () { $('bravo').hidden = true; ouvrirTableau(); };
+    $('paquet').hidden = true; $('suite').hidden = false; $('suiteTexte').textContent = 'Encore dix';
+    $('suite').onclick = function () { fermerBravo(); ouvrirTableau(); };
     $('bravo').hidden = false; son.fanfare(); if (s.justes >= s.n - 1) fete();
   }
 
   // ---------- les écrans ----------
-  function arreter() { J.gen++; taire(); J.surValider = null; J.surTaille = null; $('bravo').hidden = true; }
+  function finFete() { clearTimeout(finFete.t); $('fete').innerHTML = ''; }
+  function fermerBravo() { $('bravo').hidden = true; finFete(); }
+  function arreter() { J.gen++; taire(); J.surValider = null; J.surTaille = null; fermerBravo(); }
   function ecran(nom) {
     corps.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu'].forEach(function (s) { $(s).hidden = s !== nom; });
@@ -731,7 +806,7 @@
     $('carteTitre').innerHTML = J.age === '4' ? 'Les potions des <b>4 ans</b>' : 'Les potions des <b>7 ans</b>';
     l.forEach(function (e, i) {
       var ouvert = i === 0 || fait[i - 1] || fait[i], li = cree('li'), b = cree('button', 'potion' + (fait[i] ? ' fait' : ouvert ? ' ouvert' : ' ferme'),
-        '<span class="pot" style="--b:' + POTIONS[i % 12] + '">' + D.fiole() + '<b>' + (i + 1) + '</b></span><span class="nom">' + e.court + '</span>');
+        '<span class="pot" style="--b:' + POTIONS[i % 12] + '">' + D.fiole() + '<b>' + (i + 1) + '</b></span><span class="nom">' + typo(e.court) + '</span>');
       b.disabled = !ouvert; b.dataset.i = i;
       b.setAttribute('aria-label', 'Potion ' + (i + 1) + ' : ' + e.titre + (fait[i] ? ' (réussie)' : ouvert ? '' : ' (fermée)'));
       b.addEventListener('click', function () { son.clic(); lancerEtape(i); });
@@ -744,14 +819,41 @@
   function fete() {
     if (CALME.matches) return;
     var f = $('fete'), cs = ['#ffd34d', '#7af0c8', '#ff7fa8', '#6fd6ff', '#b98aff'];
-    f.innerHTML = '';
+    finFete();
     for (var i = 0; i < 26; i++) {
       var e = cree('i');
       e.style.left = (5 + Math.random() * 90) + '%'; e.style.background = cs[i % 5];
       e.style.animationDelay = (Math.random() * 0.5) + 's'; e.style.setProperty('--dx', Math.round(Math.random() * 160 - 80) + 'px');
       f.appendChild(e);
     }
-    setTimeout(function () { f.innerHTML = ''; }, 2600);
+    finFete.t = setTimeout(finFete, 2700);
+  }
+
+  // Deux doigts posés en même temps (un pouce qui tient la tablette, la main d'un petit frère) : le navigateur ne fabrique alors aucun « click »,
+  // et le jeu semblerait sourd. Chaque doigt qui se lève sans avoir bougé, sur un bouton, vaut donc un toucher.
+  function deuxDoigts() {
+    var poses = {}, geste = [], fait = { b: null, t: 0 };
+    function chaque(e, f) { for (var i = 0; i < e.changedTouches.length; i++) f(e.changedTouches[i]); }
+    function bouton(t) { var el = document.elementFromPoint(t.clientX, t.clientY); return el && el.closest ? el.closest('button') : null; }
+    document.addEventListener('touchstart', function (e) {
+      if (e.touches.length === e.changedTouches.length) { poses = {}; geste = []; }      // premier doigt : un nouveau geste
+      chaque(e, function (t) { geste.push(poses[t.identifier] = { x: t.clientX, y: t.clientY, t: Date.now(), b: bouton(t), seul: true }); });
+      if (e.touches.length > 1) geste.forEach(function (d) { d.seul = false; });
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      chaque(e, function (t) {
+        var d = poses[t.identifier]; delete poses[t.identifier];
+        if (!d || d.seul || !d.b || d.b.disabled || Date.now() - d.t > 700 || Math.abs(t.clientX - d.x) > 14 || Math.abs(t.clientY - d.y) > 14 || bouton(t) !== d.b) return;
+        // deux doigts sur deux boutons différents : ce n'est pas une réponse (sinon il suffirait de poser la main sur tous les nombres)
+        if (geste.some(function (x) { return x.b && x.b !== d.b; })) return;
+        fait = { b: d.b, t: Date.now() }; d.b.click();
+      });
+    }, { passive: true });
+    document.addEventListener('touchcancel', function () { poses = {}; geste = []; }, { passive: true });
+    // si le navigateur fabrique quand même son « click » pour ce doigt, il ne doit pas compter deux fois
+    document.addEventListener('click', function (e) {
+      if (e.isTrusted && fait.b && Date.now() - fait.t < 600 && fait.b.contains(e.target)) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
   }
 
   // ---------- au démarrage ----------
@@ -780,6 +882,9 @@
     });
     window.addEventListener('resize', function () { if (J.surTaille) J.surTaille(); });
     window.addEventListener('pagehide', taire);
+    // onglet caché ou tablette en veille : Mirette se tait et toutes les animations s'arrêtent (style.css, html.cache)
+    document.addEventListener('visibilitychange', function () { document.documentElement.classList.toggle('cache', document.hidden); if (document.hidden) taire(); });
+    deuxDoigts();
     if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
     majSon(); ecran('accueil');
   }
