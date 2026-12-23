@@ -100,8 +100,8 @@ function controleDansLaPage() {
     const s = getComputedStyle(el);
     if ((s.overflowX !== 'visible' || s.textOverflow === 'ellipsis') && el.scrollWidth > el.clientWidth + 1) pb.push('texte coupé : ' + nom(el) + ' « ' + el.textContent.trim().slice(0, 40) + ' »');
     const boite = el.closest('.carte, .case, .aide, .consigne, .carte-fin, .bouton-rond, .epoque, .page, .raison, .gros, .petit, .age, .tampon, .cahier header');
-    const g = document.createRange(); g.selectNodeContents(el); const r = g.getBoundingClientRect();
-    if (r.width && boite && boite !== el) { const b = boite.getBoundingClientRect(); if (r.left < b.left - 2 || r.right > b.right + 2 || r.top < b.top - 2 || r.bottom > b.bottom + 3) pb.push('texte qui sort de sa boîte : ' + nom(el) + ' dans ' + nom(boite) + ' « ' + el.textContent.trim().slice(0, 40) + ' »'); }
+    const g = document.createRange(); g.selectNodeContents(el); const r = g.getBoundingClientRect(), e = el.getBoundingClientRect();
+    if (r.width && boite && boite !== el) { const b = boite.getBoundingClientRect(); if (r.left < b.left - 2 || r.right > b.right + 2 || e.top < b.top - 2 || e.bottom > b.bottom + 3) pb.push('texte qui sort de sa boîte : ' + nom(el) + ' dans ' + nom(boite) + ' « ' + el.textContent.trim().slice(0, 40) + ' »'); }
     if (r.width && !defile(el) && (r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1)) pb.push('texte hors écran : ' + nom(el) + ' « ' + el.textContent.trim().slice(0, 40) + ' »');
   });
   // le hublot et le tableau tiennent dans l'écran
@@ -176,8 +176,10 @@ const JOUER = {
   async intrus(J, m, H) {
     const { page, age } = J;
     for (let i = 0; i < m.manches.length; i++) {
-      const mm = m.manches[i];
-      await J.attendre(a => { const o = document.querySelector('#hublot .objet[data-id="' + a.id + '"]'); const p = document.querySelector('.pions'); return o && !o.classList.contains('trouve') && document.querySelectorAll('#hublot .objet').length === a.n + 1 && p && p.getAttribute('aria-label').indexOf('Étape ' + (a.i + 1) + ' ') === 0; }, { id: mm.intrus, n: mm.n, i }, 'la manche ' + (i + 1) + ' de ' + m.id);
+      await J.attendre(a => { const o = Array.from(document.querySelectorAll('#hublot .objet')).filter(z => a.ids.indexOf(z.dataset.id) >= 0); const p = document.querySelector('.pions'); return o.length === 1 && !o[0].classList.contains('trouve') && document.querySelectorAll('#hublot .objet').length === a.n + 1 && p && p.getAttribute('aria-label').indexOf('Étape ' + (a.i + 1) + ' ') === 0; }, { ids: m.manches.map(z => z.intrus), n: m.manches[i].n, i }, 'la manche ' + (i + 1) + ' de ' + m.id);
+      const idIntrus = await page.evaluate(ids => Array.from(document.querySelectorAll('#hublot .objet')).map(z => z.dataset.id).find(id => ids.indexOf(id) >= 0), m.manches.map(z => z.intrus));
+      if (i === 0) J.vus = []; if (J.vus.indexOf(idIntrus) >= 0) defaut(J.ou, 'le même intrus revient deux fois dans la mission ' + m.id); J.vus.push(idIntrus);
+      const mm = m.manches.find(z => z.intrus === idIntrus);
       await page.waitForTimeout(J.vite ? 150 : 700);
       if (i === 0) await J.controle(m.id + '-intrus');
       const ids = await page.evaluate(() => Array.from(document.querySelectorAll('#hublot .objet')).map(o => o.dataset.id));
@@ -249,15 +251,18 @@ const JOUER = {
       if (k === 0) await J.capture(m.id + '-habille-aide');
       d = (await J.aides()).length; await J.toucher('#choix .carte[data-id="' + e.bon + '"]');
       const a = (await J.attendreAide(d, 'le bon habit')).pop(); if (!a || norm(a.texte) !== norm(e.oui)) defaut(J.ou, 'bravo inattendu (' + m.id + ') : ' + (a && a.texte));
-      if (k === m.etapes.length - 1) await J.controle(m.id + '-habille-fin');
+      if (k === 1) await J.controle(m.id + '-habille-2');
       await J.suite();
     }
   },
   async ordre(J, m) {
     const { page } = J;
     for (let i = 0; i < m.manches.length; i++) {
-      const mm = m.manches[i];
-      await J.attendre(a => { const c = Array.from(document.querySelectorAll('#pioche .carte')); return c.length === a.c.length && a.c.every(id => c.some(b => b.dataset.id === id && !b.disabled)) && !document.querySelector('.case.pleine'); }, { c: mm.cartes }, 'la manche ' + (i + 1) + ' de ' + m.id);
+      await J.attendre(a => { const c = Array.from(document.querySelectorAll('#pioche .carte')), p = document.querySelector('.pions'); return c.length > 1 && c.every(b => !b.disabled) && !document.querySelector('.case.pleine') && p && p.getAttribute('aria-label').indexOf('Étape ' + (a + 1) + ' ') === 0; }, i, 'la manche ' + (i + 1) + ' de ' + m.id);
+      const pioche = await page.evaluate(() => Array.from(document.querySelectorAll('#pioche .carte')).map(b => b.dataset.id));
+      const mm = m.manches.find(z => z.cartes.slice().sort().join() === pioche.slice().sort().join());
+      if (!mm) { defaut(J.ou, 'manche inconnue dans ' + m.id + ' : ' + pioche.join()); throw new Error('manche inconnue'); }
+      if (pioche.join() === mm.cartes.join()) defaut(J.ou, 'les images à ranger sont déjà dans l\'ordre (' + m.id + ')');
       if (i === 0) await J.controle(m.id + '-ordre');
       let d = (await J.aides()).length; await J.toucher('#pioche .carte[data-id="' + mm.cartes[mm.cartes.length - 1] + '"]');
       jugerAide(J, (await J.attendreAide(d, 'une carte dans le désordre')).pop(), m.id + ' désordre', mm.aide);
@@ -271,8 +276,10 @@ const JOUER = {
   async vie(J, m) {
     const { page } = J;
     for (let i = 0; i < m.questions.length; i++) {
-      const q = m.questions[i];
-      await J.attendre(a => { const h = document.querySelector('.question-vie'); return h && h.textContent.replace(/\u00a0/g, ' ') === a.q.replace(/\u00a0/g, ' ') && document.querySelectorAll('.reponses .reponse:not(:disabled)').length === 3; }, { q: q.q }, 'la question ' + (i + 1) + ' de ' + m.id);
+      await J.attendre(a => { const h = document.querySelector('.question-vie'), p = document.querySelector('.pions'); return h && document.querySelectorAll('.reponses .reponse:not(:disabled)').length === 3 && p && p.getAttribute('aria-label').indexOf('Étape ' + (a + 1) + ' ') === 0; }, i, 'la question ' + (i + 1) + ' de ' + m.id);
+      const titre = await page.evaluate(() => document.querySelector('.question-vie').textContent), q = m.questions.find(z => norm(z.q) === norm(titre));
+      if (!q) { defaut(J.ou, 'question inconnue dans ' + m.id + ' : ' + titre); throw new Error('question inconnue'); }
+      if (J.questions && i > 0 && J.questions.indexOf(q.q) >= 0) defaut(J.ou, 'la même question revient deux fois dans ' + m.id); (J.questions = i === 0 ? [] : J.questions).push(q.q);
       await J.controle(m.id + '-vie' + (i + 1), i === 0);
       const textes = await page.evaluate(() => Array.from(document.querySelectorAll('.reponses .reponse')).map(b => b.textContent));
       const kOk = textes.findIndex(t => norm(t) === norm(q.choix.find(c => c.ok).t)), kNon = textes.findIndex((t, k) => k !== kOk), faux = q.choix.find(c => norm(c.t) === norm(textes[kNon]));
@@ -285,8 +292,9 @@ const JOUER = {
       await J.suite();
     }
   },
-  async ranger(J, m) {
+  async ranger(J, m, H) {
     const { page } = J, n = m.cartes.length;
+    J.noms = {}; m.cartes.forEach(id => { J.noms[id] = m.type === 'frise' ? H.EPOQUES.find(e => e.id === id).court : H.INVENTIONS[id].nom; });
     await J.attendre(n => document.querySelectorAll('#pioche .carte').length === n && document.querySelectorAll('.cases .case').length === n, n, 'les cartes de ' + m.id);
     await J.controle(m.id + '-frise');
     const C = id => '#pioche .carte[data-id="' + id + '"]', K = j => '.cases .case[data-j="' + j + '"]';
@@ -294,13 +302,14 @@ const JOUER = {
     let d = (await J.aides()).length; await J.toucher(K(0)); jugerAide(J, (await J.attendreAide(d, 'une case sans carte')).pop(), m.id + ' case sans carte');
     // une carte au mauvais endroit
     d = (await J.aides()).length; await J.toucher(C(m.cartes[n - 1])); await J.toucher(K(0));
-    const a = (await J.attendreAide(d, 'une carte mal placée')).pop(); jugerAide(J, a, m.id + ' mal placée'); if (a && !/^Trop tard/.test(a.texte)) defaut(J.ou, 'aide inattendue pour une carte posée trop tôt sur la frise : ' + a.texte);
+    const a = (await J.attendreAide(d, 'une carte mal placée')).pop(); jugerAide(J, a, m.id + ' mal placée'); if (a && !/trop tôt sur la frise/.test(norm(a.texte))) defaut(J.ou, 'aide inattendue pour une carte posée trop tôt sur la frise : ' + a.texte);
     await J.capture(m.id + '-frise-aide');
     if (await page.evaluate(() => document.querySelectorAll('.case.pleine').length)) defaut(J.ou, 'une carte mal placée a été acceptée (' + m.id + ')');
     await J.toucher(C(m.cartes[n - 1]));   // on la repose
     // les cartes « de même âge » peuvent s'échanger
-    const ordre = m.cartes.map((id, j) => ({ id, j }));
-    (m.egaux || []).forEach(g => { const a = ordre.find(z => z.id === g[0]), b = ordre.find(z => z.id === g[1]); const t = a.j; a.j = b.j; b.j = t; });
+    // (le jeu les accepte dans l'une ou l'autre case, puis les range à leur vraie place : la frise finie est toujours juste)
+    const ordre = m.cartes.map((id, j) => ({ id, j, vrai: j }));
+    (m.egaux || []).forEach(g => { const a = ordre.find(z => z.id === g[0]), b = ordre.find(z => z.id === g[1]); a.j = b.vrai; });
     const cdp = await page.context().newCDPSession(page);
     for (let k = 0; k < ordre.length; k++) {
       const z = ordre[k];
@@ -311,11 +320,13 @@ const JOUER = {
         for (let s = 1; s <= 6; s++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: a.x + (b.x - a.x) * s / 6, y: a.y + (b.y - a.y) * s / 6, id: 1 }] }); await page.waitForTimeout(16); }
         if (k === 1) await J.capture(m.id + '-frise-glisse');
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-        await page.waitForTimeout(J.vite ? 120 : 300);
+        await page.waitForTimeout(350);   // un enfant ne retouche pas l'écran dans le dixième de seconde qui suit un glisser
       }
-      await J.attendre(a => { const c = document.querySelector('.cases .case[data-j="' + a.j + '"]'); return c.classList.contains('pleine') && !document.querySelector('#pioche .carte[data-id="' + a.id + '"]'); }, z, 'la carte ' + z.id + ' posée (' + (k % 2 ? 'glissée' : 'touchée') + ') dans ' + m.id, 5000);
+      await J.attendre(a => { const c = document.querySelector('.cases .case[data-j="' + a.vrai + '"]'); return c.classList.contains('pleine') && !document.querySelector('#pioche .carte[data-id="' + a.id + '"]'); }, z, 'la carte ' + z.id + ' posée (' + (k % 2 ? 'glissée' : 'touchée') + ') dans ' + m.id, 5000);
     }
     await cdp.detach();
+    const fini = await page.evaluate(() => Array.from(document.querySelectorAll('.cases .case.pleine')).map(z => z.querySelector(':scope > span:not(.vignette)').textContent));
+    if (fini.length !== n || m.cartes.some((id, j) => norm(fini[j]).indexOf(norm(J.noms[id])) !== 0)) defaut(J.ou, 'frise incomplète à la fin de ' + m.id);
     await J.controle(m.id + '-frise-fin');
     await J.suite();
   }
@@ -350,7 +361,7 @@ async function versMission(J, m) {
   await J.toucher('.epoque-bouton[data-ep="' + m.ep + '"]');
 }
 async function attendreMission(J, m) {
-  await J.attendre(c => !document.querySelector('#jeu').hidden && document.querySelector('#voyage').hidden && document.querySelector('#fin').hidden && document.querySelector('#consigne-txt').textContent.replace(/\u00a0/g, ' ') === c.replace(/\u00a0/g, ' '), m.consigne, 'le début de la mission ' + m.id + ' (« ' + norm(m.consigne) + ' »)');
+  await J.attendre(c => !document.querySelector('#jeu').hidden && document.querySelector('#voyage').hidden && document.querySelector('#fin').hidden && !document.querySelector('#jeu').classList.contains('depart') && document.querySelector('#consigne-txt').textContent.replace(/[\u00a0’]/g, z => z === '’' ? '\'' : ' ') === c.replace(/[\u00a0’]/g, z => z === '’' ? '\'' : ' '), m.consigne, 'le début de la mission ' + m.id + ' (« ' + norm(m.consigne) + ' »)');
 }
 async function finMission(J, m, o) {
   const { page } = J; o = o || {};
@@ -469,7 +480,7 @@ async function epreuves(navigateur, url) {
     const m = H.MISSIONS['4'][0]; await versMission(J, m); await attendreMission(J, m); await JOUER[m.type](J, m, H); const f = await finMission(J, m);
     if (!f.tampon) defaut(J.ou, 'pas de tampon sans paquet.js'); if (f.paquet) defaut(J.ou, 'un paquet est annoncé alors que paquet.js est absent');
   });
-  await debutRapide(navigateur, url, '4', { nom: 'Paquet.donner qui lève une exception', avant: v => { try { localStorage.setItem('jeu-histoire-v1', v); } catch (e) { /* rien */ } Object.defineProperty(window, 'Paquet', { value: { donner() { throw new Error('non'); } }, writable: false }); }, avantArg: JSON.stringify({ fait: { 4: { p2: 1 }, 7: {} }, tampons: { 4: {}, 7: {} } }) });
+  await debutRapide(navigateur, url, '4', { nom: 'Paquet.donner qui lève une exception', avant: v => { try { localStorage.setItem('jeu-histoire-v1', v); } catch (e) { /* rien */ } const faux = { donner() { throw new Error('non'); } }; Object.defineProperty(window, 'Paquet', { get: () => faux, set() {}, configurable: true }); }, avantArg: JSON.stringify({ fait: { 4: { p2: 1 }, 7: {} }, tampons: { 4: {}, 7: {} } }) });
   // 5. son coupé : gardé après rechargement, et rien n'est dit
   await debutRapide(navigateur, url, '4', { nom: 'son coupé', avant: () => { const dit = []; window.__dit = dit; const faux = { getVoices: () => [{ lang: 'fr-FR', name: 'Française' }], speak: u => dit.push(u.text), cancel() {}, addEventListener() {} }; try { Object.defineProperty(window, 'speechSynthesis', { value: faux, configurable: true }); } catch (e) { /* rien */ } } }, async (J, H, page) => {
     await J.toucher('#btn-son');
@@ -511,18 +522,20 @@ async function epreuves(navigateur, url) {
     const ms = H.MISSIONS[age], m = ms[0];
     await doubleSur(J, '.epoque-bouton[data-ep="p"]'); await attendreMission(J, m); await page.waitForTimeout(800);
     if (age === '7') {
-      const mm = m.manches[0]; await doubleSur(J, OBJ(mm.intrus)); await J.attendre(() => document.querySelectorAll('.raison').length === 3, null, 'les raisons après un double toucher');
-      const k = await page.evaluate(t => Array.from(document.querySelectorAll('.raison')).findIndex(b => b.textContent.replace(/[\u00a0’]/g, z => z === '’' ? '\'' : ' ') === t), norm(mm.raisons.find(r => r.ok).t));
-      await doubleSur(J, '.raison:nth-child(' + (k + 1) + ')'); await J.attendre(() => !!document.querySelector('#aide-suite'), null, 'le bravo après un double toucher');
+      const intrusIci = () => page.evaluate(ids => Array.from(document.querySelectorAll('#hublot .objet')).map(z => z.dataset.id).find(id => ids.indexOf(id) >= 0), m.manches.map(z => z.intrus));
+      const bonne = mm => page.evaluate(t => Array.from(document.querySelectorAll('.raison')).findIndex(b => b.textContent.replace(/\u00a0/g, ' ').replace(/’/g, '\'') === t), norm(mm.raisons.find(r => r.ok).t));
+      const id1 = await intrusIci(), m1 = m.manches.find(z => z.intrus === id1);
+      await doubleSur(J, OBJ(id1)); await J.attendre(() => document.querySelectorAll('.raison').length === 3, null, 'les raisons après un double toucher');
+      await doubleSur(J, '.raison:nth-child(' + (await bonne(m1) + 1) + ')'); await J.attendre(() => !!document.querySelector('#aide-suite'), null, 'le bravo après un double toucher');
       await page.waitForTimeout(350); await doubleSur(J, '#aide-suite');
       await J.attendre(() => (document.querySelector('.pions') || { getAttribute: () => '' }).getAttribute('aria-label').indexOf('Étape 2 ') === 0, null, 'la manche 2 après un double toucher sur Continuer', 6000);
       await page.waitForTimeout(700);
       const e = await page.evaluate(() => ({ n: document.querySelectorAll('#hublot .objet').length, fin: !document.querySelector('#fin').hidden }));
       if (e.fin || e.n !== m.manches[1].n + 1) defaut(J.ou, 'un double toucher sur « Continuer » a fait sauter une manche : ' + JSON.stringify(e));
-      await JOUER.intrus(J, Object.assign({}, m, { manches: [] }), H);   // rien à faire : on termine la manche 2 à la main
-      const mm2 = m.manches[1]; await doubleSur(J, OBJ(mm2.intrus)); await J.attendre(() => document.querySelectorAll('.raison').length === 3, null, 'les raisons (manche 2)');
-      const k2 = await page.evaluate(t => Array.from(document.querySelectorAll('.raison')).findIndex(b => b.textContent.replace(/[\u00a0’]/g, z => z === '’' ? '\'' : ' ') === t), norm(mm2.raisons.find(r => r.ok).t));
-      await J.toucher('.raison:nth-child(' + (k2 + 1) + ')'); await J.suite();
+      const id2 = await intrusIci(), m2 = m.manches.find(z => z.intrus === id2);
+      if (id2 === id1) defaut(J.ou, 'le même intrus revient à la manche 2');
+      await doubleSur(J, OBJ(id2)); await J.attendre(() => document.querySelectorAll('.raison').length === 3, null, 'les raisons (manche 2)');
+      await J.toucher('.raison:nth-child(' + (await bonne(m2) + 1) + ')'); await J.suite();
     } else {
       const ids = await page.evaluate(() => Array.from(document.querySelectorAll('.a-trouver span')).map(s => s.title));
       for (const un of ids) { const id = Object.keys(H.OBJETS).find(z => norm(H.OBJETS[z].un) === norm(un)); await doubleSur(J, OBJ(id)); }
@@ -540,15 +553,17 @@ async function epreuves(navigateur, url) {
     const m = H.MISSIONS['4'][1]; await versMission(J, m); await attendreMission(J, m); await page.waitForTimeout(300);
     const cdp = await page.context().newCDPSession(page);
     const ids = await page.evaluate(() => Array.from(document.querySelectorAll('#hublot .objet')).map(o => o.dataset.id));
-    const a = await J.point(OBJ(m.manches[0].intrus)), b = await J.point(OBJ(ids.find(id => id !== m.manches[0].intrus)));
+    const intrus = ids.find(id => m.manches.some(z => z.intrus === id));
+    const a = await J.point(OBJ(intrus)), b = await J.point(OBJ(ids.find(id => id !== intrus)));
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: a.x, y: a.y, id: 1 }, { x: b.x, y: b.y, id: 2 }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await page.waitForTimeout(400);
-    // quoi qu'il arrive, la mission reste jouable jusqu'au bout
-    const e = await page.evaluate(id => { const o = document.querySelector('#hublot .objet[data-id="' + id + '"]'); return { trouve: !!o && o.classList.contains('trouve'), fin: !document.querySelector('#fin').hidden }; }, m.manches[0].intrus);
-    if (e.fin) defaut(J.ou, 'deux doigts ont suffi à terminer la mission');
-    if (!e.trouve) { await JOUER.intrus(J, m, H); } else { await JOUER.intrus(J, Object.assign({}, m, { manches: m.manches.slice(1) }), H).catch(async () => { /* les manches sont numérotées : on rejoue tout simplement */ }); }
+    await page.waitForTimeout(500);
     await cdp.detach();
+    // quoi qu'il arrive, pas de victoire volée, et la manche reste jouable
+    const e = await page.evaluate(id => { const o = document.querySelector('#hublot .objet[data-id="' + id + '"]'); return { trouve: !!o && o.classList.contains('trouve'), fin: !document.querySelector('#fin').hidden, etape: document.querySelector('.pions').getAttribute('aria-label') }; }, intrus);
+    if (e.fin) defaut(J.ou, 'deux doigts ont suffi à terminer la mission');
+    if (!e.trouve) { await J.toucher(OBJ(intrus)); await J.attendre(id => document.querySelector('#hublot .objet[data-id="' + id + '"]').classList.contains('trouve'), intrus, 'l\'intrus trouvé après un toucher à deux doigts'); }
+    await J.attendre(() => document.querySelector('.pions').getAttribute('aria-label').indexOf('Étape 2 ') === 0, null, 'la manche 2 après un toucher à deux doigts', 12000);
   });
   await debutRapide(navigateur, url, '7', { nom: 'deux doigts sur la frise', avant: poser, avantArg: JSON.stringify({ muet: true, fait: { 4: {}, 7: { p1: 1, p2: 1, e1: 1, e2: 1, g1: 1 } }, tampons: { 4: {}, 7: { p: 1, e: 1 } } }) }, async (J, H, page) => {
     const m = H.MISSIONS['7'].find(z => z.id === 'g2'); await versMission(J, m); await attendreMission(J, m); await page.waitForTimeout(300);
@@ -575,13 +590,14 @@ async function epreuves(navigateur, url) {
     await debutRapide(navigateur, url, age, { nom: 'toucher au hasard (' + cas.join(' ') + ')', avant: v => { try { localStorage.setItem('jeu-histoire-v1', v); } catch (e) { /* rien */ } }, avantArg: JSON.stringify({ muet: true, fait: { 4: { p1: 1, p2: 1, e1: 1 }, 7: { p1: 1, p2: 1, e1: 1, e2: 1, g1: 1 } }, tampons: { 4: { p: 1 }, 7: { p: 1, e: 1 } } }) }, async (J, H, page) => {
       void fait; void tamp;
       const m = H.MISSIONS[age].find(z => z.id === cas[1]);
-      await J.toucher('.pastille[data-mission="' + m.id + '"]'); await attendreMission(J, m); await page.waitForTimeout(400);
+      await J.toucher('.pastille[data-mission="' + m.id + '"]'); await attendreMission(J, m); await page.waitForTimeout(1000);   // les cartes ont fini d'arriver
       const boite = await page.evaluate(() => { const r = document.querySelector('#cadre').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
       // 1) des touchers sur le décor seulement (ni objet, ni bouton) : rien ne doit avancer
       let graine = 7; const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647; let n = 0;
       for (let k = 0; k < 400 && n < 40; k++) {
         const x = boite.x + alea() * boite.w, y = boite.y + alea() * boite.h;
-        const vide = await page.evaluate(p => { const e = document.elementFromPoint(p.x, p.y); return !!e && !e.closest('.objet, button, a'); }, { x, y });
+        // (le navigateur attribue au bouton voisin un toucher posé à moins d'un demi-doigt de lui : ces points-là ne sont pas « du décor »)
+        const vide = await page.evaluate(p => [[0, 0], [-26, 0], [26, 0], [0, -26], [0, 26], [-19, -19], [19, -19], [-19, 19], [19, 19]].every(d => { const e = document.elementFromPoint(p.x + d[0], p.y + d[1]); return !e || !e.closest('.objet, button, a'); }) && !!document.elementFromPoint(p.x, p.y), { x, y });
         if (!vide) continue; n++; await page.touchscreen.tap(x, y);
       }
       await page.waitForTimeout(200);
@@ -604,7 +620,7 @@ async function epreuves(navigateur, url) {
       return vus;
     };
     const tester = async (age, id, quoi, lire, mini) => { const v = await releve(age, id, lire); if (v.size < (mini || 2)) defaut(J.ou, 'toujours pareil d\'une partie à l\'autre : ' + quoi + ' (' + id + ', ' + age + ' ans) : ' + Array.from(v).join(' | ')); };
-    await tester('7', 'p2', 'place de la bonne réponse (vie)', async m => { const ok = norm(m.questions[0].choix.find(c => c.ok).t); return page.evaluate(ok => Array.from(document.querySelectorAll('.reponses .reponse')).findIndex(b => b.textContent.replace(/\u00a0/g, ' ').replace(/’/g, '\'') === ok), ok); });
+    await tester('7', 'p2', 'place de la bonne réponse (vie)', async m => { const ok = m.questions.map(q => norm(q.choix.find(c => c.ok).t)); return page.evaluate(ok => Array.from(document.querySelectorAll('.reponses .reponse')).findIndex(b => ok.indexOf(b.textContent.replace(/\u00a0/g, ' ').replace(/’/g, '\'')) >= 0), ok); }, 3);
     await tester('7', 'p2', 'ordre des questions (vie)', async () => page.evaluate(() => document.querySelector('.question-vie').textContent));
     await tester('7', 'p1', 'place de la bonne raison (intrus)', async m => {
       const intrus = await page.evaluate(ms => { const ids = Array.from(document.querySelectorAll('#hublot .objet')).map(o => o.dataset.id); return ms.find(i => ids.indexOf(i) >= 0); }, m.manches.map(z => z.intrus));

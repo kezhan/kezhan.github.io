@@ -24,6 +24,7 @@
       repere: 'Les trains à vapeur et l\'électricité, c\'est tout près de nous : il y a cent à deux cents ans.' }
   ];
 
+  // Missions « cache » : chercher + leurres + reserve forment le lot où l'on tire les objets à trouver (garde : toujours cherchés).
   // un : pour nommer ; le : pour en parler ; dit : une phrase très simple (4 ans) ; fait : une phrase pour le carnet (7 ans)
   const OBJETS = {
     silex: { ep: 'p', un: 'un silex taillé', le: 'le silex taillé', dit: 'C\'est une pierre taillée pour couper.', fait: 'Le silex taillé sert à couper la viande, le bois et les peaux.' },
@@ -73,7 +74,7 @@
     velo: { ep: 't', un: 'une bicyclette', le: 'la bicyclette', dit: 'On pédale pour avancer.', fait: 'Vers 1900, la bicyclette devient très populaire : elle permet d\'aller loin sans cheval.' },
     phono: { ep: 't', un: 'un phonographe', le: 'le phonographe', dit: 'Il joue de la musique.', fait: 'Le phonographe joue de la musique enregistrée : on tourne une manivelle et le son sort du pavillon.' },
     encrier: { ep: 't', un: 'un encrier et un porte-plume', le: 'l\'encrier', dit: 'À l\'école, on trempait la plume dans l\'encre.', fait: 'À l\'école, on écrit à l\'encre violette avec un porte-plume que l\'on trempe dans l\'encrier.' },
-    auto: { ep: 't', un: 'une automobile', le: 'l\'automobile', dit: 'Une des premières voitures.', fait: 'Les premières automobiles roulent un peu avant 1900. Elles sont encore rares : dans les rues, on croise surtout des chevaux.' },
+    auto: { ep: 't', un: 'une automobile', le: 'l\'automobile', dit: 'Une des premières voitures.', fait: 'Les premières automobiles roulent un peu avant 1900. Il y a cent ans, peu de familles en possèdent une : on croise encore beaucoup de chevaux.' },
     locomotive: { ep: 't', un: 'un train à vapeur', le: 'le train à vapeur' },
 
     smartphone: { ep: 'x', un: 'un téléphone portable', le: 'le téléphone portable' },
@@ -100,7 +101,7 @@
 
   const M4 = [
     { id: 'p1', ep: 'p', type: 'cache', titre: 'Les objets des chasseurs', consigne: 'Trouve les 4 objets des chasseurs.', dit: 'Bienvenue à la Préhistoire ! Trouve les quatre objets des chasseurs.',
-      chercher: ['silex', 'sagaie', 'collier', 'peinture'], leurres: [], souvenir: 'silex', note: 'Les chasseurs de la Préhistoire fabriquaient leurs outils en pierre, en os et en bois.' },
+      chercher: ['silex', 'sagaie', 'collier', 'peinture'], leurres: [], reserve: ['aiguille', 'tente'], souvenir: 'silex', note: 'Les chasseurs de la Préhistoire fabriquaient leurs outils en pierre, en os et en bois.' },
     { id: 'p2', ep: 'p', type: 'intrus', titre: 'Qui s\'est trompé d\'époque ?', consigne: 'Touche l\'objet qui n\'existait pas à la Préhistoire.', dit: 'Oh ! Un objet d\'aujourd\'hui s\'est glissé ici. Touche l\'objet qui n\'existait pas à la Préhistoire.',
       manches: [{ intrus: 'smartphone', n: 3 }, { intrus: 'voiture', n: 3 }, { intrus: 'tele', n: 4 }], souvenir: 'mammouth', note: 'À la Préhistoire, pas de téléphone ni de voiture : on fait tout à la main, et à pied.' },
     { id: 'e1', ep: 'e', type: 'intrus', titre: 'L\'intrus des pyramides', consigne: 'Touche l\'objet qui n\'est pas de l\'Égypte ancienne.', dit: 'Nous voici en Égypte, au temps des pyramides. Touche l\'objet qui n\'est pas de cette époque.',
@@ -112,7 +113,7 @@
         { partie: 'main', q: 'Que tient-il dans la main ?', bon: 'sceptre', choix: ['smartphone', 'epee', 'sceptre'], oui: 'Oui ! Le sceptre montre que c\'est lui le roi.', non: { smartphone: 'Le téléphone n\'existait pas encore ! Cherche le bâton doré.', epee: 'Cette épée est celle du chevalier. Cherche le bâton doré.' } }
       ], souvenir: 'pyramide', note: 'Le pharaon était le roi de l\'Égypte.' },
     { id: 'g1', ep: 'g', type: 'cache', titre: 'Cherche et trouve au village', consigne: 'Trouve les 4 objets des Gaulois et des Romains.', dit: 'Voici un village gaulois, et une route des Romains. Trouve les quatre objets.',
-      chercher: ['tonneau', 'casque', 'piece', 'amphore'], leurres: ['bouclier'], caches: 1, souvenir: 'casque', note: 'Les Gaulois étaient de très bons artisans.' },
+      chercher: ['tonneau', 'casque', 'piece', 'amphore'], leurres: ['bouclier'], reserve: ['tablette'], garde: ['tonneau'], caches: 1, souvenir: 'casque', note: 'Les Gaulois étaient de très bons artisans.' },
     { id: 'g2', ep: 'g', type: 'ordre', titre: 'Avant ou après ?', consigne: 'Lequel est le plus ancien ? Touche-le en premier.', dit: 'Lequel est le plus ancien ? Touche-le en premier.',
       manches: [
         { cartes: ['tente', 'chateau'], aide: 'La tente en peaux est la plus ancienne : elle vient de la Préhistoire. Le château fort est venu bien après.' },
@@ -128,7 +129,7 @@
         { partie: 'main', q: 'Que tient-il dans la main ?', bon: 'epee', choix: ['epee', 'ardoise', 'smartphone'], oui: 'Oui ! Le chevalier a son épée.', non: { ardoise: 'L\'ardoise, c\'est pour écrire à l\'école. Que tient un chevalier ?', smartphone: 'Le téléphone n\'existait pas encore ! Que tient un chevalier ?' } }
       ], souvenir: 'chateau', note: 'Le chevalier portait une armure pour se protéger.' },
     { id: 'd1', ep: 'd', type: 'cache', titre: 'Les trésors du port', consigne: 'Trouve les 4 objets des marins.', dit: 'Les grands bateaux partent explorer les mers. Trouve les quatre objets des marins.',
-      chercher: ['boussole', 'carte', 'sablier', 'mais'], leurres: ['ancre', 'livre'], caches: 1, souvenir: 'boussole', note: 'Les marins trouvaient leur chemin avec la boussole et les cartes.' },
+      chercher: ['boussole', 'carte', 'sablier', 'mais'], leurres: ['ancre', 'livre'], garde: ['boussole', 'carte'], caches: 1, souvenir: 'boussole', note: 'Les marins trouvaient leur chemin avec la boussole et les cartes.' },
     { id: 'd2', ep: 'd', type: 'ordre', titre: 'Du plus ancien au plus récent', consigne: 'Range du plus ancien au plus récent.', dit: 'Range les images, du plus ancien au plus récent. Touche d\'abord le plus ancien.',
       manches: [
         { cartes: ['tente', 'pyramide', 'chateau'], aide: 'D\'abord la tente de la Préhistoire, puis la pyramide d\'Égypte, puis le château fort.' },
@@ -136,7 +137,7 @@
         { cartes: ['feu', 'chandelle', 'ampoule'], aide: 'D\'abord le feu, puis la chandelle, puis l\'ampoule électrique.' }
       ], souvenir: 'caravelle', note: 'Avec le temps, on voyage de plus en plus vite, et de plus en plus loin.' },
     { id: 't1', ep: 't', type: 'intrus', titre: 'L\'intrus de la gare', consigne: 'Quel objet n\'existait pas il y a cent ans ?', dit: 'Voici le temps des trains à vapeur, il y a cent ans. Quel objet n\'existait pas encore ?',
-      manches: [{ intrus: 'smartphone', n: 5 }, { intrus: 'ordi', n: 5 }, { intrus: 'fusee', n: 6 }], souvenir: 'ampoule', note: 'Il y a cent ans, il n\'y avait ni télévision, ni ordinateur.' },
+      manches: [{ intrus: 'smartphone', n: 5 }, { intrus: 'ordi', n: 5 }, { intrus: 'fusee', n: 6 }], souvenir: 'ampoule', note: 'Il y a cent ans, il n\'y avait ni téléphone portable, ni ordinateur.' },
     { id: 't2', ep: 't', type: 'habille', titre: 'Habille l\'écolier', consigne: 'Habille l\'écolier d\'il y a cent ans.', dit: 'Habille l\'écolier d\'il y a cent ans.', qui: 'L\'écolier',
       etapes: [
         { partie: 'tete', q: 'Que met-il sur la tête ?', bon: 'beret', choix: ['casquette', 'nemes', 'beret'], oui: 'Oui ! Beaucoup d\'écoliers portaient un béret.', non: { casquette: 'Cette casquette est d\'aujourd\'hui. Cherche le chapeau tout rond.', nemes: 'Ça, c\'est la coiffe du pharaon. Cherche le chapeau tout rond.' } },
@@ -165,7 +166,7 @@
 
     { id: 'e1', ep: 'e', type: 'vie', titre: 'Vivre au bord du Nil', consigne: 'Comment vivaient les Égyptiens au temps des pyramides ?',
       questions: vie('e', {
-        maison: { choix: [{ t: 'Dans une pyramide', ic: 'pyramide', non: 'Les pyramides sont des tombeaux pour les pharaons : personne n\'y habite.' }, { t: 'Sous une tente en peaux', ic: 'tente', non: 'Les Égyptiens ne sont pas nomades : ils cultivent leurs champs au bord du Nil et bâtissent de vraies maisons.' }, { t: 'Dans une maison en briques de terre séchée', ic: 'maison', ok: 1, plus: 'Les briques sont faites avec la boue du Nil, séchée au soleil. Le toit plat sert de terrasse.' }] },
+        maison: { choix: [{ t: 'Dans une pyramide', ic: 'pyramide', non: 'Les pyramides sont des tombeaux pour les pharaons : personne n\'y habite.' }, { t: 'Sous une tente en peaux', ic: 'tente', non: 'Les Égyptiens ne sont pas nomades : ils cultivent leurs champs au bord du Nil et bâtissent de vraies maisons.' }, { t: 'Dans une maison en briques de terre séchée', ic: 'maisonterre', ok: 1, plus: 'Les briques sont faites avec la boue du Nil, séchée au soleil. Le toit plat sert de terrasse.' }] },
         nourriture: { choix: [{ t: 'Du pain, des oignons, du poisson et des fruits', ic: 'pain', ok: 1, plus: 'Le pain est la base des repas. Grâce au Nil, qui arrose les champs, le blé pousse bien.' }, { t: 'Des pommes de terre et des tomates', non: 'Elles poussent alors seulement en Amérique : personne ne les connaît en Égypte.' }, { t: 'De la viande de mammouth', ic: 'mammouth', non: 'Il n\'y a pas de mammouths en Égypte ! Les Égyptiens sont surtout des cultivateurs.' }] },
         ecriture: { choix: [{ t: 'Avec les lettres de notre alphabet', non: 'Notre alphabet arrivera bien plus tard. Les Égyptiens utilisent des signes dessinés.' }, { t: 'Avec des hiéroglyphes, sur du papyrus', ic: 'papyrus', ok: 1, plus: 'Les hiéroglyphes sont des centaines de petits dessins. Les scribes, qui savent les tracer, sont très respectés.' }, { t: 'On ne sait pas encore écrire', ic: 'peinture', non: 'Si ! L\'Égypte est l\'une des toutes premières civilisations à écrire, il y a plus de 5 000 ans.' }] },
         deplacement: { choix: [{ t: 'À dos de dromadaire', non: 'Surprise : au temps des pyramides, il n\'y a pas encore de dromadaires en Égypte. On charge des ânes.' }, { t: 'En chariot, sur des routes pavées', ic: 'roue', non: 'Les routes pavées, ce sera l\'affaire des Romains. En Égypte, on préfère le fleuve.' }, { t: 'En bateau sur le Nil, ou à pied', ic: 'barque', ok: 1, plus: 'Le Nil est la grande route de l\'Égypte. Sur la terre ferme, les charges voyagent à dos d\'âne.' }] }
@@ -207,7 +208,7 @@
         maison: { choix: [{ t: 'Tout le monde habite au château', ic: 'chateau', non: 'Seuls le seigneur, sa famille, ses serviteurs et ses soldats vivent au château. Les paysans s\'y réfugient en cas de danger.' }, { t: 'Au village, dans une maison de bois et de terre', ic: 'chaumiere', ok: 1, plus: 'Neuf personnes sur dix sont des paysans. Leur maison n\'a souvent qu\'une seule pièce, où l\'on vit autour du feu.' }, { t: 'Sous des tentes, en changeant souvent d\'endroit', ic: 'tente', non: 'Non : les paysans restent près de leurs champs, dans leur village.' }] },
         nourriture: { choix: [{ t: 'Des frites et des tomates', non: 'Pommes de terre et tomates viennent d\'Amérique : au Moyen Âge, personne ne les connaît en Europe.' }, { t: 'Du gibier rôti tous les jours', non: 'La chasse est réservée au seigneur. Les paysans mangent rarement de la viande.' }, { t: 'Du pain, de la soupe et des bouillies', ic: 'pain', ok: 1, plus: 'On mange beaucoup de pain et de légumes : choux, pois, fèves. La viande est surtout pour les jours de fête… et pour la table du seigneur.' }] },
         ecriture: { choix: [{ t: 'À la plume d\'oie, sur du parchemin', ic: 'plume', ok: 1, plus: 'Peu de gens savent lire. Dans les monastères, les moines copient les livres à la main : un seul livre peut demander des mois de travail.' }, { t: 'En hiéroglyphes, sur du papyrus', ic: 'papyrus', non: 'Ça, c\'est l\'Égypte ancienne. Au Moyen Âge, on écrit sur du parchemin, fait avec de la peau d\'animal.' }, { t: 'Avec une machine à imprimer, depuis toujours', ic: 'livre', non: 'L\'imprimerie n\'arrive en Europe qu\'à la toute fin du Moyen Âge, vers 1450. Avant, tout est copié à la main.' }] },
-        deplacement: { choix: [{ t: 'À bicyclette', ic: 'velo', non: 'La bicyclette ne sera inventée qu\'au XIXe siècle.' }, { t: 'À pied, à cheval ou en charrette', ic: 'cheval', ok: 1, plus: 'La plupart des gens marchent, et s\'éloignent peu de leur village. Traverser la France à cheval prend plus de deux semaines.' }, { t: 'En train à vapeur', ic: 'locomotive', non: 'Les premiers trains ne rouleront que vers 1830.' }] }
+        deplacement: { choix: [{ t: 'À bicyclette', ic: 'velo', non: 'La bicyclette ne sera inventée qu\'au XIX<sup>e</sup> siècle, il y a environ deux cents ans.' }, { t: 'À pied, à cheval ou en charrette', ic: 'cheval', ok: 1, plus: 'La plupart des gens marchent, et s\'éloignent peu de leur village. Traverser la France à cheval prend plus de deux semaines.' }, { t: 'En train à vapeur', ic: 'locomotive', non: 'Les premiers trains ne rouleront que vers 1830.' }] }
       }), souvenir: 'couronne', note: 'Au Moyen Âge, neuf personnes sur dix sont des paysans. Les livres sont copiés à la main par les moines.' },
     { id: 'm3', ep: 'm', type: 'inventions', titre: 'Les grandes inventions (1)', consigne: 'Range ces quatre inventions, de la plus ancienne à la plus récente.',
       cartes: ['feu', 'roue', 'imprimerie', 'ampoule'], souvenir: 'chandelle', note: 'Le feu, puis la roue, puis l\'imprimerie, puis l\'ampoule électrique : chaque invention change la vie.' },
@@ -217,7 +218,7 @@
         maison: { choix: [{ t: 'En ville, dans des maisons à colombages', ic: 'maison', ok: 1, plus: 'Les colombages sont des poutres de bois qui dessinent des croisillons sur les murs. On en voit encore dans certaines vieilles villes.' }, { t: 'Dans des immeubles de dix étages', non: 'Les très hauts immeubles n\'existent pas : sans ascenseur ni béton, on ne dépasse guère quelques étages.' }, { t: 'Dans des châteaux forts, comme tout le monde', ic: 'chateau', non: 'Même au Moyen Âge, presque personne n\'habitait au château. Et vers 1500, les rois préfèrent les beaux palais aux forteresses.' }] },
         nourriture: { q: 'Que mangent les marins pendant la traversée ?', choix: [{ t: 'Des fruits et des légumes frais chaque jour', non: 'Impossible : après quelques semaines de mer, les aliments frais sont épuisés ou abîmés.' }, { t: 'Des biscuits très durs et de la viande salée', ic: 'pain', ok: 1, plus: 'Sans réfrigérateur, on emporte ce qui se conserve : biscuits secs, viande et poisson salés. Faute de fruits frais, beaucoup de marins tombent malades.' }, { t: 'Des tomates et des pommes de terre', ic: 'mais', non: 'Au départ, les Européens ne connaissent pas encore ces plantes d\'Amérique : ils vont justement les découvrir !' }] },
         ecriture: { choix: [{ t: 'Tous les livres sont encore copiés à la main', ic: 'plume', non: 'Plus maintenant : l\'imprimerie vient d\'être mise au point en Europe.' }, { t: 'Sur des tablettes de cire, comme les Romains', ic: 'tablette', non: 'Vers 1500, on écrit surtout à la plume, sur du papier.' }, { t: 'À la plume, et on lit des livres imprimés', ic: 'livre', ok: 1, plus: 'Depuis 1450 environ, l\'imprimerie permet de fabriquer beaucoup de livres. Les récits des explorateurs circulent dans toute l\'Europe.' }] },
-        deplacement: { q: 'Comment traverse-t-on l\'océan ?', choix: [{ t: 'Sur un bateau à vapeur', ic: 'locomotive', non: 'La machine à vapeur ne sera mise au point que plus de 250 ans plus tard.' }, { t: 'On ne traverse pas : on croit que la Terre est plate', non: 'C\'est une idée fausse ! Les savants savent depuis l\'Antiquité que la Terre est ronde. Ce qu\'ils ignorent, c\'est l\'existence de l\'Amérique.' }, { t: 'Sur une caravelle, poussée par le vent', ic: 'caravelle', ok: 1, plus: 'En 1492, Christophe Colomb traverse l\'Atlantique en un peu plus de deux mois. Il croit arriver en Asie… mais il aborde en Amérique, où vivent déjà des millions de personnes.' }] }
+        deplacement: { q: 'Comment traverse-t-on l\'océan ?', choix: [{ t: 'Sur un bateau à vapeur', ic: 'locomotive', non: 'Les bateaux à vapeur n\'apparaîtront qu\'environ 300 ans plus tard.' }, { t: 'On ne traverse pas : on croit que la Terre est plate', non: 'C\'est une idée fausse ! Les savants savent depuis l\'Antiquité que la Terre est ronde. Ce qu\'ils ignorent, c\'est l\'existence de l\'Amérique.' }, { t: 'Sur une caravelle, poussée par le vent', ic: 'caravelle', ok: 1, plus: 'En 1492, Christophe Colomb part d\'Espagne et traverse l\'Atlantique : le voyage dure un peu plus de deux mois. Il croit arriver en Asie… mais il aborde en Amérique, où vivent déjà des millions de personnes.' }] }
       }), souvenir: 'carte', note: 'En 1492, Christophe Colomb traverse l\'Atlantique. L\'Amérique n\'est une découverte que pour les Européens : des peuples y vivent depuis des milliers d\'années.' },
     { id: 'd2', ep: 'd', type: 'frise', titre: 'La frise du temps (2)', consigne: 'Place les six époques sur la frise, de la plus ancienne à la plus récente.',
       cartes: ['p', 'e', 'g', 'm', 'd', 't'], souvenir: 'sablier', note: 'Préhistoire, Égypte ancienne, Gaulois et Romains, Moyen Âge, grandes découvertes, puis le temps des trains à vapeur.' },
@@ -225,7 +226,7 @@
       manches: [
         { intrus: 'ampoule', n: 5, q: 'Pourquoi l\'ampoule est-elle l\'intrus ?', bravo: 'Oui : l\'ampoule date d\'environ 1880. À bord, on s\'éclaire avec des lanternes et des chandelles.',
           raisons: [{ t: 'Le vent de la mer l\'éteindrait.', non: 'Le vent éteint une flamme, pas une ampoule ! Mais l\'ampoule n\'existe pas encore.' }, { t: 'On ne sait pas encore faire de la lumière avec l\'électricité.', ok: 1 }, { t: 'Les marins dorment toute la nuit.', non: 'Non, des marins veillent toujours la nuit. Ils s\'éclairent… mais avec quoi ?' }] },
-        { intrus: 'velo', n: 6, q: 'Pourquoi la bicyclette est-elle l\'intrus ?', bravo: 'Oui : les premiers vélos datent du XIXe siècle. Vers 1500, on se déplace à pied, à cheval ou en bateau.',
+        { intrus: 'velo', n: 6, q: 'Pourquoi la bicyclette est-elle l\'intrus ?', bravo: 'Oui : les premiers vélos datent du XIX<sup>e</sup> siècle. Vers 1500, on se déplace à pied, à cheval ou en bateau.',
           raisons: [{ t: 'La bicyclette ne sera inventée qu\'environ 300 ans plus tard.', ok: 1 }, { t: 'On ne peut pas pédaler sur un bateau.', non: 'C\'est vrai, mais même à terre personne n\'a de vélo : il n\'est pas encore inventé.' }, { t: 'Les vélos sont réservés aux rois.', non: 'Même les rois n\'en ont pas ! Cherche du côté de la date d\'invention.' }] }
       ], souvenir: 'ancre', note: 'Vers 1500, pas d\'électricité : on s\'éclaire à la lanterne. La bicyclette n\'existe pas non plus.' },
 
@@ -248,8 +249,10 @@
       note: 'Feu, roue, écriture, imprimerie, machine à vapeur, électricité : six inventions qui ont changé le monde. La roue et l\'écriture ont presque le même âge.' }
   ];
 
-  // Pas de « : », « ? » ou « ! » tout seul en début de ligne : espace insécable devant.
-  (function inseca(o) { Object.keys(o).forEach(k => { const v = o[k]; if (typeof v === 'string') o[k] = v.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); else if (v && typeof v === 'object') inseca(v); }); })([EPOQUES, OBJETS, INVENTIONS, M4, M7]);
+  // Typographie française, appliquée à tous les textes : apostrophe courbe ; espace insécable devant « : ; ? ! », dans les
+  // milliers (20 000) et entre un nombre et son unité (800 ans) ; jamais de « ? » ou de « 000 ans » tout seul en début de ligne.
+  const typo = v => v.replace(/'/g, '\u2019').replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d) (?=(ans|millions|siècles|mois|semaines|étages)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/ avant J\.-C\./g, '\u00a0avant\u00a0J.-C.');
+  (function inseca(o) { Object.keys(o).forEach(k => { const v = o[k]; if (typeof v === 'string') { if (/[ ']/.test(v)) o[k] = typo(v); } else if (v && typeof v === 'object') inseca(v); }); })([EPOQUES, OBJETS, INVENTIONS, M4, M7]);
 
   window.Histoire = { EPOQUES: EPOQUES, OBJETS: OBJETS, INVENTIONS: INVENTIONS, MISSIONS: { 4: M4, 7: M7 } };
 })();
