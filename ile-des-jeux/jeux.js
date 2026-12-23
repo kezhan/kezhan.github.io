@@ -81,6 +81,8 @@ window.ILE_DES_JEUX = {
      texte: "Traverser, lire les panneaux, rouler à vélo : la sécurité routière sans jamais d'accident."},
     {dossier: 'jeu-pixel', titre: "L'atelier des mosaïques", quartier: 'nombres', lieu: 'pixel',
      texte: "Case par case : copier un modèle, lire un dessin codé, faire une symétrie, agrandir."},
+    {dossier: 'jeu-monnaie', titre: "La tirelire et la petite épicerie", quartier: 'nombres', lieu: 'monnaie',
+     texte: "Compter, payer le compte juste, rendre la monnaie : les pièces et les billets en euros."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
