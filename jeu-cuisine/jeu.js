@@ -7,6 +7,9 @@
   var CALME = window.matchMedia('(prefers-reduced-motion: reduce)');
   var FLECHE = ' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l10 7-10 7z"/></svg>';
 
+  // espaces insécables : ni « ? » ni « ! » tout seul au début d'une ligne
+  function typo(t) { return String(t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (g|kg|cl|L)\b/g, '$1\u00a0$2'); }
+
   /* ───────────── ce qui est gardé dans le navigateur (rien ne sort de l'appareil) ───────────── */
   var CLE = 'petits-chefs', mem = { son: true, faits: { 4: [], 7: [] } };
   try {
@@ -87,7 +90,7 @@
   function feteSur(e, n) { var r = e.getBoundingClientRect(); fete.gerbe(r.left + r.width / 2, r.top + r.height / 2, n || 26); }
 
   /* ───────────── l'état du jeu ───────────── */
-  var etat = { ecran: 'accueil', age: null, mi: 0, ki: 0, pas: 0, auRedimensionnement: null };
+  var etat = { ecran: 'accueil', age: null, mi: 0, ki: 0, pas: 0, manches: [], auRedimensionnement: null };
   var minuteries = [];
   function plusTard(f, ms) { var id = setTimeout(f, ms); minuteries.push(id); return id; }
   function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; taire(); $('#bravo').hidden = true; etat.auRedimensionnement = null; }
@@ -126,12 +129,12 @@
     var L = missions(), ici = prochaine(), n = L.filter(faite).length;
     motCarnet = ici < 0 ? 'Toutes les missions sont réussies. Tu peux rejouer celle que tu veux.' : (petit() ? 'Touche l’assiette qui brille.' : 'Choisis la mission qui brille pour continuer ton voyage.');
     $('#carnetSur').textContent = n + ' mission' + (n > 1 ? 's' : '') + ' sur ' + L.length + ' · ' + etat.age + ' ans';
-    $('#carnetMot').textContent = motCarnet;
+    $('#carnetMot').textContent = typo(motCarnet);
     $('#diplome').hidden = ici >= 0;
     $('#etapes').innerHTML = L.map(function (m, i) {
       var f = faite(m), ouvert = f || i === ici, c = f ? 'faite' : (ouvert ? 'ici' : 'fermee');
       return '<li><button type="button" class="etape ' + c + '" data-i="' + i + '" aria-label="Mission ' + (i + 1) + ' : ' + m.titre + (f ? ' (réussie)' : (ouvert ? '' : ' (pas encore ouverte)')) + '">' +
-        '<span class="num">' + (i + 1) + '</span><span class="img">' + G.svg(m.icone) + '</span><b>' + m.titre + '</b>' +
+        '<span class="num">' + (i + 1) + '</span><span class="img">' + G.svg(m.icone) + '</span><b>' + typo(m.titre) + '</b>' +
         '<span class="etat">' + (f ? G.svg('etoile') : (ouvert ? '' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>')) + '</span></button></li>';
     }).join('');
     if (petit()) dire(motCarnet);
@@ -141,7 +144,7 @@
     if (b.classList.contains('fermee')) {
       son.oups(); b.classList.remove('non'); void b.offsetWidth; b.classList.add('non');
       var mot = 'Cette mission s’ouvrira bientôt. Termine d’abord celle qui brille !';
-      $('#carnetMot').textContent = mot; dire(mot);
+      $('#carnetMot').textContent = typo(mot); dire(mot);
       var ici = $('.etape.ici'); if (ici) { ici.classList.remove('appel'); void ici.offsetWidth; ici.classList.add('appel'); }
       return;
     }
@@ -151,19 +154,19 @@
   /* ───────────── une mission ───────────── */
   var consigneDite = '';
   function consigne(html) {
-    $('#consigne').innerHTML = html; consigneDite = html;
+    html = typo(html); $('#consigne').innerHTML = html; consigneDite = html;
     var a = $('#aide'); a.hidden = true; a.textContent = '';
     if (petit()) dire(html);
   }
   function aider(txt, ton, muet) {
-    var a = $('#aide'); a.hidden = false; a.className = ton || 'info'; a.textContent = txt;
+    var a = $('#aide'); a.hidden = false; a.className = ton || 'info'; a.textContent = typo(txt);
     a.style.animation = 'none'; void a.offsetWidth; a.style.animation = '';
     if (petit() && !muet) dire(txt);
   }
   function chef(humeur) { var c = $('#chef'); c.className = ''; void c.offsetWidth; if (humeur) c.className = humeur; }
   function nombreDePas(k) { return k.type === 'carte' ? k.plats.length : 1; }
   function dessinerProgres() {
-    var n = mission().manches.reduce(function (s, k) { return s + nombreDePas(k); }, 0), h = '';
+    var n = etat.manches.reduce(function (s, k) { return s + nombreDePas(k); }, 0), h = '';
     for (var i = 0; i < n; i++) h += '<li' + (i === 0 ? ' class="ici"' : '') + '><span>' + (i + 1) + '</span></li>';
     $('#progres').innerHTML = h;
   }
@@ -172,15 +175,15 @@
     etat.pas++; if (l[etat.pas]) l[etat.pas].className = 'ici';
   }
   function lancer(i) {
-    toutArreter(); etat.mi = i; etat.ki = 0; etat.pas = 0;
+    toutArreter(); etat.mi = i; etat.ki = 0; etat.pas = 0; etat.manches = D.tirage(mission());
     montrer('jeu'); dessinerProgres(); manche();
   }
   var TYPES = {};
   function manche() {
-    var k = mission().manches[etat.ki], z = $('#zone');
+    var k = etat.manches[etat.ki], z = $('#zone');
     etat.auRedimensionnement = null;
     $('#suite').hidden = true; $('#suite').onclick = null; chef('');
-    z.className = k.type; z.innerHTML = ''; z.scrollTop = 0;
+    z.className = k.type; document.body.dataset.type = k.type; z.innerHTML = ''; z.scrollTop = 0;
     TYPES[k.type](k, z);
   }
   function attendreSuite(apres) {
@@ -197,7 +200,7 @@
   }
   function suivante() {
     etat.ki++;
-    if (etat.ki >= mission().manches.length) missionFinie(); else manche();
+    if (etat.ki >= etat.manches.length) missionFinie(); else manche();
   }
   function secouer(e) { e.classList.remove('non'); void e.offsetWidth; e.classList.add('non'); }
 
@@ -231,7 +234,7 @@
     z.style.setProperty('--n', k.bacs.length); z.dataset.n = k.bacs.length;
     var h = '<div id="plateau">' + melange(k.items.map(function (it, i) { return i; })).map(function (i) {
       var it = k.items[i], a = it.id ? D.ALIMENTS[it.id] : null, img = it.id || it.img;
-      return '<button type="button" class="jeton' + (it.txt ? ' texte' : '') + (img ? '' : ' nu') + '" data-i="' + i + '"' + (a ? ' aria-label="' + a.c + '"' : '') + '>' + (img ? G.svg(img) : '') + '<i>' + (it.txt || a.c) + '</i></button>';
+      return '<button type="button" class="jeton' + (it.txt ? ' texte' : '') + (img ? '' : ' nu') + '" data-i="' + i + '"' + (a ? ' aria-label="' + a.c + '"' : '') + '>' + (img ? G.svg(img) : '') + '<i>' + (it.txt ? typo(it.txt) : a.c) + '</i></button>';
     }).join('') + '</div><div id="bacs">' + k.bacs.map(function (id) {
       var b = D.BACS[id];
       return '<div class="bac" data-bac="' + id + '" role="button" tabindex="0" aria-label="' + b.nom + '"><span class="img">' + G.svg(id) + '</span><b>' + b.nom + (b.sous ? '<small>' + b.sous + '</small>' : '') + '</b><span class="dedans"></span></div>';
@@ -272,6 +275,7 @@
     // glisser-déposer au doigt ou à la souris
     z.onpointerdown = function (e) {
       var j = e.target.closest('.jeton'); if (!j || j.disabled || (e.button && e.button !== 0)) return;
+      if (glisse) { glisse.j.style.transform = ''; glisse.j.classList.remove('porte'); }   // un deuxième doigt : le premier jeton retourne à sa place
       glisse = { j: j, x: e.clientX, y: e.clientY, id: e.pointerId, parti: false };
     };
     z.onpointermove = function (e) {
@@ -307,7 +311,7 @@
     var ordre; do { ordre = melange(k.etapes.map(function (e, i) { return i; })); } while (ordre.every(function (v, i) { return v === i; }));
     z.innerHTML = '<div class="entete"><span class="img">' + G.svg(k.plat) + '</span><h3>' + k.titre + '</h3></div>' +
       '<ol id="cases">' + k.etapes.map(function (e, i) { return '<li class="case' + (i === 0 ? ' attend' : '') + '"><span class="num">' + (i + 1) + '</span></li>'; }).join('') + '</ol>' +
-      '<div id="cartes">' + ordre.map(function (i) { var e = k.etapes[i]; return '<button type="button" class="etape-carte" data-i="' + i + '"' + (images ? ' aria-label="' + e.txt + '"' : '') + '>' + (e.img ? G.svg(e.img) : '') + '<i>' + e.txt + '</i></button>'; }).join('') + '</div>';
+      '<div id="cartes">' + ordre.map(function (i) { var e = k.etapes[i]; return '<button type="button" class="etape-carte" data-i="' + i + '"' + (images ? ' aria-label="' + e.txt + '"' : '') + '>' + (e.img ? G.svg(e.img) : '') + '<i>' + typo(e.txt) + '</i></button>'; }).join('') + '</div>';
     z.onclick = function (ev) {
       var b = ev.target.closest('.etape-carte'); if (!b || b.disabled || prochain >= n) return;
       var i = +b.dataset.i, e = k.etapes[prochain];
@@ -317,7 +321,7 @@
         son.pose(); chef('joie'); erreurs = 0; prochain++;
         if (prochain === n) { reussi(petit() ? e.txt + ' Bravo, la recette est finie !' : 'Bravo ! La recette est dans le bon ordre.'); return; }
         cases[prochain].classList.add('attend');
-        $('#consigne').innerHTML = '<b>' + k.titre + (petit() ? '.</b> Et ' : ' :</b> et ') + question() + ' ?'; consigneDite = $('#consigne').innerHTML;
+        $('#consigne').innerHTML = '<b>' + k.titre + (petit() ? '.</b> Et ' : ' :</b> et ') + question() + '\u00a0?'; consigneDite = $('#consigne').innerHTML;
         if (petit()) { aider(e.txt, 'ok', true); dire(e.txt + ' Et ' + question() + ' ?'); } else $('#aide').hidden = true;
       } else {
         erreurs++; son.oups(); secouer(b); chef('pense');
@@ -331,14 +335,14 @@
   TYPES.carte = function (k, z) {
     var ids = k.etiquettes ? k.plats.map(function (p) { return D.PLATS[p].pays; }) : Object.keys(D.PAYS);
     var tour = 0, erreurs = 0, attend = false;
-    z.innerHTML = '<div id="monde"><div id="mappe">' + G.carte() + '<svg id="fils" aria-hidden="true"></svg>' +
+    z.innerHTML = '<div id="monde"><div id="mappe">' + G.carte(ids) + '<svg id="fils" aria-hidden="true"></svg>' +
       ids.map(function (id) { var p = D.PAYS[id]; return '<button type="button" class="pin' + (k.etiquettes ? ' nomme' : '') + '" data-pays="' + id + '" aria-label="' + (k.etiquettes ? p.nom : 'Un pays à découvrir') + '"><span class="rond">?</span><span class="nom">' + p.nom + '</span></button>'; }).join('') +
       '</div><ol id="assiettes" aria-label="Plats déjà placés">' + k.plats.map(function () { return '<li></li>'; }).join('') + '</ol></div>' +
       '<aside id="fiche"><div class="img"></div><h3></h3><p class="desc"></p><p class="ou"></p></aside>';
     var mappe = $('#mappe');
     function placer() {
       var W = mappe.clientWidth, H = mappe.clientHeight; if (!W || !H) return;
-      var r = Math.max(19, Math.min(34, W / 24)), pins = tous('.pin', mappe);
+      var r = Math.max(22, Math.min(34, W / 24)), pins = tous('.pin', mappe);
       // la carte remplit son cadre en gardant ses proportions (comme preserveAspectRatio « meet »)
       var e = Math.min(W / G.LARGEUR, H / G.HAUTEUR), ox = (W - G.LARGEUR * e) / 2, oy = (H - G.HAUTEUR * e) / 2;
       var pts = pins.map(function (b) {
@@ -365,8 +369,8 @@
       erreurs = 0; attend = false;
       consigne('Où cuisine-t-on ce plat ? Trouve <b>' + p.le + '</b> sur la carte.');
       var f = $('#fiche'); f.className = '';
-      f.querySelector('.img').innerHTML = G.svg(id); f.querySelector('h3').textContent = plat.nom; f.querySelector('.desc').textContent = plat.desc;
-      f.querySelector('.ou').textContent = k.etiquettes ? 'Lis les étiquettes pour trouver ' + p.le + '.' : p.ou;
+      f.querySelector('.img').innerHTML = G.svg(id); f.querySelector('h3').textContent = plat.nom; f.querySelector('.desc').textContent = typo(plat.desc);
+      f.querySelector('.ou').textContent = k.etiquettes ? 'Lis les étiquettes pour trouver ' + p.le + '.' : typo(p.ou);
       tous('.pin', mappe).forEach(function (b) { b.classList.remove('indice'); });
     }
     z.onclick = function (ev) {
@@ -451,7 +455,7 @@
     consigne(k.q);
     z.classList.toggle('lecture', !!k.recette);
     z.innerHTML = '<div class="gauche">' + (k.recette ? ficheRecette(D.RECETTES[k.recette]) : '<div class="vignette">' + G.svg(k.img) + '</div>') + '</div>' +
-      '<div class="reponses">' + k.choix.map(function (c, i) { return '<button type="button" class="reponse" data-i="' + i + '"><span>' + 'ABC'.charAt(i) + '</span>' + c + '</button>'; }).join('') + '</div>';
+      '<div class="reponses">' + k.choix.map(function (c, i) { return '<button type="button" class="reponse" data-i="' + i + '"><span>' + 'ABC'.charAt(i) + '</span>' + typo(c) + '</button>'; }).join('') + '</div>';
     z.onclick = function (e) {
       var b = e.target.closest('.reponse'); if (!b || b.disabled || fini) return;
       if (+b.dataset.i === k.bon) {
@@ -469,8 +473,8 @@
     try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(String(age), 'petits-chefs-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; }
     var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
     var diplome = toutFait() && !dejaTout, suite = etat.mi + 1 < missions().length;
-    $('#bravoMot').textContent = 'Mission réussie !';
-    $('#bravoSavais').textContent = m.savais;
+    $('#bravoMot').textContent = typo('Mission réussie !');
+    $('#bravoSavais').textContent = typo(m.savais);
     var s = $('#suivante'); s.hidden = !diplome && !suite; s.innerHTML = (diplome ? 'Mon diplôme' : 'Mission suivante') + FLECHE;
     s.onclick = function () { son.clic(); if (diplome) fin(); else lancer(etat.mi + 1); };
     $('#bravo').hidden = false;
@@ -510,9 +514,16 @@
     $('#son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (!mem.son) taire(); else son.clic(); });
     window.addEventListener('resize', function () { if (etat.auRedimensionnement) etat.auRedimensionnement(); });
     window.addEventListener('pagehide', taire);
+    // rien ne bouge quand l'onglet est caché, ni quand personne ne touche l'écran depuis 30 secondes
+    var veille = 0;
+    function eveil() { document.body.classList.remove('repos'); clearTimeout(veille); veille = setTimeout(function () { document.body.classList.add('repos'); }, 30000); }
+    ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, eveil, true); }); eveil();
+    document.addEventListener('visibilitychange', function () { document.body.classList.toggle('cache', document.hidden); if (document.hidden) taire(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && etat.ecran === 'jeu' && $('#bravo').hidden) carnet(); });
     if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
     montrer('accueil');
   }
+  // pour outils/jouer.js : l'état du jeu, en lecture seule
+  window.Chefs = { etat: function () { var k = etat.ecran === 'jeu' ? etat.manches[etat.ki] : null; return { ecran: etat.ecran, age: etat.age, mi: etat.mi, ki: etat.ki, pas: etat.pas, n: etat.manches.length, k: k || null, suite: !$('#suite').hidden, bravo: !$('#bravo').hidden }; } };
   demarrer();
 })();
