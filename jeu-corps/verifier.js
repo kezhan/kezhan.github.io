@@ -1,0 +1,286 @@
+// Vérifie « Mon corps, quelle machine ! » en y jouant pour de vrai, dans Chromium piloté par Playwright.
+//   node jeu-corps/verifier.js                  (code de sortie 0 si tout est bon ; compter six à huit minutes)
+//   node jeu-corps/verifier.js --captures DOSSIER   (garde en plus une image de chaque écran, à cinq tailles)
+// Ce qui est joué : les vingt missions (dix par âge) jusqu'au bravo, avec la souris, en passant par les vrais boutons ; les erreurs
+// d'un enfant (mauvaise place, intrus, coups répétés partout, mauvais rythme) ; le retour à la carte et le rechargement en pleine
+// mission ; un navigateur sans mémoire, sans voix, sans le fichier des cartes ; la mise en page à cinq tailles d'écran.
+// Rien à installer : il faut seulement que « require('playwright') » marche.
+'use strict';
+var http = require('http'), fs = require('fs'), path = require('path');
+var RACINE = path.join(__dirname, '..'), JEU = '/jeu-corps/';
+var CAPTURES = process.argv.indexOf('--captures') > 0 ? process.argv[process.argv.indexOf('--captures') + 1] : '';
+var TAILLES = [[1180, 820], [1024, 768], [820, 1180], [390, 844], [844, 390]];
+var ok = true, nbOk = 0;
+function dit(bon, txt) { if (bon) nbOk++; else ok = false; console.log((bon ? '  ✓ ' : '  ✗ ') + txt); }
+
+function serveur() {
+  var TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
+  return new Promise(function (res) {
+    var s = http.createServer(function (q, r) {
+      var p = decodeURIComponent(q.url.split('?')[0]); if (/\/$/.test(p)) p += 'index.html';
+      var f = path.join(RACINE, p);
+      if (f.indexOf(RACINE) !== 0) { r.writeHead(403); r.end(); return; }
+      fs.readFile(f, function (e, d) { if (e) { r.writeHead(404); r.end('absent'); return; } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(d); });
+    });
+    s.listen(0, '127.0.0.1', function () { res(s); });
+  });
+}
+
+// Ce qui cloche dans la mise en page de l'écran affiché : petites cibles, éléments hors de l'écran, page qui déborde en largeur.
+function examiner() {
+  var W = innerWidth, H = innerHeight, soucis = [];
+  function visible(e) { var s = getComputedStyle(e), r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0.05 && !e.closest('[hidden]'); }
+  function nom(e) { return (e.id ? '#' + e.id : e.className && e.className.baseVal === undefined ? '.' + String(e.className).split(' ')[0] : e.tagName.toLowerCase()) + ' « ' + (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 24) + ' »'; }
+  [].forEach.call(document.querySelectorAll('button, a[href], [role="button"], [role="slider"]'), function (e) {
+    if (!visible(e) || e.disabled) return; var r = e.getBoundingClientRect();
+    if (r.width < 43.5 || r.height < 43.5) soucis.push('cible trop petite (' + Math.round(r.width) + '×' + Math.round(r.height) + ') : ' + nom(e));
+    if (r.left < -1 || r.right > W + 1) soucis.push('hors de l’écran en largeur : ' + nom(e));
+  });
+  if (document.documentElement.scrollWidth > W + 1) soucis.push('la page déborde en largeur (' + document.documentElement.scrollWidth + ' > ' + W + ')');
+  [].forEach.call(document.querySelectorAll('p, b, span, h1, h2, h3, small'), function (e) {
+    if (!visible(e) || !e.textContent.trim() || e.children.length) return; var r = e.getBoundingClientRect();
+    if (r.left < -1 || r.right > W + 1) soucis.push('texte coupé : ' + nom(e));
+    if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== 'visible') soucis.push('texte rogné : ' + nom(e));
+  });
+  return soucis;
+}
+
+(async function () {
+  var playwright = require('playwright'), srv = await serveur(), URL = 'http://127.0.0.1:' + srv.address().port + JEU;
+  var nav = await playwright.chromium.launch(), erreurs = [];
+  async function ouvrir(taille, options) {
+    options = options || {};
+    var ctx = await nav.newContext({ viewport: { width: taille[0], height: taille[1] }, hasTouch: true });
+    var p = await ctx.newPage();
+    p.on('pageerror', function (e) { erreurs.push(e.message); });
+    p.on('console', function (m) { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
+    await p.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.abort(); });   // la police vient d'ailleurs : on teste avec celle de secours
+    if (options.sansCartes) await p.route(/cartes\/paquet\.js/, function (r) { r.abort(); });
+    if (options.avant) await p.addInitScript(options.avant);
+    await p.addInitScript(function () {   // on note tout ce que le jeu dit à voix haute
+      window.__dit = [];
+      if (window.speechSynthesis) { try { window.speechSynthesis.speak = function (u) { window.__dit.push(u.text); }; } catch (e) { } }
+    });
+    var clic = p.click.bind(p); p.click = function (sel, o) { return clic(sel, Object.assign({ force: true }, o)); };   // des boutons palpitent sans fin : on n'attend pas qu'ils se figent
+    await p.goto(URL); return p;
+  }
+  function etat(p) { return p.evaluate(function () { return window.JeuCorps.etat(); }); }
+  function sonde(p) { return p.evaluate(function () { return window.JeuCorps.sonde(); }); }
+  function ecran(p, x, y) { return p.evaluate(function (a) { return window.JeuCorps.ecran(a[0], a[1]); }, [x, y]); }
+  async function attendre(p, f, ms) { var t = Date.now(); while (Date.now() - t < (ms || 8000)) { if (await f()) return true; await p.waitForTimeout(50); } return false; }
+  async function glisser(p, a, b) {   // d'un point de la scène à un autre, comme un doigt
+    var A = await ecran(p, a[0], a[1]), B = await ecran(p, b[0], b[1]);
+    await p.mouse.move(A[0], A[1]); await p.mouse.down();
+    for (var k = 1; k <= 6; k++) await p.mouse.move(A[0] + (B[0] - A[0]) * k / 6, A[1] + (B[1] - A[1]) * k / 6);
+    await p.mouse.up();
+  }
+  async function toucher(p, x, y) { var A = await ecran(p, x, y); await p.mouse.click(A[0], A[1]); }
+  async function capture(p, nom) { if (CAPTURES) { fs.mkdirSync(CAPTURES, { recursive: true }); var v = p.viewportSize(); await p.screenshot({ path: path.join(CAPTURES, 'corps-' + v.width + 'x' + v.height + '-' + nom + '.png') }); } }
+
+  // joue la mission ouverte jusqu'au bravo ; « enfant » : commence par se tromper comme un enfant
+  async function jouer(p, enfant) {
+    var s = await sonde(p), notes = [], t0 = Date.now(), i, k;
+    if (!s) return { fini: false, notes: ['pas de mission'] };
+    if (s.type === 'glisse') {
+      if (enfant) {
+        var pc = s.pieces.filter(function (x) { return x.t && x.libre; })[0], faux = s.cibles.filter(function (c) { return c.t !== pc.t; })[0];
+        if (faux) { await glisser(p, [pc.x, pc.y], [faux.x, faux.y]); await p.waitForTimeout(700); var s1 = await sonde(p); notes.push(s1.pieces[pc.i].placee ? 'ERREUR ACCEPTÉE' : 'mauvaise place refusée : « ' + (await etat(p)).texte + ' »'); }
+        var intrus = s.pieces.filter(function (x) { return !x.t; })[0], cb = s.cibles[0];
+        if (intrus) { await glisser(p, [intrus.x, intrus.y], [cb.x, cb.y]); await p.waitForTimeout(700); var s2 = await sonde(p); notes.push(s2.pieces[intrus.i].ecartee && !s2.pieces[intrus.i].placee ? 'intrus écarté : « ' + (await etat(p)).texte + ' »' : 'INTRUS ACCEPTÉ'); }
+        await glisser(p, [pc.x, pc.y], [pc.x + 30, pc.y + 200]); await p.waitForTimeout(500);   // lâché n'importe où : la pièce revient
+      }
+      for (k = 0; k < 40; k++) {
+        if ((await etat(p)).bravo) break;
+        s = await sonde(p); if (!s || s.bloque) { await p.waitForTimeout(150); continue; }
+        var piece = s.pieces.filter(function (x) { return x.t && !x.placee && x.libre && s.cibles.some(function (c) { return c.t === x.t && c.libre; }); })[0];
+        if (!piece) { await p.waitForTimeout(150); continue; }
+        var cible = s.cibles.filter(function (c) { return c.t === piece.t && c.libre; })[0];
+        if (k % 3 === 2) { await toucher(p, piece.x, piece.y); await p.waitForTimeout(80); await toucher(p, cible.x, cible.y); }   // une fois sur trois : toucher la pièce puis sa place
+        else await glisser(p, [piece.x, piece.y], [cible.x, cible.y]);
+        await p.waitForTimeout(120);
+      }
+    } else if (s.type === 'touche') {
+      if (enfant) {   // des coups partout, très vite
+        for (i = 0; i < 40; i++) { var z = s.zones[(i * 7) % s.zones.length]; await toucher(p, z.x, z.y); await p.waitForTimeout(70); }
+        var s3 = await sonde(p); notes.push('quarante coups au hasard en rafale : ' + (s.reste - s3.reste) + ' étape(s) passée(s) sur ' + s.reste + ', ' + (s3.reste > s.reste ? 'et le jeu en redemande' : ''));
+        s.hasard = s.reste - s3.reste + (s3.reste > s.reste ? 0 : 0); notes.reste0 = s.reste; notes.reste1 = s3.reste;
+      }
+      while (Date.now() - t0 < 90000) {
+        if ((await etat(p)).bravo) break;
+        s = await sonde(p); if (!s || s.bloque || !s.z) { await p.waitForTimeout(150); continue; }
+        var zz = s.zones.filter(function (x) { return x.z === s.z; })[0]; await toucher(p, zz.x, zz.y); await p.waitForTimeout(150);
+      }
+    } else if (s.type === 'frotte') {
+      if (enfant && s.autres.length) {
+        var A0 = await ecran(p, s.autres[0][0], s.autres[0][1]); await p.mouse.move(A0[0], A0[1]); await p.mouse.down();
+        for (i = 0; i < 30; i++) await p.mouse.move(A0[0] + (i % 2 ? 18 : -18), A0[1] + (i % 3) * 6);
+        await p.mouse.up(); var s4 = await sonde(p); notes.push(s4.prog === 0 && s4.z === s.z ? 'frotter au mauvais endroit ne nettoie rien : « ' + (await etat(p)).texte + ' »' : 'MAUVAIS ENDROIT ACCEPTÉ');
+      }
+      for (k = 0; k < 30; k++) {
+        if ((await etat(p)).bravo) break;
+        s = await sonde(p); if (!s || s.bloque || !s.z) { await p.waitForTimeout(150); continue; }
+        var C = await ecran(p, s.centres[0][0], s.centres[0][1]), sc = Math.abs((await ecran(p, 100, 0))[0] - (await ecran(p, 0, 0))[0]) / 100;
+        await p.mouse.move(C[0], C[1]); await p.mouse.down();
+        for (i = 0; i < 34; i++) await p.mouse.move(C[0] + (i % 2 ? 20 : -20) * sc, C[1] + ((i % 4) - 1.5) * 5 * sc);
+        await p.mouse.up(); await p.waitForTimeout(150);
+      }
+    } else if (s.type === 'trajet') {
+      for (k = 0; k < 60; k++) {
+        if ((await etat(p)).bravo) break;
+        s = await sonde(p); if (!s) break;
+        if (s.etat === 'croque') { if (enfant && !notes.length) { await toucher(p, 800, 400); notes.push('toucher ailleurs que la bouche ne mâche pas'); } await toucher(p, s.bouche[0], s.bouche[1]); await p.waitForTimeout(120); continue; }
+        if (s.etat !== 'glisse' || !s.pts.length) { await p.waitForTimeout(200); continue; }
+        if (enfant && s.seg === 3 && !notes.saute) {   // le doigt saute tout droit à la fin de l'intestin : la bouchée ne doit pas se téléporter
+          var fin = s.pts[s.pts.length - 1]; await glisser(p, s.pts[0], fin); var s5 = await sonde(p);
+          notes.push(s5.seg === 3 && s5.etat === 'glisse' ? 'sauter tout droit au bout de l’intestin ne marche pas : il faut suivre le tube' : 'RACCOURCI ACCEPTÉ'); notes.saute = true; continue;
+        }
+        var P0 = await ecran(p, s.pts[0][0], s.pts[0][1]); await p.mouse.move(P0[0], P0[1]); await p.mouse.down();
+        for (i = 1; i < s.pts.length; i++) { var Q = await ecran(p, s.pts[i][0], s.pts[i][1]); await p.mouse.move(Q[0], Q[1]); }
+        await p.mouse.up(); await p.waitForTimeout(150);
+      }
+    } else if (s.type === 'coeur') {
+      var X = await ecran(p, s.x, s.y);
+      if (enfant) {   // marteler le cœur pendant que l'enfant dort
+        for (i = 0; i < 25; i++) { await p.mouse.click(X[0], X[1]); await p.waitForTimeout(60); }
+        var s6 = await sonde(p); notes.push(s6.manche === 0 && s6.bons === 0 ? 'marteler le cœur de l’enfant qui dort ne marche pas : « ' + (await etat(p)).texte + ' »' : 'MARTELAGE ACCEPTÉ'); await p.waitForTimeout(2700);
+      }
+      for (k = 0; k < 90; k++) {
+        if ((await etat(p)).bravo) break;
+        s = await sonde(p); if (!s || s.bloque) { await p.waitForTimeout(200); continue; }
+        await p.mouse.click(X[0], X[1]); await p.waitForTimeout(Math.round(60000 / s.tempo) - 25);
+      }
+    } else if (s.type === 'poumons') {
+      var B = await ecran(p, s.x, s.y);
+      if (enfant) {   // petits coups rapides alors qu'il faut respirer lentement
+        for (i = 0; i < 12; i++) { await p.mouse.move(B[0], B[1]); await p.mouse.down(); await p.waitForTimeout(90); await p.mouse.up(); await p.waitForTimeout(90); }
+        var s7 = await sonde(p); notes.push(s7.manche === 0 && s7.bons === 0 ? 'respirer trop vite quand l’enfant dort ne marche pas : « ' + (await etat(p)).texte + ' »' : 'SOUFFLE RAPIDE ACCEPTÉ');
+      }
+      for (k = 0; k < 40; k++) {
+        if ((await etat(p)).bravo) break;
+        s = await sonde(p); if (!s || s.bloque) { await p.waitForTimeout(200); continue; }
+        await p.mouse.move(B[0], B[1]); await p.mouse.down(); await p.waitForTimeout(s.lent ? 1250 : 220); await p.mouse.up(); await p.waitForTimeout(s.lent ? 700 : 240);
+      }
+    }
+    var fini = await attendre(p, async function () { return (await etat(p)).bravo; }, 9000);
+    return { fini: fini, notes: notes, type: s && s.type, ms: Date.now() - t0 };
+  }
+
+  /* ---------- 1. les vingt missions, comme un enfant : d'abord des erreurs, puis la bonne réponse ---------- */
+  var p = await ouvrir(TAILLES[0]), titres = {};
+  for (var age of [4, 7]) {
+    console.log('Les dix missions des ' + age + ' ans');
+    await p.goto(URL); await p.click('.age[data-age="' + age + '"]');
+    titres[age] = await p.evaluate(function () { return [].map.call(document.querySelectorAll('.mission .nom'), function (e) { return e.textContent; }); });
+    await p.click('.mission[data-i="0"]');
+    for (var i = 0; i < 10; i++) {
+      await attendre(p, async function () { var e = await etat(p); return e.ecran === 'jeu' && e.mission === i && !e.bravo; });
+      var consigne = (await etat(p)).texte, r = await jouer(p, true);
+      var fait = await p.evaluate(function (a) { var m = JSON.parse(localStorage.getItem('jeu-corps')); return m.fait[a.age].indexOf(a.i) >= 0; }, { age: age, i: i });
+      var rate = r.notes.filter(function (n) { return /^[A-ZÉ ]+$/.test(n); });
+      dit(r.fini && fait && !rate.length && !!consigne, (i + 1) + '. ' + titres[age][i] + ' (' + r.type + ', ' + Math.round(r.ms / 1000) + ' s)' + (r.notes.length ? ' — ' + r.notes.join(' ; ') : '') + (consigne ? '' : ' — PAS DE CONSIGNE'));
+      if (r.type === 'touche' && r.notes.reste0 !== undefined) dit(r.notes.reste1 >= r.notes.reste0 - 2, '   taper partout au hasard ne fait pas gagner : au plus deux étapes passées, et elles sont redemandées');
+      if (i === 0) { await p.waitForTimeout(1100); var parle = await p.evaluate(function () { return window.__dit.length; }); dit(parle >= 3, '   consignes, aides et félicitations sont dites à voix haute (' + parle + ' phrases)'); }
+      await p.click('#suite');
+      if (i === 4 || i === 9) {
+        var cad = await attendre(p, async function () { return (await etat(p)).cadeau; }, 3000);
+        var lien = await p.evaluate(function () { var a = document.getElementById('ouvrir'); return a.hidden ? '' : a.getAttribute('href'); });
+        dit(cad && /cartes\/index\.html\?age=/.test(lien), '   série ' + (i === 4 ? 1 : 2) + ' finie : un paquet de cartes est offert (Paquet.donner), lien ' + lien.replace(/^.*\/cartes/, '../cartes'));
+        await p.click('#continuer');
+      }
+    }
+    await attendre(p, async function () { return (await etat(p)).ecran === 'carte'; });
+    var faites = await p.evaluate(function () { return document.querySelectorAll('.mission.faite').length; });
+    dit(faites === 10, 'la carte montre ' + faites + ' missions réussies sur 10');
+  }
+  // un paquet par série, une seule fois : rejouer la mission 5 n'en redonne pas
+  await p.click('.mission[data-i="4"]'); await jouer(p); await p.click('#suite'); await p.waitForTimeout(400);
+  dit(!(await etat(p)).cadeau, 'rejouer une série déjà finie ne redonne pas de paquet');
+
+  /* ---------- 2. d'une partie à l'autre, ça change ---------- */
+  console.log('Variété');
+  async function photo(a, i) { await p.evaluate(function (x) { window.JeuCorps.lancer(x[0], x[1]); }, [a, i]); var s = await sonde(p); return JSON.stringify(s.pieces ? s.pieces.map(function (x) { return [x.t, x.x, x.y]; }) : s.z) + (await p.evaluate(function () { return document.getElementById('scene').innerHTML.length; })); }
+  var memes = [];
+  for (var c of [[4, 0], [4, 1], [4, 4], [4, 5], [7, 0], [7, 2], [7, 7], [7, 8]]) {
+    var vues = {}; for (var n = 0; n < 5; n++) vues[await photo(c[0], c[1])] = 1;
+    if (Object.keys(vues).length < 2) memes.push(titres[c[0]][c[1]]);
+  }
+  dit(!memes.length, 'huit missions ouvertes cinq fois chacune : jamais cinq fois la même disposition' + (memes.length ? ' → identiques : ' + memes.join(', ') : ''));
+  var aliments = {}; for (n = 0; n < 8; n++) { await p.evaluate(function () { window.JeuCorps.lancer(7, 7); }); (await p.evaluate(function () { return [].map.call(document.querySelectorAll('.piece .nomp'), function (e) { return e.textContent; }).sort().join(','); })).split(',').forEach(function (x) { aliments[x] = 1; }); }
+  dit(Object.keys(aliments).length > 8, 'les familles d’aliments ne proposent pas toujours les mêmes aliments (' + Object.keys(aliments).length + ' vus en huit parties)');
+
+  /* ---------- 3. quitter, recharger ---------- */
+  console.log('Quitter et revenir');
+  await p.evaluate(function () { window.JeuCorps.lancer(4, 1); }); var s0 = await sonde(p), pc0 = s0.pieces[0], cb0 = s0.cibles.filter(function (c) { return c.t === pc0.t; })[0];
+  await glisser(p, [pc0.x, pc0.y], [cb0.x, cb0.y]);
+  var A = await ecran(p, s0.pieces[1].x, s0.pieces[1].y); await p.mouse.move(A[0], A[1]); await p.mouse.down(); await p.mouse.move(A[0] + 40, A[1] + 40);
+  await p.keyboard.press('Escape'); await p.mouse.up();   // retour à la carte, une pièce encore dans la main
+  dit((await etat(p)).ecran === 'carte', 'retour à la carte en pleine mission, une pièce à la main : pas de blocage');
+  await p.click('.mission[data-i="1"]'); var r2 = await jouer(p); dit(r2.fini, 'la mission quittée se rejoue en entier');
+  await p.click('#versCarte'); await p.click('.mission[data-i="9"]'); await p.waitForTimeout(300);
+  var mem = await p.evaluate(function () { return localStorage.getItem('jeu-corps'); });
+  await p.reload(); await p.click('.age[data-age="7"]');
+  var apres = await p.evaluate(function () { return { mem: localStorage.getItem('jeu-corps'), faites: document.querySelectorAll('.mission.faite').length }; });
+  dit(apres.mem === mem && apres.faites === 10, 'rechargement en pleine mission : les ' + apres.faites + ' missions réussies sont toujours là');
+  await p.context().close();
+
+  /* ---------- 4. navigateurs difficiles ---------- */
+  console.log('Navigateurs difficiles');
+  async function partie(options, nom, verif) {
+    var q = await ouvrir(TAILLES[1], options); await q.click('.age[data-age="4"]'); var bon = true;
+    for (var i = 0; i < 5; i++) { if (i === 0) await q.click('.mission[data-i="0"]'); await attendre(q, async function () { var e = await etat(q); return e.mission === i && !e.bravo; }); bon = (await jouer(q)).fini && bon; if (i < 4) await q.click('#suite'); }
+    await q.click('#suite'); await attendre(q, async function () { return (await etat(q)).cadeau; }, 3000);
+    var plus = verif ? await verif(q) : true; dit(bon && plus, nom); await q.context().close();
+  }
+  await partie({ avant: function () { Storage.prototype.setItem = function () { throw new Error('plein'); }; } }, 'mémoire pleine (setItem refuse) : une série entière se joue, sans paquet promis à tort', function (q) { return q.evaluate(function () { return document.getElementById('ouvrir').hidden && /Série terminée/.test(document.getElementById('cadeauTitre').textContent); }); });
+  await partie({ avant: function () { Object.defineProperty(window, 'localStorage', { get: function () { throw new Error('interdit'); } }); } }, 'mémoire interdite (localStorage lève une erreur) : une série entière se joue');
+  await partie({ avant: function () { try { localStorage.setItem('jeu-corps', '{"fait":{"4":"oui","7":null},"muet":0}'); } catch (e) { } } }, 'mémoire abîmée : le jeu la répare et se joue');
+  await partie({ avant: function () { try { Object.defineProperty(window, 'speechSynthesis', { value: undefined }); window.SpeechSynthesisUtterance = undefined; } catch (e) { } } }, 'sans voix (speechSynthesis absent) : une série entière se joue');
+  await partie({ sansCartes: true }, 'sans ../cartes/paquet.js : « Série terminée ! », aucun paquet annoncé', function (q) { return q.evaluate(function () { return document.getElementById('ouvrir').hidden && /Série terminée/.test(document.getElementById('cadeauTitre').textContent); }); });
+  var q2 = await ouvrir(TAILLES[1], { avant: function () { try { if (!localStorage.getItem('jeu-corps')) localStorage.setItem('jeu-corps', JSON.stringify({ fait: { 4: [0, 1, 2], 7: [5] }, muet: true })); } catch (e) { } } });
+  await q2.click('.age[data-age="4"]');
+  var anc = await q2.evaluate(function () { return { n: document.querySelectorAll('.mission.faite').length, muet: document.getElementById('son').getAttribute('aria-pressed'), proch: document.querySelector('.mission.prochaine').dataset.i }; });
+  dit(anc.n === 3 && anc.muet === 'true' && anc.proch === '3', 'la progression déjà enregistrée est reprise telle quelle (3 missions faites, son coupé, la suivante mise en avant)');
+  await q2.context().close();
+
+  /* ---------- 5. la mise en page, à cinq tailles ---------- */
+  console.log('Mise en page');
+  function cibles() {   // dans la scène : taille à l'écran de ce qu'on doit toucher ou attraper
+    var petits = [], vus = {};
+    [].forEach.call(document.querySelectorAll('#scene .piece .prise, #scene #bouton, #scene #coeur .prise')   /* les zones à toucher acceptent un doigt à 26 px de leur centre : vérifié à part */, function (e) {
+      var r = e.getBoundingClientRect(), m = Math.min(r.width, r.height), nom = (e.closest('[data-z]') || e.closest('[data-t]') || e).getAttribute('data-z') || (e.closest('[data-t]') || e).getAttribute('data-t') || e.id || 'cible';
+      if (m < 43.5 && !vus[nom]) { vus[nom] = 1; petits.push(nom + ' ' + Math.round(r.width) + '×' + Math.round(r.height)); }
+      if (r.right < 0 || r.left > innerWidth || r.bottom > innerHeight + 1) petits.push(nom + ' hors de l’écran');
+    });
+    return petits;
+  }
+  for (var t of TAILLES) {
+    var r3 = await ouvrir(t), soucis = [], tel = Math.min(t[0], t[1]) < 500;
+    async function voir(nom, scene) {
+      await r3.waitForTimeout(350); (await r3.evaluate(examiner)).forEach(function (s) { soucis.push(nom + ' : ' + s); });
+      if (scene && !(tel && t[0] < t[1])) (await r3.evaluate(cibles))   /* téléphone tenu debout : le jeu demande de tourner l'écran, la scène y est trop petite de toute façon */
+       .forEach(function (s) { soucis.push(nom + ' : cible de la scène trop petite : ' + s); });
+      await capture(r3, nom);
+    }
+    await voir('accueil'); await r3.click('.age[data-age="4"]'); await voir('carte-4');
+    for (var m4 of [0, 1, 2, 3, 4, 5, 9]) { await r3.evaluate(function (i) { window.JeuCorps.lancer(4, i); }, m4); await voir('4-' + (m4 + 1), true);
+      if (m4 === 2 && t[0] === 844) {   // le nez fait 30 px sur un téléphone : un doigt posé juste à côté doit quand même le toucher
+        var zn = (await sonde(r3)).zones.filter(function (z) { return z.z === 'nez'; })[0], pn = await ecran(r3, zn.x, zn.y);
+        await r3.mouse.click(pn[0] + 18, pn[1]); await r3.waitForTimeout(150);
+        var bn = await r3.evaluate(function () { var b = document.querySelector('#scene .bulle'); return b ? b.textContent : ''; });
+        dit(/nez/.test(bn), 'téléphone couché : un doigt posé 18 px à côté du nez touche bien le nez (« ' + bn + ' »)');
+      }
+    }
+    await jouer(r3); await voir('bravo');
+    await r3.goto(URL); await r3.click('.age[data-age="7"]'); await voir('carte-7');
+    for (var m7 of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) { await r3.evaluate(function (i) { window.JeuCorps.lancer(7, i); }, m7); await voir('7-' + (m7 + 1), true); }
+    var dedans = await r3.evaluate(function () { var s = document.getElementById('scene').getBoundingClientRect(); return s.width > 300 && s.top >= 0 && s.bottom <= innerHeight + 1 && s.left >= -1 && s.right <= innerWidth + 1; });
+    if (!dedans) soucis.push('la scène sort de l’écran');
+    dit(!soucis.length, t[0] + ' × ' + t[1] + ' : vingt et un écrans sans cible trop petite ni débordement' + (soucis.length ? '\n      ' + soucis.join('\n      ') : ''));
+    await r3.context().close();
+  }
+
+  dit(!erreurs.length, 'aucune erreur JavaScript pendant toute la partie' + (erreurs.length ? ' → ' + erreurs.slice(0, 5).join(' | ') : ''));
+  await nav.close(); srv.close();
+  console.log(ok ? '\nTout est bon (' + nbOk + ' vérifications).' : '\nÀ corriger.');
+  process.exit(ok ? 0 : 1);
+})().catch(function (e) { console.error(e); process.exit(2); });

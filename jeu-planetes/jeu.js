@@ -39,7 +39,7 @@
       f4: 'Uranus est une planète glacée, très loin du Soleil.',
       f7: 'Uranus est une géante de glace, environ 4 fois plus large que la Terre. Elle tourne couchée sur le côté, comme une boule qui roule.' },
     neptune: { nom: 'Neptune', court: 'Neptune', r: 56,
-      f4: 'Neptune est la planète la plus loin du Soleil. Il y fait très froid.',
+      f4: 'Neptune est la planète la plus éloignée du Soleil. Il y fait très froid.',
       f7: 'Neptune est la planète la plus éloignée du Soleil : il lui faut 165 ans pour en faire le tour. Ses vents sont les plus rapides du Système solaire.' }
   };
   var ORDRE = ['mercure', 'venus', 'terre', 'mars', 'jupiter', 'saturne', 'uranus', 'neptune'];
@@ -188,7 +188,17 @@
 
   /* ───────────────────────── petits outils ───────────────────────── */
   var age = 4, missions = M4, idx = 0, occupe = false, jeton = 0, minuteries = [], nettoyages = [], journal = {}, F = null;
-  try { journal = JSON.parse(localStorage.getItem('planetes-journal') || '{}') || {}; } catch (e) { journal = {}; }
+  try { journal = JSON.parse(localStorage.getItem('planetes-journal') || '{}'); } catch (e) { journal = {}; }
+  if (!journal || typeof journal !== 'object' || Array.isArray(journal)) journal = {};   // mémoire abîmée : on repart d'un journal vide
+  // où l'enfant en est, par âge : quitter ou recharger la page en pleine partie ne fait pas tout recommencer
+  var progres = {}, sonde = null;   // sonde : ce que la mission en cours attend (pour verifier.js)
+  try { progres = JSON.parse(localStorage.getItem('planetes-progres') || '{}'); } catch (e) { progres = {}; }
+  if (!progres || typeof progres !== 'object') progres = {};
+  function retenir(a, i) {
+    progres[a] = i;
+    try { localStorage.setItem('planetes-progres', JSON.stringify(progres)); } catch (e) { /* gardé le temps de la partie */ }
+  }
+  function reprise(a) { var i = progres[a]; return typeof i === 'number' && i > 0 && i < 10 && i % 1 === 0 ? i : 0; }
 
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
@@ -201,7 +211,7 @@
   function toutArreter() {
     jeton++; minuteries.forEach(clearTimeout); minuteries = [];
     nettoyages.forEach(function (f) { f(); }); nettoyages = [];
-    occupe = false; if (window.speechSynthesis) speechSynthesis.cancel();
+    occupe = false; sonde = null; if (window.speechSynthesis) speechSynthesis.cancel();
   }
   // animation de 0 à 1 ; avec « moins d'animations », on arrive tout de suite
   function anime(ms, pas, fin) {
@@ -331,7 +341,7 @@
     consigne(idx === missions.length - 1 ? 'Dernière mission réussie !' : 'Bravo, capitaine !', m.bravo, null, 'bravo');
     dire(m.bravo);
     tamponner(m.visite || [], p);
-    idx++; route();
+    idx++; route(); retenir(age, idx >= missions.length ? 0 : idx);
     var b = $('#suivant');
     b.querySelector('span').textContent = idx >= missions.length ? 'Voir la fête' : 'Mission suivante';
     plusTard(function () { b.hidden = false; b.focus({ preventScroll: true }); }, 700);
@@ -388,7 +398,8 @@
     var pos = m.choix.length === 3 ? [[450, 340], [730, 230], [1010, 350]] : [[400, 370], [620, 215], [850, 385], [1060, 225]];
     var base = { x: 150, y: 500 }, erreurs = 0, bon = null;
     fusee(base.x, base.y, -35, 1.6);
-    m.choix.forEach(function (id, i) {
+    sonde = function () { return { cible: m.cible, astres: [].map.call(couches.corps.querySelectorAll('.corps'), function (e) { return e._; }) }; };
+    melange(m.choix).forEach(function (id, i) {   // jamais deux fois à la même place : il faut reconnaître l'astre, pas retenir l'endroit
       var r = (m.r && m.r[id]) || A[id].r, x = pos[i][0], y = pos[i][1], e = corps(id, x, y, r);
       e.classList.add('flotte'); e.style.animationDelay = (-i * 1.3) + 's';
       if (id === m.cible) bon = e;
@@ -430,7 +441,7 @@
         var px = 172 + i * 129;
         el('circle', { cx: sx, cy: sy, r: px - sx, 'class': 'orbite' }, couches.fond);
         var s = { id: id, x: px, y: sy, r: 34, rang: i + 1, actif: items.indexOf(id) >= 0 };
-        if (m.deja && m.deja.indexOf(id) >= 0) { s.plein = true; var d = corps(id, px, sy, RO[id]); nommer(d, A[id].court, 70); d.classList.add('pose'); }
+        if (m.deja && m.deja.indexOf(id) >= 0) { s.plein = true; s.deja = true; var d = corps(id, px, sy, RO[id]); nommer(d, A[id].court, 70); d.classList.add('pose'); }
         slots.push(s);
       });
       var so = corps('soleil', sx, sy, 150, couches.fond); so.classList.add('fixe');
@@ -447,6 +458,10 @@
     });
     fusee(taille ? 90 : 1100, taille ? 120 : 100, taille ? -20 : 160, 1.4);
 
+    sonde = function () {
+      return { objets: objs.map(function (o) { return { id: o.id, x: o.x, y: o.y, place: !!o.place }; }),
+        places: slots.filter(function (s) { return s.actif !== false && !s.deja; }).map(function (s) { return { id: s.id, x: s.x, y: s.y, plein: !!s.plein }; }) };
+    };
     function retour(o, secoue) {
       var x1 = o.x, y1 = o.y;
       if (secoue) { o.g.classList.remove('non'); void o.g.getBoundingClientRect(); o.g.classList.add('non'); }
@@ -556,6 +571,7 @@
   TYPES.poussee = function (m) {
     var niv = P.NIVEAUX.poussee, erreurs = 0, bts = {};
     decor(niv);
+    sonde = function () { return { boutons: { petit: [520, 545], moyen: [690, 545], grand: [860, 545] } }; };
     fusee(niv.depart.x, niv.depart.y, -niv.angle);
     [['petit', 'Petite poussée', 1], ['moyen', 'Poussée moyenne', 2], ['grand', 'Grande poussée', 3]].forEach(function (c, i) {
       var b = gr('', couches.haut, { 'class': 'pousse' }); tr(b, 520 + i * 170, 545);
@@ -582,6 +598,7 @@
     var niv = P.NIVEAUX[m.niveau], dep = niv.depart, c = niv.astres.filter(function (a) { return a.cible; })[0];
     var vise = { a: Math.round(Math.atan2(dep.y - c.y, c.x - dep.x) * 180 / Math.PI), f: .5 }, erreurs = 0, vieilles = [], apercu = .45, tient = false;
     decor(niv);
+    sonde = function () { return { depart: dep, cible: c, aide: niv.aide, angle: vise.a, force: vise.f }; };
     var gf = gr('', couches.dessus, { 'class': 'visee neuf' });
     var prev = el('polyline', { 'class': 'apercu', points: '' }, gf);
     var trait = el('line', { 'class': 'fleche' }, gf), pointe = el('path', { 'class': 'pointe', d: 'M-4,-17L24,0L-4,17z' }, gf);
@@ -729,14 +746,18 @@
       var p = pt(e), a = Math.atan2(p.y - C.y, p.x - C.x), da = (a - d.a) * 180 / Math.PI;
       da = ((da + 540) % 360) - 180; rot -= da; d.a = a; d.bouge += Math.abs(da); dessine();
     });
-    function lache() { if (!d) return; var b = d.bouge; d = null; gT.classList.remove('tenu'); if (b > 2 && !occupe) viser(); }
+    function lache() { if (!d) return; var b = d.bouge; d = null; gT.classList.remove('tenu'); pause++; if (b > 2 && !occupe) viser(); }
     zone.addEventListener('pointerup', lache); zone.addEventListener('pointercancel', lache);
-    function cran(s) { if (occupe) return; rot += s * 15; SON.tap(); dessine(); viser(); }
+    // boutons et clavier : on regarde où la maison s'est arrêtée seulement après une petite pause,
+    // sinon marteler le bouton ferait gagner en passant devant le Soleil sans s'y arrêter
+    var pause = 0;
+    function cran(s) { if (occupe) return; rot += s * 15; SON.tap(); dessine(); var n = ++pause; plusTard(function () { if (n === pause && !occupe && !d) viser(); }, 700); }
+    sonde = function () { var e = m.etapes[Math.min(etape, m.etapes.length - 1)]; return { centre: C, rayon: R, rot: rot, etape: etape, but: (e.h - 12) * 15, tol: e.tol }; };
     zone.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { e.preventDefault(); cran(1); } if (e.key === 'ArrowRight') { e.preventDefault(); cran(-1); } });
     // à gauche : dans le sens de la Terre ; à droite : dans l'autre sens
     [[1, -1, 'Faire tourner la Terre dans son sens'], [-1, 1, 'Faire tourner la Terre dans l’autre sens']].forEach(function (b) {
-      var g = gr('<circle r="38" class="fond"/><g transform="scale(' + (.82 * b[1]) + ',.82) translate(-32,-32)"><path d="M50,32a18,18 0 1 1 -8,-15" class="trait"/><path d="M44,6v13h-13" class="trait"/></g>', couches.haut, { 'class': 'tourne' });
-      tr(g, C.x + b[1] * 84, 566); bouton(g, b[2], function () { cran(b[0]); });
+      var g = gr('<circle r="46" class="fond"/><g transform="scale(' + (.82 * b[1]) + ',.82) translate(-32,-32)"><path d="M50,32a18,18 0 1 1 -8,-15" class="trait"/><path d="M44,6v13h-13" class="trait"/></g>', couches.haut, { 'class': 'tourne' });
+      tr(g, C.x + b[1] * 92, 560); bouton(g, b[2], function () { cran(b[0]); });
     });
     dessine();
   };
@@ -770,7 +791,7 @@
     function dessine() {
       var q = place(phi); tr(lu, q.x, q.y); lu._.x = q.x; lu._.y = q.y;
       vue.setAttribute('x2', q.x); vue.setAttribute('y2', q.y);
-      ph.innerHTML = D.phase(88, phi); np.textContent = nomPhase(phi);
+      ph.innerHTML = D.phase(88, phi); np.textContent = nomPhase(phi); np.style.fontSize = nomPhase(phi).length > 18 ? '20px' : '';   // « Lune gibbeuse décroissante » doit tenir dans le cadre
       lu.setAttribute('aria-valuetext', nomPhase(phi));
     }
     function viser() {
@@ -805,8 +826,11 @@
     lu.addEventListener('keydown', function (e) {
       var s = e.key === 'ArrowLeft' ? -15 : e.key === 'ArrowRight' ? 15 : 0;
       if (!s || occupe) return;
-      e.preventDefault(); lu.classList.remove('neuf'); phi = (phi + s + 360) % 360; SON.tap(); dessine(); viser();
+      e.preventDefault(); lu.classList.remove('neuf'); phi = (phi + s + 360) % 360; SON.tap(); dessine();
+      var n = ++pause; plusTard(function () { if (n === pause && !occupe && !d) viser(); }, 700);
     });
+    var pause = 0;
+    sonde = function () { var e = m.etapes[Math.min(etape, m.etapes.length - 1)], q = place(phi), b = place(e.phi); return { centre: C, rayon: RO, phi: phi, etape: etape, but: e.phi, lune: q, ou: b }; };
     dessine();
   };
 
@@ -898,7 +922,7 @@
 
   /* ───────────────────────── démarrage et boutons ───────────────────────── */
   function accueil() { feteId++; ecran('titre'); document.body.dataset.type = ''; systeme(false); compte(); }
-  function partir(a) { age = a; missions = a === 4 ? M4 : M7; idx = 0; feteId++; ecran('jeu'); document.body.dataset.age = a; mission(); }
+  function partir(a, debut) { age = a; missions = a === 4 ? M4 : M7; idx = debut ? 0 : reprise(a); if (debut) retenir(a, 0); feteId++; ecran('jeu'); document.body.dataset.age = a; mission(); }
 
   $('#defs').firstElementChild.innerHTML = D.DEFS;
   $('#dessin4').innerHTML = D.vignette('lune') + D.ICONES.fusee;
@@ -916,7 +940,7 @@
     b.addEventListener('click', function () { audio(); SON.tap(); partir(+b.dataset.age); });
   });
   $('#suivant').addEventListener('click', function () { SON.tap(); if (idx >= missions.length) finale(); else mission(); });
-  $('#rejouer').addEventListener('click', function () { SON.tap(); partir(age); });
+  $('#rejouer').addEventListener('click', function () { SON.tap(); partir(age, true); });
   $('#changer').addEventListener('click', function () { SON.tap(); accueil(); });
   $('#maison').addEventListener('click', function () { SON.tap(); accueil(); });
   $('#redire').addEventListener('click', function () { audio(); dire(dernierDit || ($('#titre').textContent + ' ' + $('#detail').textContent)); });
@@ -936,5 +960,10 @@
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
   scene.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
+  window.MissionPlanetes = {   // pour verifier.js : où en est le jeu, et ce que la mission attend
+    etat: function () { return { ecran: document.body.dataset.ecran, age: age, mission: idx, type: document.body.dataset.type, occupe: occupe, suivant: !$('#suivant').hidden, dit: dernierDit, journal: compte() }; },
+    sonde: function () { return sonde ? sonde() : null; },
+    ecran: function (x, y) { return versEcran(x, y); }
+  };
   peindreSon(); accueil();
 })();

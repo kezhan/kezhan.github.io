@@ -13,12 +13,14 @@ var COUL = ['#ff6f5e', '#19b6a4', '#ffc54a', '#6fb7ff', '#ff9fb0', '#9a6fe0'];
 var memo = { fait: { 4: [], 7: [] }, muet: false };
 try {
   var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
-  if (lu.fait) { memo.fait[4] = lu.fait[4] || []; memo.fait[7] = lu.fait[7] || []; }
-  memo.muet = !!lu.muet;
+  if (lu && lu.fait) [4, 7].forEach(function (a) {   // on ne garde que des numéros de mission : une mémoire abîmée ne casse rien
+    if (Array.isArray(lu.fait[a])) memo.fait[a] = lu.fait[a].filter(function (n, i, t) { return typeof n === 'number' && n >= 0 && n < 10 && n % 1 === 0 && t.indexOf(n) === i; });
+  });
+  memo.muet = !!(lu && lu.muet);
 } catch (e) { /* navigation privée : le jeu marche sans mémoire */ }
 function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) {} }
 
-var age = 4, liste = [], enCours = null, minuteries = [], clavier = null, auRevoir = null;
+var age = 4, liste = [], enCours = null, minuteries = [], clavier = null, auRevoir = null, sonde = null;   // sonde : ce que la mission attend (pour verifier.js)
 
 /* ---------- petits outils ---------- */
 function apres(ms, f) { var id = setTimeout(function () { minuteries.splice(minuteries.indexOf(id), 1); f(); }, calme ? Math.min(ms, 700) : ms); minuteries.push(id); return id; }
@@ -256,6 +258,9 @@ function moteurGlisse(m, fin) {
     deselect(); c = cibleA({ x: d.x, y: d.y }, p);
     if (c) essayer(p, c); else retour(p);
   };
+  sonde = function () { return { type: 'glisse', bloque: bloque,
+    pieces: pieces.map(function (p) { return { i: p.i, t: p.type || '', x: p.x, y: p.y, placee: !!p.placee, ecartee: !!p.ecartee, libre: !ordre || p === courant() }; }),
+    cibles: cibles.map(function (c) { return { t: c.type, x: c.x, y: c.y, libre: c.n < c.cap }; }) }; };
   if (ordre) majGuide();
 }
 
@@ -272,18 +277,25 @@ function moteurTouche(m, fin) {
   etapes(m.etapes.length);
   function halos(id, oui) { $$('.halo[data-z="' + id + '"]', scene).forEach(function (el) { el.classList.toggle('indice', oui); }); }
   function demander() { err = 0; bloque = false; var et = m.etapes[i]; consigne(et.dit, et.picto || D.svg(D.OBJ.doigt())); }
+  sonde = function () { return { type: 'touche', bloque: bloque, z: m.etapes[i] && m.etapes[i].z, reste: m.etapes.length - i, zones: m.zones.map(function (z) { var s = m.f(z.cs[0][0], z.cs[0][1]); return { z: z.id, x: s[0], y: s[1] }; }) }; };
   scene.onpointerdown = function (ev) {
-    var zEl = ev.target.closest('.zone'); if (bloque || !zEl) return;
-    var id = zEl.dataset.z, et = m.etapes[i], q = pt(ev), t, c, s;
+    var zEl = ev.target.closest('.zone'), q = pt(ev), ctm = scene.getScreenCTM(), pres = null, dp = 26 / ((ctm && ctm.a) || 1);
+    // un petit doigt vise mal : à moins de 26 px (à l'écran) du centre d'une zone, c'est elle qu'on a touchée — le nez reste attrapable sur un téléphone
+    if (!zEl && !bloque) m.zones.forEach(function (z) { z.cs.forEach(function (c0) { var p0 = m.f(c0[0], c0[1]), d0 = dist(q.x, q.y, p0[0], p0[1]); if (d0 < dp) { dp = d0; pres = z.id; } }); });
+    if (bloque || (!zEl && !pres)) return;
+    var id = zEl ? zEl.dataset.z : pres, et = m.etapes[i], t, c, s;
     if (id === et.z) {
       bloque = true; sons.pose(); etincelles(q.x, q.y); bulle(q.x, q.y - 50, zs[id].nom); etapeFaite(i); halos(id, false);
       if (m.surOk) m.surOk(et);
       t = et.ok || 'Bravo, ' + zs[id].ca + ' !'; dire(t); montrer(t);
+      // trouvé après plusieurs essais (peut-être au hasard) : on le redemandera une fois, à la fin
+      if (err >= 2 && !et.bis) { m.etapes.push({ z: et.z, dit: 'Encore une fois : ' + et.dit.charAt(0).toLowerCase() + et.dit.slice(1), ok: et.ok, picto: et.picto, bis: true }); $('#etapes').appendChild(document.createElement('i')); }
       i++; apres(1900, i < m.etapes.length ? demander : fin);
     } else {
       err++; sons.oups(); bulle(q.x, q.y - 50, zs[id].nom);
       t = 'Ça, ' + zs[id].ca + '. Cherche ' + zs[et.z].nom + '.'; dire(t); montrer(t);
       halos(et.z, true);
+      bloque = true; apres(850, function () { bloque = false; });   // le temps d'écouter : taper partout très vite ne sert à rien
       if (err >= 2) { c = zs[et.z].cs[0]; s = m.f(c[0], c[1]); mainAide(s[0] + 110, s[1] + 110, s[0] + 12, s[1] + 12); }
     }
   };
@@ -309,6 +321,8 @@ function moteurFrotte(m, fin) {
   function zone(id) { return m.zones.filter(function (z) { return z.id === id; })[0]; }
   function sur(z, q) { return z.cs.some(function (c) { var s = f(c[0], c[1]); return dist(q.x, q.y, s[0], s[1]) < (z.r + 30) * f.s; }); }
   function demander() { prog = 0; mauvais = 0; bloque = false; consigne(m.etapes[i].dit, D.svg(D.OBJ.eponge())); }
+  sonde = function () { var z = m.etapes[i] && zone(m.etapes[i].z); return { type: 'frotte', bloque: bloque, z: z && z.id, prog: prog / BUT, centres: z ? z.cs.map(function (c) { return f(c[0], c[1]); }) : [],
+    autres: m.zones.filter(function (o) { return o !== z; }).map(function (o) { return f(o.cs[0][0], o.cs[0][1]); }) }; };
   scene.onpointerdown = function (ev) { if (bloque) return; tenu = true; last = pt(ev); ep.classList.add('tenue'); placer(last.x, last.y); try { scene.setPointerCapture(ev.pointerId); } catch (e) {} ev.preventDefault(); };
   scene.onpointermove = function (ev) {
     if (!tenu || bloque) return;
@@ -322,7 +336,7 @@ function moteurFrotte(m, fin) {
         bloque = true; tenu = false; ep.classList.remove('tenue'); sons.etape(); etapeFaite(i);
         $$('.halo[data-z="' + z.id + '"]', scene).forEach(function (e) { e.classList.remove('indice'); });
         z.cs.forEach(function (c) { var s = f(c[0], c[1]); etincelles(s[0], s[1], 6); });
-        var t = maj(z.nom) + ' : tout propre !'; dire(t); montrer(t);
+        var t = maj(z.nom) + ' : ' + (z.propre || 'tout propre') + ' !'; dire(t); montrer(t);
         i++; apres(1700, i < m.etapes.length ? demander : fin);
       }
     } else if (m.zones.some(function (o) { return o !== z && sur(o, q); })) {
@@ -388,10 +402,13 @@ function moteurTrajet(m, fin) {
     var q = pt(ev), c = chemins[seg], best = -1, bd = 1e9, ds, p, d;
     for (ds = 0; ds <= 120; ds += 3) { if (s + ds > L[seg]) { ds = L[seg] - s; } p = c.getPointAtLength(s + ds); d = dist(p.x, p.y, q.x, q.y); if (d < bd) { bd = d; best = s + ds; } if (s + ds >= L[seg]) break; }
     if (bd < 80) { loin = 0; if (best > s) { s = best; placer(); } if (s >= L[seg] - 1) finSegment(); }
-    else if (++loin === 25) { p = c.getPointAtLength(Math.min(L[seg], s + 60)); var o = c.getPointAtLength(s); mainAide(o.x, o.y, p.x, p.y); sons.oups(); montrer('Suis bien le tube, là où ça clignote.'); }
+    else if (++loin === 25) { p = c.getPointAtLength(Math.min(L[seg], s + 60)); var o = c.getPointAtLength(s); mainAide(o.x, o.y, p.x, p.y); sons.oups(); var t3 = 'Suis bien le tube, là où ça clignote.'; montrer(t3); dire(t3); }
   };
   scene.onpointerup = scene.onpointercancel = function () { tenu = false; };
   placer(); actif();
+  sonde = function () { var pts = [], k; if (etat === 'glisse') for (k = s; k < L[seg]; k += 14) { var p = chemins[seg].getPointAtLength(k); pts.push([p.x, p.y]); }
+    if (etat === 'glisse') { var q = chemins[seg].getPointAtLength(L[seg]); pts.push([q.x, q.y]); }
+    return { type: 'trajet', etat: etat, seg: seg, pts: pts, bouche: [330, 140] }; };
   consigne('Glisse la bouchée de pomme jusqu’à la bouche.', D.svg(D.OBJ.pomme()));
 }
 
@@ -450,6 +467,7 @@ function moteurCoeur(m, fin) {
     }
   }
   coeur.onpointerdown = function (ev) { ev.preventDefault(); battre(); };
+  sonde = function () { return { type: 'coeur', bloque: bloque, manche: k, tempo: M && M.tempo, bons: bons, but: BUT, x: 700, y: 245 }; };
   clavier = battre;
   manche();
 }
@@ -513,6 +531,7 @@ function moteurPoumons(m, fin) {
     } else apres(700, function () { if (!tenu) $('text', bouton).textContent = 'Appuie pour inspirer'; });
   }
   bouton.onpointerdown = inspirer; $('#poumons').onpointerdown = inspirer;
+  sonde = function () { return { type: 'poumons', bloque: bloque, manche: k, lent: M && M.lent, bons: bons, but: BUT, x: 700, y: 512 }; };
   window.addEventListener('pointerup', expirer); window.addEventListener('pointercancel', expirer);
   clavier = function (bas) { if (bas) inspirer(); else expirer(); };
   clavier.tenir = true;
@@ -628,10 +647,10 @@ function mHabille(e, temps, bons, intrus, dit, picto) {
 function mFrotte(e) {
   var f = F(330, 26, 1.18);
   var zones = [
-    { id: 'mains', nom: 'les mains', cs: [[-99, 276], [99, 276]], r: 24 },
-    { id: 'genoux', nom: 'les genoux', cs: [[-33, 372], [33, 372]], r: 22 },
-    { id: 'pieds', nom: 'les pieds', cs: [[-46, 440], [46, 440]], r: 24 },
-    { id: 'joues', nom: 'les joues', cs: [[-38, 92], [38, 92]], r: 18 }
+    { id: 'mains', nom: 'les mains', propre: 'toutes propres', cs: [[-99, 276], [99, 276]], r: 24 },
+    { id: 'genoux', nom: 'les genoux', propre: 'tout propres', cs: [[-33, 372], [33, 372]], r: 22 },
+    { id: 'pieds', nom: 'les pieds', propre: 'tout propres', cs: [[-46, 440], [46, 440]], r: 24 },
+    { id: 'joues', nom: 'les joues', propre: 'toutes propres', cs: [[-38, 92], [38, 92]], r: 18 }
   ];
   return { type: 'frotte', f: f, zones: zones, repos: [760, 330],
     decor: rond(330, 300, 285) + tapis(330) + D.g(f.tr, D.enfant(e)) +
@@ -725,10 +744,10 @@ function mFamilles() {
   ], xs = [133, 378, 622, 867], info = {};
   fam.forEach(function (x) { info[x[0]] = x; });
   return { type: 'glisse', noms: true,
-    decor: fam.map(function (x, i) { return '<g transform="translate(' + xs[i] + ',150)"><rect x="-112" y="-128" width="224" height="232" rx="34" fill="#fff"/><rect x="-112" y="-128" width="224" height="232" rx="34" fill="none" stroke="' + x[2] + '" stroke-width="8"/><rect x="-112" y="-128" width="224" height="58" rx="29" fill="' + x[2] + '"/><text class="chip" y="-91">' + x[1] + '</text></g>'; }).join('') +
+    decor: fam.map(function (x, i) { return '<g transform="translate(' + xs[i] + ',150)"><rect x="-112" y="-128" width="224" height="232" rx="34" fill="#fff"/><rect x="-112" y="-128" width="224" height="232" rx="34" fill="none" stroke="' + x[2] + '" stroke-width="8"/><rect x="-112" y="-128" width="224" height="58" rx="29" fill="' + x[2] + '"/><text class="chip"' + (x[1].length > 16 ? ' style="font-size:19px"' : '') + ' y="-91">' + x[1] + '</text></g>'; }).join('') +
       '<rect class="plateau" x="20" y="272" width="960" height="318" rx="40"/>',
     cibles: fam.map(function (x, i) { return { type: x[0], x: xs[i], y: 172, r: 108, cap: 2, places: [[xs[i] - 52, 178], [xs[i] + 52, 178]], ef: .98 }; }),
-    pieces: ranger(['carotte', 'pomme', 'pain', 'pates', 'poisson', 'oeuf', 'fromage', 'lait'].map(function (n) {
+    pieces: ranger(melange(['carotte', 'brocoli', 'pomme']).slice(0, 2).concat(melange(['pain', 'pates', 'riz']).slice(0, 2), ['poisson', 'oeuf'], melange(['fromage', 'lait', 'yaourt']).slice(0, 2)).map(function (n) {   // deux aliments par famille, pas toujours les mêmes
       var a = ALIMENTS[n]; return { type: a[1], nom: a[0], svg: D.OBJ[n](), e: 1.2, ok: info[a[1]][3], aide: maj(a[0]) + ' ? Cherche la famille « ' + info[a[1]][1].toLowerCase() + ' ».', ny: 68, bh: 60 };
     }), grille([140, 380, 620, 860], [352, 492])),
     consigne: 'Range chaque aliment dans sa famille.', picto: D.svg(D.OBJ.pomme()) };
@@ -821,7 +840,7 @@ function ecran(nom) {
 function arreter() {
   minuteries.forEach(clearTimeout); minuteries = [];
   if (auRevoir) { auRevoir(); auRevoir = null; }
-  clavier = null; scene.onpointerdown = scene.onpointermove = scene.onpointerup = scene.onpointercancel = null;
+  clavier = null; sonde = null; scene.onpointerdown = scene.onpointermove = scene.onpointerup = scene.onpointercancel = null;
   scene.innerHTML = ''; chut(); enCours = null;
 }
 function accueil() { arreter(); ecran('accueil'); }
@@ -937,5 +956,9 @@ scene.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
 if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
 window.addEventListener('pagehide', chut);
 majSon(); ecran('accueil');
-window.JeuCorps = { lancer: function (a, i) { age = a; liste = missions(a); lancer(i); } };   // pour ouvrir une mission directement (essais)
+// pour les essais (verifier.js) : ouvrir une mission directement, savoir ce qu'elle attend, passer des coordonnées de la scène à celles de l'écran
+window.JeuCorps = { lancer: function (a, i) { age = a; liste = missions(a); lancer(i); },
+  sonde: function () { return sonde ? sonde() : null; },
+  ecran: function (x, y) { var p = scene.createSVGPoint(); p.x = x; p.y = y; p = p.matrixTransform(scene.getScreenCTM()); return [p.x, p.y]; },
+  etat: function () { return { ecran: corps.dataset.ecran, age: age, mission: enCours ? enCours.i : -1, bravo: !$('#bravo').hidden, cadeau: !$('#cadeau').hidden, texte: $('#texte').textContent, nb: liste.length }; } };
 })();

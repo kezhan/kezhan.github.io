@@ -90,7 +90,7 @@ h1 .b { color: var(--corail); text-shadow: 0 .05em 0 var(--corail-f), 0 .11em 0 
 .lot svg { width: var(--p); height: var(--p); filter: grayscale(1); opacity: .4; }
 .lot span { font-weight: 700; font-size: clamp(11px, 2.05vh, 16px); opacity: .6; }
 .lot.gagne svg { filter: none; opacity: 1; animation: appel 1.4s ease-in-out infinite alternate; } .lot.gagne span { opacity: 1; color: #6a4bbd; }
-.lien { padding: 6px 18px; border-radius: 22px; background: rgba(255, 255, 255, .8); font-weight: 700; font-size: 17px; text-decoration: none; box-shadow: 0 3px 0 rgba(59, 42, 79, .12); }
+.lien { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; padding: 6px 18px; border-radius: 22px; background: rgba(255, 255, 255, .8); font-weight: 700; font-size: 17px; text-decoration: none; box-shadow: 0 3px 0 rgba(59, 42, 79, .12); }
 
 /* ----- la scène : ce qui est commun ----- */
 #scene text { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 700; text-anchor: middle; fill: var(--encre); pointer-events: none; }
@@ -240,7 +240,7 @@ h1 .b { color: var(--corail); text-shadow: 0 .05em 0 var(--corail-f), 0 .11em 0 
 #bravoMission { font-weight: 700; }
 #savoir { padding: 8px 14px; border-radius: 20px; background: #e2f6f1; }
 .choix { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: clamp(10px, 2.4vh, 18px); }
-.gros { display: inline-block; padding: 8px 30px; border-radius: 34px; background: var(--menthe); color: #fff; font-weight: 800; font-size: clamp(20px, 4vh, 28px); text-decoration: none; box-shadow: 0 6px 0 var(--menthe-f); animation: appel 1s ease-in-out infinite alternate; }
+.gros { display: inline-block; min-height: 44px; box-sizing: border-box; padding: 8px 30px; border-radius: 34px; background: var(--menthe); color: #fff; font-weight: 800; font-size: clamp(20px, 4vh, 28px); text-decoration: none; box-shadow: 0 6px 0 var(--menthe-f); animation: appel 1s ease-in-out infinite alternate; }
 .gros:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--menthe-f); animation: none; }
 .voile .lien { background: #f3ecf9; }
 #copain { position: absolute; left: max(2vw, calc(50% - 560px)); bottom: 0; height: min(64vh, 520px); aspect-ratio: 1 / 2; pointer-events: none; }
@@ -255,7 +255,7 @@ h1 .b { color: var(--corail); text-shadow: 0 .05em 0 var(--corail-f), 0 .11em 0 
 @media (max-height: 520px) {
   :root { --haut: 58px; }
   #barre { padding-top: 6px; padding-bottom: 6px; }
-  .rond { height: 44px; min-width: 44px; } #redire { width: 40px; height: 40px; } #consigne { min-height: 46px; } #picto svg { width: 36px; height: 36px; }
+  .rond { height: 44px; min-width: 44px; } #redire { width: 44px; height: 44px; } #consigne { min-height: 46px; } #picto svg { width: 36px; height: 36px; }
   #texte { -webkit-line-clamp: 2; }
   .age .dessin svg { height: 24vh; }
 }
