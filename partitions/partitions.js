@@ -105,8 +105,42 @@
   function commencer() { un('.passer').hidden = false; etape(); }
   function debut(k) { return C.notes[niveau][etapes[k][0]][0]; }
 
-  // la mesure et ses temps, retrouvés dans les notes : la main gauche marque les mesures, et les temps sont le découpage que la mélodie suit le mieux
+  // la mesure telle qu'elle est écrite : le chiffrage au début de la partition (C, 2/4, 3/4, 6/8) donne le nombre de temps, les barres de mesure donnent sa durée
+  function ecrite() {
+    var CHIFFRES = { 'M87 126c': 2, 'M147 479': 3, 'M208 319': 4, 'M166 257': 6, 'M256 283': 8 }, n = C.notes[niveau], deux = n.some(function (x) { return x[3]; }), nombre = 0, debuts = {}, vus = {}, mesure = 0;
+    function ou(e) { var v = (e.getAttribute('transform') || '').match(/-?[\d.]+/g) || [0, 0]; return { x: +v[0], y: +v[1] }; }
+    pagesDe(niveau).forEach(function (p, i) {
+      var barres = [].filter.call(p.querySelectorAll('rect'), function (r) { var h = +r.getAttribute('height'), l = +r.getAttribute('width'); return h > 3.9 && h < 4.15 && l > 0.125 && l < 0.25; }).map(function (r) { return ou(r.parentNode); });
+      var portees = barres.map(function (b) { return b.y; }).filter(function (y, j, l) { return l.indexOf(y) === j; }).sort(function (a, b) { return a - b; });
+      var signes = [].map.call(p.querySelectorAll('path[transform^="scale(0.0040"]'), function (s) { var q = ou(s.parentNode), d = s.getAttribute('d'); q.c = d.indexOf('M360 25c') ? CHIFFRES[d.slice(0, 8)] : 'C'; return q; }).filter(function (q) { return q.c; });
+      signes.forEach(function (a) {
+        if (nombre || i) return;
+        if (a.c === 'C') nombre = 4;
+        else signes.forEach(function (b) { if (!nombre && Math.abs(b.x - a.x) < 0.5 && Math.abs(b.y - a.y - 2) < 0.1) nombre = b.c === 8 && a.c % 3 === 0 ? a.c / 3 : a.c; });
+      });
+      [].forEach.call(p.querySelectorAll('.tete'), function (e) {
+        var q = ou(e.firstElementChild), t = n[e.getAttribute('data-n')][0], portee = 0, c;
+        portees.forEach(function (y, j) { if (Math.abs(y - q.y) < Math.abs(portees[portee] - q.y)) portee = j; });
+        c = i * 1e4 + (deux ? portee >> 1 : portee) * 100 + barres.filter(function (b) { return b.y === portees[portee] && b.x < q.x; }).length;
+        debuts[c] = Math.min(t, c in debuts ? debuts[c] : t);
+      });
+    });
+    Object.keys(debuts).map(Number).sort(function (a, b) { return a - b; }).forEach(function (c, j, l) {   // la durée la plus fréquente, sans la première mesure : une anacrouse est plus courte
+      if (j < 2) return;
+      var d = (debuts[c] - debuts[l[j - 1]]).toFixed(2);
+      (vus[d] = vus[d] || []).push(debuts[c] - debuts[l[j - 1]]);
+      if (!mesure || vus[d].length > vus[mesure].length) mesure = d;
+    });
+    if (!nombre || !mesure) return null;
+    mesure = vus[mesure][0];
+    if (mesure / nombre < 0.36 && nombre % 2 === 0) nombre /= 2;   // trop vite pour être battu : un temps sur deux
+    return { temps: mesure / nombre, nombre: nombre };
+  }
+
+  // à défaut, la mesure et ses temps sont retrouvés dans les notes : la main gauche marque les mesures, et les temps sont le découpage que la mélodie suit le mieux
   function battue() {
+    var lue = ecrite();
+    if (lue) return lue;
     var deux = C.notes[C.notes.length - 1], ici = etapes.map(function (e, k) { return debut(k); }), basses = deux.filter(function (n) { return n[3]; }).map(function (n) { return n[0]; });
     var la = deux.map(function (n) { return n[0]; }).filter(function (t, i, l) { return l.indexOf(t) === i; }).sort(function (a, b) { return a - b; });
     var vus = {}, mesure = 0, mieux = null;
