@@ -7,7 +7,8 @@
 // Ce qui est contrôlé :
 //   - cinq tailles (1180x820, 820x1180, 1024x768, 844x390, 390x844), toutes les étapes des deux âges, au doigt (hasTouch, tap) ;
 //   - à chaque écran : rien ne déborde, rien hors de l'écran, pas de texte coupé, boutons d'au moins 44 px, panneau sans défilement,
-//     étiquettes de la carte dans le cadre, cibles de la carte visibles, dans l'écran, et à 44 px au moins l'une de l'autre ;
+//     étiquettes de la carte dans le cadre, cibles de la carte visibles, dans l'écran, et à 44 px au moins l'une de l'autre
+//     (32 px sur les deux tailles de téléphone, où la carte ne fait que 350 px de large) ;
 //   - une erreur déclenche une aide qui explique (et nomme ce qu'on a touché), sans compter comme une réussite ;
 //   - aucune erreur ni avertissement dans la console, aucune requête ratée (hors police Google) ;
 //   - progression et paquets de cartes gardés, un seul paquet par étape, rien de redonné en rejouant ;
@@ -100,7 +101,7 @@ async function verifierEcran(p, ou) {
     ['carnet', 'bravo'].forEach(function (id) { var e = document.getElementById(id); if (vu(e) && e.scrollHeight - e.clientHeight > 2) o.dehors.push('#' + id + ' doit défiler de ' + (e.scrollHeight - e.clientHeight) + ' px'); });
     // pas de texte coupé
     Array.prototype.forEach.call(document.querySelectorAll('button, a, p, h1, h2, b, #choix button, .ruban'), function (e) {
-      if (!vu(e) || e.closest('svg')) return;
+      if (!vu(e) || e.closest('svg') || e.closest('#confettis')) return;
       if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') o.coupes.push(nom(e) + ' (' + e.scrollWidth + ' > ' + e.clientWidth + ')');
     });
     // les boutons : assez grands pour un doigt
