@@ -2,7 +2,7 @@
 //   (depuis la racine du site)  python3 -m http.server 8812 &
 //   node jeu-grammaire/outils/mesurer.js            → JSON sur la sortie standard
 //   JEU_URL=http://localhost:8812/jeu-grammaire/ PASSES=5 node jeu-grammaire/outils/mesurer.js
-// Pour chaque scène (accueil, programme, en jeu, fête de fin) :
+// Pour chaque scène (accueil à l'arrivée puis posé, programme, en jeu, fête de fin) :
 //   - au repos, sans rien injecter qui force des images : temps du fil principal par seconde (TaskDuration, ScriptDuration,
 //     LayoutDuration, RecalcStyleDuration de Performance.getMetrics), temps processeur du processus GPU (composition et tramage,
 //     SystemInfo.getProcessInfo), nombre d'animations CSS en cours, longues tâches ;
@@ -102,7 +102,12 @@ async function passe(nav) {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: RALENTI });
   await page.goto(URL); await page.waitForTimeout(1500);
 
-  o.accueil = { repos: await repos(page, cdp, DUREE), images: await images(page, cdp, DUREE) };
+  // l'accueil à l'arrivée (ses animations jouent), puis posé : on attend au plus 12 s que les animations finies se terminent
+  // (sur une version où elles tournent en boucle, l'attente échoue et les deux mesures disent la même chose)
+  o.accueil = { arrivee: { repos: await repos(page, cdp, DUREE), images: await images(page, cdp, DUREE) } };
+  try { await page.waitForFunction(function () { return document.getAnimations().filter(function (x) { return x.playState === 'running'; }).length === 0; }, null, { timeout: 12000 }); } catch (e) { /* boucle sans fin */ }
+  await page.waitForTimeout(300);
+  o.accueil.repos = await repos(page, cdp, DUREE); o.accueil.images = await images(page, cdp, DUREE);
   o.accueil.toucher_ms = await toucher(page, '.age[data-age="4"]');
   await page.waitForTimeout(800);
   o.programme = { repos: await repos(page, cdp, DUREE), images: await images(page, cdp, DUREE) };

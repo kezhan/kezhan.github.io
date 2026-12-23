@@ -1,5 +1,5 @@
 // Le cirque des mots : le jeu. Les exercices viennent de donnees.js, les dessins de dessins.js.
-// Rien ne tourne en boucle : les animations sont en CSS (mises en pause quand l'onglet est caché), les confettis s'arrêtent seuls.
+// Rien ne tourne en boucle : les animations sont en CSS, toutes finies (l'accueil se pose après quelques secondes), et les confettis s'arrêtent seuls.
 (function () {
   'use strict';
   var D = window.Cirque, G = window.Dessins;
@@ -67,33 +67,40 @@
   function icone(id) { return id === 'malle' ? G.malle('animaux') : G.a(id) ? G.img(id) : '<span class="glyphe">' + h(id) + '</span>'; }
 
   /* ───────────── confettis ───────────── */
+  // Le canevas n'existe à l'écran que pendant une gerbe (caché sinon : pas de calque plein écran à composer), il est limité
+  // à 1,5 point par pixel (des confettis en mouvement n'ont pas besoin de plus) et la boucle s'arrête avec le dernier grain.
   var fete = (function () {
-    var c = $('#fete'), x = c.getContext('2d'), grains = [], cadre = 0, avant = 0;
+    var c = $('#fete'), x = c.getContext('2d'), grains = [], cadre = 0, avant = 0, r = 1, L = 0, H = 0;
     var COULEURS = ['#e23d4f', '#ffc93c', '#3aa7e8', '#3dbb7d', '#ff8fb0', '#fff6e3'];
-    function taille() { var r = Math.min(window.devicePixelRatio || 1, 2); c.width = innerWidth * r; c.height = innerHeight * r; x.setTransform(r, 0, 0, r, 0, 0); }
+    function taille() { r = Math.min(window.devicePixelRatio || 1, 1.5); L = innerWidth; H = innerHeight; c.width = Math.round(L * r); c.height = Math.round(H * r); }
+    function fin() { if (cadre) cancelAnimationFrame(cadre); cadre = 0; grains = []; c.classList.remove('vole'); }
     function pas(t) {
-      var dt = Math.min((t - avant) / 1000, 0.05); avant = t;
-      x.clearRect(0, 0, innerWidth, innerHeight);
-      grains = grains.filter(function (g) { return g.vie > 0 && g.y < innerHeight + 30; });
-      grains.forEach(function (g) {
+      var dt = Math.min((t - avant) / 1000, 0.05), i, g, cs, sn, vivants = [];
+      avant = t;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
+      for (i = 0; i < grains.length; i++) {
+        g = grains[i];
         g.vy += 900 * dt; g.x += g.vx * dt; g.y += g.vy * dt; g.a += g.va * dt; g.vie -= dt;
-        x.save(); x.translate(g.x, g.y); x.rotate(g.a); x.globalAlpha = Math.min(1, g.vie * 2); x.fillStyle = g.c;
-        if (g.rond) { x.beginPath(); x.arc(0, 0, g.t / 2, 0, 7); x.fill(); } else x.fillRect(-g.t / 2, -g.t / 4, g.t, g.t / 2);
-        x.restore();
-      });
-      if (grains.length && !document.hidden) cadre = requestAnimationFrame(pas); else { cadre = 0; x.clearRect(0, 0, innerWidth, innerHeight); grains = []; }
+        if (g.vie <= 0 || g.y > H + 30) continue;
+        vivants.push(g);
+        x.globalAlpha = g.vie < 0.5 ? g.vie * 2 : 1; x.fillStyle = g.c;
+        if (g.rond) { x.setTransform(r, 0, 0, r, g.x * r, g.y * r); x.beginPath(); x.arc(0, 0, g.t / 2, 0, 7); x.fill(); }
+        else { cs = Math.cos(g.a) * r; sn = Math.sin(g.a) * r; x.setTransform(cs, sn, -sn, cs, g.x * r, g.y * r); x.fillRect(-g.t / 2, -g.t / 4, g.t, g.t / 2); }
+      }
+      grains = vivants;
+      if (grains.length && !document.hidden) cadre = requestAnimationFrame(pas); else fin();
     }
     return {
       gerbe: function (px, py, n) {
         if (CALME.matches || document.hidden) return;
-        if (!cadre) taille();
+        if (!cadre) { taille(); c.classList.add('vole'); }
         for (var i = 0; i < n; i++) {
           var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 260 + Math.random() * 480;
           grains.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: Math.random() * 6, va: (Math.random() - 0.5) * 14, t: 8 + Math.random() * 9, c: COULEURS[i % COULEURS.length], vie: 1.4 + Math.random() * 0.9, rond: i % 3 === 0 });
         }
         if (!cadre) { avant = performance.now(); cadre = requestAnimationFrame(pas); }
       },
-      stop: function () { grains = []; }
+      stop: fin
     };
   })();
   function gerbeSur(el, n) { if (!el) return; var r = el.getBoundingClientRect(); fete.gerbe(r.left + r.width / 2, r.top + r.height / 2, n || 26); }
@@ -117,6 +124,13 @@
   function accueil() {
     montrer('accueil');
     document.title = 'Le cirque des mots';
+    animerAccueil();
+  }
+  // le chapiteau s'anime quelques secondes puis se pose : au repos, l'accueil ne coûte rien
+  function animerAccueil() {
+    var a = $('#accueil');
+    a.classList.remove('vif'); void a.offsetWidth; a.classList.add('vif');
+    clearTimeout(animerAccueil.t); animerAccueil.t = setTimeout(function () { a.classList.remove('vif'); }, 9500);
   }
   function dresserAccueil() {
     var lettres = 'MOTS'.split('').map(function (l, i) { return '<b class="balle b' + i + '">' + l + '</b>'; }).join('');
@@ -290,6 +304,7 @@
     });
     $('#affiches').addEventListener('click', function (e) { var b = e.target.closest('.affiche'); if (b && !b.disabled) { son.clic(); lancer(+b.dataset.i); } });
     $('#reponses').addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (b) repondre(b); });
+    $('#heros').addEventListener('click', function () { son.clic(); animerAccueil(); });
     $('#changer').addEventListener('click', function () { son.clic(); accueil(); });
     $('#maison').addEventListener('click', function () { son.clic(); programme(false); });
     $('#suivant').addEventListener('click', function () { son.clic(); lancer(etat.im + 1); });
