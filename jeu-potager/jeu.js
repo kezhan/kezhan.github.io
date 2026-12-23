@@ -12,7 +12,14 @@
   /* ---------- Mémoire ---------- */
   const CLE = 'jeu-potager-v1';
   let memo = { muet: false, fait: { 4: {}, 7: {} } };
-  try { const lu = JSON.parse(localStorage.getItem(CLE) || '{}'); memo.muet = !!lu.muet; memo.fait = Object.assign({ 4: {}, 7: {} }, lu.fait); } catch (e) { /* mode privé : on joue sans mémoire */ }
+  try {
+    // On ne garde d'une sauvegarde que ce qui a un sens : les missions connues, avec 1, 2 ou 3 graines d'or.
+    const lu = JSON.parse(localStorage.getItem(CLE) || '{}');
+    if (lu && typeof lu === 'object') {
+      memo.muet = lu.muet === true;
+      ['4', '7'].forEach(a => { const f = lu.fait && lu.fait[a]; if (f && typeof f === 'object') P.MISSIONS[a].forEach(m => { const v = Object.prototype.hasOwnProperty.call(f, m.id) ? f[m.id] : 0; if (v === 1 || v === 2 || v === 3) memo.fait[a][m.id] = v; }); });
+    }
+  } catch (e) { /* mode privé ou sauvegarde illisible : on joue sans mémoire */ }
   const noter = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* rien */ } };
   let age = '';
   const missions = () => P.MISSIONS[age] || [];
@@ -93,23 +100,38 @@
   const chercherVoix = () => { try { const v = speechSynthesis.getVoices(); voix = v.find(z => /^fr[-_]FR/i.test(z.lang)) || v.find(z => /^fr/i.test(z.lang)) || null; } catch (e) { /* pas de synthèse */ } };
   if ('speechSynthesis' in window) { chercherVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', chercherVoix); }
   const taire = () => { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } };
-  function dire(texte) {
-    if (memo.muet || !('speechSynthesis' in window) || !texte) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = age === '4' ? .88 : .95; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) { /* rien */ }
+  /* debut() : la voix a commencé ; fin(dit) : appelé une seule fois, quand la phrase est finie (vrai) ou n'a pas pu être dite (faux). */
+  let phrase = null;
+  function dire(texte, debut, fin) {
+    let clos = false; const clore = dit => { if (!clos) { clos = true; if (fin) fin(dit); } };
+    if (memo.muet || !texte || !('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') return clore(false);
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = age === '4' ? .88 : .95; u.pitch = 1.1;
+      u.onstart = () => { if (debut) debut(); }; u.onend = () => clore(true); u.onerror = () => clore(false);
+      phrase = u;   // gardée en vie : sinon certains navigateurs perdent « onend » en route
+      speechSynthesis.speak(u);
+    } catch (e) { clore(false); }
   }
-  /* Le temps de dire une phrase : à 4 ans, la suite arrive toute seule quand la voix a fini. */
-  const duree = t => memo.muet || !('speechSynthesis' in window) ? 1700 : Math.min(9000, 1300 + t.length * 68);
+  /* Le temps qu'il faut, à peu près, pour dire une phrase : le filet de sécurité si la voix ne dit jamais qu'elle a fini. */
+  const duree = t => Math.min(12000, 1500 + t.length * 75);
 
   /* ---------- Minuteries : tout s'arrête quand on quitte une mission ---------- */
-  let tour = 0; const minuteries = new Set();
+  let tour = 0, jeton = 0; const minuteries = new Set();
   function apres(ms, fn, fixe) {
     const t = tour, id = setTimeout(() => { minuteries.delete(id); if (t === tour) fn(); }, calme.matches && !fixe ? Math.min(ms, 200) : ms);
     minuteries.add(id); return id;
   }
-  const toutArreter = () => { tour++; minuteries.forEach(clearTimeout); minuteries.clear(); taire(); };
+  const toutArreter = () => { tour++; jeton++; minuteries.forEach(clearTimeout); minuteries.clear(); taire(); };
 
   /* ---------- Écrans ---------- */
+  /* Quand un écran ou la fenêtre de fin vient d'apparaître, les touchers encore en route (double toucher, doigt qui traîne)
+   * ne doivent pas choisir à la place de l'enfant : on les ignore un court instant. */
+  let garde = 0, gel = 0;
+  const maintenant = () => performance.now();
+  document.addEventListener('click', e => { if (maintenant() < garde) { e.stopPropagation(); e.preventDefault(); } }, true);
   function montrer(ecran) {
+    garde = maintenant() + 450; document.body.classList.remove('fin-ouverte');
     document.body.dataset.ecran = ecran;
     $$('.ecran').forEach(e => { e.hidden = e.id !== ecran; });
     $('#lien-jeux').hidden = ecran === 'jeu'; $('#btn-potager').hidden = ecran !== 'jeu'; $('#btn-age').hidden = ecran !== 'potager';
@@ -131,26 +153,27 @@
     toutArreter(); montrer('potager');
     $('#txt-age').textContent = age + ' ans';
     const ms = missions(), faites = ms.filter(m => etoiles(m)).length;
-    $('#titre-potager').textContent = faites === ms.length ? 'Ton potager est magnifique !' : faites ? 'Ton potager grandit : choisis une mission' : 'Ton potager : choisis une mission';
+    $('#titre-potager').textContent = faites === ms.length ? 'Ton potager est magnifique\u00a0!' : faites ? 'Ton potager grandit\u00a0: choisis une mission' : 'Ton potager\u00a0: choisis une mission';
     $('#parcelles').innerHTML = ms.map((m, i) => {
       const e = etoiles(m), ok = ouverte(i), neuf = m.id === vientDe;
-      return '<button class="parcelle' + (e ? ' faite' : '') + (ok ? '' : ' fermee') + (ok && !e ? ' suivante' : '') + '" data-i="' + i + '"' + (ok ? '' : ' aria-disabled="true"') + ' aria-label="Mission ' + (i + 1) + ' : ' + echappe(m.titre) + (e ? ', réussie' : ok ? '' : ', pas encore ouverte') + '">' +
+      return '<button class="parcelle' + (e ? ' faite' : '') + (ok ? '' : ' fermee') + (ok && !e ? ' suivante' : '') + '" data-i="' + i + '"' + (ok ? '' : ' aria-disabled="true"') + ' aria-label="Mission ' + (i + 1) + '\u00a0: ' + echappe(m.titre) + (e ? ', réussie' : ok ? '' : ', pas encore ouverte') + '">' +
         '<span class="carre">' + D.plante(m.plante, e ? (neuf ? 1 : 5) : ok ? 0 : 0) + (ok ? '' : '<span class="cadenas"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><rect x="5" y="11" width="14" height="10" rx="3" fill="currentColor"/></svg></span>') + '</span>' +
         '<span class="pancarte"><i>' + (i + 1) + '</i><b>' + echappe(m.titre) + '</b><span class="graines-or" aria-hidden="true">' + [1, 2, 3].map(k => '<u class="' + (k <= e ? 'or' : '') + '"></u>').join('') + '</span></span></button>';
     }).join('');
     if (vientDe) { const p = $('.parcelle[data-i="' + ms.findIndex(m => m.id === vientDe) + '"] .plante'); if (p) [2, 3, 4, 5].forEach((s, k) => apres(500 + k * 650, () => { p.dataset.stade = s; if (s === 5) sons.pousse(); })); }
-    if (age === '4') apres(400, () => dire(faites === ms.length ? 'Ton potager est magnifique !' : 'Touche une parcelle pour jouer.'), true);
+    // Dit tout de suite, dans le geste de l'enfant : certains navigateurs refusent une première phrase lancée plus tard.
+    if (age === '4') dire(faites === ms.length ? 'Ton potager est magnifique\u00a0!' : 'Touche une parcelle pour jouer.');
   }
   $('#parcelles').addEventListener('click', e => {
     const b = e.target.closest('.parcelle'); if (!b) return;
     const i = +b.dataset.i;
-    if (!ouverte(i)) { sons.oups(); const t = 'Cette parcelle s\'ouvrira quand tu auras réussi la mission ' + i + '.'; b.classList.remove('secoue'); void b.offsetWidth; b.classList.add('secoue'); $('#titre-potager').textContent = t; if (age === '4') dire(t); return; }
+    if (!ouverte(i)) { sons.oups(); const t = 'Cette parcelle s’ouvrira quand tu auras réussi la mission ' + i + '.'; b.classList.remove('secoue'); void b.offsetWidth; b.classList.add('secoue'); $('#titre-potager').textContent = t; if (age === '4') dire(t); return; }
     sons.clic(); lancer(i);
   });
 
   /* ---------- Une mission : une suite d'étapes ---------- */
   let scene = $('#scene'); const boite = $('#consigne'), txt = $('#consigne-txt'), btnSuivant = $('#suivant');
-  let cours = null, consigneIci = '', suiteIci = null, jeton = 0;
+  let cours = null, consigneIci = '', suiteIci = null;
   function lancer(i) {
     toutArreter(); cours = { i: i, m: missions()[i], e: 0, erreurs: 0 };
     montrer('jeu'); etape();
@@ -170,26 +193,34 @@
   }
   /* La bande du rouge-gorge : la consigne, l'aide après une erreur (elle explique, sans punir), ou un « le sais-tu ». */
   function bande(mode, t, fn) {
-    jeton++; boite.dataset.mode = mode; txt.textContent = t; suiteIci = null; btnSuivant.hidden = true;
+    const j = ++jeton; boite.dataset.mode = mode; txt.textContent = t; suiteIci = null; btnSuivant.hidden = true;
     boite.classList.remove('saute'); void boite.offsetWidth; boite.classList.add('saute');
-    if (age === '4') dire(t);
-    if (fn) {
-      if (age === '4') apres(duree(t), fn, true);
-      else { suiteIci = fn; btnSuivant.hidden = false; }
-    }
+    if (!fn) { if (age === '4') dire(t); return; }
+    /* Un « le sais-tu » : à 7 ans on le lit, puis on touche « Continuer ». À 4 ans la voix le dit et la suite arrive quand
+     * elle a fini ; sans voix (son coupé, pas de synthèse, voix en panne) le bouton « Continuer » apparaît : la phrase
+     * reste alors à l'écran le temps qu'un grand la lise. */
+    let fait = false, parti = false;
+    const va = () => { if (fait || j !== jeton) return; fait = true; suiteIci = null; btnSuivant.hidden = true; fn(); };
+    const bouton = () => { if (fait || j !== jeton) return; suiteIci = va; btnSuivant.hidden = false; };
+    if (age !== '4') return bouton();
+    dire(t, () => { parti = true; }, dit => { if (dit) apres(550, va, true); else bouton(); });
+    apres(2500, () => { if (!parti) bouton(); }, true);
+    apres(duree(t) + 4000, bouton, true);
   }
   function consigne(t) { consigneIci = t; bande('consigne', t); }
+  /* Après une erreur, l'aide explique. Les touchers sont ignorés un court instant : marteler l'écran ne fait pas gagner,
+   * et l'aide a le temps d'être vue. Elle reste affichée jusqu'au geste suivant. */
   function aide(t) {
     if (cours) cours.erreurs++;
-    sons.oups(); bande('aide', t);
-    if (age === '4') { const j = jeton; apres(duree(t) + 600, () => { if (j === jeton) retour(); }, true); }
+    sons.oups(); gel = maintenant() + 700; bande('aide', t);
   }
+  const souffler = ms => { gel = Math.max(gel, maintenant() + (ms || 300)); };   // après un bon geste : le double toucher ne compte pas
   const info = (t, fn) => bande('info', t, fn);
-  function retour() { if (boite.dataset.mode !== 'consigne' && !suiteIci) { jeton++; boite.dataset.mode = 'consigne'; txt.textContent = consigneIci; } }
+  function retour() { if (boite.dataset.mode === 'aide') { jeton++; boite.dataset.mode = 'consigne'; txt.textContent = consigneIci; } }
   btnSuivant.addEventListener('click', () => { const f = suiteIci; suiteIci = null; btnSuivant.hidden = true; sons.clic(); if (f) f(); });
   $('#redire').addEventListener('click', () => { const m = memo.muet; memo.muet = false; dire(txt.textContent); memo.muet = m; });
-  /* À 7 ans, l'aide reste affichée jusqu'au geste suivant. */
-  $('#jeu').addEventListener('pointerdown', e => { if (age === '7' && e.target.closest('#scene')) retour(); }, true);
+  $('#jeu').addEventListener('pointerdown', e => { if (maintenant() >= gel && e.target.closest('#scene')) retour(); }, true);
+  $('#jeu').addEventListener('click', e => { if (maintenant() < gel && e.target.closest('#scene')) { e.stopPropagation(); e.preventDefault(); } }, true);
 
   const nomDe = it => it.nom || maj(C[it.id].le);
   const question = (q, it) => q.replace('{le}', it.nom ? it.nom.charAt(0).toLowerCase() + it.nom.slice(1) : C[it.id].le).replace('{Le}', nomDe(it));
@@ -201,28 +232,28 @@
   MECA.soin = (et, sc) => {
     const n = et.n || 3, noms = P.PLANTES[et.plante];
     sc.innerHTML = '<div class="jardin"><button class="astre-j" id="astre" aria-label="Le soleil, caché par un nuage">' + D.i('soleil') + '<span class="nuage-j">' + D.i('nuage') + '</span></button>' +
-      '<div class="rang n' + n + '">' + Array.from({ length: n }, (_, i) => '<button class="plot" data-i="' + i + '" aria-label="Emplacement ' + (i + 1) + '"><span class="bulle-b"></span><span class="arro">' + D.i('arrosoir') + '<i></i><i></i><i></i></span>' + D.plante(et.plante, et.depart || 0) + '</button>').join('') + '</div>' +
+      '<span class="rayons"></span><div class="rang n' + n + '">' + Array.from({ length: n }, (_, i) => '<button class="plot" data-i="' + i + '" aria-label="Emplacement ' + (i + 1) + '"><span class="bulle-b"></span><span class="arro">' + D.i('arrosoir') + '<i></i><i></i><i></i></span>' + D.plante(et.plante, et.depart || 0) + '</button>').join('') + '</div>' +
       '<div class="panier-j" id="panier">' + D.i('panier') + '<b>0</b></div></div>' +
-      (et.besoins ? '<div class="outils"><button class="outil" data-o="eau" aria-label="L\'arrosoir">' + D.i('arrosoir') + '</button><button class="outil" data-o="soleil" aria-label="Le soleil">' + D.i('soleil') + '</button></div>' : '');
+      (et.besoins ? '<div class="outils"><button class="outil" data-o="eau" aria-label="L’arrosoir">' + D.i('arrosoir') + '</button><button class="outil" data-o="soleil" aria-label="Le soleil">' + D.i('soleil') + '</button></div>' : '');
     const jardin = $('.jardin', sc), plots = $$('.plot', sc), astre = $('#astre', sc), st = plots.map(() => et.depart || 0);
     const peindre = i => { $('.plante', plots[i]).dataset.stade = st[i]; };
-    const phases = (et.phases || []).slice(), besoins = (et.besoins || []).slice(), faits = new Set();
+    const phases = (et.phases || []).slice(), besoins = et.hasard ? melange(et.besoins) : (et.besoins || []).slice(), faits = new Set();
     let ph = '', veut = '', bloque = false, recolte = 0;
     function phase() {
       faits.clear(); ph = phases.shift() || '';
       if (!ph) { if (besoins.length || (et.besoins && !recolte && st[0] < 5)) return besoin(); bloque = true; return info(et.fin, suite); }
       sc.dataset.phase = ph; astre.classList.toggle('degage', ph === 'recolter');
       consigne(ph === 'semer' ? 'Touche chaque trou pour y semer une graine.'
-        : ph === 'arroser' ? (st[0] > 1 ? 'Les plantes ont encore soif. Touche-les pour les arroser.' : 'Les graines ont soif ! Touche-les pour les arroser.')
-        : ph === 'soleil' ? 'Il manque le soleil ! Touche le nuage pour le chasser.'
-        : noms.les + ' sont ' + noms.prets + ' ! Touche-les pour les récolter.');
+        : ph === 'arroser' ? (st[0] > 1 ? 'Les plantes ont encore soif. Touche-les pour les arroser.' : 'Les graines ont soif\u00a0! Touche-les pour les arroser.')
+        : ph === 'soleil' ? 'Il manque le soleil\u00a0! Touche le nuage pour le chasser.'
+        : noms.les + ' sont ' + noms.prets + '\u00a0! Touche-les pour les récolter.');
     }
     function besoin() {
       veut = besoins.shift() || '';
       if (!veut) { phases.push('recolter'); return phase(); }
       ph = 'besoin'; sc.dataset.phase = ph; astre.classList.remove('degage');
       plots.forEach(p => { $('.bulle-b', p).innerHTML = D.i(veut === 'eau' ? 'goutte' : 'soleil'); p.classList.add('demande'); });
-      consigne(veut === 'eau' ? 'Regarde les bulles : les plantes ont soif. Que faut-il leur donner ?' : 'Regarde les bulles : les plantes veulent de la lumière. Que faut-il leur donner ?');
+      consigne(veut === 'eau' ? 'Regarde les bulles\u00a0: les plantes ont soif. Que faut-il leur donner\u00a0?' : 'Regarde les bulles\u00a0: les plantes veulent de la lumière. Que faut-il leur donner\u00a0?');
     }
     function arroser(p) { p.classList.add('arrose'); apres(1100, () => p.classList.remove('arrose')); }
     function toutPousse() { st.forEach((_, i) => { st[i]++; peindre(i); }); apres(500, sons.pousse); }
@@ -230,13 +261,13 @@
       const p = e.target.closest('.plot'), o = e.target.closest('.outil'), a = e.target.closest('.astre-j');
       if (bloque || !(p || o || a)) return;
       if (a) {
-        if (ph !== 'soleil') return aide(ph === 'besoin' ? 'Choisis en bas : l\'arrosoir ou le soleil.' : ph === 'recolter' ? 'Le soleil brille déjà. Touche les plantes pour les récolter.' : 'Pas tout de suite : touche d\'abord les trous, en bas.');
+        if (ph !== 'soleil') return aide(ph === 'besoin' ? 'Choisis en bas\u00a0: l’arrosoir ou le soleil.' : ph === 'recolter' ? 'Le soleil brille déjà. Touche les plantes pour les récolter.' : 'Pas tout de suite\u00a0: touche d’abord les trous, en bas.');
         bloque = true; astre.classList.add('degage'); jardin.classList.add('ensoleille'); sons.soleil(); toutPousse();
         return void apres(2000, () => { jardin.classList.remove('ensoleille'); bloque = false; phase(); });
       }
       if (o) {
         if (ph !== 'besoin') return;
-        if (o.dataset.o !== veut) { secoue(o); return aide(veut === 'eau' ? 'Regarde la bulle : c\'est une goutte d\'eau. La plante a soif ! Touche l\'arrosoir.' : 'Regarde la bulle : c\'est un soleil. La plante veut de la lumière ! Touche le soleil.'); }
+        if (o.dataset.o !== veut) { secoue(o); return aide(veut === 'eau' ? 'Regarde la bulle\u00a0: c’est une goutte d’eau. La plante a soif\u00a0! Touche l’arrosoir.' : 'Regarde la bulle\u00a0: c’est un soleil. La plante veut de la lumière\u00a0! Touche le soleil.'); }
         bloque = true; plots.forEach(q => q.classList.remove('demande'));
         if (veut === 'eau') { plots.forEach(arroser); sons.eau(); } else { astre.classList.add('degage'); jardin.classList.add('ensoleille'); sons.soleil(); }
         toutPousse();
@@ -244,7 +275,7 @@
       }
       const i = +p.dataset.i;
       if (ph === 'soleil') return aide('Les plantes attendent le soleil. Touche le nuage, tout en haut.');
-      if (ph === 'besoin') return aide('Choisis en bas : l\'arrosoir ou le soleil.');
+      if (ph === 'besoin') return aide('Choisis en bas\u00a0: l’arrosoir ou le soleil.');
       if (faits.has(i)) return;
       if (ph === 'semer') { st[i] = 1; sons.plop(); p.classList.add('seme'); }
       else if (ph === 'arroser') { st[i]++; arroser(p); sons.eau(); apres(600, sons.pousse); }
@@ -257,18 +288,19 @@
 
   /* --- Reconnaître : toucher le bon parmi trois --- */
   MECA.trouve = (et, sc) => {
-    let k = 0;
+    // Les tours viennent dans le désordre ; à chaque tour, deux intrus tirés au hasard, et la bonne image n'importe où.
+    const tours = melange(et.tours); let k = 0;
     function tourSuivant() {
-      const t = et.tours[k];
-      sc.innerHTML = '<div class="cartes">' + melange(t.choix).map(id => '<button class="carte" data-id="' + id + '" aria-label="' + echappe(maj(C[id].le)) + '">' + D.i(id) + '</button>').join('') + '</div><div class="points">' + et.tours.map((_, j) => '<i class="' + (j < k ? 'fait' : j === k ? 'ici' : '') + '"></i>').join('') + '</div>';
+      const t = tours[k];
+      sc.innerHTML = '<div class="cartes">' + melange([t.cible].concat(melange(t.intrus).slice(0, 2))).map(id => '<button class="carte" data-id="' + id + '" aria-label="' + echappe(maj(C[id].le)) + '">' + D.i(id) + '</button>').join('') + '</div><div class="points">' + tours.map((_, j) => '<i class="' + (j < k ? 'fait' : j === k ? 'ici' : '') + '"></i>').join('') + '</div>';
       consigne('Touche ' + C[t.cible].le + '.');
     }
     sc.addEventListener('click', e => {
       const b = e.target.closest('.carte'); if (!b || b.disabled) return;
-      const t = et.tours[k];
-      if (b.dataset.id !== t.cible) { secoue(b); b.classList.add('pas'); return aide('Ça, c\'est ' + C[b.dataset.id].le + '. Cherche ' + C[t.cible].le + ' : ' + t.indice); }
+      const t = tours[k];
+      if (b.dataset.id !== t.cible) { secoue(b); b.classList.add('pas'); return aide('Ça, c’est ' + C[b.dataset.id].le + '. Cherche ' + C[t.cible].le + '\u00a0: ' + t.indice); }
       $$('.carte', sc).forEach(c => { c.disabled = true; }); b.classList.add('bonne'); sons.bon();
-      info(t.bravo, () => { k++; if (k < et.tours.length) tourSuivant(); else suite(); });
+      info(t.bravo, () => { k++; if (k < tours.length) tourSuivant(); else suite(); });
     });
     tourSuivant();
   };
@@ -291,7 +323,7 @@
       const b = e.target.closest('.bac'); if (!b || bloque) return;
       const it = items[k]; if (!it) return;
       if ([].concat(it.bac).indexOf(b.dataset.b) < 0) { secoue(b); return aide(it.aide || it.fait); }
-      sons.pose(); $('.contenu', b).insertAdjacentHTML('beforeend', '<span>' + D.i(it.dessin || it.id) + '</span>'); b.classList.remove('gagne'); void b.offsetWidth; b.classList.add('gagne');
+      souffler(); sons.pose(); $('.contenu', b).insertAdjacentHTML('beforeend', '<span>' + D.i(it.dessin || it.id) + '</span>'); b.classList.remove('gagne'); void b.offsetWidth; b.classList.add('gagne');
       if (et.saisons) mettreSaison(b.dataset.b);
       k++; pts[k - 1].className = 'fait';
       const fini = k >= items.length, apresFait = () => { bloque = false; if (!fini) return poser(); if (et.fin) info(et.fin, suite); else suite(); };
@@ -314,7 +346,7 @@
       const b = e.target.closest('.etape-c'); if (!b || b.disabled) return;
       const i = +b.dataset.i;
       if (i !== k) { secoue(b); return aide(et.cartes[i].tot); }
-      b.disabled = true; b.classList.add('posee'); $('.case[data-i="' + k + '"]', sc).appendChild(b); sons.pose(); k++;
+      souffler(); b.disabled = true; b.classList.add('posee'); const c = $('.case[data-i="' + k + '"]', sc); c.classList.add('pleine'); c.appendChild(b); sons.pose(); k++;
       if (k === n) { sons.bon(); $('.ordre', sc).classList.add('complet'); return info(et.fin, suite); }
       consigne(et.ensuite);
     });
@@ -323,12 +355,13 @@
 
   /* --- L'abeille : de fleur en fleur (et, à 7 ans, de la fleur mâle à la fleur femelle) --- */
   MECA.abeille = (et, sc) => {
-    const fl = et.fleurs, genre = fl.some(f => f.g);
+    // À 7 ans, les fleurs mâles et femelles ne sont pas toujours aux mêmes places.
+    const sexes = et.hasard ? melange(et.fleurs.map(f => f.g)) : null, fl = sexes ? et.fleurs.map((f, i) => ({ x: f.x, y: f.y, g: sexes[i] })) : et.fleurs, genre = fl.some(f => f.g);
     sc.innerHTML = '<div class="tableau t-' + et.decor + '">' + D.decor(et.decor, fl) + fl.map((f, i) => '<button class="fleur-b' + (f.g ? ' ' + f.g : '') + '" data-i="' + i + '" style="left:' + f.x + '%;top:' + f.y + '%" aria-label="Une fleur">' + (et.decor === 'fraisier' ? D.fleurFraise() : D.fleurCourgette(f.g)) + '</button>').join('') +
-      '<div class="abeille" id="abeille" style="left:6%;top:8%">' + D.i('abeille') + '</div></div>';
+      '<div class="abeille" id="abeille" style="transform:translate(6%,8%)"><div class="insecte">' + D.abeille() + '</div></div></div>';
     const bee = $('#abeille', sc), vues = new Set(); let vol = false, pollen = false, xIci = 6;
     function voler(f, cb) {
-      vol = true; bee.classList.toggle('droite', f.x > xIci); xIci = f.x; bee.style.left = f.x + '%'; bee.style.top = (f.y - (genre ? 2 : 6)) + '%'; sons.bzz();
+      vol = true; bee.classList.toggle('droite', f.x > xIci); xIci = f.x; bee.style.transform = 'translate(' + f.x + '%,' + (f.y - (genre ? 2 : 6)) + '%)'; sons.bzz();
       apres(1050, () => { vol = false; cb(); });
     }
     sc.addEventListener('click', e => {
@@ -355,35 +388,40 @@
 
   /* --- Cueillir les tomates mûres, laisser les vertes au soleil --- */
   MECA.recolte = (et, sc) => {
-    sc.innerHTML = '<div class="tableau t-tomates">' + D.decor('tomates') + et.fruits.map((f, i) => '<button class="tomate-b' + (f.mur ? '' : ' verte') + '" data-i="' + i + '" style="left:' + f.x + '%;top:' + f.y + '%" aria-label="' + (f.mur ? 'Une tomate rouge' : 'Une tomate verte') + '">' + D.tomateB() + '</button>').join('') +
+    // Les tomates encore vertes ne sont pas les mêmes d'une partie à l'autre.
+    const vertes0 = new Set(melange(et.fruits.map((_, i) => i)).slice(0, et.vertes));
+    sc.innerHTML = '<div class="tableau t-tomates">' + D.decor('tomates') + et.fruits.map((f, i) => '<button class="tomate-b' + (vertes0.has(i) ? ' verte' : '') + '" data-i="' + i + '" style="left:' + f.x + '%;top:' + f.y + '%" aria-label="' + (vertes0.has(i) ? 'Une tomate verte' : 'Une tomate rouge') + '">' + D.tomateB() + '</button>').join('') +
       '<div class="panier-j" id="panier">' + D.i('panier') + '<b>0</b></div></div>';
-    let pris = 0, reste = et.fruits.filter(f => f.mur).length, mures = false;
+    let pris = 0, reste = et.fruits.length - et.vertes, mures = false, murit = false;
     sc.addEventListener('click', e => {
-      const b = e.target.closest('.tomate-b'); if (!b || b.classList.contains('cueillie')) return;
-      if (b.classList.contains('verte')) { secoue(b); return aide('Cette tomate est encore verte : elle n\'est pas mûre. Laisse-la encore sur la plante, et cueille une tomate rouge.'); }
+      const b = e.target.closest('.tomate-b'); if (!b || murit || b.classList.contains('cueillie')) return;
+      if (b.classList.contains('verte')) { secoue(b); return aide('Cette tomate est encore verte\u00a0: elle n’est pas mûre. Laisse-la encore sur la plante, et cueille une tomate rouge.'); }
+      // La tomate file vers le panier (un déplacement par « transform », sans recalcul de la page).
+      const a = b.getBoundingClientRect(), c = $('#panier', sc).getBoundingClientRect();
+      b.style.transform = 'translate(calc(-50% + ' + Math.round(c.left + c.width / 2 - a.left - a.width / 2) + 'px), calc(-50% + ' + Math.round(c.top + c.height / 2 - a.top - a.height / 2) + 'px)) scale(.3)';
       b.classList.add('cueillie'); pris++; reste--; sons.plop(); $('#panier b', sc).textContent = pris; secoue($('#panier', sc));
       if (reste) return;
       if (mures) return void info(et.fin, suite);
-      mures = true; consigne('Regarde : bien au chaud, les tomates vertes mûrissent à leur tour…'); sons.soleil();
+      mures = true; murit = true; consigne('Regarde\u00a0: bien au chaud, les tomates vertes mûrissent à leur tour…'); sons.soleil();
       const vertes = $$('.tomate-b.verte', sc); vertes.forEach(v => v.classList.add('murit'));
-      apres(2400, () => { vertes.forEach(v => { v.classList.remove('verte', 'murit'); v.setAttribute('aria-label', 'Une tomate rouge'); }); reste = vertes.length; consigne('Elles sont rouges maintenant ! Cueille-les aussi.'); });
+      apres(2400, () => { vertes.forEach(v => { v.classList.remove('verte', 'murit'); v.setAttribute('aria-label', 'Une tomate rouge'); }); reste = vertes.length; murit = false; consigne('Elles sont rouges maintenant\u00a0! Cueille-les aussi.'); });
     });
     consigne(et.q);
   };
 
   /* --- Les expériences : on change une seule chose, on prévoit, on observe --- */
   MECA.experience = (et, sc) => {
-    let k = 0;
+    const tests = et.hasard ? melange(et.tests) : et.tests; let k = 0;
     const sujet = (cond, nom, detail) => '<figure class="sujet" data-cond="' + cond + '" data-etat="debut"><div class="cadre">' + (et.sujet === 'graine' ? D.bocal() : D.pot()) + '<span class="badge">' + D.i(cond === 'noir' ? 'lune' : cond === 'froid' ? 'flocon' : 'soleil') + '</span></div><figcaption><b>' + nom + '</b><span>' + detail + '</span></figcaption></figure>';
     function test() {
-      const t = et.tests[k];
-      sc.innerHTML = '<div class="labo"><div class="paillasse">' + sujet('temoin', et.temoinNom, et.temoinDetail) + '<div class="jours"><span class="astre-l">' + D.i('soleil') + '</span><b id="jour">Jour 1</b><span class="points">' + et.tests.map((_, j) => '<i class="' + (j < k ? 'fait' : j === k ? 'ici' : '') + '"></i>').join('') + '</span></div>' + sujet(t.cond, t.nom, t.detail) + '</div>' +
+      const t = tests[k];
+      sc.innerHTML = '<div class="labo"><div class="paillasse">' + sujet('temoin', et.temoinNom, et.temoinDetail) + '<div class="jours"><span class="astre-l">' + D.i('soleil') + '</span><b id="jour">Jour 1</b><span class="points">' + tests.map((_, j) => '<i class="' + (j < k ? 'fait' : j === k ? 'ici' : '') + '"></i>').join('') + '</span></div>' + sujet(t.cond, t.nom, t.detail) + '</div>' +
         '<div class="reponses">' + melange(t.choix.map((c, i) => i)).map(i => '<button class="rep" data-i="' + i + '">' + t.choix[i] + '</button>').join('') + '</div></div>';
-      consigne('Expérience ' + (k + 1) + ' sur ' + et.tests.length + ' : ' + t.nom.toLowerCase() + '. ' + t.q);
+      consigne('Expérience ' + (k + 1) + ' sur ' + tests.length + '\u00a0: ' + t.nom.toLowerCase() + '. ' + t.q);
     }
     sc.addEventListener('click', e => {
       const b = e.target.closest('.rep'); if (!b || b.disabled) return;
-      const t = et.tests[k], choisi = +b.dataset.i, sujets = $$('.sujet', sc), N = 8;
+      const t = tests[k], choisi = +b.dataset.i, sujets = $$('.sujet', sc), N = 8;
       $$('.rep', sc).forEach(r => { r.disabled = true; }); b.classList.add('choisie'); sons.clic();
       consigne('Laissons passer les jours, et observons…');
       $('.labo', sc).classList.add('tourne'); sujets[0].dataset.etat = et.temoin; sujets[1].dataset.etat = t.etat;
@@ -392,7 +430,7 @@
         $('.labo', sc).classList.remove('tourne');
         $$('.rep', sc).forEach(r => { if (+r.dataset.i === t.bon) r.classList.add('bonne'); else if (r === b) r.classList.add('pas'); });
         if (choisi === t.bon) sons.bon(); else sons.oups();
-        info((choisi === t.bon ? 'Bien prévu ! ' : 'Surprise ! ') + t.expl, () => { k++; if (k < et.tests.length) test(); else suite(); });
+        info((choisi === t.bon ? 'Bien prévu\u00a0! ' : 'Surprise\u00a0! ') + t.expl, () => { k++; if (k < tests.length) test(); else suite(); });
       });
     });
     test();
@@ -405,7 +443,7 @@
     sc.addEventListener('click', e => {
       if (fini) return;
       const o = e.target.closest('.option');
-      if (o) { o.setAttribute('aria-pressed', o.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); sons.clic(); return; }
+      if (o) { souffler(280); o.setAttribute('aria-pressed', o.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); sons.clic(); return; }
       if (!e.target.closest('#valider')) return;
       const pris = new Set($$('.option[aria-pressed="true"]', sc).map(b => b.dataset.id));
       const faux = et.options.find(q => !q.bon && pris.has(q.id)), manque = et.options.find(q => q.bon && !pris.has(q.id));
@@ -418,18 +456,19 @@
 
   /* --- Les questions --- */
   MECA.qcm = (et, sc) => {
-    let k = 0;
+    // « tire » : autant de questions prises au hasard dans la liste ; les réponses sont mélangées à chaque fois.
+    const questions = et.tire ? melange(et.questions).slice(0, et.tire) : et.questions; let k = 0;
     function poser() {
-      const Q = et.questions[k], ordre = melange(Q.choix.map((_, i) => i));
+      const Q = questions[k], ordre = melange(Q.choix.map((_, i) => i));
       sc.innerHTML = '<div class="qcm">' + (Q.dessin ? '<div class="qcm-img">' + D.i(Q.dessin) + '</div>' : '<div class="qcm-img">' + D.i('oiseau') + '</div>') + '<div class="reponses col">' + ordre.map(i => '<button class="rep" data-i="' + i + '">' + Q.choix[i].t + '</button>').join('') + '</div></div>';
       consigne(Q.q);
     }
     sc.addEventListener('click', e => {
       const b = e.target.closest('.rep'); if (!b || b.disabled) return;
-      const Q = et.questions[k], c = Q.choix[+b.dataset.i];
+      const Q = questions[k], c = Q.choix[+b.dataset.i];
       if (!c.bon) { b.disabled = true; b.classList.add('pas'); secoue(b); return aide(c.aide); }
       $$('.rep', sc).forEach(r => { r.disabled = true; }); b.classList.add('bonne'); sons.bon();
-      info(Q.expl, () => { k++; if (k < et.questions.length) poser(); else suite(); });
+      info(Q.expl, () => { k++; if (k < questions.length) poser(); else suite(); });
     });
     poser();
   };
@@ -437,14 +476,14 @@
   /* --- Les parties de la plante : toucher la partie demandée sur la planche --- */
   MECA.parties = (et, sc) => {
     sc.innerHTML = '<div class="planche">' + D.planche() + '</div>';
-    let k = 0, attend = false;
-    const demander = () => consigne('Touche ' + et.parties[k].le + ' sur le plant de tomate.');
+    const parties = et.hasard ? melange(et.parties) : et.parties; let k = 0, attend = false;
+    const demander = () => consigne('Touche ' + parties[k].le + ' sur le plant de tomate.');
     function toucher(z) {
       if (attend || z.classList.contains('trouvee')) return;
-      const p = et.parties[k], autre = et.parties.find(q => q.id === z.dataset.partie);
+      const p = parties[k], autre = et.parties.find(q => q.id === z.dataset.partie);
       if (autre.id !== p.id) { secoue(z); return aide('Tu as touché ' + autre.le + '. ' + p.indice); }
       z.classList.add('trouvee'); z.setAttribute('aria-label', maj(p.le)); sons.bon(); attend = true;
-      info(p.role, () => { attend = false; k++; if (k < et.parties.length) demander(); else suite(); });
+      info(p.role, () => { attend = false; k++; if (k < parties.length) demander(); else suite(); });
     }
     sc.addEventListener('click', e => { const z = e.target.closest('.zone'); if (z) toucher(z); });
     sc.addEventListener('keydown', e => { const z = e.target.closest('.zone'); if (z && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toucher(z); } });
@@ -462,17 +501,20 @@
     if (e > avant) { memo.fait[age][m.id] = e; noter(); }
     const ms = missions(), prochaine = cours.i + 1 < ms.length ? cours.i + 1 : -1, tout = ms.every(x => etoiles(x));
     const appris = [].concat(m.appris);
-    const titre = tout && !avant ? 'Tout ton potager a poussé !' : 'Mission réussie !';
+    const titre = tout && !avant ? 'Tout ton potager a poussé\u00a0!' : 'Mission réussie\u00a0!';
     $('#fin-dedans').innerHTML = '<div class="fin-plante">' + D.plante(m.plante, calme.matches ? 5 : 1) + '</div><div class="fin-texte"><h2>' + titre + '</h2>' +
-      '<p class="graines-or grand" aria-label="' + e + ' graines d\'or sur 3">' + [1, 2, 3].map(k => '<u class="' + (k <= e ? 'or' : '') + '"></u>').join('') + '</p>' +
-      (age === '7' && e < 3 ? '<p class="conseil">Rejoue la mission sans te tromper pour gagner les 3 graines d\'or.</p>' : '') +
+      '<p class="graines-or grand" aria-label="' + e + ' graines d’or sur 3">' + [1, 2, 3].map(k => '<u class="' + (k <= e ? 'or' : '') + '"></u>').join('') + '</p>' +
+      (age === '7' && e < 3 ? '<p class="conseil">Rejoue la mission sans te tromper pour gagner les 3 graines d’or.</p>' : '') +
       '<div class="appris"><b>' + (age === '4' ? 'Tu as appris' : 'À retenir') + '</b><ul>' + appris.map(a => '<li>' + echappe(a) + '</li>').join('') + '</ul></div>' +
-      (paquet ? '<a class="paquet" id="lien-paquet" href="' + paquet + '"><svg viewBox="0 0 80 100" aria-hidden="true"><rect x="12" y="10" width="56" height="80" rx="8" fill="#e8743b" transform="rotate(-8 40 50)"/><rect x="12" y="10" width="56" height="80" rx="8" fill="#3f78c4" transform="rotate(6 40 50)"/><rect x="12" y="10" width="56" height="80" rx="8" fill="#fbf3e0" stroke="#4b2e1e" stroke-width="3"/><path d="M40 30l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="#f2c14e" stroke="#4b2e1e" stroke-width="2.400" stroke-linejoin="round"/></svg><span><b>Un paquet de Cartes des sciences !</b><small>Touche pour l\'ouvrir dans ton album</small></span></a>' : '') +
+      (paquet ? '<a class="paquet" id="lien-paquet" href="' + paquet + '"><svg viewBox="0 0 80 100" aria-hidden="true"><rect x="12" y="10" width="56" height="80" rx="8" fill="#e8743b" transform="rotate(-8 40 50)"/><rect x="12" y="10" width="56" height="80" rx="8" fill="#3f78c4" transform="rotate(6 40 50)"/><rect x="12" y="10" width="56" height="80" rx="8" fill="#fbf3e0" stroke="#4b2e1e" stroke-width="3"/><path d="M40 30l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="#f2c14e" stroke="#4b2e1e" stroke-width="2.400" stroke-linejoin="round"/></svg><span><b>Un paquet de Cartes des sciences\u00a0!</b><small>Touche pour l’ouvrir dans ton album</small></span></a>' : '') +
       '<div class="fin-boutons">' + (prochaine >= 0 ? '<button class="bouton" id="fin-suite">Mission suivante</button>' : '') + '<button class="bouton clair" id="fin-potager">Voir le potager</button></div></div>';
+    garde = maintenant() + 600; document.body.classList.add('fin-ouverte');
     $('#fin').hidden = false; sons.fanfare(); Fete.lancer(tout && !avant ? 160 : 90);
     const p = $('#fin-dedans .plante'); [2, 3, 4, 5].forEach((s, k) => apres(350 + k * 500, () => { p.dataset.stade = s; }));
-    apres(600, () => dire(titre + ' ' + (age === '4' ? appris[0] : '') + (paquet ? ' Tu gagnes un paquet de cartes des sciences !' : '')), true);
+    apres(600, () => dire(titre + ' ' + (age === '4' ? appris[0] : '') + (paquet ? ' Tu gagnes un paquet de cartes des sciences\u00a0!' : '')), true);
     const id = m.id;
+    // Au retour de l'album de cartes, l'enfant retrouvera son potager (et non l'accueil).
+    if (paquet) $('#lien-paquet').onclick = () => { try { sessionStorage.setItem(CLE + '-retour', age); } catch (err) { /* rien */ } };
     $('#fin-potager').onclick = () => { sons.clic(); potager(id); };
     if (prochaine >= 0) $('#fin-suite').onclick = () => { sons.clic(); lancer(prochaine); };
   }
@@ -485,6 +527,9 @@
   window.addEventListener('pagehide', taire);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.dataset.ecran === 'jeu') potager(); });
 
+  document.addEventListener('visibilitychange', () => { if (document.hidden) taire(); });
+
   $('#oiseau').innerHTML = D.i('oiseau');
-  planter(); majSon(); accueil();
+  planter(); majSon(); accueil(); garde = 0;
+  try { const a = sessionStorage.getItem(CLE + '-retour'); sessionStorage.removeItem(CLE + '-retour'); if (a === '4' || a === '7') { age = a; potager(); } } catch (e) { /* rien */ }
 })();
