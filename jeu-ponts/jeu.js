@@ -82,7 +82,7 @@
   // ---------- la vue ----------
   function tailler() {
     var w = window.innerWidth, h = window.innerHeight;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1) * FINESSES[finesse]);
     // le ciel garde toujours la même échelle ; le chantier, lui, est vu de plus près quand il est petit
     [V0, V].forEach(function (v) {
       v.s = Math.min(w / P.L, h / P.H) * (v === V && jeu && jeu.zoom ? jeu.zoom : 1); v.ox = w / 2 - P.L / 2 * v.s; v.oy = h - P.H * v.s;
@@ -90,6 +90,21 @@
     });
     [cv, arriere, avant].forEach(function (k) { k.width = Math.round(w * dpr); k.height = Math.round(h * dpr); });
     peindreFond();
+  }
+  // La finesse du dessin : sur un écran très fin, la toile compte quatre fois plus de points à peindre. Si la tablette
+  // n'arrive pas à suivre (moins de 40 images par seconde pendant une seconde), on peint moins fin : le mouvement compte plus.
+  var FINESSES = [1, 0.75, 0.5], finesse = 0, lentes = [];
+  try { finesse = Math.min(2, Math.max(0, parseInt(sessionStorage.getItem('ponts-finesse'), 10) || 0)); } catch (e) { /* pas de mémoire : on mesurera de nouveau */ }
+  function surveiller(ms) {
+    if (ms > 250) { lentes.length = 0; return; }          // un retour d'onglet, pas une image lente
+    lentes.push(ms); if (lentes.length < 24) return;
+    var somme = 0; for (var i = 0; i < lentes.length; i++) somme += lentes[i];
+    lentes.length = 0;
+    var moyenne = somme / 24, fin = Math.min(2, window.devicePixelRatio || 1);
+    if (moyenne <= 25 || finesse >= FINESSES.length - 1 || fin * FINESSES[finesse] <= 1) return;
+    finesse = moyenne > 45 ? FINESSES.length - 1 : finesse + 1;      // très lent : on descend d'un coup
+    try { sessionStorage.setItem('ponts-finesse', finesse); } catch (e) { /* tant pis */ }
+    tailler();
   }
   function monde(c, v) { v = v || V; c.setTransform(dpr * v.s, 0, 0, dpr * v.s, dpr * v.ox, dpr * v.oy); }
   function peindreFond() {
@@ -864,12 +879,14 @@
       var u = (T % 2.6) / 1.7; if (u <= 1.15) { var k = doux(Math.min(1, u)); D.main(c, lerp(jeu.montre.de[0], jeu.montre.vers[0], k) + 8, lerp(jeu.montre.de[1], jeu.montre.vers[1], k) + 34 - 40 * Math.sin(k * PI), 1.25); }
     }
   }
-  var dernier = 0;
+  var dernier = 0, tourne = false;
   function image(ts) {
-    var dt = Math.min(0.05, (ts - dernier) / 1000 || 0); dernier = ts;
-    maj(dt); dessiner();
-    requestAnimationFrame(image);
+    tourne = false; if (document.hidden) return;           // onglet caché : la boucle s'arrête, elle repart au retour
+    var ecart = ts - dernier, dt = Math.min(0.05, ecart / 1000 || 0); dernier = ts;
+    maj(dt); dessiner(); if (dernier && ecart) surveiller(ecart);
+    boucle();
   }
+  function boucle() { if (!tourne) { tourne = true; requestAnimationFrame(image); } }
 
   // ---------- doigt et souris ----------
   function versMonde(e) { return [(e.clientX - V.ox) / V.s, (e.clientY - V.oy) / V.s]; }
@@ -903,10 +920,10 @@
 
   window.addEventListener('resize', tailler);
   window.addEventListener('orientationchange', tailler);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); else { dernier = 0; lentes.length = 0; boucle(); } });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { portraits(); });
   lancerDemo(); tailler(); portraits(); ecran('titre');
-  requestAnimationFrame(image);
+  boucle();
   // pour les essais automatiques (Playwright) : l'état du chantier, rien de plus
   window.__ponts = { etat: function () { return { age: age, index: index, ecran: document.body.dataset.ecran, phase: jeu && jeu.phase, essai: !!(jeu && jeu.essai), gagne: !!(jeu && jeu.gagne), erreurs: jeu && jeu.erreurs, vue: { s: V.s, ox: V.ox, oy: V.oy } }; }, jeu: function () { return jeu; } };
 })();
