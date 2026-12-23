@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La ferme des quatre saisons</title>
+<meta name="description" content="D’où vient ce qu’on mange ? Les animaux et leurs petits, le lait, les œufs, le blé qui devient pain, les récoltes au fil des saisons. Un jeu pour les 4 et 7 ans.">
+<meta name="theme-color" content="#bfe6ff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil" data-saison="ete">
+
+<div id="decor" aria-hidden="true"></div>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir aux missions" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <ol id="progres" aria-label="Réussites du premier coup" hidden></ol>
+  <button type="button" id="redire" aria-label="Écouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H10l-5 4z" fill="none"/><path d="M9 10h6" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div id="paysage" aria-hidden="true"></div>
+    <div class="titre">
+      <p class="sur">D’où vient ce qu’on mange ?</p>
+      <h1>La ferme <span id="mot"><i>des</i> <i>quatre</i> <i>saisons</i></span></h1>
+      <p class="histoire">Les animaux, le lait, le blé, les récoltes : viens aider à la ferme !</p>
+      <div class="ages">
+        <button type="button" class="age" data-age="4"><b>4</b><i>ans</i><span>Reconnaître, nourrir, ranger</span></button>
+        <button type="button" class="age" data-age="7"><b>7</b><i>ans</i><span>Du grain au pain, les saisons, les tableaux</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="carte" hidden>
+    <header>
+      <div><h2 id="carteTitre">Les missions de la ferme</h2><p id="carteTexte"></p></div>
+      <p id="compte" aria-label="Étoiles gagnées"></p>
+    </header>
+    <ol id="missions"></ol>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="bulle">
+      <div id="poule" aria-hidden="true"></div>
+      <div class="paroles"><p id="consigne" aria-live="polite"></p><p id="aide" role="status" hidden></p></div>
+      <button type="button" id="suite" class="gros" hidden>Continuer</button>
+    </div>
+    <div id="scene"></div>
+  </section>
+
+  <section id="fin" hidden>
+    <div id="finDessin" aria-hidden="true"></div>
+    <div class="titre">
+      <p class="sur" id="finSur"></p>
+      <h2 id="finTitre">Mission réussie !</h2>
+      <p class="histoire" id="finTexte"></p>
+      <div id="finEtoiles" aria-hidden="true"></div>
+      <div class="boutons">
+        <button type="button" id="encore" class="gros">Mission suivante</button>
+        <a id="paquet" class="gros" href="#" hidden>Ouvrir mon paquet de cartes</a>
+        <button type="button" id="versCarte" class="gros clair">Toutes les missions</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<canvas id="fete" aria-hidden="true"></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="dessins.js"></script>
+<script src="missions.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
