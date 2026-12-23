@@ -112,8 +112,10 @@
   }
   function accueil() { toutArreter(); age = null; mission = null; document.body.dataset.age = ''; majVille(); montrer('accueil'); }
 
+  let carteNee = 0;
   function carte(nouveau) {
     toutArreter(); mission = null; scene.innerHTML = '';
+    carteNee = performance.now();
     const liste = M[age], n = faits(age).length;
     const suivante = liste.find(m => !memo.fait[age][m.id]);
     $('#missions').innerHTML = liste.map((m, i) => {
@@ -132,7 +134,7 @@
     } else { an.hidden = true; apres(() => dire(n === liste.length ? 'Ta ville est verte et vivante ! Tu peux rejouer les missions.' : 'Choisis une mission.'), 350); }
   }
   $('#missions').addEventListener('click', ev => {
-    const b = ev.target.closest('.mission'); if (!b) return;
+    const b = ev.target.closest('.mission'); if (!b || performance.now() - carteNee < 450) return;   // pas de mission lancée par le deuxième toucher d'un double toucher
     if (b.classList.contains('fermee')) { sons.non(); b.classList.remove('refus'); void b.offsetWidth; b.classList.add('refus'); const s = $('.mission.suivante'); if (s) { s.classList.remove('appel'); void s.offsetWidth; s.classList.add('appel'); } dire('Fais d’abord la mission qui brille.'); return; }
     sons.clic(); lancer(M[age].find(m => m.id === b.dataset.id));
   });
