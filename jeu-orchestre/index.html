@@ -793,10 +793,10 @@ async function ask() {
     if (G.err >= 2) elfEl(q.a).classList.add('hint');
   } else if (G.id === 'suite' || G.id === 'melodie') {
     setGarland(q.seq.length, false);
-    const lent = G.err >= 2 ? 1.35 : 1; await wait(200);
+    const lent = G.err >= 2 ? 1.35 : 1; await wait(200); let t = performance.now(); // chaque note vise son échéance : un retard de la page ne s'ajoute plus au suivant
     for (let k = 0; k < q.seq.length; k++) { const i = q.seq[k];
       if (S.eye) { ring(i); lamp(NOTE[i].c); bulb(k, NOTE[i].c); } else { son(NOTE[i].m); lamp(); bulb(k, OR); }
-      await wait(B * q.dur[k] * lent); }
+      t += B * q.dur[k] * lent; await wait(t - performance.now()); }
     await wait(250); for (let k = 0; k < q.seq.length; k++) bulb(k, null, false);
     if (G.err >= 2) elfEl(q.seq[0]).classList.add('hint');
   } else if (G.id === 'haut') { // un seul son, très haut ou très bas
