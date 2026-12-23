@@ -318,7 +318,18 @@
     });
   });
 
-  var M = { 4: m4, 7: m7, REPERES: REPERES, NOM_OM: NOM_OM, AIDE_OM: AIDE_OM, AIDE_VILLE: AIDE_VILLE, AIDE_FLEUVE: AIDE_FLEUVE, AIDE_MASSIF: AIDE_MASSIF, AIDE_REGION: AIDE_REGION,
+  // Typographie française, appliquée à tous les textes : une espace insécable avant ? ! : ; à l'intérieur des guillemets
+  // et dans les nombres (1 000). Les textes s'écrivent ci-dessus avec des espaces ordinaires.
+  // (L'espace fine insécable U+202F serait plus juste avant ? ! ; mais la police du jeu ne la dessine pas : elle disparaît à l'écran.)
+  function typo(t) {
+    return String(t).replace(/ ([?!;:»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (\d{3})(?!\d)/g, '$1\u00a0$2');
+  }
+  function soigner(o) {
+    Object.keys(o).forEach(function (k) { if (typeof o[k] === 'string') o[k] = typo(o[k]); else if (o[k] && typeof o[k] === 'object') soigner(o[k]); });
+  }
+  [m4, m7, REPERES, NOM_OM, AIDE_OM, AIDE_VILLE, AIDE_FLEUVE, AIDE_MASSIF, AIDE_REGION, AIDE_VOISIN, TRESORS, NOM_MASSIF, NOM_REGION].forEach(soigner);
+
+  var M = { typo: typo, 4: m4, 7: m7, REPERES: REPERES, NOM_OM: NOM_OM, AIDE_OM: AIDE_OM, AIDE_VILLE: AIDE_VILLE, AIDE_FLEUVE: AIDE_FLEUVE, AIDE_MASSIF: AIDE_MASSIF, AIDE_REGION: AIDE_REGION,
     AIDE_VOISIN: AIDE_VOISIN, TRESORS: TRESORS, NOM_MASSIF: NOM_MASSIF, NOM_REGION: NOM_REGION, nomVille: nomVille };
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else racine.MISSIONS = M;
 })(this);

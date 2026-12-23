@@ -46,13 +46,31 @@ géographiques courantes, puis contrôlés par `verifier.js` (chaque repère doi
   l'estuaire de la Gironde, que le petit bateau traverse en ligne droite jusqu'à l'océan.
 - **Zones des mers** (Manche, océan Atlantique, mer Méditerranée) : trois rectangles en latitude / longitude ; la limite
   Manche / Atlantique est fixée à 48,45° N (la pointe de la Bretagne), la mer du Nord n'est pas une cible.
-- **Positions des noms** sur la carte et du petit décor des 4 ans (arbres, voiliers, poissons).
+- **Repères de l'aide pour les Alpes et le Jura** (`REPERES.centres`) : le contour Natural Earth de ces massifs déborde sur
+  la Suisse et l'Italie, et son milieu tombe hors de France ; le halo de l'aide est donc posé à la main du côté français
+  (Alpes : 45,0° N 6,35° E, vers le massif des Écrins ; Jura : 47,14° N 6,65° E, dans le Doubs). `verifier.js` contrôle
+  que ces repères sont en France et dans leur massif.
+- **Positions des noms** sur la carte (dont « mer du Nord », simple étiquette au large de Dunkerque) et du petit décor
+  des 4 ans (arbres, voiliers, poissons).
 
 ## Faits enseignés
 
 Les longueurs et hauteurs citées sont arrondies pour des enfants : Loire « environ 1 000 kilomètres » (1 006 km),
 mont Blanc « environ 4 800 mètres » (4 806 m), tour Eiffel « environ 330 mètres », Carnac « près de 3 000 pierres ».
 Les noms des régions sont ceux en vigueur depuis 2016.
+
+Quelques précisions voulues : le Mont-Saint-Michel n'est entouré par la mer que « lors des grandes marées » (et non à
+chaque marée haute) ; la dune du Pilat est située « près d'Arcachon, au sud-ouest de Bordeaux » (à une soixantaine de
+kilomètres de Bordeaux) ; la Seine « naît en Bourgogne » (à Source-Seine, en Côte-d'Or : `verifier.js` contrôle que le
+premier point du tracé est en Bourgogne-Franche-Comté) ; la Loire naît dans le Massif central (au mont Gerbier de Jonc) ;
+les Vosges séparent la Lorraine de l'Alsace.
+
+## Typographie
+
+Les textes de `missions.js` s'écrivent avec des espaces ordinaires ; la fonction `typo` y met une espace insécable avant
+`? ! : ;`, à l'intérieur des guillemets « » et dans les nombres (1 000). C'est l'espace insécable ordinaire (U+00A0) partout :
+l'espace fine (U+202F), plus juste avant `? ! ;`, n'est pas dessinée par la police du jeu. `verifier.js` relit tous les
+textes (apostrophes courbes, guillemets, espaces, points de suspension).
 
 ## Illustrations, sons, police
 

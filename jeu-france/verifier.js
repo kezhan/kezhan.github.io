@@ -166,5 +166,26 @@ titre('Repères de l’aide, source de la Seine');
 Object.keys(R.centres).forEach(function (id) { var p = G.centre(id), r = G.regionIci(p[0], p[1]); dire(!!r, 'le repère de ' + id + ' est en France (' + (r ? r.nom : 'hors de France') + ')'); });
 var seine = G.index['fleuve:seine'].pts, src = G.regionIci(seine[0], seine[1]); dire(src && src.id === 'bfc', 'la Seine naît en ' + (src ? src.nom : '?') + ' (attendu : Bourgogne-Franche-Comté)');
 
+titre('Typographie française');
+// tous les textes montrés à l'enfant : espaces insécables avant ? ! : ; et dans les guillemets, apostrophes courbes, points de suspension, pas de double espace
+var textes = [];
+(function ramasser(o, chemin) { Object.keys(o).forEach(function (k) { if (typeof o[k] === 'string') { if (!/^(id|bon|icone|montre|dessin|lot|fleuve|depart|arrivee|cap|revele|demo|region)$/.test(k) && !/^(cibles|ref|parmi|villes|fleuves|lieux)\./.test(chemin + k + '.') && !/(^|\.)(cibles|ref|parmi|villes|fleuves|lieux)\./.test(chemin)) textes.push([chemin + k, o[k]]); } else if (o[k] && typeof o[k] === 'object') ramasser(o[k], chemin + k + '.'); }); })(
+  { 4: M[4], 7: M[7], lieux: R.lieux, bouches: R.bouches, mers: R.mers, NOM_OM: M.NOM_OM, AIDE_OM: M.AIDE_OM, AIDE_VILLE: M.AIDE_VILLE, AIDE_FLEUVE: M.AIDE_FLEUVE, AIDE_MASSIF: M.AIDE_MASSIF, AIDE_REGION: M.AIDE_REGION, AIDE_VOISIN: M.AIDE_VOISIN, TRESORS: M.TRESORS, NOM_MASSIF: M.NOM_MASSIF, NOM_REGION: M.NOM_REGION }, '');
+var fautes = 0;
+textes.forEach(function (c) {
+  var t = c[1], f = [];
+  if (/[ ][?!;:»]/.test(t)) f.push('espace ordinaire avant une ponctuation haute');
+  if (/[^\u00a0\s(«][?!;]/.test(t.replace(/\u00a0[?!;]/g, ''))) f.push('ponctuation haute collée au mot');
+  if (/« /.test(t)) f.push('espace ordinaire après «');
+  if (/['"]/.test(t)) f.push('apostrophe ou guillemet droit');
+  if (/\.\.\./.test(t)) f.push('trois points au lieu de …');
+  if (/  /.test(t)) f.push('double espace');
+  if (/\d \d{3}/.test(t)) f.push('nombre sans espace insécable');
+  if (/(^|[.!?]\s)[a-zàâçéèêëîïôûùüÿœæ]/.test(t) && /[.!?]$/.test(t) && t.length > 25) f.push('phrase sans majuscule');
+  if (f.length) { fautes++; console.log(' RATÉ ' + c[0] + ' : ' + f.join(', ') + ' : « ' + t + ' »'); }
+});
+dire(fautes === 0, 'typographie : ' + textes.length + ' textes relus, ' + fautes + ' en faute');
+dire(textes.length > 400, 'typographie : assez de textes relus (' + textes.length + ')');
+
 console.log('\n' + total + ' questions, ' + controles + ' contrôles, ' + erreurs + ' écart(s).');
 process.exit(erreurs ? 1 : 0);
