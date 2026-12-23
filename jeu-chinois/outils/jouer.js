@@ -1,7 +1,10 @@
 // node outils/jouer.js [http://localhost:8731/jeu-chinois/] [dossier des captures]   (PARTIES=jeu,refus,mains,tailles,defauts,ralenti,calme pour n'en rejouer qu'une partie)
-// Joue vraiment au jeu avec Playwright (Chromium) : de vrais tracés au pointeur le long des médianes, chaque étape des deux âges
-// jusqu'au bout ; un trait à l'envers et un trait dans le mauvais ordre doivent être refusés ; trois tailles d'écran ;
-// processeur ralenti 4 fois ; aucune erreur dans la console. Il faut servir le site (n'importe quel serveur statique).
+// Joue vraiment au jeu avec Playwright (Chromium) : de vrais tracés à la souris et au doigt le long des médianes, chaque étape des
+// deux âges jusqu'au bout ; les refus (à l'envers, mauvais ordre, gribouillis) ; des mains d'enfant (maladresses acceptées,
+// tapotement, paume, second doigt, toucher annulé) ; cinq tailles d'écran (rien ne déborde, cibles de 44 px, aucun texte coupé) ;
+// sauvegarde abîmée, stockage interdit, rechargement en cours d'étape, voix absente ou sans mandarin, son coupé, paquet.js absent ;
+// processeur ralenti 4 fois ; mouvement réduit ; aucune erreur dans la console.
+// Il faut servir le site depuis la racine du dépôt (python3 -m http.server 8731). Compter une demi-heure pour tout rejouer.
 'use strict';
 var chromium = require('playwright').chromium, path = require('path'), fs = require('fs');
 var URL_JEU = process.argv[2] || 'http://localhost:8731/jeu-chinois/', SORTIE = process.argv[3] || path.join(require('os').tmpdir(), 'captures-chinois');
