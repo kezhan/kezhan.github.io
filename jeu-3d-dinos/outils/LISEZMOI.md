@@ -8,6 +8,12 @@ Rien ici n'est chargé par le jeu : ce sont les scripts qui ont fabriqué `../mo
     python3 outils/dinos.py            # les six animaux -> modeles/*.glb
     python3 outils/dinos.py trex       # un seul
     python3 outils/decor.py            # musée, socle, paysage, enfant, bus, maison -> modeles/decor.glb
+    python3 outils/alleger.py          # TOUJOURS ensuite : nombres courts (positions 16 bits, normales et couleurs 8 bits), -40 % d'octets
+
+(Marche aussi avec `blender --background --python outils/dinos.py`. Vérifié avec le module bpy de Blender 5.3.)
+`alleger.py` n'a besoin que de numpy ; le jeu remet les positions en mètres au chargement (`deplie` dans jeu.js,
+même chose dans voir.html). Budget à tenir : pas plus de 40 000 triangles à l'écran (le paysage en fait 14 400, un
+animal vivant 2 300 à 4 900, un squelette environ 7 000), 2 Mo de modèles en tout.
 
 - `dinolib.py` : la bibliothèque. Un animal est décrit par des « stations » le long de la colonne (position, largeur,
   hauteur) ; elle en tire la chair (un seul maillage, couleurs par sommet, squelette d'animation, animations `marche`
@@ -30,5 +36,10 @@ Rien ici n'est chargé par le jeu : ce sont les scripts qui ont fabriqué `../mo
 
 ## Essais
 
-Le jeu accepte `?age=4&m=5` (aller droit à une mission), `?tout` (tout ouvrir) et `?sansgl=1` (voir le message sans
-WebGL). `window.__jeu` donne l'état, le nombre d'images par seconde (`ips`) et la place des pièces à l'écran.
+    python3 -m http.server 8802                      # à la racine du site
+    node jeu-3d-dinos/outils/jouer.mjs               # rejoue tout et affiche OK / ÉCHEC (voir l'en-tête du fichier)
+
+Le jeu accepte `?age=4&m=5` (aller droit à une mission), `?tout` (tout ouvrir), `?sansgl=1` (voir le message sans
+WebGL), `?q=0` à `?q=4` (qualité fixe : 0 = la meilleure ; sans ce paramètre elle s'adapte toute seule à l'appareil) et
+`?vite` (sans temps de lecture). `window.__jeu` donne l'état, le nombre d'images par seconde (`ips`), le rendu, la
+qualité en cours et la place des pièces à l'écran.

@@ -128,7 +128,8 @@ def relief(x, y):
 def feuille(F, a, d, long, larg, coul, coul2, tombe=.5, n=3):
     a = np.array(a, float); d = unit(d)
     b = a + d * long; b[2] = max(a[2] - long * .2, a[2] + (b[2] - a[2]) - long * tombe * .5)
-    pointe(F, a, b, larg, coul, n=n, coul2=coul2, courbe=(0, 0, long * tombe * .55), cote=np.cross(d, (0, 0, 1)), aplat=.25)
+    # (trois anneaux et pas de bouchons : 12 triangles par feuille au lieu de 20, et il y en a plus de 500)
+    pointe(F, a, b, larg, coul, n=n, coul2=coul2, courbe=(0, 0, long * tombe * .55), cote=np.cross(d, (0, 0, 1)), aplat=.25, ts=(0, .5, 1.0), bouts=(False, False))
 
 
 def plante_feuilles(F, base, nb, long, larg, c1, c2, lever=.6, tombe=.5):

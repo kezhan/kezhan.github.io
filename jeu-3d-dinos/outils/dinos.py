@@ -166,7 +166,7 @@ def plaque(F, C, u, sy, b, h, vivant, w):
     n = unit(Y * math.cos(math.radians(14)) * 1.0 + up * 0)      # la plaque est debout, à peine penchée dehors
     hd = unit(up + Y * sy * .16)
     ep = b * .14
-    forme = [(-.5, 0), (-1.0, .5), (-.25, .96), (.25, .96), (1.0, .5), (.5, 0)]
+    forme = [(-.42, 0), (-.95, .4), (-.58, .8), (0, 1.1), (.58, .8), (.95, .4), (.42, 0)]      # en losange pointu, comme les vraies plaques
     idx = []
     for e in (-1, 1):
         r = []
@@ -177,8 +177,8 @@ def plaque(F, C, u, sy, b, h, vivant, w):
             r.append(F.som(base - up * b * .12 + t * a * b + hd * z * h + n * e * ep * mince, c, w))
         idx.append(r)
     F.face(idx[0], False); F.face(list(reversed(idx[1])), False)
-    for k in range(6):
-        k2 = (k + 1) % 6
+    for k in range(len(forme)):
+        k2 = (k + 1) % len(forme)
         F.face([idx[0][k2], idx[0][k], idx[1][k], idx[1][k2]], False)
 
 def stego_plaques(F, C, vivant=False):
@@ -334,7 +334,7 @@ def pose_vol(spec, A=0.4, k2=.6, k3=.55, corps=.1):
     return pose
 
 PTERO = dict(
-    nom='pteranodon', allure='vol', cotes=10, anneaux=34, duree=24,
+    nom='pteranodon', allure='vol', cotes=12, anneaux=34, duree=24,
     corps=[(-.72, 0, .008, .008, .008), (-.55, 0, .05, .05, .05), (-.3, 0, .13, .12, .13), (.05, .02, .17, .15, .18),
            (.3, .06, .13, .12, .13), (.55, .17, .07, .07, .07), (.76, .25, .08, .09, .08), (.92, .25, .085, .09, .08),
            (1.22, .21, .05, .05, .05), (1.6, .15, .026, .026, .022), (1.92, .1, .005, .005, .005)],
