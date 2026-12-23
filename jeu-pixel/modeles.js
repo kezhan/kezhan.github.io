@@ -1,5 +1,6 @@
 // L'atelier des mosaïques : les couleurs, les images et les étapes des deux âges.
 // Une image est une liste de lignes ; chaque lettre est un carreau ('.' = case vide).
+// Chaque étape est tirée au sort à chaque partie (couleurs, sens, cases à compter, questions, glissement) : voir tirer.
 // Les codes (case par case, ligne par ligne, dictée) sont fabriqués ici à partir de l'image :
 // verifier.js les relit comme un enfant et contrôle que l'on retombe bien sur l'image.
 (function (racine) {
@@ -112,9 +113,11 @@
     }
     return out;
   }
-  // l'image entière à partir de sa moitié (ou de son quart) : 'V' axe vertical, 'H' horizontal, 'VH' les deux
-  function miroir(c, r, cols, rows, axe) {
-    return { c: axe.indexOf('V') >= 0 && c >= cols / 2 ? cols - 1 - c : c, r: axe.indexOf('H') >= 0 && r >= rows / 2 ? rows - 1 - r : r };
+  // la case donnée dont (c, r) est le reflet : 'V' axe vertical (debout), 'H' axe horizontal (couché), 'VH' les deux.
+  // cote dit quelle moitié est donnée : { v: 0 gauche | 1 droite, h: 0 haut | 1 bas } (gauche et haut par défaut)
+  function miroir(c, r, cols, rows, axe, cote) {
+    var v = cote && cote.v ? 1 : 0, h = cote && cote.h ? 1 : 0;
+    return { c: axe.indexOf('V') >= 0 && (c >= cols / 2) !== !!v ? cols - 1 - c : c, r: axe.indexOf('H') >= 0 && (r >= rows / 2) !== !!h ? rows - 1 - r : r };
   }
   // la plus petite période d'une ligne de frise
   function periode(ligne) {
@@ -169,41 +172,119 @@
       'CSSSSSSCVVVV', 'CSBBSSSCCVVC', 'CSBBSMMCCMMC', 'CSSSSMMCCMMC', 'VVVVVVVVVVVV', 'VVVVVVVVVVVV']
   };
 
+  // Chaque étape est tirée au sort à chaque partie (voir tirer) :
+  //   teintes  : les couleurs possibles d'une lettre de l'image (elles ne doivent jamais se confondre avec une autre couleur de l'image)
+  //   retourne : l'image peut être retournée gauche-droite
+  //   seme     : (compter) entre min et max cases de la couleur à compter, semées au hasard sur les cases « sur »
+  //   glisse   : (translation) 'h' = glissement de côté seulement, 'hv' = de côté et en hauteur ; départ et glissement tirés au sort
+  //   chasse   : les questions sont tirées au sort ; sym : la moitié donnée aussi
+  // Dans « fin » : {R} nom de la couleur que R est devenue, {Rf} au féminin, {Rs} au pluriel, {n} le nombre compté, {glisse} le glissement.
   var ETAPES = {
     4: [
-      { id: 'soleil', type: 'copie', titre: 'Le soleil', image: I.soleil, fin: 'Un beau soleil dans le ciel bleu !' },
-      { id: 'maison', type: 'copie', titre: 'La maison', image: I.maison, fin: 'Une maison au toit rouge !' },
-      { id: 'frise1', type: 'suite', titre: 'La frise', image: I.frise1, donne: 3, fin: 'Rouge, jaune, rouge, jaune : le motif est fini !' },
-      { id: 'fleur', type: 'copie', titre: 'La fleur', image: I.fleur, fin: 'Une jolie fleur !' },
-      { id: 'pommier', type: 'compter', titre: 'Le pommier', image: I.pommier, couleur: 'R', choix: [3, 4, 5], fin: 'Quatre pommes rouges dans le pommier !' },
-      { id: 'papillon1', type: 'sym', titre: 'Le papillon', image: I.papillon1, axe: 'V', fin: 'Les deux ailes sont pareilles !' },
-      { id: 'frise2', type: 'suite', titre: 'Les trois frises', image: I.frise2, donne: 4, fin: 'Trois motifs terminés !' },
-      { id: 'poisson', type: 'copie', titre: 'Le poisson', image: I.poisson, fin: 'Un poisson orange !' },
-      { id: 'nuit', type: 'compter', titre: 'Les étoiles', image: I.nuit, couleur: 'J', choix: [6, 7, 8], fin: 'Sept étoiles jaunes dans la nuit !' },
-      { id: 'papillon2', type: 'sym', titre: 'Le grand papillon', image: I.papillon2, axe: 'V', fin: 'Un papillon tout rose !' },
-      { id: 'fusee', type: 'copie', titre: 'La fusée', image: I.fusee, fin: 'La fusée est prête à décoller !' },
-      { id: 'frise3', type: 'suite', titre: 'Le tapis', image: I.frise3, donne: 4, fin: 'Un tapis à rayures penchées !' }
+      { id: 'soleil', type: 'copie', titre: 'Le soleil', image: I.soleil, teintes: { B: ['B', 'C', 'T'] }, fin: 'Un beau soleil dans un ciel {B} ! Tu as regardé le modèle case par case.' },
+      { id: 'maison', type: 'copie', titre: 'La maison', image: I.maison, teintes: { R: ['R', 'O', 'T'] }, fin: 'Une maison au toit {R} ! Le toit est en haut, la porte est en bas.' },
+      { id: 'frise1', type: 'suite', titre: 'La frise', image: I.frise1, donne: 3, teintes: { R: ['R', 'B', 'T', 'V'], J: ['J', 'O', 'P', 'C'] }, fin: '{R}, {J}, {R}, {J} : un motif, c’est ce qui se répète.' },
+      { id: 'fleur', type: 'copie', titre: 'La fleur', image: I.fleur, retourne: true, teintes: { R: ['R', 'P', 'T', 'O'] }, fin: 'Une jolie fleur {Rf} ! Les cases vides comptent aussi.' },
+      { id: 'pommier', type: 'compter', titre: 'Le pommier', image: I.pommier, couleur: 'R', seme: { sur: 'V', min: 3, max: 6 }, fin: '{n} pommes ! Le dernier nombre que tu dis, c’est le nombre de pommes.' },
+      { id: 'papillon1', type: 'sym', titre: 'Le papillon', image: I.papillon1, axe: 'V', teintes: { T: ['T', 'B', 'P'], O: ['O', 'J'] }, fin: 'Les deux ailes sont pareilles, comme dans un miroir !' },
+      { id: 'frise2', type: 'suite', titre: 'Les trois frises', image: I.frise2, donne: 4, retourne: true, teintes: { R: ['R', 'T', 'P'] }, fin: 'Trois motifs terminés ! Pour continuer, on regarde ce qui se répète.' },
+      { id: 'poisson', type: 'copie', titre: 'Le poisson', image: I.poisson, retourne: true, teintes: { O: ['O', 'R', 'P'] }, fin: 'Un poisson {O} ! Ligne après ligne, tu as tout recopié.' },
+      { id: 'nuit', type: 'compter', titre: 'Les étoiles', image: I.nuit, couleur: 'J', seme: { sur: 'B', min: 5, max: 9 }, fin: '{n} étoiles ! Pour bien compter, on touche chaque étoile une seule fois.' },
+      { id: 'papillon2', type: 'sym', titre: 'Le grand papillon', image: I.papillon2, axe: 'V', teintes: { P: ['P', 'T', 'O'] }, fin: 'Un papillon tout {P} ! De chaque côté du trait, c’est pareil.' },
+      { id: 'fusee', type: 'copie', titre: 'La fusée', image: I.fusee, teintes: { R: ['R', 'O', 'T', 'V'] }, fin: 'La fusée est prête à décoller ! Tu sais copier un grand modèle.' },
+      { id: 'frise3', type: 'suite', titre: 'Le tapis', image: I.frise3, donne: 4, retourne: true, teintes: { R: ['R', 'T', 'P'], B: ['B', 'V', 'C'] }, fin: 'Un tapis à rayures penchées : à chaque ligne, le motif se décale d’une case.' }
     ],
     7: [
-      { id: 'chasse', type: 'chasse', titre: 'Le nom des cases', image: I.chat,
+      { id: 'chasse', type: 'chasse', titre: 'Le nom des cases', image: I.chat, teintes: { G: ['G', 'O', 'M'] },
         questions: [{ t: 'touche', c: 'B1' }, { t: 'touche', c: 'E4' }, { t: 'nom', c: 'C5' }, { t: 'touche', c: 'A6' }, { t: 'nom', c: 'F2' }, { t: 'nom', c: 'B4' }],
         fin: 'Tu sais nommer une case : la lettre de la colonne, puis le nombre de la ligne.' },
-      { id: 'cerises', type: 'codeCases', titre: 'Le dessin codé', image: I.cerises, fin: 'Deux cerises !' },
-      { id: 'champignon', type: 'codeLignes', titre: 'Ligne par ligne', image: I.champignon, fin: 'Un champignon à pois !' },
-      { id: 'matou', type: 'sym', titre: 'Le miroir', image: I.matou, axe: 'V', fin: 'Le chat est entier : ses deux moitiés se répondent.' },
-      { id: 'reflet', type: 'sym', titre: 'Le reflet dans l’eau', image: I.reflet, axe: 'H', fin: 'La colline se reflète dans le lac.' },
-      { id: 'barque', type: 'agrandir', titre: 'Deux fois plus grand', petit: I.barque, fin: 'Le même bateau, deux fois plus grand !' },
-      { id: 'glisse1', type: 'translation', titre: 'Le poisson glisse', figure: I.poissonFig, cols: 10, rows: 6, de: [0, 1], dx: 5, dy: 0, fin: 'Le poisson a glissé de 5 cases sans changer de forme.' },
-      { id: 'poussin', type: 'dictee', titre: 'La dictée de cases', image: I.poussin, fin: 'Un poussin !' },
-      { id: 'voilier', type: 'codeCases', titre: 'Le grand dessin codé', image: I.voilier, fin: 'Un voilier !' },
-      { id: 'fuseeG', type: 'codeLignes', titre: 'La fusée codée', image: I.fuseeG, fin: 'Décollage !' },
-      { id: 'rosace', type: 'sym', titre: 'Deux miroirs', image: I.rosace, axe: 'VH', fin: 'Un quart suffit : les deux axes font le reste.' },
-      { id: 'arbre', type: 'agrandir', titre: 'Le grand pommier', petit: I.arbre, fin: 'Chaque case est devenue un carré de 4 cases.' },
-      { id: 'glisse2', type: 'translation', titre: 'L’avion vole', figure: I.avion, cols: 10, rows: 8, de: [1, 0], dx: 5, dy: 3, fin: 'L’avion a glissé de 5 cases vers la droite et de 3 vers le bas.' },
-      { id: 'gateau', type: 'dictee', titre: 'La grande dictée', image: I.gateau, morceaux: true, fin: 'Un gâteau d’anniversaire avec ses deux bougies !' },
-      { id: 'village', type: 'codeLignes', titre: 'Le chef-d’œuvre', image: I.village, fin: 'Une maison, un arbre, le soleil : ton chef-d’œuvre !' }
+      { id: 'cerises', type: 'codeCases', titre: 'Le dessin codé', image: I.cerises, retourne: true, fin: 'Deux cerises ! D4, c’est la colonne D et la ligne 4.' },
+      { id: 'champignon', type: 'codeLignes', titre: 'Ligne par ligne', image: I.champignon, retourne: true, teintes: { R: ['R', 'O', 'T'] }, fin: 'Un champignon à pois ! Un code ligne par ligne se lit de gauche à droite.' },
+      { id: 'matou', type: 'sym', titre: 'Le miroir', image: I.matou, axe: 'V', teintes: { G: ['G', 'O', 'M'] }, fin: 'Le chat est entier : chaque case a son reflet à la même distance de l’axe.' },
+      { id: 'reflet', type: 'sym', titre: 'Le reflet dans l’eau', image: I.reflet, axe: 'H', retourne: true, fin: 'La colline se reflète dans le lac : avec un axe couché, le haut et le bas se répondent.' },
+      { id: 'barque', type: 'agrandir', titre: 'Deux fois plus grand', petit: I.barque, retourne: true, teintes: { R: ['R', 'O', 'J'] }, fin: 'Le même bateau, deux fois plus grand : chaque case est devenue un carré de 2 sur 2.' },
+      { id: 'glisse1', type: 'translation', titre: 'Le poisson glisse', figure: I.poissonFig, cols: 10, rows: 6, de: [0, 1], dx: 5, dy: 0, glisse: 'h', teintes: { O: ['O', 'R', 'P'] }, fin: 'Le poisson a glissé de {glisse} sans changer de forme ni tourner.' },
+      { id: 'poussin', type: 'dictee', titre: 'La dictée de cases', image: I.poussin, retourne: true, fin: 'Un poussin ! La lettre pour la colonne, le nombre pour la ligne.' },
+      { id: 'voilier', type: 'codeCases', titre: 'Le grand dessin codé', image: I.voilier, retourne: true, teintes: { R: ['R', 'B', 'V'] }, fin: 'Un voilier ! Avec un code, on peut dicter un dessin sans le montrer.' },
+      { id: 'fuseeG', type: 'codeLignes', titre: 'La fusée codée', image: I.fuseeG, teintes: { R: ['R', 'T', 'V'] }, fin: 'Décollage ! On compte les cases dans l’ordre, de gauche à droite, sans en sauter.' },
+      { id: 'rosace', type: 'sym', titre: 'Deux miroirs', image: I.rosace, axe: 'VH', teintes: { T: ['T', 'B', 'R'], O: ['O', 'P', 'C'] }, fin: 'Un quart suffit : les deux axes font le reste.' },
+      { id: 'arbre', type: 'agrandir', titre: 'Le grand pommier', petit: I.arbre, teintes: { R: ['R', 'J', 'O'] }, fin: 'Deux fois plus large et deux fois plus haut : chaque case est devenue un carré de 4 cases.' },
+      { id: 'glisse2', type: 'translation', titre: 'L’avion vole', figure: I.avion, cols: 10, rows: 8, de: [1, 0], dx: 5, dy: 3, glisse: 'hv', fin: 'L’avion a glissé de {glisse}.' },
+      { id: 'gateau', type: 'dictee', titre: 'La grande dictée', image: I.gateau, morceaux: true, teintes: { P: ['P', 'C', 'V'] }, fin: 'Un gâteau d’anniversaire ! « De C à H » : toutes les cases entre les deux lettres.' },
+      { id: 'village', type: 'codeLignes', titre: 'Le chef-d’œuvre', image: I.village, retourne: true, fin: 'Une maison, un arbre, le soleil : ton chef-d’œuvre, tout en code !' }
     ]
   };
+
+  // ---------- le tirage au sort d'une étape ----------
+  var NOMBRES = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'];
+  function retourner(img) { return img.map(function (l) { return l.split('').reverse().join(''); }); }
+  function teinter(img, table) { return img.map(function (l) { return l.replace(/[A-Z]/g, function (k) { return table[k] || k; }); }); }
+  function entier(h, n) { return Math.min(n - 1, Math.floor(h() * n)); }
+  function melanger(liste, h) { var o = liste.slice(), i, j, t; for (i = o.length - 1; i > 0; i--) { j = entier(h, i + 1); t = o[i]; o[i] = o[j]; o[j] = t; } return o; }
+  // « 5 cases vers la droite et de 3 cases vers le bas »
+  function texteGlisse(dx, dy) {
+    var bouts = [];
+    if (dx) bouts.push(Math.abs(dx) + (Math.abs(dx) > 1 ? ' cases' : ' case') + ' vers la ' + (dx > 0 ? 'droite' : 'gauche'));
+    if (dy) bouts.push(Math.abs(dy) + (Math.abs(dy) > 1 ? ' cases' : ' case') + ' vers le ' + (dy > 0 ? 'bas' : 'haut'));
+    return bouts.join(' et de ');
+  }
+  // tous les glissements possibles d'une figure : elle reste dans la grille, d'au moins 2 cases, sans recouvrir sa place de départ
+  function glissements(e) {
+    var w = e.figure[0].length, hh = e.figure.length, out = [], x, y, dx, dy;
+    for (x = 0; x + w <= e.cols; x++) for (y = 0; y + hh <= e.rows; y++)
+      for (dx = -e.cols; dx <= e.cols; dx++) for (dy = -e.rows; dy <= e.rows; dy++) {
+        if (x + dx < 0 || x + dx + w > e.cols || y + dy < 0 || y + dy + hh > e.rows) continue;
+        if (Math.abs(dx) < w && Math.abs(dy) < hh) continue;                       // elle se recouvrirait
+        if (e.glisse === 'h' ? (dy !== 0 || Math.abs(dx) < 2) : (Math.abs(dx) < 2 || Math.abs(dy) < 2)) continue;
+        out.push({ de: [x, y], dx: dx, dy: dy });
+      }
+    return out;
+  }
+  // une question « touche la case » ou « nomme la case » : jamais sur la diagonale (B2 se lit pareil dans les deux sens), jamais une case déjà demandée
+  function questionChasse(type, cols, rows, deja, h) {
+    for (var essai = 0; essai < 400; essai++) {
+      var c = entier(h, cols), r = entier(h, rows), n = nomCase(c, r);
+      if (c !== r && (deja.indexOf(n) < 0 || essai > 300)) return { t: type, c: n };
+    }
+    return { t: type, c: nomCase(1, 0) };
+  }
+  function texteFin(e, table, n) {
+    var t = e.fin.replace(/\{([A-Z])([fs]?)\}/g, function (tout, k, forme) { var c = COULEURS[table[k] || k]; return forme === 'f' ? c.fem : forme === 's' ? c.plur : c.nom; })
+      .replace('{n}', NOMBRES[n] || String(n)).replace('{glisse}', e.dx != null ? texteGlisse(e.dx, e.dy) : '');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  // l'étape telle qu'elle sera jouée cette fois-ci. h : un hasard entre 0 et 1 (Math.random par défaut)
+  function tirer(e, h) {
+    h = h || Math.random;
+    var t = {}, k, table = {}, n = 0;
+    for (k in e) t[k] = e[k];
+    if (e.teintes) for (k in e.teintes) table[k] = e.teintes[k][entier(h, e.teintes[k].length)];
+    ['image', 'petit', 'figure'].forEach(function (champ) {
+      if (!e[champ]) return;
+      t[champ] = teinter(e[champ], table);
+      if (e.retourne && champ !== 'figure') t[champ] = (t.retourne = h() < 0.5 ? 1 : 0) ? retourner(t[champ]) : t[champ];
+    });
+    t.retourne = t.retourne ? 1 : 0;
+    if (e.type === 'sym') t.cote = { v: e.axe.indexOf('V') >= 0 && h() < 0.5 ? 1 : 0, h: e.axe.indexOf('H') >= 0 && h() < 0.5 ? 1 : 0 };
+    if (e.type === 'compter') {
+      var plat = aPlat(t.image).map(function (x) { return x === e.couleur ? e.seme.sur : x; }), places = [], cols = largeur(t.image);
+      plat.forEach(function (x, i) { if (x === e.seme.sur) places.push(i); });
+      n = e.seme.min + entier(h, e.seme.max - e.seme.min + 1);
+      melanger(places, h).slice(0, n).forEach(function (i) { plat[i] = e.couleur; });
+      t.image = t.image.map(function (l, r) { return plat.slice(r * cols, r * cols + cols).join(''); });
+      t.nombre = n;
+    }
+    if (e.type === 'translation') {
+      var g = glissements(e), choix = g[entier(h, g.length)];
+      t.de = choix.de; t.dx = choix.dx; t.dy = choix.dy;
+    }
+    if (e.type === 'chasse') {
+      var types = ['touche'].concat(melanger(['touche', 'touche', 'nom', 'nom', 'nom'], h)), deja = [];
+      t.questions = types.map(function (ty) { var q = questionChasse(ty, largeur(t.image), t.image.length, deja, h); deja.push(q.c); return q; });
+    }
+    t.fin = texteFin(t, table, n);
+    return t;
+  }
 
   // l'image terminée d'une étape (celle que l'on accroche au mur)
   function imageFinale(e) {
@@ -215,7 +296,8 @@
   var Modeles = {
     COULEURS: COULEURS, LETTRES: LETTRES, IMAGES: I, ETAPES: ETAPES,
     nomCase: nomCase, largeur: largeur, aPlat: aPlat, couleursDe: couleursDe,
-    codeCases: codeCases, texteCases: texteCases, codeLignes: codeLignes, texteSuite: texteSuite, texteLigne: texteLigne,
+    codeCases: codeCases, texteCases: texteCases, codeLignes: codeLignes, texteSuite: texteSuite, texteLigne: texteLigne, NOMBRES: NOMBRES,
+    tirer: tirer, retourner: retourner, teinter: teinter, texteGlisse: texteGlisse, glissements: glissements, questionChasse: questionChasse, melanger: melanger,
     dictee: dictee, agrandir: agrandir, poser: poser, miroir: miroir, periode: periode, choixNom: choixNom, imageFinale: imageFinale
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Modeles;
