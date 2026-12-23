@@ -219,7 +219,7 @@
   }
   // tolérance, en unités du modèle (100 = un interligne) : large à 4 ans, jamais plus fine qu'un bout de doigt
   function tol() {
-    var base = age === '4' ? (F.genre === 'geste' ? 64 : 54) : (F.txt.length > 2 ? 31 : 27), minPx = age === '4' ? 22 : 13;
+    var base = age === '4' ? (F.genre === 'geste' ? 64 : 54) : (F.txt.length > 2 ? 31 : 27), minPx = age === '4' ? 22 : 15;
     base = Math.max(base, minPx / G.k);
     if (T.phase !== 'pointille') base *= 1.15;
     return base * (1 + 0.15 * Math.min(3, T.essais));
@@ -521,7 +521,7 @@
   // les hauteurs sur les lignes du cahier (7 ans) : rend un conseil, ou '' si tout va bien
   function lignes(U, E) {
     if (!estCur() || longueur(E) < 60) return '';
-    var u = hautBas(U), e = hautBas(E), seuil = Math.max(36, 11 / G.k), dh = u.haut - e.haut, db = u.bas - e.bas;
+    var u = hautBas(U), e = hautBas(E), seuil = Math.max(36, 17 / G.k), dh = u.haut - e.haut, db = u.bas - e.bas;
     var cible = Math.round(-e.haut / 100), sous = Math.round(e.bas / 100);
     if (dh > seuil) return cible >= 3 ? 'Ta boucle doit monter jusqu’à la troisième ligne.' : cible === 2 ? 'Monte jusqu’à la deuxième ligne.' : 'Ta lettre doit toucher la première petite ligne.';
     if (dh < -seuil) return cible >= 3 ? 'Pas plus haut que la troisième ligne.' : cible === 2 ? 'Arrête-toi à la deuxième ligne.' : 'Pas si haut : arrête-toi à la première petite ligne.';
@@ -553,6 +553,13 @@
       return { ok: false, raison: 'point' };
     }
     if (Lu < Math.max(10, 7 / G.k)) return { ok: false, raison: 'rien' };
+    if ((E.length - 1) * PAS * G.k < 34) {  // un tout petit trait à l'écran (barre du t, accent) : sa place et son sens suffisent
+      var cE = milieu(E), cU = milieu(U), sE = { x: E[E.length - 1].x - E[0].x, y: E[E.length - 1].y - E[0].y }, sU = { x: U[U.length - 1].x - U[0].x, y: U[U.length - 1].y - U[0].y };
+      if (dist(cE, cU) <= tl + Math.max(lim.x, lim.y) * 0.6 && Lu * G.k < 80) {
+        if (Math.hypot(sE.x, sE.y) > 30 && sE.x * sU.x + sE.y * sU.y < 0) return { ok: false, raison: 'sens' };
+        return { ok: true, complet: true, d: dist(cE, cU) * 0.5, t: { x: 0, y: 0 } };
+      }
+    }
     r = essai(U, E, lim);
     var corde = { x: E[r.j].x - E[0].x, y: E[r.j].y - E[0].y }, cu2 = { x: U[U.length - 1].x - U[0].x, y: U[U.length - 1].y - U[0].y };
     var envers = Math.hypot(corde.x, corde.y) > 30 && (corde.x * cu2.x + corde.y * cu2.y) < 0;
