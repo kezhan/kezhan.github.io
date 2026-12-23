@@ -31,6 +31,7 @@ let age = null, iMission = 0, iEtape = 0, mission = null, etape = null, ecran = 
 let bloque = false;            // une réponse vient d'être donnée : on attend la suite
 let libre = false;             // exploration sans mission, après la fin
 let erreurs = 0, aideMontree = false, tEtape = 0, tCondition = 0, paquetGagne = '';
+let jeton = 0;                 // change à chaque étape lancée ou abandonnée : une suite qui arrive trop tard se reconnaît et ne fait rien
 const etiquettes = [];
 const minuteries = [];
 const plusTard = (f, ms) => { const id = setTimeout(f, ms); minuteries.push(id); return id; };
@@ -90,12 +91,17 @@ function dire(texte, force) {
   if (garde.muet || !window.speechSynthesis || !texte) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(texte.replace(/[«»]/g, ''));
+    const u = new SpeechSynthesisUtterance(texte.replace(/[«»]/g, '').replace(/[\u00a0\u202f]/g, ' '));
     u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.95; u.pitch = 1.05;
     speechSynthesis.speak(u);
   } catch (e) { /* pas de voix : le texte reste écrit */ }
 }
 function taire() { if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+/* ---- la typographie française : jamais de retour à la ligne avant « ! ? : ; », ni au milieu d'un nombre ---- */
+const typo = t => String(t == null ? '' : t).replace(/ ([!?;])/g, '\u202f$1').replace(/ :/g, '\u00a0:').replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»')
+  .replace(/(\d) (\d{3})(?!\d)/g, '$1\u202f$2').replace(/(\d) (kilomètres|mètres|heures|tampons)/g, '$1\u00a0$2').replace(/ \/ /g, '\u00a0/\u00a0');
+const ecrire = (id, t) => { $(id).textContent = typo(t); };
 
 /* ---- les petits dessins des missions ---- */
 const P = (corps, fond = '#1c7fc0') => '<svg viewBox="0 0 48 48" aria-hidden="true" style="stroke:none"><rect width="48" height="48" fill="' + fond + '"/>' + corps + '</svg>';
@@ -129,9 +135,9 @@ function montrer(nom) {
   $('maison').hidden = !(nom === 'jeu' || nom === 'final');
   if (nom !== 'jeu') { $('quiz').hidden = true; $('tampon').hidden = true; $('passeport').hidden = true; }
   if (monde) monde.balade = nom !== 'jeu';
-  if (nom === 'accueil') for (const a of [4, 7]) $('ou' + a).textContent = faites(a) ? faites(a) + ' / ' + MISSIONS[a].length + ' tampons' : '';
+  if (nom === 'accueil') for (const a of [4, 7]) ecrire('ou' + a, faites(a) ? faites(a) + ' / ' + MISSIONS[a].length + ' tampons' : '');
 }
-function toutArreter() { minuteries.forEach(clearTimeout); minuteries.length = 0; taire(); bloque = false; if (monde) monde.lever(false); }
+function toutArreter() { jeton++; minuteries.forEach(clearTimeout); minuteries.length = 0; taire(); bloque = false; if (monde) monde.lever(false); }
 
 /* ---- ce qu'on a touché ---- */
 function dansAnneau(a, lat, lon) {
@@ -178,7 +184,8 @@ function estBon(c, h) {
   if (c.g === 'animal') return h.animal === c.id;
   if (h.dehors) return false;
   if (convient(c, h)) return true;
-  const tol = (age === 4 ? 3.2 : 1.1) / monde.vue.zoom;
+  // en degrés sur le globe, mais jamais moins que la largeur d'un bout de doigt à l'écran (sur un téléphone, le globe est petit)
+  const tol = Math.max((age === 4 ? 3.2 : 1.1) / monde.vue.zoom, (age === 4 ? 14 : 9) / monde.vue.rayonPx * 57.3);
   if (c.g === 'terre' || c.g === 'mer') return false;      // la différence entre les deux est justement ce qu'on apprend
   for (let k = 0; k < 8; k++) {
     const a = k * Math.PI / 4, lat = Math.max(-89.9, Math.min(89.9, h.lat + Math.sin(a) * tol)), lon = h.lon + Math.cos(a) * tol / Math.max(0.2, Math.cos(h.lat * Math.PI / 180));
@@ -212,7 +219,7 @@ function placerEtiquettes() {
 /* ---- la bulle du bas ---- */
 function bulle(texte, o = {}) {
   const b = $('bulle'); clearTimeout(bulle.id);
-  $('bTexte').textContent = texte; b.classList.toggle('doux', !!o.doux); b.classList.toggle('bravo', !!o.bravo);
+  ecrire('bTexte', texte); b.classList.toggle('doux', !!o.doux); b.classList.toggle('bravo', !!o.bravo);
   const s = $('bSuite'); s.hidden = !o.suite;
   b.hidden = false; b.classList.remove('arrive'); void b.offsetWidth; b.classList.add('arrive');
   aRedire = texte;
@@ -232,7 +239,7 @@ function lancerMission(i) {
   toutArreter();
   iMission = i; mission = MISSIONS[age][i]; iEtape = 0; libre = false;
   oterEtiquettes(); monde.oterEpingles(); monde.toutEteindre(); monde.anneau(null);
-  monde.poserAnimaux(age === 4 ? ANIMAUX : null, 0.2);
+  monde.poserAnimaux(age === 4 ? ANIMAUX : null, 0.25);
   const saisons = !!mission.saisons;
   $('saisons').hidden = !saisons; document.body.toggleAttribute('data-saisons', saisons);
   choisirSaison(saisons ? 'juin' : 'equinoxe');
@@ -241,13 +248,13 @@ function lancerMission(i) {
   lancerEtape();
 }
 function lancerEtape() {
-  etape = mission.etapes[iEtape];
+  etape = mission.etapes[iEtape]; jeton++;
   erreurs = 0; aideMontree = false; tEtape = 0; tCondition = 0; bloque = false;
   monde.anneau(null); cacherBulle(); $('bAide').classList.remove('appelle');
   monde.toutEteindre();
   allumer(etape.montre, age === 4);
-  $('mNum').textContent = 'Mission ' + (iMission + 1) + ' / ' + MISSIONS[age].length + (age === 7 ? ' · ' + mission.nom : '');
-  $('mTexte').textContent = etape.type === 'quiz' ? 'Une question !' : etape.texte;
+  ecrire('mNum', 'Mission ' + (iMission + 1) + ' / ' + MISSIONS[age].length + (age === 7 ? ' · ' + mission.nom : ''));
+  ecrire('mTexte', etape.type === 'quiz' ? 'Une question !' : etape.texte);
   poserPicto($('mPicto'), $('mPhoto'), mission.picto);
   const pas = $('mPas'); pas.textContent = '';
   if (mission.etapes.length > 1) mission.etapes.forEach((e, k) => { const s = document.createElement('i'); if (k < iEtape) s.className = 'fait'; else if (k === iEtape) s.className = 'ici'; pas.appendChild(s); });
@@ -256,11 +263,12 @@ function lancerEtape() {
   document.querySelectorAll('#saisons button').forEach(b => b.classList.toggle('appelle', etape.type === 'saison' && b.dataset.saison === etape.vers));
   if (etape.type === 'quiz') {
     bloque = true;
-    const ouvrir = () => plusTard(ouvrirQuiz, calme ? 100 : 700);
+    const j = jeton, ouvrir = () => plusTard(() => { if (j === jeton) ouvrirQuiz(); }, calme ? 100 : 700);
     if (etape.vue) monde.voir(etape.vue[0], etape.vue[1], 1.2, etape.vue[2] || 1).then(ouvrir); else ouvrir();
   } else {
     if (etape.type !== 'touche' && etape.vue) monde.voir(etape.vue[0], etape.vue[1], 1.2, etape.vue[2] || 1);
-    else if (etape.depart) monde.voir(etape.depart[0], etape.depart[1], 1.6, 1);      // on approche les petits du bon coin du globe
+    else if (etape.depart) monde.voir(etape.depart[0], etape.depart[1], 1.6, etape.depart[2] || 1);      // on approche les petits du bon coin du globe
+    else if (age === 4 && Math.abs(monde.vue.lat) > 30) monde.voir(12, monde.vue.lon, 1.2, 1);            // on repart d'un globe droit, sans montrer la réponse
     else if (monde.vue.zoom > 1.01) monde.voir(monde.vue.lat, monde.vue.lon, 0.8, 1);
     dire(etape.dit || etape.texte);
   }
@@ -277,14 +285,16 @@ function montrerCible() {
   const c = etape.cible;
   if (etape.type === 'tourne' || etape.type === 'saison') return;
   if (c.g === 'nuit') {
-    monde.voir(0, monde.vue.lon, 0.8, 1).then(() => { const p = monde.pointDuCote(true); monde.anneau(p.lat, p.lon, 0.16); });
+    const j = jeton;
+    monde.voir(0, monde.vue.lon, 0.8, 1).then(() => { if (j !== jeton || bloque) return; const p = monde.pointDuCote(true); monde.anneau(p.lat, p.lon, 0.16); });
     return;
   }
   const v = c.g === 'animal' ? (() => { const a = ANIMAUX.find(x => x.id === c.id); return [a.lat * 0.78, a.lon, 1, a.lat, a.lon]; })() : etape.vue;
   if (!v) return;
   const lat = v[3] != null ? v[3] : v[0], lon = v[4] != null ? v[4] : v[1];
   const t = c.g === 'pays' || c.g === 'fleuve' ? 0.11 : c.g === 'animal' ? 0.15 : c.g === 'zone' || c.g === 'equateur' ? 0.1 : 0.17;
-  monde.voir(v[0], v[1], 1.3, v[2] || 1).then(() => { if (etape && etape.cible === c && !bloque) monde.anneau(lat, lon, t / (v[2] || 1)); });
+  const j = jeton;
+  monde.voir(v[0], v[1], 1.3, v[2] || 1).then(() => { if (j === jeton && etape && etape.cible === c && !bloque) monde.anneau(lat, lon, t / (v[2] || 1)); });
 }
 function demanderAide() {
   if (libre || !etape) { bulle('Fais glisser le globe pour le faire tourner. Touche-le : je te dis où tu es !', {doux: true}); dire($('bTexte').textContent); return; }
@@ -329,11 +339,11 @@ function reussir(h) {
   allumer(etape.apres);
   if (c.g !== 'animal') monde.epingle(lat, lon);
   if (etape.etiquette) etiqueter(etape.etiquette, lat, lon);
-  const dernier = iEtape === mission.etapes.length - 1;
+  const dernier = iEtape === mission.etapes.length - 1, j = jeton;
   const arrive = Promise.race([Promise.all([monde.voler(lat, lon), etape.type === 'tourne' || c.g === 'nuit' || c.g === 'terre' || c.g === 'mer' ? null : monde.voir(lat, lon, 1.5, v && v[2] ? v[2] : 1)]), attendre(4500)]);
   sons.avion();
   arrive.then(() => attendre(dernier ? 500 : 150)).then(() => {
-    if (ecran !== 'jeu' || etape == null) return;
+    if (ecran !== 'jeu' || etape == null || j !== jeton) return;      // on est parti ailleurs pendant le vol de l'avion
     if (dernier) finMission(etape.bravo);
     else { bulle(etape.bravo, {bravo: true, suite: etapeSuivante}); dire(etape.bravo); }
   });
@@ -344,11 +354,11 @@ function ouvrirQuiz() {
   if (ecran !== 'jeu') return;
   bloque = true; monde.lever(true);
   $('qSur').textContent = mission.nom;
-  $('qQuestion').textContent = etape.texte;
+  ecrire('qQuestion', etape.texte);
   const boite = $('qChoix'); boite.textContent = '';
   $('qAide').hidden = true; $('qSuite').hidden = true;
   etape.choix.forEach(ch => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = ch.t;
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = typo(ch.t);
     b.onclick = () => {
       if (!$('qSuite').hidden) return;
       audio();
@@ -356,11 +366,11 @@ function ouvrirQuiz() {
       if (ch.ok) {
         b.classList.add('oui'); sons.bravo();
         [...boite.children].forEach(x => { if (x !== b) { x.disabled = true; x.hidden = true; } });
-        a.textContent = etape.bravo; a.classList.add('oui'); a.hidden = false; aRedire = etape.bravo; dire(etape.bravo);
+        a.textContent = typo(etape.bravo); a.classList.add('oui'); a.hidden = false; aRedire = etape.bravo; dire(etape.bravo);
         $('qSuite').hidden = false; $('qSuite').focus({preventScroll: true});
       } else {
         b.classList.add('non'); b.disabled = true; erreurs++; sons.oups();
-        a.textContent = ch.aide; a.classList.remove('oui'); a.hidden = false; aRedire = ch.aide; dire(ch.aide);
+        a.textContent = typo(ch.aide); a.classList.remove('oui'); a.hidden = false; aRedire = ch.aide; dire(ch.aide);
       }
     };
     boite.appendChild(b);
@@ -370,10 +380,10 @@ function ouvrirQuiz() {
   dire(aRedire);
   $('qSuite').onclick = () => {
     sons.clic(); $('quiz').hidden = true; taire(); monde.lever(false);
-    const v = etape.ville;
+    const v = etape.ville, j = jeton;
     if (!v) { etapeSuivante(); return; }
     monde.epingle(v[0], v[1], 0xe8463c); etiqueter(v[2], v[0], v[1]); sons.avion();
-    Promise.race([monde.voler(v[0], v[1]), attendre(4500)]).then(() => attendre(900)).then(() => { if (ecran === 'jeu') etapeSuivante(); });
+    Promise.race([monde.voler(v[0], v[1]), attendre(4500)]).then(() => attendre(900)).then(() => { if (ecran === 'jeu' && j === jeton) etapeSuivante(); });
   };
 }
 
@@ -401,7 +411,7 @@ function finMission(texte) {
   const tout = faites(age) >= MISSIONS[age].length;
   $('tTitre').textContent = mission.nom;
   const t = (texte || 'Un nouveau tampon pour ton passeport !') + (adresse ? ' Tu gagnes un paquet de cartes !' : '');
-  $('tTexte').textContent = t;
+  ecrire('tTexte', t);
   $('tSceau').innerHTML = PICTOS[mission.picto] || ''; if (portraits[mission.picto]) $('tSceau').innerHTML = '<img alt="" src="' + portraits[mission.picto] + '">';
   $('tPaquet').hidden = !adresse; if (adresse) $('tLien').href = adresse;
   $('tSuite').textContent = tout && !deja ? 'Terminer' : iMission + 1 < MISSIONS[age].length ? 'Mission suivante' : 'Voir mon passeport';
@@ -438,7 +448,7 @@ function ouvrirPasseport() {
     };
     li.appendChild(b); ul.appendChild(li);
   });
-  $('pCompte').textContent = faites(age) + ' / ' + MISSIONS[age].length;
+  ecrire('pCompte', faites(age) + ' / ' + MISSIONS[age].length);
   $('pLecture').textContent = 'Touche une mission pour la jouer ou la rejouer.';
   $('passeport').hidden = false; $('pFermer').focus({preventScroll: true});
 }
@@ -453,29 +463,34 @@ function demarrer(a) {
   lancerMission(i >= MISSIONS[age].length ? 0 : i);
 }
 function passerLibre() {
-  libre = true; etape = null; mission = null; bloque = false;
+  jeton++; libre = true; etape = null; mission = null; bloque = false;
   monde.anneau(null); monde.toutEteindre(); $('saisons').hidden = true; document.body.removeAttribute('data-saisons'); choisirSaison('equinoxe');
-  monde.poserAnimaux(age === 4 ? ANIMAUX : null, 0.2);
-  $('mNum').textContent = 'Exploration libre'; $('mTexte').textContent = 'Touche le globe : je te dis où tu es !'; $('mPas').textContent = '';
-  poserPicto($('mPicto'), $('mPhoto'), 'libre'); aRedire = $('mTexte').textContent;
+  monde.poserAnimaux(age === 4 ? ANIMAUX : null, 0.25);
+  const t = 'Touche le globe : je te dis où tu es !';
+  $('mNum').textContent = 'Exploration libre'; ecrire('mTexte', t); $('mPas').textContent = '';
+  poserPicto($('mPicto'), $('mPhoto'), 'libre'); aRedire = t;
 }
 function finir() {
   toutArreter(); etape = null;
-  $('fTexte').textContent = age === 4
+  ecrire('fTexte', age === 4
     ? 'Tu as trouvé la terre, la mer, le chaud, le froid, les animaux, la France et la nuit. Ton passeport est plein de tampons !'
-    : 'Tu connais maintenant les continents, les océans, l’équateur et les pôles, des pays et leurs capitales, et tu sais pourquoi il y a le jour, la nuit et les saisons.';
+    : 'Tu connais maintenant les continents, les océans, l’équateur et les pôles, des pays et leurs capitales, et tu sais pourquoi il y a le jour, la nuit et les saisons.');
   $('fPaquet').hidden = !paquetGagne; if (paquetGagne) $('fLien').href = paquetGagne;
   monde.voir(20, monde.vue.lon, 1, 1);
   montrer('final'); sons.fete(); dire($('fTexte').textContent, age === 4);
 }
 
 /* ---- à chaque image ---- */
-let dernier = 0, enMarche = false;
+let dernier = 0, enMarche = false, pair = false;
 function image(maintenant) {
   if (!enMarche) return;
   requestAnimationFrame(image);
+  // derrière l'accueil, la fin, le tampon ou le passeport, le globe n'est qu'un décor : une image sur deux suffit
+  const decor = ecran !== 'jeu' || !$('tampon').hidden || !$('passeport').hidden;
+  pair = !pair;
+  if (decor && pair) return;
   const reel = Math.max(0.001, (maintenant - dernier) / 1000), dt = Math.min(0.05, reel); dernier = maintenant;
-  monde.maj(dt); monde.rendre(); monde.mesure(Math.min(reel, 0.5));
+  monde.maj(dt); monde.rendre(); if (!decor) monde.mesure(Math.min(reel, 0.5));
   if (ecran !== 'jeu') return;
   placerEtiquettes();
   if (!etape || bloque || libre) return;
@@ -499,13 +514,14 @@ function onde(x, y) { const t = $('touche'); t.style.transform = 'translate(' + 
 /* ---- le doigt, la souris, le clavier ---- */
 function brancher() {
   const toile = $('toile'), doigts = new Map();
-  let bouge = 0, t0 = 0, pince = 0;
+  // glisse : le doigt a quitté son point de départ (un doigt d'enfant tremble : on lui laisse un peu de jeu)
+  let glisse = false, x0 = 0, y0 = 0, pince = 0;
   toile.addEventListener('pointerdown', e => {
     if (ecran !== 'jeu') return;
     audio();
     doigts.set(e.pointerId, {x: e.clientX, y: e.clientY});
-    if (doigts.size === 1) { bouge = 0; t0 = performance.now(); }
-    else if (doigts.size === 2) { const [a, b] = [...doigts.values()]; pince = Math.hypot(a.x - b.x, a.y - b.y); bouge = 99; }
+    if (doigts.size === 1) { glisse = false; x0 = e.clientX; y0 = e.clientY; }
+    else if (doigts.size === 2) { const [a, b] = [...doigts.values()]; pince = Math.hypot(a.x - b.x, a.y - b.y); glisse = true; }
     try { toile.setPointerCapture(e.pointerId); } catch (err) { /* vieux navigateur */ }
     e.preventDefault();
   });
@@ -513,8 +529,8 @@ function brancher() {
     const d = doigts.get(e.pointerId); if (!d) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (doigts.size === 1) {
-      bouge += Math.abs(dx) + Math.abs(dy);
-      if (bouge > 9) { monde.glisser(dx, dy); monde.anneau(null); toile.classList.add('tient'); }
+      if (!glisse && Math.hypot(e.clientX - x0, e.clientY - y0) > (e.pointerType === 'mouse' ? 6 : 14)) glisse = true;
+      if (glisse) { monde.glisser(dx, dy, e.timeStamp); monde.anneau(null); toile.classList.add('tient'); }
       else return;                                   // tant que le doigt n'a presque pas bougé, c'est peut-être un simple toucher
     }
     d.x = e.clientX; d.y = e.clientY;
@@ -524,7 +540,8 @@ function brancher() {
     if (!doigts.has(e.pointerId)) return;
     const seul = doigts.size === 1;
     doigts.delete(e.pointerId); toile.classList.remove('tient');
-    if (seul) { monde.lacher(); if (e.type === 'pointerup' && bouge <= 9 && performance.now() - t0 < 700) toucher(monde.viser(e.clientX, e.clientY), e.clientX, e.clientY); }
+    // un toucher, bref ou appuyé : on répond là où le doigt s'est posé
+    if (seul) { monde.lacher(e.timeStamp); if (e.type === 'pointerup' && !glisse) toucher(monde.viser(x0, y0), x0, y0); }
   };
   toile.addEventListener('pointerup', fin); toile.addEventListener('pointercancel', fin);
   toile.addEventListener('contextmenu', e => e.preventDefault());
@@ -552,8 +569,8 @@ function brancher() {
   document.querySelectorAll('#saisons button').forEach(b => b.addEventListener('click', () => {
     sons.clic(); choisirSaison(b.dataset.saison);
     if (etape && etape.type === 'saison' && !bloque && b.dataset.saison === etape.vers) {
-      bloque = true; b.classList.remove('appelle');
-      attendre(1900).then(() => { if (ecran === 'jeu' && etape && etape.type === 'saison') { sons.bravo(); bulle(etape.bravo, {bravo: true, suite: etapeSuivante}); } });
+      bloque = true; b.classList.remove('appelle'); const j = jeton;
+      attendre(1900).then(() => { if (ecran === 'jeu' && etape && etape.type === 'saison' && j === jeton) { sons.bravo(); bulle(etape.bravo, {bravo: true, suite: etapeSuivante}); } });
     }
   }));
   $('maison').onclick = () => { toutArreter(); etape = null; mission = null; monde.anneau(null); monde.toutEteindre(); oterEtiquettes(); monde.oterEpingles(); choisirSaison('equinoxe'); monde.voir(18, monde.vue.lon, 0.8, 1); montrer('accueil'); };
@@ -577,7 +594,9 @@ function sansGL() { montrer('sansgl'); }
 (function depart() {
   const forceSans = /[?&]sansgl\b/.test(location.search);
   if (forceSans || !webglPossible()) { sansGL(); return; }
-  try { monde = creerMonde($('toile'), {calme}); }
+  const param = n => { const m = new RegExp('[?&]' + n + '=(\\d+)').exec(location.search); return m ? +m[1] : null; };
+  // pour les essais : ?q=0 garde la plus belle image quoi qu'il arrive, ?q=2 la plus légère ; ?age=7&m=3 va droit à une mission
+  try { monde = creerMonde($('toile'), {calme, qualite: param('q')}); }
   catch (e) { sansGL(); return; }
   $('toile').addEventListener('webglcontextlost', e => { e.preventDefault(); marche(false); sansGL(); });
   monde.charger(p => { $('avance').style.width = Math.round(p * 100) + '%'; }).then(() => {
@@ -591,6 +610,8 @@ function sansGL() { montrer('sansgl'); }
     brancher();
     montrer('accueil');
     marche(!document.hidden);
+    const a = param('age'), m = param('m');
+    if (a === 4 || a === 7) { demarrer(a); if (m >= 1 && m <= MISSIONS[a].length) lancerMission(m - 1); }
     window.__globe = {monde, etape: () => etape && {type: etape.type, cible: etape.cible, vue: etape.vue, vers: etape.vers, lieu: etape.lieu, texte: etape.texte}, etat: () => ({age, iMission, iEtape, type: etape && etape.type, ecran, bloque, erreurs, aideMontree, libre, saison, fait: garde.fait, ips: monde.ips, ratio: monde.ratio})};
   }).catch(() => { sansGL(); });
 })();

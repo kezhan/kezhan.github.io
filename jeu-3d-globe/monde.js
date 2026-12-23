@@ -112,14 +112,43 @@ void main() {
 }`;
 
 /* ---------------------------------------------------------------- les petits modèles ---- */
-const BOULE = new T.SphereGeometry(0.5, 22, 16), TUBE = new T.CylinderGeometry(0.5, 0.5, 1, 14), CONE = new T.ConeGeometry(0.5, 1, 14);
+const BOULE = new T.SphereGeometry(0.5, 22, 16), PETITE_BOULE = new T.SphereGeometry(0.5, 12, 8), TUBE = new T.CylinderGeometry(0.5, 0.5, 1, 14), CONE = new T.ConeGeometry(0.5, 1, 14);
 const mat = (c, r = 0.72) => new T.MeshStandardMaterial({color: c, roughness: r, metalness: 0});
 function piece(g, geo, m, p, s, rot) {
+  if (geo === BOULE && Math.max(s[0], s[1], s[2]) <= 0.14) geo = PETITE_BOULE;       // un œil, une truffe : inutile d'y mettre 700 triangles
   const o = new T.Mesh(geo, m); o.position.set(p[0], p[1], p[2]); o.scale.set(s[0], s[1], s[2]);
   if (rot) o.rotation.set(rot[0], rot[1], rot[2]);
   g.add(o); return o;
 }
 function yeux(g, x, y, z, t = 0.05) { const noir = mat(0x10141c, 0.3); piece(g, BOULE, noir, [x, y, z], [t, t, t]); piece(g, BOULE, noir, [-x, y, z], [t, t, t]); }
+
+/** Fondre toutes les pièces d'un modèle en un seul maillage (la couleur passe dans les sommets) : la carte
+ *  graphique le dessine en une fois au lieu de vingt. sauf : un sous-groupe qui doit rester mobile (l'hélice). */
+function fondre(g, o = {}) {
+  g.updateMatrixWorld(true);
+  const pos = [], nor = [], col = [], idx = [], v = new T.Vector3(), mn = new T.Matrix3(), garder = [];
+  g.traverse(m => {
+    if (!m.isMesh) return;
+    for (let p = m; p && p !== g; p = p.parent) if (p === o.sauf) return;
+    const geo = m.geometry, P = geo.attributes.position, N = geo.attributes.normal, base = pos.length / 3, c = m.material.color;
+    mn.getNormalMatrix(m.matrixWorld);
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); pos.push(v.x, v.y, v.z);
+      v.fromBufferAttribute(N, i).applyMatrix3(mn).normalize(); nor.push(v.x, v.y, v.z);
+      col.push(c.r, c.g, c.b);
+    }
+    if (geo.index) for (let i = 0; i < geo.index.count; i++) idx.push(base + geo.index.getX(i)); else for (let i = 0; i < P.count; i++) idx.push(base + i);
+  });
+  if (o.sauf) garder.push(o.sauf);
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  geo.setIndex(idx); geo.computeBoundingSphere();
+  const r = new T.Group();
+  r.add(new T.Mesh(geo, new T.MeshStandardMaterial({vertexColors: true, roughness: o.rugueux || 0.66, metalness: 0, side: o.deuxFaces ? T.DoubleSide : T.FrontSide})));
+  garder.forEach(x => r.add(x));
+  r.userData = g.userData;
+  return r;
+}
 
 function faireAnimal(id) {
   const g = new T.Group(), corps = new T.Group(); g.add(corps);
@@ -178,7 +207,7 @@ function faireAnimal(id) {
     yeux(corps, 0.04, 0.52, 0.31, 0.025);
     corps.rotation.y = -1.0; corps.scale.setScalar(0.9);
   }
-  return g;
+  return fondre(g);
 }
 
 function faireAvion() {
@@ -195,7 +224,7 @@ function faireAvion() {
   const disque = new T.Mesh(new T.CircleGeometry(0.26, 24), new T.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false}));
   helice.add(disque);
   g.userData.helice = helice;
-  return g;
+  return fondre(g, {sauf: helice, rugueux: 0.5});
 }
 function faireBateau(couleur) {
   const g = new T.Group(), coque = mat(couleur, 0.5), bois = mat(0x8a5a2b), toile = new T.MeshStandardMaterial({color: 0xffffff, roughness: 0.8, side: T.DoubleSide});
@@ -205,7 +234,7 @@ function faireBateau(couleur) {
   const tri = (pts) => { const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); geo.computeVertexNormals(); const m = new T.Mesh(geo, toile); g.add(m); };
   tri([0.012, 0.2, 0.02, 0.012, 0.98, 0.05, 0.012, 0.2, -0.46]);
   tri([0.012, 0.22, 0.1, 0.012, 0.86, 0.06, 0.012, 0.2, 0.48]);
-  return g;
+  return fondre(g, {deuxFaces: true, rugueux: 0.6});
 }
 
 /* ---------------------------------------------------------------- le monde ---- */
@@ -215,6 +244,7 @@ export function creerMonde(toile, opt = {}) {
   rendu.outputColorSpace = T.SRGBColorSpace;
   rendu.setClearColor(0x040a1c, 1);
   let ratio = Math.min(window.devicePixelRatio || 1, 2);
+  if (opt.qualite === 2) ratio = 0.6;
   rendu.setPixelRatio(ratio);
 
   const scene = new T.Scene();
@@ -243,7 +273,7 @@ export function creerMonde(toile, opt = {}) {
 
   const soleilAxe = new T.Vector3(), soleilMonde = new T.Vector3(), soleilLocal = new T.Vector3(), oeilLocal = new T.Vector3();
   const uTerre = {tTerre: {value: null}, tRelief: {value: null}, tNuages: {value: null}, tLumieres: {value: null}, uHaut: {value: HAUT},
-                  uSoleil: {value: soleilLocal}, uOeil: {value: oeilLocal}, uDecal: {value: 0}, uSimple: {value: 0}};
+                  uSoleil: {value: soleilLocal}, uOeil: {value: oeilLocal}, uDecal: {value: 0}, uSimple: {value: opt.qualite === 2 ? 1 : 0}};
   const uNuages = {tNuages: {value: null}, uSoleil: {value: new T.Vector3()}, uOpacite: {value: 0.8}};
   const uAir = {uSoleilMonde: {value: soleilMonde}};
   let globe = null, nuages = null, air = null;
@@ -300,14 +330,19 @@ export function creerMonde(toile, opt = {}) {
       vue.vLat = vue.vLon = 0;
     });
   }
-  function glisser(dx, dy) {
+  function glisser(dx, dy, quand) {
     if (vue.anim) { vue.anim.fini(); vue.anim = null; }
     const k = 1 / vue.rayonPx / RAD;
     const dLon = -dx * k / Math.max(0.45, Math.cos(vue.lat * RAD)), dLat = dy * k;
-    vue.lon += dLon; vue.lat += dLat; vue.vLon = dLon * 60; vue.vLat = dLat * 60; vue.tenu = true;
+    vue.lon += dLon; vue.lat += dLat; vue.tenu = true;
+    // l'élan : la vraie vitesse du doigt (en degrés par seconde), lissée sur les derniers mouvements
+    const t = quand || performance.now(), ecoule = Math.max(4, Math.min(100, t - tGlisse)) / 1000; tGlisse = t;    // l'heure du doigt, pas celle de l'image
+    vue.vLon += (Math.max(-400, Math.min(400, dLon / ecoule)) - vue.vLon) * 0.5; vue.vLat += (Math.max(-400, Math.min(400, dLat / ecoule)) - vue.vLat) * 0.5;
     poserVue();
   }
-  function lacher() { vue.tenu = false; if (calme) vue.vLat = vue.vLon = 0; }
+  let tGlisse = 0;
+  /** Le doigt se lève. S'il s'était arrêté avant, le globe reste où il est ; sinon il continue un peu sur sa lancée. */
+  function lacher(quand) { vue.tenu = false; if (calme || (quand || performance.now()) - tGlisse > 90) vue.vLat = vue.vLon = 0; }
   function zoomer(f) { vue.zoom = Math.max(1, Math.min(2.3, vue.zoom * f)); cadrer(); poserVue(); }
 
   /* -- où tombe le doigt -- */
@@ -391,10 +426,10 @@ export function creerMonde(toile, opt = {}) {
   function eteindre(nom) {
     const b = brillants[nom]; if (!b) return;
     b.objets.forEach(o => { terre.remove(o); o.geometry.dispose(); o.material.dispose(); });
-    delete brillants[nom];
+    delete brillants[nom]; version++;
   }
   function toutEteindre() { Object.keys(brillants).forEach(eteindre); }
-  function allumer(nom, objets, bat) { eteindre(nom); objets.forEach(o => terre.add(o)); brillants[nom] = {objets, bat: !!bat, op: objets.map(o => o.material.opacity)}; }
+  function allumer(nom, objets, bat) { version++; eteindre(nom); objets.forEach(o => terre.add(o)); brillants[nom] = {objets, bat: !!bat, op: objets.map(o => o.material.opacity)}; }
   function contour(id, o = {}) {
     const anneaux = PAYS[id]; if (!anneaux) return;
     const objs = anneaux.map(a => { const pts = []; for (let i = 0; i < a.length - 2; i += 2) pts.push([a[i + 1], a[i]]); return ruban(pts, o.large || 0.012, o.couleur || 0xffe14d, {ferme: true}); });
@@ -517,7 +552,7 @@ export function creerMonde(toile, opt = {}) {
   /* -- les animaux : des figurines qui regardent toujours l'enfant -- */
   const animaux = [];
   function poserAnimaux(liste, grandeur = 0.2) {
-    animaux.forEach(a => scene.remove(a.objet)); animaux.length = 0;
+    animaux.forEach(a => { scene.remove(a.objet); a.objet.children[0].geometry.dispose(); a.objet.children[0].material.dispose(); }); animaux.length = 0; version++;
     (liste || []).forEach((d, i) => {
       const objet = faireAnimal(d.id); objet.scale.setScalar(grandeur); scene.add(objet);
       animaux.push({id: d.id, lat: d.lat, lon: d.lon, objet, ancre: vers(d.lat, d.lon, 1 + altitude(d.lat, d.lon) * HAUT + 0.004), ex: 0, ey: 0, devant: false, taillePx: 80, saut: 0, phase: i * 1.3, grandeur});
@@ -545,26 +580,22 @@ export function creerMonde(toile, opt = {}) {
   }
   /** Un portrait de figurine, pour la carte de mission. */
   function portrait(id) {
-    const L = 256, H2 = 192, cible = new T.WebGLRenderTarget(L, H2, {samples: 4}), sc = new T.Scene(), cam = new T.PerspectiveCamera(30, L / H2, 0.1, 20);
+    const L = 256, H2 = 192, sc = new T.Scene(), cam = new T.PerspectiveCamera(30, L / H2, 0.1, 20);
     const o = faireAnimal(id); sc.add(o, new T.HemisphereLight(0xffffff, 0x8aa0c8, 1.7));
     const l = new T.DirectionalLight(0xfff2dc, 2.4); l.position.set(3, 4, 5); sc.add(l);
     cam.position.set(0, 0.62, 2.5); cam.lookAt(0, 0.56, 0);
-    rendu.setRenderTarget(cible); rendu.setClearColor(0x9fd8ff, 1); rendu.render(sc, cam);
-    const px = new Uint8Array(L * H2 * 4); rendu.readRenderTargetPixels(cible, 0, 0, L, H2, px);
-    rendu.setRenderTarget(null); rendu.setClearColor(0x040a1c, 1); cible.dispose();
+    // on dessine sur la toile elle-même, réduite un instant, puis on la recopie : pas de relecture lente de la carte graphique
+    rendu.setPixelRatio(1); rendu.setSize(L, H2, false); rendu.setClearColor(0x9fd8ff, 1); rendu.render(sc, cam);
     const c = document.createElement('canvas'); c.width = L; c.height = H2;
-    const x = c.getContext('2d'), im = x.createImageData(L, H2);
-    for (let j = 0; j < H2; j++) for (let i = 0; i < L; i++) {
-      const s = ((H2 - 1 - j) * L + i) * 4, d = (j * L + i) * 4;
-      for (let k = 0; k < 3; k++) im.data[d + k] = Math.pow(px[s + k] / 255, 1 / 2.2) * 255;
-      im.data[d + 3] = 255;
-    }
-    x.putImageData(im, 0, 0);
-    return c.toDataURL('image/jpeg', 0.85);
+    let img = '';
+    try { c.getContext('2d').drawImage(toile, 0, 0, L, H2, 0, 0, L, H2); img = c.toDataURL('image/jpeg', 0.85); } catch (err) { img = ''; }
+    rendu.setClearColor(0x040a1c, 1); taille();
+    o.children[0].geometry.dispose(); o.children[0].material.dispose();
+    return img;
   }
   /** Une photo du globe tel qu'on le voit (pour les cartes de l'accueil). */
   function photo(l = 320, h = 240) {
-    rendre();
+    rendre(true);
     const c = document.createElement('canvas'); c.width = l; c.height = h;
     const k = rendu.getPixelRatio(), cote = vue.rayonPx * 2.5 * k, e = cote * h / l;
     try { c.getContext('2d').drawImage(toile, vue.cx * k - cote / 2, vue.cy * k - e / 2, cote, e, 0, 0, l, h); return c.toDataURL('image/jpeg', 0.85); } catch (err) { return ''; }
@@ -619,7 +650,18 @@ export function creerMonde(toile, opt = {}) {
     if (anneauAide.visible) { const s = anneauT * (calme ? 1 : 1 + 0.14 * Math.sin(temps * 5)); anneauAide.scale.setScalar(s); anneauAide.children[1].rotation.z = temps; }
     for (const g of epingles) { if (g.userData.t < 1) { g.userData.t = Math.min(1, g.userData.t + dt * 3); const e = g.userData.t; g.scale.setScalar(calme ? 1 : e * (1 + 0.6 * Math.sin(e * Math.PI))); } }
   }
-  function rendre() { rendu.render(scene, camera); }
+  /* En mouvement réduit, rien ne bouge tout seul : on ne redessine que si quelque chose a changé. */
+  let version = 0, derniereImage = '', rendues = 0;
+  function rendre(force) {
+    if (calme && !force) {
+      let anim = 0; for (const g of epingles) anim += g.userData.t; for (const a of animaux) anim += a.saut;
+      const sig = [vue.lat, vue.lon, vue.zoom, vue.leve, declinaison, vol.t, terre.children.length, scene.children.length, anneauAide.visible, anneauAide.position.x, anneauAide.position.y, anim, largeur, hauteur, ratio, uTerre.uSimple.value, version].join();
+      if (sig === derniereImage) return;
+      derniereImage = sig;
+    }
+    rendues++;
+    rendu.render(scene, camera);
+  }
 
   /* -- si l'appareil peine, on allège : moins de points à l'écran, puis un éclairage plus simple -- */
   let ips = 60, cumul = 0, images = 0, lent = 0;
@@ -627,12 +669,12 @@ export function creerMonde(toile, opt = {}) {
     cumul += dtReel; images++;
     if (cumul < 1.5) return;
     ips = images / cumul; cumul = 0; images = 0;
-    if (opt.adapte === false) return;
-    if (ips < 33) {
-      lent++;
-      if (ratio > 0.62) { ratio = Math.max(0.6, ratio * 0.8); taille(); }
-      else if (lent > 2 && uTerre.uSimple.value === 0) uTerre.uSimple.value = 1;
-    }
+    if (opt.qualite != null) return;
+    if (ips >= 33) { lent = 0; return; }
+    if (++lent < 2) return;                    // un seul passage lent (une voix qui démarre, un autre onglet) ne compte pas
+    lent = 0;
+    if (ratio > 0.62) { ratio = Math.max(0.6, ratio * (ips < 20 ? 0.62 : 0.8)); taille(); }
+    else if (uTerre.uSimple.value === 0) uTerre.uSimple.value = 1;
   }
 
   return {charger, maj, rendre, taille, mesure, voir, glisser, lacher, zoomer, viser, lieu, ecran, ensoleille, pointDuCote, altitude,
@@ -641,6 +683,6 @@ export function creerMonde(toile, opt = {}) {
           nuages(op) { uNuages.uOpacite.value = op; },
           lever(oui) { vue.leveCible = oui ? 1 : 0; },
           get vue() { return vue; }, get ips() { return ips; }, get ratio() { return ratio; }, get simple() { return uTerre.uSimple.value; },
-          get declinaison() { return declinaison; }, get enVol() { return vol.t < 1; }, get enMouvement() { return !!vue.anim; },
+          get declinaison() { return declinaison; }, get rendues() { return rendues; }, get enVol() { return vol.t < 1; }, get enMouvement() { return !!vue.anim; },
           set balade(v) { vue.balade = v; }, animaux, camera, rendu};
 }
