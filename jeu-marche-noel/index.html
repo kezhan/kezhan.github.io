@@ -453,6 +453,7 @@ function taille() {
   if (calme) neige(0);
   if (etat) tenir();
   majDoigt();
+  if (arretFeu) { arretFeu(); arretFeu = feu($('#feu')); }   // écran tourné pendant la fête : le feu d'artifice reprend à la nouvelle taille
 }
 function neige(t) {
   cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = '#fff';
