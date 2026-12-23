@@ -131,7 +131,7 @@ function composerEcart(diff, n, px) {
 
 /* ---------- Vues et dépliage ---------- */
 function ajuster(cv) {
-  const r = cv.getBoundingClientRect(), w = Math.max(1, Math.round(r.width * DPR)), h = Math.max(1, Math.round(r.height * DPR));
+  const r = { width: cv.clientWidth, height: cv.clientHeight }, w = Math.max(1, Math.round(r.width * DPR)), h = Math.max(1, Math.round(r.height * DPR));   // la taille de mise en page, pas celle d'une animation CSS en cours
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
   return [c, r.width, r.height];
