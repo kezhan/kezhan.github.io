@@ -61,6 +61,8 @@ window.ILE_DES_JEUX = {
      texte: "Faire la pluie et le beau temps, puis lire thermomètre et girouette, faire tourner le cycle de l'eau et présenter le bulletin."},
     {dossier: 'jeu-3d-volcan', titre: "Le volcan et le cœur de la Terre", quartier: 'sciences', lieu: 'volcan',
      texte: "Une île volcanique en 3D à couper en deux, faire entrer en éruption, puis descendre jusqu'au noyau de la Terre."},
+    {dossier: 'jeu-histoire', titre: "La machine à remonter le temps", quartier: 'monde', lieu: 'histoire',
+     texte: "Voyager dans six époques, de la Préhistoire aux premiers trains : objets cachés, intrus, frise et inventions."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
