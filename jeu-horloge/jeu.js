@@ -301,6 +301,7 @@ function peindre(t, pTraineau) {
   el.c1.setAttribute('stop-color', mel(A[1], B[1], k)); el.c2.setAttribute('stop-color', mel(A[2], B[2], k));
   var d = 1 - doux(6.3, 8.4, h) + doux(16.4, 18.6, h);
   el.etoiles.setAttribute('opacity', doux(.45, .95, d).toFixed(2));
+  el.etoiles.classList.toggle('jour', d <= .45);   // en plein jour, les 90 étoiles invisibles ne scintillent plus pour rien
   var p = (h - 7.3) / 10.4;
   el.soleil.setAttribute('transform', 'translate(' + (500 - 600 * Math.cos(Math.PI * p)).toFixed(1) + ' ' + (640 - 340 * Math.sin(Math.PI * borne(p, -.2, 1.2))).toFixed(1) + ')');
   montre(el.soleil, p > -.15 && p < 1.15);

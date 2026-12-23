@@ -30,6 +30,7 @@ body:not([data-ecran="jeu"]) #boutons, body[data-type="ordre"] #boutons { opacit
 /* ce qui vit dans le village */
 .etoile { animation: scint 3.2s ease-in-out infinite; }
 @keyframes scint { 50% { opacity: .25; } }
+#etoiles.jour { display: none; } .jour .etoile { animation: none; }
 .zzz text { animation: zzz 3s ease-in-out infinite; opacity: 0; }
 .zzz text:nth-child(2) { animation-delay: 1s; } .zzz text:nth-child(3) { animation-delay: 2s; }
 @keyframes zzz { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -14px); } }
