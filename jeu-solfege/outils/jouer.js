@@ -107,7 +107,7 @@ async function partie(navigateur, L, H, age) {
     const b = await boite('#tambour'), t0 = Date.now(); let t = 0;
     for (let i = 0; i <= ecarts.length; i++) {
       if (i) { t += ecarts[i - 1]; await pause(Math.max(0, t0 + t - Date.now())); }
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x, y: b.y }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', timestamp: (t0 + t) / 1000, touchPoints: [{ x: b.x, y: b.y }] });   // l'instant voulu, même si la machine d'essai traîne
       cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     }
   }

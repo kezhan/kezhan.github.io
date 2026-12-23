@@ -520,7 +520,8 @@ creer.echo = function (p) {
         if (e.type === 'click' && e.detail) return;
         e.preventDefault();
         if (!st.aToi || etat.aide || performance.now() < etat.calme) return;
-        var t = performance.now(), b = $('#tambour');
+        // l'instant où le doigt a touché (et non celui où la page s'en occupe) : une tablette qui rame ne fausse pas le rythme de l'enfant
+        var t = performance.now(), b = $('#tambour'); if (e.timeStamp > 0 && e.timeStamp <= t && t - e.timeStamp < 1500) t = e.timeStamp;
         toc(0); b.classList.remove('frappe'); void b.offsetWidth; b.classList.add('frappe');
         st.coups.push(t); point(1, st.coups.length - 1, (t - st.coups[0]) / 1000 / VIT / battue, false);
         annoncer('');
@@ -834,7 +835,7 @@ creer.clavier = function () {
   var q = { cle: m.titre, sol: { touches: notes.map(function (x) { return x.n; }) },
     consigne: 'Lis et joue <b>« ' + m.titre + ' »</b> : une touche pour chaque oiseau, dans l’ordre.',
     monter: function () {
-      var G = geo({ g: 30, gp: 25, H: 340, Wp: 620, Hp: 520, yb: 240, ybp: 190, fixe: true }), s = '', k = 0, sys = G.p ? [m.mesures.slice(0, 2), m.mesures.slice(2)] : [m.mesures];
+      var G = geo({ g: 30, gp: 25, H: 300, Wp: 620, Hp: 520, yb: 204, ybp: 190, fixe: true }), s = '', k = 0, sys = G.p ? [m.mesures.slice(0, 2), m.mesures.slice(2)] : [m.mesures];
       lieux = [];
       sys.forEach(function (mes, j) {
         var g2 = { W: G.W, H: G.H, g: G.g, x0: G.x0, x1: G.x1, yb: G.yb + j * 250 };
@@ -923,7 +924,7 @@ function nouvelle(avecLecon) {
   do { q = creer[e.type](e.p || {}); } while (q.cle === etat.dernier && ++n < 12);
   etat.dernier = q.cle; etat.q = q; etat.premier = true; etat.verrou = true; etat.fini = false;
   $('#ruban').hidden = true; annoncer('');
-  $('#consigne').innerHTML = typo(q.consigne);
+  $('#consigne').innerHTML = typo(q.consigne); voirSoleil();
   $('#jeu').dataset.type = e.type;
   q.monter(); brancherEcouter();
   if (avecLecon) {
@@ -965,14 +966,14 @@ function ouvrirAide(a) {
   $('#aideTexte').innerHTML = typo(a.texte);
   $('#aideOk').lastElementChild.textContent = a.lecon ? 'C’est parti !' : 'J’ai compris';
   $('#aideEcouter').hidden = !a.demo;
-  $('#aide').hidden = false;
+  $('#aide').hidden = false; voirSoleil();
   if (a.montrer) a.montrer();
   var demo = function () { if (a.demo) apres(T(a.lecon ? 500 : 900), function () { if (etat.aide === a) a.demo(); }); };
   if (etat.age === 4) dire(a.texte, demo); else demo();
 }
 function fermerAide(sansSuite) {
   var a = etat.aide;
-  $('#aide').hidden = true; $('#jeu').classList.remove('en-aide', 'en-lecon');
+  $('#aide').hidden = true; $('#jeu').classList.remove('en-aide', 'en-lecon'); voirSoleil();
   if (!a) return;
   etat.aide = null; etat.verrou = false; taire(); chut(); $('#ruban').hidden = true; annoncer('');
   if (sansSuite) return;
@@ -1009,7 +1010,7 @@ function reussir() {
 /* ───────────── les écrans ───────────── */
 function montrer(ecran) {
   etat.gen++; taire(); chut(); fermerAide(true);
-  etat.ecran = ecran; document.body.dataset.ecran = ecran;
+  etat.ecran = ecran; document.body.dataset.ecran = ecran; voirSoleil();
   ['accueil', 'carte', 'jeu'].forEach(function (e) { $('#' + e).hidden = e !== ecran; });
   $('#bravo').hidden = true;
   $('#maison').hidden = ecran === 'accueil';
@@ -1033,10 +1034,14 @@ function heros() {
 }
 // le chemin : les cartes des étapes remplissent l'écran (colonnes et hauteur selon la place), sans jamais devenir minuscules
 function taillerChemin() {
-  var L = $('#etapes'), n = etapes().length, w = L.clientWidth, hh = L.clientHeight - 34, bas = window.innerHeight <= 520;
-  var cols = w >= 980 ? 5 : w >= 620 ? 4 : w >= 440 ? 3 : 2, rangs = Math.ceil(n / cols), ecart = borne(w * 0.016, 10, 18);
+  var L = $('#etapes'), n = etapes().length, w = L.clientWidth, hh = L.clientHeight - 42, bas = window.innerHeight <= 520;
+  // écran bas (téléphone couché) : tout tient en deux rangs, sans défiler ; tablette debout : trois colonnes qui remplissent la hauteur
+  var cols = bas ? Math.ceil(n / 2) : w >= 980 ? 5 : w >= 620 ? (hh > w * 1.1 ? 3 : 4) : w >= 440 ? 3 : 2, ecart = bas ? 8 : borne(w * 0.016, 10, 18), mini = bas ? 96 : 128, rangs;
+  while (cols < 5 && w / (cols + 1) >= 108 && Math.ceil(n / cols) * (mini + ecart) - ecart > hh) cols++;      // plutôt une colonne de plus qu'un chemin qui défile
+  rangs = Math.ceil(n / cols);
+  L.classList.toggle('serre', w / cols < 135);
   L.style.setProperty('--cols', cols); L.style.setProperty('--ecart', ecart.toFixed(0) + 'px');
-  L.style.setProperty('--haut', Math.round(borne((hh - (rangs - 1) * ecart) / rangs, bas ? 104 : 128, 250)) + 'px');
+  L.style.setProperty('--haut', Math.round(borne((hh - (rangs - 1) * ecart) / rangs, mini, 290)) + 'px');
 }
 function carte() {
   montrer('carte');
@@ -1078,7 +1083,22 @@ $('#son').addEventListener('click', function () {
 if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
 // Quand le cadre change de forme (écran tourné, fenêtre redimensionnée, panneau d'aide qui s'ouvre ou se ferme), la scène est
 // redessinée à la bonne taille : elle remplit toujours la place qu'elle a.
+// Le soleil du décor s'efface quand un texte passerait devant lui (consigne longue, titre, aide) : jamais l'un sur l'autre.
+function soleil() {
+  var s = $('.soleil'); if (!s) return;
+  var r = s.getBoundingClientRect(), pris = false;
+  [].forEach.call(document.querySelectorAll('#consigne, #aide, #annonce, #carteTitre, #etapes, .titre .sur, h1, .histoire, .ages, #heros .hb, #ruban'), function (e) {
+    if (pris || e.hidden || !e.offsetParent && getComputedStyle(e).position !== 'fixed') return;
+    var b = e.getBoundingClientRect(); if (!b.width || !b.height) return;
+    if (e.id === 'etapes') b = { left: b.left, right: b.right, top: b.top, bottom: Math.min(b.bottom, b.top + e.scrollHeight) };
+    pris = b.left < r.right + 6 && b.right > r.left - 6 && b.top < r.bottom + 6 && b.bottom > r.top - 6;
+  });
+  s.classList.toggle('efface', pris);
+}
+var mSoleil = 0;
+function voirSoleil() { clearTimeout(mSoleil); mSoleil = setTimeout(soleil, 60); }
 function ajuster() {
+  voirSoleil();
   if (etat.ecran === 'accueil') heros();
   else if (etat.ecran === 'carte') taillerChemin();
   else if (etat.ecran === 'jeu' && etat.q) { var f = gabarit(etat.formeO); if (f.W + '/' + f.H + '/' + Math.round(f.px * 8) !== etat.forme) remonter(); }

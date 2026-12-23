@@ -16,7 +16,8 @@ svg text { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; text
 /* le matin : ciel, soleil, nuages, collines */
 #decor { position: fixed; inset: 0; overflow: hidden; pointer-events: none; background: linear-gradient(#aedcf4, #d8eef0 52%, #fdf0d0 80%); }
 #decor svg { position: absolute; }
-.soleil { position: absolute; right: 5vw; top: 68px; width: clamp(70px, 11vw, 140px); aspect-ratio: 1; }
+.soleil { position: absolute; right: 2.5vw; top: 60px; width: clamp(56px, 8.5vw, 112px); aspect-ratio: 1; transition: opacity .3s; }
+.soleil.efface { opacity: 0; }
 .soleil svg { inset: 0; width: 100%; height: 100%; }
 .rayons { animation: tourne 40s linear infinite; }      /* le dessin entier tourne : aucune peinture, seulement une rotation */
 .nuage { width: clamp(110px, 17vw, 220px); opacity: .7; animation: derive 70s linear infinite alternate; }
@@ -155,8 +156,9 @@ h1 span { color: #d4483c; display: inline-block; }
   display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); grid-auto-rows: var(--haut, 150px); gap: var(--ecart, 12px); align-content: start; }
 .etape { position: relative; width: 100%; height: 100%; border: 3px solid var(--encre); border-radius: 24px; background: var(--creme); box-shadow: 0 6px 0 var(--encre);
   padding: 8px 8px 10px; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 2px; touch-action: manipulation; }
+#etapes.serre .etape span { font-size: 13px; }
 .etape:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--encre); }
-.etape > svg { width: 100%; height: 100%; max-height: 130px; min-height: 0; overflow: visible; padding: 6px 30px 0; }
+.etape > svg { width: 100%; height: 100%; max-height: max(130px, calc(var(--haut, 150px) * .6)); min-height: 0; overflow: visible; padding: 6px min(30px, 12%) 0; }
 .etape b { position: absolute; left: 10px; top: 8px; width: 32px; height: 32px; border-radius: 50%; background: var(--encre); color: var(--creme); display: grid; place-items: center; font: 800 18px/1 "Baloo 2", sans-serif; }
 .etape span { font: 800 clamp(14px, .7vw + 1.3vmin, 21px)/1.12 "Baloo 2", sans-serif; text-align: center; text-wrap: balance; }
 .etape.fermee { background: #efe8d8; box-shadow: 0 6px 0 rgba(43, 33, 64, .35); border-color: rgba(43, 33, 64, .45); color: rgba(43, 33, 64, .6); cursor: default; }
@@ -241,7 +243,7 @@ h1 span { color: #d4483c; display: inline-block; }
   animation: monte .35s cubic-bezier(.3, 1.4, .5, 1); }
 @keyframes monte { from { transform: translateY(40px); opacity: 0; } }
 #prof { width: clamp(54px, 4vw + 4vmin, 92px); } #prof svg { display: block; width: 100%; overflow: visible; }
-#aideTexte { font: 500 clamp(16px, 1vw + 1.5vmin, 25px)/1.3 "Baloo 2", sans-serif; }
+#aideTexte { font: 500 clamp(16px, 1.1vw + 1.75vmin, 27px)/1.3 "Baloo 2", sans-serif; }
 #aideTexte b { font-weight: 800; color: #c23b30; }
 #aide .boutons { grid-column: 1 / -1; display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
 #aide button, .choix > * { height: clamp(52px, 6.8vmin, 62px); border: 3px solid var(--encre); border-radius: 999px; background: #c9ecff; box-shadow: 0 4px 0 var(--encre); padding: 0 22px; display: inline-flex; align-items: center; gap: 8px;
@@ -251,7 +253,9 @@ h1 span { color: #d4483c; display: inline-block; }
 /* au clavier, l'aide montre la touche à jouer : le clavier reste là et le panneau se pose en haut */
 #jeu.clavier-visible #reponses { display: flex; }
 #jeu.clavier-visible #annonce { visibility: hidden; }   /* le panneau d'aide dit déjà la même chose, en mieux */
-#jeu.clavier-visible #aide { position: absolute; left: 0; right: 0; margin: 0 auto; top: 54px; }
+/* au clavier, l'aide prend la place de la consigne : la portée, la note expliquée et la touche allumée restent toutes visibles */
+#jeu.clavier-visible #consigne { display: none; }
+#jeu.clavier-visible #aide { order: -1; margin: 0; max-height: none; }
 #redire.sans-voix { display: none; }
 
 /* étape réussie */
@@ -291,7 +295,7 @@ h1 span { color: #d4483c; display: inline-block; }
   #tambour { width: 150px; }
   #jeu[data-type="clavier"] { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto auto; }
   #jeu[data-type="clavier"] #cadre { grid-row: 2; } #jeu[data-type="clavier"] #outils { grid-column: 1; grid-row: 3; display: none; } #jeu[data-type="clavier"] #reponses { grid-column: 1; grid-row: 4; }
-  #clavier { height: 84px; }
+  #clavier { height: 66px; } .touche { padding-bottom: 5px; }
   #ruban { top: 2px; left: 2px; width: min(210px, 36%); height: 62px; padding: 16px 8px 5px; border-width: 2px; border-radius: 14px; } #ruban i { font-size: 11px; top: 0; left: 10px; }
   #accueil { flex-direction: row; } #heros { max-height: none; height: 100%; flex: 1 1 50%; min-width: 0; } .titre { flex: 1 1 50%; min-width: 0; }
   h1 { font-size: 34px; } .age b { font-size: 40px; } .histoire { display: none; } .age { width: clamp(120px, 20vw, 190px); }
@@ -300,10 +304,13 @@ h1 span { color: #d4483c; display: inline-block; }
   #aideTexte { font-size: 15px; line-height: 1.25; } #aide button { height: 44px; padding: 0 14px; font-size: 15px; } #prof { display: none; } #aide .boutons { gap: 8px; }
   #jeu[data-type="clavier"] #aide { grid-column: 1; grid-row: 3 / 5; align-self: end; width: min(100%, 760px); grid-template-columns: 1fr auto; } #jeu[data-type="clavier"] #aide .boutons { grid-column: auto; }
   /* au clavier, la touche allumée et la portée restent visibles : l'aide se couche en bandeau sur la consigne */
-  #jeu.clavier-visible #aide { position: absolute; grid-column: 1 / -1; grid-row: 1 / -1; align-self: start; left: 0; right: 0; margin: 0 auto; top: 50px; width: min(100% - 16px, 780px); grid-template-columns: 1fr auto; }
+  #jeu.clavier-visible #aide { grid-column: 1 / -1; grid-row: 1; align-self: start; margin: 0; padding: 5px 12px; width: min(100%, 800px); grid-template-columns: 1fr auto; } #jeu.clavier-visible #aideTexte { font-size: 14px; line-height: 1.2; }
   .carton { width: min(100%, 660px); padding: 6px 16px 12px; border-radius: 24px; } #bravoChoeur svg { width: 230px; } .carton h2 { font-size: 24px; margin: 0 0 2px; } #bravoTexte { font-size: 15px; } .choix { margin-top: 8px; gap: 8px; } .choix > * { height: 46px; }
-  .etape > svg { padding: 2px 30px 0; } .etape { padding: 5px 6px 7px; border-radius: 18px; }
+  .etape > svg { padding: 2px 6px 0; } .etape { padding: 5px 4px 6px; border-radius: 16px; } .etape span { font-size: 13px; line-height: 1.08; } .etape b { width: 24px; height: 24px; font-size: 14px; left: 6px; top: 5px; } .etoile, .etoile svg { width: 24px; height: 24px; } .etoile { right: 4px; top: 4px; }
 }
+/* écran large : à l'accueil le soleil se range au-dessus du fil, à gauche du poteau, sans le toucher */
+@media (min-aspect-ratio: 1/1) and (min-height: 521px) { body[data-ecran="accueil"] .soleil { right: 15vw; top: 52px; width: clamp(56px, 7.5vw, 96px); } }
+@media (max-height: 520px) { .soleil { top: 52px; right: 10px; width: 46px; } }
 @media (max-width: 480px) {
   #retour { padding: 0 11px; font-size: 15px; }
   #barre { gap: 5px; }
