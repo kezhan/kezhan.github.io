@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le jardin des énigmes</title>
+<meta name="description" content="Des casse-tête de logique pour les 4 et 7 ans dans le jardin de Lili la coccinelle : grilles à compléter, tableaux à double entrée, labyrinthes à clés, enquêtes « qui habite où », suites et balances.">
+<meta name="theme-color" content="#9fdcf0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<div id="decor" aria-hidden="true"></div>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir au plan du jardin" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 14h4v4H4zM10 14h4v4h-4zM16 14h4v4h-4z"/></svg>
+  </button>
+  <p id="nomNiv" hidden><b id="numNiv"></b><span id="titreNiv"></span></p>
+  <ol id="manches" aria-label="Manches réussies" hidden></ol>
+  <button type="button" id="redire" aria-label="Écouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z" fill="none"/><path d="M8.5 10.500h.01M12 10.500h.01M15.500 10.500h.01" fill="none" stroke-width="2.6"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil" class="panneau">
+    <p class="ruban">Casse-tête de logique</p>
+    <h1>Le jardin <span>des énigmes</span></h1>
+    <p class="histoire">Lili la coccinelle a semé des énigmes dans tous ses parterres. Réfléchis bien pour les faire fleurir !</p>
+    <div class="ages">
+      <button type="button" class="age" data-age="4"><span class="portrait" id="portrait4"></span><b>4 ans</b><span>Grilles d’animaux, tableaux et labyrinthes</span></button>
+      <button type="button" class="age" data-age="7"><span class="portrait" id="portrait7"></span><b>7 ans</b><span>Enquêtes, clés, suites et balances</span></button>
+    </div>
+  </section>
+
+  <section id="carte" class="panneau" hidden>
+    <h2>Le plan du jardin</h2>
+    <p class="histoire" id="carteTexte"></p>
+    <div id="allees"></div>
+    <div class="choix"><button type="button" id="changer">Changer d’âge</button></div>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="bulle">
+      <span id="lili"></span>
+      <p id="consigne" aria-live="polite"></p>
+      <button type="button" id="ok" hidden></button>
+    </div>
+    <div id="zone"></div>
+    <div id="plateau">
+      <button type="button" id="indice" aria-label="Demander de l’aide à Lili"><span class="pic">?</span><span class="mot">Aide</span></button>
+      <div id="pieces"></div>
+      <div id="outil"></div>
+    </div>
+  </section>
+
+  <section id="bravo" class="carton" hidden>
+    <div class="etoiles" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2 id="bravoTitre">Bravo !</h2>
+    <p id="bravoTexte"></p>
+    <a id="paquet" hidden><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><span>Une allée entière a fleuri : tu gagnes un paquet de cartes !<b>Ouvrir mon paquet</b></span></a>
+    <div class="choix">
+      <button type="button" id="versCarte" aria-label="Revenir au plan du jardin"><span class="pic">▦</span><span class="mot">Jardin</span></button>
+      <button type="button" id="refaire" aria-label="Rejouer ce parterre"><span class="pic">↺</span><span class="mot">Rejouer</span></button>
+      <button type="button" id="suivant" class="grand" aria-label="Parterre suivant"><span class="mot">Suivant</span><span class="pic">➜</span></button>
+    </div>
+  </section>
+
+  <section id="final" class="panneau" hidden>
+    <p class="ruban">Jardin en fête</p>
+    <h2>Tout le jardin a fleuri !</h2>
+    <div id="bouquet" aria-hidden="true"></div>
+    <p class="histoire" id="finalTexte"></p>
+    <div class="choix">
+      <button type="button" id="finCarte" class="grand">Rejouer des parterres</button>
+      <a href="../jeux/">Retour aux jeux</a>
+    </div>
+  </section>
+</main>
+
+<div id="fete" aria-hidden="true"></div>
+
+<script src="../cartes/paquet.js"></script>
+<script src="logique.js"></script>
+<script src="niveaux.js"></script>
+<script src="dessin.js"></script>
+<script src="casse-tetes.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
