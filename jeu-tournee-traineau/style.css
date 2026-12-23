@@ -189,7 +189,7 @@ body[data-age="4"] .mot { position: absolute; width: 1px; height: 1px; min-heigh
   box-shadow: 0 calc(var(--b) * .1) 0 #1d7350; }
 .fois svg { width: calc(var(--b) * .46); height: calc(var(--b) * .46); } .fois b { padding-top: .14em; font-weight: 800; }
 .fois:active { transform: translateY(3px); }
-.petit { flex: none; width: calc(var(--b) * .62); height: calc(var(--b) * .62); padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: #fff; background: #1d7350; display: grid; place-items: center; }
+.petit { flex: none; width: max(44px, calc(var(--b) * .62)); height: max(44px, calc(var(--b) * .62)); padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: #fff; background: #1d7350; display: grid; place-items: center; }
 .petit { position: relative; } .petit svg { position: absolute; left: 22%; top: 22%; width: 56%; height: 56%; } .petit.oter { background: rgba(29, 35, 64, .3); }
 .palette { --b: clamp(48px, 11.5vh, 84px); display: flex; justify-content: center; gap: clamp(6px, 1.2vw, 14px); padding-bottom: calc(var(--b) * .1); }
 .palette .bloc { flex: 0 1 var(--b); width: auto; min-width: 0; height: auto; aspect-ratio: 1; }
