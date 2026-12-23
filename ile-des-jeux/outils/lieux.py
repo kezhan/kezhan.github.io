@@ -2393,10 +2393,10 @@ RIVAGE = (54.0, 2.6, 1.8)
 # Trois anneaux : autour de la voie ferrée (distance 21 à 27), au milieu (30 à 35), et le bord de mer (cote(angle)).
 # Les quartiers se suivent autour de l'île : nombres de 220° à 350°, sciences de 350° à 85°, lettres de 85° à 140°,
 # puis musique et monde se partagent le secteur de 140° à 220° : la musique à l'intérieur, de 140° à 170°
-# (kiosque, piano, portée), le monde au bord de mer (du globe, 151°, au château fort, 218°) et de 170° à 205°.
+# (kiosque, piano, portée), le monde au bord de mer (du globe, 151°, au restaurant, 230°) et de 170° à 215°.
 LIEUX = [
     ('horloge', 270, 25, 3.6, horloge), ('marche', 250, 31, 4.8, marche), ('patisserie', 290, 31, 4.0, patisserie),
-    ('gare', 235, 21.2, 4.6, gare), ('traineau', 215, 30, 4.2, traineau), ('flocons', 232, 33, 4.2, flocons),
+    ('gare', 235, 21.2, 4.6, gare), ('traineau', 339.5, 35.5, 4.2, traineau), ('flocons', 232, 33, 4.2, flocons),
     ('circuits', 310, 25, 4.2, circuits), ('codes', 325, 32, 3.6, codes), ('cubes', 270, 35, 3.6, cubes),
     ('pont', 350, round(rivage(radians(350)) + 3.6, 1), 0, pont), ('phare', 350, round(rivage(radians(350)) + 14.6, 1), 4.0, phare),
     ('musee', 10, 27, 4.6, musee),
@@ -2410,7 +2410,7 @@ LIEUX = [
     ('potager', 50.5, cote(50.5), 4.6, potager), ('gardiens', 64, cote(64), 4.4, gardiens),
     ('ecriture', 89.5, cote(89.5), 4.2, ecriture), ('chinois', 103, cote(103), 4.2, chinois), ('anglais', 115.5, cote(115.5), 4.4, anglais),
     ('histoire', 176.5, cote(176.5), 4.2, histoire), ('emotions', 190, cote(190), 4.2, emotions), ('safari', 204, cote(204), 5.0, safari),
-    ('echecs', 230.5, cote(230.5), 4.6, echecs), ('robot', 257, cote(257), 4.4, robot),
+    ('echecs', 322, cote(322), 4.6, echecs), ('robot', 257, cote(257), 4.4, robot),
     ('engrenages', 270, cote(270), 4.2, engrenages), ('formes', 297, cote(297), 4.4, formes),
     # les dix-sept lieux suivants (ferme, grammaire, france et abeilles attendent encore leur jeu)
     ('route', 167.5, 33.5, 4.4, route), ('globe', 151.5, cote(151.5), 4.2, globe), ('france', 164, cote(164), 4.3, france),
@@ -2421,7 +2421,9 @@ LIEUX = [
     ('tables', 244, cote(244), 4.2, tables), ('logique', 283, cote(283), 4.4, logique), ('monnaie', 308, 35.5, 4.4, monnaie),
     ('pixel', 335, cote(335), 4.0, pixel),
     ('corps3d', 353.5, 31.5, 4.0, corps3d), ('orthographe', 116.5, 36.5, 4.0, orthographe),
-    ('cuisine', 322, cote(322), 4.2, cuisine), ('metiers', 339.5, 35.5, 4.2, metiers),
+    # la rue des métiers et le restaurant sont du monde : ils ont pris la place du chalet du traîneau et de l'échiquier
+    # (nombres), partis sur les deux derniers emplacements libres des nombres, à 339,5° et 322°
+    ('cuisine', 230.5, cote(230.5), 4.2, cuisine), ('metiers', 215, 30, 4.2, metiers),
     ('tresor', 183, round(rivage(radians(183)) + 13.5, 1), 3.2, tresor),      # sur son îlot, au large du quartier du monde
 ]
 
