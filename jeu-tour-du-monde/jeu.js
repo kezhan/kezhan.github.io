@@ -331,7 +331,7 @@
     let devant = false;
     for (let i = 0; i < m; i++) if (v[3 * i] * c[0] + v[3 * i + 1] * c[1] + v[3 * i + 2] * c[2] > 0) { devant = true; break; }
     if (!devant) return;
-    let derriereAvant = false, aAvant = 0;
+    let derriereAvant = false, aAvant = 0, xDebut = 0, yDebut = 0;
     for (let i = 0; i < m; i++) {
       const px = v[3 * i], py = v[3 * i + 1], pz = v[3 * i + 2];
       let x = px * e[0] + py * e[1], y = -(px * n[0] + py * n[1] + pz * n[2]);
@@ -347,9 +347,11 @@
         aAvant = a;
       }
       derriereAvant = derriere;
-      if (i) ctx.lineTo(vue.cx + R * x, vue.cy + R * y); else ctx.moveTo(vue.cx + R * x, vue.cy + R * y);
+      if (i) ctx.lineTo(vue.cx + R * x, vue.cy + R * y); else ctx.moveTo(xDebut = vue.cx + R * x, yDebut = vue.cy + R * y);
     }
-    ctx.closePath();
+    // on referme en revenant au premier point : même dessin que closePath() (les bouts de trait sont ronds), mais closePath()
+    // coûte très cher dans un chemin de plusieurs milliers de points (environ 3 ms par image du globe, mesurés)
+    ctx.lineTo(xDebut, yDebut);
   }
   function ligne(points, ferme) {                       // une ligne tracée seulement sur la face visible
     let leve = true;
