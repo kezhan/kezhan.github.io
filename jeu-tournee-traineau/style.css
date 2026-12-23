@@ -224,13 +224,26 @@ body[data-age="4"] .mot { position: absolute; width: 1px; height: 1px; min-heigh
 .etoiles svg.oui { fill: var(--or); stroke: #ffe39a; filter: drop-shadow(0 0 16px rgba(246, 200, 95, .9)); animation: etoile .6s cubic-bezier(.3, 1.8, .5, 1) backwards; }
 .etoiles svg.oui:nth-child(1) { animation-delay: .7s; } .etoiles svg.oui:nth-child(2) { animation-delay: 1s; } .etoiles svg.oui:nth-child(3) { animation-delay: 1.3s; }
 @keyframes etoile { from { transform: scale(0) rotate(-120deg); } }
-.voile h2 { margin: clamp(0px, 1vh, 10px) 0 0; font-weight: 800; font-size: clamp(32px, 8.5vh, 66px); line-height: 1; color: #fff; text-shadow: 0 4px 0 rgba(8, 12, 40, .45); }
+.voile h2 { margin: clamp(0px, 1vh, 10px) 0 0; font-weight: 800; font-size: clamp(28px, min(8.5vh, 11vw), 66px); line-height: 1; color: #fff; text-shadow: 0 4px 0 rgba(8, 12, 40, .45); }
 #bravo-mot { margin: 2px auto 0; min-height: 1.3em; max-width: 26em; font-size: clamp(14px, 2.7vh, 20px); line-height: 1.2; color: #dfe6ff; text-wrap: balance; }
 .suite { display: flex; justify-content: center; align-items: center; gap: clamp(12px, 3vw, 24px); margin-top: clamp(8px, 2.4vh, 22px); }
 .suite .go { margin: 0; width: clamp(120px, 24vh, 190px); height: clamp(58px, 13vh, 92px); background: linear-gradient(#ffdc7c, #f6c85f); box-shadow: 0 7px 0 #c9982c, 0 14px 30px rgba(246, 200, 95, .4), inset 0 3px 0 rgba(255, 255, 255, .5); animation: appel 1.3s ease-in-out 2s infinite; }
 .suite .go { color: var(--encre); }
 
 /* ---------- écrans étroits ou en hauteur : la scène au-dessus, l'atelier en dessous ---------- */
+/* le paquet de Cartes des sciences gagné à la fin d'un rang de la guirlande */
+.paquet { display: inline-flex; align-items: center; gap: 10px; margin-top: clamp(6px, 1.6vh, 14px); min-height: clamp(44px, 9vh, 60px); padding: 4px clamp(14px, 3vw, 24px) 4px 10px; border-radius: 999px; background: #fff8ea; color: var(--encre); font-weight: 800; font-size: clamp(15px, 2.8vh, 21px); line-height: 1.1; text-decoration: none;
+  box-shadow: 0 5px 0 #d9c7a0, 0 0 0 4px rgba(246, 200, 95, .9), 0 0 26px 6px rgba(246, 200, 95, .5); animation: paquet .7s cubic-bezier(.3, 1.7, .5, 1) 1.5s backwards; }
+.paquet[hidden] { display: none; }
+.paquet svg { flex: none; width: clamp(38px, 8vh, 52px); height: clamp(38px, 8vh, 52px); animation: balance 1.6s ease-in-out infinite alternate; }
+.paquet:active { transform: translateY(3px); box-shadow: 0 2px 0 #d9c7a0, 0 0 0 4px rgba(246, 200, 95, .9); }
+@keyframes paquet { from { transform: scale(0) rotate(-8deg); opacity: 0; } }
+/* la boule surprise, quand tout est réussi */
+.boule.surprise { --k: #f6c85f; --k2: #d98a1c; display: grid; place-items: center; padding: 0; animation: appel 1.6s ease-in-out infinite; box-shadow: 0 0 0 4px rgba(255, 255, 255, .75), 0 0 24px 6px rgba(246, 200, 95, .6), inset 0 -6px 12px rgba(0, 0, 0, .18); }
+.boule.surprise svg { position: absolute; left: 21%; top: 21%; width: 58%; height: 58%; --k1: #e4483c; --k2: #c8362c; --k3: #fff; }
+.compte-bonus { align-items: center; color: #fff; font-weight: 800; font-size: calc(var(--d) * .24); line-height: 1; } .compte-bonus b { padding-top: .16em; }
+.puces i.surprise { position: relative; flex: none; width: 34px; padding: 0; } .puces i.surprise svg { position: absolute; left: 6px; top: 6px; width: 22px; height: 22px; --k1: #e4483c; --k2: #c8362c; --k3: #fff; }
+
 @media (orientation: portrait), (max-width: 640px) {
   :root { --b: clamp(36px, 10.5vw, 58px); }
   .zone { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 12px; }
@@ -257,7 +270,7 @@ body[data-age="4"] .mot { position: absolute; width: 1px; height: 1px; min-heigh
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
-  .vol { animation: none; transform: translate(8vw, 2vh) rotate(-7deg); }
+  .vol { animation: none; top: 0; width: clamp(110px, 18vh, 200px); transform: translate(6vw, -30%) rotate(-7deg); }   /* à l'arrêt, au-dessus du titre et pas dessus */
   .traineau, .traineau .tourne, .fantome, .fantome .tourne { transition-duration: .12s; }
   .bloc.coince { box-shadow: 0 0 0 4px #fff, 0 0 0 9px #f39237; transform: rotate(-8deg); }
   .vide.prochain { background: rgba(246, 200, 95, .5); }

@@ -7,6 +7,7 @@
  *   - un parcours en largeur cherche le plus court programme sans boucle ;
  *     à 4 ans il doit tenir dans les blocs disponibles et la solution de référence doit être aussi courte ;
  *     à 7 ans, dès que « répéter » est proposé, il ne doit PAS tenir (sinon la boucle ne sert à rien).
+ * Puis les tournées surprises (tirées au hasard par hasard() une fois les 10 tableaux réussis) : 2000 tirages par âge.
  */
 'use strict';
 var T = require('./niveaux.js');
@@ -63,5 +64,24 @@ function exiger(vrai, ou, quoi) { if (!vrai) { fautes += 1; console.log('  ECHEC
       ')  sans boucle : ' + court + '  ' + (res.issue === 'gagne' ? 'OK' : 'KO'));
   });
 });
-console.log(fautes ? fautes + ' problème(s).' : 'Les 20 tableaux sont solubles.');
+/* Les tournées surprises (tirées au hasard dans le jeu) : on en tire beaucoup, avec un hasard reproductible,
+ * et chacune doit être soluble par sa propre solution, dans ses blocs, et aussi courte que le parcours en largeur d'ici. */
+var graine = 20261224;
+function alea() { graine = (graine * 1664525 + 1013904223) % 4294967296; return graine / 4294967296; }
+var TIRAGES = 2000;
+[4, 7].forEach(function (age) {
+  var avant = fautes, mini = Infinity, maxi = 0;
+  for (var k = 0; k < TIRAGES; k += 1) {
+    var niv = T.hasard(age, alea), ou = age + ' ans, surprise ' + (k + 1) + ' ' + JSON.stringify(niv.g);
+    var plan = T.lire(niv), prog = T.lireSolution(niv.sol), res = T.simuler(plan, prog);
+    exiger(res.issue === 'gagne', ou, 'la solution donne « ' + res.issue + ' »');
+    exiger(T.compter(prog) <= plan.max, ou, 'la solution dépasse max');
+    exiger(T.compter(prog) === plusCourt(plan), ou, 'la solution n\'est pas la plus courte');
+    exiger(plan.cols <= (age === 4 ? 4 : 5) && plan.rows <= (age === 4 ? 3 : 4), ou, 'grille trop grande');
+    exiger(age === 7 || !Object.keys(plan.obstacles).length, ou, 'obstacle à 4 ans');
+    mini = Math.min(mini, niv.sol.length); maxi = Math.max(maxi, niv.sol.length);
+  }
+  console.log(age + ' ans : ' + TIRAGES + ' tournées surprises, solutions de ' + mini + ' à ' + maxi + ' ordres  ' + (fautes === avant ? 'OK' : 'KO'));
+});
+console.log(fautes ? fautes + ' problème(s).' : 'Les 20 tableaux et les tournées surprises sont solubles.');
 process.exit(fautes ? 1 : 0);
