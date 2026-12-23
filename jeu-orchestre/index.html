@@ -290,6 +290,8 @@ body[data-age="4"] .air { padding: calc(var(--u) * .7); }
 .cell.on { background: var(--c); box-shadow: inset 0 calc(var(--u) * -.5) 0 rgba(0, 0, 0, .22), inset 0 0 0 2px rgba(255, 255, 255, .5); }
 .cell.now { background: rgba(255, 255, 255, .34); }
 .cell.on.now { background: #fff; transform: scale(1.16); box-shadow: 0 0 calc(var(--u) * 2.2) var(--c), inset 0 0 0 calc(var(--u) * .7) var(--c); }
+@media (max-width: 1000px) { .prompt { position: static; transform: none; padding: 6px; } .prompt .p-txt { display: none; } } /* tablette debout : centrée, la consigne recouvrait les points de la manche ; on garde son image, rangée dans la barre */
+@media (max-width: 700px) { #play .bar { gap: 6px; padding: 8px; } .lvl svg { width: 26px; height: 26px; } .dots { padding: 6px 8px; gap: 4px; } .dots i { width: 11px; height: 11px; } } /* petite tablette : la barre tient dans l'écran */
 @media (max-width: 560px) { #atelier .bar { flex-wrap: wrap; row-gap: 8px; } #atelier .bar .sp { flex-basis: 100%; height: 0; } #atelier .outils { gap: 10px; } }
 @media (max-width: 560px) { .bar { gap: 6px; padding: 8px; } .rond { width: 44px; height: 44px; } .lvl svg { width: 20px; height: 20px; } .dots { padding: 6px 8px; gap: 4px; } .dots i { width: 11px; height: 11px; }
   .prompt { position: static; transform: none; } .prompt .p-ico { width: 38px; height: 38px; } .prompt .p-txt { display: none; }
