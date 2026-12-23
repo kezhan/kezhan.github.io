@@ -379,17 +379,17 @@
     retenir: 'Au moins 5 fruits et légumes par jour, des féculents à chaque repas, 3 produits laitiers par jour, de l’eau à volonté. Produits sucrés, gras et salés : de temps en temps.',
     manches: [
       { t: 'tri', txt: 'Range chaque aliment dans sa famille.', bacs: FAMILLES, n: 6, items: [
-        { img: 'pomme', mot: 'la pomme', bac: 'fl', aide: 'La pomme est un fruit.' }, { img: 'brocoli', mot: 'le brocoli', bac: 'fl', aide: 'Le brocoli est un légume.' }, { img: 'banane', mot: 'la banane', bac: 'fl', aide: 'La banane est un fruit.' },
+        { img: 'pomme', mot: 'la pomme', bac: 'fl', aide: 'La pomme est un fruit : elle pousse sur un arbre, le pommier.' }, { img: 'brocoli', mot: 'le brocoli', bac: 'fl', aide: 'Le brocoli est un légume : on en mange les petits bouquets verts.' }, { img: 'banane', mot: 'la banane', bac: 'fl', aide: 'La banane est un fruit : elle pousse en régime sur le bananier.' },
         { img: 'pain', mot: 'le pain', bac: 'fe', aide: 'Le pain est fait avec de la farine de blé : c’est un féculent.' }, { img: 'pates', mot: 'les pâtes', bac: 'fe', aide: 'Les pâtes sont faites avec du blé : ce sont des féculents.' },
-        { img: 'lait', mot: 'le lait', bac: 'la', aide: 'Le lait est un produit laitier, bien sûr !' }, { img: 'fromage', mot: 'le fromage', bac: 'la', aide: 'Le fromage est fabriqué avec du lait : c’est un produit laitier.' },
-        { img: 'poisson', mot: 'le poisson', bac: 'vpo', aide: 'Le poisson va dans la famille « viande, poisson, œuf ».' }, { img: 'poulet', mot: 'le poulet', bac: 'vpo', aide: 'Le poulet est une viande.' }
+        { img: 'lait', mot: 'le lait', bac: 'la', aide: 'Le lait est un produit laitier, bien sûr ! Il apporte du calcium pour les os.' }, { img: 'fromage', mot: 'le fromage', bac: 'la', aide: 'Le fromage est fabriqué avec du lait : c’est un produit laitier.' },
+        { img: 'poisson', mot: 'le poisson', bac: 'vpo', aide: 'Le poisson va dans la famille « viande, poisson, œuf ».' }, { img: 'poulet', mot: 'le poulet', bac: 'vpo', aide: 'Le poulet est une viande : il va dans la famille « viande, poisson, œuf ».' }
       ], savoir: 'Chaque famille apporte quelque chose de différent : il les faut toutes.' },
       { t: 'tri', txt: 'Plus difficile : attention aux pièges !', bacs: FAMILLES, n: 6, toujours: ['patate', 'oeuf', 'yaourt'], items: [
         { img: 'patate', mot: 'la pomme de terre', bac: 'fe', aide: 'Piège ! La pomme de terre pousse dans la terre, mais on la range avec les féculents, comme le pain et les pâtes.' },
         { img: 'oeuf', mot: 'l’œuf', bac: 'vpo', aide: 'L’œuf n’est pas un produit laitier : il va dans la famille « viande, poisson, œuf ».' },
         { img: 'yaourt', mot: 'le yaourt', bac: 'la', aide: 'Le yaourt est fabriqué avec du lait : c’est un produit laitier.' },
-        { img: 'riz', mot: 'le riz', bac: 'fe', aide: 'Le riz est une céréale : c’est un féculent.' }, { img: 'tomate', mot: 'la tomate', bac: 'fl', aide: 'La tomate va dans la famille des fruits et légumes.' },
-        { img: 'carotte', mot: 'la carotte', bac: 'fl', aide: 'La carotte est un légume.' }, { img: 'salade', mot: 'la salade', bac: 'fl', aide: 'La salade est un légume.' }, { img: 'haricots', mot: 'les haricots verts', bac: 'fl', aide: 'Les haricots verts sont des légumes.' }
+        { img: 'riz', mot: 'le riz', bac: 'fe', aide: 'Le riz est une céréale : c’est un féculent.' }, { img: 'tomate', mot: 'la tomate', bac: 'fl', aide: 'La tomate va dans la famille des fruits et légumes : elle pousse sur une plante du potager.' },
+        { img: 'carotte', mot: 'la carotte', bac: 'fl', aide: 'La carotte est un légume : on mange sa racine, qui pousse dans la terre.' }, { img: 'salade', mot: 'la salade', bac: 'fl', aide: 'La salade est un légume : on mange ses feuilles.' }, { img: 'haricots', mot: 'les haricots verts', bac: 'fl', aide: 'Les haricots verts sont des légumes : on mange leurs gousses.' }
       ], savoir: 'La pomme de terre est un féculent, l’œuf n’est pas un produit laitier.' },
       { t: 'choix', img: ['pomme', 'carotte'], txt: 'Combien de fruits et légumes faut-il manger chaque jour ?',
         options: [
