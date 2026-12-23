@@ -5,7 +5,7 @@
 //   node jeu-logique/outils/jouer.js <url de base> <dossier de captures> [options]
 //     <url de base>   l'adresse qui sert la racine du site (ex. http://127.0.0.1:8204/) ou directement le dossier du jeu
 //     --rapide        mouvement réduit (attentes du jeu raccourcies), sans fautes volontaires ni épreuves
-//     --tailles=1180x820,844x390     --ages=4,7     --sans-epreuves     --epreuves-seules     --sans-fautes     --sans-glisser     --ensemble=3 (parties en parallèle)
+//     --tailles=1180x820,844x390     --ages=4,7     --sans-epreuves     --epreuves-seules     --epreuve=<mot du nom>     --sans-fautes     --sans-glisser     --ensemble=3 (parties en parallèle)
 //     --tout          ne s'arrête pas au premier défaut d'affichage : les liste tous (et sort quand même en code 1)
 //
 // La solution de chaque énigme est lue dans la page (window.Jardin.etat.mod.p), mais tout est joué par de vrais touchers
@@ -516,7 +516,7 @@ const epreuves = {
     }
   },
   'onglet caché : plus rien ne tourne': async nav => {
-    const page = await ouvrir(nav, 1180, 820, { nom: 'onglet caché' });
+    const page = await ouvrir(nav, 1180, 820, { nom: 'onglet caché', stockage: faitsJusqua(2, 0) });
     await allerAu(page, '4', 2);
     const cdp = await page.context().newCDPSession(page);
     const actives = () => page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length);
@@ -562,7 +562,7 @@ const epreuves = {
       const textes = {}; tout.forEach(o => o.explications.forEach(x => { textes[x.age + ' ans · ' + x.type] = x.texte; }));
       fs.mkdirSync(DOSSIER, { recursive: true }); fs.writeFileSync(path.join(DOSSIER, 'explications.json'), JSON.stringify(textes, null, 1));
     }
-    if (EPREUVES) for (const nom of Object.keys(epreuves)) { const t = Date.now(); await epreuves[nom](navigateur); dire('  ok  épreuve : ' + nom + ' (' + Math.round((Date.now() - t) / 1000) + ' s)'); }
+    if (EPREUVES) for (const nom of Object.keys(epreuves).filter(n => n.includes(option('epreuve', '')))) { const t = Date.now(); await epreuves[nom](navigateur); dire('  ok  épreuve : ' + nom + ' (' + Math.round((Date.now() - t) / 1000) + ' s)'); }
     if (releves.length) throw new Souci(releves.length + ' défaut(s) d’affichage relevé(s)');
     dire('TOUT EST BON en ' + Math.round((Date.now() - t0) / 1000) + ' s');
   } catch (e) {

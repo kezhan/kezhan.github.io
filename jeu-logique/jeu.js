@@ -272,7 +272,7 @@
         // dans un parterre à plusieurs manches, une manche ratée en redonne une à faire : il faut vraiment avoir compris
         var recule = (niv.manches || 1) > 1 && etat.manche > 0; if (recule) { etat.manche--; majManches(); }
         bulle(texte + (recule ? ' On en refait une de plus, pour être sûr.' : niv.type !== 'grille' && niv.type !== 'tableau' ? '' : etat.age === '4' ? ' On en plante un nouveau ?' : ' Ce parterre est tout emmêlé : on en plante un nouveau.'), 'aide');
-        var b = $('ok'); b.hidden = false; b.innerHTML = etat.age === '4' ? '<span class="pic">➜</span>' : 'Un nouveau <span class="pic">➜</span>';
+        var b = $('ok'); b.hidden = false; document.body.classList.add('attente'); ajuster(); b.innerHTML = etat.age === '4' ? '<span class="pic">➜</span>' : 'Un nouveau <span class="pic">➜</span>';
         b.setAttribute('aria-label', 'Planter un nouveau casse-tête'); return true;
       }
       bulle(texte, 'aide'); return false;
@@ -304,7 +304,7 @@
   function nouvelleManche(avecAide) {
     quitter();
     var niv = liste()[etat.niv];
-    etat.erreurs = 0; etat.fini = false; etat.verrou = Date.now() + GEL; $('ok').hidden = true; mesure = null; geler();
+    etat.erreurs = 0; etat.fini = false; etat.verrou = Date.now() + GEL; $('ok').hidden = true; document.body.classList.remove('attente'); mesure = null; geler();
     document.body.dataset.type = niv.type;
     majManches();
     var reglage = niv.reglages ? niv.reglages[etat.manche % niv.reglages.length] : niv;

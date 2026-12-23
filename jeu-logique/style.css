@@ -367,7 +367,9 @@ body[data-ecran="bravo"] #plateau, body[data-ecran="bravo"] #bulle { display: no
   #ok { grid-column: 1 / 3; justify-self: end; min-height: 46px; margin: 0; }
   .enquete.large { gap: 8px; } .tableD { padding: 6px; } body[data-type="deduction"] #jeu { grid-template-columns: minmax(0, 1fr) minmax(250px, 36%); }
   #plateau { grid-column: 2; grid-row: 2; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 6px; min-height: 0; }
-  #indice { height: 48px; min-width: 48px; padding: 0 10px; } #indice .mot { display: none; } #pieces { flex-basis: 100%; order: 3; gap: 6px; padding: 6px; min-height: 0; }
+  #indice { height: 48px; min-width: 48px; padding: 0 10px; } #indice .mot { display: none; }
+  /* le casse-tête est terminé, on attend « Un nouveau » : l'aide et les outils laissent leur place à l'explication */
+  body.attente #indice, body.attente #outil { display: none; } #pieces { flex-basis: 100%; order: 3; gap: 6px; padding: 6px; min-height: 0; }
   .parterre { padding: 6px; border-width: 5px; } .rang { gap: 3px; } .rang + .rang { margin-top: 3px; } .rang.rb { margin-bottom: 8px; }
   /* le carton de bravo prend la colonne de droite : le casse-tête terminé reste visible à gauche */
   body[data-ecran="bravo"] #plateau, body[data-ecran="bravo"] #bulle { display: none; }
