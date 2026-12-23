@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les petits chefs du monde</title>
+<meta name="description" content="Un tour du monde par la cuisine avec Pistou l’ourson chef, pour les 4 et 7 ans : reconnaître les aliments, d’où ils viennent, suivre une recette, placer les plats sur la carte, doubler les quantités, les saisons et la prudence en cuisine.">
+<meta name="theme-color" content="#fdebc8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<nav id="barre">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir au carnet des missions" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <ol id="progres" aria-label="Étapes de la mission" hidden></ol>
+  <button type="button" id="redire" aria-label="Réécouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H10l-5 4z" fill="none"/><path d="M9 10h6" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div id="heros" aria-hidden="true"></div>
+    <div class="titre">
+      <p class="sur">Un tour du monde par la cuisine</p>
+      <h1>Les petits chefs <span>du monde</span></h1>
+      <p class="histoire">Pistou l’ourson enfile sa toque : aide-le à cuisiner les plats de toute la Terre !</p>
+      <div class="ages">
+        <button type="button" class="age" data-age="4"><b>4</b><i>ans</i><span>Reconnaître, trier, suivre une recette en images</span></button>
+        <button type="button" class="age" data-age="7"><b>7</b><i>ans</i><span>Les plats du monde, lire, mesurer, doubler</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="carnet" hidden>
+    <header><div id="carnetChef" aria-hidden="true"></div><div><p class="sur" id="carnetSur"></p><h2>Le carnet de voyage</h2></div><div class="boutons"><button type="button" id="diplome" hidden>Mon diplôme</button><button type="button" id="changer">Changer d’âge</button></div></header>
+    <p id="carnetMot" aria-live="polite"></p>
+    <ol id="etapes"></ol>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="bandeau">
+      <div id="chef" aria-hidden="true"></div>
+      <div class="textes">
+        <p id="consigne" aria-live="polite"></p>
+        <p id="aide" role="status" hidden></p>
+      </div>
+      <button type="button" id="suite" class="gros" hidden>Suivant <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l10 7-10 7z"/></svg></button>
+    </div>
+    <div id="zone"></div>
+  </section>
+
+  <section id="fin" hidden>
+    <div id="finChef" aria-hidden="true"></div>
+    <div class="titre">
+      <p class="sur">Toutes les missions sont réussies</p>
+      <h2>Diplôme de petit chef du monde</h2>
+      <p class="histoire" id="finTexte"></p>
+      <div id="finBadges" aria-hidden="true"></div>
+      <div class="choix">
+        <button type="button" id="revoir" class="gros">Revoir le carnet</button>
+        <button type="button" id="recommencer">Tout recommencer</button>
+        <a href="../jeux/">Retour aux jeux</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="bravo" hidden role="dialog" aria-labelledby="bravoMot">
+  <div class="carton">
+    <div id="bravoChef" aria-hidden="true"></div>
+    <div id="bravoEtoile" aria-hidden="true"></div>
+    <p id="bravoMot">Mission réussie !</p>
+    <p id="bravoSavais"></p>
+    <a id="paquet" href="#" hidden>Tu gagnes un paquet de cartes !</a>
+    <div class="choix">
+      <button type="button" id="versCarnet">Le carnet</button>
+      <button type="button" id="suivante" class="gros">Mission suivante <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l10 7-10 7z"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<canvas id="fete" aria-hidden="true"></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="dessins.js"></script>
+<script src="donnees.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
