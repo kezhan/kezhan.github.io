@@ -430,8 +430,11 @@
     if (trajets.length) {
       ctx.beginPath();
       for (const t of trajets) {
+        if (t.points) { ligne(t.points); continue; }      // une étape finie ne change plus : ses points sont gardés, pas recalculés à chaque image
         const a = vec(t.a.lat, t.a.lon), b = vec(t.b.lat, t.b.lon), k = Math.max(2, Math.ceil(angle(a, b) / 0.05));
-        ligne(Array.from({ length: Math.floor(k * t.t) + 1 }, (_, i) => slerp(a, b, i / k)));
+        const points = Array.from({ length: Math.floor(k * t.t) + 1 }, (_, i) => slerp(a, b, i / k));
+        if (t.t === 1) t.points = points;
+        ligne(points);
       }
       ctx.setLineDash([2, 9]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke();
       ctx.strokeStyle = '#f6a81f'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.setLineDash([]);
