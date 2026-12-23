@@ -17,6 +17,7 @@
     deja: 'Cette maison a déjà son cadeau.',
     reste: 'Il reste des maisons sans cadeau. Ajoute des ordres\u00a0!',
     plein: 'Plus de place\u00a0! Enlève un bloc, ou utilise «\u00a0répéter\u00a0».',
+    comble: 'Plus de place\u00a0! Enlève un bloc.',
     rien: 'Touche les ordres pour préparer ton programme.',
     fois: 'Touche le nombre vert pour choisir combien de fois répéter.',
     dedans: 'Mets dans la boucle l\'ordre à répéter.',
@@ -287,12 +288,14 @@
     if (!boucles.length) return 'Indice\u00a0: on peut y arriver en ' + p.par + ' blocs.';
     return 'Indice\u00a0: ' + boucles.map(function (it) { return 'une boucle ×' + it.n + ' avec ' + it.corps.length + ' bloc' + (it.corps.length > 1 ? 's' : '') + ' dedans'; }).join(', puis ') + '.';
   }
+  /* « répéter » n'est cité que dans les tableaux où ce bloc existe */
+  function motPlein() { return etat.plan.cmd.indexOf('R') < 0 ? MOTS.comble : MOTS.plein; }
   function secouer(el) { el.classList.remove('secoue'); void el.offsetWidth; el.classList.add('secoue'); }
 
   function ajouter(c) {
     if (etat.enMarche) return;
     var prog = etat.prog, nouveau;
-    if (TT.compter(prog) >= etat.plan.max) { SON.plein(); secouer(piste); if (etat.age === 7) dire(MOTS.plein, true); return; }
+    if (TT.compter(prog) >= etat.plan.max) { SON.plein(); secouer(piste); if (etat.age === 7) dire(motPlein(), true); return; }
     etat.coince = null;
     if (c === 'R') { prog.push({ n: 2, corps: [] }); etat.cible = prog.length - 1; nouveau = 'b' + etat.cible; }
     else if (etat.cible !== null && prog[etat.cible]) { prog[etat.cible].corps.push(c); nouveau = etat.cible + '.' + (prog[etat.cible].corps.length - 1); }
