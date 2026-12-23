@@ -761,8 +761,8 @@ function finale() {
 
 /* ───────────────────────── les aiguilles au doigt ───────────────────────── */
 
-function angleDe(ev) {
-  var p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(el.horloge.getScreenCTM().inverse());
+function angleDe(ev, repere) {
+  var p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(repere);
   return { a: mod(Math.atan2(p.x, -p.y) * 180 / Math.PI, 360), r: Math.hypot(p.x, p.y) };
 }
 var ecartAngle = function (a, b) { return mod(a - b + 180, 360) - 180; };
@@ -787,18 +787,18 @@ function brancher() {
   z.addEventListener('pointerdown', function (ev) {
     if (!jouable()) return;
     ev.preventDefault(); audio(); anim.n++;
-    var p = angleDe(ev), aig = 'h';
+    var repere = el.horloge.getScreenCTM().inverse(), p = angleDe(ev, repere), aig = 'h';   // le repère de l'horloge, lu une fois par geste
     if (age !== 4) {
       var dh = Math.abs(ecartAngle(p.a, mod(T, 720) / 2)), dmn = Math.abs(ecartAngle(p.a, mod(T, 60) * 6));
       aig = (dh < dmn && dh < 35 && p.r < 118) ? 'h' : 'm';
     }
-    prise = { id: ev.pointerId, a: p.a, aig: aig, bouge: 0, x: ev.clientX, y: ev.clientY };
+    prise = { id: ev.pointerId, a: p.a, aig: aig, bouge: 0, x: ev.clientX, y: ev.clientY, repere: repere };
     try { z.setPointerCapture(ev.pointerId); } catch (e) { /* rien */ }
     el.btnCloche.classList.remove('pret');
   });
   z.addEventListener('pointermove', function (ev) {
     if (!prise || ev.pointerId !== prise.id) return;
-    var p = angleDe(ev);
+    var p = angleDe(ev, prise.repere);
     if (p.r < 14) return;                       // trop près du centre : l'angle ne veut plus rien dire
     var d = ecartAngle(p.a, prise.a);
     prise.a = p.a; prise.bouge += Math.hypot(ev.clientX - prise.x, ev.clientY - prise.y); prise.x = ev.clientX; prise.y = ev.clientY;
@@ -808,7 +808,7 @@ function brancher() {
     if (!prise || ev.pointerId !== prise.id) return;
     var pr = prise; prise = null;
     if (pr.bouge < 6 && ev.type === 'pointerup') {   // un simple toucher : l'aiguille va jusqu'au doigt
-      var p = angleDe(ev), cible;
+      var p = angleDe(ev, pr.repere), cible;
       if (pr.aig === 'h') {
         var mn = age === 4 ? 0 : mod(Math.round(T / 5) * 5, 60), hh = Math.round((p.a * 2 - mn) / 60) * 60 + mn, base = Math.floor(T / 720) * 720;
         cible = [base + mod(hh, 720), base + mod(hh, 720) - 720, base + mod(hh, 720) + 720].sort(function (x, y) { return Math.abs(x - T) - Math.abs(y - T); })[0];
