@@ -283,8 +283,15 @@
   $('plan').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var l = e.target.closest('.lieu'); if (l) { e.preventDefault(); choisitLieu(l); } } });
 
   // ---------- les activités ----------
-  var actif = null, redire = null;
-  zone.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; audio(); if (b.classList.contains('hp')) { if (redire) redire(); return; } if (actif) actif(b); });
+  var actif = null, redire = null, verrou = 0;
+  function verrouille(ms) { verrou = Date.now() + ms; }
+  function fou() { if (S) S.fous++; }                    // un toucher « dans le vide » : trop tôt, ou sur une carte déjà jouée
+  zone.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return; audio();
+    if (b.classList.contains('hp')) { if (redire) redire(); return; }
+    if (Date.now() < verrou) { fou(); return; }
+    if (actif) actif(b);
+  });
   $('redire').addEventListener('click', function () { audio(); SON.clic(); if (redire) redire(); });
   function perles() {
     var h = '', i; for (i = 0; i < S.tours.length; i++) h += '<i class="' + (i < S.k ? 'ok' : i === S.k ? 'ici' : '') + '"></i>';
@@ -294,20 +301,28 @@
     if (!R.refaire || S.rattrapes >= 2) return;
     var r = R.refaire(); if (!r) return;
     var fin = S.tours.length; if (S.tours[fin - 1].t === 'memoire') fin--;
-    S.tours.splice(Math.max(S.k + 2, fin), 0, r); S.rattrapes++; perles();
+    S.tours.splice(fin, 0, r); S.rattrapes++; perles();
   }
   function reussi(R, el, pause) {
     SON.bon(); eclats(el);
+    S.notes++; if (!R.fautes) S.justes++;
+    if (R.retiens) S.retiens = R.retiens;
     if (R.mot) { if (R.fautes) { /* déjà noté comme raté */ } else su(R.mot); garde(); }
     if (R.apres) aide(R.apres());
     if (R.apresDire) dis(R.apresDire());
     plusTard(suivant, pause || (age === '4' ? 2000 : 2300));
   }
-  function fautif(R) {
-    SON.oups(); R.fautes++; S.err++;
+  // une erreur : on montre ce qui a été touché et son nom, puis ce qu'on cherche ; Kiko le redit
+  function fautif(R, touche) {
+    SON.oups(); R.fautes++; S.err++; verrouille(700);
     if (R.fautes === 1 && R.mot) { rate(R.mot); garde(); rattrape(R); }
-    if (R.secours) aide(R.secours());
-    dis(R.secoursDire ? R.secoursDire() : R.dire ? R.dire() : []);
+    var h = '', suite = R.secoursDire ? R.secoursDire() : R.dire ? R.dire() : [];
+    if (touche && touche.mot) { touche.en = touche.en || M[touche.mot].en; h = '<span class="touche"><span class="fr">Tu as touché\u00a0:</span>' + (touche.img ? A.dessin(touche.mot, touche.teinte) : '') + '<span class="en" lang="en">' + touche.en + '</span>' + (audible() ? '' : '<span class="pron">«\u00a0' + (touche.pron || M[touche.mot].pron) + '\u00a0»</span>') + '<span class="fr">' + (touche.fr || M[touche.mot].fr) + '</span></span>'; }
+    else if (touche && touche.texte) h = '<span class="touche"><span class="fr">' + touche.texte + '</span></span>';
+    if (R.secours) h += '<span class="cherche">' + (h ? '<span class="fr">On cherche\u00a0:</span>' : '') + R.secours() + '</span>';
+    if (h) aide(h);
+    if (touche && touche.mot && age === '4') suite = [FR('Ça, c’est'), EN(touche.en + '.'), FR('Écoute encore.')].concat(R.dire ? R.dire() : []);
+    dis(suite);
   }
 
   // découvrir : on touche chaque image, Kiko dit son nom
@@ -317,12 +332,20 @@
     zone.innerHTML = '<div class="grille img decouvre">' + R.mots.map(function (id) { return '<button type="button" class="carte" data-id="' + id + '" aria-label="' + M[id].fr + '">' + A.dessin(id) + (age === '7' ? '<b lang="en">' + M[id].en + '</b>' : '') + '</button>'; }).join('') + '</div>' +
       (age === '7' ? '<button type="button" class="gros" id="parti">C’est parti !</button>' : '');
     ajuste();
-    redire = function () { dis(age === '4' ? [FR(texte)] : [EN('Hello!')]); };
+    redire = function () { dis([FR(texte)]); };
     dis([EN('Hello!')].concat(age === '4' ? [FR(S.lieu.dit + ' ' + texte)] : []));
     actif = function (b) {
-      if (b.id === 'parti') { if (!parti) { parti = true; SON.clic(); suivant(); } return; }
+      if (b.id === 'parti') {
+        if (parti) return;
+        if (n < R.mots.length && !etat.fait[age][S.lieu.id]) {       // première visite : chaque mot s'écoute une fois
+          SON.oups(); aide('<span class="fr">Touche d’abord chaque image pour écouter son nom.</span>');
+          [].forEach.call(zone.querySelectorAll('.carte:not(.vu)'), function (c) { c.classList.add('indice'); });
+          return;
+        }
+        parti = true; SON.clic(); suivant(); return;
+      }
       var id = b.dataset.id; if (!id || parti) return;
-      SON.carte(); b.classList.remove('saute'); void b.offsetWidth; b.classList.add('vu'); b.classList.add('saute');
+      SON.carte(); b.classList.remove('saute', 'indice'); void b.offsetWidth; b.classList.add('vu'); b.classList.add('saute');
       aide(motHtml(id, { fr: 1 })); dis([EN(M[id].en)]);
       if (!vus[id]) { vus[id] = 1; n++; }
       if (n === R.mots.length) { if (age === '4') { parti = true; plusTard(function () { eclats(b); SON.bon(); }, 900); plusTard(suivant, 2100); } else $('parti').classList.add('pret'); }
@@ -345,12 +368,13 @@
     $('redire').hidden = !R.dire; redire = function () { annonce(false); };
     annonce(true);
     actif = function (b) {
-      var k = b.dataset.k; if (fini || k === undefined) return;
+      var k = b.dataset.k; if (k === undefined) return;
+      if (fini) { if (k !== R.bon) fou(); return; }
       if (k === R.bon) {
         fini = true; b.classList.add('oui'); [].forEach.call(zone.querySelectorAll('.carte'), function (c) { c.classList.remove('indice'); if (c !== b) c.classList.add('pale'); });
         reussi(R, b);
       } else {
-        b.classList.add('non'); b.disabled = true; fautif(R);
+        b.classList.add('non'); b.disabled = true; fautif(R, R.opts.filter(function (o) { return o.k === k; })[0]);
         if (age === '4' || R.fautes >= 2) { var j = zone.querySelector('.carte[data-k="' + R.bon + '"]'); if (j) j.classList.add('indice'); }
       }
     };
@@ -373,7 +397,8 @@
         [].forEach.call(zone.querySelectorAll('.tuile'), function (t) { t.classList.remove('indice'); });
         if (pos === R.pieces.length) { fini = true; cases[0].parentNode.classList.add('oui'); [].forEach.call(zone.querySelectorAll('.tuile:not(.prise)'), function (t) { t.classList.add('pale'); t.disabled = true; }); reussi(R, cases[0].parentNode, 2600); }
       } else {
-        b.classList.remove('tremble'); void b.offsetWidth; b.classList.add('tremble'); ici++; fautif(R);
+        b.classList.remove('tremble'); void b.offsetWidth; b.classList.add('tremble'); ici++;
+        fautif(R, { texte: (pos ? 'Après «\u00a0<b lang="en">' + R.pieces[pos - 1] + '</b>\u00a0», ce' : 'Ce') + ' n’est pas «\u00a0<b lang="en">' + b.dataset.t + '</b>\u00a0». ' + (ici >= 2 ? (R.genre === 'lettres' ? 'La bonne lettre brille.' : 'Le bon mot brille.') : audible() ? 'Écoute encore.' : 'Cherche encore.') });
         if (ici >= 2) { var j = [].filter.call(zone.querySelectorAll('.tuile:not(.prise)'), function (t) { return t.dataset.t === R.pieces[pos]; })[0]; if (j) j.classList.add('indice'); }
       }
     };
@@ -394,7 +419,8 @@
     $('redire').hidden = false; redire = function () { dis([FR(texte)]); };
     if (age === '4') dis([FR(texte)]);
     actif = function (b) {
-      if (bloque || !b.classList.contains('memo') || b.classList.contains('ouverte')) return;
+      if (!b.classList.contains('memo') || b.classList.contains('ouverte')) return;
+      if (bloque) { fou(); return; }
       var q = jeu[+b.dataset.j];
       b.querySelector('.face').innerHTML = q.g === 'img' ? A.dessin(q.id) : (audible() ? '<i class="hp">' + HP + '</i>' : '<span class="en" lang="en">' + M[q.id].en + '</span><span class="pron">«\u00a0' + M[q.id].pron + '\u00a0»</span>');
       b.classList.add('ouverte'); SON.carte(); dis([EN(M[q.id].en)]); ouvertes.push(b);
@@ -412,22 +438,22 @@
 
   // ---------- la fabrique des tours ----------
   function touche(id, parmi, n) {            // 4 ans : écouter, toucher la bonne image
-    return { t: 'choix', img: true, mot: id, bon: id, opts: melange([id].concat(autres(id, n - 1, parmi))).map(function (x) { return { k: x, h: A.dessin(x), label: M[x].fr }; }),
-      consigne: 'Écoute, et touche la bonne image.', fr4: 'Écoute bien, et touche la bonne image.', dire: function () { return [EN(M[id].en)]; }, ecrit: function () { return motHtml(id); },
+    return { t: 'choix', img: true, mot: id, bon: id, opts: melange([id].concat(autres(id, n - 1, parmi))).map(function (x) { return { k: x, h: A.dessin(x), label: M[x].fr, mot: x, img: true }; }),
+      consigne: function () { return audible() ? 'Écoute, et touche la bonne image.' : 'Lis le mot, et touche la bonne image.'; }, fr4: 'Écoute bien, et touche la bonne image.', dire: function () { return [EN(M[id].en)]; }, ecrit: function () { return motHtml(id); },
       secours: function () { return motHtml(id); }, secoursDire: function () { return [FR('Écoute encore.'), EN(M[id].en)]; }, apres: function () { return motHtml(id, { fr: 1 }); }, apresDire: function () { return [EN(oui() + ' ' + M[id].en + '.')]; },
       refaire: function () { return touche(id, parmi, n); } };
   }
   var F = {};
   F.lire = function (i, mot, pool) {
     var id = mot(), n = i < 2 ? 3 : 4;
-    return { t: 'choix', mot: id, bon: id, stim: grande(id), opts: melange([id].concat(autres(id, n - 1, pool))).map(function (x) { return { k: x, h: '<span lang="en">' + M[x].en + '</span>' }; }), consigne: 'Lis, et touche le bon mot.',
+    return { t: 'choix', mot: id, bon: id, stim: grande(id), opts: melange([id].concat(autres(id, n - 1, pool))).map(function (x) { return { k: x, h: '<span lang="en">' + M[x].en + '</span>', mot: x }; }), consigne: 'Regarde l’image, et touche son nom.',
       secours: function () { return motHtml(id, { cache: 1, fr: 1 }); }, secoursDire: function () { return [EN(M[id].en)]; }, apres: function () { return motHtml(id, { fr: 1 }); }, apresDire: function () { return [EN(oui() + ' ' + M[id].en + '.')]; },
       refaire: function () { return F.lire(i, function () { return id; }, pool); } };
   };
   F.ecoute = function (i, mot, pool) {
     var id = mot(), n = i < 2 ? 3 : 4;
     return { t: 'choix', mot: id, bon: id, stim: function () { return audible() ? '<button type="button" class="hp" aria-label="Réécouter">' + HP + '</button>' : grande(id); },
-      opts: melange([id].concat(autres(id, n - 1, TH[M[id].theme]))).map(function (x) { return { k: x, h: '<span lang="en">' + M[x].en + '</span>' }; }),
+      opts: melange([id].concat(autres(id, n - 1, TH[M[id].theme]))).map(function (x) { return { k: x, h: '<span lang="en">' + M[x].en + '</span>', mot: x }; }),
       consigne: function () { return audible() ? 'Écoute, et touche le mot que tu entends.' : 'Lis, et touche le bon mot.'; }, dire: function () { return [EN(M[id].en)]; },
       secours: function () { return motHtml(id, { img: 1, cache: 1, fr: 1 }); }, apres: function () { return motHtml(id, { img: 1, fr: 1 }); }, apresDire: function () { return [EN(oui() + ' ' + M[id].en + '.')]; },
       refaire: function () { return F.ecoute(i, function () { return id; }, pool); } };
@@ -441,7 +467,7 @@
   function unePhrase(i, mot, pool, k) {
     var l = LIEUX[i].id, id, m, autre;
     if (l === 'maison') { id = mot(function (x) { return M[x].mon; }); m = M[id]; return { mot: id, en: 'This is my ' + m.en + '.', fr: 'Voici ' + m.mon + '.', img: id }; }
-    if (l === 'parc') { id = mot(); m = M[id]; return { mot: id, en: 'It is ' + m.en + '.', fr: 'C’est ' + m.fr + '.', img: id }; }
+    if (l === 'parc') { id = mot(); m = M[id]; return { mot: id, en: 'The balloon is ' + m.en + '.', fr: 'Le ballon est ' + m.fr + '.', img: id }; }
     if (l === 'zoo' || l === 'ferme') { id = mot(); m = M[id]; autre = m.art === 'a' ? 'an' : 'a'; return l === 'zoo' ? { mot: id, en: 'It is ' + m.art + ' ' + m.en + '.', fr: 'C’est ' + m.fr + '.', img: id, extras: [autre] } : { mot: id, en: 'I have ' + m.art + ' ' + m.en + '.', fr: 'J’ai ' + m.fr + '.', img: id, extras: [autre] }; }
     if (l === 'marche') { id = mot(); m = M[id]; return { mot: id, en: 'I like ' + m.pl + '.', fr: 'J’aime ' + m.aime + '.', img: id, extras: ['am'] }; }
     if (l === 'plage') { id = unParmi(TH.meteo.filter(function (x) { return M[x].adj && (!k || x !== unePhrase.avant); })); unePhrase.avant = id; m = M[id]; return { mot: id, en: 'It is ' + m.adj + '.', fr: m.ilfait, img: id, extras: ['a'] }; }
@@ -451,19 +477,20 @@
     if (!k) unePhrase.dec = alea(SALUTS.length);
     var q = unePhrase(i, mot, pool, k);
     return { t: 'ordre', genre: 'mots', mot: q.mot, pieces: q.en.split(' '), extras: i >= 3 ? q.extras : null, stim: grande(q.img) + '<p class="gloss">«\u00a0' + q.fr + '\u00a0»</p>', consigne: 'Fais la phrase : touche les mots dans l’ordre.',
-      dire: i < 3 ? function () { return [EN(q.en)]; } : null, secoursDire: function () { return [EN(q.en)]; }, apres: function () { return phraseHtml(q.en, q.fr); }, apresDire: function () { return [EN(oui() + ' ' + q.en)]; } };
+      dire: i < 3 ? function () { return [EN(q.en)]; } : null, secoursDire: function () { return [EN(q.en)]; }, apres: function () { return phraseHtml(q.en, q.fr); }, apresDire: function () { return [EN(oui() + ' ' + q.en)]; },
+      retiens: '<b lang="en">' + q.en + '</b> «\u00a0' + q.fr + '\u00a0»' };
   };
   var TEINTES = ['red', 'blue', 'green', 'yellow', 'pink', 'purple', 'orange', 'black'];
   F.consigne = function (i, mot, pool) {
     var l = LIEUX[i].id, id, m, en, fr, opts, bon, sec, c, v, c2, v2, parle = i >= 6;
     if (l === 'fete') {
       v = tire(TH.vetements, 2); c = melange(TEINTES).slice(0, 2); id = v[0]; bon = v[0] + '_' + c[0]; en = 'Touch the ' + M[c[0]].en + ' ' + M[v[0]].en + '.'; fr = '';
-      opts = [[v[0], c[0]], [v[0], c[1]], [v[1], c[0]], [v[1], c[1]]].map(function (o) { return { k: o[0] + '_' + o[1], h: A.dessin(o[0], M[o[1]].hex), label: M[o[0]].fr + ' ' + M[o[1]].fr }; });
+      opts = [[v[0], c[0]], [v[0], c[1]], [v[1], c[0]], [v[1], c[1]]].map(function (o) { return { k: o[0] + '_' + o[1], h: A.dessin(o[0], M[o[1]].hex), label: M[o[0]].fr + ' ' + M[o[1]].fr, mot: o[0], img: true, teinte: M[o[1]].hex, en: M[o[1]].en + ' ' + M[o[0]].en, pron: M[o[1]].pron + ' ' + M[o[0]].pron, fr: M[o[0]].fr + ' ' + M[o[1]].fr }; });
       sec = function () { return A.dessin(v[0], M[c[0]].hex) + '<span class="en" lang="en">' + M[c[0]].en + ' ' + M[v[0]].en + '</span>'; };
     } else {
       id = l === 'plage' ? mot(function (x) { return M[x].ton; }) : mot(); m = M[id]; bon = id;
       en = l === 'plage' ? 'Touch your ' + m.en + '.' : 'Touch the ' + m.en + ' balloon.'; fr = l === 'plage' ? 'Touche ' + m.ton + '.' : 'Touche le ballon ' + m.fr + '.';
-      opts = [id].concat(autres(id, 3, TH[m.theme])).map(function (x) { return { k: x, h: A.dessin(x), label: M[x].fr }; });
+      opts = [id].concat(autres(id, 3, TH[m.theme])).map(function (x) { return { k: x, h: A.dessin(x), label: M[x].fr, mot: x, img: true }; });
       sec = function () { return A.dessin(id) + '<span class="fr">«\u00a0' + fr + '\u00a0»</span>'; };
     }
     return { t: 'choix', img: true, mot: id, bon: bon, opts: melange(opts), stim: function () { return parle && audible() ? '<button type="button" class="hp" aria-label="Réécouter">' + HP + '</button>' : '<p class="replique" lang="en">' + en + '</p>'; },
@@ -474,18 +501,18 @@
   function voisins(n) { return melange([n - 1, n + 1, n - 10, n + 10, n + 2, n - 2].filter(function (x) { return x >= 1 && x <= 20; })).slice(0, 3); }
   function etoilesN(n) { var h = '<div class="groupe etoiles n' + (n > 10 ? 'g' : 'p') + '">', j; for (j = 0; j < n; j++) h += ETOILE; return h + '</div>'; }
   F.nombre = function (i, mot, pool, k, impose) {
-    var id = impose || (k % 2 ? unParmi(tire(TH.nombres.slice(10), 3)) : mot()), n = M[id].n, genre = k % 3, autresN = voisins(n), base;
+    var id = impose || mot(), n = M[id].n, genre = k % 3, autresN = voisins(n), base;
     base = { t: 'choix', mot: id, bon: String(n), apres: function () { return '<span class="chiffre">' + n + '</span>' + motHtml(id, { fr: 1 }); }, apresDire: function () { return [EN(oui() + ' ' + M[id].en + '.')]; },
       secoursDire: function () { return [EN(M[id].en)]; }, refaire: function () { return F.nombre(i, mot, pool, k, id); } };
     if (genre === 1) {           // entendre le nombre, toucher les chiffres
       base.stim = function () { return audible() ? '<button type="button" class="hp" aria-label="Réécouter">' + HP + '</button>' : '<p class="replique" lang="en">' + M[id].en + '</p>'; };
       base.consigne = function () { return audible() ? 'Écoute, et touche le bon nombre.' : 'Lis, et touche le bon nombre.'; }; base.dire = function () { return [EN(M[id].en)]; };
-      base.opts = melange([n].concat(autresN)).map(function (x) { return { k: String(x), h: '<span class="chiffre">' + x + '</span>' }; });
+      base.opts = melange([n].concat(autresN)).map(function (x) { return { k: String(x), h: '<span class="chiffre">' + x + '</span>', mot: 'n' + x, en: x + ' = ' + M['n' + x].en }; });
       base.secours = function () { return (audible() ? '' : '<span class="pron">«\u00a0' + M[id].pron + '\u00a0»</span>') + '<span class="fr">' + M[id].fr + '</span>'; };
     } else {                     // voir le nombre (en chiffres ou en étoiles à compter), toucher le mot
       base.stim = genre === 2 && n <= 12 ? etoilesN(n) : '<p class="grosNombre">' + n + '</p>';
       base.consigne = genre === 2 && n <= 12 ? 'Compte les étoiles, et touche le bon mot.' : 'Lis le nombre, et touche le bon mot.';
-      base.opts = melange([n].concat(autresN)).map(function (x) { return { k: String(x), h: etiquette(M['n' + x].en) }; });
+      base.opts = melange([n].concat(autresN)).map(function (x) { return { k: String(x), h: etiquette(M['n' + x].en), mot: 'n' + x, en: M['n' + x].en + ' = ' + x }; });
       base.secours = function () { return (audible() ? '' : '<span class="pron">«\u00a0' + M[id].pron + '\u00a0»</span>') + '<span class="fr">' + M[id].fr + '</span>'; };
     }
     return base;
@@ -494,10 +521,12 @@
     var id = mot(function (x) { return M[x].les; }), m = M[id], n = 2 + alea(i >= 5 ? 7 : 5), n2 = n + (n > 2 && alea(2) ? -1 : 1), autre = M[unParmi(TH[m.theme].filter(function (x) { return x !== id && M[x].les; }))], h = '<div class="groupe n' + (n > 4 ? 'g' : 'p') + '">', j;
     for (j = 0; j < n; j++) h += A.dessin(id);
     function txt(nb, w) { return M['n' + nb].en + ' ' + w.pl; }
+    function opt(k, nb, w) { return { k: k, h: etiquette(txt(nb, w)), texte: '«\u00a0<b lang="en">' + txt(nb, w) + '</b>\u00a0» veut dire\u00a0: ' + M['n' + nb].fr + ' ' + w.les + '.' }; }
     return { t: 'choix', mot: id, bon: 'a', stim: h + '</div>', consigne: 'Compte, et touche la bonne étiquette.',
-      opts: melange([{ k: 'a', h: etiquette(txt(n, m)) }, { k: 'b', h: etiquette(txt(n2, m)) }, { k: 'c', h: etiquette(txt(n, autre)) }, { k: 'd', h: etiquette(txt(n2, autre)) }]),
+      opts: melange([opt('a', n, m), opt('b', n2, m), opt('c', n, autre), opt('d', n2, autre)]),
       secours: function () { return motHtml(id, { img: 1, fr: 1 }) + '<span class="fr">' + M['n' + n].fr + ' = <b lang="en">' + M['n' + n].en + '</b></span>'; }, secoursDire: function () { return [EN(txt(n, m))]; },
-      apres: function () { return phraseHtml(txt(n, m), M['n' + n].fr + ' ' + m.les); }, apresDire: function () { return [EN(oui() + ' ' + txt(n, m) + '.')]; } };
+      apres: function () { return phraseHtml(txt(n, m), M['n' + n].fr + ' ' + m.les); }, apresDire: function () { return [EN(oui() + ' ' + txt(n, m) + '.')]; },
+      retiens: '<b lang="en">' + txt(n, m) + '</b> «\u00a0' + M['n' + n].fr + ' ' + m.les + '\u00a0»' };
   };
   var DIALOGUES = [
     { q: 'Hello!', r: 'Hello! How are you?', x: ['Goodbye!', 'Good night!'], frq: 'Bonjour !', fr: '«\u00a0Bonjour ! — Bonjour ! Comment vas-tu ?\u00a0»' },
@@ -506,12 +535,16 @@
     { q: 'What is your name?', r: 'My name is Sam.', x: ['I am fine, thank you.', 'I like apples.'], frq: 'Comment t’appelles-tu ?', fr: '«\u00a0Comment t’appelles-tu ? — Je m’appelle Sam.\u00a0»' },
     { q: 'How old are you?', r: 'I am seven.', x: ['I am fine, thank you.', 'It is sunny.'], frq: 'Quel âge as-tu ?', fr: '«\u00a0Quel âge as-tu ? — J’ai sept ans.\u00a0»' },
     { q: 'Here is a cake for you.', r: 'Thank you!', x: ['Goodbye!', 'I am seven.'], frq: 'Voici un gâteau pour toi.', fr: '«\u00a0Voici un gâteau pour toi. — Merci !\u00a0»' }];
+  var VEUTDIRE = { 'Goodbye!': 'Au revoir\u00a0!', 'Good night!': 'Bonne nuit\u00a0!', 'Good morning!': 'Bonjour\u00a0!', 'I am seven.': 'J’ai sept ans.', 'My name is Kiko.': 'Je m’appelle Kiko.', 'It is a hat.': 'C’est un chapeau.',
+    'I am fine, thank you.': 'Je vais bien, merci.', 'I like apples.': 'J’aime les pommes.', 'It is sunny.': 'Il y a du soleil.' };
   F.dialogue = function (i, mot, pool, k) {
     if (!k) F.dialogue.ordre = i === 0 ? melange([0, 1]) : melange([2, 3, 4, 5]);
     var d = DIALOGUES[F.dialogue.ordre[k % F.dialogue.ordre.length]];
     return { t: 'choix', long: true, mot: null, bon: 'a', stim: '<p class="replique" lang="en">' + d.q + '</p>', consigne: 'Kiko te parle. Que lui réponds-tu ?', dire: function () { return [EN(d.q)]; },
-      opts: melange([{ k: 'a', h: etiquette(d.r) }, { k: 'b', h: etiquette(d.x[0]) }, { k: 'c', h: etiquette(d.x[1]) }]), secours: function () { return '<span class="fr">Kiko dit : «\u00a0' + d.frq + '\u00a0»</span>'; },
-      apres: function () { return '<span class="fr">' + d.fr + '</span>'; }, apresDire: function () { return [EN(d.r)]; } };
+      opts: melange([{ k: 'a', h: etiquette(d.r) }].concat(d.x.map(function (x, j) { return { k: 'bc'.charAt(j), h: etiquette(x), texte: '«\u00a0<b lang="en">' + x + '</b>\u00a0» veut dire\u00a0: «\u00a0' + VEUTDIRE[x] + '\u00a0»' }; }))),
+      secours: function () { return '<span class="fr">Kiko dit\u00a0: «\u00a0' + d.frq + '\u00a0»</span>'; },
+      apres: function () { return '<span class="en phrase" lang="en">' + d.q + ' — ' + d.r + '</span><span class="fr">' + d.fr + '</span>'; }, apresDire: function () { return [EN(d.r)]; },
+      retiens: '<b lang="en">' + d.q + ' — ' + d.r + '</b> ' + d.fr };
   };
 
   var C4 = [{ n: 4, choix: 2, tours: 5, paires: 2 }, { n: 5, choix: 2, tours: 6, paires: 3 }, { n: 5, choix: 3, tours: 6, paires: 3 }, { n: 5, choix: 3, tours: 6, paires: 3 },
