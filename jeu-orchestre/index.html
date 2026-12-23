@@ -838,10 +838,10 @@ function devoiler() { // la bonne réponse trouvée à l'oreille : les points de
   if (G.id === 'haut' && pts[0]) { pts[0].style.bottom = (q.a > 0 ? 84 : 14) + '%'; pts[0].style.setProperty('--c', q.a > 0 ? NOTE[7].c : NOTE[5].c); }
   if (G.id === 'sens') { const lo = Math.min(...q.ms), hi = Math.max(...q.ms); pts.forEach((p, k) => { p.style.bottom = (hi === lo ? 50 : 16 + (q.ms[k] - lo) / (hi - lo) * 68) + '%'; p.style.setProperty('--c', NOTE[k % 8].c); }); }
 }
-tap($('#drum'), () => {
+tap($('#drum'), ev => {
   audio(); if (!G || G.id !== 'rythme') return;
   tambour(); kick($('#drum'), 'hit', 170); if (G.phase !== 'input') return;
-  const now = performance.now(), q = G.q, span = (q.on[q.on.length - 1] + 1) * B; G.taps.push(now);
+  const now = ev && ev.timeStamp || performance.now(), q = G.q, span = (q.on[q.on.length - 1] + 1) * B; G.taps.push(now); // l'heure du doigt sur l'écran, pas celle où la page a eu le temps de s'en occuper
   const b = document.createElement('i'); b.className = 'bead'; b.style.left = Math.min(98, (now - G.taps[0] + B / 2) / span * 100).toFixed(1) + '%'; $('#beads-b').appendChild(b);
   clearTimeout(G.idle);
   if (G.taps.length >= q.on.length) { G.phase = 'check'; G.idle = setTimeout(jugeRythme, 380); } else G.idle = setTimeout(jugeRythme, 2200);
