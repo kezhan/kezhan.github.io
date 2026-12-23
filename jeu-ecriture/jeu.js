@@ -195,7 +195,7 @@
   // ---------- le sommaire : les étapes ----------
   function fichesDe(e) { return e.prenom ? fichesPrenom() : e.fiches; }
   function sommaire() {
-    ecran('sommaire'); consigne(age === '4' ? 'Choisis ta page' : 'Choisis ta page d’écriture', age + ' ans');
+    ecran('sommaire'); consigne('Choisis ta page', age + ' ans');      // (« … d’écriture » était coupé sur un téléphone)
     var s = '', suivante = -1;
     M.ETAPES[age].forEach(function (e, i) { if (suivante < 0 && !etat.fait[age][e.id]) suivante = i; });
     M.ETAPES[age].forEach(function (e, i) {
