@@ -8,10 +8,19 @@
   var CLE = 'cirque-mots';
 
   /* ───────────── mémoire ───────────── */
+  // On ne reprend de la sauvegarde que ce qui a la bonne forme (son coupé, 1 à 3 étoiles par numéro connu) : une sauvegarde abîmée
+  // ou d'une autre version ne peut ni bloquer le jeu ni ouvrir des numéros par erreur.
   var mem = { son: true, faits: { 4: {}, 7: {} } };
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
-    if (lu && lu.faits && lu.faits[4] && lu.faits[7]) mem = lu;
+    if (lu && typeof lu === 'object') {
+      if (lu.son === false) mem.son = false;
+      if (lu.age === 4 || lu.age === 7) mem.age = lu.age;
+      [4, 7].forEach(function (a) {
+        var f = lu.faits && lu.faits[a];
+        if (f && typeof f === 'object') D.MISSIONS[a].forEach(function (m) { if (f[m.id] === 1 || f[m.id] === 2 || f[m.id] === 3) mem.faits[a][m.id] = f[m.id]; });
+      });
+    }
   } catch (e) { /* pas de mémoire : on joue quand même */ }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
 
@@ -41,8 +50,10 @@
   };
   function choisirVoix() {
     if (!window.speechSynthesis) return;
-    var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
-    voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
+    try {
+      var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+      voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
+    } catch (e) { voix = null; }
   }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
   var dernierDit = '';
@@ -52,7 +63,7 @@
     try {
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(String(txt).replace(/[«»]/g, '').replace(/…/g, ', '));
-      u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = 1.1; if (voix) u.voice = voix;
+      u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = 1.1; try { if (voix) u.voice = voix; } catch (e) { /* voix refusée : celle du système */ }
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix : le texte et les images suffisent */ }
   }
@@ -64,6 +75,11 @@
   var minuteries = [];
   function plusTard(f, ms) { var id = setTimeout(function () { minuteries.splice(minuteries.indexOf(id), 1); f(); }, ms); minuteries.push(id); return id; }
   function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; taire(); }
+  // Quand l'écran vient de changer, on ignore les touchers pendant un instant : le deuxième toucher d'un double toucher (ou un doigt
+  // qui tapote au même endroit) ne doit pas répondre à la question suivante ni lancer un numéro que l'enfant n'a pas encore vu.
+  var pretA = 0;
+  function patience(ms) { pretA = performance.now() + ms; }
+  function tropTot() { return performance.now() < pretA; }
   function icone(id) { return id === 'malle' ? G.malle('animaux') : G.a(id) ? G.img(id) : '<span class="glyphe">' + h(id) + '</span>'; }
 
   /* ───────────── confettis ───────────── */
@@ -109,7 +125,7 @@
   var etat = { ecran: 'accueil', age: 0, im: 0, mission: null, file: [], k: 0, q: null, rate: false, verrou: false, premiers: 0, erreurs: 0, resultats: [] };
 
   function montrer(ecran) {
-    toutArreter(); fete.stop();
+    toutArreter(); fete.stop(); patience(350);
     etat.ecran = ecran; document.body.dataset.ecran = ecran;
     if (etat.age) document.body.dataset.age = etat.age;
     ['accueil', 'programme', 'piste'].forEach(function (e) { $('#' + e).hidden = e !== ecran; });
@@ -201,7 +217,7 @@
   }
   function htmlOption(q, o, i) {
     var dedans, label = '';
-    if (q.forme === 'tuiles') return '<button type="button" class="tuile" data-i="' + i + '">' + h(o.t) + '</button>' + (o.apres ? '<span class="ponct">' + o.apres + '</span>' : '');
+    if (q.forme === 'tuiles') { var ponct = o.apres || (i === q.options.length - 1 ? '.' : ''); return '<span class="case"><button type="button" class="tuile" data-i="' + i + '">' + h(o.t) + '</button>' + (ponct ? '<span class="ponct">' + ponct + '</span>' : '') + '</span>'; }
     if (q.style === 'images') { dedans = G.img(o.img, o.n) + (o.t ? '<span>' + h(o.t) + '</span>' : ''); label = o.t ? '' : ' aria-label="' + o.nom + '"'; }
     else if (q.style === 'malles') dedans = G.malle(o.malle) + '<span>' + h(o.t) + '</span>';
     else if (q.style === 'signes') { dedans = '<b>' + o.t + '</b>'; label = ' aria-label="' + o.nom + '"'; }
@@ -211,7 +227,7 @@
 
   function poser() {
     var q = D.question(prochain(), Math.random), sup = $('#support'), rep = $('#reponses');
-    etat.q = q; etat.rate = false; etat.verrou = false;
+    etat.q = q; etat.rate = false; etat.verrou = false; patience(350);
     majProgres();
     $('#numero').className = q.forme + ' ' + (q.style || '') + (q.support ? '' : ' seul') + ' n' + q.options.length;
     $('#consigne').textContent = typo(q.consigne);
@@ -220,7 +236,7 @@
     $('#capucine').className = 'capucine';
     sup.innerHTML = htmlSupport(q); sup.hidden = !q.support || (q.forme === 'tuiles');
     var opts = q.options.map(function (o, i) { return htmlOption(q, o, i); }).join('');
-    rep.innerHTML = q.forme === 'tuiles' ? '<span class="medaillon">' + G.img(q.support.img) + '</span><p class="bande">' + opts + '<span class="ponct">.</span></p>' : opts;
+    rep.innerHTML = q.forme === 'tuiles' ? (q.support.img ? '<span class="medaillon">' + G.img(q.support.img) + '</span>' : '') + '<p class="bande">' + opts + '</p>' : opts;
     rep.classList.remove('entre'); void rep.offsetWidth; rep.classList.add('entre');
     if (etat.age === 4) plusTard(function () { dire(q.dire || q.consigne); }, 250); else dernierDit = q.consigne;
   }
@@ -229,15 +245,15 @@
 
   function repondre(b) {
     var q = etat.q, i = +b.dataset.i;
-    if (etat.verrou || b.disabled || b.classList.contains('faux')) return;
+    if (etat.verrou || tropTot() || etat.ecran !== 'piste' || b.disabled || b.classList.contains('faux')) return;
     if (i !== q.bonne) {
       b.classList.add('faux'); b.setAttribute('aria-disabled', 'true');
       son.oups();
       if (!etat.rate) { etat.rate = true; etat.erreurs++; }
-      var a = $('#aide'); a.className = 'truc'; a.innerHTML = '<b>Le truc de Capucine</b>' + h(q.aide); a.hidden = false;
+      var a = $('#aide'); a.className = 'truc'; a.innerHTML = '<b>Le truc de Capucine</b>' + h(q.options[i].aide || q.aide); a.hidden = false;
       $('#bulle').classList.add('longue');
       $('#capucine').className = 'capucine explique';
-      if (etat.age === 4) dire(q.aide, true);
+      if (etat.age === 4) dire(q.options[i].aide || q.aide, true);
       return;
     }
     etat.verrou = true;
@@ -255,7 +271,7 @@
     if (etat.age === 4) dire((premier ? 'Bravo ! ' : 'Oui ! ') + q.bilan, true);
     var suite = function () { if (fini()) finMission(); else poser(); };
     if (premier) plusTard(suite, etat.age === 4 ? 2100 : 1500);
-    else { var c = $('#continuer'); c.hidden = false; c.onclick = function () { son.clic(); taire(); suite(); }; plusTard(function () { c.focus({ preventScroll: true }); }, 50); }
+    else { var c = $('#continuer'); c.hidden = false; c.onclick = function () { if (c.hidden) return; c.hidden = true; son.clic(); taire(); suite(); }; plusTard(function () { c.focus({ preventScroll: true }); }, 50); }
   }
 
   /* ───────────── fin d'une mission ───────────── */
@@ -285,40 +301,49 @@
     $('#bravoEtoiles').innerHTML = etoiles(n);
     $('#bravoEtoiles').className = 'n' + n;
     $('#bravoTexte').textContent = typo(texte);
+    $('#retenir').innerHTML = '<b>À retenir</b>' + h(m.retenir);
     var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
     var suivant = gagne && etat.im + 1 < liste.length;
     $('#suivant').hidden = !suivant;
     $('#rejouer').textContent = gagne ? 'Rejouer' : 'Je recommence';
     $('#rejouer').className = gagne ? '' : 'gros';
-    document.body.dataset.ecran = 'bravo';
+    document.body.dataset.ecran = 'bravo'; patience(600);
     $('#bravo').hidden = false;
     $('#bravo').className = gagne ? 'gagne' : 'presque';
     (suivant ? $('#suivant') : $('#rejouer')).focus({ preventScroll: true });
-    if (age === 4) dire(texte + (adresse ? ' Tu gagnes un paquet de cartes !' : '')); else dernierDit = texte;
+    var tout = texte + ' À retenir : ' + m.retenir + (adresse ? ' Tu gagnes un paquet de cartes !' : '');
+    if (age === 4) dire(tout); else dernierDit = tout;
   }
 
   /* ───────────── branchements ───────────── */
   function brancher() {
     document.querySelectorAll('.age').forEach(function (b) {
-      b.addEventListener('click', function () { etat.age = +b.dataset.age; mem.age = etat.age; noter(); son.clic(); programme(true); });
+      b.addEventListener('click', function () { if (tropTot() || etat.ecran !== 'accueil') return; etat.age = +b.dataset.age; mem.age = etat.age; noter(); son.clic(); programme(true); });
     });
-    $('#affiches').addEventListener('click', function (e) { var b = e.target.closest('.affiche'); if (b && !b.disabled) { son.clic(); lancer(+b.dataset.i); } });
+    $('#affiches').addEventListener('click', function (e) { var b = e.target.closest('.affiche'); if (b && !b.disabled && !tropTot() && etat.ecran === 'programme') { son.clic(); lancer(+b.dataset.i); } });
     $('#reponses').addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (b) repondre(b); });
-    $('#heros').addEventListener('click', function () { son.clic(); animerAccueil(); });
-    $('#changer').addEventListener('click', function () { son.clic(); accueil(); });
-    $('#maison').addEventListener('click', function () { son.clic(); programme(false); });
-    $('#suivant').addEventListener('click', function () { son.clic(); lancer(etat.im + 1); });
-    $('#rejouer').addEventListener('click', function () { son.clic(); lancer(etat.im); });
-    $('#versProgramme').addEventListener('click', function () { son.clic(); programme(false); });
+    $('#heros').addEventListener('click', function () { if (etat.ecran !== 'accueil') return; son.clic(); animerAccueil(); });
+    $('#changer').addEventListener('click', function () { if (tropTot() || etat.ecran !== 'programme') return; son.clic(); accueil(); });
+    $('#maison').addEventListener('click', function () { if (etat.ecran !== 'piste') return; son.clic(); programme(false); });
+    // les boutons du carton de fin : un seul toucher compte (le carton se ferme aussitôt)
+    function fin(f) { return function () { if (tropTot() || $('#bravo').hidden) return; son.clic(); f(); }; }
+    $('#suivant').addEventListener('click', fin(function () { lancer(etat.im + 1); }));
+    $('#rejouer').addEventListener('click', fin(function () { lancer(etat.im); }));
+    $('#versProgramme').addEventListener('click', fin(function () { programme(false); }));
     $('#redire').addEventListener('click', function () { if (!mem.son) { mem.son = true; noter(); majSon(); } dire(dernierDit, true); });
     $('#son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (!mem.son) taire(); else son.clic(); });
     document.addEventListener('visibilitychange', function () { document.body.classList.toggle('cache', document.hidden); if (document.hidden) { taire(); fete.stop(); } });
     window.addEventListener('pagehide', taire);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && etat.ecran === 'piste') programme(false); });
-    if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
+    if (window.speechSynthesis) { choisirVoix(); try { if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); } catch (e) { /* tant pis */ } }
   }
 
   dresserAccueil(); brancher(); majSon(); accueil();
   // pour les essais automatiques : l'exercice en cours, sans rien changer au jeu
-  window.__cirque = { etat: etat };
+  // (voir : afficher un exercice donné, pour contrôler la mise en page de chacun)
+  window.__cirque = { etat: etat, voir: function (age, im, it) {
+    var m = D.MISSIONS[age][im];
+    etat.age = age; etat.im = im; etat.mission = m; etat.regle = D.REGLES[age]; etat.file = [it]; etat.k = 0; etat.premiers = 0; etat.erreurs = 0; etat.resultats = [];
+    montrer('piste'); $('#capucine').innerHTML = G.renarde(); poser();
+  } };
 })();
