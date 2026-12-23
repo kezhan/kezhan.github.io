@@ -75,6 +75,8 @@ window.ILE_DES_JEUX = {
      texte: "Encastrer rond, carré et triangle, construire maison et fusée, puis relever 14 tangrams, des pavages, périmètres et aires."},
     {dossier: 'jeu-3d-safari', titre: "Le grand safari", quartier: 'monde', lieu: 'safari',
      texte: "En jeep dans quatre milieux en 3D : photographier les animaux, puis découvrir leurs adaptations, leurs repas et leurs empreintes."},
+    {dossier: 'jeu-ecriture', titre: "Mon cahier d'écriture", quartier: 'lettres', lieu: 'ecriture',
+     texte: "Écrire pour de vrai sur des lignes de cahier : traits et capitales, puis lettres attachées, mots, phrases et dictée."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
