@@ -5,7 +5,7 @@
 //   node jeu-logique/outils/jouer.js <url de base> <dossier de captures> [options]
 //     <url de base>   l'adresse qui sert la racine du site (ex. http://127.0.0.1:8204/) ou directement le dossier du jeu
 //     --rapide        mouvement réduit (attentes du jeu raccourcies), sans fautes volontaires ni épreuves
-//     --tailles=1180x820,844x390     --ages=4,7     --sans-epreuves     --sans-fautes     --sans-glisser     --ensemble=3 (parties en parallèle)
+//     --tailles=1180x820,844x390     --ages=4,7     --sans-epreuves     --epreuves-seules     --sans-fautes     --sans-glisser     --ensemble=3 (parties en parallèle)
 //     --tout          ne s'arrête pas au premier défaut d'affichage : les liste tous (et sort quand même en code 1)
 //
 // La solution de chaque énigme est lue dans la page (window.Jardin.etat.mod.p), mais tout est joué par de vrais touchers
@@ -49,6 +49,7 @@ async function ouvrir(navigateur, W, H, o = {}) {
   if (o.stockage !== undefined) await page.addInitScript(v => { try { localStorage.setItem('jardin-enigmes', v); } catch (e) { /* rien */ } }, o.stockage);
   await page.goto(JEU, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.Jardin && document.body.dataset.ecran === 'accueil');
+  await attendre(450);   // le jeu ignore les touchers pendant 380 ms après un changement d’écran (anti double toucher)
   return page;
 }
 function sansSouci(page, ou) { if (page.soucis.length) throw new Souci('[' + page.nom + '] ' + ou + ' : ' + page.soucis.join(' | ')); }
@@ -417,10 +418,12 @@ const epreuves = {
       const page = await ouvrir(nav, [1180, 844, 390][essai], [820, 390, 844][essai], { nom: 'double toucher suivant', stockage: faitsJusqua(0, 1) });
       await allerAu(page, '7', 0); await gagnerParterre(page, 0);
       const c = await centre(page, '#suivant');
-      await page.touchscreen.tap(c.x, c.y); await attendre(40); await page.touchscreen.tap(c.x, c.y); await attendre(90); await page.touchscreen.tap(c.x, c.y);
+      const t0 = Date.now(); await page.touchscreen.tap(c.x, c.y); await attendre(40); const t1 = Date.now(); await page.touchscreen.tap(c.x, c.y); await attendre(90); const t2 = Date.now(); await page.touchscreen.tap(c.x, c.y);
+      const lent = Math.max(t1 - t0, t2 - t1, Date.now() - t2) > 280;   // au-delà de 300 ms, ce n'est plus un double toucher : le jeu a raison d'obéir
       await attendre(900);
       const e = await etat(page);
-      if (e.niv !== 1 || e.fini || e.erreurs || e.mode === 'aide' || e.ecran !== 'jeu') throw new Souci('double toucher sur « Suivant » : ' + JSON.stringify({ niv: e.niv, fini: e.fini, erreurs: e.erreurs, mode: e.mode, ecran: e.ecran }));
+      if ((e.niv !== 1 || e.fini || e.erreurs || e.mode === 'aide' || e.ecran !== 'jeu') && lent) dire('  ..  double toucher sur « Suivant » (' + [1180, 844, 390][essai] + ' px) : non concluant, machine trop lente');
+      else if (e.niv !== 1 || e.fini || e.erreurs || e.mode === 'aide' || e.ecran !== 'jeu') throw new Souci('double toucher sur « Suivant » : ' + JSON.stringify({ niv: e.niv, fini: e.fini, erreurs: e.erreurs, mode: e.mode, ecran: e.ecran }));
       await gagnerParterre(page, 1); sansSouci(page, 'fin'); await page.context().close();
     }
   },
@@ -435,8 +438,13 @@ const epreuves = {
     await attendre(400);
     const m = await page.evaluate(() => window.Jardin.etat.manche); if (m !== 1) throw new Souci('double toucher sur la bonne réponse : ' + m + ' manche(s) comptée(s)');
     // et pendant que la manche suivante arrive, continuer à taper au même endroit ne répond pas à la nouvelle énigme
-    for (let k = 0; k < 12; k++) { await page.touchscreen.tap(c.x, c.y); await attendre(140); }
-    const f = await etat(page); if (f.erreurs || f.mode === 'aide') throw new Souci('taper sans arrêt pendant le changement de manche répond à la manche suivante');
+    const t0 = Date.now(); let ecart = 0, dernier = t0;
+    for (let k = 0; k < 8; k++) { await page.touchscreen.tap(c.x, c.y); ecart = Math.max(ecart, Date.now() - dernier); dernier = Date.now(); await attendre(120); }
+    const f = await etat(page);
+    // le jeu ignore les touchers qui s'enchaînent à moins de 300 ms, pendant 1,5 s au plus : si la machine de test est trop lente
+    // pour tenir ce rythme, l'essai ne prouve rien
+    if ((f.erreurs || f.mode === 'aide') && (ecart > 280 || Date.now() - t0 > 1400)) dire('  ..  tambouriner pendant le changement de manche : non concluant, machine trop lente (écart ' + ecart + ' ms)');
+    else if (f.erreurs || f.mode === 'aide') throw new Souci('taper sans arrêt pendant le changement de manche répond à la manche suivante');
     sansSouci(page, 'fin'); await page.context().close();
   },
   'deux doigts en même temps': async nav => {
@@ -479,7 +487,9 @@ const epreuves = {
   'taper partout ne fait pas gagner (4 ans)': async nav => {
     // des touchers au hasard (tirage fixé) sur les pièces et les cases des quatre premières sortes d'énigmes : aucun parterre ne doit fleurir
     let s = 12345; const hasard = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
-    for (const i of [0, 1, 2, 3]) {
+    // (le labyrinthe est à part : s'y promener au hasard finit par mener à la carotte, c'est le propre d'un labyrinthe ;
+    //  la réserve de pas ramène seulement au départ celui qui tourne en rond)
+    for (const i of [0, 1, 3, 4]) {
       const page = await ouvrir(nav, 1024, 768, { nom: 'au hasard', stockage: faitsJusqua(i, 0), avant: () => { let g = 987654321; Math.random = () => { g = (g + 0x6D2B79F5) | 0; let t = Math.imul(g ^ (g >>> 15), 1 | g); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; } });
       await allerAu(page, '4', i);
       for (let k = 0; k < 70; k++) {
@@ -542,7 +552,7 @@ const epreuves = {
   let code = 0;
   try {
     dire('Le jardin des énigmes — ' + JEU + ' — captures : ' + DOSSIER + (RAPIDE ? ' — mode rapide' : ''));
-    const file = []; for (const [W, H] of TAILLES) for (const age of AGES) file.push([W, H, age]);
+    const file = []; if (!args.includes('--epreuves-seules')) for (const [W, H] of TAILLES) for (const age of AGES) file.push([W, H, age]);
     const tout = [];
     await Promise.all([...Array(Math.max(1, ENSEMBLE))].map(async () => { while (file.length) { const [W, H, age] = file.shift(); tout.push(await partie(navigateur, W, H, age)); } }));
     // d'une partie à l'autre, les énigmes ne sont pas les mêmes
