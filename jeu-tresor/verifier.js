@@ -1,0 +1,203 @@
+// Contrôle des missions : node verifier.js
+// Les cartes sont tirées au sort : pour chaque étape, on rejoue les 300 premières séries et on résout chaque carte
+// avec un solveur écrit ici, à part. Il faut que la carte soit jouable et qu'elle n'ait qu'une seule bonne réponse.
+'use strict';
+var D = require('./donnees.js'), C = require('./cartes.js'), X;
+X = require('./dessins.js').TRESOR_DESSINS;
+var SERIES = 300, erreurs = 0, total = 0, tirages = 0;
+var HAUT = { N: [0, -1], E: [1, 0], S: [0, 1], O: [-1, 0] }, ROSE = 'NESO';
+function dire(ok, quoi, detail) { total++; if (!ok) erreurs++; console.log((ok ? '  ok   ' : '  FAUX ') + quoi + (detail ? ' : ' + detail : '')); }
+function k(c) { return c[0] + ',' + c[1]; }
+function dans(c, w, h) { return c[0] >= 0 && c[1] >= 0 && c[0] < w && c[1] < h; }
+function uniques(t) { return new Set(t).size === t.length; }
+// le pas à l'écran quand la carte montre le nord sur un autre côté : calculé ici par rotation, sans cartes.js
+function ecran(d, nord) { var v = HAUT[d], i; for (i = 0; i < (nord || 0); i++) v = [-v[1], v[0]]; return v; }
+function suivre(depart, jambes, nord) { var c = depart.slice(), ch = [c.slice()]; jambes.forEach(function (j) { var v = ecran(j.d, nord), i; for (i = 0; i < j.n; i++) { c = [c[0] + v[0], c[1] + v[1]]; ch.push(c); } }); return ch; }
+function symsDistincts(e) { return uniques(e.syms.map(function (s) { return s.x + ',' + s.y; })) && e.syms.every(function (s) { return D.symboles[s.s] && dans([s.x, s.y], e.w || e.n, e.h || e.n); }); }
+function largeur(w, h, depart, passe) {   // les distances depuis une case
+  var d = {}, file = [depart], c, v, i; d[k(depart)] = 0;
+  while (file.length) { c = file.shift(); for (i = 0; i < 4; i++) { v = [c[0] + HAUT[ROSE[i]][0], c[1] + HAUT[ROSE[i]][1]]; if (dans(v, w, h) && !(k(v) in d) && passe(c, v, i)) { d[k(v)] = d[k(c)] + 1; file.push(v); } } }
+  return d;
+}
+function trajetOk(e, nord) {
+  var ch = suivre(e.depart, e.jambes, nord), fin = ch[ch.length - 1];
+  if (!ch.every(function (c) { return dans(c, e.w, e.h); })) return 'le trajet sort de la carte';
+  if (!uniques(ch.map(k))) return 'le trajet repasse sur ses pas';
+  if (e.jambes.length !== e.jambes.filter(function (j, i) { return j.n >= 1 && (!i || (ROSE.indexOf(j.d) + ROSE.indexOf(e.jambes[i - 1].d)) % 2 === 1); }).length) return 'deux lignes droites de suite dans le même axe';
+  if (k(fin) !== k(e.arrivee) || k(fin) === k(e.depart)) return 'arrivée fausse';
+  if (JSON.stringify(ch) !== JSON.stringify(e.chemin)) return 'chemin dessiné différent du trajet';
+  return '';
+}
+
+var CONTROLES = {
+  ou: function (e) {
+    var tous = [e.mot].concat(e.autres);
+    if (!uniques(e.choix) || e.choix.length !== tous.length || e.choix[e.reponse] !== e.mot) return 'choix ou réponse incohérents';
+    if (!tous.every(function (m) { return D.permis[e.objet].indexOf(m) >= 0 && D.mots[m]; })) return 'mot impossible à montrer avec ' + e.objet;
+    if (tous.indexOf('acote') >= 0 && (tous.indexOf('gauche') >= 0 || tous.indexOf('droite') >= 0)) return '« à côté » et « à gauche / à droite » se confondent';
+    if (!D.animaux[e.animal]) return 'animal inconnu';
+    return '';
+  },
+  range: function (e) { return D.range[e.mot] && X.CACHETTES[e.mot] && Object.keys(D.range).join() === Object.keys(X.CACHETTES).join() ? '' : 'cachette inconnue'; },
+  fleches: function (e) {
+    var c = e.depart.slice(), vus = [k(c)], i, v;
+    if (e.dirs.length !== e.n) return 'il manque des flèches';
+    for (i = 0; i < e.dirs.length; i++) { v = HAUT[e.dirs[i]]; c = [c[0] + v[0], c[1] + v[1]]; if (!dans(c, e.w, e.h)) return 'les flèches sortent du quadrillage'; vus.push(k(c)); }
+    return uniques(vus) ? '' : 'le chemin repasse sur une case';
+  },
+  plan: function (e) {
+    if (e.objets.length !== e.n || !uniques(e.objets) || !e.objets.every(function (o) { return D.objets[o] && X.objets.indexOf(o) >= 0; })) return 'objets en double ou inconnus';
+    if (e.objets.filter(function (o) { return o === e.cible; }).length !== 1) return 'la cible doit être une seule fois sur le plan';
+    if (e.proches && !C.FAMILLES.some(function (f) { return f.every(function (o) { return e.objets.indexOf(o) >= 0; }) && f.indexOf(e.cible) >= 0; })) return 'pas de sosie sur le plan';
+    return '';
+  },
+  laby: function (e) {
+    var w = e.w, h = e.h, aretes = 0, x, y, i, v, d;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) for (i = 0; i < 4; i++) if (e.ouv[y * w + x] & (1 << i)) {
+      v = [x + HAUT[ROSE[i]][0], y + HAUT[ROSE[i]][1]];
+      if (!dans(v, w, h) || !(e.ouv[v[1] * w + v[0]] & (1 << ((i + 2) % 4)))) return 'un passage ne s’ouvre que d’un côté';
+      aretes++;
+    }
+    d = largeur(w, h, e.depart, function (a, b, i) { return e.ouv[a[1] * w + a[0]] & (1 << i); });
+    if (Object.keys(d).length !== w * h) return 'une partie du labyrinthe est fermée';
+    if (aretes / 2 !== w * h - 1) return 'il y a une boucle : plusieurs chemins';
+    if (!(d[k(e.tresor)] >= Math.min(w, h))) return 'le coffre est trop près du départ';
+    return d[k(e.tresor)] === e.long ? '' : 'longueur annoncée fausse';
+  },
+  chaud: function (e) { return dans(e.tresor, e.w, e.h) && dans(e.depart, e.w, e.h) && k(e.tresor) !== k(e.depart) ? '' : 'trésor ou départ mal placés'; },
+
+  cases: function (e) {
+    if (!symsDistincts(e) || !uniques(e.syms.map(function (s) { return s.s; }))) return 'symboles mal posés';
+    if (!dans(e.cible, e.w, e.h) || e.w > 8) return 'case hors de la carte';
+    if (e.mode === 'lis' && e.syms.filter(function (s) { return s.s === e.sym && s.x === e.cible[0] && s.y === e.cible[1]; }).length !== 1) return 'le symbole demandé n’est pas dans la case';
+    return '';
+  },
+  noeuds: function (e) {
+    var c = e.cible;
+    if (!(c[0] >= 0 && c[1] >= 0 && c[0] <= e.w && c[1] <= e.h) || c[0] === c[1]) return 'point hors de la grille, ou ambigu';
+    if (e.mode !== 'lis') return '';
+    if (e.choix.length !== 4 || !uniques(e.choix.map(k)) || k(e.choix[e.reponse]) !== k(c)) return 'choix incohérents';
+    return e.choix.every(function (p) { return p[0] >= 0 && p[1] >= 0 && p[0] <= e.w && p[1] <= e.h; }) ? '' : 'un choix est hors de la grille';
+  },
+  boussole: function (e) {
+    var pb = trajetOk(e, e.nord || 0);
+    if (pb) return pb;
+    if (e.jambes.length !== e.jambes.filter(function (j) { return j.n <= (e.max || 3); }).length) return 'ligne droite trop longue';
+    return symsDistincts(e) && !e.syms.some(function (s) { return k([s.x, s.y]) === k(e.depart) || k([s.x, s.y]) === k(e.arrivee); }) ? '' : 'décor mal posé';
+  },
+  legende: function (e) {
+    var compte = {}, ici;
+    if (!symsDistincts(e)) return 'symboles mal posés';
+    e.syms.forEach(function (s) { compte[s.s] = (compte[s.s] || 0) + 1; });
+    if (Object.keys(compte).sort().join() !== e.sortes.slice().sort().join() || !uniques(e.sortes)) return 'la légende ne correspond pas à la carte';
+    if (e.mode === 'combien') return compte[e.sym] === e.reponse && e.choix.filter(function (n) { return n === e.reponse; }).length === 1 && D.symboles[e.sym].pl && e.sym !== 'ruines' ? '' : 'compte faux';
+    ici = e.syms.filter(function (s) { return s.x === e.cible[0] && s.y === e.cible[1]; });
+    if (ici.length !== 1 || ici[0].s !== e.sym) return 'la case ne contient pas le symbole';
+    if (e.mode === 'trouve' && compte[e.sym] !== 1) return 'le symbole à trouver est dessiné plusieurs fois';
+    return '';
+  },
+  coder: function (e) {
+    var pb = trajetOk(e, 0);
+    if (pb) return pb;
+    return symsDistincts(e) && !e.syms.some(function (s) { return e.chemin.map(k).indexOf(k([s.x, s.y])) >= 0; }) ? '' : 'un dessin est posé sur le trajet';
+  },
+  decoder: function (e) {
+    var fins = [], codes = [], pb = '';
+    e.routes.forEach(function (r) {
+      var ch = suivre(e.depart, r.jambes, 0);
+      if (!ch.every(function (c) { return dans(c, e.w, e.h); })) pb = 'un chemin sort de la carte';
+      if (!uniques(ch.map(k))) pb = 'un chemin repasse sur ses pas';
+      if (JSON.stringify(ch) !== JSON.stringify(r.chemin)) pb = 'chemin dessiné différent du code';
+      fins.push(k(ch[ch.length - 1])); codes.push(JSON.stringify(r.jambes));
+    });
+    if (pb) return pb;
+    if (e.routes.length !== 3 || !uniques(fins) || !uniques(codes)) return 'deux chemins se confondent';
+    return codes[e.reponse] === JSON.stringify(e.jambes) && codes.filter(function (c) { return c === JSON.stringify(e.jambes); }).length === 1 ? '' : 'le message ne décrit pas un seul chemin';
+  },
+  echelle: function (e) {
+    var ch = e.chemin, i, virages = 0;
+    if (k(ch[0]) !== k([e.a.x, e.a.y]) || k(ch[ch.length - 1]) !== k([e.b.x, e.b.y]) || e.a.s === e.b.s) return 'le chemin ne relie pas les deux lieux';
+    for (i = 1; i < ch.length; i++) { if (Math.abs(ch[i][0] - ch[i - 1][0]) + Math.abs(ch[i][1] - ch[i - 1][1]) !== 1 || !dans(ch[i], e.w, e.h)) return 'chemin coupé'; if (i > 1 && (ch[i][0] - ch[i - 1][0] !== ch[i - 1][0] - ch[i - 2][0])) virages++; }
+    if (virages !== (e.forme === 'droit' ? 0 : 1)) return 'forme du chemin inattendue';
+    if (e.carreaux !== ch.length - 1 || e.reponse !== (ch.length - 1) * e.unite || e.carreaux < 2) return 'distance fausse';
+    if (e.choix.length !== 4 || !uniques(e.choix) || e.choix.some(function (n) { return n <= 0; }) || e.choix.filter(function (n) { return n === e.reponse; }).length !== 1) return 'choix incohérents';
+    return e.syms.every(function (s) { return ch.map(k).indexOf(s.x + ',' + s.y) < 0 && s.s !== e.a.s && s.s !== e.b.s; }) ? '' : 'un dessin gêne le chemin';
+  },
+  court: function (e) {
+    var mur = {}, d;
+    e.murs.forEach(function (m) { mur[m.x + ',' + m.y] = 1; });
+    if (mur[k(e.depart)] || mur[k(e.tresor)] || k(e.depart) === k(e.tresor) || !uniques(e.murs.map(function (m) { return m.x + ',' + m.y; }))) return 'départ, coffre ou obstacles mal posés';
+    d = largeur(e.w, e.h, e.depart, function (a, b) { return !mur[k(b)]; });
+    if (!(k(e.tresor) in d)) return 'le coffre est enfermé';
+    if (d[k(e.tresor)] !== e.min || e.min < e.minimum) return 'plus court chemin annoncé : ' + e.min + ', trouvé : ' + d[k(e.tresor)];
+    if (e.detour && e.min <= Math.abs(e.depart[0] - e.tresor[0]) + Math.abs(e.depart[1] - e.tresor[1])) return 'aucun détour à faire';
+    return '';
+  },
+  pivot: function (e) {
+    // on fait tourner toute la carte, case par case, dans un tableau : la croix doit tomber sur la réponse, et sur elle seule
+    var n = e.n, g = [], t, x, y, tour, g2, trouve = [], autre;
+    for (y = 0; y < n; y++) { g.push([]); for (x = 0; x < n; x++) g[y].push(''); }
+    if (!symsDistincts(e) || !uniques(e.syms.map(function (s) { return s.s; }))) return 'repères mal posés';
+    e.syms.forEach(function (s) { g[s.y][s.x] = s.s; }); if (g[e.tresor[1]][e.tresor[0]]) return 'la croix est sur un repère'; g[e.tresor[1]][e.tresor[0]] = 'X';
+    function quart(m) { var r = [], i, j; for (i = 0; i < n; i++) { r.push([]); for (j = 0; j < n; j++) r[i].push(m[n - 1 - j][i]); } return r; }
+    g2 = g; for (t = 0; t < e.tours; t++) g2 = quart(g2);
+    for (y = 0; y < n; y++) for (x = 0; x < n; x++) if (g2[y][x] === 'X') trouve.push([x, y]);
+    if (trouve.length !== 1 || k(trouve[0]) !== k(e.image) || k(e.image) === k(e.tresor)) return 'image de la croix fausse';
+    if (!e.tournes.every(function (s) { return g2[s.y][s.x] === s.s; }) || e.tournes.length !== e.syms.length) return 'repères tournés faux';
+    for (tour = 0; tour < 4; tour++) {   // aucune autre rotation ne doit donner les mêmes repères
+      if (tour === e.tours % 4) continue;
+      autre = g; for (t = 0; t < tour; t++) autre = quart(autre);
+      if (e.tournes.every(function (s) { return autre[s.y][s.x] === s.s; })) return 'carte symétrique : deux lectures possibles';
+    }
+    return e.syms.some(function (s) { return Math.max(Math.abs(s.x - e.tresor[0]), Math.abs(s.y - e.tresor[1])) === 1; }) ? '' : 'aucun repère près de la croix';
+  },
+  chasse: function (e) {
+    var ici = null, vus = [], pb = '';
+    if (!symsDistincts(e) || !uniques(e.syms.map(function (s) { return s.s; }))) return 'symboles mal posés';
+    if (e.etapes.length !== e.indices.length || e.etapes[0].k === 'pas' || e.etapes[0].k === 'echelle') return 'la chasse doit partir d’un lieu ou d’une case';
+    e.etapes.forEach(function (i, n) {
+      var c, v, s;
+      if (i.k !== e.indices[n]) pb = 'indice inattendu';
+      if (i.k === 'lieu') { s = e.syms.filter(function (x) { return x.s === i.s; }); if (s.length !== 1) { pb = 'lieu absent ou en double'; return; } c = [s[0].x, s[0].y]; }
+      else if (i.k === 'case') c = i.c;
+      else { v = ecran(i.d, e.nord); c = [ici[0] + v[0] * i.n, ici[1] + v[1] * i.n]; if (i.n < 1 || (i.k === 'echelle' && i.n < 2)) pb = 'distance trop courte'; }
+      if (!dans(c, e.w, e.h) || k(c) !== k(i.c)) pb = 'l’indice ' + (n + 1) + ' ne mène pas à la case prévue';
+      vus.push(k(c)); ici = c;
+    });
+    if (pb) return pb;
+    if (!uniques(vus)) return 'la chasse repasse par une case';
+    if (k(ici) !== k(e.tresor) || e.syms.some(function (s) { return k([s.x, s.y]) === k(ici); })) return 'le trésor n’est pas sur une case vide';
+    return '';
+  }
+};
+
+// ---------- les données elles-mêmes ----------
+console.log('Les mots et les dessins');
+dire(Object.keys(D.symboles).sort().join() === C.SYMS.slice().sort().join() && X.symboles.slice().sort().join() === C.SYMS.slice().sort().join(), 'chaque symbole a un nom et un dessin');
+dire(C.COMPTABLES.every(function (s) { return D.symboles[s] && D.symboles[s].pl; }), 'les symboles à compter ont un pluriel');
+dire(Object.keys(D.objets).sort().join() === C.OBJETS.slice().sort().join() && X.objets.slice().sort().join() === C.OBJETS.slice().sort().join(), 'chaque objet du camp a un nom, une vue de face et une vue d’en haut');
+dire(Object.keys(D.tresors).sort().join() === X.tresors.slice().sort().join(), 'chaque trésor a un nom et un dessin');
+dire(Object.keys(D.permis).every(function (l) { return D.lieux[l] && D.permis[l].every(function (m) { return D.mots[m]; }); }), 'les mots de l’espace sont tous connus');
+dire(Object.keys(CONTROLES).sort().join() === C.sortes.slice().sort().join(), 'chaque sorte de carte a son contrôle');
+
+Object.keys(D.missions).forEach(function (age) {
+  var M = D.missions[age], tresors = M.map(function (q) { return q.tresor; });
+  console.log('\n' + age + ' ans : ' + M.length + ' missions');
+  dire(M.length === 10 && uniques(tresors) && tresors.every(function (t) { return D.tresors[t]; }) && tresors[9] === 'coffre', 'dix missions, dix trésors différents, le grand coffre à la fin');
+  M.forEach(function (q, i) {
+    if (!q.titre || !q.chute || !q.etapes.length) dire(false, (i + 1) + ' ' + q.titre, 'titre, chute ou étapes manquants');
+    q.etapes.forEach(function (def, j) {
+      var c = CONTROLES[def.type], pb = c ? '' : 'sorte inconnue', s, e, vues = {};
+      for (s = 0; s < SERIES && !pb; s++) {
+        e = C.fabriquer(def, C.alea(C.graine(Number(age), i, j, s)));
+        if (def.type === 'court') e.minimum = def.min;
+        pb = c(e); tirages++; vues[JSON.stringify(e)] = 1;
+        if (pb) pb = 'série ' + s + ' : ' + pb;
+      }
+      if (!pb && def.type !== 'range' && Object.keys(vues).length < (def.type === 'ou' ? 2 : def.type === 'noeuds' ? 12 : 20)) pb = 'les cartes ne changent pas assez d’une série à l’autre (' + Object.keys(vues).length + ')';
+      dire(!pb, (i + 1) + '.' + (j + 1) + ' ' + q.titre + ' [' + def.type + (def.mode ? ' ' + def.mode : '') + ']', pb);
+    });
+  });
+});
+console.log('\n' + (total - erreurs) + ' / ' + total + ' contrôles réussis sur ' + tirages + ' cartes tirées' + (erreurs ? ' : ' + erreurs + ' à corriger' : ' : toutes jouables, chacune avec une seule bonne réponse'));
+process.exit(erreurs ? 1 : 0);

@@ -51,6 +51,8 @@ window.ILE_DES_JEUX = {
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
      texte: "Suites, intrus et coffres à images, puis messages codés, morse et codes à deviner avec des indices."},
+    {dossier: 'jeu-engrenages', titre: "La fabrique à engrenages", quartier: 'nombres', lieu: 'engrenages',
+     texte: "À VENIR"},
     {dossier: 'jeu-3d-cubes', titre: "Les cubes de l'architecte", quartier: 'nombres', lieu: 'cubes',
      texte: "Poser des cubes en 3D : recopier, compter, puis construire d'après les vues, les ombres et les patrons."},
 
@@ -71,6 +73,10 @@ window.ILE_DES_JEUX = {
      texte: "Piloter un sous-marin en 3D de la surface jusqu'aux abysses et photographier les animaux de l'océan."},
     {dossier: 'jeu-3d-dinos', titre: "Le musée des dinosaures", quartier: 'sciences', lieu: 'dinos',
      texte: "Remonter de grands squelettes en 3D, fouiller au pinceau, comparer les tailles et voir les dinosaures reprendre vie."},
+    {dossier: 'jeu-potager', titre: "Le potager des saisons", quartier: 'sciences', lieu: 'potager',
+     texte: "À VENIR"},
+    {dossier: 'jeu-meteo', titre: "La station météo", quartier: 'sciences', lieu: 'meteo',
+     texte: "À VENIR"},
 
     /* --- lettres et langues --- */
     {dossier: 'academia', titre: 'Académia', quartier: 'lettres', lieu: 'ecole',
@@ -82,6 +88,8 @@ window.ILE_DES_JEUX = {
     /* à venir */
     {dossier: 'jeu-lettres', titre: "L'école des lettres", quartier: 'lettres', lieu: 'poste',
      texte: "Tracer au doigt les lignes, les chiffres et les lettres, puis les lettres attachées."},
+    {dossier: 'jeu-moulin', titre: "Le moulin à mots", quartier: 'lettres', lieu: 'moulin',
+     texte: "À VENIR"},
 
     /* --- musique --- */
     {dossier: 'partitions', titre: 'Partitions de piano', quartier: 'musique', lieu: 'piano',
@@ -97,11 +105,13 @@ window.ILE_DES_JEUX = {
      apercu: '../jeux/apercus/jeu-tour-du-monde.jpg'},
     {dossier: 'calendriers-avent', titre: "Calendriers de l'avent", quartier: 'monde', lieu: 'avent',
      texte: 'Du 1er au 24 décembre, une fenêtre par jour : un mot en cinq langues et les jeux derrière.',
-     apercu: '../jeux/apercus/vaisseau.jpg'}
+     apercu: '../jeux/apercus/vaisseau.jpg'},
+    {dossier: 'jeu-tresor', titre: "La carte au trésor", quartier: 'monde', lieu: 'tresor',
+     texte: "Lire un plan, suivre la boussole et déchiffrer les cartes pour retrouver les trésors de l'archipel."}
   ],
 
   /* Les lieux modélisés sur l'île (modeles/ile.glb, objets « lieu_<nom> ») et leur nom affiché.
-   * Un lieu sans jeu reste un simple décor : « moulin » est libre pour un prochain jeu. */
+   * Un lieu sans jeu reste un simple décor. */
   lieux: {
     horloge: "La tour de l'horloge", marche: 'Le marché', patisserie: 'La pâtisserie', gare: 'La gare',
     traineau: 'Le chalet du traîneau', flocons: 'La fabrique de flocons', circuits: "L'atelier électrique",
@@ -109,6 +119,7 @@ window.ILE_DES_JEUX = {
     musee: 'Le musée', dinos: 'Le dinosaure', corps: 'La maison du corps', couleurs: "L'atelier des couleurs",
     foret: 'La cabane de la forêt', observatoire: "L'observatoire", ecole: "L'école-château",
     poste: 'La poste des lettres', port: 'Le port', kiosque: 'Le kiosque à musique', piano: 'Le piano géant',
-    ballon: 'La montgolfière', avent: 'Le grand sapin', moulin: 'Le moulin'
+    ballon: 'La montgolfière', avent: 'Le grand sapin', moulin: 'Le moulin à mots', potager: 'Le potager',
+    meteo: 'La station météo', tresor: "L'îlot au trésor", engrenages: 'La fabrique à engrenages'
   }
 };

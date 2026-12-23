@@ -541,6 +541,147 @@ def moulin(f):
     return [('tourne_moulin', p, (0, -1.9, 4.2))]
 
 
+def _roue(c, dents, ep=0.3):
+    """Roue dentée à part, axe le long de y : le rayon suit le nombre de dents, pour que deux roues s'engrènent."""
+    r = 0.105 * dents
+    g = Forme()
+    g.cyl(c, 0, 0, -ep / 2, r, ep, n=16, rx=pi / 2)
+    for k in range(dents):
+        a = k * 2 * pi / dents
+        g.boite(c, (r + 0.1) * sin(a), 0, (r + 0.1) * cos(a) - 0.16, 0.3, ep, 0.32, ry=a)
+    g.cyl(NOIR, 0, -0.06, -ep / 2, r * 0.28, ep, n=8, rx=pi / 2)
+    for k in range(4):                                    # quatre trous peints, pour voir la roue tourner
+        a = k * pi / 2 + 0.4
+        g.cyl(BOIS_F, 0.58 * r * sin(a), -0.03, 0.58 * r * cos(a) - ep / 2, r * 0.17, ep, n=6, rx=pi / 2)
+    return g
+
+
+def engrenages(f):
+    f.boite('#C9744F', 0, 0, 0, 5.6, 3.4, 4.3)            # l'atelier en briques
+    f.boite(GRIS, 0, 0, 4.3, 6.0, 3.8, 0.3)
+    for x in (-2.0, 0.0, 2.0):                            # lanterneaux
+        f.toit('#5B6577', x, 0, 4.6, 3.0, 1.5, 0.8, rz=pi / 2)
+    f.boite(BOIS_F, -2.0, -1.73, 0, 1.1, 0.12, 1.7)
+    f.vitre(2.05, -1.73, 0.6, 0.8, 0.8)
+    f.cyl('#8F4A35', 2.1, 0.9, 4.6, 0.42, 2.6, n=8, r2=0.32)
+    f.cyl(NOIR, 2.1, 0.9, 7.2, 0.4, 0.2, n=8)
+    f.boite(NOIR, 0.25, -1.76, 1.75, 4.6, 0.1, 2.5)       # le panneau qui porte les roues
+    f.cyl(JAUNE, 3.6, -1.4, 0.0, 0.84, 0.3, n=12, rx=1.15)   # une roue de rechange posée contre le mur
+    f.boite(BOIS, -3.9, -1.0, 0.0, 0.3, 0.3, 0.7)         # une bascule : le levier
+    f.boite(ROUGE, -3.9, -1.0, 0.7, 2.6, 0.5, 0.14, ry=0.22)
+    f.sphere(BLEU, -4.9, -1.0, 0.82, 0.3, sub=1)
+    # 12 dents et 8 dents : la page fait tourner la petite une fois et demie plus vite, en sens contraire
+    return [('tourne_roue_a', _roue(ORANGE, 12), (-0.9, -1.98, 3.0)),
+            ('tourne_roue_b', _roue(JAUNE, 8), (1.5, -1.98, 3.0)),
+            ('fumee_engrenages', None, (2.1, 0.9, 7.6))]
+
+
+def potager(f):
+    f.maison(BOIS, T_ROUGE, 2.0, 1.8, 1.7, 0.9, x=-2.2, y=1.9, fen=1)      # la cabane à outils
+    for i, y in enumerate((-1.9, -0.6, 0.7)):             # trois planches de culture
+        f.boite('#7A5A3C', 0.9, y, 0, 4.6, 0.9, 0.22)
+        for k in range(6):
+            x = -1.0 + k * 0.76
+            if i == 0:                                    # carottes : la racine dépasse sous les fanes
+                f.cyl(ORANGE, x, y, 0.16, 0.13, 0.22, n=6)
+                for d in (-0.1, 0.0, 0.1):
+                    f.cyl(VERT, x + d, y, 0.34, 0.04, 0.5, n=4, r2=0.0, ry=d * 3)
+            elif i == 1:                                  # choux et citrouilles
+                if k % 3 == 2:
+                    f.sphere(ORANGE, x, y, 0.5, 0.36, sub=1, ez=0.75)
+                    f.cyl(BOIS_F, x, y, 0.72, 0.05, 0.16, n=4)
+                else:
+                    f.sphere('#8FCB6B', x, y, 0.46, 0.3, sub=1, ez=0.8)
+                    f.sphere(VERT, x, y, 0.36, 0.36, sub=0, ez=0.5)
+            else:                                         # tomates sur tuteurs
+                f.cyl(BOIS, x, y, 0.2, 0.04, 1.5, n=4)
+                f.sphere(VERT, x, y, 0.95, 0.3, sub=0, ez=1.6)
+                for dx, dz in ((-0.2, 0.7), (0.22, 1.0), (-0.1, 1.3)):
+                    f.sphere(ROUGE, x + dx, y - 0.18, dz, 0.13, sub=0)
+    for x in (-2.9, -2.2, -1.5):                          # tournesols devant la cabane
+        f.cyl(VERT, x, 0.5, 0, 0.06, 2.2, n=5)
+        f.cyl(JAUNE, x, 0.4, 1.95, 0.42, 0.1, n=10, rx=pi / 2)
+        f.cyl(BOIS_F, x, 0.34, 2.03, 0.2, 0.1, n=8, rx=pi / 2)
+    f.cyl(BOIS, 2.6, 2.1, 0, 0.07, 2.3, n=5)              # l'épouvantail
+    f.boite(BOIS, 2.6, 2.1, 1.5, 1.8, 0.1, 0.1)
+    f.boite(BLEU, 2.6, 2.1, 1.0, 0.8, 0.3, 0.75)
+    f.sphere('#F1DFAE', 2.6, 2.1, 2.15, 0.32, sub=1)
+    f.cyl(BOIS_F, 2.6, 2.1, 2.35, 0.55, 0.06, n=10)
+    f.cyl(BOIS_F, 2.6, 2.1, 2.4, 0.3, 0.45, n=8, r2=0.0)
+    for k in range(13):                                   # la barrière, ouverte devant
+        x = -3.6 + k * 0.6
+        if abs(x) > 0.7:
+            f.boite(BLANC, x, -3.0, 0, 0.14, 0.1, 0.8)
+    for x in (-2.25, 2.25):
+        f.boite(BLANC, x, -3.0, 0.45, 2.9, 0.08, 0.12)
+    f.cyl('#6FA8DC', -0.6, 2.4, 0, 0.5, 0.9, n=10)        # le tonneau d'eau de pluie
+    return []
+
+
+def meteo(f):
+    f.cyl(PIERRE, 0, 0, 0, 2.3, 0.3, n=12, r2=2.1)
+    for x in (-0.55, 0.55):                               # l'abri blanc à persiennes, sur ses pieds
+        for y in (-0.45, 0.45):
+            f.boite(BLANC, x - 0.4, y - 0.3, 0.3, 0.1, 0.1, 1.0)
+    f.boite(BLANC, -0.4, -0.3, 1.3, 1.5, 1.2, 1.1)
+    for k in range(4):
+        f.boite('#C9D3E0', -0.4, -0.92, 1.42 + k * 0.24, 1.3, 0.06, 0.08)
+    f.pyramide(T_BLEU, -0.4, -0.3, 2.4, 1.9, 1.6, 0.6)
+    f.cyl(BLANC, 0.3, 1.2, 0.3, 0.5, 1.3, n=8)            # le radar dans sa boule
+    f.sphere(BLANC, 0.3, 1.2, 2.1, 0.8, sub=2)
+    f.cyl(GRIS, 1.5, -0.2, 0.3, 0.09, 4.6, n=6)           # le mât : girouette, puis anémomètre
+    f.boite(ROUGE, 1.5, -0.2, 3.7, 1.3, 0.06, 0.1)
+    f.cyl(ROUGE, 2.3, -0.2, 3.6, 0.2, 0.3, n=4, r2=0.0, ry=pi / 2)
+    f.boite(ROUGE, 0.85, -0.2, 3.55, 0.1, 0.06, 0.4)
+    f.cyl(GRIS, -1.6, 0.7, 0.3, 0.07, 3.0, n=6)           # la manche à air
+    for k in range(4):
+        f.cyl(ORANGE if k % 2 == 0 else BLANC, -1.6 - 0.35 - k * 0.4, 0.7, 3.0, 0.3 - k * 0.05, 0.4, n=8,
+              r2=0.25 - k * 0.05, ry=-pi / 2)
+    f.boite(BLANC, 0.9, -1.6, 0.3, 0.5, 0.14, 2.0)        # le grand thermomètre
+    f.boite(ROUGE, 0.9, -1.69, 0.7, 0.14, 0.06, 1.0)
+    f.sphere(ROUGE, 0.9, -1.69, 0.62, 0.2, sub=1)
+    for k in range(5):
+        f.boite(NOIR, 1.03, -1.69, 0.95 + k * 0.25, 0.14, 0.04, 0.04)
+    f.cyl('#BFE3F5', -1.5, -1.3, 0.3, 0.3, 0.8, n=8, r2=0.4, vitre=True)   # le pluviomètre
+    a = Forme()
+    a.cyl(GRIS, 0, 0, -0.1, 0.12, 0.3, n=6)
+    for k in range(3):
+        t = k * 2 * pi / 3
+        a.boite(GRIS, 0.4 * cos(t), 0.4 * sin(t), 0, 0.8, 0.07, 0.07, rz=t)
+        a.sphere(ROUGE, 0.85 * cos(t), 0.85 * sin(t), 0.04, 0.24, sub=1)
+    return [('tourne_anemometre', a, (1.5, -0.2, 4.95))]
+
+
+def tresor(f):
+    for x, y, r in ((-1.6, 2.2, 1.3), (0.2, 2.7, 1.7), (1.9, 2.1, 1.2)):   # les rochers du fond
+        f.sphere(PIERRE, x, y, r * 0.5, r, sub=1, ez=0.9)
+    f.sphere(NOIR, 0.2, 1.75, 0.6, 0.75, sub=1, ey=0.4)   # l'entrée de la grotte
+    f.boite(BOIS_F, 0, -0.2, 0, 1.9, 1.2, 0.95)           # le coffre ouvert
+    for x in (-0.7, 0.7):
+        f.boite(JAUNE, x, -0.2, 0, 0.16, 1.26, 0.98)
+    f.boite(JAUNE, 0, -0.83, 0.45, 0.3, 0.06, 0.3)
+    f.boite(BOIS_F, 0, 0.62, 0.9, 1.9, 0.2, 1.1, rx=-0.35)
+    for x in (-0.7, 0.7):
+        f.boite(JAUNE, x, 0.62, 0.9, 0.16, 0.24, 1.12, rx=-0.35)
+    for x, y, z in ((-0.5, -0.3, 1.0), (0.0, -0.1, 1.1), (0.5, -0.35, 1.0), (-0.2, -0.5, 1.05), (0.3, 0.1, 1.08)):
+        f.sphere(JAUNE, x, y, z, 0.3, sub=1, ez=0.7, vitre=True)
+    f.sphere(ROUGE, 0.1, -0.3, 1.32, 0.14, sub=0)
+    f.sphere(BLEU, -0.4, -0.1, 1.28, 0.12, sub=0)
+    for x, y in ((-1.3, -1.0), (1.2, -0.9), (0.4, -1.3)):  # des pièces tombées
+        f.cyl(JAUNE, x, y, 0.02, 0.16, 0.05, n=8, vitre=True)
+    for rz in (0.78, -0.78):                              # la croix rouge de la carte
+        f.boite(ROUGE, -2.4, -1.6, 0.02, 1.5, 0.3, 0.06, rz=rz)
+    f.cyl(BOIS, 2.2, -1.2, 0, 0.06, 1.5, n=5, ry=0.25)    # la pelle plantée
+    f.boite(GRIS, 2.0, -1.2, 0.0, 0.36, 0.06, 0.45, ry=0.25)
+    f.cyl(BOIS_F, -2.5, 0.8, 0, 0.09, 4.4, n=6)           # le mât et son fanion
+    f.boite(ROUGE, -1.85, 0.8, 3.5, 1.3, 0.05, 0.8)
+    f.boite(JAUNE, -1.85, 0.76, 3.83, 0.5, 0.05, 0.14, ry=0.78)
+    f.boite(JAUNE, -1.85, 0.76, 3.83, 0.5, 0.05, 0.14, ry=-0.78)
+    f.sphere(BOIS, 3.0, 0.8, 0.25, 0.6, sub=1, ex=2.2, ez=0.7, rz=0.5)    # une barque tirée sur le sable
+    f.boite(BOIS_F, 3.0, 0.8, 0.45, 0.2, 1.0, 0.08, rz=0.5)
+    return []
+
+
 # nom du lieu, angle sur l'île (degrés), distance au centre, rayon du terre-plein, modèle
 LIEUX = [
     ('horloge', 270, 25, 3.6, horloge), ('marche', 250, 31, 4.8, marche), ('patisserie', 290, 31, 4.0, patisserie),
@@ -551,7 +692,8 @@ LIEUX = [
     ('foret', 78, 22.5, 3.8, foret), ('observatoire', 270, 0, 3.0, observatoire), ('ecole', 100, 30, 4.4, ecole),
     ('poste', 122, 24.5, 4.0, poste), ('port', 125, 41, 3.6, port), ('kiosque', 150, 30, 3.8, kiosque),
     ('piano', 168, 23.5, 4.0, piano), ('ballon', 185, 32, 4.2, ballon), ('avent', 198, 24, 3.8, avent),
-    ('moulin', 340, 24, 3.4, moulin),
+    ('moulin', 340, 24, 3.4, moulin), ('potager', 133, 33, 3.7, potager), ('engrenages', 114, 35, 3.6, engrenages),
+    ('meteo', 205, 9.6, 2.4, meteo), ('tresor', 165, 54, 3.2, tresor),
 ]
 
 

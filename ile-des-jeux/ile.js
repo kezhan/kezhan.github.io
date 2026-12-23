@@ -292,7 +292,8 @@ function demarrer(gltf) {
 
   const bouge = (nom) => racine.getObjectByName(nom);
   const aiguilleH = bouge('aiguille_h'), aiguilleM = bouge('aiguille_m');
-  const tournants = [[bouge('tourne_eolienne'), 'z', 1.6], [bouge('tourne_moulin'), 'z', 0.7], [bouge('tourne_planetes'), 'y', 0.5]]
+  const tournants = [[bouge('tourne_eolienne'), 'z', 1.6], [bouge('tourne_moulin'), 'z', 0.7], [bouge('tourne_planetes'), 'y', 0.5],
+    [bouge('tourne_anemometre'), 'y', 2.4], [bouge('tourne_roue_a'), 'z', 0.6], [bouge('tourne_roue_b'), 'z', -0.9]]
     .filter((x) => x[0]);
   const ballon = bouge('flotte_ballon');
   const ballonY = ballon ? ballon.position.y : 0;
@@ -529,7 +530,7 @@ function demarrer(gltf) {
     if (baleineEtat.t > 16) {
       baleineEtat.t = 0;
       baleineEtat.a = etat.az + Math.PI / 2 + (Math.random() - 0.5) * 2.4;      /* du côté que la caméra regarde */
-      baleineEtat.r = 58 + Math.random() * 20;
+      baleineEtat.r = 66 + Math.random() * 14;
     }
     const kb = baleineEtat.t / 3.2;
     baleine.visible = kb >= 0 && kb < 1;

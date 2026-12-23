@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La carte au trésor</title>
+<meta name="description" content="Un jeu d’explorateurs pour les 4 et 7 ans : sur, sous, devant, derrière, flèches et labyrinthes, puis quadrillage, boussole, légende, échelle et grande chasse au trésor.">
+<meta name="theme-color" content="#0f6f8c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<div id="decor" aria-hidden="true"></div>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir à la carte des îles" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <ol id="fil" aria-label="Trésors trouvés"></ol>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div class="enseigne">
+      <p class="sur">L’archipel des Mille-Sables</p>
+      <h1>La carte <span>au trésor</span></h1>
+    </div>
+    <div class="duo"><div class="guide" id="guideAccueil"></div><div class="lison" id="lisonAccueil"></div></div>
+    <p class="histoire">Pistache le perroquet a trouvé de vieilles cartes. Lison l’exploratrice cherche quelqu’un pour les lire avec elle : c’est toi ?</p>
+    <div class="ages">
+      <button type="button" class="badge" data-age="4">
+        <span class="photo" data-icone="4"></span>
+        <b>4 ans</b><span class="quoi">Sur, sous, devant, derrière… et des flèches à suivre</span>
+      </button>
+      <button type="button" class="badge" data-age="7">
+        <span class="photo" data-icone="7"></span>
+        <b>7 ans</b><span class="quoi">Quadrillage, boussole, légende et chasse au trésor</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="tableau" hidden>
+    <h2>La carte des îles</h2>
+    <div class="mer">
+      <svg id="sillage" aria-hidden="true"></svg>
+      <ol id="iles"></ol>
+    </div>
+    <div class="butin"><span>Mon butin</span><ol id="butin" aria-label="Les trésors déjà trouvés"></ol></div>
+  </section>
+
+  <section id="mission" hidden>
+    <div id="bulle">
+      <span class="guide" id="guideBulle"></span>
+      <p id="consigne" aria-live="polite"></p>
+      <button type="button" id="redire" aria-label="Écouter la consigne">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+      </button>
+    </div>
+    <div id="parchemin">
+      <div class="onglet"><span id="numero"></span><span id="titre"></span><span id="pas"></span></div>
+      <div id="feuille"></div>
+      <div id="trouve" hidden>
+        <div class="eclat" aria-hidden="true"></div>
+        <div id="objet" aria-hidden="true"></div>
+        <p id="chute" role="status"></p>
+        <button type="button" id="suite" aria-label="Île suivante">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="fin" hidden>
+    <div class="brevet">
+      <div class="haut"><b>ARCHIPEL DES MILLE-SABLES</b><span>brevet officiel</span></div>
+      <div class="milieu">
+        <div class="guide" id="guideFin"></div>
+        <div class="texte">
+          <p class="sur">Les dix îles sont explorées !</p>
+          <h2 id="grade"></h2>
+          <p id="bravo"></p>
+          <div id="tresors" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="tampon" aria-hidden="true">TRÉSOR TROUVÉ</div>
+    </div>
+    <div class="choix">
+      <a id="paquet" hidden><span class="cadeau" aria-hidden="true"></span>Ouvrir mon paquet de cartes</a>
+      <button type="button" id="rejouer">Nouvelles cartes</button>
+      <button type="button" id="changer">Changer d’âge</button>
+      <a href="../jeux/">Retour aux jeux</a>
+    </div>
+  </section>
+</main>
+
+<canvas id="confettis" aria-hidden="true"></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="dessins.js"></script>
+<script src="cartes.js"></script>
+<script src="donnees.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
