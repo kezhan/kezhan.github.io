@@ -27,10 +27,11 @@ const E = {                                                // l'état du monde
 };
 // La caméra : deux angles, le point visé, et la boîte (largeur l, hauteur h) qui doit tenir à l'écran dans la place que
 // l'interface laisse libre (marges haut et bas, en pixels). dz : le zoom à deux doigts.
-const C = { az: .35, el: .3, l: 16, h: 9.4, cible: new V3(0, 1.7, 0), dz: 1, haut: 0, bas: 0, mh: 0, mb: 0, d: 20 };
+const C = { az: .35, el: .3, l: 16, h: 9.4, cible: new V3(0, 1.7, 0), dz: 1, haut: 0, bas: 0, mh: 0, mb: 0, d: 20, etroit: 0 };
 const VUES = {
-  ile: { az: .35, el: .3, l: 15.6, h: 9.6, c: [0, 1.75, 0] }, coupe: { az: .12, el: .15, l: 10.4, h: 10.6, c: [0, -.75, 0] },
+  ile: { az: .35, el: .3, l: 16.8, h: 9.6, c: [0, 1.75, 0] }, coupe: { az: .12, el: .15, l: 10.4, h: 10.6, c: [0, -.75, 0] },
   coulee: { az: .69, el: .4, l: 11, h: 7.4, c: [1.4, 1.4, 1.7] }, delta: { az: .69, el: .46, l: 8.6, h: 5.6, c: [3.4, .5, 4.1] },
+  animaux: { az: .35, el: .36, l: 17.6, h: 11.2, c: [0, 1.2, 1.2] },      // l'île et le bateau qui attend devant
   cone: { az: -.25, el: .3, l: 13, h: 8, c: [0, 1.2, 0] },
   terre: { az: -.52, el: .16, l: 9.3, h: 9.3, c: [0, 0, 0] }, roches: { az: 0, el: .3, l: 9.4, h: 5.2, c: [0, 1.25, -.3] },
   plaques: { az: .45, el: .42, l: 10.6, h: 5.6, c: [0, -.1, 0] }
@@ -83,8 +84,8 @@ void main(){
   float force = .55 / (1. + dist * .035);
 #ifdef LEGER
   // appareil lent : deux ondes simples à la place du bruit
-  float ox = p.x * 1.3 + p.y * .5 + t * .9, oz = p.y * 1.7 - p.x * .6 - t * .7, a = .75 + .37 * (sin(ox) + sin(oz));
-  vec3 N = normalize(vec3(-cos(ox) * .5 * force, 1., -cos(oz) * .6 * force));
+  float ox = p.x * 2.3 + p.y * 1.1 + t * .9, oz = p.y * 2.9 - p.x * 1.7 - t * .7, oy = (p.x - p.y) * 5.3 + t * 1.3, a = .75 + .16 * (sin(ox) + sin(oz)) + .1 * sin(oy);
+  vec3 N = normalize(vec3(-(cos(ox) * .4 + cos(oy) * .25) * force, 1., -(cos(oz) * .45 - cos(oy) * .25) * force));
   float trouble = 2.5 + 2.5 * sin(p.x * 1.1 + p.y * .8);
 #else
   float e = .1, a = vague(p);
@@ -103,7 +104,7 @@ void main(){
   ecume = clamp(ecume * step(prof, .5), 0., 1.);
   c = mix(c, vec3(.96, .99, 1.), ecume);
   c = mix(c, cielBas, smoothstep(26., 240., dist) * .96);
-  float alpha = max(mix(.5, .94, smoothstep(0., .45, prof)), ecume);
+  float alpha = max(mix(mix(.5, .94, smoothstep(0., .45, prof)), 1., smoothstep(.5, .85, prof)), ecume);
   gl_FragColor = vec4(c, mix(alpha, 1., fres) * opacite);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -342,9 +343,9 @@ function monteRoches(g) {
       c.fillStyle = 'rgba(60, 30, 10, .55)'; c.fillRect(0, y0, w, 3);
     }
   }, true);
-  planches.repeat.set(3, 2.4);
-  const table = new THREE.Mesh(new THREE.BoxGeometry(46, .6, 14), new THREE.MeshStandardMaterial({ map: planches, roughness: .72 })); table.position.set(0, -.3, -.4); table.receiveShadow = true; G.roches.add(table);
-  const mur = new THREE.Mesh(new THREE.PlaneGeometry(90, 40), new THREE.MeshStandardMaterial({ color: 0xdfeef6, roughness: 1 })); mur.position.set(0, 12, -7.5); G.roches.add(mur);
+  planches.repeat.set(4, 7);
+  const table = new THREE.Mesh(new THREE.BoxGeometry(60, .6, 40), new THREE.MeshStandardMaterial({ map: planches, roughness: .72 })); table.position.set(0, -.3, 12.5); table.receiveShadow = true; G.roches.add(table);
+  const mur = new THREE.Mesh(new THREE.PlaneGeometry(90, 40), new THREE.MeshBasicMaterial({ color: 0xe9f2f4 })); mur.position.set(0, 12, -7.5); G.roches.add(mur);
   const L = 7, H = 2.7, P = 2.2, Z = -1.3, NIV = 2;
   const eau = new THREE.Mesh(new THREE.BoxGeometry(L - .1, NIV, P - .1), new THREE.MeshStandardMaterial({ color: 0x2f9be0, transparent: true, opacity: .5, roughness: .1, depthWrite: false }));
   eau.position.set(0, NIV / 2 + .03, Z); eau.renderOrder = 3; G.roches.add(eau);
@@ -378,7 +379,7 @@ function montePlaques(g) {
   pose('maison', O.pd, 2.3, -.5, 1.15, -.4); pose('arbre', O.pd, 1.4, .9, 1.2); pose('arbre', O.pd, 3.2, .7, 1); pose('arbre', O.pd, 2.9, -1.2, 1.25);
   o('maison').visible = false; o('arbre').visible = false;
   O.montagne = o('montagne'); O.montagne.material = mat.objet; O.montagne.position.y = -.02; O.montagne.visible = false; ombres(O.montagne, true, false); G.plaques.add(O.montagne);
-  O.asth = new THREE.Mesh(new THREE.BoxGeometry(10.4, 1, 3.9), lave(5, 5, .06, { parPos: true, uni: .72 })); O.asth.position.y = -1.82; G.plaques.add(O.asth);
+  O.asth = new THREE.Mesh(new THREE.BoxGeometry(10.4, 1, 3.9), new THREE.MeshStandardMaterial({ color: 0xd65a2c, emissive: 0x8a2a08, emissiveIntensity: .75, roughness: .9 })); O.asth.position.y = -1.82; G.plaques.add(O.asth);
   O.rift = new THREE.Mesh(new THREE.BoxGeometry(1, 1.28, 3.38), lave(2.4, 2.4, .25, { parPos: true })); O.rift.position.y = -.68; O.rift.visible = false; G.plaques.add(O.rift);
   // les flèches qui montrent le mouvement
   const f = new THREE.Shape(); f.moveTo(-.55, -.16); f.lineTo(.1, -.16); f.lineTo(.1, -.4); f.lineTo(.62, 0); f.lineTo(.1, .4); f.lineTo(.1, .16); f.lineTo(-.55, .16);
@@ -505,7 +506,7 @@ async function regle(s) {
       for (let k = 0; k < 4; k++) delta(k, liste[k] || 0);
     }
     if (s.animaux !== undefined) placeAnimaux(s.animaux);
-    if (s.cam) camVers(s.cam, 1.2); else if (s.vue || s.coupe !== undefined) camVers(E.coupe ? 'coupe' : 'ile', .8);
+    if (s.cam) camVers(s.cam, 1.2); else if (s.vue || s.coupe !== undefined) camVers(E.coupe ? 'coupe' : G.animaux.visible ? 'animaux' : 'ile', .8);
   }
   if (E.vue === 'terre' && s.ouvert !== undefined) ouvert(s.ouvert);
   if (E.vue === 'roches' && s.vue) placeRoches();
@@ -687,7 +688,6 @@ function avance(dt) {
     if (p.mode === 'coulisse') { const cran = Math.min(3, Math.floor(p.t / 2.2)); if (cran > p.cran) { p.cran = cran; E.secousse = .9; M.surSecousse && M.surSecousse(); } p.k += (p.cran * .3 - p.k) * Math.min(1, dt * 14); O.pg.position.z = p.k; O.pd.position.z = -p.k; if (p.t < 8) vif = true; }
     if (p.mode === 'tension') { O.pg.position.z = .1 * p.k; O.pd.position.z = -.1 * p.k; for (const m of O.decor) m.rotation.z = .05 * p.k * Math.sin(t * 30) * (calme ? 0 : 1); vif = true; }
     if (p.mode === 'lache') { for (const m of O.decor) m.rotation.z = (calme ? 0 : .16) * Math.sin(t * 26 + m.position.x) * Math.max(0, 1 - p.t / 1.7); if (p.t < 2) vif = true; }
-    if (O.asth) ambiance = ambiance || !calme;
   }
   feu.avance(dt); fumee.avance(dt);
   if ((feu.vivants || fumee.vivants) && E.vue !== 'ile') vif = true;
@@ -697,14 +697,18 @@ function avance(dt) {
   if (Math.abs(C.mh - C.haut) < .5) C.haut = C.mh; if (Math.abs(C.mb - C.bas) < .5) C.bas = C.mb;
   const H = toile.clientHeight || innerHeight, W = toile.clientWidth || innerWidth, tg = 2 * Math.tan(cam.fov * Math.PI / 360);
   const libre = Math.max(.3, (H - C.haut - C.bas) / H);
-  const d = Math.max(C.h / (tg * libre), C.l / (tg * cam.aspect)) * C.dz, ce = Math.cos(C.el); C.d = d;
+  // écran en hauteur : on regarde l'île d'un peu plus haut et d'un peu plus près, pour qu'elle remplisse mieux l'écran
+  const etroit = E.vue === 'ile' && !E.coupe ? borne((1.2 - W / (H - C.haut - C.bas)) / .6, 0, 1) * (1 - doux(plan.constant < 20 ? 1 : 0)) : 0;
+  C.etroit += (etroit - C.etroit) * Math.min(1, dt * 4);
+  const el = Math.min(1.25, C.el + .24 * C.etroit);
+  const d = Math.max(C.h / (tg * libre), C.l * (1 - .1 * C.etroit) / (tg * cam.aspect)) * C.dz, ce = Math.cos(el); C.d = d;
   const decale = Math.round((C.haut - C.bas) / 2);            // la scène se centre dans la place libre
   if (cam.userData.decale !== decale || cam.userData.w !== W || cam.userData.h !== H) { cam.userData.decale = decale; cam.userData.w = W; cam.userData.h = H; if (decale) cam.setViewOffset(W, H, 0, -decale, W, H); else cam.clearViewOffset(); }
-  cam.position.set(C.cible.x + d * Math.sin(C.az) * ce, C.cible.y + d * Math.sin(C.el), C.cible.z + d * Math.cos(C.az) * ce);
+  cam.position.set(C.cible.x + d * Math.sin(C.az) * ce, C.cible.y + d * Math.sin(el), C.cible.z + d * Math.cos(C.az) * ce);
   cam.lookAt(C.cible);
   if (E.secousse > 0) { E.secousse = Math.max(0, E.secousse - dt * .7); if (!calme) { const a = E.secousse * .16 * d / 30; cam.position.x += hasard(-a, a); cam.position.y += hasard(-a, a); } }
   ciel.position.copy(cam.position); if (etoiles) etoiles.position.copy(cam.position);
-  const cle = C.az.toFixed(4) + C.el.toFixed(4) + d.toFixed(3) + C.cible.x.toFixed(3) + C.cible.y.toFixed(3) + C.cible.z.toFixed(3) + decale;
+  const cle = C.az.toFixed(4) + el.toFixed(4) + d.toFixed(3) + C.cible.x.toFixed(3) + C.cible.y.toFixed(3) + C.cible.z.toFixed(3) + decale;
   if (cle !== vuCam) { vuCam = cle; vif = true; }
   return vif ? 2 : ambiance ? 1 : 0;
 }
@@ -790,6 +794,7 @@ void main(){
 export const M = {
   prepare, regle, vue, camVers, coupe, niveau, eruption, flux, couler, grandir, refroidir, sauve, plonge, ouvert, plaques, lache, ancre, ecran, sous, cherche,
   marche, attends, bouge, jets, E, C, O, VUES,
+  sousPoint,
   voulu: null, surTouche: null, surSecousse: null, surPerte: null, apresImage: null, tour: 0, ips: 60, qualite: 'haut', perdu: 0,
   marges(haut, bas) { C.mh = Math.max(0, haut); C.mb = Math.max(0, bas); },      // la place prise par l'interface, en pixels
   cam() { return { x: cam.position.x, y: cam.position.y, z: cam.position.z, d: C.d, el: C.el, az: C.az }; },

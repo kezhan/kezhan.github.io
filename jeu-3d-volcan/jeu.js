@@ -133,7 +133,13 @@ function nettoie() {
   $('aide').hidden = true; $('outils').hidden = true; $('outils').innerHTML = ''; $('choix').hidden = true; $('choix').innerHTML = '';
   $('suite').hidden = true; $('points').hidden = true; $('consigne').classList.remove('oui'); $('texte').textContent = '';
 }
-function repere(nom) { M.E.repere = nom; if (!nom) $('repere').hidden = true; }
+function repere(nom) {
+  M.E.repere = nom; if (!nom) { $('repere').hidden = true; return; }
+  // ce qu'on montre est au bord de l'écran ou derrière le volcan ? l'île tourne pour l'amener devant
+  const v = M.E.vue === 'ile' && !M.E.coupe && M.ancre(nom); if (!v || Math.hypot(v.x, v.z) < 2) return;
+  const p = M.ecran(v), bord = Math.min(70, innerWidth * .16);
+  if (!p.devant || p.x < bord || p.x > innerWidth - bord) M.camVers(null, 1.2, { az: Math.atan2(v.x, v.z) + .15 });
+}
 M.apresImage = () => {
   const nom = M.E.repere; if (!nom) return;
   const v = M.ancre(nom), r = $('repere'); if (!v) { r.hidden = true; return; }
