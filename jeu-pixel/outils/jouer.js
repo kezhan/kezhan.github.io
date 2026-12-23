@@ -2,6 +2,7 @@
 //   adresse  : http://localhost:8765/jeu-pixel/ par défaut (le site doit être servi depuis sa racine : python3 -m http.server 8765)
 //   captures : un dossier où ranger une image de chaque écran ('' = aucune capture)
 //   tailles  : liste séparée par des virgules, parmi 1180x820,820x1180,1024x768,844x390,390x844 (toutes par défaut ; les deux dernières sont tactiles)
+//              suivie de « tout » pour jouer aussi le robot et les cas tordus (faits d'office quand aucune taille n'est donnée) ; « aucune tout » : seulement eux
 // À chaque taille : les 12 étapes des 4 ans et les 15 des 7 ans jusqu'au bout, une erreur volontaire à chaque étape (l'aide doit s'ouvrir et expliquer,
 // l'étape ne doit pas être gagnée), un trait glissé (souris ou doigt, sans que la page défile), l'écran de fin, l'atelier libre et la galerie,
 // la mémoire après rechargement. Partout : erreurs de console, page qui défile, bouton hors écran, cible de moins de 44 px, texte coupé, taille des cases.
@@ -13,7 +14,7 @@ const { chromium } = require('playwright');
 const ADR = process.argv[2] || 'http://localhost:8765/jeu-pixel/';
 const CAP = process.argv[3] || '';
 const TOUTES = ['1180x820', '820x1180', '1024x768', '844x390', '390x844'];
-const TAILLES = (process.argv[4] ? process.argv[4].split(',') : TOUTES).map(t => { const m = t.split('x'); return { nom: t, w: +m[0], h: +m[1], tactile: t === '844x390' || t === '390x844' }; });
+const TAILLES = (process.argv[4] ? process.argv[4].split(',').filter(t => TOUTES.indexOf(t) >= 0) : TOUTES).map(t => { const m = t.split('x'); return { nom: t, w: +m[0], h: +m[1], tactile: t === '844x390' || t === '390x844' }; });
 const soucis = [], remarques = [], casesMin = {};
 const dit = (ok, t) => { if (!ok) soucis.push(t); console.log((ok ? '  ok    ' : '  ECHEC ') + t); };
 const souci = t => { if (soucis.indexOf(t) < 0) { soucis.push(t); console.log('  ECHEC ' + t); } };
@@ -232,7 +233,7 @@ async function jouerAge(p, age, t, voirTout) {
     const e = await etat(p);
     if (e.ecran !== 'jeu' || e.i !== i) { souci(ou0 + ' : étape ' + (i + 1) + ' pas affichée (écran ' + e.ecran + ', étape ' + (e.i + 1) + ')'); return false; }
     const ou = ou0 + ' ' + String(i + 1).padStart(2, '0') + '-' + e.type;
-    if (!await jouerEtape(p, ou, voirTout || i < 3 || e.cols >= 10)) return false;
+    if (!await jouerEtape(p, ou, true)) return false;
     await bouton(p, '#suivant');
   }
   await pause(p, 600);
@@ -413,7 +414,7 @@ async function tordus(nav) {
   }
 
   // à 4 ans, tout est dit : consigne, couleur, aide, bravo ; et le son coupé fait taire la voix
-  p = await ouvrir(nav, T, { avant: () => { window.__dits = []; const faux = { getVoices: () => [{ lang: 'fr-FR', name: 'f' }], cancel() {}, speak(u) { window.__dits.push(u.text); }, addEventListener() {} }; try { Object.defineProperty(window, 'speechSynthesis', { value: faux, configurable: true }); } catch (e) { /* rien */ } } });
+  p = await ouvrir(nav, T, { avant: () => { window.__dits = []; const faux = { getVoices: () => [], cancel() {}, speak(u) { window.__dits.push(u.text); }, addEventListener() {} }; try { Object.defineProperty(window, 'speechSynthesis', { value: faux, configurable: true }); } catch (e) { /* rien */ } } });
   await p.click('.age[data-age="4"]'); await pause(p, 100); await p.locator('#cadres .cadre').first().click(); await pause(p, 250);
   e = await etat(p); const autreK = [...new Set(e.cible.split(''))].filter(k => k !== 'J')[0], autreNom = { B: 'bleu', C: 'turquoise', T: 'violet' }[autreK];
   await p.click('#palette .pot[data-c="' + autreK + '"]'); await toucher(p, e.cible.indexOf('J')); await pause(p, 600);
@@ -421,7 +422,7 @@ async function tordus(nav) {
   let dits = await p.evaluate(() => window.__dits);
   dit(dits.length >= 5 && dits.some(d => /modèle/.test(d)) && dits.some(d => /Touche le cadre/.test(d)) && dits.some(d => d === autreNom) && dits.some(d => /cette case est jaune/.test(d)), 'à 4 ans la voix dit le mur, la consigne, la couleur choisie, l’aide et le bravo (' + dits.length + ' phrases)');
   dit(dits.every(d => !/[«»]|undefined|NaN|null/.test(d)), 'aucune phrase dite ne contient de guillemet ni de valeur vide');
-  await p.click('#son'); await p.evaluate(() => { window.__dits.length = 0; }); await p.click('#suivant'); await pause(p, 300);
+  await p.click('#suivant'); await pause(p, 200); await p.click('#son'); await p.evaluate(() => { window.__dits.length = 0; }); await p.click('#maison'); await p.locator('#cadres .cadre').nth(1).click(); await pause(p, 300);
   dits = await p.evaluate(() => window.__dits); dit(dits.length === 0 && await p.locator('#son').getAttribute('aria-pressed') === 'true', 'son coupé : plus aucune phrase dite, le bouton le montre');
   await p.reload(); await p.waitForSelector('.age'); dit(await p.locator('#son').getAttribute('aria-pressed') === 'true', 'son coupé : le choix est gardé après rechargement');
   await p.ctx.close();
