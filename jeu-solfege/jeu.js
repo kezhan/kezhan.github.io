@@ -4,8 +4,9 @@
 var S = window.Solfege, N = S.PAR_ID, F = S.FIGURES;
 var $ = function (s) { return document.querySelector(s); };
 var CALME = window.matchMedia('(prefers-reduced-motion: reduce)');
-// ?essai : pour les essais automatiques, le jeu va plus vite et montre la question en cours (window.__essai)
-var ESSAI = /[?&]essai\b/.test(location.search), VIT = ESSAI ? 0.25 : 1;
+// ?essai : pour les essais automatiques, le jeu va quatre fois plus vite et montre la question en cours (window.__essai) ;
+// ?essai=lent : pareil, mais à la vraie vitesse
+var ESSAI = /[?&]essai\b/.test(location.search), VIT = ESSAI && !/[?&]essai=lent\b/.test(location.search) ? 0.25 : 1;
 var ENCRE = '#2b2140';
 var PLUMES = ['#ff8f7d', '#62c3d6', '#b497ea', '#8bcf78', '#ffb663', '#f48fc0'];
 var ARC = ['#e9503f', '#f39a2b', '#f4cf3a', '#59b866', '#35b5b0', '#4a86e0', '#8d62d8', '#e9503f'];
@@ -19,22 +20,33 @@ function T(ms) { return ms * VIT; }
 function notePos(pos) { return S.NOTES.filter(function (n) { return n.pos === pos; })[0]; }
 function motTemps(t) { return t === 0.5 ? 'un demi-temps' : t + ' temps'; }
 function chiffre(t) { return t === 0.5 ? '½' : String(t); }
+// la typographie française : une espace insécable avant ? ! : ; et à l'intérieur des guillemets
+function typo(t) { return String(t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
+function soigner(el) {
+  var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n, t;
+  while ((n = w.nextNode())) { t = typo(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
+}
 
 /* ───────────── ce qui est gardé dans le navigateur (rien ne sort de l'appareil) ───────────── */
 var CLE = 'oiseaux-sur-le-fil', mem = { son: true, fait: { 4: {}, 7: {} } };
 try {
   var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
-  if (lu && typeof lu === 'object') { if (lu.son === false) mem.son = false; [4, 7].forEach(function (a) { if (lu.fait && lu.fait[a] && typeof lu.fait[a] === 'object') mem.fait[a] = lu.fait[a]; }); }
+  // on ne reprend que ce qui a un sens : les étapes qui existent, notées réussies (une sauvegarde abîmée ne casse rien)
+  if (lu && typeof lu === 'object') { if (lu.son === false) mem.son = false; [4, 7].forEach(function (a) { var f = lu.fait && lu.fait[a]; if (f && typeof f === 'object') S.ETAPES[a].forEach(function (x) { if (f[x.id] === 1 || f[x.id] === true) mem.fait[a][x.id] = 1; }); }); }
 } catch (e) { /* navigation privée : on joue sans mémoire */ }
 function noter() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
 
-var etat = { ecran: 'accueil', age: 4, i: 0, acquis: 0, q: null, premier: true, verrou: false, gen: 0, aide: null, dernier: '', portrait: false };
+var etat = { ecran: 'accueil', age: 4, i: 0, acquis: 0, q: null, premier: true, verrou: false, gen: 0, aide: null, dernier: '', portrait: false, forme: '', calme: 0, serie: [] };
 if (ESSAI) window.__essai = etat;
 function etapes() { return S.ETAPES[etat.age]; }
 function etape() { return etapes()[etat.i]; }
 function ouverte(i) { return i === 0 || !!mem.fait[etat.age][etapes()[i].id] || !!mem.fait[etat.age][etapes()[i - 1].id]; }
 // une action plus tard, oubliée si on a changé de question entre-temps
 function apres(ms, fn) { var g = etat.gen; return setTimeout(function () { if (g === etat.gen) fn(); }, ms); }
+// On ne répond pas pendant qu'une séquence joue, pendant une aide, ni dans le tiers de seconde qui suit un changement d'écran :
+// le deuxième toucher d'un double toucher ne doit pas répondre à la place de l'enfant.
+function occupe() { return etat.verrou || !!etat.aide || performance.now() < etat.calme; }
+function souffler() { etat.calme = performance.now() + (VIT < 1 ? 220 : 350); }
 
 /* ───────────── les sons (Web Audio) : un timbre doux, juste (la = 440 Hz) ───────────── */
 var ac = null, sortie = null, actifs = [], voix = null;
@@ -45,11 +57,12 @@ function audio() {
       var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
       ac = new C(); sortie = ac.createGain(); sortie.gain.value = 0.6; sortie.connect(ac.destination);
     }
-    if (ac.state === 'suspended') ac.resume();
+    if (ac.state !== 'running' && !document.hidden) ac.resume();
   } catch (e) { ac = null; }
   return ac;
 }
-function muet() { return !audio(); }
+// pas de son : coupé par l'enfant, absent du navigateur, ou pas (encore) autorisé à jouer. Alors le son se montre en images.
+function muet() { var a = audio(); return !a || a.state !== 'running'; }
 function brancher(o, g, t, fin) { o.connect(g); o.start(t); o.stop(fin); }
 // une note chantée : la fondamentale et trois harmoniques très légères, attaque douce, fin sans clic
 function ton(midi, quand, duree, vol) {
@@ -89,25 +102,41 @@ var son = {
   fanfare: function () { [60, 64, 67, 72, 76, 79, 84].forEach(function (m, i) { ton(m, i * 0.11, 0.4, 0.6); }); }
 };
 function choisirVoix() {
-  if (!window.speechSynthesis) return;
-  var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
-  voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
+  try {
+    if (!window.speechSynthesis) return;
+    var toutes = speechSynthesis.getVoices(), v = toutes.filter(function (x) { return /^fr/i.test(x.lang); });
+    voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
+    sansFrancais = toutes.length > 0 && !voix;
+    if (sansFrancais) voixEtat = 'non'; else if (voix && voixEtat === 'non') voixEtat = '';
+    majVoix();
+  } catch (e) { voix = null; }
 }
-var dernierDit = '';
-// dit le texte à voix haute et rend le temps (en ms) qu'il faut à peu près pour le dire
-function dire(html) {
-  var txt = texte(html).replace(/½/g, 'un demi');
-  dernierDit = txt;
-  if (!mem.son || !window.speechSynthesis) return 0;
+// La voix : 'oui' dès qu'on l'a entendue commencer une phrase, 'non' si le navigateur n'en a pas (ou pas de française), '' tant qu'on ne sait pas.
+var voixEtat = window.speechSynthesis && window.SpeechSynthesisUtterance ? '' : 'non', sansFrancais = false, enCours = null;
+function majVoix() { var b = $('#redire'); if (b) b.classList.toggle('sans-voix', voixEtat === 'non'); }
+function sansVoix() { return !mem.son || voixEtat === 'non'; }
+// Dit le texte à voix haute, puis appelle fin() quand c'est dit. Sans voix (absente, muette ou son coupé), fin() vient tout de suite :
+// le jeu n'attend jamais une voix qui ne parlera pas.
+function dire(html, fin) {
+  var txt = texte(html).replace(/½/g, 'un demi').replace(/\u00a0/g, ' '), fini = false, g = etat.gen, m1 = 0, m2 = 0;
+  function suite() { if (fini) return; fini = true; clearTimeout(m1); clearTimeout(m2); if (enCours === suite) enCours = null; if (fin && g === etat.gen) fin(); }
+  if (enCours) { var avant = enCours; enCours = null; avant(); }
+  if (!mem.son || voixEtat === 'non' && !window.speechSynthesis) { suite(); return; }
   try {
     speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(txt);
+    var u = new SpeechSynthesisUtterance(txt), parti = false;
     u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = 1.08; if (voix) u.voice = voix;
+    u.onstart = function () { parti = true; if (voixEtat !== 'oui') { voixEtat = 'oui'; majVoix(); } };
+    u.onend = u.onerror = suite;
+    if (sansFrancais) { suite(); return; }                    // pas de voix française : on ne fait pas lire du français par une voix étrangère
     speechSynthesis.speak(u);
-  } catch (e) { return 0; }
-  return ESSAI ? 0 : Math.min(6500, 500 + 68 * txt.length);
+    if (ESSAI && VIT < 1 || voixEtat === 'non') { suite(); return; }
+    enCours = suite;
+    m1 = setTimeout(function () { if (!parti) { if (voixEtat === '') { voixEtat = 'non'; majVoix(); } suite(); } }, 1100);   // rien n'a commencé : pas de voix ici
+    m2 = setTimeout(suite, Math.min(9000, 1500 + 90 * txt.length));                                                 // au cas où la fin ne serait jamais annoncée
+  } catch (e) { if (voixEtat === '') { voixEtat = 'non'; majVoix(); } suite(); }
 }
-function chut() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+function chut() { var f = enCours; enCours = null; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } if (f) f(); }
 
 /* ───────────── dessins : l'oiseau, la portée, la clé, les figures ───────────── */
 function etiquette(x, y, t, cls) {
@@ -137,11 +166,19 @@ function oiseau(x, y, o) {
 function cle(x, y, g) {
   return '<g class="cle" transform="translate(' + x + ' ' + y + ') scale(' + (g / 10) + ')"><path d="M-4.6 20.6C-6 27 3.4 29.4 3.2 22L-.6-33C-2-44.5 6.4-49 7.2-39.6C8-30 -1.6-24.6 -7.6-15.4C-14.6-4.6 -10.2 10.2 1 10.2C10.6 10.2 12.2-4.2 4-7.6C-3.2-10.6 -8.6-2.6 -4.4 2.2"/><circle cx="-3.6" cy="20.4" r="2.9"/></g>';
 }
+// La forme du dessin suit celle du cadre : en hauteur (540 × 600), ou en largeur (de 800 à 1000 × 430), pour que rien ne soit
+// plus petit qu'il ne faut. px : la taille d'une unité du dessin à l'écran ; doigt(r) : un rayon d'au moins 23 px à l'écran.
+function gabarit(o) {
+  o = o || {};
+  var c = $('#cadre'), cw = c.clientWidth || 1000, ch = c.clientHeight || 430, p = cw < ch * 1.05, H = p ? (o.Hp || 600) : (o.H || 430);
+  var W = p ? (o.Wp || 540) : o.fixe ? 1000 : Math.round(borne(H * cw / ch, 800, 1000) / 20) * 20;
+  return { W: W, H: H, p: p, px: Math.min(cw / W, ch / H) };
+}
 function geo(o) {
   o = o || {};
-  var c = $('#cadre'), p = c.clientWidth < c.clientHeight * 1.05, W = p ? (o.Wp || 540) : 1000, m = p ? 20 : 34, g = (p && o.gp) || o.g || (p ? 40 : 46);
-  etat.portrait = p;
-  return { W: W, H: p ? (o.Hp || 600) : (o.H || 430), g: g, p: p, x0: m, x1: W - m, yb: (p && o.ybp) || o.yb || (p ? 372 : 306) };
+  var f = gabarit(o), p = f.p, W = f.W, m = p ? 20 : 34, g = (p && o.gp) || o.g || (p ? 40 : 46);
+  etat.portrait = p; etat.forme = f.W + '/' + f.H + '/' + Math.round(f.px * 8); etat.formeO = o;
+  return { W: W, H: f.H, g: g, p: p, x0: m, x1: W - m, yb: (p && o.ybp) || o.yb || (p ? 372 : 306), px: f.px, doigt: function (r) { return Math.max(r, 23 / f.px); } };
 }
 function yDe(G, pos) { return G.yb - pos * G.g / 2; }
 function scene(svg, G, cls) { $('#scene').innerHTML = '<svg viewBox="0 0 ' + G.W + ' ' + G.H + '" class="' + (cls || '') + '" preserveAspectRatio="xMidYMid meet">' + svg + '</svg>'; }
@@ -197,7 +234,7 @@ function mesuresSVG(G, mes, o) {
     x += u * 0.5;
     m.forEach(function (it, j) {
       var w = unites(it.f) * u, cx = x + w / 2, pos = it.n ? N[it.n].pos : 4, y = yDe(G, pos), suiv = m[j + 1], haut, e;
-      var L = { x: cx, y: it.f === 'trou' || F[it.f].silence ? yDe(G, 4) : y, f: it.f, n: it.n, bas: G.yb + (pos < 0 ? 2.2 : 1.6) * g };
+      var L = { x: cx, y: it.f === 'trou' || F[it.f].silence ? yDe(G, 4) : y, f: it.f, n: it.n, bas: G.yb + 2.15 * g };
       if (it.f === 'trou') s += '<g class="trou"><rect x="' + (cx - 1.1 * g) + '" y="' + (G.yb - 4.6 * g) + '" width="' + 2.2 * g + '" height="' + 5.2 * g + '" rx="' + 0.4 * g + '"/><text x="' + cx + '" y="' + yDe(G, 4) + '" font-size="' + 2.2 * g + '">?</text></g>';
       else if (F[it.f].silence) s += silenceSVG(it.f, cx, G);
       else if (it.f === 'croches') {
@@ -294,7 +331,7 @@ function ruban(seq, plage, fin) {
   b.innerHTML = s; r.hidden = false;
 }
 function annoncer(t, tenace) {
-  var a = $('#annonce'); a.innerHTML = t; a.hidden = !t; a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop');
+  var a = $('#annonce'); a.innerHTML = typo(t); a.hidden = !t; a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop');
   clearTimeout(annoncer.m); if (t && !tenace) annoncer.m = setTimeout(function () { a.hidden = true; }, 2600);
 }
 // joue une séquence en gardant les réponses verrouillées jusqu'à la fin
@@ -316,18 +353,19 @@ function cartes(liste, quand, cls) {
   var r = $('#reponses');
   r.className = cls || '';
   r.innerHTML = liste.map(function (c) { return '<button type="button" class="carte" data-v="' + c.v + '"' + (c.nom ? ' aria-label="' + c.nom + '"' : '') + '>' + c.html + '</button>'; }).join('');
-  r.onclick = function (e) { var b = e.target.closest('.carte'); if (!b || etat.verrou || etat.aide) return; son.clic(); quand(b.dataset.v, b); };
+  r.onclick = function (e) { var b = e.target.closest('.carte'); if (!b || occupe()) return; son.clic(); quand(b.dataset.v, b); };
+  soigner(r);
 }
 function marquer(b, ok) { if (!b) return; b.classList.remove('bon', 'non'); void b.offsetWidth; b.classList.add(ok ? 'bon' : 'non'); }
 function surScene(fn) {
-  $('#scene').onclick = function (e) { var o = e.target.closest('[data-k]'); if (!o || etat.verrou || etat.aide) return; fn(o.dataset.k, o); };
+  $('#scene').onclick = function (e) { var o = e.target.closest('[data-k]'); if (!o || occupe()) return; fn(o.dataset.k, o); };
 }
 // au clavier de l'ordinateur, Entrée ou Espace sur un oiseau vaut un toucher
 document.addEventListener('keydown', function (e) {
   var o = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('svg [data-k]');
   if (o) { e.preventDefault(); o.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
 });
-function outils(html) { $('#outils').innerHTML = html; }
+function outils(html) { $('#outils').innerHTML = html; soigner($('#outils')); }
 var B_ECOUTER = '<button type="button" id="ecouter" class="outil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg><span>Réécouter</span></button>';
 var B_FLECHES = '<button type="button" id="haut" class="outil rond" aria-label="Monter l’oiseau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M5 12l7-7 7 7" fill="none"/></svg></button><button type="button" id="bas" class="outil rond" aria-label="Descendre l’oiseau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M5 12l7 7 7-7" fill="none"/></svg></button>';
 function carteValider(mot) { return [{ v: 'ok', html: vignette('ok') + '<span>' + (mot || 'Valider') + '</span>' }]; }
@@ -336,7 +374,7 @@ function poseur(G, st, o) {
   var xs = o.xs, s = (o.s || 1) * G.g / 40;
   function dessin(i) {
     var p = st.pos[i], t = '';
-    if (xs.length > 1) t += '<g class="rang' + (i === st.actif ? ' actif' : '') + '" transform="translate(' + xs[i] + ' ' + (G.yb + 2.9 * G.g) + ')"><circle r="' + 0.5 * G.g + '"/><text y="1" font-size="' + 0.62 * G.g + '">' + (i + 1) + '</text></g>';
+    if (xs.length > 1) t += '<g class="rang' + (i === st.actif ? ' actif' : '') + '" transform="translate(' + xs[i] + ' ' + (G.yb + 2.9 * G.g) + ')"><circle class="hit" r="' + G.doigt(0.7 * G.g) + '"/><circle r="' + 0.5 * G.g + '"/><text y="1" font-size="' + 0.62 * G.g + '">' + (i + 1) + '</text></g>';
     if (p !== null) t += oiseau(xs[i], yDe(G, p), { s: s, c: o.c ? o.c[i] : PLUMES[i % 6], fil: p >= 0 && p % 2 === 0, supp: p === -2, cls: 'pose' + (i === st.actif ? ' actif' : ''), id: 'pose' + i });
     return t;
   }
@@ -345,19 +383,19 @@ function poseur(G, st, o) {
     maj: function () { xs.forEach(function (x, i) { var e = $('#rang' + i); if (e) e.innerHTML = dessin(i); }); },
     mettre: function (i, p, muet2) { p = borne(p, o.min, o.max); var change = st.pos[i] !== p || st.actif !== i; st.pos[i] = p; st.actif = i; api.maj(); if (change && !muet2 && o.quand) o.quand(i, p); },
     brancher: function () {
-      var svg = $('#scene svg'), tenu = -1;
+      var svg = $('#scene svg'), tenu = -1, doigt = null;
       function ou(e) { var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
       function place(e) { var l = ou(e); api.mettre(tenu, Math.round((G.yb - l.y) / (G.g / 2))); }
       svg.addEventListener('pointerdown', function (e) {
-        if (etat.verrou || etat.aide) return;
+        if (occupe() || tenu >= 0) return;                    // un deuxième doigt ne déplace rien
         var l = ou(e), i = 0;
         if (l.x < G.x0 + 2.6 * G.g || l.y > yDe(G, o.min) + G.g || l.y < yDe(G, o.max) - G.g) return;
         xs.forEach(function (x, j) { if (Math.abs(l.x - x) < Math.abs(l.x - xs[i])) i = j; });
-        tenu = i; try { svg.setPointerCapture(e.pointerId); } catch (er) { /* rien */ } place(e); e.preventDefault();
+        tenu = i; doigt = e.pointerId; try { svg.setPointerCapture(e.pointerId); } catch (er) { /* rien */ } place(e); e.preventDefault();
       });
-      svg.addEventListener('pointermove', function (e) { if (tenu >= 0 && !etat.verrou && !etat.aide) place(e); });
-      ['pointerup', 'pointercancel'].forEach(function (n) { svg.addEventListener(n, function () { tenu = -1; }); });
-      var hb = function (d) { return function () { if (etat.verrou || etat.aide) return; var i = st.actif, p = st.pos[i]; api.mettre(i, p === null ? (d > 0 ? 1 : -1) : p + d); }; };
+      svg.addEventListener('pointermove', function (e) { if (tenu >= 0 && e.pointerId === doigt && !etat.verrou && !etat.aide) place(e); });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { svg.addEventListener(n, function (e) { if (e.pointerId === doigt) tenu = -1; }); });
+      var hb = function (d) { return function () { if (occupe()) return; var i = st.actif, p = st.pos[i]; api.mettre(i, p === null ? (d > 0 ? 1 : -1) : p + d); }; };
       if ($('#haut')) { $('#haut').onclick = hb(1); $('#bas').onclick = hb(-1); }
     }
   };
@@ -370,21 +408,23 @@ function poseur(G, st, o) {
 var creer = {};
 
 var ECOUTE = {
-  hauteur: { rep: ['aigu', 'grave'], consigne: 'Le chant de l’oiseau caché est-il <b>aigu</b> ou <b>grave</b> ?', dit: 'Écoute l’oiseau caché. C’est aigu, ou c’est grave ?', plage: [44, 92],
+  hauteur: { rep: ['aigu', 'grave'], un: ['un chant aigu', 'un chant grave'], consigne: 'Le chant de l’oiseau caché est-il <b>aigu</b> ou <b>grave</b> ?', dit: 'Écoute l’oiseau caché. C’est aigu, ou c’est grave ?', plage: [44, 92],
     expl: ['Ce chant était <b>aigu</b> : tout fin, tout en haut, comme un petit oiseau.', 'Ce chant était <b>grave</b> : gros, tout en bas, comme un gros hibou.'] },
-  nuance: { rep: ['fort', 'doux'], consigne: 'L’oiseau caché chante-t-il <b>fort</b> ou <b>doux</b> ?', dit: 'Écoute l’oiseau caché. Il chante fort, ou il chante doux ?',
+  nuance: { rep: ['fort', 'doux'], un: ['un chant fort', 'un chant doux'], consigne: 'L’oiseau caché chante-t-il <b>fort</b> ou <b>doux</b> ?', dit: 'Écoute l’oiseau caché. Il chante fort, ou il chante doux ?',
     expl: ['Ce chant était <b>fort</b> : l’oiseau chantait à pleine voix.', 'Ce chant était <b>doux</b> : tout léger, comme un secret.'] },
-  duree: { rep: ['long', 'court'], consigne: 'Le chant de l’oiseau caché est-il <b>long</b> ou <b>court</b> ?', dit: 'Écoute l’oiseau caché. Son chant est long, ou court ?',
+  duree: { rep: ['long', 'court'], un: ['un chant long', 'un chant court'], consigne: 'Le chant de l’oiseau caché est-il <b>long</b> ou <b>court</b> ?', dit: 'Écoute l’oiseau caché. Son chant est long, ou court ?',
     expl: ['Ce chant était <b>long</b> : il a duré longtemps.', 'Ce chant était <b>court</b> : il s’est arrêté tout de suite.'] },
-  sens: { rep: ['monte', 'descend'], consigne: 'Le chant <b>monte</b> ou <b>descend</b> ?', dit: 'Écoute bien. Le chant monte, ou il descend ?',
+  sens: { rep: ['monte', 'descend'], un: ['un chant qui monte', 'un chant qui descend'], consigne: 'Le chant <b>monte</b> ou <b>descend</b> ?', dit: 'Écoute bien. Le chant monte, ou il descend ?',
     expl: ['Ce chant <b>montait</b> : chaque note était plus aiguë que la précédente, comme un escalier qu’on grimpe.', 'Ce chant <b>descendait</b> : chaque note était plus grave que la précédente, comme un escalier qu’on descend.'] }
 };
 var DO_MAJEUR = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79];
 creer.ecoute = function (p) {
-  var tout = p.q === 'tout', genre = tout ? tirer(['hauteur', 'nuance', 'duree', 'sens']) : p.q, D = ECOUTE[genre], v = ent(0, 1), m0 = ent(64, 72), i0 = ent(0, 4), nb = tout ? 3 : 5;
+  var tout = p.q === 'tout', genre = tout ? tirer(['hauteur', 'nuance', 'duree', 'sens']) : p.q, D = ECOUTE[genre], v = ent(0, 1), m0 = ent(64, 72), i0 = ent(0, 4), nb = tout ? 3 : 5, n = etat.serie.length;
+  if (n >= 2 && etat.serie[n - 1] === v && etat.serie[n - 2] === v) v = 1 - v;      // jamais trois fois de suite la même réponse
+  etat.serie.push(v);
   function seq(k) {
     if (genre === 'hauteur') return [{ m: k ? (tout ? ent(52, 57) : ent(48, 53)) : (tout ? ent(79, 84) : ent(84, 89)), t: 0, d: 0.9, v: 0.8 }];
-    if (genre === 'nuance') return [{ m: m0, t: 0, d: 0.9, v: k ? (tout ? 0.16 : 0.09) : 1 }];
+    if (genre === 'nuance') return [{ m: m0, t: 0, d: 0.9, v: k ? (tout ? 0.2 : 0.16) : 1 }];
     if (genre === 'duree') return [{ m: m0, t: 0, d: k ? (tout ? 0.22 : 0.14) : (tout ? 1.5 : 2), v: 0.8 }];
     var t = DO_MAJEUR.slice(i0, i0 + nb); if (k) t.reverse();
     return t.map(function (m, j) { return { m: m, t: j * 0.44, d: 0.4, v: 0.8 }; });
@@ -396,7 +436,7 @@ creer.ecoute = function (p) {
       cartes(D.rep.map(function (r, k) { return { v: k, html: vignette(r) + '<span>' + r + '</span>', nom: r }; }), function (val, b) {
         if (+val === v) { marquer(b, true); juste(); return; }
         marquer(b, false);
-        faux({ texte: D.expl[v] + ' Écoute la différence : d’abord ' + D.rep[1 - v] + ', puis ' + D.rep[v] + '.', demo: function () {
+        faux({ texte: D.expl[v] + ' Écoute la différence : d’abord ' + D.un[1 - v] + ', puis ' + D.un[v] + '.', demo: function () {
           annoncer(D.rep[1 - v], true);
           var d = chanter(seqs[1 - v], { ruban: true, plage: D.plage });
           apres(d + T(700), function () { annoncer(D.rep[v], true); chanter(seqs[v], { ruban: true, plage: D.plage }); });
@@ -458,7 +498,8 @@ creer.echo = function (p) {
     st.aToi = false;
     if (r.ok) { juste(); return; }
     faux({ texte: r.nombre ? 'Le pic-vert a frappé <b>' + n + ' fois</b>, et toi ' + k + ' fois. Écoute encore en comptant les coups.'
-      : 'Tu as frappé le bon nombre de coups ! Mais écoute bien : certains sont <b>longs</b>, d’autres <b>courts</b>. Regarde les gros points et les petits.',
+      : p.motifs === 'reguliers' ? 'Tu as frappé le bon nombre de coups ! Mais le pic-vert frappe <b>bien régulièrement</b> : toujours le même temps entre deux coups. Regarde ses points, tous à la même distance.'
+      : 'Tu as frappé le bon nombre de coups ! Mais écoute bien : après un <b>gros point</b>, le pic-vert attend longtemps ; après un <b>petit point</b>, il refrappe vite.',
       demo: function () { var d = chanter(modele(true)); return d + 300; } });
   }
   var q = { cle: motif.join(), consigne: 'Écoute le pic-vert, puis frappe <b>pareil</b> sur le tambour.', dit: 'Écoute le pic-vert. Puis frappe pareil sur le tambour.', sol: { motif: motif, battue: battue },
@@ -474,11 +515,11 @@ creer.echo = function (p) {
       s += '<text class="legende" x="' + (x0 - 30) + '" y="' + (G.p ? 290 : y - 72) + '">le pic-vert</text><text class="legende" x="' + (x0 - 30) + '" y="' + (G.p ? 410 : y + 48) + '">toi</text>';
       scene(s, G); outils(B_ECOUTER);
       $('#reponses').className = ''; $('#reponses').onclick = null;
-      $('#reponses').innerHTML = '<button type="button" id="tambour" aria-label="Frapper sur le tambour"><svg viewBox="0 0 160 110" aria-hidden="true"><ellipse cx="80" cy="76" rx="66" ry="26" fill="#c98b52" stroke="' + ENCRE + '" stroke-width="5"/><path d="M14 44v32M146 44v32" stroke="' + ENCRE + '" stroke-width="5"/><rect x="14" y="40" width="132" height="38" fill="#c98b52"/><ellipse cx="80" cy="42" rx="66" ry="26" fill="#fff1c9" stroke="' + ENCRE + '" stroke-width="5"/><ellipse class="peau" cx="80" cy="42" rx="42" ry="15" fill="#ffd98a"/></svg></button>';
+      $('#reponses').innerHTML = '<button type="button" id="tambour" aria-label="Frapper sur le tambour"><svg viewBox="0 0 160 116" aria-hidden="true"><ellipse cx="80" cy="84" rx="68.5" ry="28.5" fill="' + ENCRE + '"/><ellipse cx="80" cy="76" rx="66" ry="26" fill="#c98b52" stroke="' + ENCRE + '" stroke-width="5"/><path d="M14 44v32M146 44v32" stroke="' + ENCRE + '" stroke-width="5"/><rect x="14" y="40" width="132" height="38" fill="#c98b52"/><ellipse cx="80" cy="42" rx="66" ry="26" fill="#fff1c9" stroke="' + ENCRE + '" stroke-width="5"/><ellipse class="peau" cx="80" cy="42" rx="42" ry="15" fill="#ffd98a"/></svg></button>';
       function frappe(e) {
         if (e.type === 'click' && e.detail) return;
         e.preventDefault();
-        if (!st.aToi || etat.aide) return;
+        if (!st.aToi || etat.aide || performance.now() < etat.calme) return;
         var t = performance.now(), b = $('#tambour');
         toc(0); b.classList.remove('frappe'); void b.offsetWidth; b.classList.add('frappe');
         st.coups.push(t); point(1, st.coups.length - 1, (t - st.coups[0]) / 1000 / VIT / battue, false);
@@ -499,7 +540,7 @@ function trio(G, noms) {
   var s = portee(G, { cle: true }), l = G.x1 - G.x0;
   ['do', 'ré', 'mi'].forEach(function (id, i) {
     var n = N[id];
-    s += oiseau(G.x0 + l * [0.4, 0.62, 0.84][i], yDe(G, n.pos), { s: G.g / 34, c: S.COULEURS[id], fil: n.pos === 0, supp: n.pos === -2, k: id, id: 'o-' + id, hit: G.g * 1.25, nom: id, nomY: -G.g * 1.15 });
+    s += oiseau(G.x0 + l * [0.4, 0.62, 0.84][i], yDe(G, n.pos), { s: G.g / 34, c: S.COULEURS[id], fil: n.pos === 0, supp: n.pos === -2, k: id, id: 'o-' + id, hit: G.doigt(G.g * 1.25), nom: id, nomY: -G.g * 1.15 });
   });
   scene(s, G, noms ? '' : 'sansnoms');
 }
@@ -517,11 +558,19 @@ creer.noms = function () {
         taire(); chanter([{ m: N[k].midi, t: 0, d: 0.7, v: 0.8, qui: el }], { plage: [56, 68] });
         if (k === cible) { el.classList.add('nomme'); juste(); return; }
         faux({ texte: 'Celui-ci s’appelle <b>' + k + '</b>. Regarde bien : <b>do</b> est tout en bas, sur son petit fil. <b>Ré</b> est juste au-dessus. <b>Mi</b> est posé sur le premier grand fil.',
-          montrer: function () { $('#scene svg').classList.remove('sansnoms'); }, ranger: function () { $('#scene svg').classList.add('sansnoms'); annoncer(''); }, demo: function () { return presenter(); } });
+          montrer: function () { $('#scene svg').classList.remove('sansnoms'); }, ranger: function () { $('#scene svg').classList.add('sansnoms'); annoncer(''); el.classList.remove('nomme'); }, demo: function () { return presenter(); } });
       });
     },
     lecon: function () { $('#scene svg').classList.remove('sansnoms'); return presenter(); },
-    finLecon: function () { $('#scene svg').classList.add('sansnoms'); } };
+    finLecon: function () { $('#scene svg').classList.add('sansnoms'); },
+    // Sans voix pour dire le nom, les trois oiseaux se présentent (nom écrit et chant), puis le nom demandé reste affiché :
+    // l'enfant le retrouve par sa forme écrite et par sa place.
+    debut: function () {
+      if (!sansVoix()) { etat.verrou = false; return; }
+      var svg = $('#scene svg'); svg.classList.remove('sansnoms');
+      presenter(function () { svg.classList.add('sansnoms'); annoncer('<b class="nom">' + cible + '</b>&nbsp;?', true); etat.verrou = false; });
+    } };
+  q.reprise = q.debut;
   return q;
 };
 creer.simon = function () {
@@ -590,7 +639,7 @@ creer.lecture = function (p) {
   var q = { cle: n.id, consigne: 'Quelle note chante cet oiseau ?', sol: { carte: n.nom },
     monter: function () {
       var G = geo();
-      scene(portee(G, { cle: true }) + oiseau(G.x0 + (G.x1 - G.x0) * x, yDe(G, n.pos), { s: G.g / 40, c: coul, fil: L.genre === 'ligne', supp: L.genre === 'supp', id: 'lu', k: 'lu', hit: G.g * 1.1, nom: n.nom, nomY: n.pos > 2 ? G.g * 1.2 : -G.g * 1.2 }), G, 'sansnoms');
+      scene(portee(G, { cle: true }) + oiseau(G.x0 + (G.x1 - G.x0) * x, yDe(G, n.pos), { s: G.g / 40, c: coul, fil: L.genre === 'ligne', supp: L.genre === 'supp', id: 'lu', k: 'lu', hit: G.doigt(G.g * 1.1), nom: n.nom, nomY: n.pos > 2 ? G.g * 1.2 : -G.g * 1.2 }), G, 'sansnoms');
       outils(''); surScene(chante);
       cartes(noms.map(function (nom) { return { v: nom, html: '<b class="nom">' + nom + '</b>' }; }), function (v, b) {
         if (v === n.nom) { marquer(b, true); $('#scene svg').classList.remove('sansnoms'); chante(); juste(); return; }
@@ -634,12 +683,12 @@ creer.oreille = function (p) {
       var G = geo(), s = portee(G, { cle: true }), l = G.x1 - G.x0;
       notes.forEach(function (n, i) {
         var L = S.lieu(n.pos);
-        s += oiseau(G.x0 + l * (0.34 + 0.42 * i / (notes.length - 1)), yDe(G, n.pos), { s: G.g / 40, c: PLUMES[(i * 2 + 1) % 6], fil: L.genre === 'ligne', supp: L.genre === 'supp', k: n.id, id: 'o-' + n.id, hit: G.g * 1.1, dit: n.long, nom: n.nom, nomY: n.pos > 2 ? G.g * 1.2 : -G.g * 1.2 });
+        s += oiseau(G.x0 + l * (0.34 + 0.42 * i / (notes.length - 1)), yDe(G, n.pos), { s: G.g / 40, c: PLUMES[(i * 2 + 1) % 6], fil: L.genre === 'ligne', supp: L.genre === 'supp', k: n.id, id: 'o-' + n.id, hit: G.doigt(G.g * 1.1), dit: n.long, nom: n.nom, nomY: n.pos > 2 ? G.g * 1.2 : -G.g * 1.2 });
       });
       s += '<g id="chanteur" transform="translate(' + (G.x1 - 110) + ' ' + (G.p ? 80 : 66) + ')"><g class="o"><circle class="onde" r="60"/><path d="M-66 34a26 26 0 0 1 4-52 40 40 0 0 1 76-8 32 32 0 0 1 58 22 20 20 0 0 1-4 38z" fill="#fff" stroke="' + ENCRE + '" stroke-width="3.5" stroke-linejoin="round"/><text class="mystere" x="2" y="8">?</text></g></g>';
       scene(s, G);
       outils(B_ECOUTER + '<button type="button" id="presentation" class="outil"><span>La présentation</span></button>');
-      $('#presentation').onclick = function () { if (!etat.verrou && !etat.aide) tout(); };
+      $('#presentation').onclick = function () { if (!occupe()) tout(); };
       cartes([], function () {});
       surScene(function (k, el) {
         if (k === bon.id) { el.classList.add('nomme'); taire(); chanter(mystere(true), { plage: PL }); juste(); return; }
@@ -701,7 +750,9 @@ creer.figures = function (p) {
         if (v === f) { marquer(b, true); juste(); return; }
         marquer(b, false);
         faux({ texte: (forme === 'oreille' ? 'La note a duré <b>' + motTemps(X.temps) + '</b> : c’était une ' + X.nom + '. ' : 'Tu as touché ' + F[v].une + ' : ' + motTemps(F[v].temps) + '. ') + X.regle,
-          demo: function () { return chanter(battre(f, forme === 'oreille' ? 4 : 0), { ruban: true }) + 200; }, ranger: aide.ranger });
+          // les cartes laissent la place à l'explication : la bonne figure se montre en grand sur la portée
+          montrer: function () { var G2 = geo(); scene(grande(G2, f), G2); }, ranger: function () { annoncer(''); if (etat.q === q && !etat.fini) q.monter(); },
+          demo: function () { return chanter(battre(f, forme === 'oreille' ? 4 : 0), { ruban: true }) + 200; } });
       }, 'figures');
     };
     if (forme === 'oreille') { q.ecouter = function () { jouer(battre(f, 4), {}, function () { annoncer(''); }); }; q.debut = q.ecouter; }
@@ -709,6 +760,13 @@ creer.figures = function (p) {
   return q;
 };
 
+// Une portée où tiennent ces figures sans se toucher : s'il y en a beaucoup, tout est dessiné un peu plus petit.
+function geoMesure(items, marge) {
+  var G = geo(), tot = 0.8; items.forEach(function (it) { tot += unites(it.f); });
+  var g = Math.min(G.g, (G.x1 - G.x0) / (marge + 0.8 + 1.4 * tot));
+  G.yb -= 2 * (G.g - g); G.g = g; G.xa = G.x0 + marge * g; G.xb = G.x1 - 0.8 * g;
+  return G;
+}
 function habiller(g) { return g.map(function (f) { return { f: f, n: tirer(['mi', 'fa', 'sol', 'la', 'si', 'do2']) }; }); }
 function detail(g) { return g.map(function (it) { return chiffre(F[it.f || it].temps); }).join(' + '); }
 // joue des figures écrites, le métronome par-dessous
@@ -729,7 +787,7 @@ creer.compter = function () {
   var q = { cle: forme + items.map(function (i) { return i.f; }).join(), sol: { carte: total },
     consigne: forme === 'total' ? 'Combien de temps valent ces figures, toutes ensemble ?' : 'Voici une mesure à quatre temps. Contient-elle bien <b>4 temps</b> ?',
     monter: function (valeurs) {
-      var G = geo(); G.xa = G.x0 + (forme === 'total' ? 3.4 : 5.5) * G.g; G.xb = G.x1 - 0.8 * G.g;
+      var G = geoMesure(items, forme === 'total' ? 3.4 : 5.5);
       var M = mesuresSVG(G, [items], { centre: forme === 'total', umax: 2.2, barres: forme === 'complete', fin: true, valeurs: true });
       scene(portee(G, { cle: true, chiffre: forme === 'complete' }) + M.svg, G, valeurs ? 'valeurs' : ''); outils('');
       var liste = forme === 'total' ? [2, 3, 4, 5].map(function (n) { return { v: n, html: '<b>' + n + '</b><span>temps</span>', nom: n + ' temps' }; })
@@ -747,8 +805,7 @@ creer.completer = function () {
   var c = S.completer(h), avant = habiller(c.avant), suite = habiller(c.apres), st = { mis: null };
   var q = { cle: c.avant.join() + '_' + c.apres.join() + c.bonne, sol: { carte: c.bonne }, consigne: 'Quelle figure complète cette mesure à quatre temps ?',
     monter: function () {
-      var G = geo(); G.xa = G.x0 + 5.5 * G.g; G.xb = G.x1 - 0.8 * G.g;
-      var items = avant.concat([st.mis ? { f: st.mis, n: 'sol' } : { f: 'trou' }], suite);
+      var items = avant.concat([st.mis ? { f: st.mis, n: 'sol' } : { f: 'trou' }], suite), G = geoMesure(avant.concat([{ f: 'trou' }], suite), 5.5);
       scene(portee(G, { cle: true, chiffre: true }) + mesuresSVG(G, [items], { umax: 2.2, barres: true, fin: true, valeurs: true }).svg, G, st.mis ? 'valeurs' : ''); outils('');
       cartes(c.options.map(function (f) { return { v: f, html: carteFigure(f), nom: F[f].nom }; }), function (v, b) {
         if (v === c.bonne) { marquer(b, true); st.mis = v; q.monter(); etat.verrou = true; taire(); chanter(lireMesure(avant.concat([{ f: v, n: 'sol' }], suite))); juste({ delai: 2900 }); return; }
@@ -777,7 +834,7 @@ creer.clavier = function () {
   var q = { cle: m.titre, sol: { touches: notes.map(function (x) { return x.n; }) },
     consigne: 'Lis et joue <b>« ' + m.titre + ' »</b> : une touche pour chaque oiseau, dans l’ordre.',
     monter: function () {
-      var G = geo({ g: 30, gp: 25, H: 340, Wp: 620, Hp: 520, yb: 240, ybp: 190 }), s = '', k = 0, sys = G.p ? [m.mesures.slice(0, 2), m.mesures.slice(2)] : [m.mesures];
+      var G = geo({ g: 30, gp: 25, H: 340, Wp: 620, Hp: 520, yb: 240, ybp: 190, fixe: true }), s = '', k = 0, sys = G.p ? [m.mesures.slice(0, 2), m.mesures.slice(2)] : [m.mesures];
       lieux = [];
       sys.forEach(function (mes, j) {
         var g2 = { W: G.W, H: G.H, g: G.g, x0: G.x0, x1: G.x1, yb: G.yb + j * 250 };
@@ -792,7 +849,7 @@ creer.clavier = function () {
       r.innerHTML = '<div id="clavier" class="' + (noms ? 'noms' : '') + '">' + TOUCHES.map(function (id, i) { return '<button type="button" class="touche" data-t="' + id + '" aria-label="' + N[id].long + '"><span>' + N[id].nom + '</span></button>' + ([0, 1, 3, 4, 5].indexOf(i) >= 0 ? '<i style="left:' + ((i + 1) * 12.5) + '%"></i>' : ''); }).join('') + '</div>';
       curseur();
       function appui(e) {
-        var b = e.target.closest('.touche'); if (!b || etat.verrou || etat.aide) return;
+        var b = e.target.closest('.touche'); if (!b || occupe()) return;
         if (e.type === 'click' && e.detail) return;     // le toucher a déjà joué la note ; le clic ne sert qu'au clavier de l'ordinateur
         e.preventDefault();
         var id = b.dataset.t, x = notes[st.i];
@@ -807,7 +864,7 @@ creer.clavier = function () {
               annoncer(st.erreurs <= 1 ? 'Écoute ta mélodie !' : '', true);
               var d = rejouer();
               if (st.erreurs <= 1) juste({ delai: d + 500, muet: true });
-              else apres(d + 300, function () { encore({ texte: 'Tu es allé jusqu’au bout de la mélodie ! Il y a eu ' + st.erreurs + ' fausses notes en chemin : rejoue-la pour la savoir sans te tromper.', ranger: function () { st.i = 0; st.erreurs = 0; st.rate = 0; noms = true; q.monter(); } }); });
+              else apres(d + 300, function () { encore({ texte: 'Tu as joué la mélodie jusqu’au bout ! Il y a eu ' + st.erreurs + ' fausses notes en chemin : rejoue-la pour la savoir sans te tromper.', ranger: function () { st.i = 0; st.erreurs = 0; st.rate = 0; noms = true; q.monter(); } }); });
             });
           }
           return;
@@ -843,7 +900,7 @@ creer.dictee = function () {
           demo: function () { annoncer('La dictée', true); var d = chanter(seq(cible), { plage: PL, ruban: true }); apres(d + T(600), function () { annoncer('Ta réponse', true); chanter(seq(mien, true), { plage: PL, ruban: true }); }); return 2 * d + T(700); }, ranger: function () { annoncer(''); } });
       });
       // toucher un numéro choisit l'oiseau que déplacent les flèches
-      $('#scene').onclick = function (e) { var g = e.target.closest('.rang'); if (g && !etat.verrou && !etat.aide) { st.actif = [].indexOf.call(document.querySelectorAll('#scene .rang'), g); P.maj(); } };
+      $('#scene').onclick = function (e) { var g = e.target.closest('.rang'); if (g && !occupe()) { st.actif = [].indexOf.call(document.querySelectorAll('#scene .rang'), g); P.maj(); } };
     },
     ecouter: function () { jouer(seq(cible), { plage: PL }); },
     debut: function () { q.ecouter(); } };
@@ -852,10 +909,13 @@ creer.dictee = function () {
 
 /* ───────────── le moteur d'une étape : questions, réussites, aide ───────────── */
 function dessinerProgres(effet, avant) {
-  var e = etape(), s = '', i;
-  for (i = 0; i < e.but; i++) s += '<li class="' + (i < etat.acquis ? 'fait' : '') + (effet === 'pop' && i === etat.acquis - 1 ? ' pop' : '') + (effet === 'part' && i >= etat.acquis && i < avant ? ' part' : '') + '"><svg viewBox="-46 -34 92 68" aria-hidden="true">' + oiseau(0, 0, { c: ARC[i % 8] }) + '</svg></li>';
-  $('#progres').innerHTML = s;
-  $('#progres').setAttribute('aria-label', etat.acquis + ' réussites sur ' + e.but);
+  var e = etape(), s = '', i, P = $('#progres');
+  if (P.children.length !== e.but) {
+    for (i = 0; i < e.but; i++) s += '<li><svg viewBox="-46 -34 92 68" aria-hidden="true">' + oiseau(0, 0, { c: ARC[i % 8] }) + '</svg></li>';
+    P.innerHTML = s;
+  }
+  for (i = 0; i < e.but; i++) P.children[i].className = (i < etat.acquis ? 'fait' : '') + (effet === 'pop' && i === etat.acquis - 1 ? ' pop' : '') + (effet === 'part' && i >= etat.acquis && i < avant ? ' part' : '');
+  P.setAttribute('aria-label', etat.acquis + ' réussites sur ' + e.but);
 }
 function nouvelle(avecLecon) {
   etat.gen++; taire(); chut(); fermerAide(true);
@@ -863,19 +923,21 @@ function nouvelle(avecLecon) {
   do { q = creer[e.type](e.p || {}); } while (q.cle === etat.dernier && ++n < 12);
   etat.dernier = q.cle; etat.q = q; etat.premier = true; etat.verrou = true; etat.fini = false;
   $('#ruban').hidden = true; annoncer('');
-  $('#consigne').innerHTML = q.consigne;
+  $('#consigne').innerHTML = typo(q.consigne);
   $('#jeu').dataset.type = e.type;
   q.monter(); brancherEcouter();
   if (avecLecon) {
     ouvrirAide({ texte: e.lecon, lecon: true, demo: q.lecon || null, ranger: function () { if (q.finLecon) q.finLecon(); lancer(q); } });
   } else lancer(q);
 }
+// aux petits on dit la consigne ; fn vient quand elle est dite (tout de suite s'il n'y a pas de voix)
+function consigneDite(q, fn) { if (etat.age === 4) dire(q.dit || q.consigne, fn); else fn(); }
 function lancer(q) {
-  var d = etat.age === 4 ? dire(q.dit || q.consigne) : 0;
-  if (q.debut) { etat.verrou = true; apres(d + T(350), function () { q.debut(); }); } else etat.verrou = false;
+  souffler();
+  if (q.debut) { etat.verrou = true; consigneDite(q, function () { apres(T(350), function () { q.debut(); }); }); } else { etat.verrou = false; consigneDite(q, function () {}); }
 }
-function brancherEcouter() { var b = $('#ecouter'); if (b) b.onclick = function () { if (!etat.verrou && !etat.aide && etat.q.ecouter) etat.q.ecouter(); }; }
-function remonter() { if (etat.q) { etat.q.monter(); brancherEcouter(); if (etat.aide && etat.aide.montrer) etat.aide.montrer(); } }
+function brancherEcouter() { var b = $('#ecouter'); if (b) b.onclick = function () { if (!occupe() && etat.q && etat.q.ecouter) etat.q.ecouter(); }; }
+function remonter() { if (etat.q) { etat.q.monter(); brancherEcouter(); if (etat.aide && etat.aide.montrer) etat.aide.montrer(); if (etat.q.remonte) etat.q.remonte(); } }
 function juste(o) {
   o = o || {};
   if (etat.fini) return;
@@ -900,27 +962,30 @@ function encore(aide) { ouvrirAide(aide); }
 function ouvrirAide(a) {
   etat.aide = a; etat.verrou = true;
   $('#jeu').classList.add('en-aide'); $('#jeu').classList.toggle('en-lecon', !!a.lecon);
-  $('#aideTexte').innerHTML = a.texte;
+  $('#aideTexte').innerHTML = typo(a.texte);
   $('#aideOk').lastElementChild.textContent = a.lecon ? 'C’est parti !' : 'J’ai compris';
   $('#aideEcouter').hidden = !a.demo;
   $('#aide').hidden = false;
   if (a.montrer) a.montrer();
-  var d = etat.age === 4 || a.parle ? dire(a.texte) : 0;
-  if (a.demo) apres(d + T(a.lecon ? 500 : 900), function () { if (etat.aide === a) a.demo(); });
+  var demo = function () { if (a.demo) apres(T(a.lecon ? 500 : 900), function () { if (etat.aide === a) a.demo(); }); };
+  if (etat.age === 4) dire(a.texte, demo); else demo();
 }
 function fermerAide(sansSuite) {
   var a = etat.aide;
   $('#aide').hidden = true; $('#jeu').classList.remove('en-aide', 'en-lecon');
   if (!a) return;
-  etat.aide = null; etat.verrou = false; taire(); chut(); $('#ruban').hidden = !!1; annoncer('');
+  etat.aide = null; etat.verrou = false; taire(); chut(); $('#ruban').hidden = true; annoncer('');
   if (sansSuite) return;
+  souffler();
   etat.gen++;                                           // la démonstration en cours s'arrête là
   [].forEach.call(document.querySelectorAll('#scene .chante'), function (e) { e.classList.remove('chante'); });
   if (a.ranger) a.ranger();
   if (a.lecon || !etat.q || etat.fini) return;
   // on repose la question : la consigne est redite aux petits, et ce qui s'écoute est rejoué
-  var q = etat.q, d = etat.age === 4 ? dire(q.dit || q.consigne) : 0;
-  if (q.ecouter) { etat.verrou = true; apres(d + T(350), function () { if (!etat.aide) q.ecouter(); }); }
+  var q = etat.q;
+  if (q.reprise) { etat.verrou = true; consigneDite(q, function () { apres(T(350), function () { if (!etat.aide) q.reprise(); }); }); }
+  else if (q.ecouter) { etat.verrou = true; consigneDite(q, function () { apres(T(350), function () { if (!etat.aide) q.ecouter(); }); }); }
+  else consigneDite(q, function () {});
 }
 function reussir() {
   var e = etape(), age = etat.age, dernier = etat.i === etapes().length - 1, adresse = '';
@@ -928,13 +993,13 @@ function reussir() {
   mem.fait[age][e.id] = 1; noter();
   try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(String(age), 'oiseaux-fil-' + age + '-' + e.id) || ''; } catch (er) { adresse = ''; }
   var tous = etapes().every(function (x) { return mem.fait[age][x.id]; });
-  $('#bravoSur').textContent = 'Étape ' + (etat.i + 1) + ' réussie !';
-  $('#bravoTitre').textContent = e.titre;
-  $('#bravoTexte').textContent = (dernier ? (tous ? 'Tu as réussi toutes les étapes : ' + (age === 4 ? 'tu as une oreille de musicien !' : 'tu sais lire la musique !') : 'C’était la dernière étape. Il t’en reste à réussir sur le chemin.')
-    : 'Tous les oiseaux sont revenus sur le fil. La suite t’attend : « ' + etapes()[etat.i + 1].titre + ' ».') + (adresse ? ' Tu gagnes un paquet de cartes !' : '');
+  $('#bravoSur').textContent = typo('Étape ' + (etat.i + 1) + ' réussie !');
+  $('#bravoTitre').textContent = typo(e.titre);
+  $('#bravoTexte').textContent = typo((dernier ? (tous ? 'Tu as réussi toutes les étapes : ' + (age === 4 ? 'tu as une oreille de musicien !' : 'tu sais lire la musique !') : 'C’était la dernière étape. Il t’en reste à réussir sur le chemin.')
+    : 'Tous les oiseaux sont revenus sur le fil. La suite t’attend : « ' + etapes()[etat.i + 1].titre + ' ».') + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
   $('#suivante').hidden = dernier;
   var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
-  $('#bravoChoeur').innerHTML = '<svg viewBox="0 0 420 120"><line class="fil" x1="0" x2="420" y1="84" y2="84"/>' + [0, 1, 2, 3, 4].map(function (i) { return oiseau(50 + i * 80, 60, { s: 0.95, c: ARC[i + (age === 4 ? 0 : 2)], cls: 'chante choeur c' + i }); }).join('') + '</svg>';
+  $('#bravoChoeur').innerHTML = [0, 1, 2, 3, 4].map(function (i) { return '<svg class="choriste chante c' + i + '" viewBox="-46 -40 92 76">' + oiseau(0, 0, { c: ARC[i + (age === 4 ? 0 : 2)], cls: 'fixe' }) + '</svg>'; }).join('');
   $('#bravo').hidden = false;
   son.fanfare(); feter(34);
   if (age === 4) dire('Bravo ! ' + $('#bravoTexte').textContent);
@@ -951,16 +1016,27 @@ function montrer(ecran) {
   $('#maison').setAttribute('aria-label', ecran === 'jeu' ? 'Revenir aux étapes' : 'Revenir à l’accueil');
   $('#progres').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran !== 'jeu';
   if (ecran !== 'jeu') { etat.q = null; $('#scene').innerHTML = ''; }
+  vie();
 }
 function heros() {
-  var c = $('#heros'), p = c.clientWidth < c.clientHeight * 1.2, G = { W: p ? 620 : 1000, H: p ? 430 : 400, g: p ? 36 : 40, x0: 30, yb: p ? 290 : 270 };
+  var c = $('#heros'), cw = c.clientWidth || 600, ch = c.clientHeight || 300;
+  var p = Math.min(cw / 620, ch / 430) > Math.min(cw / 1000, ch / 400), G = { W: p ? 620 : 1000, H: p ? 430 : 400, g: p ? 36 : 40, x0: 30, yb: p ? 290 : 270 };
   G.x1 = G.W - 30;
-  var s = portee(G, { cle: true }), l = G.x1 - G.x0;
+  var s = portee(G, { cle: true }), l = G.x1 - G.x0, b = '', px = Math.min(cw / G.W, ch / G.H), e = G.g / 40, t = Math.max(92 * e, 46 / px);
   S.NOTES.slice(0, 8).forEach(function (n, i) {
-    var L = S.lieu(n.pos);
-    s += oiseau(G.x0 + l * (0.24 + i * 0.094), yDe(G, n.pos), { s: G.g / 40, c: ARC[i], fil: L.genre === 'ligne', supp: L.genre === 'supp', k: n.id, hit: G.g * 0.9, cls: 'balance b' + (i % 4) });
+    var L = S.lieu(n.pos), x = G.x0 + l * (0.24 + i * 0.094), y = yDe(G, n.pos);
+    if (L.genre === 'supp') s += '<line class="fil" x1="' + (x - 42 * e) + '" x2="' + (x + 42 * e) + '" y1="' + y + '" y2="' + y + '"/>';
+    b += '<button type="button" class="hb b' + (i % 4) + '" data-k="' + n.id + '" aria-label="' + n.long + '" style="left:' + ((x - t / 2) / G.W * 100).toFixed(2) + '%;top:' + ((y - t / 2) / G.H * 100).toFixed(2) + '%;width:' + (t / G.W * 100).toFixed(2) + '%">' +
+      '<svg viewBox="' + [-t / e / 2, -t / e / 2, t / e, t / e].join(' ') + '" aria-hidden="true">' + oiseau(0, 0, { c: ARC[i], fil: L.genre === 'ligne', cls: 'fixe' }) + '</svg></button>';
   });
-  c.innerHTML = '<svg viewBox="0 0 ' + G.W + ' ' + G.H + '" preserveAspectRatio="xMidYMid meet">' + s + '</svg>';
+  c.innerHTML = '<div class="plan" style="width:' + Math.floor(G.W * px) + 'px;height:' + Math.floor(G.H * px) + 'px"><svg viewBox="0 0 ' + G.W + ' ' + G.H + '" aria-hidden="true">' + s + '</svg>' + b + '</div>';
+}
+// le chemin : les cartes des étapes remplissent l'écran (colonnes et hauteur selon la place), sans jamais devenir minuscules
+function taillerChemin() {
+  var L = $('#etapes'), n = etapes().length, w = L.clientWidth, hh = L.clientHeight - 34, bas = window.innerHeight <= 520;
+  var cols = w >= 980 ? 5 : w >= 620 ? 4 : w >= 440 ? 3 : 2, rangs = Math.ceil(n / cols), ecart = borne(w * 0.016, 10, 18);
+  L.style.setProperty('--cols', cols); L.style.setProperty('--ecart', ecart.toFixed(0) + 'px');
+  L.style.setProperty('--haut', Math.round(borne((hh - (rangs - 1) * ecart) / rangs, bas ? 104 : 128, 250)) + 'px');
 }
 function carte() {
   montrer('carte');
@@ -972,39 +1048,59 @@ function carte() {
       '<svg viewBox="-46 -40 92 76" aria-hidden="true">' + (libre ? oiseau(0, 0, { c: ARC[i % 7], cls: ok ? 'chante fixe' : '' }) : '<ellipse rx="26" ry="20" fill="#e6dcc8" stroke="' + ENCRE + '" stroke-width="3.2" stroke-dasharray="6 6"/>') + '</svg>' +
       '<b>' + (i + 1) + '</b><span>' + x.titre + '</span>' + (ok ? '<i class="etoile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6-5.9-3.3-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z"/></svg></i>' : '') + '</button></li>';
   }).join('');
+  soigner($('#etapes')); soigner($('#carteTitre')); taillerChemin();
   var p = $('#etapes .prochaine'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest' });
 }
 function ouvrirEtape(i) {
-  etat.i = i; etat.acquis = 0; etat.dernier = '';
+  etat.i = i; etat.acquis = 0; etat.dernier = ''; etat.serie = [];
   montrer('jeu'); dessinerProgres();
   nouvelle(true);
 }
 
 $('.ages').addEventListener('click', function (e) {
   var b = e.target.closest('.age'); if (!b) return;
-  etat.age = +b.dataset.age; audio(); choisirVoix(); son.clic(); carte();
+  etat.age = +b.dataset.age; audio(); choisirVoix(); son.clic(); souffler(); carte();
   if (etat.age === 4) dire('Touche un oiseau pour commencer.');
 });
-$('#heros').addEventListener('click', function (e) { var o = e.target.closest('[data-k]'); if (!o) return; taire(); ton(N[o.dataset.k].midi, 0, 0.6, 0.8); o.classList.add('chante'); setTimeout(function () { o.classList.remove('chante'); }, 500); });
-$('#etapes').addEventListener('click', function (e) { var b = e.target.closest('.etape'); if (!b || b.disabled) return; audio(); son.clic(); ouvrirEtape(+b.dataset.i); });
-$('#maison').addEventListener('click', function () { son.clic(); if (etat.ecran === 'jeu') carte(); else { montrer('accueil'); heros(); } });
+$('#heros').addEventListener('click', function (e) { var o = e.target.closest('[data-k]'); if (!o) return; taire(); ton(N[o.dataset.k].midi, 0, 0.6, 0.8); o.classList.remove('chante'); void o.offsetWidth; o.classList.add('chante'); clearTimeout(o.m); o.m = setTimeout(function () { o.classList.remove('chante'); }, 600); });
+$('#etapes').addEventListener('click', function (e) { var b = e.target.closest('.etape'); if (!b || b.disabled || etat.ecran !== 'carte' || performance.now() < etat.calme) return; audio(); son.clic(); ouvrirEtape(+b.dataset.i); });
+$('#maison').addEventListener('click', function () { if (performance.now() < etat.calme) return; souffler(); son.clic(); if (etat.ecran === 'jeu') carte(); else { montrer('accueil'); heros(); } });
 $('#redire').addEventListener('click', function () { if (etat.aide) dire(etat.aide.texte); else if (etat.q) dire(etat.q.dit || etat.q.consigne); });
-$('#aideOk').addEventListener('click', function () { son.clic(); fermerAide(); });
+$('#aideOk').addEventListener('click', function () { if (!etat.aide) return; son.clic(); fermerAide(); });
 $('#aideEcouter').addEventListener('click', function () { var a = etat.aide; if (!a || !a.demo) return; etat.gen++; taire(); chut(); $('#ruban').hidden = true; if (a.montrer) a.montrer(); a.demo(); });
-$('#suivante').addEventListener('click', function () { son.clic(); ouvrirEtape(etat.i + 1); });
-$('#versCarte').addEventListener('click', function () { son.clic(); carte(); });
+$('#suivante').addEventListener('click', function () { if ($('#bravo').hidden || etat.i + 1 >= etapes().length) return; son.clic(); ouvrirEtape(etat.i + 1); });
+$('#versCarte').addEventListener('click', function () { if ($('#bravo').hidden) return; son.clic(); souffler(); carte(); });
 function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', String(!mem.son)); b.setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); document.body.classList.toggle('muet', !mem.son); }
 $('#son').addEventListener('click', function () {
   mem.son = !mem.son; noter(); majSon();
   if (!mem.son) { taire(); chut(); if (etat.ecran === 'jeu') annoncer('Son coupé : le son se montre en images.'); } else { audio(); son.clic(); }
 });
 if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
+// Quand le cadre change de forme (écran tourné, fenêtre redimensionnée, panneau d'aide qui s'ouvre ou se ferme), la scène est
+// redessinée à la bonne taille : elle remplit toujours la place qu'elle a.
+function ajuster() {
+  if (etat.ecran === 'accueil') heros();
+  else if (etat.ecran === 'carte') taillerChemin();
+  else if (etat.ecran === 'jeu' && etat.q) { var f = gabarit(etat.formeO); if (f.W + '/' + f.H + '/' + Math.round(f.px * 8) !== etat.forme) remonter(); }
+}
 var mResize = 0;
-window.addEventListener('resize', function () {
-  clearTimeout(mResize);
-  mResize = setTimeout(function () { if (etat.ecran === 'accueil') heros(); else if (etat.ecran === 'jeu' && etat.q) { var c = $('#cadre'); if ((c.clientWidth < c.clientHeight * 1.05) !== etat.portrait) remonter(); } }, 160);
+window.addEventListener('resize', function () { clearTimeout(mResize); mResize = setTimeout(ajuster, 160); });
+if (window.ResizeObserver) new ResizeObserver(function () { if (etat.ecran === 'jeu') requestAnimationFrame(ajuster); }).observe($('#cadre'));
+// Onglet caché : plus un son, le moteur audio s'endort ; au retour il se réveille (au premier toucher s'il le faut).
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) { taire(); chut(); if (ac && ac.state === 'running') { try { ac.suspend(); } catch (e) { /* rien */ } } }
+  else if (ac && mem.son) { try { ac.resume(); } catch (e) { /* rien */ } }
+  vie();
 });
-document.addEventListener('visibilitychange', function () { if (document.hidden) { taire(); chut(); } });
+document.addEventListener('pointerdown', function () { if (ac && mem.son && ac.state !== 'running' && !document.hidden) { try { ac.resume(); } catch (e) { /* rien */ } } }, true);
+// le clin d'œil de l'oiseau caché : une petite minuterie, seulement pendant le jeu et quand l'onglet est visible
+var mClin = 0;
+function vie() {
+  var faut = etat.ecran === 'jeu' && !document.hidden && !CALME.matches;
+  if (faut && !mClin) mClin = setInterval(function () { var y = document.querySelector('#scene .yeux'); if (!y) return; y.classList.add('clin'); setTimeout(function () { y.classList.remove('clin'); }, 170); }, 4300);
+  else if (!faut && mClin) { clearInterval(mClin); mClin = 0; }
+}
+soigner(document.body); majVoix();
 $('#prof').innerHTML = '<svg viewBox="-46 -40 92 76">' + oiseau(0, 0, { c: '#fff1c9', couronne: true }) + '</svg>';
 majSon(); heros();
 })();
