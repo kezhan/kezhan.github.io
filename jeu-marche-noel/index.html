@@ -824,7 +824,7 @@ function feu(c) {
 /* ================= gestes ================= */
 let glisse = null;
 jeu.addEventListener('pointerdown', e => {
-  const s = e.target.closest('[data-src]'); if (!s || occupe || !etat) return;
+  const s = e.target.closest('[data-src]'); if (!s || occupe || !etat || (glisse && glisse.f)) return;   // un 2e doigt ne remplace pas l'objet déjà tenu
   glisse = { s, x: e.clientX, y: e.clientY, id: e.pointerId, f: null };
 });
 addEventListener('pointermove', e => {
