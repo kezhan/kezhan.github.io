@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’atelier des mosaïques</title>
+<meta name="description" content="Dessiner case par case sur un quadrillage : modèles, motifs, symétrie, dessins codés, coordonnées, agrandissement et atelier libre. Un jeu pour les 4 et 7 ans.">
+<meta name="theme-color" content="#f6e7cf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<!-- L'atelier : un mur de plâtre, une fenêtre, des bocaux de carreaux, un établi -->
+<svg id="decor" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="d-mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeed6"/><stop offset="1" stop-color="#f3d9b4"/></linearGradient>
+    <linearGradient id="d-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8f5"/><stop offset="1" stop-color="#e3f5ee"/></linearGradient>
+    <linearGradient id="d-bois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d49a5e"/><stop offset="1" stop-color="#b9783f"/></linearGradient>
+    <linearGradient id="d-rayon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c9" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></linearGradient>
+    <linearGradient id="d-verre" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".12"/><stop offset="1" stop-color="#ffffff" stop-opacity=".3"/></linearGradient>
+    <clipPath id="d-arc"><path d="M70 330V190a90 90 0 0 1 180 0v140z"/></clipPath>
+  </defs>
+  <rect width="1200" height="800" fill="url(#d-mur)"/>
+  <g id="d-frise"></g>
+  <!-- la fenêtre en arc -->
+  <g>
+    <path d="M58 342V190a102 102 0 0 1 204 0v152z" fill="#a9703c" stroke="#2b2140" stroke-width="5"/>
+    <g clip-path="url(#d-arc)">
+      <rect x="70" y="90" width="180" height="250" fill="url(#d-ciel)"/>
+      <circle cx="205" cy="160" r="26" fill="#ffd64a"/>
+      <path class="nuage" d="M90 215q8-20 28-12 14-18 32-2 20-2 20 14z" fill="#fff"/>
+      <path d="M70 300q50-50 96-14t84-26v80H70z" fill="#7cc77a"/>
+      <path d="M70 318q60-30 100-8t80-14v44H70z" fill="#4fae62"/>
+    </g>
+    <path d="M160 100v240M70 232h180" stroke="#a9703c" stroke-width="9"/>
+    <path d="M160 100v240M70 232h180" stroke="#2b2140" stroke-width="2" opacity=".35"/>
+    <path d="M44 342h232v18H44z" fill="#c58a4e" stroke="#2b2140" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+  <path d="M250 110 720 800H250z" fill="url(#d-rayon)"/>
+  <!-- la lampe -->
+  <g class="lampe">
+    <path d="M610 0v92" stroke="#2b2140" stroke-width="5"/>
+    <path d="M556 150q0-58 54-58t54 58z" fill="#3fae5a" stroke="#2b2140" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M592 150a18 14 0 0 0 36 0z" fill="#ffe27a" stroke="#2b2140" stroke-width="4"/>
+  </g>
+  <!-- les étagères et leurs bocaux (remplis par jeu.js) -->
+  <g id="d-etagere">
+    <path d="M880 250h300v16H880zM880 430h300v16H880z" fill="url(#d-bois)" stroke="#2b2140" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M900 266l14 22M1160 266l-14 22M900 446l14 22M1160 446l-14 22" stroke="#2b2140" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g id="d-bocaux"></g>
+  <!-- trois petits tableaux accrochés (remplis par jeu.js) -->
+  <g id="d-tableaux"></g>
+  <!-- l'établi -->
+  <path d="M-10 676h1220v140H-10z" fill="url(#d-bois)"/>
+  <path d="M-10 676h1220" stroke="#2b2140" stroke-width="6"/>
+  <path d="M-10 694h1220" stroke="#fff" stroke-width="5" opacity=".22"/>
+  <path d="M40 730h180M300 760h260M700 724h220M980 770h200M520 716h90" stroke="#8a5a3c" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+  <g id="d-eclats"></g>
+  <!-- la pince et le pot de colle -->
+  <g transform="translate(1020 600)">
+    <path d="M8 76V30q0-16 34-16t34 16v46z" fill="#fbf7ee" stroke="#2b2140" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M8 44h68" stroke="#2b2140" stroke-width="4"/>
+    <rect x="20" y="50" width="44" height="16" rx="4" fill="#3aa7e8"/>
+    <path d="M52 16l26-44" stroke="#c98b52" stroke-width="9" stroke-linecap="round"/>
+    <path d="M52 16l26-44" stroke="#2b2140" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+  </g>
+  <g transform="translate(112 648) rotate(-12)">
+    <path d="M0 0l70 14M0 20l70-6" stroke="#e5484d" stroke-width="11" stroke-linecap="round"/>
+    <path d="M70 7l40-14M70 7l40 10" stroke="#9aa3b2" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="70" cy="7" r="6" fill="#2b2140"/>
+  </g>
+</svg>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir au mur de l’atelier" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <ol id="progres" aria-label="Étapes" hidden></ol>
+  <button type="button" id="redire" aria-label="Réécouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H10l-5 4z" fill="none"/><path d="M9 10h6" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div id="chevalet" aria-hidden="true"><canvas id="heros" width="480" height="480"></canvas></div>
+    <div class="titre">
+      <p class="sur">Case par case</p>
+      <h1>L’atelier <span>des mosaïques</span></h1>
+      <p class="histoire">Pose tes carreaux un par un, et l’image apparaît.</p>
+      <div class="ages">
+        <button type="button" class="age" data-age="4"><b>4</b><i>ans</i><span>Copier, continuer, compter</span></button>
+        <button type="button" class="age" data-age="7"><b>7</b><i>ans</i><span>Coder, refléter, agrandir</span></button>
+        <button type="button" class="age libre" id="versAtelier"><canvas id="iconeLibre" width="96" height="96" aria-hidden="true"></canvas><span>Atelier libre</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="mur" hidden>
+    <div class="entete">
+      <p class="sur" id="murSur"></p>
+      <h2 id="murTitre">Le mur de l’atelier</h2>
+    </div>
+    <ul id="cadres"></ul>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="panneau">
+      <p id="numero"></p>
+      <p id="consigne" aria-live="polite"></p>
+      <div id="contenu"></div>
+    </div>
+    <div id="cadre">
+      <canvas id="plateau" aria-label="Ta mosaïque"></canvas>
+      <p id="aide" role="status" hidden></p>
+    </div>
+    <div id="outils">
+      <div id="palette" role="group" aria-label="Les couleurs"></div>
+      <div id="boutons">
+        <button type="button" id="gomme" class="rond" aria-label="Gomme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l9-10 7 6-8 9H7z M9 11l7 6" fill="none"/></svg></button>
+        <button type="button" id="coup" class="rond" aria-label="Un coup de pouce"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M7 10a5 5 0 1 1 10 0c0 2.5-2 3.4-2 5.5H9C9 13.400 7 12.500 7 10z" fill="none"/></svg></button>
+        <button type="button" id="verifier" class="gros">Vérifier</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="atelier" hidden>
+    <div id="reglages">
+      <p class="sur">Atelier libre</p>
+      <div id="tailles" role="group" aria-label="Taille de la grille">
+        <button type="button" data-t="8" aria-pressed="false">8</button>
+        <button type="button" data-t="12" aria-pressed="true">12</button>
+        <button type="button" data-t="16" aria-pressed="false">16</button>
+      </div>
+      <button type="button" id="miroir" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="3 3" fill="none"/><path d="M9 7 4 12l5 5zM15 7l5 5-5 5z"/></svg><span>Miroir</span></button>
+      <button type="button" id="pot" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 12 5l7 7-7 7zM12 5 9 2" fill="none"/><path d="M20 15c1.200 1.800 2 2.800 2 4a2 2 0 0 1-4 0c0-1.200.8-2.200 2-4z"/></svg><span>Remplir</span></button>
+      <button type="button" id="annuler"><span>Annuler</span></button>
+      <button type="button" id="effacer"><span>Tout effacer</span></button>
+      <button type="button" id="garder" class="fort"><span>Garder</span></button>
+      <button type="button" id="voir"><span>Ma galerie</span></button>
+    </div>
+    <div id="cadreLibre">
+      <canvas id="toile" aria-label="Ta mosaïque libre"></canvas>
+      <p id="mot" role="status" hidden></p>
+    </div>
+    <div id="outilsLibre">
+      <div id="paletteLibre" role="group" aria-label="Les couleurs"></div>
+      <button type="button" id="gommeLibre" class="rond" aria-label="Gomme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l9-10 7 6-8 9H7z M9 11l7 6" fill="none"/></svg></button>
+    </div>
+  </section>
+
+  <section id="fin" hidden>
+    <div class="titre">
+      <p class="sur">Tout le mur est rempli !</p>
+      <h2 id="finTitre">Bravo, mosaïste !</h2>
+      <p class="histoire" id="finTexte"></p>
+      <ul id="finMur" aria-hidden="true"></ul>
+      <div class="choix">
+        <button type="button" id="finAtelier" class="fort">Créer ma mosaïque</button>
+        <button type="button" id="finMurBtn">Revoir le mur</button>
+        <a href="../jeux/">Retour aux jeux</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="bravo" hidden role="dialog" aria-label="Étape réussie">
+  <div class="carton">
+    <div class="tableau"><canvas id="bravoImage" width="360" height="360" aria-hidden="true"></canvas></div>
+    <p id="bravoMot">Bravo !</p>
+    <p id="bravoTexte" aria-live="polite"></p>
+    <a id="paquet" href="#" hidden>Ouvrir mon paquet de cartes</a>
+    <button type="button" id="suivant" aria-label="Étape suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l10 7-10 7z"/></svg></button>
+  </div>
+</div>
+
+<div id="galerie" hidden role="dialog" aria-label="Ma galerie">
+  <div class="carton">
+    <h2>Ma galerie</h2>
+    <p id="galerieVide" hidden>Pas encore de mosaïque gardée. Crée-en une, puis touche « Garder ».</p>
+    <ul id="oeuvres"></ul>
+    <button type="button" id="fermer" class="gros">Fermer</button>
+  </div>
+</div>
+
+<canvas id="fete" aria-hidden="true"></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="modeles.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
