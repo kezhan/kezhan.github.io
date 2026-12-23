@@ -97,6 +97,8 @@ window.ILE_DES_JEUX = {
      texte: "Le matin et le soir, les jours, les mois, lire un calendrier, les saisons et pourquoi elles changent."},
     {dossier: 'jeu-logique', titre: "Le jardin des énigmes", quartier: 'nombres', lieu: 'logique',
      texte: "Des casse-tête de logique : grilles d'animaux, labyrinthes à clés, suites, qui habite où, pesées."},
+    {dossier: 'jeu-3d-fusee', titre: "Mission fusée", quartier: 'sciences', lieu: 'fusee',
+     texte: "En 3D : construire la fusée, décoller, rejoindre la station spatiale et se poser sur la Lune."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
