@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mission fusée</title>
+<meta name="description" content="Un jeu en 3D : assemble ta fusée, décolle, rejoins la station spatiale en orbite autour de la Terre, puis pose-toi sur la Lune. Pour les 4 ans et les 7 ans.">
+<meta name="theme-color" content="#131a33">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="charge">
+
+<canvas id="toile" aria-label="La fusée, la station spatiale, la Terre et la Lune en trois dimensions"></canvas>
+<div id="voile" aria-hidden="true"></div>
+
+<header id="haut">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none"/></svg><span>Jeux</span>
+  </a>
+  <button type="button" id="versPlan" hidden aria-label="Retour au plan des missions">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>
+  </button>
+  <span id="num" hidden></span>
+  <span class="pousse"></span>
+  <button type="button" id="redire" hidden aria-label="Réécouter la consigne">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-pressed="true" aria-label="Couper le son">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="barre" d="M4 4l16 16" fill="none"/></svg>
+  </button>
+</header>
+
+<main>
+  <section id="charge" class="plein">
+    <h1>Mission <span>fusée</span></h1>
+    <p id="chargeTxt">On prépare le pas de tir…</p>
+    <div class="jauge"><i id="jauge"></i></div>
+  </section>
+
+  <section id="sansgl" class="plein" hidden>
+    <h1>Mission <span>fusée</span></h1>
+    <p>Oh ! La fusée ne peut pas décoller sur cet appareil : il lui manque l’affichage en trois dimensions (WebGL).</p>
+    <p>Essaie avec une autre tablette ou un autre navigateur. En attendant, d’autres jeux t’attendent !</p>
+    <a class="gros" href="../jeux/">Retour aux jeux</a>
+  </section>
+
+  <section id="accueil" hidden>
+    <p class="sur">Du pas de tir jusqu’à la Lune</p>
+    <h1>Mission <span>fusée</span></h1>
+    <p class="histoire">Assemble ta fusée, décolle, rejoins la station spatiale, puis pose-toi sur la Lune !</p>
+    <div class="ages">
+      <button type="button" class="age" data-age="4"><b>4 ans</b><span>Je construis, je compte, je décolle</span></button>
+      <button type="button" class="age" data-age="7"><b>7 ans</b><span>Je pilote et je comprends pourquoi</span></button>
+    </div>
+  </section>
+
+  <section id="plan" hidden>
+    <h2>Les missions</h2>
+    <ol id="missions"></ol>
+    <button type="button" id="changerAge" class="petit">Changer d’âge</button>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="consigne" aria-live="polite"><p id="texte"></p></div>
+    <p id="aide" role="status" hidden></p>
+    <div id="grand" aria-hidden="true" hidden></div>
+    <div id="fleche" aria-hidden="true" hidden><svg viewBox="0 0 48 48"><path d="M24 6v30M11 25l13 13 13-13" fill="none"/></svg></div>
+    <div id="tableau" hidden></div>
+    <div id="viseur" hidden aria-hidden="true"><i class="rond"></i><i class="trait h"></i><i class="trait v"></i><b id="point"></b></div>
+    <div id="bas">
+      <div id="glisse" hidden><label for="curseur" id="glisseNom"></label><input type="range" id="curseur" min="0" max="100" value="0"><output id="glisseVal" for="curseur"></output></div>
+      <div id="pave" hidden></div>
+      <div id="choix" hidden></div>
+      <div id="manette" hidden></div>
+    </div>
+    <button type="button" id="suite" class="gros" hidden></button>
+  </section>
+
+  <section id="fin" class="plein" hidden>
+    <p class="sur" id="finSur"></p>
+    <h2 id="finTitre"></h2>
+    <p class="histoire" id="finTxt"></p>
+    <a id="paquet" class="gros cadeau" hidden>Ouvrir mon paquet de cartes</a>
+    <div class="rang">
+      <button type="button" id="finSuite" class="gros"></button>
+      <button type="button" id="finPlan" class="petit">Les missions</button>
+    </div>
+  </section>
+</main>
+
+<noscript><p class="noscript">Ce jeu a besoin de JavaScript. <a href="../jeux/">Retour aux jeux</a></p></noscript>
+<script src="../cartes/paquet.js"></script>
+<script>
+  // Sans WebGL 2, pas de fusée : on le dit gentiment, avec le chemin du retour.
+  (function () {
+    var ok = false;
+    try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+    if (/[?&]sansgl=1/.test(location.search)) ok = false;
+    window.FUSEE_GL = ok;
+    if (!ok) {
+      document.body.setAttribute('data-ecran', 'sansgl');
+      document.getElementById('charge').hidden = true;
+      document.getElementById('sansgl').hidden = false;
+    }
+  })();
+</script>
+<script nomodule>document.getElementById('charge').hidden = true; document.getElementById('sansgl').hidden = false; document.body.setAttribute('data-ecran', 'sansgl');</script>
+<script type="module">
+  // le jeu (et three.js) ne se chargent que si WebGL est là
+  if (window.FUSEE_GL) import('./jeu.js').catch(function (e) {
+    console.error(e);
+    document.getElementById('chargeTxt').textContent = 'Oh ! Le chargement n’a pas marché. Vérifie la connexion, puis recharge la page.';
+  });
+</script>
+</body>
+</html>
