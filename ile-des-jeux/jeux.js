@@ -93,6 +93,8 @@ window.ILE_DES_JEUX = {
      texte: "Compter et doubler à 4 ans ; comprendre puis retenir les tables de multiplication à 7 ans."},
     {dossier: 'jeu-matiere', titre: "Le labo des petits savants", quartier: 'sciences', lieu: 'matiere',
      texte: "Des expériences : ça flotte ou ça coule, les aimants, la glace qui fond, l'eau qui bout, les mélanges."},
+    {dossier: 'jeu-calendrier', titre: "La ronde du temps", quartier: 'monde', lieu: 'calendrier',
+     texte: "Le matin et le soir, les jours, les mois, lire un calendrier, les saisons et pourquoi elles changent."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
