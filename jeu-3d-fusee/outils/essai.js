@@ -2,10 +2,15 @@
 // avec une erreur volontaire à chaque sorte d'étape, et vérifie qu'il n'y a ni erreur console, ni débordement.
 //   python3 -m http.server 8765   (à la racine du site)
 //   node jeu-3d-fusee/outils/essai.js <âge 4|7> [largeur] [hauteur] [dossier des captures] [vite] [tactile 0|1]
+// Avec tactile = 1, tout se joue au doigt : de vrais touchers (touchstart/touchend, donc de vrais pointer events),
+// les boutons de pilotage tenus appuyés (plusieurs doigts à la fois), les curseurs et la capsule glissés au doigt.
+// FUSEE_URL change l'adresse, FUSEE_MISSIONS=5,8 ne joue que ces missions (les autres sont ouvertes par ?tout).
 const { chromium } = require('playwright');
 const fs = require('fs');
 const [, , AGE = '4', W = '1180', H = '820', DOS = '', VITE = '2.5', TACTILE = '0'] = process.argv;
-const URL = (process.env.FUSEE_URL || 'http://localhost:8765/jeu-3d-fusee/') + `?q=${process.env.FUSEE_Q || 0}&vite=${VITE}` + (process.env.FUSEE_PLUS || '');
+const SEULES = (process.env.FUSEE_MISSIONS || '').split(',').filter(Boolean).map(Number);
+const URL = (process.env.FUSEE_URL || 'http://localhost:8765/jeu-3d-fusee/') + `?q=${process.env.FUSEE_Q || 0}&vite=${VITE}` + (SEULES.length ? '&tout' : '') + (process.env.FUSEE_PLUS || '');
+const DOIGT = TACTILE === '1';
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const soucis = [], notes = [];
 const souci = t => { soucis.push(t); console.log('  !! ' + t); };
@@ -14,6 +19,14 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
   const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await nav.newContext({ viewport: { width: +W, height: +H }, hasTouch: TACTILE === '1', reducedMotion: process.env.FUSEE_CALME ? 'reduce' : 'no-preference' });
   const p = await ctx.newPage();
+  const cdp = await ctx.newCDPSession(p);
+  // les doigts posés sur l'écran : { id: { x, y } } ; chaque changement part comme un vrai événement tactile
+  const doigts = new Map();
+  const points = () => [...doigts].map(([id, d]) => ({ x: Math.round(d.x), y: Math.round(d.y), id }));
+  const pose = async (id, x, y) => { doigts.set(id, { x, y }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points() }); };
+  const bouge = async (id, x, y) => { doigts.set(id, { x, y }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: points() }); };
+  const leve = async id => { const d = doigts.get(id); if (!d) return; doigts.delete(id); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [{ x: Math.round(d.x), y: Math.round(d.y), id }] }); };   // le point levé, pas ceux qui restent
+  const glisse = async (x0, y0, x1, y1, pas = 10, tenir = 0) => { await pose(9, x0, y0); for (let i = 1; i <= pas; i++) { await bouge(9, x0 + (x1 - x0) * i / pas, y0 + (y1 - y0) * i / pas); await pause(30); } if (tenir) await pause(tenir); await leve(9); };
   p.on('console', m => { const t = m.text(); if ((m.type() === 'error' || m.type() === 'warning') && !/ReadPixels|GPU stall/i.test(t)) souci('console ' + m.type() + ' : ' + t); });
   p.on('pageerror', e => souci('erreur de page : ' + e.message + '\n' + e.stack));
   p.on('requestfailed', r => souci('requête ratée : ' + r.url()));
@@ -34,6 +47,14 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
         const b = e.getBoundingClientRect(); if (!b.width || getComputedStyle(e).visibility === 'hidden') continue;
         if (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) mal.push(`${e.id || e.className || e.tagName} [${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.right)},${Math.round(b.bottom)}]`);
       }
+      // au doigt, aucune cible plus petite que 44 px, et le texte d'un bouton ne déborde pas de son bouton
+      for (const e of document.querySelectorAll('button, a')) {
+        if (!e.offsetParent && getComputedStyle(e).position !== 'fixed') continue;
+        const b = e.getBoundingClientRect(); if (!b.width || e.disabled) continue;
+        if (Math.min(b.width, b.height) < 43.5) mal.push(`cible trop petite : ${e.id || e.className || e.tagName} ${Math.round(b.width)}×${Math.round(b.height)}`);
+        if (!e.classList.contains('faite') && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2)) mal.push(`texte coupé : ${e.id || e.className} « ${e.textContent.trim().slice(0, 30)} »`);
+      }
+      for (const e of document.querySelectorAll('#consigne, #aide')) { if (e.hidden || !e.offsetParent) continue; const b = e.getBoundingClientRect(); if (b.height > innerHeight * .34) mal.push(`${e.id} trop haute : ${Math.round(b.height)} px sur ${innerHeight}`); }
       // la consigne ne passe pas sous la barre du haut
       const c = document.getElementById('consigne');
       if (c && !c.hidden && c.offsetParent) { const cb = c.getBoundingClientRect(); for (const e of document.querySelectorAll('#haut > :not(.pousse)')) { if (e.hidden) continue; const b = e.getBoundingClientRect(); if (b.width && cb.left < b.right - 2 && cb.right > b.left + 2 && cb.top < b.bottom - 2 && cb.bottom > b.top + 2) mal.push('consigne sous ' + (e.id || e.tagName)); } }
@@ -49,6 +70,21 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
     if (!b.dessus) souci('recouvert par autre chose : ' + sel);
     await touche(b.x, b.y);
   };
+  /** Règle le curseur : au doigt (on glisse le bouton du curseur jusqu'à la valeur), sinon directement. */
+  const regle = async (val, tol = 0) => {
+    if (!DOIGT) { await p.evaluate(v => { const c = document.getElementById('curseur'); c.value = v; c.dispatchEvent(new Event('input')); }, val); return; }
+    for (let essai = 0, dec = 0; essai < 6; essai++) {
+      const c = await p.evaluate(() => { const c = document.getElementById('curseur'), r = c.getBoundingClientRect(); return { l: r.left, w: r.width, y: r.top + r.height / 2, min: +c.min, max: +c.max, v: +c.value }; });
+      if (Math.abs(c.v - val) <= tol) return;
+      const T = 20, x = v => c.l + T / 2 + (v - c.min) / (c.max - c.min) * (c.w - T);
+      await glisse(x(c.v), c.y, x(val) + dec, c.y, 8);
+      await pause(150);
+      const v2 = await p.evaluate(() => +document.getElementById('curseur').value);
+      dec += (val - v2) / (c.max - c.min) * (c.w - T) * .8;
+    }
+    const v = await p.evaluate(() => +document.getElementById('curseur').value);
+    if (Math.abs(v - val) > tol) souci(`curseur : impossible d'atteindre ${val} au doigt (reste à ${v})`);
+  };
   const vu = sel => p.evaluate(s => { const e = document.querySelector(s); return !!e && !e.hidden && !!e.offsetParent && !e.closest('[hidden]'); }, sel);
   const etat = () => p.evaluate(() => ({ ecran: __jeu.ecran, etape: __jeu.etat.etape, attente: __jeu.etat.attente, erreurs: __jeu.etat.erreurs, aide: !document.getElementById('aide').hidden && !document.getElementById('aide').classList.contains('bien'), aideTxt: document.getElementById('aide').textContent, txt: document.getElementById('texte').textContent }));
   let aides = 0;
@@ -59,15 +95,33 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
   await p.waitForFunction(() => __jeu.ecran === 'plan');
   await pause(600); await capture('plan'); await cadre('plan');
   const verrou = await p.evaluate(() => [...document.querySelectorAll('.mission')].map(b => b.disabled));
-  if (verrou.join() !== 'false,true,true,true,true,true,true,true') souci('plan : au départ, seule la mission 1 devrait être ouverte : ' + verrou);
 
-  for (let m = 1; m <= 8; m++) {
-    const t0 = Date.now(); aides = 0;
-    if (m === 1) await clic('.mission:not([disabled])');
+  const liste = SEULES.length ? SEULES : [1, 2, 3, 4, 5, 6, 7, 8];
+  if (!SEULES.length && verrou.join() !== 'false,true,true,true,true,true,true,true') souci('plan : au départ, seule la mission 1 devrait être ouverte : ' + verrou);
+  let rang = 0;
+  for (const m of liste) {
+    const t0 = Date.now(); aides = 0; rang++;
+    if (SEULES.length) { if (await p.evaluate(() => __jeu.ecran) !== 'plan') { await clic('#finPlan'); await p.waitForFunction(() => __jeu.ecran === 'plan'); await pause(400); } await clic(`#missions li:nth-child(${m}) .mission`); }
+    else if (m === 1) await clic('.mission:not([disabled])');
     await p.waitForFunction(n => __jeu.ecran === 'jeu' && __jeu.mission === n - 1, m, { timeout: 20000 });
     console.log(`— ${AGE} ans, mission ${m}`);
     const fautes = new Set(); let etapeVue = '', dernier = Date.now(), tenues = new Set(), consignes = new Set();
-    const tiens = async (k, v) => { if (v && !tenues.has(k)) { await p.keyboard.down(k); tenues.add(k); } if (!v && tenues.has(k)) { await p.keyboard.up(k); tenues.delete(k); } };
+    const NOMS = { ArrowUp: 'haut', ArrowDown: 'bas', ArrowLeft: 'gauche', ArrowRight: 'droite', ' ': 'feu', a: 'avance', f: 'frein' };
+    const IDS = Object.values(NOMS);
+    /** Tient une touche : au clavier, ou un doigt posé sur le bouton de l'écran (et qui y reste). */
+    const tiens = async (k, v) => {
+      if (!!v === tenues.has(k)) return;
+      if (!DOIGT) { if (v) await p.keyboard.down(k); else await p.keyboard.up(k); }
+      else if (v) {
+        const b = await p.evaluate(n => { const e = document.querySelector(`#manette [data-k="${n}"]`); if (!e) return null; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return { x, y, w: r.width, h: r.height, dessus: h === e }; }, NOMS[k]);
+        if (!b) return;
+        if (!b.dessus) souci('bouton de pilotage recouvert : ' + NOMS[k]);
+        if (Math.min(b.w, b.h) < 44 && faute('petit-' + k)) souci(`bouton de pilotage trop petit pour un doigt : ${NOMS[k]} ${Math.round(b.w)}×${Math.round(b.h)} px`);
+        await pose(IDS.indexOf(NOMS[k]) + 1, b.x, b.y);
+      } else await leve(IDS.indexOf(NOMS[k]) + 1);
+      if (v) tenues.add(k); else tenues.delete(k);
+      if (DOIGT) { const t = await p.evaluate(n => __jeu.tenu[n], NOMS[k]); if (!!t !== !!v && !(await p.evaluate(() => document.getElementById('manette').hidden))) souci(`doigt ${v ? 'posé sur' : 'levé de'} « ${NOMS[k]} » mais le jeu dit ${t}`); }
+    };
     const faute = k => { if (fautes.has(k)) return false; fautes.add(k); return true; };
     while (true) {
       const e = await etat();
@@ -75,7 +129,7 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
       if (e.ecran !== 'jeu') { souci('écran inattendu : ' + e.ecran); break; }
       if (Date.now() - t0 > 600000) { souci(`mission ${m} : bloquée à l'étape « ${e.etape} » (${e.attente})`); await capture('bloque'); break; }
       if (e.txt && !consignes.has(e.txt)) { consignes.add(e.txt); notes.push(`  consigne : ${e.txt}`); }
-      if (e.etape !== etapeVue) { etapeVue = e.etape; await pause(700); await capture(`m${m}-${e.etape || 'debut'}`); await cadre(`m${m} ${e.etape}`); }
+      if (e.etape !== etapeVue) { etapeVue = e.etape; await pause(e.etape === 'soleil' ? 3200 : 700); await capture(`m${m}-${e.etape || 'debut'}`); await cadre(`m${m} ${e.etape}`); }
       // ---- des réponses à choisir
       if (await vu('#choix .option')) {
         if (await vu('#choix .option[data-ok="1"]:not(.oui)')) {
@@ -95,15 +149,15 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
       // ---- des curseurs
       if (e.etape === 'panneaux' && await vu('#suite')) {
         if (faute('panneaux')) { await clic('#suite'); await aideVue('panneaux de travers'); await pause(400); continue; }
-        await p.evaluate(() => { const c = document.getElementById('curseur'); c.value = 48; c.dispatchEvent(new Event('input')); }); await pause(500); await capture(`m${m}-panneaux-bons`); await clic('#suite'); await pause(500); continue;
+        await regle(48, 8); await pause(500); await capture(`m${m}-panneaux-bons`); await clic('#suite'); await pause(500); continue;
       }
       if (e.etape === 'distance' && await vu('#suite')) {
         if (faute('distance')) { await clic('#suite'); await aideVue('Lune trop près'); await pause(400); continue; }
-        await p.evaluate(() => { const c = document.getElementById('curseur'); c.value = 30; c.dispatchEvent(new Event('input')); }); await pause(1500); await capture(`m${m}-distance-30`); await clic('#suite'); await pause(500); continue;
+        await regle(30, 2); await pause(1500); await capture(`m${m}-distance-30`); await clic('#suite'); await pause(500); continue;
       }
       if (await vu('#bAllumer')) {
         if (faute('poussee')) { await clic('#bAllumer'); await p.waitForFunction(() => !document.getElementById('aide').hidden, null, { timeout: 20000 }).catch(() => {}); await aideVue('poussée trop faible'); continue; }
-        if (faute('poussee2')) { await p.evaluate(() => { const c = document.getElementById('curseur'); c.value = 250; c.dispatchEvent(new Event('input')); }); await clic('#bAllumer'); await p.waitForFunction(() => !document.getElementById('aide').hidden, null, { timeout: 20000 }).catch(() => {}); await aideVue('moteurs à fond sans appoint'); continue; }
+        if (faute('poussee2')) { await regle(250, 0); await clic('#bAllumer'); await p.waitForFunction(() => !document.getElementById('aide').hidden, null, { timeout: 20000 }).catch(() => {}); await aideVue('moteurs à fond sans appoint'); continue; }
         await clic('#bAppoint'); await pause(400); await capture(`m${m}-pret`); await clic('#bAllumer'); await pause(800); continue;
       }
       if (await vu('#bLacher')) {
@@ -130,8 +184,9 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
       if (e.etape === 'glisser') {
         const g = await p.evaluate(() => { const c = __jeu.etat.capsule(), a = __jeu.projette(6.2 + c.d + 1.2, c.e.y, c.e.z), b = __jeu.projette(6.2 + c.d, 0, 0); return { a, b, ecart: Math.hypot(c.e.y, c.e.z) }; });
         if (g.ecart > 1) {
-          if (faute('glisse')) { await p.mouse.move(g.a.x, g.a.y); await p.mouse.down(); await p.mouse.move(g.a.x - 60, g.a.y - 120, { steps: 6 }); await p.mouse.up(); await pause(600); await capture(`m${m}-glisse-ailleurs`); await p.waitForFunction(() => !document.getElementById('aide').hidden, null, { timeout: 40000 }).catch(() => {}); await aideVue('capsule laissée à côté', true); continue; }
-          await p.mouse.move(g.a.x, g.a.y); await p.mouse.down(); await p.mouse.move(g.b.x, g.b.y, { steps: 12 }); await pause(1600); await capture(`m${m}-glisse-en-face`); await p.mouse.up();
+          if (faute('glisse')) { if (DOIGT) await glisse(g.a.x, g.a.y, g.a.x - 60, g.a.y - 120, 6); else { await p.mouse.move(g.a.x, g.a.y); await p.mouse.down(); await p.mouse.move(g.a.x - 60, g.a.y - 120, { steps: 6 }); await p.mouse.up(); } await pause(600); await capture(`m${m}-glisse-ailleurs`); await p.waitForFunction(() => !document.getElementById('aide').hidden, null, { timeout: 40000 }).catch(() => {}); await aideVue('capsule laissée à côté', true); continue; }
+          if (DOIGT) { await pose(9, g.a.x, g.a.y); for (let i = 1; i <= 12; i++) { await bouge(9, g.a.x + (g.b.x - g.a.x) * i / 12, g.a.y + (g.b.y - g.a.y) * i / 12); await pause(30); } await pause(1600); await capture(`m${m}-glisse-en-face`); await leve(9); }
+          else { await p.mouse.move(g.a.x, g.a.y); await p.mouse.down(); await p.mouse.move(g.b.x, g.b.y, { steps: 12 }); await pause(1600); await capture(`m${m}-glisse-en-face`); await p.mouse.up(); }
         }
         await pause(300); continue;
       }
@@ -175,16 +230,17 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
     console.log(`   réussie en ${Math.round((Date.now() - t0) / 1000)} s — erreurs expliquées : ${f.erreurs} — ${f.titre} ${f.txt} — ${f.ips} images/s, qualité ${f.q}`);
     if (!aides) souci(`mission ${m} : aucune erreur volontaire n'a été jouée`);
     if (!(JSON.parse(f.sauve || '{}')[AGE] || []).includes(m - 1)) souci(`mission ${m} : progression non gardée (${f.sauve})`);
-    if (f.dons.length !== m || f.dons[m - 1] !== `${AGE}:mission-fusee-${AGE}-${m}`) souci(`mission ${m} : paquets donnés = ${f.dons}`);
+    if (f.dons.length !== rang || f.dons[rang - 1] !== `${AGE}:mission-fusee-${AGE}-${m}`) souci(`mission ${m} : paquets donnés = ${f.dons}`);
+    if (SEULES.length) continue;
     if (m < 8) await clic('#finSuite'); else { await clic('#finSuite'); await p.waitForFunction(() => __jeu.ecran === 'plan'); await pause(500); await capture('plan-fini'); await cadre('plan fini'); }
   }
   // la progression survit au rechargement, et rejouer une mission ne redonne pas de paquet
   await p.reload(); await p.waitForFunction(() => window.__jeu && document.body.dataset.ecran === 'accueil', null, { timeout: 60000 });
   await clic(`.age[data-age="${AGE}"]`); await p.waitForFunction(() => __jeu.ecran === 'plan');
   const apres = await p.evaluate(() => [...document.querySelectorAll('.mission')].map(b => b.classList.contains('faite') && !b.disabled));
-  if (apres.some(x => !x)) souci('après rechargement, des missions ne sont plus marquées réussies : ' + apres);
+  if (SEULES.length ? liste.some(m => !apres[m - 1]) : apres.some(x => !x)) souci('après rechargement, des missions ne sont plus marquées réussies : ' + apres);
   console.log(notes.join('\n'));
-  console.log(soucis.length ? `\n${soucis.length} SOUCI(S)` : '\nTOUT VA BIEN : huit missions jouées jusqu’au bout, aucune erreur console, aucun débordement.');
+  console.log(soucis.length ? `\n${soucis.length} SOUCI(S)` : `\nTOUT VA BIEN : ${liste.length} missions jouées jusqu’au bout${DOIGT ? ', au doigt' : ''}, aucune erreur console, aucun débordement.`);
   await nav.close();
   process.exit(soucis.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
