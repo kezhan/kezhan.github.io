@@ -13,10 +13,14 @@ var corps = document.body, scene = $('#scene'), choix = $('#choix'), zoneJeu = $
 
 var memo = { fait: { 4: [], 7: [] }, muet: false };
 try {
-  var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
-  if (lu.fait) { memo.fait[4] = lu.fait[4] || []; memo.fait[7] = lu.fait[7] || []; }
-  memo.muet = !!lu.muet;
-} catch (e) { /* navigation privée : le jeu marche sans mémoire */ }
+  // une sauvegarde abîmée ne doit jamais bloquer le jeu : on ne garde que les missions qui existent
+  var lu = JSON.parse(localStorage.getItem(CLE) || '{}') || {};
+  [4, 7].forEach(function (a) {
+    var f = lu.fait && lu.fait[a];
+    if (Array.isArray(f)) memo.fait[a] = DATA.M[a].map(function (m) { return m.id; }).filter(function (id) { return f.indexOf(id) >= 0; });
+  });
+  memo.muet = lu.muet === true;
+} catch (e) { memo = { fait: { 4: [], 7: [] }, muet: false }; /* navigation privée ou sauvegarde illisible : le jeu marche sans mémoire */ }
 function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) {} }
 
 var age = 4, liste = [], numero = -1, minuteries = [], arrets = [];
@@ -99,7 +103,8 @@ function bulle(t, o) {
   b.className = ''; void b.offsetWidth; b.className = 'ouverte ' + (o.ton || 'doux');
   $('#bulleTexte').textContent = typo(t);
   s.hidden = !o.suite;
-  s.onclick = o.suite ? function () { sons.clic(); fermerBulle(); o.suite(); } : null;
+  var ne = performance.now();
+  s.onclick = o.suite ? function () { if (performance.now() - ne < 450) return; sons.clic(); fermerBulle(); o.suite(); } : null;
   if (o.suite) { $('span', s).textContent = o.mot || 'Continuer'; if (age !== 4) s.focus({ preventScroll: true }); }
   if (age === 4) dire(t);
 }
@@ -127,6 +132,7 @@ function etoilesSur(el) {
 /* Poser une question : des boutons, une ou plusieurs bonnes réponses, une explication à chaque fois. */
 function poser(o) {
   var trouve = 0, n = o.n || 1, fini = false, ou = o.ou || choix;
+  if (!o.ordreFixe) o.options = melange(o.options);       // la bonne réponse n'est jamais deux fois au même endroit
   ou.innerHTML = '<div class="options ' + (o.classe || '') + ' q' + o.options.length + '">' + o.options.map(function (op, i) {
     return '<button type="button" class="opt" data-i="' + i + '"' + (op.aria ? ' aria-label="' + op.aria + '"' : '') + '>' + op.h + '<span class="coche" aria-hidden="true"></span></button>';
   }).join('') + '</div>';
@@ -146,13 +152,19 @@ function poser(o) {
     });
   });
 }
+/* Mélanger les manches sans poser deux fois de suite la même question. */
+function sansRedite(t) {
+  var a, k, ok, cle = function (m) { return m.cible || m.emo || ''; };
+  for (k = 0; k < 20; k++) { a = melange(t); ok = a.every(function (m, i) { return !i || !cle(m) || cle(m) !== cle(a[i - 1]); }); if (ok) break; }
+  return a;
+}
 /* Une suite de manches, avec les petits ronds de la barre. */
 function manches(def, jouer) {
-  var i = 0; etapes(def.manches.length);
+  var i = 0, lot = /^(qui|pareil|mot|deux|idees|phrase)$/.test(def.jeu) ? sansRedite(def.manches) : def.manches; etapes(lot.length);
   (function suivante() {
-    if (i >= def.manches.length) { finMission(def); return; }
+    if (i >= lot.length) { finMission(def); return; }
     fermerBulle(); choix.innerHTML = '';
-    jouer(def.manches[i], function () { etapeFaite(i); i++; sons.etape(); suivante(); }, i);
+    jouer(lot[i], function () { etapeFaite(i); i++; sons.etape(); suivante(); }, i);
   })();
 }
 
@@ -499,7 +511,8 @@ function carte() {
       '<div class="lot' + (tout ? ' gagne' : '') + '" aria-label="' + (tout ? 'Chemin terminé' : 'Un paquet de cartes à gagner au bout du chemin') + '"><span class="pastille">' + (tout ? D.O.etoile : D.O.paquet) + '</span><span class="nomm">' + (tout ? 'Chemin terminé !' : 'Au bout du chemin') + '</span></div></div></div>';
   }
   $('#chemins').innerHTML = h;
-  $$('.mission').forEach(function (b) { b.addEventListener('click', function () { sons.clic(); lancer(+b.dataset.i); }); });
+  var ne = performance.now();     // le deuxième toucher d'un double toucher (sur « 4 ans », sur la maison…) ne lance pas une mission au hasard
+  $$('.mission').forEach(function (b) { b.addEventListener('click', function () { if (performance.now() - ne < 450) return; sons.clic(); lancer(+b.dataset.i); }); });
   var p = $('.mission.prochaine'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest' });
 }
 function lancer(i) {
