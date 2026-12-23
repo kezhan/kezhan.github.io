@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><title>Galerie des modèles</title>
+<style>html,body{margin:0;height:100%;background:#9fd3f0}canvas{display:block;width:100%;height:100%}</style>
+<canvas id="c"></canvas>
+<!-- Pour regarder un modèle de modeles/ruche.glb : galerie.html?m=abeille&vue=3q   (vues : 3q, cote, face, haut) -->
+<script type="module">
+import * as T from '../moteur/three.min.js';
+const q = new URLSearchParams(location.search), nom = q.get('m') || 'abeille', vue = q.get('vue') || '3q';
+const rendu = new T.WebGLRenderer({canvas: document.getElementById('c'), antialias: true});
+rendu.setSize(innerWidth, innerHeight, false);
+const scene = new T.Scene(); scene.background = new T.Color(0x9fd3f0);
+scene.add(new T.HemisphereLight(0xffffff, 0x7a9a5a, 2.2));
+const s = new T.DirectionalLight(0xfff2d8, 2.6); s.position.set(3, 6, 4); scene.add(s);
+const cam = new T.PerspectiveCamera(35, innerWidth / innerHeight, 0.05, 200);
+new T.GLTFLoader().load('../modeles/ruche.glb', g => {
+  const o = g.scene.children.find(x => x.name === nom);
+  if (!o) { document.title = 'inconnu : ' + g.scene.children.map(x => x.name).join(' '); return; }
+  o.traverse(m => { if (m.isMesh) { const n = m.material.name; m.material = new T.MeshStandardMaterial({vertexColors: true, side: T.DoubleSide, roughness: n === 'luisant' ? 0.25 : 0.8,
+    transparent: n === 'aile' || n === 'eau', opacity: n === 'aile' ? 0.6 : n === 'eau' ? 0.7 : 1}); if (n === 'lueur') m.material = new T.MeshBasicMaterial({vertexColors: true}); } });
+  scene.add(o);
+  const b = new T.Box3().setFromObject(o), c = b.getCenter(new T.Vector3()), r = b.getSize(new T.Vector3()).length() / 2;
+  const d = {'3q': [1, 0.55, 1], cote: [0, 0.1, 1], face: [1, 0.1, 0], haut: [0.01, 1, 0.01]}[vue];
+  cam.position.copy(c).add(new T.Vector3(...d).normalize().multiplyScalar(r * 3.4)); cam.lookAt(c);
+  rendu.render(scene, cam); document.title = 'pret';
+});
+</script></html>

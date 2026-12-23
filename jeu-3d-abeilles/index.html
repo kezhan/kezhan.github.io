@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La ruche en 3D</title>
+<meta name="description" content="Un jeu en 3D pour vivre la vie d’une abeille : voler de fleur en fleur, rapporter nectar et pollen, entrer dans la ruche, rencontrer la reine, comprendre les alvéoles, le miel, la danse des abeilles et la pollinisation.">
+<meta name="theme-color" content="#f5a416">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="charge">
+
+<canvas id="toile" aria-label="Le pré et la ruche en 3D : ton abeille, les fleurs et les alvéoles"></canvas>
+<div id="voile" aria-hidden="true"></div>
+
+<main>
+  <section id="charge" class="panneau">
+    <p class="sur">Les abeilles se réveillent…</p>
+    <h1>La ruche <span>en 3D</span></h1>
+    <div class="barreCharge" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100"><i id="avance"></i></div>
+  </section>
+
+  <section id="sansgl" class="panneau" hidden>
+    <h1>La ruche <span>en 3D</span></h1>
+    <p class="histoire">Oh ! Ton appareil ne sait pas dessiner le pré en 3D, alors les abeilles restent dans la ruche pour cette fois.
+      Essaie avec une autre tablette ou un autre navigateur. En attendant, plein d’autres jeux t’attendent !</p>
+    <div class="choix"><a class="grand" href="../jeux/">← Retour aux jeux</a></div>
+  </section>
+
+  <section id="accueil" class="panneau" hidden>
+    <p class="sur">La vie d’une abeille, de la fleur à la ruche</p>
+    <h1>La ruche <span>en 3D</span></h1>
+    <p class="histoire">Deviens une abeille ! Vole de fleur en fleur, rapporte le nectar et entre dans la ruche pour découvrir ses secrets.</p>
+    <div class="ages">
+      <button type="button" class="age" data-age="4">
+        <img alt="" id="imgAge4">
+        <b>4 ans</b><span class="quoi">Je vole et je butine</span>
+      </button>
+      <button type="button" class="age" data-age="7">
+        <img alt="" id="imgAge7">
+        <b>7 ans</b><span class="quoi">Je perce les secrets de la ruche</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="rayon" class="panneau" hidden>
+    <p class="sur" id="rSur">Tes missions</p>
+    <h2>Le rayon des <span>missions</span></h2>
+    <div id="rAlveoles"></div>
+    <p class="histoire" id="rTexte"></p>
+    <div class="choix"><button type="button" id="rAge">Changer d’âge</button></div>
+    <details id="rSavoir" hidden><summary>Ce que je sais déjà</summary><ul id="rFaits"></ul></details>
+  </section>
+
+  <div id="hud" hidden>
+    <div id="mission">
+      <div id="mImage"><img alt="" id="mPhoto"></div>
+      <div class="txt" aria-live="polite">
+        <span id="mNum"></span>
+        <p id="mTexte"></p>
+        <div id="compteur" aria-hidden="true"></div>
+      </div>
+      <button type="button" id="redire" aria-label="Réécouter la consigne">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+      </button>
+    </div>
+
+    <div id="outils">
+      <button type="button" id="bAide" aria-label="Demander de l’aide">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5a3 3 0 1 1 4.6 2.5c-1 .7-1.6 1.2-1.6 2.5" fill="none"/><circle cx="12" cy="18" r="1.1"/><circle cx="12" cy="12" r="10" fill="none"/></svg>
+      </button>
+    </div>
+
+    <p id="aide" role="status" hidden></p>
+    <div id="nombre" aria-hidden="true"></div>
+    <div id="etiquettes" aria-hidden="true"></div>
+    <div id="fleche" aria-hidden="true" hidden><svg viewBox="0 0 48 48"><path d="M8 24h24M22 12l12 12-12 12" fill="none"/></svg></div>
+    <div id="touche" aria-hidden="true"></div>
+
+    <div id="dChoix" hidden>
+      <p id="dQuestion">Où sont les fleurs ?</p>
+      <div id="dBoutons"></div>
+    </div>
+  </div>
+
+  <section id="bravo" class="fenetre" role="dialog" aria-modal="true" aria-labelledby="bTitre" hidden>
+    <div class="carte">
+      <figure id="bCadre"><img id="bImage" alt=""></figure>
+      <div class="texte">
+        <p class="sur" id="bSur">Mission réussie !</p>
+        <h2 id="bTitre">À retenir</h2>
+        <p id="bFait"></p>
+        <p id="bPaquet" hidden><a class="grand or" id="bLien" href="../cartes/">Ouvrir mon paquet de cartes</a></p>
+        <button type="button" class="grand" id="bSuite">Continuer</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz" class="fenetre" role="dialog" aria-modal="true" aria-labelledby="qQuestion" hidden>
+    <div class="carte quiz">
+      <p class="sur" id="qSur">Question</p>
+      <h2 id="qQuestion"></h2>
+      <div id="qChoix"></div>
+      <p id="qAide" class="conseil" role="status" hidden></p>
+      <button type="button" class="grand" id="qSuite" hidden>Continuer</button>
+    </div>
+  </section>
+
+  <section id="final" class="panneau" hidden>
+    <p class="sur">Toutes les missions sont réussies !</p>
+    <h2>Bravo, petite <span>abeille</span> !</h2>
+    <p class="histoire" id="fTexte"></p>
+    <div class="choix">
+      <button type="button" id="rejouer">Revoir les missions</button>
+      <button type="button" id="changer">Changer d’âge</button>
+      <a href="../jeux/">Retour aux jeux</a>
+    </div>
+  </section>
+</main>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir au rayon des missions" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 4.6v9.8l-8 4.6-8-4.6V7.100z" fill="none"/><path d="M12 8l3.5 2v4L12 16l-3.500-2v-4z"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<script src="../cartes/paquet.js"></script>
+<script nomodule>document.getElementById('charge').hidden = true; document.getElementById('sansgl').hidden = false; document.body.setAttribute('data-ecran', 'sansgl');</script>
+<script type="module" src="jeu.js"></script>
+</body>
+</html>
