@@ -18,7 +18,17 @@
 
   // ---------- mémoire locale ----------
   var memo = { son: true, 4: { faits: [] }, 7: { faits: [], record: 0 } };
-  try { var lu = JSON.parse(localStorage.getItem('ponts-progres') || 'null'); if (lu && lu[4] && lu[7]) memo = lu; } catch (e) {}
+  try {      // on ne reprend d'une sauvegarde que ce qui a la bonne forme : une mémoire abîmée ne doit jamais bloquer le jeu
+    var lu = JSON.parse(localStorage.getItem('ponts-progres') || 'null');
+    if (lu && typeof lu === 'object') {
+      if (typeof lu.son === 'boolean') memo.son = lu.son;
+      ['4', '7'].forEach(function (a) {
+        var f = lu[a] && lu[a].faits, n = CH[a].length;
+        if (Array.isArray(f)) memo[a].faits = f.filter(function (i, k) { return typeof i === 'number' && i >= 0 && i < n && Math.floor(i) === i && f.indexOf(i) === k; });
+      });
+      if (lu[7] && typeof lu[7].record === 'number' && lu[7].record > 0) memo[7].record = Math.min(12, Math.floor(lu[7].record));
+    }
+  } catch (e) {}
   function garder() { try { localStorage.setItem('ponts-progres', JSON.stringify(memo)); } catch (e) {} }
 
   // ---------- sons (Web Audio, rien à télécharger) ----------
@@ -65,6 +75,8 @@
     if (!memo.son || !window.speechSynthesis || !texte) return;
     try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {}
   }
+  // l'aide dite aux 4 ans après une erreur : pourquoi ça n'a pas marché, et quoi essayer
+  function aider(texte) { if (age === '4' && document.body.dataset.ecran === 'jeu') parler(texte); }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
 
   // ---------- la vue ----------
@@ -200,9 +212,9 @@
     var rangs = [[]], larg = [0], i;
     niv.choix.forEach(function (l, k) { var r = rangs.length - 1; if (larg[r] + l + (larg[r] ? 34 : 0) > 880) { rangs.push([]); larg.push(0); r++; } rangs[r].push(k); larg[r] += l + (rangs[r].length > 1 ? 34 : 0); });
     var lmax = Math.max.apply(null, larg), bx = 600 - lmax / 2 - 30;
-    J.barge = { x: bx, y: rangs.length > 1 ? BARGE_Y - 4 : BARGE_Y + 14, l: lmax + 60, h: rangs.length > 1 ? 100 : 76 };
+    J.barge = { x: bx, y: rangs.length > 1 ? BARGE_Y - 34 : BARGE_Y + 14, l: lmax + 60, h: rangs.length > 1 ? 130 : 76 };      // deux rangées : assez écartées pour un doigt
     J.planches = [];
-    rangs.forEach(function (r, ri) { var x = 600 - larg[ri] / 2; r.forEach(function (k) { J.planches[k] = { k: k, l: niv.choix[k], bx: x, by: J.barge.y + 16 + ri * 38, etat: 'barge', x: x, y: 0, ang: 0, a: 1 }; x += niv.choix[k] + 34; }); });
+    rangs.forEach(function (r, ri) { var x = 600 - larg[ri] / 2; r.forEach(function (k) { J.planches[k] = { k: k, l: niv.choix[k], bx: x, by: J.barge.y + 18 + ri * 58, etat: 'barge', x: x, y: 0, ang: 0, a: 1 }; x += niv.choix[k] + 34; }); });
     J.planches.forEach(function (p) { p.y = p.by; });
     var bonne = J.planches.filter(function (p) { return P.jugerPlanche(niv, p.l) === 'bonne'; })[0];
     J.montre = { de: [bonne.bx + bonne.l / 2, bonne.by + 8], vers: [(xG + xD) / 2, P.SOL - 6] };
@@ -220,8 +232,8 @@
       J.phase = 'vol'; J.posee = p; p.etat = 'vol'; p.t = 0; p.vx0 = p.x; p.vy0 = p.y; J.touche = true; son.pop();
     }
     function rendre(p) { p.etat = 'rentre'; p.t = 0; p.vx0 = p.x; p.vy0 = p.y; p.ang0 = p.ang; }
-    function echec() { J.erreurs++; J.phase = 'jeu'; J.posee = null; }
-    v.revenu = function () { if (J.posee) { rendre(J.posee); } echec(); };
+    function echec(longue) { J.erreurs++; J.phase = 'jeu'; J.posee = null; aider(longue ? 'Trop longue ! Elle bute sur le rocher et ça glisse. Essaie une planche plus courte.' : 'Trop courte ! Elle tombe dans l’eau. Essaie une planche plus longue.'); }
+    v.revenu = function () { var longue = !!(J.posee && J.posee.etat === 'travers'); if (J.posee) { rendre(J.posee); } echec(longue); };
     J.maj = function (dt) {
       J.planches.forEach(function (p) {
         if (p.etat === 'vol') {
@@ -275,7 +287,9 @@
     };
     J.bas = function (x, y) {
       if (J.phase !== 'jeu') return;
-      var p = J.planches.filter(function (q) { return q.etat === 'barge' && x > q.bx - 12 && x < q.bx + q.l + 12 && y > q.by - 12 && y < q.by + EP + 14; })[0];
+      // la zone sensible fait au moins 44 px de haut à l'écran, quelle que soit sa taille ; entre deux rangées, la plus proche gagne
+      var m = Math.max(21, 23 / V.s), p = J.planches.filter(function (q) { return q.etat === 'barge' && x > q.bx - 12 && x < q.bx + q.l + 12 && Math.abs(y - q.by - EP / 2) < m; })
+        .sort(function (a, b) { return Math.abs(y - a.by - EP / 2) - Math.abs(y - b.by - EP / 2); })[0];
       if (p) { J.prise = { p: p, x: x, y: y, x0: x, y0: y, bouge: false }; son.reveil(); }
     };
     J.bouge = function (x, y) { var g = J.prise; if (!g) return; g.x = x; g.y = y; if (hyp(x - g.x0, y - g.y0) > 12) g.bouge = true; };
@@ -298,9 +312,9 @@
     var J = { niv: niv, zoom: niv.libre ? 1 : 1.15, sc: decorDe(xG, xD), erreurs: 0, phase: 'jeu', prise: null, pile: [], groupes: [], pont: null, record: 0, boutons: niv.libre ? { effacer: true } : {} };
     J.sc.rochers.push({ x: 600, y: yBase, l: niv.baseL });
     var base = { x: 600, l: niv.baseL }, v = J.voyageur = niv.libre ? null : creerVoyageur(niv.animal, xG - 80);
-    var total = niv.blocs.reduce(function (s, b) { return s + b.l + 14; }, -14), x = 600 - total / 2;
+    var ecart = niv.libre ? 22 : 14, total = niv.blocs.reduce(function (s, b) { return s + b.l + ecart; }, -ecart), x = 600 - total / 2;
     J.barge = { x: x - 30, y: BARGE_Y, l: total + 60, h: BARGE_H };
-    J.blocs = niv.blocs.map(function (b, i) { var o = { i: i, l: b.l, h: b.h, bx: x + b.l / 2, by: BARGE_Y + 78, etat: 'barge', ang: 0 }; o.x = o.bx; o.y = o.by; x += b.l + 14; return o; });
+    J.blocs = niv.blocs.map(function (b, i) { var o = { i: i, l: b.l, h: b.h, bx: x + b.l / 2, by: BARGE_Y + 78, etat: 'barge', ang: 0 }; o.x = o.bx; o.y = o.by; x += b.l + ecart; return o; });
     var premier = J.blocs[niv.ordre ? niv.ordre[0] : 0];
     J.montre = { de: [premier.bx, premier.by - 30], vers: [600, yBase - 30] };
     function phys() { return J.pile.map(function (b) { return { x: b.x, l: b.l, h: b.h }; }); }
@@ -319,6 +333,7 @@
       gr.forEach(function (b) { b.etat = 'tombe'; });
       J.groupes.push({ blocs: gr, px: r.pivot, py: py, cote: r.cote, ang: 0, w: 0.5 * r.cote, dx: 0, dy: 0, vy: 0, t: 0 });
       J.erreurs++; son.boing();
+      if (!niv.libre) aider(J.pont ? 'Oh ! La tour penche sous les pas. Pose les blocs bien au milieu, le plus large en bas.' : 'Oh ! Ça penche trop, tout tombe. Pose le plus large en bas, bien au milieu.');
     }
     J.maj = function (dt) {
       J.blocs.forEach(function (b) {
@@ -394,7 +409,9 @@
     };
     J.bas = function (x, y) {
       if (J.phase !== 'jeu') return;
-      var b = J.blocs.filter(function (q) { return q.etat === 'barge' && Math.abs(x - q.bx) < q.l / 2 + 8 && y > q.by - q.h - 12 && y < q.by + 14; })[0];
+      // même le plus petit bloc s'attrape sur au moins 44 px d'écran ; entre deux voisins, le plus proche gagne
+      var m = 22 / V.s, b = J.blocs.filter(function (q) { return q.etat === 'barge' && Math.abs(x - q.bx) < Math.max(q.l / 2 + 8, m) && Math.abs(y - q.by + q.h / 2) < Math.max(q.h / 2 + 13, m); })
+        .sort(function (a, c) { return Math.abs(x - a.bx) - Math.abs(x - c.bx); })[0];
       if (b) { J.prise = { b: b, x: x, y: y, x0: x, y0: y, bouge: false }; son.reveil(); return; }
       var haut = J.pile[J.pile.length - 1];      // reprendre le bloc du dessus
       if (haut && Math.abs(x - haut.x) < haut.l / 2 + 6 && y < haut.y + 6 && y > haut.y - haut.h - 6) { J.pile.pop(); rendre(haut); son.pop(); }
@@ -459,7 +476,7 @@
       var ch = charges();
       J.majCommun(dt, ch);
       J.choix.forEach(function (a) {
-        if (a.etat === 'saut') { a.t += dt / 0.45; var u = Math.min(1, a.t), cible = J.vers(placeDe(a), -7); a.x = lerp(a.vx0, cible[0], u); a.y = lerp(a.vy0, cible[1], u) - 130 * 4 * u * (1 - u) * 0.5; if (u >= 1) { a.etat = 'assis'; son.toc(); if (!rattrapable()) J.erreurs++; } }
+        if (a.etat === 'saut') { a.t += dt / 0.45; var u = Math.min(1, a.t), cible = J.vers(placeDe(a), -7); a.x = lerp(a.vx0, cible[0], u); a.y = lerp(a.vy0, cible[1], u) - 130 * 4 * u * (1 - u) * 0.5; if (u >= 1) { a.etat = 'assis'; son.toc(); if (!rattrapable()) { J.erreurs++; aider((poids(J.droite) > poids(J.gauche) ? 'Trop lourd de ce côté ! ' : 'Comme ça, on ne peut plus faire pareil. ') + 'Touche un animal assis pour le faire redescendre.'); } } }
         else if (a.etat === 'assis') { var p = J.vers(placeDe(a), -7); a.x += (p[0] - a.x) * Math.min(1, dt * 14); a.y = p[1]; }
         else if (a.etat === 'rentre') { a.t += dt / 0.45; var w = Math.min(1, a.t); a.x = lerp(a.vx0, a.bx, w); a.y = lerp(a.vy0, a.by, w) - 110 * 4 * w * (1 - w) * 0.5; if (w >= 1) { a.etat = 'barge'; a.x = a.bx; a.y = a.by; } }
       });
@@ -749,8 +766,21 @@
     var c = $('consigne'); $('texte').textContent = texte || jeu.niv.consigne || '';
     c.classList.remove('alerte'); if (texte && alerte) { void c.offsetWidth; c.classList.add('alerte'); }
   }
+  // 4 ans : les planches, les blocs et les animaux ne sont jamais rangés deux fois pareil sur la barge, pour qu'on ne
+  // réussisse pas en retenant « c'est celle de droite ». La solution suit le mélange.
+  function melanger(niv) {
+    var liste = niv.type === 'pile' ? niv.blocs : niv.choix, ordre = [], copie = {}, i, j, t, k;
+    if (age !== '4' || niv.libre || !liste) return niv;
+    for (i = 0; i < liste.length; i++) ordre.push(i);
+    for (i = ordre.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = ordre[i]; ordre[i] = ordre[j]; ordre[j] = t; }
+    for (k in niv) copie[k] = niv[k];
+    function place(ancien) { return ordre.indexOf(ancien); }
+    if (niv.type === 'pile') { copie.blocs = ordre.map(function (a) { return niv.blocs[a]; }); copie.ordre = niv.ordre.map(place); }
+    else { copie.choix = ordre.map(function (a) { return niv.choix[a]; }); if (niv.solution) copie.solution = niv.solution.map(place); }
+    return copie;
+  }
   function ouvrir(i) {
-    index = i; var niv = i === 'libre' ? CH.libre[age] : CH[age][i];
+    index = i; var niv = melanger(i === 'libre' ? CH.libre[age] : CH[age][i]);
     parts = []; minuteries = []; fete = null; taire();
     jeu = creer[niv.type](niv);
     document.body.dataset.age = age;
@@ -774,6 +804,7 @@
     $('finalTexte').textContent = age === '4' ? 'Les animaux traversent la rivière grâce à toi.' : 'Dix chantiers, dix ponts qui tiennent : te voilà ingénieur des ponts !';
     son.fanfare(); confettis(600, 200, 90);
     ecran('final');
+    if (age === '4') apres(1.4, function () { parler('Bravo ! Tous les ponts sont construits. ' + $('finalTexte').textContent); });
   }
   function montrerCarte() {
     taire(); var ol = $('pierres'), faits = memo[age].faits, prochain = 0;

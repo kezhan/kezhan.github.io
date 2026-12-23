@@ -1,5 +1,6 @@
 // node verifier.js : rejoue la solution de chaque chantier avec la physique du jeu, et vérifie que les mauvaises
 // réponses échouent bien (sinon le chantier n'apprend rien). Sort avec un code d'erreur au moindre écart.
+// Le jeu entier, joué dans un vrai navigateur à cinq tailles d'écran : node outils/jouer.js
 'use strict';
 var P = require('./physique.js'), C = require('./chantiers.js');
 var erreurs = 0;
