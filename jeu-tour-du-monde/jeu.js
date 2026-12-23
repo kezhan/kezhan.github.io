@@ -646,6 +646,7 @@
   /* ======================= L'état et la sauvegarde ======================= */
   const etat = { age: null, veh: 'ballon', pos: { ...DEPART }, questions: [], iq: 0, q: null, erreurs: 0, nbIndices: 1, occupe: false, faits: 0 };
   let ecran = 'accueil';
+  let partie = 0;                // change à chaque départ et à chaque retour à l'accueil : une réponse encore en vol ne continue pas dans la partie suivante
   const CLE = 'noel-autour-du-monde';
   const lire = () => { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { return {}; } };
   const ecrire = o => { try { localStorage.setItem(CLE, JSON.stringify({ ...lire(), ...o })); } catch (e) { /* navigation privée : on joue sans mémoire */ } };
@@ -664,6 +665,7 @@
   }
 
   function demarrer(age, reprendre = true) {
+    partie++; elVeh.classList.remove('vole'); sensVeh = 1; carteEnCours = null; $('#voile-carte').hidden = true;
     etat.age = age; document.body.dataset.age = age; document.body.dataset.ecran = ecran = 'jeu';
     $('#accueil').hidden = true; $('#final').hidden = true; arreterFeux();
     const sauve = lire(); etat.faits = reprendre ? Math.min(sauve['p' + age] || 0, voyage().length) : 0;
@@ -795,17 +797,19 @@
       return;
     }
     etat.occupe = true; $('#geste').hidden = true; cible = null; p.el.classList.remove('cible');
+    const moi = partie;
     sons.bon(); dire('Oui ! ' + s.le + ' !');
-    await attendre(reduit ? 200 : 600);
-    await voler(s);
+    await attendre(reduit ? 200 : 600); if (moi !== partie) return;
+    await voler(s); if (moi !== partie) return;
     p.el.classList.add('vu');
     ouvrirCarte(s, false);
   }
   async function toucherMaison() {
     const q = etat.q; if (etat.occupe || !q || q.type !== 'maison') return;
     etat.occupe = true; cible = null; sons.bon(); dire('Oui ! À la maison !');
-    await attendre(reduit ? 200 : 500);
-    await voler(DEPART);
+    const moi = partie;
+    await attendre(reduit ? 200 : 500); if (moi !== partie) return;
+    await voler(DEPART); if (moi !== partie) return;
     finDuVoyage();
   }
 
@@ -841,34 +845,37 @@
   }
   async function reussir(q, g) {
     etat.occupe = true; $('#geste').hidden = true; cible = null; bulle = null; sons.bon();
+    const moi = partie;
     if (q.type === 'pays') {
       surligne = { pays: new Set([q.s.pays]), depuis: performance.now() };
       montrerEtiquette(q.s.pays, q.s.lat, q.s.lon, 3000); dire(`Bravo ! Voici ${q.s.le}.`);
-      await attendre(reduit ? 300 : 900);
-      await voler(q.s);
+      await attendre(reduit ? 300 : 900); if (moi !== partie) return;
+      await voler(q.s); if (moi !== partie) return;
       visites.add(q.s.pays); surligne = null;
       ouvrirCarte(q.s, false);
       return;
     }
     if (q.type === 'continent') { surligne = { cont: q.code, depuis: performance.now() }; const c = CONTINENTS[q.code]; montrerEtiquette(c.nom, c.ref[0], c.ref[1], 2400); dire(`Oui ! C'est ${c.le}.`); }
     else { const o = OCEANS[q.code]; montrerEtiquette(o.nom, g.lat, g.lon, 2400); dire(`Oui ! C'est ${o.le}.`); }
-    await attendre(reduit ? 500 : 1700);
-    if (q.retour) { await tourner(40, -20, 1, 800); await voler(DEPART); return finDuVoyage(); }
+    await attendre(reduit ? 500 : 1700); if (moi !== partie) return;
+    if (q.retour) { await tourner(40, -20, 1, 800); if (moi !== partie) return; await voler(DEPART); if (moi !== partie) return; return finDuVoyage(); }
     etat.iq++; etat.occupe = false; poserQuestion();
   }
 
   /* ----- le vol ----- */
   async function voler(dest) {
-    const a = vec(etat.pos.lat, etat.pos.lon), b = vec(dest.lat, dest.lon), w = angle(a, b);
+    const a = vec(etat.pos.lat, etat.pos.lon), b = vec(dest.lat, dest.lon), w = angle(a, b), moi = partie;
     const trajet = { a: { ...etat.pos }, b: { lat: dest.lat, lon: dest.lon }, t: 0 }; trajets.push(trajet);
     const duree = 1500 + w * 1500, l0 = vue.lam, p0 = vue.phi, z0 = vue.zoom, zVol = Math.min(z0, 1.15);
     sensVeh = dLon(etat.pos.lon, dest.lon) < 0 && etat.veh === 'traineau' ? -1 : 1;
     elVeh.classList.add('vole'); sons.vol(reduit ? 0.3 : duree / 1000); camAnim++;
     await animer(duree, t => {
+      if (moi !== partie) return;
       const k = lisse(t), p = geo(slerp(a, b, k)), suit = Math.min(1, t * 3), s = suit * suit * (3 - 2 * suit);
       etat.pos = p; trajet.t = k;
       vue.lam = l0 + dLon(l0, p.lon) * s; vue.phi = p0 + (Math.max(-70, Math.min(70, p.lat * 0.85)) - p0) * s; vue.zoom = z0 + (zVol - z0) * s;
     });
+    if (moi !== partie) return;
     etat.pos = { lat: dest.lat, lon: dest.lon }; trajet.t = 1; elVeh.classList.remove('vole'); sensVeh = 1; sale = true;
   }
 
@@ -942,13 +949,14 @@
     try { const j = new Date(), jour = [j.getFullYear(), j.getMonth() + 1, j.getDate()].join('-'); adresse = window.Paquet ? window.Paquet.donner(String(etat.age), `tour-du-monde-${etat.age}-${jour}`) : ''; } catch (e) { /* pas de cartes : le voyage se fête quand même */ }
     $('#final-paquet').hidden = !adresse; if (adresse) $('#final-paquet').href = adresse;
     $('#final').hidden = false; $('#final-rejouer').focus({ preventScroll: true });
-    sons.fete(); lancerFeux(); setTimeout(() => dire(mot), 5200);
+    sons.fete(); lancerFeux(); setTimeout(() => { if (ecran === 'final') dire(mot); }, 5200);
     if (!reduit) v.forEach((_, i) => setTimeout(() => { if (ecran === 'final') ton(880 + i * 40, 0, 0.08, 'triangle', 0.04); }, 500 + i * 160));
   }
   $('#final-dire').onclick = () => { const m = muet; muet = false; dire($('#final-mot').textContent); muet = m; };
   $('#final-rejouer').onclick = () => versAccueil();
   function versAccueil() {
     try { speechSynthesis.cancel(); } catch (e) { /* rien */ }
+    partie++; elVeh.classList.remove('vole'); sensVeh = 1; carteEnCours = null; $('#voile-carte').hidden = true;
     arreterFeux(); ecran = 'accueil'; document.body.dataset.ecran = 'accueil'; delete document.body.dataset.age;
     etat.age = null; etat.q = null; etat.occupe = false;
     $('#final').hidden = true; $('#accueil').hidden = false; elVeh.hidden = true; elPastilles.innerHTML = ''; pastilles.length = 0;
