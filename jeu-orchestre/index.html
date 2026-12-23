@@ -374,7 +374,7 @@ body[data-age="4"] .air { padding: calc(var(--u) * .7); }
   <div class="grille-zone"><div class="grille" id="grille"></div></div>
 </section>
 
-<button id="cheer" hidden aria-label="Bravo ! Continuer"><div class="cheer-in"><svg class="gros" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><div class="etoiles" id="cheer-stars"></div><p class="t7">Bravo !</p></div></button>
+<button id="cheer" hidden aria-label="Bravo ! Continuer"><div class="cheer-in"><svg class="gros" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><div class="etoiles" id="cheer-stars"></div><p class="t7">Bravo&nbsp;!</p></div></button>
 <canvas id="fx" aria-hidden="true"></canvas>
 <noscript><p style="position:fixed;inset:auto 0 20px;text-align:center;z-index:10">Ce jeu a besoin de JavaScript.</p></noscript>
 
@@ -684,7 +684,7 @@ function setGarland(n, deco) {
 function bulb(k, color, on = true) { const b = garland.querySelectorAll('.bulb')[k]; if (!b) return; if (color) b.style.setProperty('--c', color); b.classList.toggle('on', on); }
 function prompt(p) { const el = $('#prompt'); el.dataset.p = p;
   el.querySelector('.p-ico').innerHTML = p === 'ear' ? ICO.oreille : p === 'hand' ? ICO.main : p === 'star' ? ICO.etoile : '';
-  el.querySelector('.p-txt').textContent = p === 'ear' ? 'Écoute…' : p === 'hand' ? 'À toi !' : p === 'star' ? 'Bravo !' : '';
+  el.querySelector('.p-txt').textContent = p === 'ear' ? 'Écoute…' : p === 'hand' ? 'À toi\u00a0!' : p === 'star' ? 'Bravo\u00a0!' : '';
   el.setAttribute('aria-label', p === 'ear' ? 'Écoute' : p === 'hand' ? 'À toi' : p === 'star' ? 'Bravo' : ''); }
 function bandeau(txt, ms = 2200) { ribbon.textContent = txt; ribbon.hidden = false; clearTimeout(bandeau.t); bandeau.t = setTimeout(() => { ribbon.hidden = true; }, ms); }
 
@@ -692,7 +692,7 @@ function bandeau(txt, ms = 2200) { ribbon.textContent = txt; ribbon.hidden = fal
 buildElves($('#trio'), [0, 2, 4]); $('#trio').style.setProperty('--ew', 15);
 for (const b of document.querySelectorAll('.boule')) b.addEventListener('click', () => { audio(); sfx.clic(); S.age = +b.dataset.age; save(); menu(); });
 $('#m-home').addEventListener('click', () => { quitter(); show('home'); });
-const JEUX = { 4: [['qui', 'Qui a joué ?'], ['haut', 'Aigu ou grave ?'], ['suite', 'Refais la suite']], 7: [['melodie', 'La mélodie'], ['rythme', 'Le rythme'], ['sens', 'Monte ou descend ?']] };
+const JEUX = { 4: [['qui', 'Qui a joué\u00a0?'], ['haut', 'Aigu ou grave\u00a0?'], ['suite', 'Refais la suite']], 7: [['melodie', 'La mélodie'], ['rythme', 'Le rythme'], ['sens', 'Monte ou descend\u00a0?']] };
 const concertOuvert = () => Object.values(S.stars[S.age]).every(v => v > 0);
 function menu(neuf) {
   quitter(); document.body.dataset.age = S.age; show('menu');
@@ -717,7 +717,7 @@ const B = 520; // une pulsation, en millisecondes
 const AIRS = { // petits bouts d'airs traditionnels, tous du domaine public ; [numéros de lutin], [durées en pulsations]
   jacques1: ['Frère Jacques', [0, 1, 2, 0], [1, 1, 1, 1]], nuit: ['Douce nuit', [4, 5, 4, 2], [1.5, .5, 1, 2]],
   vent: ['Vive le vent', [2, 4, 0, 1, 2], [1, 1, 1.5, .5, 2]], lune: ['Au clair de la lune', [0, 0, 0, 1, 2, 1], [1, 1, 1, 1, 2, 2]],
-  jacques2: ['Frère Jacques', [4, 5, 4, 3, 2, 0], [.5, .5, .5, .5, 1, 1]], maman: ['Ah ! vous dirai-je, maman', [0, 0, 4, 4, 5, 5, 4], [1, 1, 1, 1, 1, 1, 2]]
+  jacques2: ['Frère Jacques', [4, 5, 4, 3, 2, 0], [.5, .5, .5, .5, 1, 1]], maman: ['Ah\u00a0! vous dirai-je, maman', [0, 0, 4, 4, 5, 5, 4], [1, 1, 1, 1, 1, 1, 2]]
 };
 const DEF = {
   qui: { rounds: 4, levels: [[0, 4, 7], [0, 2, 4, 7], [0, 1, 2, 4, 5]] },
@@ -938,7 +938,7 @@ function chante(k) {
   jouer(ev, total + 300, () => { // le salut final
     elves.classList.remove('sway'); [0, 2, 4, 7].forEach((i, j) => son(NOTE[i].m, { in: j * 60 })); son(48, { t: 'basse' }); for (let i = 0; i < 8; i++) setTimeout(() => { if (G && G.id === 'concert') anime(i); }, i * 70);
     confettis(); for (let i = 0; i < 5; i++) setTimeout(() => feu(W * (.15 + Math.random() * .7), H * (.15 + Math.random() * .3)), i * 260); for (let i = 0; i < 5; i++) grelots({ in: 200 + i * 140, v: .7 });
-    bandeau('Bravo les lutins !', 4000); for (const b of $('#concertbar').children) b.setAttribute('aria-pressed', false);
+    bandeau('Bravo les lutins\u00a0!', 4000); for (const b of $('#concertbar').children) b.setAttribute('aria-pressed', false);
   });
 }
 scene.addEventListener('pointerdown', e => { if (G && G.id === 'concert' && !e.target.closest('button')) { eclats(e.clientX, e.clientY, COULEURS, 14); grelots({ v: .6 }); } });
