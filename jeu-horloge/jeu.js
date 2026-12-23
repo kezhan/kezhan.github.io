@@ -571,7 +571,7 @@ function mission() {
 
 function choisirCarte(b) {
   var m = missions[idx];
-  if (phase !== 'mission' || m.type !== 'ordre' || occupe || b.disabled) return;
+  if (phase !== 'mission' || m.type !== 'ordre' || b.disabled) return;   // même pendant que l'horloge tourne : elle repart aussitôt vers le nouveau moment
   var k = b.dataset.k;
   $$('.tuile').forEach(function (x) { x.classList.remove('indice', 'faux'); });
   if (k === m.cartes[rang]) {
@@ -711,7 +711,7 @@ function brancher() {
         cible = [base + mod(hh, 720), base + mod(hh, 720) - 720, base + mod(hh, 720) + 720].sort(function (x, y) { return Math.abs(x - T) - Math.abs(y - T); })[0];
       } else {
         var m5 = mod(Math.round(p.a / 30) * 5, 60);
-        cible = T + (mod(m5 - mod(T, 60) + 30, 60) - 30);
+        cible = T + (30 - mod(mod(T, 60) - m5 + 30, 60));   // le plus court chemin ; une demi-heure d'écart : en avant, comme une horloge
       }
       cible = borne(cible, 0, 1440);
       occupe = true; sons.pose();
