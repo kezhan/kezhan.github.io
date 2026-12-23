@@ -76,7 +76,7 @@ window.ILE_DES_JEUX = {
     {dossier: 'jeu-potager', titre: "Le potager des saisons", quartier: 'sciences', lieu: 'potager',
      texte: "À VENIR"},
     {dossier: 'jeu-meteo', titre: "La station météo", quartier: 'sciences', lieu: 'meteo',
-     texte: "À VENIR"},
+     texte: "Observer le ciel, lire le thermomètre, faire tourner le cycle de l'eau et présenter le bulletin météo."},
 
     /* --- lettres et langues --- */
     {dossier: 'academia', titre: 'Académia', quartier: 'lettres', lieu: 'ecole',
