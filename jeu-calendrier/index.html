@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La ronde du temps</title>
+<meta name="description" content="Un jeu pour se repérer dans le temps, pour les 4 et 7 ans : la journée, la semaine, les mois, les saisons et le calendrier, avec Timi le petit loir et la grande roue de l’année.">
+<meta name="theme-color" content="#bfe6ff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<div id="decor" aria-hidden="true"></div>
+
+<header id="barre">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux"><span aria-hidden="true">←</span> <span class="mot">Jeux</span></a>
+  <button type="button" id="maison" aria-label="Voir toutes les étapes" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 14h4v4H4zM10 14h4v4h-4zM16 14h4v4h-4z"/></svg>
+  </button>
+  <div id="etoiles" role="img" aria-label="" hidden></div>
+  <button type="button" id="redire" aria-label="Écouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z" fill="none"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" fill="none" stroke-width="2.6"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</header>
+
+<main>
+  <section id="accueil">
+    <div id="grandeRoue"></div>
+    <div class="affiche">
+      <p class="ruban">Le jour, la semaine, l’année</p>
+      <h1>La ronde <span>du temps</span></h1>
+      <p class="histoire">Timi le petit loir suit le soleil, les jours et les saisons. Fais tourner la roue de l’année avec lui !</p>
+      <p id="aujourdhui"></p>
+      <div class="ages">
+        <button type="button" class="age" data-age="4"><span class="portrait" data-portrait="4"></span><b>4 ans</b><span>La journée, les jours, les saisons</span></button>
+        <button type="button" class="age" data-age="7"><span class="portrait" data-portrait="7"></span><b>7 ans</b><span>Les mois, le calendrier, les dates</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="carte" class="panneau" hidden>
+    <h2 id="carteTitre">Les étapes</h2>
+    <ol id="etapes"></ol>
+    <div class="choix"><button type="button" id="changer">Changer d’âge</button></div>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="consigne"><span id="num"></span><div><b id="titre"></b><p id="texte" aria-live="polite"></p></div></div>
+    <div id="plateau">
+      <div id="scene"></div>
+      <div id="cote">
+        <div id="reponses"></div>
+        <div id="aide" role="alert" hidden><span id="aideTimi"></span><p id="aideTexte"></p><button type="button" id="compris">J’ai compris</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="bravo" class="panneau carton" hidden>
+    <span id="bravoTimi"></span>
+    <h2 id="bravoTitre">Bravo !</h2>
+    <p id="bravoTexte"></p>
+    <a id="paquet" hidden><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><span>Tu as gagné un paquet de cartes !<b>Ouvrir mon paquet</b></span></a>
+    <div class="choix">
+      <button type="button" id="refaire"><span aria-hidden="true">↺</span> Refaire</button>
+      <button type="button" id="suivant" class="grand">Suivant <span aria-hidden="true">➜</span></button>
+    </div>
+  </section>
+
+  <section id="fin" class="panneau carton" hidden>
+    <p class="ruban">Un tour complet</p>
+    <div id="finRoue"></div>
+    <h2>La roue a fait tout son tour !</h2>
+    <p id="finTexte"></p>
+    <div class="choix">
+      <button type="button" id="finCarte">Rejouer une étape</button>
+      <button type="button" id="finAge">Changer d’âge</button>
+      <a href="../jeux/">Retour aux jeux</a>
+    </div>
+  </section>
+</main>
+
+<canvas id="fete" aria-hidden="true"></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="dates.js"></script>
+<script src="dessin.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

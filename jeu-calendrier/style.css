@@ -1,0 +1,389 @@
+/* La ronde du temps : un ciel qui va du jour à la nuit, des panneaux de papier crème, des dessins en SVG. */
+:root {
+  --encre: #2b2540; --papier: #fff7e6; --papier2: #ffeecb; --corail: #ff6b5a; --jaune: #ffc93c; --menthe: #3fbf9f; --ciel: #4dabf7; --nuit: #27306b;
+  --haut: env(safe-area-inset-top, 0px); --bas: env(safe-area-inset-bottom, 0px); --g: env(safe-area-inset-left, 0px); --d: env(safe-area-inset-right, 0px);
+  --ombre: 0 4px 0 rgba(43, 37, 64, .22), 0 8px 18px rgba(43, 37, 64, .16);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; overflow: hidden; color: var(--encre); font-family: "Baloo 2", system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  background: linear-gradient(100deg, #ffe9c2 0%, #cdeeff 30%, #a9dcff 55%, #8f9fe6 82%, #4a4f9c 100%); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+a { color: inherit; }
+p, h1, h2 { margin: 0; }
+svg text { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; fill: var(--encre); }
+.dessin { display: block; width: 100%; height: auto; }
+
+#decor { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+#decor svg { width: 100%; height: 100%; display: block; }
+#decor .nuages { animation: derive 60s ease-in-out infinite alternate; }
+#decor .scintille { animation: scintille 3.2s ease-in-out infinite; }
+#decor .astre-fond { animation: respire 7s ease-in-out infinite; transform-origin: 110px 110px; }
+@keyframes derive { to { transform: translateX(70px); } }
+@keyframes scintille { 50% { opacity: .25; } }
+@keyframes respire { 50% { transform: scale(1.06); } }
+
+/* ---- la barre du haut ---- */
+#barre { position: fixed; top: calc(8px + var(--haut)); left: calc(10px + var(--g)); right: calc(10px + var(--d)); display: flex; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
+#barre > * { pointer-events: auto; }
+#retour, #barre button { height: 50px; min-width: 50px; border-radius: 25px; background: var(--papier); box-shadow: var(--ombre); display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1.05rem; text-decoration: none; padding: 0 16px; flex: none; gap: 6px; }
+#barre button { padding: 0; }
+#barre button:active, #retour:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(43, 37, 64, .22); }
+#barre svg { width: 28px; height: 28px; fill: var(--encre); stroke: var(--encre); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#son { margin-left: auto; }
+#redire:not([hidden]) + #son { margin-left: 0; }
+#son .croix { display: none; } #son[aria-pressed="true"] .ondes { display: none; } #son[aria-pressed="true"] .croix { display: block; }
+#etoiles { margin: 0 auto; display: flex; gap: 3px; background: var(--nuit); border-radius: 25px; padding: 7px 14px; box-shadow: var(--ombre); }
+#etoiles span { width: 32px; height: 32px; display: block; }
+#etoiles svg { width: 100%; height: 100%; fill: rgba(255, 255, 255, .16); stroke: rgba(255, 255, 255, .5); stroke-width: 1.4; }
+#etoiles .pleine svg { fill: var(--jaune); stroke: #fff3c4; }
+#etoiles .gagne { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+#etoiles .repart { animation: repart .7s ease-out; }
+@keyframes pop { 0% { transform: scale(.2) rotate(-40deg); } 100% { transform: none; } }
+@keyframes repart { 0% { transform: translateY(0) scale(1.2); opacity: 1; } 100% { transform: none; opacity: 1; } 40% { transform: translateY(-10px) scale(1.1); opacity: .4; } }
+
+/* ---- la page ---- */
+main { position: fixed; inset: 0; z-index: 2; overflow-x: hidden; overflow-y: auto; display: flex; justify-content: center; align-items: safe center;
+  padding: calc(68px + var(--haut)) calc(12px + var(--d)) calc(12px + var(--bas)) calc(12px + var(--g)); }
+@media (max-height: 520px) and (min-width: 621px) { main { padding-top: calc(62px + var(--haut)); } }
+.panneau, .affiche { background: var(--papier); border-radius: 28px; box-shadow: var(--ombre); padding: 22px 26px; }
+.ruban { display: inline-block; background: var(--corail); color: #fff; font-weight: 800; padding: 3px 16px; border-radius: 14px; transform: rotate(-2deg); font-size: 1rem; }
+h1 { font-size: clamp(2.2rem, 5.2vw, 3.6rem); line-height: .95; font-weight: 800; margin: 10px 0 8px; }
+h1 span { color: var(--corail); display: block; }
+h2 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; line-height: 1.1; }
+.histoire { font-size: 1.12rem; line-height: 1.3; font-weight: 500; }
+.choix { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+.choix button, .choix a, #compris { min-height: 52px; padding: 6px 22px; border-radius: 26px; background: var(--papier2); border: 3px solid var(--encre); font-weight: 800; font-size: 1.1rem; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 0 var(--encre); }
+.choix button:active, .choix a:active, #compris:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+.choix .grand, #compris { background: var(--menthe); color: #fff; font-size: 1.25rem; }
+:focus-visible { outline: 4px solid var(--ciel); outline-offset: 3px; }
+
+/* ---- l'accueil ---- */
+#accueil { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: center; width: 100%; max-width: 1120px; }
+#grandeRoue { width: min(100%, 76vh); margin: 0 auto; filter: drop-shadow(0 10px 14px rgba(43, 37, 64, .25)); }
+.roue .tourne { transition: transform 1.5s cubic-bezier(.3, 1.2, .4, 1); }
+.roue .soleil, .orbite .soleil { animation: tourne 40s linear infinite; }
+.orbite .soleil { transform-origin: 210px 132px; }
+.roue .au-centre { animation: saute 2.4s ease-in-out infinite; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+@keyframes saute { 50% { transform: translateY(-6px); } }
+.roue .mois text, .roue .nomsaison { pointer-events: none; }
+.roue .mois .rang { opacity: .55; }
+.roue .mois path { transition: fill .4s; }
+.roue .mois.eteint path { fill: #e9dfcb; }
+.roue .mois.eteint text { opacity: 0; }
+.roue .mois.eteint .rang { opacity: .5; }
+.roue .anneau { transition: opacity .6s; }
+.roue .anneau.cache { opacity: 0; }
+.sans-noms .mois text:not(.rang) { opacity: 0; }
+.sans-noms .mois .rang { opacity: 1; font-size: 24px; }
+.roue-date .tourne { transform: rotate(var(--a)); }
+.roue .quart path { transition: fill .4s; }
+#aujourdhui { margin-top: 10px; background: var(--papier2); border-radius: 16px; padding: 8px 14px; font-size: 1.05rem; line-height: 1.25; font-weight: 500; }
+.ages { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+.age { background: #fff; border: 3px solid var(--encre); border-radius: 22px; padding: 10px 10px 12px; box-shadow: 0 6px 0 var(--encre); display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.15; }
+.age:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--encre); }
+.age b { font-size: 1.7rem; font-weight: 800; color: var(--corail); }
+.age > span:last-child { font-size: .98rem; font-weight: 500; }
+.portrait { display: block; width: 100%; aspect-ratio: 200 / 132; border-radius: 14px; overflow: hidden; border: 3px solid var(--encre); background: #fff; }
+.portrait .mini-cal { padding: 4px 6px; height: 100%; }
+.mini-cal .cal { box-shadow: none; padding: 0; border: 0; height: 100%; display: flex; flex-direction: column; }
+.mini-cal .cal-titre { font-size: .8rem; padding: 0; }
+.mini-cal .cal-grille { gap: 1px; flex: 1; }
+.mini-cal .case, .mini-cal .cal-jour { font-size: .6rem; min-height: 0; height: auto; border-width: 0; border-radius: 4px; line-height: 1.2; }
+
+/* ---- la carte des étapes ---- */
+#carte { width: 100%; max-width: 900px; text-align: center; }
+#etapes { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; text-align: left; }
+.etape { width: 100%; min-height: 58px; display: flex; align-items: center; gap: 12px; background: #fff; border: 3px solid var(--encre); border-radius: 30px; padding: 4px 16px 4px 5px; box-shadow: 0 4px 0 var(--encre); font-weight: 700; font-size: 1.1rem; line-height: 1.1; text-align: left; }
+.etape:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+.etape .no { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--jaune); display: grid; place-items: center; font-weight: 800; font-size: 1.3rem; border: 3px solid var(--encre); }
+.etape .no svg { width: 26px; height: 26px; fill: #fff; stroke: var(--encre); stroke-width: 1.6; }
+.etape.faite .no { background: var(--menthe); }
+.etape:disabled { opacity: .5; box-shadow: none; border-style: dashed; cursor: default; }
+.etape:disabled .no { background: #e9dfcb; }
+
+/* ---- le jeu ---- */
+#jeu { width: 100%; max-width: 1160px; align-self: stretch; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+#consigne { background: var(--papier); border-radius: 22px; box-shadow: var(--ombre); padding: 8px 18px 9px 10px; display: flex; gap: 12px; align-items: center; border-bottom: 6px solid var(--jaune); }
+#num { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--jaune); border: 3px solid var(--encre); display: grid; place-items: center; font-weight: 800; font-size: 1.35rem; }
+#titre { display: block; color: var(--corail); font-weight: 800; font-size: 1rem; line-height: 1.1; }
+#texte { font-size: clamp(1.08rem, 2vw, 1.34rem); line-height: 1.22; font-weight: 500; }
+#texte b { font-weight: 800; }
+body[data-age="4"] #texte { font-size: clamp(1.2rem, 2.4vw, 1.6rem); }
+#plateau { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
+#plateau[data-forme="large"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; gap: 18px; }
+#scene { min-height: 0; background: rgba(255, 247, 230, .72); border-radius: 24px; padding: 12px; display: grid; place-items: center; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .7); }
+#scene > * { width: 100%; }
+#scene > svg.dessin, #scene .cadre svg, #scene .sans-noms svg, #scene .roue-date svg { max-height: min(58vh, 520px); }
+#plateau[data-forme="large"] #scene { padding: 10px; }
+#cote { min-height: 0; display: grid; align-content: safe center; }
+#plateau[data-forme="large"] #cote { align-content: start; }
+#reponses, #aide { grid-area: 1 / 1; min-width: 0; }
+.cadre svg { border-radius: 18px; }
+.cadre { filter: drop-shadow(0 4px 0 rgba(43, 37, 64, .2)); }
+.vignette { border-radius: 14px; }
+
+/* les réponses à choix */
+.options { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.options.c1 { grid-template-columns: minmax(0, 1fr); } .options.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.options.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .options.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.option { position: relative; min-height: 60px; background: #fff; border: 3px solid var(--encre); border-radius: 20px; box-shadow: 0 5px 0 var(--encre); padding: 8px 12px; font-weight: 800; font-size: 1.22rem; line-height: 1.15;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; transition: transform .12s, opacity .3s; }
+.option:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
+.option.image { padding: 7px 7px 4px; }
+.option.image svg { border-radius: 13px; }
+.option.image span { font-size: 1.2rem; }
+.option.nue { padding: 8px; }
+.options.c2 .option.nue svg.vignette { max-height: 24vh; }
+.option .pastille { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--encre); }
+.options.c1 .option { font-size: 1.1rem; font-weight: 700; padding: 8px 16px; }
+.option.oui { background: #d8f6e4; border-color: #1f9d6e; box-shadow: 0 5px 0 #1f9d6e; animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+.option.non { background: #ffe2dc; animation: non .45s; }
+.option.partie { opacity: .25; box-shadow: none; transform: scale(.94); }
+@keyframes non { 25% { transform: translateX(-7px) rotate(-1.5deg); } 60% { transform: translateX(6px) rotate(1.2deg); } }
+#plateau[data-forme="large"] .options.c4 .option.image svg, #plateau[data-forme="large"] .options.c3 .option.image svg { max-height: 30vh; }
+.option b { color: var(--corail); margin-right: 4px; }
+.cartes .option { font-size: 1.12rem; }
+.cartes.c5 .option { font-weight: 700; font-size: 1rem; }
+.cartes.c5 .option span { display: block; }
+.cartes.c5 .option b { display: block; font-size: 1.3rem; }
+
+#reponses .option, #scene button.case, #scene .train.touche .wag { transition: opacity .25s, transform .12s; }
+#plateau.attente #reponses .option, #plateau.attente #scene button.case, #plateau.attente #scene .train.touche .wag { opacity: .62; }
+/* l'aide de Timi */
+#aide { background: var(--papier); border-radius: 24px; box-shadow: var(--ombre); padding: 14px 18px 16px; display: grid; grid-template-columns: 86px 1fr; gap: 6px 14px; align-items: center; border: 3px solid var(--corail); animation: monte .35s ease-out; align-self: center; }
+#aideTimi svg { width: 86px; }
+#aideTexte { font-size: clamp(1.08rem, 2vw, 1.3rem); line-height: 1.28; font-weight: 500; }
+#aideTexte b { font-weight: 800; color: #c63c2c; }
+#compris { grid-column: 1 / -1; justify-self: center; margin-top: 6px; justify-content: center; }
+#compris:disabled { opacity: .45; }
+@keyframes monte { from { transform: translateY(16px); opacity: 0; } }
+.bulle { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 12px; }
+.bulle p { background: var(--papier); border-radius: 20px; padding: 12px 16px; font-size: 1.15rem; font-weight: 500; line-height: 1.25; box-shadow: var(--ombre); }
+.grand-timi svg { max-height: min(50vh, 420px); }
+.timi .yeux { animation: cligne 4.5s infinite; transform-origin: 60px 52px; }
+@keyframes cligne { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.vignette .zzz { animation: zzz 2.6s ease-in-out infinite; }
+@keyframes zzz { 50% { transform: translateY(-5px); opacity: .6; } }
+.vignette .neige { animation: tombe 5s linear infinite; }
+.vignette .pluie { animation: pluie .7s linear infinite; }
+.vignette .tombe { animation: balance 3s ease-in-out infinite alternate; }
+@keyframes tombe { from { transform: translateY(-16px); } to { transform: translateY(16px); } }
+@keyframes pluie { from { transform: translate(3px, -9px); } to { transform: translate(-3px, 9px); } }
+@keyframes balance { from { transform: translate(-3px, -4px); } to { transform: translate(3px, 5px); } }
+
+/* le calendrier */
+.cals { display: grid; gap: 10px; justify-items: center; }
+.cals.deux { grid-template-columns: 1fr 1fr; align-items: start; }
+.cal { width: 100%; max-width: 520px; background: #fff; border: 3px solid var(--encre); border-radius: 20px; padding: 8px 10px 10px; box-shadow: 0 5px 0 var(--encre); }
+.cal-titre { text-align: center; font-weight: 800; font-size: 1.3rem; color: #fff; background: var(--corail); border-radius: 12px; margin-bottom: 6px; text-transform: capitalize; }
+.cal-grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-jour { text-align: center; font-weight: 800; font-size: 1rem; color: #5a5470; }
+.cal-jour.we { color: #c63c2c; }
+.case { height: clamp(44px, 7.4vh, 62px); display: grid; place-items: center; background: var(--papier); border: 2px solid #e2d6bd; border-radius: 12px; font-weight: 800; font-size: 1.25rem; padding: 0; }
+button.case { border-color: var(--encre); box-shadow: 0 3px 0 var(--encre); background: #fff; }
+button.case:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--encre); }
+.case.depart { background: var(--jaune); border-color: var(--encre); }
+.case.arrivee { background: #bfe6ff; border-color: var(--encre); }
+.case.montre, .case.oui { background: #b6efcf; border-color: #1f9d6e; box-shadow: 0 0 0 3px #1f9d6e; }
+.case.non { background: #ffd0c8; animation: non .45s; }
+.cal.petit .case { height: clamp(26px, 4.6vh, 44px); font-size: 1rem; border-radius: 8px; }
+.cal.petit .cal-jour { font-size: .8rem; }
+.cal.petit .cal-titre { font-size: 1.05rem; }
+
+/* le pavé de chiffres et les bougies */
+.pave { display: grid; gap: 10px; justify-items: center; }
+#saisie { display: block; min-width: 180px; height: 62px; background: #fff; border: 3px solid var(--encre); border-radius: 18px; font-size: 2.2rem; font-weight: 800; text-align: center; line-height: 56px; padding: 0 16px; }
+#saisie:empty::before { content: "?"; opacity: .25; }
+#saisie.vide { animation: non .45s; }
+#saisie.oui { background: #d8f6e4; border-color: #1f9d6e; }
+#saisie.non { background: #ffe2dc; animation: non .45s; }
+.touches { display: grid; grid-template-columns: repeat(3, 76px); gap: 9px; }
+.touches button, .pave .ok { height: 60px; border-radius: 18px; background: #fff; border: 3px solid var(--encre); box-shadow: 0 4px 0 var(--encre); font-weight: 800; font-size: 1.6rem; }
+.touches button:active, .pave .ok:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+.pave .ok { background: var(--menthe); color: #fff; }
+.touches.deux { grid-template-columns: repeat(2, 110px); }
+.touches.deux button { height: 96px; font-size: 3.4rem; line-height: 1; border-radius: 26px; }
+.touches.deux button[data-b="1"] { background: var(--jaune); }
+.pave .ok.large { width: 229px; height: 84px; font-size: 3rem; border-radius: 26px; }
+.fete-scene { position: relative; display: grid; grid-template-columns: 1fr; justify-items: center; }
+.fete-scene #gateau { width: 84%; margin-top: 4%; }
+body[data-age="4"] #aideTexte { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
+.fete-scene .gateau { max-height: 44vh; }
+.fete-scene .mini-roue { position: absolute; left: 0; top: 0; width: 24%; }
+.fete-scene.tour .mini-roue svg { animation: untour 2.2s cubic-bezier(.4, 0, .2, 1) 1; }
+@keyframes untour { from { transform: rotate(-360deg); } }
+.fete-scene .invite { position: absolute; right: 0; bottom: 0; width: 22%; }
+.bougie .flamme { animation: flamme .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes flamme { to { transform: scale(.86, 1.08); } }
+
+/* les wagons des jours */
+.train { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 4px 2px; padding-top: 6px; }
+.train > * { width: 11.6%; min-width: 84px; background: none; padding: 0; position: relative; }
+.train .loin { opacity: .35; }
+.train .trou svg { animation: appel .8s ease-in-out infinite alternate; }
+.train .trouve svg { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes appel { to { transform: translateY(-5px); } }
+#chanson b { position: absolute; right: 4px; top: -4px; background: var(--jaune); border: 3px solid var(--encre); border-radius: 50%; width: 34px; height: 34px; display: grid; place-items: center; font-size: 1.2rem; }
+#chanson.chante svg { animation: tchou .42s ease-in-out 7; }
+@keyframes tchou { 50% { transform: translateY(-7px) rotate(-3deg); } }
+.train.touche { padding-top: 13%; gap: 6px 4px; }
+.train.touche .wag { width: 13.2%; min-width: 88px; transition: transform .12s; }
+.train.touche .wag:active { transform: translateY(4px); }
+.train.touche .wag.ici svg.wagon { filter: drop-shadow(0 0 0 var(--encre)); }
+.passager { position: absolute; left: 14%; right: 14%; bottom: 78%; animation: saute 1.8s ease-in-out infinite; pointer-events: none; }
+.wag.montre svg.wagon, .wag.oui svg.wagon { animation: appel .5s ease-in-out infinite alternate; filter: drop-shadow(0 0 6px #1f9d6e) drop-shadow(0 0 2px #1f9d6e); }
+.wag.non { animation: non .45s; }
+
+/* ranger : le rail, la bande, la frise */
+.rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--nb), minmax(0, 1fr)); gap: 8px; }
+.rail li { min-height: 62px; border: 3px dashed #b9ad94; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; text-align: center; padding: 5px; line-height: 1.1; }
+.rail li .rang { font-size: 1.5rem; opacity: .35; }
+.rail li.prochain { border-color: var(--corail); background: rgba(255, 255, 255, .6); }
+.rail li.prochain .rang { opacity: .8; color: var(--corail); }
+.rail li.pose { border: 3px solid var(--encre); background: #fff; box-shadow: 0 4px 0 var(--encre); animation: pop .4s cubic-bezier(.3, 1.6, .5, 1); }
+.rail li svg { border-radius: 10px; max-height: 20vh; }
+.rail li b { color: var(--corail); display: block; font-size: 1.3rem; }
+.frise-rail { position: relative; padding-top: 18px; }
+.frise-rail::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 6px; border-radius: 3px; background: var(--encre); }
+.frise-rail::after { content: ""; position: absolute; right: -4px; top: -5px; border: 12px solid transparent; border-left-color: var(--encre); border-right-width: 0; }
+.frise-rail li { font-weight: 700; font-size: 1rem; }
+.bande { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.bande > div { width: 22%; max-width: 230px; aspect-ratio: 200 / 140; border-radius: 16px; border: 3px dashed #b9ad94; display: grid; place-items: center; overflow: hidden; }
+.bande > i { font-style: normal; font-weight: 800; font-size: 2rem; opacity: .5; }
+.bande .ici { border: 4px solid var(--encre); box-shadow: 0 4px 0 var(--encre); }
+.bande .trou { border-color: var(--corail); background: rgba(255, 255, 255, .7); }
+.bande .trou span { font-size: 3rem; font-weight: 800; color: var(--corail); animation: appel .8s ease-in-out infinite alternate; }
+.bande .trou.trouve { border: 4px solid #1f9d6e; animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+.bande .loin { opacity: .45; }
+.ephe { display: flex; justify-content: center; align-items: stretch; gap: 10px; }
+.feuille { flex: 1 1 0; max-width: 190px; min-height: 150px; background: #fff; border: 3px solid var(--encre); border-radius: 16px; box-shadow: 0 5px 0 var(--encre); display: flex; flex-direction: column; align-items: center; overflow: hidden; text-align: center; line-height: 1.1; padding-bottom: 8px; }
+.feuille b { align-self: stretch; background: #b9ad94; color: #fff; padding: 3px 2px; font-size: .95rem; }
+.feuille.ici b { background: var(--corail); }
+.feuille.cible b { background: var(--ciel); }
+.feuille .js { font-weight: 800; margin-top: 6px; }
+.feuille .nb { font-size: 2.8rem; font-weight: 800; line-height: 1.1; flex: 1; display: grid; place-items: center; }
+.feuille.cible .nb { color: var(--ciel); }
+.feuille .ms { font-weight: 700; font-size: .98rem; padding: 0 4px; }
+.feuille:not(.ici):not(.cible) { opacity: .55; }
+.escalier { display: grid; gap: 8px; }
+.escalier div { min-height: 44px; border: 3px solid var(--encre); border-radius: 12px; box-shadow: 0 4px 0 var(--encre); display: flex; align-items: center; }
+.escalier span { white-space: nowrap; font-weight: 800; padding: 0 10px; background: rgba(255, 255, 255, .75); border-radius: 8px; margin-left: 6px; }
+.frise .ligne { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); border-top: 6px solid var(--encre); margin-top: 40px; position: relative; }
+.frise .an { position: relative; text-align: center; padding-top: 12px; font-weight: 800; font-size: clamp(.8rem, 1.5vw, 1.05rem); min-height: 64px; }
+.frise .an i { position: absolute; top: -12px; left: 50%; width: 4px; height: 18px; margin-left: -2px; background: var(--encre); border-radius: 2px; }
+.frise .an em { display: block; font-style: normal; font-size: .8rem; color: #c63c2c; }
+.frise .an.naissance i { width: 20px; height: 20px; border-radius: 50%; margin-left: -10px; top: -13px; background: var(--corail); border: 3px solid var(--encre); }
+.frise .an.marque span { background: #b6efcf; border-radius: 8px; padding: 0 4px; box-shadow: 0 0 0 3px #1f9d6e; }
+
+/* la Terre et le Soleil, les poings */
+.orbite text { fill: #fff; }
+.orbite .etiquette { opacity: 0; transition: opacity .5s; }
+.orbite.revele .etiquette { opacity: 1; }
+.orbite .halo { opacity: 0; }
+.orbite .terre { cursor: pointer; outline: none; }
+.orbite .terre:focus-visible .halo, .orbite .terre.bonne .halo { opacity: 1; }
+.orbite .terre.bonne .halo { animation: scintille 1s ease-in-out infinite; }
+.orbite.vue .terre { cursor: default; }
+.poings .repere-mois.actif text { font-size: 17px; }
+
+/* bravo et fin */
+.carton { text-align: center; max-width: 620px; width: 100%; animation: monte .4s ease-out; }
+#bravoTimi { display: block; width: 130px; margin: -70px auto 0; animation: saute 1s ease-in-out infinite; }
+#bravoTexte, #finTexte { font-size: 1.2rem; line-height: 1.3; font-weight: 500; margin-top: 8px; }
+#paquet { display: flex; align-items: center; gap: 14px; text-align: left; text-decoration: none; background: var(--nuit); color: #fff; border-radius: 20px; padding: 10px 18px; margin: 14px auto 0; max-width: 420px; font-weight: 500; line-height: 1.2; box-shadow: var(--ombre); }
+#paquet b { display: block; color: var(--jaune); font-weight: 800; }
+#paquet .cartes { position: relative; width: 44px; height: 54px; flex: none; }
+#paquet .cartes i { position: absolute; inset: 0; border-radius: 8px; border: 3px solid #fff; background: var(--corail); }
+#paquet .cartes i:nth-child(1) { transform: rotate(-14deg); background: var(--ciel); } #paquet .cartes i:nth-child(2) { transform: rotate(8deg); background: var(--jaune); }
+#finRoue { width: min(60vw, 34vh, 300px); margin: 8px auto 4px; }
+#fete { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9; }
+
+/* ---- tablette en hauteur et téléphone ---- */
+@media (max-width: 820px) and (orientation: portrait), (max-width: 620px) {
+  #accueil { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  #grandeRoue { width: min(72vw, 36vh); }
+  .affiche { padding: 14px 16px; text-align: center; }
+  .histoire { font-size: 1rem; }
+  #plateau, #plateau[data-forme="large"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: start; }
+  #scene > svg.dessin, #scene .cadre svg, #scene .sans-noms svg, #scene .roue-date svg { max-height: 32vh; }
+  .grand-timi { display: none; }
+  #scene:has(> .grand-timi) { display: none; }
+  .bulle { display: none; }
+  .fete-scene .gateau { max-height: 28vh; }
+}
+@media (max-width: 620px) {
+  #retour .mot { display: none; }
+  #retour { padding: 0; font-size: 1.4rem; }
+  #barre { gap: 6px; }
+  #etoiles { padding: 7px 9px; gap: 1px; } #etoiles span { width: 26px; height: 26px; }
+  main { padding-left: calc(8px + var(--g)); padding-right: calc(8px + var(--d)); }
+  .panneau { padding: 16px 14px; border-radius: 22px; }
+  #etapes { grid-template-columns: 1fr; gap: 8px; }
+  .etape { min-height: 52px; font-size: 1.02rem; } .etape .no { width: 40px; height: 40px; }
+  #consigne { padding: 6px 12px 7px 8px; gap: 8px; border-radius: 18px; } #num { width: 38px; height: 38px; font-size: 1.1rem; }
+  .options { gap: 9px; }
+  .options.c4, .options.c5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .option { font-size: 1.08rem; padding: 6px 8px; min-height: 54px; border-radius: 16px; }
+  .option.image span { font-size: 1.02rem; }
+  .options.c2 .option.nue svg.vignette { max-height: 19vh; }
+  #plateau[data-forme="large"] .options.c4 .option.image svg { max-height: 17vh; }
+  .rail { grid-template-columns: repeat(min(var(--nb), 4), minmax(0, 1fr)); gap: 5px; }
+  .rail li { min-height: 48px; font-size: .92rem; padding: 3px; } .rail li .rang { font-size: 1.1rem; }
+  .frise-rail { grid-template-columns: repeat(5, minmax(0, 1fr)); } .frise-rail li { font-size: .7rem; } .rail li b { font-size: 1rem; }
+  .train > * { min-width: 0; width: 24%; } .train.touche .wag { min-width: 0; width: 23.5%; } .train.touche { padding-top: 20%; gap: 44px 3px; }
+  .bande > i { font-size: 1.2rem; } .bande { gap: 3px; }
+  .cal { padding: 6px; border-radius: 16px; } .cal-grille { gap: 3px; } .case { height: 44px; font-size: 1.1rem; border-radius: 10px; }
+  .cal.petit .case { height: 27px; font-size: .82rem; border-width: 1px; border-radius: 6px; } .cal.petit .cal-jour { font-size: .62rem; } .cal.petit .cal-titre { font-size: .9rem; } .cal.petit { padding: 4px; border-radius: 12px; }
+  .cals.deux { gap: 6px; }
+  #saisie { height: 52px; line-height: 46px; font-size: 1.9rem; } .touches { grid-template-columns: repeat(3, 72px); gap: 7px; } .touches button, .pave .ok { height: 52px; }
+  .touches.deux button { height: 80px; } .pave .ok.large { height: 68px; }
+  #aide { grid-template-columns: 60px 1fr; padding: 12px; } #aideTimi svg { width: 60px; }
+  .feuille { min-height: 120px; } .feuille .nb { font-size: 2.1rem; } .feuille .ms, .feuille b { font-size: .8rem; }
+  .cartes.c5 .option { font-size: .9rem; }
+  .ages { gap: 10px; } .age b { font-size: 1.4rem; } .age > span:last-child { font-size: .88rem; }
+  #bravoTimi { width: 100px; margin-top: -56px; }
+}
+@media (max-width: 900px) { .cal.petit .cal-jour { font-size: .62rem; } }
+/* téléphone couché : tout est resserré, la consigne reste en vue si la page défile */
+@media (max-height: 520px) and (min-width: 621px) {
+  main { align-items: flex-start; }
+  #accueil { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 12px; }
+  #grandeRoue { width: min(100%, 74vh); }
+  .affiche { padding: 10px 16px 12px; }
+  .affiche .ruban, .histoire, .portrait { display: none; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; } h1 span { display: inline; }
+  #aujourdhui { margin-top: 4px; padding: 5px 12px; font-size: .98rem; }
+  .ages { margin-top: 10px; } .age { padding: 6px 8px 8px; } .age b { font-size: 1.4rem; }
+  .panneau { padding: 12px 16px; } #etapes { gap: 7px 12px; margin-top: 8px; } .etape { min-height: 48px; font-size: 1rem; } .etape .no { width: 38px; height: 38px; }
+  #jeu { gap: 7px; }
+  #consigne { position: sticky; top: 0; z-index: 3; padding: 4px 14px 5px 8px; border-bottom-width: 4px; }
+  #num { width: 36px; height: 36px; font-size: 1.1rem; } #titre { font-size: .85rem; }
+  #texte, body[data-age="4"] #texte { font-size: 1.02rem; }
+  #scene { padding: 8px; }
+  #scene > svg.dessin, #scene .cadre svg, #scene .sans-noms svg, #scene .roue-date svg { max-height: 54vh; }
+  .grand-timi svg { max-height: 46vh; }
+  .cal { padding: 5px 7px 7px; } .cal-titre { font-size: 1rem; margin-bottom: 3px; } span.case { height: 26px; font-size: .95rem; } .cal.petit .case { height: 22px; font-size: .8rem; }
+  #saisie { height: 46px; line-height: 40px; font-size: 1.7rem; min-width: 140px; }
+  .touches { grid-template-columns: repeat(6, 50px); gap: 7px; } .touches button, .pave .ok { height: 48px; font-size: 1.4rem; }
+  .touches.deux { grid-template-columns: repeat(2, 96px); } .touches.deux button { height: 64px; font-size: 2.6rem; } .pave .ok.large { width: 199px; height: 56px; font-size: 2.2rem; }
+  .fete-scene .gateau { max-height: 40vh; }
+  .options { gap: 8px; } .option { min-height: 48px; font-size: 1.05rem; padding: 5px 10px; }
+  #plateau[data-forme="large"] { gap: 8px; }
+  #plateau[data-forme="large"] .options.c4 .option.image svg, #plateau[data-forme="large"] .options.c3 .option.image svg { max-height: 26vh; }
+  .options.c2 .option.image svg, .options.c2 .option.nue svg.vignette { max-height: 19vh; width: auto; }
+  .bande > div { width: 15%; } .rail li { min-height: 44px; } .rail li svg { max-height: 16vh; width: auto; }
+  .train > * { min-width: 0; width: 10%; } .train.touche .wag { min-width: 0; width: 11.5%; } .train.touche { padding-top: 9%; }
+  .feuille { min-height: 104px; max-width: 150px; } .feuille .nb { font-size: 2rem; }
+  .escalier { gap: 5px; } .escalier div { min-height: 34px; }
+  #aide { padding: 9px 14px 11px; grid-template-columns: 56px 1fr; } #aideTimi svg { width: 56px; } #aideTexte { font-size: 1rem; } #compris { min-height: 46px; margin-top: 2px; }
+  #bravoTimi { width: 70px; margin-top: 0; } #bravoTexte, #finTexte { font-size: 1rem; } #finRoue { display: none; } .choix { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
