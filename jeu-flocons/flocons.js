@@ -637,16 +637,17 @@ const At = {
   dedans(p) { const m = this.masque || (this.masque = this.lireMasque()), x = Math.round((p[0] + PAD) * 2), y = Math.round((p[1] + R + PAD) * 2); return x >= 0 && y >= 0 && x < m.w && y < m.h && m.d[(y * m.w + x) * 4 + 3] > 127; },
   point(e) { const r = $('#atelier-scene').getBoundingClientRect(), v = this.vue, dx = (e.clientX - r.left - v.x) / v.s, dy = (e.clientY - r.top - v.y) / v.s, c = Math.cos(v.rot), s = Math.sin(v.rot); return [dx * c + dy * s, -dx * s + dy * c]; },
   couper(cut) {
-    const avant = this.aire(this.masque || (this.masque = this.lireMasque())), apres = this.aire(this.lireMasque([...this.cuts, cut]));
+    const avant = this.aire(this.masque || (this.masque = this.lireMasque())), reste = this.lireMasque([...this.cuts, cut]), apres = this.aire(reste);
     if (avant - apres < 6) return false;                                     // à côté du papier
-    if (apres < this.aire(this.lireMasque([])) * .08) { son.oups(); return false; }   // il ne resterait plus rien
+    if (!this.entier || this.entier.n !== this.n) this.entier = { n: this.n, aire: this.aire(this.lireMasque([])) };   // le papier sans découpe : calculé une fois par pliage
+    if (apres < this.entier.aire * .08) { son.oups(); return false; }   // il ne resterait plus rien
     if (!calme && this.plie) {                                               // la chute de papier
       const s = toile(this.plie.width, this.plie.height), c = s.getContext('2d'); s._k = this.k;
       c.setTransform(this.k, 0, 0, this.k, PAD * this.k, (R + PAD) * this.k); c.fillStyle = c.strokeStyle = '#fff'; c.lineJoin = c.lineCap = 'round'; remplirDecoupe(c, cut);
       c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.drawImage(this.plie, 0, 0);
       this.chutes.push({ s, t0: performance.now(), vr: hasard(-.5, .5), vx: hasard(-12, 12) });
     }
-    this.cuts.push(cut); this.dejaCoupe = true; this.refaire(); this.panneaux(); return true;
+    this.cuts.push(cut); this.dejaCoupe = true; this.refaire(); this.masque = reste; this.panneaux(); return true;   // le masque déjà lu sert à la découpe suivante
   },
   finTrait(pts) {
     let long = 0; for (let i = 1; i < pts.length; i++) long += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
@@ -655,7 +656,7 @@ const At = {
     const plat = q => q.flatMap(p => [arr(p[0]), arr(p[1])]), a = pts[0], b = pts[pts.length - 1];
     let cut = { p: plat(pts), w: 3.5 };
     if (!this.dedans(a) && !this.dedans(b)) {       // d'un bord à l'autre : le plus petit des deux morceaux tombe
-      const ce = this.n === 1 ? [45, 0] : pol(55, al(this.n) / 2), ang = p => Math.atan2(p[1] - ce[1], p[0] - ce[0]), base = this.lireMasque();
+      const ce = this.n === 1 ? [45, 0] : pol(55, al(this.n) / 2), ang = p => Math.atan2(p[1] - ce[1], p[0] - ce[0]), base = this.masque || (this.masque = this.lireMasque());
       let mieux = null;
       for (const sens of [1, -1]) {
         let d = ang(a) - ang(b); if (sens > 0) while (d < 0) d += TAU; else while (d > 0) d -= TAU;
