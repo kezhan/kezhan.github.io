@@ -107,50 +107,69 @@
     { titre: 'Le mot dans le poulailler', etapes: [
       { type: 'symboles', clair: 'LA POULE DANSE LE ROCK', legende: 'ACDEIKLNOPRSTU',
         dit: 'Un mot en dessins traîne dans le poulailler. Chaque dessin cache une lettre : regarde la clé !',
-        chute: 'Voilà pourquoi les œufs sont tout secoués !' }
+        chute: 'Voilà pourquoi les œufs sont tout secoués !',
+        variantes: [{ clair: 'LE COQ CHANTE DU RAP', legende: 'ACDEHLNOPQRSTU', chute: 'Voilà pourquoi les poules se bouchent les oreilles !' },
+          { clair: 'LE POUSSIN FAIT DU SKI', legende: 'ADEFIKLNOPRSTU', chute: 'Voilà pourquoi il y a de la paille partout !' }] }
     ] },
     { titre: 'Le cadenas du vestiaire', etapes: [
       { type: 'nombres', termes: [3, 6, 9, 12], reponse: 15, sauts: ['+3', '+3', '+3', '+3'],
         dit: 'Le cadenas veut le nombre qui suit. Cherche la règle : que fait-on à chaque bond ?',
-        chute: 'Clic ! On ajoute 3 à chaque fois.' }
+        chute: 'Clic ! On ajoute 3 à chaque fois.',
+        variantes: [{ termes: [2, 4, 6, 8], reponse: 10, sauts: ['+2', '+2', '+2', '+2'], chute: 'Clic ! On ajoute 2 à chaque fois.' },
+          { termes: [5, 10, 15, 20], reponse: 25, sauts: ['+5', '+5', '+5', '+5'], chute: 'Clic ! On ajoute 5 à chaque fois.' },
+          { termes: [4, 8, 12, 16], reponse: 20, sauts: ['+4', '+4', '+4', '+4'], chute: 'Clic ! On ajoute 4 à chaque fois.' }] }
     ] },
     { titre: 'Le reflet dans l’aquarium', etapes: [
       { type: 'miroir', clair: 'UN POISSON EN PYJAMA',
         dit: 'Ce message est écrit comme dans un miroir. Lis-le à l’envers, de droite à gauche !',
-        chute: 'Il est prêt pour aller au lit… de la rivière.' }
+        chute: 'Il est prêt pour aller au lit… de la rivière.',
+        variantes: [{ clair: 'UN CRABE AVEC UN CHAPEAU', chute: 'Très chic, pour marcher de travers.' },
+          { clair: 'UNE TORTUE EN PATINS', chute: 'Cette fois, elle va gagner la course.' }] }
     ] },
     { titre: 'Le coffre à trois chiffres', etapes: [
-      { type: 'mastermind', symboles: ['1', '2', '3', '4', '5', '6'], code: ['5', '4', '6'],
+      { type: 'deduction', symboles: ['1', '2', '3', '4', '5', '6'], code: ['5', '4', '6'],
         indices: [{ essai: ['1', '2', '3'], bien: 0, mal: 0 }, { essai: ['4', '5', '6'], bien: 1, mal: 2 }, { essai: ['5', '1', '2'], bien: 1, mal: 0 }],
         dit: 'Trois chiffres différents ouvrent le coffre. Un autre agent a déjà fait trois essais : sers-toi de ses indices.',
-        chute: 'Dans le coffre : la réserve secrète de croquettes du commissaire.' }
+        chute: 'Dans le coffre : la réserve secrète de croquettes du commissaire.',
+        variantes: [{ code: ['5', '2', '6'], indices: [{ essai: ['4', '1', '6'], bien: 1, mal: 0 }, { essai: ['2', '6', '5'], bien: 0, mal: 3 }, { essai: ['5', '3', '4'], bien: 1, mal: 0 }] },
+          { code: ['5', '6', '3'], indices: [{ essai: ['2', '4', '3'], bien: 1, mal: 0 }, { essai: ['3', '2', '1'], bien: 0, mal: 1 }, { essai: ['5', '2', '1'], bien: 1, mal: 0 }] }] }
     ] },
     { titre: 'La roue du facteur', etapes: [
       { type: 'cesar', clair: 'MON CHIEN RONFLE FORT', cle: 1,
         dit: 'Chaque lettre a glissé d’un cran dans l’alphabet. Tourne la roue : mets le A du milieu sous le B.',
-        chute: 'Le facteur n’ose plus sonner.' }
+        chute: 'Le facteur n’ose plus sonner.',
+        variantes: [{ clair: 'UNE LETTRE POUR LE CHIEN', chute: 'C’est la facture de ses croquettes.' },
+          { clair: 'LE CHAT DORT SUR LE COLIS', chute: 'Le facteur attend qu’il se réveille.' }] }
     ] },
     { titre: 'La lampe dans la nuit', etapes: [
       { type: 'morse', clair: 'MIAOU',
         dit: 'Une lampe clignote dans la nuit : c’est du morse ! Un point est court, un trait est long.',
-        chute: 'C’était le commissaire Moustache qui réclamait son dîner.' }
+        chute: 'C’était le commissaire Moustache qui réclamait son dîner.',
+        variantes: [{ clair: 'DODO', chute: 'C’était le commissaire Moustache : il éteint la lampe et va se coucher.' },
+          { clair: 'MIAM', chute: 'C’était le commissaire Moustache : son dîner est enfin servi !' }] }
     ] },
     { titre: 'L’escalier qui grandit', etapes: [
       { type: 'nombres', termes: [1, 2, 4, 7, 11], reponse: 16, sauts: ['+1', '+2', '+3', '+4', '+5'],
         dit: 'Attention, les bonds ne sont pas tous pareils. Regarde comment ils grandissent.',
-        chute: 'Les bonds grandissent : +1, +2, +3, +4, puis +5.' }
+        chute: 'Les bonds grandissent : +1, +2, +3, +4, puis +5.',
+        variantes: [{ termes: [2, 3, 5, 8, 12], reponse: 17, sauts: ['+1', '+2', '+3', '+4', '+5'], chute: 'Les bonds grandissent : +1, +2, +3, +4, puis +5.' },
+          { termes: [1, 3, 6, 10, 15], reponse: 21, sauts: ['+2', '+3', '+4', '+5', '+6'], chute: 'Les bonds grandissent : +2, +3, +4, +5, puis +6.' }] }
     ] },
     { titre: 'Qui a pris les bonbons ?', etapes: [
       { type: 'cesar', clair: 'LE VOLEUR EST PAPA', cle: 3,
         dit: 'Cette fois les lettres ont glissé de trois crans. Tourne la roue : mets le A du milieu sous le D.',
-        chute: 'Il avait encore du sucre sur la moustache.' }
+        chute: 'Il avait encore du sucre sur la moustache.',
+        variantes: [{ clair: 'LE VOLEUR EST MAMIE', chute: 'Elle en avait plein les poches.' },
+          { clair: 'LE VOLEUR EST LE CHIEN', chute: 'Il a même mangé les papiers.' }] }
     ] },
     { titre: 'Le coffre à dessins', etapes: [
-      { type: 'mastermind', symboles: ['etoile', 'lune', 'coeur', 'cle', 'poisson'], code: ['etoile', 'coeur', 'poisson'],
+      { type: 'deduction', symboles: ['etoile', 'lune', 'coeur', 'cle', 'poisson'], code: ['etoile', 'coeur', 'poisson'],
         indices: [{ essai: ['poisson', 'lune', 'cle'], bien: 0, mal: 1 }, { essai: ['etoile', 'cle', 'coeur'], bien: 1, mal: 1 },
           { essai: ['etoile', 'poisson', 'lune'], bien: 1, mal: 1 }],
         dit: 'Le dernier coffre s’ouvre avec trois dessins différents. Lis bien les trois indices.',
-        chute: 'À l’intérieur : ton stylo d’agent secret.' }
+        chute: 'À l’intérieur : ton stylo d’agent secret.',
+        variantes: [{ code: ['poisson', 'cle', 'coeur'], indices: [{ essai: ['poisson', 'etoile', 'lune'], bien: 1, mal: 0 }, { essai: ['coeur', 'etoile', 'cle'], bien: 0, mal: 2 }, { essai: ['lune', 'coeur', 'etoile'], bien: 0, mal: 1 }] },
+          { code: ['poisson', 'lune', 'etoile'], indices: [{ essai: ['coeur', 'etoile', 'poisson'], bien: 0, mal: 2 }, { essai: ['poisson', 'coeur', 'lune'], bien: 1, mal: 1 }, { essai: ['poisson', 'cle', 'coeur'], bien: 1, mal: 0 }] }] }
     ] },
     { titre: 'À toi d’écrire !', etapes: [
       { type: 'ecrire', max: 18,
@@ -159,7 +178,73 @@
     ] }
   ];
 
-  var DONNEES = { glyphes: GLYPHES, symboles: SYMBOLES, morse: MORSE, enquetes: { '4': QUATRE, '7': SEPT } };
+  // ---------- d'une série à l'autre, les enquêtes changent ----------
+  // La série 0 est celle écrite ci-dessus. Ensuite : à 4 ans les dessins, leur ordre et la place de l'intrus sont
+  // retirés au sort (la forme de l'exercice, elle, ne change pas : il garde sa seule bonne réponse) ;
+  // à 7 ans chaque enquête passe à sa variante suivante. Le tirage dépend seulement de la graine : recharger
+  // la page en pleine série redonne les mêmes enquêtes.
+  function alea(graine) {
+    var s = (graine >>> 0) || 1;
+    return function () { s = (s + 0x6D2B79F5) >>> 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function melanger(t, r) { t = t.slice(); for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
+  // dessins simples à reconnaître pour un enfant de 4 ans ; deux dessins trop proches ne sont jamais tirés ensemble
+  var FACILES = ['rond', 'carre', 'triangle', 'etoile', 'coeur', 'lune', 'losange', 'goutte', 'fleur', 'nuage', 'cle', 'poisson', 'champignon', 'feuille', 'soleil', 'maison', 'croix', 'cloche'];
+  var PROCHES = [['rond', 'soleil'], ['fleur', 'soleil'], ['goutte', 'feuille'], ['losange', 'carre'], ['etoile', 'croix'], ['cloche', 'champignon']];
+  function proches(a, b) { return PROCHES.some(function (p) { return (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a); }); }
+  function tirer(n, r, filtre) {
+    for (var essai = 0; essai < 200; essai++) {
+      var t = melanger(FACILES.filter(filtre || function () { return true; }), r).slice(0, n), ok = true, i, j;
+      for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) if (proches(t[i], t[j])) ok = false;
+      if (ok) return t;
+    }
+    return FACILES.slice(0, n);
+  }
+  function varier(e, graine) {
+    var r = alea(graine), vus = [], table = {}, neufs, o = {}, k, i, n, place;
+    for (k in e) o[k] = e[k];
+    function noter(g) { if (g && vus.indexOf(g) < 0) vus.push(g); }
+    function echange() { neufs = tirer(vus.length, r); vus.forEach(function (g, j) { table[g] = neufs[j]; }); }
+    if (e.type === 'suite') {
+      e.ligne.concat(e.choix).forEach(noter); echange();
+      o.ligne = e.ligne.map(function (g) { return g ? table[g] : null; }); o.choix = melanger(e.choix.map(function (g) { return table[g]; }), r); o.reponse = table[e.reponse];
+    } else if (e.type === 'coffre') {
+      e.touches.forEach(noter); echange();
+      o.touches = melanger(e.touches.map(function (g) { return table[g]; }), r);
+      // le code garde sa longueur et ses répétitions, dans un autre ordre
+      o.code = melanger(e.code.map(function (g) { return table[g]; }), r);
+    } else if (e.type === 'intrus') {
+      n = e.cartes.length; place = Math.floor(r() * n);
+      var a = e.cartes[e.reponse], b = e.cartes[e.reponse === 0 ? 1 : 0], pareil, autre;
+      if (a.g !== b.g && !a.t && !a.s && !b.t && !b.s) {            // l'intrus est un autre dessin
+        if (proches(a.g, b.g) || a.g === 'anneau' || b.g === 'anneau') { pareil = { g: b.g }; autre = { g: a.g }; }   // une différence fine, voulue : on la garde
+        else { neufs = tirer(2, r); pareil = { g: neufs[0] }; autre = { g: neufs[1] }; }
+      } else if (a.t || b.t) {                                         // l'intrus est plus petit
+        neufs = tirer(1, r); pareil = { g: neufs[0] }; autre = { g: neufs[0], t: a.t || b.t };
+      } else {                                                         // l'intrus regarde de l'autre côté
+        neufs = tirer(1, r, function (g) { return GLYPHES[g].sens; }); pareil = { g: neufs[0] }; autre = { g: neufs[0], s: -1 };
+      }
+      o.cartes = []; for (i = 0; i < n; i++) o.cartes.push(i === place ? autre : pareil);
+      o.reponse = place;
+    }
+    return o;
+  }
+  // les enquêtes de la série n (0, 1, 2…) pour un âge
+  function serie(age, n) {
+    n = Math.max(0, Math.floor(n) || 0);
+    return (age === '4' ? QUATRE : SEPT).map(function (q, i) {
+      return { titre: q.titre, etapes: q.etapes.map(function (e, j) {
+        var o = {}, k, v;
+        if (age === '4') return n ? varier(e, n * 7919 + i * 131 + j * 17 + 1) : e;
+        v = e.variantes ? [null].concat(e.variantes)[n % (e.variantes.length + 1)] : null;
+        for (k in e) if (k !== 'variantes') o[k] = e[k];
+        if (v) for (k in v) o[k] = v[k];
+        return o;
+      }) };
+    });
+  }
+
+  var DONNEES = { glyphes: GLYPHES, symboles: SYMBOLES, morse: MORSE, enquetes: { '4': QUATRE, '7': SEPT }, serie: serie, varier: varier };
   if (typeof module !== 'undefined' && module.exports) module.exports = DONNEES;
   else racine.CODES_DONNEES = DONNEES;
 })(typeof window !== 'undefined' ? window : this);

@@ -13,7 +13,11 @@
   /* ---------- Mémoire ---------- */
   const CLE = 'jeu-foret-v1';
   let memo = { muet: false, age: '', fait: { 4: {}, 7: {} }, saisons: { 4: {}, 7: {} } };
-  try { const lu = JSON.parse(localStorage.getItem(CLE) || '{}'); memo = Object.assign(memo, lu); memo.fait = Object.assign({ 4: {}, 7: {} }, lu.fait); memo.saisons = Object.assign({ 4: {}, 7: {} }, lu.saisons); } catch (e) { /* mode privé : on joue sans mémoire */ }
+  try {
+    const lu = JSON.parse(localStorage.getItem(CLE) || '{}'), objet = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+    memo.muet = !!objet(lu).muet;
+    ['4', '7'].forEach(a => { memo.fait[a] = Object.assign({}, objet(objet(objet(lu).fait)[a])); memo.saisons[a] = Object.assign({}, objet(objet(objet(lu).saisons)[a])); });
+  } catch (e) { /* mode privé ou mémoire abîmée : on joue sans mémoire */ }
   const noter = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* rien */ } };
   let age = '';
   const enquetes = () => F.ENQUETES[age] || [];
@@ -182,7 +186,7 @@
     ['accueil', 'carte', 'jeu'].forEach(e => { $('#' + e).hidden = e !== ecran; });
     $('#btn-carte').hidden = ecran === 'accueil'; $('#btn-carnet').hidden = ecran === 'accueil';
     $('#btn-carte span').textContent = ecran === 'carte' ? 'Âge' : 'Saisons';
-    $('#btn-carte').setAttribute('aria-label', ecran === 'carte' ? 'Changer d\'âge' : 'Retour à la carte des saisons');
+    $('#btn-carte').setAttribute('aria-label', ecran === 'carte' ? 'Changer d’âge' : 'Retour à la carte des saisons');
     if (ecran !== 'jeu') $('#barre-centre').innerHTML = ecran === 'carte' ? '<span class="pastille">' + age + ' ans</span>' : '';
     majCarnet();
   }
@@ -211,7 +215,9 @@
   }
 
   /* ---------- Outils de jeu ---------- */
-  let Q = null, scene = null;
+  let Q = null, scene = null, essai = {}, pause = false;
+  // Après une erreur, les réponses se reposent un instant : le temps d'écouter l'explication, et toucher partout au hasard ne fait rien gagner.
+  const souffler = ms => { pause = true; plusTard(() => { pause = false; }, ms); };
   function consigne(texte, image, muet) {
     $('#consigne-txt').textContent = texte; $('#consigne-img').innerHTML = image || ''; $('#consigne-img').hidden = !image;
     const c = $('#consigne'); c.classList.remove('saute'); void c.offsetWidth; c.classList.add('saute');
@@ -249,9 +255,11 @@
   const versCentre = (elm, cible, echelle) => { const a = elm.getBoundingClientRect(), b = cible.getBoundingClientRect(); elm.style.transform = 'translate(' + (b.left + b.width / 2 - a.left - a.width / 2) + 'px,' + (b.top + b.height / 2 - a.top - a.height / 2) + 'px) scale(' + (echelle || 1) + ')'; };
 
   function lancer(q) {
-    Q = q; mettreSaison(q.saison); montrer('jeu'); scene = $('#scene'); scene.className = 'scene'; scene.innerHTML = '';
+    Q = q; pause = false; mettreSaison(q.saison); montrer('jeu'); scene = $('#scene'); scene.className = 'scene'; scene.innerHTML = '';
     const qs = enquetes().filter(z => z.saison === q.saison), s = F.SAISONS.find(z => z.id === q.saison);
     $('#barre-centre').innerHTML = '<span class="pastille s-' + s.id + '">' + ICONES[s.id] + '<b>' + s.nom + '</b></span><span class="points">' + qs.map(z => '<i class="' + (z === q ? 'ici' : estFait(z) ? 'fait' : '') + '"></i>').join('') + '</span>';
+    essai = { etape: q.type || '' };
+    if (q.pourquoi) q.choix = melange([q.animal].concat(melange(Object.keys(q.pourquoi)).slice(0, 2)));   // deux faux suspects tirés au sort, dans un ordre qui change
     if (age === '4') jeuCherche(q); else ({ empreintes: jeuEmpreintes, indices: jeuIndices, tri: jeuTri, chaine: jeuChaine })[q.type](q);
   }
 
@@ -259,7 +267,7 @@
   const HAUT = { herisson: 25, mesange: 20, grenouille: 27, blaireau: 16, chouette: 9, chevreuil: 4, ecureuil: 4, renard: 3 }; // le vide au-dessus de chaque dessin, en centièmes
   function jeuCherche(q) {
     const types = melange(D.listes.cachettes), bon = Math.floor(Math.random() * types.length), leurres = melange(['champignon', 'gland', 'noisette', 'ver', 'feuilleChene']);
-    let erreurs = 0, fini = false;
+    let erreurs = 0, fini = false; essai = { etape: 'cherche', bon: bon };
     scene.classList.add('sc-cherche');
     scene.innerHTML = '<div class="cachettes">' + types.map((t, i) => '<button class="cachette-bouton t-' + t + '" data-i="' + i + '" aria-label="Cachette : regarder ici">' +
       '<span class="derriere">' + (i === bon ? '<span class="cache-animal" style="margin-bottom:' + ((HAUT[q.animal] || 0) * .5) + '%">' + D.animal(q.animal) + '</span>' : '<span class="leurre">' + D.objet(leurres[i % leurres.length]) + '</span>') + '</span>' + D.cachette(t) + '</button>').join('') + '</div><div class="loupe" id="loupe">' + ICONES.loupe + '</div>';
@@ -269,7 +277,8 @@
     consigne('Où se cache ' + A[q.animal].le + ' ? Cherche avec ta loupe : touche les cachettes !', D.animal(q.animal));
     $$('.cachette-bouton', scene).forEach(b => {
       b.onclick = () => {
-        if (fini || b.classList.contains('fouille') || b.classList.contains('vide')) return;
+        if (fini || pause || b.classList.contains('fouille') || b.classList.contains('vide')) return;
+        souffler(650);   // une cachette à la fois
         const r = b.getBoundingClientRect(); loupe.classList.add('douce'); loupeVers(r.left + r.width / 2, r.top + r.height * .45);
         audio(); sons.fouille(); b.classList.add('fouille');
         plusTard(() => {
@@ -292,14 +301,14 @@
 
   /* ---------- 4 ans, étape 2 : son abri ou son repas ---------- */
   function etapeAssocie(q) {
-    const abri = q.genre === 'abri', options = melange([q.bon].concat(q.autres)); let fini = false, erreurs = 0;
-    scene.onpointermove = null; scene.className = 'scene sc-associe ' + (abri ? 'g-abri' : 'g-repas');
+    const abri = q.genre === 'abri', options = melange([q.bon].concat(melange(Object.keys(q.autres)).slice(0, 2))); let fini = false, erreurs = 0;
+    essai = { etape: 'associe', bon: q.bon }; scene.onpointermove = null; scene.className = 'scene sc-associe ' + (abri ? 'g-abri' : 'g-repas');
     scene.innerHTML = '<div class="duo"><div class="heros" id="heros" tabindex="-1">' + D.animal(q.animal) + '</div><div class="options">' +
       options.map(o => '<button class="option" data-o="' + o + '" aria-label="' + nomDe(o) + '"><span class="option-img">' + (abri ? D.abri(o) : D.objet(o)) + '</span><span class="option-nom">' + nomDe(o) + '</span><i class="doigt" aria-hidden="true"></i></button>').join('') + '</div></div>';
     const heros = $('#heros');
     consigne(q.question, D.animal(q.animal));
     const repondre = b => {
-      if (fini || b.classList.contains('eteinte')) return false;
+      if (fini || pause || b.classList.contains('eteinte')) return false;
       if (b.dataset.o === q.bon) {
         fini = true; sons.bon(); b.classList.remove('aide'); b.classList.add('juste'); heros.classList.add('fixe');
         $$('.option', scene).forEach(z => { if (z !== b) z.classList.add('eteinte'); z.disabled = true; });
@@ -308,9 +317,10 @@
         plusTard(() => terminer(q), 1700);
         return true;
       }
-      erreurs++; sons.oups(); b.classList.add('faux'); plusTard(() => { b.classList.remove('faux'); b.classList.add('eteinte'); b.disabled = true; }, 600);
-      $('.option[data-o="' + q.bon + '"]', scene).classList.add('aide');
-      consigne((abri ? 'Pas ici. ' : 'Pas ça. ') + 'Regarde l\'image qui brille, et essaie encore.', D.animal(q.animal));
+      // l'aide : d'abord la raison, dite à voix haute ; à la deuxième erreur, la bonne image brille
+      erreurs++; sons.oups(); souffler(1800); b.classList.add('faux'); plusTard(() => { b.classList.remove('faux'); b.classList.add('eteinte'); b.disabled = true; }, 600);
+      if (erreurs >= 2) $('.option[data-o="' + q.bon + '"]', scene).classList.add('aide');
+      consigne(q.autres[b.dataset.o] + (erreurs >= 2 ? ' Regarde l’image qui brille.' : ' Essaie encore !'), D.animal(q.animal));
       return false;
     };
     $$('.option', scene).forEach(b => { b.onclick = () => { audio(); repondre(b); }; });
@@ -325,11 +335,11 @@
         let fini = false;
         $$('.choix', scene).forEach(b => {
           b.onclick = () => {
-            if (fini || b.classList.contains('eteinte')) return; audio();
+            if (fini || pause || b.classList.contains('eteinte')) return; audio();
             if (b.dataset.a === q.animal) { fini = true; sons.bon(); b.classList.add('juste'); $$('.choix', scene).forEach(z => { z.disabled = true; if (z !== b) z.classList.add('eteinte'); }); surJuste(b); return; }
-            sons.oups(); b.classList.add('faux'); plusTard(() => { b.classList.remove('faux'); b.classList.add('eteinte'); b.disabled = true; }, 600);
+            sons.oups(); souffler(1500); b.classList.add('faux'); plusTard(() => { b.classList.remove('faux'); b.classList.add('eteinte'); b.disabled = true; }, 600);
             const e = A[b.dataset.a].empreinte, comparer = q.type === 'empreintes' && e;
-            const z = $('#compare'); z.innerHTML = (comparer ? '<span class="compare-img sol-' + q.sol + '">' + D.empreinte(e) + '</span>' : '<span class="compare-img nu">' + D.animal(b.dataset.a) + '</span>') + '<span><b>' + (comparer ? 'L\'empreinte ' + A[b.dataset.a].du : maj(A[b.dataset.a].le)) + '</b>' + q.pourquoi[b.dataset.a] + '</span>';
+            const z = $('#compare'); z.innerHTML = (comparer ? '<span class="compare-img sol-' + q.sol + '">' + D.empreinte(e) + '</span>' : '<span class="compare-img nu">' + D.animal(b.dataset.a) + '</span>') + '<span><b>' + (comparer ? 'L’empreinte ' + A[b.dataset.a].du : maj(A[b.dataset.a].le)) + '</b>' + q.pourquoi[b.dataset.a] + '</span>';
             z.hidden = false; z.classList.remove('visible'); void z.offsetWidth; z.classList.add('visible'); dire('Pas tout à fait. ' + q.pourquoi[b.dataset.a]);
           };
         });
@@ -359,8 +369,8 @@
           '<ul class="puces">' + q.indices.map((t, i) => '<li style="--i:' + i + '">' + t + '</li>').join('') + '</ul></div>' +
           '<div class="repondre"><p class="question">Qui est passé par là ?</p>' + choix.html + '<div class="compare" id="compare" role="status" hidden></div></div></div>';
         choix.brancher();
-        consigne('Observe bien l\'empreinte. ' + q.indices.join('. ') + '. Qui est passé par là ?', '<span class="mini-loupe">' + ICONES.loupe + '</span>');
-        $('#consigne-txt').textContent = 'Observe bien l\'empreinte. Qui est passé par là ?';
+        consigne('Observe bien l’empreinte. ' + q.indices.join('. ') + '. Qui est passé par là ?', '<span class="mini-loupe">' + ICONES.loupe + '</span>');
+        $('#consigne-txt').textContent = 'Observe bien l’empreinte. Qui est passé par là ?';
       }, 700);
     };
   }
@@ -429,9 +439,9 @@
     const dessin = id => D.objet(id);
     scene.classList.add('sc-planche', 'sc-chaine');
     scene.innerHTML = '<div class="planche"><div class="chaine">' + q.maillons.map((m, i) => (i ? '<span class="fleche"><small>est mangé par</small><svg viewBox="0 0 60 24"><path d="M3 12h46m-12-9 13 9-13 9" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '') +
-      '<button class="maillon" data-i="' + i + '" aria-label="Case ' + (i + 1) + '"><i class="numero">' + (i + 1) + '</i>' + (i === 0 ? '<span class="fantome">' + D.objet('herbe') + '</span>' : '') + '</button>').join('') + '</div>' +
+      '<button class="maillon" data-i="' + i + '" aria-label="Case ' + (i + 1) + '"><i class="numero">' + (i + 1) + '</i>' + (i === 0 ? '<span class="fantome">' + D.objet(q.maillons[0]) + '</span>' : '') + '</button>').join('') + '</div>' +
       '<div class="cartes-rang" id="rang">' + cartes.map(m => '<div class="carte-animal" role="button" tabindex="0" data-m="' + m + '" aria-label="' + nomDe(m) + '">' + dessin(m) + '<span>' + nomDe(m) + '</span></div>').join('') + '</div></div>';
-    consigne('Qui mange qui ? Range les cartes dans l\'ordre : d\'abord la plante, puis celui qui la mange.', D.animal(q.animal));
+    consigne('Qui mange qui ? Range les cartes dans l’ordre : d’abord la plante, puis celui qui la mange.', D.animal(q.animal));
     cartesEtCases('.carte-animal', '.maillon', (carte, cas) => {
       const i = +cas.dataset.i, m = carte.dataset.m;
       if (cas.classList.contains('pleine')) { refuser(carte); return false; }
@@ -443,7 +453,7 @@
       }
       erreurs++; refuser(carte);
       const vraie = q.maillons.indexOf(m);
-      info(i === 0 ? 'Une chaîne alimentaire commence toujours par une plante.' : vraie === 0 ? maj(leDe(m)) + ' est une plante : elle va au début.' : 'Cherche : qui mange ' + leDe(q.maillons[vraie - 1]) + ' ?', 'aide-txt');
+      info(i === 0 ? 'Une chaîne alimentaire commence toujours par une plante.' : vraie === 0 ? O[m].plante + ' : sa place est au début.' : 'Cherche : qui mange ' + leDe(q.maillons[vraie - 1]) + ' ?', 'aide-txt');
       if (i === 0) $('.maillon[data-i="0"]', scene).classList.add('montre');
       if (erreurs >= 2) $('.maillon[data-i="' + vraie + '"]', scene).classList.add('aide');
       return false;
@@ -486,10 +496,10 @@
   function finDeSaison(id) {
     toutArreter();
     const s = F.SAISONS.find(z => z.id === id), tout = F.SAISONS.every(z => memo.saisons[age][z.id]), suivante = enquetes().find(z => !estFait(z)), d = $('#fin-dedans');
-    const texte = tout ? 'Tu as terminé les quatre saisons. Tu es un vrai détective de la forêt !' : 'Tu as résolu toutes les enquêtes ' + (id === 'printemps' ? 'du printemps' : id === 'ete' ? 'de l\'été' : id === 'automne' ? 'de l\'automne' : 'de l\'hiver') + ' !';
+    const texte = tout ? 'Tu as terminé les quatre saisons. Tu es un vrai détective de la forêt !' : 'Tu as résolu toutes les enquêtes ' + (id === 'printemps' ? 'du printemps' : id === 'ete' ? 'de l’été' : id === 'automne' ? 'de l’automne' : 'de l’hiver') + ' !';
     d.innerHTML = '<div class="finale arrive"><div class="medaille s-' + id + '">' + ICONES[id] + '</div><h3>' + (tout ? 'Les quatre saisons !' : maj(s.le) + ' est terminé !') + '</h3><p>' + texte + '</p>' +
       '<div class="amis">' + enquetes().filter(q => q.saison === id).map(q => q.animal).filter((a, i, t) => t.indexOf(a) === i).map((a, i) => '<span style="--i:' + i + '">' + D.animal(a) + '</span>').join('') + '</div>' +
-      (paquetRecu ? '<a class="paquet" id="lien-paquet" href="' + paquetRecu + '">' + ICONES.paquet + '<span><b>Un paquet de Cartes des sciences !</b><small>Touche pour l\'ouvrir dans ton album</small></span></a>' : '') +
+      (paquetRecu ? '<a class="paquet" id="lien-paquet" href="' + paquetRecu + '">' + ICONES.paquet + '<span><b>Un paquet de Cartes des sciences !</b><small>Touche pour l’ouvrir dans ton album</small></span></a>' : '') +
       '<div class="actions"><button class="gros" id="fin-suite">' + (suivante ? 'Continuer' : 'Retour aux saisons') + '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>';
     sons.fanfare(); Fete.lancer(160); plusTard(() => Fete.lancer(120), 700);
     plusTard(() => dire(texte + (paquetRecu ? ' Tu gagnes un paquet de cartes des sciences !' : '')), 500);
@@ -533,4 +543,6 @@
     addEventListener('pagehide', taire);
   }
   demarrer();
+  // pour les essais automatiques (outils/jouer.js) : où en est la partie, rien de plus
+  window.__foret = { etat: () => ({ ecran: document.body.dataset.ecran, age: age, saison: saisonIci, q: Q && Q.id, essai: essai, fin: !$('#fin').hidden, carnet: !$('#carnet').hidden }) };
 })();
