@@ -63,6 +63,8 @@ window.ILE_DES_JEUX = {
      texte: "Une île volcanique en 3D à couper en deux, faire entrer en éruption, puis descendre jusqu'au noyau de la Terre."},
     {dossier: 'jeu-histoire', titre: "La machine à remonter le temps", quartier: 'monde', lieu: 'histoire',
      texte: "Voyager dans six époques, de la Préhistoire aux premiers trains : objets cachés, intrus, frise et inventions."},
+    {dossier: 'jeu-lumiere', titre: "Le phare et les ombres", quartier: 'sciences', lieu: 'lumiere',
+     texte: "Jouer avec les ombres, guider un rayon avec des miroirs, lire un cadran solaire et séparer les couleurs avec un prisme."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
