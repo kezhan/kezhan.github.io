@@ -2222,6 +2222,126 @@ def abeilles(f):
     return [('tourne_abeilles', v, (hx, hy, 1.9), {'axe': 'y', 'vitesse': 0.9})]
 
 
+def metiers(f):
+    """La rue des métiers : la caserne, la boulangerie et le cabinet du docteur, côte à côte."""
+    f.maison(ROUGE, GRIS, 2.3, 2.4, 2.5, 0.9, x=-2.45, y=0.9, porte=None, fen=0)       # la caserne des pompiers
+    f.boite(BLANC, -2.45, -0.33, 0, 1.7, 0.1, 1.7)
+    for k in range(4):
+        f.boite(GRIS, -2.45, -0.4, 0.3 + k * 0.4, 1.7, 0.04, 0.05)
+    f.cyl(JAUNE, -2.45, -0.36, 2.0, 0.28, 0.1, n=8, rx=pi / 2)
+    f.maison(CREME, T_BRUN, 2.1, 2.4, 2.0, 1.0, x=-0.2, y=0.9, fen=1)                 # la boulangerie
+    for k in range(5):
+        f.boite(ROUGE if k % 2 == 0 else BLANC, -1.04 + k * 0.42, -0.6, 1.55, 0.42, 0.7, 0.08, rx=0.35)
+    f.tube('#E0A85A', (-0.8, -0.42, 2.25), (0.4, -0.42, 2.6), 0.14, n=6)
+    f.maison(BLANC, T_BLEU, 2.3, 2.4, 2.7, 0.8, x=2.1, y=0.9, fen=2)                  # le cabinet du docteur
+    f.boite(ROUGE, 2.1, -0.36, 2.0, 0.7, 0.08, 0.22)
+    f.boite(ROUGE, 2.1, -0.36, 1.76, 0.22, 0.08, 0.7)
+    f.cyl(BOIS_F, -3.6, -1.7, 0, 0.07, 1.0, n=5)          # la boîte aux lettres de la factrice
+    f.boite(JAUNE, -3.6, -1.7, 1.0, 0.5, 0.4, 0.55)
+    f.boite(NOIR, -3.6, -1.91, 1.35, 0.34, 0.03, 0.06)
+    for s in (-0.22, 0.22):                               # l'échelle du peintre et son pot
+        f.tube(BOIS, (3.3 + s, -1.2, 0), (3.3 + s, -0.4, 2.3), 0.05, n=4)
+    for k in range(5):
+        f.boite(BOIS, 3.3, -1.1 + k * 0.16, 0.35 + k * 0.42, 0.5, 0.06, 0.06)
+    f.cyl(BLEU, 2.5, -1.9, 0, 0.28, 0.4, n=8)
+    f.cyl(ORANGE, 0.9, -2.2, 0, 0.3, 0.75, n=8, r2=0.05)  # le cône du chantier, la brouette de la jardinière
+    f.boite(VERT, -1.2, -2.2, 0.35, 1.0, 0.6, 0.35)
+    f.cyl(NOIR, -1.8, -2.2, 0.0, 0.22, 0.14, n=8, rx=pi / 2)
+    f.sphere('#8FCB6B', -1.2, -2.2, 0.8, 0.32, sub=0, ez=0.7)
+    return [('fumee_metiers', None, (0.35, 1.3, 3.3))]
+
+
+def orthographe(f):
+    """Le chêne de Pépin l'écureuil : des glands, et des cubes de lettres au pied de l'arbre."""
+    f.cyl(BOIS_F, 0.2, 1.0, 0, 1.15, 3.4, n=9, r2=0.8)
+    for x, y, z, r in ((0.2, 1.0, 4.6, 2.2), (-1.4, 1.2, 3.9, 1.5), (1.8, 1.1, 4.0, 1.6), (0.3, 0.2, 5.6, 1.4)):
+        f.sphere(VERT if r > 1.5 else '#6FBF5F', x, y, z, r, sub=1, ez=0.85)
+    f.sphere(NOIR, 0.2, -0.05, 1.5, 0.5, sub=1, ey=0.3)   # le trou de l'écureuil
+    ex, ey = -1.6, -1.2                                   # Pépin, sa queue en panache et son gland
+    f.sphere(ORANGE, ex, ey, 0.6, 0.5, sub=1, ez=1.25)
+    f.sphere('#F7E8C9', ex, ey - 0.3, 0.55, 0.3, sub=0, ez=1.3)
+    f.sphere(ORANGE, ex, ey - 0.05, 1.4, 0.38, sub=1)
+    for s in (-0.2, 0.2):
+        f.cyl(ORANGE, ex + s, ey, 1.65, 0.12, 0.3, n=4, r2=0.0)
+        f.sphere(NOIR, ex + s * 0.8, ey - 0.33, 1.47, 0.06, sub=0)
+    f.sphere('#C9632B', ex, ey + 0.6, 1.2, 0.45, sub=1, ez=2.0, ey=0.8)
+    f.sphere(BOIS, ex, ey - 0.5, 0.75, 0.2, sub=0, ez=1.2)
+    f.cyl(BOIS_F, ex, ey - 0.5, 0.88, 0.22, 0.12, n=6)
+    cubes = (('a', ROUGE, 0.9, -1.7, 0.0, 0.2), ('à', BLEU, 2.0, -1.5, 0.0, -0.15), ('et', JAUNE, 1.45, -1.6, 0.95, 0.05),
+             ('eau', VIOLET, 3.1, -0.9, 0.0, -0.4))
+    for t, c, x, y, z, rz in cubes:                       # les cubes de lettres
+        l = 0.95 if len(t) < 3 else 1.3
+        f.boite(c, x, y, z, l, 0.95, 0.95, rz=rz)
+        f.texte(BLANC, t, x + 0.5 * sin(rz), y - 0.5 * cos(rz), z + 0.25, 0.6, ep=0.08, rz=rz)
+    for x, y in ((-2.9, -0.2), (-0.4, -2.3), (3.0, 0.9)):  # des glands tombés
+        f.sphere(BOIS, x, y, 0.2, 0.2, sub=0, ez=1.2)
+        f.cyl(BOIS_F, x, y, 0.32, 0.22, 0.12, n=6)
+    return []
+
+
+def corps3d(f):
+    """Le petit sous-marin du voyage dans le corps, sur son berceau, devant un grand cœur."""
+    hx, hy = -1.3, 1.5                                    # le grand cœur et ses deux tuyaux, rouge et bleu
+    for s in (-1, 1):
+        f.sphere(ROUGE, hx + s * 0.75, hy, 3.3, 1.05, sub=1)
+    f.cyl(ROUGE, hx, hy, 0.9, 0.0, 2.6, n=10, r2=1.72, ey=0.62)
+    f.cyl(PIERRE, hx, hy, 0, 1.1, 0.9, n=10, r2=0.5)
+    f.tube(ROUGE, (hx + 0.5, hy, 4.1), (hx + 1.3, hy, 5.0), 0.26, n=6)
+    f.tube(BLEU, (hx - 0.5, hy, 4.1), (hx - 1.3, hy, 5.0), 0.26, n=6)
+    sx, sy, sz = 1.2, -0.7, 1.5                           # le sous-marin en forme de gélule
+    f.sphere(BLANC, sx, sy, sz, 0.95, sub=2, ex=2.1)
+    f.sphere(ROUGE, sx - 0.75, sy, sz, 0.97, sub=2, ex=1.3)
+    f.sphere('#BFE3F5', sx + 1.15, sy, sz + 0.1, 0.72, sub=1, vitre=True)
+    for dx in (-0.2, 0.55):
+        f.cyl(JAUNE, sx + dx, sy - 0.9, sz - 0.28, 0.28, 0.14, n=8, rx=pi / 2)
+        f.cyl('#BFE3F5', sx + dx, sy - 0.96, sz - 0.2, 0.2, 0.1, n=8, rx=pi / 2, vitre=True)
+    f.boite(ROUGE, sx - 0.2, sy, sz + 0.9, 0.7, 0.4, 0.5)
+    f.cyl(GRIS, sx - 0.2, sy, sz + 1.4, 0.06, 0.6, n=5)
+    f.boite(GRIS, sx - 0.05, sy, sz + 1.9, 0.36, 0.1, 0.1)
+    for s in (-1, 1):
+        f.boite(JAUNE, sx - 2.0, sy, sz - 0.07, 0.14, 0.9, 0.14, rx=s * 0.8)
+    for dx in (-0.9, 0.9):                                # le berceau
+        f.boite(BOIS_F, sx + dx, sy, 0, 0.3, 1.9, 0.2)
+        for s in (-0.7, 0.7):
+            f.boite(BOIS, sx + dx, sy + s, 0.2, 0.22, 0.22, 0.6)
+    for x, y, c in ((3.2, 1.6, ROUGE), (2.6, 2.3, ROUGE), (-3.3, -1.4, BLANC)):   # globules rouges, globule blanc
+        f.cyl(c, x, y, 0.5, 0.5, 0.26, n=10, rx=pi / 2 - 0.4)
+    return []
+
+
+def cuisine(f):
+    """Le restaurant des petits chefs : une grande toque sur le toit, la marmite qui fume, la table du monde."""
+    f.maison(CREME, T_ROUGE, 4.4, 2.8, 2.4, 1.1, x=0, y=1.2, fen=2)
+    for k in range(9):                                    # le store rayé
+        f.boite(ROUGE if k % 2 == 0 else BLANC, -1.96 + k * 0.49, -0.6, 1.9, 0.49, 0.9, 0.08, rx=0.3)
+    tx, ty, tz = 0.0, 1.2, 3.3                            # la toque géante
+    f.cyl(BLANC, tx, ty, tz, 0.75, 0.9, n=12)
+    for k in range(5):
+        a = k * 2 * pi / 5
+        f.sphere(BLANC, tx + 0.5 * cos(a), ty + 0.5 * sin(a), tz + 1.1, 0.55, sub=1)
+    f.sphere(BLANC, tx, ty, tz + 1.35, 0.6, sub=1)
+    mx, my = -2.3, -1.6                                   # la marmite sur son feu
+    for k in range(3):
+        a = k * 2 * pi / 3
+        f.tube(BOIS_F, (mx + 0.7 * cos(a), my + 0.7 * sin(a), 0), (mx - 0.5 * cos(a), my - 0.5 * sin(a), 0.25), 0.09, n=4)
+    f.sphere(ORANGE, mx, my, 0.3, 0.3, sub=0, ez=1.3, vitre=True)
+    f.cyl('#5B6577', mx, my, 0.45, 0.8, 0.85, n=10, r2=0.9)
+    f.cyl('#E8B25A', mx, my, 1.26, 0.8, 0.06, n=10)
+    for s in (-1, 1):
+        f.boite('#5B6577', mx + s * 0.98, my, 1.0, 0.3, 0.14, 0.1)
+    f.cyl(BLANC, 1.6, -1.9, 0.0, 0.14, 0.9, n=6)          # la table ronde et ses assiettes de toutes les couleurs
+    f.cyl(BLANC, 1.6, -1.9, 0.9, 1.3, 0.1, n=12)
+    for k, c in enumerate((ROUGE, VERT, JAUNE, ORANGE, VIOLET)):
+        a = k * 2 * pi / 5 + 0.3
+        x, y = 1.6 + 0.8 * cos(a), -1.9 + 0.8 * sin(a)
+        f.cyl('#DCE6F2', x, y, 1.0, 0.3, 0.04, n=8)
+        f.sphere(c, x, y, 1.1, 0.17, sub=0, ez=0.7)
+    for k in range(7):                                    # une guirlande de fanions
+        x = -2.4 + k * 0.8
+        f.cyl((ROUGE, JAUNE, BLEU, VERT, ORANGE, VIOLET, ROSE)[k], x, -1.05, 2.75 - 0.25 * sin(k * pi / 6), 0.2, 0.36, n=3, r2=0.0, rx=pi, rz=pi / 6)
+    return [('fumee_cuisine', None, (mx, my, 1.5))]
+
+
 def tresor(f):
     for x, y, r in ((-1.6, 2.2, 1.3), (0.2, 2.7, 1.7), (1.9, 2.1, 1.2)):   # les rochers du fond
         f.sphere(PIERRE, x, y, r * 0.5, r, sub=1, ez=0.9)
@@ -2300,6 +2420,8 @@ LIEUX = [
     ('sante', 11.5, 37, 4.2, sante), ('matiere', 358, 40.5, 4.2, matiere),
     ('tables', 244, cote(244), 4.2, tables), ('logique', 283, cote(283), 4.4, logique), ('monnaie', 308, 35.5, 4.4, monnaie),
     ('pixel', 335, cote(335), 4.0, pixel),
+    ('corps3d', 353.5, 31.5, 4.0, corps3d), ('orthographe', 116.5, 36.5, 4.0, orthographe),
+    ('cuisine', 322, cote(322), 4.2, cuisine), ('metiers', 339.5, 35.5, 4.2, metiers),
     ('tresor', 183, round(rivage(radians(183)) + 13.5, 1), 3.2, tresor),      # sur son îlot, au large du quartier du monde
 ]
 
@@ -2307,9 +2429,7 @@ LIEUX = [
 # Pour y installer un jeu : écrire le modèle du lieu ci-dessus, déplacer la ligne dans LIEUX (nom, angle, distance,
 # rayon, modèle), ajouter le lieu dans jeux.js (« lieux » et le jeu), puis relancer modeliser_ile.py.
 # angle, distance au centre, rayon du terre-plein, quartier
-LIBRES = [
-    (353.5, 31.5, 4.0, 'sciences'), (116.5, 36.5, 4.0, 'lettres'), (322, cote(322), 4.0, 'nombres'), (339.5, 35.5, 4.0, 'nombres'),
-]
+LIBRES = []
 QUARTIERS = {'nombres': '#F28C38', 'sciences': '#3FA66B', 'lettres': '#4A90D9', 'musique': '#C65FB0', 'monde': '#E2574C'}
 
 # Le sol d'un terre-plein : pavé clair par défaut ; ici, les lieux qui en veulent un autre (None : l'herbe reste).

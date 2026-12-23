@@ -178,8 +178,7 @@ window.ILE_DES_JEUX = {
 
   /* Les lieux modélisés sur l'île (modeles/ile.glb, objets « lieu_<nom> ») et leur nom affiché.
    * Un lieu sans jeu reste un simple décor.
-   * L'île garde aussi quatre emplacements libres (un terre-plein et un panneau à la couleur du quartier) :
-   * pour y bâtir un nouveau lieu, voir LIBRES dans outils/lieux.py. */
+   * L'île n'a plus d'emplacement libre (LIBRES dans outils/lieux.py) : un nouveau lieu demande une place à trouver, ou un îlot. */
   lieux: {
     horloge: "La tour de l'horloge", marche: 'Le marché', patisserie: 'La pâtisserie', gare: 'La gare',
     traineau: 'Le chalet du traîneau', flocons: 'La fabrique de flocons', circuits: "L'atelier électrique",
@@ -196,6 +195,8 @@ window.ILE_DES_JEUX = {
     globe: 'Le grand globe', lecture: 'La fabrique des syllabes', tables: 'La tour des sorciers', matiere: 'Le labo',
     calendrier: 'La ronde des saisons', logique: 'Le jardin des énigmes', fusee: 'Le pas de tir', chateau: 'Le château fort',
     sante: 'Le cabinet des docteurs',
+    metiers: 'La rue des métiers', orthographe: "Le chêne de l'écureuil", corps3d: 'Le sous-marin du corps',
+    cuisine: 'Le restaurant des petits chefs',
     ferme: 'La ferme', grammaire: 'La phrase géante', france: 'La carte de France', abeilles: 'La ruche'
   },
 
