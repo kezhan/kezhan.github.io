@@ -165,6 +165,7 @@ async function repondre(p, ex, faux) {
 async function jouerEtape(p, R, age, k, taille, types, opts = {}) {
   const ou0 = taille.nom + '-' + age + '-' + (k + 1);
   let tours = 0, sansEtoile = 0, vus = {};
+  await p.waitForTimeout(450);      // le jeu ignore les touchers pendant 0,4 s à l'ouverture d'une étape (double toucher)
   for (;;) {
     await p.waitForFunction(() => JeuMonnaie.exercice() && document.getElementById('reponse').children.length > 0 && !JeuMonnaie.etat().occupe);
     const avant = await etat(p), ex = avant.ex, t = ex.t, ou = ou0 + '-' + t;
@@ -184,7 +185,7 @@ async function jouerEtape(p, R, age, k, taille, types, opts = {}) {
         const txt = await p.locator('#aideTexte').innerText();
         if (txt.replace(/\s/g, '').length < 12 || !/\d|orange|jaune|rouge|petite|grande/.test(txt)) R.souci(ou + ' : l’aide n’explique rien (« ' + txt + ' »)');
         if (age === 4) { const d = await p.evaluate(n => window.__dit.slice(n).join(' | '), nDit); if (d.length < 10) R.souci(ou + ' : aide non dite à voix haute à 4 ans'); }
-        await p.waitForTimeout(450); await mesurer(p, R, ou + ' (aide)');
+        await p.waitForTimeout(650); await mesurer(p, R, ou + ' (aide)');
         if (CAP) await p.screenshot({ path: CAP + '/' + ou + '-aide.png' });
       }
       if (a.etoiles !== avant.etoiles) R.souci(ou + ' : une étoile malgré l’erreur');
@@ -271,20 +272,28 @@ async function divers(nav) {
   const T = TAILLES[0], TEL = TAILLES[4];
   let R, p;
 
+  // Tomber juste trois ou quatre fois de suite par pure chance reste possible (1 fois sur 81 quand il y a trois cartes et quatre étoiles) :
+  // une étape n'est en échec que si le robot la finit deux fois sur deux.
   R = Rapport('un robot qui tape au hasard');
   for (const [age, k] of [[4, 0], [4, 1], [4, 2], [4, 3], [4, 4], [4, 7], [4, 8], [7, 0], [7, 2], [7, 5], [7, 6]]) {
-    p = await ouvrir(nav, T, { requete: '?tout' });
-    await clic(p, '.age[data-age="' + age + '"]'); await clic(p, '.etape[data-k="' + k + '"]');
-    let taps = 0;
-    for (let i = 0; i < 200 && !(await etat(p)).bravo; i++) {
-      await p.waitForFunction(() => !JeuMonnaie.etat().occupe || !document.getElementById('aide').hidden || !document.getElementById('bravo').hidden, null, { timeout: 5000 }).catch(() => {});
-      const b = p.locator('#jeu button:visible:not(:disabled), #jeu .plateau[role=button]:visible'), n = await b.count();
-      if (n) { await b.nth(Math.floor(Math.random() * n)).click({ timeout: 600, force: true }).catch(() => {}); taps++; }
+    const essais = [];
+    for (let essai = 0; essai < 2; essai++) {
+      p = await ouvrir(nav, T, { requete: '?tout' });
+      await clic(p, '.age[data-age="' + age + '"]'); await clic(p, '.etape[data-k="' + k + '"]');
+      let taps = 0;
+      for (let i = 0; i < 200 && !(await etat(p)).bravo; i++) {
+        await p.waitForFunction(() => !JeuMonnaie.etat().occupe || !document.getElementById('aide').hidden || !document.getElementById('bravo').hidden, null, { timeout: 5000 }).catch(() => {});
+        const b = p.locator('#jeu button:visible:not(:disabled), #jeu .plateau[role=button]:visible'), n = await b.count();
+        if (n) { await b.nth(Math.floor(Math.random() * n)).click({ timeout: 600, force: true }).catch(() => {}); taps++; }
+      }
+      const e = await etat(p);
+      essais.push({ fini: e.bravo, texte: taps + ' touches, ' + e.etoiles + ' étoile(s)' + (e.bravo ? ', FINIE' : '') });
+      if (p.erreurs.length) R.souci('erreur de console pendant le hasard : ' + p.erreurs[0]);
+      await p.context().close();
+      if (!e.bravo) break;
     }
-    const e = await etat(p), nb = await p.evaluate(a => Monnaie.ETAPES[a[0]][a[1]].nb, [age, k]);
-    R.dit(!e.bravo && e.etoiles < nb, age + ' ans, étape ' + (k + 1) + ' : ' + taps + ' touches au hasard, ' + e.etoiles + ' étoile(s) sur ' + nb + (e.bravo ? ', étape FINIE' : ', étape non réussie'));
-    if (p.erreurs.length) R.souci('erreur de console pendant le hasard : ' + p.erreurs[0]);
-    await p.context().close();
+    const nb = await (async () => { const q = await ouvrir(nav, T); const n = await q.evaluate(a => Monnaie.ETAPES[a[0]][a[1]].nb, [age, k]); await q.context().close(); return n; })();
+    R.dit(!essais.every(x => x.fini), age + ' ans, étape ' + (k + 1) + ' (' + nb + ' étoiles à gagner), au hasard : ' + essais.map(x => x.texte).join(' ; puis ') + ' → étape non réussie');
   }
   R.fin();
 
@@ -305,9 +314,10 @@ async function divers(nav) {
     await p.waitForTimeout(400);
     await deux('#suite'); await p.waitForTimeout(600);
     e = await etat(p);
-    R.dit(e.ecran === 'jeu' && e.etape === 1 && e.etoiles === 0 && !e.aide && !e.bravo, taille.nom + ' : double toucher sur « Étape suivante » → étape 2, plateau intact');
+    R.dit(e.ecran === 'jeu' && e.etape === 1 && e.etoiles === 0 && !e.aide && !e.bravo && await p.locator('.plateau .pris-b').count() === 0, taille.nom + ' : double toucher sur « Étape suivante » → étape 2, plateau vide, rien de répondu');
     // payer : double toucher sur une pièce → deux pièces au plus, jamais plus que la bourse ; double « Voilà ! »
     const n = e.ex.n;
+    await p.waitForTimeout(450);
     await deux('.bourse .tas:not(.pris)'); await p.waitForTimeout(450);
     const poses = await p.locator('.plateau .pris-b').count(), restes = await p.locator('.bourse .tas:not(.pris)').count();
     R.dit(poses <= 2 && poses + restes === e.ex.bourse[100], taille.nom + ' : double toucher sur une pièce → ' + poses + ' posée(s), ' + restes + ' restante(s) sur ' + e.ex.bourse[100]);
@@ -421,7 +431,7 @@ async function divers(nav) {
   const parti = !/jeu-monnaie/.test(p.url());
   await p.goForward(); await p.waitForSelector('.age', { state: 'attached' }); await p.waitForTimeout(300);
   let eb = await etat(p);
-  if (eb.ecran === 'accueil') { await clic(p, '.age[data-age="7"]'); await clic(p, '.etape[data-k="0"]'); await p.waitForTimeout(300); eb = await etat(p); }
+  if (eb.ecran === 'accueil') { await clic(p, '.age[data-age="7"]'); await clic(p, '.etape[data-k="0"]'); await p.waitForTimeout(500); eb = await etat(p); }
   await marquer(p); await repondre(p, eb.ex, false); await issue(p);
   R.dit(parti && (await etat(p)).etoiles === eb.etoiles + 1 && !p.erreurs.length, 'bouton retour en pleine partie puis « suivant » : on quitte le jeu, on y revient, il répond toujours');
   // variété : deux parties ne posent pas les mêmes exercices
