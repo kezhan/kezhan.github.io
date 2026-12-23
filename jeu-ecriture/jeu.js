@@ -607,7 +607,7 @@
   // p90 = 0,6, deb = fin = 0,65, boite = 0,9 et dir = 0,84 ; un gribouillage, un trait droit pour une courbe ou un autre trait
   // dépassent presque toujours l'un de ces seuils. Chaque refus relâche un peu la tolérance : personne ne reste coincé.
   function seuils() { return age === '4' ? SEUILS4 : SEUILS7; }
-  var SEUILS4 = { dir: 0.62, p90: 1.8, deb: 1.6, fin: 1.8, boite: 2.2, ech: [0.7, 1.4], long: [0.55, 2] }, SEUILS7 = { dir: 0.68, p90: 1.8, deb: 1.5, fin: 1.7, boite: 2.2, ech: [0.78, 1.28], long: [0.6, 1.7] };
+  var SEUILS4 = { dir: 0.62, p90: 1.8, deb: 1.6, fin: 1.8, boite: 2.2, ech: [0.7, 1.4], long: [0.6, 2] }, SEUILS7 = { dir: 0.68, p90: 1.8, deb: 1.5, fin: 1.7, boite: 2.2, ech: [0.78, 1.28], long: [0.6, 1.7] };
   function bonne(c, tl, S, fin) { return c.d <= tl && c.dir >= S.dir && c.p90 <= S.p90 * tl && c.deb <= S.deb * tl && c.boite <= S.boite * tl && (!fin || c.fin <= S.fin * tl); }
   function limites() {                   // de combien le geste peut être décalé par rapport à l'endroit prévu
     if (T.phase === 'pointille') { var t = tol() * 0.55; return { x: t, y: t }; }

@@ -204,7 +204,7 @@ function tableau(res) {
   if (DETAIL) {
     console.log('-- justes refusés --'); res.filter(r => r.juste && r.v !== 'accepte' && r.v !== 'partiel').forEach(r => console.log('  ' + [r.age, r.etape, r.fiche, r.phase, 't' + r.ti, r.nom, r.v, r.raison, '«' + r.conseil + '»'].join(' | ')));
     console.log('-- faux acceptés --'); res.filter(r => !r.juste && (r.v === 'accepte' || r.v === 'partiel')).forEach(r => console.log('  ' + [r.age, r.etape, r.fiche, r.phase, 't' + r.ti, r.nom, r.v].join(' | ')));
-    console.log('-- faux ignorés sans conseil --'); const ig = {}; res.filter(r => !r.juste && r.v === 'rien').forEach(r => { ig[r.nom] = (ig[r.nom] || 0) + 1; }); console.log('  ' + JSON.stringify(ig));
+    console.log('-- faux ignorés sans aide (ni conseil ni démonstration) --'); const ig = {}; res.filter(r => !r.juste && r.v === 'rien' && !r.aide).forEach(r => { ig[r.nom] = (ig[r.nom] || 0) + 1; }); console.log('  ' + JSON.stringify(ig));
   }
   if (erreurs.length) console.log('ERREURS DE PAGE :', erreurs.slice(0, 5));
   if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(res));
