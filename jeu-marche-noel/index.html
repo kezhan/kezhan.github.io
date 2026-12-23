@@ -626,7 +626,7 @@ function grille(anime) {
     const r = c.P - c.total, s = somme(etat.rendu);
     for (let i = 0; i < c.total; i++) cells.push('paye');
     for (let i = 0; i < r; i++) cells.push(i < s ? 'ok' : 'manque');
-    legende = `<b class="paye">${c.total}</b> + <b class="${s === r ? 'bon' : s > r ? 'trop' : 'cherche'}">${s || '?'}</b> = <b>${c.P}</b>`;
+    legende = `<b class="paye">${c.total}</b> + <b class="${s === r ? 'bon' : 'cherche'}">${s === r ? s : '?'}</b> = <b>${c.P}</b>`;
   }
   let h = '';
   for (let i = 0; i < cells.length; i += 10) {
