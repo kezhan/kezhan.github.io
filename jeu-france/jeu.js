@@ -242,9 +242,25 @@
   $('tampons').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; son.clic(); ouvrir(missions()[+b.dataset.i]); });
 
   // ---------- une étape ----------
+  function melanger(t) { t = t.slice(); for (var i = t.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[k]; t[k] = x; } return t; }
+  // Les questions de cette partie : tirées au sort dans les lots de l'étape, posées dans un ordre nouveau, avec de nouveaux leurres.
+  function composer(m) {
+    var qs = m.questions.slice();
+    Object.keys(m.tire || {}).forEach(function (lot) {
+      var enTrop = melanger(qs.filter(function (q) { return q.lot === lot; })).slice(m.tire[lot]);
+      qs = qs.filter(function (q) { return enTrop.indexOf(q) < 0; });
+    });
+    if (!m.ordre) { var m2 = melanger(qs); qs = []; [0, 1, 2].forEach(function (r) { m2.forEach(function (q) { if ((q.rang || 0) === r) qs.push(q); }); }); }
+    return qs.map(function (q) {
+      if (!q.leurres) return q;
+      var c = {}; Object.keys(q).forEach(function (k) { c[k] = q[k]; });
+      c.cibles = melanger([q.bon].concat(melanger(q.leurres.parmi).slice(0, q.leurres.n)));
+      return c;
+    });
+  }
   function ouvrir(m) {
     toutArreter(); ecran('jeu');
-    etat.m = m; etat.maitrise = {}; etat.file = m.questions.slice(); etat.q = null; etat.premiere = true; etat.carteDe = null; etat.revision = false;
+    etat.m = m; etat.questions = composer(m); etat.melanges = []; etat.maitrise = {}; etat.file = etat.questions.slice(); etat.q = null; etat.premiere = true; etat.carteDe = null; etat.revision = false;
     $('etape').textContent = (missions().indexOf(m) + 1) + '. ' + m.titre;
     $('tampon').innerHTML = '<span class="rond">' + Des.svg(m.icone) + '</span><b id="compte"></b>';
     progres();
@@ -252,9 +268,10 @@
   }
   function progres() {
     var m = etat.m, n = 0;
-    $('progres').innerHTML = m.questions.map(function (q) { var ok = etat.maitrise[q.id]; if (ok) n++; return '<li class="' + (ok ? 'ok' : '') + (etat.q === q && etat.phase !== 'observe' ? ' ici' : '') + '"></li>'; }).join('');
-    var c = $('compte'); if (c) c.textContent = n + ' / ' + m.questions.length;
-    $('tampon').style.setProperty('--plein', (n / m.questions.length * 100) + '%');
+    var qs = etat.questions;
+    $('progres').innerHTML = qs.map(function (q) { var ok = etat.maitrise[q.id]; if (ok) n++; return '<li class="' + (ok ? 'ok' : '') + (etat.q === q && etat.phase !== 'observe' ? ' ici' : '') + '"></li>'; }).join('');
+    var c = $('compte'); if (c) c.textContent = n + ' / ' + qs.length;
+    $('tampon').style.setProperty('--plein', (n / qs.length * 100) + '%');
   }
 
   function poserCarte(q) {
@@ -298,8 +315,8 @@
     $('pret').hidden = !o.pret; $('suite').hidden = true;
     var ch = $('choix'); ch.hidden = !o.choix; ch.innerHTML = ''; ch.className = '';
     if (o.choix) {
-      var liste = o.choix.slice();
-      if (o.melange) for (var i = liste.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = liste[i]; liste[i] = liste[k]; liste[k] = t; }
+      // l'ordre des réponses : tiré à chaque question (les images des 4 ans), une fois par étape (mots, îles), jamais pour la rose des vents
+      var liste = o.croix || !o.melange ? o.choix.slice() : o.melange === 'etape' ? ordreEtape(o.choix) : melanger(o.choix);
       ch.className = liste[0].dessin ? 'scenes n' + liste.length : liste[0].om ? 'om' : o.croix ? 'mots croix' : 'mots';
       ch.innerHTML = liste.map(function (c) {
         if (c.om) { var t = G.index['om:' + c.id]; return '<button type="button" data-id="' + c.id + '" style="--c:' + COUL_OM[c.id] + '"><svg viewBox="-6 -6 112 112" aria-hidden="true"><path d="' + t.polys.map(chemin).join('') + '"/></svg><i></i><b>' + ech(M.NOM_OM[c.id].replace(/^la /, '')) + '</b></button>'; }
@@ -309,13 +326,18 @@
     }
     recadrer();
   }
+  function ordreEtape(choix) {
+    var deja = etat.melanges.filter(function (x) { return x[0] === choix; })[0];
+    if (!deja) { deja = [choix, melanger(choix)]; etat.melanges.push(deja); }
+    return deja[1].slice();
+  }
   function message(texte, genre) { var a = $('aide'); a.hidden = !texte; a.className = genre || ''; a.textContent = texte || ''; recadrer(); }
 
   // ---------- observer (7 ans) : la carte avec ses noms, avant les questions ----------
   function observer() {
     var m = etat.m; etat.phase = 'observe'; etat.q = null;
     poserCarte(null); poserVilles(null); nettoyer(); svg.classList.add('observe');
-    panneau({ consigne: m.intro, pret: true, choix: m.monde ? m.questions[0].choix : null });
+    panneau({ consigne: m.intro, pret: true, choix: m.monde ? m.questions[0].choix : null, melange: m.melange });
     if (m.monde) $('choix').classList.add('observe');
     message(m.monde ? 'Touche une carte pour en savoir plus.' : 'Touche la carte pour en savoir plus, puis lance-toi !', 'info');
     progres();
@@ -356,7 +378,7 @@
     if (q.fleuve) { var f = svg.querySelector('[data-id="fleuve:' + q.fleuve + '"]'); if (f) f.classList.add('brille'); var p = G.surLigne(G.index['fleuve:' + q.fleuve].pts, 0.03); jeton('bateau', p[0], p[1] - 10, 0.5, 'barque'); }
     if (q.depart && !etat.monde) placerBallon(G.index['ville:' + q.depart]);
     progres();
-    if (etat.age === '4') dire((etat.premiere && m.intro ? m.intro + ' ' : '') + (q.dit || q.t));
+    if (etat.age === '4') dire((etat.premiere && m.intro ? m.intro + ' ' : '') + ((etat.premiere && q.dit1) || q.dit || q.t));
     etat.premiere = false;
   }
   function relire() { var q = etat.q; if (etat.phase === 'observe' || etat.phase === 'demo') return dire(etat.m.intro); if (!q) return; dire(etat.phase === 'aide' ? q.aide : (q.dit || q.t)); }
@@ -391,14 +413,28 @@
       if (bouton) { bouton.classList.add('non'); bouton.disabled = true; }
       if (x != null) rond(x, y);
       etat.phase = 'aide';
-      message(q.aide, 'aide'); montrer(q.bon); if (q.nomme) nommer(q.bon);
-      if (etat.age === '4') dire(q.aide + ' À toi : touche ce qui clignote.');
+      var explique = (touche(id, q) + ' ' + q.aide).trim();
+      message(explique, 'aide'); montrer(q.bon); if (q.nomme) nommer(q.bon);
+      if (etat.age === '4') dire(explique + ' À toi : touche ce qui clignote.');
     }
+  }
+  // « Tu as touché Lyon. » : nommer ce que l'enfant vient de désigner, avant d'expliquer la bonne réponse
+  var NOM_ZONE = { mer: 'la mer', terre: 'la terre', montagne: 'la montagne', campagne: 'les champs' };
+  function touche(id, q) {
+    var t = id.split(':')[0], k = id.split(':')[1], n = '';
+    if (q.choix) {
+      var c = q.choix.filter(function (x) { return x.id === id; })[0];
+      n = !c ? '' : c.om ? M.NOM_OM[id] : c.dessin ? c.mot : '';
+      return n ? 'Tu as choisi ' + n + '.' : '';
+    }
+    if (t === 'ville') n = G.index[id].nom; else if (t === 'region') n = M.NOM_REGION[k]; else if (t === 'massif') n = M.NOM_MASSIF[k]; else if (t === 'fleuve') n = G.index[id].nom;
+    else if (t === 'lieu') n = R.lieux[k].nom; else if (t === 'zone') n = NOM_ZONE[k]; else if (M.AIDE_VOISIN[id]) n = M.AIDE_VOISIN[id][0];
+    return n ? 'Tu as touché ' + n + '.' : '';
   }
   // quand il ne reste que la question ratée, une question déjà réussie passe avant : on ne redemande pas tout de suite ce qu'on vient de montrer
   function reviser() {
     if (etat.file.length !== 1) return;
-    var faites = etat.m.questions.filter(function (x) { return etat.maitrise[x.id] && x !== etat.q; });
+    var faites = etat.questions.filter(function (x) { return etat.maitrise[x.id] && x !== etat.q; });
     if (faites.length) etat.file.unshift(faites[Math.floor(Math.random() * faites.length)]);
   }
   $('suite').addEventListener('click', function () { if (etat.phase !== 'lu') return; son.clic(); suivante(); });
@@ -533,7 +569,8 @@
 
   // Pour les essais automatiques (outils/jouer.js) : où en est le jeu, et où toucher pour désigner une cible.
   window.JeuFrance = {
-    etat: function () { var q = etat.q; return { age: etat.age, etape: etat.m && etat.m.id, phase: etat.phase, question: q && q.id, bon: q && q.bon, cibles: q && (q.cibles || q.choix.map(function (c) { return c.id; })), carte: !!(q && q.cibles), reste: etat.file.length, reussies: Object.keys(etat.maitrise).length }; },
+    etat: function () { var q = etat.q; return { age: etat.age, etape: etat.m && etat.m.id, phase: etat.phase, question: q && q.id, bon: q && q.bon, cibles: q && (q.cibles || q.choix.map(function (c) { return c.id; })), carte: !!(q && q.cibles), reste: etat.file.length, reussies: Object.keys(etat.maitrise).length,
+      ordre: (etat.questions || []).map(function (x) { return x.id; }) }; },
     viser: function (id) { var p = G.centre(id), m = svg.getScreenCTM(); if (!p || !m) return null; var s = svg.createSVGPoint(); s.x = p[0]; s.y = p[1]; s = s.matrixTransform(m); return { x: s.x, y: s.y }; }
   };
 

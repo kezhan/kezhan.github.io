@@ -78,7 +78,7 @@ dire(extreme(card, function (v) { return -v.lon; }) === b1.questions[3].bon, 'la
 var fr = G.index['zone:terre'], CAP = { nord: 0, est: 90, sud: 180, ouest: 270 };
 function ecart(a, b) { var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
 function capXY(a, b) { return (Math.atan2(b[0] - a[0], a[1] - b[1]) * 180 / Math.PI + 360) % 360; }
-[['espagne', 'pays:esp'], ['allemagne', 'pays:deu'], ['belgique', 'pays:bel'], ['atlantique', 'mer:atlantique']].forEach(function (c) {
+[['espagne', 'pays:esp'], ['allemagne', 'pays:deu'], ['belgique', 'pays:bel'], ['atlantique', 'mer:atlantique'], ['mediterranee', 'mer:mediterranee'], ['suisse', 'pays:che'], ['royaume-uni', 'pays:gbr']].forEach(function (c) {
   var q = b1.questions.filter(function (x) { return x.id === c[0]; })[0], a = capXY([fr.x, fr.y], G.centre(c[1]));
   dire(ecart(a, CAP[q.bon]) <= 50, c[0] + ' est au cap ' + Math.round(a) + '° depuis le centre de la France : « ' + q.bon + ' »');
 });
@@ -103,12 +103,24 @@ var total = 0;
   dire(liste.map(function (m) { return m.id; }).filter(function (x, i, t) { return t.indexOf(x) === i; }).length === liste.length, age + ' ans : identifiants d’étapes uniques');
   liste.forEach(function (m, i) {
     var nom = age + ' ans étape ' + (i + 1) + ' « ' + m.titre + ' »';
-    dire(m.questions.length >= 4, nom + ' : ' + m.questions.length + ' questions, toutes à réussir du premier coup');
+    // le tirage au sort : chaque lot a de quoi tirer, et il reste assez de questions quelle que soit la partie
+    var posees = m.questions.length;
+    Object.keys(m.tire || {}).forEach(function (lot) {
+      var n = m.questions.filter(function (q) { return q.lot === lot; }).length;
+      dire(n > m.tire[lot], nom + ' : le lot « ' + lot + ' » a ' + n + ' questions pour en tirer ' + m.tire[lot]);
+      posees -= n - m.tire[lot];
+    });
+    dire(posees >= 4 && posees <= 12, nom + ' : ' + posees + ' questions posées (sur ' + m.questions.length + '), toutes à réussir du premier coup');
+    dire(m.id === 'b11' || (!!m.retiens && m.retiens.length > 30), nom + ' : une phrase à retenir');
     dire(m.questions.map(function (q) { return q.id; }).filter(function (x, k, t) { return t.indexOf(x) === k; }).length === m.questions.length, nom + ' : identifiants de questions uniques');
     dire(Des.g(m.icone).length > 50 && !!m.intro, nom + ' : icône et introduction');
     m.questions.forEach(function (q) {
       total++;
-      var qn = nom + ' / ' + q.id, ids = q.cibles || q.choix.map(function (c) { return c.id; });
+      // avec des leurres tirés au sort, on contrôle la bonne réponse et tous les leurres possibles
+      var qn = nom + ' / ' + q.id, ids = q.leurres ? [q.bon].concat(q.leurres.parmi) : q.cibles || q.choix.map(function (c) { return c.id; });
+      if (q.leurres) dire(q.leurres.n >= 2 && q.leurres.parmi.length > q.leurres.n, qn + ' : ' + q.leurres.n + ' leurres tirés parmi ' + q.leurres.parmi.length);
+      // jamais deux réponses seulement (on gagnerait une fois sur deux au hasard), sauf le tri « mer ou terre » des 4 ans, qui n'en a que deux par nature
+      dire((q.leurres ? q.leurres.n + 1 : ids.length) >= 3 || m.id === 'a1', qn + ' : au moins trois réponses possibles');
       dire(!!q.t && !!q.aide && q.aide.length > 15, qn + ' : consigne et aide');
       dire(ids.indexOf(q.bon) > -1 && ids.filter(function (x) { return x === q.bon; }).length === 1 && ids.length >= 2, qn + ' : une seule bonne réponse parmi ' + ids.length);
       dire(ids.filter(function (x, k, t) { return t.indexOf(x) === k; }).length === ids.length, qn + ' : pas de cible en double');
@@ -146,7 +158,8 @@ M[7][6].questions.concat(M[7][7].questions.slice(0, 6)).forEach(function (q) { d
 [['q-marseille', 'marseille'], ['q-toulouse', 'toulouse']].forEach(function (c) { var q = M[7][7].questions.filter(function (x) { return x.id === c[0]; })[0]; dire(q.bon === 'region:' + G.index['ville:' + c[1]].region, 'régions : ' + c[1] + ' → ' + q.bon); });
 M[7][8].questions.forEach(function (q) { dire(q.bon === 'lieu:' + q.id && q.montre === q.id, 'trésors : « ' + q.t + ' » → ' + q.bon); });
 M[4][2].questions.concat([M[4][6].questions[3], M[4][7].questions[4]]).forEach(function (q) { dire(q.bon === 'ville:paris', '4 ans : « ' + q.t + ' » → Paris'); });
-M[4][0].questions.forEach(function (q) { dire(q.bon === ({ bateau: 'zone:mer', poisson: 'zone:mer', dauphin: 'zone:mer', vache: 'zone:terre', maison: 'zone:terre', arbre: 'zone:terre' })[q.id], '4 ans mer ou terre : ' + q.id + ' → ' + q.bon); });
+M[4][0].questions.forEach(function (q) { dire(q.bon === ({ bateau: 'zone:mer', poisson: 'zone:mer', dauphin: 'zone:mer', vache: 'zone:terre', maison: 'zone:terre', arbre: 'zone:terre', tracteur: 'zone:terre', poule: 'zone:terre' })[q.id], '4 ans mer ou terre : ' + q.id + ' → ' + q.bon); });
+M[4][1].questions.forEach(function (q) { dire(q.bon === ({ mer: 'mer', montagne: 'montagne', ville: 'ville', campagne: 'campagne', neige: 'montagne', sable: 'mer', immeubles: 'ville', ferme: 'campagne', voilier: 'mer', voitures: 'ville' })[q.id], '4 ans paysages : ' + q.id + ' → ' + q.bon); });
 M[4][3].questions.forEach(function (q) { dire(q.bon === ({ dauphin: 'mer', poisson: 'mer', marmotte: 'montagne', bouquetin: 'montagne', vache: 'campagne', poule: 'campagne' })[q.id], '4 ans animaux : ' + q.id + ' → ' + q.bon); });
 
 console.log('\n' + total + ' questions, ' + controles + ' contrôles, ' + erreurs + ' écart(s).');
