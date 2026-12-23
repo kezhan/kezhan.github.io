@@ -438,8 +438,13 @@ function zoneSous(x, y, cibles) {      // la zone touchée ; pour les petites ci
   const h = vise(x, y, [M.chateau]);
   const z = h ? h.zone : '';
   if (cibles.includes(z)) return z;
+  // marge autour de la cible, et jamais moins de 48 points de large et de haut (petit écran : la cible est minuscule)
   const m = etat.age === 4 ? 22 : 12;
-  for (const c of cibles) if (PETITES.includes(c) && dans(rectEcran(M.zones[c], m), x, y)) return c;
+  for (const c of cibles) if (PETITES.includes(c)) {
+    const r = rectEcran(M.zones[c], 0); if (!r) continue;
+    const mx = Math.max(m, (48 - (r.x1 - r.x0)) / 2), my = Math.max(m, (48 - (r.y1 - r.y0)) / 2);
+    if (x >= r.x0 - mx && x <= r.x1 + mx && y >= r.y0 - my && y <= r.y1 + my) return c;
+  }
   return z;
 }
 function persoSous(x, y) {
