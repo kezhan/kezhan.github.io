@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’atelier des formes</title>
+<meta name="description" content="Un jeu de géométrie pour les 4 et 7 ans : reconnaître les formes, les glisser et les tourner, composer des dessins, résoudre des tangrams, mesurer aires et périmètres, tendre l’élastique du géoplan.">
+<meta name="theme-color" content="#f3dfb8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<div id="decor" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir aux ateliers" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 14h4v4H4zM10 14h4v4h-4zM16 14h4v4h-4z"/></svg>
+  </button>
+  <ol id="fil" aria-label="Défis de l’atelier"></ol>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div class="enseigne">
+      <p class="sur">On assemble, on tourne, on mesure</p>
+      <h1>L’atelier <span>des formes</span></h1>
+    </div>
+    <div class="renarde" id="guideAccueil"></div>
+    <p class="histoire">Tangra la renarde fabrique tout avec des formes. Choisis ton tablier et viens l’aider !</p>
+    <div class="ages">
+      <button type="button" class="tablier" data-age="4">
+        <span class="poche" data-icone="dessins"></span>
+        <b>4 ans</b><span class="quoi">Ronds, carrés, triangles : on trie, on range, on dessine</span>
+      </button>
+      <button type="button" class="tablier" data-age="7">
+        <span class="poche" data-icone="tangram1"></span>
+        <b>7 ans</b><span class="quoi">Tangram, polygones, aire, périmètre et géoplan</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="plan" hidden>
+    <h2>Les ateliers</h2>
+    <ol id="ateliers"></ol>
+    <div class="choix">
+      <button type="button" id="libre"><span class="pic">★</span> Atelier libre</button>
+      <button type="button" id="changer">Changer d’âge</button>
+    </div>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="bulle">
+      <span class="renarde" id="guide"></span>
+      <p id="consigne" aria-live="polite"></p>
+      <span id="modele" aria-hidden="true" hidden></span>
+      <button type="button" id="redire" aria-label="Écouter la consigne">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+      </button>
+    </div>
+    <div id="milieu">
+      <div id="etabli"></div>
+      <div id="actions">
+        <button type="button" data-action="indice" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 3H9c0-1 0-2-1-3z" fill="none"/></svg><span>Indice</span></button>
+        <button type="button" data-action="tourner" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.5-5.4M17 3v4h-4" fill="none"/></svg><span>Tourner</span></button>
+        <button type="button" data-action="retourner" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7 3 12l5 5zM16 7l5 5-5 5z" fill="none"/></svg><span>Retourner</span></button>
+        <button type="button" data-action="annuler" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3" fill="none"/></svg><span>Annuler</span></button>
+        <button type="button" data-action="effacer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none"/></svg><span>Effacer</span></button>
+        <button type="button" data-action="verifier" class="fort" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none"/></svg><span>Vérifier</span></button>
+        <button type="button" data-action="suivant" class="fort" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none"/></svg><span>Suivant</span></button>
+      </div>
+    </div>
+    <div id="bravo" hidden role="dialog" aria-labelledby="bravoTitre">
+      <div class="carton">
+        <div class="medaille" id="bravoIcone"></div>
+        <h2 id="bravoTitre">Atelier terminé !</h2>
+        <p id="bravoTexte"></p>
+        <div class="choix">
+          <button type="button" id="bravoPlan">Les ateliers</button>
+          <button type="button" id="bravoSuite" class="fort">Atelier suivant ➜</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="final" hidden>
+    <p class="sur">Diplôme de l’atelier</p>
+    <h2 id="finalTitre">Maître des formes !</h2>
+    <div class="renarde content" id="guideFinal"></div>
+    <p class="histoire" id="finalTexte"></p>
+    <ol id="medailles" aria-hidden="true"></ol>
+    <a id="paquet" hidden><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><span>Tu as gagné un paquet de cartes !<b>Ouvrir mon paquet</b></span></a>
+    <div class="choix">
+      <button type="button" id="finPlan">Rejouer</button>
+      <a href="../jeux/">Retour aux jeux</a>
+    </div>
+  </section>
+</main>
+
+<script src="../cartes/paquet.js"></script>
+<script src="geo.js"></script>
+<script src="donnees.js"></script>
+<script src="dessin.js"></script>
+<script src="etabli.js"></script>
+<script src="activites.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
