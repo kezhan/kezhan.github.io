@@ -754,7 +754,7 @@
   }
 
   /* ------------------------------------------------------------------ les gestes : glisser, ou toucher puis toucher */
-  function point(ev) { var m = scene.getScreenCTM().inverse(), p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m); return { x: p.x, y: p.y }; }
+  function point(ev, m) { var p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m || scene.getScreenCTM().inverse()); return { x: p.x, y: p.y }; }
   function trouPres(pt, p) {
     var ids = Object.keys(scn.trous), best = null, bd = 1e9;
     ids.forEach(function (id) { var m = monde(scn.trous[id]), dd = Math.hypot(m.x - pt.x, m.y - (pt.y + (p ? p.bas : 0))); if (dd < bd) { bd = dd; best = scn.trous[id]; } });
@@ -785,15 +785,21 @@
     choisie = p; if (p) p.g.classList.add('choisie');
   }
   scene.addEventListener('pointerdown', function (ev) {
-    if (fini || verrou || geste) return;
-    audio();
+    if (fini || verrou || geste || performance.now() < gele) return;          // un seul doigt à la fois ; rien juste après un changement de défi
+    audio(); cacheMain();
     var e = ev.target.closest('.piece'), tr = ev.target.closest('.trou'), rf = ev.target.closest('.roue-fixe.reponse');
-    if (e) {
-      var p = pieces[+e.dataset.k], pt = point(ev);
-      geste = { p: p, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, bouge: false, pt: pt };
+    if (e && choisie && choisie !== pieces[+e.dataset.k] && pieces[+e.dataset.k].lieu) {      // une pièce choisie, et on touche une roue déjà posée : on vise la place sous le doigt
+      var tp = trouPres(point(ev), null), ch = choisie;
+      if (tp) { choisit(null); tente(ch, tp); }
+    } else if (e) {
+      var m = scene.getScreenCTM().inverse(), p = pieces[+e.dataset.k], pt = point(ev, m);
+      geste = { p: p, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, bouge: false, pt: pt, m: m };
       try { scene.setPointerCapture(ev.pointerId); } catch (x) { /* souris de test */ }
       ev.preventDefault();
-    } else if (tr && choisie) { var c = choisie; choisit(null); tente(c, scn.trous[tr.dataset.id]); }
+    } else if (choisie) {                                                       // une pièce est choisie : la place touchée, ou la plus proche du doigt
+      var t = tr ? scn.trous[tr.dataset.id] : trouPres(point(ev), null);
+      if (t) { var c = choisie; choisit(null); tente(c, t); }
+    }
     else if (rf) repond(rf.dataset.id, null);
   });
   scene.addEventListener('pointermove', function (ev) {
@@ -807,14 +813,16 @@
       p.anim = (p.anim || 0) + 1; geste.dx = p.x - geste.pt.x; geste.dy = p.y - geste.pt.y;
       gPieces.appendChild(p.g); p.g.classList.add('tenue');
     }
-    var pt = point(ev);
+    var pt = point(ev, geste.m);
     geste.dx *= 0.8; geste.dy *= 0.8;                             // la pièce vient se centrer sous le doigt
     p.x = pt.x + geste.dx; p.y = pt.y + geste.dy - (ev.pointerType === 'touch' ? 26 : 0); p.s += (1 - p.s) * 0.3; place(p);
     vise(trouPres({ x: p.x, y: p.y }, p));
   });
   function lache(ev) {
-    if (!geste || ev.pointerId !== geste.id) return;
-    var g = geste, p = g.p; geste = null; p.g.classList.remove('tenue'); vise(null);
+    if (!geste || (ev && ev.pointerId !== geste.id)) return;
+    var g = geste, p = g.p, annule = !ev || ev.type !== 'pointerup'; geste = null; p.g.classList.remove('tenue'); vise(null);
+    try { scene.releasePointerCapture(g.id); } catch (x) { /* déjà relâché */ }
+    if (annule && !g.bouge) return;                               // geste annulé avant d'avoir bougé : il ne s'est rien passé
     if (!g.bouge) {                                               // un simple toucher
       if (p.lieu) { son('retour'); auTiroir(p); maj(null); return; }
       var libres = Object.keys(scn.trous).filter(function (id) { return pose[id] === undefined; });
@@ -822,11 +830,13 @@
       if (choisie === p) choisit(null); else { choisit(p); son('prend'); message(age === '4' ? 'Touche maintenant l’endroit où la poser.' : 'Touche maintenant la place où la poser (ou fais-la glisser).', ''); }
       return;
     }
-    var t = ev.type === 'pointercancel' ? null : trouPres({ x: p.x, y: p.y }, p);
+    var t = annule ? null : trouPres({ x: p.x, y: p.y }, p);
     if (t) tente(p, t); else { son('retour'); auTiroir(p); }
   }
   scene.addEventListener('pointerup', lache);
   scene.addEventListener('pointercancel', lache);
+  scene.addEventListener('lostpointercapture', lache);            // le doigt nous a échappé (geste du système, fenêtre qui change) : la pièce rentre au tiroir
+  window.addEventListener('blur', function () { lache(null); });
 
   /* ------------------------------------------------------------------ le déroulement */
   function ecran(q) {
@@ -842,7 +852,7 @@
       if (k === num) b.setAttribute('aria-current', 'step');
       var s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '-20 -20 40 40'); s.setAttribute('aria-hidden', 'true');
       E('path', { d: cheminRoue(8, 13.5) }, s); E('circle', { r: 5 }, s); b.appendChild(s);
-      b.addEventListener('click', function () { if (k !== num) { son('tic'); charge(k); } });
+      b.addEventListener('click', function () { if (k !== num && !geste) { son('tic'); charge(k); } });
       c.appendChild(b);
     });
   }
@@ -854,6 +864,7 @@
     tirage = { cle: cle, c: c }; dernier[cle] = c.v + '/' + c.miroir + '/' + c.sens;
     num = n; d = Defis.lire(def, c);
     fautes = 0; fini = false; verrou = false; demo = null; geste = null; ang = {}; tourM = 0;
+    gele = performance.now() + 250;
     marche = !(d.question && /sens|tours/.test(d.question.type));
     $('#bandeau').hidden = true;
     $('#num').textContent = (n + 1) + '/' + Defis[age].length; $('#titre').textContent = d.titre;
@@ -878,10 +889,10 @@
     if (jugement && jugement.choix) lecon = lecon.replace(/\{n\}/g, Math.abs(jugement.choix));
     $('#lecon').textContent = typo(lecon);
     $('#suivant').firstChild.textContent = num + 1 < Defis[age].length ? 'Défi suivant ' : 'Terminer ';
-    $('#bandeau').hidden = false; $('#choix').hidden = true;
-    $('#consigne').textContent = 'Bravo !'; $('#consigne').className = 'oui';
-    if (age === '4') dire('Bravo ! ' + d.bravo);
-    consigneDite = d.bravo;
+    $('#bandeau').hidden = false; $('#choix').hidden = true; tBandeau = performance.now();
+    $('#consigne').textContent = typo('Bravo !'); $('#consigne').className = 'oui';
+    if (age === '4') dire('Bravo ! ' + lecon);
+    consigneDite = lecon;
     try { $('#suivant').focus({ preventScroll: true }); } catch (x) { /* vieux navigateur */ }
   }
   var tFeux = [];
@@ -997,8 +1008,11 @@
   majSon();
   $('#redire').addEventListener('click', function () { audio(); son('tic'); if (consigneDite) dire(consigneDite); });
   $('#coup-de-pouce').addEventListener('click', function () { audio(); indice(false); });
-  $('#refaire').addEventListener('click', function () { son('tic'); charge(num); });
-  $('#suivant').addEventListener('click', function () { son('tic'); if (num + 1 < Defis[age].length) charge(num + 1); else final(); });
+  $('#refaire').addEventListener('click', function () { if (geste) return; son('tic'); charge(num, true); });
+  $('#suivant').addEventListener('click', function () {
+    if (!fini || performance.now() - tBandeau < 400) return;        // le bandeau vient d'apparaître sous le doigt : on laisse le temps de le voir
+    son('tic'); if (num + 1 < Defis[age].length) charge(num + 1); else final();
+  });
   $('#rejouer').addEventListener('click', function () { son('tic'); charge(0); });
   $('#changer').addEventListener('click', function () { son('tic'); quitte(); });
 
