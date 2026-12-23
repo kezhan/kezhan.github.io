@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les oiseaux sur le fil</title>
+<meta name="description" content="Apprendre à lire la musique avec des oiseaux posés sur cinq fils : aigu et grave, rythmes en écho, do ré mi pour les 4 ans ; portée, clé de sol, notes, durées, mesures, clavier et dictée pour les 7 ans.">
+<meta name="theme-color" content="#bfe3f5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<!-- Le matin sur la colline : soleil, nuages et collines, derrière tous les écrans. -->
+<div id="decor" aria-hidden="true">
+  <svg class="soleil" viewBox="-60 -60 120 120"><g class="rayons" stroke="#ffd76a" stroke-width="7" stroke-linecap="round"><path d="M0-56V-44M0 44V56M-56 0H-44M44 0H56M-40-40L-31-31M31 31L40 40M40-40L31-31M-31 31L-40 40"/></g><circle r="33" fill="#ffc93c" stroke="#2b2140" stroke-width="3.5"/><path d="M-13 6q13 12 26 0" fill="none" stroke="#2b2140" stroke-width="3.5" stroke-linecap="round"/><circle cx="-11" cy="-6" r="3.4" fill="#2b2140"/><circle cx="11" cy="-6" r="3.4" fill="#2b2140"/></svg>
+  <svg class="nuage n1" viewBox="0 0 200 90"><path d="M30 78a26 26 0 0 1 4-52 40 40 0 0 1 76-8 32 32 0 0 1 58 22 20 20 0 0 1-4 38z" fill="#fff"/></svg>
+  <svg class="nuage n2" viewBox="0 0 200 90"><path d="M30 78a26 26 0 0 1 4-52 40 40 0 0 1 76-8 32 32 0 0 1 58 22 20 20 0 0 1-4 38z" fill="#fff"/></svg>
+  <svg class="nuage n3" viewBox="0 0 200 90"><path d="M30 78a26 26 0 0 1 4-52 40 40 0 0 1 76-8 32 32 0 0 1 58 22 20 20 0 0 1-4 38z" fill="#fff"/></svg>
+  <svg class="collines" viewBox="0 0 1200 220" preserveAspectRatio="none"><path d="M0 220V96Q170 20 380 84T800 70T1200 100V220Z" fill="#a9dba6"/><path d="M0 220V150Q240 80 520 140T1010 120T1200 150V220Z" fill="#7fc68c"/><path d="M0 220V190Q300 150 640 182T1200 176V220Z" fill="#62b47a"/></svg>
+</div>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir en arrière" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <ol id="progres" aria-label="Réussites de l’étape" hidden></ol>
+  <button type="button" id="redire" aria-label="Écouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z" fill="none"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" fill="none" stroke-width="2.6"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div id="heros" aria-hidden="true"></div>
+    <div class="titre">
+      <p class="sur">Apprends à lire la musique</p>
+      <h1>Les oiseaux <span>sur le fil</span></h1>
+      <p class="histoire">Cinq fils, des oiseaux qui s’y posent : chaque oiseau est une note. Écoute-les chanter !</p>
+      <div class="ages">
+        <button type="button" class="age" data-age="4"><b>4</b><i>ans</i><span>Écouter, frapper, do ré mi</span></button>
+        <button type="button" class="age" data-age="7"><b>7</b><i>ans</i><span>Lire les notes et les rythmes</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="carte" hidden>
+    <h2 id="carteTitre"></h2>
+    <ol id="etapes"></ol>
+  </section>
+
+  <section id="jeu" hidden>
+    <p id="consigne" aria-live="polite"></p>
+    <div id="cadre">
+      <div id="scene"></div>
+      <div id="annonce" hidden role="status"></div>
+      <div id="ruban" hidden aria-hidden="true"><i>Le son en images</i><div></div></div>
+    </div>
+    <div id="outils"></div>
+    <div id="reponses"></div>
+    <div id="aide" hidden>
+      <div id="prof" aria-hidden="true"></div>
+      <p id="aideTexte" role="status"></p>
+      <div class="boutons">
+        <button type="button" id="aideEcouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg><span>Réécouter</span></button>
+        <button type="button" id="aideOk" class="gros"><span>J’ai compris</span></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="bravo" hidden role="dialog" aria-labelledby="bravoTitre">
+  <div class="carton">
+    <div id="bravoChoeur" aria-hidden="true"></div>
+    <p class="sur" id="bravoSur">Étape réussie !</p>
+    <h2 id="bravoTitre"></h2>
+    <p id="bravoTexte"></p>
+    <div class="choix">
+      <a id="paquet" href="#" hidden>Ouvrir mon paquet de cartes</a>
+      <button type="button" id="suivante" class="gros">Étape suivante</button>
+      <button type="button" id="versCarte">Toutes les étapes</button>
+    </div>
+  </div>
+</div>
+
+<div id="fete" aria-hidden="true"></div>
+
+<script src="../cartes/paquet.js"></script>
+<script src="donnees.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
