@@ -146,13 +146,12 @@ class Forme:
         dg = bpy.context.evaluated_depsgraph_get()
         me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
         me.transform(Matrix.Translation((x, y, z)) @ rot(0, 0, rz) @ rot(math.pi / 2 if debout else 0, 0, 0))
-        n0 = len(self.bm.verts)
+        avant = set(self.bm.verts)                        # (l'ordre des sommets ne dit pas lesquels sont nouveaux : on les compare)
         self.bm.from_mesh(me)
-        self.bm.verts.ensure_lookup_table()
+        lettres = [v for v in self.bm.verts if v not in avant]
         # faces et tranches soudées : chaque lettre devient un volume fermé, dont les faces se tournent bien vers l'extérieur
-        bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts[n0:], dist=1e-4)
-        self.bm.verts.ensure_lookup_table()
-        self._peint(self.bm.verts[n0:], c)
+        bmesh.ops.remove_doubles(self.bm, verts=lettres, dist=1e-4)
+        self._peint([v for v in self.bm.verts if v not in avant], c)
         bpy.data.objects.remove(ob)
         bpy.data.meshes.remove(me)
 

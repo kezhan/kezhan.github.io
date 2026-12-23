@@ -20,6 +20,8 @@ const titre = (t) => console.log('\n--- ' + t + ' ---');
 const pret = (p) => p.waitForFunction(() => window.ileDesJeux && window.ileDesJeux.etat().images > 3, null, { timeout: 120000 });
 const etat = (p) => p.evaluate(() => ileDesJeux.etat());
 const lieu = (p, n) => p.evaluate((n) => ileDesJeux.lieux().find(l => l.nom === n), n);
+// deux images dessinées de plus : la caméra est là où l'état le dit (le rendu logiciel est lent)
+const dessine = async (p) => { const n = (await p.evaluate(() => ileDesJeux.etat().images)) + 2; await p.waitForFunction((n) => ileDesJeux.etat().images >= n, n, { timeout: 60000 }); };
 const pose = (p) => p.waitForFunction(() => !ileDesJeux.etat().enVol, null, { timeout: 60000 });
 // deux touchers au même endroit, sans délai entre eux (un doigt qui rebondit) : les événements partent de la page elle-même
 const deuxFois = (p, x, y, type) => p.evaluate(([x, y, type]) => {
@@ -418,6 +420,51 @@ async function amener(p, nom, l, h) {
   } else ok(false, 'aucun lieu serré sur un téléphone : essai à revoir');
   ok(p.erreurs.length === 0, 'aucune erreur ni avertissement dans la console' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
   await p.context().close();
+
+  // ================= chaque lieu, un par un : le toucher ouvre la bonne fiche =================
+  for (const [l, h, auDoigt] of [[1180, 820, false], [820, 1180, true], [390, 844, true]]) {
+    titre(`${l} x ${h}, ${auDoigt ? 'au doigt' : 'à la souris'} : toucher chaque lieu, un par un`);
+    p = await ouvrirPage(b, { viewport: { width: l, height: h }, reducedMotion: 'reduce', hasTouch: auDoigt, isMobile: auDoigt });
+    await p.goto(URL); await pret(p);
+    const jeux = await p.evaluate(() => ILE_DES_JEUX.jeux.map(j => ({ lieu: j.lieu, dossier: j.dossier, titre: j.titre, nom: ILE_DES_JEUX.lieux[j.lieu] })));
+    const attente = await p.evaluate(() => ILE_DES_JEUX.enAttente || []);
+    const rates = []; let approches = 0;
+    for (const j of jeux) {
+      e = await etat(p);
+      if (e.lieu || e.pres) { await p.evaluate(() => document.getElementById('retour').click()); await pose(p); await dessine(p); }
+      let v;
+      for (let n = 0; n < 60; n++) {                      // tourner l'île jusqu'à ce que le lieu soit touchable, hors des boutons
+        v = await lieu(p, j.lieu);
+        if (v && !v.cache && v.x > 36 && v.x < l - 36 && v.y > 150 && v.y < h - 150) {
+          await dessine(p);                               // et que la vue soit posée : on vise là où le lieu est vraiment
+          const w = await lieu(p, j.lieu);
+          if (!w.cache && Math.hypot(w.x - v.x, w.y - v.y) < 2) break;
+          continue;
+        }
+        await p.keyboard.press('ArrowRight'); await dessine(p);
+      }
+      if (!v || v.cache) { rates.push(j.lieu + ' (jamais touchable)'); continue; }
+      const touche = (x, y) => auDoigt ? p.touchscreen.tap(x, y) : p.mouse.click(x, y);
+      await touche(v.x, v.y); await p.waitForTimeout(200);
+      e = await etat(p);
+      if (auDoigt && e.pres && !e.lieu) {                 // lieux trop serrés pour un doigt : la vue s'est approchée d'abord
+        approches++;
+        await pose(p); await dessine(p);
+        v = await lieu(p, j.lieu);
+        await touche(v.x, v.y); await p.waitForTimeout(200);
+        e = await etat(p);
+      }
+      const fiche = await p.evaluate(() => { const et = document.getElementById('etiquette'); return { vue: !et.hidden, ou: et.querySelector('.ou').textContent, h2: et.querySelector('h2').textContent, lien: et.querySelector('.jouer').getAttribute('href') }; });
+      if (e.lieu !== j.lieu || !fiche.vue || fiche.h2 !== j.titre || fiche.ou !== j.nom || fiche.lien !== '../' + j.dossier + '/' || !/ile-des-jeux\/$/.test(p.url()))
+        rates.push(`${j.lieu} (choisi : ${e.lieu}, fiche : ${fiche.vue ? fiche.ou + ' / ' + fiche.h2 + ' / ' + fiche.lien : 'aucune'})`);
+    }
+    ok(rates.length === 0, `les ${jeux.length} lieux touchés un par un ouvrent chacun leur fiche (nom du lieu, titre du jeu, lien)` + (auDoigt ? `, dont ${approches} après une approche de la vue` : '') + (rates.length ? ' — ratés : ' + rates.join(' ; ') : ''));
+    // les lieux bâtis pour des jeux à venir sont du décor : les toucher n'ouvre rien
+    const noms = (await p.evaluate(() => ileDesJeux.lieux())).map(v => v.nom);
+    ok(attente.every(n => noms.indexOf(n) < 0), `les ${attente.length} lieux en attente de leur jeu (${attente.join(', ')}) ne se touchent pas encore`);
+    ok(p.erreurs.length === 0, 'aucune erreur ni avertissement dans la console' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    await p.context().close();
+  }
 
   // ================= cinq tailles d'écran =================
   for (const [l, h] of TAILLES) {

@@ -456,7 +456,7 @@ function demarrer(gltf) {
       aiguilleM.rotation.z = -(maintenant.getMinutes() + maintenant.getSeconds() / 60) / 60 * TAU;
       aiguilleH.rotation.z = -((maintenant.getHours() % 12) + maintenant.getMinutes() / 60) / 12 * TAU;
     }
-    tournants.forEach((x) => { x[0].rotation[x[1]] += dt * x[2]; });
+    tournants.forEach((x) => { if (x[1] === 'y') x[0].rotateY(dt * x[2]); else x[0].rotateZ(dt * x[2]); });   // sur son propre axe : le globe est penché
     if (ballon) { ballon.position.y = ballonY + Math.sin(t * 0.7) * 0.6; ballon.rotation.y = Math.sin(t * 0.3) * 0.4; }
 
     /* étoiles des jeux ouverts */

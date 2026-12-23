@@ -164,7 +164,7 @@ window.ILE_DES_JEUX = {
 
   /* Les lieux modélisés sur l'île (modeles/ile.glb, objets « lieu_<nom> ») et leur nom affiché.
    * Un lieu sans jeu reste un simple décor : « moulin » est libre pour un prochain jeu.
-   * L'île garde aussi douze emplacements libres (un terre-plein et un panneau à la couleur du quartier) :
+   * L'île garde aussi quatre emplacements libres (un terre-plein et un panneau à la couleur du quartier) :
    * pour y bâtir un nouveau lieu, voir LIBRES dans outils/lieux.py. */
   lieux: {
     horloge: "La tour de l'horloge", marche: 'Le marché', patisserie: 'La pâtisserie', gare: 'La gare',
@@ -177,6 +177,16 @@ window.ILE_DES_JEUX = {
     echecs: "L'échiquier géant", robot: 'La piste du robot', engrenages: 'Les grands engrenages', formes: 'Le tangram géant',
     potager: 'Le potager', meteo: 'La station météo', volcan: 'Le volcan', lumiere: "Le théâtre d'ombres",
     gardiens: 'La cabane des gardiens', anglais: 'Le bus anglais', chinois: 'La pagode du panda',
-    ecriture: "L'ardoise géante", histoire: 'La machine du temps', emotions: 'Le jardin des émotions', safari: 'La savane'
-  }
+    ecriture: "L'ardoise géante", histoire: 'La machine du temps', emotions: 'Le jardin des émotions', safari: 'La savane',
+    route: 'Le carrefour', pixel: 'La mosaïque géante', monnaie: 'La tirelire', solfege: 'La portée aux oiseaux',
+    globe: 'Le grand globe', lecture: 'La fabrique des syllabes', tables: 'La tour des sorciers', matiere: 'Le labo',
+    calendrier: 'La ronde des saisons', logique: 'Le jardin des énigmes', fusee: 'Le pas de tir', chateau: 'Le château fort',
+    sante: 'Le cabinet des docteurs',
+    ferme: 'La ferme', grammaire: 'La phrase géante', france: 'La carte de France', abeilles: 'La ruche'
+  },
+
+  /* Les lieux déjà bâtis pour des jeux qui arrivent : ils sont sur l'île, en décor, et n'attendent que leur jeu.
+   * Le jour où le jeu est là : l'ajouter à « jeux » avec ce lieu (ferme et abeilles : quartier sciences ;
+   * grammaire : lettres ; france : monde) et retirer le nom d'ici. */
+  enAttente: ['ferme', 'grammaire', 'france', 'abeilles']
 };
