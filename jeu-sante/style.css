@@ -351,6 +351,7 @@ body.fin::after { content: ""; position: fixed; inset: 0; z-index: 30; backgroun
   .carte .img { max-width: min(250px, 21vh); } body[data-age="7"] .option .img { max-width: min(220px, 19vh); }
   .fiche .mot { font-size: clamp(21px, 3vw, 27px); } body[data-age="4"] .fiche .mot { font-size: clamp(19px, 2.7vw, 24px); }
   .bac b { font-size: clamp(18px, 2.6vw, 24px); } .tri.b4 .bac b { font-size: clamp(15px, 2vw, 18px); }
+  .situation { height: clamp(160px, 22vh, 270px); } .choisir { gap: clamp(20px, 4vh, 48px); }
   .appel { flex-direction: column; gap: 16px; } .qui { width: clamp(110px, 17vh, 200px); } .tel { height: auto; flex: 1 1 0; max-height: none; }
   .service { grid-template-columns: 1fr; justify-items: center; gap: 12px; } .plateau { width: 100%; }
   .aliment span { font-size: clamp(13px, 1.9vw, 16px); } .case em { font-size: clamp(13px, 1.9vw, 17px); }
