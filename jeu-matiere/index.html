@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le labo des petits savants</title>
+<meta name="description" content="De vraies petites expériences sur la matière et les aimants : flotter ou couler, fondre et geler, mélanger, filtrer, aimanter. Un jeu pour les 4 et 7 ans, avec un carnet de laboratoire à remplir.">
+<meta name="theme-color" content="#e6f5ef">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil" data-age="4">
+
+<div id="fond" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir en arrière" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <ol id="progres" aria-label="Essais de l’expérience" hidden></ol>
+  <button type="button" id="carnetB" aria-label="Ouvrir mon carnet de laboratoire" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h11v18H7zM7 3v18M4 7h5M4 12h5M4 17h5M12 8h3M12 12h3" fill="none"/></svg>
+  </button>
+  <button type="button" id="redire" aria-label="Écouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H10l-5 4z" fill="none"/><path d="M9 10h6" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div id="heros" aria-hidden="true"><canvas id="herosToile"></canvas></div>
+    <div class="titre">
+      <p class="sur">La matière et les aimants</p>
+      <h1>Le labo des <span>petits savants</span></h1>
+      <div class="histoire"><div id="pipoA" aria-hidden="true"></div><p>Je prévois, j’essaie, je regarde ce qui se passe. À toi de jouer, avec Pipo la fiole !</p></div>
+      <div class="ages">
+        <button type="button" class="age" data-age="4"><b>4</b><i>ans</i><span>Flotter, fondre, aimanter</span></button>
+        <button type="button" class="age" data-age="7"><b>7</b><i>ans</i><span>Prévoir, essayer, conclure</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu" hidden>
+    <header><h2 id="menuTitre">Choisis une expérience</h2><p><b id="compte">0 / 0</b> dans ton carnet</p></header>
+    <ul id="liste"></ul>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="scene"><canvas id="toile" aria-label="La paillasse : fais l’expérience avec ton doigt"></canvas></div>
+    <aside id="panneau">
+      <h2 id="titreExp"></h2>
+      <ol id="etapes" aria-hidden="true"><li>Je prévois</li><li>J’essaie</li><li>Je conclus</li></ol>
+      <div id="parle"><div id="pipo" aria-hidden="true"></div><p id="bulle" aria-live="polite"></p></div>
+      <div id="choix" hidden></div>
+      <div id="actions" hidden></div>
+      <button type="button" id="suite" aria-label="Continuer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l10 7-10 7z"/></svg></button>
+    </aside>
+  </section>
+</main>
+
+<div id="bravo" hidden role="dialog" aria-labelledby="bravoTitre">
+  <div class="carton">
+    <div id="pipoB" aria-hidden="true"></div>
+    <p class="sur" id="bravoSur">Expérience réussie !</p>
+    <h2 id="bravoTitre"></h2>
+    <p id="bravoNote"></p>
+    <p id="bravoCompte"></p>
+    <div class="choixFin">
+      <button type="button" id="suivante" class="gros">Expérience suivante</button>
+      <a id="paquet" href="#" hidden>Ouvrir mon paquet de cartes</a>
+      <button type="button" id="versCarnet">Mon carnet</button>
+      <button type="button" id="versMenu">Toutes les expériences</button>
+    </div>
+  </div>
+</div>
+
+<div id="carnet" hidden role="dialog" aria-labelledby="carnetAge">
+  <div class="carton">
+    <h2 id="carnetAge">Carnet de laboratoire</h2>
+    <ul id="pages"></ul>
+    <button type="button" id="fermer" class="gros">Fermer</button>
+  </div>
+</div>
+
+<canvas id="fete" aria-hidden="true" hidden></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="dessin.js"></script>
+<script src="sims-eau.js"></script>
+<script src="sims-chaleur.js"></script>
+<script src="sims-aimant.js"></script>
+<script src="donnees.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
