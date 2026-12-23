@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La fabrique des syllabes</title>
+<meta name="description" content="Apprendre à lire pas à pas dans une usine joyeuse : les lettres et leur son, les syllabes à souder à 4 ans ; les sons complexes, les lettres muettes, les mots et les phrases à 7 ans.">
+<meta name="theme-color" content="#cfeeee">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil" data-voix="non">
+
+<div id="decor" aria-hidden="true">
+  <div class="tuyau t1"></div><div class="tuyau t2"></div>
+  <div class="roue r1"></div><div class="roue r2"></div><div class="roue r3"></div>
+  <div class="sol"></div>
+</div>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir au plan de la fabrique" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <ol id="progres" aria-label="Pièces réussies" hidden></ol>
+  <button type="button" id="redire" aria-label="Réécouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H10l-5 4z" fill="none"/><path d="M9 10h6" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div id="heros" aria-hidden="true">
+      <div class="h-ligne">
+        <span class="h-caisse c1">m</span><span class="h-caisse c2">a</span>
+        <div class="h-machine"><i class="h-cheminee"></i><i class="h-lampe"></i><b>soudeuse</b></div>
+        <span class="h-caisse c3">ma</span>
+        <div class="bande"><i></i></div>
+      </div>
+      <div id="hRivette"></div>
+    </div>
+    <div class="titre">
+      <p class="sur">Apprendre à lire, pas à pas</p>
+      <h1>La fabrique <span>des syllabes</span></h1>
+      <p class="histoire">Rivette soude les lettres pour en faire des syllabes, puis des mots. Viens l’aider&nbsp;!</p>
+      <div class="ages">
+        <button type="button" class="age" data-age="4"><b>4</b><i>ans</i><span>Les lettres et les syllabes</span></button>
+        <button type="button" class="age" data-age="7"><b>7</b><i>ans</i><span>Les sons, les mots, les phrases</span></button>
+      </div>
+      <p id="sansVoix" role="note" hidden>Pas de voix française sur cet appareil, ou son coupé : tout ce que Rivette dit est écrit dans sa bulle. À 4 ans, un grand peut lire la bulle à voix haute.</p>
+    </div>
+  </section>
+
+  <section id="plan" hidden>
+    <header>
+      <div id="pRivette" aria-hidden="true"></div>
+      <div>
+        <p class="sur" id="planSur">L’atelier des 4 ans</p>
+        <h2 id="planTitre">Choisis une machine</h2>
+      </div>
+      <button type="button" id="autreAge"></button>
+    </header>
+    <ol id="machines"></ol>
+  </section>
+
+  <section id="atelier" hidden>
+    <div id="consigne">
+      <button type="button" id="rivette" aria-label="Réécouter Rivette"></button>
+      <div id="bulle" data-ton="consigne"><p id="texte" aria-live="polite"></p></div>
+    </div>
+    <div id="poste">
+      <b id="etiquette"></b><i class="voyant" aria-hidden="true"></i>
+      <i class="boulon b1"></i><i class="boulon b2"></i><i class="boulon b3"></i><i class="boulon b4"></i>
+      <div id="vitrine"></div>
+      <div id="casiers"></div>
+    </div>
+    <div id="tapis">
+      <div id="caisses"></div>
+      <div class="bande"><i></i></div>
+      <div class="galets" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+</main>
+
+<div id="lecon" class="voile" hidden role="dialog" aria-labelledby="leconTitre">
+  <div class="carton">
+    <p class="sur" id="leconNum"></p>
+    <h2 id="leconTitre"></h2>
+    <p id="leconSigne" aria-hidden="true"></p>
+    <p id="leconTexte"></p>
+    <button type="button" id="partir" class="gros"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l10 7-10 7z"/></svg><span>C’est parti</span></button>
+  </div>
+</div>
+
+<div id="fin" class="voile" hidden role="dialog" aria-labelledby="finTitre">
+  <div class="carton">
+    <div id="finRivette" aria-hidden="true"></div>
+    <p class="sur" id="finSur">Machine réparée !</p>
+    <h2 id="finTitre">Bravo !</h2>
+    <p id="finTexte"></p>
+    <div class="choix">
+      <a id="paquet" href="#" hidden>Ouvrir mon paquet de cartes</a>
+      <button type="button" id="suivante" class="gros">Machine suivante</button>
+      <button type="button" id="rejouer">Rejouer</button>
+      <button type="button" id="versPlan">Le plan</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="fete" aria-hidden="true"></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="dessins.js"></script>
+<script src="donnees.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
