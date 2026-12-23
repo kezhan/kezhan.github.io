@@ -29,12 +29,12 @@ const E = {                                                // l'état du monde
 // l'interface laisse libre (marges haut et bas, en pixels). dz : le zoom à deux doigts.
 const C = { az: .35, el: .3, l: 16, h: 9.4, cible: new V3(0, 1.7, 0), dz: 1, haut: 0, bas: 0, mh: 0, mb: 0, d: 20, etroit: 0 };
 const VUES = {
-  ile: { az: .35, el: .3, l: 16.8, h: 9.6, c: [0, 1.75, 0] }, coupe: { az: .12, el: .15, l: 10.4, h: 10.6, c: [0, -.75, 0] },
+  ile: { az: .35, el: .3, l: 19.4, h: 11, c: [0, 1.05, 0] }, coupe: { az: .12, el: .15, l: 10.4, h: 10.6, c: [0, -.75, 0] },
   coulee: { az: .69, el: .4, l: 11, h: 7.4, c: [1.4, 1.4, 1.7] }, delta: { az: .69, el: .46, l: 8.6, h: 5.6, c: [3.4, .5, 4.1] },
-  animaux: { az: .35, el: .36, l: 17.6, h: 11.2, c: [0, 1.2, 1.2] },      // l'île et le bateau qui attend devant
+  animaux: { az: .35, el: .36, l: 19.6, h: 11.6, c: [0, 1.1, 1.2] },      // l'île et le bateau qui attend devant
   cone: { az: -.25, el: .3, l: 13, h: 8, c: [0, 1.2, 0] },
-  terre: { az: -.52, el: .16, l: 9.3, h: 9.3, c: [0, 0, 0] }, roches: { az: 0, el: .3, l: 9.4, h: 5.2, c: [0, 1.25, -.3] },
-  plaques: { az: .45, el: .42, l: 10.6, h: 5.6, c: [0, -.1, 0] }
+  terre: { az: -.52, el: .16, l: 9.8, h: 9.8, c: [0, 0, 0] }, roches: { az: 0, el: .3, l: 9.4, h: 5.2, c: [0, 1.25, -.3] },
+  plaques: { az: .45, el: .42, l: 12.2, h: 5.6, c: [0, -.3, 0] }
 };
 const CIELS = {
   ile: ['#2f7fd8', '#bfe2ff'], terre: ['#050818', '#18224a'], roches: ['#4f9fd6', '#e9f3fb'], plaques: ['#3f8fe0', '#d3ebff'],
@@ -84,8 +84,8 @@ void main(){
   float force = .55 / (1. + dist * .035);
 #ifdef LEGER
   // appareil lent : deux ondes simples à la place du bruit
-  float ox = p.x * 2.3 + p.y * 1.1 + t * .9, oz = p.y * 2.9 - p.x * 1.7 - t * .7, oy = (p.x - p.y) * 5.3 + t * 1.3, a = .75 + .16 * (sin(ox) + sin(oz)) + .1 * sin(oy);
-  vec3 N = normalize(vec3(-(cos(ox) * .4 + cos(oy) * .25) * force, 1., -(cos(oz) * .45 - cos(oy) * .25) * force));
+  float ox = p.x * 2.3 + p.y * 1.1 + t * .9, oz = p.y * 2.9 - p.x * 1.7 - t * .7, oy = (p.x - p.y) * 5.3 + t * 1.3, loin = 1. / (1. + dist * dist * .0012), a = .75 + (.16 * (sin(ox) + sin(oz)) + .1 * sin(oy)) * loin;
+  vec3 N = normalize(vec3(-(cos(ox) * .4 + cos(oy) * .25) * force * loin, 1., -(cos(oz) * .45 - cos(oy) * .25) * force * loin));
   float trouble = 2.5 + 2.5 * sin(p.x * 1.1 + p.y * .8);
 #else
   float e = .1, a = vague(p);
@@ -701,7 +701,7 @@ function avance(dt) {
   const etroit = E.vue === 'ile' && !E.coupe ? borne((1.2 - W / (H - C.haut - C.bas)) / .6, 0, 1) * (1 - doux(plan.constant < 20 ? 1 : 0)) : 0;
   C.etroit += (etroit - C.etroit) * Math.min(1, dt * 4);
   const el = Math.min(1.25, C.el + .24 * C.etroit);
-  const d = Math.max(C.h / (tg * libre), C.l * (1 - .1 * C.etroit) / (tg * cam.aspect)) * C.dz, ce = Math.cos(el); C.d = d;
+  const d = Math.max(C.h / (tg * libre), C.l * (1 - .2 * C.etroit) / (tg * cam.aspect)) * C.dz, ce = Math.cos(el); C.d = d;
   const decale = Math.round((C.haut - C.bas) / 2);            // la scène se centre dans la place libre
   if (cam.userData.decale !== decale || cam.userData.w !== W || cam.userData.h !== H) { cam.userData.decale = decale; cam.userData.w = W; cam.userData.h = H; if (decale) cam.setViewOffset(W, H, 0, -decale, W, H); else cam.clearViewOffset(); }
   cam.position.set(C.cible.x + d * Math.sin(C.az) * ce, C.cible.y + d * Math.sin(el), C.cible.z + d * Math.cos(C.az) * ce);
@@ -724,7 +724,7 @@ function image(t) {
   // un appareil lent ? on allège tout seul, d'un cran à la fois
   if (brut > 0 && brut < 500) {
     mesures.push(brut);
-    if (mesures.length >= 45) {
+    if (mesures.length >= 30) {
       const moy = mesures.reduce((a, b) => a + b, 0) / mesures.length; M.ips = Math.round(1000 / moy); mesures = []; lentes = moy > 36 ? lentes + 1 : 0;
       const i = QUALITES.indexOf(M.qualite);
       if (lentes >= 2 && i < QUALITES.length - 1 && !Q.get('q')) { qualite(QUALITES[i + 1]); lentes = 0; }

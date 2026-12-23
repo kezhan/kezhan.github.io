@@ -124,9 +124,10 @@ function mesure() {
 }
 addEventListener('resize', () => requestAnimationFrame(mesure));
 if (window.ResizeObserver) { const ro = new ResizeObserver(mesure); for (const n of ['consigne', 'aide', 'bas', 'outils', 'choix']) ro.observe($(n)); }
+let fondus = 0;                                              // plusieurs fondus peuvent se chevaucher (boutons touchés très vite)
 async function fondu(f) {
-  const v = $('voile'); v.classList.add('vu'); await pause(calme ? 60 : 320);
-  await f(); await pause(60); v.classList.remove('vu');
+  const v = $('voile'); fondus++; v.classList.add('vu'); await pause(calme ? 60 : 320);
+  try { await f(); } finally { await pause(60); if (--fondus <= 0) { fondus = 0; v.classList.remove('vu'); } }
 }
 function nettoie() {
   M.surTouche = null; M.voulu = null; M.surSecousse = null; M.auto(0); repere(null); Son.gronde(0);
@@ -138,7 +139,7 @@ function repere(nom) {
   // ce qu'on montre est au bord de l'écran ou derrière le volcan ? l'île tourne pour l'amener devant
   const v = M.E.vue === 'ile' && !M.E.coupe && M.ancre(nom); if (!v || Math.hypot(v.x, v.z) < 2) return;
   const p = M.ecran(v), bord = Math.min(70, innerWidth * .16);
-  if (!p.devant || p.x < bord || p.x > innerWidth - bord) M.camVers(null, 1.2, { az: Math.atan2(v.x, v.z) + .15 });
+  if (!p.devant || p.x < bord || p.x > innerWidth - bord) M.camVers(null, 1.2, { az: Math.atan2(v.x, v.z) + .5 });       // un peu de côté : rien ne passe sous le bas de l'écran
 }
 M.apresImage = () => {
   const nom = M.E.repere; if (!nom) return;
@@ -381,7 +382,7 @@ const ACTIONS = {
         if (occupe || !noms.length) return;
         if (!noms.some(x => ['volcan', 'cratere', 'lave', 'cone'].includes(x))) { aide('Touche le volcan : la grande montagne, au milieu de l’île.'); return; }
         occupe = true; sansAide(); const k = n;
-        M.camVers(null, 1.4, { az: M.faceA(k) + (k === 2 ? -.5 : 0), el: .44, l: 15, h: 9.6, c: [0, 1.4, 0] });
+        M.camVers(null, 1.4, { az: M.faceA(k) + (k === 2 ? -.5 : 0), el: .44, l: 18, h: 10.6, c: [0, 1.1, 0] });
         M.eruption('effusive'); Son.boum(); Son.gronde(.45);
         await M.couler(k, 3.4); if (stop()) return;
         Son.pschitt();
@@ -451,8 +452,9 @@ const ACTIONS = {
 // ------------------------------------------------------------------ dérouler une mission
 async function lance(i) {
   const age = etat.age, mission = MISSIONS[age][i], course = ++etat.course, stop = () => course !== etat.course;
-  etat.i = i; tais(); retiens(age, i + 1);
+  etat.i = i; etat.pas = 0; tais(); retiens(age, i + 1);
   await fondu(async () => {
+    if (stop()) return;                                     // carte touchée plusieurs fois : seul le dernier appui compte
     montre('jeu'); nettoie();
     $('num').innerHTML = `<span><span class="mot">Mission </span>${i + 1}</span>` + mission.pas.map(() => '<i></i>').join('');
     await M.regle(mission.pas[0].scene || {});
