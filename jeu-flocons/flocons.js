@@ -397,7 +397,7 @@ const Hub = {
     centreBarre.textContent = age + ' ans';
     const liste = memo.fait[age], prochain = Array.from({ length: 10 }, (_, i) => i).find(i => !liste.includes(i));
     $('#hub-ico-use').setAttribute('href', age === 4 ? '#i-miroir' : '#i-etoile');
-    $('#hub-titre').textContent = liste.length === 10 ? 'Tous les défis sont réussis !' : 'Les défis';
+    $('#hub-titre').textContent = liste.length === 10 ? 'Tous les défis sont réussis\u00a0!' : 'Les défis';
     const ol = $('#chemin'); ol.innerHTML = '';
     for (let i = 0; i < 10; i++) {
       const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; li.style.display = 'contents';
@@ -455,7 +455,7 @@ const Defi = {
   montrerChoix() {
     this.etat = 'choix'; this.diff = this.diffCompo = null; this.sale = true;
     $('#defi-choix').hidden = false; $('#defi-scene').hidden = true; $('#defi-encore').hidden = true; $('#defi-suivant').hidden = true;
-    $('#defi-question').textContent = 'Quel pliage donne ce flocon ?';
+    $('#defi-question').textContent = 'Quel pliage donne ce flocon\u00a0?';
     const msg = $('#defi-msg'); msg.className = ''; msg.textContent = this.essayes.size ? 'Choisis un autre pliage.' : '';
     document.querySelectorAll('#defi-choix .pliage').forEach(b => { b.disabled = this.essayes.has(+b.dataset.o); });
   },
@@ -472,13 +472,13 @@ const Defi = {
       this.etat = 'bravo'; son.bravo(); feter(...centre($('#defi-scene')));
       if (!memo.fait[7].includes(this.i)) { memo.fait[7].push(this.i); this.nouveau = true; noter(); majCiel(); }
       centreBarre.innerHTML = `<span>Défi ${this.i + 1}</span>` + points(this.i, memo.fait[7]);
-      $('#defi-question').textContent = 'Les deux flocons sont pareils !';
-      msg.className = 'bravo'; msg.textContent = 'Bravo !';
+      $('#defi-question').textContent = 'Les deux flocons sont pareils\u00a0!';
+      msg.className = 'bravo'; msg.textContent = 'Bravo\u00a0!';
       const b = $('#defi-suivant'); b.hidden = false; b.firstChild.textContent = this.i === 9 || (this.nouveau && memo.fait[7].length === 10) ? 'Terminer' : 'Défi suivant'; b.focus({ preventScroll: true });
     } else {
       this.etat = 'diff'; this.diff = e.cv; this.essayes.add(this.o); son.oups();
-      $('#defi-question').textContent = 'Presque ! Ce n\u2019est pas tout à fait le même.';
-      msg.className = ''; msg.textContent = 'Regarde ce qui clignote : c\u2019est là que les deux flocons sont différents.';
+      $('#defi-question').textContent = 'Presque\u00a0! Ce n\u2019est pas tout à fait le même.';
+      msg.className = ''; msg.textContent = 'Regarde ce qui clignote\u00a0: c\u2019est là que les deux flocons sont différents.';
       $('#defi-encore').hidden = false; $('#defi-encore').focus({ preventScroll: true });
     }
   },
