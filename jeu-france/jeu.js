@@ -76,6 +76,26 @@
   document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
   ['gesturestart', 'gesturechange'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
 
+  // ---------- navigateurs sans unités cqw / cqh (Safari avant 16, Chrome avant 105) ----------
+  // La feuille de style taille le cadre de la carte d'après sa boîte (container queries). Sans elles, on fait le même
+  // calcul ici, à chaque fois que la place change : la carte garde ses proportions et remplit sa boîte.
+  var sansCq = !(window.CSS && CSS.supports && CSS.supports('width', '1cqw') && CSS.supports('aspect-ratio', '1'));
+  function recadrer() {
+    if (!sansCq) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.boite'), function (b) {
+      var c = b.firstElementChild; if (!c || !b.getClientRects().length) return;
+      c.style.width = '0px'; c.style.height = '0px';                    // la boîte reprend sa taille propre avant d'être mesurée
+      var W = b.clientWidth, H = b.clientHeight, r = parseFloat(c.style.getPropertyValue('--ratio')) || 1.096, w = Math.max(0, Math.min(W, H * r));
+      c.style.width = w + 'px'; c.style.height = (w / r) + 'px';
+    });
+  }
+  if (sansCq) {
+    document.documentElement.className += ' sans-cq';
+    window.addEventListener('resize', recadrer); window.addEventListener('orientationchange', function () { setTimeout(recadrer, 300); });
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(recadrer);
+    window.addEventListener('load', recadrer);
+  }
+
   // =====================================================================
   //  La carte
   // =====================================================================
@@ -112,7 +132,8 @@
     if (c === 'd') x += 22; else { a = 'middle'; y = c === 'b' ? v.y + 44 : v.y - 24; }
     return nom(x, y, [v.nom], 'n-villes' + (garde ? ' garde' : ''), 'ville:' + v.id, a);
   }
-  function marqueVille(v) { return '<g class="ville" data-id="ville:' + v.id + '" transform="translate(' + v.x + ' ' + v.y + ')"><circle r="15"/><circle r="5" class="coeur"/></g>'; }
+  // les rayons sont écrits dans le dessin (et non en CSS : d'anciens Safari ignorent la propriété « r ») ; plus gros pour les 4 ans
+  function marqueVille(v) { var g = etat.age === '4'; return '<g class="ville" data-id="ville:' + v.id + '" transform="translate(' + v.x + ' ' + v.y + ')"><circle r="' + (g ? 22 : 15) + '"/><circle r="' + (g ? 7 : 5) + '" class="coeur"/></g>'; }
 
   function carteFrance(c, garde) {
     c = c || {}; garde = garde || c.garde || {};
@@ -184,6 +205,7 @@
     ['accueil', 'carnet', 'jeu'].forEach(function (s) { $(s).hidden = s !== nom; });
     $('bravo').hidden = true;
     $('versCarnet').hidden = nom !== 'jeu'; $('progres').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu' || !(window.speechSynthesis && window.SpeechSynthesisUtterance);
+    recadrer();
   }
   function missions() { return M[etat.age]; }
   function faite(m) { return !!mem[etat.age][m.id]; }
@@ -285,8 +307,9 @@
         return '<button type="button" data-id="' + c.id + '" class="c-' + c.id + '">' + ech(c.mot) + '</button>';
       }).join('') + (o.croix ? '<span class="milieu" aria-hidden="true">' + Des.svg('rose') + '</span>' : '');
     }
+    recadrer();
   }
-  function message(texte, genre) { var a = $('aide'); a.hidden = !texte; a.className = genre || ''; a.textContent = texte || ''; }
+  function message(texte, genre) { var a = $('aide'); a.hidden = !texte; a.className = genre || ''; a.textContent = texte || ''; recadrer(); }
 
   // ---------- observer (7 ans) : la carte avec ses noms, avant les questions ----------
   function observer() {
@@ -357,7 +380,7 @@
       message(texte, premier ? 'bien' : 'info');
       if (etat.age === '4') dire(texte);
       var apres = function () {
-        if (etat.age === '7' && etat.file.length) { etat.phase = 'lu'; $('suite').hidden = false; $('suite').focus({ preventScroll: true }); }
+        if (etat.age === '7' && etat.file.length) montrerSuite();
         else plusTard(suivante, etat.age === '7' ? 1700 : (parle() ? 1300 + texte.length * 62 : 1500));
       };
       if (q.vol && !etat.monde) voler(q.arrivee ? cibleXY('ville:' + q.arrivee) : [px, py], apres);
@@ -379,6 +402,7 @@
     if (faites.length) etat.file.unshift(faites[Math.floor(Math.random() * faites.length)]);
   }
   $('suite').addEventListener('click', function () { if (etat.phase !== 'lu') return; son.clic(); suivante(); });
+  function montrerSuite() { etat.phase = 'lu'; $('suite').hidden = false; recadrer(); $('suite').focus({ preventScroll: true }); }
 
   function cibleXY(id) { if (etat.monde || document.body.dataset.mode === 'sans' || !/:/.test(id)) return null; return G.centre(id); }
   function nommer(id) {
