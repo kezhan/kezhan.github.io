@@ -91,7 +91,7 @@ main { position: fixed; inset: 0; }
 @keyframes jongle { 50% { transform: translateY(-46%) rotate(12deg); } }
 .titre { color: var(--creme); }
 h1 { font: 800 clamp(40px, 9vh, 88px)/.92 "Baloo 2", sans-serif; letter-spacing: -.01em; text-shadow: 0 5px 0 var(--encre); }
-#mot { display: block; }
+#mot { display: block; white-space: nowrap; }
 #mot i { display: inline-block; font-style: normal; color: var(--c); -webkit-text-stroke: 2.5px var(--encre); paint-order: stroke fill; }
 .vif #mot i { animation: lettre 2.8s ease-in-out 3; animation-delay: var(--d); }
 @keyframes lettre { 0%, 70%, 100% { transform: none; } 82% { transform: translateY(-10px) rotate(-4deg); } }
@@ -110,9 +110,9 @@ h1 { font: 800 clamp(40px, 9vh, 88px)/.92 "Baloo 2", sans-serif; letter-spacing:
 .loge { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; }
 .capucine { flex: 0 1 auto; width: min(100%, 34vh); aspect-ratio: 240 / 300; min-height: 0; }
 .bulle { position: relative; width: 100%; padding: 14px 16px; border: 4px solid var(--encre); border-radius: 24px; background: var(--creme); box-shadow: 0 6px 0 rgba(0, 0, 0, .35);
-  font: 800 clamp(18px, 3vh, 26px)/1.15 "Baloo 2", sans-serif; text-align: center; }
+  font: 800 clamp(19px, 3.5vh, 30px)/1.15 "Baloo 2", sans-serif; text-align: center; text-wrap: balance; }
 .bulle::after { content: ""; position: absolute; left: 50%; bottom: -15px; width: 22px; height: 22px; margin-left: -11px; background: var(--creme); border: solid var(--encre); border-width: 0 4px 4px 0; transform: rotate(45deg); }
-#aide { margin-top: 10px; padding: 10px 12px; border-radius: 16px; font: 700 clamp(15px, 2.7vh, 22px)/1.25 "Baloo 2", sans-serif; text-align: left; animation: arrive .35s ease-out; }
+#aide { margin-top: 10px; padding: 10px 12px; border-radius: 16px; text-wrap: pretty; font: 700 clamp(15px, 2.6vh, 21px)/1.25 "Baloo 2", sans-serif; text-align: left; animation: arrive .35s ease-out; }
 #aide b { display: block; font-size: .78em; letter-spacing: .08em; text-transform: uppercase; }
 #aide.truc { background: #fff0b8; border: 3px dashed #d99a1c; } #aide.truc b { color: #a86a00; }
 #aide.bien { background: #d2f4e1; border: 3px solid var(--menthe); text-align: center; } #aide.bien b { color: #1d7a4c; }
@@ -137,11 +137,11 @@ h1 { font: 800 clamp(40px, 9vh, 88px)/.92 "Baloo 2", sans-serif; letter-spacing:
 .affiche:not(:disabled):hover { transform: translateY(-3px) rotate(-.6deg); }
 .affiche:not(:disabled):active { transform: translateY(4px); }
 .affiche .num { position: absolute; left: 8px; top: 18px; width: 34px; height: 34px; border: 3px solid var(--encre); border-radius: 50%; background: var(--or); display: grid; place-items: center; font: 800 19px/1 "Baloo 2", sans-serif; }
-.affiche .vignette { flex: none; height: clamp(48px, 12.5vh, 108px); margin-top: 12px; display: grid; place-items: center; }
+.affiche .vignette { flex: none; height: clamp(48px, 11vh, 108px); margin-top: 12px; display: grid; place-items: center; }
 .affiche .vignette .img { width: auto; aspect-ratio: 1; height: 100%; } .affiche .vignette .malle { aspect-ratio: 160 / 124; }
 .glyphe { font: 800 clamp(26px, 6vh, 50px)/1 "Baloo 2", sans-serif; color: var(--rouge); -webkit-text-stroke: 2px var(--encre); paint-order: stroke fill; white-space: nowrap; }
 .affiche .nom { font: 800 clamp(16px, 2.7vh, 23px)/1.05 "Baloo 2", sans-serif; }
-.a7 .affiche .vignette { height: clamp(40px, 9.5vh, 80px); }
+.a7 .affiche .vignette { height: clamp(40px, 8vh, 80px); } .a7 .glyphe { font-size: clamp(24px, 5.2vh, 46px); } .a7 .affiche .nom { font-size: clamp(15px, 2.5vh, 22px); }
 .a4 .affiche .nom { font-size: clamp(18px, 3.2vh, 27px); }
 .affiche .sous { font: 500 clamp(12px, 1.9vh, 15px)/1.1 "Baloo 2", sans-serif; opacity: .8; }
 .affiche .etoiles { display: flex; gap: 3px; height: clamp(18px, 3.2vh, 26px); } .affiche .etoiles .et { width: auto; aspect-ratio: 1; } .affiche .etoiles .et path { fill: #e6dcc6; }
@@ -151,7 +151,9 @@ h1 { font: 800 clamp(40px, 9vh, 88px)/.92 "Baloo 2", sans-serif; letter-spacing:
 .affiche:disabled::before { filter: grayscale(1); opacity: .6; }
 .ferme { height: clamp(18px, 3.2vh, 26px); } .cadenas { height: 100%; fill: var(--encre); stroke: var(--encre); stroke-width: 3.5; stroke-linecap: round; }
 .affiche.finale { background: #fff0b8; } .affiche.finale:disabled { background: #b9b4cf; }
-.a7 .affiche.finale { flex-direction: row; gap: 14px; } .a7 .affiche.finale .vignette { margin-top: 10px; } .a7 .affiche.finale .nom { font-size: clamp(19px, 3.3vh, 28px); }
+.a7 .affiche.finale { display: grid; grid-template-columns: auto minmax(0, auto); grid-auto-rows: auto; justify-content: center; align-content: center; justify-items: center; gap: 3px 16px; padding-inline: 46px 12px; }
+.a7 .affiche.finale .vignette { grid-row: 1 / span 3; align-self: center; margin-top: 10px; } .a7 .affiche.finale .nom { font-size: clamp(19px, 3.3vh, 28px); margin-top: 10px; }
+.a7 .affiche.finale .nom, .a7 .affiche.finale .sous, .a7 .affiche.finale .etoiles, .a7 .affiche.finale .ferme { grid-column: 2; }
 
 /* ───────── la piste ───────── */
 #numero { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
@@ -162,7 +164,8 @@ h1 { font: 800 clamp(40px, 9vh, 88px)/.92 "Baloo 2", sans-serif; letter-spacing:
 #support .mot { flex: none; font: 800 clamp(26px, min(7vh, 4.6vw), 64px)/1 "Baloo 2", sans-serif; white-space: nowrap; }
 #support .mot.grand { font-size: clamp(34px, min(10vh, 11vw), 92px); }
 .medaillon { flex: none; width: clamp(64px, 24vh, 200px); aspect-ratio: 1; padding: 3vh; border: 4px solid var(--encre); border-radius: 50%; background: #ffe9a6; box-shadow: inset 0 0 0 5px #fff6e3; }
-.phrase { position: relative; min-width: 0; font: 700 clamp(22px, min(6.4vh, 4.4vw), 56px)/1.3 "Baloo 2", sans-serif; text-align: left; text-wrap: balance; }
+.phrase:only-child { text-align: center; }
+.phrase { position: relative; min-width: 0; overflow-wrap: break-word; font: 700 clamp(22px, min(7vh, 4.8vw), 60px)/1.3 "Baloo 2", sans-serif; text-align: left; text-wrap: balance; }
 .phrase small { display: block; width: max-content; max-width: 100%; margin-bottom: .3em; padding: 2px 12px; border-radius: 999px; background: var(--encre); color: var(--creme); font: 700 .5em/1.4 "Baloo 2", sans-serif; }
 .phrase mark { padding: 0 .22em; border-radius: .28em; background: var(--or); color: var(--encre); box-shadow: 0 0 0 3px var(--encre); }
 .phrase.paire { display: flex; flex-wrap: wrap; align-items: center; gap: .2em .5em; } .phrase.paire svg { width: 1.3em; stroke: var(--rouge); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
@@ -180,6 +183,8 @@ h1 { font: 800 clamp(40px, 9vh, 88px)/.92 "Baloo 2", sans-serif; letter-spacing:
 .option.o0 { --c: #ffe08a; } .option.o1 { --c: #a9ecd6; } .option.o2 { --c: #ffc4b5; } .option.o3 { --c: #c9d4ff; }
 .option:hover { transform: translateY(-2px); } .option:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--encre); }
 .n4.mots .option { flex: 1 1 auto; padding-inline: 8px; font-size: clamp(18px, 3.8vh, 32px); }
+body[data-age="7"] .mots .option { min-height: clamp(64px, 15.5vh, 132px); font-size: clamp(20px, min(4.8vh, 2.7vw), 40px); }
+body[data-age="7"] .n4.mots .option { font-size: clamp(18px, min(4.2vh, 2.3vw), 34px); }
 body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-size: clamp(34px, 9vh, 76px); }
 .images #reponses, .malles #reponses { flex: 1.15 1 0; min-height: 0; }
 .images .option, .malles .option { --c: var(--creme); max-width: 300px; padding: 10px; }
@@ -188,7 +193,7 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
 .images .option span:not(.lot), .malles .option span { flex: none; font-size: clamp(17px, 3.3vh, 28px); }
 .seul.images #reponses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
 .seul.images .option { max-width: none; }
-.signes .option { flex: 0 0 auto; width: clamp(84px, 17vh, 132px); min-height: 0; aspect-ratio: 1; border-radius: 50%; font-size: clamp(44px, 10vh, 84px); }
+.signes .option { flex: 0 0 auto; width: clamp(84px, min(19vh, 26vw), 150px); min-height: 0; aspect-ratio: 1; border-radius: 50%; font-size: clamp(44px, 10vh, 84px); }
 .phrases #reponses { flex-direction: column; flex-wrap: nowrap; }
 .phrases .option { flex: 0 0 auto; min-height: clamp(52px, 10.5vh, 88px); font-weight: 700; --c: #fff; }
 .phrases #support .phrase { font-size: clamp(20px, min(5vh, 3.6vw), 42px); }
@@ -206,16 +211,19 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
 .tuile { position: relative; min-width: 50px; min-height: clamp(54px, 11.5vh, 96px); padding: 4px clamp(10px, 1.4vw, 20px); border: 4px solid var(--encre); border-radius: 18px; background: #fff; box-shadow: 0 6px 0 var(--encre); font: inherit; transition: transform .12s; }
 .tuile:hover { transform: translateY(-2px); background: #fff3c4; } .tuile:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--encre); }
 .tuile.juste { background: #8fe3b4; animation: youpi .5s cubic-bezier(.3, 1.7, .5, 1); }
-.ponct { margin-left: -6px; align-self: flex-end; font-weight: 800; }
+.case { display: inline-flex; align-items: flex-end; gap: 5px; white-space: nowrap; }
+.ponct { font-weight: 800; }
 
 /* ───────── fin d'un numéro ───────── */
 #bravo { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(18, 20, 54, .72); overflow: auto; }
 .carton { width: min(560px, 100%); padding: 22px 24px 24px; border: 5px solid var(--encre); border-radius: 32px; background: var(--creme); box-shadow: 0 10px 0 rgba(0, 0, 0, .45); text-align: center; animation: carton .45s cubic-bezier(.3, 1.5, .5, 1); }
 @keyframes carton { from { transform: scale(.7) rotate(-3deg); opacity: 0; } }
-#bravoEtoiles { display: flex; justify-content: center; gap: 10px; height: clamp(56px, 13vh, 96px); } #bravoEtoiles .et { width: auto; aspect-ratio: 1; } #bravoEtoiles .et path { fill: #e3dac6; stroke-width: 5; }
+#bravoEtoiles { display: flex; justify-content: center; gap: 10px; height: clamp(56px, min(13vh, 21vw), 96px); } #bravoEtoiles .et { width: auto; aspect-ratio: 1; } #bravoEtoiles .et path { fill: #e3dac6; stroke-width: 5; }
 #bravoEtoiles .et.pleine path { fill: var(--or); } #bravoEtoiles .et.pleine { animation: pop .7s cubic-bezier(.3, 1.8, .5, 1) backwards; } #bravoEtoiles .et:nth-child(2) { animation-delay: .15s; transform: translateY(-12%); } #bravoEtoiles .et:nth-child(3) { animation-delay: .3s; }
 #bravo h2 { margin-top: 6px; font: 800 clamp(34px, 7vh, 56px)/1 "Baloo 2", sans-serif; color: var(--rouge); -webkit-text-stroke: 2px var(--encre); paint-order: stroke fill; }
 #bravoTexte { margin-top: 8px; font: 700 clamp(17px, 2.8vh, 22px)/1.25 "Baloo 2", sans-serif; }
+#retenir { margin-top: 12px; padding: 10px 14px; border: 3px dashed #d99a1c; border-radius: 16px; background: #fff0b8; font: 700 clamp(16px, 2.6vh, 20px)/1.25 "Baloo 2", sans-serif; text-wrap: pretty; }
+#retenir b { display: block; font-size: .78em; letter-spacing: .08em; text-transform: uppercase; color: #a86a00; }
 #paquet { margin: 14px auto 0; display: flex; align-items: center; gap: 14px; width: fit-content; max-width: 100%; padding: 10px 18px; border: 4px solid var(--encre); border-radius: 22px; background: #d9f0ff; box-shadow: 0 5px 0 var(--encre); color: var(--encre); text-decoration: none; text-align: left; font: 700 17px/1.2 "Baloo 2", sans-serif; }
 #paquet b { display: block; font-size: 21px; font-weight: 800; color: #1466a5; }
 .cartes { position: relative; flex: none; width: 46px; height: 56px; } .cartes i { position: absolute; inset: 0; border: 3px solid var(--encre); border-radius: 8px; background: var(--or); }
@@ -228,42 +236,58 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
 #fete { position: fixed; z-index: 40; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
 #fete.vole { display: block; }
 
-/* ───────── écrans étroits (téléphone debout) ───────── */
-@media (max-width: 760px) {
+/* ───────── écrans debout (téléphone, tablette tenue en hauteur) : Capucine et sa bulle passent au-dessus ───────── */
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1100px) {
   #retour { padding: 0 12px; font-size: 15px; }
   #barre { gap: 6px; } #progres { padding: 5px 8px; }
-  #accueil { grid-template-columns: 1fr; align-content: start; gap: 6px; padding-top: 62px; }
+  #accueil { grid-template-columns: 1fr; align-content: safe center; gap: 6px; padding-top: 62px; }
   #heros { max-width: min(100%, 44vh); }
   .titre { text-align: center; } .histoire { margin-inline: auto; } .ages { justify-content: center; }
-  h1 { font-size: clamp(38px, 12vw, 64px); }
+  h1 { font-size: clamp(38px, 12vw, 92px); }
   .age { min-height: 112px; } .age b { font-size: 54px; }
   #programme, #piste { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 12px; inset: 64px calc(10px + var(--droite)) calc(10px + var(--bas)) calc(10px + var(--gauche)); }
   .loge { flex-direction: row-reverse; align-items: center; justify-content: flex-start; gap: 16px; }
-  .capucine { flex: none; width: clamp(64px, 20vw, 96px); }
-  .bulle { flex: 1; min-width: 0; padding: 10px 12px 10px 18px; font-size: clamp(17px, 4.8vw, 22px); text-align: left; }
+  .capucine { flex: none; width: clamp(64px, 17vw, 140px); }
+  .bulle { flex: 1; min-width: 0; padding: 10px 12px 10px 18px; font-size: clamp(17px, 2.6vw + 7px, 30px); text-align: left; }
   .bulle::after { left: -13px; bottom: auto; top: 50%; margin: -11px 0 0; border-width: 0 0 4px 4px; }
-  #aide { font-size: clamp(14px, 4vw, 17px); padding: 8px 10px; }
+  #aide { font-size: clamp(14px, 1.9vw + 7px, 22px); padding: 8px 10px; }
   #continuer { margin-top: 8px; min-height: 48px; font-size: 19px; }
-  #programme .loge { flex-wrap: wrap; } #changer { order: 3; flex: none; min-height: 40px; font-size: 15px; padding: 2px 14px; }
-  #programme .capucine { width: 62px; }
+  #programme .loge { flex-wrap: wrap; } #changer { order: 3; flex: none; min-height: 44px; font-size: 15px; padding: 2px 14px; }
+  #programme .capucine { width: clamp(62px, 12vw, 104px); }
   #affichage { overflow: auto; } #affichage h2 { display: none; }
   #affiches { flex: none; grid-auto-rows: auto; } #affiches.a4, #affiches.a7 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .affiche { min-height: 150px; } .affiche .vignette { flex: none; height: 64px; }
+  #affiches.a7 li:last-child { grid-column: auto; }
+  .a7 .affiche.finale { display: flex; padding-inline: 8px; } .a7 .affiche.finale .nom, .a7 .affiche.finale .vignette { margin-top: 12px; } .a7 .affiche.finale .nom { margin-top: 0; }
+  .affiche { min-height: 150px; } .affiche .vignette, .a7 .affiche .vignette { flex: none; height: 64px; }
   #support { padding: 16px 12px 10px; } #support:has(.phrase) { flex-direction: column; }
-  .medaillon { width: clamp(54px, 11vh, 96px); padding: 1.4vh; }
-  .phrase { font-size: clamp(22px, 7vw, 34px); text-align: center; } .phrase small { margin-inline: auto; } .phrase.paire { justify-content: center; }
+  .medaillon { width: clamp(54px, 12vh, 150px); padding: 1.6vh; }
+  .phrase { font-size: clamp(24px, 6vw + 3px, 60px); text-align: center; } .phrase small { margin-inline: auto; } .phrase.paire { justify-content: center; }
+  .phrases #support .phrase { font-size: clamp(19px, 3.4vw + 6px, 36px); }
   #reponses { gap: 10px; } .option { border-radius: 20px; }
-  .mots .option { flex: 1 1 40%; font-size: clamp(19px, 5.6vw, 28px); min-height: 62px; }
-  body[data-age="4"] .mots .option { flex: 1 1 0; font-size: clamp(30px, 11vw, 54px); min-height: 96px; }
-  .images .option, .malles .option { padding: 6px; } .images .option span:not(.lot), .malles .option span { font-size: clamp(14px, 4.2vw, 20px); }
-  .bande { font-size: clamp(20px, 5.8vw, 28px); gap: 14px 8px; } .tuile { min-height: 52px; border-radius: 14px; border-width: 3px; }
+  .mots .option, body[data-age="7"] .mots .option { flex: 1 1 40%; font-size: clamp(19px, 3.6vw + 5px, 36px); min-height: clamp(62px, 8.5vh, 104px); }
+  body[data-age="7"] .n4.mots .option { font-size: clamp(18px, 3.2vw + 4px, 32px); }
+  body[data-age="4"] .mots .option { flex: 1 1 0; font-size: clamp(30px, 11vw, 80px); min-height: clamp(96px, 15vh, 180px); }
+  .images .option, .malles .option { padding: 6px; } .images .option span:not(.lot), .malles .option span { font-size: clamp(14px, 2.2vw + 6px, 28px); }
+  .bande { font-size: clamp(20px, 4vw + 5px, 42px); gap: 14px 8px; } .tuile { min-height: clamp(52px, 7vh, 88px); border-radius: 14px; border-width: 3px; }
+}
+/* tablette tenue en hauteur : les affiches tiennent toutes à l'écran, sur trois colonnes */
+@media (orientation: portrait) and (min-width: 600px) and (max-width: 1100px) and (min-height: 900px) {
+  #affichage { overflow: visible; } #affiches { flex: 1; grid-auto-rows: minmax(0, 1fr); } #affiches.a4, #affiches.a7 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .affiche { min-height: 0; } .affiche .vignette { height: clamp(64px, 9vh, 120px); } .a7 .affiche .vignette { height: clamp(56px, 6.4vh, 96px); } .a7 .affiche .nom { font-size: clamp(18px, 2vh, 26px); }
+  .affiche .nom, .a4 .affiche .nom { font-size: clamp(20px, 2.4vh, 30px); } .affiche .sous { font-size: clamp(14px, 1.5vh, 18px); } .affiche .etoiles, .ferme { height: 28px; }
+  #changer { min-height: 48px; font-size: 18px; padding: 4px 18px; } .age { min-height: 150px; } .age b { font-size: 76px; } .age span { font-size: 18px; } .ages { gap: 20px; }
+  #continuer { min-height: 56px; font-size: 22px; }
+}
+/* tablette couchée : des cartes d'âge à la taille des doigts */
+@media (min-width: 1000px) and (min-height: 700px) {
+  .age { min-height: 156px; max-width: 270px; padding: 14px 18px 16px; } .age b { font-size: 84px; } .age i { font-size: 27px; } .age span { font-size: 18px; margin-top: 6px; }
 }
 /* ───────── écrans bas (téléphone couché) ───────── */
 @media (max-height: 520px) and (min-width: 761px) {
   #programme, #piste { top: 60px; grid-template-columns: clamp(150px, 22vw, 220px) minmax(0, 1fr); gap: 12px; }
   .loge { gap: 10px; } .capucine { width: min(100%, 30vh); }
   .bulle { padding: 8px 10px; font-size: 17px; border-width: 3px; } #aide { font-size: 13px; padding: 6px 8px; margin-top: 6px; } #continuer { min-height: 40px; font-size: 17px; margin-top: 6px; }
-  #changer { min-height: 36px; font-size: 14px; }
+  #changer { min-height: 44px; font-size: 14px; } #programme .capucine { width: min(100%, 24vh); }
   #affichage h2 { display: none; } #affiches { gap: 8px; } .affiche { border-width: 3px; border-radius: 16px; } .affiche .num { width: 26px; height: 26px; font-size: 14px; top: 15px; left: 5px; }
   .affiche .sous { display: none; }
   #numero, #reponses { gap: 10px; } #support { padding: 10px 14px 6px; border-radius: 20px; }
@@ -274,8 +298,12 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
   #affiches.a7 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .affiche { padding: 6px 6px 4px; } .affiche .vignette, .a7 .affiche .vignette { height: clamp(30px, 11vh, 60px); margin-top: 8px; }
   .affiche .nom, .a4 .affiche .nom { font-size: clamp(13px, 4.2vh, 19px); } .a7 .affiche .nom { font-size: clamp(12px, 3.6vh, 16px); } .a7 .affiche.finale .nom { font-size: clamp(14px, 4.4vh, 20px); }
-  .affiche .etoiles { height: 13px; }
-  .carton { padding: 12px 18px 14px; } .boutons { margin-top: 10px; } .boutons button { min-height: 44px; }
+  .affiche .etoiles, .ferme { height: 13px; } .affiche .vignette, .a4 .affiche .vignette, .a7 .affiche .vignette { height: clamp(24px, 7vh, 60px); margin-top: 6px; }
+  #bravo { padding: 8px 16px; } .carton { width: min(780px, 100%); padding: 8px 18px 12px; border-radius: 24px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 14px; }
+  #bravoEtoiles { height: 40px; justify-content: flex-end; } #bravo h2 { margin: 0; text-align: left; font-size: 34px; } #bravoTexte, #retenir, .boutons { grid-column: 1 / -1; }
+  #bravoTexte { margin-top: 2px; font-size: 16px; } #retenir { margin-top: 6px; padding: 5px 12px; font-size: 15px; } #retenir b { display: inline; margin-right: 8px; }
+  #paquet { grid-column: 1 / -1; margin-top: 8px; padding: 4px 14px; font-size: 14px; } #paquet b { display: inline; font-size: 17px; margin-left: 8px; } .cartes { width: 26px; height: 32px; }
+  .boutons { margin-top: 10px; } .boutons button { min-height: 44px; } .boutons button.gros { font-size: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
