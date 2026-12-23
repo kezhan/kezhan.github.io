@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><title>Galerie des modèles</title>
+<style>body{margin:0;background:#0d3550;overflow:hidden}canvas{display:block}</style>
+<!-- Outil de mise au point : tous les modèles côte à côte. ?t=0.3 fige l'animation, ?vue=dessus|face change l'angle. -->
+<script type="module">
+import * as T from '../moteur/three.min.js';
+const q = new URLSearchParams(location.search);
+const noms = (q.get('m') || 'sousmarin,clown,tortue,dauphin,meduse,pieuvre,requin,baleine,lanterne,calmar,cachalot,baudroie,dumbo,poisson,decor').split(',');
+const r = new T.WebGLRenderer({antialias: true}); document.body.appendChild(r.domElement);
+r.setSize(innerWidth, innerHeight);
+const sc = new T.Scene(); sc.background = new T.Color(0x2a6f95);
+sc.add(new T.HemisphereLight(0xffffff, 0x406080, 2.2));
+const d = new T.DirectionalLight(0xffffff, 2); d.position.set(2, 5, 4); sc.add(d);
+const cols = +q.get('cols') || 5, pas = 3.2;
+const cam = new T.OrthographicCamera(-1, 1, 1, -1, -50, 100);
+const mix = [];
+const charge = new T.GLTFLoader();
+let n = 0;
+for (const [i, nom] of noms.entries()) {
+  charge.load('../modeles/' + nom + '.glb', g => {
+    const o = g.scene;
+    o.traverse(m => { if (m.isMesh) { m.material = new T.MeshLambertMaterial({vertexColors: true, side: T.DoubleSide, transparent: m.material.name === 'verre', opacity: m.material.name === 'verre' ? 0.4 : 1}); if (g.parser.associations.get(m.material)) {} m.frustumCulled = false; } });
+    if (nom === 'decor') { let k = 0; for (const c of [...o.children]) { c.position.set((k % 6) * 2.4 - 6, 0, -Math.floor(k / 6) * 2.5); k++; } o.scale.setScalar(0.55); }
+    o.position.set((i % cols) * pas, -Math.floor(i / cols) * pas, 0);
+    sc.add(o);
+    if (g.animations.length) { const mx = new T.AnimationMixer(o); mx.clipAction(g.animations[0]).play(); mix.push([mx, g.animations[0].duration]); }
+    if (++n === noms.length) document.title = 'pret';
+  });
+}
+const rows = Math.ceil(noms.length / cols);
+const w = cols * pas, h = rows * pas, asp = innerWidth / innerHeight;
+const demi = Math.max(w / asp, h) / 2 + 0.2;
+cam.left = -demi * asp; cam.right = demi * asp; cam.top = demi; cam.bottom = -demi;
+const vue = q.get('vue') || 'trois';
+const c = new T.Vector3((cols - 1) * pas / 2, -(rows - 1) * pas / 2, 0);
+const dir = vue === 'dessus' ? new T.Vector3(0, 1, 0.001) : vue === 'face' ? new T.Vector3(1, 0, 0.001) : vue === 'cote' ? new T.Vector3(0, 0, 1) : new T.Vector3(0.5, 0.35, 1);
+cam.position.copy(c).addScaledVector(dir.normalize(), 20); cam.lookAt(c); cam.updateProjectionMatrix();
+const fige = q.get('t');
+const h0 = new T.Clock();
+r.setAnimationLoop(() => { const dt = h0.getDelta(); for (const [m, dur] of mix) fige !== null ? m.setTime(dur * +fige) : m.update(dt); r.render(sc, cam); });
+</script></html>
