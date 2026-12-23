@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Les détectives de la forêt</title>
-<meta name="description" content="Une forêt qui change avec les saisons, une loupe et un carnet de naturaliste : un jeu d'enquêtes sur les animaux pour les enfants de 4 et 7 ans.">
+<meta name="description" content="Une forêt qui change avec les saisons, une loupe et un carnet de naturaliste : un jeu d’enquêtes sur les animaux pour les enfants de 4 et 7 ans.">
 <meta name="theme-color" content="#2f4a36">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +46,7 @@
 
 <div id="app">
   <header class="barre">
-    <a class="bouton-rond" id="lien-jeux" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jeux</span></a>
+    <a class="bouton-rond" id="lien-jeux" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5.5h-5V20H4z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jeux</span></a>
     <button class="bouton-rond" id="btn-carte" hidden aria-label="Retour à la carte des saisons"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Saisons</span></button>
     <div id="barre-centre"></div>
     <button class="bouton-rond" id="btn-carnet" hidden aria-label="Ouvrir le carnet de naturaliste"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z" fill="#f2c14e" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v16M12 9h4M12 13h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="compte-carnet">0</span></button>
@@ -58,10 +58,10 @@
       <div class="titre-bloc">
         <p class="sur-titre">Animaux et saisons</p>
         <h1><span>Les détectives</span> <span class="h1-or">de la forêt</span></h1>
-        <p class="accroche">Prends ta loupe : la forêt est pleine d'indices !</p>
+        <p class="accroche">Prends ta loupe : la forêt est pleine d’indices !</p>
         <div class="ages">
           <button class="age" data-age="4"><b>4</b><span>ans</span><i>Je cherche les animaux</i></button>
-          <button class="age" data-age="7"><b>7</b><span>ans</span><i>Je mène l'enquête</i></button>
+          <button class="age" data-age="7"><b>7</b><span>ans</span><i>Je mène l’enquête</i></button>
         </div>
       </div>
       <div class="vedette" id="vedette"></div>
@@ -83,7 +83,7 @@
   </main>
 </div>
 
-<!-- Fin d'enquête et carnet : la même double page -->
+<!-- Fin d’enquête et carnet : la même double page -->
 <div class="voile" id="fin" hidden><div class="rayons-fete" aria-hidden="true"></div><div class="fin-dedans" id="fin-dedans" role="dialog" aria-modal="true" aria-label="Enquête résolue"></div></div>
 <div class="voile" id="carnet" hidden><div class="carnet-dedans" id="carnet-dedans" role="dialog" aria-modal="true" aria-label="Carnet de naturaliste"></div></div>
 <canvas id="fete" aria-hidden="true"></canvas>
