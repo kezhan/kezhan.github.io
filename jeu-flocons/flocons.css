@@ -75,6 +75,7 @@ main { position: relative; min-height: 0; }
 .bouton.geant svg { width: 44px; height: 44px; }
 .bouton:disabled { opacity: .45; }
 .bouton.or.geant { animation: appel 2.4s ease-in-out infinite; }
+.bouton.or.geant.calme { animation: none; }
 @keyframes appel { 50% { filter: brightness(1.12) drop-shadow(0 0 14px rgba(246, 200, 95, .7)); } }
 
 /* Accueil */
@@ -122,6 +123,10 @@ h1 span { color: var(--or); }
 .hub-ico { display: none; width: 64px; height: 64px; margin: 0 auto 6px; color: var(--or); }
 .hub-ico svg { width: 100%; height: 100%; }
 .sans-texte .hub-ico { display: block; }
+.paquet { flex: none; margin-top: 12px; min-height: 68px; text-decoration: none; animation: appel 2.4s ease-in-out infinite; }
+.paquet[hidden] { display: none; }
+.bouton.paquet svg:first-child { width: 54px; height: 54px; }
+#barre-centre > span:first-child { white-space: nowrap; }
 .chemin { flex: 1; min-height: 0; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 150px)); align-content: center; gap: clamp(10px, 2.4vw, 30px) clamp(8px, 1.4vw, 18px);
   place-items: center; }
 .boule { position: relative; width: min(100%, 118px); max-height: 100%; aspect-ratio: 1; border: 0; border-radius: 50%; padding: 0; color: var(--encre); font-size: clamp(26px, 3.6vw, 44px); font-weight: 800;
@@ -248,6 +253,8 @@ h1 span { color: var(--or); }
   .age i { font-size: 14px; } .age span { font-size: 20px; }
   .chemin { gap: 6px; }
   #lien-jeux span { display: none; } #lien-jeux { padding: 0 12px; }
+  #barre-centre { gap: 8px; font-size: 18px; } .points { gap: 4px; } .points i { width: 10px; height: 10px; }
+  .paquet { min-height: 56px; } .bouton.paquet svg:first-child { width: 44px; height: 44px; }
 }
 /* Téléphone couché */
 @media (max-height: 460px) {

@@ -2,7 +2,8 @@
  * Une seule grandeur fait tout vivre : T, l'heure de l'horloge en minutes depuis minuit (0 à 1440).
  * Les aiguilles en découlent (celle des heures avance avec celle des minutes) et `peindre()` redessine le village
  * pour cette heure : ciel, soleil, lune, fenêtres, lutins, train, sapin, traîneau.
- * Rien n'est enregistré ni envoyé : ni stockage, ni réseau. */
+ * Rien n'est envoyé. Le navigateur garde seulement le son coupé ou non et le nombre de journées terminées par âge
+ * (clé `horloge-reveillon-v1`), et ../cartes/paquet.js pose un paquet de cartes dans l'album quand une journée est finie. */
 (function () {
 'use strict';
 
@@ -16,6 +17,31 @@ var doux = function (a, b, x) { var k = borne((x - a) / (b - a), 0, 1); return k
 var hex = function (c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; };
 var mel = function (a, b, k) { return 'rgb(' + Math.round(lerp(a[0], b[0], k)) + ',' + Math.round(lerp(a[1], b[1], k)) + ',' + Math.round(lerp(a[2], b[2], k)) + ')'; };
 var polaire = function (r, deg) { var a = (deg - 90) * Math.PI / 180; return [r * Math.cos(a), r * Math.sin(a)]; };
+
+/* ───────────────────────── mémoire, saison, paquet de cartes ───────────────────────── */
+
+var CLE = 'horloge-reveillon-v1', memo = { muet: false, fini: { 4: 0, 7: 0 } };
+try {
+  var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
+  memo.muet = lu.muet === true;
+  [4, 7].forEach(function (a) { var n = lu.fini && lu.fini[a]; if (n > 0 && n < 1e6) memo.fini[a] = Math.floor(n); });
+} catch (e) { /* mémoire illisible ou interdite : le jeu marche sans */ }
+function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* navigation privée */ } }
+
+/* Du 15 novembre au 6 janvier, la fin souhaite un joyeux Noël ; le reste de l'année, le conte reste le même mais on n'y est pas.
+ * ?saison=noel ou ?saison=hors force l'une ou l'autre pour essayer. */
+var NOEL = (function () {
+  var q = /[?&]saison=(noel|hors)/.exec(location.search), d = new Date(), m = d.getMonth(), j = d.getDate();
+  return q ? q[1] === 'noel' : (m === 10 && j >= 15) || m === 11 || (m === 0 && j <= 6);
+})();
+
+/* Un paquet de Cartes des sciences par journée terminée, une fois par jour et par âge (la raison évite les paquets en boucle).
+ * Si ../cartes/paquet.js manque (jeu ouvert seul), la journée se termine sans paquet. */
+document.head.appendChild(document.createElement('script')).src = '../cartes/paquet.js';
+function paquet() {
+  var d = new Date(), jour = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  try { return window.Paquet ? window.Paquet.donner(String(age), 'horloge-' + age + '-' + jour) || '' : ''; } catch (e) { return ''; }
+}
 
 /* ───────────────────────── dessins ───────────────────────── */
 
@@ -416,7 +442,7 @@ var M7 = [
 
 /* ───────────────────────── sons et voix ───────────────────────── */
 
-var ctx = null, muet = false;
+var ctx = null, muet = memo.muet;
 function audio() {
   if (!ctx) { var A = window.AudioContext || window.webkitAudioContext; if (A) { try { ctx = new A(); } catch (e) { ctx = null; } } }
   if (ctx && ctx.state === 'suspended') ctx.resume();
@@ -447,7 +473,9 @@ var sons = {
 var voix = null;
 function choisirVoix() {
   if (!window.speechSynthesis) return;
-  var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+  // une voix installée sur l'appareil d'abord : rien ne part vers un service de synthèse en ligne
+  var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }), sur = v.filter(function (x) { return x.localService; });
+  if (sur.length) v = sur;
   voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
 }
 function dire(txt) {
@@ -528,6 +556,11 @@ function ecran(nom) {
 function titre() {
   toutArreter(); cacherAides(); arreterFeu();
   ecran('titre'); document.body.dataset.type = '';
+  $$('.age').forEach(function (b) {
+    var n = memo.fini[b.dataset.age], md = b.querySelector('.medaille');
+    md.hidden = !n; md.textContent = n > 1 ? '★ ' + n : '★';
+    md.setAttribute('aria-label', n ? 'Journée terminée ' + n + ' fois' : '');
+  });
   el.cadeaux.classList.remove('fete'); pTraineau = null;
   T = 610; decal = CALME.matches ? 440 : 400;   // l'horloge est arrêtée sur 10 h 10, la journée passe sans elle
   var dernier = performance.now(), n = anim.n;
@@ -566,6 +599,10 @@ function mission() {
     el.zone.setAttribute('aria-valuetext', enMots(T));
   }
   dire(m.titre + ' ' + m.consigne);
+  if (age === 4 && m.type === 'heure' && !m.guide) {     // l'enfant ne trouve pas : au bout d'un moment, le bon chiffre se met à briller
+    var ici = idx;
+    plusTard(function () { if (idx === ici && phase === 'mission' && essais === 0 && mod(T - m.cible, 720) !== 0) brillerHeure(mod(m.cible / 60, 12) || 12); }, 14000);
+  }
   if (m.depart != null) allerA(m.depart, function () { if (m.guide) brillerHeure(mod(m.cible / 60, 12) || 12); }, m.type === 'ordre' ? 1200 : 2200);
 }
 
@@ -637,13 +674,18 @@ function reussir() {
 
 function finale() {
   ecran('fin'); document.body.dataset.type = '';
+  memo.fini[age]++; noter();
+  var adresse = paquet(), lien = $('#paquet');
+  lien.hidden = !adresse; if (adresse) lien.href = adresse;
+  $('#final .sur').textContent = NOEL ? 'Minuit sonne !' : 'L’horloge est réparée';
+  $('#final h2').textContent = NOEL ? 'Joyeux Noël\u00a0!' : 'Minuit pile\u00a0!';
   var feter = function () {
     T = 1440; salir();
     [0, 1.1, 2.2, 3.3].forEach(function (q) { sons.dong(q); });
     sons.vive(4.6);
     el.cadeaux.classList.add('fete');
     $('#final').hidden = false;
-    dire('Minuit ! Joyeux Noël ! L’horloge du village est réparée, et le Père Noël est passé juste à l’heure. Bravo !');
+    dire('Minuit ! ' + (NOEL ? 'Joyeux Noël ! ' : '') + 'L’horloge du village est réparée, et le Père Noël est passé juste à l’heure. Bravo !' + (adresse ? ' Tu as gagné un paquet de cartes !' : ''));
     lancerFeu();
     if (CALME.matches) { pTraineau = .5; salir(); return; }
     var n = anim.n, t0 = performance.now();
@@ -752,7 +794,7 @@ function brancher() {
   $('#changer').addEventListener('click', titre);
   $('#maison').addEventListener('click', titre);
   $('#son').addEventListener('click', function () {
-    muet = !muet; this.setAttribute('aria-pressed', muet); this.setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son');
+    muet = !muet; memo.muet = muet; noter(); this.setAttribute('aria-pressed', muet); this.setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son');
     if (muet && window.speechSynthesis) speechSynthesis.cancel(); else audio();
   });
   window.addEventListener('resize', cadrer);
@@ -829,5 +871,8 @@ function arreterFeu() { feu.n++; feu.p = []; var cv = $('#feu'); cv.getContext('
 
 /* ───────────────────────── départ ───────────────────────── */
 
-construire(); preparer(); decor(); cadrer(); brancher(); titre();
+construire(); preparer(); decor(); cadrer(); brancher();
+if (muet) { $('#son').setAttribute('aria-pressed', 'true'); $('#son').setAttribute('aria-label', 'Remettre le son'); }
+if (!NOEL) $('#accueil .sur').textContent = 'Il était une fois, un 24 décembre…';
+titre();
 })();

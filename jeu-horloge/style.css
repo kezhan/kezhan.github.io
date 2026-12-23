@@ -154,6 +154,17 @@ h2 { color: var(--or); }
 .choix button:first-child { background: var(--or); box-shadow: 0 5px 0 #b5802f; }
 .choix a { background: transparent; color: #fff8ec; box-shadow: inset 0 0 0 2px rgba(255, 248, 236, .6); }
 .choix :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.choix button { display: inline-flex; align-items: center; gap: 8px; } .choix svg { width: 22px; height: 22px; flex: none; }
+.age { position: relative; }
+.medaille { position: absolute; right: -6px; top: -8px; min-width: 38px; height: 38px; padding: 0 9px; border-radius: 999px; background: var(--or); color: #7a4a10;
+  font: 800 20px/38px "Baloo 2", sans-serif; font-style: normal; text-align: center; box-shadow: 0 3px 0 #b5802f, 0 0 0 3px #fff8ec; transform: rotate(8deg); }
+.medaille[hidden] { display: none; }
+#paquet { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 8px 18px 8px 12px; border-radius: 22px; background: linear-gradient(#ffe69a, var(--or)); color: var(--encre);
+  font: 800 clamp(17px, 2.8vh, 22px)/1.1 "Baloo 2", sans-serif; text-decoration: none; box-shadow: 0 6px 0 #b5802f, 0 12px 24px rgba(0, 0, 0, .3); animation: paquet 1.8s ease-in-out infinite; }
+#paquet[hidden] { display: none; }
+#paquet svg { width: 54px; height: 54px; flex: none; } #paquet .va { width: 26px; height: 26px; margin-left: auto; }
+#paquet:hover, #paquet:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@keyframes paquet { 50% { transform: translateY(-3px) rotate(-.6deg); filter: brightness(1.08); } }
 #final { animation-duration: 1s; padding-top: 14px; padding-bottom: 16px; -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(13, 18, 56, .78); }
 #final h2 { font-size: clamp(34px, 6.4vh, 58px); }
 #final .histoire { margin-bottom: 10px; }
@@ -176,6 +187,7 @@ h2 { color: var(--or); }
   #redire { width: 44px; height: 44px; }
   #final { padding-top: 10px; padding-bottom: 12px; } #final .sur { font-size: 13px; } #final .histoire { font-size: 14.5px; margin-bottom: 8px; }
   #final .choix button, #final .choix a { padding: 8px 16px; font-size: 16px; }
+  #paquet { margin-bottom: 8px; padding: 4px 14px 4px 8px; } #paquet svg { width: 40px; height: 40px; }
 }
 @media (max-height: 460px) {
   #guirlande { height: 30px; } #guirlande i { transform: scale(.7); transform-origin: 50% 0; top: 2px; } #guirlande i:nth-child(2n) { top: 5px; }
@@ -196,7 +208,7 @@ h2 { color: var(--or); }
   #carte, .voile { left: 10px; right: 10px; width: auto; }
   #carte { top: 40px; }
   .voile { top: 14px; }
-  h1, h2 { font-size: clamp(34px, 9vw, 60px); }
+  h1, h2 { font-size: clamp(34px, 9vw, 60px); } #final h2 { font-size: clamp(30px, 9vw, 58px); }
   .ico, .badge { width: 64px; height: 64px; min-width: 64px; } .badge { font-size: 40px; } .badge.long { font-size: 19px; max-width: 110px; }
   .tuile .ico { width: min(21vw, 100px); height: min(21vw, 100px); } #carte.ordre #images { gap: 6px; }
   #titre { font-size: 19px; } #consigne { font-size: 15px; } #aide { font-size: 14px; }

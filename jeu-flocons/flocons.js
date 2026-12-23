@@ -338,6 +338,13 @@ function verifier() {
   return lignes;
 }
 
+/* ---------- Le paquet de Cartes des sciences ----------
+ * Une série de dix défis terminée pose un paquet dans l'album de l'enfant, une seule fois par âge (la raison le garantit).
+ * ../cartes/paquet.js fait ce travail ; s'il manque (jeu ouvert seul), la série se termine sans paquet. */
+document.head.appendChild(document.createElement('script')).src = '../cartes/paquet.js';
+const paquet = a => { try { return window.Paquet && memo.fait[a].length === 10 ? window.Paquet.donner(String(a), 'flocons-defis-' + a) || '' : ''; } catch (e) { return ''; } };
+const melange = l => { const m = [...l]; for (let i = m.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; } return m; };
+
 /* ---------- Écrans ---------- */
 let age = 7, courant = null;
 const centreBarre = $('#barre-centre');
@@ -398,8 +405,10 @@ const Hub = {
       li.append(b); ol.append(li);
     }
     $('#hub-nb').textContent = memo.flocons.length;
+    const adresse = paquet(age), lien = $('#hub-paquet');          // un paquet attend aussi l'enfant qui avait tout fini avant
+    lien.hidden = !adresse; if (adresse) lien.href = adresse;
     this.statique();
-    if (fini) setTimeout(() => { son.bravo(); feter(innerWidth / 2, innerHeight * .4, 90); }, 350);
+    if (fini || adresse) setTimeout(() => { son.bravo(); feter(innerWidth / 2, innerHeight * .4, 90); if (adresse) setTimeout(() => son.garde(), 700); }, 350);
   },
   statique() {
     document.querySelectorAll('#chemin canvas').forEach(cv => {
@@ -422,7 +431,7 @@ $('#hub-atelier').addEventListener('click', () => { son.clic(); aller('atelier')
 
 /* Les défis des 7 ans */
 function dessinerPliage(cv, spec) {
-  const [c, w, h] = ajuster(cv), v = vuePlie(spec.n, w, h, .7), k = Math.min(8, v.s * DPR);
+  const [c, w, h] = ajuster(cv), v = vuePlie(spec.n, w, h, .9), k = Math.min(8, v.s * DPR);
   voir(c, v); pile(c, { ombre: sprite(spec, k, 'ombre') }); poser(c, sprite(spec, k, 'plie'));
 }
 const Defi = {
@@ -432,7 +441,8 @@ const Defi = {
     centreBarre.innerHTML = `<span>Défi ${i + 1}</span>` + points(i, memo.fait[7]);
     $('#defi-axes-nb').textContent = d.n + ' axes'; $('#defi-axes').setAttribute('aria-pressed', 'false');
     const zone = $('#defi-choix'); zone.innerHTML = ''; 
-    d.ordre.forEach((o, rang) => {
+    this.nouveau = false;
+    (memo.fait[7].includes(i) ? melange(d.ordre) : d.ordre).forEach((o, rang) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'pliage'; b.dataset.o = o;
       b.setAttribute('aria-label', `Pliage ${rang + 1}`); b.append(document.createElement('canvas'));
       b.addEventListener('click', () => this.choisir(o)); zone.append(b);
@@ -457,11 +467,11 @@ const Defi = {
     const e = ecart(this.specs[0], this.specs[this.o]), msg = $('#defi-msg');
     if (e.nb === 0) {
       this.etat = 'bravo'; son.bravo(); feter(...centre($('#defi-scene')));
-      if (!memo.fait[7].includes(this.i)) { memo.fait[7].push(this.i); noter(); majCiel(); }
+      if (!memo.fait[7].includes(this.i)) { memo.fait[7].push(this.i); this.nouveau = true; noter(); majCiel(); }
       centreBarre.innerHTML = `<span>Défi ${this.i + 1}</span>` + points(this.i, memo.fait[7]);
       $('#defi-question').textContent = 'Les deux flocons sont pareils !';
       msg.className = 'bravo'; msg.textContent = 'Bravo !';
-      const b = $('#defi-suivant'); b.hidden = false; b.firstChild.textContent = this.i === 9 ? 'Terminer' : 'Défi suivant'; b.focus({ preventScroll: true });
+      const b = $('#defi-suivant'); b.hidden = false; b.firstChild.textContent = this.i === 9 || (this.nouveau && memo.fait[7].length === 10) ? 'Terminer' : 'Défi suivant'; b.focus({ preventScroll: true });
     } else {
       this.etat = 'diff'; this.diff = e.cv; this.essayes.add(this.o); son.oups();
       $('#defi-question').textContent = 'Presque ! Ce n\u2019est pas tout à fait le même.';
@@ -508,7 +518,7 @@ const Defi = {
 };
 $('#defi-axes').addEventListener('click', e => { Defi.axes = !Defi.axes; e.currentTarget.setAttribute('aria-pressed', Defi.axes); Defi.sale = true; son.clic(); });
 $('#defi-encore').addEventListener('click', () => { son.clic(); Defi.montrerChoix(); Defi.statique(); });
-$('#defi-suivant').addEventListener('click', () => { son.clic(); if (Defi.i === 9) aller('hub', true); else aller('defi', Defi.i + 1); });
+$('#defi-suivant').addEventListener('click', () => { son.clic(); const tout = memo.fait[7].length === 10; if (Defi.i === 9 || (Defi.nouveau && tout)) aller('hub', tout && Defi.nouveau); else aller('defi', Defi.i + 1); });
 
 /* Les miroirs des 4 ans */
 const HAUT = { boule: -100, sapin: -95, etoile: -100, coeur: -51 }, BAS = { boule: 100, sapin: 72, etoile: 46, coeur: 80 };
@@ -518,7 +528,8 @@ const Miroir = {
     centreBarre.innerHTML = points(i, memo.fait[4]);
     const zone = $('#miroir-choix'); zone.innerHTML = '';
     zone.style.setProperty('--col', m.options.length > 3 ? 2 : 1); zone.style.setProperty('--nb', m.options.length); zone.style.setProperty('--cote', ['', '', 'min(200px, 30vh)', 'min(170px, 21vh)', 'min(150px, 26vh)'][m.options.length]);
-    m.ordre.forEach((o, rang) => {
+    this.nouveau = false;
+    (memo.fait[4].includes(i) ? melange(m.ordre) : m.ordre).forEach((o, rang) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'piece'; b.dataset.o = o; b.setAttribute('aria-label', `Morceau ${rang + 1}`);
       b.append(document.createElement('canvas')); b.addEventListener('click', () => this.choisir(o, b)); zone.append(b);
     });
@@ -559,7 +570,7 @@ const Miroir = {
       if (q >= 1) {
         if (bon) {
           this.phase('bravo', t); feter(...centre($('#miroir-scene')));
-          if (!memo.fait[4].includes(this.i)) { memo.fait[4].push(this.i); noter(); majCiel(); }
+          if (!memo.fait[4].includes(this.i)) { memo.fait[4].push(this.i); this.nouveau = true; noter(); majCiel(); }
           centreBarre.innerHTML = points(this.i, memo.fait[4]); $('#miroir-suivant').hidden = false; $('#miroir-suivant').focus({ preventScroll: true });
         } else {
           this.essayes.add(this.o); this.bouton.disabled = true; this.bouton.classList.remove('choisie'); this.o = undefined; this.pose = false; this.sprites(k);
@@ -594,7 +605,7 @@ const Miroir = {
     if (this.etat === 'bravo') etincelles(c, t, R * 1.02, 11);
   },
 };
-$('#miroir-suivant').addEventListener('click', () => { son.clic(); if (Miroir.i === 9) aller('hub', true); else aller('miroir', Miroir.i + 1); });
+$('#miroir-suivant').addEventListener('click', () => { son.clic(); const tout = memo.fait[4].length === 10; if (Miroir.i === 9 || (Miroir.nouveau && tout)) aller('hub', tout && Miroir.nouveau); else aller('miroir', Miroir.i + 1); });
 
 /* L'atelier libre */
 const TAILLE = { 1: 17, 2: 15, 4: 12, 6: 9 };
@@ -614,7 +625,7 @@ const At = {
     $('#teintes').innerHTML = Object.keys(TEINTES).map(k => `<button type="button" class="teinte" data-t="${k}" aria-label="Papier ${k}" aria-pressed="${k === this.teinte}" style="background:radial-gradient(circle at 35% 30%, ${TEINTES[k][0]}, ${TEINTES[k][1]})"></button>`).join('');
     this.etat = 'plie'; this.panneaux(); this.refaire();
   },
-  panneaux() { $('#at-plie').hidden = this.etat !== 'plie'; $('#at-ouvert').hidden = this.etat !== 'ouvert'; $('#at-annuler').disabled = !this.cuts.length; },
+  panneaux() { $('#at-plie').hidden = this.etat !== 'plie'; $('#at-ouvert').hidden = this.etat !== 'ouvert'; $('#at-annuler').disabled = !this.cuts.length; $('#at-deplier').classList.toggle('calme', !this.cuts.length); },
   refaire() { this.k = 0; this.masque = null; this.S = null; this.compo = null; this.sale = true; },
   preparer(k) { const s = this.spec(); this.k = k; this.plie = sprite(s, k, 'plie'); this.ombre = sprite(s, k, 'ombre'); },
   lireMasque(cuts = this.cuts) { const m = sprite({ ...this.spec(), cuts }, 2, 'plat'); return { d: m.getContext('2d').getImageData(0, 0, m.width, m.height).data, w: m.width, h: m.height }; },
@@ -631,7 +642,7 @@ const At = {
       c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.drawImage(this.plie, 0, 0);
       this.chutes.push({ s, t0: performance.now(), vr: hasard(-.5, .5), vx: hasard(-12, 12) });
     }
-    this.cuts.push(cut); this.refaire(); this.panneaux(); return true;
+    this.cuts.push(cut); this.dejaCoupe = true; this.refaire(); this.panneaux(); return true;
   },
   finTrait(pts) {
     let long = 0; for (let i = 1; i < pts.length; i++) long += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
@@ -657,7 +668,8 @@ const At = {
     son.clic(); this.etat = 'anim'; this.sens = 1; this.t0 = 0; this.pas = -1; this.chutes = []; this.trait = this.apercu = null; this.panneaux();
   },
   dessiner(t) {
-    const cv = $('#atelier-scene'), anime = this.etat === 'anim' || this.etat === 'ouvert' || this.etat === 'envol' || this.chutes.length || this.trait || this.apercu;
+    const cv = $('#atelier-scene'), montre = this.etat === 'plie' && !this.cuts.length && !this.dejaCoupe && !this.trait && !this.apercu,
+      anime = this.etat === 'anim' || this.etat === 'ouvert' || this.etat === 'envol' || this.chutes.length || this.trait || this.apercu || (montre && !calme);
     if (!anime && !this.sale) return; this.sale = false;
     const [c, w, h] = ajuster(cv), v0 = vuePlie(this.n, w, h, .8), v1 = vueOuverte(w, h, .86), k = Math.min(8, v0.s * DPR);
     this.vue = v0;
@@ -673,6 +685,11 @@ const At = {
         c.lineJoin = c.lineCap = 'round'; c.beginPath(); c.moveTo(...this.trait[0]); for (const p of this.trait) c.lineTo(...p);
         c.strokeStyle = 'rgba(9,12,40,.55)'; c.lineWidth = 3.4; c.stroke(); c.strokeStyle = '#d8443a'; c.lineWidth = 1.7; c.setLineDash([4, 3]); c.stroke(); c.setLineDash([]);
         const p = this.trait[this.trait.length - 1]; c.fillStyle = '#d8443a'; c.beginPath(); c.arc(p[0], p[1], 3, 0, TAU); c.fill();
+      }
+      if (montre) {                        // rien n'est encore découpé : « touche ici »
+        const p = this.n === 1 ? [45, 0] : pol(56, al(this.n) / 2), q = calme ? .5 : (t / 1400) % 1, r = TAILLE[this.n] * .75;
+        c.lineWidth = 2.2; c.strokeStyle = `rgba(216,68,58,${calme ? .9 : 1 - q})`; c.beginPath(); c.arc(p[0], p[1], r * (.7 + q * 1.3), 0, TAU); c.stroke();
+        c.fillStyle = 'rgba(216,68,58,.85)'; c.beginPath(); c.arc(p[0], p[1], r * .5, 0, TAU); c.fill();
       }
       if (this.apercu) { c.beginPath(); tracer(c, ptsDecoupe(this.apercu)); c.fillStyle = 'rgba(216,68,58,.35)'; c.fill(); c.strokeStyle = '#d8443a'; c.lineWidth = 1.4; c.setLineDash([3, 3]); c.stroke(); c.setLineDash([]); }
       return;
