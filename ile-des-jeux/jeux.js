@@ -113,6 +113,8 @@ window.ILE_DES_JEUX = {
      texte: "Douze métiers, leurs outils et leurs lieux : qui fait quoi, qui a besoin de qui, du blé au pain."},
     {dossier: 'jeu-3d-abeilles', titre: "La ruche en 3D", quartier: 'sciences', lieu: 'abeilles',
      texte: "Vole de fleur en fleur et entre dans la ruche : nectar, pollen, reine, alvéoles, miel et danse des abeilles."},
+    {dossier: 'jeu-orthographe', titre: "La chasse aux mots", quartier: 'lettres', lieu: 'orthographe',
+     texte: "Les lettres, les syllabes et l'orthographe avec Pépin l'écureuil : o, au, eau, lettres muettes, a ou à, et ou est."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
