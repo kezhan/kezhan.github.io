@@ -26,11 +26,11 @@ const NEIGE = (() => {
   // part: share of the flakes; taille: diameter; chute: fall speed; balance: sway width; vent: how much of the wind
   // it takes; suit: how much it follows the view when it slides (1: with the ground); net: how sharp its edge is
   const PLANS = [
-    {nom: "loin", part: .46, taille: [2.6, 4.2], chute: [16, 27], alpha: [.6, .92], balance: [2, 5], vent: .4, suit: 1, net: .9},
-    {nom: "milieu", part: .38, taille: [4.6, 7.4], chute: [34, 52], alpha: [.8, 1], balance: [5, 11], vent: .75, suit: 1.08, net: .7},
-    {nom: "pres", part: .16, taille: [11, 19], chute: [66, 98], alpha: [.5, .8], balance: [9, 18], vent: 1.25, suit: 1.25, net: .22}
+    {nom: "loin", part: .3, taille: [3, 4.8], chute: [17, 28], alpha: [.7, .95], balance: [2, 5], vent: .4, suit: 1, net: .9},
+    {nom: "milieu", part: .42, taille: [6, 9.5], chute: [36, 54], alpha: [.85, 1], balance: [5, 11], vent: .75, suit: 1.08, net: .78},
+    {nom: "pres", part: .28, taille: [13, 22], chute: [68, 100], alpha: [.7, .95], balance: [9, 18], vent: 1.25, suit: 1.25, net: .46}
   ];
-  const MARGE = 28, PAR_100000 = 11.5, MINI = 22, MAXI = 170;   // flakes per 100 000 px² of screen
+  const MARGE = 28, PAR_100000 = 12, MINI = 24, MAXI = 180;   // flakes per 100 000 px² of screen
   const entre = (a, b) => a + Math.random() * (b - a);
   const tour = (v, n) => ((v % n) + n) % n;
 
@@ -78,15 +78,15 @@ const NEIGE = (() => {
       }
     }
   }
-  // a flake of a plane: a soft white disc inside a faint grey-blue halo, so that it shows on the pale paths and on
+  // a flake of a plane: a soft white disc inside a grey-blue halo, so that it shows on the pale paths and on
   // the snow as well as on the grass; the nearest ones are out of focus, all halo
   function dessin(plan, k){
     const r = plan.taille[1] / 2 * k, m = 2, t = Math.ceil(2 * r) + 2 * m, c = document.createElement("canvas");
     c.width = c.height = t;
     const g = c.getContext("2d"), n = plan.net, coeur = n * .62;
     const disque = (stops) => { const d = g.createRadialGradient(t / 2, t / 2, 0, t / 2, t / 2, r); stops.forEach(([o, col]) => d.addColorStop(o, col)); g.fillStyle = d; g.fillRect(0, 0, t, t); };
-    disque([[0, "rgba(108,134,190,0)"], [coeur * .8, "rgba(108,134,190,.3)"], [coeur + (1 - coeur) * .45, "rgba(108,134,190,.16)"], [1, "rgba(108,134,190,0)"]]);
-    disque([[0, "rgba(255,255,255,1)"], [coeur, "rgba(255,255,255,.97)"], [coeur + (1 - coeur) * .55, "rgba(240,246,255,.42)"], [1, "rgba(226,238,255,0)"]]);
+    disque([[0, "rgba(92,120,184,0)"], [coeur * .85, "rgba(92,120,184,.5)"], [coeur + (1 - coeur) * .5, "rgba(92,120,184,.26)"], [1, "rgba(92,120,184,0)"]]);
+    disque([[0, "rgba(255,255,255,1)"], [coeur, "rgba(255,255,255,1)"], [coeur + (1 - coeur) * .5, "rgba(244,249,255,.5)"], [1, "rgba(230,240,255,0)"]]);
     return c;
   }
   return {PLANS, Champ, dessin};

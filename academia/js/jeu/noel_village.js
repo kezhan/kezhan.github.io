@@ -18,7 +18,7 @@ const NOEL_LUMIERES = [[41, 331], [78, 333], [116, 333], [149, 331], [186, 327],
 const NOEL_ETOILE = [144, 36];
 const NOEL_TEINTES = [0xFF5A6A, 0xFFD84D, 0x5FB8FF, 0xFF8FD0, 0xFFF3B0];   // the bulbs' colours, in the drawing's order
 const NOEL_ANCRES = {sapin_noel: [.5, NOEL_PIED[1] / NOEL_HAUTEUR], cadeaux_noel: [.5, 114 / 120], boule: [.5, 32 / 56]};
-const CIEL_NOEL = {jour: 0xE1E8F7, soir: 0xA9B4EA};   // the snowy sky's tint over the village, by day and in the evening
+const CIEL_NOEL = {soir: 0xC2CDF7};   // the blue hour: the tint of the snow on the ground in the evening
 const HEURE_DU_MATIN = 8;   // the tree is lit from HEURE_DU_SOIR (js/surprises.js) to this hour
 
 // the tree on the map, its two tiles blocked (js/jeu/carte.js)
@@ -40,10 +40,10 @@ function voeuNoel(){
 
 /* ---------- the snow lying on the village ----------
    Drawn by the game itself from the village's own drawings, once per visit (no picture to load):
-   1. on the grass, wide patches of snow under the paths and the square, which stay clear;
-   2. on the roofs, the trees, the forest, the well, the rocks and the Christmas tree, a cap of snow wherever a
-      drawing has an edge open to the sky: white, a pale blue line under it, its thickness uneven like fallen snow.
-      Thin things (a pole, a mast) get none. The caps of a sheet are one picture laid out like the sheet, at 4 pixels
+   1. on the ground, a white mantle in place of the grass, under the paths and the square, which stay clear;
+   2. on the roofs, the trees, the forest, the well, the rocks and the Christmas tree, a thick rounded cap of snow
+      wherever a drawing has an edge open to the sky: white, a pale blue line under it, uneven like fallen snow.
+      Thin things (a pole, a mast) get none. A drift lies at the foot of the trees, the well and the rocks. The caps of a sheet are one picture laid out like the sheet, at 4 pixels
       per world unit in both qualities; each cap is posed over its drawing and fades with it. */
 const NEIGE_POSEE = (() => {
   const PX = 4;   // pixels of the caps per world unit
@@ -56,17 +56,19 @@ const NEIGE_POSEE = (() => {
   function coiffer(d, graine, haut = 0){
     const w = d.width, h = d.height, p = d.data, plein = (x, y) => p[(y * w + x) * 4 + 3] > 120, neige = new Uint8Array(w * h);
     for (let x = 0; x < w; x++) {
-      const epais = Math.round(7 + 2 * Math.sin(x * .19 + graine) + 1.3 * Math.sin(x * .53 + 2.3 * graine));
+      const epais = Math.round(10 + 2.4 * Math.sin(x * .17 + graine) + 1.6 * Math.sin(x * .47 + 2.3 * graine));
       let vide = 9;
       for (let y = 0; y < h; y++) {
         if (!plein(x, y)) { vide++; continue; }
         if (vide >= 3 && y >= haut) {   // an edge open to the sky: the wide enough part of the drawing under it gets its snow
-          let x0 = x, x1 = x; const yl = Math.min(h - 1, y + 2);
+          let x0 = x, x1 = x; const yl = Math.min(h - 1, y + 4);
           while (x0 > 0 && plein(x0 - 1, yl)) x0--; while (x1 < w - 1 && plein(x1 + 1, yl)) x1++;
-          if (plein(x, yl) && x1 - x0 >= 7) {
-            const bord = Math.min(x - x0, x1 - x), e = Math.max(2, Math.min(epais, 2 + bord));   // thinner at its ends
-            for (let k = 0; k < e && y + k < h && plein(x, y + k); k++) neige[(y + k) * w + x] = k === e - 1 ? 2 : 1;
-            if (y > 0 && p[((y - 1) * w + x) * 4 + 3] > 10) neige[(y - 1) * w + x] = 3;   // the drawing's own soft edge
+          if (plein(x, yl) && x1 - x0 >= 9) {
+            const bord = Math.min(x - x0, x1 - x), e = Math.max(3, Math.min(epais, Math.round(3 + bord * 1.1)));   // rounded at its ends
+            for (let k = 0; k < e && y + k < h && plein(x, y + k); k++) neige[(y + k) * w + x] = k >= e - 2 ? 2 : 1;
+            const dessus = Math.min(3, bord >> 1);   // heaped a little above the edge
+            for (let k = 1; k <= dessus && y - k >= 0; k++) neige[(y - k) * w + x] = 1;
+            if (y - dessus - 1 >= 0) neige[(y - dessus - 1) * w + x] = neige[(y - dessus - 1) * w + x] || 3;
           }
         }
         vide = 0;
@@ -75,8 +77,8 @@ const NEIGE_POSEE = (() => {
     for (let i = 0; i < w * h; i++) {
       const n = neige[i], j = i * 4;
       if (!n) { p[j + 3] = 0; continue; }
-      const bleu = n === 2; p[j] = bleu ? 205 : 255; p[j + 1] = bleu ? 221 : 255; p[j + 2] = bleu ? 244 : 255;
-      if (n !== 3) p[j + 3] = 255;
+      const bleu = n === 2; p[j] = bleu ? 200 : 255; p[j + 1] = bleu ? 217 : 255; p[j + 2] = bleu ? 243 : 255;
+      p[j + 3] = n === 3 ? 130 : 255;
     }
     return d;
   }
@@ -108,39 +110,65 @@ const NEIGE_POSEE = (() => {
     scene.textures.addCanvas(cle, c).setFilter(Phaser.Textures.FilterMode.LINEAR);
     return cle;
   }
-  // the patches of snow on the grass: painted over a copy of the grass's own wash of greens (vh_herbe_fond,
-  // js/jeu/decor_village_hd.js), which takes its place under the paths and the square: nothing more to draw each frame
+  // the snow on the ground: a white mantle with soft blue hollows, painted once and put in place of the grass's wash
+  // of greens (vh_herbe_fond, js/jeu/decor_village_hd.js) under the paths and the square, which stay clear: nothing
+  // more to draw each frame. The tufts, the clover and the flowers of the meadow show through it. In the evening the
+  // same picture takes the blue of the hour (a tint costs nothing)
   function sol(scene){
     const herbe = scene.children.list.find(o => o.texture && o.texture.key === "vh_herbe_fond");
-    if (!herbe) return;
+    if (!herbe) return null;
     if (!scene.textures.exists("neige_sol")) {
       const k = 16, c = document.createElement("canvas"); c.width = LARG * k; c.height = HAUT * k;
       const g = c.getContext("2d"), hasard = VILLAGE_HD.hasard;
-      g.drawImage(herbe.texture.getSourceImage(), 0, 0, c.width, c.height);
-      g.fillStyle = "rgba(240,246,255,.1)"; g.fillRect(0, 0, c.width, c.height);
-      for (let i = 0; i < 120; i++) {   // drifts lying on the ground: wider than deep, white with a pale blue rim
-        const x = hasard(i, 41) * c.width, y = hasard(i, 42) * c.height, r = (1 + hasard(i, 43) * 2.3) * k, d = g.createRadialGradient(0, 0, 0, 0, 0, r);
-        d.addColorStop(0, "rgba(255,255,255,.96)"); d.addColorStop(.84, "rgba(252,254,255,.94)"); d.addColorStop(.92, "rgba(210,225,247,.7)"); d.addColorStop(1, "rgba(210,225,247,0)");
-        g.save(); g.translate(x, y); g.scale(1, .55 + hasard(i, 44) * .2); g.fillStyle = d; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore();
-      }
+      g.fillStyle = "#F6F9FF"; g.fillRect(0, 0, c.width, c.height);
+      const tache = (i, n, couleur, a, rmin, rmax) => {
+        const x = hasard(i, n) * c.width, y = hasard(i, n + 1) * c.height, r = (rmin + hasard(i, n + 2) * (rmax - rmin)) * k, d = g.createRadialGradient(0, 0, 0, 0, 0, r);
+        d.addColorStop(0, `rgba(${couleur},${a})`); d.addColorStop(.55, `rgba(${couleur},${a * .6})`); d.addColorStop(1, `rgba(${couleur},0)`);
+        g.save(); g.translate(x, y); g.scale(1, .6); g.fillStyle = d; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore();
+      };
+      for (let i = 0; i < 110; i++) tache(i, 41, "205,221,246", .55, 1.2, 3.4);   // hollows in the snow
+      for (let i = 0; i < 70; i++) tache(i, 51, "255,255,255", .9, .8, 2.2);      // and brighter mounds
+      // the forest's shade along the edges
+      const bord = (x0, y0, x1, y1) => { const d = g.createLinearGradient(x0, y0, x1, y1); d.addColorStop(0, "rgba(126,150,200,.8)"); d.addColorStop(1, "rgba(126,150,200,0)"); return d; };
+      const e = 3.2 * k;
+      g.fillStyle = bord(0, 0, 0, e); g.fillRect(0, 0, c.width, e);
+      g.fillStyle = bord(0, c.height, 0, c.height - e); g.fillRect(0, c.height - e, c.width, e);
+      g.fillStyle = bord(0, 0, e, 0); g.fillRect(0, 0, e, c.height);
+      g.fillStyle = bord(c.width, 0, c.width - e, 0); g.fillRect(c.width - e, 0, e, c.height);
       scene.textures.addCanvas("neige_sol", c).setFilter(Phaser.Textures.FilterMode.LINEAR);
     }
-    herbe.setTexture("neige_sol").setDisplaySize(LARG * CASE, HAUT * CASE);
+    return herbe.setTexture("neige_sol").setDisplaySize(LARG * CASE, HAUT * CASE);
+  }
+  // a drift at the foot of a tree: a low white mound, a pale blue rim around it
+  function congere(scene){
+    if (scene.textures.exists("neige_congere")) return;
+    const c = document.createElement("canvas"); c.width = 96; c.height = 30;
+    const g = c.getContext("2d");
+    g.fillStyle = "#C3D5F2"; g.beginPath(); g.ellipse(48, 30, 47, 29, 0, Math.PI, 0); g.fill();
+    g.fillStyle = "#FFFFFF"; g.beginPath(); g.ellipse(48, 30, 43, 24, 0, Math.PI, 0); g.fill();
+    scene.textures.addCanvas("neige_congere", c).setFilter(Phaser.Textures.FilterMode.LINEAR);
   }
   // everything posed over the village as it is drawn now; returns the caps, each with its drawing (cap.dessous)
+  const CONGERES = /^(arbre_|grand_|sapin|foret_sapin|foret_rond|foret_cerisier|puits$|rochers$)/;
   function poser(scene){
     const caps = [];
-    if (typeof PIECES_VILLAGE !== "object" || !scene.villageHD) return caps;
-    sol(scene);
+    if (typeof PIECES_VILLAGE !== "object" || !scene.villageHD) return {caps, sol: null};
+    const herbe = sol(scene);
     ["nature", "maisons"].forEach(n => planche(scene, n));
+    congere(scene);
     scene.children.list.slice().forEach(im => {
       const t = im.texture && im.texture.key, n = im.frame && im.frame.name;
       if ((t !== "vh_nature" && t !== "vh_maisons") || !PIECES[n] || !scene.textures.get("neige_" + t.slice(3)).has(n)) return;
       const cap = scene.add.image(im.x, im.y, "neige_" + t.slice(3), n).setOrigin(im.originX, im.originY).setFlipX(im.flipX).setDepth(im.depth + .05);
       cap.setScale(im.displayWidth / cap.width, im.displayHeight / cap.height); cap.dessous = im;
       caps.push(cap);
+      if (CONGERES.test(n)) {   // its drift, just in front of its foot
+        const l = im.displayWidth * (n.startsWith("sapin") || n.startsWith("foret_sapin") ? .5 : n === "rochers" || n === "puits" ? .8 : .42);
+        const d = scene.add.image(im.x, im.y + 1.5, "neige_congere").setOrigin(.5, 1).setDepth(im.depth + .06);
+        d.setDisplaySize(l, l * .22); d.dessous = im; caps.push(d);
+      }
     });
-    return caps;
+    return {caps, sol: herbe};
   }
   return {poser, image, PX};
 })();
@@ -162,7 +190,7 @@ class FloconNoel extends Phaser.GameObjects.Image {
 
 class NoelVillage {
   constructor(scene){
-    this.s = scene; this.vise = false; this.anim = !calme(); this.boules = []; this.lueurs = []; this.cadeaux = null; this.sapin = null; this.voile = null; this.cielTw = null; this.champ = null;
+    this.s = scene; this.vise = false; this.anim = !calme(); this.boules = []; this.lueurs = []; this.cadeaux = null; this.sapin = null; this.sol = null; this.champ = null;
     const e = scene.carte.elements.find(x => x.type === "sapin_noel");
     if (!e || !scene.textures.exists("pl_sapin_noel")) return;
     this.pied = {x: (e.x + e.w / 2) * CASE, y: (e.y + e.h) * CASE};
@@ -203,13 +231,13 @@ class NoelVillage {
       if (this.cadeaux && this.anim) this.s.tweens.add({targets: this.cadeaux, scaleY: this.cadeaux.scaleY * 1.06, duration: 420, yoyo: true, repeat: -1, repeatDelay: 2200, ease: "Sine.easeInOut"});
     } else if (!cadeau && this.cadeaux) { this.s.tweens.killTweensOf(this.cadeaux); this.cadeaux.destroy(); this.cadeaux = null; }
   }
-  // the light of the hour (ciel), and in the evening a warm halo around the tree and on the ground at its foot, each bulb glowing softly in its colour, the star and
+  // the evening: the snow on the ground turns blue (teinterSol), a warm halo around the tree and on the ground at its foot, each bulb glowing softly in its colour, the star and
   // its sparkle; all of it over the dusk, like the lanterns
   eclairer(){
     const s = this.s, soir = soirNoel(s), bleu = soir && !(s.histoire && s.histoire.voile), cle = soir + "|" + bleu;
     if (cle === this.soir || !this.sapin) return;
     const avant = this.soir; this.soir = cle;
-    if (QUALITE !== "leger") this.ciel(soir ? (bleu ? CIEL_NOEL.soir : 0xFFFFFF) : CIEL_NOEL.jour, avant !== null);   // light pictures: no tint (one whole layer less to draw)
+    this.teinterSol();
     if (avant !== null && avant.startsWith(String(soir))) return;   // only the dusk changed: the lights stay as they are
     this.lueurs.forEach(g => { s.tweens.killTweensOf(g); g.destroy(); }); this.lueurs = [];
     if (!soir) return;
@@ -221,10 +249,10 @@ class NoelVillage {
       return g;
     };
     const battre = (g, vers, duree, delai = 0) => { if (g && this.anim) s.tweens.add({targets: g, alpha: vers, duration: duree, delay: delai, yoyo: true, repeat: -1, ease: "Sine.easeInOut"}); };
-    const coeur = this.point([144, 250]), sol = poser({x: this.pied.x, y: this.pied.y - 1}, 6.4, 0xFFC56E, .3);
+    const coeur = this.point([144, 250]), sol = poser({x: this.pied.x, y: this.pied.y - 1}, 4.2, 0xFFC56E, .36);
     if (sol) sol.setScale(sol.scaleX, sol.scaleY * .36);   // the light it throws on the ground
     battre(sol, .2, 2600);
-    battre(poser(coeur, 5.6, 0xFFB95E, .26), .17, 3100, 400);
+    battre(poser(coeur, 3, 0xFFB95E, .34), .22, 3100, 400);
     NOEL_LUMIERES.forEach((hp, i) => battre(poser(this.point(hp), .42, NOEL_TEINTES[i % NOEL_TEINTES.length], .95), .4, 1500 + (i * 7 % 5) * 260, (i * 370) % 1900));
     const e = this.point(NOEL_ETOILE);
     battre(poser(e, 1.5, 0xFFE27A, .85), .55, 1900);
@@ -237,26 +265,17 @@ class NoelVillage {
       }
     }
   }
-  // the winter's light (not in light pictures): a tint multiplied over the whole view, like the dusk; the pale grey
-  // of a snowy sky by day, the blue hour in the evening, nothing under the day's own dusk; it changes slowly
-  ciel(cible, anime){
-    const s = this.s, C = Phaser.Display.Color;
-    if (!this.voile) {
-      if (cible === 0xFFFFFF) return;
-      const v = this.voile = s.add.rectangle(0, 0, 100, 100, 0xFFFFFF).setScrollFactor(0).setDepth(9990).setBlendMode(Phaser.BlendModes.MULTIPLY);
-      const caler = () => { const c = s.cameras.main; v.setPosition(c.width / 2, c.height / 2).setScale((c.width / c.zoom + 8) / 100, (c.height / c.zoom + 8) / 100); };
-      caler(); s.scale.on("resize", caler); s.events.once("shutdown", () => s.scale.off("resize", caler));
-    }
-    const v = this.voile, de = C.ValueToColor(v.fillColor), a = C.ValueToColor(cible);
-    const teinte = t => { const k = C.Interpolate.ColorWithColor(de, a, 100, t); if (v.active) v.setFillStyle(C.GetColor(k.r, k.g, k.b)); };
-    if (this.cielTw) this.cielTw.stop();
-    if (anime && this.anim) this.cielTw = s.tweens.addCounter({from: 0, to: 100, duration: 6000, ease: "Sine.easeInOut", onUpdate: tw => teinte(tw.getValue())});
-    else teinte(100);
+  // in the evening the snow on the ground takes the blue of the hour (under the day's own dusk it stays white: the
+  // dusk colours everything already)
+  teinterSol(){
+    const s = this.s, soir = soirNoel(s) && !(s.histoire && s.histoire.voile);
+    if (this.sol && this.sol.active) this.sol.setTint(soir ? CIEL_NOEL.soir : 0xFFFFFF);
   }
   // the snow lying on the grass, the roofs, the trees and the Christmas tree (NEIGE_POSEE); a cap fades with its
   // drawing when the hero walks behind it (js/jeu/decor_village_hd_jeu.js)
   poserNeige(){
-    const s = this.s, caps = NEIGE_POSEE.poser(s), cle = NEIGE_POSEE.image(s, "pl_sapin_noel", 8 / (QUALITE === "leger" ? 2 : 1), 70);
+    const s = this.s, {caps, sol} = NEIGE_POSEE.poser(s), cle = NEIGE_POSEE.image(s, "pl_sapin_noel", 8 / (QUALITE === "leger" ? 2 : 1), 70);
+    this.sol = sol; this.teinterSol();
     if (s.textures.exists(cle)) {
       const cap = s.add.image(this.sapin.x, this.sapin.y, cle).setOrigin(this.sapin.originX, this.sapin.originY).setDepth(this.sapin.depth + .05);
       cap.setScale(this.sapin.displayWidth / cap.width, this.sapin.displayHeight / cap.height); cap.dessous = this.sapin;
