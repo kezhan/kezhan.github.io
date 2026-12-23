@@ -96,17 +96,17 @@
       return { id: 'initiale-' + n, k: 'choix', court: 'Par quelle lettre ça commence ?',
         dit: 'Par quelle lettre commence le mot : ' + mot(n) + ' ?',
         montre: { image: n, legende: mot(n) }, options: options(s, pioche(sans(ALPHABET, s), 3, h), 'lettre', h),
-        aide: function (v) { return 'Cette lettre fait [' + v + '], comme dans ' + mot(SONS[v][2]) + '. Écoute bien le début de ' + mot(n) + ' : [' + s + ']… ' + mot(n) + '.'; },
+        aide: function (v) { return 'Cette lettre fait [' + v + '], comme dans ' + mot(SONS[v][2]) + '. Écoute bien le début du mot ' + mot(n) + ' : [' + s + ']… ' + mot(n) + '.'; },
         fin: { image: n, legende: mot(n), dit: maj(mot(n).charAt(0)) + mot(n).slice(1) + ' commence par la lettre ' + s + '.' } };
     });
   }
   function compter() {
     return NOMS.filter(function (n) { return IMAGES[n][4] > 0; }).map(function (n) {
       var s = syll(n), dites = s.map(acc).join(', ');
-      return { id: 'compte-' + n, k: 'compte', court: 'Tape une fois pour chaque syllabe.', dit: 'Tape une fois pour chaque syllabe de : ' + mot(n) + '.',
+      return { id: 'compte-' + n, k: 'compte', groupe: IMAGES[n][4], court: 'Tape une fois pour chaque syllabe.', dit: 'Tape une fois pour chaque syllabe de : ' + mot(n) + '.',
         montre: { image: n, legende: mot(n) }, n: IMAGES[n][4], syllabes: s,
-        aide: function () { return 'Écoute et tape avec moi : ' + dites + '. Ça fait ' + s.length + '.'; },
-        fin: { image: n, syllabes: s, dit: dites + '. ' + (s.length > 1 ? s.length + ' syllabes !' : 'Une seule syllabe !') } };
+        aide: function () { return 'Écoute et tape avec moi : ' + dites + '. Ça fait ' + ['', 'un', 'deux', 'trois', 'quatre'][s.length] + (s.length > 1 ? ' coups.' : ' coup.'); },
+        fin: { image: n, syllabes: s, dit: dites + '. ' + (s.length > 1 ? ['', '', 'Deux', 'Trois', 'Quatre'][s.length] + ' syllabes !' : 'Une seule syllabe !') } };
     });
   }
   var SYLLABES = ['ma', 'mi', 'mo', 'mu', 'mé', 'la', 'li', 'lo', 'lu', 'lé', 'sa', 'so', 'su', 'ra', 'ri', 'ro', 'ru', 'pa', 'pi', 'po', 'pu',
@@ -143,7 +143,7 @@
       var d = pioche(SYLLABES.filter(function (x) { return x.charAt(0) !== c && x.charAt(1) !== v; }), 1, h)[0];
       return { id: 'attaque-' + n, k: 'choix', court: 'Par quelle syllabe ça commence ?', dit: 'Par quelle syllabe commence le mot : ' + mot(n) + ' ?',
         montre: { image: n, legende: mot(n) }, options: options(sy, [a, b, d], 'syll', h),
-        aide: function (x) { return 'Là, c’est écrit ' + acc(x) + '. Écoute le début de ' + mot(n) + ' : ' + syll(n).map(acc).join('… ') + '. On entend [' + c + '] et [' + v + '].'; },
+        aide: function (x) { return 'Là, c’est écrit ' + acc(x) + '. Écoute le début du mot ' + mot(n) + ' : ' + syll(n).map(acc).join('… ') + '. On entend [' + c + '] et [' + v + '].'; },
         fin: { image: n, syllabes: syll(n), fort: 0, dit: maj(mot(n).charAt(0)) + mot(n).slice(1) + ' commence par ' + acc(sy) + '.' } };
     });
   }
@@ -231,19 +231,19 @@
     ['tapis', 4, 'tapisser'], ['canard', 5, ''], ['radis', 4, ''], ['bras', 3, 'brassard'], ['drap', 3, 'draperie'], ['sirop', 4, ''], ['lézard', 5, ''], ['petit', 4, 'petite'],
     ['gros', 3, 'grosse'], ['dos', 2, 'dossier'], ['chocolat', 7, 'chocolatier'], ['lourd', 4, 'lourde'], ['froid', 4, 'froide'], ['nuit', 3, ''], ['bois', 3, 'boisé'], ['camp', 3, 'camper'],
     ['long', 3, 'longue'], ['blanc', 4, ''], ['banc', 3, ''], ['pied', 3, ''], ['outil', 4, ''], ['gentil', 5, ''],
-    ['hibou', 0, ''], ['hôtel', 0, ''], ['huit', 0, ''], ['thé', 1, ''], ['sept', 2, '']
+    ['hibou', 0, ''], ['hôtel', 0, ''], ['huit', 0, ''], ['thé', 1, ''], ['sept', 2, ''], ['hiver', 0, ''], ['hamac', 0, ''], ['héron', 0, ''], ['hérisson', 0, ''], ['thon', 1, '']
   ];
   function muettes() {
     return MUETTES.map(function (d) {
       var m = d[0], i = d[1], l = m.charAt(i);
-      return { id: 'muette-' + m, k: 'muette', court: 'Touche la lettre qui ne s’entend pas.', dit: 'Quelle lettre ne s’entend pas dans le mot : ' + m + ' ?', mot: m, rang: i,
+      return { id: 'muette-' + m, k: 'muette', groupe: i === m.length - 1 ? 'fin' : 'ailleurs', court: 'Touche la lettre qui ne s’entend pas.', dit: 'Quelle lettre ne s’entend pas dans le mot : ' + m + ' ?', mot: m, rang: i,
         aide: function (j, essai) {
           var x = m.charAt(j);
           if (essai > 1) return (i === m.length - 1 ? 'Regarde la fin du mot.' : l === 'h' ? 'Cherche un h : il ne fait jamais de bruit tout seul.' : 'Regarde au milieu du mot.') + ' Dis « ' + m + ' » à voix haute : quelle lettre n’a servi à rien ?';
           return 'Dis le mot à voix haute : ' + m + '. La lettre « ' + x + ' » sert à quelque chose ici. Cherche celle qui ne fait aucun bruit.';
         },
         fin: { mot: [m.slice(0, i), l, m.slice(i + 1)], muet: true, dit: 'Dans ' + m + ', le ' + (l === 'h' ? 'h' : l) + ' est muet.' + (d[2] ? ' On l’entend dans : ' + d[2] + '.' : '') ,
-          note: d[2] ? 'On l’entend dans « ' + d[2] + ' ».' : (l === 'h' ? 'Le h ne s’entend jamais tout seul.' : '') } };
+          note: d[2] ? 'On l’entend dans « ' + d[2] + ' ».' : (l === 'h' ? 'Le h ne s’entend jamais tout seul.' : 'On écrit le ' + l + ', mais on ne le dit pas.') } };
     });
   }
 
@@ -338,7 +338,7 @@
   function scenes(h) {
     return SCENES.map(function (d, i) {
       var o = melange([{ k: 'scene', v: d[1], ok: true }, { k: 'scene', v: d[2][0], ok: false, cle: d[2][1] }, { k: 'scene', v: d[3][0], ok: false, cle: d[3][1] }, { k: 'scene', v: d[4][0], ok: false, cle: d[4][1] }], h);
-      return { id: 'scene-' + i, k: 'choix', court: 'Lis la phrase, puis choisis la bonne image.', dit: 'Lis la phrase tout seul, puis choisis la bonne image.',
+      return { id: 'scene-' + i, k: 'choix', court: 'Lis la phrase, puis choisis la bonne image.', dit: 'Lis la phrase dans ta tête, puis choisis la bonne image.',
         montre: { phrase: d[0] }, options: o, large: true,
         aide: function (v, opt) { return 'Pas tout à fait. Relis bien ' + (/ /.test(opt.cle) ? 'les mots' : 'le mot') + ' « ' + opt.cle + ' », puis regarde chaque image.'; },
         fin: { phrase: d[0], scene: d[1], dit: d[0] } };
