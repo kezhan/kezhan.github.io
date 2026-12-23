@@ -1,12 +1,12 @@
-// node essais.js [http://localhost:8123/jeu-chinois/] [dossier des captures]
+// node outils/jouer.js [http://localhost:8731/jeu-chinois/] [dossier des captures]   (PARTIES=jeu,refus,mains,tailles,defauts,ralenti,calme pour n'en rejouer qu'une partie)
 // Joue vraiment au jeu avec Playwright (Chromium) : de vrais tracés au pointeur le long des médianes, chaque étape des deux âges
 // jusqu'au bout ; un trait à l'envers et un trait dans le mauvais ordre doivent être refusés ; trois tailles d'écran ;
 // processeur ralenti 4 fois ; aucune erreur dans la console. Il faut servir le site (n'importe quel serveur statique).
 'use strict';
 var chromium = require('playwright').chromium, path = require('path'), fs = require('fs');
-var URL_JEU = process.argv[2] || 'http://localhost:8123/jeu-chinois/', SORTIE = process.argv[3] || path.join(__dirname, '..', '..', 'captures-chinois');
+var URL_JEU = process.argv[2] || 'http://localhost:8731/jeu-chinois/', SORTIE = process.argv[3] || path.join(require('os').tmpdir(), 'captures-chinois');
 var soucis = 0, erreursConsole = [];
-var PARTIES = (process.env.PARTIES || 'jeu,refus,tailles,ralenti,calme').split(',');   // pour ne rejouer qu'une partie des essais
+var PARTIES = (process.env.PARTIES || 'jeu,refus,mains,tailles,defauts,ralenti,calme').split(',');   // pour ne rejouer qu'une partie des essais
 function partie(p) { return PARTIES.indexOf(p) >= 0; }
 function dit(ok, texte) { if (!ok) soucis++; console.log((ok ? '  ok    ' : '  ECHEC ') + texte); return ok; }
 function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -15,11 +15,13 @@ async function ouvre(nav, taille, options) {
   options = options || {};
   var ctx = await nav.newContext({ viewport: taille, hasTouch: true, deviceScaleFactor: options.dpr || 1, reducedMotion: options.calme ? 'reduce' : 'no-preference' });
   var page = await ctx.newPage();
-  page.on('console', function (m) { if (m.type() === 'error') erreursConsole.push(taille.width + 'x' + taille.height + ' : ' + m.text()); });
+  page.on('console', function (m) { if (m.type() === 'error' && !(options.paquet404 && /404/.test(m.text()))) erreursConsole.push(taille.width + 'x' + taille.height + ' : ' + m.text()); });
   page.on('pageerror', function (e) { erreursConsole.push(taille.width + 'x' + taille.height + ' : ' + e.message); });
   // la police vient de Google Fonts, hors d'atteinte ici : on répond une feuille vide
   await page.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.fulfill({ status: 200, contentType: 'text/css', body: '' }); });
   if (options.sansPaquet) await page.route(/cartes\/paquet\.js/, function (r) { r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }); });
+  if (options.paquet404) await page.route(/cartes\/paquet\.js/, function (r) { r.fulfill({ status: 404, contentType: 'text/plain', body: 'absent' }); });
+  if (options.avant) await page.addInitScript(options.avant, options.arg);
   await page.goto(URL_JEU);
   await page.waitForFunction('window.__pinceau');
   return page;
@@ -119,6 +121,17 @@ async function debordement(page, nom) {
       if (b.left < -1 || b.right > window.innerWidth + 1 || b.top < -1 || (document.body.getAttribute('data-ecran') !== 'fin' && b.bottom > window.innerHeight + 1)) soucis.push((el.id || el.className) + ' sort de l’écran');
     });
     var bu = document.getElementById('bulle'); if (bu && bu.offsetParent && bu.scrollHeight > bu.clientHeight + 2) soucis.push('bulle coupée');
+    // tout ce qui se touche fait au moins 44 px, et aucun texte n'est coupé dans sa boîte
+    Array.prototype.forEach.call(document.querySelectorAll('button, a[href], input, label.coche'), function (el) {
+      var b = el.getBoundingClientRect(); if (!b.width || !el.offsetParent || el.disabled) return;
+      if (el.tagName === 'INPUT' && el.closest('label')) return;
+      if (el.tagName === 'A' && el.closest('.petit')) return;   // un lien dans une phrase (la licence)
+      if (b.width < 43.5 || b.height < 43.5) soucis.push('cible trop petite : ' + (el.id || el.className || el.tagName) + ' ' + Math.round(b.width) + '×' + Math.round(b.height));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('button, #bulle, #titre, .carte-mot p, .tuile, .etape b, .etape i, h1, h2, .histoire, .sur'), function (el) {
+      if (!el.offsetParent) return; var st = getComputedStyle(el);
+      if ((st.overflow !== 'visible' || st.textOverflow === 'ellipsis') && (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2)) soucis.push('texte coupé : ' + (el.id || el.className || el.tagName) + ' « ' + el.textContent.trim().slice(0, 24) + ' »');
+    });
     return soucis;
   });
   dit(!r.length, nom + ' : rien ne déborde' + (r.length ? ' — ' + r.join(' ; ') : ''));
@@ -216,7 +229,7 @@ async function debordement(page, nom) {
   await page.close();
 
   /* ---------- tablette debout, téléphone, téléphone couché ---------- */
-  for (var t of !partie('tailles') ? [] : [{ w: 820, h: 1180, nom: 'tablette debout' }, { w: 390, h: 844, nom: 'téléphone', dpr: 2 }, { w: 844, h: 390, nom: 'téléphone couché', dpr: 2 }]) {
+  for (var t of !partie('tailles') ? [] : [{ w: 1180, h: 820, nom: 'tablette couchée' }, { w: 820, h: 1180, nom: 'tablette debout' }, { w: 1024, h: 768, nom: 'petite tablette' }, { w: 844, h: 390, nom: 'téléphone couché', dpr: 2 }, { w: 390, h: 844, nom: 'téléphone', dpr: 2 }]) {
     console.log('\n' + t.nom + ' ' + t.w + ' x ' + t.h);
     for (var ag of ['4', '7']) {
       page = await ouvre(nav, { width: t.w, height: t.h }, { dpr: t.dpr });
@@ -238,6 +251,180 @@ async function debordement(page, nom) {
       }
       await page.close();
     }
+  }
+
+  /* ---------- des mains d'enfant : tracés maladroits, tapotement, paume posée, second doigt ---------- */
+  if (partie('mains')) {
+    console.log('\nDes mains d’enfant : maladresses acceptées, tapotement, paume, second doigt');
+    for (var cm of [{ age: '4', etape: 3 }, { age: '7', etape: 1 }]) {
+      page = await ouvre(nav, { width: 1180, height: 820 }, { dpr: 2 });
+      var tc = await page.context().newCDPSession(page);
+      var touche = function (type, pts) { return tc.send('Input.dispatchTouchEvent', { type: type, touchPoints: pts.map(function (p) { return { x: p[0], y: p[1], id: p[2] || 0, radiusX: p[3] || 9, radiusY: p[3] || 9, force: 0.5 }; }) }); };
+      await page.click('.age[data-age="' + cm.age + '"]'); await page.click('.etape[data-i="' + cm.etape + '"]');
+      var g2 = 0; while (++g2 < 30) { e = await etat(page); if (e.a.t === 'trace' && e.a.c === '十') break; await joue(page, {}); }
+      await pause(cm.age === '7' ? 2600 : 1500);
+      var A = await attendu(page, 0), cote = await page.evaluate(function () { return window.__pinceau.T.cote; });
+      var long = function (p, n) { var o = [], i, k; for (i = 0; i < p.length - 1; i++) for (k = 0; k < n; k++) o.push([p[i][0] + (p[i + 1][0] - p[i][0]) * k / n, p[i][1] + (p[i + 1][1] - p[i][1]) * k / n]); o.push(p[p.length - 1]); return o; };
+      // 1. un tapotement : pas une faute, mais l'aide s'affiche
+      await touche('touchStart', [A[0]]); await touche('touchEnd', []); await pause(500); e = await etat(page);
+      var ind = await page.evaluate(function () { return window.__pinceau.T.indice; });
+      dit(e.i === 0 && e.erreurs === 0 && ind && /Pose le pinceau/.test(e.bulle), cm.age + ' ans : un tapotement n’est ni accepté ni compté comme une faute, et l’aide montre le départ (« ' + e.bulle + ' »)');
+      // 2. l'encre suit le doigt : juste après un mouvement, il y a de l'encre sous le doigt, et aucun trou entre deux points éloignés
+      var B = long(A, 2);   // peu de points, donc de grands pas
+      await touche('touchStart', [B[0]]);
+      var trous = 0, sous = 0, vus2 = 0;
+      for (i = 1; i < Math.min(B.length, 7); i++) {
+        await touche('touchMove', [B[i]]);
+        var enc = await page.evaluate(function (q) {
+          var cv = document.getElementById('vif'), r = cv.getBoundingClientRect(), x = cv.getContext('2d'), k = cv.width / r.width;
+          function noir(p) { var d = x.getImageData(Math.round((p[0] - r.left) * k), Math.round((p[1] - r.top) * k), 1, 1).data; return d[3] > 200; }
+          var t = 0, n = 0, j; for (j = 0; j <= 10; j++) { n++; if (!noir([q.a[0] + (q.b[0] - q.a[0]) * j / 10, q.a[1] + (q.b[1] - q.a[1]) * j / 10])) t++; }
+          return { sous: noir(q.b), trous: t };
+        }, { a: B[i - 1], b: B[i] });
+        vus2++; if (enc.sous) sous++; trous += enc.trous;
+      }
+      dit(sous === vus2 && trous === 0, cm.age + ' ans : l’encre est sous le doigt dès le mouvement (' + sous + '/' + vus2 + ') et sans trou entre deux points éloignés de ' + Math.round(Math.hypot(B[1][0] - B[0][0], B[1][1] - B[0][1])) + ' px (' + trous + ' manque)');
+      if (cm.age === '7') await page.screenshot({ path: cap('encre-vive') });
+      // 3. un second doigt se pose et bouge pendant le trait : le trait continue et il est accepté
+      var autre = [A[0][0] + cote * 0.2, A[0][1] + cote * 0.35];
+      await touche('touchStart', [B[6], [autre[0], autre[1], 1]]);
+      for (i = 7; i < B.length; i++) await touche('touchMove', [B[i], [autre[0] + i * 3, autre[1] + i * 2, 1]]);
+      await touche('touchEnd', [B[B.length - 1]]); await pause(60); e = await etat(page);   // CDP : les points cités sont ceux qui se lèvent
+      dit(e.i === 1 && e.erreurs === 0, cm.age + ' ans : un second doigt posé en plein trait ne le casse pas (trait accepté, ' + e.erreurs + ' faute)');
+      await touche('touchEnd', []); await pause(cm.age === '4' ? 1500 : 500); e = await etat(page);
+      dit(e.i === 1 && e.erreurs === 0, cm.age + ' ans : quand ce second doigt se lève, rien ne bouge');
+      // 4. la paume d'abord (large contact), puis le doigt trace : accepté
+      var V = long(await attendu(page, 1), 6), paume = [V[0][0] + cote * 0.3, V[V.length - 1][1] + cote * 0.02, 5, 42];
+      await touche('touchStart', [paume]); await pause(80);
+      await touche('touchStart', [paume, [V[0][0], V[0][1], 6]]);
+      for (i = 1; i < V.length; i++) await touche('touchMove', [[paume[0] + (i % 3), paume[1], 5, 42], [V[i][0], V[i][1], 6]]);
+      await touche('touchEnd', [[V[V.length - 1][0], V[V.length - 1][1], 6]]); await pause(80); e = await etat(page);
+      dit(e.fini && e.erreurs === 0, cm.age + ' ans : la paume posée avant le doigt ne casse pas le tracé (caractère fini, ' + e.erreurs + ' faute)');
+      await touche('touchEnd', []);
+      // 5. recommencer ; une main posée sans bouger (petit contact) depuis un moment, puis le doigt trace : c'est le doigt qui compte
+      await page.click('#efface'); await pause(200);
+      A = long(await attendu(page, 0), 6);
+      var pose = [A[0][0] + cote * 0.25, A[0][1] + cote * 0.3, 3];
+      await touche('touchStart', [pose]); await pause(320);
+      await touche('touchStart', [pose, [A[0][0], A[0][1], 4]]);
+      for (i = 1; i < A.length; i++) await touche('touchMove', [pose, [A[i][0], A[i][1], 4]]);
+      await touche('touchEnd', [[A[A.length - 1][0], A[A.length - 1][1], 4]]); await pause(80); e = await etat(page);
+      dit(e.i === 1 && e.erreurs === 0, cm.age + ' ans : une main posée immobile, puis le doigt qui trace → le trait du doigt est accepté');
+      await touche('touchEnd', []); await pause(cm.age === '4' ? 1500 : 300);
+      // 6. le système annule le toucher en plein trait : pas de faute
+      V = long(await attendu(page, 1), 6);
+      await touche('touchStart', [V[0]]); for (i = 1; i < 8; i++) await touche('touchMove', [V[i]]);
+      await touche('touchCancel', []); await pause(400); e = await etat(page);
+      dit(e.i === 1 && e.erreurs === 0, cm.age + ' ans : un toucher annulé par le système n’est pas compté comme une faute');
+      // 7. des tracés justes mais maladroits, au doigt : décalé, tremblé, plus petit, plus grand, penché
+      var facons = {
+        'décalé': function (p) { return p.map(function (q) { return [q[0] + cote * 0.05, q[1] - cote * 0.045]; }); },
+        'tremblé': function (p) { return long(p, 10).map(function (q, n) { return [q[0] + Math.sin(n * 0.9) * cote * 0.012, q[1] + Math.cos(n * 1.3) * cote * 0.012]; }); },
+        'plus petit': function (p) { var c = p[Math.floor(p.length / 2)]; return p.map(function (q) { return [c[0] + (q[0] - c[0]) * 0.72, c[1] + (q[1] - c[1]) * 0.72]; }); },
+        'plus grand': function (p) { var a = p[0], b = p[p.length - 1], c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; return p.map(function (q) { return [c[0] + (q[0] - c[0]) * 1.22, c[1] + (q[1] - c[1]) * 1.22]; }); },   // autour du milieu, pour rester sur l'écran
+        'penché': function (p) { var c = p[Math.floor(p.length / 2)], r = 0.17; return p.map(function (q) { var x = q[0] - c[0], y = q[1] - c[1]; return [c[0] + x * Math.cos(r) - y * Math.sin(r), c[1] + x * Math.sin(r) + y * Math.cos(r)]; }); }
+      };
+      for (var nomF of Object.keys(facons)) {
+        await page.click('#efface'); await pause(250);
+        var okF = true;
+        for (var tr = 0; tr < 2; tr++) { var av = (await etat(page)).i; await tracer(page, facons[nomF](await attendu(page)), true); await pause(cm.age === '4' ? 1400 : 250); e = await etat(page); if (!(e.i === av + 1 || e.fini)) okF = false; }
+        dit(okF && e.fini && e.erreurs === 0, cm.age + ' ans : 十 tracé au doigt, ' + nomF + ' → accepté');
+      }
+      await tc.detach(); await page.close();
+    }
+  }
+
+  /* ---------- les défauts habituels : sauvegarde abîmée, stockage interdit, rechargement, voix, paquet absent ---------- */
+  if (partie('defauts')) {
+    console.log('\nSauvegarde abîmée, stockage interdit, rechargement en cours de partie, voix, paquet absent');
+    var ABIMEES = ['{', 'null', '[]', '"bonjour"', '{"ages":{"4":{},"7":{}}}', '{"age":4,"son":"non","ages":[]}',
+      '{"age":"9","lire":"oui","ages":{"4":{"faites":"x","srs":{"山":null,"zz":{"b":99},"口":{"b":"a","d":null}},"carnet":{"山":{"t":"abc"},"口":{"t":[[1,2]]},"日":{"t":[[1,2,"x"]]},"月":null},"tour":"NaN","encours":{"id":"dix","n":1,"liste":[{"t":"inconnu"},{"t":"trace","c":"zz","m":"guide"}]}},"7":null}}',
+      '{"age":"4","son":true,"lire":null,"ages":{"4":{"faites":{"gestes1":1},"srs":{"山":{"b":2,"d":1,"n":1},"一":{"b":1,"d":1,"n":1},"二":{"b":1,"d":1,"n":1}},"carnet":{"山":{"t":[[100,100,40,500,500,40]],"j":1}},"tour":3},"7":{"faites":{},"srs":{},"carnet":{},"tour":0}}}'];
+    for (var na = 0; na < ABIMEES.length; na++) {
+      var nbErr = erreursConsole.length;
+      page = await ouvre(nav, { width: 1024, height: 768 }, { avant: function (v) { try { if (!sessionStorage.getItem('pose')) { localStorage.setItem('pinceau-panda-v1', v); sessionStorage.setItem('pose', '1'); } } catch (e) { } }, arg: ABIMEES[na] });
+      await page.click('.age[data-age="4"]'); await pause(200);
+      await page.click('#versCarnet'); await pause(200);
+      var nf = await page.evaluate(function () { return document.querySelectorAll('.feuillet').length; });
+      if (nf) { await page.click('.feuillet'); await pause(200); await page.click('#panneauFerme'); }
+      await page.click('#maison'); await page.click('#reglage'); await pause(150); await page.click('#panneauFerme');
+      if (await page.evaluate(function () { return !document.getElementById('versRevision').hidden; })) { await page.click('#versRevision'); var gr2 = 0; while ((await etat(page)).ecran === 'jeu' && ++gr2 < 20) await joue(page, {}); await page.click('#maison'); }
+      vus = await joueEtape(page, 3, {}); e = await etat(page);
+      var garde2 = await page.evaluate(function () { try { var o = JSON.parse(localStorage.getItem('pinceau-panda-v1')); return o.ages['4'].faites.dix === 1 && typeof o.ages['4'].tour === 'number' && !!o.ages['7']; } catch (er) { return false; } });
+      dit(e.ecran === 'fin' && garde2 && erreursConsole.length === nbErr, 'sauvegarde abîmée n° ' + (na + 1) + ' (' + ABIMEES[na].slice(0, 34) + (ABIMEES[na].length > 34 ? '…' : '') + ') : carnet (' + nf + '), réglages, une étape jouée jusqu’au bout, sauvegarde saine ensuite');
+      if (na === ABIMEES.length - 1) dit(nf === 1 && await page.evaluate(function () { return window.__pinceau.etat.ages['4'].faites.gestes1 === 1; }), 'une sauvegarde saine est gardée telle quelle (carnet et étapes)');
+      await page.close();
+    }
+    // le stockage interdit (navigation privée stricte, réglage de l'appareil) : tout marche, rien n'est gardé
+    page = await ouvre(nav, { width: 1024, height: 768 }, { avant: function () { Object.defineProperty(window, 'localStorage', { get: function () { throw new DOMException('interdit', 'SecurityError'); } }); } });
+    await page.click('.age[data-age="7"]'); vus = await joueEtape(page, 0, {}); e = await etat(page);
+    dit(e.ecran === 'fin', 'localStorage interdit : une étape de 7 ans jouée jusqu’au bout');
+    await page.click('#finCarnet'); await pause(200); dit(await page.evaluate(function () { return document.querySelectorAll('.feuillet').length === 3; }), 'localStorage interdit : le carnet de la séance marche quand même');
+    await page.close();
+    // rechargement au milieu d'une étape : on reprend à la même activité, avec la même liste
+    page = await ouvre(nav, { width: 1024, height: 768 });
+    await page.click('.age[data-age="7"]'); await page.click('.etape[data-i="4"]');
+    for (i = 0; i < 4; i++) await joue(page, {});
+    var avantR = await page.evaluate(function () { var J = window.__pinceau.J; return { n: J.n, l: JSON.stringify(J.liste) }; });
+    await page.reload(); await page.waitForFunction('window.__pinceau');
+    await page.click('.age[data-age="7"]'); await pause(200);
+    await page.click('.etape[data-i="4"]'); await pause(200);
+    var apresR = await page.evaluate(function () { var J = window.__pinceau.J; return { n: J.n, l: JSON.stringify(J.liste) }; });
+    dit(avantR.n === 4 && apresR.n === 4 && apresR.l === avantR.l, 'rechargement en cours d’étape : on reprend à l’activité ' + (apresR.n + 1) + ' sur ' + JSON.parse(apresR.l).length + ', pas au début');
+    var gq = 0; while ((await etat(page)).ecran === 'jeu' && ++gq < 80) await joue(page, {});
+    dit((await etat(page)).ecran === 'fin' && await page.evaluate(function () { var S = window.__pinceau.etat.ages['7']; return S.faites.nature === 1 && !S.encours; }), 'l’étape reprise se termine, et la reprise est oubliée');
+    await page.click('#maison'); await page.click('.etape[data-i="4"]'); await pause(200);
+    dit(await page.evaluate(function () { return window.__pinceau.J.n === 0; }), 'une étape terminée repart bien du début');
+    await page.close();
+    // pas de synthèse vocale du tout
+    page = await ouvre(nav, { width: 1024, height: 768 }, { avant: function () { try { delete Window.prototype.speechSynthesis; } catch (e) { } Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true }); } });
+    await page.click('.age[data-age="4"]'); await page.click('.etape[data-i="3"]'); await pause(300);
+    var sv = await page.evaluate(function () { var a = document.querySelector('#fiche .aide'); return { sans: document.body.classList.contains('sans-zh'), aide: !!a && getComputedStyle(a).display !== 'none' && a.textContent }; });
+    dit(sv.sans && /à peu près/.test(sv.aide || ''), 'sans synthèse vocale : l’aide de prononciation est affichée (« ' + sv.aide + ' »)');
+    await page.click('#ecoute'); await pause(100);
+    dit(await page.evaluate(function () { return document.querySelector('#fiche .aide').classList.contains('vu'); }), 'sans voix, le bouton « écouter » fait ressortir l’aide écrite au lieu de rester muet');
+    await page.screenshot({ path: cap('sans-voix') });
+    await joue(page, {}); await page.click('#maison');
+    await page.click('#reglage'); await pause(150);
+    dit(await page.evaluate(function () { var t = document.getElementById('panneauCorps').textContent; return /pas de voix chinoise/.test(t) && /ne sait pas lire à voix haute/.test(t); }), 'réglages : l’absence de toute voix est dite clairement');
+    await page.close();
+    // des voix simulées : française seule ; française et mandarin ; cantonais seul (jamais pris pour du mandarin)
+    var fausseVoix = function (langues) {
+      var dits = window.__dits = [], vs = langues.map(function (l) { return { lang: l, name: 'Voix ' + l, default: false, localService: true, voiceURI: l }; });
+      var faux = { getVoices: function () { return vs; }, speak: function (u) { dits.push({ lang: u.lang, texte: u.text, voix: u.voice && u.voice.lang }); if (window.__casse && /^zh/.test(u.lang) && u.onerror) setTimeout(function () { u.onerror({ error: 'synthesis-failed' }); }, 0); }, cancel: function () { }, addEventListener: function () { }, pause: function () { }, resume: function () { } };
+      try { delete Window.prototype.speechSynthesis; } catch (e) { }
+      Object.defineProperty(window, 'speechSynthesis', { value: faux, configurable: true });
+      window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+    };
+    for (var cv of [{ l: ['fr-FR', 'en-US'], zh: false }, { l: ['fr-FR', 'zh-CN'], zh: true }, { l: ['fr-FR', 'zh-HK', 'yue-HK'], zh: false }, { l: ['fr_FR', 'zh_TW'], zh: true }]) {
+      page = await ouvre(nav, { width: 1024, height: 768 }, { avant: fausseVoix, arg: cv.l });
+      await page.click('.age[data-age="7"]'); await page.click('.etape[data-i="4"]'); await pause(300);
+      await page.click('#ecoute'); await pause(100);
+      var rv = await page.evaluate(function () { return { sans: document.body.classList.contains('sans-zh'), zh: window.__dits.filter(function (d) { return /^zh/i.test(d.voix || ''); }).length, fr: window.__dits.filter(function (d) { return /à peu près/.test(d.texte); }).length }; });
+      dit(rv.sans === !cv.zh && (cv.zh ? rv.zh > 0 && rv.fr === 0 : rv.zh === 0 && rv.fr > 0), 'voix ' + cv.l.join(', ') + ' : ' + (cv.zh ? 'le mandarin est dit avec la voix chinoise' : 'pas de mandarin → aide écrite affichée, et « écouter » dit l’aide en français, jamais avec une autre voix'));
+      if (cv.zh && cv.l[1] === 'zh-CN') {   // la voix existe mais échoue (voix en ligne sans réseau) : on bascule sur l'aide écrite
+        await page.evaluate(function () { window.__casse = true; }); await page.click('#ecoute'); await pause(200);
+        dit(await page.evaluate(function () { return document.body.classList.contains('sans-zh'); }), 'une voix chinoise qui échoue fait basculer sur l’aide écrite');
+      }
+      await page.close();
+    }
+    // le son coupé : ni note ni voix
+    page = await ouvre(nav, { width: 1024, height: 768 }, { avant: function () {
+      window.__notes = 0; var A = window.AudioContext; if (A) { var c = A.prototype.createOscillator; A.prototype.createOscillator = function () { window.__notes++; return c.apply(this, arguments); }; }
+      window.__paroles = 0; if (window.speechSynthesis) { var sp = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = function (u) { window.__paroles++; return sp(u); }; }
+    } });
+    await page.click('#son'); await page.click('.age[data-age="4"]'); await page.click('.etape[data-i="3"]');
+    await joue(page, {}); await joue(page, {});
+    var muet = await page.evaluate(function () { return { n: window.__notes, p: window.__paroles, g: JSON.parse(localStorage.getItem('pinceau-panda-v1')).son }; });
+    dit(muet.n === 0 && muet.p === 0 && muet.g === false, 'son coupé : aucune note (' + muet.n + ') ni parole (' + muet.p + ') pendant deux caractères, et le choix est gardé');
+    await page.click('#son'); await joue(page, {});
+    dit(await page.evaluate(function () { return window.__notes > 0; }), 'son remis : les notes reviennent');
+    await page.close();
+    // ../cartes/paquet.js introuvable (404) : le jeu marche, sans cadeau
+    page = await ouvre(nav, { width: 1024, height: 768 }, { paquet404: true });
+    await page.click('.age[data-age="4"]'); vus = await joueEtape(page, 2, {}); e = await etat(page);
+    dit(e.ecran === 'fin' && await page.evaluate(function () { return document.getElementById('cadeau').hidden; }), 'paquet.js introuvable (404) : étape jouée jusqu’au bout, pas de cadeau annoncé');
+    await page.close();
   }
 
   /* ---------- processeur ralenti 4 fois : le pinceau doit rester fluide ---------- */
