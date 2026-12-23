@@ -254,7 +254,7 @@ async function mesure(nav) {
   await reaction('missions', '.age[data-age="4"]'); await scene('missions');
   await reaction('jeu', '#missions li:nth-child(1) .mission'); await scene('en jeu, au repos');
   async function bonne() { var e = await etat(p); return '.choix .rep[data-v="' + (await p.evaluate(function (m) { return window.Mots.LEX[m].mot.charAt(0).toUpperCase(); }, e.q.mot)) + '"]'; }
-  var B = await bonne(); await reaction('aide (erreur)', '.choix .rep:not(' + B.slice(12) + ')'); await scene('en jeu, aide affichée', null, 2000);
+  var B = await bonne(); await reaction('aide (erreur)', '.choix .rep:not(' + B.slice(B.indexOf('[')) + ')'); await scene('en jeu, aide affichée', null, 2000);
   await reaction('bravo (bonne réponse)', B); await scene('en jeu, explication', null, 2000);
   await toucher(p, '#suivant', 'mesure');
   for (var k = 0; k < 4; k++) { await pause(400); await toucher(p, await bonne(), 'mesure'); await pause(400); if (k < 3) await toucher(p, '#suivant', 'mesure'); }
