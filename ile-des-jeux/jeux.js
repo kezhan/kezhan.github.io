@@ -103,6 +103,8 @@ window.ILE_DES_JEUX = {
      texte: "En 3D : visiter un château du Moyen Âge, le construire, connaître ses habitants et le défendre."},
     {dossier: 'jeu-sante', titre: "Les petits docteurs", quartier: 'sciences', lieu: 'sante',
      texte: "Prendre soin de soi : se laver les mains, les dents, dormir, bien manger, le soleil, les petits bobos, appeler les secours."},
+    {dossier: 'jeu-grammaire', titre: "Le cirque des mots", quartier: 'lettres', lieu: 'grammaire',
+     texte: "Grammaire : un ou une, le pluriel, les rimes, puis le verbe, le sujet, les accords et la conjugaison."},
     {dossier: 'jeu-ponts', titre: "Les bâtisseurs de ponts", quartier: 'nombres', lieu: 'pont',
      texte: "Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent."},
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
