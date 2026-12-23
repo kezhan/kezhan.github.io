@@ -52,7 +52,7 @@ window.ILE_DES_JEUX = {
     {dossier: 'jeu-codes', titre: "L'agence des codes secrets", quartier: 'nombres', lieu: 'codes',
      texte: "Suites, intrus et coffres à images, puis messages codés, morse et codes à deviner avec des indices."},
     {dossier: 'jeu-engrenages', titre: "La fabrique à engrenages", quartier: 'nombres', lieu: 'engrenages',
-     texte: "À VENIR"},
+     texte: "Réparer des machines avec des engrenages, des leviers et des poulies, et les regarder tourner."},
     {dossier: 'jeu-3d-cubes', titre: "Les cubes de l'architecte", quartier: 'nombres', lieu: 'cubes',
      texte: "Poser des cubes en 3D : recopier, compter, puis construire d'après les vues, les ombres et les patrons."},
 

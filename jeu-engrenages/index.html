@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La fabrique à engrenages</title>
+<meta name="description" content="Un jeu de mécanique pour les 4 et 7 ans : engrenages, bascules, leviers, poulies et plans inclinés pour réparer et inventer des machines.">
+<meta name="theme-color" content="#123c47">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<svg id="decor" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir aux ateliers" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<div id="fil" role="group" aria-label="Les défis de cet atelier"></div>
+
+<main>
+  <section id="accueil">
+    <div class="enseigne">
+      <svg class="roues-titre" viewBox="0 0 300 80" aria-hidden="true"></svg>
+      <p class="sur">Bienvenue à l’atelier !</p>
+      <h1>La fabrique <span>à engrenages</span></h1>
+      <p class="histoire">Roues dentées, bascules, billes et poulies : répare les machines et fais tout tourner !</p>
+    </div>
+    <div class="ages">
+      <button type="button" class="age" data-age="4">
+        <svg viewBox="0 0 240 110" aria-hidden="true" data-dessin="petit"></svg>
+        <b>4 ans</b><span class="quoi">Roues, bascule et bille qui roule</span>
+      </button>
+      <button type="button" class="age" data-age="7">
+        <svg viewBox="0 0 240 110" aria-hidden="true" data-dessin="grand"></svg>
+        <b>7 ans</b><span class="quoi">Sens, vitesse, leviers et poulies</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="ateliers" hidden>
+    <div class="tete">
+      <h2>Les ateliers</h2>
+      <div id="tresor" role="img"></div>
+    </div>
+    <div id="cartes"></div>
+    <div class="choix">
+      <button type="button" id="libre">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-9.5 9.5H4.5v-6L14 4zM12 6l6 6" fill="none"/></svg>
+        Atelier libre
+      </button>
+      <button type="button" id="changer">Changer d’âge</button>
+    </div>
+  </section>
+
+  <section id="jeu" hidden>
+    <header id="fiche">
+      <span id="num"></span>
+      <div class="txt" aria-live="polite">
+        <p id="titre"></p>
+        <p id="consigne"></p>
+      </div>
+      <div class="outils">
+        <button type="button" id="redire" aria-label="Écouter la consigne">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+        </button>
+        <button type="button" id="coup-de-pouce" aria-label="Montrer une aide">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none"/></svg>
+        </button>
+        <button type="button" id="refaire" aria-label="Recommencer ce défi">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.3-5.2M4 4v4.5h4.5" fill="none"/></svg>
+        </button>
+      </div>
+    </header>
+    <div id="zone"><svg id="plateau" role="group" aria-label="L’établi"></svg></div>
+    <div id="bas">
+      <div id="tiroir" aria-label="Le tiroir des pièces"></div>
+      <div id="commandes"></div>
+      <div id="objectif"></div>
+      <div id="bandeau" role="status" hidden></div>
+    </div>
+  </section>
+
+  <section id="gagne" class="voile" hidden>
+    <div class="carte">
+      <svg viewBox="-60 -60 120 120" aria-hidden="true" id="roue-or"></svg>
+      <p class="sur">Atelier terminé !</p>
+      <h2 id="gagne-titre"></h2>
+      <p id="gagne-texte"></p>
+      <div class="choix">
+        <button type="button" id="gagne-suite" class="vert"></button>
+        <button type="button" id="gagne-ateliers">Tous les ateliers</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="final" class="voile" hidden>
+    <div class="carte">
+      <p class="sur">Tous les ateliers sont réparés !</p>
+      <h2>La fabrique tourne rond</h2>
+      <p class="histoire" id="mot-fin"></p>
+      <a id="paquet" hidden>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="12" width="32" height="28" rx="5" fill="#ff7f6e"/><rect x="8" y="12" width="32" height="9" rx="4" fill="#ffd24d"/><path d="M24 12v28" stroke="#fff4dc" stroke-width="4"/><path d="M24 12c-8-9-14 0-6 0zM24 12c8-9 14 0 6 0z" fill="#fff4dc"/></svg>
+        <span>Tu as gagné un paquet de <b>Cartes des sciences</b> ! Ouvre-le</span>
+      </a>
+      <div class="choix">
+        <button type="button" id="rejouer" class="vert">Rejouer</button>
+        <button type="button" id="vers-libre">Atelier libre</button>
+        <button type="button" id="fin-changer">Changer d’âge</button>
+        <a href="../jeux/">Retour aux jeux</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<canvas id="etincelles" aria-hidden="true"></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="sim.js"></script>
+<script src="defis.js"></script>
+<script src="dessin.js"></script>
+<script src="etabli.js"></script>
+<script src="scenes.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
