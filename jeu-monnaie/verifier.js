@@ -1,6 +1,8 @@
 // node verifier.js [combien] : tire des centaines d'exercices par étape (400 par défaut, aux deux âges) et prouve pour chacun
 // qu'il a une solution avec les pièces proposées, que cette solution est acceptée, qu'une mauvaise réponse est refusée
 // et qu'elle reçoit une explication. La recherche des solutions est refaite ici, sans se servir de celle du jeu.
+// Il contrôle aussi les prix (vraisemblables pour l'article), les pièces (seulement celles qui existent, vraies petites et
+// vraies grandes au tri) et la typographie (espaces insécables avant ? ! : ; et €, apostrophes courbes).
 // Sort avec le code 1 au premier exercice qui ne passe pas.
 'use strict';
 var M = require('./monnaie.js');
@@ -23,12 +25,26 @@ function facons(cible, bourse) {
 function dedans(bourse, m) { for (var v in m) if (m[v] > (bourse[v] || 0)) return false; return true; }
 function plus(a, b) { var r = {}, v; for (v in a) r[v] = a[v]; for (v in b) r[v] = (r[v] || 0) + b[v]; return r; }
 function unSeul(l, test) { return l.filter(test).length === 1; }
+// rend le passage fautif, ou '' : espace ordinaire avant ? ! ; : ou €, apostrophe droite, point décimal
+function typoFausse(t) {
+  t = t.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<');
+  var m = t.match(/.{0,10}[^\u00a0\u202f][?!;](?=\s|$)/) || t.match(/.{0,10}[^\u00a0\u202f]:(?=\s|$)/) || t.match(/.{0,8}\d ?€/) || t.match(/.{0,8}\d (centimes?|euros?|pièces?)(?![a-zà-ÿ])/) || t.match(/.{0,8}[a-zé]'[a-zéèœ].{0,6}/i) || t.match(/\d\.\d\d?\u00a0€/) || t.match(/\b[2-9]\d*\u00a0(centime|euro|pièce)(?![a-zà-ÿ])/) || t.match(/\b1\u00a0(centimes|euros|pièces)/);
+  return m ? m[0] : '';
+}
 
 // rend '' si tout va bien, sinon ce qui cloche
 function controle(ex, age) {
-  var p = [], f, i, s = ex.solution;
+  var p = [], f, i, s = ex.solution, m;
   function il(faut, quoi) { if (!faut) p.push(quoi); }
   il(!/undefined|NaN|null/.test(ex.consigne + (ex.dit || '') + (ex.succes || '')), 'texte abîmé');
+  il(!(m = typoFausse(ex.consigne + ' | ' + (ex.dit || '') + ' | ' + (ex.succes || '') + ' | ' + (ex.operation || ''))), 'typographie : « ' + m + ' »');
+  // les prix : chaque article reste dans sa gamme (à 5 € près pour les gros articles)
+  var etiq = [];
+  if (ex.objet && ex.prix) etiq.push([ex.objet, ex.prix]);
+  (ex.etals || []).forEach(function (e) { etiq.push([e.objet, e.prix]); });
+  if (ex.objets) ex.objets.forEach(function (o, n) { etiq.push([o, ex.prix[n]]); });
+  etiq.forEach(function (e) { var g = M.GAMME[e[0]]; il(g && e[1] >= g[0] && e[1] <= g[1] + (g[1] >= 3000 ? 500 : 0), 'prix invraisemblable : ' + e[0] + ' à ' + M.fmt(e[1])); });
+  if (ex.t === 'compare' || ex.t === 'addition' || (ex.t === 'probleme' && ex.etals.length > 1)) il(new Set(etiq.map(function (e) { return e[0]; })).size === etiq.length, 'deux fois le même article');
   il(M.verifie(ex, s) === true, 'la solution donnée est refusée');
   if (ex.mode === 'bande') {
     il(Number.isInteger(s) && s >= 1 && s <= ex.bande, 'réponse hors de la bande');
@@ -61,7 +77,9 @@ function controle(ex, age) {
   } else if (ex.mode === 'tri') {
     il(ex.pieces.length >= 4 && ex.pieces.length <= 9, 'nombre de pièces à trier');
     ex.boites.forEach(function (b) { il(ex.pieces.some(function (x) { return x.cat === b.cat; }), 'une tirelire reste vide'); });
-    ex.pieces.forEach(function (x) { il(unSeul(ex.boites, function (b) { return b.cat === x.cat; }), 'pièce sans tirelire'); il(ex.critere !== 'couleur' || M.metal(x.v) === x.cat, 'couleur fausse'); });
+    ex.pieces.forEach(function (x) { il(unSeul(ex.boites, function (b) { return b.cat === x.cat; }), 'pièce sans tirelire'); il(ex.critere !== 'couleur' || M.metal(x.v) === x.cat, 'couleur fausse');
+      il(M.PIECES.indexOf(x.v) >= 0, 'pièce qui n’existe pas : ' + x.v);
+      il(ex.critere !== 'taille' || (x.cat === 'petit' ? x.v <= 2 : x.v >= 50), 'taille fausse : la pièce de ' + M.fmt(x.v) + ' rangée « ' + x.cat + ' »'); });
     var faux = s.slice(); faux[0] = 1 - faux[0]; il(M.verifie(ex, faux) === false, 'tri faux accepté');
   } else if (ex.mode === 'monnaie') {
     var tas = Object.keys(ex.bourse);
@@ -98,6 +116,10 @@ function controle(ex, age) {
   var mauvaise = ex.mode === 'bande' || ex.mode === 'clavier' ? s + 1 : ex.mode === 'choix' ? (s ? 0 : 1) : ex.mode === 'tri' ? { piece: ex.pieces[0] } : ex.t === 'partage' ? [{ obj: 1 }, {}] : s.map(function () { return {}; });
   var aide = M.explique(ex, mauvaise);
   il(aide.lignes.length >= 1 && aide.lignes.every(function (l) { return l && !/undefined|NaN|null/.test(l); }), 'aide vide ou abîmée');
+  il(!(m = typoFausse(aide.lignes.join(' | ') + ' | ' + aide.dit)), 'typographie de l’aide : « ' + m + ' »');
+  if (age === 4) il(aide.dit && !/[<>€]/.test(aide.dit) || ex.t === 'compte', 'à 4 ans, l’aide doit pouvoir être dite');
+  if (ex.pieces && ex.t === 'total') ex.pieces.forEach(function (v) { il(M.PIECES.concat(M.BILLETS).indexOf(v) >= 0, 'pièce qui n’existe pas : ' + v); });
+  if (ex.valeurs) ex.valeurs.forEach(function (v) { il(M.PIECES.concat(M.BILLETS).indexOf(v) >= 0, 'pièce qui n’existe pas : ' + v); });
   if (ex.t === 'facons') il(M.explique(ex, [s[0], s[0]]).lignes.length >= 1, 'aide « mêmes pièces » vide');
   return p.join(' ; ');
 }
@@ -116,5 +138,7 @@ function controle(ex, age) {
     console.log((pb ? '  ECHEC ' : '  ok    ') + (k + 1) + '. ' + e.titre + ' : ' + N + ' tirages, ' + Object.keys(vus).length + ' différents (' + Object.keys(types).map(function (t) { return t + ' ' + types[t]; }).join(', ') + ')' + (pb ? ', ' + pb + ' en échec' : ''));
   });
 });
+// chaque étape a un titre et une phrase à retenir, bien typographiés
+[4, 7].forEach(function (age) { M.ETAPES[age].forEach(function (e, k) { var m = typoFausse(e.titre + ' | ' + (e.retiens || '')); if (!e.retiens || e.retiens.length < 15 || m) { soucis++; console.log('  ECHEC ' + age + ' ans, étape ' + (k + 1) + ' : phrase à retenir absente ou mal typographiée ' + m); } }); });
 console.log(soucis ? soucis + ' exercices en échec sur ' + total : total + ' exercices tirés, tous ont une solution vérifiée.');
 process.exit(soucis ? 1 : 0);
