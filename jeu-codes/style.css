@@ -9,6 +9,7 @@ html { font-size: min(calc(100vw / 118), calc(100vh / 66)); }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
+html { overflow: hidden; }
 body { margin: 0; overflow: hidden; background: var(--nuit); color: var(--encre); display: flex; flex-direction: column;
   font-family: "Baloo 2", "Trebuchet MS", system-ui, sans-serif; font-size: 2.4rem; line-height: 1.2;
   -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
@@ -28,8 +29,8 @@ ol { list-style: none; }
 body:not([data-ecran="accueil"]) #decor { filter: brightness(.8); }
 
 /* ---------- la barre du haut ---------- */
-#barre { position: relative; z-index: 3; flex: none; height: 7rem; padding: 1rem 1.6rem; display: flex; align-items: center; gap: 1.2rem; }
-#retour, #maison, #son, #redire { flex: none; height: 5rem; min-width: 5rem; border-radius: 2.5rem; background: rgba(255, 247, 227, .95); color: var(--encre);
+#barre { position: relative; z-index: 3; flex: none; height: 7rem; min-height: 54px; padding: 1rem 1.6rem; display: flex; align-items: center; gap: 1.2rem; }
+#retour, #maison, #son, #redire { flex: none; height: 5rem; min-height: 44px; min-width: max(5rem, 44px); border-radius: 2.5rem; background: rgba(255, 247, 227, .95); color: var(--encre);
   display: inline-flex; align-items: center; justify-content: center; font-weight: 700; text-decoration: none; box-shadow: 0 .4rem 0 rgba(0, 0, 0, .28); }
 #retour { padding: 0 1.8rem; font-size: 2.2rem; }
 #barre svg, #redire svg { width: 3rem; height: 3rem; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -268,7 +269,7 @@ svg.g .r { fill: none; stroke-width: 9; }
 /* le clavier */
 .clavier { display: flex; flex-direction: column; align-items: center; gap: .55rem; }
 .clavier div { display: flex; gap: .55rem; }
-.clavier button { width: 6.3rem; height: 5rem; border-radius: 1rem; background: var(--encre); color: #fff; font-weight: 700; font-size: 3rem; line-height: 1; box-shadow: 0 .45rem 0 #0f1728; transition: transform .08s; }
+.clavier button { width: 6.3rem; height: 5.2rem; border-radius: 1rem; background: var(--encre); color: #fff; font-weight: 700; font-size: 3rem; line-height: 1; box-shadow: 0 .45rem 0 #0f1728; transition: transform .08s; }
 .clavier button:active, .clavier button.appui { transform: translateY(.35rem); box-shadow: 0 .1rem 0 #0f1728; }
 .clavier button.rate { background: #9aa3b5; box-shadow: 0 .45rem 0 #6c7486; }
 .clavier button.large { width: 13.2rem; font-size: 2.2rem; }
@@ -352,7 +353,7 @@ svg.g .r { fill: none; stroke-width: 9; }
 .pave button.gris { background: #7c869a; box-shadow: 0 .5rem 0 #545d70; }
 .carnet .gros { font-size: 9rem; font-weight: 800; color: var(--rouge); line-height: 1; }
 
-/* le Mastermind */
+/* le coffre à indices */
 .essais { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: .7rem 1.2rem; }
 .essais.double .essai { padding: .5rem .9rem; gap: .6rem; }
 .essais.double .sym { width: 4.8rem; height: 4.8rem; font-size: 3.3rem; }
@@ -424,6 +425,13 @@ svg.g .r { fill: none; stroke-width: 9; }
 .cadeau::before { content: ""; position: absolute; left: -.3rem; right: -.3rem; top: -.5rem; height: 1.1rem; border-radius: .3rem; background: linear-gradient(90deg, transparent 42%, #fff 42% 58%, transparent 58%), #b3302a; }
 #confettis { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9; }
 
+/* ---------- écran très bas (téléphone couché) : la barre garde des boutons de 44 px, le reste se serre un peu ---------- */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  html { font-size: min(calc(100vw / 118), calc((100vh - 15px) / 66)); }
+  .clavier button, .serre .clavier button, .serre2 .clavier button { min-height: 29px; }
+  #accueil { gap: .8rem; padding-bottom: 1.6rem; } #chefAccueil { width: 13rem; height: 13rem; } .histoire { max-width: 108rem; }
+}
+
 /* ---------- écran haut et étroit (téléphone debout) ---------- */
 @media (max-aspect-ratio: 1/1) {
   html { font-size: min(calc(100vw / 66), calc(100vh / 116)); }
@@ -446,7 +454,8 @@ svg.g .r { fill: none; stroke-width: 9; }
   .poche { width: 13rem; height: 13rem; font-size: 7rem; }
   .legendeM { flex-direction: row; gap: .8rem; } .legendeM div { flex: 1; flex-direction: column; text-align: center; font-size: 1.8rem; padding: .8rem; }
   .codes { flex-wrap: wrap; } .codeChoix { width: 48%; }
-  .clavier button { width: 5.3rem; } .clavier button.large { width: 11.2rem; } .clavier button.vert { width: 17rem; }
+  .clavier button { width: 5.05rem; height: 6.4rem; } .clavier button.large { width: 10.7rem; } .clavier button.vert { width: 17rem; }
+  .serre .clavier button { height: 5.6rem; } .serre2 .clavier button { height: 5rem; }
   .jeton { width: 5.8rem; height: 5.8rem; padding: .8rem; } .rang { gap: .5rem; padding: 1rem .4rem; } .jeton.trou i { font-size: 3.6rem; }
   .plateau { gap: 1.8rem; padding: 1.4rem 1.8rem; } .plateau .jeton { width: 13rem; height: 13rem; padding: 2rem; }
   .carteI { width: 16rem; height: 18rem; } .carteI svg.g { width: 10rem; height: 10rem; }

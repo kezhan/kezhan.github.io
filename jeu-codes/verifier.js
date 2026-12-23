@@ -1,5 +1,6 @@
 // Contrôle des enquêtes : node verifier.js
 // Pour chaque étape, on cherche toutes les réponses possibles et on exige qu'il y en ait une seule, celle du jeu.
+// Le jeu entier, joué dans un vrai navigateur : node outils/jouer.js
 'use strict';
 var D = require('./donnees.js'), G = D.glyphes, erreurs = 0, total = 0;
 function dire(ok, quoi, detail) { total++; if (!ok) erreurs++; console.log((ok ? '  ok   ' : '  FAUX ') + quoi + (detail ? ' : ' + detail : '')); }
@@ -82,7 +83,7 @@ function nombres(e) {
   return '';
 }
 function retour(essai, code) { var b = 0, m = 0; essai.forEach(function (x, i) { if (code[i] === x) b++; else if (code.indexOf(x) >= 0) m++; }); return b + '/' + m; }
-function mastermind(e) {
+function deduction(e) {
   var sols = [], n = e.code.length;
   (function f(a) {
     if (a.length === n) { if (e.indices.every(function (c) { return retour(c.essai, a) === c.bien + '/' + c.mal; })) sols.push(a.join(' ')); return; }
@@ -101,17 +102,43 @@ function ecrire() {
   for (k = 1; k <= 25; k++) if (!abc.every(function (c, i) { return (((i + k) % 26) - k + 26) % 26 === i; })) return 'décalage ' + k;
   return '';
 }
-var CONTROLES = { suite: suite, intrus: intrus, coffre: coffre, symboles: symboles, cesar: cesar, morse: morse, miroir: miroir, nombres: nombres, mastermind: mastermind, ecrire: ecrire };
+var CONTROLES = { suite: suite, intrus: intrus, coffre: coffre, symboles: symboles, cesar: cesar, morse: morse, miroir: miroir, nombres: nombres, deduction: deduction, ecrire: ecrire };
 
+function controler(age, e) {
+  var c = CONTROLES[e.type], pb = c ? c(e) : 'type inconnu';
+  if (!pb && age === '7' && (!e.dit || !e.chute)) pb = 'consigne ou chute manquante';
+  return pb;
+}
+function resume(e) {
+  return e.clair || (e.termes ? e.termes.join(' ') + ' → ' + e.reponse : '') || (e.type === 'deduction' ? e.code.join(' ') : '') || (e.ligne ? e.ligne.map(function (g) { return g || '?'; }).join(' ') : '') ||
+    (e.cartes ? e.cartes.map(signature).join(' ') : '') || (e.code ? e.code.join(' ') : '');
+}
+// La série 0 (celle du premier passage), puis les suivantes : à 7 ans autant qu'il y a de variantes, à 4 ans
+// 400 tirages. Chaque étape de chaque série doit garder une seule bonne réponse, et deux séries qui se suivent
+// ne doivent pas poser la même chose.
+var SERIES = { '4': 400, '7': 3 };
 Object.keys(D.enquetes).forEach(function (age) {
   console.log('\n' + age + ' ans : ' + D.enquetes[age].length + ' enquêtes');
-  D.enquetes[age].forEach(function (q, i) {
+  D.serie(age, 0).forEach(function (q, i) {
     q.etapes.forEach(function (e, j) {
-      var c = CONTROLES[e.type], pb = c ? c(e) : 'type inconnu';
-      if (!pb && age === '7' && (!e.dit || !e.chute)) pb = 'consigne ou chute manquante';
+      var pb = controler(age, e);
+      if (!pb && JSON.stringify(e) !== JSON.stringify(D.serie(age, 0)[i].etapes[j])) pb = 'la série 0 change d’un tirage à l’autre';
       dire(!pb, (i + 1) + '.' + (j + 1) + ' ' + q.titre + ' [' + e.type + ']', pb);
     });
   });
+  var fautes = [], pareils = 0, compares = 0, avant = D.serie(age, 0), n, s;
+  for (n = 1; n <= SERIES[age]; n++) {
+    s = D.serie(age, n);
+    s.forEach(function (q, i) { q.etapes.forEach(function (e, j) {
+      var pb = controler(age, e); if (pb) fautes.push('série ' + n + ', ' + (i + 1) + '.' + (j + 1) + ' : ' + pb + ' (' + resume(e) + ')');
+      if (e.type !== 'ecrire') { compares++; if (resume(e) === resume(avant[i].etapes[j])) pareils++; }
+      if (age === '7' && n <= 2) console.log('         série ' + n + ' ' + (i + 1) + '.' + (j + 1) + ' : ' + resume(e));
+    }); });
+    if (JSON.stringify(s) !== JSON.stringify(D.serie(age, n))) fautes.push('série ' + n + ' : deux tirages différents pour la même graine');
+    avant = s;
+  }
+  dire(!fautes.length, 'séries 1 à ' + SERIES[age] + ' : une seule bonne réponse partout', fautes.slice(0, 5).join(' ; '));
+  dire(pareils <= compares * 0.05, 'd’une série à la suivante, les exercices changent (' + pareils + ' identiques sur ' + compares + ')');
 });
-console.log('\n' + (total - erreurs) + ' / ' + total + ' étapes vérifiées' + (erreurs ? ' : ' + erreurs + ' à corriger' : ', chacune avec une seule bonne réponse'));
+console.log('\n' + (total - erreurs) + ' / ' + total + ' contrôles réussis' + (erreurs ? ' : ' + erreurs + ' à corriger' : ' : chaque étape de chaque série a une seule bonne réponse'));
 process.exit(erreurs ? 1 : 0);
