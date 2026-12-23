@@ -94,7 +94,8 @@
   /* ------------------------------------------------------------------ confettis (canvas) */
   var toile = $('#confettis'), tc = toile.getContext('2d'), grains = [], pluie = false, dpr = 1;
   var TEINTES = ['#ffc93c', '#ff7a59', '#3fd0a8', '#62b8ff', '#fff4dc', '#c79bff'];
-  function taille() { dpr = Math.min(2, window.devicePixelRatio || 1); toile.width = Math.round(innerWidth * dpr); toile.height = Math.round(innerHeight * dpr); }
+  function taille() { dpr = Math.min(1.5, window.devicePixelRatio || 1);       // des confettis n'ont pas besoin de plus : 2 fois moins de points à effacer à chaque image
+    toile.width = Math.round(innerWidth * dpr); toile.height = Math.round(innerHeight * dpr); }
   function confettis(x, y, n) {
     if (CALME) return;
     for (var k = 0; k < n; k++) {
@@ -285,6 +286,7 @@
     });
     d.roues.forEach(function (o) {
       var g = E('g', { 'class': 'roue-fixe' + (d.question && /rapide|lente/.test(d.question.type) ? ' reponse' : ''), 'data-id': o.id, transform: 'translate(' + o.x + ',' + o.y + ')' }, gMachine);
+      E('circle', { r: o.r + 2 * d.m + 5, 'class': 'halo' }, g);
       var rot = roue(g, o.n, o.r, { moteur: o.moteur, nombre: nombres });
       scn.fixes[o.id] = { rot: rot, g: g, def: o };
     });
@@ -468,11 +470,14 @@
     pieces = []; pose = {}; choisie = null;
     d.tiroir.forEach(function (def, k) {
       var g = E('g', { 'class': 'piece', 'data-k': k }, gPieces), p = { k: k, def: def, g: g, lieu: null, bas: 0 };
-      var corps = E('g', {}, g);
+      var dessous = E('g', {}, g), corps = E('g', {}, g);
       if (d.genre === 'roues') { p.r = Sim.rayon(def, d.m); p.w = p.h = 2 * (p.r + 2 * d.m); p.rot = roue(corps, def, p.r, { nombre: age === '7' }); p.etq = corps.querySelector('.etq'); }
       else if (d.genre === 'balance') { var R = def.m > 1 ? 48 : 33; p.w = 2 * R + 8; p.h = 2.1 * R; p.bas = R * 1.02; var b = E('g', { transform: 'translate(0,' + p.bas + ')' }, corps); bete(b, def.m); }
       else if (d.machine === 'levier') { p.w = 90; p.h = 140; p.bas = 70; var rb = E('g', { transform: 'translate(0,70)' }, corps); p.robot = boulon(rb, { force: d.force, bras: 80 }); }
       else { p.w = 160; p.h = 116; fiche(corps, def.v); }
+      // l'ombre quand on la tient, le halo quand elle est choisie : deux formes toutes prêtes qu'on montre ou qu'on cache
+      if (d.genre === 'roues') { E('circle', { cy: 9, r: p.r + 1.4 * d.m, 'class': 'ombre' }, dessous); E('circle', { r: p.r + 2 * d.m + 5, 'class': 'halo' }, dessous); }
+      else { E('ellipse', { cy: p.h / 2 + 2, rx: p.w * 0.42, ry: 9, 'class': 'ombre' }, dessous); E('rect', { x: -p.w / 2 - 6, y: -p.h / 2 - 6, width: p.w + 12, height: p.h + 12, rx: 22, 'class': 'halo' }, dessous); }
       E('rect', { x: -Math.max(p.w, 100) / 2, y: -Math.max(p.h, 100) / 2, width: Math.max(p.w, 100), height: Math.max(p.h, 100), 'class': 'touche' }, g);
       pieces.push(p);
     });
@@ -504,7 +509,7 @@
   }
   function place(p) {
     p.g.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ',' + p.y.toFixed(1) + ') scale(' + p.s.toFixed(3) + ')');
-    if (p.etq) p.etq.setAttribute('transform', 'scale(' + Math.max(1, 0.8 / p.s).toFixed(3) + ')');     // le nombre de dents reste lisible dans le tiroir
+    if (p.etq && p.s !== p.sEtq) { p.sEtq = p.s; p.etq.setAttribute('transform', 'scale(' + Math.max(1, 0.8 / p.s).toFixed(3) + ')'); }     // le nombre de dents reste lisible dans le tiroir
   }
   function glisse(p, x, y, s, apres) {
     if (CALME) { p.x = x; p.y = y; p.s = s; place(p); if (apres) apres(); return; }
@@ -579,6 +584,7 @@
       scn.compteurs[id].g.style.display = o ? '' : 'none';
       if (o) { scn.compteurs[id].rap = j.wm ? Math.abs(s.w[j.roues.indexOf(o)] / j.wm) : 0; scn.compteurs[id].g.setAttribute('transform', 'translate(' + o.x + ',' + Math.max(30, o.y - o.r - 2 * d.m - 30) + ')'); }
     });
+    scn.tBloque = j.bloque ? performance.now() : 0;
     if (j.bloque && marche) son('coince'); else if (j.tourne && marche && !fini) son('tourne');
   }
 
@@ -586,18 +592,19 @@
   var avant = 0, vivant = false;
   function image(t) {
     if (!vivant) return;
-    var dt = Math.min(0.05, (t - avant) / 1000); avant = t;
-    if (d && scn.genre === 'roues') animeRoues(dt, t);
-    else if (d && scn.barre) animeBarre(dt, t);
-    else if (d && scn.essai) animeEssai(dt);
-    requestAnimationFrame(image);
+    var dt = Math.max(0, Math.min(0.05, (t - avant) / 1000)), bouge = false; avant = t;
+    if (!d || document.body.getAttribute('data-ecran') !== 'jeu') { vivant = false; return; }      // accueil, écran final : plus rien à animer ici
+    if (scn.genre === 'roues') bouge = animeRoues(dt, t);
+    else if (scn.barre) bouge = animeBarre(dt, t);
+    else if (scn.essai) bouge = animeEssai(dt);
+    if (bouge) requestAnimationFrame(image); else vivant = false;                                  // tout est immobile : on ne réveille plus le navigateur 60 fois par seconde
   }
   function lance() { if (!vivant) { vivant = true; avant = performance.now(); requestAnimationFrame(image); } }
 
   function animeRoues(dt, t) {
     var V = CALME ? (demo ? 108 : 45) : (demo ? 158 : 105);      // degrés par seconde pour la roue du moteur
-    if (!scn.act) return;
-    var av = marche ? V * dt : 0;
+    if (!scn.act) return false;
+    var av = marche ? V * dt : 0, coince = !!scn.tBloque && marche && !CALME && t - scn.tBloque < 2600, bouge = !!demo || coince;
     if (demo && demo.reste !== undefined) { av = Math.min(av, demo.reste); demo.reste -= av; if (demo.reste <= 1e-6 && !demo.fait) { demo.fait = true; plusTard(demo.fin, 500); } }
     tourM += av;
     scn.ordre.forEach(function (i) {
@@ -607,14 +614,17 @@
       else ang[a.id] = a.phi + 180 + 180 / a.n - a.k * (ang[a.pid] - a.phi);
     });
     scn.act.forEach(function (a) {
-      var v = ang[a.id] + (a.bloque && marche && !CALME ? 2.2 * Math.sin(t / 38) : 0);
-      a.rot.setAttribute('transform', 'rotate(' + v.toFixed(2) + ')');
+      var v = ang[a.id] + (a.bloque && coince ? 2.2 * Math.sin(t / 38) : 0);
+      if (a.w && marche) bouge = true;
+      v = (Math.round(v * 100) / 100) % 360;
+      if (v !== a.vu) { a.vu = v; a.rot.setAttribute('transform', 'rotate(' + v + ')'); }
     });
     if (scn.gadget && scn.cibleId) scn.gadget.setAttribute('transform', 'rotate(' + ang[scn.cibleId].toFixed(2) + ')');
     Object.keys(scn.compteurs).forEach(function (id) {
       var c = scn.compteurs[id], n = Math.floor(tourM * c.rap / 360 + 0.002), txt = n + (n > 1 ? ' tours' : ' tour');
       if (c.txt !== txt) { c.txt = txt; c.t.textContent = txt; if (n) { c.g.classList.remove('top'); void c.g.getBBox(); c.g.classList.add('top'); } }
     });
+    return bouge;
   }
   function animeBarre(dt, t) {
     var k = CALME ? 400 : 60, c = CALME ? 40 : 9;
@@ -622,6 +632,8 @@
     if (scn.angle > scn.max) { scn.angle = scn.max; scn.vit *= -0.25; } else if (scn.angle < -scn.max) { scn.angle = -scn.max; scn.vit *= -0.25; }
     var tremble = scn.force && !CALME && t - scn.force < 1300 ? 0.5 * Math.sin(t / 30) + 0.5 : 0;
     var a0 = scn.angle; scn.angle = a0 + tremble; tourneBarre(); scn.angle = a0;
+    if (!tremble && Math.abs(scn.cible - scn.angle) < 0.01 && Math.abs(scn.vit) < 0.05) { scn.angle = scn.cible; scn.vit = 0; tourneBarre(); return false; }
+    return true;
   }
   function animeEssai(dt) {
     var e = scn.essai; e.t += dt * (CALME ? 3 : 1);
@@ -639,6 +651,7 @@
       poseConvoi();
       if (e.t > 2.6) scn.essai = null;
     }
+    return !!scn.essai;
   }
 
   /* ------------------------------------------------------------------ les aides : expliquer, jamais punir */
@@ -936,7 +949,8 @@
     E('rect', { width: 1200, height: 800, fill: 'url(#mur)' }, s);
     for (k = 0; k < 9; k++) E('path', { d: 'M' + (k * 150 - 20) + ' 0V640', stroke: '#0f2a32', 'stroke-width': 3, opacity: 0.5 }, s);
     function grande(x, y, n, r, duree, sens) {                 // les grandes roues du mur, qui tournent tout doucement (et à l'endroit)
-      var gg = E('g', { transform: 'translate(' + x + ',' + y + ')', opacity: 0.5 }, s), rr = E('g', { 'class': 'lente', style: 'animation-duration:' + duree + 's;animation-direction:' + (sens > 0 ? 'normal' : 'reverse') }, gg);
+      // si lentes qu'une dizaine de petits pas par seconde suffit : six fois moins d'images à redessiner qu'en continu
+      var gg = E('g', { transform: 'translate(' + x + ',' + y + ')', opacity: 0.5 }, s), rr = E('g', { 'class': 'lente', style: 'animation-duration:' + duree + 's;animation-timing-function:steps(' + duree * 10 + ');animation-direction:' + (sens > 0 ? 'normal' : 'reverse') }, gg);
       E('path', { d: cheminRoue(n, r), fill: '#2b6470', stroke: '#0f2a32', 'stroke-width': 4, 'stroke-linejoin': 'round' }, rr);
       E('circle', { r: r * 0.62, fill: '#1d4d57', stroke: '#0f2a32', 'stroke-width': 4 }, rr);
       for (var i = 0; i < 4; i++) E('rect', { x: -r * 0.08, y: -r * 0.62, width: r * 0.16, height: r * 1.24, fill: '#2b6470', stroke: '#0f2a32', 'stroke-width': 3, transform: 'rotate(' + i * 45 + ')' }, rr);
@@ -966,7 +980,7 @@
         var r = n * m, o = { n: n, r: r, x: prec ? prec.x + prec.r + r : x, y: y, w: prec ? -prec.w * prec.n / n : 1 };
         o.a0 = prec ? 180 + 180 / n - (prec.n / n) * prec.a0 : 0;
         var g = E('g', { transform: 'translate(' + o.x + ',' + o.y + ') rotate(' + o.a0.toFixed(2) + ')' }, svg);
-        var t = E('g', { 'class': 'lente', style: 'animation-duration:' + (0.6 * n).toFixed(1) + 's;animation-direction:' + (o.w > 0 ? 'normal' : 'reverse') }, g);
+        var t = E('g', { 'class': 'lente', style: 'animation-duration:' + (0.6 * n).toFixed(1) + 's;animation-timing-function:steps(' + 18 * n + ');animation-direction:' + (o.w > 0 ? 'normal' : 'reverse') }, g);      // 30 pas par seconde
         roue(t, n, r, { moteur: k === 0 });
         prec = o;
       });
