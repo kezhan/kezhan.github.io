@@ -1,0 +1,33 @@
+# Outils de « La ruche en 3D »
+
+Rien de ce dossier n'est chargé par le jeu : ce sont les outils qui ont servi à le fabriquer et à le vérifier.
+
+## Les modèles 3D
+
+`modeles/ruche.glb` est fabriqué par Blender, piloté en Python (couleurs par sommet, pas de texture).
+
+    pip install bpy
+    python3 outils/modeles.py        # réécrit modeles/ruche.glb
+
+- `atelier.py` : les petites fonctions de modelage (boules, tubes, surfaces, couleurs, export).
+- `modeles.py` : l'abeille, la reine, le faux bourdon, la larve, les petites bêtes, les fleurs, la ruche, le décor.
+- `galerie.html` : pour regarder un modèle seul, par exemple `outils/galerie.html?m=abeille&vue=3q`.
+
+## Jouer tout le jeu automatiquement
+
+`jouer.mjs` lance Chromium (Playwright), joue chaque mission au doigt, fait exprès des erreurs,
+vérifie les phrases « À retenir », la progression gardée, les paquets de cartes, l'absence de
+débordement et d'erreur de console.
+
+    node outils/jouer.mjs                 # 4 ans puis 7 ans, 1180×820
+    node outils/jouer.mjs 7 390 844       # 7 ans, sur téléphone
+    CAPTURES=/tmp/images node outils/jouer.mjs 4      # garder des captures
+    DEBUT=6 FIN=8 node outils/jouer.mjs 4             # quelques missions seulement
+    CALME=1 node outils/jouer.mjs 4                   # avec « réduire les animations »
+    SANS_PAQUET=1 node outils/jouer.mjs 7             # comme si ../cartes/paquet.js n'existait pas
+
+## Adresses utiles pendant la mise au point
+
+- `index.html?age=7&m=4` : ouvrir directement une mission.
+- `?tout` : toutes les missions ouvertes. `?beau` : garder toute la qualité, même si c'est lent.
+- `?sansgl` : voir le message affiché quand l'appareil ne sait pas faire de 3D.
