@@ -1,0 +1,190 @@
+// Le labo des petits savants : les expériences. Pour chaque essai : la question (q), les prévisions possibles (choix : [réponse, mot, pictogramme]),
+// le geste à faire (faire), les réglages de la simulation (o) et l'explication (pourquoi). La simulation dit ce qui se passe vraiment :
+// une prévision fausse n'est jamais comptée comme une faute.
+(function () {
+'use strict';
+var FC = [['flotte', 'Ça flotte', 'flotte'], ['coule', 'Ça coule', 'coule']];
+var ON = [['oui', 'Oui', 'oui'], ['non', 'Non', 'non']];
+var MP = [['melange', 'Ça se mélange', 'melange'], ['pas', 'Ça ne se mélange pas', 'pas']];
+var CF = [['chaud', 'Chaud', 'chaud'], ['froid', 'Froid', 'froid']];
+var SLG = [['solide', 'Solide', 'solide'], ['liquide', 'Liquide', 'liquide'], ['gaz', 'Gaz', 'gaz']];
+var AR = [['attire', 'Ils s’attirent', 'attire'], ['repousse', 'Ils se repoussent', 'repousse']];
+var POSE = 'Prends l’objet et lâche-le dans l’eau.', AIM = 'Approche l’aimant tout près.', VERSE = 'Verse dans le verre, puis tourne avec la cuillère.';
+
+window.EXPERIENCES = {
+  4: [
+    { id: 'flotte1', titre: 'Ça flotte ou ça coule ?', icone: 'flotte', sim: 'bassin', carnet: 'La pomme et le bouchon flottent. Le caillou coule.', essais: [
+      { o: { objet: 'pomme' }, q: 'La pomme : elle flotte ou elle coule ?', choix: FC, faire: POSE, pourquoi: 'La pomme flotte ! Dedans, il y a plein de toutes petites poches d’air.' },
+      { o: { objet: 'caillou' }, q: 'Et le caillou ?', choix: FC, faire: POSE, pourquoi: 'Le caillou coule tout au fond. Il est très lourd pour sa taille.' },
+      { o: { objet: 'bouchon' }, q: 'Et le bouchon en liège ?', choix: FC, faire: POSE, pourquoi: 'Le bouchon flotte. Le liège est très léger.' }] },
+    { id: 'aimant1', titre: 'Que fait l’aimant ?', icone: 'aimant', sim: 'aimant', carnet: 'L’aimant attire le fer. Il n’attire pas le bois.', essais: [
+      { o: { objet: 'clou' }, q: 'L’aimant va-t-il attirer le clou ?', choix: ON, faire: AIM, pourquoi: 'Clac ! L’aimant attire le clou, parce que le clou est en fer.' },
+      { o: { objet: 'crayon' }, q: 'Et le crayon en bois ?', choix: ON, faire: AIM, pourquoi: 'Rien ne bouge. L’aimant n’attire pas le bois.' },
+      { o: { objet: 'trombone' }, q: 'Et le trombone ?', choix: ON, faire: AIM, pourquoi: 'Clac ! Le trombone est en acier. Dans l’acier, il y a du fer.' }] },
+    { id: 'glace4', titre: 'La glace et l’eau', icone: 'glacon', sim: 'meteo', carnet: 'Au chaud, la glace devient de l’eau. Au grand froid, l’eau devient de la glace.', essais: [
+      { o: { mode: 'glacon' }, q: 'Le glaçon au soleil : que va-t-il se passer ?', choix: [['fond', 'Il fond', 'fond'], ['pareil', 'Il reste pareil', 'pareil']], faire: 'Pousse le nuage pour que le soleil chauffe le glaçon.', pourquoi: 'Le soleil chauffe le glaçon. La glace fond : elle devient de l’eau.' },
+      { o: { mode: 'gel' }, q: 'L’eau dans le congélateur : que va-t-elle devenir ?', choix: [['gele', 'De la glace', 'gele'], ['eau', 'Toujours de l’eau', 'eau']], faire: 'Mets le verre d’eau dans le congélateur.', pourquoi: 'Il fait très froid dans le congélateur. L’eau gèle : elle devient de la glace, toute dure.' }] },
+    { id: 'lourd', titre: 'Lourd ou léger ?', icone: 'balance', sim: 'balance', carnet: 'Sur la balance, le côté le plus lourd descend. Le plus gros n’est pas toujours le plus lourd.', essais: [
+      { o: { a: 'caillou', b: 'plume' }, q: 'Lequel est le plus lourd ?', choix: [['caillou', 'Le caillou', 'caillou'], ['plume', 'La plume', 'plume']], faire: 'Pose-les sur la balance, un de chaque côté.', pourquoi: 'Le caillou est le plus lourd : son côté descend.' },
+      { o: { a: 'fraise', b: 'pasteque' }, q: 'Lequel est le plus lourd ?', choix: [['fraise', 'La fraise', 'fraise'], ['pasteque', 'La pastèque', 'pasteque']], faire: 'Pose-les sur la balance, un de chaque côté.', pourquoi: 'La pastèque est bien plus lourde que la petite fraise.' },
+      { o: { a: 'ballon', b: 'petanque' }, q: 'Le gros ballon ou la petite boule en métal ?', choix: [['ballon', 'Le ballon', 'ballon'], ['petanque', 'La boule', 'petanque']], faire: 'Pose-les sur la balance, un de chaque côté.', pourquoi: 'La petite boule en métal est plus lourde que le gros ballon plein d’air. Le plus gros n’est pas toujours le plus lourd !' }] },
+    { id: 'melange1', titre: 'Ça se mélange ?', icone: 'melange', sim: 'melange', carnet: 'Le sucre se dissout dans l’eau. Le sable et l’huile ne se mélangent pas à l’eau.', essais: [
+      { o: { produit: 'sucre' }, q: 'Le sucre dans l’eau : ça se mélange ?', choix: MP, faire: VERSE, pourquoi: 'On ne voit plus le sucre, mais il est toujours là : l’eau est sucrée. Le sucre s’est dissous.' },
+      { o: { produit: 'sable' }, q: 'Et le sable ?', choix: MP, faire: VERSE, pourquoi: 'Le sable ne se mélange pas : il retombe au fond du verre.' },
+      { o: { produit: 'huile' }, q: 'Et l’huile ?', choix: MP, faire: VERSE, pourquoi: 'L’huile ne se mélange pas à l’eau : elle remonte et flotte dessus.' }] },
+    { id: 'chaud', titre: 'Chaud ou froid ?', icone: 'thermo', sim: 'toucher', carnet: 'Le thermomètre monte quand c’est chaud. Il descend quand c’est froid.', essais: [
+      { o: { objet: 'soupe' }, q: 'La soupe qui fume : chaud ou froid ?', choix: CF, faire: 'Pose le thermomètre sur la soupe.', pourquoi: 'La soupe est chaude : le rouge monte dans le thermomètre.' },
+      { o: { objet: 'neige' }, q: 'Le bonhomme de neige ?', choix: CF, faire: 'Pose le thermomètre sur le bonhomme de neige.', pourquoi: 'La neige est froide : le thermomètre descend tout en bas.' },
+      { o: { objet: 'chocolat' }, q: 'Le chocolat qui fume ?', choix: CF, faire: 'Pose le thermomètre sur la tasse.', pourquoi: 'Le chocolat est chaud. On souffle dessus avant de boire !' },
+      { o: { objet: 'glace' }, q: 'La glace à l’eau ?', choix: CF, faire: 'Pose le thermomètre sur la glace.', pourquoi: 'La glace à l’eau est froide. C’est de l’eau gelée.' }] },
+    { id: 'flotte2', titre: 'Gros ou petit, dans l’eau', icone: 'buche', sim: 'bassin', carnet: 'La grosse bûche flotte, la petite bille coule. Ce qui compte, c’est en quoi l’objet est fait.', essais: [
+      { o: { objet: 'buche' }, q: 'La grosse bûche : elle flotte ou elle coule ?', choix: FC, faire: POSE, pourquoi: 'La grosse bûche flotte ! Le bois flotte, même en gros morceau.' },
+      { o: { objet: 'bille' }, q: 'Et la toute petite bille en verre ?', choix: FC, faire: POSE, pourquoi: 'La petite bille coule. Le verre coule, même en petit morceau.' },
+      { o: { objet: 'glacon' }, q: 'Et le glaçon ?', choix: FC, faire: POSE, pourquoi: 'Le glaçon flotte : la glace flotte sur l’eau.' },
+      { o: { objet: 'cle' }, q: 'Et la clé en métal ?', choix: FC, faire: POSE, pourquoi: 'La clé en métal coule au fond.' }] },
+    { id: 'aimant2', titre: 'L’aimant, encore plus fort', icone: 'trombone', sim: 'aimant', carnet: 'L’aimant n’attire pas tous les métaux. Il attire même à travers le verre et l’eau.', essais: [
+      { o: { objet: 'alu' }, q: 'La boule de papier d’aluminium : l’aimant va-t-il l’attirer ?', choix: ON, faire: AIM, pourquoi: 'L’aluminium est un métal, mais l’aimant ne l’attire pas.' },
+      { o: { objet: 'ciseaux' }, q: 'Et les ciseaux ?', choix: ON, faire: AIM, pourquoi: 'Clac ! Les lames des ciseaux sont en acier. L’aimant les attire.' },
+      { o: { objet: 'gomme' }, q: 'Et la gomme ?', choix: ON, faire: AIM, pourquoi: 'La gomme ne bouge pas. L’aimant ne l’attire pas.' },
+      { o: { objet: 'trombone', eau: 1 }, q: 'Le trombone est au fond de l’eau. L’aimant peut-il l’attirer à travers le verre ?', choix: ON, faire: 'Approche l’aimant du verre, sur le côté.', pourquoi: 'Oui ! L’aimant attire le trombone même à travers le verre et l’eau.' }] },
+    { id: 'limaille4', titre: 'La poudre de fer', icone: 'limaille', sim: 'limaille', carnet: 'La poudre de fer dessine des lignes autour de l’aimant. Elle se serre aux deux bouts.', essais: [
+      { o: { forme: 'barre' }, q: 'On saupoudre de la poudre de fer sur l’aimant. Où va-t-elle se serrer le plus ?', choix: [['bouts', 'Aux deux bouts', 'bouts'], ['partout', 'Partout pareil', 'partout']], faire: 'Promène la salière partout au-dessus de la vitre.', pourquoi: 'La poudre de fer se serre aux deux bouts de l’aimant : c’est là qu’il attire le plus fort. Regarde les jolies lignes !' },
+      { o: { forme: 'u' }, q: 'Et avec l’aimant en forme de U ?', choix: [['bouts', 'Aux deux bouts', 'bouts'], ['partout', 'Partout pareil', 'partout']], faire: 'Promène la salière partout au-dessus de la vitre.', pourquoi: 'Encore aux deux bouts ! Les lignes font un pont entre les deux bouts de l’aimant.' }] },
+    { id: 'flaque', titre: 'La flaque au soleil', icone: 'part', sim: 'meteo', carnet: 'Au soleil, l’eau de la flaque s’évapore : elle part dans l’air.', essais: [
+      { o: { mode: 'flaque' }, q: 'La flaque d’eau au soleil : que va-t-il se passer ?', choix: [['part', 'Elle s’en va', 'part'], ['reste', 'Elle reste', 'reste']], faire: 'Pousse le nuage pour que le soleil chauffe la flaque.', pourquoi: 'Le soleil chauffe la flaque. L’eau s’en va dans l’air, en morceaux si petits qu’on ne les voit pas. On dit qu’elle s’évapore.' }] },
+    { id: 'melange2', titre: 'Encore des mélanges', icone: 'cuillere', sim: 'melange', carnet: 'Le sirop et le sel se mélangent à l’eau. Les petits cailloux restent au fond.', essais: [
+      { o: { produit: 'sirop' }, q: 'Le sirop dans l’eau : ça se mélange ?', choix: MP, faire: VERSE, pourquoi: 'Le sirop se mélange : toute l’eau devient rose et sucrée.' },
+      { o: { produit: 'sel' }, q: 'Et le sel ?', choix: MP, faire: VERSE, pourquoi: 'On ne voit plus le sel, mais il est toujours là : l’eau est salée.' },
+      { o: { produit: 'gravier' }, q: 'Et les petits cailloux ?', choix: MP, faire: VERSE, pourquoi: 'Les petits cailloux ne se mélangent pas : ils restent au fond.' }] }
+  ],
+
+  7: [
+    { id: 'etats', titre: 'Solide ou liquide ?', icone: 'solide', sim: 'bocal', carnet: 'Un solide garde sa forme. Un liquide prend la forme du récipient, et sa surface au repos est plane et horizontale.',
+      essais: [
+        { o: { type: 'glacon' }, q: 'Le bloc de glace : solide, liquide ou gaz ?', choix: SLG, faire: 'Penche le bocal d’un côté, puis de l’autre, et observe.', pourquoi: 'Le bloc de glace glisse, mais il garde sa forme : c’est un solide.' },
+        { o: { type: 'eau' }, q: 'Et l’eau ?', choix: SLG, faire: 'Penche le bocal d’un côté, puis de l’autre, et observe la surface.', pourquoi: 'L’eau n’a pas de forme à elle : elle prend celle du bocal, et sa surface reste horizontale. C’est un liquide.' },
+        { o: { type: 'sable' }, q: 'Et le sable, qui coule entre les doigts ?', choix: SLG, faire: 'Penche le bocal d’un côté, puis de l’autre, et observe la surface.', pourquoi: 'Le sable se verse, mais sa surface reste en pente, en tas : elle ne redevient pas horizontale. Chaque grain est un petit solide qui garde sa forme.' }],
+      conclusion: { q: 'Comment reconnaître un liquide ?', choix: [
+        ['Au repos, sa surface est plane et horizontale.', 1],
+        ['On peut le verser.', 0, 'On peut aussi verser du sable ou du sucre, qui sont des solides en grains.'],
+        ['Il est transparent.', 0, 'Le lait et le sirop sont des liquides, et on ne voit pas à travers.']] } },
+    { id: 'gaz', titre: 'L’air, un gaz', icone: 'seringue', sim: 'seringue', carnet: 'L’air est de la matière à l’état de gaz. Un gaz peut être comprimé ; un liquide, presque pas.',
+      essais: [
+        { o: { type: 'air' }, q: 'La seringue est pleine d’air et son bout est bouché. Peut-on enfoncer le piston ?', choix: [['oui', 'Oui', null], ['non', 'Non', null]], faire: 'Pousse le piston vers le bouchon, puis lâche-le.', pourquoi: 'Oui : l’air se laisse serrer dans moins de place. On dit qu’un gaz est compressible. Quand tu lâches, l’air repousse le piston.' },
+        { o: { type: 'eau' }, q: 'Cette fois, la seringue est pleine d’eau. Peut-on enfoncer le piston ?', choix: [['oui', 'Oui', null], ['non', 'Non', null]], faire: 'Pousse le piston de toutes tes forces, puis lâche-le.', pourquoi: 'Non : le piston est bloqué. Un liquide comme l’eau ne se laisse presque pas comprimer.' }],
+      conclusion: { q: 'Quelle différence entre l’air et l’eau ?', choix: [
+        ['L’air, un gaz, peut être comprimé ; l’eau, un liquide, presque pas.', 1],
+        ['L’air n’est pas de la matière.', 0, 'L’air est bien de la matière : il occupe de la place (il a bloqué le piston à la fin) et il a même une masse.'],
+        ['L’eau se comprime plus facilement que l’air.', 0, 'C’est le contraire : avec l’eau, le piston n’a pas bougé.']] } },
+    { id: 'fusion', titre: 'La glace fond', icone: 'glacon', sim: 'thermo', carnet: 'Fusion : à 0 °C, la glace (solide) devient de l’eau (liquide). La température reste à 0 °C tant qu’il reste de la glace à fondre.',
+      essais: [
+        { o: { T0: -10, glace: 1, but: 'fondre' }, q: 'Ces glaçons sortent du congélateur. À quelle température la glace commence-t-elle à fondre ?', choix: [['-10', '−10 °C', null], ['0', '0 °C', null], ['20', '20 °C', null]], faire: 'Monte le feu et surveille le thermomètre jusqu’à ce que toute la glace ait fondu.', pourquoi: 'La glace commence à fondre à 0 °C. Ce passage du solide au liquide s’appelle la fusion.' },
+        { o: { T0: -10, glace: 1, but: 'fondreFort' }, q: 'De nouveaux glaçons. Tu chauffes au maximum : pendant que la glace fond, la température…', choix: [['monte', 'monte vite', null], ['reste', 'reste à 0 °C', null]], faire: 'Mets le feu au maximum et regarde le graphique pendant que la glace fond.', pourquoi: 'Même à feu fort, le mélange d’eau et de glace reste à 0 °C : la chaleur sert à faire fondre la glace. Sur le graphique, la courbe fait un palier.' }],
+      conclusion: { q: 'Que retiens-tu de la fusion de la glace ?', choix: [
+        ['La glace fond à 0 °C, et la température reste à 0 °C jusqu’à ce que toute la glace ait fondu.', 1],
+        ['Plus on chauffe fort, plus la température de fusion est élevée.', 0, 'Chauffer plus fort fait fondre plus vite, mais toujours à 0 °C.'],
+        ['La glace ne fond qu’au-dessus de 20 °C.', 0, 'Regarde le thermomètre : la glace a fondu alors qu’il indiquait 0 °C.']] } },
+    { id: 'ebullition', titre: 'L’eau bout', icone: 'bulles', sim: 'thermo', carnet: 'À 100 °C, l’eau bout : elle devient de la vapeur d’eau, un gaz invisible. La température reste à 100 °C pendant l’ébullition.',
+      essais: [
+        { o: { T0: 20, but: 'bouillir' }, q: 'À quelle température l’eau se met-elle à bouillir ?', choix: [['50', '50 °C', null], ['100', '100 °C', null], ['200', '200 °C', null]], faire: 'Monte le feu et attends les grosses bulles.', pourquoi: 'L’eau bout à 100 °C (au niveau de la mer). Les grosses bulles sont remplies de vapeur d’eau : de l’eau devenue un gaz.' },
+        { o: { T0: 100, p0: 0.35, but: 'bouillirFort' }, q: 'L’eau bout déjà. Si tu chauffes encore plus fort, la température…', choix: [['monte', 'dépasse 100 °C', null], ['reste', 'reste à 100 °C', null]], faire: 'Mets le feu au maximum et regarde le thermomètre.', pourquoi: 'Elle reste à 100 °C. Chauffer plus fort fait seulement bouillir plus vite : le niveau baisse, car l’eau part dans l’air sous forme de vapeur.' }],
+      conclusion: { q: 'La vapeur d’eau, c’est…', choix: [
+        ['un gaz invisible. Le petit nuage blanc, lui, est fait de minuscules gouttes d’eau liquide.', 1],
+        ['la fumée blanche qu’on voit au-dessus de la casserole.', 0, 'Ce nuage blanc se voit : ce sont de minuscules gouttes d’eau liquide. La vapeur d’eau, elle, est un gaz invisible.'],
+        ['de l’air très chaud.', 0, 'La vapeur n’est pas de l’air : c’est de l’eau, passée de l’état liquide à l’état de gaz.']] } },
+    { id: 'gel', titre: 'L’eau gèle', icone: 'gele', sim: 'thermo', carnet: 'Solidification : à 0 °C, l’eau liquide devient de la glace. La glace prend plus de place que l’eau.',
+      essais: [
+        { o: { T0: 20, froid: 1, but: 'geler' }, q: 'À quelle température l’eau se change-t-elle en glace ?', choix: [['10', '10 °C', null], ['0', '0 °C', null], ['-18', '−18 °C', null]], faire: 'Monte le froid et surveille le thermomètre jusqu’à ce que toute l’eau soit gelée.', pourquoi: 'L’eau commence à geler à 0 °C : c’est la solidification. La température reste à 0 °C tant que toute l’eau n’est pas gelée.' },
+        { o: { T0: 20, froid: 1, but: 'gelerPlace', repere: 1 }, q: 'Un trait rouge marque le niveau de l’eau. Une fois gelée, elle prendra…', choix: [['plus', 'plus de place', null], ['autant', 'autant de place', null], ['moins', 'moins de place', null]], faire: 'Monte le froid et compare le niveau de la glace avec le trait rouge.', pourquoi: 'La glace dépasse le trait : elle prend plus de place que l’eau liquide. C’est pour cela qu’une bouteille pleine d’eau peut éclater au congélateur.' }],
+      conclusion: { q: 'La fusion de la glace et la solidification de l’eau…', choix: [
+        ['se font toutes les deux à 0 °C.', 1],
+        ['La glace fond à 0 °C, mais l’eau ne gèle qu’à −18 °C.', 0, '−18 °C, c’est la température du congélateur. L’eau, elle, commence à geler dès 0 °C.'],
+        ['L’eau gèle à 10 °C.', 0, 'À 10 °C, l’eau est encore liquide : c’est la température d’une cave fraîche.']] } },
+    { id: 'buee', titre: 'La buée', icone: 'buee', sim: 'buee', carnet: 'Condensation : en se refroidissant, la vapeur d’eau (gaz) redevient de l’eau liquide. C’est ainsi que se forme la buée.',
+      essais: [
+        { o: { mode: 'assiette' }, q: 'Tu tiens une assiette froide au-dessus de l’eau qui bout. Dessous, il va se former…', choix: [['gouttes', 'des gouttes d’eau', null], ['glace', 'de la glace', null], ['rien', 'rien du tout', null]], faire: 'Tiens l’assiette froide juste au-dessus de la casserole.', pourquoi: 'La vapeur d’eau touche l’assiette froide, se refroidit et redevient liquide : des gouttes se forment. C’est la condensation.' },
+        { o: { mode: 'verre' }, q: 'Tu sors un verre de jus très froid du réfrigérateur. Dans la cuisine, sur le verre, il va se former…', choix: [['buee', 'de la buée', null], ['rien', 'rien du tout', null]], faire: 'Sors le verre du réfrigérateur et pose-le sur la table.', pourquoi: 'De la buée ! L’air de la cuisine contient de la vapeur d’eau invisible. Au contact du verre froid, elle se condense en minuscules gouttes.' }],
+      conclusion: { q: 'D’où vient l’eau de la buée sur le verre froid ?', choix: [
+        ['De la vapeur d’eau contenue dans l’air.', 1],
+        ['Du jus, qui traverse le verre.', 0, 'Le verre est étanche : le jus ne peut pas le traverser. Et la buée n’a pas le goût du jus !'],
+        ['Du froid, qui se transforme en eau.', 0, 'Le froid n’est pas de la matière. Il fait seulement passer la vapeur d’eau de l’air à l’état liquide.']] } },
+    { id: 'poles', titre: 'Les deux pôles', icone: 'attire', sim: 'poles', carnet: 'Un aimant a deux pôles, nord et sud. Deux pôles différents s’attirent, deux pôles identiques se repoussent.',
+      essais: [
+        { o: { a: 'S', b: 'S' }, q: 'Le pôle nord (N) de ton aimant s’approche du pôle sud (S) du chariot. Ils vont…', choix: [['attire', 's’attirer', 'attire'], ['repousse', 'se repousser', 'repousse']], faire: 'Fais glisser ton aimant vers le chariot.', pourquoi: 'Clac ! Un pôle nord et un pôle sud s’attirent.' },
+        { o: { a: 'S', b: 'N' }, q: 'Maintenant, deux pôles nord sont face à face. Ils vont…', choix: [['attire', 's’attirer', 'attire'], ['repousse', 'se repousser', 'repousse']], faire: 'Fais glisser ton aimant vers le chariot.', pourquoi: 'Deux pôles nord se repoussent : le chariot recule sans que tu le touches.' },
+        { o: { a: 'N', b: 'S' }, q: 'Et deux pôles sud face à face ?', choix: [['attire', 's’attirer', 'attire'], ['repousse', 'se repousser', 'repousse']], faire: 'Fais glisser ton aimant vers le chariot.', pourquoi: 'Deux pôles sud se repoussent aussi.' },
+        { o: { a: 'S', b: 'S', defi: 1 }, q: 'Défi : envoie le chariot dans le garage sans le toucher.', faire: 'Tu peux retourner ton aimant, puis le faire glisser.', pourquoi: 'Avec deux pôles identiques face à face, ton aimant pousse le chariot à distance.' }],
+      conclusion: { q: 'Quelle est la règle des pôles ?', choix: [
+        ['Deux pôles différents s’attirent, deux pôles identiques se repoussent.', 1],
+        ['Deux aimants s’attirent toujours.', 0, 'Souviens-toi du chariot qui reculait : nord contre nord, ils se repoussent.'],
+        ['Le nord attire le nord, le sud attire le sud.', 0, 'C’est l’inverse : ce sont les pôles différents qui s’attirent.']] } },
+    { id: 'metaux', titre: 'Quels métaux ?', icone: 'clou', sim: 'aimant', carnet: 'L’aimant attire le fer et presque tous les aciers (et aussi le nickel et le cobalt), mais pas l’aluminium ni le cuivre.',
+      essais: [
+        { o: { objet: 'clou' }, q: 'Le clou en fer : attiré par l’aimant ?', choix: ON, faire: AIM, pourquoi: 'Le fer est attiré par l’aimant.' },
+        { o: { objet: 'canette' }, q: 'La canette en aluminium ?', choix: ON, faire: AIM, pourquoi: 'L’aluminium est un métal, mais il n’est pas attiré par l’aimant.' },
+        { o: { objet: 'cuivre' }, q: 'Le fil de cuivre ?', choix: ON, faire: AIM, pourquoi: 'Le cuivre non plus n’est pas attiré.' },
+        { o: { objet: 'ciseaux' }, q: 'Les ciseaux, aux lames en acier ?', choix: ON, faire: AIM, pourquoi: 'L’acier est fait surtout de fer : les lames sont attirées.' }],
+      conclusion: { q: 'Quels objets un aimant attire-t-il ?', choix: [
+        ['Surtout ceux en fer ou en acier (et aussi en nickel ou en cobalt).', 1],
+        ['Tous les objets en métal.', 0, 'La canette en aluminium et le fil de cuivre sont en métal, et ils n’ont pas bougé.'],
+        ['Tous les objets gris et brillants.', 0, 'La canette est grise et brillante, mais l’aimant ne l’attire pas : ce qui compte, c’est la matière.']] } },
+    { id: 'lignes', titre: 'Les lignes de l’aimant', icone: 'limaille', sim: 'limaille', carnet: 'La limaille de fer rend visible le champ magnétique de l’aimant. Il est le plus fort près des pôles.',
+      essais: [
+        { o: { forme: 'barre' }, q: 'On saupoudre de la limaille de fer au-dessus d’un aimant. Où s’accumule-t-elle le plus ?', choix: [['bouts', 'Aux deux pôles', 'bouts'], ['milieu', 'Au milieu', null], ['partout', 'Partout pareil', 'partout']], faire: 'Promène la salière partout au-dessus de la vitre.', pourquoi: 'La limaille s’accumule près des deux pôles : c’est là que l’aimant agit le plus fort. Chaque grain de fer s’aligne et dessine les lignes du champ magnétique.' },
+        { o: { forme: 'ns' }, q: 'Deux aimants, pôle nord face au pôle sud. Entre eux, les lignes vont…', choix: [['relient', 'relier les deux aimants', null], ['ecartent', 's’écarter sans se rejoindre', null]], faire: 'Saupoudre partout, surtout entre les deux aimants.', pourquoi: 'Entre deux pôles différents, les lignes passent d’un aimant à l’autre : ces deux pôles s’attirent.' },
+        { o: { forme: 'nn' }, q: 'Cette fois, deux pôles nord sont face à face. Entre eux, les lignes vont…', choix: [['relient', 'relier les deux aimants', null], ['ecartent', 's’écarter sans se rejoindre', null]], faire: 'Saupoudre partout, surtout entre les deux aimants.', pourquoi: 'Entre deux pôles identiques, les lignes se courbent et s’écartent : aucune ne relie les deux pôles. Ils se repoussent.' }],
+      conclusion: { q: 'Que montre la limaille de fer ?', choix: [
+        ['Le champ magnétique, invisible, tout autour de l’aimant.', 1],
+        ['Des fissures dans l’aimant.', 0, 'L’aimant est intact. La limaille est posée sur la vitre, au-dessus de lui.'],
+        ['De l’électricité qui sort de l’aimant.', 0, 'Aucun courant ne sort d’un aimant : la limaille montre son champ magnétique.']] } },
+    { id: 'boussole', titre: 'La boussole', icone: 'boussole', sim: 'boussole', carnet: 'L’aiguille d’une boussole est un petit aimant : elle indique le nord, sauf si un aimant proche la dévie.',
+      essais: [
+        { o: { mode: 'tourne' }, q: 'Tu fais tourner le boîtier de la boussole. L’aiguille…', choix: [['boite', 'tourne avec le boîtier', null], ['nord', 'montre toujours la même direction', null]], faire: 'Fais tourner le boîtier avec ton doigt, presque un tour complet.', pourquoi: 'La pointe rouge revient toujours vers le nord. L’aiguille est un petit aimant léger, qui s’aligne sur le champ magnétique de la Terre.' },
+        { o: { mode: 'cache', cache: 2 }, q: 'Un aimant est caché sous une des trois boîtes. Quand la boussole s’en approchera, son aiguille…', choix: [['nord', 'restera vers le nord', null], ['trouve', 'sera déviée par l’aimant', null]], faire: 'Promène la boussole devant les boîtes, puis touche celle qui cache l’aimant.', pourquoi: 'L’aiguille a quitté le nord pour se tourner vers l’aimant caché : de près, l’aimant agit plus fort sur elle que la Terre.' },
+        { o: { mode: 'cache', cache: 0 }, q: 'L’aimant a changé de cachette. Retrouve-le avec la boussole !', faire: 'Promène la boussole devant les boîtes, puis touche celle qui cache l’aimant.', pourquoi: 'Trouvé ! La pointe rouge de l’aiguille est attirée par le pôle sud de l’aimant caché.' }],
+      conclusion: { q: 'Pourquoi l’aiguille d’une boussole indique-t-elle le nord ?', choix: [
+        ['C’est un petit aimant, qui s’aligne sur le champ magnétique de la Terre.', 1],
+        ['Elle est attirée par le froid du pôle Nord.', 0, 'Le froid n’attire pas les aimants. C’est le magnétisme de la Terre qui oriente l’aiguille.'],
+        ['Elle suit le Soleil.', 0, 'Une boussole marche aussi la nuit et dans une pièce sans fenêtre.']] } },
+    { id: 'matiere', titre: 'Flotter selon la matière', icone: 'cbois', sim: 'bassin', carnet: 'À volume égal, les matières plus légères que l’eau flottent (liège, bois, glace) et les plus lourdes coulent (fer, pâte à modeler).',
+      essais: [
+        { o: { objet: 'cliege' }, q: 'Tous ces cubes ont la même taille. Le cube en liège…', choix: FC, faire: POSE, pourquoi: 'Le liège flotte très haut sur l’eau : c’est une matière très légère pour son volume.' },
+        { o: { objet: 'cfer' }, q: 'Le cube en fer, de la même taille…', choix: FC, faire: POSE, pourquoi: 'Le fer coule : à volume égal, il est près de 8 fois plus lourd que l’eau.' },
+        { o: { objet: 'cbois' }, q: 'Le cube en bois…', choix: FC, faire: POSE, pourquoi: 'Le bois flotte, mais il s’enfonce plus que le liège : il est plus lourd que lui, à volume égal.' },
+        { o: { objet: 'cglace' }, q: 'Le cube de glace…', choix: FC, faire: POSE, pourquoi: 'La glace flotte, presque entièrement sous l’eau : seul un petit bout dépasse, comme pour un iceberg.' },
+        { o: { objet: 'cpate' }, q: 'Le cube en pâte à modeler…', choix: FC, faire: POSE, pourquoi: 'La pâte à modeler coule : à volume égal, elle est plus lourde que l’eau.' }],
+      conclusion: { q: 'Un objet plein flotte sur l’eau si…', choix: [
+        ['sa matière est plus légère que l’eau, à volume égal.', 1],
+        ['il est petit.', 0, 'Tous les cubes avaient la même taille, et certains ont coulé. Une grosse bûche flotte, une petite bille coule.'],
+        ['il n’est pas en métal.', 0, 'La pâte à modeler n’est pas un métal, et elle a coulé.']] } },
+    { id: 'bateau', titre: 'Le bateau en pâte à modeler', icone: 'bateau', sim: 'bateau', carnet: 'Flotter dépend aussi de la forme : la pâte à modeler coule en boule, mais flotte en coque creuse.',
+      essais: [
+        { sim: 'bassin', o: { objet: 'boulepate' }, q: 'Une boule de pâte à modeler, dans l’eau…', choix: FC, faire: POSE, pourquoi: 'La boule coule : la pâte à modeler est plus lourde que l’eau, à volume égal.' },
+        { o: { mode: 'modele' }, q: 'Avec la même boule, tu modèles une coque creuse. Dans l’eau, elle va…', choix: [['coule', 'couler', 'coule'], ['flotte', 'flotter', 'flotte']], faire: 'Appuie plusieurs fois sur la boule pour la creuser, puis pose-la sur l’eau.', pourquoi: 'Elle flotte ! C’est la même pâte, avec la même masse, mais la coque creuse occupe bien plus de place dans l’eau : l’eau la pousse assez fort vers le haut pour la porter.' },
+        { o: { mode: 'charge' }, q: 'Défi : charge le bateau de billes, une par une. Combien peut-il en porter ?', faire: 'Touche le tas de billes, ou fais glisser une bille jusqu’au bateau.', pourquoi: 'Ton bateau a porté 5 billes. À chaque bille, il s’enfonce un peu plus ; quand son bord passe sous l’eau, l’eau entre et il coule.' }],
+      conclusion: { q: 'Pourquoi le bateau en pâte à modeler flotte-t-il ?', choix: [
+        ['Sa forme creuse déplace beaucoup d’eau : coque et air ensemble sont plus légers que l’eau, à volume égal.', 1],
+        ['En changeant de forme, la pâte est devenue plus légère.', 0, 'Rien n’a été enlevé : la pâte a exactement la même masse en boule et en coque.'],
+        ['Tout ce qui a la forme d’un bateau flotte.', 0, 'Trop chargé, ton bateau a coulé : il faut que l’ensemble reste plus léger que l’eau, à volume égal.']] } },
+    { id: 'sel', titre: 'Où est passé le sel ?', icone: 'sel', sim: 'melange', carnet: 'Le sel dissous n’a pas disparu : la masse se conserve, et on le récupère en faisant évaporer l’eau.',
+      essais: [
+        { o: { produit: 'sel', balance: 1 }, q: 'Tu verses 20 g de sel dans 200 g d’eau et tu remues. Quand on ne voit plus le sel, la balance affiche…', choix: [['200', '200 g', null], ['melange', '220 g', null], ['moins', 'moins de 200 g', null]], faire: 'Verse le sel, remue avec la cuillère et surveille la balance.', pourquoi: 'Toujours 220 g. On ne voit plus le sel, mais il est là, dissous dans l’eau : 200 g + 20 g = 220 g. La masse se conserve.' },
+        { sim: 'thermo', o: { T0: 20, but: 'evap', assiette: 1 }, q: 'Tu chauffes l’eau salée jusqu’à ce que toute l’eau soit partie. Dans la coupelle, il reste…', choix: [['rien', 'rien du tout', null], ['sel', 'du sel', 'sel'], ['eau', 'de l’eau douce', null]], faire: 'Monte le feu et attends que toute l’eau se soit évaporée.', pourquoi: 'L’eau est partie en vapeur, mais pas le sel : il reste en cristaux blancs. Dans les marais salants, le soleil et le vent font ce travail.' }],
+      conclusion: { q: 'Dissoudre du sel dans l’eau, c’est…', choix: [
+        ['le mélanger si finement qu’on ne le voit plus, alors qu’il est toujours là.', 1],
+        ['le faire disparaître pour de bon.', 0, 'La balance affichait toujours 220 g, et le sel est revenu quand l’eau s’est évaporée.'],
+        ['le faire fondre.', 0, 'Fondre, c’est passer du solide au liquide en chauffant, comme la glace. Dans l’eau, le sel ne fond pas : il se dissout.']] } },
+    { id: 'filtre', titre: 'L’eau boueuse', icone: 'filtre', sim: 'filtre', carnet: 'Filtrer retient les morceaux solides, pas ce qui est dissous. Une eau claire n’est pas forcément potable.',
+      essais: [
+        { o: { filtre: 'passoire' }, q: 'Tu verses l’eau boueuse dans une passoire. L’eau qui passe sera…', choix: [['claire', 'claire', null], ['marron', 'encore marron', null]], faire: 'Amène la cruche au-dessus de l’entonnoir pour verser.', pourquoi: 'La passoire retient les feuilles, mais ses trous laissent passer le sable et la boue : l’eau est encore marron.' },
+        { o: { filtre: 'papier' }, q: 'Avec un filtre en papier, l’eau sera…', choix: [['claire', 'bien plus claire', null], ['marron', 'toujours aussi marron', null]], faire: 'Amène la cruche au-dessus de l’entonnoir pour verser.', pourquoi: 'Les trous du papier sont minuscules : ils retiennent les feuilles, le sable et presque toute la boue. L’eau est bien plus claire. Attention : claire ne veut pas dire bonne à boire !' },
+        { o: { filtre: 'papier', sale: 1 }, q: 'De l’eau salée dans le filtre en papier. Le sel dissous…', choix: [['reste', 'reste dans le filtre', null], ['passe', 'passe avec l’eau', null]], faire: 'Verse l’eau salée, puis regarde sécher une goutte de l’eau filtrée.', pourquoi: 'Le sel dissous traverse le filtre avec l’eau : la goutte qui sèche laisse du sel. Pour le récupérer, il faut faire évaporer l’eau.' }],
+      conclusion: { q: 'Que retient un filtre ?', choix: [
+        ['Les morceaux solides plus gros que ses trous, mais pas ce qui est dissous.', 1],
+        ['Tout ce qui salit l’eau, même les microbes.', 0, 'Les microbes sont bien plus petits que les trous d’un filtre en papier : une eau filtrée, même claire, peut rendre malade.'],
+        ['Le sel et le sucre dissous.', 0, 'L’eau salée est ressortie salée : ce qui est dissous passe à travers le filtre.']] } }
+  ]
+};
+// pas de retour à la ligne avant « : », « ! » ou « ? »
+(function insecable(o) { for (var k in o) { if (typeof o[k] === 'string') { if (k !== 'id' && k !== 'sim' && k !== 'icone') o[k] = o[k].replace(/ ([:!?])/g, '\u00a0$1'); } else if (o[k] && typeof o[k] === 'object') insecable(o[k]); } })(window.EXPERIENCES);
+})();
