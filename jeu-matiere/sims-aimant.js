@@ -213,8 +213,8 @@ S.boussole = function () {
     else if (pris === 'c') { c.x = borne(x - dx, 90, D.W - 90); c.y = borne(y - dy, 90, D.H - 90); }
     else if (dist(x, y, d0[0], d0[1]) > 20) traine = true;
   };
-  s.haut = function () {
-    var p = pris; pris = null; if (!p || p === 'c' || traine || s.fini) return;
+  s.haut = function (x, y, annule) {
+    var p = pris; pris = null; if (!p || p === 'c' || traine || s.fini || annule) return;
     var i = +p.charAt(1); if (i === cache) { leve[i] = 0.01; L.son('clac'); s.fin('trouve'); } else if (!leve[i]) { leve[i] = 0.01; L.son('oups'); L.dit('Rien sous cette boîte. Approche encore la boussole et regarde bien la pointe rouge.'); }
   };
   s.geste = function () {
