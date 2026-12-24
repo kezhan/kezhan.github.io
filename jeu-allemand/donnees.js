@@ -130,7 +130,7 @@
     r_nb5: { genre: 'nombres', titre: '1 à 5', nb: [1, 2, 3, 4, 5] }, r_nb10: { genre: 'nombres', titre: '6 à 10', nb: [6, 7, 8, 9, 10] },
     r_nb12: { genre: 'nombres', titre: '11 et 12', texte: 'Ces deux-là ont leur nom à eux.', nb: [11, 12] },
     r_nb19: { genre: 'nombres', titre: '13 à 19', texte: 'On ajoute {zehn} derrière. Attention : {sechzehn} perd son s, {siebzehn} perd son « en ».', nb: [13, 14, 15, 16, 17, 18, 19] },
-    r_diz1: { genre: 'nombres', titre: 'Les dizaines', texte: 'Elles finissent par {-zig}, sauf {dreißig}.', nb: [20, 30, 40, 50] }, r_diz2: { genre: 'nombres', titre: 'Jusqu’à 100', nb: [60, 70, 80, 90, 100] },
+    r_diz1: { genre: 'nombres', titre: 'Les dizaines', texte: 'Elles finissent par {‑zig}, sauf {dreißig}.', nb: [20, 30, 40, 50] }, r_diz2: { genre: 'nombres', titre: 'Jusqu’à 100', nb: [60, 70, 80, 90, 100] },
     r_unite: { genre: 'regle', titre: 'L’unité d’abord !', texte: '21, c’est « un et vingt » : {ein} + {und} + {zwanzig} = {einundzwanzig}, en un seul mot.', dit: ['einundzwanzig'], montre: ['r_unite', 'ein', 'und', 'n1', 'n20'] },
     r_compose: { genre: 'regle', titre: 'Des mots-wagons', texte: 'On accroche deux noms pour en faire un nouveau. C’est le dernier qui donne l’article : {der Schuh}, donc {der Handschuh}.', dit: ['der Handschuh'], montre: ['r_compose'] }
   };
@@ -177,7 +177,7 @@
       { id: 'lisiere', nom: 'La lisière', sujet: 'Bonjour, merci, au revoir', de: 'Hallo!', pool: 'salut', par: 4, jeux: [['situation', 'repondre'], ['situation', 'repondre']] },
       { id: 'foret', nom: 'La grande forêt', sujet: 'Les animaux de la forêt', de: 'Im Wald', pool: ['fuchs', 'hase', 'igel', 'baer', 'eule', 'frosch', 'eichhoernchen', 'maus'], par: 4, jeux: [['charger', 'cache'], ['charger', 'cache', 'tunnel']] },
       { id: 'village', nom: 'Le village', sujet: 'Les couleurs', de: 'Im Dorf', pool: 'couleurs', par: 4, jeux: [['peindre', 'cache', 'charger'], ['peindre', 'cache', 'tunnel']] },
-      { id: 'horloge', nom: 'La place de l’horloge', sujet: 'Compter jusqu’à 5', de: 'Eins, zwei, drei', fixe: [['n1', 'n2', 'n3'], ['n4', 'n5']], jeux: [['compter', 'ordre', 'charger'], ['compter', 'ordre', 'charger']] },
+      { id: 'horloge', nom: 'La grand-place', sujet: 'Compter jusqu’à 5', de: 'Eins, zwei, drei', fixe: [['n1', 'n2', 'n3'], ['n4', 'n5']], jeux: [['compter', 'ordre', 'charger'], ['compter', 'ordre', 'charger']] },
       { id: 'marche', nom: 'Le marché', sujet: 'Les fruits', de: 'Auf dem Markt', pool: 'fruits', par: 4, jeux: [['charger', 'cache', 'compter'], ['charger', 'tunnel', 'compter', 'cache']] },
       { id: 'alpage', nom: 'L’alpage', sujet: 'Les animaux de la ferme', de: 'Auf der Alm', pool: 'ferme', par: 4, jeux: [['cache', 'charger', 'tunnel'], ['cache', 'charger', 'tunnel']] },
       { id: 'sommet', nom: 'La montagne', sujet: 'Le corps', de: 'Auf dem Berg', pool: 'corps', par: 4, jeux: [['pantin', 'charger'], ['pantin', 'charger', 'cache']] },
@@ -187,7 +187,7 @@
       { id: 'lisiere', nom: 'La lisière', sujet: 'Se présenter', de: 'Guten Tag!', fixe: [['gutentag', 'hallo', 'l_nom', 'l_cava'], ['l_age', 'l_pays', 'danke', 'tschuess']], jeux: [['sens', 'reponse', 'phrase'], ['dialogue', 'phrase', 'reponse', 'dialogue']] },
       { id: 'foret', nom: 'La grande forêt', sujet: 'der, die, das', de: 'Im Wald', fixe: [['r_genre', 'fuchs', 'eule', 'reh', 'igel'], ['r_majuscule', 'maus', 'eichhoernchen', 'baer', 'biene', 'pferd']], jeux: [['trier', 'etiquettes', 'trier'], ['majuscule', 'trier', 'etiquettes']] },
       { id: 'village', nom: 'Le village', sujet: 'La famille', de: 'Meine Familie', fixe: [['mutter', 'vater', 'schwester', 'bruder'], ['oma', 'opa', 'baby', 'r_mein']], jeux: [['etiquettes', 'sens', 'trier'], ['mein', 'etiquettes', 'majuscule', 'trier']] },
-      { id: 'horloge', nom: 'La place de l’horloge', sujet: 'Compter jusqu’à 100', de: 'Bis hundert', fixe: [['r_nb5', 'r_nb10', 'r_nb12', 'r_nb19'], ['r_diz1', 'r_diz2', 'r_unite']], jeux: [['nblire', 'nbecoute'], ['nbassembler', 'nblire', 'nbecoute']] },
+      { id: 'horloge', nom: 'La grand-place', sujet: 'Compter jusqu’à 100', de: 'Bis hundert', fixe: [['r_nb5', 'r_nb10', 'r_nb12', 'r_nb19'], ['r_diz1', 'r_diz2', 'r_unite']], jeux: [['nblire', 'nbecoute'], ['nbassembler', 'nblire', 'nbecoute']] },
       { id: 'marche', nom: 'Le marché', sujet: 'Faire des achats', de: 'Auf dem Markt', fixe: [['apfel', 'birne', 'banane', 'kirsche', 'l_veux'], ['bitte', 'orange', 'l_prix', 'hierbitte']], jeux: [['pluriel', 'panier', 'phrase'], ['panier', 'prix', 'dialogue', 'phrase']] },
       { id: 'alpage', nom: 'L’alpage', sujet: 'Les sons de l’allemand', de: 'Ei, ie, eu …', fixe: [['s_ei', 's_ie', 's_eu', 's_sch'], ['s_ch', 's_ss', 's_ue', 's_oe', 's_ae']], jeux: [['sontrou', 'sonlit', 'ecoute'], ['sontrou', 'sonlit', 'ecoute']] },
       { id: 'sommet', nom: 'La montagne', sujet: 'Les jours et la météo', de: 'Wie ist das Wetter?', fixe: [['l_jours1', 'l_jours2', 'l_quand'], ['sonnescheint', 'regnet', 'schneit', 'windig', 'kalt', 'warm', 'bewoelkt']], jeux: [['semaine', 'demain'], ['fenetre', 'meteo', 'fenetre', 'phrase']] },
@@ -222,8 +222,8 @@
   function pourquoiGenre(id) {
     var m = M[id], de = m.de;
     if (COMPOSE[id]) { var d = COMPOSE[id][1]; return 'Le dernier wagon commande : {' + complet(d) + '}, donc {' + complet(id) + '}.'; }
-    if (/chen$/.test(de)) return 'Un mot qui finit par « -chen » prend toujours {das} : {' + complet(id) + '}.';
-    if (m.art === 'die' && /e$/.test(de)) return 'Beaucoup de noms qui finissent par « -e » prennent {die} : {' + complet(id) + '}.';
+    if (/chen$/.test(de)) return 'Un mot qui finit par « ‑chen » prend toujours {das} : {' + complet(id) + '}.';
+    if (m.art === 'die' && /e$/.test(de)) return 'Beaucoup de noms qui finissent par « ‑e » prennent {die} : {' + complet(id) + '}.';
     if (m.th === 'famille' && m.art !== 'das') return 'C’est ' + (m.art === 'die' ? 'une femme ou une fille : {die}' : 'un homme ou un garçon : {der}') + '. {' + complet(id) + '}.';
     return 'On apprend le nom avec son petit mot : {' + complet(id) + '}.';
   }
@@ -287,7 +287,7 @@
   F.ordre = function (c) {
     var l = c.vus.filter(function (x) { return M[x] && M[x].n <= 10; }).map(function (x) { return M[x].n; }).sort(function (a, b) { return a - b; }), max = l[l.length - 1]; if (l.length < 3) return null;
     var n = Math.min(5, l.length), de = max > 5 && c.age === 4 ? Math.max(1, max - n + 1) : 1, s = []; for (var k = 0; k < n; k++) s.push(nid(de + k));
-    return { type: 'ordre', consigne: 'Accroche les wagons dans l’ordre, en comptant !', bulle: { de: s.map(function (x) { return maj(M[x].de); }).join(', ') + '!', pr: s.map(function (x) { return M[x].pr; }).join(', '), libre: true }, suite: s, tuiles: melange2(s), mots: s, bravo: maj(M[s[n - 1]].de) + '!' };
+    return { type: 'ordre', consigne: 'Accroche les wagons dans l’ordre, en comptant !', bulle: { de: maj(s.map(function (x) { return M[x].de; }).join(', ')) + '!', pr: s.map(function (x) { return M[x].pr; }).join(', '), libre: true }, suite: s, tuiles: melange2(s), mots: s, bravo: maj(M[s[n - 1]].de) + '!' };
   };
   function melange2(s) { var m, k = 0; do { m = melange(s); } while (m.join() === s.join() && k++ < 20); return m; }
   var PIECES = ['nase', 'mund', 'auge', 'ohr', 'hand', 'fuss'];
@@ -474,7 +474,9 @@
   // ═════════ une visite de gare : deux découvertes, et des questions tirées au sort ═════════
   function lots(age, i2, poids) {
     var g = GARES[age][i2]; if (g.fixe) return g.fixe.map(function (l) { return l.slice(); });
-    var p = Array.isArray(g.pool) ? g.pool : TH[g.pool], m = melange(p); return [m.slice(0, g.par), m.slice(g.par)];
+    var p = Array.isArray(g.pool) ? g.pool : TH[g.pool], m = melange(p); if (g.pool === 'salut') { var t = [['gutentag', 'hallo'][alea(2)], ['danke', 'bitte'][alea(2)], 'tschuess', 'gutenacht']; m = melange(t).concat(melange(sans(p, t))); }     // le premier paquet : quatre mots qu'on ne peut pas confondre
+    if (g.pool === 'corps') { var tt = tire({}, PIECES, 3); m = tt.concat(sans(m, tt)); }     // de quoi réparer le bonhomme dès le premier paquet
+    return [m.slice(0, g.par), m.slice(g.par)];
   }
   function montres(cartes) { var l = []; cartes.forEach(function (k) { carte(k).montre.forEach(function (x) { if (!dans(l, x)) l.push(x); }); }); return l; }
   function question(type, c) { var q = F[type](c); if (q) { q.age = c.age; } return q; }
