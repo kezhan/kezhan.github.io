@@ -288,7 +288,10 @@
   });
 
   /* ------------------------------------------------------------------ réussite et fête */
-  function bandeau(html) { bd.innerHTML = html; bd.hidden = false; var b = $('button', bd); if (b && document.activeElement && document.activeElement !== document.body) b.focus(); }
+  // le bandeau recouvre le tiroir et les commandes : pendant une demi-seconde, il n'écoute pas, pour qu'un doigt qui tapotait
+  // « Tirer la corde » ou une pièce ne réponde pas à la question (ou ne passe pas au défi suivant) sans l'avoir voulu
+  var tBandeau = 0;
+  function bandeau(html) { tBandeau = Date.now(); bd.innerHTML = html; bd.hidden = false; var b = $('button', bd); if (b && document.activeElement && document.activeElement !== document.body) b.focus(); }
   function fete() {
     if (!e) return;
     var dernier = num === atelier.defis.length - 1, n = Math.max(1, 3 - e.erreurs), r = plateau.getBoundingClientRect(), k, et = '';
@@ -301,7 +304,7 @@
     if (age === '4') dire(e.defi.bravo);
   }
   bd.addEventListener('click', function (ev) {
-    var b = ev.target.closest('button'); if (!b || !e) return;
+    var b = ev.target.closest('button'); if (!b || !e || Date.now() - tBandeau < 500) return;
     if (b.id === 'suite') { if (num === atelier.defis.length - 1) atelierFini(); else charge(num + 1); return; }
     if (b.classList.contains('rep') && e.question) {
       var q = e.question.q, juste = String(q.reponse) === b.getAttribute('data-v');
@@ -355,7 +358,7 @@
     ecran('jeu'); majFil(-1);
     e.sc = Scenes[defi.type](K, defi);
     if (age === '4') dire(defi.dire);
-    programmeAide(defi.montre && age === '4' ? 2600 : 0);
+    programmeAide(defi.montre && age === '4' && !e.sc.aideParle ? 2600 : 0);      // une aide qui parle ne coupe pas la consigne dite à voix haute
     lance();
   }
   var TEXTE_LIBRE = 'Glisse des roues sur l’établi et colle-les les unes aux autres. Invente ta machine !';   // message() pose les espaces insécables
@@ -410,6 +413,7 @@
     toutArreter(); clearTimeout(tAide); clearTimeout(tMsg); tFeux.forEach(clearTimeout);
     e = null; atelier = null;
     var l = D.ATELIERS[age], gagnees = l.filter(function (at) { return fini(age, at); }).length, s = '', x = 0;
+    $('#cartes').setAttribute('data-n', l.length); $('#cartes').style.setProperty('--n', l.length);
     $('#cartes').innerHTML = l.map(function (at, i) {
       var f = fait(age, at), n = at.defis.length, pts = '';
       for (var k = 0; k < n; k++) pts += '<i' + (k < f ? ' class="on"' : '') + '></i>';

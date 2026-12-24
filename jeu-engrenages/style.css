@@ -15,7 +15,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 p, h1, h2 { margin: 0; }
 svg text { font-family: "Baloo 2", system-ui, sans-serif; }
 
-/* ---------- le mur de la fabrique ---------- */
+/* ---------- le mur de l'atelier ---------- */
 #decor { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #etincelles { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
 .lent, .file, .tourne-or { transform-origin: 0 0; animation: tourne 8s linear infinite; }
@@ -40,7 +40,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--or); outline-of
 /* ---------- le fil des défis : une petite roue par défi ---------- */
 #fil { position: fixed; top: 8px; left: 216px; right: 12px; height: 44px; z-index: 20; display: flex; justify-content: center; align-items: center; gap: clamp(2px, 1vw, 10px); }
 body:not([data-ecran="jeu"]):not([data-ecran="gagne"]) #fil, body[data-mode="libre"] #fil { display: none; }
-.pas { width: 38px; height: 44px; padding: 0; background: none; display: grid; place-items: center; flex: 0 1 auto; min-width: 26px; }
+.pas { width: 40px; height: 44px; padding: 0; background: none; display: grid; place-items: center; flex: 0 1 auto; min-width: 26px; }
 .pas svg { width: 100%; max-width: 34px; aspect-ratio: 1; overflow: visible; }
 .pas path { fill: #2c6c79; stroke: #0c2c36; stroke-width: 5; stroke-linejoin: round; transition: fill .4s; }
 .pas circle { fill: #0c2c36; }
@@ -58,11 +58,11 @@ main > section { z-index: 10; }
 .enseigne { position: relative; max-width: 780px; }
 .roues-titre { display: block; margin: 0 auto -6px; width: clamp(180px, 34vh, 300px); height: auto; overflow: visible; }
 .sur { color: #ffd9a8; font-weight: 700; font-size: clamp(15px, 2.2vh, 20px); letter-spacing: .02em; }
-h1 { color: var(--creme); font-weight: 800; font-size: clamp(34px, 8.6vh, 76px); line-height: .98; text-shadow: 0 4px 0 rgba(8, 30, 38, .6); }
+h1 { color: var(--creme); font-weight: 800; font-size: clamp(32px, min(8.6vh, 11.5vw), 76px); line-height: .98; text-shadow: 0 4px 0 rgba(8, 30, 38, .6); }
 h1 span { display: block; color: var(--or); }
 .histoire { color: var(--creme); font-weight: 500; font-size: clamp(15px, 2.5vh, 21px); line-height: 1.25; margin-top: 8px; text-shadow: 0 2px 6px rgba(8, 30, 38, .8); }
 .ages { display: flex; gap: clamp(12px, 2.4vw, 26px); flex-wrap: wrap; justify-content: center; }
-.age { width: clamp(200px, 27vw, 300px); padding: 10px 14px 14px; border-radius: 26px; background: var(--etabli); color: var(--encre);
+.age { width: clamp(150px, 27vw, 300px); padding: 10px 14px 14px; border-radius: 26px; background: var(--etabli); color: var(--encre);
   border: 4px solid var(--laiton); box-shadow: 0 10px 0 rgba(8, 30, 38, .55), 0 18px 34px rgba(0, 0, 0, .35);
   display: flex; flex-direction: column; align-items: center; transition: transform .15s, border-color .15s; }
 .age:hover, .age:focus-visible { transform: translateY(-4px); border-color: var(--corail); }
@@ -77,8 +77,8 @@ h2 { font-weight: 800; }
 #ateliers h2 { color: var(--creme); font-size: clamp(28px, 6vh, 46px); line-height: 1; text-shadow: 0 4px 0 rgba(8, 30, 38, .6); }
 #tresor { padding: 2px 12px; border-radius: 30px; background: rgba(12, 44, 54, .7); border: 2px solid rgba(255, 244, 220, .3); line-height: 0; }
 #tresor svg { height: clamp(40px, 8vh, 60px); width: auto; display: block; overflow: visible; }
-#cartes { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(10px, 1.6vw, 18px); max-width: 1180px; }
-.atelier { position: relative; width: clamp(150px, 17vw, 208px); padding: 10px 10px 12px; border-radius: 24px; background: var(--etabli); border: 4px solid var(--laiton);
+#cartes { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(8px, 1.4vw, 18px); max-width: 1340px; }
+.atelier { position: relative; width: clamp(118px, calc((100vw - 48px) / var(--n, 4) - 18px), 208px); padding: 10px 10px 12px; border-radius: 24px; background: var(--etabli); border: 4px solid var(--laiton);
   box-shadow: 0 8px 0 rgba(8, 30, 38, .55), 0 14px 28px rgba(0, 0, 0, .3); display: flex; flex-direction: column; align-items: center; gap: 2px; transition: transform .15s, border-color .15s; }
 .atelier:hover, .atelier:focus-visible { transform: translateY(-4px); border-color: var(--corail); }
 .atelier:active { transform: translateY(4px); }
@@ -136,6 +136,10 @@ body[data-mode="libre"] #coup-de-pouce { display: none; }
 .roue:focus-visible, .axe:focus-visible, .place:focus-visible, .mienne:focus-visible, .caisse-choix:focus-visible, [data-saisie]:focus-visible { outline: 3px solid #c2410c; outline-offset: 3px; border-radius: 12px; }
 .roue.ailleurs, .mienne.ailleurs { opacity: .25; }
 .roue.arrive { animation: apparait .3s; }
+.roue.a-toucher { cursor: pointer; }
+.roue.refus .dents { animation: pas-elle .5s; }
+@keyframes pas-elle { 30%, 70% { stroke: #e5352b; stroke-width: 7; } }
+.roue.choisie .dents { stroke: #1c8a78; stroke-width: 6; }
 @keyframes apparait { from { opacity: .2; } }
 .roue.vise .dents { stroke: var(--corail); stroke-width: 5; }
 .axe .trou { fill: rgba(255, 255, 255, .55); stroke: var(--encre); stroke-width: 3; stroke-dasharray: 7 6.8; stroke-linecap: round; animation: trou 1.6s ease-in-out infinite; }
@@ -265,9 +269,8 @@ body[data-mode="libre"] #coup-de-pouce { display: none; }
 
 /* ---------- écrans debout : le fil des défis passe sous la barre, les commandes s'empilent ---------- */
 @media (orientation: portrait) {
-  #fil { top: 56px; left: 8px; right: 8px; height: 36px; }
-  .pas { height: 36px; }
-  #jeu { top: 96px; left: 8px; right: 8px; bottom: calc(8px + var(--bas)); }
+  #fil { top: 54px; left: 8px; right: 8px; height: 44px; }
+  #jeu { top: 100px; left: 8px; right: 8px; bottom: calc(8px + var(--bas)); }
   body[data-mode="libre"] #jeu { top: 58px; }
   #fiche { flex-wrap: wrap; }
   #fiche .txt { order: 3; flex-basis: 100%; }
@@ -278,7 +281,14 @@ body[data-mode="libre"] #coup-de-pouce { display: none; }
   .piece { width: clamp(52px, 17vw, 96px); }
   body[data-mode="libre"] #tiroir { flex-wrap: wrap; }
   body[data-mode="libre"] .piece { width: clamp(52px, 19vw, 84px); }
-  .atelier { width: clamp(150px, 42vw, 240px); }
+  .atelier { width: clamp(140px, 42vw, 240px); }
+  #cartes[data-n="6"] .atelier > svg:first-child, #cartes[data-n="5"] .atelier > svg:first-child { width: clamp(56px, 9vh, 104px); height: clamp(56px, 9vh, 104px); }
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  #cartes[data-n="5"] .atelier, #cartes[data-n="6"] .atelier { width: 28vw; padding: 6px 4px 8px; border-radius: 18px; border-width: 3px; }
+  #cartes[data-n="5"] .atelier b, #cartes[data-n="6"] .atelier b { font-size: 15px; }
+  #cartes[data-n="5"] .quoi, #cartes[data-n="6"] .quoi { font-size: 12px; }
+  #cartes[data-n="5"] .points, #cartes[data-n="6"] .points { gap: 3px; } #cartes[data-n="5"] .points i, #cartes[data-n="6"] .points i { width: 9px; height: 9px; }
 }
 @media (max-width: 520px) {
   #bandeau { padding: 6px 8px 6px 10px; gap: 6px; flex-wrap: wrap; justify-content: center; align-content: center; }
@@ -294,16 +304,16 @@ body[data-mode="libre"] #coup-de-pouce { display: none; }
 }
 /* petits écrans couchés (téléphones) : le tiroir et les commandes passent à droite de l'établi */
 @media (max-height: 480px) and (orientation: landscape) {
-  #barre a, #barre button { height: 38px; min-width: 38px; font-size: 14px; }
-  #barre { top: 4px; }
-  #fil { top: 2px; height: 40px; left: 190px; }
-  .pas { height: 40px; width: 32px; }
-  #jeu { top: 44px; left: 8px; right: 8px; bottom: calc(6px + var(--bas)); grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) auto; border-radius: 20px; border-width: 4px; }
+  #barre a { font-size: 14px; padding: 0 10px; }
+  #barre { top: 2px; gap: 6px; }
+  #fil { top: 2px; height: 44px; left: 200px; }
+  .pas { width: 32px; }
+  #jeu { top: 48px; left: 8px; right: 8px; bottom: calc(6px + var(--bas)); grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) auto; border-radius: 20px; border-width: 4px; }
   #fiche { grid-column: 1 / 3; margin: 6px 6px 0; padding: 4px 6px; gap: 8px; }
   #num { min-width: 36px; height: 36px; font-size: 15px; padding: 0 8px; }
   #titre { display: none; }
   #consigne { font-size: 14px; line-height: 1.15; }
-  .outils button { width: 40px; height: 40px; } .outils svg { width: 22px; height: 22px; }
+  .outils button { width: 44px; height: 44px; } .outils svg { width: 22px; height: 22px; }
   #zone { padding: 4px 8px; }
   #bas { position: static; min-height: 0; width: auto; max-width: 212px; margin: 6px 6px 6px 0; padding: 6px; flex-direction: column; gap: 6px; }
   #tiroir { flex-flow: row wrap; gap: 6px; max-width: 200px; }
@@ -327,7 +337,8 @@ body[data-mode="libre"] #coup-de-pouce { display: none; }
   .histoire { display: none; }
   .age { padding: 2px 12px 8px; border-radius: 20px; }
   .age svg { height: 62px; }
-  .atelier { width: clamp(120px, 18vw, 170px); padding: 6px 6px 8px; border-radius: 18px; }
+  .atelier { width: clamp(104px, calc((100vw - 40px) / var(--n, 4) - 12px), 170px); padding: 6px 6px 8px; border-radius: 18px; }
+  .atelier b { font-size: 15px; }
   .atelier > svg:first-child { width: 62px; height: 62px; }
   .atelier .quoi { display: none; }
   #ateliers h2 { font-size: 26px; }

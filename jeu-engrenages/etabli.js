@@ -243,6 +243,7 @@
     if (aToucher) {                                       // pas de pari : la machine tourne, l'enfant observe et touche une roue
       T.allure = 1.5;
       return {
+        aideParle: true,
         touche: function (v, el) {
           if (+v === bonne) { el.classList.add('choisie'); K.son('oui'); var r = T.sc[bonne]; K.anneau(r.x, r.y, S.rayon(r.z) + 14); K.reussi(700); return; }
           K.erreur(); K.son('non'); el.classList.remove('refus'); el.getBoundingClientRect(); el.classList.add('refus');
@@ -279,6 +280,7 @@
       boutons(true);
     }
     return {
+      aideParle: true,
       commande: function (v, b) {
         if (demo) return;
         var juste = String(bonne) === v;

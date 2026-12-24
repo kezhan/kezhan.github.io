@@ -15,7 +15,7 @@ const RACINE = path.resolve(__dirname, '..', '..'), JEU = '/jeu-engrenages/', CL
 const TAILLES = (opt('tailles') || '390x844,844x390,1024x768,1366x768').split(',').map(s => s.split('x').map(Number));
 const AGES = (opt('ages') || '4,7').split(','), CAP = opt('captures');
 const MODES = opt('souris') && !opt('doigt') ? [false] : opt('doigt') && !opt('souris') ? [true] : [true, false];
-const soucis = []; let faits = 0;
+const soucis = [], vus = {}; let faits = 0;
 const dort = ms => new Promise(r => setTimeout(r, ms));
 const note = s => { if (soucis.indexOf(s) < 0) { soucis.push(s); console.log('  ✗ ' + s); } };
 const ok = (vrai, quoi) => { faits++; if (!vrai) note(quoi); return !!vrai; };
@@ -68,7 +68,7 @@ async function ouvre(nav, url, W, H, doigt, plus) {
       const bas = document.querySelector('#bas'), jeu = document.querySelector('#jeu');
       if (bas && vu(bas)) {
         const rb = bas.getBoundingClientRect();
-        bas.querySelectorAll('.piece, .rep, .action, .rond, .but, .gros').forEach(el => { if (!vu(el)) return; const r = el.getBoundingClientRect(); if (r.left < rb.left - 1 || r.right > rb.right + 1 || r.top < rb.top - 12 || r.bottom > rb.bottom + 2) l.push((el.className || 'pièce') + ' déborde du tiroir'); });
+        bas.querySelectorAll('#tiroir .piece, #commandes button, #objectif .but').forEach(el => { if (!vu(el)) return; const r = el.getBoundingClientRect(); if (r.left < rb.left - 1 || r.right > rb.right + 1 || r.top < rb.top - 12 || r.bottom > rb.bottom + 2) l.push((el.className || 'pièce') + ' déborde du tiroir'); });
         const bd = document.querySelector('#bandeau');
         if (bd && vu(bd)) { const r = bd.getBoundingClientRect(), rj = jeu.getBoundingClientRect(); if (r.top < rj.top || r.bottom > rj.bottom + 1) l.push('le bandeau sort du cadre'); if (bd.scrollHeight > bd.clientHeight + 2) l.push('le bandeau est coupé'); }
       }
@@ -76,7 +76,12 @@ async function ouvre(nav, url, W, H, doigt, plus) {
       const z = document.querySelector('#zone'); if (z && vu(z)) { const r = z.getBoundingClientRect(); if (r.height < 150 || r.width < 200) l.push('établi trop petit (' + Math.round(r.width) + '×' + Math.round(r.height) + ')'); }
       return l;
     }, MIN);
-    faits++; l.forEach(x => note(tag + ' — ' + ou + ' : ' + x));
+    faits++;
+    l.forEach(x => {                                      // un même défaut n'est noté qu'une fois par taille d'écran, avec le premier endroit où il apparaît
+      const cle = tag + '|' + x.replace(/\(.*\)/, '');
+      if (vus[cle]) { vus[cle]++; return; }
+      vus[cle] = 1; note(tag + ' — ' + ou + ' : ' + x);
+    });
   };
   J.defi = (age, i, n) => page.evaluate(([a, i, n]) => {
     const pl = document.querySelector('#plateau'), def = Defis.ATELIERS[a][i].defis[n];
@@ -115,12 +120,12 @@ async function ouvre(nav, url, W, H, doigt, plus) {
           if (D.type === 'poulie') await J.glisse(c[0], c[1], c[0], Math.min(z[1] + 200, c[1] + 400)); else await J.glisse(c[0], c[1], z[0] - 4, c[1] - 30);
           await dort(300);
         }
-        for (let k = 0; k < 30; k++) { if (await page.evaluate(() => !document.querySelector('#bandeau').hidden)) break; if (await page.evaluate(() => !!document.querySelector('#commandes [data-cmd]'))) await J.clic('#commandes [data-cmd]'); await dort(140); }
-        await page.waitForSelector('#bandeau:not([hidden]) .rep', { timeout: 6000 }); await dort(300);
+        for (let k = 0; k < 30; k++) { if (await page.evaluate(() => !document.querySelector('#bandeau').hidden)) break; if (await page.evaluate(() => { const b = document.querySelector('#commandes [data-cmd]'), r = b && b.getBoundingClientRect(), c = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(c && c.closest('#commandes [data-cmd]')); })) await J.clic('#commandes [data-cmd]'); await dort(140); }
+        await page.waitForSelector('#bandeau:not([hidden]) .rep', { timeout: 6000 }); await dort(650);
         await J.cap(nom + '-question'); await J.controle(nom + ' question'); await J.clic('#bandeau .rep[data-v="' + D.question.reponse + '"]');
       } else await J.clic('#commandes [data-cmd="' + D.reponse + '"]');
     }
-    await page.waitForSelector('#suite', { timeout: 15000 }); await dort(450);
+    await page.waitForSelector('#suite', { timeout: 15000 }); await dort(650);
     return D;
   };
   return J;
@@ -262,7 +267,7 @@ async function scenes(nav, base, baseSansPaquet) {
     await page.focus('.age[data-age="4"]'); await page.keyboard.press('Enter'); await dort(250);
     await page.focus('.atelier[data-i="0"]'); await page.keyboard.press('Enter'); await dort(400);
     await page.focus('#tiroir .piece'); await page.keyboard.press('Enter'); await page.focus('.axe'); await page.keyboard.press('Enter');
-    await page.waitForSelector('#suite', { timeout: 8000 }); await dort(300);
+    await page.waitForSelector('#suite', { timeout: 8000 }); await dort(650);
     ok(await page.evaluate(() => document.activeElement && document.activeElement.id === 'suite'), 'après une réussite au clavier, le bouton « Défi suivant » devrait avoir le focus');
     await page.keyboard.press('Enter'); await dort(400);
     ok(await page.evaluate(() => document.querySelector('#num').textContent) === '2', 'Entrée sur « Défi suivant » ne passe pas au défi 2');

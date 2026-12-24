@@ -61,6 +61,7 @@
       return 'À gauche ' + g + ', à droite ' + dr + ' : ' + (dr > g ? 'rapproche un poids du pivot.' : 'éloigne un poids du pivot.');
     }
     var sc = {
+      aideParle: lourd,
       cibleSous: function (pt) {
         var mieux = null, dm = P * 0.75 + 30;
         places.forEach(function (d) { var m = monde(d, 34), dd = Math.abs(pt.x - m.x) + Math.max(0, Math.abs(pt.y - m.y) - 50) * 0.6; if (dd < dm) { dm = dd; mieux = d; } });
@@ -347,7 +348,7 @@
   /* ------------------------------------------------------------------ le plan incliné */
   Scenes.plan = function (K, defi) {
     var SOL = 400, XE = 410, T = 46, h = defi.hauteur, lmax = defi.planche || Math.max.apply(null, defi.choix), M = Math.min(110, 300 / S.plan(1, h, lmax).base), HAUT = SOL - h * M;
-    var L = defi.planche || 0, robot = defi.mode === 'planche' ? defi.robot : null, u = -34, anim = null, occupe = false, prise = null, el = {}, cric = 0;
+    var L = defi.planche || 0, robot = defi.mode === 'planche' ? defi.robot : null, u = -46, anim = null, occupe = false, prise = null, el = {}, cric = 0;
     K.vue(6, HAUT - 132, 600, h * M + 152, 1.9);
     function geo() { var b = S.plan(1, h, L).base; return { fx: XE - b * M, lm: L * M, c: b / L, s: h / L, ang: -Math.asin(h / L) * 180 / Math.PI }; }
     // le point du chemin à la distance v du pied de la planche : sol, planche, puis estrade
@@ -360,10 +361,10 @@
     }
     function effort() { return S.plan(defi.charge, h, L).effort; }
     function dessine() {
-      var o = '<path class="sol" d="M10 ' + SOL + 'H602"/>', k, g;
+      var o = '<path class="sol" d="M10 ' + SOL + 'H' + (XE + 168) + '"/>', k, g;
       o += '<rect x="' + XE + '" y="' + G.f(HAUT) + '" width="150" height="' + G.f(h * M) + '" fill="#d99a5b" stroke="' + ENCRE + '" stroke-width="3"/>' +
         '<path d="M' + (XE + 14) + ' ' + G.f(HAUT + 12) + 'H' + (XE + 136) + '" stroke="' + ENCRE + '" stroke-width="3" stroke-linecap="round" opacity=".25"/>';
-      for (k = 0; k <= h; k++) o += '<path d="M' + (XE + 156) + ' ' + G.f(SOL - k * M) + 'h12" stroke="' + ENCRE + '" stroke-width="2.5"/><text class="regle" style="text-anchor:start" x="' + (XE + 172) + '" y="' + G.f(SOL - k * M + 4) + '">' + k + '\u00a0m</text>';
+      for (k = 0; k <= h; k++) o += '<path d="M' + (XE + 156) + ' ' + G.f(SOL - k * M) + 'h12" stroke="' + ENCRE + '" stroke-width="2.5"/><text class="regle" style="text-anchor:start" x="' + (XE + 172) + '" y="' + G.f(SOL - k * M - 4) + '">' + k + '\u00a0m</text>';
       o += '<path d="M' + (XE + 162) + ' ' + SOL + 'V' + G.f(HAUT) + '" stroke="' + ENCRE + '" stroke-width="2.5"/>';
       if (L) {
         g = geo();
@@ -381,7 +382,7 @@
       var p = ou(u), r = ou(Math.min(u - 46, L ? geo().lm - 8 : 1e9));
       el.charge.setAttribute('transform', 'translate(' + G.f(p.x) + ' ' + G.f(p.y) + ') rotate(' + G.f(p.a) + ')');
       el.roulettes.forEach(function (c) { c.setAttribute('transform', 'rotate(' + G.f(u / 7 * 57.3) + ')'); });
-      if (el.pousseur) el.pousseur.setAttribute('transform', 'translate(' + G.f(r.x) + ' ' + G.f(r.y) + ') rotate(' + G.f(r.a + (anim || u > -30 ? 9 : 0)) + ')');
+      if (el.pousseur) el.pousseur.setAttribute('transform', 'translate(' + G.f(r.x) + ' ' + G.f(r.y) + ') rotate(' + G.f(r.a + (anim || u > -40 ? 9 : 0)) + ')');
     }
     function compte() {
       if (defi.mode !== 'pousser') return;
@@ -415,7 +416,7 @@
       anim = null; K.erreur(); K.son('non');
       K.message(dit + (a.type === 'egal' ? ' : égalité avec le robot de ' + robot + ' kg, rien ne bouge. Il faut pousser plus fort.' : ' : c’est trop pour le robot de ' + robot + ' kg.'), 'dit');
       if (a.bouton) { a.bouton.disabled = true; a.bouton.classList.add('faux'); }
-      K.plusTard(function () { if (defi.mode === 'planche') L = 0; else robot = null; u = -34; dessine(); occupe = false; }, 1500);
+      K.plusTard(function () { if (defi.mode === 'planche') L = 0; else robot = null; u = -46; dessine(); occupe = false; }, 1500);
     }
     var sc = {
       saisit: function (n, pt) { if (occupe) return false; prise = pt.x - ou(u).x; return true; },
