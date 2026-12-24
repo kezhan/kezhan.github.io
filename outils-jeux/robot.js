@@ -20,12 +20,13 @@ function glMuet() {
   });
 }
 function plusDePage() {          // ce que tous.js ne regarde pas : un bouton qui sort par le haut ou par le bas sans qu'on puisse défiler jusqu'à lui
-  window.__robot = { hauteur: function () {
+  window.__robot = { clics: 0, hauteur: function () {
     var l = []; document.querySelectorAll('button, a[href], [role="button"]').forEach(function (e) {
       if (!__tous.vu(e) || e.disabled) return; var b = e.getBoundingClientRect(); if (b.top > -2 && b.bottom < innerHeight + 2) return;
       for (var p = e; p; p = p.parentElement) if (p.scrollHeight > p.clientHeight + 2 && (p === document.scrollingElement || /auto|scroll/.test(getComputedStyle(p).overflowY))) return;
       l.push('sort de l’écran en hauteur : ' + __tous.nom(e));
     }); return l; } };
+  addEventListener('click', function () { __robot.clics++; }, true);
 }
 
 /* ---------- un joueur ---------- */
@@ -62,7 +63,12 @@ function Joueur(o, p, ou, vite) {
       if (!r) await C.pause(80);
     } while (!r && Date.now() < fin);
     if (!r) { if (!facultatif) { await J.image('introuvable', true); throw new Error('impossible à toucher : ' + sel); } return false; }
-    await p.touchscreen.tap(r.x, r.y); return true;
+    // machine chargée : Chromium prend parfois un toucher pour un appui long, sans « click ». On retouche alors, comme un enfant.
+    for (var k = 0; k < 3; k++) {
+      var n = await p.evaluate(function () { return __robot.clics; }); await p.touchscreen.tap(r.x, r.y);
+      if (await p.waitForFunction(function (n) { return !window.__robot || __robot.clics !== n; }, n, { timeout: 700, polling: 30 }).then(function () { return true; }, function () { return false; })) break; J.dis('toucher sans « click », on recommence : ' + sel);
+    }
+    return true;
   };
   J.image = async function (nom, force) {
     if (!CAPTURES) return; if (!DESSIN && o.en3d) { await p.evaluate(function () { window.__dessine = true; }); await C.pause(500); }
