@@ -238,7 +238,7 @@
     document.body.dataset.ecran = nom; geler(350);
     ['accueil', 'carnet', 'jeu'].forEach(function (s) { $(s).hidden = s !== nom; });
     $('bravo').hidden = true; $('voile').hidden = true; $('confettis').innerHTML = '';
-    $('versCarnet').hidden = nom !== 'jeu'; $('progres').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu' || !(window.speechSynthesis && window.SpeechSynthesisUtterance);
+    $('versCarnet').hidden = nom !== 'jeu'; $('progres').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu' && !(nom === 'carnet' && etat.age === '4') || !(window.speechSynthesis && window.SpeechSynthesisUtterance);
     recadrer();
   }
   function missions() { return M[etat.age]; }
@@ -260,6 +260,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-dessin]'), function (e) { e.innerHTML = Des.svg(e.dataset.dessin); });
 
   // ---------- carnet ----------
+  var ditCarnet = '';
   function carnet() {
     toutArreter(); etat.phase = 'carnet'; etat.m = null; ecran('carnet');
     var liste = missions(), nb = liste.filter(faite).length, tout = nb === liste.length;
@@ -271,7 +272,7 @@
       return '<li><button type="button" class="tampon' + (faite(m) ? ' fait' : '') + (i === prochaine ? ' ici' : '') + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + ' aria-label="Étape ' + (i + 1) + '\u00a0: ' + ech(m.titre) + (faite(m) ? ' (réussie)' : ok ? '' : ' (fermée)') + '">' +
         '<span class="rond">' + Des.svg(m.icone) + '<i>' + (i + 1) + '</i></span><b>' + ech(m.titre) + '</b></button></li>';
     }).join('');
-    if (etat.age === '4') dire(tout ? 'Bravo ! Tu as tous les tampons.' : 'Choisis une étape.');
+    if (etat.age === '4') dire(ditCarnet = tout ? 'Bravo ! Tu as tous les tampons.' : 'Choisis une étape.');
   }
   $('tampons').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; son.clic(); ouvrir(missions()[+b.dataset.i]); });
 
@@ -416,7 +417,7 @@
     if (etat.age === '4') dire((etat.premiere && m.intro ? m.intro + ' ' : '') + ((etat.premiere && q.dit1) || q.dit || q.t));
     etat.premiere = false;
   }
-  function relire() { var q = etat.q; if (etat.phase === 'observe' || etat.phase === 'demo') return dire(etat.m.intro); if (!q) return; dire(etat.phase === 'aide' ? q.aide : (q.dit || q.t)); }
+  function relire() { var q = etat.q; if (etat.phase === 'carnet') return dire(ditCarnet); if (etat.phase === 'observe' || etat.phase === 'demo') return dire(etat.m.intro); if (!q) return; dire(etat.phase === 'aide' ? q.aide : (q.dit || q.t)); }
 
   function repondre(id, x, y, bouton) {
     var q = etat.q;
@@ -577,7 +578,7 @@
     $('voile').hidden = false; $('bravo').hidden = false; document.body.dataset.ecran = 'bravo'; geler(600); recadrer();
     confettis();
     son.bravo();
-    if (etat.age === '4') dire((tout && derniere ? 'Bravo ! Tu as fini le tour de France !' : 'Bravo ! Tu as gagné un tampon !') + (m.retiens ? ' ' + m.retiens : ''));
+    if (etat.age === '4') dire((tout && derniere ? 'Bravo ! Tu as fini le tour de France !' : 'Bravo ! Tu as gagné un tampon !') + (m.retiens ? ' ' + m.retiens : '') + (derniere ? '' : ' Touche la flèche pour continuer.'));
     (derniere ? $('bravoCarnet') : $('bravoSuite')).focus({ preventScroll: true });
   }
   // Une pluie de confettis, une seule fois. Les papiers sont posés sur trois feuilles transparentes qui tombent à des vitesses
