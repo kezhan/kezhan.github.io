@@ -104,7 +104,8 @@
         <p id="pFait"></p>
         <p id="pInfos" class="infos"></p>
         <p id="pAide" class="conseil" hidden></p>
-        <button type="button" class="grand" id="pSuite">Continuer</button>
+        <div class="gestes"><button type="button" class="redire" id="pRedire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>
+        <button type="button" class="grand" id="pSuite">Continuer</button></div>
       </div>
     </div>
   </section>
@@ -113,6 +114,7 @@
     <div class="carte quiz">
       <p class="sur" id="qSur"></p>
       <h2 id="qQuestion"></h2>
+      <button type="button" class="redire" id="qRedire" aria-label="Réécouter la question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>
       <div id="qChoix"></div>
       <p id="qAide" class="conseil" role="status" hidden></p>
       <button type="button" class="grand" id="qSuite" hidden>Continuer</button>
@@ -124,6 +126,7 @@
       <div class="tete">
         <h2 id="cTitre">Mon carnet de bord</h2>
         <span id="cCompte"></span>
+        <button type="button" class="redire" id="cRedire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>
         <button type="button" id="cFermer" aria-label="Fermer le carnet">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none"/></svg>
         </button>

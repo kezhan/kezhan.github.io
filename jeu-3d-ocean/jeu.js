@@ -486,6 +486,9 @@ function brancher() {
 
   document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => demarrer(+b.dataset.age)));
   $('redire').onclick = () => { audio(); dire(mission && !libre ? mission.dit : derniereParole); };
+  $('pRedire').onclick = () => { audio(); dire(derniereParole); };
+  $('qRedire').onclick = () => { audio(); dire($('qSuite').hidden ? mission.question + ' ' + mission.choix.map(c => c.t).join(' ? ') + ' ?' : mission.bravo + puisContinue()); };
+  $('cRedire').onclick = () => { audio(); dire($('cLecture').textContent); };
   $('bCarnet').onclick = () => { if (!bloque) ouvrirCarnet(); };
   $('cFermer').onclick = fermerCarnet;
   $('carnet').addEventListener('click', e => { if (e.target === $('carnet')) fermerCarnet(); });

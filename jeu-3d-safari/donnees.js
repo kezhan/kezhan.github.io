@@ -158,10 +158,10 @@ export const MISSIONS = {
     ] },
     { titre: 'Les devinettes', etapes: [
       photo('girafe', 0, 'Qui a un très, très long cou ?', 'Regarde qui dépasse tous les autres, dans la savane.', 'Oui ! C’est la girafe.', { sansImage: true }),
-      photo('zebre', 0, 'Qui a des rayures noires et blanches ?', 'Il ressemble à un petit cheval, dans la savane.', 'Oui ! C’est le zèbre.', { sansImage: true }),
-      photo(estUn('elephant', 'elephanteau'), 0, 'Qui a une trompe ?', 'Il est tout gris, avec de très grandes oreilles.', 'Oui ! C’est l’éléphant.', { sansImage: true }),
-      photo('dromadaire', 3, 'Qui a une bosse sur le dos ?', 'C’est le plus grand animal du désert.', 'Oui ! C’est le dromadaire.', { sansImage: true }),
-      photo('vipere', 3, 'Qui n’a pas de pattes et glisse sur le sable ?', 'Il rampe tout près de la piste, dans le désert.', 'Oui ! C’est la vipère, un serpent. Un serpent, on ne le touche jamais !', { sansImage: true })
+      photo('zebre', 0, 'Qui a des rayures noires et blanches ?', 'Cherche un animal qui ressemble à un petit cheval, dans la savane.', 'Oui ! C’est le zèbre.', { sansImage: true }),
+      photo(estUn('elephant', 'elephanteau'), 0, 'Qui a une trompe ?', 'Cherche un animal tout gris, avec de très grandes oreilles.', 'Oui ! C’est l’éléphant.', { sansImage: true }),
+      photo('dromadaire', 3, 'Qui a une bosse sur le dos ?', 'Cherche le plus grand animal du désert.', 'Oui ! C’est le dromadaire.', { sansImage: true }),
+      photo('vipere', 3, 'Qui n’a pas de pattes et glisse sur le sable ?', 'Cherche un animal qui rampe tout près de la piste, dans le désert.', 'Oui ! C’est la vipère, un serpent. Un serpent, on ne le touche jamais !', { sansImage: true })
     ] }
   ],
 
@@ -248,7 +248,7 @@ export const MISSIONS = {
     { titre: 'Sur la piste des empreintes', etapes: [
       photo('zebre', null, 'À qui est cette empreinte ? Trouve l’animal et photographie-le.', 'Cherche un cousin du cheval : il marche sur un seul sabot, tout rond.', 'Oui ! Le zèbre, comme le cheval, marche sur un seul doigt par patte : son sabot.', { empreinte: 'sabot', sansImage: true }),
       photo('lion', null, 'Et celle-ci ? Un gros coussinet, quatre doigts, pas de griffes…', 'Cherche un félin de la savane : il rentre ses griffes en marchant, comme un chat.', 'Oui ! Le lion rentre ses griffes pour marcher : elles ne marquent pas le sol.', { empreinte: 'felin', sansImage: true, non: { jaguar: 'Bien vu, c’est un félin ! Mais cette empreinte a été trouvée dans la savane.' } }),
-      photo('ours', null, 'Une empreinte très large dans la neige : cinq doigts, cinq griffes…', 'Elle est dans la neige : cherche le plus gros animal de la banquise.', 'Oui ! Les pattes de l’ours polaire sont larges comme des raquettes : il ne s’enfonce pas dans la neige.', { empreinte: 'ours', sansImage: true, non: { ourson: 'Presque ! L’ourson a la même empreinte, mais bien plus petite. Celle-ci est très large.' } }),
+      photo('ours', null, 'Une empreinte très large dans la neige : cinq doigts, cinq griffes…', 'L’empreinte est dans la neige : cherche le plus gros animal de la banquise.', 'Oui ! Les pattes de l’ours polaire sont larges comme des raquettes : il ne s’enfonce pas dans la neige.', { empreinte: 'ours', sansImage: true, non: { ourson: 'Presque ! L’ourson a la même empreinte, mais bien plus petite. Celle-ci est très large.' } }),
       photo('dromadaire', null, 'Et celle-ci, dans le sable ? Deux gros doigts posés sur un large coussin…', 'Cherche dans le désert : ce large coussin empêche l’animal de s’enfoncer dans le sable.', 'Oui ! Le pied du dromadaire s’étale sur le sable, comme une raquette.', { empreinte: 'coussin', sansImage: true }),
       photo('toucan', null, 'Une petite dernière : deux doigts vers l’avant, deux vers l’arrière.', 'Cherche un oiseau qui s’agrippe aux branches, dans la jungle.', 'Oui ! Avec deux doigts devant et deux derrière, le toucan serre fort sa branche.', { empreinte: 'oiseau', sansImage: true })
     ] },
@@ -268,7 +268,7 @@ export const MISSIONS = {
         O('On coupe sa forêt', 1),
         O('Il fait trop chaud pour lui', 0, 'Non : le jaguar a toujours vécu dans cette forêt chaude.')
       ], 'Oui. On coupe la forêt pour faire des champs et des élevages : c’est la déforestation. Le jaguar perd sa maison.', { vedette: 'jaguar' }),
-      photo(estUn('elephant', 'elephanteau'), null, 'Photographie le plus gros animal terrestre, menacé par le braconnage.', 'Il vit dans la savane et porte deux défenses en ivoire.', 'C’est l’éléphant d’Afrique. Des gardes le protègent dans de grands parcs.'),
+      photo(estUn('elephant', 'elephanteau'), null, 'Photographie le plus gros animal terrestre, menacé par le braconnage.', 'Cherche dans la savane un géant qui porte deux défenses en ivoire.', 'C’est l’éléphant d’Afrique. Des gardes le protègent dans de grands parcs.'),
       choix(null, 'Comment aider les animaux menacés ?', [
         O('Protéger les endroits où ils vivent', 1),
         O('Les garder tous à la maison', 0, 'Un animal sauvage a besoin de son milieu, de beaucoup d’espace et des siens.'),
