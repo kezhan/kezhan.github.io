@@ -462,7 +462,7 @@
   });
   M[7].push({
     id: 'bobos', titre: 'Les premiers gestes', ico: 'pansement', teinte: '#ffd9cf',
-    retenir: 'Petite plaie : je préviens un adulte, on lave à l’eau et au savon, puis un pansement. Nez qui saigne : je me mouche doucement, puis, assis, la tête penchée en avant, je pince mon nez 10 minutes. Brûlure : tout de suite sous l’eau fraîche qui coule, pendant 15 minutes. Médicaments et produits ménagers : jamais tout seul.',
+    retenir: 'Petite plaie : je préviens un adulte, on lave à l’eau et au savon, puis un pansement. Nez qui saigne : je me mouche doucement, puis, assis, la tête penchée en avant, je pince mon nez 10 minutes. Brûlure : tout de suite sous l’eau fraîche qui coule, pendant au moins 15 minutes. Médicaments et produits ménagers : jamais tout seul.',
     manches: [
       { t: 'ordre', txt: 'Ton genou est écorché. Remets les gestes dans l’ordre.',
         cartes: [{ img: 'prevenir', mot: 'Je préviens un adulte' }, { img: 'mainsMousse', mot: 'On se lave les mains' }, { img: 'rincer', mot: 'On nettoie la plaie à l’eau et au savon' }, { img: 'serviette', mot: 'On sèche en tamponnant doucement' }, { img: 'pansement', mot: 'On protège avec un pansement' }],
@@ -479,9 +479,9 @@
           { img: 'glacon', mot: 'Je pose un glaçon dessus', aide: 'La glace est trop froide : elle peut abîmer encore plus la peau. Il faut de l’eau fraîche, pas glacée.' },
           { img: 'beurre', mot: 'Je mets du beurre ou du dentifrice', aide: 'Ni beurre, ni dentifrice : cela garde la chaleur et peut salir la brûlure. Il faut de l’eau fraîche.' },
           { img: 'eauFraiche', mot: 'Je mets mon doigt sous l’eau fraîche qui coule', ok: 1 }
-        ], savoir: 'Brûlure : tout de suite sous l’eau fraîche qui coule doucement, pendant 15 minutes, et on prévient un adulte. Ni glace, ni beurre, ni dentifrice.' },
+        ], savoir: 'Brûlure : tout de suite sous l’eau fraîche qui coule doucement, pendant au moins 15 minutes, et on prévient un adulte. Ni glace, ni beurre, ni dentifrice.' },
       { t: 'tri', txt: 'Vrai ou faux ?', bacs: VRAI, n: 5, items: [
-        { img: 'eauFraiche', mot: 'On refroidit une brûlure sous l’eau fraîche pendant 15 minutes.', bac: 'oui', aide: 'C’est vrai : il faut du temps pour arrêter la chaleur qui continue de brûler sous la peau.' },
+        { img: 'eauFraiche', mot: 'On refroidit une brûlure sous l’eau fraîche pendant au moins 15 minutes.', bac: 'oui', aide: 'C’est vrai : il faut du temps pour arrêter la chaleur qui continue de brûler sous la peau.' },
         { img: 'plat', mot: 'Si une cloque apparaît sur une brûlure, il faut la percer.', bac: 'non', aide: 'C’est faux : la cloque protège la peau qui se répare. On n’y touche pas et on la montre à un adulte.' },
         { img: 'nezAvant', mot: 'Quand le nez saigne, on le pince pendant 10 minutes sans relâcher.', bac: 'oui', aide: 'C’est vrai : il faut ce temps pour que le sang s’arrête de couler. On respire par la bouche.' },
         { img: ['mainsSales', 'genou'], mot: 'On peut toucher une plaie avec les mains sales, ça ne risque rien.', bac: 'non', aide: 'C’est faux : les microbes des mains pourraient entrer dans la plaie et l’infecter.' },

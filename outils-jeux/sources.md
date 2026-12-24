@@ -1,0 +1,77 @@
+# Sources des jeux de connaissances
+
+Relecture des faits, décembre 2026. Une ligne = une affirmation vérifiable du jeu.
+
+**À savoir avant de s’y fier.** Le réseau de la session ne laissait ouvrir aucune page : tout a été lu par la
+recherche web, donc en **extrait seulement**, jamais en entier. C’est un appui plus faible que la lecture de la page.
+Les liens sont ceux que la recherche a renvoyés ; aucun n’est cité de mémoire.
+
+- **confirmé** : un extrait de source dit la même chose.
+- **corrigé** : le texte du jeu a été changé (l’ancien texte est rappelé).
+- **non confirmé** : aucun extrait trouvé ne le dit clairement. Ce n’est ni « faux » ni « vrai ».
+
+Les évidences (« le couteau coupe ») ne sont pas listées.
+
+## jeu-pompiers
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| 15 SAMU, 18 pompiers, 112 partout en Europe, 114 pour les personnes sourdes | confirmé | [Numéros en cas d’urgence, Service-Public](https://www.service-public.gouv.fr/particuliers/vosdroits/F33954?trk=public_post-text) ; [Les numéros d’urgence, Gendarmerie](https://www.gendarmerie.interieur.gouv.fr/contact/les-numeros-d-urgence) | extrait |
+| Appels d’urgence gratuits, même sans crédit | confirmé | [Journée du 112, Commission européenne](https://france.representation.ec.europa.eu/informations/journee-du-112-un-numero-unique-pour-sauver-des-vies-dans-toute-lue-2022-02-11_fr) | extrait |
+| Au feu : sortir, fermer la porte derrière soi, ne pas prendre l’ascenseur | confirmé | [Prévention des incendies, Ville de Paris](https://www.paris.fr/pages/prevention-des-incendies-2530) ; [Incendies domestiques, MAIF](https://www.maif.fr/conseils-prevention/la-vie-quotidienne/maison/incendies-domestiques) | extrait |
+| Dans la fumée, on se baisse, un linge humide sur le nez | confirmé | [Incendie domestique, pompiers.fr](https://www.pompiers.fr/sites/default/files/publications/file/sqv_incendiedom.pdf) | extrait |
+| Fumée dans le couloir : porte fermée, linge mouillé en bas, se montrer à la fenêtre | confirmé | [Plaquette incendie domestique, préfecture de l’Oise](https://oise.gouv.fr/contenu/telechargement/69193/419709/file/Plaquette%20d'information%20sur%20le%20risque%20d'incendie%20domestique.pdf) ; [Bien réagir en cas d’incendie, Que Choisir](https://www.quechoisir.org/conseils-logement-bien-reagir-en-cas-d-incendie-n50848/) | extrait |
+| Une porte fermée retient le feu plusieurs minutes | non confirmé | la durée n’apparaît dans aucun extrait | — |
+| Un détecteur de fumée est obligatoire dans chaque logement | confirmé | [Détecteur de fumée, Service-Public](https://www.service-public.gouv.fr/particuliers/vosdroits/F19950?successfulShare=true) ; [DAAF, DGCCRF](https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques-et-les-faq/le-detecteur-de-fumee-daaf-equipez-vous) | extrait |
+| Le tester chaque mois ; petits bips = pile à changer | confirmé | [Vos questions, nos réponses, Que Choisir](https://www.quechoisir.org/decryptage-detecteurs-de-fumee-vos-questions-nos-reponses-n9623) ; [Remplacer les piles, Hubo](https://www.hubo.be/fr/aide-et-conseils/electricite/remplacer-pile-detecteur-de-fumee/) | extrait |
+| Feu d’huile : jamais d’eau, on coupe le feu, on couvre, on ne déplace pas | confirmé | [Cuisine, Gouvernement du Québec](https://www.quebec.ca/securite-situations-urgence/securite-incendie/prevenir-incendie/cuisine) ; [Sécurité-incendie et cuisson, Ontario](https://www.ontario.ca/fr/document/guide-de-securite-incendie/securite-incendie-et-cuisson) | extrait |
+| Odeur de gaz : ni interrupteur ni sonnette, on sort, on appelle de dehors | confirmé | [Odeur de gaz, Engie](https://particuliers.engie.fr/gaz-naturel/conseils-gaz-naturel/conseils-normes-securite-gaz-naturel/odeur-de-gaz) ; [Fuite de gaz, Matmut](https://www.matmut.fr/assurance/habitation/conseils/que-faire-en-cas-de-fuite-de-gaz) | extrait |
+| Pictogrammes : comburant attise le feu, corrosif ronge peau, yeux et métaux | confirmé | [Pictogrammes CLP, INRS](https://inrs.fr/dms/inrs/PDF/pictogrammes-CLP/pictogrammes-CLP.pdf) | extrait |
+| White-spirit : exemple de produit très dangereux pour la santé | confirmé | [Fiche toxicologique 324, INRS](https://www.inrs.fr/publications/bdd/fichetox/fiche.html?refINRS=FICHETOX_324) (H304, peut être mortel en cas d’ingestion) | extrait |
+| Exemples : lessive irritante, produits de piscine comburants, feux d’artifice explosifs | non confirmé | pas d’extrait qui relie ces produits à ces pictogrammes | — |
+| La grande échelle monte à 30 mètres | confirmé | [Présentation des moyens élévateurs aériens, école de pompiers (enasis)](https://enasis.fr/pluginfile.php/226007/mod_resource/content/2/3%20-%20Pr%C3%A9sentation%20et%20terminologie%20MEA.pdf) : « classe 30 », 28 m atteints en usage courant | extrait |
+| 30 mètres, à peu près dix étages | non confirmé | simple calcul (3 m par étage), pas de source | — |
+
+## jeu-sante
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Brûlure : eau fraîche qui coule « pendant 15 minutes » | corrigé en « au moins 15 minutes » (fiche, réponse et vrai ou faux) | les sources vont de 10 à 20 minutes : [Brûlure thermique, recommandations 2021 (enasis)](https://enasis.fr/pluginfile.php/126517/mod_resource/content/0/PR%20Br%C3%BBlure%20thermique%20reco%20PS%202021.pdf) ; [Brûlure, sante.fr](https://www.sante.fr/brulure) ; [Que faire en cas de brûlure, Groupama](https://www.groupama.fr/mutuelle-sante/gestes-premiers-secours/brulure/) | extrait |
+| Ni glace, ni beurre, ni dentifrice ; on ne perce pas la cloque | confirmé | [Brûlure, comment réagir, Matmut](https://www.matmut.fr/assurance/accident-vie/conseils/brulure-comment-reagir) ; [Soigner une brûlure, Qare](https://www.qare.fr/sante/brulure/comment-soigner-une-brulure/) | extrait |
+| Saignement de nez : tête en avant, pincer 10 minutes, respirer par la bouche | confirmé | [Saignement de nez, Vidal](https://www.vidal.fr/maladies/nez-gorge-oreilles/saignement-nez/que-faire.html) ; [INSPQ](https://www.inspq.qc.ca/mieux-vivre/sante/premiers-soins/saignement-nez) | extrait |
+| Plaie : mains lavées, eau et savon, pansement | confirmé | [Plaies, Vidal](https://www.vidal.fr/maladies/peau-cheveux-ongles/plaies/que-faire.html) ; [Plaies, sante.fr](https://www.sante.fr/plaies) | extrait |
+| Produit avalé : prévenir même sans douleur, ne pas faire boire ni vomir, appeler le 15, garder l’emballage | confirmé | [Intoxications chez les enfants, ministère de la Santé](https://sante.gouv.fr/intoxications-accidentelles-chez-les-enfants-comment-les-eviter) ; [Anses](https://www.anses.fr/fr/content/intoxications-accidentelles-de-lenfant-quelles-sont-les-plus-frequentes-et-les-plus-graves) | extrait |
+| Secours : dire où l’on est et ce qui se passe ; ne pas raccrocher le premier | confirmé | [Alerter, En Voiture Simone](https://www.envoituresimone.com/code-de-la-route/cours/premiers-secours/alerter) ; [Conseils de prévention des sapeurs-pompiers](https://sapeurs-pompiers35.fr/content/uploads/2017/08/Les-conseils-de-prevention-des-SP.pdf) (« Ne raccrochez jamais le premier ! ») | extrait |
+| Se laver les mains 30 secondes, à l’eau et au savon | confirmé | [Plaie de l’enfant, URML Normandie](https://urml-normandie.org/wp-content/uploads/2024/06/A5-plaie-enfant.pdf) ; [Gestes barrières, CHU de Rouen](https://chu-rouen.fr/wp-content/uploads/sites/66/2020/07/Newsletter_Ma-sante-en-periode-de-deconfinement-les-gestes-barrieres.pdf) | extrait |
+| Éternuer dans son coude ; mouchoir jeté après usage | confirmé | [Gestes barrières, Santé publique France](https://www.santepubliquefrance.fr/les-actualites/2023/gestes-barrieres-adopter-les-bons-reflexes-pour-se-proteger-des-virus-hivernaux) | extrait |
+| Dents : 2 fois par jour, 2 minutes, un petit pois de dentifrice | confirmé | [Hygiène dentaire, Vidal](https://www.vidal.fr/sante/enfants/suivi-medical/proteger-dents/hygiene-dentaire.html) | extrait |
+| Changer de brosse tous les 3 mois environ ; dentiste une fois par an | confirmé | [Brosser les dents de vos enfants, UFSBD](https://www.ufsbd.fr/wp-content/uploads/2024/07/ufsbd-fiche-conseil-patient-Comment-brosser-les-dents-de-vos-enfants.pdf) ; [M’T dents tous les ans, UFSBD](https://ufsbd.fr/wp-content/uploads/2025/04/UFSBD-fiche-patient-Visite-EBD-MTDENTS.pdf) | extrait |
+| 9 à 11 heures de sommeil entre 6 et 12 ans | confirmé | [Affiche écrans, sommeil, activité, académie de La Réunion](https://bloc-note.ac-reunion.fr/9740354s/files/2021/04/affiche_temps_ecran_sommeil_et_activite_physique_entre_6_et_9_ans__.pdf) | extrait |
+| Écrans éteints au moins une heure avant de dormir | confirmé | [Bon usage des écrans, Ville de Nice](https://www.nice.fr/sante/bon-usage-des-ecrans/) | extrait |
+| Au moins 1 heure d’activité par jour | confirmé | [Activité physique des jeunes, ministère de la Santé](https://sante.gouv.fr/activite-physique-et-sportive-un-atout-sante-pour-les-jeunes) | extrait |
+| Féculents à chaque repas, 3 produits laitiers, un verre de jus au plus | confirmé | [Guide 4-11 ans, Manger Bouger](https://www.mangerbouger.fr/content/show/2132/file/DT05-414-24B%20148-5fx210_GUIDE_40P_MANGER_BOUGER_4-11_ANS_bd_v2.pdf) | extrait |
+| Au moins 5 fruits et légumes par jour, par exemple 3 légumes et 2 fruits | confirmé | [Au moins 5 par jour, sante.fr](https://www.sante.fr/nutrition-fruits-et-legumes-au-moins-5-par-jours) | extrait |
+| Assiette : la moitié de légumes, un quart de féculents, un quart de viande, poisson ou œuf | non confirmé | aucun extrait officiel ne donne ce partage | — |
+| Une canette de soda : environ 35 g, 6 ou 7 morceaux de sucre | confirmé | [Les sodas, Medadom](https://info.medadom.com/sante-decomplexee/soda) ; [Teneur en sucre d’une canette, les-calories.com](https://www.les-calories.com/blog/quelle-est-la-teneur-en-sucre-dune-canette-de-coca-cola-de-33cl) | extrait |
+| Éviter le soleil de 12 h à 16 h ; crème toutes les 2 heures et après chaque baignade | confirmé | [Se protéger du soleil, info.gouv.fr](https://www.info.gouv.fr/actualite/comment-se-proteger-du-soleil) ; [Risques solaires, Santé publique France](https://www.santepubliquefrance.fr/presse/2018/risques-solaires-et-cancers-les-habitudes-et-connaissances-des-francais-decryptees) | extrait |
+| Une grande partie des UV traverse les nuages | confirmé | [La crème solaire, Skin Cancer Foundation](https://www.skincancer.org/fr/skin-cancer-prevention/sun-protection/sunscreen/) (jusqu’à 80 %) | extrait |
+
+## jeu-route
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Passage piéton obligatoire s’il y en a un à moins de 50 mètres ; sinon, traverser tout droit | confirmé | [Le piéton et la route, ministère de l’Intérieur](https://interieur.gouv.fr/content/download/7450/70516/file/pieton-route-droits-devoirs.PDF) | extrait |
+| Casque obligatoire à vélo avant 12 ans | confirmé | [Équipements obligatoires à vélo, Service-Public](https://www.service-public.gouv.fr/particuliers/vosdroits/F34169?lang=fr) | extrait |
+| Gilet obligatoire hors agglomération, la nuit ou quand on voit mal | confirmé | [Équipements obligatoires à vélo, justice.fr](https://www.justice.fr/fiche/equipements-obligatoires-velo) | extrait |
+| Écouteurs, casque audio et téléphone en main interdits à vélo | confirmé | [Règles pour les cyclistes, Sécurité routière](https://www.securite-routiere.gouv.fr/reglementation-liee-aux-modes-de-deplacements/velo/regles-de-circulation-pour-les-cyclistes) | extrait |
+| Catadioptres : rouge à l’arrière, blanc à l’avant, orange sur les côtés et les pédales | confirmé | [Circuler à vélo, Sécurité routière](https://www.securite-routiere.gouv.fr/sites/default/files/2022-09/sr_velo_depliant_bd_2022.pdf) | extrait |
+| Deux freins, sonnette, feux obligatoires | confirmé | [Sécurité à vélo, Groupama](https://www.groupama.fr/conseils/famille/faire-du-velo-en-toute-securite-infos-et-conseils) | extrait |
+| Avant 8 ans, vélo permis sur le trottoir, au pas | confirmé | [Réponse ministérielle, Assemblée nationale](https://questions.assemblee-nationale.fr/dyn/14/questions/QANR5L14QE8194.pdf) ; [Vrai ou faux à vélo, Ville de Paris](https://www.paris.fr/pages/securite-a-velo-on-demele-le-vrai-du-faux-32725) | extrait |
+| Jusqu’à 10 ans, on s’assoit à l’arrière, dans son siège | confirmé (il existe des exceptions) | [Dépliant siège auto, Sécurité routière](https://www.securite-routiere.gouv.fr/sites/default/files/2024-11/depliant_siege_auto.pdf) | extrait |
+| Descendre de voiture du côté du trottoir | confirmé | [Le chemin de l’école, Prévention routière](https://preventionroutiere.asso.fr/wp-content/uploads/2019/12/25-PrevR-flyer-num3-CheminEcole-Vdef-web.pdf) | extrait |
+| Descente du bus : ni devant ni derrière, attendre qu’il soit parti | confirmé | [Les transports scolaires, ministère de l’Intérieur](https://www.interieur.gouv.fr/sites/minint/files/medias/documents/2026-01/Les%20transports%20scolaires.pdf) ; [Gendarmerie](https://www.gendarmerie.interieur.gouv.fr/conseils/mobilites-et-transports/les-transports-scolaires-en-toute-securite) | extrait |
+| Angles morts du camion ; il se déporte à gauche avant de tourner à droite | confirmé | [Angles morts expliqués aux collégiens, Ville de Paris](https://www.paris.fr/pages/prevention-routiere-les-dangers-des-angles-morts-expliques-aux-collegiens-34463) ; [Partage de la route, DREAL Normandie](https://www.normandie.developpement-durable.gouv.fr/IMG/pdf/flyer-partage-route-2-roues-vf.pdf) | extrait |
+| À 50 km/h, environ 30 mètres pour s’arrêter | confirmé (25 à 28 m sur route sèche, plus sur route mouillée) | [Distances d’arrêt, Matmut](https://www.matmut.fr/assurance/auto/conseils/comprendre-distances-arret-et-securite-en-voiture) ; [Distance d’arrêt, Ornikar](https://www.ornikar.com/code/cours/circulation/vitesse/distance-arret) | extrait |
+| Triangle : danger ; rond rouge : interdiction ; rond bleu : obligation ; carré bleu : indication | confirmé | [Panneaux, Matmut](https://www.matmut.fr/assurance/auto/conseils/panneaux-signalisation) ; [Les types de panneaux, digiSchool](https://www.digischool.fr/cours/les-types-de-panneaux-acob) | extrait |
+| Protéger, alerter, secourir | confirmé | [Alerter les secours, En Voiture Simone](https://www.envoituresimone.com/code-de-la-route/cours/premiers-secours/alerter) | extrait |
+| Ne pas déplacer un blessé | non confirmé | les extraits lus ne le disent pas mot pour mot | — |
