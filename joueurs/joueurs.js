@@ -462,10 +462,19 @@
   function voulu() { try { return sessionStorage.getItem('joueurs-serie:' + JEU + ':' + actifIci); } catch (e) { return null; } }
   function serieJouee(j) { return voulu() || palier(j, JEU); }
 
+  /* ---------- une vidéo de temps en temps (videos/lecteur.js) : proposée après une réussite, jamais lancée seule ---------- */
+  function cinema(j) {
+    try { if (S.getItem('joueurs-videos') === 'non') return; } catch (e) { return; }
+    function suite() { if (window.Cinema && window.VIDEOS) Cinema.proposer(JEU, j, force(j, JEU)); }
+    if (window.Cinema) return suite();
+    ['liste.js', 'lecteur.js'].forEach(function (n) { var s = document.createElement('script'); s.async = false; s.src = ICI + '../videos/' + n; if (n === 'lecteur.js') s.onload = suite; document.head.appendChild(s); });
+  }
+
   /* ---------- le petit mot « +10 » : il ne gêne ni les doigts ni la voix ---------- */
   var mot = null, finMot = 0;
   function annoncer(j, points, n, texte) {
     if (!document.body) return;
+    if (points > 0 && JEU) setTimeout(function () { cinema(j); }, 4500);
     if (!mot) {
       mot = document.createElement('div'); mot.id = 'joueurs-mot'; mot.setAttribute('role', 'status'); mot.style.cssText = 'position:fixed;left:0;right:0;top:0;height:0;z-index:2147483000;pointer-events:none';
       (mot.attachShadow ? mot.attachShadow({ mode: 'open' }) : mot).innerHTML = '<style>p{position:absolute;left:50%;top:max(66px,env(safe-area-inset-top));margin:0;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 18px 5px 8px;border-radius:40px;background:#fff8ec;border:3px solid #1d2340;'

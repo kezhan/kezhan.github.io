@@ -66,6 +66,12 @@
     <section class="carte"><h2>Ce joueur</h2><div class="rang"><button type="button" id="supprimer"></button></div></section>
   </div>
   <section class="carte" style="margin-top:18px">
+    <h2>Les vidéos</h2>
+    <p id="vEtat"></p>
+    <p class="note">Après une réussite, un jeu propose parfois une courte vidéo sur le même sujet : deux par jour au plus, jamais lancée toute seule. Elles sont lues sur YouTube, qui peut y mettre une publicité.</p>
+    <div class="rang"><button type="button" id="vBouton"></button><a href="../videos/">Voir toutes les vidéos</a></div>
+  </section>
+  <section class="carte" style="margin-top:18px">
     <h2>Garder les parties pour longtemps</h2>
     <p id="duree"></p>
     <div class="rang"><button type="button" id="sauver">Télécharger la sauvegarde</button><button type="button" id="reprendre">Reprendre une sauvegarde</button><input type="file" id="fichier" accept="application/json,.json" hidden></div>
@@ -74,5 +80,14 @@
 </main>
 <script src="../ile-des-jeux/jeux.js"></script>
 <script src="parents.js"></script>
+<script>
+(function () {
+  var e = document.getElementById('vEtat'), b = document.getElementById('vBouton');
+  function non() { try { return localStorage.getItem('joueurs-videos') === 'non'; } catch (x) { return false; } }
+  function montrer() { e.textContent = non() ? 'Les vidéos sont fermées.' : 'Les vidéos sont permises.'; b.textContent = non() ? 'Permettre les vidéos' : 'Fermer les vidéos'; }
+  b.addEventListener('click', function () { try { if (non()) localStorage.removeItem('joueurs-videos'); else localStorage.setItem('joueurs-videos', 'non'); } catch (x) { /* mémoire fermée */ } montrer(); });
+  montrer();
+})();
+</script>
 </body>
 </html>
