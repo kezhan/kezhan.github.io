@@ -231,7 +231,7 @@
 
   function poser() {
     var q = D.question(prochain(), Math.random), sup = $('#support'), rep = $('#reponses');
-    etat.q = q; etat.rate = false; etat.verrou = false; patience(350);
+    etat.q = q; etat.debut = Date.now(); etat.rate = false; etat.verrou = false; patience(350);
     majProgres();
     $('#numero').className = q.forme + ' ' + (q.style || '') + (q.support ? '' : ' seul') + ' n' + q.options.length;
     $('#consigne').textContent = typo(q.consigne);
@@ -247,13 +247,18 @@
 
   function fini() { var r = etat.regle; return etat.resultats.length >= r.total || (r.court && etat.premiers >= r.objectif); }
 
+  // ce que la question fait travailler (joueurs/francais.js) : une seule déclaration par question, juste seulement si elle est réussie du premier coup
+  var SAVOIRS = { unune: 'genre', quelun: 'genre', lela: 'genre', quelle: 'genre', lelales: 'genre', plusieurs: 'nombre', familles: 'familles', intrus: 'familles', contraires: 'contraires', rimes: 'rimes', signe: 'ponctuation', virgule: 'ponctuation', majuscule: 'ponctuation', nature: 'nature', verbe: 'verbe', sujet: 'sujet', feminin: 'feminin', pluriel: 'pluriel', determinant: 'accordsv', accord: 'accord', present: 'present', etreavoir: 'etreavoir', temps: 'temps' };
+  function declarer(q, juste) {
+    var it = q.item, s = SAVOIRS[it.k] === 'genre' && it.n === 3 ? 'nombre' : SAVOIRS[it.k]; if (s && window.Francais) Francais.dit(s, juste, Date.now() - etat.debut, 'cirque ' + JSON.stringify(it), q.options.length);
+  }
   function repondre(b) {
     var q = etat.q, i = +b.dataset.i;
     if (etat.verrou || tropTot() || etat.ecran !== 'piste' || b.disabled || b.classList.contains('faux')) return;
     if (i !== q.bonne) {
       b.classList.add('faux'); b.setAttribute('aria-disabled', 'true');
       son.oups();
-      if (!etat.rate) { etat.rate = true; etat.erreurs++; }
+      if (!etat.rate) { etat.rate = true; etat.erreurs++; declarer(q, false); }
       var a = $('#aide'); a.className = 'truc'; a.innerHTML = '<b>Le truc de Capucine</b>' + h(q.options[i].aide || q.aide); a.hidden = false;
       $('#bulle').classList.add('longue');
       $('#capucine').className = 'capucine explique';
@@ -263,7 +268,7 @@
     etat.verrou = true;
     b.classList.add('juste');
     var trou = $('#trou'); if (trou && q.forme !== 'tuiles') { trou.textContent = q.options[i].t; trou.classList.add('plein'); }
-    var premier = !etat.rate;
+    var premier = !etat.rate; if (premier) declarer(q, true);
     etat.resultats.push(premier ? 1 : 0);
     if (premier) { etat.premiers++; son.juste(etat.premiers); gerbeSur(b, 22); } else son.ok();
     majProgres();
