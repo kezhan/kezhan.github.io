@@ -28,7 +28,7 @@
     + ' jeu-histoire-v1 jeu-histoires-v1 jeu-monnaie jeu-moulin-v1 jeu-potager-v1 jeu-tresor jeux-age jeux-derniers jeux-tri labo-couleurs labo-matiere ludotheque maison-v1'
     + ' marche-noel-v1 melodies-v1 mesures-v1 meteo-progres metiers-progres metro-v1 microscope-magique-1 mission-fusee musee-dinos noel-autour-du-monde oiseaux-sur-le-fil'
     + ' olympiades-v1 orchestre-lutins-v1 patisserie-v1 petit-train-allemand petits-chefs phare-lumiere pinceau-panda-v1 pixel-atelier planetes-journal planetes-muet'
-    + ' planetes-progres pompiers-v1 ponts-progres poste-v1 robot-progres ronde-du-temps route-progres rythmes-v1 safari-3d sante-progres studio-v1 tables-progres'
+    + ' planetes-progres pompiers-v1 ponts-progres poste-v1 robot-progres ronde-du-temps route-progres rythmes-v1 safari-3d sante-progres sentier-calculs studio-v1 tables-progres'
     + ' tournee-traineau-v1 train-muet train-voyage voyage-corps voyage-en-ballon-anglais').split(' ').forEach(function (k) { PARTIES[k] = 1; });
   function partie(k) { while (k) { if (Object.prototype.hasOwnProperty.call(PARTIES, k)) return true; var i = k.lastIndexOf('-'); k = i > 0 ? k.slice(0, i) : ''; } return false; }
   var source = document.currentScript ? document.currentScript.src : '', ICI = source.replace(/joueurs\.js.*$/, '') || '../joueurs/';

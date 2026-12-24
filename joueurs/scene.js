@@ -8,7 +8,8 @@ let atelier = null, file = Promise.resolve(); const vus = new Map();
 function photo(j, cadre) {
   if (!atelier) { const c = document.createElement('canvas'), r = nouveauRendu(c, { preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(208, 224, false); atelier = { c, r, s: scenePortrait(r, false), cam: new THREE.PerspectiveCamera(20, 208 / 224, 0.1, 40) }; }
   return creer(j, { ombres: false, calme: true }).then(p => {
-    const a = atelier, h = HAUT(j), bas = cadre === 'tete' ? 0.78 : -0.05, m = (h + bas) / 2, d = Math.max(h - bas, cadre === 'tete' ? 1.38 : 1.75) / 2 / Math.tan(Math.PI / 18) * 1.05, dos = j.tenue && j.tenue.dos && cadre !== 'tete';
+    const a = atelier, h = HAUT(j), bas = cadre === 'tete' ? 0.80 : -0.05, m = (h + bas) / 2, d = Math.max(h - bas, cadre === 'tete' ? (j.perso === 'lion' ? 1.62 : 1.38) : 1.75) / 2 / Math.tan(Math.PI / 18) * 1.05, dos = j.tenue && j.tenue.dos && cadre !== 'tete';
+    if (cadre === 'tete') Object.keys(p.parties).forEach(k => { p.parties[k].visible = k === 'tete'; });
     p.objet.rotation.y = dos ? 2.5 : -0.3; a.s.add(p.objet); a.cam.position.set(0, m + 0.25, d); a.cam.lookAt(0, m, 0); a.r.render(a.s, a.cam); a.s.remove(p.objet);
     return a.c.toDataURL('image/webp', 0.86);
   });

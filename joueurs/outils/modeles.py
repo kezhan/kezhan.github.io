@@ -223,6 +223,29 @@ def habits():
     P['couronne_f'] = hat([(bande, OR), (tore(t(0, .345, -.03), .365, .028), OR)] + bij + [(boule(t(np.sin(a) * .43, .665, -.03 + np.cos(a) * .41), .032), '#fff0b8') for a in np.linspace(0, 2 * np.pi, 8)[:-1] + np.pi / 7], ((-.6, 1.55, -.6), (.6, 2.15, .55)), .0145, k=.012)
     
     for h in sorted({n.split('_')[0] for n in P}): ecrire('habit-' + h, {n: q for n, q in P.items() if n.split('_')[0] == h}, autres=False)
+# ---------- le décor du Sentier des calculs (jeu-3d-sentier/modeles/decor.glb) ----------
+def decor():
+    global ICI
+    V_, O, P = '#7cc65a', (0, 0, 0), {}
+    ang = lambda p: np.arctan2(p[..., 2], p[..., 0])
+    def herbe(p):
+        a = ang(p); r = np.sqrt(p[..., 0] ** 2 + p[..., 2] ** 2); R = 1.12 + .06 * np.sin(3 * a + .5) + .035 * np.sin(5 * a); b = .13 + .055 * np.sin(7 * a) + .04 * np.sin(11 * a + 1); h = p[..., 1] + b / 2
+        q = np.stack([r - (R - .07), np.abs(h) - (b / 2 - .06)], -1); return (L(np.maximum(q, 0)) + np.minimum(q.max(-1), 0) - .07) * .8
+    roc = union([ell((0, -.50, 0), (1.02, .52, .98)), ell((.12, -1.0, .05), (.66, .55, .62)), cone((.05, -1.3, 0), (-.08, -1.95, .05), .36, .07), ell((-.55, -.75, .30), (.34, .42, .34)), ell((.62, -.72, -.25), (.30, .40, .33)), ell((.25, -.85, .60), (.30, .36, .26))], .12)
+    P['herbe'] = Piece([(herbe, W_)], ((-1.4, -.45, -1.4), (1.4, .15, 1.4)), .05, O, 0, ao=.7)
+    P['roche'] = Piece([(moins(roc, lambda p: -.10 - p[..., 1]), '#b08a68')], ((-1.3, -2.2, -1.3), (1.3, .05, 1.3)), .06, O, 0, [(lambda p: np.abs(((p[..., 1] + .06 * np.sin(p[..., 0] * 4)) % .42) - .21) - .05, '#9a7457')])
+    P['arbre'] = Piece([(cone((0, 0, 0), (.03, .62, 0), .10, .07), '#8a5a35'), (ell((0, 1.0, 0), (.40, .36, .38)), '#5fb04a'), (ell((.24, .84, .10), (.26, .23, .25)), '#5fb04a'), (ell((-.25, .88, .02), (.27, .24, .26)), '#58a744'), (ell((.02, 1.24, -.02), (.26, .22, .25)), '#74c25a')], ((-.7, -.15, -.6), (.7, 1.6, .6)), .042, O, .05)
+    P['sapin'] = Piece([(cone((0, 0, 0), (0, .3, 0), .085, .075), '#7b5233')] + [(cone((0, y, 0), (0, y + h, 0), r, .03), '#3f9a5c') for y, h, r in ((.42, .42, .30), (.72, .40, .235), (1.0, .38, .165))], ((-.5, -.15, -.5), (.5, 1.55, .5)), .04, O, .02)
+    P['champignon'] = Piece([(cone((0, 0, 0), (0, .20, 0), .075, .055), '#fff3df'), (et(ell((0, .20, 0), (.19, .17, .19)), lambda p: .19 - p[..., 1], .03), '#e2543b')], ((-.3, -.12, -.3), (.3, .45, .3)), .02, O, 0, [(boule((np.sin(a) * .13, .29, np.cos(a) * .13), .036), '#ffffff') for a in (0, 1.6, 3.1, 4.7)] + [(boule((0, .375, 0), .04), '#ffffff')])
+    P['fleur'] = Piece([(cone((0, 0, 0), (0, .20, 0), .014, .012), '#4c9a3e')] + [(ell((np.sin(a) * .055, .22, np.cos(a) * .055), (.038, .022, .038)), W_) for a in np.linspace(0, 2 * np.pi, 6)[:-1]] + [(boule((0, .232, 0), .030), '#f6c445')], ((-.14, -.04, -.14), (.14, .3, .14)), .011, O, .008, kc=.004)
+    P['pierre'] = Piece([(ell((0, .05, 0), (.17, .12, .13)), '#a9a6b5'), (ell((.13, .03, .06), (.09, .07, .08)), '#bdbac8')], ((-.3, -.12, -.25), (.3, .25, .25)), .025, O, .03)
+    P['nuage'] = Piece([(ell((x, y, z), (r * 1.15, r, r)), '#ffffff') for x, y, z, r in ((0, 0, 0, .50), (.55, -.08, .05, .36), (-.55, -.10, 0, .38), (.22, .18, -.05, .36), (-.95, -.18, .02, .22), (.95, -.18, 0, .22))], ((-1.4, -.7, -.7), (1.4, .75, .7)), .07, O, .12, ao=.35)
+    bois, fer = '#a4683a', '#f6c445'
+    P['coffre'] = Piece([(boite((0, .17, 0), (.34, .17, .23), .035), bois)], ((-.45, -.08, -.35), (.45, .42, .35)), .022, O, 0, [(boite((x, .17, 0), (.032, .3, .4), .01), fer) for x in (-.24, .24)])
+    P['couvercle'] = Piece([(et(ell((0, .34, 0), (.36, .21, .245)), lambda p: .335 - p[..., 1], .02), bois)], ((-.45, .28, -.35), (.45, .62, .35)), .020, (0, .34, -.23), 0, [(boite((x, .4, 0), (.032, .3, .4), .01), fer) for x in (-.24, .24)])
+    P['mat'] = Piece([(cone((0, 0, 0), (0, 1.75, 0), .035, .028), '#fff3df'), (boule((0, 1.80, 0), .06), fer)], ((-.12, -.08, -.12), (.12, 1.92, .12)), .02, O, .01)
+    g = ICI; ICI = os.path.join(g, '..', '..', 'jeu-3d-sentier', 'modeles'); os.makedirs(ICI, exist_ok=True); ecrire('decor', P, autres=False); ICI = g
+W_ = '#ffffff'
 if __name__ == '__main__':
     os.makedirs(ICI, exist_ok=True)
-    for n in sys.argv[1:] or ['renard', 'chat', 'lapin', 'ours', 'panda', 'grenouille', 'lion', 'hibou', 'habits']: habits() if n == 'habits' else animal(n)
+    for n in sys.argv[1:] or ['renard', 'chat', 'lapin', 'ours', 'panda', 'grenouille', 'lion', 'hibou', 'habits']: {'habits': habits, 'decor': decor}.get(n, lambda: animal(n))()
