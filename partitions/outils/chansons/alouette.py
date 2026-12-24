@@ -2,29 +2,7 @@
 DOIGTS = ("1 2 3 3 2 1 2 3 1 1 1 2 3 3 2 1 2 3 1 "
           "1 1 1 1 1 3 5 3 4 3 2 1 2 1 5 5 5 5 5 5 5 5 5 5 5 5 5 4 3 2 "
           "1 2 3 3 2 1 2 3 1 1 1 2 3 3 2 1 2 3 1")
-CHANSON = dict(
-  titre='Alouette',
-  dessin='🐦',
-  origine='fr',
-  mesure='4/4',
-  tempo=104,  # noires par minute
-  debut=10,  # niveau 1 : « Alouette, gentille alouette »
-  melodie="""
-    c'4. d'8 e'4 e'4 | d'8 c'8 d'8 e'8 c'4 g4 | c'4. d'8 e'4 e'4 | d'8 c'8 d'8 e'8 c'2 |
-    c'8 c'8 c'8 c'8 c'8 e'8 g'4 | g'8 a'8 g'8 f'8 e'8 d'8 c'4 | g'8 g'8 g'4 g'8 g'8 g'4 | g'8 g'8 g'4 g'8 g'8 g'4 |
-    g'4 f'4 e'4 d'4 | c'4. d'8 e'4 e'4 | d'8 c'8 d'8 e'8 c'4 g4 | c'4. d'8 e'4 e'4 |
-    d'8 c'8 d'8 e'8 c'2""",
-  doigts=DOIGTS,
-  # sous cinq doigts : le sol grave monte d'une octave, le la devient sol
-  cinq_doigts="""
-    c'4. d'8 e'4 e'4 | d'8 c'8 d'8 e'8 c'4 g'4 | c'4. d'8 e'4 e'4 | d'8 c'8 d'8 e'8 c'2 |
-    c'8 c'8 c'8 c'8 c'8 e'8 g'4 | g'8 g'8 g'8 f'8 e'8 d'8 c'4 | g'8 g'8 g'4 g'8 g'8 g'4 | g'8 g'8 g'4 g'8 g'8 g'4 |
-    g'4 f'4 e'4 d'4 | c'4. d'8 e'4 e'4 | d'8 c'8 d'8 e'8 c'4 g'4 | c'4. d'8 e'4 e'4 |
-    d'8 c'8 d'8 e'8 c'2""",
-  accords="""
-    C*4 | G7*2 C*2 | C*4 | G7*2 C*2 | C*4 | G7*2 C*2 | G*4 | G*4 |
-    G7*4 | C*4 | G7*2 C*2 | C*4 | G7*2 C*2""",
-  paroles=dict(
+PAROLES = dict(
     fr="""
         A- lou- et- te, | gen- tille a- lou- et- te, | a- lou- et- te, | je te plu- me- rai.
         Je te plu- me- rai la tête, | je te plu- me- rai la tête, | et la tête, | et la tête~! | A- lou- ette, | a- lou- ette~!
@@ -49,7 +27,62 @@ CHANSON = dict(
         云 雀 云 雀， | 可 爱 的 小 云 雀， | 云 雀 云 雀， | 我 来 拔 你 毛。
         我 要 拔 你 头 上 毛， | 我 要 拔 你 头 上 毛， | 拔 头 毛， | 拔 头 毛！ | 小 云 雀， | 小 云 雀！
         啊！ _ _ _ | 云 雀 云 雀， | 可 爱 的 小 云 雀， | 云 雀 云 雀， | 我 来 拔 你 毛。""",
-  ),
+  )
+
+
+def couplet(fr, en, it, lb, de, zh):
+    """un couplet : seul le nom de ce que l'on plume change ; chaque langue donne (les 7 syllabes du vers, les 3 de l'écho)"""
+    r = dict(PAROLES)
+    for l, (vers, echo) in dict(fr=fr, en=en, it=it, lb=lb, de=de, zh=zh).items():
+        a, b, c = [x.strip() for x in PAROLES[l].strip().split('\n')]
+        refrain, appel, ah = a, ' | '.join(b.split('|')[4:]), c
+        v, x = ('，', '！') if l == 'zh' else (',', '!') if l == 'en' else (',', '~!')
+        suite = vers if l == 'en' else vers[0].lower() + vers[1:]
+        r[l] = '%s\n%s%s | %s%s | %s%s | %s%s | %s\n%s' % (refrain, vers, v, suite, v, echo, v, echo, x, appel, ah)
+    return r
+
+
+CHANSON = dict(
+  titre='Alouette',
+  dessin='🐦',
+  origine='fr',
+  mesure='4/4',
+  tempo=104,  # noires par minute
+  debut=10,  # niveau 1 : « Alouette, gentille alouette »
+  melodie="""
+    c'4. d'8 e'4 e'4 | d'8 c'8 d'8 e'8 c'4 g4 | c'4. d'8 e'4 e'4 | d'8 c'8 d'8 e'8 c'2 |
+    c'8 c'8 c'8 c'8 c'8 e'8 g'4 | g'8 a'8 g'8 f'8 e'8 d'8 c'4 | g'8 g'8 g'4 g'8 g'8 g'4 | g'8 g'8 g'4 g'8 g'8 g'4 |
+    g'4 f'4 e'4 d'4 | c'4. d'8 e'4 e'4 | d'8 c'8 d'8 e'8 c'4 g4 | c'4. d'8 e'4 e'4 |
+    d'8 c'8 d'8 e'8 c'2""",
+  doigts=DOIGTS,
+  # sous cinq doigts : le sol grave monte d'une octave, le la devient sol
+  cinq_doigts="""
+    c'4. d'8 e'4 e'4 | d'8 c'8 d'8 e'8 c'4 g'4 | c'4. d'8 e'4 e'4 | d'8 c'8 d'8 e'8 c'2 |
+    c'8 c'8 c'8 c'8 c'8 e'8 g'4 | g'8 g'8 g'8 f'8 e'8 d'8 c'4 | g'8 g'8 g'4 g'8 g'8 g'4 | g'8 g'8 g'4 g'8 g'8 g'4 |
+    g'4 f'4 e'4 d'4 | c'4. d'8 e'4 e'4 | d'8 c'8 d'8 e'8 c'4 g'4 | c'4. d'8 e'4 e'4 |
+    d'8 c'8 d'8 e'8 c'2""",
+  accords="""
+    C*4 | G7*2 C*2 | C*4 | G7*2 C*2 | C*4 | G7*2 C*2 | G*4 | G*4 |
+    G7*4 | C*4 | G7*2 C*2 | C*4 | G7*2 C*2""",
+  paroles=PAROLES,
+  # les couplets : la tête, puis le bec, les yeux, le cou, les ailes, les pattes (la chanson en a d'autres : la queue, le dos)
+  couplets=[
+    couplet(fr=("Je te plu- me- rai le bec", "et le bec"), en=("I will pluck your lit- tle beak", "and your beak"),
+            it=("Io ti spen- ne- rò~il bec- co", "il bec- co"), lb=("Ech plé- cken dir de Schnie- wel", "de Schnie- wel"),
+            de=("Ich rupf dir den Schna- bel kahl", "den Schna- bel"), zh=("我 要 拔 你 嘴 上 毛", "拔 嘴 毛")),
+    couplet(fr=("Je te plu- me- rai les yeux", "et les yeux"), en=("I will pluck your lit- tle eyes", "and your eyes"),
+            it=("Io ti spen- ne- rò gli~oc- chi", "e gli~oc- chi"), lb=("Ech plé- cken dir deng A- en", "deng A- en"),
+            de=("Ich rupf dir die Au- gen kahl", "die Au- gen"), zh=("我 要 拔 你 眼 边 毛", "拔 眼 毛")),
+    couplet(fr=("Je te plu- me- rai le cou", "et le cou"), en=("I will pluck your lit- tle neck", "and your neck"),
+            it=("Io ti spen- ne- rò~il col- lo", "il col- lo"), lb=("Ech plé- cken dir däin Häls- chen", "an den Hals"),
+            de=("Ich rupf dir den Hals ganz kahl", "und den Hals"), zh=("我 要 拔 你 脖 子 毛", "拔 脖 毛")),
+    couplet(fr=("Je te plu- me- rai les ailes", "et les ailes"), en=("I will pluck your lit- tle wings", "and your wings"),
+            it=("Ti spen- ne- rò le a- li", "le a- li"), lb=("Ech plé- cken dir d'Fli- lle- ken", "d'Fli- lle- ken"),
+            de=("Ich rupf dir die Flü- gel kahl", "die Flü- gel"), zh=("我 要 拔 你 翅 膀 毛", "拔 翅 毛")),
+    couplet(fr=("Je te plu- me- rai les pattes", "et les pattes"), en=("I will pluck your lit- tle feet", "and your feet"),
+            it=("Ti spen- ne- rò le zam- pe", "le zam- pe"), lb=("Ech plé- cken dir deng Féiss- cher", "an deng Féiss"),
+            de=("Ich rupf dir die Fü- ße kahl", "die Fü- ße"), zh=("我 要 拔 你 脚 上 毛", "拔 脚 毛")),
+  ],
   niveaux={
     # la basse d'Alberti ; l'appel fort, la réponse douce
     8: dict(pedale=True, doigts=DOIGTS,
