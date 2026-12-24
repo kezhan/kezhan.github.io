@@ -45,7 +45,7 @@ a { color: inherit; }
 #consigne.alerte span { font-weight: 700; }
 @keyframes secoue { 25% { transform: translateX(-6px) rotate(-.6deg); } 60% { transform: translateX(5px) rotate(.5deg); } }
 body[data-age="4"]:not(.sans-voix) #consigne { visibility: hidden; }
-body:not([data-ecran="jeu"]) #son { margin-left: auto; }
+body:not([data-ecran="jeu"]) #redire, body:not([data-ecran="jeu"]) #redire[hidden] + #son { margin-left: auto; }
 
 /* ---- les panneaux ---- */
 main { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 2;
@@ -272,6 +272,7 @@ body.reussi #actions { display: none; }
 /* téléphone couché : la figure du quiz à gauche sur toute la hauteur, la question et les réponses à droite ; le carton posé en bas */
 @media (max-height: 560px) and (orientation: landscape) {
   #quiz { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: 10px; align-items: center; justify-items: center; }
+  #quiz:has(.ardoise) { grid-template-columns: minmax(0, 2.9fr) minmax(0, 1fr); }   /* deux quadrillages côte à côte : des points assez écartés pour le doigt */
   #figure { grid-column: 1; grid-row: 1 / 5; height: 100%; min-height: 0; }
   #pas, #question, #message, #reponses { grid-column: 2; }
   #question { font-size: 1.05rem; } #reponses { gap: 8px; } #reponses button { width: 58px; }
