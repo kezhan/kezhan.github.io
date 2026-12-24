@@ -1,4 +1,46 @@
 # Ah ! Les crocodiles
+# Le refrain (27 syllabes), puis les cinq couplets de chaque langue (21 syllabes). Le français est la chanson traditionnelle
+# (demi-strophes 1a, 1b, 4a, 4b, 5a) ; les autres langues sont des traductions chantables.
+R = dict(
+  fr="Ah~! Les cro, cro, cro, les cro, cro, cro, les cro- co- di- les, sur les bords du Nil, ils sont par- tis, n'en par- lons plus~!",
+  en="Oh! The croc, croc, croc, the croc, croc, croc, the croc- o- diles, _ by the riv- er Nile they've gone a- way, let's say no more!",
+  it="Ah! I coc, coc, coc, i coc, coc, coc, i coc- co- dril- li, lun- go~il fiu- me Nil se ne van via, ba- sta co- sì!",
+  lb="Ah! Déi Kro, Kro, Kro, déi Kro, Kro, Kro, déi Kro- ko- dil- ler, do vum grous- sen Nil si se all fort, e- lo ass Schluss!",
+  de="Ach! Die Kro, Kro, Kro, die Kro, Kro, Kro, die Kro- ko- di- le, fort vom gro- ßen Nil sind sie mar- schiert, kein Wort mehr drum!",
+  zh="啊！ 那 鳄 鳄 鳄， 那 鳄 鳄 鳄， 那 些 鳄 鱼 们， 尼 罗 河 岸 边， 它 们 走 远， 不 必 再 提！",
+)
+V = dict(
+  fr=["Un cro- co- dile, s'en al- lant à la guer- re, di- sait au r'voir à ses pe- tits en- fants. ",
+      "Traî- nant ses pieds, ses pieds dans la pous- siè- re, il s'en al- lait com- battr' les é- lé- phants. ",
+      "Un é- lé- phant pa- rut~: et sur la ter- re se pré- pa- ra ce com- bat de gé- ants. ",
+      "Mais près de là cou- rait u- ne ri- viè- re~: le cro- co- dile s'y j'ta su- bi- te- ment. ",
+      "Et tout rem- pli d'un' crain- te sa- lu- tai- re, s'en re- tour- na vers ses pe- tits en- fants. "],
+  en=["A croc- o- dile was march- ing off to bat- tle, he waved good- bye to all his lit- tle ones. ",
+      "He dragged his feet, his feet through dust and grav- el, to fight the el- e- phants, off he would go. ",
+      "An el- e- phant ap- peared, and there be- fore him a gi- ant bat- tle was a- bout to start. ",
+      "But flow- ing near- by there was a wide riv- er: the croc- o- dile jumped in all at once, splash! ",
+      "And filled with fear, a wise and health- y ter- ror, he hur- ried home to all his lit- tle ones. "],
+  it=["Un coc- co- dril- lo, an- dan- do~al- la guer- ra, e dis- se~ad- dio ai fi- gli pic- co- lin. ",
+      "Stri- scia- va~i pie- di,~i pie- di nel- la sab- bia, con- tro gli e- le- fan- ti~an- da- va là. ",
+      "Un e- le- fan- te~ap- par- ve,~e sul- la ter- ra si pre- pa- rò la lot- ta dei ti- tan. ",
+      "Ma lì vi- ci- no c'e- ra~un gran- de fiu- me: il coc- co- dril- lo den- tro si tuf- fò. ",
+      "E tut- to pie- no d'u- na gran pa- u- ra tor- nò di cor- sa dai suoi pic- co- lin. "],
+  lb=["E Kro- ko- dil ass an de Krich fort- gaang- en, hie sot nach Äd- di sen- ge Kan- ner schéin. ",
+      "Hie schleeft seng Féiss, seng Féiss duerch Stëbs a Bul- li, hie wollt géint d'E- le- fan- ten an de Kampf. ",
+      "En E- le- fant ass komm, an hei op Äer- den do gouf e Ri- se- kampf lo vir- be- reet. ",
+      "Mee ganz no bäi, do war e Floss mat Waas- ser: de Kro- ko- dil spréngt op ee Coup e- ran. ",
+      "Voll vun der Angscht, déi him gutt ge- do- en huet, goung hien e- rëm bei all seng Kan- ner heem. "],
+  de=["Ein Kro- ko- dil zog fort, um Krieg zu füh- ren, sagt' Le- be- wohl zu sei- nen Kin- der- lein. ",
+      "Er zog die Fü- ße, Fü- ße durch die Er- de, zum Kampf mit E- le- fan- ten zog er hin. ",
+      "Ein E- le- fant er- schien, und auf der Er- de be- gann nun bald der Rie- sen gro- ßer Kampf. ",
+      "Doch na- he- bei, da floss ein brei- tes Was- ser: das Kro- ko- dil sprang plötz- lich schnell hi- nein. ",
+      "Und ganz er- füllt von heil- sam gro- ßem Schre- cken lief es zu- rück zu sei- nen Kin- der- lein. "],
+  zh=["有 条 鳄 鱼， 它 要 出 门 去 打 仗， 告 别 家 中 可 爱 的 小 宝 宝。 ",
+      "拖 着 双 脚， 双 脚 走 在 尘 土 里， 它 要 前 去 和 大 象 打 一 仗。 ",
+      "一 头 大 象 出 现 在 这 土 地 上， 巨 人 之 间 的 大 战 要 开 场。 ",
+      "可 是 近 旁 有 条 河 水 在 流 淌， 鳄 鱼 突 然 一 下 跳 进 河 里。 ",
+      "心 里 充 满 让 它 清 醒 的 害 怕， 它 又 回 到 可 爱 的 宝 宝 旁。 "],
+)
 CHANSON = dict(
   titre='Ah ! Les crocodiles',
   dessin='🐊',
@@ -20,26 +62,9 @@ CHANSON = dict(
   accords="""
     C*2 | C*2 | C*2 | C*1 G*1 | G7*2 | G7*2 | C*2 | G*2 |
     C*2 | C*2 | C*2 | G7*2 | G7*2 | G7*2 | G7*2 | C*2""",
-  paroles=dict(
-    fr="""
-        Un cro- co- | dile, s'en | al- lant à la | guer- re, | di- sait au | r'voir à | ses pe- tits en- | fants.
-        Ah~! Les cro, cro, | cro, les cro, cro, | cro, les cro- co- | di- les, | sur les bords du | Nil, ils sont par- | tis, n'en par- lons | plus~!""",
-    en="""
-        A croc- o- | dile was | march- ing off to | bat- tle, | he waved good- | bye to | all his lit- tle | ones.
-        Oh! The croc, croc, | croc, the croc, croc, | croc, the croc- o- | diles, _ | by the riv- er | Nile they've gone a- | way, let's say no | more!""",
-    it="""
-        Un coc- co- | dril- lo, | an- dan- do~al- la | guer- ra, | e dis- se~ad- | dio ai | fi- gli pic- co- | lin.
-        Ah! I coc, coc, | coc, i coc, coc, | coc, i coc- co- | dril- li, | lun- go~il fiu- me | Nil se ne van | via, ba- sta co- | sì!""",
-    lb="""
-        E Kro- ko- | dil ass | an de Krich fort- | gaang- en, | hie sot nach | Äd- di | sen- ge Kan- ner | schéin.
-        Ah! Déi Kro, Kro, | Kro, déi Kro, Kro, | Kro, déi Kro- ko- | dil- ler, | do vum grous- sen | Nil si se all | fort, e- lo ass | Schluss!""",
-    de="""
-        Ein Kro- ko- | dil zog | fort, um Krieg zu | füh- ren, | sagt' Le- be- | wohl zu | sei- nen Kin- der- | lein.
-        Ach! Die Kro, Kro, | Kro, die Kro, Kro, | Kro, die Kro- ko- | di- le, | fort vom gro- ßen | Nil sind sie mar- | schiert, kein Wort mehr | drum!""",
-    zh="""
-        有 条 鳄 | 鱼， 它 | 要 出 门 去 | 打 仗， | 告 别 家 | 中 可 | 爱 的 小 宝 | 宝。
-        啊！ 那 鳄 鳄 | 鳄， 那 鳄 鳄 | 鳄， 那 些 鳄 | 鱼 们， | 尼 罗 河 岸 | 边， 它 们 走 | 远， 不 必 再 | 提！""",
-  ),
+  paroles={l: V[l][0] + R[l] for l in R},
+  # les couplets racontent l'histoire jusqu'au bout : chaque demi-strophe de la chanson, suivie du refrain
+  couplets=[{l: V[l][k] + R[l] for l in R} for k in (1, 2, 3, 4)],
   niveaux={
     # La main gauche roule
     8: dict(tempo=88, pedale=True,
