@@ -40,7 +40,7 @@
     citrouille: { nom: 'Citrouille', faits: ['La citrouille a besoin de beaucoup de place : ses tiges courent sur le sol.', 'On la sème au printemps et on la récolte en automne.'] },
     poireau: { nom: 'Poireau', faits: ['Le poireau ne craint pas le froid : on le récolte en automne et en hiver.', 'On mange le bas de ses longues feuilles, blanc et tendre.'] },
     tournesol: { nom: 'Tournesol', faits: ['Jeune, le tournesol suit le soleil du matin au soir.', 'Sa grande fleur donne des centaines de graines, que les oiseaux adorent.'] },
-    tulipe: { nom: 'Tulipe', faits: ['La tulipe pousse à partir d’un bulbe, plein de réserves.', 'On plante le bulbe en automne. Il passe l’hiver sous la terre et fleurit au printemps.'] },
+    tulipe: { nom: 'Tulipe', faits: ['La tulipe pousse à partir d’un bulbe, plein de réserves. Il ressemble à un oignon, mais il ne se mange pas !', 'On plante le bulbe en automne. Il passe l’hiver sous la terre et fleurit au printemps.'] },
     poire: { nom: 'Poire', faits: ['La poire pousse sur un arbre : le poirier.', 'Au printemps, le poirier est couvert de fleurs blanches.'] },
     pomme: { nom: 'Pomme', faits: ['Chaque pomme vient d’une fleur du pommier.', 'Au cœur de la pomme, les pépins sont des graines.'] },
     abeille: { nom: 'Abeille', faits: ['En butinant, l’abeille transporte le pollen d’une fleur à l’autre.', 'Sans elle, beaucoup de fleurs ne donneraient pas de fruits.'] },
@@ -61,6 +61,20 @@
     parties: [{ id: 'racine', nom: 'Racine' }, { id: 'tige', nom: 'Tige' }, { id: 'feuille', nom: 'Feuille' }, { id: 'fleur', nom: 'Fleur' }, { id: 'fruit', nom: 'Fruit' }, { id: 'graines', nom: 'Graine' }],
     betes: [{ id: 'ami', nom: 'Aide le jardin' }, { id: 'gourmand', nom: 'Grignote les plantes' }],
     compost: [{ id: 'bacCompost', nom: 'Au compost' }, { id: 'poubelle', nom: 'Pas au compost' }]
+  };
+  // Première aide quand on se trompe de panier : ce que ce panier-là veut dire ({le} : l'objet). Un objet piège a sa propre aide.
+  var AIDES_BACS = {
+    sousTerre: 'Sous la terre, il y a ce qu’on doit déterrer.', surTerre: 'Sur la terre, les plantes poussent près du sol : on se baisse pour cueillir.', arbre: 'Dans un arbre, c’est haut : il faut souvent une échelle pour cueillir.',
+    coupe: 'Ici, ce sont les fruits : souvent sucrés, on les mange au goûter ou au dessert.', cagette: 'Ici, ce sont les légumes : on les mange avec le plat, en salade ou en soupe.',
+    racine: 'La racine s’enfonce dans la terre et boit l’eau. Est-ce bien ce qu’on mange dans {le} ?', tige: 'La tige porte les feuilles. Est-ce bien ce qu’on mange dans {le} ?', feuille: 'Une feuille est plate et mince. Est-ce bien ce qu’on mange dans {le} ?',
+    fleur: 'La fleur s’ouvre, puis devient un fruit. Est-ce bien ce qu’on mange dans {le} ?', fruit: 'Le fruit vient d’une fleur et contient des graines. Est-ce bien ce qu’on mange dans {le} ?', graines: 'Une graine, semée, donne une nouvelle plante. Est-ce bien ce qu’on mange dans {le} ?',
+    ami: 'Un ami du jardin mange les gourmands, porte le pollen ou creuse la terre. Que fait {le} ?', gourmand: 'Un gourmand se nourrit des feuilles, des tiges ou de la sève. Que fait {le} ?',
+    bacCompost: 'Au compost, on met ce qui a été vivant et qui pourrit.', poubelle: 'Ce qui vient d’une plante pourrit et nourrit la terre : pas besoin de le jeter.'
+  };
+  // Qui vient aider ? Ce que fait la bête qu'on a choisie par erreur.
+  var AIDES_BETES = {
+    abeille: 'L’abeille boit le nectar des fleurs.', verDeTerre: 'Le ver de terre vit sous la terre et mange des feuilles mortes.', herisson: 'Le hérisson cherche des limaces et des insectes sur le sol, la nuit.', coccinelle: 'La coccinelle vit sur les plantes et mange de tout petits insectes.',
+    mesange: 'La mésange vole de branche en branche et mange des insectes.', chenille: 'La chenille mange des feuilles, comme les limaces.', escargot: 'L’escargot mange des feuilles, comme les chenilles.'
   };
   // Les six parties d'une plante, pour la planche à compléter. x, y : l'endroit à toucher sur le dessin (cadre 200 × 260).
   var PARTIES = [
@@ -88,8 +102,8 @@
   function moisDepart(q) { return q.sens === 'semis' ? moisCible(q) : q.mois; }       // le mois où la graine est en terre
   function texteCalendrier(q) {
     var c = CULTURES[q.plante], d = c.duree, sing = c.ils === 'Il' || c.ils === 'Elle', met = sing ? 'met ' : 'mettent ', pron = /^l[’a]/.test(c.les) && sing ? (c.les === 'l’ail' ? 'le ' : 'la ') : 'les ';
-    if (q.sens === 'semis') return 'Je veux récolter ' + c.les + ' en ' + MOIS[q.mois] + '. ' + c.ils + ' ' + met + d + ' mois à pousser. Quel mois dois-je ' + pron + (c.planter ? 'planter' : 'semer') + (c.abri ? ', bien au chaud dans la maison' : '') + ' ?';
-    return 'Je ' + (c.verbe || 'sème') + ' ' + c.les + ' en ' + MOIS[q.mois] + (c.abri ? ', bien au chaud dans la maison' : '') + '. ' + c.ils + ' ' + met + d + ' mois à pousser. Quel mois vais-je ' + pron + 'récolter ?';
+    if (q.sens === 'semis') return 'Je veux récolter ' + c.les + ' en ' + MOIS[q.mois] + '. ' + c.ils + ' ' + met + d + ' mois à pousser. En quel mois dois-je ' + pron + (c.planter ? 'planter' : 'semer') + (c.abri ? ', bien au chaud dans la maison' : '') + ' ?';
+    return 'Je ' + (c.verbe || 'sème') + ' ' + c.les + ' en ' + MOIS[q.mois] + (c.abri ? ', bien au chaud dans la maison' : '') + '. ' + c.ils + ' ' + met + d + ' mois à pousser. En quel mois vais-je ' + pron + 'récolter ?';
   }
   function aideCalendrier(q, n) {
     var d = CULTURES[q.plante].duree;
@@ -108,14 +122,14 @@
       obs: [{ id: 'sain', txt: 'Elle a poussé comme l’autre.', prevu: 'Elle va pousser comme l’autre.' }, { id: 'pale', txt: 'Elle s’est allongée, toute pâle, avec de petites feuilles jaunes.', prevu: 'Elle va s’allonger et devenir toute pâle.' },
         { id: 'graine', txt: 'Elle a disparu.', prevu: 'Elle va disparaître.' }], bon: 'pale',
       conclusion: 'Dans le noir, la plante s’étire pour chercher la lumière. Elle jaunit et s’épuise : sans lumière, elle ne peut pas fabriquer sa nourriture.' },
-    chaleur: { facteur: 'chaleur', depart: 'graine', question: 'Une graine a-t-elle besoin de chaleur pour germer ?',
+    chaleur: { facteur: 'chaleur', depart: 'graine', question: 'Une graine de haricot a-t-elle besoin de chaleur pour germer ?',
       obs: [{ id: 'sain', txt: 'Elle a germé comme l’autre.', prevu: 'Elle va germer comme l’autre.' }, { id: 'fane', txt: 'Elle a germé, puis la plante a séché.', prevu: 'Elle va germer, puis sécher.' },
         { id: 'graine', txt: 'Elle n’a pas germé : elle est restée une graine.', prevu: 'Elle ne va pas germer.' }], bon: 'graine',
       conclusion: 'Au froid, la graine de haricot ne germe pas : elle attend. Il lui faut de l’eau et assez de chaleur.' },
-    germe: { facteur: 'lumiere', depart: 'graine', question: 'Une graine a-t-elle besoin de lumière pour germer ?',
+    germe: { facteur: 'lumiere', depart: 'graine', question: 'Une graine de haricot a-t-elle besoin de lumière pour germer ?',
       obs: [{ id: 'pale', txt: 'Elle a germé quand même, mais sa pousse est toute pâle.', prevu: 'Elle va germer quand même.' }, { id: 'graine', txt: 'Elle n’a pas germé : elle est restée une graine.', prevu: 'Elle ne va pas germer.' },
         { id: 'fane', txt: 'Elle a germé, puis la plante a séché.', prevu: 'Elle va germer, puis sécher.' }], bon: 'pale',
-      conclusion: 'La graine germe même dans le noir : pour démarrer, elle se sert des réserves qu’elle contient. Mais sa pousse est pâle : dès que les feuilles sortent, il lui faut de la lumière.' }
+      conclusion: 'La graine de haricot germe même dans le noir : pour démarrer, elle se sert des réserves qu’elle contient. Mais sa pousse est pâle : dès que les feuilles sortent, il lui faut de la lumière.' }
   };
   // etat : les réglages du pot B, { eau, lumiere, chaleur }, chacun à 1 (comme le pot A) ou 0.
   function jugeExperience(x, etat) {
@@ -176,7 +190,7 @@
       manches: [
         { scene: 'scPucerons', q: 'Des pucerons piquent la plante. Qui vient les manger ?', bon: 'coccinelle', autres: ['abeille', 'verDeTerre'], bravo: 'Miam ! La coccinelle croque les pucerons.' },
         { scene: 'scFleur', q: 'La fleur est ouverte. Qui vient la butiner ?', bon: 'abeille', autres: ['herisson', 'verDeTerre'], bravo: 'Bzz ! L’abeille butine la fleur.' },
-        { scene: 'scTerre', q: 'La terre est toute dure. Qui creuse des petits tunnels ?', bon: 'verDeTerre', autres: ['coccinelle', 'mesange'], bravo: 'Le ver de terre creuse : l’air et l’eau entrent dans la terre.' }],
+        { scene: 'scTerre', q: 'La terre est toute dure. Qui creuse de petits tunnels ?', bon: 'verDeTerre', autres: ['coccinelle', 'mesange'], bravo: 'Le ver de terre creuse : l’air et l’eau entrent dans la terre.' }],
       bravo: 'La coccinelle, l’abeille et le ver de terre sont les amis du jardin !' },
     { id: 'p4-abeille', saison: 'printemps', type: 'butinage', simple: true, titre: 'L’abeille et les fleurs', recolte: 'fraise', jardin: 'fraisiers',
       consigne: 'Touche une fleur : l’abeille ira la butiner. Envoie-la sur toutes les fleurs !',
@@ -204,11 +218,11 @@
       manches: [
         { scene: 'scLimaces', q: 'Des limaces grignotent la salade. Qui vient les manger ?', bon: 'herisson', autres: ['abeille', 'coccinelle'], bravo: 'Le hérisson se régale de limaces, la nuit.' },
         { scene: 'scChenilles', q: 'Des chenilles mangent le chou. Qui vient les attraper ?', bon: 'mesange', autres: ['verDeTerre', 'abeille'], bravo: 'La mésange attrape les chenilles pour nourrir ses petits.' },
-        { scene: 'scPucerons', q: 'Encore des pucerons ! Qui vient les manger ?', bon: 'coccinelle', autres: ['herisson', 'abeille'], bravo: 'La coccinelle est revenue : adieu les pucerons !' }],
+        { scene: 'scPucerons', q: 'Encore des pucerons ! Qui vient les manger ?', bon: 'coccinelle', autres: ['verDeTerre', 'abeille'], bravo: 'La coccinelle est revenue : adieu les pucerons !' }],
       bravo: 'Le hérisson, la mésange et la coccinelle protègent le potager.' },
     { id: 'e4-recolte', saison: 'ete', type: 'cueillette', titre: 'La grande récolte', recolte: 'mais', quoi: 'tomate', n: 8, vertes: 3,
       consigne: 'Cueille les tomates rouges. Les vertes ne sont pas encore mûres !',
-      pasMur: 'Cette tomate est encore verte : elle n’est pas mûre. Laisse-la sur la plante, et cueille une tomate rouge.',
+      pasMur: 'Cette tomate est encore verte : elle n’est pas bonne à manger. Laisse-la sur la plante, et cueille une tomate rouge.',
       murit: 'Regarde : au soleil, les tomates vertes mûrissent à leur tour…', ensuite: 'Elles sont rouges maintenant ! Cueille-les aussi.',
       fini: 'Quel beau panier de tomates bien mûres !', bravo: 'On cueille les fruits quand ils sont mûrs. Les verts attendent encore un peu au soleil.' },
 
@@ -258,7 +272,7 @@
         { id: 'radis', bac: 'sousTerre', dit: 'Le radis grossit sous la terre.' },
         { id: 'poire', bac: 'arbre', dit: 'La poire pousse dans un arbre : le poirier.' },
         { id: 'citrouille', bac: 'surTerre', dit: 'La citrouille pousse sur la terre : elle est posée sur le sol.' },
-        { id: 'oignon', bac: 'sousTerre', dit: 'L’oignon grossit dans la terre.' },
+        { id: 'pommeDeTerre', bac: 'sousTerre', dit: 'La pomme de terre grossit sous la terre. Pour la trouver, on creuse !' },
         { id: 'tomate', bac: 'surTerre', dit: 'La tomate pousse sur la terre, accrochée à sa tige.' },
         { id: 'pomme', bac: 'arbre', dit: 'La pomme pousse dans un arbre : le pommier.' }],
       bravo: 'Bravo ! Tu sais où pousse chaque fruit et chaque légume.' },
@@ -269,18 +283,18 @@
       bravo: 'L’hiver, le printemps, l’été, l’automne… et tout recommence !' },
     { id: 'h4-recolte', saison: 'hiver', type: 'cueillette', titre: 'Les carottes d’hiver', recolte: 'carotte', quoi: 'carotte', n: 5, compter: true,
       consigne: 'Les carottes sont cachées sous la terre. Tire-les une par une, et compte avec moi !',
-      fini: 'Cinq ! Cinq belles carottes. Sous la terre, elles n’ont pas eu froid.', bravo: 'Même en hiver, le potager donne encore : cinq carottes bien à l’abri sous la terre.' }
+      fini: 'Cinq ! Cinq belles carottes. La terre les a protégées du gel.', bravo: 'Même en hiver, le potager donne encore : cinq carottes bien à l’abri sous la terre.' }
   ];
 
   var M7 = [
     { id: 'p7-eau', saison: 'printemps', type: 'experience', titre: 'Expérience : l’eau', recolte: 'haricot', exp: 'eau', bravo: 'Expérience réussie : tu as changé une seule chose, et tu as bien observé.' },
-    { id: 'p7-germe', saison: 'printemps', type: 'experience', titre: 'Expérience : la graine', recolte: 'radis', exp: 'germe', bravo: 'Pour germer, la graine n’a pas besoin de lumière. La jeune plante, elle, en aura besoin pour grandir.' },
+    { id: 'p7-germe', saison: 'printemps', type: 'experience', titre: 'Expérience : la graine', recolte: 'radis', exp: 'germe', bravo: 'Pour germer, la graine de haricot n’a pas besoin de lumière. La jeune plante, elle, en aura besoin pour grandir.' },
     { id: 'p7-verger', saison: 'printemps', type: 'butinage', titre: 'L’abeille au verger', recolte: 'abeille', jardin: 'verger',
-      consigne: 'Guide l’abeille de fleur en fleur. Pour qu’une fleur donne un fruit, il lui faut le pollen d’une autre fleur de la même espèce.',
+      consigne: 'Guide l’abeille de fleur en fleur. Pour qu’une fleur donne un beau fruit, apporte-lui le pollen d’une autre fleur de la même espèce.',
       bravo: 'Chaque fleur a reçu le bon pollen : les pommes et les fraises peuvent grossir.' },
     { id: 'p7-cal', saison: 'printemps', type: 'calendrier', titre: 'Semer au printemps', recolte: 'petitPois',
       questions: [{ plante: 'radis', sens: 'recolte', mois: 2 }, { plante: 'petitPois', sens: 'recolte', mois: 2 }, { plante: 'carotte', sens: 'recolte', mois: 3 }],
-      bravo: 'Tu sais lire le calendrier du jardinier : semer au printemps, récolter plus tard.' },
+      bravo: 'Tu sais lire le calendrier du jardinier : semer d’abord, récolter plus tard.' },
 
     { id: 'e7-lumiere', saison: 'ete', type: 'experience', titre: 'Expérience : la lumière', recolte: 'tournesol', exp: 'lumiere', bravo: 'Belle expérience ! Les plantes vertes ont besoin de lumière.' },
     { id: 'e7-courgette', saison: 'ete', type: 'butinage', titre: 'Fleurs de courgette', recolte: 'courgette', jardin: 'ete',
@@ -288,7 +302,7 @@
       bravo: 'Le pollen des fleurs mâles est arrivé sur les fleurs femelles : les courgettes vont pousser.' },
     { id: 'e7-betes', saison: 'ete', type: 'betes', titre: 'Amis ou gourmands ?', recolte: 'coccinelle', bacs: 'betes', question: '{Le} : ami du jardin, ou gourmand ?',
       objets: [
-        { id: 'abeille', bac: 'ami', dit: 'L’abeille porte le pollen de fleur en fleur : grâce à elle, les fleurs donnent des fruits.' },
+        { id: 'abeille', bac: 'ami', dit: 'L’abeille porte le pollen de fleur en fleur : grâce à elle, beaucoup de fleurs donnent des fruits.' },
         { id: 'limace', bac: 'gourmand', dit: 'La limace grignote les jeunes feuilles, surtout la nuit et quand il pleut.' },
         { id: 'coccinelle', bac: 'ami', dit: 'La coccinelle dévore des dizaines de pucerons par jour.' },
         { id: 'puceron', bac: 'gourmand', dit: 'Le puceron pique les tiges pour boire la sève de la plante.' },
@@ -300,7 +314,7 @@
         { scene: 'scPucerons', q: 'Des pucerons boivent la sève de cette plante. Qui peut l’aider ?', bon: 'coccinelle', autres: ['abeille', 'verDeTerre'], bravo: 'La coccinelle et ses larves mangent les pucerons.' },
         { scene: 'scLimaces', q: 'Les limaces dévorent la salade. Qui les chasse, la nuit ?', bon: 'crapaud', autres: ['abeille', 'chenille'], bravo: 'Le crapaud sort la nuit et gobe les limaces.' },
         { scene: 'scChenilles', q: 'Des chenilles mangent le chou. Qui les attrape ?', bon: 'mesange', autres: ['escargot', 'verDeTerre'], bravo: 'Une famille de mésanges mange des centaines de chenilles au printemps.' }],
-      bravo: 'Un jardin plein de vie se défend tout seul : les gourmands nourrissent les amis du jardin.' },
+      bravo: 'Un jardin plein de vie se défend en partie tout seul : les gourmands nourrissent les amis du jardin.' },
     { id: 'e7-cycle', saison: 'ete', type: 'cycle', titre: 'De la graine à la graine', recolte: 'pomme',
       consigne: 'Remets la vie du plant de tomate dans l’ordre. Tout commence par une graine.',
       cartes: [{ img: ['plante', 'tomate', .05], nom: 'la graine' }, { img: ['plante', 'tomate', .22], nom: 'la graine germe' }, { img: ['plante', 'tomate', .5], nom: 'la jeune plante' },
@@ -342,54 +356,54 @@
       objets: [
         { id: 'carotte', bac: 'racine', dit: 'La carotte est une racine : la plante y garde ses réserves.' },
         { id: 'salade', bac: 'feuille', dit: 'Dans la salade, on mange les feuilles.' },
-        { id: 'tomate', bac: 'fruit', dit: 'Pour le botaniste, la tomate est un fruit : elle vient d’une fleur et contient des graines. À la cuisine, on la range avec les légumes.' },
-        { id: 'chouFleur', bac: 'fleur', dit: 'Le chou-fleur, ce sont des boutons de fleurs, cueillis avant qu’ils s’ouvrent.' },
-        { id: 'petitPois', bac: 'graines', dit: 'Les petits pois sont des graines, rangées dans leur gousse.' },
-        { id: 'asperge', bac: 'tige', dit: 'L’asperge est une jeune tige, cueillie dès qu’elle sort de terre.' }],
+        { id: 'tomate', bac: 'fruit', aide: 'Coupe une tomate : tu y vois des pépins. Et elle a pris la place d’une fleur.', dit: 'Pour le botaniste, la tomate est un fruit : elle vient d’une fleur et contient des graines. À la cuisine, on la range avec les légumes.' },
+        { id: 'chouFleur', bac: 'fleur', aide: 'Écoute bien son nom : il cache la réponse.', dit: 'Le chou-fleur, ce sont des boutons de fleurs, cueillis avant qu’ils s’ouvrent.' },
+        { id: 'petitPois', bac: 'graines', aide: 'Mis en terre, un petit pois peut donner un nouveau pied de petits pois.', dit: 'Les petits pois sont des graines, rangées dans leur gousse.' },
+        { id: 'asperge', bac: 'tige', aide: 'L’asperge pousse tout droit hors de terre. Si on ne la cueille pas, elle porte des branches.', dit: 'L’asperge est une jeune tige, cueillie dès qu’elle sort de terre.' }],
       bravo: 'Racine, tige, feuille, fleur, fruit, graine : on mange toutes les parties des plantes !' },
     { id: 'a7-compost', saison: 'automne', type: 'compost', titre: 'Le compost', recolte: 'verDeTerre', bacs: 'compost', question: '{Le} : au compost, ou pas ?',
       objets: [
         { id: 'epluchures', bac: 'bacCompost', dit: 'Les épluchures se décomposent vite : les petites bêtes du compost les adorent.' },
-        { id: 'bouteille', bac: 'poubelle', dit: 'Le plastique ne se décompose pas : il va dans le bac de tri.' },
+        { id: 'bouteille', bac: 'poubelle', dit: 'Le plastique ne nourrit pas la terre et y reste très longtemps : il va dans le bac de tri.' },
         { id: 'trognon', bac: 'bacCompost', dit: 'Le trognon de pomme vient d’une plante : il retourne à la terre.' },
         { id: 'canette', bac: 'poubelle', dit: 'Le métal ne nourrit pas la terre : on le recycle.' },
         { id: 'feuillesMortes', bac: 'bacCompost', dit: 'Les feuilles mortes, bien sèches, équilibrent les épluchures humides.' },
-        { id: 'pile', bac: 'poubelle', dit: 'Surtout pas ! Une pile contient des produits dangereux : on la rapporte au magasin.' },
+        { id: 'pile', bac: 'poubelle', aide: 'Une pile vient d’une usine. Elle contient des produits que la terre ne doit jamais boire.', dit: 'Surtout pas ! Une pile contient des produits dangereux : on la donne à un adulte, qui la rapporte au magasin.' },
         { id: 'marcCafe', bac: 'bacCompost', dit: 'Le marc de café se décompose très bien, avec son filtre en papier.' },
-        { id: 'coquilleOeuf', bac: 'bacCompost', dit: 'Écrasées, les coquilles d’œuf se mêlent peu à peu au compost.' }],
+        { id: 'coquilleOeuf', bac: 'bacCompost', aide: 'Elle est dure, mais elle vient d’un animal, et elle s’émiette avec le temps.', dit: 'Écrasées, les coquilles d’œuf se mêlent peu à peu au compost.' }],
       consigne: 'Que devient le compost ? Touche les images dans l’ordre.',
       cartes: [
         { img: ['dessin', 'compost1'], nom: 'On dépose', dit: 'On dépose les épluchures et les feuilles mortes dans le bac.' },
         { img: ['dessin', 'compost2'], nom: 'Les petites bêtes', dit: 'Les vers, les cloportes et de minuscules champignons les mangent et les transforment.' },
         { img: ['dessin', 'compost3'], nom: 'Le compost', dit: 'Après plusieurs mois, tout est devenu du compost : brun, fin, avec une odeur de forêt.' },
-        { img: ['dessin', 'compost4'], nom: 'Au jardin', dit: 'On l’étale au pied des plantes : il nourrit la terre.' }],
+        { img: ['dessin', 'compost4'], nom: 'Au jardin', dit: 'On l’étale au pied des plantes : il nourrit la terre. Après, on se lave les mains !' }],
       bravo: 'Rien ne se perd : les restes des plantes redeviennent de la terre, qui nourrit de nouvelles plantes.' },
     { id: 'a7-cal', saison: 'automne', type: 'calendrier', titre: 'Prévoir ses récoltes', recolte: 'citrouille',
       questions: [{ plante: 'citrouille', sens: 'semis', mois: 9 }, { plante: 'mache', sens: 'recolte', mois: 8 }, { plante: 'ail', sens: 'recolte', mois: 10 }],
-      bravo: 'Un bon jardinier prévoit : il compte les mois, même par-dessus l’hiver.' },
+      bravo: 'Au jardin, on prévoit : on compte les mois, même par-dessus l’hiver.' },
 
     { id: 'h7-chaleur', saison: 'hiver', type: 'experience', titre: 'Expérience : la chaleur', recolte: 'tomate', exp: 'chaleur', bravo: 'Voilà pourquoi, à la fin de l’hiver, on sème les tomates au chaud dans la maison.' },
     { id: 'h7-parties', saison: 'hiver', type: 'parties', titre: 'Qu’est-ce qu’on mange ?', recolte: 'pommeDeTerre', bacs: 'parties', question: 'Quelle partie de la plante mange-t-on dans {le} ?',
       objets: [
         { id: 'betterave', bac: 'racine', dit: 'La betterave est une racine, gonflée de réserves sucrées.' },
         { id: 'epinard', bac: 'feuille', dit: 'Dans l’épinard, on mange les feuilles.' },
-        { id: 'artichaut', bac: 'fleur', dit: 'L’artichaut est un gros bouton de fleur. Si on le laisse, il s’ouvre en fleur violette.' },
-        { id: 'courgette', bac: 'fruit', dit: 'La courgette vient d’une fleur et contient des graines : c’est un fruit pour le botaniste.' },
-        { id: 'mais', bac: 'graines', dit: 'Chaque grain de maïs est une graine.' },
-        { id: 'pommeDeTerre', bac: 'tige', dit: 'Surprise ! La pomme de terre est un tubercule : une tige gonflée de réserves, qui pousse sous la terre.' },
-        { id: 'haricot', bac: 'fruit', dit: 'Le haricot vert est une gousse : un fruit, avec ses graines à l’intérieur.' },
-        { id: 'poireau', bac: 'feuille', dit: 'Le blanc du poireau, ce sont des feuilles serrées les unes contre les autres.' }],
-      bravo: 'Même la pomme de terre ne te piège plus : tu es un vrai botaniste !' },
+        { id: 'artichaut', bac: 'fleur', aide: 'Si on ne le cueille pas, il s’ouvre, devient violet, et les abeilles viennent le butiner.', dit: 'L’artichaut est un gros bouton de fleur. Si on le laisse, il s’ouvre en fleur violette.' },
+        { id: 'courgette', bac: 'fruit', aide: 'Coupe une courgette : tu y vois des graines. Et elle a grossi derrière une fleur.', dit: 'La courgette vient d’une fleur et contient des graines : c’est un fruit pour le botaniste.' },
+        { id: 'mais', bac: 'graines', aide: 'Mis en terre, un grain de maïs peut donner un nouveau pied de maïs.', dit: 'Chaque grain de maïs est une graine.' },
+        { id: 'pommeDeTerre', bac: 'tige', aide: 'C’est un piège ! Elle pousse sous la terre, mais elle a des « yeux » : de petits bourgeons, comme sur une branche.', dit: 'Surprise ! La pomme de terre est un tubercule : une tige gonflée de réserves, qui pousse sous la terre.' },
+        { id: 'haricot', bac: 'fruit', aide: 'Il vient d’une fleur, et de petites graines se cachent à l’intérieur. On mange le tout.', dit: 'Le haricot vert est une gousse : un fruit, avec ses graines à l’intérieur.' },
+        { id: 'poireau', bac: 'feuille', aide: 'Le blanc du poireau se défait en longues couches minces, bien serrées.', dit: 'Le blanc du poireau, ce sont des feuilles serrées les unes contre les autres.' }],
+      bravo: 'Même la pomme de terre ne te piège plus : tu connais vraiment bien les plantes !' },
     { id: 'h7-cal', saison: 'hiver', type: 'calendrier', titre: 'Le plan de l’année', recolte: 'poireau',
       questions: [{ plante: 'poireau', sens: 'recolte', mois: 2 }, { plante: 'tomate', sens: 'semis', mois: 6 }, { plante: 'pommeDeTerre', sens: 'recolte', mois: 3 }],
-      bravo: 'L’hiver, le jardinier prépare son année : ton plan de potager est prêt.' },
+      bravo: 'L’hiver, au jardin, on prépare l’année : ton plan de potager est prêt.' },
     { id: 'h7-bilan', saison: 'hiver', type: 'bilan', titre: 'Le carnet du jardinier', recolte: 'herisson',
       coches: [
-        { q: 'Conclusion de tes expériences : de quoi une graine a-t-elle besoin pour germer ? Coche les 2 bonnes réponses, puis valide.',
+        { q: 'Conclusion de tes expériences : de quoi une graine de haricot a-t-elle besoin pour germer ? Coche les 2 bonnes réponses, puis valide.',
           options: [
             { id: 'eau', nom: 'De l’eau', dessin: 'goutte', bon: 1, aide: 'Il manque quelque chose. C’est l’eau qui fait gonfler la graine et qui la réveille.' },
             { id: 'chaleur', nom: 'De la chaleur', dessin: 'thermometre', bon: 1, aide: 'Il manque quelque chose. Souviens-toi du pot laissé au froid : la graine n’a pas germé.' },
-            { id: 'lumiere', nom: 'De la lumière', dessin: 'soleil', aide: 'Souviens-toi du pot dans le noir : la graine a germé quand même. La lumière ne sert pas à germer.' },
+            { id: 'lumiere', nom: 'De la lumière', dessin: 'soleil', aide: 'Souviens-toi du pot dans le noir : la graine a germé quand même. Elle n’a pas besoin de lumière pour germer.' },
             { id: 'engrais', nom: 'Une terre riche', dessin: 'terre', aide: 'Une graine germe même sur du coton mouillé : pour démarrer, ses réserves lui suffisent. Tu peux essayer à la maison !' }],
           fin: 'Exactement : de l’eau et de la chaleur (et de l’air, comme tous les êtres vivants). La lumière et la terre serviront ensuite, pour que la jeune plante grandisse.' },
         { q: 'Et de quoi une plante verte a-t-elle besoin pour bien pousser ? Trouve les 4 bonnes réponses.',
@@ -411,7 +425,7 @@
   };
 
   var P = {
-    SAISONS: SAISONS, MOIS: MOIS, SAISON_DU_MOIS: SAISON_DU_MOIS, NOMS: NOMS, RECOLTES: RECOLTES, BACS: BACS, PARTIES: PARTIES, CULTURES: CULTURES,
+    SAISONS: SAISONS, MOIS: MOIS, SAISON_DU_MOIS: SAISON_DU_MOIS, NOMS: NOMS, RECOLTES: RECOLTES, BACS: BACS, AIDES_BACS: AIDES_BACS, AIDES_BETES: AIDES_BETES, PARTIES: PARTIES, CULTURES: CULTURES,
     FACTEURS: FACTEURS, EXPERIENCES: EXPERIENCES, ESPECES: ESPECES, JARDINS: JARDINS, MISSIONS: { 4: M4, 7: M7 }, ANCIENNES: ANCIENNES,
     moisCible: moisCible, moisDepart: moisDepart, texteCalendrier: texteCalendrier, aideCalendrier: aideCalendrier,
     jugeExperience: jugeExperience, aideExperience: aideExperience, jardin: jardin, butiner: butiner, jardinFini: jardinFini

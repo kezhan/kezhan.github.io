@@ -308,7 +308,7 @@ function terminer() {
   var tout = nbFaits() === exps.length, suivante = -1;
   for (var k = 1; k <= exps.length && suivante < 0; k++) { var j = (iExp + k) % exps.length; if (!fait(exps[j]) && ouverte(j)) suivante = j; }
   $('#bravoSur').textContent = tout ? 'Carnet complet\u00a0!' : 'Expérience réussie\u00a0!';
-  $('#bravoTitre').textContent = tout ? 'Bravo, grand savant\u00a0!' : exp.titre;
+  $('#bravoTitre').textContent = tout ? 'Bravo, tu as tout essayé\u00a0!' : exp.titre;
   $('#bravoNote').textContent = exp.carnet; $('#bravoCompte').textContent = nbFaits() + ' / ' + exps.length + (nbFaits() > 1 ? ' pages remplies' : ' page remplie');
   var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
   var sv = $('#suivante'); sv.hidden = suivante < 0; sv.dataset.i = suivante;

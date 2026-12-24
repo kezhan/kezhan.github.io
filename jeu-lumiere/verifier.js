@@ -107,6 +107,22 @@ function proche(a, b, e) { return Math.abs(a - b) <= (e || 1e-6); }
   });
 });
 
+console.log('\n— textes et aides —');
+Object.keys(D.FORMES).forEach(function (k) {   // l'indice d'une ombre explique sans dire le nom
+  var f = D.FORMES[k], mot = f.nom.replace(/^l[ea] |^l’/, ''); if (f.indice) note(f.indice.indexOf(mot) < 0, 'indice ' + mot + ' : ' + f.indice);
+});
+['4', '7'].forEach(function (age) {
+  D[age].forEach(function (d) {
+    if (d.type === 'matiere' && d.mode === 'choisir') d.panneaux.forEach(function (m) {
+      var bon = d.panneaux.filter(function (x) { return D.regles.matiere(x) === d.but; })[0];
+      if (m !== bon) note(!!d.aides[m] && d.aides[m].indexOf(L.MATIERES[bon].nom.replace(/^l[ea] /, '')) < 0, d.titre + ' : l’aide pour ' + m + ' explique sans nommer la réponse');
+    });
+  });
+  var tout = JSON.stringify(D[age]);
+  note(/jamais le Soleil/.test(tout) && /jamais (la lumière dans )?les yeux/.test(tout), age + ' ans : on dit de ne jamais regarder le Soleil ni viser les yeux');
+  note(!/[a-zà-ÿ]'[a-zà-ÿ]/i.test(D[age].map(function (d) { return d.dire + d.bravo; }).join(' ')), age + ' ans : apostrophes courbes');
+});
+
 console.log('\n— physique —');
 // ombre : sur le mur, agrandissement = distance lampe-mur / distance lampe-objet
 var o = L.ombre({ p: 90, z: 0, y: 30 }, 45, [[[-10, 20], [10, 20], [10, 40], [-10, 40]]]), b = L.etendue(o.mur);

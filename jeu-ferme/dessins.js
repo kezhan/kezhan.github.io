@@ -94,10 +94,10 @@
     return li('M78 66q15 2 12 16') + el(58, 66, 23, 15, c) + el(48, 82, 6, 3, '#e8c9a0') + el(68, 82, 7, 3, '#e8c9a0')
       + '<g class="tete">' + ci(40, 48, 9, c) + ci(40, 48, 5, ROSE, N) + pa('M12 66q8-16 26-14q8 6 6 16q-8 8-20 6q-8-2-12-8z', c) + ci(12, 66, 2.6, '#e77a92', N) + oe(28, 60) + li('M16 68l-8 5M17 64l-9-2') + '</g>';
   }
-  function chouette() {
+  function chouette() {   // tête ronde, sans « oreilles » de plumes : c'est le hibou qui en a
     var c = '#c9a37f';
     return li('M8 88h84', tr(TERRE, 5)) + li('M42 88v-6M58 88v-6', tr(ORANGE, 3)) + el(26, 60, 8, 20, '#a8825e', rot(10, 26, 60)) + el(74, 60, 8, 20, '#a8825e', rot(-10, 74, 60)) + el(50, 56, 24, 30, c)
-      + pa('M28 22l6 12M72 22l-6 12', c) + pa('M26 40q0-16 24-12q24-4 24 12q0 14-24 22q-24-8-24-22z', BLANC) + ci(40, 42, 6, K, N) + ci(60, 42, 6, K, N) + ci(38.4, 40.4, 2, '#fff', N) + ci(58.4, 40.4, 2, '#fff', N)
+      + pa('M26 40q0-16 24-12q24-4 24 12q0 14-24 22q-24-8-24-22z', BLANC) + ci(40, 42, 6, K, N) + ci(60, 42, 6, K, N) + ci(38.4, 40.4, 2, '#fff', N) + ci(58.4, 40.4, 2, '#fff', N)
       + pa('M47 50l3 7l3-7z', ORANGE) + li('M42 70q2 3 4 0M54 70q2 3 4 0M48 77q2 3 4 0', tr('#8a6a48', 2));
   }
   function limace() {

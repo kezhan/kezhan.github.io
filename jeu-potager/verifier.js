@@ -20,7 +20,7 @@ function textes(x, ou, vus) {
     }
   } else if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { textes(x[k], ou + '.' + k); });
 }
-['SAISONS', 'NOMS', 'RECOLTES', 'BACS', 'PARTIES', 'FACTEURS', 'EXPERIENCES', 'ESPECES', 'MISSIONS'].forEach(function (k) { textes(P[k], k); });
+['SAISONS', 'NOMS', 'RECOLTES', 'BACS', 'AIDES_BACS', 'AIDES_BETES', 'PARTIES', 'FACTEURS', 'EXPERIENCES', 'ESPECES', 'MISSIONS'].forEach(function (k) { textes(P[k], k); });
 
 /* ───────── les dessins : tous présents, et la plante se dessine à tout âge sans trou ───────── */
 Object.keys(D.I).forEach(function (id) { if (typeof D.I[id] !== 'string' || D.I[id].length < 40 || /NaN|undefined/.test(D.I[id])) non('dessins', id + ' est vide ou troué'); });
@@ -43,6 +43,11 @@ function tri(ou, m) {
     dessin(ou, o.id); nom(ou, o.id);
     if (ids[o.id]) non(ou, 'objet en double : ' + o.id); ids[o.id] = 1;
     if (!bacs.some(function (b) { return b.id === o.bac; })) non(ou, o.id + ' va dans un panier qui n’existe pas : ' + o.bac);
+    // toute erreur est expliquée, sans nommer le bon panier
+    bacs.forEach(function (b) {
+      if (b.id === o.bac) return; var a = o.aide || P.AIDES_BACS[b.id], juste = bacs.filter(function (z) { return z.id === o.bac; })[0].nom.toLowerCase();
+      if (!a) non(ou, 'pas d’aide quand on met ' + o.id + ' dans ' + b.nom); else if (m.bacs !== 'parties' && a.toLowerCase().indexOf(juste) >= 0) non(ou, 'l’aide donne la réponse : ' + a);
+    });
     if (!o.dit) non(ou, o.id + ' n’a pas d’explication');
     servis[o.bac] = 1;
   });
@@ -54,6 +59,7 @@ function amis(ou, m) {
   m.manches.forEach(function (q, i) {
     dessin(ou, q.scene); [q.bon].concat(q.autres).forEach(function (a) { dessin(ou, a); nom(ou, a); });
     if (q.autres.length !== 2 || q.autres.indexOf(q.bon) >= 0 || q.autres[0] === q.autres[1]) non(ou, 'manche ' + (i + 1) + ' : il faut une bonne réponse et deux autres');
+    q.autres.forEach(function (a) { var t = P.AIDES_BETES[a]; if (!t) non(ou, 'pas d’aide pour ' + a); else if (t.toLowerCase().indexOf(P.NOMS[q.bon][0].toLowerCase()) >= 0) non(ou, 'l’aide nomme la bonne réponse : ' + t); });
     if (!q.q || !q.bravo) non(ou, 'manche ' + (i + 1) + ' sans texte');
   });
   return m.manches.length + ' manches';

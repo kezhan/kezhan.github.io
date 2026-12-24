@@ -25,8 +25,8 @@ S.aimant = function () {
         }
       } else if (ob.et === 'libre' && d < 175) { ob.et = 'vol'; ob.v = 200; }
       else if (ob.et === 'vol') {
-        actif = true; ob.v += 2600 * dt; var cyy = p.y + ob.o.w / 2 - 4, e = dist(ob.x, ob.y, p.x, cyy), pas = ob.v * dt; ob.rot += (1.57 - ob.rot) * Math.min(1, 12 * dt);
-        if (e <= pas) { ob.et = 'colle'; ob.rot = 1.57; L.son('clac'); s.fin('oui'); } else { ob.x += (p.x - ob.x) / e * pas; ob.y += (cyy - ob.y) / e * pas; }
+        actif = true; ob.v += 2600 * dt; var cyy = p.y + ob.o.w / 2 - 4, e = dist(ob.x, ob.y, p.x, cyy), pas = ob.v * dt; var fin = ob.o.tour || 1.57; ob.rot += (fin - ob.rot) * Math.min(1, 12 * dt); // tour : les ciseaux se collent par les lames, pas par les poignées
+        if (e <= pas) { ob.et = 'colle'; ob.rot = fin; L.son('clac'); s.fin('oui'); } else { ob.x += (p.x - ob.x) / e * pas; ob.y += (cyy - ob.y) / e * pas; }
       }
       if (ob.et === 'colle' && !eau) { ob.x = p.x; ob.y = p.y + ob.o.w / 2 - 4; }
     } else {

@@ -87,7 +87,7 @@ async function tailles() {
     }
     await p.goto(base + 'index.html?age=7'); await pret(p); await p.waitForTimeout(500); await boutons('rayon');
     await p.goto(base + 'index.html'); await pret(p); await p.waitForTimeout(300); await boutons('accueil');
-    await ouvrir(p, 7, 9); await attends(p, () => !document.getElementById('quiz').hidden); await p.waitForTimeout(300); await boutons('quiz');
+    await ouvrir(p, 7, 9); await attends(p, () => !document.getElementById('quiz').hidden); await p.waitForTimeout(1200); await boutons('quiz');   // la fenêtre s’ouvre en grandissant : on mesure une fois posée
     ok(mini.px >= 44, `${w}×${h} : plus petite cible 3D`, `${Math.round(mini.px)} px (${mini.t}, ${mini.ou})`);
     ok(miniB.px >= 44, `${w}×${h} : plus petit bouton`, `${miniB.px} px (${miniB.t}, ${miniB.ou})`);
     ok(!p.erreurs.length, `${w}×${h} : aucune erreur`, p.erreurs.join(' | '));
