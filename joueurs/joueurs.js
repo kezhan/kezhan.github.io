@@ -16,11 +16,11 @@
  *   joueurs-acquis-ID     ce que ses jeux ont déjà payé (voir « gagner des points en jouant »)
  *
  * L'âge se choisit de 3 à 12 ans. Les jeux ont deux niveaux : le joueur entre directement dans le sien (5 ans et moins, ou 6 ans et plus), sans question.
- * Les points : une réussite nouvelle dans un jeu = 5 (3 dès 9 ans), une seule fois même si le jeu recommence à zéro ; une étoile de plus = 1 ; une mission refaite = 1, une fois par jour et par jeu. Les calculs et le français ont leur propre règle (calcul.js, francais.js). */
+ * Les points : une réussite nouvelle dans un jeu = 5 (3 dès 9 ans ; 2 au niveau des petits dans les jeux aux missions très courtes, voir COURTES), une seule fois même si le jeu recommence à zéro ; une étoile de plus = 1 ; une mission refaite = 1, une fois par jour et par jeu. Les calculs et le français ont leur propre règle (calcul.js, francais.js). */
 (function () {
   'use strict';
   var CLE = 'joueurs-v1', COMPTE = 'joueurs-compte-', SAC = 'joueurs-sac-', SAVOIRS = 'joueurs-savoirs-', FRANCAIS = 'joueurs-francais-', IMAGE = 'joueurs-image-', ACQUIS = 'joueurs-acquis-', TRANSIT = 'joueurs-transit', JOURS = 400;
-  var REUSSITE = 5, REFAIT = 1, REFAIT_MAX = 1, AGE_MIN = 3, AGE_MAX = 12, LIGNES_MAX = 3000;
+  var REUSSITE = 5, COURTE = 2, REFAIT = 1, REFAIT_MAX = 1, AGE_MIN = 3, AGE_MAX = 12, LIGNES_MAX = 3000;
   // les parties à ranger quand on change de joueur : la clé de chaque jeu, seule ou suivie de « -quelque chose ». Rien d'autre sur le site n'est
   // touché (Académia et l'Île aux Mots ont déjà leurs propres enfants). Un nouveau jeu s'ajoute ici ; verifier.js signale un oubli.
   var PARTIES = {}; ('aeroport-v1 atelier-du-peintre-1 atelier-du-peintre-dessins atelier-du-peintre-feuille atelier-formes cahier-ecriture calendrier-avent cartes-age cartes-album'
@@ -283,7 +283,10 @@
     var j = actif(); if (!j || j.id !== actifIci) return;
     var x = mouvement(j.id, points, 'jeu', motif, { j: JEU }); if (x) annoncer(j, points, x.habit || 0);
   }
-  function reussite(mieux) { var t = Date.now(); clearTimeout(attente); if (t - dernier < 6000) return; dernier = t; var j = actif(); gagner(mieux ? REFAIT : j && +j.age >= 9 ? 3 : REUSSITE, titre() + (mieux ? ' (mieux réussi)' : '')); }   // une même réussite s'écrit souvent en deux ou trois fois
+  // au niveau des petits, une mission y tient en deux à quatre touchers : payée 5, elle rapporterait bien plus vite qu'un vrai effort
+  var COURTES = /^jeu-(engrenages|flocons|foret|ponts)$/;
+  function tarif(j) { return +j.age >= 9 ? 3 : +j.age <= 5 && COURTES.test(JEU) ? COURTE : REUSSITE; }
+  function reussite(mieux) { var t = Date.now(); clearTimeout(attente); if (t - dernier < 6000) return; dernier = t; var j = actif(); if (j) gagner(mieux ? REFAIT : tarif(j), titre() + (mieux ? ' (mieux réussi)' : '')); }   // une même réussite s'écrit souvent en deux ou trois fois
   // appelé par cartes/paquet.js à la fin d'une mission : si rien de nouveau ne s'écrit, c'est une mission refaite
   // neuve : la première fois que cette mission donne son paquet ; c'est une réussite entière, même si la partie enregistrée ne le montre pas
   function mission(neuve) {
