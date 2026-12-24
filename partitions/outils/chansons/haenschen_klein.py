@@ -20,38 +20,103 @@ CHANSON = dict(
   accords="""
     C*2 | G7*2 | C*2 | C*2 | C*2 | G7*2 | C*1 G7*1 | C*2 |
     G7*2 | G7*2 | C*2 | C*2 | C*2 | G7*2 | C*1 G7*1 | C*2""",
+  # le texte d'origine de Franz Wiedemann (1860), en trois couplets
   paroles=dict(
     fr="""
         Pe- tit Jean | s'en va seul | dans le mon- de, | loin d'i- ci.
         Son cha- peau, | son bâ- ton, | il est tout con- | tent.
         Mais sa mè- re | pleu- re tant~: | el- le n'a plus | son en- fant~!
-        Il y pense, | il com- prend, | re- vient en cou- | rant.""",
+        «~Bon- ne chance~!~» | dit son cœur, | «~re- viens vi- te~i- | ci~!~»""",
     en="""
-        Light- ly row, | light- ly row, | o'er the glass- y | waves we go~;
-        smooth- ly glide, | smooth- ly glide, | on the si- lent | tide.
-        Let the winds and | wa- ters be | min- gled with our | mel- o- dy~;
-        sing and float, | sing and float, | in our lit- tle | boat.""",
+        Lit- tle Hans | went a- lone | out in- to the | world to roam.
+        Stick and hat, | just like that, | what a cheer- ful | lad~!
+        But his mo- ther | cries all day, | now her Hans has | gone a- way.
+        “Fare you well,” | her eyes tell, | “come back safe and | well~!”""",
     it="""
         Gio- van- nin, | pic- co- lin, | nel gran mon- do | vuo- le~an- dar.
         Col cap- pel, | col ba- ston, | lie- to se ne | va.
         Ma la mam- ma | pian- ge già~: | «Gio- van- ni- no | non è qua~!»
-        Pen- sa~un po' | il bam- bin, | tor- na~a ca- sa~al- | fin.""",
+        «Buon cam- min~!» | di- ce lei, | «tor- na pre- sto~a | me~!»""",
     lb="""
         Klen- ge Jang | geet e- leng | an déi grouss wäit | Welt e- ran.
         Ben- gel, Hutt | stinn him gutt, | hien ass frou- ge- | mutt.
         A- wer d'Mamm kräischt | vill do- heem~: | hi- re Jang kënnt | net méi heem~!
-        Do be- sënnt | sech dat Kand, | leeft ganz séi- er | heem.""",
+        «Gléck- lech Rees~!» | seet hiert Häerz, | «komm ge- schwënn e- | rëm~!»""",
     de="""
         Häns- chen klein | ging al- lein | in die wei- te | Welt hi- nein.
         Stock und Hut | steht ihm gut, | ist gar wohl- ge- | mut.
-        A- ber Mut- ter | wei- net sehr, | hat ja nun kein | Häns- chen mehr~!
-        Da be- sinnt | sich das Kind, | läuft nach Haus ge- | schwind.""",
+        A- ber Mut- ter | wei- net sehr, | hat ja nun kein | Häns- chen mehr.
+        „Wünsch dir Glück“, | sagt ihr Blick, | „kehr nur bald zu- | rück~!“""",
     zh="""
         小 汉 斯， | 一 个 人， | 走 向 远 方 | 去 旅 行。
         戴 着 帽， | 拄 着 杖， | 心 里 喜 洋 | 洋。
         可 是 妈 妈 | 泪 汪 汪， | 小 汉 斯 啊 | 在 何 方？
-        他 想 想， | 回 头 望， | 赶 快 回 家 | 乡。""",
+        祝 福 你， | 眼 中 望， | 早 日 回 家 | 乡！""",
   ),
+  couplets=[
+    dict(
+      fr="""
+        Sept an- nées, | sept é- tés, | Jean au loin est | de- meu- ré.
+        Puis l'en- fant | ré- flé- chit | et re- vient chez | lui.
+        Mais ce n'est plus | Pe- tit Jean, | c'est un Jean de- | ve- nu grand.
+        Front bron- zé, | mains bron- zées~: | qui le re- con- | naît~?""",
+      en="""
+        Sev- en years, | joys and tears, | Hans was far a- | way from here.
+        Then one day, | on his way, | home he runs to | stay.
+        But no lit- tle | Hans is he, | he's a big man | now, you see.
+        Brow and hand | brown and tanned~: | will they know this | man~?""",
+      it="""
+        Set- te~an- ni | pas- san già, | lui lon- ta- no | se ne sta.
+        Pen- sa~un dì~: | «Tor- ne- rò», | pre- sto~a ca- sa | va.
+        Ma non è più | Gio- van- nin, | è Gio- van- ni, | gran- de~or- mai.
+        Bru- no~è già | dal gran sol~: | lo co- no- sce- | ran~?""",
+      lb="""
+        Si- we Joer, | gutt a schlecht, | war de Jang an | der Friem fort.
+        Do be- sënnt | sech dat Kand, | leeft ganz séi- er | heem.
+        Mee kee klen- ge | Jang ass hien, | hien ass grouss, e | Mann e- lo.
+        Brong ver- brannt | Stir an Hand~: | gëtt hien nach er- | kannt~?""",
+      de="""
+        Sie- ben Jahr, | trüb und klar, | Häns- chen in der | Frem- de war.
+        Da be- sinnt | sich das Kind, | ei- let heim ge- | schwind.
+        Doch nun ist's kein | Häns- chen mehr, | nein, ein gro- ßer | Hans ist er.
+        Braun ge- brannt | Stirn und Hand. | Wird er wohl er- | kannt~?""",
+      zh="""
+        七 年 整， | 雨 和 晴， | 汉 斯 漂 泊 | 在 远 方。
+        他 想 想， | 回 头 望， | 赶 快 回 家 | 乡。
+        如 今 不 是 | 小 汉 斯， | 已 经 长 成 | 大 汉 斯。
+        额 头 黑， | 手 也 黑， | 还 能 认 出 | 谁？"""),
+    dict(
+      fr="""
+        Un, deux, trois | pas- sent là, | nul ne sait qui | est ce gars.
+        Sa sœur dit~: | «~Qui c'est, lui~?~» | Ne le con- naît | pas.
+        Mais voi- ci sa | mè- re, là, | un re- gard, et | la voi- là
+        qui s'é- crie~: | «~Jean, mon fils~! | Bon- jour, mon gar- | çon~!~»""",
+      en="""
+        One, two, three | pass and see, | no one knows who | he may be.
+        Sis- ter cries~: | “What strange eyes~!” | She can't re- cog- | nize.
+        Then his mo- ther | comes that way, | hard- ly looks be- | fore she'll say,
+        calls with joy~: | “Hans, my boy~! | Wel- come home, my | boy~!”""",
+      it="""
+        Un, due, tre | pas- san là, | chi sia mai nes- | su- no sa.
+        «Chi sa- rà~?» | chie- de già | la so- rel- la | sua.
+        Ma la mam- ma | vie- ne qua, | guar- da~ap- pe- na | gli~oc- chi~e fa~:
+        «Fi- glio mio~! | Gio- van- nin~! | Ben tor- na- to~a | me~!»""",
+      lb="""
+        Eent, zwee, dräi | ginn do- laanscht, | wës- sen net, wien | dat do ass.
+        D'Schwës- ter seet~: | «Wien ass dat~?» | Kennt de Brud- der | net.
+        Do kënnt och seng | Mamm e- run, | kuckt him knapps an | d'A- en dran,
+        rifft se schonn~: | «Jang, mäi Jong~! | Bass du do, mäi | Jong~!»""",
+      de="""
+        Eins, zwei, drei | gehn vor- bei, | wis- sen nicht, wer | das wohl sei.
+        Schwes- ter spricht~: | „Welch Ge- sicht~?“ | Kennt den Bru- der | nicht.
+        Kommt da- her die | Mut- ter sein, | schaut ihm kaum ins | Aug hi- nein,
+        ruft sie schon~: | „Hans, mein Sohn~! | Grüß dich Gott, mein | Sohn~!“""",
+      zh="""
+        一 二 三， | 人 走 过， | 没 人 知 道 | 他 是 谁。
+        妹 妹 说： | 这 是 谁？ | 认 不 出 哥 | 哥。
+        这 时 妈 妈 | 走 过 来， | 只 看 一 眼 | 就 明 白，
+        大 声 喊： | 好 孩 子！ | 欢 迎 你 回 | 来！"""),
+  ],
   niveaux={
     # la main gauche roule : basse d'Alberti en croches
     8: dict(pedale=True,
