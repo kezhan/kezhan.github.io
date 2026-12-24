@@ -304,7 +304,7 @@
 
   /* ───────── 3. j'organise ma semaine ───────── */
   var CARTES = {
-    judo: ['judo', 'Judo'], piscine: ['piscine', 'Piscine'], musique: ['musique', 'Musique'], anniversaire: ['anniversaire', 'Anniversaire'],
+    judo: ['judo', 'Judo'], piscine: ['piscine', 'Piscine'], musique: ['musique', 'Musique'], anniversaire: ['anniversaire', 'La fête'],
     poesie: ['poesie', 'Poésie', 'devoir'], dictee: ['dictee', 'Dictée', 'devoir'], maths: ['maths', 'Maths', 'devoir'], lecture: ['lecture', 'Lecture', 'devoir'],
     jeu: ['jeuLibre', 'Jeu libre'], velo: ['velo', 'Vélo'], ecran: ['ecran', 'Dessin animé']
   };

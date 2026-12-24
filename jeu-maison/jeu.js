@@ -211,7 +211,14 @@
     poser(d.txt, '', d.txt + (plus ? ' ' + plus : ''));
     dessine();
   }
-  function dessine() { if (document.body.dataset.ecran === 'jeu' && jeu.T && jeu.T.dessine && jeu.d) jeu.T.dessine(jeu.d); }
+  function dessine() { if (document.body.dataset.ecran === 'jeu' && jeu.T && jeu.T.dessine && jeu.d) { jeu.T.dessine(jeu.d); ajuste(); } }
+  // un mot trop long pour sa carte : on réduit un peu ses lettres plutôt que de le couper
+  function ajuste() {
+    $$('.piece .mot, .zone > .mot, .brin .mot', corps).forEach(function (e) {
+      e.style.fontSize = ''; var f = parseFloat(getComputedStyle(e).fontSize), n = 0;
+      while (e.scrollWidth > e.clientWidth + 0.5 && f > 10 && n++ < 8) { f -= 1; e.style.fontSize = f + 'px'; }
+    });
+  }
   function faute(aide, elt) {
     jeu.erreurs++; sons.oups(); secoue(elt); humeur('oups');
     poser(aide || 'Pas tout à fait. Essaie encore\u00a0!', 'aide');
@@ -258,7 +265,7 @@
       '<div class="jour auj"><b>' + PETIT_JOUR[M.JOURS[p.tour.length]] + '</b><span class="im quoi">?</span></div></div></div>';
     var regles = (d.regles || []).filter(function (r) { return r.dit; });
     if (regles.length) s += '<div class="pan regles"><b class="titre">' + (d.zones && d.zones[0].id === 'plateau' ? 'La recette du bon goûter' : 'Les règles') + '</b>' + (d.regles || []).map(function (r, i) { return r.dit ? '<p data-r="' + i + '">' + r.dit + '</p>' : ''; }).join('') + '</div>';
-    return s ? '<div class="panneaux">' + s + '</div>' : '';
+    return s ? '<div class="panneaux' + (p && p.p === 'plan' ? ' grand' : '') + '">' + s + '</div>' : '';
   }
 
   var T = {};
@@ -319,7 +326,7 @@
       else if (d.forme === 'colonnes') {
         b = z.getBoundingClientRect();
         z.dataset.sens = d.zones.length === 1 ? 'un' : b.width > b.height * 1.25 ? 'cols' : 'rangs';
-        var dd = $('.dedans', z); if (dd) { var g = grille(dd, d.zones[0].cap, { r: 1.22, max: 130, trou: 6 }); if (g) ['--cw', '--ch', '--cols', '--ligs'].forEach(function (k) { z.style.setProperty(k, dd.style.getPropertyValue(k)); }); }
+        var dd = $('.dedans', z); if (dd) { var g = grille(dd, d.zones[0].cap, { r: z.dataset.sens === 'rangs' ? 0.62 : 1.22, max: z.dataset.sens === 'rangs' ? 150 : 130, trou: 6 }); if (g) ['--cw', '--ch', '--cols', '--ligs'].forEach(function (k) { z.style.setProperty(k, dd.style.getPropertyValue(k)); }); }
       } else if (d.forme !== 'perso') grille(z, d.zones.length, { r: d.forme === 'sac' ? 1 : 1.15, max: d.forme === 'sac' ? 300 : 230, trou: 10 });
     },
     choisir: function (id) {
@@ -333,7 +340,7 @@
       this.choisir(null);
       if (!zid) {              // retour à la réserve (mode valider)
         if (d.direct || !avant) return;
-        S.compte[avant]--; delete S.place[p.id]; $('.reserve', bas).appendChild(elt); sons.tic(); return;
+        S.compte[avant]--; delete S.place[p.id]; $('.reserve', bas).appendChild(elt); sons.tic(); ajuste(); return;
       }
       if (zid === avant) return;
       if (d.direct) {
@@ -358,7 +365,7 @@
         S.compte[zid]--;
       }
       if (avant) S.compte[avant]--;
-      S.place[p.id] = zid; S.compte[zid]++; $('.dedans', zElt).appendChild(elt); sons.pose(); pop(elt);
+      S.place[p.id] = zid; S.compte[zid]++; $('.dedans', zElt).appendChild(elt); sons.pose(); pop(elt); ajuste();
       $$('.regles p', scene).forEach(function (x) { x.classList.remove('viole'); });
       if (texte.className) poser(d.txt, '', false);
       void moi;
@@ -368,7 +375,7 @@
       $$('.regles p', scene).forEach(function (x) { x.classList.remove('viole'); });
       if (!v) { $$('.piece', document).forEach(function (x) { x.disabled = true; x.classList.remove('tirable'); }); gagne($('.zones', scene)); return; }
       var r = $('.regles p[data-r="' + v.regle + '"]', scene); if (r) { r.classList.add('viole'); pop(r); }
-      v.fautifs.forEach(function (id) { var e = $('.piece[data-p="' + id + '"]'); S.compte[S.place[id]]--; delete S.place[id]; $('.reserve', bas).appendChild(e); secoue(e); });
+      v.fautifs.forEach(function (id) { var e = $('.piece[data-p="' + id + '"]'); S.compte[S.place[id]]--; delete S.place[id]; $('.reserve', bas).appendChild(e); secoue(e); }); ajuste();
       faute(v.aide, v.fautifs.length ? null : $('#valider'));
     },
     clic: function (b, d) {
@@ -423,7 +430,7 @@
   T.relier = {
     debut: function (d) {
       jeu.S = { choisi: null, faits: {}, nb: 0 };
-      function brin(it) { return '<button type="button" class="brin tirable' + (it.img ? '' : ' ecrit') + '" data-id="' + it.id + '" aria-label="' + attr(it.mot) + '">' + (it.img ? '<span class="im">' + D.un(it.img) + '</span>' : '<span class="mot">' + it.mot + '</span>') + '</button>'; }
+      function brin(it) { return '<button type="button" class="brin tirable' + (it.img ? '' : ' seul') + '" data-id="' + it.id + '" aria-label="' + attr(it.mot) + '">' + (it.img ? '<span class="im">' + D.un(it.img) + '</span>' : '<span class="mot">' + it.mot + '</span>') + '</button>'; }
       if (d.forme === 'colonnes') scene.innerHTML = '<div class="relie"><svg class="fils" aria-hidden="true"></svg><div class="col g">' + d.items.filter(function (i) { return i.cote === 'g'; }).map(brin).join('') + '</div><div class="col d">' + d.items.filter(function (i) { return i.cote === 'd'; }).map(brin).join('') + '</div></div>';
       else scene.innerHTML = '<div class="tas">' + d.items.map(brin).join('') + '</div>';
       return age === 4 ? 'Touche une chaussette, puis sa jumelle.' : '';
@@ -609,7 +616,7 @@
   T.phrase = {
     debut: function (d) {
       jeu.S = { ligne: [] };
-      scene.innerHTML = panneau(d) + '<div class="papier" aria-label="Le mot que tu écris"><div class="ecrit" aria-live="polite"></div></div>';
+      scene.innerHTML = panneau(d) + '<div class="papier" aria-label="Le mot que tu écris"><div class="redige" aria-live="polite"></div></div>';
       bas.innerHTML = '<div class="etiquettes">' + d.tuiles.map(function (t) { return '<button type="button" class="tuile" data-id="' + t.id + '">' + t.mot + '</button>'; }).join('') + '</div>' + VALIDER;
     },
     clic: function (b, d) {
@@ -618,7 +625,7 @@
       if (b.classList.contains('tuile')) {
         i = S.ligne.indexOf(id);
         if (i >= 0) { S.ligne.splice(i, 1); $('.etiquettes', bas).appendChild(b); sons.tic(); }
-        else { S.ligne.push(id); $('.ecrit', scene).appendChild(b); sons.pose(); pop(b); }
+        else { S.ligne.push(id); $('.redige', scene).appendChild(b); sons.pose(); pop(b); }
         if (texte.className) poser(d.txt, '', false);
         return;
       }
@@ -678,8 +685,7 @@
     if (!a || ev.pointerId !== a.id) return;
     appui = null;
     if (annule || !a.cible || Math.hypot(ev.clientX - a.x, ev.clientY - a.y) > 14) return;
-    var la = document.elementFromPoint(ev.clientX, ev.clientY);
-    if (!la || !la.closest || la.closest(CIBLES) !== a.cible || a.cible.disabled) return;
+    if (!a.cible.isConnected || a.cible.disabled) return;          // la carte peut rétrécir sous le doigt : on se fie au point d’appui
     if (corps.contains(a.cible)) active(a.cible);
     else if (a.cible.tagName === 'BUTTON') { deja = a.cible; setTimeout(function () { deja = null; }, 500); a.cible.click(); }      // Continuer, réécouter, le son…
   }

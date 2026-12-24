@@ -49,7 +49,7 @@ async function ouvrir(nav, base, o) {
   await page.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.fulfill({ status: 200, contentType: 'text/css', body: '' }); });      // pas de réseau pendant les essais
   if (o.sansPaquet) await page.route(/paquet\.js/, function (r) { r.abort(); });
   if (o.init) await page.addInitScript(o.init);
-  if (!LENT) await page.addInitScript(function () { addEventListener('DOMContentLoaded', function () { var s = document.createElement('style'); s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'; document.head.appendChild(s); }); });   // on mesure des écrans au repos
+  if (!LENT) await page.addInitScript(function () { addEventListener('DOMContentLoaded', function () { var s = document.createElement('style'); s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}.eclat{display:none}'; document.head.appendChild(s); }); });   // on mesure des écrans au repos
   if (o.memo !== undefined) await page.addInitScript(function (m) { if (!sessionStorage.getItem('pose')) { localStorage.setItem('maison-v1', m); sessionStorage.setItem('pose', '1'); } }, o.memo);
   await page.goto(base + '/jeu-maison/index.html?' + (o.requete === undefined ? 'tout&graine=' + (o.graine || 1) + (LENT ? '' : '&presse') : o.requete));
   page.erreurs = erreurs; page.doigt = !!t[2]; page.nom = t[0] + 'x' + t[1] + (t[2] ? ' doigt' : ' souris');
@@ -138,6 +138,7 @@ async function poser(page, p, z, commentForce) {
   var comment = commentForce || (bascule++ % 2 ? 'glisse' : 'touche');
   if (comment === 'glisse') await glisseSel(page, sp, sz); else { await touche(page, sp); await attendre(30); await touche(page, sz); }
   await attendre(LENT ? 500 : 60);
+  if (process.env.DBG) console.log('   pose', p, z, comment, await page.evaluate(function () { var S = window.Maison.jeu.S; return JSON.stringify(S.place) + ' choisi=' + S.choisi + ' ' + document.getElementById('texte').textContent.slice(0, 40); }));
 }
 
 // une manche : une erreur exprès, puis la bonne réponse
