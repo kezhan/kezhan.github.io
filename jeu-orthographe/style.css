@@ -236,6 +236,28 @@ h2 { font-size: clamp(26px, 5.2vh, 46px); line-height: 1; }
 .trois { display: grid; grid-template-columns: 1fr 1fr; width: 100%; aspect-ratio: 1; place-items: center; } .trois .img:nth-child(3) { grid-column: 1 / 3; width: 50%; }
 .points .rep { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 96px; min-height: 96px; padding: 12px 20px; border-radius: 26px; } .points .rep i { width: clamp(24px, 5vh, 40px); background: var(--corail); }
 
+/* avec un joueur : l'autre série, les premières missions (deux réponses) et les grandes */
+#autreSerie { margin-left: auto; flex: none; min-height: 44px; padding: 4px 16px 2px; border: 3px solid var(--encre); border-radius: 999px; background: var(--creme); font: 700 clamp(15px, 2.2vh, 18px)/1.1 "Baloo 2", sans-serif; }
+#autreSerie:active { transform: translateY(3px); } #carte header > div:nth-child(2) { min-width: 0; }
+@media (min-width: 721px) { #missions[data-n="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.seul .images.deux { flex-wrap: nowrap; } .seul .images.deux .rep { flex: 1 1 0; max-width: 340px; } .images .trois .img { height: 100%; min-height: 0; }
+.modeleLettre { display: grid; place-items: center; width: clamp(84px, 24vh, 190px); aspect-ratio: 1; padding-top: .1em; border: 4px dashed var(--corail); border-radius: 24%; background: #fff; color: var(--corail); font: 800 clamp(56px, 16vh, 128px)/1 "Baloo 2", sans-serif; }
+#zone.t-trous, #zone.t-faute, #zone.t-dictee { overflow: auto; justify-content: safe center; gap: clamp(8px, 3.4vh, 34px); }
+.phrase.grande { max-width: 27em; font-size: clamp(19px, min(5vh, max(4.4cqw, 7px + 5cqw)), 42px); line-height: 1.9; }
+.phrase.grande .trou { font: inherit; font-weight: 800; line-height: 1.2; height: auto; min-width: max(2.4em, 48px); min-height: max(1.36em, 44px); margin: 2px .08em; padding: .06em .3em 0; border-width: 3px; vertical-align: middle; }
+.phrase.grande .trou.actif { background: #ffe08a; border-style: solid; } .phrase.grande .trou.ok { background: #9be8c0; color: var(--encre); cursor: default; } .phrase.grande .trou.faux { text-decoration: none; border-color: #d9482f; }
+.phrase.grande .trou.plein:not(.ok) { background: #bfe3ff; color: var(--encre); }
+.motPhrase { min-width: 44px; min-height: 44px; margin: 2px 0; padding: .04em .1em 0; border: 3px solid transparent; border-bottom-color: #c9d3e2; border-radius: .3em; background: none; font: inherit; line-height: 1.2; vertical-align: middle; }
+.motPhrase:hover:not(:disabled) { background: #fff; border-color: #c9d3e2; } .motPhrase:disabled { cursor: default; } .motPhrase.non { color: #0d8f62; border-bottom-color: #2fbf8a; }
+.motPhrase.indice { border-color: var(--soleil); background: #fff3c4; } .motPhrase.trouve { border-color: #d9482f; background: #ffe0da; } .motPhrase.trouve.ok { border-color: var(--encre); background: #9be8c0; }
+#zone .choix > * { margin-inline: 0 !important; }      /* joueurs.js centre les enfants de « .choix » à l'accueil : ici, cela écartait les réponses */
+.grandsChoix { gap: clamp(8px, 1.6vw, 18px); min-height: clamp(48px, 10vh, 84px); } .grandsChoix .rep, .verifier { min-width: 64px; min-height: clamp(48px, 10vh, 84px); padding: .2em .7em .1em; border-radius: 20px; font-size: clamp(20px, min(4.6vh, 5.4cqw), 38px); }
+.grandsChoix .rep.mis { outline: 4px solid var(--encre); outline-offset: -8px; }
+.verifier { border: 4px solid var(--encre); background: var(--menthe); color: #fff; font-weight: 800; line-height: 1; box-shadow: 0 7px 0 var(--encre); } .verifier:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--encre); }
+.sens { max-width: 30em; font: 700 clamp(18px, min(4vh, 4.8cqw), 32px)/1.25 "Baloo 2", sans-serif; text-align: center; }
+.outils { display: flex; justify-content: center; gap: 12px; } .outil { min-height: 46px; padding: 4px 18px 2px; border: 3px solid var(--encre); border-radius: 999px; background: #fff; font: 700 18px/1 "Baloo 2", sans-serif; } .outil:disabled { opacity: .4; cursor: default; }
+#zone.t-dictee .case { --c: clamp(30px, 12vh, 96px); } #zone.t-dictee .tuile { --c: clamp(44px, 12vh, 92px); }
+
 /* Pépin et sa bulle : la consigne, puis l'aide quand on se trompe */
 #bas { display: flex; align-items: center; gap: clamp(8px, 1.4vw, 16px); min-height: clamp(76px, 15vh, 128px); }
 #pepin { flex: none; width: clamp(62px, 13.5vh, 118px); aspect-ratio: 216 / 224; align-self: flex-end; }
@@ -296,6 +318,11 @@ body[data-age="4"] #consigne { font-size: clamp(18px, 3.8vh, 31px); font-weight:
   .points .rep { min-height: 72px; } .t-libre .phrase.vers { font-size: 17px; line-height: 1.15; }
   #bravo.libre #bravoTexte { display: block; } #bravoTexte { display: none; } #bravo .carton { gap: 6px; padding: 12px 18px; } #bravo { padding: 8px; }
 }
+@media (max-height: 560px) {
+  .phrase.grande { font-size: 19px; line-height: 1.5; max-width: none; } .phrase.grande .trou { margin: 0 1px; } .motPhrase { margin: 0; } .grandsChoix, .grandsChoix .rep, .verifier { min-height: 46px; } .grandsChoix .rep, .verifier { font-size: 19px; border-width: 3px; border-radius: 16px; box-shadow: 0 4px 0 var(--encre); }
+  .sens { font-size: 17px; } #zone.t-dictee .tuile { --c: 44px; } #zone.t-dictee .case { --c: 38px; min-height: 0; font-size: 22px; border-width: 3px; } .outils { gap: 10px; } .outil { min-height: 44px; font-size: 16px; }
+  .modeleLettre { width: 76px; font-size: 50px; } #zone.t-jumelle { flex-direction: row; } #zone.t-jumelle .choix { width: auto; } #zone.t-jumelle .rep { --l: 104px; } .seul .images.deux .rep { max-width: 190px; } .seul .images.deux .trois { height: 130px; width: 130px; }
+}
 @media (orientation: portrait), (max-width: 720px) {
   #accueil { grid-template-columns: 1fr; align-content: start; gap: 6px; padding-left: 5vw; padding-right: 5vw; }
   #heros { height: min(30vh, 66vw); order: -1; }
@@ -333,6 +360,7 @@ body[data-age="4"] #consigne { font-size: clamp(18px, 3.8vh, 31px); font-weight:
   #bravo .choix button { padding: 6px 18px 4px; }
   #carte header h2 { font-size: 27px; }
   .graphies .rep { height: clamp(64px, 11vh, 96px); font-size: clamp(30px, 11.5cqw, 46px); padding-left: 14px; padding-right: 14px; } .graphies { gap: 10px; }
+  #carte header:has(#autreSerie:not([hidden])) #cartePepin { display: none; } #carte header:has(#autreSerie:not([hidden])) h2 { font-size: 24px; } #autreSerie { max-width: 128px; line-height: 1.05; }
   /* les douze missions tiennent dans l'écran */
   #missions[data-n="12"] { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px 8px; }
   #missions[data-n="12"] .mission { padding: 10px 4px 8px; border-radius: 20px; } #missions[data-n="12"] .mission b { font-size: 14px; } #missions[data-n="12"] .etoiles i { width: 19px; }
