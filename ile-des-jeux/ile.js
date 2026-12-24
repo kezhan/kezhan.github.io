@@ -23,7 +23,9 @@ const D = window.ILE_DES_JEUX;
 const TAU = Math.PI * 2;
 const $ = (id) => document.getElementById(id);
 const zone = $('scene'), toile = $('toile');
-const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const veutCalme = matchMedia('(prefers-reduced-motion: reduce)');
+let calme = veutCalme.matches;                    /* mouvement réduit : ni vol, ni saut, ni baleine, et une île au ralenti */
+if (veutCalme.addEventListener) veutCalme.addEventListener('change', () => { calme = veutCalme.matches; });
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const lisse = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const SOUVENIR = 'ile-des-jeux:lieu';
@@ -42,7 +44,7 @@ else {
   Promise.all([
     D.pret,
     new Promise((ok, non) => new GLTFLoader().load('modeles/ile.glb', ok, undefined, non))
-  ]).then(([, gltf]) => demarrer(gltf)).catch((e) => { console.error(e); sans3d(); });
+  ]).then(([, gltf]) => demarrer(gltf)).catch((e) => { console.error(e); D.pret.then(sans3d, sans3d); });     /* la liste d'abord, pour ne pas montrer une page vide */
 }
 
 /* ------------------------------------------------------------------------ */
@@ -79,10 +81,19 @@ function demarrer(gltf) {
   /* Un seul matériau pour tout ce qui vient de Blender : couleur par sommet, facettes,
    * et les vitres (alpha 0 dans la couleur) qui s'allument avec la nuit. */
   const materiaux = [];
-  function peint(couleur) {
+  function peint(couleur, sauts) {                /* sauts : les vec4 (x, z, sol, onde) des lieux fondus ensemble (voir « fondre ») */
     const m = new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true, color: couleur == null ? 0xffffff : couleur});
+    m.customProgramCacheKey = () => (sauts ? 'sauts' + sauts.length : 'peint');
     m.onBeforeCompile = (s) => {
       s.uniforms.uNuit = U.uNuit;
+      if (sauts) {
+        s.uniforms.uSauts = {value: sauts};
+        s.vertexShader = `attribute float aLieu;\nuniform vec4 uSauts[${sauts.length}];\n` + s.vertexShader.replace('#include <begin_vertex>',
+          `#include <begin_vertex>
+          vec4 saut = uSauts[int(aLieu + 0.5)];
+          transformed.xz = saut.xy + (transformed.xz - saut.xy) * (1.0 - saut.w * 0.07);
+          transformed.y = saut.z + (transformed.y - saut.z) * (1.0 + saut.w * 0.14);`);
+      }
       s.fragmentShader = 'uniform float uNuit;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
         #ifdef USE_COLOR_ALPHA
@@ -101,7 +112,7 @@ function demarrer(gltf) {
   const hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1.4);
   const soleil = new THREE.DirectionalLight(0xffffff, 2.4);
   soleil.castShadow = true;
-  Object.assign(soleil.shadow.camera, {left: -86, right: 86, top: 86, bottom: -86, near: 60, far: 420});
+  Object.assign(soleil.shadow.camera, {left: -95, right: 95, top: 95, bottom: -95, near: 60, far: 420});
   soleil.shadow.camera.updateProjectionMatrix();
   soleil.shadow.bias = -0.0012;
   scene.add(hemi, soleil, soleil.target);
@@ -140,21 +151,20 @@ function demarrer(gltf) {
   etoiles.frustumCulled = false;
   scene.add(etoiles);
 
-  /* La mer : un seul disque. Le rivage est connu par sa formule (la même que dans outils/lieux.py, dont les
-   * nombres arrivent avec le modèle : « plan.rivage » et « plan.ilot »), ce qui donne les hauts-fonds turquoise
-   * et l'écume sans texture. */
+  /* La mer : un seul disque, qui suit la caméra. La distance au rivage le plus proche (la grande île et chaque îlot)
+   * est calculée une fois pour toutes dans une petite carte, « uBord » (voir « le plan de l'eau » plus bas) : elle donne
+   * les hauts-fonds turquoise et l'écume, au même prix pour un îlot ou pour trente. */
+  const DEMI_CARTE = 112;                         /* la carte couvre de -112 à 112 */
   const mer = new THREE.Mesh(new THREE.CircleGeometry(1500, 48), new THREE.ShaderMaterial({
     uniforms: {uTemps: U.uTemps, uProfond: {value: new THREE.Color()}, uClair: {value: new THREE.Color()},
       uHorizon: {value: new THREE.Color()}, uAstre: {value: V3(0, 1, 0)}, uAstreC: {value: new THREE.Color()},
-      uJour: {value: 1}, uRivage: {value: V3(54, 2.6, 1.8)}, uIlot: {value: V3(70.5, 12.4, 6.5)}},
+      uJour: {value: 1}, uBord: {value: null}, uBrume: {value: new THREE.Vector2(150, 900)}},
     vertexShader: 'varying vec3 vMonde; void main(){ vec4 m = modelMatrix * vec4(position, 1.0); vMonde = m.xyz; gl_Position = projectionMatrix * viewMatrix * m; }',
-    fragmentShader: `uniform float uTemps, uJour; uniform vec3 uProfond, uClair, uHorizon, uAstre, uAstreC, uRivage, uIlot; varying vec3 vMonde;
+    fragmentShader: `uniform float uTemps, uJour; uniform vec3 uProfond, uClair, uHorizon, uAstre, uAstreC; uniform vec2 uBrume; uniform sampler2D uBord; varying vec3 vMonde;
       float hasard(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       void main(){
         vec2 p = vec2(vMonde.x, -vMonde.z);
-        float a = atan(p.y, p.x);
-        float large = length(p) - (uRivage.x + uRivage.y * sin(3.0 * a + 1.0) + uRivage.z * sin(5.0 * a + 2.3));
-        large = min(large, length(p - vec2(uIlot.x, -uIlot.y)) - uIlot.z);
+        float large = texture2D(uBord, p / ${(DEMI_CARTE * 2).toFixed(1)} + 0.5).r;
         float houle = sin(p.x * 0.21 + uTemps * 0.7) * sin(p.y * 0.17 - uTemps * 0.5);
         vec3 col = mix(uClair, uProfond, smoothstep(0.5, 17.0, large + houle * 1.6));
         vec2 g = p * 0.16 + vec2(uTemps * 0.05, uTemps * 0.03);                 /* facettes */
@@ -169,9 +179,11 @@ function demarrer(gltf) {
         col += min(uAstreC, vec3(1.0)) * reflet * 0.3 * smoothstep(0.45, 0.85, uAstre.y);   /* soleil bas : pas de grands triangles roses */
         float vague = sin(large * 1.5 - uTemps * 1.3 + houle * 2.0);         /* écume */
         float ecume = smoothstep(0.82, 0.97, vague) * (1.0 - smoothstep(0.5, 6.5, large)) * 0.75;
-        ecume = max(ecume, 1.0 - smoothstep(0.0, 0.55, large + 0.25 * sin(uTemps * 1.1 + a * 24.0)));
+        ecume = max(ecume, 1.0 - smoothstep(0.0, 0.55, large + 0.25 * sin(uTemps * 1.1 + p.x * 0.5 + p.y * 0.4)));
         col = mix(col, vec3(1.0) * (0.35 + 0.65 * uJour), ecume * 0.85);
-        float loin = smoothstep(150.0, 900.0, length(vMonde.xz - cameraPosition.xz));
+        /* sous la terre, du sable : au bord des îlots les plus lointains, le modèle du terrain s'arrête un peu avant l'eau */
+        col = mix(col, vec3(0.76, 0.6, 0.27) * (0.3 + 0.7 * uJour), smoothstep(-0.3, -0.9, large));
+        float loin = smoothstep(uBrume.x, uBrume.y, length(vMonde.xz - cameraPosition.xz));
         col = mix(col, uHorizon, loin);
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
@@ -259,28 +271,105 @@ function demarrer(gltf) {
   scene.add(racine);
   const plan = (racine.getObjectByName('plan') || {userData: {}}).userData;
   const terrain = racine.getObjectByName('terrain');
-  if (plan.rivage) mer.material.uniforms.uRivage.value.fromArray(plan.rivage);
-  if (plan.ilot) mer.material.uniforms.uIlot.value.fromArray(plan.ilot);
-  const BORD = (plan.rivage ? plan.rivage[0] + plan.rivage[1] + plan.rivage[2] : 45) / 45;   /* la taille de l'île, 1 pour la première île */
+
+  /* Le plan de l'eau : où finit la terre. Le rivage de la grande île suit la formule de outils/lieux.py ; les îlots se
+   * reconnaissent seuls (un lieu posé au-delà de ce rivage) : un îlot de plus dans le modèle n'a rien à changer ici. */
+  const RIVAGE = plan.rivage || [54, 2.6, 1.8], RAYON_ILOT = 6.6;
+  const ILOTS = racine.children.filter((o) => o.name.indexOf('lieu_') === 0 && o.name !== 'lieu_pont')
+    .map((o) => ({x: o.position.x, z: o.position.z}))
+    .filter((o) => { const a = Math.atan2(-o.z, o.x); return Math.hypot(o.x, o.z) > RIVAGE[0] + RIVAGE[1] * Math.sin(3 * a + 1) + RIVAGE[2] * Math.sin(5 * a + 2.3) + 4; });
+  const LARGE = ILOTS.reduce((m, o) => Math.max(m, Math.hypot(o.x, o.z) + RAYON_ILOT), RIVAGE[0] + RIVAGE[1] + RIVAGE[2]);   /* au-delà, plus aucune terre */
+  function auLarge(x, z) {                        /* la distance à la terre la plus proche (négative à terre) */
+    const a = Math.atan2(-z, x);
+    let d = Math.hypot(x, z) - (RIVAGE[0] + RIVAGE[1] * Math.sin(3 * a + 1) + RIVAGE[2] * Math.sin(5 * a + 2.3));
+    for (const o of ILOTS) d = Math.min(d, Math.hypot(x - o.x, z - o.z) - RAYON_ILOT);
+    return d;
+  }
+  {
+    const n = 256, carte = new Uint16Array(n * n), pas = 2 * DEMI_CARTE / n;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      carte[j * n + i] = THREE.DataUtils.toHalfFloat(auLarge((i + 0.5) * pas - DEMI_CARTE, DEMI_CARTE - (j + 0.5) * pas));
+    }
+    const tx = new THREE.DataTexture(carte, n, n, THREE.RedFormat, THREE.HalfFloatType);
+    tx.minFilter = tx.magFilter = THREE.LinearFilter;
+    tx.needsUpdate = true;
+    mer.material.uniforms.uBord.value = tx;
+  }
+
+  /* Tout ce qui ne bouge pas (le terrain, le décor, les lieux) est fondu en un seul lot de sommets, découpé en
+   * carrés que la carte graphique dessine chacun d'un coup : une vingtaine d'appels de dessin au lieu d'un par lieu, et de
+   * près les carrés hors du champ sont sautés. Les objets d'origine restent dans la scène sans être dessinés (calque 1) :
+   * ils servent à viser, et portent les pièces qui tournent. Un lieu qui saute se déforme dans le shader (« uSauts »). */
+  const CALQUE_VISEE = 1;
+  const sauts = [new THREE.Vector4(0, 0, 0, 0)];            /* la case 0 : ce qui ne saute jamais */
+  {
+    const objets = racine.children.filter((o) => o.isMesh);
+    let nS = 0, nI = 0;
+    objets.forEach((o) => { nS += o.geometry.attributes.position.count; nI += (o.geometry.index || o.geometry.attributes.position).count; });
+    const P = new Float32Array(nS * 3), N = new Int8Array(nS * 4), C = new Uint8Array(nS * 4), Q = new Uint8Array(nS * 4);
+    const COTE = 38, secteurs = new Map();        /* plus petit : plus d'appels ; plus grand : plus de triangles dessinés hors du champ */
+    const p = V3(), nor = V3();
+    let base = 0;
+    objets.forEach((o) => {
+      const g = o.geometry, ap = g.attributes.position, an = g.attributes.normal, ac = g.attributes.color, m3 = new THREE.Matrix3().getNormalMatrix(o.matrixWorld);
+      let k = 0;
+      if (o.name.indexOf('lieu_') === 0) { k = sauts.length; sauts.push(new THREE.Vector4(o.position.x, o.position.z, o.position.y, 0)); o.userData.saut = sauts[k]; }
+      for (let i = 0; i < ap.count; i++) {
+        const v = base + i;
+        p.fromBufferAttribute(ap, i).applyMatrix4(o.matrixWorld).toArray(P, v * 3);
+        nor.fromBufferAttribute(an, i).applyMatrix3(m3).normalize();
+        N[v * 4] = nor.x * 127; N[v * 4 + 1] = nor.y * 127; N[v * 4 + 2] = nor.z * 127;
+        C[v * 4] = Math.round(ac.getX(i) * 255); C[v * 4 + 1] = Math.round(ac.getY(i) * 255); C[v * 4 + 2] = Math.round(ac.getZ(i) * 255);
+        C[v * 4 + 3] = ac.itemSize > 3 ? Math.round(ac.getW(i) * 255) : 255;
+        Q[v * 4] = k;
+      }
+      const n = (g.index || ap).count, ix = g.index;
+      for (let i = 0; i < n; i += 3) {
+        const a = base + (ix ? ix.getX(i) : i), b = base + (ix ? ix.getX(i + 1) : i + 1), c = base + (ix ? ix.getX(i + 2) : i + 2);
+        const x = (P[a * 3] + P[b * 3] + P[c * 3]) / 3, z = (P[a * 3 + 2] + P[b * 3 + 2] + P[c * 3 + 2]) / 3;
+        const cle = Math.round(x / COTE) * 100 + Math.round(z / COTE);
+        if (!secteurs.has(cle)) secteurs.set(cle, []);
+        secteurs.get(cle).push(a, b, c);
+      }
+      base += ap.count;
+      o.layers.set(CALQUE_VISEE);
+    });
+    const attributs = {position: new THREE.BufferAttribute(P, 3), normal: new THREE.BufferAttribute(N, 4, true),
+      color: new THREE.BufferAttribute(C, 4, true), aLieu: new THREE.BufferAttribute(Q, 4)};
+    const mat = peint(null, sauts);
+    secteurs.forEach((t) => {
+      const g = new THREE.BufferGeometry(), boite = new THREE.Box3();
+      Object.keys(attributs).forEach((n) => g.setAttribute(n, attributs[n]));
+      g.setIndex(new THREE.BufferAttribute(new Uint32Array(t), 1));
+      t.forEach((v) => boite.expandByPoint(p.fromArray(P, v * 3)));     /* les sommets du secteur seulement, pas tout le lot */
+      g.boundingBox = boite;
+      g.boundingSphere = boite.getBoundingSphere(new THREE.Sphere());
+      const m = new THREE.Mesh(g, mat);
+      m.castShadow = m.receiveShadow = true;
+      m.matrixAutoUpdate = false;
+      scene.add(m);
+    });
+  }
 
   function semer(modele, liste, ombre) {
     const n = Math.floor(liste.length / 5);
     const im = new THREE.InstancedMesh(modele.geometry, MAT, n);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), haut = V3(0, 1, 0);
-    for (let i = 0; i < n; i++) {
-      const s = liste[i * 5 + 3];
+    let saute = 7;                                /* rangés en ordre dispersé : en mode allégé on n'en dessine que les premiers, sans vider un coin de l'île */
+    while (n % saute === 0) saute += 2;
+    for (let k = 0; k < n; k++) {
+      const i = k * saute % n, s = liste[i * 5 + 3];
       q.setFromAxisAngle(haut, liste[i * 5 + 4]);
       m.compose(V3(liste[i * 5], liste[i * 5 + 1] - 0.05, liste[i * 5 + 2]), q, V3(s, s, s));
-      im.setMatrixAt(i, m);
+      im.setMatrixAt(k, m);
     }
+    im.userData.tous = n;
     im.castShadow = ombre !== false;
     im.receiveShadow = true;
     scene.add(im);
     return im;
   }
-  if (plan.pins) semer(modeles.pin, plan.pins);
-  if (plan.feuillus) semer(modeles.feuillu, plan.feuillus);
-  if (plan.palmiers) semer(modeles.palmier, plan.palmiers);
+  const arbres = [['pin', plan.pins], ['feuillu', plan.feuillus], ['palmier', plan.palmiers]].filter((x) => x[1] && x[1].length).map((x) => semer(modeles[x[0]], x[1]));
 
   /* ----- les lieux ------------------------------------------------------ */
 
@@ -294,7 +383,7 @@ function demarrer(gltf) {
     const boite = new THREE.Box3().setFromObject(obj);
     const taille = boite.getSize(V3());
     const centre = boite.getCenter(V3());
-    const l = {nom: jeu.lieu, jeu, obj, ouvert: !!jeu.enLigne, url: '../' + jeu.dossier + '/', centre,
+    const l = {nom: jeu.lieu, jeu, obj, boite, ouvert: !!jeu.enLigne, url: '../' + jeu.dossier + '/', centre,
       haut: boite.max.y, bas: boite.min.y, rayon: Math.max(taille.x, taille.z, taille.y * 0.8) / 2,
       titre: D.lieux[jeu.lieu] || jeu.titre, quartier: quartiers[jeu.quartier] || D.quartiers[0], saut: 0};
     if (jeu.lieu === 'pont') { l.centre.y = 3; l.bas = 1.5; }
@@ -366,7 +455,7 @@ function demarrer(gltf) {
     o.material = peint(new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.25));
     o.scale.setScalar(1.5);
     scene.add(o);
-    return {o, r: 104 + i * 18, a: i * 2.3 + 0.6, v: (i % 2 ? -1 : 1) * (0.032 - i * 0.006)};
+    return {o, r: LARGE + 8 + i * 9, a: i * 2.3 + 0.6, v: (i % 2 ? -1 : 1) * (0.032 - i * 0.006)};
   });
 
   /* nuages */
@@ -376,7 +465,7 @@ function demarrer(gltf) {
   scene.add(nuages);
   const nuagesEtat = [];
   for (let i = 0; i < N_NUAGES; i++) {
-    nuagesEtat.push({x: -260 + (i * 520) / N_NUAGES + Math.sin(i * 7) * 20, y: 36 + (i * 37 % 22), z: -150 + (i * 97 % 300), s: 3 + (i * 13 % 5) * 0.9, v: 1.6 + (i % 3) * 0.6, k: 1});
+    nuagesEtat.push({x: -260 + (i * 520) / N_NUAGES + Math.sin(i * 7) * 20, y: 36 + (i * 37 % 22), z: -150 + (i * 97 % 300), s: 3 + (i * 13 % 5) * 0.9, v: 1.6 + (i % 3) * 0.6, k: 0});
   }
 
   /* moutons, canards, mouettes, baleine. Chaque espèce est dessinée d'un seul coup (InstancedMesh) : un appel de
@@ -408,7 +497,21 @@ function demarrer(gltf) {
   baleine.visible = false;
   baleine.traverse((x) => { x.castShadow = false; });
   scene.add(baleine);
-  const baleineEtat = {t: -6, a: 0, r: 70 * BORD};
+  const baleineEtat = {t: -6, a: 0, r: 0, la: false};
+  /* la baleine ne saute qu'en eau libre, là où on la voit : loin des rivages, des îlots, du ponton et des voiliers */
+  function placerBaleine() {
+    for (let essai = 0; essai < 40; essai++) {
+      const a = Math.random() * TAU, r = 60 + Math.random() * (LARGE + 8 - 60);
+      if (![0, 0.06, 0.12].every((d) => auLarge(r * Math.cos(a + d), r * Math.sin(a + d)) > 6.5)) continue;
+      if (Math.hypot(r * Math.cos(a) - nidPort.x, r * Math.sin(a) - nidPort.z) < 20) continue;
+      if (voiliers.some((b) => [0, 3.2].some((s) => Math.hypot(b.r * Math.cos(b.a + b.v * s) - r * Math.cos(a), b.r * Math.sin(b.a + b.v * s) - r * Math.sin(a)) < 14))) continue;
+      tmpB.set(r * Math.cos(a), 1, r * Math.sin(a)).project(camera);
+      if (tmpB.z > 1 || Math.abs(tmpB.x) > 0.85 || Math.abs(tmpB.y) > 0.7) continue;
+      baleineEtat.a = a; baleineEtat.r = r;
+      return true;
+    }
+    return false;
+  }
 
   /* halos des lampes, la nuit, et faisceau du phare */
   const halo = (() => {
@@ -450,7 +553,10 @@ function demarrer(gltf) {
 
   const mat4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), ech = V3(), pos = V3(), tmpA = V3(), tmpB = V3(), AXE_Y = V3(0, 1, 0);
 
-  function vivre(dt, t) {
+  let tVie = 0;
+  function vivre(dt) {
+    if (calme) dt *= 0.3;                         /* mouvement réduit : tout va au ralenti, et rien ne saute */
+    const t = tVie += dt;
     const maintenant = new Date();
     if (aiguilleM) {
       aiguilleM.rotation.z = -(maintenant.getMinutes() + maintenant.getSeconds() / 60) / 60 * TAU;
@@ -460,10 +566,12 @@ function demarrer(gltf) {
     if (ballon) { ballon.position.y = ballonY + Math.sin(t * 0.7) * 0.6; ballon.rotation.y = Math.sin(t * 0.3) * 0.4; }
 
     /* étoiles des jeux ouverts */
+    const loupe = Math.min(2, Math.max(1, etat.dist * 7 / foyer()));
     ouverts.forEach((l, i) => {
-      const s = (etat.lieu === l ? 2.1 : 1.6) * (1 + 0.08 * Math.sin(t * 3 + i));
-      quat.setFromAxisAngle(AXE_Y, t * 1.6 + i);
-      mat4.compose(pos.set(l.centre.x, l.haut + 2.0 + Math.sin(t * 2 + i * 1.3) * 0.3, l.centre.z), quat, ech.set(s, s, s));
+      /* de très loin (téléphone debout) l'étoile grossit pour rester visible ; dans un quartier, seules les siennes brillent */
+      const s = etat.quartier && etat.quartier !== l.quartier ? 0 : (etat.lieu === l ? 2.1 : 1.6) * loupe * (calme ? 1 : 1 + 0.08 * Math.sin(t * 3 + i));
+      quat.setFromAxisAngle(AXE_Y, (calme ? 0 : t * 1.6) + i);
+      mat4.compose(pos.set(l.centre.x, l.haut + 1.2 + 0.8 * loupe + (calme ? 0 : Math.sin(t * 2 + i * 1.3) * 0.3), l.centre.z), quat, ech.set(s, s, s));
       etoilesLieux.setMatrixAt(i, mat4);
     });
     etoilesLieux.instanceMatrix.needsUpdate = true;
@@ -473,11 +581,12 @@ function demarrer(gltf) {
       if (l.saut > 0) {
         l.saut = Math.max(0, l.saut - dt * 1.9);
         const k = 1 - l.saut, onde = Math.sin(k * Math.PI * 3) * (1 - k);
-        l.obj.scale.set(1 - onde * 0.07, 1 + onde * 0.14, 1 - onde * 0.07);
+        l.obj.scale.set(1 - onde * 0.07, 1 + onde * 0.14, 1 - onde * 0.07);     /* les pièces qui tournent suivent */
+        l.obj.userData.saut.w = onde;
       }
     });
     if (anneau.visible) {
-      const s = anneau.userData.r * (1 + 0.04 * Math.sin(t * 4));
+      const s = anneau.userData.r * (calme ? 1 : 1 + 0.04 * Math.sin(t * 4));
       anneau.scale.set(s, s, s);
     }
 
@@ -526,18 +635,18 @@ function demarrer(gltf) {
       b.o.rotation.set(Math.sin(t * 0.9 + i) * 0.07, -b.a - (b.v > 0 ? Math.PI / 2 : -Math.PI / 2), Math.sin(t * 1.1 + i * 3) * 0.05);
     });
 
-    /* un nuage qui passerait entre la caméra et ce qu'on regarde rétrécit jusqu'à disparaître */
-    const versCible = tmpA.copy(etat.cible).sub(camera.position), portee = Math.max(1, versCible.lengthSq());
-    const gene = etat.lieu || etat.quartier ? etat.dist * 0.3 : 0;
+    /* un nuage qui cacherait l'archipel (vu d'ici, il est devant une terre) rétrécit jusqu'à disparaître */
     nuagesEtat.forEach((n, i) => {
       n.x += n.v * dt;
       if (n.x > 280) n.x = -280;
       pos.set(n.x, n.y, n.z);
-      const le = Math.min(1, Math.max(0, tmpB.copy(pos).sub(camera.position).dot(versCible) / portee));
-      const ecartVue = tmpB.copy(camera.position).addScaledVector(versCible, le).distanceTo(pos);
-      const libre = n.s * 5 + gene * le;
-      const veut = lisse((ecartVue - libre) / (n.s * 3));
-      n.k += (veut - n.k) * Math.min(1, dt * 3);
+      let veut = 1;
+      if (camera.position.y > n.y) {              /* où tombe, sur la mer, le regard qui passe par ce nuage ? */
+        tmpB.copy(pos).sub(camera.position).multiplyScalar(camera.position.y / (camera.position.y - n.y)).add(camera.position);
+        const grossi = camera.position.y / (camera.position.y - n.y);
+        veut = lisse((Math.hypot(tmpB.x, tmpB.z) - LARGE - n.s * 3.5 * grossi) / (n.s * 3 * grossi));
+      } else veut = lisse((Math.hypot(n.x, n.z) - LARGE) / 40);
+      n.k += (veut - n.k) * Math.min(1, (calme ? 10 : 3) * dt);
       const s = n.s * n.k;
       mat4.compose(pos, quat.identity(), ech.set(s, s * 0.8, s));
       nuages.setMatrixAt(i, mat4);
@@ -546,7 +655,7 @@ function demarrer(gltf) {
 
     moutons.forEach((m, i) => {
       const cycle = (t * 0.5 + m.phase) % 7;
-      const saute = cycle < 1.2 ? Math.abs(Math.sin(cycle / 1.2 * Math.PI * 2)) : 0;
+      const saute = !calme && cycle < 1.2 ? Math.abs(Math.sin(cycle / 1.2 * Math.PI * 2)) : 0;
       m.p.y = m.y + saute * 0.45;
       if (saute > 0) m.tour += dt * 0.6;
       mat4.compose(m.p, quat.setFromAxisAngle(AXE_Y, m.tour), ech.set(1, 1, 1));
@@ -578,11 +687,10 @@ function demarrer(gltf) {
     baleineEtat.t += dt;
     if (baleineEtat.t > 16) {
       baleineEtat.t = 0;
-      baleineEtat.a = etat.az + Math.PI / 2 + (Math.random() - 0.5) * 2.4;      /* du côté que la caméra regarde */
-      baleineEtat.r = (58 + Math.random() * 20) * BORD;
+      baleineEtat.la = !calme && placerBaleine();
     }
     const kb = baleineEtat.t / 3.2;
-    baleine.visible = kb >= 0 && kb < 1;
+    baleine.visible = baleineEtat.la && kb >= 0 && kb < 1;
     if (baleine.visible) {
       const a = baleineEtat.a + kb * 0.12;
       baleine.position.set(baleineEtat.r * Math.cos(a), -2.2 + 5.6 * Math.sin(kb * Math.PI), baleineEtat.r * Math.sin(a));
@@ -613,9 +721,60 @@ function demarrer(gltf) {
   let inertie = 0, repos = 0;
   let large = 1, haut = 1;
 
+  /* le foyer : combien de pixels fait, à une unité de distance, une unité de l'île */
+  function foyer() { return haut / (2 * Math.tan(camera.fov * Math.PI / 360)); }
+
+  /* Le cadre libre de l'écran, entre les boutons : les tangentes des quatre bords du regard. */
+  function cadre(avecRetour) {
+    const z = zone.getBoundingClientRect(), f = foyer();
+    const h = zone.querySelector('.barre').getBoundingClientRect(), b = $('quartiers').getBoundingClientRect();
+    const m = {g: 14, d: 14, h: (h.height ? h.bottom - z.top : 66) + 8, b: (b.height ? z.bottom - b.top : 76) + 4};
+    if (avecRetour) {                             /* « Toute l'île » prend un coin de plus : en haut d'un écran debout, à gauche d'un écran couché */
+      const r = $('retour').getBoundingClientRect();
+      if (r.width && large < haut) m.h = Math.max(m.h, r.bottom - z.top + 8);
+      else if (r.width) m.g = r.right - z.left + 8;
+    }
+    return {g: (large / 2 - m.g) / f, d: (large / 2 - m.d) / f, h: Math.max(20, haut / 2 - m.h) / f, b: Math.max(20, haut / 2 - m.b) / f};
+  }
+  /* La place la plus proche d'où l'on voit tous ces points dans le cadre, en regardant depuis (az, pol). `points` : une
+   * suite plate de x, y, z. Chaque bord du cadre donne une droite à ne pas franchir : le recul se calcule d'un coup.
+   * Rend la caméra dans son propre repère (à droite, en haut, en arrière), avec le recul que demandent largeur et hauteur. */
+  function reculer(points, az, pol, c) {
+    const sa = Math.sin(az), ca = Math.cos(az), sp = Math.sin(pol), cp = Math.cos(pol);
+    let d = -1e9, g = -1e9, h = -1e9, b = -1e9;
+    for (let i = 0; i < points.length; i += 3) {
+      const x = points[i], y = points[i + 1], z = points[i + 2], u = x * sa + z * ca;
+      const cx = x * ca - z * sa, cy = y * sp - u * cp, cz = y * cp + u * sp;
+      d = Math.max(d, cx + c.d * cz); g = Math.max(g, -cx + c.g * cz);
+      h = Math.max(h, cy + c.h * cz); b = Math.max(b, -cy + c.b * cz);
+    }
+    const enLargeur = (d + g) / (c.d + c.g), enHauteur = (h + b) / (c.h + c.b), z = Math.max(enLargeur, enHauteur);
+    return {enLargeur, enHauteur, z, x: (d - c.d * z + c.g * z - g) / 2, y: (h - c.h * z + c.b * z - b) / 2};
+  }
+
+  /* Tout l'archipel. L'île tourne : on cadre ce que chaque lieu balaie en faisant le tour, pour que rien ne sorte jamais du
+   * cadre. Sur un écran haut on regarde de plus haut, tant que la largeur commande : les lieux s'écartent d'autant. */
+  const ronde = [];
+  {
+    const bords = ILOTS.map((o) => [Math.hypot(o.x, o.z) + RAYON_ILOT, 0]).concat(lieux.map((l) => [Math.hypot(l.centre.x, l.centre.z), l.haut + 3]));
+    const utiles = bords.filter((p) => !bords.some((q) => q !== p && q[0] >= p[0] && q[1] >= p[1] && (q[0] > p[0] || q[1] > p[1])));
+    utiles.forEach((p) => { for (let i = 0; i < 24; i++) ronde.push(p[0] * Math.cos(i / 24 * TAU), p[1], p[0] * Math.sin(i / 24 * TAU)); });
+  }
+  let ensemble = null, ensemblePour = '';
   function vueIle() {
-    const tv = Math.tan(camera.fov * Math.PI / 360), aspect = large / haut;
-    return {az: etat.az, pol: 0.98, dist: Math.max((aspect < 1 ? 49 : 57) * BORD / (tv * aspect), 43 * BORD / tv), cible: V3(6 * BORD, 2.5, 0), ox: 0, oy: 0};
+    const c = cadre(false), cle = [large, haut, c.h, c.b].join();
+    if (cle !== ensemblePour) {
+      ensemblePour = cle;
+      let pol = 0.98, r = reculer(ronde, 0, pol, c);
+      while (pol > 0.66) {
+        const plusHaut = reculer(ronde, 0, pol - 0.04, c);
+        if (plusHaut.enHauteur > plusHaut.enLargeur) break;
+        pol -= 0.04; r = plusHaut;
+      }
+      const y = r.y / Math.sin(pol);              /* on regarde un point de l'axe de l'île, un peu plus haut ou plus bas */
+      ensemble = {pol, dist: r.z - y * Math.cos(pol), y};
+    }
+    return {az: etat.az, pol: ensemble.pol, dist: ensemble.dist, cible: V3(0, ensemble.y, 0), ox: 0, oy: 0};
   }
   function decalage() {                           /* l'étiquette cache un bord de l'écran : on décale la vue */
     const e = $('etiquette');
@@ -629,17 +788,49 @@ function demarrer(gltf) {
     const d = decalage();
     const place = Math.min(1, aspect * (1 - 2 * d.ox / large), 1 - 2 * d.oy / haut);    /* la part libre de l'écran, en largeur et en hauteur */
     const dist = Math.min(vueIle().dist * 0.8, Math.max(24, (l.rayon * 1.9 + 3.5) / (tv * Math.max(0.35, place))));
-    return {az: l.az, pol: 1.04, dist, cible: V3(l.centre.x, l.bas + (l.haut - l.bas) * 0.42, l.centre.z), ox: d.ox, oy: d.oy};
+    const cible = V3(l.centre.x, l.bas + (l.haut - l.bas) * 0.42, l.centre.z);
+    return {az: degager(l, cible, dist), pol: POL_LIEU, dist, cible, ox: d.ox, oy: d.oy};
   }
+  /* De quel côté regarder un lieu : de face si rien ne le cache, sinon un peu de côté (un îlot, un toit ou un arbre devant). */
+  const POL_LIEU = 1.04;
+  function degager(l, cible, dist) {
+    const obstacles = lieux.filter((v) => v !== l).map((v) => v.obj).concat(arbres), s = Math.sin(POL_LIEU);
+    const depuis = V3(), vers = V3();
+    let mieux = l.az, note = Infinity;
+    for (const e of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) {
+      if (Math.abs(e) * 1.5 >= note) continue;
+      const az = l.az + e, dx = Math.cos(az), dz = -Math.sin(az);
+      depuis.set(cible.x + dist * s * Math.sin(az), cible.y + dist * Math.cos(POL_LIEU), cible.z + dist * s * Math.cos(az));
+      let caches = 0;
+      for (const [k, h] of [[0, 0.5], [0, 0.9], [-0.6, 0.35], [0.6, 0.35], [0, 0.15]]) {
+        vers.set(cible.x + dx * k * l.rayon, l.bas + (l.haut - l.bas) * h, cible.z + dz * k * l.rayon).sub(depuis);
+        rayon.far = vers.length() - l.rayon * 0.9;
+        rayon.set(depuis, vers.normalize());
+        if (rayon.intersectObjects(obstacles, false).length) caches++;
+      }
+      if (caches + Math.abs(e) * 1.5 < note) { note = caches + Math.abs(e) * 1.5; mieux = az; }
+    }
+    return mieux;
+  }
+  /* Un quartier, îlots compris : le côté d'où tous ses lieux tiennent dans le cadre du plus près, plutôt depuis la mer. */
   function vueQuartier(q) {
-    const c = V3();
-    q.lieux.forEach((l) => c.add(l.centre));
-    c.multiplyScalar(1 / Math.max(1, q.lieux.length));
-    let etendue = 8;
-    q.lieux.forEach((l) => { etendue = Math.max(etendue, l.centre.distanceTo(c) + l.rayon); });
-    const tv = Math.tan(camera.fov * Math.PI / 360), aspect = large / haut;
-    return {az: Math.atan2(c.x, c.z), pol: 0.95, dist: Math.min(vueIle().dist * 0.9, (etendue + 4) / (tv * Math.min(1.25, aspect))),
-      cible: V3(c.x, 3, c.z), ox: 0, oy: 0};
+    const points = [], c = cadre(true), milieu = V3(), pol = 0.9;
+    q.lieux.forEach((l) => {
+      milieu.add(l.centre);
+      for (let i = 0; i < 6; i++) { const x = l.centre.x + l.rayon * Math.cos(i / 6 * TAU), z = l.centre.z + l.rayon * Math.sin(i / 6 * TAU); points.push(x, l.bas, z, x, l.haut + 2.5, z); }
+    });
+    if (!points.length) return vueIle();
+    const face = Math.atan2(milieu.x, milieu.z);
+    let mieux = null;
+    for (let i = 0; i < 24; i++) {
+      const az = face + i / 24 * TAU, r = reculer(points, az, pol, c), note = r.z * (1.15 - 0.15 * Math.cos(az - face));
+      if (!mieux || note < mieux.note) mieux = {note, r, az};
+    }
+    const {r, az} = mieux, sa = Math.sin(az), ca = Math.cos(az), sp = Math.sin(pol), cp = Math.cos(pol);
+    const u = r.z * sp - r.y * cp;                /* la caméra, revenue dans le repère de l'île */
+    const dist = Math.max(40, (r.y * sp + r.z * cp - 3) / cp);
+    const w = u - (r.y * sp + r.z * cp - 3) / cp * sp;     /* le point regardé, à hauteur du sol */
+    return {az, pol, dist: Math.min(dist, vueIle().dist), cible: V3(r.x * ca + w * sa, 3, -r.x * sa + w * ca), ox: 0, oy: 0};
   }
   function voler(vue, duree) {
     const de = {az: etat.az, pol: etat.pol, dist: etat.dist, cible: etat.cible.clone(), ox: etat.ox, oy: etat.oy};
@@ -652,6 +843,17 @@ function demarrer(gltf) {
     if (calme || duree === 0) { Object.assign(etat, vue, {cible: vue.cible.clone()}); vol = null; return; }
     vol = {t: 0, duree: duree || 1.5, de, a: vue};
   }
+  /* Tourner : autour du lieu choisi s'il y en a un, sinon autour de l'axe de l'île, même vue de près. D'un doigt, on fait
+   * ainsi défiler tout le tour de l'île (et de ses îlots) sans avoir à reculer d'abord. */
+  function autourDeLIle(c, da) {
+    const x = c.x, z = c.z, s = Math.sin(da), k = Math.cos(da);
+    c.x = x * k + z * s; c.z = z * k - x * s;
+    return c;
+  }
+  function tourner(da) {
+    etat.az += da;
+    if (!etat.lieu) autourDeLIle(etat.cible, da);
+  }
   function placerCamera(dt) {
     if (vol) {
       vol.t += dt / vol.duree;
@@ -661,14 +863,22 @@ function demarrer(gltf) {
       etat.cible.lerpVectors(de.cible, a.cible, k);
       if (vol.t >= 1) vol = null;
     } else {
-      if (Math.abs(inertie) > 0.0005) { etat.az += inertie * dt; inertie *= Math.pow(0.04, dt); }
+      if (Math.abs(inertie) > 0.0005) { tourner(inertie * dt); inertie *= Math.pow(0.04, dt); }
       repos += dt;
       if (!calme && !etat.lieu && !etat.quartier && !etat.pres && repos > 5 && doigts.size === 0) etat.az += dt * 0.035 * lisse((repos - 5) / 3);
     }
     const s = Math.sin(etat.pol);
     camera.position.set(etat.cible.x + etat.dist * s * Math.sin(etat.az), etat.cible.y + etat.dist * Math.cos(etat.pol),
       etat.cible.z + etat.dist * s * Math.cos(etat.az));
+    const r = Math.hypot(camera.position.x, camera.position.z);
+    camera.position.y = Math.max(camera.position.y, 4 + 18 * lisse((26 - r) / 16));     /* jamais dans l'eau ni dans la montagne */
     camera.lookAt(etat.cible);
+    /* plus on recule, plus la mer s'étend et plus la brume est loin : elle ne mange jamais les îlots du fond */
+    const etendue = Math.max(1, camera.position.y / 80), devant = Math.max(1, etat.dist * 0.05);
+    mer.position.set(camera.position.x, 0, camera.position.z);
+    mer.scale.set(etendue, etendue, 1);
+    mer.material.uniforms.uBrume.value.set(Math.max(150, etat.dist + LARGE + 20), Math.max(900, 1350 * etendue));
+    if (camera.near !== devant) { camera.near = devant; camera.far = 3000 * etendue; camera.updateProjectionMatrix(); }
     if (etat.ox || etat.oy) camera.setViewOffset(large, haut, etat.ox, etat.oy, large, haut);
     else if (camera.view) camera.clearViewOffset();
     ciel.position.copy(camera.position);
@@ -680,26 +890,48 @@ function demarrer(gltf) {
   const etiquette = $('etiquette'), retourB = $('retour'), aide = $('aide'), bulle = $('bulle'), barreQ = $('quartiers');
   const rayon = new THREE.Raycaster(), ecran = V3();
 
-  function viser(x, y) {                          /* le lieu sous le doigt, s'il y en a un */
-    const f = haut / (2 * Math.tan(camera.fov * Math.PI / 360));
-    const candidats = [];
-    lieux.forEach((l) => {
-      ecran.copy(l.centre).project(camera);
-      if (ecran.z > 1) return;
-      const sx = (ecran.x * 0.5 + 0.5) * large, sy = (-ecran.y * 0.5 + 0.5) * haut;
-      const r = Math.max(l.rayon * 0.85 * f / camera.position.distanceTo(l.centre), 30);
-      const d = Math.hypot(x - sx, y - sy) / r;
-      if (d < 1) candidats.push({l, d});
+  rayon.layers.enable(CALQUE_VISEE);
+  const parObjet = new Map(lieux.map((l) => [l.obj, l]));
+  const aViser = lieux.map((l) => l.obj).concat(terrain ? [terrain] : []);
+  const PORTEE = 28;                              /* en pixels : jusqu'où un toucher à côté d'un lieu compte encore pour lui */
+
+  /* Le lieu sous le doigt. D'abord celui qu'on voit à cet endroit précis (le plus proche de l'œil) ; s'il n'y en a pas,
+   * celui dont le bord ou l'étoile est le plus près. Dans un quartier, ses lieux passent avant ceux des voisins. */
+  function vise(x, y) {                           /* le lieu qu'on voit exactement là */
+    rayon.far = Infinity;
+    rayon.setFromCamera({x: x / large * 2 - 1, y: 1 - y / haut * 2}, camera);
+    const touche = rayon.intersectObjects(aViser, true)[0];
+    for (let o = touche && touche.object; o; o = o.parent) if (parObjet.has(o)) return parObjet.get(o);
+    return null;
+  }
+  function viser(x, y) {
+    const exact = vise(x, y), q = etat.quartier;
+    if (exact && (!q || exact.quartier === q)) return exact;
+    if (q) { const l = aCote(x, y, q.lieux); if (l) return l; }
+    return exact || aCote(x, y, lieux);
+  }
+  function aCote(x, y, parmi) {
+    const f = foyer(), candidats = [];
+    const ecartA = (px, py, pz) => { ecran.set(px, py, pz).project(camera); return ecran.z > 1 ? Infinity : Math.hypot((ecran.x * 0.5 + 0.5) * large - x, (0.5 - ecran.y * 0.5) * haut - y); };
+    parmi.forEach((l) => {
+      const r = l.rayon * 0.8 * f / camera.position.distanceTo(l.centre);
+      const d = Math.min(ecartA(l.centre.x, l.centre.y, l.centre.z) - r, ecartA(l.centre.x, l.haut + 2, l.centre.z) - r * 0.3) - (l === etat.lieu ? 8 : 0);
+      if (d < PORTEE) candidats.push({l, d});
     });
     candidats.sort((a, b) => a.d - b.d);
+    const dir = V3();
     for (const c of candidats) {                  /* caché derrière la montagne ? */
-      const but = pos.set(c.l.centre.x, c.l.haut, c.l.centre.z);
-      const dir = but.clone().sub(camera.position), longueur = dir.length();
+      dir.set(c.l.centre.x, c.l.haut, c.l.centre.z).sub(camera.position);
+      rayon.far = dir.length() - 3;
       rayon.set(camera.position, dir.normalize());
-      rayon.far = longueur - 3;
       if (!terrain || rayon.intersectObject(terrain, false).length === 0) return c.l;
     }
     return null;
+  }
+  function auSol(x, y, cible) {                   /* le point de l'île (à hauteur du sol) sous ce point de l'écran, ou null vers le ciel */
+    rayon.setFromCamera({x: x / large * 2 - 1, y: 1 - y / haut * 2}, camera);
+    const o = rayon.ray.origin, d = rayon.ray.direction;
+    return d.y > -0.05 ? null : cible.copy(o).addScaledVector(d, (2 - o.y) / d.y);
   }
 
   function memoire(nom) {
@@ -780,6 +1012,7 @@ function demarrer(gltf) {
     });
   }
 
+  function sauter(l, k) { if (!calme) l.saut = k; }
   let choisiA = -1e9;                             /* quand le lieu a été choisi */
   function choisir(l, sansVol, sansVoix) {
     if (etat.lieu !== l) choisiA = performance.now();
@@ -787,7 +1020,7 @@ function demarrer(gltf) {
     etat.lieu = l;
     etat.quartier = null;
     etat.pres = false;
-    l.saut = 1;
+    sauter(l, 1);
     montrerEtiquette(l);
     majBoutons();
     anneau.visible = true;
@@ -808,7 +1041,7 @@ function demarrer(gltf) {
     majBoutons();
     aide.classList.add('parti');
     memoire(null);
-    q.lieux.forEach((l, i) => { l.saut = 1 + i * 0.12; });
+    q.lieux.forEach((l, i) => sauter(l, 1 + Math.min(i, 8) * 0.12));
     dire(q.nom);
     voler(vueQuartier(q), 1.5);
   }
@@ -837,35 +1070,50 @@ function demarrer(gltf) {
    * dans la largeur d'une main). Si un autre lieu est à moins d'un doigt de celui qu'on touche, la vue s'approche
    * d'abord de ce coin de l'île : les lieux s'écartent, et le toucher suivant choisit sans se tromper. */
   const DOIGT = 44, AISE = 84;                    /* en pixels : l'écart minimal pour un doigt, l'écart visé après l'approche */
-  function approcher(l) {
+  function seulSousLeDoigt(l, x, y) {             /* assez grand à l'écran, et rien d'autre sous la pulpe du doigt */
+    if (2 * l.rayon * foyer() / camera.position.distanceTo(l.centre) < 28 || vise(x, y) !== l) return false;
+    for (let i = 0; i < 8; i++) { const v = vise(x + 16 * Math.cos(i / 8 * TAU), y + 16 * Math.sin(i / 8 * TAU)); if (v && v !== l) return false; }
+    return true;
+  }
+  function approcher(l, x, y) {
+    if (seulSousLeDoigt(l, x, y)) return false;
     ecran.copy(l.centre).project(camera);
     const sx = ecran.x * 0.5 * large, sy = ecran.y * 0.5 * haut;
-    let ecartVoisin = Infinity;                   /* l'écart, à l'écran, entre ce lieu et son plus proche voisin */
-    lieux.forEach((v) => {
+    let aLEcran = Infinity, surLIle = Infinity;   /* l'écart entre ce lieu et son plus proche voisin, à l'écran et sur l'île */
+    (etat.quartier && l.quartier === etat.quartier ? etat.quartier.lieux : lieux).forEach((v) => {
       if (v === l) return;
       ecran.copy(v.centre).project(camera);
-      if (ecran.z < 1) ecartVoisin = Math.min(ecartVoisin, Math.hypot(ecran.x * 0.5 * large - sx, ecran.y * 0.5 * haut - sy));
+      if (ecran.z < 1) aLEcran = Math.min(aLEcran, Math.hypot(ecran.x * 0.5 * large - sx, ecran.y * 0.5 * haut - sy));
     });
-    const dist = Math.max(46, etat.dist * ecartVoisin / AISE);
-    if (ecartVoisin >= DOIGT || dist > etat.dist * 0.8) return false;     /* assez de place, ou déjà tout près */
+    lieux.forEach((v) => { if (v !== l) surLIle = Math.min(surLIle, Math.hypot(v.centre.x - l.centre.x, v.centre.z - l.centre.z)); });
+    const pol = Math.min(etat.pol, 0.85);         /* d'un peu plus haut : les lieux se cachent moins l'un l'autre */
+    const dist = Math.max(46, foyer() * surLIle * 0.75 / AISE);
+    if (aLEcran >= DOIGT || dist > etat.dist * 0.8) return false;     /* assez de place, ou déjà tout près */
+    const cible = V3(l.centre.x, 2.5, l.centre.z), sous = auSol(x, y, tmpB);
+    if (sous && sous.distanceTo(cible) < 20) cible.lerp(sous, 0.5).setY(2.5);     /* entre ce lieu et le doigt : le voisin qu'on voulait reste en vue */
     etat.lieu = null; etat.quartier = null; etat.pres = true;
     etiquette.hidden = true;
     anneau.visible = false;
     majBoutons();
     aide.classList.add('parti');
     memoire(null);
-    l.saut = 1;
-    voler({az: etat.az, pol: etat.pol, dist, cible: V3(l.centre.x, l.bas + (l.haut - l.bas) * 0.42, l.centre.z), ox: 0, oy: 0}, 1.1);
+    sauter(l, 1);
+    approche = {l, quand: performance.now()};
+    voler({az: etat.az, pol, dist, cible, ox: 0, oy: 0}, 1.1);
     return true;
   }
+  let approche = {l: null, quand: -1e9};
   function toucher(x, y, auDoigt) {
+    /* deux touchers coup sur coup : le second vise encore ce que montrait la vue d'avant, et non ce qui vient d'arriver sous le doigt */
+    if (approche.l && performance.now() - approche.quand < 500) { choisir(approche.l); approche.l = null; return; }
+    approche.l = null;
     const l = viser(x, y);
     if (l) {
       /* le second toucher ouvre le jeu ; deux touchers coup sur coup (doigt qui rebondit) n'en font qu'un */
-      if (etat.lieu !== l && auDoigt && approcher(l)) return;
+      if (etat.lieu !== l && auDoigt && approcher(l, x, y)) return;
       if (etat.lieu !== l) choisir(l);
       else if (l.ouvert && performance.now() - choisiA > 600) ouvrir(l);
-      else if (!l.ouvert) { l.saut = 1; dire(phrase(l)); }
+      else if (!l.ouvert) { sauter(l, 1); dire(phrase(l)); }
     } else if (etat.lieu) retour();
   }
 
@@ -876,6 +1124,7 @@ function demarrer(gltf) {
     b.textContent = q.nom;
     b.style.setProperty('--quartier', q.couleur);
     b.setAttribute('aria-pressed', 'false');
+    b.title = quartiers[q.id].lieux.length + ' jeux';
     b.addEventListener('click', () => choisirQuartier(quartiers[q.id]));
     barreQ.appendChild(b);
   });
@@ -892,10 +1141,10 @@ function demarrer(gltf) {
   /* ----- doigts, souris, clavier ---------------------------------------- */
 
   const doigts = new Map();
-  let ecart = 0, angle2 = 0, glisse = false, dernierSurvol = 0;
+  let ecart = 0, angle2 = 0, milieu2 = null, glisse = false, dernierSurvol = 0;
   const deuxDoigts = () => {
     const d = [...doigts.values()];
-    return {ecart: Math.hypot(d[0].x - d[1].x, d[0].y - d[1].y), angle: Math.atan2(d[1].y - d[0].y, d[1].x - d[0].x)};
+    return {ecart: Math.hypot(d[0].x - d[1].x, d[0].y - d[1].y), angle: Math.atan2(d[1].y - d[0].y, d[1].x - d[0].x), x: (d[0].x + d[1].x) / 2, y: (d[0].y + d[1].y) / 2};
   };
   const local = (e) => { const r = canvas.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
 
@@ -906,7 +1155,7 @@ function demarrer(gltf) {
     doigts.set(e.pointerId, {x: p.x, y: p.y, x0: p.x, y0: p.y});
     if (doigts.size === 1) glisse = false;
     if (doigts.size >= 2) glisse = true;          /* plusieurs doigts : ce n'est plus un toucher */
-    if (doigts.size === 2) { const d = deuxDoigts(); ecart = d.ecart; angle2 = d.angle; }
+    if (doigts.size === 2) { const d = deuxDoigts(); ecart = d.ecart; angle2 = d.angle; milieu2 = d; }
     inertie = 0;
     repos = 0;
     canvas.classList.add('prise');
@@ -923,18 +1172,18 @@ function demarrer(gltf) {
       if (!glisse && Math.hypot(p.x - d.x0, p.y - d.y0) > (e.pointerType === 'mouse' ? 5 : 11)) glisse = true;
       if (glisse) {
         vol = null;
-        etat.az -= dx * 0.0052;
+        tourner(-dx * 0.0052);
         etat.pol = Math.min(1.36, Math.max(0.42, etat.pol - dy * 0.0036));
         inertie = -dx * 0.0052 * 30;
         aide.classList.add('parti');
       }
     } else if (doigts.size === 2) {
       const dd = deuxDoigts();
-      if (ecart > 0 && dd.ecart > 0) zoomer(ecart / dd.ecart);
+      if (ecart > 0 && dd.ecart > 0) zoomer(ecart / dd.ecart, milieu2, dd);
       let da = dd.angle - angle2;
       if (da > Math.PI) da -= TAU; else if (da < -Math.PI) da += TAU;
       if (dd.ecart > 40) etat.az += da;           /* doigts trop serrés : l'angle ne veut plus rien dire */
-      ecart = dd.ecart; angle2 = dd.angle;
+      ecart = dd.ecart; angle2 = dd.angle; milieu2 = dd;
       aide.classList.add('parti');
     }
     repos = 0;
@@ -953,14 +1202,37 @@ function demarrer(gltf) {
   canvas.addEventListener('pointerup', lacher);
   canvas.addEventListener('pointercancel', lacher);
   canvas.addEventListener('pointerleave', () => { bulle.hidden = true; canvas.classList.remove('cible'); });
-  canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoomer(Math.exp(e.deltaY * 0.0012)); repos = 0; }, {passive: false});
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); const p = local(e); zoomer(Math.exp(e.deltaY * 0.0012), p, p); repos = 0; }, {passive: false});
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  function zoomer(facteur) {
+  /* `de`, `vers` : le point pincé, avant et après (à la molette, la souris). Ce qu'il y a dessous y reste : on s'approche de
+   * ce qu'on montre, îlots compris, et non toujours du milieu de l'île. En reculant, la vue revient d'elle-même au centre. */
+  function zoomer(facteur, de, vers) {
     vol = null;
+    const tout = vueIle();
     /* de près, on regarde un lieu ; sans lieu choisi, on s'arrête au-dessus des arbres (sinon l'écran n'est plus que sapins) */
     const pres = etat.lieu ? 20 : etat.quartier ? 32 : 46;
-    etat.dist = Math.min(vueIle().dist * 1.25, Math.max(Math.min(pres, etat.dist), etat.dist * facteur));
+    placerCamera(0);
+    camera.updateMatrixWorld();
+    const avant = !etat.lieu && de ? auSol(de.x, de.y, V3()) : null;
+    etat.dist = Math.min(tout.dist * 1.1, Math.max(Math.min(pres, etat.dist), etat.dist * facteur));
+    if (etat.lieu) return;
+    const loin = lisse((etat.dist / tout.dist - 0.6) / 0.38);     /* 0 de près, 1 quand on revoit tout */
+    etat.cible.y = 2.5 + (tout.cible.y - 2.5) * loin;
+    if (avant) {
+      placerCamera(0);
+      camera.updateMatrixWorld();
+      const apres = auSol(vers.x, vers.y, V3());
+      if (apres) {
+        etat.cible.x += avant.x - apres.x; etat.cible.z += avant.z - apres.z;
+        const r = Math.hypot(etat.cible.x, etat.cible.z), trop = (LARGE - 6) / Math.max(r, 1);
+        if (trop < 1) { etat.cible.x *= trop; etat.cible.z *= trop; }
+      }
+    }
+    if (facteur > 1 || loin > 0.9) { etat.cible.x *= 1 - loin; etat.cible.z *= 1 - loin; }
+    const presAvant = etat.pres;
+    if (!etat.quartier) etat.pres = etat.dist < tout.dist * 0.85;
+    if (presAvant !== etat.pres) majBoutons();
   }
   function survoler(x, y) {
     const l = doigts.size ? null : viser(x, y);
@@ -979,7 +1251,7 @@ function demarrer(gltf) {
     if (cible && cible.closest && cible.closest('#liste, a, input, select, textarea')) return;
     if (zone.getBoundingClientRect().bottom < 80) return;
     const pas = {ArrowLeft: -0.2, ArrowRight: 0.2}[e.key];
-    if (pas) { voler(Object.assign({}, etat, {az: etat.az + pas, cible: etat.cible.clone()}), 0.3); repos = 0; e.preventDefault(); }
+    if (pas) { voler(Object.assign({}, etat, {az: etat.az + pas, cible: etat.lieu ? etat.cible.clone() : autourDeLIle(etat.cible.clone(), pas)}), 0.3); repos = 0; e.preventDefault(); }
     else if (e.key === 'ArrowUp' || e.key === '+') { zoomer(0.85); e.preventDefault(); }
     else if (e.key === 'ArrowDown' || e.key === '-') { zoomer(1.18); e.preventDefault(); }
     else if (e.key === 'Escape' && (etat.lieu || etat.quartier || etat.pres)) retour();
@@ -996,7 +1268,7 @@ function demarrer(gltf) {
 
   /* Quatre niveaux, du plus léger au plus beau. « pas » : les ombres sont redessinées une image sur « pas »
    * (le soleil est lent, et l'ombre du train peut avoir une image de retard sans que l'œil le voie). */
-  const NIVEAUX = [{pr: 0.75, ombres: 0}, {pr: 1, ombres: 0}, {pr: 1.5, ombres: 1024, pas: 3}, {pr: 2, ombres: 2048, pas: 2}];
+  const NIVEAUX = [{pr: 0.75, ombres: 0, arbres: 0.6}, {pr: 1, ombres: 0, arbres: 0.8}, {pr: 1.5, ombres: 1024, pas: 3}, {pr: 2, ombres: 2048, pas: 2}];
   const tactile = matchMedia('(pointer: coarse)').matches;
   let adapte = true;
   let niveau = tactile || (navigator.hardwareConcurrency || 8) <= 4 ? 2 : 3;
@@ -1011,6 +1283,7 @@ function demarrer(gltf) {
       soleil.shadow.mapSize.set(n.ombres, n.ombres);
       if (soleil.shadow.map) { soleil.shadow.map.dispose(); soleil.shadow.map = null; }
     }
+    arbres.forEach((im) => { im.count = Math.ceil(im.userData.tous * (n.arbres || 1)); });
     if (avant !== renderer.shadowMap.enabled) materiaux.forEach((m) => { m.needsUpdate = true; });
   }
   function tailler() {
@@ -1072,7 +1345,7 @@ function demarrer(gltf) {
       if (reste <= pas) { heure = heureVisee; heureVisee = null; } else heure = (heure + pas) % 1;
     } else heure = (heure + dt / DUREE_JOUR) % 1;
     reglerHeure(heure);
-    vivre(dt, temps);
+    vivre(dt);
     placerCamera(dt);
     mesure.images++;
     mesure.total++;
@@ -1085,7 +1358,7 @@ function demarrer(gltf) {
       if (!veille) jugerVitesse(mesure.ips, cale);
     }
     const n = NIVEAUX[niveau];
-    if (n.ombres && image % n.pas === 0) renderer.shadowMap.needsUpdate = true;
+    if (n.ombres && image % (veille ? n.pas * 3 : n.pas) === 0) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
     mesure.cpu += performance.now() - debut;
 
@@ -1130,22 +1403,30 @@ function demarrer(gltf) {
   window.ileDesJeux = {
     etat: () => ({ips: Math.round(mesure.ips), niveau, images: mesure.total, heure, lieu: etat.lieu && etat.lieu.nom,
       quartier: etat.quartier && etat.quartier.id, pres: etat.pres, enVol: !!vol, enMarche: !!boucleId, veille, plafond30, muet,
-      az: etat.az, dist: etat.dist, pol: etat.pol, camY: camera.position.y, cpuMs: Math.round(mesure.cpuMs * 100) / 100,
+      az: etat.az, dist: etat.dist, distTout: vueIle().dist, pol: etat.pol, camY: camera.position.y, cpuMs: Math.round(mesure.cpuMs * 100) / 100,
       pixels: renderer.getPixelRatio(), ombres: renderer.shadowMap.enabled ? soleil.shadow.mapSize.x : 0,
       appels: renderer.info.render.calls, triangles: renderer.info.render.triangles}),
-    lieux: () => lieux.map((l) => {
-      ecran.copy(l.centre).project(camera);
-      return {nom: l.nom, ouvert: l.ouvert, x: (ecran.x * 0.5 + 0.5) * large, y: (-ecran.y * 0.5 + 0.5) * haut, cache: viserCache(l)};
-    }),
+    lieux: () => lieux.map(situer),
+    lieu: (nom) => { const l = lieux.find((x) => x.nom === nom); return l && situer(l); },
     heure: (h) => { heure = h; heureVisee = null; },
     niveau: (n, fige) => { niveau = n; adapte = !fige; reglerQualite(); },
     choisir: (nom) => { const l = lieux.find((x) => x.nom === nom); if (l) choisir(l, true, true); return !!l; },
     repos: (s) => { repos = s; },
+    tourner: (az) => { vol = null; inertie = 0; etat.az = az; repos = 0; placerCamera(0); camera.updateMatrixWorld(); },
+    viser: (x, y) => { const l = viser(x, y); return l && l.nom; },
+    /* ce qui bouge sur l'eau, et la distance à la terre la plus proche */
+    surLEau: () => voiliers.map((b) => ({nom: 'voilier', x: b.o.position.x, z: b.o.position.z}))
+      .concat(baleine.visible ? [{nom: 'baleine', x: baleine.position.x, z: baleine.position.z}] : []).map((o) => Object.assign(o, {terre: auLarge(o.x, o.z)})),
+    avancer: (s) => { for (let i = 0; i < s * 20; i++) vivre(0.05); },      /* s secondes de vie d'un coup, sans dessiner */
+    quartiers: () => D.quartiers.map((q) => ({id: q.id, lieux: quartiers[q.id].lieux.map((l) => l.nom)})),
+    retour,
+    baleine: () => { baleineEtat.t = 17; },
     juger: (ips, cale) => { const a = adapte; adapte = true; mesure.total = Math.max(mesure.total, 41); jugerVitesse(ips, cale); adapte = a; return niveau; },
     renderer
   };
-  function viserCache(l) {
+  function situer(l) {                            /* où est ce lieu à l'écran, et le toucher là le choisit-il ? */
     ecran.copy(l.centre).project(camera);
-    return viser((ecran.x * 0.5 + 0.5) * large, (-ecran.y * 0.5 + 0.5) * haut) !== l;
+    const x = (ecran.x * 0.5 + 0.5) * large, y = (-ecran.y * 0.5 + 0.5) * haut;
+    return {nom: l.nom, ouvert: l.ouvert, x, y, cache: viser(x, y) !== l};
   }
 }
