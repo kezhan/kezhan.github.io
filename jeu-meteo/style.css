@@ -38,6 +38,11 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 
 [data-temps="pluie"] .soleil, [data-temps="neige"] .soleil, [data-temps="orage"] .soleil, #paysage[data-arc="1"] .soleil { opacity: 0; }
 .arc { opacity: 0; transition: opacity .4s; }
 [data-arc="1"] .arc { opacity: .92; transition: opacity 1.4s; }
+[data-peins] .arc { opacity: 1; }
+.bande { transition: stroke .3s; }
+.bande.vide { stroke: #fff; opacity: .85; }
+.bande.vise { stroke-dasharray: 26 12; animation: attend 1s ease-in-out infinite alternate; }
+@keyframes attend { from { opacity: .45; } to { opacity: 1; } }
 .lueur { opacity: 0; transition: opacity .4s; pointer-events: none; }
 [data-arc="1"] .lueur { opacity: .7; }
 
@@ -144,7 +149,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 
 @keyframes hop { 30% { transform: translateY(-34px); } 55% { transform: translateY(0); } 75% { transform: translateY(-12px); } }
 g[class^="w-"] { display: none; }
 .p-parapluie .w-parapluie, .p-cire .w-cire, .p-bottes .w-bottes, .p-maillot .w-maillot, .p-manteau .w-manteau, .p-moufles .w-moufles,
-.p-lunettes .w-lunettes, .p-echarpe .w-echarpe, .p-bonnet .w-bonnet, .p-chapeau .w-chapeau { display: inline; animation: enfile .35s; }
+.p-lunettes .w-lunettes, .p-echarpe .w-echarpe, .p-bonnet .w-bonnet, .p-chapeau .w-chapeau, .p-micro .w-micro { display: inline; animation: enfile .35s; }
+[data-vise] #lou .corps { filter: drop-shadow(0 0 9px #fff) drop-shadow(0 0 16px #ffd94f); }
 @keyframes enfile { from { opacity: 0; transform: translateY(-14px); } }
 .p-bottes .pied { display: none; }
 
@@ -268,6 +274,17 @@ h2 { font-size: clamp(1.7rem, 4.6vw, 2.4rem); }
 .t-thermo { aspect-ratio: 260 / 480; --t: 500px !important; } .t-giro { aspect-ratio: 1; --t: 380px !important; } .t-pluvio { aspect-ratio: 260 / 420; --t: 440px !important; }
 .t-jours { aspect-ratio: 520 / 430; --t: 420px !important; } .t-nuage { aspect-ratio: 440 / 330; --t: 350px !important; } .t-album { aspect-ratio: 560 / 400; --t: 420px !important; }
 .t-orbite { aspect-ratio: 560 / 380; --t: 420px !important; } .t-carte { aspect-ratio: 520 / 420; --t: 440px !important; }
+.t-bocal { aspect-ratio: 560 / 432; --t: 432px !important; } .t-graphe { aspect-ratio: 560 / 412; --t: 412px !important; }
+.reglable { cursor: ns-resize; touch-action: none; outline: none; -webkit-user-select: none; user-select: none; } .reglable:focus-visible { filter: drop-shadow(0 0 0 #1f6fd0) drop-shadow(0 0 5px #1f6fd0); }
+.tEtat { font-size: 23px; font-weight: 800; text-anchor: middle; } .tJour { font-size: 19px; font-weight: 700; text-anchor: middle; }
+.t-graphe .tTitre { font-size: 22px; } .t-graphe .tNum { font-size: 19px; }
+.b-glace, .b-liquide, .b-bulles, .b-vapeur, .b-froid { opacity: 0; transition: opacity .4s; }
+[data-etat="glace"] .b-glace, [data-etat="glace"] .b-froid, [data-etat="liquide"] .b-liquide, [data-etat="vapeur"] .b-liquide, [data-etat="vapeur"] .b-bulles, [data-etat="vapeur"] .b-vapeur { opacity: 1; }
+.b-flamme { transform: scale(var(--feu, 0)); transition: transform .3s; }
+[data-etat="vapeur"] .bulleB { animation: bout 1.6s linear infinite; } [data-etat="vapeur"] .bouffee { animation: fume 2s ease-in-out infinite alternate; }
+@keyframes bout { from { transform: translateY(14px); opacity: 0; } 25% { opacity: .9; } to { transform: translateY(-58px); opacity: 0; } }
+@keyframes fume { from { transform: translateY(6px); } to { transform: translateY(-8px); } }
+.zone.survol circle { fill: #fff1b8; stroke-dasharray: none; stroke-width: 5; }
 .ombre { fill: rgba(38, 48, 79, .24); }
 #tableau text { font-family: "Baloo 2", sans-serif; fill: var(--encre); }
 .tTitre { font-size: 24px; font-weight: 800; text-anchor: middle; }
@@ -328,6 +345,14 @@ body[data-age="4"] .nom { position: absolute; width: 1px; height: 1px; overflow:
 .opt.pas { width: 68px; height: 68px; border-radius: 50%; font-size: 1.4rem; font-weight: 800; }
 .opt.pas.froid { background: #d6efff; } .opt.pas.chaud { background: #ffe0da; }
 .opt.valider { border-radius: 34px; margin-left: 10px; }
+.opt.valider .ic { width: 34px; height: 34px; vertical-align: middle; margin-right: 6px; }
+.regle .opt.image { width: clamp(92px, 15vw, 124px); } .regle .opt.image.froid { background: #d6efff; } .regle .opt.image.chaud { background: #fff1b8; }
+.opt.pot { width: clamp(64px, 10.6vw, 92px); aspect-ratio: 1; border-radius: 50%; padding: 7px; display: grid; }
+.opt.pot .tache { border-radius: 50%; border: 3px solid var(--encre); } .opt.pot .nom { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.opt.pot.oui { opacity: .5; } .opt.pot.oui .tache { transform: scale(.55); transition: transform .3s; }
+.opt.glisse { touch-action: none; -webkit-user-select: none; user-select: none; }
+.opt.porte { z-index: 9; transition: none; box-shadow: 0 14px 18px rgba(38, 48, 79, .3); cursor: grabbing; }
+#frise li .ic { width: 34px; height: 34px; display: block; }
 .ordre .rang { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--menthe); color: #fff; margin-right: 8px; font-size: 1rem; }
 .ordre .opt.oui::after { display: none; }
 .geste { background: var(--papier); border-radius: 18px; padding: 10px 20px; font-weight: 700; font-size: 1.1rem; border: 3px dashed var(--bois3); }
@@ -371,7 +396,7 @@ body[data-type="cycle"] #bulle { bottom: auto; top: calc(var(--ch) + 10px + var(
   .opt.image, .serre .opt.image { width: clamp(72px, 28vw, 104px); border-radius: 18px; }
   .serre .opt.image { width: clamp(72px, 27vw, 96px); }
   .opt.texte { font-size: 1rem; min-height: 52px; padding: 6px 14px; }
-  .opt.pas { width: 58px; height: 58px; }
+  .opt.pas { width: 58px; height: 58px; } .opt.pot { width: clamp(58px, 19vw, 76px); padding: 6px; } .opt.valider .ic { width: 28px; height: 28px; }
   #savoir { flex-direction: column; gap: 8px; } #savoirTexte { font-size: 1rem; padding: 8px 12px; }
   #bulle { font-size: 1rem; }
   #frise li b { font-size: .9rem; }
@@ -409,7 +434,7 @@ body[data-type="cycle"] #bulle { bottom: auto; top: calc(var(--ch) + 10px + var(
 @media (max-height: 480px) and (orientation: landscape) { body[data-ecran="jeu"] #tourne { display: block; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  [data-temps="orage"] .eclair { opacity: 1; }
+  [data-temps="orage"] .eclair { opacity: 1; } .bande.vise { opacity: .8; }
   .manche { transform: rotate(68deg); } [data-temps="vent"] .manche, [data-temps="orage"] .manche { transform: rotate(0deg); }
   [data-temps="vent"] .giro, [data-temps="orage"] .giro { transform: rotate(180deg); }
 }
