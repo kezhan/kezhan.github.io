@@ -1,5 +1,5 @@
 /* La tournée du traîneau : les tableaux et la règle du jeu.
- * Ce fichier sert à la page (window.Tournee) et au script de vérification (node verifier-niveaux.js).
+ * Ce fichier sert à la page (window.Tournee) et au script de vérification (node verifier.js).
  *
  * Grille : « . » neige, « M » maison à livrer, « # » sapin, « @ » bonhomme de neige (obstacles),
  *          « ^ > v < » départ du traîneau et sa direction.
