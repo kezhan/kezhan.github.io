@@ -1,13 +1,18 @@
 // Contrôle du moulin à mots : node verifier.js
 // 1) on relit chaque mot (syllabes, sons, dessin) ; 2) on fabrique des centaines de séries pour chaque sac et chaque niveau,
-// et on exige que chaque question ait une seule bonne réponse, sans piège ambigu.
+// et on exige que chaque question ait une seule bonne réponse, sans piège ambigu ;
+// 3) tout mot affiché (réponse, piège, phrase, devinette) doit être dans lexique.js : aucune orthographe inventée.
 'use strict';
-var M = require('./donnees.js'), D = require('./dessins.js'), MOTS = M.mots, B = M.brut, erreurs = 0, total = 0;
+var M = require('./donnees.js'), D = require('./dessins.js'), LEXIQUE = new Set(require('./lexique.js')), MOTS = M.mots, B = M.brut, erreurs = 0, total = 0;
 function dire(ok, quoi, detail) { total++; if (!ok) { erreurs++; console.log('  FAUX ' + quoi + (detail ? ' : ' + detail : '')); } }
 function titre(t) { console.log('\n' + t); }
 function unique(t) { return new Set(t).size === t.length; }
 // Un hasard qu'on peut rejouer (pour retrouver une série fautive).
 function graine(n) { var g = n * 7919 + 17; return function () { g = (g * 16807) % 2147483647; return g / 2147483647; }; }
+
+// Les mots d'un texte, sans la ponctuation ni le trou.
+function motsDe(t) { return String(t).split(/[\s’]+/).map(function (w) { return w.replace(/[.,!?:;«»_]/g, '').toLowerCase(); }).filter(Boolean); }
+function vrais(t, ou) { motsDe(t).forEach(function (w) { dire(LEXIQUE.has(w), ou, '« ' + w + ' » n’est pas dans lexique.js (mot inventé ou faute de frappe ?)'); }); }
 
 titre('Les mots');
 var VOYELLES = ['a', 'i', 'o', 'ou', 'on', 'an', 'in', 'oi', 'é', 'è', 'eu'];
@@ -68,6 +73,24 @@ B.PLURIELS_SX.forEach(function (p) { dire(p[1] === p[0] + 's' || p[1] === p[0] +
 B.PLURIELS_AL.forEach(function (p) { dire(unique(p[2].concat(p[1])), p[0], 'pluriel en double'); });
 dire(unique(B.GENRES_VOYELLE.map(function (x) { return x[0]; })) && B.GENRES_VOYELLE.every(function (x) { return /^[aeiouyéèêâîôœ]/.test(x[0]); }), 'un ou une', 'il faut des mots à voyelle, sans double');
 
+titre('Le lexique : aucun mot inventé');
+(function () {
+  Object.keys(MOTS).forEach(function (k) { vrais(MOTS[k].m, 'mot illustré'); });
+  B.DEVINETTES.forEach(function (d) { vrais(d[0], 'devinette'); vrais(d[2], 'devinette'); });
+  [1, 2, 3].forEach(function (n) {
+    B.FAMILLES[n].forEach(function (f) { f[0].concat(f[1]).forEach(function (w) { vrais(w, 'famille'); }); });
+    B.PHRASES[n].forEach(function (p) { [p[0], p[1]].concat(p[2]).forEach(function (w) { vrais(w, 'phrase'); }); });
+  });
+  B.GENRES_VOYELLE.forEach(function (x) { vrais(x[0], 'un ou une'); });
+  B.FEMININS.forEach(function (f) { [f[0], f[1]].concat(f[2]).forEach(function (w) { vrais(w, 'féminin'); }); });
+  B.DETERMINANTS.forEach(function (p) { [p[0], p[1]].concat(p[2]).forEach(function (w) { vrais(w, 'déterminant'); }); });
+  B.PLURIELS_SX.forEach(function (p) { vrais(p[0], 'pluriel'); vrais(p[1], 'pluriel'); });
+  B.PLURIELS_AL.forEach(function (p) { [p[0], p[1]].concat(p[2]).forEach(function (w) { vrais(w, 'pluriel'); }); });
+  var libres = Array.from(LEXIQUE).filter(function (w) { return !/^[a-zàâçéèêëîïôöùûüœ-]+$/.test(w); });
+  dire(!libres.length, 'lexique', 'entrée mal écrite : ' + libres.join(' '));
+  console.log('  ' + LEXIQUE.size + ' mots dans le lexique');
+})();
+
 titre('Les séries (400 tirages par sac et par niveau)');
 var formes = {};   // tous les faux mots fabriqués par « le son caché », pour les relire à l'œil
 var CONTROLES = {
@@ -105,13 +128,22 @@ var CONTROLES = {
       for (var i = 0; i < q.choix.length; i++) {
         var x = q.choix[i], f = q.avant + x + q.apres; if (x === q.bon) continue;
         if (M.pareils(x, q.bon)) return 'piège qui se prononce pareil : ' + x;
-        if (B.FAUX_AMIS.indexOf(f) >= 0 || Object.keys(MOTS).some(function (k) { return MOTS[k].m === f; })) return 'piège qui fait un vrai mot : ' + f;
+        if (B.FAUX_AMIS.indexOf(f) >= 0 || LEXIQUE.has(f) || Object.keys(MOTS).some(function (k) { return MOTS[k].m === f; })) return 'piège qui fait un vrai mot : ' + f;
         formes[f] = 1;
       }
     }
     if (q.forme === 'famille' && (q.choix.length !== 4 || q.famille.indexOf(q.bon) >= 0)) return 'famille';
     if (q.forme === 'genre' && q.mot && (MOTS[q.mot].g === 'm') !== (q.bon === 'un')) return 'genre';
     if (q.forme === 'pluriel' && q.choix.length !== 3) return 'pluriel';
+    if (q.forme === 'fin' && (q.choix.join() !== 's,x' || q.singulier + q.bon !== q.pluriel)) return 'fin du pluriel';
+    // tout ce qui s'affiche comme un mot est un vrai mot (les lettres et les graphèmes à choisir ne sont pas des mots)
+    if (q.forme !== 'lettre' && q.forme !== 'cache' && q.forme !== 'fin') {
+      var faux = q.choix.concat([q.texte || '', q.masculin || '', q.singulier || '', q.phrase || '']).filter(function (t) { return motsDe(t).some(function (w) { return !LEXIQUE.has(w); }); });
+      if (faux.length) return 'mot absent du lexique : ' + faux.join(', ');
+    }
+    if (q.forme === 'feminin' || q.forme === 'pluriel') {   // un piège ne redonne ni la question ni un mot qui se dit comme la réponse
+      if (q.forme === 'feminin' && q.choix.indexOf(q.masculin) >= 0) return 'le masculin parmi les choix';
+    }
     return '';
   },
   ordre: function (q, niv, id) {
@@ -151,7 +183,7 @@ var CONTROLES = {
   });
 });
 
-titre('Les faux mots du « son caché », à relire : aucun ne doit être un vrai mot');
+titre('Les faux mots du « son caché » (jamais affichés : seul le graphème l’est), à relire : aucun ne doit être un vrai mot');
 console.log('  ' + Object.keys(formes).sort().join(' '));
 
 console.log('\n' + (erreurs ? erreurs + ' erreur(s) sur ' + total + ' contrôles.' : 'Tout est bon : ' + total + ' contrôles.'));
