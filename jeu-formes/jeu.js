@@ -403,16 +403,22 @@
     }
     prise.addEventListener('pointerup', fin); prise.addEventListener('pointercancel', fin);
   }
+  // tournée tout près d'un bord, une pièce dépasserait de l'écran : elle glisse juste assez pour rester entière
+  function entiere(p) {
+    var e = emprise(p), u = E.u, x0 = (6 - E.O.x) / u - e.x0, x1 = (window.innerWidth - 6 - E.O.x) / u - e.x1, y0 = (Z.haut - E.O.y) / u - e.y0, y1 = (window.innerHeight - 6 - E.O.y) / u - e.y1;
+    var x = x0 <= x1 ? Math.max(x0, Math.min(x1, p.x)) : p.x, y = y0 <= y1 ? Math.max(y0, Math.min(y1, p.y)) : p.y;
+    if (x !== p.x || y !== p.y) { p.x = x; p.y = y; poserEl(p); }
+  }
   function tourner(p) {
     p.tours += E.defi.pas; son.tourne(); poserEl(p);
-    if (!p.reserve) evaluer(p, true); else retasser(p);
+    if (!p.reserve) { entiere(p); evaluer(p, true); } else retasser(p);
   }
   function retourner() {
     var p = E.choisie && !E.choisie.fige ? E.choisie : null;
     if (!p || !chirale(p.pts)) p = E.pieces.filter(function (q) { return !q.fige && chirale(q.pts); })[0];
     if (!p) return;
     choisir(p); p.envers = !p.envers; p.ok = false; son.tourne(); p.el.style.zIndex = ++E.z; poserEl(p);
-    if (!p.reserve) evaluer(p, true); else retasser(p);
+    if (!p.reserve) { entiere(p); evaluer(p, true); } else retasser(p);
   }
   function lacher(p) {
     // lâchée sur l'étagère : elle retourne à sa place de repos

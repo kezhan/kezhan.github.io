@@ -2,7 +2,9 @@
  * de l'étagère), sauvegarde abîmée, localStorage interdit, paquet de cartes absent, pas de voix, son coupé, mouvement
  * réduit, doubles touchers, deux doigts, rechargement et changement de taille en cours de partie, variété des parties.
  *   node jeu-formes/outils/robustesse.js [--tailles 1180x820,390x844]     (le site doit être servi sur http://localhost:8123) */
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'), D = require('../defis.js');
+// l'ordre des défis peut changer : on les cherche par leur sorte, et les étoiles se rangent selon « memo »
+const rang = (age, type) => D[age].findIndex(d => d.type === type);
 const URL0 = 'http://localhost:8123/jeu-formes/';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const TAILLES = String(arg('tailles', '1180x820,820x1180,1024x768,844x390,390x844')).split(',').map(t => t.split('x').map(Number));
@@ -136,7 +138,7 @@ const ETAGERE = () => {
 
   // 5. Le paquet : donné à la fin d'une étape, une seule fois même si on rejoue.
   { const nom = 'paquet';
-    const m = JSON.parse(JSON.stringify(TOUT)); m[4].etoiles = [3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const m = JSON.parse(JSON.stringify(TOUT)); m[4].etoiles = Array(12).fill(0); [0, 1, 2].forEach(n => { m[4].etoiles[D[4][n].memo] = 3; });
     const { ctx, page, tap, defi, finir } = await ouvrir(nav, nom, {}, async p => { await p.addInitScript(x => { if (!localStorage.getItem('atelier-formes')) localStorage.setItem('atelier-formes', x); }, JSON.stringify(m)); });
     await defi('4', 3); await finir(); await page.waitForTimeout(400);
     if (!await page.locator('#paquet').isVisible()) note(nom, 'pas de paquet à la fin de l’étape');
@@ -226,12 +228,12 @@ const ETAGERE = () => {
     const { ctx, page, tap, defi } = await ouvrir(nav, nom, {}, async p => { await p.addInitScript(m => { localStorage.setItem('atelier-formes', m); }, JSON.stringify(TOUT)); });
     const vus = { compte: {}, choix: {}, mesure: {}, figure4: {}, tournees: {} };
     for (let k = 0; k < 6; k++) {
-      await defi('7', 1); vus.compte[JSON.stringify(await page.evaluate(() => Atelier.etat.etape.pts))] = 1;
-      await defi('7', 7); vus.mesure[JSON.stringify(await page.evaluate(() => Atelier.etat.etape.dessin))] = 1; vus.choix[await page.$$eval('#reponses button', b => b.map(x => x.textContent).join())] = 1;
+      await defi('7', rang(7, 'compte')); vus.compte[JSON.stringify(await page.evaluate(() => Atelier.etat.etape.pts))] = 1;
+      await defi('7', rang(7, 'mesure')); vus.mesure[JSON.stringify(await page.evaluate(() => Atelier.etat.etape.dessin))] = 1; vus.choix[await page.$$eval('#reponses button', b => b.map(x => x.textContent).join())] = 1;
     }
     await tap('#plan'); await tap('#changer');
-    for (let k = 0; k < 6; k++) { await defi('4', 10); vus.figure4[await page.evaluate(() => Atelier.etat.fig.miroir)] = 1; vus.tournees[await page.evaluate(() => Atelier.etat.pieces.map(p => p.t + ':' + ((p.tours % 8) + 8) % 8).sort().join())] = 1; }
-    Object.keys(vus).forEach(k => { if (Object.keys(vus[k]).length < 2) note(nom, k + ' : toujours pareil en 6 parties'); });
+    for (let k = 0; k < 10; k++) { await defi('4', 10); vus.figure4[await page.evaluate(() => Atelier.etat.fig.miroir)] = 1; vus.tournees[await page.evaluate(() => Atelier.etat.pieces.map(p => p.t + ':' + ((p.tours % 8) + 8) % 8).sort().join())] = 1; }
+    Object.keys(vus).forEach(k => { if (Object.keys(vus[k]).length < 2) note(nom, k + ' : toujours pareil d’une partie à l’autre'); });
     await ctx.close(); }
 
   await nav.close();
