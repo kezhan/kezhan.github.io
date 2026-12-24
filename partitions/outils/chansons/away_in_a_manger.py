@@ -57,6 +57,72 @@ CHANSON = dict(
         天 | 上 明 亮 _ | 星 星， 静 _ | 静 地 守 | 望，
         小 _ | 小 的 主 | 耶 稣， 睡 _ | 在 干 草 | 上。""",
   ),
+  couplets=[
+    dict(
+      fr="""
+        Le | bœuf qui mu- _ | git a ré- _ | veil- lé l'en- | fant,
+        mais _ | Jé- sus, si | sa- ge, ne _ | pleu- re pour- | tant.
+        Je | t'ai- me, Jé- _ | sus, du ciel _ | veil- le sur | moi,
+        et _ | res- te, mon | roi, jus- qu'au _ | jour sous mon | toit.""",
+      en="""
+        The | cat- tle are _ | low- ing, the _ | ba- by a- | wakes,
+        but _ | lit- tle Lord | Je- sus, no _ | cry- ing he | makes.
+        I | love thee, Lord _ | Je- sus; look _ | down from the | sky,
+        and _ | stay by my | cra- dle till _ | morn- ing is | nigh.""",
+      it="""
+        Il | bu- e mug- _ | gi- sce, si _ | sve- glia Ge- | sù,
+        ma _ | lui, co- sì | buo- no, non _ | pian- ge mai | più.
+        Io | t'a- mo, Ge- _ | sù, dal tuo _ | cie- lo las- | sù,
+        ri- _ | ma- ni vi- | ci- no, la _ | not- te, quag- | giù.""",
+      lb="""
+        Am | Stall blä- ren _ | d'Kéi, an dat _ | Kënd- chen er- | wächt,
+        mä _ | Je- sus, dee | Kleng- en, kräischt _ | net an der | Nuecht.
+        Ech | hunn dech gär, _ | Je- sus, vum _ | Him- mel kuck | rof,
+        a _ | bleif bei mer | sto- en, bis _ | muer, wann ech | schlof.""",
+      de="""
+        Die | Rin- der, sie _ | brül- len, das _ | Kind- lein er- | wacht,
+        doch _ | Je- sus, der | Klei- ne, er _ | weint nicht, er | lacht.
+        Ich | lieb dich, Herr _ | Je- sus, schau _ | nie- der zu | mir,
+        und _ | bleib an der | Wie- ge bis _ | mor- gens früh | hier.""",
+      zh="""
+        牛 | 儿 哞 哞 _ | 叫 着， 宝 _ | 宝 睁 眼 | 瞧，
+        小 _ | 小 的 主 | 耶 稣， 不 _ | 哭 也 不 | 闹。
+        我 | 爱 你 主 _ | 耶 稣， 请 _ | 看 我 一 | 眼，
+        守 _ | 在 我 小 | 床 边， 直 _ | 到 天 亮 | 前。""",
+    ),
+    dict(
+      fr="""
+        Sois | près de moi, _ | Jé- sus, de- _ | meu- re tou- | jours,
+        et _ | gar- de- moi | bien, don- ne- _ | moi ton a- | mour.
+        Bé- | nis les en- _ | fants que tu _ | tiens dans tes | bras,
+        et _ | prends- nous au | ciel pour y _ | vi- vre là- | bas.""",
+      en="""
+        Be | near me, Lord _ | Je- sus; I _ | ask thee to | stay
+        close _ | by me for- | ev- er, and _ | love me, I | pray.
+        Bless | all the dear _ | chil- dren in _ | thy ten- der | care,
+        and _ | fit us for | heav- en to _ | live with thee | there.""",
+      it="""
+        Vi- | ci- no~a me _ | re- sta, Si- _ | gno- re Ge- | sù,
+        per _ | sem- pre~al mio | fian- co, vo- _ | glia- mi ben | tu.
+        Pro- | teg- gi~i bam- _ | bi- ni col _ | tuo gran- de~a- | mor,
+        e _ | por- ta- ci~in | cie- lo, vi- _ | ci- no~al tuo | cuor.""",
+      lb="""
+        Bleif | no bei mer, _ | Je- sus, ver- _ | looss mech dach | net,
+        hief _ | gär mech a | bleif all déi _ | Zäit bei mäim | Bett.
+        A | seen all déi _ | Kan- ner, déi _ | kleng an déi | grouss,
+        a _ | huel eis bei | dech an den _ | Him- mel, op | d'Schouss.""",
+      de="""
+        Sei | nah mir, Herr _ | Je- sus, ver- _ | lass mich doch | nicht,
+        bleib _ | im- mer mir | na- he, mein _ | Trost und mein | Licht.
+        Und | seg- ne die _ | Kin- der auf _ | Er- den so | weit,
+        und _ | mach uns im | Him- mel zu _ | le- ben be- | reit.""",
+      zh="""
+        主 | 耶 稣 请 _ | 靠 近， 永 _ | 远 别 离 | 开，
+        一 _ | 直 在 我 | 身 旁， 给 _ | 我 你 的 | 爱。
+        保 | 佑 所 有 _ | 孩 子， 都 _ | 在 你 怀 | 里，
+        带 _ | 我 们 到 | 天 上， 永 _ | 远 在 一 | 起。""",
+    ),
+  ],
   niveaux={
     # la main gauche berce en croches, toujours sous le chant
     8: dict(pedale=True,
