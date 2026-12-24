@@ -4,87 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le potager des saisons</title>
-<meta name="description" content="Semer, arroser, voir pousser, récolter&nbsp;: un potager qui grandit vraiment, avec des expériences sur les plantes, pour les enfants de 4 et 7 ans.">
-<meta name="theme-color" content="#5a8f3c">
+<meta name="description" content="Semer, arroser, voir pousser : un jeu de jardinage et de sciences pour les enfants de 4 et 7 ans, avec des expériences, des abeilles, un calendrier et du compost.">
+<meta name="theme-color" content="#3f6b3a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Caveat:wght@700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-saison="ete" data-ecran="accueil">
+<body data-saison="printemps" data-ecran="accueil">
 
-<!-- Le jardin : le même paysage, repeint par chaque saison (la clôture et les sillons sont posés par jeu.js) -->
+<!-- Le jardin : le même potager, repeint par chaque saison (la haie, la clôture et les planches sont posées par jeu.js) -->
 <svg id="decor" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
     <linearGradient id="g-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ciel1"/><stop offset=".6" class="ciel2"/><stop offset="1" class="ciel3"/></linearGradient>
-    <radialGradient id="g-halo"><stop offset="0" stop-color="#fff8d6" stop-opacity=".9"/><stop offset=".4" stop-color="#fff8d6" stop-opacity=".25"/><stop offset="1" stop-color="#fff8d6" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g-halo"><stop offset="0" stop-color="#fff8d6" stop-opacity=".85"/><stop offset=".4" stop-color="#fff8d6" stop-opacity=".25"/><stop offset="1" stop-color="#fff8d6" stop-opacity="0"/></radialGradient>
   </defs>
   <rect width="1200" height="800" fill="url(#g-ciel)"/>
-  <g class="astre"><circle cx="960" cy="150" r="190" fill="url(#g-halo)"/><circle class="disque" cx="960" cy="150" r="52"/></g>
-  <path class="loin1" d="M0 430C150 360 300 380 440 420S720 350 880 400 1100 370 1200 410V800H0Z"/>
-  <path class="loin2" d="M0 486C170 440 340 452 510 478S830 436 990 468 1140 458 1200 470V800H0Z"/>
-  <g class="pommier" transform="translate(150 560)">
-    <path class="tronc" d="M-16 6Q-8-70-12-150L14-150Q8-70 18 6Z"/>
-    <g class="feuillage"><circle cx="-62" cy="-170" r="58"/><circle cx="64" cy="-176" r="60"/><circle cx="0" cy="-222" r="72"/><circle cx="-4" cy="-150" r="52"/><circle class="clair" cx="-26" cy="-246" r="40"/><circle class="clair" cx="40" cy="-200" r="34"/></g>
-    <g class="pommes"><circle cx="-60" cy="-160" r="11"/><circle cx="-10" cy="-196" r="11"/><circle cx="50" cy="-150" r="11"/><circle cx="72" cy="-208" r="11"/><circle cx="14" cy="-256" r="11"/><circle cx="-44" cy="-226" r="11"/></g>
-    <g class="neige"><ellipse cx="0" cy="-286" rx="48" ry="10"/><ellipse cx="-70" cy="-218" rx="30" ry="8"/><ellipse cx="74" cy="-228" rx="30" ry="8"/></g>
+  <g class="astre"><circle cx="960" cy="150" r="190" fill="url(#g-halo)"/><circle class="disque" cx="960" cy="150" r="48"/></g>
+  <g class="nuages">
+    <g class="nuage n1"><ellipse cx="220" cy="150" rx="90" ry="26"/><ellipse cx="180" cy="134" rx="46" ry="26"/><ellipse cx="250" cy="126" rx="56" ry="32"/></g>
+    <g class="nuage n2"><ellipse cx="640" cy="96" rx="70" ry="20"/><ellipse cx="610" cy="84" rx="36" ry="20"/><ellipse cx="664" cy="78" rx="42" ry="24"/></g>
+    <g class="nuage n3"><ellipse cx="1060" cy="270" rx="80" ry="22"/><ellipse cx="1030" cy="256" rx="40" ry="22"/><ellipse cx="1086" cy="250" rx="46" ry="26"/></g>
   </g>
-  <g class="cabane" transform="translate(1010 560)">
-    <path class="mur" d="M-70 0V-110H70V0Z"/><path class="planches" d="M-42 0V-110M-14 0V-110M14 0V-110M42 0V-110"/>
-    <path class="toit" d="M-90-104 0-176 90-104Z"/><path class="porte" d="M-20 0V-64a20 20 0 0 1 40 0V0Z"/><circle class="poignee" cx="10" cy="-30" r="4"/>
-    <path class="neige" d="M-90-104 0-176 90-104 70-108 0-162-70-108Z"/>
+  <path class="loin1" d="M0 430C160 360 320 390 470 420S760 350 900 400 1100 370 1200 410V800H0Z"/>
+  <path class="loin2" d="M0 486C180 446 340 462 520 482S840 446 1000 474 1150 468 1200 476V800H0Z"/>
+  <g id="haie"></g>
+  <path class="sol1" d="M0 548C200 528 420 536 620 548S1010 528 1200 544V800H0Z"/>
+  <g class="cabane">
+    <rect class="mur" x="96" y="424" width="150" height="126"/><path class="planches-mur" d="M126 424v126M156 424v126M186 424v126M216 424v126"/>
+    <path class="toit" d="M78 432 171 366 264 432Z"/><path class="neige-toit" d="M78 432 171 366 264 432 246 432 171 384 96 432Z"/>
+    <rect class="porte" x="150" y="470" width="46" height="80" rx="4"/><circle cx="188" cy="512" r="3.500" fill="#f2c14e"/>
+    <rect class="vitre" x="208" y="452" width="26" height="26" rx="3"/>
   </g>
   <g id="cloture"></g>
-  <path class="sol1" d="M0 560C200 540 420 548 610 556S1010 540 1200 552V800H0Z"/>
-  <g id="sillons"></g>
-  <g id="touffes"></g>
+  <path class="sol2" d="M0 640C220 610 400 622 600 640S960 616 1200 632V800H0Z"/>
+  <g id="planches"></g>
+  <g id="premier-plan"></g>
 </svg>
-<!-- Les nuages : trois petits dessins posés sur le ciel, qui glissent sans faire redessiner le jardin (voir style.css) -->
-<svg class="nuage n1" viewBox="130 94 180 82" aria-hidden="true"><ellipse cx="220" cy="150" rx="90" ry="26"/><ellipse cx="180" cy="134" rx="46" ry="26"/><ellipse cx="250" cy="126" rx="56" ry="32"/></svg>
-<svg class="nuage n2" viewBox="550 54 140 62" aria-hidden="true"><ellipse cx="620" cy="96" rx="70" ry="20"/><ellipse cx="590" cy="84" rx="36" ry="20"/><ellipse cx="644" cy="78" rx="42" ry="24"/></svg>
-<svg class="nuage n3" viewBox="1010 244 160 68" aria-hidden="true"><ellipse cx="1090" cy="290" rx="80" ry="22"/><ellipse cx="1060" cy="276" rx="40" ry="22"/><ellipse cx="1116" cy="270" rx="46" ry="26"/></svg>
+<canvas id="meteo" aria-hidden="true"></canvas>
 
 <div id="app">
   <header class="barre">
-    <a class="bouton-rond" id="lien-jeux" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jeux</span></a>
-    <button class="bouton-rond" id="btn-potager" hidden aria-label="Retour au potager"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Potager</span></button>
+    <a class="bouton-rond" id="lien-jeux" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jeux</span></a>
+    <button type="button" class="bouton-rond" id="btn-jardin" hidden aria-label="Retour au jardin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jardin</span></button>
     <div id="barre-centre"></div>
-    <button class="bouton-rond" id="btn-age" hidden aria-label="Changer d’âge"><span id="txt-age"></span></button>
-    <button class="bouton-rond" id="btn-son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z" fill="currentColor"/><path class="ondes" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="croix" d="M16 9.500l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button>
+    <button type="button" class="bouton-rond" id="btn-panier" hidden aria-label="Ouvrir mon panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18l-2 9a2 2 0 0 1-2 1.500H7A2 2 0 0 1 5 19Z" fill="#f2c14e" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 10q0-6 5-6t5 6M9 13.500v4M12 13.500v4M15 13.500v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="compte-panier">0</span></button>
+    <button type="button" class="bouton-rond" id="btn-son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z" fill="currentColor"/><path class="ondes" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="croix" d="M16 9.500l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button>
   </header>
 
   <main>
     <section class="ecran" id="accueil">
       <div class="titre-bloc">
-        <p class="sur-titre">Plantes et saisons</p>
+        <p class="sur-titre">Sciences et nature</p>
         <h1><span>Le potager</span> <span class="h1-or">des saisons</span></h1>
-        <p class="accroche">Sème, arrose, et regarde ton jardin grandir&nbsp;!</p>
+        <p class="accroche">Sème, arrose… et regarde pousser !</p>
         <div class="ages">
-          <button class="age" data-age="4"><b>4</b><span>ans</span><i>Je fais pousser</i></button>
-          <button class="age" data-age="7"><b>7</b><span>ans</span><i>Je fais des expériences</i></button>
+          <button type="button" class="age" data-age="4"><b>4</b><span>ans</span><i>Je sème et je récolte</i></button>
+          <button type="button" class="age" data-age="7"><b>7</b><span>ans</span><i>Je fais des expériences</i></button>
         </div>
       </div>
       <div class="vedette" id="vedette"></div>
     </section>
 
-    <section class="ecran" id="potager" hidden>
-      <h2 class="titre-potager" id="titre-potager">Ton potager</h2>
-      <div class="parcelles" id="parcelles"></div>
+    <section class="ecran" id="jardin" hidden>
+      <h2 class="titre-jardin">Choisis un carré du potager</h2>
+      <div class="saisons" id="saisons"></div>
     </section>
 
     <section class="ecran" id="jeu" hidden>
-      <div class="consigne" id="consigne" data-mode="consigne" aria-live="polite">
-        <div class="oiseau" id="oiseau"></div>
-        <p id="consigne-txt"></p>
-        <button class="bouton petit" id="suivant" hidden>Continuer</button>
-        <button class="redire" id="redire" aria-label="Écouter"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z" fill="currentColor"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <div class="consigne" id="consigne">
+        <button type="button" class="redire" id="redire" aria-label="Réécouter la consigne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z" fill="currentColor"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="consigne-img" id="consigne-img"></div>
+        <p id="consigne-txt" aria-live="polite"></p>
       </div>
       <div class="scene" id="scene"></div>
     </section>
   </main>
 </div>
 
-<div class="voile" id="fin" hidden><div class="fin-dedans" id="fin-dedans" role="dialog" aria-modal="true" aria-label="Mission réussie"></div></div>
+<!-- Fin de mission et panier : la même fiche -->
+<div class="voile" id="fin" hidden><div class="rayons-fete" aria-hidden="true"></div><div class="fin-dedans" id="fin-dedans" role="dialog" aria-modal="true" aria-label="Mission réussie"></div></div>
+<div class="voile" id="panier" hidden><div class="panier-dedans" id="panier-dedans" role="dialog" aria-modal="true" aria-label="Mon panier"></div></div>
 <canvas id="fete" aria-hidden="true"></canvas>
 
 <script src="../cartes/paquet.js"></script>
