@@ -642,6 +642,7 @@ function rendreBulle() {
     elBulle.setAttribute('aria-label', 'Commande : ' + c.unites.map(id => `${NOM[id]} à ${PRIX[id]} euro${PRIX[id] > 1 ? 's' : ''}`).join(', '));
   }
   elBulle.classList.toggle('voix', etat.age === 4 && !!window.speechSynthesis);
+  if (etat.age === 4 && window.speechSynthesis) { elBulle.setAttribute('role', 'button'); elBulle.setAttribute('aria-label', elBulle.getAttribute('aria-label') + '. Réécouter'); } else elBulle.removeAttribute('role');      // le haut-parleur vert : toucher la bulle redit la commande
   elBulle.classList.toggle('aide', etat.age === 7 && etat.etape === 'total' && etat.aide > 0);
   tenir();
 }
