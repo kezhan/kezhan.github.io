@@ -218,23 +218,25 @@
   }
   function serie(genre, liste) { return liste.map(function (x) { return typeof x === 'string' ? fiche(genre, x) : fiche(genre, x[0], x[1], x[2]); }); }
 
+  // Du plus simple au plus difficile ; ce qui est écrit est gardé par identifiant, l'ordre peut changer sans rien perdre.
+  // 4 ans : les gestes, puis les capitales en bâtons, puis seulement les chiffres (plus de courbes, plutôt pour la grande section).
   var PAGES = {
     '4': [
       { id: 'lignes', titre: 'Les lignes', sous: 'Tout droit !', fiches: serie('geste', [['pluie', '', 'La pluie tombe : de haut en bas'], ['routes', '', 'Les routes : de gauche à droite'], ['montagnes', '', 'Les montagnes pointues'], ['chateau', '', 'Les créneaux du château']]) },
       { id: 'ponts', titre: 'Les ponts et les vagues', sous: 'Ça saute et ça ondule', fiches: serie('geste', [['ponts', '', 'Les ponts : on saute par-dessus'], ['coupes', '', 'Les coupes : on plonge dessous'], ['vagues', '', 'Les vagues de la mer']]) },
       { id: 'ronds', titre: 'Les ronds et les boucles', sous: 'Ça tourne', fiches: serie('geste', [['ronds', '', 'Les ronds : on part d’en haut, vers la gauche'], ['soleil', '', 'Le soleil et ses rayons'], ['escargot', '', 'La coquille de l’escargot'], ['boucles', '', 'Les boucles qui montent']]) },
-      { id: 'chiffres1', titre: 'Les chiffres de 0 à 4', sous: '0 1 2 3 4', fiches: serie('chiffre', ['0', '1', '2', '3', '4']) },
-      { id: 'chiffres2', titre: 'Les chiffres de 5 à 9', sous: '5 6 7 8 9', fiches: serie('chiffre', ['5', '6', '7', '8', '9']) },
       { id: 'droites', titre: 'Les lettres toutes droites', sous: 'I L T H E F', fiches: serie('cap', ['I', 'L', 'T', 'H', 'E', 'F']) },
       { id: 'penchees', titre: 'Les lettres penchées', sous: 'V A N M W', fiches: serie('cap', ['V', 'A', 'N', 'M', 'W']) },
       { id: 'croisees', titre: 'Les lettres qui se croisent', sous: 'X Y Z K', fiches: serie('cap', ['X', 'Y', 'Z', 'K']) },
       { id: 'rondes', titre: 'Les lettres rondes', sous: 'O Q C G D', fiches: serie('cap', ['O', 'Q', 'C', 'G', 'D']) },
       { id: 'courbes', titre: 'Les lettres à bosses', sous: 'U J P B R S', fiches: serie('cap', ['U', 'J', 'P', 'B', 'R', 'S']) },
+      { id: 'chiffres1', titre: 'Les chiffres de 0 à 4', sous: '0 1 2 3 4', fiches: serie('chiffre', ['0', '1', '2', '3', '4']) },
+      { id: 'chiffres2', titre: 'Les chiffres de 5 à 9', sous: '5 6 7 8 9', fiches: serie('chiffre', ['5', '6', '7', '8', '9']) },
       { id: 'prenom', titre: 'Mon prénom', sous: 'Rien que pour moi', prenom: true, fiches: [] }
     ],
     '7': [
-      { id: 'boucles', titre: 'Les boucles', sous: 'e l b h k f', fiches: serie('cur', ['e', 'l', 'b', 'h', 'k', 'f']) },
       { id: 'pointes', titre: 'Les pointes', sous: 'i u t j y', fiches: serie('cur', ['i', 'u', 't', 'j', 'y']) },
+      { id: 'boucles', titre: 'Les boucles', sous: 'e l b h k f', fiches: serie('cur', ['e', 'l', 'b', 'h', 'k', 'f']) },
       { id: 'ronds', titre: 'Les ronds', sous: 'c o a d q g', fiches: serie('cur', ['c', 'o', 'a', 'd', 'q', 'g']) },
       { id: 'ponts', titre: 'Les ponts', sous: 'n m p r v w', fiches: serie('cur', ['n', 'm', 'p', 'r', 'v', 'w']) },
       { id: 'malices', titre: 'Les malicieuses', sous: 's x z é à ç', fiches: serie('cur', ['s', 'x', 'z', 'é', 'à', 'ç']) },
