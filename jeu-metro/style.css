@@ -90,7 +90,10 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 6)); line-height: 1.
   .ronde { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
 }
 /* petit téléphone debout : la mascotte laisse la place aux deux entrées */
-@media (orientation: portrait) and (max-height: 700px) and (max-width: 600px) {
+@media (orientation: portrait) and (max-height: 860px) and (max-width: 600px) {
+  .portes .chef { width: calc(var(--u) * 19); height: calc(var(--u) * 28.5); } .ronde { width: calc(var(--u) * 12); height: calc(var(--u) * 12); }
+}
+@media (orientation: portrait) and (max-height: 780px) and (max-width: 600px) {
   .portes .chef { width: calc(var(--u) * 14); height: calc(var(--u) * 21); } .ronde { width: calc(var(--u) * 10); height: calc(var(--u) * 10); }
 }
 @media (orientation: landscape) and (max-height: 560px) {
