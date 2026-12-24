@@ -28,6 +28,8 @@ window.ILE_DES_JEUX = {
 
   jeux: [
     /* --- nombres et logique --- */
+    {dossier: 'jeu-espagnol', titre: "¡Hola! La fiesta des mots", quartier: 'lettres', lieu: 'espagnol',
+     texte: "Faire la fête avec Luz la luciole et découvrir ses premiers mots d'espagnol, à 4 ans comme à 7 ans."},
     {dossier: 'jeu-allemand', titre: "Guten Tag ! Le petit train de la forêt", quartier: 'lettres', lieu: 'allemand',
      texte: "Les premiers mots d'allemand en petit train : écouter et charger les wagons, der die das, petits dialogues."},
     {dossier: 'jeu-3d-egypte', titre: "Les secrets de la pyramide", quartier: 'monde', lieu: 'egypte',
@@ -249,5 +251,5 @@ window.ILE_DES_JEUX = {
   /* Les lieux déjà bâtis pour des jeux qui arrivent : ils sont sur l'île, en décor, et n'attendent que leur jeu.
    * Le jour où le jeu est là : l'ajouter à « jeux » avec ce lieu (ferme et abeilles : quartier sciences ;
    * grammaire : lettres ; france : monde) et retirer le nom d'ici. */
-  enAttente: ['facteurs', 'espagnol']
+  enAttente: ['facteurs']
 };

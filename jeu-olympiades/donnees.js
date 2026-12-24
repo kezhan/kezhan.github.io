@@ -84,7 +84,7 @@
       txt: q === 'premier' ? 'Qui arrive le premier ?' : q === 'deuxieme' ? 'Qui arrive le deuxième ?' : 'Qui arrive le dernier ?',
       rep: tr.map(function (a) { return { img: a, mot: ANIMAUX[a], ok: a === ordre[k] }; }),
       aide: q === 'premier' ? 'Le premier est celui qui passe la ligne avant les autres. Regarde bien !' : q === 'deuxieme' ? 'Le deuxième arrive juste après le premier. Regarde bien !' : 'Le dernier est le plus loin de la ligne. Regarde bien !',
-      savoir: q === 'premier' ? 'Oui ! ' + nom + ' passe la ligne avant les autres : c’est le premier.' : q === 'deuxieme' ? 'Oui ! ' + nom + ' arrive juste après le premier : c’est le deuxième.' : 'Oui ! ' + nom + ' arrive après tous les autres : c’est le dernier.' };
+      savoir: q === 'premier' ? 'Oui ! ' + nom + ' passe la ligne avant les autres, en premier.' : q === 'deuxieme' ? 'Oui ! ' + nom + ' arrive juste après, en deuxième.' : 'Oui ! ' + nom + ' arrive après les deux autres, en dernier.' };
   };
   M.GEN.podium = function (rnd, sp, vus) {
     var tr, ordre, k = 0; vus.podiums = vus.podiums || {};
@@ -92,7 +92,7 @@
     vus.podiums[ordre.join()] = 1;
     return { t: 'ordre', forme: 'podium', vue: { s: 'arrivee', couloirs: tr, ordre: ordre }, places: ['1', '2', '3'], bon: ordre,
       cartes: tr.map(function (a) { return { id: a, img: a, mot: ANIMAUX[a] }; }),
-      txt: 'La course est finie. Mets chacun sur sa marche du podium.', aide: 'Le premier monte tout en haut, au milieu. Regarde encore l’arrivée.',
+      txt: 'Tout le monde sur le podium ! Touche le premier, puis le deuxième, puis le troisième.', aide: 'Le premier monte tout en haut, au milieu. Regarde encore l’arrivée.',
       savoir: 'Le premier est tout en haut, le deuxième à côté, le troisième sur la petite marche.' };
   };
   M.GEN.course = function (rnd, sp) {
@@ -112,7 +112,7 @@
   M.GEN.sac = function (rnd) {
     var c = tire(M.SAC.oui, 3, rnd).map(function (x) { return { img: x, mot: M.MOTS[x], bac: 'oui' }; }).concat(tire(M.SAC.non, 2, rnd).map(function (x) { return { img: x, mot: M.MOTS[x], bac: 'non' }; }));
     return { t: 'tri', bacs: [{ id: 'oui', mot: 'Dans le sac', img: 'sac' }, { id: 'non', mot: 'Pas pour le sport', img: 'non' }], cartes: c,
-      txt: 'On prépare le sac de sport. Est-ce qu’on l’emporte ?', aide: 'Réfléchis : est-ce que ça sert pour faire du sport ?', savoir: 'Le sac est prêt : une tenue, des baskets, une serviette et de l’eau.' };
+      txt: 'On prépare le sac de sport. Est-ce que ça sert ? Touche le sac, ou la croix rouge.', aide: 'Réfléchis : est-ce que ça sert pour faire du sport ?', savoir: 'Le sac est prêt : une tenue, des baskets, une serviette et de l’eau.' };
   };
 
   /* ───────── 7 ans : les manches fabriquées ───────── */
@@ -175,7 +175,7 @@
     if (q === 'plusOr') {
       top = eq.filter(function (x) { return x.or === max; })[0];
       d.txt = 'Quelle équipe a gagné le plus de médailles d’or ?'; d.rep = eq.map(function (x) { return { img: x.a, mot: x.nom, ok: x === top }; });
-      d.aide = 'Regarde seulement la colonne de l’or, la première.'; d.savoir = 'Les ' + top.nom + ' ont ' + max + ' médailles d’or : c’est le plus grand nombre de la colonne.';
+      d.aide = 'Regarde seulement la colonne de l’or, la première.'; d.savoir = 'Les ' + top.nom + ' ont ' + max + ' médaille' + (max > 1 ? 's' : '') + ' d’or : c’est le plus grand nombre de la colonne.';
     } else if (q === 'classement') {
       top = M.premiere(eq);
       d.txt = 'Quelle équipe est première au classement ?'; d.rep = eq.map(function (x) { return { img: x.a, mot: x.nom, ok: x === top }; });
@@ -214,7 +214,7 @@
     Q('Saut en longueur : voici le pied au moment de sauter. Le saut compte-t-il ?', { s: 'planche', mord: false }, [['Oui, il compte', 1], ['Non, le saut est mordu']], 'Le pied reste avant la bande rouge : le saut est bon, on peut le mesurer.', 'Regarde le bout du pied : il ne touche pas la bande rouge.'),
     Q('Course : Flèche est partie alors que le feu est encore rouge. Que dit l’arbitre ?', { s: 'depart', feu: 'rouge', parti: true }, [['Faux départ', 1], ['Rien, tout va bien']], 'Partir avant le signal, c’est un faux départ. Tout le monde revient sur la ligne.', 'Le feu est rouge : le signal n’a pas encore été donné.'),
     Q('Course : le feu passe au vert et Flèche s’élance. Que dit l’arbitre ?', { s: 'depart', feu: 'vert', parti: true }, [['Rien, tout va bien', 1], ['Faux départ']], 'Flèche est partie au signal : le départ est bon. La course continue !', 'Le feu est vert : le signal a été donné.'),
-    Q('Football : qui a le droit de prendre le ballon avec les mains ?', 'ballonFoot', [['Le gardien, devant son but', 1], ['Tous les joueurs'], ['Personne']], 'Seul le gardien peut prendre le ballon à la main, dans sa surface. Les autres jouent au pied.', 'Un seul joueur porte des gants…')
+    Q('Football : pendant le jeu, qui a le droit d’attraper le ballon avec les mains ?', 'ballonFoot', [['Le gardien, devant son but', 1], ['Tous les joueurs'], ['Personne']], 'Seul le gardien peut, dans sa surface. Les autres ne prennent le ballon à la main que pour la touche.', 'Un seul joueur porte des gants…')
   ];
   M.POOLS.relaisRegles = [
     Q('Dans un relais, que se passent les coureurs ?', 'temoin', [['Un témoin', 1], ['Un ballon'], ['Une médaille']], 'Le témoin est un petit bâton. On court avec, puis on le donne au suivant.'),
@@ -237,10 +237,10 @@
     return ind.c === 'place' ? p(ind.q) === ind.p : ind.c === 'pas' ? p(ind.q) !== ind.p : ind.c === 'juste' ? p(ind.b) === p(ind.a) + 1 : p(ind.a) < p(ind.b);
   };
   M.POOLS.corps = [
-    Q('Pourquoi respire-t-on plus vite quand on court ?', 'poumons', [['Les muscles ont besoin de plus d’air', 1], ['Pour faire du bruit'], ['Parce qu’on a sommeil']], 'Les poumons prennent l’oxygène de l’air, et le sang le porte jusqu’aux muscles.'),
+    Q('Pourquoi respire-t-on plus vite quand on court ?', 'poumons', [['Les muscles veulent plus d’oxygène', 1], ['Pour faire du bruit'], ['Parce qu’on a sommeil']], 'Les poumons prennent l’oxygène de l’air, et le sang le porte jusqu’aux muscles.'),
     Q('À quoi sert la transpiration ?', 'sueur', [['À rafraîchir le corps', 1], ['À se laver'], ['À courir plus vite']], 'Pendant l’effort, le corps chauffe. La sueur le refroidit en séchant sur la peau.'),
     Q('Tu as beaucoup transpiré. Que fais-tu ?', 'gourde', [['Je bois de l’eau', 1], ['Je bois un soda bien sucré'], ['Je ne bois rien du tout']], 'La sueur, c’est de l’eau qui s’en va. On la remplace en buvant de l’eau.'),
-    Q('Que fait-on avant de courir très vite ?', 'baskets', [['On s’échauffe doucement', 1], ['On mange un gros gâteau'], ['On reste assis sans bouger']], 'L’échauffement prépare le cœur et les muscles. Ainsi, on se fait moins mal.'),
+    Q('Que fait-on avant de courir très vite ?', 'baskets', [['On s’échauffe doucement', 1], ['On mange un gros gâteau'], ['On reste assis sans bouger']], 'L’échauffement prépare le cœur et les muscles. Ainsi, on risque moins de se blesser.'),
     Q('Qu’est-ce qui fait bouger tes jambes ?', 'muscle', [['Les muscles', 1], ['Les cheveux'], ['Les dents']], 'Les muscles se contractent et tirent sur les os : la jambe bouge.'),
     Q('Après un gros effort, de quoi le corps a-t-il besoin ?', 'lit', [['De repos et de sommeil', 1], ['D’un autre sprint tout de suite'], ['D’écrans toute la nuit']], 'Pendant le repos, les muscles se réparent et deviennent plus forts.'),
     Q('Après la course, ton cœur bat très vite. Et ensuite ?', 'coeur', [['Il ralentit peu à peu', 1], ['Il s’arrête'], ['Il bat toujours aussi vite']], 'Quand l’effort s’arrête, le cœur retrouve doucement son rythme de repos.')
@@ -260,7 +260,7 @@
     Q('Que représentent les cinq anneaux des Jeux olympiques ?', 'anneaux', [['Les cinq continents réunis', 1], ['Les cinq meilleurs sports'], ['Les cinq doigts de la main']], 'Les anneaux se tiennent : les sportifs du monde entier se retrouvent aux Jeux.'),
     Q('Tous les combien les Jeux olympiques d’été ont-ils lieu ?', 'chrono', [['Tous les 4 ans', 1], ['Tous les ans'], ['Tous les 10 ans']], 'Il faut attendre 4 ans entre deux Jeux d’été. Les sportifs s’y préparent longtemps.'),
     Q('Dans quel pays les Jeux sont-ils nés, il y a très longtemps ?', 'coupe', [['En Grèce', 1], ['En Chine'], ['Au Brésil']], 'Les premiers Jeux avaient lieu à Olympie, en Grèce, il y a plus de 2 500 ans.'),
-    Q('Que porte-t-on en relais jusqu’au stade avant les Jeux ?', 'torche', [['La flamme olympique', 1], ['Le ballon du match'], ['La coupe du vainqueur']], 'La flamme voyage de main en main, puis elle brûle dans le stade pendant tous les Jeux.'),
+    Q('Que porte-t-on en relais jusqu’à la ville des Jeux ?', 'torche', [['La flamme olympique', 1], ['Le ballon du match'], ['La coupe du vainqueur']], 'La flamme voyage de main en main, puis elle brûle dans un grand chaudron pendant tous les Jeux.'),
     Q('Quelle médaille reçoit le deuxième ?', 'podium', ['argent*', 'or', 'bronze'], 'L’or pour le premier, l’argent pour le deuxième, le bronze pour le troisième.'),
     Q('La devise des Jeux dit : « Plus vite, plus haut, plus fort… »', 'torche', [['Ensemble', 1], ['Tout seul'], ['Que les autres']], '« Plus vite, plus haut, plus fort, ensemble » : on progresse mieux à plusieurs.'),
     Q('Laquelle est une valeur olympique ?', 'main', [['Le respect', 1], ['La triche'], ['La moquerie']], 'Les trois valeurs olympiques sont l’excellence, l’amitié et le respect.')
@@ -278,7 +278,7 @@
     var c = tire(libre(M.SAISONS.ete), 3, rnd).map(function (x) { return { img: x[0], mot: x[1], bac: 'ete' }; }).concat(tire(libre(M.SAISONS.hiver), 3, rnd).map(function (x) { return { img: x[0], mot: x[1], bac: 'hiver' }; }));
     c.forEach(function (x) { deja[x.img] = 1; });
     return { t: 'tri', bacs: [{ id: 'ete', mot: 'Jeux d’été', img: 'soleil' }, { id: 'hiver', mot: 'Jeux d’hiver', img: 'flocon' }], cartes: c,
-      txt: 'Jeux d’été ou Jeux d’hiver ? Range chaque sport.', aide: 'Aux Jeux d’hiver, tous les sports se pratiquent sur la neige ou sur la glace.', savoir: 'Neige et glace pour les Jeux d’hiver. Tous les autres sports sont aux Jeux d’été.' };
+      txt: 'Jeux d’été ou Jeux d’hiver ? Range chaque sport.', aide: 'Aux Jeux d’hiver, tous les sports se pratiquent sur la neige ou sur la glace.', savoir: 'Neige et glace pour les Jeux d’hiver. Les autres sports olympiques sont aux Jeux d’été.' };
   };
   M.POOLS.saisons = [
     Q('Sur quoi se pratiquent tous les sports des Jeux d’hiver ?', 'flocon', [['Sur la neige ou la glace', 1], ['Sur le sable'], ['Sur l’herbe']], 'Ski, luge, patinage, hockey : aux Jeux d’hiver, ça glisse !'),
@@ -290,11 +290,11 @@
   M.POOLS.para = [
     Q('Qui participe aux Jeux paralympiques ?', 'or', [['Des sportifs qui ont un handicap', 1], ['Des sportifs débutants'], ['Seulement des enfants']], 'Ce sont de très grands champions. Ils s’entraînent autant que tous les autres.'),
     Q('Ce coureur ne voit pas. Qui court à côté de lui ?', { s: 'guide' }, [['Son guide, relié à lui par un lien', 1], ['Son adversaire'], ['L’arbitre']], 'Le guide court au même rythme et lui décrit la piste. Ils gagnent à deux !'),
-    Q('Au cécifoot, les joueurs ne voient pas. Comment trouvent-ils le ballon ?', 'ballonGrelots', [['Il fait du bruit : il a des grelots', 1], ['Il brille très fort'], ['Il sent bon']], 'Le ballon sonne en roulant. Le public reste silencieux pour qu’on l’entende.'),
+    Q('Au cécifoot, seul le gardien voit. Comment les autres trouvent-ils le ballon ?', 'ballonGrelots', [['Il fait du bruit : il a des grelots', 1], ['Il brille très fort'], ['Il sent bon']], 'Le ballon sonne en roulant. Le public reste silencieux pour qu’on l’entende.'),
     Q('À quoi sert ce fauteuil à trois roues ?', 'fauteuil', [['À faire la course très vite', 1], ['À se reposer'], ['À porter les sacs']], 'Les athlètes le font avancer à la force des bras. Ils filent sur la piste !'),
     Q('Cette lame remplace une jambe. Elle sert à…', 'lame', [['Courir et sauter', 1], ['Nager sous l’eau'], ['Glisser sur la glace']], 'La lame plie comme un ressort et renvoie l’énergie à chaque foulée.'),
-    Q('Quand ont lieu les Jeux paralympiques ?', 'torche', [['Juste après les Jeux olympiques', 1], ['Dix ans après'], ['Jamais la même année']], 'Ils ont lieu quelques jours après, dans la même ville et dans les mêmes stades.'),
-    Q('Au basket en fauteuil, où est le panier ?', 'ballonBasket', [['À la même hauteur que d’habitude', 1], ['Posé par terre'], ['Deux fois plus bas']], 'Même terrain, même panier : seuls les fauteuils changent. Quelle adresse !')
+    Q('Quand ont lieu les Jeux paralympiques ?', 'torche', [['Juste après les Jeux olympiques', 1], ['Dix ans après'], ['Jamais la même année']], 'Ils commencent deux ou trois semaines après, dans la même ville et souvent dans les mêmes stades.'),
+    Q('Au basket en fauteuil, où est le panier ?', 'ballonBasket', [['À la même hauteur que d’habitude', 1], ['Posé par terre'], ['Deux fois plus bas']], 'Même terrain, même panier, et pourtant on tire assis dans un fauteuil. Quelle adresse !')
   ];
 
   /* ───────── les épreuves ───────── */
@@ -362,7 +362,7 @@
     p('corps'), p('corps'), p('corps'),
     { t: 'ordre', places: ['1', '2', '3', '4'], bon: ['a', 'b', 'c', 'd'], cartes: [{ id: 'a', img: 'gSaut', mot: 'S’échauffer' }, { id: 'b', img: 'baskets', mot: 'Courir' }, { id: 'c', img: 'gourde', mot: 'Boire, s’étirer' }, { id: 'd', img: 'lit', mot: 'Se reposer' }],
       txt: 'Remets la séance de sport dans l’ordre.', aide: 'On prépare son corps avant l’effort, et on en prend soin après.', savoir: 'On s’échauffe, on fait son effort, on boit et on s’étire, puis on se repose.' }]);
-  mission(7, 'saisons', 'Été ou hiver', 'flocon', '#4dd0e1', 'les Jeux d’hiver, c’est la neige et la glace. Tous les autres sports sont aux Jeux d’été.', [
+  mission(7, 'saisons', 'Été ou hiver', 'flocon', '#4dd0e1', 'les Jeux d’hiver, c’est la neige et la glace. Les autres sports olympiques sont aux Jeux d’été.', [
     { gen: 'saisons' }, p('saisons'), p('saisons'), { gen: 'saisons' }, p('saisons')]);
   mission(7, 'anneaux', 'Anneaux et valeurs', 'anneaux', '#ba68c8', 'cinq anneaux pour cinq continents réunis, et trois valeurs : excellence, amitié, respect.', [
     p('olymp'), p('olymp'), p('olymp'), { gen: 'valeurs' }, p('olymp')]);

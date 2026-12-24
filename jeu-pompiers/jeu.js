@@ -202,6 +202,8 @@
         return '<button type="button" class="option" data-k="' + k + '"' + (o.mot ? '' : ' aria-label="' + attr(o.nom) + '"') + '>' + (o.img ? '<span class="im">' + D.un(o.img) + '</span>' : '') + (o.mot ? '<span class="mot">' + o.mot + '</span>' : '') + '</button>';
       }).join('') + '</div>';
       if (d.son) plusTard(function () { sons[d.son](); }, 2200);
+      // à 4 ans, on ne sait pas lire : quand les images ne suffisent pas, les réponses sont dites aussi
+      return age === 4 && d.img ? d.options.map(function (o) { return o.mot + '\u00a0?'; }).join(' Ou bien\u00a0: ') : '';
     },
     clic: function (b, d) {
       if (b.classList.contains('hp')) { sons[d.son](); pop(b); return; }
@@ -303,7 +305,7 @@
       S.faits[id] = 1; S.k++; sons.pose(); humeur('');
       if (d.mode === 'ranger') {
         g.remove();
-        $('.ranges', scene).insertAdjacentHTML('beforeend', '<g class="range" transform="translate(' + (p.haut[0] + 1.5 + (S.k - 1) * 11) + ' ' + (p.haut[1] + 4.5) + ') scale(.105)">' + D.TRAIT + G[o.img] + '</g></g>');
+        $('.ranges', scene).insertAdjacentHTML('beforeend', '<g class="range" transform="translate(' + (p.haut[0] + 1.5 + (S.k - 1) * 11) + ' ' + (p.haut[1] + 4.5) + ') scale(.105)">' + D.TRAIT + G[{ bougie: 'bougieEteinte', briquet: 'briquetEteint' }[o.img] || o.img] + '</g></g>');
       } else {
         g.classList.add('trouve'); g.removeAttribute('tabindex');
         g.insertAdjacentHTML('beforeend', '<rect class="cerne" x="-1" y="-1" width="' + (o.s + 2) + '" height="' + (o.s + 2) + '" rx="4"/><g transform="translate(' + (o.s - 5) + ' -2) scale(.08)">' + D.TRAIT + G.oui + '</g></g>');

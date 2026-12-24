@@ -78,7 +78,8 @@ D.jeux.forEach((j) => {
   if (!sommaire.some((s) => s.dossier === j.dossier)) soucis.push('absent des sommaires jeux/index.html et jeux/noel.html');
   if (!j.titre || !j.texte) soucis.push('titre ou texte vide');
   if (j.texte && !/[.!?…]$/.test(j.texte)) soucis.push('le texte ne finit pas par une ponctuation');
-  if (/\.\.\.|  | [,.]|[^ \u00a0\u202f][:;!?]/.test((j.titre + ' ' + j.texte).replace(/[.!?…]$/, ''))) soucis.push('typographie (trois points au lieu de « … », double espace, espace avant une virgule ou manquante avant : ; ! ?)');
+  // « ¡Hola! », « ¿Qué? » : en espagnol, le signe final se colle au mot
+  if (/\.\.\.|  | [,.]|[^ \u00a0\u202f][:;!?]/.test((j.titre + ' ' + j.texte).replace(/[¡¿]([^¡¿!?]*)[!?]/g, '$1').replace(/[.!?…]$/, ''))) soucis.push('typographie (trois points au lieu de « … », double espace, espace avant une virgule ou manquante avant : ; ! ?)');
   ok(!soucis.length, `${j.dossier} → ${D.lieux[j.lieu] || j.lieu} (${j.quartier})` + (soucis.length ? ' : ' + soucis.join(' ; ') : ''));
 });
 Object.keys(D.lieux).forEach((l) => { if (!noeuds.has('lieu_' + l)) ok(false, `lieux.${l} n'a pas d'objet lieu_${l} dans ile.glb`); });

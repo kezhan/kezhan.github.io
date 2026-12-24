@@ -238,7 +238,7 @@
   /* ───────── les panneaux : ce qu'il faut lire ou regarder avant d'agir ───────── */
   var PETIT_JOUR = { lundi: 'Lun', mardi: 'Mar', mercredi: 'Mer', jeudi: 'Jeu', vendredi: 'Ven', samedi: 'Sam', dimanche: 'Dim' };
   function plan(zones, vivant) {
-    return '<div class="plan' + (vivant ? ' zones' : '') + '"><i class="porte entree">Entrée</i><i class="porte sortie">Caisse</i>' + ['fruits', 'pain', 'frais', 'hygiene', 'epicerie', 'surgeles'].map(function (r, i) {
+    return '<div class="plan' + (vivant ? ' zones' : '') + '"><i class="porte entree">Entrée</i><i class="porte sortie">Caisse</i>' + ['fruits', 'pain', 'frais', 'surgeles', 'epicerie', 'hygiene'].map(function (r, i) {
       var z = M.RAYONS[r], rang = M.PARCOURS.indexOf(r) + 1, sens = i < 2 ? 'd' : i === 2 ? 'b' : i === 3 ? '' : 'g';
       return '<div class="' + (vivant ? 'zone' : 'rayon') + '"' + (vivant ? ' role="button" tabindex="0" data-z="' + z.id + '" aria-label="' + attr(z.mot) + '"' : '') + '><b class="rang">' + rang + '</b><span class="im">' + D.un(z.img) + '</span><span class="mot">' + z.mot + '</span>' +
         (sens ? '<i class="fl ' + sens + '"></i>' : '') + (vivant ? '<span class="dedans"></span>' : '') + '</div>';
@@ -312,7 +312,7 @@
       scene.innerHTML = panneau(d) + s;
       bas.innerHTML = '<div class="reserve" data-z="">' + d.pieces.map(function (p) { return pieceHTML(p, d); }).join('') + '</div>' + (d.direct ? '' : VALIDER);
       if (d.forme === 'perso') this.habille();
-      return age === 4 && d.forme !== 'cases' ? 'Touche un objet, puis l’endroit où il va. Ou fais-le glisser.' : '';
+      return age !== 4 ? '' : d.forme === 'cases' ? 'Touche une image, puis sa case. La case 1, c’est ce qu’on fait en premier.' : 'Touche un objet, puis l’endroit où il va. Ou fais-le glisser.';
     },
     habille: function (h) { var z = $('.noe', scene); if (z) z.innerHTML = D.svg(D.noe(jeu.S.porte, h || ''), '0 0 100 150'); },
     dessine: function (d) {
