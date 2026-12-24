@@ -126,7 +126,7 @@ h1 { margin: 0; padding: 4px 20px 2px; border: 3px solid var(--encre); border-ra
 }
 @media (max-height: 460px) and (min-width: 701px) {
   #aide { left: 14px; bottom: 74px; max-width: 170px; padding: 8px 14px; border-radius: 16px; font-size: 16px; line-height: 1.2; white-space: normal; transform: none; }   /* dans le coin, sur l'eau : pas devant les îlots */
-  #etiquette { width: min(420px, 52vw); display: grid; grid-template-columns: 40% 1fr; column-gap: 12px; padding: 0 12px 0 0; }
+  #etiquette { top: calc(50% + 10px); width: min(420px, 52vw); display: grid; grid-template-columns: 40% 1fr; column-gap: 12px; padding: 0 12px 0 0; }
   #etiquette .vignette { grid-row: 1 / 5; aspect-ratio: auto; min-height: 100%; }
   #etiquette .ou, #etiquette h2, #etiquette .quoi, #etiquette .jouer { margin-left: 0; margin-right: 0; }
   #etiquette .fermer { left: 8px; right: auto; }
