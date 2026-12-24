@@ -160,6 +160,7 @@
 
   // ----- les mots : [id, anglais, français, « prononciation », article, pluriel, en plus] -----
   // la prononciation est celle de l'anglais britannique (le r final ne s'entend pas) ; une consonne finale qui se dit est doublée ou suivie d'un e, sinon un lecteur français la croirait muette (« foot » : foutt)
+  // le « th » : « ç » quand on souffle, la langue entre les dents (mouth : maouç, à ne pas confondre avec mouse : maouss) ; « z » quand la voix vibre (mother : meu-zeu). Contrôle : verifier.js
   var MOTS = {}, THEMES = {};
   function theme(nom, liste) { THEMES[nom] = liste.map(function (l) { var m = { id: l[0], en: l[1], fr: l[2], pron: l[3], art: l[4] || '', pl: l[5] || '', theme: nom }, x = l[6] || {}, k; for (k in x) m[k] = x[k]; MOTS[m.id] = m; return m.id; }); }
   theme('famille', [
@@ -170,8 +171,8 @@
     ['red', 'red', 'rouge', 'rèd', '', '', { hex: '#e8423c' }], ['blue', 'blue', 'bleu', 'blou', '', '', { hex: '#3f8fe0' }], ['yellow', 'yellow', 'jaune', 'yè-lô', '', '', { hex: '#ffd92e' }], ['green', 'green', 'vert', 'grine', '', '', { hex: '#4fb04a' }],
     ['orange', 'orange', 'orange', 'o-rinndj', '', '', { hex: '#ff8f1f' }], ['pink', 'pink', 'rose', 'pinnk', '', '', { hex: '#ff7fb6' }], ['purple', 'purple', 'violet', 'peu-peul', '', '', { hex: '#8a4fd0' }], ['black', 'black', 'noir', 'blak', '', '', { hex: '#3a3440' }],
     ['white', 'white', 'blanc', 'ouaïtt', '', '', { hex: '#ffffff' }], ['brown', 'brown', 'marron', 'braoune', '', '', { hex: '#96592c' }]]);
-  var NB = ['one,ouane,un', 'two,tou,deux', 'three,srii,trois', 'four,fô,quatre', 'five,faïv,cinq', 'six,siks,six', 'seven,sè-veune,sept', 'eight,èïtt,huit', 'nine,naïne,neuf', 'ten,tène,dix', 'eleven,i-lè-veune,onze', 'twelve,touèlv,douze',
-    'thirteen,seu-tine,treize', 'fourteen,fô-tine,quatorze', 'fifteen,fif-tine,quinze', 'sixteen,siks-tine,seize', 'seventeen,sè-veune-tine,dix-sept', 'eighteen,èï-tine,dix-huit', 'nineteen,naïne-tine,dix-neuf', 'twenty,touèn-ti,vingt'];
+  var NB = ['one,ouane,un', 'two,tou,deux', 'three,çrii,trois', 'four,fô,quatre', 'five,faïv,cinq', 'six,siks,six', 'seven,sè-veune,sept', 'eight,èïtt,huit', 'nine,naïne,neuf', 'ten,tène,dix', 'eleven,i-lè-veune,onze', 'twelve,touèlv,douze',
+    'thirteen,çeu-tine,treize', 'fourteen,fô-tine,quatorze', 'fifteen,fif-tine,quinze', 'sixteen,siks-tine,seize', 'seventeen,sè-veune-tine,dix-sept', 'eighteen,èï-tine,dix-huit', 'nineteen,naïne-tine,dix-neuf', 'twenty,touènn-ti,vingt'];
   theme('nombres', NB.map(function (t, i) { t = t.split(','); return ['n' + (i + 1), t[0], t[2], t[1], '', '', { n: i + 1 }]; }));
   theme('zoo', [
     ['lion', 'lion', 'un lion', 'laï-eune', 'a', 'lions'], ['elephant', 'elephant', 'un éléphant', 'è-li-feunnte', 'an', 'elephants'], ['monkey', 'monkey', 'un singe', 'meunn-ki', 'a', 'monkeys'], ['giraffe', 'giraffe', 'une girafe', 'dji-raf', 'a', 'giraffes'],
@@ -190,7 +191,7 @@
     ['bread', 'bread', 'du pain', 'brèd', '', 'bread', { aime: 'le pain' }], ['cheese', 'cheese', 'du fromage', 'tchiiz', '', 'cheese', { aime: 'le fromage' }], ['milk', 'milk', 'du lait', 'milk', '', 'milk', { aime: 'le lait' }],
     ['egg', 'egg', 'un œuf', 'èg', 'an', 'eggs', { les: 'œufs', aime: 'les œufs', compte: 1 }], ['cake', 'cake', 'un gâteau', 'kèïk', 'a', 'cakes', { les: 'gâteaux', aime: 'les gâteaux', compte: 1 }], ['fish', 'fish', 'un poisson', 'fich', 'a', 'fish', { aime: 'le poisson' }]]);
   theme('corps', [
-    ['head', 'head', 'la tête', 'hèd', 'a', 'heads', { ton: 'ta tête' }], ['eye', 'eye', 'l’œil', 'aï', 'an', 'eyes', { ton: 'ton œil' }], ['nose', 'nose', 'le nez', 'nôze', 'a', 'noses', { ton: 'ton nez' }], ['mouth', 'mouth', 'la bouche', 'maouss', 'a', 'mouths', { ton: 'ta bouche' }],
+    ['head', 'head', 'la tête', 'hèd', 'a', 'heads', { ton: 'ta tête' }], ['eye', 'eye', 'l’œil', 'aï', 'an', 'eyes', { ton: 'ton œil' }], ['nose', 'nose', 'le nez', 'nôze', 'a', 'noses', { ton: 'ton nez' }], ['mouth', 'mouth', 'la bouche', 'maouç', 'a', 'mouths', { ton: 'ta bouche' }],
     ['ear', 'ear', 'l’oreille', 'i-eu', 'an', 'ears', { ton: 'ton oreille' }], ['hand', 'hand', 'la main', 'hannd', 'a', 'hands', { ton: 'ta main' }], ['foot', 'foot', 'le pied', 'foutt', 'a', 'feet', { ton: 'ton pied' }], ['arm', 'arm', 'le bras', 'âm', 'an', 'arms', { ton: 'ton bras' }],
     ['leg', 'leg', 'la jambe', 'lèg', 'a', 'legs', { ton: 'ta jambe' }], ['hair', 'hair', 'les cheveux', 'hè-eu', '', 'hair', { ton: 'tes cheveux' }]]);
   theme('meteo', [
@@ -201,7 +202,7 @@
     ['hat', 'hat', 'un chapeau', 'hatt', 'a', 'hats', { teint: 1, acc: 'm' }], ['tshirt', 'T-shirt', 'un tee-shirt', 'ti-cheutt', 'a', 'T-shirts', { teint: 1, acc: 'm' }], ['dress', 'dress', 'une robe', 'drèss', 'a', 'dresses', { teint: 1, acc: 'f' }], ['trousers', 'trousers', 'un pantalon', 'traou-zeuz', '', 'trousers', { teint: 1, acc: 'm' }],
     ['shoes', 'shoes', 'des chaussures', 'chouze', '', 'shoes', { teint: 1, acc: 'fp' }], ['socks', 'socks', 'des chaussettes', 'soks', '', 'socks', { teint: 1, acc: 'fp' }], ['coat', 'coat', 'un manteau', 'kôtt', 'a', 'coats', { teint: 1, acc: 'm' }], ['scarf', 'scarf', 'une écharpe', 'skâf', 'a', 'scarves', { teint: 1, acc: 'f' }],
     ['skirt', 'skirt', 'une jupe', 'skeutt', 'a', 'skirts', { teint: 1, acc: 'f' }], ['gloves', 'gloves', 'des gants', 'gleuvz', '', 'gloves', { teint: 1, acc: 'mp' }]]);
-  theme('salut', [['hello', 'hello', 'bonjour', 'hè-lô'], ['goodbye', 'goodbye', 'au revoir', 'goud-baï'], ['goodnight', 'good night', 'bonne nuit', 'goud naïtt'], ['thanks', 'thank you', 'merci', 'sannk iou']]);
+  theme('salut', [['hello', 'hello', 'bonjour', 'hè-lô'], ['goodbye', 'goodbye', 'au revoir', 'goud-baï'], ['goodnight', 'good night', 'bonne nuit', 'goud naïtt'], ['thanks', 'thank you', 'merci', 'çannk iou']]);
 
   // la couleur en français, accordée avec le vêtement : une robe verte, des chaussures bleues (orange et marron ne changent jamais)
   var FEM = { bleu: 'bleue', vert: 'verte', violet: 'violette', noir: 'noire', blanc: 'blanche' };

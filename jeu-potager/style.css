@@ -385,6 +385,7 @@ button.reglage:disabled { box-shadow: none; }
 .panier-couverture { padding: clamp(10px, 2.4vmin, 22px); border: 5px solid var(--encre); border-radius: 26px; background: var(--papier); box-shadow: 0 8px 0 var(--encre); }
 .panier-couverture header { display: flex; align-items: baseline; gap: 14px; padding-right: 56px; position: relative; margin-bottom: 8px; }
 .panier-couverture h2 { font-family: "Caveat", "Baloo 2", cursive; font-size: clamp(30px, 6vmin, 46px); line-height: 1; } .panier-couverture header p { font-size: clamp(15px, 2.4vmin, 19px); font-weight: 800; }
+.panier-couverture header:has(.redire) { padding-right: 112px; } .panier-couverture header .redire { position: absolute; right: 56px; top: -2px; }
 .fermer { position: absolute; right: 0; top: -2px; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 3px solid var(--encre); border-radius: 50%; background: #fff; box-shadow: 0 3px 0 var(--encre); } .fermer svg { width: 26px; height: 26px; }
 .vignettes { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(5px, 1.2vmin, 12px); }
 .vignette-panier { min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 6px 2px 3px; border: 3px solid var(--encre); border-radius: 16px; background: #fff; box-shadow: 0 4px 0 var(--encre); animation: pop .4s calc(var(--i) * .03s) both; }
@@ -420,3 +421,4 @@ button.reglage:disabled { box-shadow: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .nuage, .rayons-fete { animation: none; }
 }
+@media (max-width: 480px) { .barre:has(#reecouter:not([hidden])) .pastille { display: none; } }   /* à 4 ans, le bouton pour réécouter prend la place de l'âge */

@@ -207,6 +207,16 @@ function controler(ou, d, age) {
 }
 
 [4, 7].forEach(function (age) {
+  // les bornes par âge : trois cartes au plus à 4 ans ; les dénominateurs du cycle 2 à 7 ans, et plus d'une unité seulement au dernier défi
+  F.ACT[age].forEach(function (a) {
+    for (var g = 0; g < 200; g++) F.defis(age, a.id, g).forEach(function (d, k) {
+      var ou = age + ' ans, ' + a.id + ', graine ' + g + ', défi ' + (k + 1);
+      if (age === 4 && d.cartes && d.cartes.length > 3) non(ou, 'plus de trois cartes');
+      if (age === 4 && d.total > 12) non(ou, 'plus de douze choses à partager');
+      if (age === 7 && d.den && [2, 3, 4, 5, 6, 8, 10].indexOf(d.den) < 0) non(ou, 'dénominateur hors du cycle 2 : ' + d.den);
+      if (age === 7 && d.type === 'bande' && d.num > d.den && k < 4) non(ou, 'plus grand que 1 trop tôt');
+    });
+  });
   F.ACT[age].forEach(function (a) {
     var varies = {};
     for (var g = 0; g < GRAINES; g++) {

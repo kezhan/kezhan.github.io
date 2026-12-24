@@ -200,7 +200,7 @@
     toutArreter();
     document.body.dataset.ecran = ecran;
     ['accueil', 'carte', 'jeu'].forEach(e => { $('#' + e).hidden = e !== ecran; });
-    $('#btn-carte').hidden = ecran === 'accueil'; $('#btn-carnet').hidden = ecran === 'accueil';
+    $('#btn-carte').hidden = ecran === 'accueil'; $('#btn-carnet').hidden = ecran === 'accueil'; $('#reecouter').hidden = ecran !== 'carte' || age !== '4' || !window.speechSynthesis;
     $('#btn-carte span').textContent = ecran === 'carte' ? 'Âge' : 'Saisons';
     $('#btn-carte').setAttribute('aria-label', ecran === 'carte' ? 'Changer d’âge' : 'Retour à la carte des saisons');
     if (ecran !== 'jeu') $('#barre-centre').innerHTML = ecran === 'carte' ? '<span class="pastille">' + age + ' ans</span>' : '';
@@ -216,6 +216,7 @@
     tourner(); setInterval(() => { if (document.body.dataset.ecran === 'accueil' && !document.hidden) tourner(); }, 3200);
   }
 
+  const ditCarte = () => enquetes().every(estFait) ? 'Toutes les enquêtes sont résolues ! Tu peux rejouer celle que tu veux.' : 'Choisis une enquête : touche une image.';
   function carte() {
     montrer('carte');
     const prochaine = enquetes().find(q => !estFait(q));
@@ -228,6 +229,7 @@
     $$('#saisons .saison').forEach(sec => { const va = () => mettreSaison(sec.dataset.saison); sec.addEventListener('pointerenter', va); sec.addEventListener('focusin', va); });
     $$('#saisons .enquete').forEach(b => { b.onclick = () => { audio(); sons.clic(); lancer(enquetes().find(q => q.id === b.dataset.id)); }; });
     if (prochaine) mettreSaison(prochaine.saison);
+    if (age === '4') dire(ditCarte());
   }
 
   /* ---------- Outils de jeu ---------- */
@@ -479,6 +481,10 @@
   }
 
   /* ---------- Fin d'enquête : la page du carnet ---------- */
+  // Par-dessus la forêt (carnet, fêtes), un bouton redit à 4 ans ce qui vient d'être dit.
+  let ditVoile = '';
+  const direVoile = t => { ditVoile = t; dire(t); };
+  const boutonRedire = () => age === '4' && window.speechSynthesis ? '<button type="button" class="redire" data-redire aria-label="Réécouter">' + $('#redire').innerHTML + '</button>' : '';
   function pageAnimal(a, q) {
     const an = A[a], e = age === '7' && an.empreinte;
     return '<div class="page gauche"><span class="scotch"></span><div class="vignette">' + D.animal(a) + '</div><h3 class="nom-animal">' + an.nom + '</h3>' + (e ? '<div class="trace-carnet"><span>' + D.empreinte(an.empreinte) + '</span><small>son empreinte</small></div>' : '') + '</div>' +
@@ -500,10 +506,10 @@
     const suivante = enquetes().find(z => !estFait(z));
     const f = $('#fin'), d = $('#fin-dedans');
     d.innerHTML = '<div class="page-double arrive' + (deja ? '' : ' nouvelle') + '">' + pageAnimal(q.animal, q) + '</div>';
-    $('#actions', d).innerHTML = '<button class="gros" id="fin-suite">' + (saisonFinie ? 'Continuer' : suivante ? 'Enquête suivante' : 'Retour aux saisons') + '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    $('#actions', d).innerHTML = boutonRedire() + '<button class="gros" id="fin-suite">' + (saisonFinie ? 'Continuer' : suivante ? 'Enquête suivante' : 'Retour aux saisons') + '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       (saisonFinie || !suivante ? '' : '<button class="petit" id="fin-carte">Les saisons</button>');
     f.hidden = false; f.className = 'voile ouvert s-' + q.saison;
-    sons.fanfare(); plusTard(() => { sons.tampon(); Fete.lancer(110); }, 750); plusTard(() => dire(q.bravo), 1100);
+    sons.fanfare(); plusTard(() => { sons.tampon(); Fete.lancer(110); }, 750); ditVoile = q.bravo + (age === '4' ? ' Touche le gros bouton pour continuer.' : ''); plusTard(() => dire(ditVoile), 1100);
     const cri = criDe(q.animal); if (cri) plusTard(cri, 2200);
     $('#fin-suite').onclick = () => { sons.clic(); if (saisonFinie) finDeSaison(q.saison); else { fermerFin(); if (suivante) lancer(suivante); else carte(); } };
     const fc = $('#fin-carte'); if (fc) fc.onclick = () => { sons.clic(); fermerFin(); carte(); };
@@ -518,9 +524,9 @@
     d.innerHTML = '<div class="finale arrive"><div class="medaille s-' + id + '">' + ICONES[id] + '</div><h3>' + (tout ? 'Les quatre saisons !' : maj(s.le) + ' est terminé !') + '</h3><p>' + texte + '</p><p class="conseil">' + s.conseil + '</p>' +
       '<div class="amis">' + enquetes().filter(q => q.saison === id).map(q => q.animal).filter((a, i, t) => t.indexOf(a) === i).map((a, i) => '<span style="--i:' + i + '">' + D.animal(a) + '</span>').join('') + '</div>' +
       (paquetRecu ? '<a class="paquet" id="lien-paquet" href="' + paquetRecu + '">' + ICONES.paquet + '<span><b>Un paquet de Cartes des sciences !</b><small>Touche pour l’ouvrir dans ton album</small></span></a>' : '') +
-      '<div class="actions"><button class="gros" id="fin-suite">' + (suivante ? 'Continuer' : 'Retour aux saisons') + '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>';
+      '<div class="actions">' + boutonRedire() + '<button class="gros" id="fin-suite">' + (suivante ? 'Continuer' : 'Retour aux saisons') + '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>';
     sons.fanfare(); Fete.lancer(160); plusTard(() => Fete.lancer(120), 700);
-    plusTard(() => dire(texte + ' ' + s.conseil + (paquetRecu ? ' Tu gagnes un paquet de cartes des sciences !' : '')), 500);
+    ditVoile = texte + ' ' + s.conseil + (paquetRecu ? ' Tu gagnes un paquet de cartes des sciences !' : '') + (age === '4' ? ' Touche le gros bouton pour continuer.' : ''); plusTard(() => dire(ditVoile), 500);
     $('#fin-suite').onclick = () => { sons.clic(); fermerFin(); if (suivante) lancer(suivante); else carte(); };
   }
 
@@ -530,16 +536,17 @@
     const c = $('#carnet'), d = $('#carnet-dedans'), liste = animauxDuCarnet(), ok = trouves();
     const sommaire = () => {
       d.innerHTML = '<div class="carnet-couverture arrive"><header><h2>Carnet de naturaliste</h2><p>' + ok.length + ' sur ' + liste.length + (ok.length > 1 ? ' animaux trouvés' : ' animal trouvé') + '</p><button class="fermer" id="fermer-carnet" aria-label="Fermer le carnet">' +
-        '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button></header><div class="vignettes">' +
+        '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button>' + boutonRedire() + '</header><div class="vignettes">' +
         liste.map((a, i) => { const v = ok.indexOf(a) >= 0; return '<button class="vignette-carnet' + (v ? ' trouvee' : '') + '" style="--i:' + i + '" data-a="' + a + '"' + (v ? '' : ' disabled') + ' aria-label="' + (v ? A[a].nom : 'Animal pas encore trouvé') + '"><span class="scotch"></span>' + D.animal(a) + '<b>' + (v ? A[a].nom : '?') + '</b></button>'; }).join('') + '</div></div>';
       $('#fermer-carnet').onclick = () => { sons.clic(); taire(); c.hidden = true; Meteo.reprendre(); };
       $$('.vignette-carnet.trouvee', d).forEach(b => { b.onclick = () => { sons.pose(); fiche(b.dataset.a); }; });
+      if (age === '4') direVoile('Voici ton carnet. ' + (ok.length ? (ok.length > 1 ? 'Tu as trouvé ' + ok.length + ' animaux. Touche une image pour les écouter.' : 'Tu as trouvé un animal. Touche son image pour l’écouter.') : 'Il est encore vide.') + ' Pour fermer, touche la croix.');
     };
     const fiche = a => {
       d.innerHTML = '<div class="page-double arrive">' + pageAnimal(a, null) + '</div>';
-      $('#actions', d).innerHTML = '<button class="gros" id="retour-carnet"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Le carnet</button>';
+      $('#actions', d).innerHTML = boutonRedire() + '<button class="gros" id="retour-carnet"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Le carnet</button>';
       $('#retour-carnet').onclick = () => { sons.clic(); taire(); sommaire(); };
-      dire(A[a].nom + '. ' + (A[a].faits || []).join(' ')); const cri = criDe(a); if (cri) setTimeout(cri, 200);
+      direVoile(A[a].nom + '. ' + (A[a].faits || []).join(' ') + (age === '4' ? ' Touche le bouton vert pour revenir au carnet.' : '')); const cri = criDe(a); if (cri) setTimeout(cri, 200);
     };
     sommaire(); c.hidden = false;
   }
@@ -555,7 +562,9 @@
     $('#btn-carte').onclick = () => { sons.clic(); if (document.body.dataset.ecran === 'jeu') carte(); else montrer('accueil'); };
     $('#btn-carnet').onclick = ouvrirCarnet;
     $('#btn-son').onclick = () => { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else { audio(); sons.clic(); } };
+    $('#reecouter').onclick = () => { audio(); dire(ditCarte()); };
     $('#redire').onclick = () => { audio(); dire($('#consigne').dataset.texte); };
+    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-redire]')) { audio(); dire(ditVoile); } });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#carnet').hidden) { taire(); $('#carnet').hidden = true; Meteo.reprendre(); } } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) taire(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre

@@ -317,5 +317,12 @@ console.log('Réussir un numéro en touchant au hasard :');
   });
   console.log('  ' + age + ' ans (' + r.objectif + ' sur ' + r.total + ') : ' + lignes.join(', '));
 });
+// la montée : à 4 ans trois réponses au plus (quatre images pour l’intrus, qu’on cherche dans un groupe), les mots avant les sons ; à 7 ans être et avoir en dernier, le spectacle toujours à la fin
+[4, 7].forEach(function (age) {
+  var ids = D.MISSIONS[age].map(function (m) { return m.id; }), tot = 0;
+  if (ids[ids.length - 1] !== 'spectacle' || (age === 4 ? ids[0] !== 'familles' || ids.indexOf('rimes') < 6 : ids[0] !== 'ponctuation' || ids.indexOf('present') < ids.indexOf('verbe') || ids.indexOf('etre-avoir') < ids.indexOf('present'))) { soucis++; console.log('  ECHEC ' + age + ' ans : ordre des numéros ' + ids.join(', ')); }
+  if (age === 4) D.MISSIONS[4].forEach(function (m) { for (var g = 0; g < 200; g++) { var rng = hasard(g + 1); m.tirage(rng, D.REGLES[4].lot).forEach(function (it) { var q = D.question(it, rng); if (q.options.length > (/intrus/.test(q.consigne) ? 4 : 3)) tot++; }); } });
+  if (tot) { soucis++; console.log('  ECHEC 4 ans : ' + tot + ' questions avec trop de réponses'); }
+});
 console.log(soucis ? soucis + ' SOUCI(S) sur ' + vus + ' exercices' : 'Tout est bon : ' + vus + ' exercices tirés, chacun a exactement une bonne réponse.');
 process.exit(soucis ? 1 : 0);

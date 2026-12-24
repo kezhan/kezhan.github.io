@@ -99,14 +99,14 @@
   /* ───────────── écrans ───────────── */
   // dette : le nombre de réussites à faire avant de regagner des étoiles, après des erreurs (on ne gagne pas en tapant au hasard)
   var etat = { ecran: 'accueil', age: 4, k: 0, i: 0, ex: null, dette: 0, fautif: false, occupe: false, dernier: '' };
-  var DETTE_MAX = 5;
+  var DETTE_MAX = { 4: 2, 7: 3 };   // jamais plus : un enfant qui s'est trompé souvent doit voir l'étoile de près
   var minuteries = [];
   function plusTard(f, ms) { var id = setTimeout(function () { minuteries.splice(minuteries.indexOf(id), 1); f(); }, ms); minuteries.push(id); return id; }
   function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; etat.occupe = false; if (window.speechSynthesis) speechSynthesis.cancel(); $('#bravo').hidden = true; fete.stop(); }
   function montrer(ecran) {
     etat.ecran = ecran; document.body.dataset.ecran = ecran;
     ['accueil', 'carte', 'jeu'].forEach(function (id) { $('#' + id).hidden = id !== ecran; });
-    $('#maison').hidden = ecran === 'accueil'; $('#etoiles').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran !== 'jeu';
+    $('#maison').hidden = ecran === 'accueil'; $('#etoiles').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran !== 'jeu' && !(ecran === 'carte' && etat.age === 4);
     $('#maison').setAttribute('aria-label', ecran === 'jeu' ? 'Revenir aux étapes' : 'Revenir à l’accueil');
   }
   function icone(nom) {
@@ -115,14 +115,14 @@
     if (nom === 'tirelire') return D.tirelire();
     return D.objet(nom);
   }
-  function ouvert(age, k) { return TOUT_OUVERT || k === 0 || mem.fait[age][k - 1] || mem.fait[age][k]; }
+  function ouvert(age, k) { return TOUT_OUVERT || k === 0 || mem.fait[age][M.memo(age, k - 1)] || mem.fait[age][M.memo(age, k)]; }
   function versCarte(age) {
     toutArreter();
     etat.age = age; document.body.dataset.age = age;
     var faits = mem.fait[age].filter(Boolean).length, prochain = -1;
     $('#carteTitre').innerHTML = age === 4 ? 'Choisis une étape' : 'Choisis une étape <small>' + faits + ' sur 10</small>';
     $('#etapes').innerHTML = M.ETAPES[age].map(function (e, k) {
-      var fait = !!mem.fait[age][k], ok = ouvert(age, k), ici = ok && !fait && prochain < 0;
+      var fait = !!mem.fait[age][M.memo(age, k)], ok = ouvert(age, k), ici = ok && !fait && prochain < 0;
       if (ici) prochain = k;
       return '<li><button type="button" class="etape' + (fait ? ' fait' : '') + (ici ? ' ici' : '') + (ok ? '' : ' ferme') + '" data-k="' + k + '"' + (ok ? '' : ' aria-disabled="true"') +
         ' aria-label="Étape ' + (k + 1) + '\u00a0: ' + e.titre + (fait ? ', réussie' : ok ? '' : ', fermée') + '" style="--i:' + k + '">' +
@@ -130,7 +130,7 @@
         '<span class="etat">' + (fait ? D.etoile : ok ? '' : D.cadenas) + '</span></button></li>';
     }).join('');
     montrer('carte');
-    if (age === 4) dire('Choisis une étape.');
+    if (age === 4) dire(prochain < 0 ? 'Tout est réussi ! Choisis une étape pour rejouer.' : 'Touche l’étape entourée de jaune.');
   }
   function ouvrirEtape(k) {
     toutArreter();
@@ -263,7 +263,7 @@
   }
 
   function poser() {
-    var ex = etat.ex = M.tirer(etat.age, etat.k, etat.i, etat.dernier);
+    var ex = etat.ex = M.tirer(etat.age, etat.k, etat.dette > 1 && etat.i ? etat.i - 1 : etat.i, etat.dernier);   // après deux erreurs, un exercice du cran d'avant
     etat.dernier = ex.cle; etat.occupe = false; etat.fautif = false; saisie = ''; mo = null; file = null;
     $('#aide').hidden = true; $('#mot').hidden = true;
     var j = $('#jeu'); j.dataset.mode = ex.mode; j.dataset.t = ex.t;
@@ -309,7 +309,7 @@
     // Là où l'on peut tomber juste par hasard (choisir, compter, trier, donner, partager), chaque erreur compte ;
     // payer, rendre la monnaie : une seule fois par exercice ; au clavier on ne devine pas : pas de dette.
     var hasard = ex.mode === 'choix' || ex.mode === 'bande' || ex.mode === 'tri' || ex.t === 'donne' || ex.t === 'partage';
-    if (ex.mode !== 'clavier' && (hasard || !etat.fautif)) etat.dette = Math.min(etat.dette + 1, DETTE_MAX);
+    if (ex.mode !== 'clavier' && (hasard || !etat.fautif)) etat.dette = Math.min(etat.dette + 1, DETTE_MAX[etat.age]);
     etat.fautif = true;
     if (el) { el.classList.remove('secoue'); void el.offsetWidth; el.classList.add('secoue'); if (!reste) el.classList.add('faux'); }
     if (!reste) {
@@ -414,10 +414,10 @@
 
   /* ───────────── fin d'étape : une étoile, un paquet de cartes ───────────── */
   function finEtape() {
-    var age = etat.age, k = etat.k, e = M.ETAPES[age][k], adresse = '';
+    var age = etat.age, k = etat.k, ici = M.memo(age, k), e = M.ETAPES[age][k], adresse = '';
     var tout = function () { return M.ETAPES[age].every(function (_, j) { return mem.fait[age][j]; }); }, avant = tout();
-    mem.fait[age][k] = true; noter();
-    try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(String(age), 'monnaie-' + age + '-etape-' + (k + 1)) || ''; } catch (err) { adresse = ''; }
+    mem.fait[age][ici] = true; noter();
+    try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(String(age), 'monnaie-' + age + '-etape-' + (ici + 1)) || ''; } catch (err) { adresse = ''; }
     var fini = tout(), dernier = k === 9;
     $('#bravoDessin').innerHTML = D.tirelire() + '<i>' + D.sou(100) + '</i><i>' + D.sou(20) + '</i><i>' + D.sou(200) + '</i>';
     $('#bravoSur').textContent = M.typo(fini && !avant ? 'Les dix étapes sont réussies !' : 'Étape ' + (k + 1) + ' réussie !');
@@ -428,7 +428,7 @@
     var s = $('#suite'); s.textContent = dernier ? 'Rejouer cette étape' : 'Étape suivante'; s.dataset.k = dernier ? k : k + 1;
     $('#bravo').hidden = false;
     son.fanfare(); fete.pluie(fini && !avant ? 70 : 36);
-    dire('Bravo ! Étape réussie. ' + e.retiens + (adresse ? ' Tu gagnes un paquet de cartes.' : ''), true);
+    dire('Bravo ! Étape réussie. ' + e.retiens + (adresse ? ' Tu gagnes un paquet de cartes.' : '') + (age === 4 && !dernier ? ' Touche le gros bouton pour continuer.' : ''), true);
     s.focus();
   }
 

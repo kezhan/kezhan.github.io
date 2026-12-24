@@ -99,6 +99,8 @@
       speechSynthesis.speak(u); if (sinon) setTimeout(secours, 1500);
     } catch (e) { secours(); }
   }
+  function tais() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } }
+  window.addEventListener('pagehide', tais); document.addEventListener('visibilitychange', function () { if (document.hidden) tais(); });   // la voix se tait quand on quitte
   function majSon() { $('son').setAttribute('aria-pressed', etat.son ? 'false' : 'true'); $('son').setAttribute('aria-label', etat.son ? 'Couper le son' : 'Remettre le son'); }
   $('son').addEventListener('click', function () { etat.son = !etat.son; garde(); majSon(); if (etat.son) { audio(); SON.clic(); } else { crayon(0); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } } });
   majSon();
@@ -144,7 +146,7 @@
   function ecran(nom) {
     document.body.dataset.ecran = nom;
     ['accueil', 'sommaire', 'ecrire', 'fin', 'carnet', 'prenom'].forEach(function (s) { $(s).hidden = s !== nom; });
-    $('maison').hidden = nom === 'accueil';
+    $('maison').hidden = nom === 'accueil'; $('reecouter').hidden = nom !== 'sommaire' || age !== '4' || !window.speechSynthesis;
     stopDemo(); crayon(0); clearTimeout(minuterie); if (window.speechSynthesis && nom !== 'ecrire') { try { speechSynthesis.cancel(); } catch (e) { } }
     if (nom !== 'ecrire') { $('perles').innerHTML = ''; window.scrollTo(0, 0); }
   }
@@ -502,6 +504,7 @@
     if (T.phase === 'dictee') { T.indice = true; guides(); dis(parole(), eclair); }
     demoTout();
   });
+  $('reecouter').addEventListener('click', function () { audio(); dis('Choisis ta page.'); });
   $('ecoute').addEventListener('click', function () { if (!T) return; audio(); dis(parole(), T.phase === 'dictee' ? eclair : null); });
   $('efface').addEventListener('click', function () { if (!T) return; audio(); SON.clic(); lance(); });
   $('passe').addEventListener('click', function () { if (!T) return; audio(); SON.clic(); avance(true); });
@@ -847,7 +850,7 @@
     $('cadeau').hidden = !adresse; $('range').hidden = !!adresse; if (adresse) $('cadeau').href = adresse;
     var idx = M.ETAPES[age].indexOf(etape); $('etapeSuivante').textContent = idx < M.ETAPES[age].length - 1 ? 'La page suivante' : 'Retour aux pages';
     SON.fete(); confettis();
-    if (age === '4') dis('Bravo ! Tu as gagné un bon point.');
+    if (age === '4') dis('Bravo ! Tu as gagné un bon point. Touche le gros bouton pour continuer.');
   }
   function confettis() {
     if (CALME) return; var s = '', i, cs = FEUTRES.concat(['#f6c453', '#1f2f9c']);

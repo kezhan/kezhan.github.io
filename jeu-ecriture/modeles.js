@@ -363,7 +363,10 @@
   }
   function serie(genre, liste, extra) { return liste.map(function (x) { return typeof x === 'string' ? fiche(genre, x, '', '', extra) : fiche(genre, x[0], x[1], x[2], extra); }); }
 
-  var TROIS = ['pointille', 'cote', 'memoire'];
+  var TROIS = ['pointille', 'cote', 'memoire'], DEUX = ['pointille', 'cote'];
+  // Du plus simple au plus difficile ; tout est gardé par identifiant, l'ordre peut changer sans rien perdre.
+  // 4 ans : les gestes, les capitales en bâtons, puis les chiffres ; sur les pointillés puis à côté, jamais de mémoire (c'est pour l'école élémentaire).
+  // 7 ans : les lettres, les liaisons, les syllabes et les mots en minuscules, puis seulement les majuscules, le prénom, les phrases et la dictée.
   var ETAPES = {
     '4': [
       { id: 'verticaux', titre: 'Les traits debout', sous: 'De haut en bas', phases: ['pointille'], fiches: serie('geste', [['pluie', 'La pluie', 'La pluie tombe du nuage. Trace de haut en bas.'], ['herbe', 'La barrière', 'Plante les piquets de la barrière. De haut en bas.']]) },
@@ -375,19 +378,19 @@
       { id: 'boucles', titre: 'Les boucles', sous: 'Ça monte et ça tourne', phases: ['pointille'], fiches: serie('geste', [['boucles', 'Les loopings', 'L’avion fait des loopings. Monte, tourne, et redescends.'], ['laine', 'Le fil de laine', 'Déroule le fil de laine en faisant des boucles.']]) },
       { id: 'coupes', titre: 'Les coupes', sous: 'On plonge dessous', phases: ['pointille'], fiches: serie('geste', [['coupes', 'La guirlande', 'Accroche la guirlande. Descends, puis remonte.'], ['bols', 'Les bols', 'Dessine les bols. Descends, puis remonte.']]) },
       { id: 'spirales', titre: 'Les spirales', sous: 'Comme l’escargot', phases: ['pointille'], fiches: serie('geste', [['escargot', 'L’escargot', 'Dessine la coquille de l’escargot. Pars du milieu et tourne, tourne.'], ['tourbillons', 'Les sucettes', 'Dessine les sucettes. Pars du milieu et tourne.']]) },
-      { id: 'chiffres1', titre: 'Les chiffres 0 1 2 3 4', sous: 'Dans le bon sens', phases: TROIS, fiches: serie('chiffre', ['0', '1', '2', '3', '4']) },
-      { id: 'chiffres2', titre: 'Les chiffres 5 6 7 8 9', sous: 'Dans le bon sens', phases: TROIS, fiches: serie('chiffre', ['5', '6', '7', '8', '9']) },
-      { id: 'cap1', titre: 'Les lettres droites', sous: 'I L T H E F', phases: TROIS, fiches: serie('cap', ['I', 'L', 'T', 'H', 'E', 'F']) },
-      { id: 'cap2', titre: 'Les lettres penchées', sous: 'A V N M', phases: TROIS, fiches: serie('cap', ['A', 'V', 'N', 'M']) },
-      { id: 'cap3', titre: 'Les lettres en zigzag', sous: 'W X Y Z K', phases: TROIS, fiches: serie('cap', ['W', 'X', 'Y', 'Z', 'K']) },
-      { id: 'cap4', titre: 'Les lettres rondes', sous: 'O C G Q', phases: TROIS, fiches: serie('cap', ['O', 'C', 'G', 'Q']) },
-      { id: 'cap5', titre: 'Les lettres à ventre', sous: 'D P B R', phases: TROIS, fiches: serie('cap', ['D', 'P', 'B', 'R']) },
-      { id: 'cap6', titre: 'Les lettres qui tournent', sous: 'U J S', phases: TROIS, fiches: serie('cap', ['U', 'J', 'S']) },
+      { id: 'cap1', titre: 'Les lettres droites', sous: 'I L T H E F', phases: DEUX, fiches: serie('cap', ['I', 'L', 'T', 'H', 'E', 'F']) },
+      { id: 'cap2', titre: 'Les lettres penchées', sous: 'A V N M', phases: DEUX, fiches: serie('cap', ['A', 'V', 'N', 'M']) },
+      { id: 'cap3', titre: 'Les lettres en zigzag', sous: 'W X Y Z K', phases: DEUX, fiches: serie('cap', ['W', 'X', 'Y', 'Z', 'K']) },
+      { id: 'cap4', titre: 'Les lettres rondes', sous: 'O C G Q', phases: DEUX, fiches: serie('cap', ['O', 'C', 'G', 'Q']) },
+      { id: 'cap5', titre: 'Les lettres à ventre', sous: 'D P B R', phases: DEUX, fiches: serie('cap', ['D', 'P', 'B', 'R']) },
+      { id: 'cap6', titre: 'Les lettres qui tournent', sous: 'U J S', phases: DEUX, fiches: serie('cap', ['U', 'J', 'S']) },
+      { id: 'chiffres1', titre: 'Les chiffres 0 1 2 3 4', sous: 'Dans le bon sens', phases: DEUX, fiches: serie('chiffre', ['0', '1', '2', '3', '4']) },
+      { id: 'chiffres2', titre: 'Les chiffres 5 6 7 8 9', sous: 'Dans le bon sens', phases: DEUX, fiches: serie('chiffre', ['5', '6', '7', '8', '9']) },
       { id: 'prenom', titre: 'Mon prénom', sous: 'En grandes lettres', phases: ['pointille', 'cote'], prenom: true, fiches: [] }
     ],
     '7': [
-      { id: 'boucles', titre: 'Les boucles', sous: 'e l b h k f', phases: TROIS, fiches: serie('cur', ['e', 'l', 'b', 'h', 'k', 'f']) },
       { id: 'coupes', titre: 'Les coupes', sous: 'i u t', phases: TROIS, fiches: serie('cur', ['i', 'u', 't']) },
+      { id: 'boucles', titre: 'Les boucles', sous: 'e l b h k f', phases: TROIS, fiches: serie('cur', ['e', 'l', 'b', 'h', 'k', 'f']) },
       { id: 'ronds', titre: 'Les ronds', sous: 'c o a d q g', phases: TROIS, fiches: serie('cur', ['c', 'o', 'a', 'd', 'q', 'g']) },
       { id: 'ponts', titre: 'Les ponts', sous: 'm n p', phases: TROIS, fiches: serie('cur', ['n', 'm', 'p']) },
       { id: 'autres1', titre: 'Quatre petites lettres', sous: 'r s v w', phases: TROIS, fiches: serie('cur', ['r', 's', 'v', 'w']) },
@@ -395,11 +398,11 @@
       { id: 'liaisons1', titre: 'Les liaisons du bas', sous: 'le il un ma ti de', phases: TROIS, fiches: serie('cur', ['le', 'il', 'un', 'ma', 'ti', 'de']) },
       { id: 'liaisons2', titre: 'Les liaisons du haut', sous: 'après o, v, w, b', phases: TROIS, fiches: serie('cur', ['ou', 'on', 'oi', 've', ['vr', '', 'Les lettres v et r, attachées.'], ['br', '', 'Les lettres b et r, attachées.'], ['bl', '', 'Les lettres b et l, attachées.'], 'wa']) },
       { id: 'accents', titre: 'Accents, tréma, cédille', sous: 'é è ê à ù ç î ë', phases: TROIS, fiches: serie('cur', [['é', '', 'La lettre e, accent aigu.'], ['è', '', 'La lettre e, accent grave.'], ['ê', '', 'La lettre e, accent circonflexe.'], ['à', '', 'La lettre a, accent grave.'], ['ù', '', 'La lettre u, accent grave.'], ['ç', '', 'La lettre c, cédille.'], ['î', '', 'La lettre i, accent circonflexe.'], ['ë', '', 'La lettre e, tréma.']]) },
-      { id: 'maj1', titre: 'Les majuscules (1)', sous: 'L M N A C E', phases: TROIS, fiches: serie('cur', ['L', 'M', 'N', 'A', 'C', 'E']) },
-      { id: 'maj2', titre: 'Les majuscules (2)', sous: 'I J P B R S', phases: TROIS, fiches: serie('cur', ['I', 'J', 'P', 'B', 'R', 'S']) },
       { id: 'syllabes', titre: 'Les syllabes', sous: 'la mi ro tu che pou', phases: ['pointille', 'cote'], fiches: serie('cur', ['la', 'mi', 'ro', 'tu', 'che', 'pou']) },
       { id: 'mots1', titre: 'Petits mots', sous: 'lune ami papa chat vélo', phases: ['pointille', 'cote'], fiches: serie('cur', ['lune', 'ami', 'papa', 'chat', 'vélo']) },
       { id: 'mots2', titre: 'Mots plus longs', sous: 'école livre maman forêt garçon', phases: ['pointille', 'cote'], fiches: serie('cur', ['école', 'livre', 'maman', 'forêt', 'garçon']) },
+      { id: 'maj1', titre: 'Les majuscules (1)', sous: 'L M N A C E', phases: TROIS, fiches: serie('cur', ['L', 'M', 'N', 'A', 'C', 'E']) },
+      { id: 'maj2', titre: 'Les majuscules (2)', sous: 'I J P B R S', phases: TROIS, fiches: serie('cur', ['I', 'J', 'P', 'B', 'R', 'S']) },
       { id: 'prenom', titre: 'Mon prénom', sous: 'Avec sa majuscule', phases: ['pointille', 'cote', 'memoire'], prenom: true, fiches: [] },
       { id: 'phrases', titre: 'Les phrases', sous: 'Une majuscule, un point', phases: ['cote'], fiches: serie('cur', ['Le chat dort.', 'Papa lit.', 'Il a un vélo.', 'Marie rame.']) },
       { id: 'dictee', titre: 'La dictée', sous: 'Écoute, puis écris', phases: ['dictee'], fiches: serie('cur', ['ami', 'lune', 'vélo', 'papa', 'école', 'chat']) }

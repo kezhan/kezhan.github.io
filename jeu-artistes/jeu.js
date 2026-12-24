@@ -136,6 +136,7 @@
     $('#maison').hidden = nom === 'accueil';
     $('#maison').setAttribute('aria-label', nom === 'atelier' ? 'Revenir au choix de l’âge' : 'Revenir à l’atelier');
     if (nom !== 'mission') zone.innerHTML = '';
+    $('#reecouter').hidden = nom !== 'atelier' && nom !== 'fin' || etat.age !== '4' || !window.speechSynthesis;   // pendant une mission, le bouton est dans la bulle
   }
   function liste() { return etat.missions; }
   function nouvelleSerie(a) { memo.fait[a] = []; memo.serie[a] = (memo.serie[a] || 0) + 1; }
@@ -167,6 +168,7 @@
       b.setAttribute('aria-label', x[1] + (x[0] === 'gal' ? ' : ' + memo.galerie.length + ' tableau' + (memo.galerie.length > 1 ? 'x' : '') : ' : peindre ce que je veux'));
       b.addEventListener('click', x[3]); li.appendChild(b); o.appendChild(li);
     });
+    etat.dit = 'Touche l’image qui bouge pour peindre. En bas, il y a l’atelier libre et ta galerie.'; if (etat.age === '4') parler(etat.dit);
   }
 
   // ---------- déroulé d'une mission ----------
@@ -216,7 +218,8 @@
     $('#chute').textContent = q.chute; consigne('Mission réussie !', false); etat.dit = q.chute;
     $('#reussi').hidden = false; corps.classList.add('gagne');
     son.ruban(); apres(380, function () { confettis(70, 0.5, 0.5); fil(etat.i); if (neuf) { var li = $('#fil').children[etat.i]; if (li) li.classList.add('pop'); } });
-    apres(900, function () { parler(q.chute); });
+    if (etat.age === '4') etat.dit += ' Touche la flèche pour continuer.';
+    apres(900, function () { parler(etat.dit); });
     $('#suite').setAttribute('aria-label', prochaine() < 0 ? 'Voir ma récompense' : 'Mission suivante');
     apres(700, function () { $('#suite').focus({ preventScroll: true }); });
   }
@@ -235,7 +238,8 @@
     lien.hidden = !etat.adresse; if (etat.adresse) lien.href = etat.adresse;
     $('#voirGalerie').hidden = !memo.galerie.length;
     son.fanfare(); confettis(120); apres(900, function () { confettis(90); });
-    apres(1200, function () { parler(a === '4' ? 'Bravo ! Te voilà peintre de l’atelier !' : 'Bravo ! Te voilà artiste de l’atelier.'); });
+    etat.dit = a === '4' ? 'Bravo ! Te voilà peintre de l’atelier !' + (etat.adresse ? ' Tu gagnes un paquet de cartes !' : '') : 'Bravo ! Te voilà artiste de l’atelier.';
+    apres(1200, function () { parler(etat.dit); });
   }
 
   // ---------- outils communs aux étapes ----------
@@ -819,7 +823,7 @@
   [].forEach.call(document.querySelectorAll('.badge'), function (b) { b.addEventListener('click', function () { audio(); son.bon(); choisirAge(b.dataset.age); }); });
   $('#maison').addEventListener('click', function () { son.tap(); if (corps.dataset.ecran === 'atelier') ecran('accueil'); else atelier(); });
   $('#suite').addEventListener('click', suivant);
-  $('#redire').addEventListener('click', function () { audio(); parler(etat.dit); });
+  ['#redire', '#reecouter'].forEach(function (s) { $(s).addEventListener('click', function () { audio(); parler(etat.dit); }); });
   $('#rejouer').addEventListener('click', function () { nouvelleSerie(etat.age); etat.missions = D.serie(etat.age, memo.serie[etat.age]); garder(); son.tap(); atelier(); });
   $('#changer').addEventListener('click', function () { son.tap(); ecran('accueil'); });
   $('#voirGalerie').addEventListener('click', function () { son.tap(); galerie(); });

@@ -56,7 +56,7 @@ function retiens(age, m) { try { const u = new URL(location.href); age ? u.searc
 const ECRANS = ['charge', 'sansgl', 'accueil', 'plan', 'jeu', 'fin'];
 function montre(nom) {
   etat.ecran = nom; document.body.setAttribute('data-ecran', nom); for (const s of ECRANS) $(s).hidden = s !== nom;
-  $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin'); $('num').hidden = $('redire').hidden = nom !== 'jeu'; mesure(); marche();
+  $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin'); $('num').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu' && !(etat.age === 4 && (nom === 'plan' || nom === 'fin')); mesure(); marche();
 }
 // La place que prend l'interface : la caméra cadre la scène dans ce qui reste libre.
 export function mesure() {
@@ -204,7 +204,7 @@ function accueil() { quitte(); retiens(null); va('dehors'); const debout = inner
 function plan() {
   quitte(); const age = etat.age; retiens(age); const f = faites(age), l = MISSIONS[age], prochaine = l.findIndex((_, i) => !f.includes(i));
   $('cartes').innerHTML = l.map((m, i) => `<button type="button" class="carte${i === prochaine ? ' suivante' : ''}" data-i="${i}"><span class="im">${m.im ? `<img alt="" src="${vignette(m.im)}">` : svgSigne(m.s, m.co || '#8a4a1c', '#f7d28e')}</span><b>${typo(m.titre)}</b><span class="n">${i + 1}</span>${f.includes(i) ? '<svg class="ok" viewBox="0 0 48 48" role="img" aria-label="réussie"><circle cx="24" cy="24" r="21" fill="#3f9a62" stroke="#fff" stroke-width="3"/><path d="M13 25l8 8 15-17" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</button>`).join('');
-  montre('plan'); $('plan').scrollTop = 0; if (age === 4) dire('Choisis une mission !');
+  montre('plan'); $('plan').scrollTop = 0; if (age === 4) dire(dernierDit = prochaine < 0 ? 'Tout est réussi ! Choisis une mission pour rejouer.' : 'Touche la mission entourée d’or !');
 }
 async function lance(i) {
   quitte(); const age = etat.age, m = MISSIONS[age][i], c = etat.course = new Course(age); etat.i = i; retiens(age, i + 1);
@@ -218,7 +218,7 @@ function reussie(i) {
   const n = MISSIONS[age].length, f = faites(age), tout = f.length === n; let s = -1; for (let k = 1; k < n; k++) { const j = (i + k) % n; if (!f.includes(j)) { s = j; break; } }
   $('finSur').textContent = `Mission ${i + 1} réussie`; $('finTitre').textContent = typo(tout ? 'Bravo, toutes les missions sont réussies !' : m.bravo || 'Bravo !'); $('finTxt').textContent = typo(m.retenir);
   $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
-  $('finSuite').textContent = s >= 0 ? 'Mission suivante' : 'Recommencer'; $('finSuite').onclick = () => { Son.clic(); lance(s >= 0 ? s : i); }; montre('fin'); Son.bravo(); dernierDit = m.retenir; if (age === 4) dire((tout ? 'Bravo, toutes les missions sont réussies ! ' : 'Bravo ! ') + m.retenir);
+  $('finSuite').textContent = s >= 0 ? 'Mission suivante' : 'Recommencer'; $('finSuite').onclick = () => { Son.clic(); lance(s >= 0 ? s : i); }; montre('fin'); Son.bravo(); dernierDit = m.retenir; if (age === 4) dire((tout ? 'Bravo, toutes les missions sont réussies ! ' : 'Bravo ! ') + m.retenir + (s >= 0 ? ' Touche le gros bouton pour continuer.' : ''));
 }
 
 // ------------------------------------------------------------------ la boucle des images, et la qualité qui baisse si l'appareil peine

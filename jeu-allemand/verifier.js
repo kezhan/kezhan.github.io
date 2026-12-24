@@ -41,6 +41,43 @@ var ESZETT = ['weiß', 'Fuß', 'Füße', 'Fußball', 'Fußbälle', 'dreißig', '
 tous.forEach(function (w) { if (/ß/.test(w)) ok(ESZETT.indexOf(w) >= 0 || /dreißig$/.test(w), w + ' : ß inattendu'); ok(!/^(weiss|Fuss|Fussball|dreissig|heisst|heisse|Tschüß)$/.test(w), w + ' : mauvais ß'); });
 Object.keys(A.COMPOSE).forEach(function (k) { var s = A.COMPOSE[k]; ok(M[s[0]].de + M[s[1]].de.toLowerCase() === M[k].de, k + ' : les morceaux ne font pas le mot'); ok(M[s[1]].art === M[k].art, k + ' : le dernier morceau donne l’article'); ok(!M[k].pl || M[k].pl === M[s[0]].de + M[s[1]].pl.toLowerCase(), k + ' : pluriel'); });
 
+// le sens et la prononciation écrite de chaque mot, relus avec le Duden, le DWDS et le Wiktionnaire allemand (voir outils-jeux/sources.md)
+var RELU = {}; ('hallo=Salut !=HA-lo|gutentag=Bonjour !=GOU-tenn TÂK|danke=Merci !=DANN-ke|tschuess=Au revoir !=TCHUSS|bitte=S’il te plaît !=BIT-te|gutenacht=Bonne nuit !=GOU-te NAKHT|ja=Oui !=YÂ|' +
+  'nein=Non !=NAÏNN|fuchs=le renard=FOUKS|hase=le lièvre=HÂ-ze|igel=le hérisson=I-guel|baer=l’ours=BÈR|eule=la chouette=OÏ-le|frosch=la grenouille=FROCH|maus=la souris=MAOUSS|' +
+  'eichhoernchen=l’écureuil=AÏÇH-heurn-çhenn|reh=le chevreuil=RÉ|biene=l’abeille=BI-ne|hund=le chien=HOUNNT|katze=le chat=KAT-se|kuh=la vache=KOU|pferd=le cheval=PFÉRT|schwein=le cochon=CHVAÏNN|' +
+  'schaf=le mouton=CHÂF|ente=le canard=ÈNN-te|huhn=la poule=HOUNN|apfel=la pomme=AP-fel|banane=la banane=ba-NÂ-ne|birne=la poire=BIR-ne|kirsche=la cerise=KIR-che|erdbeere=la fraise=ÉRT-bé-re|' +
+  'zitrone=le citron=tsi-TRÔ-ne|orange=l’orange=o-RAN-je|pflaume=la prune=PFLAOU-me|nase=le nez=NÂ-ze|mund=la bouche=MOUNNT|auge=l’œil=AOU-gue|ohr=l’oreille=ÔR|hand=la main=HANNT|' +
+  'fuss=le pied=FOUSS|kopf=la tête=KOPF|bauch=le ventre=BAOUKH|rot=rouge=RÔT|blau=bleu=BLAOU|gelb=jaune=GUÈLP|gruen=vert=GRUNN|weiss=blanc=VAÏSS|schwarz=noir=CHVARTS|braun=marron=BRAOUNN|' +
+  'rosa=rose=RÔ-za|zug=le train=TSOUK|boot=le bateau=BÔT|kuchen=le gâteau=KOU-khenn|geschenk=le cadeau=gue-CHÈNNK|sonne=le soleil=ZO-ne|fisch=le poisson=FICH|mutter=la mère=MOU-ta|' +
+  'vater=le père=FÂ-ta|schwester=la sœur=CHVÈSS-ta|bruder=le frère=BROU-da|oma=la mamie=Ô-ma|opa=le papi=Ô-pa|baby=le bébé=BÉ-bi|eis=la glace=AÏSS|feuer=le feu=FOÏ-a|milch=le lait=MILÇH|' +
+  'buch=le livre=BOUKH|tuer=la porte=TUR|loewe=le lion=LEU-ve|kaese=le fromage=KÈ-ze|montag=lundi=MÔNN-tâk|dienstag=mardi=DINNS-tâk|mittwoch=mercredi=MIT-vokh|donnerstag=jeudi=DO-nass-tâk|' +
+  'freitag=vendredi=FRAÏ-tâk|samstag=samedi=ZAMSS-tâk|sonntag=dimanche=ZONN-tâk|heute=aujourd’hui=HOÏ-te|morgen=demain=MOR-guenn|sonnescheint=Le soleil brille.=di ZO-ne CHAÏNNT|' +
+  'regnet=Il pleut.=èss RÉG-net|schneit=Il neige.=èss CHNAÏT|windig=Il y a du vent.=èss ist VINN-diçh|kalt=Il fait froid.=èss ist KALT|warm=Il fait chaud.=èss ist VARM|' +
+  'bewoelkt=Le ciel est nuageux.=èss ist be-VEULKT|wieheisst=Comment t’appelles-tu ?=vi HAÏSST dou|ichheisse=Je m’appelle Alex.=içh HAÏ-sse A-lèks|wiealt=Quel âge as-tu ?=vi ALT bist dou|' +
+  'ichbin=J’ai sept ans.=içh binn ZI-benn YÂ-re alt|woher=D’où viens-tu ?=vo-HÉR KOMMST dou|ichkomme=Je viens de France.=içh KO-me aouss FRANNK-raïçh|wiegehts=Comment vas-tu ?=vi GUÉT èss dir|' +
+  'gutdanke=Bien, merci !=GOUT, DANN-ke|wasmoechtest=Que voudrais-tu ?=vass MEUÇH-test dou|moechteapfel=Je voudrais une pomme, s’il vous plaît.=içh MEUÇH-te AÏ-nenn AP-fel, BIT-te|' +
+  'moechtebirne=Je voudrais une poire, s’il vous plaît.=içh MEUÇH-te AÏ-ne BIR-ne, BIT-te|waskostet=Combien ça coûte ?=vass KOSS-tet dass|' +
+  'kostetzwei=Ça coûte deux euros.=dass KOSS-tet tsvaï OÏ-ro|hierbitte=Tenez, voilà !=HIR, BIT-te|wer=qui=VÉR|was=quoi=VASS|wo=où=VÔ|wie=comment=VI|wann=quand=VANN|' +
+  'weristdas=Qui est-ce ?=vér ist DASS|dasistoma=C’est ma mamie.=dass ist MAÏ-ne Ô-ma|wasistdas=Qu’est-ce que c’est ?=vass ist DASS|dasistfuchs=C’est un renard.=dass ist aïnn FOUKS|' +
+  'woistzug=Où est le train ?=vô ist dér TSOUK|zugwald=Le train est dans la forêt.=dér TSOUK ist imm VALT|wannzug=Quand arrive le train ?=vann KOMMT dér TSOUK|ammontag=Lundi.=amm MÔNN-tâk|' +
+  'wowohnst=Où habites-tu ?=vô VÔNNST dou|ichwohne=J’habite à Paris.=içh VÔ-ne inn pa-RISS|wiewetter=Quel temps fait-il ?=vi ist dass VÈ-ta|schuh=la chaussure=CHOU|regen=la pluie=RÉ-guenn|' +
+  'schirm=le parasol, le parapluie=CHIRM|saft=le jus=ZAFT|schnee=la neige=CHNÉ|mann=l’homme=MANN|haus=la maison=HAOUSS|baum=l’arbre=BAOUM|ball=le ballon=BAL|zahn=la dent=TSÂNN|' +
+  'buerste=la brosse=BURSS-te|tasche=le sac=TA-che|handschuh=le gant=HANNT-chou|regenschirm=le parapluie=RÉ-guenn-chirm|apfelsaft=le jus de pomme=AP-fel-zaft|' +
+  'schneemann=le bonhomme de neige=CHNÉ-mann|haustuer=la porte de la maison=HAOUSS-tur|eisbaer=l’ours polaire=AÏSS-bèr|baumhaus=la cabane dans l’arbre=BAOUM-haouss|' +
+  'fussball=le ballon de foot=FOUSS-bal|zahnbuerste=la brosse à dents=TSÂNN-burss-te|handtasche=le sac à main=HANNT-ta-che|n1=un=AÏNSS|n2=deux=TSVAÏ|n3=trois=DRAÏ|n4=quatre=FIR|n5=cinq=FUNNF|' +
+  'n6=six=ZÈKS|n7=sept=ZI-benn|n8=huit=AKHT|n9=neuf=NOÏNN|n10=dix=TSÉNN|n11=onze=ÈLF|n12=douze=TSVEULF|n13=treize=DRAÏ-tsénn|n14=quatorze=FIR-tsénn|n15=quinze=FUNNF-tsénn|n16=seize=ZÈÇH-tsénn|' +
+  'n17=dix-sept=ZIP-tsénn|n18=dix-huit=AKHT-tsénn|n19=dix-neuf=NOÏNN-tsénn|n20=vingt=TSVANN-tsiçh|n30=trente=DRAÏ-ssiçh|n40=quarante=FIR-tsiçh|n50=cinquante=FUNNF-tsiçh|n60=soixante=ZÈÇH-tsiçh|' +
+  'n70=soixante-dix=ZIP-tsiçh|n80=quatre-vingts=AKHT-tsiçh|n90=quatre-vingt-dix=NOÏNN-tsiçh|n100=cent=HOUNN-dat|ein=un, devant un autre mot=AÏNN|und=et=OUNNT').split('|').forEach(function (x) { x = x.split('='); RELU[x[0]] = x; });
+Object.keys(M).forEach(function (id) {
+  var m = M[id], x = RELU[id]; if (!ok(x, id + ' : sens et prononciation pas encore relus')) return;
+  ok(m.fr === x[1], id + ' : « ' + m.de + ' » traduit « ' + m.fr + ' », sens relu « ' + x[1] + ' »'); ok(m.pr === x[2], id + ' : « ' + m.de + ' » écrit « ' + m.pr + ' », prononciation relue « ' + x[2] + ' »');
+  // les règles de lecture : ce que chaque suite de lettres doit donner dans la prononciation
+  var l = m.de.toLowerCase(), pr = m.pr.toLowerCase().replace(/-/g, ''); if (m.phrase) return;
+  [[/w/, /v/], [/ei/, /aï/], [/eu|äu/, /oï/], [/sch/, /ch/], [/z/, /ts/], [/[aou]ch(?!s)/, /kh/], [/([ielrnö]|ei|eu)ch(?!s)/, /çh/], [/ü/, /u/], [/ö/, /eu/], [/^s[aeiouäöü]/, /^z/], [/au/, /aou/], [/v/, /f/], [/[^i]er$/, /(a|ér)$/]].forEach(function (r) {
+    if (r[0].test(l)) ok(r[1].test(pr), id + ' : « ' + m.de + ' », « ' + m.pr + ' » ne suit pas la règle ' + r[0] + ' → ' + r[1]);
+  });
+});
+
 /* ───── 2. les nombres ───── */
 var EX = { 1: 'eins', 6: 'sechs', 7: 'sieben', 11: 'elf', 12: 'zwölf', 13: 'dreizehn', 16: 'sechzehn', 17: 'siebzehn', 20: 'zwanzig', 21: 'einundzwanzig', 30: 'dreißig', 31: 'einunddreißig', 35: 'fünfunddreißig', 46: 'sechsundvierzig', 60: 'sechzig', 66: 'sechsundsechzig', 70: 'siebzig', 77: 'siebenundsiebzig', 82: 'zweiundachtzig', 99: 'neunundneunzig', 100: 'hundert' };
 Object.keys(EX).forEach(function (n) { ok(A.nombre(+n) === EX[n], n + ' : ' + A.nombre(+n) + ' au lieu de ' + EX[n]); });

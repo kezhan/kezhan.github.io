@@ -102,7 +102,7 @@ function note(age, i) { try { const s = sauve(), f = faites(age); if (!f.include
 function montre(nom) {
   etat.ecran = nom; document.body.setAttribute('data-ecran', nom);
   for (const s of ['charge', 'accueil', 'plan', 'jeu', 'fin']) $(s).hidden = s !== nom;
-  $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin'); $('num').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu';
+  $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin'); $('num').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu' && !(etat.age === 4 && (nom === 'plan' || nom === 'fin'));
   mesure();
 }
 // La place que prend l'interface en haut et en bas : la caméra cadre la scène dans ce qui reste libre.
@@ -487,7 +487,7 @@ function finMission(i) {
   $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
   $('finSuite').hidden = prochaine < 0; $('finSuite').innerHTML = svg('suite') + '<span>Mission suivante</span>';
   $('finSuite').onclick = () => { Son.clic(); lance(prochaine); };
-  if (age === 4) dire('Bravo ! ' + (adresse ? 'Tu gagnes un paquet de cartes !' : ''));
+  if (age === 4) dire(dernierDit = 'Bravo ! ' + (tout && !deja ? 'Tu as tout réussi ! ' : '') + (adresse ? 'Tu gagnes un paquet de cartes ! ' : '') + (prochaine >= 0 ? 'Touche le gros bouton pour continuer.' : ''));
 }
 
 function plan() {
@@ -504,7 +504,7 @@ function plan() {
   }).join('');
   montre('plan');
   M.regle({ vue: 'ile', coupe: false, niveau: 1, eruption: 'repos', coulees: 0, deltas: 0, animaux: false }); M.auto(.1);
-  if (age === 4) dire(suivante >= 0 ? 'Touche la mission entourée pour commencer !' : 'Choisis une mission !');
+  if (age === 4) dire(dernierDit = suivante >= 0 ? 'Touche la mission entourée pour commencer !' : 'Choisis une mission !');
 }
 
 function accueil() {

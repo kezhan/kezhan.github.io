@@ -27,7 +27,7 @@ async function installer(page) {
     const v3 = (lat, lon) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.sin(lat * RAD), -Math.cos(lat * RAD) * Math.sin(lon * RAD)];
     const ecart = (a, b, c, d) => { const p = v3(a, b), q = v3(c, d); return Math.acos(Math.max(-1, Math.min(1, p[0] * q[0] + p[1] * q[1] + p[2] * q[2]))) / RAD; };
     const dans = (a, lat, lon) => { let d = false; for (let i = 0, j = a.length - 2; i < a.length; j = i, i += 2) { const xi = a[i], yi = a[i + 1], xj = a[j], yj = a[j + 1]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) d = !d; } return d; };
-    const pays = (lat, lon) => { for (const id in Tr.PAYS) for (const a of Tr.PAYS[id]) if (dans(a, lat, lon)) return id; return null; };
+    const pays = (lat, lon) => { if (D.ENCLAVES.some(e => dans(e.contour, lat, lon))) return null; for (const id in Tr.PAYS) for (const a of Tr.PAYS[id]) if (dans(a, lat, lon)) return id; return null; };
     const ligne = (pts, lat, lon) => { let m = 1e9; for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k <= 6; k++) { const t = k / 6; m = Math.min(m, ecart(lat, lon, pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t)); } return m; };
     const terre = c => c >= 1 && c <= 7;
     /* la bonne réponse, jugée sévèrement (sans la tolérance que le jeu accorde aux gros doigts) */

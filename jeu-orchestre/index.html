@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>L'orchestre des lutins</title>
+<script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Un jeu de Noël pour écouter, mémoriser et composer avec un orchestre de lutins. Pour les enfants de 4 et 7 ans.">
 <meta name="theme-color" content="#0b1033">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -293,6 +294,7 @@ body[data-age="4"] .air { padding: calc(var(--u) * .7); }
 .cell.on.now { background: #fff; transform: scale(1.16); box-shadow: 0 0 calc(var(--u) * 2.2) var(--c), inset 0 0 0 calc(var(--u) * .7) var(--c); }
 @media (max-width: 1000px) { .prompt { position: static; transform: none; padding: 6px; } .prompt .p-txt { display: none; } } /* tablette debout : centrée, la consigne recouvrait les points de la manche ; on garde son image, rangée dans la barre */
 @media (max-width: 700px) { #play .bar { gap: 6px; padding: 8px; } .lvl svg { width: 26px; height: 26px; } .dots { padding: 6px 8px; gap: 4px; } .dots i { width: 11px; height: 11px; } } /* petite tablette : la barre tient dans l'écran */
+@media (max-width: 560px) { #menu .bar:has(#m-replay:not([hidden])) h2 { display: none; } }   /* à 4 ans, le bouton pour réécouter prend la place du titre */
 @media (max-width: 560px) { #atelier .bar { flex-wrap: wrap; row-gap: 8px; } #atelier .bar .sp { flex-basis: 100%; height: 0; } #atelier .outils { gap: 10px; } }
 @media (max-width: 560px) { .bar { gap: 6px; padding: 8px; } .rond { width: 44px; height: 44px; } .lvl svg { width: 20px; height: 20px; } .dots { padding: 6px 8px; gap: 4px; } .dots i { width: 11px; height: 11px; }
   .prompt { position: static; transform: none; } .prompt .p-ico { width: 38px; height: 38px; } .prompt .p-txt { display: none; }
@@ -329,10 +331,11 @@ body[data-age="4"] .air { padding: calc(var(--u) * .7); }
 <!-- menu : les trois jeux, l'atelier, le concert -->
 <section id="menu" class="screen" hidden>
   <header class="bar">
-    <button class="rond" id="m-home" aria-label="Changer d'âge"></button>
+    <button class="rond" id="m-home" aria-label="Revenir à l’accueil"></button>
     <h2>L'orchestre des lutins</h2>
     <span class="sp"></span>
     <a class="pilule" href="../jeux/noel.html">← Les jeux</a>
+    <button class="rond or" id="m-replay" aria-label="Réécouter" hidden></button>
     <button class="rond son" id="m-son"></button>
   </header>
   <div class="cartes" id="cartes"></div>
@@ -683,7 +686,7 @@ function dessinerSon() {
 }
 for (const b of SONS) b.addEventListener('click', () => { S.muet = !S.muet; if (VOL) VOL.gain.value = S.muet ? 0 : .573; save(); dessinerSon(); if (S.muet) taire(); });
 dessinerSon();
-$('#b-eye').innerHTML = ICO.oeil; $('#b-replay').innerHTML = ICO.oreille;
+$('#b-eye').innerHTML = ICO.oeil; $('#b-replay').innerHTML = $('#m-replay').innerHTML = ICO.oreille;
 lantern.innerHTML = `<svg viewBox="0 0 100 104"><path d="M50 -60V14" stroke="#2c3a2a" stroke-width="2"/><path class="l-star" d="M50 8l11.500 26 28.500 3-21.500 19 6.500 28L50 69.500 25 84l6.500-28L10 37l28.500-3z" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
   <g class="l-face"><circle cx="42" cy="46" r="3.200" fill="#1d2340"/><circle cx="58" cy="46" r="3.200" fill="#1d2340"/><path d="M43 55q7 6 14 0" stroke="#1d2340" stroke-width="2.600" fill="none" stroke-linecap="round"/></g>
   <svg class="l-sym" x="36" y="36" width="28" height="28" viewBox="0 0 24 24"><path id="l-path" d="" fill="#fff" stroke="#1d2340" stroke-width="1.200"/></svg></svg>`;
@@ -734,7 +737,8 @@ function menu(neuf) {
   $('#cartes').innerHTML = JEUX[S.age].map(([id, nom]) => `<button class="carte" data-go="${id}" aria-label="${nom}, ${st[id]} étoile${st[id] > 1 ? 's' : ''} sur 3"><span class="picto">${PICTO[id]()}</span><b class="t7">${nom}</b><span class="etoiles">${etoiles(st[id])}</span></button>`).join('') +
     `<button class="carte large" data-go="atelier" aria-label="L'atelier : compose ta chanson"><span class="picto">${PICTO.atelier()}</span><span class="txt t7"><b>L'atelier</b><span>Compose ta chanson</span></span></button>
      <button class="carte large concert ${ouvert ? '' : 'ferme'} ${neuf ? 'ouvre' : ''}" data-go="concert" aria-label="Le grand concert${ouvert ? '' : ' (gagne une étoile dans chaque jeu pour ouvrir le rideau)'}"><span class="picto">${PICTO.concert(ouvert)}</span><span class="txt"><b class="t7">Le grand concert</b><span class="etoiles neuf">${etoiles(total, 9)}</span></span></button>`;
-  parler(neuf ? 'Le rideau est ouvert\u00a0! Va voir le grand concert.' : 'Choisis un jeu.');
+  $('#m-replay').hidden = S.age !== 4 || !window.speechSynthesis; $('#m-replay').onclick = () => { audio(); parler(ditMenu); };
+  const ditMenu = neuf ? 'Le rideau est ouvert\u00a0! Va voir le grand concert.' : 'Choisis un jeu.'; parler(ditMenu);
   for (const c of $('#cartes').children) c.addEventListener('click', () => {
     audio(); const go = c.dataset.go;
     if (go === 'atelier') return atelier();
@@ -909,7 +913,7 @@ async function faux(el) { // pas de punition : un petit « oh ? », et on rééc
 }
 function finNiveau() {
   const st = S.stars[S.age], avant = concertOuvert(); st[G.id] = Math.max(st[G.id], G.level + 1); save();
-  const c = $('#cheer'); $('#cheer-stars').innerHTML = etoiles(G.level + 1); c.hidden = false; sfx.fete(); confettis(); run++; setTimeout(() => { if (id === run) parler(G.level ? `Bravo\u00a0! Tu as ${G.level + 1} étoiles.` : 'Bravo\u00a0! Tu as une étoile.'); }, 900);
+  const c = $('#cheer'); $('#cheer-stars').innerHTML = etoiles(G.level + 1); c.hidden = false; sfx.fete(); confettis(); run++; setTimeout(() => { if (id === run) parler(G.level ? `Bravo\u00a0! Tu as ${G.level + 1} étoiles. Touche la grande étoile pour continuer.` : 'Bravo\u00a0! Tu as une étoile. Touche la grande étoile pour continuer.'); }, 900);
   const neuf = !avant && concertOuvert(), id = run; // le rideau vient de s'ouvrir : on retourne le montrer au menu
   const suite = () => { if (c.hidden || id !== run) return; c.hidden = true; c.onclick = null; if (G.level < 2 && !neuf) { G.level++; niveau(); } else menu(neuf); };
   c.onclick = suite; setTimeout(suite, 3200);

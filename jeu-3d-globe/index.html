@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le globe des explorateurs</title>
+<script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Un jeu en 3D pour découvrir la Terre : fais tourner le globe, trouve les continents, les océans, les pays, les animaux, et comprends le jour, la nuit et les saisons.">
 <meta name="theme-color" content="#071233">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,7 +95,8 @@
       <h2 id="qQuestion"></h2>
       <div id="qChoix"></div>
       <p id="qAide" class="conseil" role="status" hidden></p>
-      <button type="button" class="grand" id="qSuite" hidden>Continuer</button>
+      <div class="gestes"><button type="button" class="redire" id="qRedire" aria-label="Réécouter la question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>
+      <button type="button" class="grand" id="qSuite" hidden>Continuer</button></div>
     </div>
   </section>
 
@@ -106,7 +108,8 @@
         <h2 id="tTitre"></h2>
         <p id="tTexte"></p>
         <p id="tPaquet" hidden><a class="grand or" id="tLien" href="../cartes/">Ouvrir mon paquet de cartes</a></p>
-        <button type="button" class="grand" id="tSuite">Mission suivante</button>
+        <div class="gestes"><button type="button" class="redire" id="tRedire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>
+        <button type="button" class="grand" id="tSuite">Mission suivante</button></div>
       </div>
     </div>
   </section>
@@ -116,6 +119,7 @@
       <div class="tete">
         <h2 id="pTitre">Mon passeport d’explorateur</h2>
         <span id="pCompte"></span>
+        <button type="button" class="redire" id="pRedire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>
         <button type="button" id="pFermer" aria-label="Fermer le passeport">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none"/></svg>
         </button>

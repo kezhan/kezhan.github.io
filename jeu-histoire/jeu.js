@@ -138,7 +138,7 @@
     ecran = nom; document.body.dataset.ecran = nom; document.body.dataset.age = age;
     ['accueil', 'machine', 'jeu'].forEach(e => { $('#' + e).hidden = e !== nom; });
     $('#lien-jeux').hidden = nom === 'jeu'; $('#btn-machine').hidden = nom !== 'jeu';
-    $('#btn-age').hidden = nom !== 'machine'; $('#btn-carnet').hidden = nom === 'accueil';
+    $('#btn-age').hidden = nom !== 'machine'; $('#btn-carnet').hidden = nom === 'accueil'; $('#reecouter').hidden = nom !== 'machine' || age !== '4' || !window.speechSynthesis;
     if (nom !== 'jeu') { $('#barre-centre').textContent = ''; document.body.dataset.ep = ''; }
     if (nom === 'jeu') ajuster();
   }
@@ -157,6 +157,8 @@
       '<span class="hublot-mini">' + SC.scene(e.id, { mini: 1 }) + '<span class="verrou" hidden>' + D.icone('cadenas') + '</span><span class="tampon-mini" hidden>Visité</span></span>' +
       '<span class="epoque-nom">' + e.nom + '</span><span class="epoque-quand">' + e.quand + '</span></button><div class="pastilles"></div></div>').join('');
   }
+  let ditMachine = '';
+  $('#reecouter').onclick = () => { sons.clic(); dire(ditMachine); };
   function machine(parle) {
     toutArreter(); enCours = null; preparerEpoques(); montrer('machine'); couvrir();
     const tout = EP.every(e => epFinie(e.id));
@@ -168,7 +170,7 @@
       $('.verrou', el).hidden = ouverte; $('.tampon-mini', el).hidden = !finie;
       $('.pastilles', el).innerHTML = ms.map((m, k) => { const libre = ouverte && (k === 0 || estFait(ms[k - 1])); return '<button class="pastille' + (estFait(m) ? ' faite' : '') + (m === prochaine && ouverte ? ' prochaine' : '') + '" data-mission="' + m.id + '"' + (libre ? '' : ' disabled') + ' aria-label="Mission ' + (k + 1) + '\u00a0: ' + m.titre + (estFait(m) ? ' (réussie)' : '') + '">' + (estFait(m) ? '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : (k + 1)) + '</button>'; }).join('');
     });
-    if (parle && age === '4') plusTard(() => dire(tout ? 'Tu as visité toutes les époques\u00a0! Tu peux rejouer.' : 'Où allons-nous\u00a0? Touche une époque.'), 300);
+    if (parle && age === '4') plusTard(() => dire(ditMachine = tout ? 'Tu as visité toutes les époques\u00a0! Tu peux rejouer.' : 'Où allons-nous\u00a0? Touche une époque.'), 300);
   }
   $('#epoques').addEventListener('click', e => {
     const p = e.target.closest('.pastille'), b = e.target.closest('.epoque-bouton');
@@ -455,7 +457,7 @@
       (suivante ? '<button class="petit" id="fin-machine">La machine</button>' : '') + (age === '7' ? '<button class="petit" id="fin-carnet">Mon carnet</button>' : '') + '</div></div>';
     f.hidden = false; f.className = 'voile ouvert'; couvrir();
     sons.fanfare(); plusTard(() => { if (tampon) sons.tampon(); Fete.lancer(tampon ? 150 : 80); }, 700);
-    if (age === '4') plusTard(() => dire('Bravo\u00a0! ' + m.note + (tampon ? ' Tu gagnes le tampon\u00a0: ' + ep.court + '.' : '')), 900);
+    if (age === '4') plusTard(() => dire('Bravo\u00a0! ' + m.note + (tampon ? ' Tu gagnes le tampon\u00a0: ' + ep.court + '.' : '') + ' Touche le gros bouton pour continuer.'), 900);
     $('#fin-suite').onclick = () => { sons.clic(); if (suivante) { Fete.vider(); if (suivante.ep === m.ep) lancer(suivante); else voyager(epDe(suivante.ep), () => lancer(suivante)); } else { fermerFin(); machine(true); } };
     const fm = $('#fin-machine'); if (fm) fm.onclick = () => { sons.clic(); fermerFin(); machine(true); };
     const fc = $('#fin-carnet'); if (fc) fc.onclick = () => { sons.clic(); ouvrirCarnet(ep.id); };
@@ -480,7 +482,7 @@
 
   /* ---------- La barre ---------- */
   $('#btn-carnet').onclick = () => { sons.clic(); ouvrirCarnet(enCours && enCours.ep); };
-  $('#btn-machine').onclick = () => { sons.clic(); fermerFin(); machine(false); };
+  $('#btn-machine').onclick = () => { sons.clic(); fermerFin(); machine(true); };
   $('#btn-age').onclick = () => { sons.clic(); accueil(); };
   const majSon = () => { const b = $('#btn-son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); };
   $('#btn-son').onclick = () => { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else sons.clic(); };

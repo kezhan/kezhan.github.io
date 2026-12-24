@@ -340,6 +340,8 @@ const EPREUVES = {
       const dx = await page.evaluate(() => [scrollX, document.querySelector('main').scrollLeft, window.visualViewport ? window.visualViewport.scale : 1]);
       if (dx[0] || dx[1]) souci(ou, 'un glisser a fait défiler la page de côté');
       if (dx[2] !== 1) souci(ou, 'la page a été zoomée (' + dx[2] + ')');
+      // après un glisser, le navigateur garde un élan de défilement : le toucher suivant l'arrête, sans cliquer. On l'arrête donc sur la consigne.
+      const c0 = await centre(page, '#texte'); await page.touchscreen.tap(c0.x, c0.y); await page.waitForTimeout(400);
       // après tout ça, le jeu répond encore normalement
       if (!(await page.evaluate(() => document.querySelector('#aide').hidden))) { await jusqua(page, () => !document.querySelector('#compris').disabled, null, 'compris'); await toucher(page, '#compris', ou); }
       await jouerEtape(page, erreurs, ou, null, null, { sansFaute: true });

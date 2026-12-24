@@ -212,6 +212,21 @@ function controle(age, act, d, k, g) {
   });
 });
 
+/* ───────── pas de question ambiguë, et des aides qui expliquent ───────── */
+// l'œuf du début est entier : la fente ne se voit qu'ensuite (sinon la première et la deuxième image sont les mêmes)
+ok((D.image('oeuf@0').match(/61 78/g) || []).length === 1 && (D.image('oeuf@333').match(/61 78/g) || []).length === 2, 'œuf : la fente doit apparaître entre la première et la deuxième image');
+for (var gz = 1; gz <= 200; gz++) {
+  F.defis(7, 'zoo', gz).forEach(function (d) {
+    if (!d.sujet || !d.sujet.bande) return;
+    var trou = d.sujet.bande.indexOf(null), f = d.options[d.bon].img.split('@')[0], a = F.cles(f, 6);
+    d.options.forEach(function (o, k) { ok(k === d.bon || f === 'marche' || a.indexOf(o.img) !== (6 - trou) % 6, 'zootrope, graine ' + gz + ' : l\'image miroir du cycle ressemble trop à la bonne'); });
+  });
+  ['ordre', 'manque', 'thauma', 'bruit'].forEach(function (id) { F.defis(4, id, gz).forEach(function (d) {
+    F.faux(d).forEach(function (X) { var q = F.juge(d, X); if (!q.vide) ok(q.aide.length >= 35 && !/^(Regarde|Écoute|Essaie) (bien|encore)\b[^:]*$/.test(q.aide), id + ' : l\'aide n\'explique rien : ' + q.aide); });
+  }); });
+}
+F.defis(4, 'emotion', 1).forEach(function (d) { (F.EMOTIONS[d.emotion].aussi || []).forEach(function (v) { ok(F.juge(d, { v: v }).ok, d.emotion + ' : ce visage se défend aussi : ' + v); }); ok(!F.juge(d, { v: d.depart }).ok, d.emotion + ' : réussi sans rien toucher'); });
+
 /* ───────── les données fixes ───────── */
 var visages = {};
 Object.keys(F.EMOTIONS).forEach(function (e) { var E = F.EMOTIONS[e]; ok(!visages[E.v.join()], 'deux émotions avec le même visage : ' + e); visages[E.v.join()] = 1; texte(E.t, e); texte(E.aide, e); dessin('emo:' + E.scene + ':' + E.v.join(':'), e); });

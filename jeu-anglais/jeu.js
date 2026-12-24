@@ -69,7 +69,7 @@
   function audible() { return etat.son && !!voixEn; }       // l'enfant entend-il vraiment l'anglais ? sinon on écrit le mot et sa prononciation
   function majVoix() {
     document.body.classList.toggle('sans-voix', !audible());
-    var ecrit = 'chaque mot s’affiche avec sa prononciation, pour qu’un grand le lise.';
+    var ecrit = 'chaque mot s’affiche avec sa prononciation, pour qu’un grand le lise. Le «\u00a0ç\u00a0» se dit la langue entre les dents.';
     $('voix').textContent = !etat.son ? 'Le son est coupé\u00a0: ' + ecrit
       : voixEn && voixFr ? 'Rien ne quitte cet appareil\u00a0: les progrès restent ici.'
       : voixEn ? 'Pas de voix française sur cet appareil\u00a0: Kiko dit les mots anglais, et un grand lit les consignes.'
@@ -86,7 +86,7 @@
       parts.forEach(function (q) {
         if (!q || !q.t) return;
         var en = q.l === 'en', voix = en ? voixEn : voixFr;
-        if (!voix && nbVoix > 0) return;                    // des voix, mais pas la bonne langue : mieux vaut le silence qu'un accent faux
+        if (!voix && (en || nbVoix > 0)) return;            // pas de voix anglaise connue : le silence (le mot est écrit), jamais une voix française qui lit de l'anglais
         var u = new SpeechSynthesisUtterance(q.t);
         u.lang = voix ? codeLangue(voix.lang) : (en ? 'en-GB' : 'fr-FR'); if (voix) u.voice = voix; u.rate = en ? 0.8 : 0.95; u.pitch = 1.1;
         synth.speak(u);
@@ -173,6 +173,7 @@
     arrete(); actif = null; redire = null; verrouille(400);          // un double toucher ne doit pas agir sur l'écran qui arrive
     document.body.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu', 'fin'].forEach(function (s) { $(s).hidden = s !== nom; });
+    $('reecouter').hidden = nom !== 'carte' || age !== '4' || !window.speechSynthesis;
     $('maison').hidden = nom === 'accueil'; $('maison').setAttribute('aria-label', nom === 'carte' ? 'Changer d’âge' : 'Revenir à la carte');
     window.scrollTo(0, 0);
   }
@@ -286,13 +287,15 @@
     if (puis) plusTard(puis, loin && !CALME ? 1500 : 250);
   }
   function messageCarte(t) { var p = $('motCarte'); p.textContent = t; p.hidden = !t; clearTimeout(messageCarte.t); if (t) messageCarte.t = setTimeout(function () { p.hidden = true; }, 3200); }
+  var ditCarte = '';
+  $('reecouter').addEventListener('click', function () { audio(); dis([FR(ditCarte)]); });
   function carte() {
     ecran('carte'); enVol = false; messageCarte('');
     var np = prochain();
     titre(np >= LIEUX.length ? 'Tout le voyage est fait\u00a0!' : 'Où va le ballon\u00a0?', age + ' ans');
     dessinePlan();
     if (np < LIEUX.length && dernier !== np) plusTard(function () { volVers(np); }, 500);
-    if (age === '4') plusTard(function () { dis([FR(np >= LIEUX.length ? 'Tu as fait tout le voyage\u00a0! Touche un endroit pour y retourner.' : 'Touche ' + LIEUX[np].nom + ' pour y aller en ballon.')]); }, 300);
+    if (age === '4') plusTard(function () { dis([FR(ditCarte = np >= LIEUX.length ? 'Tu as fait tout le voyage\u00a0! Touche un endroit pour y retourner.' : 'Touche ' + LIEUX[np].nom + ' pour y aller en ballon.')]); }, 300);
   }
   function choisitLieu(el) {
     if (enVol || !el || tropTot()) return;
@@ -656,7 +659,7 @@
     $('continuer').className = valide ? 'gros' : 'gros clair'; $('rejouer').className = valide ? 'gros clair' : 'gros';
     h = ''; if (valide && !CALME) for (i = 0; i < 28; i++) h += '<i style="left:' + (2 + alea(96)) + '%;background:' + ['#e8423c', '#ffd23f', '#3f8fe0', '#4fb04a', '#ff7fb6', '#8a4fd0'][i % 6] + ';animation-delay:' + (alea(16) / 10) + 's;animation-duration:' + (2.6 + alea(16) / 10) + 's"></i>';
     $('confettis').innerHTML = h;
-    if (valide) { SON.fete(); dis([EN('Well done! Goodbye!')].concat(age === '4' ? [FR('Bravo\u00a0! Tu as fini l’escale. Le ballon peut repartir.')] : [])); }
+    if (valide) { SON.fete(); dis([EN('Well done! Goodbye!')].concat(age === '4' ? [FR('Bravo\u00a0! Tu as fini l’escale. Touche le gros bouton pour continuer le voyage.')] : [])); }
     else { SON.carte(); dis([EN('Try again!')].concat(age === '4' ? [FR('Presque\u00a0! Réécoute les mots, puis rejoue.')] : [])); }
   }
   $('finMots').addEventListener('click', function (e) { var b = e.target.closest('.vignette'); if (!b) return; audio(); SON.carte(); dis([EN(M[b.dataset.id].en)]); [].forEach.call($('finMots').children, function (x) { x.classList.toggle('lu', x === b); }); });

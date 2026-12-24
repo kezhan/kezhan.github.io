@@ -121,6 +121,7 @@
   function montrer(id) {
     ['accueil', 'etabli', 'jeu', 'fete'].forEach(function (s) { $('#' + s).hidden = s !== id; });
     document.body.dataset.ecran = id;
+    $('#reecouter').hidden = id !== 'etabli' || age !== 4 || !window.speechSynthesis;
     $('#maison').hidden = id === 'accueil'; $('#ou').hidden = id !== 'jeu';
     $('#maison').setAttribute('aria-label', id === 'etabli' ? 'Changer d’âge' : 'Revenir à l’établi');
     $('#yeux').hidden = !(id === 'jeu' && jeu.m && jeu.m.oreille);
@@ -139,6 +140,7 @@
   }
   function choisirAge(a) { age = a; activites = M.ACTIVITES[a]; document.body.dataset.age = a; etabli(); parler(memo.fait[a].length ? 'Te revoilà' + NB + '! Touche la boîte pour l’écouter, ou choisis une activité.' : 'Bonjour' + NB + '! Je suis Picot, le hérisson horloger. Il manque des pièces à ma boîte à musique. Choisis une activité pour m’aider à les retrouver.'); }
   function icone(m) { var img = 'a' + maj(m.id); return D.I[img] ? img : m.id === 'fort' ? 'chatDort' : m.id === 'maison' ? 'maison' : 'aAtelier'; }
+  var CHOISIR = 'Touche la boîte pour l’écouter, ou choisis une activité.';
   function etabli(retour) {
     toutArreter(); montrer('etabli');
     var n = memo.fait[age].length, t = M.compte(age).length, suiv = activites.filter(function (m) { return !m.libre && !estFait(m); })[0];
@@ -152,7 +154,7 @@
         im(img) + '<b>' + m.nom + '</b>' + (age === 7 ? '<span class="quoi">' + m.quoi + '</span>' : '') +
         (m.libre ? '<span class="quoi">Invente ce que tu veux</span>' : etoiles(e)) + (m.piece ? '<span class="gain">' + D.un(m.piece) + '</span>' : '') + (memo.or[age][m.id] ? '<span class="or">' + D.un('oreille') + '</span>' : '') + '</button>';
     }).join('');
-    if (retour) { var b = $('.mission[data-i="' + retour.i + '"]'); if (b) { if (b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); if (retour.clavier) b.focus(); } }
+    if (retour) { var b = $('.mission[data-i="' + retour.i + '"]'); if (b) { if (b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); if (retour.clavier) b.focus(); } if (age === 4) parler(CHOISIR); }
   }
   // la boîte joue : sa ritournelle, avec les notes déjà retrouvées, ou l'air que l'enfant y a mis
   function jouerBoite(elt, mien, fin) {
@@ -856,7 +858,7 @@
       '<button type="button" class="btn clair" id="encore">Rejouer</button><button type="button" class="btn clair" id="retourEtabli">L’établi</button></div></div>';
     effet('piece'); eclats(innerWidth * 0.3, innerHeight * 0.4, tout ? 40 : 22);
     var pc = $$('#boiteFete .pc-' + m.piece); if (!deja) pc.forEach(function (z) { z.classList.add('neuve'); });
-    parler((tout ? 'La boîte est réparée' + NB + '! ' : 'Bravo' + NB + '! ') + (deja ? '' : 'Tu as retrouvé ' + M.PIECES[m.piece] + '. ') + (paquet ? 'Et tu gagnes un paquet de cartes. ' : '') + 'Écoute la boîte.', function () { if (document.body.dataset.ecran === 'fete' && !lecture) jouerBoite($('#boiteFete'), false, function () { if (tout) eclats(innerWidth * 0.3, innerHeight * 0.4, 40); }); });
+    parler((tout ? 'La boîte est réparée' + NB + '! ' : 'Bravo' + NB + '! ') + (deja ? '' : 'Tu as retrouvé ' + M.PIECES[m.piece] + '. ') + (paquet ? 'Et tu gagnes un paquet de cartes. ' : '') + (age === 4 ? 'Écoute la boîte, puis touche le bouton vert pour continuer.' : 'Écoute la boîte.'), function () { if (document.body.dataset.ecran === 'fete' && !lecture) jouerBoite($('#boiteFete'), false, function () { if (tout) eclats(innerWidth * 0.3, innerHeight * 0.4, 40); }); });
   }
 
   /* ───────── les commandes ───────── */
@@ -864,6 +866,7 @@
   $('#age4').addEventListener('click', function () { audio(); choisirAge(4); });
   $('#age7').addEventListener('click', function () { audio(); choisirAge(7); });
   $('#maison').addEventListener('click', function (e) { audio(); if (document.body.dataset.ecran === 'etabli') accueil(); else etabli({ i: jeu.k, clavier: clavier(e) }); });
+  $('#reecouter').addEventListener('click', function () { audio(); stop(); parler(CHOISIR); });
   $('#laBoite').addEventListener('click', function () { audio(); jouerBoite(this, !!memo.boite[age] && this.dataset.mien === '1'); });
   $('#airs').addEventListener('click', function (e) { var b = e.target.closest('[data-air]'); if (!b) return; audio(); var x = $('#laBoite'); stop(); x.classList.remove('marche'); x.dataset.mien = b.dataset.air === 'moi' ? '1' : ''; jouerBoite(x, b.dataset.air === 'moi'); });
   $('#liste').addEventListener('click', function (e) { var b = e.target.closest('.mission'); if (b) { audio(); lancer(+b.dataset.i); } });

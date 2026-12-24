@@ -135,6 +135,7 @@
     $('span', b).textContent = ecran === 'rayon' ? 'Âge' : 'Livres';
     b.setAttribute('aria-label', ecran === 'rayon' ? 'Changer d\u2019âge' : 'Retour aux livres');
     $('#barre-centre').className = ''; $('#barre-centre').innerHTML = ecran === 'rayon' ? pastille(age + ' ans') : '';
+    $('#reecouter').hidden = ecran !== 'rayon' || age !== '4' || !window.speechSynthesis;
     $('#btn-relire').hidden = true; sous = '';
     if (ecran === 'jeu') { scene = $('#scene'); scene.className = 'scene'; scene.innerHTML = ''; }
     mesurer();
@@ -172,7 +173,9 @@
     $$('#livres .livre[data-id]').forEach(b => { b.onclick = () => { audio(); sons.clic(); ouvrirLivre(hs.find(h => h.id === b.dataset.id)); }; });
     $('#tuile-atelier').onclick = () => { audio(); sons.magie(); atelier(); };
     $('#tuile-biblio').onclick = () => { audio(); sons.clic(); bibliotheque(); };
+    if (age === '4') dire(CHOISIR);
   }
+  const CHOISIR = 'Choisis une histoire, ou invente la tienne !';
 
   /* ---------- Outils de jeu ---------- */
   function consigne(texte, o) {
@@ -295,7 +298,7 @@
         '<button type="button" class="rond" id="l-ecoute" aria-label="Écouter cette page">' + ICONES.son + '</button>' +
         '<button type="button" class="gros" id="l-apres">' + (dernier ? html(o.finTexte || 'Fini') + ICONES.coche : 'La suite' + ICONES.droite) + '</button></div></div></div>');
       if (premiere) { premiere = false; consigne(o.texte, { muet: true }); }
-      if (o.parle) { const debut = i === 0 && o.dit ? o.dit + ' ' : ''; plusTard(() => dire(debut + p.t), 350); plusTard(() => { const b = $('#l-apres'); if (b) b.classList.add('appel'); }, 1200 + (debut + p.t).length * 68); }
+      if (o.parle) { const debut = i === 0 && o.dit ? o.dit + ' ' : '', fin = i === 0 && !dernier && age === '4' ? ' Touche le gros bouton pour tourner la page.' : ''; plusTard(() => dire(debut + p.t + fin), 350); plusTard(() => { const b = $('#l-apres'); if (b) b.classList.add('appel'); }, 1200 + (debut + p.t).length * 68); }
       $('#l-avant').onclick = () => { if (!i) return; sons.page(); i--; afficher(); };
       $('#l-ecoute').onclick = () => { audio(); dire(p.t); };
       $('#l-apres').onclick = () => {
@@ -424,7 +427,7 @@
     $('.etoiles', $('#fin')).setAttribute('aria-hidden', 'false'); $('.etoiles', $('#fin')).setAttribute('role', 'img'); $('.etoiles', $('#fin')).setAttribute('aria-label', e + ' étoile' + (e > 1 ? 's' : '') + ' sur 3');
     sons.fanfare(); for (let k = 0; k < e; k++) plusTard(() => sons.etoile(k), 900 + k * 320);
     plusTard(() => Fete.lancer(tout ? 170 : 100), 600); if (tout) plusTard(() => Fete.lancer(120), 1400);
-    plusTard(() => dire(texte + (paquet ? ' Tu gagnes un paquet de cartes !' : '')), 1000);
+    plusTard(() => dire(texte + (paquet ? ' Tu gagnes un paquet de cartes !' : '') + (age === '4' ? ' Touche le gros bouton pour continuer.' : '')), 1000);
     $('#fin-suite').onclick = () => { sons.clic(); fermerFin(); if (suivante) ouvrirLivre(suivante); else atelier(); };
     $('#fin-rayon').onclick = () => { sons.clic(); fermerFin(); rayon(); };
     plusTard(() => $('#fin-suite').focus(), 700);
@@ -519,7 +522,8 @@
   $('#btn-rayon').onclick = () => { audio(); sons.clic(); fermerFin(); $('#relire').hidden = true; if (document.body.dataset.ecran === 'rayon') montrer('accueil'); else rayon(); };
   $('#redire').onclick = () => { audio(); const m = memo.muet; memo.muet = false; dire($('#consigne').dataset.dit); memo.muet = m; };
   $('#btn-relire').onclick = ouvrirRelire;
-  $$('.age').forEach(b => { b.onclick = () => { age = b.dataset.age; audio(); sons.clic(); rayon(); if (age === '4') dire('Choisis une histoire, ou invente la tienne !'); }; });
+  $$('.age').forEach(b => { b.onclick = () => { age = b.dataset.age; audio(); sons.clic(); rayon(); }; });
+  $('#reecouter').onclick = () => { audio(); const m = memo.muet; memo.muet = false; dire(CHOISIR); memo.muet = m; };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#relire').hidden) $('#fermer-relire').click(); });
   $('#relire').addEventListener('click', e => { if (e.target.id === 'relire') $('#fermer-relire').click(); });
   addEventListener('resize', mesurer); addEventListener('orientationchange', () => setTimeout(mesurer, 200));

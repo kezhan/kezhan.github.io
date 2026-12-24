@@ -79,7 +79,7 @@
   }
 
   // ---------- l'état ----------
-  var J = { age: '4', mode: 'etape', etape: 0, ex: null, i: 0, etoiles: 0, but: 0, erreur: false, dette: false, promesse: false, fini: false, phase: 0, saisie: '', bloque: false, gen: 0,
+  var J = { age: '4', mode: 'etape', etape: 0, ex: null, i: 0, etoiles: 0, but: 0, erreur: false, dette: 0, promesse: false, fini: false, phase: 0, saisie: '', bloque: false, gen: 0,
     surValider: null, surTaille: null, voix: '', rythme: 1, frais: 0, session: null };
   function apres(ms, f) { var g = J.gen; setTimeout(function () { if (g === J.gen) f(); }, ms * J.rythme); }
   function humeur(h) { $('mascotte').dataset.humeur = h || ''; }
@@ -143,7 +143,7 @@
         if (J.bloque || J.fini || Date.now() - J.frais < 450 * J.rythme) return;
         if (v === rep) { b.classList.add('oui'); reussi(); return; }
         b.disabled = true; b.classList.add('non'); rate();
-        pause(Math.max(1500, surErreur(v) || 0));
+        pause(Math.max(J.age === '4' ? 2400 : 1500, surErreur(v) || 0));      // à 4 ans, le temps d’écouter l’aide : avec trois réponses, taper au hasard ne doit pas suffire
       });
       zone.appendChild(b);
     });
@@ -174,11 +174,15 @@
   }
   // Attendre un nombre au clavier ; en cas d'erreur, montrer(v) ouvre l'aide.
   function attendre(rep, montrer) {
+    var ratees = 0;
     clavier(function (v) {
       if (v === rep) { reussi(); return; }
+      ratees++;
       rate(); J.saisie = ''; majTrou();
       var t = document.querySelector('#vue .trou'); if (t) secouer(t);
-      pause(Math.max(1100, montrer(v) || 0));
+      var d = montrer(v) || 0;
+      if (ratees > 1) aideEl.insertAdjacentHTML('beforeend', typo(' <span>La réponse est <b>' + rep + '</b> : écris-la.</span>'));   // après deux erreurs, on ne laisse plus chercher seul
+      pause(Math.max(1100, d));
     });
   }
   function bouton(texte, f) {
@@ -683,7 +687,7 @@
     if (J.mode === 'tableau') marquerTableau();
   }
   function suivant() {
-    J.ex = T.tirer(J.age, J.etape, hasard, J.i, J.dernier);
+    J.ex = T.tirer(J.age, J.etape, hasard, J.dette && J.etoiles ? J.etoiles - 1 : J.etoiles, J.dernier);   // plus dur seulement quand les étoiles arrivent ; un cran plus facile quand on refait ensemble
     J.i++; J.dernier = J.ex;
     poser();
   }
@@ -692,15 +696,17 @@
     J.fini = true; J.bloque = true; J.surValider = null;
     var premier = !J.erreur, t = document.querySelector('#vue .trou');
     if (t) { t.textContent = typeof J.ex.rep === 'number' ? J.ex.rep : t.textContent; t.classList.remove('vide'); t.classList.add('bon'); }
+    var x = J.ex, su = x.t === 'double' ? [x.n, '+', x.n] : x.t === 'division' ? [x.total, '÷', x.parts] : x.b && /^(groupes|rect|fois|tourne|trou)$/.test(x.t) ? [x.a, '×', x.b] : null;
+    if (x.t === 'trou') su = [x.a, '×', x.rep]; if (su && window.Calcul) Calcul.dit(su[0], su[1], su[2], premier && !J.indice);      // les points du joueur dépendent de ce qu'il sait déjà
     humeur('joie'); $('scene').classList.add('gagne'); taire();
     if (J.mode === 'tableau') { suiteTableau(premier); return; }
     // À 4 ans, où l'on choisit parmi quelques nombres : après une erreur, la réussite suivante sert à se rattraper (pas d'étoile,
-    // rien de perdu non plus), et les étoiles reviennent à la suivante. Taper au hasard ne remplit donc jamais la rangée d'étoiles.
+    // rien de perdu non plus), et les étoiles reviennent à la suivante. Taper au hasard remplit donc rarement la rangée d'étoiles.
     // L'enfant ne doit pas rester sans comprendre : Mirette le lui dit gentiment, et la rangée d'étoiles le montre (cœur, puis étoile qui attend).
-    var etoile = premier && !J.dette, rattrape = premier && J.dette, b = bilan(J.ex), ecrit = b[0], dit = b[1] || b[0], mot = '', sorte = '';
+    var etoile = premier && !J.dette, rattrape = premier && J.dette === 1, b = bilan(J.ex), ecrit = b[0], dit = b[1] || b[0], mot = '', sorte = '';
     if (J.age === '4') {
-      J.dette = !premier; J.promesse = rattrape;
-      if (!premier) { mot = 'On en refait une ensemble.'; sorte = 'ensemble'; }
+      J.dette = premier ? Math.max(0, J.dette - 1) : Math.min(2, J.dette + 1); J.promesse = rattrape;      // deux erreurs de suite : deux exercices ensemble
+      if (J.dette) { mot = 'On en refait une ensemble.'; sorte = 'ensemble'; }
       else if (rattrape) { ecrit = dit = 'Bravo, tu as compris !'; mot = 'La prochaine étoile est pour toi.'; sorte = 'promesse'; }
     } else if (!premier) { mot = 'Trouvé avec l’aide : l’étoile, ce sera la prochaine fois.'; sorte = 'ensemble'; }
     if (etoile) { J.etoiles++; son.juste(); } else son.ok();
@@ -713,15 +719,15 @@
     quandElleSeTait(lire, 6000, gagne ? finEtape : suivant);
   }
   function lancerEtape(i) {
-    J.mode = 'etape'; J.etape = i; J.etoiles = 0; J.dette = false; J.promesse = false; J.i = 0; J.dernier = null; J.but = T.ETAPES[J.age][i].nb;
+    J.mode = 'etape'; J.etape = i; J.etoiles = 0; J.dette = 0; J.promesse = false; J.i = 0; J.dernier = null; J.but = T.ETAPES[J.age][i].nb;
     ecran('jeu'); delete $('jeu').dataset.mode; $('cote').hidden = true;
     majEtoiles(); suivant();
   }
   function finEtape() {
-    var premiereFois = !mem.fait[J.age][J.etape], n = T.ETAPES[J.age].length, adresse = '';
-    mem.fait[J.age][J.etape] = true; garder();
+    var ici = T.memo(J.age, J.etape), premiereFois = !mem.fait[J.age][ici], n = T.ETAPES[J.age].length, adresse = '';
+    mem.fait[J.age][ici] = true; garder();
     // un paquet de cartes par étape réussie, une seule fois (la raison le garantit)
-    try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(J.age, 'tables-' + J.age + '-etape-' + (J.etape + 1)) || ''; } catch (e) { adresse = ''; }
+    try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(J.age, 'tables-' + J.age + '-etape-' + (ici + 1)) || ''; } catch (e) { adresse = ''; }
     var dernier = J.etape === n - 1, tout = mem.fait[J.age].filter(Boolean).length >= n;
     $('bravoDessin').innerHTML = '<span class="pot" style="--b:' + POTIONS[J.etape % 12] + '">' + D.fiole() + '</span>' + D.mirette();
     $('bravoDessin').dataset.humeur = 'joie';
@@ -732,7 +738,7 @@
     $('suite').hidden = dernier; $('suiteTexte').textContent = 'Potion suivante';
     $('suite').onclick = function () { fermerBravo(); lancerEtape(J.etape + 1); };
     $('bravo').hidden = false; son.fanfare(); fete();
-    if (J.age === '4') dire('Bravo ! La potion est réussie.' + (adresse ? ' Tu gagnes un paquet de cartes.' : ''));
+    if (J.age === '4') dire('Bravo ! La potion est réussie.' + (adresse ? ' Tu gagnes un paquet de cartes.' : '') + (dernier ? '' : ' Touche la flèche pour continuer.'));
   }
 
   // ---------- le tableau magique : l'entraînement des 7 ans ----------
@@ -799,23 +805,23 @@
     corps.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu'].forEach(function (s) { $(s).hidden = s !== nom; });
     $('maison').hidden = nom !== 'jeu'; $('etoiles').hidden = nom !== 'jeu';
-    $('redire').hidden = nom !== 'jeu' || !window.speechSynthesis;
+    $('redire').hidden = nom !== 'jeu' && !(nom === 'carte' && J.age === '4') || !window.speechSynthesis;
   }
   function ouvrirCarte() {
     arreter(); ecran('carte'); corps.dataset.age = J.age;
     var l = T.ETAPES[J.age], fait = mem.fait[J.age], o = $('potions'); o.innerHTML = '';
     $('carteTitre').innerHTML = J.age === '4' ? 'Les potions des <b>4 ans</b>' : 'Les potions des <b>7 ans</b>';
     l.forEach(function (e, i) {
-      var ouvert = i === 0 || fait[i - 1] || fait[i], li = cree('li'), b = cree('button', 'potion' + (fait[i] ? ' fait' : ouvert ? ' ouvert' : ' ferme'),
+      var ici = T.memo(J.age, i), reussie = fait[ici], ouvert = i === 0 || fait[T.memo(J.age, i - 1)] || reussie, li = cree('li'), b = cree('button', 'potion' + (reussie ? ' fait' : ouvert ? ' ouvert' : ' ferme'),
         '<span class="pot" style="--b:' + POTIONS[i % 12] + '">' + D.fiole() + '<b>' + (i + 1) + '</b></span><span class="nom">' + typo(e.court) + '</span>');
       b.disabled = !ouvert; b.dataset.i = i;
-      b.setAttribute('aria-label', 'Potion ' + (i + 1) + ' : ' + e.titre + (fait[i] ? ' (réussie)' : ouvert ? '' : ' (fermée)'));
+      b.setAttribute('aria-label', 'Potion ' + (i + 1) + ' : ' + e.titre + (reussie ? ' (réussie)' : ouvert ? '' : ' (fermée)'));
       b.addEventListener('click', function () { son.clic(); lancerEtape(i); });
       li.appendChild(b); o.appendChild(li);
     });
     $('versTableau').hidden = J.age !== '7';
     if (J.age === '7') dessinerTableau($('miniTableau'), true);
-    if (J.age === '4') dire('Choisis une potion.');
+    if (J.age === '4') dire(J.voix = 'Choisis une potion.');
   }
   function fete() {
     if (CALME.matches) return;

@@ -42,7 +42,7 @@
           bacs: [{ id: 'petit', img: 'panier', nom: 'Petit' }, { id: 'grand', img: 'chariot', nom: 'Grand' }],
           objets: [{ img: 'enveloppe', taille: 'p', bac: 'petit', dit: 'Une petite lettre.' }, { img: 'colis', taille: 'g', bac: 'grand', dit: 'Un grand colis.' }, { img: 'carte', taille: 'p', bac: 'petit', dit: 'Une petite carte.' },
             { img: 'colisLong', taille: 'g', bac: 'grand', dit: 'Un grand colis tout long.' }, { img: 'colis', taille: 'p', bac: 'petit', dit: 'Un petit paquet.' }, { img: 'tube', taille: 'g', bac: 'grand', dit: 'Un grand tube.' }],
-          aide: { petit: 'Regarde bien\u00a0: il est tout petit.', grand: 'Regarde bien\u00a0: il est très grand.' } },
+          aide: { petit: 'Regarde bien\u00a0: c’est tout petit.', grand: 'Regarde bien\u00a0: c’est très grand.' } },
         { t: 'tri', dit: 'Léger ou lourd\u00a0? Ce qui est léger va dans le sac de Plume. Ce qui est lourd va dans le chariot.',
           bacs: [{ id: 'leger', img: 'sac', nom: 'Léger' }, { id: 'lourd', img: 'chariot', nom: 'Lourd' }],
           objets: [{ img: 'plumeLegere', bac: 'leger', dit: 'Une plume.' }, { img: 'haltere', bac: 'lourd', dit: 'Un haltère.' }, { img: 'enveloppe', bac: 'leger', dit: 'Une lettre.' },
@@ -114,7 +114,7 @@
           pour: [{ img: 'mamie', nom: 'Mamie', dit: 'Pour Mamie.' }, { img: 'papi', nom: 'Papi', dit: 'Pour Papi.' }, { img: 'copain', nom: 'mon copain', dit: 'Pour mon copain.' }, { img: 'copine', nom: 'ma copine', dit: 'Pour ma copine.' }],
           images: [{ img: 'soleil', dit: 'Un soleil.' }, { img: 'coeur', dit: 'Un cœur.' }, { img: 'gateau', dit: 'Un gâteau.' }, { img: 'fleur', dit: 'Une fleur.' }, { img: 'etoile', dit: 'Une étoile.' }, { img: 'arcenciel', dit: 'Un arc-en-ciel.' }],
           mots: ['Je t’aime très fort.', 'Joyeux anniversaire\u00a0!', 'Merci beaucoup\u00a0!', 'Gros bisous\u00a0!'],
-          dits: ['Tu vas faire une carte. Pour qui est-elle\u00a0? Touche une personne.', 'Choisis une belle image pour ta carte.', 'Touche les bulles pour écouter les mots. Choisis ceux que tu préfères, puis touche le bouton vert.', 'Ta carte est prête\u00a0! Glisse-la dans la boîte aux lettres.'] }
+          dits: ['Tu vas faire une carte. Pour qui est-elle\u00a0? Touche une personne.', 'Choisis une belle image pour ta carte.', 'Touche les bulles pour écouter les mots. Choisis ceux que tu préfères, puis touche le bouton vert.', 'Ta carte est prête\u00a0! Touche la boîte aux lettres pour l’envoyer.'] }
       ] },
     { id: 'voyage', nom: 'Le voyage de la lettre', img: 'vCamion', quoi: 'Quatre images à remettre dans l’ordre',
       retenir: 'La lettre va dans la boîte, puis au centre de tri, puis dans le camion, et le facteur l’apporte.', vrai: 'Poste une vraie lettre avec un grand, et guette le facteur près de chez toi.',
@@ -166,7 +166,7 @@
         { t: 'choix', vue: 'plan', adr: adr('Mme Rose Morel', 7, 1, '35000'), dit: 'Dernière lettre de la tournée. Les numéros impairs sont tous du même côté.', aide: 'Cherche d’abord la rue du Port, puis le numéro 7, du côté des numéros impairs.' }
       ] },
     { id: 'codes', nom: 'Les codes postaux', img: 'sac', quoi: 'Trier par code postal et par département',
-      retenir: 'Un code postal a cinq chiffres. Les deux premiers donnent le numéro du département.', vrai: 'Quel est ton code postal\u00a0? Et le numéro de ton département\u00a0?',
+      retenir: 'Un code postal a cinq chiffres. Les deux premiers donnent presque toujours le numéro du département.', vrai: 'Quel est ton code postal\u00a0? Et le numéro de ton département\u00a0?',
       manches: [
         { t: 'info', vue: 'code', dit: 'Un code postal a cinq chiffres. Les deux premiers donnent le numéro du département\u00a0: 35000, c’est Rennes, dans le département 35, l’Ille-et-Vilaine.', bouton: 'J’ai compris' },
         { t: 'tri', dit: 'Trie le courrier\u00a0: regarde les deux premiers chiffres du code postal.', bacs: ['29', '35', '44'].map(bacDep),
@@ -210,7 +210,7 @@
           aide: 'Une question commence par une majuscule et finit par un point d’interrogation.', apres: 'Oui\u00a0! Une question finit par un point d’interrogation.' }
       ] },
     { id: 'ton', nom: 'Le bon ton', img: 'bulles', quoi: 'Copain, grand-mère ou maîtresse\u00a0: à chacun ses mots',
-      retenir: 'On n’écrit pas de la même façon à un copain, à sa grand-mère ou à sa maîtresse. Aux adultes qu’on connaît peu, on dit «\u00a0vous\u00a0».', vrai: 'Écris un petit mot de remerciement à ta maîtresse ou à ton maître.',
+      retenir: 'On n’écrit pas de la même façon à un copain, à sa grand-mère ou à sa maîtresse. Dans une lettre polie à un adulte, on dit «\u00a0vous\u00a0».', vrai: 'Écris un petit mot de remerciement à ta maîtresse ou à ton maître.',
       manches: [
         { t: 'tri', dit: 'Pour qui est chaque phrase\u00a0? Pour Tom le copain, pour Mamie ou pour la maîtresse\u00a0?',
           bacs: [{ id: 'copain', img: 'copain', nom: 'Tom, le copain' }, { id: 'mamie', img: 'mamie', nom: 'Mamie' }, { id: 'maitresse', img: 'maitresse', nom: 'La maîtresse' }],
@@ -223,8 +223,8 @@
           aide: 'Tom est ton copain\u00a0: pas besoin de dire «\u00a0Monsieur\u00a0».', apres: 'Oui\u00a0! Avec un copain, on peut écrire tout simplement.' },
         { t: 'choix', vue: 'titre', img: 'mamie', dit: 'Tu écris à ta grand-mère. Comment finis-tu ta lettre\u00a0?', options: [{ txt: 'Veuillez agréer mes salutations.' }, { txt: 'Je t’embrasse très fort.' }, { txt: 'Salut, mon pote\u00a0!' }], bon: 1,
           aide: 'À sa grand-mère, on écrit avec tendresse.', apres: 'Oui\u00a0! Des mots tendres pour Mamie.' },
-        { t: 'choix', vue: 'titre', img: 'maitresse', dit: 'Tu demandes de ses nouvelles à ta maîtresse. Quelle phrase choisis-tu\u00a0?', options: [{ txt: 'Ça roule\u00a0?' }, { txt: 'Comment vas-tu\u00a0?' }, { txt: 'Comment allez-vous\u00a0?' }], bon: 2,
-          aide: 'À la maîtresse, on dit «\u00a0vous\u00a0».', apres: 'Oui\u00a0! «\u00a0Vous\u00a0» pour la maîtresse, «\u00a0tu\u00a0» pour les copains et la famille.' }
+        { t: 'choix', vue: 'titre', img: 'maitresse', dit: 'Tu demandes de ses nouvelles à ta maîtresse, en lui disant «\u00a0vous\u00a0». Quelle phrase choisis-tu\u00a0?', options: [{ txt: 'Ça roule\u00a0?' }, { txt: 'Comment vas-tu\u00a0?' }, { txt: 'Comment allez-vous\u00a0?' }], bon: 2,
+          aide: 'Cherche le mot «\u00a0vous\u00a0» dans la phrase.', apres: 'Oui\u00a0! «\u00a0Vous\u00a0» dans une lettre polie, «\u00a0tu\u00a0» pour les copains et la famille.' }
       ] },
     { id: 'invitation', nom: 'L’invitation', img: 'invitation', quoi: 'Qui, quand, où\u00a0: retrouver les informations',
       retenir: 'Dans une invitation, on cherche\u00a0: qui invite, quel jour, à quelle heure, à quel endroit, et avant quand répondre.', vrai: 'Écris une invitation pour un goûter, avec le jour, l’heure et le lieu.',

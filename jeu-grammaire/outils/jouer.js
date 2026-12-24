@@ -350,15 +350,16 @@ async function particuliers(nav) {
 
   // sauvegardes abîmées : le jeu s'ouvre, n'ouvre pas de numéro par erreur, et se joue jusqu'au bout d'un numéro
   var abimees = ['{', '', 'null', '"abc"', '[]', '42', '{"faits":5}', '{"faits":{"4":5,"7":"x"},"son":"non"}', '{"faits":{"4":null,"7":[]},"son":0}', '{"son":false,"faits":{"4":{"un-une":"zz","le-la":99,"plusieurs":-1,"familles":2.5,"inconnu":3},"7":{"ponctuation":{}}}}',
-    '{"faits":{"4":{"__proto__":{"un-une":3}},"7":{}}}', JSON.stringify({ son: true, faits: { 4: { 'un-une': 3, 'le-la': 2 }, 7: {} } })];
+    '{"faits":{"4":{"__proto__":{"un-une":3}},"7":{}}}', JSON.stringify({ son: true, faits: { 4: { familles: 3, 'un-une': 2 }, 7: {} } }),
+    JSON.stringify({ son: true, faits: { 4: { 'un-une': 3, 'le-la': 2 }, 7: {} } })];       // une partie gagnée quand « un-une » et « le-la » venaient en premier : rien ne se referme, et chaque numéro gagné ouvre le suivant
   for (i = 0; i < abimees.length; i++) {
     p = await ouvrir(nav, T, { nom: 'sauvegarde ' + abimees[i].slice(0, 40), memoire: abimees[i] });
     await entrer(p, 4);
     var ouverts = await p.locator('.affiche:not(:disabled)').count(), pleines = await p.locator('.affiche .et.pleine').count();
-    var attendu = i === abimees.length - 1 ? [3, 5] : [1, 0];
+    var attendu = i === abimees.length - 1 ? [5, 5] : i === abimees.length - 2 ? [3, 5] : [1, 0];
     if (ouverts !== attendu[0] || pleines !== attendu[1]) souci(p.ou + ' : ' + ouverts + ' numéros ouverts et ' + pleines + ' étoiles (attendu ' + attendu + ')');
     if (i % 3 === 1 || i === 9) { e = await jouerNumero(p, 4, 0, [], null); k = await carton(p); if (!e || k.etoiles !== 3) souci(p.ou + ' : le premier numéro ne se joue pas jusqu’au bout');
-      var garde = await p.evaluate(function () { try { return JSON.parse(localStorage.getItem('cirque-mots')).faits[4]['un-une']; } catch (x) { return 'illisible'; } }); if (garde !== 3) souci(p.ou + ' : la sauvegarde n’est pas réparée (' + garde + ')'); }
+      var garde = await p.evaluate(function () { try { return JSON.parse(localStorage.getItem('cirque-mots')).faits[4].familles; } catch (x) { return 'illisible'; } }); if (garde !== 3) souci(p.ou + ' : la sauvegarde n’est pas réparée (' + garde + ')'); }
     await p.context().close();
   }
 
@@ -378,7 +379,7 @@ async function particuliers(nav) {
   await p.context().close();
 
   // rechargement et retour arrière en cours de partie
-  p = await ouvrir(nav, T, { nom: 'rechargement', memoire: JSON.stringify({ son: false, faits: { 4: { 'un-une': 3 }, 7: {} } }) });
+  p = await ouvrir(nav, T, { nom: 'rechargement', memoire: JSON.stringify({ son: false, faits: { 4: { familles: 3 }, 7: {} } }) });
   await entrer(p, 4); await toucher(p, '.affiche[data-i="1"]'); await avancer(p, 400);
   e = await etat(p); await toucher(p, '#reponses button[data-i="' + e.bonne + '"]'); await avancer(p, 300);
   await p.reload(); await avancer(p, 400);
@@ -431,13 +432,13 @@ async function particuliers(nav) {
     ['voix française', function () { window.__dits = []; window.SpeechSynthesisUtterance = function (t) { this.text = t; }; Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: function () { return [{ lang: 'en-US', name: 'a' }, { lang: 'fr-FR', name: 'b' }]; }, speak: function (u) { window.__dits.push(u.text); }, cancel: function () {}, addEventListener: function () {} }, configurable: true }); }]
   ];
   for (i = 0; i < voix.length; i++) {
-    p = await ouvrir(nav, T, { nom: voix[i][0], memoire: JSON.stringify({ son: true, faits: { 4: {}, 7: {} } }), avant: voix[i][1] });
+    p = await ouvrir(nav, T, { nom: voix[i][0], memoire: JSON.stringify({ son: true, faits: { 4: { familles: 3 }, 7: {} } }), avant: voix[i][1] });
     if (i === 1) { p.removeAllListeners('pageerror'); p.on('pageerror', function (x) { souci('voix qui lève une erreur : erreur de page : ' + x.message); }); }
     await entrer(p, 4);
     var redire = await p.locator('#redire').isVisible();
     if (i === 0 && redire) souci(p.ou + ' : le bouton « réécouter » est montré sans voix');
     if (i > 0 && !redire) souci(p.ou + ' : le bouton « réécouter » manque');
-    e = await jouerNumero(p, 4, 0, [2], i === 0 && DOSSIER ? { prefixe: 'sans-voix-4', vus: {}, aides: {}, justes: { unune: 1, quelun: 1 } } : null); k = await carton(p);
+    e = await jouerNumero(p, 4, 1, [2], i === 0 && DOSSIER ? { prefixe: 'sans-voix-4', vus: {}, aides: {}, justes: { unune: 1, quelun: 1 } } : null); k = await carton(p);
     if (!e || k.etoiles !== 2) souci(p.ou + ' : à 4 ans, le numéro ne se joue pas jusqu’au bout');
     if (i >= 2) {
       var dits = await p.evaluate(function () { return window.__dits; });
@@ -459,7 +460,7 @@ async function particuliers(nav) {
   await p.evaluate(function () { if (window.Paquet && !window.Paquet.__vu) { var d = window.Paquet.donner; window.Paquet.donner = function (a, r) { window.__appels.push(a + '|' + r); return d.apply(this, arguments); }; window.Paquet.__vu = 1; } });
   await entrer(p, 4); await jouerNumero(p, 4, 0, [], null);
   var appels = await p.evaluate(function () { return window.__appels; });
-  if (appels.join() !== '4|cirque-mots-4-un-une') souci(p.ou + ' : Paquet.donner appelé ainsi : ' + appels.join(' ; '));
+  if (appels.join() !== '4|cirque-mots-4-familles') souci(p.ou + ' : Paquet.donner appelé ainsi : ' + appels.join(' ; '));
   await p.context().close();
 
   // variété : d'une partie à l'autre, ni les exercices ni l'ordre des réponses ne sont les mêmes

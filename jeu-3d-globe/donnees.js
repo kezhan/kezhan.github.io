@@ -30,6 +30,11 @@ export const NOMS_PAYS = {
   chine: {nom: 'la Chine'}, inde: {nom: 'l’Inde'}, japon: {nom: 'le Japon'}, russie: {nom: 'la Russie'}, australie: {nom: 'l’Australie'},
   groenland: {nom: 'le Groenland'}, arabie: {nom: 'l’Arabie saoudite'}, indonesie: {nom: 'l’Indonésie'}, nouvellezelande: {nom: 'la Nouvelle-Zélande'}
 };
+/* Un pays entouré d'un seul autre : terre.js n'a que le contour extérieur du grand, voici celui du petit (lon, lat…), de même
+ * source (Natural Earth, domaine public). Le Lesotho n'est pas l'Afrique du Sud. */
+export const ENCLAVES = [
+  {dans: 'afriquesud', nom: 'le Lesotho', contour: [28.98, -28.96, 29.32, -29.26, 29.02, -29.74, 28.85, -30.07, 28.29, -30.23, 28.11, -30.55, 27.75, -30.64, 27, -29.88, 27.53, -29.24, 28.07, -28.85, 28.54, -28.65, 28.98, -28.96]}
+];
 export const NOMS_FLEUVES = {
   nil: 'le Nil, en Afrique', amazone: 'l’Amazone, en Amérique du Sud', mississippi: 'le Mississippi, en Amérique du Nord', yangzi: 'le Yangzi Jiang, le « fleuve Bleu », en Chine'
 };

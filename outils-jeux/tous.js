@@ -111,7 +111,7 @@ function outilsPage() {
     var m = null, note = -1e9;
     l.forEach(function (e, i) {
       var p = T.atteint(e); if (!p) return;
-      var n = -i * .01 - 10 * (T.deja[T.nom(e) + '|' + Math.round(p[0] / 40) + ',' + Math.round(p[1] / 40)] || 0) + (/^(c’est parti|c'est parti|jouer|commencer|en route|on y va|allons|partir|démarrer|continuer|suite|compris)/i.test(e.textContent.trim()) ? 5 : 0) + (e.closest('nav, header, #barre') ? -4 : 0) +
+      var n = -i * .01 - 10 * (T.deja[T.nom(e) + '|' + Math.round(p[0] / 40) + ',' + Math.round(p[1] / 40)] || 0) + (/^(c’est parti|c'est parti|jouer|commencer|en route|on y va|allons|partir|démarrer|continuer|suite|compris|ranger dans)/i.test(e.textContent.trim()) ? 5 : 0) + (e.closest('nav, header, #barre') ? -4 : 0) +
         (/\b(ici|prochain|prochaine|suivant|suivante|courant|actuel)\b/.test(e.getAttribute('class') || '') ? 3 : 0) +
         (e.getAttribute('aria-disabled') === 'true' || /\b(ferme|fermee?|verrou\w*|bloque\w*|cadenas)\b/.test(e.getAttribute('class') || '') || /pas encore|ferm[ée]|verrouill/i.test(e.getAttribute('aria-label') || '') ? -20 : 0);   // un lieu fermé ne fait pas entrer
       if (n > note) { note = n; m = { k: T.nom(e) + '|' + Math.round(p[0] / 40) + ',' + Math.round(p[1] / 40), e: e, x: p[0], y: p[1] }; }
@@ -158,6 +158,11 @@ async function controler(nav, base, jeu) {
     var h = await p.evaluateHandle(function (a) { return __tous.age(a); }, age), e = h.asElement(); if (!e) return false;
     await e.evaluate(function (x) { x.scrollIntoView({ block: 'nearest' }); });   // (scrollIntoViewIfNeeded attendrait vingt secondes un bouton qui se balance)
     var pt = await e.evaluate(function (x) { return __tous.atteint(x); });
+    for (var essai = 0; !pt && essai < 4; essai++) {      // une fenêtre d'accueil est devant (le paquet de départ des cartes, à ouvrir puis à ranger) : on la passe comme un enfant, puis on réessaie
+      var devant = await p.evaluate(function () { return __tous.suivant(); });
+      if (devant) await p.touchscreen.tap(devant.x, devant.y); await pause(1500);
+      e = (await p.evaluateHandle(function (a) { return __tous.age(a); }, age)).asElement() || e; pt = await e.evaluate(function (x) { return x.isConnected ? __tous.atteint(x) : null; });
+    }
     if (!pt) { note(ou, graves, 'le bouton « ' + age + ' ans » est recouvert ou hors de portée'); return false; }
     await p.touchscreen.tap(pt[0], pt[1]); await pause(en3d ? 1500 : 800); return true;
   }
@@ -212,6 +217,7 @@ async function controler(nav, base, jeu) {
   return { jeu: jeu, graves: graves, doutes: doutes, sonore: sonore, cles: cles };
 }
 
+if (require.main !== module) { module.exports = { option: option, dossiers: dossiers, serveur: serveur, pause: pause, outilsPage: outilsPage }; return; }   // voix.js s'en sert
 (async function () {
   var tous = dossiers(), liste = args.filter(function (x) { return x[0] !== '-'; }).map(function (x) { return x.replace(/\/$/, ''); });
   if (!liste.length) liste = tous;

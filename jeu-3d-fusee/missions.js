@@ -886,12 +886,12 @@ async function alunir() {
       { t: '5 cm seulement', aide: 'C’est l’inverse ! Une gravité plus faible te retient moins : tu montes plus haut, pas plus bas.' }], false);
     saut(1.4, 2.42);
     await explique('Six fois plus haut : 6 × 30 cm = 1 m 80. Et tu retombes tout doucement, comme au ralenti.');
-    consigne('Avec sa combinaison, l’astronaute pèse 120 kg sur Terre. Sur la Lune, qu’affiche la balance ?');
+    consigne('Avec sa combinaison, l’astronaute pèse 180 kg sur Terre. Sur la Lune, qu’affiche la balance ?');
     await choisir([
-      { t: '20 kg', ok: true },
-      { t: '120 kg', aide: 'Sur Terre, oui. Mais sur la Lune tout pèse six fois moins : partage 120 en six.' },
-      { t: '720 kg', aide: 'Tu as multiplié par six : c’est l’inverse. Sur la Lune, tout pèse six fois moins.' }], false);
-    await explique('120 ÷ 6 = 20. L’astronaute n’a pas maigri : c’est la Lune, bien plus petite et plus légère que la Terre, qui l’attire moins fort.');
+      { t: '30 kg', ok: true },
+      { t: '180 kg', aide: 'Sur Terre, oui. Mais sur la Lune tout pèse six fois moins : partage 180 en six.' },
+      { t: '1 080 kg', aide: 'Tu as multiplié par six : c’est l’inverse. Sur la Lune, tout pèse six fois moins.' }], false);
+    await explique('180 ÷ 6 = 30. L’astronaute n’a pas maigri : c’est la Lune, bien plus petite et plus légère que la Terre, qui l’attire moins fort.');
     consigne('Pas d’air, pas de vent, pas de pluie : ces empreintes de pas peuvent rester là pendant des millions d’années.');
     viser({ cible: v3(s.x + 3, 9, -6), dist: 30, az: .06, el: -.12 });
     await saut(1.2, 2.42);

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La ludothèque</title>
+<script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Une étagère de jeux de société de toujours, pour les 4 et 7 ans : paires, morpion, dominos, petits chevaux, quatre en ligne, dames, Nim, awalé, moulin. À deux sur le même écran ou contre l’ordinateur.">
 <meta name="theme-color" content="#f6e3c0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -118,6 +119,7 @@
 
 <div id="voile" class="voile" hidden>
   <section id="bravo" class="carton" role="dialog" aria-labelledby="bravoTitre">
+    <button type="button" id="reecouter" aria-label="Écouter encore" hidden></button>
     <div id="bravoImage" aria-hidden="true"></div>
     <h2 id="bravoTitre">Bravo&nbsp;!</h2>
     <p id="bravoTexte"></p>

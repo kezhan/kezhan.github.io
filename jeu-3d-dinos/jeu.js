@@ -500,7 +500,7 @@ function note(age, i) {
 function montre(ecranNom) {
   document.body.dataset.ecran = ecranNom; delete document.body.dataset.etape;
   for (const id of ['charge', 'accueil', 'plan', 'jeu', 'fin']) $(id).hidden = id !== ecranNom;
-  $('versPlan').hidden = !(ecranNom === 'jeu' || ecranNom === 'fin'); $('num').hidden = ecranNom !== 'jeu'; $('redire').hidden = ecranNom !== 'jeu';
+  $('versPlan').hidden = !(ecranNom === 'jeu' || ecranNom === 'fin'); $('num').hidden = ecranNom !== 'jeu'; $('redire').hidden = ecranNom !== 'jeu' && !(etat.age === 4 && (ecranNom === 'plan' || ecranNom === 'fin'));
 }
 function consigne(txt, images, parle = true, dit = '') {
   $('texte').textContent = typo(txt);
@@ -664,7 +664,7 @@ function finSalle(k) {
   $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
   $('finSuite').textContent = tout && k === 1 ? 'Revoir le plan' : 'Continuer la visite';
   $('finSuite').onclick = () => { Son.toc(); plan(); };
-  dire($('finTxt').textContent);
+  dire($('finTxt').textContent + (age === 4 ? ' Touche le gros bouton pour continuer.' : ''));
   etincelles(120, new V3(0, 5, 0), new V3(14, 8, 6), .7);
 }
 

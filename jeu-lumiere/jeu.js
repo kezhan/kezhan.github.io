@@ -213,7 +213,7 @@
     var etapes = defi.etapes;
     if (etapes && etape < etapes.length - 1) {
       attente = true; son('etape'); bandeau('etape', etapes[etape].bravo, 'Continuer');
-      if (age === '4') dire(etapes[etape].bravo);
+      if (age === '4') dire(etapes[etape].bravo + ' Touche le bouton pour continuer.');
       demande(); return;
     }
     env.fini = true; attente = false;
@@ -224,7 +224,7 @@
     if (memo.fait[age] < num + 1) { memo.fait[age] = num + 1; garde(); }
     majFil(num); construitChoix();
     bandeau('bravo', defi.bravo, dernier ? 'Voir le phare' : 'Défi suivant');
-    if (age === '4') dire(defi.bravo);
+    if (age === '4') dire(defi.bravo + ' Touche le bouton pour continuer.');
     demande();
   }
   bd.addEventListener('click', function (ev) {

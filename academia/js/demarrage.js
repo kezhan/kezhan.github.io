@@ -11,7 +11,7 @@ async function demarrer(){
   $("version").textContent = `version ${VERSION} · images ${QUALITE === "hd" ? "haute définition" : "légères"}`;
   $("btnCreer").onclick = () => { sfx.tap(); creer(); };
   $("nomGardien").onkeydown = e => { if (e.key === "Enter") creer(); };
-  document.querySelector("[data-retour]").onclick = () => { sfx.tap(); ouvrirAccueil(); };
+  document.querySelector("[data-retour]").onclick = () => { sfx.tap(); taire(); ouvrirAccueil(); };
   // the bag, and the grown-ups' corner that opens from it by a long press (js/parents.js)
   $("btnEquipe").onclick = () => { sfx.tap(); taire(); ouvrirEquipe(); };
   $("btnFermerEquipe").onclick = () => { sfx.tap(); fermerEquipe(); };

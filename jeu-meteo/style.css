@@ -190,6 +190,7 @@ g[class^="w-"] { display: none; }
 #son .croix { display: none; } #son[aria-pressed="true"] .ondes { display: none; } #son[aria-pressed="true"] .croix { display: block; }
 #son[aria-pressed="true"] { background: #e6dcc8; }
 #redire { background: var(--jaune) !important; }
+body:not([data-ecran="jeu"]) #redire { margin-left: auto; }
 #son { margin-left: auto; } #redire:not([hidden]) + #son { margin-left: 0; }
 #consigne:not([hidden]) ~ #redire, #consigne:not([hidden]) ~ #son { margin-left: 0; }
 #consigne { flex: 1 1 auto; min-width: 0; max-width: 760px; margin: 0 auto; background: var(--papier); border-radius: 20px; padding: 6px 18px 9px;

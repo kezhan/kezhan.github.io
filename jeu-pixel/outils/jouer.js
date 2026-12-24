@@ -122,7 +122,7 @@ async function jouerEtape(p, ou, voir) {
     await pause(p, age === '4' ? 500 : 150);
     const a = await etat(p);
     if (!a.aide) souci(ou + ' : pas d’aide après une erreur (' + quoi + ')');
-    else if (a.texteAide.length < 25 || (motif && !motif.test(a.texteAide))) souci(ou + ' : l’aide n’explique pas (' + quoi + ') : « ' + a.texteAide + ' »');
+    else if (a.texteAide.length < 25 || (motif && !motif.test(a.texteAide)) || /exemple : [a-p]\d/.test(a.texteAide.replace(/\u00a0/g, ' '))) souci(ou + ' : l’aide n’explique pas (' + quoi + ') : « ' + a.texteAide + ' »');
     if (a.fini || a.bravo) souci(ou + ' : gagné malgré une erreur (' + quoi + ')');
     await controler(p, ou + ' aide ' + quoi, { age, caseAide: i });
     if (voir) await capture(p, ou + '-aide-' + quoi);
@@ -417,7 +417,7 @@ async function tordus(nav) {
   p = await ouvrir(nav, T, { avant: () => { window.__dits = []; const faux = { getVoices: () => [], cancel() {}, speak(u) { window.__dits.push(u.text); }, addEventListener() {} }; try { Object.defineProperty(window, 'speechSynthesis', { value: faux, configurable: true }); } catch (e) { /* rien */ } } });
   await p.click('.age[data-age="4"]'); await pause(p, 100); await p.locator('#cadres .cadre').first().click(); await pause(p, 250);
   e = await etat(p); const autreK = [...new Set(e.cible.split(''))].filter(k => k !== 'J')[0], autreNom = { B: 'bleu', C: 'turquoise', T: 'violet' }[autreK];
-  await p.click('#palette .pot[data-c="' + autreK + '"]'); await toucher(p, e.cible.indexOf('J')); await pause(p, 600);
+  await p.click('#palette .pot[data-c="' + autreK + '"]'); await toucher(p, e.cible.indexOf('J')); await pause(p, 1200);   // l'aide est dite un peu plus d'une demi-seconde après le toucher
   await colorier(p); await attendre(p, () => !document.getElementById('bravo').hidden, 'voix : pas de bravo', 7000); await pause(p, 200);
   let dits = await p.evaluate(() => window.__dits);
   dit(dits.length >= 5 && dits.some(d => /modèle/.test(d)) && dits.some(d => /Touche le cadre/.test(d)) && dits.some(d => d === autreNom) && dits.some(d => /cette case est jaune/.test(d)), 'à 4 ans la voix dit le mur, la consigne, la couleur choisie, l’aide et le bravo (' + dits.length + ' phrases)');

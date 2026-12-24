@@ -58,7 +58,6 @@
     oups: function () { note(392, 0, 0.16, 'sine', 0.09); note(330, 0.14, 0.24, 'sine', 0.09); },
     oui: function () { cloche(784, 0, 0.5, 0.1); cloche(1046.5, 0.1, 0.5, 0.1); cloche(1318.5, 0.2, 0.9, 0.1); },
     ding: function () { cloche(1568, 0, 1.6, 0.16); cloche(2093, 0.02, 1.2, 0.08); },
-    four: function () { for (var i = 0; i < 8; i++) note(i % 2 ? 1100 : 900, i * 0.28, 0.04, 'triangle', 0.045); },
     bravo: function () {
       var air = [[523.3, 1], [659.3, 1], [784, 1], [1046.5, 2], [880, 1], [1046.5, 1], [1174.7, 1], [1318.5, 3]], x = 0.05;
       air.forEach(function (n) { cloche(n[0], x, n[1] * 0.3, 0.1); note(n[0] / 2, x, n[1] * 0.2, 'triangle', 0.05); x += n[1] * 0.15; });
@@ -70,12 +69,25 @@
     var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
     voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
   }
-  function dire(txt) {
-    if (memo.muet || !window.speechSynthesis) return;
+  var jeton = 0, direT = 0, enAttente = null;
+  function taire() { jeton++; clearTimeout(direT); enAttente = null; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+  // retard : le temps qu'un bruitage finisse ; puis : ce qui suit la phrase (au plus tard après « garde », même si la voix est coupée ou en panne)
+  function dire(txt, retard, puis) {
+    taire(); enAttente = puis || null;
+    var j = jeton;
+    function fini() { if (j !== jeton) return; jeton++; clearTimeout(direT); enAttente = null; if (puis) puis(); }
+    function garde(ms) { clearTimeout(direT); if (puis) direT = setTimeout(fini, ms); }
+    if (memo.muet || document.hidden || !window.speechSynthesis) { garde(CALME.matches ? 1200 : 2600); return; }
+    if (retard) { direT = setTimeout(function () { if (j === jeton) parler(txt, j, fini, garde); }, retard); return; }
+    parler(txt, j, fini, garde);
+  }
+  function parler(txt, j, fini, garde) {
+    garde(2600);
     try {
-      speechSynthesis.cancel();
+      var partie = false, debut = Date.now();
       var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/mL/g, 'millilitres').replace(/(\d) g\b/g, '$1 grammes'));
       u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.1; if (voix) u.voice = voix;
+      u.onstart = function () { partie = true; if (j === jeton) garde(3000 + 120 * u.text.length); }; u.onend = function () { if (Date.now() - debut > 400) fini(); }; u.onerror = function () { if (partie) fini(); };
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix : les images suffisent */ }
   }
@@ -83,7 +95,7 @@
   /* ───────── petits outils ───────── */
   var minuteries = [], tour = 0;                       // tour : change dès qu'on quitte l'écran en cours
   function plusTard(f, ms) { var id = setTimeout(f, CALME.matches ? Math.min(ms, 400) : ms); minuteries.push(id); return id; }
-  function toutArreter() { tour++; clearTimeout(rappel); minuteries.forEach(clearTimeout); minuteries = []; if (window.speechSynthesis) speechSynthesis.cancel(); arreterConfettis(); }
+  function toutArreter() { tour++; clearTimeout(rappel); minuteries.forEach(clearTimeout); minuteries = []; taire(); arreterConfettis(); }
   function ic(nom, cls) { return D.svg(D.ing[nom] || D.petit[nom] || '', '0 0 100 100', cls); }
   function fois(n, f) { var s = ''; for (var i = 0; i < n; i++) s += f(i); return s; }
   function r1(x) { return Math.round(x * 10) / 10; }
@@ -104,12 +116,12 @@
   }
 
   /* ───────── écrans ───────── */
-  var age = 4, recettes = P.R4;
+  var age = 4, recettes = P.R4, ditVitrine = '', ditFete = '';
   function montrer(nom) {
     document.body.dataset.ecran = nom;
     ['accueil', 'vitrine', 'jeu', 'fete'].forEach(function (n) { $('#' + n).hidden = n !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#redire').hidden = nom !== 'jeu';
+    $('#redire').hidden = nom === 'accueil';
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(r) { return memo.fait[age].indexOf(r.id) >= 0; }
@@ -123,7 +135,6 @@
   function choisirAge(a) {
     age = a; recettes = a === 4 ? P.R4 : P.R7; document.body.dataset.age = a;
     vitrine();
-    dire(memo.fait[age].length ? 'Choisis une recette.' : 'Bienvenue dans ma pâtisserie\u00a0! Touche le premier gâteau.');
   }
 
   function vitrine(nouveau) {
@@ -142,6 +153,9 @@
     $('#compte').textContent = memo.fait[age].length + ' / 10';
     $('#vitrine .chef').innerHTML = D.souris(memo.fait[age].length === 10 ? 'joie' : '');
     montrer('vitrine');
+    var n = memo.fait[age].length;
+    ditVitrine = n === 10 ? 'Toute la vitrine est pleine\u00a0! Touche un gâteau pour le refaire.' : n ? 'Touche le gâteau entouré de rose pour faire la recette suivante.' : 'Bienvenue dans ma pâtisserie\u00a0! Touche le premier gâteau, celui qui est entouré de rose.';
+    dire(ditVitrine, 150);
   }
 
   /* ───────── une recette ───────── */
@@ -172,9 +186,10 @@
     var sonne = jeu.vue.cloche && !jeu.cloche && (age === 4 || !memo.fait[7].length);
     if (sonne) jeu.cloche = true;
     jeu.dit = (e2 ? 'Encore une fois, sans aide\u00a0! ' : '') +
+      (jeu.k === 0 && !e2 && age === 4 ? r.nom + '. ' : '') +
       (e.base != null && jeu.k === 0 ? 'La recette est pour ' + r.pour + ' personnes. Aujourd’hui, on la fait pour ' + r.pour * r.fois + '. ' : '') +
       P.consigne(e) + (sonne ? ' Quand tu as fini, sonne la cloche\u00a0!' : '');
-    dire(jeu.dit);
+    dire((jeu.k > 0 && !e2 && age === 4 ? 'Bravo\u00a0! ' : '') + jeu.dit);
   }
   // si l'enfant a commencé puis ne fait plus rien, la cloche se rappelle à lui (un sursaut, sans dire si c'est juste)
   function rappeler() {
@@ -197,14 +212,14 @@
     var niveau = Math.min(jeu.essais, 2), txt = P.aide(jeu.e, indice, niveau, jeu.s), a = $('.aide', fiche);
     sons.oups(); humeur('pense');
     a.innerHTML = txt; a.hidden = false; pop(a);
-    dire(txt);
+    dire(txt, 420);
     if (jeu.vue.aide) jeu.vue.aide(indice, niveau);
     // là où l'on répond d'un seul doigt, une courte pause : taper partout très vite ne mène à rien
     if (!jeu.vue.cloche) { jeu.bloque = true; plusTard(function () { jeu.bloque = false; }, 700); } else sourde = Date.now() + (CALME.matches ? 400 : 700);
   }
   function reussi() {
     if (jeu.bloque) return;
-    jeu.bloque = true;
+    jeu.bloque = true; if (jeu.e.type !== 'suite') taire();
     sons.oui(); humeur('joie'); at.classList.add('gagne');
     var a = $('.aide', fiche); if (a) a.hidden = true;
     eclats($('#pret').hidden ? at : $('#pret'));
@@ -308,7 +323,7 @@
         if (g !== e.ordre[s.fait]) { secoue(b); rate('suite'); return; }
         s.fait++; jeu.essais = 0; sons.pose(); $$('.ing', at).forEach(function (x) { x.classList.remove('indice'); });
         var fini = P.juge(e, s).ok; if (fini) jeu.bloque = true;
-        dire(P.LE[g]);
+        dire(P.LE[g], fini ? 0 : 600);              // après le petit bruit de la chute
         voler(b, $('.bolzone', at), ic(g), function () {
           sons.plop(); maj(fini); pop($('.bol', at));
           if (fini) { jeu.bloque = false; reussi(); }
@@ -427,7 +442,7 @@
       fantome: function () { return ic(e.quoi); },
       lacher: function (p, cible) { if (cible != null) deplacer(p.dataset.prise, cible === 'plateau' ? 'plateau' : +cible); },
       touche: function (p) {
-        if (p.dataset.prise === 'plateau') { $$('.ami', at).forEach(pop); } else deplacer(+p.dataset.prise, 'plateau');
+        if (p.dataset.prise === 'plateau') { $$('.ami', at).forEach(pop); dire('Touche un ami pour lui en donner.'); } else deplacer(+p.dataset.prise, 'plateau');
       },
       toucheCible: function (c) { if (c !== 'plateau' && !deplacer('plateau', +c)) secoue($('.plateau', at)); },
       aide: function (indice, niveau) {
@@ -510,7 +525,7 @@
       lacher: function (p, cible) { if (cible != null) donner(+p.dataset.prise, cible === 'gateau' ? -1 : +cible); },
       touche: function (p) {
         var i = +p.dataset.prise;
-        if (ou[i] >= 0) donner(i, -1); else if (!tous) donner(i, 0); else $$('.ami', at).forEach(pop);
+        if (ou[i] >= 0) donner(i, -1); else if (!tous) donner(i, 0); else { $$('.ami', at).forEach(pop); dire('Touche un ami pour lui donner une part.'); }
       },
       toucheCible: function (c) {
         if (c === 'gateau') return;
@@ -710,6 +725,15 @@
       '<svg x="74" y="92" width="172" height="146" viewBox="0 0 200 170" class="cuit">' + gat + '</svg>' +
       '<path d="M70 104l40 0-30 60z" fill="#fff" opacity=".18"/><rect x="92" y="268" width="136" height="8" rx="4" fill="#fff" opacity=".8"/></svg>';
   }
+  // les crêpes et les pancakes ne vont pas au four : une poêle sur la plaque, et le minuteur
+  function poele() {
+    return '<svg viewBox="0 0 320 300" class="four" aria-hidden="true"><ellipse cx="160" cy="288" rx="130" ry="9" fill="#5a3327" opacity=".15"/>' +
+      '<rect x="24" y="186" width="272" height="98" rx="24" fill="#8fd0c0"/><path d="M272 186a24 24 0 0 1 24 24v50a24 24 0 0 1-24 24h-20c6-32 6-66 0-98z" fill="#74bdab"/><g fill="#fff"><circle cx="112" cy="240" r="15"/><circle cx="208" cy="240" r="15"/></g>' +
+      '<path d="M112 240v-10" stroke="#ef6f8a" stroke-width="5" stroke-linecap="round"/><path class="minuteur" style="transform-origin:208px 240px" d="M208 240v-10" stroke="#ef6f8a" stroke-width="5" stroke-linecap="round"/>' +
+      '<rect class="lueur" x="70" y="174" width="150" height="14" rx="7" fill="#f9a03f"/><path d="M226 142h82" stroke="#5a3327" stroke-width="15" stroke-linecap="round"/>' +
+      '<path d="M50 126h192l-14 38a18 18 0 0 1-17 12H81a18 18 0 0 1-17-12z" fill="#4a4354"/><ellipse cx="146" cy="126" rx="98" ry="25" fill="#6b6378"/><ellipse cx="146" cy="127" rx="86" ry="19" fill="#3b3546"/>' +
+      '<g class="cuit"><ellipse cx="146" cy="128" rx="74" ry="15" fill="#dba24f"/><ellipse cx="146" cy="124" rx="73" ry="14" fill="#f4cf86"/><path d="M106 122c14-6 30-6 40-2m14 6c12 2 22 0 30-4" stroke="#dba24f" stroke-width="4" stroke-linecap="round" fill="none"/></g></svg>';
+  }
   function paquetSvg() {
     return '<svg viewBox="0 0 100 120" aria-hidden="true"><rect x="22" y="14" width="60" height="84" rx="8" fill="#6fbfe0" transform="rotate(10 52 56)"/><rect x="18" y="14" width="60" height="84" rx="8" fill="#f5c542" transform="rotate(-6 48 56)"/>' +
       '<rect x="16" y="20" width="64" height="88" rx="9" fill="#ef6f8a"/><rect x="16" y="20" width="64" height="88" rx="9" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/><path d="M48 44l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="#fff"/></svg>';
@@ -729,9 +753,9 @@
     }
     noter();
     var suivant = jeu.i + 1 < recettes.length ? jeu.i + 1 : -1, tout = memo.fait[age].length === recettes.length;
-    var f = $('#fete');
+    var f = $('#fete'), conseil = P.conseil(r, jeu.i), sorti = false;
     f.className = '';
-    f.innerHTML = '<canvas id="pluie" aria-hidden="true"></canvas><div class="aufour">' + four(D.gateaux[r.dessin]) + '</div>' +
+    f.innerHTML = '<canvas id="pluie" aria-hidden="true"></canvas><div class="aufour">' + (P.cuisson(r) === 'poele' ? poele() : four(D.gateaux[r.dessin])) + '<p class="conseil">' + conseil + '</p></div>' +
       '<div class="gloire"><div class="halo"><i class="rayons"></i><span class="vapeur"><i></i><i></i><i></i></span><div class="flotte">' + D.svg(D.gateaux[r.dessin], '0 0 200 170', 'gateau') + '</div></div>' +
       '<p class="sur">C’est prêt\u00a0!</p><h2>' + r.nom + '</h2>' +
       (offert ? '<div class="cadeau">' + paquetSvg() + '<p><b>' + (tout ? 'Toute la vitrine est pleine\u00a0!' : 'Une étagère toute pleine\u00a0!') + '</b>' +
@@ -740,14 +764,20 @@
       '<button type="button" class="btn clair" id="versvitrine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500 12 4l8.500 7.500M6 10v9.500h12V10"/></svg>Ma vitrine</button></div></div>';
     montrer('fete');
     function gloire() {
+      if (sorti) return; sorti = true;
       f.classList.add('sorti'); sons.bravo(); lancerConfettis();
-      dire('Bravo\u00a0! ' + r.nom + '\u00a0: c’est prêt\u00a0!' + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0!' : ''));
+      ditFete = 'Bravo\u00a0! ' + r.nom + '\u00a0: c’est prêt\u00a0!' + (offert ? (tout ? ' Toute la vitrine est pleine\u00a0!' : ' Une étagère toute pleine\u00a0!') : '') + (offert && paquet ? ' Tu gagnes un paquet de cartes\u00a0: touche le bouton jaune pour l’ouvrir.' : '') +
+        (suivant >= 0 ? ' Touche le bouton rose pour la recette suivante.' : ' Touche le bouton blanc pour voir ta vitrine.');
+      dire(ditFete, 2300);                       // après la musique
       var b = $('#suivante') || $('#versvitrine'); if (b) plusTard(function () { b.focus({ preventScroll: true }); }, 900);
     }
-    if (CALME.matches) { gloire(); return; }
-    sons.four();
-    plusTard(function () { f.classList.add('cuit'); sons.ding(); }, 2300);
-    plusTard(gloire, 3000);
+    // le conseil de prudence se dit pendant la cuisson ; le minuteur sonne quand la phrase est finie
+    ditFete = conseil;
+    var n = tour;
+    dire(conseil, 0, function () {
+      if (n !== tour) return;
+      f.classList.add('cuit'); sons.ding(); plusTard(gloire, 700);
+    });
   }
 
   if (TOUT) window.__passer = function () { if (jeu.k + 1 < jeu.r.etapes.length) { jeu.k++; etape(); } };   // avec ?tout : sauter une étape (essais)
@@ -763,17 +793,22 @@
     else if (b.id === 'maison') { if (document.body.dataset.ecran === 'vitrine') accueil(); else vitrine(); }
     else if (b.id === 'redire') {      // la consigne, et l'aide si elle est affichée : tout ce qui est écrit peut se réécouter
       var a = $('.aide', fiche);
-      audio(); dire(jeu.dit + (a && !a.hidden ? ' ' + a.innerHTML : '')); pop($('.carton', fiche));
+      var ecran = document.body.dataset.ecran;
+      audio();
+      if (ecran === 'vitrine' || ecran === 'fete') { if (ecran === 'vitrine' || $('#fete').classList.contains('sorti')) dire(ecran === 'vitrine' ? ditVitrine : ditFete); return; }
+      dire(jeu.dit + (a && !a.hidden ? ' ' + a.innerHTML : '')); pop($('.carton', fiche));
     }
     else if (b.id === 'son') {
       memo.muet = !memo.muet; noter(); majSon();
-      if (memo.muet) { if (window.speechSynthesis) speechSynthesis.cancel(); } else { audio(); sons.ding(); }
+      var suite = enAttente;
+      if (memo.muet) { taire(); if (suite) suite(); } else { audio(); sons.ding(); }
     }
   });
   function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
   majSon();
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
-  window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  window.addEventListener('pagehide', taire);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { var suite = enAttente; taire(); if (suite) suite(); } });
 
   // la souris cligne des yeux : une classe posée un instant, plutôt qu'une animation qui tourne sans arrêt
   setInterval(function () {

@@ -116,18 +116,22 @@
         piste: 'Une marche, c’est tourner d’un côté, puis de l’autre. Regarde les deux virages du programme.',
         aide: 'Touche le mauvais bloc pour l’enlever, puis touche le bon bloc : il prend sa place.',
         retenir: 'Déboguer, c’est trouver le bloc fautif et le corriger, sans tout refaire.' },
-      { g: ['*...*', '.ooo.', '.o#o.', '.ooo.', '^...*'], cmd: 'AGDPR', max: 5, sol: '3(4(A)PD)', titre: 'Boucle dans la boucle',
+      { g: ['*...*', '.ooo.', '.o#o.', '.ooo.', '^...*'], cmd: 'AGDPR', max: 5, sol: '3(4(A)PD)', titre: 'Défi : boucle dans la boucle',
         mot: 'Le tour est grand et tu n’as que 5 blocs. Une boîte « répète » peut en contenir une autre…',
         piste: 'La petite boucle fait avancer Boulon jusqu’au coin. La grande recommence pour chaque côté.',
         aide: 'Grande boucle 3 fois : [ petite boucle 4 fois : avance ], ramasse, à droite.',
         retenir: 'Une boucle dans une boucle : on dit des boucles imbriquées.' },
-      { g: ['*..', '.#.', '*.*', '##.', '>.*'], cmd: 'AGDPRF', max: 9, sol: '2(FG)FDF', fn: '2(A)P', astuce: true, titre: 'La grande expédition',
+      { g: ['*..', '.#.', '*.*', '##.', '>.*'], cmd: 'AGDPRF', max: 9, sol: '2(FG)FDF', fn: '2(A)P', astuce: true, titre: 'Défi : la grande expédition',
         mot: 'Dernière mission : quatre cristaux et seulement 9 blocs. Sers-toi d’une fonction… et d’une boucle.',
         piste: 'Entre deux cristaux, Boulon fait toujours la même chose : range-la dans la fonction.',
         aide: 'Fonction : répète 2 fois avance, puis ramasse. Programme : répète 2 fois [étoile, à gauche], puis étoile, à droite, étoile.',
         retenir: 'Séquence, boucle, condition, fonction : avec ces quatre idées, on écrit déjà de vrais programmes.' }
     ]
   };
+  // L'ordre du jeu, du plus simple au plus difficile. « memo » garde la place d'origine : la sauvegarde s'en sert, une réussite déjà notée reste donc la bonne.
+  // 4 ans : le détour à deux virages après les missions à un seul virage. 7 ans : les deux bogues juste après la notion qu'ils réparent.
+  var ORDRE = { 4: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 9, 11], 7: [0, 1, 2, 4, 3, 9, 5, 6, 7, 8, 10, 11] };
+  [4, 7].forEach(function (age) { NIVEAUX[age].forEach(function (n, i) { n.memo = i; }); NIVEAUX[age] = ORDRE[age].map(function (i) { return NIVEAUX[age][i]; }); });
   // La typographie française : une espace insécable avant ! ? : ; et à l'intérieur des guillemets.
   function typo(t) { return t.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
   [4, 7].forEach(function (age) { NIVEAUX[age].forEach(function (n) { ['titre', 'dit', 'mot', 'piste', 'aide', 'retenir'].forEach(function (c) { if (n[c]) n[c] = typo(n[c]); }); }); });

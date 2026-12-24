@@ -195,6 +195,24 @@ def codes(f):
     return []
 
 
+def sentier(f):      # trois îlots flottants de plus en plus hauts, des cristaux entre eux et un drapeau au bout
+    for x, y, z, r in ((-3.0, 0.4, 1.5, 1.55), (0.2, -0.5, 2.9, 1.45), (3.1, 0.5, 4.5, 1.6)):
+        f.cyl('#7CC65A', x, y, z, r, 0.45, n=14)
+        f.cyl('#B08A68', x, y, z - 0.75, r * 0.62, 0.75, n=10, r2=r * 0.95)
+        f.cyl('#9A7457', x, y, z - 1.55, 0.12, 0.8, n=8, r2=r * 0.62)
+    for x, y, z in ((-3.7, 0.9, 1.95), (0.7, 0.2, 3.35)):
+        f.cyl(BOIS, x, y, z, 0.14, 0.6, n=7)
+        f.sphere('#5FB04A', x, y, z + 1.0, 0.62, sub=2)
+    for x, y, z in ((-1.4, -0.3, 4.0), (1.7, -0.2, 5.5), (-2.7, -0.4, 3.1)):
+        f.cyl(JAUNE, x, y, z, 0.05, 0.45, n=6, r2=0.32)
+        f.cyl(JAUNE, x, y, z + 0.45, 0.32, 0.45, n=6, r2=0.05)
+    f.cyl(BLANC, 3.6, 0.9, 4.95, 0.07, 2.3, n=7)
+    f.boite(ROUGE, 3.02, 0.9, 6.45, 1.1, 0.08, 0.7)
+    f.boite(BOIS, 2.6, 0.3, 4.95, 0.95, 0.65, 0.6)
+    f.boite(JAUNE, 2.6, -0.04, 5.15, 0.22, 0.08, 0.26)
+    return []
+
+
 def cubes(f):
     pile = [(0, 0, 0, 1.6, ROUGE, 0.2), (1.7, 0.2, 0, 1.6, BLEU, -0.1), (-1.6, 0.4, 0, 1.4, JAUNE, 0.5),
             (0.8, 0.1, 1.6, 1.5, VERT, 0.4), (-0.7, 0.3, 1.5, 1.3, ORANGE, -0.3), (0.1, 0.2, 3.05, 1.2, VIOLET, 0.75),
@@ -3179,6 +3197,7 @@ LIEUX = [
     ('metro', 230, round(rivage(radians(230)) + 27.0, 1), 3.6, metro), ('facteurs', 139, round(rivage(radians(139)) + 27.0, 1), 3.6, facteurs), ('espagnol', 260, round(rivage(radians(260)) + 27.0, 1), 3.6, espagnol),
     ('chantier', 310, round(rivage(radians(310)) + 27.0, 1), 3.6, chantier), ('egypte', 170, round(rivage(radians(170)) + 27.0, 1), 3.6, egypte), ('allemand', 110, round(rivage(radians(110)) + 27.0, 1), 3.6, allemand),
     ('melodies', 154, round(rivage(radians(154)) + 27.0, 1), 3.6, melodies),
+    ('sentier', 336, round(rivage(radians(336)) + 20.0, 1), 3.8, sentier),
     ('tresor', 183, round(rivage(radians(183)) + 13.5, 1), 3.2, tresor),      # sur son îlot, au large du quartier du monde
 ]
 
@@ -3196,8 +3215,8 @@ SOLS = {'observatoire': None, 'foret': None, 'potager': None, 'dinos': '#F6E4A6'
         'aeroport': '#F6E4A6', 'pompiers': '#F6E4A6', 'hasard': '#F6E4A6',
         'olympiades': '#F6E4A6', 'maison': '#F6E4A6', 'studio': '#F6E4A6',
         'calcul': '#F6E4A6', 'dessin': '#F6E4A6', 'internet': '#F6E4A6', 'microscope': '#F6E4A6', 'metro': '#F6E4A6', 'facteurs': '#F6E4A6', 'espagnol': '#F6E4A6',
-        'chantier': '#F6E4A6', 'egypte': '#F6E4A6', 'allemand': '#F6E4A6', 'melodies': '#F6E4A6'}
+        'chantier': '#F6E4A6', 'egypte': '#F6E4A6', 'allemand': '#F6E4A6', 'melodies': '#F6E4A6', 'sentier': '#F6E4A6'}
 
 # Les lieux bâtis sur un îlot : (nom, rayon de l'îlot).
-ILOTS_LIEUX = [('phare', 6.5), ('tresor', 6.2), ('histoires', 6.6), ('artistes', 6.6), ('ludotheque', 6.6), ('mesures', 6.6), ('fractions', 6.6), ('rythmes', 6.6), ('aeroport', 6.6), ('pompiers', 6.6), ('hasard', 6.6), ('olympiades', 6.6), ('maison', 6.6), ('studio', 6.6),
+ILOTS_LIEUX = [('phare', 6.5), ('sentier', 6.6), ('tresor', 6.2), ('histoires', 6.6), ('artistes', 6.6), ('ludotheque', 6.6), ('mesures', 6.6), ('fractions', 6.6), ('rythmes', 6.6), ('aeroport', 6.6), ('pompiers', 6.6), ('hasard', 6.6), ('olympiades', 6.6), ('maison', 6.6), ('studio', 6.6),
                ('calcul', 6.6), ('dessin', 6.6), ('internet', 6.6), ('microscope', 6.6), ('metro', 6.6), ('facteurs', 6.6), ('espagnol', 6.6), ('chantier', 6.6), ('egypte', 6.6), ('allemand', 6.6), ('melodies', 6.6)]

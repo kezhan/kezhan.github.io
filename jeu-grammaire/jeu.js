@@ -156,7 +156,8 @@
   }
 
   /* ───────────── le programme ───────────── */
-  function ouvert(i) { var m = D.MISSIONS[etat.age]; return i === 0 || !!mem.faits[etat.age][m[i - 1].id]; }
+  // ouvert si le précédent est réussi, ou s'il l'est déjà lui-même : un numéro gagné ne se referme jamais
+  function ouvert(i) { var m = D.MISSIONS[etat.age], f = mem.faits[etat.age]; return i === 0 || !!f[m[i].id] || !!f[m[i - 1].id]; }
   function etoiles(n) { var s = ''; for (var i = 0; i < 3; i++) s += G.etoile(i < n ? 'et pleine' : 'et'); return s; }
   function programme(parle) {
     var age = etat.age, liste = D.MISSIONS[age], faits = mem.faits[age], prochain = -1;
@@ -181,8 +182,11 @@
   }
 
   /* ───────────── une mission ───────────── */
+  var rates = {};
   function lancer(i) {
     var m = D.MISSIONS[etat.age][i], r = D.REGLES[etat.age];
+    // un numéro raté se rejoue avec une réussite de moins à obtenir : on ne reste pas bloqué
+    if (rates[etat.age + m.id]) r = { objectif: r.objectif - 1, total: r.total, lot: r.lot, court: r.court };
     etat.im = i; etat.mission = m; etat.regle = r;
     etat.file = m.tirage(Math.random, r.lot); etat.k = 0;
     etat.premiers = 0; etat.erreurs = 0; etat.resultats = [];
@@ -268,7 +272,7 @@
     var a2 = $('#aide');
     if (premier) { a2.className = 'bien'; a2.innerHTML = '<b>' + (etat.age === 4 ? 'Bravo !' : 'Exact !') + '</b>' + h(q.bilan); a2.hidden = false; }
     else { a2.className = 'truc vu'; }
-    if (etat.age === 4) dire((premier ? 'Bravo ! ' : 'Oui ! ') + q.bilan, true);
+    if (etat.age === 4) dire((premier ? 'Bravo ! ' : 'Oui ! ') + q.bilan + (premier ? '' : ' Touche le bouton pour continuer.'), true);
     var suite = function () { if (fini()) finMission(); else poser(); };
     if (premier) plusTard(suite, etat.age === 4 ? 2100 : 1500);
     else { var c = $('#continuer'); c.hidden = false; c.onclick = function () { if (c.hidden) return; c.hidden = true; son.clic(); taire(); suite(); }; plusTard(function () { c.focus({ preventScroll: true }); }, 50); }
@@ -293,9 +297,10 @@
       plusTard(function () { fete.gerbe(innerWidth * 0.3, innerHeight * 0.62, dernier ? 70 : 40); fete.gerbe(innerWidth * 0.7, innerHeight * 0.62, dernier ? 70 : 40); }, 200);
     } else {
       $('#bravoTitre').textContent = 'Presque !';
-      var pl = etat.premiers > 1 ? 's' : '';
-      texte = age === 7 ? etat.premiers + ' bonne' + pl + ' réponse' + pl + ' du premier coup sur ' + r.total + '. Il en faut ' + r.objectif + ' pour réussir le numéro : on le répète encore une fois ?'
-        : (etat.premiers ? 'Tu as déjà ' + etat.premiers + ' étoile' + pl + ' !' : 'Les étoiles arrivent !') + ' Il en faut ' + r.objectif + ' pour réussir le numéro. On rejoue ?';
+      rates[age + m.id] = true;
+      var cible = D.REGLES[age].objectif - 1, pl = etat.premiers > 1 ? 's' : '';
+      texte = age === 7 ? etat.premiers + ' bonne' + pl + ' réponse' + pl + ' du premier coup sur ' + r.total + '. Cette fois, il en faudra ' + cible + ' : on le répète encore une fois ?'
+        : (etat.premiers ? 'Tu as déjà ' + etat.premiers + ' étoile' + pl + ' !' : 'Les étoiles arrivent !') + ' Cette fois, il en faudra ' + cible + '. On rejoue ?';
       son.presque();
     }
     $('#bravoEtoiles').innerHTML = etoiles(n);
@@ -312,7 +317,7 @@
     $('#bravo').className = gagne ? 'gagne' : 'presque';
     (suivant ? $('#suivant') : $('#rejouer')).focus({ preventScroll: true });
     var tout = texte + ' À retenir : ' + m.retenir + (adresse ? ' Tu gagnes un paquet de cartes !' : '');
-    if (age === 4) dire(tout); else dernierDit = tout;
+    if (age === 4) dire(tout + (suivant ? ' Touche le gros bouton pour continuer.' : gagne ? '' : ' Touche le gros bouton pour recommencer.')); else dernierDit = tout;
   }
 
   /* ───────────── branchements ───────────── */

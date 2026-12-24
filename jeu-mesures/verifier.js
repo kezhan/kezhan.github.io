@@ -299,6 +299,17 @@ var total = 0;
       if (defis.length !== 5) non(a.id, defis.length + ' défis au lieu de 5');
       series[JSON.stringify(defis)] = 1;
       defis.forEach(function (d, k) { total++; controler(age + ' ans, ' + a.id + ', défi ' + (k + 1) + ', graine ' + g, d); });
+      // la montée : ce que chaque défi a le droit de demander, dans l'ordre
+      defis.forEach(function (d, k) {
+        var u = (d.champs || []).map(function (c) { return c.u; }).join(), v = (d.champs || []).map(function (c) { return c.v; });
+        if (a.id === 'cubes' && d.n > [3, 5, 6, 8, 9][k]) non(a.id, 'défi ' + (k + 1) + ' : ' + d.n + ' cubes, c’est trop tôt');
+        if (a.id === 'tailles' && d.objets.length > 4) non(a.id, 'plus de quatre objets à 4 ans');
+        if (a.id === 'circuit' && d.planches.length !== [2, 3, 3, 4, 4][k]) non(a.id, 'défi ' + (k + 1) + ' : ' + d.planches.length + ' planches');
+        if (age === 7 && k < 3 && (/mm|cL/.test(u) || (d.type === 'tracer' && d.mm % 10))) non(a.id, 'défi ' + (k + 1) + ' : des millimètres avant les défis de la fin');
+        if (age === 7 && k < 4 && d.type !== 'probleme' && v.some(function (x) { return x > 1000; })) non(a.id, 'défi ' + (k + 1) + ' : un nombre plus grand que mille');
+        if (a.id === 'convertir' && k < 4 && (d.a ? d.a.t + d.b.t : d.texte).indexOf('L') >= 0) non(a.id, 'défi ' + (k + 1) + ' : une contenance avant le défi de la fin');
+      });
+      if (a.id === 'problemes') defis.map(function (d) { return M.RANG[PROBLEMES.findIndex(function (p) { return p[0].test(d.texte); })]; }).forEach(function (x, k, t) { if (k && x < t[k - 1]) non(a.id, 'un problème plus facile arrive après un plus difficile'); });
       // dans une même série, pas deux fois la même question
       if (a.id === 'outils' && new Set(defis.map(function (d) { return d.instrument; })).size !== 5) non(a.id, 'graine ' + g + ' : les cinq instruments ne sont pas tous demandés');
       if (a.id === 'problemes' && new Set(defis.map(function (d) { return d.texte; })).size !== 5) non(a.id, 'graine ' + g + ' : deux fois le même problème');

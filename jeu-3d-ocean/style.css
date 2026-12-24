@@ -31,15 +31,15 @@ svg { stroke: currentColor; fill: currentColor; stroke-width: 2; stroke-linecap:
 #barre { position: fixed; top: calc(var(--haut) + var(--u) * .7); left: calc(var(--gauche) + var(--u) * .7); right: calc(var(--droite) + var(--u) * .7);
   display: flex; gap: calc(var(--u) * .6); align-items: center; pointer-events: none; z-index: 6; }
 #barre > * { pointer-events: auto; }
-#retour, #maison, #son, #redire, #outils button, #cFermer {
+#retour, #maison, #son, #redire, .redire, #outils button, #cFermer {
   display: inline-flex; align-items: center; justify-content: center; height: var(--bouton); min-width: 44px;
   border-radius: 999px; background: rgba(255, 250, 240, .94); color: var(--encre); box-shadow: 0 3px 0 rgba(8, 30, 60, .35);
   font-weight: 700; text-decoration: none; transition: transform .12s; }
 #retour { padding: 0 calc(var(--u) * 1.1); }
-#maison, #son, #redire, #cFermer { width: var(--bouton); padding: 0; flex: none; }
+#maison, #son, #redire, .redire, #cFermer { width: var(--bouton); padding: 0; flex: none; }
 #son { margin-left: auto; }
-#barre svg, #redire svg, #outils svg, #cFermer svg { width: 58%; height: 58%; }
-#retour:active, #maison:active, #son:active, #redire:active, #outils button:active { transform: scale(.92); }
+#barre svg, #redire svg, .redire svg, #outils svg, #cFermer svg { width: 58%; height: 58%; }
+#retour:active, #maison:active, #son:active, #redire:active, .redire:active, #outils button:active { transform: scale(.92); }
 #son .croix { display: none; }
 #son[aria-pressed="true"] .ondes { display: none; }
 #son[aria-pressed="true"] .croix { display: block; }
@@ -179,6 +179,9 @@ body[data-age="4"] #thermo { display: none; }
 #qChoix button.oui { background: var(--vert); color: #fff; box-shadow: 0 4px 0 #1d6b4a; }
 @keyframes non { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 .carte.quiz .grand, .carte .texte .grand { align-self: center; }
+.redire { background: var(--or); box-shadow: 0 3px 0 #b98a14; }
+.carte.quiz .redire { align-self: center; }
+.gestes { display: flex; align-items: center; gap: calc(var(--u) * 1.2); }
 .carte.livre { flex-direction: column; align-items: stretch; width: min(96vw, 62em); }
 .livre .tete { display: flex; align-items: center; gap: 1em; }
 .livre .tete h2 { flex: 1; margin: 0; }

@@ -303,9 +303,15 @@ function match(id, na, nb, parties, ms) {
   dire(r.lent < 300 && m.lent < 300 && h.lent < 300, id + ' : réponse la plus lente ' + Math.max(r.lent, m.lent, h.lent) + ' ms');
 });
 (function () {
-  // au morpion, le réfléchi ne perd jamais, même contre lui-même
-  var r = match('morpion', 3, 1, 200, 25), soi = match('morpion', 3, 3, 30, 25);
-  dire(r.b === 0 && soi.nul === 30, 'morpion : le réfléchi ne perd jamais (' + r.b + ' défaite sur 200), et deux réfléchis font toujours égalité');
+  // au morpion, une partie parfaite finit par une égalité : le réfléchi doit donc se tromper parfois, sinon sa troisième étoile est
+  // impossible. Un joueur qui suit le conseil ne perd jamais, et gagne de temps en temps.
+  var J = R.morpion, gagnees = 0, perdues = 0;
+  for (var p = 0; p < 120; p++) {
+    var m = J.nouveau({ premier: p % 2 }), h = graine(300 + p);
+    while (!J.fin(m)) m = J.jouer(m, m.tour === 0 ? IA.conseil('morpion', m, 40) : IA.choisir('morpion', m, 3, h, 25));
+    if (J.fin(m).gagnant === 0) gagnees++; else if (J.fin(m).gagnant === 1) perdues++;
+  }
+  dire(perdues === 0 && gagnees >= 10 && gagnees <= 70, 'morpion : qui suit le conseil ne perd jamais contre le réfléchi (' + perdues + ' sur 120) et le bat ' + gagnees + ' fois : la troisième étoile est possible');
   // le très gentil laisse vraiment gagner : un joueur qui prend les gains et pare les menaces (niveau 2) le bat la plupart du temps
   var q = match('quatre', 2, 1, 60, 25);
   dire(q.a >= 45, 'quatre en ligne : un joueur attentif bat le très gentil ' + q.a + ' fois sur 60');

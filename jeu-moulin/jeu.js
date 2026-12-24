@@ -456,12 +456,15 @@
     taire(); sons.clic();
     const e = $('#etal'), d = $('#etal-dedans'), n = painsCuits();
     d.innerHTML = '<div class="etal arrive"><header><h2>L’étal du boulanger</h2><p>' + n + ' sur ' + sacs().length + (n > 1 ? ' pains cuits' : ' pain cuit') + '</p>' +
-      '<button type="button" class="fermer" id="fermer-etal" aria-label="Fermer l’étal">' + ICONES.croix + '</button></header><ul class="pains">' +
+      '<button type="button" class="fermer" id="fermer-etal" aria-label="Fermer l’étal">' + ICONES.croix + '</button>' + (age === '4' ? '<button type="button" class="redire" id="redire-etal" aria-label="Réécouter">' + $('#redire').innerHTML + '</button>' : '') + '</header><ul class="pains">' +
       sacs().map((a, i) => { const k = nivFait(a.id), nom = maj(M.pains[a.pain].replace(/^(le |la |l’)/, ''));
         return '<li class="pain' + (k ? ' cuit' : '') + (k >= 3 ? ' dore' : '') + '" style="--i:' + i + '"><span class="pain-img">' + D.pain(a.pain) + '</span><b aria-hidden="true">' + (k ? nom : '?') + '</b><small aria-hidden="true">' + nb(a.titre) + '</small>' + epis(k) +
           '<span class="lu">' + (k ? nom + ', ' + k + (k > 1 ? ' épis' : ' épi') + ' sur 3' : 'Pain pas encore cuit') + ' : ' + a.titre + '</span></li>'; }).join('') + '</ul>' +
       '<p class="etal-aide">Chaque sac a trois niveaux : un épi par niveau réussi.</p></div>';
-    if (age === '4') dire('Voici l’étal du boulanger. ' + (n ? 'Tu as fait cuire ' + (n > 1 ? NOMBRES[n] + ' pains' : 'un pain') + ' !' : 'Il n’y a pas encore de pain.') + ' Pour revenir, touche la croix.');
+    if (age === '4') {   // à 4 ans, l’étal est dit, et se réécoute
+      const mot = 'Voici l’étal du boulanger. ' + (n ? 'Tu as fait cuire ' + (n > 1 ? NOMBRES[n] + ' pains' : 'un pain') + ' !' : 'Il n’y a pas encore de pain.') + ' Pour revenir, touche la croix.';
+      $('#redire-etal').onclick = () => { audio(); sourd = false; dire(mot); sourd = true; }; dire(mot);
+    }
     sourd = true;
     $('#fermer-etal').onclick = fermerEtal; e.hidden = false; $('#fermer-etal').focus({ preventScroll: true });
   }

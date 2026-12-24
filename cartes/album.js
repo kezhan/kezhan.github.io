@@ -45,14 +45,15 @@
     f.className = 'fiche';
     f.innerHTML = '<div class="grande">' + A.carte(c, { cachee: !gagnee }) + '</div><div class="savoir">' +
       (gagnee ? '<p class="lu">' + (c.decrit ? A.echappe(c.decrit) + ' ' : '') + A.echappe(c.fait) + '</p>' : '<h2>Carte n° ' + c.numero + '</h2><p>Pas encore gagnée. Réussis un défi pour ouvrir un paquet !</p>') +
-      '<div class="boutons">' + (gagnee ? '<button type="button" class="rond ecoute" aria-label="Écouter">🔊</button>' : '<a class="gros or" href="defi.html" style="display:inline-flex;align-items:center;text-decoration:none">Défi</a>') +
+      '<div class="boutons">' + (gagnee || A.age() === '4' ? '<button type="button" class="rond ecoute" aria-label="Écouter">🔊</button>' : '') + (gagnee ? '' : '<a class="gros or" href="defi.html" style="display:inline-flex;align-items:center;text-decoration:none">Défi</a>') +
       '<button type="button" class="gros fermer">Fermer</button>' +
-      (gagnee ? '<a class="source" href="' + A.echappe(c.source) + '" target="_blank" rel="noopener">Source : Wikipédia</a>' : '') + '</div></div>';
-    function fermer() { if (window.speechSynthesis) speechSynthesis.cancel(); quitter(); }
+      (gagnee ? '<a class="source" href="' + A.echappe(c.source) + '" target="_blank" rel="noopener">Source : ' + (/wikipedia\.org/.test(c.source) ? 'Wikipédia' : /guinness/.test(c.source) ? 'Guinness World Records' : 'National Geographic') + '</a>' : '') + '</div></div>';
+    function fermer() { A.taire(); quitter(); }
+    var dit = gagnee ? A.carteDite(c) + (A.age() === '4' ? ' Pour fermer, touche le bouton bleu.' : '') : 'Cette carte n’est pas encore gagnée. Touche le grand bouton jaune : réussis un défi pour ouvrir un paquet. Pour fermer, touche le bouton bleu.';
     var quitter = A.fenetre(f, gagnee ? c.nom : 'Carte à gagner', fermer);
-    A.un('.fermer', f).focus({ preventScroll: true });
+    A.un('.fermer', f).focus({ preventScroll: true }); A.ecran(dit);
     f.addEventListener('click', function (e) {
-      if (e.target.closest('.ecoute')) A.dire(c.nom + '. ' + (c.decrit ? c.decrit + ' ' : '') + c.fait);
+      if (e.target.closest('.ecoute')) A.redire(dit);
       else if (e.target === f || e.target.closest('.fermer')) fermer();
     });
   }
@@ -83,7 +84,7 @@
   });
   ouvrir.addEventListener('click', function () { A.ouvrir(montrer); });
   window.addEventListener('resize', function () { mesurer(); montrer(); });
-  document.addEventListener('age', function () { page = 0; montrer(); if (!A.lire().depart) A.ouvrir(montrer); });   // l'album de l'autre enfant
+  document.addEventListener('age', function () { page = 0; montrer(); if (!A.lire().depart) A.ouvrir(montrer); else A.ecran('Voici ton album. Touche une carte pour l’écouter.'); });   // l'album de l'autre enfant
 
   A.barre('index.html');
   mesurer(); montrer();

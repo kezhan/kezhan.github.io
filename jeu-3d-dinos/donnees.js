@@ -48,7 +48,7 @@ export const ANIMAUX = {
     vie4: 'Le stégosaure reprend vie ! Il a des plaques sur le dos, et il mange des plantes.',
     vie7: 'Le stégosaure reprend vie ! Il portait dix-sept plaques sur le dos et quatre piques sur la queue.',
     faits4: [['🌿', 'Il mange des plantes'], ['🔶', 'Des plaques sur le dos']],
-    faits7: [['📏', 'Environ 7 m de long'], ['⏳', 'Jurassique : il y a environ 150 millions d’années'], ['🌿', 'Herbivore : il broutait les plantes basses'], ['💡', '17 plaques sur le dos, 4 piques sur la queue']],
+    faits7: [['📏', 'Jusqu’à 9 m de long'], ['⏳', 'Jurassique : il y a environ 150 millions d’années'], ['🌿', 'Herbivore : il broutait les plantes basses'], ['💡', '17 plaques sur le dos, 4 piques sur la queue']],
     dents: 'Un petit bec et de toutes petites dents : il mangeait des plantes basses.',
     quand: 'Le stégosaure vivait au Jurassique, il y a environ 150 millions d’années.'
   },

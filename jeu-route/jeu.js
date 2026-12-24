@@ -140,7 +140,7 @@ function ecran(nom) {
   corps.dataset.ecran = nom;
   $('accueil').hidden = nom !== 'accueil'; $('carte').hidden = nom !== 'carte'; $('bravo').hidden = nom !== 'bravo';
   $('maison').hidden = nom === 'accueil' || nom === 'carte'; $('num').hidden = nom !== 'jeu';
-  $('redire').hidden = nom !== 'jeu' || !window.speechSynthesis;
+  $('redire').hidden = nom !== 'jeu' && !(nom === 'carte' && age === '4') || !window.speechSynthesis;
   if (nom !== 'jeu') { $('consigne').hidden = true; $('hud').hidden = true; }
 }
 function nettoyer() {
@@ -156,6 +156,7 @@ function nettoyer() {
   for (var i = Monde.vehs.length - 1; i >= 0; i--) { Monde.vehs[i].halte = false; if (Monde.vehs[i].script) Monde.retirer(Monde.vehs[i]); }
 }
 function versAccueil(d) { nettoyer(); ecran('accueil'); cadrer({ x: 560, y: 520, w: 1000, h: 640 }, d == null ? 1.2 : d); }
+var ditCarte = '';
 function versCarte() {
   nettoyer(); ecran('carte'); cadrer({ x: 380, y: 300, w: 1500, h: 900 }, 1);
   corps.dataset.age = age; $('carteTitre').textContent = age === '4' ? 'Les missions de Noa' : 'Les missions du quartier';
@@ -168,6 +169,7 @@ function versCarte() {
     b.addEventListener('click', function () { sons.clic(); lancer(i); });
     li.appendChild(b); ol.appendChild(li); if (!n) premier = false;
   });
+  if (age === '4') parler(ditCarte = premier ? 'Bravo ! Tu as réussi toutes les missions. Tu peux rejouer celle que tu veux.' : 'Touche la mission qui bouge.');
 }
 
 /* ───── la boîte à outils d'une mission ───── */
@@ -305,7 +307,7 @@ function dialogue(humeur, titre, txt, pic, mot) {
     $('agentDessin').innerHTML = Dessins.agente(humeur); $('agentTitre').textContent = titre; $('agentTexte').innerHTML = txt || '';
     $('agent').className = humeur === 'stop' ? 'stop' : 'info';
     var b = $('agentOk'); b.querySelector('.pic').innerHTML = pic || ''; b.querySelector('.mot').textContent = mot || ''; b.setAttribute('aria-label', mot || 'Continuer');
-    $('voile').hidden = false; if (age === '4') parler(txt);
+    $('voile').hidden = false; if (age === '4') parler(txt + ' Puis touche le bouton vert.');
     armer();
     b.onclick = function () { if (tropTot()) return; $('voile').hidden = true; armer(); sons.clic(); res(); };
     setTimeout(function () { try { b.focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 50);
@@ -339,7 +341,7 @@ function reussite(M) {
   $('suivant').setAttribute('aria-label', dernier ? 'Voir toutes les missions' : 'Mission suivante');
   armer();
   if (n) sons.fanfare(); else sons.doux();
-  if (M.quatre) setTimeout(function () { if (corps.dataset.ecran === 'bravo') parler(titre + ' ' + (n ? '' : conseil + ' ') + (m.regle || '')); }, 900);
+  if (M.quatre) setTimeout(function () { if (corps.dataset.ecran === 'bravo') parler(titre + ' ' + (n ? '' : conseil + ' ') + (m.regle || '') + (ferme ? ' Touche le gros bouton pour rejouer.' : ' Touche la flèche pour continuer.')); }, 900);
   if (n) feter();
 }
 function feter() {
@@ -360,7 +362,7 @@ function demarrer(missions) {
   $('maison').addEventListener('click', function () { sons.clic(); versCarte(); });
   $('refaire').addEventListener('click', function () { if (tropTot()) return; sons.clic(); lancer(courante); });
   $('suivant').addEventListener('click', function () { if (tropTot()) return; sons.clic(); if (courante >= MISSIONS[age].length - 1) versCarte(); else lancer(courante + 1); });
-  $('redire').addEventListener('click', function () { var t = $('texte').textContent; if (t) { var m = memo.muet; memo.muet = false; parler(t); memo.muet = m; } });
+  $('redire').addEventListener('click', function () { var t = corps.dataset.ecran === 'carte' ? ditCarte : $('texte').textContent; if (t) { var m = memo.muet; memo.muet = false; parler(t); memo.muet = m; } });
   var son = $('son'); function majSon() { son.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); son.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
   son.addEventListener('click', function () { memo.muet = !memo.muet; garder(); majSon(); if (memo.muet) taire(); else { audio(); sons.clic(); } }); majSon();
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }

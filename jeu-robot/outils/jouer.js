@@ -316,7 +316,9 @@ function compteImages() {            // combien d'images le jeu demande-t-il ? (
   var raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = function (f) { window.__images++; return raf(f); };
 }
-async function versMission(j, age, i) {
+// la mission est désignée par sa case d'origine (memo), pas par sa place : ces scènes restent justes quand l'ordre change
+async function versMission(j, age, memo) {
+  var i = R.NIVEAUX[age].findIndex(function (n) { return n.memo === memo; });
   if ((await ecran(j.page)) === 'accueil') { await toucher(j, '.age[data-age="' + age + '"]'); await attendreEcran(j.page, 'carte'); await pause(j.page, 450); }
   await toucher(j, '#balises button', { n: i });
   await j.page.waitForFunction(function (k) { return document.body.dataset.ecran === 'jeu' && parseInt(document.getElementById('num').textContent, 10) === k + 1; }, i, { timeout: 8000 });

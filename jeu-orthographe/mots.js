@@ -271,7 +271,7 @@
       { t: 'trou', mot: 'dent', avant: 'den', bon: 't', apres: '', choix: ['t', 'd', 's'], famille: 'dentiste', aide: 'Dans dentiste, on entend le t. Alors dent se termine par un t muet.' },
       { t: 'trou', mot: 'chant', avant: 'chan', bon: 't', apres: '', choix: ['t', 'd', 's'], famille: 'chanter', aide: 'Dans chanter, on entend le t. Alors chant se termine par un t muet.' }
     ] },
-    { id: 'jumeaux', titre: 'Les mots jumeaux', icone: 'chapeau', q: [
+    { id: 'jumeaux', titre: 'Défi : les mots jumeaux', icone: 'chapeau', q: [
       { t: 'phrase', img: 'chat', avant: 'Léa ', bon: 'a', apres: ' un chat.', choix: ['a', 'à'], consigne: T_A, aide: '« Léa avait un chat » : ça marche ! Donc on écrit a, sans accent.' },
       { t: 'phrase', img: 'bus', garde: true, avant: 'Le bus va ', bon: 'à', apres: ' Paris.', choix: ['a', 'à'], consigne: T_A, aide: '« Le bus va avait Paris » : ça ne veut rien dire. Donc on écrit à, avec un accent.' },
       { t: 'phrase', img: 'gateau', avant: 'Le gâteau ', bon: 'est', apres: ' bon.', choix: ['et', 'est'], consigne: T_ET, aide: '« Le gâteau était bon » : ça marche ! Donc on écrit est.' },
@@ -313,6 +313,15 @@
     ] }
   ];
 
+  // L'ordre des missions, du plus simple au plus difficile. La progression est gardée par identifiant : changer cet ordre ne perd rien.
+  // 4 ans : d'abord les lettres et les mots qu'on voit, puis les syllabes ; le premier son d'un mot vient vers la fin (grande section).
+  // 7 ans : d'abord les règles sûres du CE1 (m devant m, b, p ; an ; s, g), puis les mots à retenir ; les homophones sont un défi, tout à la fin.
+  var ORDRE = {
+    4: ['lettre', 'pareil', 'syllabes', 'trois', 'quatre', 'ou', 'debut', 'chasse'],
+    7: ['ecrire', 'm', 'o', 'an', 's', 'g', 'e', 'f', 'muettes', 'invariables', 'tresor', 'jumeaux']
+  };
+  [4, 7].forEach(function (a) { M[a].sort(function (x, y) { return ORDRE[a].indexOf(x.id) - ORDRE[a].indexOf(y.id); }); });
+
   // l'écriture attendue d'une question (minuscules pour les 7 ans ; le jeu met des capitales pour les 4 ans)
   function ecriture(q) { return q.avant !== undefined ? q.avant + q.bon + q.apres : LEX[q.mot].mot; }
 
@@ -325,6 +334,6 @@
     return melange(garde.concat(reste)).concat(fin);
   }
 
-  var api = { tirage: tirage, LEX: LEX, ORAL: ORAL, M: M, VRAIS: VRAIS, ecriture: ecriture };
+  var api = { ORDRE: ORDRE, tirage: tirage, LEX: LEX, ORAL: ORAL, M: M, VRAIS: VRAIS, ecriture: ecriture };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.Mots = api;
 })(typeof window !== 'undefined' ? window : this);

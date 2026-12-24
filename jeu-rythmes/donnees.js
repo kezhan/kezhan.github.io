@@ -82,7 +82,7 @@ P.longcourt = [                              // L : un son long, C : un son cour
   [['C', 'C', 'L'], ['L', 'C', 'C'], ['C', 'L', 'C']], [['L', 'C', 'C'], ['C', 'C', 'L'], ['C', 'L', 'C']], [['L', 'L', 'C'], ['C', 'L', 'L'], ['L', 'C', 'L']]
 ];
 // 7 ans
-P.tempo = [{ bpm: 60, nom: 'lent' }, { bpm: 90, nom: 'modéré' }, { bpm: 120, nom: 'rapide' }, { bpm: 80, nom: 'modéré', cache: [4, 4] }, { bpm: 104, nom: 'rapide', cache: [4, 4] }];
+P.tempo = [{ bpm: 60, nom: 'lent' }, { bpm: 90, nom: 'modéré' }, { bpm: 120, nom: 'rapide' }, { bpm: 80, nom: 'modéré', cache: [4, 4] }, { bpm: 104, nom: 'assez vif', cache: [4, 4] }];
 P.lire = [                                   // des mesures à quatre temps, de plus en plus corsées
   [['n', 'n', 'n', 'n'], ['n', 'n', 'b'], ['b', 'n', 'n'], ['n', 's', 'n', 's'], ['b', 'b'], ['n', 'n', 'n', 's']],
   [['c', 'n', 'c', 'n'], ['n', 'c', 'n', 'n'], ['c', 'c', 'n', 'n'], ['n', 'n', 'c', 'n'], ['n', 'c', 'b']],
@@ -188,7 +188,7 @@ FAB.echo = function (h) {
 FAB.figures = function (h) {
   var f = melange(R.IDS, h), noms = { n: 'une noire', c: 'deux croches', b: 'une blanche', s: 'un soupir' };
   function nom(id) { return { t: 'choix', genre: 'fig-nom', rep: id, choix: melange(R.IDS, h), figure: id, texte: 'Comment s’appelle cette figure' + NB + '?', voix: 'Comment s’appelle cette figure ?' }; }
-  function temps(id) { return { t: 'choix', genre: 'fig-temps', rep: String(R.FIG[id].temps), choix: ['1', '2', '3'], figure: id, texte: 'Combien de temps dure ' + R.FIG[id].nom + NB + '?', voix: 'Combien de temps dure ' + R.FIG[id].nom + ' ?' }; }
+  function temps(id) { return { t: 'choix', genre: 'fig-temps', rep: String(R.FIG[id].temps), choix: ['1', '2', '3'], figure: id, texte: 'Combien de temps ' + (id === 'c' ? 'durent ' : 'dure ') + R.FIG[id].nom + NB + '?', voix: 'Combien de temps ' + (id === 'c' ? 'durent ' : 'dure ') + R.FIG[id].nom + ' ?' }; }
   function trouver(id) { return { t: 'choix', genre: 'fig-trouver', rep: id, choix: melange(R.IDS, h), figure: id, texte: 'Touche ' + R.FIG[id].nom + '.', voix: 'Touche ' + R.FIG[id].nom + '.' }; }
   function entendre(id) { return { t: 'choix', genre: 'fig-entendre', rep: id, choix: melange(R.IDS, h), figure: id, bpm: 72, texte: 'La trompette joue une figure après les 2 tics. Laquelle' + NB + '?', voix: 'Après deux tics, la trompette joue une figure. Laquelle ? Un soupir, c’est un silence.' }; }
   function ecrire(id) { return { t: 'choix', genre: 'fig-ecrire', rep: id, choix: melange(R.IDS, h), figure: id, texte: 'Le perroquet dit «' + NB + R.FIG[id].dit.replace('-', '\u2060-\u2060') + NB + '». Quelle figure faut-il écrire' + NB + '?', voix: 'Le perroquet dit : ' + ({ n: 'ta', c: 'ti ti', b: 'taaa', s: 'chut' })[id] + '. Quelle figure faut-il écrire ?', noms: noms }; }
@@ -240,7 +240,45 @@ R.defis = function (age, id, graine) {
   return FAB[id](hasard((graine || 0) * 7919 + id.length * 131 + id.charCodeAt(0)));
 };
 
+/* ───────────── ce qu'on explique après une mauvaise réponse : ce que l'enfant a choisi, et comment comparer ───────────── */
+var DECRIT = {
+  n: 'La noire a la tête pleine et une queue. Elle dure 1 temps et se dit «' + NB + 'ta' + NB + '».',
+  c: 'Les deux croches ont la tête pleine et sont attachées par une barre. À deux, elles durent 1 temps' + NB + ': «' + NB + 'ti-ti' + NB + '».',
+  b: 'La blanche a la tête vide et une queue. Elle dure 2 temps et se dit «' + NB + 'ta-a' + NB + '».',
+  s: 'Le soupir est un silence de 1 temps' + NB + ': on ne joue rien, «' + NB + 'chut' + NB + '».'
+};
+var BRUIT = {
+  tambour: 'Le tambour a un gros son grave' + NB + ': boum, boum.', clave: 'Les claves sont deux bâtons de bois' + NB + ': toc, toc.',
+  maracas: 'Les maracas sont pleines de graines' + NB + ': tchic, tchic.', cloche: 'La cloche est en métal' + NB + ': ding, ding.'
+};
+var COMPARE = {
+  fort: 'Fort, c’est quand l’ours tape de toutes ses forces. Là, il faut tendre l’oreille. Écoute encore.', doux: 'Doux, c’est quand la petite souris joue sans faire de bruit. Là, on entend très bien. Écoute encore.',
+  vite: 'Vite, c’est quand les coups se suivent tout de suite, comme les bonds du lapin. Là, il y a de longues attentes. Écoute encore.', lent: 'Lent, c’est quand on attend longtemps entre deux coups, comme la tortue. Là, les coups se bousculent. Écoute encore.',
+  L: 'Un son long dure longtemps, comme le grand serpentin. Celui-ci s’arrête tout de suite. Écoute encore.', C: 'Un son court s’arrête tout de suite, comme le petit confetti. Celui-ci dure. Écoute encore.'
+};
+R.expliquer = function (d, choisi) {
+  switch (d.genre) {
+    case 'fortdoux': case 'vitelent': return COMPARE[choisi];
+    case 'longcourt': return choisi.length === 1 ? COMPARE[choisi] : 'Ta carte montre' + NB + ': ' + choisi.split('').map(function (x) { return x === 'L' ? 'long' : 'court'; }).join(', ') + '. Écoute encore dans quel ordre viennent les sons.';
+    case 'qui': return BRUIT[choisi] + ' Ce n’est pas ce son-là. Écoute encore.';
+    case 'fig-nom': case 'fig-trouver': case 'fig-ecrire': return DECRIT[choisi];
+    case 'fig-entendre': return DECRIT[choisi].replace('ont la tête pleine et ', '') + ' Compare avec la trompette.';
+    case 'fig-temps': return { n: 'La noire dure un seul battement du métronome.', c: 'Chaque croche dure la moitié d’un temps. Ajoute les deux moitiés.', b: 'La blanche dure aussi longtemps que deux noires à la suite.', s: 'Le soupir est un silence aussi long qu’une noire.' }[d.figure];
+    case 'mes-entendre': return 'Dis «' + NB + '1' + NB + '» sur chaque coup fort, puis continue à compter jusqu’au coup fort suivant.';
+    case 'mes-lire': return 'Additionne' + NB + ': la noire, le soupir et les deux croches attachées valent 1 temps, la blanche vaut 2 temps.';
+  }
+  return '';
+};
+
 /* ───────────── les juges ───────────── */
+// Le retard régulier de l'enfant et de son appareil : le milieu de ses derniers écarts (en temps), pardonné jusqu'à 0,12 temps.
+R.decalage = function (ecarts) {
+  if (ecarts.length < 3) return 0;
+  var t = ecarts.slice(-5).sort(function (x, y) { return x - y; });
+  return Math.max(-0.12, Math.min(0.12, t[Math.floor(t.length / 2)]));
+};
+// La tolérance en temps, jamais plus sévère que 0,15 seconde : un écran tactile et un haut-parleur ajoutent leur propre retard.
+R.tolerance = function (d) { return Math.max(d.tol, 0.15 * d.bpm / 60); };
 // La pulsation : pos = l'instant de la frappe, compté en temps. Le temps le plus proche, et l'écart (négatif : en avance).
 R.jugerPulsation = function (pos, tol) {
   var k = Math.round(pos), e = pos - k;

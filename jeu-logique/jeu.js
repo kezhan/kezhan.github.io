@@ -263,7 +263,7 @@
 
   // ---------- le déroulement d'un parterre ----------
   // Combien d'erreurs avant de replanter : assez pour apprendre de l'explication, trop peu pour réussir en tapant au hasard.
-  function budget(niv) { var b = niv.type === 'grille' ? (etat.age === '4' && niv.trous <= 5 ? 1 : 2) : niv.type === 'tableau' ? 1 : 0; return Math.max(0, b - etat.replants); }
+  function budget(niv) { var b = niv.type === 'grille' ? (etat.age === '4' && niv.trous <= 5 ? 1 : 2) : niv.type === 'tableau' ? 1 : 0; return Math.max(0, b - Math.min(1, etat.replants)); }
   var VERROU = 1300;   // après une erreur, le temps d'écouter Lili : les touches au hasard ne servent à rien
   var ctx = {
     L: L, D: D, el: el, son: son, typo: typo, apres: apres, montre: montre, calme: calme, reduit: reduit, parler: parler,
@@ -283,7 +283,7 @@
       if (etat.erreurs > budget(niv) || o.fin) {
         etat.fini = true; choisir(null);
         // dans un parterre à plusieurs manches, une manche ratée en redonne une à faire : il faut vraiment avoir compris
-        var recule = (niv.manches || 1) > 1 && etat.manche > 0; if (recule) { etat.manche--; majManches(); }
+        var recule = (niv.manches || 1) > 1 && etat.manche > 0 && etat.replants < 2; if (recule) { etat.manche--; majManches(); }
         bulle(texte + (recule ? ' On en refait une de plus, pour être sûr.' + (etat.age === '4' ? ' Touche la flèche.' : '') : etat.age === '4' ? ' Touche la flèche pour en planter un nouveau.' : niv.type !== 'grille' && niv.type !== 'tableau' ? '' : ' Ce parterre est tout emmêlé : on en plante un nouveau.'), 'aide');
         var b = $('ok'); b.hidden = false; document.body.classList.add('attente'); ajuster(); b.innerHTML = etat.age === '4' ? '<span class="pic">➜</span>' : 'Un nouveau <span class="pic">➜</span>';
         b.setAttribute('aria-label', 'Planter un nouveau casse-tête'); return true;
@@ -320,6 +320,8 @@
     etat.erreurs = 0; etat.fini = false; etat.verrou = Date.now() + GEL; $('ok').hidden = true; document.body.classList.remove('attente'); mesure = null; geler();
     document.body.dataset.type = niv.type;
     majManches();
+    // après deux casse-tête ratés dans le même parterre, le suivant a une ou deux cases vides de moins (jamais moins de deux)
+    if (etat.replants > 1 && niv.trous > 2) { var doux = {}, c; for (c in niv) doux[c] = niv[c]; doux.trous = Math.max(2, niv.trous - (niv.trous > 6 ? 2 : 1)); niv = doux; }
     var reglage = niv.reglages ? niv.reglages[etat.manche % niv.reglages.length] : niv;
     etat.mod = types[niv.type](niv, reglage, etat.manche);
     $('indice').hidden = false;

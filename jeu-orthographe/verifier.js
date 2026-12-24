@@ -108,6 +108,15 @@ var REMPLACE = { a: 'avait', 'à': 'avait', est: 'était', et: 'était', on: 'il
 [4, 7].forEach(function (age) {
   lignes.push(''); lignes.push(age + ' ans : ' + Mots.M[age].length + ' missions');
   dit(Mots.M[age].length >= 8 && sansDoublon(Mots.M[age].map(function (m) { return m.id; })), 'au moins 8 missions, identifiants tous différents');
+  dit(Mots.M[age].map(function (m) { return m.id; }).join() === Mots.ORDRE[age].join(), 'toutes les missions sont dans l’ordre choisi');
+  // bornes : à 4 ans, trois réponses au plus, des mots de 3 lettres puis de 4 puis de 6 au plus, toujours avec le modèle ; à 7 ans, les homophones en dernier
+  if (age === 7) dit(Mots.M[7][Mots.M[7].length - 1].id === 'jumeaux', 'les homophones sont le dernier défi');
+  else Mots.M[4].forEach(function (m) {
+    m.q.concat(m.plus || []).forEach(function (q) {
+      var n = lettres(LEX[q.mot].mot).length, max = { trois: 3, quatre: 4 }[m.id] || 6;
+      dit(q.t === 'ecrire' ? n <= max && (q.plus || []).length <= (m.id === 'chasse' ? 2 : m.id === 'quatre' ? 1 : 0) : !q.choix || q.choix.length <= 3, m.id + ' : borne des 4 ans, ' + q.mot);
+    });
+  });
   Mots.M[age].forEach(function (m, i) {
     lignes.push(' ' + (i + 1) + '. ' + m.titre);
     if (Images.noms.indexOf(m.icone) < 0 || m.q.length < 5) dit(false, 'icône ou nombre de questions');

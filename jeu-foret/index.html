@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Les détectives de la forêt</title>
+<script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Une forêt qui change avec les saisons, une loupe et un carnet de naturaliste : un jeu d’enquêtes sur les animaux pour les enfants de 4 et 7 ans.">
 <meta name="theme-color" content="#2f4a36">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,6 +51,7 @@
     <button class="bouton-rond" id="btn-carte" hidden aria-label="Retour à la carte des saisons"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Saisons</span></button>
     <div id="barre-centre"></div>
     <button class="bouton-rond" id="btn-carnet" hidden aria-label="Ouvrir le carnet de naturaliste"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z" fill="#f2c14e" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v16M12 9h4M12 13h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="compte-carnet">0</span></button>
+    <button type="button" id="reecouter" class="bouton-rond" aria-label="Réécouter" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" style="fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round"/></svg></button>
     <button class="bouton-rond" id="btn-son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path class="ondes" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="croix" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </header>
 

@@ -499,28 +499,29 @@
     };
     return m;
   }
+  // Du plus simple au plus difficile. La progression est gardée par identifiant : changer l'ordre ne perd rien.
   var M4 = [
-    moitie(mission(4, 'un-une', 'Un ou une ?', '', 'lune', null, 'On dit « un » ou « une » devant un mot : un chat, une lune.'), B4.unune, B4.quelun),
-    moitie(mission(4, 'le-la', 'Le ou la ?', '', 'ballon', null, '« Le » va avec « un », « la » va avec « une » : un chat, le chat ; une lune, la lune.'), B4.lela, B4.quelle),
-    mission(4, 'plusieurs', 'Un ou plusieurs ?', '', 'cerise', B4.plusieurs, '« Un » ou « une », c’est un seul. « Des », c’est plusieurs : un chat, des chats.'),
     mission(4, 'familles', 'Les familles', '', 'malle', B4.familles, 'Les mots se rangent en familles : les animaux, les fruits, les habits.'),
+    moitie(mission(4, 'un-une', 'Un ou une ?', '', 'lune', null, 'On dit « un » ou « une » devant un mot : un chat, une lune.'), B4.unune, B4.quelun),
+    mission(4, 'plusieurs', 'Un ou plusieurs ?', '', 'cerise', B4.plusieurs, '« Un » ou « une », c’est un seul. « Des », c’est plusieurs : un chat, des chats.'),
+    moitie(mission(4, 'le-la', 'Le ou la ?', '', 'ballon', null, '« Le » va avec « un », « la » va avec « une » : un chat, le chat ; une lune, la lune.'), B4.lela, B4.quelle),
     mission(4, 'contraires', 'Les contraires', '', 'c-jour', B4.contraires, 'Deux contraires disent l’inverse l’un de l’autre : grand et petit, jour et nuit.'),
-    mission(4, 'intrus', 'L’intrus', '', 'poisson', B4.intrus, 'L’intrus, c’est celui qui n’est pas de la même famille que les autres.'),
     mission(4, 'le-la-les', 'Le, la ou les ?', '', 'étoile', B4.lelales, 'Un seul : « le » ou « la ». Plusieurs : « les ».'),
+    mission(4, 'intrus', 'L’intrus', '', 'poisson', B4.intrus, 'L’intrus, c’est celui qui n’est pas de la même famille que les autres.'),
     mission(4, 'rimes', 'Les rimes', '', 'chat', B4.rimes, 'Deux mots riment quand ils finissent par le même son : chapeau, bateau.')
   ];
   M4.push(spectacle(4, M4.slice(), 'Tu connais les petits mots un, une, le, la, les, les familles, les contraires et les rimes.'));
   var M7 = [
     mission(7, 'ponctuation', 'La ponctuation', 'Point, virgule, majuscule', '. ? !', B7.ponctuation, 'Une phrase commence par une majuscule. Elle se termine par un point, un point d’interrogation ou un point d’exclamation.'),
-    mission(7, 'natures', 'La nature des mots', 'Nom, verbe, adjectif, déterminant', 'abc', B7.natures, 'Le nom désigne une personne, un animal ou une chose. Le déterminant l’accompagne, l’adjectif dit comment il est. Le verbe dit ce que l’on fait.'),
+    mission(7, 'temps', 'Passé, présent, futur', 'Hier, aujourd’hui, demain', 'c-jour', B7.temps, 'Hier, c’est le passé. Maintenant, c’est le présent. Demain, c’est le futur. Le verbe change avec le temps.'),
     mission(7, 'verbe', 'Le verbe', 'Le trouver dans la phrase', 'V', B7.verbe, 'Le verbe dit ce que fait le sujet, ou ce qu’il est. C’est le mot qui change avec le temps : il saute, il sautait, il sautera.'),
     mission(7, 'sujet', 'Le sujet', 'Qui est-ce qui… ?', 'S', B7.sujet, 'Pour trouver le sujet, on pose la question « Qui est-ce qui… ? » devant le verbe.'),
+    mission(7, 'natures', 'La nature des mots', 'Nom, verbe, adjectif, déterminant', 'abc', B7.natures, 'Le nom désigne une personne, un animal ou une chose. Le déterminant l’accompagne, l’adjectif dit comment il est. Le verbe dit ce que l’on fait.'),
     mission(7, 'feminin', 'Masculin, féminin', 'Un lion, une lionne', '-e', B7.feminin, 'Au féminin, on ajoute souvent un e : un ami, une amie. Parfois la fin du mot change : un danseur, une danseuse.'),
     mission(7, 'pluriel', 'Singulier, pluriel', 'Un cheval, des chevaux', '-s -x', B7.pluriel, 'Au pluriel, on ajoute le plus souvent un s. Les noms en -eau prennent un x, les noms en -al font souvent -aux.'),
     mission(7, 'accords', 'Les accords', 'Le nom et son adjectif', '=', B7.accords, 'L’adjectif s’accorde avec son nom. Le plus souvent, on ajoute un e au féminin et un s au pluriel.'),
     mission(7, 'present', 'Le présent', 'Les verbes en -er', '-er', B7.present, 'Au présent, les verbes en -er se terminent par -e, -es, -e, -ons, -ez, -ent. Seule exception : le verbe aller.'),
-    mission(7, 'etre-avoir', 'Être et avoir', 'Au présent', 'ê·a', B7.etreavoir, 'Être : je suis, tu es, il est, nous sommes, vous êtes, ils sont. Avoir : j’ai, tu as, il a, nous avons, vous avez, ils ont.'),
-    mission(7, 'temps', 'Passé, présent, futur', 'Hier, aujourd’hui, demain', 'c-jour', B7.temps, 'Hier, c’est le passé. Maintenant, c’est le présent. Demain, c’est le futur. Le verbe change avec le temps.')
+    mission(7, 'etre-avoir', 'Être et avoir', 'Au présent', 'ê·a', B7.etreavoir, 'Être : je suis, tu es, il est, nous sommes, vous êtes, ils sont. Avoir : j’ai, tu as, il a, nous avons, vous avez, ils ont.')
   ];
   M7.push(spectacle(7, M7.slice(), 'Tu sais reconnaître les mots, les accorder et conjuguer au présent.'));
 

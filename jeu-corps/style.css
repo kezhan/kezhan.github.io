@@ -257,8 +257,8 @@ h1 .b { color: var(--corail); text-shadow: 0 .05em 0 var(--corail-f), 0 .11em 0 
   :root { --haut: 58px; }
   #barre { padding-top: 6px; padding-bottom: 6px; }
   .rond { height: 44px; min-width: 44px; } #redire { width: 44px; height: 44px; } #consigne { min-height: 46px; } #picto svg { width: 36px; height: 36px; }
-  #texte { -webkit-line-clamp: 2; }
-  .age .dessin svg { height: 24vh; }
+  #texte { -webkit-line-clamp: 3; font-size: 14px; }
+  .age .dessin svg { height: 17vh; }
 }
 @media (max-width: 760px) {
   #retour span { display: none; }

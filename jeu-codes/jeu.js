@@ -178,10 +178,11 @@
   function liste() { return etat.enquetes; }
   function nouvelleSerie(a) { memo.fait[a] = []; memo.serie[a] = (memo.serie[a] || 0) + 1; }
   function faits() { return memo.fait[etat.age] || (memo.fait[etat.age] = []); }
-  function prochaine() { var f = faits(), i; for (i = 0; i < liste().length; i++) if (!f[i]) return i; return -1; }
+  function place(i) { return liste()[i].memo; }     // la case de la sauvegarde pour l'enquête i
+  function prochaine() { var f = faits(), i; for (i = 0; i < liste().length; i++) if (!f[place(i)]) return i; return -1; }
   function fil(ici) {
     var o = $('#fil'), f = faits(); o.innerHTML = '';
-    liste().forEach(function (q, i) { var li = el('li', (f[i] ? 'ok' : '') + (i === ici ? ' ici' : '')); li.setAttribute('aria-label', 'Enquête ' + (i + 1) + (f[i] ? ' : résolue' : '')); o.appendChild(li); });
+    liste().forEach(function (q, i) { var li = el('li', (f[q.memo] ? 'ok' : '') + (i === ici ? ' ici' : '')); li.setAttribute('aria-label', 'Enquête ' + (i + 1) + (f[q.memo] ? ' : résolue' : '')); o.appendChild(li); });
   }
   function choisirAge(a) {
     etat.age = a; corps.dataset.age = a; etat.enquetes = D.serie(a, memo.serie[a]);
@@ -192,10 +193,10 @@
     ecran('tableau'); fil(-1);
     var o = $('#fiches'), f = faits(), p = prochaine(); o.innerHTML = '';
     liste().forEach(function (q, i) {
-      var li = el('li'), b = el('button', 'fiche' + (f[i] ? ' ok' : '') + (i === p ? ' prochaine' : ''));
+      var li = el('li'), b = el('button', 'fiche' + (f[q.memo] ? ' ok' : '') + (i === p ? ' prochaine' : ''));
       b.style.setProperty('--r', [(-2.5), 1.8, -1.2, 2.6, -1.9, 2.2, -2.8, 1.1, -1.6, 2.4][i] + 'deg'); b.style.setProperty('--i', i);
       b.innerHTML = '<span class="punaise"></span><span class="num">N° ' + (i + 1) + '</span><span class="ico">' + ICONE[q.etapes[q.etapes.length - 1].type]() + '</span><b>' + q.titre + '</b>';
-      b.setAttribute('aria-label', 'Enquête ' + (i + 1) + ' : ' + q.titre + (f[i] ? ' (résolue)' : ''));
+      b.setAttribute('aria-label', 'Enquête ' + (i + 1) + ' : ' + q.titre + (f[q.memo] ? ' (résolue)' : ''));
       b.addEventListener('click', function () { son.tap(); ouvrir(i); });
       li.appendChild(b); o.appendChild(li);
     });
@@ -292,7 +293,7 @@
     etat.encore = null;
     if (etat.e < q.etapes.length - 1) { confettis(26, 0.5, 0.45); etat.e++; if (etat.age === '4') parler(oui(def)); apres(500, function () { etape(true); }); return; }
     nettoyer();
-    var f = faits(), neuf = !f[etat.i]; f[etat.i] = 1; garder();
+    var f = faits(), neuf = !f[q.memo]; f[q.memo] = 1; garder();
     $('#chute').textContent = def.chute || ''; $('#chute').hidden = !def.chute;
     $('#resolu').hidden = false; $('#dossier').classList.add('choc');
     son.tampon(); apres(430, function () { confettis(70, 0.5, 0.5); fil(etat.i); if (neuf) { var li = $('#fil').children[etat.i]; if (li) li.classList.add('pop'); } });

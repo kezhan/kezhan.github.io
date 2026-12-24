@@ -65,7 +65,7 @@
         { c: { ch: [20, 6], pris: [13] }, t: 'Un pion de Lune juste devant, une case vide derrière : Soleil saute par-dessus et le prend. C’est obligatoire !' },
         { c: { ch: [5, 10], pris: [] }, t: 'Lune continue d’avancer.' },
         { c: { ch: [6, 1], pris: [] }, t: 'Arrivé tout au fond, le pion devient une dame : elle peut aussi reculer.' },
-        { t: 'Celui qui n’a plus de pions, ou qui ne peut plus bouger, a perdu.' }] };
+        { t: 'Après une prise, on saute encore si c’est possible. Celui qui n’a plus de pions, ou qui est bloqué, a perdu.' }] };
     },
     nim: function () {
       return { s: { n: 7, depart: 7, max: 3, tour: 0, der: 0, coupsJoues: 0 }, fin: true, pas: [

@@ -167,7 +167,7 @@ export const MISSIONS = {
       ]
     },
     {
-      titre: 'Le chantier', retiens: 'On bâtit de bas en haut : les fondations, les murs, puis les toits. Il fallait souvent cinq à dix ans.', image: ['fondations'], decor: { vue: 'chantier', chantier: true },
+      titre: 'Le chantier', retiens: 'On bâtit de bas en haut : les fondations, les murs, puis les toits. Il fallait plusieurs années.', image: ['fondations'], decor: { vue: 'chantier', chantier: true },
       etapes: [
         { t: 'info', dis: 'Bâtir un château fort en pierre demande plusieurs années et des centaines d’ouvriers. Le maître d’œuvre a tracé le plan au sol. À toi de diriger le chantier !', bouton: 'Au travail !' },
         { t: 'ordre', dis: 'Par quoi commence-t-on ? Touche les travaux dans le bon ordre.',
@@ -178,7 +178,7 @@ export const MISSIONS = {
             { id: 'murs', txt: 'Monter les murs et les tours', avant: ['creuser'], aide: 'Pas encore : sans fondations, les murs s’enfonceraient et se fendraient.', fait: 'Les tailleurs de pierre taillent les blocs ; les maçons les lient avec du mortier, un mélange de chaux, de sable et d’eau. Une grande roue de bois où marchent des hommes, la « cage à écureuil », soulève les pierres.' },
             { id: 'portes', txt: 'Installer la herse et le pont-levis', avant: ['murs'], aide: 'Pas encore : il faut d’abord la porte et ses murs pour y accrocher la herse et les chaînes.', fait: 'La herse est glissée dans ses rainures, le pont-levis est accroché à ses chaînes.' }
           ],
-          fait: 'Le château est terminé ! Sur un vrai chantier, il fallait souvent cinq à dix ans.' }
+          fait: 'Le château est terminé ! Sur un vrai chantier, il fallait plusieurs années.' }
       ]
     },
     {
@@ -233,7 +233,7 @@ export const MISSIONS = {
           fait: 'Le feu est le grand ennemi des châteaux de bois, et l’humidité les fait pourrir. La pierre dure des siècles… mais elle coûte beaucoup plus cher.' },
         { t: 'choix', dis: 'Combien de temps fallait-il pour bâtir un grand château fort en pierre ?',
           options: [{ txt: 'Une semaine', aide: 'Il faut tailler et monter des milliers de pierres, une par une…' }, { txt: 'Plusieurs années', ok: 1 }, { txt: 'Mille ans', aide: 'Personne n’aurait attendu aussi longtemps pour se protéger !' }],
-          fait: 'Souvent cinq à dix ans, avec des centaines d’ouvriers. À la fin du Moyen Âge, les canons deviennent assez puissants pour percer les plus hauts murs : peu à peu, on cesse de bâtir des châteaux forts.' }
+          fait: 'Plusieurs années, avec des centaines d’ouvriers. À la fin du Moyen Âge, les canons deviennent assez puissants pour percer les plus hauts murs : peu à peu, on cesse de bâtir des châteaux forts.' }
       ]
     },
     {

@@ -299,7 +299,7 @@
   function ecran(nom) {
     ECRANS.forEach(function (e) { $(e).hidden = e !== nom; });
     document.body.setAttribute('data-ecran', nom);
-    $('maison').hidden = nom === 'accueil';
+    $('maison').hidden = nom === 'accueil'; $('reecouter').hidden = nom !== 'carte' && nom !== 'jeu' || etat.age !== '4' || !window.speechSynthesis;
     $('retour').hidden = nom !== 'accueil';
     if (nom !== 'jeu') { annule(); T.quitte(); tais(); }
     if (nom === 'accueil') $('titre').textContent = '';
@@ -668,7 +668,8 @@
     if ((a.t === 'ou' || a.t === 'sens' || a.t === 'pinyin' || a.t === 'mot') && !(Array.isArray(a.parmi) && a.parmi.length >= 3 && a.parmi.every(connu))) return false;
     return true;
   }
-  function bulle(html, dit) { $('bulle').innerHTML = html; if (dit !== false) parle(dit || [$('bulle').textContent]); }
+  var ditBulle = [];
+  function bulle(html, dit) { $('bulle').innerHTML = html; ditBulle = dit || [$('bulle').textContent]; if (dit !== false) parle(ditBulle); }
   function prete(oui) { var s = $('suivant'); s.disabled = !oui; s.classList.toggle('bat', !!oui); }
   function activite() {
     annule(); T.quitte(); J.jeton++;
@@ -691,13 +692,13 @@
     return '<div class="carte-mot">' + (cache ? '' : '<div class="mini">' + signe(k.c) + '</div>') +
       '<button type="button" class="ecoute" id="ecoute" aria-label="Écouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/></svg></button>' +
       '<p class="lecture">' + pinyin(k.p, k.t) + (etat.age === '7' ? courbeTon(k.t) : '') + '</p><p class="sens">' + k.s + '</p>' +
-      '<p class="aide">Ça se dit à peu près « ' + k.aide + ' »</p></div>' +
+      '<p class="aide">Pas de voix chinoise. On dit à peu près « ' + k.aide + ' »</p></div>' +
       (cache ? '' : d + (k.o ? '<p class="histoire-signe">' + riche(k.o) + '</p>' : ''));
   }
   function brancheEcoute(k, zh) {
     var b = $('ecoute'); if (!b) return;
     b.addEventListener('click', function () {
-      SON.clic(); parle([{ zh: zh || k.c }, voix.zh ? null : k.s + '. Ça se dit à peu près : ' + k.aide], true);
+      SON.clic(); parle([{ zh: zh || k.c }, voix.zh ? null : k.s + '. Je n’ai pas de voix chinoise ici. Ça se dit à peu près : ' + k.aide], true);
       var a = $('fiche').querySelector('.aide');   // sans voix chinoise, le bouton fait aussi ressortir l'aide écrite
       if (a && !voix.zh) { a.classList.remove('vu'); void a.offsetWidth; a.classList.add('vu'); }
     });
@@ -960,6 +961,8 @@
   $('finCarnet').addEventListener('click', function () { SON.clic(); versCarnet(); });
 
   /* ---------- le chemin des étapes ---------- */
+  var ditCarte = '';
+  $('reecouter').addEventListener('click', function () { audio(); parle(document.body.getAttribute('data-ecran') === 'jeu' ? ditBulle : [ditCarte], true); });
   function versCarte() {
     var S = moi(), E = L.ETAPES[etat.age], ch = $('chemin'), prochaine = -1;
     E.forEach(function (e, i) { if (prochaine < 0 && !S.faites[e.id]) prochaine = i; });
@@ -974,7 +977,7 @@
     $('nbCarnet').textContent = nb ? '(' + nb + ')' : '';
     $('versRevision').hidden = Object.keys(S.srs).length < 3;
     ecran('carte');
-    if (etat.age === '4') parle([prochaine < 0 ? 'Choisis une étape.' : 'Touche l’image où le panda t’attend.']);
+    if (etat.age === '4') parle([ditCarte = prochaine < 0 ? 'Choisis une étape.' : 'Touche l’image où le panda t’attend.']);
   }
   $('versCarnet').addEventListener('click', function () { SON.clic(); versCarnet(); });
   $('versRevision').addEventListener('click', function () { SON.clic(); revision(); });
