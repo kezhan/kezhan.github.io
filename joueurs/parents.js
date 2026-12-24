@@ -24,23 +24,24 @@
   };
 
   /* ---------- les points ---------- */
-  var MOTIFS = ['Coup de main à la maison', 'Bien lu, bien écrit', 'Récompense échangée', 'Règle non respectée'];
+  var MOTIFS = ['Coup de main à la maison', 'Bien lu, bien écrit', 'Temps d’écran', 'Petit cadeau', 'Règle non respectée'];
   MOTIFS.forEach(function (m) { $('motifs').appendChild(creer('option')).value = m; $('exemples').appendChild(bouton(m, function () { $('motif').value = m; manque(false); })); });
   [5, 10, 20, 50].forEach(function (n) { $('rapides').appendChild(bouton(String(n), function () { $('nombre').value = n; })); });
   function manque(oui) { $('manque').hidden = !oui; $('motif').setAttribute('aria-invalid', String(oui)); if (oui) { message(''); $('motif').focus(); } }
   $('motif').addEventListener('input', function () { manque(false); });
-  function operer(signe) {
+  function operer(signe, achat) {
     manque(false);
     var n = Math.floor(+$('nombre').value), j = J.un(choisi), m = $('motif').value.trim(), avant = J.compte(choisi).solde;
     if (!(n >= 1 && n <= 1000)) { message('Choisissez un nombre de points entre 1 et 1000.'); return; }
     if (signe < 0 && !m) { manque(true); return; }      // Kezhan, 24/12/2026 : une pénalité se commente ; l'enfant lit ce commentaire dans ses comptes
     if (signe < 0 && !avant) { message(j.nom + ' n’a plus de points : il n’y a rien à enlever.'); return; }
-    var x = J.mouvement(choisi, signe * n, signe > 0 ? 'plus' : 'moins', m || 'Ajouté par un parent');
+    if (achat && avant < n) { message(j.nom + ' a ' + pts(avant) + ' : il en manque ' + (n - avant) + ' pour cet achat.'); return; }
+    var x = J.mouvement(choisi, signe * n, signe > 0 ? 'plus' : 'moins', (achat ? 'Achat : ' : '') + (m || 'Ajouté par un parent'), achat ? { u: 'achat' } : null);
     if (!x) { message('L’opération n’a pas pu être enregistrée.'); return; }
     $('motif').value = ''; mois = ''; montrer();
-    message(signe > 0 ? pts(n) + ' de plus pour ' + j.nom + '. Solde : ' + x.s + '.' : (-x.p < n ? j.nom + ' n’avait que ' + pts(avant) + ' : tout a été enlevé. ' : pts(n) + ' de moins pour ' + j.nom + '. ') + 'Solde : ' + x.s + '.');
+    message(achat ? j.nom + ' a dépensé ' + pts(n) + '. Solde : ' + x.s + '.' : signe > 0 ? pts(n) + ' de plus pour ' + j.nom + '. Solde : ' + x.s + '.' : (-x.p < n ? j.nom + ' n’avait que ' + pts(avant) + ' : tout a été enlevé. ' : pts(n) + ' de moins pour ' + j.nom + '. ') + 'Solde : ' + x.s + '.');
   }
-  $('ajouter').onclick = function () { operer(1); }; $('enlever').onclick = function () { operer(-1); }; $('operation').onsubmit = function (e) { e.preventDefault(); };
+  $('ajouter').onclick = function () { operer(1); }; $('enlever').onclick = function () { operer(-1); }; $('acheter').onclick = function () { operer(-1, true); }; $('operation').onsubmit = function (e) { e.preventDefault(); };
 
   /* ---------- le livre de comptes ---------- */
   function cleMois(t) { var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
@@ -52,7 +53,8 @@
     if (!z.children.length) { var v = creer('a', 'Créer un joueur', 'bouton fort'); v.href = './'; z.appendChild(v); }
     var j = J.un(choisi); $('livre').hidden = !j; if (!j) return; sur = null;
     var c = J.compte(choisi), t = $('totaux'); $('opTitre').textContent = 'Ajouter ou enlever des points à ' + j.nom; $('cTitre').textContent = 'Les comptes de ' + j.nom; $('supprimer').textContent = 'Supprimer ' + j.nom;
-    t.textContent = ''; [['Gagnés en jouant', c.jeu], ['Ajoutés par un parent', c.plus], ['Perdus sur des erreurs', c.faute], ['Enlevés par un parent', c.moins], ['Solde', c.solde]].forEach(function (x) { var d = creer('div', x[0]); d.appendChild(creer('b', String(x[1]))); t.appendChild(d); });
+    var achats = c.lignes.reduce(function (s, x) { return x.u === 'achat' && !x.annulee ? s - x.p : s; }, 0); niveaux(j);
+    t.textContent = ''; [['Gagnés en jouant', c.jeu], ['Ajoutés par un parent', c.plus], ['Perdus sur des erreurs', c.faute], ['Dépensés en achats', achats], ['Pénalités', c.moins - achats], ['Solde', c.solde]].forEach(function (x) { var d = creer('div', x[0]); d.appendChild(creer('b', String(x[1]))); t.appendChild(d); });
     $('juste').textContent = c.juste ? 'Compte juste : ' + c.jeu + ' + ' + c.plus + ' − ' + c.faute + ' − ' + c.moins + ' = ' + c.solde + '.' : 'Attention : les lignes ne donnent pas le solde attendu. Une partie du compte a été abîmée.'; $('juste').className = c.juste ? 'note' : 'alerte';
     var tous = {}; c.lignes.forEach(function (x) { tous[cleMois(x.t)] = 1; }); var s = $('mois'); s.textContent = ''; s.appendChild(new Option('Tout', '')); Object.keys(tous).sort().reverse().forEach(function (k) { s.appendChild(new Option(nomMois(k), k)); }); s.value = mois;
     var l = c.lignes.filter(function (x) { return !mois || cleMois(x.t) === mois; }).reverse(), b = $('lignes'); b.textContent = '';
@@ -69,6 +71,15 @@
     savoirs(j, Calcul, 'savoirs', 's', 'calcul', 'Une réponse juste rapporte jusqu’à 5 points quand le calcul est nouveau, puis de moins en moins, et rien quand il est su. Une erreur ne coûte rien quand on apprend, et jusqu’à 3 points (1 avant 6 ans) sur un calcul déjà su.', 'Rien encore : les calculs du Sentier, des dragons et des potions s’inscriront ici.');
     savoirs(j, Francais, 'francais', 'f', 'français', 'La même règle que pour le calcul. Ici, l’enfant choisit parmi plusieurs réponses : il peut tomber juste par hasard. « Sans doute su » veut dire qu’il n’a encore eu qu’une ou deux questions là-dessus.', 'Rien encore : les réponses de La chasse aux mots, de La fabrique des syllabes et du Cirque des mots s’inscriront ici.');
     reperes(j);
+  }
+  // où en est l'enfant : son niveau général, et les jeux où il est nettement au-dessus ou au-dessous
+  function comme(x) { var a = Math.floor(x + 0.25), d = x + 0.25 - a >= 0.5; return 'à ' + a + ' ans' + (d ? ' et demi' : ''); }
+  function nomJeu(d) { return { academia: 'Académia', cartes: 'les cartes', 'ile-aux-mots': 'l’Île aux Mots' }[d] || d.replace(/^jeu-(3d-)?/, '').replace(/-/g, ' '); }
+  function niveaux(j) {
+    var noms = J.parJeu(j.id), c = J.crans(j.id), f = J.force(j), l = Object.keys(c.g).filter(function (k) { return c.g[k][1] >= 4; }), haut = l.filter(function (k) { return c.g[k][0] > f + 0.5; }), bas = l.filter(function (k) { return c.g[k][0] < f - 0.5; });
+    function dire(x) { return x.sort(function (a, b) { return Math.abs(c.g[b][0] - f) - Math.abs(c.g[a][0] - f); }).slice(0, 5).map(function (k) { return (/^jeu-/.test(k) && noms[k] && noms[k].nom.split(' : ')[0] || nomJeu(k)) + ' (' + comme(c.g[k][0]).slice(2) + ')'; }).join(', '); }
+    $('nTitre').textContent = 'Le niveau de ' + j.nom;
+    $('nTexte').textContent = l.length ? 'En général, comme ' + comme(f) + ' (départ : ' + comme(c.d).slice(2) + ').' + (haut.length ? ' Plus avancé en : ' + dire(haut) + '.' : '') + (bas.length ? ' À travailler : ' + dire(bas) + '.' : '') : 'Départ : comme ' + comme(c.d) + '. Le niveau bougera dès les premiers jeux.';
   }
   function savoirs(j, C, lieu, p, matiere, avec, sans) {
     var sv = $(lieu), vus = C.bilan(j.id).filter(function (x) { return x.vu; }).reverse(); sv.textContent = ''; $(p + 'Titre').textContent = 'Ce que ' + j.nom + ' sait en ' + matiere; $(p + 'Texte').textContent = vus.length ? avec : sans;

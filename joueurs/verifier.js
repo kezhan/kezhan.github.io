@@ -75,7 +75,7 @@ f.avance(20000); f.J.mission(true); f.files(); ok(f.J.compte(a.id).solde === bas
   // les paquets de cartes : celui du jour revient, la réussite non
   var dit = []; g.w.J.mission = function (n) { dit.push(n); }; vm.runInContext(fs.readFileSync(path.join(__dirname, '../cartes/paquet.js'), 'utf8'), g.w.w); ['engrenages-4-2026-12-24', 'engrenages-4-2026-12-25', 'engrenages-7-2026-12-25', 'cubes-architecte-4-serie-0', 'cubes-architecte-4-serie-1', 'corps-4-serie-1', 'corps-4-serie-2'].forEach(function (r) { ok(!!g.w.w.Paquet.donner('4', r), 'paquet donné ' + r); }); ok(dit.join() === 'true,false,true,true,false,true,true', 'neuve une seule fois : ' + dit);
 })();
-// 5 bis. les points de calcul : ce qui est su ne rapporte plus, une erreur facile coûte, l'âge compte
+// 5 bis. les points de calcul : ce qui est su ne rapporte plus, une erreur facile coûte, le niveau compte
 (function () {
   var w = page('/joueurs/', new Map()), J = w.J, C = w.C, Q = 0; function jr(age) { return J.creer({ nom: 'x', perso: 'chat', couleur: J.COULEURS[0], age: age }).id; } function rep(id, a, o, b, juste) { return C.noter(id, C.classer(a, o, b), juste, 8000, 'q' + Q++).points; }
   var s7 = jr('7'), s10 = jr('10'), s4 = jr('4');
@@ -91,9 +91,24 @@ f.avance(20000); f.J.mission(true); f.files(); ok(f.J.compte(a.id).solde === bas
 (function () {
   var w = page('/jeu-tables/', new Map()), J = w.J, a; ok(J.difficulte() === null && J.resultat(true) === null && J.avance([3, 4]) === 0 && w.C.sait('fois2') === null, 'sans joueur : pas de cran');
   a = J.creer({ nom: 'x', perso: 'chat', couleur: J.COULEURS[0], age: '9' }).id; ok(J.difficulte() === 9 && J.avance([1, 1, 1]) === 2 && J.avance([7, 8, 8.1, 9]) === 2, '9 ans : cran 9, et toujours une étape à faire');
-  for (var i = 0; i < 60; i++) J.resultat(true); ok(J.difficulte() === 11, 'jamais plus de deux ans au-dessus'); ok(J.avance([7, 8, 8.1, 9]) === 3, 'les réussites ouvrent plus loin'); for (i = 0; i < 60; i++) J.resultat(false); ok(J.difficulte() === 7, 'ni au-dessous'); ok(J.avance([7, 8, 8.1, 9]) === 3, 'une étape ouverte d’avance ne se referme pas'); ok(J.difficulte('jeu-train') === 9, 'chaque jeu a sa correction');
-  for (i = 0; i < 400; i++) J.resultat(i % 4 !== 0); ok(Math.abs(J.difficulte() - 7) < 0.5, 'trois réussites sur quatre : on reste où l’on est'); J.modifier(a, { age: '3' }); ok(J.difficulte() === 3 && J.avance([7, 8, 8.1, 9]) === 0, 'jamais sous 3 ans, et on repart du début si l’âge baisse');
-  w.m.set('joueurs-crans-' + a, '{"jeu-tables":"x"}'); ok(J.difficulte() === 3, 'mémoire abîmée'); w.m.set('joueurs-crans-' + a, '[]'); ok(J.resultat(true) > 3, 'mémoire réparée'); J.supprimer(a); ok(!w.m.has('joueurs-crans-' + a), 'supprimé avec le joueur');
+  for (var i = 0; i < 12; i++) J.resultat(true); ok(J.difficulte() > 10.2 && J.difficulte() < 12, 'il maîtrise : le niveau monte vite (' + J.difficulte() + ')'); for (i = 0; i < 60; i++) J.resultat(true); ok(J.difficulte() === 14, 'sans limite autour de l’âge'); ok(J.avance([7, 8, 8.1, 9]) === 3, 'les réussites ouvrent plus loin');
+  ok(J.difficulte('jeu-train') > 12, 'un jeu jamais ouvert commence au niveau général'); for (i = 0; i < 60; i++) J.resultat(false); ok(J.difficulte() === 3, 'et redescend aussi loin qu’il faut');
+  J.situer(a, 'jeu-tables', 7, 1); ok(J.avance([7, 8, 8.1, 9]) === 3, 'une étape ouverte d’avance ne se referme pas'); for (i = 0; i < 400; i++) J.resultat(i % 4 !== 0); ok(Math.abs(J.difficulte() - 7) < 0.8, 'trois réussites sur quatre : on reste où l’on est (' + J.difficulte() + ')');
+  i = J.difficulte(); w.avance(864e5 * 366); ok(J.actif().age === '10' && J.difficulte() === i, 'un anniversaire ne change pas le niveau');
+  J.modifier(a, { age: '3' }); ok(J.difficulte() === 3 && J.avance([7, 8, 8.1, 9]) === 0, 'un parent corrige l’âge : nouveau départ');
+  w.m.set('joueurs-crans-' + a, '{"jeu-tables":"x"}'); ok(J.difficulte() === 3, 'mémoire abîmée'); w.m.set('joueurs-crans-' + a, '[]'); ok(J.resultat(true) > 3, 'mémoire réparée'); w.m.set('joueurs-crans-' + a, '{"jeu-tables":1.5,"jeu-tables>4":[3,2]}'); ok(J.difficulte() === 4.5 && J.avance([1, 7, 8, 9]) === 2, 'l’ancienne écriture est reprise');
+  J.supprimer(a); ok(!w.m.has('joueurs-crans-' + a), 'supprimé avec le joueur');
+})();
+// 5 septies. un jeu à deux séries : des missions réussies ouvrent la série difficile, quel que soit l'âge ; le facile rapporte de moins en moins ; une erreur sur l'acquis coûte ; un achat se dépense
+(function () {
+  var w = page('/jeu-artistes/', new Map()), J = w.J, a = J.creer({ nom: 'x', perso: 'chat', couleur: J.COULEURS[0], age: '4' }).id, faits = [], n = 0, s, k;
+  while (J.palier(J.un(a), 'jeu-artistes') === '4' && n < 20) { faits.push(1); n++; w.avance(20000); w.S.setItem('jeu-artistes', JSON.stringify({ fait: { 4: faits } })); }
+  ok(n >= 4 && n <= 7, '4 ans : ' + n + ' missions réussies ouvrent la série difficile'); ok(J.palier(J.un(a)) === '4', 'un seul jeu ne fait pas le niveau général');
+  s = J.compte(a).solde; for (k = 1; k <= 25; k++) { w.avance(20000); w.S.setItem('jeu-artistes', JSON.stringify({ fait: { 4: faits, 7: Array(k).fill(1) } })); } ok(J.force(a, 'jeu-artistes') > 9, 'la série difficile continue de monter'); k = J.compte(a).solde - s; ok(k >= 75 && k < 125, 'et rapporte moins quand elle est dépassée (' + k + ')');
+  s = J.compte(a).solde; w.avance(20000); w.S.setItem('jeu-artistes', JSON.stringify({ fait: { 4: faits.concat(1), 7: Array(25).fill(1) } })); ok(J.compte(a).solde - s === 1, 'une mission bien trop facile : 1 point');
+  s = J.compte(a).solde; for (k = 0; k < 9; k++) J.faute(a, 'cartes', 'x'); ok(J.compte(a).solde === s - 5 && J.compte(a).juste, 'cinq points perdus par jour au plus');
+  var x = J.mouvement(a, -10, 'moins', 'Achat : x', { u: 'achat' }); ok(x.u === 'achat' && J.compte(a).juste, 'un achat est écrit au livre');
+  var b = J.creer({ nom: 'y', perso: 'ours', couleur: J.COULEURS[0], age: '9' }).id; ok(J.palier(J.un(b), 'jeu-artistes') === '7', '9 ans commence par la série difficile'); for (k = 0; k < 30; k++) J.resultat(false); ok(J.palier(J.un(b), 'jeu-artistes') === '4', 'trop dur : le jeu redescend');
 })();
 // 5 ter. le vérificateur des réponses sait dire non : une réponse faussée est toujours refusée
 (function () { var C = page('/joueurs/', new Map()).C; C.SAVOIRS.forEach(function (s) { for (var k = 0; k < 60; k++) { var q = C.habiller(s.id, s.tire()), b = q.bon; [b + 1, b - 1, b + 0.01, -b].forEach(function (x) { q.bon = x; if (x !== b && X.juger(q) !== false) { ok(false, s.id + ' : ' + x + ' accepté pour ' + q.texte + ' ' + q.suite); k = 60; } }); } }); ok(true, ''); })();
@@ -139,7 +154,7 @@ function seuil(a) { return function (x) { return x <= a ? 0.95 : x <= a + 0.7 ? 
   F.SAVOIRS.forEach(function (s, i) { ok(s.avant.every(function (a) { return par[a] && par[a].age <= s.age; }) && (!i || s.age >= F.SAVOIRS[i - 1].age), s.id + ' : savoirs d’avant ou ordre des âges'); });
   Object.keys(w.B).forEach(function (k) { ok(par[k], 'question sans savoir : ' + k); }); F.SAVOIRS.forEach(function (s) { ok(w.B[s.id] || s.id === 'contraires' || s.id === 'copie', 'savoir jamais demandé à l’entraînement : ' + s.id); });
   var s4 = jr('4'), s7 = jr('7'), s10 = jr('10'), i, t, d;
-  ok(rep(s7, 'homo1', true).points >= 3, '7 ans : a ou à rapporte'); ok(rep(s7, 'mots', true).points === 0, '7 ans : montrer le lapin ne rapporte rien'); ok(rep(s7, 'voyelles', false).points <= -2, '7 ans : se tromper sur une voyelle coûte'); ok(rep(s10, 'muettes', true).points <= 1, '10 ans : les lettres muettes sont presque sues'); ok(rep(s4, 'mots', false).points >= -1, '4 ans : une erreur coûte 1 au plus'); ok(rep(s7, 'subj', false).points === 0, 'se tromper sur du nouveau ne coûte rien');
+  ok(rep(s7, 'homo1', true).points >= 3, '7 ans : a ou à rapporte'); ok(rep(s7, 'mots', true).points === 0, '7 ans : montrer le lapin ne rapporte rien'); ok(rep(s7, 'voyelles', false).points === -1, '7 ans : une voyelle seulement supposée sue coûte 1 point au plus'); ok(rep(s10, 'muettes', true).points <= 1, '10 ans : les lettres muettes sont presque sues'); ok(rep(s4, 'mots', false).points >= -1, '4 ans : une erreur coûte 1 au plus'); ok(rep(s7, 'subj', false).points === 0, 'se tromper sur du nouveau ne coûte rien');
   for (i = 0, t = 0; i < 40; i++) { d = rep(s7, 'homo1', true).points; t += d; } ok(d === 0 && t < 25, 'un savoir maîtrisé finit par ne plus rien rapporter (' + t + ')'); ok(rep(s7, 'homo1', false).points === -3, 'et s’y tromper coûte 3'); for (i = 0, t = 0; i < 10; i++) t += rep(s7, 'homo1', true).points; ok(t === 0, 'se tromper exprès ne fait rien regagner');
   w.avance(864e5 * 60); ok(rep(s7, 'homo1', true).points > 0, 'deux mois après, réviser rapporte un peu'); ok(F.noter(s7, 'pluriel', true, 0, 'z', 4).points > 0 && F.noter(s7, 'pluriel', true, 0, 'z', 4).points === 0, 'la même question ne paie pas deux fois');
   var a = jr('8'), b = jr('8'); ok(rep(a, 'nature', true, 2).su < rep(b, 'nature', true, 4).su, 'à deux choix, une réponse juste prouve moins');

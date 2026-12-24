@@ -46,9 +46,9 @@ window.Savoir = (function () {
       Object.keys(rythme).forEach(m => delete rythme[m]);
       Object.assign(rythme, P().rythme || {});
     }
-    const p = P(), change = p.place !== PLACEMENT || p.ageCree !== j.age;
+    const niveau = Math.max(3, Math.floor(J.force(j.id))), p = P(), change = p.place !== PLACEMENT || p.ageCree !== niveau;
     if (change) Object.keys(p.maitrise).forEach(id => { const e = p.maitrise[id]; if (e.acquis && !e.ok && !e.ko) delete p.maitrise[id]; });
-    p.age = p.ageCree = j.age; p.cree = j.cree; p.age = ageDuJour(p);
+    p.age = p.ageCree = niveau; p.cree = new Date().toISOString();   // le niveau atteint, pas l'âge (../joueurs/joueurs.js)
     reprendreAcademia(p, j);
     if (change) { placer(p); Q.notions.filter(n => p.maitrise[n.id] && p.maitrise[n.id].valide).forEach(acquerirPrerequis); } else placerNouvelles(p);
     sauver();
@@ -70,10 +70,13 @@ window.Savoir = (function () {
 
   // une bonne réponse donne des points ; une notion apprise, un paquet (une seule fois par notion)
   function repondu(q, juste) {
-    const n = notionDe(q.notion), avant = n && maitrisee(n);
+    const n = notionDe(q.notion), avant = n && maitrisee(n), e = n && P().maitrise[n.id], prouvee = !!avant && e.ok >= 3;
     noter(q, juste);
-    if (juste) J.points(q.defi || q.saut ? 10 : 5);
+    // ce qui est acquis ne rapporte plus rien, et s'y tromper coûte un point ; apprendre ne coûte jamais
+    if (juste && !prouvee) J.points(q.defi || q.saut ? 10 : 5);
+    if (!juste && prouvee && !q.saut) J.faute(P().id, 'cartes', 'Cartes : erreur sur « ' + n.titre + ' », déjà appris');
     const apprise = !!n && !avant && maitrisee(n);
+    if (apprise && !n.decouverte) J.situer(P().id, 'cartes', ageMin(n) + 0.5, 2);
     return { apprise: apprise ? n : null, paquet: apprise && !!window.Paquet.donner(Album.age(), 'notion-' + n.id) };
   }
   // « Trop facile » : le moteur essaie plus loin tout de suite, et de plus en plus loin si l'on insiste (à partir de 6 ans)

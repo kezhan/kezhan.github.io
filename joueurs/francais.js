@@ -4,7 +4,7 @@
  *     Deux précisions facultatives : le texte de la question (la même ne paie pas deux fois) et le nombre de choix proposés.
  *
  * Les savoirs vont de « reconnaître un mot entendu » à la fin du lycée. L'âge ne ferme aucune porte : dès qu'un savoir tient, ceux qui s'appuient dessus arrivent.
- * Pour chacun, m (0 à 1) dit à quel point il est su : au départ, m vient de l'âge ; une réponse juste le monte, une erreur le baisse.
+ * Pour chacun, m (0 à 1) dit à quel point il est su : au départ, m vient du niveau de l'enfant (joueurs.js, « le niveau ») ; une réponse juste le monte, une erreur le baisse.
  * Presque toutes les questions de français se répondent en choisissant : on peut tomber juste par hasard. Moins il y a de choix, moins une réponse juste fait monter m.
  * Une réponse juste rapporte de 0 à 5 points selon h, le plus haut niveau déjà atteint : un savoir maîtrisé ne rapporte plus rien. Après trois semaines sans y revenir, h baisse un peu.
  * Une erreur ne coûte rien quand on apprend, 1 à 3 points quand c'était censé être su (1 au plus avant 6 ans).
@@ -100,6 +100,9 @@
 
   /* ---------- ce que sait un joueur ---------- */
   function lire(id) { var d = J.lire(CLE + id, {}); return { s: d.s && typeof d.s === 'object' ? d.s : {}, r: Array.isArray(d.r) ? d.r : [], e: d.e && typeof d.e === 'object' ? d.e : null, f: Math.max(0, Math.floor(+d.f) || 0) }; }
+  // le niveau de l'enfant dans les jeux de français, qui a remplacé son âge le 24/12/2026 : l'âge ne donne que le point de départ (joueurs.js, « le niveau »)
+  var DOMAINE = ['jeu-orthographe', 'jeu-lecture', 'jeu-grammaire', 'jeu-lettres', 'jeu-ecriture', 'jeu-histoires'];
+  function niveau(j) { return j ? J.force(j, DOMAINE) : 7; }
   function depart(s, age) { return 0.95 / (1 + Math.exp(-2 * (age - s.age - 0.2))); }
   var JOUR = 864e5, ELAN = 6;      // l'élan : après six réponses justes d'affilée, un savoir jamais raté monte plus vite
   function etat(d, s, age) {
@@ -113,17 +116,18 @@
   function poids(choix) { choix = +choix || 3; return Math.min(1, (1 - 1 / Math.max(2, choix)) / 0.75); }      // deux choix : 0,67 ; trois : 0,89 ; quatre et plus : 1
   function noter(id, savoir, juste, ms, quoi, choix) {
     var j = J.un(id), s = PAR[savoir]; if (!j || !s) return { points: 0, su: 0, neuf: false };
-    var age = +j.age, d = lire(id), e = etat(d, s, age), elan = d.f >= ELAN && !e.ko, redite = !!quoi && d.r.indexOf(quoi) >= 0, avant = e.m, p;
+    var age = niveau(j), d = lire(id), e = etat(d, s, age), elan = d.f >= ELAN && !e.ko, redite = !!quoi && d.r.indexOf(quoi) >= 0, avant = e.m, p;
     if (juste) {
       p = redite ? 0 : gain(e.h);
       e.m += (1 - e.m) * poids(choix) * (redite ? 0.06 : elan ? 0.5 : ms > 45000 ? 0.15 : 0.24); e.ok++;
       s.avant.forEach(function (k) { var y = etat(d, PAR[k], age), m = y.m + (1 - y.m) * 0.12; if (m <= 0.93) { y.m = m; y.h = Math.max(y.h, m); range(d, PAR[k], y); } });
     } else {
-      p = -perte(e.m, age); e.m *= 0.65; e.ko++;
+      p = e.ok ? -perte(e.m, +j.age) : -Math.min(1, perte(e.m, +j.age));      // supposé su, jamais montré : un point au plus
+       e.m *= 0.65; e.ko++;
       // la descente : raté deux fois et pas su ; ce qui vient avant, supposé su d'après l'âge mais jamais demandé, est à vérifier d'abord
       if (e.ko >= 2 && e.m < 0.5) s.avant.forEach(function (k) { var y = etat(d, PAR[k], age); if (y.ok + y.ko || y.m <= 0.5) return; y.m = 0.5; y.h = Math.min(y.h, 0.65); range(d, PAR[k], y); });
     }
-    d.f = juste ? Math.min(999, d.f + (redite ? 0 : 1)) : 0; range(d, s, e);
+    d.f = juste ? Math.min(999, d.f + (redite ? 0 : 1)) : 0; range(d, s, e); if (J.actif() && J.actif().id === id) J.resultat(juste);
     if (quoi) { d.r.push(quoi); d.r = d.r.slice(-40); }
     if (!d.e) d.e = { g: 0, p: 0, ok: 0, n: 0, m: '' };
     d.e.n++; if (juste) d.e.ok++; if (p > 0) d.e.g += p; else d.e.p -= p; d.e.m = (monde.document && document.title || 'Français').split(/ [—–|:·-] /).pop().slice(0, 40);
@@ -145,22 +149,22 @@
   var cours = { id: '', s: '', n: 0, ok: 0 }, rates = 0, derniers = [];      // derniers : les trois derniers savoirs demandés se reposent, pour ne pas buter dix fois sur le même
   function parmi(l) { return l[Math.floor(Math.random() * l.length)]; }
   function suivante(id, banque) {
-    var j = J.un(id), age = j ? +j.age : 7, d = lire(id), v = {}, l, s = null, q, k; SAVOIRS.forEach(function (x) { v[x.id] = etat(d, x, age); });
+    var j = J.un(id), age = niveau(j), d = lire(id), v = {}, l, s = null, q, k; SAVOIRS.forEach(function (x) { v[x.id] = etat(d, x, age); }); var sommet = SAVOIRS.reduce(function (m, x) { return v[x.id].ok > 1 && v[x.id].m >= 0.8 ? Math.max(m, x.age) : m; }, age);
     var dispo = SAVOIRS.filter(function (x) { return !!banque[x.id]; });
     if (cours.id === id && cours.s && cours.n < 3 && cours.ok < 2 && v[cours.s].m < 0.85) s = PAR[cours.s];
     if (!s) {
-      var sus = dispo.filter(function (x) { return v[x.id].m >= 0.8 && derniers.indexOf(x.id) < 0 && x.age > age - 3; }), neufs = dispo.filter(function (x) { return v[x.id].m < 0.8 && derniers.indexOf(x.id) < 0 && x.avant.every(function (a) { return v[a].m >= 0.55; }); });
+      var sus = dispo.filter(function (x) { return v[x.id].m >= 0.8 && derniers.indexOf(x.id) < 0 && x.age > sommet - 3; }), neufs = dispo.filter(function (x) { return v[x.id].m < 0.8 && derniers.indexOf(x.id) < 0 && x.avant.every(function (a) { return v[a].m >= 0.55; }); });
       neufs.sort(function (a, b) { return a.age - b.age; });
       if (sus.length && (Math.random() < (rates > 2 ? 0.6 : 0.2) || !neufs.length)) { sus.sort(function (a, b) { return v[a.id].j - v[b.id].j; }); s = parmi(sus.slice(0, 4)); }
       else { l = neufs.slice(0, 4); s = l.length ? l[Math.floor(Math.pow(Math.random(), 1.4) * l.length)] : dispo.filter(function (x) { return x.age <= age + 1; }).pop(); }
       if (cours.id !== id) derniers = []; derniers = derniers.concat(s.id).slice(-3); cours = { id: id, s: s.id, n: 0, ok: 0 };
     }
     for (k = 0; k < 40; k++) { q = banque[s.id](); if (d.r.indexOf(q.cle) < 0) break; }
-    q.savoir = s.id; q.nom = s.nom; q.gain = d.r.indexOf(q.cle) >= 0 ? 0 : gain(v[s.id].h); q.risque = perte(v[s.id].m, age); q.petit = s.age < 6.3; cours.n++;
+    q.savoir = s.id; q.nom = s.nom; q.gain = d.r.indexOf(q.cle) >= 0 ? 0 : gain(v[s.id].h); q.risque = (v[s.id].ok ? perte(v[s.id].m, +(j || {}).age || 7) : Math.min(1, perte(v[s.id].m, 7))); q.petit = s.age < 6.3; cours.n++;
     return q;
   }
   function repondre(id, q, juste, ms) { if (juste) { cours.ok++; rates = 0; } else { cours.ok = 0; rates++; } return noter(id, q.savoir, juste, ms, q.cle, q.choix.length); }
-  function bilan(id) { var j = J.un(id), d = lire(id), age = j ? +j.age : 7; return SAVOIRS.map(function (s) { var e = etat(d, s, age); return { id: s.id, nom: s.nom, age: s.age, m: e.m, h: e.h, justes: e.ok, erreurs: e.ko, vu: !!d.s[s.id] && e.ok + e.ko > 0 }; }); }
+  function bilan(id) { var j = J.un(id), d = lire(id), age = niveau(j); return SAVOIRS.map(function (s) { var e = etat(d, s, age); return { id: s.id, nom: s.nom, age: s.age, m: e.m, h: e.h, justes: e.ok, erreurs: e.ko, vu: !!d.s[s.id] && e.ok + e.ko > 0 }; }); }
 
   monde.Francais = { SAVOIRS: SAVOIRS, suivante: suivante, repondre: repondre, solder: solder, bilan: bilan, noter: noter, gain: gain, perte: perte,
     dit: function (savoir, juste, ms, quoi, choix) { var j = J && J.possible && J.actif(); if (!j || !PAR[savoir]) return null; var x = noter(j.id, savoir, !!juste, ms || 0, quoi || '', choix); if (x.points) J.annoncer(j, x.points, 0); return x; } };

@@ -4,7 +4,7 @@
  * Les savoirs vont de « compter jusqu'à 5 » aux dérivées (fin du lycée). L'âge ne ferme aucune porte : dès qu'un savoir tient, ceux qui s'appuient dessus arrivent.
  * Toutes les réponses sont des nombres : entier, décimal, négatif ou fraction (q.touches dit les touches utiles en plus des chiffres).
  * Pour chacun, m (0 à 1) dit à quel point il est su :
- *   au départ, m vient de l'âge ; une réponse juste le monte (plus si elle est rapide), une erreur le baisse ; réussir 45 + 56 fait aussi monter 6 + 5.
+ *   au départ, m vient du niveau de l'enfant (joueurs.js, « le niveau ») ; une réponse juste le monte (plus si elle est rapide), une erreur le baisse ; réussir 45 + 56 fait aussi monter 6 + 5.
  * Une réponse juste rapporte de 0 à 5 points : 5 × (1 − h)^1,3, où h est le plus haut niveau déjà atteint. Un calcul maîtrisé ne rapporte donc plus rien,
  * et se tromper exprès pour regagner ne sert à rien. Après trois semaines sans y revenir, h baisse un peu : réviser rapporte de nouveau.
  * Une erreur ne coûte rien quand on apprend, 1 à 3 points quand le calcul était censé être su (1 au plus avant 6 ans).
@@ -205,6 +205,9 @@
 
   /* ---------- ce que sait un joueur ---------- */
   function lire(id) { var d = J.lire(CLE + id, {}); return { s: d.s && typeof d.s === 'object' ? d.s : {}, r: Array.isArray(d.r) ? d.r : [], e: d.e && typeof d.e === 'object' ? d.e : null, f: Math.max(0, Math.floor(+d.f) || 0) }; }
+  // le niveau de l'enfant dans les jeux de calcul, qui a remplacé son âge le 24/12/2026 : l'âge ne donne que le point de départ (joueurs.js, « le niveau »)
+  var DOMAINE = ['jeu-calcul', 'jeu-tables', 'jeu-3d-sentier', 'jeu-fractions', 'jeu-monnaie', 'jeu-mesures', 'jeu-train'];
+  function niveau(j) { return j ? J.force(j, DOMAINE) : 7; }
   function depart(s, age) { return 0.95 / (1 + Math.exp(-2 * (age + 0.4 - s.age - 0.6))); }
   var JOUR = 864e5;
   function etat(d, s, age) {
@@ -220,18 +223,19 @@
   // juste ou non → { points, su } ; ms : le temps mis ; quoi : le texte du calcul, pour ne pas payer deux fois la même question d'affilée
   function noter(id, savoir, juste, ms, quoi) {
     var j = J.un(id), s = PAR[savoir]; if (!j || !s) return { points: 0, su: 0, neuf: false };
-    var age = +j.age, d = lire(id), e = etat(d, s, age), elan = d.f >= ELAN && !e.ko, redite = !!quoi && d.r.indexOf(quoi) >= 0, avant = e.m, p;
+    var age = niveau(j), d = lire(id), e = etat(d, s, age), elan = d.f >= ELAN && !e.ko, redite = !!quoi && d.r.indexOf(quoi) >= 0, avant = e.m, p;
     if (juste) {
       p = redite ? 0 : gain(e.h);
       e.m += (1 - e.m) * (redite ? 0.06 : elan ? 0.55 : ms > (s.age > 11 ? 75000 : 25000) ? 0.13 : ms > 0 && ms < 5000 ? 0.3 : 0.22); e.ok++;
       s.avant.forEach(function (k) { var y = etat(d, PAR[k], age), m = y.m + (1 - y.m) * 0.15; if (m <= 0.93) { y.m = m; y.h = Math.max(y.h, m); range(d, PAR[k], y); } });
     } else {
-      p = -perte(e.m, age); e.m *= 0.65; e.ko++;
+      p = e.ok ? -perte(e.m, +j.age) : -Math.min(1, perte(e.m, +j.age));      // supposé su, jamais montré : un point au plus
+       e.m *= 0.65; e.ko++;
       // la descente : raté deux fois et pas su ; les calculs d'avant, supposés sus d'après l'âge mais jamais posés, sont à vérifier d'abord
       if (e.ko >= 2 && e.m < 0.5) s.avant.forEach(function (k) { var y = etat(d, PAR[k], age); if (y.ok + y.ko || y.m <= 0.5) return; y.m = 0.5; y.h = Math.min(y.h, 0.65); range(d, PAR[k], y); });
     }
     d.f = juste ? Math.min(999, d.f + (redite ? 0 : 1)) : 0;
-    range(d, s, e);
+    range(d, s, e); if (J.actif() && J.actif().id === id && !/\/jeu-(calcul|tables)\//.test(monde.location ? monde.location.pathname : '')) J.resultat(juste);      // ces deux-là le disent eux-mêmes
     if (quoi) { d.r.push(quoi); d.r = d.r.slice(-30); }
     if (!d.e) d.e = { g: 0, p: 0, ok: 0, n: 0, m: '' };
     d.e.n++; if (juste) d.e.ok++; if (p > 0) d.e.g += p; else d.e.p -= p; d.e.m = (monde.document && document.title || 'Calcul').split(/ [—–|:-] /)[0].slice(0, 40);
@@ -253,24 +257,24 @@
   var cours = { id: '', s: '', n: 0, ok: 0 }, rates = 0;      // rates : erreurs d'affilée ; à partir de trois, plus souvent un calcul su, pour ne pas décourager
   function cle(q) { return q.texte + (q.compte || '') + (q.suite ? ' ' + q.suite : ''); }
   function suivante(id) {
-    var j = J.un(id), age = j ? +j.age : 7, d = lire(id), v = {}, l, s = null, q, k; SAVOIRS.forEach(function (x) { v[x.id] = etat(d, x, age); });
+    var j = J.un(id), age = niveau(j), d = lire(id), v = {}, l, s = null, q, k; SAVOIRS.forEach(function (x) { v[x.id] = etat(d, x, age); }); var sommet = SAVOIRS.reduce(function (m, x) { return v[x.id].ok > 1 && v[x.id].m >= 0.8 ? Math.max(m, x.age) : m; }, age);
     if (cours.id === id && cours.s && cours.n < 3 && cours.ok < 2 && v[cours.s].m < 0.85) s = PAR[cours.s];
     if (!s) {
-      var sus = SAVOIRS.filter(function (x) { return v[x.id].m >= 0.8 && x.id !== cours.s && x.age > age - 3; }), neufs = SAVOIRS.filter(function (x) { return v[x.id].m < 0.8 && x.id !== cours.s && x.avant.every(function (a) { return v[a].m >= 0.55; }); });
+      var sus = SAVOIRS.filter(function (x) { return v[x.id].m >= 0.8 && x.id !== cours.s && x.age > sommet - 3; }), neufs = SAVOIRS.filter(function (x) { return v[x.id].m < 0.8 && x.id !== cours.s && x.avant.every(function (a) { return v[a].m >= 0.55; }); });
       neufs.sort(function (a, b) { return a.age - b.age; });
       if (sus.length && (Math.random() < (rates > 2 ? 0.6 : 0.2) || !neufs.length)) { sus.sort(function (a, b) { return v[a.id].j - v[b.id].j; }); s = parmi(sus.slice(0, 4)); }
       else { l = neufs.slice(0, 4); s = l.length ? l[Math.floor(Math.pow(Math.random(), 1.4) * l.length)] : SAVOIRS.filter(function (x) { return x.age <= age + 1; }).pop(); }
       cours = { id: id, s: s.id, n: 0, ok: 0 };
     }
     for (k = 0; k < 40; k++) { q = habiller(s.id, s.tire()); if (d.r.indexOf(cle(q)) < 0) break; }
-    q.cle = cle(q); q.gain = d.r.indexOf(q.cle) >= 0 ? 0 : gain(v[s.id].h); q.risque = perte(v[s.id].m, age); q.nom = s.nom; q.petit = s.age < 5; cours.n++;
+    q.cle = cle(q); q.gain = d.r.indexOf(q.cle) >= 0 ? 0 : gain(v[s.id].h); q.risque = (v[s.id].ok ? perte(v[s.id].m, +(j || {}).age || 7) : Math.min(1, perte(v[s.id].m, 7))); q.nom = s.nom; q.petit = s.age < 5; cours.n++;
     return q;
   }
   function repondre(id, q, juste, ms) { if (juste) { cours.ok++; rates = 0; } else { cours.ok = 0; rates++; } return noter(id, q.savoir, juste, ms, q.cle); }
-  function bilan(id) { var j = J.un(id), d = lire(id), age = j ? +j.age : 7; return SAVOIRS.map(function (s) { var e = etat(d, s, age); return { id: s.id, nom: s.nom, age: s.age, m: e.m, h: e.h, justes: e.ok, erreurs: e.ko, vu: !!d.s[s.id] && e.ok + e.ko > 0 }; }); }
+  function bilan(id) { var j = J.un(id), d = lire(id), age = niveau(j); return SAVOIRS.map(function (s) { var e = etat(d, s, age); return { id: s.id, nom: s.nom, age: s.age, m: e.m, h: e.h, justes: e.ok, erreurs: e.ko, vu: !!d.s[s.id] && e.ok + e.ko > 0 }; }); }
 
   // Calcul.sait('fois69') : à quel point le joueur actif sait ce calcul (0 à 1, d'après son âge tant qu'il ne l'a pas posé) ; null sans joueur
-  function sait(k) { var j = J && J.possible && J.actif(); return j && PAR[k] ? etat(lire(j.id), PAR[k], +j.age).m : null; }
+  function sait(k) { var j = J && J.possible && J.actif(); return j && PAR[k] ? etat(lire(j.id), PAR[k], niveau(j)).m : null; }
 
   monde.Calcul = { SAVOIRS: SAVOIRS, suivante: suivante, repondre: repondre, solder: solder, bilan: bilan, classer: classer, noter: noter, gain: gain, perte: perte, fr: fr, parler: parler, habiller: habiller, sait: sait,
     // pour les autres jeux de calcul : Calcul.dit(8, '+', 5, juste, millisecondes) note la réponse du joueur actif ; les points entrent au livre en quittant la page

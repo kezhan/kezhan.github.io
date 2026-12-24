@@ -252,7 +252,11 @@
   // Typographie française, appliquée à tous les textes : apostrophe courbe ; espace insécable devant « : ; ? ! », dans les
   // milliers (20 000) et entre un nombre et son unité (800 ans) ; jamais de « ? » ou de « 000 ans » tout seul en début de ligne.
   const typo = v => v.replace(/'/g, '\u2019').replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d) (?=(ans|millions|siècles|mois|semaines|étages)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/ avant J\.-C\./g, '\u00a0avant\u00a0J.-C.');
-  (function inseca(o) { Object.keys(o).forEach(k => { const v = o[k]; if (typeof v === 'string') { if (/[ ']/.test(v)) o[k] = typo(v); } else if (v && typeof v === 'object') inseca(v); }); })([EPOQUES, OBJETS, INVENTIONS, M4, M7]);
+  function inseca(o) { Object.keys(o).forEach(k => { const v = o[k]; if (typeof v === 'string') { if (/[ ']/.test(v)) o[k] = typo(v); } else if (v && typeof v === 'object') inseca(v); }); }
+  inseca([EPOQUES, OBJETS, INVENTIONS, M4, M7]);
 
-  window.Histoire = { EPOQUES: EPOQUES, OBJETS: OBJETS, INVENTIONS: INVENTIONS, MISSIONS: { 4: M4, 7: M7 } };
+  // Le niveau où chaque mission convient (il se lit comme un âge) ; petits.js et grands.js ajoutent les séries 3 et 9.
+  const AGES = { 4: [4, 4.2, 4.4, 4.5, 4.6, 4.8, 4.9, 5, 5.2, 5.3, 5.5, 5.6], 7: [6, 6.1, 6.2, 6.4, 6.5, 6.6, 6.8, 6.9, 7, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.8] };
+
+  window.Histoire = { EPOQUES: EPOQUES, OBJETS: OBJETS, INVENTIONS: INVENTIONS, MISSIONS: { 4: M4, 7: M7 }, AGES: AGES, inseca: inseca };
 })();

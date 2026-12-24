@@ -4,10 +4,12 @@
  * Le jeu n'est pas modifié : on écoute ses propres fonctions. S'il manque quelque chose ici, il se joue comme avant, sans points.
  *
  * À qui vont les points : au joueur qui a le même prénom que l'enfant de ce jeu. Sinon on le demande une fois, et on le retient (joueurs-liens).
- * Combien (Joueurs.recompenser) : une réussite nouvelle 5 (3 dès 9 ans), une seule fois ; une réussite refaite 1, cinq fois par jour au plus.
+ * Combien (Joueurs.recompenser) : une réussite nouvelle 5 (3 dès 9 ans), une seule fois ; une réussite refaite 1, deux fois par jour au plus.
  *   Académia         une notion apprise, un badge de Gardien : nouvelles ; une étoile de badge, un badge regagné, un autocollant : 1 ; un combat gagné : refait
  *   L'Île aux Mots   un jeu réussi pour la première fois (6 étoiles sur 10), un niveau de plus : nouveaux ; un autocollant (5 étoiles) : 1 ; un jeu réussi encore : refait
  *   Calendriers      une fenêtre ouverte : 1, une seule fois
+ * Une erreur sur une notion ou un mot acquis enlève 1 point (Joueurs.faute, cinq par jour au plus) ; apprendre ne coûte jamais rien.
+ * Le niveau : Académia et l'Île disent où en est l'enfant (Joueurs.situer, Joueurs.resultat) ; en retour, ils commencent à son niveau, pas à son âge.
  * Ce que l'enfant avait gagné avant les points est converti une fois, au même tarif, et montré dans un écran cadeau (offrir). On ne fait que lire la partie :
  * badges, étoiles et autocollants restent dans le jeu. joueurs-acquis-ID retient ce qui est payé : { jeu: { récompense: combien } }. */
 (function () {
@@ -27,7 +29,7 @@
 
   /* Payer des récompenses : [{ k: son nom, n: combien l'enfant en a (1), p: points chacune, m: motif, i: image }]. Seul ce qui dépasse le déjà payé compte.
    * Une ligne au livre par motif ; rend { total, habit, lignes: [{ m, i, n, p }] }, ou null s'il n'y a rien. */
-  function nouvelle(id) { return +J.un(id).age >= 9 ? 3 : 5; }
+  function nouvelle(id, jeu) { return J.valeur(J.un(id), jeu); }
   function verser(id, jeu, liste) {
     var cle = 'joueurs-acquis-' + id, tous = J.lire(cle, {}), k, par = {}, r = { total: 0, habit: 0, lignes: [] }; if (!tous || Array.isArray(tous)) tous = {};
     k = tous[jeu] = tous[jeu] && typeof tous[jeu] === 'object' ? tous[jeu] : {};
@@ -103,9 +105,16 @@
     };
     var presenter = function () { return function () { var g = gardien(); if (g) setTimeout(function () { demander(g, 'academia', anciennes); }, 50); }; };
     envelopper('choisirProfil', presenter);
-    envelopper('noter', function (q) {
-      var p = P(), n = q && q.notion, su = function () { var e = p && p.maitrise[n]; return !!(e && e.valide); }, avant = su();
-      return function () { if (n && !avant && su()) { var d = notionDe(n), id = trouver(gardien(p)); if (id) payer(id, 'academia', [{ k: 'notion:' + n, p: nouvelle(id), m: d && d.titre || 'notion apprise' }]); } };
+    // l'enfant avance : les essais plus loin et les révisions partent de ce qu'il a prouvé savoir, pas de son âge
+    var age = window.ageDuJour, haut = function (p) { return Object.keys(p.maitrise || {}).reduce(function (m, n) { var d = (p.maitrise[n] || {}).valide && notionDe(n); return d && !d.decouverte ? Math.max(m, ageMin(d)) : m; }, 0); }, leve = false;
+    if (typeof age === 'function') {
+      window.ageDuJour = function (p) { return leve && p ? Math.max(age(p), haut(p)) : age(p); };
+      ['cibleSaut', 'notionARevoir', 'progresMatiere'].forEach(function (nom) { var f = window[nom]; if (typeof f === 'function') window[nom] = function () { var l = leve; leve = true; try { return f.apply(this, arguments); } finally { leve = l; } }; });
+    }
+    envelopper('noter', function (q, juste) {
+      var p = P(), n = q && q.notion, su = function () { var e = p && p.maitrise[n]; return !!(e && e.valide); }, avant = su(), prouvee = avant && p.maitrise[n].ok >= 3;
+      if (prouvee && !juste && !q.genere) { var qui = trouver(gardien(p)), quoi = notionDe(n); if (qui) J.faute(qui, 'academia', 'Académia : erreur sur « ' + (quoi && quoi.titre || n) + ' », déjà appris'); }
+      return function () { if (n && !avant && su()) { var d = notionDe(n), id = trouver(gardien(p)); if (id) payer(id, 'academia', [{ k: 'notion:' + n, p: nouvelle(id), m: d && d.titre || 'notion apprise' }]); if (id && d && !d.decouverte) J.situer(id, 'academia', ageMin(d) + 0.5, 2); } };
     });
     envelopper('noterCombat', function (e) {
       return function () { var p = P(), id = p && trouver(gardien(p)); if (!id || !e || !e.gagne) return; if (!payer(id, 'academia', badges(p, id))) J.recompenser(id, 'academia', '', 'Académia : un combat gagné'); };
@@ -125,15 +134,19 @@
     var anciens = function () {
       var kid = S.kid, id = trouver(explorateur(kid)), l, p = S.prof[kid]; if (!id) return; l = [collants(kid)];
       Object.keys(p.scores || {}).forEach(function (a) { if ((p.scores[a] || {}).done > 0) l.push({ k: a, p: nouvelle(id), m: 'jeu réussi', i: '🏆' }); });
-      Object.keys(p.levels || {}).forEach(function (a) { var m = ACTS.filter(function (x) { return x.id === a; })[0], n = m && m.start && m.start[kid] || LEVEL_START[kid]; while (++n <= p.levels[a]) l.push({ k: a + ':niveau' + n, p: nouvelle(id), m: 'niveau de plus', i: '🚀' }); });
+      Object.keys(p.levels || {}).forEach(function (a) { var m = ACTS.filter(function (x) { return x.id === a; })[0], n = m && m.start && m.start[kid] || (bases || LEVEL_START)[kid]; while (++n <= p.levels[a]) l.push({ k: a + ':niveau' + n, p: nouvelle(id), m: 'niveau de plus', i: '🚀' }); });
       offrir(id, 'ile-aux-mots', kid, l);
     };
     window.PaquetPour = function () { return trouver(explorateur(S.kid)); };      // le paquet de cartes va au même enfant que les points
+    // un jeu de l'Île jamais ouvert commence au niveau de l'enfant ; ensuite, l'Île monte et descend toute seule (adjustLevel)
+    var bases = { p4: LEVEL_START.p4, p7: LEVEL_START.p7 }, niveler = function () { ['p4', 'p7'].forEach(function (k) { var id = trouver(explorateur(k)), f = id && J.force(id); if (id) LEVEL_START[k] = f < 5 ? 1 : f < 6.5 ? 2 : f < 8.5 ? 3 : 4; }); };
     envelopper('openAct', function () { return function () { demander(explorateur(S.kid), 'ile-aux-mots', anciens); }; });
     envelopper('finish', function () {
       var g = G;
       return function () {
-        var id = g && trouver(explorateur(g.kid)), sc = g && S.prof[g.kid].scores[g.act]; if (!id || !sc || !g.done || g.total && g.stars < g.total * 0.6) return;
+        var id = g && trouver(explorateur(g.kid)), sc = g && S.prof[g.kid].scores[g.act], n = g ? g.rounds.length : 0, bon = g ? g.rounds.filter(function (r) { return r.ok; }).length / (n || 1) : 0;
+        if (id && n >= 5 && (bon >= 0.8 || bon < 0.5)) { J.resultat(bon >= 0.8, 'ile-aux-mots', id); niveler(); }
+        if (!id || !sc || !g.done || g.total && g.stars < g.total * 0.6) return;
         var titre = typeof actTitle === 'function' ? actTitle(ACTS.filter(function (a) { return a.id === g.act; })[0] || { id: g.act, name: g.act }) : g.act, l = [collants(g.kid)], fait = J.lire('joueurs-acquis-' + id, {})['ile-aux-mots'] || {};
         if (g.levelUp) l.push({ k: g.act + ':niveau' + g.levelUp, p: nouvelle(id), m: titre + ', niveau ' + g.levelUp });
         else if (sc.done === 1) l.push({ k: g.act, p: nouvelle(id), m: titre });
@@ -143,7 +156,7 @@
     });
     var lien = document.getElementById('endPack'); if (lien) lien.addEventListener('click', function () { var id = trouver(explorateur(G ? G.kid : S.kid)); if (id) J.choisir(id); });
     montrer = function () { [].forEach.call(document.querySelectorAll('#kids .kid'), function (b, i) { var m = b.querySelector('.meta'), t = solde(trouver(explorateur(['p7', 'p4'][i]))); if (!m || !t) return; var x = m.querySelector('.pts-joueur') || m.appendChild(document.createElement('span')); x.className = 'pts-joueur'; x.textContent = t.replace(/ points?$/, ' pts'); }); };
-    envelopper('renderHome', function () { return function () { montrer(); anciens(); }; }); montrer(); anciens();
+    envelopper('renderHome', function () { return function () { montrer(); anciens(); niveler(); }; }); montrer(); anciens(); niveler();
   }
 
   /* ---------- les calendriers de l'avent ---------- */

@@ -22,11 +22,11 @@ module.exports = {
       q = await repondre(J); n++; if (age === 3 && q.t !== 'ordre') J.verifie(q.choix.length <= 2, 'à 3 ans, deux réponses');
       await J.attendre(function (n) { return __train.etat.etape === 1 && !__train.etat.occupe || __train.etat.etape === 0 && __train.etat.qi === n && !__train.etat.occupe; }, n, 'la suite du voyage', 30000);
     }
-    J.verifie(await J.eval(function () { return Joueurs.difficulte(); }) > age, 'le cran monte avec les réussites'); J.verifie(await J.eval(function () { return __train.etat.debut; }) === debut, 'le voyage en cours ne change pas');
+    J.verifie(await J.eval(function () { return Joueurs.force(Joueurs.actif(), 'jeu-train'); }) > age, 'le cran monte avec les réussites'); J.verifie(await J.eval(function () { return __train.etat.debut; }) === debut, 'le voyage en cours ne change pas');
     if (age <= 5) J.verifie((await J.dit()).length > 2, 'la consigne est dite');
     for (i = 1; i < 10; i++) {
       await J.eval(function (i) { __train.aller(i); }, i); await J.attendre(libre, null, 'étape ' + i); q = await J.eval(function () { return JSON.parse(JSON.stringify(__train.etat.q)); }); await J.pause(900); await J.controle('etape' + (debut + i + 1));
-      if (age === 3 && q.choix) J.verifie(q.choix.length - (q.trous ? q.trous.length : 1) === 1, 'à 3 ans, une seule mauvaise réponse');
+      if (age === 3 && q.choix && await J.eval(function () { return Joueurs.difficulte() < 3.5; })) J.verifie(q.choix.length - (q.trous ? q.trous.length : 1) === 1, 'au niveau de 3 ans, une seule mauvaise réponse');
       if (age >= 7 && q.choix && q.t !== 'charge') {
         non = q.choix.filter(function (x) { return x !== q.rep; }); await J.clic('.piece[data-v="' + non[0] + '"]'); await J.attendre(libre, null, 'l’aide'); await J.controle('aide' + (debut + i + 1));
         await J.clic('.piece[data-v="' + non[1] + '"]'); await J.attendre(libre, null, 'l’aide entière'); J.verifie(await J.eval(function (r) { return document.querySelector('.piece.indice') && document.querySelector('.piece.indice').dataset.v; }) === String(q.rep), 'la bonne réponse brille');
