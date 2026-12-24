@@ -27,7 +27,8 @@
       <h2 id="opTitre"></h2>
       <div class="rang"><label for="nombre">Points</label><input id="nombre" type="number" min="1" max="1000" step="1" value="10" inputmode="numeric" style="width:120px"><span class="rang" id="rapides"></span></div>
       <h3><label for="motif">Motif</label></h3>
-      <div class="rang"><input id="motif" maxlength="80" list="motifs" placeholder="Pourquoi ?" style="flex:1 1 260px"><datalist id="motifs"></datalist></div>
+      <div class="rang"><input id="motif" maxlength="80" aria-describedby="manque" list="motifs" placeholder="Pourquoi ?" style="flex:1 1 260px"><datalist id="motifs"></datalist></div>
+      <p class="alerte" id="manque" role="alert" hidden>Écrivez pourquoi vous enlevez des points : l’enfant le lira dans ses comptes.</p>
       <div class="rang" id="exemples" style="margin-top:10px"></div>
       <div class="rang" style="margin-top:16px"><button type="button" class="fort" id="ajouter">Ajouter</button><button type="button" class="fort" id="enlever" style="background:#ffd3cb">Enlever</button></div>
       <p class="note">Le solde ne descend jamais sous zéro. Enlever des points ne reprend pas les habits déjà gagnés.</p>

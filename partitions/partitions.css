@@ -12,6 +12,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
 .accueil main { padding: 12px 14px; max-width: 1280px; margin: 0 auto; }
 .accueil header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 12px; }
 .accueil h1 { flex: 1; white-space: nowrap; }
+.promesse { flex-basis: 100%; margin: 0; font-size: 17px; font-weight: 600; }
 .ages { display: flex; padding: 4px; border-radius: 999px; background: #fff; }
 .ages button { min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; background: none; font-size: 20px; font-weight: 800; cursor: pointer; }
 .ages button[aria-pressed="true"] { background: var(--encre); color: #fff; }

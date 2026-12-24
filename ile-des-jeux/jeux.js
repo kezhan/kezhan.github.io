@@ -214,7 +214,7 @@ window.ILE_DES_JEUX = {
 
     /* --- musique --- */
     {dossier: 'partitions', titre: 'Partitions de piano', quartier: 'musique', lieu: 'piano',
-     texte: 'Les chansons connues, en version 4 ans et 7 ans : on écoute, puis la page écoute le piano.',
+     texte: 'Les chansons connues en dix niveaux, des premières notes au concert : on écoute, on joue, on gagne des points.',
      apercu: '../jeux/apercus/partitions.jpg'},
     {dossier: 'jeu-orchestre', titre: "L'orchestre des lutins", quartier: 'musique', lieu: 'kiosque',
      texte: 'Écouter, retenir une mélodie, taper un rythme et composer sa chanson.',
