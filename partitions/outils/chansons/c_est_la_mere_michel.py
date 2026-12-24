@@ -70,6 +70,97 @@ CHANSON = dict(
         嗒 啦 啦 | 啦， 唱 起 来 | 嗒 啦 啦 | 啦， 唱 |
         起 来 | 嗒 嘚 哩 嘚 | 啦， 嗒 啦 啦 | 啦！""",
   ),
+  # couplets 2 et 3 : la suite de l'histoire (le refrain revient à chaque fois)
+  couplets=[
+    dict(
+      fr="""
+        C'est la mèr' Mi- | chel qui lui a | de- man- | dé~: «~Mon |
+        chat n'est pas per- | du, vous l'a- vez | donc trou- | vé~?~» Et |
+        le pèr' Lus- tu- | cru qui | lui a ré- pon- | du~: «~Don- |
+        nez un' ré- com- | pens', il vous se- | ra ren- | du.~» Sur l'air du |
+        tra la la | la, sur l'air du | tra la la | la, sur |
+        l'air du | tra- dé- ri- dé- | ra et tra la | la~!""",
+      en="""
+        Then old Dame Mi- | chel said: “Have you | found my | cat? My |
+        cat's not lost, you | say? Then tell me | where he's | at!” Old |
+        Fa- ther Lus- tu- | cru then | an- swered with a | grin: “First |
+        pay a fair re- | ward, I'll bring your | pus- sy | in!” Sing it to |
+        tra la la | la, sing it to | tra la la | la, come, |
+        sing it | tra- de- ri- de- | ra and tra la | la!""",
+      it="""
+        Chie- de poi Mi- | chel: «Il gat- to | do- ve | sta? Non |
+        l'ho per- du- to | più? Tro- va- to~al- | lor sa- | rà!» Com- |
+        pa- re Lus- tu- | cru ri- | spon- de~an- cor co- | sì: «Con |
+        u- na ri- com- | pen- sa ve lo | ren- de- | rò!» Sul- l'a- ria |
+        tra la la | la, sul- l'a- ria | tra la la | la, sul- |
+        l'a- ria | tra- de- ri- de- | ra e tra la | la!""",
+      lb="""
+        An d'Ma- damm Mi- | chel, déi freet en | dunn di- | rekt: „Ass |
+        si dann net ver- | luer, hutt Dir se | dann ent- | deckt?“ Den |
+        No- per Lus- tu- | cru, dee | seet hir an d'Ge- | siicht: „Fir |
+        d'éischt wëll ech e | Loun, soss kritt Dir | se nach | net!“ Sangt et op |
+        tra la la | la, sangt et op | tra la la | la, jo, |
+        sangt et | tra- de- ri- de- | ra an tra la | la!""",
+      de="""
+        Und Ma- dame Mi- | chel, die fragt ihn | dann so- | gleich: „Ist |
+        sie denn nicht ver- | lor'n, dann habt Ihr | sie bei | Euch?“ Der |
+        Nach- bar Lus- tu- | cru, der | sagt ihr ins Ge- | sicht: „Erst |
+        zahlt mir ei- nen | Lohn, sonst kriegt Ihr | sie noch | nicht!“ Nach dem Lied |
+        tra la la | la, nach dem Lied | tra la la | la, ja, |
+        nach dem | tra- de- ri- de- | ra und tra la | la!""",
+      zh="""
+        米 歇 尔 大 | 妈 连 忙 开 | 口 问 | 道： 我 |
+        的 猫 儿 没 | 丢， 是 你 把 | 它 找 | 到？ 邻 |
+        居 吕 斯 蒂 | 克 吕 | 开 口 回 答 | 道： 先 |
+        给 我 一 份 | 酬 劳， 再 把 | 猫 送 | 到！ 唱 起 来 |
+        嗒 啦 啦 | 啦， 唱 起 来 | 嗒 啦 啦 | 啦， 唱 |
+        起 来 | 嗒 嘚 哩 嘚 | 啦， 嗒 啦 啦 | 啦！""",
+    ),
+    dict(
+      fr="""
+        Et la mèr' Mi- | chel lui dit~: «~C'est | dé- ci- | dé, si |
+        vous ren- dez mon | chat, vous au- rez | un bai- | ser.~» Mais |
+        le pèr' Lus- tu- | cru, qui | n'en a pas vou- | lu, lui |
+        dit~: «~Pour un la- | pin vo- tre chat | est ven- | du.~» Sur l'air du |
+        tra la la | la, sur l'air du | tra la la | la, sur |
+        l'air du | tra- dé- ri- dé- | ra et tra la | la~!""",
+      en="""
+        Then old Dame Mi- | chel said: “This is | what I'll | do: if |
+        you give back my | cat, I'll give a | kiss to | you!” But |
+        Fa- ther Lus- tu- | cru, who | did not want her | kiss, “Too |
+        late! I sold your | cat as rab- bit, | dear- est | Miss!” Sing it to |
+        tra la la | la, sing it to | tra la la | la, come, |
+        sing it | tra- de- ri- de- | ra and tra la | la!""",
+      it="""
+        Di- ce~al- lor Mi- | chel: «Va be- ne, | si fa- | rà: se |
+        tor- na qui~il gat- | tin, un ba- cio | vi da- | rò!» Com- |
+        pa- re Lus- tu- | cru, che | ba- ci non ne | vuol, le |
+        di- ce:~«Il gat- to,~ahi- | mè, per le- pre | lo ven- | dei!» Sul- l'a- ria |
+        tra la la | la, sul- l'a- ria | tra la la | la, sul- |
+        l'a- ria | tra- de- ri- de- | ra e tra la | la!""",
+      lb="""
+        An d'Ma- damm Mi- | chel seet: „Gutt, ech | so- en | Iech: Bréngt |
+        Dir meng Kaz ze- | réck, da kritt Dir | gläich eng | Bees!“ Mee |
+        No- per Lus- tu- | cru, dee | wëll déi Bees guer | net, hie |
+        seet: „Är Kaz ass | fort, als Hues ass | si ver- | kaaft!“ Sangt et op |
+        tra la la | la, sangt et op | tra la la | la, jo, |
+        sangt et | tra- de- ri- de- | ra an tra la | la!""",
+      de="""
+        Und Ma- dame Mi- | chel sagt: „Gut, ich | sag' es | Euch: Bringt |
+        Ihr die Katz' zu- | rück, gibt's ei- nen | Kuss so- | gleich.“ Doch |
+        Nach- bar Lus- tu- | cru, der | will den Kuss gar | nicht, er |
+        sagt: „Die Katz' ist | fort, als Ha- se | längst ver- | kauft!“ Nach dem Lied |
+        tra la la | la, nach dem Lied | tra la la | la, ja, |
+        nach dem | tra- de- ri- de- | ra und tra la | la!""",
+      zh="""
+        米 歇 尔 大 | 妈 说： 那 就 | 这 样 | 好， 只 |
+        要 你 还 我 | 猫， 亲 你 一 | 下 可 | 好？ 邻 |
+        居 吕 斯 蒂 | 克 吕 | 一 点 也 不 | 要， 他 |
+        说： 你 的 猫 | 当 作 兔 子 | 卖 掉 | 了！ 唱 起 来 |
+        嗒 啦 啦 | 啦， 唱 起 来 | 嗒 啦 啦 | 啦， 唱 |
+        起 来 | 嗒 嘚 哩 嘚 | 啦， 嗒 啦 啦 | 啦！""",
+    ),
+  ],
   niveaux={
     # La main gauche roule, toujours sous le chant
     8: dict(doigts=DOIGTS,

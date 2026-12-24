@@ -57,6 +57,39 @@ CHANSON = dict(
         若 是 | 上 天 愿 | 意， 明 早 | 唤 你 醒 | 来，
         若 是 | 上 天 愿 | 意， 明 早 | 唤 你 醒 | 来。""",
   ),
+  # 2e couplet : Georg Scherer (1849) ; en anglais la version traditionnelle
+  couplets=[dict(
+    de="""
+        Gu- ten | A- bend, gut' | Nacht, von _ | Eng- lein be- | wacht, _
+        die _ | zei- gen im _ | Traum dir _ | Christ- _ kind- leins | Baum.
+        Schlaf nun | se- lig und | süß, schau im | Traum 's~Pa- ra- | dies,
+        schlaf nun | se- lig und | süß, schau im | Traum 's~Pa- ra- | dies.""",
+    fr="""
+        Bon- ne | nuit, bon- ne | nuit, que les | an- ges, sans | bruit, _
+        vien- nent | mon- trer dans ton | rêve le beau | sa- pin de No- | ël.
+        Dors en | paix, dors heu- | reux, vois en | rê- ve les | cieux,
+        dors en | paix, dors heu- | reux, vois en | rê- ve les | cieux.""",
+    en="""
+        Lul- la- | by and good | night, thy _ | mo- ther's de- | light, _
+        bright _ | an- gels be- _ | side my _ | dar- _ ling a- | bide.
+        They will | guard thee at | rest, thou shalt | wake on my | breast,
+        they will | guard thee at | rest, thou shalt | wake on my | breast.""",
+    it="""
+        Buo- na | not- te, mio | ben, un _ | an- ge- lo | ve- glia,
+        nel _ | so- gno ve- _ | drai l'a- _ | be- te di Ge- | sù.
+        Dor- mi | ben, mio te- | sor, so- gna | lie- to il | ciel,
+        dor- mi | ben, mio te- | sor, so- gna | lie- to il | ciel.""",
+    lb="""
+        Gud- den | O- wend, gutt | Nuecht, vum _ | En- gel be- | waacht, _
+        dee _ | weist dir am _ | Dram dem _ | Chrëscht- _ kand säi | Bam.
+        Schlof lo | gutt a schlof | séiss, kuck am | Dram d'Pa- ra- | dis,
+        schlof lo | gutt a schlof | séiss, kuck am | Dram d'Pa- ra- | dis.""",
+    zh="""
+        晚 安， | 我 的 宝 | 贝， 天 使 | 轻 轻 把 | 你 陪，
+        梦 中 | 为 你 来 指 | 点， 圣 诞 | 树 儿 多 么 | 美。
+        睡 吧 | 睡 得 香 | 甜， 梦 里 | 看 见 天 | 堂，
+        睡 吧 | 睡 得 香 | 甜， 梦 里 | 看 见 天 | 堂。""",
+  )],
   niveaux={
     # La main gauche roule doucement, sans jamais quitter sa place
     8: dict(pedale=True, doigts=DOIGTS,
