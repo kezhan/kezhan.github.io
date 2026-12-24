@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>L’atelier des engrenages</title>
-<meta name="description" content="Un jeu pour découvrir les mécanismes à 4 et 7 ans&nbsp;: engrenages, balançoire, levier, poulies et plan incliné. Répare les drôles de machines de l’atelier&#8239;!">
-<meta name="theme-color" content="#12323b">
+<meta name="description" content="Un jeu pour découvrir les mécanismes à 4 et 7 ans&nbsp;: engrenages, bascule, levier, poulies et plan incliné. Répare les drôles de machines de l’atelier, puis invente les tiennes&#8239;!">
+<meta name="theme-color" content="#123c47">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
@@ -17,7 +17,7 @@
 
 <nav id="barre">
   <a id="retour" href="../jeux/">← Jeux</a>
-  <button type="button" id="maison" aria-label="Revenir à l’accueil du jeu" hidden>
+  <button type="button" id="maison" aria-label="Revenir aux établis" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
   </button>
   <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
@@ -25,24 +25,40 @@
   </button>
 </nav>
 
-<div id="etapes" role="group" aria-label="Les défis"></div>
+<div id="fil" role="group" aria-label="Les défis de cet établi"></div>
 
 <main>
   <section id="accueil">
     <div class="enseigne">
+      <svg class="roues-titre" viewBox="0 0 300 80" aria-hidden="true"></svg>
       <p class="sur">Clic, clac, tic, tac…</p>
       <h1>L’atelier <span>des engrenages</span></h1>
-      <p class="histoire">Les drôles de machines de l’inventeur sont en panne. Répare-les avec Boulon le robot&#8239;!</p>
+      <p class="histoire">Les drôles de machines de l’atelier sont en panne. Répare-les et fais tout tourner&#8239;!</p>
     </div>
     <div class="ages">
       <button type="button" class="age" data-age="4">
         <svg viewBox="0 0 240 110" aria-hidden="true" data-dessin="petit"></svg>
-        <b>4 ans</b><span class="quoi">Pose la roue qui manque</span>
+        <b>4 ans</b><span class="quoi">Roues, bascule et bille qui roule</span>
       </button>
       <button type="button" class="age" data-age="7">
         <svg viewBox="0 0 240 110" aria-hidden="true" data-dessin="grand"></svg>
-        <b>7 ans</b><span class="quoi">Sens, vitesse, levier, poulies et plan incliné</span>
+        <b>7 ans</b><span class="quoi">Sens, vitesse, leviers, poulies et plan incliné</span>
       </button>
+    </div>
+  </section>
+
+  <section id="ateliers" hidden>
+    <div class="tete">
+      <h2>Les établis</h2>
+      <div id="tresor" role="img"></div>
+    </div>
+    <div id="cartes"></div>
+    <div class="choix">
+      <button type="button" id="libre">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-9.5 9.5H4.5v-6L14 4zM12 6l6 6" fill="none"/></svg>
+        Établi libre
+      </button>
+      <button type="button" id="changer">Changer d’âge</button>
     </div>
   </section>
 
@@ -65,12 +81,25 @@
         </button>
       </div>
     </header>
-    <div id="zone"><svg id="scene" role="application" aria-label="Le plan de travail : glisse les pièces du tiroir sur la machine"></svg></div>
-    <div id="choix" role="group" aria-label="Choisis ta réponse" hidden></div>
-    <div id="bandeau" role="status" hidden>
-      <svg viewBox="-30 -30 60 60" aria-hidden="true" id="medaille"></svg>
-      <p id="lecon"></p>
-      <button type="button" id="suivant">Défi suivant <span aria-hidden="true">→</span></button>
+    <div id="zone"><svg id="plateau" role="group" aria-label="L’établi"></svg></div>
+    <div id="bas">
+      <div id="tiroir" aria-label="Le tiroir des pièces"></div>
+      <div id="commandes"></div>
+      <div id="objectif"></div>
+      <div id="bandeau" role="status" hidden></div>
+    </div>
+  </section>
+
+  <section id="gagne" class="voile" hidden>
+    <div class="carte">
+      <svg viewBox="-60 -60 120 120" aria-hidden="true" id="roue-or"></svg>
+      <p class="sur">Établi terminé&#8239;!</p>
+      <h2 id="gagne-titre"></h2>
+      <p id="gagne-texte"></p>
+      <div class="choix">
+        <button type="button" id="gagne-suite" class="vert"></button>
+        <button type="button" id="gagne-ateliers">Tous les établis</button>
+      </div>
     </div>
   </section>
 
@@ -80,23 +109,27 @@
       <h2>L’atelier tourne rond</h2>
       <p class="histoire" id="mot-fin"></p>
       <a id="paquet" hidden>
-        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="12" width="32" height="28" rx="5" fill="#ff7a59"/><rect x="8" y="12" width="32" height="9" rx="4" fill="#ffc93c"/><path d="M24 12v28" stroke="#fff4dc" stroke-width="4"/><path d="M24 12c-8-9-14 0-6 0zM24 12c8-9 14 0 6 0z" fill="#fff4dc"/></svg>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="12" width="32" height="28" rx="5" fill="#ff7f6e"/><rect x="8" y="12" width="32" height="9" rx="4" fill="#ffd24d"/><path d="M24 12v28" stroke="#fff4dc" stroke-width="4"/><path d="M24 12c-8-9-14 0-6 0zM24 12c8-9 14 0 6 0z" fill="#fff4dc"/></svg>
         <span>Tu as gagné un paquet de <b>Cartes des sciences</b>&#8239;! Ouvre-le</span>
       </a>
-      <div class="choix-fin">
-        <button type="button" id="rejouer">Rejouer</button>
-        <button type="button" id="changer">Changer d’âge</button>
+      <div class="choix">
+        <button type="button" id="rejouer" class="vert">Rejouer</button>
+        <button type="button" id="vers-libre">Établi libre</button>
+        <button type="button" id="fin-changer">Changer d’âge</button>
         <a href="../jeux/">Retour aux jeux</a>
       </div>
     </div>
   </section>
 </main>
 
-<canvas id="confettis" aria-hidden="true"></canvas>
+<canvas id="etincelles" aria-hidden="true"></canvas>
 
 <script src="../cartes/paquet.js"></script>
 <script src="sim.js"></script>
 <script src="defis.js"></script>
+<script src="dessin.js"></script>
+<script src="etabli.js"></script>
+<script src="scenes.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>
