@@ -80,9 +80,9 @@ function regards() {
   function boutons() { return [].filter.call(document.querySelectorAll('button, [role="button"], [role="switch"]'), function (e) { return T.vu(e) && !e.disabled; }); }
   function dit(e) { return [e.id, e.getAttribute('aria-label'), e.title, e.textContent].join(' '); }
   function cible(e) { if (!e) return null; var p = T.atteint(e), r = e.getBoundingClientRect(); return p && { x: p[0], y: p[1], nom: T.nom(e), l: r.width, h: r.height }; }
-  R.estRedire = function (e) { return /r[ée][ée]cout|redire|redis|r[ée]p[èée]te|relire|r[ée]entendre|[ée]couter? (la )?(consigne|question|encore|mission|phrase|aide)|^\s*(ecouter|écouter|écoute|haut-?parleur)\b|lire (la consigne|à voix haute)/i.test(dit(e)); };
+  R.estRedire = function (e) { return /r[ée][ée]cout|redire|redis|r[ée]p[èée]te|relire|r[ée]entendre|[ée]couter? (la )?(consigne|question|encore|mission|phrase|aide)|^\s*(ecoute|ecouter|écouter|écoute|haut-?parleur)\b|lire (la consigne|à voix haute)/i.test(dit(e)); };
   R.redire = function () { return cible(boutons().filter(function (e) { return R.estRedire(e) && T.atteint(e); })[0]); };
-  var exclu = T.exclu; T.exclu = function (e) { return exclu(e) || R.estRedire(e) || R.estSon(e); };   // ces boutons ont leur propre épreuve
+  var exclu = T.exclu; T.exclu = function (e) { return exclu(e) || R.estRedire(e) || R.estSon(e) || /r[ée]glage|\bparents?\b/i.test(dit(e)); };   // ces boutons ont leur propre épreuve ; les réglages sont pour les grands
   R.estSon = function (e) { return !/essai/i.test(e.id) && /\bson\b|voix|muet/i.test([e.id, e.getAttribute('aria-label'), e.title].join(' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ')) && !/r[ée][ée]cout|redire|[ée]coute/i.test(dit(e)); };
   R.son = function () { return cible(boutons().filter(function (e) { return R.estSon(e) && T.atteint(e); })[0]); };
   R.suite = function () { return boutons().filter(function (e) { return /continuer|suivante?\b|la suite|^\s*suite\b/i.test(dit(e)) && !/pr[ée]c[ée]dent/i.test(dit(e)) && !e.closest('nav, header') && T.atteint(e); }).map(T.nom)[0] || ''; };
