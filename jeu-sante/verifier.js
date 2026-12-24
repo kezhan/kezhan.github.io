@@ -81,5 +81,17 @@ function texte(t, ou) { dit(typeof t === 'string' && t.length > 3, ou + ' : text
     console.log('  ' + (k + 1) + '. ' + m.titre + ' : ' + resume.join(', '));
   });
 });
+// Les médicaments, les produits ménagers et le vaccin : ce que chaque âge doit entendre, et ce qu'on n'écrit nulle part.
+function net(o) { return JSON.stringify(o).replace(/\u00a0/g, ' ').toLowerCase(); }
+[4, 7].forEach(function (age) {
+  var tout = net(MI.M[age]), voulu = {
+    'on ne touche pas seul aux médicaments': /jamais (tout )?seul[^"]*médicament|médicament[^"]*jamais tout seul/, 'les produits ménagers': /produits? (ménagers?|pour nettoyer)/, 'ce qui ressemble à un bonbon': /ressemble à un bonbon/,
+    'qui donne un médicament': /adulte de ma famille ou un (docteur|soignant)/, 'on le dit tout de suite si on a avalé': /avalé[^"]*(tout de suite|que fais-tu)/, 'on n’est pas grondé': /(ne serai pas|personne ne sera) grondé/
+  };
+  if (age === 7) { voulu['le vaccin apprend au corps'] = /vaccin[^"]*apprend (au|à mon) corps à reconnaître un microbe avant de le rencontrer/; voulu['le 15 ou le 112 si on a avalé un produit'] = /l’adulte appelle le 15 ou le 112/; }
+  Object.keys(voulu).forEach(function (q) { dit(voulu[q].test(tout), age + ' ans : il manque « ' + q + ' »'); });
+  dit(!/\d ?(mg|ml|cl|gouttes?|comprimés?|cuill)/.test(tout), age + ' ans : un dosage est écrit');
+  dit(!/doliprane|efferalgan|dafalgan|advil|nurofen|spasfon|javel|ajax|ariel|skip|destop/.test(tout), age + ' ans : un nom de marque ou de produit est écrit');
+});
 console.log(manches + ' manches vérifiées, ' + Object.keys(D.I).length + ' dessins. ' + (soucis ? soucis + ' ÉCHEC(S)' : 'Tout a une solution.'));
 process.exit(soucis ? 1 : 0);
