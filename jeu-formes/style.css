@@ -222,6 +222,7 @@ h2 { font-size: clamp(1.6rem, 4.4vw, 2.4rem); }
 #figure .gnb { font-family: "Baloo 2", sans-serif; font-weight: 800; fill: var(--encre); pointer-events: none; } #figure .gris { fill: #5a4630; font-weight: 700; } #figure .brun { fill: #8a4b12; font-weight: 700; }
 #figure .fort { paint-order: stroke; stroke: #fff; stroke-width: 9px; stroke-linejoin: round; } #figure .q { fill: #b8402f; } #figure .blanc, #figure .clair { fill: #fff; }
 #figure .montre { opacity: 0; transition: opacity .35s; pointer-events: none; } #figure .montre.vu { opacity: 1; }
+#figure .montre.detail { opacity: 1; } #figure .un-patron { opacity: 0; transition: opacity .35s; } #figure .un-patron.vu, #figure .montre.vu .un-patron { opacity: 1; }
 
 /* ---- le carton de réussite ---- */
 .carton { position: fixed; z-index: 6; width: min(400px, calc(100vw - 28px)); padding: 40px 20px 18px; overflow: visible; right: 3vw; top: 50%; margin-top: -130px; }

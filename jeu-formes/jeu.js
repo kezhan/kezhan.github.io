@@ -759,7 +759,7 @@
 
     /* de neuf à douze ans : une figure, une question, une explication pour chaque erreur */
     function grand(e) {
-      var r = $('reponses'), faux = 0; vider(r); etat.montree = false; dessinerGrand();
+      var r = $('reponses'), faux = 0; vider(r); etat.montree = false; etat.essayes = []; dessinerGrand();
       ecrire($('question'), e.q);
       function montrerTout() { etat.montree = true; window.DessinsGrands.montrer(fig); }
       e.choix.forEach(function (c, i) {
@@ -773,7 +773,7 @@
             var s = document.createElement('button'); s.type = 'button'; s.id = 'suite'; s.className = 'phrase'; s.textContent = 'Suite ➜'; r.appendChild(s); var fait = false;
             s.addEventListener('click', function () { if (fait) return; fait = true; son.clic(); suivante(); }); s.focus({ preventScroll: true });
           } else {
-            E.erreurs++; faux++; b.disabled = true; b.classList.add('essaye'); son.doux(); message(c.pq);
+            E.erreurs++; faux++; b.disabled = true; b.classList.add('essaye'); son.doux(); message(c.pq); window.DessinsGrands.montrerPatron(fig, i); (etat.essayes = etat.essayes || []).push(i);
             if (faux > 1) { montrerTout(); r.querySelector('[data-i="' + e.choix.map(function (x) { return !!x.ok; }).indexOf(true) + '"]').classList.add('appel'); }
           }
         });
@@ -785,7 +785,7 @@
         son.aide(); montrerTout(); message(e.fin); r.querySelector('[data-i="' + e.choix.map(function (x) { return !!x.ok; }).indexOf(true) + '"]').classList.add('appel');
       };
     }
-    function dessinerGrand() { var b = fig.getBoundingClientRect(); window.DessinsGrands.dessiner(fig, E.etape.fig, b.width > b.height * 1.15, etat.montree); }
+    function dessinerGrand() { var b = fig.getBoundingClientRect(); window.DessinsGrands.dessiner(fig, E.etape.fig, b.width > b.height * 1.15, etat.montree); (etat.essayes || []).forEach(function (i) { window.DessinsGrands.montrerPatron(fig, i); }); }
 
     var poly = function (pts) { return pts.map(function (p) { return p[0] * K + ',' + p[1] * K; }).join(' '); };
 

@@ -137,7 +137,7 @@
     });
   }
   T.patrons = function (f, g, m, large) {
-    var s = 50, x = 0, y = 0; f.l.forEach(function (c, i) { var b = borne(c), w = (b[2] + 1) * s, h = (b[3] + 1) * s; if (large) { patron(c, s, x, 50, g, m); mot(x + w / 2, 14, 'ABC'.charAt(i), g, 'fort', 46); x += w + 46; } else { patron(c, s, 60, y, g, m); mot(20, y + h / 2, 'ABC'.charAt(i), g, 'fort', 46); y += h + 40; } });
+    var s = 50, x = 0, y = 0; m.classList.add('detail'); f.l.forEach(function (c, i) { var m1 = e('g', { 'class': 'un-patron' }, m), b = borne(c), w = (b[2] + 1) * s, h = (b[3] + 1) * s; if (large) { patron(c, s, x, 50, g, m1); mot(x + w / 2, 14, 'ABC'.charAt(i), g, 'fort', 46); x += w + 46; } else { patron(c, s, 60, y, g, m1); mot(20, y + h / 2, 'ABC'.charAt(i), g, 'fort', 46); y += h + 40; } });
   };
   T.patron = function (f, g, m) {
     patron(f.c, 100, 0, 0, g, m, function (i, x, y, q) { if (i === f.v) e('polygon', { points: q.join(' '), 'class': 'gcase vise' }, g); if (i === f.o) e('polygon', { points: q.join(' '), 'class': 'gcase oppose' }, m); mot(x, y, f.m[i], g, 'fort', 56); if (i === f.o) mot(x, y, f.m[i], m, 'fort', 56); });
@@ -162,6 +162,8 @@
       svg.appendChild(m);
       svg.setAttribute('viewBox', [B[0] - 16, B[1] - 16, B[2] - B[0] + 32, B[3] - B[1] + 32].map(Math.round).join(' '));
     },
+    // les cases qui se recouvrent, pour ce seul patron : l'erreur s'explique sans donner la réponse
+    montrerPatron: function (svg, i) { var m = svg.querySelectorAll('.un-patron')[i]; if (m) m.classList.add('vu'); },
     montrer: function (svg) { var m = svg.querySelector('.montre'); if (m) m.classList.add('vu'); }
   };
 })();
