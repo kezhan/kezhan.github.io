@@ -169,7 +169,7 @@
   function manche() {
     var M = jeu.m.manches[jeu.i];
     jeu.bloque = false; points();
-    corps.dataset.t = M.t; corps.dataset.vue = M.vue || '';
+    corps.dataset.t = M.t; corps.dataset.vue = M.vue || ''; corps.dataset.pose = M.options && M.options[0].env ? 'dessous' : '';
     jeu.T = T[M.t](M);
     consigne(jeu.T.dit || M.dit, '');
     rendre();
@@ -232,7 +232,7 @@
   var vues = {
     maisons: function (M, st) {
       return { bas: '<div class="ref">' + env({ cl: 'nom', l: [M.noms[M.bon]], timbre: 1 }) + '</div>', scene: function (W, H) {
-        var g = cases(M.noms.length, W, H, 1.2, 10, 210);
+        var g = cases(M.noms.length, W, H, 1.2, 10, 250);
         return '<div class="rangee" style="--cw:' + g.w + 'px;--cols:' + g.c + '">' + st.ordre.map(function (i) {
           return '<button type="button" class="opt mais' + (st.faux[i] ? ' faux' : '') + '" data-i="' + i + '" data-k="o' + i + '"' + (st.faux[i] ? ' disabled' : '') + ' aria-label="' + attr('La maison de ' + maj(M.noms[i].toLowerCase())) + '">' +
             '<span class="im">' + D.maison(MURS[i % 5], TOITS[i % 5]) + '</span><b class="ini">' + M.noms[i].charAt(0) + '</b><span class="plaque">' + M.noms[i] + '</span></button>';
@@ -249,7 +249,7 @@
     plan: function (M, st) {
       var a = M.adr;
       return { bas: '<div class="ref">' + env({ cl: 'adresse', l: [a.qui, a.num + ' ' + a.rue, a.cp + ' ' + a.ville], timbre: 1 }) + '</div>', scene: function (W, H) {
-        var enLigne = W > H * 1.5, w = Math.floor(enLigne ? Math.min((W - 2 * 12) / 3 / 4 - 3, (H - 30) / 2 / 0.95, 84) : Math.min(W / 4 - 4, ((H - 2 * 10) / 3 - 28) / 2 / 0.95, 84));
+        var enLigne = W > H * 1.5, w = Math.floor(enLigne ? Math.min((W - 72) / 12, (H - 40) / 1.9, 84) : Math.min((W - 18) / 4, ((H - 20) / 3 - 40) / 1.9, 84));
         function cote(r, nums) { return '<div class="cote">' + nums.map(function (n) { var i = r * 10 + n; return '<button type="button" class="opt mais num' + (st.faux[i] ? ' faux' : '') + '" data-i="' + i + '" data-k="o' + i + '"' + (st.faux[i] ? ' disabled' : '') + ' aria-label="' + attr(n + ' ' + P.RUES[r]) + '"><span class="im">' + D.maison(MURS[(r + 1) % 5], TOITS[r]) + '</span><b class="ini">' + n + '</b></button>'; }).join('') + '</div>'; }
         return '<div class="plan' + (enLigne ? ' ligne' : '') + '" style="--cw:' + w + 'px">' + P.RUES.map(function (rue, r) { return '<div class="rue">' + cote(r, P.COTES.impair) + '<div class="voie"><b>' + rue + '</b></div>' + cote(r, P.COTES.pair) + '</div>'; }).join('') + '</div>';
       } };
@@ -330,7 +330,7 @@
         }).join('') + '</div>';
         var b = boite(), o = st.pos < M.objets.length ? objet() : null, sorte = o && (o.pli || o.num ? 'pli' : o.mot ? 'mot' : 'img');
         scene.innerHTML = '<div class="pile"><span class="reste" aria-label="Encore ' + (M.objets.length - st.pos) + '">' + M.objets.map(function (_, i) { return '<i' + (i < st.pos ? ' class="fait"' : '') + '></i>'; }).join('') + '</span>' +
-          (o ? '<button type="button" class="objet glisse ' + sorte + '" data-k="obj" style="--cw:' + Math.floor(Math.min(b.W, (b.H - 26) * (sorte === 'img' ? 1 : 1.5), sorte === 'img' ? 300 : 420)) + 'px" aria-label="' + attr(o.dit || o.mot || '') + '">' + dedans(o) + '</button>' : '') + '</div>';
+          (o ? '<button type="button" class="objet glisse ' + sorte + '" data-k="obj" style="--cw:' + Math.floor(Math.min(b.W, (b.H - 26) * (sorte === 'img' ? 1 : 1.5), sorte === 'img' ? 360 : 480)) + 'px" aria-label="' + attr(o.dit || o.mot || '') + '">' + dedans(o) + '</button>' : '') + '</div>';
       },
       clic: function (b) { if (b.classList.contains('bac')) essai(b); else if (b.classList.contains('objet') && age === 4) parler(objet().dit); },
       lache: function (src, cible) { if (cible.classList.contains('bac')) essai(cible); },
@@ -343,7 +343,7 @@
     timbre: function (M, st, trou) {
       return function (W, H) {
         var w = Math.floor(Math.min(W, H * 1.5, 620));
-        return '<div class="grande-env' + (M.carte ? ' carte' : '') + (M.coul ? ' c-' + M.coul : '') + '" style="--cw:' + w + 'px">' + (M.carte ? '<i class="vue">' + D.un('soleil') + '</i><i class="trait"></i>' : '<i class="rabat"></i>') + '<i class="lignes"></i>' +
+        return '<div class="grande-env' + (M.carte ? ' carte' : '') + (M.coul ? ' c-' + M.coul : '') + '" style="--cw:' + w + 'px">' + (M.carte ? '<i class="lignes g"></i><i class="trait"></i>' : '<i class="rabat"></i>') + '<i class="lignes"></i>' +
           ['hg', 'hd', 'bg', 'bd'].map(function (z) { return trou(z, 'coin ' + z + (M.modele && z === 'hd' ? ' modele' : ''), { hg: 'En haut à gauche', hd: 'En haut à droite', bg: 'En bas à gauche', bd: 'En bas à droite' }[z]); }).join('') + '</div>';
       };
     },
@@ -351,7 +351,7 @@
       return function (W, H) {
         var n = M.jetons.length;
         if (M.colonne) return '<div class="carte-ecrite">' + M.jetons.map(function (_, i) { return trou(i, 'rang', M.noms[i], '<span class="role">' + M.noms[i] + '</span>'); }).join('') + '</div>';
-        var g = cases(n, W, H, M.jetons[0].txt ? 1.25 : 1.12, 8, 190);
+        var g = cases(n, W, H, 1.12, 10, 190);
         return '<div class="rangee" style="--cw:' + g.w + 'px;--cols:' + g.c + '">' + M.jetons.map(function (_, i) { return trou(i, 'case', 'Place ' + (i + 1), '<b class="rg">' + (i + 1) + '</b>'); }).join('') + '</div>';
       };
     },
@@ -493,12 +493,12 @@
         var b;
         if (st.etape === 0) {
           bas.innerHTML = tarifsHTML(-1, true, st); b = boite();
-          scene.innerHTML = pesee(Math.floor(Math.min(b.W, b.H, 300)));
+          scene.innerHTML = pesee(Math.floor(Math.min(b.W, b.H / 1.2, 300)));
         } else {
           bas.innerHTML = '<div class="carnet">' + P.TIMBRES.map(function (v) { return '<button type="button" class="tb-b" data-v="' + v + '" data-k="s' + v + '" aria-label="Timbre de ' + P.prixDit(v) + '"' + (st.colles.length >= P.MAX_TIMBRES ? ' disabled' : '') + '>' + D.timbre(v) + '</button>'; }).join('') +
             '<button type="button" class="btn vert" id="valider" data-k="v"' + (st.colles.length ? '' : ' disabled') + '>' + VALIDER + '<span>Valider</span></button></div>';
           b = boite();
-          var large = b.W > b.H * 1.6, w = Math.floor(Math.min(large ? b.W * 0.26 : b.W * 0.4, large ? b.H * 0.8 : b.H * 0.36, 190)), cw = Math.floor(Math.max(44, Math.min(((large ? b.W - w - 30 : b.W) - 5 * 6 - 24) / 6, 84)));
+          var large = b.W > b.H * 1.6, w = Math.floor(Math.min(large ? b.W * 0.26 : b.W * 0.4, large ? b.H * 0.8 : b.H * 0.34, 190)), cw = Math.floor(Math.max(44, Math.min(((large ? b.W - w - 30 : b.W) - 5 * 6 - 24) / 6, 84)));
           var cases6 = ''; for (var i = 0; i < P.MAX_TIMBRES; i++) cases6 += i < st.colles.length ? '<button type="button" class="colle" data-c="' + i + '" data-k="c' + i + '" aria-label="Enlever le timbre de ' + P.prixDit(st.colles[i]) + '">' + D.timbre(st.colles[i]) + '</button>' : '<i class="vide"></i>';
           scene.innerHTML = '<div class="affranchir' + (large ? ' large' : '') + '">' + pesee(w) + '<div class="bande" style="--cw:' + cw + 'px"><p class="tarif">Tarif\u00a0: <b>' + P.prix(prix) + '</b></p><div class="colles">' + cases6 + '</div><p class="total" aria-live="polite">Tes timbres\u00a0: <b>' + (st.colles.length ? P.prix(somme()) : '0\u00a0c') + '</b></p></div></div>';
         }
@@ -695,6 +695,7 @@
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
 
   /* ───────── au départ ───────── */
+  $('.frise').innerHTML = ['timbre', 'enveloppe', 'colis', 'boiteNuit', 'vCamion', 'maison', 'sac'].map(function (x) { return '<span>' + D.un(x) + '</span>'; }).join('');
   $('#age4 .dessin').innerHTML = D.un('chariot'); $('#age7 .dessin').innerHTML = D.un('crayon');
   $('#accueil .chef').innerHTML = D.plume('joie'); $('#bureau .chef').innerHTML = D.plume('');
   majSon(); accueil();
