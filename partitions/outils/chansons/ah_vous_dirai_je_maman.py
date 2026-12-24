@@ -38,9 +38,9 @@ CHANSON = dict(
         Pa- pa wëll, ech soll ge- scheit | si ge- nee wéi déi grouss Leit~;
         mee ech fan- nen, e Bon- bon | ass vill bes- ser wéi Rai- soun.""",
     de="""
-        Mor- gen kommt der Weih- nachts- mann, | kommt mit sei- nen Ga- _ ben.
-        Trom- mel, Pfei- fe und Ge- wehr, | Fahn und Sä- bel und noch mehr,
-        ja ein gan- zes Krie- ges- heer | möcht ich ger- ne ha- _ ben.""",
+        Fun- kel, fun- kel, klei- ner Stern, | was du bist, das wüsst ich gern.
+        Hoch dort o- ben in der Nacht, | wie ein Di- a- mant voll Pracht.
+        Fun- kel, fun- kel, klei- ner Stern, | was du bist, das wüsst ich gern.""",
     zh="""
         一 闪 一 闪 亮 晶 晶， | 满 天 都 是 小 星 星。
         挂 在 天 上 放 光 明， | 好 像 许 多 小 眼 睛。
