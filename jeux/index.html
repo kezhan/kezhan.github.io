@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jeux</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<title>Jeux pour apprendre, à 4 ans et à 7 ans</title>
+<meta name="description" content="85 jeux en français pour apprendre en jouant, à 4 ans comme à 7 ans : un petit choix pour commencer, une recherche et un tri par thème.">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="retour.js"></script>
+<noscript><style>.debut { display: none; }</style></noscript>
 <style>
+@font-face { font-family: "Baloo 2"; font-weight: 400 800; font-display: swap; src: url(../ile-des-jeux/lib/baloo2-latin.woff2) format("woff2"); }
 :root { --encre: #1d2340; --papier: #fff8ec; --or: #f6c85f; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #eef1fb; color: var(--encre); font-family: "Baloo 2", "Space Grotesk", system-ui, sans-serif; }
@@ -18,7 +21,7 @@ nav { display: flex; gap: 8px; }
 nav a { display: flex; align-items: center; min-height: 46px; padding: 0 18px; border: 3px solid transparent; border-radius: 16px; background: #fff; color: inherit;
   font-size: 18px; font-weight: 800; text-decoration: none; }
 nav a[aria-current="page"] { background: var(--or); border-color: var(--encre); }
-p.dit { margin: 0 0 18px; font-size: 18px; }
+p.dit { margin: 0 0 18px; font-size: 18px; line-height: 1.3; }
 ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
 a.jeu { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 20px; background: var(--papier); color: inherit;
   text-decoration: none; box-shadow: 0 6px 20px rgba(29, 35, 64, .14); }
@@ -36,16 +39,43 @@ a.jeu span { display: block; padding: 4px 14px 14px; line-height: 1.3; }
 .tri button[aria-pressed="true"] { border-color: var(--encre); background: var(--or); }
 .tri button:focus-visible { outline: 3px solid var(--encre); outline-offset: 2px; }
 a.jeu[style] { border-top: 7px solid var(--c); }
-li[hidden] { display: none; }
+li[hidden], [hidden] { display: none !important; }
+h2 { margin: 0; font-size: 25px; line-height: 1.1; }
+.tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 12px; scroll-margin-top: 12px; }
+.debut { margin: 0 0 24px; padding: 14px; border-radius: 22px; background: #fff; min-height: 330px; }      /* sa place est gardée d'avance : la liste ne saute pas, et ses images attendent leur tour */
+.debut ol { grid-template-columns: repeat(4, 1fr); }
+.ages { display: flex; gap: 8px; }
+.ages button { min-height: 48px; padding: 0 20px; border: 3px solid var(--encre); border-radius: 16px; background: #fff; color: inherit; font: inherit; font-size: 20px; font-weight: 800; cursor: pointer; }
+.ages button[aria-pressed="true"] { background: var(--or); }
+.ages button:focus-visible, .ecoute:focus-visible, .cherche input:focus-visible { outline: 3px solid var(--encre); outline-offset: 2px; }
+.cherche { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
+.cherche input { width: 240px; min-width: 0; min-height: 48px; padding: 0 14px; border: 3px solid var(--encre); border-radius: 16px; background: #fff; color: inherit; font: inherit; font-weight: 600; }
+.cherche input::placeholder { color: #5b6284; opacity: 1; }
+.trouve { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
+.trouve:empty { display: none; }
+li { position: relative; }
+.ecoute { position: absolute; right: 6px; top: 12px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 3px solid var(--encre); border-radius: 50%; background: var(--papier); color: var(--encre); cursor: pointer; }
+@media (max-width: 700px) {
+  ol, .debut ol { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .debut { min-height: 660px; padding: 12px; }
+  a.jeu b { padding: 8px 10px 0; font-size: 18px; } a.jeu span { padding: 3px 10px 12px; font-size: 15px; line-height: 1.25; }
+  .cherche { flex: 1 1 100%; } .cherche input { flex: 1; }
+}
 @media (max-width: 480px) { .tri button { flex: 1 1 calc(50% - 4px); padding: 0 10px; font-size: 16px; line-height: 1.1; text-align: left; } .tri button i { flex: none; } }
 </style>
 </head>
 <body>
 <main>
 <header><h1>Jeux</h1><nav aria-label="Jeux"><a href="./" aria-current="page">Toute l&#x27;année</a><a href="noel.html">Noël</a></nav></header>
-<p class="dit">Tous les jeux et supports des enfants au même endroit.</p>
+<p class="dit">85 jeux pour apprendre, à 4 ans comme à 7 ans. Dans presque tous, on choisit son âge en entrant.</p>
+<section class="debut" aria-labelledby="titre-debut">
+  <div class="tete"><h2 id="titre-debut">Pour commencer</h2><div class="ages" role="group" aria-label="Quel âge ?"></div></div>
+  <ol></ol>
+</section>
+<div class="tete" id="tous"><h2>Tous les jeux</h2><label class="cherche" hidden><span>Chercher</span><input type="search" autocomplete="off" enterkeyhint="search" placeholder="chat, heure, piano…"></label></div>
 <div class="tri" role="group" aria-label="Choisir une sorte de jeux" hidden></div>
-<ol>
+<p class="trouve" role="status"></p>
+<ol id="liste">
   <li><a class="jeu" href="../ile-des-jeux/">
     <img src="apercus/ile-des-jeux.jpg" alt="" width="640" height="360">
     <b>L&#x27;île des jeux</b>
@@ -57,22 +87,22 @@ li[hidden] { display: none; }
     <span>Un village, des compagnons, et des Ombres à consoler en répondant juste.</span>
   </a></li>
   <li><a class="jeu" href="../ile-aux-mots/">
-    <img src="apercus/ile-aux-mots.jpg" alt="" width="640" height="360">
+    <img src="apercus/ile-aux-mots.jpg" alt="" width="640" height="360" loading="lazy">
     <b>L&#x27;Île aux Mots</b>
     <span>Des jeux parlés pour apprendre l&#x27;anglais, l&#x27;allemand, le luxembourgeois et le chinois.</span>
   </a></li>
   <li><a class="jeu" href="../cartes/">
-    <img src="apercus/cartes.jpg" alt="" width="640" height="360">
+    <img src="apercus/cartes.jpg" alt="" width="640" height="360" loading="lazy">
     <b>Cartes des sciences</b>
     <span>Des cartes à gagner sur les animaux, l&#x27;espace et les savants : un défi, un duel de calcul, des paires.</span>
   </a></li>
   <li><a class="jeu" href="../calendriers-avent/">
-    <img src="apercus/vaisseau.jpg" alt="" width="640" height="360">
+    <img src="apercus/vaisseau.jpg" alt="" width="640" height="360" loading="lazy">
     <b>Calendriers de l&#x27;avent</b>
     <span>Du 1er au 24 décembre, une fenêtre par jour : un mot en cinq langues et les jeux derrière.</span>
   </a></li>
   <li><a class="jeu" href="../partitions/">
-    <img src="apercus/partitions.jpg" alt="" width="640" height="360">
+    <img src="apercus/partitions.jpg" alt="" width="640" height="360" loading="lazy">
     <b>Partitions de piano</b>
     <span>Les chansons connues, en version 4 ans et 7 ans : on écoute, puis la page écoute le piano.</span>
   </a></li>
@@ -450,38 +480,86 @@ li[hidden] { display: none; }
 </main>
 <script src="../ile-des-jeux/jeux.js"></script>
 <script>
-/* Les tuiles se trient par quartier, comme sur l'île (les quartiers viennent de ile-des-jeux/jeux.js : rien à écrire ici
-   quand un jeu arrive). Les derniers jeux ouverts sont gardés à part. Sans script, toutes les tuiles restent là. */
+/* Le tri, la recherche, le petit choix pour commencer et la voix. Les quartiers, les jeux de départ et les jeux de Noël viennent
+   de ile-des-jeux/jeux.js : rien à écrire ici quand un jeu arrive. Sans script, toutes les tuiles restent là. */
 (function () {
-  var D = window.ILE_DES_JEUX, barre = document.querySelector('.tri'), liste = document.querySelector('ol');
-  if (!D || !barre) return;
+  var D = window.ILE_DES_JEUX, barre = document.querySelector('.tri'), liste = document.getElementById('liste');
+  if (!D || !barre) { document.querySelector('.debut').hidden = true; return; }
   function lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function garder(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* tant pis */ } }
-  var quartier = {}, couleur = {}, boutons = {};
-  D.jeux.forEach(function (j) { quartier[j.dossier] = j.quartier; });
-  D.quartiers.forEach(function (q) { couleur[q.id] = q.couleur; });
-  var tuiles = [].map.call(liste.children, function (li) {
-    var a = li.querySelector('a.jeu'), d = a.getAttribute('href').replace(/^\.\.\//, '').replace(/\/$/, '');
-    if (couleur[quartier[d]]) a.style.setProperty('--c', couleur[quartier[d]]);
+  function sansAccent(t) { t = t.toLowerCase().replace(/œ/g, 'oe').replace(/[’']/g, ' '); return t.normalize ? t.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : t; }
+  function creer(balise, classe, texte) { var e = document.createElement(balise); if (classe) e.className = classe; if (texte) e.textContent = texte; return e; }
+  var parDossier = {}, quartiers = {}, boutons = {}, tri = 'tout', trouve = document.querySelector('.trouve'), champ = document.querySelector('.cherche input');
+  D.jeux.forEach(function (j) { parDossier[j.dossier] = j; });
+  D.quartiers.forEach(function (q) { quartiers[q.id] = q; });
+  function derniers() { var v = lire('jeux-derniers', []); return Array.isArray(v) ? v : []; }
+
+  /* La voix, pour qui ne lit pas encore : un bouton par tuile dit le titre et la phrase. */
+  var parle = false;
+  try { parle = !!window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function'; } catch (e) { /* pas de voix */ }
+  function dire(texte) {
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) { /* on lit */ }
+  }
+  if (parle) window.addEventListener('pagehide', function () { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } });
+  var HAUT_PARLEUR = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3.5 9.5h3.6L12 5.4v13.2l-4.9-4.1H3.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.6a7.6 7.6 0 0 1 0 10.8"/></g></svg>';
+
+  /* Une tuile : sa couleur, sa voix, et ce qu'on retient quand on l'ouvre (`debut` : elle est dans « Pour commencer »). */
+  function equiper(li, debut) {
+    var a = li.querySelector('a.jeu'), d = a.getAttribute('href').replace(/^\.\.\//, '').replace(/\/$/, ''), j = parDossier[d];
+    var titre = a.querySelector('b').textContent, phrase = a.querySelector('span').textContent;
+    if (j) a.style.setProperty('--c', quartiers[j.quartier].couleur);
     a.addEventListener('click', function () {
       garder('jeux-derniers', [d].concat(derniers().filter(function (x) { return x !== d; })).slice(0, 9));
+      if (window.RETOUR) RETOUR.noter('sommaire', d, debut);
     });
-    return {li: li, dossier: d};
+    if (parle) {
+      var b = creer('button', 'ecoute');
+      b.type = 'button'; b.innerHTML = HAUT_PARLEUR; b.tabIndex = -1;      /* au clavier, on va de jeu en jeu ; un lecteur d'écran lit déjà la tuile */
+      b.setAttribute('aria-label', 'Écouter : ' + titre);
+      b.addEventListener('click', function () { dire(titre + '. ' + phrase); });
+      li.appendChild(b);
+    }
+    return {li: li, dossier: d, quartier: j ? j.quartier : '', mots: sansAccent(titre + ' ' + phrase + ' ' + (j ? quartiers[j.quartier].nom + ' ' + (D.lieux[j.lieu] || '') : ''))};
+  }
+  function tuile(j) {
+    var li = creer('li'), a = creer('a', 'jeu'), img = creer('img');
+    a.href = '../' + j.dossier + '/';
+    img.loading = 'lazy'; img.alt = ''; img.width = 640; img.height = 360; img.src = j.apercu || 'apercus/' + j.dossier + '.jpg';
+    a.appendChild(img); a.appendChild(creer('b', '', j.titre)); a.appendChild(creer('span', '', j.texte));
+    li.appendChild(a);
+    return li;
+  }
+  var tuiles = [].map.call(liste.children, function (li) { return equiper(li); }), ici = {};
+  tuiles.forEach(function (t) { ici[t.dossier] = 1; });
+  /* les jeux de la page Noël : on ne les montre ici que si on les cherche, ou parmi les derniers ouverts */
+  D.jeux.forEach(function (j) {
+    if (ici[j.dossier]) return;
+    var li = tuile(j), t;
+    liste.appendChild(li); t = equiper(li); t.ailleurs = true; tuiles.push(t);
   });
-  function derniers() { var v = lire('jeux-derniers', []); return Array.isArray(v) ? v : []; }
-  function choisir(id) {
-    if (!boutons[id]) id = 'tout';
-    var vus = derniers(), ordre = tuiles;
-    if (id === 'derniers') ordre = tuiles.slice().sort(function (a, b) { return vus.indexOf(a.dossier) - vus.indexOf(b.dossier); });
+
+  /* ----- le tri et la recherche ----- */
+  function montrer() {
+    var vus = derniers(), mots = sansAccent(champ.value).split(/\s+/).filter(Boolean), ordre = tuiles, n = 0;
+    if (tri === 'derniers' && !mots.length) ordre = tuiles.slice().sort(function (a, b) { return vus.indexOf(a.dossier) - vus.indexOf(b.dossier); });
     ordre.forEach(function (t) {
-      t.li.hidden = !(id === 'tout' || (id === 'derniers' ? vus.indexOf(t.dossier) >= 0 : quartier[t.dossier] === id));
+      var oui = mots.length ? mots.every(function (m) { return (' ' + t.mots).indexOf(' ' + m.replace(/(.{3})[sx]$/, '$1')) >= 0; })     /* on cherche dans tous les jeux, au début des mots */
+        : tri === 'derniers' ? vus.indexOf(t.dossier) >= 0 : !t.ailleurs && (tri === 'tout' || t.quartier === tri);
+      t.li.hidden = !oui;
+      if (oui) n++;
       liste.appendChild(t.li);
     });
-    Object.keys(boutons).forEach(function (k) { boutons[k].setAttribute('aria-pressed', String(k === id)); });
-    garder('jeux-tri', id);
+    Object.keys(boutons).forEach(function (k) { boutons[k].setAttribute('aria-pressed', String(!mots.length && k === tri)); });
+    trouve.textContent = !mots.length ? '' : n ? n + (n > 1 ? ' jeux trouvés.' : ' jeu trouvé.') : 'Aucun jeu trouvé. Essaie un autre mot, ou choisis un thème.';
+  }
+  function choisir(id) {
+    tri = boutons[id] ? id : 'tout';
+    champ.value = '';
+    montrer();
+    garder('jeux-tri', tri);
   }
   function bouton(id, nom, c) {
-    var b = document.createElement('button'), i = document.createElement('i');
+    var b = creer('button'), i = creer('i');
     b.type = 'button';
     if (c) i.style.setProperty('--c', c);
     b.appendChild(i); b.appendChild(document.createTextNode(nom));
@@ -492,7 +570,38 @@ li[hidden] { display: none; }
   if (derniers().length) bouton('derniers', 'Mes derniers jeux', '#f6c85f');
   D.quartiers.forEach(function (q) { bouton(q.id, q.nom, q.couleur); });
   barre.hidden = false;
+  champ.parentNode.hidden = false;
+  champ.addEventListener('input', montrer);
+  champ.addEventListener('keydown', function (e) { if (e.key === 'Enter') champ.blur(); });      /* sur un téléphone, le clavier se range et montre les jeux */
+  champ.value = '';
   choisir(lire('jeux-tri', 'tout'));
+
+  /* ----- pour commencer : quatre jeux sûrs par âge ----- */
+  var debut = document.querySelector('.debut'), choix = debut.querySelector('ol'), ages = debut.querySelector('.ages');
+  function pourAge(age) {
+    choix.textContent = '';
+    D.depart[age].forEach(function (d) { if (parDossier[d]) { var li = tuile(parDossier[d]); li.querySelector('img').fetchPriority = 'high'; choix.appendChild(li); equiper(li, true); } });
+    [].forEach.call(ages.children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.age === age)); });
+    garder('jeux-age', age);
+  }
+  if (D.depart) {
+    ['4', '7'].forEach(function (age) {
+      var b = creer('button', '', age + ' ans');
+      b.type = 'button'; b.dataset.age = age;
+      b.addEventListener('click', function () { pourAge(age); });
+      ages.appendChild(b);
+    });
+    pourAge((/[?&]age=([47])\b/.exec(location.search) || [])[1] || (String(lire('jeux-age', '4')) === '7' ? '7' : '4'));
+  } else debut.hidden = true;
+
+  /* ----- de retour d'un jeu : la page se rouvre sur sa tuile ----- */
+  var venu = window.RETOUR && RETOUR.venu();
+  if (venu && venu.de === 'sommaire' && !venu.liste) tuiles.forEach(function (t) {
+    if (t.dossier !== venu.dossier || t.li.hidden) return;
+    t.li.scrollIntoView({block: 'center'});
+    t.li.querySelector('a').focus({preventScroll: true});
+  });
+  else if (location.hash === '#tous') document.getElementById('tous').scrollIntoView();
 })();
 </script>
 </body>

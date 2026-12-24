@@ -13,7 +13,10 @@
 <link rel="modulepreload" href="lib/three.core.min.js">
 <link rel="modulepreload" href="lib/GLTFLoader.js">
 <link rel="modulepreload" href="lib/BufferGeometryUtils.js">
-<link rel="preload" href="modeles/ile.glb" as="fetch" type="model/gltf-binary" crossorigin>
+<script>
+(function () { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous';      /* le même choix que dans ile.js */
+  l.href = 'modeles/ile.glb' + (typeof DecompressionStream === 'function' ? '.gz' : ''); document.head.appendChild(l); })();
+</script>
 </head>
 <body>
 <a class="saut" href="#liste">Aller à la liste des jeux</a>
@@ -66,11 +69,13 @@
     <a class="bouton" href="#scene" id="vers-ile">Retour à l'île</a>
   </header>
   <p class="dit">Les mêmes jeux, en simple liste, rangés par quartier.</p>
+  <p class="dit"><a class="bouton" href="../jeux/">Par où commencer ? Un petit choix par âge</a></p>
   <div id="liste-jeux"><p>La liste arrive…</p></div>
   <noscript><p>Cette page a besoin de JavaScript. Tous les jeux sont aussi sur <a href="../jeux/">le sommaire des jeux</a>.</p></noscript>
 </main>
 
 <script src="jeux.js"></script>
+<script src="../jeux/retour.js"></script>
 <script src="liste.js"></script>
 <script type="module" src="ile.js"></script>
 <script nomodule>document.documentElement.className += ' sans-3d';</script>

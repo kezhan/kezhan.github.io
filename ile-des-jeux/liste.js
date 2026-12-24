@@ -98,6 +98,8 @@
         var a = document.createElement('a');
         a.className = 'jeu';
         a.href = '../' + j.dossier + '/';
+        a.id = 'jeu-' + j.dossier;
+        a.addEventListener('click', function () { if (window.RETOUR) window.RETOUR.noter('ile', j.dossier, true); });      /* au retour, la liste se rouvre ici */
         a.appendChild(image(j, true));
         a.appendChild(texte('b', j.titre));
         a.appendChild(texte('span', j.texte));
@@ -118,5 +120,10 @@
 
   D.pret = Promise.all(D.jeux.map(function (j) {
     return existe(j).then(function (ok) { j.enLigne = ok; });
-  })).then(function () { dessiner(); return D; });
+  })).then(function () {
+    dessiner();
+    var ici = /^#jeu-[\w-]+$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+    if (ici) { ici.scrollIntoView({block: 'center', behavior: 'auto'}); ici.focus({preventScroll: true}); }
+    return D;
+  });
 })();

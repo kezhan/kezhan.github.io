@@ -26,6 +26,12 @@ window.ILE_DES_JEUX = {
     {id: 'monde', nom: 'Monde', couleur: '#e2574c'}
   ],
 
+  /* « Pour commencer », en haut de ../jeux/ : quatre jeux par âge, simples dès le premier écran, un par thème si possible. */
+  depart: {
+    4: ['jeu-couleurs', 'jeu-ferme', 'jeu-formes', 'jeu-melodies'],
+    7: ['jeu-robot', 'jeu-matiere', 'jeu-orthographe', 'jeu-tresor']
+  },
+
   jeux: [
     /* --- nombres et logique --- */
     {dossier: 'jeu-melodies', titre: "La boîte à mélodies", quartier: 'musique', lieu: 'melodies',
