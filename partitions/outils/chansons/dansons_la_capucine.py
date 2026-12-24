@@ -35,6 +35,66 @@ CHANSON = dict(
         我 们 来 跳 圆 圈 舞， | 家 里 没 有 面 包！
         邻 居 家 里 有 很 多， | 可 是 不 给 我 们。""",
   ),
+  # les autres couplets de la ronde : le vin, le feu, puis le plaisir
+  couplets=[
+    dict(
+      fr="""
+        Dan- sons la ca- pu- ci- ne, | y'a pas de vin chez nous~!
+        Y'en a chez la voi- si- ne, | mais ce n'est pas pour nous.""",
+      en="""
+        Let's dance the ca- pu- cine round, | we have no wine at home!
+        The neigh- bour has got plen- ty, | but none of it for us.""",
+      it="""
+        Bal- liam la cap- puc- ci- na, | a ca- sa vin non c'è~!
+        Ce n'è dal- la vi- ci- na, | pe- rò per noi non c'è.""",
+      lb="""
+        Mir dan- zen d'Ca- pu- ci- ne, | do- heem ass guer kee Wäin~!
+        D'No- pe- rin huet ge- nuch do, | mä dat ass net fir eis.""",
+      de="""
+        Wir tan- zen Ca- pu- ci- ne, | kein Wein ist hier im Haus~!
+        Die Nach- ba- rin hat wel- chen, | doch nicht für un- ser Haus.""",
+      zh="""
+        我 们 来 跳 圆 圈 舞， | 家 里 没 有 美 酒！
+        邻 居 家 里 有 很 多， | 可 是 不 给 我 们。"""),
+    dict(
+      fr="""
+        Dan- sons la ca- pu- ci- ne, | y'a pas de feu chez nous~!
+        Y'en a chez la voi- si- ne, | mais ce n'est pas pour nous.""",
+      en="""
+        Let's dance the ca- pu- cine round, | we have no fire at home!
+        The neigh- bour has got plen- ty, | but none of it for us.""",
+      it="""
+        Bal- liam la cap- puc- ci- na, | il fuo- co qui non c'è~!
+        Ce n'è dal- la vi- ci- na, | pe- rò per noi non c'è.""",
+      lb="""
+        Mir dan- zen d'Ca- pu- ci- ne, | do- heem ass kee Fei- er~!
+        D'No- pe- rin huet ge- nuch do, | mä dat ass net fir eis.""",
+      de="""
+        Wir tan- zen Ca- pu- ci- ne, | es gibt kein Feu- er hier~!
+        Die Nach- ba- rin hat wel- ches, | doch nicht für un- ser Haus.""",
+      zh="""
+        我 们 来 跳 圆 圈 舞， | 家 里 没 有 炉 火！
+        邻 居 家 里 有 很 多， | 可 是 不 给 我 们。"""),
+    dict(
+      fr="""
+        Dan- sons la ca- pu- ci- ne, | y'a du plai- sir chez nous~!
+        On pleur' chez la voi- si- ne, | on rit tou- jours chez nous.""",
+      en="""
+        Let's dance the ca- pu- cine round, | there's lots of fun at home!
+        They're cry- ing at the neigh- bour's, | we al- ways laugh at home.""",
+      it="""
+        Bal- liam la cap- puc- ci- na, | c'è~al- le- gri- a da noi~!
+        Pian- ge la mia vi- ci- na, | da noi si ri- de~o- gnor.""",
+      lb="""
+        Mir dan- zen d'Ca- pu- ci- ne, | do- heem ass et sou schéin~!
+        D'No- pe- rin, déi muss kräi- schen, | mir laa- chen ëm- mer- zou.""",
+      de="""
+        Wir tan- zen Ca- pu- ci- ne, | bei uns ist Freu- de da~!
+        Die Nach- ba- rin muss wei- nen, | wir la- chen im- mer- dar.""",
+      zh="""
+        我 们 来 跳 圆 圈 舞， | 家 里 充 满 欢 笑！
+        邻 居 家 里 在 哭 泣， | 我 们 总 是 在 笑。"""),
+  ],
   niveaux={
     5: dict(mg="<c g>4 <g, d>4 | <c g>2 | <c g>4 <g, d>4 | <c g>2 | <c g>4 <g, d>4 | <c g>2 | <f, c>4 <g, d>4 | <g, d>4 <c g>4"),
     # boum-tchac : la basse, puis l'accord
