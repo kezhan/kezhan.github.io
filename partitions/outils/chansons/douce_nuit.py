@@ -21,6 +21,7 @@ CHANSON = dict(
     f'2 f'4 | g'4. g'8 f'4 | g'4. g'8 g'4 | e'2. |
     d'2 d'4 | f'4. d'8 d'4 | c'2. | e'2. |
     g'4 g'4 e'4 | g'4. f'8 d'4 | c'2.~ | c'2.""",
+  doigts_cinq="5 5 5 3 5 5 5 3 2 2 2 1 1 5 4 4 5 5 4 5 5 5 3 4 4 5 5 4 5 5 5 3 2 2 4 2 2 1 3 5 5 3 5 4 2 1",
   accords="""
     C*3 | C*3 | C*3 | C*3 | G7*3 | G7*3 | C*3 | C*3 |
     F*3 | F*3 | C*3 | C*3 | F*3 | F*3 | C*3 | C*3 |
@@ -57,6 +58,71 @@ CHANSON = dict(
         多 少 慈 祥 也 多 少 天 真，
         静 享 天 赐 安 眠， _ | 静 _ 享 天 赐 安 眠。""",
   ),
+  # couplets 2 et 3 : ceux que l'on chante couramment (de : Mohr ; en : Young ; zh : 刘廷芳 ; fr, it, lb : traductions)
+  couplets=[
+    dict(
+      fr="""
+        Dou- _ ce nuit, | sain- _ te nuit~! | Les ber- gers | l'ont ap- pris
+        par les an- ges~; leur al- lé- lu- ia
+        chan- te~au loin et tout près, i- ci- bas~:
+        le Sau- veur, le voi- là, _ | le _ Sau- veur, le voi- là~!""",
+      en="""
+        Si- _ lent night, | ho- _ ly night~! | Shep- herds quake | at the sight~;
+        glo- ries stream _ from hea- ven a- far,
+        heav'n- ly hosts _ sing Al- le- lu- ia~!
+        Christ the Sa- viour is born, _ | Christ _ the Sa- viour is born~!""",
+      it="""
+        Dol- ce not- te, | san- ta not- te~! | I pa- stor | o- don già
+        gli~al- le- lu- ia de- gli~an- ge- li~in ciel,
+        che ri- suo- nan vi- ci- no~e lon- tan~:
+        Cri- sto~è na- to per noi, _ | Cri- _ sto~è na- to per noi~!""",
+      lb="""
+        Rou- _ eg Nuecht, | hel- _ leg Nuecht~! | D'Hier- den hunn | d'éischt ge- héiert
+        vun den En- ge- len d'Hal- le- lu- ja,
+        an et kléngt haart vu wäit a vun no~:
+        Christ, de Ret- ter ass do, _ | Christ, _ de Ret- ter ass do~!""",
+      de="""
+        Stil- _ le Nacht, | hei- li- ge Nacht~! | Hir- ten erst | kund- ge- macht~;
+        durch der En- gel Hal- le- lu- _ ja
+        tönt es laut _ von fern _ und nah~:
+        Christ, der Ret- ter ist da, _ | Christ, _ der Ret- ter ist da~!""",
+      zh="""
+        平 _ 安 夜， | 圣 _ 善 夜！ | 牧 羊 人， | 在 旷 野，
+        忽 然 看 见 了 天 上 光 华，
+        听 见 天 军 唱 哈 利 路 亚，
+        救 主 今 夜 降 生， _ | 救 _ 主 今 夜 降 生！"""),
+    dict(
+      fr="""
+        Dou- _ ce nuit, | sain- _ te nuit~! | Fils de Dieu, | tu sou- ris,
+        et l'a- mour sur ta bou- che fleu- rit,
+        car pour nous son- ne l'heu- re bé- nie,
+        ô Jé- sus, tu es né, _ | ô _ Jé- sus, tu es né~!""",
+      en="""
+        Si- _ lent night, | ho- _ ly night~! | Son of God, | love's pure light
+        ra- diant beams _ from thy ho- ly face
+        with the dawn _ of re- dee- ming grace,
+        Je- sus, Lord, at thy birth, _ | Je- _ sus, Lord, at thy birth~!""",
+      it="""
+        Dol- ce not- te, | san- ta not- te~! | Dio bam- bin, | ri- di tu,
+        e l'a- mo- re sul lab- bro ti sta,
+        che ci dà la sal- vez- za quag- giù,
+        o Ge- sù, sei con noi, _ | o _ Ge- sù, sei con noi~!""",
+      lb="""
+        Rou- _ eg Nuecht, | hel- _ leg Nuecht~! | Got- tes Jong, | o wéi laacht
+        Léift aus den- _ gem gëtt- le- che Mond,
+        well eis schléit _ déi ret- _ tend Stonn,
+        Christ, an den- ger Ge- buert, _ | Christ, _ an den- ger Ge- buert~!""",
+      de="""
+        Stil- _ le Nacht, | hei- li- ge Nacht~! | Got- tes Sohn, | o wie lacht
+        Lieb' aus dei- _ nem gött- li- chen Mund,
+        da uns schlägt _ die ret- ten- de Stund',
+        Christ, in dei- ner Ge- burt, _ | Christ, _ in dei- ner Ge- burt~!""",
+      zh="""
+        平 _ 安 夜， | 圣 _ 善 夜！ | 神 子 爱， | 光 皎 洁，
+        救 赎 宏 恩 的 黎 明 来 到，
+        圣 容 发 出 来 荣 光 普 照，
+        耶 稣 我 主 降 生， _ | 耶 _ 稣 我 主 降 生！"""),
+  ],
   niveaux={
     # La main gauche égrène l'accord comme une guitare (la première « Stille Nacht » fut accompagnée à la guitare)
     8: dict(pedale=True,

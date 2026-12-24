@@ -9,6 +9,7 @@ CHANSON = dict(
   melodie="""
     e'4 c'4 e'8 e'8 c'4 | d'8 e'8 f'8 e'8 d'8 g'8 e'8 c'8 | e'4 c'4 e'8 e'8 c'4 | d'8 e'8 f'8 e'8 d'8 g'8 c'4""",
   doigts="3 1 3 3 1 2 3 4 3 2 5 3 1 3 1 3 3 1 2 3 4 3 2 5 1",
+  doigts_cinq="3 1 3 3 1 2 3 4 3 2 5 3 1 3 1 3 3 1 2 3 4 3 2 5 1",
   cinq_doigts="""
     e'4 c'4 e'8 e'8 c'4 | d'8 e'8 f'8 e'8 d'8 g'8 e'8 c'8 | e'4 c'4 e'8 e'8 c'4 | d'8 e'8 f'8 e'8 d'8 g'8 c'4""",
   accords="""
