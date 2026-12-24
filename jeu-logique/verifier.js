@@ -83,6 +83,17 @@ var preuves = {
 };
 preuves.deduction = preuves.maisons;
 
+// la montée : dans chaque sorte de casse-tête, la taille ne redescend pas ; à 4 ans, sept pièces au plus à choisir
+[4, 7].forEach(function (age) {
+  var vu = {}, bon = true;
+  N[age].forEach(function (niv) {
+    var t = niv.type === 'grille' ? niv.spec.n * 100 + niv.trous : niv.type === 'tableau' ? niv.trous : niv.type === 'laby' ? niv.min : 0;
+    if (t < (vu[niv.type] || 0)) bon = false; vu[niv.type] = t;
+    if (age === 4 && niv.type === 'tableau' && niv.trous + niv.leurres > 6) bon = false;
+  });
+  dire(bon, age + ' ans : la taille monte sans revenir en arrière');
+  dire(/^Défi/.test(N[age][N[age].length - 1].nom), age + ' ans : le dernier parterre est annoncé comme un défi');
+});
 [4, 7].forEach(function (age) {
   console.log('\n=== ' + age + ' ans : ' + N[age].length + ' parterres ===');
   N[age].forEach(function (niv, i) {

@@ -70,7 +70,7 @@ L.MUETTES.forEach(function (d) {
 });
 // les machines des 4 ans qui apprennent des lettres : chaque lettre nouvelle revient assez souvent
 [[0, ['a', 'i', 'o']], [1, ['u', 'é']], [3, ['m', 'l', 's', 'r']], [4, ['p', 't', 'f', 'v', 'b', 'n']]].forEach(function (c) {
-  var r = L.ETAPES[4][c[0]].reserve(hasard(c[0] + 1));
+  var r = L.ETAPES[4].filter(function (e) { return e.memo === c[0]; })[0].reserve(hasard(c[0] + 1));
   c[1].forEach(function (x) { verif(r.filter(function (e) { return e.montre.son === x; }).length >= 2, 'machine ' + (c[0] + 1) + ' des 4 ans : la lettre ' + x + ' n’est presque jamais demandée'); });
 });
 
@@ -85,9 +85,9 @@ function controle(age, n, e) {
   if (e.k === 'choix') {
     var bons = e.options.filter(function (o) { return o.ok; }), cles = e.options.map(function (o) { return JSON.stringify(o.v).toLowerCase(); });
     verif(bons.length === 1, ou + bons.length + ' bonnes réponses');
-    verif(e.options.length >= (age === 4 && n > 0 ? 4 : 3), ou + 'pas assez de choix');   // la toute première machine ne connaît que trois lettres : a, i, o
+    verif(e.options.length >= 3 && e.options.length <= (age === 4 ? 3 : 4), ou + 'trois choix à 4 ans, trois ou quatre à 7 ans');
     if (age === 4) e.options.forEach(function (o) {   // à 4 ans, on ne propose que des lettres déjà présentées
-      var connues = L.CONNUES[n] || L.CONNUES[4];
+      var connues = L.CONNUES[L.ETAPES[4][n].memo] || L.CONNUES[4];
       if (o.k === 'lettre' || o.k === 'syll') o.v.toLowerCase().split('').forEach(function (x) { verif(connues.indexOf(x) >= 0, ou + 'la lettre « ' + x + ' » est proposée avant d’avoir été présentée'); });
     });
     verif(new Set(cles).size === cles.length, ou + 'deux choix identiques ' + cles.join(' '));
@@ -142,6 +142,8 @@ function controle(age, n, e) {
 [4, 7].forEach(function (age) {
   console.log(age + ' ans');
   verif(L.ETAPES[age].length >= 10, 'moins de dix étapes');
+  verif(L.ETAPES[age].map(function (e) { return e.memo; }).sort(function (x, y) { return x - y; }).every(function (m, i) { return m === i; }), 'chaque machine garde sa propre case dans la sauvegarde');
+  if (age === 4) verif(L.ETAPES[4].findIndex(function (e) { return /^Défi/.test(e.titre); }) === 7, 'les défis des 4 ans ne viennent qu’après les sept premières machines');
   L.ETAPES[age].forEach(function (et, n) {
     var ids = {}, tailles = [];
     for (var g = 1; g <= 40; g++) {

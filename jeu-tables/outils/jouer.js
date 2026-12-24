@@ -460,7 +460,7 @@ async function navigation(nav) {
   await clic(p, '.age[data-age="4"]'); await clic(p, '.potion[data-i="0"]'); await finirEtape(p);
   dit(!(await p.locator('#paquet').isVisible()) && await p.evaluate(() => typeof Paquet === 'undefined' && __tables.memoire().fait['4'][0] === true), 'sans paquet.js : la potion se termine, aucun paquet annoncé');
   dit(await p.locator('#fete i').count() === 0, 'mouvements réduits : pas de confettis');
-  const anim = await p.evaluate(() => { __tables.etape(7); return getComputedStyle(document.querySelector('.sauteuse')).transitionDuration; });
+  const anim = await p.evaluate(() => { __tables.etape(8); return getComputedStyle(document.querySelector('.sauteuse')).transitionDuration; });
   dit(parseFloat(anim) < 0.01 && !p.erreurs.length, 'mouvements réduits : transitions à ' + anim + ', aucune erreur');
   await p.context().close();
 

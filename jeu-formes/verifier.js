@@ -49,6 +49,15 @@ Object.keys(F.PETITS).forEach(function (nom) {
   dit(!pb.length && f.pieces.length >= 2 && f.pieces.length <= 6, nom + ' : ' + f.pieces.length + ' pièces' + (pb.length ? ' — ' + pb.join(', ') : ''));
 });
 
+// la montée : chaque place de sauvegarde sert une seule fois, le nombre de pièces des 4 ans ne saute pas de plus de deux
+// d'un défi au suivant dans une étape, et ce qui dépasse le CE1 est annoncé « Défi » dans la dernière étape
+[4, 7].forEach(function (age) {
+  dit(D[age].map(function (d) { return d.memo; }).sort(function (a, b) { return a - b; }).every(function (x, i) { return x === i; }), age + ' ans : une place de sauvegarde par défi');
+});
+D[7].forEach(function (d, i) {
+  var dur = (d.etapes || []).some(function (e) { return (e.parmi || [e]).some(function (x) { return x.quoi === 'perimetre'; }); });
+  if (dur) dit(i >= 2 * D.PAR_ETAPE[7] && /^Défi/.test(d.titre), 'le périmètre attend la dernière étape (' + (i + 1) + '. ' + d.titre + ')');
+});
 [4, 7].forEach(function (age) {
   console.log('Défis des ' + age + ' ans');
   dit(D[age].length >= 10 && D[age].length % D.PAR_ETAPE[age] === 0, D[age].length + ' défis, ' + D[age].length / D.PAR_ETAPE[age] + ' étapes');

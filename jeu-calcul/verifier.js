@@ -121,6 +121,20 @@ function derouler(id, q, source, pas, exp) {
     veut(Object.keys(parties).length > 20, { cle: m.id }, 'parties trop semblables (' + Object.keys(parties).length + ' sur 60)');
   });
 });
+// la plus grande réponse de chaque mission, aux niveaux 1, 2 et 3 : une borne franchie, ou un niveau 3 plus petit que le 1, est un souci
+var BORNES = {
+  4: { compter: [4, 7, 10], coup: [3, 5, 6], plus: [4, 7, 10], moins: [3, 6, 9], comparer: [8, 8, 8], reunir: [5, 7, 10], partager: [2, 4, 5], piste: [10, 10, 10], mains: [7, 9, 10] },
+  7: { dix: [5, 9, 9], double: [10, 20, 18], presque: [9, 13, 19], passer: [17, 15, 17], trois: [19, 19, 19], reculer: [12, 11, 10], dizaines: [90, 70, 96], avancer: [3, 4, 5], neuf: [18, 38, 77], probleme: [20, 20, 20] }
+};
+[4, 7].forEach(function (age) {
+  D[age].forEach(function (m) {
+    if (m.melange) return;
+    var max = [0, 0, 0];
+    m.reserve(Math.random).forEach(function (q) { var v = m.id === 'comparer' ? Math.max(q.a, q.b) : attendu(m.id, q); max[q.niv - 1] = Math.max(max[q.niv - 1], v); });
+    max.forEach(function (v, i) { veut(v > 0 && v <= BORNES[age][m.id][i], { cle: age + ' ans, ' + m.id }, 'niveau ' + (i + 1) + ' : réponse jusqu’à ' + v + ', permis ' + BORNES[age][m.id][i]); });
+    veut(m.plan.every(function (n, i) { return !i || n >= m.plan[i - 1]; }), { cle: m.id }, 'la mission redescend');
+  });
+});
 console.log(vus + ' défis relus, ' + etapes + ' étapes, ' + etats + ' états explorés.');
 console.log(soucis ? soucis + ' souci(s).' : 'Chaque défi a une solution, et une seule.');
 process.exit(soucis ? 1 : 0);

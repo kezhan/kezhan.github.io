@@ -120,6 +120,18 @@ function resume(e) {
 // 400 tirages. Chaque étape de chaque série doit garder une seule bonne réponse, et deux séries qui se suivent
 // ne doivent pas poser la même chose.
 var SERIES = { '4': 400, '7': 3 };
+// la montée : à 4 ans trois propositions au plus et un code de cinq dessins au plus, qui ne raccourcit jamais ; à 7 ans, les déductions en « Défi », après les codes
+(function () {
+  var long = 0, montee = true, petits = true, places;
+  D.enquetes['4'].forEach(function (q) { q.etapes.forEach(function (e) {
+    if (e.type === 'suite' && e.choix.length > 3 || e.type === 'intrus' && e.cartes.length > 5 || e.type === 'coffre' && (e.code.length > 5 || e.touches.length > 6)) petits = false;
+    if (e.type === 'coffre') { if (e.code.length < long) montee = false; long = e.code.length; }
+  }); });
+  dire(petits, '4 ans : pas trop de choix'); dire(montee, '4 ans : les codes s’allongent sans revenir en arrière');
+  places = D.enquetes['7'].map(function (q, i) { return q.etapes[0].type === 'deduction' ? i : -1; }).filter(function (i) { return i >= 0; });
+  dire(places.length === 2 && places.every(function (i) { return i >= 7 && /^Défi/.test(D.enquetes['7'][i].titre); }), '7 ans : les coffres à déduire sont des défis, à la fin');
+  Object.keys(D.enquetes).forEach(function (a) { dire(D.enquetes[a].map(function (q) { return q.memo; }).sort().join('') === '0123456789', a + ' ans : une place de sauvegarde par enquête'); });
+})();
 Object.keys(D.enquetes).forEach(function (age) {
   console.log('\n' + age + ' ans : ' + D.enquetes[age].length + ' enquêtes');
   D.serie(age, 0).forEach(function (q, i) {

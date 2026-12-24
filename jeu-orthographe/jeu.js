@@ -125,16 +125,17 @@
     etat.age = age; document.body.dataset.age = age; montrer('carte');
     $('carteSur').textContent = age + ' ans · ' + nbFaits(age) + ' sur ' + Mots.M[age].length + ' missions réussies';
     var ol = $('missions'); ol.innerHTML = ''; ol.dataset.n = Mots.M[age].length;
-    var ouvert = true, prochain = null;
+    var avant = 1, prochain = null;
     Mots.M[age].forEach(function (m, i) {
-      var fait = mem.p[age][m.id] || 0, li = el('li'), b = el('button', 'mission' + (fait ? ' fait' : '') + (ouvert ? '' : ' ferme'));
+      // ouverte si elle est déjà réussie ou si la précédente l'est : une mission gagnée ne se referme jamais
+      var fait = mem.p[age][m.id] || 0, ouvert = !!(fait || avant), li = el('li'), b = el('button', 'mission' + (fait ? ' fait' : '') + (ouvert ? '' : ' ferme'));
       b.type = 'button'; b.dataset.i = i; b.disabled = !ouvert;
       b.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="ico">' + Images.image(m.icone) + '</span><b>' + typo(m.titre) + '</b>' +
         (ouvert ? etoilesHtml(fait) : '<span class="cadenas" aria-label="Mission fermée : réussis d’abord la précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none"/><rect x="5" y="11" width="14" height="10" rx="3"/></svg></span>');
       if (ouvert && !fait && prochain === null) { prochain = b; b.classList.add('prochain'); }
       b.addEventListener('click', function () { son.clic(); lancer(i); });
       li.appendChild(b); ol.appendChild(li);
-      if (!fait) ouvert = false;
+      avant = fait;
     });
     if (age === 4) dire('Choisis une image pour jouer avec Pépin !');
     if (prochain && prochain.scrollIntoView) prochain.scrollIntoView({ block: 'nearest' });

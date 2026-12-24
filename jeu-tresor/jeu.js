@@ -99,14 +99,14 @@
   }
   function liste() { return D.missions[etat.age]; }
   function faits() { return memo.fait[etat.age] || (memo.fait[etat.age] = []); }
-  function prochaine() { var f = faits(), i; for (i = 0; i < liste().length; i++) if (!f[i]) return i; return -1; }
+  function prochaine() { var f = faits(), i; for (i = 0; i < liste().length; i++) if (!f[liste()[i].memo]) return i; return -1; }
   // rejouer une île déjà gagnée donne une autre carte : on compte les fois (absent des anciennes sauvegardes : zéro)
   function fois() { var f = memo.fois || (memo.fois = {}); return f[etat.age] || (f[etat.age] = []); }
-  function tirage() { return (memo.serie[etat.age] || 0) + 1009 * (fois()[etat.i] || 0); }
+  function tirage() { return (memo.serie[etat.age] || 0) + 1009 * (fois()[liste()[etat.i].memo] || 0); }
   function nouvelleSerie() { memo.fait[etat.age] = []; fois().length = 0; memo.serie[etat.age] = (memo.serie[etat.age] || 0) + 1; garder(); }
   function fil(ici) {
     var o = $('#fil'), f = faits(); o.innerHTML = '';
-    liste().forEach(function (q, i) { var li = el('li', (f[i] ? 'ok' : '') + (i === ici ? ' ici' : '')); li.setAttribute('aria-label', 'Île ' + (i + 1) + (f[i] ? ' : trésor trouvé' : '')); o.appendChild(li); });
+    liste().forEach(function (q, i) { var li = el('li', (f[q.memo] ? 'ok' : '') + (i === ici ? ' ici' : '')); li.setAttribute('aria-label', 'Île ' + (i + 1) + (f[q.memo] ? ' : trésor trouvé' : '')); o.appendChild(li); });
   }
   function choisirAge(a) {
     etat.age = a; corps.dataset.age = a;
@@ -117,13 +117,13 @@
     ecran('tableau'); fil(-1);
     var o = $('#iles'), f = faits(), p = prochaine(), b2 = $('#butin'); o.innerHTML = ''; b2.innerHTML = '';
     liste().forEach(function (q, i) {
-      var li = el('li'), b = el('button', 'ileB' + (f[i] ? ' ok' : '') + (i === p ? ' prochaine' : '')), t = el('li', f[i] ? 'ok' : '', X.tresor(q.tresor));
+      var li = el('li'), b = el('button', 'ileB' + (f[q.memo] ? ' ok' : '') + (i === p ? ' prochaine' : '')), t = el('li', f[q.memo] ? 'ok' : '', X.tresor(q.tresor));
       b.style.setProperty('--i', i);
-      b.innerHTML = '<span class="terre">' + X.ile(i) + (f[i] ? '<span class="prise">' + X.tresor(q.tresor) + '</span>' : '<span class="num">' + (i + 1) + '</span>') + '</span><b>' + q.titre + '</b>';
-      b.setAttribute('aria-label', 'Île ' + (i + 1) + ' : ' + q.titre + (f[i] ? ' (trésor trouvé)' : ''));
+      b.innerHTML = '<span class="terre">' + X.ile(i) + (f[q.memo] ? '<span class="prise">' + X.tresor(q.tresor) + '</span>' : '<span class="num">' + (i + 1) + '</span>') + '</span><b>' + q.titre + '</b>';
+      b.setAttribute('aria-label', 'Île ' + (i + 1) + ' : ' + q.titre + (f[q.memo] ? ' (trésor trouvé)' : ''));
       b.addEventListener('click', function () { audio(); son.tap(); ouvrir(i); });
       li.appendChild(b); o.appendChild(li);
-      t.setAttribute('aria-label', f[i] ? D.tresors[q.tresor] : 'trésor encore caché'); b2.appendChild(t);
+      t.setAttribute('aria-label', f[q.memo] ? D.tresors[q.tresor] : 'trésor encore caché'); b2.appendChild(t);
     });
     sillage(); apres(700, sillage);
     etat.carte = p < 0 ? 'Tu as trouvé tous les trésors ! Touche une île pour y retourner.' : 'Touche le rond rouge qui bouge : c’est l’île numéro ' + (p + 1) + '.';
@@ -190,7 +190,7 @@
     humeur('content');
     if (etat.e < q.etapes.length - 1) { confettis(26, 0.5, 0.45); etat.e++; etat.def = null; apres(500, etape); return; }
     nettoyer(true);
-    var f = faits(), neuf = !f[etat.i], chute = q.chute; f[etat.i] = 1; fois()[etat.i] = (fois()[etat.i] || 0) + 1; garder();
+    var f = faits(), neuf = !f[q.memo], chute = q.chute; f[q.memo] = 1; fois()[q.memo] = (fois()[q.memo] || 0) + 1; garder();
     $('#objet').innerHTML = X.tresor(q.tresor); $('#chute').textContent = typo(chute);
     $('#trouve').hidden = false;
     son.tresor(); apres(500, function () { confettis(80, 0.5, 0.45); fil(etat.i); if (neuf) { var li = $('#fil').children[etat.i]; if (li) li.classList.add('pop'); } });

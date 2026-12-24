@@ -47,9 +47,9 @@ var quatre = [
   { nb: 2, pool: [ordre(10, 5), ordre(10, 6), ordre(10, 4)] },
   { nb: 2, pool: [7, 4, 8, 6, 9, 3].map(function (k) { return manque(10, [k]); }) },
   { nb: 1, pool: [ordre(10, 2), ordre(10, 3)] },
-  { nb: 2, pool: [9, 8, 7, 6].map(function (la) { return complete(10, la); }) },
+  { nb: 2, pool: [5, 4, 3, 2].map(function (la) { return complete(6, la); }) },
   { nb: 2, pool: [[3, 7], [4, 8], [2, 6], [5, 9], [6, 8]].map(function (t) { return manque(10, t); }) },
-  { nb: 2, pool: [7, 5, 6, 4, 3].map(function (la) { return complete(10, la); }) }
+  { nb: 2, pool: [9, 8, 7, 6].map(function (la) { return complete(10, la); }) }      // le défi de la fin : les amis de 10 (plutôt grande section)
 ];
 
 /* ───────── 7 ans ───────── */
@@ -63,15 +63,15 @@ function lis(d, u) { return { t: 'lis', d: d, u: u, choix: choixNombre(d, u), re
 
 var sept = [
   { titre: 'Des groupes égaux', nb: 3, pool: [[3, 4], [2, 3], [4, 2], [3, 2], [2, 5], [4, 3], [3, 3], [2, 4]].map(function (p) { return charge(p[0], p[1]); }) },
+  { titre: 'Dizaines et unités', nb: 3, pool: [23, 34, 41, 52, 16, 30, 45, 27, 63, 38].map(compose) },
+  { titre: 'Dizaines et unités', nb: 3, pool: [[4, 7], [2, 5], [6, 3], [3, 8], [5, 0], [7, 2], [1, 9], [8, 4], [9, 1], [3, 6]].map(function (p) { return lis(p[0], p[1]); }) },
   { titre: 'Table de 2', nb: 3, pool: table(2) },
   { titre: 'Table de 10', nb: 3, pool: table(10) },
   { titre: 'Table de 5', nb: 3, pool: table(5) },
-  { titre: 'Dizaines et unités', nb: 3, pool: [23, 34, 41, 52, 16, 30, 45, 27, 63, 38].map(compose) },
+  { titre: 'Wagons fermés\u00a0: 2, 5 et 10', nb: 3, pool: melange(table(2, 1).slice(0, 5).concat(table(5, 1).slice(0, 5), table(10, 1).slice(0, 4))) },
   { titre: 'Table de 3', nb: 3, pool: table(3) },
   { titre: 'Table de 4', nb: 3, pool: table(4) },
-  { titre: 'Wagons fermés\u00a0: 2, 5 et 10', nb: 3, pool: melange(table(2, 1).slice(0, 5).concat(table(5, 1).slice(0, 5), table(10, 1).slice(0, 4))) },
-  { titre: 'Dizaines et unités', nb: 3, pool: [[4, 7], [2, 5], [6, 3], [3, 8], [5, 0], [7, 2], [1, 9], [8, 4], [9, 1], [3, 6]].map(function (p) { return lis(p[0], p[1]); }) },
-  { titre: 'Wagons fermés\u00a0: 3 et 4', nb: 3, pool: melange(table(3, 1).slice(0, 7).concat(table(4, 1).slice(0, 7))) }
+  { titre: 'Défi\u00a0: wagons fermés, 3 et 4', nb: 3, pool: melange(table(3, 1).slice(0, 7).concat(table(4, 1).slice(0, 7))) }
 ];
 
 /* ───────── vérification, par un autre chemin ───────── */
@@ -90,7 +90,7 @@ function verifie(q, age) {
     exige(q.trous.every(function (k) { return unSeul(q.choix, k); }) && q.choix.length >= 3 && q.choix.every(function (x) { return x >= 1 && x <= 10; }), 'choix', q);
   } else if (q.t === 'complete') {
     var places = 0; for (var i = q.la; i < q.total; i++) places++;
-    exige((q.total === 5 || q.total === 10) && q.la >= 0 && places >= 1, 'bornes', q);
+    exige((q.total === 5 || q.total === 6 || q.total === 10) && q.la >= 0 && places >= 1, 'bornes', q);
     exige(unSeul(q.choix, places) && q.choix.length === 3 && q.choix.every(function (x) { return x >= 1 && x <= 7; }), 'choix', q);
     exige(q.la + places === q.total, 'complément', q);
   } else if (q.t === 'fois' || q.t === 'charge') {
@@ -110,6 +110,8 @@ function verifie(q, age) {
 var tout = { '4': quatre, '7': sept };
 Object.keys(tout).forEach(function (age) {
   exige(tout[age].length === 10, 'il faut 10 étapes', age);
+  // la montée : les amis de 10 et les wagons fermés seulement dans les dernières gares, les tables après les dizaines
+  tout[age].forEach(function (e, i) { e.pool.forEach(function (q) { exige(!(q.t === 'complete' && q.total === 10 && i < 9) && !(q.ferme && i < 6) && !(q.t === 'fois' && i < 3) && !(q.t === 'fois' && q.b > 5 && q.b !== 10), 'trop tôt', q); }); });
   tout[age].forEach(function (e) {
     exige(e.pool.length >= e.nb + 1, 'réserve trop courte', e);
     exige(uniques(e.pool.map(function (q) { var c = JSON.parse(JSON.stringify(q)); delete c.tas; delete c.choix; delete c.paquets; return JSON.stringify(c); })).length === e.pool.length, 'la même question deux fois dans une réserve', e.pool.map(function (q) { return q.t; }));

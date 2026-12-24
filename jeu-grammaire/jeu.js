@@ -156,7 +156,8 @@
   }
 
   /* ───────────── le programme ───────────── */
-  function ouvert(i) { var m = D.MISSIONS[etat.age]; return i === 0 || !!mem.faits[etat.age][m[i - 1].id]; }
+  // ouvert si le précédent est réussi, ou s'il l'est déjà lui-même : un numéro gagné ne se referme jamais
+  function ouvert(i) { var m = D.MISSIONS[etat.age], f = mem.faits[etat.age]; return i === 0 || !!f[m[i].id] || !!f[m[i - 1].id]; }
   function etoiles(n) { var s = ''; for (var i = 0; i < 3; i++) s += G.etoile(i < n ? 'et pleine' : 'et'); return s; }
   function programme(parle) {
     var age = etat.age, liste = D.MISSIONS[age], faits = mem.faits[age], prochain = -1;
@@ -181,8 +182,11 @@
   }
 
   /* ───────────── une mission ───────────── */
+  var rates = {};
   function lancer(i) {
     var m = D.MISSIONS[etat.age][i], r = D.REGLES[etat.age];
+    // un numéro raté se rejoue avec une réussite de moins à obtenir : on ne reste pas bloqué
+    if (rates[etat.age + m.id]) r = { objectif: r.objectif - 1, total: r.total, lot: r.lot, court: r.court };
     etat.im = i; etat.mission = m; etat.regle = r;
     etat.file = m.tirage(Math.random, r.lot); etat.k = 0;
     etat.premiers = 0; etat.erreurs = 0; etat.resultats = [];
@@ -293,9 +297,10 @@
       plusTard(function () { fete.gerbe(innerWidth * 0.3, innerHeight * 0.62, dernier ? 70 : 40); fete.gerbe(innerWidth * 0.7, innerHeight * 0.62, dernier ? 70 : 40); }, 200);
     } else {
       $('#bravoTitre').textContent = 'Presque !';
-      var pl = etat.premiers > 1 ? 's' : '';
-      texte = age === 7 ? etat.premiers + ' bonne' + pl + ' réponse' + pl + ' du premier coup sur ' + r.total + '. Il en faut ' + r.objectif + ' pour réussir le numéro : on le répète encore une fois ?'
-        : (etat.premiers ? 'Tu as déjà ' + etat.premiers + ' étoile' + pl + ' !' : 'Les étoiles arrivent !') + ' Il en faut ' + r.objectif + ' pour réussir le numéro. On rejoue ?';
+      rates[age + m.id] = true;
+      var cible = D.REGLES[age].objectif - 1, pl = etat.premiers > 1 ? 's' : '';
+      texte = age === 7 ? etat.premiers + ' bonne' + pl + ' réponse' + pl + ' du premier coup sur ' + r.total + '. Cette fois, il en faudra ' + cible + ' : on le répète encore une fois ?'
+        : (etat.premiers ? 'Tu as déjà ' + etat.premiers + ' étoile' + pl + ' !' : 'Les étoiles arrivent !') + ' Cette fois, il en faudra ' + cible + '. On rejoue ?';
       son.presque();
     }
     $('#bravoEtoiles').innerHTML = etoiles(n);

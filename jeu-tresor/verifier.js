@@ -185,6 +185,14 @@ Object.keys(D.missions).forEach(function (age) {
   var M = D.missions[age], tresors = M.map(function (q) { return q.tresor; });
   console.log('\n' + age + ' ans : ' + M.length + ' missions');
   dire(M.length === 10 && uniques(tresors) && tresors.every(function (t) { return D.tresors[t]; }) && tresors[9] === 'coffre', 'dix missions, dix trésors différents, le grand coffre à la fin');
+  dire(M.map(function (q) { return q.memo; }).sort().join('') === '0123456789', 'une place de sauvegarde par mission');
+  // la montée : dans une même sorte de carte, les flèches s'allongent et les choix restent à la portée de l'âge ; ce qui dépasse l'âge est un « Défi » en fin de voyage
+  if (age === '4') (function () {
+    var n = 0, bon = true;
+    M.forEach(function (q) { q.etapes.forEach(function (d) { if (d.type === 'fleches') { if (d.n < n || d.n > 6) bon = false; n = d.n; } if (d.type === 'plan' && d.n > 5 || d.type === 'ou' && d.autres.length > 2) bon = false; }); });
+    dire(bon, 'flèches de plus en plus longues (6 au plus), cinq dessins au plus sur le plan');
+  })();
+  M.forEach(function (q, i) { if (q.etapes.some(function (d) { return d.type === 'noeuds' || d.mot === 'gauche'; })) dire(i >= 7 && /^Défi/.test(q.titre), 'défi annoncé, vers la fin : ' + q.titre); });
   M.forEach(function (q, i) {
     if (!q.titre || !q.chute || !q.etapes.length) dire(false, (i + 1) + ' ' + q.titre, 'titre, chute ou étapes manquants');
     q.etapes.forEach(function (def, j) {
