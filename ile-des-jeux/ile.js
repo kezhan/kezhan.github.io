@@ -1115,6 +1115,7 @@ function demarrer(gltf) {
     memoire(null);
     sauter(l, 1);
     approche = {l, quand: performance.now()};
+    dire('On s\'approche ! Touche le lieu que tu veux.');
     voler({az: etat.az, pol, dist, cible, ox: 0, oy: 0}, 1.1);
     return true;
   }

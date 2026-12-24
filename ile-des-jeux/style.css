@@ -64,7 +64,7 @@ h1 { margin: 0; padding: 4px 20px 2px; border: 3px solid var(--encre); border-ra
 #quartiers button:first-child { margin-left: auto; }
 #quartiers button:last-child { margin-right: auto; }
 #quartiers button::before { content: ""; width: 20px; height: 20px; border: 3px solid var(--encre); border-radius: 50%; background: var(--quartier); }
-#quartiers button[aria-pressed="true"] { background: var(--quartier); color: #fff; text-shadow: 0 1px 0 rgba(29, 35, 64, .6); transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 35, 64, .85); }
+#quartiers button[aria-pressed="true"] { background: var(--quartier); transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 35, 64, .85); }
 #quartiers button[aria-pressed="true"]::before { background: #fff; }
 
 #etiquette { position: absolute; right: max(16px, env(safe-area-inset-right)); top: 50%; width: min(320px, 34vw); padding: 0 0 16px; overflow: hidden;
@@ -81,7 +81,7 @@ h1 { margin: 0; padding: 4px 20px 2px; border: 3px solid var(--encre); border-ra
 #etiquette h2 { margin: 2px 16px 0; font-size: 25px; font-weight: 800; line-height: 1.12; }
 #etiquette .quoi { margin: 6px 16px 0; font-size: 17px; line-height: 1.28; }
 #etiquette .jouer { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; margin: 14px 16px 0; border: 3px solid var(--encre); border-radius: 20px;
-  background: #58c26b; color: #fff; font-size: 26px; font-weight: 800; text-decoration: none; text-shadow: 0 2px 0 rgba(29, 35, 64, .45); box-shadow: 0 5px 0 rgba(29, 35, 64, .85); }
+  background: #2c8a45; color: #fff; font-size: 26px; font-weight: 800; text-decoration: none; text-shadow: 0 2px 0 rgba(29, 35, 64, .45); box-shadow: 0 5px 0 rgba(29, 35, 64, .85); }
 #etiquette .jouer::after { content: ""; border: 11px solid transparent; border-left: 17px solid #fff; border-right: 0; filter: drop-shadow(0 2px 0 rgba(29, 35, 64, .45)); }
 #etiquette .jouer:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(29, 35, 64, .85); }
 #etiquette .fermer { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 3px solid var(--encre);
@@ -138,6 +138,9 @@ h1 { margin: 0; padding: 4px 20px 2px; border: 3px solid var(--encre); border-ra
 #liste { max-width: 1240px; margin: 0 auto; padding: 28px 16px 48px; outline: none; }
 #liste > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
 #liste h2 { margin: 0; font-size: clamp(28px, 4vw, 40px); font-weight: 800; line-height: 1.1; }
+#liste { display: flex; flex-direction: column; }
+#liste-jeux { order: 1; }
+#liste .depart { margin: 6px 0 0; } #liste .depart .bouton { background: var(--or); white-space: normal; }
 #liste .dit { margin: 4px 0 6px; font-size: 18px; }
 #liste h3 { display: flex; align-items: center; gap: 10px; margin: 26px 0 12px; font-size: 24px; font-weight: 800; line-height: 1.1; }
 #liste h3::before { content: ""; width: 22px; height: 22px; border: 3px solid var(--encre); border-radius: 50%; background: var(--quartier); }
