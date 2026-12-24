@@ -44,6 +44,59 @@ CHANSON = dict(
         大 家 来 | 唱 歌， | 大 家 来 | 跳 舞，
         春 天， | 春 天 | 就 要 来 | 到。""",
   ),
+  # les couplets 2 et 3 de Hoffmann von Fallersleben (1835) ; les autres langues les traduisent
+  couplets=[
+    dict(
+      fr="""
+        Cou- cou, | cou- cou, | crie- t-il sans | fin~:
+        Viens dans la | plai- ne, | prés et grands | chê- nes~!
+        Prin- temps, | prin- temps, | viens donc en- | fin~!""",
+      en="""
+        Cuck- oo, | cuck- oo | calls with- out | end:
+        Come to the | mead- ows, | fields and the | wood- lands!
+        Spring- time, | spring- time, | come back a- | gain!""",
+      it="""
+        Cu- cù, | cu- cù, | can- ta di | più:
+        Vie- ni nei | cam- pi, | bo- schi~e nei | pra- ti!
+        Pri- ma- | ve- ra, | vie- ni quag- | giù!""",
+      lb="""
+        Ku- ckuck, | Ku- ckuck | rifft ou- ni | Enn:
+        Kommt an déi | Fel- der, | Wi- sen a | Bë- scher!
+        Fréi- joer, | Fréi- joer, | komm dach ge- | schwënn!""",
+      de="""
+        Ku- ckuck, | Ku- ckuck | lässt nicht sein | Schrei'n:
+        Komm in die | Fel- der, | Wie- sen und | Wäl- der!
+        Früh- ling, | Früh- ling, | stel- le dich | ein!""",
+      zh="""
+        布 谷， | 布 谷， | 叫 个 不 | 停：
+        快 到 田 | 野 里， | 草 地 和 | 树 林！
+        春 天， | 春 天， | 快 快 来 | 临！"""),
+    dict(
+      fr="""
+        Cou- cou, | cou- cou, | vail- lant hé- | ros~!
+        Ta chan- son | ga- gne | dans la cam- | pa- gne~:
+        l'hi- ver, | l'hi- ver | fuit au ga- | lop.""",
+      en="""
+        Cuck- oo, | cuck- oo, | he- ro so | bold!
+        What you were | sing- ing | now is be- | gin- ning:
+        win- ter, | win- ter | leaves with the | cold.""",
+      it="""
+        Cu- cù, | cu- cù, | bra- vo sei | tu!
+        Quel che can- | ta- vi | og- gi~è~av- ve- | ra- to:
+        ge- lo, | ge- lo | non tor- na | più.""",
+      lb="""
+        Ku- ckuck, | Ku- ckuck, | du bass en | Held!
+        Wat~s du ge- | son- gen, | ass dir ge- | lon- gen:
+        Wan- ter, | Wan- ter | raumt e- lo | d'Feld.""",
+      de="""
+        Ku- ckuck, | Ku- ckuck, | treff- li- cher | Held!
+        Was du ge- | sun- gen, | ist dir ge- | lun- gen:
+        Win- ter, | Win- ter | räu- met das | Feld.""",
+      zh="""
+        布 谷， | 布 谷， | 了 不 起 | 啊！
+        你 唱 过 | 的 歌， | 都 已 成 | 真 了：
+        冬 天， | 冬 天， | 就 要 走 | 啦。"""),
+  ],
   niveaux={
     # La main gauche roule : le coucou piqué, la suite liée
     8: dict(pedale=True,
