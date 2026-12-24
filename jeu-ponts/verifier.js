@@ -70,5 +70,7 @@ function pile(niv, ordre) {
     }
   });
 });
+// à 4 ans on ne lit pas : la phrase dite nomme le geste, et reste courte
+C[4].concat([C.libre[4]]).forEach(function (n, i) { dire(/[Tt]ouche/.test(n.dire) && n.dire.length <= 80, '4 ans, chantier ' + (i + 1) + ' : « ' + n.dire + ' »'); });
 console.log(erreurs ? '\n' + erreurs + ' écart(s).' : '\nTous les chantiers sont réussissables.');
 process.exit(erreurs ? 1 : 0);
