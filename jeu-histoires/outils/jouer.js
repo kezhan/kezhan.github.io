@@ -192,7 +192,7 @@ async function choisir(S, age, id, erreur, ou) {     // une question à choix
 }
 async function lire(S, ou, parle) {     // tourne une page ; rend faux à la dernière
   var fin = await S.page.evaluate(function () { return !/La suite/.test(document.querySelector('#l-apres').textContent); }); await pause(60); await verifier(S, ou); await photo(S, ou);
-  if (parle) { await attendre(S, function () { var t = document.querySelector('.texte-page').textContent.replace(/[^a-zà-ÿ]/gi, '').slice(-20), d = (window.__dit.slice(-1)[0] || '').replace(/[^a-zà-ÿ]/gi, ''); return d.slice(-20) === t; }, 0, ou + ' : la page n’est pas lue à voix haute', 4000); }
+  if (parle) { await attendre(S, function () { var t = document.querySelector('.texte-page').textContent.replace(/[^a-zà-ÿ]/gi, '').slice(-20), d = (window.__dit.slice(-1)[0] || '').replace(/ Touche le gros bouton pour tourner la page\.$/, '').replace(/[^a-zà-ÿ]/gi, ''); return d.slice(-20) === t; }, 0, ou + ' : la page n’est pas lue à voix haute', 4000); }
   await agir(S, '#l-apres', ou); return !fin;
 }
 async function ranger(S, erreur, ou) {     // les cartes dans l'ordre ; deux fautes d'abord : la première carte doit se ranger toute seule
