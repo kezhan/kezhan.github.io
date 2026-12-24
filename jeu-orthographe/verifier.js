@@ -136,6 +136,94 @@ var REMPLACE = { a: 'avait', 'à': 'avait', est: 'était', et: 'était', on: 'il
   });
 });
 
+// ───────── les premières missions (petits.js) et les grandes (grands.js) : elles ne se voient qu'avec un joueur
+(function () {
+  require('./petits.js'); require('./grands.js'); var P = Mots.M[3], G = Mots.M[9], N = Mots.NOMS;
+  function toutes(l) { return [].concat.apply([], l.map(function (m) { return m.q.concat(m.plus || []).map(function (q) { return { m: m, q: q }; }); })); }
+  function plat(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function propre(t) { return t && !/['"]|\.\.|  |undefined|null|NaN/.test(t.replace(/…/g, '')); }
+  function typo(t) { return propre(t) && !/[^\s][?!:;»]/.test(t.replace(/[?!]\./g, '')) && !/«\S/.test(t); }
+  lignes.push(''); lignes.push('Âges et ordre');
+  dit(Mots.AGES[3].concat(Mots.AGES[4]).length === 14 && Mots.AGES[7].concat(Mots.AGES[9]).every(function (a, i, l) { return a > 0 && (!i || a > l[i - 1]); }), 'les niveaux de 7 puis de 9 montent sans trou');
+  [3, 4, 7, 9].forEach(function (a) { dit(Mots.AGES[a].length === Mots.M[a].length && Mots.AGES[a].every(function (x, i, l) { return !i || x > l[i - 1]; }), 'série ' + a + ' : un niveau par mission, qui monte'); });
+  dit(Math.max.apply(null, Mots.AGES[3]) < 4 && Mots.AGES[9][0] <= 9 && Mots.AGES[9][11] > 12, 'la série facile reste sous 4 ans, la grande va de 9 à 12 ans');
+  var SANS = /^(son|muet|age|prise|serie|series|fois|vu|vus|paquets|recus|jour|date|galerie|dessins|palette|tour|ou|srs|mots|record|metres|robe|libre|biblio|films|flocons|lettre|boucle|airs|boite|brouillon|songs|slot|eye|prenom|cahier|niveau|mode|parties|aveugle|lire|defis|cours|ecrit|photos|album|carnet|boule|qualite)$/;
+  P.concat(G).forEach(function (m) { if (SANS.test(m.id) || Images.noms.indexOf(m.icone) < 0) dit(false, 'mission ' + m.id + ' : nom ignoré par joueurs.js, ou icône absente'); });
+  P.concat(G).forEach(function (m) { for (var ok = true, n = 0; n < 100; n++) { var t = Mots.tirage(m); ok = ok && t.length === m.q.length && sansDoublon(t); } if (!ok) dit(false, 'tirage de ' + m.id); });
+
+  lignes.push(''); lignes.push('Premières missions : ' + P.length);
+  dit(P.length >= 6 && P.every(function (m) { return m.q.length === 3 && m.plus.length === 3; }), 'missions courtes : trois questions, trois en réserve');
+  // ce que chaque devinette demande, retrouvé ici sans lire la réponse du jeu
+  var SENS = { 'Qui fait miaou ?': ['chat'], 'Qu’est-ce qu’on met sur la tête ?': ['chapeau'], 'Où est-ce qu’on dort, la nuit ?': ['lit'], 'Qui vit dans l’eau ?': ['poisson', 'dauphin'], 'Qu’est-ce qu’on met au pied ?': ['chaussure'], 'Qui porte sa maison sur son dos ?': ['escargot'],
+    'Où est l’animal ?': ['chat', 'lapin', 'elephant', 'poisson', 'escargot'], 'Qu’est-ce qui se mange ?': ['banane', 'citron', 'gateau', 'pain', 'lapin', 'poisson', 'escargot'], 'Qu’est-ce qu’on met pour s’habiller ?': ['pantalon', 'chapeau', 'chaussure'], 'Qu’est-ce qui roule sur la route ?': ['bus', 'moto', 'velo'],
+    'Qu’est-ce qui fait de la musique ?': ['tambour', 'guitare'], 'Qu’est-ce qui brille dans le ciel ?': ['soleil', 'lune'] };
+  toutes(P).forEach(function (x) {
+    var q = x.q, pb = [], a, b, m; if (!typo(q.dit) || !typo(q.oui) || !typo(q.non)) pb.push('texte'); if (q.dit.length > 60 || q.non.length > 80) pb.push('phrase trop longue');
+    if (q.t === 'jumelle') { if (q.lettre === q.autre || !/^[A-Z]$/.test(q.lettre + '') || !/^[A-Z]$/.test(q.autre) || /OQ|QO|IL|LI|IT$|MN|NM/.test(q.lettre + q.autre) || q.non.indexOf('la lettre ' + q.autre + '.') < 0) pb.push('lettres trop proches'); }
+    else {
+      a = q.mot.split('*'); b = q.autre.split('*'); if (!LEX[a[0]] || !LEX[b[0]] || !N[a[0]] || q.mot === q.autre) pb.push('dessins');
+      if ((m = /^Où est (l[ea] |l’)(.*) \?$/.exec(q.dit)) && !SENS[q.dit]) { if (m[1] + m[2] !== N[q.mot] || m[1] + m[2] === N[q.autre] || LEX[q.mot].mot !== m[2]) pb.push('le mot demandé n’est pas le bon'); }
+      else if (m = /^Où y a-t-il (une? seule?|trois) (.*) \?$/.exec(q.dit)) { if ((m[1] === 'trois') !== (a[1] === '3') || a[0] !== b[0] || m[2].replace(/[sx]$/, '') !== LEX[a[0]].mot || /une/.test(m[1]) !== /^la /.test(N[a[0]]) && m[1] !== 'trois') pb.push('le nombre'); }
+      else if (!SENS[q.dit] || SENS[q.dit].indexOf(q.mot) < 0 || SENS[q.dit].indexOf(q.autre) >= 0) pb.push('devinette : zéro ou deux réponses');
+    }
+    dit(!pb.length, x.m.id + ' · ' + q.dit + ' → ' + (q.lettre || q.mot) + ' / ' + q.autre + (pb.length ? ' — ' + pb.join(' ; ') : ''));
+  });
+
+  lignes.push(''); lignes.push('Grandes missions : ' + G.length); dit(G.length >= 8 && sansDoublon(G.map(function (m) { return m.id; })), 'au moins huit missions, toutes différentes');
+  var ecrits = toutes(G).map(function (x) { return x.q.texte || x.q.ecrit; }); dit(sansDoublon(ecrits), ecrits.length + ' questions, toutes différentes');
+  // une terminaison annoncée par l'explication se retrouve dans la bonne réponse
+  function accord(aide, bon) {
+    var f = /féminin pluriel/.test(aide) ? /es$/ : /féminin singulier|au féminin\.$/.test(aide) ? /[^s]$/ : /masculin pluriel/.test(aide) ? /[^e]s$/ : /masculin singulier/.test(aide) ? /[^es]$/ : null;
+    if (f && !f.test(bon)) return false; if (/féminin singulier/.test(aide) && !/e$/.test(bon)) return false;
+    var t = /-(amment|emment|ez|er|ait|aient)\b/.exec(aide); return !t || /sans e/.test(aide) || new RegExp(t[1] + '$').test(bon);
+  }
+  // les trucs : le mot de remplacement cité vaut bien pour ce mot-là
+  var TRUC = { a: 'avait', 'l’a': 'l’avait', est: 'était', sont: 'étaient', ont: 'avai', peut: 'pouvait', on: 'il ', sent: 'sentait', sais: 'savais', 'c’est': 'cela est', 's’est': 'je me suis|s’est', 's’en': 'je m’en', quand: 'lorsque', quant: 'pour ma part', mais: 'pourtant', mes: 'tes ', son: 'mon ', ses: 'mes ' };
+  // l'infinitif, le participe, le présent et l'imparfait, d'après ce qui précède
+  function forme(avant, bon) {
+    var d = plat(avant.toLowerCase()).trim();
+    if (/(\bvais|\bpeux|\ballez|\bavant de|\bpour|\bsans|\binterdit de)$/.test(d)) return /er$/.test(bon); if (/\b(m’as|il a|avons|ont)$/.test(d)) return /é$/.test(bon); if (/\bvous$/.test(d)) return /ez$/.test(bon);
+    if (/\b(on|elle|maman|les)$/.test(d)) return /ait$/.test(bon); if (/\bsont$/.test(d)) return /és$/.test(bon); if (/\b(livre)$/.test(d)) return /é$/.test(bon); if (/pelouse$/.test(d)) return /ée$/.test(bon); return false;
+  }
+  function pluriel(bon) {
+    var EX = { yeux: 1, carnavals: 1, bals: 1, pneus: 1, bleus: 1, travaux: 1, souris: 1 }, OUX = ['bijoux', 'cailloux', 'choux', 'genoux', 'hiboux', 'joujoux', 'poux']; if (EX[bon]) return true;
+    return /oux$/.test(bon) ? OUX.indexOf(bon) >= 0 : /ous$/.test(bon) ? OUX.indexOf(bon.replace(/s$/, 'x')) < 0 : /(eaux|eux|aux)$/.test(bon) || /ails$/.test(bon);
+  }
+  function adverbe(bon, aide) {
+    var adj = /« (.+?) »/.exec(aide), fem = /féminin, ([^,]+), et on ajoute/.exec(aide); if (fem) return bon === fem[1] + 'ment'; if (!adj) return false; adj = adj[1];
+    if (/exception/.test(aide)) return adj === 'gentil' && bon === 'gentiment'; if (/ant$/.test(adj)) return bon.toLowerCase() === adj.replace(/ant$/, 'amment'); if (/ent$/.test(adj)) return bon.toLowerCase() === adj.replace(/ent$/, 'emment'); return /[iuéa]$/.test(adj) && bon === adj + 'ment';
+  }
+  toutes(G).forEach(function (x) {
+    var q = x.q, id = x.m.id, pb = [], M, T; if (q.s !== undefined && q.s !== '' && !/^[a-z0-9]+$/.test(q.s)) pb.push('savoir'); if (!typo(x.m.consigne)) pb.push('consigne');
+    if (q.t === 'dictee') {
+      var L = lettres(q.ecrit), sac = L.concat(q.plus); if (L.length > 9 || q.plus.length !== 2 || q.plus.some(function (p) { return !/^[a-zé]$/.test(p); })) pb.push('lettres');
+      if (!typo(q.sens) || !typo(q.aide) || q.aide.indexOf(q.ecrit) < 0) pb.push('explication'); if (plat(q.sens.toLowerCase()).split(/[^a-z]+/).indexOf(plat(q.ecrit)) >= 0) pb.push('la définition donne le mot');
+      var pris = connus.concat(toutes(G).filter(function (y) { return y.q.ecrit; }).map(function (y) { return y.q.ecrit; })).filter(function (c) { if (c === q.ecrit || lettres(c).length !== L.length) return false; var r = sac.slice(); return lettres(c).every(function (l) { var i = r.indexOf(l); if (i < 0) return false; r.splice(i, 1); return true; }); });
+      if (pris.length) pb.push('autre mot possible : ' + pris); if (id === 'doubles') { if (!/(.)\1/.test(q.ecrit)) pb.push('pas de lettre double'); [[/[Dd]eux ([a-z])\b/g, 2], [/[Uu]n seul ([a-z])\b/g, 1]].forEach(function (r) { var k; while ((k = r[0].exec(q.aide.split('. ')[0]))) { var n = L.filter(function (l) { return l === k[1]; }).length; if (r[1] === 2 ? q.ecrit.indexOf(k[1] + k[1]) < 0 : n !== 1) pb.push('compte de ' + k[1]); } }); }
+      return dit(!pb.length, id + ' · ' + q.ecrit + ' + [' + q.plus.join(' ') + ']' + (pb.length ? ' — ' + pb.join(' ; ') : ''));
+    }
+    M = Mots.morceaux(q); T = M.filter(function (y) { return y.bon; }); var phrase = Mots.pleine(q);
+    if (!/^(«|[A-ZÀ-Ý])/.test(phrase) || !/[.!?»]$/.test(phrase) || !typo(phrase) || phrase.length > 125) pb.push('phrase');
+    T.forEach(function (y) { if (y.choix.length < 2 || y.choix.length > 3 || !sansDoublon(y.choix) || y.choix.some(function (c) { return !c || /\s/.test(c); })) pb.push('choix ' + y.choix); });
+    if (q.t === 'faute') {
+      if (T.length !== 1 || !T[0].faute || T[0].choix.indexOf(T[0].faute) >= 0) pb.push('il faut une faute, une seule'); if (!typo(q.indice) || !typo(q.aide) || q.aide.length > 180) pb.push('explication');
+      if (!accord(q.aide, T[0].bon)) pb.push('l’explication dit autre chose');
+    } else {
+      if (T.length !== q.aides.length || T.length < 2 || T.length > 4) pb.push('une explication par trou');
+      T.forEach(function (y, i) {
+        var aide = q.aides[i], avant = M.slice(0, M.indexOf(y)).map(function (z) { return z.bon || z; }).join(''), truc = TRUC[y.bon.toLowerCase()]; if (!typo(aide) || aide.length > 130) pb.push('explication ' + aide.length + ' « ' + aide + ' »');
+        if (!accord(aide, y.bon)) pb.push(y.bon + ' : l’explication dit autre chose'); if (/^jumeaux/.test(id) && truc && /on peut dire/.test(aide) && !truc.split('|').some(function (t) { return aide.indexOf(t) >= 0; })) pb.push(y.bon + ' : mauvais truc');
+        if (id === 'finales' && !forme(avant, y.bon)) pb.push(y.bon + ' : forme du verbe'); if (id === 'pluriels' && !pluriel(y.bon)) pb.push(y.bon + ' : pluriel'); if (id === 'adverbes' && !(y.bon === 'lentement' && /exception/.test(aide)) && !adverbe(y.bon, aide)) pb.push(y.bon + ' : adverbe');
+        if (id === 'pluriels') y.choix.slice(1).forEach(function (c) { if (c !== 'baux' && c !== 'œils' && pluriel(c) && !/ails$/.test(c) && !/(eaux|eux|aux)$/.test(c)) pb.push(c + ' se défend'); });
+      });
+    }
+    dit(!pb.length, id + ' · ' + phrase + (pb.length ? ' — ' + pb.join(' ; ') : ''));
+  });
+  // les savoirs cités existent dans joueurs/francais.js
+  var F = require('fs').readFileSync(require('path').join(__dirname, '../joueurs/francais.js'), 'utf8'), S = {}; toutes(P).concat(toutes(G)).forEach(function (x) { var s = x.q.s || x.m.s; if (s) S[s] = 1; });
+  dit(Object.keys(S).every(function (s) { return F.indexOf("['" + s + "', ") >= 0; }), 'savoirs de francais.js : ' + Object.keys(S).join(', '));
+})();
+
 // ───────── l'entraînement (exercices.js) : chaque question, tirée des centaines de fois, a une seule bonne réponse, et la règle est recalculée ici sans regarder le jeu
 (function () {
   var fs = require('fs'), path = require('path'), vm = require('vm'), w = { Mots: Mots }; w.window = w; vm.createContext(w);
