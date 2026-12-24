@@ -67,7 +67,12 @@
     var hote = document.getElementById('liste-jeux');
     if (!hote) return;
     hote.textContent = '';
-    var chantier = [];
+    var chantier = [], total = 0;
+    var nav = document.createElement('nav'), aller = document.createElement('ul');     /* 82 jeux, c'est long : on saute au quartier voulu */
+    nav.setAttribute('aria-label', 'Aller à un quartier');
+    aller.className = 'aller';
+    nav.appendChild(aller);
+    hote.appendChild(nav);
     D.quartiers.forEach(function (q) {
       var jeux = D.jeux.filter(function (j) { return j.quartier === q.id; });
       var ouverts = jeux.filter(function (j) { return j.enLigne; });
@@ -77,6 +82,13 @@
       section.style.setProperty('--quartier', q.couleur);
       var titre = texte('h3', q.nom);
       titre.id = 'quartier-' + q.id;
+      total += ouverts.length;
+      titre.appendChild(texte('small', ouverts.length + (ouverts.length > 1 ? ' jeux' : ' jeu')));
+      var lien = texte('a', q.nom), puce = document.createElement('li');
+      lien.href = '#' + titre.id;
+      lien.style.setProperty('--quartier', q.couleur);
+      puce.appendChild(lien);
+      aller.appendChild(puce);
       section.setAttribute('aria-labelledby', titre.id);
       section.appendChild(titre);
       var ol = document.createElement('ol');
@@ -94,6 +106,8 @@
       section.appendChild(ol);
       hote.appendChild(section);
     });
+    var dit = document.querySelector('#liste .dit');
+    if (dit && total) dit.textContent = 'Les ' + total + ' jeux de l\u2019île et de ses îlots, en simple liste, rangés par quartier.';
     if (chantier.length) {
       var p = texte('p', 'Encore en chantier sur l\u2019île : ' + chantier.join(', ').toLowerCase() + '.');
       p.className = 'chantier';
