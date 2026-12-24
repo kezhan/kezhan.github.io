@@ -284,6 +284,7 @@
     r.dataset.vide = r.innerHTML ? '' : '1';
     bulle(p.dire, aide || ''); battre($('#dragon'));
     ajuster();
+    if (etat.age === 4 && p.bouton) etat.dit += ' Quand tu as fini, touche le bouton.';   // le bouton n'est écrit qu'en lettres
     if (etat.age === 4 || aide) { var t = etat.dit; if (etat.age === 4) plusTard(function () { dire(t); }, 250); }
   }
   function nommer(id) { return { pre: 'la réserve', nid: 'le nid', boite: 'la boîte de 10', part: 'à part', g: 'à gauche', d: 'à droite', x: 'premier groupe', y: 'deuxième groupe', z: 'troisième groupe' }[id] || id; }
