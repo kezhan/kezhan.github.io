@@ -24,7 +24,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn:hover .fond, .btn:focus-visible .fond { transform: scale(1.08); }
 .btn:active .fond { transform: scale(.94); }
 .btn:focus-visible .fond { stroke: #ffffff; }
-body:not([data-ecran="jeu"]) #boutons, body[data-type="ordre"] #boutons { opacity: 0; pointer-events: none; }
+body:not([data-ecran="jeu"]) #boutons, body[data-type="ordre"] #boutons, body[data-type="choix"] #boutons { opacity: 0; pointer-events: none; }
 #boutons { transition: opacity .4s; }
 
 /* ce qui vit dans le village */
@@ -132,6 +132,11 @@ main > * { pointer-events: auto; }
 .tuile.indice .ico { box-shadow: 0 0 0 5px var(--or), 0 0 20px 6px var(--or); animation: indice .7s ease-in-out infinite alternate; }
 @keyframes indice { to { transform: scale(1.09); } }
 .fleche { order: 98; display: none; }
+/* une question à réponses : des étiquettes à toucher */
+#carte.qcm .tuile { order: 0; } .qcm .tuile.ok::after { content: none; } .qcm .tuile.non { opacity: .45; }
+.qcm .tuile .badge { min-width: 104px; height: 72px; max-width: 170px; font-size: 24px; border-radius: 18px; } .qcm .tuile.ok .badge { box-shadow: 0 0 0 4px var(--vert); } .qcm .tuile:focus-visible .badge { box-shadow: 0 0 0 4px var(--or); }
+.qcm .tuile .badge small { margin-top: 4px; font-size: 13px; }
+.qcm .tuile .badge.mot { width: min-content; min-width: 96px; padding: 0 6px; font-size: 20px; line-height: 1.1; white-space: normal; text-align: center; }   /* « 200 secondes » : sur deux lignes, pour tenir à trois sur un téléphone */
 
 /* accueil et fin */
 .voile { position: absolute; left: calc(18px + var(--gauche)); top: 18px; width: min(50vw, 560px); padding: 18px 22px 20px; border-radius: 30px;
@@ -149,7 +154,7 @@ h2 { color: var(--or); }
 .age:active { transform: translateY(5px); box-shadow: 0 2px 0 #d9c7a3; }
 .age .dessin { display: block; height: clamp(54px, 13vh, 96px); }
 .age .dessin svg { height: 100%; width: auto; display: block; overflow: visible; }
-.age b { font: 800 clamp(26px, 5vh, 38px)/1 "Baloo 2", sans-serif; color: var(--rouge); }
+.age b { font: 800 clamp(26px, 5vh, 38px)/1.2 "Baloo 2", sans-serif; color: var(--rouge); }
 .age .quoi { font: 700 clamp(13px, 2.2vh, 16px)/1.15 "Baloo 2", sans-serif; text-align: center; }
 .choix { display: flex; flex-wrap: wrap; gap: 10px; }
 .choix button, .choix a { padding: 12px 22px; border: 0; border-radius: 999px; font: 800 19px/1.1 "Baloo 2", sans-serif; text-decoration: none;

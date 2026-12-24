@@ -488,24 +488,157 @@ var M7 = [
       'Une demi-heure, c’est 30 minutes : la ' + ROUGE + ' fait un demi-tour.')],
   [pereNoel(10), pereNoel(20), pereNoel(25)]
 ];
+/* ───────── de 3 à 12 ans, quand un joueur est choisi ─────────
+ * Une question à réponses (type 'choix') a une seule bonne réponse, `bon` ; chaque autre réponse porte dans `non` l'explication de l'erreur qu'elle trahit.
+ * `calc` garde les nombres de la question : verifier.js refait le calcul de son côté. `fin` : où va l'horloge une fois la réponse trouvée. */
+function image(depart, bon, autre, titre, consigne, non, bravo) {
+  var o = { type: 'choix', petit: true, depart: depart, bon: bon, non: {}, titre: titre, consigne: consigne, bravo: bravo }; o.non[autre] = non; return o;
+}
+// À trois ans : cinq missions, deux images à la fois, et l'aiguille à un ou deux pas du chiffre qui brille.
+var M3 = [
+  [image(420, 'reveil', 'dodo', 'C’est le matin !', 'Le soleil se lève. Touche l’image du matin.', 'Au lit, c’est pour la nuit. Le matin, on se réveille !', 'Bonjour, les lutins !'),
+    image(480, 'petitdej', 'dodo', 'C’est le matin !', 'Le soleil brille. Touche l’image du matin.', 'Au lit, c’est pour la nuit. Le matin, on prend le petit-déjeuner !', 'Bon appétit, les lutins !')],
+  [ordre(['neige', 'dodo'], 'Le jour, puis la nuit'), ordre(['midi', 'dodo'], 'Le jour, puis la nuit')].map(function (m) {
+    m.consigne = 'Touche d’abord l’image du jour. Touche ensuite celle de la nuit.'; m.bravo = 'Le jour, on joue. La nuit, on dort !'; return m;
+  }),
+  [h4(1, 780, 720, 'train', 'Le train arrive à 1 heure.', 'Il est 1 heure. Tchou tchou !', true, 'train'),
+    h4(2, 840, 780, 'train', 'Le train arrive à 2 heures.', 'Il est 2 heures. Tchou tchou !', true, 'train')],
+  [h4(3, 900, 780, 'train', 'Le train repart à 3 heures.', 'Il est 3 heures. Tchou tchou !', true, 'train'),
+    h4(3, 900, 840, 'luge', 'On fait de la luge à 3 heures.', 'Il est 3 heures. En piste !', true)],
+  [image(1320, 'dodo', 'luge', 'C’est la nuit !', 'La lune brille. Touche l’image de la nuit.', 'La luge, c’est pour le jour. La nuit, on dort !', 'Chut, les lutins dorment !'),
+    image(1320, 'dodo', 'neige', 'C’est la nuit !', 'La lune brille. Touche l’image de la nuit.', 'Les jeux dans la neige, c’est pour le jour. La nuit, on dort !', 'Chut, les lutins dorment !')]
+];
+// À cinq ans : les missions des petits, sans le chiffre qui brille d'avance, et quatre images dès le début.
+var M5 = [M4[4].map(function (m) { m = Object.create(m); m.depart = 360; return m; })].concat(M4.slice(1, 4), [M4[7].map(function (m) { m = Object.create(m); m.titre = 'Du matin jusqu’à minuit'; return m; })], M4.slice(5))
+  .map(function (l) { return l.map(function (m) { if (!m.guide) return m; m = Object.create(m); m.guide = false; return m; }); });
+// À six ans : les heures pile et les demies d'abord ; un seul quart, bien expliqué.
+var M6 = [M7[0], M7[1],
+  [h7(630, 570, 'neige', '10 h 30', 'Le bonhomme de neige est terminé à dix heures et demie.', 'Règle l’horloge sur 10 h 30.', 'Il a même un chapeau !', 'Et demie : la ' + ROUGE + ' fait un demi-tour et descend sur le 6.'),
+    h7(660, 600, 'lutin', '11 h 00', 'La bataille de boules de neige commence à onze heures pile.', 'Règle l’horloge sur onze heures.', 'Attention, ça vole !', 'Pour une heure pile, la ' + ROUGE + ' est tout en haut, sur le 12.')],
+  M7[3],
+  [h7(870, 810, 'luge', '2 h 30', 'La course de luge démarre à deux heures et demie.', 'Règle l’horloge sur 2 h 30.', 'Trois, deux, un… partez !', 'Et demie : la ' + ROUGE + ' descend sur le 6.'),
+    h7(900, 810, 'train', '3 h 00', 'Le train des jouets entre en gare à trois heures pile.', 'Règle l’horloge sur trois heures.', 'Tchou tchou !', 'Pour une heure pile, la ' + ROUGE + ' est tout en haut, sur le 12.', 'train')],
+  [M7[5][0]], [M7[6][0]], [M7[7][0]],
+  [h7(1200, 1110, 'reveillon', '8 h 00', 'Le réveillon commence à huit heures pile.', 'Règle l’horloge sur huit heures.', 'Joyeux réveillon !', 'Pour une heure pile, la ' + ROUGE + ' est tout en haut, sur le 12.')],
+  [duree(1410, 30, 'perenoel', '+ ½ heure', 'Il est onze heures et demie. Le Père Noël passe dans une demi-heure.', 'Avance l’horloge jusqu’à son passage.', 'Le voilà !', 'Une demi-heure, c’est 30 minutes : la ' + ROUGE + ' fait un demi-tour.')]
+];
+
+// ---------- les grands, de 9 à 12 ans : l'heure sur 24 heures, les durées, les fuseaux ----------
+function h24(t) { if (t !== 1440) t = mod(t, 1440); return Math.floor(t / 60) + ' h' + (t % 60 ? ' ' + ('0' + t % 60).slice(-2) : ''); }
+function dur(n) { var h = Math.floor(n / 60), m = n % 60; return !h ? m + ' min' : h + ' h' + (m ? ' ' + ('0' + m).slice(-2) : ''); }
+function lecture(t) { return t >= 780 ? h24(t) + ', c’est ' + enMots(t) + ' ' + (t < 1080 ? 'de l’après-midi' : 'du soir') + '.' : 'Il est bien ' + h24(t) + '.'; }
+function grande(cible, depart, ic, titre, consigne, astuce, bravo, calc) { return { type: 'heure', grand: true, cible: cible, depart: depart, ic: ic, titre: titre, consigne: consigne, astuce: astuce, bravo: bravo, calc: calc }; }
+// compter comme sur une frise : les heures entières, puis on s'arrête à l'heure pile
+function bonds(t, n, s) {
+  var h = Math.floor(n / 60), m = n % 60, a = t + s * h * 60, pile = s > 0 ? mod(-a, 60) : mod(a, 60), x = '';
+  if (h) x = 'Les heures d’abord : ' + h24(t) + (s > 0 ? ' + ' : ' − ') + h + ' h = ' + h24(a) + '. ' + (m ? 'Puis ' : ''); else x = 'Fais ' + (s > 0 ? 'des bonds en avant. ' : 'des bonds en arrière. ');
+  if (m) x += m + ' minutes : ' + (pile && m > pile ? pile + ' pour ' + (s > 0 ? 'arriver à ' : 'revenir à ') + h24(a + s * pile) + ', et encore ' + (m - pile) + '.' : 'la ' + ROUGE + (s > 0 ? ' avance' : ' recule') + ' de ' + (m === 5 ? '1 chiffre.' : m / 5 + ' chiffres.'));
+  return x.trim();
+}
+function finit(debut, n, ic, titre, consigne) { return grande(debut + n, debut, ic, titre, consigne, bonds(debut, n, 1), lecture(debut + n), { op: '+', a: debut, n: n }); }
+function commence(fin, n, depart, ic, titre, consigne) { return grande(fin - n, depart, ic, titre, consigne, 'On recule dans le temps. ' + bonds(fin, n, -1), lecture(fin - n), { op: '-', a: fin, n: n }); }
+function heure24(t, depart, ic, titre) {
+  return grande(t, depart, ic, titre, 'Mets l’horloge à l’heure.', 'Après midi, on continue de compter : 13 h, 14 h, 15 h… Enlève 12 pour trouver le chiffre : ' + Math.floor(t / 60) + ' − 12 = ' + (Math.floor(t / 60) - 12) + '.', lecture(t), { op: '24', a: t });
+}
+function choix(depart, titre, consigne, bon, non, bravo, calc, fin) { return { type: 'choix', depart: depart, fin: fin, titre: titre, consigne: consigne, bon: bon, non: non, bravo: bravo, calc: calc }; }
+function ecart(a, b, titre) {
+  var h = Math.floor(b / 60) - Math.floor(a / 60), non = {}, pile = mod(-a, 60), n = b - a;
+  non[dur(h * 60 + Math.abs(b % 60 - a % 60))] = 'On ne peut pas soustraire les minutes à part. Fais un bond de ' + h24(a) + ' à ' + h24(a + pile) + ' : ' + pile + ' minutes. Continue ensuite jusqu’à ' + h24(b) + '.';
+  non[dur(n + 60)] = 'Une heure de trop ! De ' + h24(a) + ' à ' + h24(a + n - n % 60) + ', il y a seulement ' + Math.floor(n / 60) + ' h. Ajoute ensuite les minutes.';
+  return choix(a, titre, 'Combien de temps est-ce que cela dure ?', dur(n), non, 'De ' + h24(a) + ' à ' + h24(a + pile) + ' : ' + pile + ' min. Puis jusqu’à ' + h24(b) + ' : ' + dur(n - pile) + '. En tout, ' + dur(n) + '.', { op: 'ecart', a: a, b: b }, b);
+}
+function enHeures(depart, min, quoi) {
+  var h = Math.floor(min / 60), m = min % 60, non = {};
+  non[Math.floor(min / 100) + ' h ' + ('0' + min % 100).slice(-2)] = 'Une heure fait 60 minutes, pas 100. Combien de fois 60 dans ' + min + ' ?';
+  non[dur(min + 60)] = 'C’est trop : ' + (h + 1) + ' h, c’est déjà ' + (h + 1) * 60 + ' minutes.';
+  return choix(depart, quoi + ' dure ' + min + ' minutes.', 'Combien cela fait-il en heures et minutes ?', dur(min), non, min + ' = ' + (h > 1 ? h + ' × 60' : '60') + ' + ' + m + ' : cela fait ' + dur(min) + '.', { op: 'min', n: min });
+}
+function virgule(depart, texte, min, quoi) {
+  var h = Math.floor(min / 60), d = texte.split(',')[1], non = {}, part = { 5: 'la moitié', 25: 'un quart', 75: 'trois quarts' }[d];
+  non[h ? h + ' h ' + (d.length < 2 ? d + '0' : d) : d + ' min'] = 'Après la virgule, ce ne sont pas des minutes : 0,' + d + ' heure, c’est ' + part + ' d’une heure.';
+  non[dur(min + (d === '75' ? -15 : 15))] = '0,' + d + ' heure, c’est ' + part + ' de 60 minutes. Calcule bien ' + part + ' de 60.';
+  return choix(depart, quoi + ' ' + texte + (h > 1 ? ' heures.' : ' heure.'), 'Combien est-ce en heures et minutes ?', dur(min), non, '0,' + d + ' heure = ' + part + ' de 60 minutes = ' + min % 60 + ' minutes. Bien joué !', { op: 'virgule', texte: texte, n: min });
+}
+// les décalages avec Paris en hiver (le 24 décembre) : le village des lutins est à l'heure de Paris
+var VILLES = { 'Nouméa': [600, 'en Nouvelle-Calédonie'], 'Sydney': [600, 'en Australie'], 'Tokyo': [480, 'au Japon'], 'Séoul': [480, 'en Corée du Sud'], 'Pékin': [420, 'en Chine'], 'New Delhi': [270, 'en Inde'], 'Saint-Denis': [180, 'à La Réunion'], 'Moscou': [120, 'en Russie'],
+  'New York': [-360, 'aux États-Unis'], 'Montréal': [-360, 'au Canada'], 'Fort-de-France': [-300, 'en Martinique'] };
+function minuitA(ville, depart) {
+  var d = VILLES[ville][0];
+  return grande(1440 - d, depart, 'perenoel', 'À ' + ville + ', ' + VILLES[ville][1] + ', il est ' + dur(d) + ' de plus qu’au village.', 'Quelle heure est-il au village quand minuit sonne à ' + ville + ' ?',
+    'À ' + ville + ', il est déjà plus tard. Au village, il est donc plus tôt. Minuit, c’est 24 h : calcule 24 h − ' + dur(d) + '.', 'Il est ' + h24(1440 - d) + ' au village, et le Père Noël est déjà à ' + ville + ' !', { op: 'minuit', ville: ville, d: d });
+}
+function lendemain(ville, t) {
+  var d = VILLES[ville][0], x = t + d - 1440, non = {};
+  non[h24(x) + '<small>le 24 décembre</small>'] = 'L’heure est juste, mais minuit est déjà passé à ' + ville + '. Quel jour vient après le 24 ?';
+  non[h24(t - d) + '<small>le 24 décembre</small>'] = 'Là-bas, il est plus tard, pas plus tôt. Il faut ajouter ' + dur(d) + '.';
+  return choix(t, 'Au village, il est ' + h24(t) + ', le 24 décembre. À ' + ville + ', il est ' + dur(d) + ' de plus.', 'Quelle heure et quel jour est-il à ' + ville + ' ?', h24(x) + '<small>le 25 décembre</small>', non,
+    h24(t) + ' + ' + dur(d) + ' = ' + (t + d) / 60 + ' h. On enlève 24 h : il est ' + h24(x) + ', le lendemain !', { op: 'lendemain', ville: ville, d: d, a: t });
+}
+function avion(ville, vol) {
+  var t = 1380, d = VILLES[ville][0], paris = mod(t + vol, 1440), non = {};
+  non[h24(paris)] = h24(paris) + ', c’est l’heure de Paris à l’arrivée. À ' + ville + ', il est ' + dur(-d) + ' de moins.';
+  non[h24(paris - d)] = 'À ' + ville + ', il est plus tôt qu’à Paris : il faut enlever ' + dur(-d) + ', pas les ajouter.';
+  return choix(t, 'Défi ! Un avion quitte Paris à ' + h24(t) + '. Il vole ' + dur(vol) + ' jusqu’à ' + ville + ', où il est ' + dur(-d) + ' de moins.', 'Quelle heure est-il à ' + ville + ' quand il se pose ?', h24(paris + d), non,
+    'À Paris, il est ' + h24(paris) + '. On enlève ' + dur(-d) + ' : ' + h24(paris + d) + ' à ' + ville + '.', { op: 'avion', ville: ville, d: d, n: vol, a: t });
+}
+function vitesse(depart, v, min) {
+  var non = {}, h = Math.floor(min / 60), m = min % 60, km = v * min / 60, part = { 15: 'un quart d’heure', 30: 'une demi-heure', 45: 'trois quarts d’heure' }[m];
+  non[(h ? v * h + m : min) + ' km'] = 'Les minutes ne sont pas des kilomètres. En 1 h, le train fait ' + v + ' km. Et en ' + part + ' ?';
+  non[(h ? v * (h + 1) : v) + ' km'] = 'Ce serait vrai pour ' + (h + 1) + ' h. Ici, il roule moins longtemps.';
+  return choix(depart, 'Le train roule à ' + v + ' km/h pendant ' + dur(min) + '.', 'Quelle distance parcourt-il ?', km + ' km', non, (h ? 'En ' + h + ' h : ' + v * h + ' km. ' : '') + 'En ' + part + ' : ' + v * m / 60 + ' km.' + (h ? ' En tout, ' + km + ' km.' : ''), { op: 'vitesse', v: v, n: min });
+}
+function angle(depart, n) {
+  var non = {}; non[n * 10 + '°'] = 'Entre deux chiffres, l’angle est plus grand que 10°. Il y a 12 chiffres sur le tour complet : calcule 360° ÷ 12.'; non[n * 5 + '°'] = n * 5 + ', ce sont des minutes. Un tour complet fait 360°, et il y a 12 chiffres sur le tour.';
+  return choix(depart, 'Il est ' + n + ' heures pile. Les deux aiguilles forment un angle.', 'Combien mesure-t-il ?', n * 30 + '°', non, '360° ÷ 12 = 30° entre deux chiffres. ' + (n > 1 ? n + ' × 30° = ' + n * 30 + '°.' : ''), { op: 'angle', n: n });
+}
+var M9 = [
+  [finit(470, 35, 'petitdej', 'Le petit-déjeuner commence à 7 h 50. Il dure 35 minutes.', 'Mets l’horloge à l’heure où il finit.'),
+    finit(465, 40, 'petitdej', 'Le petit-déjeuner commence à 7 h 45. Il dure 40 minutes.', 'Mets l’horloge à l’heure où il finit.')],
+  [ecart(520, 615, 'Les lutins déblaient la neige de 8 h 40 à 10 h 15.'), ecart(530, 625, 'La boulangerie des lutins ouvre de 8 h 50 à 10 h 25.'), ecart(525, 605, 'Le ménage de la gare dure de 8 h 45 à 10 h 05.')],
+  [commence(730, 45, 600, 'midi', 'Le gâteau doit sortir du four à 12 h 10. Il cuit 45 minutes.', 'À quelle heure faut-il l’enfourner ?'),
+    commence(735, 40, 600, 'midi', 'La tarte doit sortir du four à 12 h 15. Elle cuit 40 minutes.', 'À quelle heure faut-il l’enfourner ?')],
+  [heure24(875, 720, 'luge', 'La course de luge démarre à 14 h 35.'), heure24(820, 720, 'luge', 'La course de luge démarre à 13 h 40.')],
+  [enHeures(900, 105, 'Le film de Noël'), enHeures(900, 130, 'Le grand film de Noël'), enHeures(900, 110, 'Le spectacle')],
+  [finit(945, 100, 'lanterne', 'Le spectacle commence à 15 h 45. Il dure 1 h 40.', 'Mets l’horloge à l’heure où il finit.'), finit(950, 95, 'lanterne', 'Le film commence à 15 h 50. Il dure 1 h 35.', 'Mets l’horloge à l’heure où il finit.')],
+  [choix(1060, 'Combien de tours fait la grande aiguille en une journée entière ?', 'Une journée dure 24 heures.', '24 tours', { '12 tours': 'La grande aiguille fait un tour par heure. Combien d’heures dans une journée entière ?', '2 tours': '2 tours, c’est la petite aiguille. La grande est bien plus rapide : un tour par heure.' }, 'Un tour par heure, donc 24 tours. La petite aiguille n’en fait que 2.', { op: 'tours', n: 24 }),
+    choix(1060, 'Combien de tours fait la petite aiguille en une journée entière ?', 'Une journée dure 24 heures.', '2 tours', { '1 tour': 'En un tour, la petite aiguille compte 12 heures seulement. Et la journée en a 24.', '24 tours': '24 tours, c’est la grande aiguille : un tour par heure. La petite met 12 heures.' }, 'Un tour en 12 heures, donc 2 tours. Voilà pourquoi 3 heures existe le jour et la nuit !', { op: 'tours', n: 2 }),
+    choix(1060, 'Le train repart dans 3 minutes et 20 secondes.', 'Combien cela fait-il de secondes ?', '200 secondes', { '320 secondes': 'Une minute fait 60 secondes, pas 100. Calcule 3 × 60, puis ajoute 20.', '180 secondes': '3 × 60 = 180, c’est bien. Il reste à ajouter les 20 secondes.' }, '3 × 60 = 180, et 180 + 20 = 200.', { op: 'secondes', m: 3, s: 20 })],
+  [commence(1215, 90, 1080, 'sapin', 'Le réveillon commence à 20 h 15. Les lutins ont besoin de 1 h 30 pour tout préparer.', 'À quelle heure doivent-ils s’y mettre ?'),
+    commence(1220, 95, 1080, 'sapin', 'Le réveillon commence à 20 h 20. Les lutins ont besoin de 1 h 35 pour tout préparer.', 'À quelle heure doivent-ils s’y mettre ?')],
+  [ecart(1185, 1265, 'Le repas du réveillon dure de 19 h 45 à 21 h 05.'), ecart(1180, 1265, 'Le repas du réveillon dure de 19 h 40 à 21 h 05.'), ecart(1190, 1265, 'Le repas du réveillon dure de 19 h 50 à 21 h 05.')],
+  [commence(1440, 125, 1275, 'dodo', 'Défi ! Le Père Noël doit arriver à minuit. Sa route dure 2 h 05.', 'À quelle heure doit-il décoller ?'), commence(1440, 95, 1275, 'dodo', 'Défi ! Le Père Noël doit arriver à minuit. Sa route dure 1 h 35.', 'À quelle heure doit-il décoller ?')]
+];
+var M12 = [
+  [virgule(480, '1,5', 90, 'Le contrôle du traîneau dure'), virgule(480, '2,25', 135, 'Le contrôle du traîneau dure'), virgule(480, '1,75', 105, 'Le contrôle du traîneau dure')],
+  [finit(575, 165, 'midi', 'Le premier essai de vol part à 9 h 35. Il dure 2 h 45.', 'Mets l’horloge à l’heure du retour.'), finit(580, 155, 'midi', 'Le premier essai de vol part à 9 h 40. Il dure 2 h 35.', 'Mets l’horloge à l’heure du retour.')],
+  [minuitA('Nouméa', 750), minuitA('Sydney', 750)],
+  [angle(900, 3), angle(840, 2)],
+  [minuitA('Tokyo', 900), minuitA('Séoul', 900), minuitA('Pékin', 900)],
+  [vitesse(1050, 80, 90), vitesse(1050, 100, 75), vitesse(1050, 80, 45)],
+  [minuitA('New Delhi', 1080), minuitA('Saint-Denis', 1110)],
+  [lendemain('Tokyo', 1260), lendemain('Nouméa', 1260), lendemain('Pékin', 1260)],
+  [commence(1440, 85, 1275, 'dodo', 'Le Père Noël est encore à Moscou. Il doit être au village à minuit, après 1 h 25 de vol.', 'Quelle heure est-il au village quand il décolle ?'), commence(1440, 110, 1275, 'dodo', 'Le Père Noël est encore à Moscou. Il doit être au village à minuit, après 1 h 50 de vol.', 'Quelle heure est-il au village quand il décolle ?')],
+  [avion('New York', 480), avion('Montréal', 420), avion('Fort-de-France', 540)]
+];
 /* Le tirage d'une partie. La journée ne recule jamais : une heure n'est gardée que si elle vient après celle de la mission d'avant, et l'horloge
  * repart de là. Deux durées de suite ne sont jamais les mêmes, et deux parties de suite non plus. */
 var derniere = '';
-function tirer(plan) {
+function tirer(plan, defis) {
   var liste, cle;
   do {
     var avant = 0, suite = false, dureeAvant = 0;
     liste = plan.map(function (choix) {
-      var fort = memo.fini[7] > 0 && choix.some(function (m) { return m.defi; });
+      var fort = (defis === undefined ? memo.fini[7] > 0 : defis) && choix.some(function (m) { return m.defi; });
       choix = choix.filter(function (m) { return !!m.defi === fort; });
       var bons = choix.filter(function (m) { return m.type !== 'heure' || (m.cible > avant && (!m.duree || (m.depart >= avant && m.duree !== dureeAvant))); }),
         m = bons[Math.floor(Math.random() * bons.length)];
+      if (m.type === 'choix') { avant = m.fin || m.depart; suite = true; dureeAvant = 0; return m; }
       if (m.type !== 'heure') { suite = false; return m; }
       if (suite && m.depart < avant) { m = Object.create(m); m.depart = avant; }
       avant = m.cible; suite = true; dureeAvant = m.duree || 0;
       return m;
     });
-    cle = liste.map(function (m) { return m.cartes || m.cible; }).join(' ');
+    cle = liste.map(function (m) { return m.cartes || m.cible || m.titre + m.bon; }).join(' ');
   } while (cle === derniere);
   derniere = cle;
   return liste;
@@ -554,7 +687,7 @@ function dire(txt) {
   if (muet || !window.speechSynthesis) return;
   try {
     speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/½/g, 'une demi').replace(/¼/g, 'un quart').replace(/ h 00/g, ' heures'));
+    var u = new SpeechSynthesisUtterance(String(txt).replace(/<small>/g, ', ').replace(/<[^>]+>/g, '').replace(/ − /g, ' moins ').replace(/ × /g, ' fois ').replace(/ ÷ /g, ' divisé par ').replace(/ = /g, ' égale ').replace(/ \+ /g, ' plus ').replace(/km\/h/g, 'kilomètres à l’heure').replace(/ km(?![a-z])/g, ' kilomètres').replace(/ min(?![a-z])/g, ' minutes').replace(/°/g, ' degrés').replace(/½/g, 'une demi').replace(/¼/g, 'un quart').replace(/ h 00/g, ' heures'));
     u.lang = 'fr-FR'; u.rate = .92; u.pitch = 1.08; if (voix) u.voice = voix;
     speechSynthesis.speak(u);
   } catch (e) { /* pas de voix : les images et le texte suffisent */ }
@@ -564,6 +697,15 @@ function dire(txt) {
 
 var T = 610, decal = 0, pTraineau = null, sale = false;
 var age = 4, missions = M4, idx = 0, essais = 0, rang = 0, phase = 'titre', occupe = false, minuteries = [];
+// l'âge exact du joueur, quand il y en a un : son cran choisit la journée ; sans joueur, les deux journées habituelles
+var JR = window.Joueurs;
+function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+function cran() { return joueur() ? JR.difficulte() : 0; }
+function journee(a) {
+  var c = cran(); if (!c) return tirer(a === 4 ? M4 : M7);
+  if (a === 4) return tirer(c < 4 ? M3 : c < 5 ? M4 : M5);
+  return c < 7 ? tirer(M6) : c < 8.8 ? tirer(M7, c >= 7.8 || memo.fini[7] > 0) : tirer(c < 10.5 ? M9 : M12);
+}
 var pas = function () { return age === 4 ? 60 : 5; };
 
 function dessiner() {
@@ -616,7 +758,7 @@ function secteur(depart, min) {
   el.secteur.classList.add('vu');
 }
 /* une espace insécable avant « ! », « ? », « : » : la ponctuation ne part jamais seule à la ligne suivante */
-var typo = function (t) { return t.replace(/ ([!?:;])/g, '\u00a0$1'); };
+var typo = function (t) { return t.replace(/ ([!?:;])/g, '\u00a0$1').replace(/(\d) (h|min|km)(?![a-zà-ÿ])/g, '$1\u00a0$2').replace(/ h (?=\d\d)/g, ' h\u00a0').replace(/\u00a0h (?=\d\d)/g, '\u00a0h\u00a0'); };
 function aider(html) { var a = $('#aide'); a.innerHTML = typo(html); a.hidden = false; dire(html); }
 
 /* ───────────────────────── déroulement ───────────────────────── */
@@ -649,9 +791,8 @@ function titre() {
 
 function commencer(a) {
   toutArreter(); audio(); choisirVoix();
-  age = a; missions = tirer(a === 4 ? M4 : M7); idx = 0;
+  age = a; missions = journee(a); idx = 0; guirlande(missions.length);
   T = mod(T + decal, 1440); decal = 0;
-  $$('#guirlande i').forEach(function (b) { b.className = ''; });
   ecran('jeu');
   mission();
 }
@@ -661,7 +802,7 @@ function mission() {
   essais = 0; rang = 0; cacherAides();
   phase = 'mission';
   document.body.dataset.type = m.type;
-  carte.className = m.type;
+  carte.className = m.type === 'choix' ? 'ordre qcm' : m.type;
   carte.style.animation = 'none'; void carte.offsetWidth; carte.style.animation = '';
   $('#num').textContent = 'Mission ' + (idx + 1) + ' / ' + missions.length;
   $('#titre').innerHTML = typo(m.titre); $('#consigne').innerHTML = typo(m.consigne);
@@ -670,8 +811,12 @@ function mission() {
     var ordreMel = m.cartes.slice();
     do { ordreMel.sort(function () { return Math.random() - .5; }); } while (ordreMel[0] === m.cartes[0]);
     im.innerHTML = ordreMel.map(function (k) { return '<button type="button" class="tuile" data-k="' + k + '" aria-label="' + MOMENTS[k].nom + '">' + icone(k) + '</button>'; }).join('');
+  } else if (m.type === 'choix') {
+    var rep = [m.bon].concat(Object.keys(m.non)).map(function (k) { return [Math.random(), k]; }).sort(function (a, b) { return a[0] - b[0]; });
+    im.innerHTML = rep.map(function (r) { return '<button type="button" class="tuile"' + (m.petit ? ' aria-label="' + (MOMENTS[r[1]] || { nom: 'La luge' }).nom + '">' + icone(r[1]) : '><span class="badge long' + (r[1].indexOf('<') < 0 && r[1].length > 9 ? ' mot' : '') + '">' + r[1] + '</span>') + '</button>'; }).join('');
+    $$('.tuile').forEach(function (b, i) { b.dataset.k = rep[i][1]; });
   } else {
-    im.innerHTML = icone(m.ic) + '<div class="badge' + (m.long ? ' long' : '') + '">' + m.badge + '</div>';
+    im.innerHTML = icone(m.ic) + (m.grand ? '' : '<div class="badge' + (m.long ? ' long' : '') + '">' + m.badge + '</div>');
     el.zone.setAttribute('aria-valuetext', enMots(T));
   }
   dire(phrase(m.titre, m.consigne));
@@ -679,11 +824,24 @@ function mission() {
     var ici = idx;
     plusTard(function () { if (idx === ici && phase === 'mission' && essais === 0 && mod(T - m.cible, 720) !== 0) brillerHeure(mod(m.cible / 60, 12) || 12); }, 14000);
   }
-  if (m.depart != null) allerA(m.depart, function () { if (m.guide) brillerHeure(mod(m.cible / 60, 12) || 12); }, m.type === 'ordre' ? 1200 : 2200);
+  if (m.depart != null) allerA(m.depart, function () { if (m.guide) brillerHeure(mod(m.cible / 60, 12) || 12); }, m.type !== 'heure' ? 1200 : 2200);
+}
+
+function repondre(b, m) {
+  $('#aide').hidden = true;
+  if (b.dataset.k === m.bon) {
+    $$('.tuile').forEach(function (x) { x.disabled = true; x.classList.remove('indice', 'faux'); }); b.classList.add('ok'); sons.pop(); phase = 'attente';
+    if (m.fin != null) allerA(m.fin, reussir, 1600); else reussir();
+    return;
+  }
+  essais++; sons.oups(); b.disabled = true; void b.offsetWidth; b.classList.add('faux', 'non');
+  if (m.petit) $$('.tuile').forEach(function (x) { if (x.dataset.k === m.bon) x.classList.add('indice'); });
+  aider((m.petit ? '' : 'Pas tout à fait. ') + m.non[b.dataset.k]);
 }
 
 function choisirCarte(b) {
   var m = missions[idx];
+  if (phase === 'mission' && m.type === 'choix' && !b.disabled) return repondre(b, m);
   if (phase !== 'mission' || m.type !== 'ordre' || b.disabled) return;   // même pendant que l'horloge tourne : elle repart aussitôt vers le nouveau moment
   var k = b.dataset.k;
   $$('.tuile').forEach(function (x) { x.classList.remove('indice', 'faux'); });
@@ -717,7 +875,9 @@ function verifier() {
   }
   if (essais >= 2) {
     fantomes(m.cible, true); el.aideMin.classList.add('vu');
-    aider('Ton horloge montre ' + enChiffres(T) + '. Pose tes aiguilles sur les aiguilles dorées : ' + enMots(m.cible) + '.');
+    aider(m.grand ? 'Pose tes aiguilles sur les aiguilles dorées, puis relis l’énoncé : il faut trouver ' + h24(m.cible) + '.' : 'Ton horloge montre ' + enChiffres(T) + '. Pose tes aiguilles sur les aiguilles dorées : ' + enMots(m.cible) + '.');
+  } else if (m.grand) {
+    aider(m.astuce);
   } else if (mod(T, 60) !== cm) {
     brillerMinute(cm);
     if (m.duree) secteur(m.depart, m.duree);
@@ -732,6 +892,7 @@ var BRAVOS = ['Bravo !', 'Super !', 'Magnifique !', 'Parfait !', 'Quel as de l�
 function reussir() {
   var m = missions[idx];
   phase = 'succes'; cacherAides();
+  if (joueur()) JR.resultat(m.type === 'ordre' ? essais < 2 : !essais);
   sons.ding(); if (m.evt === 'train') plusTard(sons.sifflet, 700);
   el.clocheHaut.classList.remove('sonne'); void el.clocheHaut.getBoundingClientRect(); el.clocheHaut.classList.add('sonne');
   eclats();
@@ -754,6 +915,8 @@ function finale() {
   var adresse = paquet(), lien = $('#paquet');
   lien.hidden = !adresse; if (adresse) lien.href = adresse;
   $('#final .sur').textContent = NOEL ? 'Minuit sonne !' : 'L’horloge est réparée';
+  if (missions.length !== 10) $('#final .histoire').textContent = 'Tu as rallumé les ' + missions.length + ' lumières : l’horloge du village est réparée, et le Père Noël est passé juste à l’heure.';
+  else if (missions[0].calc) $('#final .histoire').textContent = missions[2].calc.op === 'minuit' ? 'Durées, vitesses, fuseaux horaires : grâce à tes calculs, le Père Noël a fait le tour du monde juste à l’heure.' : 'Heures de 0 à 24, durées, minutes à retrancher : grâce à tes calculs, le Père Noël est passé juste à l’heure.';
   $('#final h2').textContent = NOEL ? 'Joyeux Noël\u00a0!' : 'Minuit pile\u00a0!';
   var feter = function () {
     T = 1440; salir();
@@ -913,6 +1076,7 @@ function cadrer() {
   else { w = Math.min(1199, Math.max(430, window.innerWidth / 1.1, w)); sc.setAttribute('viewBox', Math.max(0, 1120 - w).toFixed(0) + ' 0 ' + w.toFixed(0) + ' 700'); }
 }
 
+var guirlande;                                   // une ampoule par mission
 function decor() {
   var n = $('#neige'), s = '', i;
   for (i = 0; i < 44; i++) {
@@ -923,8 +1087,11 @@ function decor() {
   }
   n.innerHTML = s;
   var c = ['#ff5a4d', '#ffd24a', '#5fd38a', '#4fb4ff'], g = '<svg class="fil" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 2 Q5 12 10 6 T20 8 T30 6 T40 8 T50 6 T60 8 T70 6 T80 8 T90 6 T100 3" fill="none" stroke="#2a3058" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
-  for (i = 0; i < 10; i++) g += '<i style="left:' + (5 + i * 10) + '%;--c:' + c[i % 4] + '"></i>';
-  $('#guirlande').innerHTML = g;
+  guirlande = function (n) {
+    for (var k = 0, l = ''; k < n; k++) l += '<i style="left:' + (k + .5) * 100 / n + '%;--c:' + c[k % 4] + '"></i>';
+    $('#guirlande').innerHTML = g + l;
+  };
+  guirlande(10);
   $('[data-lutin="petit"]').innerHTML = '<svg viewBox="-26 -78 52 84">' + lutin(0, 0, .72) + '</svg>';
   $('[data-lutin="grand"]').innerHTML = '<svg viewBox="-26 -78 52 84">' + lutin(0, 0, 1, { habit: '#4f7fd0' }) + '</svg>';
 }
@@ -976,5 +1143,6 @@ function arreterFeu() { feu.n++; feu.p = []; var cv = $('#feu'); cv.getContext('
 construire(); preparer(); decor(); cadrer(); brancher();
 if (muet) { $('#son').setAttribute('aria-pressed', 'true'); $('#son').setAttribute('aria-label', 'Remettre le son'); }
 if (!NOEL) $('#accueil .sur').textContent = 'Il était une fois, un 24 décembre…';
+if (cran() >= 8.8) $('.age[data-age="7"] .quoi').textContent = 'Durées, heures sur 24 et fuseaux horaires';
 titre();
 })();
