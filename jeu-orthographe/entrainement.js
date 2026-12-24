@@ -7,13 +7,13 @@
   var $ = O.$, el = O.el, etat = O.etat, moi = null, q = null, n = 0, justes = 0, sus = [], debut = 0, repondu = false;
   function pts(x) { return x + (x > 1 ? ' points' : ' point'); }
 
-  /* ---------- le bouton de l'accueil ---------- */
+  /* ---------- le bouton de l'accueil ---------- *
+   * Il faut un joueur pour retenir ce qu'on sait : sans joueur, pas de bouton. Le sommaire fait choisir son personnage avant d'ouvrir un jeu. */
   var b = $('entrainer');
   function accueil() {
-    moi = J && J.possible ? J.actif() : null; b.hidden = !(J && J.possible);
-    $('entrainerTexte').textContent = moi ? 'Dix questions choisies pour ' + moi.nom : 'Choisis d’abord ton personnage';
+    moi = J && J.possible ? J.actif() : null; b.hidden = !moi; if (moi) $('entrainerTexte').textContent = 'Dix questions choisies pour ' + moi.nom;
   }
-  b.addEventListener('click', function () { O.son.clic(); if (!moi) { location.href = '../joueurs/?jeu=jeu-orthographe'; return; } commencer(); });
+  b.addEventListener('click', function () { O.son.clic(); if (moi) commencer(); });
 
   function commencer() {
     F.solder(moi.id); n = 0; justes = 0; sus = [];

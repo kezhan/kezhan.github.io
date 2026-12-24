@@ -32,8 +32,8 @@ async function repondre(p, bonne) {      // rend la question
 }
 (async function () {
   var nav = await chromium.launch(), p;
-  // sans joueur : on va choisir son personnage
-  p = await ouvrir(nav, TAILLES[0], 0); await p.locator('#entrainer').tap(); await p.waitForURL(/joueurs\/\?jeu=jeu-orthographe/, { timeout: 5000 }).catch(function () { souci('sans joueur : pas de renvoi vers les joueurs'); }); await p.context().close();
+  // sans joueur : pas de bouton, et les missions restent là
+  p = await ouvrir(nav, TAILLES[0], 0); if (await p.locator('#entrainer').isVisible() || await p.locator('.age:visible').count() !== 2) souci('sans joueur : accueil inattendu'); await p.context().close();
   // des séries entières
   async function serie(i) {
     var age = [5, 7, 10][i], t = TAILLES[i], k, q, p = await ouvrir(nav, t, age); await photo(p, age + '-accueil'); await p.locator('#entrainer').tap(); await pause(100);
