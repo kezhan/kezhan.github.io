@@ -40,7 +40,7 @@ La section « 2 bis » de cette feuille reprend une par une des règles des autr
 
 `js/jeu/betes_village.js`, `combat_spectacle.js`, `portes_village.js`, `scene_combat.js`, `vie_village.js` : textes dessinés, `fontFamily` devient `"Gabarito, Fredoka, sans-serif"` et `stroke` `#1D1640` devient `#14304A`
 
-`js/jeu/decor_village_hd_jeu.js` (pastilles des noms) : même police, y compris dans `document.fonts.load` ; texte `#14304A` sans contour ; fond `0x1D1640, .6` devient `0xFFFFFF, .95`
+`js/jeu/decor_village_hd_jeu.js` (pastilles des noms) : même police, y compris dans `document.fonts.load` ; texte `#14304A` sans contour ; fond `0x1D1640, .6` remplacé par trois formes : ombre `0x14304A, .22`, liseré `0x9DB7C7`, blanc `0xFFFFFF`
 
 `sw.js` et `precache.json` : numéro de version ; les deux fichiers nouveaux et `assets/moderne/*` ajoutés à `coquille`, les images et polices aussi à `fichiers` (12 premiers caractères de leur SHA-256)
 

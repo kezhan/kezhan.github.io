@@ -560,6 +560,14 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:4px solid #1C
   .starters{grid-template-columns:1fr 1fr; max-width:680px}
 }
 
+/* ===== 11 ter. Tablette couchée : l'équipe remplit le sac, les compagnons sont plus grands ===== */
+@media (orientation:landscape) and (min-width:1000px) and (min-height:600px){
+  .sac .liste-equipe:not(.vignettes){align-content:stretch; grid-auto-rows:minmax(min-content, 1fr)}
+  .liste-equipe .fiche{align-items:center; padding:12px 16px 12px 12px; gap:14px}
+  .liste-equipe .fiche-dessin{width:140px; height:142px} .liste-equipe .fiche-dessin > :is(.sprite, .habille){zoom:1.32}
+  .liste-equipe .fiche-corps{gap:9px} .liste-equipe .fiche-corps b{font-size:26px}
+}
+
 /* ===== 12. Écrans compacts : téléphone, téléphone couché ===== */
 @media (max-width:560px){
   .profil b{font-size:19px} .profil small{font-size:14px} .profil-scene .sprite{--h:78px !important} .profil-scene .sprite + .sprite{--h:50px !important}

@@ -212,7 +212,10 @@ const VILLAGE_HD_JEU = (() => {
     p.texte.setX(-wi / 2);
     p.icones = dessines ? noms.map((n, i) => sc.add.image(-w / 2 + 3 + wt + i * (T + 1) + T / 2, 0, "ico_" + n).setDisplaySize(T, T).setAlpha(p.texte.alpha)) : [];
     if (p.icones.length) p.add(p.icones);
-    p.pastille.clear().fillStyle(0xFFFFFF, .95).fillRoundedRect(-w / 2, -h / 2, w, h, h / 2);
+    // a thin edge and a low shadow under the white: its shape stays in sight on the snow
+    p.pastille.clear().fillStyle(0x14304A, .22).fillRoundedRect(-w / 2 - .4, -h / 2 + .7, w + .8, h + .6, h / 2 + .3)
+      .fillStyle(0x9DB7C7, 1).fillRoundedRect(-w / 2 - .4, -h / 2 - .4, w + .8, h + .8, h / 2 + .4)
+      .fillStyle(0xFFFFFF, 1).fillRoundedRect(-w / 2, -h / 2, w, h, h / 2);
     const r = p.scene && p.scene.villageHD;
     const s = r && r.enseignes && r.enseignes[p.region];
     const e = r && r.etiquettesDepart && r.etiquettesDepart[p.region];
