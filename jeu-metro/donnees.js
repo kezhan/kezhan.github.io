@@ -395,6 +395,24 @@
     for (L = 1; L <= 16; L++) { vu = {}; vu[d.depot[0] + ',' + d.depot[1]] = 1; if (va(d.depot[0], d.depot[1], 0, [d.depot])) return { rails: L, ch: sol }; }
     return null;
   };
+  // le plus court parcours si l'on avait le droit de repasser par une case (parcours en largeur sur case + lieux déjà reliés)
+  M.batirBorne = function (d) {
+    var mur = {}, lieu = {}, tout = (1 << d.lieux.length) - 1, vu = {}, f = [[d.depot[0], d.depot[1], 0, 0]], e, i, x, y, m, D = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+    d.lacs.forEach(function (c) { mur[c[0] + ',' + c[1]] = 1; });
+    d.lieux.forEach(function (l, k) { lieu[l.x + ',' + l.y] = 1 << k; });
+    vu[d.depot[0] + ',' + d.depot[1] + ',0'] = 1;
+    while (f.length) {
+      e = f.shift(); if (e[2] === tout) return e[3];
+      for (i = 0; i < 4; i++) {
+        x = e[0] + D[i][0]; y = e[1] + D[i][1];
+        if (x < 0 || y < 0 || x >= d.W || y >= d.H || mur[x + ',' + y]) continue;
+        m = e[2] | (lieu[x + ',' + y] || 0);
+        if (vu[x + ',' + y + ',' + m]) continue;
+        vu[x + ',' + y + ',' + m] = 1; f.push([x, y, m, e[3] + 1]);
+      }
+    }
+    return Infinity;
+  };
   M.jugeBatir = function (d, ch) {
     var vu = {}, ok = ch.length > 0 && ch[0][0] === d.depot[0] && ch[0][1] === d.depot[1], i, manque;
     for (i = 0; i < ch.length; i++) {
@@ -414,8 +432,9 @@
       cases = melange(cases, rnd);
       var lieux = melange(LIEUX, rnd).slice(0, p.lieux).map(function (l, i) { return { id: l.id, le: l.le, x: cases[i + 1][0], y: cases[i + 1][1] }; });
       var d = { t: 'batir', W: W, H: H, depot: cases[0], lieux: lieux, lacs: cases.slice(p.lieux + 1, p.lieux + 1 + (p.lacs || 0)), budget: 0 };
+      var borne = M.batirBorne(d); if (borne < p.min || borne > p.max) continue;
       var m = M.batirMin(d);
-      if (!m || m.rails < p.min || m.rails > p.max) continue;
+      if (!m || m.rails !== borne) continue;      // pas de défi où il faudrait un cul-de-sac : la ligne se trace d'un seul trait
       d.min = m.rails; d.budget = m.rails + (p.marge || 0); d.sol = m.ch;
       var noms = lieux.map(function (l) { return l.le; });
       d.txt = 'Construis ta ligne ! Pars du dépôt et relie ' + noms.slice(0, -1).join(', ') + ' et ' + noms[noms.length - 1] + '. Tu as ' + d.budget + ' rails' + (d.lacs.length ? ' et il faut contourner l’eau.' : '.');

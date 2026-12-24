@@ -373,7 +373,7 @@
       this.rendre(d);
     },
     rendre: function (d) {
-      var H = jeu.haut, n = d.total, W = H ? 420 : 760, HT = H ? 740 : 280, s = '', S = jeu.S, i;
+      var H = jeu.haut, n = d.total, W = H ? 420 : 760, HT = H ? 740 : 300, s = '', S = jeu.S, i;
       function X(i) { return H ? 150 : 60 + i * (640 / n); }
       function Y(i) { return H ? 50 + i * (640 / n) : 170; }
       s += '<path d="M' + X(0) + ' ' + Y(0) + ' L' + X(n) + ' ' + Y(n) + '" stroke="#fffdf6" stroke-width="22" stroke-linecap="round"/><path d="M' + X(0) + ' ' + Y(0) + ' L' + X(n) + ' ' + Y(n) + '" stroke="' + d.coul.c + '" stroke-width="13" stroke-linecap="round"/>';
@@ -570,7 +570,7 @@
         s += '<path class="ballast" d="' + p + '"/><path class="rails" d="' + p + '"/>';
       }
       var b = ch[ch.length - 1];
-      if (ch.length > 1) s += '<g class="tetel">' + D.place(X(b[0], b[1]) + 30, Y(b[0], b[1]) + 52, 0.4, D.dedans('rame', { coul: '#e5484d' })) + '</g>';
+      if (ch.length > 1 && !d.lieux.some(function (l) { return l.x === b[0] && l.y === b[1]; })) s += '<g class="tetel">' + D.place(X(b[0], b[1]) + 30, Y(b[0], b[1]) + 52, 0.4, D.dedans('rame', { coul: '#e5484d' })) + '</g>';
       scene.innerHTML = '<div class="plan batir' + (H ? ' haut' : '') + '">' + D.svg(s, '0 0 ' + W + ' ' + HT, ' class="plansvg"') + '</div>';
       var pts = ''; for (i = 0; i < d.budget; i++) pts += '<i class="' + (i < rails ? 'ok' : '') + '"></i>';
       bas.innerHTML = '<div class="etat"><span class="budget"><b>Rails\u00a0: ' + rails + ' / ' + d.budget + '</b><span class="fil">' + pts + '</span></span>' +

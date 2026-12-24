@@ -88,7 +88,7 @@
   I.gCoeur = function () { return siege(30, 46) + p('M70 30 q-10 -14 -18 -2 q-4 10 18 24 q22 -14 18 -24 q-8 -12 -18 2 Z', '#ef5a7a') ; };
   function siege(x, y) { return r(x - 18, y - 30, 12, 48, 5, '#2f86d6') + r(x - 18, y + 8, 44, 12, 5, '#2f86d6') + l('M' + (x - 10) + ' ' + (y + 20) + ' v18 M' + (x + 18) + ' ' + (y + 20) + ' v18', E, 4); }
   I.icoSiege = function () { return siege(44, 44); };
-  I.gChut = function () { return c(44, 50, 30, '#f6d5c3') + yeux(34, 54, 42) + l('M36 62 q8 4 16 0', E, 2.6) + l('M78 38 q4 6 0 12', '#2f86d6', 3) ; };
+  I.gChut = function () { return c(50, 46, 32, '#f6d5c3') + yeux(39, 61, 38) + el(50, 58, 5, 4, '#8a2c3c', 2.4) + r(45, 52, 10, 36, 5, '#f6b9c6', 2.6) + l('M47 60 h6', E, 1.6) + l('M12 30 q-5 8 0 16 M88 30 q5 8 0 16', '#2f86d6', 3.5); };
   I.gMain = function () { return bonhomme(34, 26, '#8a6a58') + dans(44, 36, 0.7, bonhomme(20, 20, '#f28a3c')) + l('M42 46 L52 58', '#8a6a58', 6) + p('M70 22 q-6 -8 -11 -1 q-2 6 11 14 q13 -8 11 -14 q-5 -7 -11 1 Z', '#ef5a7a', 2.4); };
   I.gPousse = function () { return bonhomme(30, 34, '#e5484d') + l('M38 48 L56 44', '#e5484d', 7) + '<g transform="rotate(18 72 50)">' + bonhomme(72, 34, '#b9b3c6') + '</g>' + l('M82 14 l6 -6 M88 22 l8 -2 M86 32 l8 4', E, 2.6); };
   I.gCourir = function () { return c(56, 22, 9, '#f28a3c', 2.6) + l('M54 32 L44 56 L58 70 L52 88 M44 56 L28 62 L18 54 M50 40 L66 48 L78 40 M50 40 L34 38', '#f28a3c', 7) + l('M8 30 h14 M4 42 h12 M10 72 h12', E, 2.6); };

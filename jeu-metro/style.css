@@ -137,7 +137,8 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 6)); line-height: 1.
 @media (orientation: landscape) and (max-height: 560px) {
   #jeu { display: grid; grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 12px; }
   #consigne { grid-column: 1; grid-row: 1; align-items: flex-start; } #bas { grid-column: 1; grid-row: 2; } #scene { grid-column: 2; grid-row: 1 / 3; }
-  #jeu[data-t="choix"]:not(:has(.plan)), #jeu[data-t="tri"], #jeu[data-t="wagons"], #jeu[data-t="arrets"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #jeu[data-t="choix"]:not(:has(.plan)), #jeu[data-t="tri"], #jeu[data-t="wagons"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #jeu[data-t="arrets"] { grid-template-columns: minmax(0, 30fr) minmax(0, 70fr); }
   #texte { padding: 5px 10px; line-height: 1.15; font-size: 15px; } #tete { width: 44px; height: 44px; } #suite { width: 48px; height: 48px; }
   #bas[data-vide] { display: none; }
 }
@@ -157,7 +158,7 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 6)); line-height: 1.
 .option.bon { background: #dff6da; box-shadow: 0 max(4px, calc(var(--u) * .7)) 0 var(--vert2), 0 0 0 max(3px, calc(var(--u) * .4)) var(--vert), var(--ombre); opacity: 1 !important; }
 .option.faux { opacity: .45; } .option.eteint { opacity: .6; }
 @media (orientation: portrait) { .option .dessin { height: calc(var(--u) * 19); } .reps[data-n="4"].tuiles { --n: 2; } .reps[data-n="4"].tuiles .option .dessin { height: calc(var(--u) * 15); } }
-@media (orientation: landscape) and (max-height: 560px) { .reps { gap: 8px; } .option { padding: 4px 8px; min-height: 46px; } .option .dessin { height: 20vh; max-height: none; } .reps.tuiles { --n: 2; } .reps[data-n="3"].tuiles { --n: 3; } .reps.tuiles .option .mot { font-size: 12px; } }
+@media (orientation: landscape) and (max-height: 560px) { .reps { gap: 8px; } .option { padding: 4px 8px; min-height: 46px; } .option .dessin { height: 27vh; max-height: none; } .reps[data-n="4"] .option .dessin { height: 21vh; } .reps.tuiles { --n: 2; } .reps[data-n="3"].tuiles { --n: 3; } .reps.tuiles .option .mot { font-size: 12px; } }
 .pist { display: block; height: 100%; aspect-ratio: 2 / 3; margin: 0 auto; }
 .vue.pist { aspect-ratio: auto; }
 .ecoute { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: min(60%, calc(var(--u) * 30)); max-height: 100%; aspect-ratio: 1; padding: calc(var(--u) * 2); border-radius: 50%; background: var(--papier); box-shadow: 0 max(5px, calc(var(--u) * .8)) 0 var(--bord), var(--ombre); font-size: max(15px, calc(var(--u) * 2.4)); color: var(--bleu2); }
@@ -179,7 +180,7 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 6)); line-height: 1.
 .carnet p, .caisse p { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 2); padding: calc(var(--u) * .7) calc(var(--u) * 1.6); border-radius: calc(var(--u) * 1.6); background: #eef3fb; font-weight: 500; font-size: max(15px, calc(var(--u) * 2.4)); }
 .carnet b, .caisse b { font-weight: 800; font-size: max(18px, calc(var(--u) * 3.2)); white-space: nowrap; }
 .carnet .trou, .caisse .trou { background: #fff0d6; box-shadow: inset 0 0 0 max(2px, calc(var(--u) * .3)) var(--jaune2); } .trou b { color: var(--rouge2); }
-.caisse .dessin { width: calc(var(--u) * 12); height: calc(var(--u) * 7); min-width: 64px; min-height: 38px; }
+.caisse .dessin { width: calc(var(--u) * 15); height: calc(var(--u) * 8); min-width: 76px; min-height: 42px; }
 .guichet { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.4); width: 100%; max-height: 100%; }
 .tarifs { display: flex; flex-direction: column; gap: calc(var(--u) * .7); width: min(100%, calc(var(--u) * 56)); padding: calc(var(--u) * 1.4) calc(var(--u) * 1.8); border-radius: calc(var(--u) * 2.6); background: var(--papier); box-shadow: var(--ombre); }
 .tarifs h3 { font-weight: 800; font-size: max(15px, calc(var(--u) * 2.3)); color: var(--marine); text-align: center; line-height: 1.1; }

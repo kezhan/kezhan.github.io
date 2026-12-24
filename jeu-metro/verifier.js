@@ -257,7 +257,7 @@ CTRL.batir = function (d, ou, p) {
   d.lacs.forEach(function (c) { mur[c] = 1; }); d.lieux.forEach(function (l, i) { lieu[[l.x, l.y]] = 1 << i; });
   vu[[d.depot[0], d.depot[1], 0]] = 1;
   while (f.length) { var e = f.shift(); if (e[2] === tout) { borne = e[3]; break; } [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(function (dd) { var x = e[0] + dd[0], y = e[1] + dd[1]; if (x < 0 || y < 0 || x >= W || y >= H || mur[[x, y]]) return; var m = e[2] | (lieu[[x, y]] || 0); if (vu[[x, y, m]]) return; vu[[x, y, m]] = 1; f.push([x, y, m, e[3] + 1]); }); }
-  ok(borne <= d.min && d.min <= borne + 2, ou + ' : nombre de rails minimal douteux (' + d.min + ', borne ' + borne + ')');
+  ok(borne === d.min, ou + ' : le nombre de rails minimal (' + d.min + ') devrait valoir le plus court parcours (' + borne + ')');
   ok(!M.jugeBatir(d, d.sol.slice(0, -1)).ok, ou + ' : une ligne incomplète est acceptée');
   ok(propre(d.txt).indexOf(d.budget + ' rails') >= 0 && d.lieux.every(function (l) { return propre(d.txt).indexOf(propre(l.le)) >= 0; }), ou + ' : consigne');
   return d.min - borne;
@@ -297,7 +297,7 @@ var total = 0, variete = {}, stricts = { pas: [0, 0], min: [0, 0] }, mauvais = [
         if (d.t === 'trajet') { mauvais[0] += r; mauvais[1]++; if (!x.p.coupe && d.but === 'pas') { stricts.pas[1]++; if (d.mauvais) stricts.pas[0]++; } if (d.but === 'min') { stricts.min[1]++; if (d.mauvais) stricts.min[0]++; } }
         if (d.t === 'batir') ecartBatir = Math.max(ecartBatir, r);
         if (a === 4) ok(d.t !== 'choix' || d.rep.every(function (r) { return r.img; }), ou + ' : à 4 ans, toutes les réponses sont des images');
-        var cle = a + ' ' + m.id + ' ' + (i + 1); (variete[cle] = variete[cle] || new Set()).add(d.txt + '|' + JSON.stringify(d.vue && !d.vue.R ? d.vue : 0) + JSON.stringify(d.rep ? d.rep.map(function (r) { return [r.mot, r.img, r.coul, r.icone]; }) : [d.sol, d.articles, d.demande] || d.lignes || d.quai || d.pos || d.cartes || d.bons || d.icones || d.demande));
+        var cle = a + ' ' + m.id + ' ' + (i + 1); (variete[cle] = variete[cle] || new Set()).add(d.txt + '|' + JSON.stringify(d.vue && !d.vue.R ? d.vue : 0) + JSON.stringify([d.rep && d.rep.map(function (r) { return [r.mot, r.img, r.coul, r.icone]; }), d.sol, d.articles, d.demande, d.lignes, d.quai, d.deja, d.pos, d.cartes, d.bons, d.icones, d.n, d.arrets, d.couls]));
       });
     }
   });
