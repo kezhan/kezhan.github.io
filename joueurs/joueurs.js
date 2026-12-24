@@ -297,15 +297,16 @@
   function entrees() {
     var j = actif(), p = j ? palier(j) : '', lieux = [];
     function ecrit(b, a) {
-      var mot = j ? 'Jouer' : a === '4' ? '3 à 5 ans' : '6 ans et plus', l = [], w = document.createTreeWalker(b, 4), n;
+      var large = b.offsetWidth, haut = b.offsetHeight, trop = b.scrollHeight - b.clientHeight, mot = j ? 'Jouer' : a === '4' ? '3 à 5 ans' : '6 ans et plus', l = [], w = document.createTreeWalker(b, 4), n;
       while ((n = w.nextNode())) l.push(n);
       for (var i = 0; i < l.length; i++) {
         var t = l[i].nodeValue.trim(), s = l[i + 1] ? l[i + 1].nodeValue.trim() : '';
-        if (t === a + ' ans' || t === a + '\u00a0ans') { l[i].nodeValue = mot; b.setAttribute('data-entree', '1'); if (j) tenir(b, l[i]); return; }
-        if (t === a && s === 'ans') { l[i].nodeValue = mot; l[i + 1].nodeValue = ''; b.setAttribute('data-entree', '2'); if (!j && l[i].parentNode !== b) l[i].parentNode.style.whiteSpace = 'nowrap'; tenir(b, l[i]); return; }
+        if (t === a + ' ans' || t === a + '\u00a0ans') { l[i].nodeValue = mot; b.setAttribute('data-entree', '1'); tenir(b, l[i], large, haut, trop); return; }
+        if (t === a && s === 'ans') { l[i].nodeValue = mot; l[i + 1].nodeValue = ''; b.setAttribute('data-entree', '2'); tenir(b, l[i], large, haut, trop); return; }
       }
     }
-    function tenir(b, n) {      // le mot est plus long que « 4 » : sur une seule ligne, et on le rapetisse s'il dépasse de son bouton
+    function tenir(b, n, large, haut, trop) {      // le mot est plus long que « 4 » : on le rapetisse s'il dépasse de son bouton ou s'il le fait grandir
+      if (!j && large) for (var k = 0, h = n.parentNode; k < 14 && (b.offsetWidth > large + 2 || b.offsetHeight > haut + 2 || b.scrollWidth > b.clientWidth + 2 || b.scrollHeight - b.clientHeight > Math.max(trop, 0) + 2); k++) h.style.fontSize = Math.max(16, Math.floor(parseFloat(getComputedStyle(h).fontSize) * 0.88)) + 'px';
       var r = document.createRange(), l = b.getBoundingClientRect(), t; r.selectNodeContents(n); t = r.getBoundingClientRect();
       if (n.parentNode === b || !t.width || !b.offsetWidth) return; var z = l.width / b.offsetWidth, place = (l.right - 14 * z - Math.max(t.left, l.left)) , f = (t.left + t.right) / 2 - (l.left + l.right) / 2;
       if (Math.abs(f) < 12) place = l.width - 28 * z; if (t.width > place && n.parentNode.style) n.parentNode.style.fontSize = Math.max(18, Math.floor(parseFloat(getComputedStyle(n.parentNode).fontSize) * place / t.width)) + 'px';
