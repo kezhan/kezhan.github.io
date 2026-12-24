@@ -104,6 +104,7 @@ body[data-age="4"] #consigne { font-size: clamp(20px, 2.1vw, 24px); }
   .gros { font-size: 17px; padding: 6px 13px; min-height: 48px; } .outil { width: 48px; height: 48px; } .portes .gros { flex: 1 1 140px; } .savoir { font-size: 16px; }
   #atelier[data-mode="fin"] #fusain, #atelier[data-mode="vue"] #fusain { display: none; }
 }
+@media (orientation: portrait) and (max-width: 600px) { #atelier[data-mode="fin"] .savoir { font-size: 16px; line-height: 1.25; padding-block: 7px; } #atelier[data-mode="fin"] .rang { gap: 7px; } #atelier[data-mode="fin"] .rang .gros { min-height: 44px; padding-block: 6px; } }
 @media (orientation: landscape) { #atelier[data-mode="fin"] .rang .gros, #atelier[data-mode="vue"] .rang .gros { flex: 1 1 auto; } }
 @media (orientation: landscape) and (max-height: 660px) { #modele { display: none; } }
 /* téléphone couché : tout ce qui n'est pas la feuille tient dans la colonne de gauche */
