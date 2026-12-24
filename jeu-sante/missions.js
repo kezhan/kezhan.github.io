@@ -13,6 +13,7 @@
   'use strict';
   var BON = [{ id: 'oui', mot: 'Bon', img: 'bon' }, { id: 'non', mot: 'Pas bon', img: 'pasbon' }];
   var VRAI = [{ id: 'oui', mot: 'Vrai', img: 'vrai' }, { id: 'non', mot: 'Faux', img: 'faux' }];
+  var TOUCHER = [{ id: 'oui', mot: 'Je peux y toucher', img: 'bon' }, { id: 'non', mot: 'Jamais tout seul', img: 'pasbon' }];
   var JOURS = [{ id: 'oui', mot: 'Tous les jours', img: 'tousLesJours' }, { id: 'non', mot: 'De temps en temps', img: 'parfois' }];
   var FAMILLES = [
     { id: 'fl', mot: 'Fruits et légumes', img: ['pomme', 'carotte'] }, { id: 'fe', mot: 'Féculents', img: ['pain', 'pates'] },
@@ -189,7 +190,7 @@
   });
   M[4].push({
     id: 'bobos', titre: 'Les petits bobos', ico: 'pansement', teinte: '#ffd9cf',
-    retenir: 'Quand je me fais mal, je préviens tout de suite un adulte.',
+    retenir: 'Quand je me fais mal, je préviens tout de suite un adulte. Je ne touche jamais tout seul aux médicaments ni aux produits de la maison.',
     manches: [
       { t: 'choix', img: 'genou', txt: 'Tu es tombé, ton genou fait mal. Que fais-tu ?',
         options: [{ img: 'ballon', mot: 'Je continue à jouer', aide: 'Le bobo a besoin d’être nettoyé. On va d’abord voir un adulte.' }, { img: 'prevenir', mot: 'Je préviens un adulte', ok: 1 },
@@ -212,7 +213,20 @@
         { img: 'rincer', mot: 'Nettoyer à l’eau et au savon', bac: 'oui', aide: 'L’eau et le savon nettoient le bobo : c’est très bien.' },
         { img: 'glacon', mot: 'Un glaçon sur une brûlure', bac: 'non', aide: 'Pas de glaçon sur une brûlure : c’est trop froid pour la peau. On la met sous l’eau fraîche.' },
         { img: 'eauFraiche', mot: 'Une brûlure sous l’eau fraîche', bac: 'oui', aide: 'L’eau fraîche calme la brûlure : c’est très bien. Et on appelle un adulte.' }
-      ], savoir: 'Un bobo se nettoie, se protège, et on le montre à un adulte.' }
+      ], savoir: 'Un bobo se nettoie, se protège, et on le montre à un adulte.' },
+      { t: 'choix', img: 'sirop', txt: 'Tu es malade. Qui peut te donner un médicament ?',
+        options: [{ img: ['adulte', 'soignant'], mot: 'Un adulte de ma famille ou un docteur', ok: 1 }, { img: 'forme', mot: 'Un copain', aide: 'Ton copain est un enfant, comme toi. Un médicament, c’est un adulte de la famille ou un docteur qui le donne.' },
+          { img: 'medicament', mot: 'Personne, je le prends tout seul', aide: 'Jamais tout seul. Un médicament, c’est un adulte de la famille ou un docteur qui le donne.' }],
+        savoir: 'Un médicament, c’est un adulte de ma famille ou un docteur qui me le donne.' },
+      { t: 'tri', txt: 'Peux-tu y toucher tout seul ?', dire: 'Peux-tu y toucher tout seul ? Si oui, touche le rond vert. Si c’est jamais tout seul, touche le rond orange.', bacs: TOUCHER, n: 5, items: [
+        { img: 'medicament', mot: 'Des médicaments de toutes les couleurs', bac: 'non', aide: 'On dirait des bonbons, mais ce sont des médicaments. On n’y touche jamais tout seul.' },
+        { img: 'lessive', mot: 'De la lessive en petits coussins', bac: 'non', aide: 'C’est joli comme un bonbon, mais c’est du savon pour le linge. On n’y touche jamais tout seul.' },
+        { img: 'menager', mot: 'Le produit pour nettoyer', bac: 'non', aide: 'Ce produit nettoie la maison. Il peut faire mal à la peau et au ventre : on n’y touche jamais tout seul.' },
+        { img: 'sirop', mot: 'Une bouteille de sirop pour la toux', bac: 'non', aide: 'Même s’il sent bon, ce sirop est un médicament. On n’y touche jamais tout seul.' },
+        { img: 'doudou', mot: 'Mon doudou', bac: 'oui', aide: 'Ton doudou, tu peux le prendre quand tu veux : il est tout doux.' },
+        { img: 'ballon', mot: 'Mon ballon', bac: 'oui', aide: 'Le ballon est un jouet : tu peux y toucher.' },
+        { img: 'livre', mot: 'Mon livre', bac: 'oui', aide: 'Ton livre, tu peux le prendre et tourner les pages.' }
+      ], savoir: 'Même si ça ressemble à un bonbon, je n’y touche pas : je demande à un adulte.' }
     ]
   });
   M[4].push({
@@ -227,6 +241,10 @@
         savoir: 'Le 15, ce sont les docteurs des secours.' },
       { t: 'appel', numero: '18', guide: 1, img: 'pompiers', txt: 'Appelle les pompiers : le 1, puis le 8.', dire: 'Pour appeler les pompiers, tape le 1, puis le 8, puis le bouton vert.',
         savoir: 'Le 18, ce sont les pompiers.' },
+      { t: 'choix', img: ['medicament', 'menager'], txt: 'Oh ! Tu as avalé quelque chose qui n’est pas à manger. Que fais-tu ?',
+        options: [{ img: 'doudou', mot: 'Je me cache', aide: 'Il ne faut pas se cacher. Dis-le tout de suite à un adulte : il va t’aider, et tu ne seras pas grondé.' }, { img: 'prevenir', mot: 'Je le dis tout de suite à un adulte', ok: 1 },
+          { img: 'ballon', mot: 'Je vais jouer sans rien dire', aide: 'Il faut le dire, même si tu n’as pas mal. Un adulte va t’aider, et tu ne seras pas grondé.' }],
+        savoir: 'Si j’ai avalé un médicament ou un produit, je le dis tout de suite. Je ne serai pas grondé.' },
       { t: 'choix', img: 'telephone', txt: 'Au téléphone des secours, que dis-tu ?',
         options: [{ img: 'blague', mot: 'Une blague', aide: 'Les secours, ce n’est pas pour jouer. On dit son nom et où on est.' }, { img: 'nomMaison', mot: 'Mon nom et où je suis', ok: 1 },
           { img: 'telephone', mot: 'Rien, je raccroche vite', aide: 'Il ne faut pas raccrocher : les secours doivent savoir qui tu es et où tu es.' }],
@@ -239,7 +257,7 @@
   /* ═════════════════════════ 7 ANS ═════════════════════════ */
   M[7].push({
     id: 'mains', titre: 'La chasse aux microbes', ico: 'microbe', teinte: '#dff5c9',
-    retenir: 'Je me lave les mains à l’eau et au savon pendant 30 secondes : avant de manger, après les toilettes, après m’être mouché et en rentrant à la maison. J’éternue dans mon coude.',
+    retenir: 'Je me lave les mains à l’eau et au savon pendant 30 secondes : avant de manger, après les toilettes, après m’être mouché et en rentrant à la maison. J’éternue dans mon coude. Et le vaccin apprend à mon corps à reconnaître un microbe avant de le rencontrer.',
     manches: [
       { t: 'frotte', modele: 'mains', mots: 1, txt: 'Les microbes sont minuscules : on ne les voit pas, mais ils se cachent partout sur les mains. Frotte chaque endroit avec le savon.', savoir: 'Paumes, dos des mains, entre les doigts, pouces, ongles et poignets : on frotte partout, pendant environ 30 secondes.' },
       { t: 'ordre', txt: 'Remets le lavage des mains dans l’ordre.',
@@ -265,7 +283,11 @@
           { img: 'mainsSales', mot: 'J’éternue dans ma main', aide: 'Ta main touchera ensuite tout ce qui t’entoure et y déposera les microbes. Mieux vaut le coude.' },
           { img: 'coude', mot: 'J’éternue dans le pli de mon coude', ok: 1 },
           { img: 'forme', mot: 'J’éternue en l’air, loin de moi', aide: 'Un éternuement envoie des gouttelettes pleines de microbes jusqu’à plusieurs mètres. On le bloque avec le coude.' }
-        ], savoir: 'J’éternue et je tousse dans mon coude ou dans un mouchoir en papier, que je jette.' }
+        ], savoir: 'J’éternue et je tousse dans mon coude ou dans un mouchoir en papier, que je jette.' },
+      { t: 'ordre', txt: 'À quoi sert un vaccin ? Remets l’histoire dans l’ordre.',
+        cartes: [{ img: 'soignant', mot: 'Un soignant me fait un vaccin' }, { img: 'microbeDort', mot: 'Le vaccin montre à mon corps un microbe sans danger' }, { img: 'loupe', mot: 'Mon corps apprend à le reconnaître' }, { img: 'microbe', mot: 'Plus tard, le vrai microbe arrive' }, { img: 'bouclier', mot: 'Mon corps le reconnaît et se défend vite' }],
+        aide: 'Le vaccin vient en premier : le corps s’entraîne d’abord, et le vrai microbe n’arrive que plus tard.',
+        savoir: 'Le vaccin est un entraînement : il apprend au corps à reconnaître un microbe avant de le rencontrer. Le jour venu, le corps se défend plus vite et mieux.' }
     ]
   });
   M[7].push({
@@ -440,7 +462,7 @@
   });
   M[7].push({
     id: 'bobos', titre: 'Les premiers gestes', ico: 'pansement', teinte: '#ffd9cf',
-    retenir: 'Petite plaie : je préviens un adulte, on lave à l’eau et au savon, puis un pansement. Nez qui saigne : je me mouche doucement, puis, assis, la tête penchée en avant, je pince mon nez 10 minutes. Brûlure : tout de suite sous l’eau fraîche qui coule, pendant 15 minutes.',
+    retenir: 'Petite plaie : je préviens un adulte, on lave à l’eau et au savon, puis un pansement. Nez qui saigne : je me mouche doucement, puis, assis, la tête penchée en avant, je pince mon nez 10 minutes. Brûlure : tout de suite sous l’eau fraîche qui coule, pendant 15 minutes. Médicaments et produits ménagers : jamais tout seul.',
     manches: [
       { t: 'ordre', txt: 'Ton genou est écorché. Remets les gestes dans l’ordre.',
         cartes: [{ img: 'prevenir', mot: 'Je préviens un adulte' }, { img: 'mainsMousse', mot: 'On se lave les mains' }, { img: 'rincer', mot: 'On nettoie la plaie à l’eau et au savon' }, { img: 'serviette', mot: 'On sèche en tamponnant doucement' }, { img: 'pansement', mot: 'On protège avec un pansement' }],
@@ -471,7 +493,15 @@
           { img: 'pansement', mot: 'Je le soigne tout seul avec ce que je trouve', aide: 'Tu n’as ni eau propre ni pansement, et tu ne peux pas savoir si c’est grave. Il faut un adulte.' },
           { img: 'prevenir', mot: 'Je le rassure et je vais chercher un adulte tout près', ok: 1 },
           { img: 'velo', mot: 'Je lui dis de remonter vite sur son vélo', aide: 'Il a mal et sa plaie doit être nettoyée. On le rassure et on va chercher un adulte.' }
-        ], savoir: 'Rassurer, ne pas rester seul avec le problème, et aller chercher un adulte : c’est déjà porter secours.' }
+        ], savoir: 'Rassurer, ne pas rester seul avec le problème, et aller chercher un adulte : c’est déjà porter secours.' },
+      { t: 'tri', txt: 'Médicaments et produits ménagers : vrai ou faux ?', bacs: VRAI, n: 5, items: [
+        { img: 'soignant', mot: 'Seul un adulte de ma famille ou un soignant peut me donner un médicament.', bac: 'oui', aide: 'C’est vrai : il sait lequel choisir, et combien il en faut. Je n’en prends jamais tout seul.' },
+        { img: ['medicament', 'bonbon'], mot: 'Si un médicament ressemble à un bonbon, je peux le goûter.', bac: 'non', aide: 'C’est faux : la couleur et le goût sucré ne changent rien. Un médicament n’est jamais une friandise.' },
+        { img: 'medicament', mot: 'Le médicament d’un copain peut aussi me soigner.', bac: 'non', aide: 'C’est faux : un médicament est choisi pour une seule personne. Ce qui soigne ton copain pourrait te rendre malade.' },
+        { img: 'menager', mot: 'Les produits ménagers se rangent en hauteur, loin des petits.', bac: 'oui', aide: 'C’est vrai : les plus petits mettent tout à la bouche. Si un produit traîne, je préviens un adulte.' },
+        { img: 'gourde', mot: 'Je ne bois pas dans une bouteille si je ne sais pas ce qu’il y a dedans.', bac: 'oui', aide: 'C’est vrai : un produit peut ressembler à de l’eau ou à du jus. Je demande d’abord à un adulte.' },
+        { img: 'lessive', mot: 'Les dosettes de lessive sont des jouets, puisqu’elles sont jolies.', bac: 'non', aide: 'C’est faux : si elles éclatent, le produit abîme les yeux et la bouche. Seuls les adultes s’en servent.' }
+      ], savoir: 'Je ne touche jamais seul à un médicament ni à un produit ménager, même s’il ressemble à un bonbon.' }
     ]
   });
   M[7].push({
@@ -506,6 +536,12 @@
         aide: 'Les pompiers, c’est le 18.', savoir: 'Le 18 : les pompiers, pour un incendie, un accident, une personne en danger.' },
       { t: 'appel', numero: '112', img: 'europe', txt: 'Tu es en vacances en Espagne. Un passant fait un malaise. Quel numéro d’urgence marche partout en Europe ?',
         aide: 'Le numéro d’urgence européen a trois chiffres : 1, 1, 2.', savoir: 'Le 112 marche dans toute l’Europe, depuis un téléphone fixe ou portable. Il existe aussi le 114, par SMS, pour les personnes sourdes ou qui entendent mal.' },
+      { t: 'choix', img: ['medicament', 'menager'], txt: 'Ta petite sœur a avalé un produit. Elle dit qu’elle n’a pas mal. Ton père est dans la cuisine. Que fais-tu ?',
+        options: [
+          { img: 'verre', mot: 'Je lui donne à boire pour faire passer', aide: 'Surtout pas : boire ou se faire vomir peut aggraver les choses. On prévient l’adulte, qui appelle les secours.' },
+          { img: 'prevenir', mot: 'Je préviens mon père tout de suite', ok: 1 },
+          { img: 'doudou', mot: 'Je ne dis rien, elle se ferait gronder', aide: 'On ne gronde pas un enfant qui a avalé quelque chose : on l’aide. Plus on le dit vite, mieux c’est.' }
+        ], savoir: 'On le dit tout de suite, même sans douleur, et personne ne sera grondé. L’adulte appelle le 15 ou le 112, et garde la boîte ou la bouteille pour dire ce que c’était.' },
       { t: 'choix', img: 'telephone', txt: 'Quelle situation mérite d’appeler les secours ?',
         options: [
           { img: 'doudou', mot: 'J’ai perdu mon doudou préféré', aide: 'C’est triste, mais ce n’est pas une urgence : personne n’est en danger. On demande de l’aide à un adulte.' },
@@ -524,7 +560,7 @@
     Object.keys(o).forEach(function (k) {
       if (typeof o[k] === 'string') { if (/^(txt|dire|savoir|aide|mot|titre|retenir|gros)$/.test(k)) o[k] = typo(o[k]); } else if (o[k] && typeof o[k] === 'object') partout(o[k]);
     });
-  })({ M: M, A: ALIMENTS, C: CASES, N: NOMS_FAM, B: [BON, VRAI, JOURS, FAMILLES] });
+  })({ M: M, A: ALIMENTS, C: CASES, N: NOMS_FAM, B: [BON, VRAI, TOUCHER, JOURS, FAMILLES] });
   Object.keys(NOMS_FAM).forEach(function (k) { NOMS_FAM[k] = typo(NOMS_FAM[k]); });
 
   var api = { M: M, ALIMENTS: ALIMENTS, CASES: CASES, NOMS_FAM: NOMS_FAM, typo: typo };

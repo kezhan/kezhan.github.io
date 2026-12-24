@@ -225,11 +225,11 @@ async function installer(page) {
     if (et.type === 'tourne') {
       for (let k = 0; k < 12 && !(await etat()).bloque; k++) {
         const d = await page.evaluate(() => __essai.depart());
-        await doigts.poser([[d.x, d.y]]); for (let i = 1; i <= 8; i++) { await pause(18); await doigts.bouger([[d.x - 12 * i, d.y]]); } await pause(160); await doigts.lever();
+        await doigts.poser([[d.x, d.y]]); for (let i = 1; i <= 8; i++) { await pause(18); await doigts.bouger([[d.x + (et.nuit ? -12 : 12) * i, d.y]]); } await pause(160); await doigts.lever();
         await pause(1300);
       }
-      if (!(await etat()).bloque) noter(ou + ' : faire tourner le globe ne fait pas tomber la nuit');
-      await page.waitForFunction(() => !document.getElementById('bSuite').hidden || !document.getElementById('tampon').hidden, null, { timeout: 20000 }).catch(() => noter(ou + ' : pas de suite après la nuit'));
+      if (!(await etat()).bloque) noter(ou + ' : faire tourner le globe ne fait pas ' + (et.nuit ? 'tomber la nuit' : 'lever le jour') + '');
+      await page.waitForFunction(() => !document.getElementById('bSuite').hidden || !document.getElementById('tampon').hidden, null, { timeout: 20000 }).catch(() => noter(ou + ' : pas de suite après avoir fait tourner le globe'));
       continue;
     }
     // une étape « touche »

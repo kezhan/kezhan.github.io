@@ -215,16 +215,18 @@ const MISSIONS = {
 
   plan: async (p, J) => { await choix(p, J, 'Chemin B', ['Chemin A', 'Chemin C']); await info(p, J); await choix(p, J, 'Chemin A', ['Chemin B', 'Chemin C']); await info(p, J); },
   sansfeu: async (p, J) => {
-    await choix(p, J, 'Oui, en choisissant bien l’endroit', ['Non, c’est toujours interdit']);
+    await adulte(p, J, 'en sortant du gymnase'); await choix(p, J, 'Oui, en choisissant bien l’endroit', ['Non, c’est toujours interdit']);
     await cibles(p, J, 'Là où la vue est dégagée', ['Entre deux véhicules garés', 'Juste devant la dernière voiture garée']);
-    await regards(p, J);
+    await regards(p, J); await adulte(p, J, 'au bord du trottoir');
     await choix(p, J, 'Tout droit, en marchant', ['En biais, c’est plus court', 'En courant très vite']);
     await actif(p, '#actions .act[aria-label="Je traverse"]'); await voir(p, J, 'traverse'); await garde(p);
     const libre = (marge) => p.waitForFunction(m => { let d = 0; Monde.vehs.forEach(v => { const c = Math.cos(v.a); if (Math.abs(v.y - 980) > 34) return; if (c > .7) { const q = 2230 - (v.x + v.L / 2); if (q > -50 - m && q < Math.max(70, v.v * 2.5) + 30 + m) d = 1; } else if (c < -.7) { const q = (v.x - v.L / 2) - 2230; if (q > -50 - m && q < Math.max(70, v.v * 3.4) + 30 + m) d = 1; } }); return m < 0 ? d : !d; }, marge, { polling: 'raf', timeout: 60000 });
     if (J.erreur()) { const danger = await libre(-1).then(() => true, () => false); if (danger) { await toucher(p, '#actions .act[aria-label="Je traverse"]'); if (await p.waitForSelector('#voile:not([hidden])', { timeout: 1500 }).then(() => true, () => false)) { await aide(p, J, 'un véhicule arrive'); await garde(p); } } }
     for (let k = 0; k < 4; k++) { await libre(160); await toucher(p, '#actions .act[aria-label="Je traverse"]'); if (!(await p.waitForSelector('#voile:not([hidden])', { timeout: 900 }).then(() => true, () => false))) break; J.fautes++; J.rates++; await toucher(p, '#agentOk'); await garde(p); }
+    await p.waitForFunction(() => Monde.acteurs.some(a => a.manteau === '#f5b93a' && a.y < 985), null, { timeout: 30000 }); await adulte(p, J, 'pendant la traversée');
   },
   garees: async (p, J) => {
+    await adulte(p, J, 'entre les voitures');
     await choix(p, J, 'Non, il ne le voit pas', ['Oui, il le voit']); await info(p, J);
     await choix(p, J, 'Non', ['Oui']);
     await choix(p, J, 'Aller là où rien ne cache la route', ['Traverser très vite', 'Passer derrière la camionnette']);
@@ -264,16 +266,16 @@ const MISSIONS = {
   },
   velo: async (p, J) => {
     await cibles(p, J, 'La bande cyclable de droite', ['Le milieu de la chaussée', 'La bande cyclable d’en face']); await info(p, J);
-    await choix(p, J, 'Il s’arrête au feu', ['Il passe : il est à vélo', 'Il passe par le trottoir']);
-    await choix(p, J, 'Bras droit tendu', ['Bras gauche tendu', 'Aucun geste']);
-    await choix(p, J, 'Il s’arrête, pied à terre, et regarde', ['Il ralentit et passe si c’est libre']);
+    await choix(p, J, 'Il s’arrête au feu', ['Il passe : il est à vélo', 'Il passe par le trottoir']); await adulte(p, J, 'au feu');
+    await choix(p, J, 'Bras droit tendu', ['Bras gauche tendu', 'Aucun geste']); await adulte(p, J, 'avant de tourner à droite');
+    await choix(p, J, 'Il s’arrête, pied à terre, et regarde', ['Il ralentit et passe si c’est libre']); await adulte(p, J, 'au stop');
     await choix(p, J, 'Il regarde derrière lui, puis tend le bras gauche', ['Il tend le bras droit', 'Il tourne d’un coup']);
   },
   angles: async (p, J) => {
     await zone(p, J, 'derriere', ['cote', 'devant', 'gauche']);
     await actif(p, '#actions .act[aria-label="J’ai vu"]'); await voir(p, J, 'angles-morts'); await garde(p); await toucher(p, '#actions .act[aria-label="J’ai vu"]');
     await choix(p, J, 'Il attend derrière que le camion ait tourné', ['Il le double par la droite, vite']);
-    await choix(p, J, 'Il attend que le bus soit parti', ['Il traverse devant le bus', 'Il traverse juste derrière le bus']);
+    await choix(p, J, 'Ils attendent que le bus soit parti', ['Ils traversent devant le bus', 'Ils traversent juste derrière le bus']);
   },
   nuit: async (p, J) => {
     await choix(p, J, 'Je le cherche…');
@@ -301,6 +303,11 @@ const MISSIONS = {
   }
 };
 
+// à 7 ans, Noa n'est jamais seul au bord de la route ou sur la route : un adulte (Papa) est dessiné tout près de lui
+async function adulte(p, J, quand) {
+  const d = await p.evaluate(() => { const c = a => a.genre ? a.habit : a.manteau, noa = Monde.acteurs.find(a => c(a) === '#f5b93a'), papa = Monde.acteurs.find(a => c(a) === '#4fa866'); return noa && papa ? Math.hypot(noa.x - papa.x, noa.y - papa.y) : -1; });
+  if (d < 0 || d > 60) souci(J.ou + ' : pas d’adulte à côté de Noa ' + quand + (d < 0 ? '' : ' (à ' + Math.round(d) + ' unités)'));
+}
 // jouer la mission ouverte. mode : 'parfait', 'une' (une erreur volontaire, à la question n° quelle) ou 'toutes'
 async function jouer(p, age, i, mode, quelle) {
   const id = IDS[age][i], J = { age, i, id, mode, fautes: 0, rates: 0, aides: [], q: 0, ou: p.taille.nom + '-' + age + '-' + (i + 1) + ' ' + id };

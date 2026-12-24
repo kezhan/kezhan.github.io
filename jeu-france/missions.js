@@ -95,7 +95,7 @@
       questions: [
         { id: 'dauphin', t: 'Où vit le dauphin ?', montre: 'dauphin', choix: PAYSAGES3, bon: 'mer', aide: 'Le dauphin nage dans la mer.', bravo: 'Oui ! Le dauphin vit dans la mer.' },
         { id: 'marmotte', t: 'Où vit la marmotte ?', montre: 'marmotte', choix: PAYSAGES3, bon: 'montagne', aide: 'La marmotte creuse son terrier dans la montagne. Elle dort tout l’hiver.', bravo: 'Oui ! La marmotte vit dans la montagne.' },
-        { id: 'vache', t: 'Où vit la vache ?', montre: 'vache', choix: PAYSAGES3, bon: 'campagne', aide: 'La vache vit à la campagne, dans les prés et à la ferme.', bravo: 'Oui ! La vache vit à la campagne.' },
+        { id: 'vache', t: 'Où vit la vache ?', dit: 'La vache habite à la ferme, au milieu des champs. Où est-ce ?', montre: 'vache', choix: PAYSAGES3, bon: 'campagne', aide: 'La ferme est à la campagne, avec des champs et des prés. L’été, certaines vaches vont aussi à la montagne.', bravo: 'Oui ! La vache vit à la campagne.' },
         { id: 'poisson', t: 'Où vit le poisson ?', montre: 'poisson', choix: PAYSAGES3, bon: 'mer', aide: 'Ce poisson nage dans l’eau de la mer.', bravo: 'Oui ! Le poisson vit dans la mer.' },
         { id: 'bouquetin', t: 'Où vit le bouquetin ?', montre: 'bouquetin', choix: PAYSAGES3, bon: 'montagne', aide: 'Le bouquetin grimpe sur les rochers de la montagne avec ses grandes cornes.', bravo: 'Oui ! Le bouquetin grimpe dans la montagne.' },
         { id: 'poule', t: 'Où vit la poule ?', montre: 'poule', choix: PAYSAGES3, bon: 'campagne', aide: 'La poule vit à la ferme, à la campagne.', bravo: 'Oui ! La poule vit à la campagne.' }
@@ -214,12 +214,12 @@
     gard: ['Où se trouve le pont du Gard ?', 'Le pont du Gard est en Occitanie, près de Nîmes : les Romains l’ont construit pour transporter de l’eau.'],
     blanc: ['Où s’élève le mont Blanc ?', 'Le mont Blanc est dans les Alpes : c’est le plus haut sommet de France, environ 4 800 mètres.'],
     pilat: ['Où se trouve la dune du Pilat ?', 'La dune du Pilat est au bord de l’océan Atlantique, près d’Arcachon, au sud-ouest de Bordeaux : c’est la plus haute dune de sable d’Europe.'],
-    bretzel: ['D’où vient le bretzel ?', 'Le bretzel est une spécialité d’Alsace, autour de Strasbourg, dans le Grand Est.'],
+    bretzel: ['Où le bretzel est-il une spécialité ?', 'En France, le bretzel est une spécialité d’Alsace, autour de Strasbourg, dans le Grand Est. On en mange beaucoup aussi en Allemagne, juste à côté.'],
     camembert: ['D’où vient le camembert ?', 'Le camembert est un fromage de Normandie.']
   };
   var LIEUX = Object.keys(TRESORS).map(function (k) { return 'lieu:' + k; });
   var AIDE_OM = {
-    guadeloupe: 'La Guadeloupe est dans les Antilles, dans la mer des Caraïbes. Vue du ciel, ses deux grandes îles dessinent un papillon.',
+    guadeloupe: 'La Guadeloupe est dans les Antilles, entre la mer des Caraïbes et l’océan Atlantique. Vue du ciel, ses deux grandes îles dessinent un papillon.',
     martinique: 'La Martinique est une île des Antilles, au sud de la Guadeloupe. Son volcan s’appelle la montagne Pelée.',
     guyane: 'La Guyane est en Amérique du Sud. Elle est couverte par la forêt amazonienne, et les fusées européennes décollent de Kourou.',
     reunion: 'La Réunion est une île de l’océan Indien, à l’est de Madagascar. Son volcan, le piton de la Fournaise, se réveille souvent.',
@@ -241,7 +241,7 @@
         { id: 'belgique', lot: 'p-nord', rang: 1, t: 'La Belgique est au … de la France.', choix: NSEO, croix: 1, bon: 'nord', aide: 'La Belgique est en haut de la carte, au-dessus de Lille : c’est le nord.' },
         { id: 'mediterranee', lot: 'p-sud', rang: 1, t: 'La mer Méditerranée est au … de la France.', choix: NSEO, croix: 1, bon: 'sud', aide: 'La mer Méditerranée est en bas de la carte, sous Marseille : c’est le sud.' },
         { id: 'suisse', lot: 'p-est', rang: 1, t: 'La Suisse est à l’… de la France.', choix: NSEO, croix: 1, bon: 'est', aide: 'La Suisse est à droite de la carte : c’est l’est.' },
-        { id: 'royaume-uni', lot: 'p-nord', rang: 1, t: 'Le Royaume-Uni est au … de la France.', choix: NSEO, croix: 1, bon: 'nord', aide: 'Le Royaume-Uni est en haut de la carte, de l’autre côté de la Manche : c’est le nord.' }
+        { id: 'royaume-uni', lot: 'p-nord', rang: 1, t: 'Le Royaume-Uni est au … de la France.', choix: NSEO, croix: 1, bon: 'nord', aide: 'Le Royaume-Uni est en haut de la carte, de l’autre côté de la Manche : c’est le nord, un peu vers l’ouest.' }
       ] },
     { id: 'b2', titre: 'Les grandes villes', icone: 'ville', observe: 1, calques: { villes: V8, fleuves: ['seine', 'loire', 'garonne', 'rhone'], massifs: 1, noms: { villes: 1 } },
       intro: 'Voici huit grandes villes de France. Regarde bien où elles sont : leurs noms vont disparaître !', retiens: 'Paris est la capitale. Lille est au nord, Strasbourg à l’est, Marseille au sud, Nantes et Bordeaux à l’ouest, près de l’océan.',
@@ -263,8 +263,8 @@
         { id: 'q-volcans', rang: 1, t: 'Où sont les volcans endormis d’Auvergne ?', cibles: MASSIFS, bon: 'massif:central', aide: AIDE_MASSIF.central, nomme: 1 }
       ]) },
     { id: 'b5', titre: 'Mers et pays voisins', icone: 'bateau', observe: 1, calques: { massifs: 1, noms: { pays: 1, mers: 1 } },
-      intro: 'La France touche huit pays : la Belgique, le Luxembourg, l’Allemagne, la Suisse, l’Italie, Monaco, l’Espagne et Andorre. Elle est bordée par la Manche, l’océan Atlantique et la mer Méditerranée, et même par un petit bout de la mer du Nord, tout en haut.',
-      retiens: 'La France touche huit pays. Elle est bordée par la mer du Nord, la Manche, l’océan Atlantique et la mer Méditerranée.',
+      intro: 'En Europe, la France touche huit pays : la Belgique, le Luxembourg, l’Allemagne, la Suisse, l’Italie, Monaco, l’Espagne et Andorre. Elle est bordée par la Manche, l’océan Atlantique, la mer Méditerranée et, tout en haut, la mer du Nord.',
+      retiens: 'En Europe, la France touche huit pays. Elle est bordée par la mer du Nord, la Manche, l’océan Atlantique et la mer Méditerranée.',
       questions: VOISINS.map(function (k) { return { id: k.split(':')[1], t: 'Touche ' + AIDE_VOISIN[k][0] + '.', cibles: VOISINS, bon: k, aide: AIDE_VOISIN[k][1], nomme: 1 }; }) },
     { id: 'b6', titre: 'Voyage en ballon', icone: 'ballon', calques: { villes: ['paris', 'lille', 'brest', 'strasbourg', 'lyon', 'marseille', 'nice', 'toulouse', 'bordeaux', 'rennes', 'nantes'], rose: 1, massifs: 1, noms: { villes: 1 }, garde: { villes: 1 }, ballon: 'paris' },
       intro: 'Le ballon voyage de ville en ville. À toi de lui donner la bonne direction !',
@@ -293,7 +293,7 @@
       questions: Object.keys(TRESORS).map(function (k) { return { id: k, t: TRESORS[k][0], montre: k, legende: REPERES.lieux[k].nom, cibles: LIEUX, bon: 'lieu:' + k, aide: TRESORS[k][1], revele: k }; }) },
     { id: 'b10', titre: 'L’outre-mer', icone: 'palmier', observe: 1, monde: 1, calques: {}, melange: 'etape',
       retiens: 'La Guadeloupe et la Martinique sont aux Antilles, la Guyane en Amérique du Sud, La Réunion et Mayotte dans l’océan Indien.',
-      intro: 'La France, ce sont aussi des terres très loin d’ici, de l’autre côté des océans : l’outre-mer. En voici cinq ; il en existe d’autres, comme la Polynésie française ou la Nouvelle-Calédonie.',
+      intro: 'La France, ce sont aussi des terres très loin d’ici, de l’autre côté des océans : l’outre-mer. En voici cinq ; il en existe d’autres, comme la Polynésie française ou Saint-Pierre-et-Miquelon.',
       questions: Object.keys(AIDE_OM).map(function (k) { return { id: k, t: 'Où est ' + NOM_OM[k] + ' ?', choix: OM, bon: k, aide: AIDE_OM[k] }; }).concat([
         { id: 'q-fusees', rang: 1, t: 'Les fusées européennes décollent de Kourou. C’est…', choix: OM, bon: 'guyane', aide: AIDE_OM.guyane },
         { id: 'q-volcan', rang: 1, t: 'Sur quelle île se trouve le piton de la Fournaise, un volcan très actif ?', choix: OM, bon: 'reunion', aide: AIDE_OM.reunion },

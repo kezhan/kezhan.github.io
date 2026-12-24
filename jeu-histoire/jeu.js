@@ -132,6 +132,8 @@
 
   /* ---------- Les écrans ---------- */
   let ecran = 'accueil', enCours = null, epAffichee = '';
+  let question = '';   // la question de l'étape en cours, quand elle s'ajoute à la consigne : elle est dite à voix haute, elle aussi
+  const parole = () => { const c = enCours.dit || enCours.consigne; return question ? c + ' ' + question : c; };
   function montrer(nom) {
     ecran = nom; document.body.dataset.ecran = nom; document.body.dataset.age = age;
     ['accueil', 'machine', 'jeu'].forEach(e => { $('#' + e).hidden = e !== nom; });
@@ -195,7 +197,7 @@
     })(t0);
     // minuteries à part : lancer() arrête toutes les autres
     setTimeout(() => { if (n !== voyageN) return; $('#fin').hidden = true; puis(); v.classList.add('arrive'); }, T * .8);
-    setTimeout(() => { if (n !== voyageN) return; v.hidden = true; Vortex.arreter(); couvrir(); if (age === '4' && enCours) dire(enCours.dit || enCours.consigne); }, T + (VITE ? 0 : 450));
+    setTimeout(() => { if (n !== voyageN) return; v.hidden = true; Vortex.arreter(); couvrir(); if (age === '4' && enCours) dire(parole()); }, T + (VITE ? 0 : 450));
   }
 
   /* ---------- La scène et ses objets ---------- */
@@ -248,7 +250,7 @@
   /* ---------- Lancer une mission ---------- */
   function lancer(m) {
     toutArreter(); cacherAide(); Fete.vider(); $('#fin').hidden = true;
-    enCours = m; const ep = epDe(m.ep); verrou = false; surObjet = null;
+    enCours = m; question = ''; const ep = epDe(m.ep); verrou = false; surObjet = null;
     montrer('jeu'); document.body.dataset.ep = m.ep;
     if (epAffichee !== m.ep || !$('.scene', hublot)) { hublot.innerHTML = SC.scene(m.ep) + '<div class="aide" id="aide-scene" hidden></div>'; epAffichee = m.ep; }
     viderObjets();
@@ -259,9 +261,9 @@
     ajuster(); JEUX[m.type](m, ep); ajuster(); couvrir();
     // le deuxième toucher d'un double toucher sur « Mission suivante » ne doit pas tomber sur la nouvelle mission
     const j = $('#jeu'); j.classList.add('depart'); clearTimeout(tDepart); tDepart = setTimeout(() => j.classList.remove('depart'), 350);
-    if (age === '4' && $('#voyage').hidden) plusTard(() => dire(m.dit || m.consigne), 350);
+    if (age === '4' && $('#voyage').hidden) plusTard(() => dire(parole()), 350);
   }
-  $('#redire').onclick = () => { if (enCours) { sons.clic(); dire(enCours.dit || enCours.consigne); } };
+  $('#redire').onclick = () => { if (enCours) { sons.clic(); dire(parole()); } };
 
   const JEUX = {};
 
@@ -330,7 +332,8 @@
     $('#tableau-dedans').innerHTML = '<div class="habille"><div class="mannequin" id="mannequin"></div><div class="choix-zone"><h3 id="q-habille"></h3><div class="choix" id="choix"></div></div></div>';
     const dessiner = () => { $('#mannequin').innerHTML = D.perso(tenue); };
     const etape = () => {
-      const e = m.etapes[k]; pions(k, m.etapes.length); $('#q-habille').textContent = e.q;
+      const e = m.etapes[k]; pions(k, m.etapes.length); $('#q-habille').textContent = e.q; question = e.q;
+      if (k && age === '4') dire(e.q);   // à 4 ans, on ne sait pas lire la question
       $('#choix').innerHTML = melange(e.choix).map(id => '<button class="carte piece p-' + e.partie + '" data-id="' + id + '">' + D.piece(e.partie, id) + '</button>').join('');
       $$('#choix .carte').forEach(b => { b.onclick = () => {
         const id = b.dataset.id;
