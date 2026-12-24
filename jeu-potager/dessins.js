@@ -1,213 +1,332 @@
-/* Le potager des saisons : tous les dessins, en SVG. Le trait brun vient de style.css (.trait) ;
- * « nu » = sans trait, « libre » = trait choisi ici. */
-window.Dessins = (function () {
+// Le potager des saisons : tous les dessins, en SVG écrit à la main. Aucune image extérieure.
+// Les légumes, les bêtes et les objets tiennent dans un cadre 100 × 100 ; les plantes qui poussent sont calculées
+// (Dessins.plante) : le même code dessine la graine, la pousse, la fleur et le fruit, selon l'âge t de la plante (de 0 à 1).
+(function (racine) {
   'use strict';
-  const L = (c, w, d, k) => '<path class="libre' + (k ? ' ' + k : '') + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" d="' + d + '"/>';
-  const reflet = d => '<path class="nu" fill="#fff" opacity=".42" d="' + d + '"/>';
-  const yeux = (x1, y1, x2, y2, r) => '<g class="nu" fill="#2b2320"><circle cx="' + x1 + '" cy="' + y1 + '" r="' + (r || 3) + '"/><circle cx="' + x2 + '" cy="' + y2 + '" r="' + (r || 3) + '"/></g>';
-  const fleur5 = (x, y, r, c, coeur) => { let s = '<g class="fl5">'; for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.57; s += '<circle fill="' + c + '" cx="' + (x + Math.cos(a) * r).toFixed(1) + '" cy="' + (y + Math.sin(a) * r).toFixed(1) + '" r="' + (r * .78).toFixed(1) + '"/>'; } return s + '<circle fill="' + (coeur || '#f2a51c') + '" cx="' + x + '" cy="' + y + '" r="' + (r * .62).toFixed(1) + '"/></g>'; };
-  const arbre = (f, sol, extra) => '<path class="nu" fill="' + sol + '" d="M0 78Q50 66 100 78V100H0Z"/><path fill="#8a5a36" d="M44 84Q48 60 46 44H54Q52 60 56 84Z"/>' + (f ? '<circle fill="' + f + '" cx="32" cy="40" r="18"/><circle fill="' + f + '" cx="68" cy="40" r="18"/><circle fill="' + f + '" cx="50" cy="26" r="22"/>' : L('#8a5a36', 5, 'M50 46 30 22M50 46 70 22M50 44V12M38 31 24 30M62 31 76 30')) + (extra || '');
+  var VERT = '#5aa845', VERT2 = '#3f8a3a', VERT3 = '#8fd06a', TERRE = '#8a5a34', TERRE2 = '#6b4326', SOL = 182;
+  function r1(x) { return Math.round(x * 10) / 10; }
+  function rep(n, f) { var s = ''; for (var i = 0; i < n; i++) s += f(i); return s; }
+  function seg(t, a, b) { return t <= a ? 0 : t >= b ? 1 : (t - a) / (b - a); }
+  function doux(x) { return x * x * (3 - 2 * x); }
+  function mel(a, b, k) {                                   // mélange deux couleurs #rrggbb
+    k = Math.max(0, Math.min(1, k));
+    var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), s = '#';
+    [16, 8, 0].forEach(function (d) { var v = Math.round(((x >> d) & 255) * (1 - k) + ((y >> d) & 255) * k); s += (v < 16 ? '0' : '') + v.toString(16); });
+    return s;
+  }
+  function g(x, y, e, quoi, rot) { return '<g transform="translate(' + r1(x) + ' ' + r1(y) + ')' + (rot ? ' rotate(' + r1(rot) + ')' : '') + ' scale(' + r1(e * 100) / 100 + ')">' + quoi + '</g>'; }
+  var OMBRE = '<ellipse cx="50" cy="92" rx="26" ry="4.500" fill="#3b2a14" opacity=".13"/>';
 
-  const AILES = '<g class="ailes"><ellipse fill="#eaf6ff" cx="46" cy="28" rx="13" ry="21" transform="rotate(-22 46 28)"/><ellipse fill="#eaf6ff" cx="66" cy="30" rx="12" ry="19" transform="rotate(22 66 30)"/></g>';
-  const I = {
-    /* --- Fruits et légumes --- */
-    carotte: '<path fill="#58a845" d="M50 40C38 34 30 20 34 6 44 12 50 24 50 40ZM50 40C62 34 70 20 66 6 56 12 50 24 50 40ZM50 42C44 28 46 12 50 2 54 12 56 28 50 42Z"/><path fill="#f58a2c" d="M34 44Q50 32 66 44 62 74 50 97 38 74 34 44Z"/>' + L('#c9641a', 2.6, 'M40 54h9M53 63h7M44 73h7') + reflet('M39 46q4-5 9-5-5 6-5 16Z'),
-    radis: '<path fill="#58a845" d="M50 42C40 38 26 26 30 6 44 12 52 26 50 42ZM50 42C60 38 74 26 70 6 56 12 48 26 50 42Z"/><path fill="#e8436a" d="M50 40C72 40 78 64 62 76Q54 82 50 97 46 82 38 76C22 64 28 40 50 40Z"/><path class="nu" fill="#fff" opacity=".9" d="M42 79Q50 85 58 79 53 85 50 95 47 85 42 79Z"/>' + reflet('M34 56q2-9 11-11-6 6-6 15Z'),
-    pdt: '<path fill="#d9a865" d="M16 56C14 36 40 26 60 30 84 34 92 56 78 72 62 86 20 82 16 56Z"/><g class="nu" fill="#9a6b3a"><circle cx="36" cy="50" r="2.6"/><circle cx="58" cy="44" r="2.6"/><circle cx="66" cy="64" r="2.6"/><circle cx="42" cy="68" r="2.2"/></g>' + reflet('M24 50q4-12 16-15-9 7-10 17Z'),
-    tomate: '<circle fill="#e5392f" cx="50" cy="58" r="33"/><path fill="#4c9a3f" d="M50 31 43 18 46 30 30 26 42 34 32 42 46 37 50 46 54 37 68 42 58 34 70 26 54 30 57 18Z"/>' + reflet('M26 54q4-15 17-18-10 8-11 21Z'),
-    salade: '<path fill="#7cc254" d="M50 12C62 6 74 14 76 26 90 30 95 46 87 57 93 71 81 86 66 84 58 95 42 95 34 84 19 86 7 71 13 57 5 46 10 30 24 26 26 14 38 6 50 12Z"/><path fill="#a5d86a" d="M50 27C58 23 67 29 67 38 77 42 77 54 71 60 73 71 62 77 54 73 48 79 37 75 35 66 25 64 23 52 29 46 27 35 40 25 50 27Z"/><path fill="#d2f09a" d="M50 40c6-2 11 3 9 8 6 4 2 12-4 12-4 5-13 3-13-3-6-4-3-12 2-13 0-2 2-4 6-4Z"/>',
-    fraise: '<path fill="#e5392f" d="M50 95C29 82 17 58 26 42 34 30 66 30 74 42 83 58 71 82 50 95Z"/><path fill="#4c9a3f" d="M50 40 32 27 41 40 24 41 41 47 50 42 59 47 76 41 59 40 68 27Z"/>' + L('#4c9a3f', 4, 'M50 36V22') + '<g class="nu" fill="#ffe27a"><ellipse cx="38" cy="58" rx="2" ry="2.8"/><ellipse cx="52" cy="56" rx="2" ry="2.8"/><ellipse cx="64" cy="60" rx="2" ry="2.8"/><ellipse cx="44" cy="70" rx="2" ry="2.8"/><ellipse cx="58" cy="72" rx="2" ry="2.8"/><ellipse cx="50" cy="83" rx="2" ry="2.8"/></g>',
-    pomme: '<path fill="#e5392f" d="M50 36C38 24 15 32 17 56 19 80 38 95 50 88 62 95 81 80 83 56 85 32 62 24 50 36Z"/>' + L('#6b4326', 4, 'M50 36Q50 24 55 15') + '<path fill="#58a845" d="M55 22C61 9 76 9 83 14 77 25 64 29 55 22Z"/>' + reflet('M25 52q3-14 15-16-9 8-9 20Z'),
-    poire: '<path fill="#d3dc55" d="M50 22C40 22 40 36 36 46 23 58 21 78 34 89 42 96 58 96 66 89 79 78 77 58 64 46 60 36 60 22 50 22Z"/>' + L('#6b4326', 4, 'M50 22Q50 12 56 7') + '<path fill="#58a845" d="M54 15C60 5 73 5 78 10 72 19 61 21 54 15Z"/>' + reflet('M32 62q2-12 10-16-5 8-4 18Z'),
-    cerise: L('#5c8a3a', 3.6, 'M33 60Q40 30 62 14M68 64Q70 36 62 14') + '<path fill="#58a845" d="M62 14C70 3 85 5 92 12 84 23 70 23 62 14Z"/><circle fill="#c81e3a" cx="31" cy="72" r="18"/><circle fill="#c81e3a" cx="69" cy="76" r="18"/>' + reflet('M19 68q2-9 10-11-5 5-5 13ZM57 72q2-9 10-11-5 5-5 13Z'),
-    citrouille: '<ellipse fill="#ee861c" cx="25" cy="62" rx="19" ry="27"/><ellipse fill="#ee861c" cx="75" cy="62" rx="19" ry="27"/><ellipse fill="#f79a2c" cx="50" cy="62" rx="25" ry="31"/><path fill="#5c8a3a" d="M45 33Q46 22 39 17L50 12Q55 23 56 33Z"/>' + reflet('M34 50q3-12 11-15-5 8-5 18Z'),
-    courgette: '<g transform="rotate(-38 50 50)"><rect fill="#8a9a4a" x="80" y="43" width="14" height="14" rx="3"/><rect fill="#3f8f3f" x="6" y="35" width="78" height="30" rx="15"/>' + L('#7cc254', 3, 'M20 44h50M18 56h52') + '</g>',
-    asperge: [30, 50, 70].map(x => '<path fill="#7cb84e" d="M' + (x - 8) + ' 94V34Q' + x + ' 2 ' + (x + 8) + ' 34V94Z"/>' + L('#4c8a34', 2.6, 'M' + (x - 5) + ' 26l5 6 5-6M' + (x - 5) + ' 40l5 5 5-5M' + (x - 5) + ' 54l5 5 5-5')).join('') + '<rect fill="#c9634a" x="18" y="68" width="64" height="10" rx="4"/>',
-    epinard: '<path fill="#2f7d3a" d="M50 62C29 58 14 40 21 14 45 17 55 38 50 62Z"/><path fill="#3f9146" d="M50 62C71 58 86 40 79 14 55 17 45 38 50 62Z"/><path fill="#4aa350" d="M50 68C37 54 37 28 50 6 63 28 63 54 50 68Z"/>' + L('#2a6a32', 3, 'M50 22V95'),
-    brocoli: '<path fill="#9ccf6a" d="M42 54h16l5 41H37Z"/><g fill="#2f8a3c"><circle cx="28" cy="46" r="17"/><circle cx="72" cy="46" r="17"/><circle cx="50" cy="30" r="21"/><circle cx="41" cy="52" r="13"/><circle cx="60" cy="52" r="13"/></g><g class="nu" fill="#4aa350"><circle cx="44" cy="26" r="5"/><circle cx="24" cy="42" r="4"/><circle cx="68" cy="40" r="4"/></g>',
-    petitpois: '<path fill="#6db44e" d="M6 42Q50 26 94 42 50 94 6 42Z"/><g fill="#9ad860"><circle cx="25" cy="50" r="10"/><circle cx="42" cy="58" r="11"/><circle cx="60" cy="58" r="11"/><circle cx="76" cy="50" r="10"/></g><path fill="#4c9a3f" d="M6 42Q50 106 94 42 50 80 6 42Z"/>',
-    haricot: [[32, 36, -20, '#b5452f'], [66, 48, 25, '#f3ead6'], [40, 72, 10, '#8a2f24']].map(h => '<g transform="translate(' + h[0] + ' ' + h[1] + ') rotate(' + h[2] + ')"><path fill="' + h[3] + '" d="M-22 0C-22-17 22-17 22 0 22 15 8 17 0 9-8 17-22 15-22 0Z"/></g>').join(''),
-    poireau: '<g transform="rotate(18 50 50)"><path fill="#3f8f3f" d="M43 46 22 6 38 3 50 34 58 0 74 5 59 46Z"/><path fill="#f6f3de" d="M42 44h17v40H42Z"/><path class="nu" fill="#a5d86a" opacity=".8" d="M43.500 45h14v10h-14Z"/>' + L('#a88a5a', 2.6, 'M45 84v10M50.500 84v12M56 84v10') + '</g>',
-
-    /* --- Outils du jardinier --- */
-    arrosoir: '<path fill="#4fa3d8" d="M30 60 8 37l7-7 17 15Z"/><ellipse fill="#3f78c4" cx="10" cy="32" rx="10" ry="5" transform="rotate(-45 10 32)"/>' + L('#3f78c4', 6, 'M70 48q24 0 24 18T70 82') + '<path fill="#5fb4e8" d="M30 40h42v48H30Z"/>' + L('#3f78c4', 6, 'M37 40q14-24 28 0') + reflet('M35 46h6v30h-6Z'),
-    soleil: L('#f2a51c', 7, 'M50 6v12M50 82v12M6 50h12M82 50h12M19 19l8 8M73 73l8 8M19 81l8-8M73 27l8-8') + '<circle fill="#ffd447" cx="50" cy="50" r="24"/>' + reflet('M34 46q3-10 12-12-6 6-6 14Z'),
-    nuage: '<path fill="#fff" d="M22 74C6 74 4 54 20 50 18 34 40 26 50 38 60 24 86 32 82 50 98 54 96 74 80 74Z"/>',
-    sachet: '<path fill="#fdf6e3" d="M22 14h56v76H22Z"/><path fill="#58a845" d="M22 14h56v18H22Z"/><g class="nu" fill="#9a6b3a"><ellipse cx="40" cy="52" rx="5" ry="7" transform="rotate(20 40 52)"/><ellipse cx="58" cy="60" rx="5" ry="7" transform="rotate(-25 58 60)"/><ellipse cx="46" cy="74" rx="5" ry="7" transform="rotate(50 46 74)"/></g>',
-    panier: L('#8a5a36', 6, 'M22 48Q50 2 78 48') + '<path fill="#d49a58" d="M10 46h80l-9 42H19Z"/>' + L('#a8733a', 3, 'M15 60h70M18 74h64M34 48l3 38M50 48v38M66 48l-3 38'),
-    goutte: '<path fill="#4fb6e8" d="M50 8C67 33 78 48 78 63a28 28 0 0 1-56 0C22 48 33 33 50 8Z"/>' + reflet('M34 62q0-12 10-22-4 12-3 26Z'),
-    thermo: '<path fill="#fff" d="M42 12a8 8 0 0 1 16 0v46a18 18 0 1 1-16 0Z"/><path class="nu" fill="#e5392f" d="M46 34h8v28a12 12 0 1 1-8 0Z"/>' + L('#f2a51c', 5, 'M72 22h14M72 38h10M72 54h14'),
-    terre: '<path fill="#7a4d2e" d="M6 84Q14 44 40 46 52 26 70 44 92 46 94 84Z"/><g class="nu" fill="#a8733a"><circle cx="34" cy="64" r="4"/><circle cx="58" cy="56" r="4"/><circle cx="70" cy="70" r="4"/><circle cx="46" cy="76" r="3"/></g>' + L('#f2a0a8', 6, 'M22 76q6-8 12-2'),
-    air: L('#7cc8f2', 7, 'M10 34h46a12 12 0 1 0-12-12M10 54h66a12 12 0 1 1-12 12M10 74h34a10 10 0 1 1-10 10'),
-    lune: '<path fill="#33406e" d="M10 10h80v80H10Z"/><path class="nu" fill="#f2c14e" d="M66 58A24 24 0 1 1 42 28a20 20 0 0 0 24 30Z"/><g class="nu" fill="#fff"><circle cx="70" cy="28" r="2.600"/><circle cx="78" cy="48" r="2"/><circle cx="26" cy="74" r="2"/></g>',
-    flocon: L('#6fb4e8', 6, 'M50 8v84M14 29l72 42M14 71l72-42M38 14l12 12 12-12M38 86l12-12 12 12M12 45l16 4-4-16M88 55l-16-4 4 16M24 79l4-16-16 4M76 21l-4 16 16-4'),
-    graine: '<ellipse fill="#d9b06a" cx="50" cy="50" rx="18" ry="27" transform="rotate(28 50 50)"/>' + reflet('M40 40q4-10 12-12-6 8-6 18Z'),
-
-    /* --- Les parties d'une plante (étiquettes des paniers) --- */
-    pracine: '<path class="nu" fill="#58a845" d="M44 4h12v14H44Z"/>' + L('#a8733a', 8, 'M50 16V62M50 32Q30 40 20 62M50 42Q70 50 80 72M50 62Q38 78 42 94M50 62Q64 78 60 92'),
-    ptige: L('#58a845', 11, 'M50 96V6') + '<path fill="#7cc254" d="M50 62C38 60 28 52 26 42 38 42 48 50 50 62ZM50 40C62 38 72 30 74 20 62 20 52 28 50 40Z"/>',
-    pfeuille: '<path fill="#58a845" d="M50 94C18 78 12 38 50 6 88 38 82 78 50 94Z"/>' + L('#2f7d3a', 3, 'M50 94V16M50 70 30 54M50 70 70 54M50 48 34 36M50 48 66 36'),
-    pfleur: fleur5(50, 50, 24, '#ffd447', '#f08a1c'),
-    pfruit: '<circle fill="#e5392f" cx="50" cy="52" r="38"/><circle fill="#f9a48e" cx="50" cy="52" r="29"/><path class="nu" fill="#e5392f" d="M46 26h8v52h-8ZM24 48h52v8H24Z"/><g class="nu" fill="#f6e9a8"><ellipse cx="36" cy="38" rx="3.400" ry="5"/><ellipse cx="64" cy="38" rx="3.400" ry="5"/><ellipse cx="36" cy="66" rx="3.400" ry="5"/><ellipse cx="64" cy="66" rx="3.400" ry="5"/><ellipse cx="30" cy="42" rx="2.600" ry="4"/><ellipse cx="70" cy="62" rx="2.600" ry="4"/></g>',
-    pgraine: [[34, 36, 30], [64, 40, -20], [42, 68, 70], [70, 70, 10]].map(g => '<ellipse fill="#d9b06a" cx="' + g[0] + '" cy="' + g[1] + '" rx="10" ry="15" transform="rotate(' + g[2] + ' ' + g[0] + ' ' + g[1] + ')"/>').join(''),
-
-    /* --- Les paniers de tri --- */
-    bacterre: '<path class="nu" fill="#bfe6f7" d="M4 4h92v34H4Z"/><path fill="#7a4d2e" d="M4 38h92v58H4Z"/><path class="nu" fill="#6dbb58" d="M4 32h92v10H4Z"/><path fill="#58a845" d="M50 36C42 30 38 20 40 10 48 14 52 24 50 36ZM50 36C58 30 62 20 60 10 52 14 48 24 50 36Z"/><path fill="#5a3a22" d="M38 46Q50 40 62 46 60 70 50 88 40 70 38 46Z"/>',
-    bacarbre: arbre('#58a845', '#8ed061', '<g class="nu" fill="#e5392f"><circle cx="34" cy="38" r="5"/><circle cx="56" cy="22" r="5"/><circle cx="68" cy="44" r="5"/></g>'),
-    coupe: '<path fill="#7cc8f2" d="M8 40h84Q88 76 60 80v8h14v8H26v-8h14v-8Q12 76 8 40Z"/><circle fill="#e5392f" cx="36" cy="30" r="14"/><circle fill="#d3dc55" cx="62" cy="28" r="15"/><path class="nu" fill="#7cc8f2" d="M10 41h80v8H10Z"/>' + L('#4b2e1e', 3, 'M8 40h84'),
-    marmite: L('#4b2e1e', 3, 'M36 22q-6-8 0-14M50 22q-6-8 0-14M64 22q-6-8 0-14') + '<path fill="#8f9aa8" d="M14 36h72v40a12 12 0 0 1-12 12H26a12 12 0 0 1-12-12Z"/><rect fill="#a9b4c2" x="8" y="30" width="84" height="12" rx="5"/>' + L('#4b2e1e', 6, 'M8 54H2M92 54h6') + reflet('M22 46h6v30h-6Z'),
-    printemps: arbre('#ffb3d1', '#8ed061', '<g class="nu" fill="#fff"><circle cx="36" cy="34" r="4"/><circle cx="58" cy="22" r="4"/><circle cx="66" cy="42" r="4"/><circle cx="46" cy="44" r="3"/></g>'),
-    ete: arbre('#3f9a44', '#6ab44e', '<circle class="nu" fill="#ffd447" cx="86" cy="14" r="10"/>'),
-    automne: arbre('#e8843a', '#c9a352', '<g class="nu" fill="#f2b53c"><circle cx="34" cy="36" r="5"/><circle cx="60" cy="24" r="5"/><circle cx="20" cy="86" r="4"/><circle cx="78" cy="88" r="4"/></g>'),
-    hiver: arbre('', '#f4f8ff', '<g class="nu" fill="#fff"><circle cx="20" cy="20" r="3"/><circle cx="80" cy="30" r="3"/><circle cx="28" cy="52" r="2.600"/><circle cx="74" cy="60" r="2.600"/><circle cx="50" cy="6" r="2.600"/></g>' + L('#fff', 4, 'M30 21 50 44M70 21 54 40')),
-    compost: '<path fill="#5a3a22" d="M18 40h64v50H18Z"/><path fill="#6dbb58" d="M18 40Q26 20 40 30 50 12 62 28 76 20 82 40Z"/><g fill="#c98a4a"><path d="M10 38h14v54H10ZM76 38h14v54H76ZM22 50h56v10H22ZM22 68h56v10H22Z"/></g>',
-    poubelle: '<path fill="#8f9aa8" d="M22 30h56l-6 62H28Z"/><rect fill="#a9b4c2" x="14" y="20" width="72" height="12" rx="5"/><rect fill="#a9b4c2" x="40" y="10" width="20" height="10" rx="4"/>' + L('#5f6b7a', 4, 'M38 44l3 36M50 44v36M62 44l-3 36'),
-    bacami: '<path fill="#58a845" d="M50 96C16 80 8 38 50 4 92 38 84 80 50 96Z"/><path fill="#ff7a8a" d="M50 74C34 62 28 50 34 40 40 32 48 36 50 42 52 36 60 32 66 40 72 50 66 62 50 74Z"/>',
-    bacgourmand: '<path fill="#58a845" d="M50 96C16 80 8 38 50 4 92 38 84 80 50 96Z"/><g fill="#fdf6e3"><circle cx="38" cy="40" r="9"/><circle cx="62" cy="58" r="11"/><circle cx="40" cy="70" r="6"/></g><path fill="#fdf6e3" d="M84 30a12 12 0 0 1-14-10q8-4 14 10Z"/>',
-
-    /* --- Compost --- */
-    epluchures: L('#4b2e1e', 15, 'M14 66Q28 30 46 56T86 36') + L('#f58a2c', 9, 'M14 66Q28 30 46 56T86 36') + L('#4b2e1e', 13, 'M24 88Q44 66 62 82T90 72') + L('#d9a865', 7, 'M24 88Q44 66 62 82T90 72'),
-    feuilles: '<path fill="#d2762c" d="M12 60C10 34 30 16 56 14 58 40 40 60 12 60Z"/>' + L('#8a4a1c', 3, 'M14 58 50 22') + '<path fill="#e8a53a" d="M40 88C40 66 58 50 84 50 84 74 66 90 40 88Z"/>' + L('#a8641c', 3, 'M42 86 78 56'),
-    cafe: '<path fill="#f6f0dc" d="M10 22H90L64 90H36Z"/><path fill="#5a3a22" d="M22 34H78L68 60Q50 70 32 60Z"/><g class="nu" fill="#3a2414"><circle cx="40" cy="44" r="3"/><circle cx="56" cy="50" r="3"/><circle cx="64" cy="42" r="2.400"/></g>',
-    coquille: '<path fill="#fbf3e2" d="M18 52 30 40 38 54 49 38 60 54 70 40 82 52C82 78 67 92 50 92 33 92 18 78 18 52Z"/><path fill="#fbf3e2" d="M30 30 40 20 48 30 58 16 66 30 72 26Q68 6 50 6 34 8 30 30Z"/>',
-    herbe: '<path fill="#6dbb58" d="M8 88Q12 54 32 58 40 32 58 48 76 38 82 62 96 66 92 88Z"/>' + L('#3f8a34', 3, 'M28 74l5-12M46 68l2-14M64 72l7-12M38 82l4-8M76 80l4-8'),
-    plastique: '<rect fill="#3f78c4" x="40" y="4" width="20" height="9" rx="2"/><path fill="#a9daf5" d="M42 13h16v8l11 14v52a6 6 0 0 1-6 6H37a6 6 0 0 1-6-6V35l11-14Z"/><path fill="#fff" d="M31 50h38v18H31Z"/>' + reflet('M36 38h5v10h-5Z'),
-    verre: '<rect fill="#b0b8c0" x="27" y="8" width="46" height="14" rx="4"/><rect fill="#d8f0ea" x="24" y="22" width="52" height="72" rx="11"/>' + reflet('M32 32h7v48h-7Z'),
-    conserve: '<path fill="#c0c8d0" d="M22 18h56v68Q50 98 22 86Z"/><path fill="#e5392f" d="M22 36h56v32Q50 80 22 68Z"/><ellipse fill="#dfe5ea" cx="50" cy="18" rx="28" ry="9"/>',
-
-    /* --- Petites bêtes --- */
-    ver: L('#4b2e1e', 20, 'M14 70Q30 26 50 58T86 38') + L('#f2a0a8', 14, 'M14 70Q30 26 50 58T86 38') + L('#e07a88', 14, 'M44 51q4 6 10 7') + yeux(82, 36, 89, 40, 2.2),
-    coccinelle: '<path fill="#2b2320" d="M28 36Q50 6 72 36Z"/><circle fill="#e5392f" cx="50" cy="58" r="32"/>' + L('#2b2320', 3, 'M50 26V90M40 16l-6-9M60 16l6-9') + '<g class="nu" fill="#2b2320"><circle cx="34" cy="50" r="6"/><circle cx="66" cy="50" r="6"/><circle cx="36" cy="72" r="5"/><circle cx="64" cy="72" r="5"/></g><g class="nu" fill="#fff"><circle cx="42" cy="26" r="3"/><circle cx="58" cy="26" r="3"/></g>',
-    abeille: AILES + '<path fill="#2b2320" d="M84 56l11 4-11 5Z"/><ellipse fill="#f7c531" cx="52" cy="60" rx="34" ry="23"/><path class="nu" fill="#2b2320" d="M46 38.500h9v43h-9ZM64 41h9v38h-9Z"/><circle class="nu" fill="#2b2320" cx="29" cy="55" r="4"/>' + L('#2b2320', 2.600, 'M26 66q5 5 10 1M26 42l-8-10M34 40l-2-12') + '<g class="pollen nu" fill="#ffb300"><circle cx="40" cy="82" r="5"/><circle cx="56" cy="85" r="5"/><circle cx="70" cy="80" r="4"/></g>',
-    herisson: '<path fill="#7a5540" d="M12 78 6 64 16 62 10 48 22 50 20 36 32 42 34 26 44 38 52 22 58 38 70 28 70 44 82 40 78 56Q86 66 80 78Z"/><path fill="#e9c9a0" d="M54 78Q56 54 74 56 86 60 96 71 92 79 80 79Z"/><circle class="nu" fill="#2b2320" cx="77" cy="65" r="3"/><circle fill="#2b2320" cx="95" cy="71" r="3.400"/>' + L('#4b2e1e', 5, 'M30 80v8M62 80v8'),
-    puceron: L('#4b2e1e', 3, 'M30 50 14 42M30 62 12 64M32 74 16 86M70 50 86 42M70 62 88 64M68 74 84 86M44 20 36 6M56 20 64 6') + '<ellipse fill="#a5d86a" cx="50" cy="60" rx="24" ry="30"/><circle fill="#a5d86a" cx="50" cy="28" r="13"/>' + yeux(45, 26, 55, 26, 2.6),
-    limace: L('#4b2e1e', 3.400, 'M78 34 72 14M86 36l6-16') + '<path fill="#c98a4a" d="M6 82Q8 58 38 56 60 54 70 40 76 28 86 34 94 42 86 54 82 82 60 84Z"/><g class="nu" fill="#2b2320"><circle cx="72" cy="13" r="3.400"/><circle cx="93" cy="19" r="3.400"/></g>' + L('#a8733a', 3, 'M22 70q8-4 16 0M46 68q6-4 12 0'),
-    chenille: L('#4b2e1e', 3, 'M80 36l-2-14M88 38l6-12') + [16, 31, 46, 61].map((x, i) => '<circle fill="' + (i % 2 ? '#7cc254' : '#a5d86a') + '" cx="' + x + '" cy="' + (64 - (i % 2) * 6) + '" r="13"/>').join('') + '<circle fill="#7cc254" cx="80" cy="52" r="16"/>' + yeux(76, 49, 86, 49, 2.600) + L('#4b2e1e', 2.600, 'M76 58q5 4 10 0'),
-
-    /* --- Le rouge-gorge qui explique --- */
-    oiseau: L('#6b4326', 3.600, 'M42 84v10M58 84v10') + '<path fill="#6f5238" d="M74 44Q94 58 80 80 70 66 74 44Z"/><ellipse fill="#8f6c4a" cx="48" cy="54" rx="31" ry="31"/><path fill="#f0803c" d="M26 50Q30 28 50 30 68 32 68 52 64 72 46 72 28 70 26 50Z"/><path fill="#f6ecd8" d="M30 70Q48 90 66 70 48 78 30 70Z"/>' + yeux(38, 44, 56, 44, 3.600) + '<path fill="#f2c14e" d="M42 51h10l-5 9Z"/>'
+  /* ───────── légumes, fruits et fleurs, cadre 100 × 100 ───────── */
+  var FANES = '<path d="M50 38q-6-20-20-26q2 16 12 26zM49 38q-2-24 3-32q7 16 1 32zM52 38q6-18 20-22q-3 16-14 24z" fill="' + VERT + '"/><path d="M50 38q-3-16-10-22M51 38q0-16 2-24M53 38q5-12 12-17" stroke="' + VERT2 + '" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".6"/>';
+  var POMME = '<path d="M50 34c10-8 30-4 30 18 0 20-14 36-22 36-4 0-5-2-8-2s-4 2-8 2c-8 0-22-16-22-36 0-22 20-26 30-18z" fill="#e5483a"/><path d="M50 34c10-8 30-4 30 18 0 20-14 36-22 36 8-10 14-24 12-38-1-8-8-14-20-16z" fill="#c9362c"/><ellipse cx="34" cy="48" rx="5" ry="8" fill="#fff" opacity=".35" transform="rotate(20 34 48)"/><path d="M50 36c0-8 2-14 6-18" stroke="#7a4a22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M56 22c6-10 18-10 24-6-4 8-14 12-24 6z" fill="' + VERT + '"/>';
+  var SALADE = '<ellipse cx="50" cy="62" rx="38" ry="28" fill="' + VERT2 + '"/><path d="M14 60c-4-16 6-28 20-26 2-12 22-14 28-2 14-4 28 8 24 24-2 18-18 28-36 28S16 76 14 60z" fill="' + VERT + '"/><path d="M28 58c0-12 10-20 22-20s22 8 22 20-10 22-22 22-22-10-22-22z" fill="' + VERT3 + '"/><path d="M38 58c0-8 5-12 12-12s12 4 12 12-5 14-12 14-12-6-12-14z" fill="#b9e88a"/><path d="M50 50v18M43 56q7 4 14 0" stroke="' + VERT + '" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  var TOURNESOL = rep(16, function (i) { return '<ellipse cx="50" cy="16" rx="7" ry="15" fill="' + (i % 2 ? '#ffc93c' : '#f7b21e') + '" transform="rotate(' + i * 22.5 + ' 50 50)"/>'; }) +
+    '<circle cx="50" cy="50" r="21" fill="#7a4a22"/><circle cx="50" cy="50" r="13" fill="#5c3616"/>' + rep(12, function (i) { var a = i * Math.PI / 6; return '<circle cx="' + r1(50 + Math.cos(a) * 17) + '" cy="' + r1(50 + Math.sin(a) * 17) + '" r="1.500" fill="#a8703a"/>'; });
+  var I = {
+    carotte: OMBRE + FANES + '<path d="M36 40q14-9 28 0q5 24-14 54q-19-30-14-54z" fill="#f28c28"/><path d="M50 35q14 1 14 5q5 24-14 54z" fill="#de7418"/><path d="M40 52h9M54 64h7M44 74h7" stroke="#c9621a" stroke-width="2.4" stroke-linecap="round"/>',
+    radis: OMBRE + FANES + '<path d="M50 96q-2-10 0-16" stroke="#f3c6d3" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="60" rx="23" ry="25" fill="#e8436f"/><path d="M50 35c13 0 23 11 23 25S63 85 50 85c8-8 10-16 10-25s-2-18-10-25z" fill="#cf2f5c"/><path d="M36 76q14 12 28 0q-6 9-14 9t-14-9z" fill="#fff" opacity=".85"/><ellipse cx="38" cy="52" rx="4" ry="7" fill="#fff" opacity=".4" transform="rotate(20 38 52)"/>',
+    pommeDeTerre: OMBRE + '<path d="M18 56c0-18 16-30 34-28 20 2 32 14 30 32-2 16-18 26-36 24-18-2-28-12-28-28z" fill="#d9aa62"/><path d="M52 28c20 2 32 14 30 32-2 16-18 26-36 24 16-6 24-18 24-30 0-10-6-20-18-26z" fill="#c4914a"/><g fill="#8a6230"><ellipse cx="36" cy="50" rx="3" ry="2"/><ellipse cx="56" cy="66" rx="3" ry="2"/><ellipse cx="62" cy="44" rx="2.500" ry="1.800"/><ellipse cx="42" cy="72" rx="2.500" ry="1.800"/></g><ellipse cx="34" cy="42" rx="7" ry="4" fill="#fff" opacity=".3" transform="rotate(-25 34 42)"/>',
+    oignon: OMBRE + '<path d="M50 30q-3-14 2-24M46 30q-8-10-8-18M54 30q8-8 12-16" stroke="' + VERT + '" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 28c8 6 30 14 30 36 0 16-14 26-30 26S20 80 20 64c0-22 22-30 30-36z" fill="#d98a3a"/><path d="M50 28c8 6 30 14 30 36 0 16-14 26-30 26 10-8 14-18 14-28 0-14-8-24-14-34z" fill="#bf7128"/><path d="M40 44q-8 12-4 30M50 36v52" stroke="#f3c07a" stroke-width="2.400" fill="none" stroke-linecap="round" opacity=".8"/><path d="M42 90q8 5 16 0" stroke="#8a5a34" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    poireau: OMBRE + '<g transform="rotate(18 50 50)"><path d="M44 46q-14-22-22-40q16 10 26 34zM50 44q-2-26 2-42q10 20 4 42zM56 46q10-22 24-30q-4 20-18 34z" fill="' + VERT2 + '"/><path d="M46 46q-8-20-10-30q12 12 14 28zM54 46q6-18 12-24q0 14-8 26z" fill="' + VERT + '"/><path d="M42 44h16l-1 42q-7 5-14 0z" fill="#f7f4e4"/><path d="M42 44h16l-.500 18q-8-4-15 0z" fill="#cfe7a8"/><path d="M50 44h8l-1 42q-3 2-7 2.500z" fill="#000" opacity=".06"/><path d="M44 88l-2 8M48 89v8M52 89l1 8M56 88l3 7" stroke="#d9c9a0" stroke-width="1.800" stroke-linecap="round"/></g>',
+    salade: OMBRE + SALADE,
+    mache: OMBRE + rep(8, function (i) { return '<ellipse cx="50" cy="38" rx="9" ry="22" fill="' + (i % 2 ? VERT : VERT2) + '" transform="rotate(' + (i * 45 + 10) + ' 50 60)"/>'; }) + rep(5, function (i) { return '<ellipse cx="50" cy="48" rx="6" ry="13" fill="' + VERT3 + '" transform="rotate(' + (i * 72) + ' 50 60)"/>'; }),
+    epinard: OMBRE + '<path d="M50 94q-2-20 0-30M38 92q2-16 6-24M62 92q-2-16-6-24" stroke="' + VERT3 + '" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M50 70C30 62 28 30 50 8c22 22 20 54 0 62z" fill="' + VERT2 + '"/><path d="M40 74C22 72 10 52 20 30c16 8 26 26 20 44z" fill="' + VERT + '"/><path d="M60 74c18-2 30-22 20-44-16 8-26 26-20 44z" fill="' + VERT + '"/><path d="M50 66V20M40 70q-4-16-14-28M60 70q4-16 14-28" stroke="#2f6e2e" stroke-width="1.800" fill="none" stroke-linecap="round" opacity=".6"/>',
+    courgette: OMBRE + '<g transform="rotate(-28 50 55)"><rect x="12" y="40" width="72" height="30" rx="15" fill="#4f9a3e"/><path d="M27 40h42a15 15 0 0 1 15 15v0q-36-8-72 0v0a15 15 0 0 1 15-15z" fill="#62b04c"/><path d="M24 50h46M22 60h50" stroke="#b9e08a" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round" opacity=".7"/><path d="M82 48l10-4 3 12-10 6z" fill="#8a7a3a"/><circle cx="12" cy="55" r="3" fill="#d9c46a"/></g>',
+    citrouille: OMBRE + '<path d="M50 30q-2-12 8-18" stroke="#6f8a2e" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="60" rx="40" ry="31" fill="#f08a24"/><ellipse cx="50" cy="60" rx="24" ry="31" fill="#f59a34"/><ellipse cx="50" cy="60" rx="9" ry="31" fill="#f8ab4c"/><path d="M26 34c-14 8-18 34-4 50M74 34c14 8 18 34 4 50" stroke="#d6701a" stroke-width="2.400" fill="none" stroke-linecap="round" opacity=".7"/><ellipse cx="30" cy="48" rx="5" ry="9" fill="#fff" opacity=".3" transform="rotate(25 30 48)"/>',
+    fraise: OMBRE + '<path d="M50 28c16-8 32 2 32 20 0 20-18 36-32 42C36 84 18 68 18 48c0-18 16-28 32-20z" fill="#ef4b5d"/><path d="M50 28c16-8 32 2 32 20 0 20-18 36-32 42 12-12 20-26 20-40 0-10-8-18-20-22z" fill="#d93650"/><g fill="#ffe08a"><ellipse cx="34" cy="48" rx="2" ry="3"/><ellipse cx="46" cy="60" rx="2" ry="3"/><ellipse cx="58" cy="46" rx="2" ry="3"/><ellipse cx="38" cy="68" rx="2" ry="3"/><ellipse cx="62" cy="64" rx="2" ry="3"/><ellipse cx="50" cy="76" rx="2" ry="3"/><ellipse cx="68" cy="52" rx="2" ry="3"/></g><path d="M50 30c-6-10-16-12-24-8 6 2 8 6 10 10-6 0-10 2-12 6 10-2 18 0 26-4 8 4 16 2 26 4-2-4-6-6-12-6 2-4 4-8 10-10-8-4-18-2-24 8z" fill="' + VERT + '"/><path d="M50 30c0-8 2-14 6-18" stroke="' + VERT2 + '" stroke-width="4" stroke-linecap="round" fill="none"/>',
+    pomme: OMBRE + POMME,
+    poire: OMBRE + '<path d="M50 22c8 0 12 8 13 18 1 10 15 16 15 32 0 12-12 20-28 20s-28-8-28-20c0-16 14-22 15-32 1-10 5-18 13-18z" fill="#c9d84a"/><path d="M50 22c8 0 12 8 13 18 1 10 15 16 15 32 0 12-12 20-28 20 10-6 14-14 12-26-2-10-8-14-8-26 0-6-1-12-4-18z" fill="#aebd32"/><path d="M50 24c0-8 3-12 7-15" stroke="#7a4a22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M56 14c6-8 16-8 22-4-4 7-13 10-22 4z" fill="' + VERT + '"/><ellipse cx="36" cy="66" rx="5" ry="9" fill="#fff" opacity=".3" transform="rotate(15 36 66)"/>',
+    cerise: OMBRE + '<path d="M34 62C36 40 46 22 62 12M68 66C70 44 68 26 62 12" stroke="#6f8a2e" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M62 12c8-8 22-6 28 0-8 8-20 8-28 0z" fill="' + VERT + '"/><circle cx="32" cy="72" r="18" fill="#d92b45"/><circle cx="68" cy="76" r="18" fill="#c21f3a"/><ellipse cx="25" cy="66" rx="4" ry="6" fill="#fff" opacity=".4" transform="rotate(25 25 66)"/><ellipse cx="61" cy="70" rx="4" ry="6" fill="#fff" opacity=".35" transform="rotate(25 61 70)"/>',
+    tomate: OMBRE + '<ellipse cx="50" cy="58" rx="36" ry="32" fill="#e5483a"/><path d="M50 26c20 0 36 14 36 32S70 90 50 90c12-8 20-18 20-32S62 34 50 26z" fill="#c9362c"/><ellipse cx="30" cy="48" rx="6" ry="9" fill="#fff" opacity=".35" transform="rotate(25 30 48)"/><path d="M50 30c-4-6-14-8-20-4 6 0 10 4 12 8-6 0-8 4-8 8 6-6 12-6 16-8 4 2 10 2 16 8 0-4-2-8-8-8 2-4 6-8 12-8-6-4-16-2-20 4z" fill="' + VERT2 + '"/><path d="M50 30q0-10 4-14" stroke="' + VERT2 + '" stroke-width="4" stroke-linecap="round" fill="none"/>',
+    haricot: OMBRE + '<path d="M22 22q-10 34 16 64" stroke="' + VERT2 + '" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M48 14q-8 36 12 72" stroke="' + VERT + '" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M74 20q-2 30 12 60" stroke="#6fbb52" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M47 22q-4 30 10 58" stroke="#b9e08a" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>',
+    petitPois: OMBRE + '<path d="M8 54q42-40 84 0q-42 40-84 0z" fill="' + VERT2 + '"/><path d="M14 54q36-26 72 0q-36 26-72 0z" fill="#3a7a34"/><g fill="#9bd25a"><circle cx="28" cy="54" r="9"/><circle cx="43" cy="54" r="10"/><circle cx="59" cy="54" r="10"/><circle cx="74" cy="54" r="9"/></g><g fill="#fff" opacity=".45"><circle cx="25" cy="51" r="2.500"/><circle cx="40" cy="50" r="2.800"/><circle cx="56" cy="50" r="2.800"/><circle cx="71" cy="51" r="2.500"/></g><path d="M92 54q6-6 6-14" stroke="' + VERT + '" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    mais: OMBRE + '<path d="M50 96C30 84 22 60 30 36q8 30 20 60zM50 96c20-12 28-36 20-60q-8 30-20 60z" fill="' + VERT + '"/><path d="M36 30c0-14 6-22 14-22s14 8 14 22v34c0 14-6 22-14 22s-14-8-14-22z" fill="#f7c531"/>' + rep(7, function (j) { return rep(3, function (i) { return '<rect x="' + (38.5 + i * 8) + '" y="' + (14 + j * 10) + '" width="7" height="8" rx="3" fill="' + ((i + j) % 2 ? '#ffd95a' : '#f0b21e') + '"/>'; }); }) + '<path d="M50 96C36 80 34 62 36 50q6 28 14 46zM50 96c14-16 16-34 14-46q-6 28-14 46z" fill="' + VERT3 + '"/>',
+    chouFleur: OMBRE + '<path d="M10 60c-4-20 8-32 20-30l20 28 20-28c12-2 24 10 20 30-4 18-20 30-40 30S14 78 10 60z" fill="' + VERT + '"/><path d="M50 58 70 30c12-2 24 10 20 30-4 18-20 30-40 30z" fill="' + VERT2 + '"/><g fill="#f7f1dc"><circle cx="36" cy="50" r="13"/><circle cx="62" cy="50" r="13"/><circle cx="50" cy="38" r="14"/><circle cx="42" cy="64" r="12"/><circle cx="59" cy="64" r="12"/></g><g fill="#e3dcc0"><circle cx="50" cy="52" r="5"/><circle cx="38" cy="46" r="3"/><circle cx="62" cy="46" r="3"/><circle cx="46" cy="66" r="3"/><circle cx="58" cy="62" r="3"/><circle cx="52" cy="36" r="3"/></g>',
+    artichaut: OMBRE + '<path d="M50 96V70" stroke="' + VERT2 + '" stroke-width="9" stroke-linecap="round"/><ellipse cx="50" cy="48" rx="30" ry="34" fill="#6f9a5a"/>' + rep(4, function (j) { return rep(4 - (j % 2), function (i) { var x = 26 + i * 16 + (j % 2) * 8, y = 66 - j * 15; return '<path d="M' + (x - 10) + ' ' + (y + 8) + 'q10-26 20 0q-10 8-20 0z" fill="' + ((i + j) % 2 ? '#86b36c' : '#7aa862') + '"/>'; }); }) + '<path d="M40 20q10-14 20 0q-10 6-20 0z" fill="#9a7fb0"/>',
+    asperge: OMBRE + rep(3, function (i) { var x = 30 + i * 20, y = i === 1 ? 6 : 16; return '<path d="M' + (x - 7) + ' 94V' + (y + 22) + 'q0-16 7-22q7 6 7 22V94z" fill="' + (i === 1 ? '#7fbf5a' : '#6fae4e') + '"/><path d="M' + (x - 7) + ' ' + (y + 22) + 'q0-16 7-22q7 6 7 22q-7-8-14 0z" fill="#8a6fa8"/><path d="M' + (x - 5) + ' ' + (y + 44) + 'l5-7 5 7M' + (x - 5) + ' ' + (y + 62) + 'l5-7 5 7" fill="none" stroke="#4f8a3a" stroke-width="2" stroke-linecap="round"/>'; }) + '<rect x="18" y="66" width="64" height="9" rx="4" fill="#d9a13a"/>',
+    betterave: OMBRE + '<path d="M50 34q-8-18-22-22q4 14 14 24zM50 34q-2-20 2-28q8 14 2 28zM52 34q8-16 20-18q-4 14-14 22z" fill="' + VERT + '"/><path d="M50 36q-6-14-16-18M51 36q0-14 2-22M53 36q6-10 14-14" stroke="#b0305a" stroke-width="2.200" fill="none" stroke-linecap="round"/><path d="M50 34c16 0 28 10 28 26 0 14-14 22-22 28l-6 8-6-8c-8-6-22-14-22-28 0-16 12-26 28-26z" fill="#9c2752"/><path d="M50 34c16 0 28 10 28 26 0 14-14 22-22 28l-6 8c2-12 12-22 12-36 0-10-4-20-12-26z" fill="#7f1c40"/><ellipse cx="36" cy="52" rx="4" ry="7" fill="#fff" opacity=".25" transform="rotate(20 36 52)"/>',
+    ail: OMBRE + '<path d="M50 30q-2-14 4-22" stroke="#d9cfa8" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M50 26c6 10 30 18 30 40 0 14-12 24-30 24S20 80 20 66c0-22 24-30 30-40z" fill="#f4eedc"/><path d="M50 26c6 10 30 18 30 40 0 14-12 24-30 24 8-6 12-14 12-24 0-14-6-28-12-40z" fill="#e2d9bf"/><path d="M36 50q-6 14-2 32M50 40v50" stroke="#c9b8d6" stroke-width="2.400" fill="none" stroke-linecap="round"/><path d="M40 90q10 6 20 0" stroke="#a8946a" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    tournesol: TOURNESOL,
+    tulipe: OMBRE + '<path d="M50 94V46" stroke="' + VERT2 + '" stroke-width="5" stroke-linecap="round"/><path d="M50 92C30 84 22 62 26 46q18 14 24 46zM50 92c20-8 28-30 24-46q-18 14-24 46z" fill="' + VERT + '"/><path d="M30 14q-6 30 20 36q26-6 20-36l-10 10-10-14-10 14z" fill="#e5483a"/><path d="M50 10l10 14 10-10q6 30-20 36z" fill="#c9362c"/>',
+    pommier: '<path d="M44 94q6-20 2-40h10q-4 20 2 40z" fill="#8a5a34"/><circle cx="50" cy="36" r="28" fill="' + VERT + '"/><circle cx="28" cy="48" r="18" fill="' + VERT2 + '"/><circle cx="72" cy="48" r="18" fill="' + VERT2 + '"/><circle cx="42" cy="28" r="14" fill="' + VERT3 + '"/><g fill="#e5483a"><circle cx="30" cy="46" r="5"/><circle cx="52" cy="40" r="5"/><circle cx="70" cy="50" r="5"/><circle cx="60" cy="22" r="5"/><circle cx="40" cy="60" r="5"/></g>'
   };
 
-  const i = (id, cls) => '<svg class="dessin' + (cls ? ' ' + cls : '') + '" viewBox="0 0 100 100" aria-hidden="true"><g class="trait">' + (I[id] || '') + '</g></svg>';
+  /* ───────── les petites bêtes ───────── */
+  var COCCI = '<ellipse cx="50" cy="56" rx="30" ry="27" fill="#e5362c"/><path d="M50 29v54" stroke="#2a2420" stroke-width="2.600"/><path d="M28 38a30 27 0 0 1 44 0q-8-16-22-16T28 38z" fill="#2a2420"/><g fill="#2a2420"><circle cx="35" cy="52" r="5.500"/><circle cx="65" cy="52" r="5.500"/><circle cx="40" cy="70" r="4.500"/><circle cx="60" cy="70" r="4.500"/><circle cx="50" cy="42" r="3"/></g><g fill="#fff"><circle cx="42" cy="28" r="3.400"/><circle cx="58" cy="28" r="3.400"/></g><path d="M44 22q-4-8-10-8M56 22q4-8 10-8" stroke="#2a2420" stroke-width="2.400" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="44" rx="4" ry="7" fill="#fff" opacity=".3" transform="rotate(30 36 44)"/>';
+  var ABEILLE = '<g class="ailes"><ellipse cx="38" cy="30" rx="13" ry="20" fill="#dff3ff" opacity=".9" transform="rotate(-24 38 30)"/><ellipse cx="60" cy="28" rx="13" ry="20" fill="#c9e8fa" opacity=".9" transform="rotate(18 60 28)"/></g><ellipse cx="50" cy="60" rx="30" ry="22" fill="#ffc93c"/><path d="M40 39q-5 21 0 42M54 38q-5 22 0 44M67 42q-4 18 0 36" stroke="#3a2c20" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M80 60l10 0" stroke="#3a2c20" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="56" r="4.500" fill="#3a2c20"/><circle cx="24.500" cy="54.500" r="1.500" fill="#fff"/><path d="M20 66q5 5 11 2" stroke="#3a2c20" stroke-width="2.400" fill="none" stroke-linecap="round"/><path d="M26 40q-6-10-12-8M32 38q-2-10-8-12" stroke="#3a2c20" stroke-width="2.400" fill="none" stroke-linecap="round"/>';
+  var LIMACE = '<path d="M10 74q8-22 38-22 20 0 30 12l6-18q2-6 6-4 4 2 2 8l-6 22q-2 10-16 10H18q-10 0-8-8z" fill="#c9824a"/><path d="M18 82h52q14 0 16-10l1-4q-6 8-20 8H12q0 6 6 6z" fill="#a8663a"/><path d="M82 46l-6-14M90 48l2-14" stroke="#c9824a" stroke-width="3.400" stroke-linecap="round"/><circle cx="76" cy="31" r="3.600" fill="#2a2420"/><circle cx="92" cy="33" r="3.600" fill="#2a2420"/><path d="M26 64q10-6 24-4" stroke="#e3a878" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>';
+  var CHENILLE = rep(5, function (i) { return '<circle cx="' + (22 + i * 13) + '" cy="' + (66 - (i % 2) * 7) + '" r="11" fill="' + (i % 2 ? '#8fd06a' : '#6fbb52') + '"/>'; }) + '<circle cx="86" cy="56" r="12" fill="#5aa845"/><circle cx="90" cy="53" r="2.600" fill="#2a2420"/><path d="M85 62q4 3 8 0" stroke="#2a2420" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M84 45q-2-8-7-9M92 45q3-7 8-7" stroke="#2a2420" stroke-width="2.200" fill="none" stroke-linecap="round"/><g fill="#f7c531"><circle cx="22" cy="64" r="2.400"/><circle cx="35" cy="57" r="2.400"/><circle cx="48" cy="64" r="2.400"/><circle cx="61" cy="57" r="2.400"/><circle cx="74" cy="64" r="2.400"/></g>';
+  var PUCERON = '<ellipse cx="50" cy="56" rx="24" ry="19" fill="#9bd25a"/><ellipse cx="50" cy="60" rx="24" ry="15" fill="#7fbf48"/><circle cx="74" cy="48" r="11" fill="#9bd25a"/><circle cx="78" cy="46" r="2.600" fill="#2a2420"/><path d="M80 40q4-10 12-10M72 38q0-10-6-14" stroke="#4f8a2e" stroke-width="2.400" fill="none" stroke-linecap="round"/><path d="M36 72l-6 12M50 75v12M64 72l6 12" stroke="#4f8a2e" stroke-width="3" stroke-linecap="round"/>';
+  var pucerons = '<path d="M50 98V6" stroke="' + VERT + '" stroke-width="9" stroke-linecap="round"/><path d="M50 60C30 60 16 50 12 34q24-4 38 26zM50 40c20 0 34-10 38-26q-24-4-38 26z" fill="' + VERT3 + '"/>' +
+    [[42, 24], [56, 34], [43, 46], [57, 58], [44, 70], [56, 80], [50, 14]].map(function (p) { return g(p[0] - 9, p[1] - 9, .18, PUCERON); }).join('');
+  Object.assign(I, {
+    coccinelle: OMBRE + COCCI,
+    abeille: OMBRE + ABEILLE,
+    verDeTerre: OMBRE + '<path d="M14 74q4-30 24-30t22 22q2 14 14 14t10-16" stroke="#e58a8a" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M40 44q8 2 12 8M22 60q-2 6-3 12M60 68q4 8 10 10" stroke="#c96a6a" stroke-width="2.400" fill="none" stroke-linecap="round"/><path d="M27 49q6-4 12-4" stroke="#f3b0a8" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="83" cy="62" r="2.400" fill="#2a2420"/><path d="M80 68q3 2 6 0" stroke="#2a2420" stroke-width="1.800" fill="none" stroke-linecap="round"/>',
+    herisson: OMBRE + '<path d="M14 76C8 44 30 22 56 26c18 2 28 16 30 34l-30 18z" fill="#7a5a3a"/><path d="M20 40l-8-8M30 30l-4-11M44 24l0-12M58 25l5-11M70 32l9-8M16 54l-11-3M14 68l-10 2" stroke="#5c4028" stroke-width="5" stroke-linecap="round"/><path d="M30 46l-4-8M42 40l-1-9M54 40l3-9M36 58l-6-6M48 54l-2-8M28 68l-8-3" stroke="#a8845a" stroke-width="3.400" stroke-linecap="round"/><path d="M44 80c0-18 16-28 30-24 8 2 16 12 22 20-4 6-12 8-20 8H50q-6 0-6-4z" fill="#e3c39a"/><circle cx="96" cy="76" r="4" fill="#2a2420"/><circle cx="76" cy="66" r="3" fill="#2a2420"/><ellipse cx="60" cy="62" rx="5" ry="6" fill="#c9a274"/><path d="M52 86v6M68 86v6" stroke="#c9a274" stroke-width="5" stroke-linecap="round"/>',
+    mesange: OMBRE + '<path d="M22 70l-14 12 20-4z" fill="#3f78c4"/><ellipse cx="46" cy="62" rx="27" ry="23" fill="#ffd447"/><path d="M24 50c4-10 16-12 28-6 8 6 10 18 4 28-14 2-28-6-32-22z" fill="#5b9ad6"/><circle cx="66" cy="38" r="18" fill="#fff"/><path d="M48 36a18 18 0 0 1 36 0q-18-10-36 0z" fill="#3f78c4"/><path d="M49 38h34" stroke="#26397a" stroke-width="3.400" stroke-linecap="round"/><circle cx="72" cy="38" r="2.800" fill="#1e2440"/><path d="M83 40l11 3-11 4z" fill="#3a3a3a"/><path d="M62 54q5 5 10 0" stroke="#26397a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M42 84v8M54 84v8" stroke="#6b5a4a" stroke-width="3" stroke-linecap="round"/>',
+    crapaud: OMBRE + '<path d="M12 78q-2-34 38-36 40 2 38 36-38 14-76 0z" fill="#8a9a4a"/><path d="M20 82q30 8 60 0-30 12-60 0z" fill="#d9cf9a"/><circle cx="32" cy="40" r="11" fill="#8a9a4a"/><circle cx="68" cy="40" r="11" fill="#8a9a4a"/><circle cx="32" cy="38" r="6" fill="#f7c531"/><circle cx="68" cy="38" r="6" fill="#f7c531"/><ellipse cx="32" cy="38" rx="4" ry="2" fill="#2a2420"/><ellipse cx="68" cy="38" rx="4" ry="2" fill="#2a2420"/><path d="M34 62q16 8 32 0" stroke="#4f5a26" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#6f7f36"><circle cx="24" cy="62" r="3"/><circle cx="76" cy="60" r="3"/><circle cx="50" cy="50" r="2.400"/><circle cx="62" cy="72" r="2.400"/><circle cx="38" cy="74" r="2.400"/></g><path d="M12 78q-6 6 2 10h14M88 78q6 6-2 10H74" fill="#8a9a4a"/>',
+    puceron: OMBRE + PUCERON,
+    limace: OMBRE + LIMACE,
+    escargot: OMBRE + '<path d="M8 82q0-12 14-12h50q8 0 10-12l2-10q2-6 6-4t3 8l-5 24q-2 10-14 10H16q-8 0-8-4z" fill="#d9b88a"/><path d="M84 46l-5-13M92 48l2-13" stroke="#d9b88a" stroke-width="3.400" stroke-linecap="round"/><circle cx="78" cy="31" r="3.400" fill="#2a2420"/><circle cx="94" cy="33" r="3.400" fill="#2a2420"/><circle cx="42" cy="52" r="27" fill="#b9773a"/><path d="M42 52m-18 0a18 18 0 1 0 36 0a14 14 0 1 0-28 0a9 9 0 1 0 18 0a5 5 0 1 0-10 0" fill="none" stroke="#7a4a22" stroke-width="3.400" stroke-linecap="round"/><ellipse cx="30" cy="40" rx="5" ry="8" fill="#fff" opacity=".25" transform="rotate(35 30 40)"/>',
+    chenille: OMBRE + CHENILLE,
+    // les scènes où un ami du jardin est attendu
+    scPucerons: pucerons,
+    scFleur: '<path d="M50 98V52" stroke="' + VERT + '" stroke-width="7" stroke-linecap="round"/><path d="M50 84C34 84 24 76 20 64q20-2 30 20zM50 74c16 0 26-8 30-20q-20-2-30 20z" fill="' + VERT3 + '"/>' + rep(6, function (i) { return '<ellipse cx="50" cy="16" rx="11" ry="17" fill="' + (i % 2 ? '#ff9ec4' : '#ff86b4') + '" transform="rotate(' + i * 60 + ' 50 38)"/>'; }) + '<circle cx="50" cy="38" r="11" fill="#ffd447"/><g fill="#f0a81e"><circle cx="46" cy="35" r="2"/><circle cx="54" cy="36" r="2"/><circle cx="50" cy="42" r="2"/></g>',
+    scTerre: '<rect x="6" y="30" width="88" height="64" rx="10" fill="' + TERRE + '"/><path d="M6 44q22-8 44 0t44 0V40a10 10 0 0 0-10-10H16A10 10 0 0 0 6 40z" fill="#6fbb52"/><path d="M18 74q10-16 24-8t22-6 16 8" stroke="#4a2c14" stroke-width="9" fill="none" stroke-linecap="round" opacity=".55"/><g fill="#b98a5a"><circle cx="24" cy="56" r="3"/><circle cx="74" cy="84" r="3"/><circle cx="52" cy="86" r="2.400"/><circle cx="82" cy="58" r="2.400"/></g><path d="M40 30q-2-12-8-16M44 30q2-14 8-18M70 30q0-10 6-14" stroke="#5aa845" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    scLimaces: g(4, 10, .9, SALADE) + '<path d="M60 40q8-4 12 4-8 4-12-4zM26 70q6-6 12 0-6 6-12 0z" fill="#fff8e6"/>' + g(52, 58, .4, LIMACE) + g(4, 28, .36, LIMACE),
+    scChenilles: g(4, 10, .9, SALADE.replace(/#5aa845/g, '#6f9fb0').replace(/#3f8a3a/g, '#4f7f92').replace(/#8fd06a/g, '#a8cdd6').replace('#b9e88a', '#d3e8ea')) + '<path d="M22 52q8-4 10 6-8 2-10-6zM66 70q8-2 8 6-8 2-8-6z" fill="#fff8e6"/>' + g(50, 20, .42, CHENILLE) + g(10, 54, .38, CHENILLE)
+  });
 
-  /* L'abeille qui vole : les ailes sont un dessin à part, posé sous le corps, pour battre sans redessiner l'abeille. */
-  const abeille = () => '<svg class="dessin ailes-b" viewBox="0 0 100 100" aria-hidden="true"><g class="trait">' + AILES + '</g></svg><svg class="dessin corps-b" viewBox="0 0 100 100" aria-hidden="true"><g class="trait">' + I.abeille.slice(AILES.length) + '</g></svg>';
+  /* ───────── le compost et ce qu'on y met (ou pas) ───────── */
+  function bac(dedans) {
+    return '<path d="M14 40h72l-4 54H18z" fill="#6b4326"/>' + dedans + rep(4, function (i) { return '<rect x="' + (15 + i * .8) + '" y="' + (52 + i * 11) + '" width="' + (70 - i * 1.6) + '" height="7" rx="2" fill="' + (i % 2 ? '#c98a4a' : '#d99a5a') + '"/>'; }) + '<rect x="12" y="40" width="8" height="56" rx="2" fill="#a8703a"/><rect x="80" y="40" width="8" height="56" rx="2" fill="#a8703a"/>';
+  }
+  Object.assign(I, {
+    epluchures: OMBRE + '<path d="M16 70q4-30 30-34 10 22-6 44z" fill="#f28c28"/><path d="M22 68q4-20 20-26" stroke="#ffc27a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 84q-2-28 22-40 14 18 2 42z" fill="#d9aa62"/><path d="M54 80q0-18 14-28" stroke="#f3deb0" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 30q10-16 26-8-6 14-26 8z" fill="#c9d84a"/><path d="M64 34q8-12 22-6-6 12-22 6z" fill="#e5483a"/>',
+    trognon: OMBRE + '<path d="M30 24q20-10 40 0-4 8-8 14 0 12 0 24 4 6 8 14-20 10-40 0 4-8 8-14 0-12 0-24-4-6-8-14z" fill="#f7efc9"/><path d="M30 24q20-10 40 0-3 6-6 10-14-6-28 0-3-4-6-10z" fill="#e5483a"/><path d="M30 76q20 10 40 0-3-6-6-10-14 6-28 0-3 4-6 10z" fill="#c9362c"/><path d="M50 22q0-8 4-12" stroke="#7a4a22" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="46" cy="48" rx="2.400" ry="4" fill="#5c3616"/><ellipse cx="54" cy="54" rx="2.400" ry="4" fill="#5c3616"/>',
+    feuillesMortes: OMBRE + '<path d="M20 60Q10 40 26 24q8 8 8 16 6-6 12-4-2 10-8 14 6 2 8 8-14 8-26 2z" fill="#e8843a"/><path d="M22 58q8-14 10-30" stroke="#b9531f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M48 84q-6-22 12-38 6 10 4 18 8-4 14 0-4 10-10 12 6 4 6 10-14 6-26-2z" fill="#f2b53c"/><path d="M50 82q10-14 12-32" stroke="#c98a1e" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M58 40q0-18 16-26 6 16-16 26z" fill="#d2562c"/>',
+    marcCafe: OMBRE + '<path d="M14 36h72L62 90H38z" fill="#f4eedc"/><path d="M50 36h36L62 90H50z" fill="#e2d9bf"/><path d="M22 44h56L60 84H40z" fill="#5c3616"/><path d="M26 48h48l-4 10H30z" fill="#7a4a22"/><g fill="#3b2410"><circle cx="40" cy="64" r="2"/><circle cx="54" cy="70" r="2"/><circle cx="48" cy="60" r="1.600"/><circle cx="58" cy="60" r="1.600"/></g>',
+    coquilleOeuf: OMBRE + '<path d="M18 62c0-22 12-40 22-40 8 0 16 10 20 24l-8 6-6-8-8 8-8-6-6 8z" fill="#f7ead2"/><path d="M18 62l6-8 6 8 8-6 8 8 6-8 8 6 2-4c2 6 2 10 2 14 0 14-10 22-24 22S18 76 18 62z" fill="#efdcb8"/><path d="M62 78c8 2 18-2 22-10 2-6 0-14-4-20l-4 6-6-4-2 8-6-2z" fill="#f7ead2"/>',
+    bouteille: OMBRE + '<rect x="42" y="6" width="16" height="10" rx="3" fill="#3f78c4"/><path d="M40 16h20v8c8 6 10 12 10 20v40q0 8-8 8H38q-8 0-8-8V44c0-8 2-14 10-20z" fill="#bfe6ff" opacity=".85"/><path d="M60 16v8c8 6 10 12 10 20v40q0 8-8 8h-6q6-2 6-10V44c0-8-2-14-8-20v-8z" fill="#8fcaf0" opacity=".8"/><rect x="30" y="50" width="40" height="18" fill="#3f78c4"/><path d="M36 30q-2 6-2 14" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>',
+    canette: OMBRE + '<path d="M30 20q0-8 8-8h24q8 0 8 8v62q0 8-8 8H38q-8 0-8-8z" fill="#d94a3a"/><path d="M58 12h4q8 0 8 8v62q0 8-8 8h-4z" fill="#b9362c"/><ellipse cx="50" cy="14" rx="18" ry="5" fill="#d9dde2"/><ellipse cx="50" cy="14" rx="6" ry="2" fill="#8a9098"/><path d="M30 40q20 10 40 0v14q-20 10-40 0z" fill="#fff" opacity=".9"/><path d="M36 22v8" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>',
+    pile: OMBRE + '<g transform="rotate(20 50 50)"><rect x="44" y="8" width="12" height="8" rx="2" fill="#b0b6bd"/><rect x="34" y="14" width="32" height="76" rx="6" fill="#3a3a3a"/><rect x="34" y="14" width="32" height="26" rx="6" fill="#e8a02a"/><rect x="34" y="30" width="32" height="10" fill="#e8a02a"/><path d="M50 50l-7 14h6l-3 12 10-16h-6l4-10z" fill="#ffd447"/><rect x="58" y="14" width="8" height="76" rx="4" fill="#000" opacity=".2"/></g>',
+    compost1: bac('<path d="M18 46q10-18 32-14 22-6 32 14z" fill="#8fd06a"/><path d="M26 40q8-12 20-6-6 10-20 6z" fill="#f28c28"/><path d="M52 36q10-10 22 0-10 8-22 0z" fill="#e5483a"/><path d="M40 30q8-8 16-2-6 8-16 2z" fill="#f2b53c"/><path d="M64 44q6-8 14-2-6 6-14 2z" fill="#d9aa62"/>'),
+    compost2: bac('<path d="M18 48q10-14 32-10 22-4 32 10z" fill="#8a6a3a"/><path d="M28 44q6-8 14-4" stroke="#b98a4a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M30 38q6-8 12 0t12 0" stroke="#e58a8a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M58 44q6-6 12 0t10-2" stroke="#f3a0a0" stroke-width="4.500" fill="none" stroke-linecap="round"/><ellipse cx="52" cy="32" rx="6" ry="4" fill="#6f6f78"/><path d="M48 32h8M50 29v6M54 29v6" stroke="#4a4a52" stroke-width="1.200"/>'),
+    compost3: bac('<path d="M18 50q10-10 32-8 22-2 32 8z" fill="#3b2410"/><g fill="#5c3a1c"><circle cx="30" cy="46" r="2"/><circle cx="44" cy="44" r="2"/><circle cx="58" cy="45" r="2"/><circle cx="70" cy="47" r="2"/></g>') + '<path d="M70 6v34" stroke="#a8703a" stroke-width="5" stroke-linecap="round"/><path d="M62 30h16l-2 16q-6 6-12 0z" fill="#9aa2aa"/>',
+    compost4: '<path d="M6 80q44-14 88 0v14H6z" fill="' + TERRE + '"/><path d="M26 78q24-12 48 0-24 8-48 0z" fill="#3b2410"/><path d="M50 78V30" stroke="' + VERT2 + '" stroke-width="5" stroke-linecap="round"/><path d="M50 62C36 62 26 54 22 42q18-2 28 20zM50 50c14 0 24-8 28-20q-18-2-28 20z" fill="' + VERT + '"/><circle cx="40" cy="30" r="9" fill="#e5483a"/><circle cx="60" cy="22" r="8" fill="#e5483a"/><circle cx="52" cy="38" r="7" fill="#f28c28"/><g fill="#ffd447"><path d="M14 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM84 44l1.500 4 4 1.500-4 1.500-1.500 4-1.500-4-4-1.500 4-1.500z"/></g>'
+  });
 
-  /* ---------- Les plantes qui poussent : le stade (0 à 5) est porté par data-stade, le CSS fait grandir ---------- */
-  const feuilleG = (y, t) => 'M60 ' + y + 'C' + (60 - t * .5) + ' ' + (y + 2) + ' ' + (60 - t) + ' ' + (y - 8) + ' ' + (60 - t - 4) + ' ' + (y - 20) + ' ' + (60 - t * .5) + ' ' + (y - 24) + ' ' + 58 + ' ' + (y - 14) + ' 60 ' + y + 'Z';
-  const feuilleD = (y, t) => 'M60 ' + y + 'C' + (60 + t * .5) + ' ' + (y + 2) + ' ' + (60 + t) + ' ' + (y - 8) + ' ' + (60 + t + 4) + ' ' + (y - 20) + ' ' + (60 + t * .5) + ' ' + (y - 24) + ' ' + 62 + ' ' + (y - 14) + ' 60 ' + y + 'Z';
-  const tom = (x, y, r) => '<g><circle fill="#e5392f" cx="' + x + '" cy="' + y + '" r="' + r + '"/><path class="nu" fill="#4c9a3f" d="M' + (x - 5) + ' ' + (y - r + 1) + 'h10l-5 6Z"/></g>';
-  const fraisette = (x, y) => '<g><path fill="#e5392f" d="M' + x + ' ' + (y + 16) + 'C' + (x - 12) + ' ' + (y + 8) + ' ' + (x - 12) + ' ' + (y - 6) + ' ' + x + ' ' + (y - 6) + ' ' + (x + 12) + ' ' + (y - 6) + ' ' + (x + 12) + ' ' + (y + 8) + ' ' + x + ' ' + (y + 16) + 'Z"/><path class="nu" fill="#4c9a3f" d="M' + (x - 7) + ' ' + (y - 7) + 'h14l-7 6Z"/></g>';
-  const trefle = (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse fill="#4c9a3f" cx="-15" cy="2" rx="15" ry="12"/><ellipse fill="#4c9a3f" cx="15" cy="2" rx="15" ry="12"/><ellipse fill="#5fb04a" cx="0" cy="-13" rx="14" ry="15"/></g>';
-  const HAUTS = {
-    radis: () => '<path fill="#4c9a3f" d="M60 140C40 132 26 108 34 84 52 92 62 116 60 140ZM60 140C80 132 94 108 86 84 68 92 58 116 60 140Z"/><path fill="#6dbb58" d="M60 140C50 122 50 92 60 70 70 92 70 122 60 140Z"/>',
-    carotte: () => [[-34, 0], [34, 0], [-18, 1], [18, 1], [0, 1]].map(a => '<path fill="' + (a[1] ? '#6dbb58' : '#4c9a3f') + '" transform="rotate(' + a[0] + ' 60 140)" d="M60 140C52 118 53 88 60 66 67 88 68 118 60 140Z"/>').join('') + L('#2f7d3a', 2, 'M60 136V82'),
-    salade: () => '<path fill="#6db44e" d="M60 142C30 142 8 128 12 106 22 96 36 100 42 108 40 92 50 84 60 86 70 84 80 92 78 108 84 100 98 96 108 106 112 128 90 142 60 142Z"/><path fill="#a5d86a" d="M60 140C40 140 30 126 36 114 44 108 52 112 54 118 54 106 66 106 66 118 68 112 76 108 84 114 90 126 80 140 60 140Z"/><path fill="#d2f09a" d="M60 138C50 138 46 128 52 122 56 120 64 120 68 122 74 128 70 138 60 138Z"/>',
-    tomate: () => L('#4c9a3f', 6, 'M60 140V34') + L('#4c9a3f', 4, 'M60 104 38 96M60 80 84 70M60 58 44 48M60 122 80 116') +
-      '<g fill="#4c9a3f"><path d="' + feuilleG(126, 34) + '"/><path d="' + feuilleD(104, 34) + '"/><path d="' + feuilleG(84, 30) + '"/><path d="' + feuilleD(62, 28) + '"/><path d="' + feuilleG(46, 20) + '"/></g><path fill="#6dbb58" d="M60 38C52 30 54 16 60 8 66 16 68 30 60 38Z"/>' +
-      '<g class="fleurs">' + fleur5(36, 92, 6, '#ffd447') + fleur5(86, 66, 6, '#ffd447') + fleur5(42, 44, 6, '#ffd447') + fleur5(82, 112, 6, '#ffd447') + '</g>' +
-      '<g class="fruits">' + tom(34, 98, 11) + tom(88, 72, 11) + tom(40, 50, 10) + tom(84, 118, 11) + '</g>',
-    fraisier: () => L('#4c9a3f', 3.400, 'M60 140Q40 120 28 108M60 140Q66 114 60 96M60 140Q82 124 94 110M60 140Q44 132 30 134M60 140Q78 132 92 134') + trefle(26, 104, .9) + trefle(94, 106, .9) + trefle(60, 92, 1) +
-      '<g class="fleurs">' + fleur5(30, 132, 6.500, '#fff', '#ffd447') + fleur5(92, 132, 6.500, '#fff', '#ffd447') + fleur5(60, 120, 6.500, '#fff', '#ffd447') + '</g>' +
-      '<g class="fruits">' + fraisette(30, 130) + fraisette(92, 130) + fraisette(60, 122) + '</g>',
-    citrouille: () => L('#4c9a3f', 5, 'M60 140Q40 132 24 136M60 140Q64 120 52 104M60 140Q84 134 100 122') +
-      '<path fill="#4c9a3f" d="M52 108C34 112 22 100 24 84 34 86 38 80 42 72 50 76 60 74 64 84 70 96 64 106 52 108Z"/><path fill="#5fb04a" d="M24 138C8 136 4 122 10 112 18 116 24 112 30 108 36 116 42 120 40 130 38 136 32 140 24 138Z"/>' +
-      '<g class="fleurs">' + fleur5(100, 120, 8, '#ffc21c', '#f08a1c') + '</g>' +
-      '<g class="fruits"><g><ellipse fill="#ee861c" cx="80" cy="120" rx="12" ry="18"/><ellipse fill="#ee861c" cx="106" cy="120" rx="12" ry="18"/><ellipse fill="#f79a2c" cx="93" cy="120" rx="15" ry="21"/><path fill="#5c8a3a" d="M90 100q0-7-4-9l8-2q3 6 3 11Z"/></g></g>',
-    tournesol: () => L('#4c9a3f', 7, 'M60 140V44') + '<g fill="#4c9a3f"><path d="' + feuilleG(120, 36) + '"/><path d="' + feuilleD(100, 36) + '"/><path d="' + feuilleG(78, 30) + '"/></g>' +
-      '<g class="fleurs garde"><g>' + [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(a => '<ellipse fill="#ffc21c" cx="60" cy="14" rx="7" ry="14" transform="rotate(' + a + ' 60 38)"/>').join('') + '<circle fill="#7a4d2e" cx="60" cy="38" r="15"/></g></g>' +
-      '<g class="fruits"><g class="nu" fill="#3a2414"><circle cx="54" cy="34" r="2.200"/><circle cx="64" cy="33" r="2.200"/><circle cx="59" cy="41" r="2.200"/><circle cx="67" cy="42" r="2.200"/><circle cx="52" cy="43" r="2.200"/></g></g>'
+  /* ───────── les paniers où l'on trie, les outils, les signes ───────── */
+  var GOUTTE = '<path d="M50 10C36 34 24 48 24 64a26 26 0 0 0 52 0c0-16-12-30-26-54z" fill="#4fb0e8"/><path d="M36 62a14 14 0 0 0 10 16" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>';
+  var SOLEIL = '<g stroke="#ffb52e" stroke-width="7" stroke-linecap="round">' + rep(8, function (i) { return '<path d="M50 8v12" transform="rotate(' + i * 45 + ' 50 50)"/>'; }) + '</g><circle cx="50" cy="50" r="24" fill="#ffd447"/><circle cx="42" cy="46" r="3" fill="#b9762a"/><circle cx="58" cy="46" r="3" fill="#b9762a"/><path d="M42 56q8 7 16 0" stroke="#b9762a" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  var GRAINE = '<ellipse cx="50" cy="50" rx="20" ry="30" fill="#b9773a" transform="rotate(30 50 50)"/><ellipse cx="44" cy="44" rx="6" ry="12" fill="#e3a868" opacity=".8" transform="rotate(30 44 44)"/>';
+  Object.assign(I, {
+    goutte: GOUTTE, soleil: SOLEIL, graine: GRAINE,
+    arrosoir: '<path d="M30 40h40v40q0 8-8 8H38q-8 0-8-8z" fill="#3f9ad6"/><path d="M58 40h12v40q0 8-8 8h-4z" fill="#2f7fb8"/><rect x="26" y="34" width="48" height="9" rx="4" fill="#5bb4ec"/><path d="M70 54q20-2 20 14t-20 12" stroke="#2f7fb8" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M30 62 10 36" stroke="#3f9ad6" stroke-width="8" stroke-linecap="round"/><path d="M2 38l14-12 4 6-12 12z" fill="#5bb4ec"/><path d="M38 50v24" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>',
+    sachet: '<path d="M24 14h52v76H24z" fill="#fff8e6"/><path d="M24 14h52v14H24z" fill="#e5483a"/><path d="M24 14l4 5 4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 4-5v-4H24z" fill="#c9362c"/><rect x="24" y="14" width="52" height="76" fill="none" stroke="#d9c9a0" stroke-width="2"/>' + g(32, 34, .36, GRAINE) + g(46, 50, .3, GRAINE, 40) + g(36, 60, .26, GRAINE, -30),
+    bulbe: '<path d="M50 14c10 12 28 24 28 46 0 16-12 26-28 26S22 76 22 60c0-22 18-34 28-46z" fill="#b9773a"/><path d="M50 14c10 12 28 24 28 46 0 16-12 26-28 26 10-8 14-18 14-30 0-14-6-28-14-42z" fill="#9a5f2a"/><path d="M38 86l-3 9M46 88l-1 9M54 88l1 9M62 86l3 9" stroke="#d9c9a0" stroke-width="2.400" stroke-linecap="round"/><path d="M40 40q-6 14-2 30" stroke="#e3a868" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>',
+    thermometre: '<rect x="40" y="8" width="20" height="62" rx="10" fill="#fff" stroke="#9aa2aa" stroke-width="3"/><circle cx="50" cy="76" r="16" fill="#fff" stroke="#9aa2aa" stroke-width="3"/><circle cx="50" cy="76" r="11" fill="#e5483a"/><rect x="46" y="30" width="8" height="46" rx="4" fill="#e5483a"/><path d="M64 20h8M64 32h6M64 44h8" stroke="#9aa2aa" stroke-width="3" stroke-linecap="round"/>',
+    flocon: '<g stroke="#6fb4e8" stroke-width="6" stroke-linecap="round" fill="none"><path d="M50 8v84M13.600 29l72.800 42M13.600 71l72.800-42"/><path d="M38 14l12 12 12-12M38 86l12-12 12 12M10 44l16 4-4-16M90 56l-16-4 4 16M22 70l4-16-16 4M78 30l-4 16 16-4"/></g>',
+    placard: '<rect x="12" y="14" width="76" height="78" rx="6" fill="#4a3a5a"/><rect x="18" y="20" width="64" height="66" rx="3" fill="#2a2038"/><path d="M50 20v66" stroke="#4a3a5a" stroke-width="3"/><circle cx="44" cy="54" r="3" fill="#b9a8d6"/><circle cx="56" cy="54" r="3" fill="#b9a8d6"/><path d="M28 34q6-6 12 0M62 68l4 4 4-4" stroke="#6b5a8a" stroke-width="2.400" fill="none" stroke-linecap="round"/>',
+    // où ça pousse
+    sousTerre: '<rect x="6" y="10" width="88" height="80" rx="12" fill="' + TERRE + '"/><path d="M6 36q22-8 44 0t44 0V22a12 12 0 0 0-12-12H18A12 12 0 0 0 6 22z" fill="#bfe6ff"/><path d="M6 40q22-8 44 0t44 0v-8q-22 8-44 0t-44 0z" fill="#6fbb52"/><path d="M50 50v14M40 64l10 14 10-14" fill="none" stroke="#fff8e6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
+    surTerre: '<rect x="6" y="10" width="88" height="80" rx="12" fill="#bfe6ff"/><path d="M6 70q22-8 44 0t44 0v8a12 12 0 0 1-12 12H18A12 12 0 0 1 6 78z" fill="' + TERRE + '"/><path d="M6 70q22-8 44 0t44 0v-7q-22 8-44 0t-44 0z" fill="#6fbb52"/><path d="M50 64V44" stroke="' + VERT2 + '" stroke-width="5" stroke-linecap="round"/><path d="M50 56C38 56 30 50 28 40q14-2 22 16zM50 48c12 0 20-6 22-16q-14-2-22 16z" fill="' + VERT + '"/>',
+    arbre: '<rect x="6" y="10" width="88" height="80" rx="12" fill="#bfe6ff"/><path d="M6 78q44-10 88 0a12 12 0 0 1-12 12H18A12 12 0 0 1 6 78z" fill="#6fbb52"/><path d="M45 84q4-16 1-30h8q-3 14 1 30z" fill="#8a5a34"/><circle cx="50" cy="38" r="22" fill="' + VERT + '"/><circle cx="34" cy="46" r="14" fill="' + VERT2 + '"/><circle cx="66" cy="46" r="14" fill="' + VERT2 + '"/><g fill="#e5483a"><circle cx="38" cy="42" r="4"/><circle cx="56" cy="32" r="4"/><circle cx="64" cy="48" r="4"/></g>',
+    // à la cuisine
+    coupe: '<path d="M14 50h72q0 26-28 30v6h12v6H30v-6h12v-6Q14 76 14 50z" fill="#f7c9d6"/><path d="M50 50h36q0 26-28 30v6h12v6H50z" fill="#eaa8bd"/>' + g(14, 14, .4, POMME) + g(46, 18, .36, POMME.replace(/#e5483a/g, '#c9d84a').replace(/#c9362c/g, '#aebd32')) + g(32, 6, .34, POMME.replace(/#e5483a/g, '#f28c28').replace(/#c9362c/g, '#de7418')),
+    cagette: '<path d="M30 50q-4-22-16-30 4 18 8 30zM48 50q0-26 6-36 6 16 2 36zM66 50q8-20 22-24-6 16-14 26z" fill="' + VERT + '"/><path d="M40 50q-2-16 2-26 8 10 6 26z" fill="#f28c28"/><path d="M60 52q-2-14 6-22 6 10 2 22z" fill="#e8436f"/><path d="M8 50h84l-6 40H14z" fill="#d99a5a"/><path d="M10 60h80M12 72h76" stroke="#a8703a" stroke-width="3"/><path d="M30 50l2 40M50 50v40M70 50l-2 40" stroke="#a8703a" stroke-width="3"/>',
+    // amis ou gourmands
+    ami: '<path d="M50 88C20 66 10 50 10 34a20 20 0 0 1 40-6 20 20 0 0 1 40 6c0 16-10 32-40 54z" fill="#6fbb52"/><path d="M36 48l10 10 20-22" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
+    gourmand: '<path d="M50 94C20 84 8 54 14 22q10 6 18 4 6-10 18-16 12 6 18 16 8 2 18-4 6 32-24 44 8-4 12 2-6 2-8 8-6-8-16-6z" fill="#8fd06a"/><path d="M50 94V30" stroke="' + VERT2 + '" stroke-width="3" stroke-linecap="round"/><g fill="#fff8e6"><circle cx="78" cy="40" r="11"/><circle cx="68" cy="26" r="7"/><circle cx="26" cy="56" r="9"/><circle cx="36" cy="70" r="5"/></g>',
+    bacCompost: bac('<path d="M18 46q10-14 32-10 22-4 32 10z" fill="#5c3a1c"/>') + '<path d="M38 20a12 12 0 1 1 3 16" fill="none" stroke="#5aa845" stroke-width="5" stroke-linecap="round"/><path d="M34 12v10h10" fill="none" stroke="#5aa845" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+    poubelle: '<path d="M22 30h56l-5 58q-1 6-7 6H34q-6 0-7-6z" fill="#8a9098"/><path d="M60 30h18l-5 58q-1 6-7 6h-6z" fill="#6f757d"/><rect x="16" y="20" width="68" height="12" rx="5" fill="#a8aeb6"/><rect x="40" y="12" width="20" height="10" rx="4" fill="#a8aeb6"/><path d="M36 42l3 40M50 42v40M64 42l-3 40" stroke="#5a6068" stroke-width="4" stroke-linecap="round"/>',
+    // les six parties de la plante
+    racine: '<rect x="6" y="6" width="88" height="88" rx="14" fill="#c9965a"/><path d="M50 8v30M50 38q-4 26-18 44M50 38q4 26 18 44M50 38v52M46 56q-14 4-24 2M54 56q14 4 24 2M44 70q-8 8-10 14M56 70q8 8 10 14" stroke="#fff8e6" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    tige: '<rect x="6" y="6" width="88" height="88" rx="14" fill="#d3efc0"/><path d="M50 92V8" stroke="' + VERT2 + '" stroke-width="10" stroke-linecap="round"/><path d="M50 60q-10-4-16-14M50 40q10-4 16-14" stroke="' + VERT2 + '" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    feuille: '<rect x="6" y="6" width="88" height="88" rx="14" fill="#d3efc0"/><path d="M22 80C14 44 40 16 82 18 84 60 56 86 22 80z" fill="' + VERT + '"/><path d="M22 80Q50 50 76 24M40 62l-4-18M54 48l-2-16M46 56l18 4M60 42l14 2" stroke="' + VERT2 + '" stroke-width="3.400" fill="none" stroke-linecap="round"/>',
+    fleur: '<rect x="6" y="6" width="88" height="88" rx="14" fill="#fde3ee"/>' + rep(6, function (i) { return '<ellipse cx="50" cy="26" rx="11" ry="17" fill="' + (i % 2 ? '#ff9ec4' : '#ff86b4') + '" transform="rotate(' + i * 60 + ' 50 50)"/>'; }) + '<circle cx="50" cy="50" r="11" fill="#ffd447"/>',
+    fruit: '<rect x="6" y="6" width="88" height="88" rx="14" fill="#ffe7c2"/><circle cx="50" cy="54" r="30" fill="#e5483a"/><path d="M50 24a30 30 0 0 1 0 60q14-12 14-30t-14-30z" fill="#c9362c"/><ellipse cx="50" cy="54" rx="16" ry="20" fill="#f7a08a"/><g fill="#fff3c9"><ellipse cx="44" cy="46" rx="2.600" ry="4"/><ellipse cx="56" cy="48" rx="2.600" ry="4"/><ellipse cx="46" cy="60" rx="2.600" ry="4"/><ellipse cx="56" cy="62" rx="2.600" ry="4"/></g><path d="M44 22q6 6 12 0" stroke="' + VERT2 + '" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    graines: '<rect x="6" y="6" width="88" height="88" rx="14" fill="#f3e3c2"/>' + g(18, 14, .36, GRAINE) + g(52, 20, .4, GRAINE, 50) + g(24, 52, .42, GRAINE, -20) + g(54, 56, .34, GRAINE, 15)
+  });
+
+  /* ───────── la plante qui pousse, cadre 200 × 260, la terre vue en coupe ───────── */
+  // h : hauteur ; n : feuilles ; L : longueur d'une feuille ; rond : feuille plus ou moins large ; fl : où sont les fleurs (place sur la tige, côté)
+  var ESPECES = {
+    haricot: { H: 122, n: 6, L: 42, rond: .42, vert: '#5aa845', petale: '#ffffff', fl: [[.5, 1], [.7, -1], [.9, 1]] },
+    tomate: { H: 130, n: 7, L: 44, rond: .32, vert: '#4f9a3e', petale: '#ffd447', fl: [[.45, -1], [.66, 1], [.86, -1]] },
+    tournesol: { H: 138, n: 6, L: 46, rond: .5, vert: '#5aa845', petale: '#ffc93c', fl: [] },
+    radis: {}, citrouille: {}, tulipe: {}
   };
-  const BULBES = {
-    radis: '<path class="bulbe" fill="#e8436a" d="M60 140C82 140 86 164 72 174Q64 180 60 198 56 180 48 174C34 164 38 140 60 140Z"/>',
-    carotte: '<path class="bulbe" fill="#f58a2c" d="M44 142Q60 134 76 142 72 182 60 214 48 182 44 142Z"/>'
-  };
-  function plante(type, stade, cls) {
-    return '<svg class="dessin plante ' + type + (cls ? ' ' + cls : '') + '" data-stade="' + (stade || 0) + '" viewBox="0 0 120 220" aria-hidden="true"><g class="trait">' +
-      '<path class="nu sol" d="M0 140H120V220H0Z"/><path class="nu sol2" d="M0 140H120V148H0Z"/>' +
-      '<ellipse class="trou nu" cx="60" cy="143" rx="17" ry="5.500"/>' +
-      '<g class="racines">' + L('#e9d8b8', 2.600, 'M60 144V178M60 152Q46 160 42 174M60 156Q74 164 80 178M60 168Q52 178 54 192') + '</g>' +
-      (BULBES[type] || '') +
-      '<ellipse class="graine" fill="#e8c98a" cx="60" cy="160" rx="6" ry="8.500" transform="rotate(24 60 160)"/>' +
-      '<g class="germe">' + L('#f6ecd0', 3, 'M60 164Q57 176 62 186') + L('#6dbb58', 4.600, 'M60 158Q58 142 60 128') + '<path fill="#8fd05a" d="M60 130C48 128 40 120 42 112 52 112 60 120 60 130ZM60 130C72 128 80 120 78 112 68 112 60 120 60 130Z"/></g>' +
-      '<g class="haut">' + HAUTS[type]() + '</g></g></svg>';
+  function feuille(x, y, ang, L, l, coul, nerv) {
+    if (L < 1) return '';
+    return '<g transform="translate(' + r1(x) + ' ' + r1(y) + ') rotate(' + r1(ang) + ')"><path d="M0 0Q' + r1(L * .35) + ' ' + r1(-l) + ' ' + r1(L) + ' 0Q' + r1(L * .35) + ' ' + r1(l) + ' 0 0Z" fill="' + coul + '"/><path d="M1 0H' + r1(L * .8) + '" stroke="' + nerv + '" stroke-width="1.200" stroke-linecap="round" opacity=".45"/></g>';
   }
-
-  /* ---------- Les expériences : une graine sur du coton, une plante en pot ---------- */
-  function bocal() {
-    return '<svg class="dessin bocal" viewBox="0 0 120 150" aria-hidden="true"><g class="trait">' +
-      '<path fill="#dff3f7" fill-opacity=".55" d="M12 64V128a12 12 0 0 0 12 12H96a12 12 0 0 0 12-12V64"/>' +
-      '<path class="coton" fill="#fff" d="M17 134C12 118 26 106 37 112 43 100 59 100 63 110 71 100 88 103 89 113 102 108 110 122 103 134Z"/>' +
-      '<g class="mouille nu" fill="#4fb6e8"><path d="M30 122q4 6 0 9-4-3 0-9ZM88 120q4 6 0 9-4-3 0-9ZM50 126q3 5 0 7-3-2 0-7ZM72 126q3 5 0 7-3-2 0-7Z"/></g>' +
-      '<g class="pousse-g">' + L('#f6ecd0', 4, 'M60 106Q54 118 60 130', 'rad') + '<path class="libre tige-g" fill="none" stroke-width="5" stroke-linecap="round" d="M62 102Q50 80 60 58"/><path class="fl" d="M60 60C46 60 36 50 36 40 48 38 60 48 60 60ZM60 60C74 60 84 50 84 40 72 38 60 48 60 60Z"/></g>' +
-      '<ellipse fill="#b5452f" cx="60" cy="104" rx="12" ry="8" transform="rotate(-12 60 104)"/></g></svg>';
-  }
-  function pot() {
-    return '<svg class="dessin pot" viewBox="0 0 120 200" aria-hidden="true"><g class="trait">' +
-      '<path class="soucoupe" fill="#4fb6e8" d="M10 184h100l-6 12H16Z"/>' +
-      '<path fill="#c96a3c" d="M28 144H92L84 192H36Z"/><rect fill="#dd7f4c" x="21" y="134" width="78" height="15" rx="5"/>' +
-      '<ellipse class="terre-p" fill="#5a3a22" cx="60" cy="136" rx="34" ry="5"/><path class="coton-p" fill="#fff" d="M26 138C24 128 34 124 40 128 44 120 56 120 60 126 66 120 78 122 80 128 88 124 96 130 94 138Z"/><ellipse class="flaque nu" fill="#4fb6e8" cx="60" cy="136" rx="30" ry="3.600"/>' +
-      '<g class="plantule"><path class="libre tige-p" fill="none" stroke-width="6" stroke-linecap="round" d="M60 136V46"/>' +
-      '<path class="fl g" style="transform-origin:60px 112px" d="M60 112C44 112 28 100 26 84 44 82 58 96 60 112Z"/><path class="fl d" style="transform-origin:60px 100px" d="M60 100C76 100 92 88 94 72 76 70 62 84 60 100Z"/>' +
-      '<path class="fl g" style="transform-origin:60px 80px" d="M60 80C46 78 34 66 34 52 48 52 60 66 60 80Z"/><path class="fl d" style="transform-origin:60px 68px" d="M60 68C74 66 86 54 86 40 72 40 60 54 60 68Z"/>' +
-      '<path class="fl" d="M60 50C51 40 53 26 60 16 67 26 69 40 60 50Z"/></g></g></svg>';
-  }
-
-  /* ---------- La planche du plant de tomate (mission « Les parties de la plante ») ---------- */
-  function planche() {
-    const zone = (id, nom, dessin, touche, ax, ay, lx, ly) => {
-      const w = 22 + nom.length * 11.5;
-      return '<g class="zone" data-partie="' + id + '" role="button" tabindex="0" aria-label="Une partie de la plante">' + dessin + touche +
-        '<g class="etiq">' + L('#4b2e1e', 2.600, 'M' + ax + ' ' + ay + 'L' + lx + ' ' + ly) + '<circle class="nu" fill="#4b2e1e" cx="' + ax + '" cy="' + ay + '" r="4.500"/><rect fill="#fff8e6" x="' + (lx - w / 2) + '" y="' + (ly - 17) + '" width="' + w + '" height="34" rx="12"/><text class="nu" x="' + lx + '" y="' + (ly + 7) + '" text-anchor="middle">' + nom + '</text></g></g>';
-    };
-    const feuille = (x, y, rot, s) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ') scale(' + s + ')"><path fill="#4c9a3f" d="M0 0C-14-22-12-70 0-104 12-70 14-22 0 0Z"/>' + L('#2f7d3a', 2.600, 'M0-6V-92M0-34-8-46M0-34 8-46M0-60-7-70M0-60 7-70') + '</g>';
-    return '<svg class="dessin planche-svg" viewBox="0 0 600 420" role="img" aria-label="Un plant de tomate avec ses racines, et une tomate coupée en deux"><g class="trait">' +
-      '<path class="nu" fill="#7a4d2e" d="M0 292H380V420H0Z"/><path class="nu" fill="#6dbb58" d="M0 284H380V296H0Z"/>' +
-      zone('racine', 'les racines', L('#e9d8b8', 6, 'M190 292V366M190 304Q150 318 128 356M190 312Q232 326 252 362M190 336Q168 364 174 400M190 336Q214 366 206 398M158 326Q132 330 108 322M222 334Q252 336 276 328'), '<path class="touche" d="M96 300H288V410H96Z"/>', 216, 352, 306, 394) +
-      zone('tige', 'la tige', L('#4c9a3f', 12, 'M190 290V52') + L('#4c9a3f', 6, 'M190 232 248 238M190 100 238 72'), L('#000', 34, 'M190 286V56', 'touche'), 190, 262, 92, 262) +
-      zone('feuille', 'une feuille', feuille(190, 236, -72, 1.2) + feuille(190, 180, 68, 1.25) + feuille(190, 130, -66, 1.05) + feuille(190, 56, 0, .5), '', 124, 104, 92, 56) +
-      zone('fleur', 'la fleur', fleur5(248, 62, 15, '#ffd447', '#f08a1c'), '<circle class="touche" cx="248" cy="62" r="34"/>', 262, 52, 322, 34) +
-      zone('fruit', 'le fruit', '<circle fill="#e5392f" cx="262" cy="262" r="26"/><path class="nu" fill="#4c9a3f" d="M250 240h24l-12 12Z"/>' + reflet('M244 256q3-10 11-12-6 6-6 14Z'), '<circle class="touche" cx="262" cy="262" r="36"/>', 274, 280, 318, 322) +
-      '<circle fill="#fff8e6" cx="478" cy="204" r="112"/><text class="nu titre-p" x="478" y="128" text-anchor="middle">Tomate coupée</text>' +
-      '<circle fill="#e5392f" cx="478" cy="222" r="70"/><circle fill="#f9a48e" cx="478" cy="222" r="56"/><path class="nu" fill="#e5392f" d="M471 170h14v104h-14ZM426 215h104v14H426Z"/>' +
-      zone('graine', 'les graines', '<g fill="#f6e9a8">' + [[452, 196, 20], [504, 196, -20], [452, 248, -20], [504, 248, 20], [440, 206, 50], [516, 206, -50], [440, 238, -50], [516, 238, 50]].map(g => '<ellipse cx="' + g[0] + '" cy="' + g[1] + '" rx="5.500" ry="8.500" transform="rotate(' + g[2] + ' ' + g[0] + ' ' + g[1] + ')"/>').join('') + '</g>', '<circle class="touche" cx="478" cy="222" r="62"/>', 506, 250, 500, 348) +
-      '</g></svg>';
-  }
-
-  /* ---------- Les grands décors des tableaux : fraisier, courgette, tomates ---------- */
-  const lobe = (x, y, s, r, c) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + s + ')"><path fill="' + c + '" d="M0 62Q-30 76-50 54-78 44-70 12-84-22-52-36-44-70-10-58 0-70 10-58 44-70 52-36 84-22 70 12 78 44 50 54 30 76 0 62Z"/>' + L('#2f7d3a', 3, 'M0 60V-44M0 20-44-12M0 20 44-12M0 40-36 36M0 40 36 36') + '</g>';
-  function decor(type, fleurs) {
-    const X = p => p.x * 8, Y = p => p.y * 5;
-    let s = '<svg class="dessin fond" viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true"><g class="trait"><path class="nu" fill="#7a4d2e" d="M0 430Q400 392 800 430V500H0Z"/><path class="nu" fill="#8f5c38" d="M0 430Q400 392 800 430V442Q400 406 0 442Z"/>';
-    if (type === 'fraisier') {
-      s += fleurs.map(p => L('#4c9a3f', 6, 'M400 430Q' + ((X(p) + 400) / 2) + ' ' + (Y(p) + 60) + ' ' + X(p) + ' ' + (Y(p) + 20))).join('');
-      s += [[150, 330, 2.4], [300, 250, 2.2], [420, 330, 2.6], [560, 230, 2.2], [650, 340, 2.4], [240, 390, 1.8], [540, 390, 1.9], [90, 400, 1.6], [720, 410, 1.6]].map(f => L('#4c9a3f', 6, 'M400 432L' + f[0] + ' ' + f[1]) + trefle(f[0], f[1], f[2])).join('');
-    } else if (type === 'courgette') {
-      s += L('#4c9a3f', 16, 'M60 424Q400 380 740 424');
-      s += [[120, 250, 1.5, -12, '#4c9a3f'], [330, 170, 1.4, 8, '#5fb04a'], [520, 330, 1.5, -6, '#4c9a3f'], [700, 200, 1.4, 14, '#5fb04a'], [240, 370, 1.1, 10, '#5fb04a'], [620, 390, .9, -10, '#4c9a3f']].map(f => L('#4c9a3f', 8, 'M' + f[0] + ' 416V' + (f[1] + 60)) + lobe(f[0], f[1], f[2], f[3], f[4])).join('');
-      s += fleurs.map(p => p.g === 'm' ? L('#6dbb58', 5, 'M' + X(p) + ' 412V' + (Y(p) + 30)) : L('#4c9a3f', 9, 'M' + X(p) + ' 414V' + (Y(p) + 90))).join('');
+  function sol(o) {
+    var s = '';
+    if (o.pot) {
+      s = '<path d="M36 ' + (SOL + 6) + 'h128l-14 70H50z" fill="#d9773f"/><path d="M130 ' + (SOL + 6) + 'h34l-14 70h-26z" fill="#c2622f"/><rect x="30" y="' + (SOL - 6) + '" width="140" height="16" rx="6" fill="#e88a52"/>' +
+        '<path d="M56 ' + (SOL + 14) + 'h88l-9 54H65z" fill="' + (o.mouille ? TERRE2 : TERRE) + '"/><ellipse cx="100" cy="' + (SOL - 1) + '" rx="62" ry="5" fill="' + (o.mouille ? '#5a3820' : '#7a4e2c') + '"/>';
     } else {
-      [130, 400, 670].forEach((x, k) => {
-        s += '<path fill="#c98a4a" d="M' + (x - 7) + ' 20h14V436h-14Z"/>' + L('#4c9a3f', 10, 'M' + (x + 16) + ' 432Q' + (x - 30) + ' 330 ' + (x + 18) + ' 240T' + (x + 6) + ' 44');
-        [[-70, 380, -60], [76, 330, 62], [-74, 260, -64], [78, 190, 60], [-66, 120, -58], [60, 70, 50]].forEach((f, n) => { s += '<g transform="translate(' + (x + 6) + ' ' + (f[1] + (k % 2) * 14) + ') rotate(' + f[2] + ') scale(' + (1.1 - n * .05) + ')"><path fill="' + (n % 2 ? '#5fb04a' : '#4c9a3f') + '" d="M0 0C-16-24-14-64 0-96 14-64 16-24 0 0Z"/>' + L('#2f7d3a', 2.600, 'M0-6V-84') + '</g>'; });
-      });
+      s = '<path d="M0 ' + SOL + 'Q50 ' + (SOL - 5) + ' 100 ' + SOL + 'T200 ' + SOL + 'V260H0Z" fill="' + (o.mouille ? TERRE2 : TERRE) + '"/><path d="M0 236Q60 226 110 236T200 232V260H0Z" fill="#000" opacity=".13"/>' +
+        '<g fill="#b98a5a" opacity=".8"><circle cx="24" cy="214" r="3.500"/><circle cx="168" cy="222" r="4"/><circle cx="142" cy="246" r="3"/><circle cx="52" cy="244" r="2.600"/><circle cx="180" cy="198" r="2.400"/></g>' +
+        (o.neige ? '<path d="M0 ' + (SOL + 3) + 'Q50 ' + (SOL - 2) + ' 100 ' + (SOL + 3) + 'T200 ' + (SOL + 3) + 'V' + (SOL - 8) + 'Q150 ' + (SOL - 16) + ' 100 ' + (SOL - 9) + 'T0 ' + (SOL - 9) + 'Z" fill="#fff"/>'
+          : '<path d="M8 ' + (SOL - 1) + 'q-2-12-8-16 8 2 10 16zM14 ' + SOL + 'q2-14 8-18-2 8-4 18zM182 ' + SOL + 'q-2-12-8-16 8 2 10 16zM190 ' + SOL + 'q2-14 8-18-2 8-4 18z" fill="#6fbb52"/>');
     }
-    return s + '</g></svg>';
+    if (o.trou != null) s += '<ellipse cx="' + o.trou + '" cy="' + (SOL + 4) + '" rx="13" ry="9" fill="#4a2c14"/>';
+    return s;
+  }
+  function graineEnTerre(x, y, t) { return t < .3 ? '<ellipse cx="' + x + '" cy="' + y + '" rx="6" ry="4.200" fill="#b9773a" opacity="' + r1(1 - seg(t, .16, .3)) + '" transform="rotate(-20 ' + x + ' ' + y + ')"/>' : ''; }
+  function racines(x, y, k, prof) {
+    if (k <= 0) return '';
+    var p = prof * k, s = '<path d="M' + x + ' ' + y + 'q3 ' + r1(p * .5) + ' -1 ' + r1(p);
+    if (k > .35) s += 'M' + x + ' ' + r1(y + p * .3) + 'q' + r1(-10 * k) + ' ' + r1(6 * k) + ' ' + r1(-18 * k) + ' ' + r1(16 * k) + 'M' + x + ' ' + r1(y + p * .45) + 'q' + r1(10 * k) + ' ' + r1(5 * k) + ' ' + r1(17 * k) + ' ' + r1(14 * k);
+    if (k > .7) s += 'M' + (x - 1) + ' ' + r1(y + p * .7) + 'q' + r1(-8 * k) + ' ' + r1(3 * k) + ' ' + r1(-12 * k) + ' ' + r1(9 * k);
+    return s + '" stroke="#f3e3c2" stroke-width="2.200" fill="none" stroke-linecap="round"/>';
+  }
+  function fleurSimple(x, y, k, coul, coeur) {
+    if (k <= 0) return '';
+    return '<g transform="translate(' + r1(x) + ' ' + r1(y) + ') scale(' + r1(k * 100) / 100 + ')">' + rep(5, function (i) { return '<ellipse cx="0" cy="-6.500" rx="4.400" ry="6" fill="' + coul + '" transform="rotate(' + i * 72 + ')"/>'; }) + '<circle r="3.600" fill="' + (coeur || '#f7b21e') + '"/></g>';
+  }
+  function tete(x, y, bouton, ouvert) {                       // la fleur du tournesol : un bouton vert, puis les pétales
+    var s = '';
+    if (ouvert > 0) s += rep(14, function (i) { return '<ellipse cx="' + r1(x) + '" cy="' + r1(y - 10 - 12 * ouvert) + '" rx="' + r1(5.5 * ouvert) + '" ry="' + r1(13 * ouvert) + '" fill="' + (i % 2 ? '#ffc93c' : '#f7b21e') + '" transform="rotate(' + r1(i * 25.7) + ' ' + r1(x) + ' ' + r1(y) + ')"/>'; });
+    s += '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="' + r1(4 + 6 * bouton + 6 * ouvert) + '" fill="' + mel('#6fae4e', '#7a4a22', ouvert) + '"/>';
+    if (ouvert > .5) s += '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="' + r1(9 * ouvert) + '" fill="#5c3616"/>';
+    return s;
   }
 
-  /* Les fleurs à butiner et les tomates à cueillir : un dessin qui change d'état par classe CSS. */
-  function fleurFraise() {
-    return '<svg class="dessin" viewBox="0 0 100 100" aria-hidden="true"><g class="trait"><g class="en-fleur">' + fleur5(50, 50, 22, '#fff', '#ffd447') + '</g><g class="en-fruit"><path fill="#e5392f" d="M50 95C29 82 17 58 26 42 34 30 66 30 74 42 83 58 71 82 50 95Z"/><path fill="#4c9a3f" d="M50 40 32 27 41 40 24 41 41 47 50 42 59 47 76 41 59 40 68 27Z"/><g class="nu" fill="#ffe27a"><ellipse cx="38" cy="58" rx="2" ry="2.800"/><ellipse cx="52" cy="56" rx="2" ry="2.800"/><ellipse cx="64" cy="60" rx="2" ry="2.800"/><ellipse cx="44" cy="70" rx="2" ry="2.800"/><ellipse cx="58" cy="72" rx="2" ry="2.800"/></g></g></g></svg>';
+  function aTige(type, t, o) {
+    var c = ESPECES[type], soif = o.soif || 0, pale = o.pale || 0, k = doux(seg(t, .12, .72));
+    var H = c.H * (1 + pale * .4), h = H * k, x0 = o.x || 100, y0 = SOL + 2;
+    var vert = mel(mel(c.vert, '#b39a4a', soif * .85), '#ece6a2', pale * .9), nerv = mel(VERT2, '#8a7a3a', Math.max(soif, pale));
+    var P1 = [x0 + 5 - pale * 14, y0 - h * .55], P2 = [x0 + soif * h * .5 + pale * h * .16, y0 - h + soif * h * .34];
+    function pt(u) { var a = (1 - u) * (1 - u), b = 2 * u * (1 - u), d = u * u; return [a * x0 + b * P1[0] + d * P2[0], a * y0 + b * P1[1] + d * P2[1]]; }
+    var s = graineEnTerre(x0, 205, t) + racines(x0, 205, doux(seg(t, .04, .6)) * (1 - soif * .2), o.pot ? 34 : 44), i, p, a, q;
+    if (t > .08) s += '<path d="M' + x0 + ' 205V' + y0 + '" stroke="#e9e6c0" stroke-width="2.600" stroke-linecap="round"/>';
+    if (h < 1) return s;
+    s += '<path d="M' + x0 + ' ' + y0 + 'Q' + r1(P1[0]) + ' ' + r1(P1[1]) + ' ' + r1(P2[0]) + ' ' + r1(P2[1]) + '" stroke="' + mel(vert, '#2f6e2e', .25 * (1 - pale)) + '" stroke-width="' + r1((3 + 4 * k) * (1 - pale * .45)) + '" fill="none" stroke-linecap="round"/>';
+    // les deux premières petites feuilles rondes (les cotylédons), puis les vraies feuilles, une à une
+    if (k < .55) { p = pt(Math.min(1, 12 / Math.max(h, 12))); a = Math.min(1, h / 12) * (1 - seg(k, .4, .55)); s += feuille(p[0], p[1], -25 + soif * 60, 12 * a, 5 * a, vert, nerv) + feuille(p[0], p[1], -155 - soif * 60, 12 * a, 5 * a, vert, nerv); }
+    for (i = 0; i < c.n; i++) {
+      var u = (i + 1.2) / (c.n + 1); a = doux(seg(k, u * .82, u * .82 + .3)); if (a <= 0) continue;
+      p = pt(u); q = c.L * a * (1 - pale * .6) * (1 - i * .04);
+      s += feuille(p[0], p[1], i % 2 ? -30 + soif * 95 + i * 2 : -150 - soif * 95 - i * 2, q, q * c.rond * (1 - soif * .35), i % 3 === 1 ? mel(vert, '#ffffff', .12) : vert, nerv);
+    }
+    if (type === 'tournesol') { s += tete(P2[0], P2[1] - 2, seg(t, .5, .7), doux(seg(t, .74, 1))); return s; }
+    // les fleurs, puis les fruits qui prennent leur place
+    var f = doux(seg(t, .6, .76)), fr = doux(seg(t, .8, .96)), mur = seg(t, .9, 1);
+    if (!soif && !pale) c.fl.forEach(function (z) {
+      var b = pt(z[0]), x = b[0] + z[1] * 15, y = b[1] - 4;
+      if (f > 0) s += '<path d="M' + r1(b[0]) + ' ' + r1(b[1]) + 'Q' + r1(b[0] + z[1] * 8) + ' ' + r1(b[1] - 8) + ' ' + r1(x) + ' ' + r1(y) + '" stroke="' + vert + '" stroke-width="1.800" fill="none"/>';
+      if (type === 'tomate') { if (fr > 0) s += '<circle cx="' + r1(x) + '" cy="' + r1(y + 7 * fr) + '" r="' + r1(10 * fr) + '" fill="' + mel('#9bc94a', '#e5483a', mur) + '"/><circle cx="' + r1(x - 3 * fr) + '" cy="' + r1(y + 4 * fr) + '" r="' + r1(2.6 * fr) + '" fill="#fff" opacity=".4"/><path d="M' + r1(x - 4 * fr) + ' ' + r1(y - 2 * fr) + 'h' + r1(8 * fr) + '" stroke="' + VERT2 + '" stroke-width="' + r1(2.6 * fr) + '" stroke-linecap="round"/>'; }
+      else if (fr > 0) s += rep(2, function (j) { var dx = z[1] * (j * 7 - 2); return '<path d="M' + r1(x) + ' ' + r1(y) + 'q' + r1(dx + z[1] * 7 * fr) + ' ' + r1(14 * fr) + ' ' + r1(dx) + ' ' + r1((34 - j * 6) * fr) + '" stroke="' + mel('#c4e88a', j ? '#8fd06a' : '#a8dc74', mur) + '" stroke-width="' + r1(1.5 + 5 * fr) + '" fill="none" stroke-linecap="round"/>'; });
+      s += fleurSimple(x, y, f * (1 - fr), c.petale);
+    });
+    return s;
   }
-  function fleurCourgette(g) {
-    const petales = '<g class="petales"><path fill="#ffc21c" d="M50 52 40 20 50 4 60 20ZM50 52 20 36 6 44 22 60ZM50 52 80 36 94 44 78 60ZM50 52 26 74 30 90 46 78ZM50 52 74 74 70 90 54 78Z"/>';
-    return '<svg class="dessin" viewBox="0 0 100 160" aria-hidden="true"><g class="trait">' +
-      (g === 'f' ? '<g class="mini"><rect fill="#3f8f3f" x="36" y="66" width="28" height="84" rx="14"/>' + L('#7cc254', 3, 'M44 80v56M56 80v56') + '</g>' : L('#6dbb58', 6, 'M50 62V156')) +
-      petales + (g === 'f' ? '<circle fill="#f6e27a" cx="50" cy="52" r="11"/><g class="nu" fill="#c9a52c"><circle cx="46" cy="49" r="3"/><circle cx="54" cy="49" r="3"/><circle cx="50" cy="56" r="3"/></g>' : '<circle fill="#f08a1c" cx="50" cy="52" r="8"/><g class="nu grains" fill="#ffb300"><circle cx="41" cy="44" r="3"/><circle cx="59" cy="44" r="3"/><circle cx="50" cy="38" r="3"/><circle cx="42" cy="60" r="3"/><circle cx="58" cy="60" r="3"/></g>') + '</g></g></svg>';
+  function radis(t, o) {
+    var x = o.x || 100, s = graineEnTerre(x, 200, t), i, k = doux(seg(t, .5, 1)), queue = doux(seg(t, .06, .6));
+    if (queue > 0) s += '<path d="M' + x + ' ' + (SOL + 4) + 'q3 ' + r1(22 * queue + 14 * k) + ' -1 ' + r1(34 * queue + 30 * k) + '" stroke="#f3d6dc" stroke-width="2.400" fill="none" stroke-linecap="round"/>';
+    if (k > 0) s += '<ellipse cx="' + x + '" cy="' + r1(SOL + 2 + 17 * k) + '" rx="' + r1(3 + 17 * k) + '" ry="' + r1(3 + 19 * k) + '" fill="#e8436f"/><path d="M' + r1(x - 12 * k) + ' ' + r1(SOL + 6 + 28 * k) + 'q' + r1(12 * k) + ' ' + r1(12 * k) + ' ' + r1(24 * k) + ' 0q' + r1(-12 * k) + ' ' + r1(5 * k) + ' ' + r1(-24 * k) + ' 0z" fill="#fff" opacity=".8"/><ellipse cx="' + r1(x - 7 * k) + '" cy="' + r1(SOL + 2 + 12 * k) + '" rx="' + r1(3 * k) + '" ry="' + r1(6 * k) + '" fill="#fff" opacity=".35"/>';
+    var c = seg(t, .12, .3) * (1 - seg(t, .5, .7));
+    s += feuille(x, SOL + 1, -40, 15 * c, 7 * c, VERT3, VERT2) + feuille(x, SOL + 1, -140, 15 * c, 7 * c, VERT3, VERT2);
+    for (i = 0; i < 5; i++) { var a = doux(seg(t, .26 + i * .07, .66 + i * .07)), ang = [-90, -55, -125, -30, -150][i]; s += feuille(x, SOL + 2, ang, (58 - Math.abs(ang + 90) * .2) * a, 15 * a, i % 2 ? VERT : mel(VERT, VERT2, .5), VERT2); }
+    return s;
   }
-  function tomateB() {
-    return '<svg class="dessin" viewBox="0 0 100 100" aria-hidden="true"><g class="trait"><circle class="peau" cx="50" cy="58" r="33"/><path fill="#4c9a3f" d="M50 31 43 18 46 30 30 26 42 34 32 42 46 37 50 46 54 37 68 42 58 34 70 26 54 30 57 18Z"/>' + reflet('M26 54q4-15 17-18-10 8-11 21Z') + '</g></svg>';
+  function citrouille(t, o) {
+    var x0 = 46, k = doux(seg(t, .12, .7)), k2 = seg(k, .2, 1), s = graineEnTerre(x0, 205, t) + racines(x0, 205, doux(seg(t, .04, .6)), 40), i, p, a;
+    if (t > .08) s += '<path d="M' + x0 + ' 205V' + (SOL + 2) + '" stroke="#e9e6c0" stroke-width="2.600" stroke-linecap="round"/>';
+    if (k <= 0) return s;
+    var P1 = [x0 + 6 + 40 * k2, SOL - 40 * Math.min(1, k * 3)], P2 = [x0 + 6 + 98 * k2, SOL - 16 * Math.min(1, k * 4) + 10 * k2];
+    function pt(u) { var b = (1 - u) * (1 - u), c = 2 * u * (1 - u), d = u * u; return [b * x0 + c * P1[0] + d * P2[0], b * (SOL + 2) + c * P1[1] + d * P2[1]]; }
+    s += '<path d="M' + x0 + ' ' + (SOL + 2) + 'Q' + r1(P1[0]) + ' ' + r1(P1[1]) + ' ' + r1(P2[0]) + ' ' + r1(P2[1]) + '" stroke="#4f8a3a" stroke-width="' + r1(2.6 + 2.6 * k) + '" fill="none" stroke-linecap="round"/>';
+    if (k < .5) { p = pt(Math.min(1, .5)); a = seg(k, 0, .15) * (1 - seg(k, .35, .5)); s += feuille(p[0], p[1], -30, 14 * a, 7 * a, VERT3, VERT2) + feuille(p[0], p[1], -150, 14 * a, 7 * a, VERT3, VERT2); }
+    var fr = doux(seg(t, .8, .97)), mur = seg(t, .88, 1), f = doux(seg(t, .58, .74));
+    [[.3, -1], [.52, 1], [.72, -1], [.9, 1]].forEach(function (z, j) {
+      a = doux(seg(k, z[0] * .8, z[0] * .8 + .3)); if (a <= 0) return;
+      p = pt(z[0]); var hx = p[0] + z[1] * 5, hy = p[1] - 24 * a - j % 2 * 6 * a, r = 17 * a;
+      s += '<path d="M' + r1(p[0]) + ' ' + r1(p[1]) + 'L' + r1(hx) + ' ' + r1(hy) + '" stroke="#4f8a3a" stroke-width="2.400" stroke-linecap="round"/>' +
+        '<path d="M' + r1(hx) + ' ' + r1(hy + r * .5) + 'l' + r1(-r * .25) + ' ' + r1(r * .45) + 'q' + r1(-r * 1.2) + ' ' + r1(-r * .4) + ' ' + r1(-r * .75) + ' ' + r1(-r * 1.45) + 'q' + r1(r * .5) + ' ' + r1(-r * .9) + ' ' + r1(r) + ' ' + r1(-r * .55) + 'q' + r1(r * .5) + ' ' + r1(-r * .35) + ' ' + r1(r) + ' ' + r1(r * .55) + 'q' + r1(r * .45) + ' ' + r1(r * 1.05) + ' ' + r1(-r * .75) + ' ' + r1(r * 1.45) + 'z" fill="' + (j % 2 ? '#62b04c' : '#4f9a3e') + '"/>';
+    });
+    // le fruit, posé par terre au bout de la tige
+    if (fr > 0) {
+      var cx = P2[0] + 8, cy = SOL + 3 - 21 * fr, c1 = mel('#7fb24a', '#f08a24', mur), c2 = mel('#93c45c', '#f59a34', mur), c3 = mel('#a8d470', '#f8ab4c', mur);
+      s += '<ellipse cx="' + r1(cx) + '" cy="' + r1(cy) + '" rx="' + r1(27 * fr) + '" ry="' + r1(21 * fr) + '" fill="' + c1 + '"/><ellipse cx="' + r1(cx) + '" cy="' + r1(cy) + '" rx="' + r1(16 * fr) + '" ry="' + r1(21 * fr) + '" fill="' + c2 + '"/><ellipse cx="' + r1(cx) + '" cy="' + r1(cy) + '" rx="' + r1(6 * fr) + '" ry="' + r1(21 * fr) + '" fill="' + c3 + '"/><path d="M' + r1(cx) + ' ' + r1(cy - 20 * fr) + 'q' + r1(-2 * fr) + ' ' + r1(-7 * fr) + ' ' + r1(-8 * fr) + ' ' + r1(-9 * fr) + '" stroke="#6f8a2e" stroke-width="' + r1(4 * fr) + '" fill="none" stroke-linecap="round"/>';
+    }
+    if (f > 0 && fr < 1) { p = pt(.62); s += '<path d="M' + r1(p[0]) + ' ' + r1(p[1]) + 'l4 ' + r1(-16 * f) + '" stroke="#4f8a3a" stroke-width="2"/>' + fleurSimple(p[0] + 4, p[1] - 18 * f, f * (1 - fr) * 1.5, '#ffc93c', '#f08a24'); }
+    return s;
+  }
+  function tulipe(t, o) {
+    var x = 100, s = racines(x, 222, doux(seg(t, .04, .26)), 22) + '<path d="M' + x + ' 190q17 11 12 26q-12 8-24 0q-5-15 12-26z" fill="#b9773a"/><path d="M' + x + ' 190q17 11 12 26q-6 4-12 4q8-12 0-30z" fill="#9a5f2a"/>';
+    var k = doux(seg(t, .3, .68)), h = 100 * doux(seg(t, .46, .84)), b = doux(seg(t, .68, .86)), ouv = doux(seg(t, .9, 1)), rouge = mel('#8fc86a', '#e5483a', seg(t, .76, .9));
+    if (t > .26) s += '<path d="M' + x + ' 192V' + (SOL + 1) + '" stroke="#e9e6c0" stroke-width="4" stroke-linecap="round"/>';
+    if (h > 0) s += '<path d="M' + x + ' ' + (SOL + 2) + 'V' + r1(SOL - h) + '" stroke="#4f9a3e" stroke-width="4.400" stroke-linecap="round"/>';
+    s += feuille(x, SOL + 2, -112, 72 * k, 11 * k, '#62a85a', VERT2) + feuille(x, SOL + 2, -66, 66 * k, 10 * k, '#4f9a4a', VERT2) + feuille(x, SOL + 2, -92, 40 * k, 8 * k, '#7fbf6a', VERT2);
+    if (b > 0) {
+      var y = SOL - h, pet = function (rot, c) { return '<path transform="rotate(' + r1(rot) + ' ' + x + ' ' + r1(y) + ')" d="M' + x + ' ' + r1(y + 2) + 'q' + r1(-10 * b) + ' ' + r1(-12 * b) + ' 0 ' + r1(-28 * b) + 'q' + r1(10 * b) + ' ' + r1(16 * b) + ' 0 ' + r1(28 * b) + 'z" fill="' + c + '"/>'; };
+      s += pet(-24 * ouv - 6, mel(rouge, '#000000', .12)) + pet(24 * ouv + 6, mel(rouge, '#000000', .12)) + pet(0, rouge);
+    }
+    return s;
   }
 
-  return { i: i, abeille: abeille, plante: plante, bocal: bocal, pot: pot, planche: planche, decor: decor, fleurFraise: fleurFraise, fleurCourgette: fleurCourgette, tomateB: tomateB, existe: id => !!I[id] };
-})();
+  // La plante entière. o.vide : la terre seule, avant le semis ; o.pot : dans un pot ; o.mouille : terre arrosée ; o.neige ; o.trou : x du trou ; o.soif et o.pale (de 0 à 1) : plante qui manque d'eau, de lumière.
+  function plante(type, t, o) {
+    o = o || {}; t = Math.max(0, Math.min(1, t));
+    if (o.vide) return sol(o);
+    var p = type === 'radis' ? radis(t, o) : type === 'citrouille' ? citrouille(t, o) : type === 'tulipe' ? tulipe(t, o) : aTige(type, t, o);
+    return (o.sansSol ? '' : sol(o)) + p;
+  }
+
+  /* ───────── le pommier au fil des saisons, cadre 200 × 260 ───────── */
+  var PLACES = [[62, 88], [100, 60], [140, 84], [78, 120], [124, 122], [100, 96], [48, 118], [154, 116], [84, 62], [122, 50]];
+  function pommier(saison) {
+    var ciel = { hiver: '#dfe9f7', printemps: '#d9f1fb', ete: '#bfe6ff', automne: '#fbe6c4' }[saison], herbe = { hiver: '#f4f8ff', printemps: '#8fd06a', ete: '#5aa845', automne: '#c9a352' }[saison];
+    var s = '<rect width="200" height="260" fill="' + ciel + '"/><path d="M0 222q50-12 100 0t100 0v38H0z" fill="' + herbe + '"/>' +
+      '<path d="M88 232q10-40 4-86h16q-6 46 4 86z" fill="#8a5a34"/><path d="M100 160 58 104M100 150l44-48M100 150V70M76 128l-30 2M124 124l34-4M100 104 80 72M100 98l22-34" stroke="#8a5a34" stroke-width="7" fill="none" stroke-linecap="round"/>';
+    if (saison === 'hiver') return s + '<path d="M56 100l14 18M144 98l-14 16M98 66v22M46 128l20-1M158 118l-22 3M80 68l8 14M122 60l-9 14" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' + rep(7, function (i) { return '<circle cx="' + (20 + i * 27) + '" cy="' + (30 + (i * 53) % 130) + '" r="3" fill="#fff"/>'; });
+    var f = { printemps: ['#9fd873', '#8ccc62', '#b9e88a'], ete: ['#5aa845', '#3f8a3a', '#6fbb52'], automne: ['#e0a53a', '#c9762e', '#a8b84a'] }[saison];
+    s += '<circle cx="64" cy="112" r="38" fill="' + f[1] + '"/><circle cx="140" cy="108" r="40" fill="' + f[1] + '"/><circle cx="100" cy="76" r="48" fill="' + f[0] + '"/><circle cx="100" cy="122" r="36" fill="' + f[0] + '"/><circle cx="78" cy="66" r="24" fill="' + f[2] + '"/><circle cx="128" cy="70" r="22" fill="' + f[2] + '"/>';
+    PLACES.forEach(function (p, i) {
+      if (saison === 'printemps') s += fleurSimple(p[0], p[1], 1.25, i % 2 ? '#ffffff' : '#ffd6e6', '#ffd447');
+      else if (saison === 'ete') { if (i < 7) s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5.500" fill="#b9e06a"/>'; }
+      else if (i < 8) s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="9.500" fill="#e5483a"/><circle cx="' + (p[0] - 3) + '" cy="' + (p[1] - 3) + '" r="2.600" fill="#fff" opacity=".45"/>';
+    });
+    if (saison === 'automne') s += '<circle cx="52" cy="232" r="9" fill="#e5483a"/><circle cx="150" cy="238" r="9" fill="#d93a2e"/><path d="M30 60q8-6 14 2-8 6-14-2zM164 170q8-6 14 2-8 6-14-2zM24 150q8-6 14 2-8 6-14-2z" fill="#e8843a"/>';
+    return s;
+  }
+
+  /* ───────── la plante à étiqueter (7 ans) : une tomate avec ses racines, cadre 200 × 260 ───────── */
+  function planteEntiere() {
+    var trait = function (d) { return '<path d="' + d + '" stroke="#2d3b24" stroke-width="4.600" stroke-linecap="round" fill="none"/><path d="' + d + '" stroke="#fff" stroke-width="2.200" stroke-linecap="round" fill="none"/>'; };
+    return sol({}) + '<path d="M90 186q4 26-2 58M90 196q-18 8-30 30M90 198q16 10 26 34M89 212q-10 8-14 26M91 214q10 8 12 24M74 214q-10 2-18 10M104 216q10 2 16 10" stroke="#f3e3c2" stroke-width="3.600" fill="none" stroke-linecap="round"/>' +
+      '<path d="M90 186Q94 110 90 50" stroke="#3f8a3a" stroke-width="8" fill="none" stroke-linecap="round"/>' +
+      feuille(91, 136, -152, 60, 21, '#5aa845', VERT2) + feuille(91, 156, -24, 56, 20, '#62b04c', VERT2) + feuille(91, 104, -30, 34, 12, '#6fbb52', VERT2) + feuille(91, 82, -150, 30, 11, '#6fbb52', VERT2) +
+      '<path d="M91 92q26-10 40 2" stroke="#3f8a3a" stroke-width="3.400" fill="none" stroke-linecap="round"/><circle cx="133" cy="108" r="16" fill="#e5483a"/><path d="M133 92a16 16 0 0 1 0 32q8-6 8-16t-8-16z" fill="#c9362c"/><circle cx="127" cy="102" r="3.600" fill="#fff" opacity=".4"/><path d="M126 93h14M133 90v7" stroke="#3f8a3a" stroke-width="3.400" stroke-linecap="round"/>' +
+      fleurSimple(90, 44, 2.3, '#ffd447', '#f08a24') +
+      // la loupe : l'intérieur du fruit, avec ses graines
+      '<path d="M140 124 150 186" stroke="#2d3b24" stroke-width="2" stroke-dasharray="4 4"/><circle cx="154" cy="214" r="28" fill="#fff" stroke="#2d3b24" stroke-width="3.400"/><circle cx="154" cy="214" r="21" fill="#e5483a"/><path d="M154 199c8 0 14 6 14 15s-6 15-14 15-14-6-14-15 6-15 14-15z" fill="#f7a08a"/><path d="M154 199v30M140 214h28" stroke="#e5483a" stroke-width="3"/><g fill="#fff3c9" stroke="#c9963a" stroke-width=".800"><ellipse cx="147" cy="207" rx="2.600" ry="4"/><ellipse cx="161" cy="207" rx="2.600" ry="4"/><ellipse cx="147" cy="221" rx="2.600" ry="4"/><ellipse cx="161" cy="221" rx="2.600" ry="4"/></g>' +
+      trait('M112 40H136') + trait('M48 106 58 114') + trait('M149 104h14') + trait('M62 164h24') + trait('M56 226 78 220') + trait('M168 190 163 205');
+  }
+
+  /* ───────── les fleurs à butiner (7 ans), cadre 100 × 100. etat : 'fleur' ou 'fruit' ───────── */
+  function aButiner(esp, sexe, fruit) {
+    var s = '<path d="M50 100V58" stroke="' + VERT + '" stroke-width="6" stroke-linecap="round"/><path d="M50 90C38 90 30 84 27 74q15-1 23 16zM50 82c12 0 20-6 23-16q-15-1-23 16z" fill="' + VERT3 + '"/>';
+    if (esp === 'pommier') return s + (fruit ? g(22, 14, .56, POMME) : rep(5, function (i) { return '<ellipse cx="50" cy="22" rx="11" ry="15" fill="' + (i % 2 ? '#ffd0e2' : '#ffb3d0') + '" transform="rotate(' + i * 72 + ' 50 42)"/>'; }) + '<circle cx="50" cy="42" r="8" fill="#ffd447"/>');
+    if (esp === 'fraisier') return s + (fruit ? g(24, 12, .52, I.fraise.replace(OMBRE, '')) : rep(5, function (i) { return '<circle cx="50" cy="25" r="11" fill="#fff" transform="rotate(' + i * 72 + ' 50 42)"/>'; }) + '<circle cx="50" cy="42" r="9" fill="#f7c531"/>');
+    if (esp === 'tournesol') return s + (fruit ? '<circle cx="50" cy="40" r="26" fill="#7a4a22"/>' + rep(18, function (i) { var a = i * 2.4, r = 4 + i * 1.1; return '<ellipse cx="' + r1(50 + Math.cos(a) * r) + '" cy="' + r1(40 + Math.sin(a) * r) + '" rx="2.400" ry="3.600" fill="#2a2420" transform="rotate(' + r1(a * 57) + ' ' + r1(50 + Math.cos(a) * r) + ' ' + r1(40 + Math.sin(a) * r) + ')"/>'; }) + rep(10, function (i) { return '<path d="M50 12l-4-8h8z" fill="#c9a23a" transform="rotate(' + i * 36 + ' 50 40)"/>'; }) : g(12, 2, .76, TOURNESOL));
+    // la courgette : fleur mâle (du pollen sur une tige fine) ou fleur femelle (une mini-courgette derrière la fleur)
+    if (fruit) return s + g(8, 4, .78, I.courgette.replace(OMBRE, ''));
+    var fl = rep(5, function (i) { return '<path d="M50 40q-12-16 0-34q12 18 0 34z" fill="' + (i % 2 ? '#ffc93c' : '#f7b21e') + '" transform="rotate(' + i * 72 + ' 50 40)"/>'; }) + '<circle cx="50" cy="40" r="7" fill="' + (sexe === 'm' ? '#f08a24' : '#c9d84a') + '"/>';
+    return s + (sexe === 'f' ? '<rect x="42" y="56" width="16" height="30" rx="8" fill="#62b04c"/><path d="M46 62v18" stroke="#b9e08a" stroke-width="2" stroke-linecap="round"/>' : '') + fl + (sexe === 'm' ? '<g fill="#fff3a8"><circle cx="47" cy="37" r="2"/><circle cx="53" cy="38" r="2"/><circle cx="50" cy="43" r="2"/></g>' : '');
+  }
+
+  /* ───────── ce qu'on cueille (4 ans), cadre 100 × 140 : ce qui reste en place derrière, le fruit qu'on emporte (cadre 100 × 100), et la terre devant ───────── */
+  Object.assign(I, {
+    tomateVerte: I.tomate.replace('#e5483a', '#9bc94a').replace('#c9362c', '#7fb03a'),
+    panier: '<path d="M22 44q0-32 28-32t28 32" stroke="#a8703a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M8 42h84l-8 44q-1 6-7 6H23q-6 0-7-6z" fill="#d99a5a"/><path d="M62 42h30l-8 44q-1 6-7 6H62z" fill="#c98848"/><path d="M11 56h78M14 70h72" stroke="#a8703a" stroke-width="3"/><path d="M30 42l3 50M50 42v50M70 42l-3 50" stroke="#a8703a" stroke-width="3"/><rect x="4" y="38" width="92" height="9" rx="4.500" fill="#b97a3c"/>',
+    rougeGorge: OMBRE + '<path d="M22 66l-16 10 20-2z" fill="#7a5a3c"/><ellipse cx="48" cy="60" rx="29" ry="26" fill="#9a7650"/><path d="M26 52c6-12 22-14 32-4 6 8 4 22-6 30-14 0-24-10-26-26z" fill="#7a5a3c"/><circle cx="64" cy="36" r="19" fill="#9a7650"/><path d="M52 44c2-10 12-16 22-12 8 4 10 14 6 24-4 12-14 20-26 20-8-8-8-22-2-32z" fill="#f08a24"/><path d="M60 84q14-4 20-18 2 12-6 20z" fill="#f3e3c2"/><circle cx="70" cy="32" r="3.200" fill="#1e2440"/><circle cx="71" cy="31" r="1" fill="#fff"/><path d="M82 34l12 3-12 5z" fill="#3a3a3a"/><path d="M44 86v8M56 86v8" stroke="#6b5a4a" stroke-width="3" stroke-linecap="round"/>',
+    terre: OMBRE + '<path d="M8 86q4-30 26-34 6-14 20-10 16-4 22 12 16 6 16 32z" fill="' + TERRE + '"/><path d="M54 42q16-4 22 12 16 6 16 32H60q10-22-6-44z" fill="' + TERRE2 + '"/><g fill="#b98a5a"><circle cx="30" cy="70" r="3.500"/><circle cx="48" cy="58" r="3"/><circle cx="68" cy="74" r="3.500"/><circle cx="44" cy="80" r="2.400"/></g><path d="M50 44V26" stroke="' + VERT2 + '" stroke-width="4" stroke-linecap="round"/><path d="M50 32C40 32 34 27 32 19q13-1 18 13zM50 28c9 0 15-5 17-13q-13-1-17 13z" fill="#6fbb52"/>',
+    air: '<g stroke="#7cc8f2" stroke-width="7" fill="none" stroke-linecap="round"><path d="M10 38h46a12 12 0 1 0-12-12"/><path d="M10 56h66a12 12 0 1 1-12 12"/><path d="M10 74h30"/></g><path d="M72 30q8-6 14 2-8 6-14-2z" fill="#8fd06a"/><path d="M40 86q8-6 14 2-8 6-14-2z" fill="#e8843a"/>',
+    lune: '<rect x="8" y="8" width="84" height="84" rx="16" fill="#2a2038"/><path d="M62 24a28 28 0 1 0 14 44 24 24 0 0 1-14-44z" fill="#ffe9a8"/><g fill="#fff"><circle cx="28" cy="28" r="2.600"/><circle cx="76" cy="26" r="2"/><circle cx="80" cy="78" r="2.600"/><circle cx="24" cy="72" r="2"/></g>'
+  });
+  function aCueillir(quoi, mur) {
+    if (quoi === 'tomate') return {
+      derriere: '<rect x="47" y="6" width="6" height="130" rx="3" fill="#b98a5a"/><path d="M50 136Q40 100 52 70T48 12" stroke="' + VERT2 + '" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+        feuille(49, 104, -150, 34, 11, '#5aa845', VERT2) + feuille(50, 84, -24, 34, 11, '#62b04c', VERT2) + feuille(52, 44, -30, 30, 10, '#6fbb52', VERT2) + feuille(50, 28, -152, 26, 9, '#6fbb52', VERT2) +
+        '<path d="M50 60q-16-2-22 8" stroke="' + VERT2 + '" stroke-width="3.400" fill="none" stroke-linecap="round"/>',
+      fruit: (mur ? I.tomate : I.tomateVerte).replace(OMBRE, ''), devant: ''
+    };
+    return { derriere: '', fruit: I.carotte.replace(OMBRE, ''), devant: '' };   // la terre des carottes est peinte par style.css, d'un bord à l'autre
+  }
+
+  var D = {
+    I: I, ESPECES: ESPECES, plante: plante, pommier: pommier, planteEntiere: planteEntiere, aButiner: aButiner, aCueillir: aCueillir, seg: seg, mel: mel,
+    a: function (id) { return !!I[id]; },
+    svg: function (inner, vb, cls) { return '<svg viewBox="' + (vb || '0 0 100 100') + '"' + (cls ? ' class="' + cls + '"' : '') + ' aria-hidden="true">' + inner + '</svg>'; },
+    d: function (id, cls) { return D.svg(I[id] || '', '0 0 100 100', cls || 'dessin'); },
+    pousse: function (type, t, o, cls) { return D.svg(plante(type, t, o), '0 0 200 260', cls || 'dessin'); }
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = D; else racine.Dessins = D;
+})(typeof window !== 'undefined' ? window : this);
