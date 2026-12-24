@@ -445,6 +445,7 @@
     function eveil() { document.body.classList.remove('repos'); clearTimeout(veille); veille = setTimeout(function () { document.body.classList.add('repos'); }, 30000); }
     ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, eveil, true); }); eveil();
     document.addEventListener('visibilitychange', function () { document.body.classList.toggle('cache-onglet', document.hidden); if (document.hidden) taire(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
     if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
     accueil();
   }

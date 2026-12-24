@@ -338,6 +338,7 @@
     $('#redire').addEventListener('click', function () { if (!mem.son) { mem.son = true; noter(); majSon(); } dire(dernierDit, true); });
     $('#son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (!mem.son) taire(); else son.clic(); });
     document.addEventListener('visibilitychange', function () { document.body.classList.toggle('cache', document.hidden); if (document.hidden) { taire(); fete.stop(); } });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
     window.addEventListener('pagehide', taire);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && etat.ecran === 'piste') programme(false); });
     if (window.speechSynthesis) { choisirVoix(); try { if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); } catch (e) { /* tant pis */ } }

@@ -891,6 +891,7 @@
     window.addEventListener('pagehide', taire);
     // onglet caché ou tablette en veille : Mirette se tait et toutes les animations s'arrêtent (style.css, html.cache)
     document.addEventListener('visibilitychange', function () { document.documentElement.classList.toggle('cache', document.hidden); if (document.hidden) taire(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
     deuxDoigts();
     if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
     majSon(); ecran('accueil');

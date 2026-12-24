@@ -375,6 +375,7 @@
   $('#versCarte').addEventListener('click', function () { son.clic(); carte(etat.age); });
   ['pointerdown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, actif, { passive: true }); });
   document.addEventListener('visibilitychange', function () { document.body.classList.toggle('cache', document.hidden); if (document.hidden) taire(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   window.addEventListener('pagehide', taire);
 
   // pour les essais automatiques : où en est-on, et quelle est la bonne réponse

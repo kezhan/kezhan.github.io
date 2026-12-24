@@ -958,6 +958,9 @@ document.addEventListener('keyup', function (ev) { if ((ev.key === ' ' || ev.key
 scene.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
 if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
 window.addEventListener('pagehide', chut);
+document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+  if (document.hidden) { chut(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+});
 majSon(); ecran('accueil');
 // pour les essais (verifier.js) : ouvrir une mission directement, savoir ce qu'elle attend, passer des coordonnées de la scène à celles de l'écran
 window.JeuCorps = { lancer: function (a, i) { age = a; liste = missions(a); lancer(i); },

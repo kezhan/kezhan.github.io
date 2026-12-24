@@ -545,6 +545,9 @@ function parler(texte) {
 const FEMININ = ['pomme', 'boule', 'etoile'];
 const phrase = () => `Je voudrais ${etat.cmd.lignes.map(l => l.n > 1 ? `${l.n} ${NOMS[l.id]}` : `${FEMININ.includes(l.id) ? 'une' : 'un'} ${NOM[l.id]}`).join(' et ')}, s’il te plaît\u00a0!`;
 addEventListener('pagehide', taire);
+document.addEventListener('visibilitychange', () => {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+  if (document.hidden) { taire(); if (actx && actx.state === 'running') actx.suspend(); } else if (actx && !muet && actx.state === 'suspended') actx.resume();
+});
 
 /* ================= état ================= */
 const jeu = $('#jeu'), elClient = $('#client'), elBulle = $('#bulle'), elAtelier = $('#atelier'), elSources = $('#sources'), elValider = $('#valider'), elDoigt = $('#doigt');

@@ -776,6 +776,9 @@
   window.addEventListener('resize', function () { ficelle(); if (corps.dataset.ecran === 'enquete') ajuster(); });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
   ecran('accueil'); etat.dit = ACCUEIL;   // le navigateur ne laisse pas parler avant le premier toucher : « réécouter » le dit
   // pour les essais automatiques (outils/jouer.js) : où en est la partie, rien de plus
   window.__codes = { etat: function () { return { ecran: corps.dataset.ecran, age: etat.age, i: etat.i, e: etat.e, tour: etat.tour, fautes: etat.fautes, encore: !!etat.encore, serie: etat.age ? memo.serie[etat.age] : 0, def: etat.def, resolu: !$('#resolu').hidden }; } };

@@ -1096,6 +1096,7 @@
   new ResizeObserver(() => { mesurer(); }).observe(zone);
   addEventListener('resize', semer);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   requestAnimationFrame(boucle);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { vignettes.clear(); largeurs.clear(); sale = true; });
 

@@ -671,6 +671,9 @@
   window.addEventListener('resize', function () { clearTimeout(attente); attente = setTimeout(function () { var e = document.body.dataset.ecran; if (e === 'jeu') ajuste(); else if (e === 'carte' && !enVol) dessinePlan(); }, 120); });
   if (window.ResizeObserver) new ResizeObserver(function () { if (document.body.dataset.ecran === 'jeu') ajuste(); }).observe(zone);   // la bulle grandit quand l'aide s'affiche : les cartes se resserrent
   window.addEventListener('pagehide', function () { if (synth) try { synth.cancel(); } catch (e) { } });
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { if (synth) try { synth.cancel(); } catch (e) { } if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
   if (synth) { choisirVoix(); try { if (synth.addEventListener) synth.addEventListener('voiceschanged', choisirVoix); else synth.onvoiceschanged = choisirVoix; } catch (e) { } }
   setTimeout(function () { voixSures = true; majVoix(); }, synth ? 1500 : 0);          // toujours aucune voix : on le dit
   window.VoyageBallon = { tour: function () { return S && S.tours[S.k]; }, etat: function () { return etat; } };

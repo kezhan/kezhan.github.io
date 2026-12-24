@@ -882,6 +882,7 @@
       if (!$('#panier').hidden) { taire(); $('#panier').hidden = true; $('#btn-panier').focus(); } else if (document.body.dataset.ecran === 'jeu' && $('#fin').hidden) jardin();
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden) taire(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
     addEventListener('pagehide', taire);
     garde = 0;
     try { const a = sessionStorage.getItem(CLE + '-retour'); sessionStorage.removeItem(CLE + '-retour'); if (a === '4' || a === '7') entrer(a); } catch (e) { /* rien */ }

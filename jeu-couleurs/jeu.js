@@ -901,6 +901,7 @@ function init() {
   window.addEventListener('resize', function () { fete.taille(); if (etat.ecran === 'labo') { bol.taille(); tailleEcran(); majOutils(); } }, { passive: true });
   window.addEventListener('pagehide', taire);
   document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); else lancerBoucle(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   if (PARLE) { choisirVoix(); try { if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); } catch (e) { /* tant pis */ } }
   fete.taille(); majSon();
   // pour les essais automatiques : ?age=7&defi=6 ouvre directement un défi

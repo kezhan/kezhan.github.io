@@ -619,6 +619,7 @@
     }, 120);
   });
   document.addEventListener('visibilitychange', function () { if (document.hidden) { taire(); lacherTout(); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   window.addEventListener('pagehide', taire);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (etat.ecran === 'jeu') { ajusterBulle(); ajuster(); } else disposerCarte(); });
 

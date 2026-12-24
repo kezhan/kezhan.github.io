@@ -363,6 +363,7 @@ function demarrer() {
   var rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { tailler(); if (!$('#accueil').hidden) heros(); }, 80); });
   window.addEventListener('pagehide', taire);
   document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); else reveille(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { modeles = {}; fondCle = ''; if (!$('#accueil').hidden) heros(); tailler(); reveille(); });
   // pour les essais automatiques : où en est le jeu, et où poser le doigt

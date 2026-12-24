@@ -1064,6 +1064,7 @@
   window.addEventListener('resize', function () { clearTimeout(tRetaille); tRetaille = setTimeout(retaille, 80); });
   window.addEventListener('orientationchange', function () { setTimeout(retaille, 250); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) { tais(); T.lache(); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ctxA && ctxA.state === 'running') ctxA.suspend(); } else if (ctxA && ctxA.state === 'suspended') ctxA.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   // empêche la page de défiler ou de zoomer sous le pinceau
   $('jeu').addEventListener('touchmove', function (e) { if (e.target.id === 'vif') e.preventDefault(); }, { passive: false });
   ecran('accueil');

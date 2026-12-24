@@ -1049,6 +1049,7 @@
 
   // l'accueil ne s'anime pas pour rien quand l'onglet est caché
   document.addEventListener('visibilitychange', function () { heros.marche(!document.hidden && document.body.getAttribute('data-ecran') === 'accueil'); if (document.hidden) taire(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   if (window.speechSynthesis) { chercherVoix(); try { speechSynthesis.addEventListener('voiceschanged', chercherVoix); } catch (e) {} setTimeout(chercherVoix, 1200); } else majVoix();
   // la typographie des textes écrits dans la page
   (function typoPage(n) { for (var c = n.firstChild; c; c = c.nextSibling) { if (c.nodeType === 3) { var t = typo(c.nodeValue); if (t !== c.nodeValue) c.nodeValue = t; } else if (c.nodeType === 1 && !/^(script|style|svg)$/i.test(c.tagName)) typoPage(c); } })(document.body);
