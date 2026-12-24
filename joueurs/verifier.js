@@ -11,8 +11,8 @@ function page(chemin, donnees, cookies, hasard) {
   Object.defineProperty(doc, 'cookie', { get: function () { return Object.keys(pot).map(function (k) { return k + '=' + pot[k]; }).join('; '); }, set: function (c) { var a = c.split('; '), i = a[0].indexOf('='); if (/max-age=0/.test(c)) delete pot[a[0].slice(0, i)]; else pot[a[0].slice(0, i)] = a[0].slice(i + 1); } });
   function D(x) { return arguments.length ? new Date(x) : new Date(h.t); } D.now = function () { return h.t; }; D.UTC = Date.UTC;
   var w = { localStorage: S, document: doc, location: { pathname: chemin, protocol: 'https:', reload: function () { w.recharge = 1; } }, navigator: {}, Storage: Storage, Date: D, Math: hasard ? Object.create(Math, { random: { value: hasard } }) : Math, JSON: JSON, console: console, addEventListener: function () { }, setTimeout: function (f) { files.push(f); return files.length; }, clearTimeout: function (i) { files[i - 1] = null; } };
-  w.window = w; vm.createContext(w); ['joueurs.js', 'calcul.js', 'programmes.js'].forEach(function (x) { vm.runInContext(fs.readFileSync(path.join(__dirname, x), 'utf8'), w); });
-  return { J: w.Joueurs, C: w.Calcul, P: w.Programmes, S: S, m: m, pot: pot, avance: function (ms) { h.t += ms; }, files: function () { files.splice(0).forEach(function (f) { if (f) f(); }); } };
+  w.window = w; vm.createContext(w); ['joueurs.js', 'calcul.js', 'francais.js', 'programmes.js', '../jeu-orthographe/mots.js', '../jeu-orthographe/exercices.js'].forEach(function (x) { vm.runInContext(fs.readFileSync(path.join(__dirname, x), 'utf8'), w); });
+  return { J: w.Joueurs, C: w.Calcul, F: w.Francais, B: w.Exercices.BANQUE, P: w.Programmes, S: S, m: m, pot: pot, avance: function (ms) { h.t += ms; }, files: function () { files.splice(0).forEach(function (f) { if (f) f(); }); } };
 }
 // 1. deux joueurs, chacun ses parties ; ce qui n'est pas un jeu ne bouge pas
 var m = new Map([['metro-v1', '{"a":1}'], ['ec-porte:session', 'pro'], ['academia.v1', 'aca']]), p = page('/joueurs/', m), J = p.J;
@@ -81,11 +81,46 @@ function seuil(a) { return function (x) { return x <= a ? 0.95 : x <= a + 0.7 ? 
   var w = page('/joueurs/', new Map()), P = w.P, vus = {}, jeux = {}, ile = {}; new Function('window', fs.readFileSync(path.join(R, 'ile-des-jeux/jeux.js'), 'utf8'))(ile);
   P.MATIERES.forEach(function (m) { (m.jeux || []).forEach(function (j) { jeux[j] = 1; }); m.notions.forEach(function (n) { n.savoirs.forEach(function (k) { ok(!vus[k], 'savoir rangé deux fois : ' + k); vus[k] = 1; }); n.jeux.forEach(function (j) { jeux[j] = 1; }); ok(m.mesure ? n.savoirs.length : n.jeux.length, m.id + ' : notion vide ' + n.id);
     ['F', 'L', 'C'].forEach(function (p) { var x = n[p]; if (!x) return; ok(x.length === 4 && x[0] >= 3 && x[0] <= 18 && x[1] && x[3] && P.SOURCES[x[2]] && P.SOURCES[x[2]].pays === p, 'repère incomplet : ' + n.id + ' ' + p); }); }); });
-  w.C.SAVOIRS.forEach(function (s) { ok(vus[s.id], 'savoir sans notion : ' + s.id); }); ok(Object.keys(vus).length === w.C.SAVOIRS.length, 'savoir inconnu dans programmes.js');
+  [['calcul', w.C], ['francais', w.F]].forEach(function (x) {
+    var ici = {}; P.MATIERES.forEach(function (m) { if (m.id === x[0]) m.notions.forEach(function (n) { n.savoirs.forEach(function (k) { ici[k] = 1; }); }); });
+    x[1].SAVOIRS.forEach(function (s) { ok(ici[s.id], x[0] + ', savoir sans notion : ' + s.id); }); ok(Object.keys(ici).length === x[1].SAVOIRS.length, x[0] + ' : savoir inconnu dans programmes.js');
+  });
   var tous = ile.ILE_DES_JEUX.jeux.map(function (j) { return j.dossier; }); tous.forEach(function (d) { ok(jeux[d], 'jeu sans matière : ' + d); }); Object.keys(jeux).forEach(function (d) { ok(tous.indexOf(d) >= 0, 'jeu inconnu : ' + d); });
   Object.keys(P.SOURCES).forEach(function (k) { var s = P.SOURCES[k]; ok(/^https?:\/\//.test(s.url) && /^\d{4}-\d\d-\d\d$/.test(s.date), 'source ' + k); });
   fs.readdirSync(R).filter(function (d) { return fs.existsSync(path.join(R, d, 'index.html')); }).concat('joueurs').forEach(function (d) { fs.readdirSync(path.join(R, d)).filter(function (x) { return /\.(html|js)$/.test(x) && !(d === 'joueurs' && /^(parents|programmes|verifier)\./.test(x)); }).forEach(function (x) { ok(!/programmes\.js|Programmes\.situer/.test(fs.readFileSync(path.join(R, d, x), 'utf8').replace(/^\s*\*.*$/gm, '')), d + '/' + x + ' montre les repères hors de l’espace des parents'); }); });
 })();
+// 5 sexies. le français : même règle de points, une question tirée selon ce que l'enfant sait, et des enfants simulés de 5, 7 et 10 ans
+(function () {
+  var w = page('/joueurs/', new Map()), J = w.J, F = w.F, par = {}, Q = 0; F.SAVOIRS.forEach(function (s) { ok(!par[s.id], 'savoir en double : ' + s.id); par[s.id] = s; });
+  function jr(age) { return J.creer({ nom: 'x', perso: 'chat', couleur: J.COULEURS[0], age: age }).id; } function rep(id, s, juste, choix) { return F.noter(id, s, juste, 8000, 'q' + Q++, choix || 4); }
+  F.SAVOIRS.forEach(function (s, i) { ok(s.avant.every(function (a) { return par[a] && par[a].age <= s.age; }) && (!i || s.age >= F.SAVOIRS[i - 1].age), s.id + ' : savoirs d’avant ou ordre des âges'); });
+  Object.keys(w.B).forEach(function (k) { ok(par[k], 'question sans savoir : ' + k); }); F.SAVOIRS.forEach(function (s) { ok(w.B[s.id] || s.id === 'contraires' || s.id === 'copie', 'savoir jamais demandé à l’entraînement : ' + s.id); });
+  var s4 = jr('4'), s7 = jr('7'), s10 = jr('10'), i, t, d;
+  ok(rep(s7, 'homo1', true).points >= 3, '7 ans : a ou à rapporte'); ok(rep(s7, 'mots', true).points === 0, '7 ans : montrer le lapin ne rapporte rien'); ok(rep(s7, 'voyelles', false).points <= -2, '7 ans : se tromper sur une voyelle coûte'); ok(rep(s10, 'muettes', true).points <= 1, '10 ans : les lettres muettes sont presque sues'); ok(rep(s4, 'mots', false).points >= -1, '4 ans : une erreur coûte 1 au plus'); ok(rep(s7, 'subj', false).points === 0, 'se tromper sur du nouveau ne coûte rien');
+  for (i = 0, t = 0; i < 40; i++) { d = rep(s7, 'homo1', true).points; t += d; } ok(d === 0 && t < 25, 'un savoir maîtrisé finit par ne plus rien rapporter (' + t + ')'); ok(rep(s7, 'homo1', false).points === -3, 'et s’y tromper coûte 3'); for (i = 0, t = 0; i < 10; i++) t += rep(s7, 'homo1', true).points; ok(t === 0, 'se tromper exprès ne fait rien regagner');
+  w.avance(864e5 * 60); ok(rep(s7, 'homo1', true).points > 0, 'deux mois après, réviser rapporte un peu'); ok(F.noter(s7, 'pluriel', true, 0, 'z', 4).points > 0 && F.noter(s7, 'pluriel', true, 0, 'z', 4).points === 0, 'la même question ne paie pas deux fois');
+  var a = jr('8'), b = jr('8'); ok(rep(a, 'nature', true, 2).su < rep(b, 'nature', true, 4).su, 'à deux choix, une réponse juste prouve moins');
+  J.choisir(s7); F.solder(s7); var avant = J.compte(s7).solde; F.dit('verbe', true, 9000); F.dit('mots', false, 9000); ok(J.compte(s7).solde === avant, 'les points attendent la fin de la série'); var r = F.solder(s7), c = J.compte(s7); ok(r.total === 2 && c.solde === avant + r.gagne - r.perdu && c.juste, 'dit : la série entre au livre'); ok(F.solder(s7).total === 0, 'une seule fois'); ok(F.dit('inconnu', true, 1) === null, 'savoir inconnu : rien');
+  ok(w.m.has('joueurs-francais-' + s7), 'gardé à part'); J.supprimer(s7); ok(!w.m.has('joueurs-francais-' + s7), 'effacé avec le joueur');
+  w.m.set('joueurs-francais-' + s4, '{"s":3,"r":"x","e":1}'); ok(F.bilan(s4).length === F.SAVOIRS.length && !!F.suivante(s4, w.B).bon, 'une sauvegarde abîmée ne bloque rien');
+  var seul = page('/jeu-lecture/', new Map()); ok(seul.F.dit('mots', true, 1) === null, 'sans joueur : rien');
+})();
+function eleve(age, sait, questions, g) {
+  var h = graine(g * 7919 + 13), w = page('/joueurs/', new Map(), {}, h), id = w.J.creer({ nom: 'Essai', perso: 'chat', couleur: w.J.COULEURS[0], age: String(age) }).id, r = { points: 0, perdus: 0, haut: 0, bas: 99, faux: 0, justes: 0, fin: 0, vus: {}, petits: 0 }, d = {}; w.F.SAVOIRS.forEach(function (s) { d[s.id] = s.age; });
+  for (var k = 0; k < questions; k++) {
+    var q = w.F.suivante(id, w.B), n = q.choix.length, juste = h() < Math.max(sait(d[q.savoir]), 1 / n), x = w.F.repondre(id, q, juste, 9000); if (q.choix.indexOf(q.bon) < 0 || x.points > 5 || x.points < (age < 6 ? -1 : -3)) r.faux++;      // qui ne sait pas répond au hasard
+    r.vus[q.savoir] = 1; r.points += x.points; if (k >= questions - 20) r.fin += x.points; if (juste) { r.justes++; r.haut = Math.max(r.haut, d[q.savoir]); } if (q.petit) r.petits++; w.avance(12000); if (k % 10 === 9) { w.F.solder(id); w.avance(36e5); } }
+  if (!w.J.compte(id).juste) r.faux++; r.v = w.P.situer(w.F.bilan(id), age, 'francais'); r.f = r.v.pays[0].verdict; return r;
+}
+[['5 ans, en difficulté', 5, seuil(3.9), 60, 'tot'], ['5 ans, au niveau', 5, seuil(5.1), 60, 'tot'], ['5 ans, en avance', 5, seuil(7.3), 160, 'avance'], ['7 ans, en difficulté', 7, seuil(5.3), 80, 'revoir'], ['7 ans, au niveau', 7, seuil(7.1), 80, 'repere'], ['7 ans, en avance', 7, seuil(9.5), 160, 'avance'],
+  ['10 ans, en difficulté', 10, seuil(7.7), 100, 'revoir'], ['10 ans, au niveau', 10, seuil(10.1), 80, 'repere'], ['10 ans, en avance', 10, seuil(13), 160, 'avance'], ['10 ans, qui sait tout', 10, function () { return 1; }, 300, 'avance']].forEach(function (e) {
+  var l = [], c = {}; for (var g = 1; g <= 20; g++) { var r = eleve(e[1], e[2], e[3], g); l.push(r); c[r.f] = (c[r.f] || 0) + 1; ok(!r.faux, 'français, ' + e[0] + ' : question, points ou livre faux'); }
+  function moyenne(k) { return l.reduce(function (a, r) { return a + r[k]; }, 0) / l.length; }
+  console.log('  français, ' + e[0] + ', ' + e[3] + ' questions : ' + Math.round(100 * moyenne('justes') / e[3]) + ' % justes, jusqu’au niveau « ' + Math.min.apply(null, l.map(function (r) { return r.haut; })) + ' à ' + Math.max.apply(null, l.map(function (r) { return r.haut; })) + ' ans », ' + Math.round(moyenne('points')) + ' points, ' + Object.keys(c).map(function (k) { return k + ' ×' + c[k]; }).join(', '));
+  ok((c[e[4]] || 0) >= 18, 'français, ' + e[0] + ' : ' + e[4] + ' attendu, obtenu ' + (c[e[4]] || 0) + ' fois sur 20'); ok(!(e[4] === 'revoir' && c.avance || e[4] === 'avance' && c.revoir), 'français, ' + e[0] + ' : verdicts contraires');
+  ok(moyenne('justes') >= 0.5 * e[3], 'français, ' + e[0] + ' : le jeu reste à portée de l’enfant'); if (/niveau|avance/.test(e[0])) ok(l.every(function (r) { return Object.keys(r.vus).length >= 8; }), 'français, ' + e[0] + ' : questions variées');
+  if (/^5 ans, (en diff|au niv)/.test(e[0])) ok(l.every(function (r) { return r.petits >= 0.9 * e[3]; }), 'français, ' + e[0] + ' : surtout des images et des lettres'); if (/tout/.test(e[0])) ok(l.every(function (r) { return r.fin <= 4 && r.haut >= 16; }), 'français, ' + e[0] + ' : va jusqu’au lycée, puis plus de points');
+});
 // 6. les jeux : le fichier est chargé partout, et chaque clé est connue
 fs.readdirSync(R).filter(function (d) { return /^jeu-/.test(d) && fs.existsSync(path.join(R, d, 'index.html')); }).forEach(function (d) {
   ok(/<script src="\.\.\/joueurs\/joueurs\.js"><\/script>/.test(fs.readFileSync(path.join(R, d, 'index.html'), 'utf8')), d + ' ne charge pas ../joueurs/joueurs.js');

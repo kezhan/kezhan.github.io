@@ -61,31 +61,40 @@
     if (!mois && (c.report.jeu || c.report.plus || c.report.moins || c.report.faute) && l.length <= combien) { var r = creer('tr'), rp = c.report.moins + c.report.faute, rs = c.report.jeu + c.report.plus - rp; r.appendChild(creer('td', '')); r.appendChild(creer('td', 'Report des lignes plus anciennes', 'm')); r.appendChild(creer('td', '+' + (c.report.jeu + c.report.plus), 'n gain')); r.appendChild(creer('td', '−' + rp, 'n perte')); r.appendChild(creer('td', String(rs), 'n s')); r.appendChild(creer('td', '')); b.appendChild(r); }
     if (!b.children.length) { var vide = creer('tr'), d = creer('td', 'Aucun mouvement pour le moment.', 'm'); d.colSpan = 6; vide.appendChild(d); b.appendChild(vide); }
     $('encore').hidden = l.length <= combien;
-    // ce que l'enfant sait en calcul : c'est ce qui décide des points
-    var sv = $('savoirs'), vus = Calcul.bilan(choisi).filter(function (x) { return x.vu; }).reverse(); sv.textContent = ''; $('sTitre').textContent = 'Ce que ' + j.nom + ' sait en calcul';
-    $('sTexte').textContent = vus.length ? 'Une réponse juste rapporte jusqu’à 5 points quand le calcul est nouveau, puis de moins en moins, et rien quand il est su. Une erreur ne coûte rien quand on apprend, et jusqu’à 3 points (1 avant 6 ans) sur un calcul déjà su.' : 'Rien encore : les calculs du Sentier, des dragons et des potions s’inscriront ici.';
-    vus.forEach(function (x) { var r = creer('tr'), v = Calcul.gain(x.h), t = creer('td'), g = creer('span', x.m >= 0.8 ? 'Su' : x.m >= 0.5 ? 'Presque su' : 'En train d’apprendre'); r.appendChild(creer('td', x.nom)); t.appendChild(g); r.appendChild(t); r.appendChild(creer('td', String(x.justes), 'n')); r.appendChild(creer('td', String(x.erreurs), 'n')); r.appendChild(creer('td', v ? '+' + v : '0', 'n')); sv.appendChild(r); });
-    sv.parentNode.hidden = !vus.length; reperes(j);
+    // ce que l'enfant sait en calcul et en français : c'est ce qui décide des points
+    savoirs(j, Calcul, 'savoirs', 's', 'calcul', 'Une réponse juste rapporte jusqu’à 5 points quand le calcul est nouveau, puis de moins en moins, et rien quand il est su. Une erreur ne coûte rien quand on apprend, et jusqu’à 3 points (1 avant 6 ans) sur un calcul déjà su.', 'Rien encore : les calculs du Sentier, des dragons et des potions s’inscriront ici.');
+    savoirs(j, Francais, 'francais', 'f', 'français', 'La même règle que pour le calcul. Ici, l’enfant choisit parmi plusieurs réponses : il peut tomber juste par hasard, alors il faut un peu plus de réponses pour dire « su ».', 'Rien encore : les réponses de La chasse aux mots, de La fabrique des syllabes et du Cirque des mots s’inscriront ici.');
+    reperes(j);
+  }
+  function savoirs(j, C, lieu, p, matiere, avec, sans) {
+    var sv = $(lieu), vus = C.bilan(j.id).filter(function (x) { return x.vu; }).reverse(); sv.textContent = ''; $(p + 'Titre').textContent = 'Ce que ' + j.nom + ' sait en ' + matiere; $(p + 'Texte').textContent = vus.length ? avec : sans;
+    vus.forEach(function (x) { var r = creer('tr'), v = C.gain(x.h), t = creer('td'), g = creer('span', x.m >= 0.8 ? 'Su' : x.m >= 0.5 ? 'Presque su' : 'En train d’apprendre'); r.appendChild(creer('td', x.nom)); t.appendChild(g); r.appendChild(t); r.appendChild(creer('td', String(x.justes), 'n')); r.appendChild(creer('td', String(x.erreurs), 'n')); r.appendChild(creer('td', v ? '+' + v : '0', 'n')); sv.appendChild(r); });
+    sv.parentNode.hidden = !vus.length;
   }
 
   /* ---------- les repères scolaires (programmes.js) ---------- */
   function liste(l) { var x = l.slice(0, 3).map(petit).join(', '); return x + (l.length > 3 ? '…' : '.'); }      // avec sa ponctuation de fin
   function petit(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
   function repere(r) { return r ? r[0] + ' ans, ' + r[1] : 'non vérifié'; }
-  function colonnes(tr, x) { ['F', 'L', 'C'].forEach(function (p) { var d = creer('td', repere(x[p]), x[p] ? '' : 'rien'); d.setAttribute('data-pays', Programmes.PAYS[p]); if (x[p]) d.title = x[p][3]; tr.appendChild(d); }); }
-  function reperes(j) {
-    var P = window.Programmes, bilan = Calcul.bilan(j.id), r = P.situer(bilan, j.age), z = $('rPays'), par = {}; bilan.forEach(function (x) { par[x.id] = x; });
-    $('rTitre').textContent = 'Repères scolaires pour ' + j.nom; $('rTexte').textContent = 'Comparé aux programmes officiels, avec l’âge de sa fiche : ' + j.age + ' ans.'; z.textContent = '';
+  function colonnes(tr, x, seul) { (seul ? [seul] : ['F', 'L', 'C']).forEach(function (p) { var d = creer('td', repere(x[p]), x[p] ? '' : 'rien'); d.setAttribute('data-pays', Programmes.PAYS[p]); if (x[p]) d.title = x[p][3]; tr.appendChild(d); }); }
+  // une matière mesurée : la carte de chaque pays, puis le tableau des notions
+  function matiere(j, C, id, lieu, table, quoi, rien) {
+    var P = window.Programmes, bilan = C.bilan(j.id), r = P.situer(bilan, j.age, id), z = $(lieu), par = {}; bilan.forEach(function (x) { par[x.id] = x; }); z.textContent = '';
     r.pays.forEach(function (v) {
       var d = creer('div', undefined, 'v-' + v.verdict); d.setAttribute('data-pays', v.pays); d.appendChild(creer('h4', v.nom)); d.appendChild(creer('b', P.MOTS[v.verdict].charAt(0).toUpperCase() + P.MOTS[v.verdict].slice(1)));
-      d.appendChild(creer('p', v.verdict === 'revoir' ? 'Ces calculs attendus avant ' + (+j.age + 1) + ' ans ne tiennent pas encore : ' + liste(v.revoir) : v.verdict === 'avance' ? j.nom + ' réussit des calculs prévus plus tard : ' + liste(v.avance) : v.verdict === 'repere' ? 'Ses réponses vont avec ce qui est attendu vers ' + j.age + ' ans.' + (v.revoir.length ? ' À reprendre : ' + liste(v.revoir) : v.bientot.length > 1 ? ' Pas encore sus, mais attendus seulement vers ' + (+j.age + 1) + ' ans : ' + liste(v.bientot) : '')
-        : r.manque ? 'Il faut au moins ' + P.REPONSES + ' réponses à des calculs. Il y en a ' + r.reponses + '.' : 'Les calculs faits sont encore trop peu variés pour comparer.')); z.appendChild(d);
+      d.appendChild(creer('p', v.verdict === 'revoir' ? quoi[0] + ' avant ' + (+j.age + 1) + ' ans ne tiennent pas encore : ' + liste(v.revoir) : v.verdict === 'avance' ? j.nom + ' réussit ' + quoi[1] + ' plus tard : ' + liste(v.avance) : v.verdict === 'repere' ? 'Ses réponses vont avec ce qui est attendu vers ' + j.age + ' ans.' + (v.revoir.length ? ' À reprendre : ' + liste(v.revoir) : v.bientot.length > 1 ? ' Pas encore sus, mais attendus seulement vers ' + (+j.age + 1) + ' ans : ' + liste(v.bientot) : '')
+        : v.verdict === 'tot' ? 'Avant 6 ans, les textes trouvés n’attendent encore rien en français.' : r.manque ? 'Il faut au moins ' + P.REPONSES + ' réponses' + quoi[2] + '. Il y en a ' + r.reponses + '.' : rien)); z.appendChild(d);
     });
-    var t = $('rCalcul'); t.textContent = '';
-    P.MATIERES.forEach(function (m) { if (m.mesure) m.notions.forEach(function (x) {
+    var t = $(table); t.textContent = '';
+    P.MATIERES.forEach(function (m) { if (m.id === id) m.notions.forEach(function (x) {
       var tr = creer('tr'), v = x.savoirs.map(function (k) { return par[k]; }).filter(function (y) { return y.vu; }), bas = Math.min.apply(null, v.map(function (y) { return y.m; }));
-      tr.appendChild(creer('th', x.nom)); colonnes(tr, x); var d = creer('td', !v.length ? 'pas encore vu' : bas >= 0.8 ? 'su' : bas >= 0.5 ? 'presque su' : 'en train d’apprendre'); d.setAttribute('data-pays', 'Ici'); tr.appendChild(d); t.appendChild(tr);
+      tr.appendChild(creer('th', x.nom)); colonnes(tr, x, m.seul); var d = creer('td', !v.length ? 'pas encore vu' : bas >= 0.8 ? 'su' : bas >= 0.5 ? 'presque su' : 'en train d’apprendre'); d.setAttribute('data-pays', 'Ici'); tr.appendChild(d); t.appendChild(tr);
     }); });
+  }
+  function reperes(j) {
+    var P = window.Programmes; $('rTitre').textContent = 'Repères scolaires pour ' + j.nom; $('rTexte').textContent = 'Comparé aux programmes officiels, avec l’âge de sa fiche : ' + j.age + ' ans.';
+    matiere(j, Calcul, 'calcul', 'rPays', 'rCalcul', ['Ces calculs attendus', 'des calculs prévus', ' à des calculs'], 'Les calculs faits sont encore trop peu variés pour comparer.');
+    matiere(j, Francais, 'francais', 'rPaysF', 'rFrancais', ['Ces notions attendues', 'des questions prévues', ' en français'], 'Les questions faites sont encore trop peu variées pour comparer.');
     var a = $('rAutres'), titres = {}; if (a.children.length) return;      // la suite ne dépend pas du joueur
     (window.ILE_DES_JEUX ? window.ILE_DES_JEUX.jeux : []).forEach(function (x) { titres[x.dossier] = x.titre; });
     P.MATIERES.forEach(function (m) { if (m.mesure) return; var b = creer('details'); b.appendChild(creer('summary', m.nom));
