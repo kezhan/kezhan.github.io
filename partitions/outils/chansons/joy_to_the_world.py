@@ -62,6 +62,102 @@ CHANSON = dict(
         天 万 物 歌 _ | 唱， 诸 _ | 天 万 物 歌 _ | 唱， 诸 _ |
         天， 诸 _ | 天， _ 万 _ | 物 歌 | 唱。""",
   ),
+  # les couplets 2 à 4 d'Isaac Watts ; en chinois le cantique traditionnel, ailleurs des traductions chantables
+  couplets=[
+    dict(
+      en="""
+        Joy to the | earth, the | Sa- vior | reigns! Let | men their | songs em- | ploy; while |
+        fields _ and _ | floods, _ _ rocks, | hills _ and _ | plains _ _ re- |
+        peat the sound- ing _ | joy, re- _ | peat the sound- ing _ | joy, re- _ |
+        peat, re- _ | peat _ the _ | sound- ing | joy.""",
+      fr="""
+        Joie sur la | terre~! Le | Sau- veur | règne~! Que | tous les | hom- mes | chantent~; que |
+        champs, _ que _ | flots, _ _ ro- | chers, _ col- _ | lines _ _ re- |
+        di- sent ce beau _ | chant, re- _ | di- sent ce beau _ | chant, re- _ |
+        di- sent, re- | di- sent ce _ | si beau | chant.""",
+      it="""
+        Gio- ia nel | mon- do, | re- gna~il | Re~! Can- | ta- te | tut- ti~in | cor~; e |
+        cam- _ pi~e _ | mar, _ _ e | mon- _ ti~e _ | pian _ _ ri- |
+        pe- ton la can- _ | zon, ri- _ | pe- ton la can- _ | zon, ri- _ |
+        pe- ton, ri- | pe- _ ton la | can- _ | zon.""",
+      lb="""
+        Freed fir d'ganz | Äerd, den | Här re- | géiert~! Sangt | all är | Lid- der | frou~; a |
+        Feld, _ a _ | Floss, _ _ a | Bierg _ an _ | Dall, _ _ si |
+        san- gen all nach _ | mat, si _ | san- gen all nach _ | mat, si _ |
+        san- gen, _ | san- _ gen _ | all nach | mat.""",
+      de="""
+        Freu- e dich, | Erd, der | Hei- land | herrscht! Nun | sin- get | froh im | Chor; und |
+        Feld _ und _ | Flut, _ _ und | Berg _ und _ | Tal, _ _ sie |
+        sin- gen fröh- lich _ | mit, sie _ | sin- gen fröh- lich _ | mit, sie _ |
+        sin- gen, _ | sin- _ gen _ | fröh- lich | mit.""",
+      zh="""
+        普 世 欢 | 腾， 主 | 治 万 | 方， 民 | 众 首 | 当 歌 | 唱； 沃 |
+        野 _ 洪 _ | 涛， _ _ 山 | 石 _ 平 _ | 原， _ _ 响 |
+        应 歌 声 嘹 _ | 亮， 响 _ | 应 歌 声 嘹 _ | 亮， 响 _ |
+        应， 响 _ | 应 _ 歌 _ | 声 嘹 | 亮。"""),
+    dict(
+      en="""
+        No more let | sins and | sor- rows | grow, nor | thorns in- | fest the | ground; he |
+        comes _ to _ | make _ _ his | bless- _ ings _ | flow _ _ far |
+        as the curse is _ | found, far _ | as the curse is _ | found, far _ |
+        as, far _ | as _ the _ | curse is | found.""",
+      fr="""
+        Fi- nis pé- | ché, cha- | grin et | pleurs, ni | ron- ces | sur le | sol~; il |
+        vient, _ il _ | ré- _ _ pand | ses _ bien- _ | faits _ _ par- |
+        tout où fut le _ | mal, par- _ | tout où fut le _ | mal, par- _ |
+        tout, par- _ | tout _ où _ | fut le | mal.""",
+      it="""
+        Non più pec- | ca- ti | né do- | lor, né | spi- ne | sul ter- | ren~; ei |
+        vie- _ ne~e _ | spar- _ _ ge~i | do- _ ni _ | suoi _ _ o- |
+        vun- que~il mal re- _ | gnò, o- _ | vun- que~il mal re- _ | gnò, o- _ |
+        vun- que, o- | vun- que~il mal _ | re- _ | gnò.""",
+      lb="""
+        Keng Sënn, keng | Suerg, kee | Leed méi | hei, keng | Där um | Bue- dem | méi~; hie |
+        kënnt, _ säi _ | See- _ _ ge | fléisst _ sou _ | wäit, _ _ sou |
+        wäit de Fluch och _ | reecht, sou _ | wäit de Fluch och _ | reecht, sou _ |
+        wäit, sou _ | wäit _ de _ | Fluch och | reecht.""",
+      de="""
+        Nicht län- ger | herr- sche | Sünd und | Leid, kein | Dorn mehr | auf dem | Feld; er |
+        kommt, _ sein _ | Se- _ _ gen | fließt _ so _ | weit, _ _ so |
+        weit der Fluch nur _ | reicht, so _ | weit der Fluch nur _ | reicht, so _ |
+        weit, so _ | weit _ der _ | Fluch nur | reicht.""",
+      zh="""
+        罪 恶 忧 | 愁， 不 | 容 再 | 长， 世 | 途 荆 | 棘 消 | 亡； 化 |
+        诅 _ 为 _ | 恩， _ _ 无 | 远 _ 弗 _ | 届， _ _ 到 |
+        处 主 泽 流 _ | 长， 到 _ | 处 主 泽 流 _ | 长， 到 _ |
+        处， 到 _ | 处 _ 主 _ | 泽 流 | 长。"""),
+    dict(
+      en="""
+        He rules the | world with | truth and | grace, and | makes the | na- tions | prove the |
+        glo- _ ries _ | of _ _ his | right- _ eous- _ | ness, _ _ and |
+        won- ders of his _ | love, and _ | won- ders of his _ | love, and _ |
+        won- ders, _ | won- _ ders _ | of his | love.""",
+      fr="""
+        Son rè- gne~est | grâ- ce~et | vé- ri- | té, et | tous les | peu- ples | voient la |
+        gloi- _ re _ | de _ _ sa | jus- _ ti- _ | ce _ _ et |
+        son a- mour si _ | grand, et _ | son a- mour si _ | grand, et _ |
+        son a- mour, | son a- mour si | grand, si | grand.""",
+      it="""
+        Go- ver- na~il | mon- do | con bon- | tà, le | gen- ti | sco- pri- | ran la |
+        glo- _ ria _ | del- _ _ la | sua _ giu- _ | sti- _ zia, l'a- |
+        mo- re suo sì _ | gran, l'a- _ | mo- re suo sì _ | gran, l'a- _ |
+        mo- re, l'a- | mo- re suo _ | co- sì | gran.""",
+      lb="""
+        Hien herrscht mat | Wou- recht | a mat | Gnod, an | d'Vël- ker | all ge- | sinn, wéi |
+        grouss _ a _ | wéi _ _ ge- | recht _ hien _ | ass, _ _ wéi |
+        wonn- er- bar seng _ | Léift, wéi _ | wonn- er- bar seng _ | Léift, wéi _ |
+        wonn- er- bar, | wonn- er- bar _ | ass seng | Léift.""",
+      de="""
+        Er herrscht mit | Wahr- heit | und mit | Gnad, und | je- des | Volk er- | fährt, wie |
+        herr- _ lich _ | und _ _ ge- | recht _ er _ | ist, _ _ die |
+        Wun- der sei- ner _ | Lieb, die _ | Wun- der sei- ner _ | Lieb, die _ |
+        Wun- der, _ | Wun- _ der _ | sei- ner | Lieb.""",
+      zh="""
+        主 藉 真 | 理， 恩 | 治 万 | 方， 要 | 在 万 | 国 民 | 中， 显 |
+        出 _ 上 _ | 主 _ _ 公 | 义 _ 荣 _ | 光， _ _ 主 |
+        爱 奇 妙 丰 _ | 隆， 主 _ | 爱 奇 妙 丰 _ | 隆， 主 _ |
+        爱， 主 _ | 爱 _ 奇 _ | 妙 丰 | 隆。"""),
+  ],
   niveaux={
     # basse d'Alberti en croches, avec des renversements pour que la main bouge peu
     8: dict(pedale=True, doigts=DOIGTS, md=MELODIE,
