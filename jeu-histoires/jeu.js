@@ -16,7 +16,10 @@
   /* ---------- Mémoire ---------- */
   const CLE = 'jeu-histoires-v1';
   let memo = { muet: false, fait: { 4: {}, 7: {} }, biblio: [] };
-  try { const lu = JSON.parse(localStorage.getItem(CLE) || '{}'); memo.muet = !!lu.muet; memo.fait = Object.assign({ 4: {}, 7: {} }, lu.fait); memo.biblio = Array.isArray(lu.biblio) ? lu.biblio.filter(b => b && H.composer(b.age, b)) : []; } catch (e) { /* mode privé : on joue sans mémoire */ }
+  try { const lu = JSON.parse(localStorage.getItem(CLE) || '{}'); memo.muet = !!lu.muet;
+    // une mémoire abîmée est reprise morceau par morceau : ce qui est illisible est oublié, le reste est gardé
+    ['4', '7'].forEach(a => { const f = lu.fait && lu.fait[a]; if (f && typeof f === 'object') Object.keys(f).forEach(k => { if ([1, 2, 3].indexOf(f[k]) >= 0) memo.fait[a][k] = f[k]; }); });
+    memo.biblio = Array.isArray(lu.biblio) ? lu.biblio.filter(b => b && /^[47]$/.test(b.age) && H.composer(b.age, b)).slice(0, 12) : []; } catch (e) { /* mode privé : on joue sans mémoire */ }
   const noter = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* rien */ } };
   let age = '', livre = null, erreurs = 0;
   const livres = () => H.LIVRES[age] || [];
@@ -339,7 +342,7 @@
     lecture(h, fini) { liseuse({ pages: h.pages, texte: 'Lis l\'histoire, page après page.', finTexte: 'J\'ai tout lu' }, fini); },
     questions(h, fini) {
       serie(h.questions, (q, apres) => qcm({ texte: q.q, classe: 'q-textes', puce: TYPES[q.type], options: melange(q.r.map((t, k) => ({ html: '<span>' + html(t) + '</span>', bon: k === 0 }))),
-        bravo: q.type === 'devine' ? 'Bien deviné ! Ce n\'était pas écrit dans le texte.' : 'Bonne réponse !', aide: 'Pas tout à fait. Tu peux relire l\'histoire.' }, apres), fini);
+        bravo: q.type === 'devine' ? 'Bien deviné ! Il fallait réfléchir à toute l\'histoire.' : 'Bonne réponse !', aide: 'Pas tout à fait. Tu peux relire l\'histoire.' }, apres), fini);
     },
     vraifaux(h, fini) {
       serie(melange(h.vf), (v, apres) => qcm({ texte: 'Vrai ou faux ?', classe: 'q-vf cote', haut: papier(v[0]), options: [{ html: ICONES.coche + '<span>Vrai</span>', bon: v[1], classe: 'b-vrai' }, { html: ICONES.croix + '<span>Faux</span>', bon: !v[1], classe: 'b-faux' }],
