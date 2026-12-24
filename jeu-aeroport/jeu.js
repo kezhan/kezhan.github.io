@@ -167,7 +167,7 @@
   function monter() {
     var d = jeu.d = jeu.defis[jeu.k];
     jeu.T = T[d.type]; jeu.essais = 0; jeu.bloque = false; prise = null; suite = null;
-    jeu.S = jeu.T.init(d);
+    jeu.S = jeu.T.init(d); basQuand = 0;
     points();
     $('#tete').innerHTML = D.pilou('');
     var html = !!jeu.T.html; sv.style.display = html ? 'none' : ''; page.hidden = !html; if (!html) page.innerHTML = ''; else sv.innerHTML = '';
@@ -175,8 +175,10 @@
     ecrire(d.dit); majBas(); sale = true; dessiner();
     jeu.voix = d.dit; dire(d.dit);
   }
+  var basQuand = 0;                                    // les boutons viennent de changer : on ignore le toucher qui était en route
   function majBas() {
     if (jeu.S) jeu.S.tenu = null;
+    basQuand = performance.now();
     bas.innerHTML = jeu.T.bas ? jeu.T.bas(jeu.S, jeu.d) : ''; bas.dataset.vide = bas.innerHTML ? '' : '1'; sale = true;
   }
   function avancer() { suite = null; jeu.k++; if (jeu.k < jeu.defis.length) monter(); else feter(); }
@@ -286,6 +288,7 @@
   }, true);
   $('#jeu').addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-a]'); if (!b || jeu.bloque || !jeu.d) return;
+    if (b.getAttribute('data-a') === 'choix' && performance.now() - basQuand < 450) return;
     audio();
     if (jeu.T.action) jeu.T.action(jeu.S, b.getAttribute('data-a'), b.getAttribute('data-v'), jeu.d, b);
     sale = true;

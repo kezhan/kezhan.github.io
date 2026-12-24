@@ -122,8 +122,8 @@
   P.plus = '<path d="M50 16v68M16 50h68" stroke="' + C.vert2 + '" stroke-width="16" stroke-linecap="round"/>';
   P.moins = '<path d="M16 50h68" stroke="' + C.rouge2 + '" stroke-width="16" stroke-linecap="round"/>';
   P.coche = '<path d="M16 54l22 22L84 26" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>';
-  P.petit = '<g style="color:' + C.gris + '" transform="translate(28 34) scale(.44)">' + O.valise + '</g>';
-  P.grand = '<g style="color:' + C.gris + '" transform="translate(8 6) scale(.84)">' + O.valise + '</g>';
+  P.petit = '<g style="color:' + C.gris2 + '" transform="translate(22 30) scale(.56)">' + O.valise + '</g>';
+  P.grand = '<g style="color:' + C.gris2 + '" transform="translate(2 2) scale(.96)">' + O.valise + '</g>';
   D.p = function (nom, cls) { return D.svg(P[nom] || O[nom] || '', '0 0 100 100', cls || 'picto'); };
 
   /* ───────── les vignettes des activités ───────── */

@@ -150,7 +150,7 @@
     S.y += S.vy * dt;
     if (S.y >= B.haut) { S.y = B.haut; if (S.vy > 0) S.vy = 0; }
     if (S.y > 0) S.x = Math.max(2, Math.min(98, S.x + A.ventA(d, S.y) * dt));
-    if (A.dansMontagne(d, S.x, S.y)) { S.x = d.x0; S.y = 0; S.vy = 0; S.T = B.Tneutre - 8; S.tenu = 0; return 'montagne'; }
+    if (A.dansMontagne(d, S.x, S.y)) { S.x = d.x0; S.y = 0; S.vy = 0; S.T = B.Tneutre - 8; S.dans = 0; return 'montagne'; }
     if (S.y <= 0) {
       var choc = -S.vy; S.y = 0; S.vy = 0;
       if (!auSol && S.vole) {                 // on vient de toucher le sol
@@ -166,8 +166,8 @@
     S.vole = true;
     if (!e.poser) {
       var dedans = S.y >= e.y[0] && S.y <= e.y[1] && (!e.x || (S.x >= e.x[0] && S.x <= e.x[1]));
-      S.tenu = dedans ? S.tenu + dt : 0;
-      if (S.tenu >= e.tenir) { S.tenu = 0; S.etape++; evt = S.etape >= d.etapes.length ? 'gagne' : 'etape'; }
+      S.dans = dedans ? S.dans + dt : 0;
+      if (S.dans >= e.tenir) { S.dans = 0; S.etape++; evt = S.etape >= d.etapes.length ? 'gagne' : 'etape'; }
     }
     return evt;
   };
@@ -194,7 +194,7 @@
     return null;
   };
   R.ballon = {
-    debut: function (d) { return { x: d.x0, y: 0, vy: 0, T: B.Tneutre - 8, etape: 0, tenu: 0, vole: false, voyage: null }; },
+    debut: function (d) { return { x: d.x0, y: 0, vy: 0, T: B.Tneutre - 8, etape: 0, dans: 0, vole: false, voyage: null }; },
     juge: function (d, S) { return { ok: S.etape >= d.etapes.length }; },
     solution: function (d) {
       var S = R.ballon.debut(d), t = 0, r = null, chocs = 0;
@@ -445,7 +445,8 @@
         d.murs = melange(libres, r).slice(0, p[2]);
         var ch = A.chemin(d);
         if (!ch || (p[2] >= 2 && ch.length < cols)) continue;          // il faut un chemin, et (avec des camions) au moins un détour
-        d.dit = fr(k === 0 ? "L'avion doit rouler jusqu'à sa piste. Touche la case d'à côté pour le faire avancer." : p[3] > 1 ? "Emmène l'avion " + d.coul + " jusqu'à la piste " + d.coul + '.' + (k === 2 ? ' Pas sur une autre !' : '') : "Attention aux camions ! Trouve le chemin jusqu'à la piste.");
+        d.coulF = d.coul === 'bleu' ? 'bleue' : d.coul;
+        d.dit = fr(k === 0 ? "L'avion doit rouler jusqu'à sa piste. Touche la case d'à côté pour le faire avancer." : p[3] > 1 ? "Emmène l'avion " + d.coul + " jusqu'à la piste " + d.coulF + '.' + (k === 2 ? ' Pas sur une autre !' : '') : "Attention aux camions ! Trouve le chemin jusqu'à la piste.");
         d.mot = fr(pris(['Prêt à décoller !', 'Décollage autorisé !', 'Bon vol !'], r));
         return d;
       }
@@ -518,7 +519,7 @@
     }
     var loin = A.tousVols('fleche').map(function (k) { return k.dist; }).sort(function (a, b) { return b - a; });
     t.push({ type: 'lancer', modele: 'fleche', zone: [Math.floor(loin[7]), 99], angle0: 60, force0: 1, dit: fr("Voici la flèche. Choisis l'angle et la force, puis lance ! Il faut dépasser le drapeau."), mot: fr('Beau lancer ! Pas trop vers le haut, et avec de l\'élan : l\'avion va loin.') });
-    t.push({ type: 'lancer', modele: 'planeur', zone: zone('planeur', 1.5, function (k) { return k.dist >= 3; }), angle0: 50, force0: 5, dit: fr("Voici le planeur, aux ailes larges : il porte bien, mais l'air le freine plus. Fais-le atterrir dans la zone verte."), mot: fr("Les ailes larges du planeur le portent bien, mais l'air le freine davantage.") });
+    t.push({ type: 'lancer', modele: 'planeur', zone: zone('planeur', 1.5, function (k) { return k.dist >= 4; }), angle0: 60, force0: 5, dit: fr("Voici le planeur, aux ailes larges : il porte bien, mais l'air le freine plus. Fais-le atterrir dans la zone verte."), mot: fr("Les ailes larges du planeur le portent bien, mais l'air le freine davantage.") });
     t.push({ type: 'lancer', modele: 'fleche', zone: zone('fleche', 1, function (k) { return k.dist >= 3 && k.dist <= loin[4]; }), angle0: 0, force0: 1, dit: fr("Lancer de précision avec la flèche : la zone verte est toute petite. Essaie, observe, et recommence."), mot: fr('En plein dans la zone ! Un pilote règle, essaie et corrige.') });
     var a0 = pris([10, 20, 30], r), f0 = pris([3, 4, 5], r);
     t.push({ type: 'lancer', modele: pris(['fleche', 'planeur'], r), lire: true, zone: [0, 99], angle0: a0, force0: f0, dit: fr("Lance l'avion, puis mesure : à combien de mètres s'est-il posé ? Lis le nombre le plus proche sur la règle."), mot: fr('Bien mesuré ! Les records se mesurent ainsi, du lanceur au nez de l\'avion.') });
