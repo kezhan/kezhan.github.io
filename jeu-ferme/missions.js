@@ -52,7 +52,7 @@
     q('Que mange la poule ?', 'poule', 'grains', ['os', 'biberon', 'foin'], 'La poule picore des graines, de l’herbe et des petites bêtes.'),
     q('Que mange le canard ?', 'canard', 'grains', ['os', 'biberon', 'miel'], 'Le canard aime les graines.'),
     q('Où l’abeille trouve-t-elle à manger ?', 'abeille', 'fleur', ['os', 'foin', 'biberon'], 'L’abeille boit le nectar des fleurs et mange leur pollen.'),
-    q('Que mange le chien ?', 'chien', 'os', ['foin', 'fleur', 'grains'], 'Le chien mange de la viande. Il aime ronger un os, choisi par un adulte.'),
+    q('Que mange le chien ?', 'chien', 'os', ['foin', 'fleur', 'grains'], 'Le chien mange de la viande. Il aime ronger, mais jamais un os cuit : c’est dangereux.'),
     q('Que boit le veau ?', 'veau', 'biberon', ['os', 'miel', 'fleur'], 'Le veau est un bébé : il boit du lait, comme celui de sa maman.')
   ];
   var DONNE = [
