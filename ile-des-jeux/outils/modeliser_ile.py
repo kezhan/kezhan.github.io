@@ -16,7 +16,7 @@ import math
 import os
 import random
 import sys
-from math import atan2, cos, hypot, pi, radians, sin
+from math import ceil, atan2, cos, hypot, pi, radians, sin
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -115,14 +115,19 @@ def teinte(x, y, h):
 
 
 def terrain():
-    pas, n = 1.12, 76
+    # La grille doit dépasser le plus lointain des îlots, sinon son sable est coupé net. Au-delà de l'ancienne taille (76),
+    # les points tirent leur hasard à part : le reste de l'île (arbres, herbes) ne bouge pas quand on l'agrandit.
+    pas, dedans = 1.12, 76
+    n = max(dedans, ceil(max(max(abs(ix), abs(iy)) + ri for (ix, iy), ri in ILOTS) / pas) + 2)
+    loin = random.Random(7)
     bm = bmesh.new()
     col = bm.loops.layers.float_color.new('Col')
     pts = {}
     for i in range(-n, n + 1):
         for j in range(-n, n + 1):
-            x = i * pas + random.uniform(-0.32, 0.32)
-            y = j * pas + random.uniform(-0.32, 0.32)
+            hasard = random if max(abs(i), abs(j)) <= dedans else loin
+            x = i * pas + hasard.uniform(-0.32, 0.32)
+            y = j * pas + hasard.uniform(-0.32, 0.32)
             pts[i, j] = (x, y, sol(x, y))
     verts, couleurs = {}, {}
     for i in range(-n, n):
