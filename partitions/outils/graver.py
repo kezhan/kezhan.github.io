@@ -459,7 +459,8 @@ def partition(S, n):
     large = {8: 118, 9: 122, 10: 126}.get(k, 100)
     tete = '\\time %d/%d' % (S['a'], S['b']) + (' \\partial 1*%s' % (S['levee'] / 4) if S['levee'] else '')
     ton = '\\key %s' % n.get('tonalite', c.get('tonalite', 'c \\major'))
-    droite = '\\new Staff { \\clef treble %s %s %s \\bar "|." }' % (ton, tete, ly_main(n['jd'], k, n.get('doigts')))
+    gros = "\\with { \\override Fingering.font-size = #-1 \\override Fingering.padding = #0.5 } " if n.get('noms') else ''   # les débutants lisent d'abord le doigt
+    droite = '\\new Staff %s{ \\clef treble %s %s %s \\bar "|." }' % (gros, ton, tete, ly_main(n['jd'], k, n.get('doigts')))
     noms = '\\new Lyrics \\with { \\override LyricText.font-size = #3.4 \\override LyricText.font-series = #\'bold } \\lyricmode { %s }' % ly_noms(S, n) if n.get('noms') else ''
     par = '\\new Lyrics \\with { \\override LyricText.font-size = #1.2 \\override LyricText.self-alignment-X = #0 \\override VerticalAxisGroup.nonstaff-relatedstaff-spacing.padding = #0.7 } \\lyricmode { %s }' % ly_paroles(S, n)
     if n.get('mg'):
