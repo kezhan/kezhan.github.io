@@ -46,7 +46,8 @@ function comptes(s) { return s.every(function (n) { return (n.t !== 'R' || (n.n 
     var caches = R.caches(niv);
     dire(!caches.length, nom + ' : rien n’est caché à l’écran' + (caches.length ? ' — ' + caches.join(' ; ') : ' (cristaux, départ, robot, cases du chemin, trous et rochers)'));
     // les textes : complets, et à la française (espace insécable avant ! ? : ; et dans les guillemets)
-    var textes = [niv.titre, age === 4 ? niv.dit : niv.mot, age === 4 ? 'x' : niv.aide, niv.retenir];
+    var textes = [niv.titre, age === 4 ? niv.dit : niv.mot, age === 4 ? 'x' : niv.aide, age === 4 ? 'x' : niv.piste || niv.aide, niv.retenir];
+    if (age === 4) dire(niv.dit.length <= 110, nom + ' : consigne courte (' + niv.dit.length + ' signes)');
     dire(textes.every(function (t) { return typeof t === 'string' && t.length > 0 && !/ [!?:;»]|« |'|\.\.\./.test(t); }), nom + ' : consigne, aide et « à retenir » écrits, avec la typographie française');
 
     // la variété : toutes les vues de la mission (tournée, en miroir, île voisine) se gagnent de la même façon

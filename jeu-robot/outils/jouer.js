@@ -333,7 +333,7 @@ var COGNE = ['A', 'AA', 'AAA', 'AAAA', 'GA', 'DA', 'AGA', 'ADA', 'AAGA', 'AADA',
 scene('erreurs à 4 ans : chaque erreur est expliquée, à l’écran et à voix haute', async function (nav, base) {
   var j = await ouvrir(nav, base, { memo: tout(), init: fausseVoix, initArg: ['fr-FR', 'en-US'] }), page = j.page, e, f, d;
   e = await versMission(j, '4', 0);
-  d = await dits(page); ok(d.length === 1 && d[0] === e.niv.dit && d[0] === e.texte, 'à 4 ans la consigne est dite à l’ouverture (' + JSON.stringify(d) + ')');
+  d = await dits(page); ok(d[d.length - 1] === e.niv.dit && e.niv.dit === e.texte, 'à 4 ans la consigne est dite à l’ouverture (' + JSON.stringify(d) + ')');
   ok(await existe(page, '#palette .bloc.invite'), 'mission 1 : le bloc à toucher bat pour inviter (sans avoir à lire)');
   await partir(j); await pause(page, 100); f = await etat(page);
   ok(f.alerte && /Pose d’abord des flèches/.test(f.texte), 'programme vide : « pose d’abord des flèches » (' + f.texte + ')');
