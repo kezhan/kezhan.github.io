@@ -96,7 +96,7 @@
           if (!e || Math.max(a, b) < 3) return;
           ['plus', 'moins'].forEach(function (q) {
             if (q === 'moins' && e > 3) return;
-            l.push({ niv: q === 'plus' && e > 2 ? 1 : 2, cle: q + a + '-' + b, a: a, b: b, q: q, comparer: 1,
+            l.push({ niv: q === 'plus' && e > 2 ? 1 : e === 1 && Math.max(a, b) > 5 ? 3 : 2, cle: q + a + '-' + b, a: a, b: b, q: q, comparer: 1,
               zones: [{ id: 'g', forme: 'nid', u: a, cap: 8, c: 'a' }, { id: 'd', forme: 'nid', u: b, cap: 8, c: 'c' }],
               pas: [{ t: 'touche', dire: 'Touche le nid où il y a le ' + q + ' d’œufs.', parmi: ['g', 'd'], bon: q === 'plus' ? grand : petit,
                 aide: function () { return 'Un œuf avec un œuf, ça fait des paires. ' + (e > 1 ? 'Les œufs tout seuls sont' : 'L’œuf tout seul est') + ' là où il y en a le plus.' + (q === 'moins' ? ' On cherche l’autre nid.' : ''); } }],
@@ -328,6 +328,34 @@
     }
   });
   M7.push({
+    id: 'dizaines', titre: 'Les grandes dizaines', icone: 'dizaines', plan: [1, 1, 2, 2, 3, 3],
+    savoir: '30 + 40, c’est 3 dizaines et 4 dizaines : 7 dizaines, donc 70.',
+    reserve: function () {
+      var l = [];
+      serie(1, 8).forEach(function (x) {
+        serie(1, 8).forEach(function (y) {
+          [0, 3, 4, 6].forEach(function (u) {
+            if (u && x + y > 6) return;
+            var a = 10 * x + u, b = 10 * y, t = a + b;
+            if (x + y <= 9 && x + y > 2) l.push(deTete({ niv: u ? 3 : 1, cle: 'diz+' + a + '-' + b, a: a, b: b, op: '+', calc: a + ' + ' + b + ' = ?', bon: t, dire: 'Compte les dizaines.',
+              secours: { zones: [{ id: 'nid', forme: 'nid', d: x, u: u, capd: x + y, cap: u, c: 'a' }, { id: 'pre', forme: 'pre', d: y, u: 0, capd: y, cap: 0, c: 'b' }],
+                pas: [{ t: 'mets', dire: 'Une boîte pleine, c’est une dizaine. Mets toutes les boîtes ensemble.', de: ['pre'], vers: ['nid'], quoi: 'd', but: { nid: t, pre: 0 } }] },
+              fin: 'Combien d’œufs en tout ?',
+              aide: function (r) { return r === x + y && !u ? r + ', c’est le nombre de dizaines. ' + diz(x + y) + ', ça s’écrit ' + t + '.' : 'Ajoute seulement les dizaines : ' + x + ' et ' + y + '.' + (u ? ' Les ' + u + ' unités ne bougent pas.' : ''); },
+              fait: diz(x) + ' et ' + diz(y) + ', ça fait ' + diz(x + y) + ' : ' + a + ' + ' + b + ' = ' + t + '.' }));
+            if (x > y && x > 2 && (!u || x < 7)) l.push(deTete({ niv: u ? 3 : 2, cle: 'diz-' + a + '-' + b, a: a, b: b, op: '−', calc: a + ' − ' + b + ' = ?', bon: a - b, dire: 'Compte les dizaines.',
+              secours: { zones: [{ id: 'nid', forme: 'nid', d: x, u: u, capd: x, cap: u, c: 'a' }, { id: 'part', forme: 'part', d: 0, u: 0, capd: y, cap: 0 }],
+                pas: [{ t: 'mets', dire: 'Enlève ' + b + ' œufs, donc ' + y + ' boîte' + s(y) + ' de 10.', de: ['nid'], vers: ['part'], quoi: 'd', but: { nid: a - b, part: b } }] },
+              fin: 'Combien d’œufs dans le nid ?',
+              aide: function (r) { return r === a + b ? 'Tu as ajouté. Ici, on enlève.' : r === x - y && !u ? r + ', c’est le nombre de dizaines. ' + diz(x - y) + ', ça s’écrit ' + (a - b) + '.' : 'Enlève seulement des dizaines : ' + x + ' moins ' + y + '.' + (u ? ' Les ' + u + ' unités ne bougent pas.' : ''); },
+              fait: diz(x) + ' moins ' + diz(y) + ', ça fait ' + diz(x - y) + ' : ' + a + ' − ' + b + ' = ' + (a - b) + '.' }));
+          });
+        });
+      });
+      return l;
+    }
+  });
+  M7.push({
     id: 'avancer', titre: 'Avancer pour soustraire', icone: 'avancer', plan: [1, 1, 2, 2, 3, 3],
     savoir: 'Quand deux nombres sont proches, j’avance du petit au grand : de 28 à 31, il y a 3 sauts, donc 31 − 28 = 3.',
     reserve: function () {
@@ -362,34 +390,6 @@
           fin: 'Alors, combien ?',
           aide: function (r) { return r === a + 10 ? 'Ça, c’est ' + a + ' + 10. Enlève 1.' : r === a + 11 ? 'Après avoir ajouté 10, il faut enlever 1, pas l’ajouter.' : r === a - 9 ? 'Tu as enlevé 9. Ici, on ajoute.' : 'Ajoute d’abord 10 : ' + a + ' + 10 = ' + (a + 10) + '. Puis enlève 1.'; },
           fait: a + ' + 9 = ' + (a + 10) + ' − 1 = ' + (a + 9) + '.' }));
-      });
-      return l;
-    }
-  });
-  M7.push({
-    id: 'dizaines', titre: 'Les grandes dizaines', icone: 'dizaines', plan: [1, 1, 2, 2, 3, 3],
-    savoir: '30 + 40, c’est 3 dizaines et 4 dizaines : 7 dizaines, donc 70.',
-    reserve: function () {
-      var l = [];
-      serie(1, 8).forEach(function (x) {
-        serie(1, 8).forEach(function (y) {
-          [0, 3, 4, 6].forEach(function (u) {
-            if (u && x + y > 6) return;
-            var a = 10 * x + u, b = 10 * y, t = a + b;
-            if (x + y <= 9 && x + y > 2) l.push(deTete({ niv: u ? 3 : 1, cle: 'diz+' + a + '-' + b, a: a, b: b, op: '+', calc: a + ' + ' + b + ' = ?', bon: t, dire: 'Compte les dizaines.',
-              secours: { zones: [{ id: 'nid', forme: 'nid', d: x, u: u, capd: x + y, cap: u, c: 'a' }, { id: 'pre', forme: 'pre', d: y, u: 0, capd: y, cap: 0, c: 'b' }],
-                pas: [{ t: 'mets', dire: 'Une boîte pleine, c’est une dizaine. Mets toutes les boîtes ensemble.', de: ['pre'], vers: ['nid'], quoi: 'd', but: { nid: t, pre: 0 } }] },
-              fin: 'Combien d’œufs en tout ?',
-              aide: function (r) { return r === x + y && !u ? r + ', c’est le nombre de dizaines. ' + diz(x + y) + ', ça s’écrit ' + t + '.' : 'Ajoute seulement les dizaines : ' + x + ' et ' + y + '.' + (u ? ' Les ' + u + ' unités ne bougent pas.' : ''); },
-              fait: diz(x) + ' et ' + diz(y) + ', ça fait ' + diz(x + y) + ' : ' + a + ' + ' + b + ' = ' + t + '.' }));
-            if (x > y && x > 2 && (!u || x < 7)) l.push(deTete({ niv: u ? 3 : 2, cle: 'diz-' + a + '-' + b, a: a, b: b, op: '−', calc: a + ' − ' + b + ' = ?', bon: a - b, dire: 'Compte les dizaines.',
-              secours: { zones: [{ id: 'nid', forme: 'nid', d: x, u: u, capd: x, cap: u, c: 'a' }, { id: 'part', forme: 'part', d: 0, u: 0, capd: y, cap: 0 }],
-                pas: [{ t: 'mets', dire: 'Enlève ' + b + ' œufs, donc ' + y + ' boîte' + s(y) + ' de 10.', de: ['nid'], vers: ['part'], quoi: 'd', but: { nid: a - b, part: b } }] },
-              fin: 'Combien d’œufs dans le nid ?',
-              aide: function (r) { return r === a + b ? 'Tu as ajouté. Ici, on enlève.' : r === x - y && !u ? r + ', c’est le nombre de dizaines. ' + diz(x - y) + ', ça s’écrit ' + (a - b) + '.' : 'Enlève seulement des dizaines : ' + x + ' moins ' + y + '.' + (u ? ' Les ' + u + ' unités ne bougent pas.' : ''); },
-              fait: diz(x) + ' moins ' + diz(y) + ', ça fait ' + diz(x - y) + ' : ' + a + ' − ' + b + ' = ' + (a - b) + '.' }));
-          });
-        });
       });
       return l;
     }
@@ -430,7 +430,7 @@
       return l;
     }
   });
-  M7.push({ id: 'vol', titre: 'Le grand vol', icone: 'vol', melange: ['dix', 'double', 'presque', 'passer', 'trois', 'reculer', 'avancer', 'neuf', 'dizaines', 'probleme'], plan: [2, 2, 3, 3, 3, 3, 3], savoir: 'Devant un calcul, je cherche d’abord la ruse : un ami de 10, un double, une dizaine toute proche.' });
+  M7.push({ id: 'vol', titre: 'Le grand vol', icone: 'vol', melange: ['dix', 'double', 'presque', 'passer', 'trois', 'reculer', 'dizaines', 'avancer', 'neuf', 'probleme'], plan: [2, 2, 3, 3, 3, 3, 3], savoir: 'Devant un calcul, je cherche d’abord la ruse : un ami de 10, un double, une dizaine toute proche.' });
 
   /* ───────────── tirages ───────────── */
   var LISTE = { 4: M4, 7: M7 };

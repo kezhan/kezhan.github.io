@@ -41,7 +41,7 @@ function regles(ex, age) {
   function il(faut, quoi) { if (!faut) r.push(quoi); }
   if (ex.choix) {
     il(ex.choix.indexOf(ex.rep) >= 0 && ex.choix.filter(function (x) { return x === ex.rep; }).length === 1, 'la réponse doit être une fois dans les choix');
-    il(ex.choix.length >= 4 && ex.choix.length <= 5, 'quatre ou cinq choix');
+    il(ex.choix.length === 3, 'trois choix, pas plus, à 4 ans');
     il(ex.choix.every(function (x, i) { return entier(x) && x >= 1 && x <= 12 && ex.choix.indexOf(x) === i; }), 'choix entiers, distincts, de 1 à 12');
     il(ex.choix.every(function (x, i) { return !i || x > ex.choix[i - 1]; }), 'choix rangés');
   }
@@ -68,6 +68,15 @@ function regles(ex, age) {
   return r;
 }
 
+// --- les bornes de chaque étape, dans l'ordre où l'enfant les joue : la plus grande réponse possible, au début puis à la fin ---
+var BORNES = { '4': [[3, 5], [5, 7], [5, 8], [6, 6], [6, 8], [6, 6], [8, 10], [3, 4], [6, 10], [12, 12]],
+  '7': [[25, 25], [30, 30], [100, 100], [55, 55], [90, 90], [40, 40], [10, 10], [6, 10], [80, 80], [90, 90], [90, 90], [100, 100]] };
+function taille(ex) { return Array.isArray(ex.rep) ? ex.max : ex.rep; }
+function bornes(age, n) {
+  var r = T.alea(77 + n), max = [0, 0], nb = T.ETAPES[age][n].nb;
+  for (var g = 0; g < 3000; g++) { var f = g % 2, i = f ? nb - 1 - (g >> 1) % 2 : 0, x = taille(T.tirer(age, n, r, i, null)); if (x > max[f]) max[f] = x; }
+  return max;
+}
 var TIRAGES = 400;
 ['4', '7'].forEach(function (age) {
   console.log(age + ' ans');
@@ -88,6 +97,11 @@ var TIRAGES = 400;
       (n + 1) + '. ' + e.titre + ' : ' + TIRAGES + ' tirages, ' + nb + ' exercices différents (' + Object.keys(types).join(', ') + '), ' + e.nb + ' à réussir' +
       (suite ? ', ' + suite + ' RÉPÉTITIONS immédiates' : '') + (faux.length ? '\n         ' + faux.slice(0, 5).join('\n         ') : ''));
   });
+  T.ETAPES[age].forEach(function (e, n) {
+    var m = bornes(age, n), b = BORNES[age][n];
+    dit(m[0] <= b[0] && m[1] <= b[1], (n + 1) + '. réponses jusqu’à ' + m[0] + ' au début, ' + m[1] + ' à la fin (permis : ' + b.join(' puis ') + ')');
+  });
+  dit(T.ETAPES[age].map(function (e, n) { return T.memo(age, n); }).sort(function (a, b) { return a - b; }).every(function (x, k) { return x === k; }), 'chaque étape garde sa propre case dans la sauvegarde');
   dit(T.ETAPES[age].length >= 10, T.ETAPES[age].length + ' étapes');
 });
 

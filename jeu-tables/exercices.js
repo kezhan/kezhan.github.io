@@ -37,14 +37,14 @@
 
   // --- les exercices des 4 ans ---
   function mettre(r, min, max) { var n = entier(r, min, max); return { t: 'mettre', n: n, stock: Math.min(n + entier(r, 2, 3), 9), ing: parmi(r, INGREDIENTS), rep: n }; }
-  function combien(r, min, max) { var n = entier(r, min, max); return { t: 'combien', n: n, ing: parmi(r, INGREDIENTS), choix: choix(r, n, 5, 1, 10), rep: n }; }
-  function plusun(r, max) { var n = entier(r, 1, max); return { t: 'plusun', n: n, ing: parmi(r, INGREDIENTS), choix: choix(r, n + 1, 4, 1, 10, [n]), rep: n + 1 }; }
+  function combien(r, min, max) { var n = entier(r, min, max); return { t: 'combien', n: n, ing: parmi(r, INGREDIENTS), choix: choix(r, n, 3, 1, 10), rep: n }; }
+  function plusun(r, max) { var n = entier(r, 1, max); return { t: 'plusun', n: n, ing: parmi(r, INGREDIENTS), choix: choix(r, n + 1, 3, 1, 10, [n]), rep: n + 1 }; }
   function autant(r) {
     var n = entier(r, 2, 6), a = parmi(r, INGREDIENTS), b = parmi(r, INGREDIENTS.filter(function (x) { return x !== a; }));
     return { t: 'autant', n: n, modele: a, ing: b, stock: Math.min(n + entier(r, 2, 3), 9), rep: n };
   }
-  function paires(r, max) { var p = entier(r, 2, max); return { t: 'paires', p: p, choix: choix(r, 2 * p, 4, 2, 12, [p]), rep: 2 * p }; }
-  function double(r, min, max) { var n = entier(r, min, max); return { t: 'double', n: n, choix: choix(r, 2 * n, 5, 1, 10, [n, n + 1]), rep: 2 * n }; }
+  function paires(r, max) { var p = entier(r, 2, max); return { t: 'paires', p: p, choix: choix(r, 2 * p, 3, 2, 12, [p]), rep: 2 * p }; }
+  function double(r, min, max) { var n = entier(r, min, max); return { t: 'double', n: n, choix: choix(r, 2 * n, 3, 1, 10, [n]), rep: 2 * n }; }
   function sauts(r, liste) {
     var max = parmi(r, liste), rep = [];
     for (var v = 2; v <= max; v += 2) rep.push(v);
@@ -52,7 +52,7 @@
   }
   function partage(r, parts, qmax) {
     var p = parmi(r, parts), q = entier(r, 2, p === 2 ? qmax : 3);
-    return { t: 'partage', total: p * q, parts: p, choix: choix(r, q, 4, 1, 6, [p]), rep: q };
+    return { t: 'partage', total: p * q, parts: p, choix: choix(r, q, 3, 1, 6, [p]), rep: q };
   }
 
   // --- les exercices des 7 ans ---
@@ -85,18 +85,20 @@
     return { t: 'division', total: d * q, parts: d, rep: q };
   }
 
-  // nb : le nombre d'exercices à réussir du premier coup pour finir l'étape. tire(r, i) : i compte les exercices déjà posés.
+  // nb : le nombre d'exercices à réussir du premier coup pour finir l'étape. tire(r, i) : i compte les étoiles déjà gagnées,
+  // pour que l'exercice ne durcisse que si l'enfant réussit.
+  // memo : la case de l'étape dans la mémoire (mem.fait), pour les étapes qui ont changé de place ; sinon c'est son rang.
   var ETAPES = {
     '4': [
       { titre: 'Compter les ingrédients', court: 'Compter', nb: 4, tire: function (r, i) { return mettre(r, i < 2 ? 1 : 2, i < 2 ? 3 : 5); } },
-      { titre: 'Combien dans le bocal ?', court: 'Combien ?', nb: 4, tire: function (r, i) { return combien(r, i < 2 ? 2 : 4, i < 2 ? 5 : 10); } },
-      { titre: 'Encore un !', court: 'Encore un', nb: 4, tire: function (r, i) { return plusun(r, i < 2 ? 4 : 8); } },
+      { titre: 'Combien dans le bocal ?', court: 'Combien ?', nb: 4, tire: function (r, i) { return combien(r, i < 2 ? 2 : 4, i < 2 ? 5 : 7); } },
+      { titre: 'Encore un !', court: 'Encore un', nb: 4, tire: function (r, i) { return plusun(r, i < 2 ? 4 : 7); } },
       { titre: 'Autant que', court: 'Autant', nb: 4, tire: function (r) { return autant(r); } },
       { titre: 'Les chaussettes, deux par deux', court: 'Par deux', nb: 3, tire: function (r, i) { return paires(r, i < 1 ? 3 : 4); } },
       { titre: 'Les petits doubles', court: 'Doubles', nb: 4, tire: function (r) { return double(r, 1, 3); } },
-      { titre: 'Les grands doubles', court: 'Grands doubles', nb: 4, tire: function (r) { return double(r, 2, 5); } },
-      { titre: 'Les nénuphars, de 2 en 2', court: 'De 2 en 2', nb: 3, tire: function (r, i) { return sauts(r, i < 1 ? [6, 8] : [8, 10]); } },
-      { titre: 'Partager pareil', court: 'Partager', nb: 3, tire: function (r, i) { return partage(r, i < 2 ? [2] : [2, 3], 4); } },
+      { titre: 'Les grands doubles', court: 'Grands doubles', nb: 4, tire: function (r, i) { return double(r, i < 2 ? 2 : 3, i < 2 ? 4 : 5); } },
+      { titre: 'Partager pareil', court: 'Partager', nb: 3, memo: 8, tire: function (r, i) { return partage(r, i < 2 ? [2] : [2, 3], i < 1 ? 3 : 4); } },
+      { titre: 'Les nénuphars, de 2 en 2', court: 'De 2 en 2', nb: 3, memo: 7, tire: function (r, i) { return sauts(r, i < 1 ? [6] : [8, 10]); } },
       { titre: 'La grande potion', court: 'Grande potion', nb: 5, tire: function (r, i) {
         return [function () { return combien(r, 5, 10); }, function () { return plusun(r, 8); }, function () { return double(r, 2, 5); },
           function () { return sauts(r, [10, 12]); }, function () { return partage(r, [2, 3], 5); }, function () { return autant(r); }, function () { return paires(r, 5); }][i % 7]();
@@ -109,11 +111,11 @@
       { titre: 'Table de 5 avec l’horloge', court: 'Table de 5', nb: 5, tables: [5], tire: function (r, i) { return i % 2 === 0 ? horloge(r) : fois(r, [5], false); } },
       { titre: 'On tourne le rectangle', court: 'On tourne', nb: 4, tire: function (r, i) { return tourne(r, [2, 3, 4, 5, 10], i % 2 === 0); } },
       { titre: 'Tables de 3 et de 4', court: 'Tables 3 et 4', nb: 5, tables: [3, 4], tire: function (r, i) { return fois(r, [3, 4], i < 2); } },
-      { titre: 'Multiplications à trous', court: 'À trous', nb: 5, tire: function (r) { return trou(r, [2, 3, 4, 5, 10]); } },
-      { titre: 'Tables de 6, 7 et 8', court: 'Tables 6, 7, 8', nb: 6, tables: [6, 7, 8], tire: function (r, i) { return fois(r, [6, 7, 8], i < 2); } },
-      { titre: 'Table de 9 avec les doigts', court: 'Table de 9', nb: 5, tables: [9], tire: function (r, i) { return i < 3 || i % 2 === 0 ? doigts(r) : fois(r, [9], false); } },
-      { titre: 'Les tables de 6 à 9 mélangées', court: 'De 6 à 9', nb: 6, tire: function (r, i) { return i % 3 === 2 ? trou(r, [6, 7, 8, 9]) : fois(r, [6, 7, 8, 9], false, 3); } },
-      { titre: 'Premières divisions : partager', court: 'Partager', nb: 5, tire: function (r, i) { return i < 3 ? division(r, [2, 3, 4, 5], 6) : division(r, [2, 3, 4, 5, 6, 10], 10); } },
+      { titre: 'Multiplications à trous', court: 'À trous', nb: 5, tire: function (r, i) { return trou(r, i < 2 ? [2, 5, 10] : [2, 3, 4, 5, 10]); } },
+      { titre: 'Premières divisions : partager', court: 'Partager', nb: 5, memo: 10, tire: function (r, i) { return i < 3 ? division(r, [2, 3, 4, 5], 6) : division(r, [2, 3, 4, 5, 10], 10); } },
+      { titre: 'Défi : les tables de 6, 7 et 8', court: 'Défi : 6, 7, 8', nb: 6, memo: 7, tables: [6, 7, 8], tire: function (r, i) { return fois(r, [6, 7, 8], i < 2); } },
+      { titre: 'Défi : la table de 9 avec les doigts', court: 'Défi : table de 9', nb: 5, memo: 8, tables: [9], tire: function (r, i) { return i < 3 || i % 2 === 0 ? doigts(r) : fois(r, [9], false); } },
+      { titre: 'Défi : les tables de 6 à 9 mélangées', court: 'Défi : de 6 à 9', nb: 6, memo: 9, tire: function (r, i) { return i % 3 === 2 ? trou(r, [6, 7, 8, 9]) : fois(r, [6, 7, 8, 9], false, 3); } },
       { titre: 'Le grand grimoire', court: 'Grand grimoire', nb: 7, tire: function (r, i) {
         return [function () { return fois(r, [3, 4, 6], false, 3); }, function () { return trou(r, [2, 3, 4, 5, 6, 7, 8, 9]); }, function () { return fois(r, [7, 8, 9], false, 3); },
           function () { return division(r, [2, 3, 4, 5, 6, 7, 8, 9], 10); }, function () { return tourne(r, [6, 7, 8, 9]); }][i % 5]();
@@ -121,6 +123,7 @@
     ]
   };
 
+  function memo(age, i) { var m = ETAPES[age][i].memo; return m === undefined ? i : m; }
   function cle(ex) { return ex ? [ex.t, ex.n, ex.a, ex.b, ex.k, ex.p, ex.max, ex.total, ex.parts, ex.pos].join('|') : ''; }
   // Un exercice de l'étape, différent du précédent.
   function tirer(age, etape, r, i, precedent) {
@@ -140,7 +143,7 @@
   // Les tables ouvertes à l'entraînement : celles des étapes déjà réussies (au moins 2, 5 et 10).
   function tablesOuvertes(fait) {
     var t = [2, 5, 10];
-    ETAPES['7'].forEach(function (e, i) { if (e.tables && fait && fait[i]) e.tables.forEach(function (x) { if (t.indexOf(x) < 0) t.push(x); }); });
+    ETAPES['7'].forEach(function (e, i) { if (e.tables && fait && fait[memo('7', i)]) e.tables.forEach(function (x) { if (t.indexOf(x) < 0) t.push(x); }); });
     return t.sort(function (a, b) { return a - b; });
   }
   var POIDS = [4, 9, 5, 2.5, 1, 0.4];   // boîte 1 : vu mais pas su (ou raté), c'est lui qui revient le plus
@@ -170,7 +173,7 @@
     return { t: 'fois', a: devant ? p[0] : p[1], b: devant ? p[1] : p[0], vue: false, rep: p[0] * p[1], fait: nom };
   }
 
-  var Tables = { alea: alea, melange: melange, entier: entier, ETAPES: ETAPES, INGREDIENTS: INGREDIENTS, tirer: tirer, cle: cle,
+  var Tables = { alea: alea, melange: melange, entier: entier, ETAPES: ETAPES, memo: memo, INGREDIENTS: INGREDIENTS, tirer: tirer, cle: cle,
     BOITE_MAX: BOITE_MAX, nomFait: nomFait, faits: faits, tablesOuvertes: tablesOuvertes, choisirFait: choisirFait, noterFait: noterFait, questionFait: questionFait, poids: poids };
   if (typeof module !== 'undefined' && module.exports) module.exports = Tables; else racine.Tables = Tables;
 })(typeof window !== 'undefined' ? window : this);
