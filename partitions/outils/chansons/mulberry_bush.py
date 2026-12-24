@@ -1,4 +1,16 @@
 # Here we go round the mulberry bush
+def _c(debut, geste, levee, fin, v=',', pt='.'):
+    """« This is the way we / wash our face » : le geste revient trois fois, `levee` est la syllabe de la croche qui le relance"""
+    return '%s | %s%s %s | %s%s %s | %s%s\n        %s | %s%s %s' % (debut, geste, v, levee, geste, v, levee, geste, pt, debut, geste, v, fin)
+
+
+_EN = "so | ear- ly in the | mor- ning."
+_FR = "de | bon ma- tin, dès | l'au- be."
+_IT = "di | buon mat- ti- no, | pre- sto."
+_LB = "sou | fréi, sou fréi de | Moi- en."
+_DE = "schon | früh am hel- len | Mor- gen."
+_ZH = "在 | 这 清 新 的 | 早 晨。"
+
 CHANSON = dict(
   titre='Here we go round the mulberry bush',
   dessin='🌿',
@@ -35,6 +47,33 @@ CHANSON = dict(
         我 们 绕 着 桑 | 树 转 圈， 绕 | 着 桑 树， 绕 | 着 桑 树。
         我 们 绕 着 桑 | 树 转 圈， 在 | 这 清 新 的 | 早 晨。""",
   ),
+  couplets=[
+    # les gestes du matin de la ronde traditionnelle
+    dict(en=_c("This is the way we", "wash our face", "_", _EN),
+         fr=_c("Voi- ci com- ment on", "lave son nez", "on", _FR),
+         it=_c("Ec- co co- sì noi", "ci la- viam", "noi", _IT),
+         lb=_c("Kuckt e- mol hei, mir", "wä- schen eis", "mir", _LB),
+         de=_c("Seht nur, wir wa- schen", "das Ge- sicht", "_", _DE),
+         zh=_c("我 们 这 样 来", "洗 洗 脸", "来", _ZH, '，', '。')),
+    dict(en=_c("This is the way we", "comb our hair", "_", _EN),
+         fr=_c("Voi- ci com- ment on", "se coiffe bien", "on", _FR),
+         it=_c("Ec- co co- sì ci", "pet- ti- niam", "ci", _IT),
+         lb=_c("Kuckt e- mol hei, mir", "käm- men eis", "mir", _LB),
+         de=_c("Seht nur, wir käm- men", "un- ser Haar", "_", _DE),
+         zh=_c("我 们 这 样 来", "梳 梳 头", "来", _ZH, '，', '。')),
+    dict(en=_c("This is the way we", "brush our teeth", "_", _EN),
+         fr=_c("Voi- ci com- ment on", "brosse ses dents", "on", _FR),
+         it=_c("Den- ti, co- sì vi", "spaz- zo- liam", "vi", _IT),
+         lb=_c("Kuckt e- mol hei, mir", "bot- zen d'Zänn", "mir", _LB),
+         de=_c("Seht nur, wir put- zen", "je- den Zahn", "_", _DE),
+         zh=_c("我 们 这 样 来", "刷 刷 牙", "来", _ZH, '，', '。')),
+    dict(en=_c("This is the way we", "go to school", "_", _EN),
+         fr=_c("Voi- ci com- ment on", "part en classe", "on", _FR),
+         it=_c("Ec- co co- sì a", "scuo- la~an- diam", "a", _IT),
+         lb=_c("Kuckt e- mol hei, mir", "ginn an d'Schoul", "mir", _LB),
+         de=_c("Seht nur, wir ge- hen", "in die Schul'", "_", _DE),
+         zh=_c("我 们 这 样 去", "上 学 啦", "去", _ZH, '，', '。')),
+  ],
   niveaux={
     # La main gauche roule : trois croches par temps, un peu d'harmonie en plus (la mineur, ré mineur)
     8: dict(pedale=True,
