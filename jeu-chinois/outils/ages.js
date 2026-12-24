@@ -58,6 +58,7 @@ module.exports = {
   pret: function () { return !!window.__pinceau; },
   partie: async function (J, age) {
     var porte = '.age[data-age="' + (age <= 5 ? 4 : 7) + '"]', serie = { 3: '3', 5: '4', 7: '7', 9: '9', 12: '9' }[age], attendue = { 3: 'couche', 5: 'gestes2', 7: 'gestes2', 9: 'additions', 12: 'phrases' }[age];
+    await J.eval(function () { localStorage.setItem('joueurs-videos', 'non'); });   // la petite vidéo proposée après une réussite se poserait sur les boutons que l'essai touche
     await J.controle('accueil'); await J.eval(function () { var f = Joueurs.resultat; window.__dits = []; Joueurs.resultat = function (x) { window.__dits.push(x); return f.apply(this, arguments); }; });
     await tape(J, porte); await J.pause(700); await J.controle('chemin');
     var c = await J.eval(function () { var b = document.querySelector('.etape.ici'); return { serie: window.__pinceau.etat.age, i: b && +b.getAttribute('data-i'), autre: document.getElementById('autreChemin').hidden ? '' : document.getElementById('autreChemin').textContent, ecoute: !document.getElementById('reecouter').hidden }; });
