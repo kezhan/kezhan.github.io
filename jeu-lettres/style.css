@@ -90,6 +90,10 @@ h1 { margin: 0; display: flex; align-items: flex-end; justify-content: center; g
 .fiche span { font-size: 16px; opacity: .8; }
 .fiche .fait { position: absolute; top: -8px; right: -6px; width: 46px; height: 46px; border-radius: 50%; background: var(--vert); color: #fff; display: grid; place-items: center; font-size: 26px;
   font-weight: 800; transform: rotate(12deg); box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
+.fiche.atoi { box-shadow: 0 0 0 4px var(--or), 0 6px 18px rgba(60, 30, 5, .4); }
+.fiche em { position: absolute; top: -10px; right: -4px; padding: 3px 12px; border-radius: 14px; background: var(--or); color: #4a3205; font-style: normal; font-weight: 800; font-size: 16px; box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
+#autreSerie { min-height: 48px; margin: 0 10px 12px; padding: 4px 18px; border-radius: 24px; background: rgba(255, 253, 245, .7); color: var(--texte); font-size: 17px; font-weight: 700; }
+.mystere { display: grid; place-items: center; height: 90px; font-size: 44px; color: #b9b3cf; }
 .mini .m { fill: none; stroke: #c9cfea; stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
 .mini .e { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .mini circle.m { fill: #c9cfea; stroke: none; }
@@ -124,7 +128,7 @@ body.bravo #cocci .saute { animation: danse .7s ease-in-out 2; }
 
 #marge { position: absolute; left: 0; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 12px; pointer-events: none; }
 #redire { pointer-events: auto; min-width: 54px; max-width: 100%; min-height: 54px; padding: 0 6px; border-radius: 16px; background: #eef1ff; color: var(--encre); box-shadow: 0 3px 0 #c9cfea; }
-#redire b { font-size: 34px; font-weight: 800; line-height: 1; } #redire.long b { font-size: 19px; }
+#redire b { font-size: 34px; font-weight: 800; line-height: 1; } #redire.long b { font-size: 19px; } #redire.long.tres b { font-size: 12.5px; }
 #redire:empty, #redire.vide { display: none; }
 #etoiles { display: flex; flex-direction: column; gap: 2px; }
 #etoiles i { width: 30px; height: 30px; background: #e6e2f3; clip-path: polygon(50% 0, 62% 35%, 100% 38%, 70% 60%, 80% 100%, 50% 77%, 20% 100%, 30% 60%, 0 38%, 38% 35%); }
@@ -146,6 +150,19 @@ body.bravo #cocci .saute { animation: danse .7s ease-in-out 2; }
 .outil.va:disabled { background: #d8cdb6; color: #fff; box-shadow: 0 5px 0 #bcae90; opacity: .7; }
 .outil.va:not(:disabled) { animation: appel 1s ease-in-out infinite; }
 @keyframes appel { 50% { transform: scale(1.07); } }
+
+/* la question avant le tracé, posée sur la feuille */
+#question { display: none; position: absolute; z-index: 1; inset: 0 0 0 clamp(54px, 9vw, 92px); padding: 12px 14px 60px; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 3vh, 28px); }
+body.enigme #question { display: flex; } body.enigme #cocci, body.enigme #modele .f, body.enigme #route, body.enigme #avance, body.enigme #cours, body.enigme #fleches, body.enigme #nums, body.enigme #demo { visibility: hidden; }
+body.enigme #montre, body.enigme #efface { visibility: hidden; } body.enigme #conseil { white-space: normal; width: max-content; text-align: center; line-height: 1.2; z-index: 2; }
+#qTxt { margin: 0; padding: 10px 20px; border-radius: 18px; background: var(--papier); border: 3px solid var(--or); color: var(--encre); font-size: clamp(18px, 2.7vw, 30px); font-weight: 700; line-height: 1.25; text-align: center; white-space: pre-line; text-wrap: balance; }
+#question.trouve #qTxt { border-color: var(--vert); }
+#qChoix { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.tuile { min-width: 84px; min-height: 64px; padding: 6px 20px; border-radius: 18px; background: #eef1ff; color: var(--encre); font-size: clamp(24px, 3.4vw, 40px); font-weight: 800; line-height: 1.1; box-shadow: 0 5px 0 #c9cfea; }
+.tuile:active { transform: translateY(3px); box-shadow: 0 2px 0 #c9cfea; } .tuile:focus-visible, #autreSerie:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+.tuile.non { opacity: .35; } .tuile.oui { background: var(--vert); color: #fff; box-shadow: 0 5px 0 #1f7650; } .trouve .tuile:not(.oui) { opacity: .25; }
+.images .tuile { width: clamp(120px, 24vw, 230px); aspect-ratio: 1; padding: 10px; background: #fff; box-shadow: 0 5px 0 #c9cfea, inset 0 0 0 3px #e2e6fa; } .images .tuile svg { width: 100%; height: 100%; } .images .tuile .m { stroke: var(--encre); stroke-width: 20; }
+.images .tuile.oui { background: #d9f3e6; }
 
 /* ----- fin de page ----- */
 #fin { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; overflow: hidden; min-height: calc(100vh - var(--haut) - 7px); }
@@ -217,6 +234,7 @@ body.bravo #cocci .saute { animation: danse .7s ease-in-out 2; }
 @media (max-height: 460px) {
   #craie { font-size: 15px; } #retour span { display: none; }
   .sur, .couverture .petit { display: none; } .age svg { display: none; } .histoire { font-size: 16px; }
+  #question { padding: 6px 10px 46px; gap: 8px; } #qTxt { font-size: 17px; padding: 5px 14px; line-height: 1.18; } .tuile { min-height: 48px; font-size: 24px; padding: 4px 16px; } .images .tuile { width: 124px; }
   .outil span { display: none; } .outil { min-height: 54px; } .outil.va { min-height: 60px; } #outils { width: 64px; }
   #etoiles i { width: 22px; height: 22px; }
 }
@@ -225,9 +243,10 @@ body.bravo #cocci .saute { animation: danse .7s ease-in-out 2; }
   #outils { width: auto; flex-direction: row; } .outil { flex: 1; min-height: 62px; } .outil.va { min-height: 62px; flex: 1.4; } .outil span { display: block; }
   .ages { flex-direction: column; align-items: center; } .age { width: 100%; flex: none; flex-direction: row; gap: 10px; text-align: left; flex-wrap: wrap; } .age svg { width: 64px; display: block; } .age span { flex-basis: 100%; }
   #retour span { display: none; }
-  #redire { padding: 0 2px; } #redire.long b { font-size: 15px; }
+  #redire { padding: 0 2px; } #redire.long b { font-size: 15px; } #redire.long.tres b { font-size: 11px; }
   body[data-ecran="ecrire"] #retour { display: none; }   /* la maison suffit pour revenir : la consigne a besoin de la place */
   #fiches { grid-template-columns: repeat(2, 1fr); gap: 12px; } .fiche b { font-size: 17px; } .fiche span { font-size: 14px; }
+  .tuile { min-width: 74px; font-size: 25px; padding: 6px 14px; } #question { padding: 10px 10px 90px; }
   .copie { padding-left: 52px; } .touche { width: 44px; height: 44px; font-size: 21px; } #clavier { gap: 6px; } #prenom .carton { padding: 14px 10px 18px; }
   h1 { font-size: min(9vh, 52px); } .ages { gap: 20px; }
   #tableau { gap: 6px; } #craie { white-space: normal; font-size: 14px; line-height: 1.12; }   /* jusqu'à trois lignes : la consigne se lit en entier */

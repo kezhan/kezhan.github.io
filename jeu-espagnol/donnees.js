@@ -252,7 +252,16 @@
     { es: '¡y adiós, adiós!', fr: 'et au revoir, au revoir !', pron: 'i a-DIOSS, a-DIOSS', geste: 'On agite la main pour dire au revoir.', img: 'adios', notes: [392, 440, 494, 440, 392, 0, 392] }
   ];
   // ----- les stands de la fête -----
+  // '3' : les tout premiers mots, trois par stand, deux images à chaque question ; '4' et '7' : les deux fêtes ; la suite est dans grands.js
   var ETAPES = {
+    '3': [
+      { id: 'saluda', nom: 'Bonjour', sujet: 'bonjour, au revoir', icone: 'hola', f: '#e8423c', dit: 'Voici la fête.' },
+      { id: 'colores', nom: 'Les lampions', sujet: 'trois couleurs', icone: 'farol', f: '#8a4fd0', dit: 'Voici les lampions de couleur.' },
+      { id: 'amigos', nom: 'Les animaux', sujet: 'trois animaux', icone: 'gato', f: '#2fa8a0', dit: 'Voici les animaux de la fête.' },
+      { id: 'casa', nom: 'La famille', sujet: 'maman, papa, bébé', icone: 'bebe', f: '#f08a24', dit: 'Voici la famille.' },
+      { id: 'merienda', nom: 'Les fruits', sujet: 'trois fruits', icone: 'platano', f: '#3fae5a', dit: 'Voici les fruits.' },
+      { id: 'cuenta', nom: 'Un, deux, trois', sujet: 'compter jusqu’à trois', icone: 'n3', f: '#3f8fe0', dit: 'On compte jusqu’à trois.' }
+    ],
     '4': [
       { id: 'puerta', nom: 'L’entrée de la fête', sujet: 'dire bonjour', icone: 'hola', f: '#e8423c', dit: 'Voici l’entrée de la fête.' },
       { id: 'pinata', nom: 'La piñata', sujet: 'les couleurs', icone: 'farol', f: '#8a4fd0', dit: 'Voici les piñatas de toutes les couleurs.' },
@@ -278,6 +287,7 @@
   };
   // les mots de chaque stand
   var MOTS_ETAPE = {
+    '3': { saluda: ['hola', 'adios', 'gracias'], colores: ['rojo', 'azul', 'amarillo'], amigos: ['gato', 'perro', 'vaca'], casa: ['mama', 'papa', 'bebe'], merienda: ['platano', 'manzana', 'fresa'], cuenta: ['n1', 'n2', 'n3'] },
     '4': { puerta: ['hola', 'adios', 'gracias', 'porfavor'], pinata: ['rojo', 'azul', 'verde', 'amarillo', 'naranja_c', 'rosa'], loteria: THEMES.numeros.slice(0, 10), animales: ['perro', 'gato', 'caballo', 'vaca', 'cerdo', 'gallina', 'pato', 'conejo', 'burro', 'pajaro'],
       familia: THEMES.familia.slice(), frutas: ['manzana', 'platano', 'naranja', 'fresa', 'pera', 'limon', 'sandia', 'pina'], gusto: ['fresa', 'limon', 'manzana', 'platano', 'sandia', 'pera', 'naranja', 'pina'], escenario: ['hola', 'adios', 'gracias', 'mano'] },
     '7': { puerta: THEMES.saludos.slice(), pinata: THEMES.colores.slice(), loteria: THEMES.numeros.slice(), animales: THEMES.animales.slice(), familia: THEMES.familia.slice(), calendario: THEMES.tiempo.slice(), mercado: THEMES.comida.concat(THEMES.frutas),

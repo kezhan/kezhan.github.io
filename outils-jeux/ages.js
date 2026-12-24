@@ -25,6 +25,8 @@ var ETIQUETTE = /(^|\D)[47][ \u00a0]ans/, ABIME = /undefined|\bNaN\b|\bnull\b|\[
     // le niveau suit les réussites, vite : un robot de 3 ans qui réussit tout quitterait les missions des 3 ans avant de les avoir toutes jouées. Ici, le jeu lit donc toujours le niveau de départ ;
     // les réussites restent notées. Avec --vivant, le niveau bouge comme pour un enfant.
     if (process.argv.indexOf('--vivant') < 0) await p.addInitScript(function (a) {
+      if (sessionStorage.getItem('essai-vivant')) return;
+      try { sessionStorage.setItem('joueurs-serie:' + location.pathname.split('/')[1] + ':essai1', a <= 5 ? '4' : '7'); } catch (e) { /* rien */ }      // il garde sa série, comme avec le bouton « Plus difficile »
       var definir = Object.defineProperty; Object.defineProperty = function (o, nom, x) {
         if (o === window && nom === 'Joueurs' && x.get) { var v = x.get(), d = v.difficulte; v.difficulte = function (jeu) { return d.call(v, jeu) === null ? null : a; }; } return definir(o, nom, x);
       };
@@ -32,7 +34,9 @@ var ETIQUETTE = /(^|\D)[47][ \u00a0]ans/, ABIME = /undefined|\bNaN\b|\bnull\b|\[
     await p.addInitScript(V.presser, VITE); await p.addInitScript(C.outilsPage); await p.addInitScript(V.fausseVoix); await p.addInitScript(V.regards);
     var J = { page: p, age: x.age, taille: x.t, ou: ou, verifie: function (ok, t) { if (!ok) echec(t); return !!ok; }, eval: function (f, a) { return p.evaluate(f, a); }, note: function (t) { fait.push(t); }, pause: function (ms) { return C.pause(ms / VITE); } };
     J.attendre = async function (f, a, quoi, ms) { try { await p.waitForFunction(f, a, { timeout: ms || 15000, polling: 50 }); } catch (e) { await J.image('blocage'); throw new Error('jamais arrivé : ' + quoi); } };
-    J.clic = async function (sel, n) { await p.locator(sel).nth(n || 0).click(); };
+    J.clic = async function (sel, n) { try { await p.locator(sel).nth(n || 0).click(); } catch (e) { await J.image('blocage'); throw new Error('impossible de toucher ' + sel + ' : ' + String(e.message).split('\n').filter(function (l) { return /intercept|not visible|resolved/.test(l); }).slice(0, 2).join(' ')); } };
+    // un essai qui change lui-même le niveau gardé : au prochain chargement, le jeu lit le vrai niveau
+    J.vivant = function () { return p.evaluate(function () { sessionStorage.clear(); sessionStorage.setItem('essai-vivant', '1'); }); };
     J.dit = function () { return p.evaluate(function () { return __voix.dit.map(function (d) { return d.texte; }); }); };
     J.image = async function (nom) { if (CAP) await p.screenshot({ path: path.join(CAP, (x.jeu + '-' + x.t.join('x') + '-' + ('0' + x.age).slice(-2) + '-' + nom).replace(/[^\w-]+/g, '_') + '.png') }); };
     J.controle = async function (nom) {

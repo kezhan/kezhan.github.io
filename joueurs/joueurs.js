@@ -454,29 +454,33 @@
     var j = un(id), c, d; if (!j || age === +j.age) return; c = crans(j); d = age - +j.age; c.d = borne(c.d + d); Object.keys(c.g).forEach(function (k) { c.g[k][0] = borne(c.g[k][0] + d); });
     if (d < 0) Object.keys(c.o).forEach(function (k) { if (k.indexOf('>') > 0) delete c.o[k]; }); garderCrans(j, c);
   }
-  function avance(ages, savoirs) {
+  function avance(ages, savoirs) {      // une série pour les grands (sa première étape s'apprend à 8 ans ou plus) a son propre compte
     var j = S && actif(), n = 0, d, c, k; if (!j) return 0; d = difficulte(); c = crans(j);
     while (n < ages.length - 1 && (ages[n] <= d - 1 || savoirs && savoirs[n] && window.Calcul && Calcul.sait(savoirs[n]) >= 0.8)) n++;
-    k = JEU + '>' + serieJouee(j); if (Array.isArray(c.o[k]) && c.o[k][1] > n) return Math.min(ages.length - 1, entier(c.o[k][1]));
+    k = JEU + '>' + serieJouee(j) + (ages[0] >= 8 ? '+' : ''); if (Array.isArray(c.o[k]) && c.o[k][1] > n) return Math.min(ages.length - 1, entier(c.o[k][1]));
     if (n) { c.o[k] = [+j.age, n]; garderCrans(j, c); } return n;
   }
   // l'enfant peut demander plus facile ou plus difficile à l'accueil du jeu : cela vaut jusqu'à la fermeture de l'onglet, et ne change pas son niveau
   function voulu() { try { return sessionStorage.getItem('joueurs-serie:' + JEU + ':' + actifIci); } catch (e) { return null; } }
   function serieJouee(j) { return voulu() || palier(j, JEU); }
 
-  /* ---------- une vidéo de temps en temps (videos/lecteur.js) : proposée après une réussite, jamais lancée seule ---------- */
-  function cinema(j) {
-    try { if (S.getItem('joueurs-videos') === 'non') return; } catch (e) { return; }
-    function suite() { if (window.Cinema && window.VIDEOS) Cinema.proposer(JEU, j, force(j, JEU)); }
-    if (window.Cinema) return suite();
-    ['liste.js', 'lecteur.js'].forEach(function (n) { var s = document.createElement('script'); s.async = false; s.src = ICI + '../videos/' + n; if (n === 'lecteur.js') s.onload = suite; document.head.appendChild(s); });
+  /* ---------- une vidéo de temps en temps (videos/lecteur.js) ----------
+   * Une réussite la prépare, sans rien montrer : le jeu n'est jamais couvert. Elle est proposée quand l'enfant sort du jeu, au sommaire, sur l'île ou au village. */
+  var CINEMA = 'joueurs-video-attente';
+  function preparerVideo(j) { try { sessionStorage.setItem(CINEMA, JSON.stringify({ jeu: JEU, j: j.id, t: Date.now() })); } catch (e) { /* mémoire refusée */ } }
+  function proposerVideo() {
+    var a = null, j; try { a = JSON.parse(sessionStorage.getItem(CINEMA)); if (!a || S.getItem('joueurs-videos') === 'non') return; } catch (e) { return; }
+    if (typeof ecranCourant === 'string' && ecranCourant !== 'monde') { setTimeout(proposerVideo, 3000); return; }      // Académia : seulement au village
+    sessionStorage.removeItem(CINEMA); j = actif(); if (!j || j.id !== a.j || Date.now() - a.t > 36e5) return;
+    ['liste.js', 'lecteur.js'].forEach(function (n) { var s = document.createElement('script'); s.async = false; s.src = ICI + '../videos/' + n; if (n === 'lecteur.js') s.onload = function () { if (window.Cinema && window.VIDEOS) Cinema.proposer(a.jeu, j, force(j, a.jeu)); }; document.head.appendChild(s); });
   }
+  if (S && /\/(jeux|ile-des-jeux|academia)\/[^\/]*$/.test(location.pathname)) setTimeout(proposerVideo, /academia/.test(location.pathname) ? 4000 : 1500);
 
   /* ---------- le petit mot « +10 » : il ne gêne ni les doigts ni la voix ---------- */
   var mot = null, finMot = 0;
   function annoncer(j, points, n, texte) {
     if (!document.body) return;
-    if (points > 0 && JEU) setTimeout(function () { cinema(j); }, 4500);
+    if (points > 0 && JEU) preparerVideo(j);
     if (!mot) {
       mot = document.createElement('div'); mot.id = 'joueurs-mot'; mot.setAttribute('role', 'status'); mot.style.cssText = 'position:fixed;left:0;right:0;top:0;height:0;z-index:2147483000;pointer-events:none';
       (mot.attachShadow ? mot.attachShadow({ mode: 'open' }) : mot).innerHTML = '<style>p{position:absolute;left:50%;top:max(66px,env(safe-area-inset-top));margin:0;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 18px 5px 8px;border-radius:40px;background:#fff8ec;border:3px solid #1d2340;'
