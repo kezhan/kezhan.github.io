@@ -244,7 +244,8 @@ async function depart() {
   document.querySelectorAll('.age').forEach(b => { b.onclick = () => { etat.age = +b.dataset.age; document.body.setAttribute('data-age', etat.age); Son.clic(); plan(); }; });
   $('cartes').addEventListener('click', e => { const c = e.target.closest('.carte'); if (c) { Son.clic(); lance(+c.dataset.i); } });
   $('changerAge').onclick = () => { Son.clic(); accueil(); }; $('versPlan').onclick = $('finPlan').onclick = () => { Son.clic(); plan(); }; $('redire').onclick = () => { if (dernierDit) { Son.pret(); dire(dernierDit); } };
-  $('son').onclick = () => { Son.actif = !Son.actif; $('son').setAttribute('aria-pressed', String(Son.actif)); $('son').setAttribute('aria-label', Son.actif ? 'Couper le son' : 'Remettre le son'); if (!Son.actif) tais(); else Son.clic(); };
+  const bouton = () => { $('son').setAttribute('aria-pressed', String(Son.actif)); $('son').setAttribute('aria-label', Son.actif ? 'Couper le son' : 'Remettre le son'); }; Son.actif = lis().muet !== true; bouton();
+  $('son').onclick = () => { Son.actif = !Son.actif; bouton(); try { const s = lis(); s.muet = !Son.actif; localStorage.setItem(CLE, JSON.stringify(s)); } catch (e) {} if (!Son.actif) tais(); else Son.clic(); };
   toile.addEventListener('webglcontextlost', e => { e.preventDefault(); $('perdu').hidden = false; tais(); marche(); }); toile.addEventListener('webglcontextrestored', () => { $('perdu').hidden = true; M.ombreSale = 3; marche(); }); $('perduBouton').onclick = () => location.reload();
   document.addEventListener('visibilitychange', () => { marche(); if (document.hidden) { tais(); if (Son.ctx) Son.ctx.suspend().catch(() => {}); } else if (Son.ctx) Son.ctx.resume().catch(() => {}); });
   window.__jeu = { etat, M, Son, MISSIONS, vue, enveloppe, vise, ecran, rayon, surPlan, V3, regleQualite };
