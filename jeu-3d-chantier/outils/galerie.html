@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>Galerie des modèles</title><style>body{margin:0}canvas{display:block}</style><canvas id="c"></canvas>
+<!-- pour regarder un modèle seul : outils/galerie.html?f=engins&m=pelleteuse&az=30&el=20&z=1 ; &toutes : tous les modèles du fichier en rang -->
+<script type="module">
+import * as T from '../moteur/three.min.js'; import { matiereTout, cielReflets, preparer } from '../matieres.js';
+const q = new URLSearchParams(location.search), r = new T.WebGLRenderer({canvas: document.getElementById('c'), antialias: true}); r.setSize(innerWidth, innerHeight);
+r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
+const s = new T.Scene(); s.background = new T.Color(0xbfdcee); s.environment = cielReflets(r); s.environmentIntensity = .55;
+const mat = matiereTout();
+s.add(new T.HemisphereLight(0xdcecff, 0xb08a5c, .7)); const l = new T.DirectionalLight(0xffe2b4, 3.1); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.radius = 3; l.shadow.normalBias = .03; s.add(l, l.target);
+const sol = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshStandardMaterial({color: 0xc49a66, roughness: 1})); sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; s.add(sol);
+new T.GLTFLoader().load('../modeles/' + (q.get('f') || 'engins') + '.glb', g => {
+  preparer(g.scene); let L = g.scene.children.slice(); if (q.get('m')) L = L.filter(o => q.get('m').split(',').includes(o.name));
+  let x = 0; const tout = new T.Group(); s.add(tout);
+  for (const o of L) { const b = new T.Box3().setFromObject(o); if (L.length > 1) { o.position.x += x - b.min.x; x += b.max.x - b.min.x + .6; } tout.add(o); }
+  if (q.has('ecole')) {          // l'école montée
+    const n = Object.fromEntries(g.scene.children.slice().concat(tout.children).map(o => [o.name, o])), sans = (q.get('sans') || '').split(',');
+    tout.clear(); const met = (o, x, y, z, r = 0) => { if (!o || sans.includes(o.name)) return; o.position.set(x, y, z); o.rotation.y = r; tout.add(o); };
+    met(n.dalle, 0, .3, 0); met(n.perron, 0, 0, 3.75); met(n.mur_avant, 0, .3, 3.35); met(n.mur_arriere, 0, .3, -3.35, Math.PI); met(n.mur_cote, -5.85, .3, 0, -Math.PI / 2); met(n.mur_cote.clone(), 5.85, .3, 0, Math.PI / 2);
+    met(n.fenetres, 0, .3, 0); met(n.charpente, 0, 3.5, 0); met(n.toit, 0, 3.5, 0); met(n.clocher, 0, 6.3, 0); if (!q.has('bas')) sans.push('murs_bas'); else met(n.murs_bas, 0, .3, 0);
+  }
+  tout.traverse(o => { if (o.isMesh) { o.material = mat; o.castShadow = o.receiveShadow = true; } });
+  const b = new T.Box3().setFromObject(tout), c = b.getCenter(new T.Vector3()), R = b.getSize(new T.Vector3()).length() / 2;
+  l.position.copy(c).add(new T.Vector3(-.55, .8, .5).multiplyScalar(R * 3)); l.target.position.copy(c); const k = l.shadow.camera; k.left = k.bottom = -R * 1.2; k.right = k.top = R * 1.2; k.far = R * 8;
+  const cam = new T.PerspectiveCamera(30, innerWidth / innerHeight, .05, 900), az = (+(q.get('az') || 30)) * Math.PI / 180, el = (+(q.get('el') || 18)) * Math.PI / 180, d = R * 3.4 / (+(q.get('z') || 1));
+  c.y += +(q.get('dy') || 0); c.x += +(q.get('dx') || 0);
+  cam.position.set(c.x + d * Math.sin(az) * Math.cos(el), c.y + d * Math.sin(el), c.z + d * Math.cos(az) * Math.cos(el)); cam.lookAt(c); r.render(s, cam); window.pret = 1;
+});
+</script>
