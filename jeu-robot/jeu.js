@@ -154,16 +154,19 @@
     if (!st || !st.robot || (st.age !== '4' && st.age !== '7') || st.e === 'accueil') { delete corps.dataset.age; ecran('accueil'); etat.dit = ACCUEIL; return; }
     etat.age = st.age; corps.dataset.age = st.age;
     var i = st.i | 0;
-    if (st.e === 'jeu' && i >= 0 && i < R.NIVEAUX[st.age].length && (i <= faits(st.age) || memo[st.age][i])) ouvrir(i, false, true);
+    if (st.e === 'jeu' && i >= 0 && i < R.NIVEAUX[st.age].length && (i <= faits(st.age) || et3(st.age, i))) ouvrir(i, false, true);
     else carte(st.e === 'carte');      // l'écran final ne se rouvre pas : on montre la carte, et l'historique revient d'un cran avec elle
   }
   window.addEventListener('popstate', function (e) { if (sauts > 0) { sauts--; return; } revenir(e.state); });
-  function faits(age) { var n = 0; while (memo[age][n]) n++; return n; }
+  function et3(age, i) { var v = R.NIVEAUX[age][i]; return (v && memo[age][v.memo]) || 0; }      // les étoiles de la mission i (la sauvegarde garde la place d'origine)
+  function prochaine(age) { var n = 0; while (et3(age, n)) n++; return n; }      // la première mission pas encore réussie
+  // jusqu'où c'est ouvert : autant de missions que de réussites, pour qu'une ancienne partie ne perde rien
+  function faits(age) { return Math.max(prochaine(age), memo[age].filter(Boolean).length); }
   function carte(sansNoter) {
-    var liste = $('balises'), niv = R.NIVEAUX[etat.age], ouvert = faits(etat.age);
+    var liste = $('balises'), niv = R.NIVEAUX[etat.age], ouvert = faits(etat.age), suite = prochaine(etat.age);
     liste.textContent = '';
     niv.forEach(function (v, i) {
-      var li = document.createElement('li'), b = document.createElement('button'), et = memo[etat.age][i] || 0;
+      var li = document.createElement('li'), b = document.createElement('button'), et = et3(etat.age, i);
       b.type = 'button'; b.className = et ? 'fait' : i <= ouvert ? 'ouvert' : 'ferme'; b.disabled = i > ouvert && !et;
       b.setAttribute('aria-label', 'Mission ' + (i + 1) + (et ? ', réussie' : b.disabled ? ', pas encore ouverte' : ''));
       b.innerHTML = '<b>' + (i + 1) + '</b><span class="et">' + [1, 2, 3].map(function (k) { return '<i' + (k <= et ? ' class="on"' : '') + '></i>'; }).join('') + '</span>' + (v.bogue ? '<em>bogue</em>' : '');
@@ -171,7 +174,7 @@
       li.appendChild(b); liste.appendChild(li);
     });
     ecran('carte');
-    annoncer(ouvert < niv.length ? 'Voici les missions. Touche le rond qui bouge : c’est la mission ' + (ouvert + 1) + ' !' : 'Toutes les missions sont réussies ! Touche celle que tu veux refaire.');
+    annoncer(ouvert < niv.length ? 'Voici les missions. Touche le rond qui bouge : c’est la mission ' + (suite + 1) + ' !' : 'Toutes les missions sont réussies ! Touche celle que tu veux refaire.');
     if (sansNoter !== true) noter('carte');
   }
 
@@ -517,8 +520,9 @@
     var age = etat.age, niv = etat.niv, n = total(), par = R.compter(R.analyser(niv.sol)) + R.compter(R.analyser(niv.fn || ''));
     var et = n <= par ? 3 : 2, dernier = etat.i === R.NIVEAUX[age].length - 1, texte;
     etat.gagne = true;
-    memo[age][etat.i] = Math.max(memo[age][etat.i] || 0, et);
-    for (var k = 0; k < etat.i; k++) if (!memo[age][k]) memo[age][k] = 0;      // pas de trou dans la liste gardée
+    var place = R.NIVEAUX[age][etat.i].memo;
+    memo[age][place] = Math.max(memo[age][place] || 0, et);
+    for (var k = 0; k < place; k++) if (!memo[age][k]) memo[age][k] = 0;      // pas de trou dans la liste gardée
     garder();
     son.bravo(); rendre(); actions();
     if (age === '4') texte = n <= par ? 'Boulon te dit merci !' : 'Boulon est arrivé ! On peut aussi réussir avec ' + par + ' blocs seulement. Tu essaies ?';
