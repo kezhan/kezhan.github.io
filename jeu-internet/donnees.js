@@ -126,7 +126,8 @@
   ];
   R.ondes = [
     { p: { A: [.08, .8], b: [.32, .5], c: [.66, .2], Z: [.92, .7], d: [.62, .84] }, f: 'A-b b-c c-Z b-d', o: 'b-c', c: '', cul: { d: 'arbre' }, ant: 'b c', but: 'bateau' },
-    { p: { A: [.08, .25], b: [.34, .7], c: [.66, .7], Z: [.92, .25], d: [.38, .16] }, f: 'A-b b-c c-Z A-d', o: 'b-c', cul: { d: 'phare' }, ant: 'b c', but: 'bateau' }
+    { p: { A: [.08, .25], b: [.34, .7], c: [.66, .7], Z: [.92, .25], d: [.38, .16] }, f: 'A-b b-c c-Z A-d', o: 'b-c', cul: { d: 'phare' }, ant: 'b c', but: 'bateau' },
+    { p: { A: [.08, .5], b: [.3, .5], c: [.56, .22], e: [.76, .6], Z: [.92, .84], d: [.36, .84] }, f: 'A-b b-c c-e e-Z b-d', o: 'c-e', cul: { d: 'phare' }, ant: 'c e', but: 'bateau' }
   ];
   /* 7 ans : le chemin le plus court (compté en relais), puis la panne en route */
   R.reseaux = [
@@ -184,14 +185,14 @@
     { info: 'Les dauphins respirent avec des poumons.', img: 'dauphin', qui: 'Une spécialiste des animaux de la mer', quand: 'Ce mois-ci', ailleurs: 'Oui, dans deux encyclopédies', faible: 'rien', dit: 'Une spécialiste le dit, c’est récent, et deux encyclopédies sont d’accord.' },
     { info: 'La piscine rouvre samedi.', img: 'piscine', qui: 'La mairie du village', quand: 'Hier', ailleurs: 'Oui, sur l’affiche de la piscine', faible: 'rien', dit: 'La mairie le dit, c’était hier, et l’affiche dit pareil.' },
     { info: 'Les vers luisants fabriquent leur lumière.', img: 'ver', qui: 'Le musée des insectes', quand: 'Cette année', ailleurs: 'Oui, dans un livre et une revue', faible: 'rien', dit: 'Un musée le dit, c’est récent, et un livre dit pareil.' },
-    { info: 'Demain, l’école est fermée à cause de la neige.', img: 'neige', qui: 'La mairie du village', quand: 'Il y a trois ans', ailleurs: 'Oui, dans un vieux journal', faible: 'quand', dit: 'Ce message date d’il y a trois ans : ce « demain » est passé depuis longtemps !' },
-    { info: 'Le cirque arrive ce soir sur la place.', img: 'cirque', qui: 'Le directeur du cirque', quand: 'L’été dernier', ailleurs: 'Oui, sur une affiche déchirée', faible: 'quand', dit: 'Ce message date de l’été dernier. Le cirque est déjà reparti !' },
+    { info: 'Demain, l’école est fermée à cause de la neige.', img: 'neige', qui: 'La mairie du village', quand: 'Il y a trois ans', ailleurs: 'Oui, dans le journal du village', faible: 'quand', dit: 'Ce message date d’il y a trois ans : ce « demain » est passé depuis longtemps !' },
+    { info: 'Le cirque arrive ce soir sur la place.', img: 'cirque', qui: 'Le directeur du cirque', quand: 'L’été dernier', ailleurs: 'Oui, sur une affiche en ville', faible: 'quand', dit: 'Ce message date de l’été dernier. Le cirque est déjà reparti !' },
     { info: 'Le record du monde vient d’être battu !', img: 'coupe', qui: 'Une journaliste de sport', quand: 'Il y a dix ans', ailleurs: 'Oui, dans deux journaux de l’époque', faible: 'quand', dit: 'C’était vrai il y a dix ans. Depuis, tout a pu changer.' },
-    { info: 'Un dinosaure vivant nage dans le lac !', img: 'dino', qui: 'Monsieur Bobard, un promeneur', quand: 'Ce matin', ailleurs: 'Non, personne d’autre n’en parle', faible: 'ailleurs', dit: 'Une nouvelle aussi énorme serait dans tous les journaux. Personne d’autre n’en parle.' },
+    { info: 'Un dinosaure vivant nage dans le lac !', img: 'dino', qui: 'La gardienne du lac', quand: 'Ce matin', ailleurs: 'Non, personne d’autre n’en parle', faible: 'ailleurs', dit: 'Une nouvelle aussi énorme serait dans tous les journaux. Personne d’autre n’en parle.' },
     { info: 'Une vache a appris à lire !', img: 'vache', qui: 'Madame Tarin, fermière', quand: 'Cette semaine', ailleurs: 'Non, on ne le trouve nulle part', faible: 'ailleurs', dit: 'On ne trouve cette nouvelle nulle part ailleurs. On n’y croit pas tout de suite.' },
-    { info: 'Les biscuits Crocolune sont les meilleurs du monde.', img: 'biscuit', qui: 'La marque qui vend ces biscuits', quand: 'Cette semaine', ailleurs: 'Oui, un client les aime aussi', faible: 'qui', dit: 'Celui qui vend les biscuits a envie que tu les achètes. Il ne dira pas de mal !' },
+    { info: 'Les biscuits Crocolune sont les meilleurs du monde.', img: 'biscuit', qui: 'La marque qui vend ces biscuits', quand: 'Cette semaine', ailleurs: 'Oui, un client le pense aussi', faible: 'qui', dit: 'Celui qui vend les biscuits a envie que tu les achètes. Il ne dira pas de mal !' },
     { info: 'Demain, toute l’école va au zoo.', img: 'ecole', qui: 'Un message sans nom', quand: 'Ce matin', ailleurs: 'Oui, le zoo attend des classes demain', faible: 'qui', dit: 'On ne sait pas qui a écrit. On demande à la maîtresse ou au maître.' },
-    { info: 'Les baskets Zoomix font courir plus vite.', img: 'basket', qui: 'La marque qui vend ces baskets', quand: 'Ce mois-ci', ailleurs: 'Oui, un coureur les aime aussi', faible: 'qui', dit: 'La marque veut vendre ses baskets. On demande plutôt à quelqu’un qui ne vend rien.' }
+    { info: 'Les baskets Zoomix font courir plus vite.', img: 'basket', qui: 'La marque qui vend ces baskets', quand: 'Ce mois-ci', ailleurs: 'Oui, un coureur le pense aussi', faible: 'qui', dit: 'La marque veut vendre ses baskets. On demande plutôt à quelqu’un qui ne vend rien.' }
   ];
 
   /* 7 ans : les photos truquées. Les zones sont en unités du dessin (160 sur 100) */
@@ -274,7 +275,7 @@
   ];
   R.bavards = [
     { titre: 'Nino écrit à un joueur qu’il ne connaît pas', qui: 'tim', s: [['Salut !'], ['J’adore les volcans.'], ['Je m’appelle Nino Valbert.', 1, 'Son nom complet permet de le retrouver. Caché !'], ['Et toi, tu aimes quoi ?'], ['J’habite 12 rue des Tilleuls.', 1, 'Son adresse dit où il dort. Caché !']], non: 'Cette phrase ne dit ni qui il est, ni où il est. Elle peut rester.' },
-    { titre: 'Anouk écrit sur un forum de dessin', qui: 'lou', s: [['Voici mon dessin de licorne !'], ['Je suis à l’école des Marronniers.', 1, 'Le nom de l’école dit où la trouver. Caché !'], ['J’ai utilisé des feutres.'], ['Appelez-moi au 01 23 45 67 89.', 1, 'Un numéro, ça se garde. Caché !'], ['Vous préférez le bleu ou le rose ?']], non: 'Cette phrase ne dit ni qui elle est, ni où elle est. Elle peut rester.' },
+    { titre: 'Anouk écrit sur un forum de dessin', qui: 'lou', s: [['Voici mon dessin de licorne !'], ['Je suis à l’école des Marronniers.', 1, 'Le nom de l’école dit où la trouver. Caché !'], ['J’ai utilisé des feutres.'], ['Appelez-moi au 01 99 00 12 34.', 1, 'Un numéro, ça se garde. Caché !'], ['Vous préférez le bleu ou le rose ?']], non: 'Cette phrase ne dit ni qui elle est, ni où elle est. Elle peut rester.' },
     { titre: 'Ilyès répond à un inconnu dans un jeu', qui: 'sam', s: [['Bien joué !'], ['Je préfère le niveau de glace.'], ['Tous les mardis, je rentre seul à 17 heures.', 1, 'Un inconnu saurait quand il est seul. Caché !'], ['Mon mot de passe est banane-rigolote.', 1, 'Un mot de passe est secret. Il doit même en changer !'], ['On refait une partie ?']], non: 'Cette phrase ne dit ni qui il est, ni où il est. Elle peut rester.' },
     { titre: 'Jade commente une vidéo de chats', qui: 'zoe', s: [['Trop drôle, ce chat !'], ['Je joue au foot au club de Valjoli.', 1, 'Son club dit où la trouver chaque semaine. Caché !'], ['Le mien dort tout le temps.'], ['Voici ma photo devant ma maison.', 1, 'Cette photo montre son visage et où elle habite. Caché !'], ['J’en veux un autre !']], non: 'Cette phrase ne dit ni qui elle est, ni où elle est. Elle peut rester.' }
   ];
@@ -284,7 +285,7 @@
     { img: 'dtortue', mot: 'tortue', ok: 1 }, { img: 'violon', mot: 'violon', ok: 1 }, { img: 'nuage', mot: 'nuage', ok: 1 }, { img: 'crepe', mot: 'crêpe', ok: 1 },
     { img: 'fusee', mot: 'fusée', ok: 1 }, { img: 'botte', mot: 'botte', ok: 1 }, { img: 'zouf', mot: 'zoufli', ok: 1 }, { img: 'blop', mot: 'blopou', ok: 1 }, { img: 'cactus', mot: 'cactus', ok: 1 }, { img: 'parapluie', mot: 'parapluie', ok: 1 },
     { img: 'etiquette', mot: 'ton prénom', aide: 'Ton prénom, tout le monde le connaît. C’est la première chose qu’on essaie.' },
-    { img: 'chiffres', mot: '1234', aide: '1234 est le code le plus essayé du monde !' },
+    { img: 'chiffres', mot: '1234', aide: '1234 est un des codes les plus utilisés du monde. Tout le monde l’essaie !' },
     { img: 'gateau', mot: 'ta date de naissance', aide: 'Tes copains connaissent ton anniversaire. C’est trop facile.' },
     { img: 'chat', mot: 'le nom de ton chat', aide: 'Ceux qui te connaissent savent comment s’appelle ton chat.' },
     { img: 'cadenas', mot: 'motdepasse', aide: 'Beaucoup de gens écrivent « motdepasse ». C’est vite deviné !' },
@@ -368,7 +369,7 @@
     demander: [{ id: 'seul', img: 'pouce', mot: 'Je peux' }, { id: 'grand', img: 'cloche', mot: 'Je demande' }],
     ecran: [{ id: 'ecran', img: 'tablette', mot: 'Écran' }, { id: 'sans', img: 'soleil', mot: 'Sans écran' }],
     coffre: [{ id: 'coffre', img: 'coffre', mot: 'Je le garde pour moi' }, { id: 'dire', img: 'bulle', mot: 'Je peux le dire' }],
-    aqui: [{ id: 'oui', img: 'cle', mot: 'Oui, il peut le savoir' }, { id: 'non', img: 'cadenas', mot: 'Non, c’est secret' }],
+    aqui: [{ id: 'oui', img: 'cle', mot: 'Oui, je peux le dire' }, { id: 'non', img: 'cadenas', mot: 'Non, c’est secret' }],
     courrier: [{ id: 'normal', img: 'boite', mot: 'Message normal' }, { id: 'piege', img: 'hamecon', mot: 'Piège !' }],
     reagir: [{ id: 'aide', img: 'coeur', mot: 'Ça aide' }, { id: 'pire', img: 'orage', mot: 'Ça empire' }]
   };
@@ -646,7 +647,7 @@
       if (typeof o[k] === 'string') o[k] = M.typo(o[k]); else typo(o[k], vu);
     });
   }
-  M.typo = function (s) { return s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); };
+  M.typo = function (s) { return s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/-(t-)?(?=(je|tu|il|elle|on|ils|elles|moi|le|la|les|lui|toi|ce)(?![a-zà-ÿ]))/g, function (m) { return m.replace(/-/g, '-\u2060'); }); };
   typo(M, []);
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
   if (typeof window !== 'undefined') window.Internet = M;

@@ -126,7 +126,7 @@ h1 .or { color: var(--or); }
 .im > img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .boite > .im, .option > .im, .mobile > .im, .g-lieux .cible > .im { flex: 1 1 0; min-height: 42%; width: 100%; min-width: 0; }
 .option > .im svg, .mobile > .im svg, .boite > .im svg { position: relative; }
-.mot { flex: none; max-width: 100%; overflow-wrap: break-word; }
+.mot { flex: none; max-width: 100%; }
 .option, .cible, .mobile, .btn { box-shadow: 0 4px 0 var(--bord); }
 .option:not(:disabled):active { transform: translateY(4px); box-shadow: none; }
 .option.ok { background: #c9f0c4; } .option.faux { background: #e4e0ee; opacity: .62; }
@@ -142,7 +142,7 @@ h1 .or { color: var(--or); }
 .btn .im { width: 1.7em; height: 1.7em; }
 
 /* tri */
-.carte { background: #fff; } .t-tri .bac { cursor: pointer; }
+.carte { background: #fff; } .fini { background: none; pointer-events: none; } .t-tri .bac { cursor: pointer; }
 .t-tri .bac .im { min-height: 40%; } .bac[data-b="gentil"], .bac[data-b="seul"], .bac[data-b="vrai"], .bac[data-b="normal"], .bac[data-b="aide"], .bac[data-b="oui"], .bac[data-b="dire"], .bac[data-b="sans"] { background: #dcf3e0; }
 .bac[data-b="pas"], .bac[data-b="grand"], .bac[data-b="dessin"], .bac[data-b="piege"], .bac[data-b="pire"], .bac[data-b="non"], .bac[data-b="coffre"], .bac[data-b="ecran"] { background: #ffe4cf; }
 .reste { display: flex; gap: 6px; justify-content: center; }
@@ -170,9 +170,9 @@ h1 .or { color: var(--or); }
 .g-cases .cible, .g-duo .cible { background: rgba(255, 248, 234, .3); border-style: dashed; box-shadow: none; color: #fff; } .g-cases .cible.plein, .g-duo .cible.plein { background: #c9f0c4; border-style: solid; color: var(--nuit); }
 .g-cases .cible > .numero, .g-duo .cible > .numero { font-size: 1.7em; } .g-cases .cible.appel, .g-duo .cible.appel { background: rgba(255, 240, 168, .65); }
 .g-cases .cible .recu, .g-duo .cible .recu { position: static; } .g-cases .mobile, .g-duo .mobile { background: linear-gradient(#f2c283 0 12%, #e9b06c 12% 100%); color: var(--nuit); }
-.g-duo .mobile { border-top: 9px solid var(--teinte); } .g-duo .cible { border-color: var(--teinte); }
+.g-duo .mobile { border-top: 9px solid var(--teinte); } .g-duo .cible { border-color: var(--teinte); flex-direction: row; gap: 6px; } .g-duo .cible.plein { flex-direction: column; gap: 4%; }
 .lisible { background: #fff; font-size: var(--f, 24px); }
-.pour { font-size: .82em; } .pour b { color: var(--nuit); }
+.pour { font-size: max(14px, 1em); } .pour b { color: var(--nuit); }
 
 /* réseau */
 .noeud { position: absolute; border-radius: 50%; background: var(--creme); border: var(--trait) solid var(--bord); padding: 0; box-shadow: 0 4px 0 var(--bord); }
@@ -220,19 +220,19 @@ h1 .or { color: var(--or); }
 
 /* l'enquête */
 .une { flex-direction: row; gap: 14px; background: #fff; justify-content: center; } .une .im { flex: 0 0 auto; height: 100%; width: var(--l, 90px); min-height: 0; } .une .mot { flex: 0 1 auto; font-weight: 800; }
-.preuve .im { flex: 1 1 0; min-height: 30%; } .preuve small { font-size: .84em; color: var(--bleu2); font-weight: 800; flex: none; } .preuve.ouvert { background: #fff; } .preuve.ouvert .im { display: none; }
+.preuve .im { flex: 1 1 0; min-height: 30%; } .preuve small { font-size: max(14px, .84em); color: var(--bleu2); font-weight: 800; flex: none; } .preuve.ouvert { background: #fff; } .preuve.ouvert .im { display: none; }
 .preuve.vu { background: #e4e0ee; }
 
 /* les zones à toucher */
 .cliche { border: max(6px, var(--u)) solid #fff; background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 4px 0 rgba(42, 35, 80, .5); } .cliche svg { overflow: hidden; }
 .loupe { position: absolute; border-radius: 18px; } .loupe.vu { background: rgba(255, 255, 255, .28); } .loupe.trouve { border: 5px solid var(--rouge); box-shadow: 0 0 0 3px #fff; }
-.article { justify-content: flex-start; padding: 6px 8px; gap: 2px; background: #fff; overflow: hidden; } .article .im { flex: 1 1 0; min-height: 24%; } .article b { font-weight: 800; line-height: 1.05; flex: none; } .article small { font-size: .82em; line-height: 1.12; flex: none; } .article u { text-decoration: none; font-size: .74em; color: #5e5788; align-self: flex-start; flex: none; line-height: 1.1; }
+.article { justify-content: flex-start; padding: 6px 8px; gap: 2px; background: #fff; overflow: hidden; } .article .im { flex: 1 1 0; min-height: 24%; } .article b { font-weight: 800; line-height: 1.05; flex: none; } .article small { font-size: max(12px, .82em); line-height: 1.12; flex: none; } .article u { text-decoration: none; font-size: max(12px, .74em); color: #5e5788; align-self: flex-start; flex: none; line-height: 1.1; }
 .option.trouve { background: #ffe08a; border-color: var(--rouge); } .option.vu { background: #e4e0ee; }
 .phrase { align-items: flex-start; text-align: left; background: #fff; border-radius: 18px 18px 18px 4px; padding: 5px 14px; } .phrase .mot { width: 100%; } .phrase.cachee .mot { background: var(--nuit); color: var(--nuit); border-radius: 8px; } .phrase.cachee { background: #c9f0c4; }
 .entete { display: flex; align-items: center; justify-content: center; gap: 10px; color: #fff; font-size: var(--f, 20px); } .entete .im { flex: none; height: 100%; aspect-ratio: 1; }
 
 /* la machine sûre d'elle */
-.dires { position: relative; background: #d9fbff; font-size: var(--f, 22px); } .dires em { font-size: .8em; background: var(--rouge); color: #fff; padding: .05em .7em; border-radius: 99px; flex: none; }
+.dires { position: relative; background: #d9fbff; font-size: var(--f, 22px); } .dires em { font-size: max(12px, .8em); background: var(--rouge); color: #fff; padding: .05em .7em; border-radius: 99px; flex: none; }
 .preuves { background: #fffbe0; font-size: var(--f, 18px); }
 
 /* ───────── la fête, le coin des parents ───────── */

@@ -65,7 +65,7 @@
     if (txt) jeu.parle = txt;
     if (memo.muet || !synth || !txt || (age === 7 && !force)) return;          // à 7 ans on lit ; la voix ne vient que si on touche la chouette
     try {
-      synth.cancel(); var u = new SpeechSynthesisUtterance(String(txt).replace(/[«»]/g, '').replace(/\bHa ha\b/g, 'Ha, ha'));
+      synth.cancel(); var u = new SpeechSynthesisUtterance(String(txt).replace(/[«»\u2060]/g, '').replace(/\bHa ha\b/g, 'Ha, ha'));
       u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.1; if (voix) u.voice = voix; synth.speak(u);
     } catch (e) { /* pas de voix : les images suffisent */ }
   }
@@ -113,7 +113,7 @@
   function deborde(e) { if (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) return true; return $$('.mot, b, small, .fente', e).some(function (m) { return m.scrollWidth > m.clientWidth + 1 && m.clientWidth > 0; }); }
   function memeTaille(l, max, min) {
     l = l.filter(function (e) { return e.textContent.trim() && e.clientWidth; }); if (!l.length) return;
-    var f = Math.round(max * borne(Math.min(innerWidth, innerHeight * 1.45) / 1000, 0.8, 1.25)), k;
+    var grand = Math.min(innerWidth, innerHeight) >= 700, f = Math.round(max * borne(Math.min(innerWidth, innerHeight * 1.45) / 1000, grand ? 1.15 : 0.8, 1.25)), k;      // une tablette debout écrit aussi gros que couchée
     for (; f > min; f--) { l.forEach(function (e) { e.style.setProperty('--f', f + 'px'); }); for (k = 0; k < l.length; k++) if (deborde(l[k])) break; if (k === l.length) return; }
     l.forEach(function (e) { e.style.setProperty('--f', min + 'px'); });
   }
@@ -264,7 +264,7 @@
       var S = jeu.S, it = d.items[S.k]; if (jeu.bloque || jeu.gagnee || !it) return;
       if (b.dataset.b !== it.bac) { faute(it.aide, $('.carte', scene)); return; }
       jeu.bloque = true; S.k++; sons.pose(); anime(b, 'pop'); juste(); $('.carte', scene).style.visibility = 'hidden'; eclats(b, 6); var moi = this;
-      plusTard(function () { jeu.bloque = false; if (S.k >= d.items.length) { $('.reste', scene).innerHTML = d.items.map(function () { return '<i class="ok"></i>'; }).join(''); gagne(b); return; } moi.carte(d); if (age === 4) dire(d.items[S.k].mot); }, 420);
+      plusTard(function () { jeu.bloque = false; if (S.k >= d.items.length) { $('.reste', scene).innerHTML = d.items.map(function () { return '<i class="ok"></i>'; }).join(''); $('.carte', scene).remove(); scene.insertAdjacentHTML('beforeend', '<span class="im carte fini">' + D.entiere('joie', { ailes: 'haut' }) + '</span>'); gagne(b); return; } moi.carte(d); if (age === 4) dire(d.items[S.k].mot); }, 420);
     },
     depose: function (e, c, d) { this.range(c, d); },
     touche: function (e, d) { if (age === 4) dire(d.items[jeu.S.k].mot); anime(e, 'pop'); sons.tic(); $$('.bac', scene).forEach(function (b) { anime(b, 'indice'); }); },
@@ -389,7 +389,7 @@
     // le doigt peut aussi glisser le long du câble
     bas: function (ev, d) { var n = ev.target.closest && ev.target.closest('.noeud'); if (!n || jeu.S.tenu !== null && jeu.S.tenu !== undefined) return; jeu.S.tenu = ev.pointerId; jeu.S.glisse = false; jeu.S.refus = n.dataset.n; },
     suit: function (ev, d) {
-      var S = jeu.S; if (S.tenu !== ev.pointerId) return; var r = scene.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, moi = this;
+      var S = jeu.S; if (S.tenu !== ev.pointerId) return; if (!ev.buttons) { S.tenu = null; S.glisse = false; return; } var r = scene.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, moi = this;
       Object.keys(d.g.places).forEach(function (k) { var q = moi.pos(k, d, scene.clientWidth, scene.clientHeight); if (Math.hypot(q[0] - x, q[1] - y) < S.t * 0.42 && k !== S.refus) { S.refus = k; S.glisse = true; moi.vers(k, d, true); } });
     },
     haut: function (ev) { var S = jeu.S; if (S.tenu !== ev.pointerId) return; S.tenu = null; if (S.glisse) setTimeout(function () { S.glisse = false; }, 40); },
@@ -482,7 +482,7 @@
       if (nom === 'sonne') { sons.cloche(); $('.acteur', scene).innerHTML = D.un('mcalin'); anime($('.acteur', scene), 'pop'); b.style.visibility = 'hidden'; poser('J’arrive ! Tu as bien fait de m’appeler. On se fait un câlin ?', 'info'); apres(2600); return; }
       sons.oui(); eclats(b, 8); apres(650);
     },
-    bas: function (ev) { if (ev.target.closest('.volet')) jeu.S.vx = ev.clientX; }, suit: function (ev, d) { var v = $('.volet:not(.tourne)', scene); if (v && jeu.S.vx !== undefined && jeu.S.vx !== null && Math.abs(ev.clientX - jeu.S.vx) > 40) { jeu.S.vx = null; this.clic(v, d); } }, haut: function () { jeu.S.vx = null; },
+    bas: function (ev) { if (ev.target.closest('.volet')) jeu.S.vx = ev.clientX; }, suit: function (ev, d) { var v = $('.volet:not(.tourne)', scene); if (!ev.buttons) jeu.S.vx = null; if (v && jeu.S.vx !== undefined && jeu.S.vx !== null && Math.abs(ev.clientX - jeu.S.vx) > 40) { jeu.S.vx = null; this.clic(v, d); } }, haut: function () { jeu.S.vx = null; },
     solution: function () { return { sorte: jeu.bloque ? 'attend' : 'geste', bon: '.agir' }; }
   };
 
@@ -531,7 +531,7 @@
     debut: function (d) {
       jeu.S = { ouverts: {}, n: 0 }; scene.innerHTML = '<div class="boite une">' + im(d.q.img) + '<span class="mot">' + d.q.info + '</span></div><div class="zone">' + Object.keys(INDICES).map(function (k) { return '<button type="button" class="option preuve" data-k="' + k + '"><small>' + INDICES[k][0] + '</small>' + im(INDICES[k][1]) + '</button>'; }).join('') + '</div><button type="button" class="btn rien" data-k="rien">' + im('pouce') + 'Rien ne cloche</button>';
     },
-    place: function (w, h) { var hu = Math.min(h * 0.29, 170), b = 56, W = Math.min(w, 900), u = $('.une', scene); cadre(u, (w - W) / 2, 0, W, hu); u.style.setProperty('--l', Math.min(hu * 0.85, W * 0.24) + 'px'); memeTaille([u], 34, 15); var z = Math.min(h - hu - b - 26, 330); ranger($('.zone', scene), 0, hu + 10, w, z, { rmin: 0.75, rmax: 4, wmax: 290, f: 25, jeu: 10 }); var r = $('.rien', scene), l = Math.min(w, 320); cadre(r, (w - l) / 2, hu + z + 18, l, b); },
+    place: function (w, h) { var hu = Math.min(h * 0.29, 170), b = 56, W = Math.min(w, 900), u = $('.une', scene), z = Math.min(h - hu - b - 26, h > w ? (w > 560 ? w * 0.42 : w * 1.05) : 330), y = Math.max(0, (h - hu - z - b - 30) / 3); cadre(u, (w - W) / 2, y, W, hu); u.style.setProperty('--l', Math.min(hu * 0.85, W * 0.24) + 'px'); memeTaille([u], 34, 15); ranger($('.zone', scene), 0, y + hu + 10, w, z, { rmin: 0.75, rmax: 4, wmax: 290, f: 25, jeu: 10 }); var r = $('.rien', scene), l = Math.min(w, 320); cadre(r, (w - l) / 2, y + hu + z + 18, l, b); },
     clic: function (b, d) {
       var S = jeu.S, k = b.dataset.k, q = d.q; if (!k || jeu.gagnee || jeu.bloque) return;
       if (b.classList.contains('preuve') && !S.ouverts[k]) { S.ouverts[k] = 1; S.n++; sons.fenetre(); b.classList.add('ouvert'); b.insertAdjacentHTML('beforeend', '<span class="mot">' + q[k] + '</span>'); placer(); anime(b, 'pop'); if (S.n === 3) { d.txt = M.typo('Touche l’indice qui cloche, ou « Rien ne cloche ».'); jeu.bloque = true; plusTard(function () { jeu.bloque = false; }, 450); poser(d.txt, 'info'); } return; }
@@ -567,11 +567,11 @@
   }, function (w, h) { ranger($('.zone', scene), 0, 0, Math.min(w, 1100), h, { cols: w > h * 1.05 ? 3 : 2, rmin: 0.7, rmax: 2.2, f: 23, fmin: 12, jeu: w < 600 ? 8 : 12 }); var z = $('.zone', scene); z.style.left = (w - Math.min(w, 1100)) / 2 + 'px'; });
   T.texte = chercher(function (d) { return d.phrases; }, function (d) {
     scene.innerHTML = '<div class="entete">' + im(d.qui) + '<span class="mot">' + d.titre + '</span></div><div class="zone">' + d.phrases.map(function (p, k) { return '<button type="button" class="option phrase" data-k="' + k + '"><span class="mot">' + p.mot + '</span></button>'; }).join('') + '</div>';
-  }, function (w, h, d) { var e = borne(h * 0.15, 44, 100), W = Math.min(w, 860); cadre($('.entete', scene), (w - W) / 2, 0, W, e); memeTaille([$('.entete', scene)], 26, 13); ranger($('.zone', scene), (w - W) / 2, e + 8, W, h - e - 8, { cols: 1, rmin: 1, hmax: 96, f: 27, fmin: 13, jeu: h < 340 ? 6 : 10 }); });
+  }, function (w, h, d) { var e = borne(h * 0.15, 44, 100), W = Math.min(w, 860), n = d.phrases.length, H = Math.min(h - e - 8, n * 112), y = (h - e - 8 - H) / 3; cadre($('.entete', scene), (w - W) / 2, y, W, e); memeTaille([$('.entete', scene)], 26, 13); ranger($('.zone', scene), (w - W) / 2, y + e + 8, W, H, { cols: 1, rmin: 1, hmax: 96, f: 27, fmin: 13, jeu: h < 340 ? 6 : 10 }); });
 
   /* ═════════ la machine sûre d'elle : vrai ou faux, preuve à l'appui ═════════ */
   T.robot = {
-    debut: function (d) { sons.robot(); scene.innerHTML = '<span class="im machine">' + D.un('robot') + '</span><div class="boite dires"><span class="mot">« ' + d.q.dit + ' »</span><em>Sûr à 100 %</em></div><div class="boite preuves">' + im(d.q.img) + '<span class="mot">' + d.q.preuve + '</span></div><div class="zone"><button type="button" class="option" data-v="1">' + im('coche') + '<span class="mot">C’est vrai</span></button><button type="button" class="option" data-v="0">' + im('croix') + '<span class="mot">C’est faux</span></button></div>'; },
+    debut: function (d) { sons.robot(); scene.innerHTML = '<span class="im machine">' + D.un('robot') + '</span><div class="boite dires"><span class="mot">' + M.typo('« ' + d.q.dit + ' »') + '</span><em>Sûr à 100 %</em></div><div class="boite preuves">' + im(d.q.img) + '<span class="mot">' + d.q.preuve + '</span></div><div class="zone"><button type="button" class="option" data-v="1">' + im('coche') + '<span class="mot">C’est vrai</span></button><button type="button" class="option" data-v="0">' + im('croix') + '<span class="mot">C’est faux</span></button></div>'; },
     place: function (w, h) {
       var m = $('.machine', scene), b = $('.dires', scene), p = $('.preuves', scene), z = $('.zone', scene);
       if (w > h * 1.1) { var g = w * 0.47, s = Math.min(h * 0.38, g * 0.36); cadre(m, 0, h * 0.02, s, s); cadre(b, s + 10, 0, g - s - 10, Math.max(s, 96)); var y = Math.max(s, 96) + 12; ranger(z, 0, y, g, h - y, { cols: 2, rmin: 0.8, rmax: 1.5, hmax: 220, f: 27 }); cadre(p, g + 14, 0, w - g - 14, h - 6); }
@@ -628,6 +628,8 @@
   });
   [['pointerdown', 'bas'], ['pointermove', 'suit'], ['pointerup', 'haut'], ['pointercancel', 'haut']].forEach(function (x) { scene.addEventListener(x[0], function (ev) { if (jeu.T && jeu.d && jeu.T[x[1]] && !jeu.gagnee) jeu.T[x[1]](ev, jeu.d); }); });
   scene.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+  document.addEventListener('dragstart', function (ev) { ev.preventDefault(); });                                // sinon la souris emporte l'image au lieu de la pièce
+  scene.addEventListener('touchmove', function (ev) { if (ev.cancelable) ev.preventDefault(); }, { passive: false });      // sinon, après un glisser rapide, Chrome avale le toucher suivant
   document.addEventListener('keydown', function (ev) { if (ev.key !== 'Escape') return; if (!coin.hidden) fermerCoin(); else if (document.body.dataset.ecran !== 'accueil') reculer(); });
   var refait = 0; function redessine() { clearTimeout(refait); refait = setTimeout(function () { if (document.body.dataset.ecran === 'carte') placerCarte(); else placer(); }, 50); }
   window.addEventListener('resize', redessine); if (document.fonts && document.fonts.ready) document.fonts.ready.then(redessine);
