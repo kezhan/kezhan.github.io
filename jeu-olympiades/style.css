@@ -159,12 +159,12 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 6)); line-height: 1.
 @media (orientation: landscape) and (max-height: 560px) { .reps { gap: 8px; } .option { padding: 4px 8px; min-height: 46px; } .option .dessin { height: 17vh; max-height: none; } }
 
 /* le tableau des médailles */
-.medailles { border-collapse: separate; border-spacing: 0; background: var(--papier); border-radius: calc(var(--u) * 2.4); box-shadow: var(--ombre); overflow: hidden; font-size: max(17px, min(calc(var(--u) * 3.2), 3.4vh)); font-weight: 800; }
+.medailles { border-collapse: separate; border-spacing: 0; background: var(--papier); border-radius: calc(var(--u) * 2.4); box-shadow: var(--ombre); overflow: hidden; font-size: max(17px, min(calc(var(--u) * 3.2), 4.2vh)); font-weight: 800; }
 .medailles th, .medailles td { padding: max(3px, min(calc(var(--u) * .7), .6vh)) max(10px, calc(var(--u) * 2.2)); text-align: center; border-bottom: 2px solid #e6eef6; }
 .medailles tbody tr:last-child > * { border-bottom: 0; }
-.medailles thead th { background: #e6f3fc; } .medailles thead .dessin { display: block; width: max(28px, min(calc(var(--u) * 5.6), 5.4vh)); height: max(28px, min(calc(var(--u) * 5.6), 5.4vh)); margin: auto; }
+.medailles thead th { background: #e6f3fc; } .medailles thead .dessin { display: block; width: max(28px, min(calc(var(--u) * 5.6), 6.4vh)); height: max(28px, min(calc(var(--u) * 5.6), 6.4vh)); margin: auto; }
 .medailles tbody th { display: flex; align-items: center; gap: max(6px, calc(var(--u) * 1)); text-align: left; }
-.medailles tbody .dessin { flex: none; width: max(28px, min(calc(var(--u) * 5.4), 5.4vh)); height: max(28px, min(calc(var(--u) * 5.4), 5.4vh)); }
+.medailles tbody .dessin { flex: none; width: max(28px, min(calc(var(--u) * 5.4), 6.4vh)); height: max(28px, min(calc(var(--u) * 5.4), 6.4vh)); }
 .medailles .eq { font-size: max(15px, calc(var(--u) * 2.4)); }
 .medailles .tot { background: #fff3d1; font-size: max(15px, calc(var(--u) * 2.6)); } .medailles thead .tot { background: #ffe9ad; }
 .medailles .trou { color: var(--rouge2); background: #ffe3e0; }
