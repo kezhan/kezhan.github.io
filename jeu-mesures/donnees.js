@@ -73,6 +73,11 @@
   M.LONGS = [{ nom: 'nuit', dit: 'dormir toute la nuit' }, { nom: 'fleur', dit: 'regarder une fleur pousser' }, { nom: 'maison', dit: 'construire une maison' }, { nom: 'gateau', dit: 'faire cuire un gâteau' }];
   M.INSTRUMENTS = { regle: 'la règle', ruban: 'le mètre ruban', balance: 'la balance', verre: 'le verre gradué', chrono: 'le chronomètre' };
   M.UNITES = { mm: 'millimètre', cm: 'centimètre', m: 'mètre', km: 'kilomètre', g: 'gramme', kg: 'kilogramme', L: 'litre', dL: 'décilitre', cL: 'centilitre', s: 'seconde', min: 'minute', h: 'heure' };
+  // ce que mesure chaque instrument, chaque unité ; et les unités, de la plus petite à la plus grande
+  M.SERT = { regle: 'une longueur', ruban: 'une longueur', balance: 'une masse', verre: 'une contenance', chrono: 'une durée' };
+  M.MESURE = { mm: 'une longueur', cm: 'une longueur', m: 'une longueur', km: 'une longueur', g: 'une masse', kg: 'une masse', L: 'une contenance', dL: 'une contenance', cL: 'une contenance', s: 'une durée', min: 'une durée', h: 'une durée' };
+  M.ORDRE = ['mm', 'cm', 'm', 'km', 'g', 'kg', 'cL', 'dL', 'L', 's', 'min', 'h'];
+  function leLa(u) { return ({ s: 'La ', min: 'La ', h: 'L’' }[u] || 'Le ') + M.UNITES[u]; }
   M.QUESTIONS = [
     { quoi: 'la longueur d’un clou', picto: 'clou', instrument: 'regle', unite: 'cm', unites: ['cm', 'm', 'kg'] },
     { quoi: 'la longueur d’une fourmi', picto: 'fourmi', instrument: 'regle', unite: 'mm', unites: ['mm', 'm', 'km'] },
@@ -101,7 +106,7 @@
   function touche(r, sorte, sens, n, mot, decale) {
     var t = tailles(r, n), S = M.SORTES[sorte], grand = mot === 'long' || mot === 'grand', rep = t.indexOf(grand ? Math.max.apply(null, t) : Math.min.apply(null, t));
     var adj = { long: ['long', 'longue'], court: ['court', 'courte'], grand: ['grand', 'grande'], petit: ['petit', 'petite'] }[mot][S.f ? 1 : 0];
-    return { type: 'touche', sorte: sorte, sens: sens, q: mot, rep: rep, dit: 'Touche ' + S.un + (S.f ? ' la plus ' : ' le plus ') + adj + '.',
+    return { type: 'touche', sorte: sorte, sens: sens, q: mot, rep: rep, decale: !!decale, cherche: (S.f ? 'la plus ' : 'le plus ') + adj, dit: 'Touche ' + S.un + (S.f ? ' la plus ' : ' le plus ') + adj + '.',
       objets: t.map(function (x) { return { t: x, dec: decale ? ent(r, 0, 100 - x) : 0 }; }) };
   }
   function ranger(r, sorte, n, ordre) {
@@ -138,7 +143,7 @@
       lourd('ballon', pris(r, ['boule', 'cle', 'pomme']), 'lourd'), billes(pris(r, ['cle', 'pomme'])), billes(pris(r, ['ourson', 'pot', 'marteau']))];
   };
   GEN[4].bocaux = function (r) {
-    function remplir(cible, depart, tol, dit) { return { type: 'remplir', cible: cible, depart: depart, tol: tol, dit: dit }; }
+    function remplir(cible, depart, tol, dit) { return { type: 'remplir', cible: cible, depart: depart, tol: tol, dit: dit, voix: dit + (depart < cible ? ' Garde le doigt sur le robinet.' : ' Garde le doigt sur le bouton du milieu.') + ' Quand c’est prêt, touche la coche.' }; }
     var mot = pris(r, ['plein', 'vide', 'moitie']), niveaux = melange(r, [0, 0.5, 1]), quart = pris(r, [0.25, 0.75]);
     return [remplir(1, 0, 0.08, 'Ouvre le robinet et remplis le bocal en entier\u00a0: il doit être plein.'),
       { type: 'bocaux', niveaux: niveaux, q: mot, rep: niveaux.indexOf({ plein: 1, vide: 0, moitie: 0.5 }[mot]), dit: 'Touche le bocal ' + { plein: 'plein', vide: 'vide', moitie: 'à moitié plein' }[mot] + '.' },
@@ -177,7 +182,7 @@
   };
   GEN[7].tracer = function (r) {
     var a = ent(r, 3, 5), b = ent(r, 6, 9), c = ent(r, 2, 8) * 10 + 5, d = sansDizaine(r, 23, 67), e = sansDizaine(r, 31, 68);
-    function un(mm, cm, texte) { return { type: 'tracer', mm: mm, regle: { cm: cm, debut: 0 }, dit: 'Trace un trait de ' + texte + '. Pose le zéro de la règle sur le point, puis tire le crayon.' }; }
+    function un(mm, cm, texte) { return { type: 'tracer', mm: mm, regle: { cm: cm, debut: 0 }, but: 'un trait de ' + texte, dit: 'Trace un trait de ' + texte + '. Pose le zéro de la règle sur le point, puis tire le crayon.' }; }
     return [un(a * 10, 10, q(a, 'cm')), un(b * 10, 10, q(b, 'cm')), un(c, 10, cmmm(c)), un(d, 7, q(d, 'mm')), un(e, 7, cmmm(e))];
   };
   GEN[7].metre = function (r) {
@@ -227,37 +232,38 @@
     });
   };
   function compare(ta, va, tb, vb, pareil) {
-    return { type: 'compare', a: { t: ta, v: va }, b: { t: tb, v: vb }, rep: va < vb ? '<' : va > vb ? '>' : '=', pareil: pareil,
+    return { type: 'compare', voix: 'Compare ' + ta + ' et ' + tb + '. Quel signe va entre les deux\u00a0?', a: { t: ta, v: va }, b: { t: tb, v: vb }, rep: va < vb ? '<' : va > vb ? '>' : '=', pareil: pareil,
       dit: 'Compare\u00a0: quel signe va entre les deux étiquettes\u00a0?' };
   }
   GEN[7].convertir = function (r) {
     var a = ent(r, 2, 9), b = ent(r, 2, 9), m = ent(r, 1, 2), c = ent(r, 1, 9) * 5, autre = m * 100 + c + pris(r, [-15, -5, 0, 0, 5, 10]), l = ent(r, 2, 5);
-    function conv(texte, u, v, aide) { return { type: 'conv', texte: texte, champs: champs([u], [v]), memo: aide, dit: 'Complète l’égalité. ' + aide + '.' }; }
+    function conv(texte, u, v, aide, methode) { return { type: 'conv', texte: texte, champs: champs([u], [v]), memo: aide, methode: methode, voix: 'Complète l’égalité. ' + texte + '\u00a0?', dit: 'Complète l’égalité. ' + aide + '.' }; }
+    function fois(k, une) { return 'C’est ' + k + ' fois ' + une + '. Compte de ' + une.replace(/\D+$/, '') + ' en ' + une.replace(/\D+$/, '') + '.'; }
     var d5 = pris(r, [0, 1, 2]) , k = ent(r, 1, 3), gk = k * 1000 + pris(r, [-200, -100, 0, 100, 200]), dl = l * 10 + pris(r, [-5, 0, 5]);
     return [
-      conv(q(a, 'm') + ' = … cm', 'cm', a * 100, '1' + NB + 'm = 100' + NB + 'cm'),
-      conv(q(b, 'kg') + ' = … g', 'g', b * 1000, '1' + NB + 'kg = ' + q(1000, 'g')),
+      conv(q(a, 'm') + ' = … cm', 'cm', a * 100, '1' + NB + 'm = 100' + NB + 'cm', fois(a, q(100, 'cm'))),
+      conv(q(b, 'kg') + ' = … g', 'g', b * 1000, '1' + NB + 'kg = ' + q(1000, 'g'), fois(b, q(1000, 'g'))),
       compare(mcm(m * 100 + c), m * 100 + c, q(autre, 'cm'), autre, 'cm'),
-      d5 === 0 ? conv(mcm(m * 100 + c + 5) + ' = … cm', 'cm', m * 100 + c + 5, '1' + NB + 'm = 100' + NB + 'cm')
-        : d5 === 1 ? conv(q(l, 'L') + ' = … dL', 'dL', l * 10, '1' + NB + 'L = 10' + NB + 'dL') : conv(q(l, 'L') + ' = … cL', 'cL', l * 100, '1' + NB + 'L = 100' + NB + 'cL'),
+      d5 === 0 ? conv(mcm(m * 100 + c + 5) + ' = … cm', 'cm', m * 100 + c + 5, '1' + NB + 'm = 100' + NB + 'cm', 'Change d’abord ' + q(m, 'm') + ' en centimètres, puis ajoute les ' + q(c + 5, 'cm') + '.')
+        : d5 === 1 ? conv(q(l, 'L') + ' = … dL', 'dL', l * 10, '1' + NB + 'L = 10' + NB + 'dL', fois(l, q(10, 'dL'))) : conv(q(l, 'L') + ' = … cL', 'cL', l * 100, '1' + NB + 'L = 100' + NB + 'cL', fois(l, q(100, 'cL'))),
       pris(r, [0, 1]) ? compare(q(k, 'kg'), k * 1000, q(gk, 'g'), gk, 'g') : compare(q(dl, 'dL'), dl, q(l, 'L'), l * 10, 'dL')
     ];
   };
   var PROBLEMES = [
-    function (r) { var c = ent(r, 3, 17) * 5; return { texte: 'Une planche mesure 1' + NB + 'm. Bricole scie un morceau de ' + q(c, 'cm') + '. Combien de centimètres reste-t-il\u00a0?', u: 'cm', v: 100 - c, calcul: '1' + NB + 'm = 100' + NB + 'cm, et 100 − ' + c + ' = ' + (100 - c), picto: 'regle' }; },
-    function (r) { var n = ent(r, 2, 4), p = pris(r, [200, 250]); return { texte: 'Un sac de clous pèse ' + q(p, 'g') + '. Combien pèsent ' + n + ' sacs\u00a0?', u: 'g', v: n * p, calcul: Array(n).fill(p).join(' + ') + ' = ' + nombre(n * p) + (n * p === 1000 ? ', c’est 1' + NB + 'kg' : ''), picto: 'balance' }; },
-    function (r) { var a = ent(r, 2, 4), b = ent(r, 1, 3); return { texte: 'Un seau contient 10' + NB + 'L d’eau. Bricole en verse ' + q(a, 'L') + ', puis encore ' + q(b, 'L') + '. Combien de litres reste-t-il\u00a0?', u: 'L', v: 10 - a - b, calcul: '10 − ' + a + ' − ' + b + ' = ' + (10 - a - b), picto: 'verre' }; },
-    function (r) { var d = ent(r, 2, 4), t = ent(r, 8, 11); return { texte: 'La peinture sèche en ' + d + ' heures. Bricole finit de peindre à ' + q(t, 'h') + '. À quelle heure la peinture est-elle sèche\u00a0?', u: 'h', v: t + d, calcul: t + ' + ' + d + ' = ' + (t + d), picto: 'chrono' }; },
-    function (r) { var a = ent(r, 5, 11) * 5, b = ent(r, 4, 9) * 5; return { texte: 'Bricole colle bout à bout une baguette de ' + q(a, 'cm') + ' et une baguette de ' + q(b, 'cm') + '. Quelle longueur obtient-il\u00a0?', u: 'cm', v: a + b, calcul: a + ' + ' + b + ' = ' + (a + b) + (a + b === 100 ? ', c’est 1' + NB + 'm' : ''), picto: 'regle' }; },
-    function (r) { var l = pris(r, [40, 60, 80, 100]); return { texte: 'Bricole scie une baguette de ' + mcm(l) + ' en 2 morceaux de même longueur. Combien de centimètres mesure chaque morceau\u00a0?', u: 'cm', v: l / 2, calcul: l / 2 + ' + ' + l / 2 + ' = ' + l, picto: 'regle' }; },
-    function (r) { var a = ent(r, 10, 16) * 50, b = ent(r, 2, 5) * 50; return { texte: 'Le maillet pèse ' + q(a, 'g') + ' et le tournevis ' + q(b, 'g') + '. Combien de grammes le maillet pèse-t-il de plus\u00a0?', u: 'g', v: a - b, calcul: a + ' − ' + b + ' = ' + (a - b), picto: 'balance' }; },
-    function (r) { var v = pris(r, [2, 5]); return { texte: 'Une bouteille contient 1' + NB + 'L de vernis. Combien de petits pots de ' + q(v, 'dL') + ' peut-on remplir\u00a0?', u: 'pots', v: 10 / v, calcul: '1' + NB + 'L = 10' + NB + 'dL, et ' + Array(10 / v).fill(v).join(' + ') + ' = 10', picto: 'verre' }; }
+    function (r) { var c = ent(r, 3, 17) * 5; return { texte: 'Une planche mesure 1' + NB + 'm. Bricole scie un morceau de ' + q(c, 'cm') + '. Combien de centimètres reste-t-il\u00a0?', u: 'cm', v: 100 - c, calcul: '1' + NB + 'm = 100' + NB + 'cm, et 100 − ' + c + ' = ' + (100 - c), picto: 'regle', indice: 'Change d’abord 1' + NB + 'm en centimètres, puis enlève le morceau scié.' }; },
+    function (r) { var n = ent(r, 2, 4), p = pris(r, [200, 250]); return { texte: 'Un sac de clous pèse ' + q(p, 'g') + '. Combien pèsent ' + n + ' sacs\u00a0?', u: 'g', v: n * p, calcul: Array(n).fill(p).join(' + ') + ' = ' + nombre(n * p) + (n * p === 1000 ? ', c’est 1' + NB + 'kg' : ''), picto: 'balance', indice: 'Chaque sac pèse ' + q(p, 'g') + '. Ajoute la masse de tous les sacs.' }; },
+    function (r) { var a = ent(r, 2, 4), b = ent(r, 1, 3); return { texte: 'Un seau contient 10' + NB + 'L d’eau. Bricole en verse ' + q(a, 'L') + ', puis encore ' + q(b, 'L') + '. Combien de litres reste-t-il\u00a0?', u: 'L', v: 10 - a - b, calcul: '10 − ' + a + ' − ' + b + ' = ' + (10 - a - b), picto: 'verre', indice: 'L’eau versée n’est plus dans le seau\u00a0: enlève-la, une fois, puis encore une fois.' }; },
+    function (r) { var d = ent(r, 2, 4), t = ent(r, 8, 11); return { texte: 'La peinture sèche en ' + d + ' heures. Bricole finit de peindre à ' + q(t, 'h') + '. À quelle heure la peinture est-elle sèche\u00a0?', u: 'h', v: t + d, calcul: t + ' + ' + d + ' = ' + (t + d), picto: 'chrono', indice: 'Pars de ' + q(t, 'h') + ', et avance d’une heure à la fois, le temps que la peinture sèche.' }; },
+    function (r) { var a = ent(r, 5, 11) * 5, b = ent(r, 4, 9) * 5; return { texte: 'Bricole colle bout à bout une baguette de ' + q(a, 'cm') + ' et une baguette de ' + q(b, 'cm') + '. Quelle longueur obtient-il\u00a0?', u: 'cm', v: a + b, calcul: a + ' + ' + b + ' = ' + (a + b) + (a + b === 100 ? ', c’est 1' + NB + 'm' : ''), picto: 'regle', indice: 'Bout à bout, les deux longueurs s’ajoutent.' }; },
+    function (r) { var l = pris(r, [40, 60, 80, 100]); return { texte: 'Bricole scie une baguette de ' + mcm(l) + ' en 2 morceaux de même longueur. Combien de centimètres mesure chaque morceau\u00a0?', u: 'cm', v: l / 2, calcul: l / 2 + ' + ' + l / 2 + ' = ' + l, picto: 'regle', indice: 'Partage en deux' + (l === 100 ? ' les 100' + NB + 'cm de la baguette' : ' la longueur de la baguette') + '\u00a0: les deux moitiés sont pareilles.' }; },
+    function (r) { var a = ent(r, 10, 16) * 50, b = ent(r, 2, 5) * 50; return { texte: 'Le maillet pèse ' + q(a, 'g') + ' et le tournevis ' + q(b, 'g') + '. Combien de grammes le maillet pèse-t-il de plus\u00a0?', u: 'g', v: a - b, calcul: a + ' − ' + b + ' = ' + (a - b), picto: 'balance', indice: 'Cherche la différence\u00a0: de ' + q(b, 'g') + ' pour aller à ' + q(a, 'g') + ', combien faut-il ajouter\u00a0?' }; },
+    function (r) { var v = pris(r, [2, 5]); return { texte: 'Une bouteille contient 1' + NB + 'L de vernis. Combien de petits pots de ' + q(v, 'dL') + ' peut-on remplir\u00a0?', u: 'pots', v: 10 / v, calcul: '1' + NB + 'L = 10' + NB + 'dL, et ' + Array(10 / v).fill(v).join(' + ') + ' = 10', picto: 'verre', indice: 'Change 1' + NB + 'L en décilitres, puis compte de ' + v + ' en ' + v + '.' }; }
   ];
   M.NB_PROBLEMES = PROBLEMES.length;
   GEN[7].problemes = function (r) {
     return melange(r, PROBLEMES).slice(0, 5).map(function (f) {
       var p = f(r);
-      return { type: 'probleme', texte: p.texte, champs: champs([p.u], [p.v]), calcul: p.calcul, picto: p.picto, dit: 'Lis bien le problème, calcule, puis écris ta réponse.', voix: p.texte };
+      return { type: 'probleme', texte: p.texte, champs: champs([p.u], [p.v]), calcul: p.calcul, picto: p.picto, dit: 'Lis bien le problème, calcule, puis écris ta réponse.', voix: p.texte, indice: p.indice };
     });
   };
   GEN[7].plan = function (r) {
@@ -314,30 +320,32 @@
         ok = e.choix === d.rep;
         if (!ok) {
           if (d.type === 'circuit') aide = d.planches[e.choix] < d.trou ? 'Trop courte\u00a0: elle tombe dans le trou\u00a0! Essaie une planche plus longue.' : 'Trop longue\u00a0: elle ne rentre pas. Essaie une planche plus courte.';
-          else if (d.type === 'lourd') aide = 'Regarde la balance\u00a0: le plateau du plus lourd descend.';
+          else if (d.type === 'lourd') aide = 'Regarde la balance\u00a0: le plateau du plus lourd descend, celui du plus léger remonte.';
           else if (d.type === 'compare') aide = 'Mets les deux mesures dans la même unité, en ' + M.UNITES[d.pareil] + 's.';
           else if (d.type === 'sabliers') aide = 'Retourne encore les sabliers, et regarde lequel s’arrête en ' + (d.q === 'long' ? 'dernier.' : 'premier.');
-          else aide = 'Pas tout à fait. Regarde bien, et essaie encore.';
+          else if (d.type === 'touche') aide = (d.decale ? 'Attention, elles ne commencent pas au même endroit. ' : '') + 'Regarde ' + M.SORTES[d.sorte].les + ' ' + (d.sens === 'v' ? 'de bas en haut' : 'd’un bout à l’autre') + ', et cherche ' + d.cherche + '.';
+          else if (d.type === 'bocaux') aide = { plein: 'Plein\u00a0: l’eau monte jusqu’en haut.', vide: 'Vide\u00a0: il n’y a plus une goutte d’eau.', moitie: 'À moitié plein\u00a0: l’eau s’arrête au milieu.' }[d.q];
+          else aide = 'Imagine\u00a0: est-ce fini en un instant, ou faut-il attendre longtemps\u00a0?';
         }
         break;
       case 'ranger':
         t = e.places.map(function (i) { return i < 0 ? -1 : d.objets[i].t; });
         ok = t.indexOf(-1) < 0 && t.every(function (x, i) { return !i || (d.ordre === 'croissant' ? t[i - 1] < x : t[i - 1] > x); });
-        if (!ok) aide = d.ordre === 'croissant' ? 'On commence par le plus petit, et ça grandit comme un escalier qui monte.' : 'On commence par le plus grand, et ça diminue comme un escalier qui descend.';
+        if (!ok) aide = d.ordre === 'croissant' ? 'On commence par ' + (M.SORTES[d.sorte].f ? 'la plus petite' : 'le plus petit') + ', et ça grandit comme un escalier qui monte.' : 'On commence par ' + (M.SORTES[d.sorte].f ? 'la plus grande' : 'le plus grand') + ', et ça diminue comme un escalier qui descend.';
         break;
       case 'cubes': ok = e.choix === d.n; if (!ok) aide = 'Pose les cubes bien collés, d’un bout à l’autre, puis compte-les.'; break;
       case 'billes': ok = e.n === d.n; break;
       case 'remplir':
         ok = Math.abs(e.niv - d.cible) <= d.tol + 1e-9;
-        if (!ok) aide = e.niv > d.cible ? 'Il y a trop d’eau. Ouvre la bonde pour en enlever.' : 'Il n’y a pas assez d’eau. Ouvre encore le robinet.';
+        if (!ok) aide = e.niv > d.cible ? 'Il y a trop d’eau. Pour en enlever, garde le doigt sur le bouton du milieu.' : 'Il n’y a pas assez d’eau. Garde le doigt sur le robinet.';
         break;
       case 'regle': case 'conv': case 'probleme': case 'metre':
         ok = saisie(d, e);
         if (!ok) {
           if (d.type === 'regle') aide = d.regle.debut ? 'La règle commence à ' + d.regle.debut + '\u00a0: compte les centimètres entre les deux bouts.' : d.champs[0].u === 'mm' ? 'Place le zéro au bout, puis compte\u00a0: 1' + NB + 'cm vaut 10' + NB + 'mm.' : 'Vérifie que le zéro est bien au bout, puis lis le nombre à l’autre bout.';
-          else if (d.type === 'conv') aide = 'Souviens-toi\u00a0: ' + d.memo + '.';
+          else if (d.type === 'conv') aide = d.methode;
           else if (d.type === 'metre') aide = d.champs.length > 1 ? 'Lis le nombre dans la loupe\u00a0: 100' + NB + 'cm font 1' + NB + 'm, le reste ce sont les centimètres.' : 'Amène le ruban au bout, puis lis le nombre sous le trait rouge de la loupe.';
-          else aide = 'Relis bien l’énoncé, et cherche ce que l’on demande.';
+          else aide = d.indice;
         }
         break;
       case 'peser':
@@ -348,21 +356,21 @@
       case 'doser':
         s = somme(e.droite.map(function (i) { return d.masses[i]; }));
         ok = s === d.g && e.g === d.g;
-        if (!ok) aide = s !== d.g ? 'Les masses du plateau doivent faire la quantité demandée. Vérifie-les.' : e.g < d.g ? 'Pas assez de clous\u00a0: ajoutes-en.' : 'Trop de clous\u00a0: retires-en.';
+        if (!ok) aide = s !== d.g ? (d.plan ? 'Les masses du plateau doivent faire la quantité écrite sur le plan. Vérifie-les.' : 'Les masses du plateau doivent faire ' + q(d.g, 'g') + '. Vérifie-les.') : e.g < d.g ? 'Pas assez de clous\u00a0: ajoutes-en.' : 'Trop de clous\u00a0: retires-en.';
         break;
       case 'tracer': case 'couper':
         ok = e.mm === d.mm;
-        if (!ok) aide = e.mm > d.mm ? 'C’est un peu trop long. Vérifie que le zéro est bien au départ.' : 'C’est un peu trop court. Vérifie que le zéro est bien au départ.';
+        if (!ok) aide = (d.but ? 'Il faut ' + d.but + '. ' : 'Relis la longueur sur le plan. ') + (e.mm > d.mm ? 'C’est trop long' : 'C’est trop court') + '\u00a0: vérifie que le zéro est bien au départ.';
         break;
       case 'verser':
         ok = Math.abs(e.niv - d.cible) <= d.pas / 8 + 1e-9;
-        if (!ok) aide = e.niv > d.cible ? 'Il y en a trop\u00a0: ouvre la bonde pour en enlever un peu.' : 'Il n’y en a pas assez\u00a0: ouvre encore le robinet.';
+        if (!ok) aide = (d.plan ? 'Relis la quantité sur le plan. ' : 'Il faut ' + q(d.cible, d.u) + '. ') + (e.niv > d.cible ? 'Il y en a trop\u00a0: ouvre la bonde pour en enlever un peu.' : 'Il n’y en a pas assez\u00a0: ouvre encore le robinet.');
         break;
       case 'transvaser': ok = e.pots.indexOf(d.cible) >= 0; break;
       case 'outil':
         ok = e.instrument === d.instrument && (e.unite == null || e.unite === d.unite) && e.unite != null;
-        if (e.instrument !== d.instrument) aide = 'Cet instrument ne mesure pas cela. Cherche encore.';
-        else if (e.unite != null && e.unite !== d.unite) aide = 'Cette unité ne convient pas\u00a0: imagine la taille de ce que tu mesures.';
+        if (e.instrument !== d.instrument) aide = M.SERT[e.instrument] === M.SERT[d.instrument] ? (d.instrument === 'ruban' ? 'La règle mesure bien une longueur, mais elle est trop petite pour cela. Cherche plus long.' : 'Le mètre ruban mesure bien une longueur, mais il est fait pour les grandes choses. Cherche plus petit.') : (e.instrument ? M.INSTRUMENTS[e.instrument].charAt(0).toUpperCase() + M.INSTRUMENTS[e.instrument].slice(1) + ' mesure ' + M.SERT[e.instrument] + '. ' : '') + 'Toi, tu cherches ' + d.quoi + '.';
+        else if (e.unite != null && e.unite !== d.unite) aide = M.MESURE[e.unite] !== M.MESURE[d.unite] ? leLa(e.unite) + ' sert à mesurer ' + M.MESURE[e.unite] + '. Toi, tu cherches ' + d.quoi + '.' : leLa(e.unite) + ', c’est ' + (M.ORDRE.indexOf(e.unite) > M.ORDRE.indexOf(d.unite) ? 'beaucoup trop grand' : 'bien trop petit') + ' pour cela.';
         break;
       case 'montage': ok = !!e.fait; break;
     }

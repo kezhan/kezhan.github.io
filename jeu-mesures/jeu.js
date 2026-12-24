@@ -179,7 +179,7 @@
   function points() {
     $('#pts').innerHTML = jeu.defis.map(function (x, k) { return '<i class="' + (k < jeu.k ? 'ok' : k === jeu.k ? 'ici' : '') + '"></i>'; }).join('');
   }
-  function ecrire(t, cls) { texte.className = cls || ''; texte.textContent = t; }
+  function ecrire(t, cls) { texte.className = cls || ''; texte.textContent = t; if (!cls) jeu.voix = t; }     // sans classe : c'est la consigne du moment, celle que l'on peut réécouter
   function monter() {
     var d = jeu.d = jeu.defis[jeu.k];
     jeu.T = T[d.type]; jeu.essais = 0; jeu.bloque = false; prise = null;
@@ -626,7 +626,7 @@
       if (avant >= 0) S.pl[avant] = -1;
       if (cote >= 0) { if (S.pl[cote] >= 0 && S.pl[cote] !== i) { if (avant >= 0) S.pl[avant] = S.pl[cote]; } S.pl[cote] = i; }
       sons.pose();
-      if ((S.pl.indexOf(-1) < 0) !== plein) { majBas(); if (!plein) dire('Regarde la balance. Lequel est le plus ' + (d.q === 'lourd' ? 'lourd' : 'léger') + '\u00a0?'); }
+      if ((S.pl.indexOf(-1) < 0) !== plein) { majBas(); if (!plein) dire('Regarde la balance. Lequel est le plus ' + (d.q === 'lourd' ? 'lourd' : 'léger') + '\u00a0? Touche le bon bouton.'); }
     },
     tic: function (S, dt, d) { return ressort(S, T.lourd.cible(S, d), dt); },
     prise: function (S, id, p) { if (id.charAt(0) !== 'o') return false; S.drag = { i: +id.slice(1), x: p.x, y: p.y }; return true; },
@@ -729,7 +729,7 @@
       var av = S.t; S.t += dt; S.bruit = (S.bruit || 0) - dt;
       if (S.bruit <= 0 && S.t < Math.max.apply(null, d.durees)) { sons.sable(); S.bruit = 0.45; }
       d.durees.forEach(function (du) { if (av < du && S.t >= du) sons.ding(); });
-      if (S.t >= Math.max.apply(null, d.durees) && !S.vus) { S.vus = true; dire('Lequel a coulé le ' + (d.q === 'long' ? 'plus' : 'moins') + ' longtemps\u00a0?'); }
+      if (S.t >= Math.max.apply(null, d.durees) && !S.vus) { S.vus = true; dire('Lequel a coulé le ' + (d.q === 'long' ? 'plus' : 'moins') + ' longtemps\u00a0? Touche-le.'); }
       return true;
     },
     action: function (S, a) { if (a === 'tourne') { S.t = 0; S.vus = false; sons.reprend(); } },
@@ -888,7 +888,7 @@
       var b = ressort(S, PENCHE * Math.tanh((sommeDroite(S, d) - S.g) / 55), dt), s = sommeDroite(S, d);
       if (s === S.g && s > 0 && !b && !S.tenu) {
         S.calme += dt;
-        if (S.calme > 0.6 && !S.vu && !jeu.bloque) { S.vu = true; if (M.juge(d, S).ok) gagne('Il y a exactement ' + M.q(d.g, 'g') + ' de clous.'); else oups('La balance est en équilibre, mais ce n’est pas la quantité demandée. Vérifie les masses du plateau.'); }
+        if (S.calme > 0.6 && !S.vu && !jeu.bloque) { S.vu = true; if (M.juge(d, S).ok) gagne('Il y a exactement ' + M.q(d.g, 'g') + ' de clous.'); else oups('La balance est en équilibre, mais ce n’est pas la bonne quantité. ' + M.juge(d, S).aide); }
       } else S.calme = 0;
       return b || !!S.tenu;
     },
@@ -1064,7 +1064,7 @@
     audio(); lancer(+b.getAttribute('data-i'));
   });
   $('#maison').addEventListener('click', function () { audio(); if (document.body.dataset.ecran === 'atelier') accueil(); else atelier(); });
-  function redire() { audio(); if (jeu.d) dire(texte.className ? texte.textContent : jeu.voix); }
+  function redire() { audio(); if (jeu.d) dire(texte.className === 'aide' ? jeu.voix + ' ' + texte.textContent : texte.className ? texte.textContent : jeu.voix); }
   $('#redire').addEventListener('click', redire); $('#tete').addEventListener('click', redire);
   function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
   $('#son').addEventListener('click', function () { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) { if (window.speechSynthesis) speechSynthesis.cancel(); } else { audio(); sons.plop(); } });

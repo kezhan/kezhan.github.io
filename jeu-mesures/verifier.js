@@ -68,11 +68,42 @@ var PROBLEMES = [                                  // chaque énoncé, relu : le
 ];
 var vusProblemes = {};
 
+/* ───────── les aides expliquent, sans mentir et sans donner la réponse ───────── */
+var LONGUEUR = { regle: 1, ruban: 1 };
+function aides(ou, d) {
+  var a, k, dit;
+  if (d.type === 'touche' || d.type === 'bocaux' || d.type === 'vie') {
+    a = M.juge(d, { choix: -1 }).aide; if (!a || /essaie encore/.test(a)) non(ou, 'l’aide n’explique rien : ' + a);
+  }
+  if (d.type === 'ranger') {
+    a = M.juge(d, { places: d.objets.map(function () { return -1; }) }).aide;
+    if (/\b(la|le) plus (petite?|grande?)/.exec(a)[1] !== (/ (la|le) plus /.exec(d.dit) || / de (la) /.exec(d.dit) || [0, 'le'])[1]) non(ou, 'accord de l’aide : ' + a);
+  }
+  if (d.type === 'conv' || d.type === 'probleme') {
+    a = d.methode || d.indice; if (!a) { non(ou, 'pas d’aide qui explique'); return; }
+    d.champs.forEach(function (c) {
+      dit = a.replace(/\u202f/g, '').match(/\d+/g) || [];
+      if (d.texte.replace(/\u202f/g, '').match(/\d+/g).indexOf(String(c.v)) < 0 && dit.indexOf(String(c.v)) >= 0) non(ou, 'l’aide donne la réponse : ' + a);
+    });
+  }
+  if (d.type === 'outil') {
+    Object.keys(M.INSTRUMENTS).forEach(function (i) {
+      if (i === d.instrument) return;
+      a = M.juge(d, { instrument: i, unite: null }).aide; texte(ou + ' (aide)', a);
+      if (LONGUEUR[i] && LONGUEUR[d.instrument] && !/mesure bien une longueur/.test(a)) non(ou, 'la règle et le mètre ruban mesurent tous deux des longueurs : ' + a);
+    });
+    d.unites.forEach(function (u) { if (u !== d.unite) texte(ou + ' (aide)', M.juge(d, { instrument: d.instrument, unite: u }).aide); });
+  }
+  for (k in d) if (typeof d[k] === 'string' && /undefined|NaN/.test(d[k])) non(ou, k + ' : ' + d[k]);
+}
+
 /* ───────── un défi ───────── */
 function controler(ou, d) {
   var sol = M.resoudre(d), j, faux, t, i, s;
   compte[d.type] = (compte[d.type] || 0) + 1;
   texte(ou + ' (consigne)', d.dit); if (d.dit2) texte(ou + ' (suite)', d.dit2);
+  if (d.voix) texte(ou + ' (voix)', d.voix); if (d.methode) texte(ou + ' (méthode)', d.methode); if (d.indice) texte(ou + ' (indice)', d.indice);
+  aides(ou, d);
   if (!sol) { non(ou, 'pas de solution trouvée'); return; }
   j = M.juge(d, sol);
   if (!j.ok) { non(ou, 'la solution construite est refusée par le juge'); return; }
