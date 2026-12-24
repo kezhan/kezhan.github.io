@@ -40,7 +40,7 @@
       { taille: [5, 5], segs: ligne([[0, 4], [0, 2], [2, 0], [4, 2], [4, 4]]) },
       { taille: [5, 5], segs: ligne([[0, 3], [4, 3], [3, 4], [1, 4]]).concat([[2, 3, 2, 0], [2, 0, 4, 2], [4, 2, 2, 2]]) }] },
     { type: 'tangram', figure: 'fusee', donnes: 1, titre: 'La fusée', retiens: 'Une pièce que l’on tourne garde la même forme et la même taille.', texte: TAN },
-    { type: 'mesure', titre: 'Le périmètre', retiens: 'Le périmètre est la longueur du tour d’une figure.', texte: 'Le périmètre, c’est le tour de la figure. Compte les côtés de carreaux sur le bord.', etapes: [
+    { type: 'mesure', titre: 'Défi : le périmètre', retiens: 'Le périmètre est la longueur du tour d’une figure.', texte: 'Le périmètre, c’est le tour de la figure. Compte les côtés de carreaux sur le bord.', etapes: [
       un({ quoi: 'perimetre', dessin: ['####', '####'] }, { quoi: 'perimetre', dessin: ['###', '###'] }, { quoi: 'perimetre', dessin: ['#####', '#####'] }),
       un({ quoi: 'perimetre', dessin: ['##..', '##..', '####'] }, { quoi: 'perimetre', dessin: ['#..', '#..', '###'] }, { quoi: 'perimetre', dessin: ['##.', '.##'] }),
       un({ quoi: 'perimetre', dessin: ['.#.', '###', '.#.'] }, { quoi: 'perimetre', dessin: ['#.#', '###'] }, { quoi: 'perimetre', dessin: ['#..', '##.', '###'] })] },
@@ -64,7 +64,7 @@
     { type: 'angles', titre: 'Les angles droits cachés', retiens: 'Un angle droit reste un angle droit, même quand la figure est penchée.', texte: 'Attention : un angle droit peut être penché ! Touche tous les angles droits.', figures: [
       [[3, 0.3], [5.2, 2.5], [3, 4.7], [0.8, 2.5]], [[1, 4.6], [1, 2.6], [3, 0.6], [5, 2.6], [5, 4.6]], [[3, 0.3], [4.2, 1.5], [3, 4.8], [1.8, 1.5]]] },
 
-    { type: 'mesure', titre: 'Aire et périmètre', retiens: 'L’aire, c’est l’intérieur ; le périmètre, c’est le tour.', texte: 'Lis bien : l’aire, c’est l’intérieur, le périmètre, c’est le tour. Deux demi-carreaux font un carreau.', etapes: [
+    { type: 'mesure', titre: 'Défi : aire et périmètre', retiens: 'L’aire, c’est l’intérieur ; le périmètre, c’est le tour.', texte: 'Lis bien : l’aire, c’est l’intérieur, le périmètre, c’est le tour. Deux demi-carreaux font un carreau.', etapes: [
       un({ quoi: 'aire', dessin: ['.ba.', 'b##a', '####'] }, { quoi: 'aire', dessin: ['ba', '##', '##'] }), un({ quoi: 'perimetre', dessin: ['#...', '##..', '###.', '####'] }, { quoi: 'perimetre', dessin: ['.##.', '####', '.##.'] }),
       un({ quoi: 'aire', dessin: ['b#a', '###', 'c#d'] }, { quoi: 'aire', dessin: ['b##a', 'c##d'] })] },
     { type: 'tangram', figure: 'paquebot', titre: 'Le paquebot', retiens: 'Deux figures de formes différentes peuvent avoir la même aire.', texte: TAN },
@@ -79,5 +79,10 @@
     { type: 'tangram', figure: 'parallelogramme', titre: 'Le parallélogramme', retiens: 'Le parallélogramme a ses côtés opposés parallèles et de même longueur.', texte: 'Remplis la silhouette. Si une pièce ne rentre jamais, essaie de la retourner avec le bouton.' },
     { type: 'tangram', figure: 'carre', titre: 'Le défi du maître', retiens: 'Le carré a 4 côtés de même longueur et 4 angles droits.', texte: 'Le grand carré : le plus célèbre des tangrams. Prends ton temps !' }
   ];
+  // L'ordre du jeu, du plus simple au plus difficile. « memo » garde la place d'origine : la sauvegarde s'en sert, une réussite déjà notée reste donc la bonne.
+  // Le périmètre et l'aire comparés au périmètre (plutôt cours moyen) attendent la dernière étape, annoncés comme des défis.
+  var ORDRE = { 4: [0, 1, 3, 2, 4, 5, 6, 7, 8, 9, 10, 11], 7: [0, 1, 2, 3, 4, 5, 6, 15, 8, 9, 10, 11, 12, 13, 14, 17, 16, 20, 19, 7, 21, 18, 22, 23, 24, 25, 26] };
+  [4, 7].forEach(function (a) { D[a].forEach(function (d, i) { d.memo = i; }); D[a] = ORDRE[a].map(function (i) { return D[a][i]; }); });
+  D.ORDRE = ORDRE;
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else racine.Defis = D;
 })(this);
