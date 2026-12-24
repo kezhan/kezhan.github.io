@@ -8,7 +8,8 @@
 // Les comptes (mémoire, écouteurs, onglet caché, toiles identiques) ne dépendent pas de la vitesse : réseau et processeur
 // libres, trois jeux à la fois, une fois les temps finis.
 //
-// Réseau de 1,6 Mbit/s et 150 ms, processeur ralenti 4 fois, tablette de 1024×768 en densité 2, cache vide.
+// Réseau de 1,6 Mbit/s et 150 ms, processeur ralenti 4 fois, tablette de 1024×768 en densité 2, cache vide, sans service worker
+// (ses téléchargements échapperaient au réseau ralenti).
 // Les textes partent compressés (gzip), comme chez l'hébergeur. Les polices de Google sont imitées par un second serveur
 // (fausse adresse, 450 ms de plus à la première demande pour la connexion) : l'essai ne dépend pas d'Internet.
 // La machine n'a pas de carte graphique : en 3D les dessins sont comptés mais pas exécutés ; on juge donc le script, le
@@ -157,7 +158,7 @@ function outilsPage(en3d) {
 
 /* ---------- un jeu, un âge ---------- */
 async function mesurer(nav, base, jeu, age, en3d, temps) {
-  var m = { jeu: jeu, age: age }, ctx = await nav.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, ignoreHTTPSErrors: true });
+  var m = { jeu: jeu, age: age }, ctx = await nav.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, ignoreHTTPSErrors: true, serviceWorkers: 'block' });
   try {
     var p = await ctx.newPage(); p.setDefaultTimeout(60000);
     var c = await ctx.newCDPSession(p), poids = 0, noms = {}, fichiers = [], utile = false;
