@@ -97,7 +97,7 @@ function outilsPage() {
   };
   T.coupeSon = function () {
     return [].some.call(document.querySelectorAll('button, [role="button"], [role="switch"], input'), function (e) {
-      return T.vu(e) && /\bson(s)?\b|voix|musique|muet|bruit/i.test([e.id, e.getAttribute('aria-label'), e.title, e.textContent, e.className].join(' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ')); });
+      return T.vu(e) && /\bson\b|voix|musique|muet|bruit/i.test([e.id, e.getAttribute('aria-label'), e.title, e.textContent, e.className].join(' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ')); });
   };
   T.age = function (a) {         // le bouton de cet âge : data-age, sinon son texte
     var l = [].filter.call(document.querySelectorAll('button, a[href], [role="button"], label, input'), T.vu);
@@ -105,18 +105,18 @@ function outilsPage() {
       l.filter(function (e) { return new RegExp('(^|\\D)' + a + '\\s*ans').test(e.textContent + ' ' + (e.getAttribute('aria-label') || '')); })[0] || null;
   };
   T.exclu = function (e) { return e.tagName === 'A' || /retour|maison|accueil|quitter|fermer|effacer tout|recommencer tout|changer d|imprimer|plein écran|micro\b/i.test([e.id, e.getAttribute('aria-label'), e.textContent].join(' ')) || e.id === 'son'; };
-  T.deja = new WeakMap();
+  T.deja = {};   // par nom et par place : bien des jeux redessinent leurs boutons à chaque toucher
   T.suivant = function () {      // le prochain élément à toucher : d'abord ce qui fait entrer, sinon le moins touché
     var l = [].filter.call(document.querySelectorAll('button, [role="button"], [data-mission], [data-id]'), function (e) { return T.vu(e) && !e.disabled && !T.exclu(e); });
     var m = null, note = -1e9;
     l.forEach(function (e, i) {
       var p = T.atteint(e); if (!p) return;
-      var n = -i * .01 - 10 * (T.deja.get(e) || 0) + (/^(c’est parti|c'est parti|jouer|commencer|en route|on y va|allons|partir|démarrer|continuer|suite|compris)/i.test(e.textContent.trim()) ? 5 : 0) + (e.closest('nav, header, #barre') ? -4 : 0) +
+      var n = -i * .01 - 10 * (T.deja[T.nom(e) + '|' + Math.round(p[0] / 40) + ',' + Math.round(p[1] / 40)] || 0) + (/^(c’est parti|c'est parti|jouer|commencer|en route|on y va|allons|partir|démarrer|continuer|suite|compris)/i.test(e.textContent.trim()) ? 5 : 0) + (e.closest('nav, header, #barre') ? -4 : 0) +
         (/\b(ici|prochain|prochaine|suivant|suivante|courant|actuel)\b/.test(e.getAttribute('class') || '') ? 3 : 0) +
         (e.getAttribute('aria-disabled') === 'true' || /\b(ferme|fermee?|verrou\w*|bloque\w*|cadenas)\b/.test(e.getAttribute('class') || '') || /pas encore|ferm[ée]|verrouill/i.test(e.getAttribute('aria-label') || '') ? -20 : 0);   // un lieu fermé ne fait pas entrer
-      if (n > note) { note = n; m = { e: e, x: p[0], y: p[1] }; }
+      if (n > note) { note = n; m = { k: T.nom(e) + '|' + Math.round(p[0] / 40) + ',' + Math.round(p[1] / 40), e: e, x: p[0], y: p[1] }; }
     });
-    if (!m) return null; T.deja.set(m.e, (T.deja.get(m.e) || 0) + 1); return { x: m.x, y: m.y, nom: T.nom(m.e) };
+    if (!m) return null; T.deja[m.k] = (T.deja[m.k] || 0) + 1; return { x: m.x, y: m.y, nom: T.nom(m.e) };
   };
   T.signature = function () { return document.body.innerText.length + '|' + (document.body.dataset.ecran || '') + '|' + [].filter.call(document.querySelectorAll('button, section, dialog'), T.vu).length; };
 }
@@ -156,7 +156,7 @@ async function controler(nav, base, jeu) {
   async function choisir(p, age, ou) {
     await p.waitForFunction(function (a) { return __tous.age(a); }, age, { timeout: 2500, polling: 100 }).catch(function () {});   // les boutons arrivent parfois l'un après l'autre
     var h = await p.evaluateHandle(function (a) { return __tous.age(a); }, age), e = h.asElement(); if (!e) return false;
-    await e.scrollIntoViewIfNeeded().catch(function () {});
+    await e.evaluate(function (x) { x.scrollIntoView({ block: 'nearest' }); });   // (scrollIntoViewIfNeeded attendrait vingt secondes un bouton qui se balance)
     var pt = await e.evaluate(function (x) { return __tous.atteint(x); });
     if (!pt) { note(ou, graves, 'le bouton « ' + age + ' ans » est recouvert ou hors de portée'); return false; }
     await p.touchscreen.tap(pt[0], pt[1]); await pause(en3d ? 1500 : 800); return true;
