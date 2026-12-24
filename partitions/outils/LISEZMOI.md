@@ -43,6 +43,8 @@ Les niveaux bas doivent rester vraiment simples.
   Ils servent aux niveaux fabriqués et à la pédale.
 - `doigts` : un doigt (1 à 5, `.` pour rien) par note jouée de `melodie`.
 - `cinq_doigts` : même rythme que `melodie`, note pour note, mais tout tient sous cinq doigts posés (do-sol en général) : les notes qui débordent sont repliées.
+- Les doigts des niveaux 1 et 2 sont calculés tout seuls : la main posée sur le début (la note la plus basse = pouce), déplacée juste assez si une note sort.
+  Pour mieux, les donner dans `doigts_cinq` (un par note, comme `doigts`).
 - `debut` : combien de notes au niveau 1 ; choisir la fin d'une phrase (8 à 16 notes).
 - `tonalite` : `'f \\major'`, `'a \\minor'`… si la chanson n'est pas en do.
 - `paroles` : pour chaque langue `fr en it lb de zh`, **exactement une syllabe par note jouée de `melodie`** (une note liée à la précédente ne compte pas).

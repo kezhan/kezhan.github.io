@@ -310,10 +310,24 @@ def preparer(nom):
     reste = (lev - pos) % mes
     texte1 = ' '.join(j['brut'] if 'brut' in j else (('r' if not j['h'] else j['h'][0]) + j['v'] + ('~' if j['lie'] else '')) for j in un) + (' ' + tenir([], reste) if reste else '')
 
+    # niveaux 1 et 2 : la main ne bouge pas, chaque note a son doigt (ou `doigts_cinq` dans la chanson, si la main doit bouger)
+    doigts5 = c.get('doigts_cinq', '').split()
+    if doigts5 and len(doigts5) != len(cinqn):
+        raise Faute('doigts_cinq : %d pour %d notes' % (len(doigts5), len(cinqn)))
+    if not doigts5:
+        degre = lambda e: 'cdefgab'.index(e['h'][0]) + 7 * (e['m'] // 12)
+        ds = [degre(e) for e in cinqn]
+        k = 1
+        while k < len(ds) and max(ds[:k + 1]) - min(ds[:k + 1]) <= 4:
+            k += 1
+        bas = min(ds[:k])   # la main se pose sur le début ; si une note sort plus loin, elle se déplace juste assez
+        for d in ds:
+            bas = d if d < bas else d - 4 if d > bas + 4 else bas
+            doigts5.append(str(d - bas + 1))
     base_tempo = c['tempo']
     auto = {
-        1: dict(md=texte1, tempo=round(base_tempo * .7), noms=True),
-        2: dict(md=c['cinq_doigts'], tempo=round(base_tempo * .8), noms=True),
+        1: dict(md=texte1, tempo=round(base_tempo * .7), noms=True, doigts=doigts5),
+        2: dict(md=c['cinq_doigts'], tempo=round(base_tempo * .8), noms=True, doigts=doigts5),
         3: dict(md=c['melodie'], tempo=round(base_tempo * .9), doigts=doigts),
         4: dict(md=c['melodie'], mg='tenue', tempo=round(base_tempo * .9), doigts=doigts),
         5: dict(md=c['melodie'], mg='quinte', doigts=doigts),
