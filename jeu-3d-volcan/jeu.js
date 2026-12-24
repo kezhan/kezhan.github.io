@@ -504,6 +504,7 @@ function plan() {
   }).join('');
   montre('plan');
   M.regle({ vue: 'ile', coupe: false, niveau: 1, eruption: 'repos', coulees: 0, deltas: 0, animaux: false }); M.auto(.1);
+  if (age === 4) dire(suivante >= 0 ? 'Touche la mission entourée pour commencer !' : 'Choisis une mission !');
 }
 
 function accueil() {
