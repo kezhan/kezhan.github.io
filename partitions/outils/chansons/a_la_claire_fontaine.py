@@ -45,6 +45,113 @@ CHANSON = dict(
         泉 水 那 | 样 清 又 美， | 我 就 下 | 水 沐 浴。
         爱 你 已 | 经 很 久 很 久， | 永 远 不 会 | 忘 记 你。""",
   ),
+  # couplets 2 à 5 (le refrain revient après chacun)
+  couplets=[
+    dict(
+      fr="""
+        Sous les feuil- | les d'un chê- ne | je me suis | fait sé- cher~;
+        sur la plus | hau- te bran- che | un ros- si- | gnol chan- tait.
+        Il y~a long- | temps que je t'ai- me, | ja- mais je ne | t'ou- blie- rai.""",
+      en="""
+        Un- der- neath | an oak's branch- es | there I lay | down to dry;
+        on the top- | most branch perch- ing, | a night- in- | gale sang high.
+        So long, so | long have I loved you, | nev- er will I | for- get you.""",
+      it="""
+        Sot- to~u- na | quer- cia ver- de | mi mi- si~ad | a- sciu- gar;
+        sul ra- mo | lo più al- to | can- ta- va~un | u- si- gnol.
+        Da tan- to | tem- po io t'a- mo, | no, mai non ti | scor- de- rò.""",
+      lb="""
+        Ën- ner den | Ee- che- blie- der | hunn ech mech | ge- dréch- ent;
+        ganz ue- wen | um héich- sten Aascht | d'Nuech- te- gall | séngt sou schéin.
+        Scho laang, sou | laang hunn ech dech gär, | ni ver- gies- sen | ech dech méi.""",
+      de="""
+        Un- ter den | Ei- chen- blät- tern | ließ ich mich | trock- nen bald;
+        hoch o- ben | auf dem Wip- fel | sang ei- ne | Nach- ti- gall.
+        Lan- ge schon | lieb ich dich in- nig, | nie, nie- mals ver- | gess ich dich.""",
+      zh="""
+        橡 树 绿 | 叶 遮 阴 下， | 我 把 身 | 体 晾 干，
+        高 高 树 | 枝 最 顶 上， | 一 只 夜 | 莺 歌 唱。
+        爱 你 已 | 经 很 久 很 久， | 永 远 不 会 | 忘 记 你。""",
+    ),
+    dict(
+      fr="""
+        Chan- te, ros- | si- gnol, chan- te, | toi qui as | le cœur gai~;
+        tu as le | cœur à ri- re, | moi je l'ai | à pleu- rer.
+        Il y~a long- | temps que je t'ai- me, | ja- mais je ne | t'ou- blie- rai.""",
+      en="""
+        Sing, oh night- | in- gale, sing on, | you whose heart | is so gay;
+        your heart is | full of laugh- ter, | mine weeps all | through the day.
+        So long, so | long have I loved you, | nev- er will I | for- get you.""",
+      it="""
+        Can- ta, can- | ta, u- si- gnol, | tu che hai | lie- to~il cuor;
+        il tuo cuo- | re~è fe- li- ce, | ma il mio | pian- ge- rà.
+        Da tan- to | tem- po io t'a- mo, | no, mai non ti | scor- de- rò.""",
+      lb="""
+        Sang nëm- men, | Nuech- te- gall, sang, | du hues jo | e frout Häerz;
+        däin Häerz dat | wëll nach laa- chen, | an dat mäint | kräischt vu Péng.
+        Scho laang, sou | laang hunn ech dech gär, | ni ver- gies- sen | ech dech méi.""",
+      de="""
+        Sin- ge nur, | Nach- ti- gall, sing, | du hast ein | fro- hes Herz;
+        dein Herz, das | will nur la- chen, | mei- nes weint | vol- ler Schmerz.
+        Lan- ge schon | lieb ich dich in- nig, | nie, nie- mals ver- | gess ich dich.""",
+      zh="""
+        唱 吧 夜 | 莺 尽 情 唱， | 你 的 心 | 儿 欢 畅，
+        你 的 心 | 里 充 满 笑， | 我 的 心 | 却 悲 伤。
+        爱 你 已 | 经 很 久 很 久， | 永 远 不 会 | 忘 记 你。""",
+    ),
+    dict(
+      fr="""
+        J'ai per- du | mon a- mi- e | sans l'a- voir | mé- ri- té,
+        pour un bou- | quet de ro- ses | que je lui | re- fu- sai.
+        Il y~a long- | temps que je t'ai- me, | ja- mais je ne | t'ou- blie- rai.""",
+      en="""
+        I have lost | my own true love, | though I was | not to blame,
+        for a bunch | of red ros- es | I re- fused | when she came.
+        So long, so | long have I loved you, | nev- er will I | for- get you.""",
+      it="""
+        Ho per- so | la mia~a- mi- ca | sen- za col- | pa, lo so,
+        per un maz- | zo di ro- se | che le vol- | li ne- gar.
+        Da tan- to | tem- po io t'a- mo, | no, mai non ti | scor- de- rò.""",
+      lb="""
+        Ech hu mäi | Léif- chen ver- luer, | oh- ni Schold, | gleef et mir,
+        fir e Bou- | quet vu Rou- sen, | deen ech net | wollt hir ginn.
+        Scho laang, sou | laang hunn ech dech gär, | ni ver- gies- sen | ech dech méi.""",
+      de="""
+        Mein Lieb hab | ich ver- lo- ren, | oh- ne dass | ich's ver- dient,
+        um ei- nen | Strauß von Ro- sen, | den ich ihr | nicht ge- gönnt.
+        Lan- ge schon | lieb ich dich in- nig, | nie, nie- mals ver- | gess ich dich.""",
+      zh="""
+        我 失 去 | 了 心 上 人， | 其 实 我 | 没 有 错，
+        只 为 一 | 束 玫 瑰 花， | 我 没 送 | 给 她 呀。
+        爱 你 已 | 经 很 久 很 久， | 永 远 不 会 | 忘 记 你。""",
+    ),
+    dict(
+      fr="""
+        Je vou- drais | que la ro- se | fût en- core | au ro- sier,
+        et que ma | dou- ce~a- mi- e | fût en- core | à m'ai- mer.
+        Il y~a long- | temps que je t'ai- me, | ja- mais je ne | t'ou- blie- rai.""",
+      en="""
+        How I wish | that the rose- bud | still were on | its green tree,
+        and I wish | that my sweet- heart | still were here | lov- ing me.
+        So long, so | long have I loved you, | nev- er will I | for- get you.""",
+      it="""
+        Io vor- rei | che la ro- sa | fos- se~an- cor | sul suo stel,
+        e la mia | dol- ce~a- mi- ca | m'a- mas- se | co- me~al- lor.
+        Da tan- to | tem- po io t'a- mo, | no, mai non ti | scor- de- rò.""",
+      lb="""
+        Ech wéilt, d'Rous | géif nach bléi- en | do um Stack | wéi vir- drun,
+        an datt mäi | léif- ste Meed- chen | mech nach gär | hätt wéi dunn.
+        Scho laang, sou | laang hunn ech dech gär, | ni ver- gies- sen | ech dech méi.""",
+      de="""
+        Ich wünsch- te, | dass die Ro- se | noch am Strauch | blü- hend wär,
+        und dass mein | sü- ßes Lieb- chen | mich noch lieb | hätt so sehr.
+        Lan- ge schon | lieb ich dich in- nig, | nie, nie- mals ver- | gess ich dich.""",
+      zh="""
+        但 愿 那 | 朵 玫 瑰 花， | 还 开 在 | 花 枝 上，
+        但 愿 我 | 那 心 上 人， | 依 然 把 | 我 爱 着。
+        爱 你 已 | 经 很 久 很 久， | 永 远 不 会 | 忘 记 你。""",
+    ),
+  ],
   niveaux={
     # La main gauche roule : basse d'Alberti toute simple, sous la mélodie telle quelle
     8: dict(pedale=True,
