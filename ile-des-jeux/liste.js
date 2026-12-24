@@ -86,6 +86,7 @@
       titre.appendChild(texte('small', ouverts.length + (ouverts.length > 1 ? ' jeux' : ' jeu')));
       var lien = texte('a', q.nom), puce = document.createElement('li');
       lien.href = '#' + titre.id;
+      lien.tabIndex = -1;                 /* au clavier, on va droit au premier jeu ; un lecteur d'écran saute de titre en titre */
       lien.style.setProperty('--quartier', q.couleur);
       puce.appendChild(lien);
       aller.appendChild(puce);

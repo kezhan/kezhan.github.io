@@ -44,7 +44,7 @@ else {
   Promise.all([
     D.pret,
     new Promise((ok, non) => new GLTFLoader().load('modeles/ile.glb', ok, undefined, non))
-  ]).then(([, gltf]) => demarrer(gltf)).catch((e) => { console.error(e); sans3d(); });
+  ]).then(([, gltf]) => demarrer(gltf)).catch((e) => { console.error(e); D.pret.then(sans3d, sans3d); });     /* la liste d'abord, pour ne pas montrer une page vide */
 }
 
 /* ------------------------------------------------------------------------ */
@@ -841,6 +841,17 @@ function demarrer(gltf) {
     if (calme || duree === 0) { Object.assign(etat, vue, {cible: vue.cible.clone()}); vol = null; return; }
     vol = {t: 0, duree: duree || 1.5, de, a: vue};
   }
+  /* Tourner : autour du lieu choisi s'il y en a un, sinon autour de l'axe de l'île, même vue de près. D'un doigt, on fait
+   * ainsi défiler tout le tour de l'île (et de ses îlots) sans avoir à reculer d'abord. */
+  function autourDeLIle(c, da) {
+    const x = c.x, z = c.z, s = Math.sin(da), k = Math.cos(da);
+    c.x = x * k + z * s; c.z = z * k - x * s;
+    return c;
+  }
+  function tourner(da) {
+    etat.az += da;
+    if (!etat.lieu) autourDeLIle(etat.cible, da);
+  }
   function placerCamera(dt) {
     if (vol) {
       vol.t += dt / vol.duree;
@@ -850,7 +861,7 @@ function demarrer(gltf) {
       etat.cible.lerpVectors(de.cible, a.cible, k);
       if (vol.t >= 1) vol = null;
     } else {
-      if (Math.abs(inertie) > 0.0005) { etat.az += inertie * dt; inertie *= Math.pow(0.04, dt); }
+      if (Math.abs(inertie) > 0.0005) { tourner(inertie * dt); inertie *= Math.pow(0.04, dt); }
       repos += dt;
       if (!calme && !etat.lieu && !etat.quartier && !etat.pres && repos > 5 && doigts.size === 0) etat.az += dt * 0.035 * lisse((repos - 5) / 3);
     }
@@ -884,13 +895,15 @@ function demarrer(gltf) {
 
   /* Le lieu sous le doigt. D'abord celui qu'on voit à cet endroit précis (le plus proche de l'œil) ; s'il n'y en a pas,
    * celui dont le bord ou l'étoile est le plus près. Dans un quartier, ses lieux passent avant ceux des voisins. */
-  function viser(x, y) {
+  function vise(x, y) {                           /* le lieu qu'on voit exactement là */
     rayon.far = Infinity;
     rayon.setFromCamera({x: x / large * 2 - 1, y: 1 - y / haut * 2}, camera);
-    let exact = null;
     const touche = rayon.intersectObjects(aViser, true)[0];
-    for (let o = touche && touche.object; o && !exact; o = o.parent) exact = parObjet.get(o) || null;
-    const q = etat.quartier;
+    for (let o = touche && touche.object; o; o = o.parent) if (parObjet.has(o)) return parObjet.get(o);
+    return null;
+  }
+  function viser(x, y) {
+    const exact = vise(x, y), q = etat.quartier;
     if (exact && (!q || exact.quartier === q)) return exact;
     if (q) { const l = aCote(x, y, q.lieux); if (l) return l; }
     return exact || aCote(x, y, lieux);
@@ -1055,7 +1068,13 @@ function demarrer(gltf) {
    * dans la largeur d'une main). Si un autre lieu est à moins d'un doigt de celui qu'on touche, la vue s'approche
    * d'abord de ce coin de l'île : les lieux s'écartent, et le toucher suivant choisit sans se tromper. */
   const DOIGT = 44, AISE = 84;                    /* en pixels : l'écart minimal pour un doigt, l'écart visé après l'approche */
+  function seulSousLeDoigt(l, x, y) {             /* assez grand à l'écran, et rien d'autre sous la pulpe du doigt */
+    if (2 * l.rayon * foyer() / camera.position.distanceTo(l.centre) < 28 || vise(x, y) !== l) return false;
+    for (let i = 0; i < 8; i++) { const v = vise(x + 16 * Math.cos(i / 8 * TAU), y + 16 * Math.sin(i / 8 * TAU)); if (v && v !== l) return false; }
+    return true;
+  }
   function approcher(l, x, y) {
+    if (seulSousLeDoigt(l, x, y)) return false;
     ecran.copy(l.centre).project(camera);
     const sx = ecran.x * 0.5 * large, sy = ecran.y * 0.5 * haut;
     let aLEcran = Infinity, surLIle = Infinity;   /* l'écart entre ce lieu et son plus proche voisin, à l'écran et sur l'île */
@@ -1077,10 +1096,15 @@ function demarrer(gltf) {
     aide.classList.add('parti');
     memoire(null);
     sauter(l, 1);
+    approche = {l, quand: performance.now()};
     voler({az: etat.az, pol, dist, cible, ox: 0, oy: 0}, 1.1);
     return true;
   }
+  let approche = {l: null, quand: -1e9};
   function toucher(x, y, auDoigt) {
+    /* deux touchers coup sur coup : le second vise encore ce que montrait la vue d'avant, et non ce qui vient d'arriver sous le doigt */
+    if (approche.l && performance.now() - approche.quand < 500) { choisir(approche.l); approche.l = null; return; }
+    approche.l = null;
     const l = viser(x, y);
     if (l) {
       /* le second toucher ouvre le jeu ; deux touchers coup sur coup (doigt qui rebondit) n'en font qu'un */
@@ -1146,7 +1170,7 @@ function demarrer(gltf) {
       if (!glisse && Math.hypot(p.x - d.x0, p.y - d.y0) > (e.pointerType === 'mouse' ? 5 : 11)) glisse = true;
       if (glisse) {
         vol = null;
-        etat.az -= dx * 0.0052;
+        tourner(-dx * 0.0052);
         etat.pol = Math.min(1.36, Math.max(0.42, etat.pol - dy * 0.0036));
         inertie = -dx * 0.0052 * 30;
         aide.classList.add('parti');
@@ -1225,7 +1249,7 @@ function demarrer(gltf) {
     if (cible && cible.closest && cible.closest('#liste, a, input, select, textarea')) return;
     if (zone.getBoundingClientRect().bottom < 80) return;
     const pas = {ArrowLeft: -0.2, ArrowRight: 0.2}[e.key];
-    if (pas) { voler(Object.assign({}, etat, {az: etat.az + pas, cible: etat.cible.clone()}), 0.3); repos = 0; e.preventDefault(); }
+    if (pas) { voler(Object.assign({}, etat, {az: etat.az + pas, cible: etat.lieu ? etat.cible.clone() : autourDeLIle(etat.cible.clone(), pas)}), 0.3); repos = 0; e.preventDefault(); }
     else if (e.key === 'ArrowUp' || e.key === '+') { zoomer(0.85); e.preventDefault(); }
     else if (e.key === 'ArrowDown' || e.key === '-') { zoomer(1.18); e.preventDefault(); }
     else if (e.key === 'Escape' && (etat.lieu || etat.quartier || etat.pres)) retour();

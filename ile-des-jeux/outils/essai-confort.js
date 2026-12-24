@@ -44,6 +44,7 @@ async function choisir(p, nom, aCote) {
   let e = await etat(p);
   if (e.lieu) return e.lieu === nom ? 1 : 0;
   if (!e.pres) return 0;
+  await p.waitForTimeout(520);                             // plus tôt, ce serait un double toucher
   v = await lieu(p, nom);
   await p.touchscreen.tap(v.x + aCote, v.y); await image(p);
   e = await etat(p);
