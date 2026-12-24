@@ -169,3 +169,38 @@ Les évidences (« le couteau coupe ») ne sont pas listées.
 | Le coquelicot donne du pollen, pas de nectar | confirmé | [Coquelicot, Vikidia](https://fr.vikidia.org/wiki/Coquelicot) | extrait |
 | La danse indique la direction et la distance | confirmé | [Danse des abeilles, Universalis](https://www.universalis.fr/encyclopedie/danse-des-abeilles/) | extrait |
 | Le miel mûr contient moins de 20 % d’eau | confirmé | [Teneur en eau, Test Achats](https://www.test-achats.be/sante/alimentation-et-nutrition/aliments/comment-nous-testons/miels/teneur-en-eau) | extrait |
+
+## jeu-3d-chateau
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| « Il fallait souvent cinq à dix ans » pour bâtir | corrigé : « plusieurs années » : Château-Gaillard a pris environ deux ans, un château modeste environ trois | [Château-Gaillard, Drac Normandie](https://www.culture.gouv.fr/regions/drac-normandie/Dossiers/ressources/chateau-gaillard-aux-andelys) ; [Archéologie expérimentale, Hérodote](https://www.herodote.net/Archeologie_experimentale-synthese-2146.php) | extrait |
+| Armure de 20 à 25 kg | confirmé | [Armure d’un chevalier, World History Encyclopedia](https://www.worldhistory.org/trans/fr/2-1244/armure-dun-chevalier-anglais-au-moyen-age/) | extrait |
+| Le chevalier en armure bouge et monte à cheval seul | confirmé (les sources divergent : Futura dit le contraire) | [Les chevaliers, RTBF](https://www.rtbf.be/article/les-chevaliers-du-moyen-age-etaient-ils-vraiment-des-tortues-de-fer-11716538) ; [avis contraire, Futura](https://www.futura-sciences.com/sciences/questions-reponses/moyen-age-moyen-age-composait-equipement-chevalier-5594/) | extrait |
+| L’huile bouillante était rare | confirmé | [Murder holes, Tastes of History](https://www.tastesofhistory.co.uk/post/dispelling-some-myths-mediæval-murder-holes) | extrait |
+| Trébuchet : environ 200 m | confirmé | [Fiche, musée du Génie](https://www.musee-du-genie-angers.fr/fpdb/8852715-doc-fiche-3.pdf) | extrait |
+| Page vers 7 ans, écuyer vers 14, chevalier vers 18 à 21 | confirmé | [Devenir chevalier, World History Encyclopedia](https://www.worldhistory.org/trans/fr/2-1240/comment-devenait-on-chevalier-au-moyen-age) | extrait |
+| De la motte en bois au château de pierre | confirmé | [Motte castrale, World History Encyclopedia](https://www.worldhistory.org/trans/fr/1-17039/motte-castrale/) | extrait |
+| Neuf personnes sur dix sont paysans | confirmé | [Paysans au Moyen Âge, Futura](https://www.futura-sciences.com/sciences/questions-reponses/moyen-age-vivaient-paysans-moyen-age-5471/) | extrait |
+| Tranchoir de pain rassis ; fourchette tardive en France | confirmé | [La fourchette, Alimentarium](https://www.alimentarium.org/fr/story/la-fourchette) ; [Mémoire sur l’alimentation médiévale](https://www.memoireonline.com/04/23/14072/m_LEurope-et-lItalie-au-Moyen-Age-Socit-et-gots-alimentaires13.html) | extrait |
+
+## jeu-3d-fusee
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| L’astronaute en combinaison : 120 kg sur Terre, 20 kg sur la Lune | corrigé : 180 kg et 30 kg : la combinaison lunaire pesait à elle seule 80 à 90 kg | [Pressure suit A7-L, Smithsonian](https://www.si.edu/object/pressure-suit-a7-l-bean-apollo-12-flown%3Anasm_A19711837000) ; [Apollo spacesuit, Wikipédia](https://en.wikipedia.org/wiki/Apollo/Skylab_spacesuit) | extrait |
+| Station : 28 000 km/h, 400 km, un tour en 90 minutes | confirmé | [ISS, Cnes](https://cnes.fr/index%2Ephp/dossiers/iss) ; [ISS, ESA](https://www.esa.int/kids/en/learn/Life_in_Space/Space_Stations/The_International_Space_Station) | extrait |
+| On flotte parce qu’on tombe sans cesse, pas faute de gravité | confirmé | [Orbite, Cnes](https://cnes.fr/dossiers/orbite) | extrait |
+| Trajet vers la Lune : environ 3 jours | confirmé (76 heures pour Apollo 11) | [Apollo 11 departs Earth, History](https://history.com/this-day-in-history/apollo-11-departs-earth) | extrait |
+
+## jeu-planetes
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Vénus la plus chaude, Mercure 88 jours, Neptune 165 ans, Jupiter 11 fois la Terre | confirmé | [Système solaire, Cnes](https://cnes.fr/dossiers/systeme-solaire) ; [Système solaire, Larousse](https://www.larousse.fr/encyclopedie/divers/Syst%C3%A8me_solaire/185915) | extrait |
+| Voyager 2 a survolé Uranus et Neptune (1986, 1989) | confirmé | [Voyager 2, NASA](https://science.nasa.gov/mission/voyager/voyager-2) | extrait |
+| Lune : 27 jours pour un tour, 29,5 entre deux pleines lunes | confirmé | [Éclipses, IMCCE](https://www.imcce.fr/content/medias/publications/ouvrages-pour-tous/Extrait_eclipse_en_lumiere.pdf) ; [Lune, Cnes](https://cnes.fr/dossiers/lune) | extrait |
+| Terre–Lune : 384 000 km | confirmé (ordre de grandeur ; l’extrait donne 381 000 à 383 400) | [La Lune, observatoire de Lyon](https://cral-perso.univ-lyon1.fr/labo/fc/cdroms/docu_astro/mouvements/caracteres_lune.pdf) | extrait |
+| Neptune a les vents les plus rapides | confirmé | [Neptune, Cnes](https://cnes.fr/dossiers/planete-neptune) | extrait |
+| Uranus est couchée sur le côté | confirmé | [Uranus, Cnes](https://cnes.fr/dossiers/planete-uranus) | extrait |
+| La Grande Tache rouge est plus large que la Terre | confirmé (environ 16 000 km, 1,3 fois la Terre ; mais elle rétrécit : à revoir dans quelques années) | [Grande Tache rouge, Futura](https://www.futura-sciences.com/sciences/definitions/astronomie-grande-tache-rouge-6356/) | extrait |
