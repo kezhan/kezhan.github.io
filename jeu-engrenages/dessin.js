@@ -160,9 +160,9 @@
     }
     s += grande(150, 620, 40, 1.7, 80, 1) + grande(150 + 1.7 * 180, 620, 20, 1.7, 40, -1, 9) + grande(1050, 190, 30, 1.6, 60, -1) + grande(1050 - 1.6 * 120, 190, 10, 1.6, 20, 1, 18) + grande(700, 760, 30, 1.3, 60, 1);
     // tuyaux, lampes, étagère
-    s += '<path d="M-10 86H330Q360 86 360 116V250" fill="none" stroke="#0c2c36" stroke-width="26"/><path d="M-10 86H330Q360 86 360 116V250" fill="none" stroke="#e58a4e" stroke-width="18"/>' +
-      '<path d="M-10 80H330" stroke="#ffb27a" stroke-width="4" opacity=".7"/><rect x="342" y="236" width="36" height="20" rx="5" fill="#c9702f" stroke="#0c2c36" stroke-width="4"/>' +
-      '<rect x="96" y="70" width="20" height="32" rx="5" fill="#c9702f" stroke="#0c2c36" stroke-width="4"/><rect x="236" y="70" width="20" height="32" rx="5" fill="#c9702f" stroke="#0c2c36" stroke-width="4"/>';
+    s += '<path d="M-10 130H330Q360 130 360 160V294" fill="none" stroke="#0c2c36" stroke-width="26"/><path d="M-10 130H330Q360 130 360 160V294" fill="none" stroke="#e58a4e" stroke-width="18"/>' +
+      '<path d="M-10 124H330" stroke="#ffb27a" stroke-width="4" opacity=".7"/><rect x="342" y="280" width="36" height="20" rx="5" fill="#c9702f" stroke="#0c2c36" stroke-width="4"/>' +
+      '<rect x="96" y="114" width="20" height="32" rx="5" fill="#c9702f" stroke="#0c2c36" stroke-width="4"/><rect x="236" y="114" width="20" height="32" rx="5" fill="#c9702f" stroke="#0c2c36" stroke-width="4"/>';
     [[930, 70], [1110, 112]].forEach(function (l) {
       s += '<path d="M' + l[0] + ' 0V' + (l[1] - 30) + '" stroke="#0c2c36" stroke-width="4"/><circle cx="' + l[0] + '" cy="' + (l[1] + 10) + '" r="130" fill="url(#lampe)"/>' +
         '<path d="M' + (l[0] - 34) + ' ' + l[1] + 'Q' + l[0] + ' ' + (l[1] - 56) + ' ' + (l[0] + 34) + ' ' + l[1] + 'Z" fill="#ffd24d" stroke="#0c2c36" stroke-width="4" stroke-linejoin="round"/>' +
