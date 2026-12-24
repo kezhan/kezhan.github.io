@@ -4,6 +4,7 @@
 const { chromium } = require('playwright');
 const [taille = '1180x820', age = '4', liste = 'tout', dossier = '', opts = 'q=3&pr=.5'] = process.argv.slice(2), [W, H] = taille.split('x').map(Number);
 const BASE = process.env.BASE || 'http://localhost:8765/jeu-3d-egypte/', dors = ms => new Promise(r => setTimeout(r, ms)); let soucis = 0;
+const PATIENCE = +(process.env.PATIENCE || 90) * 1000;      // sans carte graphique, une seule étape peut dépasser 25 s
 const souci = t => { soucis++; console.log('  SOUCI', t); };
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -26,7 +27,7 @@ const souci = t => { soucis++; console.log('  SOUCI', t); };
   for (const m of ms) {
     const t0 = Date.now(); photo = 0; let faute = false, fin = false, dernier = '', bloque = Date.now(), etapes = 0; await J(() => { try { localStorage.clear(); } catch (e) {} }); if (await J(() => __jeu.etat.ecran) === 'fin') await bouton('#finPlan'); await p.waitForFunction(() => __jeu.etat.ecran === 'plan'); await dors(250);
     await p.evaluate(i => document.querySelector(`.carte[data-i="${i}"]`).scrollIntoView({ block: 'center' }), m - 1); await bouton(`.carte[data-i="${m - 1}"]`); await dors(700);
-    while (!fin && Date.now() - bloque < 25000) {
+    while (!fin && Date.now() - bloque < PATIENCE) {
       const e = await J(() => { const { etat: q, enveloppe, vise } = __jeu; if (q.ecran !== 'jeu') return { ecran: q.ecran }; const a = q.attend, r = { ecran: 'jeu', vol: !!__jeu.vue.vol, voile: document.getElementById('voile').classList.contains('vu') || getComputedStyle(document.getElementById('voile')).opacity > .1, suite: a && a.suite, choix: a && a.choix, ordre: a && a.ordre }; if (!a) return r;
         if (a.bon && !r.vol) { r.c = {}; for (const n in a.parmi) { const v = enveloppe(a.parmi[n]); if (!v) { r.c[n] = null; continue; } let pt = null; const libre = (x, y) => x > 0 && y > 0 && x < innerWidth && y < innerHeight && document.elementFromPoint(x, y) === document.getElementById('toile') && vise(a.parmi, x, y) === n; for (const [u, w] of [[.5, .5], [.5, .3], [.5, .7], [.3, .5], [.7, .5], [.2, .2], [.8, .8], [.2, .8], [.8, .2], [.5, .1], [.5, .9]]) { const X = v.x0 + v.l * u, Y = v.y0 + v.t * w; if (libre(X, Y)) { pt = [X, Y]; break; } } r.c[n] = { pt, l: v.l, t: v.t }; } r.bon = a.bon; } return r; });
       if (e.ecran === 'fin') { fin = true; break; } if (e.ecran !== 'jeu') { souci('retour à ' + e.ecran); break; } if (e.voile || e.vol) { await dors(120); continue; }
