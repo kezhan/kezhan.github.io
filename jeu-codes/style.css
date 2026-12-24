@@ -416,6 +416,7 @@ svg.g .r { fill: none; stroke-width: 9; }
 .lampions i, .valeurs i, .code .on, .code .off { display: inline-block; flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #ffd23e; box-shadow: inset 0 0 0 .22rem #8a5a06; }
 .lampions .off, .code .off { background: #4a5768; box-shadow: inset 0 0 0 .22rem #22304a; }
 .code .on, .code .off { margin: 0 .1rem; }
+.message .code .on, .message .code .off { width: 2.3rem; height: 2.3rem; margin: 0 .15rem; } .serre .message .code .on, .serre .message .code .off { width: 1.8rem; height: 1.8rem; } .serre2 .message .code .on, .serre2 .message .code .off { width: 1.5rem; height: 1.5rem; margin: 0 .1rem; }
 .valeurs { gap: .8rem; } .valeurs span { display: flex; flex-direction: column; align-items: center; gap: .3rem; min-width: 3.8rem; font-weight: 800; font-size: 2.6rem; line-height: 1; } .valeurs i { width: 2.4rem; height: 2.4rem; }
 .m.num { justify-content: space-around; font-weight: 700; color: #8f211b; } .m.num b { color: var(--encre); }
 .grilleL { display: grid; gap: .5rem; padding: 1rem; border-radius: 1.2rem; background: #f4e3b7; }
