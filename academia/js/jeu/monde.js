@@ -97,7 +97,7 @@ class Monde extends Phaser.Scene {
     // arrows only, without capturing them for the whole page (the first-name field keeps its space and arrows)
     this.touches = this.input.keyboard.addKeys({up: "UP", down: "DOWN", left: "LEFT", right: "RIGHT"}, false);
     if (typeof jouerAmbiance === "function") jouerAmbiance("village");
-    if (PORTE.franchie) { PORTE.franchie = false; if (!TEST) this.cameras.main.fadeIn(220, 29, 22, 64); }   // through a house's door (js/jeu/lanceur.js)
+    if (PORTE.franchie) { PORTE.franchie = false; if (!TEST) this.cameras.main.fadeIn(220, 20, 48, 74); }   // through a house's door (js/jeu/lanceur.js)
     if (dedans) return;
     if (typeof annoncerRecoltes === "function") annoncerRecoltes(this);   // things wait on the island: a bubble over the boat (js/jeu/recoltes_ile.js)
     if (typeof annoncerFete === "function") annoncerFete(this);   // the Kleeschen calls the child, in December (js/jeu/fetes_village.js)

@@ -86,7 +86,7 @@ function franchirPorte(lieu){
   PORTE.franchie = true;
   if (TEST || !m || !m.sys.isActive()) return entrerMonde();
   m.verrou = true; m.chemin = [];
-  m.cameras.main.fadeOut(180, 29, 22, 64);
+  m.cameras.main.fadeOut(180, 20, 48, 74);
   m.time.delayedCall(190, () => entrerMonde());
 }
 // a house of the village: its door opens at once, from the first visit, on its room (js/jeu/carte_maison.js), where

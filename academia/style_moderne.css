@@ -519,12 +519,14 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:4px solid #1C
 #combat[data-mode="cote"] .question > .q-milieu{flex:1 0 auto; align-items:center}
 #combat[data-mode="cote"] .question:not(.corrige):not(.exercice) .reponse{min-height:84px; font-size:30px}
 #combat[data-mode="cote"] .question.exercice .f-tuile{min-height:58px}
+#combat[data-mode="cote"] .question.corrige .reponse{word-break:normal} #combat[data-mode="cote"] .question.corrige .reponse .q-points{display:none}
+#combat[data-mode="cote"] .question:not(.corrige) .reponse.image{font-size:58px}
 #combat[data-mode="cote"] .attaque{min-height:80px; padding:8px 14px} #combat[data-mode="cote"] .attaque .ico{width:48px; height:48px}
 @media (max-width:560px) and (orientation:portrait){
   #combat[data-mode="portrait"] .panneau.choix > .attaques:not(.unique) .attaque{flex-direction:row; text-align:left; gap:14px; padding:10px 16px}
   #combat[data-mode="portrait"] .attaques:not(.unique) .attaque .ico{width:56px; height:56px} #combat[data-mode="portrait"] .attaques:not(.unique) .attaque b{font-size:22px}
   .question.corrige .reponse{min-height:52px} .question.corrige .reponses{gap:8px} .explication{font-size:18px; padding:10px 14px}
-  .fiche-seule .fiche-dessin{height:112px} .fiche-seule .puces-fiche{flex-wrap:nowrap; gap:6px} .fiche-seule .element-fiche{min-height:48px; font-size:15px; padding:2px 10px 2px 4px; white-space:nowrap}
+  .fiche-seule .fiche-dessin{height:126px} .fiche-seule .puces-fiche{flex-wrap:nowrap; gap:6px} .fiche-seule .element-fiche{min-height:48px; font-size:15px; padding:2px 10px 2px 4px; white-space:nowrap}
   .fiche-seule .fiche-corps > b{font-size:26px} .fiche-seule .forme-sac{padding:3px 8px 2px}
 }
 @media (max-height:500px){
