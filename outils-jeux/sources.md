@@ -75,3 +75,21 @@ Les évidences (« le couteau coupe ») ne sont pas listées.
 | Triangle : danger ; rond rouge : interdiction ; rond bleu : obligation ; carré bleu : indication | confirmé | [Panneaux, Matmut](https://www.matmut.fr/assurance/auto/conseils/panneaux-signalisation) ; [Les types de panneaux, digiSchool](https://www.digischool.fr/cours/les-types-de-panneaux-acob) | extrait |
 | Protéger, alerter, secourir | confirmé | [Alerter les secours, En Voiture Simone](https://www.envoituresimone.com/code-de-la-route/cours/premiers-secours/alerter) | extrait |
 | Ne pas déplacer un blessé | non confirmé | les extraits lus ne le disent pas mot pour mot | — |
+
+## jeu-ferme
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| « Il aime ronger un os, choisi par un adulte » | corrigé : « jamais un os cuit : c’est dangereux » | [Peut-on donner des os à son chien ?, SantéVet](https://www.santevet.com/articles/peut-on-donner-sans-risque-des-os-a-son-chien) | extrait |
+| Saisons des fruits et des légumes | confirmé (mois exacts non lisibles dans l’extrait) | [Calendrier de saison, Ademe](https://agirpourlatransition.ademe.fr/acteurs-education/enseigner/calendrier-fruits-legumes-saison) | extrait |
+| Saisons des moissons et des vendanges | non confirmé | aucun extrait clair | — |
+
+## jeu-potager
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| « On arrose la salade le soir » | corrigé : « le matin » : l’humidité de la nuit attire les limaces | [Fiche limaces, Draaf Centre-Val de Loire](https://draaf.centre-val-de-loire.agriculture.gouv.fr/IMG/pdf/Fiche_limaces_cle8dd92a-1.pdf) ; [avis différent en plein été (le soir convient), Futura](https://www.futura-sciences.com/maison/questions-reponses/jardinage-heure-faut-il-arroser-jardin-ne-pas-gaspiller-eau-25646/) | extrait |
+| Le jeune tournesol suit le soleil | confirmé | [Le tournesol, Futura](https://www.futura-sciences.com/planete/questions-reponses/fleurs-tournesol-tourne-t-il-vers-soleil-6822/) | extrait |
+| Une graine de haricot germe dans le noir | confirmé | [Germination, Planet-Vie (ENS)](https://planet-vie.ens.fr/node/1334/download/pdf) | extrait |
+| Mâche semée à la fin de l’été, ail planté à l’automne | confirmé | [Potager, Consoglobe](https://www.consoglobe.com/jardin/potager) | extrait |
+| Autres mois de semis et durées de pousse | non confirmé | pas de source trouvée mois par mois | — |

@@ -48,7 +48,7 @@
     courgette: { nom: 'Courgette', faits: ['Le pied de courgette porte deux sortes de fleurs : des fleurs mâles et des fleurs femelles.', 'Seules les fleurs femelles, une fois pollinisées, donnent des courgettes.'] },
     carotte: { nom: 'Carotte', faits: ['La carotte est une racine : la plante y garde ses réserves.', 'Si on la laisse en terre, elle fleurit l’année suivante et fait des graines.'] },
     verDeTerre: { nom: 'Ver de terre', faits: ['Le ver de terre creuse des galeries : l’air et l’eau entrent dans le sol.', 'Il mange les feuilles mortes et les transforme en bonne terre.'] },
-    salade: { nom: 'Salade', faits: ['Dans la salade, on mange les feuilles.', 'Elle a souvent soif : on l’arrose le soir, au pied.'] },
+    salade: { nom: 'Salade', faits: ['Dans la salade, on mange les feuilles.', 'Elle a souvent soif : on l’arrose le matin, au pied.'] },
     cerise: { nom: 'Cerises', faits: ['Les cerises poussent dans un arbre : le cerisier.', 'Vertes au début, elles rougissent au soleil : alors elles sont mûres.'] },
     mais: { nom: 'Maïs', faits: ['Le maïs aime la chaleur : il mûrit en été.', 'Chaque grain de maïs est une graine.'] },
     pommeDeTerre: { nom: 'Pomme de terre', faits: ['La pomme de terre est un tubercule : une tige souterraine gonflée de réserves.', 'Si on en plante une, elle donne une nouvelle plante… et beaucoup de pommes de terre.'] }
