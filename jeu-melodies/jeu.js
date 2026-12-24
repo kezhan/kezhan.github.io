@@ -858,7 +858,7 @@
       '<button type="button" class="btn clair" id="encore">Rejouer</button><button type="button" class="btn clair" id="retourEtabli">L’établi</button></div></div>';
     effet('piece'); eclats(innerWidth * 0.3, innerHeight * 0.4, tout ? 40 : 22);
     var pc = $$('#boiteFete .pc-' + m.piece); if (!deja) pc.forEach(function (z) { z.classList.add('neuve'); });
-    parler((tout ? 'La boîte est réparée' + NB + '! ' : 'Bravo' + NB + '! ') + (deja ? '' : 'Tu as retrouvé ' + M.PIECES[m.piece] + '. ') + (paquet ? 'Et tu gagnes un paquet de cartes. ' : '') + 'Écoute la boîte.', function () { if (document.body.dataset.ecran === 'fete' && !lecture) jouerBoite($('#boiteFete'), false, function () { if (tout) eclats(innerWidth * 0.3, innerHeight * 0.4, 40); }); });
+    parler((tout ? 'La boîte est réparée' + NB + '! ' : 'Bravo' + NB + '! ') + (deja ? '' : 'Tu as retrouvé ' + M.PIECES[m.piece] + '. ') + (paquet ? 'Et tu gagnes un paquet de cartes. ' : '') + (age === 4 ? 'Écoute la boîte, puis touche le bouton vert pour continuer.' : 'Écoute la boîte.'), function () { if (document.body.dataset.ecran === 'fete' && !lecture) jouerBoite($('#boiteFete'), false, function () { if (tout) eclats(innerWidth * 0.3, innerHeight * 0.4, 40); }); });
   }
 
   /* ───────── les commandes ───────── */
