@@ -76,13 +76,20 @@
   // =====================================================================================
   var FAB = {};
 
+  // ---------- 3 ans ----------
+  // deux coffres : l'un à côté de Lison, l'autre à l'autre bout de la plage
+  FAB.pres = function (d, r) {
+    var dir = r.n(2), y = r.n(d.h), x = function (n) { return dir ? n : d.w - 1 - n; };
+    return { depart: [x(0), y], pres: [x(1), y], loin: [x(d.w - 1), r.n(d.h)] };
+  };
+
   // ---------- 4 ans ----------
   FAB.ou = function (d, r) { var choix = r.melange([d.mot].concat(d.autres)); return { animal: r.un(['crabe', 'tortue']), choix: choix, reponse: choix.indexOf(d.mot) }; };
   FAB.range = function () { return {}; };
   FAB.fleches = function (d, r) {
     var t, x, y, ch, dirs, vu, k, opt, v, i;
     for (t = 0; t < 2000; t++) {
-      x = r.n(d.w); y = r.n(d.h); ch = [[x, y]]; dirs = []; vu = {}; vu[x + ',' + y] = 1;
+      x = d.milieu ? (d.w - 1) / 2 : r.n(d.w); y = d.milieu ? (d.h - 1) / 2 : r.n(d.h); ch = [[x, y]]; dirs = []; vu = {}; vu[x + ',' + y] = 1;
       for (k = 0; k < d.n; k++) {
         opt = CARD.filter(function (c) { var p = [x + VEC[c][0], y + VEC[c][1]]; return dedans(p, d.w, d.h) && !vu[cle(p)]; });
         if (!opt.length) break;
@@ -95,7 +102,7 @@
   };
   FAB.plan = function (d, r) {
     var fam = d.proches ? r.un(FAMILLES) : [], cible = d.proches ? r.un(fam) : r.un(OBJETS);
-    var autres = r.melange(OBJETS.filter(function (o) { return o !== cible && fam.indexOf(o) < 0; }));
+    var autres = r.melange(OBJETS.filter(function (o) { return o !== cible && fam.indexOf(o) < 0 && !(d.distinct && FAMILLES.some(function (f) { return f.indexOf(o) >= 0 && f.indexOf(cible) >= 0; })); }));   // distinct : pas de sosie, pour les tout-petits
     var objets = [cible].concat(fam.filter(function (o) { return o !== cible; })).concat(autres).slice(0, d.n);
     return { cible: cible, objets: r.melange(objets) };
   };
@@ -228,7 +235,7 @@
   function fabriquer(def, r) { var f = FAB[def.type](def, r), o = {}, k; for (k in def) o[k] = def[k]; for (k in f) o[k] = f[k]; return o; }
 
   var CARTES = { alea: alea, graine: graine, fabriquer: fabriquer, pas: pas, marcher: marcher, tourner: tourner, route: route, cle: cle, ecart: ecart,
-    VEC: VEC, CARD: CARD, SYMS: SYMS, COMPTABLES: COMPTABLES, OBJETS: OBJETS, FAMILLES: FAMILLES, sortes: Object.keys(FAB) };
+    VEC: VEC, CARD: CARD, SYMS: SYMS, COMPTABLES: COMPTABLES, OBJETS: OBJETS, FAMILLES: FAMILLES, FAB: FAB, poser: poser, libres: libres, get sortes() { return Object.keys(FAB); } };
   if (typeof module !== 'undefined' && module.exports) module.exports = CARTES;
   else racine.TRESOR_CARTES = CARTES;
 })(typeof window !== 'undefined' ? window : this);
