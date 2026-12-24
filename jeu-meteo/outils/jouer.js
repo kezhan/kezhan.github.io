@@ -14,7 +14,7 @@
 //   --taille 390x844               seulement cette taille
 //   --souris                       joue à la souris (clics et glisser-déposer) au lieu du doigt
 //   --sans-scenes                  seulement les parcours complets
-//   --scenes                       seulement les bêtises et les pannes
+//   --scenes [mot]                 seulement les bêtises et les pannes (celles dont le nom contient ce mot)
 //   --perf [fichier.json]          ajoute les mesures de fluidité (processeur ralenti 4 fois, médiane de 3 passes)
 //   --perf-seule [fichier.json]    rien que les mesures de fluidité ; à lancer sous : flock /tmp/claude-perf.lock node …
 'use strict';
@@ -119,7 +119,7 @@ function controle(MIN) {
   var p = $('pupitre'), haut = 0, bas = !p.hidden ? R(p).t : H, c = $('consigne');
   // cibles : taille et place
   Array.prototype.forEach.call(document.querySelectorAll('button, a[href], #tableau .terre .halo, #tableau .zone > circle'), function (e) {
-    if (!vis(e) || e.disabled) return; if (e.closest('.tout')) return;
+    if (!vis(e) || e.disabled) return; if (e.closest('.tout, .antenne')) return;   // carte terminée ou rétrécie pour le bulletin : plus rien à toucher
     var r = R(e); if (Math.min(r.w, r.h) < MIN - 0.5) d.push('cible trop petite ' + nom(e.closest('.terre, .zone') || e) + ' ' + Math.round(r.w) + 'x' + Math.round(r.h));
     dedans(e, 'cible');
   });
@@ -421,6 +421,7 @@ async function taperPartout(page, ou, sauf) {
 async function scenes(nav, base) {
   var page, e, ou, cdp, r, a, b;
   async function scene(nom, o, fn) {
+    if (typeof option('scenes') === 'string' && nom.indexOf(option('scenes')) < 0) return;
     ou = 'scène « ' + nom + ' »'; console.log('  · ' + nom);
     page = await ouvrir(nav, base, o);
     try { await fn(); await verifier(page, ou); } catch (err) { defaut(ou, 'le robot s’est arrêté : ' + err.message.split('\n')[0]); }
@@ -640,7 +641,7 @@ async function scenes(nav, base) {
     for (var t = 0; t < essais; t++) {
       for (var z = 0; z < 2; z++) {
         var ag = z ? '7' : '4', mi = z ? 0 : 1;
-        if (t || z) { await page.reload({ waitUntil: 'load' }); await attendre(300); }
+        if (t || z) { await page.reload({ waitUntil: 'load' }); await attendre(700); }
         await entrer(page, ag, mi, ou); var x = (await manche(page, ag, mi, 0)).m; e = await etat(page);
         var cle = ag + ':' + JSON.stringify([x.q, e.options]); vus[ag] = vus[ag] || {}; vus[ag][cle] = 1;
         places[ag] = places[ag] || {}; places[ag][e.options.indexOf(x.bon)] = 1;

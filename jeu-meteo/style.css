@@ -345,7 +345,7 @@ body[data-age="4"] .nom { position: absolute; width: 1px; height: 1px; overflow:
 .opt.pas { width: 68px; height: 68px; border-radius: 50%; font-size: 1.4rem; font-weight: 800; }
 .opt.pas.froid { background: #d6efff; } .opt.pas.chaud { background: #ffe0da; }
 .opt.valider { border-radius: 34px; margin-left: 10px; align-self: center; }
-#tableau.antenne { transform: scale(.58); transform-origin: 50% 0; transition: transform .6s; } #tableau.antenne .tRose { display: none; }
+#tableau.antenne { transform: scale(.58); transform-origin: 50% 0; transition: transform .6s; } #tableau.antenne .tRose { display: none; } #tableau.antenne .zone { pointer-events: none; }
 .monte { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 14; opacity: .95; pointer-events: none; animation: arrive .5s both; } .monte path + path { stroke-dasharray: none; }
 .opt.valider .ic { width: 34px; height: 34px; vertical-align: middle; margin-right: 6px; }
 .regle .opt.image { width: clamp(92px, 15vw, 124px); } .regle .opt.image.froid { background: #d6efff; } .regle .opt.image.chaud { background: #fff1b8; }
@@ -356,7 +356,7 @@ body[data-age="4"] .nom { position: absolute; width: 1px; height: 1px; overflow:
 .opt.porte { z-index: 9; transition: none; box-shadow: 0 14px 18px rgba(38, 48, 79, .3); cursor: grabbing; }
 #frise li .ic { width: 34px; height: 34px; display: block; }
 .ordre .rang { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--menthe); color: #fff; margin-right: 8px; font-size: 1rem; }
-.ordre .opt.oui::after { display: none; }
+.ordre .opt.oui::after, .opt.pot.oui::after { display: none; }
 .geste { background: var(--papier); border-radius: 18px; padding: 10px 20px; font-weight: 700; font-size: 1.1rem; border: 3px dashed var(--bois3); }
 #frise { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 #frise li { display: flex; align-items: center; gap: 7px; background: #f1dcb6; border: 3px solid var(--bois3); border-radius: 18px; padding: 4px 13px 4px 5px; font-size: 1rem; min-height: 40px; opacity: .6; }
@@ -405,6 +405,8 @@ body[data-type="cycle"] #bulle { bottom: auto; top: calc(var(--ch) + 10px + var(
   .nom { font-size: .8rem; letter-spacing: -.02em; }
 }
 @media (max-height: 520px) {
+  .t-thermo text { font-size: 30px; } .tRose { font-size: 26px; } .tPetit { font-size: 22px; } .tPole, .tSol, .tMois { font-size: 19px; }   /* schémas tout petits : les écritures restent lisibles */
+  .zone > circle:not(.prise) { transform: scale(1.14); }   /* l'île est petite sur un téléphone couché : les régions gardent 44 px */
   #tableau > svg { height: min(calc(100vh - var(--ph) - var(--ch) - 26px), var(--t)); height: min(calc(100dvh - var(--ph) - var(--ch) - 26px), var(--t)); }
   .t-compte { flex-direction: row; gap: 10px; padding: 5px 14px; min-width: 0; } .t-compte .ecl .ic { width: 40px; height: 40px; } #secondes { font-size: 2.3rem; min-width: 1.2em; }
   #boum { min-width: 5.5em; font-size: 1rem; } #boum.boum { font-size: 1rem; } #rejouer { margin: 0; min-height: 44px; }

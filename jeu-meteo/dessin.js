@@ -301,7 +301,7 @@
         '<circle class="halo" r="46"/><path d="M17.2 -40.5 L-17.2 40.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="22" y="-40" class="tPole">N</text>' +
         '<circle r="27" fill="#3d8fe0" stroke="#fff" stroke-width="2.4"/><g clip-path="url(#cTerre)"><path d="M-6 -22 q12 -6 18 2 q4 8 -4 12 q-12 2 -16 -6Z M-2 6 q10 -2 10 8 q-2 10 -8 10 q-8 -6 -2 -18Z M-26 -6 q8 -2 8 6 q-4 6 -8 2Z" fill="#59c26a"/>' +
         '<path d="M-24.9 10.5 L24.9 -10.5" stroke="#fff" stroke-width="1.4" stroke-dasharray="3 3" opacity=".8"/>' + ombre + '</g><circle cx="7.4" cy="-17.4" r="4.6" fill="#ff4d3d" stroke="#fff" stroke-width="1.6"/>' +
-        '<g class="nomS" transform="translate(' + (o[0] === 'printemps' || o[0] === 'automne' ? '92 -62' : '0 0') + ')"><rect x="-58" y="42" width="116" height="44" rx="10" fill="#fff8ea"/><text y="60" class="tSaison">' + o[3] + '</text><text y="78" class="tMois">' + o[4] + '</text></g></g>';
+        '<g class="nomS" transform="translate(' + (o[0] === 'printemps' || o[0] === 'automne' ? '92 -62' : '0 0') + ')"><rect x="-64" y="42" width="128" height="44" rx="10" fill="#fff8ea"/><text y="60" class="tSaison">' + o[3] + '</text><text y="78" class="tMois">' + o[4] + '</text></g></g>';
     });
     return svg('0 0 560 380', s, 'class="t-orbite"');
   };
