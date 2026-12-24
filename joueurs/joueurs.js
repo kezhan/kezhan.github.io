@@ -282,7 +282,7 @@
   function titre() { return (document.title || JEU).split(/ [—–|:-] /)[0].slice(0, 60); }
   function gagner(points, motif) {
     var j = actif(); if (!j || j.id !== actifIci) return;
-    var x = mouvement(j.id, points, 'jeu', motif, { j: JEU }); if (x) annoncer(j, points, x.habit || 0);
+    var x = mouvement(j.id, points, 'jeu', motif, { j: JEU }); if (x) { annoncer(j, points, x.habit || 0); parler(j, points); }
   }
   // au niveau des petits, une mission y tient en deux à quatre touchers : payée 5, elle rapporterait bien plus vite qu'un vrai effort
   var COURTES = /^jeu-(engrenages|flocons|foret|ponts)$/;
@@ -296,7 +296,7 @@
       if (Date.now() - dernier < 6000) return; if (neuve) { reussite(); return; } var j = actif(); if (!j) return;
       var jour = new Date().toDateString(), n = compte(j.id).lignes.filter(function (l) { return l.q === 'jeu' && l.j === JEU && l.r && new Date(l.t).toDateString() === jour; }).length;
       if (n >= REFAIT_MAX) return; dernier = Date.now();
-      var x = mouvement(j.id, REFAIT, 'jeu', titre() + ' (refait)', { j: JEU, r: 1 }); if (x) annoncer(j, REFAIT, x.habit || 0);
+      var x = mouvement(j.id, REFAIT, 'jeu', titre() + ' (refait)', { j: JEU, r: 1 }); if (x) { annoncer(j, REFAIT, x.habit || 0); parler(j, REFAIT); }
     }, 1500);
   }
   if (S && JEU) {
@@ -344,7 +344,40 @@
     }
     var h = HABITS.filter(function (x) { return x[0] === n; })[0], p = (mot.shadowRoot || mot).querySelector('p');
     p.className = h ? 'gagne' : ''; p.innerHTML = '<i>' + (h ? dessin(un(j.id) || j) : dessin(j, 'tete')) + '</i>' + '<span>' + (points < 0 ? '−' + -points : '+' + points) + '</span>' + (h ? '<small>Niveau ' + n + ' ! Tu gagnes ' + h[3] + '.</small>' : '<small>' + (Math.abs(points) > 1 ? 'points' : 'point') + '</small>');
+    if (h) parler(j, 0, h);
     mot.hidden = false; clearTimeout(finMot); finMot = setTimeout(function () { mot.hidden = true; }, h ? 5000 : 2600);
+  }
+
+  /* ---------- la voix : ce qui vient d'être gagné, pour qui ne lit pas encore ----------
+   * Les points jusqu'à 6 ans, un nouvel habit à tout âge. Le jeu passe toujours avant : on attend son silence sans jamais le couper, et s'il reprend la parole
+   * pendant l'annonce, on la redit une fois après lui. Rien si le son du jeu est coupé (partout, le bouton s'appelle alors « Remettre le son »), sans bouton de son, ou onglet caché. */
+  var aDire = null, veille = 0, parlee = null;
+  function sonOuvert() { var ouvert = false, coupe = false; [].forEach.call(document.querySelectorAll('button[aria-label$=" le son"]'), function (b) { if (/^Remettre/.test(b.getAttribute('aria-label'))) coupe = true; else ouvert = true; }); return ouvert && !coupe; }
+  function parler(j, points, h) {
+    if (!h && !(points > 0 && +j.age <= 6) || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    aDire = aDire || { points: 0, habit: null, silence: 0, essais: 0 }; aDire.points += +j.age <= 6 ? points : 0; aDire.habit = h || aDire.habit; aDire.fin = Date.now() + 20000;
+    if (!veille) veille = setInterval(guetter, 300);
+  }
+  function guetter() {
+    var s = window.speechSynthesis, d = aDire; if (!d || document.hidden || !sonOuvert() || Date.now() > d.fin) { aDire = null; clearInterval(veille); veille = 0; return; }
+    d.silence = s.speaking || s.pending ? 0 : d.silence + 1; if (d.silence < 4) return;      // un peu plus d'une seconde de silence : la consigne a eu le temps de partir
+    aDire = null; clearInterval(veille); veille = 0;
+    try {
+      var u = new SpeechSynthesisUtterance((d.points ? 'Tu gagnes ' + d.points + (d.points > 1 ? ' points' : ' point') + ' ! ' : '') + (d.habit ? 'Un nouvel habit pour ton personnage : ' + d.habit[3] + ' !' : '')), v = s.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+      u.lang = 'fr-FR'; u.rate = 0.95; if (v[0]) u.voice = v[0];
+      u.onend = function () { if (parlee === u) parlee = null; }; u.onerror = function () { if (parlee !== u) return; parlee = null; if (d.essais++ || aDire) return; aDire = d; d.silence = 0; if (!veille) veille = setInterval(guetter, 300); };
+      parlee = u; s.speak(u);
+    } catch (e) { /* pas de voix */ }
+  }
+  if (S && JEU) { document.addEventListener('visibilitychange', function () { if (document.hidden) finir(); }); window.addEventListener('pagehide', finir); document.addEventListener('click', function () { setTimeout(function () { if (parlee && !sonOuvert()) finir(); }, 0); }); }
+  function finir() { aDire = null; if (!parlee) return; parlee = null; try { window.speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+
+  /* ---------- où reprendre (sommaire et île) : les derniers jeux du joueur, puis des jeux de départ pas encore ouverts ----------
+   * D : window.ILE_DES_JEUX ; ouvert(dossier) : ce jeu peut-il être proposé ici ? Rend { joues: […], conseils: […] }, ou null si aucun joueur n'est choisi. */
+  function reprise(D, ouvert) {
+    var j = S && actif(); if (!j) return null; var l = lire('jeux-derniers', []), joues = (Array.isArray(l) ? l : []).filter(function (d, i, t) { return ouvert(d) && t.indexOf(d) === i; }), c = D.depart[palier(j)].slice();
+    c.splice(1, 0, 'jeu-3d-sentier'); c = c.concat(D.jeux.map(function (x) { return x.dossier; }));
+    return { joues: joues, conseils: c.filter(function (d, i) { return ouvert(d) && joues.indexOf(d) < 0 && c.indexOf(d) === i; }) };
   }
 
   /* ---------- la pastille « qui joue » (sommaire, île) ---------- */
@@ -403,5 +436,5 @@
   }
   window.Joueurs = { possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
     compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, mission: mission, annoncer: annoncer, palier: palier, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
-    difficulte: difficulte, resultat: resultat, avance: avance };
+    reprise: reprise, sonOuvert: sonOuvert, difficulte: difficulte, resultat: resultat, avance: avance };
 })();

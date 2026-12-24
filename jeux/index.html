@@ -594,13 +594,11 @@ li { position: relative; }
     var joueur = window.Joueurs && Joueurs.possible && Joueurs.actif(), force = (/[?&]age=([47])\b/.exec(location.search) || [])[1];
     ages.hidden = true;
     if (!joueur && !force) D.depart[4] = [0, 1].reduce(function (l, n) { return l.concat(D.depart[4][n], D.depart[7][n]); }, []);
-    var a = force || (joueur ? Joueurs.palier(joueur) : '4'), joues = joueur && !force ? derniers().filter(function (d) { return parDossier[d]; }) : [], suite;
+    var a = force || (joueur ? Joueurs.palier(joueur) : '4'), reprise = joueur && !force ? Joueurs.reprise(D, function (d) { return !!parDossier[d]; }) : null;
     if (joueur) document.querySelector('p.dit').textContent = joueur.nom + ', chaque jeu s’ouvre à ton niveau. Une réussite nouvelle rapporte des points.';
-    if (joues.length) {      // un joueur qui revient : ses deux derniers jeux, puis deux qu'il n'a pas encore ouverts
-      suite = D.depart[a].slice(); suite.splice(1, 0, 'jeu-3d-sentier'); suite = suite.filter(function (d) { return joues.indexOf(d) < 0; });
-      if (suite.length < 2) suite = suite.concat(D.jeux.map(function (j) { return j.dossier; }).filter(function (d) { return ici[d] && joues.indexOf(d) < 0 && suite.indexOf(d) < 0; }));
+    if (reprise && reprise.joues.length) {      // un joueur qui revient : ses deux derniers jeux, puis deux qu'il n'a pas encore ouverts
       document.getElementById('titre-debut').textContent = 'On continue ?';
-      pourAge(a, joues.slice(0, 2).concat(suite).slice(0, 4));
+      pourAge(a, reprise.joues.slice(0, 2).concat(reprise.conseils.filter(function (d) { return ici[d]; })).slice(0, 4));
     } else pourAge(a);
   } else debut.hidden = true;
 
