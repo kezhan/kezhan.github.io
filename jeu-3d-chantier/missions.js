@@ -200,7 +200,7 @@ const M4 = {
           bosse.visible = i >= 0 && dedans && niv[i] < HAUT; if (bosse.visible) { bosse.position.set(bout.x, niv[i] - 0.05, bout.z); const s = 0.8 + 0.1 * Math.sin(M.temps * 9); bosse.scale.set(s, 0.16, s); }
         } else bosse.visible = false; if (trempe > 0) trempe -= dt;
         F.forEach((f, k) => { f.scale.y = Math.max(0.01, niv[k] + 0.1); f.position.y = (niv[k] - 0.1) / 2; });
-        function fin() { J.figer(true); b.verse = 0; bosse.visible = false; J.apres(1, () => { J.bien('Le béton sèche… Il devient dur !'); }); J.apres(2.8, () => { F.forEach(f => { f.visible = false; }); M.ecole.coffrage.visible = false; M.ecole.dalle.visible = true; J.sons.compte(5); M.confettis(0, 3, 0, 60); }); J.apres(4.6, () => { J.figer(false); J.reussir(); }); }
+        function fin() { J.figer(true); b.verse = 0; bosse.visible = false; J.apres(1, () => { J.bien('On attend… Le béton devient dur !'); }); J.apres(2.8, () => { F.forEach(f => { f.visible = false; }); M.ecole.coffrage.visible = false; M.ecole.dalle.visible = true; J.sons.compte(5); M.confettis(0, 3, 0, 60); }); J.apres(4.6, () => { J.figer(false); J.reussir(); }); }
       },
       guide() { let k = -1, d = 1e9; X.forEach((c, i) => { if (niv[i] < HAUT - 0.005) { const e = Math.abs(bout.x - c); if (e < d) { d = e; k = i; } } }); if (k < 0) return null; const e = X[k] - bout.x, f = {x: X[k], y: 1.7, z: 0, e: 1.2}; return Math.abs(e) > 0.7 ? {cmd: e > 0 ? 'x+' : 'x-', fleche: f, aide: 'Avance devant une case vide.'} : {cmd: 'action', fleche: f, aide: 'Tiens le bouton vert pour verser le béton.'}; }
     };
