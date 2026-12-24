@@ -780,7 +780,7 @@
     let fini = false;
     scene.classList.add('sc-coche', 'n' + c.options.length);
     scene.innerHTML = '<div class="options">' + melange(c.options).map(o => '<button type="button" class="bac-tri option" data-id="' + o.id + '" aria-pressed="false"><span class="bac-img">' + D.d(o.dessin) + '</span><span class="bac-nom">' + nb(o.nom) + '</span><i class="coche">' + COCHE + '</i></button>').join('') + '</div>' + gros('valider', 'Valider');
-    $$('.option', scene).forEach(b => { b.onclick = () => { if (fini) return; audio(); sons.pose(); b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); b.classList.remove('aide'); }; });
+    $$('.option', scene).forEach(b => { b.onclick = () => { if (fini) return; audio(); sons.pose(); b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); b.classList.remove('aide'); cacherInfo(); }; });
     $('#valider').onclick = () => {
       if (fini) return; audio();
       const pris = new Set($$('.option[aria-pressed="true"]', scene).map(b => b.dataset.id)), faux = c.options.find(o => !o.bon && pris.has(o.id)), manque = c.options.find(o => o.bon && !pris.has(o.id));
