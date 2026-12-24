@@ -521,7 +521,7 @@
       var croix = document.activeElement === f && !A.joue ? '<path d="M' + (A.cx / 2 - 5) + ' ' + A.cy / 2 + 'h10M' + A.cx / 2 + ' ' + (A.cy / 2 - 5) + 'v10" stroke="#e8505b" stroke-width="1.5" fill="none"/>' + (A.bas ? '<circle cx="' + A.cx / 2 + '" cy="' + A.cy / 2 + '" r="3" fill="none" stroke="#e8505b"/>' : '') : '';
       f.innerHTML = ic(av + D.libre(A.images[A.i]) + (trait ? D.libre([trait]) : '') + croix);
     },
-    ajoute: function (e) { var im = A.images[A.i]; if (im.length >= 80) { ecrire('Cette image est bien remplie ! Passe à l\'image suivante.', 'aide'); return false; } im.push(e); A.sale = true; return true; },
+    ajoute: function (e) { var im = A.images[A.i]; if (im.length >= 60) { ecrire('Cette image est bien remplie ! Passe à l\'image suivante.', 'aide'); return false; } im.push(e); A.sale = true; return true; },
     point: function (ev) { var r = $('#feuille').getBoundingClientRect(); return [Math.max(0, Math.min(320, Math.round((ev.clientX - r.left) / r.width * 320))), Math.max(0, Math.min(240, Math.round((ev.clientY - r.top) / r.height * 240)))]; },
     gestes: function () {
       var f = $('#feuille'), trait = null, doigt = null;
@@ -537,7 +537,7 @@
       f.addEventListener('pointermove', function (ev) {
         if (ev.pointerId !== doigt || !trait) return;
         var p = T.studio.point(ev), n = trait.p.length;
-        if (Math.abs(p[0] - trait.p[n - 2]) + Math.abs(p[1] - trait.p[n - 1]) < 3 || n >= 600) return;
+        if (Math.abs(p[0] - trait.p[n - 2]) + Math.abs(p[1] - trait.p[n - 1]) < 3 || n >= 400) return;
         trait.p.push(p[0], p[1]); T.studio.peindre(trait);
       });
       function fin(ev) { if (ev.pointerId !== doigt) return; doigt = null; if (trait && T.studio.ajoute(trait)) { T.studio.vignette(); } trait = null; T.studio.peindre(); }
@@ -549,7 +549,7 @@
         if (d) {
           ev.preventDefault();
           A.cx = Math.max(0, Math.min(320, A.cx + d[0])); A.cy = Math.max(0, Math.min(240, A.cy + d[1]));
-          if (A.bas && A.outil === 'crayon') { e = im[im.length - 1]; if (e && e.p && e.p.length < 600) e.p.push(A.cx, A.cy); T.studio.vignette(); }
+          if (A.bas && A.outil === 'crayon') { e = im[im.length - 1]; if (e && e.p && e.p.length < 400) e.p.push(A.cx, A.cy); T.studio.vignette(); }
           T.studio.peindre();
         } else if (ev.key === ' ' || ev.key === 'Enter') {
           ev.preventDefault(); audio();
