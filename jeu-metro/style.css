@@ -108,13 +108,14 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 6)); line-height: 1.
   background: var(--papier); box-shadow: 0 max(4px, calc(var(--u) * .7)) 0 var(--bord), var(--ombre); transition: transform .15s; }
 .mission:not(:disabled):hover { transform: translateY(-3px); } .mission:not(:disabled):active { transform: translateY(3px); }
 .mission .image { flex: 1 1 0; min-height: 0; width: 100%; max-height: calc(var(--u) * 13); padding: calc(var(--u) * .9); border-radius: calc(var(--u) * 2); background: color-mix(in srgb, var(--teinte) 34%, #fff); }
-.mission .nom { flex: none; max-width: 100%; overflow-wrap: anywhere; font-weight: 800; font-size: max(13px, calc(var(--u) * 1.85)); line-height: 1.1; text-align: center; }
+.mission .nom { flex: none; max-width: 100%; overflow-wrap: anywhere; font-weight: 800; font-size: max(12px, calc(var(--u) * 1.85)); line-height: 1.1; text-align: center; }
 .mission.prochain { box-shadow: 0 max(4px, calc(var(--u) * .7)) 0 var(--jaune2), 0 0 0 max(3px, calc(var(--u) * .5)) var(--jaune), var(--ombre); }
 .mission.ferme { opacity: .55; } .mission.ferme .image { filter: grayscale(1); }
 .etoiles3 { flex: none; display: flex; gap: 2px; font-size: max(13px, calc(var(--u) * 2)); line-height: 1; } .etoiles3 i { font-style: normal; color: #d5dde6; } .etoiles3 i.or { color: var(--jaune2); }
 .cadenas { position: absolute; top: calc(var(--u) * .8); right: calc(var(--u) * .8); width: max(20px, calc(var(--u) * 3)); height: max(20px, calc(var(--u) * 3)); }
 .cadenas svg { stroke: var(--encre); stroke-width: 2.4; fill: var(--jaune); stroke-linecap: round; }
 .mission.nouveau { animation: pop .5s cubic-bezier(.3, 1.7, .5, 1); }
+@media (orientation: portrait) and (max-width: 480px) { #voyages[data-n="11"] .mission .nom { font-size: 12px; letter-spacing: -.2px; } #voyages[data-n="11"] .mission { padding-left: 3px; padding-right: 3px; } }
 @media (orientation: landscape) and (max-height: 560px) { #reseau { gap: 6px; } .fronton .chef { display: none; } .fronton .qui { display: flex; align-items: baseline; gap: 12px; } .mission { padding: 5px 4px; } .mission .image { padding: 3px; } }
 
 /* ───────── une manche : la consigne, la scène, les commandes ───────── */
@@ -226,13 +227,13 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 6)); line-height: 1.
 .minute text { font-size: 16px; font-weight: 800; fill: var(--encre); }
 .minute.gros text { font-size: 19px; } .minute.dep rect { fill: #e2f7df; }
 .ruban .st text.nomst { font-size: 19px; }
-.plan.haut .st text { font-size: 16px; } .plan.haut .st.de text:not(.lettre), .plan.haut .st.vers text:not(.lettre), .plan.haut .st.marque text:not(.lettre) { font-size: 17px; }
+.plan.haut .st text { font-size: 15.5px; } .plan.haut .st.de text:not(.lettre), .plan.haut .st.vers text:not(.lettre), .plan.haut .st.marque text:not(.lettre) { font-size: 17px; }
 .etat { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--u) * 1) calc(var(--u) * 1.6); width: 100%; }
 .legende, .compteurs, .budget, .jauge, .cible, .lieux { display: inline-flex; align-items: center; gap: max(6px, calc(var(--u) * .8)); padding: max(4px, calc(var(--u) * .6)) max(10px, calc(var(--u) * 1.6)); border-radius: 99px; background: var(--papier); box-shadow: var(--ombre); font-size: max(14px, calc(var(--u) * 2)); line-height: 1.3; min-height: 34px; }
 .legende i { display: inline-flex; align-items: center; justify-content: center; width: 1.5em; height: 1.5em; border-radius: 50%; color: #fff; font-style: normal; font-weight: 800; font-size: .86em; flex: none; } .legende i.de { background: var(--vert2); } .legende i.vers { background: var(--rouge2); }
 .legende svg { width: 1.2em; height: 1.2em; flex: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .compteurs { gap: max(10px, calc(var(--u) * 1.6)); } .compteurs b { font-weight: 500; white-space: nowrap; } .compteurs b.vise { font-weight: 800; color: var(--rouge2); }
-.cible { font-weight: 500; } .cible b, .jauge b, .budget b { font-weight: 800; white-space: nowrap; }
+.cible { display: block; text-align: center; border-radius: 18px; font-weight: 500; } .cible b, .jauge b, .budget b { font-weight: 800; white-space: nowrap; }
 .lieux i { width: max(28px, calc(var(--u) * 4)); height: max(28px, calc(var(--u) * 4)); opacity: .4; filter: grayscale(1); transition: all .3s; } .lieux i.ok { opacity: 1; filter: none; }
 @media (orientation: landscape) and (max-height: 560px) { .etat { flex-direction: column; gap: 8px; } .legende, .compteurs { flex-wrap: wrap; justify-content: center; border-radius: 18px; } }
 

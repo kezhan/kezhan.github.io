@@ -94,10 +94,10 @@
   I.gCourir = function () { return c(56, 22, 9, '#f28a3c', 2.6) + l('M54 32 L44 56 L58 70 L52 88 M44 56 L28 62 L18 54 M50 40 L66 48 L78 40 M50 40 L34 38', '#f28a3c', 7) + l('M8 30 h14 M4 42 h12 M10 72 h12', E, 2.6); };
   I.gPieds = function () { return siege(58, 44) + p('M14 60 Q30 44 50 48 Q56 52 50 58 L22 68 Q14 68 14 60 Z', '#7a5230') + l('M10 20 l8 6 M22 12 l4 9', E, 2.6); };
   I.gCri = function () { return c(40, 50, 30, '#f6d5c3') + l('M26 36 l10 4 M54 36 l-10 4', E, 2.6) + c(31, 44, 3, E, 0) + c(49, 44, 3, E, 0) + el(40, 62, 8, 10, '#8a2c3c', 2.6) + l('M76 30 l14 -8 M78 50 h16 M76 70 l14 8', '#e5484d', 4.5); };
-  function quai(x) { return r(0, 62, 100, 12, 0, '#d9d5e3', 0) + r(60, 62, 10, 12, 0, '#ffc93c', 0) + r(0, 74, 72, 22, 0, '#b3adc2', 0) + r(72, 86, 28, 10, 0, '#4a4458', 0) + l('M76 84 h24', '#8d879c', 3) + l('M0 62 h72 v24', E, 3) + bonhomme(x, 32); }
-  I.quaiBon = function () { return quai(30); };
-  I.quaiBord = function () { return quai(62); };
-  I.gBord = function () { return quai(64) + l('M82 20 v26 M82 54 v2', '#e5484d', 6); };
+  function quai(x) { return r(0, 68, 72, 28, 0, '#c9c4d6', 0) + r(50, 68, 12, 9, 0, '#ffc93c', 0) + r(72, 86, 28, 10, 0, '#4a4458', 0) + l('M76 84 h24', '#8d879c', 3) + l('M0 68 h72 v20', E, 3) + dans(x, 16, 1.7, bonhomme(0, 0)); }
+  I.quaiBon = function () { return quai(24); };
+  I.quaiBord = function () { return quai(60); };
+  I.gBord = function () { return quai(60) + l('M88 14 v26 M88 50 v2', '#e5484d', 6); };
   I.gPapier = function () { return bonhomme(34, 22) + p('M60 70 l10 -6 l8 8 l-6 10 l-10 -2 Z', '#fffdf6', 2.6) + l('M48 44 q12 2 14 16', E, 2.4) + l('M6 92 h88', '#8d879c', 4); };
   function panneau(f, dedans) { return r(8, 8, 84, 84, 16, f) + dedans; }
   function blanc(x, y) { return c(x, y, 6.5, '#fff', 0) + p('M' + (x - 8) + ' ' + (y + 32) + ' V' + (y + 14) + ' Q' + (x - 8) + ' ' + (y + 9) + ' ' + x + ' ' + (y + 9) + ' Q' + (x + 8) + ' ' + (y + 9) + ' ' + (x + 8) + ' ' + (y + 14) + ' V' + (y + 32) + ' Z', '#fff', 0); }
@@ -148,8 +148,8 @@
   //       de, vers (départ et arrivée), marque (stations entourées), boutons (les stations se touchent) }
   D.plan = function (R, o) {
     o = o || {};
-    var H = !!o.haut, W = H ? 484 : 732, HT = H ? 652 : 460, s = '', i;
-    function X(st) { return H ? 50 + st.y * 96 : 56 + st.x * 124; }
+    var H = !!o.haut, W = H ? 484 : 730, HT = H ? 652 : 460, s = '', i;
+    function X(st) { return H ? 52 + st.y * 95 : 60 + st.x * 122; }
     function Y(st) { return H ? 44 + st.x * 112 : 44 + st.y * 92; }
     var surChemin = {}, ch = o.chemin || [];
     for (i = 1; i < ch.length; i++) { var e = R.cle[Math.min(ch[i - 1], ch[i]) + '-' + Math.max(ch[i - 1], ch[i])]; if (e !== undefined) surChemin[e] = 1; }
@@ -164,18 +164,33 @@
       if (o.coupe === k) s += '<g class="barre" transform="translate(' + mx + ' ' + my + ')"><circle r="17" fill="#fff" stroke="#e5484d" stroke-width="5"/><path d="M-9 -9 L9 9 M9 -9 L-9 9" stroke="#e5484d" stroke-width="5" stroke-linecap="round"/></g>';
       else if (o.min) s += '<g class="minute" transform="translate(' + mx + ' ' + my + ')"><circle r="13"/><text y="6" text-anchor="middle">' + a.min + '</text></g>';
     });
-    // les stations : le rond, le nom placé là où aucune ligne ne passe
-    R.st.forEach(function (st) {
-      var x = X(st), y = Y(st), n = false, su = false, es = false, ou = false, diag = {};
-      R.adj[st.id].forEach(function (v) {
-        var B = R.st[v.v], dx = Math.sign(X(B) - x), dy = Math.sign(Y(B) - y);
-        if (dy > 0) su = true; if (dy < 0) n = true; if (dx > 0) es = true; if (dx < 0) ou = true; diag[dx + ',' + dy] = 1;
+    // les stations : le rond, puis le nom, placé là où il ne gêne ni une ligne, ni un rond, ni un autre nom
+    function estGros(st) { return o.de === st.id || o.vers === st.id || o.but === st.id || (o.marque || []).indexOf(st.id) >= 0; }
+    function coupeBoite(x1, y1, x2, y2, b) {        // le segment touche-t-il la boîte [gauche, haut, droite, bas] ?
+      var t0 = 0, t1 = 1, dx = x2 - x1, dy = y2 - y1, pq = [[-dx, x1 - b[0]], [dx, b[2] - x1], [-dy, y1 - b[1]], [dy, b[3] - y1]], k, r;
+      for (k = 0; k < 4; k++) { if (pq[k][0] === 0) { if (pq[k][1] < 0) return false; } else { r = pq[k][1] / pq[k][0]; if (pq[k][0] < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } } }
+      return true;
+    }
+    function seTouchent(a, b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }
+    var prises = [], noms = {};
+    R.ar.forEach(function (a, k) { if (o.min || o.coupe === k) { var A = R.st[a.a], B = R.st[a.b], mx = (X(A) + X(B)) / 2, my = (Y(A) + Y(B)) / 2; prises.push([mx - 15, my - 15, mx + 15, my + 15]); } });
+    R.st.slice().sort(function (a, b) { return R.adj[b.id].length - R.adj[a.id].length || a.id - b.id; }).forEach(function (st) {
+      var x = X(st), y = Y(st), gros = estGros(st), large = st.nom.length * (gros ? 10.2 : 9.4) + 4, g = gros ? 7 : 0, haut = gros ? 19 : 17;
+      var places = [[x, y + 31 + g, 'middle'], [x, y - 17 - g, 'middle'], [x + 17 + g, y + 6, 'start'], [x - 17 - g, y + 6, 'end'], [x + 13 + g, y + 28 + g / 2, 'start'], [x - 13 - g, y - 15 - g / 2, 'end'], [x + 13 + g, y - 15 - g / 2, 'start'], [x - 13 - g, y + 28 + g / 2, 'end'],
+        [x, y + 44 + g, 'middle'], [x, y - 30 - g, 'middle']];
+      var best = null, bestC = Infinity;
+      places.forEach(function (p, rang) {
+        var gauche = p[2] === 'middle' ? p[0] - large / 2 : p[2] === 'start' ? p[0] : p[0] - large, b = [gauche, p[1] - haut + 3, gauche + large, p[1] + 4], c = rang * (rang > 7 ? 6 : 1);
+        if (b[0] < 3 || b[2] > W - 3 || b[1] < 2 || b[3] > HT - 2) c += 1000;
+        prises.forEach(function (q) { if (seTouchent(b, q)) c += 120; });
+        R.st.forEach(function (t) { if (t.id !== st.id) { var r = estGros(t) ? 21 : 12; if (seTouchent(b, [X(t) - r, Y(t) - r, X(t) + r, Y(t) + r])) c += 80; } });
+        R.ar.forEach(function (a) { var A = R.st[a.a], B = R.st[a.b]; if (coupeBoite(X(A), Y(A), X(B), Y(B), [b[0] + 2, b[1] + 3, b[2] - 2, b[3] - 3])) c += 40; });
+        if (c < bestC) { bestC = c; best = { p: p, b: b }; }
       });
-      var tx = x, ty = y + 31, anc = 'middle';
-      if (!su) { /* dessous */ } else if (!n) ty = y - 17;
-      else if (!es) { tx = x + 17; ty = y + 6; anc = 'start'; } else if (!ou) { tx = x - 17; ty = y + 6; anc = 'end'; }
-      else if (!diag['1,1']) { tx = x + 13; ty = y + 27; anc = 'start'; } else if (!diag['-1,-1']) { tx = x - 13; ty = y - 14; anc = 'end'; }
-      else if (!diag['1,-1']) { tx = x + 13; ty = y - 14; anc = 'start'; } else { tx = x - 13; ty = y + 27; anc = 'end'; }
+      prises.push(best.b); noms[st.id] = best.p;
+    });
+    R.st.forEach(function (st) {
+      var x = X(st), y = Y(st), tx = noms[st.id][0], ty = noms[st.id][1], anc = noms[st.id][2];
       var k = ch.indexOf(st.id), cls = 'st' + (st.l.length > 1 ? ' corr' : '') + (k >= 0 ? ' pris' : '') + (k >= 0 && k === ch.length - 1 ? ' bout' : '') + (o.de === st.id ? ' de' : '') + (o.vers === st.id ? ' vers' : '') + ((o.marque || []).indexOf(st.id) >= 0 ? ' marque' : '') + (o.but === st.id ? ' vers' : '');
       var lettre = o.de === st.id ? 'D' : (o.vers === st.id || o.but === st.id) ? 'A' : (o.marque || []).indexOf(st.id) >= 0 ? 'D' : '';
       s += '<g class="' + cls + '" data-s="' + st.id + '"' + (o.boutons ? ' role="button" tabindex="0" aria-label="Station ' + st.nom + (o.de === st.id ? ' (départ)' : o.vers === st.id ? ' (arrivée)' : '') + '"' : '') + '>' +

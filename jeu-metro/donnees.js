@@ -580,7 +580,7 @@
     (d.cartes || []).forEach(function (c) { c.mot = typo(c.mot); });
     return d;
   }
-  M.concret = function (manche, rnd, vus) { return M.GEN[manche.gen](rnd, vus, manche.p || {}); };
+  M.concret = function (manche, rnd, vus) { var d = M.GEN[manche.gen](rnd, vus, manche.p || {}); d.gen = manche.gen; d.q = (manche.p && manche.p.q) || ''; return d; };
 
   /* ───────── les voyages ───────── */
   function g(gen, p) { return { gen: gen, p: p || {} }; }

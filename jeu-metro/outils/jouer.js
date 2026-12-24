@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node outils/jouer.js [--captures dossier] [--seul voyage] [--age 4] [--taille 390x844d,1366x768] [--graine 3] [--clavier | --calme | --pannes]
+// node outils/jouer.js [--captures dossier] [--seul voyage] [--age 4] [--taille 390x844d,1366x768] [--graine 3] [--sans-police] [--clavier | --calme | --pannes]
 // Joue vraiment au jeu dans Chromium (Playwright) : tous les voyages, aux deux âges, de la première à la dernière manche,
 // au doigt et à la souris, aux quatre tailles d'écran (390x844, 844x390, 1024x768 au doigt, 1366x768 à la souris), ou au clavier.
 // À chaque manche : une erreur volontaire d'abord, puis la bonne réponse (donnée par le jeu : Metro.solution()).
@@ -18,7 +18,7 @@ var TAILLES = [[390, 844, true], [844, 390, true], [1024, 768, true], [1366, 768
 if (option('taille')) TAILLES = String(option('taille')).split(',').map(function (x) { var m = /^(\d+)x(\d+)(d?)$/.exec(x); return [+m[1], +m[2], !!m[3]]; });
 if (CLAVIER && !option('taille')) TAILLES = [[1366, 768, false]];
 if (CALME && !option('taille')) TAILLES = [[1024, 768, true]];
-var MIN = 44;
+var MIN = 44, SANS_POLICE = !!option('sans-police'), polices = { avec: 0, sans: 0 };
 
 var echecs = [], faits = 0;
 function ok(vrai, quoi) { faits++; quoi = String(quoi).slice(0, 500); if (!vrai) { echecs.push(quoi); console.log('  ✗ ' + quoi); } return vrai; }
@@ -49,11 +49,13 @@ async function ouvrir(nav, base, o) {
   var page = await ctx.newPage(), erreurs = [];
   page.on('pageerror', function (e) { erreurs.push('erreur : ' + e.message); });
   page.on('console', function (m) { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) erreurs.push('console : ' + m.text()); });
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.abort(); });
+  if (SANS_POLICE) await page.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.abort(); });
   if (o.sansPaquet) await page.route(/paquet\.js/, function (r) { r.abort(); });
   if (o.memo !== undefined) await page.addInitScript(function (m) { try { if (!sessionStorage.getItem('pose')) { localStorage.setItem('metro-v1', m); sessionStorage.setItem('pose', '1'); } } catch (e) { /* rien */ } }, o.memo);
   await page.goto(base + '/jeu-metro/index.html?presse&graine=' + GRAINE + (o.requete || ''));
   await page.waitForFunction(function () { return window.Metro && window.Metro.jeu; });
+  // la vraie police (Baloo 2), si le réseau la donne : les largeurs de texte contrôlées sont alors celles que verra l'enfant
+  if (!SANS_POLICE) { try { await page.waitForFunction(function () { return document.fonts.check('800 20px "Baloo 2"') && document.fonts.check('500 20px "Baloo 2"'); }, null, { timeout: 4000 }); polices.avec++; } catch (e) { polices.sans++; } }
   return { ctx: ctx, page: page, erreurs: erreurs, doigt: !!t[2], taille: t };
 }
 
@@ -273,6 +275,7 @@ async function pannes(nav, base) {
     }
   } catch (e) { ok(false, 'arrêt : ' + (e && e.stack || e)); }
   await nav.close(); srv.close();
+  dit('Police Baloo 2 : chargée dans ' + polices.avec + ' page(s), absente dans ' + polices.sans + '.');
   dit('\n' + faits + ' contrôles, ' + echecs.length + ' échec' + (echecs.length > 1 ? 's' : ''));
   if (echecs.length) { var vus = {}; echecs.forEach(function (x) { var k = x.replace(/\d+x\d+ \d \w+ m\d+ \w+/, '').replace(/\d+/g, 'N'); vus[k] = (vus[k] || 0) + 1; }); dit('Par sorte :'); Object.keys(vus).sort(function (x, y) { return vus[y] - vus[x]; }).slice(0, 40).forEach(function (k) { dit('  ' + vus[k] + ' × ' + k); }); }
   process.exit(echecs.length ? 1 : 0);
