@@ -400,6 +400,9 @@ body[data-age="4"] #consigne { font-size: clamp(19px, 3.200vmin, 32px); }
   #versTableau { padding: 5px 12px; margin-bottom: 4px; } #carte { gap: 6px; }
   #bravoDessin { height: 70px; } .panneau { padding: 10px 14px; gap: 2px; } .choix { margin-top: 4px; } .choix button, .choix a { min-height: 46px; }
 }
+/* petits téléphones : le clavier tient dans sa colonne (couché), et laisse sa hauteur à la scène (debout) */
+@media (orientation: landscape) and (max-width: 760px) and (max-height: 480px) { #reponse.clavier { --t: min(56px, 9vw); grid-template-columns: repeat(4, var(--t)); } }
+@media (orientation: portrait) and (max-width: 400px) and (max-height: 700px) { #reponse.clavier { gap: 6px; } #reponse.clavier .touche { height: 44px; } #scene { padding: 6px; } #vue { gap: 6px; } .s-groupes .pots { padding-bottom: .4em; gap: 4px; } .s-groupes .pots .pot { width: clamp(44px, calc(96% / var(--n, 5) - 8px), 72px); } .equation { font-size: 30px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

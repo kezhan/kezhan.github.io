@@ -312,6 +312,14 @@ body[data-age="4"] #consigne { font-size: clamp(18px, 3.8vh, 31px); font-weight:
 
 /* on ne s'agite pas pour rien : tout se fige quand l'onglet est caché ou que personne ne touche l'écran */
 body.repos *, body.repos *::after, body.cache-onglet *, body.cache-onglet *::after { animation-play-state: paused !important; }
+/* petit téléphone debout : le dessin d'une mission ne passe plus sur son nom */
+@media (orientation: portrait) and (max-width: 400px) and (max-height: 700px) { #cartePepin { width: 52px; } #carte { gap: 6px; } .mission .ico { min-height: 0; } #missions[data-n="12"] .mission { padding: 6px 4px 5px; } #missions[data-n="12"] .mission b { font-size: 13px; } .cadenas svg { width: 20px; height: 20px; } }
+/* petit téléphone couché : l'image à gauche, l'exercice à droite sur toute la hauteur */
+@media (orientation: landscape) and (max-width: 760px) and (max-height: 480px) {
+  #accueil { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-content: center; padding-top: 54px; } #heros { height: 62vh; } .histoire { font-size: 15px; line-height: 1.2; } .age b { font-size: 34px; }
+  #scene { grid-template-columns: minmax(0, .55fr) minmax(0, 1.45fr); grid-template-rows: minmax(0, 1fr); gap: 10px; } #zone { padding: 6px 8px; gap: 8px; } #cadre { padding: 6px; }
+  .lettres .rep { --l: clamp(56px, 20vh, 78px); } .mots .rep { height: 46px; font-size: 26px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
   .nuage, #image, .pepin *, .a-tourne, .a-brille, .a-flamme, .a-vapeur, .a-vague, .vol, .bulleImg, #motTitre i, .mission.prochain::after, #suivant::after, .rep.indice::after, #heros .grand, #bravoPepin { animation: none !important; }
