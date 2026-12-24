@@ -97,12 +97,15 @@ body[data-age="4"] #consigne { font-size: clamp(20px, 2.1vw, 24px); }
   #bas { max-height: 44vh; } #atelier[data-mode="libre"] #haut { display: none; }
   .savoir { max-width: 640px; align-self: center; }
 }
+@media (orientation: portrait) and (min-width: 601px) { #consigne, body[data-age="4"] #consigne { font-size: 25px; } #aide { font-size: 21px; } .savoir { font-size: 21px; } #atelier .gros { min-height: 60px; font-size: 21px; } .outil { width: 60px; height: 60px; } .teinte { width: 54px; height: 54px; } .pot { width: 70px; height: 70px; } #points li { width: 24px; height: 24px; } }
 @media (orientation: portrait) and (max-width: 600px) {
   #accueil h1 { font-size: 46px; } .age { padding: 8px 12px 12px; } .age span { font-size: 15px; } #heros { width: min(80vw, 34vh); }
   #lecons, #tableaux { grid-template-columns: 1fr 1fr; } .paroles { padding: 8px 12px; border-width: 3px; } #consigne, body[data-age="4"] #consigne { font-size: 18px; } #aide { font-size: 16px; padding: 4px 8px; }
   .gros { font-size: 17px; padding: 6px 13px; min-height: 48px; } .outil { width: 48px; height: 48px; } .portes .gros { flex: 1 1 140px; } .savoir { font-size: 16px; }
   #atelier[data-mode="fin"] #fusain, #atelier[data-mode="vue"] #fusain { display: none; }
 }
+@media (orientation: landscape) { #atelier[data-mode="fin"] .rang .gros, #atelier[data-mode="vue"] .rang .gros { flex: 1 1 auto; } }
+@media (orientation: landscape) and (max-height: 660px) { #modele { display: none; } }
 /* téléphone couché : tout ce qui n'est pas la feuille tient dans la colonne de gauche */
 @media (orientation: landscape) and (max-height: 520px) {
   body[data-ecran="atelier"] #barre { right: auto; width: calc(292px + var(--sg)); padding-right: 0; } body[data-ecran="atelier"] #barre .vide { flex: 1; } #barre a, #barre button { height: 46px; min-width: 46px; border-radius: 14px; }
@@ -111,9 +114,10 @@ body[data-age="4"] #consigne { font-size: clamp(20px, 2.1vw, 24px); }
   #fusain, #modele { display: none; } .paroles { padding: 7px 12px; border-width: 3px; border-radius: 16px; } #consigne, body[data-age="4"] #consigne { font-size: 17px; } #aide { font-size: 15px; margin-top: 4px; padding: 4px 8px; }
   #atelier[data-mode="libre"] .paroles { display: none; } #atelier[data-mode="fin"] #feuille, #atelier[data-mode="vue"] #feuille { border-width: 7px; }
   .outil { width: 46px; height: 46px; } #atelier[data-mode="libre"] #bas { gap: 8px; padding: 2px 2px 6px; } #bas .rang.serre { gap: 7px; } .teinte { width: 44px; height: 44px; }
-  .gros { min-height: 46px; font-size: 16px; padding: 5px 12px; box-shadow: 0 4px 0 var(--encre); } .savoir { font-size: 15px; padding: 6px 10px; border-width: 3px; } .savoir b { font-size: 14px; } .pot { width: 50px; height: 50px; } #points li { width: 17px; height: 17px; }
+  .gros { min-height: 46px; font-size: 16px; padding: 5px 12px; box-shadow: 0 4px 0 var(--encre); } .savoir { font-size: 15px; padding: 6px 10px; border-width: 3px; } .savoir b { font-size: 14px; } #points li { width: 17px; height: 17px; }
   #accueil { padding-top: 58px; padding-bottom: 14px; gap: 6px 24px; } #heros { width: min(38vw, 82vh); } #accueil h1 { font-size: 38px; margin: 0 0 4px; } .sur { font-size: 15px; } .histoire { font-size: 16px; } .ages { margin-top: 10px; gap: 12px; } .age { min-height: 0; padding: 4px 12px 8px; border-radius: 20px; } .age b { font-size: 40px; } .age span { font-size: 15px; }
   #lecons, #tableaux { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .gros.petit:not(.danger) { width: 54px; padding: 0; } .gros.petit:not(.danger) span { display: none; } #atelier[data-mode] .rang .gros.petit { flex: 0 0 auto; } .rang { gap: 8px; } .pots { gap: 8px; } .pot { width: 46px; height: 46px; }
+  #atelier[data-mode="fin"] .paroles, #atelier[data-mode="vue"] .paroles { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-@media (orientation: landscape) { #atelier[data-mode="fin"] .rang .gros, #atelier[data-mode="vue"] .rang .gros { flex: 1 1 auto; } }

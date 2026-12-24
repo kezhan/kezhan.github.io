@@ -26,7 +26,7 @@
     annuler: i('<path d="M11 7l-6 6 6 6M5 13h13c5 0 9 3 9 7s-3 6-7 6h-4" fill="none"/>'),
     refaire: i('<path d="M21 7l6 6-6 6M27 13H14c-5 0-9 3-9 7s3 6 7 6h4" fill="none"/>'),
     neuve: i('<path d="M7 4h13l6 6v18H7z" fill="#fffdf7"/><path d="M20 4v6h6M16 14v9M12 18.500h8" fill="none"/>'),
-    papier: i('<path d="M5 6h15v20H5z" fill="#fffdf7"/><path d="M13 9h14v18H13z" fill="#2f3f4a"/><path d="M17 14l6 8M17 21l5-6" stroke="#fffdf7"/>'),
+    papier: i('<path d="M5 6h15v20H5z" fill="#fffdf7"/><path d="M13 9h14v18H13z" fill="#2f3f4a"/><path d="M16 21c2-7 4-7 4-2s3 3 4-3" stroke="#fffdf7" fill="none"/>'),
     garder: i('<rect x="4" y="5" width="24" height="22" rx="2" fill="#ffc52e"/><rect x="9" y="10" width="14" height="12" fill="#bfe6f8"/><path d="M9 21l5-5 4 3 3-3 2 2v4H9z" fill="#6fbf5a"/>'),
     enregistrer: i('<path d="M16 4v15M10 14l6 6 6-6M5 22v5h22v-5" fill="none"/>'),
     montre: i('<path d="M3 16c4-7 9-9 13-9s9 2 13 9c-4 7-9 9-13 9s-9-2-13-9z" fill="#fffdf7"/><circle cx="16" cy="16" r="4.500" fill="#2f7fd6"/>'),

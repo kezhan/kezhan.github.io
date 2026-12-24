@@ -74,7 +74,7 @@
   function montrer(nom) {
     ecran = nom; document.body.dataset.ecran = nom; ['accueil', 'carte', 'atelier', 'galerie'].forEach(function (s) { $(s).hidden = s !== nom; });
     $('maison').hidden = nom === 'accueil'; $('maison').setAttribute('aria-label', nom === 'carte' ? 'Revenir au choix de l’âge' : 'Revenir aux leçons'); $('redire').hidden = nom === 'accueil' || nom === 'galerie';
-    if (nom !== 'atelier') { mode = ''; toutArreter(); } window.scrollTo(0, 0);
+    if (nom !== 'atelier') { mode = ''; toutArreter(); finFete(); } window.scrollTo(0, 0);
   }
   function mot(s, ms) { clearTimeout(motMin); $('mot').textContent = typo(s); $('mot').hidden = false; motMin = setTimeout(function () { $('mot').hidden = true; }, ms || 3800); if (age === 4) dire(s); }
   function parole(consigne, aide, genre, voixAussi) {
@@ -139,7 +139,7 @@
     rect = vif.getBoundingClientRect(); var p = lieu(ev); audio(); taire(); stopDemo(); clearTimeout(attente); if (mode === 'lecon') { clearTimeout(palir); if (vif.className) { vif.className = ''; net(cV); } }
     try { vif.setPointerCapture(ev.pointerId); } catch (e) { /* pointeur déjà parti */ }
     course = { id: ev.pointerId, type: ev.pointerType, p: [p], long: 0, t: ev.timeStamp, t0: ev.timeStamp, e: 1 };
-    if (mode === 'libre') { course.e = epaisseur(ev, 0.3); course.s = { o: F.o, c: F.c, t: F.t, p: [[p[0], p[1], course.e]] }; } else if (S.phase === 'dessin') course.def = allure(p);
+    if (mode === 'libre') { course.e = F.o === 'pinceau' ? 0.55 : epaisseur(ev, 0.3); course.s = { o: F.o, c: F.c, t: F.t, p: [[p[0], p[1], course.e]] }; } else if (S.phase === 'dessin') course.def = allure(p);
   });
   function epaisseur(ev, v) {            // le pinceau s'affine quand la main va vite ; le stylet, lui, dit sa pression
     if (ev.pointerType === 'pen' && ev.pressure > 0 && ev.pressure !== 0.5) return F.o === 'pinceau' ? 0.35 + 1.15 * ev.pressure : 0.7 + 0.5 * ev.pressure;
@@ -271,7 +271,7 @@
     S.force = et().q !== 'motif'; guides(); parole(null, texte, 'astuce'); clearTimeout(attente); attente = setTimeout(function () { montreGeste(); attente = setTimeout(montreGeste, 14000); }, 420);
   }
   function propre(p, c, morceau) {       // le tremblement s'adoucit, l'allure de l'enfant reste
-    var q = T.reech(p, 6), f = !morceau && c.p && c.p.ferme; if (f) q = T.boucle(q); return T.simplifie(T.lisseCoins(q, age === 4 ? 12 : 7), 0.6);
+    var q = T.reech(p, 6), f = !morceau && c.p && c.p.ferme; if (f && (q = T.boucle(q)).length > 12 && T.dist(q[0], q[q.length - 1]) < 2) { var h = q.length >> 1; q = q.slice(h, -1).concat(q.slice(0, h + 1)); } return T.simplifie(T.lisseCoins(q, age === 4 ? 12 : 7), 0.6);
   }
   function pose(j, p) {
     var c = S.cib[j], s; if (c.pt) { var b = T.boite(p); s = [[[b.cx + (c.pt[0] - b.cx) * 0.4, b.cy + (c.pt[1] - b.cy) * 0.4]]]; }
@@ -312,7 +312,7 @@
 
   /* ───────────── les panneaux ───────────── */
   function bas(h) { $('bas').innerHTML = h; $('bas').scrollTop = 0; setTimeout(tailler, 0); }
-  function bouton(id, icone, texte, cls) { return '<button type="button" class="gros ' + (cls || '') + '" id="' + id + '">' + (icone ? D.ICO[icone] : '') + '<span>' + html(texte) + '</span></button>'; }
+  function bouton(id, icone, texte, cls) { return '<button type="button" class="gros ' + (cls || '') + '" id="' + id + '" aria-label="' + html(texte) + '">' + (icone ? D.ICO[icone] : '') + '<span>' + html(texte) + '</span></button>'; }
   function clic(id, f) { var b = $(id); if (b) b.onclick = f; }
   function panneauLecon() {
     if (!$('points')) {
@@ -325,8 +325,8 @@
   function nomCouleur(h) { var r = parseInt(h.slice(1, 3), 16) / 255, g = parseInt(h.slice(3, 5), 16) / 255, b = parseInt(h.slice(5, 7), 16) / 255, M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m, t; if (d < 0.13) return M > 0.85 ? 'blanc' : M < 0.3 ? 'noir' : 'gris'; t = (M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; if (M < 0.72 && t < 45) return 'brun'; return t < 14 || t > 345 ? 'rouge' : t < 38 ? 'orange' : t < 66 ? 'jaune' : t < 165 ? 'vert' : t < 250 ? 'bleu' : t < 300 ? 'violet' : 'rose'; }
   function couleurs(fait) {
     clearTimeout(attente); stopDemo(); var L = S.lecon, cles = Object.keys(L.teintes || {}); S.phase = 'couleur'; net(cG); scene(); if (!cles.length) return finir();
-    parole(age === 4 ? 'Choisis tes couleurs ! Puis touche le grand bouton.' : 'À toi de choisir tes couleurs. Quand ton dessin te plaît, donne-lui vie !', fait, 'bon');
-    bas(cles.map(function (c) { return '<div class="pots" data-c="' + c + '">' + L.teintes[c].map(function (h, i) { return '<button type="button" class="pot" data-i="' + i + '" style="background:' + h + '" aria-label="' + nomCouleur(h) + '" aria-pressed="' + (i === (S.choix[c] || 0)) + '"></button>'; }).join('') + '</div>'; }).join('') + '<div class="rang">' + bouton('vie', 'rejouer', 'Donne-lui vie !', 'vif') + bouton('annule', 'annuler', 'Annuler', 'clair') + '</div>');
+    parole(age === 4 ? 'Choisis tes couleurs ! Puis touche le grand bouton.' : 'Choisis tes couleurs, puis donne vie à ton dessin !', fait, 'bon');
+    bas(cles.map(function (c) { return '<div class="pots" data-c="' + c + '">' + L.teintes[c].map(function (h, i) { return '<button type="button" class="pot" data-i="' + i + '" style="background:' + h + '" aria-label="' + nomCouleur(h) + '" aria-pressed="' + (i === (S.choix[c] || 0)) + '"></button>'; }).join('') + '</div>'; }).join('') + '<div class="rang">' + bouton('vie', 'rejouer', 'Donne-lui vie !', 'vif') + bouton('annule', 'annuler', 'Annuler', 'clair petit') + '</div>');
     Array.prototype.forEach.call(document.querySelectorAll('.pot'), function (b) { b.onclick = function () { var g = b.parentNode; S.choix[g.dataset.c] = +b.dataset.i; Array.prototype.forEach.call(g.children, function (x) { x.setAttribute('aria-pressed', x === b); }); note(440 + 60 * b.dataset.i, 0, 0.14, 0.12); scene(); }; });
     clic('vie', finir); clic('annule', annuler);
   }
@@ -338,7 +338,7 @@
     V = { lecon: L, J: S.J, choix: S.choix, titre: L.titre }; atelier('fin'); net(cV); net(cG);
     var i = LE[age].indexOf(L), suiv = LE[age][i + 1];
     parole(L.anime, '', '', false); aDire = L.anime + ' ' + L.savoir; if (age === 4) dire(aDire);
-    bas('<div class="savoir"><b>À retenir</b>' + html(L.savoir) + '</div><div class="rang">' + (suiv ? bouton('suivante', '', 'Leçon suivante', 'vif') : bouton('versCarte', '', 'Toutes les leçons', 'vif')) + (adresse ? '<a class="gros" id="paquet" href="' + adresse.replace(/"/g, '&quot;') + '">Ouvrir mon paquet de cartes</a>' : '') + bouton('anime', 'rejouer', 'Animer', 'clair') + bouton('enregistre', 'enregistrer', 'Enregistrer', 'clair') + bouton('galer', 'garder', 'Ma galerie', 'clair') + '</div>');
+    bas('<div class="savoir"><b>À retenir</b>' + html(L.savoir) + '</div><div class="rang">' + (suiv ? bouton('suivante', '', 'Leçon suivante', 'vif') : bouton('versCarte', '', 'Toutes les leçons', 'vif')) + (adresse ? '<a class="gros" id="paquet" href="' + adresse.replace(/"/g, '&quot;') + '">Ouvrir mon paquet de cartes</a>' : '') + bouton('anime', 'rejouer', 'Animer', 'clair petit') + bouton('enregistre', 'enregistrer', 'Enregistrer', 'clair petit') + bouton('galer', 'garder', 'Ma galerie', 'clair petit') + '</div>');
     clic('suivante', function () { son.clic(); ouvrirLecon(suiv); }); clic('versCarte', function () { son.clic(); carte(age); }); clic('anime', lancerVie); clic('enregistre', enregistrer); clic('galer', function () { son.clic(); galerie(); });
     son.fanfare(); confettis(); if (plein) mot(plein, 7000); tailler(); if (CALME.matches) imageVue(); else lancerVie();
   }
@@ -427,14 +427,15 @@
   }
   function voir(r) {
     V = deplie(r, age); if (!V) return galerie(); S = null; atelier('vue'); net(cV); net(cG); parole(V.libre ? 'Regarde ton dessin se refaire, trait après trait.' : V.lecon.anime, '', '', false);
-    bas((V.libre ? '' : '<div class="savoir"><b>Tu te souviens ?</b>' + html(V.lecon.savoir) + '</div>') + '<div class="rang">' + bouton('anime', 'rejouer', V.libre ? 'Revoir' : 'Animer') + bouton('enregistre', 'enregistrer', 'Enregistrer', 'clair') + bouton('galer', 'garder', 'Ma galerie', 'clair') + bouton('ote', 'decrocher', 'Décrocher', 'clair') + '</div>');
+    bas((V.libre ? '' : '<div class="savoir"><b>Tu te souviens ?</b>' + html(V.lecon.savoir) + '</div>') + '<div class="rang">' + bouton('anime', 'rejouer', V.libre ? 'Revoir' : 'Animer', 'petit') + bouton('enregistre', 'enregistrer', 'Enregistrer', 'clair petit') + bouton('galer', 'garder', 'Ma galerie', 'clair petit') + bouton('ote', 'decrocher', 'Décrocher', 'clair petit') + '</div>');
     clic('anime', lancerVie); clic('enregistre', enregistrer); clic('galer', function () { son.clic(); galerie(); });
-    clic('ote', function () { var b = $('ote'); if (b.dataset.sur) { decroche(age, r.i); if (F.id === r.i) F.id = null; galerie(); mot('Le dessin est décroché.'); return; } b.dataset.sur = 1; b.classList.add('danger'); b.lastChild.textContent = typo('Le jeter pour toujours ?'); son.aide(); setTimeout(function () { if (b.isConnected) { delete b.dataset.sur; b.classList.remove('danger'); b.lastChild.textContent = 'Décrocher'; } }, 5000); });
+    clic('ote', function () { var b = $('ote'); if (b.dataset.sur) { decroche(age, r.i); if (F.id === r.i) F.id = null; galerie(); mot('Le dessin est décroché.'); return; } b.dataset.sur = 1; b.classList.add('danger'); b.lastChild.textContent = typo('Le jeter pour toujours ?'); b.setAttribute('aria-label', 'Le jeter pour toujours ? Touche encore pour confirmer.'); son.aide(); setTimeout(function () { if (b.isConnected) { delete b.dataset.sur; b.classList.remove('danger'); b.lastChild.textContent = 'Décrocher'; b.setAttribute('aria-label', 'Décrocher'); } }, 5000); });
     tailler(); if (CALME.matches) { V.fini = true; imageVue(); } else lancerVie();
   }
 
   /* ───────────── la fête, brève ───────────── */
   var fete = 0;
+  function finFete() { cancelAnimationFrame(fete); var c = $('fete'); c.getContext('2d').clearRect(0, 0, c.width, c.height); }
   function confettis() {
     if (CALME.matches) return; var c = $('fete'), x = c.getContext('2d'), L = c.width = innerWidth, H = c.height = innerHeight, t0 = 0, g = [], i; for (i = 0; i < 90; i++) g.push([L * (0.2 + 0.6 * Math.random()), H * 0.35, (Math.random() - 0.5) * 700, -300 - 420 * Math.random(), 6 + 9 * Math.random(), ['#f2603c', '#ffc52e', '#2f9fd6', '#5fbf73', '#a26be0'][i % 5], Math.random() * 6]);
     cancelAnimationFrame(fete); fete = requestAnimationFrame(function pas(t) { if (!t0) t0 = t; var s = (t - t0) / 1000; x.clearRect(0, 0, L, H); if (s > 2.3) return; g.forEach(function (q) { x.save(); x.globalAlpha = Math.min(1, 2.3 - s); x.translate(q[0] + q[2] * s, q[1] + q[3] * s + 480 * s * s); x.rotate(q[6] + 5 * s); x.fillStyle = q[5]; x.fillRect(-q[4] / 2, -q[4] / 3, q[4], q[4] * 0.66); x.restore(); }); fete = requestAnimationFrame(pas); });
