@@ -4,6 +4,7 @@
 (function () {
   var C = window.CHANSON, un = function (s) { return document.querySelector(s); }, tous = function (s) { return [].slice.call(document.querySelectorAll(s)); };
   var pages = tous('.page'), boutons = tous('.niveau'), ecouter = un('.ecouter'), aToi = un('.a_toi'), enRythme = un('.en_rythme'), balle = un('.balle'), decompte = un('.decompte'), guide = un('.guide'), bravo = un('.bravo'), av = un('.av'), ap = un('.ap'), feuille = un('.feuille');
+  var Sc = window.Scene, enPages = false;   // niveaux.js ; enPages : « En rythme » montre une page à la fois, sinon la partition se déroule
   var niveau = 0, page = 0, ctx = null, minuteries = [], oreille = null, etapes = [], rang = 0, ratees = 0, ratee = false;
   var rythme = false, clic = null, frappe = null, ecart = 0, temps = 0.6, tics = [];   // frappe : l'instant de la dernière note jouée ; ecart : le temps écrit jusqu'à la suivante
   var NOMS = ['do', 'do♯', 'ré', 'mi♭', 'mi', 'fa', 'fa♯', 'sol', 'la♭', 'la', 'si♭', 'si'];
@@ -21,9 +22,10 @@
   function montrer(i) {
     var l = pagesDe(niveau);
     page = Math.max(0, Math.min(l.length - 1, i));
-    pages.forEach(function (p) { p.hidden = p !== l[page]; });
-    cadrer(l[page]);
-    un('.tourner').hidden = l.length < 2;
+    pages.forEach(function (p) { p.hidden = enPages ? p !== l[page] : l.indexOf(p) < 0; });
+    feuille.classList.toggle('defile', !enPages);
+    if (enPages) cadrer(l[page]); else l.forEach(cadrer);
+    un('.tourner').hidden = !enPages || l.length < 2;
     un('.ou').textContent = 'Page ' + (page + 1) + ' sur ' + l.length;
     av.disabled = page === 0; ap.disabled = page === l.length - 1;
   }
@@ -32,6 +34,7 @@
     arreter();
     niveau = Math.max(0, Math.min(C.notes.length - 1, k));
     boutons.forEach(function (b, j) { b.setAttribute('aria-pressed', j === niveau ? 'true' : 'false'); });
+    Sc.niveau(niveau);
     try { history.replaceState(null, '', '#' + boutons[niveau].getAttribute('data-adresse')); } catch (e) { /* page ouverte en fichier */ }
     montrer(0);
   }
@@ -43,7 +46,9 @@
       e.classList.remove('active', 'prete', 'faite', 'aidee', 'non');
       if (etat) e.classList.add(etat);
     });
+    Sc.touche(C.notes[niveau][n], etat);
     if (etat !== 'active' && etat !== 'prete') return;
+    if (!enPages) { if (C.notes[niveau][n][3] === 0) Sc.suivre(dessins(n)[0]); return; }
     var p = dessins(n)[0].closest('.page'), i = pagesDe(niveau).indexOf(p);
     if (i !== page) montrer(i);
   }
@@ -53,35 +58,35 @@
 
   function repos() { bouton(aToi, '🎹', 'À toi !', false); bouton(enRythme, '🥁', 'En rythme', false); }
 
-  function arreter() {
-    minuteries.forEach(clearTimeout); minuteries = [];
+  function arreter(suite) {   // suite : une autre partie commence aussitôt, la pleine page reste
+    minuteries.forEach(clearTimeout); minuteries = []; enPages = false;
     if (ctx) { ctx.close(); ctx = null; }
     if (oreille) { oreille.fermer(); oreille = null; }
     bouton(ecouter, '▶', 'Écouter', false); repos();
     if (clic) { clic.close(); clic = null; }
     balle.hidden = true; decompte.hidden = true; guide.hidden = true; bravo.hidden = true; eteindre();
+    if (suite !== true) { montrer(page); Sc.fin(); }
   }
 
   function jouer() {
-    var AC = window.AudioContext || window.webkitAudioContext, fin = 0, t0;
+    var muet = Sc.muet, sortie, v = Sc.vitesse, AC = window.AudioContext || window.webkitAudioContext, fin = 0, t0;
     if (!AC) return;
-    arreter(); montrer(0);
-    ctx = new AC(); t0 = ctx.currentTime + 0.15;
+    arreter(true); Sc.muet = muet; montrer(0); Sc.debut('ecouter');
+    ctx = new AC(); sortie = Sc.sortie(ctx); t0 = ctx.currentTime + 0.15;
     bouton(ecouter, '■', 'Arrêter', true);
     C.notes[niveau].forEach(function (n, j) {
-      var o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + n[0], d = Math.max(n[1], 0.12);
-      o.type = 'triangle'; o.frequency.value = 440 * Math.pow(2, (n[2] - 69) / 12);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.28, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.25);
-      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.3); fin = Math.max(fin, n[0] + d + 0.4);
-      minuteries.push(setTimeout(function () { allumer(j, 'active'); }, (n[0] + 0.15) * 1000));
-      minuteries.push(setTimeout(function () { allumer(j, 'faite'); }, (n[0] + 0.1 + d) * 1000));
+      var t = n[0] / v, d = Math.max(n[1], 0.12) / v;
+      if (!muet) Sc.son(ctx, sortie, n, t0 + t);
+      fin = Math.max(fin, t + d + 0.4);
+      minuteries.push(setTimeout(function () { allumer(j, 'active'); }, (t + 0.15) * 1000));
+      minuteries.push(setTimeout(function () { allumer(j, 'faite'); }, (t + 0.13 + d) * 1000));
     });
     minuteries.push(setTimeout(arreter, (fin + 0.6) * 1000));
   }
 
   // « À toi ! » : une étape par moment de la chanson ; la note guidée est la plus haute, les autres mains l'accompagnent
   function aJouer(avecRythme) {
-    arreter(); montrer(0); rythme = avecRythme;
+    arreter(true); enPages = avecRythme; montrer(0); rythme = avecRythme; Sc.debut(rythme ? 'rythme' : 'atoi');
     if (rythme) { clic = new (window.AudioContext || window.webkitAudioContext)(); clic.resume(); }   // pendant le toucher, sinon l'iPad le laisse muet
     var parTemps = {};
     C.notes[niveau].forEach(function (n, j) { (parTemps[n[0]] = parTemps[n[0]] || []).push(j); });
@@ -101,6 +106,7 @@
 
   // la mesure et ses temps, retrouvés dans les notes : la main gauche marque les mesures, et les temps sont le découpage que la mélodie suit le mieux
   function battue() {
+    if (C.battues) return { temps: C.battues[niveau].temps, nombre: C.battues[niveau].nombre };
     var deux = C.notes[C.notes.length - 1], ici = etapes.map(function (e, k) { return debut(k); }), basses = deux.filter(function (n) { return n[3]; }).map(function (n) { return n[0]; });
     var la = deux.map(function (n) { return n[0]; }).filter(function (t, i, l) { return l.indexOf(t) === i; }).sort(function (a, b) { return a - b; });
     var vus = {}, mesure = 0, mieux = null;
@@ -212,7 +218,7 @@
   // ../cartes/paquet.js le fait (absent, la chanson se joue sans), et le bouton de la bannière emmène l'ouvrir.
   document.head.appendChild(document.createElement('script')).src = '../cartes/paquet.js';
   function paquet() {
-    var adresse = window.Paquet ? window.Paquet.donner(boutons[niveau].getAttribute('data-adresse').charAt(0)) : '';
+    var adresse = window.Paquet ? window.Paquet.donner(niveau < 3 ? '4' : '7') : '';
     return adresse ? '<p><a class="paquet" href="' + adresse + '">🎁 Tu gagnes un paquet de cartes</a></p>' : '';
   }
 
@@ -232,7 +238,7 @@
   aToi.addEventListener('click', function () { if (oreille && !rythme) arreter(); else aJouer(false); });
   enRythme.addEventListener('click', function () { if (oreille && rythme) arreter(); else aJouer(true); });
   un('.passer').addEventListener('click', function () { if (oreille) suivante('aidee'); });
-  bravo.addEventListener('click', function () { bravo.hidden = true; });
+  bravo.addEventListener('click', function () { { bravo.hidden = true; enPages = false; montrer(0); Sc.fin(); } });
   window.addEventListener('pagehide', arreter);
   document.addEventListener('visibilitychange', function () { if (document.hidden && oreille && rythme) arreter(); });
   av.addEventListener('click', function () { montrer(page - 1); });
@@ -245,7 +251,8 @@
     var dx = e.changedTouches[0].clientX - x0; x0 = null;
     if (Math.abs(dx) > 60) montrer(page + (dx < 0 ? 1 : -1));
   }, { passive: true });
-  function duLien() { return Math.max(0, boutons.map(function (b) { return b.getAttribute('data-adresse'); }).indexOf(location.hash.slice(1))); }
+  function duLien() { return Sc.depart(); }
+  Sc.jouer = jouer; Sc.arreter = arreter;
   window.addEventListener('hashchange', function () { choisir(duLien()); });
   choisir(duLien());
 })();

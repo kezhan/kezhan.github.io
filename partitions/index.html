@@ -7,12 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
-<link rel="stylesheet" href="partitions.css?v=8b1d29e8">
+<link rel="stylesheet" href="partitions.css?v=n10">
 </head>
 <body class="accueil">
 <main>
-<header><a class="retour" href="../jeux/">← Les jeux</a><h1>Choisis ta chanson</h1>
-<div class="ages" role="group" aria-label="Âge"><button type="button" data-age="4">J'ai 4 ans</button><button type="button" data-age="7">J'ai 7 ans</button></div></header>
+<header><a class="retour" href="../jeux/">← Les jeux</a><h1>Choisis ta chanson</h1><p class="promesse">10 niveaux, des premières notes au concert · paroles en 6 langues</p></header>
 <div class="rayons" role="group" aria-label="Langue ou Noël">
 <button type="button" data-rayon="francais"><svg class="drapeau" viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#1f3fa0" d="M0 0h10v20H0z"/><path fill="#d8232f" d="M20 0h10v20H20z"/></svg>En français</button>
 <button type="button" data-rayon="anglais"><svg class="drapeau" viewBox="0 0 30 20" aria-hidden="true"><path fill="#1f3072" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l30 20M30 0L0 20"/><path stroke="#d8232f" stroke-width="1.6" d="M0 0l30 20M30 0L0 20"/><path fill="#fff" d="M11.5 0h7v20h-7zM0 6.5h30v7H0z"/><path fill="#d8232f" d="M13 0h4v20h-4zM0 8h30v4H0z"/></svg>En anglais</button>
@@ -88,7 +87,7 @@
 </main>
 <script>
 (function () {
-  // deux choix gardés d'une visite à l'autre : l'âge (le niveau ouvert dans la chanson) et le rayon (les tuiles montrées)
+  // le rayon (les tuiles montrées) est gardé d'une visite à l'autre ; chaque chanson s'ouvre au dernier niveau joué
   function choix(nom, defaut, appliquer) {
     var boutons = [].slice.call(document.querySelectorAll('button[data-' + nom + ']')), valeur = defaut;
     function choisir(v) {
@@ -100,7 +99,6 @@
     boutons.forEach(function (b) { b.addEventListener('click', function () { choisir(b.getAttribute('data-' + nom)); }); });
     choisir(boutons.some(function (b) { return b.getAttribute('data-' + nom) === valeur; }) ? valeur : defaut);
   }
-  choix('age', '4', function (a) { document.querySelectorAll('.tuile').forEach(function (t) { t.hash = a; }); });
   choix('rayon', 'francais', function (r) { document.querySelectorAll('.tuiles li').forEach(function (l) { l.hidden = l.getAttribute('data-rayon') !== r; }); });
 })();
 </script>

@@ -86,7 +86,8 @@ window.Oreille = function (quand) {
       minuterie = setInterval(ecouter, 25);
     });
   };
-  this.attendre = function (m, avec) { attendue = m; accompagnee = avec; bandes = []; };
+  this.attendre = function (m, avec) { while (m < 48) m += 12; attendue = m;   // trop grave pour l'analyse : on écoute son octave, qui sonne aussi
+    accompagnee = avec; bandes = []; };
   this.fermer = function () {
     clearInterval(minuterie); attendue = null; derniere = null; attaque = false; niveaux = []; suivie = null;
     if (flux) flux.getTracks().forEach(function (p) { p.stop(); });
