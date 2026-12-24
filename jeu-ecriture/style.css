@@ -93,6 +93,7 @@ main { padding-top: var(--haut); min-height: 100%; }
 .mini .m { fill: none; stroke: #5562a8; stroke-linecap: round; stroke-linejoin: round; } .mini .mp { fill: #5562a8; }
 .mini .e { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ecrit .7s ease-out forwards; }
 .basSommaire { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+#autreSerie { min-height: 44px; padding: 4px 18px; border-radius: 22px; background: rgba(255, 255, 255, .14); color: #fff; border: 2px solid rgba(255, 255, 255, .4); font-size: 16px; font-weight: 700; } #autreSerie[hidden] { display: none; }
 @keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
 
 /* ----- écrire : la page et la trousse ----- */
@@ -123,6 +124,17 @@ main { padding-top: var(--haut); min-height: 100%; }
 #cases { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: none; }
 #cases i { width: 34px; height: 40px; border-bottom: 4px solid #b3badb; font-style: normal; font-size: 26px; font-weight: 800; color: var(--vert); text-align: center; line-height: 38px; }
 #cases i.ok { border-color: var(--vert); }
+/* une case par lettre : elles rapetissent pour une phrase entière (--case) */
+#cases b { width: calc(var(--case, 34px) * .5); } #cases i { width: var(--case, 34px); font-size: min(26px, calc(var(--case, 34px) * 1.1)); } #cases i.signe { width: calc(var(--case, 34px) * .6); }
+/* l'étiquette de la question, collée en haut de la page */
+#question { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); display: flex; align-items: center; justify-content: center; gap: 12px; padding: 5px 16px; border-radius: 14px; background: #fff; border: 3px solid var(--or); pointer-events: none; z-index: 1; }
+#question[hidden], #cache[hidden] { display: none; }
+#question p { margin: 0; font-size: clamp(17px, 2.5vw, 24px); font-weight: 700; line-height: 1.15; text-align: center; color: var(--encre); text-wrap: balance; }
+#question.phrase p { font-size: clamp(24px, 4vw, 38px); }
+#question.trouve { border-color: var(--vert); background: #effaf2; }
+#cache { pointer-events: auto; flex: none; min-height: 46px; padding: 4px 18px; border-radius: 23px; background: var(--rouge); color: #fff; font-size: 18px; font-weight: 800; }
+#conseil { z-index: 2; width: max-content; }
+body.avecCases #etoiles { bottom: 62px; }      /* les cases des lettres gardent toute la largeur */
 #eclair { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); margin: 0; padding: 4px 28px; border-radius: 16px; background: #fff; border: 3px solid var(--or); font-size: clamp(30px, 6vw, 48px); font-weight: 800; color: var(--encre);
   pointer-events: none; animation: eclair 2.6s both; }
 @keyframes eclair { 0% { opacity: 0; } 10%, 82% { opacity: 1; } 100% { opacity: 0; } }
@@ -195,6 +207,7 @@ figcaption { display: flex; justify-content: space-between; align-items: center;
   body[data-ecran="ecrire"] { --haut: 92px; }
   body[data-ecran="ecrire"] #regle { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; grid-template-rows: 48px minmax(0, 1fr); align-items: center; gap: 0 8px; padding-bottom: 16px; }
   body[data-ecran="ecrire"] #consigne { display: contents; }
+  body[data-ecran="ecrire"] #consigne b { white-space: normal; font-size: 16px; line-height: 1.05; }
   body[data-ecran="ecrire"] #consigne small { grid-column: 1 / -1; grid-row: 2; align-self: center; white-space: normal; font-size: 13px; line-height: 1.12; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; opacity: .9; }
 }
 /* téléphone couché : la trousse passe sur le côté, du côté opposé à la main qui écrit */

@@ -253,6 +253,12 @@
   var MAJ_ACC = { 'É': ['E', 'aigu'], 'È': ['E', 'grave'], 'Ê': ['E', 'circ'], 'Ë': ['E', 'trema'], 'À': ['A', 'grave'], 'Â': ['A', 'circ'], 'Î': ['I', 'circ'], 'Ï': ['I', 'trema'], 'Ô': ['O', 'circ'], 'Ç': ['C', 'cedille'] };
   var MAJ_CX = { E: 92, A: 112, I: 78, O: 108, C: 100 };
 
+  // Les signes : l'apostrophe tout en haut du corps des lettres, la virgule sur la ligne, ? et ! hauts de deux interlignes, puis leur point.
+  var SIGNES = {
+    '’': { t: 'M16 -212 C22 -196 18 -182 8 -170', l: 26 }, ',': { t: 'M10 -8 C18 4 14 20 2 32', l: 40 },
+    '?': { t: 'M8 -165 C10 -215 74 -215 70 -160 C66 -120 38 -115 38 -52;M38 -6', l: 84 }, '!': { t: 'M22 -200 L22 -52;M22 -6', l: 50 }
+  };
+
   function dir(pts) {                    // la direction à la fin d'un trait
     var b = pts[pts.length - 1], a = pts[Math.max(0, pts.length - 4)], d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     return { x: (b.x - a.x) / d, y: (b.y - a.y) / d };
@@ -289,6 +295,9 @@
       var ch = txt[i];
       if (ch === ' ') { finMot(); ox += 95; continue; }
       if (ch === '.') { finMot(); out.push({ pts: [{ x: ox + 14, y: -6 }], g: 'ap', ch: '.' }); ox += 40; continue; }
+      if (SIGNES[ch]) {                  // , ? ! et l'apostrophe : à leur place, avant le mot suivant
+        finMot(); SIGNES[ch].t.split(';').forEach(function (s, k) { out.push({ pts: decale(regulier(lire(s)), ox), g: 'signe', ch: k ? '' : ch }); }); ox += SIGNES[ch].l; continue;
+      }
       var M = MAJ[ch] || (MAJ_ACC[ch] && MAJ[MAJ_ACC[ch][0]]);
       if (M) {
         finMot(); if (out.length) ox += 6;
@@ -349,7 +358,7 @@
   function fiche(genre, id, nom, dit, extra) {
     var f = { id: genre + ':' + id, genre: genre, txt: id, nom: nom || id, dit: dit || '' }, c, m, k;
     if (genre === 'geste') {
-      f.traits = traits(GESTES[id].t).map(function (p) { return { pts: p, g: 'fil' }; }); f.l = 1000; f.haut = -300; f.bas = 0; f.decor = GESTES[id].d(); f.libre = id !== 'montagnes';
+      f.traits = traits(GESTES[id].t).map(function (p) { return { pts: p, g: 'fil' }; }); f.l = GESTES[id].l || 1000; f.haut = -300; f.bas = 0; f.decor = GESTES[id].d(); f.libre = id !== 'montagnes';
     } else if (genre === 'chiffre' || genre === 'cap') {
       c = centre(genre === 'chiffre' ? traits(CHIFFRES[id]) : capitale(id));
       f.traits = c.tr.map(function (p) { return { pts: p, g: 'fil' }; }); f.l = c.b.x1 - c.b.x0; f.haut = Math.min(-300, c.b.y0); f.bas = Math.max(0, c.b.y1);
@@ -409,5 +418,11 @@
     ]
   };
 
-  window.Modeles = { PAS: PAS, ETAPES: ETAPES, fiche: fiche, mot: mot, capitale: capitale, capitales: capitales, MAJ_ACC: MAJ_ACC, CUR_ACC: CUR_ACC, boite: boite, regulier: regulier, CUR: CUR, MAJ: MAJ, CAPS: CAPS, CHIFFRES: CHIFFRES, GESTES: GESTES, SANS_ACCENT: SANS_ACCENT };
+  // le niveau où chaque page s'apprend d'habitude (pour Joueurs.avance) ; il se lit comme un âge
+  var NIVEAUX = {
+    '4': [3.5, 3.6, 3.8, 4, 4, 4.2, 4.3, 4.4, 4.5, 4.6, 4.8, 5, 5, 5.2, 5.3, 5.4, 5.6, 5.8],
+    '7': [6, 6, 6.2, 6.3, 6.4, 6.5, 6.7, 6.8, 7, 7, 7, 7.2, 7.4, 7.5, 7.6, 7.7, 7.8]
+  };
+
+  window.Modeles = { PAS: PAS, ETAPES: ETAPES, NIVEAUX: NIVEAUX, SIGNES: SIGNES, serie: serie, fiche: fiche, mot: mot, capitale: capitale, capitales: capitales, MAJ_ACC: MAJ_ACC, CUR_ACC: CUR_ACC, boite: boite, regulier: regulier, CUR: CUR, MAJ: MAJ, CAPS: CAPS, CHIFFRES: CHIFFRES, GESTES: GESTES, SANS_ACCENT: SANS_ACCENT };
 })();
