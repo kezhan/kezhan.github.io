@@ -413,7 +413,8 @@
   }
   // --- suites de nombres ---
   // Une suite complète suit-elle une règle de la famille ? Renvoie la règle (pour l'expliquer) ou null.
-  function regleNombres(s) {
+  // grand : pour les grandes énigmes, la famille compte aussi « k fois le précédent, puis plus (ou moins) b »
+  function regleNombres(s, grand) {
     var d = [], i, n = s.length; for (i = 1; i < n; i++) d.push(s[i] - s[i - 1]);
     function tous(f) { for (var i = 0; i < d.length; i++) if (!f(i)) return false; return true; }
     if (d[0] !== 0 && tous(function (i) { return d[i] === d[0]; })) return { t: d[0] > 0 ? 'plus' : 'moins', k: Math.abs(d[0]) };
@@ -422,12 +423,13 @@
     if (dd !== 0 && Math.abs(dd) <= 3 && d.every(function (x, i) { return i === 0 || x - d[i - 1] === dd; }) && d.every(function (x) { return x * d[0] > 0; })) return { t: 'croit', d0: d[0], dd: dd };
     if (n >= 5 && d[0] !== d[1] && d[0] !== 0 && d[1] !== 0 && d.every(function (x, i) { return i < 2 || x === d[i - 2]; })) return { t: 'alterne', a: d[0], b: d[1] };
     if (n >= 5 && s[0] > 0 && s[1] > 0 && s.every(function (x, i) { return i < 2 || x === s[i - 1] + s[i - 2]; })) return { t: 'somme' };
+    if (grand && n >= 5) for (var k = 2; k <= 3; k++) { var b = s[1] - k * s[0]; if (b && Math.abs(b) <= 5 && d[0] !== 0 && s.every(function (x, i) { return i === 0 || x === k * s[i - 1] + b; })) return { t: 'affine', k: k, b: b }; }
     return null;
   }
   // le solveur : toutes les valeurs de 0 à 999 qui, mises dans le trou, donnent une suite de la famille
-  function resoudreSuiteNombres(termes, trou) {
+  function resoudreSuiteNombres(termes, trou, grand) {
     var ok = [], x;
-    for (x = 0; x <= 999; x++) { var s = termes.slice(); s[trou] = x; if (regleNombres(s)) ok.push(x); }
+    for (x = 0; x <= 999; x++) { var s = termes.slice(); s[trou] = x; if (regleNombres(s, grand)) ok.push(x); }
     return ok;
   }
   // o = { regles: [...], longueur, trou: 'fin' | 'milieu', max }
@@ -440,12 +442,13 @@
       else if (t === 'croit') { a = 1 + ent(rnd, 3); b = 1 + ent(rnd, 2); s.push(1 + ent(rnd, 6)); for (i = 1; i < n; i++) s.push(s[i - 1] + a + (i - 1) * b); }
       else if (t === 'alterne') { a = 1 + ent(rnd, 5); b = rnd() < 0.5 ? 1 + ent(rnd, 6) : -(1 + ent(rnd, 3)); if (a === b || a + b <= 0) continue; s.push(2 + ent(rnd, 8)); for (i = 1; i < n; i++) s.push(s[i - 1] + (i % 2 ? a : b)); }
       else if (t === 'somme') { s.push(1 + ent(rnd, 3)); s.push(1 + ent(rnd, 4)); for (i = 2; i < n; i++) s.push(s[i - 1] + s[i - 2]); }
+      else if (t === 'affine') { a = rnd() < 0.7 ? 2 : 3; b = (1 + ent(rnd, 5)) * (rnd() < 0.6 ? 1 : -1); s.push(1 + ent(rnd, 6)); for (i = 1; i < n; i++) s.push(s[i - 1] * a + b); if (s[1] <= s[0]) continue; }
       if (s.some(function (x) { return x < 0 || x > (o.max || 99); })) continue;
       var trou = o.trou === 'fin' ? n - 1 : 1 + ent(rnd, n - 2);
-      var regle = regleNombres(s); if (!regle || regle.t !== t) continue;
-      var sols = resoudreSuiteNombres(s, trou);
+      var regle = regleNombres(s, o.grand); if (!regle || regle.t !== t) continue;
+      var sols = resoudreSuiteNombres(s, trou, o.grand);
       if (sols.length !== 1 || sols[0] !== s[trou]) continue;
-      return { termes: s, trou: trou, regle: regle };
+      var sn = { termes: s, trou: trou, regle: regle }; if (o.grand) sn.grand = true; return sn;
     }
     return null;
   }

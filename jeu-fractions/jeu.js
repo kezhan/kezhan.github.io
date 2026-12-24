@@ -13,11 +13,16 @@
   var PRESSE = /[?&]presse\b/.test(location.search);                  // ?presse : pas d'attente entre deux défis (pour les essais)
   var CLE = 'fractions-v1', NB = '\u00a0', TAU = Math.PI * 2;
 
+  // l’âge exact du joueur, quand il y en a un : son cran choisit le départ, la taille des défis et l’ouverture des grandes recettes
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+
   /* ───────── ce qu'on retient (dans ce navigateur seulement) ───────── */
   var memo = { fait: { 4: [], 7: [] }, paquets: {}, muet: false };
   function connus(t, age) {                // seulement de vraies activités, une fois chacune : une mémoire abîmée ne casse rien
     var vus = {};
-    return (Array.isArray(t) ? t : []).filter(function (id) { var bon = !vus[id] && F.ACT[age].some(function (a) { return a.id === id; }); vus[id] = 1; return bon; });
+    return (Array.isArray(t) ? t : []).filter(function (id) { var bon = !vus[id] && F.liste(age).some(function (a) { return a.id === id; }); vus[id] = 1; return bon; });
   }
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
@@ -148,7 +153,14 @@
   function cloche_(txt) { return '<button type="button" class="btn or" data-b="ok">' + D.CLOCHE + '<span>' + txt + '</span></button>'; }
 
   /* ───────── écrans ───────── */
-  var age = 4, acts = F.ACT[4];
+  var age = 4, acts = F.ACT[4], avance = 0, grandeCarte = false;   // avance : activités ouvertes d’avance ; grandeCarte : on regarde les grandes recettes
+  function finies(a) { return F.ACT[a].every(function (x) { return memo.fait[a].indexOf(x.id) >= 0; }); }
+  function grandes(a) { return a === 7 && !!joueur() && (cran() >= 8.8 || memo.fait[7].some(function (id) { return F.GRANDS.some(function (g) { return g.id === id; }); }) || finies(7)); }
+  function reprendre(a) {                               // les activités de cet âge, et où commencer
+    age = a; acts = grandes(a) ? F.liste(a) : F.ACT[a];
+    avance = joueur() ? JR.avance(F.DES[a].slice(0, acts.length)) : 0;
+  }
+  function prochaine() { var i, p = -1; for (i = 0; i < acts.length; i++) if (!estFait(acts[i]) && (p < 0 || p < avance && i >= avance)) p = i; return p; }
   var sv = $('#sv'), toile = $('#toile'), bas = $('#bas'), texte = $('#texte');
   function montrer(nom) {
     document.body.dataset.ecran = nom;
@@ -158,32 +170,34 @@
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(a) { return memo.fait[age].indexOf(a.id) >= 0; }
-  function ouvert(i) { return TOUT || i === 0 || estFait(acts[i]) || estFait(acts[i - 1]); }
+  function ouvert(i) { return TOUT || i <= avance || estFait(acts[i]) || estFait(acts[i - 1]); }
 
   function accueil() {
     toutArreter(); jeu.d = null;
-    [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + F.ACT[a].length; });
+    [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + (grandes(a) ? F.liste(a) : F.ACT[a]).length; });
     montrer('accueil');
   }
   var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
   function direHors(t) { hors = t; dire(t); }
   function choisirAge(a) {
-    age = a; acts = F.ACT[a]; document.body.dataset.age = a;
+    reprendre(a); document.body.dataset.age = a;
     carte(null, true);
-    direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis une activité.') : 'Bienvenue dans ma pizzeria\u00a0! Touche la première image.');
+    direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis une activité.') : 'Bienvenue dans ma pizzeria\u00a0! ' + (avance ? 'Touche l’image qui bouge.' : 'Touche la première image.'));
   }
-  function carte(nouveau, muet) {
-    toutArreter(); jeu.d = null;
-    var prochain = -1;
-    acts.forEach(function (a, i) { if (prochain < 0 && !estFait(a)) prochain = i; });
+  function carte(nouveau, muet, page) {
+    toutArreter(); jeu.d = null; reprendre(age);
+    var prochain = prochaine(), deux = acts.length > F.ACT[age].length, milieu = F.ACT[age].length;
+    grandeCarte = deux && (page != null ? page : prochain >= milieu);
+    $('#versGrandes').hidden = !deux; $('#versGrandes').textContent = grandeCarte ? 'Premières recettes' : 'Grandes recettes';
     $('#plats').innerHTML = acts.map(function (a, i) {
+      if (deux && grandeCarte !== i >= milieu) return '';
       var fait = estFait(a), etat = fait ? 'fait' : i === prochain ? 'prochain' : ouvert(i) ? 'libre' : 'ferme';
       return '<button type="button" class="plat ' + etat + (nouveau === a.id ? ' nouveau' : '') + '" data-i="' + i + '"' + (etat === 'ferme' ? ' disabled' : '') +
         ' aria-label="' + (i + 1) + '. ' + a.nom + (fait ? ' (réussi)' : etat === 'ferme' ? ' (pas encore ouvert)' : '') + '">' +
         '<span class="num">' + (i + 1) + '</span>' + D.svg(D.icone[a.id], '0 0 100 100', 'image') + '<span class="nom">' + a.nom + '</span>' +
         (fait ? '<span class="etoile" aria-hidden="true">★</span>' : etat === 'ferme' ? '<span class="cadenas" aria-hidden="true"></span>' : '') + '</button>';
     }).join('');
-    $('#plats').dataset.n = acts.length;
+    $('#plats').dataset.n = grandeCarte ? F.GRANDS.length : milieu;
     $('#compte').textContent = memo.fait[age].length + ' / ' + acts.length;
     $('#carte .chef').innerHTML = D.svg(D.pipo(memo.fait[age].length === acts.length ? 'joie' : ''));
     montrer('carte');
@@ -196,7 +210,7 @@
   function lancer(i) {
     toutArreter();
     jeu.i = i; jeu.act = acts[i]; jeu.k = 0;
-    jeu.defis = F.defis(age, jeu.act.id, GRAINE != null ? +GRAINE : Math.floor(Math.random() * 1e6));
+    jeu.defis = F.defis(age, jeu.act.id, GRAINE != null ? +GRAINE : Math.floor(Math.random() * 1e6), cran());
     $('#titre').textContent = jeu.act.nom;
     montrer('jeu');
     monter();
@@ -231,7 +245,7 @@
   // réussi : un mot de Pipo, des étoiles, puis le défi suivant (ou la fête)
   function gagne(mot) {
     if (jeu.bloque === 'fin') return;
-    jeu.bloque = 'fin'; prise = null;
+    jeu.bloque = 'fin'; prise = null; if (joueur()) JR.resultat(!jeu.essais);
     sons.oui();
     $('#tete').innerHTML = D.svg(D.pipo('joie')); pop($('#tete'));
     var r = toile.getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + r.height / 2, 14);
@@ -249,9 +263,10 @@
     sale = true;
   }
   // après quatre essais au pavé de chiffres, Pipo donne la réponse : on apprend, et on avance
-  function donner(a, b) {
-    var t = 'Ce n’est pas facile\u00a0! La réponse était {' + a + '/' + b + '}.';
-    jeu.bloque = 'fin'; ecrire(t, 'aide'); dire(t); jeu.S.haut = String(a); jeu.S.bas = String(b); sale = true;
+  function donner(a, b) {      // b absent : un nombre tout seul
+    var t = 'Ce n’est pas facile\u00a0! La réponse était ' + (b ? '{' + a + '/' + b + '}' : a) + '.';
+    if (joueur()) JR.resultat(false);
+    jeu.bloque = 'fin'; ecrire(t, 'aide'); dire(t); jeu.S.haut = String(a); jeu.S.bas = b ? String(b) : ''; sale = true;
     suite(4200);
   }
 
@@ -647,10 +662,40 @@
 
   // ── 7 ans : lire et écrire une fraction ──
   function dessinVue(v, r) {
+    if (EXTRA[v.f]) return EXTRA[v.f](v, r);
     if (v.f === 'rond') { var Rr = Math.min(r.w, r.h) * 0.46; return D.assiette(r.cx, r.cy, Rr) + D.traits(r.cx, r.cy, Rr * 0.84, v.den) + D.rond(v.sorte, r.cx, r.cy, Rr * 0.84, v.den, function (i) { return i < v.num; }, 1.5); }
     var W = Math.min(r.w * 0.94, 560), H = Math.min(r.h * 0.6, W / v.den * 1.15, 150);
     return D.barre(r.cx - W / 2, r.cy - H / 2, W, H, v.den, function (i) { return i < v.num; }, 'choco');
   }
+  // les dessins des grandes recettes
+  function barreEn(r, k, num, haut) { var W = Math.min(r.w * 0.94, 560), H = Math.min(r.h * (haut || 0.4), 90); return D.barre(r.cx - W / 2, r.cy - H / 2, W, H, k, function (i) { return i < num; }, 'pizza'); }
+  var EXTRA = {
+    tas: function (v, r) {      // tout le tas, coupé en paquets
+      var t = Math.max(20, Math.min(34, r.h * 0.13)), W = Math.min(r.w * 0.94, 560), y = r.cy - r.h * 0.18, x = r.cx - W / 2;
+      return barreEn(R(r.x, r.cy - r.h * 0.06, r.w, r.h * 0.5), v.den, v.num, 0.7) + '<path d="M' + n(x + 3) + ' ' + n(y) + 'v-9H' + n(x + W - 3) + 'v9" fill="none" stroke="' + C.encre + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' + texteSvg(r.cx, y - 18, v.total, t);
+    },
+    ronds: function (v, r) {
+      var k = Math.ceil(v.num / v.den), c, i, s = '', tf;
+      if (v.cache && !jeu.essais && jeu.bloque !== 'fin') {
+        tf = Math.min(64, r.w * 0.16, r.h * 0.26);
+        return v.e ? texteSvg(r.cx - tf * 1.3, r.cy + tf * 0.35, v.e, tf * 1.2) + texteSvg(r.cx - tf * 0.1, r.cy + tf * 0.32, '+', tf, C.vert2) + D.frac(r.cx + tf * 1.1, r.cy, v.t[0], v.t[1], tf, C.rouge2) : D.frac(r.cx, r.cy, v.t[0], v.t[1], tf * 1.1, C.rouge2);
+      }
+      c = grille(r, k);
+      for (i = 0; i < k; i++) (function (i) { var q = c[i], Rr = Math.min(q.w, q.h) * 0.45; s += D.assiette(q.cx, q.cy, Rr) + D.traits(q.cx, q.cy, Rr * 0.84, v.den) + D.rond(v.sorte, q.cx, q.cy, Rr * 0.84, v.den, function (j) { return i * v.den + j < v.num; }, 1.5); })(i);
+      return s;
+    },
+    egale: function (v, r) { var tf = Math.min(44, r.h * 0.16); return D.frac(r.cx, r.y + r.h * 0.26, v.num, v.den, tf, C.rouge2) + barreEn(R(r.x, r.y + r.h * 0.45, r.w, r.h * 0.5), v.den, v.num, 0.6); },
+    deux: function (v, r) {
+      var lf = Math.min(90, r.w * 0.2), tf = Math.min(36, r.h * 0.13), s = '';
+      [[v.a, 0, C.bleu2], [v.b, 1, C.rouge2]].forEach(function (q) {
+        var z = R(r.x + lf, r.y + q[1] * r.h / 2, r.w - lf, r.h / 2), f = q[0];
+        s += (q[1] ? texteSvg(r.x + lf * 0.12, z.cy + tf * 0.35, v.op ? '\u2212' : '+', tf * 1.2, C.vert2) : '') + D.frac(r.x + lf * 0.62, z.cy, f[0], f[1], tf, q[2]) + barreEn(z, f[1], f[0], 0.55);
+      });
+      return s;
+    },
+    mot: function (v, r) { var t = Math.min(80, r.h * 0.3, r.w * 0.24); return texteSvg(r.cx, r.cy + t * 0.35, v.t, t, C.rouge2, ' class="chiffre"'); },
+    aire: function (v, r) { var W = Math.min(r.w * 0.9, r.h * 1.15, 420), H = Math.min(r.h * 0.84, W * 0.8); return D.aire(r.cx - W / 2, r.cy - H / 2, W, H, v.a, v.b); }
+  };
   function fracHtml(a, b) { return '<span class="fr"><b>' + a + '</b><b>' + b + '</b></span>'; }
   T.qcm = {
     dessin: function (S, d, w, h) { var m = marge(w, h); return dessinVue(d.vue, R(m, m, w - 2 * m, h - 2 * m)); },
@@ -683,8 +728,8 @@
     if (b === 'eff') { if (S[f] === '' && f === 'bas') S.actif = 'haut'; else S[f] = S[f].slice(0, -1); sons.reprend(); return true; }
     if (b.charAt(0) === 'n') {
       var c = b.slice(1);
-      S[f] = S[f].length >= 2 || S[f] === '0' ? c : S[f] + c; sons.tic();
-      if (f === 'haut' && S.haut.length === 1 && S.bas === '') S.actif = 'bas';
+      S[f] = S[f].length >= (S.seul ? 3 : 2) || S[f] === '0' ? c : S[f] + c; sons.tic();
+      if (f === 'haut' && !S.seul && S.haut.length === (jeu.d.type === 'calcul' && jeu.d.num > 9 ? 2 : 1) && S.bas === '') S.actif = 'bas';
       return true;
     }
     return false;
@@ -704,6 +749,26 @@
       else if (S.haut !== '' && S.bas !== '' && jeu.essais >= 3) { jeu.essais++; sons.oups(); donner(d.num, d.den); }
       else oups(r.aide, S.haut === '' || S.bas === '');
     }
+  };
+
+  // ── 9 ans et plus : une fraction à calculer, ou un nombre tout seul ──
+  T.calcul = {
+    dessin: function (S, d, w, h) { return T.ecrire.dessin(S, d, w, h); }, pave: function () { return true; }, touche: function (id, S) { T.ecrire.touche(id, S); }, bas: function () { return pave(); },
+    bouton: function (b, S, d) {
+      if (tape(b, S)) return;
+      var r = F.juge(d, S), vide = S.haut === '' || !S.seul && S.bas === '';
+      if (r.ok) gagne(r.mot);
+      else if (!vide && !r.proche && jeu.essais >= 3) { jeu.essais++; sons.oups(); if (S.seul) donner(d.rep); else donner(d.num, d.den); }
+      else { oups(r.aide, vide || r.proche); if (!vide && !r.proche) { S.haut = S.bas = ''; S.actif = 'haut'; } }
+    }
+  };
+  T.nombre = {
+    dessin: function (S, d, w, h) {
+      var m = marge(w, h), z = partager(w, h, large(w, h) ? 0.66 : 0.62, m), b = Math.max(56, Math.min(z[1].h * 0.7, 104)), l = Math.min(z[1].w * 0.9, b * 2);
+      return dessinVue(d.vue, z[0]) + Z('haut', 'Ta réponse : ' + (S.haut || 'vide'), z[1].cx - l / 2, z[1].cy - b / 2, l, b, '<rect class="case ici" x="' + n(z[1].cx - l / 2) + '" y="' + n(z[1].cy - b / 2) + '" width="' + n(l) + '" height="' + n(b) + '" rx="' + n(b * 0.2) + '"/>' +
+        texteSvg(z[1].cx, z[1].cy + b * 0.24, S.haut, b * 0.68, C.encre, ' class="chiffre"'), 'champ');
+    },
+    pave: T.calcul.pave, touche: function () {}, bas: T.calcul.bas, bouton: T.calcul.bouton
   };
 
   // ── 7 ans : comparer ──
@@ -859,7 +924,7 @@
       memo.paquets[raison] = demande ? 1 : 0; offert = true;
     }
     noter();
-    acts.forEach(function (x, i) { if (suivant < 0 && !estFait(x)) suivant = i; });
+    reprendre(age); total = acts.length; suivant = prochaine();
     var tout = nb === total;
     $('#fete').innerHTML = '<div class="carton"><div class="chef">' + D.svg(D.pipoGrand('joie'), '0 0 120 130') + '</div><div class="etoiles" aria-hidden="true"><i>★</i><i>★</i><i>★</i></div>' +
       '<h2>' + (tout && !deja ? 'Toute la carte est réussie\u00a0!' : 'Bravo\u00a0!') + '</h2><p>' + (tout && !deja ? 'Tu partages et tu coupes comme un vrai pizzaïolo.' : 'Activité réussie\u00a0: ' + a.nom.replace(/\u00a0\?$/, '') + '.') + '</p>' +
@@ -883,6 +948,7 @@
     var b = ev.target.closest && ev.target.closest('.plat'); if (!b || b.disabled) return;
     audio(); lancer(+b.getAttribute('data-i'));
   });
+  $('#versGrandes').addEventListener('click', function () { audio(); carte(null, true, !grandeCarte); });
   $('#maison').addEventListener('click', function () { audio(); if (document.body.dataset.ecran === 'carte') accueil(); else carte(); });
   function redire() {
     if (document.body.dataset.ecran !== 'jeu') { audio(); dire(hors); return; }
@@ -902,6 +968,8 @@
   $('#age4 .dessin').innerHTML = D.svg(D.porte[4]);
   $('#age7 .dessin').innerHTML = D.svg(D.porte[7]);
   $('#accueil .chef').innerHTML = D.svg(D.pipoGrand('joie'), '0 0 120 130');
+  if (cran() >= 8.8) $('#age7 .quoi').textContent = 'Comparer, calculer, simplifier, pour cent';
   majSon();
   accueil();
+  window.__fractions = { jeu: jeu, lancer: lancer, acts: function () { return acts; } };      // pour les essais automatiques
 })();

@@ -369,7 +369,7 @@ window.CasseTetes = function (ctx) {
   // TABLEAU DE DÉDUCTION (7 ans)
   // =====================================================================================================
   types.deduction = function (niv) {
-    var p = L.creer(niv, 0, hasard), n = p.n, animaux = L.melange(Object.keys(D.ANIMAUX), hasard).slice(0, n), couleurs = L.melange([0, 1, 2, 3], hasard).slice(0, n);
+    var p = L.creer(niv, 0, hasard), n = p.n, animaux = L.melange(Object.keys(D.ANIMAUX), hasard).slice(0, n), couleurs = L.melange(n > 4 ? [0, 1, 2, 3, 4] : [0, 1, 2, 3], hasard).slice(0, n);
     var m = [], cases = [], lis = [], tetes = [], a, h, enCours = 0;
     var racine = el('div', 'enquete'), liste = el('ol', 'indicesTexte'), table = el('div', 'tableD');
     p.indices.forEach(function (cl) { var li = el('li', '', maj(phraseIndice(cl, animaux, couleurs)) + '.'); lis.push(li); liste.appendChild(li); });
@@ -523,6 +523,7 @@ window.CasseTetes = function (ctx) {
       if (r.t === 'fois') return 'Chaque nombre est ' + (r.k === 2 ? 'le double' : 'le triple') + ' du précédent : ' + (t > 0 ? s[t - 1] + ' × ' + r.k + ' = ' + s[t] + '.' : s[t] + ' × ' + r.k + ' = ' + s[t + 1] + '.');
       if (r.t === 'croit') return 'Les sauts grandissent de ' + r.dd + ' à chaque fois : +' + r.d0 + ', +' + (r.d0 + r.dd) + ', +' + (r.d0 + 2 * r.dd) + '…' + fin;
       if (r.t === 'alterne') return 'Deux sauts se relaient : ' + (r.a > 0 ? '+' : '−') + Math.abs(r.a) + ', puis ' + (r.b > 0 ? '+' : '−') + Math.abs(r.b) + ', et on recommence.' + fin;
+      if (r.t === 'affine') return 'Chaque nombre est ' + (r.k === 2 ? 'le double' : 'le triple') + ' du précédent, ' + (r.b > 0 ? 'plus ' : 'moins ') + Math.abs(r.b) + ' : ' + (t > 0 ? s[t - 1] : s[t]) + ' × ' + r.k + (r.b > 0 ? ' + ' : ' − ') + Math.abs(r.b) + ' = ' + (t > 0 ? s[t] : s[t + 1]) + '.';
       return 'Chaque nombre est la somme des deux d’avant : ' + (t >= 2 ? s[t - 2] + ' + ' + s[t - 1] + ' = ' + s[t] + '.' : s[t] + ' + ' + s[t + 1] + ' = ' + s[t + 2] + '.');
     }
     function valider() {
@@ -544,7 +545,7 @@ window.CasseTetes = function (ctx) {
       var t = p.regle.t;
       ctx.montre(dalles[p.trou], 'montre-c');
       ctx.note('J’ai écrit les sauts d’une dalle à la suivante. ' + (t === 'plus' || t === 'moins' ? 'C’est toujours le même saut : refais-le encore une fois.' : t === 'fois' ? 'Compare chaque nombre au précédent : est-ce son double, son triple ?'
-        : t === 'croit' ? 'Les sauts changent : de combien grandissent-ils à chaque fois ?' : t === 'alterne' ? 'Deux sauts différents se relaient, toujours dans le même ordre.' : 'Additionne deux dalles voisines, puis regarde la dalle d’après.'));
+        : t === 'affine' ? 'Ils ne sont pas réguliers. Essaie le double ou le triple de chaque nombre : il manque toujours la même chose, ou il y a toujours la même chose en trop.' : t === 'croit' ? 'Les sauts changent : de combien grandissent-ils à chaque fois ?' : t === 'alterne' ? 'Deux sauts différents se relaient, toujours dans le même ordre.' : 'Additionne deux dalles voisines, puis regarde la dalle d’après.'));
     }
     return { p: p, indice: indice, detruire: function () { window.removeEventListener('keydown', touche); }, consigne: 'Quel nombre manque sur les pas japonais ? Tape-le, puis valide.' };
   };
@@ -615,7 +616,7 @@ window.CasseTetes = function (ctx) {
     });
     var rangs = null;
     if (p.question === 'ordre') {
-      rangs = el('div', 'rangement', '<small>le plus léger</small><span></span><span></span><span></span><small>le plus lourd</small>');
+      rangs = el('div', 'rangement', '<small>le plus léger</small>' + new Array(p.n + 1).join('<span></span>') + '<small>le plus lourd</small>');
       var defaire = bouton('defaire', '↺', 'Recommencer le rangement'); rangs.appendChild(defaire);
       defaire.addEventListener('click', function () { if (fini) return; son.ote(); vider(); });
       racine.appendChild(rangs);
@@ -624,11 +625,12 @@ window.CasseTetes = function (ctx) {
     noms.forEach(function (nom, i) { var b = bouton('piece objet', D.objet(nom), maj(objs[i].le)); b.dataset.i = i; pieces.push(b); ctx.pieces.appendChild(b); });
     ctx.mesure(function (W, H) {
       var large = W > H * 1.15; racine.classList.toggle('large', large);
+      if (p.pesees.length > 2) return large ? { cols: 3.15, rows: 0.8 + 0.2, mx: 40, my: 60, max: 440, pmax: 88 } : { cols: 1.02, rows: 2.3 + 0.3, mx: 10, my: 60, max: 400, pmax: 84 };
       return large ? { cols: 2.1, rows: 0.8 + (rangs ? 0.2 : 0), mx: 30, my: 30 + (rangs ? 30 : 0), max: 440, pmax: 96 } : { cols: 1.02, rows: 1.56 + (rangs ? 0.3 : 0), mx: 10, my: 40, max: 400, pmax: 96 };
     });
     function vider() { choisis = []; pieces.forEach(function (b) { b.disabled = false; b.classList.remove('partie'); }); Array.prototype.forEach.call(rangs.querySelectorAll('span'), function (s) { s.innerHTML = ''; }); }
     function explique() {
-      var t = p.pesees.map(function (ps, k) { return (k ? 'Deuxième' : 'Première') + ' pesée : ' + objs[ps[0]].le + ' est plus ' + objs[ps[0]].lourd + ' que ' + objs[ps[1]].le + '.'; }).join(' ');
+      var t = p.pesees.map(function (ps, k) { return ['Première', 'Deuxième', 'Troisième'][k] + ' pesée : ' + objs[ps[0]].le + ' est plus ' + objs[ps[0]].lourd + ' que ' + objs[ps[1]].le + '.'; }).join(' ');
       var lourd = objs[p.ordre[p.n - 1]], leger = objs[p.ordre[0]];
       if (p.question === 'lourd') return t + ' Donc ' + lourd.le + ' est ' + plusLe(lourd, 'lourd') + ' des trois : ' + (lourd.g === 'f' ? 'elle' : 'il') + ' ne monte jamais.';
       if (p.question === 'leger') return t + ' Donc ' + leger.le + ' est ' + plusLe(leger, 'leger') + ' des trois : ' + (leger.g === 'f' ? 'elle' : 'il') + ' ne descend jamais.';
@@ -650,10 +652,10 @@ window.CasseTetes = function (ctx) {
       figures.forEach(function (f) { ctx.montre(f, 'montre-u'); });
       ctx.note(p.question === 'lourd' ? 'Le plateau qui descend porte toujours le fruit le plus lourd des deux. Cherche le fruit qui n’est jamais du côté qui monte.'
         : p.question === 'leger' ? 'Le plateau qui monte porte toujours le fruit le plus léger des deux. Cherche le fruit qui n’est jamais du côté qui descend.'
-          : 'Trouve d’abord le plus lourd (il ne monte jamais) et le plus léger (il ne descend jamais). Celui qui reste va au milieu.');
+          : 'Trouve d’abord le plus lourd (il ne monte jamais) et le plus léger (il ne descend jamais). ' + (p.n > 3 ? 'Puis compare les deux qui restent.' : 'Celui qui reste va au milieu.'));
     }
     return { p: p, noms: noms, indice: indice,
-      consigne: p.question === 'lourd' ? 'Regarde les deux pesées. Quel est le fruit le plus lourd des trois ?' : p.question === 'leger' ? 'Regarde les deux pesées. Quel est le fruit le plus léger des trois ?' : 'Regarde les deux pesées, puis touche les fruits du plus léger au plus lourd.' };
+      consigne: p.question === 'lourd' ? 'Regarde les deux pesées. Quel est le fruit le plus lourd des trois ?' : p.question === 'leger' ? 'Regarde les deux pesées. Quel est le fruit le plus léger des trois ?' : 'Regarde les ' + (p.pesees.length > 2 ? 'trois' : 'deux') + ' pesées, puis touche les fruits du plus léger au plus lourd.' };
   };
 
   // --- chercher la pomme lourde : la balance répond toujours de la façon la moins arrangeante ---
@@ -686,7 +688,7 @@ window.CasseTetes = function (ctx) {
       var pl = G.length > 1 ? 's' : '', li = el('li', '', '<b>' + noms(G) + '</b> ' + (res.sens < 0 ? 'plus lourde' + pl + ' que' : res.sens > 0 ? 'plus légère' + pl + ' que' : 'aussi lourde' + pl + ' que') + ' <b>' + noms(Dr) + '</b>'); journal.appendChild(li);
       var texte = res.sens === 0 ? 'Équilibre ! La pomme en or n’est sur aucun des deux plateaux.' : 'Le plateau de ' + (res.sens < 0 ? 'gauche' : 'droite') + ' descend : la pomme en or est dessus.';
       mode = 'attente'; dessine();
-      if (faites < k) { ctx.bulle(texte + ' Il te reste une pesée : choisis bien quoi peser.', ''); ctx.apres(1700, function () { mode = 'peser'; dessine(); }); }
+      if (faites < k) { ctx.bulle(texte + (k - faites > 1 ? ' Il te reste ' + (k - faites) + ' pesées' : ' Il te reste une pesée') + ' : choisis bien quoi peser.', ''); ctx.apres(1700, function () { mode = 'peser'; dessine(); }); }
       else { ctx.bulle(texte + ' Plus de pesée ! Touche maintenant la pomme en or.', '');
         ctx.apres(1900, function () { for (var i = 0; i < n; i++) lieu[i] = 'T'; b.pencher(0); mode = 'designer'; dessine(); ctx.poseur({ direct: true, poser: designer }); }); }
     });
@@ -703,10 +705,11 @@ window.CasseTetes = function (ctx) {
     function indice() {
       if (mode === 'designer') { ctx.note(suspects.length === 1 ? 'Relis le carnet des pesées : chaque pesée écarte des pommes. Une seule peut encore être en or.' : 'Avec ces pesées, plusieurs pommes sont encore possibles… Choisis-en une, puis on réessaiera avec trois tas égaux.'); return; }
       if (faites === 0) ctx.note(n === 3 ? 'Tu n’as qu’une pesée. Pose une pomme de chaque côté et laisse la troisième sur la table : si la balance reste droite, l’or est sur la table !'
-        : 'Une pesée peut répondre trois choses : gauche, droite ou équilibre. Fais donc trois tas de trois pommes : un tas à gauche, un tas à droite, un tas sur la table.');
+        : 'Une pesée peut répondre trois choses : gauche, droite ou équilibre. Fais donc trois tas ' + (n === 8 ? 'presque pareils (trois, trois et deux pommes)' : 'de ' + (n === 12 ? 'quatre' : 'trois') + ' pommes') + ' : un tas à gauche, un tas à droite, un tas sur la table.');
       else { suspects.forEach(function (x) { ctx.montre(pommes[x], 'montre-u'); });
         var reprendre = sur('G').length || sur('D').length ? ' Pour reprendre une pomme, touche son plateau.' : '';
         ctx.note(suspects.length === 1 ? 'Une seule pomme brille : c’est forcément elle ! Fais ta dernière pesée, puis montre-la.'
+          : k - faites > 1 ? 'La pomme en or est parmi celles qui brillent. Fais encore trois tas presque pareils, seulement avec elles.' + reprendre
           : suspects.length === 2 ? 'La pomme en or est l’une des deux qui brillent. Pèses-en une contre l’autre : celle qui descend est en or.' + reprendre
           : suspects.length === 3 ? 'La pomme en or est parmi celles qui brillent. Pèses-en une contre une, et garde la dernière sur la table.' + reprendre : 'La pomme en or est parmi celles qui brillent : il en reste ' + suspects.length + ', c’est trop pour une seule pesée. Essaie quand même, puis on recommencera avec trois tas égaux.'); }
     }
@@ -714,7 +717,7 @@ window.CasseTetes = function (ctx) {
       toucher: function (cible) { var c = cible.dataset.cote; if (c === 'T' || mode !== 'peser') return true; var l = sur(c); if (l.length) { lieu[l[l.length - 1]] = 'T'; b.pencher(0); son.ote(); dessine(); } return true; } });
     return { p: { n: n, pesees: k }, indice: indice, suspects: function () { return suspects.slice(); },
       detruire: function () { ctx.pieces.classList.remove('cible', 'table'); delete ctx.pieces.dataset.cote; },
-      consigne: 'Une de ces pommes cache une pépite d’or : elle est plus lourde que les autres. Trouve-la en ' + (k === 1 ? 'une seule pesée' : 'deux pesées') + ' ! Touche une pomme, puis un plateau.' };
+      consigne: 'Une de ces pommes cache une pépite d’or : elle est plus lourde que les autres. Trouve-la en ' + ['une seule pesée', 'deux pesées', 'trois pesées'][k - 1] + ' ! Touche une pomme, puis un plateau.' };
   };
 
   return types;

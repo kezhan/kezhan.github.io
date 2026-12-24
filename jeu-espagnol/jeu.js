@@ -87,7 +87,7 @@
   var parleFin = 0;
   function parle(oui) { document.body.classList.toggle('parle', !!oui); }
   function dis(parts) {
-    if (!synth || !etat.son || !parts || !parts.length) return;
+    if (!synth || !etat.son || document.hidden || !parts || !parts.length) return;
     try {
       synth.cancel();
       var reste = 0;

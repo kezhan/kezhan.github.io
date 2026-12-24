@@ -80,6 +80,7 @@ body.glisse .tourne, body.glisse .tangue, body.glisse .flotte, body.glisse .bala
 .caisse.part { animation: part .35s ease-in forwards; }
 @keyframes part { to { transform: translateY(-60px) scale(.6); opacity: 0; } }
 .capot { transition: transform .5s cubic-bezier(.5, -0.3, .6, 1), opacity .45s; }
+.autre .capot rect:first-child { fill: #e08a1e; }
 .veh.ouvert .capot { transform: translateY(-46px); opacity: 0; }
 .fenetre .tete { transform-box: fill-box; transform-origin: 50% 100%; }
 .fenetre.neuf .tete { animation: monte .45s cubic-bezier(.3, 1.6, .5, 1) backwards; }

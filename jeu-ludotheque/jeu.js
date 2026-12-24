@@ -37,7 +37,7 @@
   // ---------- sons ----------
   var ctx = null;
   function audio() {
-    if (!memo.son) return null;
+    if (!memo.son || document.hidden) return null;
     if (!ctx) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; try { ctx = new A(); } catch (e) { return null; } }
     if (ctx.state === 'suspended') { try { var p = ctx.resume(); if (p && p.catch) p.catch(function () { /* pas encore de geste */ }); } catch (e) { /* rien */ } }
     return ctx;
@@ -96,7 +96,9 @@
     $('reecouter').hidden = age !== '4' || !voixPrete();
   }
   window.addEventListener('pagehide', taire);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); });
+  document.addEventListener('visibilitychange', function () {      // onglet caché : la voix et le son se ferment ; au retour, le son se rouvre
+    if (document.hidden) { taire(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
   if (parole) { choisirVoix(); try { if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); } catch (e) { /* rien */ } }
 
   // ---------- écrans ----------

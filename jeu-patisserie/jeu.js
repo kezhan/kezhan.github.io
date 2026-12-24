@@ -17,11 +17,15 @@
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
     if (lu && typeof lu === 'object') {
-      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connues(lu.fait[4], P.R4); memo.fait[7] = connues(lu.fait[7], P.R7); }
+      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connues(lu.fait[4], P.R4); memo.fait[7] = connues(lu.fait[7], P.R7.concat(P.GRANDES)); }
       if (lu.paquets && typeof lu.paquets === 'object' && !Array.isArray(lu.paquets)) memo.paquets = lu.paquets;
       memo.muet = !!lu.muet;
     }
   } catch (e) { /* mode privé : le jeu marche sans mémoire */ }
+  // l'âge exact du joueur, quand il y en a un : son cran choisit le départ, l'aide des tout-petits et l'ouverture des grandes recettes
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* tant pis */ } }
 
   /* ───────── sons (Web Audio) et voix ───────── */
@@ -85,7 +89,7 @@
     garde(2600);
     try {
       var partie = false, debut = Date.now();
-      var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/mL/g, 'millilitres').replace(/(\d) g\b/g, '$1 grammes'));
+      var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/mL/g, 'millilitres').replace(/dL/g, 'décilitres').replace(/cL/g, 'centilitres').replace(/(\d)[ \u00a0]kg\b/g, '$1 kilogrammes').replace(/(\d)[ \u00a0]g\b/g, '$1 grammes').replace(/%/g, 'pour cent').replace(/\u202f/g, ''));
       u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.1; if (voix) u.voice = voix;
       u.onstart = function () { partie = true; if (j === jeton) garde(3000 + 120 * u.text.length); }; u.onend = function () { if (Date.now() - debut > 400) fini(); }; u.onerror = function () { if (partie) fini(); };
       speechSynthesis.speak(u);
@@ -117,6 +121,12 @@
 
   /* ───────── écrans ───────── */
   var age = 4, recettes = P.R4, ditVitrine = '', ditFete = '';
+  var avance = 0, auFond = false;       // avance : recettes ouvertes d'avance ; auFond : on regarde la vitrine des grandes recettes
+  function grandes(a) {
+    return a === 7 && !!joueur() && (cran() >= 8.8 || P.R7.every(function (r) { return memo.fait[7].indexOf(r.id) >= 0; }) || P.GRANDES.some(function (r) { return memo.fait[7].indexOf(r.id) >= 0; }));
+  }
+  function carnet(a) { return a === 4 ? P.R4 : grandes(a) ? P.R7.concat(P.GRANDES) : P.R7; }
+  function reprendre() { recettes = carnet(age); avance = joueur() ? JR.avance(P.AGES[age].slice(0, recettes.length)) : 0; }
   function montrer(nom) {
     document.body.dataset.ecran = nom;
     ['accueil', 'vitrine', 'jeu', 'fete'].forEach(function (n) { $('#' + n).hidden = n !== nom; });
@@ -125,36 +135,39 @@
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(r) { return memo.fait[age].indexOf(r.id) >= 0; }
-  function ouvert(i) { return TOUT || i === 0 || estFait(recettes[i]) || estFait(recettes[i - 1]); }
+  function ouvert(i) { return TOUT || i <= avance || estFait(recettes[i]) || estFait(recettes[i - 1]); }
 
   function accueil() {
     toutArreter();
-    [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / 10'; });
+    [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + carnet(a).length; });
     montrer('accueil');
   }
   function choisirAge(a) {
-    age = a; recettes = a === 4 ? P.R4 : P.R7; document.body.dataset.age = a;
+    age = a; document.body.dataset.age = a;
     vitrine();
   }
 
-  function vitrine(nouveau) {
-    toutArreter();
+  function vitrine(nouveau, page) {
+    toutArreter(); reprendre();
     var prochain = -1;
-    recettes.forEach(function (r, i) { if (prochain < 0 && !estFait(r)) prochain = i; });
+    recettes.forEach(function (r, i) { if (!estFait(r) && (prochain < 0 || prochain < avance && i >= avance)) prochain = i; });
+    auFond = recettes.length > 10 && (page != null ? page : nouveau ? jeu.i >= 10 : prochain >= 10);
+    var saut = auFond ? 10 : 0;
+    $('#autrePage').hidden = recettes.length <= 10; $('#autrePage').textContent = auFond ? 'Premières recettes' : 'Grandes recettes';
     $('#etageres').innerHTML = [0, 1].map(function (t) {
-      return '<div class="etagere">' + recettes.slice(t * 5, t * 5 + 5).map(function (r, j) {
-        var i = t * 5 + j, fait = estFait(r), etat = fait ? 'fait' : i === prochain ? 'prochain' : ouvert(i) ? 'libre' : 'ferme';
+      return '<div class="etagere">' + recettes.slice(saut + t * 5, saut + t * 5 + 5).map(function (r, j) {
+        var i = saut + t * 5 + j, fait = estFait(r), etat = fait ? 'fait' : i === prochain ? 'prochain' : ouvert(i) ? 'libre' : 'ferme';
         return '<button type="button" class="case ' + etat + (nouveau === r.id ? ' nouveau' : '') + '" data-i="' + i + '"' + (etat === 'ferme' ? ' disabled' : '') +
           ' aria-label="' + (i + 1) + '. ' + r.nom + (fait ? ' (réussi)' : etat === 'ferme' ? ' (pas encore ouvert)' : '') + '">' +
           '<span class="napperon"></span>' + D.svg(D.gateaux[r.dessin], '0 0 200 170', 'gateau') +
           '<span class="num">' + (i + 1) + '</span>' + (fait ? '<span class="etoile"></span>' : '') + '</button>';
       }).join('') + '<i class="planche"></i></div>';
     }).join('');
-    $('#compte').textContent = memo.fait[age].length + ' / 10';
-    $('#vitrine .chef').innerHTML = D.souris(memo.fait[age].length === 10 ? 'joie' : '');
+    $('#compte').textContent = memo.fait[age].length + ' / ' + recettes.length;
+    $('#vitrine .chef').innerHTML = D.souris(memo.fait[age].length === recettes.length ? 'joie' : '');
     montrer('vitrine');
     var n = memo.fait[age].length;
-    ditVitrine = n === 10 ? 'Toute la vitrine est pleine\u00a0! Touche un gâteau pour le refaire.' : n ? 'Touche le gâteau entouré de rose pour faire la recette suivante.' : 'Bienvenue dans ma pâtisserie\u00a0! Touche le premier gâteau, celui qui est entouré de rose.';
+    ditVitrine = n === recettes.length ? 'Toute la vitrine est pleine\u00a0! Touche un gâteau pour le refaire.' : n ? 'Touche le gâteau entouré de rose pour faire la recette suivante.' : 'Bienvenue dans ma pâtisserie\u00a0! Touche ' + (avance ? 'le gâteau entouré de rose.' : 'le premier gâteau, celui qui est entouré de rose.');
     dire(ditVitrine, 150);
   }
 
@@ -165,7 +178,7 @@
 
   function lancer(i) {
     toutArreter(); audio();
-    jeu.i = i; jeu.r = recettes[i]; jeu.k = 0; jeu.cloche = false;
+    jeu.i = i; jeu.r = P.recette(recettes[i], cran()); jeu.k = 0; jeu.cloche = false;
     montrer('jeu'); etape();
   }
   function humeur(h) { var c = $('.chef', fiche); if (c) c.innerHTML = D.souris(h); }
@@ -187,7 +200,7 @@
     if (sonne) jeu.cloche = true;
     jeu.dit = (e2 ? 'Encore une fois, sans aide\u00a0! ' : '') +
       (jeu.k === 0 && !e2 && age === 4 ? r.nom + '. ' : '') +
-      (e.base != null && jeu.k === 0 ? 'La recette est pour ' + r.pour + ' personnes. Aujourd’hui, on la fait pour ' + r.pour * r.fois + '. ' : '') +
+      (e.base != null && !e.k && jeu.k === 0 ? 'La recette est pour ' + r.pour + ' personnes. Aujourd’hui, on la fait pour ' + r.pour * r.fois + '. ' : '') +
       P.consigne(e) + (sonne ? ' Quand tu as fini, sonne la cloche\u00a0!' : '');
     dire((jeu.k > 0 && !e2 && age === 4 ? 'Bravo\u00a0! ' : '') + jeu.dit);
   }
@@ -219,6 +232,7 @@
   }
   function reussi() {
     if (jeu.bloque) return;
+    if (joueur()) JR.resultat(!jeu.essais);
     jeu.bloque = true; if (jeu.e.type !== 'suite') taire();
     sons.oui(); humeur('joie'); at.classList.add('gagne');
     var a = $('.aide', fiche); if (a) a.hidden = true;
@@ -492,7 +506,8 @@
     if (!tous) at.classList.add('seul');
     function refaire(n) { s.parts = n; ou = []; for (var i = 0; i < n; i++) ou.push(-1); s.a = s.a.map(function () { return 0; }); }
     refaire(s.parts);
-    picto.innerHTML = tous ? pictoPareil('biscuit') : '<div class="fraction"><span class="frac"><b>' + e.num + '</b><i>' + e.den + '</i></span><span class="mots">' + P.nomFraction(e) + '</span></div>';
+    picto.innerHTML = tous ? pictoPareil('biscuit') : e.somme || e.reste ? '<div class="fraction somme">' + (e.reste ? [[1, 1], e.reste] : e.somme).map(function (f) { return f[1] === 1 ? '<span class="signes">1</span>' : '<span class="frac"><b>' + f[0] + '</b><i>' + f[1] + '</i></span>'; }).join('<span class="signes">' + (e.reste ? '−' : '+') + '</span>') + '</div>'
+      : '<div class="fraction"><span class="frac"><b>' + e.num + '</b><i>' + e.den + '</i></span><span class="mots">' + P.nomFraction(e) + '</span></div>';
     at.innerHTML = '<div class="coupe"><div class="surplanche" data-cible="gateau"></div>' +
       (e.fixe ? '' : '<div class="outils"><button type="button" class="rond couteau" data-geste="plus" aria-label="Couper en plus de parts"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 80L70 24c8-8 18-8 20 0L40 74z" fill="#e6eaf0"/><path d="M70 24c8-8 18-8 20 0L62 52z" fill="#c9ccd6"/><path d="M14 80l14-14 12 12-12 10c-6 4-14 0-14-8z" fill="#b5435a"/></svg><b>+</b></button>' +
         '<button type="button" class="rond colle" data-geste="moins" aria-label="Moins de parts">−</button><span class="nparts"></span></div>') + '</div>' +
@@ -550,6 +565,9 @@
   function pictoQuantite(e) {
     var u = e.type === 'verser' ? ' mL' : e.type === 'peser' ? ' g' : '', r = jeu.r;
     if (e.base == null) return '<div class="quantite">' + ic(e.quoi) + '<b>' + e.cible + u + '</b></div>';
+    if (e.k) return '<div class="calcul"><div class="ligne">' + (e.k === 'pers' ? '<span class="pour">pour ' + e.pour + '</span>' : '') + ic(e.quoi) + '<b>' + P.fiche(e).replace(/[ \u00a0](d[eu’].*|œufs?)$/, '') + '</b></div>' +
+      '<div class="op">' + (e.k === 'pers' ? '↓' : e.k === 'frac' ? '× ' + e.num + '/' + e.den : e.k === 'unite' ? '=' : (e.p < 0 ? '− ' : '+ ') + Math.abs(e.p) + '\u00a0%') + '</div>' +
+      '<div class="ligne but">' + (e.k === 'pers' ? '<span class="pour">pour ' + e.nous + '</span>' : '') + ic(e.quoi) + '<b class="trou">?' + u + '</b></div><div class="schema" hidden></div></div>';
     return '<div class="calcul"><div class="ligne"><span class="pour">pour ' + r.pour + '</span>' + ic(e.quoi) + '<b>' + e.base + u + '</b></div>' +
       '<div class="op">' + (e.fois === 2 ? '× 2' : '÷ 2') + '</div>' +
       '<div class="ligne but"><span class="pour">pour ' + r.pour * e.fois + '</span>' + ic(e.quoi) + '<b class="trou">?</b></div><div class="schema" hidden></div></div>';
@@ -557,6 +575,7 @@
   function schema(e, niveau, picto) {       // l'aide du double et de la moitié : des barres qu'on voit
     var z = $('.schema', picto); if (!z) return;
     var c = P.cible(e), u = e.type === 'verser' ? ' mL' : e.type === 'peser' ? ' g' : '';
+    if (e.k) { if (niveau > 1) { var g = $('.trou', picto); g.textContent = c + u; g.classList.add('dit'); } return; }
     z.innerHTML = e.fois === 2
       ? '<span class="bande">' + e.base + '</span><span class="et">+</span><span class="bande">' + e.base + '</span>'
       : '<span class="bande large">' + e.base + '<i></i></span>';
@@ -741,7 +760,7 @@
 
   function fete() {
     var r = jeu.r, deja = estFait(r), paquet = '', etagere = Math.floor(jeu.i / 5), complet;
-    if (!deja) { memo.fait[age].push(r.id); }
+    if (!deja) { memo.fait[age].push(r.id); reprendre(); }
     // une étagère de 5 gâteaux terminée : un paquet de Cartes des sciences, une seule fois par étagère et par âge
     complet = recettes.slice(etagere * 5, etagere * 5 + 5).every(estFait);
     var raison = 'patisserie-' + age + '-etagere-' + (etagere + 1), offert = false;
@@ -789,6 +808,7 @@
     else if (b.classList.contains('case')) { audio(); lancer(+b.dataset.i); }
     else if (b.id === 'pret') valider();
     else if (b.id === 'suivante') { if (document.body.dataset.ecran === 'fete') lancer(jeu.i + 1); }
+    else if (b.id === 'autrePage') { audio(); vitrine(null, !auFond); }
     else if (b.id === 'versvitrine') vitrine(jeu.r.id);
     else if (b.id === 'maison') { if (document.body.dataset.ecran === 'vitrine') accueil(); else vitrine(); }
     else if (b.id === 'redire') {      // la consigne, et l'aide si elle est affichée : tout ce qui est écrit peut se réécouter
@@ -821,5 +841,7 @@
   $('#age4 .dessin').innerHTML = D.svg(D.gateaux.cupcakes, '0 0 200 170');
   $('#age7 .dessin').innerHTML = D.svg(D.gateaux.anniversaire, '0 0 200 170');
   $('#accueil .chef').innerHTML = D.souris('joie');
+  if (cran() >= 8.8) $('#age7 .quoi').textContent = 'Proportions, pour cent, unités, fractions';
+  P.essai = { lancer: lancer, liste: function () { return recettes; } };      // pour les essais automatiques
   accueil();
 })();

@@ -189,15 +189,34 @@
     return v.indexOf(site) === 0 ? v : '';
   }
 
+  // L'image de chaque onglet, pour le petit qui ne lit pas : un album ouvert, une question, deux cartes face à face, deux cartes pareilles.
+  function icone(dedans) { return '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">' + dedans + '</svg>'; }
+  var ETOILE = 'l1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5z';
+  var ICONES = {
+    'index.html': icone('<path fill="#ffc83d" d="M3 7q7-3 13 1v19q-6-4-13-1z"/><path fill="#fff" d="M29 7q-7-3-13 1v19q6-4 13-1z"/><path class="trait" d="M3 7q7-3 13 1 6-4 13-1v19q-7-3-13 1-6-4-13-1zM16 8v19"/><path fill="#d8433f" d="M7 11h5v7H7z"/><path fill="#2f9e79" d="M20 11h5v7h-5z"/>'),
+    'defi.html': icone('<circle cx="16" cy="16" r="13" fill="#ffc83d"/><circle class="trait" cx="16" cy="16" r="13"/><path class="trait gras" d="M11.5 12.5a4.5 4.5 0 1 1 6.5 4q-2 1-2 3"/><circle cx="16" cy="23.5" r="2" fill="#1d2340"/>'),
+    'duel.html': icone('<g transform="rotate(-9 9 16)"><rect x="3" y="7" width="11" height="17" rx="2.5" fill="#d8433f"/><rect class="trait" x="3" y="7" width="11" height="17" rx="2.5"/></g><g transform="rotate(9 23 16)"><rect x="18" y="7" width="11" height="17" rx="2.5" fill="#4a7fd6"/><rect class="trait" x="18" y="7" width="11" height="17" rx="2.5"/></g>'),
+    'paires.html': icone('<rect x="2" y="6" width="13" height="20" rx="3" fill="#fff"/><rect class="trait" x="2" y="6" width="13" height="20" rx="3"/><rect x="17" y="6" width="13" height="20" rx="3" fill="#fff"/><rect class="trait" x="17" y="6" width="13" height="20" rx="3"/><path fill="#d8433f" d="M8.5 11' + ETOILE + 'M23.5 11' + ETOILE + '"/>')
+  };
+  // À 4 ans, l'onglet touché dit son nom, puis la page s'ouvre (tout de suite s'il n'y a pas de voix ou si le son est coupé).
+  function direPuisAller(e, nom) {
+    var ou = e.currentTarget.href, parti = false, voix = false;
+    try { voix = speechSynthesis.getVoices().length > 0; } catch (x) { /* pas de voix */ }
+    if (muet || !voix || age() !== '4' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    function aller() { if (!parti) { parti = true; location.href = ou; } }
+    e.preventDefault(); dire(nom); setTimeout(aller, 900);
+  }
+
   // La barre du haut, la même sur les quatre pages : où l'on est, les jeux, l'âge.
   function barre(ici) {
-    var pages = [['index.html', 'Album'], ['defi.html', 'Défi'], ['duel.html', 'Duel'], ['paires.html', 'Paires']];
+    var pages = [['index.html', 'Album', 'L’album'], ['defi.html', 'Défi', 'Le défi'], ['duel.html', 'Duel', 'Le duel'], ['paires.html', 'Paires', 'Les paires']];
     var h = document.createElement('header'); h.className = 'barre';
     var jeu = origine();
     h.innerHTML = '<a class="retour" href="' + (jeu ? echappe(jeu) : '../jeux/') + '" aria-label="' + (jeu ? 'Revenir au jeu' : 'Tous les jeux') + '">←</a><h1>Cartes des sciences</h1><nav>' +
-      pages.map(function (p) { return '<a href="' + p[0] + '"' + (p[0] === ici ? ' aria-current="page"' : '') + ' data-page="' + p[0] + '">' + p[1] + '</a>'; }).join('') +
+      pages.map(function (p) { return '<a href="' + p[0] + '"' + (p[0] === ici ? ' aria-current="page"' : '') + ' data-page="' + p[0] + '">' + ICONES[p[0]] + p[1] + '</a>'; }).join('') +
       '</nav><div class="ages" role="group" aria-label="Âge"><button type="button" data-age="4">Petits</button><button type="button" data-age="7">Grands</button></div><button type="button" class="muet"></button>';
     document.body.insertBefore(h, document.body.firstChild);
+    pages.forEach(function (p) { un('[data-page="' + p[0] + '"]', h).addEventListener('click', function (e) { direPuisAller(e, p[2]); }); });
     function montrer() {
       var a = age();
       tous('.ages button', h).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.age === a)); });

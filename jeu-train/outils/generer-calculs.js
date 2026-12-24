@@ -74,11 +74,68 @@ var sept = [
   { titre: 'Défi\u00a0: wagons fermés, 3 et 4', nb: 3, pool: melange(table(3, 1).slice(0, 7).concat(table(4, 1).slice(0, 7))) }
 ];
 
+/* ───────── plus loin : pour l'âge exact du joueur (3 ans, 5 ans, puis 9 à 12 ans) ─────────
+   Avec un joueur choisi, le voyage compte toujours dix gares, prises plus ou moins loin dans la suite
+   « petits, 4 ans, moyens » ou « 7 ans, grands ». « des » : l'âge où l'étape devient naturelle. Sans joueur, rien de tout cela ne sert. */
+function voisins(rep, d) { return melange([rep].concat(melange(uniques(d.map(function (x) { return rep + x; })).filter(function (x) { return x > 0 && x !== rep; })).slice(0, 3))); }
+function combien(n, b) { var r = Math.ceil(n / b); return { t: 'combien', n: n, b: b, choix: voisins(r, r > 2 ? [-1, 1, 2, -2] : [-1, 1, 2, 3]), rep: r }; }
+function deux(a, b, c, d) { var r = a * b + c * d; return { t: 'deux', a: a, b: b, c: c, d: d, choix: voisins(r, [b, -b, d, -d, 10, -10]), rep: r }; }
+function part(k, den, n, pct) { var u = n / den; return { t: 'part', k: k, den: den, n: n, pct: pct ? 1 : 0, choix: voisins(k * u, [u, -u, 2 * u, u === 10 ? 5 : 10, -k * u + n]), rep: k * u }; }
+function duree(h, m, d) { return { t: 'duree', h: h, m: m, d: d, choix: voisins(d, d > 60 ? [-40, 10, -10, 40, 20] : [10, -10, 5, -5, 20]), rep: d }; }
+function tonnes(a, b) { return { t: 'tonnes', a: a, b: b, choix: voisins(a * b, [b, -b, 10, -10, 5]), rep: a * b }; }      // en dixièmes de tonne : 25, c'est 2,5 tonnes
+function vitesse(v, demis) { var r = v * demis / 2; return { t: 'vitesse', v: v, demis: demis, choix: voisins(r, [v / 2, -v / 2, v, 10, -10]), rep: r }; }
+function chaque(f, t) { return t.map(function (x) { return f.apply(null, x); }); }
+function petitManque(a, k, x) { return { t: 'manque', a: a, trous: [k], choix: melange([k, x]) }; }
+function petitComplete(total, la, x) { return { t: 'complete', total: total, la: la, choix: melange([total - la, x]) }; }
+
+var plus = {
+  petits: [
+    { des: 2.4, nb: 2, pool: [ordre(2, 0), ordre(3, 1), ordre(3, 0)] },
+    { des: 2.6, nb: 2, pool: [petitManque(3, 2, 5), petitManque(3, 3, 1), petitManque(4, 4, 2)] },
+    { des: 2.8, nb: 2, pool: [petitComplete(3, 2, 3), petitComplete(3, 1, 4), petitComplete(4, 3, 3)] },
+    { des: 3, nb: 2, pool: [ordre(4, 2), ordre(4, 1), ordre(5, 3)] }
+  ],
+  moyens: [
+    { des: 5.4, nb: 2, pool: [6, 5, 4, 3, 2].map(function (la) { return complete(7, la); }) },
+    { des: 5.6, nb: 2, pool: [[2, 5, 8], [3, 6, 9], [4, 5, 7], [6, 7, 10], [2, 3, 9]].map(function (t) { return manque(10, t); }) },
+    { des: 5.8, nb: 2, pool: [7, 6, 5, 4, 3].map(function (la) { return complete(8, la); }) },
+    { des: 6, nb: 3, pool: [8, 6, 5, 4, 3].map(function (la) { return complete(9, la); }).concat([5, 4, 3].map(function (la) { return complete(10, la); })) }
+  ],
+  grands: [
+    { titre: 'Table de 6', des: 8.7, nb: 3, pool: table(6) },
+    { titre: 'Table de 7', des: 8.8, nb: 3, pool: table(7) },
+    { titre: 'Table de 8', des: 8.9, nb: 3, pool: table(8) },
+    { titre: 'Table de 9', des: 9, nb: 3, pool: table(9) },
+    { titre: 'Wagons fermés\u00a0: 6, 7, 8 et 9', des: 9.2, nb: 3, pool: melange([].concat.apply([], [6, 7, 8, 9].map(function (b) { return table(b, 1).slice(0, 5); }))) },
+    { titre: 'Combien de wagons\u00a0?', des: 9.4, nb: 3, pool: chaque(combien, [[24, 6], [35, 7], [40, 8], [27, 9], [42, 6], [56, 7], [48, 8], [63, 9], [54, 6], [49, 7], [32, 4], [45, 5]]) },
+    { titre: 'Grands wagons', des: 9.7, nb: 3, pool: chaque(function (a, b) { return fois(a, b, 1); }, [[3, 11], [4, 12], [6, 11], [5, 12], [3, 15], [4, 15], [6, 20], [7, 20], [3, 25], [5, 25], [4, 50], [7, 50]]) },
+    { titre: 'Deux convois', des: 10, nb: 3, pool: chaque(deux, [[3, 6, 2, 5], [2, 8, 4, 3], [4, 7, 2, 10], [3, 9, 3, 4], [5, 5, 3, 7], [2, 25, 4, 6], [3, 20, 4, 8], [4, 9, 3, 11], [2, 12, 5, 6], [3, 15, 2, 9]]) },
+    { titre: 'Tout emporter', des: 10.2, nb: 3, pool: chaque(combien, [[26, 6], [40, 7], [35, 8], [50, 9], [47, 6], [30, 7], [61, 8], [75, 9], [33, 5], [58, 10], [22, 4], [65, 7]]) },
+    { titre: 'Une partie du train', des: 10.5, nb: 3, pool: chaque(part, [[3, 4, 60], [2, 3, 60], [2, 5, 100], [3, 5, 45], [3, 4, 80], [2, 3, 90], [5, 6, 72], [4, 5, 150], [3, 8, 64], [5, 8, 80]]) },
+    { titre: 'L’horloge de la gare', des: 10.8, nb: 3, pool: chaque(duree, [[9, 45, 35], [14, 50, 25], [8, 35, 45], [16, 40, 50], [11, 25, 40], [7, 55, 30], [13, 30, 55], [10, 15, 50], [17, 35, 35], [15, 20, 45]]) },
+    { titre: 'Wagons géants', des: 11, nb: 3, pool: chaque(function (a, b) { return fois(a, b, 1); }, [[3, 24], [4, 35], [6, 45], [5, 36], [7, 32], [3, 78], [8, 25], [4, 65], [6, 52], [9, 41], [5, 84], [7, 75]]) },
+    { titre: 'Le poids du train', des: 11.2, nb: 3, pool: chaque(tonnes, [[4, 15], [6, 25], [3, 12], [5, 14], [8, 25], [3, 35], [7, 15], [6, 32], [4, 45], [9, 12]]) },
+    { titre: 'À toute vitesse', des: 11.4, nb: 3, pool: chaque(vitesse, [[80, 3], [60, 5], [100, 3], [120, 5], [90, 4], [160, 3], [140, 5], [200, 7], [50, 5], [110, 4]]) },
+    { titre: 'Tout emporter, en grand', des: 11.6, nb: 3, pool: chaque(combien, [[100, 24], [130, 25], [200, 36], [75, 12], [110, 15], [250, 45], [170, 32], [320, 50], [96, 16], [144, 24], [98, 14], [210, 26]]) },
+    { titre: 'Pour cent', des: 11.8, nb: 3, pool: chaque(function (k, n) { return part(k, 10, n, 1); }, [[3, 80], [2, 150], [7, 200], [4, 60], [9, 300], [6, 250], [3, 120], [8, 40], [5, 90], [7, 110]]) },
+    { titre: 'Les longs voyages', des: 12, nb: 3, pool: chaque(duree, [[9, 45, 95], [14, 50, 85], [8, 35, 105], [6, 40, 140], [11, 25, 110], [7, 55, 150], [13, 30, 135], [10, 15, 115], [17, 35, 130], [15, 20, 165]]) },
+    { titre: 'Le train des champions', des: 12.2, nb: 3, pool: [deux(4, 25, 3, 15), deux(5, 35, 2, 48), deux(3, 75, 4, 12), vitesse(180, 5), vitesse(90, 5), combien(400, 48), combien(230, 26), part(7, 8, 240), part(3, 10, 270, 1), tonnes(8, 75), tonnes(6, 45), fois(8, 76, 1)] }
+  ]
+};
+
 /* ───────── vérification, par un autre chemin ───────── */
 var fautes = [], vus = 0;
 function exige(vrai, quoi, q) { if (!vrai) fautes.push(quoi + ' : ' + JSON.stringify(q)); }
 function additionne(a, b) { var s = 0; for (var i = 0; i < a; i++) for (var j = 0; j < b; j++) s++; return s; }   // a wagons de b caisses, caisse par caisse
 function unSeul(choix, rep) { return choix.filter(function (x) { return x === rep; }).length === 1 && uniques(choix).length === choix.length; }
+var PLUS_LOIN = {          // la réponse, pas à pas : on accroche, on ajoute, on avance l'horloge
+  combien: function (q) { var w = 0, c = 0; while (c < q.n) { w++; c += q.b; } return w; },
+  deux: function (q) { return additionne(q.a, q.b) + additionne(q.c, q.d); },
+  part: function (q) { var u = 0, i, s = 0; while ((u + 1) * q.den <= q.n) u++; exige(u * q.den === q.n && q.k < q.den, 'partage juste', q); for (i = 0; i < q.k; i++) s += u; return s; },
+  duree: function (q) { var h = q.h, m = q.m, n = 0, f = (q.h * 60 + q.m + q.d); while (h * 60 + m < f) { n++; if (++m === 60) { m = 0; h++; } } exige(h < 24 && h > q.h, 'l’heure change', q); return n; },
+  tonnes: function (q) { return additionne(q.a, q.b); },
+  vitesse: function (q) { var s = 0; for (var i = 0; i < q.demis; i++) s += q.v / 2; return s; }
+};
 function verifie(q, age) {
   vus++;
   if (q.t === 'ordre') {
@@ -87,16 +144,16 @@ function verifie(q, age) {
     exige(q.tas.length < 2 || q.tas.join() !== suite(q.poses + 1, q.a).join(), 'tas déjà rangé', q);
   } else if (q.t === 'manque') {
     exige(q.a <= 10 && q.trous.every(function (k, i) { return k >= 1 && k <= q.a && (i === 0 || k > q.trous[i - 1]); }), 'trous', q);
-    exige(q.trous.every(function (k) { return unSeul(q.choix, k); }) && q.choix.length >= 3 && q.choix.every(function (x) { return x >= 1 && x <= 10; }), 'choix', q);
+    exige(q.trous.every(function (k) { return unSeul(q.choix, k); }) && q.choix.length >= (age ? 3 : 2) && q.choix.every(function (x) { return x >= 1 && x <= 10; }), 'choix', q);
   } else if (q.t === 'complete') {
     var places = 0; for (var i = q.la; i < q.total; i++) places++;
-    exige((q.total === 5 || q.total === 6 || q.total === 10) && q.la >= 0 && places >= 1, 'bornes', q);
-    exige(unSeul(q.choix, places) && q.choix.length === 3 && q.choix.every(function (x) { return x >= 1 && x <= 7; }), 'choix', q);
+    exige((!age && q.total >= 3 && q.total <= 10 || q.total === 5 || q.total === 6 || q.total === 10) && q.la >= 0 && places >= 1, 'bornes', q);
+    exige(unSeul(q.choix, places) && (q.choix.length === 3 || !age && q.choix.length === 2) && q.choix.every(function (x) { return x >= 1 && x <= 7; }), 'choix', q);
     exige(q.la + places === q.total, 'complément', q);
   } else if (q.t === 'fois' || q.t === 'charge') {
-    exige(q.a >= 1 && q.a <= 10 && q.b >= 1 && q.b <= 10, 'bornes', q);
+    exige(q.a >= 1 && q.a <= 10 && q.b >= 1 && q.b <= (age ? 10 : 99), 'bornes', q);
     exige(q.rep === additionne(q.a, q.b), 'produit', q);
-    exige(unSeul(q.choix, additionne(q.a, q.b)) && q.choix.length === 4 && q.choix.every(function (x) { return x > 0 && x <= 110; }), 'choix', q);
+    exige(unSeul(q.choix, additionne(q.a, q.b)) && q.choix.length === 4 && q.choix.every(function (x) { return x > 0 && x <= (age ? 110 : 999); }), 'choix', q);
     if (q.t === 'charge') exige(unSeul(q.paquets, q.b) && q.paquets.every(function (x) { return x >= 1 && x <= 6; }), 'paquets', q);
   } else if (q.t === 'compose') {
     exige(q.n >= 10 && q.n <= 99 && Math.floor(q.n / 10) <= 9, 'bornes', q);
@@ -104,8 +161,10 @@ function verifie(q, age) {
     var n = 0; for (var d = 0; d < q.d; d++) n += 10; for (var u = 0; u < q.u; u++) n++;
     exige(q.d >= 1 && q.d <= 9 && q.u >= 0 && q.u <= 9, 'bornes', q);
     exige(q.rep === n && unSeul(q.choix, n) && q.choix.length === 4 && q.choix.every(function (x) { return x >= 1 && x <= 99; }), 'nombre ou choix', q);
+  } else if (PLUS_LOIN[q.t]) {
+    var v = PLUS_LOIN[q.t](q); exige(q.rep === v && unSeul(q.choix, v) && q.choix.length === 4 && q.choix.every(function (x) { return Number.isInteger(x) && x > 0 && x <= 999; }), 'réponse ' + v + ' ou choix', q);
   } else exige(false, 'type inconnu', q);
-  exige(age === '4' ? /^(ordre|manque|complete)$/.test(q.t) : /^(fois|charge|compose|lis)$/.test(q.t), 'pas le bon âge', q);
+  if (age) exige(age === '4' ? /^(ordre|manque|complete)$/.test(q.t) : /^(fois|charge|compose|lis)$/.test(q.t), 'pas le bon âge', q);
 }
 var tout = { '4': quatre, '7': sept };
 Object.keys(tout).forEach(function (age) {
@@ -122,9 +181,14 @@ Object.keys(tout).forEach(function (age) {
 [2, 5, 10, 3, 4].forEach(function (b) {
   exige(sept.some(function (e) { return e.pool.filter(function (q) { return q.t === 'fois' && q.b === b; }).length >= 5; }), 'table absente', b);
 });
+Object.keys(plus).forEach(function (k) { plus[k].forEach(function (e, i) {
+  exige(e.pool.length >= e.nb + 1 && (!i || e.des > plus[k][i - 1].des), 'réserve trop courte, ou âges en désordre', k + ' ' + i); e.pool.forEach(function (q) { verifie(q, ''); });
+}); });
 if (fautes.length) { console.error(fautes.join('\n')); console.error(fautes.length + ' faute(s) : rien n\'est écrit.'); process.exit(1); }
 
 var sortie = '// Fichier fabriqué et vérifié par outils/generer-calculs.js : ne pas le modifier à la main.\n' +
-  'window.TRAIN_CALCULS = ' + JSON.stringify(tout).replace(/\u00a0/g, '\\u00a0').replace(/\{"(titre|nb)"/g, '\n  {"$1"').replace(/"7":/, '\n"7":') + ';\n';
+  'window.TRAIN_CALCULS = ' + JSON.stringify(tout).replace(/\u00a0/g, '\\u00a0').replace(/\{"(titre|nb)"/g, '\n  {"$1"').replace(/"7":/, '\n"7":') + ';\n' +
+  '// plus loin, pour l’âge exact du joueur : avant et après la liste de 4 ans, puis après celle de 7 ans\nwindow.TRAIN_PLUS = ' +
+  JSON.stringify(plus).replace(/\u00a0/g, '\\u00a0').replace(/\{("titre"[^{]*|"des"[^{]*)"nb"/g, '\n  {$1"nb"') + ';\n';
 fs.writeFileSync(path.join(__dirname, '..', 'calculs.js'), sortie);
 console.log(vus + ' questions vérifiées, calculs.js écrit.');

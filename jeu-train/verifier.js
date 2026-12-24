@@ -46,6 +46,35 @@ verif(uniques(noms), 'deux gares ont le même nom'); verif(D && Object.keys(D).s
     var tb = /Table de (\d+)/.exec(e.titre || ''); if (tb) verif(suite(2, 10).every(function (a) { return e.pool.some(function (q) { return q.a === a; }); }), ou + ' : table incomplète');
   });
 });
+// plus loin, pour l'âge exact du joueur : les mêmes règles, et les nouvelles questions refaites pas à pas
+var P = bac.window.TRAIN_PLUS, NOUVELLES = {
+  combien: function (q) { var w = 0, reste = q.n; while (reste > 0) { w++; reste -= q.b; } return w <= 10 ? w : -1; },
+  deux: function (q) { var s = 0, i; for (i = 0; i < q.a; i++) s += q.b; for (i = 0; i < q.c; i++) s += q.d; return q.a + q.c <= 9 && q.b !== q.d ? s : -1; },
+  part: function (q) { var t = [], i, s = 0; for (i = 0; i < q.den; i++) t.push(0); for (i = 0; i < q.n; i++) t[i % q.den]++; for (i = 0; i < q.k; i++) s += t[i]; return t.some(function (x) { return x !== t[0]; }) || q.k >= q.den || q.den > 10 || q.pct && q.den !== 10 ? -1 : s; },
+  duree: function (q) { var a = q.h * 60 + q.m, b = a + q.d; return Math.floor(b / 60) > q.h && b < 1440 && q.m % 5 === 0 && q.d <= 180 ? new Date(Date.UTC(2020, 0, 1, Math.floor(b / 60), b % 60) - Date.UTC(2020, 0, 1, q.h, q.m)).getTime() / 6e4 : -1; },
+  tonnes: function (q) { var s = 0; for (var i = 0; i < q.a; i++) s += q.b; return q.b % 10 && q.a <= 9 ? s : -1; },
+  vitesse: function (q) { return q.v % 2 === 0 && q.demis >= 2 && q.demis <= 9 ? Math.round(q.v * q.demis * 30 / 60) : -1; },
+  fois: function (q) { var s = 0; for (var i = 0; i < q.a; i++) s += q.b; return q.a <= 10 && (q.b <= 10 || q.ferme) ? s : -1; }
+};
+verif(P && Object.keys(P).join() === 'petits,moyens,grands', 'il manque les étapes de l’âge exact');
+['petits', 'moyens', 'grands'].forEach(function (k) {
+  P[k].forEach(function (e, i) {
+    var ou = k + ', étape ' + (i + 1) + (e.titre ? ' « ' + e.titre + ' »' : ''); verif(entre(e.nb, 1, 3) && e.pool.length > e.nb && uniques(e.pool.map(function (q) { var c = JSON.parse(JSON.stringify(q)); ['tas', 'choix', 'paquets'].forEach(function (x) { delete c[x]; }); return JSON.stringify(c); })), ou + ' : réserve trop courte ou répétée');
+    verif(e.des > 2 && e.des < 13 && (!i || e.des > P[k][i - 1].des), ou + ' : âges en désordre'); verif(k !== 'grands' || typeof e.titre === 'string' && e.titre.length > 3 && !/ [?!:;%]/.test(e.titre) && e.titre.length < 34, ou + ' : titre');
+    e.pool.forEach(function (q) {
+      questions++; var la = ou + ', ' + JSON.stringify(q), r, t;
+      if (k === 'grands') {
+        if (!NOUVELLES[q.t]) { verif(false, la + ' : sorte inconnue'); return; }
+        r = NOUVELLES[q.t](q); verif(r > 0 && q.rep === r, la + ' : la réponse est ' + r); verif(q.choix.length === 4 && uniques(q.choix) && q.choix.every(function (x) { return entre(x, 1, 999); }) && q.choix.filter(function (x) { return x === r; }).length === 1, la + ' : réponses proposées');
+        t = /Table de (\d+)/.exec(e.titre); if (t) verif(q.b === +t[1] && !q.ferme, la + ' : pas dans cette table');
+      } else if (q.t === 'ordre') verif(entre(q.a, 2, 10) && q.tas.slice().sort(function (x, y) { return x - y; }).join() === suite(q.poses + 1, q.a).join() && q.tas.length >= 2 - (k === 'petits' ? 1 : 0), la + ' : le tas');
+      else if (q.t === 'manque') { verif(entre(q.a, 3, 10) && uniques(q.trous) && q.trous.every(function (x, i) { return entre(x, 1, q.a) && (!i || x > q.trous[i - 1]); }), la + ' : trous'); reponses(q.choix, q.trous, k === 'petits' ? [2, 2] : [4, 5], la); }
+      else if (q.t === 'complete') { verif(entre(q.total, 3, 10) && entre(q.la, 1, q.total - 1), la + ' : bornes'); reponses(q.choix, [q.total - q.la], k === 'petits' ? [2, 2] : [3, 3], la); }
+      else verif(false, la + ' : sorte inconnue');
+    });
+    var tb = /Table de (\d+)/.exec(e.titre || ''); if (tb) verif(suite(2, 10).every(function (a) { return e.pool.some(function (q) { return q.a === a; }); }), ou + ' : table incomplète');
+  });
+});
 // les phrases dites et écrites par le jeu
 var phrases = (source.replace(/\/\/ .*$/gm, '').match(/'(?:[^'\\\n]|\\.)*'/g) || []).map(function (s) { return s.slice(1, -1).replace(/\\u00a0/g, '\u00a0').replace(/<[^<>]*>/g, ''); }).filter(function (s) { return /[a-zà-ÿ’] [a-zà-ÿ]+ [a-zà-ÿ]/i.test(s) && !/[<>={}]|\d{2} \d/.test(s); });
 verif(phrases.length >= 20, 'je ne trouve plus les phrases du jeu');

@@ -84,6 +84,12 @@
   function apres(ms, f) { var g = J.gen; setTimeout(function () { if (g === J.gen) f(); }, ms * J.rythme); }
   function humeur(h) { $('mascotte').dataset.humeur = h || ''; }
   function pause(ms) { J.bloque = true; zone.classList.add('attend'); apres(ms, function () { J.bloque = false; zone.classList.remove('attend'); }); }
+  // le joueur choisi (joueurs.js) : son cran de difficulté, les étapes ouvertes d'avance, et les grandes potions dès 9 ans ou quand les autres sont faites. Sans joueur, rien ne change.
+  var JR = window.Joueurs || {}, joueur = JR.actif ? JR.actif() : null;
+  function cran() { return joueur && JR.difficulte ? JR.difficulte() : null; }
+  function grands() { return !!joueur && J.age === '7' && (+joueur.age >= 9 || mem.fait['7'].some(function (x, i) { return x && i >= T.memo('7', 11); })); }
+  function etapes(age) { return T.etapes(age, grands()); }
+  function depart() { var l = etapes(J.age); return joueur && JR.avance ? JR.avance(l.map(function (e) { return e.des; }), l.map(function (e) { return e.savoir; })) : 0; }
   function secouer(e) { e.classList.remove('secoue'); void e.offsetWidth; e.classList.add('secoue'); }
 
   var NOMS = { champignon: ['champignon', 'champignons', 'un'], etoile: ['étoile', 'étoiles', 'une'], cristal: ['cristal', 'cristaux', 'un'], baie: ['baie', 'baies', 'une'], plume: ['plume', 'plumes', 'une'],
@@ -624,6 +630,52 @@
     });
   };
 
+  // 9 ans et plus — les grandes potions : le calcul écrit, un dessin des morceaux (tout de suite dans les premiers exercices, sinon après une erreur)
+  // morceaux : [[écrit, résultat, part de la largeur]…] ; les résultats ne se montrent qu'avec l'aide.
+  function morceaux(l, montre) { return '<div class="aire">' + l.map(function (m) { return '<span style="flex:' + m[2] + '"><b>' + m[0] + '</b>' + (montre ? '<i>' + m[1] + '</i>' : '') + '</span>'; }).join('') + '</div>'; }
+  function dec(d) { return Math.floor(d / 10) + ',' + d % 10; }      // des dixièmes : 25 → 2,5
+  function grande(ex, calcul, question, l, texte) {
+    vue.className = 's-grande';
+    vue.innerHTML = equation(calcul + ' = ' + TROU) + '<div class="appui">' + (l && J.etoiles < 2 && !J.erreur ? morceaux(l) : '') + '</div>';
+    consigne(question);
+    attendre(ex.rep, function () { if (l) vue.querySelector('.appui').innerHTML = morceaux(l, true); aide(texte); return 900; });
+  }
+  SCENES.dizaines = function (ex) {
+    var d = ex.b / 10;
+    grande(ex, '<b>' + ex.a + '</b> × <b>' + ex.b + '</b>', 'Combien font <b>' + ex.a + ' × ' + ex.b + '</b> ? ' + ex.b + ', c’est ' + d + ' dizaines.', [[ex.a + ' × ' + d + ' dizaines', ex.a * d + ' dizaines', 1]],
+      '<b>' + ex.a + ' × ' + d + ' = ' + ex.a * d + '</b>, et ce sont des dizaines : écris un zéro à droite.');
+  };
+  SCENES.coupe = function (ex) {
+    var d = Math.floor(ex.a / 10) * 10, u = ex.a - d;
+    grande(ex, '<b>' + ex.a + '</b> × <b>' + ex.b + '</b>', 'Combien font <b>' + ex.a + ' × ' + ex.b + '</b> ? Coupe le ' + ex.a + ' : <b>' + d + '</b> et <b>' + u + '</b>.', [[d + ' × ' + ex.b, d * ex.b, 5], [u + ' × ' + ex.b, u * ex.b, 3]],
+      '<b>' + d + ' × ' + ex.b + ' = ' + d * ex.b + '</b> et <b>' + u + ' × ' + ex.b + ' = ' + u * ex.b + '</b>. Ajoute les deux morceaux.');
+  };
+  SCENES.deux = function (ex) {
+    var d = Math.floor(ex.b / 10) * 10, u = ex.b - d;
+    grande(ex, '<b>' + ex.a + '</b> × <b>' + ex.b + '</b>', 'Combien font <b>' + ex.a + ' × ' + ex.b + '</b> ? Coupe le ' + ex.b + ' : <b>' + d + '</b> et <b>' + u + '</b>.', [[ex.a + ' × ' + d, ex.a * d, 5], [ex.a + ' × ' + u, ex.a * u, 3]],
+      '<b>' + ex.a + ' × ' + d + ' = ' + ex.a * d + '</b> et <b>' + ex.a + ' × ' + u + ' = ' + ex.a * u + '</b>. Ajoute les deux morceaux.');
+  };
+  SCENES.virgule = function (ex) {
+    grande(ex, '<b>' + dec(ex.d) + '</b> × <b>' + ex.b + '</b>', 'Combien font <b>' + dec(ex.d) + ' × ' + ex.b + '</b> ?', null,
+      '<b>' + dec(ex.d) + '</b>, c’est <b>' + ex.d + ' dixièmes</b>. ' + (ex.b === 10 ? 'Dix fois un dixième, ça fait 1 : combien font ' + ex.d + ' fois 1 ?' : 'Cent fois un dixième, ça fait 10 : combien font ' + ex.d + ' fois 10 ?'));
+  };
+  SCENES.priorite = function (ex) {
+    var x = ex.par ? ex.a + ex.b : ex.b * ex.c, fait = ex.par ? ex.a + ' + ' + ex.b : ex.b + ' × ' + ex.c;
+    grande(ex, ex.par ? '(<b>' + ex.a + '</b> + <b>' + ex.b + '</b>) × <b>' + ex.c + '</b>' : '<b>' + ex.a + '</b> + <b>' + ex.b + '</b> × <b>' + ex.c + '</b>', ex.par ? 'On calcule d’abord ce qui est <b>entre parenthèses</b>.' : 'On calcule d’abord <b>la multiplication</b>.', null,
+      'D’abord <b>' + fait + ' = ' + x + '</b>. Ensuite <b>' + (ex.par ? x + ' × ' + ex.c : ex.a + ' + ' + x) + '</b>.');
+  };
+  SCENES.reste = function (ex) {
+    vue.className = 's-division s-reste';
+    var le = ex.quoi === 'reste';
+    vue.innerHTML = equation('<b>' + ex.total + '</b> = <b>' + ex.parts + '</b> × ' + (le ? '<b>' + ex.q + '</b> + ' + TROU : TROU + ' + <b>…</b>')) + '<div class="appui"></div>';
+    consigne('<b>' + ex.total + '</b> cristaux, <b>' + ex.parts + '</b> par fiole. ' + (le ? 'On remplit <b>' + ex.q + '</b> fioles. Combien de cristaux <b>restent</b> ?' : 'Combien de fioles <b>pleines</b> ?'));
+    attendre(ex.rep, function () {
+      if (le) aide('Dans les fioles : <b>' + ex.parts + ' × ' + ex.q + ' = ' + ex.parts * ex.q + '</b>. Combien de cristaux de ' + ex.parts * ex.q + ' à ' + ex.total + ' ?');
+      else { vue.querySelector('.appui').innerHTML = colonnes(ex.parts, ex.q); aide('Compte de <b>' + ex.parts + '</b> en <b>' + ex.parts + '</b> sans dépasser <b>' + ex.total + '</b> : combien de fioles pleines ?'); }
+      return le ? 600 : ex.q * 220 + 300;
+    });
+  };
+
   // ---------- le déroulement ----------
   // Ce qu'on retient de l'exercice réussi : Mirette le dit à la place de la consigne (à voix haute à 4 ans). [écrit, dit]
   function bilan(ex) {
@@ -646,6 +698,10 @@
       case 'trou': return [(ex.pos === 2 ? '<b>' + a + ' × ' + r + ' = ' + ex.p + '</b>, comme <b>' + r + ' × ' + a + '</b>' : '<b>' + r + ' × ' + a + ' = ' + ex.p + '</b>') + ' : ' + r + ' paquets de ' + a + '.'];
       case 'doigts': return ['<b>9 × ' + ex.k + ' = ' + r + '</b> : ' + pl(ex.dizaines, 'dizaine') + ' et ' + pl(ex.unites, 'unité') + '.'];
       case 'division': return ['<b>' + ex.total + ' ÷ ' + ex.parts + ' = ' + r + '</b>, car <b>' + ex.parts + ' × ' + r + ' = ' + ex.total + '</b>.'];
+      case 'dizaines': case 'coupe': case 'deux': return ['<b>' + a + ' × ' + b + ' = ' + r + '</b>.'];
+      case 'virgule': return ['<b>' + dec(ex.d) + ' × ' + b + ' = ' + r + '</b>.'];
+      case 'priorite': return ['<b>' + (ex.par ? '(' + a + ' + ' + b + ') × ' + ex.c : a + ' + ' + b + ' × ' + ex.c) + ' = ' + r + '</b>.'];
+      case 'reste': return ['<b>' + ex.total + ' = ' + ex.parts + ' × ' + ex.q + ' + ' + ex.s + '</b> : ' + pl(ex.q, 'fiole') + ' et ' + pl(ex.s, 'cristal').replace('cristals', 'cristaux') + ' de reste.'];
     }
     return ['Oui !'];
   }
@@ -687,7 +743,7 @@
     if (J.mode === 'tableau') marquerTableau();
   }
   function suivant() {
-    J.ex = T.tirer(J.age, J.etape, hasard, J.dette && J.etoiles ? J.etoiles - 1 : J.etoiles, J.dernier);   // plus dur seulement quand les étoiles arrivent ; un cran plus facile quand on refait ensemble
+    J.ex = T.tirer(J.age, J.etape, hasard, J.dette && J.etoiles ? J.etoiles - 1 : J.etoiles, J.dernier, cran());   // plus dur seulement quand les étoiles arrivent ; un cran plus facile quand on refait ensemble
     J.i++; J.dernier = J.ex;
     poser();
   }
@@ -696,8 +752,9 @@
     J.fini = true; J.bloque = true; J.surValider = null;
     var premier = !J.erreur, t = document.querySelector('#vue .trou');
     if (t) { t.textContent = typeof J.ex.rep === 'number' ? J.ex.rep : t.textContent; t.classList.remove('vide'); t.classList.add('bon'); }
-    var x = J.ex, su = x.t === 'double' ? [x.n, '+', x.n] : x.t === 'division' ? [x.total, '÷', x.parts] : x.b && /^(groupes|rect|fois|tourne|trou)$/.test(x.t) ? [x.a, '×', x.b] : null;
-    if (x.t === 'trou') su = [x.a, '×', x.rep]; if (su && window.Calcul) Calcul.dit(su[0], su[1], su[2], premier && !J.indice);      // les points du joueur dépendent de ce qu'il sait déjà
+    var x = J.ex, su = x.t === 'double' ? [x.n, '+', x.n] : x.t === 'division' ? [x.total, '÷', x.parts] : x.b && /^(groupes|rect|fois|tourne|trou|dizaines|coupe|deux)$/.test(x.t) ? [x.a, '×', x.b] : null;
+    if (x.t === 'virgule') su = [x.d / 10, '×', x.b]; if (x.t === 'trou') su = [x.a, '×', x.rep]; if (su && window.Calcul) Calcul.dit(su[0], su[1], su[2], premier && !J.indice);      // les points du joueur dépendent de ce qu'il sait déjà
+    if (JR.resultat) JR.resultat(premier && !J.indice);
     humeur('joie'); $('scene').classList.add('gagne'); taire();
     if (J.mode === 'tableau') { suiteTableau(premier); return; }
     // À 4 ans, où l'on choisit parmi quelques nombres : après une erreur, la réussite suivante sert à se rattraper (pas d'étoile,
@@ -719,13 +776,13 @@
     quandElleSeTait(lire, 6000, gagne ? finEtape : suivant);
   }
   function lancerEtape(i) {
-    J.mode = 'etape'; J.etape = i; J.etoiles = 0; J.dette = 0; J.promesse = false; J.i = 0; J.dernier = null; J.but = T.ETAPES[J.age][i].nb;
+    J.mode = 'etape'; J.etape = i; J.etoiles = 0; J.dette = 0; J.promesse = false; J.i = 0; J.dernier = null; J.but = T.but(J.age, i, cran());
     ecran('jeu'); delete $('jeu').dataset.mode; $('cote').hidden = true;
     majEtoiles(); suivant();
   }
   function finEtape() {
-    var ici = T.memo(J.age, J.etape), premiereFois = !mem.fait[J.age][ici], n = T.ETAPES[J.age].length, adresse = '';
-    mem.fait[J.age][ici] = true; garder();
+    var ici = T.memo(J.age, J.etape), premiereFois = !mem.fait[J.age][ici], avant = depart(), n, adresse = '';
+    mem.fait[J.age][ici] = true; garder(); n = etapes(J.age).length;
     // un paquet de cartes par étape réussie, une seule fois (la raison le garantit)
     try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(J.age, 'tables-' + J.age + '-etape-' + (ici + 1)) || ''; } catch (e) { adresse = ''; }
     var dernier = J.etape === n - 1, tout = mem.fait[J.age].filter(Boolean).length >= n;
@@ -733,7 +790,7 @@
     $('bravoDessin').dataset.humeur = 'joie';
     $('bravoSur').textContent = typo('Potion ' + (J.etape + 1) + ' réussie !');
     $('bravoTitre').textContent = typo(dernier && tout ? 'Te voilà un vrai petit sorcier !' : T.ETAPES[J.age][J.etape].titre);
-    $('bravoTexte').textContent = adresse ? 'Tu gagnes un paquet de cartes.' : dernier && tout ? 'Toutes les potions sont prêtes.' : premiereFois ? 'Une nouvelle potion s’ouvre.' : '';
+    $('bravoTexte').textContent = adresse ? 'Tu gagnes un paquet de cartes.' : dernier && tout ? 'Toutes les potions sont prêtes.' : premiereFois && !dernier && J.etape >= avant ? 'Une nouvelle potion s’ouvre.' : '';
     $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
     $('suite').hidden = dernier; $('suiteTexte').textContent = 'Potion suivante';
     $('suite').onclick = function () { fermerBravo(); lancerEtape(J.etape + 1); };
@@ -742,7 +799,7 @@
   }
 
   // ---------- le tableau magique : l'entraînement des 7 ans ----------
-  function tablesOuvertes() { return T.tablesOuvertes(mem.fait['7']); }
+  function tablesOuvertes() { return T.tablesOuvertes(mem.fait['7'], J.age === '7' ? depart() : 0); }
   function dessinerTableau(ou, mini) {
     var ouvertes = tablesOuvertes(), s = '<div class="pythagore' + (mini ? ' mini' : '') + '"><span class="coin">×</span>', a, b;
     for (b = 2; b <= 10; b++) s += '<span class="tete">' + (mini ? '' : b) + '</span>';
@@ -809,10 +866,10 @@
   }
   function ouvrirCarte() {
     arreter(); ecran('carte'); corps.dataset.age = J.age;
-    var l = T.ETAPES[J.age], fait = mem.fait[J.age], o = $('potions'); o.innerHTML = '';
-    $('carteTitre').innerHTML = J.age === '4' ? 'Les potions des <b>4 ans</b>' : 'Les potions des <b>7 ans</b>';
+    var l = etapes(J.age), avant = depart(), fait = mem.fait[J.age], o = $('potions'); o.innerHTML = '';
+    $('carteTitre').innerHTML = joueur ? 'Tes potions' : J.age === '4' ? 'Les potions des <b>4 ans</b>' : 'Les potions des <b>7 ans</b>';
     l.forEach(function (e, i) {
-      var ici = T.memo(J.age, i), reussie = fait[ici], ouvert = i === 0 || fait[T.memo(J.age, i - 1)] || reussie, li = cree('li'), b = cree('button', 'potion' + (reussie ? ' fait' : ouvert ? ' ouvert' : ' ferme'),
+      var ici = T.memo(J.age, i), reussie = fait[ici], ouvert = i <= avant || fait[T.memo(J.age, i - 1)] || reussie, li = cree('li'), b = cree('button', 'potion' + (reussie ? ' fait' : i < avant ? ' libre' : ouvert ? ' ouvert' : ' ferme'),
         '<span class="pot" style="--b:' + POTIONS[i % 12] + '">' + D.fiole() + '<b>' + (i + 1) + '</b></span><span class="nom">' + typo(e.court) + '</span>');
       b.disabled = !ouvert; b.dataset.i = i;
       b.setAttribute('aria-label', 'Potion ' + (i + 1) + ' : ' + e.titre + (reussie ? ' (réussie)' : ouvert ? '' : ' (fermée)'));
@@ -820,6 +877,7 @@
       li.appendChild(b); o.appendChild(li);
     });
     $('versTableau').hidden = J.age !== '7';
+    var ici = l.length > 12 && o.querySelector('.ouvert'); if (ici) requestAnimationFrame(function () { ici.scrollIntoView({ block: 'center' }); }); else $('carte').scrollTop = 0;      // un grand commence plus loin : sa potion se voit tout de suite
     if (J.age === '7') dessinerTableau($('miniTableau'), true);
     if (J.age === '4') dire(J.voix = 'Choisis une potion.');
   }

@@ -19,6 +19,9 @@ p { margin: 0; }
 .barre nav { display: flex; flex: 1; gap: 6px; }
 .barre nav a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 999px; background: #fff; text-decoration: none; font-size: 19px; font-weight: 800; }
 .barre nav a[aria-current] { background: var(--encre); color: #fff; }
+.barre nav a { gap: 7px; } .barre nav svg { flex: none; width: 32px; height: 32px; }
+.barre nav .trait { fill: none; stroke: #1d2340; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; } .barre nav .gras { stroke-width: 3.2; }
+.barre nav a[aria-current] svg { width: 36px; height: 36px; margin: 3px 0 3px -8px; padding: 3px; border-radius: 50%; background: #fff; }
 .ages { display: flex; padding: 4px; border-radius: 999px; background: #fff; }
 .ages button { min-height: 44px; min-width: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: none; font-size: 17px; font-weight: 800; }
 .muet { min-width: 48px; min-height: 48px; border: 0; border-radius: 50%; background: #fff; font-size: 22px; }
@@ -169,7 +172,7 @@ body[data-age="4"] .choix button.image { width: min(28vw, 44vh); }
   .barre h1 { font-size: 18px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .ages button { padding: 0 10px; font-size: 15px; }
   .barre nav { order: 3; flex-basis: 100%; }
-  .barre nav a { flex: 1; justify-content: center; padding: 0 8px; font-size: 17px; }
+  .barre nav a { flex: 1; justify-content: center; padding: 0 6px; font-size: 17px; } .barre nav a, .barre nav a[aria-current] svg { gap: 5px; margin-left: 0; }
   .fiche { flex-direction: column; overflow: auto; }
   .fiche .grande { width: min(86vw, 52vh); }
   .fiche .savoir { font-size: 18px; padding: 16px; }
@@ -257,3 +260,12 @@ body.imprimer main { display: block; }
   .main { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; } .main button { min-height: 56px; padding: 4px 6px; font-size: 15px; } .main button small { font-size: 13px; }
   .jeu:has(.tapis) { gap: 10px; } .bandeau { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* petit téléphone debout : le paquet de départ tient en entier, avec son bouton */
+@media (max-width: 400px) and (max-height: 700px) {
+  .paquet { gap: 8px; } .paquet .scene { gap: 8px; } .paquet .scene:not(.une) .gagnee { width: 100px; } .paquet .gagnee > p { margin-top: 3px; font-size: 14px; }
+}
+@media (max-width: 480px) { .barre nav { gap: 5px; } .barre nav a { padding: 0 3px; font-size: 15.5px; gap: 4px; } .barre nav svg { width: 26px; height: 26px; } .barre nav a[aria-current] svg { width: 28px; height: 28px; padding: 2px; } }
+@media (min-width: 481px) and (max-width: 1100px) { .barre nav a { padding: 0 11px; gap: 5px; } .barre nav svg { width: 28px; height: 28px; } .barre nav a[aria-current] svg { width: 32px; height: 32px; margin-left: -5px; } }
+@media (max-height: 460px) and (max-width: 900px) and (orientation: landscape) { .barre h1 { display: none; } }
+@media (max-height: 460px) and (max-width: 760px) and (orientation: landscape) { .barre { gap: 6px; padding-left: 10px; padding-right: 10px; } .barre nav { gap: 4px; } .barre nav a { padding: 0 7px; font-size: 17px; gap: 4px; } .ages button { padding: 0 9px; font-size: 15px; } }
+@media (max-width: 400px) { .choix button.image b { font-size: 14px; overflow-wrap: anywhere; hyphens: auto; } }

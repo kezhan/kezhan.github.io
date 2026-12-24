@@ -155,4 +155,4 @@ async function lancer(o) {
   var l = Object.keys(echecs); console.log('\n' + o.jeu + ' : ' + total.parties + ' parties, ' + total.defis + ' défis joués, ' + total.fautes + ' erreurs voulues.');
   l.forEach(function (t) { console.log('✗ ' + t + '  [' + echecs[t].join(', ') + ']'); }); console.log(l.length ? l.length + ' ÉCHEC(S)' : 'Tout est bon.'); process.exit(l.length ? 1 : 0);
 }
-module.exports = { lancer: lancer };
+module.exports = { lancer: lancer, glMuet: glMuet };   // petits-ecrans.js s’en sert
