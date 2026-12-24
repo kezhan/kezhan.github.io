@@ -122,7 +122,7 @@ async function jouerEtape(p, ou, voir) {
     await pause(p, age === '4' ? 500 : 150);
     const a = await etat(p);
     if (!a.aide) souci(ou + ' : pas d’aide après une erreur (' + quoi + ')');
-    else if (a.texteAide.length < 25 || (motif && !motif.test(a.texteAide))) souci(ou + ' : l’aide n’explique pas (' + quoi + ') : « ' + a.texteAide + ' »');
+    else if (a.texteAide.length < 25 || (motif && !motif.test(a.texteAide)) || /exemple : [a-p]\d/.test(a.texteAide.replace(/\u00a0/g, ' '))) souci(ou + ' : l’aide n’explique pas (' + quoi + ') : « ' + a.texteAide + ' »');
     if (a.fini || a.bravo) souci(ou + ' : gagné malgré une erreur (' + quoi + ')');
     await controler(p, ou + ' aide ' + quoi, { age, caseAide: i });
     if (voir) await capture(p, ou + '-aide-' + quoi);
