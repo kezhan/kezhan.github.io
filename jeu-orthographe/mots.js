@@ -47,6 +47,9 @@
     bonbon: { mot: 'bonbon' }, renard: { mot: 'renard' }, tapis: { mot: 'tapis' }, tente: { mot: 'tente' }, serpent: { mot: 'serpent' }, chant: { mot: 'chant' }
   };
 
+  // Ce que la voix doit dire quand les syllabes écrites, lues une par une, se prononceraient mal (« bot », « llon », « sson »).
+  var ORAL = { 'ro, bot': 'ro, beau', 'pa, pi, llon': 'pa, pi, yon', 'ba, llon': 'ba, lon', 'poi, sson': 'poi, son', 'so, leil': 'so, leille', 'ta, pis': 'ta, pi', 'é, lé, phant': 'é, lé, fan' };
+
   // De vrais mots qu'un mauvais choix pourrait former : chacun doit avoir son explication (« non ») dans la question.
   var VRAIS = ['poison', 'pin', 'né', 'tante', 'dont', 'chas', 'lis', 'tapit', 'lange', 'drageon', 'chaud', 'rat', 'ras', 'piano', 'lapine'];
 
@@ -54,7 +57,7 @@
   var O = ' se termine par un simple o, comme moto, piano et ';
   var ER = 'Beaucoup de noms finissent par er : panier, escalier, cahier, boulanger.';
   var MBP = 'Devant m, b et p, on écrit m à la place de n : champignon, lampe, tambour.';
-  var SS = 'Entre deux voyelles, il faut deux s pour entendre « s » : tasse, poisson, chaussure.';
+  var SS = 'Entre deux voyelles, un seul s se prononce « z ». Ici, pour entendre « s », il faut deux s : tasse, poisson, chaussure.';
 
   var M = { 4: [], 7: [] };
 
@@ -170,9 +173,9 @@
     { id: 'o', titre: 'o, au ou eau ?', icone: 'bateau', q: [
       { t: 'trou', mot: 'bateau', avant: 'bat', bon: 'eau', apres: '', choix: ['o', 'au', 'eau'], aide: EAU },
       { t: 'trou', mot: 'velo', avant: 'vél', bon: 'o', apres: '', choix: ['o', 'au', 'eau'], aide: 'vélo' + O + 'domino.' },
-      { t: 'trou', mot: 'chaussure', avant: 'ch', bon: 'au', apres: 'ssure', choix: ['o', 'au', 'eau'], aide: 'Au début ou au milieu d’un mot, le son « o » s’écrit souvent au : chaussure, jaune, sauter.' },
+      { t: 'trou', mot: 'chaussure', avant: 'ch', bon: 'au', apres: 'ssure', choix: ['o', 'au', 'eau'], aide: 'chaussure s’écrit avec au, comme jaune et sauter. eau se trouve surtout à la fin des mots.' },
       { t: 'trou', mot: 'gateau', avant: 'gât', bon: 'eau', apres: '', choix: ['o', 'au', 'eau'], aide: EAU },
-      { t: 'trou', mot: 'fauteuil', avant: 'f', bon: 'au', apres: 'teuil', choix: ['o', 'au', 'eau'], aide: 'fauteuil s’écrit avec au. Au milieu d’un mot, on trouve souvent au : jaune, sauter, pauvre.' },
+      { t: 'trou', mot: 'fauteuil', avant: 'f', bon: 'au', apres: 'teuil', choix: ['o', 'au', 'eau'], aide: 'fauteuil s’écrit avec au, comme jaune, sauter et pauvre. Il faut retenir le mot.' },
       { t: 'trou', mot: 'domino', avant: 'domin', bon: 'o', apres: '', choix: ['o', 'au', 'eau'], aide: 'domino' + O + 'vélo.' }
     ], plus: [
       { t: 'trou', mot: 'chapeau', avant: 'chap', bon: 'eau', apres: '', choix: ['o', 'au', 'eau'], aide: EAU },
@@ -221,7 +224,7 @@
       { t: 'trou', mot: 'poisson', avant: 'poi', bon: 'ss', apres: 'on', choix: ['s', 'ss', 'c', 'ç'], aide: SS,
         non: { 's': 'Attention : avec un seul s entre deux voyelles, on entend « z ». Ça donne poison ! Pour le poisson, il faut deux s.' } },
       { t: 'trou', mot: 'citron', avant: '', bon: 'c', apres: 'itron', choix: ['s', 'ss', 'c', 'ç'], aide: 'citron commence par c. Devant e, i et y, la lettre c se prononce « s » : citron, cerise, cygne.' },
-      { t: 'trou', mot: 'glacon', avant: 'gla', bon: 'ç', apres: 'on', choix: ['s', 'ss', 'c', 'ç'], aide: 'Devant a, o et u, il faut une cédille pour entendre « s » : glaçon, garçon, reçu.',
+      { t: 'trou', mot: 'glacon', avant: 'gla', bon: 'ç', apres: 'on', choix: ['s', 'ss', 'c', 'ç'], aide: 'Devant a, o et u, la lettre c a besoin d’une cédille pour faire « s » : glaçon, garçon, reçu.',
         non: { 'c': 'Sans cédille, c devant o se prononce « k » : on lirait « glakon ». Il faut ç : glaçon, garçon, reçu.' } },
       { t: 'trou', mot: 'tasse', avant: 'ta', bon: 'ss', apres: 'e', choix: ['s', 'ss', 'c', 'ç'], aide: SS },
       { t: 'trou', mot: 'chaussure', avant: 'chau', bon: 'ss', apres: 'ure', choix: ['s', 'ss', 'c', 'ç'], aide: SS }
@@ -235,7 +238,7 @@
       { t: 'trou', mot: 'guitare', avant: '', bon: 'gu', apres: 'itare', choix: ['g', 'gu', 'ge'], aide: 'Devant e et i, il faut gu pour entendre « g » : guitare, bague, guêpe.',
         non: { 'g': 'Devant i, la lettre g se prononce « j » : on lirait « jitare ». Il faut gu : guitare.' } },
       { t: 'trou', mot: 'girafe', avant: '', bon: 'g', apres: 'irafe', choix: ['g', 'gu', 'ge'], aide: 'Devant e et i, la lettre g se prononce « j » : girafe, genou, rouge.' },
-      { t: 'trou', mot: 'pigeon', avant: 'pi', bon: 'ge', apres: 'on', choix: ['g', 'gu', 'ge'], aide: 'Devant a et o, il faut ge pour entendre « j » : pigeon, nageoire, orangeade.',
+      { t: 'trou', mot: 'pigeon', avant: 'pi', bon: 'ge', apres: 'on', choix: ['g', 'gu', 'ge'], aide: 'Devant a et o, la lettre g a besoin d’un e pour faire « j » : pigeon, nageoire, orangeade.',
         non: { 'g': 'Devant o, la lettre g fait « g » : on lirait « pigon ». Pour entendre « j », il faut ge : pigeon.' } },
       { t: 'trou', mot: 'bague', avant: 'ba', bon: 'gu', apres: 'e', choix: ['g', 'gu', 'ge'], aide: 'Devant e et i, il faut gu pour entendre « g » : bague, guitare, guêpe.',
         non: { 'g': 'Devant e, la lettre g se prononce « j » : on lirait « baje ». Il faut gu : bague.' } },
@@ -248,14 +251,14 @@
     ] },
     { id: 'm', titre: 'm devant m, b, p', icone: 'champignon', q: [
       { t: 'trou', mot: 'champignon', avant: 'cha', bon: 'm', apres: 'pignon', choix: ['m', 'n'], aide: MBP },
-      { t: 'trou', mot: 'pantalon', avant: 'pa', bon: 'n', apres: 'talon', choix: ['m', 'n'], aide: 'Devant t, on garde n : pantalon. Le m, c’est seulement devant m, b et p.' },
+      { t: 'trou', mot: 'pantalon', avant: 'pa', bon: 'n', apres: 'talon', choix: ['m', 'n'], aide: 'Devant t, on garde n : pantalon. C’est devant m, b et p qu’on met un m.' },
       { t: 'trou', garde: true, mot: 'tambour', avant: 'ta', bon: 'm', apres: 'bour', choix: ['m', 'n'], aide: MBP },
       { t: 'trou', mot: 'lampe', avant: 'la', bon: 'm', apres: 'pe', choix: ['m', 'n'], aide: MBP },
-      { t: 'trou', mot: 'dent', avant: 'de', bon: 'n', apres: 't', choix: ['m', 'n'], aide: 'Devant t, on garde n : dent. Le m, c’est seulement devant m, b et p.' },
+      { t: 'trou', mot: 'dent', avant: 'de', bon: 'n', apres: 't', choix: ['m', 'n'], aide: 'Devant t, on garde n : dent. C’est devant m, b et p qu’on met un m.' },
       { t: 'trou', mot: 'bonbon', avant: 'bo', bon: 'n', apres: 'bon', choix: ['m', 'n'], aide: 'Attention, exception ! bonbon garde son n devant b, parce que c’est le mot « bon » répété deux fois.', fin: true }
     ], plus: [
-      { t: 'trou', mot: 'serpent', avant: 'serpe', bon: 'n', apres: 't', choix: ['m', 'n'], aide: 'Devant t, on garde n : serpent. Le m, c’est seulement devant m, b et p.' },
-      { t: 'trou', mot: 'tente', avant: 'te', bon: 'n', apres: 'te', choix: ['m', 'n'], aide: 'Devant t, on garde n : tente. Le m, c’est seulement devant m, b et p.' }
+      { t: 'trou', mot: 'serpent', avant: 'serpe', bon: 'n', apres: 't', choix: ['m', 'n'], aide: 'Devant t, on garde n : serpent. C’est devant m, b et p qu’on met un m.' },
+      { t: 'trou', mot: 'tente', avant: 'te', bon: 'n', apres: 'te', choix: ['m', 'n'], aide: 'Devant t, on garde n : tente. C’est devant m, b et p qu’on met un m.' }
     ] },
     { id: 'muettes', titre: 'Les lettres muettes', icone: 'renard', q: [
       { t: 'trou', mot: 'chat', avant: 'cha', bon: 't', apres: '', choix: ['t', 'd', 'p'], famille: 'chaton', aide: 'Dans chaton, on entend le t. Alors chat se termine par un t muet.' },
@@ -287,7 +290,7 @@
       { t: 'phrase', img: 'ballon', avant: 'Je joue ', bon: 'toujours', apres: ' au ballon.', choix: ['toujours', 'toujour', 'toujoure'], consigne: INV, aide: 'toujours prend toujours un s !' },
       { t: 'phrase', img: 'gateau', avant: 'J’aime ', bon: 'beaucoup', apres: ' le gâteau.', choix: ['beaucoup', 'bocou', 'beaucou'], consigne: INV, aide: 'beaucoup, c’est beau + coup, avec un p muet à la fin.' },
       { t: 'phrase', img: 'chat', avant: 'Je joue ', bon: 'avec', apres: ' mon chat.', choix: ['avec', 'avèc', 'aveque'], consigne: INV, aide: 'avec : a, v, e, c. Pas d’accent, et pas de e à la fin.' },
-      { t: 'phrase', img: 'lune', avant: 'Il ne pleut ', bon: 'jamais', apres: ' sur la lune.', choix: ['jamais', 'jamé', 'jamai'], consigne: INV, aide: 'jamais se termine par ais, comme le mot mais.' },
+      { t: 'phrase', img: 'lune', avant: 'Il ne pleut ', bon: 'jamais', apres: ' sur la Lune.', choix: ['jamais', 'jamé', 'jamai'], consigne: INV, aide: 'jamais se termine par ais, comme le mot mais.' },
       { t: 'phrase', img: 'velo', avant: 'Je fais ', bon: 'souvent', apres: ' du vélo.', choix: ['souvent', 'souvant', 'souven'], consigne: INV, aide: 'souvent, c’est sou + vent, comme le vent qui souffle.' },
       { t: 'phrase', img: 'bus', avant: '', bon: 'Maintenant', apres: ', le bus arrive.', choix: ['Maintenant', 'Mintenant', 'Maintenan'], consigne: INV, aide: 'maintenant, c’est main + tenant.' },
       { t: 'phrase', img: 'robot', avant: 'Moi ', bon: 'aussi', apres: ', j’ai un robot.', choix: ['aussi', 'ausi', 'ossi'], consigne: INV, aide: 'aussi : au, puis deux s, puis i.' }
@@ -299,7 +302,7 @@
     ] },
     { id: 'tresor', titre: 'Le trésor des mots', icone: 'cle', q: [
       { t: 'ecrire', mot: 'bateau', plus: ['o', 's'], aide: 'Dis le mot lentement : ba, teau. À la fin, le son « o » s’écrit eau.' },
-      { t: 'ecrire', mot: 'lapin', plus: ['e', 'r'], aide: 'Dis le mot lentement : la, pin. Le son « in » s’écrit in, comme dans lapine.' },
+      { t: 'ecrire', mot: 'lapin', plus: ['e', 'r'], aide: 'Dis le mot lentement : la, pin. Le son « in » s’écrit i, n : on retrouve ces deux lettres dans lapine.' },
       { t: 'ecrire', mot: 'citron', plus: ['s', 'a'], aide: 'Dis le mot lentement : ci, tron. Devant i, c’est la lettre c qui fait « s ».' },
       { t: 'ecrire', mot: 'guitare', plus: ['h', 'o'], aide: 'Dis le mot lentement : gui, ta, re. Il faut gu devant i, et un e muet à la fin.' },
       { t: 'ecrire', mot: 'poisson', plus: ['c', 'a'], aide: 'Dis le mot lentement : poi, sson. Deux s entre deux voyelles.' },
@@ -322,6 +325,6 @@
     return melange(garde.concat(reste)).concat(fin);
   }
 
-  var api = { tirage: tirage, LEX: LEX, M: M, VRAIS: VRAIS, ecriture: ecriture };
+  var api = { tirage: tirage, LEX: LEX, ORAL: ORAL, M: M, VRAIS: VRAIS, ecriture: ecriture };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.Mots = api;
 })(typeof window !== 'undefined' ? window : this);

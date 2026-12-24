@@ -61,7 +61,8 @@
     voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
   }
   // Les mots en capitales sont dits en minuscules : sinon certaines voix les épellent.
-  function pourLaVoix(t) { return String(t).replace(/[A-ZÀ-Ý]{2,}/g, function (m) { return m.toLowerCase(); }).replace(/[«»]/g, '').replace(/ – /g, ', '); }
+  // Une syllabe seule n’est pas toujours lue comme dans le mot (« llon », « bot ») : Mots.ORAL donne ce qu’il faut faire dire.
+  function pourLaVoix(t) { return String(t).replace(/[A-ZÀ-Ý]{2,}/g, function (m) { return m.toLowerCase(); }).replace(/[«»]/g, '').replace(/ – /g, ', ').replace(/[^\s,.:;!?]+(?:, [^\s,.:;!?]+)+/g, function (m) { return Mots.ORAL[m.toLowerCase()] || m; }); }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
   function dire(txt, force) {
     dernierDit = txt;
@@ -119,7 +120,7 @@
     montrer('accueil'); delete document.body.dataset.age; etat.age = 0;
     [4, 7].forEach(function (a) { var n = nbFaits(a), t = Mots.M[a].length; $('fait' + a).textContent = n ? (n === t ? '★ Tout est fini\u00a0!' : '★ ' + n + ' sur ' + t) : t + ' missions'; });
   }
-  function etoilesHtml(n) { return '<span class="etoiles" aria-label="' + n + ' étoiles sur 3">' + [1, 2, 3].map(function (i) { return '<i' + (i <= n ? ' class="oui"' : '') + '></i>'; }).join('') + '</span>'; }
+  function etoilesHtml(n) { return '<span class="etoiles" aria-label="' + n + (n > 1 ? ' étoiles' : ' étoile') + ' sur 3">' + [1, 2, 3].map(function (i) { return '<i' + (i <= n ? ' class="oui"' : '') + '></i>'; }).join('') + '</span>'; }
   function carte(age) {
     etat.age = age; document.body.dataset.age = age; montrer('carte');
     $('carteSur').textContent = age + ' ans · ' + nbFaits(age) + ' sur ' + Mots.M[age].length + ' missions réussies';
@@ -135,6 +136,7 @@
       li.appendChild(b); ol.appendChild(li);
       if (!fait) ouvert = false;
     });
+    if (age === 4) dire('Choisis une image pour jouer avec Pépin !');
     if (prochain && prochain.scrollIntoView) prochain.scrollIntoView({ block: 'nearest' });
   }
 
@@ -395,7 +397,7 @@
     $('bravoPepin').innerHTML = Images.pepin(true);
     Array.prototype.forEach.call($('bravoEtoiles').children, function (i, j) { i.className = j < n ? 'oui' : ''; i.style.animationDelay = (0.25 + j * 0.25) + 's'; });
     $('bravoTitre').textContent = tout && dernier ? 'Tous les mots sont attrapés\u00a0!' : 'Mission réussie\u00a0!';
-    $('bravoTexte').textContent = tout && dernier ? (age === 4 ? 'Tu connais les lettres, les sons et les syllabes. Pépin est très fier de toi\u00a0!' : 'Sons, lettres muettes, mots jumeaux : tu écris comme un champion. Pépin est très fier de toi\u00a0!')
+    $('bravoTexte').textContent = tout && dernier ? (age === 4 ? 'Tu connais les lettres, les sons et les syllabes. Pépin est très fier de toi\u00a0!' : 'Sons, lettres muettes, mots jumeaux : tu sais tout ça maintenant. Pépin est très fier de toi\u00a0!')
       : 'Voici les mots que tu as attrapés avec Pépin :';
     var vus = {}, ul = $('bravoMots'); ul.innerHTML = '';
     etat.q.forEach(function (q) { var w = q.t === 'phrase' ? (q.avant.split(' ').pop() + q.bon + q.apres.split(/[ ,.]/)[0]).toLowerCase() : aff(Mots.ecriture(q)); if (!vus[w]) { vus[w] = 1; ul.appendChild(el('li', '', w)); } });
@@ -407,7 +409,7 @@
     $('bravo').hidden = false;
     son.fanfare();
     plusTard(function () { fete.gerbe(window.innerWidth * 0.3, window.innerHeight * 0.45, 60); fete.gerbe(window.innerWidth * 0.7, window.innerHeight * 0.45, 60); }, 250);
-    dire(tout && dernier ? 'Bravo ! Tous les mots sont attrapés !' : 'Bravo ! Mission réussie !' + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
+    dire(tout && dernier ? 'Bravo ! Tous les mots sont attrapés !' : 'Bravo ! Mission réussie !' + (adresse ? ' Tu gagnes un paquet de cartes !' : '') + (dernier ? '' : ' Pour continuer, touche le gros bouton.'));
     plusTard(function () { try { (dernier ? $('versCarte') : c).focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 400);
   }
 
