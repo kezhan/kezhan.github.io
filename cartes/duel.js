@@ -51,7 +51,7 @@
     if (e.moitie && n % 2) n -= 1;   // un nombre impair n'a pas de moitié entière : on enlève 1
     var r = e.plus ? n + e.plus : e.fois ? n * e.fois : e.bouclier ? Math.max(0, n - e.bouclier) : e.annule ? 0 : n / 2;
     var phrase = e.moitie ? 'La moitié de ' + A.nombre(n) : A.nombre(n) + (e.plus ? ' + ' + A.nombre(e.plus) : e.fois ? ' × ' + e.fois : e.bouclier ? ' − ' + A.nombre(e.bouclier) : ' × 0');
-    return { cible: cible, base: n, resultat: r, phrase: phrase };
+    return { cible: cible, base: n, resultat: r, phrase: phrase, su: e.plus ? ['+', e.plus] : e.fois ? ['×', e.fois] : e.bouclier && n >= e.bouclier ? ['−', e.bouclier] : null };
   }
   function demander(c, joueur, apres) {
     var k = calcul(c, joueur), q = document.createElement('div'), choix = A.melange([k.resultat].concat(k.resultat ? A.faux(k.resultat, k.base) : [k.base, 10]));
@@ -64,6 +64,7 @@
       if (b.classList.contains('suite')) { q.remove(); apres(); return; }
       var juste = +b.dataset.n === k.resultat, applique = juste || joueur === 'robot';
       A.tous('.choix button', q).forEach(function (x) { x.disabled = true; if (+x.dataset.n === k.resultat) x.classList.add('juste'); else if (x === b) x.classList.add('faux'); });
+      if (k.su && window.Calcul) Calcul.dit(k.base, k.su[0], k.su[1], juste);      // les points du joueur dépendent de ce qu'il sait déjà
       if (applique) tot[k.cible] = k.resultat;
       A.un('.apres', q).innerHTML = '<span><b' + (juste ? '>Oui ! ' : ' class="non">Non : ') + '</b>' + k.phrase + ' = ' + A.nombre(k.resultat) + '.' +
         (applique ? '' : ' Le pouvoir ne marche pas cette fois.') + '</span><button type="button" class="gros suite">Continuer</button>';
