@@ -100,6 +100,9 @@ svg { display: block; }
   box-shadow: 0 .7rem 0 rgba(29, 35, 64, .25), 0 1.4rem 2.4rem rgba(0, 0, 0, .3); transform-origin: 40% 110%; transition: transform .35s cubic-bezier(.3, 1.7, .5, 1), opacity .2s; }
 .bulle::after { content: ""; position: absolute; left: 42%; bottom: -1.1rem; width: 2.6rem; height: 2.6rem; background: var(--papier); border-radius: .5rem; transform: rotate(45deg); box-shadow: .5rem .5rem 0 rgba(29, 35, 64, .25); }
 .bulle.cache { transform: scale(0); opacity: 0; }
+.bulle.voix, .bulle.voix + #client { cursor: pointer; }
+.bulle.voix::before { content: ""; position: absolute; right: -1.6rem; top: -1.6rem; width: 4.4rem; height: 4.4rem; border-radius: 50%; border: .3rem solid var(--papier);   /* le petit haut-parleur : « touche, je répète » */
+  background: #2f9e6e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l6 5V4L7 9z' fill='%23fff'/%3E%3Cpath d='M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/62% no-repeat; }
 .ligne { display: flex; align-items: center; gap: 1.2rem; }
 .ligne + .ligne { margin-top: .5rem; padding-top: .5rem; border-top: .25rem dashed #e6d6b5; }
 .icones { display: grid; grid-template-columns: repeat(var(--k), 4.5rem); gap: .3rem; }
@@ -150,7 +153,7 @@ svg { display: block; }
 .aide.vide { visibility: hidden; }
 .grille { display: grid; grid-template-columns: repeat(10, 1.7rem) auto; gap: .22rem; align-items: center; }
 .grille i { width: 1.7rem; height: 1.7rem; border-radius: .5rem; }
-.grille u { padding-left: .3rem; font-size: max(1.6rem, 10px); line-height: 1; text-decoration: none; color: #8a7d6a; }
+.grille u { padding-left: .3rem; font-size: max(1.6rem, 11px); line-height: 1; text-decoration: none; color: #8a7d6a; }
 .grille .paye { background: #cdbba6; }
 .grille .manque { outline: .25rem dashed #e0a93a; outline-offset: -.25rem; }
 .grille .ok { background: var(--vert); }
@@ -168,6 +171,7 @@ svg { display: block; }
 .sou { display: inline-flex; align-items: center; height: 5.2rem; touch-action: none; }
 .sou svg { height: 100%; width: auto; filter: drop-shadow(0 .3rem .15rem rgba(0, 0, 0, .28)); }
 .sou .p1 { height: 86%; }
+#rendu .sou { min-width: 44px; height: max(5.2rem, 44px); justify-content: center; }      /* les pièces rendues se reprennent au doigt */
 .idee { display: flex; align-items: center; gap: .4rem; margin-top: .5rem; padding-top: .4rem; border-top: .25rem dashed #e6d6b5; }
 .idee .sou { height: 3.6rem; opacity: .55; } .idee > svg { width: 3rem; height: 3rem; }
 
@@ -262,6 +266,14 @@ svg { display: block; }
   .clavier { grid-template-columns: repeat(6, 7rem); } #valider { width: 12rem; height: 12rem; }
   #accueil, #fin { padding: 6rem 1.5rem 1rem; } #accueil h1 span { font-size: 5rem; } #accueil h1 b { font-size: 10rem; } .choix { gap: 2.4rem; } .carte { width: 22rem; } .carte > svg { width: 10rem; }
   .bravo { font-size: 9rem; } #parade svg { width: 9.5rem; } .paquet { height: 9rem; } .carte span { font-size: 3rem; } .carte span svg { height: 3.8rem; }
+}
+/* ---------- téléphone couché : l'atelier prend la place libre au milieu, les touches tiennent sur une ligne ---------- */
+@media (orientation: landscape) and (max-height: 470px) {
+  #atelier { flex-basis: 82rem; gap: .8rem; }
+  .clavier { grid-template-columns: repeat(11, 46px); gap: 5px; } .touche { height: 50px; line-height: 50px; } .touche.eff { order: 1; } .touche svg { margin: 0 auto; }
+  .panier { grid-template-columns: repeat(5, 46px); grid-auto-rows: 46px; }
+  #rendu .sou { min-width: 50px; height: 50px; } .plateau { min-height: 0; } .plateau.rendre { position: relative; flex: 2.6; }
+  .idee { position: absolute; left: 32%; top: .3rem; margin: 0; padding: 0; border: 0; }      /* l'idée monte à côté de « Tu rends » : les pièces gardent leur taille */
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -522,6 +534,17 @@ const son = {
   }
 };
 
+/* ================= voix ================= */
+/* À 4 ans on ne lit pas : le client dit sa commande, l'erreur et la fin sont expliquées à voix haute. À 7 ans, on lit. */
+const taire = () => { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* pas de voix */ } };
+function parler(texte) {
+  if (muet || !etat || etat.age !== 4 || !window.speechSynthesis) return;
+  try { taire(); const u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; u.rate = .92; u.pitch = 1.08; speechSynthesis.speak(u); } catch (e) { /* pas de voix : les images suffisent */ }
+}
+const FEMININ = ['pomme', 'boule', 'etoile'];
+const phrase = () => `Je voudrais ${etat.cmd.lignes.map(l => l.n > 1 ? `${l.n} ${NOMS[l.id]}` : `${FEMININ.includes(l.id) ? 'une' : 'un'} ${NOM[l.id]}`).join(' et ')}, s’il te plaît\u00a0!`;
+addEventListener('pagehide', taire);
+
 /* ================= état ================= */
 const jeu = $('#jeu'), elClient = $('#client'), elBulle = $('#bulle'), elAtelier = $('#atelier'), elSources = $('#sources'), elValider = $('#valider'), elDoigt = $('#doigt');
 let partie = 0, occupe = true, etat = null, arretFeu = null, finGlisse = 0;
@@ -614,6 +637,7 @@ function rendreBulle() {
     elBulle.innerHTML = '<div class="unites">' + c.unites.map((id, i) => `<div class="unite c${i}" data-prix="${PRIX[id]}">${ico(id)}<span class="prix">${PRIX[id]}\u00a0€</span></div>`).join('') + '</div>';
     elBulle.setAttribute('aria-label', 'Commande : ' + c.unites.map(id => `${NOM[id]} à ${PRIX[id]} euro${PRIX[id] > 1 ? 's' : ''}`).join(', '));
   }
+  elBulle.classList.toggle('voix', etat.age === 4 && !!window.speechSynthesis);
   elBulle.classList.toggle('aide', etat.age === 7 && etat.etape === 'total' && etat.aide > 0);
   tenir();
 }
@@ -707,7 +731,7 @@ async function tourSuivant() {
   son.pas();
   await attendre(780); if (p !== partie) return;
   elClient.className = '';
-  rendreBulle(); elBulle.classList.remove('cache'); son.bulle();
+  rendreBulle(); elBulle.classList.remove('cache'); son.bulle(); if (etat.age === 4) parler(phrase() + (etat.tour ? '' : ' Mets tout dans le panier, puis touche la cloche.'));
   await attendre(250); if (p !== partie) return;
   occupe = false; indice();
 }
@@ -752,6 +776,7 @@ async function valider() {
     if (trop.length) await attendre(300); if (p !== partie) return;
     etat.panier = etat.panier.filter((_, i) => !trop.includes(i));
     etat.aide = 1; humeur('neutre'); occupe = false; rendreAtelier();
+    parler(!trop.length ? 'Il en manque\u00a0! Regarde les places vides.' : bonPanier() ? 'Il y en avait trop. Maintenant, touche la cloche.' : 'Ce n’est pas ça. Regarde ce qu’il manque.');
   } else if (etat.etape === 'total') {
     if (!etat.saisie) return secouer($('.ecran'));
     if (+etat.saisie === c.total) {
@@ -804,10 +829,10 @@ function fin() {
     adresse = window.Paquet ? window.Paquet.donner(String(age), `marche-${age}-${jour}`) || '' : ''; } catch (e) { adresse = ''; }
   $('#paquet').hidden = !adresse; if (adresse) $('#paquet').href = adresse;
   $('#parade').innerHTML = etat.clients.map((c, i) => perso(c, 'content').replace('<svg ', `<svg style="--i:${i}" `)).join('');
-  son.fete(); arretFeu = feu($('#feu'));
+  son.fete(); parler('Bravo\u00a0! ' + $('#bilan').textContent); arretFeu = feu($('#feu'));
 }
 function accueil() {
-  partie++; occupe = true; etat = null; if (arretFeu) { arretFeu(); arretFeu = null; }
+  taire(); partie++; occupe = true; etat = null; if (arretFeu) { arretFeu(); arretFeu = null; }
   jeu.className = ''; jeu.dataset.ecran = 'accueil'; $('#accueil').hidden = false; $('#fin').hidden = true; $("#btnAccueil").hidden = true; montrer(null);
   elClient.innerHTML = ''; elAtelier.innerHTML = ''; elSources.innerHTML = ''; elBulle.classList.add('cache');
   majAccueil();
@@ -870,8 +895,9 @@ addEventListener('keydown', e => {
   if (!etat || occupe || etat.age !== 7 || etat.etape !== 'total' || e.ctrlKey || e.metaKey) return;
   if (/^[0-9]$/.test(e.key)) touche(e.key); else if (e.key === 'Backspace') touche('x');
 });
+for (const el of [elBulle, elClient]) el.addEventListener('click', () => { if (etat && !occupe) parler(phrase()); });   // toucher le client : il répète
 $("#btnAccueil").addEventListener('click', accueil);
-$('#son').addEventListener('click', e => { muet = !muet; garde.muet = muet; sauver(); e.currentTarget.classList.toggle('muet', muet); e.currentTarget.setAttribute('aria-pressed', String(muet)); if (actx) muet ? actx.suspend() : actx.resume(); if (!muet) son.pop(5); });
+$('#son').addEventListener('click', e => { muet = !muet; garde.muet = muet; sauver(); e.currentTarget.classList.toggle('muet', muet); e.currentTarget.setAttribute('aria-pressed', String(muet)); if (muet) taire(); if (actx) muet ? actx.suspend() : actx.resume(); if (!muet) son.pop(5); });
 $('#son').classList.toggle('muet', muet); $('#son').setAttribute('aria-pressed', String(muet));
 majAccueil();
 addEventListener('resize', taille);
