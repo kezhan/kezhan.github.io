@@ -206,6 +206,7 @@
     });
     $('etapes').innerHTML = s;
     var n = Object.keys(etat.carnet[age]).length; $('nbCarnet').textContent = n ? '(' + n + ')' : '';
+    if (age === '4') dis('Choisis ta page.');
     $('changePrenom').textContent = etat.prenom ? 'Changer le prénom' : 'Mon prénom';
   }
   $('etapes').addEventListener('click', function (e) {
@@ -423,7 +424,8 @@
     if (etape.id === 'dictee') return 'La dictée';
     if (f.txt.length === 1) return (/[A-ZÉÈÀÇ]/.test(f.txt) ? 'La majuscule ' : 'La lettre ') + f.txt;
     if (/ /.test(f.txt)) return 'La phrase';
-    return /^(liaisons|syllabes)/.test(etape.id) ? 'La syllabe ' + f.txt : 'Le mot ' + f.txt;
+    if (/^liaisons/.test(etape.id)) return 'Les lettres ' + f.txt;      // « vr » ou « bl » ne sont pas des syllabes
+    return etape.id === 'syllabes' ? 'La syllabe ' + f.txt : 'Le mot ' + f.txt;
   }
   function consignePhase() {
     var p = T.phase, g = F.genre;
@@ -437,7 +439,7 @@
     if (F.genre === 'geste') return F.dit;
     if (T.phase === 'dictee') return 'Écris le mot : ' + F.txt + '.';
     var nom = F.dit || (nomFiche(F) + '.');
-    if (F.genre === 'cur' && F.txt.length > 1 && !etape.prenom) nom = F.txt + (/ /.test(F.txt) ? '' : '.');
+    if (F.genre === 'cur' && F.txt.length > 1 && !F.dit && !etape.prenom) nom = F.txt + (/ /.test(F.txt) ? '' : '.');
     return (iPhase === 0 ? nom + ' ' : '') + consignePhase();
   }
   // Sur une page étroite (téléphone, tablette debout), un geste de 4 ans ne garde que sa moitié gauche, en plus grand.
