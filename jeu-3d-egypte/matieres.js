@@ -92,7 +92,7 @@ const recettes = {
   brique: () => ({ ...TEX.brique, roughness: 1 }), bois: () => ({ ...TEX.bois, roughness: .82 }), natte: () => ({ ...TEX.natte, roughness: 1 }),
   statue: { roughness: .38, metalness: .25 }, granit: () => ({ ...TEX.granit, roughness: .5 }), or: { roughness: .34, metalness: .75 }, feuille: { roughness: .8, side: THREE.DoubleSide },
   paroi: { roughness: 1, emissive: 0x9a5212, emissiveIntensity: .9 },
-  parement: () => ({ ...TEX.parement, bumpScale: .5, roughness: .62 }), pierre: () => ({ ...TEX.pierre, bumpScale: 2.5, roughness: .95 }),
+  parement: () => ({ ...TEX.parement, bumpScale: .2, roughness: .62 }), pierre: () => ({ ...TEX.pierre, bumpScale: 2.5, roughness: .95 }),
   toile: { roughness: 1, side: THREE.DoubleSide }
 };
 const cache = {};

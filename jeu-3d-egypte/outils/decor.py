@@ -67,11 +67,11 @@ def lotus():
 
 def ble():
     P = Piece('ble')
-    for i in range(9):
-        a = i * 2.4; r = 0.13 * math.sqrt(i); b = np.array([r * math.cos(a), r * math.sin(a), 0]); h = 0.62 + 0.2 * _h(i, 4)
+    for i in range(7):
+        a = i * 2.4; r = 0.15 * math.sqrt(i); b = np.array([r * math.cos(a), r * math.sin(a), 0]); h = 0.62 + 0.2 * _h(i, 4)
         t = b + (0.06 * math.cos(a), 0.06 * math.sin(a), h); v = np.array([-math.sin(a), math.cos(a), 0]) * 0.022
         P.poly('feuille', [b - v, b + v, t + v * 0.6, t - v * 0.6], np.array([0.62, 0.62, 0.62]), n=(math.cos(a), math.sin(a), 0.8), lisses=[(0, 0, 1)] * 4)
-        P.boule('feuille', t, (0.035, 0.035, 0.11), np.array([1.0, 1.0, 1.0]), n=4, m=3)
+        for u in (v * 1.7, np.array([math.cos(a), math.sin(a), 0]) * 0.037): P.poly('feuille', [t - Z * 0.1, t + u, t + Z * 0.15, t - u], np.array([1.0, 1.0, 1.0]), n=(0.3, -1, 0.4), lisses=[(0, -0.4, 1)] * 4)
     return P
 
 
@@ -251,7 +251,7 @@ def four():
 
 def pyramide(nom, a, h):
     P = Piece(nom); n = 14
-    c0 = lin('#f6ead0')
+    c0 = lin('#fcebc6')
     for k in range(4):
         P.pousse(rz(k * math.pi / 2))
         for j in range(n):

@@ -35,8 +35,11 @@ def corps(P, J, peau, tris=1500, large=1.0, tete=True):
     P.organique('perso', f, nuance(peau, 0.05, 6), voxel=0.019, lisse=5, tris=tris)
 
 
-def visage(P, t, peau, cheveux='court', pitch=0.0, yaw=0.0, sourcils=True):
-    """Yeux soulignés de khôl, nez, sourire, cheveux ; la tête est centrée en t."""
+def visage(P, t, peau, cheveux='court', pitch=0.0, yaw=0.0, sourcils=True, simple=False):
+    """Yeux soulignés de khôl, nez, sourire, cheveux ; la tête est centrée en t. simple : pour les foules."""
+    if simple:
+        vraie = P.boule; P.boule = lambda mat, c, r, col, n=12, m=8, **k: vraie(mat, c, r, col, n=max(5, int(n * 0.6)), m=max(4, int(m * 0.6)), **k)
+        visage(P, t, peau, cheveux, pitch, yaw, sourcils); del P.boule; return
     P.pousse(tr(*t), rz(yaw), rx(pitch))
     r = R_TETE
     for s in (-1, 1):
@@ -60,9 +63,9 @@ def visage(P, t, peau, cheveux='court', pitch=0.0, yaw=0.0, sourcils=True):
     P.tire()
 
 
-def pagne(P, b, bas, haut=0.12, large=0.27, col=LIN, plis=18, avant=0.0):
+def pagne(P, b, bas, haut=0.12, large=0.27, col=LIN, plis=18, avant=0.0, n=36):
     """Un pagne de lin plissé, de la taille (b) jusqu'au bas (z)."""
-    b = np.asarray(b, float); n = 36
+    b = np.asarray(b, float)
     def anneau(z, r, dy=0.0, onde=0.0):
         return [(b[0] + r * (1 + onde * math.cos(plis * TAU * i / n)) * math.cos(TAU * i / n), b[1] + dy + r * 0.78 * (1 + onde * math.cos(plis * TAU * i / n)) * math.sin(TAU * i / n), z) for i in range(n)]
     zs = [b[2] + haut, b[2] + haut - 0.03, b[2] - 0.05, (b[2] + bas) / 2, bas]
@@ -99,8 +102,8 @@ def tireur():
     P = Piece('tireur')
     J = dict(bassin=(0, 0.1, 0.8), cou=(0, -0.33, 1.13), tete=(0, -0.47, 1.31), dos=(0, -0.03, 0.05), coude_g=(-0.27, -0.28, 0.9), main_g=(-0.07, -0.5, 0.98), coude_d=(0.29, -0.2, 0.86), main_d=(0.08, -0.38, 0.92),
              genou_g=(-0.1, -0.27, 0.52), pied_g=(-0.11, -0.3, 0.05), genou_d=(0.1, 0.36, 0.45), pied_d=(0.11, 0.62, 0.09), sens_d=(0, -0.85, -0.45))
-    corps(P, J, P1); visage(P, J['tete'], P1, pitch=0.12)
-    P.pousse(tr(0, 0.1, 0.8), rx(-0.35), tr(0, -0.1, -0.8)); pagne(P, (0, 0.1, 0.8), 0.45, large=0.29, avant=0.02); P.tire()
+    corps(P, J, P1, tris=800); visage(P, J['tete'], P1, pitch=0.12, simple=True)
+    P.pousse(tr(0, 0.1, 0.8), rx(-0.35), tr(0, -0.1, -0.8)); pagne(P, (0, 0.1, 0.8), 0.45, large=0.29, avant=0.02, n=20, plis=10); P.tire()
     P.tube('perso', [(-0.07, -0.56, 0.99), (0.08, -0.36, 0.93), (0.16, 0.1, 0.92), (0.12, 0.62, 0.84)], 0.021, lin('#c4a468'), n=6)      # la corde
     return P.ombre(0.4, sol=0)
 
@@ -130,7 +133,7 @@ def porteur():
     P = Piece('porteur')
     J = dict(DEBOUT, coude_g=(-0.33, -0.02, 1.3), main_g=(-0.2, -0.05, 1.68), coude_d=(0.33, -0.02, 1.3), main_d=(0.2, -0.05, 1.68),
              genou_g=(-0.1, -0.14, 0.45), pied_g=(-0.1, -0.16, 0.05), genou_d=(0.1, 0.02, 0.43), pied_d=(0.1, 0.16, 0.06))
-    corps(P, J, P3); visage(P, J['tete'], P3); pagne(P, (0, 0, 0.8), 0.42)
+    corps(P, J, P3, tris=900); visage(P, J['tete'], P3, simple=True); pagne(P, (0, 0, 0.8), 0.42)
     vannerie = lambda p: lin('#c79a55') * (0.8 + 0.4 * ((int(p[2] * 60) + int(math.atan2(p[1], p[0]) * 9)) % 2))
     P.cyl('perso', (0, 0), 0.2, 0.3, 1.72, 1.92, vannerie, n=20, rangs=4, bas=lin('#8a6432'))
     for i in range(9):
@@ -326,10 +329,10 @@ def hippopotame():
         return (gris * (1 - k * 0.7) + rose * k * 0.7) * (0.9 + 0.2 * bruit(p[0] * 5, p[1] * 5, p[2] * 5))
     P.organique('perso', f, c, voxel=0.055, lisse=8, tris=2800)
     for s in (-1, 1):
-        P.boule('perso', (s * 0.262, -1.485, 1.585), (0.05, 0.055, 0.055), BLANC, n=10, m=8); P.boule('perso', (s * 0.288, -1.515, 1.588), (0.032, 0.034, 0.042), NOIR, n=10, m=8); P.boule('perso', (s * 0.3, -1.545, 1.605), 0.011, BLANC, n=5, m=4)
-        P.boule('perso', (s * 0.2, -2.12, 1.3), (0.035, 0.03, 0.02), NOIR, n=8, m=6)
+        P.boule('perso', (s * 0.225, -1.46, 1.575), (0.05, 0.06, 0.055), BLANC, n=10, m=8); P.boule('perso', (s * 0.25, -1.495, 1.58), (0.032, 0.036, 0.042), NOIR, n=10, m=8); P.boule('perso', (s * 0.265, -1.527, 1.598), 0.011, BLANC, n=5, m=4)
+        P.boule('perso', (s * 0.185, -2.09, 1.268), (0.035, 0.03, 0.025), NOIR, n=8, m=6)
         P.boule('perso', (s * 0.35, -1.2, 1.69), (0.035, 0.03, 0.05), rose, n=8, m=6)
-        P.tube('perso', [(s * 0.43, -1.62, 0.93), (s * 0.4, -1.95, 0.85), (s * 0.2, -2.19, 0.83), (0, -2.23, 0.82)], [0.008, 0.017, 0.017, 0.017], lin('#5c454a'), n=5)
+        P.tube('perso', [(s * 0.4, -1.68, 0.9), (s * 0.37, -1.92, 0.83), (s * 0.2, -2.1, 0.81), (0, -2.135, 0.81)], [0.008, 0.024, 0.024, 0.024], lin('#5c454a'), n=5)
         for y in (-0.65, 0.85):
             for d in (-0.12, 0, 0.12): P.boule('perso', (s * 0.42 + d, y - 0.155 + abs(d) * 0.45, 0.045), (0.05, 0.045, 0.045), lin('#5c4a4c'), n=8, m=5)
     return P.ombre(0.7, sol=0)
