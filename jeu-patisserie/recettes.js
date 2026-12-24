@@ -18,7 +18,7 @@
      ou : d'autres nombres de même difficulté pour la même étape (voir variantes) : on ne refait pas deux fois la même partie. */
   var R4 = [
     { id: 'sables', nom: 'Les sablés', dessin: 'sables', etapes: [
-      { type: 'suite', ordre: ['farine', 'beurre', 'oeuf'], etal: ['farine', 'beurre', 'oeuf'] },
+      { type: 'suite', ordre: ['farine', 'beurre', 'sucre'], etal: ['farine', 'beurre', 'sucre'] },
       { type: 'pile', quoi: 'biscuit', modele: 2, rel: 'egal', max: 5 },
       { type: 'partage', quoi: 'biscuit', n: 4, amis: ['lapin', 'ours'] } ] },
     { id: 'crepes', nom: 'Les crêpes', dessin: 'crepes', etapes: [
@@ -30,7 +30,7 @@
       { type: 'bocal', quoi: 'biscuit', a: 2, b: 5, veut: 'moins' },
       { type: 'couper', forme: 'rond', pourTous: true, amis: ['chat', 'lapin'], partsMax: 6 } ] },
     { id: 'muffins', nom: 'Les muffins aux myrtilles', dessin: 'muffins', etapes: [
-      { type: 'suite', ordre: ['farine', 'oeuf', 'oeuf', 'lait', 'myrtille'], etal: ['myrtille', 'lait', 'chocolat', 'oeuf', 'farine'] },
+      { type: 'suite', ordre: ['farine', 'sucre', 'oeuf', 'lait', 'myrtille'], etal: ['myrtille', 'lait', 'chocolat', 'oeuf', 'farine', 'sucre'] },
       { type: 'pile', quoi: 'biscuit', modele: 2, rel: 'plus', max: 6 },
       { type: 'partage', quoi: 'muffin', n: 6, amis: ['ours', 'renard'] } ] },
     { id: 'tartefraise', nom: 'La tarte aux fraises', dessin: 'tartefraise', etapes: [
@@ -62,16 +62,16 @@
 
   var R7 = [
     { id: 'cookies', nom: 'Les cookies', dessin: 'sables', etapes: [
-      { type: 'verser', quoi: 'lait', cible: 100, ou: [200], pas: 50, max: 300, repere: 100, affiche: true },
-      { type: 'peser', quoi: 'farine', cible: 200, ou: [300], cuilleres: [100], max: 500, affiche: true },
+      { type: 'verser', quoi: 'lait', cible: 100, pas: 50, max: 300, repere: 100, affiche: true },
+      { type: 'peser', quoi: 'farine', cible: 300, ou: [400], cuilleres: [100], max: 500, affiche: true },
       { type: 'couper', forme: 'rond', num: 1, den: 2, partsMax: 8 } ] },
     { id: 'crepes7', nom: 'Les crêpes', dessin: 'crepes', etapes: [
-      { type: 'verser', quoi: 'lait', cible: 250, ou: [150, 350], pas: 50, max: 500, repere: 100, affiche: true },
-      { type: 'peser', quoi: 'farine', cible: 150, ou: [250], cuilleres: [100, 50], max: 500, affiche: true },
+      { type: 'verser', quoi: 'lait', cible: 350, ou: [400], pas: 50, max: 500, repere: 100, affiche: true },
+      { type: 'peser', quoi: 'farine', cible: 150, ou: [200], cuilleres: [100, 50], max: 500, affiche: true },
       { type: 'couper', forme: 'crepe', num: 1, den: 4, partsMax: 8 } ] },
     { id: 'yaourt7', nom: 'Le gâteau au yaourt', dessin: 'yaourt', etapes: [
-      { type: 'peser', quoi: 'sucre', cible: 250, ou: [150, 350], cuilleres: [100, 50], max: 500 },
-      { type: 'verser', quoi: 'huile', cible: 150, ou: [50, 250], pas: 50, max: 500, repere: 100 },
+      { type: 'peser', quoi: 'sucre', cible: 250, ou: [150, 200], cuilleres: [100, 50], max: 500 },
+      { type: 'verser', quoi: 'huile', cible: 150, ou: [100], pas: 50, max: 500, repere: 100 },
       { type: 'couper', forme: 'rond', num: 1, den: 3, partsMax: 8 } ] },
     { id: 'brownie', nom: 'Le brownie', dessin: 'brownie', etapes: [
       { type: 'peser', quoi: 'chocolat', cible: 200, ou: [150, 250], cuilleres: [100, 50], max: 500 },
@@ -79,21 +79,21 @@
       { type: 'verser', quoi: 'creme', cible: 100, ou: [150, 200], pas: 25, max: 250, repere: 50 },
       { type: 'couper', forme: 'barre', num: 3, den: 4, partsMax: 8 } ] },
     { id: 'tartepommes', nom: 'La tarte aux pommes', dessin: 'tartepommes', etapes: [
-      { type: 'peser', quoi: 'farine', cible: 350, ou: [250, 450], cuilleres: [100, 50, 10], max: 500 },
-      { type: 'verser', quoi: 'eau', cible: 125, ou: [75, 175], pas: 25, max: 250, repere: 50 },
+      { type: 'peser', quoi: 'farine', cible: 350, ou: [450], cuilleres: [100, 50, 10], max: 500 },
+      { type: 'verser', quoi: 'eau', cible: 125, ou: [75], pas: 25, max: 250, repere: 50 },
       { type: 'unites', quoi: 'pomme', cible: 4, ou: [3, 5], max: 6 },
       { type: 'couper', forme: 'tarte', num: 2, den: 3, partsMax: 8 } ] },
     { id: 'madeleines7', nom: 'Les madeleines', dessin: 'madeleines', etapes: [
       { type: 'peser', quoi: 'beurre', cible: 120, ou: [130, 140], cuilleres: [100, 50, 10], max: 500 },
-      { type: 'verser', quoi: 'miel', cible: 75, ou: [25, 125], pas: 25, max: 250, repere: 50 },
+      { type: 'verser', quoi: 'miel', cible: 75, ou: [25, 50], pas: 25, max: 250, repere: 50 },
       { type: 'partage', quoi: 'madeleine', n: 12, amis: ['lapin', 'ours', 'chat', 'renard'] },
       { type: 'couper', forme: 'rond', fixe: 8, num: 1, den: 2 } ] },
     { id: 'pancakes', nom: 'Les pancakes, en double', dessin: 'pancakes', pour: 2, fois: 2, etapes: [
       { type: 'unites', quoi: 'oeuf', base: 1, ou: [2], fois: 2, max: 6 },
-      { type: 'peser', quoi: 'farine', base: 100, ou: [200], fois: 2, cuilleres: [100, 50, 10], max: 500 },
-      { type: 'verser', quoi: 'lait', base: 150, ou: [100, 200], fois: 2, pas: 50, max: 500, repere: 100 } ] },
+      { type: 'peser', quoi: 'farine', base: 100, ou: [150], fois: 2, cuilleres: [100, 50, 10], max: 500 },
+      { type: 'verser', quoi: 'lait', base: 150, ou: [200], fois: 2, pas: 50, max: 500, repere: 100 } ] },
     { id: 'fondant', nom: 'Le fondant, en petit', dessin: 'fondant', pour: 8, fois: 0.5, etapes: [
-      { type: 'unites', quoi: 'oeuf', base: 4, ou: [2, 6], fois: 0.5, max: 6 },
+      { type: 'unites', quoi: 'oeuf', base: 4, ou: [6], fois: 0.5, max: 6 },
       { type: 'peser', quoi: 'chocolat', base: 200, ou: [300], fois: 0.5, cuilleres: [100, 50, 10], max: 500 },
       { type: 'verser', quoi: 'creme', base: 100, ou: [200], fois: 0.5, pas: 25, max: 250, repere: 50 } ] },
     { id: 'quatrequarts', nom: 'Le quatre-quarts, en double', dessin: 'quatrequarts', pour: 4, fois: 2, etapes: [
@@ -258,7 +258,7 @@
         if (e.rel === 'plus') return 'Ta pile doit dépasser la mienne. Ajoutes-en encore.';
         return indice === 'trop' ? 'Ta pile doit rester plus petite que la mienne. Enlèves-en.' : 'Ta pile est vide\u00a0: il en faut au moins un.';
       case 'partage':
-        if (indice === 'reste') return 'Il en reste\u00a0: donne-les tous.';
+        if (indice === 'reste') return 'Il en reste\u00a0: donne tout.';
         return niveau > 1 ? 'Comptons ensemble. Reprends à celui qui en a le plus.' : 'Regarde bien\u00a0: quelqu’un en a plus. Chacun doit en avoir autant.';
       case 'couper':
         if (e.pourTous) {
@@ -286,6 +286,18 @@
     }
   }
 
-  var P = { R4: R4, R7: R7, LE: LE, DE: DE, DES: DES, AMIS: AMIS, FORME: FORME, variantes: variantes, varier: varier, cible: cible, pasDe: pasDe, depart: depart, juge: juge, coups: coups, consigne: consigne, aide: aide, nomFraction: nomFraction, somme: somme };
+  // la prudence, dite et écrite pendant la cuisson : une phrase par recette. {feu} change selon que l'on cuit au four ou à la poêle.
+  var FEU = { four: 'Le four est très chaud\u00a0: c’est un adulte qui l’ouvre.', poele: 'La poêle est très chaude\u00a0: c’est un adulte qui la tient.' };
+  var PRUDENCE = [
+    'Avant de cuisiner, on se lave les mains avec du savon.',
+    'Un vrai couteau, on s’en sert toujours avec un adulte.',
+    'Quand on a touché un œuf cru, on se lave les mains.',
+    'On ne goûte pas la pâte crue\u00a0: elle peut donner mal au ventre.',
+    'Avant de partager un gâteau, on demande si quelqu’un a une allergie.'];
+  function cuisson(r) { return r.dessin === 'crepes' || r.dessin === 'pancakes' ? 'poele' : 'four'; }
+  // conseil(recette, rang) → une fois sur deux le four ou la poêle (toujours la première fois), sinon un autre geste prudent
+  function conseil(r, i) { return cuisson(r) === 'poele' || i % 2 === 0 ? FEU[cuisson(r)] : PRUDENCE[(i - 1) / 2 % PRUDENCE.length]; }
+
+  var P = { cuisson: cuisson, conseil: conseil, PRUDENCE: PRUDENCE, R4: R4, R7: R7, LE: LE, DE: DE, DES: DES, AMIS: AMIS, FORME: FORME, variantes: variantes, varier: varier, cible: cible, pasDe: pasDe, depart: depart, juge: juge, coups: coups, consigne: consigne, aide: aide, nomFraction: nomFraction, somme: somme };
   if (typeof module !== 'undefined' && module.exports) module.exports = P; else racine.Patisserie = P;
 })(typeof window !== 'undefined' ? window : this);

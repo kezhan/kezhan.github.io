@@ -140,7 +140,7 @@ var ETAPES = {
     { id: 'chanson', titre: 'La chanson des trois oiseaux', type: 'simon', but: 3,
       lecon: 'Do, ré et mi chantent une petite chanson. Écoute, puis touche les oiseaux <b>dans le même ordre</b>.' },
     { id: 'echo-long-court', titre: 'L’écho long et court', type: 'echo', p: { motifs: 'longscourts' }, but: 3,
-      lecon: 'Maintenant le pic-vert frappe des coups <b>longs</b> et des coups <b>courts</b>. Écoute bien, puis frappe pareil.' },
+      lecon: 'Maintenant, après un coup, le pic-vert attend tantôt <b>longtemps</b>, tantôt <b>très peu</b>. Écoute bien, puis frappe pareil.' },
     { id: 'concert', titre: 'Le grand concert', type: 'ecoute', p: { q: 'tout' }, but: 5,
       lecon: 'C’est le grand concert ! Aigu ou grave, fort ou doux, long ou court : écoute bien chaque chant.' }
   ],

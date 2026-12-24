@@ -154,6 +154,21 @@ function verifierDefi(d, ou, age) {
 ['pulsation', 'echo', 'frappe', 'grille', 'ecrire:dictee', 'ecrire:completer', 'choix:fortdoux', 'choix:vitelent', 'choix:qui', 'choix:longcourt', 'choix:fig-nom', 'choix:fig-temps', 'choix:fig-trouver', 'choix:fig-entendre', 'choix:fig-ecrire', 'choix:mes-entendre', 'choix:mes-lire']
   .forEach(function (t) { ok(vus[t], 'défis', 'aucun défi de la sorte ' + t); });
 
+/* les explications : une pour chaque mauvaise réponse possible, qui ne dit pas seulement « écoute encore » */
+[4, 7].forEach(function (age) { R.ACT[age].forEach(function (a) { for (var g = 0; g < 60; g++) R.defis(age, a.id, g).forEach(function (d) {
+  if (d.t !== 'choix') return;
+  d.choix.forEach(function (c) { if (c === d.rep) return; var e = R.expliquer(d, c); ok(e && e.length >= 40 && e.length <= 150 && !/undefined/.test(e), a.id + ' (' + d.genre + ')', 'explication absente, trop courte ou trop longue après « ' + c + ' » : ' + e); });
+  ok(!/dure les|durent l[ae] /.test(d.texte + d.voix), a.id, 'accord du verbe : ' + d.texte);
+}); }); });
+/* le retard d'un écran tactile et d'un haut-parleur (jusqu'à 0,15 s) est accepté à toutes les vitesses ; taper entre les temps ne l'est pas */
+[4, 7].forEach(function (age) { R.ACT[age].forEach(function (a) { R.defis(age, a.id, 1).forEach(function (d) {
+  if (d.t !== 'pulsation') return;
+  var tol = R.tolerance(d), s = d.bpm / 60;
+  ok(R.jugerPulsation(3 + 0.149 * s, tol).ok && R.jugerPulsation(3 - 0.149 * s, tol).ok, a.id + ' à ' + d.bpm, '0,15 s d’écart doit passer');
+  ok(!R.jugerPulsation(3.5, tol).ok && tol < 0.4, a.id + ' à ' + d.bpm, 'une frappe entre deux temps doit être refusée');
+}); }); });
+ok(R.decalage([0.1, 0.1]) === 0 && R.decalage([0.1, 0.1, 0.1]) === 0.1 && R.decalage([0.4, 0.4, 0.4]) === 0.12 && R.decalage([-0.4, -0.4, -0.4]) === -0.12, 'décalage', 'un retard régulier est pardonné, jusqu’à 0,12 temps');
+
 /* les dessins : un par char, par figure, par instrument ; des balises bien fermées */
 global.window = {}; require('./dessins.js'); var D = global.window.Dessins;
 function equilibre(s, ou) {

@@ -301,6 +301,9 @@ h2 { font-size: clamp(1.5rem, 4.4vw, 2.2rem); }
 .voile { position: fixed; inset: 0; z-index: 8; background: rgba(58, 42, 28, .5); display: flex; align-items: center; justify-content: center;
   padding: calc(12px + var(--haut)) calc(14px + var(--d)) calc(12px + var(--bas)) calc(14px + var(--g)); }
 .carton { width: min(560px, 100%); padding: 18px 24px 22px; }
+#reecouter { position: absolute; top: 8px; right: 8px; width: 52px; height: 52px; padding: 0; border-radius: 26px; background: #fff3c4; border: 3px solid var(--encre); display: inline-flex; align-items: center; justify-content: center; }
+#reecouter[hidden] { display: none; }
+#reecouter svg { width: 28px; height: 28px; fill: var(--encre); stroke: var(--encre); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #bravoImage { display: flex; justify-content: center; gap: 6px; height: 84px; margin-bottom: 4px; }
 #bravoImage svg { height: 100%; width: auto; animation: pop .5s both; }
 #bravoTexte { margin: 8px 0 0; font-size: 1.14rem; line-height: 1.25; }

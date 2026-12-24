@@ -12,7 +12,7 @@
   var PRESSE = /[?&]presse\b/.test(location.search);       // ?presse : pas d'attente entre deux défis (pour les essais automatiques)
   var CLE = 'poste-v1';
   var scene = $('#scene'), bas = $('#bas'), corps = $('#corps');
-  var age = 4, activites = [], jeu = { k: 0, i: 0, m: null, erreurs: 0, T: null, parle: '', bloque: false };
+  var age = 4, activites = [], jeu = { k: 0, i: 0, m: null, erreurs: 0, T: null, parle: '', aide: '', bloque: false };
 
   /* ───────── ce qu'on retient (dans ce navigateur seulement) ───────── */
   var memo = { fait: { 4: [], 7: [] }, etoiles: { 4: {}, 7: {} }, paquets: {}, muet: false, lettre: null };
@@ -44,8 +44,10 @@
     if (!ctx) { var A = window.AudioContext || window.webkitAudioContext; if (A) { try { ctx = new A(); } catch (e) { ctx = null; } } }
     if (ctx && ctx.state === 'suspended') ctx.resume();
   }
+  var finSon = 0;   // l'heure où le dernier bruitage aura fini (ou presque) : la voix attend ce moment pour parler
   function note(f, quand, dur, type, vol, vers) {
     if (memo.muet || !ctx) return;
+    finSon = Math.max(finSon, Date.now() + ((quand || 0) + Math.min(dur, 0.45)) * 1000);
     var t = ctx.currentTime + (quand || 0), o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
     if (vers) o.frequency.exponentialRampToValueAtTime(vers, t + dur);
@@ -75,20 +77,29 @@
       air.forEach(function (k) { cloche(k[0], x, k[1] * 0.3, 0.1); note(k[0] / 2, x, k[1] * 0.2, 'triangle', 0.05); x += k[1] * 0.15; });
     }
   };
-  var voix = null;
+  var voix = null, voixFr = true, tVoix = 0, ditEcran = '';   // ditEcran : ce que « réécouter » redit au bureau et à la fête
   function choisirVoix() {
     if (!window.speechSynthesis) return;
-    var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+    var toutes = speechSynthesis.getVoices() || [], v = toutes.filter(function (x) { return /^fr/i.test(x.lang); });
     voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
+    voixFr = !toutes.length || !!voix;                    // une voix étrangère qui lit du français ne se comprend pas : on se tait
   }
   function pourVoix(t) {
     return String(t).replace(/<[^>]+>/g, ' ').replace(/[«»]/g, '').replace(/\u00a0/g, ' ').replace(/(\d+) g\b/g, '$1 grammes').replace(/(\d+) c\b/g, '$1 centimes').replace(/(\d+) h\b/g, '$1 heures')
       .replace(/\bMme\b/g, 'Madame').replace(/\bM\. /g, 'Monsieur ').replace(/–/g, ',');
   }
+  function taire() { clearTimeout(tVoix); if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } }
+  function muet() { return memo.muet || !window.speechSynthesis || !voixFr; }
   function parler(txt) {   // dit sans changer ce que « réécouter » répète
-    if (memo.muet || !window.speechSynthesis || !txt) return;
+    taire();
+    if (muet() || !txt) return;
+    tVoix = setTimeout(function attend() {
+      var reste = finSon - Date.now();
+      if (reste > 0) tVoix = setTimeout(attend, reste + 60); else if (!document.hidden) prononcer(txt);
+    }, 20);
+  }
+  function prononcer(txt) {
     try {
-      speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(pourVoix(txt));
       u.lang = 'fr-FR'; u.rate = age === 4 ? 0.88 : 0.95; u.pitch = 1.1; if (voix) u.voice = voix;
       speechSynthesis.speak(u);
@@ -99,7 +110,7 @@
   var minuteries = [], tour = 0;
   function plusTard(f, ms) { var t = tour, id = setTimeout(function () { if (t === tour) f(); }, PRESSE ? Math.min(ms, 90) : ms); minuteries.push(id); return id; }
   function toutArreter() {
-    tour++; minuteries.forEach(clearTimeout); minuteries = []; if (window.speechSynthesis) speechSynthesis.cancel();
+    tour++; minuteries.forEach(clearTimeout); minuteries = []; taire();
     finGlisse(); jeu.T = null; jeu.bloque = false;
   }
   function secoue(elt) { if (!elt || !elt.classList) return; elt.classList.remove('non'); void elt.getBoundingClientRect(); elt.classList.add('non'); }
@@ -133,7 +144,7 @@
   function montrer(id) {
     ['accueil', 'bureau', 'jeu', 'fete'].forEach(function (s) { $('#' + s).hidden = s !== id; });
     document.body.dataset.ecran = id;
-    $('#maison').hidden = id === 'accueil'; $('#ou').hidden = id !== 'jeu'; $('#redire').hidden = id !== 'jeu';
+    $('#maison').hidden = id === 'accueil'; $('#ou').hidden = id !== 'jeu'; $('#redire').hidden = !(id === 'jeu' || (age === 4 && id !== 'accueil'));
     $('#maison').setAttribute('aria-label', id === 'bureau' ? 'Changer d’âge' : 'Revenir au bureau de poste');
   }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
@@ -143,7 +154,7 @@
     toutArreter(); montrer('accueil');
     [4, 7].forEach(function (a) { var n = memo.fait[a].length, t = P.ACTIVITES[a].length; $('#age' + a + ' .ou').textContent = n ? n + ' sur ' + t + (n === t ? ' : bravo\u00a0!' : '') : ''; });
   }
-  function choisirAge(a) { age = a; activites = P.ACTIVITES[a]; document.body.dataset.age = a; bureau(); parler(a === 4 ? 'Bonjour\u00a0! Je suis Plume, le facteur. Choisis une activité.' : ''); }
+  function choisirAge(a) { age = a; activites = P.ACTIVITES[a]; document.body.dataset.age = a; bureau(); if (a === 4) parler('Bonjour\u00a0! Je suis Plume, le facteur. ' + ditEcran); }
   function bureau(retour) {
     toutArreter(); montrer('bureau');
     var n = memo.fait[age].length;
@@ -154,6 +165,9 @@
         im(o ? m.img : 'cadenas') + '<b>' + m.nom + '</b>' + (age === 7 ? '<span class="quoi">' + m.quoi + '</span>' : '') +
         '<span class="etoiles" aria-hidden="true">' + [1, 2, 3].map(function (x) { return '<i' + (x <= e ? '' : ' class="vide"') + '>★</i>'; }).join('') + '</span></button>';
     }).join('');
+    ditEcran = 'Touche une image pour choisir ton travail. Les cadenas s’ouvriront plus tard.';
+    if (activites.every(function (m, i) { return ouvert(i); })) ditEcran = 'Touche une image pour choisir ton travail.';
+    if (age === 4) parler(ditEcran);
     if (retour) { var b = $('.mission[data-i="' + retour.i + '"]'); if (b && retour.clavier) b.focus(); }
   }
 
@@ -176,6 +190,7 @@
   }
   function consigne(txt, humeur, muet) {
     $('#texte').innerHTML = txt; $('#tete').innerHTML = D.tete(humeur || '');
+    jeu.aide = humeur === 'oups' ? txt : '';
     if (humeur !== 'oups' && humeur !== 'joie') jeu.parle = txt;
     if (!muet) parler(txt);
   }
@@ -194,9 +209,14 @@
     var txt = apres || BRAVOS[Math.floor(hasard() * BRAVOS.length)];
     consigne(txt, 'joie');
     var r = (elt || scene).getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + r.height / 2, 14);
-    plusTard(function () { jeu.i++; if (jeu.i < jeu.m.manches.length) manche(); else feter(); }, 1300 + txt.length * 45);
+    plusTard(function () { jeu.i++; if (jeu.i < jeu.m.manches.length) manche(); else feter(); }, muet() ? 1300 + txt.length * 45 : 1100 + txt.length * (age === 4 ? 82 : 72));   // avec la voix, le temps qu'elle finisse sa phrase
   }
-  function redire() { audio(); if (document.body.dataset.ecran === 'jeu') { $('#texte').innerHTML = jeu.parle; parler(jeu.parle); } }
+  // réécouter : l'aide affichée puis la consigne ; ailleurs, ce que l'écran a dit
+  function redire() {
+    audio(); if (document.body.dataset.ecran !== 'jeu') { parler(ditEcran); return; }
+    if (jeu.bloque) return;
+    if (jeu.aide) parler(jeu.aide + ' ' + jeu.parle); else { $('#texte').innerHTML = jeu.parle; parler(jeu.parle); }
+  }
 
   /* ───────── les morceaux de dessin en HTML : enveloppes, maisons ───────── */
   function env(o) {
@@ -302,8 +322,9 @@
   // une explication, puis « J'ai compris »
   T.info = function (M) {
     return {
+      dit: M.dit + (age === 4 ? ' Ensuite, touche le bouton vert.' : ''),
       dessine: function () { var v = vues[M.vue](M), b; bas.innerHTML = '<button type="button" class="btn vert" id="valider" data-k="v">' + VALIDER + '<span>' + M.bouton + '</span></button>'; b = boite(); scene.innerHTML = v.scene(b.W, b.H); },
-      clic: function (b) { if (b.id === 'valider') { sons.plop(); jeu.bloque = true; jeu.i++; if (window.speechSynthesis) speechSynthesis.cancel(); manche(); } },
+      clic: function (b) { if (b.id === 'valider') { sons.plop(); jeu.bloque = true; jeu.i++; taire(); manche(); } },
       indice: function () { return { bon: ['#valider'], faux: null }; }
     };
   };
@@ -514,7 +535,7 @@
         if (b.classList.contains('colle')) { st.colles.splice(+b.dataset.c, 1); sons.prend(); rendre(); return; }
         if (b.id === 'valider') {
           var s = somme();
-          if (s === prix) { gagne('Bravo\u00a0! ' + st.colles.map(P.prix).join(' + ') + ' = ' + P.prix(prix) + '. La lettre peut partir\u00a0!', $('.colles', scene)); return; }
+          if (s === prix) { gagne('Bravo\u00a0! ' + st.colles.map(P.prix).join(' + ') + ' = ' + P.prix(prix) + '. Le courrier peut partir\u00a0!', $('.colles', scene)); return; }
           rate($('.total', scene), s < prix ? 'Il manque ' + P.prix(prix - s) + '. Ajoute des timbres.' : 'Il y a ' + P.prix(s - prix) + ' de trop. Touche un timbre collé pour l’enlever.');
         }
       },
@@ -662,7 +683,9 @@
         (paquet ? ' Tu gagnes un paquet de cartes.</p><a class="btn or petit" href="' + paquet + '">Ouvrir mon paquet</a>' : ' Quel beau travail\u00a0!</p>') + '</div>' : '') +
       '<div class="suite">' + (suivant >= 0 ? '<button type="button" class="btn" id="suivant">Activité suivante</button>' : '') + '<button type="button" class="btn clair" id="encore">Rejouer</button><button type="button" class="btn clair" id="versBureau">Le bureau</button></div></div>';
     montrer('fete');
-    sons.bravo(); parler((tout ? 'Bravo\u00a0! Tu es chef de la poste\u00a0! ' : 'Bravo\u00a0! ') + (age === 4 ? m.retenir : ''));
+    ditEcran = (tout ? 'Bravo\u00a0! Tu es chef de la poste\u00a0! ' : 'Bravo\u00a0! ') + (age === 4 ? m.retenir + (paquet ? ' Tu gagnes un paquet de cartes\u00a0: touche le bouton jaune pour l’ouvrir.' : '') +
+      (suivant >= 0 ? ' Pour continuer, touche le bouton bleu.' : ' Touche la petite maison, en haut, pour revenir au bureau.') : '');
+    sons.bravo(); parler(ditEcran);
     var r = $('#fete .carton').getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + 40, 26);
     if ($('#suivant')) $('#suivant').addEventListener('click', function () { audio(); lancer(suivant); });
     $('#encore').addEventListener('click', function () { audio(); lancer(jeu.k); });
@@ -690,9 +713,10 @@
   var attente = 0;
   window.addEventListener('resize', function () { clearTimeout(attente); attente = setTimeout(function () { if (document.body.dataset.ecran === 'jeu' && jeu.T && !jeu.T.fixe) rendre(); }, 80); });
   function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', memo.muet); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); document.body.classList.toggle('muet', memo.muet); }
-  $('#son').addEventListener('click', function () { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) { if (window.speechSynthesis) speechSynthesis.cancel(); } else { audio(); sons.plop(); } });
+  $('#son').addEventListener('click', function () { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else { audio(); sons.plop(); } });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
-  window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  window.addEventListener('pagehide', taire);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); });
 
   /* ───────── au départ ───────── */
   $('.frise').innerHTML = ['timbre', 'enveloppe', 'colis', 'boiteNuit', 'vCamion', 'maison', 'sac'].map(function (x) { return '<span>' + D.un(x) + '</span>'; }).join('');

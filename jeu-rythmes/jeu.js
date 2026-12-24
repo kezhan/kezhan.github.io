@@ -149,20 +149,24 @@
     voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
   }
   // dit la phrase ; puis() est appelée quand elle est finie (ou tout de suite s'il n'y a pas de voix)
+  var parole = 0;                                        // une phrase remplacée par une autre n'appelle plus rien
   function dire(txt, puis) {
-    var fini = false, t = tour;
-    function fin() { if (fini) return; fini = true; if (puis && t === tour) puis(); }
+    var fini = false, t = tour, n = ++parole, parti = false;
+    function fin() { if (fini || n !== parole) return; fini = true; if (puis && t === tour) puis(); }
     if (PRESSE || memo.muet || !window.speechSynthesis || !txt) { if (puis) aLHeure(fin, PRESSE ? 60 : 500); return; }
     try {
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/[«»]/g, ''));
       u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.08; if (voix) u.voice = voix;
-      if (puis) { u.onend = fin; u.onerror = fin; aLHeure(fin, 1200 + 80 * txt.length); }
+      // la musique attend la vraie fin de la phrase ; si aucune voix ne commence, ou si la fin n'est jamais annoncée, on continue quand même
+      u.onstart = function () { parti = true; };
+      if (puis) { u.onend = fin; u.onerror = fin; aLHeure(function () { if (!parti) fin(); }, 2000); aLHeure(fin, 3000 + 120 * txt.length); }
       speechSynthesis.speak(u);
     } catch (e) { fin(); }
   }
+  function chut() { parole++; if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } }     // l'enfant veut écouter ou jouer : la voix lui laisse la place
   function silence() {                                   // on quitte le défi : plus rien ne doit sonner ni arriver
-    tour++; minuteries.forEach(clearTimeout); minuteries = [];
+    tour++; parole++; minuteries.forEach(clearTimeout); minuteries = [];
     if (image) { cancelAnimationFrame(image); image = 0; }
     if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } }
     nouvelleSortie();
@@ -174,7 +178,7 @@
   function montrer(nom) {
     ['accueil', 'defile', 'jeu', 'fete'].forEach(function (s) { $('#' + s).hidden = s !== nom; });
     document.body.dataset.ecran = nom;
-    $('#maison').hidden = nom === 'accueil'; $('#redire').hidden = nom !== 'jeu';
+    $('#maison').hidden = nom === 'accueil'; $('#redire').hidden = !(nom === 'jeu' || age === 4 && (nom === 'defile' || nom === 'fete'));
     $('#maison').setAttribute('aria-label', nom === 'defile' ? 'Changer d’âge' : 'Revenir au défilé');
     $('#titre').textContent = nom === 'jeu' || nom === 'fete' ? jeu.act.nom : '';
     $('#muet').hidden = !(nom === 'jeu' && memo.muet);
@@ -187,7 +191,11 @@
   function choisirAge(a) {
     age = a; chars = R.ACT[a]; document.body.dataset.age = a;
     defile();
-    dire(memo.fait[age].length ? 'Choisis un char.' : 'Bienvenue au carnaval\u00a0! Touche le premier char.');
+    if (age !== 4) dire(memo.fait[age].length ? 'Choisis un char.' : 'Bienvenue au carnaval\u00a0! Touche le premier char.');
+  }
+  function defileDit() {
+    var n = memo.fait[age].length;
+    return !n ? 'Bienvenue au carnaval\u00a0! Touche le premier char, celui qui est entouré de rose.' : n === chars.length ? 'Tout le défilé est réussi\u00a0! Touche un char pour rejouer.' : 'Touche le char entouré de rose. Tu peux aussi rejouer un char qui a son étoile.';
   }
   function ouvert(i) { var n = 0; chars.forEach(function (a) { if (estFait(a)) n++; }); return TOUT || i <= n || estFait(chars[i]); }
   function defile(nouveau) {
@@ -205,6 +213,7 @@
     $('#compte').textContent = memo.fait[age].length + ' / ' + chars.length;
     $('#defile .chef').innerHTML = D.perroquet(memo.fait[age].length === chars.length);
     montrer('defile');
+    if (age === 4) dire(defileDit());
   }
 
   /* ───────── un char : une suite de défis ───────── */
@@ -219,7 +228,14 @@
   }
   function points() { $('#pts').innerHTML = fois(jeu.defis.length, function (i) { return '<i class="' + (i < jeu.k ? 'fait' : i === jeu.k ? 'ici' : '') + '"></i>'; }); }
   function consigne(txt, cls) { texte.textContent = txt; texte.className = cls || ''; if (!cls) $('#consigne').classList.remove('bat'); }
-  function aide(txt, parle) { consigne(txt, 'aide'); bat($('#consigne'), 'bat'); if (parle !== false) dire(parle || txt); }
+  // une explication, écrite et dite (après le petit « oups »). puis() attend que la voix ait fini et que l'enfant ait eu le temps de lire.
+  function aide(txt, puis) {
+    var n = 0;
+    function un() { if (++n === 2) puis(); }
+    consigne(txt, 'aide'); bat($('#consigne'), 'bat');
+    parole++; aLHeure(function () { dire(txt, puis ? un : null); }, PRESSE ? 0 : 450);
+    if (puis) plusTard(un, visuel() ? 3500 : 1900);
+  }
   function presenter() {
     silence();
     var d = jeu.d = jeu.defis[jeu.k];
@@ -255,7 +271,7 @@
   T.pulsation = {
     monter: function (d) {
       var id = jeu.act.id, vue;
-      jeu.S = { n: 0, bons: {}, piste: null, per: 60 / d.bpm, vu: -1 };
+      jeu.S = { n: 0, bons: {}, piste: null, per: 60 / d.bpm, vu: -1, ecarts: [] };
       if (id === 'char') vue = '<div class="route" id="route"><i class="paves">' + fois(d.pas + 1, '<b></b>') + '</i><div class="lechar" id="lechar"><div class="saut" id="danseur">' + D.char(BETES[jeu.k % 4]) + '</div></div><div class="arrivee">' + D.drapeau() + '</div></div>';
       else if (id === 'tempo') vue = '<div class="metro" id="danseur">' + D.metronome() + '</div><div class="allure"><b>' + d.bpm + '</b><span>à la minute</span><em>' + d.nom + '</em></div>';
       else vue = '<div class="danseur" id="danseur">' + D.bete(d.bete) + '</div>';
@@ -265,7 +281,8 @@
       if (id === 'tempo') $('#danseur').style.setProperty('--per', (60 / d.bpm) + 's');
     },
     demarrer: function (d) {
-      var S = jeu.S, p = S.piste = Piste(), danse = jeu.act.id !== 'tempo';
+      var S = jeu.S, p, danse = jeu.act.id !== 'tempo';
+      S.piste = p = Piste(); S.bons = {}; S.vu = -1;
       tourner(p, S.per, function (k, t) {
         var entend = !d.cache || k < 4 || (k % (d.cache[0] + d.cache[1])) < d.cache[0];
         if (entend) { p.son(k % 4 === 0 ? 'tac' : 'tic', t, 1); if (danse) { p.son('basse', t, 0.8, S.per * 0.8, AIR[(k + (d.air || 0) * 3) % 8]); p.son('maracas', t + S.per / 2, 0.25); } }
@@ -283,7 +300,9 @@
       var S = jeu.S, d = jeu.d;
       tout2suite('tambour', 0.9);
       if (jeu.bloque || !S.piste) return;
-      var pos = (S.piste.ici() - retardDoigt(ev)) / S.per, j = R.jugerPulsation(pos, Math.min(0.5, d.tol * (S.vu > 28 ? 1.5 : 1)));
+      var pos = (S.piste.ici() - retardDoigt(ev)) / S.per, brut = pos - Math.round(pos), j;
+      pos -= R.decalage(S.ecarts); S.ecarts.push(brut);
+      j = R.jugerPulsation(pos, Math.min(0.5, R.tolerance(d) * (S.vu > 28 ? 1.5 : 1)));
       S.dernier = { pos: pos, k: j.k, ecart: j.ecart, ok: j.ok };
       if (j.ok && S.bons[j.k]) return;                              // deux coups sur le même temps : le second ne compte pas
       if (j.ok) { S.bons[j.k] = 1; S.n++; verdict('ok', 'Pile\u00a0!'); }
@@ -303,7 +322,7 @@
         '<div class="frappe"><div class="pastilles moi" id="moi">' + fois(d.coups.length, '<i></i>') + '</div>' + padHTML('pad', 'tambour', 'Ton tambour\u00a0: répète le rythme') + '</div>';
       bas.innerHTML = bouton('reecoute', 'clair', 'ecoute', 'Réécouter');
       brancherPad($('#pad'), T.echo.frappe);
-      $('#reecoute').addEventListener('click', function () { audio(); if (!jeu.bloque && jeu.S.phase !== 'ecoute') T.echo.demarrer(jeu.d); });
+      $('#reecoute').addEventListener('click', function () { audio(); if (!jeu.bloque && jeu.S.phase !== 'ecoute') { chut(); T.echo.demarrer(jeu.d); } });
     },
     demarrer: function (d) {
       var S = jeu.S, p = Piste(), dernier = d.coups[d.coups.length - 1];
@@ -333,9 +352,9 @@
       S.dernier = j;
       if (j.ok) return gagne($('#pad'));
       rate(); secoue($('#moi'));
-      if (j.raison === 'nombre') aide('Écoute encore\u00a0: le perroquet tape ' + d.coups.length + ' fois.', 'Écoute encore, et compte les coups.');
-      else aide('Presque\u00a0! Écoute bien\u00a0: vite ou lentement\u00a0?', 'Presque ! Écoute encore.');
-      plusTard(function () { T.echo.demarrer(d); }, 1900);
+      if (j.raison === 'nombre') aide('Le perroquet a tapé ' + d.coups.length + ' fois, et toi ' + S.frappes.length + ' fois. Écoute encore en comptant les coups.', encore);
+      else aide('Tu as tapé le bon nombre de coups\u00a0! Mais certains coups sont tout près l’un de l’autre, et d’autres plus loin. Écoute encore.', encore);
+      function encore() { T.echo.demarrer(d); }
     },
     touche: function (k, ev) { bat($('#pad'), 'tape'); T.echo.frappe(ev); }
   };
@@ -422,13 +441,14 @@
       jeu.S = { joue: false };
       scene.innerHTML = '<div class="estrade" id="estrade">' + g.scene(d) + '</div><div class="reponses" id="reponses" data-n="' + d.choix.length + '">' +
         d.choix.map(function (id) { var b = g.bouton(d, id); return '<button type="button" class="rep" data-id="' + id + '" aria-label="' + b.nom + '">' + b.html + '</button>'; }).join('') + '</div>';
-      if (g.jouer) { bas.innerHTML = bouton('reecoute', 'clair', 'ecoute', 'Réécouter'); $('#reecoute').addEventListener('click', function () { audio(); T.choix.ecouter(); }); T.choix.verrou(true); }
+      if (g.jouer) { bas.innerHTML = bouton('reecoute', 'clair', 'ecoute', 'Réécouter'); $('#reecoute').addEventListener('click', function () { audio(); if (jeu.S.joue || jeu.bloque) return; chut(); consigne(d.texte); T.choix.ecouter(); }); T.choix.verrou(true); }
       $('#reponses').addEventListener('click', function (ev) {
         var b = ev.target.closest && ev.target.closest('.rep'); if (!b || b.disabled || jeu.bloque) return;
         audio();
         if (b.getAttribute('data-id') === d.rep) { b.classList.add('juste'); bat(b, 'pop'); return gagne(b); }
         b.classList.add('faux'); b.disabled = true; secoue(b); rate();
-        if (g.jouer) { if (age === 4) dire('Écoute encore.'); plusTard(T.choix.ecouter, age === 4 ? 1300 : 700); }
+        if (g.jouer) T.choix.verrou(true);
+        aide(R.expliquer(d, b.getAttribute('data-id')), function () { if (g.jouer) { consigne(d.texte); T.choix.ecouter(); } });
       });
     },
     verrou: function (oui) { if (PRESSE) oui = false; $$('.rep').forEach(function (b) { if (!b.classList.contains('faux')) b.disabled = !!oui; }); var r = $('#reponses'); if (r) r.classList.toggle('attente', !!oui); },
@@ -513,8 +533,7 @@
       rate(); secoue($('#portee'));
       var msg = !S.frappes.length ? 'À toi de jouer\u00a0: frappe quand la baguette passe sur les notes.' : j.enTrop && !j.manques ? 'Trop de coups\u00a0! Un coup par note' + (d.mesure && d.mesure.indexOf('s') >= 0 ? ', et rien sur le soupir.' : '.') :
         j.manques && !j.enTrop ? 'Il manque des coups. Relis bien.' : d.mains ? 'Pas tout à fait\u00a0: regarde bien quelle main joue.' : 'Pas tout à fait en rythme. Suis la baguette\u00a0!';
-      verdict('tard', ''); aide(msg);
-      plusTard(function () { consigne(d.texte); T.frappe.tour(jeu.rates >= 2); }, 2600);
+      verdict('tard', ''); aide(msg, function () { consigne(d.texte); T.frappe.tour(jeu.rates >= 2); });
     },
     touche: function (k, ev) {
       var m = jeu.d.mains ? (k === 'f' ? 'g' : k === 'j' ? 'd' : '') : 'd';
@@ -532,7 +551,7 @@
         '<div class="reperes" id="reperes">' + fois(d.temps, function (i) { return '<i>' + (i + 1) + '</i>'; }) + '<div class="ruban" id="ruban"></div></div></div></div>' +
         '<div class="palette" id="palette">' + R.IDS.map(function (f) { return '<button type="button" class="rep fig" data-f="' + f + '" aria-label="' + MAJ(R.FIG[f].court) + ', ' + R.FIG[f].temps + ' temps">' + carteFig(f) + '<b>' + R.FIG[f].court + '</b></button>'; }).join('') + '</div>';
       bas.innerHTML = bouton('reecoute', 'clair', 'ecoute', d.genre === 'dictee' ? 'Réécouter' : 'Écouter') + bouton('gomme', 'clair', 'gomme', 'Effacer');
-      $('#reecoute').addEventListener('click', function () { audio(); T.ecrire.ecouter(d.genre !== 'dictee'); });
+      $('#reecoute').addEventListener('click', function () { audio(); if (jeu.S.joue || jeu.bloque || jeu.S.verifie) return; chut(); T.ecrire.ecouter(d.genre !== 'dictee'); });
       $('#gomme').addEventListener('click', function () { audio(); if (jeu.bloque || jeu.S.verifie || !jeu.S.mis.length) return; jeu.S.mis.pop(); sons.pose(); T.ecrire.dessine(); });
       $('#palette').addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.rep'); if (b && !jeu.bloque) { audio(); T.ecrire.poser(b.getAttribute('data-f'), b); } });
       T.ecrire.dessine();
@@ -579,13 +598,13 @@
         for (i = 0; i < Math.max(S.mis.length, d.mesure.length); i++) if (S.mis[i] !== d.mesure[i]) { faux = i; break; }
         if (faux < 0) { $$('#trou .carte').forEach(function (c) { c.classList.add('ok'); }); return gagne($('#portee')); }
         $$('#trou .carte').forEach(function (c, k) { c.classList.add(k < faux ? 'ok' : 'ko'); });
-        rate(); secoue($('#trou')); aide('Pas tout à fait. Écoute encore et corrige les cartes rouges.', 'Pas tout à fait. Écoute encore.');
-        plusTard(function () { S.mis = S.mis.slice(0, faux); S.verifie = false; T.ecrire.dessine(); T.ecrire.ecouter(false); }, 1700);
+        rate(); secoue($('#trou')); aide('Au temps ' + (R.duree(S.mis.slice(0, faux)) + 1) + ', tu as écrit ' + { n: 'une noire\u00a0: un son de 1 temps', c: 'deux croches\u00a0: deux sons rapides', b: 'une blanche\u00a0: un son tenu 2 temps', s: 'un soupir\u00a0: un silence' }[S.mis[faux]] + '. Écoute ce que joue la trompette à cet endroit.',
+          function () { S.mis = S.mis.slice(0, faux); S.verifie = false; T.ecrire.dessine(); T.ecrire.ecouter(false); });
         return;
       }
       if (d.cartes && S.mis.length !== d.cartes) {
         $$('#trou .carte').forEach(function (c) { c.classList.add('ko'); });
-        rate(); secoue($('#trou')); aide('Le compte est bon, mais il faut exactement ' + (d.cartes === 1 ? 'une seule carte.' : d.cartes + ' cartes.'));
+        rate(); secoue($('#trou')); aide('Le compte est bon, mais il faut exactement ' + (d.cartes === 1 ? 'une seule carte. Quelle figure dure ' + d.trou + ' temps à elle seule\u00a0?' : d.cartes + ' cartes, qui font ' + d.trou + ' temps à elles deux.'));
         plusTard(function () { S.mis = []; S.verifie = false; T.ecrire.dessine(); }, 1500);
         return;
       }
@@ -648,6 +667,7 @@
   };
 
   /* ───────── la fête ───────── */
+  var feteDit = '';
   function feter() {
     silence();
     var a = jeu.act, deja = estFait(a), paquet = '', offert = false, nb, total = chars.length, raison, suite = -1;
@@ -664,14 +684,16 @@
     chars.forEach(function (x, i) { if (suite < 0 && !estFait(x)) suite = i; });
     var tous = nb === total && !deja;
     $('#fete').innerHTML = '<div class="carton"><div class="chef">' + D.perroquet(true) + '</div><div class="etoiles" aria-hidden="true"><i>★</i><i>★</i><i>★</i></div>' +
-      '<h2>' + (tous ? 'Tout le défilé est passé\u00a0!' : 'Bravo\u00a0!') + '</h2><p>' + (tous ? 'Tu as le rythme dans la peau, comme un vrai chef de fanfare.' : 'Char réussi\u00a0: ' + a.nom.replace(/\u00a0\?$/, '') + '.') + '</p>' +
+      '<h2>' + (tous ? 'Tout le défilé est passé\u00a0!' : 'Bravo\u00a0!') + '</h2><p>' + (tous ? 'Tu as mené toute la fanfare en rythme.' : 'Char réussi\u00a0: ' + a.nom.replace(/\u00a0\?$/, '') + '.') + '</p>' +
       (offert ? '<div class="cadeau"><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><p><b>' + nb + ' chars réussis\u00a0!</b>' +
         (paquet ? ' Tu gagnes un paquet de cartes.</p><a class="btn or" href="' + paquet + '">Ouvrir mon paquet</a>' : ' Quelle belle fanfare\u00a0!</p>') + '</div>' : '') +
       '<div class="suite">' + (suite >= 0 ? '<button type="button" class="btn" id="suivant">Char suivant</button>' : '') + '<button type="button" class="btn clair" id="encore">Rejouer</button><button type="button" class="btn clair" id="versDefile">Le défilé</button></div></div>';
     montrer('fete');
     sons.bravo();
     var r = $('#fete .carton').getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + 40, 26);
-    dire('Bravo\u00a0! ' + (tous ? 'Tout le défilé est passé\u00a0!' : 'Char réussi\u00a0!') + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0!' : ''));
+    feteDit = 'Bravo\u00a0! ' + (tous ? 'Tout le défilé est passé\u00a0!' : 'Char réussi\u00a0!') + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0! Pour l’ouvrir, touche le bouton jaune.' : '') +
+      (age !== 4 ? '' : suite >= 0 ? ' Pour le char suivant, touche le bouton rose.' : ' Touche un bouton blanc pour rejouer.');
+    aLHeure(function () { dire(feteDit); }, 2000);          // après la fanfare
     if ($('#suivant')) $('#suivant').addEventListener('click', function () { audio(); lancer(suite); });
     $('#encore').addEventListener('click', function () { audio(); lancer(jeu.i); });
     $('#versDefile').addEventListener('click', function () { audio(); defile(a.id); });
@@ -686,13 +708,23 @@
     audio(); lancer(+b.getAttribute('data-i'));
   });
   $('#maison').addEventListener('click', function () { audio(); if (ecran() === 'defile') accueil(); else defile(); });
-  function redire() { audio(); if (jeu.d && !jeu.bloque) dire(texte.className ? texte.textContent : jeu.d.voix); }
+  // Réécouter la consigne : ce qui jouait s'arrête, la voix parle seule, puis l'exercice repart où il en était.
+  function redire() {
+    audio();
+    if (ecran() === 'defile') return dire(defileDit());
+    if (ecran() === 'fete') return dire(feteDit);
+    if (!jeu.d || jeu.bloque || jeu.S.verifie) return;
+    var S = jeu.S, phrase = texte.className ? texte.textContent : jeu.d.voix;
+    silence(); S.joue = false; S.piste = null; if (S.phase) S.phase = 'attente';
+    $$('.la', scene).forEach(function (e) { e.classList.remove('la'); }); $$('.tenu', scene).forEach(function (e) { e.classList.remove('tenu'); }); $$('.pad').forEach(function (e) { e.classList.remove('atoi'); });
+    dire(phrase, function () { if (jeu.T.demarrer) jeu.T.demarrer(jeu.d); });
+  }
   $('#redire').addEventListener('click', redire); $('#tete').addEventListener('click', redire);
   function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
   $('#son').addEventListener('click', function () {
     memo.muet = !memo.muet; noter(); majSon(); audio();
     if (maitre) maitre.gain.value = memo.muet ? 0 : 0.9;
-    if (memo.muet && window.speechSynthesis) speechSynthesis.cancel();
+    if (memo.muet) chut();
     if (ecran() === 'jeu' && !jeu.bloque) presenter(); else if (!memo.muet) tout2suite('clave', 0.8);     // le défi repart : rideau ouvert et lumières si le son est coupé
   });
   document.addEventListener('keydown', function (ev) {
@@ -703,7 +735,7 @@
     if (k === ' ' || k === 'f' || k === 'j') { ev.preventDefault(); audio(); jeu.T.touche(k === ' ' ? 'espace' : k, ev); }
   });
   document.addEventListener('visibilitychange', function () {       // l'onglet se cache : la musique s'arrête ; il revient : le défi repart
-    if (ecran() !== 'jeu' || !jeu.d) return;
+    if (ecran() !== 'jeu' || !jeu.d) { if (document.hidden) chut(); return; }
     if (document.hidden) silence(); else if (jeu.bloque) suivant(); else presenter();
   });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }

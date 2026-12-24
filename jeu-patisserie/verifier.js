@@ -78,9 +78,26 @@ function phrase(ou, t) {
   if (/[^\u00a0][:!?;]/.test(nu)) non(ou, 'espace insécable manquante devant la ponctuation : ' + nu);
   if (!/^[A-ZÀÉÈÊÎÔ]/.test(nu)) non(ou, 'pas de majuscule : ' + nu);
   if (!/[.!?]$/.test(nu)) non(ou, 'pas de point final : ' + nu);
-  if (/\b(de|le|la) (œ|[aeéèiouh])/i.test(nu.replace(/le (un|huit|onze|haut)/gi, '')) ) non(ou, 'élision manquante : ' + nu);
+  if (/(?<![\wê])(de|le|la) (œ|[aeéèiouh])/i.test(nu.replace(/le (un|huit|onze|haut)/gi, '')) ) non(ou, 'élision manquante : ' + nu);
   if (/\b1 (parts|œufs|pommes|paquets)\b/.test(nu)) non(ou, 'pluriel après 1 : ' + nu);
 }
+
+// les proportions : pour chaque tirage possible, le liquide rapporté à la farine (mL pour 1 g) doit rester celui d'une vraie pâte
+var PATE = { cookies: ['lait', 0.1, 0.4], crepes7: ['lait', 1.5, 2.7], tartepommes: ['eau', 0.15, 0.4], pancakes: ['lait', 0.9, 2.1], anniversaire7: ['lait', 0.3, 1.4] };
+function quantites(r, quoi) { var t = []; r.etapes.forEach(function (e) { if (e.quoi === quoi) P.variantes(e).forEach(function (v) { t.push(P.cible(v)); }); }); return t; }
+P.R7.forEach(function (r) {
+  var q = PATE[r.id]; if (!q) return;
+  quantites(r, 'farine').forEach(function (f) { quantites(r, q[0]).forEach(function (l) { if (l / f < q[1] || l / f > q[2]) non(r.id, 'pâte impossible : ' + f + ' g de farine pour ' + l + ' mL'); }); });
+});
+// la prudence : une phrase pour chaque recette, jamais de four pour ce qui cuit à la poêle, et chaque conseil est entendu à chaque âge
+[P.R4, P.R7].forEach(function (liste) {
+  var dits = liste.map(function (r, i) {
+    var t = P.conseil(r, i); phrase('conseil / ' + r.id, t);
+    if (/crêpe|pancake/i.test(r.nom) === /four/.test(t) && /four|poêle/.test(t)) non(r.id, 'mauvaise cuisson : ' + t);
+    return t;
+  });
+  if (!dits.some(function (t) { return /four.*adulte/.test(t); }) || !dits.some(function (t) { return /mains/.test(t); }) || !dits.some(function (t) { return /couteau.*adulte/.test(t); })) non('conseils', 'four, mains ou couteau oubliés');
+});
 
 [['4 ans', P.R4], ['7 ans', P.R7]].forEach(function (lot) {
   var ids = {};

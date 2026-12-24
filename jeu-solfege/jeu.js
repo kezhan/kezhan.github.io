@@ -120,7 +120,9 @@ function sansVoix() { return !mem.son || voixEtat === 'non'; }
 function dire(html, fin) {
   var txt = texte(html).replace(/½/g, 'un demi').replace(/\u00a0/g, ' '), fini = false, g = etat.gen, m1 = 0, m2 = 0;
   function suite() { if (fini) return; fini = true; clearTimeout(m1); clearTimeout(m2); if (enCours === suite) enCours = null; if (fin && g === etat.gen) fin(); }
+  suite.oublier = function () { fini = true; clearTimeout(m1); clearTimeout(m2); if (enCours === suite) enCours = null; };
   if (enCours) { var avant = enCours; enCours = null; avant(); }
+  clearTimeout(dire.tard);
   if (!mem.son || voixEtat === 'non' && !window.speechSynthesis) { suite(); return; }
   try {
     speechSynthesis.cancel();
@@ -132,11 +134,11 @@ function dire(html, fin) {
     speechSynthesis.speak(u);
     if (ESSAI && VIT < 1 || voixEtat === 'non') { suite(); return; }
     enCours = suite;
-    m1 = setTimeout(function () { if (!parti) { if (voixEtat === '') { voixEtat = 'non'; majVoix(); } suite(); } }, 1100);   // rien n'a commencé : pas de voix ici
-    m2 = setTimeout(suite, Math.min(9000, 1500 + 90 * txt.length));                                                 // au cas où la fin ne serait jamais annoncée
+    m1 = setTimeout(function () { if (!parti) { if (voixEtat === '') { voixEtat = 'non'; majVoix(); } suite(); } }, voixEtat === 'oui' ? 3000 : 1400);   // rien n'a commencé : pas de voix ici
+    m2 = setTimeout(suite, 3000 + 120 * txt.length);                                                 // au cas où la fin ne serait jamais annoncée
   } catch (e) { if (voixEtat === '') { voixEtat = 'non'; majVoix(); } suite(); }
 }
-function chut() { var f = enCours; enCours = null; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } if (f) f(); }
+function chut() { clearTimeout(dire.tard); var f = enCours; enCours = null; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } if (f) f(); }
 
 /* ───────────── dessins : l'oiseau, la portée, la clé, les figures ───────────── */
 function etiquette(x, y, t, cls) {
@@ -356,6 +358,8 @@ function cartes(liste, quand, cls) {
   r.onclick = function (e) { var b = e.target.closest('.carte'); if (!b || occupe()) return; son.clic(); quand(b.dataset.v, b); };
   soigner(r);
 }
+// « À toi ! », écrit et dit aux petits : le premier toucher fait taire la voix
+function aToi(tenace) { annoncer('À toi !', tenace); if (etat.age === 4) dire('À toi !'); }
 function marquer(b, ok) { if (!b) return; b.classList.remove('bon', 'non'); void b.offsetWidth; b.classList.add(ok ? 'bon' : 'non'); }
 function surScene(fn) {
   $('#scene').onclick = function (e) { var o = e.target.closest('[data-k]'); if (!o || occupe()) return; fn(o.dataset.k, o); };
@@ -452,7 +456,7 @@ creer.ecoute = function (p) {
 creer.meme = function () {
   var notes = melanger(tirer(etat.acquis >= 2 ? [[60, 64, 67], [62, 65, 69], [64, 67, 71]] : [[55, 64, 72], [57, 65, 74], [60, 67, 76], [59, 66, 72]])), bon = ent(0, 2), st = { choisi: -1, ecoute: false };
   function chante(k, o) { var m = k === 'm' ? notes[bon] : notes[+k]; taire(); chanter([{ m: m, t: 0, d: 0.8, v: 0.8, qui: $(k === 'm' ? '#modele' : '#cand' + k) }], { plage: [50, 80], ruban: o }); }
-  var q = { cle: notes.join() + bon, consigne: 'Touche l’oiseau à la couronne pour l’écouter. Lequel des trois autres chante <b>la même note</b> ?', dit: 'Écoute l’oiseau à la couronne. Puis trouve celui qui chante la même note.', sol: { k: bon },
+  var q = { cle: notes.join() + bon, consigne: 'Touche l’oiseau à la couronne pour l’écouter. Lequel des trois autres chante <b>la même note</b> ?', dit: 'Écoute l’oiseau à la couronne. Puis touche les trois autres. Quand tu as trouvé celui qui chante la même note, touche le bouton « C’est lui ! », en bas.', sol: { k: bon },
     monter: function () {
       var G = geo(), s = '', y1 = G.p ? 150 : 120, y2 = G.p ? 420 : 330, e = G.p ? 1.5 : 1.7;
       s += '<path class="branche" d="M' + (G.W / 2 - 170) + ' ' + (y1 + 44) + 'Q' + G.W / 2 + ' ' + (y1 + 30) + ' ' + (G.W / 2 + 170) + ' ' + (y1 + 46) + '"/>' + oiseau(G.W / 2, y1, { s: e, c: '#fff1c9', couronne: true, id: 'modele', k: 'm', hit: 80, dit: 'l’oiseau à la couronne' });
@@ -476,6 +480,7 @@ creer.meme = function () {
       });
     },
     debut: function () { etat.verrou = false; chante('m'); st.ecoute = true; } };
+  q.reprise = q.debut;
   return q;
 };
 
@@ -522,16 +527,16 @@ creer.echo = function (p) {
         if (!st.aToi || etat.aide || performance.now() < etat.calme) return;
         // l'instant où le doigt a touché (et non celui où la page s'en occupe) : une tablette qui rame ne fausse pas le rythme de l'enfant
         var t = performance.now(), b = $('#tambour'); if (e.timeStamp > 0 && e.timeStamp <= t && t - e.timeStamp < 1500) t = e.timeStamp;
-        toc(0); b.classList.remove('frappe'); void b.offsetWidth; b.classList.add('frappe');
+        toc(0); if (!st.coups.length) chut(); b.classList.remove('frappe'); void b.offsetWidth; b.classList.add('frappe');
         st.coups.push(t); point(1, st.coups.length - 1, (t - st.coups[0]) / 1000 / VIT / battue, false);
         annoncer('');
         clearTimeout(minuterie);
         if (st.coups.length > motif.length + 4) { juger(); return; }
-        var g = etat.gen; minuterie = setTimeout(function () { if (g === etat.gen) juger(); }, T(Math.max(1500, long * battue * 2400)));
+        var g = etat.gen; minuterie = setTimeout(function () { if (g === etat.gen) juger(); }, T(Math.max(st.coups.length <= motif.length ? 2500 : 1500, long * battue * 2400)));   // il manque un coup : on laisse le temps d'hésiter
       }
       $('#tambour').addEventListener('pointerdown', frappe); $('#tambour').addEventListener('click', frappe);
     },
-    ecouter: function () { annoncer(''); jouer(modele(false), {}, function () { st.aToi = true; annoncer('À toi !', true); }); },
+    ecouter: function () { annoncer(''); jouer(modele(false), {}, function () { st.aToi = true; aToi(true); }); },
     debut: function () { q.ecouter(); } };
   return q;
 };
@@ -547,6 +552,15 @@ function trio(G, noms) {
 }
 var G_TRIO = { g: 54, gp: 46, yb: 318, ybp: 380 };
 function presenter(fin) {
+  // aux petits, chaque oiseau est nommé à voix haute après son chant : ils ne lisent pas encore l'étiquette
+  if (etat.age === 4 && !sansVoix()) {
+    (function un(i) {
+      if (i > 2) { annoncer(''); if (fin) fin(); return; }
+      var id = ['do', 'ré', 'mi'][i]; annoncer(id, true);
+      apres(chanter([{ m: N[id].midi, t: 0, d: 0.7, v: 0.8, qui: $('#o-' + id) }], { plage: [56, 68] }) + 250, function () { dire(id, function () { apres(T(250), function () { un(i + 1); }); }); });
+    })(0);
+    return 0;
+  }
   var seq = ['do', 'ré', 'mi'].map(function (id, i) { return { m: N[id].midi, t: i * 0.85, d: 0.7, v: 0.8, qui: $('#o-' + id), fn: function () { annoncer(id, true); } }; });
   var d = chanter(seq, { plage: [56, 68] }); apres(d + 200, function () { annoncer(''); if (fin) fin(); }); return d + 200;
 }
@@ -556,7 +570,7 @@ creer.noms = function () {
     monter: function () {
       trio(geo(G_TRIO), false); outils(''); cartes([], function () {});
       surScene(function (k, el) {
-        taire(); chanter([{ m: N[k].midi, t: 0, d: 0.7, v: 0.8, qui: el }], { plage: [56, 68] });
+        chut(); taire(); chanter([{ m: N[k].midi, t: 0, d: 0.7, v: 0.8, qui: el }], { plage: [56, 68] });
         if (k === cible) { el.classList.add('nomme'); juste(); return; }
         faux({ texte: 'Celui-ci s’appelle <b>' + k + '</b>. Regarde bien : <b>do</b> est tout en bas, sur son petit fil. <b>Ré</b> est juste au-dessus. <b>Mi</b> est posé sur le premier grand fil.',
           montrer: function () { $('#scene svg').classList.remove('sansnoms'); }, ranger: function () { $('#scene svg').classList.add('sansnoms'); annoncer(''); el.classList.remove('nomme'); }, demo: function () { return presenter(); } });
@@ -582,13 +596,13 @@ creer.simon = function () {
     monter: function () {
       trio(geo(G_TRIO), true); outils(B_ECOUTER); cartes([], function () {});
       surScene(function (k, el) {
-        taire(); chanter([{ m: N[k].midi, t: 0, d: 0.55, v: 0.8, qui: el }], { plage: [56, 68] }); annoncer('');
+        chut(); taire(); chanter([{ m: N[k].midi, t: 0, d: 0.55, v: 0.8, qui: el }], { plage: [56, 68] }); annoncer('');
         if (k === suite[st.i]) { st.i++; if (st.i === n) juste(); return; }
         st.i = 0;
         faux({ texte: 'La chanson était : <b>' + suite.join(', ') + '</b>. Écoute-la encore, puis recommence depuis le début.', demo: function () { return chanter(modele(), { plage: [56, 68], ruban: true }) + 200; } });
       });
     },
-    ecouter: function () { st.i = 0; jouer(modele(), { plage: [56, 68] }, function () { annoncer('À toi !'); }); },
+    ecouter: function () { st.i = 0; jouer(modele(), { plage: [56, 68] }, function () { aToi(); }); },
     debut: function () { q.ecouter(); } };
   return q;
 };
@@ -946,8 +960,9 @@ function juste(o) {
   if (!o.muet) son.juste();
   if (etat.premier) { etat.acquis++; dessinerProgres('pop'); feter(10); }
   else annoncer('Oui, c’est ça !');
-  var g = etat.acquis >= etape().but;
-  apres(T(o.delai || 1300), function () { if (g) reussir(); else nouvelle(); });
+  var g = etat.acquis >= etape().but, suite = function () { if (g) reussir(); else nouvelle(); };
+  if (etat.age === 4 && !etat.premier) apres(T(900), function () { dire('Oui, c’est ça !', function () { apres(T(400), suite); }); });
+  else apres(T(o.delai || 1300), suite);
 }
 // Une erreur : pas de punition, une aide qui explique et fait réentendre. Un oiseau s'envole du fil des réussites et reviendra
 // (deux quand il n'y avait que deux réponses possibles : au hasard, on n'arrive pas au bout).
@@ -957,10 +972,12 @@ function faux(aide, cout) {
   etat.acquis = Math.max(0, avant - (cout || 1));
   if (avant > etat.acquis) dessinerProgres('part', avant);
   etat.premier = false;
-  ouvrirAide(aide);
+  ouvrirAide(aide, true);
 }
 function encore(aide) { ouvrirAide(aide); }
-function ouvrirAide(a) {
+// ce que la voix dit d'une aide : le texte, puis le bouton à toucher (les petits ne lisent pas son nom)
+function ditAide(a) { return a.texte + ' ' + (etat.age !== 4 ? '' : a.lecon ? 'Touche le bouton vert : c’est parti !' : 'Ensuite, touche le bouton vert.'); }
+function ouvrirAide(a, erreur) {
   etat.aide = a; etat.verrou = true;
   $('#jeu').classList.add('en-aide'); $('#jeu').classList.toggle('en-lecon', !!a.lecon);
   $('#aideTexte').innerHTML = typo(a.texte);
@@ -969,7 +986,8 @@ function ouvrirAide(a) {
   $('#aide').hidden = false; voirSoleil();
   if (a.montrer) a.montrer();
   var demo = function () { if (a.demo) apres(T(a.lecon ? 500 : 900), function () { if (etat.aide === a) a.demo(); }); };
-  if (etat.age === 4) dire(a.texte, demo); else demo();
+  // après une erreur, la voix attend que la note touchée et le « oups » soient finis
+  if (etat.age !== 4) demo(); else if (erreur) apres(T(800), function () { dire(ditAide(a), demo); }); else dire(ditAide(a), demo);
 }
 function fermerAide(sansSuite) {
   var a = etat.aide;
@@ -984,10 +1002,32 @@ function fermerAide(sansSuite) {
   if (a.lecon || !etat.q || etat.fini) return;
   // on repose la question : la consigne est redite aux petits, et ce qui s'écoute est rejoué
   var q = etat.q;
-  if (q.reprise) { etat.verrou = true; consigneDite(q, function () { apres(T(350), function () { if (!etat.aide) q.reprise(); }); }); }
-  else if (q.ecouter) { etat.verrou = true; consigneDite(q, function () { apres(T(350), function () { if (!etat.aide) q.ecouter(); }); }); }
-  else consigneDite(q, function () {});
+  reposer(q, consigneDite);
 }
+function reposer(q, parler) {
+  var fn = q.reprise || q.ecouter;
+  if (fn) { etat.verrou = true; parler(q, function () { apres(T(350), function () { if (!etat.aide) fn(); }); }); }
+  else parler(q, function () {});
+}
+// Le bouton « Écouter la consigne » : ce qui jouait s'arrête, la voix parle seule, puis ce qui s'écoute est rejoué.
+function redire() {
+  if (!$('#bravo').hidden) { dire(ditBravo()); return; }
+  if (etat.ecran === 'carte') { dire(carteDit()); return; }
+  if (etat.ecran !== 'jeu' || !etat.q || etat.fini) return;
+  clearTimeout(dire.tard); if (enCours) enCours.oublier();
+  var a = etat.aide;
+  if (a || etat.q.reprise || etat.q.ecouter) {
+    etat.gen++; taire(); $('#ruban').hidden = true;
+    [].forEach.call(document.querySelectorAll('#scene .chante'), function (e) { e.classList.remove('chante'); });
+  }
+  if (a) { if (a.montrer) a.montrer(); dire(ditAide(a), function () { if (a.demo) apres(T(500), function () { if (etat.aide === a) a.demo(); }); }); return; }
+  reposer(etat.q, function (q, fn) { dire(q.dit || q.consigne, fn); });
+}
+function carteDit() {
+  var n = etapes().filter(function (x) { return mem.fait[etat.age][x.id]; }).length;
+  return !n ? 'Touche l’oiseau sur fond jaune pour commencer.' : n === etapes().length ? 'Tu as réussi toutes les étapes ! Touche un oiseau pour rejouer.' : 'Touche l’oiseau sur fond jaune pour continuer, ou un oiseau qui a son étoile pour rejouer.';
+}
+function ditBravo() { return 'Bravo ! ' + $('#bravoTexte').textContent + ($('#paquet').hidden ? '' : ' Pour l’ouvrir, touche le bouton du paquet.') + ' ' + ($('#suivante').hidden ? 'Touche le bouton pour revoir toutes les étapes.' : 'Touche le bouton vert pour continuer.'); }
 function reussir() {
   var e = etape(), age = etat.age, dernier = etat.i === etapes().length - 1, adresse = '';
   etat.gen++; taire(); chut();
@@ -996,14 +1036,15 @@ function reussir() {
   var tous = etapes().every(function (x) { return mem.fait[age][x.id]; });
   $('#bravoSur').textContent = typo('Étape ' + (etat.i + 1) + ' réussie !');
   $('#bravoTitre').textContent = typo(e.titre);
-  $('#bravoTexte').textContent = typo((dernier ? (tous ? 'Tu as réussi toutes les étapes : ' + (age === 4 ? 'tu as une oreille de musicien !' : 'tu sais lire la musique !') : 'C’était la dernière étape. Il t’en reste à réussir sur le chemin.')
+  $('#bravoTexte').textContent = typo((dernier ? (tous ? 'Tu as réussi toutes les étapes : ' + (age === 4 ? 'tu as une oreille musicale !' : 'tu sais lire la musique !') : 'C’était la dernière étape. Il t’en reste à réussir sur le chemin.')
     : 'Tous les oiseaux sont revenus sur le fil. La suite t’attend : « ' + etapes()[etat.i + 1].titre + ' ».') + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
   $('#suivante').hidden = dernier;
   var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
   $('#bravoChoeur').innerHTML = [0, 1, 2, 3, 4].map(function (i) { return '<svg class="choriste chante c' + i + '" viewBox="-46 -40 92 76">' + oiseau(0, 0, { c: ARC[i + (age === 4 ? 0 : 2)], cls: 'fixe' }) + '</svg>'; }).join('');
   $('#bravo').hidden = false;
   son.fanfare(); feter(34);
-  if (age === 4) dire('Bravo ! ' + $('#bravoTexte').textContent);
+  $('#bravoEcouter').hidden = age !== 4 || sansVoix();
+  if (age === 4) dire.tard = setTimeout(function () { dire(ditBravo()); }, T(1300));   // après la fanfare
   ($('#suivante').hidden ? $('#versCarte') : $('#suivante')).focus();
 }
 
@@ -1015,7 +1056,7 @@ function montrer(ecran) {
   $('#bravo').hidden = true;
   $('#maison').hidden = ecran === 'accueil';
   $('#maison').setAttribute('aria-label', ecran === 'jeu' ? 'Revenir aux étapes' : 'Revenir à l’accueil');
-  $('#progres').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran !== 'jeu';
+  $('#progres').hidden = ecran !== 'jeu'; $('#redire').hidden = !(ecran === 'jeu' || ecran === 'carte' && etat.age === 4);
   if (ecran !== 'jeu') { etat.q = null; $('#scene').innerHTML = ''; }
   vie();
 }
@@ -1055,6 +1096,7 @@ function carte() {
   }).join('');
   soigner($('#etapes')); soigner($('#carteTitre')); taillerChemin();
   var p = $('#etapes .prochaine'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest' });
+  if (age === 4) dire(carteDit());
 }
 function ouvrirEtape(i) {
   etat.i = i; etat.acquis = 0; etat.dernier = ''; etat.serie = [];
@@ -1065,12 +1107,11 @@ function ouvrirEtape(i) {
 $('.ages').addEventListener('click', function (e) {
   var b = e.target.closest('.age'); if (!b) return;
   etat.age = +b.dataset.age; audio(); choisirVoix(); son.clic(); souffler(); carte();
-  if (etat.age === 4) dire('Touche un oiseau pour commencer.');
 });
 $('#heros').addEventListener('click', function (e) { var o = e.target.closest('[data-k]'); if (!o) return; taire(); ton(N[o.dataset.k].midi, 0, 0.6, 0.8); o.classList.remove('chante'); void o.offsetWidth; o.classList.add('chante'); clearTimeout(o.m); o.m = setTimeout(function () { o.classList.remove('chante'); }, 600); });
 $('#etapes').addEventListener('click', function (e) { var b = e.target.closest('.etape'); if (!b || b.disabled || etat.ecran !== 'carte' || performance.now() < etat.calme) return; audio(); son.clic(); ouvrirEtape(+b.dataset.i); });
 $('#maison').addEventListener('click', function () { if (performance.now() < etat.calme) return; souffler(); son.clic(); if (etat.ecran === 'jeu') carte(); else { montrer('accueil'); heros(); } });
-$('#redire').addEventListener('click', function () { if (etat.aide) dire(etat.aide.texte); else if (etat.q) dire(etat.q.dit || etat.q.consigne); });
+$('#redire').addEventListener('click', redire); $('#bravoEcouter').addEventListener('click', redire);
 $('#aideOk').addEventListener('click', function () { if (!etat.aide) return; son.clic(); fermerAide(); });
 $('#aideEcouter').addEventListener('click', function () { var a = etat.aide; if (!a || !a.demo) return; etat.gen++; taire(); chut(); $('#ruban').hidden = true; if (a.montrer) a.montrer(); a.demo(); });
 $('#suivante').addEventListener('click', function () { if ($('#bravo').hidden || etat.i + 1 >= etapes().length) return; son.clic(); ouvrirEtape(etat.i + 1); });

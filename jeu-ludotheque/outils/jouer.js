@@ -350,7 +350,7 @@ scene('le bouton retour pendant une partie, deux doigts, double toucher', async 
   await pause(p, 3000); ok(p.erreurs.length === 0, 'aucune minuterie de la partie quittée ne casse la suite');
   await p.goBack(); await p.waitForSelector('#etagere:not([hidden])');
   await p.goForward(); await p.waitForSelector('#prepa:not([hidden])'); ok(true, 'avancer : la préparation revient');
-  await controler(p, 'retours'); await p.context().close();
+  await pause(p, 900); await controler(p, 'retours'); await p.context().close();
 });
 
 scene('pannes : sauvegarde abîmée, mémoire interdite, pas de paquet.js, moins de mouvement', async function (t) {

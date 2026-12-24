@@ -38,13 +38,16 @@
     return r;
   }
   function meilleurs(notes) { return notes.filter(function (x) { return x.v === notes[0].v; }).map(function (x) { return x.c; }); }
-  function calcule(id, s, niveau, rng, ms) {
+  function calcule(id, s, niveau, rng, ms, parfait) {
     var J = R[id], cs = J.coups(s);
     if (cs.length < 2) return cs[0] || null;
     if (niveau === 1) return rng() < 0.2 ? auHasard(meilleurs(noter(J, s, cs, 1, {})), rng) : auHasard(cs, rng);
     if (niveau === 2) return rng() < 0.2 ? auHasard(cs, rng) : auHasard(meilleurs(noter(J, s, cs, 2, {})), rng);
     // réfléchi : de plus en plus profond tant qu'il reste du temps ; les coups sont retriés d'un tour sur l'autre
     var st = { limite: Date.now() + (ms || 280), n: 0, stop: false }, bon = noter(J, s, cs, 1, {}), max = PROFONDEUR[id] || 6;
+    // au morpion, qui calcule tout ne perd jamais : la troisième étoile serait impossible. Une fois sur deux, il ne voit que le coup suivant
+    // (il pare encore les menaces, mais on peut le battre en préparant deux lignes à la fois). Le conseil, lui, ne se trompe pas.
+    if (id === 'morpion' && !parfait && rng() < 0.5) max = 2;
     for (var p = 2; p <= max; p++) {
       var essai = noter(J, s, bon.map(function (x) { return x.c; }), p, st);
       if (!essai) break;
@@ -133,7 +136,7 @@
       return calcule(id, s, niveau, rng, ms);
     },
     // « montre-moi un bon coup » : ce que jouerait le réfléchi à la place du joueur
-    conseil: function (id, s, ms) { return IA.choisir(id, s, 3, Math.random, ms || 220); }
+    conseil: function (id, s, ms) { return id === 'morpion' ? calcule(id, s, 3, Math.random, ms || 220, true) : IA.choisir(id, s, 3, Math.random, ms || 220); }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = IA; else racine.IA = IA;
 })(typeof window !== 'undefined' ? window : this);

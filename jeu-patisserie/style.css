@@ -49,6 +49,7 @@ p, h1, h2 { margin: 0; }
 #ou .pts i.ici { background: var(--fraise); box-shadow: inset 0 0 0 calc(var(--u) * .35) var(--fraise2); transform: scale(1.25); }
 body:not([data-ecran="jeu"]) #ou + #redire { margin-left: auto; }
 body:not([data-ecran="jeu"]) #son { margin-left: auto; }
+body #redire:not([hidden]) + #son { margin-left: 0; }
 
 main { position: fixed; inset: 0; }
 main > section { position: absolute; inset: 0; padding: calc(var(--haut) + var(--u) * 8) calc(var(--u) * 2) calc(var(--bas) + var(--u) * 2); }
@@ -325,6 +326,7 @@ button.un:hover { transform: scale(1.1) rotate(-5deg); }
 .four .lueur { animation: lueur .7s ease-in-out infinite alternate; } @keyframes lueur { to { opacity: .72; } }
 .four .cuit { transform-box: fill-box; transform-origin: 50% 100%; animation: leve 2.3s ease-out both; } @keyframes leve { from { transform: scale(.7, .25); opacity: .6; } }
 .four .minuteur { transform-origin: 250px 42px; animation: tourne 2.3s linear both; } @keyframes tourne { to { transform: rotate(360deg); } }
+.conseil { width: min(92vw, calc(var(--u) * 70)); margin: calc(var(--u) * 1) 0 0 50%; transform: translateX(-50%); text-align: center; font-weight: 700; font-size: max(16px, calc(var(--u) * 2.6)); line-height: 1.25; }
 #fete.cuit .aufour { animation: sonne .5s; } @keyframes sonne { 25% { transform: rotate(-3deg) scale(1.04); } 75% { transform: rotate(3deg) scale(1.04); } }
 #fete.cuit .lueur { fill: #fff0b8; animation: none; opacity: 1; }
 #fete.sorti .aufour { transform: translateY(40%) scale(.2); opacity: 0; pointer-events: none; }

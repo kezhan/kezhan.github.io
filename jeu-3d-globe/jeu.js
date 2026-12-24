@@ -8,7 +8,7 @@
  */
 import { creerMonde, webglPossible, ecart } from './monde.js';
 import { PAYS, FLEUVES } from './terre.js';
-import { MISSIONS, LIEUX, NOMS_PAYS, NOMS_FLEUVES, ANIMAUX, ouVit, AFRIQUE, AMNORD } from './donnees.js';
+import { MISSIONS, LIEUX, NOMS_PAYS, ENCLAVES, NOMS_FLEUVES, ANIMAUX, ouVit, AFRIQUE, AMNORD } from './donnees.js';
 
 const $ = id => document.getElementById(id);
 const calme = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -148,7 +148,9 @@ function dansAnneau(a, lat, lon) {
   }
   return dedans;
 }
+const enclaveDe = (lat, lon) => ENCLAVES.find(e => dansAnneau(e.contour, lat, lon));
 function paysDe(lat, lon) {
+  if (enclaveDe(lat, lon)) return null;
   for (const id in PAYS) for (const a of PAYS[id]) if (dansAnneau(a, lat, lon)) return id;
   return null;
 }
@@ -195,7 +197,8 @@ function estBon(c, h) {
 }
 function decrire(h) {
   if (h.animal) return {nom: ANIMAUX.find(a => a.id === h.animal).nom};
-  const p = paysDe(h.lat, h.lon);
+  const p = paysDe(h.lat, h.lon), enclave = age === 7 && enclaveDe(h.lat, h.lon);
+  if (enclave) return {nom: enclave.nom};
   if (p && age === 7) return NOMS_PAYS[p];
   if (age === 7) for (const id in FLEUVES) if ((etape && etape.cible && etape.cible.g === 'fleuve') && versLigne(FLEUVES[id], h.lat, h.lon) <= 2.4) return {nom: NOMS_FLEUVES[id]};
   return LIEUX[h.code] || {nom: 'la mer'};
