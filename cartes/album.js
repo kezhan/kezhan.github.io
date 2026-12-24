@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var A = Album, classeur = A.un('.classeur'), ou = A.un('.ou'), avant = A.un('.avant'), apres = A.un('.apres-page'), ouvrir = A.un('.ouvrir');
-  var sorte = 'perso', page = 0, parPage = 1;
+  var sorte = 'perso', page = 0, parPage = 1, pret = false;
   try { sorte = sessionStorage.getItem('cartes-sorte') || 'perso'; } catch (e) { /* sans mémoire */ }
 
   // Les cartes gagnées d'abord, puis celles qui restent à gagner, chacune dans l'ordre de son numéro.
@@ -40,7 +40,7 @@
     var gagnee = !!A.lire().cartes[c.id], f = document.createElement('div');
     f.className = 'fiche';
     f.innerHTML = '<div class="grande">' + A.carte(c, { cachee: !gagnee }) + '</div><div class="savoir">' +
-      (gagnee ? '' : '<h2>Carte n° ' + c.numero + '</h2><p>Pas encore gagnée. Réussis un défi pour ouvrir un paquet !</p>') +
+      (gagnee ? '' : '<h2>Carte n° ' + c.numero + '</h2><p>Pas encore gagnée. Un défi, un combat ou un autre jeu réussi donne un paquet !</p>') +
       '<div class="boutons">' + (gagnee ? '<button type="button" class="rond ecoute" aria-label="Écouter">🔊</button>' : '<a class="gros or" href="defi.html" style="display:inline-flex;align-items:center;text-decoration:none">Défi</a>') +
       '<button type="button" class="gros fermer">Fermer</button>' +
       (gagnee ? '<a class="source" href="' + A.echappe(c.source) + '" target="_blank" rel="noopener">Source : Wikipédia</a>' : '') + '</div></div>';
@@ -73,9 +73,9 @@
   });
   ouvrir.addEventListener('click', function () { A.ouvrir(montrer); });
   window.addEventListener('resize', function () { mesurer(); montrer(); });
-  document.addEventListener('age', function () { page = 0; montrer(); if (!A.lire().depart) A.ouvrir(montrer); });   // l'album de l'autre enfant
+  document.addEventListener('joueur', function () { page = 0; montrer(); if (pret) A.demarrer(montrer); });   // l'album d'un autre personnage
 
   A.barre('index.html');
   mesurer(); montrer();
-  if (!A.lire().depart) A.ouvrir(montrer);   // la première visite : le paquet de départ
+  A.demarrer(function () { pret = true; montrer(); });   // la première visite : qui joue, puis le paquet de départ
 })();

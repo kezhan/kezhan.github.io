@@ -1,5 +1,5 @@
 // Ce que partagent les pages du jeu : l'album gardé dans le navigateur, le dessin d'une carte, la voix, les paquets.
-// Chaque enfant a son album (« cartes-album-4 », « cartes-album-7 ») : le bouton de l'âge dit qui joue.
+// Chaque personnage a son album (paquet.js, Joueurs) ; le bouton de la barre dit qui joue, et en change (joueurs.js).
 // Les autres jeux du site (même adresse) y posent des paquets à ouvrir : une chanson bien jouée au piano, par exemple.
 (function () {
   'use strict';
@@ -7,7 +7,7 @@
   CARTES.forEach(function (c, i) { c.numero = i + 1; PAR_ID[c.id] = c; });
 
   var secours = {};   // sans stockage (navigation privée stricte), l'album vit le temps de la page
-  function cle() { return CLE + '-' + age(); }
+  function cle() { var j = Joueurs.courant(); return j ? Joueurs.album(j) : CLE + '-' + age(); }
   function lire() {
     var a; try { a = JSON.parse(localStorage.getItem(cle()) || 'null'); } catch (e) { a = null; }
     a = a || secours[cle()] || {};
@@ -31,8 +31,9 @@
 
   var ageChoisi = (/[?&]age=([47])\b/.exec(location.search) || [])[1];   // un autre jeu envoie l'enfant vers son album
   if (ageChoisi) { try { localStorage.setItem('cartes-age', ageChoisi); } catch (e) { /* sans mémoire */ } }
-  function age() {
-    var a = ageChoisi;
+  function age() {   // '4' : ne lit pas encore ; '7' : lit et calcule
+    var a = ageChoisi, j = Joueurs.courant();
+    if (j) return Joueurs.tranche(j);
     try { a = localStorage.getItem('cartes-age') || localStorage.getItem('partitions-age') || a; } catch (e) { /* sans mémoire */ }
     return a === '4' ? '4' : '7';
   }
@@ -44,7 +45,16 @@
   function effet(c) {
     var e = c.effet;
     return e.plus ? '+' + nombre(e.plus) + ' PV à ta carte' : e.fois ? 'PV de ta carte × ' + e.fois : e.bouclier ? '−' + nombre(e.bouclier) + ' PV à la carte adverse' :
-      e.annule ? 'PV de la carte adverse × 0' : e.moitie ? 'PV de la carte adverse ÷ 2' : 'Manche annulée : personne ne marque';
+      e.annule ? 'PV de la carte adverse × 0' : e.moitie ? 'PV de la carte adverse ÷ 2' : 'Esquive : la prochaine attaque adverse rate';
+  }
+
+  // L'attaque et la défense d'une carte, d'après ses PV et sa famille : les unes frappent fort, les autres encaissent.
+  // Une étoile (gagnée au combat ou au Défi) ajoute un dixième à l'attaque.
+  var FRAPPE = ['feu', 'electrique', 'prehistoire', 'tenebres', 'cosmos', 'air'], ENCAISSE = ['terre', 'corps', 'vivant', 'eau', 'histoire', 'maths'];
+  function forces(c, etoiles) {
+    var f = FRAPPE.indexOf(c.famille) >= 0 ? [0.64, 0.08] : ENCAISSE.indexOf(c.famille) >= 0 ? [0.5, 0.16] : [0.56, 0.12], pas = c.pv < 3000 ? 10 : 100;
+    function rond(n) { return Math.round(n / pas) * pas; }
+    return { attaque: rond(c.pv * f[0] * (1 + (etoiles || 0) / 10)), defense: rond(c.pv * f[1]) };
   }
 
   // Le dessin d'une carte : tout se lit sur sa face (Kezhan, 22-12 : « plus de textes sur la carte », « plus de
@@ -62,7 +72,7 @@
       '<header><b class="nom">' + (o.cachee ? '???' : echappe(c.nom)) + '</b>' + (c.surnom && !o.cachee ? '<small class="surnom">' + echappe(c.surnom) + '</small>' : '') + '</header>' +
       '<div class="image"><img src="images/' + c.id + '.webp" alt="" loading="lazy" draggable="false" onerror="this.style.visibility=\'hidden\'">' +
       (o.cachee ? '' : '<span class="type">' + (perso ? echappe(c.type) : NOM_SORTE[c.sorte]) + '</span>') +
-      (perso && !o.cachee ? '<span class="pv"><small>PV</small> ' + nombre(c.pv) + '</span>' : '') + '</div>' + corps +
+      (perso && !o.cachee ? '<span class="pv"><small>PV</small> ' + nombre(c.pv) + '</span><span class="forces"><i>⚔️ ' + nombre(forces(c, etoiles).attaque) + '</i><i>🛡️ ' + nombre(forces(c, etoiles).defense) + '</i></span>' : '') + '</div>' + corps +
       '<footer><span>n° ' + c.numero + '</span><span class="etoiles">' + (o.cachee ? '' : '★'.repeat(etoiles) + '<i>' + '★'.repeat(3 - etoiles) + '</i>') + '</span></footer>' +
       '</div></article>';
   }
@@ -99,7 +109,10 @@
     ecrire(a); return neuve;
   }
   function etoile(id) { var a = lire(); if (a.cartes[id] && (a.cartes[id].e || 0) < 3) { a.cartes[id].e = (a.cartes[id].e || 0) + 1; ecrire(a); return true; } return false; }
-  function paquets(n) { var a = lire(); a.paquets = Math.max(0, a.paquets + n); ecrire(a); return a.paquets; }
+  function paquets(n) {   // n gagnés (avec leurs points), ou -n ouverts
+    var a = lire(); a.paquets = Math.max(0, a.paquets + n); if (n > 0) Joueurs.noterPaquets(a, n);
+    ecrire(a); document.dispatchEvent(new Event('points')); return a.paquets;
+  }
 
   // L'ouverture des paquets : les cartes gagnées arrivent face visible, sans rien retourner (Kezhan, 22-12 :
   // « retourner les cartes, ça sert à rien, non ? »). Le premier paquet est celui du départ (cinq cartes) ; un paquet
@@ -137,32 +150,31 @@
     lot();
   }
 
-  // La barre du haut, la même sur les quatre pages : où l'on est, les jeux, l'âge.
+  // La barre du haut, la même sur toutes les pages : où l'on est, les jeux, qui joue.
   function barre(ici) {
-    var pages = [['index.html', 'Album'], ['defi.html', 'Défi'], ['duel.html', 'Duel'], ['paires.html', 'Paires']];
+    var pages = [['index.html', 'Album'], ['defi.html', 'Défi'], ['duel.html', 'Combat'], ['paires.html', 'Paires'], ['progres.html', 'Progrès']];
     var h = document.createElement('header'); h.className = 'barre';
     h.innerHTML = '<a class="retour" href="../jeux/" aria-label="Tous les jeux">←</a><h1>Cartes des sciences</h1><nav>' +
       pages.map(function (p) { return '<a href="' + p[0] + '"' + (p[0] === ici ? ' aria-current="page"' : '') + ' data-page="' + p[0] + '">' + p[1] + '</a>'; }).join('') +
-      '</nav><div class="ages" role="group" aria-label="Âge"><button type="button" data-age="4">4 ans</button><button type="button" data-age="7">7 ans</button></div>';
+      '</nav><button type="button" class="qui" aria-label="Qui joue ? Changer de personnage"></button>';
     document.body.insertBefore(h, document.body.firstChild);
     function montrer() {
-      var a = age();
-      tous('.ages button', h).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.age === a)); });
-      un('[data-page="duel.html"]', h).hidden = a === '4';   // le duel compare de grands nombres : pour le grand
-      document.body.dataset.age = a;
+      document.body.dataset.age = age(); un('.qui', h).innerHTML = QuiJoue.bouton() + (Joueurs.courant() ? '<span class="pts">' + nombre(Joueurs.points()) + ' ⭐</span>' : '');
     }
-    tous('.ages button', h).forEach(function (b) {
-      b.addEventListener('click', function () {
-        try { localStorage.setItem('cartes-age', b.dataset.age); } catch (e) { /* sans mémoire */ }
-        ageChoisi = b.dataset.age;
-        if (ici === 'duel.html' && ageChoisi === '4') { location.href = 'index.html'; return; }
-        montrer(); document.dispatchEvent(new Event('age'));
-      });
+    un('.qui', h).addEventListener('click', function () {
+      var avant = JSON.stringify(Joueurs.courant());
+      QuiJoue.ouvrir(function () { montrer(); if (JSON.stringify(Joueurs.courant()) !== avant) document.dispatchEvent(new Event('joueur')); });
     });
     montrer();
+    document.addEventListener('joueur', montrer); document.addEventListener('points', montrer);
+  }
+  // Une page commence quand on sait qui joue, et quand le personnage a son paquet de départ.
+  function demarrer(suite) {
+    function depart() { document.body.dataset.age = age(); if (!lire().depart) ouvrir(suite); else suite(); }
+    if (Joueurs.courant()) depart(); else QuiJoue.ouvrir(function () { document.dispatchEvent(new Event('joueur')); depart(); });
   }
 
   window.Album = { lire: lire, ecrire: ecrire, un: un, tous: tous, nombre: nombre, hasard: hasard, melange: melange, faux: faux, echappe: echappe, age: age, rarete: rarete,
-    effet: effet, carte: carte, dire: dire, son: son, gagner: gagner, etoile: etoile, paquets: paquets, ouvrir: ouvrir, barre: barre, parId: PAR_ID,
+    effet: effet, carte: carte, dire: dire, son: son, gagner: gagner, etoile: etoile, paquets: paquets, ouvrir: ouvrir, barre: barre, demarrer: demarrer, forces: forces, parId: PAR_ID,
     persos: CARTES.filter(function (c) { return c.sorte === 'perso'; }), atouts: CARTES.filter(function (c) { return c.sorte !== 'perso'; }) };
 })();
