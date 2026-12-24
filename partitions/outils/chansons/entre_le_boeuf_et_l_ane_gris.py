@@ -1,5 +1,42 @@
 # Entre le bœuf et l'âne gris
 # En ré mineur : le chant tient entre ré et la (cinq doigts), sauf le ré aigu de « dort ».
+# Quatre couplets ; seuls les deux premiers vers changent, le refrain « Mille anges divins » revient.
+_REFRAIN = dict(
+    fr="Mille an- ges di- | vins, | mil- le sé- ra- | phins vo- lent à l'en- | tour de ce grand | Dieu d'a- | mour.",
+    en="Thou- sand an- gels | fly, | ser- a- phim on | high hov- er all a- | round our might- y | God of | love.",
+    it="Mil- le~an- giol di- | vin, | mil- le se- ra- | fin vo- la- no d'in- | tor- no al gran | Dio d'a- | mor.",
+    lb="Dau- send En- gel- | cher, | dau- send Se- ra- | phim flé- ie ron- de- | rëm ëm ei- se | Gott vu | Léift.",
+    de="Tau- send En- ge- | lein, | tau- send Se- ra- | phim schwe- ben rings um- | her um un- sern | Gott der | Lieb'.",
+    zh="千 万 小 天 | 使， | 千 万 炽 天 | 使， 轻 轻 飞 舞 | 在 仁 爱 的 | 天 主 | 旁。",
+)
+_VERS = [
+    dict(fr="En- tre le | bœuf et | l'â- ne | gris, dort, | dort, | dort le pe- tit | fils.",
+         en="Here by the | ox and | don- key | grey, sleeps, | sleeps, | sleeps the ti- ny | Child.",
+         it="Tra~il bue e~il | gri- gio | a- si- | nel, dor- | me, | dor- me~il Bam- bi- | nel.",
+         lb="Të- schent dem | Ochs an | Ie- sel | gro, schléift, | schléift, | schléift de klen- ge | Jong.",
+         de="Zwi- schen dem | Ochs und | E- sel | grau, schläft, | schläft, | schläft der klei- ne | Sohn.",
+         zh="牛 儿 灰 | 驴 站 | 在 两 | 旁， 睡， | 睡， | 睡 吧 小 圣 | 婴。"),
+    dict(fr="En- tre les | deux bras | de Ma- | rie, dort, | dort, | dort le fruit de | vie.",
+         en="Safe in the | arms of | Ma- ry | mild, sleeps, | sleeps, | sleeps the ho- ly | Child.",
+         it="Tra le due | brac- cia | di Ma- | ria, dor- | me, | dor- me~il Sal- va- | tor.",
+         lb="Do am Ma- | ri- a | sen- gem | Aarm, schléift, | schléift, | schléift de klen- ge | Jong.",
+         de="Sanft in Ma- | ri- as | Ar- men | warm, schläft, | schläft, | schläft der klei- ne | Sohn.",
+         zh="圣 母 玛 | 利 亚 | 怀 抱 | 中， 睡， | 睡， | 睡 吧 小 圣 | 婴。"),
+    dict(fr="En- tre les | ro- ses | et les | lys, dort, | dort, | dort le pe- tit | fils.",
+         en="Here 'mid the | ro- ses, | li- lies | white, sleeps, | sleeps, | sleeps the ti- ny | Child.",
+         it="Qui tra le | ro- se~e~i | gi- gli~in | fior, dor- | me, | dor- me~il Bam- bi- | nel.",
+         lb="Të- schent de | Rou- sen, | Li- li- | en, schléift, | schléift, | schléift de klen- ge | Jong.",
+         de="Zwi- schen den | Ro- sen, | Li- li- | en, schläft, | schläft, | schläft der klei- ne | Sohn.",
+         zh="玫 瑰 百 | 合 花 | 丛 中 | 间， 睡， | 睡， | 睡 吧 小 圣 | 婴。"),
+    dict(fr="En- tre les | pas- tou- | reaux jo- | lis, dort, | dort, | dort le pe- tit | fils.",
+         en="Here with the | shep- herds, | glad and | gay, sleeps, | sleeps, | sleeps the ti- ny | Child.",
+         it="Tra~i pa- sto- | rel- li | sì gen- | til, dor- | me, | dor- me~il Bam- bi- | nel.",
+         lb="Të- schent den | Hier- ten, | léif a | gutt, schléift, | schléift, | schléift de klen- ge | Jong.",
+         de="Zwi- schen den | Hir- ten, | lieb und | gut, schläft, | schläft, | schläft der klei- ne | Sohn.",
+         zh="可 爱 牧 | 童 围 | 在 身 | 旁， 睡， | 睡， | 睡 吧 小 圣 | 婴。"),
+]
+_COUPLETS = [{l: v[l] + ' ' + _REFRAIN[l] for l in v} for v in _VERS]
+
 CHANSON = dict(
   titre="Entre le bœuf et l'âne gris",
   dessin='🐮',
@@ -25,38 +62,8 @@ CHANSON = dict(
   accords="""
     Dm*4 | Dm*4 | Dm*4 | A*4 | Dm*4 | F*4 | Dm*4 | A*4 |
     Dm*4 | Gm*4 | Dm*4 | Dm*4 | Dm*4 | Dm*4 | Dm*2 A*2 | Dm*4""",
-  paroles=dict(
-    fr="""
-        En- tre le | bœuf et | l'â- ne | gris,
-        dort, | dort, | dort le pe- tit | fils.
-        Mille an- ges di- | vins, | mil- le sé- ra- | phins
-        vo- lent à l'en- | tour de ce grand | Dieu d'a- | mour.""",
-    en="""
-        Here by the | ox and | don- key | grey,
-        sleeps, | sleeps, | sleeps the ti- ny | Child.
-        Thou- sand an- gels | fly, | ser- a- phim on | high
-        hov- er all a- | round our might- y | God of | love.""",
-    it="""
-        Tra~il bue e~il | gri- gio | a- si- | nel,
-        dor- | me, | dor- me~il Bam- bi- | nel.
-        Mil- le~an- giol di- | vin, | mil- le se- ra- | fin
-        vo- la- no d'in- | tor- no al gran | Dio d'a- | mor.""",
-    lb="""
-        Të- schent dem | Ochs an | Ie- sel | gro,
-        schléift, | schléift, | schléift de klen- ge | Jong.
-        Dau- send En- gel- | cher, | dau- send Se- ra- | phim
-        flé- ie ron- de- | rëm ëm ei- se | Gott vu | Léift.""",
-    de="""
-        Zwi- schen dem | Ochs und | E- sel | grau,
-        schläft, | schläft, | schläft der klei- ne | Sohn.
-        Tau- send En- ge- | lein, | tau- send Se- ra- | phim
-        schwe- ben rings um- | her um un- sern | Gott der | Lieb'.""",
-    zh="""
-        牛 儿 灰 | 驴 站 | 在 两 | 旁，
-        睡， | 睡， | 睡 吧 小 圣 | 婴。
-        千 万 小 天 | 使， | 千 万 炽 天 | 使，
-        轻 轻 飞 舞 | 在 仁 爱 的 | 天 主 | 旁。""",
-  ),
+  paroles=_COUPLETS[0],
+  couplets=_COUPLETS[1:],
   niveaux={
     # La main gauche berce en croches
     8: dict(pedale=True,
