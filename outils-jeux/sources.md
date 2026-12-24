@@ -251,3 +251,60 @@ Les évidences (« le couteau coupe ») ne sont pas listées.
 | La pierre ponce flotte grâce à ses bulles | confirmé | [Ponce, Futura](https://www.futura-sciences.com/planete/definitions/geologie-ponce-508/) | extrait |
 | Obsidienne : verre de volcan refroidi vite | confirmé | [Roches volcaniques, StudySmarter](https://www.studysmarter.fr/resumes/geographie/geosciences/roches-volcaniques/) | extrait |
 | Piton de la Fournaise | non confirmé | pas cherché plus loin | — |
+
+## jeu-histoire
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Feu maîtrisé il y a environ 400 000 ans | confirmé | [Terra Amata, Ville de Nice](https://www.nice.fr/lieux/musee-terra-amata/) | extrait |
+| Lascaux : environ 20 000 ans | confirmé | [Lascaux, Drac Nouvelle-Aquitaine](https://www.culture.gouv.fr/regions/drac-nouvelle-aquitaine/actualites/la-grotte-de-lascaux-nous-emerveille-depuis-80-ans) | extrait |
+| Roue vers 3500 av. J.-C. | confirmé | [Invention de la roue, Futura](https://www.futura-sciences.com/sciences/questions-reponses/histoire-date-invention-roue-6799/) | extrait |
+| Écriture en Mésopotamie | confirmé | [Inventions mésopotamiennes, World History Encyclopedia](https://www.worldhistory.org/trans/fr/2-1859/inventions-mesopotamiennes/) | extrait |
+| Le chat et la déesse Bastet | confirmé | [Bastet, World History Encyclopedia](https://www.worldhistory.org/trans/fr/1-15010/bastet/) | extrait |
+| Gaulois : le casque ailé est une légende | confirmé | [Idées reçues sur les Gaulois, Ville de Paris](https://www.paris.fr/pages/5-idees-recues-sur-les-gaulois-27406) | extrait |
+| Gaulois : cochons d’élevage, peu de sanglier | confirmé | [Archéozoologie, Inrap](https://www.inrap.fr/sites/inrap.fr/files/atoms/files/archeozoologie_inrap_octobre2013.pdf) ; [Le sanglier, Slate](https://www.slate.fr/societe/les-gaulois-mangeaient-vraiment-sanglier-oui-non-alimentation-histoire) | extrait |
+| Les menhirs sont bien plus vieux que les Gaulois | confirmé | [Alignements de Carnac, Morbihan Tourisme](https://morbihan.com/decouvrir/le-morbihan-et-ses-perles-bretonnes/56-bonnes-raisons-de-venir/les-alignements-de-carnac) | extrait |
+| Boussole : née en Chine, en Europe plus de mille ans après les Romains | confirmé (premier écrit en Europe vers 1190) | [Boussole, Universalis](https://www.universalis.fr/encyclopedie/boussole/) | extrait |
+| Colomb en 1492 ; maïs, tomate, pomme de terre et cacao viennent d’Amérique | confirmé | [Échange colombien, World History Encyclopedia](https://www.worldhistory.org/trans/fr/1-20738/echange-colombien/) | extrait |
+| Gutenberg vers 1450 ; on imprimait déjà en Asie | confirmé | [Printing press, Live Science](https://www.livescience.com/43639-who-invented-the-printing-press.html) | extrait |
+| Machine à vapeur il y a environ 250 ans ; premier avion en 1903 | confirmé | [Inventions, Interesting Engineering](https://interestingengineering.com/lists/35-inventions-that-changed-the-world) | extrait |
+| Téléphone 1876, ampoule 1879 | confirmé | [Telephone and light patents, National Archives](https://www.archives.gov/education/lessons/telephone-light-patents) | extrait |
+| TGV en 1981 | confirmé | [Mise en service du TGV, Universalis](https://www.universalis.fr/encyclopedie/mise-en-service-du-t-g-v/) | extrait |
+| Tonneaux gaulois en bois | non confirmé | pas cherché plus loin | — |
+| Agriculture il y a environ 10 000 ans | confirmé (de 10 000 à 12 000 ans selon la définition) | [Néolithisation, Universalis](https://www.universalis.fr/encyclopedie/neolithisation-proche-orient-et-turquie-orientale/3-l-apparition-de-la-production-de-subsistance-8300-a-7500-av-j-c/) | extrait |
+| Premiers trains vers 1830 | confirmé | [Premier transport ferroviaire de voyageurs, Universalis](https://www.universalis.fr/encyclopedie/premier-transport-ferroviaire-de-voyageurs/2-des-innovations-majeures/) | extrait |
+| Traverser la France à cheval : plus de deux semaines | non confirmé | pas cherché plus loin | — |
+| Le stylo à bille se répand vers 1950 | confirmé | [Bic Cristal, Le Tribunal du Net](https://www.letribunaldunet.fr/insolite/bic-cristal-1950-histoire-stylo-ecole.html) | extrait |
+| La télévision entre dans les maisons vers 1950 | non confirmé | pas cherché plus loin | — |
+
+## jeu-3d-egypte
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Khéops : environ 147 m, plus de deux millions de blocs | confirmé | [Pyramide de Khéops, Vikidia](https://fr.vikidia.org/wiki/Pyramide_de_Kh%C3%A9ops) ; [Grande Pyramide, World History Encyclopedia](https://www.worldhistory.org/trans/fr/1-15578/grande-pyramide-de-gizeh/) | extrait |
+| Il y a environ 4 600 ans | confirmé (les extraits disent « plus de 4 500 ans » et « vers 2600 av. J.-C. ») | [Diary of Merer, Wikipédia](https://en.wikipedia.org/wiki/Diary_of_Merer) | extrait |
+| La plus haute construction du monde pendant 3 800 ans | confirmé | [Grande Pyramide, Catraca Livre](https://catracalivre.com.br/noticias/grande-piramide-gize-foi-construcao-alta-mundo-cerca/) | extrait |
+| Sable mouillé devant les traîneaux | confirmé | [Egyptian pyramids, université d’Amsterdam](https://iop.uva.nl/content/news/2014/00/prl-egyptian-pyramids.html) | extrait |
+| Journal de Merer, papyrus trouvé en 2013 | confirmé | [Wadi al-Jarf, Smithsonian Magazine](https://www.smithsonianmag.com/history/ancient-egypt-shipping-mining-farming-economy-pyramids-wadi-al-jarf-papyri-180956619/) | extrait |
+| Des ouvriers, pas des esclaves | confirmé | [Who built the pyramids?, Harvard Magazine](https://www.harvardmagazine.com/2003/07/who-built-the-pyramids-html) | extrait |
+| Pierre de Rosette : 1799, trois écritures ; Champollion 1822 | confirmé | [Rosetta Stone, Smithsonian Magazine](https://www.smithsonianmag.com/history/rosetta-stone-hieroglyphs-champollion-decipherment-egypt-180980834/) | extrait |
+| Trois saisons liées au Nil | confirmé | [Telling time, The Met](https://www.metmuseum.org/fr/essays/telling-time-in-ancient-egypt) | extrait |
+| Barrage d’Assouan (1970) : plus de crue | confirmé | [Aswan High Dam, History](https://www.history.com/this-day-in-history/July-21/aswan-high-dam-completed) | extrait |
+| Grande galerie : plus de 8 m de haut | non confirmé | les extraits donnent la longueur (47 m), pas la hauteur | — |
+| Pas encore de dromadaires au temps des pyramides | confirmé (arrivés surtout au Ier millénaire av. J.-C. ; l’UCL signale de rares traces plus anciennes) | [Camel, UCL](https://www.ucl.ac.uk/museums-static/digitalegypt//foodproduction/camel.html) ; [Les vaisseaux du désert, OpenEdition](https://books.openedition.org/momeditions/8457) | extrait |
+| Kémet, « la terre noire » | confirmé | [Kemet, History Collection](https://historycollection.com/kemet-ancient-egypt-real-name-black-land/) | extrait |
+| Djéser : six étages | non confirmé | pas cherché plus loin | — |
+
+## jeu-3d-globe
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Everest : 8 849 m | confirmé | [Everest, RTBF](https://www.rtbf.be/article/le-mont-everest-prend-de-la-hauteur-son-altitude-fixee-desormais-a-8849-metres-10648952) | extrait |
+| Nil et Amazone : lequel est le plus long se discute ; l’Amazone a le plus d’eau | confirmé | [Plus long fleuve, Futura](https://www.futura-sciences.com/planete/questions-reponses/environnement-plus-long-fleuve-monde-8396/) ; [Débit des fleuves, Atlasocio](https://atlasocio.com/classements/geographie/fleuves/classement-fleuves-par-debit-monde.php) | extrait |
+| Andes : plus longue chaîne de montagnes | confirmé | [Andes, Futura](https://www.futura-sciences.com/planete/questions-reponses/planete-plus-longue-chaine-montagnes-monde-17063/) | extrait |
+| Sahara : plus grand désert chaud ; Antarctique : plus grand désert | confirmé | [Déserts, Futura](https://www.futura-sciences.com/planete/questions-reponses/desert-plus-grand-desert-monde-6898/) | extrait |
+| Pacifique : le plus grand océan | confirmé | [Océans, Atlasocio](https://atlasocio.com/classements/geographie/oceans/classement-oceans-par-superficie.php) | extrait |
+| Près de 3 km de glace au pôle Sud | non confirmé | l’extrait donne la moyenne (2 200 à 2 600 m) et le maximum, pas la valeur au pôle | — |
+| Équateur : environ 40 000 km | confirmé | [Équateur, Vikidia](https://fr.vikidia.org/wiki/%C3%89quateur_terrestre) | extrait |
+| Brasília, capitale depuis 1960 | non confirmé | pas cherché plus loin | — |
+| Plus de la moitié des humains vivent en Asie | confirmé | [Répartition de la population, Ined](https://www.ined.fr/fr/tout-savoir-population/memos-demo/paroles-chercheurs/geraldine-duthe-et-valerie-golaz/) | extrait |
