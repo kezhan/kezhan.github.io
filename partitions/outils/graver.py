@@ -255,6 +255,77 @@ def main_droite(style, S, prises=()):
     return ' '.join(out)
 
 
+# ---------------------------------------------------------------- les couplets, déroulés l'un après l'autre
+def coupe(jetons, t):
+    """l'endroit où couper au temps t (rang du jeton), ou None si une note ou un triolet passe par-dessus"""
+    i = next((i for i, j in enumerate(jetons) if 't' in j and j['t'] >= t), len(jetons))
+    if i < len(jetons) and jetons[i]['t'] != t:
+        return None
+    avant = [j for j in jetons[:i] if 't' in j]
+    if avant and avant[-1]['t'] + avant[-1]['d'] != t:
+        return None
+    k = i
+    while k and 't' not in jetons[k - 1] and jetons[k - 1]['brut'].strip() not in ('|', '}'):
+        k -= 1   # clef, octave, début de triolet : ils vont avec la suite
+    ouverts = sum(('{' in j['brut']) - (j['brut'].strip() == '}') for j in jetons[:k] if 'brut' in j)
+    return None if ouverts else k
+
+
+def etat(jetons, clef):
+    """la clef et l'octave en vigueur à la fin de ces jetons"""
+    oct_ = '\\ottava #0'
+    for j in jetons:
+        b = j.get('brut', '')
+        if '\\clef' in b: clef = b.strip()
+        if '\\ottava' in b: oct_ = b.strip()
+    return clef, oct_
+
+
+def derouler(n, autre, nb, S):
+    """la chanson entière : l'introduction, puis les nb couplets, puis la fin. `autre` : le niveau d'où viennent les couplets du milieu"""
+    mes, lev, total = S['mesure'], S['levee'], S['total']
+    mains = ['jd', 'jg'] if n.get('jg') else ['jd']
+    source = [autre if autre and i % 2 and i < nb - 1 else n for i in range(nb)]
+
+    def bornes(x, m, fin):
+        a, b = coupe(x[m], x['intro']), coupe(x[m], x['intro'] + fin)
+        if a is None or b is None:
+            raise Faute('niveau %d : une note passe par-dessus le début ou la fin du chant, impossible d\'y enchaîner les couplets' % x['k'])
+        return a, b
+    chante = max(e['fin'] for e in S['chant'])
+    sorties, debuts, t = {m: list(n[m][:bornes(n, m, total)[0]]) for m in mains}, [], n['intro']
+    for i, x in enumerate(source):
+        fin, repos = total, F(0)
+        if lev and i < nb - 1:   # la levée du couplet suivant prend la place du dernier silence, sinon on ajoute une mesure
+            if chante <= total - lev and all(coupe(x[m], x['intro'] + total - lev) is not None for m in mains):
+                fin = total - lev
+            else:
+                repos = mes - lev
+        debuts.append(t)
+        for m in mains:
+            a, b = bornes(x, m, fin)
+            clef = '\\clef treble' if m == 'jd' else '\\clef bass'
+            avant, apres = etat(sorties[m], clef), etat(x[m][:a], clef)
+            sorties[m] += [{'brut': z} for y, z in zip(avant, apres) if y != z]
+            if m == 'jd':
+                sorties[m].append({'brut': '\\mark \\markup \\circle \\bold "%d"' % (i + 1)})
+            bout = [dict(j, t=j['t'] - x['intro'] + t) if 't' in j else j for j in x[m][a:b]]
+            if i < nb - 1:
+                dernier = next((j for j in reversed(bout) if 't' in j), None)
+                if dernier: dernier['lie'] = False
+            sorties[m] += bout
+            z = t + fin
+            for d in couper(repos):
+                sorties[m].append({'t': z, 'd': d, 'h': [], 'v': VALEURS[d], 'lie': False, 'suite': ''}); z += d
+        t += fin + repos
+    plus = t - n['intro'] - total
+    for m in mains:
+        a, b = bornes(n, m, total)
+        n['_' + m] = sorties[m] + [dict(j, t=j['t'] + plus) if 't' in j else j for j in n[m][b:]]
+    n['debuts'] = debuts
+    return plus
+
+
 # ---------------------------------------------------------------- une chanson
 def syllabes(texte):
     return [x for x in texte.replace('|', ' ').split()]
@@ -282,18 +353,24 @@ def preparer(nom):
     cinqn = jouees(cinq)
     if [(e['t'], e['fin']) for e in cinqn] != [(e['t'], e['fin']) for e in chant] and [e['t'] for e in cinqn] != [e['t'] for e in chant]:
         raise Faute('cinq_doigts : le rythme doit être celui de la mélodie')
-    paroles = {}
-    for l, _ in LANGUES:
-        t = c['paroles'].get(l)
+    def lire_paroles(source, ou):
+      paroles = {}
+      for l, _ in LANGUES:
+        t = source.get(l)
         if not t:
-            dit.append('paroles : il manque %s' % l); continue
+            dit.append('%s : il manque %s' % (ou, l)); continue
         s = syllabes(t)
         if len(s) != len(chant):
             lignes, k = [], 0
             for li in t.strip().split('\n'):
                 z = len(syllabes(li)); lignes.append('    notes %d à %d : %s' % (k + 1, k + z, li.strip())); k += z
-            raise Faute('paroles %s : %d syllabes pour %d notes\n%s' % (l, len(s), len(chant), '\n'.join(lignes)))
+            raise Faute('%s %s : %d syllabes pour %d notes\n%s' % (ou, l, len(s), len(chant), '\n'.join(lignes)))
         paroles[l] = s
+      return paroles
+    paroles = lire_paroles(c['paroles'], 'paroles')
+    strophes = [paroles] + [lire_paroles(x, 'couplet %d' % i) for i, x in enumerate(c.get('couplets', []), 2)]
+    if len(strophes) == 1:
+        dit.append('couplets : un seul couplet (normal si la chanson n\'en a pas d\'autre)')
     doigts = c.get('doigts', '').split()
     if doigts and len(doigts) != len(chant):
         raise Faute('doigts : %d pour %d notes' % (len(doigts), len(chant)))
@@ -359,6 +436,18 @@ def preparer(nom):
             if tg != td:
                 raise Faute('niveau %d : la main droite a %s noires, la gauche %s' % (k, float(td), float(tg)))
             mains.append(n['jg'])
+        for l, ds in zip(mains, (n.get('doigts'), n.get('doigts_mg'))):   # chaque doigt sur sa note, avant de dérouler
+            jouees(l); vus, ds = set(), iter(ds.split() if isinstance(ds, str) else ds or [])
+            for j in l:
+                if j.get('h') and id(j['n'][0]) not in vus:
+                    j['doigt'] = next(ds, '.'); vus.add(id(j['n'][0]))
+        n['total'], n['intro'], n['debuts'] = td, intro, [intro]
+        if k >= 8 and len(strophes) > 1:
+            autre = niveaux[8 - 1] if k == 10 else None
+            if autre and autre.get('tonalite') != n.get('tonalite'):
+                autre = None
+            td += derouler(n, autre, len(strophes), S)
+            mains = [n['_jd']] + ([n['_jg']] if n.get('jg') else [])
         notes = []
         for x, l in enumerate(mains):
             for e in jouees(l):
@@ -379,9 +468,8 @@ def preparer(nom):
             if (e['t'], e['m']) in vus:
                 dit.append('niveau %d, temps %s : %s est joué par les deux mains à la fois' % (k, float(e['t']), e['h']))
             vus[e['t'], e['m']] = 1
-        n['notes'], n['total'], n['intro'] = notes, td, intro
-        if n.get('doigts') and isinstance(n['doigts'], str):
-            n['doigts'] = n['doigts'].split()
+        n['notes'], n['total'] = notes, td
+        n['ecrit'] = mains
         # le chant doit s'entendre : chaque note de la mélodie se retrouve à son moment, à l'octave près
         if k >= 3 and not n.get('libre'):
             ici = {}
@@ -393,13 +481,13 @@ def preparer(nom):
         if td < total + intro and k > 1:
             raise Faute('niveau %d : plus court que la chanson' % k)
         niveaux.append(n)
-    S.update(c=c, nom=nom, paroles=paroles, niveaux=niveaux, a=a, b=b)
+    S.update(c=c, nom=nom, paroles=paroles, strophes=strophes, niveaux=niveaux, a=a, b=b)
     return S, dit
 
 
 # ---------------------------------------------------------------- vers LilyPond
-def ly_main(jetons, k, doigts=None):
-    out, q, vus = [], 0, set()
+def ly_main(jetons, k):
+    out, vus = [], set()
     for j in jetons:
         if 'brut' in j:
             out.append(j['brut']); continue
@@ -410,10 +498,8 @@ def ly_main(jetons, k, doigts=None):
             r, v, b = COULEURS[h[0]]
             tetes.append("\\tweak output-attributes #'((class . \"tete\") (data-c . \"%d\") (data-n . \"%d\")) \\tweak color #(rgb-color %s %s %s) %s" % (k - 1, e['i'], r, v, b, h))
         d = ''
-        if doigts and j['n'][0]['i'] not in vus:
-            if q < len(doigts) and doigts[q] in '12345':
-                d = '^' + doigts[q]
-            q += 1
+        if j['n'][0]['i'] not in vus and j.get('doigt', '.') in '12345':
+            d = '^' + j['doigt']
         vus.add(j['n'][0]['i'])
         out.append('<' + ' '.join(tetes) + '>' + j['v'] + d + j['suite'] + ('~' if j['lie'] else ''))
     return ' '.join(out)
@@ -429,14 +515,15 @@ def ly_paroles(S, n):
         nonlocal t
         if x > t:
             out.append('\\skip 1*%s' % ((x - t) / 4)); t = x
-    for i, e in enumerate(chant):
-        mots = [(z, S['paroles'][l][i]) for z, (l, _) in enumerate(LANGUES) if l in S['paroles'] and S['paroles'][l][i] != '_']
-        if not mots:
-            continue
-        vers(e['t'] + n['intro'])
-        suiv = chant[i + 1]['t'] if i + 1 < len(chant) else e['fin']
-        out.append('\\markup \\overlay { %s }1*%s' % (' '.join('\\with-color #(rgb-color 0.00%d 0 0) \\center-align "%s"' % (z + 1, m.replace('~', '\u00a0').replace('"', '\\"')) for z, m in mots), (suiv - e['t']) / 4))
-        t += suiv - e['t']
+    for debut, strophe in zip(n['debuts'], S['strophes']):
+        for i, e in enumerate(chant):
+            mots = [(z, strophe[l][i]) for z, (l, _) in enumerate(LANGUES) if l in strophe and strophe[l][i] != '_']
+            if not mots:
+                continue
+            vers(e['t'] + debut)
+            suiv = chant[i + 1]['t'] if i + 1 < len(chant) else e['fin']
+            out.append('\\markup \\overlay { %s }1*%s' % (' '.join('\\with-color #(rgb-color 0.00%d 0 0) \\center-align "%s"' % (z + 1, m.replace('~', '\u00a0').replace('"', '\\"')) for z, m in mots), (suiv - e['t']) / 4))
+            t += suiv - e['t']
     return ' '.join(out)
 
 
@@ -460,11 +547,11 @@ def partition(S, n):
     tete = '\\time %d/%d' % (S['a'], S['b']) + (' \\partial 1*%s' % (S['levee'] / 4) if S['levee'] else '')
     ton = '\\key %s' % n.get('tonalite', c.get('tonalite', 'c \\major'))
     gros = "\\with { \\override Fingering.font-size = #-1 \\override Fingering.padding = #0.5 } " if n.get('noms') else ''   # les débutants lisent d'abord le doigt
-    droite = '\\new Staff %s{ \\clef treble %s %s %s \\bar "|." }' % (gros, ton, tete, ly_main(n['jd'], k, n.get('doigts')))
+    droite = '\\new Staff %s{ \\clef treble %s %s %s \\bar "|." }' % (gros, ton, tete, ly_main(n['ecrit'][0], k))
     noms = '\\new Lyrics \\with { \\override LyricText.font-size = #3.4 \\override LyricText.font-series = #\'bold } \\lyricmode { %s }' % ly_noms(S, n) if n.get('noms') else ''
     par = '\\new Lyrics \\with { \\override LyricText.font-size = #1.2 \\override LyricText.self-alignment-X = #0 \\override VerticalAxisGroup.nonstaff-relatedstaff-spacing.padding = #0.7 } \\lyricmode { %s }' % ly_paroles(S, n)
     if n.get('mg'):
-        g = '\\new Staff { \\clef bass %s %s %s \\bar "|." }' % (ton, tete, ly_main(n['jg'], k, n.get('doigts_mg')))
+        g = '\\new Staff { \\clef bass %s %s %s \\bar "|." }' % (ton, tete, ly_main(n['ecrit'][1], k))
         corps = '\\new PianoStaff << %s %s %s >>' % (droite, par, g)
     else:
         corps = '<< %s %s %s >>' % (droite, noms, par)
@@ -546,8 +633,10 @@ def page(S):
         for e in n['notes']:
             x = [round(float(e['t']) * noire, 3), round(float(e['fin'] - e['t']) * noire, 3), e['m'], e['main']]
             if n.get('pedale'):   # la pédale : la note sonne jusqu'au prochain accord
-                a = [y for y in S['accords'] if y['t'] + n['intro'] <= e['t'] < y['t'] + y['d'] + n['intro']]
-                fin = a[0]['t'] + a[0]['d'] + n['intro'] if a else (e['t'] - S['levee']) // S['mesure'] * S['mesure'] + S['mesure'] + S['levee']
+                ici = max([d for d in n['debuts'] if d <= e['t']], default=None)
+                a = [y for y in S['accords'] if ici is not None and y['t'] + ici <= e['t'] < y['t'] + y['d'] + ici]
+                pas = F(2) if S['mesure'] == 4 else S['mesure']   # hors du chant, on change de pédale au moins toutes les deux noires en 4/4
+                fin = a[0]['t'] + a[0]['d'] + ici if a else (e['t'] - S['levee']) // pas * pas + pas + S['levee']
                 if fin > e['fin']:
                     x.append(round(float(fin - e['t']) * noire, 3))
             l.append(x)

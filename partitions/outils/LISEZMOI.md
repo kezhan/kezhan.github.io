@@ -50,6 +50,11 @@ Les niveaux bas doivent rester vraiment simples.
 - `paroles` : pour chaque langue `fr en it lb de zh`, **exactement une syllabe par note jouée de `melodie`** (une note liée à la précédente ne compte pas).
   Séparées par des espaces ; un tiret en fin de syllabe quand le mot continue (`Frè- re`) ; `~` pour une espace dans la même note (`vous~?`, `l'a~mi`) ;
   `_` pour une note sans syllabe (mélisme). Les `|` et les retours à la ligne sont libres, mettez-en pour vous relire. Le graveur compte et refuse en montrant chaque ligne.
+- `couplets=[dict(fr=…, en=…, it=…, lb=…, de=…, zh=…), …]` : les couplets 2, 3, 4… (le premier est `paroles`), même règle : une syllabe par note de `melodie`.
+  **Les niveaux 8, 9 et 10 déroulent alors la chanson entière** : introduction, tous les couplets l'un après l'autre (numérotés), puis la fin écrite à la main.
+  Au niveau 10, les couplets du milieu de rang pair prennent la musique du niveau 9, pour varier. Les niveaux 1 à 7 gardent le premier couplet.
+  Mettre tous les couplets que l'on chante couramment (six en tout au plus ; au-delà, choisir ceux qui racontent l'histoire jusqu'au bout), dans les six langues.
+  « Une note passe par-dessus le début ou la fin du chant » : couper cette note en deux, liées par `~`, à l'endroit où le chant commence ou finit.
 - `niveaux={k: dict(md=..., mg=..., tempo=..., intro=..., pedale=True, doigts=..., libre=True, noms=True)}` remplace le niveau k.
   `md` et `mg` doivent avoir la même durée. `intro` = durée, en noires (mesures entières), ajoutée avant le chant : les paroles sont décalées d'autant.
   `mg` peut aussi être le nom d'un accompagnement fabriqué : `tenue quinte accords boum roule arpege torrent`.
