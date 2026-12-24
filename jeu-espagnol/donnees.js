@@ -1,7 +1,8 @@
 // ¡Hola! La fiesta des mots : tout l'espagnol du jeu (espagnol d'Espagne, relu mot par mot et contrôlé par verifier.js).
 // Chaque nom porte son genre (m ou f) et son pluriel ; l'article, « un / una » et l'accord de l'adjectif en sont déduits, jamais écrits à la main.
 // La prononciation « à la française » sert quand l'appareil n'a pas de voix espagnole : la syllabe en CAPITALES est celle qu'on appuie,
-// « rh » est le son raclé de la jota, « rr » un r bien roulé.
+// « rh » est le son raclé de la jota, « rr » un r bien roulé. Le z et le c doux sont notés « ss », comme en Amérique et en Andalousie
+// (dans le reste de l'Espagne, on met la langue entre les dents) : la fiche « Où parle-t-on espagnol ? » le dit à l'enfant.
 (function () {
   'use strict';
   var MOTS = {}, THEMES = {};
@@ -181,7 +182,7 @@
   var DIALOGOS = {
     nombre: { titre: 'Deux enfants se rencontrent à la fête.', l: [['¡Hola! ¿Cómo te llamas?', 'Bonjour ! Comment t’appelles-tu ?'], ['Me llamo Luz. ¿Y tú?', 'Je m’appelle Luz. Et toi ?'], ['Me llamo Leo.', 'Je m’appelle Leo.'], ['¡Mucho gusto, Leo!', 'Enchantée, Leo !']] },
     edad: { titre: 'On se demande son âge.', l: [['¿Cuántos años tienes?', 'Quel âge as-tu ?'], ['Tengo siete años. ¿Y tú?', 'J’ai sept ans. Et toi ?'], ['Tengo ocho años.', 'J’ai huit ans.']] },
-    mercado: { titre: 'Au marché, on achète des pommes.', l: [['¡Buenos días! Quiero tres manzanas, por favor.', 'Bonjour ! Je veux trois pommes, s’il te plaît.'], ['Aquí tienes. ¿Algo más?', 'Voilà. Autre chose ?'], ['No, gracias. ¿Cuánto cuesta?', 'Non, merci. Combien ça coûte ?'], ['Cuesta dos euros.', 'Ça coûte deux euros.']] },
+    mercado: { titre: 'Au marché, on achète des pommes.', l: [['¡Buenos días! Quiero tres manzanas, por favor.', 'Bonjour ! Je veux trois pommes, s’il te plaît.'], ['Aquí tienes. ¿Algo más?', 'Voilà. Autre chose ?'], ['No, gracias. ¿Cuánto es?', 'Non, merci. Ça fait combien ?'], ['Son dos euros.', 'Ça fait deux euros.']] },
     tiempo: { titre: 'Quel temps fait-il pour la fête ?', l: [['¿Qué tiempo hace hoy?', 'Quel temps fait-il aujourd’hui ?'], ['Hace sol y hace calor.', 'Il y a du soleil et il fait chaud.'], ['¡Qué bien! Vamos a la fiesta.', 'Chouette ! Allons à la fête.']] },
     fiesta: { titre: 'La fête se termine.', l: [['¿Te gusta la fiesta?', 'Tu aimes la fête ?'], ['¡Sí, me gusta mucho! Gracias.', 'Oui, je l’aime beaucoup ! Merci.'], ['¡De nada! ¡Hasta mañana!', 'De rien ! À demain !']] }
   };
@@ -214,7 +215,7 @@
     { q: 'Dans quel pays se trouve la ville de Madrid ?', bon: 'En Espagne', x: ['Au Mexique', 'En Argentine'], dit: 'Madrid est la capitale de l’Espagne : « España ».', img: 'f_es' },
     { q: 'L’espagnol se parle dans une vingtaine de pays. Sur quel continent y en a-t-il le plus ?', bon: 'En Amérique', x: ['En Asie', 'En Afrique'], dit: 'Mexique, Colombie, Argentine, Pérou, Chili, Cuba… presque tous sont en Amérique.', img: 'f_mx' },
     { q: 'Dans lequel de ces pays parle-t-on espagnol ?', bon: 'En Argentine', x: ['Au Brésil', 'En Italie'], dit: 'En Argentine, on parle espagnol. Au Brésil, juste à côté, on parle portugais.', img: 'f_ar' },
-    { q: 'Le 6 janvier, en Espagne, qui apporte des cadeaux aux enfants ?', bon: 'Les Rois mages', x: ['Le lapin de Pâques', 'La petite souris'], dit: '« Los Reyes Magos » arrivent la nuit du 5 au 6 janvier. La veille, on va les voir défiler.', img: 'gracias' },
+    { q: 'Le 6 janvier, en Espagne, qui apporte des cadeaux aux enfants ?', bon: 'Les Rois mages', x: ['Le lapin de Pâques', 'La petite souris'], dit: '« Los Reyes Magos » passent dans la nuit du 5 au 6 janvier. Le soir du 5, on va les voir défiler.', img: 'gracias' },
     { q: 'En Espagne, aux douze coups de minuit du Nouvel An, on mange douze…', bon: 'grains de raisin', x: ['crêpes', 'bonbons'], dit: '« Las doce uvas » : un grain de raisin à chaque coup de cloche, pour porter chance.', img: 'uvas' },
     { q: 'La tortilla espagnole est une omelette épaisse. Qu’y a-t-il dedans ?', bon: 'Des pommes de terre', x: ['Des fraises', 'Du chocolat'], dit: '« La tortilla de patatas » : des œufs et des pommes de terre. Au Mexique, une tortilla est une galette de maïs.', img: 'huevo' },
     { q: 'La paella vient de la région de Valence. Avec quoi la prépare-t-on ?', bon: 'Avec du riz', x: ['Avec des pâtes', 'Avec du pain'], dit: 'La paella se cuit dans une grande poêle plate : du riz, « el arroz », doré au safran.', img: 'arroz' },
@@ -235,9 +236,9 @@
     mercado: { titre: 'Au marché', img: 'cesta', ex: ['Quiero un melocotón, por favor.', '¿Cuánto cuesta?'], texte: '« Quiero », c’est : je veux. On ajoute toujours « por favor ». Pour le prix : « ¿Cuánto cuesta? », combien ça coûte ?' },
     enie: { titre: 'La lettre ñ', img: 'f_es', ex: ['España, niño, piña'], texte: 'L’espagnol a une lettre de plus que le français : le ñ, un n avec une petite vague. Il se dit « gn », comme dans « montagne ».' },
     acentos: { titre: 'L’accent qui appuie', img: '', ex: ['mamá, limón, pájaro'], texte: 'En espagnol, il n’y a qu’un seul accent, toujours penché dans le même sens. Il montre la syllabe qu’on dit plus fort.' },
-    gemelos: { titre: 'Les mots jumeaux', img: 'guitarra', ex: ['la guitarra, el tigre, la música'], texte: 'Beaucoup de mots espagnols ressemblent aux mots français : ils viennent tous les deux du latin. Tu peux les deviner sans les avoir appris.' },
+    gemelos: { titre: 'Les mots jumeaux', img: 'guitarra', ex: ['la guitarra, el tigre, la música'], texte: 'Beaucoup de mots espagnols ressemblent aux mots français, car les deux langues viennent du latin. Tu peux les deviner sans les avoir appris.' },
     falsos: { titre: 'Les faux amis', img: 'gato', ex: ['el gato = le chat'], texte: 'Attention : quelques mots ressemblent à un mot français, mais veulent dire autre chose. On les appelle les faux amis.' },
-    paises: { titre: 'Où parle-t-on espagnol ?', img: 'f_mx', ex: ['España, México, Argentina, Colombia, Perú, Chile, Cuba…'], texte: 'L’espagnol est né en Espagne. Aujourd’hui, on le parle dans une vingtaine de pays, surtout en Amérique. Près de cinq cents millions de personnes le parlent depuis qu’elles sont toutes petites.' },
+    paises: { titre: 'Où parle-t-on espagnol ?', img: 'f_mx', ex: ['España, México, Argentina, Colombia, Perú, Chile, Cuba…'], texte: 'L’espagnol est né en Espagne. Aujourd’hui, on le parle dans une vingtaine de pays, surtout en Amérique. L’accent change un peu : en Espagne, le « z » se dit souvent la langue entre les dents ; en Amérique, il se dit comme un « s ».' },
     fiestas: { titre: 'Chaque pays a ses fêtes', img: 'farol', ex: ['la fiesta = la fête'], texte: 'En Espagne comme en Amérique, chaque ville et chaque village a sa fête : on décore les rues, on fait de la musique et on partage un grand repas.' }
   };
   // ----- la comptine à gestes (originale) -----
