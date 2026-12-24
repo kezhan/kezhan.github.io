@@ -263,10 +263,12 @@
 
   /* ---------- Outils de jeu ---------- */
   let M = null, scene = null;
-  function consigne(texte, image, muet) {
+  function consigne(texte, image, muet, voix) {   // voix : ce qu'on dit en plus à 4 ans, pour qui ne lit pas les étiquettes
     $('#consigne-txt').textContent = nb(texte); $('#consigne-img').innerHTML = image || ''; $('#consigne-img').hidden = !image;
     const c = $('#consigne'); c.classList.remove('saute'); void c.offsetWidth; c.classList.add('saute');
-    c.dataset.texte = texte; if (!muet) dire(texte);
+    c.dataset.texte = voix && age === '4' ? texte + ' ' + voix : texte; if (!muet) dire(c.dataset.texte);
+  }
+  function enumere(l, lien) { return maj(l.slice(0, -1).join(', ') + ' ' + lien + ' ' + l[l.length - 1]) + (lien === 'ou' ? ' ?' : '.');
   }
   function info(texte, classe, muet, puis, mini) { // une bulle d'aide ou d'explication, en bas de la scène ; puis() : la suite, une fois la bulle dite
     const b = $('#bulle');
@@ -398,7 +400,7 @@
     scene.classList.add('sc-ordre', 'n' + n); if (m.cartes[0].img[0] === 'dessin') scene.classList.add('vignettes-carrees');
     scene.innerHTML = '<div class="rail" id="rail">' + m.cartes.map((c, i) => '<div class="case" data-i="' + i + '"><b>' + (i + 1) + '</b></div>' + (i < n - 1 ? '<i class="fleche-rail">' + FLECHE + '</i>' : '')).join('') + '</div>' +
       '<div class="tas" id="tas">' + ordre.map(i => '<button type="button" class="carte-ordre" data-i="' + i + '" aria-label="Image : ' + m.cartes[i].nom + '"><span class="carte-img">' + imageDe(m.cartes[i]) + '</span><span class="carte-nom">' + nb(maj(m.cartes[i].nom)) + '</span></button>').join('') + '</div>';
-    consigne(m.consigne);
+    consigne(m.consigne, null, false, enumere(ordre.map(i => m.cartes[i].nom), 'et'));
     $$('.carte-ordre', scene).forEach(b => {
       b.onclick = () => {
         if (b.classList.contains('posee')) return; audio();
@@ -435,7 +437,7 @@
       if (i >= objets.length) { carte.hidden = true; plusTard(fin, age === '4' ? 700 : 2600); return; }
       const o = objets[i];
       carte.style.transform = ''; carte.className = 'objet arrive'; carte.dataset.id = o.id; carte.innerHTML = '<span class="objet-img">' + D.d(o.id) + '</span><b>' + nb(nomDe(o.id)) + '</b>';
-      consigne(question(o), D.d(o.id), age === '7' && i > 0 && parle());   // à 7 ans, on laisse la voix finir l'explication d'avant
+      consigne(question(o), D.d(o.id), age === '7' && i > 0 && parle(), m.bacs === 'cuisine' ? '' : enumere(bacs.map(b => b.nom.charAt(0).toLowerCase() + b.nom.slice(1)), 'ou'));   // à 7 ans, on laisse la voix finir l'explication d'avant
     }
     function repondre(b) {
       if (occupe || i >= objets.length) return false; const o = objets[i];
@@ -447,7 +449,7 @@
         return true;
       }
       erreurs++; sons.oups(); secouer(b);
-      info(o.aide || (age === '4' ? 'Pas là. Essaie encore !' : 'Pas tout à fait. Réfléchis encore.'), 'aide-txt');
+      info(o.aide || P.AIDES_BACS[b.dataset.b].replace('{le}', leDe(o.id)), 'aide-txt');
       if (erreurs >= (bacs.length > 2 ? 2 : 1)) $('.bac-tri[data-b="' + o.bac + '"]', scene).classList.add('aide');
       return false;
     }
@@ -465,7 +467,7 @@
       const q = m.manches[k], options = melange([q.bon].concat(q.autres)); let erreurs = 0, fini = false;
       scene.innerHTML = '<div class="zone-objet"><div class="file">' + m.manches.map((z, j) => '<i class="' + (j < k ? 'fait' : j === k ? 'ici' : '') + '"></i>').join('') + '</div><div class="objet scene-carte arrive" id="scene-carte"><span class="objet-img">' + D.d(q.scene) + '</span></div></div>' +
         '<div class="bacs">' + options.map(a => '<button type="button" class="bac-tri ami" data-a="' + a + '"><span class="bac-img">' + D.d(a) + '</span><span class="bac-nom">' + nb(nomDe(a)) + '</span></button>').join('') + '</div>';
-      consigne(q.q, D.d(q.scene));
+      consigne(q.q, D.d(q.scene), false, enumere(options.map(leDe), 'ou'));
       const repondre = b => {
         if (fini || b.disabled) return false;
         if (b.dataset.a === q.bon) {
@@ -476,8 +478,8 @@
           return true;
         }
         erreurs++; sons.oups(); secouer(b); plusTard(() => { b.classList.add('eteinte'); b.disabled = true; }, 500);
-        info('Ce n’est pas ' + leDe(b.dataset.a) + '. Essaie encore !', 'aide-txt');
-        if (erreurs >= 1) $('.ami[data-a="' + q.bon + '"]', scene).classList.add('aide');
+        info(P.AIDES_BETES[b.dataset.a] + ' Cherche une autre petite bête.', 'aide-txt');
+        if (erreurs >= 2) $('.ami[data-a="' + q.bon + '"]', scene).classList.add('aide');
         return false;
       };
       $$('.ami', scene).forEach(b => {
@@ -508,7 +510,7 @@
           return;
         }
         sons.oups(); secouer(b);
-        info('Ça, c’est ' + P.PARTIES.find(z => z.id === b.dataset.id).nom + '. Cherche ' + p.nom + '.', 'aide-txt');
+        info('Ça, c’est ' + P.PARTIES.find(z => z.id === b.dataset.id).nom + '. Cherche ' + p.nom + '. ' + p.role, 'aide-txt');
       };
     });
     demander('Voici un pied de tomate, avec ses racines.');
@@ -825,7 +827,7 @@
   function finDeSaison(id) {
     toutArreter();
     const s = P.SAISONS.find(z => z.id === id), tout = P.SAISONS.every(z => memo.saisons[age][z.id]), suivante = missions().find(z => !estFait(z)), d = $('#fin-dedans');
-    const texte = tout ? 'Tu as jardiné pendant les quatre saisons. Tu es un vrai jardinier !' : 'Tu as réussi toutes les missions ' + s.du + ' !';
+    const texte = tout ? 'Tu as jardiné pendant les quatre saisons. Tu sais vraiment jardiner !' : 'Tu as réussi toutes les missions ' + s.du + ' !';
     d.innerHTML = '<div class="finale arrive"><div class="medaille s-' + id + '">' + ICONES[id] + '</div><h3>' + (tout ? 'Les quatre saisons !' : nb(maj(s.le) + ' est terminé !')) + '</h3><p>' + nb(texte) + '</p>' +
       '<div class="amis">' + missions().filter(m => m.saison === id).map((m, i) => '<span style="--i:' + i + '">' + D.d(m.recolte) + '</span>').join('') + '</div>' +
       (paquetRecu ? '<a class="paquet" id="lien-paquet" href="' + paquetRecu + '">' + ICONES.paquet + '<span><b>' + nb('Un paquet de Cartes des sciences !') + '</b><small>Touche pour l’ouvrir dans ton album</small></span></a>' : '') +
