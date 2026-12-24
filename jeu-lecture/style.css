@@ -338,6 +338,33 @@ body[data-voix="oui"] .caisse.k-image em { display: none; }
   .gros { min-height: 48px; } .pancarte, .v-affiche .pancarte { font-size: 16px; padding: 6px 12px 3px; } .indice { font-size: 15px; } .v-icone { width: 64px; height: 64px; }
 }
 
+/* ───── l'âge exact : les tout-petits (3) et les grands lecteurs (9) ───── */
+#autreAge[hidden] { display: none; }
+[data-palier="3"] { --c: clamp(84px, min(20vh, 30vw), 190px); }
+[data-palier="3"] #machines { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+[data-palier="3"] .caisse.k-scene { width: min(43vw, 40vh, 420px); }
+.signe.dessin { width: clamp(56px, 15vh, 130px); height: clamp(56px, 15vh, 130px); } .signe.dessin svg, #leconSigne svg { width: 100%; height: 100%; display: block; } #leconSigne:has(svg) { width: 104px; height: 104px; padding: 8px; }
+[data-palier="3"] .machine .signe:not(.dessin) { font-size: clamp(56px, 13vh, 110px); }
+[data-palier="3"] .machine[disabled] .dessin { opacity: .45; }
+.phrase-dite { font-size: clamp(22px, 5vh, 44px); line-height: 1.15; }
+[data-palier="9"] .v-recit { font-weight: 700; font-size: clamp(20px, min(4.6vh, 3.4vw), 42px); line-height: 1.38; max-width: 25em; text-wrap: pretty; }
+.v-recit mark { background: var(--soleil); color: inherit; border-radius: .3em; padding: .06em .28em 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.v-recit .trou { display: inline-block; width: 3.4em; height: .95em; vertical-align: -.14em; border: 3px dashed var(--corail); border-radius: 10px; background: #ffe9e4; }
+[data-palier="9"] .caisse.k-mot { max-width: 100%; font-size: clamp(19px, 3.5vh, 32px); line-height: 1.15; text-wrap: balance; }
+[data-palier="9"] .v-texte { font-size: clamp(26px, 6.4vh, 60px); line-height: 1.1; }
+[data-palier="9"] #vitrine .v-textes { gap: clamp(8px, 2.4vh, 22px); } [data-palier="9"] .v-textes .indice { max-width: 34em; }
+[data-palier="9"] .machine .signe { font-size: clamp(20px, 3vw, 40px); } #leconSigne { max-width: 100%; }
+@media (max-width: 640px) {
+  [data-palier="3"] #machines { grid-template-columns: repeat(2, minmax(0, 1fr)); } [data-palier="3"] .caisse.k-image svg { width: 36vw; height: 36vw; }
+  [data-palier="3"] .caisse.k-scene { width: min(72vw, 36vh); } [data-palier="3"] .v-legende { font-size: 23px; } [data-palier="3"] #vitrine { gap: 8px; }
+  [data-palier="9"] .v-recit { font-size: clamp(20px, 6.7vw, 32px); } [data-palier="9"] .caisse.k-mot { font-size: clamp(18px, 5vw, 26px); width: 100%; }
+  [data-palier="9"] #caisses { gap: 8px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  [data-palier="3"] { --c: clamp(84px, 30vh, 130px); } [data-palier="3"] .caisse.k-scene { width: 21vw; }
+  [data-palier="9"] .v-recit { font-size: clamp(17px, 5.4vh, 24px); line-height: 1.3; } [data-palier="9"] .caisse.k-mot { font-size: clamp(17px, 2.3vw, 22px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
   .h-caisse.c1, .h-caisse.c2 { display: none; } .h-caisse.c3 { animation: none; transform: translateX(var(--sortie, min(24vw, 240px))); }
