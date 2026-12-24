@@ -217,8 +217,9 @@ h2 { font: 800 clamp(30px, 5vw, 46px)/1 "Baloo 2", sans-serif; color: var(--encr
 .page { position: relative; width: min(760px, 100%); max-height: 100%; overflow: auto; padding: 16px 20px 14px; border-radius: 30px; background: var(--creme);
   background-image: repeating-linear-gradient(transparent 0 31px, rgba(42, 32, 96, .07) 31px 32px); box-shadow: inset 0 0 0 4px #fff, inset 14px 0 0 -4px #ffd84d, 0 16px 0 rgba(8, 4, 40, .4);
   animation: carton .4s cubic-bezier(.3, 1.4, .5, 1); }
-.page h2 { font-size: clamp(24px, 4vw, 34px); padding-right: 60px; text-align: left; }
+.page h2 { font-size: clamp(24px, 4vw, 34px); padding-right: 128px; text-align: left; }
 #fermer { position: absolute; right: 12px; top: 12px; background: var(--encre); box-shadow: none; }
+#journalRedire { position: absolute; right: 80px; top: 12px; background: var(--encre); box-shadow: none; }
 #pages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0; padding: 0; list-style: none; }
 #pages button { width: 100%; display: flex; flex-direction: column; align-items: center; padding: 6px 2px 4px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, .7);
   box-shadow: inset 0 0 0 2px rgba(42, 32, 96, .12); font: 700 16px/1.1 "Baloo 2", sans-serif; transition: transform .15s; }
@@ -276,7 +277,9 @@ h2 { font: 800 clamp(30px, 5vw, 46px)/1 "Baloo 2", sans-serif; color: var(--encr
 }
 @media (max-height: 430px) {
   #detail { font-size: 13px; } #titre { font-size: 18px; }
-  .carton .note { display: none; }
+  .carton .note, .page .note { display: none; }
+  .page { padding: 10px 18px; } #pages { margin: 16px 0 6px; } #pages button { padding: 3px 2px 2px; }   /* le journal tient en entier : la croix et la fiche restent visibles */
+  #pages button .vig { width: 52px; } #pages .vide i { width: 44px; margin: 4px 0; font-size: 22px; } #fiche { min-height: 80px; padding: 6px 12px; } #fiche .vig { width: 60px; height: 60px; }
   h1 { font-size: 38px; }
 }
 

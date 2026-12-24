@@ -1,0 +1,32 @@
+@font-face { font-family: "Baloo 2"; font-weight: 400 800; font-display: swap; src: url(../ile-des-jeux/lib/baloo2-latin.woff2) format("woff2"); }
+:root { --encre: #1d2340; --papier: #fff8ec; --or: #f6c85f; --vert: #1f7a4a; --rouge: #b3362a; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { background: linear-gradient(#7cc5f2, #d9f0ff 70%, #fdf3dc); color: var(--encre); font: 600 18px/1.3 "Baloo 2", system-ui, sans-serif; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+#toile { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#haut { position: fixed; z-index: 3; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 12px 0; }
+.pousse { flex: 1; }
+.rond { display: inline-flex; align-items: center; justify-content: center; min-width: 50px; min-height: 50px; padding: 0 14px; border: 3px solid var(--encre); border-radius: 26px; background: var(--papier); color: inherit; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+button.rond { padding: 0; } #bourse { cursor: default; background: var(--or); white-space: nowrap; }
+#son[aria-pressed="true"] .barre { display: none; }
+button:focus-visible, a:focus-visible { outline: 4px solid #2f8fd0; outline-offset: 2px; }
+.panneau { position: fixed; z-index: 2; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(520px, calc(100% - 24px)); max-height: calc(100% - 84px); overflow: auto; padding: 14px 16px 16px; border-radius: 28px; background: var(--papier); box-shadow: 0 12px 36px rgba(20, 30, 70, .28); text-align: center; }
+h1, h2 { margin: 0 0 6px; font-size: clamp(27px, 7vw, 38px); line-height: 1.08; }
+p { margin: 0 0 10px; } .petit { margin: 12px 0 0; font-size: 16px; }
+.gros { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 6px 28px; border: 3px solid var(--encre); border-radius: 20px; background: var(--or); color: inherit; font: inherit; font-size: 23px; font-weight: 800; text-decoration: none; cursor: pointer; } .clair { background: #fff; }
+.rang { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; }
+#pas { display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; } #pas li { width: 15px; height: 15px; border: 3px solid var(--encre); border-radius: 50%; background: #fff; } #pas .bon { background: var(--or); } #pas .non { background: #cfd3e2; } #pas .ici { transform: scale(1.35); background: #7fd0ff; }
+#vaut { font-weight: 800; font-size: 17px; }
+#question { margin: 2px 0 6px; font-size: clamp(36px, 10vw, 52px); font-weight: 800; line-height: 1.1; white-space: nowrap; } #question.long { font-size: clamp(25px, 7vw, 38px); white-space: normal; }
+#question b { display: inline-block; min-width: 1.5em; padding: 0 .16em; border-radius: 14px; background: #dcefff; } #question b.non { background: #ffd8d2; text-decoration: line-through; } #question b.oui { background: #cdeec6; }
+#etoiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 290px; margin: 0 auto 10px; } #etoiles svg { width: 50px; height: 50px; }
+#aide { padding: 8px 14px; border-radius: 16px; background: #e7f2ff; font-size: 19px; }
+#clavier { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; } #clavier button, #choix button { min-height: 54px; padding: 0; border: 3px solid var(--encre); border-radius: 16px; background: #fff; color: inherit; font: inherit; font-size: 27px; font-weight: 800; line-height: 1; cursor: pointer; }
+#clavier .ok { background: var(--or); } #clavier button:active, #choix button:active { transform: translateY(2px); }
+#choix { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } #choix button { min-height: 78px; font-size: 42px; } #choix .non { opacity: .3; } #choix .oui { background: #cdeec6; }
+#comptes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 12px; } #comptes div { padding: 8px 4px; border-radius: 16px; background: #fff; font-size: 16px; line-height: 1.15; } #comptes b { display: block; font-size: 34px; line-height: 1.05; } .gain { color: var(--vert); } .perte { color: var(--rouge); }
+#vole { position: fixed; z-index: 4; pointer-events: none; font-weight: 800; font-size: 46px; color: #fff; -webkit-text-stroke: 9px var(--encre); paint-order: stroke fill; opacity: 0; } #vole.va { animation: vole 1.5s ease-out; } #vole.moins { color: #ffb3a6; } @keyframes vole { 0% { opacity: 0; transform: translate(-50%, 20px) scale(.6); } 18% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -60px) scale(1); } }
+@media (orientation: landscape) and (max-height: 560px) { .panneau { left: auto; right: max(10px, env(safe-area-inset-right)); transform: none; bottom: 10px; width: min(400px, 48%); max-height: calc(100% - 76px); padding: 10px 12px; } #question { font-size: 34px; margin: 0 0 4px; } #question.long { font-size: 25px; } #clavier button { min-height: 45px; font-size: 23px; } #clavier { gap: 5px; } #choix button { min-height: 62px; font-size: 34px; } #etoiles svg { width: 34px; height: 34px; } #etoiles { gap: 4px; margin-bottom: 6px; } #aide { font-size: 16px; padding: 5px 10px; margin-bottom: 6px; } .gros { min-height: 50px; } .petit { margin-top: 6px; font-size: 15px; line-height: 1.2; } h1, h2 { font-size: 25px; } #comptes b { font-size: 24px; } #comptes { margin: 2px 0 6px; } #comptes div { padding: 4px; } #appris { font-size: 16px; line-height: 1.2; margin-bottom: 8px; } #fin .rang { flex-wrap: nowrap; gap: 8px; } #fin .gros { font-size: 17px; padding: 4px 12px; } }
+@media (min-width: 900px) and (min-height: 561px) { .panneau { bottom: 28px; } }

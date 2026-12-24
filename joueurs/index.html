@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Qui joue ?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="joueurs.js"></script>
+<script src="calcul.js"></script>
+</head>
+<body>
+<main>
+<header><a class="bouton" href="../jeux/">← Jeux</a><h1>Qui joue ?</h1><button type="button" id="ecoute" aria-label="Réécouter"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3.500 9.500h3.600L12 5.400v13.200l-4.900-4.100H3.500z" fill="currentColor"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button><a class="bouton" href="parents.html">Parents</a></header>
+<p id="message" class="carte" role="status" hidden></p>
+<section class="joueurs" id="liste" aria-label="Les joueurs"></section>
+
+<form class="carte" id="formulaire" hidden style="margin-top:18px">
+  <h2 id="formTitre">Nouveau joueur</h2>
+  <div class="rang"><label for="nom">Ton prénom ou ton surnom</label><input id="nom" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done"></div>
+  <h3 id="t1">Ton personnage</h3><div class="choix" id="persos" role="group" aria-labelledby="t1"></div>
+  <h3 id="t2">Sa couleur préférée</h3><div class="couleurs" id="couleurs" role="group" aria-labelledby="t2"></div>
+  <h3 id="t3">Ton âge</h3><div class="annees" id="annees" role="group" aria-labelledby="t3"></div>
+  <div class="rang" style="margin-top:20px"><button type="submit" class="fort" id="valider">C’est moi !</button><button type="button" id="renoncer">Retour</button><button type="button" id="sans" hidden>Jouer sans joueur</button></div>
+</form>
+
+<section id="fiche" hidden style="margin-top:18px">
+  <div class="carte moi">
+    <div class="estrade"><button type="button" id="perso"></button><button type="button" class="tourne" id="tourneG" aria-label="Tourner à gauche" hidden>↺</button><button type="button" class="tourne" id="tourneD" aria-label="Tourner à droite" hidden>↻</button></div>
+    <div>
+      <h2 id="bonjour"></h2>
+      <div class="solde"><span id="solde"></span> <small id="mot"></small></div>
+      <div class="jauge" role="img" id="jauge"><i></i></div><p class="note" id="suite"></p>
+      <div class="rang" style="margin-top:14px"><a class="bouton fort" href="../jeux/">Jouer</a><a class="bouton fort" href="../ile-des-jeux/">L’île</a><button type="button" id="changer">Changer mon personnage</button></div>
+    </div>
+  </div>
+  <div class="carte"><h2>Mes habits</h2><div class="habits" id="habits"></div></div>
+  <div class="carte"><h2>Mes derniers points</h2><ul class="journal" id="journal"></ul></div>
+</section>
+</main>
+<script src="page.js"></script>
+<script type="module" src="scene.js"></script>
+</body>
+</html>

@@ -780,6 +780,11 @@ function accueil() {
   installe({ vue: 'accueil' });
   montre('accueil');
 }
+/** Ouvre un écran qui a besoin de tous les modèles : s'il en manque encore, la jauge revient le temps qu'ils arrivent. */
+async function ouvre(f) {
+  if (!toutPret) { montre('charge'); try { await suite; } catch (e) { return; } }
+  f();
+}
 function plan() {
   etat.jeton++; finIndice(); tais();
   if (fiche.annule) fiche.annule();
@@ -910,7 +915,7 @@ function branche() {
   toile.addEventListener('wheel', e => { e.preventDefault(); vue.b.dist = borne(vue.b.dist * Math.exp(e.deltaY * .0012), vue.base * .45, vue.base * 1.7); vue.touche = performance.now(); }, { passive: false });
   toile.addEventListener('contextmenu', e => e.preventDefault());
 
-  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { Son.pret(); Son.toc(); etat.age = +b.dataset.age; plan(); }));
+  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { Son.pret(); Son.toc(); etat.age = +b.dataset.age; ouvre(plan); }));
   $('changerAge').addEventListener('click', () => { Son.toc(); accueil(); });
   $('versPlan').addEventListener('click', () => { Son.toc(); plan(); });
   $('finPlan').addEventListener('click', () => { Son.toc(); plan(); });
@@ -960,26 +965,36 @@ function pause() { tourne = false; M.rendu.setAnimationLoop(null); tais(); if (S
 function reprise() { if (tourne || document.hidden) return; tourne = true; dernier = performance.now(); M.rendu.setAnimationLoop(boucle); }
 
 // ------------------------------------------------------------------ le démarrage
+let suite = null, toutPret = false;
 async function demarre() {
   creeRendu($('toile')); taille();
   const jauge = k => { $('jauge').style.width = Math.round(k * 100) + '%'; };
-  await construis(k => jauge(k * .7));
-  const charge = async (f, k) => { const g = await new THREE.GLTFLoader().loadAsync(f); jauge(k); return g.scene; };
-  const g1 = await charge('modeles/gens.glb', .85), g2 = await charge('modeles/histoire.glb', .95);
-  habille(g1, ''); habille(g2, '');
-  for (const o of [...g1.children, ...g2.children]) protos[o.name] = o;
+  await construis(k => jauge(k));
   M.scene.add(gens, choses, histoire); histoire.visible = false;
   fabriqueEtincelles(); fabriqueMarqueur();
   M.surImage.push(animePersos);
   M.rendu.compile(M.scene, M.cam);
-  for (const age of [4, 7]) for (const m of MISSIONS[age]) imageDe(m.image);
-  for (const n of ['seigneur', 'forgeron', 'cheval', 'paysan']) imageDe(['@' + n]);
-  for (const n of ['marteau', 'foin', 'seau', 'fanion']) imageDe(['#' + n]);
-  jauge(1);
+  jauge(0);
+  // le château suffit à l'entrée ; les habitants et les vieux châteaux arrivent pendant que l'enfant choisit son âge
+  const souffle = () => new Promise(r => setTimeout(r, 0));
+  suite = (async () => {
+    let faits = 0;
+    const charge = async f => { const g = await new THREE.GLTFLoader().loadAsync(f); jauge(++faits * .45); return g.scene; };
+    const [g1, g2] = await Promise.all([charge('modeles/gens.glb'), charge('modeles/histoire.glb')]);
+    habille(g1, ''); habille(g2, '');
+    for (const o of [...g1.children, ...g2.children]) protos[o.name] = o;
+    toutPret = true;
+  })();
+  suite.catch(e => { montre('charge'); rate(e); });
+  // les vignettes se dessinent d'avance, une à la fois ; le plan fait aussitôt celles qui lui manquent
+  suite.then(async () => {
+    const vignettes = [...MISSIONS[4], ...MISSIONS[7]].map(m => m.image).concat(['@seigneur', '@forgeron', '@cheval', '@paysan', '#marteau', '#foin', '#seau', '#fanion'].map(n => [n]));
+    for (const v of vignettes) { imageDe(v); await souffle(); }
+  }, () => {});
   branche();
   if (Q.has('test')) window.chateauTest = outilsEssai();
   const age = +Q.get('age'), mi = +Q.get('m');
-  if (age === 4 || age === 7) { etat.age = age; installe({ vue: 'accueil' }); if (mi >= 1 && mi <= 8) joue(mi - 1); else plan(); }
+  if (age === 4 || age === 7) { etat.age = age; installe({ vue: 'accueil' }); ouvre(() => { if (mi >= 1 && mi <= 8) joue(mi - 1); else plan(); }); }
   else accueil();
   reprise();
 }
@@ -1016,7 +1031,8 @@ function outilsEssai() {
   };
 }
 
-if (window.CHATEAU_GL) demarre().catch(e => {
+function rate(e) {
   console.error(e);
   $('chargeTxt').textContent = 'Oh ! Le château n’a pas pu se charger. Vérifie la connexion, puis recharge la page.';
-});
+}
+if (window.CHATEAU_GL) demarre().catch(rate);

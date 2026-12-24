@@ -82,7 +82,7 @@
       { type: 'fleches', w: 5, h: 4, n: 5 },
       { type: 'fleches', w: 5, h: 4, n: 6 }
     ] },
-    { titre: 'À gauche, à droite', tresor: 'couronne', chute: 'Ni à gauche ni à droite : la couronne était au milieu !', etapes: [
+    { titre: 'Défi : gauche ou droite ?', tresor: 'couronne', chute: 'Ni à gauche ni à droite : la couronne était au milieu !', etapes: [
       { type: 'ou', objet: 'tonneau', mot: 'gauche', autres: ['droite'] },
       { type: 'ou', objet: 'table', mot: 'droite', autres: ['gauche', 'sur'] },
       { type: 'range', mot: 'gauche' },
@@ -90,14 +90,14 @@
       { type: 'range', mot: 'entre' }
     ] },
     { titre: 'L’île aux surprises', tresor: 'diamant', chute: 'Quelle surprise : un diamant bleu comme la mer !', etapes: [
-      { type: 'plan', n: 6, proches: true },
+      { type: 'plan', n: 5 },
       { type: 'laby', w: 5, h: 4 },
       { type: 'chaud', w: 5, h: 4 },
-      { type: 'plan', n: 6, proches: true }
+      { type: 'plan', n: 5, proches: true }
     ] },
     { titre: 'Le grand trésor', tresor: 'coffre', chute: 'Le grand coffre est à toi, plein de pièces d’or !', etapes: [
       { type: 'fleches', w: 5, h: 4, n: 6 },
-      { type: 'plan', n: 6, proches: true },
+      { type: 'plan', n: 5, proches: true },
       { type: 'laby', w: 6, h: 4 },
       { type: 'chaud', w: 6, h: 4 }
     ] }
@@ -125,7 +125,7 @@
       { type: 'legende', mode: 'combien', w: 6, h: 5 },
       { type: 'legende', mode: 'trouve', w: 6, h: 5 }
     ] },
-    { titre: 'Les points de rendez-vous', tresor: 'perle', chute: 'D’abord vers la droite, ensuite vers le haut : rendez-vous réussi !', etapes: [
+    { titre: 'Défi : le rendez-vous', tresor: 'perle', chute: 'D’abord vers la droite, ensuite vers le haut : rendez-vous réussi !', etapes: [
       { type: 'noeuds', mode: 'plante', w: 5, h: 4 },
       { type: 'noeuds', mode: 'plante', w: 6, h: 5 },
       { type: 'noeuds', mode: 'lis', w: 6, h: 5 },
@@ -168,6 +168,13 @@
       { type: 'chasse', w: 7, h: 5, indices: ['lieu', 'echelle', 'pas', 'echelle'], nord: 1 }
     ] }
   ];
+
+  // L'ordre du jeu, du plus simple au plus difficile. « memo » garde la place d'origine : la sauvegarde s'en sert, une réussite déjà notée reste donc la bonne.
+  // 4 ans : gauche et droite (plutôt grande section) juste avant le grand trésor.
+  // 7 ans : la légende avant la rose des vents ; l'échelle, puis les nombres sur les lignes (plutôt cours moyen) après le reste.
+  var ORDRE = { 4: [0, 1, 2, 3, 4, 5, 6, 8, 7, 9], 7: [0, 2, 1, 4, 6, 7, 5, 3, 8, 9] };
+  QUATRE.forEach(function (q, i) { q.memo = i; }); SEPT.forEach(function (q, i) { q.memo = i; });
+  QUATRE = ORDRE[4].map(function (i) { return QUATRE[i]; }); SEPT = ORDRE[7].map(function (i) { return SEPT[i]; });
 
   var DONNEES = { lieux: LIEUX, mots: MOTS, permis: PERMIS, animaux: ANIMAUX, range: RANGE, objets: OBJETS, temp: TEMP, symboles: SYMBOLES, cardinaux: CARDINAUX, tresors: TRESORS,
     missions: { '4': QUATRE, '7': SEPT } };

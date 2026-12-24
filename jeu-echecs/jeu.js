@@ -745,6 +745,7 @@
   window.addEventListener('pagehide', taire);
   // onglet caché, tablette en veille : la voix se tait
   document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   majSon();
   // au chargement : l'écran de l'entrée d'historique en cours (page rechargée en plein jeu), sinon l'accueil
   var depart = etatHisto();

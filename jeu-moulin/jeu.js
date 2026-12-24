@@ -485,6 +485,7 @@
     $('#redire').onclick = () => { audio(); if (S && S.gagne) { if ($('#continuer')) dire($('#consigne-txt').textContent); return; } if (redire) { toutArreter(); redire(true); } };   // après une bonne réponse, la suite arrive toute seule (sauf s’il y a une règle à lire)
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#etal').hidden) fermerEtal(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) taire(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
     addEventListener('pagehide', taire);
   }
   // Pour le joueur automatique (outils/jouer.js) : la question en cours, sans rien pouvoir changer.

@@ -209,7 +209,7 @@ async function jouerTaille(nav, [w, h]) {
       try { if (quiz) await jouerQuiz(lieu, d.type); else await jouerPieces(lieu); } catch (e) { note(lieu, 'le joueur est bloqué : ' + e.message.split('\n')[0]); }
       try { await page.waitForSelector('#bravo:not([hidden])', { timeout: 20000 }); } catch (e) {
         note(lieu, 'défi non réussi'); await audit(lieu + '-bloque');
-        await page.evaluate(([a, n]) => { Atelier.memo[a].etoiles[n] = 1; }, [age, n]);
+        await page.evaluate(([a, n]) => { Atelier.memo[a].etoiles[Defis[a][n].memo] = 1; }, [age, n]);
         if (n < defs.length - 1) { await tap('#plan'); await page.waitForTimeout(600); await tap('#etapes button[data-n="' + (n + 1) + '"]'); continue; } else break;
       }
       const et = await page.getAttribute('#bravo', 'data-etoiles');

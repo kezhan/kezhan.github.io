@@ -118,17 +118,17 @@
   var GEN = { 4: {}, 7: {} };
   GEN[4].tailles = function (r) {
     return [touche(r, 'crayon', 'h', 2, 'long'), touche(r, 'planche', 'h', 3, 'court', true), ranger(r, 'crayon', 3, 'croissant'),
-      touche(r, 'echelle', 'v', 4, pris(r, ['grand', 'petit'])), ranger(r, 'echelle', 5, pris(r, ['croissant', 'decroissant']))];
+      touche(r, 'echelle', 'v', 4, pris(r, ['grand', 'petit'])), ranger(r, 'echelle', 4, pris(r, ['croissant', 'decroissant']))];
   };
   GEN[4].cubes = function (r) {
-    var objets = melange(r, ['crayon', 'vis', 'pinceau', 'planche', 'crayon']), ns = [ent(r, 2, 3), ent(r, 4, 5), ent(r, 5, 6), ent(r, 6, 8), ent(r, 8, 10)];
-    if (ns[2] === ns[1]) ns[2]++;
+    var objets = melange(r, ['crayon', 'vis', 'pinceau', 'planche', 'crayon']), ns = [ent(r, 2, 3), ent(r, 3, 4), ent(r, 5, 6), ent(r, 6, 7), ent(r, 8, 9)];
+    if (ns[1] === ns[0]) ns[1]++; if (ns[3] === ns[2]) ns[3]++;
     return ns.map(function (n, i) {
       return { type: 'cubes', objet: objets[i], n: n, max: 10, dit: 'Combien de cubes mesure ' + M.SORTES[objets[i]].un + '\u00a0? Pose les cubes, puis touche le bon nombre.' };
     });
   };
   GEN[4].circuit = function (r) {
-    return [3, 3, 4, 4, 5].map(function (n, i) {
+    return [2, 3, 3, 4, 4].map(function (n, i) {
       var t = melange(r, [30, 42, 54, 66, 78, 90]).slice(0, n), rep = ent(r, 0, n - 1);
       return { type: 'circuit', planches: t, trou: t[rep], rep: rep, dit: i ? 'Quelle planche a juste la bonne longueur\u00a0? Fais-la glisser dans le trou.' : 'Il manque un morceau au circuit de billes\u00a0! Fais glisser la planche qui a juste la bonne longueur.' };
     });
@@ -175,15 +175,15 @@
     return [
       un(0, a * 10, { cm: 10, debut: 0 }, ['cm'], [a], 'Fais glisser la règle sous ' + M.PETITS[o[0]].un + '. Place bien le zéro au bout, puis lis la longueur.'),
       un(1, b * 10, { cm: 10, debut: 0 }, ['cm'], [b], 'Mesure ' + M.PETITS[o[1]].un + ' en centimètres. Le zéro, pas le bord de la règle\u00a0!'),
-      un(2, c, { cm: 7, debut: 0 }, ['mm'], [c], 'Mesure ' + M.PETITS[o[2]].un + ' en millimètres. Chaque petit trait compte 1' + NB + 'mm.'),
-      un(3, d, { cm: 7, debut: 0 }, ['cm', 'mm'], [Math.floor(d / 10), d % 10], 'Mesure ' + M.PETITS[o[3]].un + '\u00a0: combien de centimètres, et combien de millimètres en plus\u00a0?'),
-      un(4, e * 10, { cm: 10, debut: deb }, ['cm'], [e], 'Oh\u00a0! La règle est cassée\u00a0: elle commence à ' + deb + '. Mesure quand même ' + M.PETITS[o[4]].un + '.')
+      un(4, e * 10, { cm: 10, debut: deb }, ['cm'], [e], 'Oh\u00a0! La règle est cassée\u00a0: elle commence à ' + deb + '. Mesure quand même ' + M.PETITS[o[4]].un + '.'),
+      un(2, c, { cm: 7, debut: 0 }, ['mm'], [c], 'Défi\u00a0! Mesure ' + M.PETITS[o[2]].un + ' en millimètres. Chaque petit trait compte 1' + NB + 'mm.'),
+      un(3, d, { cm: 7, debut: 0 }, ['cm', 'mm'], [Math.floor(d / 10), d % 10], 'Défi\u00a0! Mesure ' + M.PETITS[o[3]].un + '\u00a0: combien de centimètres, et combien de millimètres en plus\u00a0?')
     ];
   };
   GEN[7].tracer = function (r) {
-    var a = ent(r, 3, 5), b = ent(r, 6, 9), c = ent(r, 2, 8) * 10 + 5, d = sansDizaine(r, 23, 67), e = sansDizaine(r, 31, 68);
-    function un(mm, cm, texte) { return { type: 'tracer', mm: mm, regle: { cm: cm, debut: 0 }, but: 'un trait de ' + texte, dit: 'Trace un trait de ' + texte + '. Pose le zéro de la règle sur le point, puis tire le crayon.' }; }
-    return [un(a * 10, 10, q(a, 'cm')), un(b * 10, 10, q(b, 'cm')), un(c, 10, cmmm(c)), un(d, 7, q(d, 'mm')), un(e, 7, cmmm(e))];
+    var a = ent(r, 3, 5), b = ent(r, 6, 9), c = ent(r, 2, 8) * 10 + 5, e = sansDizaine(r, 31, 68), f = pris(r, [1, 2, 10]);
+    function un(mm, cm, texte, defi) { return { type: 'tracer', mm: mm, regle: { cm: cm, debut: 0 }, but: 'un trait de ' + texte, dit: (defi ? 'Défi\u00a0! ' : '') + 'Trace un trait de ' + texte + '. Pose le zéro de la règle sur le point, puis tire le crayon.' }; }
+    return [un(a * 10, 10, q(a, 'cm')), un(b * 10, 10, q(b, 'cm')), un(f * 10, 10, q(f, 'cm')), un(c, 10, cmmm(c), true), un(e, 7, cmmm(e), true)];
   };
   GEN[7].metre = function (r) {
     var o = melange(r, Object.keys(M.GRANDS)), cms = [ent(r, 12, 19) * 5, ent(r, 105, 145), ent(r, 24, 38) * 5, ent(r, 151, 239), ent(r, 201, 245)];
@@ -209,7 +209,7 @@
     if (g2 % 50 === 0) g2 += 10 * ent(r, 1, 4);
     do { g4 = entre(r, 'rabot', 10); } while (g4 % 50 === 0);
     return [peser(r, n1, entre(r, n1, 50), [500, 200, 100, 100, 50]), peser(r, n2, g2, [500, 200, 100, 100, 50, 20, 10, 10]),
-      peser(r, 'pot', entre(r, 'pot', 50), [1000, 500, 200, 100, 100, 50]), peser(r, 'rabot', g4, M.MASSES, true),
+      peser(r, 'pot', entre(r, 'pot', 50), [1000, 500, 200, 100, 100, 50], true), peser(r, 'rabot', g4, M.MASSES, true),
       { type: 'doser', g: cible, masses: [500, 200, 100, 50], pas: 10, max: 1200, dit: 'Il faut ' + q(cible, 'g') + ' de clous. Pose les bonnes masses, puis ajoute des clous jusqu’à l’équilibre.' }];
   };
   GEN[7].verres = function (r) {
@@ -218,8 +218,9 @@
       dit: 'Deux pots sans graduations\u00a0: ' + q(p[0], 'dL') + ' et ' + q(p[1], 'dL') + '. Remplis, vide et transvase pour obtenir exactement ' + q(p[2], 'dL') + ' dans un pot.' }; }
     return [
       { type: 'verser', cap: 10, pas: 1, chiffres: 1, u: 'dL', cible: a, dit: 'Ouvre le robinet et verse exactement ' + q(a, 'dL') + ' d’eau dans le grand verre gradué.' },
+      tr([[3, 2, 1], [5, 3, 2], [5, 2, 3], [4, 3, 1]], 0),
       { type: 'verser', cap: 50, pas: 5, chiffres: 10, u: 'cL', cible: b, dit: 'Verse exactement ' + q(b, 'cL') + '. Un trait vaut 5' + NB + 'cL\u00a0: vise entre deux nombres.' },
-      tr([[3, 2, 1], [5, 3, 2], [5, 2, 3], [4, 3, 1]], 0), tr([[4, 3, 2], [5, 2, 1], [5, 4, 3], [5, 3, 1]], 1), tr([[5, 3, 4], [7, 5, 4]], 2)
+      tr([[4, 3, 2], [5, 2, 1], [5, 4, 3], [5, 3, 1]], 1), tr([[5, 3, 4], [7, 5, 4]], 2)
     ];
   };
   GEN[7].outils = function (r) {
@@ -236,18 +237,22 @@
       dit: 'Compare\u00a0: quel signe va entre les deux étiquettes\u00a0?' };
   }
   GEN[7].convertir = function (r) {
-    var a = ent(r, 2, 9), b = ent(r, 2, 9), m = ent(r, 1, 2), c = ent(r, 1, 9) * 5, autre = m * 100 + c + pris(r, [-15, -5, 0, 0, 5, 10]), l = ent(r, 2, 5);
+    var a = ent(r, 2, 9), m = ent(r, 1, 2), c = ent(r, 1, 9) * 5, autre = m * 100 + c + pris(r, [-15, -5, 0, 0, 5, 10]), l = ent(r, 2, 5);
     function conv(texte, u, v, aide, methode) { return { type: 'conv', texte: texte, champs: champs([u], [v]), memo: aide, methode: methode, voix: 'Complète l’égalité. ' + texte + '\u00a0?', dit: 'Complète l’égalité. ' + aide + '.' }; }
     function fois(k, une) { return 'C’est ' + k + ' fois ' + une + '. Compte de ' + une.replace(/\D+$/, '') + ' en ' + une.replace(/\D+$/, '') + '.'; }
-    var d5 = pris(r, [0, 1, 2]) , k = ent(r, 1, 3), gk = k * 1000 + pris(r, [-200, -100, 0, 100, 200]), dl = l * 10 + pris(r, [-5, 0, 5]);
-    return [
+    var d5 = pris(r, [0, 1, 2]), dl = l * 10 + pris(r, [-5, 0, 5]);
+    var pese = pris(r, [600, 800, 900, 1000, 1000, 1100]), petit = ent(r, 2, 3);
+    // CE1 : mètres et centimètres, kilogramme et grammes, sans dépasser mille ; le reste est un défi, posé en dernier
+    var l5 = [
       conv(q(a, 'm') + ' = … cm', 'cm', a * 100, '1' + NB + 'm = 100' + NB + 'cm', fois(a, q(100, 'cm'))),
-      conv(q(b, 'kg') + ' = … g', 'g', b * 1000, '1' + NB + 'kg = ' + q(1000, 'g'), fois(b, q(1000, 'g'))),
+      compare(q(1, 'kg'), 1000, q(pese, 'g'), pese, 'g'),
       compare(mcm(m * 100 + c), m * 100 + c, q(autre, 'cm'), autre, 'cm'),
-      d5 === 0 ? conv(mcm(m * 100 + c + 5) + ' = … cm', 'cm', m * 100 + c + 5, '1' + NB + 'm = 100' + NB + 'cm', 'Change d’abord ' + q(m, 'm') + ' en centimètres, puis ajoute les ' + q(c + 5, 'cm') + '.')
-        : d5 === 1 ? conv(q(l, 'L') + ' = … dL', 'dL', l * 10, '1' + NB + 'L = 10' + NB + 'dL', fois(l, q(10, 'dL'))) : conv(q(l, 'L') + ' = … cL', 'cL', l * 100, '1' + NB + 'L = 100' + NB + 'cL', fois(l, q(100, 'cL'))),
-      pris(r, [0, 1]) ? compare(q(k, 'kg'), k * 1000, q(gk, 'g'), gk, 'g') : compare(q(dl, 'dL'), dl, q(l, 'L'), l * 10, 'dL')
+      conv(mcm(m * 100 + c + 5) + ' = … cm', 'cm', m * 100 + c + 5, '1' + NB + 'm = 100' + NB + 'cm', 'Change d’abord ' + q(m, 'm') + ' en centimètres, puis ajoute les ' + q(c + 5, 'cm') + '.'),
+      d5 === 0 ? conv(q(petit, 'kg') + ' = … g', 'g', petit * 1000, '1' + NB + 'kg = ' + q(1000, 'g'), fois(petit, q(1000, 'g')))
+        : d5 === 1 ? conv(q(l, 'L') + ' = … dL', 'dL', l * 10, '1' + NB + 'L = 10' + NB + 'dL', fois(l, q(10, 'dL'))) : compare(q(dl, 'dL'), dl, q(l, 'L'), l * 10, 'dL')
     ];
+    l5[4].dit = 'Défi\u00a0! ' + l5[4].dit;
+    return l5;
   };
   var PROBLEMES = [
     function (r) { var c = ent(r, 3, 17) * 5; return { texte: 'Une planche mesure 1' + NB + 'm. Bricole scie un morceau de ' + q(c, 'cm') + '. Combien de centimètres reste-t-il\u00a0?', u: 'cm', v: 100 - c, calcul: '1' + NB + 'm = 100' + NB + 'cm, et 100 − ' + c + ' = ' + (100 - c), picto: 'regle', indice: 'Change d’abord 1' + NB + 'm en centimètres, puis enlève le morceau scié.' }; },
@@ -259,9 +264,11 @@
     function (r) { var a = ent(r, 10, 16) * 50, b = ent(r, 2, 5) * 50; return { texte: 'Le maillet pèse ' + q(a, 'g') + ' et le tournevis ' + q(b, 'g') + '. Combien de grammes le maillet pèse-t-il de plus\u00a0?', u: 'g', v: a - b, calcul: a + ' − ' + b + ' = ' + (a - b), picto: 'balance', indice: 'Cherche la différence\u00a0: de ' + q(b, 'g') + ' pour aller à ' + q(a, 'g') + ', combien faut-il ajouter\u00a0?' }; },
     function (r) { var v = pris(r, [2, 5]); return { texte: 'Une bouteille contient 1' + NB + 'L de vernis. Combien de petits pots de ' + q(v, 'dL') + ' peut-on remplir\u00a0?', u: 'pots', v: 10 / v, calcul: '1' + NB + 'L = 10' + NB + 'dL, et ' + Array(10 / v).fill(v).join(' + ') + ' = 10', picto: 'verre', indice: 'Change 1' + NB + 'L en décilitres, puis compte de ' + v + ' en ' + v + '.' }; }
   ];
-  M.NB_PROBLEMES = PROBLEMES.length;
+  var RANG = [5, 6, 2, 3, 1, 4, 7, 8];                    // la difficulté de chaque énoncé : une étape et de petits nombres d'abord, les décilitres en dernier
+  M.RANG = RANG; M.NB_PROBLEMES = PROBLEMES.length;
   GEN[7].problemes = function (r) {
-    return melange(r, PROBLEMES).slice(0, 5).map(function (f) {
+    // cinq énoncés au hasard, posés du plus simple au plus difficile
+    return melange(r, PROBLEMES).slice(0, 5).sort(function (a, b) { return RANG[PROBLEMES.indexOf(a)] - RANG[PROBLEMES.indexOf(b)]; }).map(function (f) {
       var p = f(r);
       return { type: 'probleme', texte: p.texte, champs: champs([p.u], [p.v]), calcul: p.calcul, picto: p.picto, dit: 'Lis bien le problème, calcule, puis écris ta réponse.', voix: p.texte, indice: p.indice };
     });

@@ -222,7 +222,7 @@ function ombres(o, jette, recoit) { o.traverse(m => { if (m.isMesh) { m.castShad
 // une grosse cible invisible ; rayon : sa demi-largeur dans le monde (elle grossit si elle fait moins de 60 px à l'écran)
 function proxy(geo, nom, parent, pos, rayon, large = false) { const m = new THREE.Mesh(geo, mat.invisible); m.position.copy(pos); m.renderOrder = -5; m.userData.rayon = rayon; m.userData.large = large; parent.add(m); return touchable(m, nom, false, true); }
 
-function monteIle(g, an) {
+function monteIle(g) {
   const o = n => g.getObjectByName(n);
   G.ile = new THREE.Group(); G.interieur = new THREE.Group(); G.ile.add(g, G.interieur);
   const carte = o('coupe').material.map;
@@ -265,8 +265,14 @@ function monteIle(g, an) {
   proxy(new THREE.PlaneGeometry(1.1, 4.9), 'cheminee', G.interieur, new V3(.05, .05, .08), .55, true);
   O.panache = proxy(new THREE.SphereGeometry(1.9, 10, 8), 'fumee', G.ile, new V3(.3, 6, 0), 1.9);
   lueur = new THREE.PointLight(0xff6a20, 0, 16, 1.6); lueur.position.set(0, 3.9, 0); G.ile.add(lueur);
-  // les animaux et le bateau
   G.animaux = new THREE.Group(); G.ile.add(G.animaux); O.animaux = {};
+  O.quais = o;
+  scene.add(G.ile);
+}
+
+// les animaux et le bateau, posés aux repères de l'île
+function monteAnimaux(an) {
+  const o = O.quais;
   const bateau = an.getObjectByName('bateau'); bateau.material = mat.objet; ombres(bateau, true, false);
   const pb = o('p_bateau'); O.bateau = new THREE.Group(); O.bateau.add(bateau); bateau.position.set(0, 0, 0);
   O.bateau.position.copy(pb.position); O.bateau.rotation.y = pb.rotation.y; O.bateau.scale.setScalar(1.35); G.animaux.add(O.bateau);
@@ -278,7 +284,6 @@ function monteIle(g, an) {
     proxy(new THREE.SphereGeometry(.6, 8, 6), n, a, new V3(0, .35, 0), .6 * 1.9);
     G.animaux.add(a); O.animaux[n] = a;
   });
-  scene.add(G.ile);
 }
 
 function monteTerre(g) {
@@ -392,7 +397,7 @@ function montePlaques(g) {
 function vue(nom) {
   if (E.vue === nom) return;
   E.vue = nom;
-  for (const n of ['ile', 'terre', 'roches', 'plaques']) G[n].visible = n === nom;
+  for (const n of ['ile', 'terre', 'roches', 'plaques']) if (G[n]) G[n].visible = n === nom;
   feu.vide(); fumee.vide(); E.secousse = 0;
   for (const a of anims.splice(0)) a.ok();          // les mouvements de l'ancien décor s'arrêtent là
   const [h, b] = CIELS[nom]; uCiel.haut.value.set(h); uCiel.bas.value.set(b); uCiel.cendre.value = 0; uCiel.nuages.value = nom === 'terre' ? 0 : 1; E.cendre = 0;
@@ -781,21 +786,29 @@ void main(){
   appoint = new THREE.DirectionalLight(0x9ec6ff, .5); appoint.position.set(-8, 5, -6); scene.add(appoint);
   matieres();
   feu = new Nuage(420, true); fumee = new Nuage(520, false); scene.add(fumee.pts, feu.pts);
-  const noms = ['ile', 'animaux', 'terre', 'roches', 'plaques']; let n = 0;
-  const m = await Promise.all(noms.map(x => charge(x).then(s => { progres(++n / noms.length); return s; })));
-  monteIle(m[0], m[1]); monteTerre(m[2]); monteRoches(m[3]); montePlaques(m[4]);
+  const ile = new THREE.GLTFLoader().loadAsync('modeles/ile.glb', e => { if (e.total) progres(Math.min(1, e.loaded / e.total)); });
+  monteIle((await ile).scene);
   G.interieur.visible = false; G.animaux.visible = false;
   gestes(); addEventListener('resize', taille);
   qualite(QUALITES.includes(Q.get('q')) ? Q.get('q') : 'haut');
   vue('ile'); niveau(1); eruption('repos');
-  marche(true);
+  marche(true); progres(0);
+  // l'île suffit à l'entrée ; les autres décors arrivent pendant que l'enfant choisit son âge
+  const noms = ['animaux', 'terre', 'roches', 'plaques']; let n = 0;
+  M.reste = Promise.all(noms.map(x => charge(x).then(s => { progres(++n / noms.length); return s; }))).then(m => {
+    monteAnimaux(m[0]); monteTerre(m[1]); monteRoches(m[2]); montePlaques(m[3]);
+    for (const x of ['terre', 'roches', 'plaques']) G[x].visible = false;
+    if (M.qualite !== 'haut') qualite(M.qualite);          // les matières neuves suivent l'allègement déjà fait
+    M.complet = true; E.sale = 3;
+  });
+  M.reste.catch(() => {});
 }
 
 export const M = {
   prepare, regle, vue, camVers, coupe, niveau, eruption, flux, couler, grandir, refroidir, sauve, plonge, ouvert, plaques, lache, ancre, ecran, sous, cherche,
   marche, attends, bouge, jets, E, C, O, VUES,
   sousPoint,
-  voulu: null, surTouche: null, surSecousse: null, surPerte: null, apresImage: null, tour: 0, ips: 60, qualite: 'haut', perdu: 0,
+  reste: null, complet: false, voulu: null, surTouche: null, surSecousse: null, surPerte: null, apresImage: null, tour: 0, ips: 60, qualite: 'haut', perdu: 0,
   marges(haut, bas) { C.mh = Math.max(0, haut); C.mb = Math.max(0, bas); },      // la place prise par l'interface, en pixels
   cam() { return { x: cam.position.x, y: cam.position.y, z: cam.position.z, d: C.d, el: C.el, az: C.az }; },
   secousse(f) { E.secousse = Math.max(E.secousse, f); },

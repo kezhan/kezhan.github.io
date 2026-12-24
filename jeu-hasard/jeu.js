@@ -173,10 +173,22 @@
     if (h !== bas.h_) { bas.innerHTML = h; bas.h_ = h; }
     bas.dataset.vide = h ? '' : '1';
     if (jeu.T.apres) jeu.T.apres(jeu.S, jeu.d);
+    montrerIndice(jeu.S, jeu.d);
     if (cle && cle !== '||' && !zoneJeu.contains(document.activeElement)) {
       var e = $$('[data-a],[data-g]', zoneJeu).filter(function (x) { return cleDe(x) === cle && !x.disabled; })[0];
       if (e) e.focus({ preventScroll: true });
     }
+  }
+  // après deux erreurs sur une question à choix, la bonne réponse s'éclaire : l'enfant n'est jamais coincé
+  function montrerIndice(S, d) {
+    var q = '';
+    if (jeu.essais > 1 && jeu.bloque !== 'fin') {
+      if ((d.type === 'qcm' || d.type === 'tours') && S.phase === 'q') q = '[data-a="o"][data-i="' + d.bon + '"]';
+      else if (d.type === 'peche' && S.phase === 'compte') q = '[data-a="n"][data-i="' + F.aPecher(d).length + '"]';
+      else if (d.type === 'suite') { var libre = d.trous.filter(function (t) { return !S.mis[t]; })[0]; if (libre != null) q = '[data-a="opt"][data-i="' + d.options.indexOf(d.motif[libre]) + '"]'; }
+    }
+    $$('.indice', zoneJeu).forEach(function (e) { e.classList.remove('indice'); });
+    var b = q && $(q, zoneJeu); if (b) b.classList.add('indice');
   }
   function avance(ms) { plusTard(function () { jeu.k++; if (jeu.k < jeu.defis.length) monter(); else feter(); }, ms); }
   // réussi : un mot de Pompon, des étoiles ; puis (sauf s'il reste une expérience à faire) le défi suivant
@@ -719,6 +731,9 @@
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && document.body.dataset.ecran !== 'accueil') { if (document.body.dataset.ecran === 'carte') accueil(); else carte(); } });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
 
   // l'accueil : un dessin par âge, et Pompon entre les deux
   $('#age4 .dessin').innerHTML = ic(D.porte[4]);

@@ -220,6 +220,9 @@ function parler(texte) {
 }
 function demander(texte) { consigne = age === 4 ? texte : ''; $('#btn-dire').hidden = !consigne || !window.speechSynthesis; parler(consigne); }   // la consigne de l'écran, que le bouton « bulle » répète
 addEventListener('pagehide', taire);
+document.addEventListener('visibilitychange', () => {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+  if (document.hidden) { taire(); if (AC && AC.state === 'running') AC.suspend(); } else if (AC && AC.state === 'suspended') AC.resume();
+});
 
 /* ---------- La neige : des points, et les flocons de l'enfant ---------- */
 const neige = { cv: $('#neige'), points: [], gros: [], images: [], w: 0, h: 0, fixe: false };

@@ -34,7 +34,10 @@
     }
   } catch (e) {}
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) {} }
-  function ouvert(age) { var n = 0, e = memo[age].etoiles; while (e[n]) n++; return Math.min(n, D[age].length - 1); }   // le premier défi pas encore réussi
+  function note3(age, n) { return memo[age].etoiles[D[age][n].memo] || 0; }     // les étoiles du défi n (la sauvegarde garde la place d'origine)
+  function prochain(age) { var n = 0; while (n < D[age].length && note3(age, n)) n++; return Math.min(n, D[age].length - 1); }   // le premier défi pas encore réussi
+  // jusqu'où c'est ouvert : autant de défis que de réussites, pour qu'une ancienne partie ne perde rien
+  function ouvert(age) { return Math.min(Math.max(prochain(age), memo[age].etoiles.filter(Boolean).length), D[age].length - 1); }
 
   /* ───────────── les sons (WebAudio) et la voix ───────────── */
   var ac = null;
@@ -547,12 +550,12 @@
   }
   function reussi(phrase) {
     var age = E.age, n = E.n, d = E.defi, etoiles = E.erreurs + E.aides === 0 ? 3 : (E.erreurs + E.aides <= 3 ? 2 : 1);
-    var avant = memo[age].etoiles[n] || 0;
-    memo[age].etoiles[n] = Math.max(avant, etoiles); garder();
+    var avant = note3(age, n);
+    memo[age].etoiles[d.memo] = Math.max(avant, etoiles); garder();
     son.bravo();
     // une étape entière réussie : un paquet de cartes, une seule fois par étape
     var par = D.PAR_ETAPE[age], etape = Math.floor(n / par), finie = true, adresse = '';
-    for (var i = etape * par; i < (etape + 1) * par; i++) if (!memo[age].etoiles[i]) finie = false;
+    for (var i = etape * par; i < (etape + 1) * par; i++) if (!note3(age, i)) finie = false;
     if (finie && n === (etape + 1) * par - 1) {
       try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(age, 'atelier-formes-' + age + '-etape-' + (etape + 1)) || ''; } catch (e) { adresse = ''; }
     }
@@ -944,17 +947,17 @@
   }
   function carte() {
     toutArreter(); E.defi = null;
-    var age = E.age, zone = $('etapes'), par = D.PAR_ETAPE[age], ou = memo[age].etoiles.filter(Boolean).length >= D[age].length ? D[age].length : ouvert(age);
+    var age = E.age, zone = $('etapes'), par = D.PAR_ETAPE[age], ou = memo[age].etoiles.filter(Boolean).length >= D[age].length ? D[age].length : ouvert(age), ici0 = ou >= D[age].length ? ou : prochain(age);
     vider(zone);
     D.ETAPES[age].forEach(function (nom, e) {
       var bloc = div('etape', zone), h = document.createElement('h3'), ol = document.createElement('ol');
       h.textContent = 'Étape ' + (e + 1) + ' · ' + nom; bloc.appendChild(h); bloc.appendChild(ol);
       D[age].slice(e * par, (e + 1) * par).forEach(function (d, k) {
-        var n = e * par + k, li = document.createElement('li'), b = document.createElement('button'), et = memo[age].etoiles[n] || 0;
+        var n = e * par + k, li = document.createElement('li'), b = document.createElement('button'), et = note3(age, n);
         b.type = 'button'; b.setAttribute('data-n', n);
-        b.className = et ? 'fait' : (n === ou ? 'ici' : '');
-        b.disabled = n > ou;
-        b.setAttribute('aria-label', 'Défi ' + (n + 1) + (d.titre ? ', ' + d.titre : '') + (et ? ', ' + et + ' étoile' + (et > 1 ? 's' : '') : (n > ou ? ', pas encore ouvert' : '')));
+        b.className = et ? 'fait' : (n === ici0 ? 'ici' : '');
+        b.disabled = n > ou && !et;
+        b.setAttribute('aria-label', 'Défi ' + (n + 1) + (d.titre ? ', ' + d.titre : '') + (et ? ', ' + et + ' étoile' + (et > 1 ? 's' : '') : (b.disabled ? ', pas encore ouvert' : '')));
         b.appendChild(vignette(d, age));
         var num = document.createElement('b'); num.textContent = n + 1; b.appendChild(num);
         var st = document.createElement('span'); st.className = 'et'; st.textContent = '★★★'.slice(0, et) + '☆☆☆'.slice(0, et ? 3 - et : 0); b.appendChild(st);
@@ -964,7 +967,7 @@
     });
     document.body.setAttribute('data-age', age);
     montrer('carte'); carteNee = performance.now();
-    E.dit = ou >= D[age].length ? 'Tous les défis sont réussis ! Touche un défi pour le refaire.' : age === '4' ? 'Touche le défi numéro ' + (ou + 1) + (calme ? ' !' : ', celui qui bouge !') : 'Touche le défi numéro ' + (ou + 1) + ' : ' + D[age][ou].titre + '.';
+    E.dit = ou >= D[age].length ? 'Tous les défis sont réussis ! Touche un défi pour le refaire.' : age === '4' ? 'Touche le défi numéro ' + (ici0 + 1) + (calme ? ' !' : ', celui qui bouge !') : 'Touche le défi numéro ' + (ici0 + 1) + ' : ' + D[age][ici0].titre + '.';
     if (age === '4') dire(E.dit);
     var ici = zone.querySelector('.ici') || zone.querySelector('button');
     if (ici) { ici.focus({ preventScroll: true }); if (ici.scrollIntoView) ici.scrollIntoView({ block: 'center' }); }
@@ -1046,6 +1049,7 @@
 
   // l'accueil ne s'anime pas pour rien quand l'onglet est caché
   document.addEventListener('visibilitychange', function () { heros.marche(!document.hidden && document.body.getAttribute('data-ecran') === 'accueil'); if (document.hidden) taire(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   if (window.speechSynthesis) { chercherVoix(); try { speechSynthesis.addEventListener('voiceschanged', chercherVoix); } catch (e) {} setTimeout(chercherVoix, 1200); } else majVoix();
   // la typographie des textes écrits dans la page
   (function typoPage(n) { for (var c = n.firstChild; c; c = c.nextSibling) { if (c.nodeType === 3) { var t = typo(c.nodeValue); if (t !== c.nodeValue) c.nodeValue = t; } else if (c.nodeType === 1 && !/^(script|style|svg)$/i.test(c.tagName)) typoPage(c); } })(document.body);

@@ -176,6 +176,9 @@ window.ILE_DES_JEUX = {
     {dossier: 'jeu-3d-cubes', titre: "Les cubes de l'architecte", quartier: 'nombres', lieu: 'cubes',
      texte: "Poser des cubes en 3D : recopier, compter, puis construire d'après les vues, les ombres et les patrons."},
 
+    {dossier: 'jeu-3d-sentier', titre: "Le sentier des calculs", quartier: 'nombres', lieu: 'sentier',
+     texte: "Sauter d'île en île en 3D avec son personnage : des calculs qui suivent ce que l'on sait déjà, de 3 à 12 ans."},
+
     /* --- sciences et nature --- */
     {dossier: 'cartes', titre: 'Cartes des sciences', quartier: 'sciences', lieu: 'musee',
      texte: "Des cartes à gagner sur les animaux, l'espace et les savants : un défi, un duel de calcul, des paires.",
@@ -234,7 +237,7 @@ window.ILE_DES_JEUX = {
   lieux: {
     horloge: "La tour de l'horloge", marche: 'Le marché', patisserie: 'La pâtisserie', gare: 'La gare',
     traineau: 'Le chalet du traîneau', flocons: 'La fabrique de flocons', circuits: "L'atelier électrique",
-    codes: 'La tour des codes', cubes: 'Les cubes géants', pont: 'Le grand pont', phare: 'Le phare',
+    codes: 'La tour des codes', cubes: 'Les cubes géants', sentier: 'Les îles volantes', pont: 'Le grand pont', phare: 'Le phare',
     musee: 'Le musée', dinos: 'Le dinosaure', corps: 'La maison du corps', couleurs: "L'atelier des couleurs",
     foret: 'La cabane de la forêt', observatoire: "L'observatoire", ecole: "L'école-château",
     poste: 'La poste des lettres', port: 'Le port', kiosque: 'Le kiosque à musique', piano: 'Le piano géant',

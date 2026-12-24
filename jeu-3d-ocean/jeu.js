@@ -239,6 +239,7 @@ function majCompte(saute) {
 /* ---- les questions ---- */
 function ouvrirQuiz() {
   bloque = true; monde.arreter(); etape = 'question';
+  const ouvert = performance.now();      // le doigt touchait l'eau pour descendre : ce toucher-là ne doit pas choisir une réponse
   $('qSur').textContent = 'Tu es à ' + ecrireMetres(Math.max(mission.sous, profondeur(monde.sub.y)));
   $('qQuestion').textContent = mission.question;
   const boite = $('qChoix'); boite.textContent = '';
@@ -247,7 +248,7 @@ function ouvrirQuiz() {
   mission.choix.forEach(ch => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = ch.t;
     b.onclick = () => {
-      if ($('qSuite').hidden === false) return;
+      if ($('qSuite').hidden === false || performance.now() - ouvert < 450) return;
       if (ch.ok) {
         b.classList.add('oui'); sons.bravo();
         [...boite.children].forEach(x => { if (x !== b) x.disabled = true; });
@@ -486,6 +487,9 @@ function brancher() {
 
   document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => demarrer(+b.dataset.age)));
   $('redire').onclick = () => { audio(); dire(mission && !libre ? mission.dit : derniereParole); };
+  $('pRedire').onclick = () => { audio(); dire(derniereParole); };
+  $('qRedire').onclick = () => { audio(); dire($('qSuite').hidden ? mission.question + ' ' + mission.choix.map(c => c.t).join(' ? ') + ' ?' : mission.bravo + puisContinue()); };
+  $('cRedire').onclick = () => { audio(); dire($('cLecture').textContent); };
   $('bCarnet').onclick = () => { if (!bloque) ouvrirCarnet(); };
   $('cFermer').onclick = fermerCarnet;
   $('carnet').addEventListener('click', e => { if (e.target === $('carnet')) fermerCarnet(); });

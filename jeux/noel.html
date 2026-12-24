@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jeux</title>
+<script src="../joueurs/joueurs.js"></script>
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="retour.js"></script>
 <style>
@@ -32,7 +33,8 @@ a.jeu span { display: block; padding: 4px 14px 14px; line-height: 1.3; }
 </head>
 <body>
 <main>
-<header><h1>Jeux</h1><nav aria-label="Jeux"><a href="./">Toute l&#x27;année</a><a href="noel.html" aria-current="page">Noël</a></nav></header>
+<header><h1>Jeux</h1><nav aria-label="Jeux"><a href="./">Toute l&#x27;année</a><a href="noel.html" aria-current="page">Noël</a></nav><span id="qui"></span></header>
+<script>if (window.Joueurs) Joueurs.pastille(document.getElementById('qui'));</script>
 <p class="dit">Six jeux de Noël, à 4 ans comme à 7 ans.</p>
 <ol>
   <li><a class="jeu" href="../jeu-tournee-traineau/">

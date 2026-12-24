@@ -174,7 +174,7 @@
     var jeu = origine();
     h.innerHTML = '<a class="retour" href="' + (jeu ? echappe(jeu) : '../jeux/') + '" aria-label="' + (jeu ? 'Revenir au jeu' : 'Tous les jeux') + '">←</a><h1>Cartes des sciences</h1><nav>' +
       pages.map(function (p) { return '<a href="' + p[0] + '"' + (p[0] === ici ? ' aria-current="page"' : '') + ' data-page="' + p[0] + '">' + p[1] + '</a>'; }).join('') +
-      '</nav><div class="ages" role="group" aria-label="Âge"><button type="button" data-age="4">4 ans</button><button type="button" data-age="7">7 ans</button></div>';
+      '</nav><div class="ages" role="group" aria-label="Âge"><button type="button" data-age="4">Petits</button><button type="button" data-age="7">Grands</button></div>';
     document.body.insertBefore(h, document.body.firstChild);
     function montrer() {
       var a = age();
@@ -190,6 +190,7 @@
         montrer(); document.dispatchEvent(new Event('age'));
       });
     });
+    if (window.Joueurs && Joueurs.possible && Joueurs.actif()) h.querySelector('.ages').hidden = true;                 // l'âge est celui du joueur
     montrer();
   }
 

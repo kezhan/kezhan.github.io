@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>L'orchestre des lutins</title>
+<script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Un jeu de Noël pour écouter, mémoriser et composer avec un orchestre de lutins. Pour les enfants de 4 et 7 ans.">
 <meta name="theme-color" content="#0b1033">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -330,7 +331,7 @@ body[data-age="4"] .air { padding: calc(var(--u) * .7); }
 <!-- menu : les trois jeux, l'atelier, le concert -->
 <section id="menu" class="screen" hidden>
   <header class="bar">
-    <button class="rond" id="m-home" aria-label="Changer d'âge"></button>
+    <button class="rond" id="m-home" aria-label="Revenir à l’accueil"></button>
     <h2>L'orchestre des lutins</h2>
     <span class="sp"></span>
     <a class="pilule" href="../jeux/noel.html">← Les jeux</a>
@@ -1053,6 +1054,7 @@ addEventListener('pointerdown', audio, { once: true });
 for (const ev of ['pointerup', 'touchend']) addEventListener(ev, () => { if (AC && AC.state !== 'running') AC.resume().catch(() => {}); }); // au doigt, c'est en le relevant que le navigateur autorise le son (premier toucher, retour d'arrière-plan)
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (player) { elves.classList.remove('sway'); for (const b of $('#concertbar').children) b.setAttribute('aria-pressed', false); } // le concert s'arrête : son bouton s'éteint aussi
   stopPlayer(); atStop(); taire(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (AC && AC.state === 'running') AC.suspend(); } else if (AC && AC.state === 'suspended') AC.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
 window.orchestre = { get jeu() { return G; }, get etat() { return S; } }; // pour regarder où en est le jeu depuis la console
 </script>
 </body>

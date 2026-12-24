@@ -81,7 +81,7 @@ function reussie(i) {
 }
 
 // ------------------------------------------------------------------ les boutons
-for (const b of document.querySelectorAll('.age')) b.onclick = () => { Son.pret(); Son.toc(); if (Son.actif) amorceVoix(); E.age = +b.dataset.age; document.body.dataset.age = E.age; plan(); };
+for (const b of document.querySelectorAll('.age')) b.onclick = () => { Son.pret(); Son.toc(); if (Son.actif) amorceVoix(); E.age = +b.dataset.age; document.body.dataset.age = E.age; ouvre(plan); };
 $('changerAge').onclick = accueil;
 $('versPlan').onclick = () => { Son.toc(); plan(); };
 $('finPlan').onclick = plan;
@@ -104,16 +104,24 @@ toile.addEventListener('webglcontextrestored', () => location.reload());
 
 // ------------------------------------------------------------------ c'est parti
 creeRendu(); branchesDoigt();
-charge(p => { $('jauge').style.width = Math.round(p * 100) + '%'; }).then(() => {
-  demarre();
-  const age = +Q.get('age'), m = +Q.get('m');
-  if (age === 4 || age === 7) { E.age = age; document.body.dataset.age = age; if (m >= 1 && m <= 8) { decorAccueil(); lance(m - 1); } else plan(); }
-  else accueil();
-  if (document.hidden) suspend(true);
-}).catch(e => {
+let suite = null, toutPret = false;
+/** Ouvre un écran qui a besoin de tous les lieux : s'il en manque encore, la jauge revient le temps qu'ils arrivent. */
+async function ouvre(f) {
+  if (!toutPret) { ecranDe('charge'); try { await suite; } catch (e) { return; } }
+  f();
+}
+function rate(e) {
   console.error(e);
   $('chargeTxt').textContent = 'Oh ! Le chargement n’a pas marché. Vérifie la connexion, puis recharge la page.';
-});
+}
+charge(p => { $('jauge').style.width = Math.round(p * 100) + '%'; }).then(({ reste }) => {
+  suite = reste.then(() => { toutPret = true; }); suite.catch(e => { ecranDe('charge'); rate(e); });
+  demarre();
+  const age = +Q.get('age'), m = +Q.get('m');
+  if (age === 4 || age === 7) { E.age = age; document.body.dataset.age = age; ouvre(() => { if (m >= 1 && m <= 8) { decorAccueil(); lance(m - 1); } else plan(); }); }
+  else accueil();
+  if (document.hidden) suspend(true);
+}).catch(rate);
 
 // Pour les essais (outils/essai.js) : l'état du jeu et où toucher à l'écran.
 window.__jeu = {

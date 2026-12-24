@@ -308,11 +308,12 @@
   function reussi() {
     var q = etat.q, net = !etat.rate, c = etat.course, gain = net ? 100 : 60;
     etat.verrou = true; etat.gagnes++; if (net) etat.propres++;
+    var su = /^(\d+) ([+−×]) (\d+) = \?$/.exec(q.calc || ''); if (su && window.Calcul) Calcul.dit(su[1], su[2], su[3], net);      // les points du joueur dépendent de ce qu'il sait déjà
     if (c) { gain = net ? 100 + 10 * c.serie : 50; c.serie = net ? c.serie + 1 : 0; c.total += gain; c.d.push(c.total); duel(); }
     else {
       var li = tous('#progres li')[etat.i]; if (li) { li.classList.remove('ici'); li.classList.add('fait'); if (net) li.classList.add('net'); }
-      // un défi raté revient sous une autre forme, deux fois au plus
-      if (!net && etat.extra < 2) { etat.extra++; var plus = Q.piocher(etat.age, q.mission, q.niv, dejaVus[etat.age]); plus.guide = false; etat.file.push(plus); $('#progres').insertAdjacentHTML('beforeend', '<li><i></i></li>'); }
+      // un défi raté revient sous une autre forme, deux fois au plus ; la seconde fois, un cran plus facile
+      if (!net && etat.extra < 2) { etat.extra++; var plus = Q.piocher(etat.age, q.mission, etat.extra > 1 ? Math.max(1, q.niv - 1) : q.niv, dejaVus[etat.age]); plus.guide = false; etat.file.push(plus); $('#progres').insertAdjacentHTML('beforeend', '<li><i></i></li>'); }
     }
     mem[etat.age].metres += gain; noter();
     if (q.comparer) montrerPaires();
@@ -454,12 +455,18 @@
     if (p.bouton && p.vers.indexOf(zone) >= 0 && j) { if (p.vers.length === 1 && j.c === etat.z[zone].def.c && etat.z[zone].def.forme === 'boite10') return; return deplacer(j, zone, p.de[0]); }
     if (p.ailleurs && p.vers.indexOf(zone) < 0) { son.aide(); secoue(zoneEl(zone)); bulle(null, p.ailleurs); }
   }
+  // à partir de la deuxième erreur, on dit combien en mettre
+  function precise(p) {
+    if (p.vers.length > 1) return ' Il en faut ' + p.but[p.vers[0]] + ' de chaque côté.';
+    var n = p.but[p.vers[0]] - valeur(p.vers[0]);
+    return n > 0 ? ' Mets-en encore ' + n + '.' : n < 0 ? ' Enlève-en ' + -n + '.' : '';
+  }
   function pret() {
     var p = etat.pas; if (etat.verrou || !p) return;
     if (p.t === 'saut') { if (etat.position === p.vers) return pasFait(); return erreur($('.pion'), p.aide(etat.position)); }
     if (p.t !== 'mets' || !p.bouton) return;
     if (atteint(p)) return pasFait();
-    erreur(null, p.aide(comptes())); p.vers.forEach(function (z) { secoue(zoneEl(z)); });
+    erreur(null, p.aide(comptes()) + (etat.essais ? precise(p) : '')); p.vers.forEach(function (z) { secoue(zoneEl(z)); });
   }
 
   /* ───────────── la droite des nombres ───────────── */
@@ -612,6 +619,7 @@
     }, 120);
   });
   document.addEventListener('visibilitychange', function () { if (document.hidden) { taire(); lacherTout(); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   window.addEventListener('pagehide', taire);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (etat.ecran === 'jeu') { ajusterBulle(); ajuster(); } else disposerCarte(); });
 

@@ -34,6 +34,7 @@
   // ---------- sons (Web Audio, rien à télécharger) ----------
   var son = (function () {
     var ac = null;
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
     function audio() {
       if (!memo.son) return null;
       if (!ac) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; try { ac = new A(); } catch (e) { return null; } }

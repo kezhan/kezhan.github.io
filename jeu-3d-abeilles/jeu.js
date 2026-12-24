@@ -675,7 +675,7 @@ function brancher() {
   addEventListener('blur', () => { for (const k in tenues) delete tenues[k]; majTouches(); });
 
   document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { audio(); choisirAge(+b.dataset.age); ouvrirRayon(); }));
-  $('reecouter').onclick = () => { audio(); dire(derniereParole); };
+  $('reecouter').onclick = $('bRedire').onclick = $('qRedire').onclick = () => { audio(); dire(derniereParole); };
   $('redire').onclick = () => { audio(); dire(mission ? e.dit : derniereParole); };
   $('bAide').onclick = demanderAide;
   $('maison').onclick = () => { if (age) ouvrirRayon(); else { toutArreter(); montrer('accueil'); } };

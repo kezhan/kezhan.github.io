@@ -107,7 +107,7 @@ function controle(ex, age) {
         f.forEach(function (m) { il(M.verifie(ex, [m]) === true, 'une bonne façon est refusée : ' + cle(m)); });
         var trop = plus(s[0], {}); trop[tas[0]] = (trop[tas[0]] || 0) + 1; il(M.verifie(ex, [trop]) === false, 'une pièce de trop acceptée');
         if (ex.t === 'donne') il(ex.n >= 1 && ex.n <= 10 && ex.cible === ex.n * 100 && ex.bourse[100] > ex.n, 'donner : nombre de pièces');
-        if (ex.t === 'rends') il(ex.cible === ex.paye - ex.prix && ex.prix > 0 && ex.cible > 0 && M.BILLETS.concat([200]).indexOf(ex.paye) >= 0, 'monnaie à rendre fausse');
+        if (ex.t === 'rends') il(ex.cible === ex.paye - ex.prix && ex.prix > 0 && ex.cible > 0 && M.BILLETS.concat([100]).indexOf(ex.paye) >= 0, 'monnaie à rendre fausse');
         if (ex.t === 'paye') il(ex.cible === ex.prix, 'prix à payer');
       }
     }
@@ -145,6 +145,22 @@ function controle(ex, age) {
     }
     console.log((pb ? '  ECHEC ' : '  ok    ') + (k + 1) + '. ' + e.titre + ' : ' + N + ' tirages, ' + Object.keys(vus).length + ' différents (' + Object.keys(types).map(function (t) { return t + ' ' + types[t]; }).join(', ') + ')' + (pb ? ', ' + pb + ' en échec' : ''));
   });
+});
+// la montée : le plus grand nombre à trouver à chaque exercice de l'étape, et la virgule (CE2) seulement dans le défi de la fin
+var BORNES = {
+  4: [[3, 5, 5], [3, 4, 5], [7, 7, 7, 7], null, [8, 9, 10], [6, 7, 8], null, [6, 8, 11], [4, 6, 10], [10, 10, 11, 10]],
+  7: [null, [20, 20, 50, 50], [9, 9, 20, 20], [95, 95, 60, 99], [6, 10, 50, 70], [100, 100, 89, 89], [19, 19, 90, 90], [50, 44, 100, 49], [17, 45, 39, 35], null]
+};
+[4, 7].forEach(function (age) {
+  M.ETAPES[age].forEach(function (e, k) {
+    M.graine(77 + k);
+    for (var n = 0; n < 4000; n++) {
+      var i = n % e.nb, ex = M.tirer(age, k, i), v = ex.t === 'plus' ? Math.max.apply(null, ex.paniers) : ex.total && ex.t === 'partage' ? ex.total : ex.n && age === 4 ? Math.max(ex.n, +ex.solution || 0) : ex.cible ? (ex.cible < 100 ? ex.cible : ex.cible / 100) : ex.solution, b = BORNES[age][k];
+      if (b && !(v <= b[i])) { soucis++; console.log('  ECHEC ' + age + ' ans, étape ' + (k + 1) + ', exercice ' + (i + 1) + ' : ' + v + ', permis ' + b[i]); break; }
+      if (/\d,\d/.test(ex.consigne) || (ex.prix instanceof Array ? ex.prix : [ex.prix || 0]).some(function (p) { return p > 100 && p % 100; })) if (!/^Défi/.test(e.titre)) { soucis++; console.log('  ECHEC ' + age + ' ans, étape ' + (k + 1) + ' : une virgule avant le défi'); break; }
+    }
+  });
+  if (M.ETAPES[age].map(function (e, k) { return M.memo(age, k); }).sort(function (a, b) { return a - b; }).some(function (x, k) { return x !== k; })) { soucis++; console.log('  ECHEC ' + age + ' ans : deux étapes partagent la même case de la sauvegarde'); }
 });
 // chaque étape a un titre et une phrase à retenir, bien typographiés
 [4, 7].forEach(function (age) { M.ETAPES[age].forEach(function (e, k) { var m = typoFausse(e.titre + ' | ' + (e.retiens || '')); if (!e.retiens || e.retiens.length < 15 || m) { soucis++; console.log('  ECHEC ' + age + ' ans, étape ' + (k + 1) + ' : phrase à retenir absente ou mal typographiée ' + m); } }); });

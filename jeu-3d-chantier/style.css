@@ -18,15 +18,15 @@ svg { stroke: currentColor; fill: currentColor; stroke-width: 2; stroke-linecap:
 
 #barre { position: fixed; top: calc(var(--haut) + var(--u) * .7); left: calc(var(--gauche) + var(--u) * .7); right: calc(var(--droite) + var(--u) * .7); display: flex; gap: calc(var(--u) * .6); align-items: center; pointer-events: none; z-index: 6; }
 #barre > * { pointer-events: auto; }
-#retour, #maison, #son, #redire, #bAide { display: inline-flex; align-items: center; justify-content: center; height: calc(var(--u) * 3.6); min-height: 46px; min-width: 46px; border-radius: 999px; background: rgba(255, 250, 240, .96); color: var(--encre); box-shadow: 0 3px 0 var(--ombre); font-weight: 700; text-decoration: none; transition: transform .12s; padding: 0; }
+#retour, #maison, #son, #redire, .redire, #bAide { display: inline-flex; align-items: center; justify-content: center; height: calc(var(--u) * 3.6); min-height: 46px; min-width: 46px; border-radius: 999px; background: rgba(255, 250, 240, .96); color: var(--encre); box-shadow: 0 3px 0 var(--ombre); font-weight: 700; text-decoration: none; transition: transform .12s; padding: 0; }
 #retour { padding: 0 calc(var(--u) * 1.1); }
-#maison, #son, #redire, #bAide { width: calc(var(--u) * 3.6); }
+#maison, #son, #redire, .redire, #bAide { width: calc(var(--u) * 3.6); }
 #son { margin-left: auto; }
 /* à 4 ans, la carte des missions se réécoute aussi (pendant une mission, le bouton est dans la bulle) */
 #reecouter { display: none; background: var(--or); width: calc(var(--u) * 3.6); height: calc(var(--u) * 3.6); min-height: 46px; min-width: 46px; padding: 0; border-radius: 999px; align-items: center; justify-content: center; box-shadow: 0 3px 0 #b97f08; }
 body[data-age="4"][data-ecran="menu"] #reecouter { display: inline-flex; margin-left: auto; }
 body[data-age="4"][data-ecran="menu"] #son { margin-left: 0; }
-#barre svg, #redire svg, #bAide svg { width: 58%; height: 58%; }
+#barre svg, #redire svg, .redire svg, #bAide svg { width: 58%; height: 58%; }
 #retour:active, #maison:active, #son:active, #redire:active, #bAide:active { transform: scale(.92); }
 #son .croix { display: none; } #son[aria-pressed="true"] .ondes { display: none; } #son[aria-pressed="true"] .croix { display: block; }
 
@@ -78,7 +78,8 @@ h1 span, .panneau h2 span { color: var(--or); }
 body[data-age="4"] #mImage { width: calc(var(--u) * 7.6); height: calc(var(--u) * 5.7); }
 #mission .txt { flex: 1; min-width: 0; } #mNum { display: block; font-size: calc(var(--u) * 1); font-weight: 700; color: #a65b08; line-height: 1.1; }
 #mTexte { margin: 0; font-weight: 700; font-size: calc(var(--u) * 1.42); line-height: 1.1; } body[data-age="4"] #mTexte { font-size: calc(var(--u) * 1.95); }
-#redire { flex: none; background: var(--or); box-shadow: 0 3px 0 #b97f08; }
+#redire, .redire { flex: none; background: var(--or); box-shadow: 0 3px 0 #b97f08; }
+.gestes { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 1.2); }
 #compteur { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * .3); margin-top: calc(var(--u) * .2); } #compteur:empty { display: none; }
 #compteur i { width: calc(var(--u) * 1.5); height: calc(var(--u) * 1.5); border-radius: 30%; background: #e4d6ba; transition: background .3s; } #compteur i.plein { background: var(--orange); } #compteur i.neuf { animation: saute .6s cubic-bezier(.3, 1.8, .5, 1); }
 @keyframes saute { 40% { transform: scale(1.7) rotate(20deg); } }

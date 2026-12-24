@@ -229,23 +229,25 @@
     ['tapis', 'tapis', ['tapirs', 'tapisseries'], R_INV], ['prix', 'prix', ['princes', 'prises'], R_INV], ['bois', 'bois', ['boîtes', 'boissons'], R_INV]];
 
   /* ---------- Les sacs à moudre : une activité par sac, trois niveaux chacune ---------- */
+  // Du plus simple au plus difficile : à 4 ans, les syllabes et les rimes (moyenne section) avant le son du début et les lettres (grande section).
+  // La progression est gardée par « id » : l'ordre peut changer sans rien perdre.
   var ACTIVITES = {
     4: [
       { id: 'tape', titre: 'Tape les syllabes', quoi: 'Un coup de tambour par syllabe', pain: 'baguette' },
-      { id: 'debut', titre: 'Ça commence pareil', quoi: 'Le même son au début du mot', pain: 'croissant' },
       { id: 'rime', titre: 'Ça rime !', quoi: 'Le même son à la fin du mot', pain: 'brioche' },
+      { id: 'assemble', titre: 'Le moulin à syllabes', quoi: 'Deux syllabes font un mot', pain: 'tartelette' },
+      { id: 'debut', titre: 'Ça commence pareil', quoi: 'Le même son au début du mot', pain: 'croissant' },
       { id: 'son', titre: 'La chasse au son', quoi: 'Les mots où le son se cache', pain: 'bretzel' },
-      { id: 'lettre', titre: 'La première lettre', quoi: 'La lettre qui commence le mot', pain: 'cookie' },
-      { id: 'assemble', titre: 'Le moulin à syllabes', quoi: 'Deux syllabes font un mot', pain: 'tartelette' }
+      { id: 'lettre', titre: 'La première lettre', quoi: 'La lettre qui commence le mot', pain: 'cookie' }
     ],
     7: [
       { id: 'syllabes', titre: 'Syllabes en vrac', quoi: 'Remets les syllabes dans l’ordre', pain: 'baguette' },
-      { id: 'anagramme', titre: 'Lettres en pagaille', quoi: 'Retrouve le mot mélangé', pain: 'croissant' },
       { id: 'cache', titre: 'Le son caché', quoi: 'ou, on, oi, eau, gn, ph…', pain: 'brioche' },
-      { id: 'famille', titre: 'L’intrus de la famille', quoi: 'Un mot n’est pas de la famille', pain: 'bretzel' },
-      { id: 'phrase', titre: 'La phrase à trous', quoi: 'Le mot qui manque', pain: 'cookie' },
       { id: 'genre', titre: 'Un ou une ?', quoi: 'Masculin et féminin', pain: 'tartelette' },
-      { id: 'pluriel', titre: 'Un ou plusieurs ?', quoi: 'Singulier et pluriel', pain: 'eclair' }
+      { id: 'pluriel', titre: 'Un ou plusieurs ?', quoi: 'Singulier et pluriel', pain: 'eclair' },
+      { id: 'phrase', titre: 'La phrase à trous', quoi: 'Le mot qui manque', pain: 'cookie' },
+      { id: 'famille', titre: 'L’intrus de la famille', quoi: 'Un mot n’est pas de la famille', pain: 'bretzel' },
+      { id: 'anagramme', titre: 'Lettres en pagaille', quoi: 'Retrouve le mot mélangé', pain: 'croissant' }
     ]
   };
   var PAINS = { baguette: 'la baguette', croissant: 'le croissant', brioche: 'la brioche', bretzel: 'le bretzel', cookie: 'le cookie', tartelette: 'la tartelette', eclair: 'l’éclair au chocolat' };

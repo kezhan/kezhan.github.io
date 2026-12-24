@@ -520,6 +520,7 @@
   $('#btn-son').addEventListener('click', () => { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else { audio(); sons.ok(); } });
   window.addEventListener('pagehide', taire);
   document.addEventListener('visibilitychange', () => { if (document.hidden) taire(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#fin').hidden) $('#fin-suite').click(); });
 
   majSon(); accueil();

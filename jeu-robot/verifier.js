@@ -14,6 +14,14 @@ function comptes(s) { return s.every(function (n) { return (n.t !== 'R' || (n.n 
 [4, 7].forEach(function (age) {
   console.log('\n=== ' + age + ' ans : ' + R.NIVEAUX[age].length + ' niveaux ===');
   dire(R.NIVEAUX[age].length >= 10, 'au moins 10 niveaux');
+  dire(R.NIVEAUX[age].map(function (n) { return n.memo; }).sort(function (a, b) { return a - b; }).every(function (x, i) { return x === i; }), 'une place de sauvegarde par mission');
+  // la montée des 4 ans : six blocs au plus, et jamais plus de deux blocs de plus que la mission la plus longue déjà vue
+  if (age === 4) (function () {
+    var haut = 2, bon = true;
+    R.NIVEAUX[4].forEach(function (n) { [n].concat(n.autres || []).forEach(function (v) { if (v.sol.length > 6 || v.sol.length > haut + 2) bon = false; }); haut = Math.max(haut, n.sol.length); });
+    dire(bon, 'les programmes s’allongent doucement (6 blocs au plus)');
+  })();
+  else dire(R.NIVEAUX[7].slice(-2).every(function (n) { return /^Défi/.test(n.titre); }), 'les deux dernières missions sont annoncées comme des défis');
   R.NIVEAUX[age].forEach(function (niv, i) {
     var nom = 'niveau ' + (i + 1) + ' « ' + niv.titre + ' »';
     var departs = niv.g.join('').replace(/[^\^>v<]/g, '').length, larg = niv.g.every(function (l) { return l.length === niv.g[0].length; });

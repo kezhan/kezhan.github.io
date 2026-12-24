@@ -1,0 +1,104 @@
+/* L'espace des parents : ajouter ou enlever des points, tenir les comptes, sauvegarder. Le code arrête un enfant curieux, pas un adulte décidé. */
+(function () {
+  'use strict';
+  var J = window.Joueurs, $ = function (i) { return document.getElementById(i); }, choisi = '', mois = '', combien = 40, sur = null;
+  function message(t) { $('message').textContent = t; $('message').hidden = !t; if (t) $('message').scrollIntoView({ block: 'nearest' }); }
+  function creer(t, texte, classe) { var e = document.createElement(t); if (texte !== undefined) e.textContent = texte; if (classe) e.className = classe; return e; }
+  function bouton(texte, f) { var b = creer('button', texte); b.type = 'button'; b.onclick = f; return b; }
+  function pts(n) { return n + (Math.abs(n) > 1 ? ' points' : ' point'); }
+  if (!J || !J.possible) { message('Ce navigateur refuse de garder les parties : il n’y a pas de points ici.'); return; }
+
+  /* ---------- la porte ---------- */
+  // Seule l'empreinte du code est ici, car ce fichier est public. Pour changer de code : node joueurs/outils/code.js, puis recopier la ligne.
+  var EMPREINTE = 'bbfa1411caefffff46eb53a85ee64402e3ddf04f2f6cc30d35c7c72472274452';
+  function empreinte(c) {      // rend une promesse
+    var o = new TextEncoder(), s = window.crypto && window.crypto.subtle; if (!s) return Promise.reject(new Error('sans crypto'));
+    return s.importKey('raw', o.encode(c), 'PBKDF2', false, ['deriveBits']).then(function (k) { return s.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: o.encode('jeux:espace-des-parents'), iterations: 300000 }, k, 256); })
+      .then(function (b) { return [].map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); });
+  }
+  function porte() { $('porte').hidden = false; $('espace').hidden = true; $('code').value = ''; $('code').focus(); }
+  function entrer() { $('porte').hidden = true; $('espace').hidden = false; message(''); var a = J.actif() || J.liste()[0]; if (!J.un(choisi)) choisi = a ? a.id : ''; montrer(); }
+  $('porte').onsubmit = function (e) {
+    e.preventDefault(); var c = $('code').value.trim().toLowerCase(); $('code').value = ''; $('entrer').disabled = true;      // les téléphones mettent souvent une majuscule au début
+    empreinte(c).then(function (h) { $('entrer').disabled = false; if (h === EMPREINTE) entrer(); else { message('Ce n’est pas le bon code.'); $('code').focus(); } }, function () { $('entrer').disabled = false; message('Ce navigateur ne sait pas vérifier le code. Il faut ouvrir la page en https.'); });
+  };
+
+  /* ---------- les points ---------- */
+  var MOTIFS = ['Coup de main à la maison', 'Bien lu, bien écrit', 'Récompense échangée', 'Règle non respectée'];
+  MOTIFS.forEach(function (m) { $('motifs').appendChild(creer('option')).value = m; $('exemples').appendChild(bouton(m, function () { $('motif').value = m; })); });
+  [5, 10, 20, 50].forEach(function (n) { $('rapides').appendChild(bouton(String(n), function () { $('nombre').value = n; })); });
+  function operer(signe) {
+    var n = Math.floor(+$('nombre').value), j = J.un(choisi), m = $('motif').value.trim(), avant = J.compte(choisi).solde;
+    if (!(n >= 1 && n <= 1000)) { message('Choisissez un nombre de points entre 1 et 1000.'); return; }
+    if (signe < 0 && !avant) { message(j.nom + ' n’a plus de points : il n’y a rien à enlever.'); return; }
+    var x = J.mouvement(choisi, signe * n, signe > 0 ? 'plus' : 'moins', m || (signe > 0 ? 'Ajouté par un parent' : 'Enlevé par un parent'));
+    if (!x) { message('L’opération n’a pas pu être enregistrée.'); return; }
+    $('motif').value = ''; mois = ''; montrer();
+    message(signe > 0 ? pts(n) + ' de plus pour ' + j.nom + '. Solde : ' + x.s + '.' : (-x.p < n ? j.nom + ' n’avait que ' + pts(avant) + ' : tout a été enlevé. ' : pts(n) + ' de moins pour ' + j.nom + '. ') + 'Solde : ' + x.s + '.');
+  }
+  $('ajouter').onclick = function () { operer(1); }; $('enlever').onclick = function () { operer(-1); }; $('operation').onsubmit = function (e) { e.preventDefault(); };
+
+  /* ---------- le livre de comptes ---------- */
+  function cleMois(t) { var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  function nomMois(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); }
+  function quand(t) { return new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+  function montrer() {
+    var z = $('liste'); z.textContent = '';
+    J.liste().forEach(function (j) { var b = bouton('', function () { choisi = j.id; mois = ''; combien = 40; message(''); montrer(); }); b.innerHTML = J.dessin(j, 'tete'); b.appendChild(creer('span', j.nom)); b.appendChild(creer('small', pts(J.compte(j.id).solde))); b.setAttribute('aria-pressed', String(j.id === choisi)); z.appendChild(b); });
+    if (!z.children.length) { var v = creer('a', 'Créer un joueur', 'bouton fort'); v.href = './'; z.appendChild(v); }
+    var j = J.un(choisi); $('livre').hidden = !j; if (!j) return; sur = null;
+    var c = J.compte(choisi), t = $('totaux'); $('opTitre').textContent = 'Ajouter ou enlever des points à ' + j.nom; $('cTitre').textContent = 'Les comptes de ' + j.nom; $('supprimer').textContent = 'Supprimer ' + j.nom;
+    t.textContent = ''; [['Gagnés en jouant', c.jeu], ['Ajoutés par un parent', c.plus], ['Perdus sur des erreurs', c.faute], ['Enlevés par un parent', c.moins], ['Solde', c.solde]].forEach(function (x) { var d = creer('div', x[0]); d.appendChild(creer('b', String(x[1]))); t.appendChild(d); });
+    $('juste').textContent = c.juste ? 'Compte juste : ' + c.jeu + ' + ' + c.plus + ' − ' + c.faute + ' − ' + c.moins + ' = ' + c.solde + '.' : 'Attention : les lignes ne donnent pas le solde attendu. Une partie du compte a été abîmée.'; $('juste').className = c.juste ? 'note' : 'alerte';
+    var tous = {}; c.lignes.forEach(function (x) { tous[cleMois(x.t)] = 1; }); var s = $('mois'); s.textContent = ''; s.appendChild(new Option('Tout', '')); Object.keys(tous).sort().reverse().forEach(function (k) { s.appendChild(new Option(nomMois(k), k)); }); s.value = mois;
+    var l = c.lignes.filter(function (x) { return !mois || cleMois(x.t) === mois; }).reverse(), b = $('lignes'); b.textContent = '';
+    l.slice(0, combien).forEach(function (x) {
+      var r = creer('tr', undefined, x.annulee ? 'annulee' : ''), a = creer('td', undefined, 'b');
+      r.appendChild(creer('td', quand(x.t))); r.appendChild(creer('td', x.n + '. ' + x.m, 'm')); r.appendChild(creer('td', x.p > 0 ? '+' + x.p : '', 'n gain' + (x.p > 0 ? '' : ' vide'))); r.appendChild(creer('td', x.p < 0 ? '−' + -x.p : '', 'n perte' + (x.p < 0 ? '' : ' vide'))); r.appendChild(creer('td', String(x.s), 'n s'));
+      if (x.q !== 'annule' && !x.annulee) { var y = bouton('Annuler', function () { if (J.annuler(choisi, x.n)) { montrer(); message('La ligne ' + x.n + ' est annulée : une ligne inverse a été ajoutée.'); } else message('Impossible d’annuler : le solde passerait sous zéro.'); }); y.setAttribute('aria-label', 'Annuler la ligne ' + x.n); a.appendChild(y); } else a.className += ' vide';
+      r.appendChild(a); b.appendChild(r);
+    });
+    if (!mois && (c.report.jeu || c.report.plus || c.report.moins || c.report.faute) && l.length <= combien) { var r = creer('tr'), rp = c.report.moins + c.report.faute, rs = c.report.jeu + c.report.plus - rp; r.appendChild(creer('td', '')); r.appendChild(creer('td', 'Report des lignes plus anciennes', 'm')); r.appendChild(creer('td', '+' + (c.report.jeu + c.report.plus), 'n gain')); r.appendChild(creer('td', '−' + rp, 'n perte')); r.appendChild(creer('td', String(rs), 'n s')); r.appendChild(creer('td', '')); b.appendChild(r); }
+    if (!b.children.length) { var vide = creer('tr'), d = creer('td', 'Aucun mouvement pour le moment.', 'm'); d.colSpan = 6; vide.appendChild(d); b.appendChild(vide); }
+    $('encore').hidden = l.length <= combien;
+    // ce que l'enfant sait en calcul : c'est ce qui décide des points
+    var sv = $('savoirs'), vus = Calcul.bilan(choisi).filter(function (x) { return x.vu; }).reverse(); sv.textContent = ''; $('sTitre').textContent = 'Ce que ' + j.nom + ' sait en calcul';
+    $('sTexte').textContent = vus.length ? 'Une réponse juste rapporte jusqu’à 5 points quand le calcul est nouveau, puis de moins en moins, et rien quand il est su. Une erreur ne coûte rien quand on apprend, et jusqu’à 3 points (1 avant 6 ans) sur un calcul déjà su.' : 'Rien encore : les calculs du Sentier, des dragons et des potions s’inscriront ici.';
+    vus.forEach(function (x) { var r = creer('tr'), v = Calcul.gain(x.h), t = creer('td'), g = creer('span', x.m >= 0.8 ? 'Su' : x.m >= 0.5 ? 'Presque su' : 'En train d’apprendre'); r.appendChild(creer('td', x.nom)); t.appendChild(g); r.appendChild(t); r.appendChild(creer('td', String(x.justes), 'n')); r.appendChild(creer('td', String(x.erreurs), 'n')); r.appendChild(creer('td', v ? '+' + v : '0', 'n')); sv.appendChild(r); });
+    sv.parentNode.hidden = !vus.length;
+  }
+  $('mois').onchange = function () { mois = this.value; combien = 40; montrer(); }; $('encore').onclick = function () { combien += 100; montrer(); };
+  function telecharger(nom, type, texte) { var u = URL.createObjectURL(new Blob([texte], { type: type })), a = creer('a'); a.href = u; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
+  function fichier(t) { return t.normalize('NFD').replace(/[^\w-]+/g, '').toLowerCase() || 'joueur'; }
+  $('csv').onclick = function () {
+    var j = J.un(choisi), c = J.compte(choisi), r = c.report, l = [['Ligne', 'Date', 'Motif', 'Gagné', 'Enlevé', 'Solde']];
+    if (!mois && (r.jeu || r.plus || r.moins || r.faute)) l.push([r.n, '', 'Report', r.jeu + r.plus, r.moins + r.faute, r.jeu + r.plus - r.moins - r.faute]);
+    c.lignes.forEach(function (x) { if (!mois || cleMois(x.t) === mois) l.push([x.n, quand(x.t), x.m, x.p > 0 ? x.p : '', x.p < 0 ? -x.p : '', x.s]); });
+    telecharger('points-' + fichier(j.nom) + (mois ? '-' + mois : '') + '.csv', 'text/csv;charset=utf-8', '\ufeff' + l.map(function (x) { return x.map(function (v) { v = String(v); if (/^[=+@-]/.test(v)) v = '\u2019' + v; return '"' + v.replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n'));
+  };
+  $('supprimer').onclick = function () { var j = J.un(choisi); if (sur !== choisi) { sur = choisi; this.textContent = 'Supprimer ' + j.nom + ', ses points et ses parties : toucher encore pour confirmer'; return; } J.supprimer(choisi); choisi = (J.actif() || J.liste()[0] || { id: '' }).id; montrer(); message(j.nom + ' est supprimé de cet appareil.'); };
+
+  /* ---------- la sauvegarde ---------- */
+  function gardee(k) { return /^joueurs-/.test(k) && k !== 'joueurs-transit' || J.partie(k); }
+  function toutes() { var l = []; for (var i = 0; i < localStorage.length; i++) if (gardee(localStorage.key(i))) l.push(localStorage.key(i)); return l; }
+  $('duree').textContent = 'Les joueurs, les points et les parties restent dans ce navigateur, sans date de fin. Les personnages et leur solde sont aussi copiés dans un cookie de 400 jours, renouvelé à chaque visite. Certains navigateurs, dont Safari sur iPhone et iPad, peuvent tout effacer après une semaine sans visite : téléchargez alors une sauvegarde de temps en temps. Elle sert aussi à passer sur une autre tablette.';
+  $('sauver').onclick = function () { var d = {}; toutes().forEach(function (k) { d[k] = localStorage.getItem(k); }); telecharger('sauvegarde-jeux-' + new Date().toISOString().slice(0, 10) + '.json', 'application/json', JSON.stringify({ sorte: 'joueurs-sauvegarde', version: 1, date: new Date().toISOString(), donnees: d })); message('La sauvegarde est téléchargée.'); };
+  $('reprendre').onclick = function () { $('fichier').value = ''; $('fichier').click(); };
+  $('fichier').onchange = function () {
+    var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onerror = function () { message('Ce fichier ne se lit pas.'); };
+    r.onload = function () {
+      var d = null, liste = null; try { d = JSON.parse(r.result); liste = JSON.parse(d.donnees['joueurs-v1']).liste; } catch (e) { /* mauvais fichier */ }
+      if (!d || d.sorte !== 'joueurs-sauvegarde' || !Array.isArray(liste) || !liste.length) { message('Ce fichier n’est pas une sauvegarde des jeux.'); return; }
+      $('message').textContent = 'Reprendre la sauvegarde du ' + new Date(d.date).toLocaleDateString('fr-FR') + ' (' + liste.map(function (j) { return j.nom; }).join(', ') + ') ? Les joueurs et les parties de cet appareil seront remplacés. '; $('message').hidden = false;
+      $('message').appendChild(bouton('Remplacer', function () {
+        var avant = {}; toutes().forEach(function (k) { avant[k] = localStorage.getItem(k); localStorage.removeItem(k); });
+        try { Object.keys(d.donnees).forEach(function (k) { if (gardee(k) && typeof d.donnees[k] === 'string') localStorage.setItem(k, d.donnees[k]); }); }
+        catch (e) { toutes().forEach(function (k) { localStorage.removeItem(k); }); Object.keys(avant).forEach(function (k) { localStorage.setItem(k, avant[k]); }); message('Pas assez de place : rien n’a été changé.'); return; }
+        J.copierTout(); choisi = ''; entrer(); message('La sauvegarde est reprise.');
+      })); $('message').appendChild(document.createTextNode(' ')); $('message').appendChild(bouton('Ne rien changer', function () { message(''); }));
+      $('message').scrollIntoView({ block: 'nearest' });
+    };
+    r.readAsText(f);
+  };
+  J.retrouver(); porte();
+})();

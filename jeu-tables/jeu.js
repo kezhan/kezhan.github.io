@@ -143,7 +143,7 @@
         if (J.bloque || J.fini || Date.now() - J.frais < 450 * J.rythme) return;
         if (v === rep) { b.classList.add('oui'); reussi(); return; }
         b.disabled = true; b.classList.add('non'); rate();
-        pause(Math.max(1500, surErreur(v) || 0));
+        pause(Math.max(J.age === '4' ? 2400 : 1500, surErreur(v) || 0));      // à 4 ans, le temps d’écouter l’aide : avec trois réponses, taper au hasard ne doit pas suffire
       });
       zone.appendChild(b);
     });
@@ -174,11 +174,15 @@
   }
   // Attendre un nombre au clavier ; en cas d'erreur, montrer(v) ouvre l'aide.
   function attendre(rep, montrer) {
+    var ratees = 0;
     clavier(function (v) {
       if (v === rep) { reussi(); return; }
+      ratees++;
       rate(); J.saisie = ''; majTrou();
       var t = document.querySelector('#vue .trou'); if (t) secouer(t);
-      pause(Math.max(1100, montrer(v) || 0));
+      var d = montrer(v) || 0;
+      if (ratees > 1) aideEl.insertAdjacentHTML('beforeend', typo(' <span>La réponse est <b>' + rep + '</b> : écris-la.</span>'));   // après deux erreurs, on ne laisse plus chercher seul
+      pause(Math.max(1100, d));
     });
   }
   function bouton(texte, f) {
@@ -683,7 +687,7 @@
     if (J.mode === 'tableau') marquerTableau();
   }
   function suivant() {
-    J.ex = T.tirer(J.age, J.etape, hasard, J.i, J.dernier);
+    J.ex = T.tirer(J.age, J.etape, hasard, J.dette && J.etoiles ? J.etoiles - 1 : J.etoiles, J.dernier);   // plus dur seulement quand les étoiles arrivent ; un cran plus facile quand on refait ensemble
     J.i++; J.dernier = J.ex;
     poser();
   }
@@ -692,6 +696,8 @@
     J.fini = true; J.bloque = true; J.surValider = null;
     var premier = !J.erreur, t = document.querySelector('#vue .trou');
     if (t) { t.textContent = typeof J.ex.rep === 'number' ? J.ex.rep : t.textContent; t.classList.remove('vide'); t.classList.add('bon'); }
+    var x = J.ex, su = x.t === 'double' ? [x.n, '+', x.n] : x.t === 'division' ? [x.total, '÷', x.parts] : x.b && /^(groupes|rect|fois|tourne|trou)$/.test(x.t) ? [x.a, '×', x.b] : null;
+    if (x.t === 'trou') su = [x.a, '×', x.rep]; if (su && window.Calcul) Calcul.dit(su[0], su[1], su[2], premier && !J.indice);      // les points du joueur dépendent de ce qu'il sait déjà
     humeur('joie'); $('scene').classList.add('gagne'); taire();
     if (J.mode === 'tableau') { suiteTableau(premier); return; }
     // À 4 ans, où l'on choisit parmi quelques nombres : après une erreur, la réussite suivante sert à se rattraper (pas d'étoile,
@@ -718,10 +724,10 @@
     majEtoiles(); suivant();
   }
   function finEtape() {
-    var premiereFois = !mem.fait[J.age][J.etape], n = T.ETAPES[J.age].length, adresse = '';
-    mem.fait[J.age][J.etape] = true; garder();
+    var ici = T.memo(J.age, J.etape), premiereFois = !mem.fait[J.age][ici], n = T.ETAPES[J.age].length, adresse = '';
+    mem.fait[J.age][ici] = true; garder();
     // un paquet de cartes par étape réussie, une seule fois (la raison le garantit)
-    try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(J.age, 'tables-' + J.age + '-etape-' + (J.etape + 1)) || ''; } catch (e) { adresse = ''; }
+    try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(J.age, 'tables-' + J.age + '-etape-' + (ici + 1)) || ''; } catch (e) { adresse = ''; }
     var dernier = J.etape === n - 1, tout = mem.fait[J.age].filter(Boolean).length >= n;
     $('bravoDessin').innerHTML = '<span class="pot" style="--b:' + POTIONS[J.etape % 12] + '">' + D.fiole() + '</span>' + D.mirette();
     $('bravoDessin').dataset.humeur = 'joie';
@@ -806,10 +812,10 @@
     var l = T.ETAPES[J.age], fait = mem.fait[J.age], o = $('potions'); o.innerHTML = '';
     $('carteTitre').innerHTML = J.age === '4' ? 'Les potions des <b>4 ans</b>' : 'Les potions des <b>7 ans</b>';
     l.forEach(function (e, i) {
-      var ouvert = i === 0 || fait[i - 1] || fait[i], li = cree('li'), b = cree('button', 'potion' + (fait[i] ? ' fait' : ouvert ? ' ouvert' : ' ferme'),
+      var ici = T.memo(J.age, i), reussie = fait[ici], ouvert = i === 0 || fait[T.memo(J.age, i - 1)] || reussie, li = cree('li'), b = cree('button', 'potion' + (reussie ? ' fait' : ouvert ? ' ouvert' : ' ferme'),
         '<span class="pot" style="--b:' + POTIONS[i % 12] + '">' + D.fiole() + '<b>' + (i + 1) + '</b></span><span class="nom">' + typo(e.court) + '</span>');
       b.disabled = !ouvert; b.dataset.i = i;
-      b.setAttribute('aria-label', 'Potion ' + (i + 1) + ' : ' + e.titre + (fait[i] ? ' (réussie)' : ouvert ? '' : ' (fermée)'));
+      b.setAttribute('aria-label', 'Potion ' + (i + 1) + ' : ' + e.titre + (reussie ? ' (réussie)' : ouvert ? '' : ' (fermée)'));
       b.addEventListener('click', function () { son.clic(); lancerEtape(i); });
       li.appendChild(b); o.appendChild(li);
     });
@@ -885,6 +891,7 @@
     window.addEventListener('pagehide', taire);
     // onglet caché ou tablette en veille : Mirette se tait et toutes les animations s'arrêtent (style.css, html.cache)
     document.addEventListener('visibilitychange', function () { document.documentElement.classList.toggle('cache', document.hidden); if (document.hidden) taire(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
     deuxDoigts();
     if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
     majSon(); ecran('accueil');

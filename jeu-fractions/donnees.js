@@ -77,9 +77,9 @@
       { id: 'lire', nom: 'Lire et écrire une fraction' },
       { id: 'commande', nom: 'Les commandes' },
       { id: 'comparer', nom: 'Qui en a le plus' + NB + '?' },
+      { id: 'addition', nom: 'Additionner des parts' },
       { id: 'quantite', nom: 'La moitié des olives' },
       { id: 'equiv', nom: 'Autant, autrement' },
-      { id: 'addition', nom: 'Additionner des parts' },
       { id: 'bande', nom: 'La bande graduée' }
     ]
   };
@@ -122,12 +122,12 @@
     }
     defi([carteRond(s[0], 1, 1), carteRond(s[0], 1, 2), carteRond(s[0], 1, 4)], 0, 'Touche ' + RONDS[s[0]].la + ' ' + entier(s[0]) + '.');
     defi([carteRond(s[0], 1, 1), carteRond(s[0], 1, 2), carteRond(s[0], 1, 4)], 1, 'Touche la moitié ' + RONDS[s[0]].dela + '.');
-    defi([carteRond(s[1], 3, 4), carteRond(s[1], 1, 2), carteRond(s[1], 1, 4), carteRond(s[1], 1, 1)], 1, 'Touche la moitié ' + RONDS[s[1]].dela + '.');
+    defi([carteRond(s[1], 3, 4), carteRond(s[1], 1, 2), carteRond(s[1], 1, 4)], 1, 'Touche la moitié ' + RONDS[s[1]].dela + '.');
     var mauvais = melange(r, [1, 2, 4, 5]).slice(0, 2);
     defi([{ f: 'coupe', sorte: s[2], pos: 3 }, { f: 'coupe', sorte: s[2], pos: mauvais[0] }, { f: 'coupe', sorte: s[2], pos: mauvais[1] }], 0, 'Touche ' + RONDS[s[2]].la + ' coupé' + (RONDS[s[2]].f ? 'e' : '') + ' en deux moitiés pareilles.');
     t[t.length - 1].but = 'coupe';
     var bon = r() < 0.5 ? 0 : 1;
-    defi([carteRond(s[2], 1, 1), carteRond(s[0], 1, 2), carteRond(s[1], 3, 4), carteRond(s[2], 1, 4)], bon, bon === 0 ? 'Touche ' + RONDS[s[2]].la + ' ' + entier(s[2]) + '.' : 'Touche la moitié ' + RONDS[s[0]].dela + '.');
+    defi([carteRond(s[2], 1, 1), carteRond(s[0], 1, 2), carteRond(s[2], 1, 4)], bon, bon === 0 ? 'Touche ' + RONDS[s[2]].la + ' ' + entier(s[2]) + '.' : 'Touche la moitié ' + RONDS[s[0]].dela + '.');
     return t;
   };
 
@@ -237,7 +237,7 @@
       [[[1, 2], [1, 4]], [[1, 3], [1, 8]], [[1, 2], [1, 3]], [[3, 4], [3, 8]]],
       [[[1, 2], [2, 4]], [[2, 8], [1, 4]], [[1, 3], [2, 6]], [[3, 4], [6, 8]]],
       [[[3, 8], [1, 2]], [[5, 8], [1, 2]], [[2, 3], [1, 2]], [[1, 4], [1, 2]]],
-      [[[5, 6], [5, 8]], [[3, 4], [5, 8]], [[2, 6], [1, 2]], [[4, 8], [1, 2]]]
+      [[[5, 6], [2, 6]], [[3, 8], [7, 8]], [[1, 2], [1, 8]], [[1, 6], [1, 3]]]   // sans dessin : même nombre de parts, ou une seule part
     ];
     return niveaux.map(function (n, k) {
       var p = pris(r, n), amis = deuxAmis(r); if (r() < 0.5) p = [p[1], p[0]];
@@ -285,12 +285,12 @@
 
   // 7 ans — placer une fraction sur la bande graduée
   GEN.bande = function (r) {
-    var conf = [pris(r, [[3, 4, 4, 1], [1, 4, 4, 1]]), pris(r, [[5, 8, 8, 1], [3, 8, 8, 1], [7, 8, 8, 1]]), pris(r, [[2, 3, 3, 1], [5, 6, 6, 1], [1, 3, 3, 1]]), pris(r, [[1, 2, 8, 1], [3, 4, 8, 1], [1, 4, 8, 1], [1, 3, 6, 1]]), pris(r, [[5, 4, 4, 2], [6, 4, 4, 2], [7, 4, 4, 2]])];
+    var conf = [pris(r, [[3, 4, 4, 1], [1, 4, 4, 1]]), pris(r, [[5, 8, 8, 1], [3, 8, 8, 1], [7, 8, 8, 1]]), pris(r, [[2, 3, 3, 1], [5, 6, 6, 1], [1, 3, 3, 1]]), pris(r, [[1, 2, 4, 1], [1, 2, 8, 1], [1, 4, 8, 1], [1, 3, 6, 1]]), pris(r, [[5, 4, 4, 2], [6, 4, 4, 2], [7, 4, 4, 2]])];
     return conf.map(function (c, k) {
       var f = '{' + c[0] + '/' + c[1] + '}';
       var dit = k === 0 ? 'Voici une pizza longue, de 0 à 1. Fais rouler la roulette jusqu’à ' + f + ', puis sonne la cloche.'
         : k === 3 ? 'Place la roulette sur ' + f + '. Attention, la bande est coupée en ' + PARTS[c[2]] + (c[2] === 3 ? '' : 's') + NB + '!'
-          : k === 4 ? 'Place la roulette sur ' + f + '. C’est plus grand que 1' + NB + '!' : 'Place la roulette sur ' + f + '.';
+          : k === 4 ? 'Défi' + NB + '! Place la roulette sur ' + f + '. C’est plus grand que 1.' : 'Place la roulette sur ' + f + '.';
       return { type: 'bande', num: c[0], den: c[1], grad: c[2], max: c[3], dit: dit };
     });
   };

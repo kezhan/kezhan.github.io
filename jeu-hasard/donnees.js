@@ -155,7 +155,7 @@
   // ── une tour par sorte : le premier diagramme en barres, avec de vrais objets ──
   function gTours(r, niv) {
     var sortes = melange(r, [{ f: 'balle', c: 'rouge' }, { f: 'etoile', c: 'jaune' }, { f: 'cube', c: 'bleu' }, { f: 'coeur', c: 'vert' }]).slice(0, niv < 2 ? 2 : 3);
-    var nb = niv === 0 ? [entre(r, 1, 2), entre(r, 4, 5)] : niv === 1 ? [entre(r, 2, 3), 5] : niv === 2 ? [1, 3, 5] : niv === 3 ? [2, 4, 5] : [entre(r, 2, 3), 4, 5];
+    var nb = niv === 0 ? [entre(r, 1, 2), entre(r, 4, 5)] : niv === 1 ? [entre(r, 2, 3), 5] : niv === 2 ? [1, 2, 4] : niv === 3 ? [1, 3, 4] : [2, 3, 4];   // jamais plus de neuf lots à poser
     var q = ['plus', 'moins', 'plus', 'moins', 'plus'][niv], objets = [], bon, L;
     nb = melange(r, nb);
     nb.forEach(function (v, i) { for (var j = 0; j < v; j++) objets.push(i); });
@@ -231,7 +231,7 @@
 
   // ── le sondage : interroger, et tracer un bâton par réponse ──
   function gSondage(r, niv) {
-    var th = THEMES[(niv + Math.floor(r() * 3)) % 3], k = niv < 2 ? 3 : 4, n = [8, 11, 13, 16, 19][niv], cats = melange(r, th.cats).slice(0, k), nb, rep = [], i, essai = 0, g;
+    var th = THEMES[(niv + Math.floor(r() * 3)) % 3], k = niv < 2 ? 3 : 4, n = [6, 8, 9, 10, 12][niv], cats = melange(r, th.cats).slice(0, k), nb, rep = [], i, essai = 0, g;
     do { nb = zeros(k, 1); for (i = k; i < n; i++) nb[Math.floor(r() * k)]++; essai++; } while ((plusGrand(nb) < 0 || Math.max.apply(null, nb) > 9) && essai < 200);
     nb.forEach(function (v, c) { for (var j = 0; j < v; j++) rep.push(c); });
     g = plusGrand(nb);
@@ -524,12 +524,13 @@
       { id: 'barres', nom: 'Le diagramme en barres', gen: function (r, k) { return k < 2 ? gGraphe(r, 'barres', k) : gLire(r, 'barres', ['combien', 'diff', 'total'][k - 2], 1); } },
       { id: 'picto', nom: 'Le pictogramme', gen: function (r, k) { return k < 2 ? gGraphe(r, 'picto', k) : k === 2 ? gLire(r, 'picto', 'plus', 2) : k === 3 ? gLire(r, 'picto', 'combien', 2, true) : gLire(r, 'picto', pris(r, ['diff', 'total']), 2); } },
       { id: 'double', nom: 'Le tableau à double entrée', gen: gTable },
-      { id: 'mots', nom: 'Les mots du hasard', gen: function (r, k) { return k === 0 ? gEvt4(r, pris(r, ['certain', 'impossible']), 'sac') : k === 1 ? gEvt4(r, 'probable', 'sac') : k === 2 ? gEvt4(r, 'peu', 'roue') : k === 3 ? gFabrique(r, 'peu') : gFabrique(r, pris(r, ['probable', 'impossible', 'certain'])); } },
-      { id: 'comparer', nom: 'Deux roues, deux sacs', gen: gDuel },
-      { id: 'des', nom: 'Les dés', gen: gDes },
+      // le hasard et la moyenne ne sont pas au programme du CE1 : des défis, posés après les tableaux, les graphiques et les combinaisons
       { id: 'arbre', nom: 'L’arbre des choix', gen: gArbre },
-      { id: 'equitable', nom: 'Équitable ou pas ?', gen: gJuste },
-      { id: 'moyenne', nom: 'Le partage égal', gen: gMoyenne }
+      { id: 'mots', nom: 'Les mots du hasard', gen: function (r, k) { return k === 0 ? gEvt4(r, pris(r, ['certain', 'impossible']), 'sac') : k === 1 ? gEvt4(r, 'probable', 'sac') : k === 2 ? gEvt4(r, 'peu', 'roue') : k === 3 ? gFabrique(r, 'peu') : gFabrique(r, pris(r, ['probable', 'impossible', 'certain'])); } },
+      { id: 'comparer', nom: 'Défi : deux roues, deux sacs', gen: gDuel },
+      { id: 'des', nom: 'Défi : les dés', gen: gDes },
+      { id: 'equitable', nom: 'Défi : équitable ou pas ?', gen: gJuste },
+      { id: 'moyenne', nom: 'Défi : le partage égal', gen: gMoyenne }
     ]
   };
   function graineDe(id) { var h = 7; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return h; }

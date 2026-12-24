@@ -98,12 +98,12 @@ function dessinPlat(n, ferme, delai) {
     '<circle cx="75" cy="60" r="23" fill="#fff6e3"/><text x="75" y="' + (n > 9 ? 71 : 73) + '" text-anchor="middle" font-size="' + (n > 9 ? 30 : 38) + '" font-weight="800" fill="' + ENCRE + '">' + n + '</text></g>';
   return h + roue(40, 116, 13) + roue(110, 116, 13);
 }
-function dessinVoiture(total, la, avant) {       // la voiture des voyageurs : 5 fenêtres par étage
-  var rangs = total / 5, bas = 40 + rangs * 90, h = '<rect x="-6" y="' + (bas - 2) + '" width="20" height="6" rx="3" fill="#2b3350"/>' +
+function dessinVoiture(total, la, avant) {       // la voiture des voyageurs : 5 fenêtres par étage (6 places : deux étages de 3, comme sur un dé)
+  var par = total === 6 ? 3 : 5, rangs = Math.ceil(total / par), bas = 40 + rangs * 90, h = '<rect x="-6" y="' + (bas - 2) + '" width="20" height="6" rx="3" fill="#2b3350"/>' +
     '<rect x="10" y="16" width="540" height="' + (rangs * 90 + 24) + '" rx="26" fill="#f5b93a"/><rect x="10" y="' + (bas - 26) + '" width="540" height="26" rx="13" fill="#e79b22"/>' +
     '<rect x="2" y="8" width="556" height="17" rx="8.5" fill="#c9412c"/>';
   for (var i = 0; i < total; i++) {
-    var x = 30 + (i % 5) * 102, y = 36 + Math.floor(i / 5) * 90, plein = i < la;
+    var x = 30 + (5 - par) * 51 + (i % par) * 102, y = 36 + Math.floor(i / par) * 90, plein = i < la;
     h += '<g class="fenetre ' + (plein ? (i >= avant ? 'neuf' : '') : 'vide') + '" style="--d:' + (i - avant) + '"><rect x="' + x + '" y="' + y + '" width="86" height="66" rx="16" fill="' + (plein ? '#dff3f8' : '#fff6e3') + '" stroke="' + (plein ? '#c9860f' : ENCRE) + '" stroke-width="4"' + (plein ? '' : ' stroke-dasharray="9 8"') + '/>' +
       (plein ? tete(i * 5 + 1 + (i > 4 ? 2 : 0), x + 43, y + 43, 21) : '') + '</g>';
   }
@@ -496,9 +496,9 @@ TYPES.manque = function (q) {
   };
 };
 
-// 4 ans : compléter à 5 ou à 10 en faisant monter le bon groupe d'amis
+// 4 ans : compléter à 5, à 6 ou à 10 en faisant monter le bon groupe d'amis
 TYPES.complete = function (q) {
-  var rangs = q.total / 5, hv = 72 + rangs * 90, v = veh('voiture', dessinVoiture(q.total, q.la, 99), 560, hv), manque = q.total - q.la;
+  var rangs = Math.ceil(q.total / 5), hv = 72 + rangs * 90, v = veh('voiture', dessinVoiture(q.total, q.la, 99), 560, hv), manque = q.total - q.la;
   montrerRame([loco(), v], true);
   var large = Math.max.apply(null, q.choix);
   poserPieces(q.choix.map(function (k) { return piece('banc', dessinBanc(k, null, large), k, k + (k > 1 ? ' amis' : ' ami')); })); picto('complete');

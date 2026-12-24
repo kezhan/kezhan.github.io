@@ -220,6 +220,7 @@ async function journee(S, age, ou) {
 }
 var parties = [];
 [7, 4].forEach(function (a) { TAILLES.forEach(function (t) { parties.push({ nom: a + ' ans', taille: t, faire: function (S, ou) { return journee(S, a, ou); } }); }); });
+parties.push({ nom: '7 ans, deuxième journée', taille: TAILLES[0], memo: { 'horloge-reveillon-v1': '{"fini":{"4":0,"7":1}}' }, faire: function (S, ou) { return journee(S, 7, ou); } });   // le goûter et les lanternes en minutes
 ['{', 'null', '{"fini":"x","muet":3}', '{"fini":{"4":-2,"7":"abc"}}'].forEach(function (m, i) { parties.push({ nom: 'mémoire abîmée ' + (i + 1), taille: TAILLES[0], memo: { 'horloge-reveillon-v1': m }, faire: async function (S, ou) { await agir(S, '.age[data-age="4"]', ou); await mission(S, 4, 0, ou); } }); });
 parties.push({ nom: 'mouvement réduit', taille: TAILLES[0], calme: true, faire: async function (S, ou) { await agir(S, '.age[data-age="7"]', ou); for (var i = 0; i < 2; i++) await mission(S, 7, i, ou + ' m' + (i + 1)); } });
 // tous les tirages possibles : la carte doit toujours pouvoir être lue, et l'heure du départ n'est jamais déjà la bonne

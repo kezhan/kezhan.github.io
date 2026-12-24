@@ -19,6 +19,7 @@
   // ---------- sons ----------
   var ctx = null, sortie = null, frotte = null;
   function audio() {
+    if (ctx && ctx.state === 'suspended') ctx.resume();
     if (ctx || !etat.son) return;
     var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     try {
@@ -50,6 +51,9 @@
   }
   function tais() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } }
   window.addEventListener('pagehide', tais);
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { tais(); crayon(0); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
   function majSon() { $('son').setAttribute('aria-pressed', etat.son ? 'false' : 'true'); $('son').setAttribute('aria-label', etat.son ? 'Couper le son' : 'Remettre le son'); }
   $('son').addEventListener('click', function () { etat.son = !etat.son; garde(); majSon(); if (etat.son) { audio(); SON.clic(); } else { crayon(0); if (window.speechSynthesis) speechSynthesis.cancel(); } });
   majSon();

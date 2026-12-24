@@ -57,16 +57,18 @@ var ilePrete = function (p) { return p.waitForFunction(function () { return wind
 async function parcours(b, l, h) {
   var t = l + 'x' + h, ok = essayeur(t), c = await contexte(b, l, h), p = await c.newPage();
   // le parent : le sommaire à l'âge choisi → un jeu, en un toucher
-  await p.goto(U + '/jeux/?age=7'); await p.waitForSelector('.debut li a');
-  ok(await p.locator('.ages [aria-pressed="true"]').textContent() === '7 ans' && await p.locator('.debut li').count() === 4, 'sommaire → 7 ans : quatre jeux pour commencer');
-  await p.tap('.ages [data-age="4"]');
+  await p.goto(U + '/jeux/'); await p.waitForSelector('.debut li a');
+  ok(await p.isHidden('.ages') && await p.locator('.debut li').count() === 4, 'sommaire : quatre jeux pour commencer, sans choix entre deux âges');
+  await p.locator('.debut a.jeu').first().tap(); await p.waitForURL(/\/joueurs\/\?jeu=jeu-/); ok(true, 'premier jeu touché : on demande d’abord qui joue');
+  await p.fill('#nom', 'Essai'); await p.tap('#annees [data-age="8"]'); await p.tap('#valider'); await p.waitForURL(/\/jeu-[^/]+\/$/); ok(true, 'puis le jeu demandé s’ouvre');
+  await p.goto(U + '/jeux/'); await p.waitForSelector('.debut li a');
   await regarder(ok, p, 'sommaire', t);
   var premier = p.locator('.debut a.jeu').first(), titre = await premier.locator('b').textContent();
   await p.locator('.debut .ecoute').first().tap();
   ok((await p.evaluate(function () { return __dit.join(' '); })).indexOf(titre) === 0 && /\/jeux\//.test(p.url()), 'le haut-parleur dit « ' + titre + ' » sans ouvrir le jeu');
   await premier.tap(); await p.waitForURL(/\/jeu-[^/]+\//);
   await p.tap('a[href^="../jeux/"]'); await p.waitForURL(/\/jeux\//); await p.waitForSelector('.debut li');
-  ok(await p.evaluate(function () { return scrollY; }) < 5 && await p.locator('.ages [aria-pressed="true"]').textContent() === '4 ans', 'retour du jeu de départ : en haut, toujours 4 ans');
+  ok(await p.evaluate(function () { return scrollY; }) < 5 && await p.evaluate(function () { return JSON.parse(localStorage.getItem('jeux-age')); }) === 7, 'retour du jeu de départ : en haut, au niveau du joueur');
   // la recherche et le tri
   await p.fill('.cherche input', 'Épicerie'); ok(await visibles(p) === 1, 'chercher « Épicerie » : ' + await p.locator('.trouve').textContent());
   await p.fill('.cherche input', 'flocons'); ok(await visibles(p) >= 1, 'chercher « flocons » trouve aussi les jeux de Noël');

@@ -28,15 +28,15 @@ body[data-ecran="charge"] #soleil, body[data-ecran="sansgl"] #soleil { display: 
 #barre { position: fixed; top: calc(var(--haut) + var(--u) * .7); left: calc(var(--gauche) + var(--u) * .7); right: calc(var(--droite) + var(--u) * .7);
   display: flex; gap: calc(var(--u) * .6); align-items: center; pointer-events: none; z-index: 9; }
 #barre > * { pointer-events: auto; }
-#retour, #maison, #son, #redire, #outils button, #zoom button, #pFermer {
+#retour, #maison, #son, #redire, .redire, #outils button, #zoom button, #pFermer {
   display: inline-flex; align-items: center; justify-content: center; height: calc(var(--u) * 3.6); min-height: 44px; min-width: 44px;
   border-radius: 999px; background: rgba(255, 250, 240, .95); color: var(--encre); box-shadow: 0 3px 0 rgba(0, 6, 30, .5);
   font-weight: 700; text-decoration: none; transition: transform .12s; }
 #retour { padding: 0 calc(var(--u) * 1.1); }
-#maison, #son, #redire, #pFermer { width: calc(var(--u) * 3.6); padding: 0; }
+#maison, #son, #redire, .redire, #pFermer { width: calc(var(--u) * 3.6); padding: 0; flex: none; }
 #son { margin-left: auto; }
-#barre svg, #redire svg, #outils svg, #zoom svg, #pFermer svg { width: 58%; height: 58%; }
-#retour:active, #maison:active, #son:active, #redire:active, #outils button:active, #zoom button:active { transform: scale(.92); }
+#barre svg, #redire svg, .redire svg, #outils svg, #zoom svg, #pFermer svg { width: 58%; height: 58%; }
+#retour:active, #maison:active, #son:active, #redire:active, .redire:active, #outils button:active, #zoom button:active { transform: scale(.92); }
 #son .croix { display: none; }
 #son[aria-pressed="true"] .ondes { display: none; }
 #son[aria-pressed="true"] .croix { display: block; }
@@ -92,7 +92,8 @@ body[data-age="4"] #mTexte { font-size: calc(var(--u) * 2.2); }
 #mPas i { width: calc(var(--u) * 1.5); height: calc(var(--u) * .5); border-radius: 99px; background: #d9d2c0; }
 #mPas i.fait { background: var(--vert); }
 #mPas i.ici { background: var(--or); }
-#redire { flex: none; background: var(--or); box-shadow: 0 3px 0 #b98a14; }
+#redire, .redire { flex: none; background: var(--or); box-shadow: 0 3px 0 #b98a14; }
+.gestes { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 1.2); }
 
 #outils { position: fixed; left: calc(var(--gauche) + var(--u) * .7); bottom: calc(var(--bas) + var(--u) * .9); z-index: 5; display: flex; flex-direction: column; gap: calc(var(--u) * .7); }
 #outils button { position: relative; width: calc(var(--u) * 4.6); height: calc(var(--u) * 4.6); min-width: 52px; min-height: 52px; }

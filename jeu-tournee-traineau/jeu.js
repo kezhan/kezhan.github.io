@@ -105,6 +105,9 @@
     } catch (e) { /* pas de voix : les images et le texte suffisent */ }
   }
   window.addEventListener('pagehide', taire);
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { taire(); if (audio && audio.state === 'running') audio.suspend(); } else if (audio && audio.state === 'suspended') audio.resume();
+  });
 
   /* ---------- les écrans ---------- */
   var etat = { age: 4, n: 0, niv: null, plan: null, prog: [], cible: null, enMarche: false, jeton: 0, coince: null, angle: 0, attente: [], echecs: 0 };

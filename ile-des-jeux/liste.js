@@ -97,7 +97,7 @@
         var li = document.createElement('li');
         var a = document.createElement('a');
         a.className = 'jeu';
-        a.href = '../' + j.dossier + '/';
+        a.href = '../' + j.dossier + '/'; if (window.Joueurs) a.href = Joueurs.adresse(a.href);
         a.id = 'jeu-' + j.dossier;
         a.addEventListener('click', function () { if (window.RETOUR) window.RETOUR.noter('ile', j.dossier, true); });      /* au retour, la liste se rouvre ici */
         a.appendChild(image(j, true));
