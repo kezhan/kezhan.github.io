@@ -34,12 +34,27 @@ function outilsPetits() {
     }
     return haut ? sc.scrollHeight > innerHeight + 2 : sc.scrollWidth > innerWidth + 2;
   }
+  // la part d'un bouton que son panneau coupe pour de bon : panneau sans défilement, ou contenu qui déborde du côté du début, où l'on ne peut pas défiler
+  function coupe(e, b) {
+    for (var p = e.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      var s = getComputedStyle(p), q = p.getBoundingClientRect(), dx = /auto|scroll/.test(s.overflowX), dy = /auto|scroll/.test(s.overflowY), l = [];
+      if (/hidden|clip/.test(s.overflowX) || dx) l.push(q.left - b.left - (dx ? p.scrollLeft : 0), dx ? 0 : b.right - q.right);
+      if (/hidden|clip/.test(s.overflowY) || dy) l.push(q.top - b.top - (dy ? p.scrollTop : 0), dy ? 0 : b.bottom - q.bottom);
+      var pire = Math.round(Math.max.apply(null, l.concat(0))); if (pire > 5) return pire;
+      if (dx || dy || s.position === 'fixed') return 0;
+    } return 0;
+  }
+  // une fenêtre posée devant (album, message à refermer) : le bouton qui couvre est dans un panneau flottant bien plus grand que lui, où l'autre n'est pas
+  function devant(a, e) {
+    for (var p = a.parentElement; p && !p.contains(e); p = p.parentElement) if (/fixed|absolute/.test(getComputedStyle(p).position) && p.offsetWidth * p.offsetHeight > 3 * a.offsetWidth * a.offsetHeight) return true; return false;
+  }
   function dehors(r) { return { bas: Math.round(r.bottom - innerHeight), haut: Math.round(-r.top), droite: Math.round(r.right - innerWidth), gauche: Math.round(-r.left) }; }
   function mots(d) { return Object.keys(d).filter(function (k) { return d[k] > 1; }).map(function (k) { return d[k] + ' px ' + { bas: 'en bas', haut: 'en haut', droite: 'à droite', gauche: 'à gauche' }[k]; }).join(', '); }
   // derrière une fenêtre ouverte ou un écran de fin, les boutons du fond ne comptent pas
   function voile() { var l = document.elementsFromPoint(innerWidth / 2, innerHeight / 2).filter(function (e) { return e.closest('dialog[open], [aria-modal="true"]'); }); return l.length ? l[0].closest('dialog[open], [aria-modal="true"]') : null; }
+  // (un lien nu dans une ligne de sources n'est pas pour l'enfant : pas compté comme petite cible)
   P.examiner = function () {
-    var l = __tous.examiner(), v = voile(), r = l.graves.concat(l.doutes.filter(function (t) { return t.indexOf('sort de l’écran') !== 0; })), vus = [];
+    var l = __tous.examiner(), v = voile(), r = l.graves.concat(l.doutes.filter(function (t) { return t.indexOf('sort de l’écran') !== 0 && !/^cible de \d+×\d+ : a «/.test(t); })), vus = [];
     document.querySelectorAll(CIBLES).forEach(function (e) {
       if (!__tous.vu(e) || e.disabled || (v && !v.contains(e)) || e.closest('[inert], [aria-hidden="true"]')) return;
       if (e.matches('input') && e.labels && e.labels.length) return;
@@ -47,11 +62,12 @@ function outilsPetits() {
       if (/^(skip|saut|evitement)/.test(e.className) || (d.haut >= b.height && b.height < 60)) return;                    // le lien « aller au contenu », rangé au-dessus
       if ((d.bas > 1 || d.haut > 1) && !defile(e, 'Y')) { r.push('bouton hors de l’écran : ' + __tous.nom(e) + ' (' + mots({ bas: d.bas, haut: d.haut }) + ')'); return; }
       if ((d.droite > 1 || d.gauche > 1) && !defile(e, 'X')) { r.push('bouton hors de l’écran : ' + __tous.nom(e) + ' (' + mots({ droite: d.droite, gauche: d.gauche }) + ')'); return; }
+      var c = e instanceof SVGElement ? 0 : coupe(e, b); if (c) { r.push('bouton coupé par son panneau : ' + __tous.nom(e) + ' (' + c + ' px)'); return; }
       if (!(e instanceof SVGElement) && d.bas <= 0 && d.haut <= 0) vus.push([e, b]);
     });
     vus.forEach(function (x) {      // caché : son centre répond pour un autre bouton
       var c = document.elementFromPoint(x[1].left + x[1].width / 2, x[1].top + x[1].height / 2), a = c && c.closest(CIBLES);
-      if (a && a !== x[0] && !a.contains(x[0]) && !x[0].contains(a) && a.offsetWidth * a.offsetHeight < innerWidth * innerHeight * .6) r.push('bouton caché : ' + __tous.nom(x[0]) + ' sous ' + __tous.nom(a));
+      if (a && a !== x[0] && !a.contains(x[0]) && !x[0].contains(a) && !devant(a, x[0]) && a.offsetWidth * a.offsetHeight < innerWidth * innerHeight * .6) r.push('bouton caché : ' + __tous.nom(x[0]) + ' sous ' + __tous.nom(a));
     });
     document.querySelectorAll('body *').forEach(function (e) {      // tous.js ne regarde les textes qu'en largeur
       if (e.closest('svg, [aria-hidden="true"], button, a, [role="button"]') || /SCRIPT|STYLE|OPTION|CANVAS/.test(e.tagName) || (v && !v.contains(e)) || ![].some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.data.trim(); }) || !__tous.vu(e)) return;
