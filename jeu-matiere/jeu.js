@@ -138,8 +138,10 @@ function ouvrirCarnet() {
     li.appendChild(d); ul.appendChild(li);
   });
   $('#carnet').hidden = false; ul.scrollTop = 0; $('#fermer').focus({ preventScroll: true }); geler();
-  if (age === 4) dire(nbFaits() ? 'Voici ton carnet. Tu as réussi ' + nbFaits() + (nbFaits() > 1 ? ' expériences.' : ' expérience.') : 'Ton carnet est encore vide. Fais une expérience pour le remplir.');
+  if (age === 4) direVoile((nbFaits() ? 'Voici ton carnet. Tu as réussi ' + nbFaits() + (nbFaits() > 1 ? ' expériences.' : ' expérience.') : 'Ton carnet est encore vide. Fais une expérience pour le remplir.') + ' Pour fermer, touche le bouton vert.');
 }
+var ditVoile = '';                                     // ce que disent le carnet et la fête : le bouton « réécouter » le redit
+function direVoile(t) { ditVoile = t; dire(t); }
 
 /* ───────────── la scène : un canvas de 1000 × 600, mis à l'échelle ───────────── */
 var toile = $('#toile'), g = toile.getContext('2d'), ech = 1, boucle = false, avant = 0, doigt = null, tenu = false, aide = null, aideId = 0, parle = $('#parle'), scene = $('#scene'), fond = null, fondCle = '', ici = [0, 0];
@@ -315,7 +317,7 @@ function terminer() {
   var sv = $('#suivante'); sv.hidden = suivante < 0; sv.dataset.i = suivante;
   $('#bravo').hidden = false; (suivante < 0 ? $('#versMenu') : sv).focus({ preventScroll: true });
   L.son(tout ? 'fanfare' : 'bravo'); feter();
-  if (age === 4) dire((tout ? 'Bravo ! Ton carnet est complet ! ' : 'Bravo ! Une page de plus dans ton carnet. ') + exp.carnet + (suivante < 0 ? '' : ' Touche le gros bouton pour continuer.'));
+  if (age === 4) direVoile((tout ? 'Bravo ! Ton carnet est complet ! ' : 'Bravo ! Une page de plus dans ton carnet. ') + exp.carnet + (suivante < 0 ? '' : ' Touche le bouton vert pour continuer.'));
 }
 
 /* ───────────── la fête : des bulles de toutes les couleurs ───────────── */
@@ -353,13 +355,14 @@ function demarrer() {
   $('#suite').addEventListener('click', suite);
   $('#maison').addEventListener('click', function () { if (!pret()) return; L.son('clic'); if (document.body.dataset.ecran === 'menu') { toutArreter(); montrer('accueil'); geler(); heros(); } else allerMenu(); });
   $('#redire').addEventListener('click', function () { if (!mem.son) { mem.son = true; noter(); majSon(); } dire(texteBulle); });
+  [].forEach.call(document.querySelectorAll('.ecoute'), function (b) { b.innerHTML = $('#redire').innerHTML; b.addEventListener('click', function () { if (!mem.son) { mem.son = true; noter(); majSon(); } dire(ditVoile); }); });
   $('#son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (!mem.son) taire(); else L.son('clic'); });
   $('#carnetB').addEventListener('click', function () { if (!pret()) return; L.son('clic'); ouvrirCarnet(); });
   $('#fermer').addEventListener('click', function () { if (!pret()) return; $('#carnet').hidden = true; taire(); geler(); });
   $('#suivante').addEventListener('click', function () { if (!pret()) return; L.son('clic'); ouvrir(+this.dataset.i); });
   $('#versMenu').addEventListener('click', function () { if (!pret()) return; L.son('clic'); allerMenu(); });
   $('#versCarnet').addEventListener('click', function () { if (!pret()) return; L.son('clic'); allerMenu(); ouvrirCarnet(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (!$('#carnet').hidden) $('#carnet').hidden = true; } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (!$('#carnet').hidden) { $('#carnet').hidden = true; taire(); } } });
   var rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { tailler(); if (!$('#accueil').hidden) heros(); }, 80); });
   window.addEventListener('pagehide', taire);
   document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); else reveille(); });

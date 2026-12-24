@@ -223,6 +223,9 @@ body.bravo #barre { z-index: 41; } body.bravo #progres { visibility: hidden; }
 .ouvrir { border: 0; background: none; padding: 6px; }
 .ouvrir canvas { display: block; width: 100%; max-width: 150px; height: auto; border-radius: 8px; box-shadow: 0 0 0 5px var(--bois), 0 0 0 7.5px var(--encre); }
 .jeter { min-height: 44px; min-width: 96px; border: 2.5px solid var(--encre); border-radius: 999px; background: var(--creme); font: 800 15px/1 "Baloo 2", sans-serif; padding: 6px 12px 4px; }
+.piedGalerie { display: flex; align-items: center; justify-content: center; gap: 14px; }
+#redireGalerie { flex: none; width: 52px; height: 52px; display: grid; place-items: center; padding: 0; border: 3px solid var(--encre); border-radius: 50%; background: var(--soleil); box-shadow: 0 4px 0 var(--encre); }
+#redireGalerie svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } #redireGalerie[hidden] { display: none; }
 #galerieVide { font: 700 18px/1.3 "Baloo 2", sans-serif; padding: 20px; }
 
 @media (min-aspect-ratio: 1/1) { #mot { position: fixed; left: calc(14px + var(--gauche)); bottom: calc(14px + var(--bas)); transform: none; width: clamp(128px, 15vw, 170px); padding: 8px 10px 6px; font-size: 14px; animation: none; } #mot::before { display: none; } }

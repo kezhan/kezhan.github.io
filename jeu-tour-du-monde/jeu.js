@@ -919,7 +919,8 @@
     if (!revoir) { sons.tampon(); }
     dire(`${s.pays || s.lieu}. ${s.recit}` + (etat.age === 4 && !revoir && etat.faits === 0 ? ' Touche le bouton rouge pour coller le timbre dans ton album.' : ''));
   }
-  $('#carte-dire').onclick = () => { const m = muet; muet = false; dire(`${$('#carte-titre').textContent}. ${$('#carte-fete').textContent}. ${$('#carte-recit').textContent}`); muet = m; };
+  const boutonCarte = () => etat.age !== 4 || !carteEnCours ? '' : carteEnCours.revoir ? ' Touche le bouton rouge pour fermer.' : ' Touche le bouton rouge pour coller le timbre dans ton album.';   // à 4 ans on ne lit pas le bouton
+  $('#carte-dire').onclick = () => { const m = muet; muet = false; dire(`${$('#carte-titre').textContent}. ${$('#carte-fete').textContent}. ${$('#carte-recit').textContent}${boutonCarte()}`); muet = m; };
   $('#carte-ok').onclick = async () => {
     if (!carteEnCours) return;
     const { revoir } = carteEnCours; carteEnCours = null;
@@ -945,12 +946,15 @@
       : `<li><span class="vide">?</span><small>Étape ${i + 1}</small></li>`).join('');
   }
   $('#album-timbres').onclick = ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; $('#voile-album').hidden = true; ouvrirCarte(voyage()[+b.dataset.i], 'album'); };
-  $('#btn-album').onclick = () => { if (ecran !== 'jeu') return; sons.clic(); majAlbum(); $('#voile-album').hidden = false; $('#album-fermer').focus({ preventScroll: true }); };
-  $('#album-fermer').onclick = () => { $('#voile-album').hidden = true; };
-  $('#voile-album').onclick = ev => { if (ev.target === ev.currentTarget) $('#voile-album').hidden = true; };
+  const ditAlbum = () => 'Voici ton album. ' + (etat.faits ? (etat.faits > 1 ? `Tu as ${etat.faits} timbres. Touche un timbre pour le revoir.` : 'Tu as un timbre. Touche-le pour le revoir.') : 'Il est encore vide.') + ' Pour fermer, touche la croix.';
+  const fermerAlbum = () => { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } $('#voile-album').hidden = true; };
+  $('#btn-album').onclick = () => { if (ecran !== 'jeu') return; sons.clic(); majAlbum(); $('#voile-album').hidden = false; $('#album-fermer').focus({ preventScroll: true }); if (etat.age === 4) dire(ditAlbum()); };
+  $('#album-dire').onclick = () => { const m = muet; muet = false; dire(ditAlbum()); muet = m; };
+  $('#album-fermer').onclick = fermerAlbum;
+  $('#voile-album').onclick = ev => { if (ev.target === ev.currentTarget) fermerAlbum(); };
   $('#album-recommencer').onclick = () => { $('#voile-album').hidden = true; etat.occupe = false; demarrer(etat.age, false); };
   $('#album-accueil').onclick = () => { $('#voile-album').hidden = true; versAccueil(); };
-  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if (!$('#voile-album').hidden) $('#voile-album').hidden = true; else if (carteEnCours && carteEnCours.revoir) $('#carte-ok').click(); } });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if (!$('#voile-album').hidden) fermerAlbum(); else if (carteEnCours && carteEnCours.revoir) $('#carte-ok').click(); } });
 
   /* ======================= La fin du voyage ======================= */
   function finDuVoyage() {
@@ -975,10 +979,11 @@
     try { const j = new Date(), jour = [j.getFullYear(), j.getMonth() + 1, j.getDate()].join('-'); adresse = window.Paquet ? window.Paquet.donner(String(etat.age), `tour-du-monde-${etat.age}-${jour}`) : ''; } catch (e) { /* pas de cartes : le voyage se fête quand même */ }
     $('#final-paquet').hidden = !adresse; if (adresse) $('#final-paquet').href = adresse;
     $('#final').hidden = false; $('#final-rejouer').focus({ preventScroll: true });
-    sons.fete(); lancerFeux(); setTimeout(() => { if (ecran === 'final') dire(mot); }, 5200);
+    sons.fete(); lancerFeux(); setTimeout(() => { if (ecran === 'final') dire(mot + boutonFinal()); }, 5200);
     if (!reduit) v.forEach((_, i) => setTimeout(() => { if (ecran === 'final') ton(880 + i * 40, 0, 0.08, 'triangle', 0.04); }, 500 + i * 160));
   }
-  $('#final-dire').onclick = () => { const m = muet; muet = false; dire($('#final-mot').textContent); muet = m; };
+  $('#final-dire').onclick = () => { const m = muet; muet = false; dire($('#final-mot').textContent + boutonFinal()); muet = m; };
+  function boutonFinal() { return etat.age === 4 ? ' Pour repartir en voyage, touche le grand bouton jaune.' : ''; }
   $('#final-rejouer').onclick = () => versAccueil();
   function versAccueil() {
     try { speechSynthesis.cancel(); } catch (e) { /* rien */ }
@@ -1077,7 +1082,7 @@
   $('#cachet').innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="rond-cachet" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1-84 0"/></defs>
     <g fill="none" stroke="#1d2340" stroke-width="3"><circle cx="60" cy="60" r="55"/><circle cx="60" cy="60" r="30"/><path d="M36 54q6-6 12 0t12 0 12 0 12 0M36 66q6-6 12 0t12 0 12 0 12 0" stroke-width="2.500"/></g>
     <text font-family="Baloo 2,sans-serif" font-weight="800" font-size="11.5" letter-spacing="1" fill="#1d2340"><textPath href="#rond-cachet" textLength="258" lengthAdjust="spacingAndGlyphs">TOUR DU MONDE ★ DÉCEMBRE ★ PAR AVION ★</textPath></text></svg>`;
-  for (const id of ['btn-dire', 'carte-dire', 'final-dire']) $('#' + id).innerHTML = divers.hautParleur;
+  for (const id of ['btn-dire', 'carte-dire', 'album-dire', 'final-dire']) $('#' + id).innerHTML = divers.hautParleur;
 
   /* ----- vérification des positions : chaque étape doit tomber dans le pays annoncé ----- */
   function verifier() {
