@@ -31,7 +31,7 @@ var AUTRES_NOMS = { 'fiesta': 'f', 'años': 'm', 'euros': 'm', 'amigo': 'm', 'ca
 var COULEURS = { 'rojo': 'roja', 'azul': 'azul', 'verde': 'verde', 'amarillo': 'amarilla', 'naranja': 'naranja', 'rosa': 'rosa', 'morado': 'morada', 'blanco': 'blanca', 'negro': 'negra', 'marrón': 'marrón' };
 var NOMBRES = ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte'];
 // tous les autres mots permis (en minuscules), avec leurs accents
-var MOTS_OUTILS = ('hola adiós gracias por favor buenos buenas sí no me te gusta gustan el la los las un una y a de del al en es mi tu ' +
+var MOTS_OUTILS = ('son hola adiós gracias por favor buenos buenas sí no me te gusta gustan el la los las un una y a de del al en es mi tu ' +
   'soy eres tengo tienes tiene llamo llamas quiero cuesta cuestan cuánto cuántos cómo qué tal hace hoy mañana está nublado llueve nieva sol calor frío viento ' +
   'yo tú él ella muy bien bravo genial perfecto otra vez mucho muchas hasta luego nada aquí algo más vamos feliz luz leo doy arriba abajo ' +
   'largo subir salir ancho ser tener méxico argentina colombia perú chile cuba').split(' ');

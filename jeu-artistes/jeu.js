@@ -226,7 +226,7 @@
   function fin() {
     ecran('fin'); fil(-1);
     var a = etat.age, j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2), m = $('#medailles'), i, lien = $('#paquet');
-    $('#grade').textContent = a === '4' ? 'Petit peintre' : 'Artiste de l’atelier';
+    $('#grade').textContent = a === '4' ? 'Peintre de l’atelier' : 'Artiste de l’atelier';
     $('#bravo').textContent = a === '4' ? 'Des points, des tampons, des collages, un papillon : tu sais peindre de mille façons !' : 'Pointillisme, papiers découpés, abstraction, perspective, ombre et portrait : tu regardes les tableaux avec des yeux d’artiste !';
     m.innerHTML = ''; for (i = 0; i < liste().length; i++) { var md = el('i'); md.style.setProperty('--i', i); md.style.setProperty('--c', ['#e23d3d', '#f58a1f', '#ffd92e', '#3aa655', '#1aa0e0', '#2a4fb8', '#8a4fc7', '#f27aa8'][i % 8]); m.appendChild(md); }
     // un paquet de cartes par âge et par jour : rejouer la série le même jour n'en redonne pas
@@ -235,7 +235,7 @@
     lien.hidden = !etat.adresse; if (etat.adresse) lien.href = etat.adresse;
     $('#voirGalerie').hidden = !memo.galerie.length;
     son.fanfare(); confettis(120); apres(900, function () { confettis(90); });
-    apres(1200, function () { parler(a === '4' ? 'Bravo ! Tu es un vrai petit peintre !' : 'Bravo ! Te voilà artiste de l’atelier.'); });
+    apres(1200, function () { parler(a === '4' ? 'Bravo ! Te voilà peintre de l’atelier !' : 'Bravo ! Te voilà artiste de l’atelier.'); });
   }
 
   // ---------- outils communs aux étapes ----------
@@ -307,7 +307,7 @@
     rAct.appendChild(bouton('annuler', X.picto.annuler, 'Annuler le dernier geste', function () { if (toile.annuler()) son.efface(); }));
     var bEff = bouton('effacer', X.picto.effacer, 'Tout effacer', function () {
       if (!o.o.length) return;
-      if (!bEff.classList.contains('attend')) { bEff.classList.add('attend'); bEff.setAttribute('aria-label', 'Toucher encore pour tout effacer'); apres(2500, function () { bEff.classList.remove('attend'); bEff.setAttribute('aria-label', 'Tout effacer'); }); return; }
+      if (!bEff.classList.contains('attend')) { bEff.classList.add('attend'); bEff.setAttribute('aria-label', 'Toucher encore pour tout effacer'); parlerSi4('Touche encore pour tout effacer.'); apres(2500, function () { bEff.classList.remove('attend'); bEff.setAttribute('aria-label', 'Tout effacer'); }); return; }
       bEff.classList.remove('attend'); bEff.setAttribute('aria-label', 'Tout effacer'); toile.vider(); son.efface();
     });
     rAct.appendChild(bEff);
@@ -335,9 +335,15 @@
     }
     function pret() { return def.libre ? o.o.length > 0 : def.buts.every(function (b) { return avance(b) >= 1; }); }
     def.buts.forEach(function (b) { buts.appendChild(el('div', 'but', (b.picto ? X.picto[b.picto] : '') + (b.nom ? '<span>' + b.nom + '</span>' : '') + '<i><u></u></i>')); });
+    var annonce = false;
     function maj() {
       def.buts.forEach(function (b, k) { var a = avance(b), d = buts.children[k]; $('u', d).style.width = a * 100 + '%'; if (a >= 1 && !d.classList.contains('ok')) { d.classList.add('ok'); son.bon(); } else if (a < 1) d.classList.remove('ok'); });
-      var p = pret(); if (p && !bFini.classList.contains('pret') && !def.libre) humeur('content'); bFini.classList.toggle('pret', p);
+      var p = pret(); if (p && !bFini.classList.contains('pret') && !def.libre) {
+        humeur('content');
+        // à 4 ans, on dit à voix haute comment terminer
+        if (etat.age === '4' && !annonce) { annonce = true; consigne('Bravo ! Tu peux peindre encore. Quand tu as fini, touche le bouton vert.', true); }
+      }
+      bFini.classList.toggle('pret', p);
     }
     cote.appendChild(rOutils); cote.appendChild(rCoul); cote.appendChild(rCtx); cote.appendChild(rAct);
     deux.appendChild(sc); deux.appendChild(cote); z.appendChild(deux);
@@ -822,7 +828,7 @@
   $('#vueRetoucher').addEventListener('click', function () { var o = vue; fermerVue(); son.tap(); ouvrirLibre(o); });
   $('#vueDecrocher').addEventListener('click', function () {
     var d = this;
-    if (!d.classList.contains('attend')) { d.classList.add('attend'); d.textContent = 'Décrocher pour de bon ?'; return; }
+    if (!d.classList.contains('attend')) { d.classList.add('attend'); d.textContent = 'Décrocher pour de bon ?'; parlerSi4('Tu veux vraiment décrocher ce tableau ? Touche encore pour le décrocher.'); return; }
     memo.galerie.splice(memo.galerie.indexOf(vue), 1); garder(); son.efface(); fermerVue(); galerie();
   });
   var bSon = $('#son');

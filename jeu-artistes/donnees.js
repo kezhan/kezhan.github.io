@@ -33,7 +33,7 @@
           dit: 'Et maintenant, l’herbe ! Fais glisser ton doigt tout en bas : les petits traits poussent comme des brins d’herbe.', aide: 'Fais glisser ton doigt en bas de la feuille, dans l’herbe.', expose: 'Mon arbre en petits points' }] },
       { id: 'chaud', titre: 'Chaud ou froid ?', icone: 'chaud', chute: 'Rouge, orange, jaune : les couleurs chaudes. Bleu, vert, violet : les couleurs froides.', etapes: [
         { type: 'tri', bacs: [{ id: 'chaud', n: 'chaud', picto: 'soleil' }, { id: 'froid', n: 'froid', picto: 'flocon' }], objets: objets,
-          dit: 'Les couleurs chaudes vont avec le soleil. Les couleurs froides vont avec le flocon de neige. Où va cette couleur ?',
+          dit: 'Rouge, orange, jaune : les couleurs chaudes vont avec le soleil. Bleu, vert, violet : les couleurs froides vont avec le flocon. Où va cette couleur ?',
           aides: { chaud: 'C’est une couleur chaude, comme le feu. Elle va avec le soleil.', froid: 'C’est une couleur froide, comme la glace. Elle va avec le flocon.' } }] },
       { id: 'detail', titre: 'Le détail caché', icone: 'loupe', chute: 'Quel œil de peintre ! Tu as tout retrouvé.', etapes: [0, 1, 2].map(function (k) {
         return { type: 'toucher', scene: scene, detail: dt[(k + dec) % 6], dit: k ? 'Encore un ! Regarde bien dans la loupe, puis touche-le dans le tableau.' : 'Regarde dans la loupe : c’est un petit bout du tableau. Où est-il ? Touche-le !', aide: 'Regarde les couleurs dans la loupe, et cherche les mêmes dans le tableau.' };
@@ -84,7 +84,7 @@
         { type: 'peindre', decor: '', fonds: ['creme', 'ciel', 'nuit', 'rose'], outils: ['papier', 'tampon'], formes: ['etoile', 'coeur', 'feuille', 'rond', 'fleur', 'lune'], couleurs: ['rouge', 'orange', 'jaune', 'vert', 'bleuciel', 'bleu', 'violet', 'rose', 'blanc', 'noir'], taille: 1,
           buts: [{ outil: 'papier', n: 6, nom: 'Six papiers collés' }, { outil: 'papier', varie: 3, nom: 'Trois couleurs au moins' }],
           dit: 'Compose ton tableau avec des papiers découpés : au moins six papiers, de trois couleurs différentes. Fais-les se chevaucher !', aide: 'Choisis une forme, une couleur, puis touche la feuille. Tu peux faire glisser le papier avant de le lâcher.', expose: 'Mes papiers découpés' }] },
-      { id: 'geometrie', titre: 'L’abstraction géométrique', icone: 'grille', chute: 'Un tableau abstrait ne représente rien : il joue avec les lignes et les couleurs.', etapes: [
+      { id: 'geometrie', titre: 'L’abstraction géométrique', icone: 'grille', chute: 'Dans un tableau abstrait, on ne reconnaît ni objet ni personne : il joue avec les lignes et les couleurs.', etapes: [
         { type: 'savoir', style: 'geometrique', sujet: 'arbre', titre: 'L’abstraction géométrique',
           texte: 'Vers 1920, le peintre néerlandais Piet Mondrian ne garde que l’essentiel : des lignes noires bien droites, du blanc, et les trois couleurs primaires, le rouge, le jaune et le bleu. Son tableau ne représente ni un arbre ni une maison : il est abstrait.',
           dit: 'Lis la fiche, puis à toi de jouer.' },
