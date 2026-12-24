@@ -273,9 +273,11 @@
     ['fond', 'corps', 'traces', 'dessus', 'haut'].forEach(function (n) { couches[n] = gr('', scene, { 'class': 'c-' + n }); });
     F = null;
   }
+  // rayon d'une zone à toucher : au moins 44 px à l'écran, même quand la scène est toute petite (téléphone debout)
+  function aire(r) { var m = scene.getScreenCTM(); return Math.max(r, m && m.a ? Math.min(74, 23 / m.a) : 0); }
   function corps(id, x, y, r, parent, opt) {
     var e = gr(D.astre(id, r, opt), parent || couches.corps, { 'class': 'corps' }); tr(e, x, y);
-    el('circle', { r: Math.max(r + 12, 50), 'class': 'touche' }, e);
+    el('circle', { r: aire(Math.max(r + 12, 50)), 'class': 'touche' }, e);
     e._ = { id: id, x: x, y: y, r: r }; return e;
   }
   function nommer(e, txt, dy) {
@@ -393,6 +395,7 @@
     var k = b.dataset.k, txt = age === 4 && document.body.dataset.ecran !== 'titre' ? A[k].f4 : A[k].f7;
     [].forEach.call(document.querySelectorAll('#pages button'), function (x) { x.classList.toggle('lu', x === b); });
     $('#fiche').innerHTML = D.vignette(k) + '<div><b>' + maj(A[k].nom) + '</b><p>' + txt + '</p></div>';
+    $('#fiche').scrollIntoView({ block: 'nearest' });   // écran bas : la fiche s'ouvrait plus bas que la page visible
     SON.tap(); dire(txt);
   });
 
@@ -457,7 +460,7 @@
     slots.forEach(function (s) {
       s.g = gr('', couches.fond, { 'class': 'slot' + (s.plein ? ' plein' : '') + (s.actif === false ? ' loin' : '') }); tr(s.g, s.x, s.y);
       el('circle', { r: s.r + 5, 'class': 'rond' }, s.g);
-      el('circle', { r: Math.max(s.r + 14, taille ? 52 : 64), 'class': 'touche' }, s.g);
+      el('circle', { r: aire(Math.max(s.r + 14, taille ? 52 : 64)), 'class': 'touche' }, s.g);
       if (s.rang) { var t = el('text', { 'class': 'rang', y: taille ? 0 : -52, 'text-anchor': 'middle' }, s.g); t.textContent = s.rang; }
       if (s.plein || s.actif === false) return;
       bouton(s.g, 'Une place libre', function () { if (choisi && !occupe && !s.plein) essayer(choisi, s); });
@@ -582,6 +585,7 @@
     [['petit', 'Petite poussée', 1], ['moyen', 'Poussée moyenne', 2], ['grand', 'Grande poussée', 3]].forEach(function (c, i) {
       var b = gr('', couches.haut, { 'class': 'pousse' }); tr(b, 520 + i * 170, 545);
       el('rect', { x: -72, y: -52, width: 144, height: 104, rx: 30, 'class': 'fond' }, b);
+      el('rect', { x: -80, y: -aire(52), width: 160, height: 2 * aire(52), 'class': 'touche' }, b);
       gr(D.fusee(), b, { transform: 'translate(0,-20) scale(.95)' });
       for (var q = 0; q <= i; q++) gr('<path d="M0,-17Q12,-3 10,7A10,10 0 1 1 -10,7Q-12,-3 0,-17z" fill="#ff8a2e"/><path d="M0,-5Q6,3 5,8A5,5 0 1 1 -5,8Q-6,3 0,-5z" fill="#ffe27a"/>', b, { transform: 'translate(' + (q - i / 2) * 30 + ',26)' });
       bts[c[0]] = b;
@@ -763,6 +767,7 @@
     // à gauche : dans le sens de la Terre ; à droite : dans l'autre sens
     [[1, -1, 'Faire tourner la Terre dans son sens'], [-1, 1, 'Faire tourner la Terre dans l’autre sens']].forEach(function (b) {
       var g = gr('<circle r="46" class="fond"/><g transform="scale(' + (.82 * b[1]) + ',.82) translate(-32,-32)"><path d="M50,32a18,18 0 1 1 -8,-15" class="trait"/><path d="M44,6v13h-13" class="trait"/></g>', couches.haut, { 'class': 'tourne' });
+      el('circle', { r: aire(46), 'class': 'touche' }, g);
       tr(g, C.x + b[1] * 92, 560); bouton(g, b[2], function () { cran(b[0]); });
     });
     dessine();
@@ -953,6 +958,7 @@
   $('#maison').addEventListener('click', function () { SON.tap(); accueil(); });
   $('#redire').addEventListener('click', function () { audio(); dire(dernierDit || ($('#titre').textContent + ' ' + $('#detail').textContent)); });
   $('#carnet').addEventListener('click', function () { SON.tap(); ouvrirJournal(); });
+  $('#journalRedire').addEventListener('click', function () { audio(); dire(dernierDit); });
   $('#fermer').addEventListener('click', fermerJournal);
   $('#journal').addEventListener('click', function (e) { if (e.target === this) fermerJournal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#journal').hidden) fermerJournal(); });
