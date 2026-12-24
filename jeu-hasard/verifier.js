@@ -70,6 +70,64 @@ function attendu(d) {
       for (i = 0; i < 200 && Math.max.apply(null, t) - Math.min.apply(null, t) > 1; i++) { t[t.indexOf(Math.max.apply(null, t))]--; t[t.indexOf(Math.min.apply(null, t))]++; }
       return { v: t[0], lie: t.every(function (x) { return x === t[0]; }) && egal(sc.tours, r.t) };
   }
+  return grand(d);
+}
+
+/* ───────── les grands stands : la réponse se recalcule à partir de ce que l'enfant lit et voit ───────── */
+function entiers(s) { return (String(s).replace(/(\d)\u00a0(\d{3})/g, '$1$2').match(/\d+/g) || []).map(Number); }
+function fraction(o) { var m = /^(\d+)\/(\d+)$/.exec(o); return m ? [+m[1], +m[2]] : null; }
+var FACES = { 'un nombre pair': function (f) { return f % 2 === 0; }, 'plus de 4': function (f) { return f > 4; }, 'un multiple de 3': function (f) { return f % 3 === 0; }, '3 ou plus': function (f) { return f >= 3; }, 'moins de 6': function (f) { return f < 6; }, 'un 6': function (f) { return f === 6; } };
+function grand(d) {
+  var K = d.raison.kind, sc = d.scene, opt = d.options, x = entiers(d.dit), l = (sc.lignes || []).map(entiers), gras = (d.dit.match(/\*[^*]+\*/g) || []).map(function (z) { return z.slice(1, -1); }), v = null, t, c, n, k, i, j, f;
+  function rend(q) { v = q; }
+  function couleur(texte) { return Object.keys(F.COUL).filter(function (z) { return new RegExp('(^|[ ’*])(' + F.COUL[z].m + '|' + F.COUL[z].f + ')s?([ ,.?*]|$)').test(texte); })[0]; }
+  // la bonne réponse a la bonne valeur, et aucune autre réponse n'a cette valeur, même écrite autrement (2/4 et 1/2)
+  function parFraction(a, b) {
+    var bons = opt.filter(function (o) { var q = fraction(o.v); return q && q[0] * b === a * q[1]; });
+    var valeurs = opt.map(function (o) { var q = fraction(o.v); return q[0] / q[1]; });
+    return { v: bons.length ? bons[0].v : null, unique: bons.length === 1 && valeurs.every(function (z, q) { return valeurs.every(function (y, w) { return w === q || Math.abs(y - z) > 1e-9; }); }), lie: a > 0 && a < b };
+  }
+  function nombre(q, lie) { return { v: q, lie: lie !== false && q === Math.floor(q) && q > 0 }; }
+  t = sc.parts || sc.boules;
+  switch (K) {
+    case 'proba': case 'proba-simple': c = couleur(gras[gras.length - 1]) || couleur(gras[1]); i = parFraction(compte(t, c = couleur(gras.filter(couleur)[0])), t.length); if (K === 'proba-simple') i.lie = i.lie && opt.every(function (o) { return o.v !== d.options[d.bon].v || (function (q) { for (var g = 2; g <= q[0]; g++) if (q[0] % g === 0 && q[1] % g === 0) return false; return true; })(fraction(o.v)); }); return i;
+    case 'proba-de': case 'contraire-de': f = FACES[gras[gras.length - 1]]; if (!f) return null; k = [1, 2, 3, 4, 5, 6].filter(f).length; return parFraction(K === 'proba-de' ? k : 6 - k, 6);
+    case 'contraire-sac': c = couleur(d.dit); i = parFraction(t.length - compte(t, c), t.length); i.lie = i.lie && x[0] === compte(t, c) && x[1] === t.length; return i;
+    case 'contraire-texte': i = parFraction(x[1] - x[0], x[1]); i.lie = i.lie && egal(l[0], x); return i;
+    case 'contraire-pct': return nombre(100 - x[0], l[0][0] === x[0]);
+    case 'contraire-reste': return Object.assign(parFraction(l[0][1] - l[0][0] - l[1][0], l[0][1]), { lie: l[0][1] === l[1][1] && couleur(gras[1]) === sc.couls[2] });
+    case 'duel9': c = couleur(d.dit); n = compte(sc.A, c) * sc.B.length - compte(sc.B, c) * sc.A.length; return { v: n > 0 ? 'A' : n < 0 ? 'B' : 'pareil', lie: c === sc.c && c === d.raison.c && compte(sc.A, c) > 0 && compte(sc.B, c) > 0 };
+    case 'freq': return parFraction(l[0][0], l[0][0] + l[1][0]);
+    case 'freq-pct': return nombre(x[1] * 100 / x[0], l[0][0] === x[0] && l[1][0] === x[1]);
+    case 'freq-sac':                                          // la composition la plus vraisemblable, essayée une par une
+      n = l[2][0]; k = -1; j = -1e9; for (i = 1; i <= 9; i++) { t = n * Math.log(i / 10) + (1000 - n) * Math.log(1 - i / 10); if (t > j) { j = t; k = i; } }
+      return nombre(k, x[0] === 10 && x[1] === 1000 && Math.abs(n - 100 * k) < 20);
+    case 'freq-grand': t = opt.map(function (o) { return o.v; }); return { v: Math.max.apply(null, t), lie: opt.every(function (o) { return entiers(o.t)[0] === o.v; }) && Math.max.apply(null, t) >= 10 * t.slice().sort(function (a, b) { return b - a; })[1] };
+    case 'freq-ecart': return { v: 'hasard', lie: /bien équilibrée/.test(d.dit) && l[1][0] + l[2][0] === l[0][0] && l[1][0] === x[0] };
+    case 'memoire-piece': return { v: 'egal', lie: /bien équilibrée/.test(d.dit) };
+    case 'memoire-de': i = parFraction(1, 6); i.lie = x[1] === x[2] && x[1] <= 6; return i;
+    case 'memoire-sac':                                       // on fait vraiment le tirage : la boule sort du sac, et revient ou non
+      f = d.dit.match(/elle est ([a-zéè]+)/)[1]; c = couleur(' ' + d.dit.match(/tirer une ([a-zéè]+) \?/)[1] + ' '); f = couleur(' ' + f + ' ');
+      t = sc.boules.slice(); if (t.indexOf(f) < 0) return null; if (/la garde/.test(d.dit)) t.splice(t.indexOf(f), 1); return parFraction(compte(t, c), t.length);
+    case 'deux':
+      k = n = 0; c = couleur(d.dit); f = /pile\*? et/.test(d.dit) ? 'pile' : 'face';
+      sc.A.forEach(function (a) { sc.B.forEach(function (b) { n++; if (/deux fois (pile|face)\*/.test(d.dit) ? a === b && d.dit.indexOf('deux fois ' + a) > 0 : /une fois pile et une fois face/.test(d.dit) ? a !== b : /même couleur/.test(d.dit) ? a === b : /au moins une/.test(d.dit) ? a === c || b === c : a === f && b === c) k++; }); });
+      return parFraction(k, n);
+    case 'disque-nb': case 'disque-fr': case 'disque-pct': case 'disque-tout':
+      c = couleur(d.dit); k = sc.parts.filter(function (p) { return p[0] === c; })[0][1]; n = sc.den; if (somme(sc.parts.map(function (p) { return p[1]; })) !== n) return null;
+      return K === 'disque-fr' ? parFraction(k, n) : K === 'disque-pct' ? nombre(100 * k / n) : K === 'disque-nb' ? nombre(x[0] * k / n) : nombre(x[0] * n / k);
+    case 'disque-de': return nombre(x[0] * x[1] / 100, l[0][0] === x[1] && l[1][0] === x[0]);
+    case 'moy': return nombre(somme(sc.cartes) / sc.cartes.length, x[0] === sc.cartes.length);
+    case 'moy-manque': t = sc.cartes.filter(function (z) { return z !== '?'; }); return nombre(x[0] * x[1] - somme(t), sc.cartes.length === x[0] && l[0][0] === x[1]);
+    case 'moy-tire': k = somme([l[0][0], l[0][0], l[0][0], sc.cartes[0]]) / 4 - l[0][0]; return { v: k > 0 ? 'monte' : k < 0 ? 'baisse' : 'pareil', lie: x[0] === l[0][0] && x[1] === sc.cartes[0] };
+    case 'moy-poids': return nombre((l[0][0] * l[0][1] + l[1][0] * l[1][1]) / (l[0][0] + l[1][0]), x[0] === l[0][0] + l[1][0]);
+    case 'moy-saut': return nombre((x[2] - x[1]) / x[0], l[0][0] === x[0] && egal(sc.cartes, [x[1], x[2]]));
+    case 'forain-attendu': c = couleur(gras[gras.length - 1]); return nombre(x[0] * compte(t, c) / t.length);
+    case 'forain-lot': return nombre(l[0][1] * t.length / compte(t, sc.couls[1]), l[0][1] === x[0] && couleur(d.dit) === sc.couls[1]);
+    case 'forain-qui': case 'forain-perte':                   // un tour où chaque part sort une fois : payé, puis gagné
+      n = 0; for (i = 1; i < l.length; i++) n += compte(t, sc.couls[i]) * l[i][0]; k = l[0][0] * l[0][1] * t.length;
+      return K === 'forain-qui' ? { v: n < k ? 'forain' : n > k ? 'joueur' : 'egal' } : nombre((k - n) * x[1] / t.length, x[0] === 1);
+  }
   return null;
 }
 
@@ -91,7 +149,9 @@ function dessinable(d, ou) {
   if (d.type === 'arbre') { d.A.concat(d.B).forEach(item); ok(D.combo(d.theme, d.A[0], d.B[0]).length > 20 && D.arbre(d.theme, d.A, d.B, []).svg.length > 100, ou + ' : arbre'); }
   if (sc.sorte === 'groupes') ok(D.OBJ[sc.objet] && F.OBJETS[sc.objet], ou + ' : objet inconnu ' + sc.objet);
   if (sc.boules) sc.boules.forEach(couleur);
-  if (sc.parts) sc.parts.forEach(couleur);
+  if (sc.parts) (sc.sorte === 'disque' ? sc.parts.map(function (p) { return p[0]; }) : sc.parts).forEach(couleur);
+  if (sc.couls) sc.couls.forEach(function (c) { if (c) couleur(c); });
+  if (sc.sorte === 'issues') sc.A.concat(sc.B).forEach(function (x) { if (x !== 'pile' && x !== 'face') couleur(x); });
   if (sc.sorte === 'duel') sc.A.concat(sc.B).forEach(couleur);
   if (sc.cats) sc.cats.forEach(cat);
   if (sc.sorte === 'table') { sc.lignes.forEach(enfant); sc.cols.forEach(cat); }
@@ -112,22 +172,24 @@ function forme(d, ou, age) {
     ok(!/ (un|deux|trois|[0-9]+) (boule|part|face|façon|tour|ticket|dessin|bâton|enfant)s? /.test(' ' + s + ' ') || !/ (0|1) [a-zç]+s /.test(' ' + s.replace(/1 fois|0 fois/g, '') + ' ') || / 1 fois/.test(s), ou + ' : accord douteux : ' + s);
   }
   if (!ok(TYPES.indexOf(d.type) >= 0, ou + ' : sorte inconnue ' + d.type)) return;
-  texte(d.dit, 'dit', age === 4 ? 150 : 240);
+  texte(d.dit, 'dit', d.enPetit ? 110 : age === 4 ? 150 : 240);
+  (d.options || []).forEach(function (o) { if (o.pq) texte(o.pq, 'pourquoi', 170); });
   // les accords après 0 et 1, et des aides qui tiennent toutes seules (elles remplacent la question à l'écran)
   [d.dit, d.dit2, d.mot, d.aide].forEach(function (x) { if (x) ok(!/(^|[^\d,])[01] (?!fois|dés|dans)[a-zà-ÿ]+s(?![a-zà-ÿ])/.test(x) && !/(^| )0 dessin/.test(x) && !/seulement 1 de| mais 1 de/.test(x), ou + ' : accord faux : ' + x); });
   if (d.raison && d.raison.kind === 'lire-diff') ok([d.raison.i, d.raison.j].every(function (q) { return d.aide.indexOf(F.CATS[d.scene.cats[q]].nom.replace(/^les? /, '')) >= 0; }), ou + ' : l’aide ne dit plus quoi comparer : ' + d.aide);
   if (d.raison && /^lire-/.test(d.raison.kind) && !/plus|moins/.test(d.raison.kind) && d.scene.unite === 2) ok(/vaut 2 enfants/.test(d.aide), ou + ' : l’aide oublie la légende : ' + d.aide);
   if (d.type === 'tours') d.objets.forEach(function (o, q) { var x = F.aideTours(d, q); ok(/est une /.test(x) === /pose-la /.test(x), ou + ' : pronom faux : ' + x); });
   if (d.type === 'tri') {
-    ok(d.objets.length >= 5 && d.objets.length <= 9 && d.boites.length >= 2 && d.boites.length <= 3, ou + ' : tri trop petit ou trop grand');
+    ok(d.objets.length >= (d.petit ? 4 : 5) && d.objets.length <= 9 && d.boites.length >= 2 && d.boites.length <= 3, ou + ' : tri trop petit ou trop grand');
     t = d.objets.map(function (o, q) { return F.boiteDe(d, q); });
     ok(t.every(function (b) { return b >= 0 && b < d.boites.length; }), ou + ' : un lot sans boîte');
     for (i = 0; i < d.boites.length; i++) ok(compte(t, i) >= 2, ou + ' : une boîte presque vide');
     d.objets.forEach(function (o, q) { ok(F.aideTri(d, q).length > 10, ou + ' : aide du tri'); ok((d.critere === 'taille') === (o.t !== 'moyen') || (d.critere === 'forme' && o.t !== 'moyen'), ou + ' : taille inattendue'); });
   } else if (d.type === 'peche') {
     t = F.aPecher(d);
-    ok(d.canards.length >= 3 && d.canards.length <= 8 && t.length >= 1 && t.length <= 6, ou + ' : pêche hors limites');
+    ok(d.canards.length >= (d.petit ? 2 : 3) && d.canards.length <= 8 && t.length >= 1 && t.length <= 6, ou + ' : pêche hors limites');
     ok(!d.cible || (t.length < d.canards.length && d.canards.indexOf(d.cible) >= 0), ou + ' : cible de pêche'); texte(d.dit2, 'dit2', 150);
+    if (d.nombres) ok(d.nombres.length === 2 && d.nombres[0] < d.nombres[1] && d.nombres.indexOf(t.length) >= 0 && d.nombres.every(function (v) { return new RegExp(F.NOMBRES[v], 'i').test(d.dit2); }), ou + ' : les nombres proposés, dits à voix haute');
   } else if (d.type === 'tours') {
     ok(d.sortes.length === d.nb.length && d.nb.every(function (v) { return v >= 1 && v <= 5; }) && somme(d.nb) === d.objets.length && somme(d.nb) <= 12, ou + ' : tours hors limites');
     d.nb.forEach(function (v, q) { ok(compte(d.objets, q) === v, ou + ' : les lots ne font pas les tours annoncées'); });
@@ -168,7 +230,7 @@ function forme(d, ou, age) {
     if (d.scene.sorte === 'tickets') ok(Math.max.apply(null, d.scene.tours) <= 9, ou + ' : pile trop haute');
     if (d.exp) { texte(d.invite, 'invite'); experience(d, ou); }
   } else if (d.type === 'fabrique') {
-    ok(d.taille % 2 === 0 && d.taille <= 8 && d.couleurs.indexOf(d.c) >= 0 && d.couleurs.length >= 2 && F.MOTS4[d.but], ou + ' : sac à préparer');
+    ok(d.taille % 2 === 0 && d.taille <= 8 && d.couleurs.indexOf(d.c) >= 0 && d.couleurs.length >= 2 && (d.but === 'fraction' ? d.taille * d.num % d.den === 0 && d.num < d.den && d.taille !== d.den && d.dit.indexOf(d.num + '/' + d.den) > 0 : F.MOTS4[d.but]), ou + ' : sac à préparer');
   } else if (d.type === 'grille') {
     t = []; for (i = 1; i <= 6; i++) for (k = 1; k <= 6; k++) if (i + k === d.somme) t.push(i + '-' + k);
     ok(egal(t, F.casesDe(d.somme)) && t.length === SOMMES[d.somme] && t.length >= 2, ou + ' : cases de la somme ' + d.somme); texte(d.mot, 'mot');
@@ -210,12 +272,14 @@ function experience(d, ou) {
     });
     t = F.bilan(d, C);
     ok(typeof t === 'string' && t.length > 12 && !/undefined|NaN/.test(t) && /[.!]$/.test(t), ou + ' : bilan abîmé « ' + t + ' »');
-    if (cas.biais === 'contre' && cas.n >= 10 && ['roue-plus', 'roue-moins', 'duel', 'juste', 'evt4'].indexOf(K) >= 0 && bon !== 'pareil' && bon !== 'certain' && bon !== 'impossible')
+    if (cas.biais === 'contre' && cas.n >= 10 && ['roue-plus', 'roue-moins', 'duel', 'duel9', 'juste', 'evt4'].indexOf(K) >= 0 && bon !== 'pareil' && bon !== 'certain' && bon !== 'impossible')
       ok(!/[Cc]omme prévu/.test(t) && /surprises|Surprise|penché/.test(t), ou + ' : le bilan dit « comme prévu » alors que le hasard a fait autrement : ' + t);
-    if (cas.biais === 'pour' && cas.n >= 10 && ['roue-plus', 'roue-moins', 'roue-jamais', 'duel', 'juste', 'evt3', 'evt4', 'somme-plus'].indexOf(K) >= 0 && bon !== 'pareil' && bon !== 'peutetre')
+    if (cas.biais === 'pour' && cas.n >= (K === 'duel9' ? 200 : 10) && ['roue-plus', 'roue-moins', 'roue-jamais', 'duel', 'duel9', 'juste', 'evt3', 'evt4', 'somme-plus'].indexOf(K) >= 0 && bon !== 'pareil' && bon !== 'peutetre')
       ok(/[Cc]omme prévu/.test(t), ou + ' : le bilan devrait confirmer la prévision : ' + t);
     ok(!/faux|tort|trompé|raté/.test(t), ou + ' : un bilan ne donne jamais tort : ' + t);
   });
+  // les grands stands : la phrase redonne la fréquence vue et ce que la fraction annonçait
+  if (d.raison.den) { k = Math.round(e.issues.filter(function (x) { return K === 'proba-de' ? d.raison.faces.indexOf(x) >= 0 : x === d.raison.c; }).length * 1e6 / e.issues.length); ok(k === Math.round(d.raison.num * 1e6 / d.raison.den), ou + ' : l’expérience et la fraction ne disent pas la même chance'); }
   if (vues[cle]) return; vues[cle] = 1;
   r = F.alea(Object.keys(vues).length * 97 + 5); C = {};
   for (i = 0; i < N; i++) { t = F.tirer(e, r); for (k = 0; k < t.cles.length; k++) C[t.cles[k]] = (C[t.cles[k]] || 0) + 1; ok(Array.isArray(t.vu) && t.vu.length >= 1, ou + ' : tirage sans rien à montrer'); if (!Array.isArray(t.vu)) return; }
@@ -228,10 +292,10 @@ function experience(d, ou) {
 
 /* ───────── tout passer en revue ───────── */
 var nDefis = 0, variete = {};
-[4, 7].forEach(function (age) {
+[4, 7, 9].forEach(function (age) {
   var acts = F.ACT[age];
   // ce qui dépasse le programme est annoncé « Défi », et tous les défis sont à la fin
-  ok(acts.map(function (a) { return /^Défi/.test(a.nom) ? 'd' : '.'; }).join('') === (age === 4 ? '........' : '......dddd'), age + ' ans : les défis à la fin');
+  ok(acts.map(function (a) { return /^Défi/.test(a.nom) ? 'd' : '.'; }).join('') === (age === 4 ? '........' : age === 7 ? '......dddd' : '..........'), age + ' ans : les défis à la fin');
   ok(acts.length >= 8 && new Set(acts.map(function (a) { return a.id; })).size === acts.length, age + ' ans : activités');
   acts.forEach(function (a) {
     ok(typeof a.nom === 'string' && a.nom.length > 4 && a.nom.length <= 28, a.id + ' : nom');
@@ -260,6 +324,24 @@ var nDefis = 0, variete = {};
     ok(Object.keys(variete[age + a.id]).length >= Math.min(40, GRAINES), a.id + ' : pas assez de variété (' + Object.keys(variete[age + a.id]).length + ' défis différents)');
   });
 });
+
+// trois ans : les huit mêmes stands, trois défis, deux réponses, et peu de choses à la fois
+F.ACT[4].forEach(function (a) {
+  var vus = {};
+  for (var g = 0; g < GRAINES; g++) {
+    var t = F.defis(4, a.id, g, true); ok(t.length === 3, a.id + ' petit : trois défis');
+    t.forEach(function (d, k) {
+      var ou = '3 ans ' + a.id + ' g' + g + ' défi ' + (k + 1), S = F.resoudre(d); nDefis++; vus[JSON.stringify(d)] = 1;
+      d.enPetit = 1; forme(d, ou, 4); dessinable(d, ou);
+      ok((d.options || d.nombres || d.boites || d.sortes).length === 2, ou + ' : deux réponses, pas plus');
+      ok(Math.max((d.objets || []).length, (d.canards || []).length, (d.motif || []).length - 2, d.scene && d.scene.groupes ? Math.max.apply(null, d.scene.groupes) : 0) <= 4, ou + ' : trop de choses');
+      ok(F.juge(d, S).ok && !F.juge(d, F.init(d)).ok, ou + ' : la solution'); F.faux(d).forEach(function (x) { ok(!F.juge(d, x).ok, ou + ' : un état faux accepté'); });
+      if (d.type === 'qcm') ok(d.scene.sorte === 'groupes' || d.options.every(function (o) { return d.dit.toLowerCase().indexOf(o.t.toLowerCase()) >= 0; }), ou + ' : les deux réponses sont dites');
+    });
+  }
+  ok(Object.keys(vus).length >= Math.min(20, GRAINES), a.id + ' petit : pas assez de variété (' + Object.keys(vus).length + ')');
+});
+[4, 7, 9].forEach(function (a) { ok(F.AGES[a].length === F.ACT[a].length && F.AGES[a].every(function (v, i) { return !i || v >= F.AGES[a][i - 1]; }), 'la table des âges ' + a); });
 
 // les mots : chaque forme du français dont le jeu a besoin
 Object.keys(F.COUL).forEach(function (c) { ok(F.COUL[c].m && F.COUL[c].f && F.COUL[c].le && D.HEX[c], 'couleur ' + c); });
