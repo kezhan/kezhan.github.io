@@ -1,0 +1,124 @@
+// node jeu-calcul/verifier.js : prouve que chaque défi des deux âges a une solution, et une seule.
+// La réponse attendue est recalculée ici à partir des nombres de départ, sans se servir du « bon » écrit dans defis.js ;
+// les étapes à déplacer sont explorées en entier (tous les états possibles). Sort avec le code 1 au moindre souci.
+'use strict';
+var D = require('./defis.js'), Dessins = require('./dessins.js'), soucis = 0, vus = 0, etapes = 0, etats = 0;
+function souci(q, t) { soucis++; if (soucis < 40) console.log('  ECHEC ' + q.cle + ' : ' + t); }
+function veut(ok, q, t) { if (!ok) souci(q, t); }
+var MOINS = '−';
+
+// calcule « 8 + 5 », « 13 − 4 − 1 », sans eval
+function calcule(e) { var m = e.replace(/ /g, '').match(/[+−]?\d+/g); return m.reduce(function (s, x) { return s + (x[0] === MOINS ? -1 : 1) * +x.replace(/[+−]/, ''); }, 0); }
+// tous les nombres de 0 à 200 qui rendent l'égalité vraie quand on les met à la place du « ? »
+function solutions(calc) {
+  var l = [], m = calc.match(/^(double|moitié) de (\d+) = \?$/);
+  for (var x = 0; x <= 200; x++) {
+    if (m ? (m[1] === 'double' ? x === 2 * m[2] : 2 * x === +m[2]) : (function () { var c = calc.replace('?', x).split('='); return c.length === 2 && calcule(c[0]) === calcule(c[1]); })()) l.push(x);
+  }
+  return l;
+}
+// ce que vaut la réponse finale, d'après les seuls nombres de l'énoncé
+function attendu(id, q) {
+  switch (id) {
+    case 'compter': case 'coup': case 'mains': return q.n;
+    case 'plus': return q.n + 1; case 'moins': return q.n - 1; case 'reunir': return q.a + q.b; case 'partager': return q.k; case 'piste': return q.d + q.n;
+    case 'dix': return 10 - q.a; case 'double': return q.genre === 'moitie' ? q.n : 2 * q.n; case 'presque': case 'passer': return q.a + q.b;
+    case 'trois': return q.v[0] + q.v[1] + q.v[2]; case 'reculer': case 'avancer': return q.a - q.b; case 'neuf': return q.a + 9;
+    case 'dizaines': case 'probleme': return q.op === '+' ? q.a + q.b : q.a - q.b;
+  }
+}
+var OPERATION = { pond: '+', vole: '+', avant: '+', deplus: '+', eclot: '-', donne: '-', ecart: '-', manque: '-' };   // écrit une seconde fois, à la main
+
+function depart(zones) { var z = {}; zones.forEach(function (x) { z[x.id] = { d: x.d || 0, u: (x.u || 0) + (x.plus || 0), capd: x.capd || 0, cap: /boite10|aile/.test(x.forme) ? 10 : x.cap || 0 }; }); return z; }
+function val(z) { return 10 * z.d + z.u; }
+function atteint(p, z) { return Object.keys(p.but).every(function (k) { return val(z[k]) === p.but[k]; }); }
+// explore tous les déplacements permis : un seul état réussit, et aucun chemin ne mène dans une impasse
+function deplacements(q, p, z0) {
+  var noms = Object.keys(z0), vu = {}, file = [z0], bons = {}, suivants = {}, fin = null;
+  function cle(z) { return noms.map(function (n) { return z[n].d + '.' + z[n].u; }).join('|'); }
+  vu[cle(z0)] = 1;
+  while (file.length) {
+    var z = file.pop(), c = cle(z); etats++; suivants[c] = [];
+    if (atteint(p, z)) { bons[c] = 1; fin = z; if (!p.bouton) continue; }
+    p.de.concat(p.bouton ? p.vers : []).forEach(function (a) {
+      (p.bouton ? p.de.concat(p.vers) : p.vers).forEach(function (b) {
+        if (a === b || z[a][p.quoi] < 1) return;
+        if (z[b][p.quoi] >= (p.quoi === 'd' ? z[b].capd : z[b].cap)) return;
+        var n = JSON.parse(JSON.stringify(z)); n[a][p.quoi]--; n[b][p.quoi]++;
+        var k = cle(n); suivants[c].push(k); if (!vu[k]) { vu[k] = 1; file.push(n); }
+      });
+    });
+  }
+  veut(Object.keys(bons).length === 1, q, Object.keys(bons).length + ' états réussis pour « ' + p.dire + ' »');
+  veut(!atteint(p, z0), q, 'déjà fini avant de commencer : ' + p.dire);
+  // depuis chaque état, on peut encore réussir
+  var ok = Object.keys(bons).reduce(function (o, k) { o[k] = 1; return o; }, {}), change = true;
+  while (change) { change = false; Object.keys(suivants).forEach(function (k) { if (!ok[k] && suivants[k].some(function (x) { return ok[x]; })) { ok[k] = 1; change = true; } }); }
+  veut(Object.keys(vu).every(function (k) { return ok[k]; }), q, 'impasse possible dans « ' + p.dire + ' »');
+  return fin || z0;
+}
+function phrase(q, t, ou) { veut(typeof t === 'string' && t.length > 3 && !/undefined|NaN|null/.test(t) && /[.!?]$/.test(t) && !/\b1 (œufs|perles|sauts|points|doigts|dizaines|unités)\b/.test(t) && !/ [,.]|  /.test(t), q, ou + ' : « ' + t + ' »'); }
+function aides(q, p) {
+  if (p.t === 'choix') p.o.forEach(function (v) { if (v !== p.bon) phrase(q, p.aide(v), 'aide'); });
+  else if (p.t === 'clavier') for (var x = 0; x < 100; x++) { if (x !== p.bon) phrase(q, p.aide(x), 'aide'); }
+  else if (p.t === 'touche' || p.t === 'pierre') phrase(q, p.aide(0), 'aide');
+}
+// « 8 + 5 = 8 + 2 + 3 = 10 + 3 = 13 » : chaque égalité écrite dans une phrase doit être vraie
+function egalites(q, t) { (t.match(/\d+(?: [+−] \d+)*(?: = \d+(?: [+−] \d+)*)+/g) || []).forEach(function (e) { var v = e.split(' = ').map(calcule); veut(v.every(function (x) { return x === v[0]; }), q, 'égalité fausse : ' + e); }); }
+
+function derouler(id, q, source, pas, exp) {
+  var z = depart(source.zones || []), dernier = null;
+  (source.zones || []).forEach(function (x) { veut(z[x.id].u <= z[x.id].cap && z[x.id].d <= z[x.id].capd, q, 'zone ' + x.id + ' trop pleine'); });
+  pas.forEach(function (p) {
+    etapes++; phrase(q, p.dire, 'consigne'); aides(q, p);
+    if (p.t === 'mets') { z = deplacements(q, p, z); return; }
+    if (p.t === 'clavier') { var s = solutions(p.calc); veut(s.length === 1 && s[0] === p.bon, q, 'le calcul « ' + p.calc + ' » admet ' + s.join(', ') + ' et le jeu attend ' + p.bon); dernier = p.bon; }
+    else if (p.t === 'choix') {
+      veut(p.o.length === 3 && p.o.every(function (x, i) { return p.o.indexOf(x) === i; }), q, 'cartes en double : ' + p.o);
+      if (p.forme === 'calcul') {
+        var op = OPERATION[q.histoire], vrai = q.a + (op === '+' ? ' + ' : ' − ') + q.b;
+        veut(p.o.filter(function (x) { return x === vrai; }).length === 1 && p.bon === vrai, q, 'mauvais calcul attendu : ' + p.bon);
+        veut(p.o.filter(function (x) { return calcule(x) === calcule(vrai); }).length === 1, q, 'deux calculs donnent le même résultat');
+      } else { veut(p.o.filter(function (x) { return x === exp; }).length === 1 && p.bon === exp, q, 'attendu ' + exp + ', bon ' + p.bon + ', cartes ' + p.o); if (p.montre && z[p.montre]) veut(val(z[p.montre]) === exp, q, 'la zone montre ' + val(z[p.montre]) + ', pas ' + exp); }
+      if (p.forme === 'de') veut(p.o.every(function (x) { return x >= 1 && x <= 6; }), q, 'dé impossible'); if (p.forme === 'mains') veut(p.o.every(function (x) { return x >= 1 && x <= 10; }), q, 'mains impossibles');
+      dernier = p.forme === 'calcul' ? null : p.bon;
+    } else if (p.t === 'touche') {
+      var v = p.parmi.map(function (k) { return val(z[k]); }), but = q.q === 'plus' ? Math.max.apply(0, v) : Math.min.apply(0, v), l = p.parmi.filter(function (k, i) { return v[i] === but; });
+      veut(l.length === 1 && l[0] === p.bon, q, 'nid ambigu');
+    } else if (p.t === 'verse') {
+      var paires = []; p.parmi.forEach(function (a, i) { p.parmi.slice(i + 1).forEach(function (b) { if (val(z[a]) + val(z[b]) === 10) paires.push([a, b].join()); else phrase(q, p.aide(val(z[a]), val(z[b])), 'aide'); }); });
+      veut(paires.length === 1 && paires[0] === p.bonne.join(), q, paires.length + ' paires font 10');
+    } else if (p.t === 'saut') {
+      var pi = source.piste, ok = []; for (var n = pi.min; n <= pi.max; n++) { if (n === p.vers) ok.push(n); else phrase(q, p.aide(n), 'aide'); }
+      veut(ok.length === 1 && p.de !== p.vers && p.de >= pi.min && p.de <= pi.max, q, 'arrivée hors de la droite');
+    } else if (p.t === 'pierre') { var x = p.de; for (var k = 0; k < p.sauts; k++) x++; veut(x === p.bon && x === exp && x <= 10, q, 'mauvaise pierre'); dernier = x; }
+    else souci(q, 'étape inconnue ' + p.t);
+  });
+  if (dernier !== null) veut(dernier === exp, q, 'la réponse finale est ' + dernier + ', attendu ' + exp);
+}
+
+[4, 7].forEach(function (age) {
+  var ids = {};
+  D[age].forEach(function (m) {
+    veut(!ids[m.id], { cle: m.id }, 'mission en double'); ids[m.id] = 1; phrase({ cle: m.id }, m.savoir, 'savoir'); egalites({ cle: m.id }, m.savoir);
+    veut(Dessins.icones.indexOf(m.icone) >= 0, { cle: m.id }, 'icône absente');
+    if (m.melange) { m.melange.forEach(function (x) { veut(!!D.trouver(age, x), { cle: m.id }, 'mission inconnue ' + x); }); return; }
+    for (var tour = 0; tour < 4; tour++) {   // les fausses réponses sont tirées au sort : on relit plusieurs tirages
+      var cles = {}, r = m.reserve(Math.random);
+      if (!tour) [1, 2, 3].forEach(function (n) { var nb = r.filter(function (q) { return q.niv === n; }).length, faut = m.plan.filter(function (x) { return x === n; }).length; veut(nb >= faut && r.length > m.plan.length, { cle: m.id }, 'réserve trop petite au niveau ' + n); });
+      r.forEach(function (q) {
+        if (!tour) vus++; veut(!cles[q.cle], q, 'défi en double'); cles[q.cle] = 1;
+        var exp = attendu(m.id, q); phrase(q, q.fait, 'fait'); egalites(q, q.fait);
+        derouler(m.id, q, q, q.pas, exp); if (q.secours) derouler(m.id, q, q.secours, q.secours.pas, exp);
+      });
+    }
+  });
+  // deux parties de suite ne se ressemblent pas, et une partie ne pose jamais deux fois le même défi
+  D[age].forEach(function (m) {
+    var parties = {}, i; for (i = 0; i < 60; i++) { var l = D.partie(age, m.id).map(function (q) { return q.cle; }); if (new Set(l).size !== l.length) souci({ cle: m.id }, 'défi répété dans une partie'); parties[l.join()] = 1; }
+    veut(Object.keys(parties).length > 20, { cle: m.id }, 'parties trop semblables (' + Object.keys(parties).length + ' sur 60)');
+  });
+});
+console.log(vus + ' défis relus, ' + etapes + ' étapes, ' + etats + ' états explorés.');
+console.log(soucis ? soucis + ' souci(s).' : 'Chaque défi a une solution, et une seule.');
+process.exit(soucis ? 1 : 0);
