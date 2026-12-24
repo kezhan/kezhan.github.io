@@ -30,11 +30,11 @@ function plusDePage() {          // ce que tous.js ne regarde pas : un bouton qu
 
 /* ---------- un joueur ---------- */
 function Joueur(o, p, ou, vite) {
-  var J = { page: p, ou: ou, vite: vite, defis: 0, fautes: 0, repere: 0, age: 0 };
+  var J = { page: p, ou: ou, vite: vite, defis: 0, fautes: 0, repere: 0, age: 0, debut: Date.now() };
   J.pause = function (ms) { return C.pause(ms / vite); };                       // en temps du jeu
   J.echec = function (t) { o.echec(J.ou, t); };
   J.verifie = function (ok, t) { if (!ok) J.echec(t); return !!ok; };
-  J.dis = function (t) { if (JOURNAL) console.log('  [' + J.ou + '] ' + t); };
+  J.dis = function (t) { if (JOURNAL) console.log('  [' + J.ou + ', ' + Math.round((Date.now() - J.debut) / 1000) + ' s] ' + t); };
   J.eval = function (f, a) { return p.evaluate(f, a); };
   J.attendre = async function (f, a, quoi, ms) {                                // une chose qui n'arrive jamais arrête la partie, avec son nom
     try { await p.waitForFunction(f, a, { timeout: ms || 60000, polling: 60 }); return true; }
