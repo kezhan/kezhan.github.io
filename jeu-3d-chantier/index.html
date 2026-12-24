@@ -10,6 +10,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="modulepreload" href="moteur/three.min.js">
+<link rel="modulepreload" href="jeu.js">
+<link rel="modulepreload" href="monde.js">
+<link rel="preload" href="modeles/ecole.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/engins.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/objets.entree.glb.gz" as="fetch" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-ecran="charge">
@@ -18,8 +24,10 @@
 
 <main>
   <section id="charge" class="panneau">
-    <p class="sur">Les engins démarrent…</p>
+    <p class="sur" id="chargeSur">Les engins démarrent…</p>
     <h1>Le grand <span>chantier</span></h1>
+    <p class="histoire" id="chargeTxt" hidden>Oh&nbsp;! Le chantier n’a pas pu se charger. Vérifie la connexion, puis touche le bouton.</p>
+    <div class="choix" id="chargeEncore" hidden><button type="button" class="grand" id="bEncore">Réessayer</button><a href="../jeux/">Retour aux jeux</a></div>
     <div class="barreCharge" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100"><i id="avance"></i></div>
   </section>
 

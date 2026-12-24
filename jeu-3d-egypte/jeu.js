@@ -1,6 +1,6 @@
 // Les secrets de la pyramide — le moteur : les écrans, les sons et la voix, les doigts, la progression, et les outils
 // dont se servent les missions (missions.js). Le monde en 3D est dans monde.js, les décors des missions dans scenes.js.
-import { THREE, V3, M, calme, borne, vue, creeRendu, construis, regleQualite, taille, image, va, regarde, tourne, zoome, ecran, ombreVers, rayon, surPlan } from './monde.js';
+import { THREE, V3, M, calme, borne, vue, creeRendu, construis, construisSuite, regleQualite, taille, image, va, regarde, tourne, zoome, ecran, ombreVers, rayon, surPlan } from './monde.js';
 import { bougeEclats, eclats, vignette } from './scenes.js';
 import { svgSigne } from './signes.js';
 import { MISSIONS } from './missions.js';
@@ -234,14 +234,29 @@ function tic(t) {
 }
 
 // ------------------------------------------------------------------ le départ
+let suite = null;
+const jauge = k => { $('jauge').style.width = Math.round(k * 100) + '%'; };
+function rate(e, encore) {                                 // un fichier n'est pas arrivé, même en insistant : un message et un bouton
+  console.error(e); $('chargeTxt').textContent = 'Oh ! Le voyage n’a pas pu commencer. Vérifie la connexion, puis touche le bouton.';
+  document.querySelector('.jauge').hidden = true; $('recharger').hidden = false; $('recharger').onclick = encore;
+}
+function chargeSuite() { jauge(0); suite = construisSuite(jauge); suite.catch(() => {}); }
+/** Ouvre un écran qui a besoin de tous les lieux : s'il en manque encore, la jauge revient le temps qu'ils arrivent. */
+async function ouvre(f) {
+  if (!M.complet) {
+    montre('charge'); try { await suite; } catch (e) { rate(e, () => { $('chargeTxt').textContent = 'Le soleil se lève sur le Nil…'; document.querySelector('.jauge').hidden = false; $('recharger').hidden = true; chargeSuite(); ouvre(f); }); return; }
+  }
+  f();
+}
 async function depart() {
   const sans = () => { montre('sansgl'); $('son').hidden = true; };
   if (Q.has('sansgl')) return sans(); try { creeRendu($('toile')); } catch (e) { return sans(); }
-  if (document.fonts && document.fonts.load) await Promise.race([document.fonts.load('800 40px "Baloo 2"').catch(() => {}), dodo(2500)]);
-  try { await construis(k => { $('jauge').style.width = Math.round(k * 100) + '%'; }); regleQualite(Q.has('q') ? +Q.get('q') : (navigator.hardwareConcurrency || 4) <= 2 || (navigator.deviceMemory || 4) <= 2 ? 1 : 0); }
-  catch (e) { console.error(e); $('chargeTxt').textContent = 'Oh ! Le voyage n’a pas pu commencer. Vérifie la connexion, puis touche le bouton.'; document.querySelector('.jauge').hidden = true; $('recharger').hidden = false; $('recharger').onclick = () => location.reload(); return; }
+  const police = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('800 40px "Baloo 2"').catch(() => {}), dodo(2500)]) : null;
+  try { await construis(jauge); await police; regleQualite(Q.has('q') ? +Q.get('q') : (navigator.hardwareConcurrency || 4) <= 2 || (navigator.deviceMemory || 4) <= 2 ? 1 : 0); }
+  catch (e) { rate(e, () => location.reload()); return; }
+  chargeSuite();
   const toile = $('toile'); ecouteDoigts(toile);
-  document.querySelectorAll('.age').forEach(b => { b.onclick = () => { etat.age = +b.dataset.age; document.body.setAttribute('data-age', etat.age); Son.clic(); plan(); }; });
+  document.querySelectorAll('.age').forEach(b => { b.onclick = () => { etat.age = +b.dataset.age; document.body.setAttribute('data-age', etat.age); Son.clic(); ouvre(plan); }; });
   $('cartes').addEventListener('click', e => { const c = e.target.closest('.carte'); if (c) { Son.clic(); lance(+c.dataset.i); } });
   $('changerAge').onclick = () => { Son.clic(); accueil(); }; $('versPlan').onclick = $('finPlan').onclick = () => { Son.clic(); plan(); }; $('redire').onclick = () => { if (dernierDit) { Son.pret(); dire(dernierDit); } };
   const bouton = () => { $('son').setAttribute('aria-pressed', String(Son.actif)); $('son').setAttribute('aria-label', Son.actif ? 'Couper le son' : 'Remettre le son'); }; Son.actif = lis().muet !== true; bouton();
@@ -249,6 +264,6 @@ async function depart() {
   toile.addEventListener('webglcontextlost', e => { e.preventDefault(); $('perdu').hidden = false; tais(); marche(); }); toile.addEventListener('webglcontextrestored', () => { $('perdu').hidden = true; M.ombreSale = 3; marche(); }); $('perduBouton').onclick = () => location.reload();
   document.addEventListener('visibilitychange', () => { marche(); if (document.hidden) { tais(); if (Son.ctx) Son.ctx.suspend().catch(() => {}); } else if (Son.ctx) Son.ctx.resume().catch(() => {}); });
   window.__jeu = { etat, M, Son, MISSIONS, vue, enveloppe, vise, ecran, rayon, surPlan, V3, regleQualite };
-  const age = +Q.get('age'); if (age === 4 || age === 7) { etat.age = age; document.body.setAttribute('data-age', age); const m = +Q.get('m'); if (m >= 1 && m <= MISSIONS[age].length) lance(m - 1); else plan(); } else accueil();
+  const age = +Q.get('age'); if (age === 4 || age === 7) { etat.age = age; document.body.setAttribute('data-age', age); const m = +Q.get('m'); ouvre(() => { if (m >= 1 && m <= MISSIONS[age].length) lance(m - 1); else plan(); }); } else accueil();
 }
 depart();

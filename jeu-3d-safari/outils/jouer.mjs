@@ -370,7 +370,7 @@ async function limites(b) {
   await interface_(p, 'contexte perdu'); await p.context().close();
 
   // --- un modèle manque (réseau coupé pendant le chargement)
-  p = await ouvrir(b, {}, 'index.html?age=4', c => c.route('**/modeles/zebre.glb', r => r.abort()));
+  p = await ouvrir(b, {}, 'index.html?age=4', c => c.route('**/modeles/zebre.entree.glb.gz', r => r.abort()));
   await attend(p, () => !document.getElementById('reessaie').hidden, null, 60000).catch(() => {});
   ok(await p.isVisible('#reessaie') && await p.isVisible('#chargeRetour') && /pas pu se charger/.test(await p.textContent('#chargeTxt')), 'modèle manquant : un message, « Réessayer » et le retour aux jeux');
   await interface_(p, 'modèle manquant'); await p.screenshot({ path: `${OUT}/limite-modele-manquant.jpg`, type: 'jpeg', quality: 70 }); await p.context().close();

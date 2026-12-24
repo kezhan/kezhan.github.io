@@ -3,6 +3,7 @@
 // la fumée, les nuages. Le jeu (jeu.js) pilote ce monde ; il ne sait rien de three.js en dehors de ce fichier.
 // Repère : x vers l'est, y vers le haut, z vers le sud (la porte du château regarde +z).
 import * as THREE from './lib/three-gltf.min.js';
+import { cherche } from './chargeur.js';
 
 export { THREE };
 export const V3 = THREE.Vector3;
@@ -389,7 +390,7 @@ export async function construis(avance) {
   TEX.terre = texBruit(14, 225, 26, 200, 5); TEX.ble = texSillons(15, 1.6, 46); TEX.labour = texSillons(16, 2.4, 60); TEX.ondes = texOndes();
   texPoint = pointDoux();
   fabriqueCiel(); fabriqueNuages();
-  const g = await new THREE.GLTFLoader().loadAsync('modeles/chateau.glb', e => avance && e.total && avance(e.loaded / e.total));
+  const g = await new THREE.GLTFLoader().parseAsync(await cherche('modeles/chateau.entree.glb.gz', avance), '');
   const racine = g.scene; M.chateau = racine;
   const protos = {}, plants = {};
   for (const o of [...racine.children]) {

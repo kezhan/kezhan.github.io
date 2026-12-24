@@ -2,7 +2,7 @@
 // index 32 bits → 16 bits quand ils y tiennent, nombres du JSON arrondis. Positions, textures, noms et arbre : inchangés.
 //   node outils-jeux/alleger-glb.js jeu-3d-chateau/modeles/chateau.glb …            réécrit les fichiers qui y gagnent
 //   node outils-jeux/alleger-glb.js --essai jeu-3d-*/modeles/*.glb                 dit seulement ce qu'on gagnerait
-// Un fichier déjà allégé ne change plus. À refaire après chaque export de Blender.
+// Un fichier déjà allégé ne change plus. À refaire après chaque export de Blender, puis lancer partager-glb.js.
 'use strict';
 var fs = require('fs'), args = process.argv.slice(2), essai = args.indexOf('--essai') >= 0;
 var OCTETS = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 }, NB = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT2: 4, MAT3: 9, MAT4: 16 };

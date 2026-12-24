@@ -169,7 +169,7 @@ function plan() {
     b.disabled = i > max;
     b.innerHTML = `<b>${i + 1}</b><span>${m.titre}</span><i aria-hidden="true">${f.includes(i) ? '★' : i > max ? '' : '▶'}</i>`;
     b.setAttribute('aria-label', `Mission ${i + 1} : ${m.titre}${f.includes(i) ? ' (réussie)' : i > max ? ' (à débloquer)' : ''}`);
-    b.onclick = () => { Son.pret(); Son.toc(); mission(i); };
+    b.onclick = () => { Son.pret(); Son.toc(); ouvre(() => mission(i)); };
     $('missions').append(b);
   });
   majCompte(); ecran('plan');
@@ -441,7 +441,7 @@ function fiche(a) {
 }
 function ficheVide(m) { $('ficheImg').hidden = true; $('ficheNom').textContent = 'À trouver…'; $('ficheFaits').innerHTML = `<li>Cet animal vit ${m.dans}, ${m.ou}. Va le photographier !</li>`; $('fiche').hidden = false; }
 $('albumRedire').onclick = () => { Son.pret(); if (albumDit) dire(albumDit, false); };
-$('ouvreAlbum').onclick = () => { Son.pret(); Son.toc(); ouvreAlbum(); };
+$('ouvreAlbum').onclick = () => { Son.pret(); Son.toc(); if (M.complet) ouvreAlbum(); else ouvre(() => { plan(); ouvreAlbum(); }); };
 function fermeAlbum() { tais(); $('album').hidden = true; Monde.rythme(etat.ecran === 'jeu' ? 1 : 2); }
 $('fermeAlbum').onclick = () => { Son.toc(); fermeAlbum(); };
 $('album').addEventListener('click', ev => { if (ev.target === $('album')) fermeAlbum(); });
@@ -493,11 +493,29 @@ M.surPerte = () => { tais(); Son.roule(0); $('perteTxt').textContent = 'Un insta
   clearTimeout(tPerte); tPerte = setTimeout(() => { $('perteTxt').textContent = 'Oh ! L’image du safari s’est arrêtée. Recharge la page : tes photos et tes missions sont gardées.'; $('recharge').hidden = false; }, 4000); };
 M.surRetour = () => { clearTimeout(tPerte); $('perte').hidden = true; if (!document.hidden) Monde.marche(true); };
 $('recharge').onclick = () => location.reload();
-$('reessaie').onclick = () => location.reload();
 function pause() { Monde.marche(false); tais(); Son.roule(0); if (Son.ctx && Son.ctx.state === 'running') Son.ctx.suspend(); }
 function reprise() { if (!M.pret || M.perdu) return; Monde.marche(true); if (Son.ctx && Son.actif) Son.ctx.resume(); }
 document.addEventListener('visibilitychange', () => { document.hidden ? pause() : reprise(); });
 window.addEventListener('pagehide', tais);
+
+let suite = null;
+const jauge = p => { $('jauge').style.width = Math.round(p * 100) + '%'; };
+function rate(err, encore) {                           // un fichier n'est pas arrivé, même en insistant : un message et un bouton
+  console.error(err);
+  $('chargeTxt').textContent = 'Oh ! Le safari n’a pas pu se charger. Vérifie la connexion, puis réessaie.';
+  document.querySelector('#charge .jauge').hidden = true; $('reessaie').hidden = false; $('chargeRetour').hidden = false; $('reessaie').onclick = encore;
+}
+function chargeSuite() { jauge(0); suite = Monde.construitSuite(jauge).then(im => { IMG = im; }); suite.catch(() => {}); }
+/** Ouvre un écran qui a besoin de tous les animaux : s'il en manque encore, la jauge revient le temps qu'ils arrivent. */
+async function ouvre(f) {
+  if (!M.complet) {
+    $('chargeTxt').textContent = 'Les animaux arrivent…'; ecran('charge');
+    try { await suite; } catch (err) {
+      rate(err, () => { document.querySelector('#charge .jauge').hidden = false; $('reessaie').hidden = $('chargeRetour').hidden = true; chargeSuite(); ouvre(f); }); return;
+    }
+  }
+  f();
+}
 
 async function demarre() {
   if (!window.SAFARI_GL) return;
@@ -505,20 +523,14 @@ async function demarre() {
   if (s.muet) { Son.actif = false; $('son').setAttribute('aria-pressed', 'false'); $('son').setAttribute('aria-label', 'Remettre le son'); }
   try {
     Monde.creeRendu(toile);
-    await Monde.construit(p => { $('jauge').style.width = Math.round(p * 100) + '%'; });
-    IMG = Monde.portraits();
-  } catch (err) {
-    console.error(err);
-    $('chargeTxt').textContent = 'Oh ! Le safari n’a pas pu se charger. Vérifie la connexion, puis réessaie.';
-    document.querySelector('#charge .jauge').hidden = true; $('reessaie').hidden = false; $('chargeRetour').hidden = false;
-    return;
-  }
+    await Monde.construit(jauge);
+  } catch (err) { rate(err, () => location.reload()); return; }
   if (Q.has('q')) { Monde.qualite(+Q.get('q')); M.figeQualite = true; }
   if (Q.has('vite')) M.vite = true;                    // pour les essais : la jeep fait le trajet en une seconde
-  Monde.marche(!document.hidden);
+  Monde.marche(!document.hidden); chargeSuite();
   window.__safari = { M, etat, Monde, A, IMG: () => IMG, etapeIci, ou: id => Monde.ecran(id), masque: id => Monde.masque(id), infos: () => M.rendu.info.render, son: Son };
   const age = +Q.get('age');
-  if (age === 4 || age === 7) { etat.age = age; document.body.dataset.age = age; if (Q.has('m')) mission(Math.max(0, Math.min(MISSIONS[age].length - 1, (+Q.get('m') || 1) - 1))); else plan(); }
+  if (age === 4 || age === 7) { etat.age = age; document.body.dataset.age = age; if (Q.has('m')) ouvre(() => mission(Math.max(0, Math.min(MISSIONS[age].length - 1, (+Q.get('m') || 1) - 1)))); else plan(); }
   else if (s.age) { etat.age = s.age; document.body.dataset.age = s.age; plan(); }      // la page a été rechargée : on retrouve ses missions
   else ecran('accueil');
 }

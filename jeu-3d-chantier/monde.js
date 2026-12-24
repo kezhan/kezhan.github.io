@@ -6,6 +6,7 @@
  * missions.js. Repère : 1 unité = 1 m, x vers la droite, y vers le haut, z vers l'enfant. L'école est au centre. */
 import * as T from './moteur/three.min.js';
 import { matiereTout, cielReflets, preparer } from './matieres.js';
+import { cherche } from './chargeur.js';
 
 export const TAU = Math.PI * 2;
 export const mel = (a, b, t) => a + (b - a) * t;
@@ -393,14 +394,22 @@ export function creerMonde(toile, opt = {}) {
     rendu.shadowMap.enabled = om; taille(); return res;
   }
 
-  async function charger(progres) {
-    const L = ['engins', 'ecole', 'objets'], part = [0, 0, 0], ch = new T.GLTFLoader();
-    await Promise.all(L.map((n, i) => new Promise((ok, rate) => ch.load('modeles/' + n + '.glb', g => { g.scene.traverse(o => { if (o.userData.name) o.name = o.userData.name; }); preparer(g.scene); for (const o of g.scene.children.slice()) gab[o.name] = o; part[i] = 1; progres(part.reduce((a, b) => a + b) / 3 * 0.85); ok(); }, e => { if (e.total) { part[i] = e.loaded / e.total; progres(part.reduce((a, b) => a + b) / 3 * 0.85); } }, rate))));
-    construireSol(); progres(0.9); construireDecor(); construireEcole(); taille(); progres(1);
+  const POIDS = {entree: {ecole: 113, engins: 116, objets: 217}, suite: {engins: 285, objets: 106}};
+  /* les modèles d'une partie (modeles/*.PARTIE.glb.gz, faits par outils-jeux/partager-glb.js) ; poids : en ko, pour la barre */
+  async function modeles(partie, poids, progres) {
+    const L = Object.keys(poids), f = {}, tot = L.reduce((a, n) => a + poids[n], 0), ch = new T.GLTFLoader();
+    const G = await Promise.all(L.map(async n => (await ch.parseAsync(await cherche('modeles/' + n + '.' + partie + '.glb.gz', k => { f[n] = k; progres(L.reduce((a, q) => a + (f[q] || 0) * poids[q], 0) / tot); }), '')).scene));
+    for (const g of G) { g.traverse(o => { if (o.userData.name) o.name = o.userData.name; }); preparer(g); for (const o of g.children.slice()) gab[o.name] = o; }
   }
+  /* l'école, sa cour et ce que montre l'accueil ; les autres engins et outils viennent après, avec chargerSuite */
+  async function charger(progres) {
+    const arrive = modeles('entree', POIDS.entree, k => progres(k * 0.85)); arrive.catch(() => {}); construireSol(); await arrive;
+    progres(0.9); construireDecor(); construireEcole(); taille(); progres(1);
+  }
+  const chargerSuite = progres => modeles('suite', POIDS.suite, progres);
   if (opt.qualite === 'mini') { ratio = 0.5; niveau = 4; rendu.shadowMap.enabled = false; soleil.castShadow = false; }
   return {
-    T, scene, camera, rendu, mat, gab, sol, ecole, decor, cam, suivis, copie, piece, pose, fusion, corde, batir, couper, poussiere, poudre, confettis, jeterMottes, montrer, fantome, mFantome, cadrer, charger, taille, maj, rendre, mesure, surSol, surPlan, ecran, cadreEcran, portraits, relief,
+    T, scene, camera, rendu, mat, gab, sol, ecole, decor, cam, suivis, copie, piece, pose, fusion, corde, batir, couper, poussiere, poudre, confettis, jeterMottes, montrer, fantome, mFantome, cadrer, charger, chargerSuite, taille, maj, rendre, mesure, surSol, surPlan, ecran, cadreEcran, portraits, relief,
     finaliser() { if (opt.qualite === 'mini') herbe.count = 200; }, videEffets() { poudre.vider(); papiers.vider(); LM.forEach(p => { p.vie = 0; }); },
     get ips() { return ips; }, get niveau() { return niveau; }, get ratio() { return ratio; }, get temps() { return temps; }, get repos() { return reposCam; }, get info() { return rendu.info.render; }, get images() { return compte.images; }, get l() { return largeur; }, get h() { return haut; }, SOL
   };

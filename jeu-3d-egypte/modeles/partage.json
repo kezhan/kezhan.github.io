@@ -1,0 +1,7 @@
+{
+  "entree": {
+    "decor": ["palmier", "papyrus", "lotus", "ble", "sphinx", "maison1", "maison2", "bateau", "barque", "bloc", "traineau", "four", "pyramide"],
+    "vivants": ["tireur", "verseur", "porteur", "boulangere", "pharaon", "crocodile", "hippopotame", "ibis", "boeuf"]
+  },
+  "suite": "reste"
+}

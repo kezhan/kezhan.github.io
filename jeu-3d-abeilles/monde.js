@@ -9,6 +9,7 @@
  * rayon). Les règles du jeu sont dans jeu.js.
  */
 import * as T from './moteur/three.min.js';
+import { cherche } from './chargeur.js';
 
 const TAU = Math.PI * 2;
 const mel = (a, b, t) => a + (b - a) * t;
@@ -902,15 +903,12 @@ export function creerMonde(toile, opt = {}) {
   /* ================================================================================================
    *  COMMUN : chargement, rendu, qualité
    * ================================================================================================ */
-  function charger(progres) {
-    return new Promise((ok, rate) => {
-      new T.GLTFLoader().load('modeles/ruche.glb', g => {
-        for (const o of g.scene.children.slice()) gab[o.name] = o;
-        progres && progres(0.8);
-        construirePre(); construireRuche(); garnir(); taille();
-        progres && progres(1); ok();
-      }, e => { if (progres && e.total) progres(0.75 * e.loaded / e.total); }, rate);
-    });
+  async function charger(progres) {
+    const g = await new T.GLTFLoader().parseAsync(await cherche('modeles/ruche.entree.glb.gz', k => progres && progres(0.75 * k)), '');
+    for (const o of g.scene.children.slice()) gab[o.name] = o;
+    progres && progres(0.8);
+    construirePre(); construireRuche(); garnir(); taille();
+    progres && progres(1);
   }
   function taille() {
     largeur = toile.clientWidth || innerWidth; haut = toile.clientHeight || innerHeight;

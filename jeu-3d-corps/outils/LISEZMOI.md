@@ -114,3 +114,11 @@ Chaque mission se termine par une phrase « À retenir ». Toutes les phrases du
 Les couleurs sont celles des planches d'anatomie (artères en rouge, veines en bleu, organes roses et orangés) ; les
 formes sont simplifiées et adoucies, les proportions des organes sont respectées dans leurs grandes lignes. Le visage
 des cellules et des microbes est bien sûr inventé.
+
+## Ce que le jeu télécharge
+
+Le jeu ne lit pas les `.glb` : il lit les `modeles/*.glb.gz`, plus légers, qui en sont tirés sans rien changer aux formes. `entree` est ce que montre le premier écran, `suite` arrive pendant que l'enfant choisit son âge (partage écrit dans `modeles/partage.json`).
+Après chaque export de Blender (et après `alleger-glb.js`), depuis la racine du site :
+
+    node outils-jeux/partager-glb.js jeu-3d-corps
+    node outils-jeux/partager-glb.js --verifier
