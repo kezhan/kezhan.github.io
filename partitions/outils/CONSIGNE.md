@@ -9,6 +9,9 @@ Pour chacune de tes chansons, dans `partitions/outils/chansons/<nom>.py` :
    d'une ancienne page et peut contenir des erreurs. Corrige. Choisis bien `debut` (fin d'une phrase) et `cinq_doigts` (vraiment simple).
 2. Écris les paroles dans les six langues fr, en, it, lb (luxembourgeois), de, zh (chinois) : exactement une syllabe par note.
    Version chantée connue quand elle existe, sinon traduction chantable et fidèle. Domaine public uniquement.
+   Puis `couplets` : tous les autres couplets de la chanson, dans les six langues (voir LISEZMOI) : les niveaux 8, 9 et 10 jouent la chanson
+   entière. Ne garde un seul couplet que si la chanson n'en a vraiment pas d'autre ; n'invente pas de couplet d'origine.
+   Vérifie aussi les numéros de doigts des niveaux 1 et 2 (sinon `doigts_cinq`).
 3. Écris à la main les niveaux 8, 9 et 10 (et tout autre niveau dont la version fabriquée sonne mal ou est injouable).
    Le 10 « Concert » doit être un vrai bel arrangement de bon pianiste, avec introduction, mélodie enrichie, main gauche vivante
    et vraie fin, pour que l'enfant voie comment joue quelqu'un de très bon niveau. Les niveaux 1 à 3 restent très simples,
