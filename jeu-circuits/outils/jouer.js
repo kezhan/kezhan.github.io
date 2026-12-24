@@ -371,6 +371,7 @@ async function casDifficiles(nav) {
     await entre(j, '4');
     var dit = await j.page.evaluate(function () { return window.__dit; }), consigne = (await etat(j)).consigne.replace(/[\u00a0\u202f]/g, ' ').replace(/’/g, "'");
     if (!dit.length) echec('voix', 'rien n’est dit à l’arrivée');
+    if (!/pile.*eau.*adulte.*prises.*bouton vert/.test(dit[0])) echec('voix', 'la carte de sécurité n’est pas dite en entier : « ' + dit[0] + ' »');
     else if (dit[dit.length - 1].replace(/[\u00a0\u202f]/g, ' ') !== consigne) echec('voix', 'la voix dit « ' + dit[dit.length - 1] + ' » et l’écran « ' + consigne + ' »');
     var n = dit.length;
     await tapeSur(j, '#redire');
@@ -378,6 +379,8 @@ async function casDifficiles(nav) {
     await resout(j, 'voix'); await j.page.waitForSelector('#suite'); await attendre(200);
     dit = await j.page.evaluate(function () { return window.__dit; });
     if (!/Bravo/.test(dit[dit.length - 1])) echec('voix', 'le bravo n’est pas dit : « ' + dit[dit.length - 1] + ' »');
+    n = dit.length; await tapeSur(j, '#redire'); await attendre(50); dit = await j.page.evaluate(function () { return window.__dit; });
+    if (dit.length !== n + 1 || !/^Bravo.*bouton vert/.test(dit[n])) echec('voix', 'le bravo ne se réécoute pas : « ' + dit[dit.length - 1] + ' »');
     await tapeSur(j, '#son'); n = dit.length; await tapeSur(j, '#suite'); await attendre(200);
     if ((await j.page.evaluate(function () { return window.__dit.length; })) !== n) echec('voix', 'la voix parle alors que le son est coupé');
     await ferme(j);
