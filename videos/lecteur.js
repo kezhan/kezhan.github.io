@@ -1,8 +1,8 @@
 /* Le petit cinéma : lire une vidéo de liste.js sans quitter le site, et en proposer une de temps en temps après une réussite.
  *   Cinema.lire(video)       le lecteur officiel de YouTube (youtube-nocookie.com), en grand. Il n'est chargé qu'à ce moment ; il ne peut pas ouvrir d'autre page
  *                            (sandbox) et il se ferme tout seul à la fin : l'enfant ne tombe pas sur d'autres vidéos.
- *   Cinema.proposer(jeu, j)  appelé par joueurs/joueurs.js après des points gagnés. Une petite carte, jamais une vidéo qui part seule : à la deuxième réussite du jour dans
- *                            un jeu, une fois par jour et par jeu, deux fois par jour en tout, jamais deux fois la même en un mois, et selon le niveau de l'enfant.
+ *   Cinema.proposer(jeu, j)  appelé par joueurs/joueurs.js quand l'enfant revient au sommaire, à l'île ou au village après une réussite, jamais pendant un jeu. Une petite
+ *                            carte, jamais une vidéo qui part seule : une fois par jour et par jeu, deux fois par jour en tout, jamais deux fois la même en un mois, et selon le niveau de l'enfant.
  * Le parent ferme tout dans son espace (« Les vidéos ») : la clé joueurs-videos vaut alors « non ». */
 var Cinema = (function () {
   var ICI = (document.currentScript ? document.currentScript.src : '').replace(/lecteur\.js.*$/, '') || '../videos/', S = null, JOUR = 864e5; try { S = window.localStorage; } catch (e) { /* mémoire fermée */ }
@@ -62,7 +62,7 @@ var Cinema = (function () {
     if (!S || ferme() || navigator.onLine === false || document.getElementById('cinema') || document.getElementById('cinema-carte')) return;
     var c = lireCle('joueurs-cinema', {}), jour = new Date().toDateString(), p = c[j.id]; if (!p || p.jour !== jour) p = { jour: jour, n: 0, jeux: {} };
     p.jeux[jeu] = (p.jeux[jeu] || 0) + 1; c[j.id] = p; c.vues = c.vues || {};
-    var v = p.jeux[jeu] >= 2 && p.jeux[jeu] < 100 && p.n < 2 ? choisir(jeu, niveau, c.vues) : null;
+    var v = p.jeux[jeu] < 100 && p.n < 2 ? choisir(jeu, niveau, c.vues) : null;
     if (v) { p.jeux[jeu] = 100; p.n++; c.vues[v[0]] = Date.now(); }
     try { S.setItem('joueurs-cinema', JSON.stringify(c)); } catch (e) { return; } if (v) carte(v);
   }
