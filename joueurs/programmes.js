@@ -57,6 +57,8 @@
         n('fois21', 'Multiplier par un nombre à un chiffre', 'fois21', { F: [CE2, 'CE2', 'f2', 'multiplication posée'], L: [10, 'cycle 3', 'l26', 'nombres jusqu’à 100 000'], C: [10, '3e et 4e années', 'c22', '两位数乘除三位数'] }),
         n('fois22', 'Multiplier par un nombre à deux chiffres', 'fois22', { F: [CM1, 'CM1', 'f3', 'poser le produit de deux nombres entiers'], L: [10, 'cycle 3', 'l26', 'nombres jusqu’à 100 000'], C: [10, '3e et 4e années', 'c22', '两位数乘除三位数'] }),
         n('divise2', 'Diviser un grand nombre', 'divise2', { F: [CM1, 'CM1', 'f3', 'division posée par un nombre à un chiffre'], L: [10, 'cycle 3', 'l26', 'nombres jusqu’à 100 000'], C: [10, '3e et 4e années', 'c22', '两位数乘除三位数'] }),
+        n('moities', 'Les moitiés', 'moitie', {}),
+        n('manque', 'Trouver le nombre qui manque', 'trou20 ami100', {}),
         n('foisdix', 'Multiplier par 10 et par 100', 'foisdix', {}),
         n('part', 'La fraction d’une quantité', 'part', { F: [CM2, 'CM2', 'f3', 'calculer des fractions de quantités'] }),
         n('fracmeme', 'Additions de fractions de même dénominateur', 'fracmeme', { F: [CM1, 'CM1', 'f3', 'fractions de même dénominateur'], L: [12, 'cycle 4', 'l11', 'addition et soustraction de fractions'], C: [10, '3e et 4e années', 'c22', '同分母分数的加减'] }),
@@ -121,27 +123,32 @@
   ];
 
   /* ---------- où en est l'enfant ----------
-   * Seuls comptent les savoirs auxquels il a vraiment répondu, au moins 3 fois chacun ; ce que calcul.js suppose d'après l'âge ne compte pas.
+   * Seuls comptent les savoirs auxquels il a vraiment répondu, trois fois, ou deux fois de la même façon ; ce que calcul.js suppose d'après l'âge ne compte pas.
    * Pour un pays, à l'âge a : une notion attendue à a ans ou avant devrait être faite ; à a + 1, elle est en cours ; au-delà, c'est de l'avance.
-   * « à revoir » : au moins deux savoirs attendus ne tiennent pas (m < 0,5), et un tiers au moins de ceux qui ont été mesurés.
-   * « en avance » : au moins trois savoirs prévus plus tard sont sus, et rien d'important n'est à revoir. */
-  var REPONSES = 30, PAR_SAVOIR = 3, SAVOIRS_MIN = 4;
+   * Le jeu pose surtout des questions à la limite de ce que l'enfant sait : quelques savoirs récents qui ne tiennent pas (m < 0,5), c'est normal.
+   * « à revoir » : au moins deux savoirs attendus deux ans plus tôt ne tiennent pas, ou au moins 12 % de tout ce qui est attendu à son âge (et jamais moins de deux).
+   * « en avance » : au moins deux savoirs prévus deux ans plus tard ou davantage sont sus, et rien d'important n'est à revoir. */
+  var REPONSES = 30, SAVOIRS_MIN = 4;
+  // un savoir compte s'il a trois réponses, ou deux qui disent la même chose. Fragile : pas su, ou raté au moins deux fois sur cinq. Les réponses se tapent : deux justes de suite ne sont pas du hasard.
+  function compte(x) { return !!x && x.vu && (x.justes + x.erreurs >= 3 || x.justes + x.erreurs === 2 && !(x.justes && x.erreurs)); }
+  function fragile(x) { var t = x.justes + x.erreurs; return x.m < 0.5 || t >= 5 && x.erreurs / t >= 0.4; }
   function situer(bilan, age) {
     var par = {}, total = 0, mesures = 0, r = { reponses: 0, manque: 0, pays: [] }; age = +age;
-    bilan.forEach(function (x) { par[x.id] = x; if (x.vu) { total += x.justes + x.erreurs; if (x.justes + x.erreurs >= PAR_SAVOIR) mesures++; } });
+    bilan.forEach(function (x) { par[x.id] = x; if (x.vu) { total += x.justes + x.erreurs; if (compte(x)) mesures++; } });
     r.reponses = total; r.manque = Math.max(0, REPONSES - total); var assez = total >= REPONSES && mesures >= SAVOIRS_MIN;
     Object.keys(PAYS).forEach(function (p) {
-      var vus = 0, prevus = 0, faibles = [], avance = [], v = { pays: p, nom: PAYS[p], verdict: 'inconnu', revoir: [], avance: [], compares: 0 };
+      var vus = 0, prevus = 0, anciens = 0, faibles = [], avance = [], v = { pays: p, nom: PAYS[p], verdict: 'inconnu', revoir: [], bientot: [], avance: [], compares: 0 };
       MATIERES[0].notions.forEach(function (no) {
         if (!no[p]) return; var a = no[p][0];
         no.savoirs.forEach(function (k) {
-          var x = par[k]; if (!x || !x.vu || x.justes + x.erreurs < PAR_SAVOIR) return; vus++;
-          if (a <= age) { prevus++; if (x.m < 0.5) { faibles.push(k); if (v.revoir.indexOf(no.nom) < 0) v.revoir.push(no.nom); } }
-          else if (a > age + 1 && x.m >= 0.8) { avance.push(k); if (v.avance.indexOf(no.nom) < 0) v.avance.push(no.nom); }
+          if (a <= age) prevus++; var x = par[k]; if (!compte(x)) return; vus++;
+          if (a <= age) { if (fragile(x)) { faibles.push(k); if (a <= age - 2) anciens++; if (v.revoir.indexOf(no.nom) < 0) v.revoir.push(no.nom); } }
+          else if (a === age + 1) { if (fragile(x) && v.bientot.indexOf(no.nom) < 0) v.bientot.push(no.nom); }
+          else if (x.m >= 0.8 && !fragile(x)) { avance.push(k); if (v.avance.indexOf(no.nom) < 0) v.avance.push(no.nom); }
         });
       });
       v.compares = vus;
-      if (assez && vus >= SAVOIRS_MIN) v.verdict = faibles.length >= 2 && faibles.length * 3 >= prevus ? 'revoir' : avance.length >= 3 ? 'avance' : 'repere';
+      if (assez && vus >= SAVOIRS_MIN) v.verdict = anciens >= 2 || faibles.length >= Math.max(2, prevus * 0.12) ? 'revoir' : avance.length >= 2 ? 'avance' : 'repere';
       r.pays.push(v);
     });
     return r;

@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="joueurs.js"></script>
 <script src="calcul.js"></script>
+<script src="programmes.js"></script>
 </head>
 <body>
 <main>
@@ -39,6 +40,18 @@
       <button type="button" id="encore" style="margin-top:12px" hidden>Voir plus</button>
     </section>
     <section class="carte"><h2 id="sTitre"></h2><p class="note" id="sTexte"></p><div class="tableau"><table><thead><tr><th>Calcul</th><th>Niveau</th><th class="n">Justes</th><th class="n">Erreurs</th><th class="n">Vaut</th></tr></thead><tbody id="savoirs"></tbody></table></div></section>
+    <section class="carte" id="reperes">
+      <h2 id="rTitre"></h2>
+      <p class="alerte doux">C’est une indication, pas une évaluation. Elle vient seulement des calculs faits dans les jeux. Seul l’enseignant peut dire où en est votre enfant. Ce message n’est montré qu’ici, jamais à l’enfant.</p>
+      <h3>Calcul</h3>
+      <p class="note" id="rTexte"></p>
+      <div class="pays" id="rPays"></div>
+      <details><summary>Ce que chaque pays attend en calcul</summary><p class="note">Le chiffre est l’âge à la fin de l’année ou du cycle. « Non vérifié » : rien trouvé dans un texte officiel.</p><table class="rep"><thead><tr><th>Notion</th><th>France</th><th>Luxembourg</th><th>Chine</th><th>Ici</th></tr></thead><tbody id="rCalcul"></tbody></table></details>
+      <h3>Les autres matières</h3>
+      <p class="note">Les jeux ne mesurent pas ces matières. Voici seulement les jeux qui correspondent aux repères trouvés.</p>
+      <div id="rAutres"></div>
+      <details><summary>D’où viennent ces repères</summary><p class="note">Ils viennent d’extraits de textes officiels, trouvés par une recherche. Les textes entiers n’ont pas pu être relus : un détail peut manquer ou avoir changé.</p><ul class="sources" id="rSources"></ul></details>
+    </section>
     <section class="carte"><h2>Ce joueur</h2><div class="rang"><button type="button" id="supprimer"></button></div></section>
   </div>
   <section class="carte" style="margin-top:18px">
@@ -48,6 +61,7 @@
   </section>
 </div>
 </main>
+<script src="../ile-des-jeux/jeux.js"></script>
 <script src="parents.js"></script>
 </body>
 </html>

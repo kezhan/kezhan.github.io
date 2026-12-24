@@ -65,7 +65,35 @@
     var sv = $('savoirs'), vus = Calcul.bilan(choisi).filter(function (x) { return x.vu; }).reverse(); sv.textContent = ''; $('sTitre').textContent = 'Ce que ' + j.nom + ' sait en calcul';
     $('sTexte').textContent = vus.length ? 'Une réponse juste rapporte jusqu’à 5 points quand le calcul est nouveau, puis de moins en moins, et rien quand il est su. Une erreur ne coûte rien quand on apprend, et jusqu’à 3 points (1 avant 6 ans) sur un calcul déjà su.' : 'Rien encore : les calculs du Sentier, des dragons et des potions s’inscriront ici.';
     vus.forEach(function (x) { var r = creer('tr'), v = Calcul.gain(x.h), t = creer('td'), g = creer('span', x.m >= 0.8 ? 'Su' : x.m >= 0.5 ? 'Presque su' : 'En train d’apprendre'); r.appendChild(creer('td', x.nom)); t.appendChild(g); r.appendChild(t); r.appendChild(creer('td', String(x.justes), 'n')); r.appendChild(creer('td', String(x.erreurs), 'n')); r.appendChild(creer('td', v ? '+' + v : '0', 'n')); sv.appendChild(r); });
-    sv.parentNode.hidden = !vus.length;
+    sv.parentNode.hidden = !vus.length; reperes(j);
+  }
+
+  /* ---------- les repères scolaires (programmes.js) ---------- */
+  function liste(l) { return l.length > 3 ? l.slice(0, 3).join(', ') + '…' : l.join(', '); }
+  function petit(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
+  function repere(r) { return r ? r[0] + ' ans, ' + r[1] : 'non vérifié'; }
+  function colonnes(tr, x) { ['F', 'L', 'C'].forEach(function (p) { var d = creer('td', repere(x[p]), x[p] ? '' : 'rien'); d.setAttribute('data-pays', Programmes.PAYS[p]); if (x[p]) d.title = x[p][3]; tr.appendChild(d); }); }
+  function reperes(j) {
+    var P = window.Programmes, bilan = Calcul.bilan(j.id), r = P.situer(bilan, j.age), z = $('rPays'), par = {}; bilan.forEach(function (x) { par[x.id] = x; });
+    $('rTitre').textContent = 'Repères scolaires pour ' + j.nom; $('rTexte').textContent = 'Comparé aux programmes officiels, avec l’âge de sa fiche : ' + j.age + ' ans.'; z.textContent = '';
+    r.pays.forEach(function (v) {
+      var d = creer('div', undefined, 'v-' + v.verdict); d.setAttribute('data-pays', v.pays); d.appendChild(creer('h4', v.nom)); d.appendChild(creer('b', P.MOTS[v.verdict].charAt(0).toUpperCase() + P.MOTS[v.verdict].slice(1)));
+      d.appendChild(creer('p', v.verdict === 'revoir' ? 'Ces calculs attendus à ' + j.age + ' ans ne tiennent pas encore : ' + petit(liste(v.revoir)) + '.' : v.verdict === 'avance' ? j.nom + ' réussit des calculs prévus plus tard : ' + petit(liste(v.avance)) + '.' : v.verdict === 'repere' ? 'Ses réponses vont avec ce qui est attendu vers ' + j.age + ' ans.' + (v.revoir.length ? ' À reprendre : ' + petit(liste(v.revoir)) + '.' : v.bientot.length > 1 ? ' Pas encore sus, mais attendus seulement vers ' + (+j.age + 1) + ' ans : ' + petit(liste(v.bientot)) + '.' : '')
+        : r.manque ? 'Il faut au moins ' + P.REPONSES + ' réponses à des calculs. Il y en a ' + r.reponses + '.' : 'Les calculs faits sont encore trop peu variés pour comparer.')); z.appendChild(d);
+    });
+    var t = $('rCalcul'); t.textContent = '';
+    P.MATIERES.forEach(function (m) { if (m.mesure) m.notions.forEach(function (x) {
+      var tr = creer('tr'), v = x.savoirs.map(function (k) { return par[k]; }).filter(function (y) { return y.vu; }), bas = Math.min.apply(null, v.map(function (y) { return y.m; }));
+      tr.appendChild(creer('th', x.nom)); colonnes(tr, x); var d = creer('td', !v.length ? 'pas encore vu' : bas >= 0.8 ? 'su' : bas >= 0.5 ? 'presque su' : 'en train d’apprendre'); d.setAttribute('data-pays', 'Ici'); tr.appendChild(d); t.appendChild(tr);
+    }); });
+    var a = $('rAutres'), titres = {}; if (a.children.length) return;      // la suite ne dépend pas du joueur
+    (window.ILE_DES_JEUX ? window.ILE_DES_JEUX.jeux : []).forEach(function (x) { titres[x.dossier] = x.titre; });
+    P.MATIERES.forEach(function (m) { if (m.mesure) return; var b = creer('details'); b.appendChild(creer('summary', m.nom));
+      m.notions.forEach(function (x) { var d = creer('div', undefined, 'notion'), u = creer('ul'), g = creer('div', undefined, 'rang'); d.appendChild(creer('h4', x.nom));
+        ['F', 'L', 'C'].forEach(function (p) { if (x[p]) u.appendChild(creer('li', P.PAYS[p] + ' : vers ' + x[p][0] + ' ans (' + x[p][1] + '). ' + x[p][3].charAt(0).toUpperCase() + x[p][3].slice(1) + '.')); });
+        var sans = ['F', 'L', 'C'].filter(function (p) { return !x[p]; }).map(function (p) { return P.PAYS[p]; }); if (sans.length) u.appendChild(creer('li', sans.join(', ') + ' : non vérifié.', 'rien')); d.appendChild(u);
+        x.jeux.forEach(function (k) { var l = creer('a', titres[k] || k, 'bouton jeu'); l.href = '../' + k + '/'; g.appendChild(l); }); d.appendChild(g); b.appendChild(d); }); a.appendChild(b); });
+    Object.keys(P.SOURCES).forEach(function (k) { var s = P.SOURCES[k], li = creer('li', P.PAYS[s.pays] + ' : '), l = creer('a', s.titre); l.href = s.url; l.rel = 'noopener'; l.target = '_blank'; li.appendChild(l); li.appendChild(document.createTextNode('. Consulté le ' + s.date.split('-').reverse().join('/') + ', extrait seulement.' + (s.note ? ' ' + s.note : ''))); $('rSources').appendChild(li); });
   }
   $('mois').onchange = function () { mois = this.value; combien = 40; montrer(); }; $('encore').onclick = function () { combien += 100; montrer(); };
   function telecharger(nom, type, texte) { var u = URL.createObjectURL(new Blob([texte], { type: type })), a = creer('a'); a.href = u; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
