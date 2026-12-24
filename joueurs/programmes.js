@@ -3,7 +3,7 @@
  *
  * Pour chaque notion et chaque pays (F France, L Luxembourg, C Chine) : [âge à la fin de l'année ou du cycle où elle est attendue, classe, source, précision].
  * Pas de case = « non vérifié » : rien trouvé dans un texte officiel. On ne remplit jamais de mémoire. Le détail et les limites : outils-jeux/sources.md.
- * Les textes officiels n'ont pas pu être ouverts en entier depuis l'atelier : les repères viennent d'extraits de recherche (lu : 'extrait').
+ * lu : 'extrait' = vu en extrait de recherche, ce qui n'est pas « lu dans le texte officiel » : les sites officiels étaient fermés à l'atelier. Aucun texte n'a été lu en entier.
  *
  * Âges : France, CP de 6 à 7 ans, puis un an par classe. Luxembourg, cycle 2 : 6 et 7 ans, cycle 3 : 8 et 9, cycle 4 : 10 et 11 ; puis 7e, 6e, 5e, 4e.
  * Chine, entrée à 6 ans révolus au 1er septembre : fin de 2e année 8 ans, de 4e 10 ans, de 6e 12 ans, de 9e 15 ans, du lycée 18 ans. */
@@ -13,7 +13,7 @@
   function s(pays, titre, url, note) { return { pays: pays, titre: titre, url: url, lu: 'extrait', date: LU, note: note || '' }; }
   var EDU = 'https://www.education.gouv.fr/', SCOL = 'https://eduscol.education.gouv.fr/', MEN = 'https://men.public.lu/dam-assets/catalogue-publications/';
   var SOURCES = {
-    f1: s('F', 'Programme de mathématiques du cycle 1, 2024', EDU + 'sites/default/files/document/Annexe%202%20%E2%80%93%20Programme%20d%E2%80%99enseignement%20pour%20l%E2%80%99acquisition%20des%20premiers%20outils%20math%C3%A9matiques%20du%20cycle%201-403815.pdf'),
+    f1: s('F', 'Programme de mathématiques du cycle 1, 2024', EDU + 'sites/default/files/document/Annexe%202%20%E2%80%93%20Programme%20d%E2%80%99enseignement%20pour%20l%E2%80%99acquisition%20des%20premiers%20outils%20math%C3%A9matiques%20du%20cycle%201-403815.pdf', 'Paru au BO n° 41 du 31 octobre 2024, en vigueur depuis la rentrée 2025. Le programme de maternelle du BO n° 19 du 7 mai 2026 y renvoie pour les mathématiques.'),
     f2: s('F', 'Programme de mathématiques du cycle 2, BO n° 41 du 31 octobre 2024', EDU + 'sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf'),
     f3: s('F', 'Programme de mathématiques du cycle 3, BO n° 16 du 17 avril 2025', EDU + 'sites/default/files/programme-de-math-matiques-pour-le-cycle-3-439827.pdf', 'Une partie des extraits vient du projet de décembre 2024.'),
     f6: s('F', 'Livret d’accompagnement de mathématiques, 6e, 2026', SCOL + 'sites/default/files/document/2026livretaccompagnementmaths6e-pdf-126656.pdf'),

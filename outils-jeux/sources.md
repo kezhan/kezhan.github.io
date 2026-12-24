@@ -528,7 +528,7 @@ L’âge est celui de la fin de l’année ou du cycle : c’est notre calcul, l
 
 | Sigle | Pays | Texte | Remarque | Lu |
 |---|---|---|---|---|
-| f1 | France | [Programme de mathématiques du cycle 1, 2024](https://www.education.gouv.fr/sites/default/files/document/Annexe%202%20%E2%80%93%20Programme%20d%E2%80%99enseignement%20pour%20l%E2%80%99acquisition%20des%20premiers%20outils%20math%C3%A9matiques%20du%20cycle%201-403815.pdf) | — | extrait |
+| f1 | France | [Programme de mathématiques du cycle 1, 2024](https://www.education.gouv.fr/sites/default/files/document/Annexe%202%20%E2%80%93%20Programme%20d%E2%80%99enseignement%20pour%20l%E2%80%99acquisition%20des%20premiers%20outils%20math%C3%A9matiques%20du%20cycle%201-403815.pdf) | Paru au BO n° 41 du 31 octobre 2024, en vigueur depuis la rentrée 2025. Le programme de maternelle du BO n° 19 du 7 mai 2026 y renvoie pour les mathématiques. | extrait |
 | f2 | France | [Programme de mathématiques du cycle 2, BO n° 41 du 31 octobre 2024](https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf) | — | extrait |
 | f3 | France | [Programme de mathématiques du cycle 3, BO n° 16 du 17 avril 2025](https://www.education.gouv.fr/sites/default/files/programme-de-math-matiques-pour-le-cycle-3-439827.pdf) | Une partie des extraits vient du projet de décembre 2024. | extrait |
 | f6 | France | [Livret d’accompagnement de mathématiques, 6e, 2026](https://eduscol.education.gouv.fr/sites/default/files/document/2026livretaccompagnementmaths6e-pdf-126656.pdf) | — | extrait |
@@ -549,7 +549,9 @@ L’âge est celui de la fin de l’année ou du cycle : c’est notre calcul, l
 
 ### Ce qui reste fragile
 
-- France, cycle 2 : une page du ministère écrit BO n° 40, les autres BO n° 41.
+- « Extrait » veut dire vu en extrait de recherche, pas lu dans le texte officiel. Aucun texte n’a été lu en entier.
+- France, maternelle : un nouveau programme est paru au [BO n° 19 du 7 mai 2026](https://www.education.gouv.fr/sites/default/files/document/boenjs19okpdf-516110.pdf), en vigueur à la rentrée 2026. D’après [Éduscol](https://eduscol.education.gouv.fr/4341/enseigner-au-cycle-1), les mathématiques restent celles du BO n° 41 de 2024 : nos repères de maternelle ne changent pas. La version consolidée n’a pas été ouverte.
+- France, cycle 2 : BO n° 41 du 31 octobre 2024 confirmé par [l’arrêté du 22 octobre 2024](https://www.education.gouv.fr/bo/2024/Hebdo41/MENE2415135A) ; une page du ministère écrit n° 40.
 - France, cycle 4 : le programme de 2026 vaut en 5e à la rentrée 2026, en 4e en 2027, en 3e en 2028. D’ici là, la 4e et la 3e gardent celui de 2020.
 - France, seconde et première : de nouveaux programmes (BO n° 14 du 2 avril 2026) existent ; leurs annexes n’ont pas été lues, les repères de première viennent du texte d’avant.
 - Luxembourg : l’extrait des « Niveaux de compétence » ne dit pas toujours clairement à quel cycle appartient une ligne.
