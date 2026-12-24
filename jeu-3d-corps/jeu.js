@@ -15,6 +15,8 @@ const borne = (x, a, b) => Math.max(a, Math.min(b, x));
 const doux = t => { t = borne(t, 0, 1); return t * t * (3 - 2 * t); };
 const hasard = (a, b) => a + Math.random() * (b - a);
 const v3 = a => new V3(a[0], a[1], a[2]);
+// typographie française : l'espace devant ? ! : ; et » (ou après «) ne doit pas passer à la ligne
+const typo = t => t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d|os\b|bulles)/g, '$1\u00a0');
 
 // ------------------------------------------------------------------ sons et voix
 const Son = {
@@ -60,7 +62,7 @@ function dire(t, force) {
   if (!Son.actif || !('speechSynthesis' in window) || !(force || etat.age === 4)) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t.replace(/[«»]/g, '').replace(/O₂/g, 'O deux').replace(/CO₂/g, 'C O deux'));
+    const u = new SpeechSynthesisUtterance(t.replace(/[«»]/g, '').replace(/CO₂/g, 'C O deux').replace(/O₂/g, 'O deux'));
     u.lang = 'fr-FR'; u.rate = .95;
     const v = speechSynthesis.getVoices().find(v => /^fr/i.test(v.lang));
     if (v) u.voice = v;
@@ -368,19 +370,22 @@ function majTunnel(dt, t) {
   sm.rotation.set(-dy * 2.5, Math.PI + dx * 3, -dx * 6);
   helice.rotation.z += dt * (calme ? 3 : 14);
   T.lampe.position.set(sm.position.x, sm.position.y + .6, sm.position.z + 1.5);
-  if (T.mode === 'bulles' && T.actif) majBulles(dt, t, v);
+  if (T.mode === 'bulles') majBulles(dt, t, v);
   if (T.mode === 'microbes') majMicrobes(dt, t);
 }
 function majBulles(dt, t, v) {
   const e = T.etape, petit = etat.age === 4;
-  T.prochain -= dt;
-  if (T.prochain <= 0) {
+  T.prochain -= dt; T.pilote -= dt; if (pointeur.tient) T.pilote = 2.5;
+  if (T.actif && T.prochain <= 0) {
     const it = T.items.find(i => i.libre);
     if (it) {
       const co2 = e.co2 && T.sansCo2 <= 0 && Math.random() < .42;
       T.sansCo2 = co2 ? 2 : T.sansCo2 - 1;
-      const a = hasard(0, 6.283), r = Math.sqrt(Math.random()) * (petit ? 1.0 : 1.55);
-      it.x = Math.cos(a) * r; it.y = Math.sin(a) * r * .8; it.q = T.QSM + 48; it.type = co2 ? 'co2' : 'o2'; it.libre = false; it.pris = 0;
+      // une bulle d'oxygène n'arrive jamais droit sur le sous-marin : c'est à l'enfant de le conduire
+      for (let k = 0, loin = -1; k < 30 && loin < (petit ? 1.3 : 1.15); k++) {
+        const a = hasard(0, 6.283), r = Math.sqrt(Math.random()) * 1.55, x = Math.cos(a) * r, y = Math.sin(a) * r * .8, d = Math.hypot(x - T.cible.x, y - T.cible.y);
+        if (co2 || d > loin) { loin = co2 ? 9 : d; it.x = x; it.y = y; }
+      } it.q = T.QSM + 48; it.type = co2 ? 'co2' : 'o2'; it.libre = false; it.pris = 0;
       if (co2 && T.dernier) {              // jamais juste devant la bulle d'oxygène d'avant
         const d = Math.hypot(it.x - T.dernier.x, it.y - T.dernier.y);
         if (d < 1.1) { it.x = -T.dernier.x * .9 || .9; it.y = -T.dernier.y * .9; }
@@ -399,18 +404,22 @@ function majBulles(dt, t, v) {
     } else {
       it.q -= v * dt;
       const d = it.q - T.QSM;
-      if (petit && d < 14 && d > 0) { it.x += (T.pos.x - it.x) * dt * 1.6; it.y += (T.pos.y - it.y) * dt * 1.6; }
+      if (petit && T.pilote > 0 && d < 14 && d > 0 && Math.hypot(it.x - T.pos.x, it.y - T.pos.y) < 1.25) {      // un petit coup de pouce, une fois dans la bonne direction
+        it.x += (T.pos.x - it.x) * dt * 1.6; it.y += (T.pos.y - it.y) * dt * 1.6; }
       const ecart = Math.hypot(it.x - T.pos.x, it.y - T.pos.y);
-      if (Math.abs(d) < .9 && ecart < (it.type === 'co2' ? .72 : petit ? 1.35 : 1.0)) {
+      if (T.actif && Math.abs(d) < .9 && ecart < (it.type === 'co2' ? .72 : petit ? 1.1 : 1.0)) {
         if (it.type === 'o2') {
           it.pris = 1; T.compte++; Son.bulle(); compteur(T.compte, e.n);
           etincelles(10, sm.position, .3, .16, [.5, .85, 1], 1.2);
           if (T.compte >= e.n) { T.actif = false; T.fin(); }
         } else {
-          it.q = -99; Son.oups(); aide(e.aideCo2); T.secousse = .5; etat.erreurs++;
+          it.q = -99; it.libre = true; it.m.visible = false; Son.oups(); aide(e.aideCo2); T.secousse = .5; etat.erreurs++;
         }
       }
-      if (it.q < -3) { it.libre = true; it.m.visible = false; }
+      if (it.q < -3 && !it.libre) {
+        it.libre = true; it.m.visible = false;
+        if (it.type === 'o2' && T.actif && ++T.ratees % 3 === 0) aide(petit ? 'Pose ton doigt sur la bulle : le sous-marin va vers ton doigt.' : 'Garde le doigt posé et glisse : le sous-marin suit ton doigt jusqu’aux bulles.');
+      }
     }
     poseT(it.m, it.x, it.y + Math.sin(t * 2 + it.x * 5) * .05, it.q);
   }
@@ -456,6 +465,9 @@ const VUES = {
   buste: { c: [0, .93, 0], w: 1.0, h: .66 }, bras: { c: [0, .11, .03], w: .82, h: .5, az: -1.5, el: .1, fov: 26 },
   tunnel: { c: [0, 0, -7], w: 3.9, h: 3.5, fov: 52, el: .09 }, accueil: { c: [.12, .86, 0], w: .5, h: .86 }
 };
+// sur un téléphone, une vue plus serrée quand la cible serait trop petite pour un doigt
+VUES.visage = { c: [0, 1.09, 0], w: .36, h: .34 }; VUES.cou = { c: [0, .955, 0], w: .36, h: .38 };
+const vueDe = e => e.vuePetit && Math.min(innerWidth, innerHeight) < 500 ? e.vuePetit : e.vue;
 const vue = { c: new V3(0, .63, 0), w: .68, h: 1.3, az: 0, el: .05, fov: 30, zone: { x: 0, y: 0, w: 1, h: 1 }, b: { c: new V3(0, .63, 0), w: .68, h: 1.3, az: 0, el: .05, fov: 30, zone: { x: 0, y: 0, w: 1, h: 1 } }, libre: true, auto: 0 };
 function cadre(nom, az, direct) {
   const V = VUES[nom], b = vue.b;
@@ -522,33 +534,43 @@ function anime(d, f, courbe = doux, fixe = false) {
 }
 const attends = s => anime(s, () => {}, doux, true);
 function vivant() {                       // faut-il encore dessiner ?
-  if (anims.length || etinc.vivantes > 0 || performance.now() < eveilJusqua) return true;
+  if (cameraBouge || anims.length || etinc.vivantes > 0 || performance.now() < eveilJusqua) return true;
+  if (etat.ecran === 'jeu' && etat.monde === 'tunnel') return true;      // le tunnel avance, même en mouvement réduit
   if (calme || etat.ecran === 'plan') return false;
   return etat.ecran === 'jeu' || etat.ecran === 'accueil';
 }
+let saute = false, cameraBouge = false;       // tant que la caméra n'est pas arrivée, on dessine (même si une image a été très lente)
 function image(t) {
+  // personne ne touche et rien d'important ne bouge : une image sur deux suffit au cœur qui bat (la tablette chauffe moins)
+  if (!cameraBouge && !anims.length && etat.monde !== 'tunnel' && etinc.vivantes <= 0 && t > eveilJusqua && (saute = !saute)) return;
   const dt = Math.min(.05, (t - dernier) / 1000 || 0); dernier = t; images++;
-  nImg++;
-  if (t - tIps > 1500) {
-    ips = Math.round(nImg * 1000 / (t - tIps)); nImg = 0; tIps = t;
-    lent = ips < 26 ? lent + 1 : 0;                              // trop lent deux fois de suite : on dessine moins fin
-    if (lent >= 2 && qualite < QUALITES.length - 1 && !Q.has('q')) { qualite++; lent = 0; taille(); }
-  }
+  for (let i = 1; i < (window.__jeu.vite || 1); i++) avance(dt, t);          // essais automatiques : le temps passe plus vite
+  avance(dt, t);
+  dessine(dt, t);
+}
+function avance(dt, t) {
   for (const a of anims) {
     if (a.jeton !== etat.jeton) { a.mort = true; continue; }
     a.t += dt; const k = Math.min(1, a.t / a.d);
     a.f(a.courbe(k), k); if (k >= 1) { a.mort = true; a.fin(); }
   }
   anims = anims.filter(a => !a.mort);
-  const ts = t / 1000;
-  for (const f of maj) f(dt, ts);
+  for (const f of maj) f(dt, t / 1000);
+}
+function dessine(dt, t) {
+  nImg++;
+  if (t - tIps > 1500) {
+    ips = Math.round(nImg * 1000 / (t - tIps)); nImg = 0; tIps = t;
+    lent = ips < 26 && t < eveilJusqua ? lent + 1 : 0;                              // trop lent deux fois de suite : on dessine moins fin
+    if (lent >= 2 && qualite < QUALITES.length - 1 && !Q.has('q')) { qualite++; lent = 0; taille(); }
+  }
   // caméra
   const k = 1 - Math.exp(-dt * (calme ? 9 : 3.6)), b = vue.b;
   if (vue.auto && !calme && !pointeur.tient) b.az += vue.auto * dt;
   vue.az += (b.az - vue.az) * k; vue.el += (b.el - vue.el) * k; vue.w += (b.w - vue.w) * k; vue.h += (b.h - vue.h) * k; vue.fov += (b.fov - vue.fov) * k;
   vue.c.lerp(b.c, k);
   for (const c of ['x', 'y', 'w', 'h']) vue.zone[c] += (b.zone[c] - vue.zone[c]) * k;
-  if (Math.abs(b.az - vue.az) + Math.abs(b.w - vue.w) + Math.abs(b.h - vue.h) + vue.c.distanceTo(b.c) + Math.abs(b.zone.y - vue.zone.y) / 500 + Math.abs(b.zone.h - vue.zone.h) / 500 > .002) eveilJusqua = Math.max(eveilJusqua, t + 200);
+  cameraBouge = Math.abs(b.az - vue.az) + Math.abs(b.w - vue.w) + Math.abs(b.h - vue.h) + vue.c.distanceTo(b.c) + Math.abs(b.zone.y - vue.zone.y) / 500 + Math.abs(b.zone.h - vue.zone.h) / 500 > .002;
   placeCam();
   // étincelles
   if (etinc.vivantes > 0) {
@@ -596,7 +618,7 @@ maj.push((dt, t) => {
   const g = etat3.souffle;
   for (const n of ['poumon_g', 'poumon_d']) N[n].scale.set(1 + .16 * g, 1 + .1 * g, 1 + .22 * g);
   // les lueurs (l'indice, le cerveau qui s'allume)
-  for (const [o, f] of lueurs) if (o.isMesh) { o.material.emissive.setRGB(1, .78, .25); o.material.emissiveIntensity = f * (calme ? .5 : .35 + .3 * Math.sin(t * 6)); }
+  for (const [o, f] of lueurs) if (o.isMesh) { o.material.emissive.setRGB(1, .78, .25); o.material.emissiveIntensity = f * (calme ? .2 : .16 + .14 * Math.sin(t * 6)); }
   if (N.cerveau.visible && etat3.idee > 0) { etat3.idee = Math.max(0, etat3.idee - dt * 1.2); N.cerveau.material.emissive.setRGB(1, .85, .4); N.cerveau.material.emissiveIntensity = etat3.idee * .8; }
   if (anneau.visible) { const s = anneau.userData.r * (calme ? 1.1 : 1.1 + .12 * Math.sin(t * 5)); anneau.scale.set(s, s, 1); }
   // le sous-marin : il rejoint son but en flottant, le nez dans le sens de la marche
@@ -617,9 +639,14 @@ maj.push((dt, t) => {
 // ------------------------------------------------------------------ le doigt, la souris
 const pointeur = { tient: false, x: 0, y: 0, x0: 0, y0: 0, bouge: 0, id: null };
 const geste = { bas: null, bouge: null, touche: null };
+const seuil = () => etat.age === 4 ? 26 : 18;
 function branche() {
+  // la carte graphique a été reprise par le système (tablette en veille) : on recharge, la progression est gardée
+  toile.addEventListener('webglcontextlost', e => { e.preventDefault(); pause(); });
+  toile.addEventListener('webglcontextrestored', () => location.reload());
+  // Un doigt (ou une paume) resté posé ne bloque rien : le nouveau doigt prend la main.
+  // Le tremblement se mesure à la distance du point de départ : un doigt de 4 ans qui hésite reste un toucher.
   toile.addEventListener('pointerdown', e => {
-    if (pointeur.tient) return;
     Son.pret(); reveil(2000);
     pointeur.tient = true; pointeur.id = e.pointerId; pointeur.x = pointeur.x0 = e.clientX; pointeur.y = pointeur.y0 = e.clientY; pointeur.bouge = 0;
     try { toile.setPointerCapture(e.pointerId); } catch (x) {}
@@ -628,15 +655,15 @@ function branche() {
   toile.addEventListener('pointermove', e => {
     if (!pointeur.tient || e.pointerId !== pointeur.id) return;
     const dx = e.clientX - pointeur.x, dy = e.clientY - pointeur.y;
-    pointeur.x = e.clientX; pointeur.y = e.clientY; pointeur.bouge += Math.abs(dx) + Math.abs(dy);
+    pointeur.x = e.clientX; pointeur.y = e.clientY; pointeur.bouge = Math.max(pointeur.bouge, Math.hypot(e.clientX - pointeur.x0, e.clientY - pointeur.y0));
     reveil(1500);
     if (pointeur.pris) { if (geste.bouge) geste.bouge(e.clientX, e.clientY); }
-    else if (vue.libre && pointeur.bouge > 14) { vue.b.az -= dx * .008; vue.b.el = borne(vue.b.el + dy * .004, -.25, .5); }
+    else if (vue.libre && pointeur.bouge > seuil()) { vue.b.az -= dx * .008; vue.b.el = borne(vue.b.el + dy * .004, -.25, .5); }
   });
   const fin = e => {
     if (!pointeur.tient || e.pointerId !== pointeur.id) return;
     pointeur.tient = false;
-    if (!pointeur.pris && pointeur.bouge < 14 && geste.touche) geste.touche(e.clientX, e.clientY);
+    if (e.type === 'pointerup' && !pointeur.pris && pointeur.bouge <= seuil() && geste.touche) geste.touche(pointeur.x0, pointeur.y0);
   };
   toile.addEventListener('pointerup', fin); toile.addEventListener('pointercancel', fin);
   toile.addEventListener('contextmenu', e => e.preventDefault());
@@ -652,9 +679,11 @@ function branche() {
 
 // ------------------------------------------------------------------ l'interface
 const etat = { age: 0, mission: -1, etape: -1, jeton: 0, ecran: 'charge', monde: '', erreurs: 0, attendu: null, parmi: null, type: '' };
-function sauve() { try { return JSON.parse(localStorage.getItem('voyage-corps') || '{}'); } catch (e) { return {}; } }
-function faites(age) { const s = sauve(); return Array.isArray(s[age]) ? s[age] : []; }
-function note(age, id) { try { const s = sauve(), f = faites(age); if (!f.includes(id)) f.push(id); s[age] = f; localStorage.setItem('voyage-corps', JSON.stringify(s)); } catch (e) {} }
+// la sauvegarde peut être abîmée ou interdite : on ne garde que ce qu'on reconnaît, et la partie continue sans elle
+let memoire = {};
+function sauve() { try { const s = JSON.parse(localStorage.getItem('voyage-corps') || '{}'); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; } catch (e) { return memoire; } }
+function faites(age) { const f = sauve()[age]; return Array.isArray(f) ? MISSIONS[age].map(m => m.id).filter(id => f.includes(id)) : []; }
+function note(age, id) { try { const s = sauve(), f = faites(age); if (!f.includes(id)) f.push(id); s[age] = f; memoire = s; localStorage.setItem('voyage-corps', JSON.stringify(s)); } catch (e) {} }
 
 function montre(nom) {
   etat.ecran = nom; document.body.dataset.ecran = nom;
@@ -662,14 +691,14 @@ function montre(nom) {
   $('versPlan').hidden = nom !== 'jeu'; $('num').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu';
 }
 function consigne(txt, img) {
-  $('texte').textContent = txt.replace(/ ([?!:;])/g, '\u00a0$1'); dernierDit = txt;
+  $('texte').textContent = typo(txt); dernierDit = txt;
   $('image').hidden = !img; if (img) $('image').innerHTML = IMAGES[img] || '';
   $('aide').hidden = true;
   dire(txt);
   mesureZone();
 }
 function aide(txt) {
-  const a = $('aide'); a.hidden = true; void a.offsetWidth; a.textContent = txt.replace(/ ([?!:;])/g, '\u00a0$1'); a.hidden = false;
+  const a = $('aide'); a.hidden = true; void a.offsetWidth; a.textContent = typo(txt); a.hidden = false;
   const ch = $('choix'); a.style.bottom = ch.hidden ? '' : (innerHeight - ch.getBoundingClientRect().top + 10) + 'px';
   dire(txt);
   clearTimeout(aide.t); aide.t = setTimeout(() => { a.hidden = true; }, 9000);
@@ -681,8 +710,8 @@ function pips(k, n) {
 function compteur(k, n) { const t = n ? ' ' + k + '/' + n : '', b = $('num').querySelector('b'); if (b.textContent.length !== t.length) { b.textContent = t; mesureZone(); } else b.textContent = t; }
 async function fondu(f) {
   $('voile').classList.add('vu'); await attends(.32);
-  await f();
-  rendu.render(scene, cam); $('voile').classList.remove('vu'); await attends(.2);
+  try { await f(); rendu.render(scene, cam); } finally { $('voile').classList.remove('vu'); }
+  await attends(.2);
 }
 
 // ------------------------------------------------------------------ changer de monde, montrer ce qu'il faut
@@ -732,8 +761,9 @@ function indice(id) {                      // montre où est la cible : elle bri
   reveil();
 }
 function placeSM(coin) {                   // le sous-marin attend dans un coin de la vue
-  const V = vue.b; smSuit = null; smRepos = .9;
-  smBut.set(V.c.x - V.w * .3 * (coin || 1), V.c.y - V.h * .27, .12);
+  const V = vue.b, large = innerWidth > innerHeight; smSuit = null; smRepos = .9 + V.az;
+  const x = -V.w * (V.w > .9 ? .4 : large ? .5 : .36) * (coin || 1), z = .14, y = V.w > .9 && V.h < 1 ? V.h * .2 : -V.h * .3;
+  smBut.set(V.c.x + x * Math.cos(V.az) + z * Math.sin(V.az), V.c.y + y, z * Math.cos(V.az) - x * Math.sin(V.az));
 }
 
 // trouver ce qu'il y a sous le doigt, parmi les cibles de l'étape
@@ -747,13 +777,20 @@ function pique(x, y, parmi) {
   }
   if (mieux) return mieux;
   dmin = 1e9;
-  for (const id of parmi) for (const o of CIBLES[id].objs) {
-    if (!o.visible) continue;
+  let autre = null;
+  for (const id in CIBLES) for (const o of CIBLES[id].objs) {
+    const liste = parmi.includes(id);
+    if (!o.visible || (!liste && o.material.transparent)) continue;       // un organe fantôme se traverse
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
     const h = r.intersectObject(o, false)[0];
     if (h && h.distance < dmin) { dmin = h.distance; mieux = id; }
   }
-  if (mieux) return mieux;
-  const tol = (etat.age === 4 ? 58 : 34) * Math.max(1, Math.min(innerWidth, innerHeight) / 800);
+  // un vaisseau passe devant le cœur : tout contre le cœur, c'est le cœur que l'enfant vise (le vaisseau se touche partout ailleurs)
+  if ((mieux === 'arteres' || mieux === 'veines') && parmi.includes('coeur') && N.coeur.visible)
+    for (const p of CIBLES.coeur.pts) { const e = ecran(_a.copy(p.p).applyMatrix4(p.o.matrixWorld)); if (Math.hypot(e.x - x, e.y - y) < 12) return 'coeur'; }
+  if (mieux && parmi.includes(mieux)) return mieux;
+  autre = mieux; mieux = null;             // un organe visible qui n'est pas dans la question : on le nommera, sauf si la cible est tout contre le doigt
+  const tol = autre ? 16 : (etat.age === 4 ? 58 : 34) * Math.max(1, Math.min(innerWidth, innerHeight) / 800);
   dmin = 1e9;
   for (const id of parmi) {
     const c = CIBLES[id];
@@ -764,7 +801,7 @@ function pique(x, y, parmi) {
       if (d < tol && d < dmin) { dmin = d; mieux = id; }
     }
   }
-  return mieux;
+  return mieux || autre;
 }
 function centreDe(id) {
   const c = CIBLES[id], b = new THREE.Box3();
@@ -775,11 +812,13 @@ function nomDe(id) { const c = CIBLES[id]; return etat.age === 4 && c.nom4 ? c.n
 function erreur(id, cible, e, n) {
   etat.erreurs++; Son.oups();
   const c = CIBLES[id], but = CIBLES[cible];
-  for (const o of c.objs) { const x0 = o.position.x; anime(.4, k => { o.position.x = x0 + Math.sin(k * Math.PI * 4) * .006 * (1 - k); }); }
-  const txt = (e.aides && e.aides[id]) || (etat.age === 4 ? `Ça, ${c.c} ${nomDe(id)}. ${but.ou4 || but.ou}` : `Ça, ${c.c} ${nomDe(id)} : ${c.role}. ${but.ou}`);
+  for (const o of c.objs) { const x0 = o.userData.x0 === undefined ? (o.userData.x0 = o.position.x) : o.userData.x0; anime(.4, k => { o.position.x = x0 + Math.sin(k * Math.PI * 4) * .006 * (1 - k); }); }
+  const txt = (e.aides && e.aides[id]) || (etat.age === 4 ? `Ça, ${c.nom4 ? 'c’est' : c.c} ${nomDe(id)}. ${but.ou4 || but.ou}` : `Ça, ${c.c} ${nomDe(id)} : ${c.role}. ${but.ou}`);
   aide(txt);
   if (n >= (etat.age === 4 ? 1 : 2)) indice(cible);
 }
+// toucher à côté de tout n'est pas une faute, mais au deuxième essai on aide à trouver
+function aCote(cible, k) { Son.toc(); if (k % 2) return; const c = CIBLES[cible]; aide(etat.age === 4 ? c.ou4 || c.ou : c.ou); if (k >= 4) indice(cible); }
 async function reussite(id, e, txt) {
   eteins(); Son.oui(); $('aide').hidden = true;
   const p = centreDe(id);
@@ -796,13 +835,13 @@ function prepare(e) {
 }
 const ETAPES = {
   async touche(e) {
-    await versMonde('corps', e.vue, e.az); prepare(e); consigne(e.dis, e.image); placeSM();
+    await versMonde('corps', vueDe(e), e.az); prepare(e); consigne(e.dis, e.image); placeSM();
     const cibles = [].concat(e.cible);
     etat.attendu = cibles; etat.parmi = e.parmi;
-    let n = 0;
+    let n = 0, vide = 0;
     const id = await new Promise(fin => {
       geste.touche = (x, y) => {
-        const t = pique(x, y, e.parmi); if (!t) return;
+        const t = pique(x, y, e.parmi); if (!t) return aCote(cibles[0], ++vide);
         if (cibles.includes(t)) { geste.touche = null; fin(t); } else erreur(t, cibles[0], e, ++n);
       };
     });
@@ -812,13 +851,13 @@ const ETAPES = {
     await attends(etat.age === 4 ? 2.2 : 1.7);
   },
   async tape(e) {
-    await versMonde('corps', e.vue, e.az); prepare(e); consigne(e.dis); placeSM();
+    await versMonde('corps', vueDe(e), e.az); prepare(e); consigne(e.dis); placeSM();
     etat.attendu = [e.cible]; etat.parmi = [e.cible];
     if (etat.age === 4) indice(e.cible);
-    let k = 0; compteur(0, e.n);
+    let k = 0, vide = 0; compteur(0, e.n);
     await new Promise(fin => {
       geste.touche = (x, y) => {
-        if (pique(x, y, [e.cible]) !== e.cible) return;
+        if (pique(x, y, [e.cible]) !== e.cible) return aCote(e.cible, ++vide);
         k++; compteur(k, e.n); eteins();
         const p = centreDe(e.cible);
         if (e.effet === 'bat') { pulsation.t = 0; pulsation.k = 1.25; Son.coeur(); etincelles(8, p, .02, .025, [1, .5, .55]); }
@@ -835,7 +874,7 @@ const ETAPES = {
     compteur(0, 0);
   },
   async trajet(e) {
-    await versMonde('corps', e.vue, e.az); prepare(e);
+    await versMonde('corps', vueDe(e), e.az); prepare(e);
     const mobile = e.mobile === 'sousmarin' ? sm : OBJ[e.mobile];
     let ch = chemins[e.chemin || e.suite[0].chemin], s = 0;
     const pos = new V3();
@@ -854,10 +893,10 @@ const ETAPES = {
       consigne(st.dis);
       etat.attendu = [st.cible]; etat.parmi = e.parmi;
       if (e.guide) indice(st.cible);
-      let n = 0;
+      let n = 0, vide = 0;
       await new Promise(fin => {
         geste.touche = (x, y) => {
-          const t = pique(x, y, e.parmi); if (!t) return;
+          const t = pique(x, y, e.parmi); if (!t) return aCote(st.cible, ++vide);
           if (t === st.cible) { geste.touche = null; fin(); } else erreur(t, st.cible, e, ++n);
         };
       });
@@ -886,13 +925,13 @@ const ETAPES = {
   },
   async choix(e) {
     const m = e.monde || 'corps';
-    if (m === 'corps') { await versMonde('corps', e.vue, e.az); prepare(e); placeSM(); }
+    if (m === 'corps') { await versMonde('corps', vueDe(e), e.az); prepare(e); placeSM(); }
     etat.attendu = null;
     const c = $('choix'); c.innerHTML = ''; c.hidden = false; document.body.classList.add('choix');
     consigne(e.q);
     await new Promise(fin => {
       e.options.forEach(o => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'option'; b.textContent = o.t; if (o.ok) b.dataset.ok = 1;
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'option'; b.textContent = typo(o.t); if (o.ok) b.dataset.ok = 1;
         b.onclick = () => {
           Son.pret(); reveil();
           if (o.ok) { b.classList.add('oui'); c.querySelectorAll('.option').forEach(x => { x.onclick = null; }); fin(); }
@@ -913,10 +952,10 @@ const ETAPES = {
       compteur(i, e.suite.length); consigne(st.dis);
       etat.attendu = [st.cible]; etat.parmi = ['biceps', 'triceps'];
       if (e.guide) indice(st.cible);
-      let n = 0;
+      let n = 0, vide = 0;
       await new Promise(fin => {
         geste.touche = (x, y) => {
-          const t = piqueBras(x, y); if (!t) return;
+          const t = piqueBras(x, y); if (!t) return aCote(st.cible, ++vide);
           if (t === st.cible) { geste.touche = null; fin(); return; }
           etat.erreurs++; Son.oups(); n++;
           aide(etat.age === 4 ? 'Ça, c’est l’autre muscle. Touche celui qui brille !' : `Ça, c’est ${CIBLES[t].nom} : ${CIBLES[t].role}. ${CIBLES[st.cible].ou}`);
@@ -952,7 +991,7 @@ function piqueBras(x, y) {
 }
 function milieuMuscle(n) { const m = B.m[n]; return new V3(0, 0, .5).applyMatrix4(m.matrixWorld); }
 function prepareTunnel(e) {
-  T.etape = e; T.mode = e.mode; T.compte = 0; T.lances = 0; T.prochain = 1.2; T.sansCo2 = 2; T.dernier = null; T.secousse = 0; T.actif = false;
+  T.etape = e; T.mode = e.mode; T.compte = 0; T.lances = 0; T.prochain = 1.2; T.sansCo2 = 2; T.dernier = null; T.secousse = 0; T.actif = false; T.ratees = 0; T.pilote = 0;
   for (const it of T.items) { it.libre = true; it.m.visible = false; }
   for (const m of T.microbes) { m.libre = true; m.mange = false; m.m.visible = false; }
   for (const l of T.leurres) l.m.visible = false;
@@ -973,17 +1012,17 @@ function prepareTunnel(e) {
     T.leurres.forEach((l, i) => { l.m.visible = true; l.x = -1.8 + i * 1.25; l.y = [-.2, .85, .1, 1.0][i]; l.q = T.QSM + 4.5 + (i % 2); l.vx = (i % 2 ? -1 : 1) * hasard(.12, .22) * (etat.age === 4 ? .5 : 1); });
     geste.bas = geste.bouge = null;
     geste.touche = (x, y) => {
-      let mieux = null, dmin = 78;
+      let mieux = null, dmin = 60;
       for (const o of [...T.microbes, ...T.leurres]) {
         if (!o.m.visible || o.libre || o.mange) continue;
         const p = ecran(o.m.position), d = Math.hypot(p.x - x, p.y - y) - (o.type === 'microbe' ? 12 : 0);
         if (d < dmin) { dmin = d; mieux = o; }
       }
-      if (!mieux) return;
+      if (!mieux) return void Son.toc();
       if (mieux.type === 'rouge') { etat.erreurs++; Son.oups(); mieux.secoue = .5; aide(e.aideRouge); return; }
       mieux.mange = true; T.pb.copy(mieux.m.position); T.miam = .6; Son.gloup(); T.compte++; compteur(T.compte, e.n);
       etincelles(12, mieux.m.position, .3, .14, [.9, .85, 1], 1);
-      if (T.compte >= e.n) { T.actif = false; setTimeout(() => T.fin && T.fin(), 500); }
+      if (T.compte >= e.n) { T.actif = false; const f = T.fin; attends(.5).then(f); }
     };
   }
 }
@@ -1022,7 +1061,7 @@ function plan() {
   nettoie(); montre('plan');
   const M = MISSIONS[etat.age], f = faites(etat.age), tout = Q.has('tout');
   const suivante = M.findIndex(m => !f.includes(m.id));
-  $('plan').querySelector('h2').textContent = suivante < 0 ? 'Tout le voyage est fait, bravo !' : 'La carte du voyage';
+  $('plan').querySelector('h2').textContent = suivante < 0 ? typo('Tout le voyage est fait, bravo !') : 'La carte du voyage';
   const boite = $('missions'); boite.innerHTML = '';
   M.forEach((m, i) => {
     const b = document.createElement('button'); b.type = 'button';
@@ -1055,8 +1094,8 @@ async function joue(i) {
   etat.type = 'fait';
   if (etat.monde !== 'corps') await versMonde('corps', 'haut');
   couches({ montre: ['organes'] }); placeSM();
-  $('texte').textContent = 'Mission réussie !'; $('image').hidden = true;
-  $('faitTxt').textContent = M.fait; dernierDit = M.fait;
+  $('texte').textContent = typo('Mission réussie !'); $('image').hidden = true;
+  $('faitTxt').textContent = typo(M.fait); dernierDit = M.fait;
   note(etat.age, M.id);
   let adresse = '';
   try { if (window.Paquet) adresse = window.Paquet.donner(String(etat.age), 'corps3d-' + etat.age + '-' + M.id) || ''; } catch (x) {}
@@ -1099,9 +1138,17 @@ async function vignettes() {
 
 // ------------------------------------------------------------------ pour les essais (outils/LISEZMOI.md)
 window.__jeu = {
+  vite: 1,
   etat, vue, T, B,
   get ips() { return ips; }, get images() { return images; }, get tourne() { return tourne; }, get qualite() { return qualite; },
   mesure() { rendu.info.autoReset = true; rendu.render(scene, cam); return { appels: rendu.info.render.calls, triangles: rendu.info.render.triangles }; },
+  nomme(x, y) { return pique(x, y, etat.parmi || []); }, ouRepere(id) { return ecran(CIBLES[id].centre); },
+  // la largeur de la zone qui répond autour d'un point (diamètre du disque de même surface, en pixels)
+  largeur(id, x, y) {
+    const parmi = etat.parmi || [id]; let n = 0;
+    for (let i = -7; i <= 7; i++) for (let j = -7; j <= 7; j++) if ((etat.monde === 'bras' ? piqueBras(x + i * 8, y + j * 8) : pique(x + i * 8, y + j * 8, parmi)) === id) n++;
+    return Math.round(2 * Math.sqrt(n * 64 / Math.PI));
+  },
   // où toucher pour viser une cible (un point de sa surface que rien ne cache parmi les cibles de l'étape)
   ou(id) {
     if (etat.monde === 'bras') { const e = ecran(milieuMuscle(id)); return piqueBras(e.x, e.y) === id ? { x: e.x, y: e.y } : null; }
@@ -1113,7 +1160,9 @@ window.__jeu = {
       if (e.x < 8 || e.y < 8 || e.x > innerWidth - 8 || e.y > innerHeight - 8) continue;
       const el = document.elementFromPoint(e.x, e.y); if (el !== toile) continue;
       if (pique(e.x, e.y, parmi) !== id) continue;
-      const d = Math.hypot(e.x - cx.x, e.y - cx.y); if (d < dm) { dm = d; mieux = { x: e.x, y: e.y }; }
+      // franchement dedans plutôt que sur le bord (un vrai doigt ne vise pas au pixel)
+      const bord = [[7, 0], [-7, 0], [0, 7], [0, -7]].filter(([i, j]) => pique(e.x + i, e.y + j, parmi) !== id).length;
+      const d = Math.hypot(e.x - cx.x, e.y - cx.y) + bord * 1000; if (d < dm) { dm = d; mieux = { x: e.x, y: e.y }; }
     }
     return mieux;
   },
