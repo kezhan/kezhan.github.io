@@ -166,7 +166,7 @@ const JOUER = {
     await quiz(true);
   },
   async planter(m) { for (let i = 0; i < m.n; i++) { await toucherJusqua(trou, undefined, n => window.__ruche.etat().e.n > n, i); } await image('semis-' + W); },
-  async proteger(m) { await quiz(true); await quiz(true); await p.waitForTimeout(800); await JOUER.planter(m); },
+  async proteger(m) { for (const _ of m.questions) await quiz(true); await p.waitForTimeout(800); await JOUER.planter(m); },
   async roles(m) {
     const autre = m.demandes[0].role === 'reine' ? 'ouvriere' : 'reine';
     await p.waitForTimeout(1200); await toucherJusqua(habitant, autre, () => window.__ruche.etat().erreurs > 0); note('     erreur exprès →', await aide());
