@@ -5,6 +5,7 @@
  * essais automatiques (outils/jouer.mjs) pour jouer comme un enfant.
  * Une erreur ne coûte rien : elle fait venir une explication. Chaque mission laisse un fait à retenir et, la première
  * fois, un paquet de cartes. Rien n'est envoyé nulle part : la progression et le son restent dans ce navigateur. */
+import { repos } from './chargeur.js';
 import { creerMonde, webglPossible, borne, mel, amorti } from './monde.js';
 import { creerEngins } from './engins.js';
 import { MISSIONS } from './donnees.js';
@@ -284,7 +285,7 @@ function brancher() {
   const TC = {ArrowLeft: 'x-', ArrowRight: 'x+', ArrowUp: 'y+', ArrowDown: 'y-', a: 'r-', z: 'r+', q: 'r-', w: 'r+', ' ': 'action'};
   addEventListener('keydown', ev => { let n = TC[ev.key]; if (!n || ecran !== 'jeu' || fenetre()) return; if (n === 'action' && ev.target !== document.body && !ev.target.dataset.cmd) return; if (!dispo[n] && dispo[n.replace('r', 'y')] && !dispo[n]) n = n.replace('r', 'y'); if (!dispo[n]) return; ev.preventDefault(); if (!ev.repeat) tenir('k' + ev.key, n); });
   addEventListener('keyup', ev => lacherCle('k' + ev.key)); addEventListener('blur', relacher);
-  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { audio(); choisirAge(+b.dataset.age); ouvrirMenu(); }));
+  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { audio(); choisirAge(+b.dataset.age); ouvrirAvec(() => ouvrirMenu()); }));
   $('reecouter').onclick = $('bRedire').onclick = $('qRedire').onclick = $('vRedire').onclick = () => { audio(); dire(derniereParole); };
   $('redire').onclick = () => { audio(); dire(texteVoix || derniereParole); }; $('bAide').onclick = demanderAide; $('maison').onclick = () => ouvrirMenu(); $('bAge').onclick = ouvrirAccueil;
   $('bSavoir').onclick = () => { const u = $('vFaits'); u.textContent = ''; for (const m of MISSIONS[age]) if (garde.fait[age][m.id]) { const li = document.createElement('li'); ecrire(li, m.fait); u.appendChild(li); } ouvre(); $('savoir').hidden = false; $('vFermer').focus({preventScroll: true}); if (age === 4) dire([...u.children].map(li => li.textContent).join(' ')); }; $('vFermer').onclick = () => { $('savoir').hidden = true; taire(); derniereParole = $('mPhrase').textContent; };
@@ -298,29 +299,52 @@ function brancher() {
 }
 
 /* ---- les petites images des cartes, prises sur les vrais modèles ---- */
-function fairePortraits() {
-  const c = n => M.copie(n, false), g = L => { const o = new M.T.Group(); L.forEach(x => o.add(x)); return o; }, P = (n, x, y, z, r, e) => M.pose(n, x, y, z, r, e), p = J.prendre('pelleteuse'); p.placer(0, 0, 0); p.bras(4.6, 1.6, -0.6); p.tour = 0; p.anime(0.01);
-  const pg = p.g.clone(true); pg.position.set(0, 0, 0); const cam = J.prendre('camion'); cam.placer(0, 0, 0); cam.charge = 0.8; cam.vue = 0.8; cam.anime(0.01); const cg = cam.g.clone(true); cg.position.set(0, 0, 0); const b = J.prendre('betonniere'); b.placer(0, 0, 0); b.verse = 0; b.anime(0.01); const bg = b.g.clone(true); bg.position.set(0, 0, 0);
+/* d'abord les deux des boutons d'âge ; les autres quand tous les modèles sont là */
+function premiersPortraits() {
+  const g = L => { const o = new M.T.Group(); L.forEach(x => o.add(x)); return o; }, P = (n, x, y, z, r, e) => M.pose(n, x, y, z, r, e), p = J.prendre('pelleteuse'); p.placer(0, 0, 0); p.bras(4.6, 1.6, -0.6); p.tour = 0; p.anime(0.01); const pg = p.g.clone(true); pg.position.set(0, 0, 0); p.voir(false);
+  const lev = g([P('cale', -0.8, 0, 0), P('rocher', -1.9, 0, 0, 0, 0.8)]), po = P('poutre', 0, 0.55, 0); po.rotation.z = -0.2; lev.add(po);
+  Object.assign(portraits, M.portraits([['pelleteuse', pg, [0.7, 0.4, 1], 1.25], ['levier', lev, [0.15, 0.22, 1], 1.35]]));
+}
+async function fairePortraits() {
+  const g = L => { const o = new M.T.Group(); L.forEach(x => o.add(x)); return o; }, P = (n, x, y, z, r, e) => M.pose(n, x, y, z, r, e), c = n => M.copie(n, false), p = parc.pelleteuse;
+  const cam = J.prendre('camion'); cam.placer(0, 0, 0); cam.charge = 0.8; cam.vue = 0.8; cam.anime(0.01); const cg = cam.g.clone(true); cg.position.set(0, 0, 0); const b = J.prendre('betonniere'); b.placer(0, 0, 0); b.verse = 0; b.anime(0.01); const bg = b.g.clone(true); bg.position.set(0, 0, 0);
   const r = J.prendre('rouleau'); r.placer(0, 0, 0); r.anime(0.01); const rg = r.g.clone(true); rg.position.set(0, 0, 0); const pel = p.godet.clone(true); pel.rotation.set(0, 0, -0.5); pel.position.set(0, 1.4, 0);
+  for (const o of [cam, b, r]) o.voir(false); cam.charge = 0; cam.vue = 0;
   const murs = (haut) => [P('dalle', 0, 0.3, 0), P('mur_arriere', 0, 0.3, -3.35, Math.PI), P('mur_avant', 0, 0.3, 3.35), P('mur_cote', -5.85, 0.3, 0, -Math.PI / 2), P('mur_cote', 5.85, 0.3, 0, Math.PI / 2)].concat(haut || []), toit = (y) => [P('toit', 0, y, 0), P('toit', 0, y, 0, Math.PI)];
-  const lev = g([P('cale', -0.8, 0, 0), P('rocher', -1.9, 0, 0, 0, 0.8)]), po = P('poutre', 0, 0.55, 0); po.rotation.z = -0.2; lev.add(po); const pl = P('planche', -0.1, 0.62, 0); pl.scale.set(3.4, 1, 1); pl.rotation.z = 0.36; const qr = bloc(M, 1.6, 1.2, 1.8, 0xb9b4a9, BETON); qr.position.set(2.28, 0.6, 0); const ra = g([pl, qr, P('tonneau', -0.65, 0.97, 0)]);
+  const pl = P('planche', -0.1, 0.62, 0); pl.scale.set(3.4, 1, 1); pl.rotation.z = 0.36; const qr = bloc(M, 1.6, 1.2, 1.8, 0xb9b4a9, BETON); qr.position.set(2.28, 0.6, 0); const ra = g([pl, qr, P('tonneau', -0.65, 0.97, 0)]);
   const planP = document.createElement('canvas'); planP.width = 320; planP.height = 240; { const x = planP.getContext('2d'); x.fillStyle = '#2f6fb3'; x.fillRect(0, 0, 320, 240); x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = 2; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(i * 40, 0); x.lineTo(i * 40, 240); x.moveTo(0, i * 40); x.lineTo(320, i * 40); x.stroke(); } x.strokeStyle = '#fff'; x.lineWidth = 9; x.strokeRect(80, 60, 160, 110); x.fillStyle = '#ffc21a'; for (const [a, q] of [[80, 60], [240, 60], [80, 170], [240, 170]]) { x.beginPath(); x.arc(a, q, 13, 0, 7); x.fill(); } }
+  portraits.plan = planP.toDataURL('image/jpeg', 0.85);
   const pou = P('poulie', 0, 0.45, 0), ch = P('chape', 0, 0.45, 0), niv = P('niveau', 0, 0.11, 0);
-  portraits = M.portraits([['pelleteuse', pg, [0.7, 0.4, 1], 1.25], ['godet', g([pel]), [-0.7, 0.35, 1], 1.15], ['camion', cg, [0.9, 0.45, 1], 1.2], ['rouleau', rg, [0.9, 0.4, 1], 1.2], ['betonniere', bg, [0.7, 0.4, 1], 1.25], ['grue', c('grue'), [0.25, 0.12, 1], 1.35, 0.12],
-    ['ordre', g(murs()), [0.6, 0.6, 1], 1.35], ['toit', g(murs(toit(3.5))), [0.6, 0.42, 1], 1.3], ['toboggan', c('toboggan'), [0.4, 0.4, 1], 1.2], ['clocher', P('clocher', 0, 0.5, 0), [0.5, 0.25, 1], 1.25], ['fondations', g([P('coffrage', 0, 0, 0)]), [0.6, 0.55, 1], 1.45], ['levier', lev, [0.15, 0.22, 1], 1.35], ['rampe', ra, [-0.3, 0.3, 1], 1.45], ['brouette', c('brouette'), [0.7, 0.5, 1], 1.35], ['niveau', niv, [0.25, 0.45, 1], 1.5], ['poulie', g([pou, ch]), [0.35, 0.05, 1], 1.35],
-    ['ouvriere', c('ouvriere'), [0.9, 0.12, 0.7], 2.1, 0.55], ['ouvrier', c('ouvrier'), [0.9, 0.12, 0.7], 2.1, 0.55]]);
-  portraits.plan = planP.toDataURL('image/jpeg', 0.85); for (const n in parc) parc[n].voir(false); cam.charge = 0; cam.vue = 0;
+  const reste = [['godet', g([pel]), [-0.7, 0.35, 1], 1.15], ['camion', cg, [0.9, 0.45, 1], 1.2], ['rouleau', rg, [0.9, 0.4, 1], 1.2], ['betonniere', bg, [0.7, 0.4, 1], 1.25], ['grue', c('grue'), [0.25, 0.12, 1], 1.35, 0.12],
+    ['ordre', g(murs()), [0.6, 0.6, 1], 1.35], ['toit', g(murs(toit(3.5))), [0.6, 0.42, 1], 1.3], ['toboggan', c('toboggan'), [0.4, 0.4, 1], 1.2], ['clocher', P('clocher', 0, 0.5, 0), [0.5, 0.25, 1], 1.25], ['fondations', g([P('coffrage', 0, 0, 0)]), [0.6, 0.55, 1], 1.45], ['rampe', ra, [-0.3, 0.3, 1], 1.45], ['brouette', c('brouette'), [0.7, 0.5, 1], 1.35], ['niveau', niv, [0.25, 0.45, 1], 1.5], ['poulie', g([pou, ch]), [0.35, 0.05, 1], 1.35],
+    ['ouvriere', c('ouvriere'), [0.9, 0.12, 0.7], 2.1, 0.55], ['ouvrier', c('ouvrier'), [0.9, 0.12, 0.7], 2.1, 0.55]];
+  for (const q of reste) { await repos(); Object.assign(portraits, M.portraits([q])); if (ecran !== 'charge') M.rendre(); }      // un à la fois : le doigt reste servi
 }
 
 /* ---- départ ---- */
 function sansGL(pourquoi) { if (pourquoi) ecrire($('sTexte'), pourquoi); ecran = 'sansgl'; marche(false); document.body.setAttribute('data-ecran', 'sansgl'); for (const n of ['charge', 'accueil', 'menu', 'hud', 'maison', 'bravo', 'quiz', 'savoir']) $(n).hidden = true; $('sansgl').hidden = false; }
+let suite = null, complet = false;
+const avance = p => { $('avance').style.width = Math.round(p * 100) + '%'; };
+function rate(e, encore) {      // un fichier n'est pas arrivé, même en insistant : un message et un bouton
+  console.warn(e); $('chargeSur').hidden = document.querySelector('.barreCharge').hidden = true; $('chargeTxt').hidden = $('chargeEncore').hidden = false; $('bEncore').onclick = encore;
+}
+function chargerSuite() { avance(0); suite = M.chargerSuite(p => avance(p * 0.9)).then(fairePortraits).then(() => { avance(1); complet = true; }); suite.catch(() => {}); }
+/* ouvre un écran qui a besoin de tous les engins : s'il en manque encore, la barre revient le temps qu'ils arrivent */
+async function ouvrirAvec(f) {
+  if (!complet) {
+    montrer('charge'); try { await suite; } catch (e) { rate(e, () => { $('chargeSur').hidden = document.querySelector('.barreCharge').hidden = false; $('chargeTxt').hidden = $('chargeEncore').hidden = true; chargerSuite(); ouvrirAvec(f); }); return; }
+  }
+  f();
+}
 (async function depart() {
   if (params.has('sansgl') || !webglPossible()) { sansGL(); return; }
   try { M = creerMonde($('toile'), {calme, adapte: !params.has('beau'), qualite: params.get('q') === 'mini' ? 'mini' : ''}); } catch (e) { M = null; sansGL(); return; }
   $('toile').addEventListener('webglcontextlost', ev => { ev.preventDefault(); sansGL('La 3D s’est arrêtée. Recharge la page pour reprendre : tes missions réussies sont gardées.'); }); $('toile').addEventListener('webglcontextrestored', () => location.reload());
-  try { await M.charger(p => { $('avance').style.width = Math.round(p * 100) + '%'; }); } catch (e) { console.warn(e); sansGL('Oh ! Le chantier n’a pas pu se charger. Vérifie la connexion, puis recharge la page.'); return; }
-  M.finaliser(); E = creerEngins(M); TYPES = creerMissions(); fairePortraits(); $('imgAge4').src = portraits.pelleteuse; $('imgAge7').src = portraits.levier; brancher();
+  try { await M.charger(avance); } catch (e) { rate(e, () => location.reload()); return; }
+  M.finaliser(); E = creerEngins(M); TYPES = creerMissions(); premiersPortraits(); $('imgAge4').src = portraits.pelleteuse; $('imgAge7').src = portraits.levier; brancher();
   window.__jeu = {M, J, parc, garde, etat: () => ({age, i: iMission, id: def && def.id, ecran, bloque, erreurs, aideActive, texte: $('mTexte').textContent, aide: $('aide').hidden ? '' : $('aide').textContent, ips: M.ips, niveau: M.niveau, appels: M.info.calls, tri: M.info.triangles, images: M.images, cmd: Object.assign({}, brut)}), guide: () => mission && !bloque && mission.guide ? mission.guide() : null, mission: () => mission, vite: k => { vite = k; }};
-  const a = +params.get('age'), k = +params.get('m'); if (a === 4 || a === 7) { choisirAge(a); if (k >= 1 && k <= MISSIONS[a].length) { iMission = k - 1; lancer(); } else ouvrirMenu(false); } else ouvrirAccueil();
+  chargerSuite();
+  const a = +params.get('age'), k = +params.get('m'); if (a === 4 || a === 7) { choisirAge(a); ouvrirAvec(() => { if (k >= 1 && k <= MISSIONS[a].length) { iMission = k - 1; lancer(); } else ouvrirMenu(false); }); }
+  else if (faites(4) + faites(7)) ouvrirAvec(ouvrirAccueil); else ouvrirAccueil();      // un chantier commencé montre aussi ses engins
   marche(!document.hidden);
 })();
