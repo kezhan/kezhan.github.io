@@ -252,7 +252,7 @@ function dehors() {
     mt.onBeforeCompile = s => { s.uniforms.uH = mt.userData.h; s.uniforms.uTemps = uni.uTemps; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n uniform float uH, uTemps;').replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y *= uH; transformed.x += sin(uTemps * 1.7 + instanceMatrix[3][0] * 0.35 + instanceMatrix[3][2] * 0.2) * 0.09 * position.y * uH;'); };
     M.ble = new THREE.InstancedMesh(m.geometry, mt, l.length); l.forEach((a, i) => M.ble.setMatrixAt(i, a)); M.ble.receiveShadow = true; M.ble.frustumCulled = false; M.ble.userData.n = l.length; g.add(M.ble); M.allege.push(M.ble); }
   // les bateaux
-  M.bateau = pose1(g, 'bateau', axeNil(26) + 1, .05, 26, Math.PI, 1.15); M.barque = pose1(g, 'barque', axeNil(-18) - 4, .0, -18, .4, 1.3);
+  M.bateau = pose1(g, 'bateau', axeNil(10) + 1, .05, 10, 0, 1.15); M.barque = pose1(g, 'barque', axeNil(-18) - 4, .0, -18, .4, 1.3);
   // les animaux, sur la berge
   const bete = (n, x, z, ry, e, y = h(x, z)) => pose1(g, n, x, y, z, ry, e);
   M.betes = { crocodile: bete('crocodile', PLAGE(0) - .6, 0, .35, 1.15), hippopotame: bete('hippopotame', PLAGE(6) + 5.2, 6, .9, 1.35, -.75), ibis: bete('ibis', PLAGE(10) - .2, 10, 2.5, 1.7) };
@@ -271,7 +271,7 @@ function dehors() {
   { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .5, 0, 0, -.4, 1.5, .2, 0, 0, 0, .5, 0, 0, -.4, -1.5, .2, 0], 3)); b.computeVertexNormals(); M.oiseaux = new THREE.InstancedMesh(b, new THREE.MeshBasicMaterial({ color: 0xfaf3e4, side: THREE.DoubleSide }), 14); M.oiseaux.frustumCulled = false; g.add(M.oiseaux); bougeOiseaux(0); }
   return g;
 }
-function rampe(h, L, w0, w1) {                             // un long coin, qui descend de z = 0 (haut h) à z = L (niveau du sol)
+export function rampe(h, L, w0, w1) {                             // un long coin, qui descend de z = 0 (haut h) à z = L (niveau du sol)
   const g = new THREE.Group(), geo = new THREE.BufferGeometry(), P = [], U = [], f = (a, b, c, d, uv) => { P.push(...a, ...b, ...c, ...a, ...c, ...d); const q = uv; U.push(...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]); };
   const n = 12; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, ha = h * (1 - a), hb = h * (1 - b), za = L * a, zb = L * b; for (const s of [-1, 1]) { const A = [s * w1 / 2, ha, za], B = [s * w1 / 2, hb, zb], C = [s * (w1 / 2 + hb * .16), 0, zb], D = [s * (w1 / 2 + ha * .16), 0, za], q = [[za, ha], [zb, hb], [zb, 0], [za, 0]]; s > 0 ? f(A, D, C, B, [q[0], q[3], q[2], q[1]]) : f(A, B, C, D, q); } }
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.computeVertexNormals(); blanc(geo, [.78, .55, .33]); const m = new THREE.Mesh(geo, matiere('brique')); m.castShadow = m.receiveShadow = true;
@@ -289,11 +289,11 @@ function lieuCoupe() {
   const p1 = M.proto.porteur.clone(); p1.scale.setScalar(.62); p1.position.set(23, 0, -2); p1.rotation.y = .3; g.add(p1);
   return g;
 }
-function ciel2() { const c = ciel.clone(); c.frustumCulled = false; return c; }
-function solNu(y, R) { const n = 40, g = new THREE.PlaneGeometry(R * 2, R * 2, n, n); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z); p.setY(i, bruit2(x * .03 + 3, z * .04) * 9 * pas(R * .3, R * .8, d)); } g.computeVertexNormals(); const m = new THREE.Mesh(g, matSable(false)); m.position.y = y; m.receiveShadow = true; return m; }
+export function ciel2() { const c = ciel.clone(); c.frustumCulled = false; return c; }
+export function solNu(y, R) { const n = 40, g = new THREE.PlaneGeometry(R * 2, R * 2, n, n); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z); p.setY(i, bruit2(x * .03 + 3, z * .04) * 9 * pas(R * .3, R * .8, d)); } g.computeVertexNormals(); const m = new THREE.Mesh(g, matSable(false)); m.position.y = y; m.receiveShadow = true; return m; }
 
 // ------------------------------------------------------------------ l'atelier du scribe
-function plan(l, h, tex, x, y, z, ry, dbl) { const g = new THREE.PlaneGeometry(l, h), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, roughness: .95, side: dbl ? THREE.DoubleSide : THREE.FrontSide })); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; return m; }
+export function plan(l, h, tex, x, y, z, ry, dbl) { const g = new THREE.PlaneGeometry(l, h), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, roughness: .95, side: dbl ? THREE.DoubleSide : THREE.FrontSide })); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; return m; }
 export const FEUILLE = { l: 2.3, h: 1.35, y: .632, z: 0 };
 function atelier() {
   const g = new THREE.Group(), L = 9, P = 6.4, H = 3.5;
@@ -315,7 +315,7 @@ function atelier() {
   M.petits = {}; for (const [n, x, z, ry] of [['palette', -1.42, .1, 1.35], ['calame', -1.32, .62, .5], ['godet', 1.4, -.55, 0], ['papyrus_roule', 1.42, .45, 1.2]]) M.petits[n] = pose1(g, n, x, .62, z, ry, n === 'godet' ? 1 : .95);
   return g;
 }
-const teinte = (m, c) => { blanc(m.geometry, c); return m; };
+export const teinte = (m, c) => { blanc(m.geometry, c); return m; };
 export function peintFeuille(dessin) {                     // la grande feuille de papyrus, sur la table du scribe
   const c = M.feuilleTex, x = c.getContext('2d'), l = c.width, h = c.height, r = alea(77); x.fillStyle = '#ead7a4'; x.fillRect(0, 0, l, h);
   for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(${r() < .5 ? '150,115,55' : '255,246,214'},${.05 + r() * .09})`; x.fillRect(0, r() * h, l, 2 + r() * 9); x.fillRect(r() * l, 0, 2 + r() * 9, h); }
@@ -411,6 +411,8 @@ const AMB = {
   atelier: { fond: 0x5a3a24, brume: [40, 90], hemi: [0xffe9c8, 0x9a6a40, 1.25], sol: [0xffdc9c, 5.2], dir: new V3(-.8, .62, .16), ombre: 7, cible: [0, .5, 0], expo: 1.0, env: .22, lampes: [[-2.4, 1.95, -2.35, 5]], rai: [[-4.5, 2.5, -.9], [.2, -.6, -1.75], .5, .85, .3] },
   tombeau: { fond: 0x120a06, brume: [18, 46], hemi: [0xffc98a, 0x4a2c18, .5], sol: [0xffc27c, 1.5], dir: new V3(.45, .95, .75), ombre: 7, cible: [0, .5, 0], expo: 1.12, env: .1, lampes: [[-2.35, 2.0, -2.0, 15], [2.35, 2.0, -2.0, 15]], rai: [[2.9, 4.6, 2.7], [-.3, .4, -.6], .45, 1.1, .2] },
   laby: { fond: 0x120a06, brume: [40, 90], hemi: [0xffcf98, 0x54341e, .72], sol: [0xffc88a, 1.5], dir: new V3(-.45, 1, .5), ombre: 8, cible: [0, 0, 0], expo: 1.05, env: .12, lampes: [[0, 1, 0, 5]] },
+  place: { fond: 0xf3d9a8, brume: [60, 260], hemi: [0xd6e6ff, 0xc99a5e, .72], sol: [0xffd79c, 4.2], dir: new V3(-.55, .62, .65), ombre: 13, cible: [0, 0, 0], expo: 1.0, env: .35 },
+  musee: { fond: 0x1c2733, brume: [30, 60], hemi: [0xe8eef8, 0x6a5a48, 1.0], sol: [0xfff0d4, 2.6], dir: new V3(-.35, .8, .8), ombre: 5, cible: [0, 1, 0], expo: 1.0, env: .3 },
   fouille: { fond: 0xf3d9a8, brume: [60, 230], hemi: [0xd6e6ff, 0xc99a5e, .72], sol: [0xffd79c, 4.2], dir: new V3(-.6, .62, .55), ombre: 5.5, cible: [0, 0, 0], expo: 1.0, env: .35 }
 };
 export function va(nom) {
@@ -438,7 +440,7 @@ export async function construis(avance) {
 export function image(dt) {
   M.temps += dt; const t = M.temps;
   if (!calme) {
-    uni.uTemps.value = t; if (M.lieu === 'dehors') { bougeOiseaux(t); const b = M.bateau; if (!M.pilote) { b.position.y = .05 + M.nil.eau + Math.sin(t * .9) * .06; b.rotation.z = Math.sin(t * .7) * .018; b.position.z = 26 - ((t * .5) % 60); b.position.x = axeNil(b.position.z) + 1; } M.barque.position.y = M.nil.eau + Math.sin(t + 2) * .05; const i = M.betes.ibis; i.rotation.x = Math.max(0, Math.sin(t * .8)) * .22; }
+    uni.uTemps.value = t; if (M.lieu === 'dehors') { bougeOiseaux(t); const b = M.bateau; if (!M.pilote) { b.position.y = .05 + M.nil.eau + Math.sin(t * .9) * .06; b.rotation.z = Math.sin(t * .7) * .018; b.position.z = -30 + ((t * .5 + 40) % 64); b.position.x = axeNil(b.position.z) + 1; } M.barque.position.y = M.nil.eau + Math.sin(t + 2) * .05; const i = M.betes.ibis; i.rotation.x = Math.max(0, Math.sin(t * .8)) * .22; }
     lampes.forEach((l, i) => { if (l.visible) l.intensity = l.userData.i * (1 + .09 * Math.sin(t * 9 + i * 2) + .06 * Math.sin(t * 17.3 + i)); });
   }
   if (poussiere.visible) poussiere.material.uniforms.e.value = M.rendu.domElement.height;

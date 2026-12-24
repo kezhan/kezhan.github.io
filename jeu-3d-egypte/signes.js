@@ -25,6 +25,7 @@ export const SIGNES = {
   verrou: { p: 'M4 44h92v12H4z', t: 'M36 32v36M64 32v36' , e: 8 },
   bassin: { p: 'M6 34h88v32H6z', c: 'M14 42h72v16H14z' },
   oeuf: { p: 'M50 28c12 0 19 14 19 26S61 74 50 74s-19-8-19-20 7-26 19-26z' },
+  cote: { p: 'M8 42h70l14 16H8z' },
   // les nombres
   baton: { p: 'M44 12h12v76H44z' },
   anse: { t: 'M22 90V46a28 28 0 0 1 56 0v44', e: 11 },
@@ -35,9 +36,11 @@ export const SIGNES = {
   ankh: { t: 'M50 90V48M24 52h52M50 48C32 36 34 10 50 10s18 26 0 38z', e: 10 },
   oeil: { t: 'M6 44c22-24 54-26 84-4M12 48c20-15 46-15 62 0-20 14-44 14-62 0M46 58l-6 30M58 58c4 12 12 20 26 22 6-1 8-8 2-10', p: 'M44 36a12 12 0 1 0 .1 0', e: 6 },
   scarabee: { p: 'M50 14c8 0 13 5 13 11 10 4 15 14 15 28S68 88 50 88 22 67 22 53s5-24 15-28c0-6 5-11 13-11z', t: 'M24 40L10 30V18M22 56H6M26 72L12 82v10M76 40l14-10V18M78 56h16M74 72l14 10v10', c: 'M30 40c12 5 28 5 40 0M50 44v42' },
-  pyramide: { p: 'M50 14L92 84H8z', c: 'M50 14L62 84' }
+  pyramide: { p: 'M50 14L92 84H8z', c: 'M50 14L62 84' },
+  escalier: { p: 'M42 14h16v13h9v13h9v13h9v13h8v14H7V66h8V53h9V40h9V27h9z' },
+  baseCarre: { p: 'M20 20h60v60H20z' }, baseRond: { p: 'M50 16a34 34 0 1 0 .1 0z' }
 };
-export const NOMS = { vautour: 'le vautour', jambe: 'la jambe', corbeille: 'la corbeille', main: 'la main', roseau: 'le roseau', vipere: 'la vipère', support: 'le support de jarre', cour: 'le plan d’une cour', cobra: 'le cobra', lion: 'le lion', chouette: 'la chouette', eau: 'l’eau', lasso: 'la corde nouée', tabouret: 'le siège carré', colline: 'la colline', bouche: 'la bouche', etoffe: 'l’étoffe pliée', pain: 'le pain', poussin: 'le poussin', roseaux: 'les deux roseaux', verrou: 'le verrou', bassin: 'le bassin' };
+export const NOMS = { vautour: 'le vautour', jambe: 'la jambe', corbeille: 'la corbeille', main: 'la main', roseau: 'le roseau', vipere: 'la vipère', support: 'le support de jarre', cour: 'le plan d’une cour', cobra: 'le cobra', lion: 'le lion', chouette: 'la chouette', eau: 'l’eau', lasso: 'la corde nouée', tabouret: 'le siège carré', colline: 'la colline', bouche: 'la bouche', etoffe: 'l’étoffe pliée', pain: 'le pain', poussin: 'le poussin', roseaux: 'les deux roseaux', verrou: 'le verrou', bassin: 'le bassin', cote: 'le signe M' };
 // Pour chaque lettre, le signe-son le plus proche. Les Égyptiens notaient surtout les consonnes : pour nos voyelles, on adapte.
 export const LETTRE = { A: ['vautour'], B: ['jambe'], C: ['corbeille'], D: ['main'], E: ['roseau'], F: ['vipere'], G: ['support'], H: ['cour'], I: ['roseau'], J: ['cobra'], K: ['corbeille'], L: ['lion'], M: ['chouette'], N: ['eau'], O: ['lasso'], P: ['tabouret'], Q: ['colline'], R: ['bouche'], S: ['etoffe'], T: ['pain'], U: ['poussin'], V: ['vipere'], W: ['poussin'], X: ['corbeille', 'etoffe'], Y: ['roseaux'], Z: ['verrou'] };
 
