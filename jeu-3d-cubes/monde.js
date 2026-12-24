@@ -77,7 +77,11 @@ export function creerMonde(canvas, options) {
   const matFixe = new T.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.45 });
   const matFantome = new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, roughness: 0.4, depthWrite: false });
   const matManque = new T.MeshStandardMaterial({ color: 0x4fd08a, transparent: true, opacity: 0.55, emissive: 0x1f8a52, emissiveIntensity: 0.6, depthWrite: false });
-  const matTrop = new T.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.45, depthWrite: false });
+  // « en trop » : rouge ET barré d'une croix, pour qui distingue mal le rouge du vert
+  const croix = document.createElement('canvas'); croix.width = croix.height = 64;
+  { const g = croix.getContext('2d'); g.fillStyle = '#ff3b30'; g.fillRect(0, 0, 64, 64); g.strokeStyle = '#fff'; g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.moveTo(15, 15); g.lineTo(49, 49); g.moveTo(49, 15); g.lineTo(15, 49); g.stroke(); }
+  const texCroix = new T.CanvasTexture(croix); texCroix.colorSpace = T.SRGBColorSpace;
+  const matTrop = new T.MeshBasicMaterial({ map: texCroix, transparent: true, opacity: 0.45, depthWrite: false });
   const matBois = new T.MeshStandardMaterial({ color: 0xc98f55, roughness: 0.6 });
   const matBoisF = new T.MeshStandardMaterial({ color: 0x8a5a34, roughness: 0.7 });
   const matSolide = { cube: 0xe2483c, boule: 0x3a86e8, cylindre: 0x3cb06e, cone: 0xf7be28, pyramide: 0x8c64dc };
@@ -462,7 +466,7 @@ export function creerMonde(canvas, options) {
       for (let y = h[z][x]; y < cible[z][x]; y++) { const m = new T.Mesh(geoCube, matManque); m.position.set(cx(x), y + 0.5, cz(z)); m.scale.setScalar(0.9); aides.add(m); difference.push(m); }
       for (let y = cible[z][x]; y < h[z][x]; y++) { const m = new T.Mesh(geoCube, matTrop); m.position.set(cx(x), y + 0.5, cz(z)); m.scale.setScalar(1.08); m.userData.trop = true; aides.add(m); difference.push(m); }
     }
-    let t0 = 0; anime(600, () => { t0 += 0.016; const s = 0.5 + 0.5 * Math.sin(t0 * 5); matManque.opacity = 0.35 + 0.35 * s; matTrop.opacity = 0.3 + 0.3 * s; }, { groupe: 'difference', garde: true, sansOmbre: true });
+    let t0 = 0; anime(600, () => { t0 += 0.016; const s = 0.5 + 0.5 * Math.sin(t0 * 5); matManque.opacity = 0.35 + 0.35 * s; matTrop.opacity = 0.5 + 0.3 * s; }, { groupe: 'difference', garde: true, sansOmbre: true });
   };
 
   /* ───────── le modèle à recopier, ou le solide à retrouver, sur sa petite table ───────── */

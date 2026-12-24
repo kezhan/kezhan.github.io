@@ -8,6 +8,7 @@
 //   doigt    les 10 défis des 7 ans en entier au doigt, les gestes (glisser, geste vif, gomme)
 //   enfant   jouer comme un enfant : appuis répétés très vite, deux doigts, doigt qui glisse hors du plateau, retour à
 //            l'accueil en plein défi, rechargement en cours de partie, tous les cubes à compter sont touchables
+//   voix     à 4 ans on ne lit pas : consigne, erreurs, bravo et accueil sont dits, et peuvent se réécouter
 //   pannes   localStorage interdit, sauvegarde abîmée, pas de voix ni de son, pas de ../cartes/paquet.js, pas de WebGL,
 //            carte graphique qui perd sa mémoire (WEBGL_lose_context) puis la retrouve
 //   pages    la mise en page des 20 défis (début, erreur, réussite), de l'accueil, de la fin et du chantier libre sur
@@ -58,7 +59,7 @@ async function jouer(p, age, i, erreur, capture) {
     if (erreur) {
       await poser(p, dx + (d.type === 'copie' ? 2 : 0), 2); await poser(p, dx + (d.type === 'copie' ? 2 : 0), 2); await clic(p, '#verifier'); await p.waitForTimeout(500); e = await etat(p);
       const diff = await p.evaluate(() => ({ cubes: __cubes.monde.scene.children[7] ? 0 : 0, marques: document.querySelectorAll('.vue .manque, .vue .trop').length }));
-      note(!e.gagne && e.essais === 1 && /manque|trop|Presque/.test(e.aide), `${nom} : erreur montrée sans punition (« ${e.aide.slice(0, 60)}… »${d.type === 'vues' ? ', ' + diff.marques + ' cases marquées' : ''})`);
+      note(!e.gagne && e.essais === 1 && /manque|trop|Presque|Pas encore|nombre de cubes/.test(e.aide), `${nom} : erreur montrée sans punition (« ${e.aide.slice(0, 60)}… »${d.type === 'vues' ? ', ' + diff.marques + ' cases marquées' : ''})`);
       if (capture) await p.screenshot({ path: `${OUT}/${nom}-erreur.png` });
       await clic(p, '#annuler'); await p.waitForTimeout(250); await clic(p, '#annuler'); await p.waitForTimeout(250);
       e = await etat(p); note(D.total(e.h) === (d.type === 'miroir' ? D.total(D.lire(d.plan)) : 0), `${nom} : annuler retire les cubes`);
@@ -203,7 +204,7 @@ if (mode === 'tout' || mode === 'pages') {
       const d = D.DEFIS[age][i], nom = `${age}ans-${String(i + 1).padStart(2, '0')}-${d.type}`, bon = D.reponse(d), n = (d.choix || d.patrons || []).length, pl = D.plateau(d);
       await p.evaluate(([a, k]) => __cubes.aller(a, k), [age, i]); await p.waitForTimeout(500); await posee(p); await vu(nom + '-1', age + 'ans-debut');
       if (['copie', 'vues', 'miroir'].includes(d.type)) {
-        await p.evaluate(x => { const m = __cubes.monde; [2, 2, 2, 0].forEach(z => m.poser(x, z, { sansAnim: true })); }, pl.W - 1); await clic(p, '#verifier'); await p.waitForTimeout(350); await vu(nom + '-2-erreur', age + 'ans-erreur');
+        await p.evaluate(x => { const m = __cubes.monde; [2, 2, 2, 0].forEach(z => m.poser(x, z, { sansAnim: true })); }, pl.W - 1); await clic(p, '#verifier'); if (d.type !== 'vues') { await p.waitForTimeout(350); await vu(nom + '-2-erreur-a', age + 'ans-erreur'); await clic(p, '#verifier'); } await p.waitForTimeout(350); await vu(nom + '-2-erreur', age + 'ans-erreur');
         await p.evaluate(x => { const m = __cubes.monde; [2, 2, 2, 0].forEach(z => m.retirer(x, z, { sansAnim: true, muet: true })); }, pl.W - 1);
         const dx = d.type === 'miroir' ? pl.libreDepuis : 0, plan = D.lire(d.type === 'miroir' ? d.plan.map(r => r.split('').reverse().join('')) : d.plan);
         await p.evaluate(([plan, dx]) => plan.forEach((r, z) => r.forEach((k, x) => { for (let y = 0; y < k; y++) __cubes.monde.poser(x + dx, z, { sansAnim: true }); })), [plan, dx]); await clic(p, '#verifier');
@@ -301,6 +302,23 @@ if (mode === 'tout' || mode === 'enfant') {
   await p.context().close();
 }
 
+if (mode === 'tout' || mode === 'voix') {      // à 4 ans on ne lit pas : tout ce qui sert à jouer est dit, et peut se réécouter
+  console.log('\nLa voix');
+  const c = await b.newContext({ viewport: { width: 1180, height: 820 } }), p = await c.newPage(); p.erreurs = []; p.on('pageerror', e => p.erreurs.push(e.message));
+  await p.addInitScript(() => { window.__dit = []; Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { cancel() { __dit.push('—'); }, speak(u) { __dit.push(u.text); }, getVoices() { return []; } } }); });
+  await p.goto(URL0); await p.waitForFunction(() => window.__cubes && window.__cubes.monde.decorCharge !== undefined, null, { timeout: 30000 }); await p.waitForTimeout(500);
+  const dits = async (ms = 150) => { await p.waitForTimeout(ms); return p.evaluate(() => { const d = __dit; __dit = []; return d; }); }, contient = (l, r) => l.some(t => r.test(t));
+  await dits(); await p.click('#reecouter'); note(contient(await dits(), /quatre ans.*deux cubes/), 'accueil : le bouton dit quelle image toucher');
+  await p.click('.age[data-age="4"]'); note(contient(await dits(), /même chose sur ton plateau/), 'la consigne est dite');
+  note(await p.evaluate(() => getComputedStyle(document.querySelector('#reecouter')).display === 'none' && !!document.querySelector('#redire').offsetWidth), 'pendant un défi, un seul bouton pour réécouter');
+  await poser(p, 0, 0); await clic(p, '#verifier'); note(contient(await dits(), /Le modèle a deux cubes, et toi un cube. Ajoutes-en/), 'première erreur : ce qui ne va pas, sans la réponse');
+  await clic(p, '#verifier'); note(contient(await dits(), /verts manquent.*croix/), 'deuxième erreur : la différence est montrée et dite');
+  await p.click('#redire'); { const d = await dits(); note(contient(d, /même chose.*verts manquent/), 'réécouter redit la consigne, puis l’aide'); }
+  await poser(p, 1, 0); { const d = await dits(1500); note(contient(d, /Touche la flèche pour continuer/) && d[d.length - 1] !== '—', 'le bravo dit quel bouton toucher et n’est pas coupé (« ' + d[d.length - 1] + ' »)'); }
+  await p.click('#maison'); { const d = await dits(); note(d.includes('—') && contient(d, /quatre ans/), 'retour à l’accueil : la voix se tait, puis dit l’accueil'); }
+  await p.click('#son'); { const d = await dits(); note(d.includes('—') && d.length === 1, 'couper le son fait taire la voix'); }
+  await p.click('.age[data-age="7"]'); note(!(await dits()).some(t => t !== '—'), 'son coupé : plus un mot'); note(p.erreurs.length === 0, 'aucune erreur' + (p.erreurs[0] || '')); await c.close();
+}
 if (mode === 'tout' || mode === 'pannes') {
   console.log('\n— pannes : localStorage interdit, sauvegarde abîmée, pas de voix, pas de cartes, pas de WebGL, mémoire graphique perdue —');
   const neuf = async (init, routes) => { const c = await b.newContext({ viewport: { width: 1180, height: 820 }, reducedMotion: 'reduce' }); if (init) await c.addInitScript(init); if (routes) await routes(c); const p = await c.newPage(); p.erreurs = []; p.calme = true; p.on('console', m => { if (m.type() === 'error') p.erreurs.push(m.text()); }); p.on('pageerror', x => p.erreurs.push(x.message)); return p; };

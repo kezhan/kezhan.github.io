@@ -59,6 +59,7 @@ h1 span { display: block; color: var(--bleu); }
 #barre button { padding: 0; }
 #barre svg, #outils svg, #redire svg { width: 26px; height: 26px; fill: none; }
 #son svg path:first-child, #redire svg path:first-child { fill: currentColor; }
+body[data-ecran="jeu"] #reecouter, body[data-ecran="sanswebgl"] #reecouter { display: none; }   /* pendant un défi, le bouton est dans le panneau */
 #son .croix { display: none; } #son[aria-pressed="true"] .croix { display: block; } #son[aria-pressed="true"] .ondes { display: none; }
 
 /* les dix défis */
