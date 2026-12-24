@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node jeu-ludotheque/outils/jouer.js [--captures dossier] [--taille LxH] [--jeu nom] [--lent] [--sans-scenes] [--sans-parcours]
+// node jeu-ludotheque/outils/jouer.js [--captures dossier] [--taille LxH] [--jeu nom] [--scene mot] [--lent] [--sans-scenes] [--sans-parcours]
 // Joue vraiment à la ludothèque dans Chromium (Playwright) : une partie entière de chacun des neuf jeux, à deux et
 // contre l'ordinateur, aux deux âges et à quatre tailles d'écran (téléphone debout et couché et tablette au doigt,
 // ordinateur à la souris). Puis des scènes : la démonstration de chaque règle, une partie au clavier, les coups
@@ -16,7 +16,7 @@ var chromium = require('playwright').chromium;
 var ARG = process.argv.slice(2);
 function option(nom) { var i = ARG.indexOf('--' + nom); return i < 0 ? null : (ARG[i + 1] && ARG[i + 1].slice(0, 2) !== '--' ? ARG[i + 1] : true); }
 var RACINE = path.resolve(path.join(__dirname, '..', '..'));
-var CAPTURES = option('captures'), SEULE = option('taille'), SEUL = option('jeu'), LENT = !!option('lent');
+var CAPTURES = option('captures'), SEULE = option('taille'), SEUL = option('jeu'), LENT = !!option('lent'), SCENE = option('scene');
 var TAILLES = [{ l: 390, h: 844, doigt: true }, { l: 844, h: 390, doigt: true }, { l: 1024, h: 768, doigt: true }, { l: 1366, h: 768, doigt: false }];
 if (SEULE) TAILLES = TAILLES.filter(function (t) { return t.l + 'x' + t.h === SEULE; });
 var JEUX = { 4: ['memoire', 'morpion', 'dominos', 'chevaux', 'quatre'], 7: ['memoire', 'morpion', 'dominos', 'chevaux', 'quatre', 'dames', 'nim', 'awale', 'moulin'] };
@@ -149,9 +149,10 @@ async function partie(p, o) {
   var coups = 0, attente = 0, capt = false, aide = 0;
   for (var k = 0; k < 4000; k++) {
     if (await p.isVisible('#voile')) break;
+    // les cases d'abord, l'état ensuite : s'il y a des cases à toucher, c'est à un humain de jouer et l'état ne bouge plus
+    var possibles = await p.$$('#plateau .possible');
     var e = await etat(p);
     if (!e) { ok(false, p.taille + ' ' + o.nom + ' : plus de partie'); return null; }
-    var possibles = await p.$$('#plateau .possible');
     if (!possibles.length) { await p.waitForTimeout(40); if (++attente > 500) { ok(false, p.taille + ' ' + o.nom + ' : la partie n’avance plus (tour ' + e.s.tour + ', ' + coups + ' coups)'); return null; } continue; }
     attente = 0;
     var cible = null;
@@ -324,8 +325,10 @@ scene('gagner donne une étoile et un paquet de cartes, une seule fois', async f
   ok(await p.$$eval('.boite[data-jeu="nim"] .gagnee', function (l) { return l.length; }) === 1, 'une étoile sur la boîte du jeu de Nim');
   await versPrepa(p, 'nim'); ok(await p.$('#modes [data-niveau="1"].vaincu') !== null, 'Doudou est marqué comme battu');
   await regler(p, 'ordi', 1, 0); await toucher(p, '#jouer', 'jouer'); await pause(p, 600);
+  d = (await etat(p)).s; ok(d.tour === 0 && d.n % 4 !== 0, 'deuxième partie : encore un tas gagnant (' + d.n + ' cailloux, tour ' + d.tour + ')');
   r = await partie(p, { nom: 'nim-paquet-2' });
-  ok(r && /Tu as gagné/.test(r.fin) && !(await p.isVisible('#paquet')), 'deuxième victoire : pas de second paquet');
+  ok(r && /Tu as gagné/.test(r.fin), 'deuxième partie gagnée (« ' + (r && r.fin) + ' », ' + (r && r.coups) + ' touchers, ' + (r && r.aides) + ' conseils)');
+  ok(!(await p.isVisible('#paquet')), 'deuxième victoire : pas de second paquet');
   // la page rechargée garde les étoiles et rouvre l'écran où l'on était
   await p.reload(); await p.waitForSelector('#prepa:not([hidden])'); ok(/Nim/.test(await p.textContent('#ficheNom')), 'page rechargée pendant une partie : on revient à la préparation du jeu');
   await p.goBack(); await p.waitForSelector('#prepa:not([hidden])'); await p.goBack(); await p.waitForSelector('#etagere:not([hidden])'); ok(await p.$$eval('.boite[data-jeu="nim"] .gagnee', function (l) { return l.length; }) === 1, 'retour : l’étagère, avec l’étoile');
@@ -376,6 +379,7 @@ scene('pannes : sauvegarde abîmée, mémoire interdite, pas de paquet.js, moins
       var t = TAILLES[i];
       if (!option('sans-parcours')) { dit('── parcours ' + t.l + '×' + t.h + (t.doigt ? ' au doigt' : ' à la souris')); await parcours(t); }
       if (!option('sans-scenes') && (i === 0 || i === TAILLES.length - 1 || SEULE)) for (var k = 0; k < SCENES.length; k++) {
+        if (typeof SCENE === 'string' && SCENES[k].nom.indexOf(SCENE) < 0) continue;
         dit('── scène ' + t.l + '×' + t.h + ' : ' + SCENES[k].nom);
         try { await SCENES[k].f(t); } catch (e) { ok(false, t.l + '×' + t.h + ' ' + SCENES[k].nom + ' : ' + String(e.message).split('\n')[0]); }
       }
