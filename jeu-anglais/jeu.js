@@ -69,7 +69,7 @@
   function audible() { return etat.son && !!voixEn; }       // l'enfant entend-il vraiment l'anglais ? sinon on écrit le mot et sa prononciation
   function majVoix() {
     document.body.classList.toggle('sans-voix', !audible());
-    var ecrit = 'chaque mot s’affiche avec sa prononciation, pour qu’un grand le lise.';
+    var ecrit = 'chaque mot s’affiche avec sa prononciation, pour qu’un grand le lise. Le «\u00a0ç\u00a0» se dit la langue entre les dents.';
     $('voix').textContent = !etat.son ? 'Le son est coupé\u00a0: ' + ecrit
       : voixEn && voixFr ? 'Rien ne quitte cet appareil\u00a0: les progrès restent ici.'
       : voixEn ? 'Pas de voix française sur cet appareil\u00a0: Kiko dit les mots anglais, et un grand lit les consignes.'
@@ -86,7 +86,7 @@
       parts.forEach(function (q) {
         if (!q || !q.t) return;
         var en = q.l === 'en', voix = en ? voixEn : voixFr;
-        if (!voix && nbVoix > 0) return;                    // des voix, mais pas la bonne langue : mieux vaut le silence qu'un accent faux
+        if (!voix && (en || nbVoix > 0)) return;            // pas de voix anglaise connue : le silence (le mot est écrit), jamais une voix française qui lit de l'anglais
         var u = new SpeechSynthesisUtterance(q.t);
         u.lang = voix ? codeLangue(voix.lang) : (en ? 'en-GB' : 'fr-FR'); if (voix) u.voice = voix; u.rate = en ? 0.8 : 0.95; u.pitch = 1.1;
         synth.speak(u);

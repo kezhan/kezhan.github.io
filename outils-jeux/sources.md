@@ -10,6 +10,9 @@ Les liens sont ceux que la recherche a renvoyés ; aucun n’est cité de mémoi
 - **corrigé** : le texte du jeu a été changé (l’ancien texte est rappelé).
 - **non confirmé** : aucun extrait trouvé ne le dit clairement. Ce n’est ni « faux » ni « vrai ».
 
+Pour les jeux de langues, quelques jeux de données libres ont été **vraiment lus** (paquets npm et PyPI, ouverts hors du site,
+jamais ajoutés au dépôt) : la colonne « Lu » dit alors « données ». Les pages des dictionnaires restent des extraits.
+
 Les évidences (« le couteau coupe ») ne sont pas listées.
 
 ## jeu-pompiers
@@ -421,3 +424,18 @@ Les évidences (« le couteau coupe ») ne sont pas listées.
 | Encre au jus de citron révélée par la chaleur | confirmé | [Message d’agent secret, Espace des sciences](https://espace-sciences.org/juniors/experiences/un-message-d-agent-secret) | extrait |
 | Autres cartes : pliage, multiplications, addition, bouclier, tour de la Terre par la lumière | confirmé (calcul refait) | [Équateur, Vikidia](https://fr.vikidia.org/wiki/%C3%89quateur_terrestre) | extrait |
 | Levure, chauve-souris, arc-en-ciel, combustion, courant, miroir, illusion, prisme, levier, loupe, casque EEG, aimant, sel, boussole | non confirmé | pas cherché : notions de base, source Wikipédia de la carte non relue | — |
+
+## jeu-anglais
+
+Règle des prononciations écrites : anglais britannique (voix demandée : `en-GB`, sinon une autre voix anglaise) ; « ç » = th soufflé, « z » = th sonore.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Les 104 mots : son, th soufflé ou sonore, a/an | confirmé (API relue mot à mot, recopiée dans `verifier.js`) | [ipa-dict, en_UK](https://registry.npmjs.org/ipa-dict) | données |
+| mouth ≠ mouse | corrigé (tous deux « maouss » ; mouth /maʊθ/ → « maouç », mouse /maʊs/ garde « ss ») | [mouth, Cambridge](https://dictionary.cambridge.org/pronunciation/english/mouth), [mouse, Cambridge](https://dictionary.cambridge.org/us/dictionary/english/mouse) | extrait |
+| three, thirteen, thank you : th soufflé | corrigé (→ « çrii », « çeu-tine », « çannk iou ») | [thirteen, Cambridge](https://dictionary.cambridge.org/pronunciation/english/thirteen) | extrait |
+| zebra se dit « zèb-ra » en anglais britannique | confirmé | [zebra, Cambridge](https://dictionary.cambridge.org/pronunciation/english/zebra) | extrait |
+| trousers = pantalon, toujours pluriel | confirmé | [trousers, Cambridge](https://dictionary.cambridge.org/us/dictionary/english/trousers) | extrait |
+| penguin = manchot (pas pingouin) | confirmé | [penguin, Cambridge anglais-français](https://dictionary.cambridge.org/dictionary/english-french/penguin) | extrait |
+| sheep = mouton | confirmé | [sheep, Cambridge anglais-français](https://dictionary.cambridge.org/dictionary/english-french/sheep) | extrait |
+| Sens français des autres mots | non confirmé | relus, sans extrait cherché un par un : mots de base | — |
