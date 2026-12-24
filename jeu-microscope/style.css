@@ -300,6 +300,7 @@ body[data-age="4"] #consigne { font-size: clamp(20px, 3.5vh, 31px); }
 }
 /* ───────── téléphone couché : la bulle passe à gauche, l'oculaire garde toute la hauteur ───────── */
 @media (max-height: 540px) and (orientation: landscape) {
+  .marche { padding: 10px 0; } .marche b { font-size: 12px; letter-spacing: -.2px; } .instrument.regle { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 8px; }
   #barre { height: 46px; top: 5px; } #retour, #barre button { height: 46px; } #progres li { flex-basis: 28px; }
   #jeu { top: 56px; bottom: calc(8px + var(--bas)); grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(200px, 27%) minmax(0, 1fr); gap: 12px; }
   #bulle { flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; padding: 8px 12px; border-radius: 20px; overflow: hidden; } #guide { width: 40px; height: 40px; align-self: center; } .paroles { flex: 0 1 auto; }
