@@ -2483,6 +2483,74 @@ def mesures(f):
     return []
 
 
+def fractions(f):
+    """La pizzeria des fractions : la pizza géante dont une part s'écarte, le four, la pelle et le gâteau coupé."""
+    f.cyl(BOIS, 0, -0.4, 0, 2.5, 0.18, n=16)              # la planche ronde
+    n = 8
+    for k in range(n):                                    # huit parts ; l'une est tirée à l'écart
+        a = (k + 0.5) * 2 * pi / n
+        d = 0.9 if k == 0 else 0.0
+        cx, cy = d * cos(a), -0.4 + d * sin(a)
+        for q in range(1, 5):                             # la part : des rangs de croûte, du centre vers le bord
+            r = q * 0.52
+            l = 2 * r * sin(pi / n) * 0.92
+            f.boite('#F2C45A' if q < 4 else '#C98B3E', cx + (r - 0.26) * cos(a), cy + (r - 0.26) * sin(a), 0.18, 0.5, l, 0.16 if q < 4 else 0.26, rz=a)
+        f.cyl(ROUGE, cx + 1.25 * cos(a), cy + 1.25 * sin(a), 0.34, 0.17, 0.05, n=8)
+        f.cyl(ROUGE, cx + 0.7 * cos(a - 0.12), cy + 0.7 * sin(a - 0.12), 0.34, 0.13, 0.05, n=8)
+        f.sphere(NOIR if k % 2 else VERT, cx + 1.6 * cos(a + 0.12), cy + 1.6 * sin(a + 0.12), 0.38, 0.09, sub=0)
+    fx, fy = 0.6, 2.6                                     # le four à bois
+    f.boite('#B5583A', fx, fy, 0, 2.6, 1.8, 0.9)
+    f.sphere('#C96A48', fx, fy, 0.9, 1.3, sub=1, ey=0.7, ez=0.85)
+    f.cyl('#2A2D3A', fx, fy - 0.85, 0.95, 0.62, 0.2, n=10, rx=pi / 2, ey=0.8)
+    f.sphere(ORANGE, fx, fy - 0.8, 1.2, 0.3, sub=0, vitre=True)
+    f.cyl('#8C5A44', fx + 0.6, fy + 0.3, 1.6, 0.22, 1.3, n=6)
+    f.tube(BOIS, (-3.0, -2.2, 0.1), (-1.4, -2.9, 0.1), 0.07, n=5)            # la pelle
+    f.cyl(BOIS, -3.4, -2.02, 0.05, 0.6, 0.08, n=10)
+    gx, gy = 2.9, -1.9                                    # le gâteau : un quart s'en va
+    f.cyl(BLANC, gx, gy, 0, 0.95, 0.08, n=12)
+    for k in range(4):
+        a = (k + 0.5) * pi / 2
+        d = 0.45 if k == 3 else 0.0
+        f.boite(ROSE, gx + d * cos(a) + 0.33 * cos(a), gy + d * sin(a) + 0.33 * sin(a), 0.08, 0.6, 0.6, 0.55, rz=a + pi / 4)
+        f.sphere(ROUGE, gx + (d + 0.38) * cos(a), gy + (d + 0.38) * sin(a), 0.74, 0.12, sub=0)
+    return []
+
+
+def rythmes(f):
+    """Le carnaval des rythmes : le gros tambour, les congas, les maracas, le xylophone et les fanions."""
+    f.cyl(ROUGE, 0, 0.6, 0.5, 1.5, 1.2, n=14, rx=pi / 2)                    # la grosse caisse, debout
+    f.cyl(CREME, 0, -0.03, 0.5, 1.38, 0.06, n=14, rx=pi / 2)
+    f.cyl(JAUNE, 0, -0.08, 1.45, 0.5, 0.05, n=5, rx=pi / 2)
+    for s in (-1, 1):
+        f.boite(BOIS_F, s * 0.9, 0.6, 0, 0.2, 1.3, 0.5)
+    for x, y, h, c in ((-2.5, -0.6, 1.9, ORANGE), (-1.7, -1.3, 1.6, JAUNE)):  # deux congas
+        f.cyl(c, x, y, 0, 0.42, h * 0.5, n=10, r2=0.58)
+        f.cyl(c, x, y, h * 0.5, 0.58, h * 0.5, n=10, r2=0.5)
+        f.cyl(CREME, x, y, h, 0.52, 0.07, n=10)
+        f.cyl(NOIR, x, y, h * 0.5 - 0.04, 0.6, 0.08, n=10)
+    for k, c in enumerate((ROUGE, ORANGE, JAUNE, VERT, BLEU, VIOLET)):       # le xylophone
+        l = 1.5 - k * 0.14
+        f.boite(c, 1.5 + k * 0.36, -1.7, 0.42, 0.3, l, 0.1)
+    f.boite(BOIS_F, 2.4, -1.25, 0, 2.4, 0.14, 0.42)
+    f.boite(BOIS_F, 2.4, -2.15, 0, 2.4, 0.14, 0.42)
+    for s, c in ((0, VERT), (1, ROSE)):                   # les maracas
+        x = -0.5 + s * 0.8
+        f.tube(BOIS, (x, -2.4, 0.1), (x + 0.3, -2.4, 0.95), 0.07, n=5)
+        f.sphere(c, x + 0.4, -2.4, 1.25, 0.34, sub=1, ez=1.2)
+    f.cyl(NOIR, 2.9, 1.2, 0, 0.3, 0.08, n=8)              # la cymbale sur son pied
+    f.cyl(GRIS, 2.9, 1.2, 0, 0.04, 2.3, n=5)
+    f.cyl(JAUNE, 2.9, 1.2, 2.3, 0.85, 0.12, n=14, r2=0.1)
+    for s in (-1, 1):                                     # les mâts et la guirlande de fanions
+        f.cyl(BOIS, s * 3.3, 2.3, 0, 0.07, 3.4, n=5)
+    for k, c in enumerate((ROUGE, JAUNE, BLEU, VERT, ORANGE, VIOLET, ROSE)):
+        x = -2.85 + k * 0.95
+        z = 3.3 - 0.5 * (1 - ((k - 3) / 3.0) ** 2)
+        f.cyl(c, x, 2.3, z - 0.5, 0.3, 0.5, n=3, r2=0.0, rx=pi, ey=0.2)
+    f.tube(NOIR, (-3.3, 2.3, 3.4), (0, 2.3, 2.85), 0.025, n=3)
+    f.tube(NOIR, (0, 2.3, 2.85), (3.3, 2.3, 3.4), 0.025, n=3)
+    return []
+
+
 def tresor(f):
     for x, y, r in ((-1.6, 2.2, 1.3), (0.2, 2.7, 1.7), (1.9, 2.1, 1.2)):   # les rochers du fond
         f.sphere(PIERRE, x, y, r * 0.5, r, sub=1, ez=0.9)
@@ -2568,6 +2636,7 @@ LIEUX = [
     # sur des îlots, au large de leur quartier (l'île elle-même est pleine)
     ('histoires', 100, round(rivage(radians(100)) + 13.5, 1), 3.6, histoires), ('artistes', 158, round(rivage(radians(158)) + 13.5, 1), 3.6, artistes),
     ('ludotheque', 246, round(rivage(radians(246)) + 13.5, 1), 3.6, ludotheque), ('mesures', 300, round(rivage(radians(300)) + 13.5, 1), 3.6, mesures),
+    ('fractions', 273, round(rivage(radians(273)) + 13.5, 1), 3.6, fractions), ('rythmes', 119, round(rivage(radians(119)) + 13.5, 1), 3.6, rythmes),
     ('tresor', 183, round(rivage(radians(183)) + 13.5, 1), 3.2, tresor),      # sur son îlot, au large du quartier du monde
 ]
 
@@ -2581,7 +2650,7 @@ QUARTIERS = {'nombres': '#F28C38', 'sciences': '#3FA66B', 'lettres': '#4A90D9', 
 # Le sol d'un terre-plein : pavé clair par défaut ; ici, les lieux qui en veulent un autre (None : l'herbe reste).
 SOLS = {'observatoire': None, 'foret': None, 'potager': None, 'dinos': '#F6E4A6', 'safari': '#E8CF86', 'volcan': '#6E5F5A',
         'echecs': '#D9E6C3', 'chateau': None, 'logique': '#E9DFC2', 'ferme': '#E3D29B', 'abeilles': None, 'tresor': '#F6E4A6', 'histoires': '#F6E4A6',
-        'artistes': '#F6E4A6', 'ludotheque': '#F6E4A6', 'mesures': '#F6E4A6'}
+        'artistes': '#F6E4A6', 'ludotheque': '#F6E4A6', 'mesures': '#F6E4A6', 'fractions': '#F6E4A6', 'rythmes': '#F6E4A6'}
 
 # Les lieux bâtis sur un îlot : (nom, rayon de l'îlot).
-ILOTS_LIEUX = [('phare', 6.5), ('tresor', 6.2), ('histoires', 6.6), ('artistes', 6.6), ('ludotheque', 6.6), ('mesures', 6.6)]
+ILOTS_LIEUX = [('phare', 6.5), ('tresor', 6.2), ('histoires', 6.6), ('artistes', 6.6), ('ludotheque', 6.6), ('mesures', 6.6), ('fractions', 6.6), ('rythmes', 6.6)]
