@@ -89,6 +89,10 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 6)); line-height: 1.
   .portes .chef { grid-column: 1 / 3; grid-row: 1; justify-self: center; width: calc(var(--u) * 22); height: calc(var(--u) * 33); }
   .ronde { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
 }
+/* petit téléphone debout : la mascotte laisse la place aux deux entrées */
+@media (orientation: portrait) and (max-height: 700px) and (max-width: 600px) {
+  .portes .chef { width: calc(var(--u) * 14); height: calc(var(--u) * 21); } .ronde { width: calc(var(--u) * 10); height: calc(var(--u) * 10); }
+}
 @media (orientation: landscape) and (max-height: 560px) {
   #accueil { gap: calc(var(--u) * 1); } .ronde { display: none; } h1 { font-size: max(24px, calc(var(--u) * 5)); }
   .porte { padding: calc(var(--u) * 1) calc(var(--u) * 1.6); } .porte .dessin { width: calc(var(--u) * 10); height: calc(var(--u) * 10); }
