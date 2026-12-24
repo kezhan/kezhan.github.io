@@ -47,6 +47,7 @@ CHANSON = dict(
         放 着 她 的 小 羊。""",
   ),
   # les couplets 2 à 6 : l'histoire jusqu'au chaton (la chanson en a d'autres, la confession, que l'on ne chante guère aux enfants)
+  # au dernier couplet, la bergère « tua » son chaton : ici elle le gronde (Kezhan, 24/12/2026 : adoucir pour les enfants)
   couplets=[
     dict(
       fr="""
@@ -155,28 +156,28 @@ CHANSON = dict(
     dict(
       fr="""
         La ber- gère en co- lè- re, | et ron, ron, ron, pe- tit pa- ta- pon,
-        la ber- gère en co- lè- re, | tu- a son p'tit cha- ton, | ron, ron,
-        tu- a son p'tit cha- ton.""",
+        la ber- gère en co- lè- re, | gron- da son p'tit cha- ton, | ron, ron,
+        gron- da son p'tit cha- ton.""",
       en="""
         The shep- herd- ess was an- gry, | and ron, ron, ron, pe- tit pa- ta- pon,
-        the shep- herd- ess was an- gry, | and killed her lit- tle cat, | ron, ron,
-        and killed her lit- tle cat.""",
+        the shep- herd- ess was an- gry, | and scold- ed her small cat, | ron, ron,
+        and scold- ed her small cat.""",
       it="""
         La pa- sto- rel- la~i- ra- ta, | e ron, ron, ron, pe- tit pa- ta- pon,
-        la pa- sto- rel- la~i- ra- ta, | uc- ci- se~il suo mi- cin, | ron, ron,
-        uc- ci- se~il suo mi- cin.""",
+        la pa- sto- rel- la~i- ra- ta, | sgri- dò~il suo bel mi- cin, | ron, ron,
+        sgri- dò~il suo bel mi- cin.""",
       lb="""
         Dunn gouf dat Meed- chen ro- sen, | a ron, ron, ron, pe- tit pa- ta- pon,
-        dunn gouf dat Meed- chen ro- sen, | a schléit seng Kätz- chen dout, | ron, ron,
-        a schléit seng Kätz- chen dout.""",
+        dunn gouf dat Meed- chen ro- sen, | a schennt mat hi- rer Kaz, | ron, ron,
+        a schennt mat hi- rer Kaz.""",
       de="""
         Da wur- de sie so zor- nig, | und ron, ron, ron, pe- tit pa- ta- pon,
-        da wur- de sie so zor- nig, | und schlug ihr Kätz- chen tot, | ron, ron,
-        und schlug ihr Kätz- chen tot.""",
+        da wur- de sie so zor- nig, | und schimpf- te mit der Katz', | ron, ron,
+        und schimpf- te mit der Katz'.""",
       zh="""
         牧 羊 女 她 生 了 气， | 咕 噜 噜 噜， 啪 嗒 啪 嗒 砰，
-        牧 羊 女 她 生 了 气， | 打 死 了 小 猫 咪， | 噜， 噜，
-        打 死 了 小 猫 咪。""",
+        牧 羊 女 她 生 了 气， | 数 落 了 小 猫 咪， | 噜， 噜，
+        数 落 了 小 猫 咪。""",
     ),
   ],
   niveaux={
