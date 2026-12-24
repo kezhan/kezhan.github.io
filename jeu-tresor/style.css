@@ -429,6 +429,38 @@ button.entree:active { transform: translateY(.3rem); }
 .cadeau::before { content: ""; position: absolute; left: -.3rem; right: -.3rem; top: -.5rem; height: 1.1rem; border-radius: .3rem; background: linear-gradient(90deg, transparent 42%, #fff 42% 58%, transparent 58%), #b3302a; }
 #confettis { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9; }
 
+/* =====================================================================================
+   l'âge exact : les six petites îles (3) et les dix grandes (9)
+   ===================================================================================== */
+#autresIles { vertical-align: middle; height: max(5rem, 44px); padding: 0 2rem; margin-left: 1rem; border-radius: 3rem; background: var(--papier); color: var(--encre); font-weight: 700; font-size: max(2rem, 14px); box-shadow: 0 .4rem 0 rgba(0, 0, 0, .3); }
+#autresIles[hidden] { display: none; }
+body[data-palier="3"] .mer { max-width: 84rem; } body[data-palier="3"] #iles { grid-template-columns: repeat(3, 1fr); } body[data-palier="3"] #iles li:nth-child(6) { order: 4; } body[data-palier="3"] #iles li:nth-child(5) { order: 5; } body[data-palier="3"] #iles li:nth-child(4) { order: 6; }
+body[data-palier="3"] #iles li:nth-child(-n+3) { order: 0; }
+.rappel b { color: var(--rouge); font-weight: 800; }
+.planG { flex: 1 1 0; align-self: stretch; min-height: 0; display: grid; place-items: center; }
+.planG svg { max-width: 100%; max-height: 100%; min-height: 0; }
+.planG > svg { width: 100%; height: 100%; position: relative; }
+.planG { position: relative; } .planG > svg { position: absolute; inset: 0; }
+.planG text { font-family: inherit; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+.planG text.plaque { paint-order: stroke; stroke: #fff; stroke-width: 1.8px; stroke-linejoin: round; }
+.planG .cote { stroke: #3a2a1c; stroke-width: .7; stroke-dasharray: 2 1.4; fill: none; } .planG .mesure { stroke: var(--rouge); stroke-width: 1.4; fill: none; }
+.planG .cercle { stroke-width: 1; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; } .planG .cercle.la { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .8s; }
+.travail > p.aide.juste { color: #1b6d49; box-shadow: inset 0 0 0 .3rem #9ed6b5; }
+.regle.cm i { width: 5.4rem; height: 2.4rem; } .regle.cm { text-align: center; }
+.reponses.longues button { width: 100%; font-size: 2.6rem; height: max(6rem, 44px); }
+.reponses.lettres { gap: 1rem; } .reponses.lettres button { min-width: max(5.6rem, 44px); }
+.reponses.profils { flex-direction: column; flex-wrap: nowrap; } .reponses.profils button { position: relative; width: 100%; height: auto; padding: .6rem 1rem .6rem 5rem; } .reponses.profils button svg { display: block; width: 100%; max-height: 10rem; } .reponses.profils button b { position: absolute; left: 1.4rem; top: 50%; transform: translateY(-50%); }
+.cartes3 { width: 100%; } .reponses.echelles { flex-direction: column; align-items: center; gap: 2rem; } .reponses.echelles button { width: 44rem; max-width: 100%; height: max(9rem, 52px); font-size: 4.4rem; }
+.indices.compas li { padding: 0; min-height: 0; background: none; box-shadow: none; } .indices.compas li::before { display: none; }
+.indice { flex: 1; display: flex; align-items: center; gap: 1rem; min-height: max(6rem, 44px); padding: .4rem 1.2rem; border-radius: 1.2rem; background: #fff; font-size: max(2.1rem, 14px); font-weight: 500; line-height: 1.1; text-align: left; box-shadow: 0 .4rem 0 rgba(120, 80, 20, .3), inset 0 0 0 .35rem var(--ici); }
+.indice.i0 { --ici: var(--rouge); } .indice.i1 { --ici: var(--bleu); } .indice.i2 { --ici: #1f8a5b; } .indice b { white-space: nowrap; font-weight: 800; color: var(--ici); } .indice[aria-pressed="true"] { background: #fff3c4; }
+.trace .axe { stroke: var(--encre); stroke-width: .07; }
+.geo .plateauC { background: #cfeaf2; } .geo .etq { font-size: calc(var(--c) * .3); } .noeuds.geo .etq.bas, .noeuds.geo .etq.gauche { font-size: max(calc(var(--c) * .27), 11px); white-space: nowrap; letter-spacing: -.02em; }
+.geo .etq.gauche { width: calc(var(--c) * .85); }
+.grosPoint.geo { font-size: 3.6rem; }
+.camp.n2 { grid-template-columns: repeat(2, auto); gap: 1.6rem 4rem; } .camp.n2 .vueHaut { width: 19rem; height: 19rem; }
+[class~="t-repere"] .reponses.points button { font-size: max(2.2rem, 14px); padding: 0 .4rem; width: 48%; }
+
 /* ---------- écran haut et étroit (téléphone debout) ---------- */
 @media (max-aspect-ratio: 1/1) {
   html { font-size: min(calc(100vw / 66), calc(100vh / 116)); }
@@ -483,6 +515,10 @@ button.entree:active { transform: translateY(.3rem); }
   .brevet .tampon { position: static; margin: 0 auto 2rem; width: max-content; }
   .brevet .haut { font-size: max(1.9rem, 12px); padding: 1.2rem 1.6rem; } .brevet .haut span { font-size: max(1.6rem, 12px); }
   #objet { width: 24rem; height: 24rem; }
+  body[data-palier="3"] #iles { grid-template-columns: repeat(2, 1fr); } body[data-palier="3"] #iles li:nth-child(n) { order: 0; } body[data-palier="3"] #iles li:nth-child(4) { order: 1; } body[data-palier="3"] #iles li:nth-child(3) { order: 2; } body[data-palier="3"] #iles li:nth-child(n+5) { order: 3; }
+  .reponses.lettres button { min-width: max(7rem, 44px); } .reponses.profils { flex-direction: row; flex: 1 1 100%; } .reponses.profils button { flex: 1; min-width: 0; padding: .6rem .6rem 3.6rem; } .reponses.profils button b { left: 0; right: 0; top: auto; bottom: .6rem; transform: none; font-size: 2.6rem; }
+  .indices.compas { flex: 1 1 100%; } .reponses.longues { flex: 1 1 100%; flex-direction: column; } .grosPoint.geo { font-size: 3.4rem; } .outil p.rappel { flex: 1 1 24rem; font-size: max(1.9rem, 13px); }
+  .regle.cm { flex: 1 1 100%; justify-content: center; }
 }
 
 /* ---------- moins de mouvement ---------- */
@@ -518,4 +554,11 @@ button.entree:active { transform: translateY(.3rem); }
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .halo { box-shadow: 0 0 0 .6rem var(--or) !important; }
   .c.halo { box-shadow: inset 0 0 0 calc(var(--c) * .14) var(--or) !important; background: #ffe9a6 !important; }
+}
+/* téléphone couché : les grandes îles gardent toutes leurs réponses dans le panneau */
+@media (orientation: landscape) and (max-height: 500px) {
+  .m-profil .outil h3, .t-indices .outil h3 { display: none; }
+  .m-profil .reponses.profils { gap: .7rem; } .m-profil .reponses.profils button { padding: .3rem 1rem .3rem 5rem; } .m-profil .reponses.profils button svg { height: 7.4rem; }
+  .t-indices .outil { width: 48rem; gap: .5rem; padding: .8rem; } .t-indices .boiteRose.petite { width: 9rem; height: 9rem; }
+  .t-indices .reponses.lettres { gap: .5rem; flex-wrap: nowrap; }
 }
