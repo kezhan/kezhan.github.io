@@ -162,7 +162,7 @@ body[data-age="4"] #suite { min-width: 4.4em; min-height: 3.2em; }
   #choix { grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); width: min(100%, 56em); }
   #choix.images .rep { min-height: 5em; } #choix.images .rep .signe { width: 3em; height: 3em; } #choix.images .rep img { width: 4em; height: 4em; } body[data-age="4"] #choix.images .rep { min-height: 5.4em; }
   .outil { font-size: 1.05em; } .outil.geant { font-size: 1.2em; min-height: 3.4em; }
-  .clavier { grid-template-columns: repeat(14, minmax(44px, 3.6em)); }
+  .clavier { grid-template-columns: repeat(15, minmax(44px, 3.6em)); }
   #cherche img { width: 4.6em; height: 4.6em; }
 }
 @media (max-height: 520px), (min-aspect-ratio: 5/4) {

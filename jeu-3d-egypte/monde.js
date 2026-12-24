@@ -336,7 +336,7 @@ function tombeau() {
   const tp = texture(plafond(), 0); tp.wrapS = tp.wrapT = THREE.RepeatWrapping; tp.repeat.set(3, 1.1); const pl = plan(L, 2.6, tp, 0, H, -P / 2 + 1.3, 0); pl.rotation.x = Math.PI / 2; pl.castShadow = false; g.add(pl);
   for (const [x, z, l, p] of [[0, -P / 2 - .31, L + 1.2, .6], [L / 2 + .31, 0, .6, P], [-L / 2 - .31, 0, .6, P]]) { const e = boite(l, H, p, 'pierre'); teinte(e, [.5, .36, .22]); e.position.set(x, 0, z); g.add(e); }
   M.sarcophage = pose1(g, 'sarcophage', 0, 0, -.35, 0, .92); M.statues = {};
-  for (const n in DIEUX) { const [x, z, ry] = DIEUX[n], s = boite(1.05, .42, 1.05, 'calcaire'); teinte(s, [.8, .64, .42]); s.position.set(x, 0, z); s.rotation.y = ry; if (n !== 'anubis') g.add(s); const o = pose1(g, n, x, n === 'anubis' ? 0 : .42, z, ry, n === 'anubis' ? 1.05 : ['horus', 'bastet'].includes(n) ? .92 : 1); o.userData.dieu = n; M.statues[n] = o; }
+  for (const n in DIEUX) { const [x, z, ry] = DIEUX[n], s = boite(1.05, .42, 1.05, 'calcaire'); teinte(s, [.8, .64, .42]); s.position.set(x, 0, z); s.rotation.y = ry; if (n !== 'anubis') g.add(s); const o = pose1(g, n, x, n === 'anubis' ? 0 : .42, z, ry, n === 'anubis' ? 1.05 : ['horus', 'bastet'].includes(n) ? .92 : 1); o.userData.dieu = n; o.userData.socle = s; M.statues[n] = o; }
   M.lampes = [pose1(g, 'lampe', -2.35, 0, -2.2, 0, 1.2), pose1(g, 'lampe', 2.35, 0, -2.2, 0, 1.2)];
   pose1(g, 'coffre', -2.3, 0, 1.95, .5, .9); pose1(g, 'vases', 2.35, 0, 2.05, -.3, .95); return g;
 }

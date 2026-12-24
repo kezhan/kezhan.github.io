@@ -134,7 +134,7 @@ class Course {
 
   // --- la caméra : v = { l: lieu, c, az, el, r, ombre, d: les réglages en écran debout }
   async vue(v, duree = 1.5) {
-    this.haut = this.bas = 0; const cadre = () => { mesure(); const m = vue.marge, w = { ...v, ...(innerHeight > innerWidth ? v.d : null) }; if (typeof w.r === 'function') w.r = w.r((innerWidth - m.g - m.d) / (innerHeight - m.h - m.b)); return w; }, w = cadre(), change = M.lieu !== v.l;
+    this.haut = this.bas = 0; const cadre = () => { mesure(); const m = vue.marge, w = { ...v, ...(innerHeight > innerWidth ? v.d : innerHeight <= 520 ? v.b : null) }; if (typeof w.r === 'function') w.r = w.r((innerWidth - m.g - m.d) / (innerHeight - m.h - m.b)); return w; }, w = cadre(), change = M.lieu !== v.l;
     const f = () => { if (!this.vivante) return; va(v.l); this.ombre(v); regarde(w, change ? 0 : duree); };
     this.surTaille = () => { this.haut = this.bas = 0; regarde(cadre(), 0); }; if (change && this.entre) { await this.att(fondu(f)); } else { f(); if (vue.vol) await this.att(new Promise(ok => { const a = vue.vol, g = a.fin; a.fin = () => { g(); ok(); }; })); } this.entre = true; this.surPret();
   }
