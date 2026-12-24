@@ -112,9 +112,9 @@ Ce que le jeu affirme, et la valeur de référence.
 | Pour décoller, la poussée doit dépasser le poids | à poussée égale au poids, la fusée ne monte pas |
 | En orbite basse : 28 000 km/h à 400 km | 7,67 km/s = 27 600 km/h à 400 km |
 | Un tour de Terre en 1 h 30 ; 16 levers de Soleil par jour | 92 min ; 15,5 tours par jour |
-| À 400 km, la Terre attire presque aussi fort qu'au sol ; on flotte parce que tout tombe ensemble autour de la Terre | 8,7 m/s² contre 9,8 au sol (89 %) |
+| À 400 km, la Terre attire presque aussi fort qu'au sol ; on flotte parce que tout tombe ensemble autour de la Terre, pas parce qu'il n'y aurait plus de gravité | 8,7 m/s² contre 9,8 au sol (89 %) |
 | À 10 000 ou 20 000 km/h, la capsule retombe | le jeu intègre la vraie loi (µ = 398 600 km³/s², rayon 6 371 km) : 5,6 km/s à 400 km ne suffit pas |
-| Pas d'air, donc pas de son dans l'espace ; on se parle par radio | le son a besoin d'un milieu ; les ondes radio traversent le vide |
+| Pas de son dans le vide ; on se parle par radio | le son a besoin d'un milieu (air, eau, parois…) ; les ondes radio traversent le vide |
 | Brûlant au soleil, glacial à l'ombre | environ +120 °C et −150 °C en orbite |
 | Le sac à dos emporte l'air : plusieurs heures dehors | sorties de 6 à 8 heures |
 | Visière dorée contre l'éblouissement | visière couverte d'une très fine couche d'or |
@@ -125,13 +125,13 @@ Ce que le jeu affirme, et la valeur de référence.
 | La Lune dessinée « à la bonne taille » | diamètre 3 474 km = 0,273 Terre (valeur utilisée) |
 | La station vole presque mille fois plus près que la Lune | 384 400 / 400 = 961 |
 | En voiture sur l'autoroute sans s'arrêter : 4 mois | à 130 km/h : 2 957 h = 123 jours |
-| Environ trois jours de voyage vers la Lune | les équipages qui y sont allés (1968-1972) ont mis environ 3 jours |
-| Moteur éteint, la capsule continue : rien ne la freine dans le vide | principe d'inertie |
+| Environ trois jours de voyage vers la Lune | missions Apollo (1968-1972) : environ 3 jours ; un trajet moins direct peut durer plus longtemps |
+| Moteur éteint, la capsule continue : pas d'air pour la freiner ; la Terre la retient, puis la Lune l'attire | inertie et gravité |
 | Sur la Lune, la gravité est six fois plus faible | 1,62 m/s² contre 9,81 (16,5 %) ; valeur utilisée pour la descente et les sauts |
 | Saut de 30 cm sur Terre → 1 m 80 sur la Lune | à élan égal, la hauteur est inversement proportionnelle à la gravité |
 | 120 kg sur la balance sur Terre → 20 kg sur la Lune | la masse ne change pas, le poids est divisé par six |
-| Les empreintes restent des millions d'années | ni air, ni vent, ni pluie : seules les micrométéorites les effacent, très lentement |
-| 4 ans : la Terre est bleue, la Lune grise et pleine de trous tourne autour de la Terre, le Soleil est une étoile toute proche | — |
+| Les empreintes peuvent rester des millions d'années | ni air, ni vent, ni pluie : seules les micrométéorites les effacent, très lentement |
+| 4 ans : la Terre est bleue, la Lune grise et pleine de trous tourne autour de la Terre, le Soleil est une étoile, bien plus proche que les autres ; on ne le regarde jamais en face | — |
 
 Simplifications voulues (elles ne sont pas présentées comme des faits) : la fusée est imaginaire (300 t, poussées
 de 150 à 410 t, vitesses et altitudes de séparation simplement plausibles) ; l'amarrage tolère 0,8 m/s et
