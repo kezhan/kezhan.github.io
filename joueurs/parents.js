@@ -63,12 +63,12 @@
     $('encore').hidden = l.length <= combien;
     // ce que l'enfant sait en calcul et en français : c'est ce qui décide des points
     savoirs(j, Calcul, 'savoirs', 's', 'calcul', 'Une réponse juste rapporte jusqu’à 5 points quand le calcul est nouveau, puis de moins en moins, et rien quand il est su. Une erreur ne coûte rien quand on apprend, et jusqu’à 3 points (1 avant 6 ans) sur un calcul déjà su.', 'Rien encore : les calculs du Sentier, des dragons et des potions s’inscriront ici.');
-    savoirs(j, Francais, 'francais', 'f', 'français', 'La même règle que pour le calcul. Ici, l’enfant choisit parmi plusieurs réponses : il peut tomber juste par hasard, alors il faut un peu plus de réponses pour dire « su ».', 'Rien encore : les réponses de La chasse aux mots, de La fabrique des syllabes et du Cirque des mots s’inscriront ici.');
+    savoirs(j, Francais, 'francais', 'f', 'français', 'La même règle que pour le calcul. Ici, l’enfant choisit parmi plusieurs réponses : il peut tomber juste par hasard. « Sans doute su » veut dire qu’il n’a encore eu qu’une ou deux questions là-dessus.', 'Rien encore : les réponses de La chasse aux mots, de La fabrique des syllabes et du Cirque des mots s’inscriront ici.');
     reperes(j);
   }
   function savoirs(j, C, lieu, p, matiere, avec, sans) {
     var sv = $(lieu), vus = C.bilan(j.id).filter(function (x) { return x.vu; }).reverse(); sv.textContent = ''; $(p + 'Titre').textContent = 'Ce que ' + j.nom + ' sait en ' + matiere; $(p + 'Texte').textContent = vus.length ? avec : sans;
-    vus.forEach(function (x) { var r = creer('tr'), v = C.gain(x.h), t = creer('td'), g = creer('span', x.m >= 0.8 ? 'Su' : x.m >= 0.5 ? 'Presque su' : 'En train d’apprendre'); r.appendChild(creer('td', x.nom)); t.appendChild(g); r.appendChild(t); r.appendChild(creer('td', String(x.justes), 'n')); r.appendChild(creer('td', String(x.erreurs), 'n')); r.appendChild(creer('td', v ? '+' + v : '0', 'n')); sv.appendChild(r); });
+    vus.forEach(function (x) { var r = creer('tr'), v = C.gain(x.h), t = creer('td'), g = creer('span', x.m >= 0.8 ? p === 'f' && x.justes + x.erreurs < 3 ? 'Sans doute su' : 'Su' : x.m >= 0.5 ? 'Presque su' : 'En train d’apprendre'); r.appendChild(creer('td', x.nom)); t.appendChild(g); r.appendChild(t); r.appendChild(creer('td', String(x.justes), 'n')); r.appendChild(creer('td', String(x.erreurs), 'n')); r.appendChild(creer('td', v ? '+' + v : '0', 'n')); sv.appendChild(r); });
     sv.parentNode.hidden = !vus.length;
   }
 
@@ -88,7 +88,7 @@
     var t = $(table); t.textContent = '';
     P.MATIERES.forEach(function (m) { if (m.id === id) m.notions.forEach(function (x) {
       var tr = creer('tr'), v = x.savoirs.map(function (k) { return par[k]; }).filter(function (y) { return y.vu; }), bas = Math.min.apply(null, v.map(function (y) { return y.m; }));
-      tr.appendChild(creer('th', x.nom)); colonnes(tr, x, m.seul); var d = creer('td', !v.length ? 'pas encore vu' : bas >= 0.8 ? 'su' : bas >= 0.5 ? 'presque su' : 'en train d’apprendre'); d.setAttribute('data-pays', 'Ici'); tr.appendChild(d); t.appendChild(tr);
+      tr.appendChild(creer('th', x.nom)); colonnes(tr, x, m.seul); var d = creer('td', !v.length ? 'pas encore vu' : bas >= 0.8 ? m.choix && v.some(function (y) { return y.justes + y.erreurs < 3; }) ? 'sans doute su' : 'su' : bas >= 0.5 ? 'presque su' : 'en train d’apprendre'); d.setAttribute('data-pays', 'Ici'); tr.appendChild(d); t.appendChild(tr);
     }); });
   }
   function reperes(j) {
