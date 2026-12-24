@@ -186,5 +186,120 @@ var CONTROLES = {
 titre('Les faux mots du « son caché » (jamais affichés : seul le graphème l’est), à relire : aucun ne doit être un vrai mot');
 console.log('  ' + Object.keys(formes).sort().join(' '));
 
+/* ---------- Les petits sacs (3 ans) et les grands sacs (9 à 12 ans) ---------- */
+var P = require('./petits.js'), G = require('./grands.js'), GRAND_LEXIQUE = new Set(require('./lexique-grands.js')), B9 = G.brut;
+function connus(t, ou, sauf) { motsDe(t).map(function (w) { return w.replace(/^-|…/g, ''); }).filter(Boolean).forEach(function (w) { dire(LEXIQUE.has(w) || GRAND_LEXIQUE.has(w) || (sauf || []).indexOf(w) >= 0, ou, '« ' + w + ' » n’est dans aucun lexique'); }); }
+function propre(t, ou) {      // ce qui s'affiche ou se dit : typographie, rien d'oublié
+  dire(typeof t === 'string' && t.length > 1 && !/undefined|null|NaN|\[object/.test(t), ou, 'texte vide ou abîmé : ' + t);
+  dire(t.indexOf("'") < 0 && !/\s$|^\s|  /.test(t), ou, 'typographie : ' + t); dire(!/[^\s][;!?»](?!…)/.test(t.replace(/___/g, 'x')) && !/[^\s]:/.test(t) && !/«\S/.test(t), ou, 'espace manquante : ' + t);
+  dire((t.match(/«/g) || []).length === (t.match(/»/g) || []).length, ou, 'guillemets : ' + t);
+}
+
+titre('Les petits sacs (3 ans)');
+function dits(k) { return (MOTS[k].so || MOTS[k].s).map(M.dit); }
+var JUSTE3 = {   // on retrouve la réponse sans regarder « bon » : la liste des images qui conviennent
+  ecoute: function (q) { return q.choix.filter(function (k) { return q.texte === 'Où est ' + M.le(k) + ' ?'; }); },
+  bruits: function (q) { return q.choix.filter(function (k) { return q.texte.indexOf('« ' + P.brut.BRUITS[k] + ' »') > 0; }); },
+  moud: function (q) { var m = /« (.*) »/.exec(q.texte[1])[1].toLowerCase(); return q.choix.filter(function (k) { return dits(k).join('… ') === m; }); },
+  echo: function (q) { return q.choix.filter(function (k) { return M.rime(k) === M.rime(q.cible); }); },
+  tete: function (q) { var m = /« (.*) »/.exec(q.texte[1])[1]; return q.choix.filter(function (k) { return dits(k)[0] === m; }); },
+  long: function (q) { var n = Math.max.apply(null, q.choix.map(function (k) { return dits(k).length; })); return q.choix.filter(function (k) { return dits(k).length === n; }); }
+};
+P.sacs.forEach(function (sac) {
+  dire(D.listes.pains.indexOf(sac.pain) >= 0, sac.id, 'pain inconnu'); connus(sac.titre + ' ' + sac.quoi, sac.id, ['teau']);
+  [1, 2, 3].forEach(function (niv) {
+    var vus = {}, n, avant = erreurs;
+    for (n = 0; n < 400 && erreurs < avant + 5; n++) {
+      var serie = P.fabriques[sac.id](niv, graine(n + niv * 500)), ou = '3 ans, ' + sac.id + ' ' + niv;
+      dire(serie.length === P.longueur && unique(serie.map(function (q) { return q.bon; })), ou, 'série : ' + serie.map(function (q) { return q.bon; }));
+      serie.forEach(function (q) {
+        dire(q.choix.length === 2 && q.choix[0] !== q.choix[1] && q.choix.every(function (k) { return MOTS[k] && (!MOTS[k].grand || sac.id === 'bruits'); }), ou, 'deux images : ' + q.choix);
+        dire(JUSTE3[sac.id](q).join() === q.bon, ou, 'une seule bonne réponse : ' + q.choix + ' ; ' + q.texte);
+        [q.texte, q.oui, q.non].forEach(function (t) { [].concat(t).forEach(function (u) { propre(u, ou); }); }); vus[q.choix.slice().sort().join('-') + q.bon] = 1;
+      });
+    }
+    console.log('  ' + (erreurs > avant ? 'FAUX ' : 'ok   ') + sac.titre + ' · niveau ' + niv + ' : ' + Object.keys(vus).length + ' questions différentes');
+  });
+});
+
+titre('Les grands sacs : les listes');
+var alpha = new Intl.Collator('fr', { sensitivity: 'base' });
+[1, 2, 3].forEach(function (n) {
+  B9.DICO[n].forEach(function (t) {
+    dire(unique(t.map(G.nu)) && t.length >= (n === 1 ? 3 : 4), 'dictionnaire', 'groupe : ' + t);
+    dire(t.every(function (m) { return G.nu(m).slice(0, n) === G.nu(t[0]).slice(0, n); }), 'dictionnaire ' + n, 'les ' + n + ' premières lettres doivent être les mêmes : ' + t);
+    if (n < 3) dire(unique(t.map(function (m) { return G.nu(m).charAt(n); })), 'dictionnaire ' + n, 'lettre ' + (n + 1) + ' en double : ' + t);
+    else dire(t.some(function (m) { return m !== t[0] && G.nu(m).indexOf(G.nu(t[0])) === 0; }), 'dictionnaire 3', 'le premier mot doit être le début d’un autre : ' + t);
+    connus(t.join(' '), 'dictionnaire');
+  });
+  var defs = {}; B9.MORCEAUX[n].forEach(function (m) { defs[m[0].join('')] = 1; });
+  B9.MORCEAUX[n].forEach(function (m) {
+    var mot = m[0].join(''), pieces = m[0].concat(m[2]); connus(mot + ' ' + m[1], 'morceaux'); propre(m[1], mot); dire(m[0].length === (n === 3 ? 3 : 2) && unique(pieces), mot, 'morceaux');
+    pieces.forEach(function (x) { if (m[0].indexOf(x) < 0) dire(!!(B9.DEVANT[x] || B9.DERRIERE[x]), mot, 'le morceau en trop « ' + x + ' » n’a pas d’explication'); });
+    // tout autre mot connu qu'on peut fabriquer doit avoir un autre sens : il est défini à part, ou on le montre à relire
+    (function essai(pris) { if (pris.length === m[0].length) { var x = pris.join(''); if (x !== mot && (LEXIQUE.has(x) || GRAND_LEXIQUE.has(x)) && !defs[x]) console.log('  à relire : « ' + mot + ' » (' + m[1] + ') et « ' + x + ' »'); return; } pieces.forEach(function (p) { if (pris.indexOf(p) < 0) essai(pris.concat(p)); }); })([]);
+  });
+  // les homophones : la grammaire de chaque phrase confirme la réponse
+  var TEST = { peux: /^(Je|Tu) ___|, (je|tu) ___/, peut: /^(Il|Elle|On) ___/, peu: /(très|un) ___/, leurs: /___ \S+s\b/, 'l’a': /(Nina|Papa) ___ (lu|réparé) /, 's’est': /(chat|Elle) ___ (endormi|levée) /, pesez: /Vous ___/, nagez: /Vous ___/, 'pesé': / a ___/, 'nagé': /J’ai ___/, peser: /Il faut ___/, nager: /allons ___/,
+    la: /___ (porte|lune)/, 'ou': /(du lait|à pied) ___ (du|à)/, quant: /___ à moi/, 'l’heure': /C’est ___ de/ };
+  B9.HOMO[n].forEach(function (h) {
+    dire(h[0].split('___').length === 2 && unique([h[1]].concat(h[2])), h[0], 'phrase'); connus(h[0] + ' ' + h[1] + ' ' + h[2].join(' '), 'homophones'); propre(h[0], 'homophones');
+    [h[1]].concat(h[2]).forEach(function (x) { dire(!!G.regle(x), h[0], 'pas de règle pour ' + x); dire(/^___/.test(h[0]) === (x.charAt(0) !== x.charAt(0).toLowerCase()), h[0], 'majuscule : ' + x); });
+    var b = h[1].toLocaleLowerCase('fr-FR'); if (TEST[b]) dire(TEST[b].test(h[0]), h[0], 'la phrase ne confirme pas « ' + b + ' »');
+    h[2].forEach(function (x) { x = x.toLocaleLowerCase('fr-FR'); if (TEST[x]) dire(!TEST[x].test(h[0]), h[0], 'la phrase accepte aussi « ' + x + ' »'); });
+  });
+  B9.NUANCES[n].forEach(function (t) { dire(unique(t[0]) && t[0].length >= 3 && t[0].length <= 4 && /^(du|de) /.test(t[1]), t[0].join(), 'nuance'); connus(t[0].join(' ') + ' ' + t[1] + ' ' + t[2], 'nuances'); });
+  B9.FIGURES[n].forEach(function (f) { connus(f.join(' '), 'expressions'); }); dire(unique([].concat.apply([], B9.FIGURES[n].map(function (f) { return [f[2], f[3]]; }))), 'expressions ' + n, 'deux fois le même sens');
+  B9.JUMEAUX[n].forEach(function (d) { dire(d.length === 2 && d[0][0] !== d[1][0], d[0][0], 'jumeaux'); d.forEach(function (m) { connus(m.join(' '), 'jumeaux'); dire(m[2].split('___').length === 2, m[0], 'un seul trou'); }); });
+});
+B9.PROCHES.forEach(function (p) { p.forEach(function (e) { dire([1, 2, 3].some(function (n) { return B9.FIGURES[n].some(function (f) { return f[1] === e; }); }), e, 'expression inconnue'); }); });
+B9.CONTRAIRES.concat(B9.SYNONYMES).forEach(function (c) { connus(c[0] + ' ' + c[1], 'sens'); c[2].forEach(function (x) { dire(!!B9.DEF[x], x, 'pas de définition'); connus(x + ' ' + B9.DEF[x], 'sens'); }); });
+B9.SENS.forEach(function (c) { connus(c[0], 'sens'); dire(motsDe(c[0]).filter(function (w) { return w === c[1]; }).length === 1, c[0], 'mot absent ou répété'); c[3].forEach(function (x) { dire(!!B9.DEF[x], x, 'pas de définition'); }); });
+(function () {      // les racines : on la retrouve dans ses deux mots ; chaque sens, chaque langue, chaque mot n'est qu'à un endroit
+  var r = B9.RACINES, cles = Object.keys(r); dire(unique(cles.map(function (k) { return r[k][0]; })), 'racines', 'deux racines avec le même sens');
+  cles.forEach(function (k) { r[k][1].forEach(function (m) { dire(G.nu(m).indexOf(G.nu(k)) >= 0, k, 'racine absente de ' + m); connus(m, 'racines'); }); });
+  Object.keys(B9.SAVANTS).forEach(function (m) { connus(m + ' ' + B9.SAVANTS[m][0], 'mots savants'); (B9.SAVANTS[m][1].match(/« (\S+) »/g) || []).forEach(function (x) { var p = G.nu(x.replace(/[«» ]/g, '')); dire(G.nu(m).indexOf(p) >= 0, m, 'morceau absent : ' + p); }); });
+  Object.keys(B9.ADJECTIFS).forEach(function (m) { connus(m + ' ' + B9.ADJECTIFS[m].join(' '), 'adjectifs'); }); dire(unique(Object.keys(B9.ADJECTIFS).map(function (m) { return B9.ADJECTIFS[m][0]; })), 'adjectifs', 'deux adjectifs pour un nom');
+  var l = B9.LANGUES, tous = [].concat.apply([], Object.keys(l).map(function (k) { return l[k][1]; })); dire(unique(tous), 'voyages', 'un mot dans deux langues'); connus(tous.join(' '), 'voyages');
+  B9.VOYAGES.forEach(function (v) { dire(l[v[1]][1].indexOf(v[0]) >= 0, v[0], 'langue'); dire(v[3].every(function (x) { return l[x] && x !== v[1]; }) && unique(v[3]), v[0], 'autres langues'); connus(v[2], 'voyages'); });
+  dire(unique(B9.RETOURS.map(function (x) { return x[1]; })), 'retours', 'double'); B9.RETOURS.forEach(function (x) { connus(x.join(' '), 'retours'); });
+})();
+console.log('  ' + GRAND_LEXIQUE.size + ' mots dans le lexique des petits et des grands sacs');
+
+titre('Les grands sacs : les séries (400 tirages par sac et par niveau)');
+// La bonne réponse, retrouvée depuis la question affichée et les tables.
+var JUSTE9 = {
+  homo: function (q, n) { var h = B9.HOMO[n].filter(function (x) { return x[0] === q.phrase; }); return h.length === 1 ? h[0][1] : ''; },
+  contraire: function (q, n) { var t = n === 3 ? B9.SENS.filter(function (x) { return x[0] === q.phrase.replace(/[«»] ?/g, '').replace(' .', '.'); }) : (n === 1 ? B9.CONTRAIRES : B9.SYNONYMES).filter(function (x) { return '« ' + x[0] + ' »' === q.phrase; }); return t.length === 1 ? t[0][n === 3 ? 2 : 1] : ''; },
+  figure: function (q, n) { return B9.FIGURES[n].filter(function (f) { return f[0] === q.phrase; })[0][2]; },
+  racine: function (q, n) { return n === 1 ? B9.RACINES[q.racine][0] : n === 2 ? Object.keys(B9.SAVANTS).filter(function (m) { return B9.SAVANTS[m][0] === q.phrase; }).join() : Object.keys(B9.ADJECTIFS).filter(function (m) { return q.consigne.indexOf('« ' + B9.ADJECTIFS[m][0] + ' »') > 0; }).join(); },
+  voyage: function (q, n) { return n === 1 ? q.choix.filter(function (l) { return B9.LANGUES[l][1].some(function (m) { return q.consigne.indexOf('« ' + m + ' »') > 0; }); }).join() : n === 2 ? q.choix.filter(function (m) { return B9.LANGUES[q.langue][1].indexOf(m) >= 0; }).join() : q.choix.filter(function (v) { return B9.RETOURS.some(function (r) { return r[1] === v && q.phrase.toLowerCase().indexOf(r[0]) > 0; }); }).join(); },
+  presque: function (q, n) { return [].concat.apply([], B9.JUMEAUX[n]).filter(function (m) { return m[2] === q.phrase; }).map(function (m) { return m[0]; }).join(); }
+};
+dire(G.ages.length === G.sacs.length && G.ages.every(function (a, i) { return !i || a >= G.ages[i - 1]; }), 'âges', 'un âge par sac, dans l’ordre');
+G.sacs.forEach(function (sac) {
+  dire(D.listes.pains.indexOf(sac.pain) >= 0 && !!M.pains[sac.pain], sac.id, 'pain inconnu'); connus(sac.titre + ' ' + sac.quoi, sac.id);
+  [1, 2, 3].forEach(function (niv) {
+    var vus = {}, n, avant = erreurs, ou = 'grand sac ' + sac.id + ' ' + niv;
+    for (n = 0; n < 400 && erreurs < avant + 5; n++) {
+      var serie = G.fabriques[sac.id](niv, graine(n + niv * 700));
+      dire(serie.length === G.longueur && unique(serie.map(function (q) { return q.cle; })), ou, 'série de six questions différentes : ' + serie.map(function (q) { return q.cle; }));
+      serie.forEach(function (q) {
+        vus[q.cle] = 1; propre(q.regle, ou); dire(/[.!?]$/.test(q.regle), ou, 'règle sans point : ' + q.regle);
+        if (q.t === 'qcm') {
+          dire(q.choix.length >= 2 && unique(q.choix) && q.choix.indexOf(q.bon) >= 0, ou, 'choix : ' + q.choix); dire(JUSTE9[sac.id](q, niv) === q.bon, ou, 'bonne réponse : ' + q.bon + ' (' + q.phrase + ')');
+          q.choix.forEach(function (c) { if (c !== q.bon) { propre(q.pq[c] || '', ou); dire(/[.!?]$/.test(q.pq[c] || ''), ou, 'pas d’explication pour ' + c); } }); dire(!q.pq[q.bon] && Object.keys(q.pq).length === q.choix.length - 1, ou, 'explications : ' + Object.keys(q.pq));
+          propre(q.phrase, ou); propre(q.consigne, ou);
+        } else {
+          propre(q.indice, ou); var reste = q.pieces.slice(); q.solution.forEach(function (x) { var i = reste.indexOf(x); dire(i >= 0, ou, 'pièce absente : ' + x); reste.splice(i, 1); }); dire(unique(q.pieces) && q.pieces.slice(0, q.solution.length).join('|') !== q.solution.join('|') || sac.id === 'morceaux', ou, 'déjà rangé : ' + q.pieces);
+          if (sac.id === 'dico') { dire(q.solution.slice().sort(alpha.compare).join() === q.solution.join(), ou, 'ordre du dictionnaire : ' + q.solution); }
+          if (sac.id === 'morceaux') dire(q.solution.join('') === q.texte && reste.length === 2, ou, 'morceaux'); else { dire(!reste.length, ou, 'pièce en trop'); q.solution.forEach(function (a, i) { q.solution.slice(i + 1).forEach(function (b) { propre(q.conseil(a, b), ou); }); }); }
+        }
+      });
+    }
+    console.log('  ' + (erreurs > avant ? 'FAUX ' : 'ok   ') + sac.titre + ' · niveau ' + niv + ' : ' + Object.keys(vus).length + ' questions différentes');
+  });
+});
+
 console.log('\n' + (erreurs ? erreurs + ' erreur(s) sur ' + total + ' contrôles.' : 'Tout est bon : ' + total + ' contrôles.'));
 process.exit(erreurs ? 1 : 0);

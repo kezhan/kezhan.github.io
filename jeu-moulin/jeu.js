@@ -1,26 +1,37 @@
 /* Le moulin à mots : syllabes, sons et mots à moudre, pour les enfants de 4 et 7 ans.
+ * Avec un joueur, le moulin suit son âge exact : de petits sacs à 3 ans (petits.js), de grands sacs de 9 à 12 ans (grands.js).
  * Les mots et la fabrique des questions sont dans donnees.js, les dessins dans dessins.js.
  * Rien n'est envoyé nulle part : la progression et l'étal du boulanger restent dans localStorage. */
 (function () {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
-  const M = window.MOULIN_DONNEES, D = window.MoulinDessins, MOTS = M.mots;
+  const M = window.MOULIN_DONNEES, D = window.MoulinDessins, MOTS = M.mots, P = window.MOULIN_PETITS, G = window.MOULIN_GRANDS;
   const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
   const maj = s => s.charAt(0).toLocaleUpperCase('fr-FR') + s.slice(1);
   const g = s => '« ' + s + ' »';   // entre guillemets français
   // Typographie : pas de retour à la ligne avant ! ? : ; ni à l'intérieur des guillemets.
-  const nb = t => String(t).replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+  const nb = t => String(t).replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\s)-(?=[a-zé])/g, '$1-\u2060');
   const NOMBRES = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six'];
 
   /* ---------- Mémoire ---------- */
   const CLE = 'jeu-moulin-v1';
-  let memo = { muet: false, age: '', niv: { 4: {}, 7: {} }, vu: { 4: {}, 7: {} } };
+  let memo = { muet: false, age: '', niv: { 4: {}, 7: {} }, vu: { 4: {}, 7: {} } };   // et aussi 3 et 9 : les petits et les grands sacs
   try { const lu = JSON.parse(localStorage.getItem(CLE) || '{}'); memo = Object.assign(memo, lu); memo.niv = Object.assign({ 4: {}, 7: {} }, lu.niv); memo.vu = Object.assign({ 4: {}, 7: {} }, lu.vu);
-    ['niv', 'vu'].forEach(q => [4, 7].forEach(a => { if (!memo[q][a] || typeof memo[q][a] !== 'object') memo[q][a] = {}; })); }   // une sauvegarde abîmée ne casse pas le jeu
+    ['niv', 'vu'].forEach(q => [3, 4, 7, 9].forEach(a => { if (!memo[q][a] || typeof memo[q][a] !== 'object') memo[q][a] = {}; })); }   // une sauvegarde abîmée ne casse pas le jeu
    catch (e) { /* mode privé : on joue sans mémoire */ }
   const noter = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* rien */ } };
   let age = '';
-  const sacs = () => M.activites[age] || [];
+  // L'âge exact du joueur, quand il y en a un : il choisit les petits sacs (3 ans), les grands sacs (9 ans et plus) et le sac qui brille.
+  const JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  const cran = () => joueur() ? JR.difficulte() : 0;
+  const AGES = { 4: [3, 3.6, 4, 4.4, 4.8, 5.2], 7: [5.4, 6, 6.4, 6.7, 7, 7.4, 7.8], 9: G.ages };   // l'âge où chaque sac convient
+  const petit = () => age === '3' || age === '4';   // on ne lit pas encore : tout est dit
+  const sacs = () => age === '3' ? P.sacs : age === '9' ? G.sacs : M.activites[age] || [];
+  const fabriquer = (id, niveau) => age === '3' ? P.fabriques[id](niveau, Math.random) : age === '9' ? G.fabriques[id](niveau, Math.random) : M.fabriquer(id, niveau);
+  const avance = () => joueur() && AGES[age] ? JR.avance(AGES[age]) : 0;
+  const grands = () => !!joueur() && (cran() >= 8.8 || Object.keys(memo.niv[9]).length > 0 || M.activites[7].every(a => (+memo.niv[7][a.id] || 0) >= 3));
+  function choisirPorte(porte) { return porte === '4' && joueur() && cran() < 4 ? '3' : porte === '7' && grands() ? '9' : porte; }
   const nivFait = id => Math.min(3, Math.max(0, +memo.niv[age][id] || 0));
   const painsCuits = () => sacs().filter(a => nivFait(a.id) > 0).length;
 
@@ -106,11 +117,11 @@
   // Dit un texte. « fin » est appelée une seule fois, quand la voix a fini — ou, sans voix, après le temps de lire.
   let tour = 0, sourd = false;   // sourd : l’étal est ouvert par-dessus la question, la voix de la question attend
   function dire(texte, fin) {
-    const ici = tour, debut = Date.now(), mini = fin ? 650 + (texte || '').length * (age === '4' ? 38 : 30) : 0; let fait = false;
+    const ici = tour, debut = Date.now(), mini = fin ? 650 + (texte || '').length * (petit() ? 38 : 30) : 0; let fait = false;
     const clore = () => { if (fait) return; fait = true; if (fin && ici === tour) plusTard(fin, Math.max(60, mini - (Date.now() - debut))); };
     if (memo.muet || sourd || document.hidden || !('speechSynthesis' in window) || !texte) { clore(); return; }
     try {
-      speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte.replace(/[«»]/g, ' ').replace(/___/g, ' ')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = age === '4' ? .86 : .95; u.pitch = 1.08;
+      speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte.replace(/[«»]/g, ' ').replace(/___/g, ' ')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = petit() ? .86 : .95; u.pitch = 1.08;
       u.onend = clore; u.onerror = clore; speechSynthesis.speak(u);
       if (fin) setTimeout(clore, 1600 + texte.length * 95);   // filet de sécurité : certaines tablettes n'annoncent jamais la fin
     } catch (e) { clore(); }
@@ -138,7 +149,9 @@
     croix: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',
     paquet: '<svg viewBox="0 0 80 100" aria-hidden="true"><rect x="12" y="10" width="56" height="80" rx="8" fill="#e5503f" transform="rotate(-8 40 50)"/><rect x="12" y="10" width="56" height="80" rx="8" fill="#3b7bd6" transform="rotate(6 40 50)"/><rect x="12" y="10" width="56" height="80" rx="8" fill="#fdf6e3" stroke="#4a3526" stroke-width="3"/><path d="M40 28l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="#f2b01e" stroke="#4a3526" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 78h32" stroke="#4a3526" stroke-width="3" stroke-linecap="round"/></svg>'
   };
-  const IMAGE_SAC = { tape: 'tambour', debut: 'bateau', rime: 'chat', son: 'oreille', lettre: 'cube', assemble: 'moulin', syllabes: 'papillon', anagramme: 'tuiles', cache: 'hibou', famille: 'fleur', phrase: 'crayon', genre: 'lune', pluriel: 'etoile' };
+  const IMAGE_SAC = { tape: 'tambour', debut: 'bateau', rime: 'chat', son: 'oreille', lettre: 'cube', assemble: 'moulin', syllabes: 'papillon', anagramme: 'tuiles', cache: 'hibou', famille: 'fleur', phrase: 'crayon', genre: 'lune', pluriel: 'etoile',
+    ecoute: 'oreille', bruits: 'canard', moud: 'moulin', echo: 'chat', tete: 'bateau', long: 'elephant',
+    dico: 'cube', morceaux: 'tuiles', homo: 'perroquet', contraire: 'montagne', nuance: 'feu', figure: 'loup', racine: 'carotte', voyage: 'ballon', presque: 'champignon' };
   const epis = (n, sur) => '<span class="epis" aria-hidden="true">' + [1, 2, 3].slice(0, sur || 3).map(i => '<i class="' + (i <= n ? 'plein' : '') + '">' + D.objet('epi') + '</i>').join('') + '</span>';
 
   function montrer(ecran) {
@@ -146,16 +159,19 @@
     document.body.dataset.ecran = ecran;
     ['accueil', 'carte', 'jeu'].forEach(e => { $('#' + e).hidden = e !== ecran; });
     const r = $('#btn-retour'); r.hidden = ecran === 'accueil'; $('#btn-etal').hidden = ecran === 'accueil';
-    $('span', r).textContent = ecran === 'carte' ? 'Âge' : 'Moulin';
-    r.setAttribute('aria-label', ecran === 'carte' ? 'Changer d’âge' : 'Retour au moulin');
-    if (ecran !== 'jeu') $('#barre-centre').innerHTML = ecran === 'carte' ? '<span class="pastille">' + age + ' ans</span>' : '';
+    $('span', r).textContent = ecran === 'carte' ? joueur() ? 'Accueil' : 'Âge' : 'Moulin';
+    r.setAttribute('aria-label', ecran === 'carte' ? joueur() ? 'Retour à l’accueil' : 'Changer d’âge' : 'Retour au moulin');
+    if (ecran !== 'jeu') $('#barre-centre').innerHTML = ecran === 'carte' && !joueur() ? '<span class="pastille">' + age + ' ans</span>' : '';
     majEtal();
   }
   const majEtal = () => { if (age) { $('#compte-etal').textContent = painsCuits() + '/' + sacs().length; $('#btn-etal').setAttribute('aria-label', 'Voir l’étal du boulanger : ' + painsCuits() + ' sur ' + sacs().length); } };
 
   function carte() {
     montrer('carte');
-    const prochain = sacs().find(a => nivFait(a.id) === 0) || sacs().find(a => nivFait(a.id) < 3);
+    document.body.dataset.age = petit() ? '4' : '7'; document.body.classList.toggle('grands-sacs', age === '9');
+    const autre = $('#autrePage'); autre.hidden = !(age === '9' || age === '7' && grands()); autre.textContent = age === '9' ? 'Premiers sacs' : 'Grands sacs';
+    // celui qui brille : le premier pas encore moulu, à partir de ceux qui conviennent au joueur
+    const file = sacs().slice(avance()).concat(sacs().slice(0, avance())), prochain = file.find(a => nivFait(a.id) === 0) || file.find(a => nivFait(a.id) < 3);
     $('#sacs').innerHTML = sacs().map((a, i) => {
       const n = nivFait(a.id);
       return '<button type="button" class="sac' + (n >= 3 ? ' fini' : '') + (a === prochain ? ' prochain' : '') + '" data-id="' + a.id + '" style="--i:' + i + '" aria-label="' + a.titre + ' : ' + a.quoi + '. ' + (n >= 3 ? 'Les trois niveaux sont réussis.' : 'Niveau ' + (n + 1) + ' sur 3.') + '">' +
@@ -165,13 +181,13 @@
     $$('#sacs .sac').forEach(b => { b.onclick = () => { audio(); sons.clic(); const a = sacs().find(z => z.id === b.dataset.id); lancer(a, Math.min(3, nivFait(a.id) + 1)); }; });
     const mot = 'Choisis un sac de mots à moudre !' + (prochain ? ' Celui qui brille, c’est : ' + prochain.titre.replace(/ !$/, '') + '.' : '');
     $('#redire-carte').onclick = () => { audio(); dire(mot); };
-    if (age === '4') plusTard(() => dire(mot), 400);
+    if (petit()) plusTard(() => dire(mot), 400);
   }
 
   /* ---------- Une série : cinq ou six questions tirées d'un sac ---------- */
   let S = null, scene = null, redire = null;
   function lancer(act, niveau) {
-    S = { act: act, niv: niveau, serie: M.fabriquer(act.id, niveau), i: 0, fautes: 0, premiere: !memo.vu[age][act.id] };
+    S = { act: act, niv: niveau, serie: fabriquer(act.id, niveau), i: 0, fautes: 0, avant: 0, premiere: !memo.vu[age][act.id] };
     memo.vu[age][act.id] = 1; noter();
     montrer('jeu'); scene = $('#scene');
     $('#barre-centre').innerHTML = '<span class="pastille en-jeu"><span class="mini-moulin" id="mini-moulin">' + moulin(true) + '</span><b>' + nb(act.titre) + '</b><i>niveau ' + niveau + '</i></span>' +
@@ -180,7 +196,7 @@
   }
   function question() {
     toutArreter();
-    const q = S.serie[S.i]; S.gagne = false;
+    const q = S.serie[S.i]; S.gagne = false; S.avant = S.fautes;
     $$('#grains i').forEach((e, k) => { e.className = k < S.i ? 'fait' : k === S.i ? 'ici' : ''; });
     $('#grains').setAttribute('aria-label', 'Question ' + (S.i + 1) + ' sur ' + S.serie.length);
     scene.className = 'scene'; scene.innerHTML = ''; redire = null;
@@ -197,6 +213,7 @@
   // Bonne réponse : le moulin tourne, un grain de plus, et on passe à la suite (seul, ou avec la flèche s'il y a une règle à lire).
   function reussi(texte, attendre, voix) {
     sons.bon(); S.gagne = true;
+    if (joueur() && S.niv > nivFait(S.act.id)) JR.resultat(S.fautes === S.avant);   // un niveau déjà réussi ne compte plus
     const g1 = $$('#grains i')[S.i]; if (g1) g1.className = 'fait neuf';
     const mm = $('#mini-moulin'); if (mm) { mm.classList.remove('tourne'); void mm.offsetWidth; mm.classList.add('tourne'); }
     scene.classList.add('gagne');
@@ -205,7 +222,7 @@
       consigne(texte, voix);
       const b = document.createElement('button'); b.type = 'button'; b.className = 'continuer'; b.id = 'continuer'; b.setAttribute('aria-label', 'Continuer'); b.innerHTML = ICONES.fleche;
       scene.appendChild(b); b.onclick = () => { sons.clic(); suite(); }; plusTard(() => b.focus({ preventScroll: true }), 300);
-    } else consigne(texte, voix, () => plusTard(suite, age === '4' ? 500 : 350));
+    } else consigne(texte, voix, () => plusTard(suite, petit() ? 500 : 350));
   }
   // Une image de mot, en bouton. o.cible : la grande image de la question ; o.choix : une réponse possible ; l'étiquette (le mot écrit) reste cachée jusqu'à la bonne réponse.
   const carteMot = (k, o) => '<button type="button" class="carte-mot' + (o.choix ? ' choix" data-k="' + k : '') + '"' + (o.cible ? ' id="cible"' : '') + ' aria-label="' + (o.label || MOTS[k].m) + '">' +
@@ -254,6 +271,7 @@
 
   /* ---------- 4 ans : ça commence pareil, ça rime ---------- */
   function jeuImages(q) {
+    if (q.genre === 'petit') { jeuDeux(q); return; }
     const debut = q.genre === 'debut', mot = MOTS[q.cible].m; let fini = false, fautes = 0;
     scene.classList.add('sc-images');
     scene.innerHTML = '<div class="duo"><div class="cote-image">' + carteMot(q.cible, { cible: true, label: 'Écouter le mot : ' + mot }) + '</div>' +
@@ -275,6 +293,32 @@
         fautes++; faute(); b.classList.add('faux'); plusTard(() => { b.classList.remove('faux'); b.classList.add('eteinte'); b.disabled = true; }, 600);
         if (fautes >= 2 || q.choix.length === 2) $('.choix[data-k="' + q.bon + '"]', scene).classList.add('aide');
         consigne(debut ? g(maj(m)) + ' ne commence pas comme ' + g(mot) + '. Essaie encore !' : g(maj(m)) + ' ne rime pas avec ' + g(mot) + '. Essaie encore !');
+      };
+    });
+  }
+
+  /* ---------- 3 ans : deux images, une question dite ---------- */
+  const ecrit = t => Array.isArray(t) ? t[0] : t, dit = t => Array.isArray(t) ? t[1] : t;   // [ce qui s'écrit, ce qui se dit]
+  function jeuDeux(q) {
+    let fini = false;
+    scene.classList.add('sc-images', 'sc-deux');
+    scene.innerHTML = '<div class="duo"><div class="cote-image">' + (q.cible ? carteMot(q.cible, { cible: true, label: 'Écouter le mot : ' + MOTS[q.cible].m }) : '<button type="button" class="carte-mot ecouter" id="cible" aria-label="Écouter la question">' + D.objet(IMAGE_SAC[S.act.id] === 'moulin' ? 'moulin' : 'oreille') + '</button>') + '</div>' +
+      '<div class="cote-jeu"><div class="choix-images n2">' + q.choix.map(k => carteMot(k, { choix: true })).join('') + '</div></div></div>';
+    const image = k => $('.choix[data-k="' + k + '"]', scene);
+    // la question d'abord ; puis chaque image dit son nom (sauf quand il faut justement trouver le mot soi-même)
+    redire = () => { consigne(ecrit(q.texte), false); enchainer([{ t: dit(q.texte), e: $('#cible') }].concat(q.cible || q.epele ? q.choix.map(k => ({ t: q.epele ? P.epele(k, true) : maj(MOTS[k].m) + '.', e: image(k) })) : [])); };
+    redire();
+    $('#cible').onclick = () => { if (fini) return; audio(); toutArreter(); if (q.cible) dire(MOTS[q.cible].m); else redire(); };
+    $$('.choix', scene).forEach(b => {
+      b.onclick = () => {
+        if (fini || b.classList.contains('eteinte')) return; audio(); toutArreter();
+        if (b.dataset.k === q.bon) {
+          fini = true; b.classList.remove('aide'); b.classList.add('juste'); montrerEtiquettes('.juste .etiquette');
+          $$('.choix', scene).forEach(z => { z.disabled = true; if (z !== b) z.classList.add('eteinte'); });
+          reussi(ecrit(q.oui), false, dit(q.oui)); return;
+        }
+        faute(); b.classList.add('faux'); b.disabled = true; plusTard(() => { b.classList.remove('faux'); b.classList.add('eteinte'); }, 600);
+        image(q.bon).classList.add('aide'); consigne(ecrit(q.non), dit(q.non));
       };
     });
   }
@@ -325,7 +369,11 @@
     if (F === 'feminin') { haut = '<p class="transfo"><span>un ' + q.masculin + '</span><i aria-hidden="true">→</i><span>une ' + TROU + '</span></p>'; texte = 'Quel est le féminin ?'; voix = 'Un ' + q.masculin + '. Quel est le féminin ?'; }
     if (F === 'fin') { haut = '<p class="transfo"><span>' + un + q.singulier + '</span><i aria-hidden="true">→</i><span>des <span class="colle">' + q.singulier + TROU + '</span></span></p>'; texte = 'Au pluriel : ' + g('s') + ' ou ' + g('x') + ' ?'; voix = maj(un) + q.singulier + ', des ' + q.pluriel + '. Au pluriel, on écrit un s, ou un x ?'; }
     if (F === 'pluriel') { haut = '<p class="transfo"><span>' + un + q.singulier + '</span><i aria-hidden="true">→</i><span>des ' + TROU + '</span></p>'; texte = 'Comment écrit-on le pluriel ?'; }
-    scene.classList.add('sc-qcm', 'f-' + F); if (image) scene.classList.add('avec-image');
+    if (F === 'grand') {
+      let p = nb(q.phrase).replace('___', TROU); if (q.racine) p = p.replace(new RegExp(q.racine.replace(/[eé]/g, '[eéè]'), 'g'), '<b class="racine">$&</b>');
+      haut = '<p class="phrase">' + p + '</p>'; texte = q.consigne; voix = q.consigne + ' ' + q.phrase;
+    }
+    scene.classList.add('sc-qcm', 'f-' + F); if (q.longs) scene.classList.add('longs'); if (image) scene.classList.add('avec-image');
     scene.innerHTML = '<div class="qcm">' + (haut ? '<div class="tableau">' + haut + '</div>' : '') +
       '<div class="tuiles n' + q.choix.length + '">' + q.choix.map((c, i) => '<button type="button" class="tuile" data-i="' + i + '">' + c + '</button>').join('') + '</div></div>';
     // la première lettre (4 ans) : après la question, le meunier nomme chaque lettre proposée
@@ -345,6 +393,7 @@
           else if (F === 'cache') reussi('Oui ! ' + g(mot) + ' s’écrit avec ' + g(c) + '.', false, 'Oui ! ' + maj(mot) + '.');
           else if (F === 'famille') { b.classList.remove('juste'); b.classList.add('intrus'); $$('.tuile', scene).forEach(z => { if (z !== b) z.classList.add('parent'); }); reussi(g(maj(c)) + ' est l’intrus. Les autres sont de la famille de ' + g(q.famille[0]) + '.', true); }
           else if (F === 'phrase') { const p = q.phrase.replace('___', c); reussi(q.regle ? q.regle : p, !!q.regle, p); }
+          else if (F === 'grand') reussi(q.regle, true);
           else if (F === 'genre') reussi('Oui ! On dit ' + g(c + ' ' + q.texte) + '.', false, 'Oui ! ' + maj(c) + ' ' + q.texte + '.');
           else if (F === 'feminin') reussi('Oui ! Un ' + q.masculin + ', une ' + c + '.');
           else reussi(q.regle, true, maj(un) + q.singulier + ', des ' + (q.pluriel || c) + '.');
@@ -356,6 +405,7 @@
         else if (F === 'cache') consigne('Avec ' + g(c) + ', on ne lit pas ' + g(mot) + '. Écoute bien, et essaie encore !', 'Non. Écoute bien : ' + mot + '. Essaie encore !');
         else if (F === 'famille') consigne(g(maj(c)) + ' est bien de la famille. Cherche encore l’intrus !');
         else if (F === 'genre') consigne('Non, on ne dit pas ' + g(c + ' ' + q.texte) + '. Et l’autre, comment ça sonne ?', 'Non, on ne dit pas : ' + c + ' ' + q.texte + '. Et l’autre, comment ça sonne ?');
+        else if (F === 'grand') consigne(q.pq[c]);
         else if (F === 'phrase') {
           const regle = M.brut.REGLES_PHRASES[c];
           consigne(S.act.id === 'pluriel' ? 'Regarde bien la phrase : on parle d’un seul, ou de plusieurs ? Est-ce masculin ou féminin ?'
@@ -371,19 +421,19 @@
 
   /* ---------- Remettre des pièces dans l'ordre : syllabes ou lettres ---------- */
   function jeuOrdre(q) {
-    const n = q.solution.length, petit = age === '4', lettres = q.forme === 'lettres', enTrop = q.pieces.length - n;
+    const n = q.solution.length, petit = age === '4', lettres = q.forme === 'lettres', mots = q.forme === 'mots', bouts = q.forme === 'morceaux', enTrop = q.pieces.length - n;
     let cases = q.solution.map(() => null), verrou = q.solution.map(() => false), fautes = 0, fini = false, occupe = false;
     scene.classList.add('sc-ordre', 'f-' + q.forme, 'p' + q.pieces.length);
-    scene.innerHTML = '<div class="duo"><div class="cote-image">' + (q.mot ? carteMot(q.mot, { cible: true, label: 'Écouter le mot' }) : '<div class="devinette"><b aria-hidden="true">?</b><p>' + nb(q.indice) + '</p></div>') + '</div>' +
+    scene.innerHTML = '<div class="duo"><div class="cote-image">' + (mots ? '' : q.mot ? carteMot(q.mot, { cible: true, label: 'Écouter le mot' }) : '<div class="devinette"><b aria-hidden="true">?</b><p>' + nb(q.indice) + '</p></div>') + '</div>' +
       '<div class="cote-jeu"><div class="cases c' + n + '" id="cases">' + q.solution.map((s, i) => '<button type="button" class="case" data-i="' + i + '"></button>').join('') + '</div>' +
       '<div class="pieces" id="pieces">' + q.pieces.map((p, j) => '<button type="button" class="piece" data-j="' + j + '">' + p + '</button>').join('') + '</div></div></div>';
-    const trop = enTrop === 1 ? ' Attention : une ' + (lettres ? 'lettre' : 'syllabe') + ' est en trop !' : enTrop > 1 ? ' Attention : ' + NOMBRES[enTrop] + ' syllabes sont en trop !' : '';
-    const texte = petit ? 'Range les syllabes pour écrire ' + g(q.texte) + '.' + trop : !q.mot ? 'Lis la devinette, puis écris le mot avec les syllabes.' + trop : (lettres ? 'Remets les lettres dans l’ordre pour écrire le mot.' : 'Remets les syllabes dans l’ordre pour écrire le mot.') + trop;
-    redire = entier => consigne(texte, petit ? maj(q.texte) + '. ' + (S.i === 0 || entier ? 'Touche les syllabes dans l’ordre pour fabriquer le mot.' : 'Fabrique le mot !') + trop : !q.mot ? q.indice + trop : texte);
+    const trop = enTrop === 1 ? ' Attention : une ' + (lettres ? 'lettre' : 'syllabe') + ' est en trop !' : enTrop > 1 ? ' Attention : ' + NOMBRES[enTrop] + ' ' + (bouts ? 'morceaux' : 'syllabes') + ' sont en trop !' : '';
+    const texte = mots ? q.indice : bouts ? 'Lis la définition, puis fabrique le mot, morceau par morceau.' + trop : petit ? 'Range les syllabes pour écrire ' + g(q.texte) + '.' + trop : !q.mot ? 'Lis la devinette, puis écris le mot avec les syllabes.' + trop : (lettres ? 'Remets les lettres dans l’ordre pour écrire le mot.' : 'Remets les syllabes dans l’ordre pour écrire le mot.') + trop;
+    redire = entier => consigne(texte, petit ? maj(q.texte) + '. ' + (S.i === 0 || entier ? 'Touche les syllabes dans l’ordre pour fabriquer le mot.' : 'Fabrique le mot !') + trop : mots ? q.indice + ' ' + q.pieces.join(', ') + '.' : !q.mot ? q.indice + trop : texte);
     redire();
     const dessiner = () => {
       $$('.case', scene).forEach((c, i) => {
-        const j = cases[i]; c.textContent = j === null ? '' : q.pieces[j]; c.classList.toggle('pleine', j !== null); c.classList.toggle('verrou', verrou[i]);
+        const j = cases[i]; c.textContent = j === null ? mots ? i + 1 : '' : q.pieces[j]; c.classList.toggle('pleine', j !== null); c.classList.toggle('verrou', verrou[i]); c.disabled = fini;
         c.setAttribute('aria-label', 'Case ' + (i + 1) + (j === null ? ', vide' : ' : ' + q.pieces[j] + (verrou[i] ? ', bien placée' : ', toucher pour l’enlever')));
       });
       $$('.piece', scene).forEach((p, j) => { const posee = cases.indexOf(j) >= 0; p.classList.toggle('posee', posee); p.disabled = posee || fini; });
@@ -391,7 +441,8 @@
     const verifier = () => {
       const bons = cases.map((j, i) => q.pieces[j] === q.solution[i]);
       if (bons.every(Boolean)) {
-        fini = true; verrou = verrou.map(() => true); dessiner(); $('#cases').classList.add('soude'); montrerEtiquettes('.etiquette');
+        fini = true; verrou = verrou.map(() => true); dessiner(); $('#cases').classList.add(mots ? 'range' : 'soude'); montrerEtiquettes('.etiquette');
+        if (q.regle) { reussi('Bravo ! ' + q.regle, true); return; }
         reussi(petit ? 'Bravo ! Tu as fabriqué le mot ' + g(q.texte) + '.' : 'Bravo ! C’est le mot ' + g(q.texte) + '.', false, 'Bravo ! ' + maj(q.texte) + '.');
         return;
       }
@@ -402,6 +453,10 @@
         if (fautes >= 2) { const i = verrou.indexOf(false), a = $$('.piece', scene).find((p, j) => cases.indexOf(j) < 0 && q.pieces[j] === q.solution[i]); if (a) a.classList.add('aide'); }
       }, 650);
       const unBon = bons.some(Boolean);
+      if (mots) {   // la première paire mal rangée dit pourquoi
+        const mis = cases.map(j => q.pieces[j]), i = mis.findIndex((m, k) => k && q.solution.indexOf(mis[k - 1]) > q.solution.indexOf(m)); consigne(q.conseil(mis[i], mis[i - 1])); return;
+      }
+      if (bouts) { const m = cases.map(j => q.pieces[j]).find((x, i) => !bons[i] && q.solution.indexOf(x) < 0); consigne(m && q.sens(m) ? q.sens(m) + '. Relis la définition : ' + q.indice : 'Pas dans cet ordre. Cherche d’abord le morceau du milieu, puis ce qui va devant et derrière.'); return; }
       if (petit) consigne(unBon ? 'Presque ! Les cases vertes sont bonnes. Continue !' : 'Pas dans cet ordre. Écoute bien ' + g(q.texte) + ', et essaie encore.', (unBon ? 'Presque ! ' : 'Pas dans cet ordre. ') + 'Écoute : ' + q.solution.map(M.dit).join(', ') + '.');
       else consigne(unBon ? 'Pas encore. Les cases vertes sont bonnes : continue !' : q.mot ? 'Pas dans cet ordre. Écoute le mot, et cherche d’abord par quoi il commence.' : 'Pas dans cet ordre. Relis la devinette, et cherche d’abord par quoi le mot commence.');
     };
@@ -429,7 +484,7 @@
     if (nouveau) memo.niv[age][act.id] = niv;
     let paquet = '';
     // Un paquet de cartes quand un sac est moulu jusqu'au bout (ses trois niveaux), une seule fois par album.
-    if (nouveau && niv === 3) { try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquet = window.Paquet.donner(age, 'moulin-' + age + '-' + act.id) || ''; } catch (e) { paquet = ''; } }
+    if (nouveau && niv === 3) { try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquet = window.Paquet.donner(petit() ? '4' : '7', 'moulin-' + age + '-' + act.id) || ''; } catch (e) { paquet = ''; } }
     noter(); majEtal();
     const tout = sacs().every(a => nivFait(a.id) >= 3), f = $('#fin'), d = $('#fin-dedans');
     const titre = tout && nouveau ? 'Tout est moulu !' : nouveau && niv === 1 ? 'Le pain est cuit !' : nouveau ? 'Un épi de plus !' : 'Bien moulu !';
@@ -443,7 +498,7 @@
       '<div class="actions"><button type="button" class="redire" id="redire-fin" aria-label="Réécouter">' + $('#redire').innerHTML + '</button><button type="button" class="gros" id="fin-suite">' + (niv < 3 ? 'Niveau ' + (niv + 1) : 'Rejouer') + ICONES.fleche + '</button><button type="button" class="petit" id="fin-carte">Le moulin</button></div></div>';
     f.hidden = false; f.className = 'voile ouvert';
     sons.fanfare(); plusTard(() => { sons.four(); Fete.lancer(tout && nouveau ? 180 : 110); }, 700);
-    const mot = titre + ' ' + texte + (paquet ? ' Tu gagnes un paquet de cartes : touche-le pour l’ouvrir !' : '') + (age === '4' ? ' Pour continuer, touche le bouton vert.' : '');
+    const mot = titre + ' ' + texte + (paquet ? ' Tu gagnes un paquet de cartes : touche-le pour l’ouvrir !' : '') + (petit() ? ' Pour continuer, touche le bouton vert.' : '');
     plusTard(() => dire(mot), 900); $('#redire-fin').onclick = () => { audio(); dire(mot); };
     $('#fin-suite').onclick = () => { sons.clic(); fermerFin(); lancer(act, Math.min(3, niv + 1)); };
     $('#fin-carte').onclick = () => { sons.clic(); fermerFin(); carte(); };
@@ -456,12 +511,12 @@
     taire(); sons.clic();
     const e = $('#etal'), d = $('#etal-dedans'), n = painsCuits();
     d.innerHTML = '<div class="etal arrive"><header><h2>L’étal du boulanger</h2><p>' + n + ' sur ' + sacs().length + (n > 1 ? ' pains cuits' : ' pain cuit') + '</p>' +
-      '<button type="button" class="fermer" id="fermer-etal" aria-label="Fermer l’étal">' + ICONES.croix + '</button>' + (age === '4' ? '<button type="button" class="redire" id="redire-etal" aria-label="Réécouter">' + $('#redire').innerHTML + '</button>' : '') + '</header><ul class="pains">' +
+      '<button type="button" class="fermer" id="fermer-etal" aria-label="Fermer l’étal">' + ICONES.croix + '</button>' + (petit() ? '<button type="button" class="redire" id="redire-etal" aria-label="Réécouter">' + $('#redire').innerHTML + '</button>' : '') + '</header><ul class="pains">' +
       sacs().map((a, i) => { const k = nivFait(a.id), nom = maj(M.pains[a.pain].replace(/^(le |la |l’)/, ''));
         return '<li class="pain' + (k ? ' cuit' : '') + (k >= 3 ? ' dore' : '') + '" style="--i:' + i + '"><span class="pain-img">' + D.pain(a.pain) + '</span><b aria-hidden="true">' + (k ? nom : '?') + '</b><small aria-hidden="true">' + nb(a.titre) + '</small>' + epis(k) +
           '<span class="lu">' + (k ? nom + ', ' + k + (k > 1 ? ' épis' : ' épi') + ' sur 3' : 'Pain pas encore cuit') + ' : ' + a.titre + '</span></li>'; }).join('') + '</ul>' +
       '<p class="etal-aide">Chaque sac a trois niveaux : un épi par niveau réussi.</p></div>';
-    if (age === '4') {   // à 4 ans, l’étal est dit, et se réécoute
+    if (petit()) {   // à 4 ans, l’étal est dit, et se réécoute
       const mot = 'Voici l’étal du boulanger. ' + (n ? 'Tu as fait cuire ' + (n > 1 ? NOMBRES[n] + ' pains' : 'un pain') + ' !' : 'Il n’y a pas encore de pain.') + ' Pour revenir, touche la croix.';
       $('#redire-etal').onclick = () => { audio(); sourd = false; dire(mot); sourd = true; }; dire(mot);
     }
@@ -477,7 +532,9 @@
     $('#vedette').innerHTML = moulin(false) + '<span class="vedette-meunier">' + D.meunier() + '</span>';
     $('#consigne-meunier').innerHTML = D.meunier(); $('#mini-pain').innerHTML = D.pain('croissant');
     majSon();
-    $$('.age').forEach(b => { b.onclick = () => { age = b.dataset.age; memo.age = age; noter(); document.body.dataset.age = age; audio(); sons.clic(); carte(); }; });
+    $$('.age').forEach(b => { b.onclick = () => { age = b.dataset.age; memo.age = age; noter(); age = choisirPorte(age); audio(); sons.clic(); carte(); }; });
+    $('#autrePage').onclick = () => { sons.clic(); age = age === '9' ? '7' : '9'; carte(); };
+    if (cran() >= 8.8) $('.age[data-age="7"] i').textContent = 'Le secret des mots';
     if (memo.age) { const b = $('.age[data-age="' + memo.age + '"]'); if (b) b.classList.add('dernier'); }
     $('#btn-retour').onclick = () => { sons.clic(); if (document.body.dataset.ecran === 'jeu') carte(); else montrer('accueil'); };
     $('#btn-etal').onclick = ouvrirEtal;

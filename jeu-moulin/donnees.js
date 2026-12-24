@@ -250,7 +250,7 @@
       { id: 'anagramme', titre: 'Lettres en pagaille', quoi: 'Retrouve le mot mélangé', pain: 'croissant' }
     ]
   };
-  var PAINS = { baguette: 'la baguette', croissant: 'le croissant', brioche: 'la brioche', bretzel: 'le bretzel', cookie: 'le cookie', tartelette: 'la tartelette', eclair: 'l’éclair au chocolat' };
+  var PAINS = { baguette: 'la baguette', croissant: 'le croissant', brioche: 'la brioche', bretzel: 'le bretzel', cookie: 'le cookie', tartelette: 'la tartelette', eclair: 'l’éclair au chocolat', galette: 'la galette', gaufre: 'la gaufre' };
   var LONGUEUR = { 4: 5, 7: 6 };   // nombre de questions par série
 
   /* ---------- Petits outils ---------- */
