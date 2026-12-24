@@ -81,7 +81,7 @@
         { type: 'savoir', style: 'decoupes', sujet: 'fleurs', titre: 'Les papiers découpés',
           texte: 'À la fin de sa vie, dans les années 1940, le peintre Henri Matisse ne peut plus rester debout devant sa toile. Alors il découpe des formes dans des papiers peints à la gouache, et les fait épingler au mur. Il appelle cela « dessiner avec des ciseaux ».',
           dit: 'Lis la fiche, puis à toi de jouer.' },
-        { type: 'peindre', decor: '', fonds: ['creme', 'ciel', 'nuit', 'rose', 'vert'], outils: ['papier', 'tampon'], formes: ['etoile', 'coeur', 'feuille', 'rond', 'fleur', 'lune'], couleurs: ['rouge', 'orange', 'jaune', 'vert', 'bleuciel', 'bleu', 'violet', 'rose', 'blanc', 'noir'], taille: 1,
+        { type: 'peindre', decor: '', fonds: ['creme', 'ciel', 'nuit', 'rose'], outils: ['papier', 'tampon'], formes: ['etoile', 'coeur', 'feuille', 'rond', 'fleur', 'lune'], couleurs: ['rouge', 'orange', 'jaune', 'vert', 'bleuciel', 'bleu', 'violet', 'rose', 'blanc', 'noir'], taille: 1,
           buts: [{ outil: 'papier', n: 6, nom: 'Six papiers collés' }, { outil: 'papier', varie: 3, nom: 'Trois couleurs au moins' }],
           dit: 'Compose ton tableau avec des papiers découpés : au moins six papiers, de trois couleurs différentes. Fais-les se chevaucher !', aide: 'Choisis une forme, une couleur, puis touche la feuille. Tu peux faire glisser le papier avant de le lâcher.', expose: 'Mes papiers découpés' }] },
       { id: 'geometrie', titre: 'L’abstraction géométrique', icone: 'grille', chute: 'Un tableau abstrait ne représente rien : il joue avec les lignes et les couleurs.', etapes: [

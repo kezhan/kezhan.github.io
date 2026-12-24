@@ -193,8 +193,11 @@
     if (corps.dataset.ecran !== 'mission' || !zone.firstChild) return;
     var r = zone.getBoundingClientRect(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 8, W = r.width / rem, H = r.height / rem, k = 0;
     var debout = window.matchMedia && matchMedia('(max-aspect-ratio: 1/1)').matches, l = debout ? Math.min(W - 1, H * 0.56 / 0.75) : Math.min((H - 1.5) / 0.75, W - 48);
+    var res = $('.reserve', zone); if (res) res.style.minHeight = '';
     l = Math.max(30, l); zone.style.setProperty('--L', l + 'rem');
     while (k++ < 18 && (zone.scrollHeight > zone.clientHeight + 1 || zone.scrollWidth > zone.clientWidth + 1)) { l *= 0.955; zone.style.setProperty('--L', l + 'rem'); }
+    // la réserve garde sa hauteur quand elle se vide : le tableau ne saute pas pendant qu'on y pose un morceau
+    if (res) res.style.minHeight = res.offsetHeight + 'px';
   }
   // Après une erreur, les boutons se reposent un instant : le temps de regarder l'aide ; taper partout ne fait rien gagner.
   function rate(aide) {
@@ -279,11 +282,11 @@
 
     // --- la palette
     var rOutils = el('div', 'rang outils'), rCoul = el('div', 'rang couleurs'), rCtx = el('div', 'rang contexte'), rAct = el('div', 'rang actions'), bFini, bRecule;
-    var fondsEnHaut = def.fonds && def.outils.length + def.fonds.length <= 7;
+    var fondsEnHaut = def.fonds && def.outils.length + def.fonds.length <= 6;
     function fondsDans(r) { (def.fonds || []).forEach(function (f) { var b = bouton('fond', '', 'Papier de fond ' + f, function () { son.papier(); toile.fond(f); choisir(); }); b.dataset.f = f; b.style.background = T.fonds[f]; r.appendChild(b); }); }
     function choisir() {
-      [].forEach.call(rOutils.querySelectorAll('.outil'), function (b) { b.setAttribute('aria-pressed', b.dataset.o === toile.outil); });
-      [].forEach.call(rCoul.children, function (b) { b.setAttribute('aria-pressed', b.dataset.c === toile.couleur && toile.outil !== 'gomme'); });
+      [].forEach.call(cote.querySelectorAll('.outil'), function (b) { b.setAttribute('aria-pressed', b.dataset.o === toile.outil); });
+      [].forEach.call(rCoul.querySelectorAll('.pot'), function (b) { b.setAttribute('aria-pressed', b.dataset.c === toile.couleur && toile.outil !== 'gomme'); });
       [].forEach.call(cote.querySelectorAll('.fond'), function (b) { b.setAttribute('aria-pressed', b.dataset.f === (o.f || 'blanc')); });
       [].forEach.call(rAct.querySelectorAll('.taille'), function (b) { b.setAttribute('aria-pressed', +b.dataset.t === toile.taille); });
       rCtx.innerHTML = '';
@@ -295,9 +298,11 @@
       rCtx.classList.toggle('vide', !rCtx.children.length);
       cote.style.setProperty('--encre', coul(toile.couleur));
     }
-    def.outils.forEach(function (t) { var b = bouton('outil', X.picto[t], T.outils[t], function () { son.tap(); toile.outil = t; choisir(); }); b.dataset.o = t; rOutils.appendChild(b); });
+    function bOutil(t) { var b = bouton('outil', X.picto[t], T.outils[t], function () { son.tap(); toile.outil = t; choisir(); }); b.dataset.o = t; return b; }
+    def.outils.forEach(function (t) { if (t !== 'gomme') rOutils.appendChild(bOutil(t)); });
     if (fondsEnHaut) fondsDans(rOutils);
     def.couleurs.forEach(function (c) { var b = bouton('pot', '', T.couleurs[c][1], function () { son.tap(); toile.couleur = c; if (toile.outil === 'gomme') toile.outil = def.outils[0]; choisir(); }); b.dataset.c = c; b.style.setProperty('--c', coul(c)); rCoul.appendChild(b); });
+    if (def.outils.indexOf('gomme') >= 0) rCoul.appendChild(bOutil('gomme'));   // la gomme est rangée avec les couleurs
     [0, 1, 2].forEach(function (t) { var b = bouton('taille', '<i></i>', ['Petite taille', 'Taille moyenne', 'Grande taille'][t], function () { son.tap(); toile.taille = t; choisir(); }); b.dataset.t = t; rAct.appendChild(b); });
     rAct.appendChild(bouton('annuler', X.picto.annuler, 'Annuler le dernier geste', function () { if (toile.annuler()) son.efface(); }));
     var bEff = bouton('effacer', X.picto.effacer, 'Tout effacer', function () {
@@ -635,6 +640,8 @@
       b.addEventListener('pointerup', fin); b.addEventListener('pointercancel', fin);
       b.addEventListener('click', function (ev) {
         ev.stopPropagation(); if (glisse || fini || p.fixe) return;
+        // un objet est déjà choisi et l'on touche un objet posé : on pose le premier ici, devant ou derrière
+        if (choisi && choisi !== p && p.x != null) { var q = pointScene(sc, ev); toucher(q[0], q[1]); return; }
         son.prend(); choisi = choisi === p ? null : p; C.pieces.forEach(function (x) { x.b.classList.toggle('choisi', x === choisi); });
       });
       cote.appendChild(b);
