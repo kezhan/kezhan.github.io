@@ -252,7 +252,7 @@
   document.addEventListener('pointerup', function (ev) { finGeste(ev, false); });
   document.addEventListener('pointercancel', function (ev) { finGeste(ev, true); });
   // le clavier (et les aides techniques) : un « clic » qui ne suit pas un geste
-  zoneJeu.addEventListener('click', function (ev) { if (Date.now() - dernier < 600) return; agir(ev.target.closest && ev.target.closest('[data-a],[data-g]')); });
+  zoneJeu.addEventListener('click', function (ev) { if (ev.detail !== 0 && Date.now() - dernier < 600) return; agir(ev.target.closest && ev.target.closest('[data-a],[data-g]')); });
   zoneJeu.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Enter' && ev.key !== ' ') return;
     var el = ev.target.closest && ev.target.closest('[data-a]'); if (!el || el.tagName === 'BUTTON') return;

@@ -17,7 +17,8 @@ function option(nom) { var i = ARG.indexOf('--' + nom); return i < 0 ? null : (A
 var RACINE = path.resolve(path.join(__dirname, '..', '..'));
 var CAPTURES = option('captures'), SEUL = option('seul'), GRAINES = +(option('graines') || 2), AGE = option('age'), SCENES = option('scenes');
 var TAILLES = [[390, 844, true], [844, 390, true], [1024, 768, true], [1366, 768, false]];
-if (option('taille')) TAILLES = String(option('taille')).split(',').map(function (x) { var m = /^(\d+)x(\d+)(d?)$/.exec(x); return [+m[1], +m[2], !!m[3]]; });
+if (SCENES === 'seules') TAILLES = [];
+else if (option('taille')) TAILLES = String(option('taille')).split(',').map(function (x) { var m = /^(\d+)x(\d+)(d?)$/.exec(x); return [+m[1], +m[2], !!m[3]]; });
 var MIN = 44;
 
 var echecs = [], faits = 0;
@@ -98,7 +99,8 @@ async function controle(page, quoi) {
       var z = ['#consigne', '#scene', '#bas'].map(function (q) { return document.querySelector(q); }).filter(vis).map(function (e) { return { e: e, r: e.getBoundingClientRect() }; });
       z.push({ e: document.querySelector('#barre'), r: document.querySelector('#barre').getBoundingClientRect() });
       for (var i = 0; i < z.length; i++) for (var j = i + 1; j < z.length; j++) {
-        var a = z[i].r, b = z[j].r; if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) pb.push('se chevauchent : ' + nom(z[i].e) + ' ' + r2(a) + ' et ' + nom(z[j].e) + ' ' + r2(b));
+        var a = z[i].r, b = z[j].r; if (z[i].e.classList.contains('non') || z[j].e.classList.contains('non')) continue;   // la secousse du « non » déplace la zone de quelques pixels un instant
+        if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) pb.push('se chevauchent : ' + nom(z[i].e) + ' ' + r2(a) + ' et ' + nom(z[j].e) + ' ' + r2(b));
       }
       if (sr.height < 150 || sr.width < 200) pb.push('scène trop petite : ' + r2(sr));
       // dans la scène, deux boutons ne se recouvrent pas
