@@ -78,7 +78,7 @@ function controler(ou, d, age) {
   var i, n, S;
   if (!TYPES[d.type]) { non(ou, 'type inconnu ' + d.type); return; }
   comptes[d.type] = (comptes[d.type] || 0) + 1;
-  texte(ou, d.dit);
+  texte(ou, d.dit); if (d.plus) texte(ou + ' (voix)', d.plus);
   // le départ ne gagne pas, la solution gagne, les voisins perdent avec une aide
   var r0 = F.juge(d, F.init(d)); if (r0.ok) non(ou, 'le défi est gagné avant d’avoir joué ' + JSON.stringify(d));
   var sol = F.resoudre(d), r = F.juge(d, sol);
@@ -117,7 +117,7 @@ function controler(ou, d, age) {
       if (d.but === 'part') {
         var b = d.cartes[d.bon], v = b.num / b.den;
         if (proche(v, 1) && !/enti/.test(d.dit) || proche(v, 0.5) && !/moitié/.test(d.dit) || !proche(v, 1) && !proche(v, 0.5)) non(ou, 'la consigne ne va pas avec la bonne carte : ' + d.dit);
-        if (d.dit.indexOf(F.RONDS[b.sorte].la) < 0 && d.dit.indexOf(F.RONDS[b.sorte].de) < 0) non(ou, 'la consigne ne nomme pas le bon plat : ' + d.dit);
+        if (d.dit.indexOf(F.RONDS[b.sorte].la) < 0 && d.dit.indexOf(F.RONDS[b.sorte].dela) < 0) non(ou, 'la consigne ne nomme pas le bon plat : ' + d.dit);
         if (d.cartes.filter(function (c) { return c.sorte === b.sorte && proche(c.num / c.den, v); }).length !== 1) non(ou, 'deux cartes identiques');
       }
       var vues = d.cartes.map(function (c) { return JSON.stringify(c); });
@@ -177,6 +177,7 @@ function controler(ou, d, age) {
       if (d.g[0] === d.dr[0] && d.g[1] === d.dr[1]) non(ou, 'deux fractions identiques');
       [d.g, d.dr].forEach(function (f) { if (f[0] < 1 || f[0] > f[1] || DENS.indexOf(f[1]) < 0) non(ou, 'fraction impossible ' + f); });
       if (!F.AMIS[d.amis[0]] || !F.AMIS[d.amis[1]] || d.amis[0] === d.amis[1]) non(ou, 'il faut deux amis différents');
+      if (bonne === '=' && !/=/.test(d.dit)) non(ou, 'les parts sont égales, et la consigne n’en parle pas : ' + d.dit);
       break;
     }
     case 'quantite': {
@@ -185,7 +186,7 @@ function controler(ou, d, age) {
       if (compte(sol.sur, true) !== but) non(ou, 'la solution ne met pas ' + but);
       for (i = 0; i <= d.total; i++) { S = F.init(d); for (n = 0; n < i; n++) S.sur[d.total - 1 - n] = true; if (F.juge(d, S).ok !== (i === but)) non(ou, i + ' sur ' + d.total + ' est mal jugé'); }
       if (d.dit.indexOf(String(d.total)) < 0) non(ou, 'la consigne ne dit pas le total');
-      var a = F.juge(d, F.init(d)).aide; if (a.indexOf(String(d.total / d.den)) < 0) non(ou, 'l’aide ne donne pas la taille d’un paquet : ' + a);
+      var a = F.juge(d, F.init(d)).aide; if (a.indexOf(d.den + ' paquets') < 0 || /par paquet/.test(a)) non(ou, 'l’aide doit dire combien de paquets faire, sans compter à la place de l’enfant : ' + a);
       break;
     }
     case 'addition':

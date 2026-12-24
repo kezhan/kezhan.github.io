@@ -59,7 +59,7 @@
     return String(t).replace(/<[^>]+>/g, '')
       .replace(/\{1\/2\} (de |du |des |d’)/g, 'la moitié $1')
       .replace(/\{(\d+)\/(\d+)\}/g, function (x, a, b) { return mots(+a, +b); })
-      .replace(/ que un /g, ' qu’un ').replace(/[ \u00a0]\+[ \u00a0]/g, ' plus ').replace(/ = /g, ' égale ').replace(/«\u00a0=\u00a0»/g, 'égal');
+      .replace(/ que un /g, ' qu’un ').replace(/(^|[ \u00a0])1 (?=part[ .])/g, '$1une ').replace(/[ \u00a0]\+[ \u00a0]/g, ' plus ').replace(/ = /g, ' égale ').replace(/«\u00a0=\u00a0»/g, 'égal');
   }
 
   /* ───────── les activités ───────── */
@@ -108,7 +108,7 @@
       var sens = k >= 3 && o !== 'baguette' ? 'h' : 'v', depart = pris(r, [0, 1, 5, 6]);
       var dit = k === 0 ? 'Coupe ' + OBJETS[o].la + ' en deux moitiés pareilles. Glisse le couteau au milieu, puis touche le bouton «' + NB + 'Couper' + NB + '».'
         : 'Coupe ' + OBJETS[o].la + ' en deux moitiés pareilles.';
-      return { type: 'coupe', objet: o, sens: sens, pas: 7, depart: depart, dit: dit };
+      return { type: 'coupe', plus: k ? 'Glisse le couteau, puis touche le bouton.' : '', objet: o, sens: sens, pas: 7, depart: depart, dit: dit };
     });
   };
 
@@ -121,13 +121,13 @@
       t.push({ type: 'choisir', cartes: ordre.map(function (i) { return cartes[i]; }), bon: ordre.indexOf(bon), dit: dit, but: 'part' });
     }
     defi([carteRond(s[0], 1, 1), carteRond(s[0], 1, 2), carteRond(s[0], 1, 4)], 0, 'Touche ' + RONDS[s[0]].la + ' ' + entier(s[0]) + '.');
-    defi([carteRond(s[0], 1, 1), carteRond(s[0], 1, 2), carteRond(s[0], 1, 4)], 1, 'Touche la moitié ' + RONDS[s[0]].de + '.');
-    defi([carteRond(s[1], 3, 4), carteRond(s[1], 1, 2), carteRond(s[1], 1, 4), carteRond(s[1], 1, 1)], 1, 'Touche la moitié ' + RONDS[s[1]].de + '.');
+    defi([carteRond(s[0], 1, 1), carteRond(s[0], 1, 2), carteRond(s[0], 1, 4)], 1, 'Touche la moitié ' + RONDS[s[0]].dela + '.');
+    defi([carteRond(s[1], 3, 4), carteRond(s[1], 1, 2), carteRond(s[1], 1, 4), carteRond(s[1], 1, 1)], 1, 'Touche la moitié ' + RONDS[s[1]].dela + '.');
     var mauvais = melange(r, [1, 2, 4, 5]).slice(0, 2);
     defi([{ f: 'coupe', sorte: s[2], pos: 3 }, { f: 'coupe', sorte: s[2], pos: mauvais[0] }, { f: 'coupe', sorte: s[2], pos: mauvais[1] }], 0, 'Touche ' + RONDS[s[2]].la + ' coupé' + (RONDS[s[2]].f ? 'e' : '') + ' en deux moitiés pareilles.');
     t[t.length - 1].but = 'coupe';
     var bon = r() < 0.5 ? 0 : 1;
-    defi([carteRond(s[2], 1, 1), carteRond(s[0], 1, 2), carteRond(s[1], 3, 4), carteRond(s[2], 1, 4)], bon, bon === 0 ? 'Touche ' + RONDS[s[2]].la + ' ' + entier(s[2]) + '.' : 'Touche la moitié ' + RONDS[s[0]].de + '.');
+    defi([carteRond(s[2], 1, 1), carteRond(s[0], 1, 2), carteRond(s[1], 3, 4), carteRond(s[2], 1, 4)], bon, bon === 0 ? 'Touche ' + RONDS[s[2]].la + ' ' + entier(s[2]) + '.' : 'Touche la moitié ' + RONDS[s[0]].dela + '.');
     return t;
   };
 
@@ -162,7 +162,7 @@
     verites.forEach(function (v, k) {
       var amis = deuxAmis(r), c = cartePartage(r, v, modes[k], amis);
       var quoi = c.mode === 'objets' ? 'des ' + GARN[c.sorte].des : RONDS[c.sorte].une;
-      t.push({ type: 'juste', carte: c, dit: cap(listeAmis(amis)) + ' partagent ' + quoi + '. Est-ce que c’est juste' + NB + '?' });
+      t.push({ type: 'juste', carte: c, dit: cap(listeAmis(amis)) + ' partagent ' + quoi + '. Est-ce que c’est juste' + NB + '?', plus: 'Touche la coche verte si c’est juste, la croix si ce n’est pas juste.' });
     });
     ['parts', 'objets'].forEach(function (mode) {
       var amis = deuxAmis(r), bon = Math.floor(r() * 3), cartes = [0, 1, 2].map(function (i) { return cartePartage(r, i === bon, mode, amis); });
@@ -182,7 +182,7 @@
       if (k === 4) bols.push(s[0]);                              // un bol en trop : Pipo n'en a pas mis
       var dit = c.length === 1 ? 'Pipo a garni sa pizza. Mets autant ' + GARN[c[0][0]].de + ' sur la tienne, puis sonne la cloche.'
         : 'Fais la même pizza que Pipo' + NB + ': autant ' + GARN[c[0][0]].de + ', et autant ' + GARN[c[1][0]].de + '.';
-      return { type: 'garnir', modele: modele, bols: melange(r, bols), dit: dit };
+      return { type: 'garnir', plus: k ? 'Puis sonne la cloche.' : '', modele: modele, bols: melange(r, bols), dit: dit };
     });
   };
 
@@ -242,7 +242,7 @@
     return niveaux.map(function (n, k) {
       var p = pris(r, n), amis = deuxAmis(r); if (r() < 0.5) p = [p[1], p[0]];
       var dit = k === 0 ? 'Qui a la plus grande part' + NB + '? Touche-la. Si les deux parts sont égales, touche le signe «' + NB + '=' + NB + '».'
-        : k === 4 ? 'Sans les dessins, cette fois' + NB + '! Qui a la plus grande part, ' + AMIS[amis[0]].le + ' ou ' + AMIS[amis[1]].le + NB + '?'
+        : k === 4 ? 'Sans les dessins, cette fois' + NB + '! Qui a la plus grande part, ' + AMIS[amis[0]].le + ' ou ' + AMIS[amis[1]].le + NB + '? Ou bien «' + NB + '=' + NB + '»' + NB + '?'
           : 'Qui a la plus grande part, ' + AMIS[amis[0]].le + ' ou ' + AMIS[amis[1]].le + NB + '? S’ils en ont autant, touche «' + NB + '=' + NB + '».';
       return { type: 'comparer', g: p[0], dr: p[1], amis: amis, vue: k < 2 ? 'rond' : k < 4 ? 'barre' : '', sorte: pris(r, Object.keys(RONDS)), dit: dit };
     });
@@ -285,7 +285,7 @@
 
   // 7 ans — placer une fraction sur la bande graduée
   GEN.bande = function (r) {
-    var conf = [pris(r, [[3, 4, 4, 1], [1, 4, 4, 1]]), pris(r, [[5, 8, 8, 1], [3, 8, 8, 1], [7, 8, 8, 1]]), pris(r, [[2, 3, 3, 1], [5, 6, 6, 1], [1, 3, 3, 1]]), pris(r, [[1, 2, 8, 1], [3, 4, 8, 1], [1, 4, 8, 1], [1, 3, 6, 1]]), pris(r, [[5, 4, 4, 2], [3, 2, 4, 2], [7, 4, 4, 2]])];
+    var conf = [pris(r, [[3, 4, 4, 1], [1, 4, 4, 1]]), pris(r, [[5, 8, 8, 1], [3, 8, 8, 1], [7, 8, 8, 1]]), pris(r, [[2, 3, 3, 1], [5, 6, 6, 1], [1, 3, 3, 1]]), pris(r, [[1, 2, 8, 1], [3, 4, 8, 1], [1, 4, 8, 1], [1, 3, 6, 1]]), pris(r, [[5, 4, 4, 2], [6, 4, 4, 2], [7, 4, 4, 2]])];
     return conf.map(function (c, k) {
       var f = '{' + c[0] + '/' + c[1] + '}';
       var dit = k === 0 ? 'Voici une pizza longue, de 0 à 1. Fais rouler la roulette jusqu’à ' + f + ', puis sonne la cloche.'
@@ -382,7 +382,7 @@
           k = sortes[i]; a = d.modele[k] || 0; b = compte(S.mis, k);
           if (a !== b) {
             if (!a) return { ok: false, aide: 'Pipo n’a pas mis ' + GARN[k].de + ' sur sa pizza. Enlève-les.' };
-            return { ok: false, aide: 'Pipo a mis ' + a + ' ' + GARN[k].des + '. Toi, tu en as mis ' + b + '. ' + (b < a ? 'Il en manque' + NB + '!' : 'Il y en a trop' + NB + '!') };
+            return { ok: false, aide: 'Pipo a mis ' + a + ' ' + GARN[k].des + '. Toi, tu ' + (b ? 'en as mis ' + (b === 1 ? (GARN[k].f ? 'une' : 'un') : b) : 'n’en as pas mis') + '. ' + (b < a ? 'Il en manque' + NB + '!' : 'Il y en a trop' + NB + '!') };
           }
         }
         return { ok: true, mot: 'Les deux pizzas ont autant de garniture.' };
@@ -395,8 +395,10 @@
           return { ok: true, mot: '{' + S.k + '/' + n + '}, c’est autant que {' + d.num + '/' + d.den + '}.' };
         }
         if ((n * d.num) % d.den !== 0) return { ok: false, aide: 'Avec des ' + PARTS[n] + (n === 3 ? '' : 's') + ', on ne peut pas faire {' + d.num + '/' + d.den + '}. Choisis une autre coupe.' };
-        if (S.k === 0) return { ok: false, aide: 'L’assiette est vide' + NB + '! Glisse des parts dedans.' };
-        return { ok: false, aide: S.k * d.den > d.num * n ? 'C’est trop' + NB + ': tu as servi {' + S.k + '/' + n + '}. Reprends des parts.' : 'Ce n’est pas assez' + NB + ': tu as servi {' + S.k + '/' + n + '}. Ajoute des parts.' };
+        // la consigne n'est plus à l'écran : l'aide redit la commande
+        var cmd = 'Il faut {' + d.num + '/' + d.den + '}';
+        if (S.k === 0) return { ok: false, aide: 'L’assiette est vide' + NB + '! Glisse des parts dedans. ' + cmd + '.' };
+        return { ok: false, aide: S.k * d.den > d.num * n ? 'C’est trop' + NB + ': tu as servi {' + S.k + '/' + n + '}. ' + cmd + NB + ': reprends des parts.' : 'Ce n’est pas assez' + NB + ': tu as servi {' + S.k + '/' + n + '}. ' + cmd + NB + ': ajoute des parts.' };
       }
       case 'qcm': {
         if (S.rep === d.bon) return { ok: true, mot: 'Il reste ' + d.num + (d.num > 1 ? ' parts' : ' part') + ' sur ' + d.den + NB + ': {' + d.num + '/' + d.den + '}.' };
@@ -422,7 +424,7 @@
       case 'quantite': {
         n = compte(S.sur, true); var par = d.total / d.den, but = par * d.num, g2 = GARN[d.sorte];
         if (n === but) return { ok: true, mot: d.num === 1 ? '{1/' + d.den + '} de ' + d.total + ', c’est ' + but + '.' : '{' + d.num + '/' + d.den + '} de ' + d.total + ', c’est ' + but + '.' };
-        return { ok: false, aide: 'Partage les ' + d.total + ' ' + g2.des + ' en ' + d.den + ' paquets égaux' + NB + ': ' + par + ' par paquet. ' + (d.num === 1 ? 'Il en faut un paquet.' : 'Il en faut ' + NOMBRES[d.num] + ' paquets.'), groupes: true };
+        return { ok: false, aide: 'Partage les ' + d.total + ' ' + g2.des + ' en ' + d.den + ' paquets égaux. ' + (d.num === 1 ? 'Il faut un seul paquet.' : 'Il faut ' + NOMBRES[d.num] + ' paquets.'), groupes: true };
       }
       case 'addition': {
         if (S.a < d.a || S.b < d.b) return { ok: false, aide: 'Glisse d’abord toutes les parts dans le grand plat.' };
