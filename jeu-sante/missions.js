@@ -208,7 +208,7 @@
       { t: 'tri', txt: 'Bon ou pas bon pour un bobo ?', bacs: BON, n: 4, items: [
         { img: 'prevenir', mot: 'Prévenir un adulte', bac: 'oui', aide: 'Prévenir un adulte, c’est toujours la bonne idée.' },
         { img: ['mainsSales', 'genou'], mot: 'Toucher le bobo avec les mains sales', bac: 'non', aide: 'Les mains sales mettent des microbes dans le bobo. On ne touche pas.' },
-        { img: 'pansement', mot: 'Mettre un pansement propre', bac: 'oui', aide: 'Un pansement propre protège le bobo : c’est très bien.' },
+        { img: 'pansement', mot: 'Mettre un pansement propre', bac: 'oui', aide: 'Un pansement propre protège le bobo : c’est très bien. Un adulte t’aide à le mettre.' },
         { img: 'rincer', mot: 'Nettoyer à l’eau et au savon', bac: 'oui', aide: 'L’eau et le savon nettoient le bobo : c’est très bien.' },
         { img: 'glacon', mot: 'Un glaçon sur une brûlure', bac: 'non', aide: 'Pas de glaçon sur une brûlure : c’est trop froid pour la peau. On la met sous l’eau fraîche.' },
         { img: 'eauFraiche', mot: 'Une brûlure sous l’eau fraîche', bac: 'oui', aide: 'L’eau fraîche calme la brûlure : c’est très bien. Et on appelle un adulte.' }
@@ -231,8 +231,8 @@
         options: [{ img: 'blague', mot: 'Une blague', aide: 'Les secours, ce n’est pas pour jouer. On dit son nom et où on est.' }, { img: 'nomMaison', mot: 'Mon nom et où je suis', ok: 1 },
           { img: 'telephone', mot: 'Rien, je raccroche vite', aide: 'Il ne faut pas raccrocher : les secours doivent savoir qui tu es et où tu es.' }],
         savoir: 'Je dis mon nom et où je suis. Je ne raccroche pas.' },
-      { t: 'appel', numero: '112', guide: 1, img: 'europe', txt: 'Le numéro qui marche partout : 1, 1, 2.', dire: 'Il y a aussi un numéro qui marche partout. Tape le 1, encore le 1, puis le 2, puis le bouton vert.',
-        savoir: 'Le 112 marche partout. On appelle seulement quand c’est grave, jamais pour jouer.' }
+      { t: 'appel', numero: '112', guide: 1, img: 'europe', txt: 'Le numéro qui marche partout en Europe : 1, 1, 2.', dire: 'Il y a aussi un numéro qui marche partout en Europe. Tape le 1, encore le 1, puis le 2, puis le bouton vert.',
+        savoir: 'Le 112 marche partout en Europe. On appelle seulement quand c’est grave, jamais pour jouer.' }
     ]
   });
 
@@ -296,7 +296,7 @@
           { img: 'gateau', mot: 'Je mange un biscuit, ce n’est pas grand-chose', aide: 'La nuit, on fabrique moins de salive pour nettoyer la bouche : le sucre du biscuit attaquerait tes dents pendant des heures.' },
           { img: 'verre', mot: 'Je bois un peu d’eau et j’attends le petit-déjeuner', ok: 1 },
           { img: 'lait', mot: 'Je bois un verre de lait', aide: 'Le lait contient un sucre, le lactose. Après le brossage du soir, seule l’eau est sans danger pour les dents.' }
-        ], savoir: 'Après le brossage du soir : plus rien à manger, et seulement de l’eau.' }
+        ], savoir: 'Après le brossage du soir : seulement de l’eau. Si tu as vraiment faim, dis-le à un adulte, et brosse-toi les dents ensuite.' }
     ]
   });
   M[7].push({
@@ -317,7 +317,7 @@
         { img: 'lit', mot: 'Quand je dors, mon cerveau s’éteint complètement.', bac: 'non', aide: 'C’est faux : le cerveau travaille toute la nuit. C’est même là que naissent les rêves.' },
         { img: 'matinSoir', mot: 'Se coucher à peu près à la même heure chaque soir aide à s’endormir.', bac: 'oui', aide: 'C’est vrai : le corps a une horloge intérieure, qui aime les habitudes.' }
       ], savoir: 'Pendant le sommeil, on grandit, on range sa mémoire et on renforce ses défenses.' },
-      { t: 'choix', img: 'matinSoir', txt: 'Demain, tu te lèves à 7 heures pour l’école. Pour dormir 10 heures, à quelle heure dois-tu dormir ?',
+      { t: 'choix', img: 'matinSoir', txt: 'Demain, tu te lèves à 7 heures pour l’école. Pour dormir 10 heures, à quelle heure dois-tu t’endormir ?',
         options: [
           { gros: '20 h', mot: 'À 20 heures', aide: 'De 20 heures à 7 heures, cela fait 11 heures : c’est très bien aussi, mais on cherche 10 heures tout juste.' },
           { gros: '21 h', mot: 'À 21 heures', ok: 1 },
@@ -399,7 +399,7 @@
         ], savoir: 'Au moins 5 fruits et légumes par jour : par exemple 3 portions de légumes et 2 fruits.' },
       { t: 'assiette', etiquettes: 1, cases: ['moitie', 'quartF', 'quartV'], plateau: ['brocoli', 'pates', 'poisson', 'bonbon', 'carotte', 'chips'],
         txt: 'Compose le plat : la moitié de légumes, un quart de féculents, un quart de viande, poisson ou œuf.',
-        savoir: 'Un repère simple pour le déjeuner et le dîner : la moitié de l’assiette en légumes, un quart en féculents, un quart en viande, poisson ou œuf.' },
+        savoir: 'Un repère simple pour le déjeuner et le dîner : la moitié de l’assiette en légumes, un quart en féculents, un quart en viande, poisson ou œuf. Les lentilles et les pois chiches peuvent remplacer la viande.' },
       { t: 'assiette', etiquettes: 0, cases: ['moitie', 'quartF', 'quartV', 'boisson', 'dessert'], plateau: ['haricots', 'riz', 'oeuf', 'verre', 'yaourt', 'soda', 'gateau', 'patate', 'tomate', 'pomme'],
         txt: 'Un repas complet, de mémoire : l’assiette, la boisson, et de quoi finir le repas.',
         savoir: 'Avec le plat : de l’eau, puis un fruit ou un produit laitier. Les sodas et les gâteaux, c’est pour de temps en temps.' }
@@ -440,7 +440,7 @@
   });
   M[7].push({
     id: 'bobos', titre: 'Les premiers gestes', ico: 'pansement', teinte: '#ffd9cf',
-    retenir: 'Petite plaie : je préviens un adulte, on lave à l’eau et au savon, puis un pansement. Nez qui saigne : je me mouche doucement, puis, assis, la tête penchée en avant, je pince mon nez 10 minutes. Brûlure : tout de suite sous l’eau fraîche qui coule, pendant 10 à 15 minutes.',
+    retenir: 'Petite plaie : je préviens un adulte, on lave à l’eau et au savon, puis un pansement. Nez qui saigne : je me mouche doucement, puis, assis, la tête penchée en avant, je pince mon nez 10 minutes. Brûlure : tout de suite sous l’eau fraîche qui coule, pendant 15 minutes.',
     manches: [
       { t: 'ordre', txt: 'Ton genou est écorché. Remets les gestes dans l’ordre.',
         cartes: [{ img: 'prevenir', mot: 'Je préviens un adulte' }, { img: 'mainsMousse', mot: 'On se lave les mains' }, { img: 'rincer', mot: 'On nettoie la plaie à l’eau et au savon' }, { img: 'serviette', mot: 'On sèche en tamponnant doucement' }, { img: 'pansement', mot: 'On protège avec un pansement' }],
@@ -457,9 +457,9 @@
           { img: 'glacon', mot: 'Je pose un glaçon dessus', aide: 'La glace est trop froide : elle peut abîmer encore plus la peau. Il faut de l’eau fraîche, pas glacée.' },
           { img: 'beurre', mot: 'Je mets du beurre ou du dentifrice', aide: 'Ni beurre, ni dentifrice : cela garde la chaleur et peut salir la brûlure. Il faut de l’eau fraîche.' },
           { img: 'eauFraiche', mot: 'Je mets mon doigt sous l’eau fraîche qui coule', ok: 1 }
-        ], savoir: 'Brûlure : tout de suite sous l’eau fraîche qui coule doucement, pendant 10 à 15 minutes, et on prévient un adulte. Ni glace, ni beurre, ni dentifrice.' },
+        ], savoir: 'Brûlure : tout de suite sous l’eau fraîche qui coule doucement, pendant 15 minutes, et on prévient un adulte. Ni glace, ni beurre, ni dentifrice.' },
       { t: 'tri', txt: 'Vrai ou faux ?', bacs: VRAI, n: 5, items: [
-        { img: 'eauFraiche', mot: 'On refroidit une brûlure sous l’eau fraîche pendant 10 à 15 minutes.', bac: 'oui', aide: 'C’est vrai : il faut du temps pour arrêter la chaleur qui continue de brûler sous la peau.' },
+        { img: 'eauFraiche', mot: 'On refroidit une brûlure sous l’eau fraîche pendant 15 minutes.', bac: 'oui', aide: 'C’est vrai : il faut du temps pour arrêter la chaleur qui continue de brûler sous la peau.' },
         { img: 'plat', mot: 'Si une cloque apparaît sur une brûlure, il faut la percer.', bac: 'non', aide: 'C’est faux : la cloque protège la peau qui se répare. On n’y touche pas et on la montre à un adulte.' },
         { img: 'nezAvant', mot: 'Quand le nez saigne, on le pince pendant 10 minutes sans relâcher.', bac: 'oui', aide: 'C’est vrai : il faut ce temps pour que le sang s’arrête de couler. On respire par la bouche.' },
         { img: ['mainsSales', 'genou'], mot: 'On peut toucher une plaie avec les mains sales, ça ne risque rien.', bac: 'non', aide: 'C’est faux : les microbes des mains pourraient entrer dans la plaie et l’infecter.' },
@@ -504,8 +504,8 @@
         ], savoir: 'Quand un adulte est là, on le prévient d’abord : c’est lui qui appelle le 18.' },
       { t: 'appel', numero: '18', img: 'pompiers', txt: 'Tes parents te tendent le téléphone : « Compose le numéro des pompiers ! »',
         aide: 'Les pompiers, c’est le 18.', savoir: 'Le 18 : les pompiers, pour un incendie, un accident, une personne en danger.' },
-      { t: 'appel', numero: '112', img: 'europe', txt: 'En vacances en Espagne, un passant fait un malaise et aucun adulte ne connaît le numéro local. Lequel marche partout en Europe ?',
-        aide: 'Le numéro d’urgence européen a trois chiffres : 1, 1, 2.', savoir: 'Le 112 marche dans toute l’Europe, depuis n’importe quel téléphone. Il existe aussi le 114, par SMS, pour les personnes sourdes ou qui entendent mal.' },
+      { t: 'appel', numero: '112', img: 'europe', txt: 'Tu es en vacances en Espagne. Un passant fait un malaise. Quel numéro d’urgence marche partout en Europe ?',
+        aide: 'Le numéro d’urgence européen a trois chiffres : 1, 1, 2.', savoir: 'Le 112 marche dans toute l’Europe, depuis un téléphone fixe ou portable. Il existe aussi le 114, par SMS, pour les personnes sourdes ou qui entendent mal.' },
       { t: 'choix', img: 'telephone', txt: 'Quelle situation mérite d’appeler les secours ?',
         options: [
           { img: 'doudou', mot: 'J’ai perdu mon doudou préféré', aide: 'C’est triste, mais ce n’est pas une urgence : personne n’est en danger. On demande de l’aide à un adulte.' },
