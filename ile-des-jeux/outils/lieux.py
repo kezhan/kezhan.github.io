@@ -2959,6 +2959,93 @@ def espagnol(f):
     return []
 
 
+def chantier(f):
+    """Le grand chantier : la grue, la pelleteuse, le tas de sable et le mur qui monte."""
+    gx, gy = -1.6, 1.4                                    # la grue
+    f.boite(GRIS, gx, gy, 0, 1.2, 1.2, 0.3)
+    f.boite(JAUNE, gx, gy, 0.3, 0.4, 0.4, 4.6)
+    f.boite(JAUNE, gx + 1.3, gy, 4.7, 4.6, 0.3, 0.3)
+    f.boite(GRIS, gx - 1.2, gy, 4.3, 0.7, 0.6, 0.6)
+    f.tube(NOIR, (gx + 3.0, gy, 4.7), (gx + 3.0, gy, 2.4), 0.03, n=3)
+    f.boite('#B5583A', gx + 3.0, gy, 1.9, 0.9, 0.5, 0.5)
+    f.tube(GRIS, (gx, gy, 4.9), (gx + 3.5, gy, 4.85), 0.03, n=3)
+    px, py = 1.9, -1.5                                    # la pelleteuse
+    f.boite(NOIR, px, py, 0, 1.7, 1.2, 0.4)
+    f.boite(JAUNE, px - 0.1, py, 0.4, 1.3, 1.0, 0.8)
+    f.boite('#8FD0F2', px + 0.25, py - 0.2, 0.8, 0.6, 0.6, 0.6, vitre=True)
+    f.tube(JAUNE, (px + 0.5, py + 0.3, 1.1), (px + 1.6, py + 0.3, 2.1), 0.12, n=5)
+    f.tube(JAUNE, (px + 1.6, py + 0.3, 2.1), (px + 2.2, py + 0.3, 0.9), 0.1, n=5)
+    f.boite(GRIS, px + 2.2, py + 0.3, 0.5, 0.5, 0.5, 0.4, ry=0.5)
+    f.cyl('#E2C078', -2.2, -1.6, 0, 1.0, 0.9, n=9, r2=0.1)                  # le tas de sable et la pelle
+    f.tube(BOIS, (-1.6, -1.9, 0.2), (-1.2, -2.2, 1.2), 0.05, n=4)
+    for r in range(3):                                    # le mur de briques
+        for k in range(4 - r):
+            f.boite('#C96A48' if (k + r) % 2 else '#B5583A', 0.2 + k * 0.62 + r * 0.31, 0.1, r * 0.32, 0.58, 0.3, 0.3)
+    for k in range(3):                                    # les cônes
+        f.cyl(ORANGE, -0.6 + k * 0.5, -2.4, 0, 0.16, 0.5, n=6, r2=0.03)
+    return []
+
+
+def egypte(f):
+    """Les secrets de la pyramide : la grande pyramide, le sphinx, l'obélisque, les palmiers du Nil."""
+    f.pyramide('#E8C877', -0.6, 1.0, 0, 4.4, 4.4, 3.2)
+    f.pyramide(JAUNE, -0.6, 1.0, 2.75, 0.62, 0.62, 0.45)
+    f.boite('#3A2A1E', -0.6, -1.18, 0, 0.5, 0.1, 0.8)     # l'entrée
+    sx, sy = 2.2, -1.5                                    # le sphinx
+    f.boite('#D9B45A', sx, sy, 0, 1.0, 2.2, 0.6)
+    f.boite('#D9B45A', sx, sy - 0.9, 0.6, 0.7, 0.6, 0.7)
+    f.boite(BLEU, sx, sy - 0.95, 1.05, 0.9, 0.5, 0.3)
+    f.boite(JAUNE, sx, sy - 1.0, 1.35, 0.7, 0.4, 0.1)
+    for s in (-1, 1):
+        f.boite('#D9B45A', sx + s * 0.35, sy - 1.4, 0, 0.26, 0.9, 0.3)
+    f.boite('#C9A26A', -2.6, -1.4, 0, 0.6, 0.6, 0.3)      # l'obélisque
+    f.cyl('#E8C877', -2.6, -1.4, 0.3, 0.26, 2.6, n=4, r2=0.16, rz=pi / 4)
+    f.cyl(JAUNE, -2.6, -1.4, 2.9, 0.16, 0.3, n=4, r2=0.0, rz=pi / 4)
+    f.boite('#6EC6E8', 0.3, -2.5, 0.02, 3.4, 0.6, 0.04, vitre=True)        # le Nil et sa barque
+    f.boite(BOIS, 0.6, -2.5, 0.06, 1.1, 0.34, 0.16)
+    f.cyl(BOIS, 0.6, -2.5, 0.2, 0.03, 1.0, n=4)
+    f.boite(BLANC, 0.75, -2.5, 0.5, 0.5, 0.03, 0.6)
+    return []
+
+
+def allemand(f):
+    """Guten Tag ! Le petit train de la forêt : la locomotive, ses wagons chargés et les sapins."""
+    f.boite(BOIS_F, 0, -0.4, 0, 6.4, 0.9, 0.08)           # la voie
+    for s in (-0.3, 0.3):
+        f.boite(GRIS, 0, -0.4 + s, 0.08, 6.4, 0.07, 0.07)
+    lx = 1.9                                              # la locomotive
+    f.boite(ROUGE, lx, -0.4, 0.4, 1.7, 0.9, 0.4)
+    f.cyl(NOIR, lx + 0.3, -0.4, 0.8, 0.42, 1.1, n=10, ry=pi / 2)
+    f.boite(ROUGE, lx - 0.55, -0.4, 0.8, 0.7, 0.9, 1.0)
+    f.boite(JAUNE, lx - 0.55, -0.4, 1.8, 0.9, 1.0, 0.12)
+    f.cyl(NOIR, lx + 0.7, -0.4, 1.2, 0.14, 0.6, n=6, r2=0.2)
+    f.sphere(BLANC, lx + 0.7, -0.4, 2.2, 0.3, sub=0)
+    f.sphere(BLANC, lx + 0.45, -0.4, 2.7, 0.22, sub=0)
+    for k, c in enumerate((BLEU, VERT, JAUNE)):           # trois wagons : der, die, das
+        x = 0.1 - k * 1.3
+        f.boite(c, x, -0.4, 0.4, 1.1, 0.85, 0.5)
+        if k == 0:
+            for q in range(3):
+                f.cyl(BOIS, x - 0.3 + q * 0.3, -0.4, 0.9, 0.14, 0.8, n=6, rx=pi / 2)
+        elif k == 1:
+            for q in range(3):
+                f.sphere((ROUGE, ORANGE, ROUGE)[q], x - 0.3 + q * 0.3, -0.4, 1.05, 0.18, sub=0)
+        else:
+            f.boite(CREME, x, -0.4, 0.9, 0.6, 0.5, 0.5)
+    for x in (lx - 0.5, lx + 0.5, 0.4, -0.2, -0.9, -1.5, -2.2, -2.8):
+        for s in (-0.46, 0.46):
+            f.cyl(NOIR, x, -0.4 + s, 0.24, 0.2, 0.08, n=8, rx=pi / 2)
+    for (x, y, h) in ((-2.4, 1.6, 2.6), (-0.9, 2.2, 3.2), (0.8, 1.7, 2.4), (2.5, 2.0, 2.9)):   # les sapins
+        f.cyl(BOIS_F, x, y, 0, 0.14, 0.5, n=5)
+        for q in range(3):
+            f.cyl('#2F7D4F', x, y, 0.4 + q * h * 0.26, 0.9 - q * 0.22, h * 0.36, n=7, r2=0.05)
+    f.cyl(BOIS, -1.9, -2.2, 0, 0.07, 1.6, n=5)            # le panneau de bienvenue et le bretzel
+    f.boite(JAUNE, -1.9, -2.2, 1.3, 1.6, 0.1, 0.6)
+    f.cyl('#B8763A', 1.2, -2.2, 0.5, 0.42, 0.12, n=10, rx=pi / 2)
+    f.cyl('#F6E4A6', 1.2, -2.25, 0.5, 0.26, 0.14, n=10, rx=pi / 2)
+    return []
+
+
 def tresor(f):
     for x, y, r in ((-1.6, 2.2, 1.3), (0.2, 2.7, 1.7), (1.9, 2.1, 1.2)):   # les rochers du fond
         f.sphere(PIERRE, x, y, r * 0.5, r, sub=1, ez=0.9)
@@ -3052,6 +3139,7 @@ LIEUX = [
     # seconde couronne d'îlots, plus au large
     ('calcul', 287, round(rivage(radians(287)) + 27.0, 1), 3.6, calcul), ('dessin', 199, round(rivage(radians(199)) + 27.0, 1), 3.6, dessin), ('internet', 28, round(rivage(radians(28)) + 27.0, 1), 3.6, internet), ('microscope', 51, round(rivage(radians(51)) + 27.0, 1), 3.6, microscope),
     ('metro', 230, round(rivage(radians(230)) + 27.0, 1), 3.6, metro), ('facteurs', 139, round(rivage(radians(139)) + 27.0, 1), 3.6, facteurs), ('espagnol', 260, round(rivage(radians(260)) + 27.0, 1), 3.6, espagnol),
+    ('chantier', 310, round(rivage(radians(310)) + 27.0, 1), 3.6, chantier), ('egypte', 170, round(rivage(radians(170)) + 27.0, 1), 3.6, egypte), ('allemand', 110, round(rivage(radians(110)) + 27.0, 1), 3.6, allemand),
     ('tresor', 183, round(rivage(radians(183)) + 13.5, 1), 3.2, tresor),      # sur son îlot, au large du quartier du monde
 ]
 
@@ -3068,8 +3156,9 @@ SOLS = {'observatoire': None, 'foret': None, 'potager': None, 'dinos': '#F6E4A6'
         'artistes': '#F6E4A6', 'ludotheque': '#F6E4A6', 'mesures': '#F6E4A6', 'fractions': '#F6E4A6', 'rythmes': '#F6E4A6',
         'aeroport': '#F6E4A6', 'pompiers': '#F6E4A6', 'hasard': '#F6E4A6',
         'olympiades': '#F6E4A6', 'maison': '#F6E4A6', 'studio': '#F6E4A6',
-        'calcul': '#F6E4A6', 'dessin': '#F6E4A6', 'internet': '#F6E4A6', 'microscope': '#F6E4A6', 'metro': '#F6E4A6', 'facteurs': '#F6E4A6', 'espagnol': '#F6E4A6'}
+        'calcul': '#F6E4A6', 'dessin': '#F6E4A6', 'internet': '#F6E4A6', 'microscope': '#F6E4A6', 'metro': '#F6E4A6', 'facteurs': '#F6E4A6', 'espagnol': '#F6E4A6',
+        'chantier': '#F6E4A6', 'egypte': '#F6E4A6', 'allemand': '#F6E4A6'}
 
 # Les lieux bâtis sur un îlot : (nom, rayon de l'îlot).
 ILOTS_LIEUX = [('phare', 6.5), ('tresor', 6.2), ('histoires', 6.6), ('artistes', 6.6), ('ludotheque', 6.6), ('mesures', 6.6), ('fractions', 6.6), ('rythmes', 6.6), ('aeroport', 6.6), ('pompiers', 6.6), ('hasard', 6.6), ('olympiades', 6.6), ('maison', 6.6), ('studio', 6.6),
-               ('calcul', 6.6), ('dessin', 6.6), ('internet', 6.6), ('microscope', 6.6), ('metro', 6.6), ('facteurs', 6.6), ('espagnol', 6.6)]
+               ('calcul', 6.6), ('dessin', 6.6), ('internet', 6.6), ('microscope', 6.6), ('metro', 6.6), ('facteurs', 6.6), ('espagnol', 6.6), ('chantier', 6.6), ('egypte', 6.6), ('allemand', 6.6)]

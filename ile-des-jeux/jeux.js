@@ -28,6 +28,12 @@ window.ILE_DES_JEUX = {
 
   jeux: [
     /* --- nombres et logique --- */
+    {dossier: 'jeu-allemand', titre: "Guten Tag ! Le petit train de la forêt", quartier: 'lettres', lieu: 'allemand',
+     texte: "Les premiers mots d'allemand en petit train : écouter et charger les wagons, der die das, petits dialogues."},
+    {dossier: 'jeu-3d-egypte', titre: "Les secrets de la pyramide", quartier: 'monde', lieu: 'egypte',
+     texte: "L'Égypte ancienne en 3D : le Nil et ses champs, le chantier d'une pyramide, le scribe, un tombeau peint."},
+    {dossier: 'jeu-3d-chantier', titre: "Le grand chantier en 3D", quartier: 'sciences', lieu: 'chantier',
+     texte: "Construire une école de la terre nue jusqu'au toit : pelleteuse, grue, levier, rampe et poulie."},
     {dossier: 'jeu-metro', titre: "Le métro des explorateurs", quartier: 'monde', lieu: 'metro',
      texte: "Avec Pistache la taupe, lire le plan, compter les arrêts et trouver le plus court chemin en métro."},
     {dossier: 'jeu-microscope', titre: "Le microscope magique", quartier: 'sciences', lieu: 'microscope',
@@ -236,6 +242,7 @@ window.ILE_DES_JEUX = {
     olympiades: "L'îlot des olympiades", maison: "L'îlot de la maison des grands", studio: "L'îlot du studio",
     calcul: "L'îlot des dragons", dessin: "L'îlot du carnet à dessin", internet: "L'îlot de l'antenne", microscope: "L'îlot du microscope",
     metro: "L'îlot du métro", facteurs: "L'îlot des facteurs", espagnol: "L'îlot de la fiesta",
+    chantier: "L'îlot du chantier", egypte: "L'îlot de la pyramide", allemand: "L'îlot du petit train",
     ferme: 'La ferme', grammaire: 'La phrase géante', france: 'La carte de France', abeilles: 'La ruche'
   },
 
