@@ -654,12 +654,15 @@
   let voixFr = null;
   const chercherVoix = () => { try { const v = speechSynthesis.getVoices(); voixFr = v.find(x => /^fr[-_]FR/i.test(x.lang)) || v.find(x => /^fr/i.test(x.lang)) || null; } catch (e) { /* pas de synthèse */ } };
   if ('speechSynthesis' in window) { chercherVoix(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', chercherVoix); }
+  // les noms étrangers, au milieu d'une phrase française : la voix française les lit dans une écriture qui la guide, et prévient que c'est à peu près
+  const NOMS_ETRANGERS = [[/Papai Noel/g, 'Papaï Noël'], [/Genna/g, 'Guénna'], [/Simbang Gabi/g, 'Simmbang Gabi'], [/\bparols?\b/g, 'parol'], [/fanous/g, 'fanousse'], [/Diwali/g, 'Diwali'], [/\bdiyas?\b/g, 'diya'], [/Las Posadas/g, 'Lass Possadass'], [/piñata/g, 'pignata']];
+  const pourLaVoix = t => { const u = NOMS_ETRANGERS.reduce((x, [mot, dit]) => x.replace(mot, dit), t); return NOMS_ETRANGERS.some(([mot]) => t.search(mot) >= 0) ? u + ' Ma voix dit les mots étrangers à peu près.' : u; };
   function dire(html) {
     dernierDit = html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
     if (muet || !('speechSynthesis' in window)) return;
     try {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(dernierDit); u.lang = 'fr-FR'; u.rate = etat.age === 4 ? 0.88 : 0.96; if (voixFr) u.voice = voixFr;
+      const u = new SpeechSynthesisUtterance(pourLaVoix(dernierDit)); u.lang = 'fr-FR'; u.rate = etat.age === 4 ? 0.88 : 0.96; if (voixFr) u.voice = voixFr;
       speechSynthesis.speak(u);
     } catch (e) { /* tant pis : la consigne reste écrite et dessinée */ }
   }

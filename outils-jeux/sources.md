@@ -500,3 +500,20 @@ Les deux jeux apprennent les mêmes gestes ; `jeu-ecriture/verifier.js` contrôl
 | De haut en bas, de gauche à droite, le trait couché avant le trait debout | confirmé | [Ordre des traits, StudyCLI](https://studycli.org/fr/chinese-characters/chinese-stroke-order/) | extrait |
 | 小 : le milieu d’abord ; 国 : on ferme en dernier ; 火 : les deux points d’abord | non confirmé par un texte (les extraits ne donnent que la règle générale) ; les deux jeux de données ci-dessus le montrent | — | — |
 | Aides 六, 九, 牛, 水牛, 朋友 | corrigé (iu se lit « iou » : « lio » → « liou », « djio » → « djiou », « nio » → « niou » ; « yo » → « yo-ou », comme pour 友) | [Alphabet pinyin, CEFAN, université Laval](https://axl.cefan.ulaval.ca/asie/chine-alphabet-pinyin.htm) | extrait |
+
+## jeu-tour-du-monde
+
+Seulement les noms étrangers et les fêtes qu’ils désignent : la géographie n’a pas été relue ici.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Brésil : le Père Noël s’appelle Papai Noel | confirmé | [Papai Noel, Toda Matéria](https://www.todamateria.com.br/papai-noel/) | extrait |
+| Rio : une foule en blanc et un feu d’artifice le 31 décembre | confirmé | [Réveillon à Rio, Routard](https://www.routard.com/guide_agenda_detail/12220/reveillon_du_nouvel_an_a_rio_de_janeiro.htm) | extrait |
+| Éthiopie : Genna, Noël le 7 janvier, et un jeu de crosse | confirmé | [Ethiopian Christmas, Wikipédia](https://en.wikipedia.org/wiki/Ethiopian_Christmas) | extrait |
+| Genna se dit avec un g dur | confirmé par une seule page | [Ethiopian holidays, Polyglot Club](https://polyglotclub.com/wiki/Language%2FAmharic%2FCulture%2FEthiopian-Holidays-and-Festivals) | extrait |
+| Philippines : Simbang Gabi, messes avant l’aube du 16 au 24 décembre | confirmé | [Simbang Gabi, Wikipédia](https://en.wikipedia.org/wiki/Simbang_Gabi) | extrait |
+| Le parol, lanterne en forme d’étoile | confirmé | [Simbang Gabi and the parol, SunStar](https://www.sunstar.com.ph/more-articles/simbang-gabi-and-the-parol) | extrait |
+| Égypte : le fanous, lanterne du ramadan | confirmé (en arabe, le pluriel est « fawanis » ; le jeu garde « fanous » en français) | [Fanous, Wikipédia](https://en.wikipedia.org/wiki/Fanous) | extrait |
+| Inde : la diya, petite lampe à huile de Diwali | confirmé | [Diya, Wikipédia](https://en.wikipedia.org/wiki/Diya_%28lamp%29) | extrait |
+| Mexique : Las Posadas, du 16 au 24 décembre ; piñata à sept pointes | confirmé | [Piñatas, NPR](https://www.npr.org/2021/12/22/1064546215) | extrait |
+| Voix : ces noms étaient lus tels quels par la voix française | corrigé (écriture qui guide la voix, et elle prévient que c’est à peu près) | choix du jeu, contrôlé par `verifier.js` | — |
