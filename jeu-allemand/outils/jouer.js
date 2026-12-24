@@ -27,11 +27,12 @@ function inspecte() {
   function nom(x) { return x.id || x.getAttribute('data-a') || x.getAttribute('data-g') || x.className; }
   var defile = e === 'carte' ? '#monde' : e === 'livre' ? '#livre' : null;
   document.querySelectorAll('button, a, [data-a], [data-g]').forEach(function (x) {
-    if (!visible(x) || x.closest('.vole')) return; var r = x.getBoundingClientRect(); if (x.offsetWidth < 44 || x.offsetHeight < 44) pb.push('cible trop petite (' + Math.round(r.width) + '×' + Math.round(r.height) + ') : ' + nom(x));
+    if (!visible(x) || x.closest('.vole')) return; var r = x.getBoundingClientRect(); if ((x.closest('.pop, .indice, .appel') ? Math.min(x.offsetWidth, x.offsetHeight) : Math.min(r.width, r.height)) < 43.5) pb.push('cible trop petite (' + Math.round(r.width) + '×' + Math.round(r.height) + ') : ' + nom(x));
     if (defile && x.closest(defile)) return; if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) pb.push('hors de l’écran : ' + nom(x)); if (x.disabled) return;
     if (!pann.hidden && x.closest('#scene') && !x.closest('#panneau')) return; var t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!t || !(x === t || x.contains(t) || t.contains(x) && t.id !== 'act' || t.closest('[data-a="-' + (x.dataset.a || '') + '"]') || x.dataset.a === '+retire')) pb.push('recouvert : ' + nom(x) + ' par ' + (t && (t.id || t.className.baseVal || t.className || t.tagName)));
   });
   function deborde(x) { return x.scrollWidth > x.clientWidth + 2 || x.scrollHeight > x.clientHeight + parseFloat(getComputedStyle(x).fontSize) * 0.36; }
+  document.querySelectorAll('#act .opt.txt .fit').forEach(function (x) { if (visible(x) && x.offsetHeight > x.closest('.opt').clientHeight + 1) pb.push('texte plus haut que son bouton : ' + x.textContent.slice(0, 40)); });
   document.querySelectorAll('#act .fit, #act .nom, #panneau p, #quoi, #voix, #mot, .gare b, .gare small, .pages .de, .pages small, .enseigne h1').forEach(function (x) { if (visible(x) && x.clientWidth && deborde(x)) pb.push('texte coupé : « ' + x.textContent.slice(0, 40) + ' »'); });
   document.querySelectorAll('.pages button, .gare, .age').forEach(function (x) { if (visible(x) && x.scrollHeight > x.clientHeight + 9) pb.push('le texte sort de son carton : ' + x.textContent.slice(0, 30)); });
   if (e === 'jeu') {
@@ -52,7 +53,7 @@ function geste(faux) {
     case 'charger': case 'peindre': return { t: g(id), vers: c('wagon') };
     case 'tunnel': return r.phase ? { t: a(id) } : { t: a('+route'), prep: 1 };
     case 'repondre': return r.choix === id ? { t: a('+ok') } : { t: a(id), prep: 1 };
-    case 'compter': x = r.charge.length; if (faux ? x >= 1 : x === q.n) return { t: a('+cloche') }; if (x > q.n) return { t: a('+retire'), prep: 1 }; return { t: g(document.querySelector('#act .jeton').dataset.g), vers: c('wagon'), prep: 1 };
+    case 'compter': x = r.charge.length; if (faux ? x >= 1 : x === q.n) return { t: a('+cloche'), bon: x === q.n }; if (x > q.n) return { t: a('+retire'), prep: 1 }; return { t: g(document.querySelector('#act .jeton').dataset.g), vers: c('wagon'), prep: 1 };
     case 'pantin': x = q.ordre[r.pas]; if (faux && q.pieces.length - r.fait.length < 2) return { t: g(x), vers: c('pantin'), bon: 1 }; return { t: g(faux ? q.pieces.filter(function (y) { return y !== x && r.fait.indexOf(y) < 0; })[0] : x), vers: c('pantin') };
     case 'ordre': case 'phrase': case 'nbassembler': case 'semaine': case 'composer': x = q.suite[r.pas]; for (var i = 0; i < q.tuiles.length; i++) if (r.fait.indexOf(i) < 0 && (q.tuiles[i] === x) !== !!faux) return { t: g(i), vers: '#act .place.ici' }; break;
     case 'trier': case 'mein': x = q.objets[r.pas]; id = faux ? autre(q.bacs, x.bac) : x.bac; return { t: a(id), de: g(x.id), vers: c(id) };
@@ -86,12 +87,12 @@ async function gare(p, i, o, vus) {
   while (tour++ < 260) {
     var e = await p.evaluate(function () { var S = TrainAllemand.partie(); return { ecran: TrainAllemand.ecran(), t: S && (S.dec ? 'decouverte' : S.q.type), k: S && S.k, passe: S && S.passe, emp: window.__emp() }; }); if (e.ecran === 'arrivee') return true;
     var ou = 'gare ' + (i + 1) + ', ' + e.t; if (k !== e.k || e.t === 'decouverte') { await regarde(p, ou); k = e.k; if (o.lent) await p.waitForTimeout(380); }
-    var faux = e.t !== 'decouverte' && !e.passe && !vus[e.t], g = await p.evaluate(geste, faux); if (!g || g.rien) { await p.waitForTimeout(20); continue; }
+    var faux = e.t !== 'decouverte' && !e.passe && !vus[e.t], g = await p.evaluate(geste, faux); if (faux && !g) { faux = false; g = await p.evaluate(geste, false); } if (!g || g.rien) { await p.waitForTimeout(20); continue; }
     if (o.lent) await p.waitForTimeout(430); var tire = g.vers && (tour + i) % 3 === 1; if (tire) await glisse(p, g.de || g.t, g.vers); else await touche(p, g.t);
     if (!await change(p, e.emp)) { echec(p.nom + ', ' + ou + ' : le jeu ne réagit pas à ' + JSON.stringify(g) + (tire ? ' (glissé)' : ' (touché)') + ' ' + e.emp); await capture(p, 'bloque-' + p.nom.replace(/\W+/g, '-')); return false; }
     if (faux && !g.prep && !g.bon) { vus[e.t] = 1; var aide = await p.evaluate(function (k0) { var x = document.getElementById('panneau'), S = TrainAllemand.partie(); return { vu: !x.hidden && !x.classList.contains('bravo'), t: x.textContent.trim(), k: S.k === k0 }; }, e.k); ok(aide.vu && aide.t.length > 15 && aide.k, p.nom + ', ' + ou + ' : une erreur ouvre une aide'); await regarde(p, ou + ' (aide)'); await p.waitForTimeout(o.lent ? 430 : 70); }
   }
-  echec(p.nom + ' : gare ' + (i + 1) + ' sans fin'); return false;
+  echec(p.nom + ' : gare ' + (i + 1) + ' sans fin ' + await p.evaluate(function () { var S = TrainAllemand.partie() || {}; return JSON.stringify([window.__emp(), !!S.verrou, S.q && S.q.type, S.q && S.q.bonne, S.r, !document.getElementById('panneau').hidden, document.querySelectorAll('.vole').length, document.body.className]); })); return false;
 }
 async function partie(nav, port, taille, age, voix, lent) {
   var o = { port: port, taille: taille, nom: taille + ' ' + age + ' ans ' + (voix ? 'voix' : 'sans voix'), voix: voix ? ['fr-FR', 'de-DE', 'en-US'] : null, lent: lent }, p = await ouvre(nav, o), vus = {}, i; await regarde(p, 'accueil'); await touche(p, '#age' + age); await p.waitForTimeout(80);
@@ -112,7 +113,7 @@ function langues(L, nom, deux) {
 }
 
 // ───── les scènes ─────
-async function calme(nav, port, a, L) { var p = await ouvre(nav, { port: port, nom: 'mouvement réduit ' + a, calme: true, lent: true }), v = {}; for (var i of L) { await p.evaluate(function (x) { TrainAllemand.entre(x[0], x[1]); }, [a, i]); ok(await gare(p, i, { lent: true }, v), 'mouvement réduit, ' + a + ' ans, gare ' + (i + 1) + ' : jouée jusqu’au bout sans voix, à la vraie vitesse'); } await p.context().close(); }
+async function calme(nav, port, a, L, bouge) { var quoi = bouge ? 'vraie vitesse' : 'mouvement réduit', p = await ouvre(nav, { port: port, nom: quoi + ' ' + a, calme: !bouge, lent: true, voix: bouge ? ['de-DE', 'fr-FR'] : null }), v = {}; for (var i of L) { await p.evaluate(function (x) { TrainAllemand.entre(x[0], x[1]); }, [a, i]); ok(await gare(p, i, { lent: true }, v), quoi + ', ' + a + ' ans, gare ' + (i + 1) + ' : jouée jusqu’au bout' + (bouge ? ' avec les animations' : ' sans voix, à la vraie vitesse')); } await p.context().close(); }
 var CLE = 'petit-train-allemand', SCENES = {
   sauvegardes: async function (nav, port) {
     var S = ['{', 'null', '[]', '42', '"x"', '{"fait":7,"mots":[1]}', '{"fait":{"4":{"lisiere":"abc"},"7":null},"mots":{"4":{"fuchs":null,"zzz":{"e":3}}}}', '{"son":"oui","fait":{"4":{"lisiere":99,"foret":-3,"lac":3}},"mots":{"4":{"fuchs":{"e":1e99,"v":"x"},"constructor":{"e":1}}}}', '{"fait":{"4":{"__proto__":3}},"mots":{"7":{"__proto__":{"e":2}}}}'];
@@ -125,6 +126,7 @@ var CLE = 'petit-train-allemand', SCENES = {
     p = await ouvre(nav, { port: port, nom: 'rejouer' }); await touche(p, '#age4'); await p.waitForTimeout(80); await touche(p, '[data-gare="0"]'); await p.waitForTimeout(150); await gare(p, 0, {}, {}); await touche(p, '[data-v="encore"]'); await p.waitForTimeout(100); await gare(p, 0, {}, {}); ok((await p.evaluate(function () { return window.__cartes; })).length === 1, 'rejouer une gare ne redonne pas de carte'); var h = await p.evaluate(function () { var a = document.querySelector('#retour'); return a && a.getAttribute('href'); }); ok(h === '../jeux/', 'le lien « Jeux » mène à ../jeux/'); await p.context().close();
   },
   calme4: async function (nav, port) { await calme(nav, port, 4, [1]); }, calme4b: async function (nav, port) { await calme(nav, port, 4, [6]); }, calme4c: async function (nav, port) { await calme(nav, port, 4, [3]); }, calme7: async function (nav, port) { await calme(nav, port, 7, [0]); }, calme7b: async function (nav, port) { await calme(nav, port, 7, [7]); },
+  vrai4: async function (nav, port) { await calme(nav, port, 4, [2], true); }, vrai4b: async function (nav, port) { await calme(nav, port, 4, [8], true); }, vrai7: async function (nav, port) { await calme(nav, port, 7, [1], true); }, vrai7b: async function (nav, port) { await calme(nav, port, 7, [4], true); },
   doigts: async function (nav, port) {
     var p = await ouvre(nav, { port: port, nom: 'doigts', lent: true, voix: ['de-DE', 'fr-FR'] }); async function va(a, i, t) { await p.evaluate(function (x) { for (var k = 0; k < 60; k++) { TrainAllemand.entre(x[0], x[1]); var S = TrainAllemand.partie(), n = S.etapes.findIndex(function (e) { return e.q && e.q.type === x[2]; }); if (n > 0) { S.etapes.splice(1, 0, S.etapes.splice(n, 1)[0]); S.dec.cartes.forEach(function (c) { S.dec.ouvertes[c] = 1; }); S.dec.n = S.dec.cartes.length - 1; window.dispatchEvent(new Event('resize')); return; } } }, [a, i, t]); await p.waitForTimeout(500); await p.evaluate(function () { document.querySelector('[data-a="+fin"]').click(); }); await p.waitForTimeout(450); }
     var st = function () { return p.evaluate(function () { var S = TrainAllemand.partie(); return { k: S.k, t: S.q && S.q.type, n: S.dec && S.dec.n, faux: S.r && S.r.faux.length, fautes: S.r && S.r.fautes, fini: S.r && !!S.r.gagne, pas: S.r && S.r.pas, charge: S.r && S.r.charge.length, choix: S.r && S.r.choix, tire: document.querySelectorAll('.tire').length }; }); }, s, c, b, w; await p.evaluate('window.__emp = ' + empreinte);

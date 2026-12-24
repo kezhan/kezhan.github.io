@@ -440,7 +440,7 @@
     var b = q.bonne;
     switch (q.type) {
       case 'charger': case 'cache': case 'situation': case 'peindre': case 'tunnel':
-        return 'Ça, c’est {' + complet(x) + '} : ' + bas(M[x].fr) + '. ' + (q.type === 'tunnel' ? 'Il était encore là, ou pas du tout. Qui était assis dans le wagon ?' : 'On cherche {' + complet(b) + '}.');
+        return 'Ça, c’est {' + complet(x) + '} : ' + bas(M[x].fr) + '. ' + (q.type === 'tunnel' ? 'Dans le wagon, il manque {' : 'On cherche {') + complet(b) + '}.';
       case 'repondre': return '{' + M[x].de + '} veut dire « ' + bas(M[x].fr) + ' » Ici, il faut dire « ' + bas(M[b].fr) + ' »';
       case 'pantin': return 'Ça, c’est {' + complet(x) + '} : ' + M[x].fr + '. On cherche {' + complet(etape) + '}.';
       case 'compter': return x > q.n ? 'Oh, il y en a trop ! On veut {' + nombre(q.n) + '} : ' + UFR[q.n] + '. Touche le wagon pour en enlever.' : 'Il n’y en a pas encore assez. On veut {' + nombre(q.n) + '} : ' + UFR[q.n] + '.';
@@ -449,7 +449,7 @@
       case 'reponse': return '{' + M[x].de + '} veut dire « ' + M[x].fr + ' » La question était : « ' + M[q.question].fr + ' »';
       case 'question': return '{' + M[x].de + '} veut dire « ' + M[x].fr + ' » La réponse ne va pas avec.';
       case 'dialogue': return '{' + M[x].de + '} veut dire « ' + M[x].fr + ' » Ça ne va pas ici. Relis la ligne d’à côté.';
-      case 'phrase': return x === '' ? '' : etape === 0 ? 'Une phrase commence par une majuscule' + (/\?$/.test(q.suite[q.suite.length - 1]) ? ', et une question par son petit mot de question : {' + q.suite[0] + '}.' : ' : {' + q.suite[0] + '}.') : etape === 1 ? 'En allemand, le verbe arrive toujours en deuxième : {' + q.suite[1] + '}.' : 'Écoute la phrase, morceau par morceau : {' + M[q.phrase].de + '}';
+      case 'phrase': return x === '' ? '' : etape === 0 ? 'Une phrase commence par une majuscule' + (/\?$/.test(q.suite[q.suite.length - 1]) ? ', et une question par son petit mot de question : {' + q.suite[0] + '}.' : ' : {' + q.suite[0] + '}.') : etape === 1 ? (/^(der|die|das)$/i.test(q.suite[0]) && /^[A-ZÄÖÜ]/.test(q.suite[1]) ? 'Après l’article vient son nom : {' + q.suite[0] + ' ' + q.suite[1] + '}.' : q.suite[1] === 'alt' ? 'Pour demander l’âge, ces deux mots restent ensemble : {Wie alt}.' : 'Ici, le verbe vient en deuxième, juste après {' + q.suite[0] + '} : {' + q.suite[1] + '}.') : 'Écoute la phrase, morceau par morceau : {' + M[q.phrase].de + '}';
       case 'trier': return pourquoiGenre(x);
       case 'mein': return M[x].art === 'die' ? 'On dit {' + complet(x) + '}, donc {meine ' + M[x].de + '}.' : 'On dit {' + complet(x) + '}, donc {mein ' + M[x].de + '}.';
       case 'etiquettes': return '{' + complet(x) + '}, c’est ' + M[x].fr + '. Cherche la bonne image.';

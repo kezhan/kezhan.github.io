@@ -115,7 +115,7 @@
   function accueil() {
     montre('accueil'); tais(); var b = $('accueil'), w = b.clientWidth, h = b.clientHeight, s = Math.max(0.42, Math.min(1.05, h / 720)), cx = 1190, x0 = cx - w / 2 / s - 40, x1 = cx + w / 2 / s + 40, y = D.voie(cx);
     if (accueil.w !== w || accueil.h !== h) {
-      $('vitrine').innerHTML = '<svg viewBox="' + vb(cx, w, h, s, h < 420 ? 0.52 : 0.6) + '"><g transform="translate(' + x0 + ' 0)">' + D.lointain(x1 - x0) + '</g>' + D.nuage(cx - 330, y - 330, 1.6, '#fff') + D.nuage(cx + 210, y - 300, 1.2, '#fff') + D.paysage(x0, x1) + '<g class="arrive"><g transform="translate(' + (cx + 150) + ' ' + y + ')">' + D.machine() + '</g>' + [0, 1].map(function (k) { return '<g transform="translate(' + (cx + 20 - k * 118) + ' ' + y + ')">' + D.wagon(TEINTES[k], k ? [3, 4, 5] : [0, 1, 6]) + '</g>'; }).join('') + '</g></svg>'; accueil.w = w; accueil.h = h;
+      $('vitrine').innerHTML = '<svg viewBox="' + vb(cx, w, h, s, Math.min(0.6, Math.max(0.3, (document.querySelector('.ages').offsetTop - 9) / h))) + '"><g transform="translate(' + x0 + ' 0)">' + D.lointain(x1 - x0) + '</g>' + D.nuage(cx - 330, y - 330, 1.6, '#fff') + D.nuage(cx + 210, y - 300, 1.2, '#fff') + D.paysage(x0, x1) + '<g class="arrive"><g transform="translate(' + (cx + 150) + ' ' + y + ')">' + D.machine() + '</g>' + [0, 1].map(function (k) { return '<g transform="translate(' + (cx + 20 - k * 118) + ' ' + y + ')">' + D.wagon(TEINTES[k], k ? [3, 4, 5] : [0, 1, 6]) + '</g>'; }).join('') + '</g></svg>'; accueil.w = w; accueil.h = h;
     }
   }
   $('age4').querySelector('.img').innerHTML = '<svg viewBox="0 0 220 110" aria-hidden="true"><g transform="translate(6 8) scale(.92)">' + D.dessin('fuchs') + '</g><g transform="translate(116 14) scale(.86)">' + D.dessin('apfel') + '</g></svg>';
@@ -132,14 +132,14 @@
   }
   function carte(depuis) {
     montre('carte'); enRoute = false; titre('Où va le train ?', age + ' ans'); $('mot').hidden = true;
-    var m = $('monde'), w = m.clientWidth, h = m.clientHeight, i, ici = courante(), yh; ech = Math.max(0.4, Math.min(h / 760, w / (D.PAS * 2.1))); yh = h / ech; var haut = 560 - 0.6 * yh, large = Math.round(D.LARG * ech);
+    var m = $('monde'), w = m.clientWidth, h = m.clientHeight, i, ici = courante(), yh; ech = Math.max(0.43, Math.min(h / 760, w / (D.PAS * 2.1))); yh = h / ech; var haut = 560 - 0.6 * yh, large = Math.round(D.LARG * ech);
     var cle = [w, h].join(); if (carte.cle !== cle) {
       carte.cle = cle; carte.sol = '<svg width="' + large + '" height="' + h + '" viewBox="0 ' + haut + ' ' + D.LARG + ' ' + yh + '" aria-hidden="true">' + [[200, 60, 1.6], [900, 24, 1.3], [1500, 80, 1.7], [2150, 30, 1.4], [3260, 50, 1.6]].map(function (n) { return D.nuage(n[0], haut + n[1] + 20, n[2], '#fff'); }).join('') + D.paysage(0, D.LARG) + '</svg>';
       $('fond').innerHTML = '<svg width="' + Math.round(large * 0.5 + w) + '" height="' + h + '" viewBox="0 ' + haut + ' ' + (large * 0.5 + w) / ech + ' ' + yh + '">' + D.lointain((large * 0.5 + w) / ech) + '</svg>';
     }
     var W = wagons(), s = carte.sol + '<svg id="train" width="' + large + '" height="' + h + '" viewBox="0 ' + haut + ' ' + D.LARG + ' ' + yh + '" aria-hidden="true">' + W.map(function (x, k) { return '<g id="v' + (k + 1) + '">' + x + '</g>'; }).join('') + '<g id="v0">' + D.machine() + '</g></svg>';
     A.GARES[age].forEach(function (g, k) {
-      var f = etat.fait[age][g.id], o = ouverte(k), x = (k + 0.5) * D.PAS * ech, y = (D.voie((k + 0.5) * D.PAS) - haut) * ech + 34; y = Math.min(y, h - 92);
+      var f = etat.fait[age][g.id], o = ouverte(k), x = (k + 0.5) * D.PAS * ech, y = (D.voie((k + 0.5) * D.PAS) - haut) * ech + 34; y = Math.min(y, h - (h < 330 ? 116 : 96));
       s += '<button type="button" class="gare' + (f ? ' fait' : '') + (o ? '' : ' fermee') + (k === ici ? ' ici' : '') + '" data-gare="' + k + '" style="left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px"' + (o ? '' : ' aria-disabled="true"') + '><i>' + (o ? k + 1 : '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke-width="3"/></svg>') + '</i><b>' + typo(g.nom) + '</b><small>' + typo(g.sujet) + '</small>' + (f && age === 7 ? '<span class="etoiles">' + [1, 2, 3].map(function (n) { return etoile(n <= f); }).join('') + '</span>' : '') + '</button>';
     });
     $('piste').style.width = large + 'px'; $('piste').innerHTML = s;
@@ -215,7 +215,17 @@
     while (trop() && k++ < 16 && f > 12) { f *= 0.95; boite.style.fontSize = f + 'px'; } }
   // un débordement réel : la police a de longues jambes, on lui laisse un tiers de ligne
   function deborde(x) { return x.scrollHeight > x.clientHeight + parseFloat(getComputedStyle(x).fontSize) * 0.34; }
-  function tient(racine) { Array.prototype.forEach.call(racine.querySelectorAll('.fit'), function (x) { var f = parseFloat(getComputedStyle(x).fontSize), k = 0; while ((x.scrollWidth > x.clientWidth + 1 || deborde(x)) && k++ < 18 && f > 11) { f *= 0.94; x.style.fontSize = f + 'px'; } }); }
+  var ZOOM = !!(window.CSS && CSS.supports && CSS.supports('zoom', '0.9'));
+  function serre(x) {       // une boîte pleine d'images et de texte : tout rapetisse ensemble, la boîte garde sa taille
+    var s = x.style, k = ['left', 'top', 'width', 'height'], v = k.map(function (p) { return parseFloat(s[p]) || 0; }), z = 1; if (!ZOOM) return;
+    while ((x.scrollWidth > x.clientWidth + 1 || deborde(x)) && z > 0.6) { z -= 0.04; x.classList.add('serre'); s.zoom = z; s.setProperty('--z', z); k.forEach(function (p, i) { s[p] = v[i] / z + 'px'; }); }
+  }
+  function tient(racine) {
+    Array.prototype.forEach.call(racine.querySelectorAll('.fit'), function (x) {
+      if (x.matches('.pose.fiche, .pose.tas, .pose.lignes, .pose.rame')) serre(x);
+      var o = x.closest('.opt.txt'), f = parseFloat(getComputedStyle(x).fontSize), k = 0; while ((x.scrollWidth > x.clientWidth + 1 || deborde(x) || (o && x.offsetHeight > o.clientHeight - 4)) && k++ < 18 && f > 11) { f *= 0.94; x.style.fontSize = f + 'px'; }
+    });
+  }
 
   // ═════════ découvrir les mots ═════════
   function decouverte(cartes) {
@@ -284,7 +294,7 @@
     }); act.innerHTML = s;
   };
   R.repondre = function (q, w, h) {
-    var cote = w > h * 1.15, tw = cote ? Math.min(h, w * 0.4) : Math.min(w, h * 0.42), s = '<div class="pose" ' + st(cote ? 0 : (w - tw) / 2, cote ? (h - tw) / 2 : 0, tw, tw) + '>' + D.mot(q.scene).replace('<svg', '<svg' + img(tw)) + '</div>', x = cote ? tw + 14 : 0, y = cote ? 0 : tw + 10, bh = 62, W = w - x, H = h - y - bh - 8;
+    var cote = w > h * 1.15, tw = cote ? Math.min(h, w * 0.4) : Math.min(w, h * (h < 420 ? 0.36 : 0.42)), s = '<div class="pose" ' + st(cote ? 0 : (w - tw) / 2, cote ? (h - tw) / 2 : 0, tw, tw) + '>' + D.mot(q.scene).replace('<svg', '<svg' + img(tw)) + '</div>', x = cote ? tw + 14 : 0, y = cote ? 0 : tw + 10, bh = 62, W = w - x, H = h - y - bh - 8;
     cases(q.opts.length, W, H, 12, Math.max(330, Math.min(460, w * 0.6)), Math.max(96, Math.min(120, h * 0.15)), x, y).forEach(function (c, i) { var id = q.opts[i].id; s += '<button type="button" class="pose opt txt' + cls(id) + (S.r.choix === id ? ' choisi' : '') + '" data-a="' + id + '" ' + st(c.x, c.y, c.w, c.h) + (S.r.faux.indexOf(id) >= 0 ? ' disabled' : '') + '><span class="haut" style="gap:10px"><span class="hp" style="width:42px;height:42px">' + HP + '</span><span class="fit">' + motHtml(id) + '</span></span></button>'; });
     s += '<div class="pose haut" ' + st(x, h - bh, W, bh) + '><button type="button" class="suite" data-a="+ok"' + (S.r.choix && !S.r.gagne ? '' : ' style="visibility:hidden"') + '>C’est ça !' + OK + '</button></div>'; act.innerHTML = s; tient(act);
   };
@@ -348,7 +358,7 @@
   R.panier = function (q, w, h) {
     var r = S.r, cote = w > h * 1.2, n = q.rayon.length, bw = cote ? w * 0.44 : w, bh = cote ? h : h * 0.46, bx = cote ? w - bw : 0, by = cote ? 0 : h - bh, lc = Math.min(92, bw * 0.26), s = '';
     grille(n, cote ? w - bw - 12 : w, cote ? h : h - bh - 10, 10, 1, 170).forEach(function (c, i) { var id = q.rayon[i]; s += '<button type="button" class="pose opt" data-g="' + id + '" ' + st(c.x, c.y, c.w, c.h) + ' aria-label="Mettre dans le panier">' + D.mot(id).replace('<svg', '<svg' + img(c.w * 0.86)) + '</button>'; });
-    var L = q.rayon.filter(function (x) { return r.panier[x]; }), pw = bw - lc - 10, d = ''; if (cote && bh > pw * 0.8) { by = (bh - pw * 0.8) / 2; bh = pw * 0.8; } grille(Math.max(1, L.length), pw - 24, bh - 34, 8, 1.5, 170, 12, 12).forEach(function (c, i) { if (L[i]) d += '<button type="button" class="pose jeton haut" style="left:' + c.x + 'px;top:' + c.y + 'px;width:' + c.w + 'px;height:' + c.h + 'px;gap:4px;font-size:' + (c.h * 0.42).toFixed(0) + 'px" data-a="-' + L[i] + '" aria-label="En enlever un">' + r.panier[L[i]] + D.mot(L[i]).replace('<svg', '<svg' + img(c.h * 0.7)) + '</button>'; });
+    var L = q.rayon.filter(function (x) { return r.panier[x]; }), pw = bw - lc - 10, d = ''; if (cote && bh > pw * 0.95) { by = (bh - pw * 0.95) / 2; bh = pw * 0.95; } grille(Math.max(1, L.length), pw - 24, bh - 34, 8, 1.3, 170, 12, 12).forEach(function (c, i) { if (L[i]) d += '<button type="button" class="pose jeton haut" style="left:' + c.x + 'px;top:' + c.y + 'px;width:' + c.w + 'px;height:' + c.h + 'px;gap:4px;font-size:' + (c.h * 0.42).toFixed(0) + 'px" data-a="-' + L[i] + '" aria-label="En enlever un">' + r.panier[L[i]] + D.mot(L[i]).replace('<svg', '<svg' + img(c.h * 0.7)) + '</button>'; });
     s += '<div class="pose quai" data-c="panier" ' + st(bx, by, pw, bh) + '><svg class="pose" style="left:0;top:0" width="' + pw + '" height="' + bh + '" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 6H100L93 94Q92 100 86 100H14Q8 100 7 94z" fill="#b57b45"/><path d="M3 30H97M5 54H95M7 78H93M25 6V100M50 6V100M75 6V100" stroke="#9c6636" stroke-width="1.500"/><rect width="100" height="10" rx="2" fill="#8a5a35"/></svg>' + d + '</div><button type="button" class="pose cloche" data-a="+cloche" ' + st(bx + pw + 10, by + (bh - lc) / 2, lc, lc) + ' aria-label="Tirer la cloche">' + D.svg(D.cloche()) + '</button>'; act.innerHTML = s;
   };
   R.dialogue = function (q, w, h) {
