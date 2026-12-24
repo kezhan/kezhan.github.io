@@ -343,7 +343,7 @@
     eclats(p.x, p.y, 18);
     $('#decollage').hidden = true;
     consigne(idx === missions.length - 1 ? 'Dernière mission réussie !' : 'Bravo, capitaine !', m.bravo, null, 'bravo');
-    dire(m.bravo);
+    dire(m.bravo + (age === 4 ? ' Touche le bouton vert pour continuer.' : ''));
     tamponner(m.visite || [], p);
     idx++; route(); retenir(age, idx >= missions.length ? 0 : idx);
     var b = $('#suivant');
@@ -385,7 +385,7 @@
     dire($('#fiche').textContent);
   }
   function fermerJournal() {
-    $('#journal').hidden = true; dernierDit = avantDit;   // « Réécouter » redit la consigne, pas la fiche if (window.speechSynthesis) speechSynthesis.cancel();
+    $('#journal').hidden = true; dernierDit = avantDit; if (window.speechSynthesis) speechSynthesis.cancel();   // « Réécouter » redit la consigne, pas la fiche
     if (avantJournal && avantJournal.focus) avantJournal.focus();
   }
   $('#pages').addEventListener('click', function (e) {
