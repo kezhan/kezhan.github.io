@@ -2649,6 +2649,100 @@ def hasard(f):
     return []
 
 
+def olympiades(f):
+    """Les olympiades des animaux : le podium, la piste, les haies, la flamme et la cible."""
+    for k, (x, h, c) in enumerate(((0, 1.3, JAUNE), (-1.3, 0.9, GRIS), (1.3, 0.6, '#C98B5E'))):   # le podium
+        f.boite(BLANC, x, 1.4, 0, 1.3, 1.2, h)
+        f.boite(c, x, 0.78, h - 0.45, 0.6, 0.04, 0.3)
+        f.sphere(c, x, 1.4, h + 0.42, 0.3, sub=1, ez=1.3)                    # un champion sur chaque marche
+        f.sphere(CREME, x, 1.4, h + 1.0, 0.22, sub=1)
+    for k in range(3):                                    # trois couloirs de piste
+        f.boite('#D9643A', 0, -1.3 - k * 0.62, 0, 6.4, 0.56, 0.06)
+        f.boite(BLANC, 0, -1.0 - k * 0.62, 0.05, 6.4, 0.05, 0.03)
+    for k in range(3):                                    # les haies
+        x = -1.9 + k * 1.9
+        for sy in (-1.55, -1.05):
+            f.cyl(BLANC, x, sy, 0, 0.05, 0.8, n=4)
+        f.boite(BLEU, x, -1.3, 0.72, 0.08, 0.62, 0.16)
+    f.cyl(GRIS, -2.9, 1.6, 0, 0.14, 2.4, n=6)             # la vasque et sa flamme
+    f.cyl(GRIS, -2.9, 1.6, 2.4, 0.3, 0.5, n=8, r2=0.6)
+    f.sphere(ORANGE, -2.9, 1.6, 3.2, 0.42, sub=0, ez=1.5, vitre=True)
+    f.sphere(JAUNE, -2.9, 1.6, 3.1, 0.24, sub=0, ez=1.4, vitre=True)
+    tx, ty = 3.0, 1.3                                     # la cible de tir à l'arc
+    for s in (-1, 1):
+        f.tube(BOIS, (tx + s * 0.5, ty + 0.4, 0), (tx, ty, 1.6), 0.06, n=4)
+    for k, c in enumerate((BLANC, BLEU, ROUGE, JAUNE)):
+        f.cyl(c, tx, ty - 0.06 - k * 0.03, 1.3, 0.8 - k * 0.2, 0.06, n=12, rx=pi / 2)
+    f.sphere(ORANGE, 2.6, -0.3, 0.3, 0.3, sub=1)          # le ballon
+    return []
+
+
+def maison(f):
+    """La maison des grands : la petite maison, le fil à linge, la table mise et le panier."""
+    f.boite(CREME, -1.3, 1.5, 0, 3.0, 2.2, 1.9)           # la maison
+    f.toit(ROUGE, -1.3, 1.5, 1.9, 3.4, 2.6, 1.2)
+    f.boite(BLEU, -1.9, 0.38, 0, 0.7, 0.08, 1.25)
+    f.sphere(JAUNE, -1.68, 0.32, 0.62, 0.06, sub=0)
+    f.boite('#8FD0F2', -0.6, 0.38, 0.8, 0.8, 0.06, 0.7, vitre=True)
+    f.boite(BOIS, -0.6, 0.34, 0.72, 0.95, 0.1, 0.1)
+    f.cyl('#B5583A', -0.5, 2.0, 2.3, 0.22, 1.0, n=6)
+    for x in (1.0, 3.3):                                  # le fil à linge
+        f.cyl(BOIS, x, 1.6, 0, 0.07, 2.2, n=5)
+    f.tube(NOIR, (1.0, 1.6, 2.1), (3.3, 1.6, 2.1), 0.02, n=3)
+    for k, (c, l, h) in enumerate(((ROUGE, 0.5, 0.6), (JAUNE, 0.24, 0.5), (BLEU, 0.55, 0.7), (VERT, 0.24, 0.5))):
+        f.boite(c, 1.35 + k * 0.52, 1.6, 2.1 - h, l, 0.05, h)
+    tx, ty = 1.6, -1.4                                    # la table mise
+    f.cyl(BOIS, tx, ty, 0.75, 1.15, 0.1, n=12)
+    f.cyl(BOIS_F, tx, ty, 0, 0.16, 0.75, n=6)
+    for k in range(4):
+        a = k * pi / 2 + 0.4
+        f.cyl(BLANC, tx + 0.72 * cos(a), ty + 0.72 * sin(a), 0.85, 0.28, 0.04, n=10)
+        f.cyl((ROUGE, BLEU, VERT, JAUNE)[k], tx + 0.36 * cos(a + 0.5), ty + 0.36 * sin(a + 0.5), 0.85, 0.09, 0.2, n=6)
+        f.boite((ROUGE, BLEU, VERT, JAUNE)[k], tx + 1.6 * cos(a), ty + 1.6 * sin(a), 0, 0.5, 0.5, 0.48, rz=a)
+    px, py = -2.4, -1.6                                   # le panier à linge et les chaussures
+    f.cyl('#C9A26A', px, py, 0, 0.5, 0.7, n=10, r2=0.62)
+    f.sphere(ROSE, px - 0.1, py, 0.75, 0.3, sub=0)
+    f.sphere(BLANC, px + 0.2, py + 0.1, 0.8, 0.24, sub=0)
+    for s in (0, 1):
+        f.boite(ROUGE, -1.0 + s * 0.42, -0.6, 0, 0.3, 0.6, 0.22)
+        f.boite(BLANC, -1.0 + s * 0.42, -0.82, 0.22, 0.3, 0.16, 0.05)
+    return []
+
+
+def studio(f):
+    """Le studio de dessin animé : le grand écran, la pellicule, la caméra, le clap et le zootrope."""
+    for s in (-1, 1):                                     # l'écran et son image
+        f.cyl(NOIR, s * 2.0, 1.9, 0, 0.08, 3.4, n=5)
+    f.boite(BLANC, 0, 1.9, 1.2, 3.9, 0.1, 2.2)
+    f.boite('#8FD0F2', 0, 1.84, 1.3, 3.7, 0.04, 2.0)
+    f.boite('#7CC46A', 0, 1.8, 1.3, 3.7, 0.04, 0.5)
+    f.cyl(JAUNE, 1.2, 1.78, 2.8, 0.3, 0.05, n=10, rx=pi / 2)
+    for k in range(3):                                    # la balle qui rebondit : trois poses
+        f.sphere(ROUGE, -1.3 + k * 0.8, 1.74, (2.1, 2.75, 2.2)[k], 0.2, sub=0, ey=0.3)
+    for k in range(7):                                    # la pellicule déroulée au sol
+        x = -2.7 + k * 0.62
+        f.boite('#2A2D3A', x, -2.3, 0.02, 0.62, 0.8, 0.05)
+        f.boite((JAUNE, ORANGE, ROSE, VIOLET, BLEU, VERT, JAUNE)[k], x, -2.3, 0.07, 0.46, 0.5, 0.02)
+    cx, cy = -2.3, -0.3                                   # la caméra sur son trépied
+    for a in (0.5, 2.6, 4.7):
+        f.tube(GRIS, (cx + 0.6 * cos(a), cy + 0.6 * sin(a), 0), (cx, cy, 1.5), 0.05, n=4)
+    f.boite('#2A2D3A', cx, cy, 1.5, 0.6, 1.0, 0.6)
+    f.cyl(GRIS, cx, cy + 0.5, 1.8, 0.2, 0.4, n=8, rx=-pi / 2)
+    for dy in (-0.25, 0.25):
+        f.cyl('#2A2D3A', cx, cy + dy, 2.45, 0.34, 0.14, n=10, ry=pi / 2)
+    zx, zy = 2.4, -0.4                                    # le zootrope
+    f.cyl(BOIS_F, zx, zy, 0, 0.5, 0.12, n=8)
+    f.cyl(BOIS, zx, zy, 0.12, 0.08, 0.9, n=5)
+    zoo = Forme()
+    zoo.cyl(VIOLET, 0, 0, 0, 0.9, 0.1, n=14)
+    for k in range(10):
+        a = k * 2 * pi / 10
+        zoo.boite(VIOLET if k % 2 else JAUNE, 0.86 * cos(a), 0.86 * sin(a), 0.1, 0.1, 0.4, 0.7, rz=a)
+    f.boite('#2A2D3A', 0.4, -0.9, 0, 0.9, 0.12, 0.6, rz=0.3)                # le clap
+    f.boite(BLANC, 0.4, -0.9, 0.6, 0.9, 0.12, 0.14, rz=0.3, ry=-0.3)
+    return [('tourne_studio', zoo, (zx, zy, 1.0), {'axe': 'y', 'vitesse': 1.2})]
+
+
 def tresor(f):
     for x, y, r in ((-1.6, 2.2, 1.3), (0.2, 2.7, 1.7), (1.9, 2.1, 1.2)):   # les rochers du fond
         f.sphere(PIERRE, x, y, r * 0.5, r, sub=1, ez=0.9)
@@ -2737,6 +2831,8 @@ LIEUX = [
     ('fractions', 273, round(rivage(radians(273)) + 13.5, 1), 3.6, fractions), ('rythmes', 119, round(rivage(radians(119)) + 13.5, 1), 3.6, rythmes),
     ('aeroport', 40, round(rivage(radians(40)) + 13.5, 1), 3.6, aeroport), ('pompiers', 214, round(rivage(radians(214)) + 13.5, 1), 3.6, pompiers),
     ('hasard', 323, round(rivage(radians(323)) + 13.5, 1), 3.6, hasard),
+    ('olympiades', 15, round(rivage(radians(15)) + 13.5, 1), 3.6, olympiades), ('maison', 62, round(rivage(radians(62)) + 13.5, 1), 3.6, maison),
+    ('studio', 81, round(rivage(radians(81)) + 13.5, 1), 3.6, studio),
     ('tresor', 183, round(rivage(radians(183)) + 13.5, 1), 3.2, tresor),      # sur son îlot, au large du quartier du monde
 ]
 
@@ -2751,7 +2847,8 @@ QUARTIERS = {'nombres': '#F28C38', 'sciences': '#3FA66B', 'lettres': '#4A90D9', 
 SOLS = {'observatoire': None, 'foret': None, 'potager': None, 'dinos': '#F6E4A6', 'safari': '#E8CF86', 'volcan': '#6E5F5A',
         'echecs': '#D9E6C3', 'chateau': None, 'logique': '#E9DFC2', 'ferme': '#E3D29B', 'abeilles': None, 'tresor': '#F6E4A6', 'histoires': '#F6E4A6',
         'artistes': '#F6E4A6', 'ludotheque': '#F6E4A6', 'mesures': '#F6E4A6', 'fractions': '#F6E4A6', 'rythmes': '#F6E4A6',
-        'aeroport': '#F6E4A6', 'pompiers': '#F6E4A6', 'hasard': '#F6E4A6'}
+        'aeroport': '#F6E4A6', 'pompiers': '#F6E4A6', 'hasard': '#F6E4A6',
+        'olympiades': '#F6E4A6', 'maison': '#F6E4A6', 'studio': '#F6E4A6'}
 
 # Les lieux bâtis sur un îlot : (nom, rayon de l'îlot).
-ILOTS_LIEUX = [('phare', 6.5), ('tresor', 6.2), ('histoires', 6.6), ('artistes', 6.6), ('ludotheque', 6.6), ('mesures', 6.6), ('fractions', 6.6), ('rythmes', 6.6), ('aeroport', 6.6), ('pompiers', 6.6), ('hasard', 6.6)]
+ILOTS_LIEUX = [('phare', 6.5), ('tresor', 6.2), ('histoires', 6.6), ('artistes', 6.6), ('ludotheque', 6.6), ('mesures', 6.6), ('fractions', 6.6), ('rythmes', 6.6), ('aeroport', 6.6), ('pompiers', 6.6), ('hasard', 6.6), ('olympiades', 6.6), ('maison', 6.6), ('studio', 6.6)]
