@@ -23,6 +23,7 @@
     fois: 'Touche le nombre vert pour choisir combien de fois répéter.',
     dedans: 'Mets dans la boucle l\'ordre à répéter.',
     ferme: 'La boucle est prête\u00a0: ferme-la avec le bouton ✓.',
+    livre: 'Un cadeau pour chaque maison\u00a0!',
     apres: 'Bravo\u00a0! La suite se place après la boucle.'
   };
   var MAISONS = [
@@ -37,7 +38,7 @@
   var garde = { e: { 4: [], 7: [] }, son: true, bonus: { 4: 0, 7: 0 } };   // bonus : tournées surprises réussies (ajouté après coup, « e » et « son » n'ont pas changé)
   try {
     var lu = JSON.parse(window.localStorage.getItem(CLE) || 'null');
-    if (lu && lu.e) { garde.e[4] = lu.e[4] || []; garde.e[7] = lu.e[7] || []; garde.son = lu.son !== false; if (lu.bonus) { garde.bonus[4] = +lu.bonus[4] || 0; garde.bonus[7] = +lu.bonus[7] || 0; } }
+    if (lu && lu.e) { [4, 7].forEach(function (a) { if (Array.isArray(lu.e[a])) garde.e[a] = lu.e[a]; }); garde.son = lu.son !== false; if (lu.bonus) { garde.bonus[4] = +lu.bonus[4] || 0; garde.bonus[7] = +lu.bonus[7] || 0; } }
   } catch (e) { /* stockage indisponible : on joue sans mémoire */ }
   function sauver() { try { window.localStorage.setItem(CLE, JSON.stringify(garde)); } catch (e) { /* tant pis */ } }
   function faits(age) { return TT.NIVEAUX[age].filter(function (n, i) { return garde.e[age][i] > 0; }).length; }
@@ -91,8 +92,19 @@
     });
   }
   $$('.bouton-son').forEach(function (b) {
-    b.addEventListener('click', function () { garde.son = !garde.son; sauver(); majSon(); if (garde.son) SON.pose('C'); });
+    b.addEventListener('click', function () { garde.son = !garde.son; sauver(); majSon(); if (garde.son) SON.pose('C'); else taire(); });
   });
+
+  /* ---------- la voix : à 4 ans on ne lit pas, la consigne et les « oups » sont dits (à 7 ans, on lit) ---------- */
+  function taire() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* pas de voix */ } }
+  function parler(texte) {
+    if (!garde.son || etat.age !== 4 || !texte || !window.speechSynthesis) return;
+    try {
+      taire(); var u = new SpeechSynthesisUtterance(texte.replace(/[«»]/g, '')); u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.08;
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* pas de voix : les images et le texte suffisent */ }
+  }
+  window.addEventListener('pagehide', taire);
 
   /* ---------- les écrans ---------- */
   var etat = { age: 4, n: 0, niv: null, plan: null, prog: [], cible: null, enMarche: false, jeton: 0, coince: null, angle: 0, attente: [], echecs: 0 };
@@ -100,7 +112,7 @@
   function montrer(nom) {
     ['accueil', 'carte', 'jeu'].forEach(function (id) { $('#' + id).hidden = id !== nom; });
     document.body.dataset.ecran = nom;
-    $('#bravo').hidden = true; finFete();
+    $('#bravo').hidden = true; finFete(); taire();
   }
   function svg(id, classe) { return '<svg' + (classe ? ' class="' + classe + '"' : '') + ' aria-hidden="true"><use href="#' + id + '"/></svg>'; }
 
@@ -163,7 +175,7 @@
       return '<button type="button" class="bloc c-' + c + '" data-c="' + c + '" aria-label="' + NOMS[c] + '">' + svg('i-' + c) + '</button>';
     }).join('');
     dire(motCourant() || MOTS.rien);
-    monter(); montrer('jeu'); ajuster(); dessinerProg();
+    monter(); montrer('jeu'); ajuster(); dessinerProg(); parler(motCourant());
   }
 
   function pos(el, x, y) { el.style.setProperty('--x', x); el.style.setProperty('--y', y); }
@@ -204,7 +216,9 @@
   window.addEventListener('resize', ajuster);
   if (window.ResizeObserver) new ResizeObserver(ajuster).observe($('#scene'));
 
-  function dire(texte, alerte) { var m = $('#mot'); m.textContent = texte; m.classList.toggle('alerte', !!alerte); }
+  $('#ecouter').addEventListener('click', function () { parler($('#mot').textContent || motCourant()); });
+
+  function dire(texte, alerte) { if (alerte) parler(texte); var m = $('#mot'); m.textContent = texte; m.classList.toggle('alerte', !!alerte); }
 
   /* ---------- le programme de l'enfant ---------- */
   function htmlBloc(c, chemin) {
@@ -284,7 +298,7 @@
   /* à 7 ans, après trois essais ratés, la consigne laisse la place à un indice sur la forme de la solution */
   function motCourant() {
     var p = etat.plan;
-    if (etat.age !== 7 || etat.echecs < 3) return p.mot || '';
+    if (etat.age !== 7 || etat.echecs < 3) return p.mot || (etat.age === 4 ? MOTS.livre : '');
     var boucles = TT.lireSolution(p.sol).filter(function (it) { return typeof it !== 'string'; });
     if (!boucles.length) return 'Indice\u00a0: on peut y arriver en ' + p.par + ' blocs.';
     return 'Indice\u00a0: ' + boucles.map(function (it) { return 'une boucle ×' + it.n + ' avec ' + it.corps.length + ' bloc' + (it.corps.length > 1 ? 's' : '') + ' dedans'; }).join(', puis ') + '.';
@@ -296,13 +310,13 @@
   function ajouter(c) {
     if (etat.enMarche) return;
     var prog = etat.prog, nouveau;
-    if (TT.compter(prog) >= etat.plan.max) { SON.plein(); secouer(piste); if (etat.age === 7) dire(motPlein(), true); return; }
+    if (TT.compter(prog) >= etat.plan.max) { SON.plein(); secouer(piste); dire(motPlein(), true); return; }
     etat.coince = null;
     if (c === 'R') { prog.push({ n: 2, corps: [] }); etat.cible = prog.length - 1; nouveau = 'b' + etat.cible; }
     else if (etat.cible !== null && prog[etat.cible]) { prog[etat.cible].corps.push(c); nouveau = etat.cible + '.' + (prog[etat.cible].corps.length - 1); }
     else { etat.cible = null; prog.push(c); nouveau = String(prog.length - 1); }
     SON.pose(c); dire(motCourant()); dessinerProg(nouveau);
-    var dernier = piste.querySelector('.prochain') || piste.lastElementChild;
+    var dernier = piste.querySelector('.fermer') || piste.querySelector('.prochain') || piste.lastElementChild;
     if (dernier && dernier.scrollIntoView) dernier.scrollIntoView({ block: 'nearest' });
   }
   function retirer(chemin) {
@@ -365,7 +379,7 @@
 
   async function lancer() {
     if (etat.enMarche) { arreter(); return; }
-    if (!etat.prog.length) { SON.plein(); secouer(palette); dire(MOTS.rien); return; }
+    if (!etat.prog.length) { SON.plein(); secouer(palette); dire(MOTS.rien); parler(MOTS.rien); return; }
     var p = etat.plan, res = TT.simuler(p, etat.prog), jeton = etat.jeton += 1;
     var pas = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pas')) || 470;
     etat.coince = null; etat.cible = null; etat.enMarche = true;
@@ -453,7 +467,7 @@
     $('#bravo-suivant').hidden = dernier;
     $('#bravo-suivant').setAttribute('aria-label', surprise ? 'Une autre tournée surprise' : 'Tableau suivant');
     $('#bravo').hidden = false;
-    SON.bravo(); feter(dernier || adresse ? 260 : 130);
+    parler($('#bravo-titre').textContent + ' ' + $('#bravo-mot').textContent); SON.bravo(); feter(dernier || adresse ? 260 : 130);
     setTimeout(function () { (dernier ? $('#bravo-carte') : $('#bravo-suivant')).focus({ preventScroll: true }); }, 60);
   }
   $('#bravo-suivant').addEventListener('click', function () { ouvrir(etat.age, etat.n < 0 ? -1 : etat.n + 1); });

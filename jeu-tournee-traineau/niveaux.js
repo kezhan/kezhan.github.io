@@ -15,11 +15,15 @@
 
   var NIVEAUX = {
     4: [
-      { g: ['>.M'], cmd: 'AC', sol: 'AAC' },
+      { g: ['>.M'], cmd: 'AC', sol: 'AAC',
+        mot: 'Avance jusqu\'à la maison, puis pose le cadeau.' },
       { g: ['>..M'], cmd: 'AC', sol: 'AAAC' },
-      { g: ['>M.M'], cmd: 'AC', sol: 'ACAAC' },
-      { g: ['..M', '>..'], cmd: 'AGC', sol: 'AAGAC' },
-      { g: ['>..', '..M'], cmd: 'ADC', sol: 'AADAC' },
+      { g: ['>M.M'], cmd: 'AC', sol: 'ACAAC',
+        mot: 'Deux maisons\u00a0: un cadeau pour chacune\u00a0!' },
+      { g: ['..M', '>..'], cmd: 'AGC', sol: 'AAGAC',
+        mot: 'La flèche violette fait tourner le traîneau.' },
+      { g: ['>..', '..M'], cmd: 'ADC', sol: 'AADAC',
+        mot: 'La flèche orange le fait tourner de l\'autre côté.' },
       { g: ['..M', '...', '^..'], cmd: 'AGDC', sol: 'AADAAC' },
       { g: ['..M', '>M.'], cmd: 'AGDC', sol: 'ACAGAC' },
       { g: ['..M', '...', '>M.'], cmd: 'AGDC', sol: 'ACAGAAC' },
