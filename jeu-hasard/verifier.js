@@ -230,6 +230,8 @@ function experience(d, ou) {
 var nDefis = 0, variete = {};
 [4, 7].forEach(function (age) {
   var acts = F.ACT[age];
+  // ce qui dépasse le programme est annoncé « Défi », et tous les défis sont à la fin
+  ok(acts.map(function (a) { return /^Défi/.test(a.nom) ? 'd' : '.'; }).join('') === (age === 4 ? '........' : '......dddd'), age + ' ans : les défis à la fin');
   ok(acts.length >= 8 && new Set(acts.map(function (a) { return a.id; })).size === acts.length, age + ' ans : activités');
   acts.forEach(function (a) {
     ok(typeof a.nom === 'string' && a.nom.length > 4 && a.nom.length <= 28, a.id + ' : nom');
@@ -243,6 +245,9 @@ var nDefis = 0, variete = {};
         var ou = age + ' ans ' + a.id + ' g' + g + ' défi ' + (k + 1) + ' (' + d.type + ')', S, r;
         nDefis++; variete[age + a.id][JSON.stringify(d)] = 1;
         forme(d, ou, age); dessinable(d, ou);
+        // les bornes de l'âge : neuf lots au plus à empiler, douze enfants au plus au sondage, trois réponses à 4 ans (quatre si deux sont à placer)
+        ok(d.type !== 'tours' || d.objets.length <= 9, ou + ' : trop de lots'); ok(d.type !== 'batons' || d.reponses.length <= 12, ou + ' : sondage trop long');
+        ok(age !== 4 || !d.options || d.options.length <= (d.trous && d.trous.length > 1 ? 4 : 3), ou + ' : trop de réponses pour 4 ans');
         S = F.init(d); r = F.juge(d, S);
         ok(!r.ok && typeof r.aide === 'string' && r.aide.length > 8, ou + ' : au départ, le défi ne doit pas être gagné, et Pompon doit avoir une aide');
         S = F.resoudre(d); r = F.juge(d, S);
