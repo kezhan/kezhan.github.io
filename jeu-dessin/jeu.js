@@ -80,7 +80,7 @@
   function parole(consigne, aide, genre, voixAussi) {
     if (consigne !== null) $('consigne').textContent = typo(consigne);
     var a = $('aide'); a.hidden = !aide; a.textContent = typo(aide || ''); a.className = genre || '';
-    aDire = [genre === 'bon' ? aide : '', genre === 'astuce' ? aide : consigne === null ? $('consigne').textContent : consigne].filter(Boolean).join(' ');
+    aDire = [genre === 'bon' || (genre === 'info' && consigne !== null) ? aide : '', genre === 'astuce' || (genre === 'info' && consigne === null) ? aide : consigne === null ? $('consigne').textContent : consigne].filter(Boolean).join(' ');
     if (voixAussi !== false && age === 4) dire(aDire);
   }
   function vignette(c, J, o) { var d = Math.min(2, window.devicePixelRatio || 1); c.width = Math.round(250 * d); c.height = Math.round(200 * d); var x = c.getContext('2d'); x.scale(c.width / 1000, c.height / 800); P.peindre(x, J, o); }
@@ -429,7 +429,7 @@
     V = deplie(r, age); if (!V) return galerie(); S = null; atelier('vue'); net(cV); net(cG); parole(V.libre ? 'Regarde ton dessin se refaire, trait après trait.' : V.lecon.anime, '', '', false);
     bas((V.libre ? '' : '<div class="savoir"><b>Tu te souviens ?</b>' + html(V.lecon.savoir) + '</div>') + '<div class="rang">' + bouton('anime', 'rejouer', V.libre ? 'Revoir' : 'Animer', 'petit') + bouton('enregistre', 'enregistrer', 'Enregistrer', 'clair petit') + bouton('galer', 'garder', 'Ma galerie', 'clair petit') + bouton('ote', 'decrocher', 'Décrocher', 'clair petit') + '</div>');
     clic('anime', lancerVie); clic('enregistre', enregistrer); clic('galer', function () { son.clic(); galerie(); });
-    clic('ote', function () { var b = $('ote'); if (b.dataset.sur) { decroche(age, r.i); if (F.id === r.i) F.id = null; galerie(); mot('Le dessin est décroché.'); return; } b.dataset.sur = 1; b.classList.add('danger'); b.lastChild.textContent = typo('Le jeter pour toujours ?'); b.setAttribute('aria-label', 'Le jeter pour toujours ? Touche encore pour confirmer.'); son.aide(); setTimeout(function () { if (b.isConnected) { delete b.dataset.sur; b.classList.remove('danger'); b.lastChild.textContent = 'Décrocher'; b.setAttribute('aria-label', 'Décrocher'); } }, 5000); });
+    clic('ote', function () { var b = $('ote'); if (b.dataset.sur) { decroche(age, r.i); if (F.id === r.i) F.id = null; galerie(); mot('Le dessin est décroché.'); return; } b.dataset.sur = 1; b.classList.add('danger'); b.lastChild.textContent = typo('Le jeter pour toujours ?'); b.setAttribute('aria-label', 'Le jeter pour toujours ? Touche encore pour confirmer.'); son.aide(); if (age === 4) dire('Le jeter pour toujours ? Touche encore pour confirmer.'); setTimeout(function () { if (b.isConnected) { delete b.dataset.sur; b.classList.remove('danger'); b.lastChild.textContent = 'Décrocher'; b.setAttribute('aria-label', 'Décrocher'); } }, 5000); });
     tailler(); if (CALME.matches) { V.fini = true; imageVue(); } else lancerVie();
   }
 

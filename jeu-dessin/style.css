@@ -107,6 +107,8 @@ body[data-age="4"] #consigne { font-size: clamp(20px, 2.1vw, 24px); }
 @media (orientation: portrait) and (max-width: 600px) { #atelier[data-mode="fin"] .savoir { font-size: 16px; line-height: 1.25; padding-block: 7px; } #atelier[data-mode="fin"] .rang { gap: 7px; } #atelier[data-mode="fin"] .rang .gros { min-height: 44px; padding-block: 6px; } }
 @media (orientation: landscape) { #atelier[data-mode="fin"] .rang .gros, #atelier[data-mode="vue"] .rang .gros { flex: 1 1 auto; } }
 @media (orientation: landscape) and (max-height: 660px) { #modele { display: none; } }
+/* petite tablette couchée : la colonne de gauche est étroite, Fusain et le modèle se font plus petits pour que rien ne défile */
+@media (orientation: landscape) and (min-height: 521px) and (max-height: 800px) and (max-width: 1100px) { #fusain { width: 80px; margin-bottom: -8px; } #modele { width: min(56%, 150px); } #atelier[data-mode="fin"] #bas { gap: 9px; } #atelier[data-mode="fin"] .rang { gap: 7px; } }
 /* téléphone couché : tout ce qui n'est pas la feuille tient dans la colonne de gauche */
 @media (orientation: landscape) and (max-height: 520px) {
   body[data-ecran="atelier"] #barre { right: auto; width: calc(292px + var(--sg)); padding-right: 0; } body[data-ecran="atelier"] #barre .vide { flex: 1; } #barre a, #barre button { height: 46px; min-width: 46px; border-radius: 14px; }
