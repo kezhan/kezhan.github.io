@@ -22,7 +22,8 @@ async function gare(J, i, avecErreurs) {
 module.exports = {
   pret: function () { return !!window.TrainAllemand && !!document.querySelector('#vitrine svg'); },
   partie: async function (J, age) {
-    var porte = age < 6 ? '#age4' : '#age7', v = ATTENDU[age], i, d; await J.eval('window.__emp = ' + J0.empreinte); await J.controle('accueil'); await J.clic(porte); await J.pause(900); await J.controle('carte');
+    var porte = age < 6 ? '#age4' : '#age7', v = ATTENDU[age], i, d; await J.eval('window.__emp = ' + J0.empreinte); await J.eval(function () { localStorage.setItem('joueurs-videos', 'non'); });      // la petite carte du cinéma recevrait les touchers de l'essai
+    await J.controle('accueil'); await J.clic(porte); await J.pause(900); await J.controle('carte');
     var c = await J.eval(function () { return { serie: TrainAllemand.serie(), gare: +document.querySelector('.gare.ici').dataset.gare, autre: !document.querySelector('#autreSerie').hidden }; });
     J.verifie(c.serie === v.serie && c.gare === v.gare && c.autre === (age === 3 || age >= 9), age + ' ans : ' + JSON.stringify(c)); J.note('série ' + c.serie + ', gare ' + (c.gare + 1));
     if (age < 6) await J.attendre(function () { return __voix.dit.some(function (d) { return /Touche une gare/.test(d.texte); }); }, null, 'la carte se dit');
