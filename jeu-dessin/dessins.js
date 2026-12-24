@@ -6,7 +6,7 @@
   function fusain() {
     return '<svg viewBox="0 0 220 240" class="fusain" focusable="false"><g stroke="' + E + '" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">' +
       '<path d="M166 196c26 2 40-10 44-30-18 2-34-2-46 8z" fill="#8f93a8"/>' +
-      '<path d="M54 232c-10-52 8-98 56-98s66 46 56 98z" fill="#8f93a8"/><path d="M78 232c-6-38 6-66 32-66s38 28 32 66z" fill="#fff8ee" stroke="none"/>' +
+      '<path d="M54 232c-10-52 8-98 56-98s66 46 56 98z" fill="#8f93a8"/><path d="M78 232c-6-38 6-66 32-66s38 28 32 66z" fill="#fff8ee" stroke="none"/><path d="M42 234c-4-14 14-24 34-20 10 2 14 12 12 20zM178 234c4-14-14-24-34-20-10 2-14 12-12 20z" fill="#4a4660"/>' +
       '<path d="M58 178c-18 6-26 20-22 34 10 4 22 0 30-10" fill="#6f738a"/>' +
       '<g class="bras"><path d="M172 176L190 96" stroke-width="16"/><path d="M172 176L190 96" stroke="#f2b04a" stroke-width="7"/><path d="M182 98l18 4 3-15-17-4z" fill="#c9d0de"/><path d="M185 82c-3-16 6-28 18-38 2 16 4 28-3 41z" fill="#f2603c"/><path d="M150 160c20-2 34 4 36 18-8 10-26 12-38 6" fill="#6f738a"/></g>' +
       '<path d="M60 66c-20-4-26-26-12-36 14-6 26 4 28 18zM160 66c20-4 26-26 12-36-14-6-26 4-28 18z" fill="#4a4660"/>' +

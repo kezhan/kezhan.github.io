@@ -47,6 +47,12 @@
     var r = p, k; for (k = 0; k < tours; k++) r = r.map(function (q, i) { if (!i || i === r.length - 1) return q; var a = r[i - 1], b = r[i + 1]; return [(a[0] + 2 * q[0] + b[0]) / 4, (a[1] + 2 * q[1] + b[1]) / 4]; });
     return r;
   }
+  function lisseCoins(p, tours) {        // pareil, mais les vraies pointes (triangle, zigzag, oreilles) restent des pointes
+    var q = lisse(p, 3), n = p.length, tour = q.map(function (b, i) { if (i < 4 || i > n - 5) return 0; var a = q[i - 4], c = q[i + 4]; return Math.abs(Math.atan2((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]), (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]))); });
+    var fixe = tour.map(function (t, i) { if (t < 1.05) return 0; for (var j = i - 4; j <= i + 4; j++) if (tour[j] > t || (tour[j] === t && j < i)) return 0; return 1; }), r = p, k;
+    for (k = 0; k < tours; k++) r = r.map(function (b, i) { if (!i || i === n - 1 || fixe[i]) return b; var a = r[i - 1], c = r[i + 1]; return [(a[0] + 2 * b[0] + c[0]) / 4, (a[1] + 2 * b[1] + c[1]) / 4]; });
+    return r;
+  }
   function simplifie(p, eps) {           // peu de points à garder, sans changer l'allure (les colonnes en plus, comme l'épaisseur, suivent)
     if (p.length < 3) return p.slice();
     var g = [], pile = [[0, p.length - 1]], s, a, b, i, d, dm, im, l; g[0] = g[p.length - 1] = true;
@@ -56,6 +62,12 @@
       if (dm > eps) { g[im] = true; pile.push([s[0], im], [im, s[1]]); }
     }
     return p.filter(function (q, k) { return g[k]; });
+  }
+  function boucle(p) {                   // une forme fermée : les deux bouts qui se croisent ou se ratent de peu sont raccordés proprement
+    var n = p.length, m = 1e9, a = 0, b = n - 1, i, j, d, lim = Math.min(40, Math.round(n * 0.16)); if (n < 12) return p;
+    for (i = 0; i < lim; i++) for (j = n - 1; j > n - 1 - lim; j--) { d = dist(p[i], p[j]) + 0.9 * (i + n - 1 - j); if (d < m) { m = d; a = i; b = j; } }
+    if (dist(p[a], p[b]) > 90) return p; var q = p.slice(a, b + 1), k = q.length, z = [(q[0][0] + q[k - 1][0]) / 2, (q[0][1] + q[k - 1][1]) / 2], dx = [z[0] - q[0][0], z[1] - q[0][1]], fx = [z[0] - q[k - 1][0], z[1] - q[k - 1][1]], w = Math.min(14, k >> 2);
+    return q.map(function (u, h) { var e = Math.max(0, 1 - h / w), f = Math.max(0, 1 - (k - 1 - h) / w); return [u[0] + dx[0] * e + fx[0] * f, u[1] + dx[1] * e + fx[1] * f]; });
   }
   function assemble(traits) {            // plusieurs traits mis bout à bout, dans l'ordre le plus naturel, pour pouvoir remplir la forme
     var reste = traits.filter(function (t) { return t.length; }).map(function (t) { return t.slice(); }), r = reste.shift() || [], i;
@@ -160,7 +172,7 @@
     return r;
   }
 
-  var T = { LARG: LARG, HAUT: HAUT, dist: dist, longueur: longueur, reech: reech, E: E, G: G, C: C, V: V, spirale: spirale, boite: boite, dedans: dedans, plusPres: plusPres, lisse: lisse, simplifie: simplifie, assemble: assemble,
+  var T = { LARG: LARG, HAUT: HAUT, dist: dist, longueur: longueur, reech: reech, E: E, G: G, C: C, V: V, spirale: spirale, boite: boite, dedans: dedans, plusPres: plusPres, lisse: lisse, lisseCoins: lisseCoins, simplifie: simplifie, assemble: assemble, boucle: boucle,
     tolerance: tolerance, juge: juge, classe: classe, OUTILS: OUTILS, bout: bout, fin: fin, traitEntier: traitEntier, range: range, sort: sort };
   if (typeof module !== 'undefined' && module.exports) module.exports = T; else global.Trait = T;
 })(this);

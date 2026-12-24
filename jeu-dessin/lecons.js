@@ -168,7 +168,7 @@
   function motif(cl, x, y) { return cl === 'rond' ? E(x, y, 34, 34) : cl === 'trait' ? L(x, y - 40, x, y + 40) : V(x - 44, x + 44, y, 24, 1.5); }
   function etMotif(l, i, dit) { return { q: 'motif', classe: SUITES[l][i], ligne: l, rang: i, x: segX(i), y: ligY[l], guide: 'rien', dit: dit, cibles: [{ p: motif(SUITES[l][i], segX(i), ligY[l]), nom: 'm' + l, z: 2 }] }; }
   quatre.push({
-    id: 'motifs', titre: 'Les chenilles', nom: 'tes chenilles', intro: 'Rond, trait, rond, trait… et après ?',
+    id: 'motifs', suites: SUITES, titre: 'Les chenilles', nom: 'tes chenilles', intro: 'Rond, trait, rond, trait… et après ?',
     savoir: 'Un motif, c’est un petit bout qui se répète toujours dans le même ordre.', anime: 'Les chenilles avancent !',
     decor: function (c, t, J, o) {
       K.ciel(c, '#e3f4d2', '#f6fbe8'); ligY.forEach(function (y, l) {

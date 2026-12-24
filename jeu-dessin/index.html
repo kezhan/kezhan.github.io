@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’atelier du peintre</title>
+<meta name="description" content="Apprendre vraiment à dessiner, au doigt ou au stylet, étape par étape, pour les 4 et 7 ans : ronds, vagues, chat, maison, puis visage, ombre et lumière, point de fuite. Les dessins s’animent et vont dans une galerie, sur l’appareil.">
+<meta name="theme-color" content="#d3ebe3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<nav id="barre">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir aux leçons" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <span class="vide"></span>
+  <button type="button" id="redire" aria-label="Écouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H10l-5 4z" fill="none"/><path d="M9 10h6" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div id="taches" aria-hidden="true"></div>
+    <div id="heros" aria-hidden="true"><div id="chevalet"></div><div id="herosFusain"></div></div>
+    <div class="titre">
+      <p class="sur">Apprends à dessiner, étape par étape</p>
+      <h1>L’atelier <span>du peintre</span></h1>
+      <p class="histoire">Fusain le blaireau te montre le geste. À la fin, ton dessin prend vie !</p>
+      <div class="ages">
+        <button type="button" class="age" data-age="4"><b>4</b><i>ans</i><span>Ronds, traits, vagues… et un chat !</span></button>
+        <button type="button" class="age" data-age="7"><b>7</b><i>ans</i><span>Visage, ombre, symétrie, perspective</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="carte" hidden>
+    <header>
+      <div><h1 id="carteTitre">Les leçons</h1><p id="carteTexte"></p></div>
+      <p id="compte"></p>
+      <div class="portes">
+        <button type="button" id="versLibre" class="gros"></button>
+        <button type="button" id="versGalerie" class="gros clair"></button>
+      </div>
+    </header>
+    <ol id="lecons"></ol>
+  </section>
+
+  <section id="atelier" hidden>
+    <div id="haut">
+      <div id="fusain" aria-hidden="true"></div>
+      <div class="paroles"><p id="consigne" aria-live="polite"></p><p id="aide" role="status" hidden></p></div>
+    </div>
+    <div id="cadre">
+      <div id="feuille">
+        <canvas id="toile" aria-hidden="true"></canvas>
+        <canvas id="guide" aria-hidden="true"></canvas>
+        <canvas id="vif" role="img" aria-label="La feuille à dessin"></canvas>
+      </div>
+    </div>
+    <div id="bas"></div>
+  </section>
+
+  <section id="galerie" hidden>
+    <header><div><h1>Ma galerie</h1><p id="galerieTexte"></p></div></header>
+    <ul id="tableaux"></ul>
+  </section>
+</main>
+
+<p id="mot" role="status" hidden></p>
+<canvas id="fete" aria-hidden="true"></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="moteur.js"></script>
+<script src="peinture.js"></script>
+<script src="lecons.js"></script>
+<script src="dessins.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

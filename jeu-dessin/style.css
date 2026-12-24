@@ -1,0 +1,119 @@
+/* L'atelier du peintre */
+:root { --encre: #2b2140; --mur: #d3ebe3; --papier: #fffdf7; --corail: #f2603c; --jaune: #ffc52e; --bleu: #2f7fd6; --vert: #2f8f5b; --bois: #d79a63; --haut: 62px;
+  --sg: env(safe-area-inset-left, 0px); --sd: env(safe-area-inset-right, 0px); --sh: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+body { min-height: 100%; font-family: "Baloo 2", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 500; color: var(--encre); background: var(--mur); line-height: 1.25;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button, a { font: inherit; color: inherit; } button { cursor: pointer; border: 0; background: none; } a { text-decoration: none; }
+:focus-visible { outline: 4px solid var(--bleu); outline-offset: 3px; }
+h1 { font-weight: 800; line-height: 1.02; }
+svg { display: block; }
+
+/* la barre du haut */
+#barre { position: fixed; z-index: 5; top: 0; left: 0; right: 0; display: flex; gap: 8px; align-items: center; padding: calc(8px + var(--sh)) calc(10px + var(--sd)) 0 calc(10px + var(--sg)); pointer-events: none; }
+#barre > * { pointer-events: auto; } #barre .vide { flex: 1; pointer-events: none; }
+#barre a, #barre button { min-width: 48px; height: 48px; display: grid; place-items: center; background: var(--papier); border: 3px solid var(--encre); border-radius: 16px; box-shadow: 0 4px 0 var(--encre); font-weight: 700; padding: 0 12px; font-size: 17px; white-space: nowrap; }
+#barre button { padding: 0; }
+#barre svg { width: 26px; height: 26px; stroke: var(--encre); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; fill: var(--encre); }
+#son .croix { display: none; } #son[aria-pressed="true"] .croix { display: block; } #son[aria-pressed="true"] .ondes { display: none; }
+#barre a:active, #barre button:active, .gros:active, .outil:active, .age:active, .lecon:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+
+.gros { min-height: 52px; padding: 8px 18px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: var(--jaune); border: 3px solid var(--encre); border-radius: 18px; box-shadow: 0 5px 0 var(--encre); font-weight: 800; font-size: 19px; line-height: 1.1; text-align: center; }
+.gros.clair { background: var(--papier); } .gros.vif { background: var(--corail); color: #fff; text-shadow: 0 1px 0 rgba(43,33,64,.5); } .gros.danger { background: #ffd8d0; }
+.ico { width: 30px; height: 30px; flex: none; stroke: var(--encre); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* l'accueil */
+#accueil { position: relative; min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 10px 34px; padding: calc(var(--haut) + var(--sh)) calc(36px + var(--sd)) calc(24px + var(--sb)) calc(28px + var(--sg)); overflow: hidden; }
+#taches { position: absolute; inset: 0; } #taches svg { width: 100%; height: 100%; opacity: .55; }
+#accueil::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 15%; background: linear-gradient(#c98a55 0 8px, var(--bois) 8px); }
+#heros { position: relative; z-index: 1; justify-self: center; width: min(100%, 86vh, 560px); }
+#chevalet svg { width: 100%; height: auto; } #herosFusain { position: absolute; right: -4%; bottom: -3%; width: 42%; } #herosFusain svg { width: 100%; height: auto; }
+#chevalet .peint { animation: apparait 1.1s .3s both; }
+@keyframes apparait { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -5% 0 0); } }
+#accueil .titre { position: relative; z-index: 1; }
+.sur { font-weight: 800; color: #b23a1b; font-size: 18px; letter-spacing: .01em; }
+#accueil h1 { font-size: clamp(42px, 6.2vw, 78px); margin: 2px 0 8px; } #accueil h1 span { display: block; color: var(--corail); -webkit-text-stroke: 0; text-shadow: 0 3px 0 var(--encre); }
+.histoire { font-size: clamp(17px, 1.9vw, 22px); max-width: 26em; }
+.ages { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; max-width: 560px; }
+.age { position: relative; text-align: left; background: var(--papier); border: 4px solid var(--encre); border-radius: 26px; box-shadow: 0 7px 0 var(--encre); padding: 10px 18px 14px; min-height: 128px; }
+.age b { font-size: 58px; font-weight: 800; line-height: 1; color: var(--jaune); -webkit-text-stroke: 2.5px var(--encre); paint-order: stroke fill; } .age[data-age="7"] b { color: #56b8ec; }
+.age i { font-style: normal; font-weight: 800; font-size: 22px; margin-left: 6px; } .age span { display: block; font-weight: 700; font-size: 17px; line-height: 1.15; margin-top: 4px; }
+
+/* les leçons */
+#carte, #galerie { padding: calc(var(--haut) + 8px + var(--sh)) calc(20px + var(--sd)) calc(28px + var(--sb)) calc(20px + var(--sg)); max-width: 1240px; margin: 0 auto; }
+#carte header, #galerie header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-bottom: 16px; }
+#carte header > div:first-child, #galerie header > div { flex: 1 1 260px; } #carte h1, #galerie h1 { font-size: clamp(30px, 4vw, 44px); } #carteTexte, #galerieTexte { font-size: 18px; }
+#compte { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 22px; background: var(--papier); border: 3px solid var(--encre); border-radius: 16px; padding: 4px 14px 4px 8px; }
+.portes { display: flex; flex-wrap: wrap; gap: 10px; }
+#lecons, #tableaux { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px 18px; }
+.lecon, .tableau { position: relative; display: block; width: 100%; background: var(--papier); border: 4px solid var(--encre); border-radius: 20px; box-shadow: 0 6px 0 var(--encre); padding: 8px 8px 6px; text-align: center; }
+.lecon canvas, .tableau canvas { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; border-radius: 11px; }
+.lecon span, .tableau span { display: block; font-weight: 800; font-size: 19px; line-height: 1.15; padding: 6px 2px 2px; }
+.lecon .num { position: absolute; left: -10px; top: -12px; width: 40px; height: 40px; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 20px; background: var(--papier); border: 3px solid var(--encre); border-radius: 50%; }
+.lecon .ico { position: absolute; right: -8px; top: -12px; width: 44px; height: 44px; } .lecon.prochaine { background: var(--jaune); } .lecon.prochaine .num { background: var(--corail); color: #fff; }
+.lecon:disabled { box-shadow: none; border-color: #8b86a0; color: #5c5673; cursor: default; background: #eef3ef; } .lecon:disabled canvas { opacity: .32; filter: grayscale(1); } .lecon:disabled .ico { right: 50%; margin-right: -24px; top: 26%; width: 48px; height: 48px; }
+
+/* la galerie : des cadres au mur */
+.tableau { background: #f0c56a; border-radius: 8px; padding: 12px 12px 6px; } .tableau canvas { border: 3px solid var(--encre); border-radius: 2px; } .tableau:nth-child(3n+2) { background: #c98f5f; }
+#tableaux li:nth-child(3n+1) .tableau { background: #f0c56a; } #tableaux li:nth-child(3n+2) .tableau { background: #e3a06d; } #tableaux li:nth-child(3n) .tableau { background: #9fc6d8; }
+
+/* l'atelier : la feuille prend toute la place qu'elle peut */
+#atelier { position: fixed; inset: 0; display: grid; overflow: hidden; overscroll-behavior: none; touch-action: none; gap: 8px 16px; padding: calc(var(--haut) + 4px + var(--sh)) calc(14px + var(--sd)) calc(12px + var(--sb)) calc(14px + var(--sg));
+  grid-template: "haut feuille" auto "bas feuille" 1fr / clamp(268px, 27vw, 340px) minmax(0, 1fr); }
+#haut { grid-area: haut; display: flex; flex-direction: column; min-width: 0; } #cadre { grid-area: feuille; position: relative; min-width: 0; min-height: 0; } #bas { grid-area: bas; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; touch-action: pan-y; padding: 4px 4px 8px; scrollbar-width: thin; }
+#fusain { width: 116px; margin: 0 0 -12px 12px; } #fusain svg { width: 100%; height: auto; }
+.paroles { position: relative; background: var(--papier); border: 4px solid var(--encre); border-radius: 22px; padding: 12px 16px; box-shadow: 0 5px 0 var(--encre); }
+#consigne { font-weight: 700; font-size: clamp(18px, 1.9vw, 22px); line-height: 1.2; } #aide { font-weight: 700; font-size: 17px; line-height: 1.2; margin-top: 6px; padding: 6px 10px; border-radius: 12px; background: #fff0c2; } #aide.bon { background: #d8f2dc; } #aide.astuce { background: #ffe4d4; }
+body[data-age="4"] #consigne { font-size: clamp(20px, 2.1vw, 24px); }
+#feuille { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--papier); border: 4px solid var(--encre); border-radius: 14px; box-shadow: 0 8px 0 rgba(43,33,64,.28); overflow: hidden; }
+#feuille canvas { position: absolute; inset: 0; width: 100%; height: 100%; } #toile, #guide { pointer-events: none; } #vif { touch-action: none; cursor: crosshair; }
+#vif.part { opacity: 0; transition: opacity .28s; } #atelier[data-mode="fin"] #vif, #atelier[data-mode="vue"] #vif { cursor: default; }
+#atelier[data-mode="fin"] #feuille, #atelier[data-mode="vue"] #feuille { border: 12px solid #e9b44c; outline: 4px solid var(--encre); border-radius: 4px; }
+
+#points { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; list-style: none; padding: 0; } #points li { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--encre); background: var(--papier); } #points li.fait { background: #5fbf73; } #points li.ici { background: var(--jaune); transform: scale(1.25); }
+.rang { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+#modele { align-self: center; width: min(74%, 210px); background: var(--papier); border: 3px solid var(--encre); border-radius: 8px; padding: 6px 6px 2px; transform: rotate(-2deg); box-shadow: 0 4px 0 rgba(43,33,64,.3); font-weight: 700; text-align: center; font-size: 15px; } #modele canvas { width: 100%; height: auto; display: block; aspect-ratio: 5 / 4; border-radius: 3px; }
+.pots { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; } .pot { width: 58px; height: 58px; border-radius: 50%; border: 4px solid var(--encre); box-shadow: 0 4px 0 var(--encre); } .pot[aria-pressed="true"] { outline: 5px solid var(--papier); outline-offset: -11px; transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+.savoir { background: #fff0c2; border: 4px solid var(--encre); border-radius: 18px; padding: 10px 14px; font-weight: 700; font-size: 18px; line-height: 1.22; } .savoir b { display: block; color: #a3391c; font-size: 16px; }
+
+/* les outils de la feuille libre */
+.outil { width: 52px; height: 52px; display: grid; place-items: center; background: var(--papier); border: 3px solid var(--encre); border-radius: 15px; box-shadow: 0 4px 0 var(--encre); padding: 0; }
+.outil[aria-pressed="true"] { background: var(--jaune); transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); } .outil:disabled { opacity: .4; }
+.outil i { display: block; border-radius: 50%; background: var(--encre); }
+.teinte { width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--encre); padding: 0; } .teinte[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--papier), 0 0 0 7px var(--encre); }
+#bas .rang.serre { gap: 9px; }
+#atelier[data-mode="libre"] #fusain { display: none; }
+
+#mot { position: fixed; z-index: 7; left: 50%; bottom: calc(18px + var(--sb)); transform: translateX(-50%); width: max-content; max-width: min(92vw, 520px); background: var(--encre); color: #fff; font-weight: 700; font-size: 18px; padding: 12px 20px; border-radius: 18px; text-align: center; pointer-events: none; }
+#fete { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+
+/* tablette debout, téléphone debout : la consigne en haut, la feuille au milieu, les outils en bas */
+@media (orientation: portrait) {
+  #accueil { grid-template-columns: 1fr; align-content: center; justify-items: center; text-align: center; } #heros { width: min(88vw, 44vh, 520px); } .histoire { margin: 0 auto; } .ages { margin: 18px auto 0; }
+  #atelier { grid-template: "haut" auto "feuille" minmax(0, 1fr) "bas" auto / minmax(0, 1fr); padding-left: calc(10px + var(--sg)); padding-right: calc(10px + var(--sd)); }
+  #haut { flex-direction: row; align-items: flex-end; gap: 4px; } #fusain { width: clamp(76px, 17vw, 150px); flex: none; margin: 0 0 -4px; } .paroles { flex: 1; min-width: 0; align-self: center; } #modele { display: none; }
+  #bas { max-height: 44vh; } #atelier[data-mode="libre"] #haut { display: none; }
+  .savoir { max-width: 640px; align-self: center; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #accueil h1 { font-size: 46px; } .age { padding: 8px 12px 12px; } .age span { font-size: 15px; } #heros { width: min(80vw, 34vh); }
+  #lecons, #tableaux { grid-template-columns: 1fr 1fr; } .paroles { padding: 8px 12px; border-width: 3px; } #consigne, body[data-age="4"] #consigne { font-size: 18px; } #aide { font-size: 16px; padding: 4px 8px; }
+  .gros { font-size: 17px; padding: 6px 13px; min-height: 48px; } .outil { width: 48px; height: 48px; } .portes .gros { flex: 1 1 140px; } .savoir { font-size: 16px; }
+  #atelier[data-mode="fin"] #fusain, #atelier[data-mode="vue"] #fusain { display: none; }
+}
+/* téléphone couché : tout ce qui n'est pas la feuille tient dans la colonne de gauche */
+@media (orientation: landscape) and (max-height: 520px) {
+  body[data-ecran="atelier"] #barre { right: auto; width: calc(292px + var(--sg)); padding-right: 0; } body[data-ecran="atelier"] #barre .vide { flex: 1; } #barre a, #barre button { height: 46px; min-width: 46px; border-radius: 14px; }
+  body[data-ecran="atelier"] #barre a { padding: 0 9px; font-size: 16px; }
+  #atelier { grid-template-columns: 284px minmax(0, 1fr); padding: calc(8px + var(--sh)) calc(10px + var(--sd)) calc(8px + var(--sb)) calc(10px + var(--sg)); gap: 6px 12px; } #haut { margin-top: 52px; } #bas { gap: 8px; }
+  #fusain, #modele { display: none; } .paroles { padding: 7px 12px; border-width: 3px; border-radius: 16px; } #consigne, body[data-age="4"] #consigne { font-size: 17px; } #aide { font-size: 15px; margin-top: 4px; padding: 4px 8px; }
+  #atelier[data-mode="libre"] .paroles { display: none; } #atelier[data-mode="fin"] #feuille, #atelier[data-mode="vue"] #feuille { border-width: 7px; }
+  .outil { width: 46px; height: 46px; } #atelier[data-mode="libre"] #bas { gap: 8px; padding: 2px 2px 6px; } #bas .rang.serre { gap: 7px; } .teinte { width: 44px; height: 44px; }
+  .gros { min-height: 46px; font-size: 16px; padding: 5px 12px; box-shadow: 0 4px 0 var(--encre); } .savoir { font-size: 15px; padding: 6px 10px; border-width: 3px; } .savoir b { font-size: 14px; } .pot { width: 50px; height: 50px; } #points li { width: 17px; height: 17px; }
+  #accueil { padding-top: 58px; padding-bottom: 14px; gap: 6px 24px; } #heros { width: min(38vw, 82vh); } #accueil h1 { font-size: 38px; margin: 0 0 4px; } .sur { font-size: 15px; } .histoire { font-size: 16px; } .ages { margin-top: 10px; gap: 12px; } .age { min-height: 0; padding: 4px 12px 8px; border-radius: 20px; } .age b { font-size: 40px; } .age span { font-size: 15px; }
+  #lecons, #tableaux { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (orientation: landscape) { #atelier[data-mode="fin"] .rang .gros, #atelier[data-mode="vue"] .rang .gros { flex: 1 1 auto; } }
