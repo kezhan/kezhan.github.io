@@ -180,6 +180,6 @@ export const MISSIONS = {
     {type: 'photo', zone: 'abysses', cible: ['dumbo'], texte: 'Tout au fond : photographie le poulpe à oreilles.',
      dit: 'Dernière mission ! Descends tout près du fond, et photographie le poulpe qui a de grandes oreilles.',
      aide: 'Descends jusqu’au fond, vers 4700 mètres, et éclaire avec ton phare.',
-     bravo: 'Tu l’as trouvé, à presque 5000 mètres ! On ne connaît aucune pieuvre qui vive plus profond.'}
+     bravo: 'Tu l’as trouvé, à presque 5000 mètres ! De toutes les pieuvres, ce sont les dumbos qui vivent le plus profond.'}
   ]
 };

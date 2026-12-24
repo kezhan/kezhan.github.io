@@ -141,3 +141,31 @@ Les évidences (« le couteau coupe ») ne sont pas listées.
 | Le cumulonimbus dépasse 10 km de haut | confirmé | [Types de nuages, IRM](https://www.meteo.be/fr/infos/dico-meteo/types-de-nuages) | extrait |
 | Les saisons viennent de l’inclinaison, pas de la distance au Soleil | confirmé | [Périhélie 2025, IMCCE](https://www.imcce.fr/newsletter/medias/2025/01/docs/Perihelie_2025.pdf) | extrait |
 | 1 mm de pluie = 1 litre par m² | confirmé | [Les précipitations, Météo-France](https://meteofrance.com/meteo-a-z/les-precipitations-pluie-neige-grele) | extrait |
+
+## jeu-3d-ocean
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| « On ne connaît aucune pieuvre qui vive plus profond » (à 5 000 m) | corrigé : « ce sont les dumbos qui vivent le plus profond » : un dumbo a été filmé à près de 7 000 m | [Deepest cephalopod, Guinness World Records](https://www.guinnessworldrecords.com/world-records/763272-deepest-cephalopod) ; [étude, Marine Biology](https://link.springer.com/article/10.1007/s00227-020-03701-1) | extrait |
+| Étages de l’océan : 200, 1 000 et 4 000 m | confirmé | [Layers of the ocean, NOAA](https://noaa.gov/jetstream/ocean/layers-of-ocean) ; [Ocean zones, WHOI](https://www.whoi.edu/know-your-ocean/ocean-topics/how-the-ocean-works/ocean-zones/) | extrait |
+| Environ 2 °C au fond | confirmé | [Océanographie, Universalis](https://www.universalis.fr/encyclopedie/oceanographie/9-des-populations-marines-variees/) | extrait |
+| Cachalot : plus de 1 000 m, environ une heure | confirmé | [Cachalot, Encyclopédie canadienne](https://thecanadianencyclopedia.ca/fr/article/cachalot) ; [Cachalot, Vikidia](https://fr.vikidia.org/wiki/Cachalot) | extrait |
+| Pieuvre : trois cœurs, sang bleu | confirmé | [Le poulpe, Reporterre](https://reporterre.net/Tout-savoir-sur-le-poulpe-en-5-faits-etonnants) | extrait |
+| Méduse : presque toute en eau, ni cerveau, ni cœur, ni os | confirmé | [Jellyfish, NOAA](https://oceanservice.noaa.gov/facts/jellyfish.html) ; [Méduses, SSI](https://www.divessi.com/fr/blog/fascinating-jellyfish-facts-1479) | extrait |
+| Requin : cartilage, dents qui repoussent | confirmé | [Requin, Larousse](https://www.larousse.fr/encyclopedie/divers/requin/87708) ; [Dents de requins, Slate](https://www.slate.fr/story/114143/dents-requins-repoussent) | extrait |
+| Baudroie : la femelle porte la lumière, faite par des bactéries | confirmé | [Anglerfish, Smithsonian](https://ocean.si.edu/ocean-life/fish/meet-tiny-bacteria-give-anglerfishes-their-spooky-glow) | extrait |
+| Le poisson-lanterne monte la nuit | confirmé | [Archimer, Ifremer](https://archimer.ifremer.fr/doc/00730/84228) | extrait |
+| Dumbo de 20 à 30 cm | non confirmé | pas cherché plus loin | — |
+| Baleine à bosse : fanons, chant des mâles | confirmé | [Baleine, Larousse](https://www.larousse.fr/encyclopedie/vie-sauvage/baleine/178164) ; [Chant des baleines à bosse, Futura](https://www.futura-sciences.com/planete/questions-reponses/zoologie-chant-baleines-bosse-cache-t-il-langage-5914/) | extrait |
+| Le rouge devient invisible en profondeur | non confirmé | pas cherché plus loin | — |
+
+## jeu-3d-abeilles
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| La reine pond jusqu’à 2 000 œufs par jour | confirmé | [Abeille, Universalis](https://www.universalis.fr/encyclopedie/abeille/) | extrait |
+| Œuf 3 jours, ouvrière en 21 jours | confirmé | [Abeille, Espace pour la vie (Montréal)](https://espacepourlavie.ca/node/4792) | extrait |
+| Larve : environ 6 jours | confirmé | [Reine et ruche, Compagnie des Sens](https://www.compagnie-des-sens.fr/abeilles-reine-ruche/) | extrait |
+| Le coquelicot donne du pollen, pas de nectar | confirmé | [Coquelicot, Vikidia](https://fr.vikidia.org/wiki/Coquelicot) | extrait |
+| La danse indique la direction et la distance | confirmé | [Danse des abeilles, Universalis](https://www.universalis.fr/encyclopedie/danse-des-abeilles/) | extrait |
+| Le miel mûr contient moins de 20 % d’eau | confirmé | [Teneur en eau, Test Achats](https://www.test-achats.be/sante/alimentation-et-nutrition/aliments/comment-nous-testons/miels/teneur-en-eau) | extrait |
