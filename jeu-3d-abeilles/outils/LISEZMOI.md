@@ -40,3 +40,11 @@ L'export du modèle range les couleurs et les normales sur 4 octets (`allege` da
 - `index.html?age=7&m=4` : ouvrir directement une mission.
 - `?tout` : toutes les missions ouvertes. `?beau` : garder toute la qualité, même si c'est lent.
 - `?sansgl` : voir le message affiché quand l'appareil ne sait pas faire de 3D.
+
+## Ce que le jeu télécharge
+
+Le jeu ne lit pas les `.glb` : il lit les `modeles/*.glb.gz`, plus légers, qui en sont tirés sans rien changer aux formes. Il n'y a qu'une partie, tout entière à l'entrée.
+Après chaque export de Blender (et après `alleger-glb.js`), depuis la racine du site :
+
+    node outils-jeux/partager-glb.js jeu-3d-abeilles
+    node outils-jeux/partager-glb.js --verifier
