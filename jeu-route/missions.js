@@ -56,7 +56,7 @@ var QUATRE = [
     await donnerMain(M, 'Noa part à l’école avec Papa. Touche Papa pour lui donner la main.');
     M.dire('Où marche-t-on ? Touche le bon endroit.');
     await M.cibles([{ x: 700, y: 1026, r: 20, ok: true, nom: 'Le trottoir' }, { x: 860, y: 980, r: 26, nom: 'La route', non: 'Stop ! Ici, c’est la route : les voitures roulent ici. Nous, on marche sur le trottoir.' }]);
-    M.sons.oui(); M.dire('De quel côté marche Noa ?');
+    M.sons.oui(); M.dire('De quel côté marche Noa : près des maisons, ou près de la route ?');
     await M.choix([{ img: I.maisons, texte: 'Près des maisons', ok: true }, { img: I.bordRoute, texte: 'Près de la route', non: 'Près de la route, c’est la place de Papa. Noa marche du côté des maisons, loin des voitures.' }]);
     M.dire('En route ! Appuie sur le bouton rouge pour s’arrêter avant le bord du trottoir.');
     await ensemble(M, [[900, 1034]], [[912, 1020]], 44);
@@ -69,14 +69,14 @@ var QUATRE = [
     await M.attendre(M.quatre ? 3 : 2);
   } },
 
-{ id: 'bonhomme', titre: 'Le bonhomme vert', img: I.bonhomme, bravo: 'Bien traversé !', regle: 'Bonhomme rouge : j’attends. Bonhomme vert : je traverse, sans courir.',
+{ id: 'bonhomme', titre: 'Le bonhomme vert', img: I.bonhomme, bravo: 'Bien traversé !', regle: 'Bonhomme rouge : j’attends. Bonhomme vert : je regarde si les voitures sont arrêtées, puis je traverse avec un grand, sans courir.',
   jouer: async function (M) {
     var z = C[1][1].zeb.S; duo(M, 984, 1034, 996, 1020, true);
     await M.cadre({ x: 890, y: 930, w: 310, h: 170 });
-    M.dire('Regarde les deux bonshommes. Lequel dit : tu peux traverser ?');
+    M.dire('Regarde les deux bonshommes. Lequel dit : on peut traverser ?');
     await M.choix([{ img: D.bonhommeSeul(false), label: 'Le bonhomme rouge', non: 'Le bonhomme rouge dit : stop ! On attend sur le trottoir.' }, { img: D.bonhommeSeul(true), label: 'Le bonhomme vert', ok: true }]);
     M.sons.oui(); var fin = grandFeu(M, z);
-    M.dire('Attends le bonhomme vert. Puis appuie pour traverser.');
+    M.dire('Attends le bonhomme vert. Les voitures sont arrêtées ? Alors appuie pour traverser.');
     await passerAuFeu(M, z, 'Le bonhomme est rouge. On attend sur le trottoir, sans bouger.');
     M.dire('On traverse en marchant, sans courir.');
     await ensemble(M, [[1092, 1034]], [[1104, 1020]], 40); z.joueur = false; fin(); M.sons.oui();
@@ -84,7 +84,7 @@ var QUATRE = [
     await ensemble(M, [[1290, 1034]], [[1302, 1020]], 46);
   } },
 
-{ id: 'gdg', titre: 'Gauche, droite, gauche', img: I.yeux, bravo: 'Noa est à l’école !', regle: 'Avant de traverser, je regarde à gauche, à droite, et encore à gauche.',
+{ id: 'gdg', titre: 'Gauche, droite, gauche', img: I.yeux, bravo: 'Noa est à l’école !', regle: 'Je traverse toujours avec un grand. Avant, on regarde à gauche, à droite, et encore à gauche.',
   jouer: async function (M) {
     var z = Z.ecole; duo(M, 1240, 1034, 1252, 1020, true);
     await M.cadre({ x: 1120, y: 880, w: 440, h: 190 });
@@ -130,7 +130,7 @@ var QUATRE = [
       svg.addEventListener('pointercancel', function () { tient = false; });
       M.suivre(function () { return fini; }, true).catch(rej);
     });
-    M.dire('Clic ! La ceinture est attachée. On peut rouler.'); await M.attendre(2.4);
+    M.dire('Clic ! Un grand vérifie toujours la ceinture. On peut rouler.'); await M.attendre(2.4);
     M.dire('On est arrivés. De quel côté descend Noa ? Touche la bonne porte.');
     M.scene('<svg class="schema" viewBox="0 0 420 300" style="max-height:52vh;width:auto" aria-label="La voiture garée le long du trottoir"><rect width="420" height="300" fill="#727a8b"/><rect x="280" width="140" height="300" fill="#ece2cd"/><rect x="276" width="6" height="300" fill="#b9ad93"/><path d="M130 0v300" stroke="#f6f2e6" stroke-width="4" stroke-dasharray="26 22"/>' +
       '<g transform="translate(84 -10) scale(.9)"><path d="M70 44Q70 14 120 14t50 30V300q0 22-50 22T70 300Z" fill="#e2533b"/><path d="M80 96q40-16 80 0l-6 34H86Z" fill="#bfe3f2"/><path d="M86 268h68l6 22q-40 12-80 0Z" fill="#bfe3f2"/><rect x="82" y="134" width="76" height="130" rx="10" fill="#b53c28"/></g>' +
@@ -187,7 +187,7 @@ var QUATRE = [
     Mo.corps.push({ x: 1342, y: 998, r: 13 });
     await M.marche(b, [[1342, 998]], 40);
     Mo.etat.fige = true; M.sons.stop();
-    M.dire('Le ballon est sur la route ! Que fait Noa ?');
+    M.dire('Le ballon est sur la route ! Noa court le chercher, ou s’arrête et appelle Papa ?');
     await M.choix([{ img: I.cours, texte: 'Courir le chercher', non: 'Stop ! On ne court jamais sur la route, même pour son ballon. Une voiture peut arriver.' }, { img: I.appelle, texte: 'S’arrêter et appeler Papa', ok: true }]);
     Mo.etat.fige = false; M.sons.oui(); M.dire('Papa arrive. Lui, il regarde bien avant d’y aller.');
     await M.marche(M.papa, [[1341, 1060], [1341, 1030]], 60); z.att++;
@@ -209,7 +209,7 @@ var QUATRE = [
     await ensemble(M, [[1092, 928], [1092, 752]], [[1104, 942], [1079, 942], [1079, 762]], 50);
     await M.suivre(function (dt) { auto.x -= 22 * dt; return auto.x <= 1128; });
     M.sons.voiture(); Mo.etat.fige = true;
-    M.dire('Attention ! Une voiture sort du garage. Que fait-on ?');
+    M.dire('Attention ! Une voiture sort du garage. On s’arrête, ou on passe vite devant ?');
     await M.choix([{ img: I.stopMain, texte: 'On s’arrête', ok: true }, { img: I.cours, texte: 'On passe vite devant', non: 'Stop ! Le conducteur ne nous a peut-être pas vus. On s’arrête et on laisse passer la voiture.' }]);
     Mo.etat.fige = false; M.sons.oui(); M.dire('On laisse passer la voiture.');
     var obst = { x: 1056, y: 701, r: 14 };
@@ -221,7 +221,7 @@ var QUATRE = [
     await ensemble(M, [[1092, 478]], [[1079, 478]], 50); face(M.noa, 0, -1); face(M.papa, 0, -1);
     await M.cadre({ x: 950, y: 330, w: 340, h: 190 });
     var fin = grandFeu(M, z);
-    M.dire('Voici le feu. Attends le bonhomme vert, puis appuie pour traverser.');
+    M.dire('Voici le feu. Attends le bonhomme vert. Les voitures sont arrêtées ? Alors appuie.');
     await passerAuFeu(M, z, 'Le bonhomme est rouge. On attend sur le trottoir.');
     M.dire('On traverse la grande avenue en marchant.');
     await ensemble(M, [[1092, 362]], [[1079, 362]], 40); z.joueur = false; fin(); M.sons.oui();
@@ -296,7 +296,7 @@ var SEPT = [
     ], [1340, 1052], [2206, 916], 'Le chemin A : deux traversées, toutes les deux sur un passage piéton.');
   } },
 
-{ id: 'sansfeu', titre: 'Traverser sans feu', img: I.sansFeu, bravo: 'Belle traversée !', regle: 'Sans feu : je choisis un endroit où je vois loin, je regarde à gauche, à droite, à gauche, et je traverse tout droit quand la route est libre.',
+{ id: 'sansfeu', titre: 'Traverser sans feu', img: I.sansFeu, bravo: 'Belle traversée !', regle: 'Sans feu : je choisis un endroit où je vois loin, je regarde à gauche, à droite, à gauche, et je traverse tout droit quand la route est libre. À mon âge, je le fais avec un adulte.',
   jouer: async function (M) {
     var n = M.noa = noa(2096, 1042), E = C[2][1].sor.E, O = C[2][1].ent.O, x = 2230; Mo.acteurs.push(n);
     var t = 1; M.suivre(function (dt) { t -= dt; if (t > 0) return; t = 2.2 + Math.random() * 3.4; var r = Math.random() < .5 ? E : O, v = Mo.injecter(r, Math.random() < .2 ? 'fourgon' : 'voiture'); if (v) v.script = false; }).catch(function () {});
@@ -312,7 +312,7 @@ var SEPT = [
     await M.regarder(n, 980);
     M.dire('Comment traverse-t-on ?');
     await M.choix([{ texte: 'Tout droit, en marchant', classe: 'sansImage', ok: true }, { texte: 'En biais, c’est plus court', classe: 'sansImage', non: 'En biais, tu restes plus longtemps sur la chaussée. On traverse tout droit, au plus court.' }, { texte: 'En courant très vite', classe: 'sansImage', non: 'En courant, tu peux tomber et tu regardes moins bien. On traverse en marchant d’un bon pas.' }]);
-    M.dire('Ici, les voitures ne s’arrêtent pas pour toi. Appuie quand la route est libre des deux côtés.');
+    M.dire('Ici, sans passage piéton, ne compte pas sur les voitures pour s’arrêter. Appuie quand la route est libre des deux côtés.');
     for (;;) {
       await M.bouton({ img: I.marche, label: 'Je traverse' });
       var danger = null; Mo.vehs.forEach(function (v) { var c = Math.cos(v.a); if (Math.abs(v.y - 980) > 34) return;
@@ -351,7 +351,7 @@ var SEPT = [
     await M.suivre(function (dt) { auto.x += 78 * dt; return auto.x > 2460; });
   } },
 
-{ id: 'formes', tol: 3, titre: 'Formes et couleurs', img: I.formes, bravo: 'Champion des formes !', regle: 'Rond rouge : interdiction. Triangle : danger. Rond bleu : obligation. Carré bleu : indication.',
+{ id: 'formes', tol: 3, titre: 'Formes et couleurs', img: I.formes, bravo: 'Champion des formes !', regle: 'Rond rouge ou bordé de rouge : interdiction. Triangle : danger. Rond bleu : obligation. Carré bleu : indication.',
   jouer: async function (M) {
     await M.cadre({ x: 560, y: 300, w: 900, h: 560 });
     var fam = ['interdiction', 'danger', 'obligation', 'indication'], lot = [];
@@ -409,7 +409,7 @@ var SEPT = [
     await M.attendre(3); M.finScene();
   } },
 
-{ id: 'velo', titre: 'À vélo dans le quartier', img: I.velo, bravo: 'Quel cycliste !', regle: 'À vélo, je roule à droite sur la piste cyclable, je respecte feux et stops, et je tends le bras avant de tourner.',
+{ id: 'velo', titre: 'À vélo dans le quartier', img: I.velo, bravo: 'Quel cycliste !', regle: 'À vélo, je roule à droite sur la piste cyclable, je respecte feux et stops, et je tends le bras avant de tourner. Sur la route, je roule avec un adulte.',
   jouer: async function (M) {
     var v = { genre: 'velo', x: 560, y: 478, a: 0, coul: '#e2533b', habit: '#f5b93a', casque: '#3d8fd1', sansDecalage: true, ech: 1.5, phares: false, bras: 0 }; Mo.acteurs.push(v);
     Mo.calques.push(function (g) { g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(v.x, v.y + 2, 24, 13, 0, 0, 7); g.stroke(); });
@@ -419,7 +419,7 @@ var SEPT = [
     M.dire('Noa part à vélo, casque attaché. Il va vers la droite de l’écran. Où doit-il rouler ?');
     await M.cibles([{ x: 700, y: 457.5, r: 14, lettre: 'A', ok: true, nom: 'La bande cyclable de droite' }, { x: 800, y: 420, r: 14, lettre: 'B', nom: 'Le milieu de la chaussée', non: 'Au milieu de la chaussée, les voitures te frôlent des deux côtés. Quand il y a une piste ou une bande cyclable, c’est ta place.' },
       { x: 900, y: 382.5, r: 14, lettre: 'C', nom: 'La bande cyclable d’en face', non: 'Cette bande est pour ceux qui roulent dans l’autre sens. À vélo, on roule à droite, dans le sens de la circulation.' }]);
-    await M.info('Sur la bande cyclable, à droite. À savoir : avant 8 ans, tu as aussi le droit de rouler sur le trottoir, au pas, sans gêner les piétons.');
+    await M.info('Sur la bande cyclable, à droite. À savoir : avant 8 ans, tu as aussi le droit de rouler sur le trottoir, au pas, sans gêner les piétons. Et sur la route, un enfant roule avec un adulte.');
     M.dire('En selle ! Le feu de l’avenue approche…');
     await rouler([[600, 457.5], [860, 457.5]]);
     var c = C[1][0]; c.phase = 1; c.t = .4; c.etat = 'oh';
