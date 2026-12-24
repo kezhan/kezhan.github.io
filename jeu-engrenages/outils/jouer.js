@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node jeu-engrenages/outils/jouer.js [--tailles 390x844,1024x768] [--ages 4,7] [--souris] [--doigt] [--captures dossier] [--sans-scenes]
+// node jeu-engrenages/outils/jouer.js [--tailles 390x844,1024x768] [--ages 4,7] [--souris] [--doigt] [--captures dossier] [--sans-scenes] [--scenes-seules]
 // Joue vraiment à L'atelier des engrenages dans Chromium (Playwright) : tous les défis de tous les établis, aux deux âges,
 // à chaque taille d'écran, au doigt (glisser-déposer et toucher-toucher en alternance) puis à la souris, l'établi libre,
 // puis quelques scènes « comme un enfant » : mauvaises réponses, ancienne sauvegarde, sauvegarde abîmée, mémoire interdite,
@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
 const ARG = process.argv.slice(2);
 const opt = n => { const i = ARG.indexOf('--' + n); return i < 0 ? null : (ARG[i + 1] && !ARG[i + 1].startsWith('--') ? ARG[i + 1] : true); };
 const RACINE = path.resolve(__dirname, '..', '..'), JEU = '/jeu-engrenages/', CLE = 'engrenages-atelier', MIN = 44;
-const TAILLES = (opt('tailles') || '390x844,844x390,1024x768,1366x768').split(',').map(s => s.split('x').map(Number));
+const TAILLES = opt('scenes-seules') ? [] : (opt('tailles') || '390x844,844x390,1024x768,1366x768').split(',').map(s => s.split('x').map(Number));
 const AGES = (opt('ages') || '4,7').split(','), CAP = opt('captures');
 const MODES = opt('souris') && !opt('doigt') ? [false] : opt('doigt') && !opt('souris') ? [true] : [true, false];
 const soucis = [], vus = {}; let faits = 0;
@@ -125,7 +125,7 @@ async function ouvre(nav, url, W, H, doigt, plus) {
         await J.cap(nom + '-question'); await J.controle(nom + ' question'); await J.clic('#bandeau .rep[data-v="' + D.question.reponse + '"]');
       } else await J.clic('#commandes [data-cmd="' + D.reponse + '"]');
     }
-    await page.waitForSelector('#suite', { timeout: 15000 }); await dort(650);
+    await page.waitForSelector('#suite', { timeout: 15000 }).catch(() => { throw new Error('« ' + D.titre + ' » : la solution jouée ne réussit pas le défi (' + D.type + ')'); }); await dort(650);
     return D;
   };
   return J;
@@ -173,7 +173,8 @@ async function parcours(nav, base, W, H, doigt) {
 /* ───────── comme un enfant : erreurs, pannes, clavier ───────── */
 async function scenes(nav, base, baseSansPaquet) {
   const W = 1024, H = 768;
-  const scene = async (nom, f) => { try { await f(); console.log('✓ scène ' + nom); } catch (e) { note('scène ' + nom + ' : ' + e.message.split('\n')[0]); } };
+  const SEULE = opt('scene');
+  const scene = async (nom, f) => { if (SEULE && nom.indexOf(SEULE) < 0) return; try { await f(); console.log('✓ scène ' + nom); } catch (e) { note('scène ' + nom + ' : ' + e.message.split('\n')[0]); } };
   const va = async (J, age, i) => { await J.page.goto(base + JEU); await dort(300); await J.clic('.age[data-age="' + age + '"]'); await dort(250); await J.clic('.atelier[data-i="' + i + '"]'); await dort(400); };
   const consigne = J => J.page.evaluate(() => document.querySelector('#consigne').textContent), ton = J => J.page.evaluate(() => document.querySelector('#consigne').className);
 
@@ -218,9 +219,11 @@ async function scenes(nav, base, baseSansPaquet) {
     await va(J, '4', 1);
     let de = await J.centre('#tiroir .piece[data-n="0"]'), vers = await J.centre('[data-cible="3"] .creux'); await J.glisse(de[0], de[1], vers[0], vers[1]); await dort(2600);
     ok(/Trop lourd/.test(await consigne(J)), 'bascule : pas de conseil après une mauvaise place');
-    await J.resout('4', 1, 3, 'x');
-    await va(J, '4', 2); await J.clic('[data-cmd="lache"]'); await dort(3500);
-    ok(/Trop loin/.test(await consigne(J)), 'bille : pas de conseil après un mauvais lancer');
+    de = await J.centre('.mienne[data-piece="0"] .touche'); vers = await J.centre('[data-cible="2"] .creux'); await J.glisse(de[0], de[1], vers[0], vers[1]);      // le robot déjà assis se déplace en le glissant
+    await page.waitForSelector('#suite', { timeout: 8000 });
+    await va(J, '4', 2); await J.clic('[data-cmd="lache"]');
+    await page.waitForFunction(() => /Trop loin/.test(document.querySelector('#consigne').textContent), null, { timeout: 8000 }).catch(() => note('bille : pas de conseil après un mauvais lancer'));
+    await page.waitForFunction(() => !document.querySelector('[data-cmd="lache"]').disabled, null, { timeout: 5000 });      // la bille revient en haut de la planche
     await J.resout('4', 2, 2, 'x');
     await va(J, '7', 4); await J.clic('#commandes [data-cmd="6"]'); await dort(2000);
     ok(/égalité/.test(await consigne(J)), 'plan incliné : l’égalité n’est pas expliquée');

@@ -347,13 +347,15 @@
 
   /* ------------------------------------------------------------------ le plan incliné */
   Scenes.plan = function (K, defi) {
-    var SOL = 400, XE = 410, T = 46, h = defi.hauteur, lmax = defi.planche || Math.max.apply(null, defi.choix), M = Math.min(110, 300 / S.plan(1, h, lmax).base), HAUT = SOL - h * M;
+    // sur un écran debout, la scène est resserrée (pente plus courte, estrade plus étroite) pour que le chariot reste lisible
+    var zone = K.plateau.parentNode.getBoundingClientRect(), etroit = zone.height > zone.width, LB = etroit ? 200 : 300, LE = etroit ? 96 : 150;
+    var SOL = 400, XE = 110 + LB, T = 46, h = defi.hauteur, lmax = defi.planche || Math.max.apply(null, defi.choix), M = Math.min(110, LB / S.plan(1, h, lmax).base), HAUT = SOL - h * M;
     var L = defi.planche || 0, robot = defi.mode === 'planche' ? defi.robot : null, u = -46, anim = null, occupe = false, prise = null, el = {}, cric = 0;
-    K.vue(6, HAUT - 132, 600, h * M + 152, 1.9);
+    K.vue(6, HAUT - 132, XE + LE + 40, h * M + 152, 1.9);
     function geo() { var b = S.plan(1, h, L).base; return { fx: XE - b * M, lm: L * M, c: b / L, s: h / L, ang: -Math.asin(h / L) * 180 / Math.PI }; }
     // le point du chemin à la distance v du pied de la planche : sol, planche, puis estrade
     function ou(v) {
-      if (!L) return { x: XE - 210 + v, y: SOL, a: 0 };
+      if (!L) return { x: XE - LB * 0.7 + v, y: SOL, a: 0 };
       var g = geo(), w = borne((v + 14) / 28, 0, 1) * borne((g.lm + 14 - v) / 28, 0, 1);
       if (v < 0) return { x: g.fx + v, y: SOL, a: g.ang * w };
       if (v <= g.lm) return { x: g.fx + v * g.c, y: SOL - v * g.s, a: g.ang * w };
@@ -361,16 +363,16 @@
     }
     function effort() { return S.plan(defi.charge, h, L).effort; }
     function dessine() {
-      var o = '<path class="sol" d="M10 ' + SOL + 'H' + (XE + 168) + '"/>', k, g;
-      o += '<rect x="' + XE + '" y="' + G.f(HAUT) + '" width="150" height="' + G.f(h * M) + '" fill="#d99a5b" stroke="' + ENCRE + '" stroke-width="3"/>' +
-        '<path d="M' + (XE + 14) + ' ' + G.f(HAUT + 12) + 'H' + (XE + 136) + '" stroke="' + ENCRE + '" stroke-width="3" stroke-linecap="round" opacity=".25"/>';
-      for (k = 0; k <= h; k++) o += '<path d="M' + (XE + 156) + ' ' + G.f(SOL - k * M) + 'h12" stroke="' + ENCRE + '" stroke-width="2.5"/><text class="regle" style="text-anchor:start" x="' + (XE + 172) + '" y="' + G.f(SOL - k * M - 4) + '">' + k + '\u00a0m</text>';
-      o += '<path d="M' + (XE + 162) + ' ' + SOL + 'V' + G.f(HAUT) + '" stroke="' + ENCRE + '" stroke-width="2.5"/>';
+      var o = '<path class="sol" d="M10 ' + SOL + 'H' + (XE + LE + 18) + '"/>', k, g;
+      o += '<rect x="' + XE + '" y="' + G.f(HAUT) + '" width="' + LE + '" height="' + G.f(h * M) + '" fill="#d99a5b" stroke="' + ENCRE + '" stroke-width="3"/>' +
+        '<path d="M' + (XE + 14) + ' ' + G.f(HAUT + 12) + 'H' + (XE + LE - 14) + '" stroke="' + ENCRE + '" stroke-width="3" stroke-linecap="round" opacity=".25"/>';
+      for (k = 0; k <= h; k++) o += '<path d="M' + (XE + LE + 6) + ' ' + G.f(SOL - k * M) + 'h12" stroke="' + ENCRE + '" stroke-width="2.5"/><text class="regle" style="text-anchor:start" x="' + (XE + LE + 21) + '" y="' + G.f(SOL - k * M - 4) + '">' + k + '\u00a0m</text>';
+      o += '<path d="M' + (XE + LE + 12) + ' ' + SOL + 'V' + G.f(HAUT) + '" stroke="' + ENCRE + '" stroke-width="2.5"/>';
       if (L) {
         g = geo();
         o += '<path d="M' + G.f(g.fx) + ' ' + SOL + 'L' + XE + ' ' + G.f(HAUT) + 'V' + G.f(HAUT + 12) + 'L' + G.f(g.fx + 12 * g.c / g.s) + ' ' + SOL + 'Z" fill="#c98548" stroke="' + ENCRE + '" stroke-width="3" stroke-linejoin="round"/>' +
           '<g transform="translate(' + G.f((g.fx + XE) / 2 + 26) + ' ' + G.f((SOL + HAUT) / 2 + 30) + ')"><rect x="-26" y="-13" width="52" height="24" rx="10" fill="' + G.CREME + '" stroke="' + ENCRE + '" stroke-width="2"/><text class="nb" y="4">' + L + '\u00a0m</text></g>';
-      } else o += '<g class="quoi" transform="translate(' + (XE - 110) + ' ' + G.f((SOL + HAUT) / 2 - 8) + ')"><circle r="16"/><text y="7.5">?</text></g>';
+      } else o += '<g class="quoi" transform="translate(' + G.f(XE - LB * 0.3) + ' ' + G.f((SOL + HAUT) / 2 - 8) + ')"><circle r="16"/><text y="7.5">?</text></g>';
       if (robot != null || defi.mode === 'pousser') o += '<g id="pousseur">' + G.robot({ k: 0.8, coul: G.ROBOT[defi.mode === 'pousser' ? 1 : 3], txt: robot != null ? robot + '\u00a0kg' : '' }) + '</g>';
       o += '<g id="charge"' + (defi.mode === 'pousser' ? ' data-saisie="chariot" tabindex="0" role="button" aria-label="Le chariot : glisse-le vers le haut de la planche, ou appuie sur Entrée pour le pousser"' : '') + '><rect class="touche" x="-40" y="-76" width="80" height="84"/>' +
         G.chariot(T, defi.charge + '\u00a0kg') + (defi.mode === 'pousser' ? '<path class="vers" d="M34 -34h22M48 -42l9 8-9 8"/>' : '') + '</g>';
@@ -438,7 +440,7 @@
         anim.t += dt;
         var v, lm = L * M;
         if (anim.type === 'range') {                       // le chariot roule sur l'estrade
-          v = Math.min(1, anim.t / 0.7); u = lm + 80 * v * v * (3 - 2 * v); place();
+          v = Math.min(1, anim.t / 0.7); u = lm + (LE / 2 + 6) * v * v * (3 - 2 * v); place();
           if (v >= 1) { anim = null; place(); range(); }
         } else if (anim.type === 'monte') {
           v = Math.min(1, anim.t / 2.4); u = 4 + (lm - 4) * v * v * (3 - 2 * v); place();

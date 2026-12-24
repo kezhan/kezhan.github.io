@@ -200,6 +200,15 @@
   };
 
   /* ------------------------------------------------------------------ gestes : au doigt, à la souris, au clavier */
+  // Qui joue au clavier ne doit pas perdre sa place : quand l'établi est redessiné, l'élément qui avait le focus disparaît.
+  var auClavier = false;
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Tab' || ev.key === 'Enter' || ev.key === ' ') auClavier = true; }, true);
+  document.addEventListener('pointerdown', function () { auClavier = false; }, true);
+  function reprendFocus() {
+    if (!auClavier || !e || (document.activeElement && document.activeElement !== document.body)) return;
+    var c = (bd.hidden ? null : $('button:not(:disabled)', bd)) || $('.piece:not(:disabled)', tiroir) || $('[tabindex]', plateau) || $('button:not(:disabled)', cmd);
+    if (c) c.focus();
+  }
   function cible(el) { return el && el.closest ? el.closest('[data-saisie],[data-piece],[data-cible],[data-touche]') : null; }
   function tape(c, pt) {
     var sc = e.sc;
@@ -235,6 +244,7 @@
     var c = cible(ev.target); if (!c) return;
     ev.preventDefault();
     if (c.hasAttribute('data-saisie')) { if (e.sc.clavier) e.sc.clavier(c.getAttribute('data-saisie')); } else tape(c, null);
+    setTimeout(reprendFocus, 0);
   });
   window.addEventListener('pointermove', function (ev) {
     if (!geste || ev.pointerId !== geste.id || !e) return;
@@ -291,7 +301,7 @@
   // le bandeau recouvre le tiroir et les commandes : pendant une demi-seconde, il n'écoute pas, pour qu'un doigt qui tapotait
   // « Tirer la corde » ou une pièce ne réponde pas à la question (ou ne passe pas au défi suivant) sans l'avoir voulu
   var tBandeau = 0;
-  function bandeau(html) { tBandeau = Date.now(); bd.innerHTML = html; bd.hidden = false; var b = $('button', bd); if (b && document.activeElement && document.activeElement !== document.body) b.focus(); }
+  function bandeau(html) { tBandeau = Date.now(); bd.innerHTML = html; bd.hidden = false; var b = $('button', bd); if (b && (auClavier || (document.activeElement && document.activeElement !== document.body))) b.focus(); }
   function fete() {
     if (!e) return;
     var dernier = num === atelier.defis.length - 1, n = Math.max(1, 3 - e.erreurs), r = plateau.getBoundingClientRect(), k, et = '';

@@ -137,6 +137,7 @@ var verifs = {
           presentations++;
           try { r = verifs[d.type](d, s2); } catch (x) { s2.push('erreur : ' + x.message); }
           if (!k && !ordre) note = r;
+          if (age === '4' && d.type === 'roues' && r.split('gagnante(s) : ')[1].indexOf('|') >= 0) s2.push('à 4 ans, une seule bonne façon de poser les roues est attendue');
           s2.forEach(function (x) { soucis.push((k || ordre ? '[' + (c.miroir ? 'miroir ' : '') + (c.sens < 0 ? 'moteur inversé ' : '') + (ordre ? 'tiroir retourné' : '') + '] ' : '') + x); });
         });
       });
