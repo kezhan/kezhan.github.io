@@ -64,6 +64,34 @@ Object.keys(L.MOTS).forEach(function (m) {
   });
   dit(bon && !reste, 'mot ' + m + ' : le pinyin « ' + w.p + ' » ne correspond pas à ses caractères');
 });
+// Pinyin et sens relus un par un (pinyin et tons : dictionnaire CC-CEDICT) : la moindre retouche dans lecons.js doit être refaite ici en connaissance de cause.
+var RELU = ('一 yī un|二 èr deux|三 sān trois|四 sì quatre|五 wǔ cinq|六 liù six|七 qī sept|八 bā huit|九 jiǔ neuf|十 shí dix|人 rén personne|口 kǒu bouche|日 rì soleil|月 yuè lune|' +
+  '山 shān montagne|水 shuǐ eau|火 huǒ feu|木 mù arbre|土 tǔ terre|天 tiān ciel|大 dà grand|小 xiǎo petit|上 shàng dessus|下 xià dessous|中 zhōng milieu|女 nǚ femme|子 zǐ enfant|' +
+  '手 shǒu main|目 mù œil|耳 ěr oreille|马 mǎ cheval|牛 niú vache|羊 yáng mouton|鱼 yú poisson|鸟 niǎo oiseau|门 mén porte|米 mǐ riz|云 yún nuage|雨 yǔ pluie|田 tián champ|' +
+  '你 nǐ toi|好 hǎo bon, bien|国 guó pays|朋 péng ami|友 yǒu ami|谢 xiè remercier|妈 mā maman|爸 bà papa|王 wáng roi|白 bái blanc|心 xīn cœur|石 shí pierre|竹 zhú bambou|虫 chóng insecte|' +
+  '车 chē voiture|花 huā fleur|我 wǒ moi, je|爱 ài aimer|熊 xióng ours|猫 māo chat').split('|');
+var RELU_MOTS = ('火山 huǒshān le volcan|山水 shānshuǐ le paysage|大人 dàren l’adulte|大小 dàxiǎo la taille|水牛 shuǐniú le buffle|小鸟 xiǎoniǎo le petit oiseau|木马 mùmǎ le cheval de bois|大米 dàmǐ le riz|' +
+  '水田 shuǐtián la rizière|白云 báiyún le nuage blanc|竹子 zhúzi le bambou|小心 xiǎoxīn attention !|你好 nǐ hǎo bonjour|朋友 péngyou l’ami, l’amie|谢谢 xièxie merci|妈妈 māma maman|爸爸 bàba papa|' +
+  '我爱你 wǒ ài nǐ je t’aime|中国 Zhōngguó la Chine|火车 huǒchē le train|国王 guówáng le roi|熊猫 xióngmāo le panda').split('|');
+dit(RELU.join('|') === L.CARACTERES.map(function (k) { return k.c + ' ' + k.p + ' ' + k.s; }).join('|'), 'caractères : pinyin ou sens différents de la table relue');
+dit(RELU_MOTS.join('|') === Object.keys(L.MOTS).map(function (m) { return m + ' ' + L.MOTS[m].p + ' ' + L.MOTS[m].s; }).join('|'), 'mots : pinyin ou sens différents de la table relue');
+// L'aide « à la française » suit une seule règle, du pinyin vers le français : début de syllabe, puis fin de syllabe.
+var DEBUTS = { zh: 'dj', ch: 'tch', sh: 'ch', b: 'b', p: 'p', m: 'm', f: 'f', d: 'd', t: 't', n: 'n', l: 'l', g: 'g', k: 'k', h: 'h', j: 'dj', q: 'tch', x: 's', r: 'j', z: 'dz', s: 's' };
+var FINS = { a: 'a', o: 'ouo', e: 'eu', i: 'i', u: 'ou', 'ü': 'u', ai: 'aï', ei: 'eï', ao: 'ao', ou: 'o-ou', an: 'ane', en: 'enn', ang: 'ang', eng: 'eung', ong: 'ong', ia: 'ia', ie: 'ié', iao: 'iao', iu: 'iou', ian: 'iène',
+  'in': 'ine', iong: 'iong', ua: 'oua', uo: 'ouo', ui: 'ouei' };
+var ENTIERS = { yi: 'i', er: 'eur', wu: 'ou', yu: 'yu', yue: 'yué', yun: 'yunn', yang: 'yang', you: 'yo-ou', wang: 'ouang', wo: 'ouo', ai: 'aï' };
+function aideDe(p) {
+  var nu = p.normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g, '').normalize('NFC'), m = /^(zh|ch|sh|[bpmfdtnlgkhjqxrzs])(.+)$/.exec(nu);
+  if (ENTIERS[nu]) return ENTIERS[nu];
+  if (!m) return '?';
+  if (m[2] === 'i' && /^(zh|ch|sh|r|z|s)$/.test(m[1])) return (m[1] === 's' ? 'ss' : DEBUTS[m[1]]) + 'eu';     // zi, si, shi, ri : un « i » qui ne se dit pas « i »
+  return DEBUTS[m[1]] + (FINS[m[2]] || '?');
+}
+L.CARACTERES.forEach(function (k) { dit(aideDe(k.p) === k.aide, k.c + ' : aide « ' + k.aide + ' », la règle donne « ' + aideDe(k.p) + ' » pour ' + k.p); });
+Object.keys(L.MOTS).forEach(function (m) {
+  var attendue = Array.from(m).map(function (c) { return L.CAR[c].aide; }).join('-');
+  dit(L.MOTS[m].aide.replace(/ /g, '-') === attendue, 'mot ' + m + ' : aide « ' + L.MOTS[m].aide + ' », attendue « ' + attendue + ' »');
+});
 Object.keys(L.GESTES).forEach(function (g) { var de = L.GESTES[g].de; dit(H[de[0]] && H[de[0]].medians[de[1]], 'geste ' + g + ' : trait introuvable'); });
 Object.keys(L.REGLES).forEach(function (r) { var R = L.REGLES[r]; dit(H[R.c] && R.a < R.b && R.b < H[R.c].strokes.length, 'règle ' + r + ' : traits introuvables ou ordre faux'); });
 

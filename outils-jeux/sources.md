@@ -488,3 +488,15 @@ Les deux jeux apprennent les mêmes gestes ; `jeu-ecriture/verifier.js` contrôl
 | 4, 5 et 7 en plusieurs traits, les autres chiffres d’un seul | confirmé | [La forme des lettres, Éduscol](https://eduscol.education.gouv.fr/sites/default/files/document/ressc1ecritureforme-lettres456435pdf-74256.pdf) | extrait |
 | 4 : l’oblique et la barre, puis le trait debout ; 7 : la barre du haut, puis l’oblique | confirmé par une fiche de CP, non officielle | [Chiffres à tracer, Imprimer.org](https://imprimer.org/fiches-scolaires/chiffres-a-tracer/) | extrait |
 | Ordre des traits du T (debout d’abord), du F, du chapeau du 5 | non confirmé | cherché, aucun extrait ne le dit ; choix du jeu, à comparer avec l’école | — |
+
+## jeu-chinois
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Pinyin, ton et sens des 60 caractères ; pinyin de 21 mots sur 22 | confirmé | [CC-CEDICT, paquet cedict-json](https://registry.npmjs.org/cedict-json) | données |
+| 我爱你 (wǒ ài nǐ) | confirmé caractère par caractère (la phrase n’a pas d’entrée) | [CC-CEDICT, paquet cedict-json](https://registry.npmjs.org/cedict-json) | données |
+| Nombre de traits et forme des 60 caractères | confirmé (données du jeu identiques) | [hanzi-writer-data 2.0.1](https://registry.npmjs.org/hanzi-writer-data) | données |
+| Ordre, type et sens des 293 traits | confirmé (deux jeux de données d’accord) | [cnchar-order 3.2.6](https://registry.npmjs.org/cnchar-order), [hanzi-writer-data 2.0.1](https://registry.npmjs.org/hanzi-writer-data) | données |
+| De haut en bas, de gauche à droite, le trait couché avant le trait debout | confirmé | [Ordre des traits, StudyCLI](https://studycli.org/fr/chinese-characters/chinese-stroke-order/) | extrait |
+| 小 : le milieu d’abord ; 国 : on ferme en dernier ; 火 : les deux points d’abord | non confirmé par un texte (les extraits ne donnent que la règle générale) ; les deux jeux de données ci-dessus le montrent | — | — |
+| Aides 六, 九, 牛, 水牛, 朋友 | corrigé (iu se lit « iou » : « lio » → « liou », « djio » → « djiou », « nio » → « niou » ; « yo » → « yo-ou », comme pour 友) | [Alphabet pinyin, CEFAN, université Laval](https://axl.cefan.ulaval.ca/asie/chine-alphabet-pinyin.htm) | extrait |

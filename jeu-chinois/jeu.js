@@ -691,13 +691,13 @@
     return '<div class="carte-mot">' + (cache ? '' : '<div class="mini">' + signe(k.c) + '</div>') +
       '<button type="button" class="ecoute" id="ecoute" aria-label="Écouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/></svg></button>' +
       '<p class="lecture">' + pinyin(k.p, k.t) + (etat.age === '7' ? courbeTon(k.t) : '') + '</p><p class="sens">' + k.s + '</p>' +
-      '<p class="aide">Ça se dit à peu près « ' + k.aide + ' »</p></div>' +
+      '<p class="aide">Pas de voix chinoise. On dit à peu près « ' + k.aide + ' »</p></div>' +
       (cache ? '' : d + (k.o ? '<p class="histoire-signe">' + riche(k.o) + '</p>' : ''));
   }
   function brancheEcoute(k, zh) {
     var b = $('ecoute'); if (!b) return;
     b.addEventListener('click', function () {
-      SON.clic(); parle([{ zh: zh || k.c }, voix.zh ? null : k.s + '. Ça se dit à peu près : ' + k.aide], true);
+      SON.clic(); parle([{ zh: zh || k.c }, voix.zh ? null : k.s + '. Je n’ai pas de voix chinoise ici. Ça se dit à peu près : ' + k.aide], true);
       var a = $('fiche').querySelector('.aide');   // sans voix chinoise, le bouton fait aussi ressortir l'aide écrite
       if (a && !voix.zh) { a.classList.remove('vu'); void a.offsetWidth; a.classList.add('vu'); }
     });
