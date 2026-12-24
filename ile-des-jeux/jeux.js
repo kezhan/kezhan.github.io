@@ -28,6 +28,14 @@ window.ILE_DES_JEUX = {
 
   jeux: [
     /* --- nombres et logique --- */
+    {dossier: 'jeu-microscope', titre: "Le microscope magique", quartier: 'sciences', lieu: 'microscope',
+     texte: "Plonger du visible vers l'invisible : une feuille et ses cellules, une goutte de mare et ses habitants."},
+    {dossier: 'jeu-internet', titre: "L'internet malin", quartier: 'sciences', lieu: 'internet',
+     texte: "Comprendre comment voyagent les messages et apprendre les bons réflexes en ligne avec la chouette facteur."},
+    {dossier: 'jeu-dessin', titre: "J'apprends à dessiner", quartier: 'monde', lieu: 'dessin',
+     texte: "Apprendre vraiment à dessiner, au doigt ou au stylet, étape par étape : chat, voiture, renard, dinosaure."},
+    {dossier: 'jeu-calcul', titre: "La course des dragons", quartier: 'nombres', lieu: 'calcul',
+     texte: "Élever un petit dragon qui grandit et vole plus loin à chaque calcul réussi : les ruses du calcul mental."},
     {dossier: 'jeu-maison', titre: "La maison des grands", quartier: 'monde', lieu: 'maison',
      texte: "Habiller Noé, mettre la table, faire ses lacets, préparer son cartable : devenir grand, puis essayer en vrai."},
     {dossier: 'jeu-studio', titre: "Le studio de dessin animé", quartier: 'monde', lieu: 'studio',
@@ -224,11 +232,13 @@ window.ILE_DES_JEUX = {
     ludotheque: "L'îlot de la ludothèque", mesures: "L'îlot des mesures", fractions: "L'îlot de la pizzeria", rythmes: "L'îlot du carnaval",
     aeroport: "L'îlot de l'aéroport", pompiers: "L'îlot des pompiers", hasard: "L'îlot de la fête foraine",
     olympiades: "L'îlot des olympiades", maison: "L'îlot de la maison des grands", studio: "L'îlot du studio",
+    calcul: "L'îlot des dragons", dessin: "L'îlot du carnet à dessin", internet: "L'îlot de l'antenne", microscope: "L'îlot du microscope",
+    metro: "L'îlot du métro", facteurs: "L'îlot des facteurs", espagnol: "L'îlot de la fiesta",
     ferme: 'La ferme', grammaire: 'La phrase géante', france: 'La carte de France', abeilles: 'La ruche'
   },
 
   /* Les lieux déjà bâtis pour des jeux qui arrivent : ils sont sur l'île, en décor, et n'attendent que leur jeu.
    * Le jour où le jeu est là : l'ajouter à « jeux » avec ce lieu (ferme et abeilles : quartier sciences ;
    * grammaire : lettres ; france : monde) et retirer le nom d'ici. */
-  enAttente: []
+  enAttente: ['metro', 'facteurs', 'espagnol']
 };

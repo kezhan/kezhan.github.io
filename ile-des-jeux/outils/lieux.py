@@ -2743,6 +2743,222 @@ def studio(f):
     return [('tourne_studio', zoo, (zx, zy, 1.0), {'axe': 'y', 'vitesse': 1.2})]
 
 
+def calcul(f):
+    """La course des dragons : le petit dragon, son nid d'œufs, le boulier de perles et l'arche d'arrivée."""
+    f.sphere(VERT, 0, 0.6, 0.75, 0.85, sub=1, ex=1.3, ez=0.9)                # le dragon
+    f.sphere(VERT, 1.15, 0.6, 1.55, 0.52, sub=1)
+    f.sphere('#B8E08A', 0.1, 0.5, 0.55, 0.6, sub=1, ex=1.2, ez=0.8)
+    f.tube(VERT, (-1.0, 0.6, 0.6), (-2.2, 0.9, 0.2), 0.3, r2=0.05, n=6)
+    for s in (-1, 1):
+        f.sphere(BLANC, 1.45, 0.6 + s * 0.22, 1.72, 0.12, sub=0)
+        f.sphere(NOIR, 1.53, 0.6 + s * 0.22, 1.73, 0.06, sub=0)
+        f.cyl(JAUNE, 1.05, 0.6 + s * 0.25, 1.95, 0.09, 0.32, n=4, r2=0.0)
+        f.boite(ORANGE, -0.1, 0.6 + s * 0.95, 1.2, 0.9, 0.08, 0.8, rx=s * 0.6)
+        f.cyl(VERT, 0.5, 0.6 + s * 0.5, 0, 0.2, 0.4, n=6)
+    for k in range(4):
+        f.cyl(ORANGE, -0.6 + k * 0.4, 0.6, 1.4 - abs(k - 1.5) * 0.12, 0.12, 0.26, n=4, r2=0.0)
+    nx, ny = -2.2, -1.5                                   # le nid et ses œufs
+    f.cyl(BOIS, nx, ny, 0, 0.9, 0.3, n=10, r2=1.0)
+    for k, c in enumerate((BLEU, ROSE, JAUNE)):
+        f.sphere(c, nx - 0.35 + k * 0.35, ny + (k % 2) * 0.2, 0.5, 0.26, sub=1, ez=1.35)
+    bx, by = 2.2, -1.6                                    # le boulier
+    for s in (-1, 1):
+        f.boite(BOIS_F, bx + s * 1.0, by, 0, 0.14, 0.3, 1.9)
+    for r in range(3):
+        z = 0.5 + r * 0.55
+        f.tube(GRIS, (bx - 1.0, by, z), (bx + 1.0, by, z), 0.03, n=3)
+        for k in range(4):
+            f.sphere((ROUGE, JAUNE, BLEU)[r], bx - 0.75 + k * 0.3 + (0.5 if k > 1 + r % 2 else 0), by, z, 0.14, sub=0)
+    for s in (-1, 1):                                     # l'arche d'arrivée
+        f.cyl(ROUGE, s * 1.7, 2.6, 0, 0.1, 2.6, n=5)
+    for k in range(6):
+        f.boite(NOIR if k % 2 else BLANC, -1.42 + k * 0.57, 2.6, 2.2, 0.57, 0.08, 0.4)
+    return []
+
+
+def dessin(f):
+    """J'apprends à dessiner : le grand carnet sur son chevalet, le crayon géant, la gomme et les feutres."""
+    f.boite(BOIS, 0, 1.2, 0, 3.4, 0.3, 0.3)
+    f.boite(BLANC, 0, 1.3, 0.3, 3.2, 0.14, 2.6, rx=-0.12)                   # la feuille et le chat dessiné
+    f.cyl(NOIR, -0.3, 1.02, 1.45, 0.62, 0.05, n=14, rx=pi / 2)
+    f.cyl(BLANC, -0.3, 0.99, 1.45, 0.54, 0.05, n=14, rx=pi / 2)
+    for s in (-1, 1):
+        f.cyl(NOIR, -0.3 + s * 0.4, 0.95, 1.95, 0.2, 0.05, n=3, rx=pi / 2, rz=pi)
+        f.sphere(NOIR, -0.3 + s * 0.2, 0.93, 1.55, 0.07, sub=0)
+    f.boite(NOIR, -0.3, 0.93, 1.25, 0.3, 0.04, 0.05)
+    for k in range(6):                                    # la spirale du carnet
+        f.cyl(GRIS, -1.4 + k * 0.56, 0.95, 2.86, 0.1, 0.06, n=6, rx=pi / 2)
+    f.tube(JAUNE, (1.2, -0.6, 0.5), (2.6, 0.5, 3.0), 0.26, n=6)             # le crayon géant
+    f.tube('#F1DFAE', (1.2, -0.6, 0.5), (0.98, -0.77, 0.1), 0.26, r2=0.08, n=6)
+    f.tube(NOIR, (0.98, -0.77, 0.1), (0.93, -0.81, 0.0), 0.08, r2=0.0, n=6)
+    f.tube(ROSE, (2.6, 0.5, 3.0), (2.75, 0.62, 3.27), 0.26, n=6)
+    f.boite(ROSE, -2.4, -1.5, 0, 1.0, 0.6, 0.4, rz=0.4)                     # la gomme
+    f.boite(BLEU, -2.52, -1.55, 0, 0.5, 0.62, 0.42, rz=0.4)
+    for k, c in enumerate((ROUGE, ORANGE, VERT, BLEU, VIOLET)):              # les feutres dans leur pot
+        f.tube(c, (-0.2 + k * 0.12, -2.2, 0.5), (-0.5 + k * 0.27, -2.2 + (k % 2) * 0.15, 1.5), 0.07, n=5)
+    f.cyl(GRIS, 0.05, -2.2, 0, 0.42, 0.75, n=10)
+    return []
+
+
+def internet(f):
+    """L'internet malin : la grande antenne, l'écran, la boîte aux messages et les câbles qui relient tout."""
+    for k in range(3):                                    # le pylône
+        f.tube(GRIS, (-1.6 + (0.5 if k == 0 else -0.5 if k == 1 else 0), 1.6 + (0.4 if k == 2 else -0.3), 0), (-1.6, 1.6, 3.6), 0.05, n=4)
+    f.cyl(GRIS, -1.6, 1.6, 3.6, 0.04, 0.8, n=4)
+    f.sphere(ROUGE, -1.6, 1.6, 4.45, 0.12, sub=0, vitre=True)
+    for k in range(3):                                    # les ondes
+        f.cyl('#8FD0F2', -1.6, 1.6, 3.5 + k * 0.3, 0.5 + k * 0.35, 0.04, n=12, vitre=True)
+    ex_, ey_ = 1.4, 1.3                                   # le grand écran
+    f.boite('#2A2D3A', ex_, ey_, 0.6, 2.6, 0.2, 1.8)
+    f.boite('#8FD0F2', ex_, ey_ - 0.11, 0.72, 2.3, 0.04, 1.55, vitre=True)
+    f.boite(BLANC, ex_ - 0.4, ey_ - 0.14, 1.2, 0.9, 0.03, 0.6)             # une enveloppe à l'écran
+    f.cyl(ROUGE, ex_ + 0.6, ey_ - 0.14, 1.5, 0.22, 0.04, n=10, rx=pi / 2)
+    f.boite('#2A2D3A', ex_, ey_, 0, 0.3, 0.3, 0.6)
+    f.boite('#2A2D3A', ex_, ey_, 0, 1.2, 0.6, 0.1)
+    bx, by = -2.4, -1.4                                   # la boîte aux messages et la chouette facteur
+    f.cyl(BOIS, bx, by, 0, 0.1, 1.2, n=5)
+    f.boite(JAUNE, bx, by, 1.2, 1.0, 0.6, 0.6)
+    f.boite(NOIR, bx, by - 0.31, 1.55, 0.6, 0.03, 0.08)
+    f.sphere('#B88A5A', bx, by, 2.1, 0.34, sub=1, ez=1.2)
+    for s in (-1, 1):
+        f.sphere(BLANC, bx + s * 0.14, by - 0.28, 2.25, 0.12, sub=0)
+        f.sphere(NOIR, bx + s * 0.14, by - 0.37, 2.25, 0.05, sub=0)
+    f.cyl(ORANGE, bx, by - 0.34, 2.1, 0.06, 0.12, n=4, r2=0.0, rx=pi / 2)
+    pts = [(-1.6, 1.4, 0.1), (-0.4, 0.2, 0.1), (0.9, -1.0, 0.1), (2.6, -1.6, 0.1), (1.4, 1.0, 0.1), (-2.4, -1.2, 0.1)]
+    for (a, b, c) in ((0, 1, BLEU), (1, 2, BLEU), (2, 3, BLEU), (1, 4, VERT), (1, 5, ORANGE)):   # les câbles
+        f.tube(c, pts[a], pts[b], 0.07, n=5)
+    for k in (1, 2, 3):
+        f.sphere(JAUNE, pts[k][0], pts[k][1], 0.2, 0.2, sub=0, vitre=True)
+    f.boite(CREME, 2.6, -1.6, 0, 0.9, 0.9, 0.8)           # une petite maison au bout du câble
+    f.toit(ROUGE, 2.6, -1.6, 0.8, 1.1, 1.1, 0.5)
+    return []
+
+
+def microscope(f):
+    """Le microscope magique : le grand microscope, la loupe, la feuille et la goutte d'eau grossies."""
+    f.boite('#2A2D3A', 0, 0.9, 0, 2.2, 1.6, 0.25)         # le socle
+    f.tube('#2A2D3A', (0, 1.5, 0.25), (0, 1.3, 3.0), 0.2, n=6)              # la potence
+    f.boite(GRIS, 0, 0.7, 1.1, 1.5, 1.2, 0.1)             # la platine
+    f.boite('#DCEFF8', 0, 0.6, 1.2, 0.9, 0.4, 0.04, vitre=True)
+    f.cyl(VERT, 0, 0.6, 1.24, 0.14, 0.03, n=8)
+    f.tube(BLANC, (0, 0.6, 1.5), (0, 0.9, 3.4), 0.26, n=8)                  # le tube optique
+    f.tube(GRIS, (0, 0.6, 1.5), (0, 0.55, 1.32), 0.14, n=6)
+    f.tube('#2A2D3A', (0, 0.9, 3.4), (0, 0.98, 3.8), 0.2, n=8)
+    for s in (-1, 1):
+        f.cyl(JAUNE, s * 0.32, 1.35, 1.9, 0.22, 0.14, n=8, ry=pi / 2)
+    f.sphere(JAUNE, 0, 0.6, 0.45, 0.18, sub=0, vitre=True)
+    lx, ly = -2.5, -1.2                                   # la loupe
+    f.cyl('#DCEFF8', lx, ly, 1.6, 0.75, 0.06, n=14, rx=pi / 2, vitre=True)
+    f.cyl(ROUGE, lx, ly + 0.04, 1.6, 0.85, 0.08, n=14, rx=pi / 2)
+    f.cyl('#DCEFF8', lx, ly - 0.02, 1.6, 0.72, 0.1, n=14, rx=pi / 2, vitre=True)
+    f.tube(BOIS, (lx + 0.5, ly, 0.95), (lx + 1.0, ly, 0.2), 0.1, n=5)
+    f.sphere(VERT, lx - 0.05, ly + 0.5, 1.5, 0.4, sub=0, ez=1.5, ey=0.2)    # la feuille vue en grand
+    gx, gy = 2.4, -1.4                                    # la goutte de mare et ses habitants
+    f.sphere('#8FD0F2', gx, gy, 0.75, 0.75, sub=1, ez=1.15, vitre=True)
+    f.cyl('#8FD0F2', gx, gy, 1.3, 0.4, 0.6, n=8, r2=0.0, vitre=True)
+    f.sphere(VERT, gx - 0.2, gy - 0.5, 0.7, 0.16, sub=0, ex=1.8)
+    f.sphere(ROSE, gx + 0.25, gy - 0.5, 0.95, 0.13, sub=0)
+    f.sphere(JAUNE, gx + 0.1, gy - 0.55, 0.45, 0.1, sub=0, ex=1.6)
+    return []
+
+
+def metro(f):
+    """Le métro des explorateurs : la bouche de métro, la rame sur son viaduc et le plan des lignes."""
+    for s in (-1, 1):                                     # le viaduc
+        f.boite(GRIS, s * 2.0, 1.6, 0, 0.5, 0.9, 1.3)
+    f.boite(GRIS, 0, 1.6, 1.3, 6.4, 1.2, 0.2)
+    for k in range(2):                                    # la rame : deux voitures
+        x = -1.45 + k * 2.9
+        f.boite(BLEU, x, 1.6, 1.6, 2.7, 0.95, 1.0)
+        f.boite(BLANC, x, 1.6, 2.6, 2.7, 0.95, 0.12)
+        f.boite(JAUNE, x, 1.11, 1.75, 2.7, 0.03, 0.14)
+        for q in range(3):
+            f.boite('#DCEFF8', x - 0.85 + q * 0.85, 1.11, 2.05, 0.55, 0.04, 0.4, vitre=True)
+        for q in (-0.8, 0.8):
+            f.cyl(NOIR, x + q, 1.15, 1.6, 0.16, 0.1, n=8, rx=pi / 2)
+    f.sphere(JAUNE, 2.85, 1.3, 1.9, 0.1, sub=0, vitre=True)
+    mx, my = -1.8, -1.4                                   # la bouche de métro et son escalier
+    for k in range(4):
+        f.boite(GRIS, mx, my + 0.6 - k * 0.3, -0.05 - k * 0.0, 1.3, 0.3, 0.12 + (3 - k) * 0.1)
+    for s in (-1, 1):
+        f.boite(VERT, mx + s * 0.75, my, 0, 0.1, 1.5, 0.7)
+        f.cyl(VERT, mx + s * 0.75, my - 0.7, 0, 0.07, 2.3, n=5)
+    f.boite(VERT, mx, my - 0.7, 2.0, 1.7, 0.1, 0.45)
+    f.boite(JAUNE, mx, my - 0.76, 2.1, 1.1, 0.03, 0.22)
+    px, py = 1.9, -1.5                                    # le plan des lignes
+    for s in (-1, 1):
+        f.cyl(GRIS, px + s * 0.9, py, 0, 0.06, 2.0, n=5)
+    f.boite(BLANC, px, py, 0.7, 2.0, 0.1, 1.4)
+    for (a, b, c) in (((-0.8, 1.0), (0.8, 1.8), ROUGE), ((-0.8, 1.8), (0.8, 1.0), BLEU), ((-0.8, 1.4), (0.8, 1.4), VERT)):
+        f.tube(c, (px + a[0], py - 0.07, a[1]), (px + b[0], py - 0.07, b[1]), 0.045, n=4)
+    for (u, v) in ((0, 1.4), (-0.8, 1.0), (0.8, 1.8), (-0.8, 1.8), (0.8, 1.0), (-0.8, 1.4), (0.8, 1.4)):
+        f.sphere(BLANC if (u, v) != (0, 1.4) else JAUNE, px + u, py - 0.09, v, 0.09, sub=0)
+    return []
+
+
+def facteurs(f):
+    """La poste des petits facteurs : la boîte aux lettres géante, le vélo du facteur, les colis et l'enveloppe."""
+    f.boite(JAUNE, 0, 1.4, 0.9, 1.7, 1.2, 1.8)            # la boîte aux lettres
+    f.cyl(JAUNE, 0, 1.4, 2.7, 0.85, 1.2, n=10, rx=pi / 2, ey=0.5)
+    f.boite(NOIR, 0, 0.78, 2.2, 1.1, 0.04, 0.14)
+    f.boite(BLEU, 0, 0.78, 1.5, 0.9, 0.04, 0.5)
+    f.boite('#2A2D3A', 0, 1.4, 0, 0.4, 0.4, 0.9)
+    ex_, ey_ = -2.3, 0.2                                  # l'enveloppe géante, debout
+    f.boite(BLANC, ex_, ey_, 0.2, 2.0, 0.12, 1.3, rz=0.5)
+    f.cyl(ROUGE, ex_ - 0.05, ey_ - 0.1, 0.85, 0.22, 0.06, n=10, rx=pi / 2, rz=0.5)
+    f.boite(ROUGE, ex_ + 0.6, ey_ + 0.26, 1.15, 0.3, 0.05, 0.3, rz=0.5)
+    vx, vy = 1.9, -1.5                                    # le vélo et sa sacoche
+    for dx in (-0.8, 0.8):
+        f.cyl(NOIR, vx + dx, vy, 0.5, 0.5, 0.08, n=14, rx=pi / 2)
+        f.cyl(GRIS, vx + dx, vy, 0.5, 0.38, 0.1, n=14, rx=pi / 2)
+    f.tube(JAUNE, (vx - 0.8, vy, 0.5), (vx - 0.1, vy, 1.05), 0.05, n=4)
+    f.tube(JAUNE, (vx - 0.1, vy, 1.05), (vx + 0.6, vy, 1.2), 0.05, n=4)
+    f.tube(JAUNE, (vx + 0.8, vy, 0.5), (vx + 0.6, vy, 1.4), 0.05, n=4)
+    f.tube(JAUNE, (vx - 0.1, vy, 1.05), (vx + 0.1, vy, 0.5), 0.05, n=4)
+    f.boite(NOIR, vx - 0.15, vy, 1.1, 0.4, 0.2, 0.08)
+    f.tube(NOIR, (vx + 0.6, vy - 0.3, 1.42), (vx + 0.6, vy + 0.3, 1.42), 0.04, n=4)
+    f.boite('#B88A3A', vx - 0.75, vy - 0.32, 0.6, 0.6, 0.25, 0.5)
+    for k, (c, t) in enumerate((('#C9A26A', 0.9), ('#B88A5A', 0.7), ('#C9A26A', 0.5))):   # la pile de colis
+        f.boite(c, -0.9 + k * 0.1, -2.0, sum((0.9, 0.7, 0.5)[:k]), t + 0.2, t, t, rz=k * 0.25)
+        f.boite(ROUGE, -0.9 + k * 0.1, -2.0, sum((0.9, 0.7, 0.5)[:k]) + t, 0.12, t, 0.02, rz=k * 0.25)
+    return []
+
+
+def espagnol(f):
+    """¡Hola! La fiesta des mots : la piñata, la guitare, les fanions et le stand de fruits."""
+    for s in (-1, 1):                                     # les mâts, la corde et les fanions
+        f.cyl(BOIS, s * 2.8, 1.2, 0, 0.08, 3.8, n=5)
+    f.tube(NOIR, (-2.8, 1.2, 3.7), (0, 1.2, 3.3), 0.025, n=3)
+    f.tube(NOIR, (0, 1.2, 3.3), (2.8, 1.2, 3.7), 0.025, n=3)
+    for k, c in enumerate((ROUGE, JAUNE, VERT, ROSE, BLEU, ORANGE)):
+        x = -2.35 + k * 0.94
+        f.boite(c, x, 1.2, 3.05 + abs(k - 2.5) * 0.14, 0.5, 0.04, 0.4)
+    f.tube(NOIR, (0, 1.2, 3.3), (0, 1.2, 2.6), 0.02, n=3)                   # la piñata : une étoile à sept branches
+    f.sphere(ROSE, 0, 1.2, 2.1, 0.5, sub=1)
+    for k in range(7):
+        a = k * 2 * pi / 7
+        c = (JAUNE, VERT, BLEU, ORANGE, VIOLET, ROUGE, JAUNE)[k]
+        f.tube(c, (0.4 * cos(a), 1.2, 2.1 + 0.4 * sin(a)), (1.1 * cos(a), 1.2, 2.1 + 1.1 * sin(a)), 0.28, r2=0.0, n=6)
+    gx, gy = -2.1, -1.3                                   # la guitare
+    f.cyl('#C98B3E', gx, gy, 0.55, 0.55, 0.22, n=12, rx=pi / 2)
+    f.cyl('#C98B3E', gx, gy, 1.15, 0.42, 0.22, n=12, rx=pi / 2)
+    f.cyl(NOIR, gx, gy - 0.12, 0.95, 0.16, 0.04, n=8, rx=pi / 2)
+    f.boite(BOIS_F, gx, gy, 1.5, 0.16, 0.12, 1.3)
+    f.boite(BOIS_F, gx, gy, 2.8, 0.26, 0.14, 0.34)
+    sx, sy = 2.0, -1.4                                    # le stand de fruits
+    f.boite(BOIS, sx, sy, 0, 2.0, 1.1, 0.8)
+    for k, c in enumerate((ROUGE, ORANGE, JAUNE, VERT, VIOLET, ORANGE)):
+        f.sphere(c, sx - 0.7 + (k % 3) * 0.7, sy - 0.2 + (k // 3) * 0.45, 0.98, 0.2, sub=0)
+    for ex_ in (-0.95, 0.95):
+        f.cyl(BLANC, sx + ex_, sy + 0.5, 0, 0.05, 2.0, n=4)
+    for k in range(5):
+        f.boite(VERT if k % 2 == 0 else BLANC, sx - 0.8 + k * 0.4, sy + 0.2, 1.95, 0.4, 1.3, 0.08, rx=-0.25)
+    for k, c in enumerate((ROUGE, JAUNE)):                # les maracas
+        f.tube(BOIS, (-0.3 + k * 0.6, -2.3, 0.1), (-0.15 + k * 0.6, -2.3, 0.8), 0.06, n=4)
+        f.sphere(c, -0.12 + k * 0.6, -2.3, 1.05, 0.28, sub=1, ez=1.2)
+    return []
+
+
 def tresor(f):
     for x, y, r in ((-1.6, 2.2, 1.3), (0.2, 2.7, 1.7), (1.9, 2.1, 1.2)):   # les rochers du fond
         f.sphere(PIERRE, x, y, r * 0.5, r, sub=1, ez=0.9)
@@ -2833,6 +3049,9 @@ LIEUX = [
     ('hasard', 323, round(rivage(radians(323)) + 13.5, 1), 3.6, hasard),
     ('olympiades', 15, round(rivage(radians(15)) + 13.5, 1), 3.6, olympiades), ('maison', 62, round(rivage(radians(62)) + 13.5, 1), 3.6, maison),
     ('studio', 81, round(rivage(radians(81)) + 13.5, 1), 3.6, studio),
+    # seconde couronne d'îlots, plus au large
+    ('calcul', 287, round(rivage(radians(287)) + 27.0, 1), 3.6, calcul), ('dessin', 199, round(rivage(radians(199)) + 27.0, 1), 3.6, dessin), ('internet', 28, round(rivage(radians(28)) + 27.0, 1), 3.6, internet), ('microscope', 51, round(rivage(radians(51)) + 27.0, 1), 3.6, microscope),
+    ('metro', 230, round(rivage(radians(230)) + 27.0, 1), 3.6, metro), ('facteurs', 139, round(rivage(radians(139)) + 27.0, 1), 3.6, facteurs), ('espagnol', 260, round(rivage(radians(260)) + 27.0, 1), 3.6, espagnol),
     ('tresor', 183, round(rivage(radians(183)) + 13.5, 1), 3.2, tresor),      # sur son îlot, au large du quartier du monde
 ]
 
@@ -2848,7 +3067,9 @@ SOLS = {'observatoire': None, 'foret': None, 'potager': None, 'dinos': '#F6E4A6'
         'echecs': '#D9E6C3', 'chateau': None, 'logique': '#E9DFC2', 'ferme': '#E3D29B', 'abeilles': None, 'tresor': '#F6E4A6', 'histoires': '#F6E4A6',
         'artistes': '#F6E4A6', 'ludotheque': '#F6E4A6', 'mesures': '#F6E4A6', 'fractions': '#F6E4A6', 'rythmes': '#F6E4A6',
         'aeroport': '#F6E4A6', 'pompiers': '#F6E4A6', 'hasard': '#F6E4A6',
-        'olympiades': '#F6E4A6', 'maison': '#F6E4A6', 'studio': '#F6E4A6'}
+        'olympiades': '#F6E4A6', 'maison': '#F6E4A6', 'studio': '#F6E4A6',
+        'calcul': '#F6E4A6', 'dessin': '#F6E4A6', 'internet': '#F6E4A6', 'microscope': '#F6E4A6', 'metro': '#F6E4A6', 'facteurs': '#F6E4A6', 'espagnol': '#F6E4A6'}
 
 # Les lieux bâtis sur un îlot : (nom, rayon de l'îlot).
-ILOTS_LIEUX = [('phare', 6.5), ('tresor', 6.2), ('histoires', 6.6), ('artistes', 6.6), ('ludotheque', 6.6), ('mesures', 6.6), ('fractions', 6.6), ('rythmes', 6.6), ('aeroport', 6.6), ('pompiers', 6.6), ('hasard', 6.6), ('olympiades', 6.6), ('maison', 6.6), ('studio', 6.6)]
+ILOTS_LIEUX = [('phare', 6.5), ('tresor', 6.2), ('histoires', 6.6), ('artistes', 6.6), ('ludotheque', 6.6), ('mesures', 6.6), ('fractions', 6.6), ('rythmes', 6.6), ('aeroport', 6.6), ('pompiers', 6.6), ('hasard', 6.6), ('olympiades', 6.6), ('maison', 6.6), ('studio', 6.6),
+               ('calcul', 6.6), ('dessin', 6.6), ('internet', 6.6), ('microscope', 6.6), ('metro', 6.6), ('facteurs', 6.6), ('espagnol', 6.6)]
