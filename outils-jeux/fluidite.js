@@ -201,7 +201,7 @@ async function mesurer(nav, base, jeu, age, en3d, temps) {
     var b = await choisir(); if (!b) { m.sansAge = true; b = await p.evaluate(function () { return __flu.suivant(); }); }
     await p.evaluate(function () { __flu.gestes = []; __flu.debut = __flu.longues.length; });
     if (b) await toucher(b, temps ? 1500 : 900);
-    var entree = b, h = null, chemin = [b];
+    var entree = b || {}, h = null, chemin = b ? [b] : [];
     m.jeuEn = await travail(0, async function () {
       for (var i = 0; i < (temps || h ? 7 : 12); i++) { var q = await p.evaluate(function () { return __flu.suivant(); }); if (!q) { await pause(400); continue; } if (!h) { entree = q; chemin.push(q); } await toucher(q, 600); if (!h) h = await maison(); }
       if (!h && !temps && (h = await p.evaluate(function () { return __flu.maison(true); }))) entree = b, tout = true;      // le seul retour mène au choix de l'âge

@@ -983,12 +983,14 @@ async function demarre() {
     const [g1, g2] = await Promise.all([charge('modeles/gens.glb'), charge('modeles/histoire.glb')]);
     habille(g1, ''); habille(g2, '');
     for (const o of [...g1.children, ...g2.children]) protos[o.name] = o;
-    for (const age of [4, 7]) for (const m of MISSIONS[age]) { imageDe(m.image); await souffle(); }
-    for (const n of ['seigneur', 'forgeron', 'cheval', 'paysan']) { imageDe(['@' + n]); await souffle(); }
-    for (const n of ['marteau', 'foin', 'seau', 'fanion']) { imageDe(['#' + n]); await souffle(); }
     toutPret = true;
   })();
   suite.catch(e => { montre('charge'); rate(e); });
+  // les vignettes se dessinent d'avance, une à la fois ; le plan fait aussitôt celles qui lui manquent
+  suite.then(async () => {
+    const vignettes = [...MISSIONS[4], ...MISSIONS[7]].map(m => m.image).concat(['@seigneur', '@forgeron', '@cheval', '@paysan', '#marteau', '#foin', '#seau', '#fanion'].map(n => [n]));
+    for (const v of vignettes) { imageDe(v); await souffle(); }
+  }, () => {});
   branche();
   if (Q.has('test')) window.chateauTest = outilsEssai();
   const age = +Q.get('age'), mi = +Q.get('m');
