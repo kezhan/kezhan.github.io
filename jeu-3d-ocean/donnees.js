@@ -141,7 +141,7 @@ export const MISSIONS = {
      autre: {meduse: 'Ça, c’est la méduse ! Mais qui la mange ? Un animal à carapace, près des coraux.',
              requin: 'Le requin chasse surtout des poissons. Cherche un animal à carapace.',
              dauphin: 'Le dauphin chasse des poissons. Cherche un animal à carapace.'},
-     bravo: 'Oui ! Beaucoup de tortues marines mangent des méduses.'},
+     bravo: 'Oui, c’est la tortue !'},
     {type: 'quiz', zone: 'crepuscule', sous: 200, texte: 'Descends sous 200 mètres, dans la zone du crépuscule.',
      dit: 'Descends sous 200 mètres, dans la zone du crépuscule, et regarde autour de toi.',
      aide: 'Descends encore : le profondimètre doit dépasser 200 mètres.',
