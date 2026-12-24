@@ -53,7 +53,7 @@ function verifierDonnees() {
           exige(q.choix.length > q.trous.length, o, 'il faut au moins un mauvais choix');
           cles.push(['m', q.a, q.trous].join());
         } else if (q.t === 'complete') {
-          exige((q.total === 5 || q.total === 10) && q.la >= 1 && q.la < q.total, o, 'bornes');
+          exige([5, 6, 10].includes(q.total) && q.la >= 1 && q.la < q.total, o, 'bornes');
           let vides = 0; for (let k = q.la + 1; k <= q.total; k++) vides++;
           exige(entiers(q.choix) && sansDouble(q.choix) && q.choix.length === 3 && q.choix.every(x => x >= 1 && x <= 10), o, 'choix');
           exige(compte(q.choix, vides) === 1 && q.la + vides === q.total, o, 'le bon groupe (' + vides + ') doit être proposé une seule fois');
