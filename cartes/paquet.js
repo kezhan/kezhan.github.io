@@ -20,7 +20,7 @@
     donner: function (ans, raison) {
       var t = String(ans) === '4' ? '4' : '7';
       try {
-        var j = window.Joueurs && window.Joueurs.courant ? window.Joueurs.courant() : null, cle = j ? window.Joueurs.album(j) : 'cartes-album-' + t, a = null;
+        var j = window.Joueurs && window.Joueurs.courant ? (window.PaquetPour && window.Joueurs.un(window.PaquetPour()) || window.Joueurs.courant()) : null, cle = j ? window.Joueurs.album(j) : 'cartes-album-' + t, a = null;
         try { a = JSON.parse(localStorage.getItem(cle)); } catch (e) { /* album abîmé : on repart d'un album neuf */ }
         if (!a || typeof a !== 'object' || Array.isArray(a)) a = {};
         if (raison) { if (!a.recus || typeof a.recus !== 'object') a.recus = {}; points(!deja(a.recus, raison)); if (a.recus[raison]) return ''; a.recus[raison] = 1; }
