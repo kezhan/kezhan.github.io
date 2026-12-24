@@ -28,6 +28,8 @@ window.ILE_DES_JEUX = {
 
   jeux: [
     /* --- nombres et logique --- */
+    {dossier: 'jeu-studio', titre: "Le studio de dessin animé", quartier: 'monde', lieu: 'studio',
+     texte: "Avec Grigri, fabriquer un dessin animé image par image : poses, bruitages, et son film à la fin."},
     {dossier: 'jeu-olympiades', titre: "Les olympiades des animaux", quartier: 'monde', lieu: 'olympiades',
      texte: "Courir, sauter, lancer et jouer franc jeu avec Bondi la grenouille : le sport et l'esprit olympique."},
     {dossier: 'jeu-aeroport', titre: "L'aéroport des petits pilotes", quartier: 'sciences', lieu: 'aeroport',
@@ -226,5 +228,5 @@ window.ILE_DES_JEUX = {
   /* Les lieux déjà bâtis pour des jeux qui arrivent : ils sont sur l'île, en décor, et n'attendent que leur jeu.
    * Le jour où le jeu est là : l'ajouter à « jeux » avec ce lieu (ferme et abeilles : quartier sciences ;
    * grammaire : lettres ; france : monde) et retirer le nom d'ici. */
-  enAttente: ['maison', 'studio']
+  enAttente: ['maison']
 };
