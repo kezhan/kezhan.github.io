@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’atelier des artistes</title>
+<meta name="description" content="Un jeu d’arts plastiques pour les 4 et 7 ans : peindre par petits points, coller des papiers découpés, jouer avec la symétrie, l’ombre, la perspective et le portrait, puis exposer ses œuvres dans sa galerie.">
+<meta name="theme-color" content="#f6e7c8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<div id="decor" aria-hidden="true"></div>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir à l’atelier" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
+  </button>
+  <ol id="fil" aria-label="Missions réussies"></ol>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div class="enseigne">
+      <p class="sur">Pinceaux, ciseaux, couleurs…</p>
+      <h1>L’atelier <span>des artistes</span></h1>
+    </div>
+    <div class="mina" id="minaAccueil"></div>
+    <p class="histoire">Mina la souris t’ouvre son atelier de peinture. Choisis ton tablier !</p>
+    <div class="ages">
+      <button type="button" class="badge" data-age="4">
+        <span class="photo" data-icone="4"></span>
+        <b>4 ans</b><span class="quoi">Points, tampons, collages et papillons</span>
+      </button>
+      <button type="button" class="badge" data-age="7">
+        <span class="photo" data-icone="7"></span>
+        <b>7 ans</b><span class="quoi">Les manières de peindre, l’ombre, le portrait</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="atelier" hidden>
+    <h2>Les missions de l’atelier</h2>
+    <ol id="fiches"></ol>
+  </section>
+
+  <section id="mission" hidden>
+    <div id="bulle">
+      <span class="mina" id="minaBulle"></span>
+      <p id="consigne" aria-live="polite"></p>
+      <button type="button" id="redire" aria-label="Écouter la consigne">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+      </button>
+    </div>
+    <div id="feuille"></div>
+    <div id="reussi" hidden>
+      <div class="ruban" aria-hidden="true">BRAVO !</div>
+      <p id="chute" role="status"></p>
+      <button type="button" id="suite" aria-label="Mission suivante">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <section id="galerie" hidden>
+    <h2>Ma galerie</h2>
+    <p id="galerieVide" hidden>Ta galerie est encore vide. Peins un tableau, puis accroche-le ici !</p>
+    <ol id="mur"></ol>
+  </section>
+
+  <section id="fin" hidden>
+    <div class="diplome">
+      <div class="mina" id="minaFin"></div>
+      <div class="texte">
+        <p class="sur">Toutes les missions sont réussies !</p>
+        <h2 id="grade"></h2>
+        <p id="bravo"></p>
+        <div id="medailles" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="choix">
+      <a id="paquet" hidden><span class="cadeau" aria-hidden="true"></span>Ouvrir mon paquet de cartes</a>
+      <button type="button" id="voirGalerie">Voir ma galerie</button>
+      <button type="button" id="rejouer">Nouvelles missions</button>
+      <button type="button" id="changer">Changer d’âge</button>
+      <a href="../jeux/">Retour aux jeux</a>
+    </div>
+  </section>
+</main>
+
+<div id="visionneuse" role="dialog" aria-modal="true" aria-label="Un tableau de ma galerie" hidden>
+  <div class="boite">
+    <div class="cadre" id="vueCadre"><canvas id="vueToile" width="1000" height="750"></canvas></div>
+    <p id="vueTitre"></p>
+    <div class="choix">
+      <button type="button" id="vueRetoucher">Retoucher</button>
+      <button type="button" id="vueDecrocher">Décrocher</button>
+      <button type="button" id="vueFermer">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confettis" aria-hidden="true"></canvas>
+
+<script src="../cartes/paquet.js"></script>
+<script src="dessins.js"></script>
+<script src="toile.js"></script>
+<script src="donnees.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

@@ -28,6 +28,8 @@ window.ILE_DES_JEUX = {
 
   jeux: [
     /* --- nombres et logique --- */
+    {dossier: 'jeu-artistes', titre: "L'atelier des artistes", quartier: 'monde', lieu: 'artistes',
+     texte: "Peindre par points, coller des papiers, jouer avec l'ombre et le portrait, puis exposer ses tableaux."},
     {dossier: 'jeu-horloge', titre: "L'horloge du réveillon", quartier: 'nombres', lieu: 'horloge',
      texte: "Tourner les aiguilles pour réveiller le village et apprendre à lire l'heure.",
      apercu: '../jeux/apercus/jeu-horloge.jpg'},
@@ -206,5 +208,5 @@ window.ILE_DES_JEUX = {
   /* Les lieux déjà bâtis pour des jeux qui arrivent : ils sont sur l'île, en décor, et n'attendent que leur jeu.
    * Le jour où le jeu est là : l'ajouter à « jeux » avec ce lieu (ferme et abeilles : quartier sciences ;
    * grammaire : lettres ; france : monde) et retirer le nom d'ici. */
-  enAttente: ['artistes', 'ludotheque', 'mesures']
+  enAttente: ['ludotheque', 'mesures']
 };
