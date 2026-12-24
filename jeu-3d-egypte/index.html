@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les secrets de la pyramide</title>
+<meta name="description" content="L’Égypte ancienne en 3D : le Nil et ses champs, le chantier d’une pyramide, l’atelier du scribe, un tombeau peint. Pour les 4 ans et les 7 ans.">
+<meta name="theme-color" content="#2b1d12">
+<link rel="preload" href="lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="lib/three-gltf.min.js">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="charge">
+
+<canvas id="toile" tabindex="-1" aria-label="L’Égypte ancienne en trois dimensions"></canvas>
+<div id="voile" aria-hidden="true"></div>
+<div id="repere" hidden aria-hidden="true"><i></i></div>
+
+<header id="haut">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none"/></svg><span>Jeux</span>
+  </a>
+  <button type="button" id="versPlan" hidden aria-label="Retour à la liste des missions">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+  </button>
+  <span id="num" hidden></span>
+  <span class="pousse"></span>
+  <button type="button" id="redire" hidden aria-label="Réécouter la consigne">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+  </button>
+  <button type="button" id="son" aria-pressed="true" aria-label="Couper le son">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="barre" d="M4 4l16 16" fill="none"/></svg>
+  </button>
+</header>
+
+<main>
+  <section id="charge" class="plein">
+    <h1>Les secrets <span>de la pyramide</span></h1>
+    <p id="chargeTxt">Le soleil se lève sur le Nil…</p>
+    <div class="jauge"><i id="jauge"></i></div>
+    <button type="button" id="recharger" class="gros" hidden>Recharger la page</button>
+  </section>
+
+  <section id="sansgl" class="plein" hidden>
+    <h1>Les secrets <span>de la pyramide</span></h1>
+    <p>Oh ! L’Égypte en 3D ne peut pas s’afficher sur cet appareil : il lui manque l’affichage en trois dimensions (WebGL).</p>
+    <p>Essaie avec une autre tablette ou un autre navigateur. En attendant, d’autres jeux t’attendent !</p>
+    <a class="gros" href="../jeux/">Retour aux jeux</a>
+  </section>
+
+  <section id="accueil" hidden>
+    <div class="titre"><p class="sur">Un voyage dans l’Égypte ancienne</p>
+    <h1>Les secrets <span>de la pyramide</span></h1></div>
+    <div class="pied">
+      <p class="histoire">Le Nil, le chantier des pyramides, l’atelier du scribe, les tombeaux peints… À toi d’explorer !</p>
+      <div class="ages">
+        <button type="button" class="age" data-age="4"><b>4 ans</b><span>Je regarde, j’écoute, je touche</span></button>
+        <button type="button" class="age" data-age="7"><b>7 ans</b><span>Je lis, je cherche, je comprends</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="plan" hidden>
+    <h2>Les missions</h2>
+    <div id="cartes"></div>
+    <button type="button" id="changerAge" class="petit">Changer d’âge</button>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="consigne" aria-live="polite"><p id="texte"></p></div>
+    <p id="aide" role="status" hidden></p>
+    <div id="bas">
+      <div id="points" hidden></div>
+      <div id="outils" hidden></div>
+      <div id="choix" hidden></div>
+      <button type="button" id="suite" class="gros" hidden aria-label="Continuer"><span>Continuer</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8l22 16-22 16z" fill="currentColor"/></svg></button>
+    </div>
+  </section>
+
+  <section id="fin" class="plein" hidden>
+    <p class="sur" id="finSur"></p>
+    <h2 id="finTitre"></h2>
+    <div class="retenir"><h3>À retenir</h3><p id="finTxt"></p></div>
+    <a id="paquet" class="gros cadeau" hidden>Ouvrir mon paquet de cartes</a>
+    <div class="ages">
+      <button type="button" id="finSuite" class="gros"></button>
+      <button type="button" id="finPlan" class="gros clair">Toutes les missions</button>
+    </div>
+  </section>
+</main>
+
+<div id="perdu" hidden>
+  <p>L’image s’est arrêtée. Touche le bouton pour la relancer : tes missions réussies sont gardées.</p>
+  <button type="button" id="perduBouton" class="gros">Relancer</button>
+</div>
+<noscript><p class="noscript">Ce jeu a besoin de JavaScript. <a href="../jeux/">Retour aux jeux</a></p></noscript>
+
+<script src="../cartes/paquet.js" onerror="void 0"></script>
+<script>
+  // Un navigateur trop ancien pour lire les modules : on affiche le message au lieu d'une page vide.
+  setTimeout(function () { if (!window.__parti) { document.getElementById('charge').hidden = true; document.getElementById('sansgl').hidden = false; document.body.setAttribute('data-ecran', 'sansgl'); } }, 25000);
+</script>
+<script type="module" src="jeu.js"></script>
+</body>
+</html>

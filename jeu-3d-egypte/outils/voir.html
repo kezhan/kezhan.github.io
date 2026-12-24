@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8"><title>Visionneuse des modèles</title>
+<!-- outils/voir.html?m=vivants&n=tireur,pharaon&az=.5&el=.2 : les objets d'un fichier de modèles, chacun dans sa case. À servir depuis la racine du site. -->
+<style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from '../lib/three-gltf.min.js';
+const { matiere, prepare, faitTextures } = await import('../matieres.js');
+const q = new URLSearchParams(location.search), n = (k, d) => q.has(k) ? +q.get(k) : d;
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.setScissorTest(true);
+faitTextures();
+const g = await new THREE.GLTFLoader().loadAsync('../modeles/' + q.get('m') + '.glb');
+const noms = q.get('n') ? q.get('n').split(',') : null;
+const l = g.scene.children.filter(o => !noms || noms.includes(o.name)).map(prepare);
+const C = n('col', Math.ceil(Math.sqrt(l.length * innerWidth / innerHeight))), R = Math.ceil(l.length / C), w = innerWidth / C, h = innerHeight / R;
+l.forEach((o, i) => {
+  const s = new THREE.Scene(); s.background = new THREE.Color('#d9c6a0');
+  s.add(new THREE.HemisphereLight(0xdfeaff, 0xb09468, 1.1)); s.add(o);
+  const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), t = b.getSize(new THREE.Vector3()).length() * .5;
+  const sol = new THREE.Mesh(new THREE.CircleGeometry(t * 6, 40), new THREE.MeshStandardMaterial({ color: 0xd8b47a })); sol.rotation.x = -Math.PI / 2; sol.position.y = b.min.y; sol.receiveShadow = true; s.add(sol);
+  const L = new THREE.DirectionalLight(0xffe2b0, 3.2); L.position.copy(c).add(new THREE.Vector3(-1.2, 1.5, 1.4).multiplyScalar(t * 2)); L.target.position.copy(c); L.castShadow = true;
+  const k = L.shadow.camera; k.left = k.bottom = -t * 1.3; k.right = k.top = t * 1.3; k.far = t * 8; L.shadow.mapSize.set(1024, 1024); L.shadow.normalBias = t * .01; s.add(L, L.target);
+  o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; });
+  const cam = new THREE.PerspectiveCamera(28, w / h, t * .05, t * 20), az = n('az', .5), el = n('el', .2), d = t / Math.sin(14 * Math.PI / 180) * n('z', .95) / Math.min(1, w / h);
+  cam.position.set(c.x + d * Math.cos(el) * Math.sin(az), c.y + d * Math.sin(el), c.z + d * Math.cos(el) * Math.cos(az)); cam.lookAt(c);
+  const x = (i % C) * w, y = innerHeight - (Math.floor(i / C) + 1) * h; r.setViewport(x, y, w, h); r.setScissor(x, y, w, h); r.render(s, cam);
+});
+window.pret = true;
+</script>
