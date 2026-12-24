@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La caserne des pompiers</title>
+<meta name="description" content="Un jeu pour apprendre la sécurité à la maison avec Pimpon, le chien de la caserne : danger ou pas danger, la lance à eau et le chat dans l’arbre à 4 ans ; pictogrammes, numéros d’urgence, triangle du feu et plan d’évacuation à 7 ans.">
+<meta name="theme-color" content="#fde9d2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil" data-age="4">
+
+<div id="decor" aria-hidden="true"><i class="mur"></i><i class="sol"></i></div>
+
+<nav id="barre" aria-label="Commandes">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none"/></svg><span>Jeux</span>
+  </a>
+  <button type="button" id="maison" aria-label="Revenir à la caserne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h12V10" fill="none"/></svg>
+  </button>
+  <div id="ou" hidden><b id="titre"></b><span class="pts" id="pts" aria-hidden="true"></span></div>
+  <button type="button" id="redire" aria-label="Réécouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z" fill="none"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" fill="none" stroke-width="2.6"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div class="enseigne">
+      <p class="sur">Bienvenue à</p>
+      <h1>La caserne des pompiers</h1>
+      <p class="dit">Pimpon, le chien de la caserne, t’apprend les bons réflexes pour une maison sans danger.</p>
+    </div>
+    <div class="portes">
+      <button type="button" class="porte" id="age4">
+        <span class="dessin"></span><b>4 ans</b><span class="quoi">Danger ou pas, la lance, le chat dans l’arbre</span><span class="ou"></span>
+      </button>
+      <div class="chef"></div>
+      <button type="button" class="porte" id="age7">
+        <span class="dessin"></span><b>7 ans</b><span class="quoi">Numéros d’urgence, triangle du feu, évacuation</span><span class="ou"></span>
+      </button>
+    </div>
+  </section>
+
+  <section id="caserne" hidden>
+    <div class="fronton"><div class="chef"></div><div class="qui"><h2>Ma caserne</h2><p id="grade"></p></div></div>
+    <div id="missions"></div>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="consigne">
+      <button type="button" id="tete" aria-label="Réécouter la consigne"></button>
+      <p id="texte" aria-live="polite"></p>
+      <button type="button" id="suite" aria-label="Continuer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none"/></svg></button>
+    </div>
+    <div id="corps"><div id="scene"></div><div id="bas"></div></div>
+  </section>
+
+  <section id="fete" hidden></section>
+</main>
+
+<script src="../cartes/paquet.js"></script>
+<script src="donnees.js"></script>
+<script src="dessins.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

@@ -28,6 +28,8 @@ window.ILE_DES_JEUX = {
 
   jeux: [
     /* --- nombres et logique --- */
+    {dossier: 'jeu-pompiers', titre: "La caserne des pompiers", quartier: 'monde', lieu: 'pompiers',
+     texte: "Avec Pimpon le dalmatien, apprendre les bons réflexes : dangers de la maison, 18 et 112, évacuation."},
     {dossier: 'jeu-rythmes', titre: "Le carnaval des rythmes", quartier: 'musique', lieu: 'rythmes',
      texte: "Taper, écouter et compter avec Samba le perroquet : pulsation, noires, croches et boucle de fanfare."},
     {dossier: 'jeu-fractions', titre: "La pizzeria des fractions", quartier: 'nombres', lieu: 'fractions',
@@ -217,5 +219,5 @@ window.ILE_DES_JEUX = {
   /* Les lieux déjà bâtis pour des jeux qui arrivent : ils sont sur l'île, en décor, et n'attendent que leur jeu.
    * Le jour où le jeu est là : l'ajouter à « jeux » avec ce lieu (ferme et abeilles : quartier sciences ;
    * grammaire : lettres ; france : monde) et retirer le nom d'ici. */
-  enAttente: ['aeroport', 'pompiers', 'hasard']
+  enAttente: ['aeroport', 'hasard']
 };
