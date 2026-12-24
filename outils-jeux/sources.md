@@ -308,3 +308,45 @@ Les évidences (« le couteau coupe ») ne sont pas listées.
 | Équateur : environ 40 000 km | confirmé | [Équateur, Vikidia](https://fr.vikidia.org/wiki/%C3%89quateur_terrestre) | extrait |
 | Brasília, capitale depuis 1960 | non confirmé | pas cherché plus loin | — |
 | Plus de la moitié des humains vivent en Asie | confirmé | [Répartition de la population, Ined](https://www.ined.fr/fr/tout-savoir-population/memos-demo/paroles-chercheurs/geraldine-duthe-et-valerie-golaz/) | extrait |
+
+## jeu-corps
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| 206 os chez l’adulte, le fémur est le plus long | confirmé | [Os du squelette, Futura](https://www.futura-sciences.com/sante/questions-reponses/corps-humain-os-squelette-os-compte-corps-humain-69/) | extrait |
+| 27 os dans la main | confirmé | [Os de la main, TeachMeAnatomy](https://teachmeanatomy.info/fr/membre-superieur/os/main/) | extrait |
+| L’intestin grêle fait passer la nourriture dans le sang | confirmé | [Intestin grêle, Vidal](https://www.vidal.fr/sante/nutrition/corps-aliments/digestion-aliments/intestin-grele.html) | extrait |
+
+## jeu-3d-corps
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Le cœur est un muscle gros comme le poing | confirmé | [Fonctionnement du cœur, Santé.fr](https://www.sante.fr/node/1875943) | extrait |
+| Artères et veines | confirmé | [Artères et veines, Santé.fr](https://www.sante.fr/node/1875955) | extrait |
+| Le sang n’est jamais bleu : rouge vif ou rouge sombre | confirmé | [Sang bleu ?, Futura](https://www.futura-sciences.com/sante/questions-reponses/corps-humain-voit-on-sang-bleu-veines-2009/) | extrait |
+
+## jeu-france
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Loire : plus long fleuve, environ 1 000 km | confirmé (1 006 ou 1 012 km selon les sources) | [Loire, Wikipédia](https://en.wikipedia.org/wiki/Loire) ; [Loire, Universalis](https://www.universalis.fr/encyclopedie/loire-fleuve-et-bassin/) | extrait |
+| Mont Blanc : environ 4 800 m | confirmé (4 805,59 m en 2023) | [Mesure 2023, La Libre](https://www.lalibre.be/international/europe/2023/10/05/le-mont-blanc-mesure-222-metres-de-moins-quen-2021-F755KUCYNJB2DB7JZRC4JEF64Y/) | extrait |
+| Tour Eiffel : 330 m | confirmé | [330 metres tall, tour Eiffel](https://www.toureiffel.paris/en/news/events/eiffel-tower-grows-330-meters-tall) | extrait |
+| Carnac : environ 3 000 menhirs | confirmé | [Alignements de Carnac, Morbihan Tourisme](https://morbihan.com/decouvrir/le-morbihan-et-ses-perles-bretonnes/56-bonnes-raisons-de-venir/les-alignements-de-carnac) | extrait |
+| Dune du Pilat : la plus haute d’Europe | confirmé | [Dune du Pilat, SNCF Connect](https://www.sncf-connect.com/article/la-dune-du-pilat-67380) | extrait |
+| Nouvelle-Aquitaine : la plus grande région | confirmé | [Nouvelle-Aquitaine, préfecture de région](https://www.prefectures-regions.gouv.fr/nouvelle-aquitaine/Region-et-institutions/Portrait-de-la-region/Geographie) | extrait |
+| Volcans d’Auvergne endormis depuis des milliers d’années | confirmé | [Volcans d’Auvergne, Futura](https://www.futura-sciences.com/planete/questions-reponses/volcan-volcans-auvergne-peuvent-ils-reveiller-15805/) | extrait |
+| 13 régions en métropole | confirmé | [Les 13 régions, Université Laval](https://axl.cefan.ulaval.ca/europe/france_regions.htm) | extrait |
+| Huit pays voisins | non confirmé | les extraits lus n’en donnent pas la liste | — |
+
+## jeu-artistes
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Seurat et Signac, vers 1885 : des points que l’œil mélange | confirmé | [Seurat, The Met](https://www.metmuseum.org/fr/essays/georges-seurat-1859-1891-and-neo-impressionism) | extrait |
+| Matisse, années 1940 : papiers gouachés découpés, épinglés au mur | confirmé | [Matisse, Centre Pompidou](https://www.centrepompidou.fr/en/ressources/oeuvre/cpgXG4j) ; [Matisse, La Libre](https://www.lalibre.be/culture/arts/2026/04/15/quand-matisse-sculptait-la-couleur-et-la-lumiere-JCPMGJUI7NHINEZGQLZZFYNATM/) | extrait |
+| « Dessiner avec des ciseaux » | confirmé | [Papier découpé, Artsper](https://blog.artsper.com/hr/la-minute-arty/papier-decoupe-selon-matisse/) | extrait |
+| Matisse ne pouvait plus rester debout | non confirmé | les extraits parlent seulement d’une santé fragile | — |
+| Mondrian, vers 1920 : lignes noires et couleurs primaires | confirmé | [Mondrian, Universalis](https://www.universalis.fr/encyclopedie/piet-mondrian/5-la-grille/) | extrait |
+| Monet et les impressionnistes, années 1870 | confirmé | [Paris 1874, musée d’Orsay](https://www.musee-orsay.fr/fr/programme/agenda/expositions/paris-1874-inventer-limpressionnisme) | extrait |
+| De loin, des points jaunes et bleus donnent du vert | non confirmé | le mélange par l’œil est confirmé, pas ce vert précis | — |
