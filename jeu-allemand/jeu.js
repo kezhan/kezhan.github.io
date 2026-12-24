@@ -223,7 +223,7 @@
   function tient(racine) {
     Array.prototype.forEach.call(racine.querySelectorAll('.fit'), function (x) {
       if (x.matches('.pose.fiche, .pose.tas, .pose.lignes, .pose.rame')) serre(x);
-      var o = x.closest('.opt.txt'), f = parseFloat(getComputedStyle(x).fontSize), k = 0; while ((x.scrollWidth > x.clientWidth + 1 || deborde(x) || (o && x.offsetHeight > o.clientHeight - 4)) && k++ < 18 && f > 11) { f *= 0.94; x.style.fontSize = f + 'px'; }
+      var o = x.parentNode.closest('.opt.txt'), f = parseFloat(getComputedStyle(x).fontSize), k = 0; while ((x.scrollWidth > x.clientWidth + 1 || deborde(x) || (o && x.offsetHeight > o.clientHeight - 4)) && k++ < 18 && f > 11) { f *= 0.94; x.style.fontSize = f + 'px'; }
     });
   }
 
