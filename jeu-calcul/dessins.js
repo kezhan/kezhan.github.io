@@ -91,7 +91,7 @@
     // la tête, puis l'aile de devant
     h += autour(nuque[0], nuque[1] - 4, g.t, '<g class="tete">' + tete(r, g, humeur) + '</g>');
     h += autour(attache[0], attache[1] + 8, g.a, '<g class="aile pres">' + aile(r, false) + '</g>');
-    return svg('-24 -14 354 268', h, 'dragon age' + age + ' ' + (classe || ''));
+    return svg(g.k > 2 ? '-46 -14 376 268' : '-24 -14 354 268', h, 'dragon age' + age + ' ' + (classe || ''));
   }
 
   /* ───────────── œufs, perles, boîtes ───────────── */

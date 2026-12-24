@@ -5,7 +5,7 @@
   function $(s) { return document.querySelector(s); }
   function tous(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   // jamais de « ? », « ! » ou « : » seul en début de ligne, ni de calcul coupé en deux
-  function typo(s) { return String(s).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/-t-/g, '\u2011t\u2011').replace(/(\d) ([+−=]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/(\d) (?=\d)/g, '$1\u00a0'); }
+  function typo(s) { return String(s).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/-t-/g, '\u2011t\u2011').replace(/(\d) ([+−]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/ = /g, ' =\u00a0').replace(/(\d) (?=\d)/g, '$1\u00a0'); }
   var CALME = window.matchMedia('(prefers-reduced-motion: reduce)');
   function borne(x, a, b) { return Math.max(a, Math.min(b, x)); }
 
@@ -82,6 +82,8 @@
   function monDragon(humeur) { return D.dragon(robe(), taille(nbFaits(etat.age), etat.age), humeur); }
   function battre(el, filer) { el.classList.remove('bat', 'file'); void el.offsetWidth; el.classList.add('bat'); if (filer) el.classList.add('file'); }
   function distance(m) { return m < 1000 ? m + ' m' : String(Math.round(m / 100) / 10).replace('.', ',') + ' km'; }
+
+  function metres(m) { return (m < 1000 ? m : Math.floor(m / 1000) + '\u00a0' + String(1000 + m % 1000).slice(1)) + '\u00a0m'; }
 
   /* le ciel glisse à chaque défi réussi ; le reste du temps il est immobile */
   function ciel(part) {
@@ -169,7 +171,7 @@
   function duel() {
     var c = etat.course, r = mem[etat.age].record, m = maxCourse(etat.age), k = c.d.length;
     $('#moi').style.left = 100 * c.total / m + '%'; $('#ombre').style.left = 100 * (k ? r[k - 1] || 0 : 0) / m + '%';
-    $('#metres').textContent = distance(c.total).replace(' ', '\u00a0');
+    $('#metres').textContent = metres(c.total);
     $('#duel').setAttribute('aria-label', 'Distance : ' + c.total + ' mètres' + (r.length ? ', record : ' + r[r.length - 1] + ' mètres' : ''));
   }
   function suivant() {
@@ -308,11 +310,12 @@
     }
     mem[etat.age].metres += gain; noter();
     if (q.comparer) montrerPaires();
+    if ($('#avecOeufs')) $('#avecOeufs').remove();
     son.bon(); $('#dragon').innerHTML = monDragon('content'); battre($('#dragon'), true); eclats($('#dragon'));
     ciel((etat.i + 1) / etat.file.length);
     bulle(null, q.fait, true); if (etat.age === 4) dire(q.fait);
     $('#reponse').innerHTML = '<button type="button" class="gros" id="suite">' + (etat.i + 1 >= etat.file.length ? 'Bravo !' : 'Continuer') + '</button>'; $('#reponse').dataset.vide = '';
-    $('#suite').focus({ preventScroll: true });
+    $('#suite').focus({ preventScroll: true }); ajuster();
     etat.attend = suivant;
     if (etat.age === 4) plusTard(function () { if (etat.attend) suivant(); }, Math.max(3600, q.fait.length * 95));
   }
@@ -471,7 +474,7 @@
 
   /* ───────────── le chemin de pierres ───────────── */
   function poserPierres(p) {
-    var h = '', c = $('#plateau').clientWidth > 560 ? 10 : 5;
+    var h = '', c = $('#plateau').clientWidth > 600 ? 10 : 5;
     for (var n = 1; n <= 10; n++) h += '<button type="button" class="pierre' + (n === p.de ? ' ici' : '') + '" data-n="' + n + '">' + n + (n === p.de ? '<i class="pion">' + monDragon() + '</i>' : '') + '</button>';
     $('#zones').innerHTML = '<div class="sujet">' + D.de(etat.q.n) + '</div><div class="pierres" style="--c:' + c + '">' + h + '</div>';
     var cote = $('#plateau').clientHeight; $('#plateau').style.setProperty('--o', borne(cote / (c === 5 ? 8 : 5), 26, 62) + 'px');
@@ -506,11 +509,11 @@
   function finCourse() {
     var age = etat.age, c = etat.course, r = mem[age].record, vieux = r.length ? r[r.length - 1] : 0, t = c.total, m = maxCourse(age), titre, texte;
     if (t > vieux) { mem[age].record = c.d.slice(); noter(); }
-    if (t === m) { titre = 'Vol parfait !'; texte = distance(t) + ' : on ne peut pas aller plus loin.'; }
-    else if (!vieux) { titre = 'Quel beau vol !'; texte = distance(t) + ' : c’est ton premier record.'; }
-    else if (t > vieux) { titre = 'Nouveau record !'; texte = distance(t) + ', c’est ' + (t - vieux) + ' m de plus qu’avant.'; }
-    else if (t === vieux) { titre = 'Record égalé !'; texte = distance(t) + ', exactement comme ton meilleur vol.'; }
-    else { titre = 'Beau vol !'; texte = distance(t) + '. Ton record reste à ' + distance(vieux) + '.'; }
+    if (t === m) { titre = 'Vol parfait !'; texte = metres(t) + ' : on ne peut pas aller plus loin.'; }
+    else if (!vieux) { titre = 'Quel beau vol !'; texte = metres(t) + ' : c’est ton premier record.'; }
+    else if (t > vieux) { titre = 'Nouveau record !'; texte = metres(t) + ', c’est ' + (t - vieux) + ' m de plus qu’avant.'; }
+    else if (t === vieux) { titre = 'Record égalé !'; texte = metres(t) + ', exactement comme ton meilleur vol.'; }
+    else { titre = 'Beau vol !'; texte = metres(t) + '. Ton record reste à ' + metres(vieux) + '.'; }
     ecranFin(titre, texte, age === 4 ? '' : 'Chaque réussite d’affilée donne de l’élan : 10 mètres de plus à chaque fois.', false);
     $('#finEtoiles').innerHTML = ''; $('#paquet').hidden = true; $('#encore').hidden = false; $('#encore').textContent = 'Refaire la course'; $('#encore').dataset.i = 'course'; $('#encore').focus({ preventScroll: true });
     etat.dit = titre + ' ' + texte; var dit = etat.dit; plusTard(function () { dire(dit); }, 500);

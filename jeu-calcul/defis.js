@@ -141,7 +141,7 @@
           l.push({ niv: k < 3 ? 1 : k < 5 ? 2 : 3, cle: 'partager' + k + 'v' + v, k: k, perles: v ? 0 : 1,
             zones: [{ id: 'g', forme: v ? 'nid' : 'bebe', u: 0, cap: Math.min(10, 2 * k) }, { id: 'pre', forme: 'pre', u: 2 * k, cap: 2 * k, c: v ? 'b' : 'd' }, { id: 'd', forme: v ? 'nid' : 'bebe', u: 0, cap: Math.min(10, 2 * k) }],
             pas: [{ t: 'mets', dire: v ? 'Range tous les œufs : autant dans chaque nid.' : 'Donne toutes les perles : autant à chaque dragon.', de: ['pre'], vers: ['g', 'd'], quoi: 'u', but: { g: k, d: k }, bouton: 1,
-              aide: function (z) { return z.pre ? 'Il reste encore ' + quoi(z.pre) + ' à donner.' : 'D’un côté ' + z.g + ', de l’autre ' + z.d + '. Ce n’est pas autant. Un pour toi, un pour toi !'; } },
+              aide: function (z) { return z.pre ? 'Il reste encore ' + quoi(z.pre) + (v ? ' à ranger.' : ' à donner.') : 'D’un côté ' + z.g + ', de l’autre ' + z.d + '. Ce n’est pas autant. Un pour toi, un pour toi !'; } },
             { t: 'choix', dire: 'Combien de chaque côté ?', o: voisins(k, 1, 10, h), bon: k, montre: 'g', aide: function () { return 'Compte d’un seul côté. ' + compteAvecMoi(k); } }],
             fait: quoi(2 * k) + ' en deux parts égales : ' + k + ' et ' + k + '.' });
         });
