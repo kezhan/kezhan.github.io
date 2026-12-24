@@ -255,14 +255,14 @@
     if (!l.length) l = c.vus.filter(f);
     return l.length ? tire(c, l, 1)[0] : null;
   }
-  function nb(c) { return c.age === 4 ? (c.avant ? 4 : 3) : 3; }
+  function nb(c) { return c.age === 3 ? 2 : c.age === 4 ? (c.avant ? 4 : 3) : 3; }
   function opt(id) { return { id: id, img: id }; }
   function nom(x) { return !!M[x].nom; }
 
   var F = {};
   // ----- 4 ans -----
   function trouve(type, consigne, c, garde) {
-    var id = cible(c, garde || image); if (!id) return null; var a = intrus(c, id, nb(c) - 1, garde || image); if (a.length < 2) return null;
+    var id = cible(c, garde || image); if (!id) return null; var a = intrus(c, id, nb(c) - 1, garde || image); if (a.length < Math.min(2, nb(c) - 1)) return null;
     return { type: type, consigne: consigne, bulle: demande(id), bonne: id, opts: melange([id].concat(a)).map(opt), mots: [id], bravo: voici(id) };
   }
   F.charger = function (c) { return trouve('charger', 'Écoute, et mets la bonne image dans le wagon !', c); };
