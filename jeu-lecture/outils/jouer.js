@@ -360,8 +360,17 @@ const scenarios = {
     s2 = await lire(page);
     if (!s2.lecon || s2.ecran !== 'plan' || s2.n !== 1) await souci(page, ou, 'deux tapes sur « machine suivante » sautent la leçon (écran ' + s2.ecran + ', machine ' + (s2.n + 1) + ')');
     // la dernière bonne réponse tapée deux fois ne doit pas déclencher un bouton du carton de fin
+    // (la deuxième machine se joue au tambour, sans caisses : on la répare, et l'épreuve se fait sur la troisième)
     await page.waitForTimeout(400); await toucher(page, '#partir', ou);
     let t = 0;
+    for (let g = 0; g < 40; g++) {
+      await attendre(page, pret, t, ou); s2 = await lire(page); if (s2.fin) break; t = s2.tour;
+      await animationsFinies(page); await repondre(page, s2.exo, true, ou);
+    }
+    await page.waitForTimeout(900); await toucher(page, '#suivante', ou); await page.waitForTimeout(500);
+    s2 = await lire(page); if (!s2.lecon || s2.n !== 2 || s2.fin) await souci(page, ou, 'la troisième machine ne s’ouvre pas');
+    await toucher(page, '#partir', ou);
+    t = 0;
     for (let g = 0; g < 40; g++) {
       await attendre(page, pret, t, ou); s2 = await lire(page); if (s2.fin) break; t = s2.tour;
       await animationsFinies(page); await toucher(page, '[data-opt="' + s2.exo.ok + '"]', ou, { double: 60 });
