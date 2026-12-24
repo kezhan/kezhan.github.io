@@ -57,7 +57,7 @@ function Joueur(o, p, ou, vite) {
       r = await p.evaluate(function (s) {
         var e = typeof s === 'string' ? [].filter.call(document.querySelectorAll(s), function (x) { return __tous.vu(x) && !x.disabled; })[0] : null; if (!e) return null;
         if (!__tous.atteint(e)) e.scrollIntoView({ block: 'center', inline: 'center' });
-        var q = __tous.atteint(e); if (q) { __robot.touche = false; e.addEventListener('click', function () { __robot.touche = true; }, { capture: true, once: true }); } return q && { x: q[0], y: q[1] };
+        var q = __tous.atteint(e); if (q) { __robot.touche = false; __robot.vise = e; e.addEventListener('click', function () { __robot.touche = true; }, { capture: true, once: true }); } return q && { x: q[0], y: q[1] };
       }, sel);
       if (!r) await C.pause(80);
     } while (!r && Date.now() < fin);
@@ -65,6 +65,8 @@ function Joueur(o, p, ou, vite) {
     // le bouton n'a pas reçu le clic : Chromium l'a pris pour un appui long (machine chargée), ou le jeu ignore les touchers juste après
     // l'ouverture d'un écran (garde contre le double toucher). On retouche alors, comme un enfant.
     for (var k = 0; k < 3; k++) {
+      // le clic a pu arriver en retard et l'écran changer : on ne retouche que si le bouton est toujours sous le doigt
+      if (k && !await p.evaluate(function (a) { var e = document.elementFromPoint(a.x, a.y), v = __robot.vise; return !__robot.touche && !!e && !!v && (v.contains(e) || e.contains(v)); }, r)) break;
       await p.touchscreen.tap(r.x, r.y);
       if (await p.waitForFunction(function () { return !window.__robot || __robot.touche; }, null, { timeout: 700, polling: 30 }).then(function () { return true; }, function () { return false; })) break; J.dis('toucher sans « click », on recommence : ' + sel);
     }

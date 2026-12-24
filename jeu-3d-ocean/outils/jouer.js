@@ -60,10 +60,14 @@ async function mission(J, d, age, i) {
     await piloter(J, 24, d.hauteur(190), 2); await J.attendre(function () { return /Trop bas/.test(document.querySelector('#aide').textContent); }, null, 'le conseil quand on descend trop bas'); J.fautes++;
     for (var t = 0; t < 8; t++) { await piloter(J, 24, d.hauteur(100), .7); if (await J.attendre(function () { return __plongee.etat().bloque || __plongee.etat().iMission; }, null, '', 1500)) break; }
   } else {
-    await piloter(J, 58, d.hauteur(m.sous) - 2.5, 2); await J.attendre(function () { return !document.querySelector('#quiz').hidden; }, null, 'la question'); await J.controle('m' + (i + 1) + '-question');
+    // un animal passé sous le doigt a pu être photographié en chemin : on ferme sa photo et on continue
+    for (var v = 0; v < 8 && !await piloter(J, 58, d.hauteur(m.sous) - 2.5, 2) && !await J.voit('#quiz'); v++) { await J.attendre(function () { return !document.querySelector('#photo').hidden || !document.querySelector('#quiz').hidden; }, null, '', 1500); if (await J.voit('#photo')) await J.touche('#pSuite', true); }
+    await J.attendre(function () { return !document.querySelector('#quiz').hidden; }, null, 'la question'); await J.pause(500); await J.controle('m' + (i + 1) + '-question'); 
+    // temps accéléré : notre dernier toucher sur l'eau peut arriver après la garde du jeu (450 ms) et répondre ; on le note et on passe la suite
+    var deja = await J.voit('#qSuite'); if (deja) J.dis('le toucher sur l’eau est arrivé sur la bonne réponse');
     var bon = m.choix.findIndex(function (c) { return c.ok; });
-    for (var k = 0; k < m.choix.length; k++) if (k !== bon && !await J.voit('#qChoix button:nth-child(' + (k + 1) + ').non')) { await J.touche('#qChoix button:nth-child(' + (k + 1) + ')'); await J.pause(300); J.verifie((await J.texte('#qAide')).length > 10 && !await J.voit('#qSuite'), 'mauvaise réponse sans indice'); J.fautes++; }
-    await J.reecoute('#qRedire', 'question'); await J.touche('#qChoix button:nth-child(' + (bon + 1) + ')'); await J.attendre(function () { return !document.querySelector('#qSuite').hidden; }, null, 'Continuer'); await J.controle('m' + (i + 1) + '-reponse'); await J.marque(); await J.touche('#qSuite');
+    for (var k = 0; k < m.choix.length && !deja; k++) if (k !== bon && !await J.voit('#qChoix button:nth-child(' + (k + 1) + ').non')) { await J.touche('#qChoix button:nth-child(' + (k + 1) + ')'); await J.pause(300); J.verifie((await J.texte('#qAide')).length > 10 && !await J.voit('#qSuite'), 'mauvaise réponse sans indice'); J.fautes++; }
+    await J.reecoute('#qRedire', 'question'); if (!deja) await J.touche('#qChoix button:nth-child(' + (bon + 1) + ')'); await J.attendre(function () { return !document.querySelector('#qSuite').hidden; }, null, 'Continuer'); await J.controle('m' + (i + 1) + '-reponse'); await J.marque(); await J.touche('#qSuite');
   }
   J.defis++;
 }
