@@ -58,7 +58,7 @@
   mots('meteo', [
     ['sonnescheint', 'Die Sonne scheint.', 'Le soleil brille.', 'di ZO-ne CHAÏNNT'], ['regnet', 'Es regnet.', 'Il pleut.', 'èss RÉG-net'], ['schneit', 'Es schneit.', 'Il neige.', 'èss CHNAÏT'],
     ['windig', 'Es ist windig.', 'Il y a du vent.', 'èss ist VINN-diçh'], ['kalt', 'Es ist kalt.', 'Il fait froid.', 'èss ist KALT'], ['warm', 'Es ist warm.', 'Il fait chaud.', 'èss ist VARM'],
-    ['bewoelkt', 'Es ist bewölkt.', 'Le ciel est couvert.', 'èss ist be-VEULKT']], { phrase: true });
+    ['bewoelkt', 'Es ist bewölkt.', 'Le ciel est nuageux.', 'èss ist be-VEULKT']], { phrase: true });
   mots('presente', [
     ['wieheisst', 'Wie heißt du?', 'Comment t’appelles-tu ?', 'vi HAÏSST dou'], ['ichheisse', 'Ich heiße Alex.', 'Je m’appelle Alex.', 'içh HAÏ-sse A-lèks'],
     ['wiealt', 'Wie alt bist du?', 'Quel âge as-tu ?', 'vi ALT bist dou'], ['ichbin', 'Ich bin sieben Jahre alt.', 'J’ai sept ans.', 'içh binn ZI-benn YA-re alt'],
@@ -79,7 +79,7 @@
 
   // les mots composés : les morceaux, puis les mots assemblés (c'est le dernier morceau qui donne l'article)
   noms('morceaux', [
-    ['schuh', 'der', 'Schuh', 'Schuhe', 'la chaussure', 'CHOU'], ['regen', 'der', 'Regen', '', 'la pluie', 'RÉ-guenn'], ['schirm', 'der', 'Schirm', 'Schirme', 'le parasol, l’abri', 'CHIRM'],
+    ['schuh', 'der', 'Schuh', 'Schuhe', 'la chaussure', 'CHOU'], ['regen', 'der', 'Regen', '', 'la pluie', 'RÉ-guenn'], ['schirm', 'der', 'Schirm', 'Schirme', 'le parasol, le parapluie', 'CHIRM'],
     ['saft', 'der', 'Saft', 'Säfte', 'le jus', 'ZAFT'], ['schnee', 'der', 'Schnee', '', 'la neige', 'CHNÉ'], ['mann', 'der', 'Mann', 'Männer', 'l’homme', 'MANN'], ['haus', 'das', 'Haus', 'Häuser', 'la maison', 'HAOUSS'],
     ['baum', 'der', 'Baum', 'Bäume', 'l’arbre', 'BAOUM'], ['ball', 'der', 'Ball', 'Bälle', 'le ballon', 'BAL'], ['zahn', 'der', 'Zahn', 'Zähne', 'la dent', 'TSÂNN'],
     ['buerste', 'die', 'Bürste', 'Bürsten', 'la brosse', 'BURSS-te'], ['tasche', 'die', 'Tasche', 'Taschen', 'le sac', 'TA-che']]);
@@ -151,7 +151,7 @@
     { q: 'gutentag', r: 'hallo', sauf: ['tschuess', 'gutdanke', 'ja', 'bitte', 'danke', 'ichheisse'] },
     { q: 'wieheisst', r: 'ichheisse', sauf: [] }, { q: 'wiealt', r: 'ichbin', sauf: [] }, { q: 'woher', r: 'ichkomme', sauf: ['ichwohne'] }, { q: 'wiegehts', r: 'gutdanke', sauf: ['danke', 'ja'] },
     { q: 'wasmoechtest', r: 'moechteapfel', sauf: ['moechtebirne', 'dasistfuchs'] }, { q: 'waskostet', r: 'kostetzwei', sauf: [] },
-    { q: 'weristdas', r: 'dasistoma', sauf: ['dasistfuchs', 'ichheisse'] }, { q: 'wasistdas', r: 'dasistfuchs', sauf: ['dasistoma', 'moechteapfel'] }, { q: 'woistzug', r: 'zugwald', sauf: ['ichwohne', 'ichkomme'] },
+    { q: 'weristdas', r: 'dasistoma', sauf: ['dasistfuchs', 'ichheisse'] }, { q: 'wasistdas', r: 'dasistfuchs', sauf: ['dasistoma', 'moechteapfel'] }, { q: 'woistzug', r: 'zugwald', sauf: ['ichwohne', 'ichkomme', 'hierbitte'] },
     { q: 'wannzug', r: 'ammontag', sauf: [] }, { q: 'wowohnst', r: 'ichwohne', sauf: ['ichkomme', 'zugwald'] }, { q: 'wiewetter', r: 'regnet', sauf: ['gutdanke', 'sonnescheint', 'schneit', 'windig', 'kalt', 'warm', 'bewoelkt'] }];
   // petits dialogues : h = l'habitant, e = l'enfant ; un trou est toujours une réplique de l'enfant. non = à ne pas proposer.
   var DIALOGUES = [
@@ -277,7 +277,7 @@
     var ok = function (x) { return M[x].nom || M[x].couleur; }, id = cible(c, ok); if (!id) return null;
     var a = intrus(c, id, 99, function (x) { return ok(x) && famille(x) === famille(id); }); if (a.length < 4) return null;
     var reste = a.slice(0, 2), qui = famille(id) === 'foret';
-    return { type: 'tunnel', consigne: 'Regarde bien le train ! Après le tunnel, il manque quelque chose.', bulle: { de: qui ? 'Wer fehlt?' : 'Was fehlt?', pr: (qui ? 'VÉR' : 'VASS') + ' FÉLT', fr: 'Qui manque ?', libre: true }, montre: melange([id].concat(reste)), bonne: id, opts: melange([id, a[2], a[3]]).map(opt), mots: [id], bravo: voici(id) };
+    return { type: 'tunnel', consigne: 'Regarde bien le train ! Après le tunnel, il manque quelque chose.', bulle: { de: qui ? 'Wer fehlt?' : 'Was fehlt?', pr: (qui ? 'VÉR' : 'VASS') + ' FÉLT', fr: qui ? 'Qui manque ?' : 'Qu’est-ce qui manque ?', libre: true }, montre: melange([id].concat(reste)), bonne: id, opts: melange([id, a[2], a[3]]).map(opt), mots: [id], bravo: voici(id) };
   };
   F.compter = function (c) {
     var id = cible(c, function (x) { return M[x].n >= 2 && M[x].n <= 10; }); if (!id) return null;
