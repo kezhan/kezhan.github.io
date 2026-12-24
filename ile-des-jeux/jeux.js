@@ -28,6 +28,8 @@ window.ILE_DES_JEUX = {
 
   jeux: [
     /* --- nombres et logique --- */
+    {dossier: 'jeu-melodies', titre: "La boîte à mélodies", quartier: 'musique', lieu: 'melodies',
+     texte: "Réparer la boîte à musique de Picot à l'oreille, puis inventer ses propres mélodies."},
     {dossier: 'jeu-poste', titre: "La poste des petits facteurs", quartier: 'lettres', lieu: 'facteurs',
      texte: "Avec Plume le pigeon facteur, trier le courrier, coller les timbres et écrire sa vraie lettre."},
     {dossier: 'jeu-espagnol', titre: "¡Hola! La fiesta des mots", quartier: 'lettres', lieu: 'espagnol',
@@ -253,5 +255,5 @@ window.ILE_DES_JEUX = {
   /* Les lieux déjà bâtis pour des jeux qui arrivent : ils sont sur l'île, en décor, et n'attendent que leur jeu.
    * Le jour où le jeu est là : l'ajouter à « jeux » avec ce lieu (ferme et abeilles : quartier sciences ;
    * grammaire : lettres ; france : monde) et retirer le nom d'ici. */
-  enAttente: ['melodies']
+  enAttente: []
 };

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La boîte à mélodies</title>
+<meta name="description" content="Une vieille boîte à musique s’est tue. Avec Picot le hérisson horloger, on la répare à l’oreille : aigu ou grave, fort ou doux, monter ou descendre à 4 ans ; rejouer, répondre, accompagner et composer à 7 ans. Et un atelier libre pour inventer ses mélodies.">
+<meta name="theme-color" content="#2a6069">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil" data-age="4">
+
+<div id="decor" aria-hidden="true"><i class="lampe"></i><i class="table"></i></div>
+
+<nav id="barre" aria-label="Commandes">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none"/></svg><span>Jeux</span>
+  </a>
+  <button type="button" id="maison" aria-label="Revenir à l’établi" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.500M6 10v9.500h12V10" fill="none"/></svg>
+  </button>
+  <div id="ou" hidden><b id="titre"></b><span class="pts" id="pts" aria-hidden="true"></span></div>
+  <button type="button" id="yeux" aria-label="À l’oreille seule" aria-pressed="false" hidden></button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z"/><path class="ondes" d="M15 9a4.200 4.200 0 0 1 0 6M17.500 6.500a8 8 0 0 1 0 11" fill="none"/><path class="croix" d="m15.500 9.500 5 5m0-5-5 5" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <h1>La boîte à mélodies</h1>
+    <p class="dit">La vieille boîte à musique s’est tue. Aide Picot à la réparer, à l’oreille&nbsp;!</p>
+    <div class="vitrine"><div class="boite" id="boiteAccueil"></div><div class="picot" id="picotAccueil"></div></div>
+    <div class="portes">
+      <button type="button" class="porte" id="age4"><span class="dessin"></span><span class="t"><b>4 ans</b><span class="quoi">Aigu ou grave, fort ou doux, ma première mélodie</span><span class="ou"></span></span></button>
+      <button type="button" class="porte" id="age7"><span class="dessin"></span><span class="t"><b>7 ans</b><span class="quoi">Rejouer, répondre, accompagner, composer</span><span class="ou"></span></span></button>
+    </div>
+  </section>
+
+  <section id="etabli" hidden>
+    <div class="coin">
+      <button type="button" class="boite" id="laBoite" aria-label="Faire jouer la boîte à musique"></button>
+      <div class="sous"><p id="grade"></p><div id="airs"></div></div>
+    </div>
+    <div id="liste"></div>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="consigne">
+      <button type="button" id="tete" aria-label="Réécouter la consigne"></button>
+      <p id="texte" aria-live="polite"></p>
+      <button type="button" id="ecouter" aria-label="Écouter la musique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg><span>Écouter</span></button>
+    </div>
+    <div id="corps"><div id="scene"></div><div id="bas"></div></div>
+  </section>
+
+  <section id="fete" hidden></section>
+</main>
+
+<script src="../cartes/paquet.js"></script>
+<script src="donnees.js"></script>
+<script src="sons.js"></script>
+<script src="dessins.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
