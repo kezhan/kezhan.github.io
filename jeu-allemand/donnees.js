@@ -112,10 +112,10 @@
   var SONS = {
     ei: { gr: 'ei', lit: '« aï »', dit: 'Se lit « aï », comme dans « maïs ».', ex: 'eis', trous: [['eis', 0], ['schwein', 4]], cousins: ['ie', 'eu'] },
     ie: { gr: 'ie', lit: 'un long « i »', dit: 'Se lit comme un long « i » : le e ne s’entend pas.', ex: 'biene', trous: [['biene', 1]], cousins: ['ei', 'eu'] },
-    eu: { gr: 'eu', lit: '« oï »', dit: 'Se lit « oï », comme dans « langue d’oïl ». Jamais « eu » !', ex: 'feuer', trous: [['feuer', 1], ['eule', 0]], cousins: ['ei', 'ie'] },
+    eu: { gr: 'eu', lit: '« oï »', dit: 'Se lit « oï », comme dans « cow-boy ». Jamais « eu » !', ex: 'feuer', trous: [['feuer', 1], ['eule', 0]], cousins: ['ei', 'ie'] },
     sch: { gr: 'sch', lit: 'le « ch » de « chat »', dit: 'Trois lettres pour un seul son : le « ch » de « chat ».', ex: 'fisch', trous: [['fisch', 2], ['schwein', 0]], cousins: ['ch', 'ss'] },
     ch: { gr: 'ch', lit: 'un souffle ou un grattement', dit: 'Après i, e ou l : un souffle doux, en souriant. Après a, o ou u : ça gratte au fond de la gorge.', ex: 'milch', ex2: 'buch', trous: [['milch', 3], ['buch', 2]], cousins: ['sch', 'ss'] },
-    ss: { gr: 'ß', lit: '« ss »', dit: 'Ce n’est pas un B ! C’est un « ss » qui siffle, après une voyelle longue.', ex: 'fuss', trous: [['fuss', 2]], cousins: ['sch', 'ch'] },
+    ss: { gr: 'ß', lit: '« ss »', dit: 'Ce n’est pas un B ! C’est un « ss » qui siffle, après une voyelle longue ou après {ei}.', ex: 'fuss', trous: [['fuss', 2]], cousins: ['sch', 'ch'] },
     ue: { gr: 'ü', lit: 'le « u » de « lune »', dit: 'Se lit comme le « u » de « lune ». Sans les points, u se lit « ou ».', ex: 'tuer', trous: [['tuer', 1]], cousins: ['oe', 'ae'] },
     oe: { gr: 'ö', lit: '« eu »', dit: 'Se lit « eu », comme dans « feu ».', ex: 'loewe', trous: [['loewe', 1]], cousins: ['ue', 'ae'] },
     ae: { gr: 'ä', lit: '« è »', dit: 'Se lit « è », comme dans « mère ».', ex: 'kaese', trous: [['kaese', 1], ['baer', 1]], cousins: ['ue', 'oe'] }
@@ -344,7 +344,7 @@
     var ok = function (x) { return M[x].nom && M[x].th !== 'jours'; }, id = cible(c, ok); if (!id) return null; var b = intrus(c, id, 1, ok)[0], m = M[id], minus = m.de.charAt(0).toLowerCase() + m.de.slice(1), p;
     p = unParmi([['Das', 'ist', m.art, '*.'], ['Wo', 'ist', m.art, '*?'], [maj(m.art), '*', 'ist', 'da.'], ['Hier', 'ist', m.art, '*.']].concat(b ? [[maj(m.art), '*', 'und', M[b].art, M[b].de, 'sind', 'da.'], [maj(M[b].art), M[b].de, 'und', m.art, '*', 'sind', 'da.']] : []));
     var i0 = -1, t = p.map(function (x, k) { if (x.charAt(0) === '*') { i0 = k; return minus + x.slice(1); } return x; }), juste = p.map(function (x) { return x.charAt(0) === '*' ? m.de + x.slice(1) : x; }).join(' ');
-    return { type: 'majuscule', consigne: 'Un nom a perdu sa majuscule. Touche-le !', mots: [id], tokens: t, bonne: i0, juste: juste, apres: '{' + complet(id) + '}, ' + m.fr + ', est un nom. En allemand, tous les noms prennent une majuscule.' };
+    return { type: 'majuscule', consigne: 'Un nom a perdu sa majuscule. Touche‑le !', mots: [id], tokens: t, bonne: i0, juste: juste, apres: '{' + complet(id) + '}, ' + m.fr + ', est un nom. En allemand, tous les noms prennent une majuscule.' };
   };
   // les nombres : tous les morceaux (unité, « und », dizaine) ont été présentés
   function nbDispo(c) { var l = [], n; for (n = 1; n <= 100; n++) if (n <= 20 || n % 10 === 0 ? dans(c.vus, nid(n)) : dans(c.vus, 'r_unite') && dans(c.vus, nid(n % 10)) && dans(c.vus, nid(n - n % 10))) l.push(n); return l; }
@@ -398,7 +398,7 @@
     var x = l[0], ids = l.map(function (y) { return y[1][0]; }), id = tire(c, ids.filter(function (y, k) { return ids.indexOf(y) === k; }), 1)[0]; x = unParmi(l.filter(function (y) { return y[1][0] === id; }));
     var s = SONS[x[0]], m = M[id], p = x[1][1], o = [x[0]].concat(s.cousins.filter(function (y) { return dans(c.vus, 's_' + y); })); if (o.length < 2) return null;
     if (o.length < 3) { var z = melange(Object.keys(SONS).filter(function (y) { return dans(c.vus, 's_' + y) && !dans(o, y); }))[0]; if (z) o.push(z); }
-    return { type: 'sontrou', consigne: 'Écoute : quel morceau manque ?', bulle: { de: complet(id), pr: completPr(id), cache: true }, mot: id, debut: m.de.slice(0, p), fin: m.de.slice(p + s.gr.length), bonne: x[0], opts: melange(o).map(function (y) { return { id: y, de: grapheme(y, p === 0 && y !== 'ss'), muet: true }; }), mots: [id, 's_' + x[0]], apres: '« ' + s.gr + ' » : ' + s.dit.charAt(0).toLowerCase() + s.dit.slice(1) + ' {' + complet(id) + '}.' };
+    return { type: 'sontrou', consigne: 'Écoute : quel morceau manque ?', bulle: { de: complet(id), pr: completPr(id), cache: true }, mot: id, debut: m.de.slice(0, p), fin: m.de.slice(p + s.gr.length), bonne: x[0], opts: melange(o).map(function (y) { return { id: y, de: grapheme(y, p === 0 && y !== 'ss'), muet: true }; }), mots: [id, 's_' + x[0]], apres: '{' + s.gr + '} : ' + s.dit.charAt(0).toLowerCase() + s.dit.slice(1) + ' {' + complet(id) + '}.' };
   };
   F.sonlit = function (c) {
     var l = Object.keys(SONS).filter(function (k) { return dans(c.lot, 's_' + k) && !(c.dernier && dans(c.dernier, 's_' + k)); }); if (!l.length) return null; var k = tire(c, l.map(function (x) { return 's_' + x; }), 1)[0].slice(2), s = SONS[k], a = melange(sans(Object.keys(SONS), [k])); a.sort(function (x, y) { return dans(s.cousins, y) - dans(s.cousins, x); });
@@ -458,8 +458,8 @@
       case 'nbassembler': return etape === 0 ? 'On dit l’unité en premier ! Dans ' + q.n + ', l’unité, c’est ' + q.n % 10 + ' : {' + q.suite[0] + '}.' : etape === 1 ? 'Entre l’unité et la dizaine, on accroche {und}.' : 'Maintenant la dizaine : ' + DFR[q.n - q.n % 10] + ', {' + q.suite[2] + '}.';
       case 'pluriel': return 'Compte les images, et regarde la fin du mot. Il y en a ' + UFR[q.compte[0]] + ' : {' + nombre(q.compte[0]) + '}.';
       case 'panier': var k, t = []; for (k in q.commande) if ((x[k] || 0) !== q.commande[k]) t.push('{' + plur(q.commande[k], k) + '}'); for (k in x) if (x[k] && !q.commande[k]) t.push('pas de {' + M[k].de + '}'); return 'Le client a demandé ' + t.join(' et ') + '. Écoute-le encore !';
-      case 'sontrou': return '« ' + SONS[x].gr + ' » se lit autrement : ' + SONS[x].lit + '. Écoute bien : {' + complet(q.mot) + '}.';
-      case 'sonlit': return 'Ça, c’est la lecture de « ' + SONS[x].gr + ' ». Écoute l’exemple : {' + complet(q.exemple) + '}.';
+      case 'sontrou': return '{' + SONS[x].gr + '} se lit autrement : ' + SONS[x].lit + '. Écoute bien : {' + complet(q.mot) + '}.';
+      case 'sonlit': return 'Ça, c’est la lecture de {' + SONS[x].gr + '}. Écoute l’exemple : {' + complet(q.exemple) + '}.';
       case 'ecoute': return 'Ça, c’est {' + M[x].de + '}. Écoute encore : {' + M[b].de + '}.';
       case 'semaine': return etape === 0 ? 'Le premier de ces jours, c’est ' + M[q.suite[0]].fr + ' : {' + M[q.suite[0]].de + '}.' : 'Après ' + M[q.suite[etape - 1]].fr + ' vient ' + M[q.suite[etape]].fr + ' : {' + M[q.suite[etape]].de + '}.';
       case 'demain': return '{' + M[x].de + '}, c’est ' + M[x].fr + '. {Morgen} veut dire « demain » : le jour d’après !';
