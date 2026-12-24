@@ -47,7 +47,7 @@ CHANSON = dict(
         放 着 她 的 小 羊。""",
   ),
   # les couplets 2 à 6 : l'histoire jusqu'au chaton (la chanson en a d'autres, la confession, que l'on ne chante guère aux enfants)
-  # au dernier couplet, la bergère « tua » son chaton : ici elle le gronde (Kezhan, 24/12/2026 : adoucir pour les enfants)
+  # au dernier couplet, la bergère « tua » son chaton : ici elle le gronde, et au quatrième « tu auras du bâton » devient « je te dirai non, non » (Kezhan, 24/12/2026 : adoucir pour les enfants)
   couplets=[
     dict(
       fr="""
@@ -104,28 +104,28 @@ CHANSON = dict(
     dict(
       fr="""
         Si tu y mets la pat- te, | et ron, ron, ron, pe- tit pa- ta- pon,
-        si tu y mets la pat- te, | tu au- ras du bâ- ton, | ron, ron,
-        tu au- ras du bâ- ton.""",
+        si tu y mets la pat- te, | je te di- rai non, non, | ron, ron,
+        je te di- rai non, non.""",
       en="""
         If e'er you put your paw in, | and ron, ron, ron, pe- tit pa- ta- pon,
-        if e'er you put your paw in, | the stick is what you'll get, | ron, ron,
-        the stick is what you'll get.""",
+        if e'er you put your paw in, | I'll have to tell you no, | ron, ron,
+        I'll have to tell you no.""",
       it="""
         Se met- ti qui la zam- pa, | e ron, ron, ron, pe- tit pa- ta- pon,
-        se met- ti qui la zam- pa, | a- vrai il mio ba- ston, | ron, ron,
-        a- vrai il mio ba- ston.""",
+        se met- ti qui la zam- pa, | io ti di- rò di no, | ron, ron,
+        io ti di- rò di no.""",
       lb="""
         A kënns du mat der Patt drun, | a ron, ron, ron, pe- tit pa- ta- pon,
-        a kënns du mat der Patt drun, | da kriss du mat dem Staf, | ron, ron,
-        da kriss du mat dem Staf.""",
+        a kënns du mat der Patt drun, | da so- en ech dir nee, | ron, ron,
+        da so- en ech dir nee.""",
       de="""
         Und rührst du mit der Pfo- te, | und ron, ron, ron, pe- tit pa- ta- pon,
-        und rührst du mit der Pfo- te, | be- kommst du mei- nen Stock, | ron, ron,
-        be- kommst du mei- nen Stock.""",
+        und rührst du mit der Pfo- te, | dann sag' ich dir nein, nein, | ron, ron,
+        dann sag' ich dir nein, nein.""",
       zh="""
         你 要 敢 伸 出 爪 子， | 咕 噜 噜 噜， 啪 嗒 啪 嗒 砰，
-        你 要 敢 伸 出 爪 子， | 小 心 我 的 棍 棒， | 噜， 噜，
-        小 心 我 的 棍 棒。""",
+        你 要 敢 伸 出 爪 子， | 我 就 要 说 不 行， | 噜， 噜，
+        我 就 要 说 不 行。""",
     ),
     dict(
       fr="""
