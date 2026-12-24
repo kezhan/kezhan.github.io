@@ -3,6 +3,7 @@
 // Les animaux ont un squelette : la marche, la tête qui se tourne vers la jeep, la queue, les oreilles sont jouées ici, os par os.
 import * as THREE from './lib/three-gltf.min.js';
 import { MILIEUX, ANIMAUX } from './donnees.js';
+import { cherche, repos } from './chargeur.js';
 
 export { THREE };
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
@@ -513,15 +514,21 @@ function ambiance() {
 }
 
 // ------------------------------------------------------------------ chargement
-const charge = (f, suivi) => new Promise((ok, ko) => new THREE.GLTFLoader().load('modeles/' + f + '.glb', g => { suivi && suivi(); ok(g); }, undefined, ko));
+// les modèles sont dans modeles/*.entree.glb.gz et *.suite.glb.gz (faits par outils-jeux/partager-glb.js)
+async function charge(noms, partie, suivi) {
+  const k = {}, l = new THREE.GLTFLoader();
+  return Promise.all(noms.map(async n => l.parseAsync(await cherche('modeles/' + n + '.' + partie + '.glb.gz', v => { k[n] = v; suivi(noms.reduce((s, q) => s + (k[q] || 0), 0) / noms.length); }), '')));
+}
+const DEPART = ANIMAUX.filter(a => a.milieu === 0), AILLEURS = ANIMAUX.filter(a => a.milieu !== 0), fichier = a => a.modele || a.id;
+/** Tout le parcours et les animaux de la savane, où la jeep attend : ce que montre l'entrée. */
 export async function construit(suivi) {
-  const noms = ANIMAUX.map(a => a.modele || a.id);
-  let fait = 0; const total = noms.length + 2, pas = () => suivi(++fait / total);
-  const [decor, ...modeles] = await Promise.all([charge('decor', pas), ...noms.map(n => charge(n, pas))]);
+  const arrive = charge(['decor', ...DEPART.map(fichier)], 'entree', v => suivi(v * .9)); arrive.catch(() => {});
+  fabriqueSol();
+  const [decor, ...modeles] = await arrive;
   const pieces = {};
   decor.scene.updateMatrixWorld(true);
   decor.scene.traverse(o => { if (o.isMesh) { o.geometry.applyMatrix4(o.matrixWorld); pieces[o.name] = o; } });
-  fabriqueSol(); seme(pieces);
+  seme(pieces);
   // la jeep : sa caisse et quatre roues
   const caisse = new THREE.Mesh(pieces.jeep.geometry, matDecor); caisse.castShadow = true; caisse.position.y = -.47;
   jeep.g.add(caisse);
@@ -535,24 +542,32 @@ export async function construit(suivi) {
   const th = Math.atan2(pp.z, pp.x);
   per.rotation.y = -th + Math.PI / 2; per.position.copy(pp).addScaledVector(new V3(-Math.sin(th), 0, Math.cos(th)), 1.2); per.position.y = hauteur(per.position.x, per.position.z) - .05;
   groupes[tc.milieu].add(per);
-  ANIMAUX.forEach((a, i) => { M.betes[a.id] = new Bete(a, modeles[i]); });
+  DEPART.forEach((a, i) => { M.betes[a.id] = new Bete(a, modeles[i]); });
   liste = Object.values(M.betes);
   M.theta = ARRET / RT; M.lieuIci = 0;
   placeJeep(); ambiance(); cadre(0, true);
   M.rendu.compile(M.scene, M.cam);
-  pas(); M.pret = true;
+  suivi(1); M.pret = true;
+}
+/** Les animaux des autres milieux : ils arrivent pendant que l'enfant choisit son âge et sa mission. Rend les portraits de tous. */
+export async function construitSuite(suivi) {
+  const modeles = await charge(AILLEURS.map(fichier), 'suite', v => suivi(v * .8));
+  for (const [i, a] of AILLEURS.entries()) { await repos(); if (!M.betes[a.id]) M.betes[a.id] = new Bete(a, modeles[i]); }
+  liste = Object.values(M.betes); const sortie = {}; let n = 0;
+  for (const a of ANIMAUX) { await repos(); Object.assign(sortie, portraits(a.id)); suivi(.8 + ++n / ANIMAUX.length * .2); }     // un à la fois : le doigt reste servi
+  M.complet = true; return sortie;
 }
 
 // ------------------------------------------------------------------ portraits et photos
 // Un portrait : l'animal seul, de trois quarts, sur le fond de son milieu. Il sert aux réponses en images et à l'album.
-export function portraits(cote = 220) {
+function portraits(id, cote = 220) {
   const r = M.rendu, sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 200), sortie = {};
   const tr = r.getPixelRatio(), sz = r.getSize(new THREE.Vector2());
   r.setPixelRatio(1); r.setSize(cote, cote, false); r.shadowMap.enabled = false;
   sc.add(new THREE.HemisphereLight(0xffffff, 0xb0a080, 1.9)); const l = new THREE.DirectionalLight(0xffffff, 2.2); l.position.set(-3, 8, 6); sc.add(l);
   const k2 = document.createElement('canvas'); k2.width = k2.height = cote; const x2 = k2.getContext('2d');
-  for (const b of Object.values(M.betes)) {
-    const parent = b.g.parent, p0 = b.g.position.clone(), r0 = b.g.rotation.y, vu = b.g.visible;
+  for (const b of [M.betes[id]]) {
+    const parent = b.g.parent, p0 = b.g.position.clone(), r0 = b.g.rotation.y, vu = b.g.visible, os = b.noms.map(n => b.os[n].o.quaternion.clone());
     b.g.visible = true;
     sc.add(b.g); b.g.position.set(0, 0, 0); b.g.rotation.y = 0; b.g.updateMatrixWorld(true);
     for (const n of b.noms) b.os[n].o.quaternion.copy(b.os[n].repos);
@@ -564,9 +579,10 @@ export function portraits(cote = 220) {
     r.render(sc, cam);
     x2.drawImage(r.domElement, 0, 0, cote, cote);
     sortie[b.id] = k2.toDataURL('image/jpeg', .82);
-    parent.add(b.g); b.g.position.copy(p0); b.g.rotation.y = r0; b.g.visible = vu;
+    parent.add(b.g); b.g.position.copy(p0); b.g.rotation.y = r0; b.g.visible = vu; b.noms.forEach((n, i) => b.os[n].o.quaternion.copy(os[i]));
   }
   r.setPixelRatio(tr); r.setSize(sz.x, sz.y, false); r.shadowMap.enabled = M.niveau < 2;
+  if (tourne) r.render(M.scene, M.cam);                        // la toile vient de changer de taille : on remet le paysage avant qu'elle ne se montre
   return sortie;
 }
 // La photo : ce que l'on voit autour de l'animal, au moment du clic.

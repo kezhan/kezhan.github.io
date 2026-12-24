@@ -1,7 +1,7 @@
 /* La page des joueurs : choisir qui joue, créer son personnage, l'habiller, voir ses points. */
 (function () {
   'use strict';
-  var J = window.Joueurs, $ = function (i) { return document.getElementById(i); }, demande = (/[?&]jeu=(jeu-[\w-]+)/.exec(location.search) || [])[1] || '', dit = '', modele = null, enCours = '';
+  var J = window.Joueurs, $ = function (i) { return document.getElementById(i); }, demande = (/[?&]jeu=(jeu-[\w-]+|cartes|partitions|ile-aux-mots|academia|calendriers-avent)\b/.exec(location.search) || [])[1] || '', dit = '', modele = null, enCours = '';
   function voix() { try { return window.speechSynthesis; } catch (e) { return null; } }
   function dire(t) {
     dit = t; var s = voix(); if (!s || !window.SpeechSynthesisUtterance) return;
@@ -79,7 +79,7 @@
   };
 
   document.addEventListener('scene3d', function () { if ($('formulaire').hidden) montrer(); else peindre(); });
-  $('sans').hidden = !demande; $('sans').onclick = function () { try { sessionStorage.setItem('joueurs-sans', '1'); } catch (e) { /* pas de session */ } location.href = '../' + demande + '/'; };
+  $('sans').hidden = !demande || demande === 'cartes'; $('sans').onclick = function () { try { sessionStorage.setItem('joueurs-sans', '1'); } catch (e) { /* pas de session */ } location.href = '../' + demande + '/'; };
   var n = J.retrouver(); if (n) message(n > 1 ? 'Les joueurs ont été retrouvés avec leurs points.' : 'Le joueur a été retrouvé avec ses points.');
   J.copierTout(); montrer(); dit = 'Touche ton personnage pour jouer.'; if (!J.liste().length) ouvrir(null);
 })();

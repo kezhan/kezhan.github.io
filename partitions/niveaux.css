@@ -1,0 +1,44 @@
+/* Ce que niveaux.js ajoute, par-dessus partitions.css (ou l'une de ses versions). */
+.par { display: none; }
+[data-langue="fr"] .par[lang="fr"], [data-langue="en"] .par[lang="en"], [data-langue="it"] .par[lang="it"], [data-langue="lb"] .par[lang="lb"], [data-langue="de"] .par[lang="de"], [data-langue="zh"] .par[lang="zh"] { display: inline; }
+
+.choix_niveau { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 14px 6px 8px; border: 0; border-radius: 16px; background: #f6c85f; color: #1d2340; font: 800 17px/1.15 "Baloo 2", system-ui, sans-serif; text-align: left; cursor: pointer; }
+.choix_niveau .nom_niveau { flex: 1; }
+.rang, .niveau b { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #1d2340; color: #fff; font-size: 18px; }
+.niveau { display: flex; align-items: center; gap: 10px; }
+.commandes .niveau { min-height: 48px; padding: 4px 12px 4px 6px; font-size: 16px; }
+.langues { display: flex; flex: none; gap: 4px; padding: 4px; border-radius: 14px; background: #fff; }
+.langues button { flex: 1 1 32px; min-width: 32px; min-height: 48px; padding: 0 2px; border: 0; border-radius: 10px; background: none; color: inherit; font: 800 16px/1 "Baloo 2", system-ui, sans-serif; cursor: pointer; }
+.langues button[aria-pressed="true"] { background: #1d2340; color: #fff; }
+.je_joue { flex: none; min-height: 56px; padding: 6px 14px; border: 0; border-radius: 16px; background: #1d2340; color: #fff; font: 800 19px/1.15 "Baloo 2", system-ui, sans-serif; cursor: pointer; }
+.en-jeu .choix_niveau, .en-jeu .langues, .en-jeu .je_joue, .en-jeu .versions { display: none; }
+
+/* la partition se déroule d'un seul tenant */
+.feuille.defile .page + .page { margin-top: 6px; }
+.defile ~ .tourner, .tourner[hidden] { display: none; }
+.feuille.defile .guide { position: sticky; z-index: 3; top: 0; }
+.feuille.defile .bravo { position: fixed; z-index: 30; border-radius: 0; }
+@media (orientation: landscape) and (min-width: 820px) {
+  .feuille.defile { display: block; overflow-y: auto; }
+  .feuille.defile .page { flex: none; }
+  .feuille.defile svg { height: auto; }
+}
+
+/* la pleine page */
+.barre { display: none; }
+.plein { overflow: hidden; }
+.plein .barre { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; height: 56px; padding: 4px 10px; background: #1d2340; }
+.barre button { min-width: 48px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: #fff; color: #1d2340; font: 800 17px/1 "Baloo 2", system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.barre .defiler { background: #f6c85f; }
+.barre .allume { margin-left: auto; font-size: 22px; }
+.plein .commandes { display: none; }
+.plein .feuille { position: fixed; z-index: 10; inset: 56px 0 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px max(10px, env(safe-area-inset-right)) 30vh max(10px, env(safe-area-inset-left)); border-radius: 0; box-shadow: none; }
+.plein.ecoute .feuille { bottom: 132px; }
+
+/* le clavier */
+.clavier { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; height: 132px; padding-top: 6px; background: #1d2340; }
+.clavier i { flex: 1; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding-bottom: 4px; border: 1px solid #b9bfd3; border-top: 0; border-radius: 0 0 6px 6px; background: #fff; color: #5b6284; font: 600 12px/1 "Baloo 2", system-ui, sans-serif; }
+.clavier b { position: absolute; top: 6px; left: calc((var(--x) - .31) * 100% / var(--n)); width: calc(62% / var(--n)); height: 78px; border-radius: 0 0 5px 5px; background: #1d2340; }
+.clavier .droite { background: #ff8a1f; } .clavier .gauche { background: #2b9be0; }
+@media (max-height: 480px) { .clavier { height: 84px; } .clavier b { height: 48px; } .plein.ecoute .feuille { bottom: 84px; } }
+.langues:empty { display: none; }

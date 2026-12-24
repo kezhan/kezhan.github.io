@@ -194,6 +194,36 @@ h2 { font-size: clamp(1.6rem, 4.4vw, 2.4rem); }
 #figure .equerre { fill: rgba(47, 179, 166, .55); stroke: #178f83; stroke-width: 5; stroke-linejoin: round; pointer-events: none; animation: pop .3s both; transform-box: fill-box; transform-origin: center; }
 #figure .equerre.fausse { fill: rgba(240, 136, 62, .3); stroke: #e0701f; stroke-dasharray: 12 9; }
 
+/* deux formes pour les plus petits */
+#figure .cadre { fill: #fffdf6; stroke: #e2cfa6; stroke-width: 6; }
+#figure .cadre:hover, #figure .cadre:focus-visible { fill: #fff6df; }
+#figure .cadre.ici { stroke: var(--corail); stroke-width: 12; animation: clignoteCadre .7s ease-in-out 3; } #figure .cadre.bon { stroke: var(--menthe); stroke-width: 12; fill: #e3f7f3; }
+@keyframes clignoteCadre { 50% { stroke-opacity: .25; } }
+
+/* ---- les grands défis ---- */
+#quiz[data-type="grand"] #message, #quiz[data-type="miroir"] #message { min-height: 3.6em; }
+#quiz[data-type="grand"] #reponses button { width: auto; min-width: 78px; height: auto; min-height: 58px; padding: 4px 14px; font-size: 1.45rem; line-height: 1.1; }
+#quiz[data-type="grand"] #reponses button.phrase { font-size: 1.12rem; }
+#quiz[data-type="grand"] #reponses #suite { background: var(--menthe); color: #fff; }
+#figure .gbois { fill: #f6c765; stroke: #94611a; stroke-width: 6; stroke-linejoin: round; } #figure .gbois.deux { fill: #ffe6ae; }
+#figure .gblanc { fill: #fff; stroke: #b59a6b; stroke-width: 5; stroke-linejoin: round; } #figure .gtrou { fill: #5b3a1e; stroke: #94611a; stroke-width: 5; }
+#figure .gboite { fill: none; stroke: #7d6a55; stroke-width: 4; stroke-dasharray: 12 10; } #figure .gboite.net { fill: #fff; stroke-dasharray: none; }
+#figure .gfin { stroke: #94611a; stroke-width: 3; opacity: .6; } #figure .ghaut { stroke: #3b2a1a; stroke-width: 4; stroke-dasharray: 10 9; } #figure .gcarre { fill: none; stroke: #3b2a1a; stroke-width: 3; }
+#figure .gaxe { stroke: var(--corail); stroke-width: 7; stroke-dasharray: 18 13; stroke-linecap: round; } #figure .gmiroir { stroke: var(--corail); stroke-width: 9; stroke-linecap: round; }
+#figure .grapp { fill: #eef6fb; fill-opacity: .8; stroke: #5d8fb0; stroke-width: 4; } #figure .ggrad { stroke: #3f6c8a; stroke-width: 2.5; }
+#figure .gsect { fill: var(--menthe); fill-opacity: .35; } #figure .gsect2 { fill: var(--jaune); fill-opacity: .4; }
+#figure .grayon { stroke: var(--corail); stroke-width: 8; stroke-linecap: round; } #figure .grayon.bleu { stroke: #2a7fb4; } #figure .gpt { fill: var(--encre); }
+#figure .gtour { fill: none; stroke: var(--corail); stroke-width: 12; } #figure .gbord { stroke: var(--corail); stroke-width: 11; stroke-linecap: round; } #figure .gbord.fin { stroke-width: 7; }
+#figure .gface { stroke: none; } #figure .f0 { fill: #f6c765; } #figure .f1 { fill: #dc9f3c; } #figure .f2 { fill: #ffe0a0; } #figure .gface.trace { stroke: #7a4a1c; stroke-width: 3.5; stroke-linejoin: round; }
+#figure .garete { stroke: #5b3a1e; stroke-width: 6; stroke-linecap: round; } #figure .gcache { stroke: #5b3a1e; stroke-width: 4; stroke-dasharray: 9 10; opacity: .75; }
+#figure .eau .f0 { fill: #a9dbf2; } #figure .eau .f1 { fill: #7fc0e2; } #figure .eau .f2 { fill: #d3effb; }
+#figure .gcase { fill: #ffe6ae; stroke: #7a4a1c; stroke-width: 5; stroke-linejoin: round; } #figure .gcase.vise { fill: var(--corail); fill-opacity: .55; } #figure .gcase.oppose { fill: #9fe0d8; }
+#figure .gdouble { fill: #f0883e; stroke: #7a4a1c; stroke-width: 5; stroke-linejoin: round; } #figure .gpastille { fill: #b8402f; stroke: #fff; stroke-width: 3; } #figure .gpastille.cachee { fill: #7d6a55; }
+#figure .gnb { font-family: "Baloo 2", sans-serif; font-weight: 800; fill: var(--encre); pointer-events: none; } #figure .gris { fill: #5a4630; font-weight: 700; } #figure .brun { fill: #8a4b12; font-weight: 700; }
+#figure .fort { paint-order: stroke; stroke: #fff; stroke-width: 9px; stroke-linejoin: round; } #figure .q { fill: #b8402f; } #figure .blanc, #figure .clair { fill: #fff; }
+#figure .montre { opacity: 0; transition: opacity .35s; pointer-events: none; } #figure .montre.vu { opacity: 1; }
+#figure .montre.detail { opacity: 1; } #figure .un-patron { opacity: 0; transition: opacity .35s; } #figure .un-patron.vu, #figure .montre.vu .un-patron { opacity: 1; }
+
 /* ---- le carton de réussite ---- */
 .carton { position: fixed; z-index: 6; width: min(400px, calc(100vw - 28px)); padding: 40px 20px 18px; overflow: visible; right: 3vw; top: 50%; margin-top: -130px; }
 @media (orientation: portrait), (max-aspect-ratio: 108/100) { .carton { right: auto; left: 50%; margin-left: calc(min(400px, 100vw - 28px) / -2); top: auto; bottom: calc(18px + var(--bas)); margin-top: 0; } }
@@ -275,6 +305,8 @@ body.reussi #actions { display: none; }
   #quiz:has(.ardoise) { grid-template-columns: minmax(0, 2.9fr) minmax(0, 1fr); }   /* deux quadrillages côte à côte : des points assez écartés pour le doigt */
   #figure { grid-column: 1; grid-row: 1 / 5; height: 100%; min-height: 0; }
   #pas, #question, #message, #reponses { grid-column: 2; }
+  #quiz[data-type="grand"], #quiz[data-type="miroir"] { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  #quiz[data-type="grand"] #message { font-size: .92rem; min-height: 0; } #quiz[data-type="grand"] #reponses button { min-height: 46px; min-width: 60px; font-size: 1.15rem; padding: 2px 10px; } #quiz[data-type="grand"] #reponses button.phrase { font-size: .95rem; }
   #question { font-size: 1.05rem; } #reponses { gap: 8px; } #reponses button { width: 58px; }
   .carton { top: auto; bottom: calc(8px + var(--bas)); margin-top: 0; width: min(440px, 54vw); padding-top: 30px; }
   #bravoTitre, body[data-age="4"] #bravoTitre { font-size: 1.5rem; } .carton .choix { margin-top: 8px; } #paquet { margin-top: 8px; padding: 6px 12px; }

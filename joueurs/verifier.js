@@ -9,7 +9,7 @@ function page(chemin, donnees, cookies, hasard) {
   Storage.prototype.key = function (i) { return Array.from(m.keys())[i]; }; Object.defineProperty(Storage.prototype, 'length', { get: function () { return m.size; } });
   var doc = { title: 'Le jeu d’essai', readyState: 'complete', documentElement: { setAttribute: function () { }, appendChild: function () { } }, createElement: function () { return {}; }, querySelectorAll: function () { return []; }, addEventListener: function () { }, currentScript: { src: 'https://x.fr/joueurs/joueurs.js' }, body: null }, pot = cookies || {}, h = { t: Date.UTC(2026, 11, 24, 12) }, files = [];
   Object.defineProperty(doc, 'cookie', { get: function () { return Object.keys(pot).map(function (k) { return k + '=' + pot[k]; }).join('; '); }, set: function (c) { var a = c.split('; '), i = a[0].indexOf('='); if (/max-age=0/.test(c)) delete pot[a[0].slice(0, i)]; else pot[a[0].slice(0, i)] = a[0].slice(i + 1); } });
-  function D(x) { return arguments.length ? new Date(x) : new Date(h.t); } D.now = function () { return h.t; }; D.UTC = Date.UTC;
+  function D(x) { return arguments.length ? new Date(x) : new Date(h.t); } D.now = function () { return h.t; }; D.UTC = Date.UTC; D.parse = Date.parse;
   var w = { localStorage: S, document: doc, location: { pathname: chemin, protocol: 'https:', reload: function () { w.recharge = 1; } }, navigator: {}, Storage: Storage, Date: D, Math: hasard ? Object.create(Math, { random: { value: hasard } }) : Math, JSON: JSON, console: console, addEventListener: function () { }, setTimeout: function (f) { files.push(f); return files.length; }, clearTimeout: function (i) { files[i - 1] = null; } };
   w.window = w; vm.createContext(w); ['joueurs.js', 'calcul.js', 'francais.js', 'programmes.js', '../jeu-orthographe/mots.js', '../jeu-orthographe/exercices.js'].forEach(function (x) { vm.runInContext(fs.readFileSync(path.join(__dirname, x), 'utf8'), w); });
   return { w: w, J: w.Joueurs, C: w.Calcul, F: w.Francais, B: w.Exercices.BANQUE, P: w.Programmes, S: S, m: m, pot: pot, avance: function (ms) { h.t += ms; }, files: function () { files.splice(0).forEach(function (f) { if (f) f(); }); } };
@@ -19,6 +19,22 @@ var m = new Map([['metro-v1', '{"a":1}'], ['ec-porte:session', 'pro'], ['academi
 var a = J.creer({ nom: ' <b>Léo ', perso: 'chat', couleur: J.COULEURS[1], age: '4' }); ok(a && a.nom === 'bLéo' && m.get('metro-v1') === '{"a":1}', 'le premier joueur garde les parties déjà là');
 p.avance(5000); var b = J.creer({ nom: 'Mia', perso: 'lion', couleur: J.COULEURS[2], age: '7' }); ok(!m.has('metro-v1') && J.actif().id === b.id, 'le deuxième commence neuf'); p.S.setItem('metro-v1', 'mia');
 J.choisir(a.id); ok(m.get('metro-v1') === '{"a":1}', 'le premier retrouve ses parties'); J.choisir(b.id); ok(m.get('metro-v1') === 'mia' && m.get('ec-porte:session') === 'pro' && m.get('academia.v1') === 'aca', 'le deuxième aussi, le reste du site est intact');
+// 1 bis. les personnages des cartes d'avant le 24/12/2026 deviennent des joueurs : rien ne se perd, rien ne compte deux fois
+(function () {
+  var L = 'jmbz1a2b3c4d5', M = 'jmbz1a2b3c4d6', alb = function (n, x) { return JSON.stringify({ cartes: { volta: { n: 1, e: 2 } }, paquets: 3, depart: true, points: n, jeux: x || {} }); };
+  var o = new Map([['joueurs-v1', JSON.stringify({ liste: [{ id: L, nom: 'Léo', age: 6, tete: 'heros_3', cree: '2026-12-24T17:00:00Z' }, { id: M, nom: 'Mia', age: 4, tete: 'heros_3', cree: '2026-12-24T17:00:00Z' }], courant: M, repris: { 4: M } })],
+    ['cartes-album-' + L, alb(75, { 'jeu-metro': { points: 40, paquets: 2, nom: 'Le métro — Jeu' }, cartes: { points: 30, paquets: 0, nom: 'Cartes des sciences' } })], ['cartes-album-' + M, alb(20)], ['savoir-' + L, '{"id":"' + L + '"}'], ['metro-v1', '{"a":1}']]);
+  var q = page('/joueurs/', o), K = q.J, l = K.liste(), lu = function () { return JSON.parse(o.get('joueurs-v1')); };
+  ok(l.length === 2 && l[0].nom === 'Léo' && l[1].nom === 'Mia' && l[0].age === '6' && l[0].perso !== l[1].perso, 'personnages repris, chacun son animal'); ok(K.actif().id === M && lu().courant === M && typeof lu().liste[0].age === 'number', 'le même joue encore');
+  ok(K.compte(L).solde === 75 && K.compte(L).juste && K.compte(L).gagne === 75 && K.compte(M).solde === 20, 'tous leurs points'); ok(K.parJeu(L)['jeu-metro'].points === 40 && K.parJeu(L).cartes.points === 35, 'jeu par jeu');
+  ok(K.album(l[0]) === 'cartes-album-' + L && JSON.parse(o.get('cartes-album-' + L)).cartes.volta.e === 2, 'le même album');
+  K = page('/jeu-metro/', o, q.pot).J; ok(K.compte(L).solde === 75 && K.compte(L).lignes.length === 3 && K.liste().length === 2, 'une seule fois');
+  K.choisir(L); ok(o.get('metro-v1') === '{"a":1}' && lu().courant === L, 'chacun garde les parties déjà faites'); ok(o.has('cartes-album-' + M) && o.has('savoir-' + L), 'albums et savoirs restent à leur place');
+  var d = lu(), a = JSON.parse(o.get('cartes-album-' + M)); d.courant = M; a.points += 25; o.set('joueurs-v1', JSON.stringify(d)); o.set('cartes-album-' + M, JSON.stringify(a)); K = page('/joueurs/', o, q.pot).J;      // une vieille page de cartes a changé de joueur et donné des points
+  ok(K.actif().id === M && K.compte(M).solde === 45, 'une vieille page de cartes : joueur et points suivis'); ok(K.points(5) === 46 && K.points(20) === 50 && K.points() === 50, 'une bonne réponse 1, une réussite 4');
+  o.delete('joueurs-v1'); K = page('/joueurs/', o, q.pot).J; ok(K.retrouver() === 2 && K.actif().nom === 'Mia', 'retrouvés par le cookie'); K.supprimer(L); ok(!o.has('cartes-album-' + L) && !o.has('savoir-' + L) && o.has('cartes-album-' + M), 'supprimer efface aussi l’album');
+  var v = new Map([['cartes-album-7', alb(0)]]); K = page('/joueurs/', v).J; var n1 = K.creer({ nom: 'Zoé', age: 8 }), n2 = K.creer({ nom: 'Tom', age: 7 }); ok(v.has('cartes-album-' + n1.id) && !v.has('cartes-album-' + n2.id), 'l’album d’avant revient au premier');
+})();
 // une coupure au milieu du rangement se termine au chargement suivant
 m.set('joueurs-transit', JSON.stringify({ de: b.id, vers: a.id, sorti: false })); J = (p = page('/joueurs/', m, p.pot)).J; ok(J.actif().id === a.id && m.get('metro-v1') === '{"a":1}' && !m.has('joueurs-transit'), 'rangement repris après une coupure');
 // 2. les comptes

@@ -1,10 +1,10 @@
-// node verifier.js : tire TOUS les exercices des deux âges (chaque exercice de base, plusieurs tirages des réponses proposées)
+// node verifier.js : tire TOUS les exercices des quatre paliers (chaque exercice de base, plusieurs tirages des réponses proposées)
 // et prouve que chacun a exactement une bonne réponse, que chaque illustration correspond à sa phrase, que chaque numéro laisse une
 // règle à retenir et qu'aucun ne se réussit en touchant au hasard. Rien n'est repris du jeu pour juger : genres, familles, rimes, contraires,
 // pluriels, féminins, accords, conjugaisons, temps et ponctuation sont recalculés ici, avec les tables et les règles de ce fichier.
 // Sort avec le code 1 au premier souci.
 'use strict';
-var D = require('./donnees.js');
+var D = require('./donnees.js'); require('./petits.js'); require('./grands.js');
 var soucis = 0, vus = 0;
 
 function hasard(graine) { var a = graine >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -222,6 +222,111 @@ var JUGES = {
   }
 };
 
+/* ───────────── 3 ans ───────────── */
+function dansConsigne(q, re) { var m = re.exec(q.consigne); if (!m) throw new Error('consigne inattendue'); return m; }
+function nomSeul(t) { return t.replace(/^(le |la |l’|un |une )/, ''); }
+var OPP3 = { 'c-petit': 'le petit lion', 'c-grand': 'le grand lion', 'c-court': 'le ruban court', 'c-long': 'le ruban long', 'c-en haut': 'la balle en haut', 'c-en bas': 'la balle en bas', 'c-jour': 'le jour', 'c-nuit': 'la nuit', 'c-plein': 'le verre plein', 'c-vide': 'le verre vide',
+  'c-ouvert': 'la malle ouverte', 'c-fermé': 'la malle fermée', 'c-content': 'le clown content', 'c-triste': 'le clown triste' };
+function bienNomme(m, t) { if (t !== (/^[éa]/.test(m) ? 'l’' : genre(m) === 'm' ? 'le ' : 'la ') + m) throw new Error('mauvais article : ' + t); }
+JUGES.touche = function (q) { var m = dansConsigne(q, /^Touche (.+)\.$/)[1]; q.options.forEach(function (o) { bienNomme(o.img, o.nom); }); return q.options.map(function (o) { return o.img === nomSeul(m) && o.nom === m; }); };
+JUGES.beaucoup = function (q) {
+  var m = dansConsigne(q, /^Où y a-t-il (un seul|une seule|beaucoup d[e’]) ?(.+) \?$/), un = /seul/.test(m[1]);
+  if (un && (m[1] === 'un seul') !== (genre(m[2]) === 'm')) throw new Error('mauvais genre'); if (!un && (m[1] === 'beaucoup d’') !== /^é/.test(m[2])) throw new Error('élision');
+  return q.options.map(function (o) { return un ? o.n === 1 && o.img === m[2] : o.n > 3 && plurielAttendu(o.img) === m[2]; });
+};
+JUGES.oppose = function (q) { var m = dansConsigne(q, /^Touche (.+)\.$/)[1]; return q.options.map(function (o) { if (OPP3[o.img] !== o.nom) throw new Error('image mal nommée'); return o.nom === m; }); };
+JUGES.sorte = function (q) { var f = { 'l’animal': 'animaux', 'le fruit': 'fruits', 'l’habit': 'habits' }[dansConsigne(q, /^Touche (.+)\.$/)[1]]; return q.options.map(function (o) { return FAMILLE[o.img] === f; }); };
+JUGES.range = function (q) { if (nomSeul(dansConsigne(q, /^Où va (.+) \?$/)[1]) !== q.support.img) throw new Error('image'); return q.options.map(function (o) { return o.malle === FAMILLE[q.support.img]; }); };
+JUGES.pas = function (q) { var m = nomSeul(dansConsigne(q, /^Touche ce qui n’est pas (.+)\.$/)[1]); if (!q.options.some(function (o) { return o.img === m; })) throw new Error('rien à éviter'); return q.options.map(function (o) { return o.img !== m; }); };
+
+/* ───────────── de 9 à 12 ans ───────────── */
+// chaque mot jumeau a sa preuve : ce qui doit se trouver avant ou après lui dans la phrase, pour que lui seul convienne
+var DET = '(un|une|le|la|les|son|sa|ses|mon|ma|mes|leur|leurs|des|du|midi)', PP = '(gagné|trouvé|salué|perdue|collée|caché|trompée|rentrés|tombé|dormi)';
+var PREUVES = {
+  a: [/^(Le clown|Nina)$/, new RegExp('^(un nez|' + PP + ')')], 'à': [/(donne une colombe|arrive)$/, /^(sa cousine|midi)/], as: [/^Tu$/, new RegExp('^(un beau|' + PP + ')')],
+  et: [/^(Le lion|Nina saute)$/, /^(le tigre dorment|retombe)/], est: [/^(La piste|Le clown)$/, /^(ronde|tombé)/], es: [/^Tu$/, /^(en retard|mon acrobate)/],
+  on: [/,$/, /^(dîne|mange) /], ont: [/^Les /, /^(soif|salué)/], 'on n’a': [/,$/, /^(jamais|pas) /], 'on a': [/$^/, /$^/],
+  son: [/(cherche|répète)$/, /^(chapeau|numéro)\./], sont: [/^Les (gradins|lions)$/, /^(pleins|rentrés)/], sons: [/(des|les)$/, /^(très aigus|du tambour)/],
+  'c’est': [/[:,]$/, /^(très haut|difficile)/], 's’est': [/^(Le clown|La jongleuse)$/, /^(caché|trompée)/], ses: [/enlève$/, /^chaussons /], ces: [/a peint$/, /^affiches /],
+  ou: [/(préfères le lion|joue dehors)$/, /^(le tigre|sous)/], 'où': [/(la roulotte|Je sais)$/, /^(dort|est caché)/], 'août': [/ en$/, /^pour/],
+  ce: [/(connais|adorons)$/, /^(magicien|spectacle)\./], se: [/^(Le lion|Les acrobates)$/, /^(couche|préparent)\./], ceux: [/(Voici|à)$/, /^qui /],
+  la: [/(pose|ouvre)$/, /^(balle|malle)\./], 'là': [/(C’est|moi)$/, /^(que dort|, près)/], 'l’a': [/, (le clown|Tom)$/, /^(perdue|collée)/],
+  leur: [/(Les clowns rangent|Le dompteur)$/, /^(tambour\.|donne )/], leurs: [/(rangent|lavent)$/, /^(balles|costumes)\./], 'l’heure': [/(C’est|regarde)$/, /^(du spectacle|à sa montre)/],
+  peut: [/^(Le magicien|Nina)$/, /^(disparaître|marcher)/], peux: [/^(Je|Tu)$/, /^(porter|entrer)/], peu: [/( un|Le lion a)$/, /^(de place|dormi)/],
+  quel: [/^Je me demande$/, /^numéro /], quelle: [/^Dis-moi$/, /^affiche /], quels: [/^Devine$/, /^animaux /], quelles: [/^Raconte-moi$/, /^histoires /], 'qu’elle': [/(dit|crois)$/, /^(a le|va) /]
+};
+JUGES.homo = function (q) { return textes(q).map(function (t) { var p = PREUVES[t]; if (!p) throw new Error('mot sans preuve : ' + t); return p[0].test(q.support.avant) && p[1].test(q.support.apres); }); };
+
+var PERS = { je: 0, 'j’': 0, tu: 1, nina: 2, 'le clown': 2, nous: 3, vous: 4, 'les acrobates': 5 };
+function personne(q) { var p = PERS[q.support.avant.toLowerCase()]; if (p === undefined) throw new Error('sujet inconnu'); return p; }
+function infinitif(q) { return q.support.note.replace('verbe ', ''); }
+// le futur : l'infinitif (sans son e final) et les terminaisons, sauf les radicaux irréguliers, écrits ici
+var IRR_FUTUR = { 'être': 'ser', avoir: 'aur', aller: 'ir', faire: 'fer', voir: 'verr', venir: 'viendr', pouvoir: 'pourr', vouloir: 'voudr', savoir: 'saur', tenir: 'tiendr', courir: 'courr', envoyer: 'enverr' };
+JUGES.futur = function (q) { var v = infinitif(q), f = (IRR_FUTUR[v] || v.replace(/re$/, 'r')) + ['ai', 'as', 'a', 'ons', 'ez', 'ont'][personne(q)]; if ((q.support.avant === 'J’') !== (PERS[q.support.avant.toLowerCase()] === 0 && /^[aeioué]/.test(f))) throw new Error('élision'); return textes(q).map(function (t) { return t === f; }); };
+var IRR_IMP = { 'être': 'ét', faire: 'fais', prendre: 'pren', voir: 'voy', boire: 'buv', dire: 'dis', venir: 'ven', dormir: 'dorm' };
+JUGES.imparfait = function (q) {
+  var v = infinitif(q), p = personne(q), fin = ['ais', 'ais', 'ait', 'ions', 'iez', 'aient'][p], r = IRR_IMP[v] || (/er$/.test(v) ? v.slice(0, -2) : v.slice(0, -1) + 'ss');
+  if (/^a/.test(fin)) r = r.replace(/g$/, 'ge').replace(/c$/, 'ç');
+  if ((q.support.avant === 'J’') !== (p === 0 && /^[aeioué]/.test(r))) throw new Error('élision'); return textes(q).map(function (t) { return t === r + fin; });
+};
+var PS = { prendre: 'pri', faire: 'fi', voir: 'vi', 'être': 'fu', avoir: 'eu', pouvoir: 'pu', courir: 'couru', entendre: 'entendi', dire: 'di', finir: 'fini' };
+JUGES.simple = function (q) { var v = infinitif(q), pl = /^Les /.test(q.support.avant), f = v === 'venir' ? (pl ? 'vinrent' : 'vint') : PS[v] ? PS[v] + (pl ? 'rent' : 't') : v.slice(0, -2) + (pl ? 'èrent' : 'a'); return textes(q).map(function (t) { return t === f; }); };
+var IMP = { finir: 'finis finissez', prendre: 'prends prenez', venir: 'viens venez', faire: 'fais faites', dire: 'dis dites', aller: 'va allez', 'être': 'sois soyez', avoir: 'aie ayez' };
+JUGES.ordre = function (q) { var v = infinitif(q), tu = /« tu »/.test(q.consigne), f = (IMP[v] || v.slice(0, -1).replace(/e$/, 'e') + ' ' + v.slice(0, -1) + 'z').split(' ')[tu ? 0 : 1]; if (tu === /« vous »/.test(q.consigne)) throw new Error('tu ou vous ?'); return textes(q).map(function (t) { return t.toLowerCase() === f; }); };
+var QUI9 = { 'Le lion': 'ms', Nina: 'fs', 'La jongleuse': 'fs', 'Les clowns': 'mp', 'Les danseuses': 'fp', 'Nina et Léa': 'fp', 'Tom et Nina': 'mp' }, AVEC_ETRE = ['tomber', 'arriver', 'partir', 'venir', 'entrer'], AVEC_AVOIR = ['sauter', 'danser', 'jouer', 'perdre', 'finir'];
+var PART = { partir: 'parti', venir: 'venu', perdre: 'perdu', finir: 'fini' };
+function participe9(v, gn) { var p = PART[v] || v.replace(/er$/, 'é'), etre = AVEC_ETRE.indexOf(v) >= 0; if (etre === (AVEC_AVOIR.indexOf(v) >= 0)) throw new Error('auxiliaire inconnu : ' + v); return p + (etre ? { ms: '', fs: 'e', mp: 's', fp: 'es' }[gn] : ''); }
+function auxi(v, gn) { return AVEC_ETRE.indexOf(v) >= 0 ? (gn[1] === 'p' ? 'sont' : 'est') : gn[1] === 'p' ? 'ont' : 'a'; }
+JUGES.participe = function (q) { var m = /^(.+) (est|sont|a|ont)$/.exec(q.support.avant), v = infinitif(q), gn = QUI9[m[1]]; if (m[2] !== auxi(v, gn)) throw new Error('auxiliaire'); return textes(q).map(function (t) { return t === participe9(v, gn); }); };
+JUGES.auxiliaire = function (q) { var v = infinitif(q), gn = QUI9[q.support.avant]; if (q.support.apres.split(' ')[0] !== participe9(v, gn)) throw new Error('participe'); return textes(q).map(function (t) { return t === auxi(v, gn); }); };
+// pronoms : la construction du verbe et le début du groupe décident
+var SING_M = ['ballon', 'magicien'], SING_F = ['balle', 'affiche'], A_QUELQUUN = ['parle', 'répond', 'ressemble', 'téléphone', 'sourit'], LIEUX = ['va', 'retourne'];
+JUGES.pronom = function (q) {
+  var s = q.support, v = s.phrase[0].t.split(' ').pop(), gr = s.phrase[1].t, w = gr.split(' '), n = w[w.length - 1], bon;
+  if (s.phrase[0].t !== s.suite.avant + ' ' + s.suite.apres.slice(0, -1)) throw new Error('les deux phrases diffèrent');
+  if (/^(de|de la) /.test(gr)) bon = 'en'; else if (LIEUX.indexOf(v) >= 0) bon = 'y';
+  else if (/^(à|au|aux) /.test(gr)) { if (A_QUELQUUN.indexOf(v) < 0) throw new Error('verbe ' + v); bon = /s$/.test(n) ? 'leur' : 'lui'; }
+  else bon = /^(les|ses) /.test(gr) ? 'les' : SING_M.indexOf(n) >= 0 ? 'le' : SING_F.indexOf(n) >= 0 ? 'la' : '?';
+  return textes(q).map(function (t) { return t === bon; });
+};
+// les groupes : le verbe dit s'il attend un COD ou un COI ; les circonstanciels sont connus par leur premier mot
+var DIRECTS = ['lance', 'joue', 'préparent', 'cherche', 'applaudit', 'remercie', 'traversent', 'découpe', 'quittera', 'observe'], INDIRECTS = { parle: 'à', parlent: 'à', pense: 'à', 'obéit': 'à', 'téléphone': 'à', profitent: 'de', 'rêvons': 'de' }, SEULS = ['avance'];
+var CIRC = /^(avec|dans|après|derrière|avant|pendant|sous|sans|depuis|demain|lentement|ce soir|chaque matin)( |$)/i;
+function fonctions(gr) {
+  var iv = gr.map(function (t) { return DIRECTS.indexOf(t) >= 0 || !!INDIRECTS[t] || SEULS.indexOf(t) >= 0; }); if (iv.filter(Boolean).length !== 1) throw new Error('un seul verbe attendu : ' + gr.join('/')); iv = iv.indexOf(true); var v = gr[iv];
+  return gr.map(function (t, i) {
+    if (i === iv) return 'verbe'; if (CIRC.test(t)) return 'complément circonstanciel'; if (i < iv) return 'sujet';
+    if (INDIRECTS[v] && (INDIRECTS[v] === 'à' ? /^(à|au|aux) / : /^(de|du) /).test(t)) return 'COI'; if (DIRECTS.indexOf(v) >= 0 && !/^(à|au|aux|de|du) /.test(t)) return 'COD'; throw new Error('groupe sans fonction : ' + t);
+  });
+}
+JUGES.fonction = function (q) {
+  var p = q.support.phrase.filter(function (x) { return !x.p; }), i = p.map(function (x) { return !!x.vif; }).indexOf(true), f = fonctions(p.map(function (x) { return x.t; }));
+  if (f.filter(function (x) { return x === f[i]; }).length !== 1) throw new Error('deux groupes ont la même fonction'); return textes(q).map(function (t) { return t === f[i]; });
+};
+JUGES.cherche = function (q) { var v = dansConsigne(q, /^Touche le (.+)\.$/)[1]; return fonctions(textes(q)).map(function (f) { return f === v; }); };
+var ETATS = ['est', 'semble', 'deviendra', 'reste', 'paraissent', 'était'], ACTIONS = ['garde', 'porte', 'mène', 'raconte', 'nourrit', 'traversent', 'croise', 'répare', 'attend', 'admire', 'connaît', 'vient'], ADJ9 = ['féroce', 'brillant', 'longue', 'vieux', 'blanc', 'joyeux', 'rouge', 'petite', 'violet', 'magnifiques', 'haute'];
+function troisBouts(q) { var p = q.support.phrase, i = p.map(function (x) { return !!x.vif; }).indexOf(true); return { avant: i ? p[i - 1].t : '', mot: p[i].t, apres: p[i + 1].t }; }
+JUGES.attribut = function (q) {
+  var b = troisBouts(q), v = b.avant.split(' ').pop(), f;
+  if (ETATS.indexOf(v) >= 0) f = 'attribut du sujet'; else if (ADJ9.indexOf(b.mot) >= 0) { if (ACTIONS.indexOf(v) >= 0) throw new Error('adjectif après un verbe'); f = 'épithète'; }
+  else if (ACTIONS.indexOf(v) >= 0) f = 'COD'; else if ((!b.avant || /,$/.test(b.avant)) && (ACTIONS.concat(ETATS)).indexOf(b.apres.split(' ')[0]) >= 0) f = 'sujet'; else throw new Error('fonction inconnue');
+  return textes(q).map(function (t) { return t === f; });
+};
+JUGES.expansion = function (q) { var b = troisBouts(q), f = ADJ9.indexOf(b.mot) >= 0 ? 'épithète' : /^(du|de|des|à) \S+( \S+)?$/.test(b.mot) ? 'complément du nom' : /^(qui (rugit|jonglent)|que tu lances|où nous jouons|dont je parle)$/.test(b.mot) ? 'proposition relative' : '?'; return textes(q).map(function (t) { return t === f; }); };
+// compter les verbes conjugués, puis regarder ce qui relie les propositions
+var CONJ9 = 'jongle mange dorment répètent sort démarre entrent trébuche rit pleut attend tombe finit saute rattrape relève rugit crient répète approche restes pars rentre applaudit salue crois triche rient partira danse'.split(' '), COORD = ['mais', 'ou', 'et', 'donc', 'or', 'ni', 'car'], SUBORD = ['quand', 'que', 'parce que', 'si', 'qui'];
+function analyse(mots) {
+  var iv = [], k; mots.forEach(function (w, i) { if (CONJ9.indexOf(w) >= 0) iv.push(i); }); if (!iv.length || iv.length > 2) throw new Error(iv.length + ' verbes conjugués');
+  if (iv.length === 1) return { type: 'phrase simple' };
+  for (k = iv[0] + 1; k < iv[1]; k++) { if (COORD.indexOf(mots[k]) >= 0) return { type: 'coordination', lien: k }; if (SUBORD.indexOf(mots[k]) >= 0) return { type: 'subordination', lien: k }; }
+  return { type: 'juxtaposition' };
+}
+JUGES.construction = function (q) {
+  var t = q.support.phrase[0].t, a = analyse(t.replace(/ ?[.,;:]/g, '').replace('parce que', 'parce_que').split(' ').map(function (w) { return w.replace('_', ' '); }));
+  if (a.type === 'juxtaposition' && !/[,;:] /.test(t)) throw new Error('rien ne sépare les propositions'); return textes(q).map(function (x) { return x === a.type; });
+};
+JUGES.liaison = function (q) { var a = analyse(textes(q)); if (a.lien === undefined) throw new Error('pas de lien'); return textes(q).map(function (x, i) { return i === a.lien; }); };
+
 /* ───────────── la tenue des textes ───────────── */
 // ce que chaque dessin montre : à 7 ans, une illustration n'accompagne une phrase que si la phrase en parle
 var MONTRE = { clown: /clown/i, 'c-triste': /clown pleure/, lion: /lion/i, tigre: /tigre/, chat: /\bchat\b/, souris: /souris/, lapin: /lapin/, balle: /balle/, ballon: /ballon/, quilles: /quilles|jongler/, cerceau: /cerceau/,
@@ -231,7 +336,7 @@ var MONTRE = { clown: /clown/i, 'c-triste': /clown pleure/, lion: /lion/i, tigre
 var ADJECTIFS_SANS_RISQUE = { souris: ['petit', 'joli'], baguette: ['petit', 'joli', 'grand', 'long'], tigre: ['grand', 'petit', 'joli'], 'étoile': ['doré', 'géant', 'brillant'] };
 function illustration(q, age) {
   var s = q.support || {}, img = s.img;
-  if (age !== 7) return;
+  if (age !== 7 && age !== 9) return;
   if (!img) return;
   var texte = [s.avant, s.apres].concat(s.paire || []).concat((s.phrase || []).map(function (m) { return m.t; })).concat(q.forme === 'tuiles' ? q.options.map(function (o) { return o.t; }) : []).join(' ');
   if (!MONTRE[img]) throw new Error('dessin sans rapport connu : ' + img);
@@ -254,7 +359,7 @@ function tenue(q) {
 }
 
 /* ───────────── on tire tout ───────────── */
-[4, 7].forEach(function (age) {
+[3, 4, 7, 9].forEach(function (age) {
   console.log(age + ' ans');
   D.MISSIONS[age].forEach(function (m, im) {
     var base = m.base(), avant = soucis, n = 0, types = {};
@@ -267,6 +372,8 @@ function tenue(q) {
           tenue(q); illustration(q, age);
           var cles = q.options.map(function (o) { return [o.t, o.img, o.n, o.malle].join('|'); });
           if (q.options.length < 2 || q.forme !== 'tuiles' && cles.some(function (c, j) { return cles.indexOf(c) !== j; })) throw new Error('réponses en double ou trop peu de réponses');
+          if (age === 9) q.options.forEach(function (o) { if (o.aide) tenue({ consigne: '-', aide: o.aide, bilan: '-', options: [] }); });
+          if (age === 3 && q.options.length !== 2) throw new Error('il faut deux réponses');
           var bons = juge(q), nb = bons.filter(Boolean).length;
           if (nb !== 1) throw new Error(nb + ' bonne(s) réponse(s) au lieu d’une seule');
           if (bons.indexOf(true) !== q.bonne) throw new Error('le jeu désigne « ' + (q.options[q.bonne].t || q.bonne) + ' », le vérificateur « ' + (q.options[bons.indexOf(true)].t || bons.indexOf(true)) + ' »');
@@ -287,7 +394,7 @@ function tenue(q) {
 });
 
 // la règle à retenir de chaque numéro
-[4, 7].forEach(function (age) {
+[3, 4, 7, 9].forEach(function (age) {
   D.MISSIONS[age].forEach(function (m) {
     try { if (!m.retenir || m.retenir.length < 30) throw new Error('pas de règle à retenir'); tenue({ consigne: m.retenir, aide: m.retenir, bilan: m.retenir, options: [] }); if (!/[.!]$/.test(m.retenir)) throw new Error('la règle à retenir doit finir par un point'); }
     catch (e) { soucis++; console.log('  ECHEC ' + age + ' ans, ' + m.id + ' : ' + e.message); }
@@ -303,7 +410,7 @@ function chance(ps, objectif) {      // probabilité d'au moins `objectif` réus
   return k;
 }
 console.log('Réussir un numéro en touchant au hasard :');
-[4, 7].forEach(function (age) {
+[3, 4, 7, 9].forEach(function (age) {
   var r = D.REGLES[age], pire = 0, lignes = [];
   D.MISSIONS[age].forEach(function (m, im) {
     var somme = 0, max = 0, g, N = 300;
@@ -313,7 +420,8 @@ console.log('Réussir un numéro en touchant au hasard :');
     }
     lignes.push(m.id + ' ' + (100 * somme / N).toFixed(1) + ' %' + (max > somme / N + 0.001 ? ' (au pire ' + (100 * max).toFixed(1) + ' %)' : ''));
     if (max > pire) pire = max;
-    if (max > 0.05) { soucis++; console.log('  ECHEC ' + age + ' ans, ' + m.id + ' : ' + (100 * max).toFixed(1) + ' % de chances de réussir au hasard'); }
+    // à 3 ans, deux images et quatre questions : c'est court exprès, on y joue pour écouter
+    if (max > (age === 3 ? 0.35 : 0.05)) { soucis++; console.log('  ECHEC ' + age + ' ans, ' + m.id + ' : ' + (100 * max).toFixed(1) + ' % de chances de réussir au hasard'); }
   });
   console.log('  ' + age + ' ans (' + r.objectif + ' sur ' + r.total + ') : ' + lignes.join(', '));
 });
@@ -324,5 +432,8 @@ console.log('Réussir un numéro en touchant au hasard :');
   if (age === 4) D.MISSIONS[4].forEach(function (m) { for (var g = 0; g < 200; g++) { var rng = hasard(g + 1); m.tirage(rng, D.REGLES[4].lot).forEach(function (it) { var q = D.question(it, rng); if (q.options.length > (/intrus/.test(q.consigne) ? 4 : 3)) tot++; }); } });
   if (tot) { soucis++; console.log('  ECHEC 4 ans : ' + tot + ' questions avec trop de réponses'); }
 });
+// la table des âges : autant d'âges que de numéros, qui ne redescendent jamais
+[4, 7, 9].forEach(function (a) { var t = D.AGES[a]; if (t.length !== D.MISSIONS[a].length || t.some(function (x, i) { return i && x < t[i - 1]; })) { soucis++; console.log('  ECHEC table des âges de ' + a); } });
+var parNom = {}; [3, 4, 7, 9].forEach(function (a) { D.MISSIONS[a].forEach(function (m) { if (parNom[a + m.id]) { soucis++; console.log('  ECHEC identifiant en double : ' + m.id); } parNom[a + m.id] = 1; }); });
 console.log(soucis ? soucis + ' SOUCI(S) sur ' + vus + ' exercices' : 'Tout est bon : ' + vus + ' exercices tirés, chacun a exactement une bonne réponse.');
 process.exit(soucis ? 1 : 0);

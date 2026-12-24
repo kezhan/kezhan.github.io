@@ -3,7 +3,7 @@
 // des images qui existent, une aide pour chaque erreur. Avec un dictionnaire, vérifie aussi que chaque mot existe
 // et qu'aucune mauvaise réponse ne fabrique un vrai mot. Sort avec le code 1 au premier souci.
 'use strict';
-var L = require('./donnees.js'), D = require('./dessins.js'), fs = require('fs');
+var L = require('./donnees.js'); require('./petits.js'); require('./grands.js'); var D = require('./dessins.js'), fs = require('fs');
 var soucis = 0, vus = 0;
 function souci(t) { soucis++; console.log('  ECHEC ' + t); }
 function verif(ok, t) { if (!ok) souci(t); }
@@ -85,7 +85,8 @@ function controle(age, n, e) {
   if (e.k === 'choix') {
     var bons = e.options.filter(function (o) { return o.ok; }), cles = e.options.map(function (o) { return JSON.stringify(o.v).toLowerCase(); });
     verif(bons.length === 1, ou + bons.length + ' bonnes réponses');
-    verif(e.options.length >= 3 && e.options.length <= (age === 4 ? 3 : 4), ou + 'trois choix à 4 ans, trois ou quatre à 7 ans');
+    verif(age === 3 ? e.options.length === 2 : age === 9 ? e.options.length === 3 : e.options.length >= 3 && e.options.length <= (age === 4 ? 3 : 4), ou + 'deux choix à 3 ans, trois à 4 ans et chez les grands, trois ou quatre à 7 ans');
+    if (JUGES[age]) JUGES[age](e, bons[0], ou);
     if (age === 4) e.options.forEach(function (o) {   // à 4 ans, on ne propose que des lettres déjà présentées
       var connues = L.CONNUES[L.ETAPES[4][n].memo] || L.CONNUES[4];
       if (o.k === 'lettre' || o.k === 'syll') o.v.toLowerCase().split('').forEach(function (x) { verif(connues.indexOf(x) >= 0, ou + 'la lettre « ' + x + ' » est proposée avant d’avoir été présentée'); });
@@ -100,7 +101,7 @@ function controle(age, n, e) {
       verif(e.options.filter(function (o) { return L.sonDe(o.v) === m.son; }).length === 1 && L.sonDe(bons[0].v) === m.son, ou + 'plusieurs dessins commencent par ' + m.son);
     }
     if (m.son && e.options[0].k === 'lettre') verif(bons[0].v.toLowerCase() === m.son && L.sonDe(m.image) === m.son, ou + 'la lettre ne correspond pas au son');
-    if (m.image && !m.son && e.options[0].k === 'lettre') verif(bons[0].v === L.sonDe(m.image), ou + 'mauvaise initiale');
+    if (age !== 3 && m.image && !m.son && e.options[0].k === 'lettre') verif(bons[0].v === L.sonDe(m.image), ou + 'mauvaise initiale');
     if (/^attaque/.test(e.id)) verif(L.mot(m.image).indexOf(bons[0].v) === 0 && e.options.filter(function (o) { return L.mot(m.image).indexOf(o.v) === 0; }).length === 1, ou + 'plusieurs syllabes ouvrent le mot');
     if (m.trou) {
       verif(m.trou[0] + e.rep + m.trou[1] === e.mot, ou + 'le trou ne recompose pas ' + e.mot);
@@ -139,9 +140,48 @@ function controle(age, n, e) {
   } else souci(ou + 'genre inconnu ' + e.k);
 }
 
-[4, 7].forEach(function (age) {
-  console.log(age + ' ans');
-  verif(L.ETAPES[age].length >= 10, 'moins de dix étapes');
+// ── les paliers 3 et 9 : la bonne réponse est recalculée ici, sans regarder celle que donne le jeu ──
+var AU_SON = { chapeau: 'o', bateau: 'o', gateau: 'o', mouton: 'on', ballon: 'on', papillon: 'on', pantalon: 'on', lapin: 'in', main: 'in', fusee: 'é', epee: 'é', lune: 'une', tortue: 'u', souris: 'i', velo: 'o', chat: 'a', robot: 'o', moto: 'o', maison: 'on', pomme: 'omme' };   // le dernier son, à l'oreille
+function classe(q, texte) {   // des indices grammaticaux simples, relus dans la phrase elle-même
+  if (/ (comme|tels?|telles?) |pareils? à|pareilles? à/.test(texte)) return 'une comparaison';
+  if (/ (est|sont) /.test(texte)) return 'une métaphore';
+  return 'une personnification';
+}
+var JUGEMENT = /délicieux|plus belle|ennuyeux|plus gentil|trop |magnifique|plus joli|amusante|meilleur|superbe|vraiment|fascinante|plus drôle/;   // un mot qui juge : c'est une opinion
+var TEMPS = [[/^Avant de (\S+)/, 2], [/^Après avoir/, 1], [/pendant que|Tandis que|\ben conduisant/, 0], [/déjà .* quand/, 1], [/^Dès que/, 1], [/une fois son/, 2], [/avant d’/, 1], [/avait préparées/, 2], [/jusqu’à/, 1]];   // 0 : ensemble ; 1 : la première action écrite vient d'abord ; 2 : la seconde
+var JUGES = {
+  3: function (e, bon, ou) {
+    var f = e.options.filter(function (o) { return !o.ok; })[0], c = e.id.split('-')[0], m = e.montre;
+    if (c === 'mot') verif(e.dit.indexOf(L.leMot(bon.v)) > 0 && e.dit.indexOf(L.leMot(f.v)) < 0, ou + 'le mot dit n’est pas le bon dessin');
+    if (c === 'combien') verif(bon.v.length === (/ deux /.test(e.dit) ? 2 : 1) && f.v.length !== bon.v.length && f.v[0][0] === bon.v[0][0], ou + 'le nombre d’objets');
+    if (c === 'place') { var haut = function (s) { return s[1][2] < s[0][2]; }; verif(haut(bon.v) === / sur la table/.test(e.dit) && haut(f.v) !== haut(bon.v) && bon.v[1][0] === f.v[1][0], ou + 'sur ou sous'); }
+    if (c === 'rime') verif(AU_SON[e.modele] && AU_SON[f.v] && AU_SON[e.modele] === AU_SON[bon.v] && AU_SON[f.v] !== AU_SON[bon.v], ou + 'les derniers sons : ' + [e.modele, bon.v, f.v]);
+    if (c === 'pareil') verif(L.sonDe(e.modele) === L.sonDe(bon.v) && L.sonDe(f.v) !== L.sonDe(bon.v), ou + 'les premiers sons : ' + [e.modele, bon.v, f.v]);
+    if (c === 'forme') verif(m.grande === bon.v && f.v !== bon.v, ou + 'la même lettre');
+    verif(e.dit.length < 75 && e.aide(f.v, f).length < 110, ou + 'trop long pour 3 ans : ' + e.dit);
+  },
+  9: function (e, bon, ou) {
+    var c = e.id.split('-')[0], r = (e.montre.recit || ''), net = r.replace(/\*/g, ''), p, t;
+    verif(!e.montre.recit || net.length <= 125, ou + 'texte trop long : ' + net.length); verif(e.aide(1).length <= 125, ou + 'aide trop longue : ' + e.aide(1).length);
+    [net, e.court, e.aide(1)].concat(e.options.map(function (o) { return o.v; })).forEach(function (x) {
+      verif(!/ {2}|\.\.|'|(?<![a-zà-ÿœ])(de|le|la|que|je|ne|se) [aeiouéèêh](?!uit|ibou|éros|aut|iboux)/i.test(x.replace(/« [^»]* »/g, '«»')) || /la (onz|huit)/.test(x), ou + 'typographie ou élision : ' + x);
+    });
+    if (/reprise|inconnu/.test(c)) verif((r.match(/\*/g) || []).length === 2, ou + 'un seul groupe en couleur');
+    if (c === 'inconnu') verif(e.court.indexOf(/\*(.+)\*/.exec(r)[1]) > 0 && net.toLowerCase().indexOf(bon.v) < 0, ou + 'le mot demandé');
+    if (c === 'indice') { p = /« ([^»]+) »/.exec(e.aide(1))[1].toLowerCase(); verif(net.toLowerCase().indexOf(p.slice(0, 5)) >= 0, ou + 'l’aide cite un indice absent du texte : ' + p); verif(net.toLowerCase().indexOf(bon.v.toLowerCase().replace(/^(à l[ae’] ?|la |son )/, '').replace(/\.$/, '')) < 0, ou + 'la réponse est écrite dans le texte'); }
+    if (c === 'lien') { verif((r.match(/_/g) || []).length === 1, ou + 'un seul trou'); verif(/^[A-ZÀ]/.test(bon.v) === (r.charAt(0) === '_' || /[.!?] _/.test(r)), ou + 'la majuscule du mot qui relie'); e.options.forEach(function (o) { verif(/^[A-ZÀ]/.test(o.v) === /^[A-ZÀ]/.test(bon.v), ou + 'une majuscule trahit la réponse'); }); }
+    if (c === 'temps') { t = TEMPS.filter(function (x) { return x[0].test(net); }); verif(t.length === 1, ou + 'le mot du temps : ' + t.length); verif(t.length && (t[0][1] === 0) === (bon.v === 'tout en même temps'), ou + 'ensemble, ou l’un après l’autre'); ORDRE_ATTENDU[e.id] && verif(ORDRE_ATTENDU[e.id] === bon.v, ou + 'ce qui vient d’abord'); }
+    if (c === 'avis') e.options.forEach(function (o) { verif(JUGEMENT.test(o.v) === ((e.cherche === 'opinion') === o.ok), ou + 'fait ou opinion : ' + o.v); });
+    if (c === 'image') verif(classe(e, ' ' + r) === bon.v, ou + 'l’image de la phrase : ' + classe(e, ' ' + r));
+  }
+};
+var ORDRE_ATTENDU = { 'temps-0': 'fermer la fenêtre', 'temps-1': 'dîner', 'temps-3': 'le départ du train', 'temps-4': 'le lever du rideau', 'temps-5': 'finir le dessin', 'temps-6': 'goûter la sauce', 'temps-8': 'préparer les crêpes', 'temps-10': 'les aboiements' };   // relu à la main, phrase par phrase
+// la table des âges : une case par machine, jamais plus facile que la précédente
+[4, 7, 9].forEach(function (a) { var t = L.AGES[a]; verif(t.length === L.ETAPES[a].length && t.every(function (x, i) { return !i || x >= t[i - 1]; }) && t[0] >= [4, 6, 9][[4, 7, 9].indexOf(a)] && t[t.length - 1] < [6, 9, 12][[4, 7, 9].indexOf(a)], 'table des âges ' + a); });
+
+[3, 4, 7, 9].forEach(function (age) {
+  console.log({ 3: 'les tout-petits', 9: 'les grands lecteurs' }[age] || age + ' ans');
+  verif(L.ETAPES[age].length >= (age === 3 ? 6 : 10), 'pas assez d’étapes');
   verif(L.ETAPES[age].map(function (e) { return e.memo; }).sort(function (x, y) { return x - y; }).every(function (m, i) { return m === i; }), 'chaque machine garde sa propre case dans la sauvegarde');
   if (age === 4) verif(L.ETAPES[4].findIndex(function (e) { return /^Défi/.test(e.titre); }) === 7, 'les défis des 4 ans ne viennent qu’après les sept premières machines');
   L.ETAPES[age].forEach(function (et, n) {

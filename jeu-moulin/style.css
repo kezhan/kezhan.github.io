@@ -239,6 +239,22 @@ body[data-age="7"] .sacs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .etal-aide { margin-top: .6em; text-align: center; font-size: .95rem; opacity: .8; }
 
+/* ---------- Les petits sacs (3 ans) et les grands sacs (9 ans et plus) ---------- */
+.titre-carte + .petit { flex: none; align-self: center; min-height: 46px; margin-bottom: clamp(6px, 1.4vh, 14px); font-size: 1.05rem; }
+.petit[hidden] { display: none; }
+body.grands-sacs .sacs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ecouter { background: #cfe9fb !important; }
+.racine { color: var(--rouge); }
+.sc-qcm.f-grand .tuile { font-size: clamp(1.15rem, min(2.8vw, 5.4vh), 1.9rem); }
+.sc-qcm.f-grand.gagne .qcm { padding-right: clamp(66px, 12vw, 100px); }
+.longs .tuiles { flex-direction: column; align-items: stretch; width: min(100%, 34rem); }
+.f-mots .duo { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; } .f-mots .cote-image { display: none; }
+.f-mots .cases, .f-mots .pieces { font-size: clamp(1.1rem, min(2.7vw, 5.6vh), 2rem); }
+.f-mots .cote-jeu { gap: clamp(16px, 5vh, 44px); }
+.f-mots .case { max-width: 8.2em; min-height: 46px; } .f-mots .piece { min-height: 46px; } .f-mots .case:not(.pleine) { opacity: .75; }
+.f-mots .cases { position: relative; } .cases.range { animation: juste .5s; }
+.f-morceaux .case { flex: 0 1 auto; min-width: 3em; max-width: none; padding: 0 .35em; }      /* un radical peut être long : la case suit le mot */
+
 /* ---------- Écrans bas (téléphone couché) ---------- */
 @media (max-height: 520px) {
   :root { --barre: 52px; --img: min(26vw, 44vh); }
@@ -249,6 +265,7 @@ body[data-age="7"] .sacs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .sac-img { width: auto; height: min(70%, 22vh); margin: 0; } .sac-texte small { display: none; } .sac .epis { position: absolute; right: 8px; bottom: 4px; font-size: .8rem; }
   .sac-texte b { font-size: clamp(.95rem, 4.4vh, 1.2rem); }
   body[data-age="7"] .sac-img { height: min(56%, 17vh); } body[data-age="7"] .sac { gap: .35em; padding: .3em .4em; } body[data-age="7"] .sac-texte b { font-size: clamp(.9rem, 4vh, 1.05rem); }
+  body.grands-sacs .sac { padding-right: 66px; }
   .titre-bloc { padding: 10px 16px; border-radius: 22px; } .accroche { display: none; } .ages { margin-top: 8px; }
   .age { padding-bottom: .35em; } .age i { font-size: .85rem; margin-top: .1em; }
   .fournee { grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; text-align: left; justify-items: start; padding: 14px 22px; }
@@ -289,10 +306,14 @@ body[data-age="7"] .sacs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .mot-trou { font-size: clamp(1.9rem, min(9vw, 6vh), 3.6rem); }
   .cases, .pieces { font-size: clamp(1.3rem, min(5.6vw, 5vh), 2.8rem); } .f-lettres .cases, .f-lettres .pieces { font-size: clamp(1.5rem, min(7.4vw, 5.6vh), 3.2rem); }
   .devinette { width: min(84vw, 26rem); min-height: 0; }
+  .f-mots .cases { display: grid; grid-template-columns: minmax(0, 15rem); } .f-mots .cases, .f-mots .pieces { font-size: clamp(1.15rem, min(5.2vw, 3.2vh), 2rem); } .f-mots .case { max-width: none; }
+  .sc-qcm.f-grand .tuile { font-size: clamp(1.15rem, min(5vw, 3.2vh), 1.9rem); } .sc-qcm.f-grand.gagne .qcm { padding-right: 0; padding-bottom: 84px; }
+  body.grands-sacs .sac-img { width: min(26%, 6vh); } body.grands-sacs .sac-texte b { font-size: clamp(.95rem, 1.9vh, 1.3rem); } body.grands-sacs .sacs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pastille.en-jeu i { display: none; }
   .pain-img { width: min(50%, 10vh); } .pain { padding: .3em .3em .25em; }
 }
 @media (max-width: 560px) {
+  body.grands-sacs .sac-texte small { display: none; }
   .bouton-rond span:not(.mini-pain):not(#compte-etal) { display: none; } .bouton-rond { padding: 0 .5em; } .bouton-rond > svg:first-child:not(:only-child) { margin: 0; }
   .pastille.en-jeu b { display: none; } .pastille.en-jeu { padding: .1em .3em; }
   .grains i { width: 13px; height: 18px; }
