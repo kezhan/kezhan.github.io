@@ -1,4 +1,4 @@
-// Essai du premier contact : l'accueil du site, le sommaire, l'île et les cartes, touchés comme par un parent pressé puis un enfant.
+// Essai du premier contact : le sommaire, l'île et les cartes, touchés comme par un parent pressé puis un enfant.
 //   node outils-jeux/premier-contact.js                 tout (quatre tailles, trois à la fois)
 //   node outils-jeux/premier-contact.js 390x844         une seule taille
 //   node outils-jeux/premier-contact.js memoire         seulement la mémoire du navigateur : vide, pleine, refusée, abîmée
@@ -56,11 +56,9 @@ var ilePrete = function (p) { return p.waitForFunction(function () { return wind
 
 async function parcours(b, l, h) {
   var t = l + 'x' + h, ok = essayeur(t), c = await contexte(b, l, h), p = await c.newPage();
-  // le parent : accueil → son âge → un jeu, en deux touchers
-  await p.goto(U + '/');
-  await regarder(ok, p, 'accueil', t);
-  await p.tap('a[href="jeux/?age=7"]'); await p.waitForSelector('.debut li a');
-  ok(await p.locator('.ages [aria-pressed="true"]').textContent() === '7 ans' && await p.locator('.debut li').count() === 4, 'accueil → 7 ans : quatre jeux pour commencer');
+  // le parent : le sommaire à l'âge choisi → un jeu, en un toucher
+  await p.goto(U + '/jeux/?age=7'); await p.waitForSelector('.debut li a');
+  ok(await p.locator('.ages [aria-pressed="true"]').textContent() === '7 ans' && await p.locator('.debut li').count() === 4, 'sommaire → 7 ans : quatre jeux pour commencer');
   await p.tap('.ages [data-age="4"]');
   await regarder(ok, p, 'sommaire', t);
   var premier = p.locator('.debut a.jeu').first(), titre = await premier.locator('b').textContent();

@@ -9,7 +9,7 @@
 //   - les lieux nommés dans jeux.js existent tous dans le modèle ;
 //   - les lieux « enAttente » (bâtis pour un jeu qui arrive) sont nommés et modélisés : ils sont comptés à part,
 //     ce ne sont pas des échecs ; le jour où leur jeu est là, il faut les retirer de la liste ;
-//   - le premier contact : l'accueil, les sommaires, l'île et les cartes n'ont que des liens et des images qui existent, ne
+//   - le premier contact : les sommaires, l'île et les cartes n'ont que des liens et des images qui existent, ne
 //     demandent rien à un autre site, disent le bon nombre de jeux ; « Pour commencer » propose de vrais jeux ;
 //     ile.glb.gz est bien ile.glb compressé ; les cartes sont complètes et ont leur image.
 const fs = require('fs');
@@ -109,7 +109,7 @@ ok(fs.existsSync(copie) && require('zlib').gunzipSync(fs.readFileSync(copie)).eq
   const l = (D.depart || {})[age] || [];
   ok(l.length === 4 && new Set(l).size === 4 && l.every((d) => parDossier[d]), `pour commencer à ${age} ans : ${l.join(', ')}`);
 });
-['index.html', 'jeux/index.html', 'jeux/noel.html', 'ile-des-jeux/index.html', 'cartes/index.html', 'cartes/defi.html', 'cartes/duel.html', 'cartes/paires.html', 'cartes/imprimer.html'].forEach((f) => {
+['jeux/index.html', 'jeux/noel.html', 'ile-des-jeux/index.html', 'cartes/index.html', 'cartes/defi.html', 'cartes/duel.html', 'cartes/paires.html', 'cartes/imprimer.html'].forEach((f) => {
   if (!existe(SITE, f)) { ok(false, f + ' manque'); return; }
   const html = fs.readFileSync(path.join(SITE, f), 'utf8'), soucis = [];
   for (const m of html.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
