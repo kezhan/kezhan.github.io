@@ -20,6 +20,7 @@ function essai(e, sim, nom, age) {
   var o = e.o || {}, p = plat(e.pourquoi || '');
   ok(e.q && e.faire && e.pourquoi, nom + ' : question, geste ou explication manquants');
   ok(/[.!?»)]$/.test(e.pourquoi || ''), nom + ' : l’explication ne finit pas par un point');
+  ok((e.pourquoi || '').length <= (age === '4' ? 120 : 181) && (e.q || '').length <= (age === '4' ? 96 : 102), nom + ' : texte trop long, il pousserait les boutons hors d’un téléphone couché');
   if (sim === 'bassin') { var f = VRAI.bassin[o.objet]; ok(f, nom + ' : objet inconnu ' + o.objet); ok(p.indexOf(f) >= 0 && p.indexOf(f === 'flotte' ? 'coule' : 'flotte') < 0, nom + ' : ' + o.objet + ' ' + f + ', mais l’explication dit : ' + p); }
   if (sim === 'aimant') { var a = VRAI.aimant[o.objet]; ok(a !== undefined, nom + ' : objet inconnu ' + o.objet); ok(RIEN.test(p) === !a, nom + ' : aimant et ' + o.objet + ', l’explication dit : ' + p); }
   if (sim === 'toucher') ok(p.indexOf(VRAI.toucher[o.objet]) >= 0, nom + ' : ' + o.objet + ' doit être ' + VRAI.toucher[o.objet]);
