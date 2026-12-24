@@ -314,10 +314,12 @@ const EPREUVES = {
   },
   'deux doigts en même temps (CDP)': async nav => {
     const { ctx, page, erreurs } = await ouvrir(nav, 1180, 820); const ou = 'deux doigts';
+    // de vraies durées, même avec --rapide : des gestes instantanés, et le navigateur n'envoie plus de clic pour le toucher suivant
+    const attendre = async (pg, ms) => { await pg.waitForTimeout(ms); if (pg.rapide) await pg.clock.runFor(ms); };
     try {
       await entrer(page, 4, 0); await pret(page);
       let e = await etatJeu(page);
-      const a = await centre(page, '#reponses .option[data-i="' + e.bon + '"]'), b = await centre(page, '#reponses .option[data-i="' + (e.bon + 1) % 4 + '"]');
+      const a = await centre(page, '#reponses .option[data-i="' + e.bon + '"]'), b = await centre(page, '#reponses .option[data-i="' + (e.bon + 1) % e.nbOptions + '"]');
       await cdpTouches(page, [a, b], 'touchStart'); await attendre(page, 60); await cdpTouches(page, [], 'touchEnd');
       await attendre(page, 500);
       let s = await etatJeu(page);
@@ -326,7 +328,7 @@ const EPREUVES = {
       // l'un après l'autre sans lever le premier
       if (aide) { await jusqua(page, () => !document.querySelector('#compris').disabled, null, 'compris'); await toucher(page, '#compris', ou); }
       await attendre(page, 1300); await pret(page); e = await etatJeu(page); const avant = e.etoiles;
-      const a2 = await centre(page, '#reponses .option[data-i="' + e.bon + '"]'), b2 = await centre(page, '#reponses .option[data-i="' + (e.bon + 2) % 4 + '"]');
+      const a2 = await centre(page, '#reponses .option[data-i="' + e.bon + '"]'), b2 = await centre(page, '#reponses .option[data-i="' + (e.bon + 1) % e.nbOptions + '"]');
       await cdpTouches(page, [b2], 'touchStart'); await attendre(page, 40); await cdpTouches(page, [b2, a2], 'touchStart'); await attendre(page, 40); await cdpTouches(page, [b2], 'touchEnd'); await attendre(page, 40); await cdpTouches(page, [], 'touchEnd');
       await attendre(page, 500);
       s = await etatJeu(page);
@@ -334,7 +336,7 @@ const EPREUVES = {
       if (!(await page.evaluate(() => document.querySelector('#aide').hidden))) { await jusqua(page, () => !document.querySelector('#compris').disabled, null, 'compris'); await toucher(page, '#compris', ou); }
       // un glisser du doigt sur les réponses ne doit ni répondre ni faire défiler la page de côté
       await attendre(page, 1300); await pret(page); e = await etatJeu(page); const av = e.etoiles;
-      const g = await centre(page, '#reponses .option[data-i="' + (e.bon + 1) % 4 + '"]'), h = await centre(page, '#reponses .option[data-i="' + e.bon + '"]');
+      const g = await centre(page, '#reponses .option[data-i="' + (e.bon + 1) % e.nbOptions + '"]'), h = await centre(page, '#reponses .option[data-i="' + e.bon + '"]');
       await cdpTouches(page, [g], 'touchStart'); for (let k = 1; k <= 8; k++) { await cdpTouches(page, [{ x: g.x + (h.x - g.x) * k / 8, y: g.y + (h.y - g.y) * k / 8 }], 'touchMove'); await attendre(page, 16); } await cdpTouches(page, [], 'touchEnd');
       await attendre(page, 400);
       const dx = await page.evaluate(() => [scrollX, document.querySelector('main').scrollLeft, window.visualViewport ? window.visualViewport.scale : 1]);
