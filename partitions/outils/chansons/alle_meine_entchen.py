@@ -38,6 +38,65 @@ CHANSON = dict(
         我 的 小 小 鸭 子， | 湖 上 游 呀 游， | 湖 上 游 呀 游， |
         脑 袋 钻 进 水 里， | 尾 巴 翘 上 天。""",
   ),
+  couplets=[
+    dict(
+      fr="""
+        Tous mes pe- tits pi- geons | chan- tent sur le toit, | chan- tent sur le toit, |
+        l'un s'en- vo- le, vi- te | tous sui- vent, ma foi~!""",
+      en="""
+        All my lit- tle pi- geons | coo- ing on the roof, | coo- ing on the roof, |
+        one flies off, the oth- ers | all go fly- ing too.""",
+      it="""
+        I miei co- lom- bel- li | tu- ba- no las- sù, | tu- ba- no las- sù, |
+        u- no vo- la~in cie- lo, | van- no tut- ti su.""",
+      lb="""
+        All meng kleng Dai- fer- cher | gur- ren do um Daach, | gur- ren do um Daach, |
+        flitt eent héich an d'Lëf- ten, | flé- ien all der- no.""",
+      de="""
+        Al- le mei- ne Täub- chen | gur- ren auf dem Dach, | gur- ren auf dem Dach, |
+        fliegt eins in die Lüf- te, | flie- gen al- le nach.""",
+      zh="""
+        我 的 小 小 鸽 子， | 屋 顶 咕 咕 叫， | 屋 顶 咕 咕 叫， |
+        一 只 飞 上 天 空， | 大 家 跟 着 飞。"""),
+    dict(
+      fr="""
+        Tou- tes mes pou- let- tes | grat- tent dans la paille, | grat- tent dans la paille, |
+        un grain qu'el- les trou- vent, | tou- tes sont ra- vies.""",
+      en="""
+        All my lit- tle chick- ens | scratch- ing in the straw, | scratch- ing in the straw, |
+        when they find a seed there, | they are hap- py all.""",
+      it="""
+        Le mie gal- li- nel- le | raz- zo- la- no qua, | raz- zo- la- no qua, |
+        tro- va- no~un bel chic- co, | che fe- li- ci- tà~!""",
+      lb="""
+        All meng kleng Hén- ger- cher | schar- ren do am Stréi, | schar- ren do am Stréi, |
+        fan- ne si e Kär- chen, | sinn se al- le frou.""",
+      de="""
+        Al- le mei- ne Hüh- ner | schar- ren in dem Stroh, | schar- ren in dem Stroh, |
+        fin- den sie ein Körn- chen, | sind sie al- le froh.""",
+      zh="""
+        我 的 小 小 母 鸡， | 草 堆 里 刨 刨， | 草 堆 里 刨 刨， |
+        找 到 一 颗 谷 粒， | 大 家 乐 陶 陶。"""),
+    dict(
+      fr="""
+        Tou- tes mes pe- tites oies | vont par le val- lon, | vont par le val- lon, |
+        cher- chent dans la ma- re, | ron- des comme~un bal- lon.""",
+      en="""
+        All my lit- tle gos- lings | wad- dle all a- round, | wad- dle all a- round, |
+        search- ing in the pud- dle, | grow- ing nice and round.""",
+      it="""
+        Le mie pic- co- le~o- che | van- no per il pian, | van- no per il pian, |
+        cer- can nel- lo sta- gno, | ton- de si fa- ran.""",
+      lb="""
+        All meng kleng Gän- ser- cher | wat- sche- len duerch d'Wiss, | wat- sche- len duerch d'Wiss, |
+        si- chen do am Wei- er, | gi schéin ku- gel- ronn.""",
+      de="""
+        Al- le mei- ne Gäns- chen | wat- scheln durch den Grund, | wat- scheln durch den Grund, |
+        su- chen in dem Tüm- pel, | wer- den ku- gel- rund.""",
+      zh="""
+        我 的 小 小 白 鹅， | 摇 摆 走 呀 走， | 摇 摆 走 呀 走， |
+        池 塘 里 找 吃 的， | 吃 得 圆 溜 溜。"""),
+  ],
   niveaux={
     # la basse d'Alberti
     8: dict(pedale=True, doigts="1 2 3 4 5 5 5 5 5 5 4 5 5 5 5 4 4 4 4 4 3 3 2 2 2 2 1",
