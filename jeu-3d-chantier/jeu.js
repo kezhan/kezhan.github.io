@@ -31,6 +31,9 @@ const typo = t => String(t == null ? '' : t).replace(/ ([!?:;»])/g, '\u00a0$1')
 const ecrire = (el, t) => { t = typo(t); if (el.textContent !== t) el.textContent = t; };
 
 /* ================================================================ LES SONS (Web Audio, fabriqués ici) */
+/* un double toucher ne doit pas traverser : ce qui vient de s'ouvrir sous le doigt n'écoute qu'après un court instant */
+let tOuvert = -1e9; const ouvre = () => { tOuvert = performance.now(); };
+addEventListener('click', ev => { if (ev.detail && performance.now() - tOuvert < 380) { ev.stopPropagation(); ev.preventDefault(); } }, true);
 let geste = false;      // le navigateur n'autorise le son qu'après un premier toucher
 for (const t of ['pointerdown', 'keydown', 'click']) addEventListener(t, () => { geste = true; }, true);
 let ctx = null, sortie = null, moteur = null, souffle = null;
@@ -175,6 +178,7 @@ function progres() { tCalme = 0; if (age === 4) aideActive = false; }
 
 /* ================================================================ LES ÉCRANS */
 function montrer(nom) {
+  ouvre();
   ecran = nom; document.body.setAttribute('data-ecran', nom); for (const n of ['charge', 'sansgl', 'accueil', 'menu']) $(n).hidden = n !== nom;
   $('hud').hidden = nom !== 'jeu'; $('maison').hidden = nom !== 'jeu'; for (const n of ['bravo', 'quiz', 'savoir']) $(n).hidden = true; if (nom !== 'jeu') bloque = false; marges();
 }
@@ -188,9 +192,9 @@ const suivante = () => { const k = MISSIONS[age].findIndex(m => !garde.fait[age]
 /* la scène derrière les menus : l'école là où elle en est, et quelques engins garés */
 function vitrine(a, n) {
   M.batir(a, n); const fini = n >= 9;
-  if (!fini) { J.prendre('pelleteuse').placer(-10.5, 6.8, -0.5); const p = parc.pelleteuse; p.tour = 0.35; p.charge = 0; p.bras(4.4, 2.6, -0.7); const c = J.prendre('camion').placer(10.5, 6.6, Math.PI + 0.45); c.angle = 0; c.charge = 0; c.glisse = 0; const g = J.prendre('grue'); g.placer(-9.5, -7); g.mettreLests(4); g.versXZ(3, -1); g.y = 7.5; J.prendre('ouvriere').placer(-4.6, 7.6, -1.2, 'salue'); }
+  const D = J.debout; if (!fini) { J.prendre('pelleteuse').placer(...(D ? [-4.6, 7.2, -0.5] : [-10.5, 6.8, -0.5])); const p = parc.pelleteuse; p.tour = 0.35; p.charge = 0; p.bras(4.4, 2.6, -0.7); const c = J.prendre('camion').placer(...(D ? [4.4, 10.4, Math.PI + 0.5] : [10.5, 6.6, Math.PI + 0.45])); c.angle = 0; c.charge = 0; c.glisse = 0; const g = J.prendre('grue'); g.placer(-9.5, -7); g.mettreLests(4); g.versXZ(3, -1); g.y = 7.5; J.prendre('ouvriere').placer(D ? -3.4 : -4.6, D ? 11.6 : 7.6, -1.2, 'salue'); }
   else { J.prendre('enfant1').placer(-3, 7.4, -1.5, 'joie'); J.prendre('enfant2').placer(2.6, 8, -1.7, 'salue'); J.prendre('ouvriere').placer(-5.4, 6.4, -1.3, 'salue'); }
-  M.cadrer({x: 0, y: 2.2, z: 1, l: J.debout ? 15 : 30, h: 10.5, az: 14, el: 17}, true);
+  M.cadrer({x: 0, y: 2.2, z: D && !fini ? 5 : 1, l: D ? 15.5 : 30, h: 10.5, az: 14, el: 17}, true);
 }
 function ouvrirAccueil() { toutArreter(); montrer('accueil'); const a = faites(7) > faites(4) ? 7 : 4; vitrine(a, faites(4) + faites(7) ? prefixe(a) : 9); marges(); }
 const prefixe = a => { const k = MISSIONS[a].findIndex(m => !garde.fait[a][m.id]); return k < 0 ? 9 : k; };
@@ -219,7 +223,7 @@ function bravo(m) {
   // un paquet de cartes par mission réussie ; la raison est unique : rejouer la mission n'en redonne pas
   if (nouvelle) { try { if (window.Paquet) adresse = window.Paquet.donner(String(age), 'chantier-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; } }
   $('bImage').src = portraits[m.image] || ''; ecrire($('bFait'), m.fait); ecrire($('bSur'), 'Mission ' + (iMission + 1) + ' réussie !'); $('bPaquet').hidden = !adresse; if (adresse) $('bLien').href = adresse;
-  $('bravo').hidden = false; $('bSuite').focus({preventScroll: true}); sons.bravo(); dire('Bravo ! ' + m.fait + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
+  ouvre(); $('bravo').hidden = false; $('bSuite').focus({preventScroll: true}); sons.bravo(); dire('Bravo ! ' + m.fait + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
   $('bSuite').onclick = () => { $('bravo').hidden = true; taire(); if (nouvelle && faites(age) >= MISSIONS[age].length) ouvrirMenu(true, true); else if (iMission + 1 < MISSIONS[age].length) { iMission++; lancer(); } else ouvrirMenu(); };
 }
 function ouvrirQuiz(q, apres) {
@@ -230,7 +234,7 @@ function ouvrirQuiz(q, apres) {
     b.onclick = () => { if (fini) return; zone.hidden = false; if (ch.ok) { fini = true; b.classList.add('oui'); sons.bravo(); [...boite.children].forEach(x => { if (x !== b) x.disabled = true; }); ecrire(zone, q.bravo); zone.classList.add('bien'); dire(q.bravo); $('qSuite').hidden = false; $('qSuite').focus({preventScroll: true}); } else { b.classList.add('non'); b.disabled = true; sons.oups(); ecrire(zone, ch.aide); dire(ch.aide); } };
     boite.appendChild(b);
   }
-  $('quiz').hidden = false; dire(q.question); $('qSuite').onclick = () => { $('quiz').hidden = true; taire(); apres(); };
+  ouvre(); $('quiz').hidden = false; dire(q.question); $('qSuite').onclick = () => { $('quiz').hidden = true; taire(); apres(); };
 }
 
 /* ---- l'aide qui montre : rond de lumière, flèche, bouton qui palpite ---- */
@@ -281,11 +285,11 @@ function brancher() {
   addEventListener('keyup', ev => lacherCle('k' + ev.key)); addEventListener('blur', relacher);
   document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { audio(); choisirAge(+b.dataset.age); ouvrirMenu(); }));
   $('redire').onclick = () => { audio(); dire(texteVoix || derniereParole); }; $('bAide').onclick = demanderAide; $('maison').onclick = () => ouvrirMenu(); $('bAge').onclick = ouvrirAccueil;
-  $('bSavoir').onclick = () => { const u = $('vFaits'); u.textContent = ''; for (const m of MISSIONS[age]) if (garde.fait[age][m.id]) { const li = document.createElement('li'); ecrire(li, m.fait); u.appendChild(li); } $('savoir').hidden = false; $('vFermer').focus({preventScroll: true}); }; $('vFermer').onclick = () => { $('savoir').hidden = true; };
+  $('bSavoir').onclick = () => { const u = $('vFaits'); u.textContent = ''; for (const m of MISSIONS[age]) if (garde.fait[age][m.id]) { const li = document.createElement('li'); ecrire(li, m.fait); u.appendChild(li); } ouvre(); $('savoir').hidden = false; $('vFermer').focus({preventScroll: true}); }; $('vFermer').onclick = () => { $('savoir').hidden = true; };
   const son = $('son'), majSon = () => { son.setAttribute('aria-pressed', garde.muet ? 'true' : 'false'); son.setAttribute('aria-label', garde.muet ? 'Remettre le son' : 'Couper le son'); };
   son.onclick = () => { garde.muet = !garde.muet; sauver(); majSon(); if (garde.muet) { taire(); if (ctx) ctx.suspend().catch(() => {}); } else audio(); }; majSon();
   const redim = () => { M.taille(); marges(); if (ecran !== 'jeu' && age && ecran === 'menu') vitrineCadre(); if (mission && mission.cadre) mission.cadre(); };
-  const vitrineCadre = () => M.cadrer({l: J.debout ? 15 : 30}, true);
+  const vitrineCadre = () => { toutArreter(); vitrine(age, prefixe(age)); marges(); M.cadrer({}, true); };
   addEventListener('resize', redim); addEventListener('orientationchange', () => setTimeout(redim, 200)); if (document.fonts && document.fonts.ready) document.fonts.ready.then(marges).catch(() => {});
   document.addEventListener('visibilitychange', () => marche(!document.hidden)); addEventListener('pagehide', taire);
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
@@ -299,9 +303,9 @@ function fairePortraits() {
   const murs = (haut) => [P('dalle', 0, 0.3, 0), P('mur_arriere', 0, 0.3, -3.35, Math.PI), P('mur_avant', 0, 0.3, 3.35), P('mur_cote', -5.85, 0.3, 0, -Math.PI / 2), P('mur_cote', 5.85, 0.3, 0, Math.PI / 2)].concat(haut || []), toit = (y) => [P('toit', 0, y, 0), P('toit', 0, y, 0, Math.PI)];
   const lev = g([P('cale', -0.8, 0, 0), P('rocher', -1.9, 0, 0, 0, 0.8)]), po = P('poutre', 0, 0.55, 0); po.rotation.z = -0.2; lev.add(po); const pl = P('planche', -0.1, 0.62, 0); pl.scale.set(3.4, 1, 1); pl.rotation.z = 0.36; const qr = bloc(M, 1.6, 1.2, 1.8, 0xb9b4a9, BETON); qr.position.set(2.28, 0.6, 0); const ra = g([pl, qr, P('tonneau', -0.65, 0.97, 0)]);
   const planP = document.createElement('canvas'); planP.width = 320; planP.height = 240; { const x = planP.getContext('2d'); x.fillStyle = '#2f6fb3'; x.fillRect(0, 0, 320, 240); x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = 2; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(i * 40, 0); x.lineTo(i * 40, 240); x.moveTo(0, i * 40); x.lineTo(320, i * 40); x.stroke(); } x.strokeStyle = '#fff'; x.lineWidth = 9; x.strokeRect(80, 60, 160, 110); x.fillStyle = '#ffc21a'; for (const [a, q] of [[80, 60], [240, 60], [80, 170], [240, 170]]) { x.beginPath(); x.arc(a, q, 13, 0, 7); x.fill(); } }
-  const pou = P('poulie', 0, 0, 0), ch = P('chape', 0, 0, 0), niv = P('niveau', 0, 0.11, 0);
+  const pou = P('poulie', 0, 0.45, 0), ch = P('chape', 0, 0.45, 0), niv = P('niveau', 0, 0.11, 0);
   portraits = M.portraits([['pelleteuse', pg, [0.7, 0.4, 1], 1.25], ['godet', g([pel]), [-0.7, 0.35, 1], 1.15], ['camion', cg, [0.9, 0.45, 1], 1.2], ['rouleau', rg, [0.9, 0.4, 1], 1.2], ['betonniere', bg, [0.7, 0.4, 1], 1.25], ['grue', c('grue'), [0.25, 0.12, 1], 1.35, 0.12],
-    ['ordre', g(murs()), [0.6, 0.6, 1], 1.35], ['toit', g(murs(toit(3.5))), [0.6, 0.42, 1], 1.3], ['toboggan', c('toboggan'), [0.4, 0.4, 1], 1.2], ['clocher', c('clocher'), [0.5, 0.25, 1], 1.25], ['fondations', g([P('coffrage', 0, 0, 0)]), [0.6, 0.55, 1], 1.45], ['levier', lev, [0.15, 0.22, 1], 1.35], ['rampe', ra, [-0.3, 0.3, 1], 1.45], ['brouette', c('brouette'), [0.7, 0.5, 1], 1.35], ['niveau', niv, [0.25, 0.45, 1], 1.5], ['poulie', g([pou, ch]), [0.35, 0.05, 1], 1.35],
+    ['ordre', g(murs()), [0.6, 0.6, 1], 1.35], ['toit', g(murs(toit(3.5))), [0.6, 0.42, 1], 1.3], ['toboggan', c('toboggan'), [0.4, 0.4, 1], 1.2], ['clocher', P('clocher', 0, 0.5, 0), [0.5, 0.25, 1], 1.25], ['fondations', g([P('coffrage', 0, 0, 0)]), [0.6, 0.55, 1], 1.45], ['levier', lev, [0.15, 0.22, 1], 1.35], ['rampe', ra, [-0.3, 0.3, 1], 1.45], ['brouette', c('brouette'), [0.7, 0.5, 1], 1.35], ['niveau', niv, [0.25, 0.45, 1], 1.5], ['poulie', g([pou, ch]), [0.35, 0.05, 1], 1.35],
     ['ouvriere', c('ouvriere'), [0.9, 0.12, 0.7], 2.1, 0.55], ['ouvrier', c('ouvrier'), [0.9, 0.12, 0.7], 2.1, 0.55]]);
   portraits.plan = planP.toDataURL('image/jpeg', 0.85); for (const n in parc) parc[n].voir(false); cam.charge = 0; cam.vue = 0;
 }

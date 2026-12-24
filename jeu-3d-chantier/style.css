@@ -36,7 +36,7 @@ svg { stroke: currentColor; fill: currentColor; stroke-width: 2; stroke-linecap:
 h1, .panneau h2 { margin: 0; font-weight: 800; line-height: .95; font-size: calc(var(--u) * 6.2); color: #fff; text-shadow: 0 4px 0 rgba(58, 38, 14, .55), 0 10px 26px rgba(30, 30, 40, .4); }
 .panneau h2 { font-size: calc(var(--u) * 3.8); }
 h1 span, .panneau h2 span { color: var(--or); }
-.histoire { max-width: 34em; margin: .35em auto 0; font-size: calc(var(--u) * 1.55); font-weight: 700; line-height: 1.2; text-shadow: 0 2px 6px rgba(20, 30, 50, .75); }
+.histoire { text-wrap: balance; max-width: 34em; margin: .35em auto 0; font-size: calc(var(--u) * 1.55); font-weight: 700; line-height: 1.2; text-shadow: 0 2px 6px rgba(20, 30, 50, .75); }
 #sansgl .histoire { color: var(--encre); text-shadow: none; background: var(--papier); border-radius: 1em; padding: .8em 1.2em; margin: 1em auto; }
 .barreCharge { width: min(70vw, 420px); height: 20px; border-radius: 99px; background: rgba(255, 255, 255, .45); overflow: hidden; margin-top: 1.2em; }
 .barreCharge i { display: block; height: 100%; width: 0; border-radius: 99px; background: repeating-linear-gradient(-45deg, #ffc21a 0 16px, #3a3a3a 16px 32px); transition: width .2s; }

@@ -169,11 +169,11 @@ const M4 = {
       cadre, toucher: viser, glisser: viser, lacher() { but = null; }, moteur: () => 0.15 + Math.abs(r.v) / 5, get part() { return part; },
       tic(dt) {
         const m = J.cmd; let gx = m.x, gz = -m.y; if (Math.hypot(gx, gz) > 0.15) { but = null; r.versPoint(borne(r.x + gx * 4, -9.2, 9.2), borne(r.z + gz * 4, -6.2, 6.6), 3.6 * Math.min(1, Math.hypot(gx, gz)), dt, 2.6, 0.4); } else if (but) r.versPoint(but.x, but.z, 3.6, dt, 2.6, 0.9); else { r.v = mel(r.v, 0, amorti(5, dt)); r.braquage = 0; r.rouler(dt); } r.x = borne(r.x, -9.4, 9.4); r.z = borne(r.z, -6.4, 6.8);
+        if ((m.x || m.y || but) && (Math.abs(r.x) > 8.6 || r.z > 6 || r.z < -5.9)) { dehors += dt; if (dehors > 1.6) { dehors = -4; J.remarque('Reviens entre les cônes : c’est là que l’école sera construite.'); } } else dehors = Math.min(dehors, 0);
         if (Math.abs(r.v) > 0.3) {
           const c = Math.cos(r.cap), s = -Math.sin(r.cap); for (const [d, larg] of [[1.65, 1.28], [-1, 1.2]]) { const x = r.x + c * d, z = r.z + s * d; S.modifier(x - 1.5, x + 1.5, z - 1.5, z + 1.5, (a, b, h, k) => { const u = (a - x) * c + (b - z) * s, v = -(a - x) * s + (b - z) * c; if (Math.abs(u) > 0.36 || Math.abs(v) > larg) return h; const plat = Math.max(Math.abs(a) - 7.4, Math.abs(b) - 4.9) < 0 ? S.H0[k] + 0.01 : h; if (S.DUR[k] < 1) S.DUR[k] = Math.min(1, S.DUR[k] + 0.5); return mel(h, plat, 0.7); }); }
           tSon -= dt; if (tSon < 0) { tSon = 0.7; J.sons.roule(); } let n = 0; cible = null; let dm = 1e9; for (const [x, z] of cases) { if (dur(x, z) > 0.4) n++; else { const d = Math.hypot(x - r.x, z - r.z) + 1.2 * Math.abs(Math.atan2(Math.sin(Math.atan2(r.z - z, x - r.x) - r.cap), Math.cos(Math.atan2(r.z - z, x - r.x) - r.cap))); if (d < dm) { dm = d; cible = [x, z]; } } } part = n / cases.length;
           const p = Math.floor(Math.min(1, part / BUT) * 9 + 1e-6); if (p > dernierPip) { dernierPip = p; J.pips(p, 9); J.sons.compte(p); J.progres(); }
-          if (Math.abs(r.x) > 8.6 || r.z > 6 || r.z < -5.9) { dehors += dt; if (dehors > 1.6) { dehors = -4; J.remarque('Reviens entre les cônes : c’est là que l’école sera construite.'); } } else dehors = Math.min(dehors, 0);
           if (part >= BUT) { S.modifier(-8.4, 8.4, -5.9, 5.9, (a, b, h, k) => { const q = lisse(1.2, 0, Math.max(Math.abs(a) - 7.4, Math.abs(b) - 4.9)); S.DUR[k] = Math.max(S.DUR[k], q); return mel(h, S.H0[k], q); }); J.figer(true); M.confettis(0, 4, 0, 60); J.bien('Tout est plat et bien dur !'); J.apres(1.8, () => { J.figer(false); J.reussir(); }); }
         }
       },
@@ -214,14 +214,14 @@ const M4 = {
 
   /* ================================================================ 7. l'ordre de la construction */
   ordre(J) {
-    const M = J.M, E = 0.2, C = {x: 0, z: 7.9}, noms = {dalle: 'les fondations', murs: 'les murs', charpente: 'la charpente', toit: 'le toit'}, Y0 = {dalle: 0.7, murs: 0.7, charpente: 3.9, toit: 3.9};
+    const M = J.M, E = 0.24, C = {x: 0, z: 7.9}, noms = {dalle: 'les fondations', murs: 'les murs', charpente: 'la charpente', toit: 'le toit'}, Y0 = {dalle: 0.7, murs: 0.7, charpente: 3.9, toit: 3.9};
     const faire = n => { const L = n === 'dalle' ? [M.pose('dalle', 0, 0, 0)] : n === 'murs' ? [M.pose('mur_avant', 0, 0, 3.35), M.pose('mur_arriere', 0, 0, -3.35, Math.PI), M.pose('mur_cote', -5.85, 0, 0, -Math.PI / 2), M.pose('mur_cote', 5.85, 0, 0, Math.PI / 2)] : n === 'charpente' ? [M.pose('charpente', 0, 0, 0)] : [M.pose('toit', 0, 0, 0), M.pose('toit', 0, 0, 0, Math.PI)]; const g = new M.T.Group(), f = M.fusion(L); g.add(f); g.scale.setScalar(E); return g; };
     const POURQUOI = {murs: 'Les murs ne tiennent pas tout seuls ! Il faut d’abord les fondations, dessous.', charpente: 'La charpente se pose sur les murs. Il faut d’abord ce qui est dessous !', toit: 'Le toit tombe ! Il faut d’abord ce qui le porte, dessous.'};
-    let tour = 0, ordre = [], P = [], k = 0, tient = null, dep = null, etat = 'jeu', doigt = null; const socle = J.ajoute(bloc(M, 3.6, 0.12, 2.6, 0xd8b98a, BOIS)); socle.position.set(C.x, 0.06, C.z); socle.position.y = 0.07;
-    const tables = () => { const n = P.length; P.forEach((p, i) => { const D = J.debout, x = D ? (i % 2 ? 1.9 : -1.9) : (i - (n - 1) / 2) * 3.3, z = D ? 11 + Math.floor(i / 2) * 2.7 : 11.4; if (D && n === 3 && i === 2) p.t = {x: 0, z}; else p.t = {x, z}; if (!p.mis && p !== tient) p.o.position.set(p.t.x, p.y0, p.t.z); }); };
-    const cadre = () => { tables(); M.cadrer(J.debout ? {x: 0, y: 0.7, z: 10.4, l: 7.4, h: 9.4, az: 0, el: 42} : {x: 0, y: 0.8, z: 9.7, l: 14.5, h: 6.2, az: 0, el: 35}); };
+    let tour = 0, ordre = [], P = [], k = 0, tient = null, dep = null, etat = 'jeu', doigt = null; const socle = J.ajoute(bloc(M, 4, 0.12, 2.9, 0xd8b98a, BOIS)); socle.position.set(C.x, 0.06, C.z); socle.position.y = 0.07;
+    const tables = () => { const n = P.length; P.forEach((p, i) => { const D = J.debout, x = D ? (i % 2 ? 1.9 : -1.9) : (i - (n - 1) / 2) * 3.4, z = D ? 11.3 + Math.floor(i / 2) * 2.8 : 11.6; if (D && n === 3 && i === 2) p.t = {x: 0, z}; else p.t = {x, z}; if (!p.mis && p !== tient) p.o.position.set(p.t.x, p.y0, p.t.z); }); };
+    const cadre = () => { tables(); M.cadrer(J.debout ? {x: 0, y: 0.7, z: 10.5, l: 7.8, h: 9.4, az: 0, el: 42} : {x: 0, y: 0.8, z: 9.7, l: 13, h: 6, az: 0, el: 35}); };
     function manche() {
-      P.forEach(p => J.enleve(p.o)); ordre = tour ? ['dalle', 'murs', 'charpente', 'toit'] : ['dalle', 'murs', 'toit']; const melange = tour ? ['charpente', 'toit', 'dalle', 'murs'] : ['murs', 'toit', 'dalle']; k = 0; P = melange.map(n => { const o = J.ajoute(faire(n)); return {n, o, y0: n === 'dalle' ? 0.16 : n === 'toit' ? 0.62 : n === 'charpente' ? 0.06 : 0.02, vol: null}; }); cadre();
+      P.forEach(p => J.enleve(p.o)); ordre = tour ? ['dalle', 'murs', 'charpente', 'toit'] : ['dalle', 'murs', 'toit']; const melange = tour ? ['charpente', 'toit', 'dalle', 'murs'] : ['murs', 'toit', 'dalle']; k = 0; P = melange.map(n => { const o = J.ajoute(faire(n)); return {n, o, y0: n === 'dalle' ? 0.16 : n === 'toit' ? 0.14 : n === 'charpente' ? 0.06 : 0.02, vol: null}; }); cadre();
       J.consigne(tour ? 'Encore une, plus grande !' : 'Construis la petite maison !', tour ? 'Encore une maison, avec sa charpente en bois. Par quoi on commence ?' : 'Construis la petite maison ! Par quoi on commence ? Touche le bon morceau.', 'ordre'); J.pips(0, ordre.length); etat = 'jeu';
     }
     const place = p => ({x: C.x, y: 0.12 + Y0[p.n] * E, z: C.z}); manche();
