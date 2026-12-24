@@ -81,10 +81,11 @@ function outilsPage() {
       var s = getComputedStyle(e), t = '« ' + e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40) + ' »';
       if (s.clip !== 'auto' || s.clipPath !== 'none') return;
       var g = document.createRange(); g.selectNodeContents(e); var q = g.getBoundingClientRect(); if (!q.width) return;
+      var marge = Math.max(6, parseFloat(s.fontSize) * .45);   // la boîte d'une ligne dépasse les lettres de Baloo 2, en haut comme en bas
       for (var p = e; p && p !== document.body; p = p.parentElement) {
         var c = getComputedStyle(p), b = p.getBoundingClientRect(), coupeX = /hidden|clip/.test(c.overflowX), coupeY = /hidden|clip/.test(c.overflowY);
         if (b.width < 3) return;
-        if ((coupeX && (q.right > b.right + 3 || q.left < b.left - 3)) || (coupeY && (q.bottom > b.bottom + 6 || q.top < b.top - 6))) { r.doutes.push('texte coupé : ' + t); return; }
+        if ((coupeX && (q.right > b.right + 3 || q.left < b.left - 3)) || (coupeY && (q.bottom > b.bottom + marge || q.top < b.top - marge))) { r.doutes.push('texte coupé : ' + t); return; }
         if (/auto|scroll/.test(c.overflowX + c.overflowY)) return;
       }
       if (q.right > W + 2 || q.left < -2) r.doutes.push('texte hors de l’écran : ' + t);
@@ -110,7 +111,9 @@ function outilsPage() {
     var m = null, note = -1e9;
     l.forEach(function (e, i) {
       var p = T.atteint(e); if (!p) return;
-      var n = -i * .01 - 10 * (T.deja.get(e) || 0) + (/^(c’est parti|c'est parti|jouer|commencer|en route|on y va|allons|partir|démarrer|continuer|suite|compris)/i.test(e.textContent.trim()) ? 5 : 0) + (e.closest('nav, header, #barre') ? -4 : 0);
+      var n = -i * .01 - 10 * (T.deja.get(e) || 0) + (/^(c’est parti|c'est parti|jouer|commencer|en route|on y va|allons|partir|démarrer|continuer|suite|compris)/i.test(e.textContent.trim()) ? 5 : 0) + (e.closest('nav, header, #barre') ? -4 : 0) +
+        (/\b(ici|prochain|prochaine|suivant|suivante|courant|actuel)\b/.test(e.getAttribute('class') || '') ? 3 : 0) +
+        (e.getAttribute('aria-disabled') === 'true' || /\b(ferme|fermee?|verrou\w*|bloque\w*|cadenas)\b/.test(e.getAttribute('class') || '') || /pas encore|ferm[ée]|verrouill/i.test(e.getAttribute('aria-label') || '') ? -20 : 0);   // un lieu fermé ne fait pas entrer
       if (n > note) { note = n; m = { e: e, x: p[0], y: p[1] }; }
     });
     if (!m) return null; T.deja.set(m.e, (T.deja.get(m.e) || 0) + 1); return { x: m.x, y: m.y, nom: T.nom(m.e) };
@@ -151,6 +154,7 @@ async function controler(nav, base, jeu) {
     r.graves.forEach(function (t) { note(ou, graves, t); }); r.doutes.forEach(function (t) { note(ou, doutes, t); });
   }
   async function choisir(p, age, ou) {
+    await p.waitForFunction(function (a) { return __tous.age(a); }, age, { timeout: 2500, polling: 100 }).catch(function () {});   // les boutons arrivent parfois l'un après l'autre
     var h = await p.evaluateHandle(function (a) { return __tous.age(a); }, age), e = h.asElement(); if (!e) return false;
     await e.scrollIntoViewIfNeeded().catch(function () {});
     var pt = await e.evaluate(function (x) { return __tous.atteint(x); });
