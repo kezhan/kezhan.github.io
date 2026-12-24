@@ -81,6 +81,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2zM6 3v16M10 8h6M10 12h6" fill="none"/></svg> Mon carnet <span id="nbCarnet"></span>
       </button>
       <button type="button" id="changePrenom" class="gros clair">Mon prénom</button>
+      <button type="button" id="autreSerie" class="discret" hidden></button>
     </div>
   </section>
 
@@ -91,6 +92,7 @@
       <div id="halos" aria-hidden="true"></div>
       <svg id="dessus" aria-hidden="true"></svg>
       <div id="cases" aria-hidden="true"></div>
+      <div id="question" hidden><p id="questionTxt" aria-live="polite"></p><button type="button" id="cache" hidden>Je cache</button></div>
       <p id="eclair" hidden></p>
       <p id="conseil" role="status" hidden></p>
       <div id="etoiles" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -152,6 +154,8 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="modeles.js"></script>
+<script src="petits.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

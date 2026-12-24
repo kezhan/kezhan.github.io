@@ -22,7 +22,7 @@ async function defi(J, d, n, erreur) {
   if (d.type === 'fabrique') { if (erreur) { await tape(J, '#bas [data-a="ok"]'); await aide(J, n); } for (i of S.b) await tape(J, '#bas [data-a="met"][data-i="' + i + '"]'); await J.controle(n + ' plein'); await tape(J, '#bas [data-a="ok"]'); }
   if (d.type === 'arbre') for (i of S.fait) { await tape(J, '#scene [data-a="a"][data-i="' + i.split('-')[0] + '"]'); await tape(J, '#scene [data-a="b"][data-i="' + i.split('-')[1] + '"]'); await tape(J, '#bas [data-a="ajoute"]'); }
   if (d.type === 'qcm') {
-    if (erreur) { await tape(J, '#jeu [data-a="o"][data-i="' + (d.bon ? 0 : 1) + '"]'); await aide(J, n); if (J.age === 3) J.verifie(await J.eval(function () { return document.querySelectorAll('.indice').length === 1; }), 'à trois ans, la bonne réponse s’éclaire tout de suite'); }
+    if (erreur) { await tape(J, '#jeu [data-a="o"][data-i="' + (d.bon ? 0 : 1) + '"]'); await aide(J, n); if ((await etat(J)).petit) J.verifie(await J.eval(function () { return document.querySelectorAll('.indice').length === 1; }), 'à trois ans, la bonne réponse s’éclaire tout de suite'); }
     await tape(J, '#jeu [data-a="o"][data-i="' + d.bon + '"]');
     if (d.exp) {
       J.verifie((await etat(J)).S.phase === 'exp', 'l’expérience commence (' + n + ')'); await J.controle(n + ' exp');
@@ -32,9 +32,9 @@ async function defi(J, d, n, erreur) {
   }
 }
 async function stand(J, i) {
-  await tape(J, '#stands .stand[data-i="' + i + '"]'); var nb = J.age === 3 ? 3 : 5, k, e, n;
+  await tape(J, '#stands .stand[data-i="' + i + '"]'); var petit = (await etat(J)).petit, nb = petit ? 3 : 5, k, e, n; if (J.age !== 3 || !i) J.verifie(petit === (J.age === 3), 'le niveau de départ suit l’âge');   // ensuite, le niveau suit l'enfant : ses réussites l'emmènent plus loin que trois ans
   for (k = 0; k < nb; k++) {
-    await J.pause(500); e = await etat(J); n = 's' + (i + 1) + '.' + (k + 1) + '_' + e.d.type; J.verifie(e.k === k && e.petit === (J.age === 3), 'défi attendu ' + (k + 1) + ', affiché ' + (e.k + 1)); if (!k) { var pts = await J.eval(function () { return document.querySelectorAll('#pts i').length; }); J.verifie(pts === nb, pts + ' défis au lieu de ' + nb); }
+    await J.pause(500); e = await etat(J); n = 's' + (i + 1) + '.' + (k + 1) + '_' + e.d.type; J.verifie(e.k === k && e.petit === petit, 'défi attendu ' + (k + 1) + ', affiché ' + (e.k + 1)); if (!k) { var pts = await J.eval(function () { return document.querySelectorAll('#pts i').length; }); J.verifie(pts === nb, pts + ' défis au lieu de ' + nb); }
     await J.controle(n); await defi(J, e.d, n, J.age >= 9 || k === 0);
     await J.attendre(function (q) { return document.body.dataset.ecran === 'fete' || window.Hasard.encours.k !== q; }, k, 'la suite du défi ' + n, 20000);
   }

@@ -48,7 +48,7 @@
   <section id="carte" class="panneau" hidden>
     <h2 id="carteTitre">Les étapes</h2>
     <ol id="etapes"></ol>
-    <div class="choix"><button type="button" id="changer">Changer d’âge</button></div>
+    <div class="choix"><button type="button" class="serie" id="plusFacile" hidden>Étapes plus faciles</button><button type="button" class="serie" id="plusDifficile" hidden>Étapes plus difficiles</button><button type="button" id="changer">Changer d’âge</button></div>
   </section>
 
   <section id="jeu" hidden>
@@ -79,6 +79,7 @@
     <h2>La roue a fait tout son tour&nbsp;!</h2>
     <p id="finTexte"></p>
     <div class="choix">
+      <button type="button" id="finPlus" class="grand" hidden>Étapes plus difficiles</button>
       <button type="button" id="finCarte">Rejouer une étape</button>
       <button type="button" id="finAge">Changer d’âge</button>
       <a href="../jeux/">Retour aux jeux</a>
@@ -90,6 +91,8 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="dates.js"></script>
+<script src="petits.js"></script>
+<script src="grands.js"></script>
 <script src="dessin.js"></script>
 <script src="jeu.js"></script>
 </body>

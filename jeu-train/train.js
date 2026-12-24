@@ -774,7 +774,7 @@ function garde() {
   try { var v = JSON.parse(localStorage.getItem('train-voyage') || 'null');
     if (v && (v.age === '4' || v.age === '7') && v.etape === Math.floor(v.etape) && v.etape >= 1 && v.etape <= 9) {
       if (!joueur() || v.debut !== Math.floor(v.debut) || v.debut < 0 || v.debut > SUITES[v.age].length - 10) v.debut = BASE[v.age];      // un voyage gardé par l'ancienne version : ses étapes d'origine
-      if (!joueur() || !JR.palier || JR.palier(joueur()) === v.age) return v; }
+      return v; }      // même si l'enfant a changé de niveau en route : un voyage commencé se finit
   } catch (e) { /* illisible : comme s'il n'y avait rien */ }
   return null;
 }

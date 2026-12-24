@@ -221,6 +221,23 @@ svg.mini * { animation: none !important; }
 .carte.choisie { background: #fff1cc; border-color: var(--rouge); transform: translateY(-6px) rotate(-2deg); box-shadow: 0 11px 0 var(--encre); }
 .carte.vole { position: relative; z-index: 9; cursor: grabbing; box-shadow: 0 14px 0 rgba(42, 33, 64, .28); transition: none; will-change: transform; }
 
+/* ---------- Les séries d'un joueur : 3 ans (deux images), 9 à 12 ans (l'enquête) ---------- */
+.series { flex: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; padding-top: 10px; } .series .petit { font-size: 15px; min-height: 44px; }
+.lue { outline: 5px solid var(--or); outline-offset: 2px; }
+.deux { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 10px; }
+.choix2 { display: flex; justify-content: center; gap: clamp(14px, 4vw, 48px); }
+.carte.grande { width: min(38vw, 40vh, 320px); aspect-ratio: 1; padding: 4%; } .carte.grande.non { opacity: .3; }
+.enquete { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(8px, 1.6vh, 18px); }
+.enquete.avec-doc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(10px, 2vw, 26px); }
+.cote-question { display: flex; flex-direction: column; justify-content: center; gap: clamp(8px, 2vh, 20px); }
+.enquete .question-vie { font-size: clamp(17px, calc(var(--u) * 2.4), 26px); line-height: 1.2; } .enquete .question-vie b { color: var(--rouge); }
+.enquete .reponses { grid-template-columns: 1fr; } .enquete:not(.avec-doc) .reponses { width: min(100%, 44em); margin: 0 auto; } .enquete:not(.avec-doc) .reponses.r4 { grid-template-columns: 1fr 1fr; }
+.enquete .carte.reponse, .enquete .carte.reponse.sans { min-height: 48px; padding: 8px 14px; font-size: clamp(15px, calc(var(--u) * 1.9), 20px); }
+.document { background: #fffaf0; border: 3px solid var(--laiton2); border-radius: 14px; padding: 12px 14px; font-size: clamp(14px, calc(var(--u) * 1.8), 19px); line-height: 1.32; box-shadow: 4px 5px 0 rgba(176, 125, 36, .35); }
+.document h3 { font-size: 1.2em; margin-bottom: .25em; color: var(--laiton2); filter: brightness(.7); } .document p + p { margin-top: .4em; } .document small { display: block; margin-top: .5em; font-size: 12px; opacity: .75; }
+.document table { width: 100%; border-collapse: collapse; } .document th, .document td { border: 2px solid #e0c890; padding: .25em .45em; text-align: left; vertical-align: top; } .document th { background: var(--papier2); }
+.carte.image small { font-weight: 800; font-size: .95em; color: var(--turq2); filter: brightness(.75); } .case small sup, .carte sup { font-size: .7em; line-height: 0; }
+
 /* ---------- Voiles : le voyage, la fin de mission, le carnet ---------- */
 .voile > * { margin: auto; }
 .voile { position: fixed; inset: 0; z-index: 60; display: flex; background: rgba(19, 16, 40, .8); padding: var(--marge); overflow-y: auto; }
@@ -270,6 +287,9 @@ svg.mini * { animation: none !important; }
   #aide-tableau { min-height: 3.4em; }
 }
 @media (max-height: 460px) {
+  .enquete .carte.reponse, .enquete .carte.reponse.sans { min-height: 44px; padding: 3px 10px; font-size: 13.5px; } .enquete .question-vie { font-size: 15px; } .document { font-size: 12.5px; padding: 6px 8px; } .document h3 { font-size: 14px; } .enquete, .cote-question { gap: 6px; }
+  .carte.grande { width: min(30vw, 44vh); } .deux { gap: 4px; }
+  .epoques:has(+ .series:not([hidden])) .epoque { flex-wrap: nowrap; padding: 4px 8px; } .epoques:has(+ .series:not([hidden])) .epoque-bouton { flex-wrap: nowrap; flex: 0 1 auto; min-width: 0; } .epoques:has(+ .series:not([hidden])) .epoque-nom { font-size: 14px; min-width: 0; } .epoques:has(+ .series:not([hidden])) .hublot-mini { flex: none; } .epoques:has(+ .series:not([hidden])) .pastilles { flex: none; gap: 5px; } .series { padding-top: 6px; }
   .mascotte-consigne { display: none; } .sur-titre, .accroche { display: none; }
   .epoque { flex-direction: row; flex-wrap: wrap; column-gap: 8px; } .epoque-bouton { flex-direction: row; flex-wrap: wrap; justify-content: center; column-gap: 8px; width: auto; } .epoque-nom { margin-top: 0; }
   .hublot-mini { width: clamp(52px, 17vh, 80px); border-width: 4px; } .epoque-quand { display: none; }
@@ -278,6 +298,7 @@ svg.mini * { animation: none !important; }
   .tableau { padding: 6px 10px; } .ordre, .vie, .frise { gap: 4px; } .pioche { min-height: 0; gap: 8px; }
   .case, .carte.image, .frise.n6 .case, .frise.n6 .carte.image { width: clamp(60px, 21vh, 100px); font-size: 10.5px; padding: 3px; border-radius: 14px; } .case { aspect-ratio: 1; } .case > b { font-size: 2em; } .case small { font-size: 1em; line-height: .9; } .case > svg { width: 56%; } .carte.image > svg { width: 66%; } .vignette { width: 64%; border-width: 3px; }
   .frise .borne { font-size: 15px; line-height: 1; } .cases { padding: 4px; }
+  .frise.repere.n5 .case, .frise.repere.n5 .carte.image { width: clamp(60px, 18.4vh, 100px); } #aide-tableau { flex: none; }
   #aide-tableau { min-height: 0; margin-top: 4px; } .aide { font-size: 13.5px; padding: 4px 8px; border-radius: 16px; } .fermer { width: 44px; height: 44px; box-shadow: 0 2px 0 var(--encre); } .raisons { gap: 6px; margin-top: 4px; } .raison { padding: .2em .7em; min-height: 44px; border-radius: 12px; }
   /* la question de l'enquête tient dans le hublot : pas de mascotte, et la mauvaise raison laisse sa place à l'explication */
   .aide.question .aide-tete, .aide.question .raison.non { display: none; } #aide-scene { width: 97%; top: 2%; max-height: 96%; }
@@ -290,6 +311,8 @@ svg.mini * { animation: none !important; }
   .epoques { grid-template-columns: repeat(2, 1fr); grid-auto-rows: auto; flex: none; } .hublot-mini { width: clamp(84px, 26vw, 170px); }
   .habille { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: space-evenly; } .mannequin svg { height: clamp(150px, 32vh, 400px); }
   .reponses { grid-template-columns: 1fr; } .carte.reponse { flex-direction: row; justify-content: flex-start; text-align: left; min-height: 64px; } .carte.reponse > svg { width: 52px; } .carte.reponse.sans { padding-left: 16px; }
+  .enquete.avec-doc { grid-template-columns: 1fr; align-content: space-evenly; }
+  .epoques:has(+ .series:not([hidden])) .hublot-mini { width: clamp(64px, min(26vw, 9.6vh), 170px); }
   .pages { grid-template-columns: 1fr; }
   .frise .borne, .ordre .borne { display: none; } .cases { flex-wrap: wrap; justify-content: center; background: none; }
   .frise.n6 .case, .frise.n6 .carte.image { width: clamp(80px, 27vw, 150px); }

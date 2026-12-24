@@ -25,7 +25,7 @@
   function saine(lu) {
     lu = objet(lu);
     var e = { son: lu.son !== false, main: lu.main === 'g' ? 'g' : 'd', prenom: propre(typeof lu.prenom === 'string' ? lu.prenom : ''), fait: {}, cours: {}, ecrit: {}, carnet: {} };
-    ['4', '7'].forEach(function (a) {
+    ['3', '4', '7', '9'].forEach(function (a) {      // 3 et 9 : les toutes premières pages et les grandes pages, gardées à part
       var f = objet(objet(lu.fait)[a]), c = objet(objet(lu.cours)[a]), ec = objet(objet(lu.ecrit)[a]), ca = objet(objet(lu.carnet)[a]), ids = {}, n;
       e.fait[a] = {}; e.cours[a] = {}; e.ecrit[a] = {}; e.carnet[a] = {};
       M.ETAPES[a].forEach(function (et) {
@@ -38,7 +38,7 @@
     });
     return e;
   }
-  var NOM_PHASE = { pointille: 'Je repasse', cote: 'Je copie', memoire: 'Tout seul', dictee: 'J’écoute, j’écris' };
+  var NOM_PHASE = { pointille: 'Je repasse', cote: 'Je copie', memoire: 'Tout seul', dictee: 'J’écoute, j’écris', question: 'Je réfléchis', copie: 'Je lis, je cache' };
   var etat = saine(null);
   function garde() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { } }
   (function () {
@@ -46,6 +46,28 @@
     try { brut = localStorage.getItem(CLE); if (brut !== null) etat = saine(JSON.parse(brut)); } catch (e) { etat = saine(null); }
     if (brut !== null && JSON.stringify(etat) !== brut) garde();
   })();
+
+  // ---------- le niveau du joueur ----------
+  // Sans joueur, rien ne change : deux séries. Avec un joueur, son niveau (Joueurs.difficulte(), qui se lit comme un âge) ouvre aussi les toutes
+  // premières pages (petits.js) et les grandes pages (grands.js), et dit par quelle page commencer.
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function petit() { return age === '3' || age === '4'; }
+  function parle() { var j = joueur(); return petit() || !!j && +j.age < 6; }      // un petit qui a un haut niveau ne sait pas forcément lire : tout lui est dit
+  function commence(a) { return Object.keys(etat.fait[a]).length + Object.keys(etat.cours[a]).length > 0; }
+  function fini7() { return M.ETAPES['7'].every(function (e) { return e.prenom || etat.fait['7'][e.id]; }); }
+  function grandes() { return !!joueur() && (cran() >= 8.8 || fini7() || commence('9') && cran() >= 8.2); }
+  function porte(a) { return a === '4' && joueur() && cran() < 4 ? '3' : a === '7' && grandes() ? '9' : a; }
+  function autreSerie() {                // le bouton discret : la série d'avant, ou celle d'après quand elle est ouverte
+    if (!joueur()) return null;
+    return age === '9' ? ['7', 'Les pages d’avant'] : age === '3' ? ['4', 'Les pages d’après'] : age === '7' ? (grandes() || commence('9') ? ['9', 'Les grandes pages'] : null) : cran() < 5 || commence('3') ? ['3', 'Les pages d’avant'] : null;
+  }
+  function avanceDe(a) {                 // combien de pages de cette série sont ouvertes d'avance : le moteur garde un seul compte par porte, on lui donne donc les deux séries à la suite
+    if (!joueur() || !JR.avance) return 0;
+    var bas = petit() ? '3' : '7', haut = petit() ? '4' : '9', n = JR.avance(M.NIVEAUX[bas].concat(M.NIVEAUX[haut])), l = M.NIVEAUX[bas].length;
+    return a === bas ? Math.min(n, l - 1) : Math.max(0, n - l);
+  }
 
   // ---------- sons doux ----------
   var ctx = null, sortie = null, frotte = null;
@@ -146,7 +168,7 @@
   function ecran(nom) {
     document.body.dataset.ecran = nom;
     ['accueil', 'sommaire', 'ecrire', 'fin', 'carnet', 'prenom'].forEach(function (s) { $(s).hidden = s !== nom; });
-    $('maison').hidden = nom === 'accueil'; $('reecouter').hidden = nom !== 'sommaire' || age !== '4' || !window.speechSynthesis;
+    $('maison').hidden = nom === 'accueil'; $('reecouter').hidden = nom !== 'sommaire' || !parle() || !window.speechSynthesis;
     stopDemo(); crayon(0); clearTimeout(minuterie); if (window.speechSynthesis && nom !== 'ecrire') { try { speechSynthesis.cancel(); } catch (e) { } }
     if (nom !== 'ecrire') { $('perles').innerHTML = ''; window.scrollTo(0, 0); }
   }
@@ -161,7 +183,7 @@
   }
   [].forEach.call(document.querySelectorAll('.mainB'), function (b) { b.addEventListener('click', function () { audio(); SON.clic(); etat.main = b.dataset.main; garde(); majMain(); }); });
   function accueil() { ecran('accueil'); consigne('Mon cahier d’écriture'); $('etiqPrenom').textContent = etat.prenom || ''; majMain(); }
-  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { audio(); SON.clic(); age = b.dataset.age; document.body.dataset.age = age; sommaire(); }); });
+  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { audio(); SON.clic(); age = porte(b.dataset.age); sommaire(); }); });
 
   // ---------- le prénom ----------
   function propre(txt) {                 // ne garde que ce qu'on sait écrire
@@ -174,7 +196,7 @@
   function prenomCur() { return etat.prenom.split('-').map(function (p) { var a = p[0].toUpperCase(); return ((M.MAJ[a] || M.MAJ_ACC[a]) ? a : p[0].toLowerCase()) + p.slice(1).toLowerCase(); }).join('-'); }
   function fichesPrenom() {
     if (!etat.prenom) return [];
-    return age === '4' ? [M.fiche('caps', prenomCap(), etat.prenom, 'Ton prénom : ' + etat.prenom + '.')] : [M.fiche('cur', prenomCur(), etat.prenom, 'Ton prénom : ' + etat.prenom + '.')];
+    return petit() ? [M.fiche('caps', prenomCap(), etat.prenom, 'Ton prénom : ' + etat.prenom + '.')] : [M.fiche('cur', prenomCur(), etat.prenom, 'Ton prénom : ' + etat.prenom + '.')];
   }
   var apresPrenom = null;
   function ecranPrenom(suite) {
@@ -201,18 +223,22 @@
   // ---------- le sommaire : les étapes ----------
   function fichesDe(e) { return e.prenom ? fichesPrenom() : e.fiches; }
   function sommaire() {
-    ecran('sommaire'); consigne('Choisis ta page', age + ' ans');      // (« … d’écriture » était coupé sur un téléphone)
+    document.body.dataset.age = petit() ? '4' : '7';
+    ecran('sommaire'); consigne('Choisis ta page', joueur() ? '' : age + ' ans');      // (« … d’écriture » était coupé sur un téléphone)
     var s = '', suivante = -1;
-    M.ETAPES[age].forEach(function (e, i) { if (suivante < 0 && !etat.fait[age][e.id]) suivante = i; });
+    var debut = avanceDe(age), libres = M.ETAPES[age].map(function (e, i) { return i; }).filter(function (i) { return !etat.fait[age][M.ETAPES[age][i].id]; });
+    if (libres.length) suivante = libres.filter(function (i) { return i >= debut; })[0]; if (suivante === undefined) suivante = libres[0];      // les pages d'avant restent là, pour qui veut
     M.ETAPES[age].forEach(function (e, i) {
-      var fs = fichesDe(e), f = fs[0] || M.fiche(age === '4' ? 'caps' : 'cur', age === '4' ? 'MOI' : 'moi'), fait = etat.fait[age][e.id], enCours = etat.cours[age][e.id] || 0;
+      var fs = fichesDe(e), f = e.vue ? M.fiche('cur', e.vue) : fs[0] || M.fiche(petit() ? 'caps' : 'cur', petit() ? 'MOI' : 'moi'), fait = etat.fait[age][e.id], enCours = etat.cours[age][e.id] || 0;
       s += '<button type="button" class="etape' + (fait ? ' faite' : '') + (i === suivante ? ' atoi' : '') + '" data-i="' + i + '" style="animation-delay:' + (i * 0.03) + 's"><i class="num">' + (i + 1) + '</i>' + mini(f) +
         '<b>' + e.titre + '</b><span>' + (e.prenom && etat.prenom ? etat.prenom : e.sous) + '</span>' +
         (fait ? '<svg class="coche" viewBox="0 0 24 24" role="img" aria-label="Page terminée"><circle cx="12" cy="12" r="11"/><path d="M6.500 12.500l3.500 3.500 7.500-8" fill="none"/></svg>' : enCours ? '<em>à continuer</em>' : i === suivante ? '<em>à toi !</em>' : '') + '</button>';
     });
     $('etapes').innerHTML = s;
     var n = Object.keys(etat.carnet[age]).length; $('nbCarnet').textContent = n ? '(' + n + ')' : '';
-    if (age === '4') dis('Choisis ta page.');
+    if (parle()) dis('Choisis ta page.');
+    var au = autreSerie(); $('autreSerie').hidden = !au; if (au) { $('autreSerie').textContent = au[1]; $('autreSerie').dataset.vers = au[0]; }
+    if (joueur() && suivante > 3) { var bt = $('etapes').querySelector('.atoi'), rb = bt && bt.getBoundingClientRect(); if (bt && rb.bottom > innerHeight) window.scrollTo(0, Math.max(0, rb.top + window.scrollY - innerHeight * 0.4)); }      // la page « à toi » se voit tout de suite
     $('changePrenom').textContent = etat.prenom ? 'Changer le prénom' : 'Mon prénom';
   }
   $('etapes').addEventListener('click', function (e) {
@@ -220,6 +246,7 @@
     audio(); SON.clic(); var et = M.ETAPES[age][+b.dataset.i];
     if (et.prenom && !etat.prenom) ecranPrenom(et); else ouvre(et);
   });
+  $('autreSerie').addEventListener('click', function () { audio(); SON.clic(); age = this.dataset.vers; sommaire(); });
   $('versCarnet').addEventListener('click', function () { audio(); SON.clic(); carnet(); });
 
   // ---------- une étape ----------
@@ -227,8 +254,9 @@
     etape = e; liste = fichesDe(e); ecrits = [];
     rang = etat.cours[age][e.id] || 0; if (rang >= liste.length) rang = 0; iPhase = 0;
     if (!rang) etat.ecrit[age][e.id] = 0;
-    ecran('ecrire'); lance();
+    titreDit = false; ecran('ecrire'); lance();
   }
+  var titreDit = true;
   function perles() {
     var s = ''; liste.forEach(function (f, i) { s += '<i class="' + (i < rang ? 'ok' : i === rang ? 'ici' : '') + '"></i>'; });
     $('perles').innerHTML = liste.length > 1 ? s : '';
@@ -244,33 +272,34 @@
   function estCur() { return F.genre === 'cur'; }
   function mesure() {
     var r = page.getBoundingClientRect(), d = Math.min(2.5, window.devicePixelRatio || 1), phase = T.phase, cur = estCur();
-    G.W = r.width; G.H = r.height; G.m = G.W < 560 ? 26 : G.W < 900 ? 46 : 70;
+    G.W = r.width; G.H = r.height; G.m = G.W < 560 ? 26 : G.W < 900 ? 46 : 70; G.q = etiquette(); G.c = age === '9' && parLettre() ? 54 : 0;
     // la réglure grandit selon ce qu'on écrit : la hauteur utile est celle de la lettre elle-même (un e : un interligne ; un f : cinq)
     var haut = cur ? Math.min(-100, F.haut) - 48 : F.genre === 'geste' ? -345 : Math.min(-300, F.haut) - 55, bas = cur ? Math.max(0, F.bas) + 48 : Math.max(0, F.bas) + 55, rH = bas - haut;
     var marge = 44, dispo = G.W - G.m - 16, l = Math.max(F.l, 60), kmax = cur ? (/ /.test(F.txt) ? 0.7 : F.txt.length > 2 ? 1.3 : 1.5) : 1.5;
+    var H = G.H - G.q - G.c;             // l'étiquette de la question, en haut, et les cases des lettres, en bas, gardent leur place
     G.deux = phase === 'cote'; G.empile = false; G.sep = 0;
     if (F.etroit) { marge = 10; kmax = 2; }
-    var kSeul = Math.min((dispo - 2 * marge) / l, G.H / rH, kmax);
+    var kSeul = Math.min((dispo - 2 * marge) / l, H / rH, kmax);
     if (!G.deux) { G.k = kSeul; }
     else {
-      var kCote = Math.min((dispo - 3 * marge) / (2 * l), G.H / rH, kmax);
+      var kCote = Math.min((dispo - 3 * marge) / (2 * l), H / rH, kmax);
       var sep = Math.max(400, Math.ceil((F.bas - Math.min(F.haut, cur ? -100 : -300) + 50) / 400) * 400),   // la ligne du dessous : 4 interlignes plus bas, 8 si le modèle a boucles et jambages
-          kPile = Math.min((dispo - 2 * marge) / l, G.H / (rH + sep), kmax);
+          kPile = Math.min((dispo - 2 * marge) / l, H / (rH + sep), kmax);
       if (kCote >= (cur && F.txt.length > 2 ? 0.97 : 0.8) * kPile) { G.k = kCote; } else { G.k = kPile; G.empile = true; G.sep = sep; }
     }
     var k = G.k, lpx = l * k, base;
     if (G.deux && !G.empile) {
-      var vide = (dispo - 2 * lpx) / 3, xa = G.m + vide, xb = G.m + 2 * vide + lpx; base = (G.H - rH * k) / 2 - haut * k;
+      var vide = (dispo - 2 * lpx) / 3, xa = G.m + vide, xb = G.m + 2 * vide + lpx; base = (H - rH * k) / 2 - haut * k + G.q;
       G.zm = { x: etat.main === 'g' ? xb : xa, y: base }; G.ze = { x: etat.main === 'g' ? xa : xb, y: base };
     } else if (G.deux) {
-      base = (G.H - (rH + G.sep) * k) / 2 - haut * k;
+      base = (H - (rH + G.sep) * k) / 2 - haut * k + G.q;
       G.zm = { x: G.m + (dispo - lpx) / 2, y: base }; G.ze = { x: G.zm.x, y: base + G.sep * k };
     } else {
-      base = (G.H - rH * k) / 2 - haut * k;
+      base = (H - rH * k) / 2 - haut * k + G.q;
       G.ze = { x: G.m + (dispo - lpx) / 2, y: base }; G.zm = null;
       if (F.etroit) G.ze.x = G.m + 10 * k;
     }
-    G.trait = age === '4' ? Math.max(6, Math.min(13, k * 15)) : Math.max(3, Math.min(6.5, k * 9));
+    G.trait = petit() ? Math.max(6, Math.min(13, k * 15)) : Math.max(3, Math.min(6.5, k * 9));
     var lw = Math.round(G.W * d), lh = Math.round(G.H * d);
     if (toile.width !== lw || toile.height !== lh) { toile.width = lw; toile.height = lh; }      // changer la taille d'un canvas le recrée : seulement si la page a changé
     c2.setTransform(d, 0, 0, d, 0, 0);
@@ -278,7 +307,7 @@
   }
   // tolérance, en unités du modèle (100 = un interligne) : large à 4 ans, jamais plus fine qu'un bout de doigt
   function tol() {
-    var base = age === '4' ? (F.genre === 'geste' ? 42 : 36) : (F.txt.length > 2 ? 21 : 19), minPx = age === '4' ? 22 : 15;
+    var base = age === '3' ? 56 : age === '4' ? (F.genre === 'geste' ? 42 : 36) : (F.txt.length > 2 ? 21 : 19), minPx = age === '3' ? 30 : age === '4' ? 22 : 15;
     base = Math.max(base, minPx / G.k);
     if (T.phase !== 'pointille') base *= 1.15;
     return base * (1 + 0.15 * Math.min(3, T.essais));
@@ -294,7 +323,7 @@
 
   function dessine() {                   // tout ce qui ne bouge pas : les lignes Seyès, le décor, le modèle
     var s = '', k = G.k, base = G.ze.y, pas = 100 * k, n, y, x;
-    if (age === '4' && F.genre !== 'geste') {            // à 4 ans, le « chemin » entre la ligne du bas et celle du haut
+    if (petit() && F.genre !== 'geste') {            // à 4 ans, le « chemin » entre la ligne du bas et celle du haut
       [G.ze, G.zm].forEach(function (z) { if (z) s += '<rect class="chemin" x="' + G.m + '" width="' + (G.W - G.m) + '" y="' + (z.y - 300 * k) + '" height="' + (300 * k) + '"/>'; });
     }
     for (n = Math.ceil(-base / pas); (y = base + n * pas) < G.H; n++) s += '<line class="' + (((n % 4) + 4) % 4 === 0 ? 'sb' : 'sf') + '" x1="0" x2="' + G.W + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>';
@@ -329,7 +358,7 @@
       else if (att.length > 1) s += fleches(att);
       var plusieurs = F.traits.length > 1 && F.traits.length < 9 && !T.libre;
       if (plusieurs) for (i = F.traits.length - 1; i > T.ti; i--) { t = F.traits[i].pts[0]; s += '<g class="num" transform="translate(' + t.x + ' ' + t.y + ') scale(' + (1 / k) + ')"><circle r="11"/><text y="5">' + (i + 1) + '</text></g>'; }
-    } else if (T.phase === 'dictee' && T.indice && !T.fini && att.length > 1) {
+    } else if (parLettre() && T.indice && !T.fini && att.length > 1) {
       var l = lettreIci(), fin = l ? Math.max(2, l.b - T.pos) : att.length - 1;
       s += '<path class="ptr ici" stroke-width="' + (ep * 0.8) + '" stroke-dasharray="0.1 ' + (ep * 2.1) + '" d="' + chemin(att.slice(0, fin + 1).map(function (p) { return { x: p.x + dx, y: p.y + dy }; })) + '"/>';
     }
@@ -380,7 +409,7 @@
   // traitsD : [points] dans le repère de la zone z ; la plume les écrit l'un après l'autre
   function demo(traitsD, z, apres) {
     stopDemo(); var moi = jeton, d = $('demo'), plume = $('plume'), fondD = $('demoFond'), zd = $('zdemo'), ti = 0, i = 0, dernier = 0, attente = 250;
-    var vit = (age === '4' ? 300 : F.txt.length > 2 ? 430 : 330) / PAS / 1000;
+    var vit = (petit() ? 300 : F.txt.length > 2 ? 430 : 330) / PAS / 1000;
     if (!d || !traitsD.length) return;
     zd.setAttribute('transform', zone(z)); d.setAttribute('stroke', T.couleur); d.setAttribute('stroke-width', G.trait / G.k); fondD.setAttribute('stroke-width', G.trait / G.k);
     fondD.setAttribute('d', '');
@@ -410,13 +439,13 @@
     var z = G.zm || G.ze, tr;
     if (G.zm) tr = F.traits.map(function (t) { return t.pts; });
     else if (T.libre) { tr = []; F.traits.forEach(function (t, i) { if (!T.faits[i] && tr.length < 2) tr.push(t.pts); }); }
-    else { tr = [T.att.map(function (p) { return { x: p.x + T.dec.x, y: p.y + T.dec.y }; })]; if (T.phase !== 'dictee') F.traits.slice(T.ti + 1).forEach(function (t) { tr.push(t.pts.map(function (p) { return { x: p.x + T.dec.x, y: p.y + T.dec.y }; })); }); }
-    if (T.phase === 'dictee') { var l = lettreIci(); if (l && tr[0].length > 1) tr[0] = tr[0].slice(0, Math.max(2, l.b - T.pos) + 1); }
+    else { tr = [T.att.map(function (p) { return { x: p.x + T.dec.x, y: p.y + T.dec.y }; })]; if (!parLettre()) F.traits.slice(T.ti + 1).forEach(function (t) { tr.push(t.pts.map(function (p) { return { x: p.x + T.dec.x, y: p.y + T.dec.y }; })); }); }
+    if (parLettre()) { var l = lettreIci(); if (l && tr[0].length > 1) tr[0] = tr[0].slice(0, Math.max(2, l.b - T.pos) + 1); }
     demo(tr, z);
   }
   function demoTrait() {                 // après une erreur : seulement le trait attendu
     var z = G.zm || G.ze, t = G.zm ? F.traits[T.ti].pts : T.att.map(function (p) { return { x: p.x + T.dec.x, y: p.y + T.dec.y }; });
-    if (T.phase === 'dictee') return;
+    if (parLettre()) return;
     demo([t], z);
   }
 
@@ -428,6 +457,7 @@
     if (f.genre === 'caps') return 'Mon prénom';
     if (etape.prenom) return 'Mon prénom';
     if (etape.id === 'dictee') return 'La dictée';
+    if (parLettre()) return etape.titre;
     if (f.txt.length === 1) return (/[A-ZÉÈÀÇ]/.test(f.txt) ? 'La majuscule ' : 'La lettre ') + f.txt;
     if (/ /.test(f.txt)) return 'La phrase';
     if (/^liaisons/.test(etape.id)) return 'Les lettres ' + f.txt;      // « vr » ou « bl » ne sont pas des syllabes
@@ -436,13 +466,18 @@
   function consignePhase() {
     var p = T.phase, g = F.genre;
     if (g === 'geste') return F.dit;
-    if (p === 'pointille') return age === '4' ? 'Repasse sur les pointillés. Pars du point vert.' : 'Repasse sur les pointillés, en partant du point vert.';
+    if (p === 'question') return 'Trouve le mot, puis écris-le en attaché.';
+    if (p === 'copie') return T.montre ? 'Lis bien. Quand tu as retenu, cache et écris.' : 'Écris de mémoire, en attaché.';
+    if (p === 'pointille') return petit() ? 'Repasse sur les pointillés. Pars du point vert.' : 'Repasse sur les pointillés, en partant du point vert.';
     if (p === 'cote') return G.empile ? 'Copie le modèle sur la ligne du dessous.' : 'Écris à côté du modèle. Pars du point vert.';
-    if (p === 'memoire') return age === '4' ? 'Maintenant sans modèle. Tu t’en souviens ?' : 'De mémoire maintenant : le modèle est caché.';
-    return 'Écoute le mot, puis écris-le lettre après lettre.';
+    if (p === 'memoire') return petit() ? 'Maintenant sans modèle. Tu t’en souviens ?' : 'De mémoire maintenant : le modèle est caché.';
+    return / /.test(F.txt) ? 'Écoute la phrase, puis écris-la sans rien oublier.' : 'Écoute le mot, puis écris-le lettre après lettre.';
   }
   function parole() {
     if (F.genre === 'geste') return F.dit;
+    if (F.q) return F.q.dit;
+    if (T.phase === 'copie') return T.montre ? F.txt + ' … Lis bien, cache la phrase, puis écris-la de mémoire.' : 'Écris la phrase de mémoire.';
+    if (T.phase === 'dictee' && / /.test(F.txt)) return 'Écris la phrase : ' + F.txt + ' … À la fin, ' + ({ '?': 'un point d’interrogation', '!': 'un point d’exclamation', '.': 'un point' }[F.txt.slice(-1)]) + (/,/.test(F.txt) ? ', et une virgule au milieu' : '') + '.';
     if (T.phase === 'dictee') return 'Écris le mot : ' + F.txt + '.';
     var nom = F.dit || (nomFiche(F) + '.');
     if (F.genre === 'cur' && F.txt.length > 1 && !F.dit && !etape.prenom) nom = F.txt + (/ /.test(F.txt) ? '' : '.');
@@ -465,19 +500,40 @@
     g.traits = garde; g.l = Math.max(480, l + 40); g.etroit = true; g.libre = f.libre && garde.length > 1;
     return g;
   }
+  // ---------- écrire sans modèle : une question, une dictée, une phrase cachée ----------
+  function parLettre() { return !!T && (T.phase === 'dictee' || T.phase === 'question' || T.phase === 'copie'); }      // on avance lettre par lettre, les cases se remplissent
+  function etiquette() {                 // le texte de la question en haut de la page ; rend la place qu'il prend
+    var b = $('question'), t = T.phase === 'copie' ? (T.montre ? F.txt : 'À toi, de mémoire !') : F.q ? (T.fini ? F.q.oui : F.q.texte) : '';
+    b.hidden = !t; document.body.classList.toggle('avecQuestion', !!t); if (!t) { $('questionTxt').textContent = ''; return 0; }
+    b.classList.toggle('trouve', T.fini && !!F.q); b.classList.toggle('phrase', !!T.montre); b.style.minHeight = '';
+    if (T.phase !== 'copie' && !T.fini) { $('questionTxt').textContent = nb(F.q.oui); T.hq = b.offsetHeight; }      // la règle, plus longue, prendra la même place : la page ne bouge pas quand elle arrive
+    $('questionTxt').textContent = nb(t); $('cache').hidden = !T.montre; if (T.phase === 'copie' && T.montre) T.hq = b.offsetHeight;
+    T.hq = Math.max(T.hq || 0, b.offsetHeight); b.style.minHeight = T.hq + 'px'; $('conseil').style.top = T.hq + 16 + 'px'; return T.hq + 10;
+  }
+  function nb(t) { return t.replace(/« /g, '«\u00a0').replace(/ ([»?!:;])/g, '\u00a0$1'); }      // jamais un guillemet ou un « ? » seul au début d'une ligne
+  function cacheTout() { if (!T || !T.montre) return; T.montre = false; clearTimeout(minuterie); tais(); etiquette(); $('question').classList.add('cachee'); consigne(nomFiche(F), consignePhase()); conseil(''); if (parle()) dis(parole()); }
+  $('cache').addEventListener('click', function () { audio(); SON.clic(); cacheTout(); });
+  // ce qu'on dira au moteur commun : une fois par fiche jamais réussie, à la fin de sa dernière phase
+  var bilan = { f: null };
+  function rangPhase(p) { return etape.phases.indexOf(p) + (p === 'pointille' ? 0 : 1); }
+  function neuve(f) { var o = etat.carnet[age][etape.id + '/' + f.id]; return !etat.fait[age][etape.id] && !(o && (o.r || 0) >= rangPhase(etape.phases[etape.phases.length - 1])); }
+  function rendCompte() {      // un geste refusé n'est pas encore une erreur (une main tremble) ; un mauvais mot, un mauvais accent ou une lettre montrée, si
+    if (!bilan.neuve || !joueur() || !JR.resultat) return; bilan.neuve = false; JR.resultat(bilan.fautes < 2 && !bilan.faux);
+  }
   function lance() {                     // ouvre la fiche « rang » à la phase « iPhase »
     F = liste[rang];
     if (F.genre === 'geste') { var rp = page.getBoundingClientRect(); if (rp.width < 1.05 * rp.height) F = etroit(F); } clearTimeout(minuterie); stopDemo();
     var phase = etape.phases[iPhase];
-    T = { phase: phase, ti: 0, att: null, pos: 0, dec: { x: 0, y: 0 }, essais: 0, fautes: 0, lignes: 0, somme: 0, poids: 0, encres: [], fondus: [], fini: false, indice: false, aides: 0, taps: 0,
-      libre: !!F.libre && F.traits.length > 1, faits: {}, raison: '', couleur: age === '4' ? FEUTRES[(rang + iPhase) % FEUTRES.length] : PLUME };
+    T = { phase: phase, ti: 0, att: null, pos: 0, dec: { x: 0, y: 0 }, essais: 0, fautes: 0, lignes: 0, somme: 0, poids: 0, encres: [], fondus: [], fini: false, indice: false, aides: 0, taps: 0, montre: phase === 'copie',
+      libre: !!F.libre && F.traits.length > 1, faits: {}, raison: '', couleur: petit() ? FEUTRES[(rang + iPhase) % FEUTRES.length] : PLUME };
     T.att = F.traits[0].pts;
-    document.body.classList.remove('bravo'); page.dataset.phase = phase;
+    if (bilan.f !== F) bilan = { f: F, fautes: 0, faux: false, neuve: neuve(F) };
+    document.body.classList.remove('bravo'); page.dataset.phase = phase; $('question').classList.remove('cachee'); $('conseil').style.top = '';
     [].forEach.call($('etoiles').children, function (i) { i.className = ''; });
     conseil(''); $('eclair').hidden = true;
     mesure(); consigne(nomFiche(F), consignePhase()); dessine(); perles(); phases(); cases();
-    if (age === '4' || phase === 'dictee') dis(parole(), phase === 'dictee' ? eclair : null);
-    if (phase === 'pointille' || (phase === 'cote' && iPhase === 0)) minuterie = setTimeout(demoTout, age === '4' ? 900 : 450);
+    if (parle() || parLettre()) dis((titreDit || !parle() || petit() && age !== '3' ? '' : etape.titre + ' ') + parole(), phase === 'dictee' ? eclair : null); titreDit = true;
+    if (phase === 'pointille' || (phase === 'cote' && iPhase === 0)) minuterie = setTimeout(demoTout, petit() ? 900 : 450);
   }
   function eclair() {                    // sans voix (ou son coupé) : le mot se montre un instant, puis se cache
     if (!T || T.phase !== 'dictee' || T.fini || document.body.dataset.ecran !== 'ecrire') return;
@@ -490,23 +546,34 @@
     return null;
   }
   function cases() {                     // dictée : une case par lettre, qui se remplit quand la lettre est écrite
-    var c = $('cases'); if (T.phase !== 'dictee') { c.innerHTML = ''; return; }
-    var s = ''; F.lettres.forEach(function (l) { var ok = T.fini || l.ti < T.ti || (l.ti === T.ti && T.pos >= l.b - 2); s += '<i class="' + (ok ? 'ok' : '') + '">' + (ok ? l.ch : '') + '</i>'; });
-    c.innerHTML = s;
+    var c = $('cases'); document.body.classList.toggle('avecCases', parLettre()); if (!parLettre()) { c.innerHTML = ''; return; }
+    var s = '', n = 0, dernier = 0, large = Math.max(13, Math.min(34, Math.floor((G.W - 24) / F.txt.length) - 4));
+    F.txt.split('').forEach(function (ch) {      // une case par lettre ; un blanc entre les mots, une petite case pour chaque signe
+      if (ch === ' ') { s += '<b></b>'; return; }
+      var l = F.lettres[n], ok, ti;
+      if (l && l.ch === ch) { n++; ok = T.fini || l.ti + (l.n || 1) - 1 < T.ti || (l.ti === T.ti && !(l.n > 1) && T.pos >= l.b - 2); dernier = l.ti; }
+      else { ti = -1; F.traits.forEach(function (t, k) { if (ti < 0 && k > dernier && t.ch === ch) ti = k; }); dernier = Math.max(dernier, ti); ok = T.fini || ti >= 0 && T.ti > ti; }
+      s += '<i class="' + (ok ? 'ok' : '') + (l && l.ch === ch || !/[’,.?!]/.test(ch) ? '' : ' signe') + '">' + (ok ? ch : '') + '</i>';
+    });
+    c.innerHTML = s; c.style.setProperty('--case', large + 'px');
   }
-  function conseil(t, parle) {
+  function conseil(t, dire) {
     var c = $('conseil'); c.hidden = !t; if (!t) return;
-    c.textContent = t; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
-    if (parle !== false && age === '4') dis(t);
+    c.textContent = nb(t); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+    if (dire !== false && parle()) dis(t);
   }
   $('montre').addEventListener('click', function () {
     if (!T || T.fini) return; audio(); SON.clic(); conseil('');
-    if (T.phase === 'dictee') { T.indice = true; guides(); dis(parole(), eclair); }
+    if (T.phase === 'copie') {           // revoir la phrase : une fois sans que cela compte, ensuite c'est une aide
+      if (T.montre) return; T.revu = (T.revu || 0) + 1; if (T.revu > 1) { bilan.faux = true; T.indice = true; guides(); }
+      T.montre = true; $('question').classList.remove('cachee'); etiquette(); consigne(nomFiche(F), consignePhase()); if (parle()) dis(parole()); return;
+    }
+    if (parLettre()) { T.indice = true; bilan.faux = true; guides(); dis(parole(), T.phase === 'dictee' ? eclair : null); }
     demoTout();
   });
   $('reecouter').addEventListener('click', function () { audio(); dis('Choisis ta page.'); });
   $('ecoute').addEventListener('click', function () { if (!T) return; audio(); dis(parole(), T.phase === 'dictee' ? eclair : null); });
-  $('efface').addEventListener('click', function () { if (!T) return; audio(); SON.clic(); lance(); });
+  $('efface').addEventListener('click', function () { if (!T) return; audio(); SON.clic(); lance(); });      // les erreurs déjà faites sur cette fiche restent comptées (bilan)
   $('passe').addEventListener('click', function () { if (!T) return; audio(); SON.clic(); avance(true); });
 
   // ---------- regarder le geste ----------
@@ -615,13 +682,14 @@
   // Réglés sur des milliers de tracés simulés (outils/traces.js) : une main qui tremble fort donne au pire d = 0,3 tolérance,
   // p90 = 0,6, deb = fin = 0,65, boite = 0,9 et dir = 0,84 ; un gribouillage, un trait droit pour une courbe ou un autre trait
   // dépassent presque toujours l'un de ces seuils. Chaque refus relâche un peu la tolérance : personne ne reste coincé.
-  function seuils() { return age === '4' ? SEUILS4 : SEUILS7; }
+  function seuils() { return age === '3' ? SEUILS3 : age === '4' ? SEUILS4 : SEUILS7; }
+  var SEUILS3 = { dir: 0.52, p90: 1.9, deb: 1.9, fin: 2, boite: 2.4, ech: [0.65, 1.5], long: [0.55, 2.4] };
   var SEUILS4 = { dir: 0.62, p90: 1.8, deb: 1.6, fin: 1.8, boite: 2.2, ech: [0.7, 1.4], long: [0.6, 2] }, SEUILS7 = { dir: 0.68, p90: 1.8, deb: 1.5, fin: 1.7, boite: 2.2, ech: [0.78, 1.28], long: [0.6, 1.7] };
   function bonne(c, tl, S, fin) { return c.d <= tl && c.dir >= S.dir && c.p90 <= S.p90 * tl && c.deb <= S.deb * tl && c.boite <= S.boite * tl && (!fin || c.fin <= S.fin * tl); }
   function limites() {                   // de combien le geste peut être décalé par rapport à l'endroit prévu
     if (T.phase === 'pointille') { var t = tol() * 0.55; return { x: t, y: t }; }
     var premier = T.ti === 0 && T.pos === 0;
-    if (age === '4') return premier ? { x: 150, y: 70 } : { x: 55, y: 45 };
+    if (petit()) return premier ? { x: 150, y: 70 } : { x: 55, y: 45 };
     return premier ? { x: F.txt.length > 2 ? 120 : 90, y: 36 } : { x: 48, y: 30 };
   }
   function attenduDe(i) { var d = T.dec; return (i === T.ti ? T.att : F.traits[i].pts).map(function (p) { return { x: p.x + d.x, y: p.y + d.y }; }); }
@@ -645,6 +713,25 @@
     return 'Pars du point vert.';
   }
 
+  // Le mot écrit n'est-il pas l'un des pièges de la question ? On mesure le trait de l'enfant contre chaque mauvaise réponse, au même endroit du mot :
+  // il faut qu'il lui ressemble nettement plus qu'à la bonne. r : la mesure contre la bonne réponse, si elle a été acceptée.
+  function piege(U, r, tl, lim, S) {
+    if (!F.q || !parLettre()) return ''; var trouve = '', dm = r ? Math.min(0.85 * r.d, r.d - 1.5) : tl, ici = T.att[0];
+    Object.keys(F.q.pieges).forEach(function (mot) {
+      var tr = M.mot(mot).traits, t = tr[T.ti], E, c; if (!t || t.pts.length < 2 || t.g !== 'fil') return;
+      if (T.pos && !(t.pts[T.pos] && dist(t.pts[T.pos], ici) < 6)) return;
+      E = t.pts.slice(T.pos).map(function (p) { return { x: p.x + T.dec.x, y: p.y + T.dec.y }; }); if (E.length < 12) return;
+      c = forme(U, E, lim, S.ech); if (bonne(c, tl, S, true) && c.ratio > 0.8 && c.ratio < 1.35 && c.d < dm) { dm = c.d; trouve = mot; }
+    });
+    return trouve;
+  }
+  // L'accent posé est-il le bon ? aigu : il descend vers la gauche ; grave : vers la droite ; circonflexe : une pointe en haut
+  function quelAccent(P) {
+    var a = P[0], b = P[P.length - 1], h = hautBas(P).haut, l = Math.abs(b.x - a.x), v = Math.abs(b.y - a.y);
+    if (Math.min(a.y, b.y) - h > 0.22 * Math.max(8, l) && Math.min(a.y, b.y) - h > 0.5 * v) return 'circ';
+    if (v < 0.35 * l) return 'plat'; return (b.x - a.x) * (b.y - a.y) < 0 ? 'aigu' : 'grave';
+  }
+  var DIT_ACCENT = { aigu: 'Ici, c’est un accent aigu : il part d’en haut à droite.', grave: 'Ici, c’est un accent grave : il part d’en haut à gauche.', circ: 'Ici, c’est un accent circonflexe : un petit chapeau pointu.' };
   function juge(c) {
     var U = [], i, p = c.p; for (i = 0; i < p.length; i += 3) U.push({ x: p[i], y: p[i + 1] });
     var tl = tol(), lim = limites(), E, r, cible = T.ti, Lu = longueur(U);
@@ -661,7 +748,10 @@
       if (dist(cu, E[0]) <= rayon && Lu <= Math.max(70, 26 / G.k)) return { ok: true, complet: true, d: dist(cu, E[0]) * 0.4, t: { x: 0, y: 0 }, pts: [cu] };
       return { ok: false, raison: 'point' };
     }
-    var petitTrait = (E.length - 1) * PAS * G.k < 34;
+    var petitTrait = (E.length - 1) * PAS * G.k < 34, signe = F.traits[cible];
+    if (age === '9' && T.phase !== 'pointille' && signe.g === 'ap' && E.length > 3 && hautBas(E).bas < -105 && Lu * G.k >= 5) {      // un accent (la barre du t, elle, est à -100)
+      var ac = quelAccent(E), av = quelAccent(U); if (ac !== 'plat' && av !== ac) return { ok: false, raison: 'accent', faux: av !== 'plat', texte: DIT_ACCENT[ac] };
+    }
     if (Lu < (petitTrait ? 3 / G.k : Math.max(10, 7 / G.k))) return { ok: false, raison: 'rien' };
     if (petitTrait) {                    // un tout petit trait à l'écran (barre du t, accent) : sa place et son sens suffisent
       var cE = milieu(E), cU = milieu(U), sE = { x: E[E.length - 1].x - E[0].x, y: E[E.length - 1].y - E[0].y }, sU = { x: U[U.length - 1].x - U[0].x, y: U[U.length - 1].y - U[0].y };
@@ -681,13 +771,14 @@
     var corde = { x: E[r.j].x - E[0].x, y: E[r.j].y - E[0].y }, cu2 = { x: U[U.length - 1].x - U[0].x, y: U[U.length - 1].y - U[0].y };
     var envers = Math.hypot(corde.x, corde.y) > 30 && (corde.x * cu2.x + corde.y * cu2.y) < 0;
     if (envers) bon = false;
+    var pg = piege(U, bon && !envers ? r : null, tl, lim, S); if (pg) return { ok: false, raison: 'piege', faux: true, texte: F.q.pieges[pg] };
     if (bon && r.tourne && T.essais < 2) return { ok: false, raison: 'sens', texte: 'Tu tournes dans le mauvais sens. Regarde bien le geste, puis à toi.' };
     if (bon) {
       var note = r.d + 0.8 * tl * Math.abs(1 - r.s);                     // pour les étoiles : l'écart, et la taille si elle n'y est pas
       if (r.j === E.length - 1) {
         var lg = T.lignes < 2 ? lignes(U, E) : '';
         if (lg) return { ok: false, raison: 'ligne', texte: lg };
-        if (age === '4' && T.phase !== 'pointille' && F.genre !== 'geste' && T.lignes < 1) { var hu = hautBas(U), he = hautBas(E); if (he.bas - he.haut > 200 && (hu.bas - hu.haut) < 0.6 * (he.bas - he.haut)) return { ok: false, raison: 'ligne', texte: 'Plus grand ! De la ligne du bas jusqu’à la ligne du haut.' }; }
+        if (petit() && T.phase !== 'pointille' && F.genre !== 'geste' && T.lignes < 1) { var hu = hautBas(U), he = hautBas(E); if (he.bas - he.haut > 200 && (hu.bas - hu.haut) < 0.6 * (he.bas - he.haut)) return { ok: false, raison: 'ligne', texte: 'Plus grand ! De la ligne du bas jusqu’à la ligne du haut.' }; }
         return { ok: true, complet: true, d: note, t: r.t };
       }
       // l'enfant a levé le crayon en chemin : on garde ce morceau s'il est assez long, et on repart de là
@@ -702,8 +793,8 @@
     if (rl.d <= tl && rl.dir >= S.dir && rl.p90 <= S.p90 * tl && rl.ratio > 0.4 && rl.ratio < 2.2) {
       if (estCur()) { var l2 = lignes(U, E); if (l2) return { ok: false, raison: 'ligne', texte: l2 }; }
       if (dist(U[0], E[0]) > Math.max(lim.x, lim.y) + tl * 1.2) return { ok: false, raison: 'depart', texte: ou(E) };
-      if (rl.s > 1.3 || rl.sy > 1.3) return { ok: false, raison: 'taille', texte: age === '4' ? 'C’est ça ! Mais plus grand, sur tout le chemin.' : 'C’est la bonne forme, mais trop petite. Regarde les lignes.' };
-      if (rl.s < 0.77 || rl.sy < 0.77) return { ok: false, raison: 'taille', texte: age === '4' ? 'C’est ça ! Mais moins grand, reste sur le chemin.' : 'C’est la bonne forme, mais trop grande. Regarde les lignes.' };
+      if (rl.s > 1.3 || rl.sy > 1.3) return { ok: false, raison: 'taille', texte: petit() ? 'C’est ça ! Mais plus grand, sur tout le chemin.' : 'C’est la bonne forme, mais trop petite. Regarde les lignes.' };
+      if (rl.s < 0.77 || rl.sy < 0.77) return { ok: false, raison: 'taille', texte: petit() ? 'C’est ça ! Mais moins grand, reste sur le chemin.' : 'C’est la bonne forme, mais trop grande. Regarde les lignes.' };
     }
     if (dist(U[0], E[0]) > Math.max(lim.x, lim.y) + tl * 1.2 && dist(U[0], E[0]) > 0.3 * Lu) return { ok: false, raison: 'depart', texte: ou(E) };
     if (r.ratio <= 0.55) return { ok: false, raison: 'bout' };
@@ -719,7 +810,7 @@
     var dt = Math.max(1, ev.timeStamp - c.t), v = d / dt, e;
     c.t = ev.timeStamp;
     if (ev.pointerType === 'pen' && ev.pressure > 0 && ev.pressure !== 0.5) e = 0.55 + 0.9 * ev.pressure;
-    else if (age === '7') e = 0.95 + 0.33 * (p.y - ly) * G.k / d - Math.min(0.16, v * 0.08);   // la plume : des pleins en descendant, des déliés en montant
+    else if (!petit()) e = 0.95 + 0.33 * (p.y - ly) * G.k / d - Math.min(0.16, v * 0.08);   // la plume : des pleins en descendant, des déliés en montant
     else e = 1.12 - Math.min(0.34, v * 0.16);                           // le feutre : le trait s'affine un peu quand la main va vite
     e = c.e + (e - c.e) * 0.35; c.e = e;
     // on ne dessine que le petit bout nouveau
@@ -737,6 +828,7 @@
   }
   toile.addEventListener('pointerdown', function (ev) {
     if (!T || T.fini || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    if (T.montre) { ev.preventDefault(); audio(); cacheTout(); return; }      // le doigt posé pour écrire cache la phrase
     if (ev.pointerType === 'pen') dernierStylet = ev.timeStamp;
     // la paume : un doigt qui se pose pendant ou juste après le stylet, ou un contact très large, n'écrit pas
     if (ev.pointerType === 'touch' && (ev.timeStamp - dernierStylet < 1500 || ev.width > 64 || ev.height > 64)) return;
@@ -769,15 +861,16 @@
     if (v.ok) return reussi(c, v);
     if (v.raison === 'rien') {           // un simple tapotement : ce n'est pas une faute, mais l'enfant ne sait peut-être pas quoi faire : on lui montre
       encre(); T.taps = (T.taps || 0) + 1; T.aides++;
-      if (T.taps >= 2) conseil(age === '4' ? 'Pose ton doigt sur le point vert, et glisse sans le lever.' : 'Pose ton doigt ou ton stylet sur le point vert, puis glisse pour écrire.');
-      if (T.phase === 'dictee') { if (T.taps >= 2) { T.indice = true; guides(); } return; }
+      if (T.taps >= 2) conseil(petit() ? 'Pose ton doigt sur le point vert, et glisse sans le lever.' : 'Pose ton doigt ou ton stylet sur le point vert, puis glisse pour écrire.');
+      if (parLettre()) { if (T.taps >= 2) { T.indice = true; guides(); } return; }
       minuterie = setTimeout(demoTrait, 350); return;
     }
     // pas encore : l'encre pâlit, un conseil, et on remontre le bon geste. Jamais de punition.
-    T.essais++; T.fautes++; T.aides++; T.taps = 0; if (v.raison === 'ligne') T.lignes++; T.raison = v.raison; faitPalir(c.p); SON.doux();
+    T.essais++; T.fautes++; T.aides++; T.taps = 0; if (v.raison === 'ligne') T.lignes++; T.raison = v.raison; faitPalir(c.p); SON.doux(); bilan.fautes++; if (v.faux) bilan.faux = true;
+    if (F.q && parLettre() && !v.texte && v.raison === 'forme') v.texte = 'Pas tout à fait. ' + F.q.aide;
     conseil(v.texte || { point: 'Pose juste un petit point, ici.', ordre: 'Pas encore celui-là : d’abord le trait du point vert.', sens: 'Dans l’autre sens ! Regarde bien, puis à toi.',
       depart: 'Pars du point vert.', bout: 'Continue jusqu’au bout du chemin.', forme: T.phase === 'pointille' ? 'Presque ! Suis bien le chemin.' : 'Presque ! Regarde encore le geste.' }[v.raison]);
-    if (T.phase === 'dictee') { if (T.essais >= 2) { T.indice = true; guides(); } return; }
+    if (parLettre()) { if (T.essais >= 2) { T.indice = true; bilan.faux = true; guides(); } return; }
     minuterie = setTimeout(demoTrait, 500);
   }
   toile.addEventListener('pointerup', leve); toile.addEventListener('pointercancel', leve);
@@ -814,14 +907,15 @@
     var q = T.poids ? T.somme / T.poids : 0.5, et = q > 0.62 && T.fautes < 2 ? 3 : q > 0.4 || T.fautes < 2 ? 2 : 1, derniere = iPhase === etape.phases.length - 1;
     T.dec0 = { x: 0, y: 0 };
     var traces = T.encres.map(function (e) { var o = []; simplifie(e.p, 2).forEach(function (p) { o.push(Math.round(p.x), Math.round(p.y)); }); return o; });
-    var cleC = etape.id + '/' + F.id, vieux = etat.carnet[age][cleC], rg = etape.phases.indexOf(T.phase) + (T.phase === 'pointille' ? 0 : 1), noteC = { t: traces, e: et, c: T.couleur, p: T.phase, r: rg };
+    var cleC = etape.id + '/' + F.id, vieux = etat.carnet[age][cleC], rg = rangPhase(T.phase), noteC = { t: traces, e: et, c: T.couleur, p: T.phase, r: rg };
     // le carnet garde la plus belle : d'abord celle écrite le plus « tout seul », puis la mieux notée
     if (!vieux || rg > (vieux.r || 0) || (rg === (vieux.r || 0) && et >= vieux.e)) { etat.carnet[age][cleC] = noteC; }
-    if (derniere) { ecrits.push({ f: F, n: noteC }); etat.cours[age][etape.id] = rang + 1; etat.ecrit[age][etape.id] = (etat.ecrit[age][etape.id] || 0) + 1; }
+    if (derniere) { ecrits.push({ f: F, n: noteC }); etat.cours[age][etape.id] = rang + 1; etat.ecrit[age][etape.id] = (etat.ecrit[age][etape.id] || 0) + 1; rendCompte(); }      // avant garde() : le moteur sait alors que ce jeu dit lui-même ses réussites
     garde();
     document.body.classList.add('bravo'); SON.bravo(); conseil('');
     [].forEach.call($('etoiles').children, function (i, k) { i.className = k < et ? 'ok' : ''; });
-    minuterie = setTimeout(function () { avance(false); }, CALME ? 1900 : 1500);
+    if (F.q) { etiquette(); dis(F.q.oui); }      // la règle : elle se lit et s'entend avant la suite ; « Passer » n'attend pas
+    minuterie = setTimeout(function () { avance(false); }, F.q ? 4200 : CALME ? 1900 : 1500);
   }
   function avance(passe) {
     clearTimeout(minuterie); document.body.classList.remove('bravo');
@@ -846,11 +940,11 @@
     var s = ''; ecrits.forEach(function (o) { s += mini(o.f, o.n.t, o.n.c, 'ecrit'); });
     $('lignes').innerHTML = s;
     var adresse = '';
-    try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(age, 'ecriture-' + age + '-' + etape.id) || ''; } catch (e) { }
+    try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(petit() ? '4' : '7', 'ecriture-' + age + '-' + etape.id) || ''; } catch (e) { }
     $('cadeau').hidden = !adresse; $('range').hidden = !!adresse; if (adresse) $('cadeau').href = adresse;
     var idx = M.ETAPES[age].indexOf(etape); $('etapeSuivante').textContent = idx < M.ETAPES[age].length - 1 ? 'La page suivante' : 'Retour aux pages';
     SON.fete(); confettis();
-    if (age === '4') dis('Bravo ! Tu as gagné un bon point. Touche le gros bouton pour continuer.');
+    if (parle()) dis('Bravo ! Tu as gagné un bon point. Touche le gros bouton pour continuer.');
   }
   function confettis() {
     if (CALME) return; var s = '', i, cs = FEUTRES.concat(['#f6c453', '#1f2f9c']);
@@ -867,12 +961,12 @@
   // ---------- le carnet des plus belles lettres ----------
   function carnet() {
     ecran('carnet'); var c = etat.carnet[age], n = Object.keys(c).length, s = '';
-    consigne('Mon carnet', n ? n + (n > 1 ? ' belles écritures' : ' belle écriture') : age + ' ans');
+    consigne('Mon carnet', n ? n + (n > 1 ? ' belles écritures' : ' belle écriture') : joueur() ? '' : age + ' ans');
     if (!n) s = '<p class="vide">Ton carnet est tout neuf. Dès que tu écris une lettre, la plus belle vient se ranger ici.</p>';
     M.ETAPES[age].forEach(function (e) {
       var fs = fichesDe(e).filter(function (f) { return c[e.id + '/' + f.id]; }); if (!fs.length) return;
       s += '<div class="feuillet"><h3>' + e.titre + '</h3><div class="rangee">';
-      fs.forEach(function (f) { var o = c[e.id + '/' + f.id]; s += '<figure>' + mini(f, o.t, o.c, 'ecrit') + '<figcaption><span class="et" aria-label="' + o.e + ' sur 3">' + '<i></i><i></i><i></i>'.slice(0, o.e * 7) + '</span>' + ({ pointille: 'repassé', cote: 'copié', memoire: 'tout seul', dictee: 'dictée' }[o.p] || '') + '</figcaption></figure>'; });
+      fs.forEach(function (f) { var o = c[e.id + '/' + f.id]; s += '<figure>' + mini(f, o.t, o.c, 'ecrit') + '<figcaption><span class="et" aria-label="' + o.e + ' sur 3">' + '<i></i><i></i><i></i>'.slice(0, o.e * 7) + '</span>' + ({ pointille: 'repassé', cote: 'copié', memoire: 'tout seul', dictee: 'dictée', question: 'trouvé', copie: 'de mémoire' }[o.p] || '') + '</figcaption></figure>'; });
       s += '</div></div>';
     });
     $('feuillets').innerHTML = s;
@@ -891,11 +985,13 @@
     },
     etat: function () {
       return { ecran: document.body.dataset.ecran, age: age, etape: etape && etape.id, fiche: F && F.id, rang: rang, nb: liste.length, phase: T && T.phase, ti: T && T.ti, pos: T && T.pos, traits: F && F.traits.length, fini: T && T.fini,
-        raison: T && T.raison, vu: T && T.vu, libre: T && T.libre, faits: T && Object.keys(T.faits).length, k: G.k, empile: G.empile, conseil: $('conseil').hidden ? '' : $('conseil').textContent, fautes: T && T.fautes, aides: T && T.aides };
+        raison: T && T.raison, vu: T && T.vu, libre: T && T.libre, faits: T && Object.keys(T.faits).length, k: G.k, empile: G.empile, conseil: $('conseil').hidden ? '' : $('conseil').textContent, fautes: T && T.fautes, aides: T && T.aides, q: F && F.q, txt: F && F.txt, montre: T && T.montre, faux: bilan.faux, mots: F && F.lettres };
     },
+    serie: function () { return M.ETAPES[age].map(function (e) { return e.id; }); },
     garde: function () { return JSON.parse(JSON.stringify(etat)); },
+    piege: function (mot) { return M.mot(mot).traits.map(function (t) { var r = toile.getBoundingClientRect(); return t.pts.map(function (p) { var q = px(p); return { x: q.x + r.left, y: q.y + r.top }; }); }); },
     // ouvre directement une fiche (âge, page, rang, phase) : pour outils/traces.js et outils/jouer.js
-    va: function (a, id, r, ph) { age = String(a); document.body.dataset.age = age; etape = M.ETAPES[age].filter(function (e) { return e.id === id; })[0]; liste = fichesDe(etape); ecrits = []; rang = r || 0; iPhase = ph || 0; ecran('ecrire'); lance(); return liste.length; }
+    va: function (a, id, r, ph) { age = String(a); document.body.dataset.age = petit() ? '4' : '7'; etape = M.ETAPES[age].filter(function (e) { return e.id === id; })[0]; liste = fichesDe(etape); ecrits = []; rang = r || 0; iPhase = ph || 0; ecran('ecrire'); lance(); return liste.length; }
   };
 
   majMain(); accueil();

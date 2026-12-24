@@ -326,3 +326,35 @@ body[data-age="4"] .carton .mot { display: none; } body[data-age="4"] .carton .p
   #panneau:has(#choix[hidden]):has(#intro[hidden]):has(#pret[hidden]) #aide { font-size: 1.25rem; line-height: 1.3; }
   .tampon b { font-size: 1.12rem; } #carnet .histoire { font-size: 1.2rem; }
 }
+
+/* ---- les étapes « grands » : figures, échelle, coordonnées, réponses dans l'ordre ---- */
+#figure { width: 100%; max-width: 640px; background: #fff; border: 3px solid var(--encre); border-radius: 18px; padding: 8px 12px 10px; flex: none; font-size: 1.08rem; line-height: 1.2; }
+#figure > b { display: block; margin-bottom: 6px; } #figure svg { display: block; width: 100%; height: auto; max-height: 34vh; }
+#figure table { width: 100%; border-collapse: collapse; } #figure th, #figure td { padding: 5px 4px; border-top: 2px solid rgba(43, 37, 64, .18); font-weight: 700; } #figure tr:first-child > * { border-top: 0; color: #1f6f95; font-size: .88em; vertical-align: bottom; } #figure th[scope="row"] { text-align: left; }
+#figure .barres { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px 10px; align-items: center; text-align: left; font-weight: 700; } #figure .barres i { display: block; height: 18px; background: #e6f4fa; border-radius: 9px; overflow: hidden; } #figure .barres u { display: block; height: 100%; background: var(--eau); border-radius: 9px; } #figure .barres em { font-style: normal; text-align: right; }
+.c-eau { fill: #4fb3e0; } .c-sol { fill: #c9a15a; stroke: #2b2540; stroke-width: 3; stroke-linejoin: round; } .c-neige { fill: #fff; stroke: #2b2540; stroke-width: 2; stroke-linejoin: round; } #figure circle { fill: var(--jaune); stroke: var(--encre); stroke-width: 3; } #figure text { font-weight: 800; font-size: 17px; fill: var(--encre); } #figure .c-lettre { text-anchor: middle; font-size: 22px; }
+.echelle rect { fill: #fff8ea; stroke: var(--encre); stroke-width: 4; } .echelle path { fill: none; stroke: #1670b8; stroke-width: 8; stroke-linecap: round; } .echelle text { font-weight: 800; font-size: 27px; text-anchor: middle; fill: var(--encre); }
+.grille { pointer-events: none; } .grille path { stroke: #2b2540; stroke-opacity: .5; stroke-width: 2.5; fill: none; } .grille .fine { stroke-opacity: .2; stroke-width: 1.6; } .grille .zero { stroke: #b3261a; stroke-opacity: .9; stroke-width: 4; } .grille text { font-weight: 800; font-size: 30px; fill: var(--encre); paint-order: stroke; stroke: #fff; stroke-width: 8px; stroke-linejoin: round; }
+.regle { stroke: #b3261a; stroke-width: 6; stroke-dasharray: 14 9; stroke-linecap: round; fill: none; pointer-events: none; }
+.numero { pointer-events: none; } .numero circle { fill: var(--menthe); stroke: var(--encre); stroke-width: 4; } .numero text { text-anchor: middle; font-weight: 800; font-size: 30px; fill: var(--encre); }
+.monde .equateur { stroke: #b3261a; stroke-width: 2.5; stroke-dasharray: 10 6; fill: none; } .monde .equateurMot { font-size: 18px; fill: #b3261a; stroke: #d3eef7; stroke-width: 5px; }
+#choix button.lu { background: #e6f4fa; outline: 5px solid var(--eau); } #choix button.pris { background: #c8f0d8; } #choix button.pris::after { content: attr(data-n); position: absolute; top: 4px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: var(--menthe); border: 3px solid var(--encre); line-height: 20px; font-size: 1rem; }
+body[data-serie="9"] #choix.mots { grid-template-columns: 1fr 1fr; } body[data-serie="9"] #choix.mots button { font-size: 1.15rem; line-height: 1.12; padding: 6px 8px; } body[data-serie="9"] #consigne { font-size: 1.35rem; }
+body[data-mode="sans"][data-serie="9"] #choix.mots { max-width: 640px; } body[data-mode="sans"][data-serie="9"] #consigne { max-width: 760px; } body[data-mode="monde"] #choix.mots { flex: 1 1 340px; max-width: 520px; width: auto; }
+#carnet .actions .discret { background: transparent; border-width: 2px; box-shadow: none; min-height: 48px; font-size: 1rem; }
+@media (max-aspect-ratio: 1/1) {
+  body[data-serie="9"] #consigne { font-size: 1.12rem; } body[data-serie="9"]:not([data-mode="sans"]) #consigne { flex-basis: 100%; } body[data-serie="9"] #choix.mots button { font-size: 1rem; min-height: 46px; } body[data-serie="9"] #intro { font-size: .9rem; } body[data-mode="monde"] #choix.mots { flex-basis: 100%; max-width: none; }
+  #figure { padding: 6px 8px 8px; font-size: .92rem; }
+}
+@media (max-aspect-ratio: 7/10) and (min-width: 700px) { body[data-serie="9"] #consigne { font-size: 1.5rem; } body[data-serie="9"] #choix.mots button { font-size: 1.25rem; min-height: 54px; } #figure { font-size: 1.2rem; padding: 10px 14px 12px; } }
+@media (max-height: 520px) {
+  body[data-serie="9"] #consigne { font-size: 1.02rem; flex-basis: 100%; } body[data-serie="9"] #choix.mots button { font-size: .95rem; min-height: 44px; padding: 3px 6px; } body[data-serie="9"] #intro { font-size: .8rem; }
+  /* couché, sans carte : la figure à gauche, la question à droite */
+  body[data-mode="sans"] #panneau:has(#figure:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 14px; align-content: center; align-items: center; }
+  body[data-mode="sans"] #figure:not([hidden]) { grid-column: 1; grid-row: 1 / span 6; } body[data-mode="sans"] #panneau:has(#figure:not([hidden])) > :not(#figure) { grid-column: 2; }
+  #figure { font-size: .8rem; padding: 5px 8px 7px; } #figure th, #figure td { padding: 3px 2px; } #figure svg { max-height: 60vh; }
+  body[data-serie="3"][data-mode="sans"] #choix { flex: 0 1 460px; margin: 0 auto; }
+  #carnet .actions .discret { min-height: 44px; font-size: .9rem; }
+}
+/* téléphone étroit : toutes les étoiles de l'étape tiennent entre les boutons */
+@media (max-width: 480px) { #progres { padding: 0 2px; gap: 3px; } #progres li { width: 13px; height: 13px; } }

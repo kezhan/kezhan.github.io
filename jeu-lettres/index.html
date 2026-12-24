@@ -51,6 +51,7 @@
 
   <section id="pages" hidden>
     <div id="fiches"></div>
+    <button type="button" id="autreSerie" hidden></button>
     <button type="button" id="versCahier" class="gros">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 4v16" fill="none"/></svg> Mon cahier <span id="nbCahier"></span>
     </button>
@@ -63,6 +64,11 @@
       <div id="marge">
         <button type="button" id="redire" aria-label="Réécouter"><b id="nom"></b></button>
         <div id="etoiles" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+      <div id="question">
+        <p id="qTxt" aria-live="polite"></p>
+        <div id="qChoix"></div>
+        <button type="button" id="qVa" class="gros" hidden>Je l’écris</button>
       </div>
       <p id="conseil" role="status" hidden></p>
       <div id="eclats" aria-hidden="true"></div>
@@ -120,6 +126,8 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="lettres.js"></script>
+<script src="petits.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

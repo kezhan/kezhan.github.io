@@ -1,0 +1,49 @@
+/* La carte de l'univers : un seul monde, Académia, et la place de chaque jeu dans ce monde. C'est le seul fichier à changer quand un jeu arrive ou déménage.
+ *
+ * L'histoire tient en trois phrases. Les Ombres ont soufflé les étincelles du savoir et les ont cachées dans tous les lieux du monde. Le héros (le joueur choisi par l'enfant)
+ * entre dans chaque lieu avec ses compagnons ; ce qu'il y apprend rallume les étincelles. Un jeu n'a donc pas besoin d'être refait : le héros y entre par un passage et en ressort au même endroit.
+ *
+ * REGIONS : id = celle d'Académia (academia/js/compagnons.js), ou un lieu de plus (id seul) ; guide = le personnage qui ouvre les passages.
+ * LIEUX : dossier du jeu : [région, ce que dit le guide avant d'entrer]. Les titres et les images restent dans ile-des-jeux/jeux.js : rien n'est écrit deux fois.
+ * node univers/verifier.js contrôle que chaque jeu a une place, et une seule. */
+var UNIVERS = {
+  regions: {
+    dojo: { nom: 'Dojo des Nombres', guide: 'sage' }, jardin: { nom: 'Jardin des Éclats', guide: 'jardiniere' }, observatoire: { nom: 'Observatoire', guide: 'forestier' },
+    albion: { nom: 'Port d’Albion', guide: 'marin' }, germania: { nom: 'Montagne de Germania', guide: 'meunier' }, duche: { nom: 'Vallée du Grand-Duché', guide: 'gardienne' },
+    ecole: { nom: 'École des Mots', guide: 'maitresse' }, kiosque: { nom: 'Kiosque à musique', guide: 'musicien' }, bourg: { nom: 'Bourg des Métiers', guide: 'boulangere' },
+    portail: { nom: 'Porte des Mondes', guide: 'passeur' }, atelier: { nom: 'Atelier des Inventions', guide: 'cheffe' }, place: { nom: 'Place des Fêtes', guide: 'marchand' }
+  },
+  lieux: {
+    'jeu-calcul': ['dojo', 'Une Ombre a mélangé tous les calculs. Aide-moi à les remettre en ordre !'], 'jeu-tables': ['dojo', 'Les tables ont perdu leurs étincelles. Viens les rallumer !'],
+    'jeu-3d-sentier': ['dojo', 'Ce sentier ne s’ouvre qu’à ceux qui comptent. On y va ?'], 'jeu-fractions': ['dojo', 'Des parts toutes pareilles, voilà le secret. Viens voir !'],
+    'jeu-monnaie': ['dojo', 'Pour bien acheter, il faut bien compter. Prends ta bourse !'], 'jeu-mesures': ['dojo', 'Plus grand ou plus petit ? Mesurons ensemble !'],
+    'jeu-hasard': ['dojo', 'La chance a ses secrets. Tentons de les comprendre !'], 'jeu-horloge': ['dojo', 'Une Ombre a déréglé les horloges. Vite, à l’heure !'],
+    'jeu-logique': ['jardin', 'Tout ici suit une règle cachée. Trouve-la !'], 'jeu-formes': ['jardin', 'Les fleurs de ce jardin ont des formes étonnantes. Regarde bien !'],
+    'jeu-pixel': ['jardin', 'Case après case, un dessin va pousser.'], 'jeu-3d-cubes': ['jardin', 'Empile les cubes, et vois ce qui apparaît !'], 'jeu-ludotheque': ['jardin', 'Un peu de réflexion, et la partie est gagnée !'],
+    'jeu-echecs': ['jardin', 'Le damier attend son champion.'], 'jeu-tresor': ['jardin', 'Une carte, un trésor : suis les indices !'], 'jeu-couleurs': ['jardin', 'L’Ombre a volé les couleurs. Rends-les au jardin !'],
+    'jeu-planetes': ['observatoire', 'Regarde là-haut : les planètes nous attendent !'], 'jeu-3d-fusee': ['observatoire', 'La fusée est prête. Il ne manque que toi !'], 'jeu-meteo': ['observatoire', 'Quel temps fera-t-il ? À toi de le deviner !'],
+    'jeu-matiere': ['observatoire', 'Glace, eau, vapeur : la matière se transforme !'], 'jeu-lumiere': ['observatoire', 'Guide la lumière, elle chasse les Ombres !'], 'jeu-microscope': ['observatoire', 'Il y a tout un monde dans une goutte d’eau. Regarde !'],
+    'jeu-corps': ['observatoire', 'Et si on visitait le corps humain ?'], 'jeu-3d-corps': ['observatoire', 'On va devenir tout petits, et voyager dans le corps !'], 'jeu-sante': ['observatoire', 'Un héros prend soin de lui. Montre-moi !'],
+    'jeu-foret': ['observatoire', 'La forêt est pleine de secrets. Suis-moi sans bruit !'], 'jeu-gardiens': ['observatoire', 'La nature a besoin de gardiens. Tu viens ?'], 'jeu-potager': ['observatoire', 'Une graine, de l’eau, du soleil : au travail !'],
+    'jeu-3d-abeilles': ['observatoire', 'Les abeilles cherchent de l’aide à la ruche.'], 'jeu-anglais': ['albion', 'Au port d’Albion, on dit « Hello » !'], 'jeu-espagnol': ['albion', 'Ce bateau part vers l’Espagne. Monte à bord !'],
+    'jeu-allemand': ['germania', 'Dans la montagne, on dit « Guten Tag » !'], 'jeu-moulin': ['germania', 'Mon moulin tourne avec les mots. Aide-moi !'], 'jeu-tour-du-monde': ['portail', 'Le grand voyage commence ici. Prends ton passeport !'],
+    'jeu-chinois': ['portail', 'Ce passage mène en Chine. Nǐ hǎo !'], 'jeu-france': ['portail', 'La France entière à visiter. En route !'], 'jeu-3d-globe': ['portail', 'Fais tourner le monde, et choisis où aller !'],
+    'jeu-histoire': ['portail', 'Ce passage remonte le temps. N’aie pas peur !'], 'jeu-3d-egypte': ['portail', 'Sable chaud et pyramides de l’autre côté !'], 'jeu-3d-chateau': ['portail', 'Un château t’attend, avec ses chevaliers.'],
+    'jeu-3d-dinos': ['portail', 'Attention où tu marches : il y a des dinosaures !'], 'jeu-3d-ocean': ['portail', 'Retiens ton souffle, on plonge !'], 'jeu-3d-safari': ['portail', 'Les animaux de la savane sont tout près.'],
+    'jeu-3d-volcan': ['portail', 'Ça gronde ! Viens voir le volcan.'], 'jeu-lecture': ['ecole', 'Les mots se sont échappés des livres. Attrape-les !'], 'jeu-lettres': ['ecole', 'Chaque lettre a sa voix. Écoute !'],
+    'jeu-ecriture': ['ecole', 'Prends ta plume, et suis le trait.'], 'jeu-orthographe': ['ecole', 'Une Ombre a changé des lettres. Corrige-les !'], 'jeu-grammaire': ['ecole', 'Les phrases sont en morceaux. Recollons-les !'],
+    'jeu-histoires': ['ecole', 'Installe-toi, je te raconte une histoire.'], 'ile-aux-mots': ['ecole', 'Une île entière faite de mots : tu veux voir ?'], 'jeu-emotions': ['ecole', 'Et toi, comment te sens-tu aujourd’hui ?'],
+    'partitions': ['kiosque', 'Le piano est accordé. À toi de jouer !'], 'jeu-orchestre': ['kiosque', 'L’orchestre attend son chef.'], 'jeu-rythmes': ['kiosque', 'Tape dans tes mains, le carnaval commence !'],
+    'jeu-solfege': ['kiosque', 'Les notes sont des petites échelles de sons.'], 'jeu-melodies': ['kiosque', 'Une chanson se cache ici. Retrouve-la !'], 'jeu-ferme': ['bourg', 'La fermière a besoin d’un coup de main.'],
+    'jeu-cuisine': ['bourg', 'Lave-toi les mains, on cuisine !'], 'jeu-patisserie': ['bourg', 'Mes gâteaux n’attendent plus que toi.'], 'jeu-metiers': ['bourg', 'Ici, chacun a son métier. Et toi, lequel ?'],
+    'jeu-pompiers': ['bourg', 'La sirène sonne à la caserne. Vite !'], 'jeu-poste': ['bourg', 'Du courrier à livrer dans tout le village !'], 'jeu-maison': ['bourg', 'Une maison, ça se range et ça se soigne.'],
+    'jeu-route': ['bourg', 'Avant de traverser, on regarde bien !'], 'jeu-metro': ['bourg', 'Le prochain métro part dans une minute.'], 'jeu-train': ['bourg', 'En voiture ! Le petit train va partir.'],
+    'jeu-aeroport': ['bourg', 'Ton avion est annoncé. Bon voyage !'], 'jeu-robot': ['atelier', 'Ce robot ne fait que ce qu’on lui dit. Parle-lui bien !'], 'jeu-codes': ['atelier', 'Un message secret est arrivé. Tu le lis ?'],
+    'jeu-internet': ['atelier', 'Suis le message, de machine en machine.'], 'jeu-circuits': ['atelier', 'Branche les fils, et que la lumière soit !'], 'jeu-engrenages': ['atelier', 'Une roue en fait tourner une autre. Essaie !'],
+    'jeu-ponts': ['atelier', 'Il faut un pont solide pour passer.'], 'jeu-3d-chantier': ['atelier', 'Mets ton casque, le chantier commence !'], 'jeu-dessin': ['atelier', 'Une feuille blanche, et tout est possible.'],
+    'jeu-artistes': ['atelier', 'Un grand peintre a laissé son atelier ouvert.'], 'jeu-studio': ['atelier', 'Silence, on tourne ! Fais ton film.'], 'jeu-olympiades': ['place', 'Les jeux sont ouverts : à vos marques !'],
+    'jeu-calendrier': ['place', 'Les jours et les mois défilent. Tu les connais ?'], 'jeu-marche-noel': ['place', 'Ça sent bon la cannelle au marché !'], 'jeu-tournee-traineau': ['place', 'Le traîneau est chargé. En route !'],
+    'jeu-flocons': ['place', 'Chaque flocon est unique. Dessine le tien !'], 'calendriers-avent': ['place', 'Une petite porte par jour, pas plus !'], 'cartes': ['place', 'Montre-moi ta collection de cartes !']
+  }
+};
+if (typeof module === 'object') module.exports = UNIVERS;

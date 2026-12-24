@@ -35,6 +35,8 @@ class Monde extends Phaser.Scene {
     ["cadenas_ouvert", ...REGIONS.map(r => "medaille_" + r.id)].forEach(n => this.load.image("ico_" + n, iconeSrc(n)));
   }
   create(){
+    this.naissance = (Monde.naissances = (Monde.naissances || 0) + 1);   // each opening of a place, for its view in 3D (js/jeu3d/monde3d.js)
+    this.cameras.main.setVisible(true);
     this.lieu = lieuDe(P()); this.ile = this.lieu === "ile"; this.interieur = maisonDuLieu(this.lieu);   // a house's room: its region
     this.quartier = quartierDuLieu(this.lieu);   // a quarter of the village (js/quartiers.js): held whole on screen, like a room
     const dedans = !!this.interieur || !!this.quartier, absent = this.ile || dedans;   // what only the first village has is absent elsewhere
@@ -294,6 +296,7 @@ class Monde extends Phaser.Scene {
   devantPorte(regionId){ this.chemin = []; this.pnjVise = null; if (this.interieur || this.quartier) this.maison.porte(regionId); else entrerMaison(regionId); }
   // a point of the world on the screen, in CSS pixels (the camera's view as it is drawn at this frame)
   ecranDe(wx, wy){
+    const e3 = typeof VUE === "object" && VUE.en3d() && VUE.moteur.ecranDe(wx, wy); if (e3) return e3;
     const c = this.cameras.main, k = c.zoom / RATIO;
     return [(wx - c.scrollX - c.width * c.originX * (1 - 1 / c.zoom)) * k, (wy - c.scrollY - c.height * c.originY * (1 - 1 / c.zoom)) * k];
   }

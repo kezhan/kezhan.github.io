@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le tour de France des explorateurs</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Découvrir la France sur une vraie carte&nbsp;: la mer, la montagne, les fleuves, les villes, les régions et l’outre-mer. Un jeu de géographie pour les 4 et 7 ans.">
+<meta name="description" content="Découvrir la France sur une vraie carte&nbsp;: la mer, la montagne, les fleuves, les villes, les régions et l’outre-mer. Un jeu de géographie de 3 à 12 ans.">
 <meta name="theme-color" content="#9fd8ea">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,7 +47,7 @@
     <h2>Carnet de voyage</h2>
     <p class="histoire" id="carnetTexte">Gagne un tampon à chaque étape.</p>
     <ol id="tampons"></ol>
-    <div class="actions"><button type="button" id="changer">Changer d’âge</button></div>
+    <div class="actions"><button type="button" id="changer">Changer d’âge</button><button type="button" id="autreSerie" class="discret" hidden></button></div>
   </section>
 
   <section id="jeu" hidden>
@@ -57,6 +57,7 @@
       <div id="vignette" hidden></div>
       <p id="intro" hidden></p>
       <p id="consigne" aria-live="polite"></p>
+      <div id="figure" hidden></div>
       <div id="choix" hidden></div>
       <p id="aide" role="status" hidden></p>
       <button type="button" id="pret" class="gros" hidden>C’est parti&nbsp;!</button>
@@ -83,8 +84,11 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="donnees.js"></script>
+<script src="donnees-grands.js"></script>
 <script src="geo.js"></script>
 <script src="missions.js"></script>
+<script src="petits.js"></script>
+<script src="grands.js"></script>
 <script src="dessins.js"></script>
 <script src="jeu.js"></script>
 </body>

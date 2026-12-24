@@ -65,5 +65,56 @@ JEUX.forEach(function (J) {
   var titi = J.pts('cur', 'titi').map(function (t) { return t.length === 1 ? 'point' : genre(t) === 'h' ? 'barre' : 'mot'; }).join(' ');
   dit(titi === 'mot barre point barre point', J.nom + ', « titi » : ' + titi);
 });
+// ---------- les toutes premières pages et les grandes pages du cahier ----------
+require(path.join(__dirname, 'petits.js')); require(path.join(__dirname, 'grands.js'));
+var P = M.ETAPES['3'], G = M.ETAPES['9'], ids = {};
+function sansAccent(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+['3', '4', '7', '9'].forEach(function (a) {
+  var n = M.NIVEAUX[a]; dit(n.length === M.ETAPES[a].length && n.every(function (x, i) { return !i || x >= n[i - 1]; }), 'série ' + a + ' : un niveau par page, qui ne redescend jamais');
+  ids = {}; M.ETAPES[a].forEach(function (e) { dit(!ids[e.id], 'série ' + a + ' : page en double ' + e.id); ids[e.id] = 1; });
+});
+dit(M.NIVEAUX['7'][M.NIVEAUX['7'].length - 1] <= 7.8 && M.NIVEAUX['9'][0] >= 8.8, 'les grandes pages viennent après toutes les autres');
+P.forEach(function (e) { dit(e.fiches.length === 2 && e.phases.join() === 'pointille', e.id + ' : deux gestes, sur les pointillés'); e.fiches.forEach(function (f) {
+  dit(f.traits.length === 1 && f.traits[0].pts.length > 40, f.txt + ' : un seul grand geste'); dit(!!f.dit && f.l === 460, f.txt + ' : tout est dit'); var b = M.boite([f.traits[0].pts]); dit(b.x0 >= 20 && b.x1 <= 440 && b.y0 >= -320 && b.y1 <= 0, f.txt + ' : le geste tient dans sa page');
+}); });
+// Chaque réponse est recalculée ici, avec la règle, sans regarder la réponse du jeu.
+var EN_OUX = ['bijou', 'caillou', 'chou', 'genou', 'hibou', 'joujou', 'pou'], EN_ALS = ['bal', 'carnaval', 'chacal', 'festival', 'régal'];
+function pluriel(m) { return /[sxz]$/.test(m) ? m : /eau$/.test(m) || EN_OUX.indexOf(m) >= 0 ? m + 'x' : /al$/.test(m) && EN_ALS.indexOf(m) < 0 ? m.slice(0, -2) + 'aux' : m + 's'; }
+var VERBES = {      // [radicaux des formes demandées, terminaisons je tu il nous vous ils]
+  futur: ['ai', 'as', 'a', 'ons', 'ez', 'ont'], imparfait: ['ais', 'ais', 'ait', 'ions', 'iez', 'aient'], present: ['e', 'es', 'e', 'ons', 'ez', 'ent'] }, QUI = ['je', 'tu', 'il', 'nous', 'vous', 'ils'];
+function conjugue(v, temps, qui) {
+  var i = QUI.indexOf(qui), t = VERBES[temps][i]; if (v === 'faire' && temps === 'present' && qui === 'vous') return 'faites';
+  if (temps === 'futur') return (v === 'voir' ? 'verr' : v) + t; var r = v.slice(0, -2); if (/^[ao]/.test(t)) r = /g$/.test(r) ? r + 'e' : r.replace(/c$/, 'ç'); return r + t;
+}
+var ACCORDS = { 'des robes': ['blanc', 'blanche'], 'une voisine': ['gentil', 'gentille'], 'une soupe': ['épais', 'épaisse'], 'elles sont': ['partir', 'partie'], 'des idées': ['nouveau', 'nouvelle'], 'des chaussures': ['marron', null] };
+// Mots de même son : le bon est celui qui remplace le mot-témoin de la phrase.
+var SONS = [['sont', 'son'], ['verre', 'vert', 'ver', 'vers'], ['maire', 'mer', 'mère'], ['peau', 'pot'], ['temps', 'tant', 'tend'], ['voix', 'voie', 'vois']];
+var PROPRES = { Lyon: 'ville', Italie: 'pays', 'Léa': 'prénom', 'Rhône': 'fleuve', Espagnol: 'personne' }, ACCENTUES = ['blé', 'zèbre', 'forêt', 'rivière', 'hôpital', 'fenêtre'], SAVANTS = ['rhume', 'théâtre', 'pyramide', 'orchestre', 'labyrinthe', 'photographe'];
+var MAJ_VUES = {}; ['7', '9'].forEach(function (a) { M.ETAPES[a].forEach(function (e) { if (/^maj/.test(e.id)) e.fiches.forEach(function (f) { dit(!MAJ_VUES[f.txt], 'majuscule apprise deux fois : ' + f.txt); MAJ_VUES[f.txt] = 1; }); }); });
+dit(Object.keys(MAJ_VUES).sort().join('') === 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'les 26 majuscules sont apprises, une fois chacune');
+var pages9 = 0; G.forEach(function (e) {
+  pages9++; dit(!!e.vue && e.fiches.length >= 5, e.id + ' : une vignette et au moins cinq fiches');
+  if (!/^maj/.test(e.id)) dit(!e.fiches.some(function (f) { return f.txt === e.vue; }), e.id + ' : la vignette ne donne pas une réponse');
+  e.fiches.forEach(function (f) {
+    var q = f.q, t = f.txt, r, m;
+    t.split('').forEach(function (c) { dit(c === ' ' || c === '.' || M.CUR[c] || M.MAJ[c] || M.MAJ_ACC[c] || M.SIGNES[c], t + ' : le signe « ' + c + ' » sait s’écrire'); });
+    dit(f.l < 1500, t + ' : trop long pour une ligne (' + Math.round(f.l) + ')'); f.traits.forEach(function (x) { dit(x.pts.every(function (p) { return isFinite(p.x) && isFinite(p.y); }), t + ' : tracé abîmé'); });
+    dit(!!q === (/question/.test(e.phases[0]) || e.id === 'savants'), t + ' : sa question'); if (!q) return;
+    [q.texte, q.dit, q.aide, q.oui].concat(Object.keys(q.pieges).map(function (k) { return q.pieges[k]; })).forEach(function (x) { dit(typeof x === 'string' && x.length > 8 && !/undefined|(^|\D)[47] ans/.test(x), t + ' : texte manquant'); });
+    dit(q.oui.length < 105 && q.texte.length < 85, t + ' : textes courts'); Object.keys(q.pieges).forEach(function (p) {
+      dit(p !== t && q.pieges[p].length < 80, t + ' : le piège « ' + p + ' » est faux et expliqué'); var a = M.mot(p).traits, b = f.traits;
+      dit(!a.every(function (x, i) { return b[i] && b[i].pts.length === x.pts.length; }) || a.length !== b.length, t + ' : le piège « ' + p + ' » s’écrit autrement');
+    });
+    if (e.id === 'pluriels') { m = /^Un (\S+), des /.exec(q.texte); dit(m && pluriel(m[1]) === t, 'pluriel de ' + (m && m[1]) + ' : ' + (m && pluriel(m[1])) + ', et non ' + t); }
+    if (e.id === 'verbes') { m = /^(\S+), (?:au |à l’)(\S+) → (?:\S+, )?(je|tu|il|nous|vous|ils) /.exec(q.texte); r = m && conjugue(m[1], sansAccent(m[2]), m[3]); dit(r === t, q.texte + ' : ' + r + ', et non ' + t); }
+    if (e.id === 'accords') { m = /→ (\S+ \S+) ……$/.exec(q.texte); r = m && ACCORDS[m[1]]; dit(r && q.texte.indexOf(r[0]) === 0 && (r[1] ? r[1] + (/^(des|elles)/.test(m[1]) ? 's' : '') : r[0]) === t, q.texte + ' : ' + t); }
+    if (e.id === 'homophones') { r = SONS.filter(function (s) { return s[0] === t; })[0]; dit(r && Object.keys(q.pieges).sort().join() === r.slice(1).sort().join(), t + ' : les pièges se prononcent comme lui'); dit(q.texte.split('……').length === 2 && q.dit.indexOf(q.texte.replace('……', t)) > 0, t + ' : la voix lit la phrase entière'); }
+    if (e.id === 'propres') { dit(!!PROPRES[t] && q.texte.indexOf(' ' + t.toLowerCase()) > 0 && q.texte.indexOf(t) < 0, t + ' : sans majuscule dans la phrase'); dit(!!q.pieges[t.toLowerCase()], t + ' : l’oubli de la majuscule est expliqué'); }
+    if (e.id === 'accents9') { dit(ACCENTUES.indexOf(t) >= 0 && t.normalize('NFD').length === t.length + 1 && q.texte.split(sansAccent(t)).length === 3 && q.texte.indexOf(t) < 0, t + ' : un seul accent, enlevé de la question'); m = t.normalize('NFD').charCodeAt(t.normalize('NFD').search(/[\u0300-\u036f]/)); dit({ 0x301: /aigu/, 0x300: /grave/, 0x302: /circonflexe/ }[m].test(q.aide) && [/aigu/, /grave/, /circonflexe/].filter(function (x) { return x.test(q.aide); }).length === 1, t + ' : l’aide nomme le bon accent'); }
+    if (e.id === 'savants') dit(SAVANTS.indexOf(t) >= 0 && q.dit.indexOf(t) > 0 && sansAccent(q.texte.toLowerCase()).indexOf(sansAccent(t).slice(0, 6)) < 0, t + ' : dicté, et non écrit');
+  });
+});
+dit(pages9 >= 8 && P.length === 6, pages9 + ' grandes pages');
+
 console.log(faits + ' contrôles sur les modèles des deux jeux, ' + (soucis ? soucis + ' écart(s).' : 'tout est en ordre.'));
 process.exit(soucis ? 1 : 0);

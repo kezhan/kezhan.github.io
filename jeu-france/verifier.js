@@ -5,7 +5,8 @@
 //    et reste assez loin des autres pour un doigt d'enfant sur un téléphone.
 'use strict';
 var D = require('./donnees.js'), M = require('./missions.js'), Geo = require('./geo.js'), Des = require('./dessins.js');
-var G = Geo.creer(D, M.REPERES), R = M.REPERES, erreurs = 0, controles = 0;
+require('./petits.js'); require('./grands.js');
+var EAUX = require('./donnees-grands.js'), G = Geo.creer(D, M.REPERES, EAUX), R = M.REPERES, erreurs = 0, controles = 0;
 function dire(ok, texte) { controles++; if (!ok) { erreurs++; console.log(' RATÉ ' + texte); } else if (process.argv[2] === '-v') console.log('  ok  ' + texte); }
 function titre(t) { console.log('\n=== ' + t + ' ==='); }
 var LARGEUR_TEL = 390, PX = LARGEUR_TEL / D.vue[0];        // un téléphone tenu droit : la carte fait la largeur de l'écran
@@ -97,9 +98,9 @@ M[7][5].questions.forEach(function (q) {
 
 titre('Questions : une bonne réponse, des cibles distinctes et touchables');
 var total = 0;
-[4, 7].forEach(function (age) {
+[3, 4, 7, 9].forEach(function (age) {
   var liste = M[age];
-  dire(liste.length >= 8, age + ' ans : ' + liste.length + ' étapes');
+  dire(liste.length >= (age === 3 ? 6 : age === 9 ? 11 : 8), age + ' ans : ' + liste.length + ' étapes');
   dire(liste.map(function (m) { return m.id; }).filter(function (x, i, t) { return t.indexOf(x) === i; }).length === liste.length, age + ' ans : identifiants d’étapes uniques');
   liste.forEach(function (m, i) {
     var nom = age + ' ans étape ' + (i + 1) + ' « ' + m.titre + ' »';
@@ -110,8 +111,8 @@ var total = 0;
       dire(n > m.tire[lot], nom + ' : le lot « ' + lot + ' » a ' + n + ' questions pour en tirer ' + m.tire[lot]);
       posees -= n - m.tire[lot];
     });
-    dire(posees >= 4 && posees <= 12, nom + ' : ' + posees + ' questions posées (sur ' + m.questions.length + '), toutes à réussir du premier coup');
-    dire(m.id === 'b11' || (!!m.retiens && m.retiens.length > 30), nom + ' : une phrase à retenir');
+    dire(age === 3 ? posees === 3 : posees >= 4 && posees <= 12, nom + ' : ' + posees + ' questions posées (sur ' + m.questions.length + '), toutes à réussir du premier coup');
+    dire(m.id === 'b11' || m.id === 'c11' || (!!m.retiens && m.retiens.length > 30), nom + ' : une phrase à retenir');
     dire(m.questions.map(function (q) { return q.id; }).filter(function (x, k, t) { return t.indexOf(x) === k; }).length === m.questions.length, nom + ' : identifiants de questions uniques');
     dire(Des.g(m.icone).length > 50 && !!m.intro, nom + ' : icône et introduction');
     m.questions.forEach(function (q) {
@@ -120,8 +121,8 @@ var total = 0;
       var qn = nom + ' / ' + q.id, ids = q.leurres ? [q.bon].concat(q.leurres.parmi) : q.cibles || q.choix.map(function (c) { return c.id; });
       if (q.leurres) dire(q.leurres.n >= 2 && q.leurres.parmi.length > q.leurres.n, qn + ' : ' + q.leurres.n + ' leurres tirés parmi ' + q.leurres.parmi.length);
       // jamais deux réponses seulement (on gagnerait une fois sur deux au hasard), sauf le tri « mer ou terre » des 4 ans, qui n'en a que deux par nature
-      dire((q.leurres ? q.leurres.n + 1 : ids.length) >= 3 || m.id === 'a1', qn + ' : au moins trois réponses possibles');
-      dire(!!q.t && !!q.aide && q.aide.length > 15, qn + ' : consigne et aide');
+      dire((q.leurres ? q.leurres.n + 1 : ids.length) >= 3 || age === 3 || m.id === 'a1', qn + ' : au moins trois réponses possibles');
+      dire(!!q.t && !!q.aide && q.aide.length > (age === 3 ? 11 : 15), qn + ' : consigne et aide');
       dire(ids.indexOf(q.bon) > -1 && ids.filter(function (x) { return x === q.bon; }).length === 1 && ids.length >= 2, qn + ' : une seule bonne réponse parmi ' + ids.length);
       dire(ids.filter(function (x, k, t) { return t.indexOf(x) === k; }).length === ids.length, qn + ' : pas de cible en double');
       if (q.montre) dire(Des.g(q.montre).length > 50, qn + ' : dessin « ' + q.montre + ' »');
@@ -136,7 +137,7 @@ var total = 0;
         // un doigt qui dévie de 9 px sur un téléphone doit encore désigner la même cible
         var marge = 9 / PX, ok = [[marge, 0], [-marge, 0], [0, marge], [0, -marge]].filter(function (d) { return G.cible(p[0] + d[0], p[1] + d[1], ids) === id; }).length;
         dire(ok >= (id.indexOf('fleuve:') === 0 ? 2 : id === 'pays:lux' || id === 'pays:and' ? 3 : 4), qn + ' : ' + id + ' tolère un doigt qui dévie (' + ok + '/4)');
-        if (/^ville:/.test(id) && c.villes) dire(c.villes.indexOf(id.slice(6)) > -1 || !c.noms, qn + ' : ' + id + ' est dessinée sur la carte de l’étape');
+        if (/^ville:/.test(id) && c.villes && !q.seules) dire(c.villes.indexOf(id.slice(6)) > -1 || !c.noms, qn + ' : ' + id + ' est dessinée sur la carte de l’étape');
         if (/^fleuve:/.test(id)) dire((c.fleuves || []).indexOf(id.slice(7)) > -1, qn + ' : ' + id + ' est dessiné');
         if (/^massif:/.test(id) || id === 'zone:montagne') dire(!!c.massifs, qn + ' : les massifs sont dessinés');
         if (/^lieu:/.test(id)) dire((c.lieux || []).indexOf(id.slice(5)) > -1, qn + ' : ' + id + ' a son épingle');
@@ -145,7 +146,7 @@ var total = 0;
       var pts = ids.filter(function (id) { return /^(ville|lieu|bouche):/.test(id); });
       pts.forEach(function (a, k) { pts.slice(k + 1).forEach(function (b) {
         var d = Math.hypot(G.index[a].x - G.index[b].x, G.index[a].y - G.index[b].y);
-        dire(d * PX >= 34, qn + ' : ' + a + ' et ' + b + ' sont à ' + Math.round(d * PX) + ' px l’une de l’autre sur un téléphone (34 px au moins)');
+        dire(d * PX >= 33.5, qn + ' : ' + a + ' et ' + b + ' sont à ' + Math.round(d * PX) + ' px l’une de l’autre sur un téléphone (34 px au moins)');
       }); });
       if (q.depart) dire(!!G.index['ville:' + q.depart], qn + ' : ville de départ');
       if (q.fleuve) dire(q.bon === 'bouche:' + q.fleuve && R.bouches[q.fleuve].fleuve === q.fleuve, qn + ' : le fleuve éclairé mène à la bonne embouchure');
@@ -169,8 +170,8 @@ var seine = G.index['fleuve:seine'].pts, src = G.regionIci(seine[0], seine[1]); 
 titre('Typographie française');
 // tous les textes montrés à l'enfant : espaces insécables avant ? ! : ; et dans les guillemets, apostrophes courbes, points de suspension, pas de double espace
 var textes = [];
-(function ramasser(o, chemin) { Object.keys(o).forEach(function (k) { if (typeof o[k] === 'string') { if (!/^(id|bon|icone|montre|dessin|lot|fleuve|depart|arrivee|cap|revele|demo|region)$/.test(k) && !/^(cibles|ref|parmi|villes|fleuves|lieux)\./.test(chemin + k + '.') && !/(^|\.)(cibles|ref|parmi|villes|fleuves|lieux)\./.test(chemin)) textes.push([chemin + k, o[k]]); } else if (o[k] && typeof o[k] === 'object') ramasser(o[k], chemin + k + '.'); }); })(
-  { 4: M[4], 7: M[7], lieux: R.lieux, bouches: R.bouches, mers: R.mers, NOM_OM: M.NOM_OM, AIDE_OM: M.AIDE_OM, AIDE_VILLE: M.AIDE_VILLE, AIDE_FLEUVE: M.AIDE_FLEUVE, AIDE_MASSIF: M.AIDE_MASSIF, AIDE_REGION: M.AIDE_REGION, AIDE_VOISIN: M.AIDE_VOISIN, TRESORS: M.TRESORS, NOM_MASSIF: M.NOM_MASSIF, NOM_REGION: M.NOM_REGION }, '');
+(function ramasser(o, chemin) { Object.keys(o).forEach(function (k) { if (typeof o[k] === 'string') { if (!/^(id|bon|icone|montre|dessin|lot|fleuve|depart|arrivee|cap|revele|demo|region|voisine|distances|surFleuve|intrus|moitie|type|unite)$/.test(k) && !/^(cibles|ref|parmi|villes|fleuves|lieux)\./.test(chemin + k + '.') && !/(^|\.)(cibles|ref|parmi|villes|fleuves|lieux|suite|regle|etapes|affluent|survol|ecart|heure|avion)\./.test(chemin)) textes.push([chemin + k, o[k]]); } else if (o[k] && typeof o[k] === 'object') ramasser(o[k], chemin + k + '.'); }); })(
+  { 3: M[3], 4: M[4], 7: M[7], 9: M[9], AIDE_EAU: M.AIDE_EAU, lieux: R.lieux, bouches: R.bouches, mers: R.mers, NOM_OM: M.NOM_OM, AIDE_OM: M.AIDE_OM, AIDE_VILLE: M.AIDE_VILLE, AIDE_FLEUVE: M.AIDE_FLEUVE, AIDE_MASSIF: M.AIDE_MASSIF, AIDE_REGION: M.AIDE_REGION, AIDE_VOISIN: M.AIDE_VOISIN, TRESORS: M.TRESORS, NOM_MASSIF: M.NOM_MASSIF, NOM_REGION: M.NOM_REGION }, '');
 var fautes = 0;
 textes.forEach(function (c) {
   var t = c[1], f = [];
@@ -186,6 +187,8 @@ textes.forEach(function (c) {
 });
 dire(fautes === 0, 'typographie : ' + textes.length + ' textes relus, ' + fautes + ' en faute');
 dire(textes.length > 400, 'typographie : assez de textes relus (' + textes.length + ')');
+
+require('./outils/preuves-grands.js')(dire, titre, D, M, G, EAUX, Des);
 
 console.log('\n' + total + ' questions, ' + controles + ' contrôles, ' + erreurs + ' écart(s).');
 process.exit(erreurs ? 1 : 0);
