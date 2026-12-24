@@ -100,7 +100,7 @@
       { id: 'marche', nom: 'Le cycle de marche', dessin: 'marche@0' },
       { id: 'balle', nom: 'La balle qui rebondit', dessin: 'chrono:juste' },
       { id: 'zoo', nom: 'Zootrope et praxinoscope', dessin: 'app:zootrope' },
-      { id: 'decor', nom: 'Le décor qui défile', dessin: 'defile:012@100' },
+      { id: 'decor', nom: 'Le décor qui défile', dessin: 'defile:012@60' },
       { id: 'scenar', nom: 'Le scénarimage', dessin: 'app:scenar' },
       { id: 'synchro', nom: 'La ligne de temps', dessin: 'app:temps' },
       { id: 'libre', nom: 'Mon studio', dessin: 'app:table', libre: true }

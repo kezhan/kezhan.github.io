@@ -151,6 +151,8 @@
   }
   var recale = 0;
   window.addEventListener('resize', function () { clearTimeout(recale); recale = setTimeout(caler, 60); });
+  // la consigne change de hauteur (aide, bravo) : la scène aussi, on recale les images
+  if (window.ResizeObserver) new ResizeObserver(function () { caler(); }).observe(document.getElementById('scene'));
 
   /* ───────── un écran de film : une toile, un lecteur, un bouton lire / pause ───────── */
   function ecran(hote, L, o) {
@@ -308,7 +310,7 @@
       var su = d.sujet, h = '', court = d.options.every(function (o) { return o.txt && o.txt.length < 4; }), texte = d.options[0].txt && !court;
       if (su) {
         h += '<div class="zone haut">';
-        if (su.bande) h += '<div class="rang bande' + (su.boucle ? ' boucle' : '') + '" data-n="' + su.bande.length + '">' + su.bande.map(function (k, i) { return '<div class="img ' + (k ? 'fixe' : 'vide cible trou') + '">' + (k ? vue(k) : '<b class="point">?</b>') + (su.boucle && i === su.bande.length - 1 && !k ? '' : '') + '</div>'; }).join('') + '</div>' + (su.boucle ? '<p class="legende">' + signe('boucle') + '<span>La bande tourne en boucle</span></p>' : '');
+        if (su.bande) h += '<div class="rang bande' + (su.boucle ? ' boucle' : '') + '" data-n="' + su.bande.length + '">' + su.bande.map(function (k, i) { return '<div class="img ' + (k ? 'fixe' : 'vide cible trou') + '">' + (k ? vue(k) : '<b class="point">?</b>') + '<b class="num">' + (i + 1) + '</b></div>'; }).join('') + '</div>' + (su.boucle ? '<p class="legende">' + signe('boucle') + '<span>La bande tourne en boucle</span></p>' : '');
         else if (su.thauma) h += '<div class="rang" data-n="1"><div class="img disque" id="disque">' + vue(su.thauma) + '</div></div>';
         else h += '<div class="rang" data-n="1"><div class="img sujet">' + (su.img ? vue(su.img) : '') + '</div></div>';
         h += '</div>';
@@ -370,7 +372,7 @@
   T.regle = {
     monter: function (d, S) {
       scene.innerHTML = '<div class="zone haut"><div class="rang" data-n="1"><div class="img sujet"></div></div></div><div class="zone choix"><div class="reglages">' + d.reglages.map(function (R, k) {
-        return '<div class="reglage" data-k="' + k + '" role="group" aria-label="' + esc(R.nom) + '"><span class="nom">' + F.html(R.nom) + '</span><span class="ops">' + R.options.map(function (o, v) {
+        return '<div class="reglage" data-k="' + k + '" role="group" aria-label="' + esc(R.nom) + '"><span class="nom">' + F.html(R.nom) + '</span><span class="ops rang" data-n="' + R.options.length + '">' + R.options.map(function (o, v) {
           return bouton('reg', k + '-' + v, vue(o.img), 'img op' + (S.v[k] === v ? ' choisi' : ''), R.nom + ' : ' + o.nom, ' aria-pressed="' + (S.v[k] === v) + '"');
         }).join('') + '</span></div>';
       }).join('') + '</div></div>';
