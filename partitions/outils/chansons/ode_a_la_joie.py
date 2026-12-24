@@ -53,6 +53,73 @@ CHANSON = dict(
         你 的 魔 力 让 分 开 的 人， | 又 重 新 走 到 一 起 来。
         所 有 人 们 成 为 兄 弟， | 在 你 温 柔 翅 膀 下。""",
   ),
+  # les deux autres strophes que Beethoven met en musique ; de = Schiller, les autres langues = traductions chantables
+  couplets=[
+    dict(
+      fr="""
+        Qui re- çut la gran- de chan- ce | d'ê- tre l'a- mi d'un a- mi,
+        qui trou- va dou- ce com- pa- gne, | mê- le sa joie à nos cris~!
+        Oui, qui n'a sur cet- te _ ter- re | qu'un seul _ cœur qui soit le sien~!
+        Qui n'a ja- mais su, qu'il par- te | en pleu- rant, loin de nos liens.""",
+      en="""
+        He whose luck has been so gold- en, | friend to have and friend to be,
+        he who won a lov- ing part- ner, | let him join our ju- bi- lee!
+        Yes, if e- ven one soul _ loves him | an- y- _ where on earth's wide round!
+        But who nev- er could, in weep- ing | let him steal from this glad ground.""",
+      it="""
+        Chi~ha a- vu- to la for- tu- na | d'a- ver un a- mi- co ver,
+        chi~u- na dol- ce spo- sa tro- va, | can- ti con noi di pia- cer!
+        An- che chi~ha un cuo- re _ so- lo | che gli _ sia fe- del quag- giù!
+        Chi non può, pian- gen- do la- sci | que- sto cer- chio~e non stia più.""",
+      lb="""
+        Wien e Frënd fir d'Lie- we fonnt huet, | wien och sel- wer ee Frënd ass,
+        wien eng léif Fra huet ge- won- nen, | sang a ju- bel mat eis mat!
+        Jo, wien nëm- men eng eenz- _ eg Séil | op der _ Welt säin ee- gen nennt!
+        Wien dat ni konnt, soll sech schlei- chen | kräi- schend aus dem Krees e- raus.""",
+      de="""
+        Wem der gro- ße Wurf ge- lun- gen, | ei- nes Freun- des Freund zu sein,
+        wer ein hol- des Weib er- run- gen, | mi- sche sei- nen Ju- bel ein!
+        Ja, wer auch nur ei- ne _ See- le | sein nennt _ auf dem Er- den- rund!
+        Und wer's nie ge- konnt, der steh- le | wei- nend sich aus die- sem Bund.""",
+      zh="""
+        谁 有 一 位 真 心 朋 友， | 自 己 也 是 好 朋 友，
+        谁 有 一 位 温 柔 伴 侣， | 快 来 一 同 欢 呼 吧！
+        是 的， 只 要 世 上 有 一 颗 | 心 和 他 相 亲， 也 请 来！
+        谁 若 从 来 没 有 做 到， | 只 好 流 泪 离 开 去。""",
+    ),
+    dict(
+      fr="""
+        Tous les ê- tres boi- vent la joie | au doux sein de la na- ture~;
+        les gen- tils com- me les mé- chants | sui- vent ses ro- ses en fleur.
+        El- le nous don- ne des _ bai- sers, | du rai- _ sin, l'a- mi fi- dèle~;
+        le ver mê- me re- çoit la joie, | le ché- ru- bin voit son Dieu.""",
+      en="""
+        Joy is drunk by ev- ery crea- ture | at kind Na- ture's lov- ing breast;
+        all the good and all the wick- ed | fol- low where her ros- es rest.
+        Kiss- es gave she, vines for _ glad- ness, | one true _ friend till death is nigh;
+        e- ven worms were giv- en plea- sure, | and the an- gel stands on high.""",
+      it="""
+        Gio- ia be- ve~o- gni crea- tu- ra | dal- la ter- ra, con a- mor;
+        tut- ti~i buo- ni, tut- ti~i tri- sti | se- guon le sue ro- se~in fior.
+        Ba- ci~e vi- ti ci~ha do- _ na- to, | un a- _ mi- co fi- do~o- gnor;
+        an- che~il ver- me~ha la sua gio- ia, | e~il che- ru- bi- no~è con Dio.""",
+      lb="""
+        Al- les, wat lieft, drénkt vun der Freed | un der Broscht vun der Na- tur;
+        Gutt a Béis, si al- le- guer- te | fol- gen hi- rer Rou- se- spuer.
+        Si gëtt eis de Kuss an _ d'Rie- wen | an e _ Frënd bis an den Doud;
+        och de Wuerm krut Freed um Lie- wen, | an den En- gel steet bei Gott.""",
+      de="""
+        Freu- de trin- ken al- le We- sen | an den Brüs- ten der Na- tur;
+        al- le Gu- ten, al- le Bö- sen | fol- gen ih- rer Ro- sen- spur.
+        Küs- se gab sie uns und _ Re- ben, | ei- nen _ Freund, ge- prüft im Tod;
+        Wol- lust ward dem Wurm ge- ge- ben, | und der Che- rub steht vor Gott.""",
+      zh="""
+        万 物 都 在 畅 饮 欢 乐， | 在 大 自 然 的 怀 中；
+        所 有 好 人 所 有 坏 人， | 都 走 她 的 玫 瑰 路。
+        她 给 我 们 亲 吻 和 葡 萄， | 还 有 一 位 生 死 之 交；
+        小 虫 也 能 得 到 快 乐， | 天 使 站 在 上 帝 前。""",
+    ),
+  ],
   niveaux={
     # la main gauche roule sous le chant, avec les couleurs de Beethoven (mi majeur, ré majeur) à la troisième phrase
     8: dict(pedale=True,
