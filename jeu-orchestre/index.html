@@ -60,6 +60,7 @@ body[data-age="4"] .pilule.paquet { padding: 6px 8px; }
 /* ---------- accueil ---------- */
 #home { align-items: center; justify-content: space-between; text-align: center; padding-bottom: calc(var(--u) * 3); }
 #home { padding-top: calc(var(--u) * 5); }
+#home .son { position: absolute; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 14px); z-index: 3; }
 #home .haut { position: absolute; left: 16px; top: calc(env(safe-area-inset-top, 0px) + 14px); z-index: 3; }
 @media (orientation: portrait) { #home { padding-top: 64px; } }
 h1.titre { margin: 0; font-weight: 800; font-size: calc(var(--u) * 7.4); line-height: .95; color: var(--or); letter-spacing: .01em;
@@ -312,6 +313,7 @@ body[data-age="4"] .air { padding: calc(var(--u) * .7); }
 <!-- accueil : on choisit son âge -->
 <section id="home" class="screen">
   <div class="haut"><a class="pilule" href="../jeux/noel.html">← Les jeux</a></div>
+  <button class="rond son" id="h-son"></button>
   <h1 class="titre">L'orchestre des lutins<small>écouter · mémoriser · composer</small></h1>
   <div class="trio" id="trio"></div>
   <div class="ages" role="group" aria-label="Quel âge as-tu ?">
@@ -327,6 +329,7 @@ body[data-age="4"] .air { padding: calc(var(--u) * .7); }
     <h2>L'orchestre des lutins</h2>
     <span class="sp"></span>
     <a class="pilule" href="../jeux/noel.html">← Les jeux</a>
+    <button class="rond son" id="m-son"></button>
   </header>
   <div class="cartes" id="cartes"></div>
 </section>
@@ -414,6 +417,7 @@ try {
     }
     if (o.age === 4 || o.age === 7) S.age = o.age;
     if (o.eye === false) S.eye = false;
+    if (o.muet === true) S.muet = true;
   }
 } catch (e) { /* stockage refusé : on joue sans mémoire */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* tant pis */ } };
@@ -440,14 +444,14 @@ const wait = ms => new Promise(r => { const id = run; setTimeout(() => { if (id 
 /* ====================================================================================================
  * Les sons (Web Audio) : cloche, boîte à musique, flûte, cor, basse, grelots, tambour
  * ==================================================================================================== */
-let AC = null, OUT = null, NOISE = null;
+let AC = null, OUT = null, NOISE = null, VOL = null;
 function audio() {
   if (!AC) {
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C) return null;
     AC = new C();
     const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .004;
-    const vol = AC.createGain(); vol.gain.value = .573; // .85 divisé par le gain de rattrapage (1,483) du garde-fou ci-dessous : une note seule garde son volume
+    const vol = AC.createGain(); VOL = vol; vol.gain.value = S.muet ? 0 : .573; // .85 divisé par le gain de rattrapage (1,483) du garde-fou ci-dessous : une note seule garde son volume
     const lim = AC.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .1; // garde-fou : plusieurs cloches ensemble ne saturent plus la sortie
     OUT = AC.createGain();
     const wet = AC.createGain(); wet.gain.value = .26;
@@ -652,6 +656,16 @@ const scene = $('#scene'), elves = $('#elves'), lantern = $('#lantern'), garland
 let G = null; // le jeu en cours
 function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; }
 $('#m-home').innerHTML = ICO.maison; $('#b-menu').innerHTML = ICO.maison; $('#at-menu').innerHTML = ICO.maison;
+// couper le son : retenu d'une fois sur l'autre
+const SONS = [$('#h-son'), $('#m-son')];
+function dessinerSon() {
+  for (const b of SONS) {
+    b.setAttribute('aria-pressed', !S.muet); b.setAttribute('aria-label', S.muet ? 'Remettre le son' : 'Couper le son');
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="${S.muet ? 'M16.5 9.5l5 5M21.5 9.5l-5 5' : 'M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12'}"/></svg>`;
+  }
+}
+for (const b of SONS) b.addEventListener('click', () => { S.muet = !S.muet; if (VOL) VOL.gain.value = S.muet ? 0 : .573; save(); dessinerSon(); });
+dessinerSon();
 $('#b-eye').innerHTML = ICO.oeil; $('#b-replay').innerHTML = ICO.oreille;
 lantern.innerHTML = `<svg viewBox="0 0 100 104"><path d="M50 -60V14" stroke="#2c3a2a" stroke-width="2"/><path class="l-star" d="M50 8l11.500 26 28.500 3-21.500 19 6.500 28L50 69.500 25 84l6.500-28L10 37l28.500-3z" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
   <g class="l-face"><circle cx="42" cy="46" r="3.200" fill="#1d2340"/><circle cx="58" cy="46" r="3.200" fill="#1d2340"/><path d="M43 55q7 6 14 0" stroke="#1d2340" stroke-width="2.600" fill="none" stroke-linecap="round"/></g>
