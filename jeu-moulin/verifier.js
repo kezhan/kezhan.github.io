@@ -64,7 +64,7 @@ B.DEVINETTES.forEach(function (d) {
   B.PHRASES[n].forEach(function (p) {
     dire(p[0].split('___').length === 2, p[0], 'il faut un seul trou');
     dire(unique(p[2].concat(p[1])), p[0], 'choix en double');
-    if (n === 3 && p[2].length === 1) dire(!!B.REGLES_PHRASES[p[1]], p[0], 'pas de règle pour ' + p[1]);
+    if (n === 3 && p[2].length === 1) { dire(!!B.REGLES_PHRASES[p[1]], p[0], 'pas de règle pour ' + p[1]); dire(!!B.REGLES_PHRASES[p[2][0]], p[0], 'pas d’explication pour l’erreur ' + p[2][0]); }
   });
 });
 B.DETERMINANTS.forEach(function (p) { dire(p[0].indexOf('___ ') === 0 && unique(p[2].concat(p[1])), p[0], 'déterminant'); });

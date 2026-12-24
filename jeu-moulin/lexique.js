@@ -29,7 +29,7 @@ module.exports = [
   'mer', 'mère', 'mes', 'mets', 'meunier', 'minuit', 'mon', 'mont', 'montagnard', 'montagne', 'montent', 'montre', 'morceau', 'moulin', 'moulins', 'mouton',
   'musicienne', 'nage', 'neige', 'neiger', 'neuf', 'nez', 'nid', 'nids', 'nocturne', 'nœuds', 'noirs', 'noisettes', 'noix', 'nom', 'nombre', 'nommer', 'nous', 'noyaux',
   'nuage', 'nuit', 'œuf', 'oiseau', 'oiseaux', 'on', 'ont', 'orage', 'orange', 'ordinateur', 'oreille', 'ours', 'ouvre', 'pain', 'palais', 'panier', 'pantalon', 'papa',
-  'papillon', 'parachute', 'parapluie', 'paravent', 'pédale', 'perroquet', 'petit', 'petite', 'photographie', 'piano', 'picorent', 'pied', 'pierre', 'piéton', 'pince',
+  'papillon', 'parachute', 'parapluie', 'paravent', 'parfois', 'pédale', 'perroquet', 'petit', 'petite', 'photographie', 'piano', 'picorent', 'pied', 'pierre', 'piéton', 'pince',
   'pirate', 'pleurs', 'pleut', 'points', 'pointues', 'poison', 'poisson', 'poissonnerie', 'poissonnier', 'pondu', 'porte', 'poule', 'poules', 'poupée', 'pour',
   'poussière', 'prince', 'princes', 'princesse', 'prise', 'prises', 'prix', 'qu', 'quand', 'queue', 'qui', 'radis', 'ralentir', 'rare', 'rat', 'râteau', 'rebondir',
   'réchauffer', 'regarde', 'reine', 'remue', 'reptile', 'revoir', 'riz', 'robot', 'roi', 'rose', 'roue', 'rouge', 'rouleau', 'sa', 'sac', 'sacs', 'saler', 'salière',
