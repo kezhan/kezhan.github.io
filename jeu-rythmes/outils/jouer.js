@@ -219,10 +219,13 @@ function Joueur(page, doigt, ou) {
         await J.attendre(function () { return window.Carnaval.etat().rates >= 1; }, null, 8000, 'une dictée fausse devrait être refusée');
         notes.erreursVoulues++;
         await J.controle(nom + '-faute');
-        await J.attendre(function (n) { var x = window.Carnaval.etat(); return x.mis.length < n && !document.querySelector('#trou .ko'); }, faux.length, 8000, 'les cartes fausses ne partent pas');
+        await J.attendre(function (n) { var x = window.Carnaval.etat(); return x.mis.length < n && !x.verifie && !document.querySelector('#trou .ko'); }, faux.length, 8000, 'les cartes fausses ne partent pas');
         e = await J.etat();
-        await pose('b'); await pose('b'); await pose('b');     // trop long : refusé, rien ne déborde
-        await J.touche('#gomme'); e = await J.etat();           // et la gomme
+        e = await J.etat();
+        if (sol.length - e.mis.length >= 2) {                   // trop long : refusé, rien ne déborde ; puis la gomme
+          await pose('n'); for (i = 0; i < 3; i++) await pose('b');
+          e = await J.etat(); if (R.duree(e.mis) > 4 || e.verifie) echec(ou + ' ' + nom, 'trop de cartes dans la mesure : ' + e.mis);
+        }
         for (i = e.mis.length; i > 0; i--) await J.touche('#gomme');
         e = await J.etat(); if (e.mis.length) echec(ou + ' ' + nom, 'la gomme devrait tout enlever');
       }
@@ -232,7 +235,8 @@ function Joueur(page, doigt, ou) {
     var toutes = R.solutions(e.trou, e.cartes);
     if (!toutes.length) return echec(ou + ' ' + nom, 'aucune solution');
     if (fauter) {
-      await pose('b'); if (e.trou < 2) { var x = await J.etat(); if (x.mis.length) echec(ou + ' ' + nom, 'une blanche ne tient pas dans un trou d’un temps'); else notes.erreursVoulues++; } else await J.touche('#gomme');
+      if (e.trou < 2) { await pose('b'); var x = await J.etat(); if (x.mis.length) echec(ou + ' ' + nom, 'une blanche ne tient pas dans un trou d’un temps'); else notes.erreursVoulues++; }
+      else if (e.trou >= 3) { await pose('n'); await J.touche('#gomme'); x = await J.etat(); if (x.mis.length) echec(ou + ' ' + nom, 'la gomme devrait enlever la carte'); }
       if (e.cartes) {
         var autre = R.solutions(e.trou, 0).filter(function (s) { return s.length !== e.cartes; })[0];
         if (autre) {
@@ -240,7 +244,7 @@ function Joueur(page, doigt, ou) {
           await J.attendre(function () { return window.Carnaval.etat().rates >= 1; }, null, 8000, 'le mauvais nombre de cartes devrait être refusé');
           notes.erreursVoulues++;
           await J.controle(nom + '-faute');
-          await J.attendre(function () { return window.Carnaval.etat().mis.length === 0; }, null, 8000, 'le trou ne se vide pas');
+          await J.attendre(function () { var x = window.Carnaval.etat(); return x.mis.length === 0 && !x.verifie; }, null, 8000, 'le trou ne se vide pas');
           await dort(150);
         }
       }

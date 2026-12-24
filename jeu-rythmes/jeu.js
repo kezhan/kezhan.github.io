@@ -533,7 +533,7 @@
         '<div class="palette" id="palette">' + R.IDS.map(function (f) { return '<button type="button" class="rep fig" data-f="' + f + '" aria-label="' + MAJ(R.FIG[f].court) + ', ' + R.FIG[f].temps + ' temps">' + carteFig(f) + '<b>' + R.FIG[f].court + '</b></button>'; }).join('') + '</div>';
       bas.innerHTML = bouton('reecoute', 'clair', 'ecoute', d.genre === 'dictee' ? 'Réécouter' : 'Écouter') + bouton('gomme', 'clair', 'gomme', 'Effacer');
       $('#reecoute').addEventListener('click', function () { audio(); T.ecrire.ecouter(d.genre !== 'dictee'); });
-      $('#gomme').addEventListener('click', function () { audio(); if (jeu.bloque || !jeu.S.mis.length) return; jeu.S.mis.pop(); sons.pose(); T.ecrire.dessine(); });
+      $('#gomme').addEventListener('click', function () { audio(); if (jeu.bloque || jeu.S.verifie || !jeu.S.mis.length) return; jeu.S.mis.pop(); sons.pose(); T.ecrire.dessine(); });
       $('#palette').addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.rep'); if (b && !jeu.bloque) { audio(); T.ecrire.poser(b.getAttribute('data-f'), b); } });
       T.ecrire.dessine();
     },
@@ -541,7 +541,7 @@
       var S = jeu.S, d = jeu.d, reste = d.trou - R.duree(S.mis);
       $('#trou').innerHTML = S.mis.map(function (f, i) { return '<span class="carte mise" data-i="' + (10 + i) + '" style="flex:' + R.FIG[f].temps + '">' + D.svg(D.fig[f](), '0 4 ' + (R.FIG[f].temps * 60) + ' 72', 'figure') + '</span>'; }).join('') +
         (reste > 0 ? '<span class="vide" style="flex:' + reste + '"><b>?</b></span>' : '');
-      $('#gomme').disabled = !S.mis.length;
+      $('#gomme').disabled = !S.mis.length || !!S.verifie;
     },
     entier: function () { var d = jeu.d; return d.avant.concat(jeu.S.mis, d.apres); },
     // fait sonner une mesure : celle du modèle (dictée), ou celle qui est posée
@@ -570,10 +570,11 @@
       if (S.verifie) return;
       if (R.FIG[f].temps > reste) { secoue(b); rate(); aide(reste > 0 ? 'Trop long\u00a0! Il reste ' + reste + ' temps à remplir.' : 'La mesure est pleine.'); return; }
       S.mis.push(f); sons.pose(); T.ecrire.dessine();
-      if (R.duree(S.mis) === d.trou) { S.verifie = true; plusTard(T.ecrire.verifier, 450); }
+      if (R.duree(S.mis) === d.trou) { S.verifie = true; $('#gomme').disabled = true; plusTard(T.ecrire.verifier, 450); }
     },
     verifier: function () {
       var S = jeu.S, d = jeu.d, i, faux = -1;
+      if (R.duree(S.mis) !== d.trou) { S.verifie = false; return; }
       if (d.genre === 'dictee') {
         for (i = 0; i < Math.max(S.mis.length, d.mesure.length); i++) if (S.mis[i] !== d.mesure[i]) { faux = i; break; }
         if (faux < 0) { $$('#trou .carte').forEach(function (c) { c.classList.add('ok'); }); return gagne($('#portee')); }
@@ -722,7 +723,7 @@
       if (d.t === 'pulsation' && S.piste) { e.per = S.per * 1000; e.temps0 = S.piste.ms(0); e.compte = S.n; e.but = d.but; }
       if (d.t === 'echo') { e.coups = d.coups; e.per = S.per * 1000; }
       if (d.t === 'frappe') { e.att = S.att; e.per = S.per * 1000; if (S.piste) e.temps0 = S.piste.ms(4 * S.per); }
-      if (d.t === 'ecrire') { e.mesure = d.mesure; e.trou = d.trou; e.cartes = d.cartes; e.mis = S.mis; }
+      if (d.t === 'ecrire') { e.mesure = d.mesure; e.trou = d.trou; e.cartes = d.cartes; e.mis = S.mis; e.verifie = !!S.verifie; }
       if (d.t === 'grille') { e.regle = d.regle; e.rang = d.rang; e.cases = d.cases; e.solution = d.solution; e.grille = jeu.grille; }
       return e;
     }
