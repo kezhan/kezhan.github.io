@@ -105,6 +105,7 @@ h2 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; line-height: 1.1; }
 .mini-cal .cal-grille { gap: 1px; flex: 1; }
 .mini-cal .case, .mini-cal .cal-jour { font-size: .6rem; min-height: 0; height: auto; border-width: 0; border-radius: 4px; line-height: 1.2; }
 .mini-cal .case.ce-jour { background: var(--corail); color: #fff; }
+@media (max-width: 640px) { .mini-cal .cal-titre { font-size: .68rem; line-height: 1.1; } .mini-cal .case, .mini-cal .cal-jour { font-size: .5rem; line-height: 1.05; } }   /* sur un téléphone, la dernière semaine du mois restait cachée */
 
 /* ---- la carte des étapes ---- */
 #carte { width: 100%; max-width: 900px; text-align: center; }
