@@ -613,7 +613,7 @@ function finir() {
   $('#finRoue').innerHTML = Ds.roue({ saisons: true, centre: 'vide' }) + '<span class="au-centre">' + Ds.timi({ bras: 'haut' }) + '</span>';
   $('#finTexte').textContent = typo(etat.age === 4 ? 'Tu connais la journée, les jours de la semaine et les quatre saisons. Timi est très fier de toi !' : 'Les jours, les mois, le calendrier et les saisons n’ont plus de secret pour toi. Timi est très fier de toi !');
   son.fanfare(); fete.gerbe(innerWidth * 0.25, innerHeight * 0.65, 60); fete.gerbe(innerWidth * 0.75, innerHeight * 0.65, 60);
-  ditEcran = 'Bravo ! La roue a fait tout son tour. ' + $('#finTexte').textContent;
+  ditEcran = 'Bravo ! La roue a fait tout son tour. ' + $('#finTexte').textContent + (etat.age === 4 ? ' Pour rejouer, touche le premier bouton, sous le texte.' : '');
   dire(ditEcran, false, 1200);
 }
 

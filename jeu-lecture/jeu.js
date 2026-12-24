@@ -503,7 +503,7 @@
   }
 
   /* ───────────── branchements ───────────── */
-  function choisirAge(a) { etat.age = a; son.clic(); versPlan(true); }
+  function choisirAge(a) { etat.age = a; document.body.dataset.age = a; son.clic(); versPlan(true); }
   function brancher() {
     tous('#decor .roue').forEach(function (r, i) { r.innerHTML = roue([12, 9, 11][i], ['#ffc93c', '#ff6b5e', '#9be0c5'][i]); });
     $('#hRivette').innerHTML = D.rivette(); $('#pRivette').innerHTML = D.rivette();
@@ -523,6 +523,7 @@
     $('#lecon').addEventListener('click', function (ev) { if (ev.target !== this || etat.ecran !== 'plan' || tropTot() || Date.now() - leconDepuis < 1200) return; toutArreter(); this.hidden = true; });   // pas dans la seconde qui suit l'ouverture : un double toucher un peu lent ne doit pas la refermer
     $('#maison').addEventListener('click', function () { if (tropTot()) return; son.clic(); if (etat.ecran === 'atelier') versPlan(etat.age === 4); else montrer('accueil'); });
     $('#redire').addEventListener('click', function () { if (etat.ecran === 'plan') dire(dernier); else if (etat.exo && $('#bulle').dataset.ton !== 'bravo') dire($('#bulle').dataset.ton === 'aide' ? dernier : etat.exo.dit); });
+    tous('.ecoute.petite').forEach(function (b) { b.innerHTML = I_SON; b.addEventListener('click', function () { dire(dernier); }); });   // la leçon, le bravo
     $('#rivette').addEventListener('click', function () { if (etat.exo && $('#bulle').dataset.ton !== 'bravo') dire($('#bulle').dataset.ton === 'aide' ? dernier : etat.exo.dit); });
     $('#son').addEventListener('click', function () {
       mem.son = !mem.son; noter(); majSon(); majVoix();

@@ -877,6 +877,7 @@
   };
   toile.surFin = function (trait) { if (!A.pot && !Object.keys(trait.touche).length) A.histo.pop(); };
 
+  function voixGalerie() { return memo.galerie.length ? 'Voici ta galerie. Touche une mosaïque pour la reprendre, ou le bouton vert pour revenir.' : 'Pas encore de mosaïque gardée. Touche le bouton vert pour revenir, puis crée ta mosaïque.'; }
   function ouvrirGalerie() {
     var ul = $('#oeuvres'); ul.innerHTML = '';
     $('#galerieVide').hidden = memo.galerie.length > 0;
@@ -893,7 +894,7 @@
       li.appendChild(ouvrir); li.appendChild(jeter); ul.appendChild(li);
     });
     $('#galerie').hidden = false;
-    dire(memo.galerie.length ? 'Voici ta galerie. Touche une mosaïque pour la reprendre, ou le bouton vert pour revenir.' : 'Pas encore de mosaïque gardée. Touche le bouton vert pour revenir, puis crée ta mosaïque.', null, 150);
+    dire(voixGalerie(), null, 150);
     try { $('#fermer').focus({ preventScroll: true }); } catch (e) { /* rien */ }
   }
 
@@ -1045,6 +1046,8 @@
       if (noter()) { son.bravo(); mot('Gardée dans ta galerie !'); dire('Gardée dans ta galerie !', null, 800); toile.vague(); } else { memo.galerie.shift(); mot('Impossible de garder : la mémoire de l’appareil est fermée.'); }
     });
     $('#voir').addEventListener('click', function () { son.clic(); ouvrirGalerie(); });
+    $('#redireGalerie').innerHTML = $('#redire').innerHTML; $('#redireGalerie').hidden = !window.speechSynthesis;
+    $('#redireGalerie').addEventListener('click', function () { if (!memo.son) { memo.son = true; noter(); majSon(); } dire(voixGalerie()); });
     $('#fermer').addEventListener('click', function () { $('#galerie').hidden = true; taire(); son.clic(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#galerie').hidden) { $('#galerie').hidden = true; taire(); } });
 
