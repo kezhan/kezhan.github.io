@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La fête foraine du hasard</title>
+<meta name="description" content="Un jeu pour trier, compter, lire des graphiques et apprivoiser le hasard à la fête foraine de Pompon le lapin : trier les lots, pêche aux canards, roue de la chance, sûr ou impossible à 4 ans ; sondages, diagrammes, dés, combinaisons, jeux équitables et moyenne à 7 ans.">
+<meta name="theme-color" content="#cdeaf6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil" data-age="4">
+
+<div id="decor" aria-hidden="true"><i class="ciel"></i><i class="fanions"></i><i class="sol"></i></div>
+
+<nav id="barre" aria-label="Commandes">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500" fill="none"/></svg><span>Jeux</span>
+  </a>
+  <button type="button" id="maison" aria-label="Revenir à la fête foraine" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500 12 4l8.500 7.500M6 10v9.500h12V10" fill="none"/></svg>
+  </button>
+  <div id="ou" hidden><b id="titre"></b><span class="pts" id="pts" aria-hidden="true"></span></div>
+  <button type="button" id="redire" aria-label="Réécouter la consigne" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z" fill="none"/><path d="M8.500 10.500h.010M12 10.500h.010M15.500 10.500h.010" fill="none" stroke-width="2.600"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/><path class="croix" d="M16.500 9.500l5 5M21.500 9.500l-5 5" fill="none"/></svg>
+  </button>
+</nav>
+
+<main>
+  <section id="accueil">
+    <div class="enseigne">
+      <p class="sur">Bienvenue à</p>
+      <h1>La fête foraine du hasard</h1>
+      <p class="dit">Pompon le lapin tient tous les stands. Viens trier, compter, lancer la roue et les dés avec lui&nbsp;!</p>
+    </div>
+    <div class="portes">
+      <button type="button" class="porte" id="age4">
+        <span class="dessin"></span><b>4 ans</b><span class="quoi">Trier, compter, sûr ou impossible, la roue</span><span class="ou"></span>
+      </button>
+      <div class="chef"></div>
+      <button type="button" class="porte" id="age7">
+        <span class="dessin"></span><b>7 ans</b><span class="quoi">Sondages, diagrammes, dés, chances, moyenne</span><span class="ou"></span>
+      </button>
+    </div>
+  </section>
+
+  <section id="carte" hidden>
+    <div class="fronton"><div class="chef"></div><h2>Les stands de Pompon</h2><span id="compte"></span></div>
+    <div id="stands"></div>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="consigne"><button type="button" id="tete" aria-label="Réécouter la consigne"></button><p id="texte" aria-live="polite"></p></div>
+    <div id="scene"></div>
+    <div id="bas"></div>
+  </section>
+
+  <section id="fete" hidden></section>
+</main>
+
+<script src="../cartes/paquet.js"></script>
+<script src="donnees.js"></script>
+<script src="dessins.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
