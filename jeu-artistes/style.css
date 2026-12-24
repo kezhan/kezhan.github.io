@@ -29,7 +29,7 @@ body:not([data-ecran="accueil"]) #decor { opacity: .38; }
 
 /* ---------- la barre du haut ---------- */
 #barre { position: relative; z-index: 3; flex: none; height: 7rem; min-height: 54px; padding: 1rem 1.6rem; display: flex; align-items: center; gap: 1.2rem; }
-#retour, #maison, #son, #redire { flex: none; height: 5rem; min-height: 44px; min-width: max(5rem, 44px); border-radius: 2.5rem; background: #fff; color: var(--encre);
+#retour, #maison, #son, #redire, #reecouter { flex: none; height: 5rem; min-height: 44px; min-width: max(5rem, 44px); border-radius: 2.5rem; background: #fff; color: var(--encre);
   display: inline-flex; align-items: center; justify-content: center; font-weight: 700; text-decoration: none; box-shadow: 0 .4rem 0 rgba(90, 58, 30, .35); }
 #retour { padding: 0 1.8rem; font-size: 2.2rem; }
 #barre svg, #redire svg { width: 3rem; height: 3rem; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -106,7 +106,9 @@ h1 span { display: block; font-size: 4.6rem; color: var(--rouge); }
 #bulle { flex: none; width: 100%; max-width: 112rem; display: flex; align-items: center; gap: 1.4rem; background: #fff; border-radius: 2.4rem; padding: .6rem 1.4rem .6rem .8rem; box-shadow: 0 .5rem 0 rgba(90, 58, 30, .28); }
 #minaBulle { flex: none; width: 7.6rem; height: 7.6rem; }
 #consigne { flex: 1; min-width: 0; font-size: 2.5rem; font-weight: 700; line-height: 1.15; }
-#redire { background: var(--or); box-shadow: 0 .4rem 0 #b77c12; }
+#redire, #reecouter { background: var(--or); box-shadow: 0 .4rem 0 #b77c12; }
+#reecouter[hidden] { display: none; }
+@media (max-width: 480px) { #fil:has(~ #reecouter:not([hidden])) { gap: 3px; } #fil:has(~ #reecouter:not([hidden])) li { width: 14px; height: 14px; } }   /* la barre garde le bouton du son à l'écran */
 #feuille { --L: 58rem; --u: calc(var(--L) / 400); flex: 1; min-height: 0; width: 100%; max-width: 112rem; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .deux { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 2.4rem; }
 .scene { position: relative; flex: none; width: var(--L); height: calc(var(--L) * .75); border-radius: 1rem; overflow: hidden; background: #fff; box-shadow: 0 0 0 .5rem #fff, 0 1rem 0 rgba(90, 58, 30, .3), 0 1.4rem 2rem rgba(90, 58, 30, .25); }
