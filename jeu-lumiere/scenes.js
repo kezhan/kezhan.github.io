@@ -314,7 +314,7 @@
       },
       etat: function () { return { gagne: false, aide: 'indice' }; },
       montre: function () { return null; }, cache: function () { compare = null; },
-      indice: function () { return 'Une ombre a la même forme que l’objet qui arrête la lumière. ' + D.FORMES[defi.objet].indice; },
+      indice: function () { return 'L’ombre dessine le contour de ce qui arrête la lumière. ' + D.FORMES[defi.objet].indice; },
       lire: function () { return { juste: defi.objet }; }
     };
   };
@@ -465,7 +465,7 @@
     c.strokeStyle = (m === 'carton' || m === 'bois') ? 'rgba(0,0,0,.4)' : 'rgba(225,242,255,.85)'; c.lineWidth = 2.5; c.lineJoin = 'round'; chemin(c, q, true); c.stroke();
   }
   S.matiere = function (defi, env) {
-    var G = D.MATIERE, lampe = G.lampe, pan = G.panneau, cible = G.cible, matiere = null, rang = 0, etat = 'net', memoire = {};
+    var G = D.MATIERE, lampe = G.lampe, pan = G.panneau, cible = G.cible, matiere = null, rang = 0, fautes = 0, etat = 'net', memoire = {};
     if (defi.mode === 'classer') matiere = defi.objets[0];
     function calc() { etat = D.regles.matiere(matiere); }
     calc();
@@ -514,10 +514,11 @@
       repond: function (v) {
         if (defi.mode === 'choisir') { matiere = v; calc(); return etat === defi.but ? { ok: true } : { ok: false, texte: defi.aides[v] }; }
         var juste = L.MATIERES[matiere].genre, nom = L.MATIERES[matiere].nom, Nom = nom.charAt(0).toUpperCase() + nom.slice(1);
-        if (v !== juste) return { ok: false, texte: 'Regarde la lumière derrière ' + nom + '. ' + defi.regles[juste] };
+        // première erreur : ce que veut dire le mot choisi, pour comparer avec l'image ; la bonne règle ne vient qu'ensuite
+        if (v !== juste) return { ok: false, texte: fautes++ ? 'Regarde la lumière derrière ' + nom + '. ' + defi.regles[juste] : defi.regles[v] + ' Regarde bien derrière ' + nom + ' : est-ce le cas ?' };
         var dit = Nom + ' est ' + juste + (juste === 'transparent' ? 'e' : '') + '.';      // la vitre, l'eau : transparente
         if (rang === defi.objets.length - 1) return { ok: true };
-        rang++; matiere = defi.objets[rang]; calc();
+        rang++; fautes = 0; matiere = defi.objets[rang]; calc();
         return { ok: true, encore: true, texte: 'Oui ! ' + dit };
       },
       etat: function () { return { gagne: false, aide: 'indice' }; },

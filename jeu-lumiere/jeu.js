@@ -297,6 +297,11 @@
   function typo(t) { return String(t).replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (cm|h|%|fois|ans|jours)(?![a-zà-ÿ])/g, '$1\u00a0$2'); }
   function message(t, cl) { var c = $('#consigne'); c.textContent = typo(t); c.className = cl || ''; }
   function consigne() { return etape ? defi.etapes[etape - 1].dire : defi.dire; }
+  // à voix haute, le nom des images à choisir est dit aussi : à 4 ans, on ne lit pas encore les étiquettes
+  function consigneDite() {
+    var c = age === '4' && scene && scene.choix ? scene.choix() : null, noms = c ? c.liste.map(function (o) { return o.nom; }) : [];
+    return consigne() + (noms.length ? ' ' + (c.genre === 'formes' ? 'Est-ce ' : 'Il y a ') + noms.slice(0, -1).join(', ') + (c.genre === 'formes' ? ' ou ' : ' et ') + noms[noms.length - 1] + (c.genre === 'formes' ? ' ?' : '.') : '');
+  }
   var fil = $('#fil');
   function construitFil() {
     var s = '', n = D[age].length;
@@ -323,7 +328,7 @@
     bd.hidden = true;
     ecran('jeu'); construitChoix(); majFil(-1);
     taille(); demande();
-    if (age === '4') dire(defi.dire);
+    if (age === '4') dire(consigneDite());
   }
   function commence(a) {
     age = a; document.body.setAttribute('data-age', a);
@@ -400,7 +405,7 @@
   $('#rejouer').addEventListener('click', function () { charge(0); });
   $('#changer').addEventListener('click', accueil);
   $('#refaire').addEventListener('click', function () { if (defi) { son('pose'); charge(num); } });
-  $('#redire').addEventListener('click', function () { if (defi) { audio(); dire(bd.hidden ? consigne() : $('p', bd).textContent); } });
+  $('#redire').addEventListener('click', function () { if (defi) { audio(); dire(bd.hidden ? consigneDite() : $('p', bd).textContent); } });
   $('#coup-de-pouce').addEventListener('click', function () {
     if (!scene || env.fini || attente) return;
     audio();
