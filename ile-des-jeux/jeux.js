@@ -156,6 +156,8 @@ window.ILE_DES_JEUX = {
      texte: "Tracer au doigt les lignes, les chiffres et les lettres, puis les lettres attachées."},
     {dossier: 'jeu-moulin', titre: "Le moulin à mots", quartier: 'lettres', lieu: 'moulin',
      texte: "Taper les syllabes, chasser les sons et les rimes, puis remettre lettres et mots en ordre au moulin."},
+    {dossier: 'jeu-histoires', titre: "La fabrique d'histoires", quartier: 'lettres', lieu: 'histoires',
+     texte: "Écouter, lire et remettre en ordre douze histoires rigolotes, puis inventer les siennes et les garder."},
 
     /* --- musique --- */
     {dossier: 'partitions', titre: 'Partitions de piano', quartier: 'musique', lieu: 'piano',
@@ -196,12 +198,13 @@ window.ILE_DES_JEUX = {
     calendrier: 'La ronde des saisons', logique: 'Le jardin des énigmes', fusee: 'Le pas de tir', chateau: 'Le château fort',
     sante: 'Le cabinet des docteurs',
     metiers: 'La rue des métiers', orthographe: "Le chêne de l'écureuil", corps3d: 'Le sous-marin du corps',
-    cuisine: 'Le restaurant des petits chefs',
+    cuisine: 'Le restaurant des petits chefs', histoires: "L'îlot aux histoires", artistes: "L'îlot des artistes",
+    ludotheque: "L'îlot de la ludothèque", mesures: "L'îlot des mesures",
     ferme: 'La ferme', grammaire: 'La phrase géante', france: 'La carte de France', abeilles: 'La ruche'
   },
 
   /* Les lieux déjà bâtis pour des jeux qui arrivent : ils sont sur l'île, en décor, et n'attendent que leur jeu.
    * Le jour où le jeu est là : l'ajouter à « jeux » avec ce lieu (ferme et abeilles : quartier sciences ;
    * grammaire : lettres ; france : monde) et retirer le nom d'ici. */
-  enAttente: []
+  enAttente: ['artistes', 'ludotheque', 'mesures']
 };

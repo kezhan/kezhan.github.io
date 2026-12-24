@@ -25,6 +25,7 @@ import bmesh
 from mathutils import noise
 
 from formes import Forme, lin, materiau, repere
+from lieux import ILOTS_LIEUX
 from lieux import (BLANC, BLEU, BOIS, BOIS_F, GRIS, JAUNE, LIBRES, LIEUX, NOIR, ORANGE, PIERRE, QUARTIERS, RIVAGE, ROSE,
                    ROUGE, SOLS, VERT, VIOLET, place, rivage)
 
@@ -34,7 +35,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 RAIL, RAIL_Z = 17.0, 2.12
 ILOT = next(place(a, r) for n, a, r, _, _ in LIEUX if n == 'phare')
 ILOT_TRESOR = next(place(a, r) for n, a, r, _, _ in LIEUX if n == 'tresor')
-ILOTS = [(ILOT, 6.5), (ILOT_TRESOR, 6.2)]                # l'îlot du phare, l'îlot au trésor
+ILOTS = [(next(place(a, r) for n, a, r, _, _ in LIEUX if n == nom), ri) for nom, ri in ILOTS_LIEUX]
 PONT = place(350, rivage(radians(350)) - 2.4)             # l'entrée du pont, côté île
 MARE = place(145, 21.6)
 PRES = [place(290, 22.3), place(27, 21)]
@@ -205,11 +206,12 @@ def semer():
         a = 0.6 + k * 1.2
         x, y = ILOT[0] + 4.2 * cos(a), ILOT[1] + 4.2 * sin(a)
         palmiers.append((x, y, sol(x, y), 1.0, a))
-    ta = atan2(ILOT_TRESOR[1], ILOT_TRESOR[0])            # et sur l'îlot au trésor, du côté de la grande île
-    for k in range(4):
-        a = ta + pi + (k - 1.5) * 0.55
-        x, y = ILOT_TRESOR[0] + 4.7 * cos(a), ILOT_TRESOR[1] + 4.7 * sin(a)
-        palmiers.append((x, y, sol(x, y), 1.05 + 0.1 * (k % 2), a))
+    for (tx, ty), tr in ILOTS[1:]:                        # et sur les autres îlots, du côté de la grande île
+        ta = atan2(ty, tx)
+        for k in range(4 if tr < 6.5 else 3):
+            a = ta + pi + (k - (1.5 if tr < 6.5 else 1.0)) * 0.55
+            x, y = tx + (tr - 1.5) * cos(a), ty + (tr - 1.5) * sin(a)
+            palmiers.append((x, y, sol(x, y), 1.05 + 0.1 * (k % 2), a))
     return pins, feuillus, palmiers
 
 
@@ -224,7 +226,7 @@ def decor(plan):
                 f.boite('#6B6F7A', r * cos(a), r * sin(a), RAIL_Z + 0.08, 0.1, r * 2 * pi / 60 * 1.02, 0.1, rz=a)
     lampes = []
     for nom, a, r, rad, _ in LIEUX:                       # un réverbère par lieu
-        if nom in ('pont', 'observatoire', 'cubes', 'volcan', 'chateau', 'tresor'):
+        if nom in ('pont', 'observatoire', 'cubes', 'volcan', 'chateau') or nom in dict(ILOTS_LIEUX[1:]):
             continue
         cx, cy = place(a, r)
         rz = radians(a) + pi / 2

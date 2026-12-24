@@ -2342,6 +2342,147 @@ def cuisine(f):
     return [('fumee_cuisine', None, (mx, my, 1.5))]
 
 
+def histoires(f):
+    """La fabrique d'histoires : un grand livre ouvert, une pile de livres, le fauteuil et sa lampe."""
+    f.boite(BOIS_F, 0, 0.9, 0, 2.6, 0.9, 0.9)             # le pupitre
+    for s in (-1, 1):                                     # le grand livre ouvert, debout
+        f.boite(ROUGE, s * 1.02, 0.86, 0.9, 2.1, 0.12, 2.7, rz=-s * 0.3)
+        f.boite(BLANC, s * 0.98, 0.76, 1.0, 1.9, 0.1, 2.5, rz=-s * 0.3)
+        for k in range(5):
+            l = 1.3 if k % 2 == 0 else 1.0
+            f.boite('#8C92A0', s * 0.98, 0.69, 3.05 - k * 0.36, l, 0.04, 0.09, rz=-s * 0.3)
+    f.sphere(JAUNE, -0.95, 0.62, 1.55, 0.36, sub=0, vitre=True)              # une image dans le livre : un soleil
+    f.cyl(VERT, 1.0, 0.6, 1.15, 0.4, 0.7, n=4, r2=0.0)                       # et un sapin
+    for k, (c, rz) in enumerate(((BLEU, 0.2), (JAUNE, -0.15), (VIOLET, 0.35), (VERT, 0.0))):   # la pile de livres
+        f.boite(c, -2.6, -1.0, k * 0.34, 1.3, 0.95, 0.3, rz=rz)
+        f.boite(BLANC, -2.6 + 0.04, -1.0 - 0.03, k * 0.34 + 0.05, 1.22, 0.95, 0.2, rz=rz)
+    ax, ay = 2.4, -1.1                                    # le fauteuil du conteur
+    f.boite(ORANGE, ax, ay, 0.25, 1.4, 1.2, 0.5)
+    f.boite(ORANGE, ax, ay + 0.55, 0.25, 1.4, 0.3, 1.7)
+    for s in (-1, 1):
+        f.boite('#D9772B', ax + s * 0.72, ay, 0.25, 0.26, 1.2, 0.9)
+    for sx in (-0.55, 0.55):
+        for sy in (-0.45, 0.45):
+            f.boite(BOIS_F, ax + sx, ay + sy, 0, 0.14, 0.14, 0.25)
+    f.cyl(NOIR, ax + 1.3, ay + 0.6, 0, 0.3, 0.1, n=8)     # la lampe
+    f.cyl(NOIR, ax + 1.3, ay + 0.6, 0, 0.05, 2.3, n=5)
+    f.cyl('#FFE9A8', ax + 1.3, ay + 0.6, 2.2, 0.5, 0.6, n=8, r2=0.25, vitre=True)
+    f.tube(JAUNE, (0.3, -2.0, 0.12), (1.4, -2.4, 0.12), 0.11, n=6)           # le crayon
+    f.tube(BOIS, (1.4, -2.4, 0.12), (1.7, -2.51, 0.12), 0.11, r2=0.0, n=6)
+    return []
+
+
+def artistes(f):
+    """L'atelier des artistes : le chevalet et sa toile, la palette géante, les pots et les pinceaux."""
+    for s in (-1, 1):                                     # le chevalet
+        f.tube(BOIS, (s * 1.3, 0.5, 0), (s * 0.35, 0.9, 4.3), 0.09, n=5)
+    f.tube(BOIS, (0, 2.3, 0), (0, 0.95, 4.2), 0.09, n=5)
+    f.boite(BOIS, 0, 0.42, 1.1, 3.0, 0.3, 0.14)
+    f.boite(BLANC, 0, 0.5, 1.24, 2.7, 0.12, 2.3, rx=-0.09)                   # la toile : un paysage en aplats
+    f.boite('#8FD0F2', 0, 0.42, 2.3, 2.5, 0.06, 1.15, rx=-0.09)
+    f.boite('#7CC46A', 0, 0.36, 1.32, 2.5, 0.06, 1.0, rx=-0.09)
+    f.cyl(JAUNE, 0.75, 0.33, 2.75, 0.3, 0.08, n=10, rx=pi / 2)
+    f.cyl(ROUGE, -0.6, 0.29, 1.75, 0.34, 0.08, n=3, rx=pi / 2, rz=pi)
+    f.boite(CREME, -0.6, 0.3, 1.36, 0.5, 0.06, 0.45)
+    px, py = -2.6, -1.3                                   # la palette et ses noix de peinture
+    f.cyl(BOIS, px, py, 0.5, 1.25, 0.12, n=12, rx=0.5, ex=1.25)
+    for k, c in enumerate((ROUGE, ORANGE, JAUNE, VERT, BLEU, VIOLET)):
+        a = 0.3 + k * 0.5
+        f.sphere(c, px + 1.05 * cos(a), py + 0.75 * sin(a) * cos(0.5), 0.72 + 0.75 * sin(a) * sin(0.5), 0.22, sub=0, ez=0.6)
+    for k, c in enumerate((ROUGE, JAUNE, BLEU)):          # trois pots, un pinceau dans chacun
+        x = 1.9 + k * 0.85
+        f.cyl(GRIS, x, -1.6, 0, 0.34, 0.7, n=8)
+        f.cyl(c, x, -1.6, 0.7, 0.3, 0.05, n=8)
+        f.tube(BOIS, (x, -1.6, 0.6), (x + 0.2, -1.5, 1.7), 0.05, n=4)
+        f.sphere(c, x + 0.22, -1.49, 1.8, 0.14, sub=0, ez=1.6)
+    for x, y, c, r in ((-0.6, -2.3, ROSE, 0.5), (0.5, -2.6, BLEU, 0.36), (1.1, -2.2, JAUNE, 0.28)):   # des taches par terre
+        f.cyl(c, x, y, 0.02, r, 0.04, n=9, ex=1.3)
+    f.boite(BOIS_F, 2.9, 1.4, 0, 0.9, 0.9, 0.9)           # le tabouret et le bonhomme de terre
+    f.sphere('#C98B5E', 2.9, 1.4, 1.25, 0.38, sub=1, ez=1.2)
+    f.sphere('#C98B5E', 2.9, 1.4, 1.95, 0.28, sub=1)
+    return []
+
+
+def ludotheque(f):
+    """La ludothèque : un damier, un dé géant, des pions et des dominos."""
+    for i in range(6):                                    # le damier
+        for j in range(6):
+            f.boite('#3A2A1E' if (i + j) % 2 else CREME, -1.25 + i * 0.9, -1.85 + j * 0.9, 0, 0.9, 0.9, 0.12)
+    f.boite(BOIS_F, 1.0, 0.4, -0.02, 5.9, 5.9, 0.1)
+    dx, dy, dz, d = 2.0, 1.6, 0.12, 1.7                   # le dé : six dessus, trois devant, deux sur le côté
+    f.boite(BLANC, dx, dy, dz, d, d, d, rz=0.35)
+    def point(u, v, face):
+        c, s = cos(0.35), sin(0.35)
+        if face == 'haut':
+            x, y, z = dx + u * c - v * s, dy + u * s + v * c, dz + d + 0.01
+            f.cyl(NOIR, x, y, z, 0.15, 0.04, n=8)
+        elif face == 'avant':
+            x, y, z = dx + u * c + (d / 2 + 0.01) * s, dy + u * s - (d / 2 + 0.01) * c, dz + d / 2 + v
+            f.cyl(ROUGE, x, y, z - 0.02, 0.15, 0.04, n=8, rx=pi / 2, rz=0.35)
+        else:
+            x, y, z = dx - (d / 2 + 0.01) * c - u * s, dy - (d / 2 + 0.01) * s + u * c, dz + d / 2 + v
+            f.cyl(NOIR, x, y, z - 0.02, 0.15, 0.04, n=8, rx=pi / 2, rz=0.35 + pi / 2)
+    for u in (-0.45, 0.45):
+        for v in (-0.5, 0.0, 0.5):
+            point(u, v, 'haut')
+    for u, v in ((-0.5, 0.5), (0.0, 0.0), (0.5, -0.5)):
+        point(u, v, 'avant')
+    for u, v in ((-0.4, 0.4), (0.4, -0.4)):
+        point(u, v, 'cote')
+    for x, y, c in ((-0.8, -1.4, ROUGE), (0.1, -0.5, BLEU), (-0.8, 0.4, JAUNE), (1.0, -1.4, VERT)):   # les pions
+        f.cyl(c, x, y, 0.12, 0.34, 0.14, n=10)
+        f.cyl(c, x, y, 0.26, 0.26, 0.8, n=10, r2=0.1)
+        f.sphere(c, x, y, 1.22, 0.24, sub=1)
+    for k, (a, b) in enumerate(((3, 5), (5, 2), (2, 6))):   # trois dominos debout, prêts à tomber
+        x, y, rz = -2.5 + k * 0.25, 1.6 + k * 0.75, 0.25 + k * 0.1
+        f.boite('#2A2D3A', x, y, 0, 0.9, 0.22, 1.8, rz=rz)
+        f.boite(BLANC, x + 0.12 * sin(rz), y - 0.12 * cos(rz), 0.88, 0.7, 0.03, 0.05, rz=rz)
+        for n, z0 in ((a, 1.35), (b, 0.45)):
+            for q in range(min(n, 3)):
+                f.sphere(BLANC, x + 0.13 * sin(rz) + (q - 1) * 0.22 * cos(rz), y - 0.13 * cos(rz) + (q - 1) * 0.22 * sin(rz), z0, 0.07, sub=0)
+    return []
+
+
+def mesures(f):
+    """L'atelier des mesures : la grande règle, la balance à plateaux, le pot gradué et le mètre ruban."""
+    f.boite(JAUNE, 0.3, 1.9, 0, 6.0, 0.16, 1.1)           # la règle graduée, debout au fond
+    for k in range(21):
+        h = 0.5 if k % 5 == 0 else 0.26
+        f.boite(NOIR, -2.5 + k * 0.28, 1.8, 1.1 - h, 0.05, 0.03, h)
+    bx, by = -0.9, -0.2                                   # la balance : socle, colonne, fléau penché, deux plateaux
+    f.cyl(BOIS_F, bx, by, 0, 1.0, 0.2, n=10)
+    f.cyl(GRIS, bx, by, 0.2, 0.12, 2.6, n=6)
+    f.sphere(JAUNE, bx, by, 2.9, 0.2, sub=1)
+    pente = 0.16
+    f.boite(GRIS, bx, by, 2.68, 3.6, 0.14, 0.12, ry=pente)
+    for s in (-1, 1):
+        ex_, ez_ = bx + s * 1.75, 2.74 - s * 1.75 * sin(pente)
+        for d in (-0.5, 0.5):
+            f.tube(GRIS, (ex_, by, ez_), (ex_ + d, by, ez_ - 1.3), 0.025, n=3)
+        f.cyl(JAUNE, ex_, by, ez_ - 1.42, 0.75, 0.12, n=10, r2=0.6)
+        if s > 0:                                         # le plateau lourd : une citrouille
+            f.sphere(ORANGE, ex_, by, ez_ - 0.95, 0.42, sub=1, ez=0.8)
+            f.cyl(VERT, ex_, by, ez_ - 0.66, 0.05, 0.16, n=4)
+        else:                                             # le plateau léger : deux masses marquées
+            f.cyl('#B88A3A', ex_ - 0.2, by, ez_ - 1.3, 0.2, 0.36, n=8)
+            f.cyl('#B88A3A', ex_ + 0.25, by, ez_ - 1.3, 0.14, 0.26, n=8)
+    px, py = 2.3, -1.4                                    # le pot gradué, à moitié plein
+    f.cyl('#6EC6E8', px, py, 0, 0.62, 0.8, n=10)
+    f.cyl('#DCEFF8', px, py, 0.8, 0.64, 0.9, n=10, vitre=True)
+    for k in range(4):
+        f.boite(ROUGE, px - 0.2, py - 0.63, 0.35 + k * 0.38, 0.3 if k % 2 else 0.46, 0.03, 0.05)
+    f.boite('#DCEFF8', px + 0.82, py, 0.7, 0.14, 0.14, 0.9, vitre=True)
+    f.cyl(ROUGE, -2.6, -2.0, 0.5, 0.5, 0.36, n=12, rx=pi / 2)                # le mètre ruban, déroulé sur le sol
+    f.boite(JAUNE, -1.2, -2.0, 0.02, 2.4, 0.3, 0.04)
+    for k in range(8):
+        f.boite(NOIR, -2.2 + k * 0.3, -2.1, 0.06, 0.04, 0.14, 0.01)
+    f.cyl(BOIS, 2.9, 0.7, 0, 0.06, 1.9, n=5)              # la toise et son bonhomme
+    f.boite(BOIS, 2.9, 0.7, 1.5, 0.9, 0.1, 0.1)
+    f.sphere(BLEU, 3.25, 0.5, 0.55, 0.3, sub=1, ez=1.6)
+    f.sphere('#F1DFAE', 3.25, 0.5, 1.25, 0.24, sub=1)
+    return []
+
+
 def tresor(f):
     for x, y, r in ((-1.6, 2.2, 1.3), (0.2, 2.7, 1.7), (1.9, 2.1, 1.2)):   # les rochers du fond
         f.sphere(PIERRE, x, y, r * 0.5, r, sub=1, ez=0.9)
@@ -2424,6 +2565,9 @@ LIEUX = [
     # la rue des métiers et le restaurant sont du monde : ils ont pris la place du chalet du traîneau et de l'échiquier
     # (nombres), partis sur les deux derniers emplacements libres des nombres, à 339,5° et 322°
     ('cuisine', 230.5, cote(230.5), 4.2, cuisine), ('metiers', 215, 30, 4.2, metiers),
+    # sur des îlots, au large de leur quartier (l'île elle-même est pleine)
+    ('histoires', 100, round(rivage(radians(100)) + 13.5, 1), 3.6, histoires), ('artistes', 158, round(rivage(radians(158)) + 13.5, 1), 3.6, artistes),
+    ('ludotheque', 246, round(rivage(radians(246)) + 13.5, 1), 3.6, ludotheque), ('mesures', 300, round(rivage(radians(300)) + 13.5, 1), 3.6, mesures),
     ('tresor', 183, round(rivage(radians(183)) + 13.5, 1), 3.2, tresor),      # sur son îlot, au large du quartier du monde
 ]
 
@@ -2436,4 +2580,8 @@ QUARTIERS = {'nombres': '#F28C38', 'sciences': '#3FA66B', 'lettres': '#4A90D9', 
 
 # Le sol d'un terre-plein : pavé clair par défaut ; ici, les lieux qui en veulent un autre (None : l'herbe reste).
 SOLS = {'observatoire': None, 'foret': None, 'potager': None, 'dinos': '#F6E4A6', 'safari': '#E8CF86', 'volcan': '#6E5F5A',
-        'echecs': '#D9E6C3', 'chateau': None, 'logique': '#E9DFC2', 'ferme': '#E3D29B', 'abeilles': None, 'tresor': '#F6E4A6'}
+        'echecs': '#D9E6C3', 'chateau': None, 'logique': '#E9DFC2', 'ferme': '#E3D29B', 'abeilles': None, 'tresor': '#F6E4A6', 'histoires': '#F6E4A6',
+        'artistes': '#F6E4A6', 'ludotheque': '#F6E4A6', 'mesures': '#F6E4A6'}
+
+# Les lieux bâtis sur un îlot : (nom, rayon de l'îlot).
+ILOTS_LIEUX = [('phare', 6.5), ('tresor', 6.2), ('histoires', 6.6), ('artistes', 6.6), ('ludotheque', 6.6), ('mesures', 6.6)]
