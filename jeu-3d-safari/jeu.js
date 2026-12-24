@@ -52,7 +52,7 @@ const Son = {
     switch (id) {
       case 'lion': n(110, 1.3, 'sawtooth', .16, 0, 58, 24, 500); n(74, 1.3, 'sawtooth', .12, .05, 42, 19, 380); b(1.2, 300, .16, 0, 'lowpass'); break;
       case 'elephant': case 'elephanteau': { const k = id === 'elephant' ? 1 : 1.5; n(330 * k, .28, 'sawtooth', .08, 0, 660 * k, 0, 2400); n(660 * k, .75, 'sawtooth', .1, .26, 520 * k, 28, 2600); n(990 * k, .7, 'square', .03, .28, 780 * k, 28, 3000); break; }
-      case 'capucin': [[520, 0], [520, .2], [820, .42], [820, .6]].forEach(([f, q]) => n(f, .15, 'triangle', .13, q, f * 1.35)); break;
+      case 'capucin': [[1250, 0], [1250, .2], [1700, .42], [1700, .6]].forEach(([f, q]) => n(f, .15, 'triangle', .13, q, f * 1.35)); break;
       case 'zebre': n(950, .22, 'sawtooth', .06, 0, 1150, 0, 2500); n(1100, .7, 'sawtooth', .07, .2, 420, 17, 2500); break;
       case 'girafe': n(170, .5, 'sine', .08, 0, 150, 6); break;
       case 'jaguar': [0, .32, .64].forEach(q => { n(130, .26, 'sawtooth', .13, q, 90, 34, 700); b(.24, 500, .08, q, 'lowpass'); }); break;
@@ -380,7 +380,7 @@ function verifieOrdre(e) {
   etat.erreurs++; Son.oups();
   const cs = [...$('cases').querySelectorAll('.case')];
   const premier = etat.choisi[0];
-  aide(premier !== 0 ? `Une chaîne alimentaire commence par ce qui grandit grâce au soleil, sans manger personne : ${e.chaine[0]}. Les bonnes cases restent en place, replace les autres.`
+  aide(premier !== 0 ? `Presque toutes les chaînes alimentaires commencent par ce qui grandit grâce au soleil, sans manger personne${etat.erreurs > 1 ? ' : ici, ' + e.chaine[0] : ''}. Les bonnes cases restent en place, replace les autres.`
     : `Bon début ! Maintenant : qui mange ${e.chaine[0]} ? Et qui est le plus fort, tout au bout de la chaîne ? Replace les autres cases.`);
   etat.choisi.forEach((v, i) => { if (v !== i) { cs[i].classList.add('faux'); } });
   const j = etat.jeton; setTimeout(() => { if (j !== etat.jeton || etat.attend !== 'ordre') return; etat.choisi = etat.choisi.map((v, i) => v === i ? v : null); majOrdre(e); }, 900);
