@@ -34,8 +34,9 @@
   // la corde pincée (Karplus et Strong), calculée une fois par note
   function corde(ctx, m) {
     var cle = m + '/' + ctx.sampleRate; if (cordes[cle]) return cordes[cle];
-    var sr = ctx.sampleRate, f = freq(m), per = sr / f, N = Math.floor(per - 0.5), frac = per - 0.5 - N, n = Math.floor(sr * 1.7), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), l = new Float32Array(N + 1), i, p = 0, x = 12345, y = 0, k, a, prec = 0, max = 0;
-    for (i = 0; i <= N; i++) { x = (Math.imul(x, 1103515245) + 12345) & 2147483647; y += 0.5 * (x / 1073741824 - 1 - y); l[i] = y; }
+    var sr = ctx.sampleRate, f = freq(m), per = sr / f, N = Math.floor(per - 0.5), frac = per - 0.5 - N, n = Math.floor(sr * 1.7), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), l = new Float32Array(N + 1), i, p = 0, x = 12345, y = 0, k, a, prec = 0, max = 0, k0 = 0;
+    for (i = 0; i <= N; i++) { x = (Math.imul(x, 1103515245) + 12345) & 2147483647; y += 0.5 * (x / 1073741824 - 1 - y); l[i] = y; k0 += y / (N + 1); }
+    for (i = 0; i <= N; i++) l[i] -= k0;      // pas de composante continue
     var perte = Math.pow(0.001, 1 / (f * (m < 60 ? 2.6 : 1.9)));
     for (i = 0; i < n; i++) { a = l[p]; k = (p + 1) % (N + 1); d[i] = a; var s = l[p] * (1 - frac) + prec * frac; prec = l[p]; l[p] = perte * 0.5 * (s + (l[k] * (1 - frac) + a * frac)); p = k; if (Math.abs(a) > max) max = Math.abs(a); }
     for (i = 0; i < n; i++) d[i] = d[i] / max * (i > n - 2000 ? (n - i) / 2000 : 1);
@@ -56,7 +57,7 @@
       var f = freq(m), l = m < 66 ? 0.8 : 0.55; frappe(ctx, out, 'sine', f, t, l, 0.5 * v, 0.003); frappe(ctx, out, 'sine', f * 3.98, t, 0.12, 0.13 * v, 0.002); frappe(ctx, out, 'triangle', f, t, 0.16, 0.12 * v, 0.003);
     } },
     guitare: { nom: 'guitare', jouer: function (ctx, out, m, t, dur, v) {
-      var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = corde(ctx, m); g.gain.value = 0.5 * v; s.connect(g); g.connect(out); s.start(t);
+      var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = corde(ctx, m); g.gain.value = 0.62 * v * (m > 62 ? 1 + (m - 62) / 26 : 1); s.connect(g); g.connect(out); s.start(t);
     } },
     accordeon: { nom: 'accordéon', jouer: function (ctx, out, m, t, dur, v) {
       var f = freq(m), e = tenue(ctx, out, t, Math.max(0.14, dur * 0.94), 0.12 * v, 0.045, 0.08), p = ctx.createBiquadFilter(); p.type = 'lowpass'; p.frequency.value = Math.min(6000, 900 + f * 3); p.connect(e.g);
@@ -71,7 +72,7 @@
   }
   // les petits bruits du jeu
   S.EFFETS = {
-    tic: function (c, o, t) { souffle(c, o, t, 0.03, 3200, 0.16); },
+    tic: function (c, o, t) { souffle(c, o, t, 0.035, 3000, 0.5); },
     clic: function (c, o, t) { frappe(c, o, 'triangle', 330, t, 0.08, 0.16); souffle(c, o, t, 0.03, 2200, 0.12); },
     plop: function (c, o, t) { var x = c.createOscillator(), g = c.createGain(); x.frequency.setValueAtTime(260, t); x.frequency.exponentialRampToValueAtTime(620, t + 0.1); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14); x.connect(g); g.connect(o); x.start(t); x.stop(t + 0.16); },
     tiroir: function (c, o, t) { souffle(c, o, t, 0.12, 700, 0.2); frappe(c, o, 'triangle', 170, t + 0.08, 0.1, 0.16); },
