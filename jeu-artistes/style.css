@@ -58,7 +58,7 @@ main > section { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direc
 @keyframes doute { 30% { transform: rotate(-7deg); } 70% { transform: rotate(5deg); } }
 
 /* ---------- l'accueil ---------- */
-#accueil { justify-content: center; gap: 1.6rem; text-align: center; }
+#accueil { justify-content: center; gap: 1.4rem; text-align: center; padding-bottom: calc(3rem + var(--bas)); }
 .enseigne { position: relative; padding: 1.4rem 5rem 1.8rem; border-radius: 2.4rem; background: #fff; border: .5rem solid var(--bois);
   box-shadow: 0 1rem 0 rgba(90, 58, 30, .3); animation: arrive .7s cubic-bezier(.3, 1.4, .5, 1) both; }
 .enseigne::before { content: ""; position: absolute; left: 6%; right: 6%; bottom: -.5rem; height: 1rem; border-radius: 1rem;
@@ -66,7 +66,7 @@ main > section { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direc
 .sur { font-size: 2.2rem; font-weight: 700; color: var(--bois); letter-spacing: .08em; text-transform: uppercase; }
 h1 { font-size: 6.4rem; line-height: 1; font-weight: 800; }
 h1 span { display: block; font-size: 4.6rem; color: var(--rouge); }
-#minaAccueil { width: 17rem; height: 17rem; margin: -.6rem 0 -1.2rem; animation: arrive .7s .15s cubic-bezier(.3, 1.4, .5, 1) both; }
+#minaAccueil { width: 14rem; height: 14rem; margin: -.6rem 0 -1.2rem; animation: arrive .7s .15s cubic-bezier(.3, 1.4, .5, 1) both; }
 .histoire { max-width: 80rem; font-size: 2.7rem; font-weight: 700; background: rgba(255, 253, 246, .88); padding: .4rem 2rem; border-radius: 2rem; }
 .ages { display: flex; gap: 4rem; margin-top: .6rem; }
 .badge { position: relative; width: 38rem; padding: 2.2rem 2rem 1.8rem 15rem; min-height: 15rem; border-radius: 2rem; background: #fff; text-align: left;
@@ -183,7 +183,8 @@ h1 span { display: block; font-size: 4.6rem; color: var(--rouge); }
 .titreT { display: flex; flex-direction: column; align-items: center; gap: .4rem; font-size: 2.2rem; font-weight: 700; width: 100%; }
 .titreT input { width: min(100%, 44rem); min-height: max(6.4rem, 44px); border-radius: 1.2rem; border: .4rem solid var(--bois2); background: #fff; font: inherit; font-size: 2.8rem; font-weight: 700; color: var(--encre); text-align: center; padding: 0 1rem; user-select: text; -webkit-user-select: text; }
 .titreP { font-size: 3rem; font-weight: 800; background: #fff; padding: .4rem 2.4rem; border-radius: .6rem; box-shadow: 0 .3rem 0 #d9c39a; text-align: center; }
-.idee { min-height: 44px; padding: 0 2rem; border-radius: 2.4rem; background: #fff; box-shadow: 0 .4rem 0 #d9c39a; font-size: 2.1rem; font-weight: 700; }
+.fin2 { gap: 1.2rem; }
+.idee { min-height: var(--b); margin-left: 1rem; padding: 0 2rem; border-radius: 2.4rem; background: #fff; box-shadow: 0 .4rem 0 #d9c39a; font-size: 2.1rem; font-weight: 700; }
 .choixCadre { width: var(--b); height: var(--b); border-radius: .8rem; position: relative; box-shadow: 0 .4rem 0 rgba(90, 58, 30, .3); background: linear-gradient(135deg, #f4cf5a, #c9941a 50%, #f4cf5a); }
 .choixCadre::after { content: ""; position: absolute; inset: 22%; background: #fff; }
 .choixCadre[aria-pressed="true"] { outline: .5rem solid var(--encre); outline-offset: .2rem; }
@@ -285,6 +286,8 @@ h1 span { display: block; font-size: 4.6rem; color: var(--rouge); }
 .regles li { display: flex; align-items: center; gap: 1rem; background: #fff; border-radius: 1.2rem; padding: .7rem 1.2rem; font-size: 2.1rem; font-weight: 700; line-height: 1.1; }
 .regles li i { flex: none; position: relative; width: 3rem; height: 3rem; border-radius: 50%; background: #e3dccb; }
 .regles li.ok i { background: var(--vert); } .regles li.ok i::after { content: ""; position: absolute; left: .75rem; top: .8rem; width: 1.4rem; height: .7rem; border-left: .4rem solid #fff; border-bottom: .4rem solid #fff; transform: rotate(-45deg); }
+.t-mondrian .cote { gap: 1rem; } .t-mondrian .potsS { gap: 1rem; max-width: 30rem; } .t-mondrian .potsS .potN { width: 8.6rem; height: 8.6rem; padding: .5rem; }
+.t-mondrian .regles { gap: .6rem; } .t-mondrian .regles li { font-size: 2rem; padding: .5rem 1.2rem; }
 .t-mondrian .gros:not(.pret) { background: #cfc8b8; box-shadow: 0 .6rem 0 #a59d8a; }
 
 /* ---------- les fiches et le jeu des styles ---------- */
@@ -334,6 +337,10 @@ h1 span { display: block; font-size: 4.6rem; color: var(--rouge); }
   .palette { gap: .7rem; } .palette .rang { gap: .6rem; }
   .fiche { height: 18.5rem; } #atelier { gap: 1.2rem; } #fiches { gap: 2rem; }
   #vueCadre { width: 50rem; }
+  .potsS, .t-mondrian .potsS { max-width: none; gap: 1rem; } .potsS .potN, .t-mondrian .potsS .potN { width: 8rem; height: 8rem; padding: .4rem; }
+  .regles { gap: .5rem; max-width: 54rem; } .regles li { font-size: 1.9rem; padding: .4rem 1rem; }
+  .expo .cote { gap: .8rem; } .expo .gros { font-size: 2.1rem; padding: .4rem 1.6rem; } .titreT { font-size: 2rem; } .note { min-height: 2.4rem; font-size: 2rem; }
+  .cadre.grand { padding: 1.1rem; }
 }
 
 /* ---------- écran haut et étroit (téléphone ou tablette debout) ---------- */
@@ -353,7 +360,7 @@ h1 span { display: block; font-size: 4.6rem; color: var(--rouge); }
   #consigne { font-size: 2.4rem; }
   .bacs { gap: 1.6rem; } .bac { width: 30rem; } .tri.n3 .bac { width: 20rem; grid-template-columns: 1fr; justify-items: center; min-height: 20rem; } .tri.n3 .bac b { text-align: center; font-size: 2.6rem; } .tri.n3 .bac .tas { grid-column: 1; } .tri.n3 .bac .pic svg { width: 8rem; height: 8rem; } .tri.n3 .tas i { width: 4rem; }
   .pots { gap: 1.2rem; } .potN { width: 13.6rem; height: 13.6rem; } .etagere { gap: 1.2rem; padding: 0 1rem 1.4rem; } .etagere .place { width: 13.6rem; height: 13.6rem; }
-  .potsS { max-width: none; } .potsS .potN { width: 9.4rem; height: 9.4rem; padding: .6rem; }
+  .potsS, .t-mondrian .potsS { max-width: none; } .potsS .potN, .t-mondrian .potsS .potN { width: 9.4rem; height: 9.4rem; padding: .6rem; }
   .rubanF { gap: .4rem; padding: 1.2rem .8rem; } .caseF { width: 7.2rem; height: 7.2rem; } .caseF.trou i { font-size: 3.6rem; }
   .plateau { gap: 2.4rem; }
   .loupe { width: 22rem; height: 22rem; }

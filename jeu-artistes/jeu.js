@@ -349,19 +349,20 @@
   var IDEES = ['Le jardin secret', 'Tempête de couleurs', 'Rêve de souris', 'La fête', 'Un matin tout bleu', 'Le monde à l’envers', 'Danse des formes', 'Soleil dans la poche'];
   function exposer(def, o, z, api) {
     nettoyer(); z.innerHTML = ''; z.className = 't-expo';
-    var expo = el('div', 'deux expo'), cadre = cadreToile(o, 'grand'), cote = el('div', 'cote'), champ = null, cadres = el('div', 'rang cadres'), note = el('p', 'note');
+    var expo = el('div', 'deux expo'), cadre = cadreToile(o, 'grand'), cote = el('div', 'cote'), champ = null, idee = null, cadres = el('div', 'rang cadres'), note = el('p', 'note'), fin2 = el('div', 'rang fin2');
     o.c = o.c || 'or'; note.setAttribute('role', 'status');
     consigne(etat.age === '4' ? 'Ton tableau est fini ! Choisis un cadre, puis accroche-le dans ta galerie.' : 'Ton tableau est fini ! Donne-lui un titre, choisis un cadre, puis accroche-le dans ta galerie.', etat.age === '4');
     if (etat.age === '7') {
-      var lab = el('label', 'titreT', '<span>Le titre de ton tableau</span>'), idee = bouton('idee', 'Une idée ?', 'Proposer un titre', function () { son.tap(); champ.value = IDEES[Math.floor(Math.random() * IDEES.length)]; });
+      var lab = el('label', 'titreT', '<span>Le titre de ton tableau</span>'); idee = bouton('idee', 'Une idée ?', 'Proposer un titre', function () { son.tap(); champ.value = IDEES[Math.floor(Math.random() * IDEES.length)]; });
       champ = el('input'); champ.type = 'text'; champ.maxLength = 30; champ.value = o.t || def.expose; champ.autocomplete = 'off'; champ.spellcheck = false; champ.enterKeyHint = 'done';
       champ.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') champ.blur(); });
-      lab.appendChild(champ); cote.appendChild(lab); cote.appendChild(idee);
+      lab.appendChild(champ); cote.appendChild(lab);
     } else cote.appendChild(el('p', 'titreP', o.t || def.expose));
     [['or', 'Cadre doré'], ['bois', 'Cadre en bois'], ['bleu', 'Cadre bleu'], ['rouge', 'Cadre rouge']].forEach(function (c) {
-      var b = bouton('choixCadre', '', c[1], function () { son.tap(); o.c = c[0]; cadre.dataset.cadre = c[0]; [].forEach.call(cadres.children, function (x) { x.setAttribute('aria-pressed', x === b); }); });
+      var b = bouton('choixCadre', '', c[1], function () { son.tap(); o.c = c[0]; cadre.dataset.cadre = c[0]; [].forEach.call(cadres.querySelectorAll('.choixCadre'), function (x) { x.setAttribute('aria-pressed', x === b); }); });
       b.dataset.cadre = c[0]; b.setAttribute('aria-pressed', c[0] === o.c); cadres.appendChild(b);
     });
+    if (etat.age === '7') cadres.appendChild(idee);
     cote.appendChild(cadres);
     var accrocher = bouton('gros vert', X.picto.cadre + '<span>Accrocher dans ma galerie</span>', null, function () {
       var t = (champ ? champ.value : o.t || def.expose).replace(/\s+/g, ' ').trim().slice(0, 30) || def.expose, garde = JSON.parse(JSON.stringify(o)), ancien = -1;
@@ -376,7 +377,7 @@
       note.textContent = 'Accroché ! Tu le retrouveras dans « Ma galerie ».'; apres(1500, api.ok);
     });
     var sans = bouton('gros clair', etat.libre ? 'Continuer à peindre' : 'Ne pas l’accrocher', null, function () { son.tap(); if (etat.libre) { etat.libre.reprise = o; etape(); } else api.ok(); });
-    cote.appendChild(accrocher); cote.appendChild(sans); cote.appendChild(note);
+    fin2.appendChild(accrocher); fin2.appendChild(sans); cote.appendChild(fin2); cote.appendChild(note);
     expo.appendChild(cadre); expo.appendChild(cote); z.appendChild(expo); ajuster();
   }
   function parlerSi4(t) { if (etat.age === '4') parler(t); }
