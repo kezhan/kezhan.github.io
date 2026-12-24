@@ -356,7 +356,7 @@ function choisirVoix() {
   voix = v.filter(function (x) { return x.localService && /fr[-_]FR/i.test(x.lang); })[0] || v.filter(function (x) { return x.localService; })[0] || v[0] || null;
 }
 function dire(txt) {
-  if (muet || !window.speechSynthesis || !txt) return;
+  if (muet || document.hidden || !window.speechSynthesis || !txt) return;
   try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/×/g, ' fois '));
     u.lang = 'fr-FR'; u.rate = .92; u.pitch = 1.08; if (voix) u.voice = voix; speechSynthesis.speak(u);
   } catch (e) { /* pas de voix : les images suffisent */ }
@@ -455,11 +455,11 @@ TYPES.ordre = function (q) {
   liste.push(trou); montrerRame(liste, true);
   poserPieces(q.tas.map(pieceWagon)); picto('ordre');
   var rates = 0;
-  J.consigne = q.poses ? 'Quel wagon vient après le ' + q.poses + '\u00a0?' : 'Remets les wagons dans l’ordre. Qui est le premier\u00a0?';
+  J.consigne = q.poses ? 'Quel wagon vient après le ' + q.poses + '\u00a0? Touche-le\u00a0!' : 'Remets les wagons dans l’ordre. Touche le premier\u00a0!';
   J.agir = function (p, n, depuis) {
     if (n !== prochain) {       // l'aide : d'abord les points à compter dans le wagon à trouver, puis le bon wagon qui s'allume
       faux(p); trou.classList.add('aide'); rates++; pause(700);
-      if (rates >= 2) { indice(prochain); dire('C’est le ' + prochain + '.'); } else dire('Compte les points rouges.');
+      if (rates >= 2) { indice(prochain); dire('C’est le ' + prochain + '. Touche le wagon qui brille.'); } else dire('Ça, c’est le ' + n + '. Compte les points rouges du wagon qui manque.');
       return;
     }
     J.occupe = true; rates = 0; [].forEach.call(pieces.children, function (x) { x.classList.remove('indice'); });
@@ -473,23 +473,23 @@ TYPES.ordre = function (q) {
 
 // 4 ans : trouver le wagon qui manque
 TYPES.manque = function (q) {
-  var trous = [], t = 0, rates = 0;
+  var trous = [], t = 0, rates = 0, mis = [];
   montrerRame([loco()].concat(suite(1, q.a).map(function (n) { if (q.trous.indexOf(n) < 0) return wagonNum(n); var f = fantome(n); f.classList.remove('actif'); trous.push(f); return f; })), true);
   trous[0].classList.add('actif');
   poserPieces(q.choix.map(pieceWagon)); picto('manque');
-  J.consigne = q.trous.length > 1 ? 'Il manque deux wagons. Lesquels\u00a0?' : 'Il manque un wagon. Lequel\u00a0?';
+  J.consigne = q.trous.length > 1 ? 'Il manque deux wagons. Touche-les\u00a0!' : 'Il manque un wagon. Touche-le\u00a0!';
   J.agir = function (p, n, depuis) {
-    var trou = trous[t];
-    if (n !== q.trous[t]) {
+    var ici = q.trous.indexOf(n), trou = trous[ici < 0 ? t : ici];      // deux wagons manquent : l'un ou l'autre d'abord, les deux sont justes
+    if (ici < 0) {
       faux(p); trou.classList.add('aide'); rates++;
-      if (rates === 1) { J.occupe = true; dire('Compte les wagons depuis le début.'); var avant = [].slice.call(rame.querySelectorAll('.veh.num, .veh.fantome')).slice(0, q.trous[t]);   // on recompte depuis 1 jusqu'au trou
+      if (rates === 1) { J.occupe = true; dire('Ça, c’est le ' + n + '. Compte les wagons depuis le début.'); var avant = [].slice.call(rame.querySelectorAll('.veh.num, .veh.fantome')).slice(0, q.trous[t]);   // on recompte depuis 1 jusqu'au trou
         defile(avant, avant.map(function () { return null; }), 300, function () { J.occupe = false; }); }
-      else { indice(q.trous[t]); dire('C’est le ' + q.trous[t] + '.'); pause(700); }
+      else { indice(q.trous[t]); dire('C’est le ' + q.trous[t] + '. Touche le wagon qui brille.'); pause(700); }
       return;
     }
     J.occupe = true; rates = 0; [].forEach.call(pieces.children, function (x) { x.classList.remove('indice'); });
     voler(p, trou, depuis, function () {
-      rame.replaceChild(wagonNum(n, 'neuf'), trou); sons.pose(n); dire(String(n)); t++;
+      rame.replaceChild(wagonNum(n, 'neuf'), trou); sons.pose(n); dire(String(n)); mis.push(n); while (mis.indexOf(q.trous[t]) >= 0) t++;
       if (t >= trous.length) { reussi(); return; }
       trous[t].classList.add('actif'); J.occupe = false;
     });
@@ -502,17 +502,17 @@ TYPES.complete = function (q) {
   montrerRame([loco(), v], true);
   var large = Math.max.apply(null, q.choix);
   poserPieces(q.choix.map(function (k) { return piece('banc', dessinBanc(k, null, large), k, k + (k > 1 ? ' amis' : ' ami')); })); picto('complete');
-  J.consigne = 'Il faut ' + q.total + ' amis dans le wagon. Quel groupe remplit toutes les places\u00a0?';
+  J.consigne = 'Il faut ' + q.total + ' amis dans le wagon. Touche le groupe qui remplit toutes les places\u00a0!';
   var peindre = function (la, avant) { v.querySelector('svg').innerHTML = dessinVoiture(q.total, la, avant); };
   J.agir = function (p, k) {
     J.occupe = true; var montent = Math.min(k, manque);
     for (var i = 1; i <= montent; i++) (function (i) { apres((i - 1) * 190, function () { peindre(q.la + i, q.la + i - 1); sons.pose(q.la + i); }); })(i);
     apres(montent * 190 + 150, function () {
-      if (k === manque) { dire(q.total + '\u00a0!'); reussi(); return; }
-      faux(p); dire(k < manque ? 'Il reste des places vides.' : 'Il y a trop d’amis\u00a0: il n’y a pas assez de places.');
+      if (k === manque) { dire('Bravo\u00a0! ' + q.la + ' et ' + k + ', ça fait ' + q.total + '\u00a0!'); reussi(1400); return; }
+      faux(p); dire((k < manque ? 'Il reste des places vides\u00a0: il faut plus d’amis.' : 'Il y a trop d’amis\u00a0: il n’y a pas assez de places.') + (J.err >= 2 ? ' Touche le groupe qui brille.' : ''));
       if (k < manque) [].forEach.call(v.querySelectorAll('.fenetre.vide'), function (f) { f.classList.add('clignote'); });   // il reste des places vides
       else p.innerHTML = dessinBanc(k, k - manque, large);                                                                    // il reste des amis sur le quai
-      apres(1500, function () { peindre(q.la, 99); p.innerHTML = dessinBanc(k, null, large); p.classList.add('essaye'); if (J.err >= 2) indice(manque); J.occupe = false; });
+      apres(J.err >= 2 ? 2600 : 1500, function () { peindre(q.la, 99); p.innerHTML = dessinBanc(k, null, large); p.classList.add('essaye'); if (J.err >= 2) indice(manque); J.occupe = false; });
     });
   };
 };
@@ -563,7 +563,7 @@ TYPES.charge = function (q) {
         J.consigne = q.a + ' wagons de ' + q.b + ' caisses. Combien de caisses en tout\u00a0?'; dire('Combien de caisses en tout\u00a0?'); demanderTotal(q); J.occupe = false; });
       return;
     }
-    bulle(w, k + ' ≠ ' + q.b, 'q');
+    bulle(w, k + ' ≠ ' + q.b, 'q'); $('pourquoi').textContent = 'Ce paquet a ' + k + (k > 1 ? ' caisses' : ' caisse') + '\u00a0: il en faut ' + q.b + '.';
     apres(500, function () { faux(p); secoue(w); });
     apres(1300, function () { [].forEach.call(tas.children, function (c) { c.classList.add('part'); }); });
     apres(1700, function () { tas.innerHTML = ''; oteBulles(); if (j) wagonsCharges().slice(0, j).forEach(function (x) { bulle(x, q.b); }); if (J.err >= 2) indice(q.b); J.occupe = false; });
@@ -683,13 +683,13 @@ function garde() {
   } catch (e) { /* illisible : comme s'il n'y avait rien */ }
   return null;
 }
-function reussi() {
+function reussi(plus) {      // « plus » : le temps d'entendre une phrase un peu longue
   var q = J.q; J.occupe = true; sons.oui(); etoiles(rame.lastElementChild);
   // une question ratée revient un peu plus tard : à la gare suivante (au plus deux fois à 7 ans, une fois à 4 ans) ;
   // pour les wagons à ranger, il faut s'être trompé au moins trois fois
   if (J.err > (q.t === 'ordre' ? 2 : 0) && (q.retours || 0) < (J.age === '7' ? 2 : 1)) { var c = copie(q); c.retours = (q.retours || 0) + 1; delete c.revient; J.revoir.push(c); }
   J.qi++; majPips();
-  apres(J.age === '7' ? 1700 : 1300, function () {
+  apres((J.age === '7' ? 1700 : 1300) + (plus && !muet && window.speechSynthesis ? plus : 0), function () {
     if (J.qi < J.file.length) { poser(); return; }
     if (J.etape === 9 && J.revoir.length) { J.revoir.splice(0).forEach(function (r) { r.revient = true; J.file.push(r); }); poser(); return; }   // dernière gare : on les revoit avant de partir
     depart();
@@ -754,7 +754,8 @@ function fin() {
   $('cadeau').hidden = !adr; if (adr) $('paquet').href = adr;
   $('final').hidden = false; if ($('gare10')) $('gare10').classList.add('fete-gare');
   sons.fanfare(); confettis(60); apres(1800, function () { confettis(40); });
-  dire('Terminus\u00a0! Bravo, tu as découvert tout le pays.' + (adr ? ' Un paquet de cartes t’attend.' : ''));
+  J.consigne = 'Terminus\u00a0! Bravo, tu as découvert tout le pays.' + (adr ? ' Touche le bouton jaune pour ouvrir ton paquet de cartes.' : ' Touche le bouton bleu pour refaire le voyage.');
+  dire(J.consigne);
 }
 function demarrer(age, etape) {
   toutArreter();
@@ -811,6 +812,7 @@ pieces.addEventListener('click', function (e) { var p = e.target.closest('.piece
 rame.addEventListener('click', function (e) { var w = e.target.closest('.veh.touche'); if (w && J.toucheWagon && !J.occupe) J.toucheWagon(w); });
 
 $('redire').addEventListener('click', function () { audio(); dire(J.consigne); });
+$('redire-fin').addEventListener('click', function () { audio(); dire(J.consigne); });
 $('maison').addEventListener('click', accueil);
 $('rejouer').addEventListener('click', function () { demarrer(J.age); });
 $('changer').addEventListener('click', accueil);
