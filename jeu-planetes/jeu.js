@@ -398,6 +398,8 @@
 
   /* ───────────────────────── mission « trouve » : piloter la fusée vers le bon astre ───────────────────────── */
   var TYPES = {};
+  // un rond à toucher plus grand, là où les astres ont de la place : sur un téléphone tenu debout, tout est trois fois plus petit
+  function large(e, r) { var t = e.querySelector('.touche'); if (+t.getAttribute('r') < r) t.setAttribute('r', r); }
   TYPES.trouve = function (m) {
     var pos = m.choix.length === 3 ? [[450, 340], [730, 230], [1010, 350]] : [[400, 370], [620, 215], [850, 385], [1060, 225]];
     var base = { x: 150, y: 500 }, erreurs = 0, bon = null;
@@ -405,7 +407,7 @@
     sonde = function () { return { cible: m.cible, astres: [].map.call(couches.corps.querySelectorAll('.corps'), function (e) { return e._; }) }; };
     melange(m.choix).forEach(function (id, i) {   // jamais deux fois à la même place : il faut reconnaître l'astre, pas retenir l'endroit
       var r = (m.r && m.r[id]) || A[id].r, x = pos[i][0], y = pos[i][1], e = corps(id, x, y, r);
-      e.classList.add('flotte');
+      e.classList.add('flotte'); large(e, 70);
       if (id === m.cible) bon = e;
       bouton(e, 'Un astre', function () {
         if (occupe) return;
@@ -455,7 +457,7 @@
     slots.forEach(function (s) {
       s.g = gr('', couches.fond, { 'class': 'slot' + (s.plein ? ' plein' : '') + (s.actif === false ? ' loin' : '') }); tr(s.g, s.x, s.y);
       el('circle', { r: s.r + 5, 'class': 'rond' }, s.g);
-      el('circle', { r: Math.max(s.r + 14, 52), 'class': 'touche' }, s.g);
+      el('circle', { r: Math.max(s.r + 14, taille ? 52 : 64), 'class': 'touche' }, s.g);
       if (s.rang) { var t = el('text', { 'class': 'rang', y: taille ? 0 : -52, 'text-anchor': 'middle' }, s.g); t.textContent = s.rang; }
       if (s.plein || s.actif === false) return;
       bouton(s.g, 'Une place libre', function () { if (choisi && !occupe && !s.plein) essayer(choisi, s); });
@@ -504,7 +506,7 @@
     }
     objs.forEach(function (o) {
       o.x = o.x0; o.y = o.y0;
-      o.g = corps(o.id, o.x, o.y, o.r, couches.dessus); o.g.classList.add('prenable');
+      o.g = corps(o.id, o.x, o.y, o.r, couches.dessus); o.g.classList.add('prenable'); if (!taille) large(o.g, 64);
       o.g.setAttribute('role', 'button'); o.g.setAttribute('tabindex', '0'); o.g.setAttribute('aria-label', 'Un astre à ranger');
       var d = null;
       o.g.addEventListener('pointerdown', function (e) {

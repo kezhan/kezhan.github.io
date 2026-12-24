@@ -40,7 +40,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--or); outline-of
 /* ---------- le fil des défis : une petite roue par défi ---------- */
 #fil { position: fixed; top: 8px; left: 216px; right: 12px; height: 44px; z-index: 20; display: flex; justify-content: center; align-items: center; gap: clamp(2px, 1vw, 10px); }
 body:not([data-ecran="jeu"]):not([data-ecran="gagne"]) #fil, body[data-mode="libre"] #fil { display: none; }
-.pas { width: 40px; height: 44px; padding: 0; background: none; display: grid; place-items: center; flex: 0 1 auto; min-width: 26px; }
+.pas { width: 44px; height: 44px; padding: 0; background: none; display: grid; place-items: center; flex: 0 1 auto; min-width: 26px; }
 .pas svg { width: 100%; max-width: 34px; aspect-ratio: 1; overflow: visible; }
 .pas path { fill: #2c6c79; stroke: #0c2c36; stroke-width: 5; stroke-linejoin: round; transition: fill .4s; }
 .pas circle { fill: #0c2c36; }

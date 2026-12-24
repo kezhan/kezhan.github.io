@@ -7,7 +7,7 @@
 .monde-bar { position: absolute; left: 16px; right: 16px; bottom: 18px; display: flex; flex-wrap: wrap;
   justify-content: center; gap: 8px; z-index: 2; pointer-events: none; }
 .monde-bar > button { pointer-events: auto; }
-.monde-chip { --tone: #ffffff; font: 600 13px/1 "Space Grotesk", system-ui, sans-serif; letter-spacing: .01em;
+.monde-chip { box-sizing: border-box; min-height: 44px; --tone: #ffffff; font: 600 13px/1 "Space Grotesk", system-ui, sans-serif; letter-spacing: .01em;
   color: #eef2ff; background: rgba(8, 12, 30, .62); border: 1px solid rgba(255, 255, 255, .18);
   border-radius: 999px; padding: 10px 14px 10px 12px; cursor: pointer; backdrop-filter: blur(8px);
   display: inline-flex; align-items: center; gap: 8px; transition: background .2s, border-color .2s, transform .2s; }
