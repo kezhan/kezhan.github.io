@@ -29,10 +29,10 @@
     { c: '土', p: 'tǔ', t: 3, s: 'terre', le: 'la terre', aide: 'tou', n: 3 },
     { c: '天', p: 'tiān', t: 1, s: 'ciel', le: 'le ciel', aide: 'tiène', n: 4 },
     // taille et position
-    { c: '大', p: 'dà', t: 4, s: 'grand', le: 'grand', aide: 'da', n: 3, o: 'Une personne qui écarte grand les bras.' },
-    { c: '小', p: 'xiǎo', t: 3, s: 'petit', le: 'petit', aide: 'siao', n: 3 },
-    { c: '上', p: 'shàng', t: 4, s: 'dessus', le: 'dessus', aide: 'chang', n: 3, o: 'Un signe au-dessus de la ligne.' },
-    { c: '下', p: 'xià', t: 4, s: 'dessous', le: 'dessous', aide: 'sia', n: 3, o: 'Un signe en dessous de la ligne.' },
+    { c: '大', p: 'dà', t: 4, s: 'grand', le: 'le mot « grand »', aide: 'da', n: 3, o: 'Une personne qui écarte grand les bras.' },
+    { c: '小', p: 'xiǎo', t: 3, s: 'petit', le: 'le mot « petit »', aide: 'siao', n: 3 },
+    { c: '上', p: 'shàng', t: 4, s: 'dessus', le: 'le mot « dessus »', aide: 'chang', n: 3, o: 'Un signe au-dessus de la ligne.' },
+    { c: '下', p: 'xià', t: 4, s: 'dessous', le: 'le mot « dessous »', aide: 'sia', n: 3, o: 'Un signe en dessous de la ligne.' },
     { c: '中', p: 'zhōng', t: 1, s: 'milieu', le: 'le milieu', aide: 'djong', n: 4 },
     // la famille et le corps
     { c: '女', p: 'nǚ', t: 3, s: 'femme', le: 'la femme', aide: 'nu', n: 3 },
@@ -52,45 +52,46 @@
     { c: '雨', p: 'yǔ', t: 3, s: 'pluie', le: 'la pluie', aide: 'yu', n: 8, o: 'Des gouttes qui tombent du ciel.' },
     { c: '田', p: 'tián', t: 2, s: 'champ', le: 'le champ', aide: 'tiène', n: 5, o: 'Des champs séparés par des chemins.' },
     // pour les mots
-    { c: '你', p: 'nǐ', t: 3, s: 'toi', le: 'toi', aide: 'ni', n: 7 },
-    { c: '好', p: 'hǎo', t: 3, s: 'bon, bien', le: 'bien', aide: 'hao', n: 6, o: 'Une femme 女 et son enfant 子, côte à côte.' },
+    { c: '你', p: 'nǐ', t: 3, s: 'toi', le: 'le mot « toi »', aide: 'ni', n: 7 },
+    { c: '好', p: 'hǎo', t: 3, s: 'bon, bien', le: 'le mot « bien »', aide: 'hao', n: 6, o: 'Une femme 女 et son enfant 子, côte à côte.' },
     { c: '国', p: 'guó', t: 2, s: 'pays', le: 'le pays', aide: 'gouo', n: 8 },
     { c: '朋', p: 'péng', t: 2, s: 'ami', le: 'l’ami', aide: 'peung', n: 8 },
     { c: '友', p: 'yǒu', t: 3, s: 'ami', le: 'l’ami', aide: 'yo-ou', n: 4 },
-    { c: '谢', p: 'xiè', t: 4, s: 'remercier', le: 'merci', aide: 'sié', n: 12 },
+    { c: '谢', p: 'xiè', t: 4, s: 'remercier', le: 'le mot « merci »', aide: 'sié', n: 12 },
     { c: '妈', p: 'mā', t: 1, s: 'maman', le: 'maman', aide: 'ma', n: 6, o: 'À gauche 女, la femme ; à droite 马, qui donne le son « ma ».' },
     { c: '爸', p: 'bà', t: 4, s: 'papa', le: 'papa', aide: 'ba', n: 8 },
     // encore quelques-uns
     { c: '王', p: 'wáng', t: 2, s: 'roi', le: 'le roi', aide: 'ouang', n: 4 },
-    { c: '白', p: 'bái', t: 2, s: 'blanc', le: 'blanc', aide: 'baï', n: 5 },
+    { c: '白', p: 'bái', t: 2, s: 'blanc', le: 'le mot « blanc »', aide: 'baï', n: 5 },
     { c: '心', p: 'xīn', t: 1, s: 'cœur', le: 'le cœur', aide: 'sine', n: 4 },
     { c: '石', p: 'shí', t: 2, s: 'pierre', le: 'la pierre', aide: 'cheu', n: 5 },
     { c: '竹', p: 'zhú', t: 2, s: 'bambou', le: 'le bambou', aide: 'djou', n: 6, o: 'Deux tiges de bambou avec leurs feuilles.' },
     { c: '虫', p: 'chóng', t: 2, s: 'insecte', le: 'l’insecte', aide: 'tchong', n: 6 },
     { c: '车', p: 'chē', t: 1, s: 'voiture', le: 'la voiture', aide: 'tcheu', n: 4 },
     { c: '花', p: 'huā', t: 1, s: 'fleur', le: 'la fleur', aide: 'houa', n: 7 },
-    { c: '我', p: 'wǒ', t: 3, s: 'moi, je', le: 'moi', aide: 'ouo', n: 7 },
-    { c: '爱', p: 'ài', t: 4, s: 'aimer', le: 'aimer', aide: 'aï', n: 10 },
+    { c: '我', p: 'wǒ', t: 3, s: 'moi, je', le: 'le mot « moi »', aide: 'ouo', n: 7 },
+    { c: '爱', p: 'ài', t: 4, s: 'aimer', le: 'le mot « aimer »', aide: 'aï', n: 10 },
     { c: '熊', p: 'xióng', t: 2, s: 'ours', le: 'l’ours', aide: 'siong', n: 14 },
     { c: '猫', p: 'māo', t: 1, s: 'chat', le: 'le chat', aide: 'mao', n: 11 }
   ];
 
   // Les mots : m, pinyin (ton neutre sans accent), sens, et comment il est fait.
+  // oral : ce qu'on entend quand deux tons creux se suivent (le premier devient montant ; le pinyin, lui, ne change pas à l'écrit).
   var MOTS = {
     '火山': { p: 'huǒshān', s: 'le volcan', de: 'feu + montagne', aide: 'houo-chane' },
     '山水': { p: 'shānshuǐ', s: 'le paysage', de: 'montagne + eau', aide: 'chane-chouei' },
     '大人': { p: 'dàren', s: 'l’adulte', de: 'grand + personne', aide: 'da-jenn' },
     '大小': { p: 'dàxiǎo', s: 'la taille', de: 'grand + petit', aide: 'da-siao' },
     '水牛': { p: 'shuǐniú', s: 'le buffle', de: 'eau + vache', aide: 'chouei-nio' },
-    '小鸟': { p: 'xiǎoniǎo', s: 'le petit oiseau', de: 'petit + oiseau', aide: 'siao-niao' },
-    '木马': { p: 'mùmǎ', s: 'le cheval de bois', de: 'bois + cheval', aide: 'mou-ma' },
+    '小鸟': { p: 'xiǎoniǎo', s: 'le petit oiseau', de: 'petit + oiseau', aide: 'siao-niao', oral: 'xiáo niǎo' },
+    '木马': { p: 'mùmǎ', s: 'le cheval de bois', de: 'arbre (ici, du bois) + cheval', aide: 'mou-ma' },
     '大米': { p: 'dàmǐ', s: 'le riz', de: 'grand + riz', aide: 'da-mi' },
     '水田': { p: 'shuǐtián', s: 'la rizière', de: 'eau + champ', aide: 'chouei-tiène' },
     '白云': { p: 'báiyún', s: 'le nuage blanc', de: 'blanc + nuage', aide: 'baï-yunn' },
     '竹子': { p: 'zhúzi', s: 'le bambou', de: 'bambou + un petit 子 qui termine le mot', aide: 'djou-dzeu' },
     '小心': { p: 'xiǎoxīn', s: 'attention !', de: 'petit + cœur', aide: 'siao-sine' },
-    '你好': { p: 'nǐ hǎo', s: 'bonjour', de: 'toi + bien', aide: 'ni hao' },
-    '朋友': { p: 'péngyou', s: 'l’ami, l’amie', de: 'ami + ami', aide: 'peung-yo' },
+    '你好': { p: 'nǐ hǎo', s: 'bonjour', de: 'toi + bien', aide: 'ni hao', oral: 'ní hǎo' },
+    '朋友': { p: 'péngyou', s: 'l’ami, l’amie', de: '朋 + 友, deux signes qui veulent dire « ami »', aide: 'peung-yo' },
     '谢谢': { p: 'xièxie', s: 'merci', de: 'remercier, deux fois', aide: 'sié-sié' },
     '妈妈': { p: 'māma', s: 'maman', de: 'maman, deux fois', aide: 'ma-ma' },
     '爸爸': { p: 'bàba', s: 'papa', de: 'papa, deux fois', aide: 'ba-ba' },
@@ -117,10 +118,10 @@
   var REGLES = {
     'haut-bas': { c: '三', a: 0, b: 2, titre: 'De haut en bas', dit: 'On commence en haut, on finit en bas.' },
     'gauche-droite': { c: '八', a: 0, b: 1, titre: 'De gauche à droite', dit: 'On commence à gauche, on finit à droite.' },
-    'couche-debout': { c: '十', a: 0, b: 1, titre: 'Le couché avant le debout', dit: 'Quand deux traits se croisent, le trait couché passe d’abord.' },
+    'couche-debout': { c: '十', a: 0, b: 1, titre: 'Le couché avant le debout', dit: 'Quand deux traits se croisent, le trait couché passe presque toujours d’abord.' },
     'dehors-dedans': { c: '月', a: 1, b: 2, titre: 'L’extérieur avant l’intérieur', dit: 'On construit la maison avant de la remplir.' },
     'porte': { c: '日', a: 2, b: 3, titre: 'On ferme la porte en dernier', dit: 'On entre dans la maison, et on ferme la porte en dernier.' },
-    'milieu': { c: '小', a: 0, b: 1, titre: 'Le milieu avant les côtés', dit: 'Le grand trait du milieu d’abord, puis les deux côtés.' }
+    'milieu': { c: '小', a: 0, b: 1, titre: 'Le milieu avant les côtés', dit: 'Ici, le grand trait du milieu d’abord, puis les deux côtés. Pour le feu, c’est le contraire : le milieu vient après.' }
   };
 
   var TONS = [null,
@@ -144,7 +145,7 @@
       { id: 'feu', titre: 'Le feu et l’eau', sous: '火 水', signe: '火', neufs: ['火', '水'] },
       { id: 'ciel', titre: 'Le ciel', sous: '天 上 下', signe: '天', neufs: ['天', '上', '下'] },
       { id: 'champ', titre: 'Au milieu du champ', sous: '中 田', signe: '田', neufs: ['中', '田'] },
-      { id: 'rouleau', titre: 'Le grand rouleau', sous: 'tout seul, comme un grand', signe: '月', revus: ['人', '大', '山', '口', '日', '月', '木', '十'] }
+      { id: 'rouleau', titre: 'Le grand rouleau', sous: 'tout ce que tu sais déjà', signe: '月', revus: ['人', '大', '山', '口', '日', '月', '木', '十'] }
     ],
     '7': [
       { id: 'gestes1', titre: 'Les gestes du pinceau', sous: '横 竖 撇 捺 et 一 二 三', signe: '三', gestes: ['heng', 'shu', 'pie', 'na'], neufs: ['一', '二', '三'], regles: { '三': 'haut-bas' } },

@@ -709,7 +709,8 @@
     sens: ['Dans l’autre sens ! Le pinceau part du point rouge.', 'On part de l’autre bout. Regarde le pinceau.'],
     forme: ['Presque ! Regarde le pinceau, puis essaie encore.', 'Pas tout à fait. Regarde bien, tu vas y arriver.']
   };
-  var BRAVOS = ['Bravo !', 'Très beau !', 'Quel coup de pinceau !', 'Magnifique !', 'Comme un maître !'];
+  var BRAVOS = ['Bravo !', 'Très beau !', 'Quel coup de pinceau !', 'Magnifique !', 'Quel beau trait !'];
+  function fleche() { return etat.age === '4' && J.n < 2 ? ' Touche la grande flèche pour continuer.' : ''; }   // à 4 ans on ne lit pas « Suivant » : on le dit, au début
   function unDe(a) { return a[Math.floor(Math.random() * a.length)]; }
   function refuse(type) {
     if (type === 'tape') { bulle('Pose le pinceau sur le point rouge, et glisse jusqu’au bout du trait.', false); return; }   // sans bruit : c'est souvent une main posée par mégarde
@@ -720,8 +721,8 @@
     geste: function (a) {
       var g = L.GESTES[a.g];
       $('fiche').innerHTML = '<div class="carte-mot"><p class="lecture"><span class="pinyin">' + g.p + '</span></p><p class="sens">' + g.fr + '</p></div>';
-      bulle(a.m === 'guide' ? g.dit + ' Regarde, puis suis le trait rouge.' : (etat.age === '4' ? 'Encore, tout seul : ' + g.fr + '.' : g.dit));
-      T.charge({ g: geoGeste(a.g), mode: a.m, age: etat.age, refus: refuse, fini: function () { SON.bravo(); humeur('content'); bulle(unDe(BRAVOS) + ' C’est ' + g.fr + '.'); prete(true); } });
+      bulle(a.m === 'guide' ? g.dit + ' Regarde, puis suis le trait rouge.' : (etat.age === '4' ? 'Encore une fois : ' + g.fr + '.' : g.dit));
+      T.charge({ g: geoGeste(a.g), mode: a.m, age: etat.age, refus: refuse, fini: function () { SON.bravo(); humeur('content'); bulle(unDe(BRAVOS) + ' C’est ' + g.fr + '.' + fleche()); prete(true); } });
     },
     trace: function (a) {
       var k = L.CAR[a.c], memoire = a.m === 'memoire';
@@ -738,7 +739,7 @@
           note_(a.c, erreurs, aides + (a.m === 'guide' ? 1 : 0));   // un tracé tout guidé ne compte pas encore comme su
           moi().carnet[a.c] = { t: main, j: Date.now() }; garde();
           if (memoire) { $('fiche').innerHTML = ficheDe(k, false); brancheEcoute(k); }
-          bulle(unDe(BRAVOS) + ' ' + signe(a.c, 'dans') + ' ' + pinyin(k.p, k.t) + ' : ' + k.s + '.', [unDe(BRAVOS), { zh: k.c }, k.s + '.']);
+          bulle(unDe(BRAVOS) + ' ' + signe(a.c, 'dans') + ' ' + pinyin(k.p, k.t) + ' : ' + k.s + '.' + fleche(), [unDe(BRAVOS), { zh: k.c }, k.s + '.' + fleche()]);
           prete(true);
         }
       });
@@ -746,7 +747,7 @@
     // 4 ans : « Où est la montagne ? »
     ou: function (a) {
       var k = L.CAR[a.c], autres = melange(a.parmi.filter(function (c) { return c !== a.c; })).slice(0, 2), choix = melange([a.c].concat(autres));
-      bulle('Où est <b>' + k.le + '</b> ? Touche le bon caractère.', ['Où est ' + k.le + ' ?']);
+      bulle('Où est <b>' + k.le + '</b> ? Touche le bon caractère.', ['Où est ' + k.le + ' ? Touche le bon caractère.']);
       $('quiz').innerHTML = '<div class="tuiles">' + choix.map(function (c) { return '<button type="button" class="tuile" data-c="' + c + '">' + signe(c) + '</button>'; }).join('') + '</div>';
       tuiles(function (b) {
         var c = b.getAttribute('data-c');
@@ -872,8 +873,8 @@
             cases[rang].innerHTML = signe(c); cases[rang].classList.add('pleine'); b.classList.add('pose'); SON.trait(rang); rang++;
             if (rang === cs.length) {
               SON.bravo(); humeur('content'); $('motPinyin').textContent = w.p;
-              bulle('<b>' + w.s + '</b> se dit <span class="pinyin">' + w.p + '</span>.' + (voix.zh ? '' : ' À peu près « ' + w.aide + ' ».'), [{ zh: a.m }, w.s]);
-              bientot(2600);
+              bulle('<b>' + w.s + '</b> se dit <span class="pinyin">' + w.p + '</span>.' + (voix.zh ? '' : ' À peu près « ' + w.aide + ' ».') + (w.oral ? ' Deux tons creux de suite : le premier se met à monter, on entend <span class="pinyin">' + w.oral + '</span>.' : ''), [{ zh: a.m }, w.s]);
+              if (w.oral) prete(true); else bientot(2600);   // cette remarque se lit : on laisse le temps
             }
           } else { b.classList.add('non'); plusTard(function () { b.classList.remove('non'); }, 500); SON.doux(); bulle(signe(c, 'dans') + ' veut dire « ' + L.CAR[c].s + ' ». Il faut : ' + riche(w.de) + '.'); }
         });
@@ -944,7 +945,7 @@
     $('etapeSuivante').onclick = function () { SON.clic(); if (!J.revision && suiv) lance(suiv); else versCarte(); };
     $('pandaFin').className = 'panda content';
     SON.fete(); plusTard(SON.pose, 620);
-    parle([J.revision ? 'Révision terminée. Bravo !' : 'Bravo ! Étape réussie.' + (adresse ? ' Tu as gagné un paquet de cartes.' : '')]);
+    parle([J.revision ? 'Révision terminée. Bravo !' : 'Bravo ! Étape réussie.' + (adresse ? ' Tu as gagné un paquet de cartes.' : '') + (etat.age === '4' ? ' Pour continuer, touche le gros bouton.' : '')]);
     petales();
   }
   function petales() {
@@ -973,6 +974,7 @@
     $('nbCarnet').textContent = nb ? '(' + nb + ')' : '';
     $('versRevision').hidden = Object.keys(S.srs).length < 3;
     ecran('carte');
+    if (etat.age === '4') parle([prochaine < 0 ? 'Choisis une étape.' : 'Touche l’image où le panda t’attend.']);
   }
   $('versCarnet').addEventListener('click', function () { SON.clic(); versCarnet(); });
   $('versRevision').addEventListener('click', function () { SON.clic(); revision(); });
@@ -1045,7 +1047,7 @@
     if (e === 'jeu' && J.retour === 'carnet') versCarnet(); else if (e === 'carte') ecran('accueil'); else versCarte();
   });
   Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) {
-    b.addEventListener('click', function () { etat.age = b.getAttribute('data-age'); etat.lire = null; garde(); audio(); SON.clic(); chercheVoix(); versCarte(); parle(['Choisis une étape.']); });
+    b.addEventListener('click', function () { etat.age = b.getAttribute('data-age'); etat.lire = null; garde(); audio(); SON.clic(); chercheVoix(); versCarte(); if (etat.age !== '4') parle(['Choisis une étape.']); });
   });
 
   /* ---------- départ ---------- */
