@@ -71,7 +71,7 @@ main > section { position: absolute; inset: 0; padding: calc(var(--haut) + var(-
 @keyframes saute { 50% { transform: translateY(6px); } }
 
 /* une fraction en étages, dans une phrase ou sur un bouton */
-.fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 .22em; line-height: 1; font-weight: 800; color: var(--rouge2); }
+.fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 .14em; line-height: 1; font-weight: 800; color: var(--rouge2); }
 .fr b { display: block; padding: 0 .2em; font-weight: 800; }
 .fr b + b { border-top: .13em solid currentColor; padding-top: .08em; margin-top: .06em; }
 
@@ -123,6 +123,7 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
 #toile { position: relative; min-width: 0; min-height: 0; border-radius: calc(var(--u) * 2.4); overflow: hidden; box-shadow: var(--ombre), inset 0 0 0 max(2px, calc(var(--u) * .3)) var(--bord);
   background: radial-gradient(circle, rgba(197, 138, 74, .13) 0 1.5px, transparent 2px) 0 0 / 22px 22px, var(--papier); }
 #sv { position: absolute; inset: 0; touch-action: none; font-weight: 800; overflow: hidden; }
+#vitre { position: absolute; inset: 0; touch-action: none; }
 #sv text { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; pointer-events: none; }
 .prise { cursor: pointer; outline: none; } .objet, .outil { cursor: grab; }
 .zone { fill: transparent; }
@@ -176,9 +177,10 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
   .couteaux:has(.coupe:nth-child(5)) { grid-template-columns: repeat(3, 1fr); } .couteaux:has(.coupe:nth-child(5)) .coupe { min-width: 54px; padding: 0 4px; font-size: 19px; }
   .reponses { flex-direction: column; gap: 6px; } .touche.rep { height: 50px; min-width: 76px; font-size: 19px; } .reponses:has(.rep:nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
   .pave { grid-template-columns: repeat(3, 1fr); gap: 5px; } .pave .touche { height: 44px; min-width: 50px; font-size: 22px; box-shadow: 0 3px 0 #e3cfa9, var(--ombre); } .pave .touche.ok { box-shadow: 0 3px 0 var(--vert2), var(--ombre); }
-  .carton { flex-direction: row; flex-wrap: wrap; justify-content: center; padding: 10px 20px 14px; gap: 4px 16px; } .carton .chef { width: 60px; } .carton h2, .carton > p, .cadeau, .suite { flex-basis: 100%; } .cadeau { flex-basis: auto; } .suite { margin-top: 4px; }
+  .carton { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; padding: 8px 20px 12px; gap: 3px 14px; max-width: min(96%, 640px); } .carton .chef { width: 50px; } .etoiles { font-size: 26px; } .carton h2 { font-size: 24px; }
+  .carton > p, .suite { flex-basis: 100%; } .carton > p { font-size: 15px; } .cadeau { flex-basis: auto; padding: 4px 14px; font-size: 14px; } .cadeau .btn { min-height: 44px; font-size: 16px; padding: 4px 18px; } .suite { margin-top: 2px; gap: 12px; } .suite .btn { min-height: 44px; font-size: 16px; padding: 4px 20px; }
   .enseigne .dit { display: none; } .porte .dessin { width: calc(var(--u) * 11); height: calc(var(--u) * 11); }
-  .fronton .chef { width: 44px; } #carte { gap: 6px; } .plat { flex-direction: row; gap: 8px; padding: 4px 10px 4px 34px; } .plat .image { flex: none; width: 34%; height: 100%; max-height: none; } .plat .nom { flex: 1; text-align: left; }
+  .fronton .chef { width: 44px; } #carte { gap: 6px; } .plat { flex-direction: row; gap: 8px; padding: 4px 10px 4px 34px; } .plat .image { flex: none; width: 34%; height: 100%; max-height: none; } .plat .nom { flex: 1; min-width: 0; text-align: left; overflow-wrap: break-word; } .plat .etoile { font-size: 22px; top: 0; right: 4px; }
 }
 /* ───────── écran debout ───────── */
 @media (orientation: portrait) {
@@ -187,7 +189,7 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
   .porte { width: calc(var(--u) * 23.5); } .porte .dessin { width: calc(var(--u) * 15); height: calc(var(--u) * 15); }
   #plats, #plats[data-n="8"] { grid-template-columns: repeat(2, 1fr); } .plat .image { max-height: calc(var(--u) * 15); }
   #ou b { display: none; }
-  .pave { grid-template-columns: repeat(6, 1fr); }
+  .pave { grid-template-columns: repeat(6, 1fr); } .touche.coupe { min-width: 56px; padding: 0 5px; } .couteaux { gap: 6px; }
   .cadeau { flex-wrap: wrap; justify-content: center; text-align: center; }
 }
 @media (max-width: 900px) and (orientation: landscape) and (min-height: 561px) { .pave { grid-template-columns: repeat(6, 1fr); } }

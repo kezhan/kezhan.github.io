@@ -47,7 +47,10 @@ Joueur.prototype.glisse = async function (a, b) {
   var i, N = 6;
   if (this.doigt) {
     await this.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: a.x, y: a.y }] });
-    for (i = 1; i <= N; i++) await this.cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: a.x + (b.x - a.x) * i / N, y: a.y + (b.y - a.y) * i / N }] });
+    // à la vitesse d'un vrai doigt, et on s'arrête avant de lever : un glisser instantané passe pour un « lancer »,
+    // et Chromium avale alors le toucher qui suit
+    for (i = 1; i <= N; i++) { await this.cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: a.x + (b.x - a.x) * i / N, y: a.y + (b.y - a.y) * i / N }] }); await this.page.waitForTimeout(25); }
+    await this.page.waitForTimeout(110);
     await this.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   } else {
     await this.page.mouse.move(a.x, a.y); await this.page.mouse.down();
@@ -87,7 +90,7 @@ async function controle(page, ou) {
       if (!vis(e) || e.closest('[hidden]')) return;
       var b = e.getBoundingClientRect(), nom = e.id || e.className || e.tagName;
       if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) t.push(nom + ' sort de l’écran (' + Math.round(b.left) + ',' + Math.round(b.top) + ',' + Math.round(b.right) + ',' + Math.round(b.bottom) + ')');
-      if (/^(A|BUTTON)$/.test(e.tagName) && (b.width < MIN - 0.5 || b.height < MIN - 0.5)) t.push(nom + ' trop petit : ' + Math.round(b.width) + 'x' + Math.round(b.height));
+      if (/^(A|BUTTON)$/.test(e.tagName) && (e.offsetWidth < MIN || e.offsetHeight < MIN)) t.push(nom + ' trop petit : ' + e.offsetWidth + 'x' + e.offsetHeight);      // taille vraie, hors animation
       if (e.scrollWidth > e.clientWidth + 1 || (e.scrollHeight > e.clientHeight + 2 && e.id !== 'toile')) t.push(nom + ' : texte coupé (' + e.scrollWidth + '>' + e.clientWidth + ' ou ' + e.scrollHeight + '>' + e.clientHeight + ') « ' + e.textContent.slice(0, 40) + ' »');
     });
     [].forEach.call(document.querySelectorAll('.plat .nom, .porte .quoi, .porte b, .carton h2, .carton p, .btn span, h1, .enseigne p'), function (e) {
@@ -229,7 +232,12 @@ async function jouerDefi(J, nom, faute) {
 async function jouerActivite(J, age, i, nom, dossier, suivant) {
   var page = J.page, a = F.ACT[age][i], k;
   await J.touche(await J.ou('#plats .plat[data-i="' + i + '"]'));
-  await page.waitForFunction(function () { return document.body.dataset.ecran === 'jeu'; }, null, { timeout: 3000 });
+  try { await page.waitForFunction(function () { return document.body.dataset.ecran === 'jeu'; }, null, { timeout: 3000 }); }
+  catch (err) {
+    ok(false, nom + ' ' + a.id + ' : l’activité ne s’ouvre pas (écran ' + await page.evaluate(function () { return document.body.dataset.ecran + ', ' + [].map.call(document.querySelectorAll('.plat'), function (b) { var r = b.getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top) + ',' + Math.round(r.width) + 'x' + Math.round(r.height) + (b.disabled ? ' fermé' : ''); }).join(' | '); }) + ')');
+    if (dossier) await page.screenshot({ path: path.join(dossier, 'ECHEC-' + nom.replace(/\W+/g, '-') + '-' + age + '-' + a.id + '.png') });
+    return false;
+  }
   for (k = 0; k < 5; k++) {
     var ici = nom + ' ' + a.id + ' défi ' + (k + 1);
     try {
@@ -248,7 +256,7 @@ async function jouerActivite(J, age, i, nom, dossier, suivant) {
     }
   }
   await page.waitForFunction(function () { return document.body.dataset.ecran === 'fete'; }, null, { timeout: 8000 });
-  await page.waitForTimeout(120);
+  await page.waitForTimeout(450);       // en vrai la fête arrive 1,5 s après le dernier geste ; juste après un glisser, Chromium avale un toucher
   await controle(page, nom + ' ' + a.id + ' fête');
   if (dossier && (i === 2 || i === F.ACT[age].length - 1)) await page.screenshot({ path: path.join(dossier, nom.replace(/\W+/g, '-') + '-' + age + '-' + (i + 1) + a.id + '-fete.png') });
   if (!suivant) await J.touche(await J.ou('#versCarte'));

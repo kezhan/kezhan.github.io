@@ -59,7 +59,7 @@
     return String(t).replace(/<[^>]+>/g, '')
       .replace(/\{1\/2\} (de |du |des |d’)/g, 'la moitié $1')
       .replace(/\{(\d+)\/(\d+)\}/g, function (x, a, b) { return mots(+a, +b); })
-      .replace(/ que un /g, ' qu’un ').replace(/ \+ /g, ' plus ').replace(/ = /g, ' égale ').replace(/«\u00a0=\u00a0»/g, 'égal');
+      .replace(/ que un /g, ' qu’un ').replace(/[ \u00a0]\+[ \u00a0]/g, ' plus ').replace(/ = /g, ' égale ').replace(/«\u00a0=\u00a0»/g, 'égal');
   }
 
   /* ───────── les activités ───────── */
@@ -106,7 +106,7 @@
     var objets = ['pizza'].concat(melange(r, ['gateau', 'baguette', 'tartine', 'pasteque']));
     return objets.map(function (o, k) {
       var sens = k >= 3 && o !== 'baguette' ? 'h' : 'v', depart = pris(r, [0, 1, 5, 6]);
-      var dit = k === 0 ? 'Coupe ' + OBJETS[o].la + ' en deux moitiés pareilles. Glisse le couteau au milieu, puis touche le bouton « Couper ».'
+      var dit = k === 0 ? 'Coupe ' + OBJETS[o].la + ' en deux moitiés pareilles. Glisse le couteau au milieu, puis touche le bouton «' + NB + 'Couper' + NB + '».'
         : 'Coupe ' + OBJETS[o].la + ' en deux moitiés pareilles.';
       return { type: 'coupe', objet: o, sens: sens, pas: 7, depart: depart, dit: dit };
     });
@@ -207,7 +207,7 @@
     paires.forEach(function (p, k) {
       var v = vue(r, p[0], p[1]), a = p[0], b = p[1];
       if (k < 2) {
-        var autres = [[b - a, b], [a, b + (b === 8 ? -2 : 2)], [a, b - a], [a + 1, b], [1, b]].filter(function (x) { return x[0] > 0 && x[1] > 1 && x[0] <= x[1] && !egal(x[0], x[1], a, b); }), garde = [];
+        var autres = [[b - a, b], [a, { 2: 3, 3: 4, 4: 6, 6: 8, 8: 6 }[b]], [a, b - a], [a + 1, b], [1, b]].filter(function (x) { return x[0] > 0 && PARTS[x[1]] && x[0] <= x[1] && !egal(x[0], x[1], a, b); }), garde = [];
         autres.forEach(function (x) { if (garde.length < k + 2 && !garde.some(function (y) { return egal(x[0], x[1], y[0], y[1]); })) garde.push(x); });
         var choix = melange(r, [[a, b]].concat(garde)), bon = 0;
         choix.forEach(function (x, i) { if (x[0] === a && x[1] === b) bon = i; });
@@ -277,8 +277,8 @@
     var conf = [pris(r, [[1, 2, 4], [1, 1, 4]]), pris(r, [[1, 3, 8], [2, 3, 8]]), pris(r, [[1, 4, 6], [2, 3, 6], [1, 1, 3]]), pris(r, [[3, 4, 8], [5, 2, 8], [2, 4, 8]]), pris(r, [[3, 5, 8], [1, 3, 4], [2, 4, 6]])];
     var s = melange(r, Object.keys(RONDS));
     return conf.map(function (c, k) {
-      var so = s[k % 3], a = r() < 0.5 ? c[0] : c[1], b = c[0] + c[1] - a, f = '{' + a + '/' + c[2] + '} + {' + b + '/' + c[2] + '}';
-      var dit = k === 0 ? 'Rassemble toutes les parts dans le grand plat, puis écris combien ça fait' + NB + ': ' + f + '.' : 'Rassemble les parts, puis écris la somme' + NB + ': ' + f + '.';
+      var so = s[k % 3], a = r() < 0.5 ? c[0] : c[1], b = c[0] + c[1] - a, f = '{' + a + '/' + c[2] + '}' + NB + '+' + NB + '{' + b + '/' + c[2] + '}';
+      var dit = k === 0 ? 'Rassemble toutes les parts dans le grand plat, puis écris combien ça fait' + NB + ': ' + f : 'Rassemble les parts, puis écris la somme' + NB + ': ' + f;
       return { type: 'addition', sorte: so, a: a, b: b, den: c[2], dit: dit };
     });
   };

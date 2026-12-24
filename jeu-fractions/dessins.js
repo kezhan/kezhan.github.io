@@ -127,7 +127,7 @@
   }
 
   /* ───────── tablette de chocolat et pizza longue : des bandes coupées en k parts ───────── */
-  function barre(x, y, w, h, k, garde, sorte) {
+  function barre(x, y, w, h, k, garde, sorte, sansVide) {
     var s = '', i, c = w / k, m = Math.max(1.5, Math.min(c, h) * 0.06), choco = sorte !== 'pizza';
     for (i = 0; i < k; i++) {
       var X = x + i * c + m, W = c - 2 * m;
@@ -135,7 +135,7 @@
         if (choco) s += '<rect x="' + n(X) + '" y="' + n(y) + '" width="' + n(W) + '" height="' + n(h) + '" rx="' + n(m * 2) + '" fill="#6b3f24"/><rect x="' + n(X + W * 0.14) + '" y="' + n(y + h * 0.14) + '" width="' + n(W * 0.72) + '" height="' + n(h * 0.72) + '" rx="' + n(m * 1.5) + '" fill="#8a5230"/><path d="M' + n(X + W * 0.24) + ' ' + n(y + h * 0.3) + 'h' + n(W * 0.3) + '" stroke="#b07a4e" stroke-width="' + n(m) + '" stroke-linecap="round"/>';
         else s += '<rect x="' + n(X) + '" y="' + n(y) + '" width="' + n(W) + '" height="' + n(h) + '" rx="' + n(m * 2) + '" fill="#e9b872" stroke="#c08a45" stroke-width="' + n(m * 0.6) + '"/><rect x="' + n(X + W * 0.1) + '" y="' + n(y + h * 0.13) + '" width="' + n(W * 0.8) + '" height="' + n(h * 0.74) + '" rx="' + n(m * 1.4) + '" fill="#ffd978" stroke="#e2574c" stroke-width="' + n(m * 0.9) + '"/>' +
           cercle(X + W * 0.5, y + h * 0.5, Math.min(W, h) * 0.16, '#c8402f');
-      } else s += '<rect x="' + n(X) + '" y="' + n(y) + '" width="' + n(W) + '" height="' + n(h) + '" rx="' + n(m * 2) + '" fill="rgba(255,255,255,.55)" stroke="#b9a58c" stroke-width="' + n(Math.max(1.5, m * 0.7)) + '" stroke-dasharray="' + n(m * 3) + ' ' + n(m * 2.4) + '"/>';
+      } else if (!sansVide) s += '<rect x="' + n(X) + '" y="' + n(y) + '" width="' + n(W) + '" height="' + n(h) + '" rx="' + n(m * 2) + '" fill="rgba(255,255,255,.55)" stroke="#b9a58c" stroke-width="' + n(Math.max(1.5, m * 0.7)) + '" stroke-dasharray="' + n(m * 3) + ' ' + n(m * 2.4) + '"/>';
     }
     return s;
   }
@@ -212,7 +212,7 @@
     comparer: frac(22, 48, 1, 2, 26, C.bleu2) + frac(78, 48, 1, 4, 26, C.rouge2) + '<path d="M40 36l20 14-20 14" fill="none" stroke="' + C.encre + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
     quantite: rond('nature', 50, 62, 34, 1) + [0, 1, 2].map(function (i) { return mini('olive', 36 + i * 14, 62, 12); }).join('') + [0, 1, 2].map(function (i) { return mini('olive', 36 + i * 14, 14, 12); }).join('') + '<path d="M50 24v8" stroke="' + C.encre + '" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 5"/>',
     equiv: rond('gateau', 26, 44, 22, 2, function (i) { return i === 0; }, 0) + rond('gateau', 74, 44, 22, 4, function (i) { return i < 2; }, 1) + '<path d="M43 40h14M43 49h14" stroke="' + C.encre + '" stroke-width="5" stroke-linecap="round"/>' + frac(26, 82, 1, 2, 15) + frac(74, 82, 2, 4, 15),
-    addition: part('tarte', 8, 76, 44, 1, 4, 0) + part('tarte', 56, 76, 44, 1, 4, 0) + '<path d="M40 30h18M49 21v18" stroke="' + C.vert2 + '" stroke-width="6" stroke-linecap="round"/>',
+    addition: part('tarte', 6, 40, 40, 1, 4, 0) + part('tarte', 54, 40, 40, 1, 4, 0) + '<path d="M41 20h18M50 11v18" stroke="' + C.vert2 + '" stroke-width="6" stroke-linecap="round"/>',
     bande: barre(8, 46, 84, 20, 4, function (i) { return i < 3; }, 'pizza') + '<path d="M10 76h80M10 70v12M31 72v8M50 72v8M71 72v8M90 70v12" stroke="' + C.encre + '" stroke-width="3" stroke-linecap="round"/>' + roulette(71, 46, 36)
   };
   // les dessins des deux portes de l'accueil

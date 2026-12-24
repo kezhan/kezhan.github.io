@@ -87,6 +87,8 @@
   function plusTard(f, ms) { var t = tour, id = setTimeout(function () { if (t === tour) f(); }, PRESSE ? Math.min(ms, 250) : CALME.matches ? Math.min(ms, 900) : ms); minuteries.push(id); return id; }
   function toutArreter() { tour++; minuteries.forEach(clearTimeout); minuteries = []; if (window.speechSynthesis) speechSynthesis.cancel(); prise = null; }
   function borne(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  // les classes des animations sont retirées à la fin, sinon elles rejoueraient chaque fois que cet écran réapparaît
+  document.addEventListener('animationend', function (ev) { if (ev.target.classList && (ev.animationName === 'non' || ev.animationName === 'pop')) ev.target.classList.remove('non', 'pop'); });
   function secoue(elt) { if (!elt) return; elt.classList.remove('non'); void elt.getBoundingClientRect(); elt.classList.add('non'); }
   function pop(elt) { if (!elt) return; elt.classList.remove('pop'); void elt.getBoundingClientRect(); elt.classList.add('pop'); }
   function pris(t) { return t[Math.floor(Math.random() * t.length)]; }
@@ -121,7 +123,11 @@
   // k places rangées et centrées dans un rectangle, espacées de « pas » si la place le permet
   function places(k, r, pas) {
     var best = 1, bp = 0, c, t = [];
-    for (c = 1; c <= Math.max(1, k); c++) { var p = Math.min(pas, r.w / c, r.h / Math.ceil(k / c)); if (p > bp + 0.01) { bp = p; best = c; } }
+    var be = 1e9;                              // à pas égal, la rangée qui ressemble le plus au rectangle
+    for (c = 1; c <= Math.max(1, k); c++) {
+      var p = Math.min(pas, r.w / c, r.h / Math.ceil(k / c)), e = Math.abs(Math.log((c / Math.ceil(k / c)) / (r.w / r.h)));
+      if (p > bp + 0.01 || (p > bp - 0.01 && e < be)) { bp = p; best = c; be = e; }
+    }
     var rows = Math.ceil(k / best);
     for (c = 0; c < k; c++) { var l = Math.floor(c / best), dl = l === rows - 1 ? k - l * best : best; t.push({ x: r.cx - dl * bp / 2 + (c % best + 0.5) * bp, y: r.cy - rows * bp / 2 + (l + 0.5) * bp }); }
     t.pas = bp;
@@ -202,7 +208,7 @@
     F.encours = { d: d, S: jeu.S, age: age };
     points();
     $('#tete').innerHTML = D.svg(D.pipo(''));
-    toile.dataset.type = d.type;
+    toile.dataset.type = d.type; toile.classList.remove('non');
     ecrire(d.dit); majBas(); sale = true; dessiner();
     dire(d.dit);
   }
@@ -264,16 +270,25 @@
 
   /* ───────── le doigt, la souris, le clavier ───────── */
   function pt(ev) { var r = toile.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
-  toile.addEventListener('pointerdown', function (ev) {
+  // Le doigt se pose sur une vitre transparente, au-dessus du dessin : le dessin peut ainsi être refait pendant un geste
+  // sans que l'élément touché disparaisse sous le doigt (sinon le navigateur perd la fin du geste et le toucher suivant).
+  var vitre = $('#vitre');
+  function sous(ev) {
+    var t = document.elementsFromPoint(ev.clientX, ev.clientY), i;
+    for (i = 0; i < t.length; i++) if (sv.contains(t[i]) && t[i] !== sv) return t[i].closest('[data-id]');
+    return null;
+  }
+  vitre.addEventListener('pointerdown', function (ev) {
     if (jeu.bloque || !jeu.d || prise || (ev.button != null && ev.button > 0)) return;
-    var g = ev.target.closest && ev.target.closest('[data-id]'); if (!g) return;
+    var g = sous(ev); if (!g) return;
     audio();
     var p = pt(ev); point = p;
     prise = { id: g.getAttribute('data-id'), g: g.hasAttribute('data-g'), x0: p.x, y0: p.y, x: p.x, y: p.y, bouge: false, ptr: ev.pointerId };
-    try { toile.setPointerCapture(ev.pointerId); } catch (e) { /* tant pis */ }
+    try { vitre.setPointerCapture(ev.pointerId); } catch (e) { /* tant pis */ }
     ev.preventDefault();
   });
-  toile.addEventListener('pointermove', function (ev) {
+  vitre.addEventListener('pointermove', function (ev) {
+    if (!prise && ev.pointerType === 'mouse') { var g = jeu.bloque ? null : sous(ev); vitre.style.cursor = g ? (g.hasAttribute('data-g') ? 'grab' : 'pointer') : ''; return; }
     if (!prise || ev.pointerId !== prise.ptr) return;
     var p = pt(ev); prise.x = p.x; prise.y = p.y; point = p;
     if (!prise.bouge && prise.g && loin(p.x, p.y, prise.x0, prise.y0) > 8) { prise.bouge = true; sons.reprend(); }
@@ -282,15 +297,15 @@
   function lacher(ev, annule) {
     if (!prise || ev.pointerId !== prise.ptr) return;
     var p = prise; prise = null; sale = true;
-    try { toile.releasePointerCapture(ev.pointerId); } catch (e) { /* tant pis */ }
+    try { vitre.releasePointerCapture(ev.pointerId); } catch (e) { /* tant pis */ }
     if (annule || jeu.bloque || !jeu.d) return;
     if (p.bouge) { if (jeu.T.lache) jeu.T.lache(p.id, p.x, p.y, jeu.S, jeu.d); }
     else if (jeu.T.touche) jeu.T.touche(p.id, jeu.S, jeu.d);
     majBas();
   }
-  toile.addEventListener('pointerup', function (ev) { lacher(ev, false); });
-  toile.addEventListener('pointercancel', function (ev) { lacher(ev, true); });
-  toile.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+  vitre.addEventListener('pointerup', function (ev) { lacher(ev, false); });
+  vitre.addEventListener('pointercancel', function (ev) { lacher(ev, true); });
+  vitre.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
   toile.addEventListener('keydown', function (ev) {
     if (jeu.bloque || !jeu.d) return;
     var g = ev.target.closest && ev.target.closest('[data-id]'); if (!g) return;
@@ -303,12 +318,22 @@
       majBas(); sale = true;
     }
   });
-  bas.addEventListener('click', function (ev) {
-    var b = ev.target.closest && ev.target.closest('[data-b]'); if (!b || b.disabled || jeu.bloque || !jeu.d) return;
+  // Les boutons du bas. Au doigt, on agit dès que le doigt se lève : juste après un glisser, certains navigateurs
+  // avalent le « clic » du toucher suivant, et l'enfant croirait le bouton cassé.
+  var leve = 0;
+  function appuyer(b) {
+    if (!b || b.disabled || jeu.bloque || !jeu.d) return;
     audio();
     if (jeu.T.bouton) jeu.T.bouton(b.getAttribute('data-b'), jeu.S, jeu.d);
     majBas(); sale = true;
+  }
+  bas.addEventListener('pointerup', function (ev) {
+    if (ev.pointerType !== 'touch') return;
+    var b = ev.target.closest && ev.target.closest('[data-b]'), ici = document.elementFromPoint(ev.clientX, ev.clientY);
+    if (!b || !ici || !b.contains(ici)) return;
+    leve = Date.now(); appuyer(b);
   });
+  bas.addEventListener('click', function (ev) { if (Date.now() - leve > 700) appuyer(ev.target.closest && ev.target.closest('[data-b]')); });
   document.addEventListener('keydown', function (ev) {      // le pavé de chiffres obéit aussi au vrai clavier
     if (document.body.dataset.ecran !== 'jeu' || !jeu.d || jeu.bloque || !jeu.T.pave || !jeu.T.pave(jeu.S, jeu.d) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     var b = /^[0-9]$/.test(ev.key) ? 'n' + ev.key : ev.key === 'Backspace' ? 'eff' : ev.key === 'Enter' && !(ev.target.closest && ev.target.closest('[data-id],button,a')) ? 'ok' : '';
@@ -329,13 +354,13 @@
       geo = { bol: bolR, a: cells, pas: pas };
       s += Z('bol', 'Le bol', bolR.x, bolR.y, bolR.w, bolR.h, D.bol(bolR.x, bolR.y, bolR.w, bolR.h), 'fond' + (S.choisi >= 0 && S.lieu[S.choisi] !== -1 ? ' appel' : ''));
       cells.forEach(function (c, j) {
-        var hs = Math.min(c.w * 0.5, c.h * 0.3, 96), pr = R(c.x + 5, c.y + hs * 0.86, c.w - 10, c.h - hs * 0.86 - 4), nb = compte(S.lieu, j);
+        var hs = Math.min(c.w * 0.5, c.h * 0.3, 96), ph = Math.min(c.h - hs * 0.86 - 4, Math.max((c.w - 10) * 1.45, 150)), y0 = c.y + (c.h - 4 - hs * 0.86 - ph) / 2, pr = R(c.x + 5, y0 + hs * 0.86, c.w - 10, ph), nb = compte(S.lieu, j);
         var hum = jeu.bloque === 'fin' ? 'joie' : S.triste === j ? 'triste' : '';
         c.plat = pr;
         s += Z('a' + j, 'L’assiette ' + F.AMIS[d.amis[j]].du + ' : ' + nb, pr.x, pr.y, pr.w, pr.h,
-          '<rect x="' + n(pr.x) + '" y="' + n(pr.y + 3) + '" width="' + n(pr.w) + '" height="' + n(pr.h) + '" rx="' + n(Math.min(pr.w, pr.h) * 0.3) + '" fill="rgba(74,44,26,.14)"/><rect class="plateau" x="' + n(pr.x) + '" y="' + n(pr.y) + '" width="' + n(pr.w) + '" height="' + n(pr.h) + '" rx="' + n(Math.min(pr.w, pr.h) * 0.3) + '" fill="#fff" stroke="' + C.assiette2 + '" stroke-width="3"/>',
+          '<rect x="' + n(pr.x) + '" y="' + n(pr.y + 3) + '" width="' + n(pr.w) + '" height="' + n(pr.h) + '" rx="' + n(Math.min(30, Math.min(pr.w, pr.h) * 0.3)) + '" fill="rgba(74,44,26,.14)"/><rect class="plateau" x="' + n(pr.x) + '" y="' + n(pr.y) + '" width="' + n(pr.w) + '" height="' + n(pr.h) + '" rx="' + n(Math.min(30, Math.min(pr.w, pr.h) * 0.3)) + '" fill="#fff" stroke="' + C.assiette2 + '" stroke-width="3"/>',
           'fond' + (S.choisi >= 0 && S.lieu[S.choisi] !== j ? ' appel' : ''));
-        s += D.tete(d.amis[j], c.cx, c.y + hs * 0.52, hs, hum);
+        s += D.tete(d.amis[j], c.cx, y0 + hs * 0.52, hs, hum);
       });
       var rang = {};
       S.lieu.forEach(function (l, i) {
@@ -413,9 +438,10 @@
 
   // ── les cartes à choisir, et le dessin d'un partage ──
   function dessinPartage(c, r) {
-    var k = c.amis.length, cw = r.w / k, s = '';
+    var k = c.amis.length, cw = r.w / k, s = '', haut = r.h > r.w * 1.15, rh = r.h / k;
     c.amis.forEach(function (a, j) {
-      var x = r.x + j * cw, hs = Math.min(cw * 0.5, r.h * 0.32), Rp = Math.min(cw * 0.44, (r.h - hs * 0.9) * 0.47), cx = x + cw / 2, cy = r.y + hs * 0.9 + (r.h - hs * 0.9) / 2;
+      var x = r.x + j * cw, hs = Math.min(cw * 0.5, r.h * 0.32), Rp = Math.min(cw * 0.44, (r.h - hs * 0.9) * 0.47), cx = x + cw / 2, cy = r.y + hs * 0.9 + (r.h - hs * 0.9) / 2, ty = r.y + hs * 0.5, tx = cx;
+      if (haut) { hs = Math.min(r.w * 0.34, rh * 0.6); Rp = Math.min(r.w * 0.3, rh * 0.45); cx = r.x + r.w * 0.66; cy = r.y + (j + 0.5) * rh; tx = r.x + r.w * 0.19; ty = cy; }
       s += D.assiette(cx, cy, Rp);
       if (c.mode === 'objets') {
         var pp = places(c.parts[j], R(cx - Rp * 0.68, cy - Rp * 0.68, Rp * 1.36, Rp * 1.36), Rp * 0.5);
@@ -424,7 +450,7 @@
         var demi = c.parts[j] / 8 * Math.PI;
         s += D.morceau(c.sorte, cx, cy + Rp * 0.22, Rp * 0.82, -Math.PI / 2 - demi, -Math.PI / 2 + demi);
       }
-      s += D.tete(a, cx, r.y + hs * 0.5, hs, '');
+      s += D.tete(a, tx, ty, hs, '');
     });
     return s;
   }
@@ -473,7 +499,7 @@
   T.recompose = {
     dessin: function (S, d, w, h) {
       var m = marge(w, h), z = partager(w, h, d.plats.length > 1 && !large(w, h) ? 0.46 : 0.5, m), cells = grille(z[0], d.plats.length), s = '', ti = tenu('m'), susp = '';
-      var Rp = Math.min(cells[0].w, cells[0].h) * 0.45, Rr = Rp * 0.84, pp = places(d.pieces.length, z[1], Math.max(64, Rr * 1.12));
+      var Rp = Math.min(cells[0].w, cells[0].h) * 0.45, Rr = Rp * 0.84, pp = places(d.pieces.length, dedans(z[1], 4), Rr * 2.1);
       geo = { plats: cells.map(function (c) { return { x: c.cx, y: c.cy, r: Rp }; }) };
       s += '<rect class="table" x="' + n(z[1].x) + '" y="' + n(z[1].y) + '" width="' + n(z[1].w) + '" height="' + n(z[1].h) + '" rx="20"/>';
       cells.forEach(function (c, j) {
@@ -482,7 +508,7 @@
       });
       d.pieces.forEach(function (q, i) {
         if (S.lieu[i] >= 0) return;
-        var p = d.plats[q.plat], a = D.angles(q.k, p.n), mi = (a[0] + a[1]) / 2, dec = p.n === 2 ? 0.42 : p.n === 3 ? 0.5 : 0.55, pos = pp[i], sc = Math.min(1, pp.pas / (Rr * 1.12));
+        var p = d.plats[q.plat], a = D.angles(q.k, p.n), mi = (a[0] + a[1]) / 2, dec = p.n === 2 ? 0.42 : p.n === 3 ? 0.5 : 0.55, pos = pp[i], sc = Math.min(1, pp.pas / (Rr * (p.n === 2 ? 2.1 : p.n === 3 ? 1.8 : 1.2)));
         if (ti !== null && +ti === i) { susp = D.part(p.sorte, prise.x - dec * Rr * Math.cos(mi), prise.y - dec * Rr * Math.sin(mi), Rr, q.k, p.n, 0); return; }
         var rr = Rr * sc, bo = Math.max(44, pp.pas * 0.92);
         s += Z('m' + i, 'Une part ' + F.RONDS[p.sorte].de, pos.x - bo / 2, pos.y - bo / 2, bo, bo, D.part(p.sorte, pos.x - dec * rr * Math.cos(mi), pos.y - dec * rr * Math.sin(mi), rr, q.k, p.n, 0), 'objet', true);
@@ -681,15 +707,22 @@
     dessin: function (S, d, w, h) {
       var m = marge(w, h), L = large(w, h), eg = Math.max(52, Math.min(w, h) * 0.13), s = '', cg, cd, ce;
       if (L) { var cw = (w - 2 * m - eg - 2 * m) / 2; cg = R(m, m, cw, h - 2 * m); cd = R(w - m - cw, m, cw, h - 2 * m); ce = { x: w / 2, y: h / 2 }; }
-      else { var ch = h - 3 * m - eg; cg = R(m, m, (w - 3 * m) / 2, ch); cd = R(w / 2 + m / 2, m, (w - 3 * m) / 2, ch); ce = { x: w / 2, y: h - m - eg / 2 }; }
+      else { var ch = (h - 4 * m - eg) / 2; cg = R(m, m, w - 2 * m, ch); cd = R(m, h - m - ch, w - 2 * m, ch); ce = { x: w / 2, y: h / 2 }; }
       var vue = d.vue || (S.montre ? 'barre' : '');
       [['g', cg, d.g, d.amis[0]], ['d', cd, d.dr, d.amis[1]]].forEach(function (q) {
-        var r = q[1], f = q[2], hs = Math.min(r.w * 0.36, r.h * 0.26, 84), tf = Math.min(r.w * 0.2, hs * 0.5, 54), g = '';
-        g += '<rect class="carte" x="' + n(r.x) + '" y="' + n(r.y) + '" width="' + n(r.w) + '" height="' + n(r.h) + '" rx="18"/>' + D.tete(q[3], r.x + r.w * 0.3, r.y + hs * 0.62 + 6, hs, jeu.bloque === 'fin' && S.rep === q[0] ? 'joie' : '');
-        g += D.frac(r.x + r.w * 0.7, r.y + hs * 0.62 + 6, f[0], f[1], tf, q[0] === 'g' ? C.bleu2 : C.rouge2);
-        var zone = R(r.x + 8, r.y + hs * 1.2 + 10, r.w - 16, r.h - hs * 1.2 - 18);
+        var r = q[1], f = q[2], cote = r.w > r.h * 1.25, hs, tf, g = '', zone, coul = q[0] === 'g' ? C.bleu2 : C.rouge2;
+        g += '<rect class="carte" x="' + n(r.x) + '" y="' + n(r.y) + '" width="' + n(r.w) + '" height="' + n(r.h) + '" rx="18"/>';
+        if (cote) {
+          var lw = Math.min(r.w * 0.3, 150); hs = Math.min(lw * 0.7, r.h * 0.42, 84); tf = Math.min(hs * 0.5, r.h * 0.19, 54);
+          g += D.tete(q[3], r.x + lw / 2 + 4, r.y + r.h * 0.27, hs, jeu.bloque === 'fin' && S.rep === q[0] ? 'joie' : '') + D.frac(r.x + lw / 2 + 4, r.y + r.h * 0.7, f[0], f[1], tf, coul);
+          zone = R(r.x + lw + 8, r.y + 8, r.w - lw - 18, r.h - 16);
+        } else {
+          hs = Math.min(r.w * 0.36, r.h * 0.26, 84); tf = Math.min(r.w * 0.2, hs * 0.5, 54);
+          g += D.tete(q[3], r.x + r.w * 0.3, r.y + hs * 0.62 + 6, hs, jeu.bloque === 'fin' && S.rep === q[0] ? 'joie' : '') + D.frac(r.x + r.w * 0.7, r.y + hs * 0.62 + 6, f[0], f[1], tf, coul);
+          zone = R(r.x + 8, r.y + hs * 1.2 + 10, r.w - 16, r.h - hs * 1.2 - 18);
+        }
         if (vue === 'rond') { var Rr = Math.min(zone.w, zone.h) * 0.46; g += D.assiette(zone.cx, zone.cy, Rr) + D.traits(zone.cx, zone.cy, Rr * 0.84, f[1]) + D.rond(d.sorte, zone.cx, zone.cy, Rr * 0.84, f[1], function (i) { return i < f[0]; }, 1); }
-        else if (vue === 'barre') { var bh = Math.min(zone.h * 0.5, 56); g += D.barre(zone.x, zone.cy - bh / 2, zone.w, bh, f[1], function (i) { return i < f[0]; }, 'pizza'); }
+        else if (vue === 'barre') { var bh = Math.min(zone.h * 0.5, zone.w / 8 * 1.1, 70); g += D.barre(zone.x, zone.cy - bh / 2, zone.w, bh, f[1], function (i) { return i < f[0]; }, 'pizza'); }
         else g += texteSvg(zone.cx, zone.cy + zone.h * 0.12, '?', Math.min(zone.h * 0.5, 70), '#e3cfa9');
         s += Z(q[0], 'La part ' + F.AMIS[q[3]].du + ' : ' + F.mots(f[0], f[1]), r.x, r.y, r.w, r.h, g, 'choix' + (jeu.bloque === 'fin' && S.rep === q[0] ? ' bon' : ''));
       });
@@ -753,9 +786,9 @@
       });
       s += texteSvg(L ? za.x + za.w : w / 2, ya + Ra * 0.2, '+', Ra * 0.7, C.vert2);
       var nb = S.a + S.b;
-      s += Z('plat', 'Le grand plat : ' + nb + ' part' + (nb > 1 ? 's' : ''), zt.cx - Rt, zt.cy - Rt, 2 * Rt, 2 * Rt, D.planche(zt.cx, zt.cy, Rt) + D.traits(zt.cx, zt.cy, Rp, d.den, C.bois2) + D.rond(d.sorte, zt.cx, zt.cy, Rp, d.den, function (i) { return i < nb; }, 1), 'fond' + (pret ? '' : ' appel'));
-      s += texteSvg(zc.x - (L ? 0 : 2), zc.cy + Ra * 0.2, '=', Ra * 0.6, C.encre);
-      s += casesFraction(S, R(zc.x + zc.w * 0.12, zc.y, zc.w * 0.88, zc.h), pret);
+      s += Z('plat', 'Le grand plat : ' + nb + ' part' + (nb > 1 ? 's' : ''), zt.cx - Rt, zt.cy - Rt, 2 * Rt, 2 * Rt, D.planche(zt.cx, zt.cy, Rt) + D.traits(zt.cx, zt.cy, Rp, d.den, C.bois2) + D.rond(d.sorte, zt.cx, zt.cy, Rp, d.den, function (i) { return i < nb; }, 1), 'fond');
+      s += texteSvg(zc.x + zc.w * 0.14, zc.cy + Ra * 0.2, '=', Ra * 0.6, C.encre);
+      s += casesFraction(S, R(zc.x + zc.w * 0.3, zc.y, zc.w * 0.7, zc.h), pret);
       return s + fantome(susp);
     },
     pave: function (S, d) { return S.a >= d.a && S.b >= d.b; },
@@ -786,7 +819,8 @@
       var tc = Math.max(20, Math.min(34, h * 0.09)), rs = borne(h * 0.28, 60, 120);
       geo = { x0: x0, pas: pas, max: d.max * d.grad };
       var piste = '';
-      for (u = 0; u < d.max; u++) piste += D.barre(x0 + u * U, yb, U, hb, d.grad, function (i) { return u * d.grad + i < S.pos; }, 'pizza');
+      piste += '<g opacity=".32">'; for (u = 0; u < d.max; u++) piste += D.barre(x0 + u * U, yb, U, hb, d.grad, function () { return true; }, 'pizza'); piste += '</g>';
+      for (u = 0; u < d.max; u++) piste += D.barre(x0 + u * U, yb, U, hb, d.grad, function (i) { return u * d.grad + i < S.pos; }, 'pizza', true);
       piste += '<path d="M' + n(x0) + ' ' + n(yl) + 'H' + n(x1) + '" stroke="' + C.encre + '" stroke-width="3.500" stroke-linecap="round"/>';
       for (j = 0; j <= d.max * d.grad; j++) {
         var x = x0 + j * pas, gros = j % d.grad === 0;
