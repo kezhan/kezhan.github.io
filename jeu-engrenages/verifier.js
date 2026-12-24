@@ -1,124 +1,199 @@
-// Prouve que chaque défi a une solution, avec les règles du jeu lui-même : node jeu-engrenages/verifier.js
-// Pour chaque défi, sous CHACUNE de ses présentations (variante, miroir, sens du moteur, tiroir mélangé) : le départ n'est pas déjà gagné, la solution annoncée gagne, et on essaie TOUTES les façons de poser
-// les pièces du tiroir (en refusant, comme le jeu, les roues qui se chevauchent) pour compter les poses gagnantes.
-// Pour les questions : la réponse de la simulation est celle que donnent les lois enseignées (parité, nombres de dents). À la fin, quelques vérités de mécanique.
+// Vérifie tous les défis avec la mécanique du jeu : node jeu-engrenages/verifier.js
+// Engrenages : on essaie TOUTES les façons de poser les roues du tiroir sur les axes. Le départ ne doit pas être gagné,
+// la solution annoncée doit gagner, et aucune position permise ne doit laisser deux roues se frôler sans s'engrener.
+// Questions, bascules, pentes, poulies et plans inclinés : la réponse annoncée doit être celle que calcule sim.js.
+// Chaque défi est vérifié sous TOUTES ses présentations (miroir, moteur dans l'autre sens, tiroir retourné).
 'use strict';
 var Sim = require('./sim.js'), Defis = require('./defis.js');
-var erreurs = 0;
-
-function poses(d) {                       // toutes les poses possibles : chaque axe reçoit une pièce du tiroir ou rien
-  var res = [], T = d.trous, pris = {};
-  (function va(i, pose) {
-    if (i === T.length) { res.push(Object.assign({}, pose)); return; }
-    va(i + 1, pose);
-    var vus = {};
-    d.tiroir.forEach(function (p, k) {
-      var cle = JSON.stringify(p);
-      if (pris[k] || vus[cle]) return;      // deux pièces identiques : inutile d'essayer les deux
-      vus[cle] = true; pris[k] = true; pose[T[i].id] = k; va(i + 1, pose); delete pose[T[i].id]; pris[k] = false;
-    });
-  })(0, {});
-  return res;
-}
-function decrit(d, pose) {
-  return d.trous.filter(function (t) { return pose[t.id] !== undefined; }).map(function (t) {
-    var p = d.tiroir[pose[t.id]];
-    return t.id + '=' + (typeof p === 'number' ? p : p.v || p.m || 'Boulon');
-  }).join(' ') || '(rien)';
-}
-
-// la réponse d'une question, retrouvée sans la simulation : par les lois qu'on enseigne (parité de la chaîne, nombres de dents)
-function reponseAttendue(d) {
-  var q = d.question, M = d.roues.filter(function (r) { return r.moteur; })[0], T = d.roues.filter(function (r) { return r.cible; })[0];
-  if (q.type === 'sens') return (d.roues.length % 2 ? M.moteur : -M.moteur) > 0 ? 'horaire' : 'antihoraire';       // roues en file : chaque contact inverse le sens
-  if (q.type === 'tours') return q.tours * M.n / T.n;
-  var tri = d.roues.slice().sort(function (a, b) { return a.n - b.n; });
-  return (q.type === 'rapide' ? tri[0] : tri[tri.length - 1]).id;
-}
-function examine(def, c, age) {              // un défi sous une présentation : renvoie { soucis, note, gagnantes }
-  var soucis = [], d, note = '', gagnantes = [];
-  try { d = Defis.lire(def, c); } catch (e) { return { soucis: [e.message], note: '', gagnantes: [] }; }
-  if (!d.titre || !d.consigne || !d.bravo) soucis.push('texte manquant');
-  if (d.genre === 'roues') {
-    var dep = Sim.juge(d, {});
-    if (dep.sim.chevauche.length) soucis.push('des roues fixes se chevauchent');
-    d.roues.concat(d.trous).forEach(function (r) {
-      if (r.x - r.r - 2 * d.m < 25 || r.x + r.r + 2 * d.m > 975 || r.y - r.r - 2 * d.m < 25 || r.y + r.r + 2 * d.m > 475) soucis.push(r.id + ' sort du plan de travail');
-    });
-    if (d.roues.filter(function (r) { return r.moteur; }).length + d.trous.filter(function (r) { return r.moteur; }).length !== 1) soucis.push('il faut un moteur');
-  }
-  if (d.question) {
-    var rep = d.question.reponse, att = reponseAttendue(d);
-    if (rep === null || rep !== att) soucis.push('simulation ' + rep + ', loi enseignée ' + att);
-    if (d.question.choix && d.question.choix.indexOf(rep) < 0) soucis.push('la bonne réponse n’est pas proposée');
-    if (d.question.type === 'tours' && rep !== Math.round(rep)) soucis.push('nombre de tours pas entier');
-    if (!d.question.aide) soucis.push('aide manquante');
-    if (/rapide|lente/.test(d.question.type) && d.roues.some(function (a) { return d.roues.some(function (b) { return a !== b && a.n === b.n; }); })) soucis.push('deux roues de même taille : réponse ambiguë');
-    note = 'réponse « ' + rep + ' »';
-  } else {
-    if (Sim.juge(d, {}).gagne) soucis.push('déjà gagné au départ');
-    if (!Sim.juge(d, d.solution).gagne) soucis.push('la solution annoncée ne gagne pas');
-    var jouables = 0;
-    poses(d).forEach(function (p) {
-      var j = Sim.juge(d, p);
-      if (d.genre === 'roues' && j.sim.chevauche.length) return;       // le jeu refuse cette pose
-      jouables++; if (j.gagne) gagnantes.push(decrit(d, p));
-      if (d.genre === 'force' && j.faut !== null && Math.abs(j.faut - d.force) < 1e-9) soucis.push('force tout juste égale (' + decrit(d, p) + ') : ni réussi ni raté');
-    });
-    if (!gagnantes.length) soucis.push('aucune pose gagnante');
-    if (gagnantes.length === jouables - 1 && jouables > 2) soucis.push('toutes les poses gagnent');
-    note = gagnantes.length + ' pose(s) gagnante(s) sur ' + jouables + ' : ' + gagnantes.slice(0, 3).join(' | ') + (gagnantes.length > 3 ? ' …' : '');
-    if (age === '4' && gagnantes.length !== 1) soucis.push('à 4 ans, une seule bonne pose attendue');
-  }
-  return { soucis: soucis, note: note };
-}
-
-var total = 0;
-['4', '7'].forEach(function (age) {
-  var liste = Defis[age];
-  console.log('\n— ' + age + ' ans : ' + liste.length + ' défis —');
-  liste.forEach(function (def, n) {
-    var facons = Defis.facons(def), soucis = [], notes = [];
-    facons.forEach(function (c) {
-      // chaque présentation, avec le tiroir dans l'ordre du défi puis à l'envers (le mélange ne doit rien changer)
-      [null, def.tiroir.map(function (x, i) { return def.tiroir.length - 1 - i; })].forEach(function (ordre) {
-        var cc = { v: c.v, miroir: c.miroir, sens: c.sens, ordre: ordre }, r = examine(def, cc, age); total++;
-        r.soucis.forEach(function (s) { soucis.push('[variante ' + c.v + (c.miroir ? ', miroir' : '') + (c.sens < 0 ? ', moteur inversé' : '') + (ordre ? ', tiroir retourné' : '') + '] ' + s); });
-        if (!ordre && !c.miroir && c.sens > 0) notes.push(r.note);
-      });
-    });
-    // un tirage au hasard doit toujours tomber sur une présentation prévue, avec un tiroir complet
-    for (var k = 0; k < 50; k++) {
-      var t = Defis.tirer(def), d = Defis.lire(def, t);
-      if (d.tiroir.length !== (def.variantes && def.variantes[t.v].tiroir || def.tiroir).length || d.tiroir.some(function (x) { return x === undefined; })) soucis.push('tirage : tiroir incomplet');
-    }
-    if (soucis.length) erreurs++;
-    console.log((soucis.length ? '✗ ' : '✓ ') + (n + 1) + '. ' + def.titre + ' — ' + facons.length + ' présentations — ' + notes.join(' / ') + (soucis.length ? '\n    → ' + soucis.join('\n    → ') : ''));
-  });
-  if (liste.length < 8) { console.log('✗ il faut au moins 8 défis'); erreurs++; }
-});
-console.log('\n' + total + ' présentations de défis examinées.');
-
+var erreurs = 0, total = 0, presentations = 0;
 function attend(nom, ok) { console.log((ok ? '✓ ' : '✗ ') + nom); if (!ok) erreurs++; }
-function roue(id, n, x, moteur) { return { id: id, n: n, r: n * 4, x: x, y: 0, moteur: moteur || 0 }; }
-console.log('\n— mécanique —');
-var deux = Sim.engrenages([roue('a', 10, 0, 1), roue('b', 20, 120)]);
-attend('deux roues qui se touchent tournent en sens inverse', deux.w[0] > 0 && deux.w[1] < 0);
-attend('10 dents entraînent 20 dents : 2 fois moins vite', Math.abs(deux.w[1] + 0.5) < 1e-9);
-var trois = Sim.engrenages([roue('a', 10, 0, 1), roue('b', 30, 160), roue('c', 20, 360)]);
-attend('la roue du milieu ne change pas le rapport : 10 → 30 → 20 donne 1/2, dans le sens du moteur', Math.abs(trois.w[2] - 0.5) < 1e-9);
-attend('grande roue lente, petite roue rapide', Math.abs(trois.w[1]) < Math.abs(trois.w[2]) && Math.abs(trois.w[2]) < Math.abs(trois.w[0]));
-attend('une roue trop petite ne touche pas : elle ne tourne pas', Sim.engrenages([roue('a', 10, 0, 1), roue('b', 10, 120)]).w[1] === 0);
-attend('une roue trop grande se chevauche : pose refusée', Sim.engrenages([roue('a', 10, 0, 1), roue('b', 30, 120)]).chevauche.length === 1);
-var tri = Sim.engrenages([{ id: 'a', n: 10, r: 40, x: 0, y: 0, moteur: 1 }, { id: 'b', n: 10, r: 40, x: 80, y: 0 }, { id: 'c', n: 10, r: 40, x: 40, y: 69.282 }]);
-attend('trois roues en triangle : bloquées', tri.bloque.every(Boolean) && tri.w.every(function (w) { return w === 0; }));
-var carre = Sim.engrenages([{ id: 'a', n: 10, r: 40, x: 0, y: 0, moteur: 1 }, { id: 'b', n: 10, r: 40, x: 80, y: 0 }, { id: 'c', n: 10, r: 40, x: 80, y: 80 }, { id: 'd', n: 10, r: 40, x: 0, y: 80 }]);
-attend('quatre roues en carré : ça tourne', !carre.bloque.some(Boolean) && carre.w[2] === 1);
-attend('balançoire : 1 à 3 pas équilibre 1 à 3 pas', Sim.moment([{ m: 1, d: -3 }, { m: 1, d: 3 }]) === 0);
-attend('balançoire : 2 à 2 pas équilibre 1 à 4 pas', Sim.moment([{ m: 2, d: -2 }, { m: 1, d: 4 }]) === 0);
-attend('levier : 12 à 1 pas se soulève avec 4 à 3 pas', Sim.forceLevier(12, 1, 3) === 4);
-attend('poulie fixe : même force ; 2 brins : moitié ; 4 brins : quart', Sim.forcePoulie(12, 1) === 12 && Sim.forcePoulie(12, 2) === 6 && Sim.forcePoulie(12, 4) === 3);
-attend('plan incliné : planche 3 fois plus longue que haute, 3 fois moins de force', Sim.forcePlan(12, 1, 3) === 4);
 
-console.log(erreurs ? '\n' + erreurs + ' problème(s).' : '\nChaque défi a une solution, sous toutes ses présentations.');
+function poses(defi) {                       // toutes les façons de garnir les axes avec les roues du tiroir
+  var pieces = Defis.tiroir(defi), n = defi.axes.length, vues = {}, liste = [];
+  (function va(i, pose, prises) {
+    if (i === n) { var cle = pose.join(','); if (!vues[cle]) { vues[cle] = 1; liste.push(pose.slice()); } return; }
+    pose[i] = 0; va(i + 1, pose, prises);
+    pieces.forEach(function (z, k) { if (prises[k]) return; prises[k] = true; pose[i] = z; va(i + 1, pose, prises); prises[k] = false; });
+    pose[i] = 0;
+  })(0, [], []);
+  return liste;
+}
+function contient(pieces, pose) {             // la solution n'utilise que des roues du tiroir
+  var reste = pieces.slice();
+  return pose.every(function (z) { if (!z) return true; var k = reste.indexOf(z); if (k < 0) return false; reste.splice(k, 1); return true; });
+}
+
+var verifs = {
+  roues: function (defi, soucis) {
+    var gagnantes = [], permises = 0, frole = 0;
+    if (Defis.juge(defi, Defis.depart(defi)).gagne) soucis.push('déjà gagné au départ');
+    var sol = Defis.juge(defi, defi.solution);
+    if (!sol.gagne) soucis.push('la solution annoncée ne gagne pas');
+    if (sol.res.chevauche.length) soucis.push('la solution fait se chevaucher des roues');
+    if (!contient(Defis.tiroir(defi), defi.solution)) soucis.push('la solution demande des roues absentes du tiroir');
+    if (Sim.engrenages(Defis.scene(defi, Defis.depart(defi))).chevauche.length) soucis.push('chevauchement au départ');
+    poses(defi).forEach(function (p) {
+      var j = Defis.juge(defi, p);
+      if (j.res.chevauche.length) return;                 // le jeu refuse de poser une roue qui en chevauche une autre
+      permises++;
+      if (j.res.frole.length) frole++;
+      if (j.gagne) gagnantes.push(p.join('-'));
+    });
+    if (frole) soucis.push(frole + ' position(s) où deux roues se frôlent sans s’engrener');
+    if (gagnantes.indexOf(defi.solution.join('-')) < 0) soucis.push('la solution n’est pas atteignable');
+    return permises + ' positions permises, gagnante(s) : ' + gagnantes.join(' | ');
+  },
+  quiz: function (defi, soucis) {
+    var r = Defis.reponse(defi), res = Sim.engrenages(Defis.scene(defi));
+    if (r !== defi.reponse) soucis.push('réponse annoncée ' + defi.reponse + ', la simulation dit ' + r);
+    if (res.frole.length || res.chevauche.length) soucis.push('roues mal placées');
+    if (defi.question !== 'bloque' && res.bloque) soucis.push('train bloqué');
+    if (defi.question === 'tours' && (defi.choix.indexOf(r) < 0 || r !== Math.round(r))) soucis.push('la réponse n’est pas dans les choix');
+    if (defi.question === 'sens' && !r) soucis.push('la roue visée ne tourne pas');
+    if (defi.question === 'rapide' || defi.question === 'lente') {
+      // la loi enseignée, retrouvée sans la simulation : la plus petite roue est la plus rapide, la plus grande la plus lente
+      var zs = defi.roues.map(function (x) { return x.z; }), z = defi.question === 'rapide' ? Math.min.apply(null, zs) : Math.max.apply(null, zs);
+      if (zs.indexOf(z) !== zs.lastIndexOf(z)) soucis.push('deux roues de même taille : réponse ambiguë');
+      if (r !== zs.indexOf(z)) soucis.push('la simulation ne désigne pas la roue de ' + z + ' dents');
+    }
+    if (!res.roues.every(function (e) { return e.lie; })) soucis.push('une roue n’est pas reliée au moteur');
+    return 'réponse : ' + r;
+  },
+  lourd: function (defi, soucis) {
+    var l = Sim.levier([{ d: -2, p: defi.caisses[0] }, { d: 2, p: defi.caisses[1] }]);
+    if (!l.penche || (l.penche > 0 ? 1 : 0) !== defi.reponse) soucis.push('la caisse annoncée n’est pas la plus lourde');
+    return 'penche à ' + (l.penche > 0 ? 'droite' : 'gauche');
+  },
+  bascule: function (defi, soucis) {
+    var pl = [0].concat(Defis.places(defi)), n = defi.pieces.length, gagnantes = [], k, pose, t = Math.pow(pl.length, n);
+    if (Defis.pese(defi, defi.pieces.map(function () { return 0; })).gagne) soucis.push('déjà gagné au départ');
+    if (!Defis.pese(defi, defi.solution).gagne) soucis.push('la solution annoncée ne gagne pas');
+    for (k = 0; k < t; k++) {
+      pose = []; for (var j = 0, r = k; j < n; j++) { pose.push(pl[r % pl.length]); r = Math.floor(r / pl.length); }
+      if (Defis.pese(defi, pose).gagne) gagnantes.push(pose.join('-'));
+    }
+    // deux pièces de même poids sont interchangeables : on ne compte pas les doublons
+    var types = {}; gagnantes.forEach(function (g) { var p = g.split('-'); types[defi.pieces.map(function (q, i) { return q + '@' + p[i]; }).sort().join(' ')] = 1; });
+    if (Object.keys(types).length !== 1) soucis.push('solutions multiples ou absentes : ' + Object.keys(types).join(' | '));
+    var f = Defis.pese(defi, defi.solution).levier;
+    return 'gauche ' + f.gauche + ', droite ' + f.droite + ' → ' + Object.keys(types).join(' | ');
+  },
+  pente: function (defi, soucis) {
+    var bons = [];
+    for (var c = 1; c <= Defis.CRANS; c++) if (Defis.roule(defi, c) === 'gagne') bons.push(c);
+    if (!bons.length) soucis.push('aucun cran ne gagne');
+    if (bons.indexOf(defi.depart) >= 0) soucis.push('le cran de départ gagne déjà');
+    if (defi.but === 'tapis' && bons.length !== 1) soucis.push('plusieurs crans s’arrêtent sur l’étoile');
+    return 'cran(s) gagnant(s) : ' + bons.join(', ');
+  },
+  poulie: function (defi, soucis) {
+    if (defi.mode === 'tirer') {
+      var q = defi.question, corde = Sim.palan(defi.brins, defi.charge).corde(defi.hauteur);
+      var juste = q.sur === 'corde' ? corde : defi.hauteur, donnee = q.sur === 'corde' ? defi.hauteur : corde;
+      if (q.reponse !== juste || q.choix.indexOf(juste) < 0) soucis.push('réponse de la question fausse (attendu ' + juste + ')');
+      if (q.texte.indexOf(donnee + ' m') < 0) soucis.push('l’énoncé de la question ne cite pas ' + donnee + ' m');
+      return 'corde ' + corde + ' m pour ' + defi.hauteur + ' m, effort ' + Sim.palan(defi.brins, defi.charge).effort + ' kg';
+    }
+    var bons = defi.choix.filter(function (c) { return defi.mode === 'systeme' ? Sim.monte(c, defi.charge, defi.robot) > 0 : Sim.monte(defi.brins, defi.charge, c) > 0; });
+    if (!bons.length || Math.min.apply(null, bons) !== defi.reponse) soucis.push('réponse annoncée fausse');
+    if (bons.length !== 1) soucis.push('plusieurs choix soulèvent la caisse : ' + bons.join(', '));
+    return 'soulèvent la caisse : ' + bons.join(', ');
+  },
+  plan: function (defi, soucis) {
+    var planches = defi.planche ? [defi.planche] : defi.choix;
+    planches.forEach(function (l) {
+      if (l <= defi.hauteur) soucis.push('planche de ' + l + ' m trop courte pour une estrade de ' + defi.hauteur + ' m');
+      var e = Sim.plan(defi.charge, defi.hauteur, l).effort;
+      if (e !== Math.round(e)) soucis.push('effort pas entier avec la planche de ' + l + ' m');
+    });
+    if (defi.mode === 'pousser') {
+      var q = defi.question, p = Sim.plan(defi.charge, defi.hauteur, defi.planche), juste = q.sur === 'effort' ? p.effort : p.chemin(defi.hauteur);
+      if (q.reponse !== juste || q.choix.indexOf(juste) < 0) soucis.push('réponse de la question fausse (attendu ' + juste + ')');
+      if (Math.abs(p.chemin(defi.hauteur) - defi.planche) > 1e-9) soucis.push('chemin incohérent');
+      return 'planche ' + defi.planche + ' m pour ' + defi.hauteur + ' m, effort ' + p.effort + ' kg';
+    }
+    var bons = defi.choix.filter(function (c) { return defi.mode === 'robot' ? Defis.pousse(defi, defi.planche, c) > 0 : Defis.pousse(defi, c, defi.robot) > 0; });
+    if (bons.length !== 1 || bons[0] !== defi.reponse) soucis.push('il faut un seul bon choix, celui annoncé (bons : ' + bons.join(', ') + ')');
+    return (defi.mode === 'robot' ? 'robot qui monte : ' : 'planche qui convient : ') + bons.join(', ');
+  }
+};
+
+['4', '7'].forEach(function (age) {
+  Defis.ATELIERS[age].forEach(function (at) {
+    console.log('\n— ' + age + ' ans · ' + at.nom + ' : ' + at.defis.length + ' défis —');
+    if (at.defis.length < 4) { console.log('✗ un établi a au moins 4 défis'); erreurs++; }
+    at.defis.forEach(function (defi, n) {
+      var soucis = [], note = '';
+      total++;
+      ['titre', 'dire', 'bravo'].forEach(function (c) { if (!defi[c]) soucis.push('il manque « ' + c + ' »'); });
+      if (defi.type === 'quiz' && !defi.explique) soucis.push('il manque « explique »');
+      if (/'/.test(JSON.stringify([defi.titre, defi.dire, defi.bravo, defi.explique]))) soucis.push('apostrophe droite dans un texte');
+      if (/ {2}|[\u00a0\u202f]/.test([defi.titre, defi.dire, defi.bravo, defi.explique].join('|'))) soucis.push('espace double ou insécable dans un texte (Dessin.typo s’en charge)');
+      var facons = Defis.facons(defi);
+      facons.forEach(function (c, k) {
+        // chaque présentation, avec le tiroir dans l'ordre du défi puis retourné : rien ne doit changer
+        [null, (defi.tiroir || []).map(function (x, i) { return defi.tiroir.length - 1 - i; })].forEach(function (ordre) {
+          var d = Defis.presente(defi, { miroir: c.miroir, sens: c.sens, ordre: ordre }), s2 = [], r = '';
+          presentations++;
+          try { r = verifs[d.type](d, s2); } catch (x) { s2.push('erreur : ' + x.message); }
+          if (!k && !ordre) note = r;
+          s2.forEach(function (x) { soucis.push((k || ordre ? '[' + (c.miroir ? 'miroir ' : '') + (c.sens < 0 ? 'moteur inversé ' : '') + (ordre ? 'tiroir retourné' : '') + '] ' : '') + x); });
+        });
+      });
+      for (var t = 0; t < 30; t++) {                        // un tirage au sort tombe toujours sur une présentation prévue, tiroir complet
+        var c = Defis.tirer(defi), d = Defis.presente(defi, c);
+        if (!facons.some(function (f) { return f.miroir === c.miroir && f.sens === c.sens; })) soucis.push('tirage hors des présentations prévues');
+        if ((d.tiroir || []).slice().sort().join() !== (defi.tiroir || []).slice().sort().join()) soucis.push('tirage : tiroir incomplet');
+      }
+      note += ' — ' + facons.length + ' présentation' + (facons.length > 1 ? 's' : '');
+      if (soucis.length) erreurs++;
+      console.log((soucis.length ? '✗ ' : '✓ ') + (n + 1) + '. ' + defi.titre + ' [' + defi.type + '] — ' + note + (soucis.length ? '\n    → ' + soucis.join(' ; ') : ''));
+    });
+  });
+});
+
+// quelques vérités de mécanique, pour être sûr du moteur
+console.log('\n— mécanique —');
+function R(x, y, z, o) { return Defis.R(x, y, z, o); }
+var deux = Sim.engrenages([R(0, 0, 10, { moteur: 1 }), R(3, 0, 20)]);
+attend('deux roues voisines tournent en sens contraire', deux.roues[0].sens === 1 && deux.roues[1].sens === -1);
+attend('10 dents entraînent 20 dents : 2 tours pour 1', deux.roues[1].w.n === -1 && deux.roues[1].w.d === 2);
+var trois = Sim.engrenages([R(0, 0, 10, { moteur: 1 }), R(4, 0, 30), R(8, 0, 10)]);
+attend('la roue du milieu ne change ni le sens final ni la vitesse', trois.roues[2].w.n === 1 && trois.roues[2].w.d === 1);
+var h = Math.sqrt(12), tri = Sim.engrenages([R(0, 0, 20, { moteur: 1 }), R(4, 0, 20), R(2, h, 20)]);
+attend('trois roues en triangle : bloqué, rien ne tourne', tri.bloque && tri.roues.every(function (e) { return e.bloque && e.v === 0; }));
+var carre = Sim.engrenages([R(0, 0, 20, { moteur: 1 }), R(4, 0, 20), R(4, 4, 20), R(0, 4, 20)]);
+attend('quatre roues en carré : ça tourne', !carre.bloque && carre.roues[2].sens === 1 && carre.roues[3].sens === -1);
+var loin = Sim.engrenages([R(0, 0, 20, { moteur: 1 }), R(5, 0, 20)]);
+attend('deux roues qui ne se touchent pas : la seconde reste immobile', loin.roues[1].v === 0 && !loin.roues[1].lie);
+var dbl = Sim.engrenages([R(0, 0, 10, { moteur: 1 }), R(3, 0, 20, { axe: 'a' }), R(3, 0, 10, { axe: 'a', c: 1 }), R(6, 0, 20, { c: 1 })]);
+attend('roue double : ÷2 puis ÷2 = ÷4, même sens que le moteur', dbl.roues[3].w.n === 1 && dbl.roues[3].w.d === 4 && dbl.roues[1].w.n === dbl.roues[2].w.n);
+var gros = Sim.engrenages([R(0, 0, 20, { moteur: 1 }), R(3, 0, 20)]);
+attend('deux roues trop serrées : chevauchement signalé', gros.chevauche.length === 1);
+// l'engrènement : à tout instant, une dent de l'une tombe dans un creux de l'autre
+(function () {
+  var sc = [R(0, 0, 10, { moteur: 1 }), R(4, 0, 30), R(4, 4, 10), R(4, 7, 20)], res = Sim.engrenages(sc), ok = true;
+  res.contacts.forEach(function (c) {
+    var a = sc[c[0]], b = sc[c[1]], ea = res.roues[c[0]], eb = res.roues[c[1]], alpha = Math.atan2(b.y - a.y, b.x - a.x);
+    [0, 0.13, 0.5, 2.77].forEach(function (t) {
+      var ta = ea.phase + Sim.TAU * ea.v * t, tb = eb.phase + Sim.TAU * eb.v * t;
+      var s = a.z * (ta - alpha) + b.z * (tb - alpha - Math.PI) - Math.PI, m = ((s % Sim.TAU) + Sim.TAU) % Sim.TAU;
+      if (Math.min(m, Sim.TAU - m) > 1e-6) ok = false;
+    });
+  });
+  attend('les dents restent calées dans les creux pendant la rotation (' + res.contacts.length + ' contacts)', ok && res.contacts.length === 3);
+})();
+attend('levier : 3 × 2 équilibre 2 × 3', Sim.levier([{ d: -2, p: 3 }, { d: 3, p: 2 }]).penche === 0);
+attend('levier : 2 × 4 soulève 6 × 1', Sim.levier([{ d: -1, p: 6 }, { d: 4, p: 2 }]).penche === 1);
+var b1 = Sim.bille(1), b3 = Sim.bille(3), b4r = Sim.bille(4, true);
+attend('pente : un cran de plus = une case de plus (1 → ' + b1.cases + ', 3 → ' + b3.cases + ')', b1.cases === 1 && b3.cases === 3 && Sim.bille(5).cases === 5);
+attend('pente : sur le tapis rugueux, moitié moins loin (cran 4 → ' + b4r.cases + ')', b4r.cases === 2);
+attend('pente : la vitesse en bas ne dépend que de la hauteur, v² = (10/7) g h', Math.abs(b3.v * b3.v - (10 / 7) * 1100 * b3.h) < 1e-6);
+attend('palan : 2 brins, effort divisé par 2 et corde doublée', Sim.palan(2, 6).effort === 3 && Sim.palan(2, 6).corde(2) === 4);
+attend('plan incliné : planche 3 fois plus longue que haute, 3 fois moins d’effort', Sim.plan(12, 1, 3).effort === 4 && Sim.plan(12, 2, 6).effort === 4);
+attend('plan incliné : pour monter de 1 m sur une planche de 4 m, on parcourt 4 m', Sim.plan(12, 1, 4).chemin(1) === 4);
+attend('plan incliné : à égalité rien ne bouge, il faut pousser plus fort', Defis.pousse({ charge: 12, hauteur: 1 }, 2, 6) === 0 && Defis.pousse({ charge: 12, hauteur: 1 }, 2, 8) === 1 && Defis.pousse({ charge: 12, hauteur: 1 }, 2, 4) === -1);
+attend('poulie simple : il faut plus que le poids de la charge', Sim.monte(1, 6, 6) === 0 && Sim.monte(1, 6, 8) === 1 && Sim.monte(2, 6, 4) === 1 && Sim.monte(2, 6, 3) === 0);
+
+console.log('\n' + total + ' défis vérifiés sous ' + presentations + ' présentations. ' + (erreurs ? erreurs + ' problème(s).' : 'Tout est soluble.'));
 process.exit(erreurs ? 1 : 0);
