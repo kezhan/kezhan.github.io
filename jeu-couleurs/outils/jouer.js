@@ -145,7 +145,7 @@ async function jouerSerie(page, age, o) {
       var faux = e.pots.filter(function (k) { return !d.cible[k]; })[0] || e.pots[0];
       await toucher(page, '.pot[data-pig="' + faux + '"]'); await toucher(page, '.pot[data-pig="' + faux + '"]');
       await attendreAide(page); var a = await lire(page);
-      verifie(/^Ça fait d/.test(a.aide) && a.brille.length === 1, nom + ' : après une erreur, l’aide nomme la couleur obtenue et un pot brille (« ' + a.aide + ' »)');
+      verifie(/^(Ça fait d|Le (noir fonce|blanc éclaircit) )/.test(a.aide) && a.brille.length === 1, nom + ' : après une erreur, l’aide nomme la couleur obtenue et un pot brille (« ' + a.aide + ' »)');
       verifie(a.dits[a.dits.length - 1] === sansAccents(a.aide), nom + ' : l’aide est dite à voix haute');
       await attendreRetour(page, depart);
       // le pot qui brille, deux fois : il cesse de briller après sa goutte, puis deuxième erreur, tous les bons pots brillent

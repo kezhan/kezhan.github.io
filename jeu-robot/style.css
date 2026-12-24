@@ -42,6 +42,7 @@ body[data-age="4"] #consigne { max-width: 520px; }
 body[data-age="4"] #consigne b { font-size: 1.3rem; }
 body[data-age="4"] #consigne span { font-size: .95rem; opacity: .85; }
 body:not([data-ecran="jeu"]) #son { margin-left: auto; }
+body:not([data-ecran="jeu"]) #redire { margin-left: auto; } body:not([data-ecran="jeu"]) #barre #redire:not([hidden]) ~ #son { margin-left: 0; }
 
 /* ---- les panneaux ---- */
 main { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 4;

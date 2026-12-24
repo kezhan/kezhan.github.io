@@ -22,6 +22,8 @@ console.log('=== moteur : nombre de positions (perft) ===');
   dire(E.statut(mat) === 'mat', 'le mat du lion est reconnu comme un mat');
   dire(E.statut(E.depuisFEN('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1')) === 'pat', 'un pat est reconnu comme un pat');
   dire(E.statut(E.depuisFEN('7k/8/6K1/8/8/8/8/8 b - - 0 1')) === 'nulle', 'roi contre roi : partie nulle');
+  dire(E.statut(E.depuisFEN('7k/8/6K1/8/8/8/8/B1b5 b - - 0 1')) === 'nulle' && E.statut(E.depuisFEN('7k/8/6K1/8/8/8/8/Bb6 b - - 0 1')) === '', 'fou contre fou : partie nulle s’ils sont sur la même couleur, pas sinon');
+  dire(E.jouer(E.depuisFEN(E.DEPART), { de: 52, a: 36, t: 'P', double: true }).ep === -1, 'un pas double sans pion adverse à côté : pas de case « en passant »');
   dire(E.statut(E.depuisFEN('7k/8/6K1/8/8/8/8/R7 b - - 100 90')) === 'cinquante' && E.statut(E.depuisFEN('7k/8/6K1/8/8/8/8/R7 b - - 99 90')) === '', 'cinquante coups sans prise ni pion : partie nulle, pas avant');
   var roq = E.coups(E.depuisFEN('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1'), 60).filter(function (m) { return m.roque; }).length;
   var roqAttaque = E.coups(E.depuisFEN('r3kr2/8/8/8/8/8/8/R3K2R w KQkq - 0 1'), 60).filter(function (m) { return m.roque; }).map(function (m) { return m.roque; }).join();
@@ -89,6 +91,7 @@ console.log('=== moteur : nombre de positions (perft) ===');
             var sol = D.resoudre(defi, s, s.etoiles);
             var ok = !!sol && (!defi.max || sol.length <= defi.max);
             dire(ok, t + ' ' + taille + ' : ' + (sol ? 'résolu en ' + sol.length + ' coups' + (defi.max ? ' (limite ' + defi.max + ')' : '') + ' : ' + sol.map(function (c) { return coup(s, c); }).join(' ') : 'PAS DE SOLUTION'));
+            if (age === 4) dire(!!sol && sol.length <= 10, t + ' : à 4 ans, dix coups au plus');
             // le solveur par tranches trouve un chemin aussi court
             var r = D.chercheur(defi, s, s.etoiles), tr = 0; while (!r.avancer(1) && tr++ < 100000);
             dire(!!r.chemin && !!sol && r.chemin.length === sol.length, t + ' : l’indice (recherche par tranches) trouve un chemin aussi court');

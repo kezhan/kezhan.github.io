@@ -142,7 +142,8 @@
     n.sq[m.de] = null;
     if (m.roque === 'K') { n.sq[m.a - 1] = n.sq[m.a + 1]; n.sq[m.a + 1] = null; }
     if (m.roque === 'Q') { n.sq[m.a + 1] = n.sq[m.a - 2]; n.sq[m.a - 2] = null; }
-    if (m.double) n.ep = (m.de + m.a) / 2;
+    // la case « en passant » ne compte que si un pion adverse est à côté : sinon la même position semblerait différente
+    if (m.double) [-1, 1].forEach(function (k) { var x = m.a % w + k, v = x >= 0 && x < w && n.sq[m.a + k]; if (v && v.t === 'P' && v.c !== p.c) n.ep = (m.de + m.a) / 2; });
     if (n.roque) {
       var perd = '';
       if (m.de === 60) perd += 'KQ'; if (m.de === 4) perd += 'kq';
@@ -166,9 +167,10 @@
     return r;
   }
   function materielInsuffisant(s) {
-    var mineures = 0;
-    for (var i = 0; i < s.sq.length; i++) { var p = s.sq[i]; if (!p || p.t === 'K') continue; if (p.t === 'N' || p.t === 'B') mineures++; else return false; }
-    return mineures <= 1;
+    var mineures = 0, fous = [0, 0], cavaliers = 0;
+    for (var i = 0; i < s.sq.length; i++) { var p = s.sq[i]; if (!p || p.t === 'K') continue; if (p.t === 'N' || p.t === 'B') mineures++; else return false; if (p.t === 'N') cavaliers++; else fous[(i % s.w + Math.floor(i / s.w)) % 2]++; }
+    // des fous tous sur la même couleur de case, dans les deux camps, ne peuvent jamais faire mat non plus
+    return mineures <= 1 || (!cavaliers && (!fous[0] || !fous[1]));
   }
   // 'mat', 'pat', 'nulle' (plus assez de pièces pour faire mat), 'cinquante' (50 coups de chaque joueur sans prise ni
   // coup de pion) ou '' : la partie continue.

@@ -9,17 +9,17 @@
 
   D[4] = [
     { type: 'puzzle', figure: 'trous3', dire: 'Voici un rond, un carré et un triangle. Glisse chaque forme dans son trou.', retiens: 'Le rond n’a pas de coin. Le triangle a trois coins, le carré en a quatre.' },
-    { type: 'puzzle', figure: 'trous4', dire: 'Et voici le rectangle ! Range les quatre formes.', retiens: 'Le rectangle a quatre coins, comme le carré, mais il est plus long que haut.' },
-    { type: 'puzzle', figure: 'trous6', tournees: 1, dire: 'Des grandes et des petites formes ! Touche une forme pour la tourner.', retiens: 'Grande ou petite, une forme garde son nom : un petit rond est toujours un rond.' },
+    { type: 'puzzle', figure: 'trous4', dire: 'Et voici le rectangle ! Range les quatre formes.', retiens: 'Le rectangle a quatre coins, comme le carré. Celui-ci a deux grands côtés et deux petits.' },
+    { type: 'puzzle', figure: 'trous6', tournees: 1, dire: 'De grandes et de petites formes ! Touche une forme pour la tourner, puis glisse-la dans son trou.', retiens: 'Grande ou petite, une forme garde son nom : un petit rond est toujours un rond.' },
     { type: 'puzzle', figure: 'maison', dire: 'Un triangle et un carré. Construis la maison !', retiens: 'Le toit est un triangle, le mur est un carré.' },
     { type: 'puzzle', figure: 'bateau', dire: 'Construis le bateau avec un rectangle et deux triangles.', retiens: 'La coque est un rectangle, les voiles sont des triangles.' },
     { type: 'puzzle', figure: 'poisson', tournees: 1, dire: 'Un grand rond, un triangle, un petit rond. Fais le poisson !', retiens: 'Le corps est un rond, la queue est un triangle.' },
     { type: 'puzzle', figure: 'glace', tournees: 1, dire: 'Miam ! Construis la glace.', retiens: 'Le cornet est un triangle, la pointe en bas. Même tourné, un triangle reste un triangle.' },
-    { type: 'puzzle', figure: 'sapin', dire: 'Trois triangles : un petit, un moyen, un grand. Fais le sapin !', retiens: 'Trois triangles rangés du plus petit au plus grand : petit, moyen, grand.' },
-    { type: 'puzzle', figure: 'fusee', tournees: 1, dire: 'Cinq pièces pour la fusée. Prêt à décoller ?', retiens: 'Dans la fusée, il y a un rectangle et quatre triangles.' },
-    { type: 'puzzle', figure: 'camion', tournees: 1, dire: 'Construis le camion. Les ronds sont les roues.', retiens: 'Les roues sont des ronds : un rond roule, un carré ne roule pas.' },
+    { type: 'puzzle', figure: 'sapin', dire: 'Trois triangles : un petit, un moyen, un grand. Et un carré pour le tronc. Fais le sapin !', retiens: 'Trois triangles rangés du plus petit au plus grand : petit, moyen, grand.' },
+    { type: 'puzzle', figure: 'fusee', tournees: 1, dire: 'Cinq pièces pour la fusée. On décolle ?', retiens: 'Dans la fusée, il y a un rectangle et quatre triangles.' },
+    { type: 'puzzle', figure: 'camion', tournees: 1, dire: 'Construis le camion. Les deux ronds sont les roues, le triangle va sur le toit.', retiens: 'Les roues sont des ronds : un rond roule, un carré ne roule pas.' },
     { type: 'puzzle', figure: 'chateau', tournees: 2, dire: 'Deux tours, un mur et deux toits. Construis le château !', retiens: 'Les tours sont des rectangles debout, les toits sont des triangles.' },
-    { type: 'puzzle', figure: 'bonhomme', tournees: 2, dire: 'Un chapeau, une tête, un ventre et deux jambes. Fais le bonhomme !', retiens: 'Avec le rond, le carré, le triangle et le rectangle, on peut tout construire.' }
+    { type: 'puzzle', figure: 'bonhomme', tournees: 2, dire: 'Un chapeau, une tête, un ventre et deux jambes. Fais le bonhomme !', retiens: 'Avec le rond, le carré, le triangle et le rectangle, on peut construire plein de choses.' }
   ];
 
   var TAN = 'Remplis toute la silhouette avec les 7 pièces. Touche une pièce pour la tourner.';
@@ -62,9 +62,9 @@
       { taille: [5, 5], segs: ligne([[2, 0], [3, 1], [3, 3], [4, 4], [0, 4], [1, 3], [1, 1]]) }] },
     { type: 'tangram', figure: 'goelette', titre: 'Le deux-mâts', retiens: 'Retournée, une pièce devient son image dans un miroir.', texte: TAN },
     { type: 'angles', titre: 'Les angles droits cachés', retiens: 'Un angle droit reste un angle droit, même quand la figure est penchée.', texte: 'Attention : un angle droit peut être penché ! Touche tous les angles droits.', figures: [
-      [[3, 0.3], [5.2, 2.5], [3, 4.7], [0.8, 2.5]], [[1, 4.6], [1, 2.6], [3, 0.6], [5, 2.6], [5, 4.6]], [[3, 0.3], [5, 2.3], [3, 5], [1, 2.3]]] },
+      [[3, 0.3], [5.2, 2.5], [3, 4.7], [0.8, 2.5]], [[1, 4.6], [1, 2.6], [3, 0.6], [5, 2.6], [5, 4.6]], [[3, 0.3], [4.2, 1.5], [3, 4.8], [1.8, 1.5]]] },
 
-    { type: 'mesure', titre: 'Aire et périmètre', retiens: 'Deux demi-carreaux font un carreau entier.', texte: 'Deux demi-carreaux font un carreau entier.', etapes: [
+    { type: 'mesure', titre: 'Aire et périmètre', retiens: 'L’aire, c’est l’intérieur ; le périmètre, c’est le tour.', texte: 'Lis bien : l’aire, c’est l’intérieur, le périmètre, c’est le tour. Deux demi-carreaux font un carreau.', etapes: [
       un({ quoi: 'aire', dessin: ['.ba.', 'b##a', '####'] }, { quoi: 'aire', dessin: ['ba', '##', '##'] }), un({ quoi: 'perimetre', dessin: ['#...', '##..', '###.', '####'] }, { quoi: 'perimetre', dessin: ['.##.', '####', '.##.'] }),
       un({ quoi: 'aire', dessin: ['b#a', '###', 'c#d'] }, { quoi: 'aire', dessin: ['b##a', 'c##d'] })] },
     { type: 'tangram', figure: 'paquebot', titre: 'Le paquebot', retiens: 'Deux figures de formes différentes peuvent avoir la même aire.', texte: TAN },
@@ -76,7 +76,7 @@
       { rep: 12, segs: [[0, 0, 6, 0], [6, 0, 6, 4], [6, 4, 0, 4], [0, 4, 0, 0], [0, 0, 6, 4], [6, 0, 0, 4], [3, 0, 3, 4]] }] },
     { type: 'tangram', figure: 'rectangle', titre: 'Le rectangle', retiens: 'Le rectangle a 4 angles droits, et ses côtés opposés ont la même longueur.', texte: TAN },
     { type: 'tangram', figure: 'trapeze', titre: 'Le trapèze', retiens: 'Le trapèze a 4 côtés, dont 2 sont parallèles.', texte: TAN },
-    { type: 'tangram', figure: 'parallelogramme', titre: 'Le parallélogramme', retiens: 'Le parallélogramme a ses côtés opposés parallèles et de même longueur.', texte: 'Pense à retourner une pièce avec le bouton.' },
+    { type: 'tangram', figure: 'parallelogramme', titre: 'Le parallélogramme', retiens: 'Le parallélogramme a ses côtés opposés parallèles et de même longueur.', texte: 'Remplis la silhouette. Si une pièce ne rentre jamais, essaie de la retourner avec le bouton.' },
     { type: 'tangram', figure: 'carre', titre: 'Le défi du maître', retiens: 'Le carré a 4 côtés de même longueur et 4 angles droits.', texte: 'Le grand carré : le plus célèbre des tangrams. Prends ton temps !' }
   ];
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else racine.Defis = D;
