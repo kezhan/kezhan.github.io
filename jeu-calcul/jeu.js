@@ -5,7 +5,7 @@
   function $(s) { return document.querySelector(s); }
   function tous(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   // jamais de « ? », « ! » ou « : » seul en début de ligne, ni de calcul coupé en deux
-  function typo(s) { return String(s).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) ([+−=]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/(\d) (?=\d)/g, '$1\u00a0'); }
+  function typo(s) { return String(s).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/-t-/g, '\u2011t\u2011').replace(/(\d) ([+−=]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/(\d) (?=\d)/g, '$1\u00a0'); }
   var CALME = window.matchMedia('(prefers-reduced-motion: reduce)');
   function borne(x, a, b) { return Math.max(a, Math.min(b, x)); }
 
@@ -55,7 +55,7 @@
     if (!mem.son || !window.speechSynthesis || !texte || document.hidden) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(String(texte).replace(/−/g, ' moins ').replace(/\+/g, ' plus ').replace(/=/g, ' égale ').replace(/égale {1,2}\?/g, 'égale combien ?').replace(/\? {1,2}plus/g, 'combien plus').replace(/plus {1,2}\?/g, 'plus combien'));
+      var u = new SpeechSynthesisUtterance(String(texte).replace(/\u2011/g, '-').replace(/−/g, ' moins ').replace(/\+/g, ' plus ').replace(/=/g, ' égale ').replace(/égale {1,2}\?/g, 'égale combien ?').replace(/\? {1,2}plus/g, 'combien plus').replace(/plus {1,2}\?/g, 'plus combien'));
       u.lang = 'fr-FR'; u.rate = 0.92; if (voix) u.voice = voix;
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix : le texte reste à l'écran */ }
@@ -251,7 +251,7 @@
     if (etat.ecran !== 'jeu') return;
     if (etat.source && etat.source.piste) { tracerDroite(); return; }
     var p = $('#plateau'), v = $('#zones'), o = Math.min(136, Math.max(p.clientHeight, p.clientWidth) / 3);
-    if (!v.querySelector('.zone, .sujet, .paires')) return;
+    if (!v.querySelector('.zone, .sujet, .paires') || v.querySelector('.pierres')) return;
     for (o = Math.floor(o); o > 20; o -= o > 60 ? 3 : 1) { p.style.setProperty('--o', o + 'px'); if (v.scrollHeight <= v.clientHeight + 1 && v.scrollWidth <= v.clientWidth + 1 && tient(v)) break; }
   }
   function tient(v) { var b = v.getBoundingClientRect(); return tous('.zone, .sujet, .paires', v).every(function (z) { var r = z.getBoundingClientRect(); return r.top >= b.top - 2 && r.bottom <= b.bottom + 2 && r.left >= b.left - 2 && r.right <= b.right + 2; }); }
@@ -261,7 +261,7 @@
   /* ───────────── dérouler les étapes d'un défi ───────────── */
   function commencerPas(i, aide) {
     lacherTout();
-    etat.ip = i; etat.essais = 0; etat.verrou = false; etat.saisie = '';
+    etat.ip = i; etat.essais = 0; etat.debut = Date.now(); etat.verrou = false; etat.saisie = '';
     var p = pasActuel(), r = $('#reponse'); etat.pas = p;
     tous('#zones .jeton em').forEach(function (e) { e.remove(); });
     tous('#zones .zone').forEach(function (z) {
@@ -568,6 +568,8 @@
   $('#redire').addEventListener('click', function () { dire(etat.dit); });
   $('#reponse').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
+    if (e.detail) b.blur();   // sinon la touche Entrée retaperait le dernier chiffre touché
+    if (b.id !== 'suite' && Date.now() - etat.debut < 260) return;   // le second coup d'un double toucher sur « Continuer »
     if (b.classList.contains('carte')) choisir(b);
     else if (b.dataset.t) taper(b.dataset.t);
     else if (b.id === 'pret') pret();
