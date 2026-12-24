@@ -93,3 +93,51 @@ Les évidences (« le couteau coupe ») ne sont pas listées.
 | Une graine de haricot germe dans le noir | confirmé | [Germination, Planet-Vie (ENS)](https://planet-vie.ens.fr/node/1334/download/pdf) | extrait |
 | Mâche semée à la fin de l’été, ail planté à l’automne | confirmé | [Potager, Consoglobe](https://www.consoglobe.com/jardin/potager) | extrait |
 | Autres mois de semis et durées de pousse | non confirmé | pas de source trouvée mois par mois | — |
+
+## jeu-gardiens
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Bac jaune : tous les emballages, sauf le verre | confirmé | [Idées reçues sur le tri, ministère de l’Écologie](https://www.ecologie.gouv.fr/actualites/6-idees-recues-tri-recyclage-emballages-plastique) ; [Contenu du bac jaune, Ville de Paris](https://www.paris.fr/pages/que-devient-le-contenu-de-mon-bac-jaune-36008) | extrait |
+| Biodéchets triés à part (depuis 2024) | confirmé | [Le tri des biodéchets, info.gouv.fr](https://www.info.gouv.fr/actualite/biodechets-le-tri-devient-obligatoire) | extrait |
+| La vaisselle cassée ne va pas dans le bac à verre | confirmé | [Dans quelle poubelle jeter, Consoglobe](https://www.consoglobe.com/dans-quelle-poubelle-jeter) | extrait |
+| Le verre se recycle à l’infini | confirmé | [Verre, Selectra](https://climate.selectra.com/fr/empreinte-carbone/recyclage/verre) | extrait |
+| Médicaments non utilisés : à la pharmacie | confirmé | [Mes médicaments non utilisés, ministère de l’Écologie](https://www.ecologie.gouv.fr/je-veux-savoir-faire-mes-medicaments-non-utilises) | extrait |
+| Piles : bac spécial en magasin | confirmé | [Questions sur le recyclage des piles, Corepile](https://www.corepile.fr/assets/uploads/sites/1/6-questions-sur-le-recyclage-des-piles-et-batteries.pdf) | extrait |
+| Vêtements : borne à textiles | confirmé | [Mes vêtements, ministère de l’Écologie](https://www.ecologie.gouv.fr/je-veux-savoir-faire-mes-vetements-textiles-et-chaussures) | extrait |
+| Durée de vie du trognon et du plastique dans la nature | confirmé | [Durée de vie des déchets, RTBF](https://www.rtbf.be/article/la-duree-de-vie-des-dechets-dans-la-nature-9858681) | extrait |
+| Durée de vie du verre dans la nature | confirmé (ordre de grandeur : 4 000 à 5 000 ans) | [Durée de vie des déchets, Consoglobe](https://www.consoglobe.com/duree-vie-dechets-nature-1386-cg/3) | extrait |
+| Durée de vie du chewing-gum et de la boîte de conserve | non confirmé | aucun extrait clair | — |
+| Électricité en France : surtout nucléaire | confirmé | [Électricité en 2025, vie-publique.fr](https://www.vie-publique.fr/en-bref/301656-electricite-production-et-exportations-en-hausse-en-2025) | extrait |
+| Les têtards mangent des algues | confirmé | [Alimentation d’un têtard, Du bocal à l’assiette](https://dubocalalassiette.fr/blog/alimentation-d-un-tetard/) | extrait |
+| La perche mange des têtards | non confirmé | aucun extrait clair | — |
+| Le héron mange des poissons | confirmé | [Hérons cendrés, Nos Oiseaux](https://cdnfiles2.biolovision.net/www.nosoiseaux.ch/pdffiles/infos/Herons_cendres_dans_les_etangs_de_jardin-3082.pdf) | extrait |
+| Ne pas relâcher un poisson rouge dans un étang | confirmé | [Poissons ou amphibiens, info fauna](https://infofauna.ch/fr/francais/conseil-amphibiens-karch/poissons-et-amphibiens-ou-poissons-ou-amphibiens) | extrait |
+| Pas de pain aux canards | confirmé | [Pas de pain aux oiseaux, LPO](https://paca.lpo.fr/blogs/littoral-ouest-varois/files/2025/11/pas-de-pain-aux-oiseaux.pdf) ; [Oiseaux sauvages, Ville de Paris](https://www.paris.fr/pages/pourquoi-il-ne-faut-pas-nourrir-les-oiseaux-sauvages-17891) | extrait |
+
+## jeu-foret
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Tiques : se couvrir et s’inspecter après la balade | confirmé | [Morsures de tiques, Santé.fr](https://sante.fr/comment-eviter-les-morsures-de-tiques) ; [Maladie de Lyme, ministère de la Santé](https://sante.gouv.fr/maladie-de-lyme) | extrait |
+| Champignons : ne rien manger sans avis d’un spécialiste | confirmé | [Cueillette des champignons, Anses](https://www.anses.fr/fr/content/cueillette-des-champignons-vigilance-face-aux-risques-dintoxications) | extrait |
+| Un faon seul n’est pas abandonné : on ne le touche pas | confirmé | [Un faon laissé seul, FFRandonnée](https://www.ffrandonnee.fr/s-informer/actualites/un-faon-laisse-seul-n-est-pas-un-faon-abandonne) | extrait |
+| Le cerf perd ses bois et ils repoussent | confirmé | [Cerf élaphe, OFB](https://ofb.gouv.fr/doc-fiches-especes/cerf-elaphe-cervus-elaphus) | extrait |
+| Le loir dort environ sept mois | confirmé | [Glis glis, Techno-Science](https://www.techno-science.net/fr/definitions/glis-glis) | extrait |
+| Blaireau : repos en hiver, mange des vers | confirmé | [Blaireau, Vikidia](https://fr.vikidia.org/wiki/Blaireau) | extrait |
+| Blaireau : cinq doigts aux longues griffes | non confirmé | aucun extrait clair | — |
+| Le coucou pond dans le nid des autres | confirmé | [Coucou, Larousse](https://www.larousse.fr/encyclopedie/vie-sauvage/coucou/184046) | extrait |
+| L’ours fait des réserves puis dort en hiver | confirmé | [Hibernation des ours, Techno-Science](https://www.techno-science.net/actualite/ours-dorment-ils-vraiment-tout-hiver-N21592.html) | extrait |
+| Empreintes des ongulés | confirmé | [Pister les ongulés, Consoglobe](https://www.consoglobe.com/pister-ongules-astuces-cg) | extrait |
+
+## jeu-meteo
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Orage : s’abriter dans un bâtiment, jamais sous un arbre | confirmé | [Orages, info.gouv.fr](https://www.info.gouv.fr/actualite/orages-comment-se-proteger) ; [Dangers des orages, Météo-France](https://meteofrance.com/comprendre-la-meteo/orages/orages-quels-dangers-et-comment-sen-proteger) | extrait |
+| Attendre 30 minutes après le dernier tonnerre | confirmé | [Foudre, gouvernement du Canada](https://www.canada.ca/fr/environnement-changement-climatique/services/foudre/science/sons-tonnerre.html) | extrait |
+| Trois secondes entre éclair et tonnerre : environ 1 km | confirmé | [Distance de l’orage, Omni Calculator](https://www.omnicalculator.com/fr/physique/calculateur-distance-orage) | extrait |
+| Noms et formes des nuages | confirmé | [Types de nuages, Météo-France](https://meteofrance.com/comprendre-la-meteo/nuages/les-differents-types-de-nuages) | extrait |
+| Le cumulonimbus dépasse 10 km de haut | confirmé | [Types de nuages, IRM](https://www.meteo.be/fr/infos/dico-meteo/types-de-nuages) | extrait |
+| Les saisons viennent de l’inclinaison, pas de la distance au Soleil | confirmé | [Périhélie 2025, IMCCE](https://www.imcce.fr/newsletter/medias/2025/01/docs/Perihelie_2025.pdf) | extrait |
+| 1 mm de pluie = 1 litre par m² | confirmé | [Les précipitations, Météo-France](https://meteofrance.com/meteo-a-z/les-precipitations-pluie-neige-grele) | extrait |
