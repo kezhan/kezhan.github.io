@@ -1,5 +1,6 @@
 // Vérifie « L'école des lettres » en y jouant pour de vrai, dans Chromium piloté par Playwright.
 //   node jeu-lettres/verifier.js                  (code de sortie 0 si tout est bon)
+//   node jeu-lettres/verifier.js --questions         (seulement les questions : chaque réponse est recalculée, une seconde)
 //   node jeu-lettres/verifier.js --captures DOSSIER   (garde en plus une image de chaque écran, à cinq tailles)
 // Ce qui est joué : toutes les pages des 4 ans et des 7 ans, tracées trait par trait à la souris ; les erreurs d'un enfant
 // (mauvais sens, mauvais départ, gribouillage, petits coups répétés) ; le rechargement en pleine page ; un navigateur sans
@@ -45,7 +46,57 @@ function examiner() {
   return soucis;
 }
 
+// Les questions des séries « tout petits » et « grands » : chaque réponse est refaite ici, à partir de la question telle qu'elle s'affiche, et il ne doit y en avoir qu'une.
+function questions() {
+  var w = {}, vm = require('vm'), bac = vm.createContext({ window: w }), pb = [], nb = 0, ABC = 'abcdefghijklmnopqrstuvwxyz';
+  ['lettres.js', 'petits.js', 'grands.js'].forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), bac, f); });
+  var L = w.Lettres, V = /[aeiouyéèêà]/, P9 = {};
+  function faux(cond, t) { nb++; if (cond) pb.push(t); }
+  function tri(m) { return m.split('').sort().join(''); }
+  function envers(m) { return m.split('').reverse().join(''); }
+  function entre(t) { return (t.match(/« ([^»]+) »/g) || []).map(function (x) { return x.slice(2, -2); }); }
+  function sonS(av, c, ap) { var d = ap[0], doux = /[eiyéèê]/.test(d), voy = V.test(av.slice(-1)) && V.test(d); return c === 'c' ? (doux ? 's' : 'k') : c === 'ç' ? (doux ? 'faute' : 's') : c === 'ss' ? (voy ? 's' : 'faute') : c === 's' ? (voy ? 'z' : 's') : 'g'; }
+  function sonG(c, ap) { var doux = /[eiyéèê]/.test(ap[0]); return c === 'g' ? (doux ? 'j' : 'g') : c === 'gu' ? (doux ? 'g' : 'faute') : doux ? 'faute' : 'j'; }
+  var SONG = { guitare: 'g', pigeon: 'j', bague: 'g', girafe: 'j', nageoire: 'j', gomme: 'g' };
+  // pour chaque page : les choix qui répondent vraiment à la question
+  var JUSTE = {
+    alphabet: function (f, q, c) { var l = entre(q.texte)[0]; return ABC.indexOf(c) === ABC.indexOf(l) + (/après/.test(q.texte) ? 1 : -1); },
+    muettes: function (f, q, c) { var debut = entre(q.texte)[0].replace('…', ''), famille = entre(q.oui)[1]; faux(debut + q.bon !== f.nom || !/^s?[aeiouê]/.test(famille.slice(f.nom.length)), f.nom + ' : ' + famille + ' ne fait pas entendre la lettre'); return famille.indexOf(debut + c) === 0; },
+    mbp: function (f, q, c) { var t = entre(q.texte)[0].split('…'); return t[0] + c + t[1] === 'bonbon' || t[0] + c + t[1] !== 'bombon' && (c === 'm') === /^[mbp]/.test(t[1]); },
+    change: function (f, q, c) { var d = entre(q.texte)[0], n = 0; q.choix.forEach(function (m) { var k = 0; for (var i = 0; i < d.length; i++) if (d[i] !== m[i]) k++; if (k !== 1 || m.length !== d.length) n++; }); faux(n, f.nom + ' : un choix ne change pas une seule lettre de ' + d); return c === f.nom; },      // le sens de l'indice, lui, se relit à l'œil
+    sons: function (f, q, c) { var t = entre(q.texte)[0].split('…'); return sonS(t[0], c, t[1]) === 's'; },
+    sonsg: function (f, q, c) { var t = entre(q.texte)[0].split('…'); return sonG(c, t[1]) === SONG[f.nom]; },
+    miroir: function (f, q, c) { var d = entre(q.texte)[0]; return d ? c === envers(d) : c === envers(c); },
+    anagrammes: function (f, q, c) { var d = entre(q.texte)[0]; return d !== c && tri(c) === tri(d); },
+    dico: function (f, q, c) { var t = q.choix.slice().sort(function (a, b) { return a.localeCompare(b, 'fr'); }), i = ['première', 'deuxième', 'troisième', 'quatrième', 'cinquième'].indexOf(/de la (\S+) lettre/.exec(q.non[q.choix.filter(function (x) { return x !== q.bon; })[0]])[1]);
+      faux(q.oui.indexOf(t.join(', ')) < 0, f.nom + ' : l’ordre expliqué est faux'); faux(t.some(function (m) { return m.slice(0, i) !== t[0].slice(0, i); }) || t[0][i] === t[1][i] && t[1][i] === t[2][i], f.nom + ' : la lettre à comparer n’est pas la bonne'); faux(t.some(function (m) { return m !== q.bon && m[i] === q.bon[i]; }), f.nom + ' : cette lettre ne suffit pas'); return c === (/dernier/.test(q.texte) ? t[2] : t[0]); },
+    code: function (f, q, c) { var n = /cache (\d[\d -]+\d) \?/.exec(q.texte); return c === (n ? n[1].split(' - ').map(function (x) { return ABC[x - 1]; }).join('') : entre(q.texte)[0].split('').map(function (x) { return ABC[(ABC.indexOf(x) + 25) % 26]; }).join('')); },
+    enigmes: function (f, q, c) { return c.length === q.indices.length && c.split('').every(function (l, i) { return q.indices[i][0].indexOf(l) >= 0 && q.indices[i][1].indexOf(l) < 0; }); }
+  };
+  ['3', '4', '7', '9'].forEach(function (a) {
+    faux(L.NIVEAUX[a].length !== L.PAGES[a].length, 'série ' + a + ' : un niveau par page'); L.NIVEAUX[a].forEach(function (n, i) { faux(i && n < L.NIVEAUX[a][i - 1], 'série ' + a + ' : les niveaux montent'); });
+  });
+  faux(L.NIVEAUX['9'][0] !== 8.8 || L.NIVEAUX['3'][0] !== 3, 'premiers niveaux'); faux(L.PAGES['9'].length < 8, 'au moins huit grandes pages');
+  L.PAGES['3'].forEach(function (p) {
+    faux(p.fiches.length !== 2, p.titre + ' : deux gestes, pas plus'); p.fiches.forEach(function (f) { faux(f.traits.length !== 1, f.id + ' : un seul geste'); faux(!f.quoi && !f.q, f.id + ' : rien à dire');
+      if (f.q) { faux(f.q.choix.length !== 2 || f.q.choix[0] === f.q.choix[1] || f.q.choix.indexOf(f.q.bon) < 0 || f.id.slice(2) !== f.q.bon, f.id + ' : deux dessins, dont le bon'); f.q.choix.forEach(function (c) { faux(!L.fiche(f.q.images, c).traits.length, c + ' : dessin vide'); faux(c !== f.q.bon && !f.q.non[c], c + ' : pas d’explication'); }); } });
+  });
+  L.PAGES['9'].forEach(function (p) {
+    faux(!JUSTE[p.id], p.id + ' : page sans contrôle'); faux(!p.vue || p.tirage > p.fiches.length || p.tirage < 4, p.id + ' : vignette ou tirage');
+    p.fiches.forEach(function (f) {
+      var q = f.q, ou = p.id + ' / ' + f.nom, bons = q.choix.filter(function (c) { return JUSTE[p.id](f, q, c); });
+      faux(P9[f.id], ou + ' : ce mot est déjà ailleurs'); P9[f.id] = 1;
+      faux(bons.length !== 1 || bons[0] !== q.bon, ou + ' : réponses justes ' + bons.join(', ') + ', attendu ' + q.bon);
+      faux(new Set(q.choix).size !== q.choix.length || q.choix.length < 2, ou + ' : choix en double'); q.choix.forEach(function (c) { faux(c === q.bon ? !!q.non[c] : !q.non[c], ou + ' : explication de ' + c); });
+      f.nom.split('').forEach(function (l) { faux(!L.CUR[l], ou + ' : pas de cursive pour ' + l); }); faux(!f.traits.length, ou + ' : pas de tracé');
+      faux(('|' + q.texte.split(/[^a-zàâçéèêëîïôûùü]+/i).join('|') + '|').indexOf('|' + f.nom + '|') >= 0, ou + ' : la question donne la réponse'); faux((q.texte + q.dit + q.oui + JSON.stringify(q.non)).search(/undefined|NaN|[47] ans/) >= 0, ou + ' : texte abîmé');
+    });
+  });
+  dit(!pb.length, nb + ' contrôles sur les questions : ' + Object.keys(P9).length + ' énigmes, une seule bonne réponse chacune, une explication par erreur' + (pb.length ? ' → ' + pb.join(' ; ') : ''));
+}
+
 (async function () {
+  console.log('Les questions'); questions(); if (process.argv.indexOf('--questions') > 0) process.exit(ok ? 0 : 1);
   var playwright = require('playwright'), srv = await serveur(), URL = 'http://127.0.0.1:' + srv.address().port + JEU;
   var nav = await playwright.chromium.launch(), erreurs = [];
   async function ouvrir(taille, options) {
@@ -87,7 +138,7 @@ function examiner() {
   var modeles = await p.evaluate(function () {
     var L = window.Lettres, pb = [], nb = 0;
     function aire(t) { var a = 0; for (var i = 0; i < t.length; i++) { var q = t[(i + 1) % t.length]; a += t[i].x * q.y - q.x * t[i].y; } return a / 2; }   // y vers le bas : aire < 0 = sens inverse des aiguilles
-    ['4', '7'].forEach(function (age) {
+    ['3', '4', '7', '9'].forEach(function (age) {
       L.PAGES[age].forEach(function (pg) {
         pg.fiches.forEach(function (f) {
           nb++;
