@@ -226,8 +226,9 @@
     var st = $('place').querySelector('.stand[data-i="' + Math.max(0, Math.min(etapes().length - 1, i)) + '"]'), l = $('luzCarte'); if (!st) return;
     var b = st.getBoundingClientRect(), c = $('carte').getBoundingClientRect();
     if (vite) l.classList.add('vite'); else l.classList.remove('vite');
-    l.style.transform = 'translate(' + Math.round(b.left - c.left + b.width * 0.02) + 'px,' + Math.round(b.top - c.top - b.height * 0.04) + 'px)';
-    l.style.width = Math.round(Math.min(b.width, b.height) * 0.42) + 'px';
+    var lw = Math.round(Math.min(b.width, b.height) * 0.42), pu = st.querySelector('.puesto'), d = pu ? pu.getBoundingClientRect() : b;   // à droite du stand : le numéro reste lisible
+    l.style.transform = 'translate(' + Math.round(Math.min(c.width - lw - 2, d.right - c.left - lw * 0.8)) + 'px,' + Math.round(b.top - c.top - b.height * 0.04) + 'px)';
+    l.style.width = lw + 'px';
     if (vite) { void l.offsetWidth; l.classList.remove('vite'); }
   }
   function dessinePlace() {

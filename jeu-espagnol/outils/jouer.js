@@ -65,7 +65,7 @@ async function ouvrir(nav, base, o) {
   var page = await ctx.newPage(), erreurs = [];
   page.on('pageerror', function (e) { erreurs.push('pageerror : ' + e.message); });
   page.on('console', function (m) { if (m.type() === 'error' || m.type() === 'warning') erreurs.push('console.' + m.type() + ' : ' + m.text()); });
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.fulfill({ status: 200, contentType: 'text/css', body: '' }); });   // pas de réseau pour l'essai
+  if (process.argv.indexOf('--police') < 0) await page.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.fulfill({ status: 200, contentType: 'text/css', body: '' }); });   // pas de réseau pour l'essai
   if (o.sansPaquet) await page.route(/cartes\/paquet\.js/, function (r) { r.fulfill({ status: 404, contentType: 'text/plain', body: 'absent' }); });
   await page.addInitScript(fausseVoix, o.voix || 'deux');
   if (o.memo != null) await page.addInitScript(function (a) { if (!sessionStorage.getItem('__pose')) { sessionStorage.setItem('__pose', '1'); localStorage.setItem(a[0], a[1]); } }, [CLE, typeof o.memo === 'string' ? o.memo : JSON.stringify(o.memo)]);
@@ -134,7 +134,7 @@ async function mesure(j, ou) {
       if (!visible(el) || el.closest('[hidden]')) return;
       if (el.id === 'titre' || el.classList.contains('indice') || el.classList.contains('pret') || el.classList.contains('plein')) return;      // un halo dépasse exprès du bouton qu'il entoure
       if (el.id === 'titre') return;                       // le titre de la barre peut être abrégé par des points de suspension
-      if (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 3) soucis.push('texte coupé : ' + nom(el) + ' (' + el.scrollWidth + '×' + el.scrollHeight + ' dans ' + el.clientWidth + '×' + el.clientHeight + ')');
+      if (el.scrollWidth > el.clientWidth + 2 || (el.scrollHeight > el.clientHeight + 3 && getComputedStyle(el).overflowY !== 'visible')) soucis.push('texte coupé : ' + nom(el) + ' (' + el.scrollWidth + '×' + el.scrollHeight + ' dans ' + el.clientWidth + '×' + el.clientHeight + ')');
     });
     return soucis;
   }, MIN);
