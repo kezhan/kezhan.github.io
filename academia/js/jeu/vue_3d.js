@@ -4,7 +4,7 @@
 const CLE_VUE = "academia.vue";
 const VUE = {
   mode: (() => { try { return localStorage.getItem(CLE_VUE) === "3d" ? "3d" : "2d"; } catch (e) { return "2d"; } })(),
-  moteur: null, prete: false,   // true once the creatures in volume are finished
+  moteur: null, prete: true,   // true once the creatures in volume are finished
   possible: TEXTURE_MAX >= 2048 && typeof Phaser === "object" && "noModule" in document.createElement("script"),
   en3d(){ return this.mode === "3d" && !!this.moteur; },
   noter(){ try { localStorage.setItem(CLE_VUE, this.mode); } catch (e) {} },

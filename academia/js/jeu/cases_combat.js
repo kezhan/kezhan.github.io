@@ -34,7 +34,7 @@ function placerCasesCombat(S){
   const poser = (id, c, vers, obstacles) => {
     const e = $(id); if (!e || !c) return null;
     const w = e.offsetWidth, h = e.offsetHeight, rect = (l, t, cote) => ({l, t, r: l + w, b: t + h, cote});
-    const gene = q => obstacles.reduce((s, o) => s + Math.max(0, Math.min(q.r, o.r) - Math.max(q.l, o.l)) * Math.max(0, Math.min(q.b, o.b) - Math.max(q.t, o.t)), 0)
+    const gene = q => obstacles.reduce((s, o) => s + (o.boite ? 20 : 1) * Math.max(0, Math.min(q.r, o.r) - Math.max(q.l, o.l)) * Math.max(0, Math.min(q.b, o.b) - Math.max(q.t, o.t)), 0)
       + 1e4 * (Math.max(0, zone.t - q.t) + Math.max(0, q.b - zone.b));
     // over its head: centred, or slid aside (still over it) away from what is in the way, or pushed down under a box
     // that is there, a fifth of its drawing at most (the top of a drawing is ears and antennae)
@@ -43,7 +43,9 @@ function placerCasesCombat(S){
     // else against its head, on the side of the arena's middle, a little higher than it (clear of the horizon)
     const lc = borneCase(vers < 0 ? c.l - G - w : c.r + G, zone.l, zone.r - w), haut = lc < compteur.r && lc + w > compteur.l ? compteur.b + 6 : zone.t;
     const essais = [...xs.map(l => rect(l, t, "dessus")), ...(bas > t && bas + h <= c.t + .2 * (c.b - c.t) ? xs.map(l => rect(l, bas, "dessus")) : []),
-      rect(lc, borneCase(c.t - h / 3, haut, zone.b - h), vers < 0 ? "gauche" : "droite")];
+      rect(lc, borneCase(c.t - h / 3, haut, zone.b - h), vers < 0 ? "gauche" : "droite"),
+      // or lower against it, clear of what is there: two boxes never hide one another
+      ...obstacles.map(o => rect(lc, borneCase(o.b + 6, haut, zone.b - h), vers < 0 ? "gauche" : "droite"))];
     const q = essais.find(x => !gene(x)) || essais.reduce((a, x) => gene(x) < gene(a) ? x : a);   // else the least in the way
     if (e.style.visibility === "hidden") { e.style.animation = "none"; void e.offsetWidth; e.style.animation = ""; }   // it appears in its place
     Object.assign(e.style, {left: Math.round(q.l) + "px", top: Math.round(q.t) + "px", right: "auto", bottom: "auto", visibility: ""});
