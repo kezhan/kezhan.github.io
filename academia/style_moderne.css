@@ -1,0 +1,203 @@
+/* Académia, refonte « Plein jour » (direction et liste des changements : REFONTE.md).
+   Chargée en dernier : elle redéfinit les couleurs, les textes, les surfaces et les boutons de tous les écrans.
+   1 polices et variables · 2 base et boutons · 3 scène de l'accueil · 4 accueil · 5 création et choix · 6 village ·
+   7 combat et questions · 8 fin de combat · 9 sac · 10 lieux · 11 fêtes, boutique, missions, parents · 12 compacts */
+
+/* ===== 1. Polices et variables ===== */
+@font-face{font-family:"Gabarito"; src:url(assets/moderne/gabarito.woff2) format("woff2"); font-weight:400 900; font-display:swap}
+@font-face{font-family:"Figtree"; src:url(assets/moderne/figtree.woff2) format("woff2"); font-weight:400 800; font-display:swap}
+:root{
+  /* the names of style.css, new values: most rules follow by themselves */
+  --nuit:#14304A; --nuit2:#0B6E7E; --ciel1:#7CC8EC; --or:#FFC530; --encre:#14304A; --papier:#FFFFFF; --papier2:#EFF6F8;
+  --vert:#15834A; --rouge:#D93A3A; --bleu:#1C86D1; --gris:#E3ECF0;
+  --titre:"Gabarito","Fredoka",system-ui,sans-serif; --texte:"Figtree","Nunito",system-ui,sans-serif;
+  /* new ones */
+  --encre2:#48617A; --trait:#D5E2E8; --lagon:#0B6E7E; --lagon-pale:#DDF1F3; --corail:#F2553D; --or-pale:#FFF1C7; --or-fonce:#8A5A00;
+  --vert-pale:#DDF5E6; --rouge-pale:#FDE5E3;
+  --r1:12px; --r2:18px; --r3:26px;
+  --e1:0 1px 2px rgba(20,48,74,.10), 0 2px 6px rgba(20,48,74,.08);
+  --e2:0 1px 2px rgba(20,48,74,.10), 0 6px 16px rgba(20,48,74,.12);
+  --e3:0 2px 4px rgba(20,48,74,.10), 0 10px 24px rgba(20,48,74,.14), 0 28px 56px rgba(20,48,74,.14);
+  --ombre:var(--e2);
+  --vite:.14s cubic-bezier(.2,.8,.3,1); --doux:.28s cubic-bezier(.2,.8,.2,1);
+}
+
+/* ===== 2. Base et boutons ===== */
+html,body{background:#BFE6F7; font-weight:500}
+b,strong{font-weight:700}
+button:focus-visible, a:focus-visible, input:focus-visible{outline:4px solid #1C86D1; outline-offset:3px}
+.titre2{font:800 clamp(28px, 4.6vw, 44px)/1.08 var(--titre); color:var(--encre); letter-spacing:-.01em; text-shadow:none; text-wrap:balance}
+.titre3{font:800 30px/1.1 var(--titre); letter-spacing:-.01em; color:var(--encre)}
+.titre2,.titre3,.gros,.moyen,.dlg-corps b,.profil b{word-spacing:normal}
+.sous{color:var(--encre); font-size:19px; text-shadow:none}
+.gros,.moyen,.joker{border:0; border-radius:20px; background:var(--or); color:var(--encre); font-family:var(--titre); font-weight:700; letter-spacing:0;
+  box-shadow:0 1px 2px rgba(110,70,0,.22), 0 6px 14px rgba(190,130,0,.26); transition:transform var(--vite), box-shadow var(--vite), background-color var(--vite)}
+.gros{min-height:68px; padding:14px 30px; font-size:26px; border-radius:22px}
+.moyen{min-height:56px; font-size:20px; padding:10px 20px}
+.joker{min-height:56px; padding:8px 16px; font-size:19px; background:#fff; box-shadow:inset 0 0 0 2px var(--trait), var(--e1)}
+.gros.vert,.moyen.vert,.vert{background:var(--vert); color:#fff; box-shadow:0 1px 2px rgba(6,60,32,.3), 0 6px 14px rgba(21,131,74,.28)}
+.gros.gris,.moyen.gris,.gris{background:#fff; color:var(--encre); box-shadow:inset 0 0 0 2px var(--trait), var(--e1)}
+.gros:active,.moyen:active,.joker:active,.rond:active{transform:scale(.96); box-shadow:var(--e1)}
+.gros[disabled],.gros.attente{opacity:1; background:#DCE6EB; color:#5A7084; box-shadow:none}
+.joker[disabled]{opacity:.5; box-shadow:inset 0 0 0 2px var(--trait)}
+.rond{width:60px; height:60px; background:#fff; box-shadow:var(--e2); transition:transform var(--vite)}
+.rond.fermer{background:var(--gris); color:var(--encre); box-shadow:none}
+.rond.fermer .icone{width:44%; height:44%}
+.palpite{animation:palpite 2.6s ease-in-out infinite}
+@keyframes palpite{0%,60%,100%{transform:scale(1)} 80%{transform:scale(1.035)}}
+@media (hover:hover){ .gros:hover,.moyen:hover{transform:translateY(-1px)} .gros:active,.moyen:active{transform:scale(.96)} }
+.carte{border-radius:var(--r3); box-shadow:var(--e3); padding:22px}
+.etiquette{font:700 20px var(--titre); margin:18px 0 8px}
+.etiquette:first-child{margin-top:0}
+.ecran.voile{background:rgba(12,38,58,.58)}
+.ecran.plein,.monde-dessine .ecran.plein{background:linear-gradient(180deg, #A9DDF5, #DFF3EC 62%, #CDEBC3)}
+.toast{background:var(--encre); border-radius:18px; padding:14px 22px; font-size:20px; font-weight:600; box-shadow:var(--e3)}
+.pastille{border-radius:999px}
+.dessin-attente:is(.sprite-hd, img){background-image:radial-gradient(closest-side, rgba(20,80,110,.16) 76%, rgba(20,80,110,0))}
+
+/* ===== 3. La scène de l'accueil (js/scene_accueil.js) =====
+   --u : une unité du dessin (900 x 760) à l'écran ; --x0, --y0 : son coin en bas à gauche */
+:root{--u:min(calc(100vh / 820), calc(100vw / 1180)); --x0:calc(100vw - 850 * var(--u)); --y0:calc(56 * var(--u)); --sol:calc(104 * var(--u))}
+@media (orientation:portrait){ :root{--u:min(calc(100vw / 800), calc(100vh / 1580)); --x0:calc(50vw - 462 * var(--u)); --sol:41vh; --y0:calc(var(--sol) - 48 * var(--u))} }
+@media (orientation:portrait) and (min-width:600px){ :root{--sol:37vh} :root:has(#profils .profil){--u:calc(100vh / 1830); --sol:42vh} }
+@media (orientation:portrait) and (max-width:599px){ :root:has(#profils .profil){--u:min(calc(100vw / 830), calc(100vh / 1660)); --sol:44vh} }
+#sceneAccueil{position:fixed; inset:0; z-index:1; overflow:hidden; pointer-events:none; contain:strict;
+  background:linear-gradient(180deg, #6EC3EE 0, #A8DDF6 34%, #DDF3F8 62%, #F3FAEE 78%)}
+#sceneAccueil.hiver{background:linear-gradient(180deg, #7DBCE4 0, #B5DCF2 36%, #E3F1F9 66%, #F6FAFD 80%)}
+#sceneAccueil > *{position:absolute}
+.sc-soleil{left:46%; top:-14vh; width:44vh; height:44vh; border-radius:50%; background:radial-gradient(closest-side, #FFFBE3 0 34%, rgba(255,240,170,.55) 35%, rgba(255,244,190,0) 100%)}
+.sc-nuage{width:calc(230 * var(--u)); height:calc(150 * var(--u)); background:center/contain no-repeat; will-change:transform; animation:nuage 46s ease-in-out infinite alternate}
+.sc-nuage.n1{left:4%; top:calc(var(--sol) * 0 + 5vh); opacity:.95} .sc-nuage.n2{left:36%; top:3vh; scale:.7; animation-duration:60s}
+.sc-nuage.n3{left:84%; top:11vh; animation-duration:52s} .sc-nuage.n4{left:26%; top:31vh; scale:.62; opacity:.85; animation-duration:70s}
+.sc-nuage.n5{left:66%; top:1vh; scale:.5; opacity:.8; animation-duration:64s}
+@keyframes nuage{from{transform:translateX(-26px)} to{transform:translateX(44px)}}
+.sc-mont{height:auto; opacity:.9} .sc-mont.m1{width:calc(560 * var(--u)); left:-4%; bottom:calc(var(--y0) + 218 * var(--u))}
+.sc-mont.m2{width:calc(430 * var(--u)); left:calc(var(--x0) - 40 * var(--u)); bottom:calc(var(--y0) + 226 * var(--u))}
+.sc-colline{left:0; width:100%; display:block}
+.sc-colline.c1{bottom:calc(var(--y0) + 70 * var(--u)); height:calc(230 * var(--u)); fill:#C3E8B4}
+.sc-colline.c2{bottom:calc(var(--y0) - 70 * var(--u)); height:calc(270 * var(--u)); fill:#A5DC8C}
+.sc-colline.c3{bottom:calc(var(--sol) - 70 * var(--u)); height:calc(71 * var(--u)); fill:#6CC25D}
+.sc-sol{left:0; right:0; bottom:0; height:calc(var(--sol) - 68 * var(--u)); background:linear-gradient(180deg, #6CC25D, #57B155)}
+.hiver .c1{fill:#DCEBF6} .hiver .c2{fill:#EAF3FA} .hiver .c3{fill:#F7FBFE} .hiver .sc-sol{background:linear-gradient(180deg, #F7FBFE, #E4EFF8)}
+#sceneAccueil .sc-village{left:var(--x0); bottom:var(--y0); width:calc(1040 * var(--u)); height:calc(760 * var(--u))}
+.sc-heros{left:var(--x0); bottom:var(--y0); width:calc(900 * var(--u)); height:calc(760 * var(--u))}
+.sc-heros img{position:absolute; bottom:calc(-8 * var(--u)); height:calc(196 * var(--u)); width:auto; left:calc(412 * var(--u)); transform-origin:50% 100%; animation:respire 2.8s ease-in-out infinite}
+.sc-heros img + img{left:calc(556 * var(--u)); height:calc(190 * var(--u)); animation-delay:-1.3s}
+.sc-neige{inset:0} .sc-neige i{position:absolute; top:-14px; width:var(--t); height:var(--t); border-radius:50%; background:#fff; opacity:.9; animation:neige-tombe var(--d) linear var(--r) infinite}
+@keyframes neige-tombe{to{transform:translate(var(--x), 106vh)}}
+/* behind the creation and the choice: the village is smaller, further, under the titles */
+#sceneAccueil:is([data-ecran="creation"], [data-ecran="choix"]){--u:min(calc(100vh / 1500), calc(100vw / 1300)); --x0:calc(100vw - 800 * var(--u)); --y0:12vh; --sol:15vh}
+#sceneAccueil[data-ecran="creation"] .sc-heros,#sceneAccueil[data-ecran="choix"] .sc-heros{display:none}
+
+/* ===== 4. Accueil ===== */
+#accueil.ecran.plein,#creation.ecran.plein,#choix.ecran.plein{background:none}
+#accueil{--col:min(500px, 43vw); display:flex; flex-direction:column; align-items:flex-start; padding:max(22px, 4.2vh) max(4vw, env(safe-area-inset-left)) 16px}
+#accueil > *:not(.decor-accueil):not(.version){position:relative; z-index:2; width:var(--col); flex:none}
+#accueil .logo{margin:auto 0 0; aspect-ratio:720/166; background:url(assets/moderne/logo.svg) center/contain no-repeat}
+#accueil .logo svg{display:none}
+#accueil .sous{text-align:left; margin:14px 0 26px 4px; font:600 clamp(18px, 2vw, 24px)/1.25 var(--titre); text-wrap:balance}
+#accueil .profils{display:flex; flex-direction:column; gap:12px; margin:0 0 14px; max-width:none; justify-content:flex-start}
+#accueil .profils:empty{display:none}
+.profil{width:100%; min-height:108px; padding:10px 64px 10px 10px; border-radius:var(--r3); box-shadow:var(--e2); gap:16px; position:relative; transition:transform var(--vite)}
+.profil:active{transform:scale(.98)}
+.profil::after{content:""; position:absolute; right:16px; top:50%; width:44px; height:44px; margin-top:-22px; border-radius:50%;
+  background:var(--or) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.200v11.600a1 1 0 0 0 1.500.85l9-5.800a1 1 0 0 0 0-1.700l-9-5.800A1 1 0 0 0 9 6.200Z' fill='%2314304A'/%3E%3C/svg%3E") center/26px no-repeat}
+.profil b{font:800 28px/1.1 var(--titre)} .profil small{color:var(--encre2); font-size:17px}
+.profil-scene{min-width:136px; height:96px; padding:4px 8px 6px; border-radius:var(--r2); background:linear-gradient(180deg, #BDE6F8 0 62%, #A5DC8C 62%); justify-content:center}
+.profil-scene .sprite{--h:86px !important} .profil-scene .sprite + .sprite{--h:58px !important; margin-left:-8px}
+#btnNouveau{margin:0; min-height:80px; font-size:clamp(24px, 2.6vw, 32px); font-weight:800; border-radius:26px; max-width:460px; white-space:nowrap}
+#accueil:has(.profil) #btnNouveau{min-height:60px; font-size:21px; font-weight:700; border-radius:20px; background:#fff; box-shadow:var(--e1); animation:none}
+#accueil .ligne{margin:auto 0 0; padding-top:18px; justify-content:flex-start; gap:4px 10px}
+#accueil .ligne a{min-height:48px; padding:8px 14px; font:600 17px var(--texte); background:none; box-shadow:none; color:var(--encre); text-decoration:underline !important; text-decoration-color:rgba(20,48,74,.35) !important; text-underline-offset:4px}
+.version{color:var(--encre); opacity:.7; font-size:13px}
+.decor-accueil{display:block !important; position:fixed; inset:0; height:auto; z-index:1}
+.decor-accueil .sol-deco{display:none}
+.decor-accueil .starter-deco{--h:calc(var(--haut) * var(--u)) !important; left:calc(var(--x0) + var(--ou) * var(--u)) !important; bottom:calc(var(--y0) + var(--pied) * var(--u))}
+.starter-deco:nth-child(2){--ou:308; --haut:118; --pied:-14} .starter-deco:nth-child(3){--ou:686; --haut:128; --pied:-6}
+.starter-deco:nth-child(4){--ou:196; --haut:122; --pied:14} .starter-deco:nth-child(5){--ou:476; --haut:104; --pied:-40}
+.coucou{left:calc(var(--x0) + 70 * var(--u)); bottom:calc(var(--y0) - 4 * var(--u)); width:110px; height:110px; scale:calc(1); transform-origin:50% 100%}
+
+@media (orientation:portrait){
+  #accueil{--col:min(620px, 100%); align-items:center; padding-top:max(20px, 3.4vh); padding-bottom:12px}
+  #accueil .logo{margin-top:0; width:min(560px, 86vw)}
+  #accueil .sous{text-align:center; margin:10px 0 0}
+  #accueil .profils{margin-top:auto; padding-top:24px; display:grid; grid-template-columns:repeat(auto-fit, minmax(104px, 1fr)); gap:12px}
+  #accueil:has(.profil) .profils{margin-top:auto}
+  #accueil:not(:has(.profil)) #btnNouveau{margin-top:auto}
+  .profil{flex-direction:column; padding:8px 8px 14px; gap:8px; text-align:center; min-height:0} .profil::after{display:none}
+  .profil span{width:100%} .profil b{font-size:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis} .profil small{font-size:15px; display:block; line-height:1.2}
+  .profil-scene{width:100%; min-width:0; height:100px}
+  #btnNouveau{align-self:center}
+  #accueil .ligne{justify-content:center; margin:0; padding-top:10px}
+}
+
+
+/* ===== 5. Création du Gardien et premier compagnon ===== */
+#creation,#choix{display:flex; flex-direction:column; align-items:center}
+#creation .titre2{margin:auto 0 18px} #creation .carte{max-width:760px; flex:none; padding:26px 28px} #creation .ligne{margin:20px 0 auto; gap:14px}
+#creation .ligne .gros{min-width:260px} #creation .ligne .moyen{min-width:68px; min-height:68px; border-radius:22px}
+.nom{min-height:66px; border:0; border-radius:var(--r2); background:var(--papier2); box-shadow:inset 0 0 0 2px var(--trait); font:700 30px var(--titre); padding:0 20px; transition:box-shadow var(--vite)}
+.nom::placeholder{color:#6A8093; opacity:1; font-weight:500}
+.nom:focus,.nom:focus-visible{outline:0; background:#fff; box-shadow:inset 0 0 0 4px var(--lagon)}
+.ages{grid-template-columns:repeat(9, minmax(0, 1fr)); gap:10px} .heros{grid-template-columns:repeat(7, minmax(0, 1fr)); gap:10px}
+.ages button,.choix-heros{background:var(--papier2); box-shadow:none; border-radius:var(--r2); position:relative; transition:transform var(--vite), background-color var(--vite), box-shadow var(--vite)}
+.ages button{font:800 28px/1 var(--titre)} .choix-heros{aspect-ratio:.86; align-items:flex-end; padding-bottom:4px; background:linear-gradient(180deg, #D3EEF9 0 74%, #BCE5A8 74%)}
+.ages button:active,.choix-heros:active{transform:scale(.95)}
+.ages button[aria-pressed="true"],.choix-heros[aria-pressed="true"]{outline:0; box-shadow:0 0 0 3px #fff, 0 0 0 7px var(--lagon); }
+.ages button[aria-pressed="true"]{background:var(--or-pale)} .choix-heros[aria-pressed="true"]{background:linear-gradient(180deg, #FFE08A 0 74%, #BCE5A8 74%)}
+.ages button[aria-pressed="true"]::after,.choix-heros[aria-pressed="true"]::after{content:""; position:absolute; right:-9px; top:-9px; width:28px; height:28px; border-radius:50%;
+  background:var(--lagon) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.500l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat; box-shadow:0 0 0 3px #fff}
+
+#choix .titre2{margin:auto 0 6px} #choix .sous{max-width:720px; margin:0 0 20px; font-size:20px; text-wrap:balance} #choix .starters{margin-bottom:auto; width:100%}
+.starters{gap:18px; max-width:1040px}
+.starter{border-radius:var(--r3); box-shadow:var(--e2); padding:0 0 18px; overflow:hidden; transition:transform var(--doux), opacity var(--doux); cursor:pointer}
+.starter::before{content:""; order:-1; width:100%; height:176px; margin-bottom:-164px; flex:none; background:linear-gradient(180deg, var(--fond1, #CDECF9) 0 72%, var(--fond2, #A5DC8C) 72%)}
+.starter:nth-child(1){--fond1:#FFE3B0; --fond2:#FFC98A} .starter:nth-child(2){--fond1:#CDEFD0; --fond2:#8FD493}
+.starter:nth-child(3){--fond1:#CBE8FB; --fond2:#92CBF0} .starter:nth-child(4){--fond1:#FFD9D3; --fond2:#F9B0A5}
+.starter .sprite{position:relative} .starter h3{font:800 30px/1.1 var(--titre); margin:22px 0 6px} .starter p{color:var(--encre2); font-size:17px; padding:0 16px; margin:0 0 14px}
+.starter .devise{color:var(--lagon); font-weight:600; font-size:15px}
+.starter .gros{font-size:21px; min-height:60px; padding:8px 18px; border-radius:18px}
+.starter.choisi{outline:0; transform:scale(1.04); box-shadow:0 0 0 5px var(--or), var(--e3)}
+
+/* ===== 11 bis. Tablette debout : tout est plus grand ===== */
+@media (orientation:portrait) and (min-width:600px){
+  #accueil{--col:min(720px, 100%); padding-bottom:28px} #accueil .logo{width:620px} #accueil .sous{font-size:28px}
+  #accueil .profils{grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:18px} .profil{padding:12px 12px 18px} .profil b{font-size:32px} .profil small{font-size:19px}
+  .profil-scene{height:150px} .profil-scene .sprite{--h:136px !important} .profil-scene .sprite + .sprite{--h:88px !important}
+  #btnNouveau{min-height:104px; font-size:38px; max-width:560px} #accueil:has(.profil) #btnNouveau{min-height:72px; font-size:25px}
+  #accueil .ligne a{font-size:20px}
+  #creation .carte{padding:36px} #creation .titre2,#choix .titre2{font-size:52px} #creation .etiquette{font-size:25px} .nom{min-height:82px; font-size:36px}
+  .ages{grid-template-columns:repeat(5, minmax(0, 1fr))} .ages button{aspect-ratio:1.25; font-size:40px} .ages .gateau{width:66%} .heros{grid-template-columns:repeat(4, minmax(0, 1fr))} .choix-heros .sprite-hd{--h:140px !important}
+  .starters{grid-template-columns:1fr 1fr; max-width:680px}
+}
+
+/* ===== 12. Écrans compacts : téléphone, téléphone couché ===== */
+@media (max-width:560px){
+  .profil b{font-size:19px} .profil small{font-size:14px} .profil-scene .sprite{--h:78px !important} .profil-scene .sprite + .sprite{--h:50px !important}
+  .profil-scene{height:88px; padding:2px 2px 4px} .coucou{scale:.6}
+  #creation .carte{padding:18px 16px 20px} #creation .titre2{margin-bottom:12px} #creation .ligne{width:100%; flex-wrap:nowrap; margin-top:14px} #creation .ligne .gros{flex:1; min-width:0}
+  .ages{grid-template-columns:repeat(5, minmax(0, 1fr)); gap:8px} .ages button{aspect-ratio:1.06} .heros{grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px} .choix-heros{aspect-ratio:1} .etiquette{margin-top:14px}
+}
+@media (max-width:560px), (max-height:500px){
+  .starter{padding:0 10px 12px} .starter::before{height:112px; margin:0 -10px -102px; width:calc(100% + 20px)} .starter h3{font-size:24px; margin:12px 0 8px} .starter .gros{width:100%; font-size:19px; min-height:56px; padding:6px}
+  #choix .titre2{font-size:28px} #choix .sous{font-size:17px; margin-bottom:12px}
+}
+@media (max-height:500px){
+  .version{display:none} .coucou{scale:.5}
+  #accueil{--col:min(400px, 46vw); padding-top:12px; padding-bottom:6px} #accueil .logo{width:min(330px, 40vw)} #accueil .sous{font-size:17px; margin:6px 0 12px 2px}
+  #accueil .profils{display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:10px; margin-bottom:10px}
+  .profil{flex-direction:column; padding:6px 6px 10px; gap:6px; text-align:center; min-height:0} .profil::after{display:none}
+  .profil span{width:100%} .profil b{font-size:19px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis} .profil small{display:none}
+  .profil-scene{width:100%; min-width:0; height:74px; padding:2px} .profil-scene .sprite{--h:68px !important} .profil-scene .sprite + .sprite{--h:44px !important}
+  #btnNouveau{min-height:68px; font-size:24px} #accueil:has(.profil) #btnNouveau{min-height:56px; font-size:19px} #accueil .ligne{padding-top:4px} #accueil .ligne a{min-height:44px; padding:6px 10px}
+  #creation{padding-top:8px; padding-bottom:8px} #creation .titre2{font-size:24px; margin:auto 0 6px} #creation .carte{padding:10px 18px 14px; max-width:780px; display:grid; grid-template-columns:auto 1fr; gap:10px 16px; align-items:center}
+  #creation .etiquette{margin:0; font-size:17px} #creation .nom{min-height:50px; font-size:23px}
+  #creation .ages{grid-template-columns:repeat(9, 1fr); gap:8px} #creation .ages button{aspect-ratio:auto; min-height:58px; font-size:21px; border-radius:14px}
+  #creation .heros{grid-template-columns:repeat(7, 1fr); gap:8px} #creation .choix-heros{aspect-ratio:1.12; border-radius:14px}
+  #creation .ligne{margin:10px 0 auto} #creation .gros,#creation .ligne .moyen{min-height:56px; padding:6px 18px} #creation .ligne .moyen{min-width:60px}
+  #choix{padding-top:8px} #choix .titre2{font-size:25px; margin-bottom:0} #choix .sous{font-size:16px; margin-bottom:8px; max-width:none; text-wrap:initial} .starters{gap:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sc-nuage,.sc-heros img,.sc-neige i,.starter-deco,.palpite{animation:none !important} .sc-neige{display:none}
+  .gros,.moyen,.joker,.rond,.profil,.starter,.choix-heros,.ages button{transition:none}
+}
