@@ -88,6 +88,8 @@ h1 span { display: inline-block; color: var(--rouge); transform: rotate(-4deg); 
 .appel { border-radius: 50%; border: 4px solid #ff8f1f; animation: appel 1.3s ease-out infinite; }
 #motCarte { position: absolute; left: 50%; bottom: calc(16px + var(--bas)); transform: translateX(-50%); margin: 0; padding: 10px 22px; border-radius: 26px; background: #fff; border: 3px solid var(--encre); font-size: 20px; font-weight: 700; white-space: nowrap; box-shadow: 0 5px 0 rgba(58, 47, 82, .25); }
 
+#autrePage { position: absolute; z-index: 2; left: 10px; top: 10px; min-height: 44px; padding: 0 16px; border-radius: 22px; background: rgba(255, 253, 246, .92); border: 2.5px solid var(--encre); color: var(--encre); font-size: 17px; font-weight: 700; }
+
 /* ----- une escale ----- */
 #jeu { --ciel: #bfe6fb; --sol: #a7dc7c; display: grid; grid-template-columns: minmax(230px, 27%) minmax(0, 1fr); gap: 14px; padding: 14px 14px calc(14px + var(--bas));
   background: linear-gradient(180deg, var(--ciel) 0 68%, var(--sol) 68%); }
@@ -177,6 +179,18 @@ h1 span { display: inline-block; color: var(--rouge); transform: rotate(-4deg); 
 .eclat { position: fixed; z-index: 9; width: 26px; height: 26px; margin: -13px 0 0 -13px; pointer-events: none; animation: eclat .85s ease-out forwards; }
 .eclat svg { fill: var(--or); stroke: var(--encre); stroke-width: 2.5; stroke-linejoin: round; }
 
+/* ----- les grandes escales : des phrases plus longues, une leçon, un bouton pour continuer ----- */
+.replique.longue { padding: 10px 20px; font-size: clamp(19px, 2.7vw, 30px); line-height: 1.2; text-wrap: balance; }
+.blanc { display: inline-block; width: 2.6em; height: .9em; margin: 0 .15em; border-bottom: 4px solid var(--rouge); border-radius: 6px 6px 0 0; background: #ffe9e6; vertical-align: -.1em; }
+.grille.etiq.trois { grid-template-columns: repeat(3, minmax(0, 230px)); }
+.grille.etiq.seule { grid-template-columns: minmax(0, 330px); } .rempli { font-style: normal; color: var(--vert); }
+.grille.lecon { display: grid; grid-template-columns: repeat(2, minmax(0, 420px)); gap: 10px; width: 100%; justify-content: center; }
+.grille.lecon .carte { min-height: 60px; padding: 6px 30px 6px 14px; align-items: flex-start; text-align: left; } .grille.lecon b { font-size: clamp(17px, 2vw, 23px); line-height: 1.15; } .grille.lecon span { font-size: clamp(15px, 1.6vw, 18px); line-height: 1.15; color: #5b5470; }
+.rang { display: flex; justify-content: center; gap: 10px; } .rang svg.img { width: clamp(46px, 9vh, 84px); height: clamp(46px, 9vh, 84px); }
+#suite { flex: none; }
+.grands #aide .en.passage { font-size: 18px; font-weight: 700; line-height: 1.2; }
+#finMots .vignette.phrase { width: auto; min-height: 44px; padding: 4px 14px; justify-content: center; } #finMots .vignette.phrase b { font-size: 16px; }
+
 /* ----- la fin d'une escale ----- */
 #fin { display: grid; place-items: center; padding: 14px 14px calc(14px + var(--bas)); background: linear-gradient(180deg, #7fc8f5, #d8f1ff 70%, #c5ecb0 70%, #9fd872); overflow: auto; }
 .diplome { position: relative; z-index: 1; width: min(900px, 100%); padding: clamp(14px, 3vh, 28px) clamp(14px, 3vw, 34px); border-radius: 30px; background: var(--papier); border: 3px solid var(--encre); box-shadow: 0 8px 0 rgba(58, 47, 82, .22); text-align: center; }
@@ -260,6 +274,20 @@ h2 { margin: 4px 0 6px; font-size: clamp(20px, 3vw, 30px); color: var(--nuit); l
   #finMot { grid-area: 4 / 1; margin: 2px 0; font-size: 14px; line-height: 1.2; } #cadeau { grid-area: 5 / 1; margin: 4px 0 0; padding: 5px 12px 5px 8px; font-size: 13px; } #cadeau b { font-size: 15px; } #cadeau svg { width: 32px; }
   #finMots { grid-area: 1 / 2 / span 3 / 2; margin: 0; gap: 6px; } #finMots .vignette { width: 68px; height: auto; padding: 3px 2px 2px; border-radius: 12px; } #finMots .vignette b { font-size: 12px; }
   #finPhrase { grid-area: 4 / 2; margin: 4px 0; padding: 3px 12px; font-size: 14px; } .choix { grid-area: 5 / 2; gap: 10px; align-self: end; } .choix .gros { min-height: 46px; font-size: 17px; padding: 4px 18px; }
+}
+
+@media (max-width: 560px) {
+  .grille.lecon { grid-template-columns: minmax(0, 1fr); gap: 7px; } .grille.lecon .carte { min-height: 52px; padding: 3px 30px 3px 12px; }
+  [data-ecran="carte"] #titre { white-space: normal; line-height: 1.05; } .grands #titre { font-size: 14.5px; } .grands #perles { gap: 1px; } .grands #perles i { width: 5px; height: 5px; }
+  .grille.etiq.trois:not(.seule) { gap: 8px; } .grille.etiq.trois .carte { padding: 8px 4px; font-size: 20px; }
+  .grands #aide { flex-direction: column; } .grands #aide .pris + .cherche { border-left: 0; border-top: 2px dashed rgba(58, 47, 82, .25); padding-top: 4px; }
+  .grands #aide .en.passage { font-size: 16px; } #finMots .vignette.phrase b { font-size: 14px; }
+}
+@media (max-height: 520px) {
+  .grands #jeu { grid-template-columns: minmax(200px, 38%) minmax(0, 1fr); } .grands #aide .en.passage { font-size: 14px; } .grands #aide .fr { font-size: 14.5px; }
+  .replique.longue { font-size: 19px; padding: 6px 14px; margin: 0; } .grille.lecon { gap: 6px; } .grille.lecon .carte { min-height: 46px; padding: 2px 28px 2px 10px; border-radius: 12px; } .grille.lecon b { font-size: 15.5px; } .grille.lecon span { font-size: 13.5px; }
+  .grands .grille.etiq.long .carte { min-height: 48px; padding: 4px 12px; font-size: 18px; } .grands .grille.etiq.long { gap: 8px; } .grille.etiq.trois .carte { padding: 6px 4px; font-size: 20px; }
+  #finMots .vignette.phrase { width: auto; min-height: 44px; padding: 2px 10px; } #finMots .vignette.phrase b { font-size: 13.5px; }
 }
 
 @keyframes flotte { from { transform: translateY(5px); } to { transform: translateY(-7px); } }
