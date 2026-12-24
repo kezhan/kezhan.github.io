@@ -23,6 +23,7 @@ function presser(v) {
   window.setTimeout = function (f, d) { var a = [].slice.call(arguments, 2); return st.apply(window, [f, (d || 0) / v].concat(a)); };
   window.setInterval = function (f, d) { var a = [].slice.call(arguments, 2); return si.apply(window, [f, (d || 0) / v].concat(a)); };
   performance.now = function () { return pn() * v; }; Date.now = function () { return Math.round(d0 + (dn() - d0) * v); };
+  var ts = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp').get; Object.defineProperty(Event.prototype, 'timeStamp', { configurable: true, get: function () { return ts.call(this) * v; } });   // comparé à performance.now par les gardes anti double toucher
   window.requestAnimationFrame = function (f) { return raf.call(window, function (t) { f(t * v); }); };
 }
 
