@@ -226,11 +226,91 @@ def vide_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
+def allege(chemin):
+    """Réécrit le .glb en plus léger, sans rien changer à ce qu'on voit : les couleurs des sommets sur 4 octets au lieu
+    de 12, les normales sur 4 au lieu de 12 (extension KHR_mesh_quantization, que three.js sait lire)."""
+    import json
+    import struct
+    import numpy as np
+    brut = open(chemin, 'rb').read()
+    lj = struct.unpack_from('<I', brut, 12)[0]
+    j = json.loads(brut[20:20 + lj])
+    bin_ = brut[20 + lj + 8:]
+    acc, vues = j['accessors'], j['bufferViews']
+    NB = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
+    TYPES = {5126: np.float32, 5123: np.uint16, 5125: np.uint32, 5121: np.uint8}
+
+    def lire(i):
+        a = acc[i]
+        v = vues[a['bufferView']]
+        d = v.get('byteOffset', 0) + a.get('byteOffset', 0)
+        n = NB[a['type']]
+        return np.frombuffer(bin_, dtype=TYPES[a['componentType']], count=a['count'] * n, offset=d).reshape(a['count'], n)
+
+    morceaux, nvues, fait = [], [], {}
+    taille = 0
+
+    def ecrire(data, cible=None, pas=None):
+        nonlocal taille
+        while taille % 4:
+            morceaux.append(b'\0')
+            taille += 1
+        v = {'buffer': 0, 'byteOffset': taille, 'byteLength': len(data)}
+        if cible:
+            v['target'] = cible
+        if pas:
+            v['byteStride'] = pas
+        morceaux.append(data)
+        taille += len(data)
+        nvues.append(v)
+        return len(nvues) - 1
+
+    roles = {}
+    for m in j['meshes']:
+        for pr in m['primitives']:
+            for nom, i in pr['attributes'].items():
+                roles[i] = nom
+            roles[pr['indices']] = 'INDICES'
+    for i, a in enumerate(acc):
+        r, d = roles.get(i), lire(i)
+        if r == 'COLOR_0':
+            if a['componentType'] != 5126:                 # déjà en entiers normalisés : on revient entre 0 et 1
+                d = d / np.iinfo(TYPES[a['componentType']]).max
+            q = np.ones((a['count'], 4), np.uint8) * 255
+            q[:, :d.shape[1]] = np.clip(np.round(d * 255), 0, 255).astype(np.uint8)
+            a.update(bufferView=ecrire(q.tobytes(), 34962), componentType=5121, type='VEC4', normalized=True)
+        elif r == 'NORMAL':
+            q = np.zeros((a['count'], 4), np.int8)
+            q[:, :3] = np.clip(np.round(d * 127), -127, 127).astype(np.int8)
+            a.update(bufferView=ecrire(q.tobytes(), 34962, 4), componentType=5120, normalized=True)
+        elif r == 'INDICES':
+            if a['componentType'] == 5125 and d.max() < 65535:
+                d = d.astype(np.uint16)
+                a['componentType'] = 5123
+            a['bufferView'] = ecrire(np.ascontiguousarray(d).tobytes(), 34963)
+        else:
+            a['bufferView'] = ecrire(np.ascontiguousarray(d).tobytes(), 34962)
+        a.pop('byteOffset', None)
+    j['bufferViews'] = nvues
+    j['buffers'] = [{'byteLength': taille}]
+    j['extensionsUsed'] = sorted(set(j.get('extensionsUsed', []) + ['KHR_mesh_quantization']))
+    j['extensionsRequired'] = sorted(set(j.get('extensionsRequired', []) + ['KHR_mesh_quantization']))
+    tj = json.dumps(j, separators=(',', ':')).encode()
+    tj += b' ' * (-len(tj) % 4)
+    tb = b''.join(morceaux)
+    tb += b'\0' * (-len(tb) % 4)
+    with open(chemin, 'wb') as f:
+        f.write(struct.pack('<4sII', b'glTF', 2, 12 + 8 + len(tj) + 8 + len(tb)))
+        f.write(struct.pack('<I4s', len(tj), b'JSON') + tj)
+        f.write(struct.pack('<I4s', len(tb), b'BIN\0') + tb)
+
+
 def exporte(chemin):
     bpy.ops.object.select_all(action='DESELECT')
     bpy.ops.export_scene.gltf(filepath=chemin, export_format='GLB', export_yup=True, export_apply=True,
                               export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_animations=False,
                               export_cameras=False, export_lights=False, export_texcoords=False)
+    allege(chemin)
     st = {}
     for o in bpy.data.objects:
         if o.type == 'MESH':
