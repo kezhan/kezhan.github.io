@@ -35,6 +35,84 @@ CHANSON = dict(
         半 磅 便 宜 的 大 米 饭， | 半 磅 甜 甜 糖 浆。
         钱 就 这 样 花 得 光 光， | 砰！ 黄 鼠 狼 跑。""",
   ),
+  couplets=[
+    dict(
+      fr="""
+        Du haut en bas de la grand- rue, | on en- tre à l'Ai- gle~:
+        c'est ain- si que l'ar- gent s'en va, | Pop~! fait la be- lette.""",
+      en="""
+        Up and down the Ci- ty _ Road, | in and out the Ea- gle.
+        That's the way the mo- ney _ goes, | Pop! goes the wea- sel.""",
+      it="""
+        Su e giù per la Ci- ty Road, | den- tro~e fuo- ri dal pub.
+        E co- sì il de- na- ro va, | Pop! Don- no- la, via!""",
+      lb="""
+        Op an of déi laang Strooss ent- laang, | ran a raus am Ad- ler.
+        Jo, sou geet eist Geld ëm- mer fort, | Pop! mécht dat Wi- sel.""",
+      de="""
+        Auf und ab die Stadt- stra- ße lang, | rein und raus im Ad- ler.
+        Ja, so geht das Geld im- mer fort, | Pop! macht das Wie- sel.""",
+      zh="""
+        城 市 路 上 走 来 走 去， | 老 鹰 酒 馆 进 出。
+        钱 就 这 样 花 得 光 光， | 砰！ 黄 鼠 狼 跑。"""),
+    dict(
+      fr="""
+        Cha- que soir quand je sors d'i- ci, | le sin- ge~est à ta- ble~:
+        prends un bâ- ton, fais- le tom- ber, | Pop~! fait la be- lette.""",
+      en="""
+        Ev'- ry night when I go _ out, | mon- key's on the ta- ble.
+        Take a stick and knock it _ off, | Pop! goes the wea- sel.""",
+      it="""
+        E la se- ra, quan- d'e- sco, c'è | u- na scim- mia~al ban- co.
+        Pren- di~un le- gno, but- ta- la giù, | Pop! Don- no- la, via!""",
+      lb="""
+        O- wes, wann ech aus dem Haus ginn, | sëtzt en Af um Dësch do.
+        Huel e Staf a schlo hien e- rof, | Pop! mécht dat Wi- sel.""",
+      de="""
+        Je- den A- bend geh ich hi- naus, | sitzt ein Aff' am Ti- sche.
+        Nimm den Stock und stoß ihn he- rab, | Pop! macht das Wie- sel.""",
+      zh="""
+        每 天 晚 上 我 一 出 门， | 猴 子 坐 在 桌 上。
+        拿 根 棍 子 把 它 赶 走， | 砰！ 黄 鼠 狼 跑。"""),
+    dict(
+      fr="""
+        Un sou pour un rou- leau de fil, | un sou pour l'ai- guil- le~:
+        c'est ain- si que l'ar- gent s'en va, | Pop~! fait la be- lette.""",
+      en="""
+        Pen- ny for a spool of _ thread, | pen- ny for a nee- dle.
+        That's the way the mo- ney _ goes, | Pop! goes the wea- sel.""",
+      it="""
+        Un sol- di- no per fi- lo,~e poi | u- no per un a- go.
+        E co- sì il de- na- ro va, | Pop! Don- no- la, via!""",
+      lb="""
+        Fir de Fue- dem ginn ech ee Su, | ee Su fir eng Nol nach.
+        Jo, sou geet eist Geld ëm- mer fort, | Pop! mécht dat Wi- sel.""",
+      de="""
+        Ei- nen Pfen- nig für ei- nen Zwirn, | ei- nen für die Na- del.
+        Ja, so geht das Geld im- mer fort, | Pop! macht das Wie- sel.""",
+      zh="""
+        一 个 便 士 买 一 卷 线， | 一 个 便 士 买 针。
+        钱 就 这 样 花 得 光 光， | 砰！ 黄 鼠 狼 跑。"""),
+    dict(
+      fr="""
+        Tout au- tour du grand mû- rier, le | sin- ge chasse la be- lette~;
+        le sin- ge croit que c'est un jeu, | Pop~! fait la be- lette.""",
+      en="""
+        All a- round the mul- ber- ry bush | mon- key chased the wea- sel.
+        Mon- key thought 'twas all in _ fun, | Pop! goes the wea- sel.""",
+      it="""
+        Tut- to~in- tor- no~al gel- so, lag- giù, | scim- mia la rin- cor- re,
+        pen- sa che sia un gio- co, ma | Pop! Don- no- la, via!""",
+      lb="""
+        Ëm- mer ëm de Maul- bier- bam rëm | jot den Af dat Wi- sel.
+        An den Af mengt, dat wier just Spaass, | Pop! mécht dat Wi- sel.""",
+      de="""
+        Rund- he- rum um den Maul- beer- baum | jagt der Aff' das Wie- sel.
+        Und der Aff' denkt, al- les sei Spaß, | Pop! macht das Wie- sel.""",
+      zh="""
+        围 着 那 棵 桑 树 转 圈， | 猴 子 追 黄 鼠 狼。
+        猴 子 以 为 这 很 好 玩， | 砰！ 黄 鼠 狼 跑。"""),
+  ],
   niveaux={
     # Deux mains : une seule note par mesure, sauf pour le « pop »
     4: dict(mg="c2. | c2. | c2. | c2. | c2. | c2. | f4. g4. | c2."),
