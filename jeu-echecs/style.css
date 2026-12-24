@@ -322,6 +322,19 @@ body[data-age="4"] #bulle span { font-size: 1.25rem; font-weight: 700; }
   #cote { padding-top: 100px; }
 }
 
+/* ---- l'âge exact : les réponses à toucher, la valeur des pièces, le carré du pion ---- */
+#plateau.noms .repere { font-size: clamp(.78rem, calc(var(--t) / 34), 1.25rem); opacity: 1; z-index: 3; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 4px #fff; }
+#reponses { display: flex; flex-direction: column; gap: 8px; }
+#reponses button { min-height: 54px; padding: 4px 14px; border-radius: 18px; background: #fff; border: 4px solid var(--encre); box-shadow: 0 4px 0 var(--encre); font-weight: 800; font-size: 1.12rem; line-height: 1.1; }
+#reponses button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+#reponses button.oui { background: var(--or); } #reponses button:disabled:not(.oui) { opacity: .45; cursor: default; }
+#compteurs .valeurs { display: flex; gap: 8px; } #compteurs .valeurs i { display: flex; align-items: center; font-style: normal; } #compteurs .valeurs svg { width: 28px; height: 28px; }
+#calque .carre { fill: rgba(47, 158, 107, .28); stroke: #2f9e6b; stroke-width: .08; } #calque .carre.entre { fill: rgba(255, 107, 90, .26); stroke: var(--corail); }
+#carte .choix button { white-space: nowrap; }
+#cartes[data-n="2"] { grid-template-columns: repeat(2, 1fr); }
+@media (max-aspect-ratio: 1/1) { #reponses { order: 4; flex-direction: row; width: min(100%, 520px); gap: 6px; } #reponses button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 2px 6px; font-size: 1rem; } }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { #reponses { gap: 6px; } #reponses button { min-height: 44px; font-size: .98rem; border-width: 3px; box-shadow: 0 3px 0 var(--encre); } #compteurs .valeurs svg { width: 22px; height: 22px; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
