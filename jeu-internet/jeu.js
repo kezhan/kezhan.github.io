@@ -126,7 +126,7 @@
   function montrer(nom) {
     document.body.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu', 'fete'].forEach(function (k) { $('#' + k).hidden = k !== nom; });
-    $('#retour').hidden = nom === 'jeu' || nom === 'fete'; $('#maison').hidden = nom === 'accueil'; $('#redire').hidden = nom !== 'jeu'; $('#ou').hidden = nom !== 'jeu'; $('#parents').hidden = nom !== 'carte';
+    $('#retour').hidden = nom === 'jeu' || nom === 'fete'; $('#maison').hidden = nom === 'accueil'; $('#redire').hidden = nom !== 'jeu' && !(age === 4 && (nom === 'carte' || nom === 'fete')); $('#ou').hidden = nom !== 'jeu'; $('#parents').hidden = nom !== 'carte';
   }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
   function ouvert(i) { return TOUT || estFait(missions[i]) || i <= memo.fait[age].length + 1; }          // toujours deux missions neuves au choix
@@ -148,8 +148,8 @@
       g.animate(pts, { duration: 2600, delay: i * 420, iterations: 5, fill: 'both' });
     });
   }
-  function choisirAge(a) { age = a; missions = M.MISSIONS[a]; document.body.dataset.age = a; carte(); dire(memo.fait[a].length ? 'Quelle maison veux-tu visiter ?' : 'Hou-hou ! Je suis la chouette facteur. Touche la maison qui brille.'); }
-  function carte(nouveau) {
+  function choisirAge(a) { age = a; missions = M.MISSIONS[a]; document.body.dataset.age = a; carte(null, true); dire(memo.fait[a].length ? 'Quelle maison veux-tu visiter ?' : 'Hou-hou ! Je suis la chouette facteur. Touche la maison qui brille.'); }
+  function carte(nouveau, muet) {
     toutArreter(); var prochain = -1; missions.forEach(function (m, i) { if (prochain < 0 && !estFait(m)) prochain = i; });
     $('#missions').innerHTML = missions.map(function (m, i) {
       var fait = estFait(m), or = memo.or[age].indexOf(m.id) >= 0, etat = fait ? 'fait' : i === prochain ? 'prochain' : ouvert(i) ? 'libre' : 'ferme';
@@ -159,6 +159,7 @@
     $('#grade').textContent = grade(); $('#compte').textContent = memo.fait[age].length + ' / ' + missions.length + ' timbres';
     montrer('carte'); placerCarte();
     var b = $('#missions .prochain') || $('#missions .mission'); if (b) b.focus({ preventScroll: true });
+    if (age === 4 && !muet) dire(prochain < 0 ? 'Quelle maison veux-tu visiter ?' : 'Touche la maison qui brille.');
   }
   function timbre(or) { var s = '', i, a; for (i = 0; i < 20; i++) { a = i * Math.PI / 10; s += '<circle cx="' + (50 + 42 * Math.cos(a)).toFixed(1) + '" cy="' + (50 + 42 * Math.sin(a)).toFixed(1) + '" r="7" fill="#fff" stroke="none"/>'; } return D.svg('<circle cx="50" cy="50" r="46" fill="#fff"/>' + s + '<circle cx="50" cy="50" r="36" fill="' + (or ? '#ffcf4a' : '#6cc47a') + '"/>' + (or ? D.etoile(50, 52, 24, '#fff') : '<path d="M33 51l12 12 23-25" fill="none" stroke="#fff" stroke-width="9"/>')); }
   function placerCarte() {
@@ -200,7 +201,7 @@
   function juste() { jeu.suite = 0; $$('.indice', scene).forEach(function (e) { e.classList.remove('indice'); }); if (texte.className === 'aide') poser(jeu.d.txt, '', true); }
   function gagne(elt, savoir) {
     if (jeu.gagnee) return; jeu.gagnee = true; jeu.bloque = false; jeu.quand = Date.now(); sons.oui(); humeur('joie'); eclats(elt || scene, 16);
-    btnSuite.hidden = false; poser(savoir || jeu.d.savoir, 'su'); btnSuite.focus({ preventScroll: true });
+    btnSuite.hidden = false; poser(savoir || jeu.d.savoir, 'su', age === 4); if (age === 4) dire((savoir || jeu.d.savoir) + ' Touche la flèche pour continuer.'); btnSuite.focus({ preventScroll: true });
   }
   function suivante() { if (!jeu.gagnee || Date.now() - jeu.quand < (PRESSE ? 60 : 450)) return; jeu.i++; if (jeu.i >= jeu.m.manches.length) feter(); else manche(); }     // un double toucher ne saute rien
 
@@ -597,7 +598,7 @@
       (paquet ? '<div class="cadeau"><a class="btn" href="' + attr(paquet) + '">' + im('cadeau') + 'Ouvrir mon paquet de cartes</a></div>' : '') + '</div>' +
       '<p class="mot-parents"><b>' + M.typo('Pour en parler ensemble :') + '</b> ' + m.parents.question + '</p>' +
       '<div class="boutons">' + (suivant >= 0 ? '<button type="button" class="btn" id="apres" style="background:#6cc47a">Suite</button>' : '') + '<button type="button" class="btn clair" id="encore">Rejouer</button><button type="button" class="btn clair" id="versCarte">La ville</button></div></div>';
-    montrer('fete'); sons.bravo(); eclats($('#fete .grand'), 26); dire('Bravo ! ' + titre + ' ' + m.retenir + (paquet ? ' Tu gagnes un paquet de cartes !' : ''));
+    montrer('fete'); sons.bravo(); eclats($('#fete .grand'), 26); dire('Bravo ! ' + titre + ' ' + m.retenir + (paquet ? ' Tu gagnes un paquet de cartes !' : '') + (age === 4 && suivant >= 0 ? ' Touche le bouton vert pour continuer.' : ''));
     var t0 = Date.now(); function prudent(f) { return function () { if (Date.now() - t0 < (PRESSE ? 40 : 450)) return; audio(); f(); }; }
     if ($('#apres')) $('#apres').addEventListener('click', prudent(function () { lancer(suivant); }));
     $('#encore').addEventListener('click', prudent(function () { lancer(k); })); $('#versCarte').addEventListener('click', prudent(function () { carte(m.id); }));
@@ -622,7 +623,7 @@
   $('#maison').addEventListener('click', function () { audio(); reculer(); }); $('#parents').addEventListener('click', ouvrirCoin);
   // à 4 ans, tant que la consigne est affichée, on la redit en entier (et non le dernier mot entendu)
   function redite() { var c = jeu.d.t === 'tri' ? (jeu.d.items[jeu.S.k] || {}).mot : jeu.plus; return age === 4 && !jeu.gagnee && !texte.className ? jeu.d.txt + (c ? ' ' + c : '') : jeu.parle || texte.textContent; }
-  function redire() { audio(); if (jeu.d) { dire(redite(), true); anime($('#tete'), 'pop'); } }
+  function redire() { audio(); if (document.body.dataset.ecran !== 'jeu') { dire(jeu.parle, true); return; } if (jeu.d) { dire(redite(), true); anime($('#tete'), 'pop'); } }
   $('#redire').addEventListener('click', redire); $('#tete').addEventListener('click', redire); btnSuite.addEventListener('click', function () { audio(); suivante(); });
   scene.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('button'); if (!b || b.disabled || !jeu.T || !jeu.d) return; audio();
