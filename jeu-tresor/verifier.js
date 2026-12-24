@@ -188,8 +188,9 @@ Object.keys(D.missions).forEach(function (age) {
     if (!q.titre || !q.chute || !q.etapes.length) dire(false, (i + 1) + ' ' + q.titre, 'titre, chute ou étapes manquants');
     q.etapes.forEach(function (def, j) {
       var c = CONTROLES[def.type], pb = c ? '' : 'sorte inconnue', s, e, vues = {};
-      for (s = 0; s < SERIES && !pb; s++) {
-        e = C.fabriquer(def, C.alea(C.graine(Number(age), i, j, s)));
+      for (s = 0; s < SERIES + 60 && !pb; s++) {
+        // au-delà des séries : les cartes d'une île rejouée (jeu.js : série + 1009 × fois)
+        e = C.fabriquer(def, C.alea(C.graine(Number(age), i, j, s < SERIES ? s : (s - SERIES) % 20 + 1009 * (1 + Math.floor((s - SERIES) / 20)))));
         if (def.type === 'court') e.minimum = def.min;
         pb = c(e); tirages++; vues[JSON.stringify(e)] = 1;
         if (pb) pb = 'série ' + s + ' : ' + pb;

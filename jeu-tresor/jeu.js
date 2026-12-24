@@ -92,7 +92,7 @@
   // ---------- écrans ----------
   var guide = $('#guideBulle'), zone = $('#feuille');
   function ecran(nom) {
-    nettoyer(); corps.dataset.ecran = nom;
+    nettoyer(); corps.dataset.ecran = nom; document.documentElement.dataset.ecran = nom;
     ['accueil', 'tableau', 'mission', 'fin'].forEach(function (id) { $('#' + id).hidden = id !== nom; });
     $('#maison').hidden = nom === 'accueil';
     $('#maison').setAttribute('aria-label', nom === 'tableau' ? 'Revenir au choix de l’âge' : 'Revenir à la carte des îles');
@@ -100,7 +100,10 @@
   function liste() { return D.missions[etat.age]; }
   function faits() { return memo.fait[etat.age] || (memo.fait[etat.age] = []); }
   function prochaine() { var f = faits(), i; for (i = 0; i < liste().length; i++) if (!f[i]) return i; return -1; }
-  function nouvelleSerie() { memo.fait[etat.age] = []; memo.serie[etat.age] = (memo.serie[etat.age] || 0) + 1; garder(); }
+  // rejouer une île déjà gagnée donne une autre carte : on compte les fois (absent des anciennes sauvegardes : zéro)
+  function fois() { var f = memo.fois || (memo.fois = {}); return f[etat.age] || (f[etat.age] = []); }
+  function tirage() { return (memo.serie[etat.age] || 0) + 1009 * (fois()[etat.i] || 0); }
+  function nouvelleSerie() { memo.fait[etat.age] = []; fois().length = 0; memo.serie[etat.age] = (memo.serie[etat.age] || 0) + 1; garder(); }
   function fil(ici) {
     var o = $('#fil'), f = faits(); o.innerHTML = '';
     liste().forEach(function (q, i) { var li = el('li', (f[i] ? 'ok' : '') + (i === ici ? ' ici' : '')); li.setAttribute('aria-label', 'Île ' + (i + 1) + (f[i] ? ' : trésor trouvé' : '')); o.appendChild(li); });
@@ -162,8 +165,8 @@
   function etape() {
     nettoyer();
     var q = liste()[etat.i], pas = $('#pas'), j, def;
-    def = C.fabriquer(q.etapes[etat.e], C.alea(C.graine(Number(etat.age), etat.i, etat.e, memo.serie[etat.age] || 0)));
-    $('#trouve').hidden = true;
+    def = C.fabriquer(q.etapes[etat.e], C.alea(C.graine(Number(etat.age), etat.i, etat.e, tirage())));
+    etat.def = def; $('#trouve').hidden = true;
     $('#numero').textContent = 'ÎLE N° ' + (etat.i + 1); $('#titre').textContent = q.titre;
     pas.innerHTML = ''; if (q.etapes.length > 1) for (j = 0; j < q.etapes.length; j++) pas.appendChild(el('i', j < etat.e ? 'f' : j === etat.e ? 'ici' : ''));
     zone.innerHTML = ''; zone.className = 't-' + def.type + (def.mode ? ' m-' + def.mode : '');
@@ -183,9 +186,9 @@
   function reussi() {
     var q = liste()[etat.i];
     humeur('content');
-    if (etat.e < q.etapes.length - 1) { confettis(26, 0.5, 0.45); etat.e++; apres(500, etape); return; }
+    if (etat.e < q.etapes.length - 1) { confettis(26, 0.5, 0.45); etat.e++; etat.def = null; apres(500, etape); return; }
     nettoyer();
-    var f = faits(), neuf = !f[etat.i], chute = q.chute; f[etat.i] = 1; garder();
+    var f = faits(), neuf = !f[etat.i], chute = q.chute; f[etat.i] = 1; fois()[etat.i] = (fois()[etat.i] || 0) + 1; garder();
     $('#objet').innerHTML = X.tresor(q.tresor); $('#chute').textContent = typo(chute);
     $('#trouve').hidden = false;
     son.tresor(); apres(500, function () { confettis(80, 0.5, 0.45); fil(etat.i); if (neuf) { var li = $('#fil').children[etat.i]; if (li) li.classList.add('pop'); } });
@@ -325,7 +328,7 @@
     consigne('Pose la pièce d’or <b>' + D.range[def.mot] + '</b>.');
     Object.keys(X.CACHETTES).forEach(function (m) {
       var p = X.CACHETTES[m], b = el('button', 'cachette'); b.style.left = p[0] + '%'; b.style.top = p[1] + '%';
-      b.setAttribute('aria-label', 'Poser la pièce ' + D.range[m]);
+      b.dataset.m = m; b.setAttribute('aria-label', 'Poser la pièce ' + D.range[m]);
       b.addEventListener('click', function () {
         if (fini) return;
         audio();
@@ -799,5 +802,7 @@
   window.addEventListener('resize', function () { sillage(); if (corps.dataset.ecran === 'mission') ajuster(); });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  // Pour le joueur automatique (outils/jouer.js) : l'étape en cours, à lire seulement.
+  window.Tresor = { get encours() { return { ecran: corps.dataset.ecran, age: etat.age, i: etat.i, e: etat.e, def: corps.dataset.ecran === 'mission' ? etat.def : null, trouve: !$('#trouve').hidden, serie: etat.age ? memo.serie[etat.age] || 0 : 0 }; } };
   ecran('accueil');
 })();
