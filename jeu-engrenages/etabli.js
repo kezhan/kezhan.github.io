@@ -133,6 +133,7 @@
         j.machines.forEach(function (m, i) { compteurs.push({ el: K.$('[data-c="' + i + '"]'), k: m.i, n: -1 }); });
       }
     }
+    var nbAides = 0;
     function scenAvec(n, i) {                             // la scène si la pièce n allait sur l'axe i
       var p = surAxe.map(function (m) { return m === n ? 0 : m < 0 ? 0 : pieces[m].z; }); p[i] = pieces[n].z;
       return D.scene(defi, p);
@@ -150,10 +151,11 @@
       else if (k >= 0) {
         seule = !res.contacts.some(function (c) { return c[0] === k || c[1] === k; }) && j.scene.length > 1;
         var rate = j.machines.filter(function (m) { return m.i >= 0 && res.roues[m.i].v && !m.ok; })[0];
-        if (seule) K.message(age === '4' ? 'Cette roue ne touche pas les autres : il en faut une plus grande.' : 'Les dents de cette roue ne touchent aucune autre roue.', 'dit');
+        if (seule && pieces[surAxe[i]].z === defi.solution[i]) { /* la bonne roue, posée avant ses voisines : rien à reprocher */ }
+        else if (seule) K.message(age === '4' ? 'Cette roue ne touche pas les autres : il en faut une plus grande.' : 'Les dents de cette roue ne touchent aucune autre roue.', 'dit');
         else if (rate && !j.gagne) {
           var e = res.roues[rate.i], nom = Maj(MACHINES[rate.machine]);
-          K.message(rate.but.sens && e.sens !== rate.but.sens ? nom + ' tourne, mais pas dans le bon sens.' : nom + ' tourne, mais pas à la bonne vitesse : compare les nombres de dents.', 'dit');
+          K.message(rate.but.sens && e.sens !== rate.but.sens ? nom + ' tourne, mais pas dans le bon sens : une roue de plus ou de moins sur le chemin change le sens.' : nom + ' tourne, mais pas à la bonne vitesse : compare les nombres de dents.', 'dit');
         }
       }
       etaitBloque = res.bloque; tGagne = 0;
@@ -196,10 +198,15 @@
       fantome: function (n) { return fantomeDe(pieces[n], age); },
       aide: function () {
         var p = pose(), i, k;
+        // le premier coup de pouce explique ; les suivants montrent la place et la roue
+        if (age === '7' && defi.indice && !nbAides++) { K.message(defi.indice, 'dit'); return; }
         for (i = 0; i < axes.length; i++) if (p[i] && p[i] !== defi.solution[i]) {      // d'abord, enlever ce qui gêne
-          K.anneau(axes[i].x, axes[i].y, S.rayon(p[i]) + 14); if (age === '7') K.message('Cette roue n’est pas à sa place.', 'dit'); return;
+          K.anneau(axes[i].x, axes[i].y, S.rayon(p[i]) + 14); K.message('Cette roue n’est pas à sa place. Touche-la pour l’enlever.', 'dit'); return;
         }
         for (i = 0; i < axes.length; i++) if (!p[i] && defi.solution[i]) {
+          if (age === '4' && !defi.montre && !nbAides++) {
+            K.anneau(axes[i].x, axes[i].y, 34); K.message('Ici, il faut une roue qui touche ses voisines, sans les cogner. Regarde bien la place qu’il y a !', 'dit'); return;
+          }
           K.anneau(axes[i].x, axes[i].y, S.rayon(defi.solution[i]) + 14, '<g class="spectre" transform="translate(' + axes[i].x + ' ' + axes[i].y + ')"><path d="' + G.dents(defi.solution[i]) + '"/></g>');
           for (k = 0; k < pieces.length; k++) if (pieces[k].ou == null && pieces[k].z === defi.solution[i]) { K.clin(k); break; }
           return;
