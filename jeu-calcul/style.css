@@ -160,6 +160,8 @@ h2 { font: 800 clamp(24px, 5vmin, 44px)/1 "Baloo 2", sans-serif; }
 .oeufsBtn { margin-top: 4px; }
 
 /* la droite numérique et les pierres */
+#plateau.etapes { justify-content: center; gap: 2vh; } #plateau.etapes #zones { order: -1; flex: none; padding: 0; } #plateau.etapes #calc { font-size: clamp(30px, min(10vmin, 8.4vw), 80px); }
+#zones.marches ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; justify-items: center; } #zones.marches li { font: 800 clamp(20px, 5vmin, 38px)/1.15 "Baloo 2", sans-serif; background: #d9f3c9; border: 3px solid var(--encre); border-radius: 14px; padding: 3px 18px; } #zones.marches .but { background: none; border: 0; opacity: .6; }
 #zones.droite { display: grid; grid-template-columns: 100%; align-content: center; gap: 10px; }
 .droite .regle { position: relative; width: 100%; height: clamp(150px, 27vh, 230px); touch-action: none; cursor: grab; }
 .droite .regle > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }

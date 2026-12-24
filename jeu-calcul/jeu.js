@@ -60,7 +60,7 @@
     if (!mem.son || !window.speechSynthesis || !texte || document.hidden) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(lisible(texte).replace(/\u2011/g, '-').replace(/−/g, ' moins ').replace(/\+/g, ' plus ').replace(/=/g, ' égale ').replace(/égale {1,2}\?/g, 'égale combien ?').replace(/\? {1,2}plus/g, 'combien plus').replace(/plus {1,2}\?/g, 'plus combien'));
+      var u = new SpeechSynthesisUtterance(lisible(texte).replace(/\u2011/g, '-').replace(/−/g, ' moins ').replace(/×/g, ' fois ').replace(/÷/g, ' divisé par ').replace(/%/g, 'pour cent').replace(/\+/g, ' plus ').replace(/=/g, ' égale ').replace(/égale {1,2}\?/g, 'égale combien ?').replace(/\? {1,2}plus/g, 'combien plus').replace(/plus {1,2}\?/g, 'plus combien'));
       u.lang = 'fr-FR'; u.rate = 0.92; if (voix) u.voice = voix;
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix : le texte reste à l'écran */ }
@@ -79,9 +79,16 @@
     $('#progres').hidden = nom !== 'jeu' || !!etat.course; $('#duel').hidden = nom !== 'jeu' || !etat.course;
     $('#redire').hidden = nom === 'accueil';
   }
+  // le joueur choisi (joueurs.js) : son cran, les îles ouvertes d'avance, et les grandes îles dès 9 ans ou quand les autres sont réussies. Sans joueur, rien ne change.
+  var JR = window.Joueurs || {}, joueur = JR.actif ? JR.actif() : null;
+  function cran() { return joueur && JR.difficulte ? JR.difficulte() : undefined; }
+  function premieres(age) { return Q[age].filter(function (m) { return !m.grand; }); }
+  function grands(age) { return !!joueur && age === 7 && (+joueur.age >= 9 || !!mem[7].faits.vol || Q[7].some(function (m) { return m.grand && mem[7].faits[m.id]; })); }
+  function missions(age) { return grands(age) ? Q[age] : premieres(age); }
+  function avance(age) { var l = missions(age); return joueur && JR.avance ? JR.avance(l.map(function (m) { return m.des; }), l.map(function (m) { return m.connu; })) : 0; }
   function nbFaits(age) { return Q[age].filter(function (m) { return mem[age].faits[m.id]; }).length; }
   // le dragon grandit avec les missions réussies : cinq tailles
-  function taille(n, age) { return n >= Q[age].length ? 5 : n >= 6 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : 1; }
+  function taille(n, age) { return n >= premieres(age).length ? 5 : n >= 6 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : 1; }
   function robe() { return mem[etat.age].robe || 'braise'; }
   function nomDragon() { return D.ROBES[robe()].nom; }
   function monDragon(humeur) { return D.dragon(robe(), taille(nbFaits(etat.age), etat.age), humeur); }
@@ -120,29 +127,34 @@
 
   /* ───────────── la carte des îles ───────────── */
   function medailles(age, m) { var n = mem[age].faits[m.id], h = ''; if (n) for (var i = 0; i < (age === 4 ? 1 : n); i++) h += D.etoile(); return h; }
-  function carte() {
+  function carte(loin) {
     toutArreter(); etat.mission = null; etat.course = null;
-    var age = etat.age, liste = Q[age], faits = nbFaits(age), prochaine = 0;
+    var age = etat.age, liste = missions(age), nb1 = premieres(age).length, faits = nbFaits(age), avant = avance(age), prochaine = avant;
     while (prochaine < liste.length && mem[age].faits[liste[prochaine].id]) prochaine++;
+    if (prochaine === liste.length) { prochaine = 0; while (prochaine < liste.length && mem[age].faits[liste[prochaine].id]) prochaine++; }
+    // deux archipels : les premières îles, et les grandes ; on arrive sur celui de la prochaine mission
+    var deux = liste.length > nb1; if (loin === undefined) loin = deux && Math.min(prochaine, liste.length - 1) >= nb1; etat.loin = loin = deux && loin;
+    $('#versIles').hidden = !deux; $('#versIles').textContent = loin ? 'Premières îles' : 'Grandes îles';
     $('#carteDragon').innerHTML = monDragon();
     $('#carteTitre').textContent = nomDragon();
-    etat.dit = faits === liste.length ? 'Ton dragon est grand ! Tu peux rejouer où tu veux.' : faits ? 'Il a déjà volé ' + distance(mem[age].metres) + '. Choisis une île !' : 'Touche la première île pour partir.';
+    etat.dit = faits >= liste.length ? 'Ton dragon est grand ! Tu peux rejouer où tu veux.' : faits ? 'Il a déjà volé ' + distance(mem[age].metres) + '. Choisis une île !' : prochaine ? 'Touche l’île dorée pour partir.' : 'Touche la première île pour partir.';
     $('#carteTexte').textContent = typo(etat.dit);
     $('#missions').innerHTML = liste.map(function (m, i) {
-      var fait = !!mem[age].faits[m.id], ouvert = fait || i === prochaine, ici = i === Math.min(prochaine, liste.length - 1);
+      if (i >= nb1 !== loin) return '';
+      var fait = !!mem[age].faits[m.id], ouvert = fait || i <= avant || i === prochaine, ici = i === Math.min(prochaine, liste.length - 1);
       return '<li><button type="button" class="tuile' + (fait ? ' faite' : '') + (i === prochaine ? ' prochaine' : '') + '" data-i="' + i + '"' + (ouvert ? '' : ' disabled') + ' aria-label="Mission ' + (i + 1) + ' : ' + m.titre + (fait ? ', réussie' : ouvert ? '' : ', pas encore ouverte') + '">'
         + D.ile(i, m.icone) + '<span>' + (age === 4 ? m.court : m.titre) + '</span>' + (fait ? '<i class="med">' + medailles(age, m) + '</i>' : ouvert ? '' : '<i class="verrou">' + D.cadenas() + '</i>') + (ici ? '<i class="pose">' + monDragon() + '</i>' : '') + '</button></li>';
     }).join('');
     $('#versCourse').disabled = faits < 2; $('#versCourse').textContent = 'La course';
     $('#versCourse').setAttribute('aria-label', faits < 2 ? 'La course, ouverte après deux missions' : 'La course');
     $('#versCarnet').hidden = !faits;
-    montrer('carte'); ciel(faits / liste.length); disposerCarte();
+    montrer('carte'); ciel(Math.min(1, faits / liste.length)); disposerCarte();
     if (age === 4) plusTard(function () { dire(etat.dit); }, 350);
   }
   // le chemin en serpentin : une ligne vers la droite, la suivante vers la gauche
   function disposerCarte() {
     if (etat.ecran !== 'carte') return;
-    var b = $('#iles').getBoundingClientRect(), n = Q[etat.age].length, meilleur = 1, col = 4;
+    var b = $('#iles').getBoundingClientRect(), n = $('#missions').children.length, meilleur = 1, col = 4;
     for (var c = 2; c <= n; c++) { var w = b.width / c - 8, h = b.height / Math.ceil(n / c), v = Math.min(w * 0.95, h - (b.height < 340 ? 34 : 52)); if (v > meilleur + 1) { meilleur = v; col = c; } }
     $('#missions').style.setProperty('--col', col); $('#missions').style.setProperty('--ile', Math.round(Math.min(190, meilleur)) + 'px');
     tous('#missions li').forEach(function (li, i) { var r = Math.floor(i / col), k = i % col; li.style.gridRow = r + 1; li.style.gridColumn = (r % 2 ? col - k : k + 1); });
@@ -156,16 +168,16 @@
   var dejaVus = { 4: {}, 7: {} };   // pour qu'une partie rejouée tire d'autres défis
   function lancer(i) {
     toutArreter();
-    var m = Q[etat.age][i], vus = dejaVus[etat.age];
+    var m = missions(etat.age)[i], vus = dejaVus[etat.age];
     if (m.reserve && m.reserve(Math.random).filter(function (q) { return !vus[q.cle]; }).length < m.plan.length + 2) m.reserve(Math.random).forEach(function (q) { delete vus[q.cle]; });
-    etat.course = null; etat.mission = m; etat.indice = i; etat.file = Q.partie(etat.age, m.id, vus); depart();
+    etat.course = null; etat.mission = m; etat.indice = i; etat.file = Q.partie(etat.age, m.id, vus, null, cran()); depart();
     $('#progres').innerHTML = etat.file.map(function () { return '<li><i></i></li>'; }).join('');
     montrer('jeu'); suivant();
   }
   function courir() {
     toutArreter();
     var age = etat.age, faites = Q[age].filter(function (m) { return mem[age].faits[m.id]; }).map(function (m) { return m.id; });
-    etat.mission = { id: 'course', titre: 'La course' }; etat.file = Q.course(age, faites, LONGUEUR(age));
+    etat.mission = { id: 'course', titre: 'La course' }; etat.file = Q.course(age, faites, LONGUEUR(age), null, cran());
     etat.course = { d: [], total: 0, serie: 0 }; depart();
     $('#moi').innerHTML = monDragon(); $('#ombre').innerHTML = mem[age].record.length ? monDragon() : ''; duel();
     montrer('jeu'); suivant();
@@ -212,7 +224,7 @@
   function garnir(source) {
     lacherTout();
     var q = etat.q, h = '', vue = $('#zones'); etat.z = {}; etat.source = source; etat.position = null;
-    vue.className = q.comparer ? 'compare' : ''; $('#plateau').classList.remove('tete');
+    vue.className = q.comparer ? 'compare' : ''; $('#plateau').classList.remove('tete'); $('#plateau').classList.toggle('etapes', !!source.etapes);
     (source.zones || []).forEach(function (z) {
       var l = [], i; for (i = 0; i < (z.d || 0); i++) l.push({ k: 'd', c: z.c || 'a' });
       for (i = 0; i < (z.u || 0); i++) l.push({ k: 'u', c: z.c || 'a' }); for (i = 0; i < (z.plus || 0); i++) l.push({ k: 'u', c: 'b' });
@@ -225,7 +237,8 @@
     else h = s + zs.join('');
     vue.innerHTML = h;
     Object.keys(etat.z).forEach(remplir);
-    if (!h && etat.age === 7) { $('#plateau').classList.add('tete'); vue.innerHTML = '<button type="button" class="gros clair oeufsBtn" id="avecOeufs">Je veux ' + (q.secours.piste ? 'la droite des nombres' : q.perles ? 'les perles' : 'les œufs') + '</button>'; }
+    if (source.etapes) { vue.className = 'marches'; vue.innerHTML = '<ol></ol>'; }      // les grandes îles : le calcul en petites étapes, écrites l'une après l'autre
+    else if (!h && etat.age === 7) { $('#plateau').classList.add('tete'); vue.innerHTML = '<button type="button" class="gros clair oeufsBtn" id="avecOeufs">Je veux ' + (q.secours.etapes ? 'les étapes' : q.secours.piste ? 'la droite des nombres' : q.perles ? 'les perles' : 'les œufs') + '</button>'; }
     ajuster();
   }
   function zoneHTML(z) {
@@ -276,6 +289,7 @@
       z.classList.toggle('active', actif); z.classList.toggle('bouton', p.t === 'touche' || p.t === 'verse'); z.classList.toggle('appel', p.t === 'mets' && p.de.indexOf(id) >= 0); z.classList.remove('elue', 'bonne');
       if (actif) { z.tabIndex = 0; z.setAttribute('role', 'button'); z.setAttribute('aria-label', nommer(id)); } else { z.removeAttribute('tabindex'); z.removeAttribute('role'); z.removeAttribute('aria-label'); }
     });
+    if (etat.source && etat.source.etapes) $('#zones ol').innerHTML = (i + 1 < etat.liste.length ? '<li class="but">' + typo(etat.q.calc) + '</li>' : '') + etat.liste.slice(0, i).map(function (x) { return '<li>' + typo(x.calc.replace('?', x.bon)) + '</li>'; }).join('');
     calcul(); if ($('#avecOeufs')) $('#avecOeufs').hidden = p.t === 'choix';   // d'abord choisir le calcul, ensuite les œufs
     if (p.t === 'choix') r.innerHTML = p.o.map(function (v) { return '<button type="button" class="carte ' + (p.forme || 'nombre') + '" data-v="' + v + '" aria-label="' + (p.forme === 'de' ? 'dé ' : p.forme === 'mains' ? 'doigts : ' : '') + v + '">' + (p.forme === 'de' ? D.de(v) : p.forme === 'mains' ? D.mains(v) : p.forme === 'calcul' ? v.replace(/ /g, '\u00a0') : v + '<span class="points" aria-hidden="true">' + new Array(v + 1).join('<i></i>') + '</span>') + '</button>'; }).join('');
     else if (p.t === 'clavier') r.innerHTML = '<div id="clavier">' + (window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 'e', 0, 'ok'] : [1, 2, 3, 4, 5, 'e', 6, 7, 8, 9, 0, 'ok']).map(function (t) { return t === 'e' ? '<button type="button" class="eff" data-t="e" aria-label="Effacer"><svg viewBox="0 0 24 24"><path d="M9 5h12v14H9l-6-7zM12 9l6 6M18 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg></button>' : t === 'ok' ? '<button type="button" class="ok" data-t="ok">OK</button>' : '<button type="button" data-t="' + t + '">' + t + '</button>'; }).join('') + '</div>';
@@ -308,12 +322,13 @@
   function reussi() {
     var q = etat.q, net = !etat.rate, c = etat.course, gain = net ? 100 : 60;
     etat.verrou = true; etat.gagnes++; if (net) etat.propres++;
-    var su = /^(\d+) ([+−×]) (\d+) = \?$/.exec(q.calc || ''); if (su && window.Calcul) Calcul.dit(su[1], su[2], su[3], net);      // les points du joueur dépendent de ce qu'il sait déjà
+    var su = /^(\d+) ([+−×÷]) (\d+) = \?$/.exec(q.calc || ''); if (su && window.Calcul) Calcul.dit(su[1], su[2], su[3], net);      // les points du joueur dépendent de ce qu'il sait déjà
+    if (JR.resultat) JR.resultat(net);
     if (c) { gain = net ? 100 + 10 * c.serie : 50; c.serie = net ? c.serie + 1 : 0; c.total += gain; c.d.push(c.total); duel(); }
     else {
       var li = tous('#progres li')[etat.i]; if (li) { li.classList.remove('ici'); li.classList.add('fait'); if (net) li.classList.add('net'); }
       // un défi raté revient sous une autre forme, deux fois au plus ; la seconde fois, un cran plus facile
-      if (!net && etat.extra < 2) { etat.extra++; var plus = Q.piocher(etat.age, q.mission, etat.extra > 1 ? Math.max(1, q.niv - 1) : q.niv, dejaVus[etat.age]); plus.guide = false; etat.file.push(plus); $('#progres').insertAdjacentHTML('beforeend', '<li><i></i></li>'); }
+      if (!net && etat.extra < 2) { etat.extra++; var plus = Q.piocher(etat.age, q.mission, etat.extra > 1 ? Math.max(1, q.niv - 1) : q.niv, dejaVus[etat.age], null, cran()); plus.guide = false; etat.file.push(plus); $('#progres').insertAdjacentHTML('beforeend', '<li><i></i></li>'); }
     }
     mem[etat.age].metres += gain; noter();
     if (q.comparer) montrerPaires();
@@ -504,12 +519,12 @@
 
   /* ───────────── fin d'une mission, fin d'une course ───────────── */
   function gagner() {
-    var age = etat.age, m = etat.mission, liste = Q[age], deja = !!mem[age].faits[m.id], avant = taille(nbFaits(age), age), adresse = '';
+    var age = etat.age, m = etat.mission, deja = !!mem[age].faits[m.id], avant = taille(nbFaits(age), age), adresse = '';
     var rates = etat.gagnes - etat.propres, n = rates === 0 ? 3 : rates <= 2 ? 2 : 1;
     mem[age].faits[m.id] = Math.max(mem[age].faits[m.id] || 0, n); noter();
     // un paquet de cartes par mission, une seule fois (la raison le garantit aussi du côté de l'album)
     if (!deja) { try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(String(age), 'calcul-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; } }
-    var apres = taille(nbFaits(age), age), grandi = apres > avant, suite = etat.indice + 1 < liste.length;
+    var apres = taille(nbFaits(age), age), grandi = apres > avant, suite = etat.indice + 1 < missions(age).length;
     etat.finTexte = grandi ? (apres === 5 ? nomDragon() + ' est devenu un très grand dragon !' : nomDragon() + ' a grandi !') : nomDragon() + ' vole de mieux en mieux.';
     ecranFin('Mission réussie !', etat.finTexte + ' Il a volé ' + distance(mem[age].metres) + ' en tout.', m.savoir, grandi);
     $('#finEtoiles').innerHTML = age === 4 ? D.etoile() : [1, 2, 3].map(function (k) { return D.etoile(k <= n); }).join('');
@@ -541,7 +556,7 @@
   /* ───────────── le carnet de ruses ───────────── */
   function carnet() {
     toutArreter(); var age = etat.age;
-    $('#ruses').innerHTML = Q[age].map(function (m, i) { var ok = mem[age].faits[m.id]; return '<li><button type="button" class="ruse' + (ok ? '' : ' cachee') + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + '>' + D.ile(i, m.icone) + '<span><b>' + m.titre + '</b>' + (ok ? typo(m.savoir) : 'À découvrir') + '</span></button></li>'; }).join('');
+    $('#ruses').innerHTML = missions(age).map(function (m, i) { var ok = mem[age].faits[m.id]; return '<li><button type="button" class="ruse' + (ok ? '' : ' cachee') + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + '>' + D.ile(i, m.icone) + '<span><b>' + m.titre + '</b>' + (ok ? typo(m.savoir) : 'À découvrir') + '</span></button></li>'; }).join('');
     etat.dit = 'Touche une ruse pour l’écouter.'; montrer('carnet'); $('#ruses').scrollTop = 0;
   }
 
@@ -576,8 +591,9 @@
   $('#versCarte2').addEventListener('click', function () { son.clic(); carte(); });
   $('#missions').addEventListener('click', function (e) { var b = e.target.closest('.tuile'); if (b && !b.disabled) { son.clic(); lancer(+b.dataset.i); } });
   $('#versCourse').addEventListener('click', function () { son.clic(); courir(); });
+  $('#versIles').addEventListener('click', function () { son.clic(); carte(!etat.loin); });
   $('#versCarnet').addEventListener('click', function () { son.clic(); carnet(); });
-  $('#ruses').addEventListener('click', function (e) { var b = e.target.closest('.ruse'); if (b && !b.disabled) { son.clic(); dire(Q[etat.age][+b.dataset.i].savoir); } });
+  $('#ruses').addEventListener('click', function (e) { var b = e.target.closest('.ruse'); if (b && !b.disabled) { son.clic(); dire(missions(etat.age)[+b.dataset.i].savoir); } });
   $('#encore').addEventListener('click', function () { son.clic(); if (this.dataset.i === 'course') courir(); else lancer(+this.dataset.i); });
   $('#maison').addEventListener('click', function () { son.clic(); if (etat.ecran === 'carte' || etat.ecran === 'oeufs') accueil(); else carte(); });
   $('#son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (mem.son) son.clic(); else taire(); });
