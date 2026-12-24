@@ -20,7 +20,7 @@ function rondBleu(d) { return '<circle cx="50" cy="50" r="48.5" fill="#fff"/><ci
 function carreBleu(d) { return '<rect x="2" y="2" width="96" height="96" rx="9" fill="#fff"/><rect x="5" y="5" width="90" height="90" rx="6.5" fill="' + BLEU + '"/>' + (d || ''); }
 
 var FAMILLES = {
-  interdiction: { nom: 'Interdiction', forme: 'rond rouge', phrase: 'Rond bordé de rouge : c’est interdit.', dessin: rondRouge() },
+  interdiction: { nom: 'Interdiction', forme: 'rond rouge', phrase: 'Rond rouge ou bordé de rouge : c’est interdit.', dessin: rondRouge() },
   danger: { nom: 'Danger', forme: 'triangle', phrase: 'Triangle bordé de rouge : attention, danger !', dessin: triangle() },
   obligation: { nom: 'Obligation', forme: 'rond bleu', phrase: 'Rond bleu : c’est obligatoire.', dessin: rondBleu() },
   indication: { nom: 'Indication', forme: 'carré bleu', phrase: 'Carré bleu : une information utile.', dessin: carreBleu() }

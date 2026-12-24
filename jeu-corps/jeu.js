@@ -722,7 +722,7 @@ function mEtiquettes(e) {
   ETAPES_DIGESTION.forEach(function (et, k) {
     var nom = et.nom.replace(/^(la |le |l’)/, ''), w = 196;
     cibles.push({ type: 'e' + k, x: 665, y: ys[k], r: 70, vide: '<path class="trait" d="M' + pts[k][0] + ' ' + pts[k][1] + 'L' + (665 - w / 2) + ' ' + ys[k] + '"/><circle cx="' + pts[k][0] + '" cy="' + pts[k][1] + '" r="7" fill="#3b2a4f"/><rect class="trou" x="' + (665 - w / 2) + '" y="' + (ys[k] - 26) + '" width="' + w + '" height="52" rx="26"/>' });
-    pieces.push({ type: 'e' + k, nom: et.nom, ok: maj(et.nom) + '. ' + et.l.join(' '), aide: maj(et.nom) + ' : ' + et.l.join(' ').toLowerCase() + ' Où est-ce ?', pr: 60,
+    pieces.push({ type: 'e' + k, nom: et.nom, ok: maj(et.nom) + '. ' + et.l.join(' '), aide: maj(et.nom) + '. ' + et.l.join(' ') + ' Où est-ce ?', pr: 60,
       svg: '<rect class="etiq" x="' + -w / 2 + '" y="-24" width="' + w + '" height="48" rx="24"/><text class="etiq-t" y="8">' + nom + '</text>' });
   });
   ranger(pieces, ys.map(function (y) { return [878, y]; }));
@@ -806,7 +806,7 @@ function missions(a) {
     { e: 1, titre: 'Il pleut, il mouille', icone: k(centre(D.V.parapluie(), 99, 60), .27), savoir: 'Un vêtement imperméable ne laisse pas passer l’eau.', creer: function () {
       var e = E[1]; return mHabille(e, 'pluie', ['cire', 'bottesPluie', 'parapluie'], [['lunettes', 'Les lunettes de soleil, c’est pour quand le soleil brille fort.'], ['sandales', 'En sandales sous la pluie, les pieds seraient tout mouillés !']],
         'Il pleut ! Habille ' + e.nom + ' pour qu’' + e.il + ' reste au sec.', D.svg(O.nuage())); } },
-    { e: 2, titre: 'Plein soleil', icone: k(O.soleil(), .95), savoir: 'Au soleil, le chapeau met ta tête à l’ombre.', creer: function () {
+    { e: 2, titre: 'Plein soleil', icone: k(O.soleil(), .95), savoir: 'Au soleil, le chapeau met ta tête à l’ombre. Un adulte te met aussi de la crème solaire. Et on ne regarde jamais le soleil !', creer: function () {
       var e = E[2]; return mHabille(e, 'soleil', ['chapeau', 'lunettes', 'sandales'], [['bonnet', 'Le bonnet tient trop chaud quand il fait beau.'], ['manteau', 'Le manteau, c’est pour quand il fait froid.'], ['bottes', 'Les bottes fourrées tiennent trop chaud au soleil.']],
         'Le soleil brille fort ! Habille ' + e.nom + ' pour aller jouer dehors.', D.svg(O.soleil())); } },
     { e: 3, titre: 'Tout propre !', icone: O.bulles(), savoir: 'L’eau et le savon emportent la saleté.', creer: function () { return mFrotte(E[3]); } }

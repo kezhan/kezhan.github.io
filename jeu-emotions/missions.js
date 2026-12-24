@@ -7,7 +7,7 @@
 var MOTS = {
   joie:      { m: 'joyeux', f: 'joyeuse', visage: 'joyeux', signe: 'sa bouche sourit en grand et ses yeux pétillent', def: 'Être joyeux, c’est se sentir léger et content.' },
   tristesse: { m: 'triste', f: 'triste', visage: 'triste', signe: 'sa bouche tombe et une larme coule', def: 'Être triste, c’est avoir le cœur lourd.' },
-  colere:    { m: 'en colère', f: 'en colère', visage: 'en colère', signe: 'ses sourcils sont froncés et ses dents sont serrées', def: 'Être en colère, c’est sentir que quelque chose n’est pas juste.' },
+  colere:    { m: 'en colère', f: 'en colère', visage: 'en colère', signe: 'ses sourcils sont froncés et ses dents sont serrées', def: 'Être en colère, c’est sentir que quelque chose n’est pas juste, ou ne marche pas comme on veut.' },
   peur:      { m: 'peur', f: 'peur', a: 1, visage: 'qui a peur', signe: 'ses yeux sont tout grands et {il} tremble', def: 'Avoir peur, c’est sentir un danger, vrai ou imaginé.' },
   surprise:  { m: 'surpris', f: 'surprise', visage: 'surpris', signe: 'sa bouche fait un O et ses sourcils montent très haut', def: 'Être surpris, c’est ne pas s’y attendre du tout.' },
   degout:    { m: 'dégoûté', f: 'dégoûtée', visage: 'dégoûté', signe: '{il} tire la langue et plisse les yeux', def: 'Être dégoûté, c’est trouver quelque chose vraiment pas bon.' },
@@ -85,7 +85,7 @@ var M4 = [
     etats: ['peur3', 'peur', 'inquiet', 'calme', 'repos'],
     dit: 'Mina a très peur. Appuie sur la fleur : inspire quand elle s’ouvre, souffle quand elle se ferme.',
     fin: 'Mina est rassurée. Sa peur est partie.',
-    savoir: 'Quand on a peur, respirer lentement et demander un câlin, ça rassure.' }
+    savoir: 'Quand on a peur, respirer lentement et le dire à un adulte qu’on aime bien, ça rassure.' }
 ];
 
 var M7 = [
@@ -125,7 +125,7 @@ var M7 = [
     savoir: 'Une émotion est un message : elle dit de quoi on a besoin.',
     manches: [
       { qui: 'zelie', objet: 'banc', texte: 'Zélie est tombée dans la cour. Son genou lui fait mal.', cible: 'tristesse', choix: ['tristesse', 'fier', 'jaloux'], indice: 'Ici, Zélie a mal et elle a envie de pleurer.',
-        besoins: [{ t: 'Qu’on la console', ok: 1, pq: 'Quand on est triste, on a besoin de réconfort : un câlin, un mot gentil, quelqu’un près de soi.' },
+        besoins: [{ t: 'Qu’on la console', ok: 1, pq: 'Quand on est triste, on a besoin de réconfort : un câlin, un mot gentil. Et un adulte regarde son genou.' },
           { t: 'Qu’on l’applaudisse', pq: 'Les bravos, c’est pour quand on est fier. Zélie, elle, a mal et elle est triste.' },
           { t: 'Courir très vite', pq: 'Avec son genou qui fait mal, Zélie n’a pas envie de courir. Elle a besoin d’autre chose.' }] },
       { qui: 'bao', objet: 'puzzle', texte: 'Bao n’arrive pas à finir son puzzle. Il a envie de tout jeter par terre.', cible: 'colere', choix: ['soulage', 'colere', 'fier'], indice: 'Ici, Bao essaie encore et encore, et ça ne marche pas.',
@@ -180,7 +180,7 @@ var M7 = [
           { t: 'Prévenir un adulte si elle reste triste', ok: 1, pq: 'Si la tristesse dure, un adulte peut aider. C’est prendre soin de son amie.' }] }
     ] },
   { id: 'phrase', titre: 'Je me sens… parce que…', icone: ['nour', 'inquiet'], jeu: 'phrase',
-    savoir: 'Dire « je me sens… parce que… », ça aide les autres à te comprendre.',
+    savoir: 'Dire « je me sens… parce que… », ça aide les autres à te comprendre. Et si c’est trop lourd, parles-en à un adulte de confiance.',
     manches: [
       { qui: 'pilou', objet: 'bouee', texte: 'Pilou attendait la piscine depuis lundi. La sortie est annulée.', cible: 'decu', choix: ['fier', 'decu', 'soulage'], indice: 'Ici, Pilou espérait quelque chose qui n’aura pas lieu.',
         causes: [{ t: 'la sortie à la piscine est annulée', ok: 1 }, { t: 'tu es méchante', pq: '« Tu es méchante » parle de l’autre, pas de ce que Pilou ressent. Cherche plutôt ce qui s’est passé.' }, { t: 'j’ai gagné la course', pq: 'Ce n’est pas ce qui est arrivé à Pilou aujourd’hui. Relis l’histoire.' }] },
@@ -201,7 +201,7 @@ var M7 = [
       { qui: 'mina', objet: 'medaille', texte: 'Mina a gagné la course. Sa meilleure amie est arrivée dernière, et elle pleure.', cibles: ['fier', 'tristesse'], choix: ['degout', 'fier', 'jaloux', 'tristesse'],
         apres: 'Mina est fière d’avoir gagné, et triste pour son amie. On peut être contente pour soi et avoir de la peine pour l’autre.' },
       { qui: 'pilou', objet: 'berceau', texte: 'Pilou a un petit frère tout neuf ! Mais à la maison, tout le monde ne regarde plus que le bébé.', cibles: ['joie', 'jaloux'], choix: ['jaloux', 'peur', 'degout', 'joie'],
-        apres: 'Pilou est joyeux d’avoir un petit frère, et un peu jaloux. Beaucoup de grands frères ressentent ça : c’est normal.' }
+        apres: 'Pilou est joyeux d’avoir un petit frère, et un peu jaloux. Beaucoup de grands frères et de grandes sœurs ressentent ça : c’est normal.' }
     ] },
   { id: 'cour', titre: 'Dans la cour de récré', icone: ['tom', 'jaloux'], jeu: 'cour',
     savoir: 'Dans une dispute, chacun ressent quelque chose. Se parler aide à réparer.',
@@ -233,7 +233,7 @@ var M7 = [
           { q: 'Que peuvent-ils faire ? Trouve deux bonnes idées.', n: 2, idees: [
             { t: 'Pilou dit : « Viens, Nour, on te fait une place. »', ok: 1, pq: 'Il suffit parfois d’un seul enfant qui ose pour que tout change.' },
             { t: 'Nour dit : « T’es plus ma copine ! »', pq: 'Nour est blessée, et ça se comprend. Mais ces mots-là ferment la porte. Dire ce qu’on ressent la laisse ouverte.' },
-            { t: 'Nour dit : « Ça me rend triste quand on me dit non. »', ok: 1, pq: 'Dire ce qu’on ressent, sans accuser : les autres peuvent enfin comprendre.' },
+            { t: 'Nour dit : « Ça me rend triste de ne pas jouer avec vous. »', ok: 1, pq: 'Dire ce qu’on ressent, sans accuser : les autres peuvent enfin comprendre.' },
             { t: 'Demander de l’aide à un adulte', ok: 1, pq: 'Quand on n’y arrive pas entre enfants, un adulte peut aider à se parler.' }] }
         ], fin: 'Nour a dit sa tristesse, et Pilou a osé parler. Il y avait bien de la place pour tout le monde.' }
     ] }
