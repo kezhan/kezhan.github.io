@@ -129,8 +129,10 @@
     bulle(etat.tour.texte, '', '');
     if (ACTIVES[etat.tour.type]) { var sc = $('#scene'); sc.innerHTML = ''; sc.dataset.tri = ''; etat.scene = SC[etat.tour.type](sc, etat.tour, outils); }
     else { ({ choix: poserChoix, tri: poserTri, ordre: poserOrdre })[etat.tour.type](etat.tour); SC.peindreVues($('#scene')); }
-    if (etat.age === 4) plusTard(function () { dire(etat.tour.texte); }, 250);
+    if (etat.age === 4) plusTard(function () { dire(consigne4()); }, 250);
   }
+  // à 4 ans, la carte à ranger est nommée à voix haute : son nom écrit ne suffit pas
+  function consigne4() { var t = etat.tour; return $('#consigne').textContent + (t && t.type === 'tri' ? ' ' + t.mot + '.' : ''); }
   function bulle(consigne, aide, genre) {
     if (consigne !== null) $('#consigne').textContent = typo(consigne);
     var a = $('#aide'); a.textContent = typo(aide || ''); a.className = genre || ''; a.hidden = !aide;
@@ -264,7 +266,7 @@
     else {
       var vide = tous('.case', sc).filter(function (c) { return !c.querySelector('.etape'); })[0];
       if (!vide) return;
-      vide.appendChild(b); son.pose();
+      vide.appendChild(b); son.pose(); if (etat.age === 4) dire(legende(t, b.dataset.v));
     }
     var plein = tous('.case', sc).every(function (c) { return c.querySelector('.etape'); });
     $('#verifier').hidden = !plein || etat.age === 4;
@@ -349,7 +351,7 @@
   $('#libre').addEventListener('click', function () { son.clic(); plongeeLibre(); });
   $('#maison').addEventListener('click', function () { son.clic(); if (etat.ecran === 'carte') accueil(); else carte(etat.age); });
   $('#son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (mem.son) son.clic(); else taire(); });
-  $('#redire').addEventListener('click', function () { dire(etat.dit); });
+  $('#redire').addEventListener('click', function () { dire(etat.ecran === 'jeu' && etat.age === 4 && etat.tour && !etat.verrou ? consigne4() + ($('#aide').hidden ? '' : ' ' + $('#aide').textContent) : etat.dit); });
   $('#suite').addEventListener('click', function () { if (etat.attend) { son.clic(); taire(); suivante(); } });
   $('#scene').addEventListener('click', function (e) {
     var c = e.target.closest('.carte'), b = e.target.closest('.bac'), et = e.target.closest('.etape');

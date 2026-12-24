@@ -72,6 +72,9 @@
     paramecie: 'La paramécie a des petits poils tout autour.', amibe: 'L’amibe change tout le temps de forme.', rotifere: 'Le rotifère a deux petites roues de cils sur la tête.', vorticelle: 'La vorticelle est une clochette sur une tige.',
     daphnie: 'La daphnie a un gros œil noir.', cyclope: 'Le cyclope a un seul œil, tout rouge.', hydre: 'L’hydre a de longs bras pour attraper à manger.', euglene: 'L’euglène est verte, avec un point rouge.', diatomee: 'La diatomée est une algue dans une coque de verre.', closterie: 'La clostérie est une algue en forme de lune.'
   };
+  // à 4 ans, un nom savant ne dit rien : la consigne décrit toujours l'habitant à trouver
+  var PORTRAITS = { paramecie: 'elle a la forme d’une semelle', amibe: 'une tache qui change de forme', rotifere: 'il a deux petites roues sur la tête', vorticelle: 'une clochette sur une tige', daphnie: 'elle a un gros œil noir', cyclope: 'il a un seul œil, tout rouge',
+    hydre: 'elle a de longs bras', euglene: 'elle est verte, avec un point rouge', diatomee: 'un petit bateau doré', closterie: 'une lune toute verte' };
   function voir4(id, bon, fait) { return { type: 'tri', texte: 'Tes yeux suffisent, ou il faut le microscope ?', id: id, mot: maj(NOMS[id.replace('vue:', '')]), bon: bon, fait: fait }; }
   function voyage4(s, fait) { return { type: 'ordre', texte: 'On plonge ! Range du plus grand au plus petit.', suite: s, fait: fait }; }
 
@@ -93,7 +96,7 @@
     { id: 'nettete', titre: 'Flou ou net', icone: 'microscope', but: 4, bilan: 'Au microscope, on tourne une molette pour voir bien net.',
       manches: function () { return Object.keys(NETTES).map(function (v) { return { type: 'nettete', texte: 'Tout est flou ! Tourne la molette pour voir net.', vue: v, fait: NETTES[v] }; }); } },
     { id: 'habitants', titre: 'Dans la goutte', icone: 'vue:daphnie', but: 5, bilan: 'Une seule goutte de mare peut cacher beaucoup d’habitants.',
-      manches: function () { return Object.keys(HABITANTS).map(function (h) { return vivier(h, 'Touche ' + NOMS[h] + ' dans la goutte.', HABITANTS[h]); }); } },
+      manches: function () { return Object.keys(HABITANTS).map(function (h) { return vivier(h, 'Touche ' + NOMS[h] + ' : ' + PORTRAITS[h] + '.', HABITANTS[h]); }); } },
     { id: 'yeux', titre: 'Mes yeux ou le microscope', icone: 'oeil', but: 6, bilan: 'Le monde est plein de choses trop petites pour nos yeux.', bacs: [{ id: 'oeil', nom: 'Mes yeux', icone: 'oeil' }, { id: 'microscope', nom: 'Le microscope', icone: 'microscope' }],
       manches: function () { return ['chat', 'pomme', 'arbre', 'ballon', 'maison'].map(function (x) { return voir4(x, 'oeil', maj(NOMS[x]) + ' est assez ' + (GENRE[x] ? 'grande' : 'grand') + ' : tes yeux suffisent.'); }).concat([
         voir4('vue:cellules', 'microscope', 'Les cellules sont trop petites : il faut le microscope.'), voir4('vue:levure', 'microscope', 'La levure est trop petite : il faut le microscope.'), voir4('vue:yaourt', 'microscope', 'Les bactéries sont minuscules : il faut le microscope.'), voir4('vue:euglene', 'microscope', 'L’euglène est trop petite : il faut le microscope.'), voir4('vue:diatomee', 'microscope', 'La diatomée est trop petite : il faut le microscope.')]); } },
@@ -147,7 +150,7 @@
           { type: 'lame', prep: 'mare', texte: 'Eau de mare. La goutte se pose sur le verre, puis la lamelle la recouvre. Prépare la lame, geste après geste.', ordre: ['lame', 'eaumare', 'lamelle', 'platine'], leurre: 'eau', fait: 'La lame est prête ! Les habitants de la goutte sont à l’étroit sous la lamelle : on peut les observer.' }]);
         var C = melange([
           mots('Pourquoi l’échantillon doit-il être très mince ?', 'peau', 'Pour que la lumière le traverse', ['Pour qu’il pèse moins lourd', 'Pour qu’il sèche plus vite', 'Pour qu’il sente moins fort'], 'La lumière arrive par-dessous. Si l’échantillon est trop épais, on ne voit que du noir.', { sansNom: true }),
-          mots('Pourquoi pose-t-on la lamelle en la penchant, tout doucement ?', 'lamelle', 'Pour ne pas enfermer de bulles d’air', ['Pour réchauffer l’eau', 'Pour colorer l’échantillon', 'Pour faire tomber la goutte'], 'Une bulle d’air fait un gros rond noir au microscope. En penchant la lamelle, l’air s’échappe.', { sansNom: true }),
+          mots('Pourquoi pose-t-on la lamelle en la penchant, tout doucement ?', 'lamelle', 'Pour ne pas enfermer de bulles d’air', ['Pour réchauffer l’eau', 'Pour colorer l’échantillon', 'Pour faire tomber la goutte'], 'Au microscope, une bulle d’air fait un gros rond au bord noir qui gêne la vue. En penchant la lamelle, l’air s’échappe.', { sansNom: true }),
           mots('À quoi sert la goutte d’eau sous la peau d’oignon ?', 'eau', 'À la garder à plat et humide', ['À la faire pousser', 'À la rendre verte', 'À la laver du sel'], 'Dans l’eau, la peau s’étale sans plis et ne se dessèche pas.', { sansNom: true })]);
         return [P[0], C[0], P[1], C[1], P[2], C[2]]; } },
     { id: 'point', titre: 'La mise au point', icone: 'microscope', but: 4, ordonne: true, bilan: 'On commence par le plus petit objectif, puis on grossit. Oculaire × 10 et objectif × 40 : 400 fois plus grand !',
