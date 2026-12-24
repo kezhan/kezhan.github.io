@@ -1,7 +1,7 @@
 /* La page des joueurs : choisir qui joue, créer son personnage, l'habiller, voir ses points. */
 (function () {
   'use strict';
-  var J = window.Joueurs, $ = function (i) { return document.getElementById(i); }, dit = '', modele = null, enCours = '';
+  var J = window.Joueurs, $ = function (i) { return document.getElementById(i); }, demande = (/[?&]jeu=(jeu-[\w-]+)/.exec(location.search) || [])[1] || '', dit = '', modele = null, enCours = '';
   function voix() { try { return window.speechSynthesis; } catch (e) { return null; } }
   function dire(t) {
     dit = t; var s = voix(); if (!s || !window.SpeechSynthesisUtterance) return;
@@ -54,26 +54,29 @@
 
   /* ---------- créer ou changer ---------- */
   function ouvrir(j) {
-    enCours = j ? j.id : ''; modele = j ? { perso: j.perso, couleur: j.couleur, age: j.age } : { perso: J.PERSOS[J.liste().length % 8][0], couleur: J.COULEURS[J.liste().length % 6], age: J.liste().length === 1 && J.liste()[0].age === '4' ? '7' : '4' };
+    enCours = j ? j.id : ''; modele = j ? { perso: j.perso, couleur: j.couleur, age: j.age } : { perso: J.PERSOS[J.liste().length % 8][0], couleur: J.COULEURS[J.liste().length % 6], age: '' };
     $('nom').value = j ? j.nom : ''; $('formTitre').textContent = j ? 'Changer mon personnage' : 'Nouveau joueur'; $('valider').textContent = j ? 'C’est bon !' : 'C’est moi !';
     $('formulaire').hidden = false; $('fiche').hidden = true; $('renoncer').hidden = !J.liste().length; message(''); peindre(); $('formulaire').scrollIntoView({ block: 'start' });
-    dire(j ? 'Choisis ton personnage et sa couleur, puis touche le grand bouton jaune.' : 'Écris ton prénom avec un grand. Choisis ton personnage et sa couleur, puis touche le grand bouton jaune.');
+    dire(j ? 'Choisis ton personnage et sa couleur, puis touche le grand bouton jaune.' : 'Écris ton prénom avec un grand. Choisis ton personnage, sa couleur, et touche ton âge. Puis touche le grand bouton jaune.');
   }
   function fermer() { $('formulaire').hidden = true; }
   function peindre() {
     var z = $('persos'), c = $('couleurs'); z.textContent = c.textContent = '';
     J.PERSOS.forEach(function (p) { var b = creer('button'); b.type = 'button'; b.innerHTML = J.dessin({ perso: p[0], couleur: modele.couleur }, 'tete'); b.setAttribute('aria-label', p[1]); b.setAttribute('aria-pressed', String(modele.perso === p[0])); b.onclick = function () { modele.perso = p[0]; peindre(); dire(p[1] + '.'); }; z.appendChild(b); });
     ['rouge', 'jaune', 'vert', 'bleu', 'violet', 'rose'].forEach(function (n, i) { var b = creer('button'); b.type = 'button'; b.style.setProperty('--c', J.COULEURS[i]); b.setAttribute('aria-label', n); b.setAttribute('aria-pressed', String(modele.couleur === J.COULEURS[i])); b.onclick = function () { modele.couleur = J.COULEURS[i]; peindre(); dire(n + '.'); }; c.appendChild(b); });
-    [].forEach.call($('ages').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.age === modele.age)); b.onclick = function () { modele.age = b.dataset.age; peindre(); }; });
+    var z2 = $('annees'); z2.textContent = ''; for (var a = J.AGE_MIN; a <= J.AGE_MAX; a++) (function (n) { var b = creer('button', n); b.type = 'button'; b.dataset.age = n; b.setAttribute('aria-label', n + ' ans'); b.setAttribute('aria-pressed', String(modele.age === n)); b.onclick = function () { modele.age = n; peindre(); dire(n + ' ans.'); }; z2.appendChild(b); })(String(a));
   }
   $('renoncer').onclick = function () { fermer(); montrer(); };
   $('formulaire').onsubmit = function (e) {
     e.preventDefault(); var nom = $('nom').value.trim(); if (!nom) { $('nom').focus(); dire('Il manque ton prénom. Demande à un grand de l’écrire.'); message('Il manque le prénom ou le surnom.'); return; }
+    if (!modele.age) { dire('Quel âge as-tu ? Touche le nombre.'); message('Il manque l’âge.'); return; }
     var o = { nom: nom, perso: modele.perso, couleur: modele.couleur, age: modele.age }, j = enCours ? J.modifier(enCours, o) : J.creer(o);
     if (!j) { message('Impossible de créer ce joueur : la mémoire du navigateur est pleine ou fermée.'); return; }
+    if (demande) { location.href = '../' + demande + '/'; return; }
     message(''); fermer(); montrer(); saute(); window.scrollTo(0, 0); dire('Bonjour ' + j.nom + ' ! À chaque réussite dans un jeu, tu gagnes des points. Touche un bouton jaune pour jouer.');
   };
 
+  $('sans').hidden = !demande; $('sans').onclick = function () { try { sessionStorage.setItem('joueurs-sans', '1'); } catch (e) { /* pas de session */ } location.href = '../' + demande + '/'; };
   var n = J.retrouver(); if (n) message(n > 1 ? 'Les joueurs ont été retrouvés avec leurs points.' : 'Le joueur a été retrouvé avec ses points.');
   J.copierTout(); montrer(); dit = 'Touche ton personnage pour jouer.'; if (!J.liste().length) ouvrir(null);
 })();

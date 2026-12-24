@@ -583,17 +583,13 @@ li { position: relative; }
   function pourAge(age) {
     choix.textContent = '';
     D.depart[age].forEach(function (d) { if (parDossier[d]) { var li = tuile(parDossier[d]); li.querySelector('img').loading = 'eager'; li.querySelector('img').fetchPriority = 'high'; choix.appendChild(li); equiper(li, true); } });
-    [].forEach.call(ages.children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.age === age)); });
-    garder('jeux-age', age);
   }
   if (D.depart) {
-    ['4', '7'].forEach(function (age) {
-      var b = creer('button', '', age + ' ans');
-      b.type = 'button'; b.dataset.age = age;
-      b.addEventListener('click', function () { pourAge(age); });
-      ages.appendChild(b);
-    });
-    pourAge((/[?&]age=([47])\b/.exec(location.search) || [])[1] || (String(lire('jeux-age', '4')) === '7' ? '7' : '4'));
+    // l'âge est celui du joueur ; tant que personne n'est inscrit, on mélange des jeux pour les petits et pour les grands
+    var joueur = window.Joueurs && Joueurs.possible && Joueurs.actif(), force = (/[?&]age=([47])\b/.exec(location.search) || [])[1];
+    ages.hidden = true;
+    if (!joueur && !force) D.depart[4] = [0, 1].reduce(function (l, n) { return l.concat(D.depart[4][n], D.depart[7][n]); }, []);
+    pourAge(force || (joueur ? Joueurs.palier(joueur) : '4'));
   } else debut.hidden = true;
 
   /* ----- de retour d'un jeu : la page se rouvre sur sa tuile ----- */

@@ -308,6 +308,7 @@
   function reussi() {
     var q = etat.q, net = !etat.rate, c = etat.course, gain = net ? 100 : 60;
     etat.verrou = true; etat.gagnes++; if (net) etat.propres++;
+    var su = /^(\d+) ([+−×]) (\d+) = \?$/.exec(q.calc || ''); if (su && window.Calcul) Calcul.dit(su[1], su[2], su[3], net);      // les points du joueur dépendent de ce qu'il sait déjà
     if (c) { gain = net ? 100 + 10 * c.serie : 50; c.serie = net ? c.serie + 1 : 0; c.total += gain; c.d.push(c.total); duel(); }
     else {
       var li = tous('#progres li')[etat.i]; if (li) { li.classList.remove('ici'); li.classList.add('fait'); if (net) li.classList.add('net'); }

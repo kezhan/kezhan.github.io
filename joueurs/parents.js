@@ -48,8 +48,8 @@
     if (!z.children.length) { var v = creer('a', 'Créer un joueur', 'bouton fort'); v.href = './'; z.appendChild(v); }
     var j = J.un(choisi); $('livre').hidden = !j; if (!j) return; sur = null;
     var c = J.compte(choisi), t = $('totaux'); $('opTitre').textContent = 'Ajouter ou enlever des points à ' + j.nom; $('cTitre').textContent = 'Les comptes de ' + j.nom; $('supprimer').textContent = 'Supprimer ' + j.nom;
-    t.textContent = ''; [['Gagnés en jouant', c.jeu], ['Ajoutés par un parent', c.plus], ['Enlevés', c.moins], ['Solde', c.solde]].forEach(function (x) { var d = creer('div', x[0]); d.appendChild(creer('b', String(x[1]))); t.appendChild(d); });
-    $('juste').textContent = c.juste ? 'Compte juste : ' + c.jeu + ' + ' + c.plus + ' − ' + c.moins + ' = ' + c.solde + '.' : 'Attention : les lignes ne donnent pas le solde attendu. Une partie du compte a été abîmée.'; $('juste').className = c.juste ? 'note' : 'alerte';
+    t.textContent = ''; [['Gagnés en jouant', c.jeu], ['Ajoutés par un parent', c.plus], ['Perdus sur des erreurs', c.faute], ['Enlevés par un parent', c.moins], ['Solde', c.solde]].forEach(function (x) { var d = creer('div', x[0]); d.appendChild(creer('b', String(x[1]))); t.appendChild(d); });
+    $('juste').textContent = c.juste ? 'Compte juste : ' + c.jeu + ' + ' + c.plus + ' − ' + c.faute + ' − ' + c.moins + ' = ' + c.solde + '.' : 'Attention : les lignes ne donnent pas le solde attendu. Une partie du compte a été abîmée.'; $('juste').className = c.juste ? 'note' : 'alerte';
     var tous = {}; c.lignes.forEach(function (x) { tous[cleMois(x.t)] = 1; }); var s = $('mois'); s.textContent = ''; s.appendChild(new Option('Tout', '')); Object.keys(tous).sort().reverse().forEach(function (k) { s.appendChild(new Option(nomMois(k), k)); }); s.value = mois;
     var l = c.lignes.filter(function (x) { return !mois || cleMois(x.t) === mois; }).reverse(), b = $('lignes'); b.textContent = '';
     l.slice(0, combien).forEach(function (x) {
@@ -58,16 +58,21 @@
       if (x.q !== 'annule' && !x.annulee) { var y = bouton('Annuler', function () { if (J.annuler(choisi, x.n)) { montrer(); message('La ligne ' + x.n + ' est annulée : une ligne inverse a été ajoutée.'); } else message('Impossible d’annuler : le solde passerait sous zéro.'); }); y.setAttribute('aria-label', 'Annuler la ligne ' + x.n); a.appendChild(y); } else a.className += ' vide';
       r.appendChild(a); b.appendChild(r);
     });
-    if (!mois && (c.report.jeu || c.report.plus || c.report.moins) && l.length <= combien) { var r = creer('tr'), rs = c.report.jeu + c.report.plus - c.report.moins; r.appendChild(creer('td', '')); r.appendChild(creer('td', 'Report des lignes plus anciennes', 'm')); r.appendChild(creer('td', '+' + (c.report.jeu + c.report.plus), 'n gain')); r.appendChild(creer('td', '−' + c.report.moins, 'n perte')); r.appendChild(creer('td', String(rs), 'n s')); r.appendChild(creer('td', '')); b.appendChild(r); }
+    if (!mois && (c.report.jeu || c.report.plus || c.report.moins || c.report.faute) && l.length <= combien) { var r = creer('tr'), rp = c.report.moins + c.report.faute, rs = c.report.jeu + c.report.plus - rp; r.appendChild(creer('td', '')); r.appendChild(creer('td', 'Report des lignes plus anciennes', 'm')); r.appendChild(creer('td', '+' + (c.report.jeu + c.report.plus), 'n gain')); r.appendChild(creer('td', '−' + rp, 'n perte')); r.appendChild(creer('td', String(rs), 'n s')); r.appendChild(creer('td', '')); b.appendChild(r); }
     if (!b.children.length) { var vide = creer('tr'), d = creer('td', 'Aucun mouvement pour le moment.', 'm'); d.colSpan = 6; vide.appendChild(d); b.appendChild(vide); }
     $('encore').hidden = l.length <= combien;
+    // ce que l'enfant sait en calcul : c'est ce qui décide des points
+    var sv = $('savoirs'), vus = Calcul.bilan(choisi).filter(function (x) { return x.vu; }).reverse(); sv.textContent = ''; $('sTitre').textContent = 'Ce que ' + j.nom + ' sait en calcul';
+    $('sTexte').textContent = vus.length ? 'Une réponse juste rapporte jusqu’à 5 points quand le calcul est nouveau, puis de moins en moins, et rien quand il est su. Une erreur ne coûte rien quand on apprend, et jusqu’à 3 points (1 avant 6 ans) sur un calcul déjà su.' : 'Rien encore : les calculs du Sentier, des dragons et des potions s’inscriront ici.';
+    vus.forEach(function (x) { var r = creer('tr'), v = Calcul.gain(x.h), t = creer('td'), g = creer('span', x.m >= 0.8 ? 'Su' : x.m >= 0.5 ? 'Presque su' : 'En train d’apprendre'); r.appendChild(creer('td', x.nom)); t.appendChild(g); r.appendChild(t); r.appendChild(creer('td', String(x.justes), 'n')); r.appendChild(creer('td', String(x.erreurs), 'n')); r.appendChild(creer('td', v ? '+' + v : '0', 'n')); sv.appendChild(r); });
+    sv.parentNode.hidden = !vus.length;
   }
   $('mois').onchange = function () { mois = this.value; combien = 40; montrer(); }; $('encore').onclick = function () { combien += 100; montrer(); };
   function telecharger(nom, type, texte) { var u = URL.createObjectURL(new Blob([texte], { type: type })), a = creer('a'); a.href = u; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
   function fichier(t) { return t.normalize('NFD').replace(/[^\w-]+/g, '').toLowerCase() || 'joueur'; }
   $('csv').onclick = function () {
     var j = J.un(choisi), c = J.compte(choisi), r = c.report, l = [['Ligne', 'Date', 'Motif', 'Gagné', 'Enlevé', 'Solde']];
-    if (!mois && (r.jeu || r.plus || r.moins)) l.push([r.n, '', 'Report', r.jeu + r.plus, r.moins, r.jeu + r.plus - r.moins]);
+    if (!mois && (r.jeu || r.plus || r.moins || r.faute)) l.push([r.n, '', 'Report', r.jeu + r.plus, r.moins + r.faute, r.jeu + r.plus - r.moins - r.faute]);
     c.lignes.forEach(function (x) { if (!mois || cleMois(x.t) === mois) l.push([x.n, quand(x.t), x.m, x.p > 0 ? x.p : '', x.p < 0 ? -x.p : '', x.s]); });
     telecharger('points-' + fichier(j.nom) + (mois ? '-' + mois : '') + '.csv', 'text/csv;charset=utf-8', '\ufeff' + l.map(function (x) { return x.map(function (v) { v = String(v); if (/^[=+@-]/.test(v)) v = '\u2019' + v; return '"' + v.replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n'));
   };

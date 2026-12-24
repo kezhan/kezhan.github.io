@@ -1080,7 +1080,7 @@ function demarrer(gltf) {
     memoire(l.nom);
     noterDepart(l);
     taire();
-    location.href = l.url;
+    location.href = window.Joueurs ? Joueurs.adresse(l.url) : l.url;
   }
   /* Au doigt, de loin, les lieux sont parfois trop serrés pour qu'on vise juste (un téléphone montre toute l'île
    * dans la largeur d'une main). Si un autre lieu est à moins d'un doigt de celui qu'on touche, la vue s'approche

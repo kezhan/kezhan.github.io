@@ -692,6 +692,8 @@
     J.fini = true; J.bloque = true; J.surValider = null;
     var premier = !J.erreur, t = document.querySelector('#vue .trou');
     if (t) { t.textContent = typeof J.ex.rep === 'number' ? J.ex.rep : t.textContent; t.classList.remove('vide'); t.classList.add('bon'); }
+    var x = J.ex, su = x.t === 'double' ? [x.n, '+', x.n] : x.t === 'division' ? [x.total, '÷', x.parts] : x.b && /^(groupes|rect|fois|tourne|trou)$/.test(x.t) ? [x.a, '×', x.b] : null;
+    if (x.t === 'trou') su = [x.a, '×', x.rep]; if (su && window.Calcul) Calcul.dit(su[0], su[1], su[2], premier && !J.indice);      // les points du joueur dépendent de ce qu'il sait déjà
     humeur('joie'); $('scene').classList.add('gagne'); taire();
     if (J.mode === 'tableau') { suiteTableau(premier); return; }
     // À 4 ans, où l'on choisit parmi quelques nombres : après une erreur, la réussite suivante sert à se rattraper (pas d'étoile,

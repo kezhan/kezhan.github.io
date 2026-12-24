@@ -10,11 +10,14 @@
  *   cookie joueur_ID      une copie du personnage et de son solde, gardée 400 jours (le plus long permis) et renouvelée à chaque
  *                         visite ; elle ne part que vers le dossier joueurs/. Elle sert si la mémoire des jeux a été effacée.
  *
- * Les points : une réussite nouvelle dans un jeu = 10 ; une mission refaite = 3, cinq fois par jour et par jeu au plus. */
+ *   joueurs-savoirs-ID    ce que le joueur sait déjà en calcul (calcul.js)
+ *
+ * L'âge se choisit de 3 à 12 ans. Les jeux ont deux niveaux : le joueur entre directement dans le sien (5 ans et moins, ou 6 ans et plus), sans question.
+ * Les points : une réussite nouvelle dans un jeu = 5 (3 dès 9 ans) ; une mission refaite = 1, une fois par jour et par jeu. Les calculs ont leur propre règle (calcul.js). */
 (function () {
   'use strict';
-  var CLE = 'joueurs-v1', COMPTE = 'joueurs-compte-', SAC = 'joueurs-sac-', TRANSIT = 'joueurs-transit', JOURS = 400;
-  var REUSSITE = 10, REFAIT = 3, REFAIT_MAX = 5, LIGNES_MAX = 3000;
+  var CLE = 'joueurs-v1', COMPTE = 'joueurs-compte-', SAC = 'joueurs-sac-', SAVOIRS = 'joueurs-savoirs-', TRANSIT = 'joueurs-transit', JOURS = 400;
+  var REUSSITE = 5, REFAIT = 1, REFAIT_MAX = 1, AGE_MIN = 3, AGE_MAX = 12, LIGNES_MAX = 3000;
   // les parties à ranger quand on change de joueur : la clé de chaque jeu, seule ou suivie de « -quelque chose ». Rien d'autre sur le site n'est
   // touché (Académia et l'Île aux Mots ont déjà leurs propres enfants). Un nouveau jeu s'ajoute ici ; verifier.js signale un oubli.
   var PARTIES = {}; ('aeroport-v1 atelier-du-peintre-1 atelier-du-peintre-dessins atelier-du-peintre-feuille atelier-formes cahier-ecriture calendrier-avent cartes-age cartes-album'
@@ -88,11 +91,13 @@
 
   /* ---------- la liste ---------- */
   function propre(nom) { return String(nom == null ? '' : nom).replace(/[<>&"\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); }
+  function ageJuste(a) { a = entier(a) || 4; return String(Math.max(AGE_MIN, Math.min(AGE_MAX, a))); }
+  function palier(j) { return +j.age <= 5 ? '4' : '7'; }                        // le niveau des jeux qui convient à cet âge
   function tout() {
     var d = S && lire(CLE, null), vus = {};
     if (!d || !Array.isArray(d.liste)) return { actif: '', liste: [] };
     d.liste = d.liste.filter(function (j) { return j && /^[a-z0-9]{3,12}$/.test(j.id) && !vus[j.id] && (vus[j.id] = 1); }).map(function (j) {
-      return { id: j.id, nom: propre(j.nom) || 'Joueur', perso: ANIMAUX[j.perso] ? j.perso : 'renard', couleur: COULEURS.indexOf(j.couleur) >= 0 ? j.couleur : COULEURS[0], age: String(j.age) === '7' ? '7' : '4', tenue: j.tenue && typeof j.tenue === 'object' ? j.tenue : {} };
+      return { id: j.id, nom: propre(j.nom) || 'Joueur', perso: ANIMAUX[j.perso] ? j.perso : 'renard', couleur: COULEURS.indexOf(j.couleur) >= 0 ? j.couleur : COULEURS[0], age: ageJuste(j.age), tenue: j.tenue && typeof j.tenue === 'object' ? j.tenue : {} };
     });
     if (!vus[d.actif]) d.actif = '';
     return { actif: d.actif, liste: d.liste };
@@ -102,24 +107,24 @@
 
   /* ---------- la comptabilité ----------
    * Chaque mouvement est une ligne qu'on n'efface jamais : { n numéro, t date, p points (+ ou -), q sorte, m motif, j jeu, s solde après, a ligne annulée }.
-   * q : 'jeu' gagné en jouant, 'plus' donné par un parent, 'moins' retiré par un parent, 'annule' l'écriture inverse d'une ligne, 'report' retrouvé.
+   * q : 'jeu' gagné en jouant, 'faute' perdu sur une erreur facile, 'plus' donné par un parent, 'moins' retiré par un parent, 'annule' l'écriture inverse d'une ligne, 'report' retrouvé.
    * Une erreur se corrige par une écriture inverse, comme dans un vrai livre. Le solde ne descend jamais sous zéro.
    * Les plus vieilles lignes (au-delà de 3000) sont additionnées dans « report ». */
   function livre(id) {
     var c = S && lire(COMPTE + id, null), r = c && c.report && typeof c.report === 'object' ? c.report : {};
-    return { report: { n: Math.max(0, entier(r.n)), jeu: Math.max(0, entier(r.jeu)), plus: Math.max(0, entier(r.plus)), moins: Math.max(0, entier(r.moins)) },
+    return { report: { n: Math.max(0, entier(r.n)), jeu: Math.max(0, entier(r.jeu)), plus: Math.max(0, entier(r.plus)), moins: Math.max(0, entier(r.moins)), faute: Math.max(0, entier(r.faute)) },
       lignes: (c && Array.isArray(c.lignes) ? c.lignes : []).filter(function (l) { return l && isFinite(l.p) && isFinite(l.n); }) };
   }
   function compte(id) {
-    var l = livre(id), r = l.report, t = { jeu: r.jeu, plus: r.plus, moins: r.moins }, par = {}, s = r.jeu + r.plus - r.moins, juste = s >= 0, avant = r.n;
+    var l = livre(id), r = l.report, t = { jeu: r.jeu, plus: r.plus, moins: r.moins, faute: r.faute }, par = {}, s = r.jeu + r.plus - r.moins - r.faute, juste = s >= 0, avant = r.n;
     l.lignes.forEach(function (x) {
       par[x.n] = x; s += x.p;
       if (x.s !== s || x.n !== avant + 1) juste = false; avant = x.n;
       if (x.q === 'annule') { var o = par[x.a]; if (o) { t[o.q === 'report' ? 'plus' : o.q] -= Math.abs(o.p); o.annulee = true; } else juste = false; }
-      else if (x.q === 'moins') t.moins -= x.p; else t[x.q === 'jeu' ? 'jeu' : 'plus'] += x.p;
+      else if (x.q === 'moins' || x.q === 'faute') t[x.q] -= x.p; else t[x.q === 'jeu' ? 'jeu' : 'plus'] += x.p;
     });
-    if (t.jeu + t.plus - t.moins !== s) juste = false;
-    return { solde: s, jeu: t.jeu, plus: t.plus, moins: t.moins, gagne: t.jeu + t.plus, lignes: l.lignes, report: r, juste: juste };
+    if (t.jeu + t.plus - t.moins - t.faute !== s) juste = false;
+    return { solde: s, jeu: t.jeu, plus: t.plus, moins: t.moins, faute: t.faute, gagne: t.jeu + t.plus, lignes: l.lignes, report: r, juste: juste };
   }
   function mouvement(id, points, sorte, motif, plus) {
     points = entier(points); if (!S || !points || !un(id)) return null;
@@ -139,11 +144,11 @@
     vieux.forEach(function (x) { noms[x.n] = x; });
     l.lignes.forEach(function (x) { if (x.q === 'annule' && noms[x.a]) { noms[x.a].garder = 1; } });
     vieux.forEach(function (x) {
-      if (x.q === 'annule') { var o = noms[x.a]; if (o) r[o.q === 'jeu' ? 'jeu' : o.q === 'moins' ? 'moins' : 'plus'] -= Math.abs(o.p); }
-      else if (x.q === 'moins') r.moins -= x.p; else r[x.q === 'jeu' ? 'jeu' : 'plus'] += x.p;
+      if (x.q === 'annule') { var o = noms[x.a]; if (o) r[o.q === 'jeu' || o.q === 'moins' || o.q === 'faute' ? o.q : 'plus'] -= Math.abs(o.p); }
+      else if (x.q === 'moins' || x.q === 'faute') r[x.q] -= x.p; else r[x.q === 'jeu' ? 'jeu' : 'plus'] += x.p;
       r.n = x.n;
     });
-    l.lignes.forEach(function (x) { if (x.q === 'annule' && noms[x.a]) { x.q = noms[x.a].q === 'moins' ? 'plus' : 'moins'; x.m = 'Correction : ' + x.m; delete x.a; } });
+    l.lignes.forEach(function (x) { if (x.q === 'annule' && noms[x.a]) { x.q = noms[x.a].p < 0 ? 'plus' : 'moins'; x.m = 'Correction : ' + x.m; delete x.a; } });
   }
   function annuler(id, n) {
     var c = compte(id), o = c.lignes.filter(function (x) { return x.n === n; })[0];
@@ -153,7 +158,7 @@
 
   /* ---------- la copie dans un cookie ---------- */
   function cookie(nom, v, jours) { try { document.cookie = nom + '=' + encodeURIComponent(v) + '; path=' + CHEMIN + '; max-age=' + Math.round(jours * 86400) + '; samesite=lax' + (location.protocol === 'https:' ? '; secure' : ''); } catch (e) { /* cookies refusés */ } }
-  function copier(id) { var j = un(id), c; if (!j) return; c = compte(id); cookie('joueur_' + id, JSON.stringify([1, j.nom, j.perso, COULEURS.indexOf(j.couleur), j.age, c.jeu, c.plus, c.moins, j.tenue]), JOURS); }
+  function copier(id) { var j = un(id), c; if (!j) return; c = compte(id); cookie('joueur_' + id, JSON.stringify([1, j.nom, j.perso, COULEURS.indexOf(j.couleur), j.age, c.jeu, c.plus, c.moins, j.tenue, c.faute]), JOURS); }
   function copierTout() { var d = tout(); d.liste.forEach(function (j) { copier(j.id); }); if (d.liste.length) cookie('joueur_actif', d.actif, JOURS); }
   // ne se lit que dans joueurs/ : si la mémoire est vide et qu'il reste des cookies, les joueurs reviennent avec leur solde
   function retrouver() {
@@ -163,10 +168,10 @@
       var i = m.indexOf('='), nom = m.slice(0, i), v;
       try { v = decodeURIComponent(m.slice(i + 1)); if (nom === 'joueur_actif') { a = v; return; } if (!/^joueur_[a-z0-9]{3,12}$/.test(nom)) return; v = JSON.parse(v); } catch (e) { return; }
       if (!Array.isArray(v) || v[0] !== 1) return;
-      l.push({ id: nom.slice(7), nom: v[1], perso: v[2], couleur: COULEURS[v[3]], age: v[4], tenue: v[8], p: [v[5], v[6], v[7]].map(function (x) { return Math.max(0, entier(x)); }) });
+      l.push({ id: nom.slice(7), nom: v[1], perso: v[2], couleur: COULEURS[v[3]], age: v[4], tenue: v[8], p: [v[5], v[6], v[7], v[9]].map(function (x) { return Math.max(0, entier(x)); }) });
     });
     if (!l.length) return 0;
-    l.forEach(function (j) { var p = j.p; delete j.p; if (p[2] > p[0] + p[1]) p[2] = p[0] + p[1]; if (!S.getItem(COMPTE + j.id)) ecrire(COMPTE + j.id, { report: { n: 0, jeu: p[0], plus: p[1], moins: p[2] }, lignes: [] }); });
+    l.forEach(function (j) { var p = j.p; delete j.p; if (p[2] + p[3] > p[0] + p[1]) { p[2] = Math.min(p[2], p[0] + p[1]); p[3] = p[0] + p[1] - p[2]; } if (!S.getItem(COMPTE + j.id)) ecrire(COMPTE + j.id, { report: { n: 0, jeu: p[0], plus: p[1], moins: p[2], faute: p[3] }, lignes: [] }); });
     ecrire(CLE, { actif: l.some(function (j) { return j.id === a; }) ? a : l[0].id, liste: l });
     return l.length;
   }
@@ -184,11 +189,11 @@
   function choisir(id) {
     var d = tout(); if (!S || !un(id)) return false; if (d.actif === id) return true;
     var t = { de: d.actif, vers: id, sorti: false }; ecrire(TRANSIT, t); deplacer(t);
-    var j = un(id); if (S.getItem('jeux-age') === null) ecrire('jeux-age', j.age); if (S.getItem('cartes-age') === null) ecrire('cartes-age', j.age);
-    return true;
+    accorder(); return true;
   }
+  function accorder() { var j = actif(); if (j) ['jeux-age', 'cartes-age'].forEach(function (k) { if (S.getItem(k) !== palier(j)) ecrire(k, palier(j)); }); }     // le sommaire et les cartes suivent l'âge du joueur
   function creer(o) {
-    if (!S) return null; var d = tout(), id = 'j' + Date.now().toString(36).slice(-6) + Math.floor(Math.random() * 36).toString(36);
+    if (!S) return null; var d = tout(), id; do id = 'j' + Date.now().toString(36).slice(-6) + Math.floor(Math.random() * 1296).toString(36); while (un(id));
     if (d.liste.length >= 8) return null;
     d.liste.push({ id: id, nom: propre(o.nom) || 'Joueur', perso: o.perso, couleur: o.couleur, age: o.age, tenue: {} });
     if (!ecrire(CLE, d)) return null;
@@ -198,11 +203,11 @@
   }
   function modifier(id, o) {
     var d = tout(); d.liste.forEach(function (j) { if (j.id === id) ['nom', 'perso', 'couleur', 'age', 'tenue'].forEach(function (k) { if (o[k] !== undefined) j[k] = o[k]; }); });
-    ecrire(CLE, d); copier(id); return un(id);
+    ecrire(CLE, d); copier(id); accorder(); return un(id);
   }
   function supprimer(id) {
     var d = tout(), a = d.actif === id; d.liste = d.liste.filter(function (j) { return j.id !== id; }); if (a) d.actif = '';
-    cles().forEach(function (k) { if (k === COMPTE + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
+    cles().forEach(function (k) { if (k === COMPTE + id || k === SAVOIRS + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
     ecrire(CLE, d); cookie('joueur_' + id, '', 0); if (a && d.liste.length) choisir(d.liste[0].id); if (!d.liste.length) cookie('joueur_actif', '', 0);
   }
 
@@ -236,7 +241,7 @@
     var n = niveau(compte(j.id).gagne).n; if (!mouvement(j.id, points, 'jeu', motif, { j: JEU })) return;
     var m = niveau(compte(j.id).gagne).n; annoncer(j, points, m > n ? m : 0);
   }
-  function reussite() { var t = Date.now(); clearTimeout(attente); if (t - dernier < 6000) return; dernier = t; gagner(REUSSITE, titre()); }   // une même réussite s'écrit souvent en deux ou trois fois
+  function reussite() { var t = Date.now(); clearTimeout(attente); if (t - dernier < 6000) return; dernier = t; var j = actif(); gagner(j && +j.age >= 9 ? 3 : REUSSITE, titre()); }   // une même réussite s'écrit souvent en deux ou trois fois
   // appelé par cartes/paquet.js à la fin d'une mission : si rien de nouveau ne s'écrit, c'est une mission refaite
   // neuve : la première fois que cette mission donne son paquet ; c'est une réussite entière, même si la partie enregistrée ne le montre pas
   function mission(neuve) {
@@ -269,7 +274,7 @@
       document.body.appendChild(mot);
     }
     var h = HABITS.filter(function (x) { return x[0] === n; })[0], p = (mot.shadowRoot || mot).querySelector('p');
-    p.innerHTML = dessin(j, 'tete') + '<span>+' + points + '</span>' + (h ? '<small>Niveau ' + n + ' ! Tu gagnes ' + h[3] + '.</small>' : '<small>points</small>');
+    p.innerHTML = dessin(j, 'tete') + '<span>' + (points < 0 ? '−' + -points : '+' + points) + '</span>' + (h ? '<small>Niveau ' + n + ' ! Tu gagnes ' + h[3] + '.</small>' : '<small>' + (Math.abs(points) > 1 ? 'points' : 'point') + '</small>');
     mot.hidden = false; clearTimeout(finMot); finMot = setTimeout(function () { mot.hidden = true; }, h ? 5000 : 2600);
   }
 
@@ -277,16 +282,52 @@
   function pastille(lieu) {
     if (!S || !lieu) return; var a = document.createElement('a'), j = actif();
     a.href = ICI; a.className = 'qui-joue'; a.style.cssText = 'display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 16px 0 8px;border:3px solid #1d2340;border-radius:30px;background:#fff8ec;color:#1d2340;font:800 18px/1.1 "Baloo 2",system-ui,sans-serif;text-decoration:none;white-space:nowrap';
-    if (j) { var s = compte(j.id).solde; a.innerHTML = '<span style="width:38px;height:42px;display:block">' + dessin(j, 'tete') + '</span><span></span>'; a.lastChild.textContent = j.nom + ' · ' + s + (s > 1 ? ' points' : ' point'); a.setAttribute('aria-label', j.nom + ', ' + s + ' points. Changer de joueur'); }
+    if (j) { accorder(); var s = compte(j.id).solde; a.innerHTML = '<span style="width:38px;height:42px;display:block">' + dessin(j, 'tete') + '</span><span></span>'; a.lastChild.textContent = j.nom + ' · ' + s + (s > 1 ? ' points' : ' point'); a.setAttribute('aria-label', j.nom + ', ' + s + ' points. Changer de joueur'); }
     else { a.style.paddingLeft = '16px'; a.textContent = 'Qui joue ?'; }
     lieu.appendChild(a); return a;
   }
 
+  /* ---------- l'âge : on entre dans son niveau sans le choisir ----------
+   * Avec un joueur, le jeu ne montre que l'entrée qui convient à son âge, avec le mot « Jouer ». Sans joueur (mémoire refusée, lien direct),
+   * les deux entrées restent et disent leur vraie étendue : « 3 à 5 ans » et « 6 ans et plus ». */
+  var ENTREES = ':is(.ages,.portes,.choix,#ages,#portes)>', GRAND = ':is([data-age="7"],#age7)', PETIT = ':is([data-age="4"],#age4)';
+  function entrees() {
+    var j = actif(), p = j ? palier(j) : '', lieux = [];
+    function ecrit(b, a) {
+      var mot = j ? 'Jouer' : a === '4' ? '3 à 5 ans' : '6 ans et plus', l = [], w = document.createTreeWalker(b, 4), n;
+      while ((n = w.nextNode())) l.push(n);
+      for (var i = 0; i < l.length; i++) {
+        var t = l[i].nodeValue.trim(), s = l[i + 1] ? l[i + 1].nodeValue.trim() : '';
+        if (t === a + ' ans' || t === a + '\u00a0ans') { l[i].nodeValue = mot; b.setAttribute('data-entree', '1'); if (j) tenir(b, l[i]); return; }
+        if (t === a && s === 'ans') { l[i].nodeValue = mot; l[i + 1].nodeValue = ''; b.setAttribute('data-entree', '2'); tenir(b, l[i]); return; }
+      }
+    }
+    function tenir(b, n) {      // le mot « Jouer » est plus long que « 4 » : on le rapetisse s'il dépasse de son bouton
+      var r = document.createRange(), l = b.getBoundingClientRect(), t; r.selectNodeContents(n); t = r.getBoundingClientRect();
+      if (n.parentNode === b || !t.width || !b.offsetWidth) return; var z = l.width / b.offsetWidth, place = (l.right - 14 * z - Math.max(t.left, l.left)) , f = (t.left + t.right) / 2 - (l.left + l.right) / 2;
+      if (Math.abs(f) < 12) place = l.width - 28 * z; if (t.width > place && n.parentNode.style) n.parentNode.style.fontSize = Math.max(18, Math.floor(parseFloat(getComputedStyle(n.parentNode).fontSize) * place / t.width)) + 'px';
+    }
+    function faire() { ['4', '7'].forEach(function (a) { [].forEach.call(document.querySelectorAll(ENTREES + (a === '4' ? PETIT : GRAND)), function (b) {
+      ecrit(b, a); var e = b.getAttribute('aria-label'); if (e && /\b[47] ans\b/.test(e)) b.setAttribute('aria-label', e.replace(/(à |niveau |pour (les )?)?[47] ans/, j ? 'à ton niveau' : a === '4' ? 'de 3 à 5 ans' : 'à 6 ans et plus'));
+      if (lieux.indexOf(b.parentNode) < 0) { lieux.push(b.parentNode); if (window.MutationObserver) new MutationObserver(faire).observe(b.parentNode, { childList: true, subtree: true }); }
+    }); }); }
+    if (p) { document.documentElement.setAttribute('data-palier', p); var s = document.createElement('style'); s.textContent = ENTREES + (p === '4' ? GRAND : PETIT) + '{display:none!important}' + ENTREES + '*{margin-inline:auto!important}:is(.ages,.portes,.choix,#ages,#portes):has(>[data-entree]){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}' + ENTREES + '[data-entree]{flex:0 1 420px!important}'; (document.head || document.documentElement).appendChild(s); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', faire); else faire();
+    window.addEventListener('load', function () { faire(); setTimeout(faire, 1500); });
+  }
+  // depuis le sommaire ou l'île : sans joueur, on passe d'abord par « Qui joue ? », qui ouvre ensuite le jeu demandé
+  function adresse(url) {
+    var d = (/(?:^|\/)(jeu-[\w-]+)\//.exec(url) || [])[1], sans = false; try { sans = !!sessionStorage.getItem('joueurs-sans'); } catch (e) { /* pas de session */ }
+    return !S || !d || sans || actif() ? url : ICI + '?jeu=' + d;
+  }
+
+  if (S && /\/jeux\/(?:[\w-]+\.html)?$/.test(location.pathname)) document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href*="jeu-"]'); if (a) a.href = adresse(a.href); }, true);
+  if (S && JEU) entrees();
   if (S) {
     var reste = lire(TRANSIT, null); if (reste && reste.vers && un(reste.vers)) deplacer(reste);
     var jourCopie = new Date().toDateString(); if (tout().liste.length && S.getItem('joueurs-copie') !== jourCopie) { copierTout(); ecrire('joueurs-copie', jourCopie); }     // le cookie repart pour 400 jours
     window.addEventListener('storage', function (e) { if (e.key === CLE && JEU && tout().actif !== actifIci) location.reload(); });
   }
   window.Joueurs = { possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
-    compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, pastille: pastille, mission: mission, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres };
+    compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, pastille: pastille, mission: mission, annoncer: annoncer, palier: palier, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres };
 })();

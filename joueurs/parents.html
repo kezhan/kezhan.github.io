@@ -8,6 +8,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script src="joueurs.js"></script>
+<script src="calcul.js"></script>
 </head>
 <body>
 <main>
@@ -37,6 +38,7 @@
       <div class="tableau"><table class="cp"><thead><tr><th>Date</th><th>Motif</th><th class="n">Gagné</th><th class="n">Enlevé</th><th class="n">Solde</th><th></th></tr></thead><tbody id="lignes"></tbody></table></div>
       <button type="button" id="encore" style="margin-top:12px" hidden>Voir plus</button>
     </section>
+    <section class="carte"><h2 id="sTitre"></h2><p class="note" id="sTexte"></p><div class="tableau"><table><thead><tr><th>Calcul</th><th>Niveau</th><th class="n">Justes</th><th class="n">Erreurs</th><th class="n">Vaut</th></tr></thead><tbody id="savoirs"></tbody></table></div></section>
     <section class="carte"><h2>Ce joueur</h2><div class="rang"><button type="button" id="supprimer"></button></div></section>
   </div>
   <section class="carte" style="margin-top:18px">

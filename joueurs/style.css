@@ -30,6 +30,7 @@ button:disabled { opacity: .45; cursor: default; }
 .choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; } .choix button { padding: 6px; border-color: transparent; background: #fff; } .choix svg { width: 70px; height: 76px; }
 .choix button[aria-pressed="true"], .couleurs button[aria-pressed="true"], .deux button[aria-pressed="true"] { border-color: var(--encre); background-color: var(--c, #ffe9b0); box-shadow: 0 0 0 4px var(--or); }
 .couleurs { display: flex; flex-wrap: wrap; gap: 12px; } .couleurs button { width: 54px; min-height: 54px; padding: 0; border-radius: 50%; border-color: #fff; background: var(--c); }
+.annees { display: flex; flex-wrap: wrap; gap: 10px; } .annees button { width: 58px; min-height: 58px; padding: 0; font-size: 25px; } .annees button[aria-pressed="true"] { background: var(--or); box-shadow: 0 0 0 4px var(--encre); }
 input, select { min-height: 50px; padding: 0 14px; border: 3px solid var(--encre); border-radius: 14px; background: #fff; color: inherit; font: inherit; max-width: 100%; }
 label { font-weight: 800; }
 .journal { list-style: none; margin: 0; padding: 0; } .journal li { display: flex; gap: 14px; padding: 8px 2px; border-bottom: 2px solid #eadfc9; } .journal b { flex: 0 0 62px; text-align: right; }
