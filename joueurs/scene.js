@@ -42,7 +42,7 @@ function montrer(lieu, j) {
   if (!e) estrade(); if (e.c.parentNode !== lieu) { lieu.textContent = ''; lieu.appendChild(e.c); taille(); }
   const qui = j.perso, moi = ++demande;
   if (perso && pour === qui) { perso.vetir(j.tenue, j.couleur); return; }
-  creer(j, { calme }).then(p => { if (moi !== demande) return montrer(lieu, J.un(j.id) || j); if (perso) e.s.remove(perso.objet); perso = p; pour = qui; e.s.add(p.objet); lancer(); p.jouer('salue'); }).catch(() => { lieu.innerHTML = J.dessin(j); });
+  creer(j, { calme }).then(p => { if (moi !== demande) return; if (perso) e.s.remove(perso.objet); perso = p; pour = qui; e.s.add(p.objet); lancer(); p.jouer('salue'); }).catch(() => { lieu.innerHTML = J.dessin(j); });
 }
 function jouer(g) { if (perso) { vise = Math.round(vise / (2 * Math.PI)) * 2 * Math.PI - 0.3; perso.jouer(g); lancer(); } }
 
