@@ -33,9 +33,9 @@ window.EXPERIENCES = {
       { o: { a: 'fraise', b: 'pasteque' }, q: 'La fraise ou la pastèque : laquelle est la plus lourde ?', choix: [['fraise', 'La fraise', 'fraise'], ['pasteque', 'La pastèque', 'pasteque']], faire: 'Pose-les sur la balance, un de chaque côté.', pourquoi: 'La pastèque est bien plus lourde que la petite fraise.' },
       { o: { a: 'ballon', b: 'petanque' }, q: 'Le gros ballon ou la petite boule en métal : lequel est le plus lourd ?', choix: [['ballon', 'Le ballon', 'ballon'], ['petanque', 'La boule', 'petanque']], faire: 'Pose-les sur la balance, un de chaque côté.', pourquoi: 'La petite boule en métal est plus lourde que le gros ballon plein d’air. Le plus gros n’est pas toujours le plus lourd !' }] },
     { id: 'melange1', titre: 'Ça se mélange ?', icone: 'melange', sim: 'melange', libre: 1, carnet: 'Le sucre se dissout dans l’eau. Le sable retombe au fond, et l’huile remonte.', essais: [
-      { o: { produit: 'sucre' }, q: 'Le sucre dans l’eau : après, ça reste mélangé ou ça se sépare ?', choix: MP, faire: VERSE, pourquoi: 'On ne voit plus le sucre, mais il est toujours là : l’eau est sucrée. Le sucre s’est dissous.' },
-      { o: { produit: 'sable' }, q: 'Le sable dans l’eau : après, ça reste mélangé ou ça se sépare ?', choix: MP, faire: VERSE, pourquoi: 'Le sable tourne un moment, puis il retombe au fond du verre.' },
-      { o: { produit: 'huile' }, q: 'L’huile dans l’eau : après, ça reste mélangé ou ça se sépare ?', choix: MP, faire: VERSE, pourquoi: 'L’huile ne se mélange pas à l’eau : elle remonte et flotte dessus.' }] },
+      { o: { produit: 'sucre' }, q: 'Le sucre dans l’eau : à la fin, ça reste mélangé ou ça se sépare ?', choix: MP, faire: VERSE, pourquoi: 'On ne voit plus le sucre, mais il est toujours là : l’eau est sucrée. Le sucre s’est dissous.' },
+      { o: { produit: 'sable' }, q: 'Le sable dans l’eau : à la fin, ça reste mélangé ou ça se sépare ?', choix: MP, faire: VERSE, pourquoi: 'Le sable tourne un moment, puis il retombe au fond du verre.' },
+      { o: { produit: 'huile' }, q: 'L’huile dans l’eau : à la fin, ça reste mélangé ou ça se sépare ?', choix: MP, faire: VERSE, pourquoi: 'L’huile ne se mélange pas à l’eau : elle remonte et flotte dessus.' }] },
     { id: 'chaud', titre: 'Chaud ou froid ?', icone: 'thermo', sim: 'toucher', libre: 1, carnet: 'Le thermomètre monte quand c’est chaud. Il descend quand c’est froid.', essais: [
       { o: { objet: 'soupe' }, q: 'La soupe qui fume : chaud ou froid ?', choix: CF, faire: 'Pose le thermomètre sur la soupe.', pourquoi: 'La soupe est chaude : le rouge monte. Attention, ça brûle ! C’est un adulte qui la sert.' },
       { o: { objet: 'neige' }, q: 'Le bonhomme de neige : chaud ou froid ?', choix: CF, faire: 'Pose le thermomètre sur le bonhomme de neige.', pourquoi: 'La neige est froide : le thermomètre descend tout en bas.' },
@@ -57,9 +57,9 @@ window.EXPERIENCES = {
     { id: 'flaque', titre: 'La flaque au soleil', icone: 'part', sim: 'meteo', carnet: 'Au soleil, l’eau de la flaque s’évapore : elle part dans l’air.', essais: [
       { o: { mode: 'flaque' }, q: 'La flaque d’eau au soleil : va-t-elle s’en aller, ou rester là ?', choix: [['part', 'Elle s’en va', 'part'], ['reste', 'Elle reste', 'reste']], faire: 'Pousse le nuage pour que le soleil chauffe la flaque.', pourquoi: 'L’eau s’en va dans l’air, en morceaux si petits qu’on ne les voit pas. Mais toi, ne regarde jamais le Soleil !' }] },
     { id: 'melange2', titre: 'Encore des mélanges', icone: 'cuillere', sim: 'melange', libre: 1, carnet: 'Le sirop et le sel se mélangent à l’eau. Les petits cailloux restent au fond.', essais: [
-      { o: { produit: 'sirop' }, q: 'Le sirop dans l’eau : après, ça reste mélangé ou ça se sépare ?', choix: MP, faire: VERSE, pourquoi: 'Toute l’eau devient rose et sucrée. On goûte seulement si un adulte est d’accord.' },
-      { o: { produit: 'sel' }, q: 'Le sel dans l’eau : après, ça reste mélangé ou ça se sépare ?', choix: MP, faire: VERSE, pourquoi: 'On ne voit plus le sel, mais il est toujours là : l’eau est salée.' },
-      { o: { produit: 'gravier' }, q: 'Les petits cailloux dans l’eau : après, ça reste mélangé ou ça se sépare ?', choix: MP, faire: VERSE, pourquoi: 'Les petits cailloux se séparent de l’eau : ils restent au fond.' }] }
+      { o: { produit: 'sirop' }, q: 'Le sirop dans l’eau : à la fin, ça reste mélangé ou ça se sépare ?', choix: MP, faire: VERSE, pourquoi: 'Toute l’eau devient rose et sucrée. On goûte seulement si un adulte est d’accord.' },
+      { o: { produit: 'sel' }, q: 'Le sel dans l’eau : à la fin, ça reste mélangé ou ça se sépare ?', choix: MP, faire: VERSE, pourquoi: 'On ne voit plus le sel, mais il est toujours là : l’eau est salée.' },
+      { o: { produit: 'gravier' }, q: 'Les petits cailloux dans l’eau : à la fin, ça reste mélangé ou ça se sépare ?', choix: MP, faire: VERSE, pourquoi: 'Les petits cailloux se séparent de l’eau : ils restent au fond.' }] }
   ],
 
   7: [
