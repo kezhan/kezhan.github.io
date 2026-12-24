@@ -5,6 +5,7 @@
 var D = require('./donnees.js'), C = require('./cartes.js'), X;
 X = require('./dessins.js').TRESOR_DESSINS;
 var SERIES = 300, erreurs = 0, total = 0, tirages = 0;
+if (D.temp.length !== 4 || !D.temp.every(function (t) { return /\S+ [!…]? ?\S+ \S+/.test(t) && /[.]$/.test(t); })) { erreurs++; console.log('  FAUX chaud ou froid : à 4 ans, chaque température doit dire où est le trésor'); }
 var HAUT = { N: [0, -1], E: [1, 0], S: [0, 1], O: [-1, 0] }, ROSE = 'NESO';
 function dire(ok, quoi, detail) { total++; if (!ok) erreurs++; console.log((ok ? '  ok   ' : '  FAUX ') + quoi + (detail ? ' : ' + detail : '')); }
 function k(c) { return c[0] + ',' + c[1]; }

@@ -17,7 +17,7 @@
     tente: { le: 'la tente', f: 1 }, palmier: { le: 'le palmier' }, tonneau: { le: 'le tonneau' }, barque: { le: 'la barque', f: 1 }, feu: { le: 'le feu de camp' },
     rocher: { le: 'le rocher' }, coffre: { le: 'le coffre' }, table: { le: 'la table', f: 1 }, puits: { le: 'le puits' }
   };
-  var TEMP = ['Froid !', 'Tiède…', 'Chaud !', 'Tu brûles !'];
+  var TEMP = ['Froid ! Le trésor est loin.', 'Tiède… Tu peux te rapprocher.', 'Chaud ! Le trésor n’est pas loin.', 'Tu brûles ! Le trésor est juste à côté.'];
 
   // ---------- 7 ans : la légende et les points cardinaux ----------
   var SYMBOLES = {

@@ -273,7 +273,38 @@ async function jouerIle(page, age, i, taille) {
   return true;
 }
 
+// À 4 ans on ne lit pas : tout ce qui sert doit être dit, sans couper la phrase d'avant, et se réécouter
+async function voix(nav, base) {
+  dit('Scène : la voix à 4 ans');
+  var ctx = await nav.newContext({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' }); await preparer(ctx);
+  await ctx.addInitScript(function () {
+    window.__dit = [];
+    Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: function () { return []; }, cancel: function () { window.__dit.push('STOP'); }, speak: function (u) { window.__dit.push(u.text); }, addEventListener: function () {} } });
+  });
+  var page = await ctx.newPage(), s, d, i; tactile = false; ou = 'voix';
+  async function lu() { return page.evaluate(function () { var t = window.__dit; window.__dit = []; return t; }); }
+  function contient(t, re, quoi) { ok(t.some(function (x) { return re.test(x); }), 'voix : ' + quoi + ' (' + t.join(' | ') + ')'); }
+  await page.goto(base); await page.evaluate(function () { localStorage.clear(); localStorage.setItem('jeu-tresor', JSON.stringify({ muet: false, fait: { '4': [0, 1, 1, 1, 1, 1, 1, 1, 1, 1], '7': [] }, serie: { '4': 0, '7': 0 } })); }); await page.reload(); await lu();
+  await page.click('.badge[data-age="4"]'); contient(await lu(), /Touche le rond rouge.*numéro 1/, 'la carte des îles dit où toucher');
+  await page.click('#redireCarte'); contient(await lu(), /Touche le rond rouge/, 'la carte se réécoute');
+  await page.click('.ileB.prochaine'); await page.waitForTimeout(100); contient(await lu(), /^Touche l’image où/, 'la consigne est dite');
+  s = await etat(page); i = (s.def.reponse + 1) % s.def.choix.length;
+  await page.click('.image >> nth=' + i); d = await lu(); contient(d, /^Ici, .*Cherche/, 'l’erreur est expliquée'); contient(d, /qui brille/, 'l’image qui brille est nommée');
+  await page.waitForTimeout(400); await page.click('.image >> nth=' + s.def.reponse); await attendreSuite(page, 0); await page.waitForTimeout(400); d = await lu();
+  i = d.findIndex(function (x) { return /^Oui !/.test(x); });
+  ok(i >= 0 && d.slice(i + 1).indexOf('STOP') < 0 && d.slice(i + 1).some(function (x) { return /^Touche l’image/.test(x); }), 'voix : la consigne suivante attend la fin du bravo (' + d.join(' | ') + ')');
+  for (i = 1; i < 4; i++) { s = await etat(page); await J[s.def.type](page, s.def, false); await attendreSuite(page, i); }
+  await page.waitForTimeout(500); contient(await lu(), /coquillage.*Touche le rond vert/, 'le trésor et le rond vert sont nommés');
+  await page.click('#redireChute'); contient(await lu(), /coquillage/, 'le trésor se réécoute');
+  await page.click('#suite'); await page.waitForTimeout(500); d = await lu(); contient(d, /mousse des sables.*Touche le bouton jaune/, 'le brevet nomme le bouton du paquet');
+  await page.click('#redireFin'); contient(await lu(), /mousse des sables/, 'le brevet se réécoute');
+  await page.click('#son'); ok((await lu()).indexOf('STOP') >= 0, 'voix : couper le son fait taire la voix');
+  await page.click('#redireFin'); ok(!(await lu()).some(function (x) { return x !== 'STOP'; }), 'voix : son coupé, rien n’est dit');
+  await ctx.close();
+}
+
 async function scenes(nav, base) {
+  await voix(nav, base);
   dit('Scènes : brevet, paquet de cartes, nouvelles cartes, rechargement, clavier, sans mémoire');
   var ctx = await nav.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: false, reducedMotion: 'reduce' }); await preparer(ctx);
   var page = await ctx.newPage(), err = [], i;
