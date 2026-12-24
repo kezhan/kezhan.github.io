@@ -472,3 +472,19 @@ Règle des prononciations écrites : allemand standard (voix demandée : `de-DE`
 | ß après une voyelle longue ou une diphtongue | confirmé | [Doppel-s und scharfes s, Duden](https://www.duden.de/sprachwissen/rechtschreibregeln/doppel-s-und-scharfes-s) | extrait |
 | Igel = hérisson, Reh = chevreuil | confirmé | [hérisson](https://www.larousse.fr/dictionnaires/francais-allemand/h%C3%A9risson/39593), [chevreuil](https://www.larousse.fr/dictionnaires/francais-allemand/chevreuil/15089), Larousse | extrait |
 | Sens français des autres mots | non confirmé | relus, sans extrait cherché un par un : mots de base | — |
+
+## jeu-ecriture et jeu-lettres
+
+Les deux jeux apprennent les mêmes gestes ; `jeu-ecriture/verifier.js` contrôle les modèles des deux. Aucun modèle n’a dû être changé.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Cursive : boucles (b, f, h, k, l) au 3e interligne, t et d au 2e | confirmé (Éduscol le présente comme l’usage, avec d’autres hauteurs possibles) | [La forme des lettres, Éduscol](https://eduscol.education.gouv.fr/sites/default/files/document/ressc1ecritureforme-lettres456435pdf-74256.pdf), [Modèles d’écriture scolaire, Éduscol](https://eduscol.education.gouv.fr/sites/default/files/document/documentaccompagnementpolicesdecaracterescursivesv2295059pdf-76290.pdf) | extrait |
+| a, c, d, g, o, q : pas de trait d’attaque en début de mot | confirmé | [La forme des lettres, Éduscol](https://eduscol.education.gouv.fr/sites/default/files/document/ressc1ecritureforme-lettres456435pdf-74256.pdf) | extrait |
+| Barre du t et point du i : après le mot entier | confirmé | [Le geste d’écriture et la copie, Éduscol](https://eduscol.education.fr/document/14377/download) | extrait |
+| Le fil du mot continue devant une lettre ronde | non confirmé (Éduscol conseille au contraire de lever le crayon devant a, c, d, g, o, q ; les jeux relient les lettres) | [Le geste d’écriture et la copie, Éduscol](https://eduscol.education.fr/document/14377/download) | extrait |
+| Ronds tracés vers la gauche | non confirmé en toutes lettres (Éduscol dit seulement que 2, 3 et 5 tournent vers la droite, à l’inverse des lettres rondes) | [L’écriture, IEN de Chatou](https://ien-chatou.ac-versailles.fr/IMG/pdf/l_ecriture.pdf) | extrait |
+| E : le trait debout, puis les barres du haut, du milieu et du bas | confirmé | [Lettre capitale E, Tizofun](https://www.tizofun-education.com/ressources/exercice-decriture-de-la-lettre-capitale-e-en-maternelle-ms/) | extrait |
+| 4, 5 et 7 en plusieurs traits, les autres chiffres d’un seul | confirmé | [La forme des lettres, Éduscol](https://eduscol.education.gouv.fr/sites/default/files/document/ressc1ecritureforme-lettres456435pdf-74256.pdf) | extrait |
+| 4 : l’oblique et la barre, puis le trait debout ; 7 : la barre du haut, puis l’oblique | confirmé par une fiche de CP, non officielle | [Chiffres à tracer, Imprimer.org](https://imprimer.org/fiches-scolaires/chiffres-a-tracer/) | extrait |
+| Ordre des traits du T (debout d’abord), du F, du chapeau du 5 | non confirmé | cherché, aucun extrait ne le dit ; choix du jeu, à comparer avec l’école | — |
