@@ -439,3 +439,19 @@ Règle des prononciations écrites : anglais britannique (voix demandée : `en-G
 | penguin = manchot (pas pingouin) | confirmé | [penguin, Cambridge anglais-français](https://dictionary.cambridge.org/dictionary/english-french/penguin) | extrait |
 | sheep = mouton | confirmé | [sheep, Cambridge anglais-français](https://dictionary.cambridge.org/dictionary/english-french/sheep) | extrait |
 | Sens français des autres mots | non confirmé | relus, sans extrait cherché un par un : mots de base | — |
+
+## jeu-espagnol
+
+Règle des prononciations écrites : accent d’Espagne, comme la voix demandée (`es-ES`) ; « ç » = z, et c devant e ou i ; « ss » = s ; « rh » = jota ; « rr » roulé.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Accent d’Espagne : z et c doux se disent la langue entre les dents, autrement que le s | corrigé (« ss » partout → « ç » dans gracias, azul, cinco, diez, once à diecinueve, cerdo, pez, manzana, arroz, zumo, marzo, diciembre, hace) | [seseo, RAE](https://www.rae.es/dpd/seseo), [c, RAE](https://www.rae.es/dpd/c) | extrait |
+| Sons de azul, arroz et des autres mots | confirmé | [ipa-dict, es_ES](https://registry.npmjs.org/ipa-dict) | données |
+| Le seseo en Amérique, aux Canaries et dans une partie de l’Andalousie | confirmé | [El seseo y el ceceo, RAE](https://www.rae.es/buen-uso-espa%C3%B1ol/el-seseo-y-el-ceceo) | extrait |
+| oveja | corrigé (« le mouton » → « la brebis ») | [oveja, Larousse](https://www.larousse.fr/dictionnaires/espagnol-francais/oveja/210347) | extrait |
+| el agua, nom féminin | confirmé | [agua, RAE](https://www.rae.es/duda-linguistica/si-agua-es-femenino-por-que-se-dice-el-agua) | extrait |
+| manzana, naranja, fresa féminins ; plátano masculin | confirmé | [manzana](https://www.rae.es/diccionario-estudiante/manzana), [naranja](https://www.rae.es/dhle/naranja), [fresa](https://dle.rae.es/fresa), [plátano](https://www.rae.es/tdhle/pl%C3%A1tano), RAE | extrait |
+| sandía, piña féminins ; melocotón masculin | confirmé | [sandía](https://dle.rae.es/sand%C3%ADa), [piña](https://dle.rae.es/pi%C3%B1a), [melocotón](https://www.rae.es/diccionario-estudiante/melocot%C3%B3n), RAE | extrait |
+| pastel = gâteau, helado = glace, zumo = jus | confirmé | [pastel](https://www.larousse.fr/dictionnaires/espagnol-francais/pastel/211935), [helado](https://www.larousse.fr/dictionnaires/espagnol-francais/helado/194587), [zumo](https://www.larousse.fr/dictionnaires/espagnol-francais/zumo/235383), Larousse | extrait |
+| Genre de uva, limón, mano ; pluriel peces ; sens de vaso, largo, gallina et des mots de base | non confirmé | cherché pour les premiers, aucun extrait net ; les mots de base n’ont pas été cherchés un par un | — |

@@ -4,7 +4,8 @@
 //   2. l'orthographe : chaque mot de chaque phrase espagnole (données, phrases fabriquées par le jeu, phrases écrites dans jeu.js) doit être dans le lexique ;
 //   3. la ponctuation : tout « ? » a son « ¿ », tout « ! » a son « ¡ », les phrases commencent par une majuscule ;
 //   4. les accords : article et nom, « un / una », couleur et nom, « gusta / gustan », « cuesta / cuestan » ;
-//   5. les défis : une seule bonne réponse, des pièges tous différents d'elle, des images qui existent, des mots qu'on peut écrire avec le clavier du jeu.
+//   5. le sens de chaque mot, et sa prononciation écrite, qui doit suivre l'accent d'Espagne (« ç » pour z et c doux, « ss » pour s) ;
+//   6. les défis : une seule bonne réponse, des pièges tous différents d'elle, des images qui existent, des mots qu'on peut écrire avec le clavier du jeu.
 'use strict';
 var fs = require('fs'), path = require('path');
 var E = require('./donnees.js'), G = require('./dessins.js'), M = E.MOTS, TH = E.THEMES;
@@ -118,6 +119,34 @@ Object.keys(TH).forEach(function (t) { TH[t].forEach(function (id) { dit(M[id] &
   dit(ids.some(function (id) { return M[id].es === w; }), 'le mot « ' + w + ' » manque ou a perdu son accent');
 });
 dit(!ids.some(function (id) { return /^[A-ZÁÉÍÓÚÑ]/.test(M[id].es) && M[id].theme !== 'tiempo' && id !== 'espana'; }), 'majuscule en trop : en espagnol, les jours et les mois s’écrivent en minuscules');
+
+// ───────── le sens de chaque mot, relu dans les dictionnaires (voir outils-jeux/sources.md) ─────────
+var SENS = {}; ('hola=bonjour, salut|adios=au revoir|gracias=merci|porfavor=s’il te plaît|buenosdias=bonjour (le matin)|buenasnoches=bonne nuit|si=oui|no=non|rojo=rouge|azul=bleu|verde=vert|amarillo=jaune|' +
+  'naranja_c=orange|rosa=rose|morado=violet|blanco=blanc|negro=noir|marron=marron|n1=un|n2=deux|n3=trois|n4=quatre|n5=cinq|n6=six|n7=sept|n8=huit|n9=neuf|n10=dix|n11=onze|n12=douze|n13=treize|' +
+  'n14=quatorze|n15=quinze|n16=seize|n17=dix-sept|n18=dix-huit|n19=dix-neuf|n20=vingt|perro=le chien|gato=le chat|caballo=le cheval|vaca=la vache|cerdo=le cochon|gallina=la poule|pato=le canard|' +
+  'conejo=le lapin|oveja=la brebis|burro=l’âne|pajaro=l’oiseau|pez=le poisson|raton=la souris|mama=maman|papa=papa|hermano=le frère|hermana=la sœur|abuelo=le grand-père|abuela=la grand-mère|' +
+  'bebe=le bébé|manzana=la pomme|platano=la banane|naranja=l’orange|fresa=la fraise|pera=la poire|limon=le citron|sandia=la pastèque|pina=l’ananas|melocoton=la pêche|uvas=le raisin|pan=le pain|' +
+  'queso=le fromage|leche=le lait|huevo=l’œuf|tomate=la tomate|agua=l’eau|arroz=le riz|pollo=le poulet|chocolate=le chocolat|zumo=le jus de fruits|pastel=le gâteau|helado=la glace|' +
+  'sol=Il y a du soleil.|calor=Il fait chaud.|frio=Il fait froid.|viento=Il y a du vent.|llueve=Il pleut.|nieva=Il neige.|nublado=Il y a des nuages.|lunes=lundi|martes=mardi|miercoles=mercredi|' +
+  'jueves=jeudi|viernes=vendredi|sabado=samedi|domingo=dimanche|enero=janvier|febrero=février|marzo=mars|abril=avril|mayo=mai|junio=juin|julio=juillet|agosto=août|septiembre=septembre|' +
+  'octubre=octobre|noviembre=novembre|diciembre=décembre|globo=le ballon|sombrero=le chapeau|flor=la fleur|camiseta=le tee-shirt|nino=le petit garçon|nina=la petite fille|arana=l’araignée|' +
+  'montana=la montagne|espana=l’Espagne|manana=demain|guitarra=la guitare|elefante=l’éléphant|tigre=le tigre|leon=le lion|musica=la musique|megusta=j’aime|nomegusta=je n’aime pas|mano=la main').split('|').forEach(function (x) { x = x.split('='); SENS[x[0]] = x[1]; });
+ids.forEach(function (id) { dit(SENS[id] === M[id].fr, id + ' : « ' + M[id].es + ' » traduit « ' + M[id].fr + ' », sens relu « ' + SENS[id] + ' »'); });
+
+// ───────── la prononciation écrite suit l'orthographe, avec l'accent d'Espagne : on ramène les deux à la même suite de sons ─────────
+function sonsEcrits(t) {       // « A-çé BIÈNN-to » → aθebiento
+  return t.toLowerCase().replace(/[-,.!¡ ]/g, '').replace(/tch/g, 'C').replace(/gn/g, 'ñ').replace(/rh/g, 'X').replace(/gu(?=[eiéè])/g, 'g').replace(/ou/g, 'u').replace(/ç/g, 'Z').replace(/ss/g, 's').replace(/nn/g, 'n').replace(/mm/g, 'm').replace(/rr/g, 'r')
+    .replace(/[éè]/g, 'e').replace(/[ïy]/g, 'i');
+}
+function sonsEspagnols(t) {    // « Hace viento. » → aθebiento
+  return t.toLowerCase().replace(/méxico/, 'méjico').replace(/[-,.!¡¿? ]/g, '').replace(/á/g, 'a').replace(/é/g, 'e').replace(/í/g, 'i').replace(/ó/g, 'o').replace(/ú/g, 'u').replace(/ch/g, 'C').replace(/h/g, '').replace(/qu/g, 'k')
+    .replace(/z|c(?=[ei])/g, 'Z').replace(/c/g, 'k').replace(/j|g(?=[ei])/g, 'X').replace(/gu(?=[ei])/g, 'g').replace(/ll|y/g, 'i').replace(/v/g, 'b').replace(/rr/g, 'r');
+}
+function prononce(es, pron, ou) { dit(sonsEcrits(pron) === sonsEspagnols(es), ou + ' : « ' + es + ' » écrit « ' + pron + ' » (on lit ' + sonsEcrits(pron) + ', on attend ' + sonsEspagnols(es) + ')'); }
+ids.forEach(function (id) { prononce(M[id].es, M[id].pron, id); });
+E.FALSOS.forEach(function (q) { prononce(q.es, q.pron, 'faux ami'); });
+E.PAISES.forEach(function (p) { prononce(p[1], p[3], 'pays'); });
+E.COMPTINE.forEach(function (l) { prononce(l.es, l.pron, 'comptine'); });
 
 console.log('Les phrases des données');
 Object.keys(E.FRASES).forEach(function (k) { E.FRASES[k].forEach(function (q) { phrase(q[0], 'frase ' + k, { entiere: true }); dit(q[1] && q[0].split(' ').length >= 2 && q[0].split(' ').length <= 6, 'frase ' + k + ' : « ' + q[0] + ' » (de 2 à 6 mots, avec sa traduction)'); }); dit(E.FRASES[k].length >= 3, 'frases ' + k + ' : au moins trois'); });
