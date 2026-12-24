@@ -3,7 +3,7 @@
 // (double toucher, deux doigts, sauvegarde abîmée, stockage interdit, pas de voix, pas de paquet de cartes, rechargement,
 // mouvement réduit, son coupé). Sort avec le code 1 à la moindre anomalie.
 //   (depuis la racine du site)  python3 -m http.server 8811 &
-//   node jeu-microscope/outils/jouer.js [dossier des captures]      options : --vite (une taille)  --taille=390x844  --sans-epreuves  --sans-parcours
+//   node jeu-microscope/outils/jouer.js [dossier des captures]      options : --vite (une taille)  --taille=390x844  --sans-epreuves  --sans-parcours  --calme (mouvement réduit seul)
 // node jeu-microscope/outils/jouer.js --mesure   : fluidité, processeur ralenti 4 fois (JSON sur la sortie standard)
 'use strict';
 var fs = require('fs'), path = require('path');
@@ -89,7 +89,7 @@ async function finger(p) { if (!p.cdp) p.cdp = await p.context().newCDPSession(p
 // les scènes où l'on agit : une faute volontaire si demandé, puis la réussite. Rend vrai si la faute a bien compté comme une faute.
 var JOUER = {
   loupe: async function (p, ou, fauter, e) {
-    if (fauter) { var autre = Object.keys(e.scene.ou).filter(function (k) { return k !== e.scene.bon; })[0]; await taper(p, e.scene.ou[autre]); await pause(520); await ligneAide(p, ou); }
+    if (fauter) { var autre = Object.keys(e.scene.ou).filter(function (k) { return k !== e.scene.bon; })[0]; await taper(p, e.scene.ou[autre]); await pause(520); await ligneAide(p, ou); e = await etat(p); }
     await taper(p, e.scene.ou[e.scene.bon]);
   },
   plongee: async function (p, ou, fauter, e) {
@@ -355,7 +355,7 @@ async function mesure(nav) {
   if (args.indexOf('--mesure') >= 0) { await mesure(nav); await nav.close(); return; }
   if (dossier) fs.mkdirSync(dossier, { recursive: true });
   var file = [], LIBRES = +process.env.JEU_ENSEMBLE || Math.max(2, require('os').cpus().length);
-  if (args.indexOf('--sans-parcours') < 0) { TAILLES.forEach(function (t) { file.push([t[0], t[1], 4], [t[0], t[1], 7]); }); if (!uneTaille && args.indexOf('--vite') < 0) file.push([1180, 820, 4, true], [1180, 820, 7, true]); }
+  if (args.indexOf('--sans-parcours') < 0) { TAILLES.forEach(function (t) { file.push([t[0], t[1], 4], [t[0], t[1], 7]); }); if (args.indexOf('--calme') >= 0) file = []; if (args.indexOf('--calme') >= 0 || !uneTaille && args.indexOf('--vite') < 0) file.push([1180, 820, 4, true], [1180, 820, 7, true]); }
   async function ouvrier() { var n, x, mien = await require('playwright').chromium.launch(); while ((x = file.shift())) { n = await parcours(mien, x[0], x[1], x[2], x[3]); console.log(x[2] + ' ans, ' + x[0] + '×' + x[1] + (x[3] ? ', mouvement réduit' : '') + ' : ' + n + ' consignes différentes jouées'); } await mien.close(); }
   var tous = []; for (var o = 0; o < Math.min(LIBRES, file.length); o++) tous.push(ouvrier());
   if (args.indexOf('--sans-epreuves') < 0) tous.push(epreuves(nav));

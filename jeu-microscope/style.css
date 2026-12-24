@@ -166,10 +166,11 @@ body[data-age="4"] #consigne { font-size: clamp(20px, 3.5vh, 31px); }
 .bac .tete2 b { min-width: 0; font: 800 clamp(15px, 2.9vh, 25px)/1.02 "Baloo 2", sans-serif; text-align: left; }
 .bac .dedans { min-height: 0; overflow: hidden; border: 3px dashed rgba(13, 43, 54, .4); border-radius: 16px; background: rgba(255, 250, 240, .6); display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 4px; padding: 4px; }
 .bac .range { width: clamp(30px, 9vh, 78px); height: clamp(30px, 9vh, 78px); animation: arrive .4s cubic-bezier(.3, 1.5, .5, 1); }
-.bac[data-v="loupe"], .bac[data-v="animal"] { background: #ffd9b0; } .bac[data-v="microscope"], .bac[data-v="algue"] { background: #cfeea2; } .bac[data-v="champignon"] { background: #e3d3f2; }
+.bac[data-v="loupe"], .bac[data-v="animal"] { background: #ffd9b0; } .bac[data-v="microscope"], .bac[data-v="algue"] { background: #ffe9a3; } .bac[data-v="champignon"] { background: #e3d3f2; } .bac.bon[data-v] { background: #cff29a; }
 
 /* ordonner */
 .ordre { display: grid; grid-template-rows: auto auto auto; align-content: center; justify-items: center; gap: clamp(10px, 2.6vh, 26px); --e: min(calc((100vw - 40px) / var(--n) - 34px), calc((100vh - 270px) * .42), 215px); }
+.ordre.fini .reserve { display: none; }
 .ordre.n3 { --n: 3; } .ordre.n4 { --n: 4; }
 .rail { display: flex; align-items: center; }
 .maillon { display: flex; align-items: center; }
@@ -264,7 +265,7 @@ body[data-age="4"] #consigne { font-size: clamp(20px, 3.5vh, 31px); }
 @media (orientation: portrait) {
   #accueil { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 14px; text-align: center; } .ages { justify-content: center; }
   h1 { font-size: clamp(34px, 9.6vw, 74px); }
-  #missions { --c: 3; } body[data-age="7"] #missions { --c: 3; } .tuile { height: clamp(150px, 19vh, 230px); }
+  #missions { --c: 3; } body[data-age="7"] #missions { --c: 3; } .tuile { height: clamp(150px, 17.2vh, 230px); }
   .instrument, .instrument.regle { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .instrument.seul, .instrument.goutte:not(.modele) { grid-template-rows: minmax(0, 1fr); }
   .goutte.modele { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
@@ -273,6 +274,7 @@ body[data-age="4"] #consigne { font-size: clamp(20px, 3.5vh, 31px); }
   .sujet.image { width: min(80%, calc(var(--hs) * .46), 380px); } .cote .sujet.image { width: min(80%, 34vh, 380px); }
   .sanssujet .choix.n4 { --n: 2; } .sanssujet .choix { --w: min(calc((100vw - 40px) / var(--n) - 14px), calc(var(--hs) * .4), 330px); }
   .ordre { --e: min(calc((100vw - 40px) / var(--n) - 32px), 220px); }
+  .bacs { max-height: 50vh; } .bac .tete2 { flex-direction: column; gap: 4px; } .bac .tete2 b { text-align: center; }
   .marches { grid-auto-flow: row; } .marche { height: clamp(46px, 5.6vh, 64px); flex-direction: row; padding: 0 16px; } .marche b { font-size: clamp(17px, 2.2vh, 22px); min-width: 4.6em; } .marche b:last-child { text-align: right; } .marche i { height: 8px; width: auto; margin: 0 12px; background: repeating-linear-gradient(90deg, #2f7f8c 0 3px, #cfe3e6 3px 9px); }
   .libre .panneau { flex-direction: row; flex-wrap: wrap; } .largeur { order: -1; } .libre .largeur { width: 100%; background: none; border: 0; padding: 0; }
   #fin { grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; text-align: center; } #finDessin { justify-self: center; width: min(62vw, 34vh); } #finEtoiles, .boutons { justify-content: center; }
@@ -286,6 +288,7 @@ body[data-age="4"] #consigne { font-size: clamp(20px, 3.5vh, 31px); }
   #missions, body[data-age="7"] #missions { --c: 2; align-content: start; } .tuile { height: 158px; }
   .choix.mots { grid-template-columns: minmax(0, 1fr); gap: 11px; } .mots .carte { min-height: 54px; padding: 6px 12px; } .mots .carte span { font-size: 18px; } .cote .sujet.image { width: min(60%, 24vh); }
   .carte span, .etape span { font-size: 14px; } .carte, .etape { border-radius: 18px; padding: 5px; }
+  .choix { --w: calc((100vw - 16px) / var(--n) - 10px); gap: 9px; } .modele-carte b { font-size: 16px; }
   .ordre { --e: calc((100vw - 20px) / 3 - 26px); } .fleche { width: 20px; } .fleche svg { width: 18px; } .reserve { gap: 8px; flex-wrap: wrap; } .case { border-radius: 18px; }
   .ordre.n4 { --e: calc((100vw - 60px) / 4); } .ordre.n4 .fleche { width: 12px; } .ordre.n4 .fleche svg { width: 12px; } .ordre.n4 .reserve { --e: min(150px, calc((100vw - 40px) / 2)); } .ordre.n4 .case, .ordre.n4 .case .etape { height: 128px; } .ordre.legendes .case .etape span { font-size: 11.5px; } .ordre.n4 .reserve { max-width: 330px; }
   .bacs { gap: 6px; } .bac { padding: 6px 4px; } .bac .tete2 { flex-direction: column; gap: 2px; } .bac .tete2 b { font-size: 14px; text-align: center; } .objet.long { padding: 8px 10px; gap: 10px; height: 104px; } .objet.long b { font-size: 17px; }
@@ -300,6 +303,7 @@ body[data-age="4"] #consigne { font-size: clamp(20px, 3.5vh, 31px); }
   #barre { height: 46px; top: 5px; } #retour, #barre button { height: 46px; } #progres li { flex-basis: 28px; }
   #jeu { top: 56px; bottom: calc(8px + var(--bas)); grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(200px, 27%) minmax(0, 1fr); gap: 12px; }
   #bulle { flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; padding: 8px 12px; border-radius: 20px; overflow: hidden; } #guide { width: 40px; height: 40px; align-self: center; } .paroles { flex: 0 1 auto; }
+  body[data-age="7"] #bulle:has(#aide:not([hidden])) #guide { display: none; }
   #consigne { font-size: 16.5px; } body[data-age="4"] #consigne { font-size: 19px; } #aide { font-size: 14.5px; line-height: 1.14; } #suite { min-height: 46px; font-size: 17px; }
   #accueil { padding-top: 54px; padding-bottom: 10px; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); } h1 { font-size: 32px; } .histoire { font-size: 15px; margin-top: 2px; } .sur { font-size: 12px; } .ages { margin-top: 8px; flex-wrap: nowrap; }
   .age { min-height: 104px; flex-basis: 0; padding: 4px 66px 8px 12px; border-radius: 20px; } .age b { font-size: 42px; } .age svg.d { width: 58px; height: 58px; margin-top: -29px; } .age span { font-size: 13.5px; }
