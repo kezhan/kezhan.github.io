@@ -69,7 +69,7 @@
   }
 
   /* ---------- les repères scolaires (programmes.js) ---------- */
-  function liste(l) { return l.length > 3 ? l.slice(0, 3).join(', ') + '…' : l.join(', '); }
+  function liste(l) { var x = l.slice(0, 3).map(petit).join(', '); return x + (l.length > 3 ? '…' : '.'); }      // avec sa ponctuation de fin
   function petit(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
   function repere(r) { return r ? r[0] + ' ans, ' + r[1] : 'non vérifié'; }
   function colonnes(tr, x) { ['F', 'L', 'C'].forEach(function (p) { var d = creer('td', repere(x[p]), x[p] ? '' : 'rien'); d.setAttribute('data-pays', Programmes.PAYS[p]); if (x[p]) d.title = x[p][3]; tr.appendChild(d); }); }
@@ -78,7 +78,7 @@
     $('rTitre').textContent = 'Repères scolaires pour ' + j.nom; $('rTexte').textContent = 'Comparé aux programmes officiels, avec l’âge de sa fiche : ' + j.age + ' ans.'; z.textContent = '';
     r.pays.forEach(function (v) {
       var d = creer('div', undefined, 'v-' + v.verdict); d.setAttribute('data-pays', v.pays); d.appendChild(creer('h4', v.nom)); d.appendChild(creer('b', P.MOTS[v.verdict].charAt(0).toUpperCase() + P.MOTS[v.verdict].slice(1)));
-      d.appendChild(creer('p', v.verdict === 'revoir' ? 'Ces calculs attendus à ' + j.age + ' ans ne tiennent pas encore : ' + petit(liste(v.revoir)) + '.' : v.verdict === 'avance' ? j.nom + ' réussit des calculs prévus plus tard : ' + petit(liste(v.avance)) + '.' : v.verdict === 'repere' ? 'Ses réponses vont avec ce qui est attendu vers ' + j.age + ' ans.' + (v.revoir.length ? ' À reprendre : ' + petit(liste(v.revoir)) + '.' : v.bientot.length > 1 ? ' Pas encore sus, mais attendus seulement vers ' + (+j.age + 1) + ' ans : ' + petit(liste(v.bientot)) + '.' : '')
+      d.appendChild(creer('p', v.verdict === 'revoir' ? 'Ces calculs attendus avant ' + (+j.age + 1) + ' ans ne tiennent pas encore : ' + liste(v.revoir) : v.verdict === 'avance' ? j.nom + ' réussit des calculs prévus plus tard : ' + liste(v.avance) : v.verdict === 'repere' ? 'Ses réponses vont avec ce qui est attendu vers ' + j.age + ' ans.' + (v.revoir.length ? ' À reprendre : ' + liste(v.revoir) : v.bientot.length > 1 ? ' Pas encore sus, mais attendus seulement vers ' + (+j.age + 1) + ' ans : ' + liste(v.bientot) : '')
         : r.manque ? 'Il faut au moins ' + P.REPONSES + ' réponses à des calculs. Il y en a ' + r.reponses + '.' : 'Les calculs faits sont encore trop peu variés pour comparer.')); z.appendChild(d);
     });
     var t = $('rCalcul'); t.textContent = '';
