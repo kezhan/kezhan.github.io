@@ -79,7 +79,7 @@ let voix = null;
 function choisirVoix() { if (!window.speechSynthesis) return; try { const v = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang)); voix = v.find(x => /fr[-_]FR/i.test(x.lang) && x.localService) || v.find(x => /fr[-_]FR/i.test(x.lang)) || v[0] || null; } catch (e) { voix = null; } }
 function dire(t) {
   if (!t) return; derniereParole = t; if (garde.muet || !window.speechSynthesis) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/\bkg\b/g, 'kilos').replace(/(\d) cm\b/g, '$1 centimètres').replace(/(\d) m\b/g, '$1 mètres').replace(/(\d) t\b/g, '$1 tonnes')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = age === 4 ? 0.9 : 0.97; u.pitch = 1.06; speechSynthesis.speak(u); } catch (e) { /* le texte reste écrit */ }
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/\bkg\b/g, 'kilos').replace(/(\d) cm(?![\wà-ÿ])/g, '$1 centimètres').replace(/(\d) m(?![\wà-ÿ])/g, '$1 mètres').replace(/(\d) t(?![\wà-ÿ])/g, '$1 tonnes')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = age === 4 ? 0.9 : 0.97; u.pitch = 1.06; speechSynthesis.speak(u); } catch (e) { /* le texte reste écrit */ }
 }
 function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
 

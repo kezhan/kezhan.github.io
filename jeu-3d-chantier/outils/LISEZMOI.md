@@ -15,6 +15,7 @@ Le jeu n'a besoin d'aucun de ces fichiers pour tourner.
 - `reperes.mjs` : mission du plan, repères visibles dans les quatre sens.
 - `voirjeu.mjs dossier 1180 820 "age=4&m=2" ...` : captures en pleine qualité et nombre d'appels de dessin.
 - `apercu.mjs` : refait `apercu.jpg`.
+- `../verifier.js` : sans navigateur (`node verifier.js`), contrôle les données, la voix, les nombres et joue les missions des machines simples.
 
 ## Adresse
 `?age=4|7`, `&m=1..9`, `&tout` (missions ouvertes), `&beau` (qualité fixe), `&q=mini` (image allégée).
