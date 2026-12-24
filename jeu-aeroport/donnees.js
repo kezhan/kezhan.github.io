@@ -166,7 +166,7 @@
     S.vole = true;
     if (!e.poser) {
       var dedans = S.y >= e.y[0] && S.y <= e.y[1] && (!e.x || (S.x >= e.x[0] && S.x <= e.x[1]));
-      S.dans = dedans ? S.dans + dt : 0;
+      S.dans = !dedans ? 0 : Math.abs(S.vy) < 32 ? S.dans + dt : S.dans;      // traverser la bande à toute vitesse ne compte pas : il faut y rester
       if (S.dans >= e.tenir) { S.dans = 0; S.etape++; evt = S.etape >= d.etapes.length ? 'gagne' : 'etape'; }
     }
     return evt;
@@ -563,23 +563,25 @@
     // 1. lire une porte
     v = tableau(r, 4); k = entre(0, 3, r);
     o = melange(v.map(function (y) { return y.porte; }), r).filter(function (p) { return p !== v[k].porte; }).slice(0, 2).concat([v[k].porte]).sort();
-    t.push({ vols: v, mode: 'options', options: o.map(function (p) { return 'Porte ' + p; }), rep: o.indexOf(v[k].porte), dit: "Voici le tableau des départs. À quelle porte faut-il aller pour prendre l'avion de " + v[k].ville + ' ?', aide: 'Cherche la ligne de ' + v[k].ville + ', puis suis-la jusqu\'à la colonne « Porte ».', mot: 'Porte ' + v[k].porte + ' : bon voyage !' });
+    t.push({ verif: ['porte', k], vols: v, mode: 'options', options: o.map(function (p) { return 'Porte ' + p; }), rep: o.indexOf(v[k].porte), dit: "Voici le tableau des départs. À quelle porte faut-il aller pour prendre l'avion de " + v[k].ville + ' ?', aide: 'Cherche la ligne de ' + v[k].ville + ', puis suis-la jusqu\'à la colonne « Porte ».', mot: 'Porte ' + v[k].porte + ' : bon voyage !' });
     // 2. retrouver un vol par son heure
     v = tableau(r, 5); k = entre(0, 4, r);
-    t.push({ vols: v, mode: 'ligne', rep: k, dit: 'Quel avion part à ' + A.heure(v[k].h) + ' ? Touche sa ligne.', aide: 'Regarde la colonne des heures, à gauche, et cherche ' + A.heure(v[k].h) + '.', mot: "C'est l'avion pour " + v[k].ville + '.' });
+    t.push({ verif: ['heure', k], vols: v, mode: 'ligne', rep: k, dit: 'Quel avion part à ' + A.heure(v[k].h) + ' ? Touche sa ligne.', aide: 'Regarde la colonne des heures, à gauche, et cherche ' + A.heure(v[k].h) + '.', mot: "C'est l'avion pour " + v[k].ville + '.' });
     // 3. ajouter un retard (on passe l'heure)
-    v = tableau(r, 5); k = entre(1, 3, r); v[k].h = Math.floor(v[k].h / 60) * 60 + pris([40, 45, 50, 55], r); v[k].retard = pris([20, 25, 30], r);
-    v.sort(function (a, b) { return a.h - b.h; }); k = v.reduce(function (s, y, i) { return y.retard ? i : s; }, 0); x = A.vraiDepart(v[k]);
+    do {
+      v = tableau(r, 5); k = entre(1, 3, r); v[k].h = Math.floor(v[k].h / 60) * 60 + pris([40, 45, 50, 55], r); v[k].retard = pris([20, 25, 30], r);
+      v.sort(function (a, b) { return a.h - b.h; });
+    } while (v.some(function (y, i) { return i && y.h === v[i - 1].h; })); k = v.reduce(function (s, y, i) { return y.retard ? i : s; }, 0); x = A.vraiDepart(v[k]);
     o = [x, x - 10, v[k].h + v[k].retard - 60 + 100 > x ? x + 15 : x + 20].sort(function (a, b) { return a - b; });
-    t.push({ vols: v, mode: 'options', options: o.map(A.heure), rep: o.indexOf(x), dit: "L'avion pour " + v[k].ville + ' était prévu à ' + A.heure(v[k].h) + ', mais il a ' + v[k].retard + ' minutes de retard. À quelle heure partira-t-il ?', aide: 'De ' + A.heure(v[k].h) + ', il faut ' + (60 - v[k].h % 60) + ' minutes pour arriver à ' + (Math.floor(v[k].h / 60) + 1) + ' heures pile. Il en reste ' + (v[k].retard - (60 - v[k].h % 60)) + ' à ajouter.', mot: A.heure(v[k].h) + ' plus ' + v[k].retard + ' minutes, cela fait ' + A.heure(x) + '.' });
+    t.push({ verif: ['retard', k], vols: v, mode: 'options', options: o.map(A.heure), rep: o.indexOf(x), dit: "L'avion pour " + v[k].ville + ' était prévu à ' + A.heure(v[k].h) + ', mais il a ' + v[k].retard + ' minutes de retard. À quelle heure partira-t-il ?', aide: 'De ' + A.heure(v[k].h) + ', il faut ' + (60 - v[k].h % 60) + ' minutes pour arriver à ' + (Math.floor(v[k].h / 60) + 1) + ' heures pile. Il en reste ' + (v[k].retard - (60 - v[k].h % 60)) + ' à ajouter.', mot: A.heure(v[k].h) + ' plus ' + v[k].retard + ' minutes, cela fait ' + A.heure(x) + '.' });
     // 4. combien de minutes à attendre
     v = tableau(r, 5); k = entre(1, 4, r); var att = pris([20, 25, 35, 40], r), ici = v[k].h - att;
     o = [att, att + 10, att - 10].sort(function (a, b) { return a - b; });
-    t.push({ vols: v, heure: ici, mode: 'options', options: o.map(function (m) { return m + ' minutes'; }), rep: o.indexOf(att), dit: "L'horloge de l'aéroport indique " + A.heure(ici) + ". Dans combien de minutes part l'avion pour " + v[k].ville + ' ?', aide: 'Compte de 5 en 5, de ' + A.heure(ici) + ' jusqu\'à ' + A.heure(v[k].h) + '.', mot: 'De ' + A.heure(ici) + ' à ' + A.heure(v[k].h) + ', il y a ' + att + ' minutes.' });
+    t.push({ verif: ['attente', k], vols: v, heure: ici, mode: 'options', options: o.map(function (m) { return m + ' minutes'; }), rep: o.indexOf(att), dit: "L'horloge de l'aéroport indique " + A.heure(ici) + ". Dans combien de minutes part l'avion pour " + v[k].ville + ' ?', aide: 'Compte de 5 en 5, de ' + A.heure(ici) + ' jusqu\'à ' + A.heure(v[k].h) + '.', mot: 'De ' + A.heure(ici) + ' à ' + A.heure(v[k].h) + ', il y a ' + att + ' minutes.' });
     // 5. avec les retards, qui part le dernier ?
     v = tableau(r, 5); k = entre(1, 3, r); v[k].retard = v[4].h - v[k].h + pris([10, 15, 20], r); var autre = k === 1 ? 3 : 0; v[autre].retard = 10;
     if (A.vraiDepart(v[autre]) === A.vraiDepart(v[autre + 1])) v[autre].retard = 5;
-    t.push({ vols: v, mode: 'ligne', rep: k, dit: 'Deux avions sont en retard. En comptant les retards, quel avion décollera le dernier ? Touche sa ligne.', aide: "Ajoute le retard à l'heure prévue des avions en retard, puis compare avec les autres.", mot: "L'avion pour " + v[k].ville + ' partira à ' + A.heure(A.vraiDepart(v[k])) + ' : après tous les autres.' });
+    t.push({ verif: ['dernier', k], vols: v, mode: 'ligne', rep: k, dit: 'Deux avions sont en retard. En comptant les retards, quel avion décollera le dernier ? Touche sa ligne.', aide: "Ajoute le retard à l'heure prévue des avions en retard, puis compare avec les autres.", mot: "L'avion pour " + v[k].ville + ' partira à ' + A.heure(A.vraiDepart(v[k])) + ' : après tous les autres.' });
     return t.map(function (d) { d.type = 'tableau'; d.dit = fr(d.dit); d.aide = fr(d.aide); d.mot = fr(d.mot); if (d.options) d.options = d.options.map(fr); return d; });
   };
   A.ecartCap = function (a, b) { var e = Math.abs(a - b) % 360; return e > 180 ? 360 - e : e; };

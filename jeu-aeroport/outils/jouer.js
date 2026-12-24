@@ -213,7 +213,7 @@ JOUE.grille = async function (G, e, ou, k) {
   await suivre(bon, k % 3);
 };
 async function choisir(G, e, ou, sel) {
-  var d = e.d, av = e.essais, fauxI = d.rep === 0 ? 1 : 0;
+  var d = e.d, av = e.essais, fauxI = d.rep === 0 ? 1 : 0; await attendre(520);
   await tapeSel(G, sel(fauxI)); await attendOups(G, av, ou + ' mauvaise réponse');
   await controle(G, ou + ' (après erreur)');
   await tapeSel(G, sel(d.rep));
@@ -327,7 +327,7 @@ async function scenes(nav, base) {
   G = await ouvrir(nav, base, { requete: '?graine=2&presse' });
   await tapeSel(G, '#age4');
   e = await G.page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('.embarq'), function (b) { return b.disabled; }); });
-  ok(!e[0] && !e[1] && e[2] && e[6], 'scène 1 : au début, seules les deux premières portes sont ouvertes (' + e + ')');
+  ok(!e[0] && e[1] && e[2] && e[6], 'scène 1 : au début, seule la première porte est ouverte (' + e + ')');
   await G.page.evaluate(function () { document.querySelectorAll('.embarq')[2].click(); }); await attendre(100);
   ok((await etat(G)).ecran === 'hall', 'scène 1 : une porte fermée ne s\'ouvre pas');
   await tapeSel(G, '#son'); await G.page.reload(); await attendre(200);
