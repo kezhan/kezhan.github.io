@@ -21,7 +21,7 @@
   // typographie française : une espace insécable avant ? ! ; : » et après «, entre un nombre et son unité
   var NB = '\u00a0', FINE = '\u202f';
   function typo(s) {
-    return String(s).replace(/ ([?!;:»])/g, NB + '$1').replace(/« /g, '«' + NB).replace(/(\d) (€|centimes?|euros?|pièces?)(?![a-zà-ÿ])/g, '$1' + NB + '$2');
+    return String(s).replace(/ ([?!;:»])/g, NB + '$1').replace(/« /g, '«' + NB).replace(/(\d) (€|%|centimes?|euros?|pièces?|grammes?|kilos?)(?![a-zà-ÿ])/g, '$1' + NB + '$2');
   }
   function mille(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, FINE); }   // 5 000
   // partout : 85 centimes, 3 €, 3,40 €
@@ -292,6 +292,135 @@
     return ex;
   }
 
+  /* ───────────── le grand marché (9 à 12 ans, seulement avec un joueur) : dix étapes de plus après les dix des 7 ans ─────────────
+     t: 'prix' : un calcul de prix ; genre dit lequel, l'énoncé porte tous les nombres, solution est en centimes sauf unite 'n' (un nombre) et '%'.
+     unite 'v' : la réponse s'écrit en euros, avec une virgule s'il en faut une. */
+  var KILO = { pomme: [200, 400], poire: [240, 480], tomate: [240, 480], carotte: [120, 280], cerise: [600, 1200], fraise: [600, 1200], fromage: [1000, 2400] };   // prix d'un kilo
+  function lun(id) { return /^une/.test(OBJETS[id].un) ? 'l’une' : 'l’un'; }
+  function ilOuElle(id) { return /^une/.test(OBJETS[id].un) ? 'elle' : 'il'; }
+  function eu(c) { var r = c % 100; return Math.floor(c / 100) + (r ? ',' + (r < 10 ? '0' : '') + r : ''); }   // 3,40 sans unité, pour les calculs
+  function grand(genre, o) {
+    o.t = 'prix'; o.genre = genre; o.mode = 'clavier'; o.unite = o.unite || 'v'; o.etals = o.etals || []; o.cle = 'prix' + genre + o.consigne;
+    o.succes = o.succes || o.calcul[o.calcul.length - 1]; return o;
+  }
+  function pas(p, a, b) { return p * ent(Math.ceil(a / p), Math.floor(b / p)); }
+  // un prix à virgule (jamais un compte rond) dans la gamme de l'article
+  function prixVirgule(id, p, max) { var g = GAMME[id], c, garde = 0; do { c = pas(p, Math.max(g[0], 100), Math.min(g[1], max || 900)); } while (c % 100 === 0 && ++garde < 200); return c; }
+  var COURSES = ['pain', 'lait', 'jus', 'confiture', 'fromage', 'miel'];
+  function exVirgule(i) {
+    var e = ent(1, 9), c = [pas(10, 10, 90), ent(1, 9), pas(5, 15, 95), ent(1, 9)][i], s = 100 * e + c, p, garde = 0;
+    if (i === 1 || i === 3) return grand(i === 1 ? 'convertir' : 'ecrire', { solution: s, calcul: ['100 centimes = 1 €, donc ' + 100 * e + ' centimes = ' + e + ' €', 'Il reste ' + pl(c, 'centime') + ' : après la virgule, on écrit 0' + c, e + ' € et ' + pl(c, 'centime') + ' = ' + fmt(s)].slice(i === 1 ? 0 : 1),
+      consigne: i === 1 ? 'Écris ' + s + ' centimes en euros, avec une virgule.' : 'Écris avec une virgule : ' + pl(e, 'euro') + ' et ' + pl(c, 'centime') + '.' });
+    do { p = []; for (var k = ent(2, 3); k > 0; k--) p.push(choisir([100, 200, 500])); for (k = ent(2, 3); k > 0; k--) p.push(choisir(i ? [5, 10, 20, 50] : [10, 20, 50])); s = p.reduce(function (a, b) { return a + b; }, 0); c = p.reduce(function (a, b) { return a + (b < 100 ? b : 0); }, 0); }
+    while (++garde < 500 && (s % 100 === 0 || (c > 100) !== (i === 2 && garde < 250)));
+    return { t: 'total', mode: 'clavier', pieces: melange(p), unite: 'v', total: s, solution: s, cle: 'totalv' + p.slice().sort().join('-'), consigne: 'Combien d’argent en tout ? Écris-le avec une virgule.', succes: 'En tout : ' + fmt(s) + '.' };
+  }
+  function exPayeVirgule(i) {
+    var vs = i < 2 ? [10, 20, 50, 100, 200, 500] : [5, 10, 20, 50, 100, 200], ex, garde = 0;
+    do { ex = exPaye(vs, i < 2 ? 110 : 215, i < 2 ? 890 : 695, i < 2 ? 10 : 5, 2); } while (++garde < 200 && (ex.cible % 100 === 0 || i > 1 && ex.cible % 10 === 0 || combien(ex.solution[0]) > 9));
+    return ex;
+  }
+  function exCaisse(i) {
+    var n = i === 2 ? 3 : 2, o = [], p = [], garde = 0, s, k;
+    if (i === 1 || i === 3) {      // enlever : de l'argent qu'on a au prix qu'on paie
+      var B = i === 1 ? pas(10, 510, 990) : 100 * ent(6, 20), id = choisir(COURSES), a;
+      do { a = prixVirgule(id, i === 1 ? 10 : 5, B - 100); } while (++garde < 200 && (a % 100 <= B % 100) === (i === 1 && garde < 100));
+      return grand('reste', { solution: B - a, porte: B, operation: eu(B) + ' − ' + eu(a), etals: [{ objet: id, prix: a }], calcul: [fmt(a) + ' + ' + fmt(100 - a % 100) + ' = ' + fmt(a + 100 - a % 100), fmt(a + 100 - a % 100) + ' + ' + fmt(B - a - 100 + a % 100) + ' = ' + fmt(B), fmt(B) + ' − ' + fmt(a) + ' = ' + fmt(B - a)].filter(function (_, k) { return k > 1 || B > a + 100 - a % 100; }),
+        consigne: 'Tu as ' + fmt(B) + '. Tu achètes ' + OBJETS[id].le + ' à ' + fmt(a) + '. Combien te reste-t-il ?' });
+    }
+    o = melange(COURSES).slice(0, n); o.forEach(function (id) { p.push(prixVirgule(id, i ? 5 : 10, 700)); }); s = p.reduce(function (a, b) { return a + b; }, 0);
+    var e = p.map(function (x) { return Math.floor(x / 100); }), c = p.map(function (x) { return x % 100; }), se = e.reduce(function (a, b) { return a + b; }), sc = c.reduce(function (a, b) { return a + b; });
+    return grand('somme', { solution: s, operation: p.map(eu).join(' + '), etals: o.map(function (id, k) { return { objet: id, prix: p[k] }; }), succes: p.map(eu).join(' + ') + ' = ' + fmt(s),
+      calcul: ['Les euros : ' + e.join(' + ') + ' = ' + se, 'Les centimes : ' + c.join(' + ') + ' = ' + sc + (sc >= 100 ? ', c’est ' + fmt(sc) : ''), se + ' € et ' + (sc >= 100 ? fmt(sc) : pl(sc, 'centime')) + ' = ' + fmt(s)],
+      consigne: 'Tu achètes ' + o.map(function (id, k) { return OBJETS[id].le + ' à ' + fmt(p[k]); }).join(', ').replace(/, (?!.*, )/, ' et ') + '. Combien paies-tu ?' });
+  }
+  function exRendsVirgule(i) {
+    var paye = [500, 1000, 500, 2000][i], prix, b = i === 2 ? { 5: 2, 10: 2, 20: 3, 50: 2, 100: 2, 200: 2 } : { 10: 2, 20: 3, 50: 2, 100: 2, 200: 3, 500: 2 }, garde = 0, id, o;
+    do { prix = pas(i === 2 ? 5 : 10, i === 3 ? 1010 : 110, paye - 20); } while (++garde < 300 && (prix % 100 === 0 || i === 2 && prix % 10 === 0 || i < 3 && paye - prix < 60 || combien(faire(paye - prix, b) || { 1: 99 }) > 9));
+    id = article(prix); o = OBJETS[id];
+    return { t: 'rends', mode: 'monnaie', objet: id, prix: prix, paye: paye, cible: paye - prix, bourse: b, zones: 1, compteur: true, solution: [faire(paye - prix, b)], cle: 'rends' + prix + '-' + paye,
+      consigne: cap(o.le) + ' coûte ' + ecrit(prix) + '. Le client donne ' + ecrit(paye) + '. Rends la monnaie.', succes: ecrit(paye) + ' − ' + ecrit(prix) + ' = ' + ecrit(paye - prix) };
+  }
+  function exPlusieurs(i) {
+    var id = choisir(COURSES), n = i === 0 ? ent(2, 5) : ent(3, 8), p = prixVirgule(id, i < 2 ? 50 : 10, 480), o = OBJETS[id], e = Math.floor(p / 100), c = p % 100;
+    if (id === 'miel') p = 450, e = 4, c = 50;
+    if (i % 2) return grand('partage', { solution: p, etals: [{ objet: id, prix: n * p, fois: n, tout: true }], calcul: [n + ' × ' + fmt(p) + ' = ' + fmt(n * p), fmt(n * p) + ' ÷ ' + n + ' = ' + fmt(p)],
+      consigne: n + ' ' + o.des + ' coûtent ' + fmt(n * p) + ' en tout. Combien coûte ' + o.un + ' ?' });
+    return grand('fois', { solution: n * p, etals: [{ objet: id, prix: p, fois: n }], succes: n + ' × ' + fmt(p) + ' = ' + fmt(n * p), calcul: ['Les euros : ' + n + ' × ' + e + ' = ' + n * e, 'Les centimes : ' + n + ' × ' + c + ' = ' + n * c + (n * c >= 100 ? ', c’est ' + fmt(n * c) : ''), n * e + ' € et ' + (n * c >= 100 ? fmt(n * c) : pl(n * c, 'centime')) + ' = ' + fmt(n * p)],
+      consigne: 'Tu achètes ' + n + ' ' + o.des + ' à ' + fmt(p) + ' ' + lun(id) + '. Combien paies-tu ?' });
+  }
+  var POIDS = [[[500, 2], [2000, 0]], [[250, 4], [200, 5], [100, 10]], [[1500, 0], [2500, 0]], [[750, 0], [300, 0], [400, 0]]];   // grammes, et la part de kilo si elle est simple
+  function exKilo(i) {
+    var q = choisir(POIDS[i]), g = q[0], id = choisir(Object.keys(KILO)), k = KILO[id], p = pas(40, k[0], k[1]), s = p * g / 1000, o = OBJETS[id], c;
+    var dit = g === 1500 ? '1 kilo et demi' : g === 2500 ? '2 kilos et demi' : g === 2000 ? '2 kilos' : g + ' grammes';
+    if (g === 2000) c = ['2 × ' + fmt(p) + ' = ' + fmt(s)];
+    else if (g > 1000) c = [(g > 2000 ? '2 kilos : 2 × ' + fmt(p) + ' = ' : '1 kilo : ') + fmt(p * (g - 500) / 1000), 'Un demi-kilo : ' + fmt(p) + ' ÷ 2 = ' + fmt(p / 2), fmt(p * (g - 500) / 1000) + ' + ' + fmt(p / 2) + ' = ' + fmt(s)];
+    else if (q[1]) c = ['1 kilo = 1000 grammes = ' + q[1] + ' × ' + g + ' grammes', fmt(p) + ' ÷ ' + q[1] + ' = ' + fmt(s)];
+    else { var u = g === 750 ? 250 : 100; c = ['Cherche pour ' + u + ' grammes : ' + fmt(p) + ' ÷ ' + 1000 / u + ' = ' + fmt(p * u / 1000), g + ' grammes = ' + g / u + ' × ' + u + ' grammes', g / u + ' × ' + fmt(p * u / 1000) + ' = ' + fmt(s)]; }
+    return grand('kilo', { solution: s, grammes: g, etals: [{ objet: id, prix: p, kilo: true }], calcul: c,
+      consigne: (id === 'fromage' ? 'Le fromage coûte ' : 'Les ' + o.des + ' coûtent ') + fmt(p) + ' le kilo. Quel est le prix de ' + dit + ' ?' });
+  }
+  function exBudget(i) {
+    var l = melange(COURSES.slice(0, 5)), a = l[0], b = l[1], pa = prixVirgule(a, 10, 450), pb = prixVirgule(b, 10, 600), n = ent(2, 4), s, B, t;
+    if (i === 0) {
+      B = pas(50, 1050, 1950); s = pas(10, B + 110, B + 900); var g = choisir(['panier', 'gateau', 'cagette']); if (s % 100 === 0) s += 10;
+      return grand('manque', { solution: s - B, porte: B, etals: [{ objet: g, prix: s }], calcul: [fmt(s) + ' − ' + fmt(B) + ' = ' + fmt(s - B)], consigne: 'Tu as ' + fmt(B) + '. ' + cap(OBJETS[g].le) + ' coûte ' + fmt(s) + '. Combien te manque-t-il ?' });
+    }
+    if (i === 2) {
+      B = choisir([1000, 2000]); n = Math.floor(B / pa); if (B % pa === 0) { pa -= 10; n = Math.floor(B / pa); }
+      return grand('combien', { unite: 'n', solution: n, porte: B, etals: [{ objet: a, prix: pa }], calcul: [n + ' × ' + fmt(pa) + ' = ' + fmt(n * pa) + ' : c’est possible.', n + 1 + ' × ' + fmt(pa) + ' = ' + fmt((n + 1) * pa) + ' : c’est trop cher.'], succes: n + ' × ' + fmt(pa) + ' = ' + fmt(n * pa), consigne: 'Tu as ' + fmt(B) + '. ' + cap(OBJETS[a].un) + ' coûte ' + fmt(pa) + '. Combien peux-tu en acheter au maximum ?' });
+    }
+    if (i === 3) {
+      t = n * pa + pb; B = t < 1000 ? 1000 : t < 2000 ? 2000 : 5000;
+      return grand('courses', { solution: B - t, porte: B, etals: [{ objet: a, prix: pa, fois: n }, { objet: b, prix: pb }], calcul: [n + ' × ' + fmt(pa) + ' = ' + fmt(n * pa), fmt(n * pa) + ' + ' + fmt(pb) + ' = ' + fmt(t), fmt(B) + ' − ' + fmt(t) + ' = ' + fmt(B - t)],
+        consigne: 'Tu as ' + fmt(B) + '. Tu achètes ' + n + ' ' + OBJETS[a].des + ' à ' + fmt(pa) + ' ' + lun(a) + ' et ' + OBJETS[b].un + ' à ' + fmt(pb) + '. Combien te reste-t-il ?' });
+    }
+    t = n * pa + pb;
+    return grand('ticket', { solution: t, etals: [{ objet: a, prix: pa, fois: n }, { objet: b, prix: pb }], calcul: [n + ' × ' + fmt(pa) + ' = ' + fmt(n * pa), fmt(n * pa) + ' + ' + fmt(pb) + ' = ' + fmt(t)],
+      consigne: 'Tu achètes ' + n + ' ' + OBJETS[a].des + ' à ' + fmt(pa) + ' ' + lun(a) + ' et ' + OBJETS[b].un + ' à ' + fmt(pb) + '. Combien paies-tu ?' });
+  }
+  // trois lots du même article : le plus petit prix n'est pas le plus avantageux, et le plus gros lot non plus à chaque fois
+  function exLots(i) {
+    var id = choisir(['pomme', 'poire', 'citron', 'oeuf', 'biscuit', 'jus', 'pain', 'lait']), g = GAMME[id], o = OBJETS[id], ns, us, ps, but, garde = 0, p = g[1] > 100 ? 10 : 5;
+    do {
+      ns = melange(i < 2 ? [2, 3, 4, 5] : [2, 3, 4, 5, 6, 8]).slice(0, 3).sort(function (a, b) { return a - b; }); us = ns.map(function () { return pas(p, g[0], Math.min(g[1], 300)); }); ps = ns.map(function (n, k) { return n * us[k]; }); but = us.indexOf(Math.min.apply(null, us));
+    } while (++garde < 2000 && (us[0] === us[1] || us[1] === us[2] || us[0] === us[2] || Math.max.apply(null, us) > us[but] * 1.8 || ps.indexOf(Math.min.apply(null, ps)) === but || (i % 2 === 1 && but === 2)));
+    return { t: 'lots', mode: 'choix', objet: id, prix: ps, tailles: ns, unitaires: us, sens: 'moins', solution: but, cle: 'lots' + id + ps.join('-'),
+      consigne: 'Quel lot est le plus avantageux : celui où ' + o.un + ' coûte le moins cher ?', succes: ns[but] + ' pour ' + fmt(ps[but]) + ' : ' + fmt(us[but]) + ' pour ' + o.un + '.' };
+  }
+  function exSoldes(i) {
+    var pc = choisir([[50, 10], [25, 10, 20], [30, 20, 75, 40], [10, 20, 25, 50]][i]), id = choisir(['panier', 'gateau', 'cagette']), o = OBJETS[id], p = pas(pc === 75 || pc === 25 ? 400 : 100 * (pc % 20 ? 10 : 5), i === 3 ? 1400 : 1000, 3000), r = p * pc / 100, c;
+    var base = pc === 50 ? 2 : pc === 25 || pc === 75 ? 4 : pc === 20 ? 5 : 10, une = p / base, fois = pc * base / 100;
+    c = [100 / base + ' % de ' + fmt(p) + ' : ' + fmt(p) + ' ÷ ' + base + ' = ' + fmt(une)]; if (fois > 1) c.push(pc + ' % : ' + fois + ' × ' + fmt(une) + ' = ' + fmt(r));
+    if (i === 3) return grand('pourcent', { unite: '%', solution: pc, etals: [{ objet: id, prix: p - r, promo: 'soldes' }], calcul: ['La baisse : ' + fmt(p) + ' − ' + fmt(p - r) + ' = ' + fmt(r), fmt(r) + ', c’est ' + (base === 2 ? 'la moitié' : base === 4 ? 'un quart' : base === 5 ? 'un cinquième' : 'un dixième') + ' de ' + fmt(p)], succes: 'Le prix a baissé de ' + pc + ' %.',
+      consigne: cap(o.le) + ' coûtait ' + fmt(p) + '. En soldes, ' + ilOuElle(id) + ' coûte ' + fmt(p - r) + '. De combien de pour cent son prix a-t-il baissé ?' });
+    if (i === 0) return grand('remise', { solution: r, etals: [{ objet: id, prix: p, promo: '− ' + pc + ' %' }], calcul: c, consigne: cap(o.le) + ' coûte ' + fmt(p) + '. Son prix baisse de ' + pc + ' %. De combien d’euros baisse-t-il ?' });
+    c.push('Le nouveau prix : ' + fmt(p) + ' − ' + fmt(r) + ' = ' + fmt(p - r));
+    return grand('soldes', { solution: p - r, etals: [{ objet: id, prix: p, promo: '− ' + pc + ' %' }], calcul: c, consigne: cap(o.le) + ' coûte ' + fmt(p) + '. Son prix baisse de ' + pc + ' %. Quel est son nouveau prix ?' });
+  }
+  function exMarcel(i) {
+    var id, n, a, b, o, p, pc, r;
+    if (i === 0) {
+      id = choisir(['pomme', 'poire', 'citron', 'biscuit', 'oeuf']); o = OBJETS[id]; n = 10 * ent(1, 5); a = pas(5, GAMME[id][0], 35); b = pas(5, a + 10, Math.min(GAMME[id][1], a + 40));
+      return grand('benefice', { solution: n * (b - a), etals: [{ objet: id, prix: b, fois: n }], calcul: ['Sur ' + o.un + ', Marcel gagne ' + fmt(b) + ' − ' + fmt(a) + ' = ' + fmt(b - a), n + ' × ' + fmt(b - a) + ' = ' + fmt(n * (b - a))],
+        consigne: 'Marcel achète ' + n + ' ' + o.des + ' à ' + fmt(a) + ' ' + lun(id) + '. Il revend tout à ' + fmt(b) + ' ' + lun(id) + '. Combien gagne-t-il ?' });
+    }
+    if (i === 1) {
+      id = choisir(['cerise', 'fraise']); o = OBJETS[id]; n = ent(4, 8); b = pas(50, KILO[id][0], KILO[id][1]); a = pas(100, Math.min(2400, n * b * 0.5), Math.min(3000, n * b - 300)); a = Math.max(600, a);
+      return grand('cagette', { solution: n * b - a, etals: [{ objet: 'cagette', prix: a }, { objet: id, prix: b, kilo: true }], calcul: ['La vente : ' + n + ' × ' + fmt(b) + ' = ' + fmt(n * b), 'Le gain : ' + fmt(n * b) + ' − ' + fmt(a) + ' = ' + fmt(n * b - a)],
+        consigne: 'Marcel achète une cagette de ' + n + ' kilos de ' + o.des + ' à ' + fmt(a) + '. Il vend tout à ' + fmt(b) + ' le kilo. Combien gagne-t-il ?' });
+    }
+    if (i === 2) {
+      id = choisir(['confiture', 'fromage', 'miel']); o = OBJETS[id]; n = choisir([2, 4, 5]); p = 100 * ent(Math.max(3, GAMME[id][0] / 100), Math.min(9, GAMME[id][1] / 100)); pc = choisir([10, 50, 20]); r = n * p * pc / 100;
+      return grand('caddie', { solution: n * p - r, etals: [{ objet: id, prix: p, fois: n }], calcul: ['Avant la baisse : ' + n + ' × ' + fmt(p) + ' = ' + fmt(n * p), 'La baisse : ' + pc + ' % de ' + fmt(n * p) + ' = ' + fmt(r), 'À payer : ' + fmt(n * p) + ' − ' + fmt(r) + ' = ' + fmt(n * p - r)],
+        consigne: 'Tu achètes ' + n + ' ' + o.des + ' à ' + fmt(p) + ' ' + lun(id) + '. À la caisse, le total baisse de ' + pc + ' %. Combien paies-tu ?' });
+    }
+    var l = melange(['pain', 'lait', 'jus', 'confiture', 'fromage']).slice(0, 2), x = pas(10, 200, 250), y; n = ent(3, 5);
+    do { y = pas(10, GAMME[l[1]][0], Math.min(600, GAMME[l[1]][1])); a = pas(10, GAMME[l[0]][0], Math.min(400, GAMME[l[0]][1])); x = 2 * a + y; } while (x % n || x / n % 5);
+    return grand('ecot', { solution: x / n, etals: [{ objet: l[0], prix: a, fois: 2 }, { objet: l[1], prix: y }], calcul: ['2 × ' + fmt(a) + ' = ' + fmt(2 * a), 'En tout : ' + fmt(2 * a) + ' + ' + fmt(y) + ' = ' + fmt(x), 'Pour chacun : ' + fmt(x) + ' ÷ ' + n + ' = ' + fmt(x / n)],
+      consigne: 'Pour le goûter, ' + n + ' amis achètent 2 ' + OBJETS[l[0]].des + ' à ' + fmt(a) + ' ' + lun(l[0]) + ' et ' + OBJETS[l[1]].un + ' à ' + fmt(y) + '. Ils partagent le prix. Combien paie chacun ?' });
+  }
+
   /* ───────────── dix étapes par âge ───────────── */
   // memo : la case de l'étape dans la mémoire (mem.fait), pour les étapes qui ont changé de place ; sinon c'est son rang.
   var ETAPES = {
@@ -320,13 +449,33 @@
       { titre: 'Défi\u00a0: comparer des prix', retiens: '1,05 € est plus cher que 95 centimes : 1 €, c’est déjà 100 centimes.', icone: 'confiture', nb: 4, memo: 5, tire: function (i) { return exCompare(i > 1); } }
     ]
   };
-  [4, 7].forEach(function (a) { ETAPES[a].forEach(function (e) { e.retiens = typo(e.retiens); }); });
-  function memo(age, k) { var m = ETAPES[age][k].memo; return m === undefined ? k : m; }
-  // i : numéro de l'exercice dans l'étape ; evite : la clé du précédent, pour ne pas reposer le même
-  function tirer(age, etape, i, evite) {
-    var e = ETAPES[age][etape], ex, garde = 0;
-    do { ex = e.tire(i % e.nb); } while (ex.cle === evite && ++garde < 30);
-    ex.age = +age; ex.etape = etape;
+  var GRANDS = [
+    { titre: 'Les prix à virgule', retiens: '3,05 €, c’est 3 euros et 5 centimes. 3,50 €, c’est 3 euros et 50 centimes.', icone: 'p50', tire: exVirgule },
+    { titre: 'Payer avec les centimes', retiens: 'Pour payer 4,70 €, fais d’abord les 4 euros, puis les 70 centimes.', icone: 'pain', tire: exPayeVirgule },
+    { titre: 'Calculer à la caisse', retiens: 'Les euros avec les euros, les centimes avec les centimes. 100 centimes font 1 euro.', icone: 'jus', tire: exCaisse },
+    { titre: 'Rendre sur 5, 10 ou 20 €', retiens: 'Va d’abord jusqu’à l’euro juste, puis jusqu’au billet donné.', icone: 'b10', tire: exRendsVirgule },
+    { titre: 'Plusieurs articles', retiens: '4 fois 2,50 €, c’est 4 fois 2 euros et 4 fois 50 centimes : 10 €.', icone: 'miel', tire: exPlusieurs },
+    { titre: 'Le prix au kilo', retiens: '500 grammes, c’est la moitié d’un kilo : on paie la moitié du prix.', icone: 'tomate', tire: exKilo },
+    { titre: 'Tenir son budget', retiens: 'Calcule d’abord le total des achats, puis compare avec ce que tu as.', icone: 'tirelire', tire: exBudget },
+    { titre: 'La meilleure affaire', retiens: 'Pour comparer deux lots, cherche le prix d’un seul article.', icone: 'oeuf', tire: exLots },
+    { titre: 'Les soldes', retiens: '10 %, c’est un dixième. 25 %, c’est un quart. 50 %, c’est la moitié.', icone: 'gateau', tire: exSoldes },
+    { titre: 'Les comptes de Marcel', retiens: 'Ce que gagne un marchand, c’est ce qu’il vend moins ce qu’il a payé.', icone: 'cagette', tire: exMarcel }
+  ];
+  GRANDS.forEach(function (e) { e.nb = 4; });
+  // l'âge où chaque étape se joue d'habitude (Joueurs.avance s'en sert pour le départ d'un joueur), et le savoir de calcul.js qui va avec
+  var DES = { 4: [3.2, 3.6, 3.9, 4.2, 4.4, 4.7, 4.9, 5.1, 5.3, 5.5], 7: [6.1, 6.4, 6.7, 7, 7.2, 7.4, 7.6, 7.8, 7.9, 8.1, 8.5, 8.8, 9.2, 9.5, 9.8, 10.2, 10.6, 11.1, 11.4, 11.7] };
+  // à trois ans (cran sous 4) : trois exercices, jamais plus de trois objets au début, deux paniers au lieu de trois
+  var PETIT = [function (i) { return exCompte(1, 2 + (i > 0), 3); }, function (i) { return exDonne(1 + (i > 1), 2 + (i > 0)); }, function (i) { return exPlus(1, 5, 2, 2, i % 2 ? 'moins' : 'plus'); }, function () { return exTri('couleur', 4); }];
+  function petite(age, k, cran) { return +age === 4 && cran > 0 && cran < 4 && k < PETIT.length; }
+  function nombre(age, k, cran) { var nb = etape(age, k).nb; return +age === 4 && cran > 0 && cran < 4 ? Math.min(3, nb) : nb; }
+  function etape(age, k) { return k < 10 ? ETAPES[age][k] : GRANDS[k - 10]; }
+  [ETAPES[4], ETAPES[7], GRANDS].forEach(function (l) { l.forEach(function (e) { e.retiens = typo(e.retiens); e.titre = typo(e.titre); }); });
+  function memo(age, k) { var m = etape(age, k).memo; return m === undefined ? k : m; }
+  // i : numéro de l'exercice dans l'étape ; evite : la clé du précédent, pour ne pas reposer le même ; cran : la difficulté du joueur, 0 sans joueur
+  function tirer(age, k, i, evite, cran) {
+    var e = etape(age, k), petit = petite(age, k, cran), nb = nombre(age, k, cran), ex, garde = 0;
+    do { ex = (petit ? PETIT[k] : e.tire)(i % nb); } while (ex.cle === evite && ++garde < 30);
+    ex.age = +age; ex.etape = k;
     ex.consigne = typo(ex.consigne); if (ex.succes) ex.succes = typo(ex.succes); if (ex.dit) ex.dit = typo(ex.dit); if (ex.operation) ex.operation = typo(ex.operation);
     return ex;
   }
@@ -390,6 +539,10 @@
         d = ex.valeurs.slice().sort(function (x, y) { return x - y; });
         l = [enCentimes(d), 'En centimes : ' + d.map(mille).join(' &lt; '), '<b>' + cap(nomLe(ex.valeurs[ex.solution])) + '</b> vaut le ' + ex.sens + '.']; break;
       case 'total':
+        if (ex.unite === 'v') {
+          a = ex.pieces.filter(function (x) { return x >= 100; }).map(function (x) { return x / 100; }); b = ex.pieces.filter(function (x) { return x < 100; }); u = b.reduce(function (x, y) { return x + y; }, 0); d = (ex.total - u) / 100;
+          l = ['Les euros : ' + a.join(' + ') + ' = ' + d, 'Les centimes : ' + b.join(' + ') + ' = ' + u + (u >= 100 ? ', c’est ' + fmt(u) : ''), d + ' € et ' + (u >= 100 ? fmt(u) : pl(u, 'centime')) + ' = <b>' + fmt(ex.total) + '</b>']; break;
+        }
         d = ex.pieces.slice().sort(function (x, y) { return y - x; }).map(function (x) { return ex.unite === 'c' ? x : x / 100; });
         l = ['Commence par les plus grosses :'].concat(suite(d, ex.unite === 'c' ? 'centimes' : '€')); break;
       case 'paye': case 'rends':
@@ -431,13 +584,18 @@
         if ((d / 10) % 2) { d -= 10; u += 10; }
         l = d && u ? ['Coupe ' + n + ' en deux morceaux : ' + d + ' + ' + u, 'La moitié de ' + d + ' : ' + d / 2 + '. La moitié de ' + u + ' : ' + u / 2 + '.', d / 2 + ' + ' + u / 2 + ' = <b>' + n / 2 + '</b>'] : ['La moitié de ' + n + ' : <b>' + n / 2 + '</b>'];
         l.push('Vérifie : ' + n / 2 + ' + ' + n / 2 + ' = ' + n); break;
+      case 'lots':
+        l = ex.tailles.map(function (n, k) { return fmt(ex.prix[k]) + ' ÷ ' + n + ' = ' + (k === ex.solution ? '<b>' + fmt(ex.unitaires[k]) + '</b>' : fmt(ex.unitaires[k])) + ' pour ' + OBJETS[ex.objet].un; });
+        l.unshift('Cherche le prix d’un seul article :'); break;
+      case 'prix':
+        l = ex.calcul.concat(['Réponse : <b>' + (ex.unite === 'v' ? fmt(ex.solution) : ex.solution + (ex.unite === '%' ? ' %' : '')) + '</b>']); break;
       case 'probleme':
         l = ex.calcul.concat(['Réponse : <b>' + ex.solution + ' €</b>']); break;
     }
     return { lignes: l.map(typo), dit: typo(dit) };
   }
 
-  return { PIECES: PIECES, BILLETS: BILLETS, OBJETS: OBJETS, GAMME: GAMME, ETAPES: ETAPES, memo: memo, typo: typo, metal: metal, fmt: fmt, ecrit: ecrit, parle: parle, nomDe: nomDe, nomLe: nomLe,
+  return { PIECES: PIECES, BILLETS: BILLETS, OBJETS: OBJETS, GAMME: GAMME, ETAPES: ETAPES, GRANDS: GRANDS, DES: DES, KILO: KILO, etape: etape, nombre: nombre, eu: eu, memo: memo, typo: typo, metal: metal, fmt: fmt, ecrit: ecrit, parle: parle, nomDe: nomDe, nomLe: nomLe,
     somme: somme, combien: combien, contient: contient, pareil: pareil, ajoute: ajoute, liste: liste, toutes: toutes, faire: faire,
     tirer: tirer, verifie: verifie, explique: explique, graine: graine };
 });

@@ -14,6 +14,7 @@
  *   joueurs-savoirs-ID    ce que le joueur sait déjà en calcul (calcul.js)
  *   joueurs-francais-ID   ce que le joueur sait déjà en français (francais.js)
  *   joueurs-acquis-ID     ce que ses jeux ont déjà payé (voir « gagner des points en jouant »)
+ *   joueurs-crans-ID      { jeu: correction } ce que ses réussites changent à la difficulté de chaque jeu (voir « la difficulté »)
  *
  * L'âge se choisit de 3 à 12 ans. Les jeux ont deux niveaux : le joueur entre directement dans le sien (5 ans et moins, ou 6 ans et plus), sans question.
  * Les points : une réussite nouvelle dans un jeu = 5 (3 dès 9 ans), une seule fois même si le jeu recommence à zéro ; une étoile de plus = 1 ; une mission refaite = 1, une fois par jour et par jeu. Les calculs et le français ont leur propre règle (calcul.js, francais.js). */
@@ -216,7 +217,7 @@
   }
   function supprimer(id) {
     var d = tout(), a = d.actif === id; d.liste = d.liste.filter(function (j) { return j.id !== id; }); if (a) d.actif = '';
-    cles().forEach(function (k) { if (k === COMPTE + id || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === ACQUIS + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
+    cles().forEach(function (k) { if (k === COMPTE + id || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === ACQUIS + id || k === CRANS + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
     ecrire(CLE, d); cookie('joueur_' + id, '', 0); if (a && d.liste.length) choisir(d.liste[0].id); if (!d.liste.length) cookie('joueur_actif', '', 0);
   }
 
@@ -308,6 +309,26 @@
     };
   }
 
+  /* ---------- la difficulté : elle suit l'âge exact et les réussites ----------
+   * Joueurs.difficulte() : un cran continu qui se lit comme un âge (7,4 = « comme à 7 ans et demi »), ou null sans joueur : le jeu garde alors ses deux niveaux habituels.
+   * Joueurs.resultat(juste) après chaque exercice : juste du premier coup monte un peu, une erreur baisse trois fois plus. On se stabilise donc vers trois réussites sur quatre,
+   *   jamais à plus de deux ans de l'âge. Le cran reste dans le code : aucun jeu ne doit le montrer.
+   * Joueurs.avance(ages, savoirs) : combien d'étapes du début de la carte sont ouvertes d'avance ; ages[i] est l'âge où l'étape i s'apprend d'habitude (un an de marge),
+   *   savoirs[i] (facultatif) un savoir de calcul.js qui l'ouvre aussi dès qu'il est su. Une étape ouverte d'avance ne se referme pas, sauf si on baisse l'âge du joueur. */
+  var CRANS = 'joueurs-crans-', CRAN_MAX = 2;
+  function correction(j, jeu) { var c = +lire(CRANS + j.id, {})[jeu]; return isFinite(c) ? Math.max(-CRAN_MAX, Math.min(CRAN_MAX, c)) : 0; }
+  function difficulte(jeu) { var j = S && actif(); return j ? Math.max(AGE_MIN, +j.age + correction(j, jeu || JEU)) : null; }
+  function resultat(juste, jeu) {
+    var j = S && actif(), d, c; jeu = jeu || JEU; if (!j || !jeu) return null; d = lire(CRANS + j.id, {}); if (Array.isArray(d)) d = {};
+    c = correction(j, jeu) + (juste ? 0.08 : -0.24); d[jeu] = +Math.max(-CRAN_MAX, Math.min(CRAN_MAX, c)).toFixed(2); ecrire(CRANS + j.id, d); return difficulte(jeu);
+  }
+  function avance(ages, savoirs) {
+    var j = S && actif(), n = 0, d, m, k; if (!j) return 0; d = difficulte(); m = lire(CRANS + j.id, {}); if (Array.isArray(m)) m = {};
+    while (n < ages.length - 1 && (ages[n] <= d - 1 || savoirs && savoirs[n] && window.Calcul && Calcul.sait(savoirs[n]) >= 0.8)) n++;
+    k = JEU + '>' + palier(j); if (Array.isArray(m[k]) && +m[k][0] <= +j.age && m[k][1] > n) return Math.min(ages.length - 1, entier(m[k][1]));
+    if (n) { m[k] = [+j.age, n]; ecrire(CRANS + j.id, m); } return n;
+  }
+
   /* ---------- le petit mot « +10 » : il ne gêne ni les doigts ni la voix ---------- */
   var mot = null, finMot = 0;
   function annoncer(j, points, n) {
@@ -378,5 +399,6 @@
     window.addEventListener('storage', function (e) { if (e.key === CLE && JEU && tout().actif !== actifIci) location.reload(); });
   }
   window.Joueurs = { possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
-    compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, mission: mission, annoncer: annoncer, palier: palier, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres };
+    compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, mission: mission, annoncer: annoncer, palier: palier, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
+    difficulte: difficulte, resultat: resultat, avance: avance };
 })();

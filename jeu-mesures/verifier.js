@@ -21,7 +21,7 @@ function texte(ou, t) {
   if (/[^\u00a0][?!;]/.test(t.replace(/…/g, '')) && /[^\s\u00a0(][?!;]/.test(t)) non(ou, 'pas d’espace insécable devant ? ! ; : « ' + t + ' »');
   if (/[A-Za-zéèàêç»)]:/.test(t)) non(ou, 'pas d’espace insécable devant « : » : « ' + t + ' »');
   if (/'/.test(t)) non(ou, 'apostrophe droite : « ' + t + ' »');
-  if (/\d (mm|cm|km|kg|dL|cL|min|m|g|L|h|s)(?![A-Za-zÀ-ÿ])/.test(t)) non(ou, 'espace ordinaire entre un nombre et son unité : « ' + t + ' »');
+  if (/\d (m²|mm|cm|km|kg|dL|cL|min|m|g|L|h|s|t)(?![A-Za-zÀ-ÿ²])/.test(t)) non(ou, 'espace ordinaire entre un nombre et son unité : « ' + t + ' »');
   if (/\d(mm|cm|km|kg|dL|cL|ml|dl|cl|Kg|KG|gr)\b/.test(t)) non(ou, 'unité collée ou mal écrite : « ' + t + ' »');
   if (/(?<![A-Za-zÀ-ÿ])(dl|cl|ml|Kg|kgs|grs|cms|mms|Cm|Mm)(?![A-Za-zÀ-ÿ])/.test(t)) non(ou, 'abréviation fautive : « ' + t + ' »');
   if (/\s\s/.test(t) || /^\s|\s$/.test(t)) non(ou, 'espaces en trop : « ' + t + ' »');
@@ -30,8 +30,8 @@ function texte(ou, t) {
 }
 // les nombres suivis d'une unité, lus dans un texte : [{ n, u }]
 function mesures(t) {
-  var r = [], re = /(\d[\d\u202f]*)\u00a0(mm|cm|km|kg|dL|cL|min|m|g|L|h|s)(?![A-Za-zÀ-ÿ])/g, x;
-  while ((x = re.exec(t))) r.push({ n: +x[1].replace(/\u202f/g, ''), u: x[2] });
+  var r = [], re = /(\d[\d\u202f]*(?:,\d+)?)\u00a0(m²|mm|cm|km|kg|dL|cL|min|m|g|L|h|s|t)(?![A-Za-zÀ-ÿ²])/g, x;
+  while ((x = re.exec(t))) r.push({ n: +x[1].replace(/\u202f/g, '').replace(',', '.'), u: x[2] });
   return r;
 }
 
@@ -66,7 +66,67 @@ var PROBLEMES = [                                  // chaque énoncé, relu : le
   [/de plus/, function (m) { return m[0].n - m[1].n; }],
   [/petits pots de/, function (m) { return m[0].n * 10 / m[1].n; }]
 ];
-var vusProblemes = {};
+var vusProblemes = {}, vusGrands = {};
+
+/* ───────── les grands établis : la réponse refaite avec l'énoncé et les cotes du dessin seulement ───────── */
+function minutes(m, i) { var h = m[i], r = m[i + 1]; if (h.u === 'min') return [h.n, i + 1]; return r && r.u === 'min' ? [h.n * 60 + r.n, i + 2] : [h.n * 60, i + 1]; }
+function heures(m) { var i = 0, t = [], x; while (i < m.length) { x = minutes(m, i); t.push(x[0]); i = x[1]; } return t; }
+function nombres(t) { return (t.replace(/\u202f/g, '').match(/\d+/g) || []).map(Number); }
+var GRANDS = [
+  [/^Bricole commence à scier/, function (m) { var h = /à (\d+)\u00a0h(?:\u00a0(\d+)\u00a0min)?\. Il scie pendant (\d+)/.exec(m.texte); return +h[1] * 60 + +(h[2] || 0) + +h[3]; }],
+  [/^Un film sur/, function (m) { return m[0].n; }],
+  [/^L’atelier ouvre/, function (m) { var h = /à (.*?) et ferme à (.*?)\. /.exec(m.texte); return heures(mesures(h[2]))[0] - heures(mesures(h[1]))[0]; }],
+  [/^Bricole passe/, function (m) { var x = nombres(m.texte); return x[0] * x[1]; }],
+  [/^Le gâteau sort/, function (m) { var h = /à (.*?)\. Il a cuit pendant (.*?)\. /.exec(m.texte); return heures(mesures(h[1]))[0] - heures(mesures(h[2]))[0]; }],
+  [/^Quel est le périmètre de cette planche/, function (m, f) { return 2 * f.a + 2 * f.b; }],
+  [/^Ce carreau est un carré/, function (m, f) { return f.a === f.b && f.carre ? 4 * f.a : NaN; }],
+  [/^Le périmètre de cette planche/, function (m, f) { return f.cache === 'b' ? m[0].n / 2 - f.a : NaN; }],
+  [/^Quel est le périmètre de cette pièce/, function (m, f) { return f.L + f.H + f.c + f.d + (f.L - f.c) + (f.H - f.d); }],
+  [/^Bricole pose une barrière/, function (m, f) { return 2 * f.a + 2 * f.b - m[0].n; }],
+  [/^Quelle est l’aire de ce panneau/, function (m, f) { return f.carreaux ? f.a * f.b : NaN; }],
+  [/^Ce panneau est un carré/, function (m, f) { return f.carre && f.a === f.b ? f.a * f.a : NaN; }],
+  [/^L’aire de ce panneau/, function (m, f) { return f.cache === 'b' ? m[0].n / f.a : NaN; }],
+  [/^Quelle est l’aire de ce plancher/, function (m, f) { return (f.L - f.c) * f.H + f.c * (f.H - f.d); }],
+  [/^Bricole couvre ce sol/, function (m, f) { return (f.a * 100 / m[0].n) * (f.b * 100 / m[0].n); }],
+  [/^Avec 1.L de peinture/, function (m) { return m[2].n / m[1].n; }],
+  [/boîtes de vis pèsent/, function (m) { var x = nombres(m.texte); return x[1] / x[0] * x[2]; }],
+  [/^Le robinet donne/, function (m) { return m[1].n / m[0].n; }],
+  [/^Pour la colle/, function (m) { var x = nombres(m.texte); return x[2] * x[0] / (x[0] + x[1]); }],
+  [/la scie coupe/, function (m) { var x = nombres(m.texte); return x[1] / x[0] * x[2]; }],
+  [/^Sur ce plan.*Une barrière/, function (m) { return m[1].n * m[2].n; }],
+  [/^Sur ce plan.*Un mur/, function (m) { return m[2].n / m[1].n; }],
+  [/^Une allée/, function (m) { return m[0].n / m[1].n; }],
+  [/^Ce plan est à l’échelle/, function (m) { var x = nombres(m.texte); return x[1] === x[2] ? x[1] * x[3] : NaN; }],
+  [/^Sur la carte/, function (m) { return m[2].n / m[0].n; }],
+  [/^Combien de petits cubes/, function (m, f) { return f.vide ? NaN : f.l * f.p * f.h; }],
+  [/^Cette caisse/, function (m, f) { var x = nombres(m.texte); return x[0] === f.l && x[1] === f.p && x[2] === f.vide && x[3] === f.h ? x[0] * x[1] * (x[2] - x[3]) : NaN; }],
+  [/^Une cuve mesure/, function (m) { return m[0].n * m[1].n * m[2].n / 1000; }],
+  [/^Un bloc contient/, function (m) { var x = nombres(m.texte); return x[0] / (x[1] * x[2]); }],
+  [/^Combien de degrés mesure cet angle/, function (m, f) { return f.a < 90 ? f.a : NaN; }],
+  [/^Cet angle est plus ouvert/, function (m, f) { return f.a > 90 ? f.a : NaN; }],
+  [/^Le trait rouge passe entre/, function (m, f) { return f.a % 10 === 5 ? f.a : NaN; }],
+  [/^Un angle droit/, function (m, f) { return 90 - f.a; }],
+  [/^Dans un triangle/, function (m, f) { return 180 - f.a - f.b; }],
+  [/^Bricole peint un mur/, function (m) { var x = nombres(m.texte); return x[0] * x[1] * x[2] / m[3].n; }],
+  [/^Le camion roule/, function (m) { return m[0].n * (m[1].n + m[2].n / 60); }],
+  [/^Le camion porte/, function (m) { var x = nombres(m.texte); return 1000 * x[0] - x[1] * x[2]; }],
+  [/^Un terrain rectangulaire/, function (m) { return 2 * (m[0].n + m[1].n) / m[2].n; }],
+  [/^Dans un bidon/, function (m) { return (m[0].n * 100 - m[3].n) / m[1].n * m[2].n; }]
+];
+function grand(ou, d) {
+  var t = GRANDS.findIndex(function (p) { return p[0].test(d.texte); }), m = mesures(d.texte), s, v, faux = '', x, re = /((?:\d+ [+−×÷] )+\d+) = (\d+)/g, c = d.calcul.replace(/\u202f/g, '');
+  if (t < 0) { non(ou, 'énoncé non reconnu : ' + d.texte); return; }
+  vusGrands[t] = 1; m.texte = d.texte; s = GRANDS[t][1](m, d.figure || {});
+  v = d.champs.length === 2 ? d.champs[0].v * 60 + d.champs[1].v : d.champs[0].v;
+  if (Math.abs(s - v) > 1e-9) non(ou, 'réponse ' + v + ', mais l’énoncé et le dessin donnent ' + s + ' : ' + d.texte);
+  if (d.champs.length === 2 && (d.champs[1].v > 59 || d.champs[0].v < 1 || d.champs[0].v > 23)) non(ou, 'heure impossible : ' + JSON.stringify(d.champs));
+  while ((x = re.exec(c))) if (Math.abs(eval(x[1].replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/')) - x[2]) > 1e-9) faux = x[0];
+  if (faux) non(ou, 'égalité fausse dans le calcul montré : ' + faux);
+  if (nombres(d.calcul).indexOf(d.champs[0].v) < 0) non(ou, 'le calcul montré ne contient pas la réponse : ' + d.calcul);
+  if (d.figure) { s = D.figure(d.figure); if (!/^<svg/.test(s) || /NaN|undefined|Infinity/.test(s)) non(ou, 'dessin abîmé : ' + JSON.stringify(d.figure)); } else if (!D.picto[d.picto]) non(ou, 'pas d’image : ' + d.picto);
+  if (d.figure && d.figure.cache && s.indexOf('>' + d.champs[0].v + '\u00a0') >= 0 && d.champs[0].v !== d.figure.a) non(ou, 'le dessin écrit la réponse');
+  if (d.figure && /coin|triangle/.test(d.figure.genre) && (d.champs[0].v < 10 || d.champs[0].v > 160)) non(ou, 'angle trop petit ou trop grand : ' + d.champs[0].v);
+}
 
 /* ───────── les aides expliquent, sans mentir et sans donner la réponse ───────── */
 var LONGUEUR = { regle: 1, ruban: 1 };
@@ -81,9 +141,11 @@ function aides(ou, d) {
   }
   if (d.type === 'conv' || d.type === 'probleme') {
     a = d.methode || d.indice; if (!a) { non(ou, 'pas d’aide qui explique'); return; }
+    // une durée : la réponse, c'est l'heure et les minutes ensemble (« il y a 20 min » peut être une étape du chemin)
+    if (d.champs.length === 2) { if (a.indexOf(M.q(d.champs[0].v, 'h') + NB + M.q(d.champs[1].v, 'min')) >= 0) non(ou, 'l’aide donne la réponse : ' + a); return; }
     d.champs.forEach(function (c) {
       dit = a.replace(/\u202f/g, '').match(/\d+/g) || [];
-      if (d.texte.replace(/\u202f/g, '').match(/\d+/g).indexOf(String(c.v)) < 0 && dit.indexOf(String(c.v)) >= 0) non(ou, 'l’aide donne la réponse : ' + a);
+      if (d.texte.replace(/\u202f/g, '').split(/\D+/).indexOf(String(c.v)) < 0 && dit.indexOf(String(c.v)) >= 0) non(ou, 'l’aide donne la réponse : ' + a);
     });
   }
   if (d.type === 'outil') {
@@ -241,9 +303,9 @@ function controler(ou, d) {
       d.unites.forEach(function (u) { if (u !== d.unite) refuse({ instrument: d.instrument, unite: u }, 'l’unité ' + u); });
       break;
     case 'conv':
-      t = mesures(d.texte.split(' = ')[0]); s = { 'm>cm': 100, 'kg>g': 1000, 'L>dL': 10, 'L>cL': 100 }[t[0].u + '>' + d.champs[0].u];
+      t = mesures(d.texte.split(' = ')[0]); s = { 'm>cm': 100, 'kg>g': 1000, 'L>dL': 10, 'L>cL': 100, 'cm>mm': 10, 'km>m': 1000, 't>kg': 1000 }[t[0].u + '>' + d.champs[0].u];
       if (!s) non(ou, 'conversion inconnue : ' + d.texte);
-      else if (t[0].n * s + (t[1] ? t[1].n : 0) !== d.champs[0].v) non(ou, 'conversion fausse : ' + d.texte + ' → ' + d.champs[0].v);
+      else if (Math.abs(t[0].n * s + (t[1] ? t[1].n : 0) - d.champs[0].v) > 1e-6) non(ou, 'conversion fausse : ' + d.texte + ' → ' + d.champs[0].v);
       if (t[1] && t[1].u !== d.champs[0].u) non(ou, 'la seconde unité devrait être celle de la réponse');
       texte(ou + ' (ardoise)', d.texte + '.'); texte(ou + ' (rappel)', d.memo + '.');
       t = mesures(d.memo); if (t.length !== 2 || t[0].n !== 1 || t[1].n !== s) non(ou, 'rappel faux : ' + d.memo);
@@ -252,7 +314,7 @@ function controler(ou, d) {
     case 'compare':
       [d.a, d.b].forEach(function (x) {
         var m = mesures(x.t), v = m.map(function (y) { return y.n * ({ m: 100, kg: 1000, L: 10 }[y.u] || 1); }).reduce(function (p, q) { return p + q; }, 0);
-        if (v !== x.v) non(ou, 'étiquette « ' + x.t + ' » : vaut ' + v + ', annoncé ' + x.v);
+        if (Math.abs(v - x.v) > 1e-6) non(ou, 'étiquette « ' + x.t + ' » : vaut ' + v + ', annoncé ' + x.v);
         m.forEach(function (y) { if ({ cm: ['m', 'cm'], g: ['kg', 'g'], dL: ['L', 'dL'] }[d.pareil].indexOf(y.u) < 0) non(ou, 'unité étrangère dans ' + x.t); });
         if (x.v <= 0) non(ou, 'mesure nulle ou négative');
       });
@@ -261,6 +323,7 @@ function controler(ou, d) {
       break;
     case 'probleme':
       texte(ou + ' (calcul)', d.calcul + '.');
+      if (d.figure || GRANDS.some(function (p) { return p[0].test(d.texte); })) { grand(ou, d); d.champs.forEach(function (c, i) { var faux = d.champs.map(function (y) { return y.v; }); faux[i]++; refuse({ rep: faux }, 'un de trop'); }); break; }
       t = PROBLEMES.findIndex(function (p) { return p[0].test(d.texte); });
       if (t < 0) { non(ou, 'énoncé non reconnu : ' + d.texte); break; }
       vusProblemes[t] = 1;
@@ -324,6 +387,30 @@ Object.keys(M.PLANS).forEach(function (k) { texte('plan ' + k, M.PLANS[k].fin); 
 [[M.mcm(135), '1' + NB + 'm' + NB + '35' + NB + 'cm'], [M.mcm(200), '2' + NB + 'm'], [M.mcm(85), '85' + NB + 'cm'], [M.cmmm(47), '4' + NB + 'cm' + NB + '7' + NB + 'mm'], [M.cmmm(60), '6' + NB + 'cm'],
   [M.kgg(1250), '1' + NB + 'kg' + NB + '250' + NB + 'g'], [M.q(1000, 'g'), '1\u202f000' + NB + 'g'], [M.kgg(750), '750' + NB + 'g']].forEach(function (x) { if (x[0] !== x[1]) non('écriture', '« ' + x[0] + ' » au lieu de « ' + x[1] + ' »'); });
 
+// les grands établis (9 à 12 ans), puis les établis des petits comme on les joue à trois ans
+var gros = 0;
+M.GRANDS_ACT.forEach(function (a) {
+  texte('grand ' + a.id + ' (nom)', a.nom + '.'); if (!D.etabli[a.id]) non(a.id, 'pas d’image pour le mur de l’atelier');
+  var series = {};
+  for (var g = 0; g < GRAINES; g++) {
+    var defis = M.defis(7, a.id, g, 11); if (defis.length !== 5) non(a.id, 'pas cinq défis'); series[JSON.stringify(defis)] = 1;
+    defis.forEach(function (d, k) { gros++; controler('grand, ' + a.id + ', défi ' + (k + 1) + ', graine ' + g, d); });
+    if (new Set(defis.map(function (d) { return (d.texte || d.a.t + d.b.t) + JSON.stringify(d.figure || ''); })).size !== 5) non(a.id, 'graine ' + g + ' : deux fois la même question');
+  }
+  if (Object.keys(series).length < 100) non(a.id, 'trop peu de variété : ' + Object.keys(series).length);
+});
+if (Object.keys(vusGrands).length !== GRANDS.length) non('grands établis', 'certains énoncés ne sortent jamais');
+M.ACT[4].forEach(function (a) {
+  for (var g = 0; g < GRAINES; g++) {
+    var defis = M.defis(4, a.id, g, 3); if (defis.length !== 3) non(a.id, 'à trois ans, ' + defis.length + ' défis au lieu de 3');
+    defis.forEach(function (d, k) {
+      gros++; controler('3 ans, ' + a.id + ', défi ' + (k + 1) + ', graine ' + g, d);
+      var n = d.type === 'cubes' ? (d.n <= 4 ? 2 : 9) : (d.objets || d.planches || d.niveaux || d.choses || d.durees || [1]).length; if (n > 2) non(a.id, 'à trois ans, plus de deux choix : ' + JSON.stringify(d));
+    });
+  }
+});
+[[4, 6], [7, 18]].forEach(function (x) { var t = M.DES[x[0]]; if (t.length !== x[1] || t.some(function (y, i) { return i && y <= t[i - 1]; })) non('âges', 'les âges habituels des établis ne montent pas'); });
+console.log(gros + ' défis de plus pour les grands établis et les tout-petits.');
 console.log(total + ' défis contrôlés (' + GRAINES + ' tirages par établi) : ' + Object.keys(compte).sort().map(function (k) { return k + ' ' + compte[k]; }).join(', ') + '.');
 if (erreurs.length) { console.log(erreurs.length + ' erreur(s) :'); erreurs.forEach(function (e) { console.log('  - ' + e); }); process.exit(1); }
 console.log('Tout est faisable avec les instruments fournis, et les comptes sont justes.');

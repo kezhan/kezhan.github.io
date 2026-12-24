@@ -78,7 +78,8 @@
   // ---------- formes et couleurs ----------
   var COULEURS = [
     { nom: 'rouge', f: 'rouge', hex: '#e9504a', ombre: '#b93530' }, { nom: 'bleu', f: 'bleue', hex: '#3f8fd6', ombre: '#2a69a8' },
-    { nom: 'jaune', f: 'jaune', hex: '#f7c12a', ombre: '#c9930a' }, { nom: 'vert', f: 'verte', hex: '#4fae5a', ombre: '#34803f' }
+    { nom: 'jaune', f: 'jaune', hex: '#f7c12a', ombre: '#c9930a' }, { nom: 'vert', f: 'verte', hex: '#4fae5a', ombre: '#34803f' },
+    { nom: 'violet', f: 'violette', hex: '#9a62c9', ombre: '#6d3f99' }      // la cinquième maison des grandes enquêtes
   ];
   var FORMES = [
     { nom: 'rond', le: 'le rond', un: 'un rond', des: 'ronds', d: '<circle cx="50" cy="50" r="34"/>' },
@@ -90,7 +91,8 @@
   // Les motifs eux-mêmes sont définis une fois, dans le décor.
   D.MOTIFS = '<pattern id="motif0" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="13" fill="#fff"/></pattern>' +
     '<pattern id="motif1" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="4" fill="#fff"/></pattern>' +
-    '<pattern id="motif3" width="17" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 2h17M2 0v17" stroke="#fff" stroke-width="3.4"/></pattern>';
+    '<pattern id="motif3" width="17" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 2h17M2 0v17" stroke="#fff" stroke-width="3.4"/></pattern>' +
+    '<pattern id="motif4" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="4" fill="#fff"/></pattern>';
   function motif(c, dessin) { return c === 2 || c < 0 ? '' : '<g fill="url(#motif' + c + ')" opacity=".5">' + dessin + '</g>'; }
   // une forme colorée ; c = -1 : silhouette grise (en-tête de ligne) ; taille 0 = petite ; nb = combien (matrices)
   D.forme = function (f, c, o) {

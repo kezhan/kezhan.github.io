@@ -96,6 +96,7 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
 #carte { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.6); }
 .fronton { display: flex; align-items: center; gap: calc(var(--u) * 1.4); flex: none; }
 .fronton .chef { width: calc(var(--u) * 8); min-width: 44px; }
+.fronton .btn { min-height: 46px; padding: 4px max(14px, calc(var(--u) * 2)); font-size: max(15px, calc(var(--u) * 1.8)); }
 .fronton h2 { font-size: max(21px, calc(var(--u) * 4)); font-weight: 800; color: var(--rouge2); line-height: 1; }
 #compte { padding: 0 calc(var(--u) * 1.4); border-radius: 99px; background: var(--jaune); font-size: max(14px, calc(var(--u) * 2.2)); }
 #plats { flex: 1; min-height: 0; width: 100%; max-width: calc(var(--u) * 96); display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: calc(var(--u) * 1.6); }
@@ -198,3 +199,4 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+#compte { white-space: nowrap; }
