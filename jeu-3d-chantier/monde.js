@@ -395,7 +395,7 @@ export function creerMonde(toile, opt = {}) {
 
   async function charger(progres) {
     const L = ['engins', 'ecole', 'objets'], part = [0, 0, 0], ch = new T.GLTFLoader();
-    await Promise.all(L.map((n, i) => new Promise((ok, rate) => ch.load('modeles/' + n + '.glb', g => { preparer(g.scene); for (const o of g.scene.children.slice()) gab[o.name] = o; part[i] = 1; progres(part.reduce((a, b) => a + b) / 3 * 0.85); ok(); }, e => { if (e.total) { part[i] = e.loaded / e.total; progres(part.reduce((a, b) => a + b) / 3 * 0.85); } }, rate))));
+    await Promise.all(L.map((n, i) => new Promise((ok, rate) => ch.load('modeles/' + n + '.glb', g => { g.scene.traverse(o => { if (o.userData.name) o.name = o.userData.name; }); preparer(g.scene); for (const o of g.scene.children.slice()) gab[o.name] = o; part[i] = 1; progres(part.reduce((a, b) => a + b) / 3 * 0.85); ok(); }, e => { if (e.total) { part[i] = e.loaded / e.total; progres(part.reduce((a, b) => a + b) / 3 * 0.85); } }, rate))));
     construireSol(); progres(0.9); construireDecor(); construireEcole(); taille(); progres(1);
   }
   if (opt.qualite === 'mini') { ratio = 0.5; niveau = 4; rendu.shadowMap.enabled = false; soleil.castShadow = false; }
