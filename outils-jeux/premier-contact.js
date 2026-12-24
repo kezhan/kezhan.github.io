@@ -42,6 +42,8 @@ var examen = function () {      // dans la page : débordement, petites cibles, 
     var r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5;
   }).map(function (e) { var r = e.getBoundingClientRect(); return (e.id || e.className || e.textContent).slice(0, 24) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height); });
   var coupes = [].filter.call(document.querySelectorAll('h1, h2, button, a.jeu b, a.jeu span, nav a'), function (e) { return e.getClientRects().length && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline'; }).map(function (e) { return e.textContent.slice(0, 30); });
+  var barre = document.querySelector('.barre nav'), dessous = barre ? [].filter.call(document.querySelectorAll('main > .jeu > *, .camp > *, .classeur > *'), function (e) { return e.getClientRects().length && e.getBoundingClientRect().top < barre.getBoundingClientRect().bottom - 1; }) : [];
+  if (dessous.length) coupes.push(dessous.length + ' morceaux sous la barre');
   return { large: document.scrollingElement.scrollWidth - innerWidth, petites: petites, coupes: coupes };
 };
 async function regarder(ok, p, nom, taille) {
@@ -131,7 +133,7 @@ async function cartes(b, l, h) {
 var CLES = ['jeux-derniers', 'jeux-tri', 'jeux-age', 'cartes-album-4', 'cartes-album-7', 'cartes-age', 'ile-des-jeux:muet'];
 var refus = function () { ['localStorage', 'sessionStorage'].forEach(function (k) { Object.defineProperty(window, k, { get: function () { throw new DOMException('refusé', 'SecurityError'); } }); }); };
 var pleine = function () { Storage.prototype.setItem = function () { throw new DOMException('pleine', 'QuotaExceededError'); }; };
-function abimee(v) { return 'if (!window.__fait) { window.__fait = 1; ' + JSON.stringify(CLES) + '.forEach(function (k) { localStorage.setItem(k, ' + JSON.stringify(v) + '); }); sessionStorage.setItem("jeux-venu-de", ' + JSON.stringify(v) + '); sessionStorage.setItem("ile-des-jeux:lieu", ' + JSON.stringify(v) + '); }'; }
+function abimee(v) { return 'if (location.protocol !== "about:") { ' + JSON.stringify(CLES) + '.forEach(function (k) { localStorage.setItem(k, ' + JSON.stringify(v) + '); }); sessionStorage.setItem("jeux-venu-de", ' + JSON.stringify(v) + '); sessionStorage.setItem("ile-des-jeux:lieu", ' + JSON.stringify(v) + '); }'; }
 async function memoire(b, nom, avant) {
   var ok = essayeur('mémoire ' + nom), c = await contexte(b, 390, 844, avant), p = await c.newPage();
   await p.goto(U + '/jeux/'); ok(await visibles(p) > 70 && await p.locator('.debut li').count() === 4, 'le sommaire montre ses jeux');

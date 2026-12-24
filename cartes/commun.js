@@ -8,12 +8,17 @@
 
   var secours = {};   // sans stockage (navigation privée stricte), l'album vit le temps de la page
   function cle() { return CLE + '-' + age(); }
-  function lire() {
-    var a; try { a = JSON.parse(localStorage.getItem(cle()) || 'null'); } catch (e) { a = null; }
-    a = a || secours[cle()] || {};
-    a.cartes = a.cartes || {}; a.paquets = a.paquets || 0; return a;
+  function objet(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
+  function lire() {   // un album abîmé (à la main, par une coupure) se répare au lieu de bloquer la page
+    var a = secours[cle()]; if (!a) { try { a = JSON.parse(localStorage.getItem(cle()) || 'null'); } catch (e) { a = null; } }
+    if (!objet(a)) a = {};
+    if (!objet(a.cartes)) a.cartes = {};
+    Object.keys(a.cartes).forEach(function (id) { var c = a.cartes[id]; if (!objet(c)) c = a.cartes[id] = {}; c.n = c.n > 0 ? +c.n : 1; c.e = c.e > 0 ? Math.min(3, Math.floor(c.e)) : 0; });
+    a.paquets = a.paquets > 0 ? Math.floor(a.paquets) : 0; return a;
   }
-  function ecrire(a) { secours[cle()] = a; try { localStorage.setItem(cle(), JSON.stringify(a)); } catch (e) { /* on joue sans garder */ } }
+  function ecrire(a) {   // mémoire pleine ou refusée : l'album reste dans la page, et c'est lui qui compte
+    try { localStorage.setItem(cle(), JSON.stringify(a)); delete secours[cle()]; } catch (e) { secours[cle()] = a; }
+  }
   function un(s, d) { return (d || document).querySelector(s); }
   function tous(s, d) { return Array.prototype.slice.call((d || document).querySelectorAll(s)); }
   function nombre(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }   // 12 500, comme à l'école
@@ -33,7 +38,7 @@
   if (ageChoisi) { try { localStorage.setItem('cartes-age', ageChoisi); } catch (e) { /* sans mémoire */ } }
   function age() {
     var a = ageChoisi;
-    try { a = localStorage.getItem('cartes-age') || localStorage.getItem('partitions-age') || a; } catch (e) { /* sans mémoire */ }
+    if (!a) { try { a = localStorage.getItem('cartes-age') || localStorage.getItem('partitions-age'); } catch (e) { /* sans mémoire */ } }
     return a === '4' ? '4' : '7';
   }
   function rarete(c) {
@@ -65,6 +70,20 @@
       (perso && !o.cachee ? '<span class="pv"><small>PV</small> ' + nombre(c.pv) + '</span>' : '') + '</div>' + corps +
       '<footer><span>n° ' + c.numero + '</span><span class="etoiles">' + (o.cachee ? '' : '★'.repeat(etoiles) + '<i>' + '★'.repeat(3 - etoiles) + '</i>') + '</span></footer>' +
       '</div></article>';
+  }
+
+  // Une fenêtre par-dessus la page : le clavier y entre, Échap la ferme si elle le permet, et il revient d'où il venait.
+  function fenetre(f, nom, fermer) {
+    var avant = document.activeElement, dessous = tous('.barre, main');
+    f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true'); f.setAttribute('aria-label', nom);
+    document.body.appendChild(f);
+    dessous.forEach(function (e) { e.inert = true; });
+    function touche(e) { if (e.key === 'Escape' && fermer) fermer(); }
+    document.addEventListener('keydown', touche);
+    return function () {
+      document.removeEventListener('keydown', touche); dessous.forEach(function (e) { e.inert = false; }); f.remove();
+      if (avant && avant.isConnected) avant.focus({ preventScroll: true });
+    };
   }
 
   // La voix du navigateur, pour le petit qui ne lit pas et pour le grand qui vérifie sa lecture.
@@ -109,8 +128,8 @@
     if (a.depart && !a.paquets) { if (apres) apres(); return; }
     var voile = document.createElement('div'); voile.className = 'paquet';
     voile.innerHTML = '<p class="titre"></p><div class="scene"></div><button type="button" class="gros"></button>';
-    document.body.appendChild(voile);
-    var scene = un('.scene', voile), bouton = un('button', voile), titre = un('.titre', voile);
+    var ranger = fenetre(voile, 'Paquet de cartes'), scene = un('.scene', voile), bouton = un('button', voile), titre = un('.titre', voile);
+    bouton.focus({ preventScroll: true });
     function lot() {
       var tirees = [], depart = !lire().depart, n = depart ? 5 : Math.min(5, lire().paquets), etat;
       for (var k = 1; k <= n; k++) {
@@ -127,7 +146,7 @@
       bouton.textContent = lire().paquets ? 'Paquets suivants' : 'Ranger dans l’album';
       son(true); if (age() === '4') dire(tirees.map(function (t) { return t.c.nom; }).join('. '));
     }
-    bouton.addEventListener('click', function () { if (lire().paquets) lot(); else { voile.remove(); if (apres) apres(); } });
+    bouton.addEventListener('click', function () { if (lire().paquets) lot(); else { ranger(); if (apres) apres(); } });
     // À plusieurs, les cartes sont des vignettes : on en touche une pour la lire en grand, on la touche encore pour la reposer.
     voile.addEventListener('click', function (e) {
       var z = e.target.closest('.zoom'), g = !z && !scene.classList.contains('une') && e.target.closest('.gagnee');
@@ -137,11 +156,23 @@
     lot();
   }
 
+  // Venu d'un autre jeu ouvrir son paquet, on y retourne par la flèche, même après être passé par le défi ou les paires.
+  function origine() {
+    var site = location.href.split(/[?#]/)[0].replace(/cartes\/[^\/]*$/, ''), ref = document.referrer, d = ref.indexOf(site) === 0 ? ref.slice(site.length).split('/')[0] : '', v = '';
+    try {
+      if (/^(jeu-[\w-]+|partitions|calendriers-avent)$/.test(d)) sessionStorage.setItem('cartes-venu-de', ref);
+      else if (d !== 'cartes') sessionStorage.removeItem('cartes-venu-de');
+      v = sessionStorage.getItem('cartes-venu-de') || '';
+    } catch (e) { v = /^(jeu-|partitions|calendriers-avent)/.test(d) ? ref : ''; }
+    return v.indexOf(site) === 0 ? v : '';
+  }
+
   // La barre du haut, la même sur les quatre pages : où l'on est, les jeux, l'âge.
   function barre(ici) {
     var pages = [['index.html', 'Album'], ['defi.html', 'Défi'], ['duel.html', 'Duel'], ['paires.html', 'Paires']];
     var h = document.createElement('header'); h.className = 'barre';
-    h.innerHTML = '<a class="retour" href="../jeux/" aria-label="Tous les jeux">←</a><h1>Cartes des sciences</h1><nav>' +
+    var jeu = origine();
+    h.innerHTML = '<a class="retour" href="' + (jeu ? echappe(jeu) : '../jeux/') + '" aria-label="' + (jeu ? 'Revenir au jeu' : 'Tous les jeux') + '">←</a><h1>Cartes des sciences</h1><nav>' +
       pages.map(function (p) { return '<a href="' + p[0] + '"' + (p[0] === ici ? ' aria-current="page"' : '') + ' data-page="' + p[0] + '">' + p[1] + '</a>'; }).join('') +
       '</nav><div class="ages" role="group" aria-label="Âge"><button type="button" data-age="4">4 ans</button><button type="button" data-age="7">7 ans</button></div>';
     document.body.insertBefore(h, document.body.firstChild);
@@ -163,6 +194,6 @@
   }
 
   window.Album = { lire: lire, ecrire: ecrire, un: un, tous: tous, nombre: nombre, hasard: hasard, melange: melange, faux: faux, echappe: echappe, age: age, rarete: rarete,
-    effet: effet, carte: carte, dire: dire, son: son, gagner: gagner, etoile: etoile, paquets: paquets, ouvrir: ouvrir, barre: barre, parId: PAR_ID,
+    effet: effet, carte: carte, dire: dire, son: son, gagner: gagner, etoile: etoile, paquets: paquets, ouvrir: ouvrir, fenetre: fenetre, barre: barre, parId: PAR_ID,
     persos: CARTES.filter(function (c) { return c.sorte === 'perso'; }), atouts: CARTES.filter(function (c) { return c.sorte !== 'perso'; }) };
 })();

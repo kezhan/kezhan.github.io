@@ -27,7 +27,7 @@
   function retourner(k) {
     var b = A.un('[data-k="' + k + '"]', zone), bandeau = A.un('.bandeau', zone);
     if (bloque || b.classList.contains('vue') || b.classList.contains('trouvee')) return;
-    b.classList.add('vue'); vues.push(k);
+    b.classList.add('vue'); vues.push(k); b.setAttribute('aria-label', 'Tuile ' + (k + 1) + ' : ' + (tuiles[k].image ? tuiles[k].c.nom : tuiles[k].c.stat));
     if (vues.length < 2) { if (A.age() === '4') A.dire(tuiles[k].c.nom); return; }
     coups++;
     var a = vues[0], paire = tuiles[a].c === tuiles[k].c, c = tuiles[k].c;
@@ -39,7 +39,7 @@
       if (A.tous('.tuile:not(.trouvee)', zone).length === 0) setTimeout(finir, 1400);
     } else {
       bloque = true;
-      setTimeout(function () { vues.forEach(function (i) { A.un('[data-k="' + i + '"]', zone).classList.remove('vue'); }); vues = []; bloque = false; }, A.age() === '4' ? 1500 : 1100);
+      setTimeout(function () { vues.forEach(function (i) { var t = A.un('[data-k="' + i + '"]', zone); if (t) { t.classList.remove('vue'); t.setAttribute('aria-label', 'Tuile ' + (i + 1)); } }); vues = []; bloque = false; }, A.age() === '4' ? 1500 : 1100);
     }
   }
   function finir() {
