@@ -118,6 +118,14 @@ function controle(ex, age) {
   il(aide.lignes.length >= 1 && aide.lignes.every(function (l) { return l && !/undefined|NaN|null/.test(l); }), 'aide vide ou abîmée');
   il(!(m = typoFausse(aide.lignes.join(' | ') + ' | ' + aide.dit)), 'typographie de l’aide : « ' + m + ' »');
   if (age === 4) il(aide.dit && !/[<>€]/.test(aide.dit) || ex.t === 'compte', 'à 4 ans, l’aide doit pouvoir être dite');
+  // la première aide montre comment chercher, sans donner la réponse
+  if (ex.mode === 'monnaie' && age === 7) {
+    var une = M.explique(ex, ex.t === 'facons' ? [s[0], s[0]] : mauvaise, 1), dite = une.lignes.join(' ').replace(/<[^>]+>/g, '');
+    il(!(m = typoFausse(une.lignes.join(' | '))), 'typographie de la première aide : « ' + m + ' »');
+    il(une.lignes.length > 1 && !/undefined|NaN|null/.test(dite) && !/Par exemple/.test(dite), 'la première aide donne une solution : ' + dite);
+    if (ex.t === 'rends' && [ex.prix, ex.paye, ex.prix + 100 - ex.prix % 100].indexOf(ex.cible) < 0) il((' ' + dite).indexOf(' ' + M.fmt(ex.cible)) < 0, 'la première aide donne la monnaie à rendre : ' + dite);
+  }
+  il(!/1\s€ = 100\scentimes[^|]*1\s€ = 100\scentimes/.test(aide.lignes[0]), 'l’aide se répète : ' + aide.lignes[0]);
   if (ex.pieces && ex.t === 'total') ex.pieces.forEach(function (v) { il(M.PIECES.concat(M.BILLETS).indexOf(v) >= 0, 'pièce qui n’existe pas : ' + v); });
   if (ex.valeurs) ex.valeurs.forEach(function (v) { il(M.PIECES.concat(M.BILLETS).indexOf(v) >= 0, 'pièce qui n’existe pas : ' + v); });
   if (ex.t === 'facons') il(M.explique(ex, [s[0], s[0]]).lignes.length >= 1, 'aide « mêmes pièces » vide');

@@ -99,7 +99,7 @@
             l.push({ niv: q === 'plus' && e > 2 ? 1 : 2, cle: q + a + '-' + b, a: a, b: b, q: q, comparer: 1,
               zones: [{ id: 'g', forme: 'nid', u: a, cap: 8, c: 'a' }, { id: 'd', forme: 'nid', u: b, cap: 8, c: 'c' }],
               pas: [{ t: 'touche', dire: 'Touche le nid où il y a le ' + q + ' d’œufs.', parmi: ['g', 'd'], bon: q === 'plus' ? grand : petit,
-                aide: function () { return 'Un œuf avec un œuf, ça fait des paires. ' + (e > 1 ? 'Les œufs tout seuls sont' : 'L’œuf tout seul est') + ' là où il y en a le plus.'; } }],
+                aide: function () { return 'Un œuf avec un œuf, ça fait des paires. ' + (e > 1 ? 'Les œufs tout seuls sont' : 'L’œuf tout seul est') + ' là où il y en a le plus.' + (q === 'moins' ? ' On cherche l’autre nid.' : ''); } }],
               fait: Math.max(a, b) + ', c’est plus que ' + Math.min(a, b) + '.' });
           });
           if (a > b && e < 4) l.push({ niv: 3, cle: 'autant' + a + '-' + b, a: a, b: b, q: 'autant', comparer: 1,
@@ -122,7 +122,7 @@
           var n = a + b; if (n < 3) return;
           l.push({ niv: n < 6 ? 1 : n < 8 ? 2 : 3, cle: 'reunir' + a + '-' + b, a: a, b: b,
             zones: [{ id: 'x', forme: 'pre', u: a, cap: a, c: 'a' }, { id: 'y', forme: 'pre', u: b, cap: b, c: 'b' }, { id: 'nid', forme: 'nid', u: 0, cap: n }],
-            pas: [{ t: 'mets', dire: 'Mets les rouges et les bleus ensemble dans le nid.', de: ['x', 'y'], vers: ['nid'], quoi: 'u', but: { nid: n }, compte: 1 },
+            pas: [{ t: 'mets', dire: 'Mets tous les œufs ensemble dans le nid.', de: ['x', 'y'], vers: ['nid'], quoi: 'u', but: { nid: n }, compte: 1 },
               { t: 'choix', dire: a + ' et encore ' + b + ' : combien en tout ?', o: voisins(n, 1, 10, h), bon: n, montre: 'nid', aide: function () { return compteAvecMoi(n); } }],
             fait: a + ' et ' + b + ', ça fait ' + n + '.' });
         });
@@ -417,7 +417,7 @@
           serie(2, 9).forEach(function (b) {
             if (b >= a - 1 || a + b > 20 || (hi.niv > 1 && a < 9)) return;
             var plus = hi.op === '+', t = plus ? a + b : a - b, bon = a + (plus ? ' + ' : ' − ') + b;
-            var q = { niv: hi.niv, cle: hi.id + a + '-' + b, histoire: hi.id, a: a, b: b, op: hi.op, texte: hi.txt(a, b), calc: bon + ' = ?', bon: t, aide: function (r) { return r === (plus ? a - b : a + b) ? (plus ? 'Tu as enlevé. Ici, on ajoute.' : 'Tu as ajouté. Ici, on enlève.') : 'Le calcul est le bon. Refais-le avec les œufs.'; },
+            var q = { niv: hi.niv, cle: hi.id + a + '-' + b, histoire: hi.id, a: a, b: b, op: hi.op, texte: hi.txt(a, b), calc: bon + ' = ?', bon: t, aide: function (r) { return r === (plus ? a - b : a + b) ? (plus ? 'Tu as enlevé. Ici, on ajoute.' : 'Tu as ajouté. Ici, on enlève.') : 'Le calcul est le bon. Refais-le avec les ' + (/donne|ecart|manque|deplus/.test(hi.id) ? 'perles.' : 'œufs.'); },
               secours: plus ? reunirPb(a, b) : enleverPb(a, b), fait: hi.dit + ' ' + bon + ' = ' + t + '.' };
             if (/donne|ecart|manque|deplus/.test(hi.id)) q.perles = 1;
             if (hi.id === 'vole') q.secours.pas[0].dire = 'Chaque œuf compte pour 1 kilomètre. Mets tout ensemble.';
@@ -449,7 +449,8 @@
   function partie(age, id, vus, h) {
     h = h || Math.random; vus = vus || {};
     var m = trouver(age, id), src = m.melange ? melanger(m.melange, h) : null;
-    return m.plan.map(function (niv, i) { var q = piocher(age, src ? src[i % src.length] : id, niv, vus, h); q.guide = age === 7 && !src && i < 2; return q; });
+    // les deux premiers défis d'une ruse se font avec les œufs ; un problème commence toujours par son énoncé
+    return m.plan.map(function (niv, i) { var q = piocher(age, src ? src[i % src.length] : id, niv, vus, h); q.guide = age === 7 && !src && id !== 'probleme' && i < 2; return q; });
   }
   // la course : des défis pris dans les missions déjà réussies
   function course(age, faites, nb, h) {

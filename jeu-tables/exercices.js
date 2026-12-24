@@ -67,7 +67,8 @@
     var t = parmi(r, tables), o = entier(r, min || 2, 10), devant = r() < 0.5;
     return { t: 'fois', a: devant ? t : o, b: devant ? o : t, vue: !!vue, rep: t * o };
   }
-  function horloge(r) { var k = entier(r, 2, 12); return { t: 'horloge', k: k, rep: 5 * k }; }
+  // pas le 12 : la grande aiguille y montre l'heure pile, 0 minute autant que 60
+  function horloge(r) { var k = entier(r, 2, 11); return { t: 'horloge', k: k, rep: 5 * k }; }
   function tourne(r, tables, connu) {
     var a = parmi(r, tables), b = entier(r, 2, 10);
     if (a === b) b = b < 10 ? b + 1 : b - 1;

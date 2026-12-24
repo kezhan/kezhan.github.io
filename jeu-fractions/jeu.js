@@ -200,7 +200,7 @@
     if (!tourne) { tourne = true; requestAnimationFrame(boucle); }
   }
   function points() { $('#pts').innerHTML = jeu.defis.map(function (x, k) { return '<i class="' + (k < jeu.k ? 'ok' : k === jeu.k ? 'ici' : '') + '"></i>'; }).join(''); }
-  function ecrire(t, cls) { texte.className = cls || ''; texte.innerHTML = F.html(t); jeu.voix = t; }
+  function ecrire(t, cls) { texte.className = cls || ''; texte.innerHTML = F.html(t); jeu.voix = (cls === 'aide' && jeu.d && jeu.bloque !== 'fin' ? jeu.d.dit + ' ' : '') + t; }   // après une aide, « réécouter » redit aussi la consigne
   function monter() {
     var d = jeu.d = jeu.defis[jeu.k];
     jeu.T = T[d.type]; jeu.essais = 0; jeu.bloque = false; prise = null; geo = {};
@@ -210,7 +210,8 @@
     $('#tete').innerHTML = D.svg(D.pipo(''));
     toile.dataset.type = d.type; toile.classList.remove('non');
     ecrire(d.dit); majBas(); sale = true; dessiner();
-    dire(d.dit);
+    jeu.voix = d.dit + (d.plus ? ' ' + d.plus : '');            // d.plus : ce que montrent les boutons, dit et jamais écrit
+    dire(jeu.voix);
   }
   function majBas() {
     var a = document.activeElement, cle = a && bas.contains(a) ? a.getAttribute('data-b') : null;
@@ -794,7 +795,7 @@
     pave: function (S, d) { return S.a >= d.a && S.b >= d.b; },
     porte: function (S, d, id) {
       var k = id === 'A' ? 'a' : 'b';
-      if (S[k] < d[k]) { S[k]++; sons.pose(); if (S.a >= d.a && S.b >= d.b) { var t = 'Toutes les parts sont là. Écris maintenant la somme\u00a0: en haut, les parts\u00a0; en bas, ' + d.den + (d.k ? '.' : ', car ce sont des ' + F.PARTS[d.den] + (d.den === 3 ? '' : 's') + '.'); ecrire(t, ''); dire(t); } }
+      if (S[k] < d[k]) { S[k]++; sons.pose(); if (S.a >= d.a && S.b >= d.b) { var t = 'Toutes les parts sont là. Écris maintenant la somme' + (d.k ? '.' : '\u00a0: en haut, les parts\u00a0; en bas, ' + d.den + ', car ce sont des ' + F.PARTS[d.den] + (d.den === 3 ? '' : 's') + '.'); ecrire(t, ''); dire(t); } }
     },
     touche: function (id, S, d) {
       if (id === 'A' || id === 'B') T.addition.porte(S, d, id);

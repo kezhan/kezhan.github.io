@@ -148,7 +148,7 @@
     monter();
   }
   function points() { $('#pts').innerHTML = jeu.defis.map(function (x, k) { return '<i class="' + (k < jeu.k ? 'ok' : k === jeu.k ? 'ici' : '') + '"></i>'; }).join(''); }
-  function ecrire(t, cls) { texte.className = cls || ''; texte.innerHTML = F.html(t); jeu.voix = t; }
+  function ecrire(t, cls) { texte.className = cls || ''; texte.innerHTML = F.html(t); jeu.voix = t; if (!cls) jeu.consigne = t; }
   function humeur(h) { $('#tete').innerHTML = ic(D.pompon(h), '0 -8 100 110'); }
   function monter() {
     var d = jeu.d = jeu.defis[jeu.k];
@@ -177,11 +177,11 @@
   }
   function avance(ms) { plusTard(function () { jeu.k++; if (jeu.k < jeu.defis.length) monter(); else feter(); }, ms); }
   // réussi : un mot de Pompon, des étoiles ; puis (sauf s'il reste une expérience à faire) le défi suivant
-  function bravo(mot) {
+  function bravo(mot, plus) {
     sons.oui(); humeur('joie'); pop($('#tete'));
     var r = scene.getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + r.height / 2, 14);
     var b = pris(['Bravo !', 'Très bien !', 'Oui, c’est ça !', 'Parfait !']) + ' ' + (mot || '');
-    ecrire(b, 'oui'); dire(b);
+    ecrire(b, 'oui'); dire(b + (plus || ''));
     return b;
   }
   function gagne(mot) {
@@ -405,7 +405,7 @@
         if (!r.ok) { oups(r.aide); return; }
         if (!d.exp) { gagne(r.mot); return; }
         S.phase = 'exp'; S.C = { n: 0, par: {} }; S.vu = null;
-        bravo(r.mot + ' ' + d.invite);
+        bravo(r.mot + ' ' + d.invite, age === 4 ? ' Quand tu as fini, touche la flèche.' : '');
         var p = $('#pts i.ici'); if (p) pop(p);
       } else if (a === 'lot' && S.phase === 'exp') { experience(+i || d.exp.lots[0], S, d); return false; }
       else if (a === 'suite' && S.phase === 'exp' && !S.occupe) { jeu.bloque = 'fin'; var q = $('#pts i.ici'); if (q) { q.className = 'ok'; pop(q); } sons.tic(); avance(150); }
@@ -702,7 +702,13 @@
     audio(); lancer(+b.getAttribute('data-i'));
   });
   $('#maison').addEventListener('click', function () { audio(); if (document.body.dataset.ecran === 'carte') accueil(); else carte(); });
-  function redire() { audio(); if (jeu.d) dire(jeu.voix); }
+  // après une aide, réécouter redonne aussi la question, à l'écran et à voix haute
+  function redire() {
+    audio(); if (!jeu.d) return;
+    var t = jeu.voix;
+    if (texte.className === 'aide') { t = jeu.consigne + ' ' + t; ecrire(jeu.consigne); }
+    dire(t);
+  }
   $('#redire').addEventListener('click', redire); $('#tete').addEventListener('click', redire);
   function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
   $('#son').addEventListener('click', function () { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) { if (window.speechSynthesis) speechSynthesis.cancel(); } else { audio(); sons.plop(); } });

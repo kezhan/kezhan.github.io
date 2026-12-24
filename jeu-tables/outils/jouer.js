@@ -273,6 +273,7 @@ async function jouerTaille(nav, taille) {
     await p.waitForFunction(() => document.querySelector('#vue .equation') && !__tables.etat.fini);
     const e = await etat(p);
     if (q === 0) { await p.waitForTimeout(450); await ecran(p, taille.nom + '-tableau'); if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-tableau.png' }); }
+    if (await p.evaluate(r => [...document.querySelectorAll('#cote .ici')].some(c => c.textContent.trim() === String(r)), e.ex.rep)) soucis.push(taille.nom + ' : le tableau magique montre la réponse de la question posée');
     if (e.ex.revient && e.ex.fait === rate) revenu = true;
     if (q === 1) rate = e.ex.fait;
     await resoudre(p, q === 1, q === 1 ? taille.nom + '-tableau' : '');

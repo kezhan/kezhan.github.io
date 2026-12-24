@@ -63,7 +63,7 @@ function regles(ex, age) {
     if (ex.t === 'trou') il(ex.p === rangees(ex.a, ex.rep) && (ex.pos === 1 || ex.pos === 2), 'a × trou = p');
     if (ex.t === 'doigts') il(ex.k >= 1 && ex.k <= 10 && ex.dizaines + ex.unites === 9 && ex.rep === rangees(9, ex.k), 'neuf doigts levés, et 9 × k');
     if (ex.t === 'division') il(rangees(ex.parts, ex.rep) === ex.total && ex.rep >= 2, 'division exacte');
-    if (ex.t === 'horloge') il(ex.k >= 1 && ex.k <= 12, 'un chiffre de l’horloge');
+    if (ex.t === 'horloge') il(ex.k >= 1 && ex.k <= 11, 'un nombre de l’horloge, sauf le 12 (0 ou 60 minutes)');
   }
   return r;
 }

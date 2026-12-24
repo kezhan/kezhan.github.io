@@ -115,7 +115,7 @@
     return { t: 'donne', mode: 'monnaie', n: n, objet: id, prix: n * 100, cible: n * 100, bourse: { 100: Math.min(n + ent(2, 3), 12) }, zones: 1, etale: true,
       solution: [{ 100: n }], cle: 'donne' + n,
       consigne: cap(o.le) + ' coûte ' + n + ' €. Donne ' + pl(n, 'pièce') + '.', succes: n + ' €, c’est ' + pl(n, 'pièce') + ' de 1 €.',
-      dit: cap(o.le) + ' coûte ' + pl(n, 'euro') + '. Donne ' + pl(n, 'pièce') + ' au marchand.' };
+      dit: cap(o.le) + ' coûte ' + pl(n, 'euro') + '. Donne ' + pl(n, 'pièce') + ' au marchand. Quand c’est fait, touche la coche.' };
   }
   function exPlus(min, max, ecart, nb, sens) {
     var q, ok, garde = 0;
@@ -146,21 +146,21 @@
       solution: p.map(function (x) { return x.cat === b[0].cat ? 0 : 1; }),
       consigne: critere === 'couleur' ? 'Range les pièces par couleur.' : 'Range les petites et les grandes.',
       succes: critere === 'couleur' ? 'Les rouges d’un côté, les jaunes de l’autre.' : 'Les petites d’un côté, les grandes de l’autre.',
-      dit: critere === 'couleur' ? 'Range chaque pièce dans la tirelire de sa couleur.' : 'Les petites pièces vont dans la petite tirelire. Les grandes pièces vont dans la grande tirelire.' };
+      dit: critere === 'couleur' ? 'Regarde la pièce entourée, et touche la tirelire de la même couleur.' : 'Regarde la pièce entourée. Si elle est petite, touche la petite tirelire. Si elle est grande, touche la grande tirelire.' };
   }
   function exUn(sens, min, max) {
     var n = ent(Math.max(min, sens < 0 ? 2 : 1), Math.min(max, sens > 0 ? 9 : 10));
     return { t: 'un', mode: 'bande', n: n, sens: sens, bande: 10, solution: n + sens, cle: 'un' + n + sens,
       succes: sens > 0 ? n + ' et encore 1, ça fait ' + (n + 1) + '.' : n + ', on enlève 1, il reste ' + (n - 1) + '.',
       consigne: sens > 0 ? pl(n, 'pièce') + ', et encore une. Combien ?' : pl(n, 'pièce') + ', on en enlève une. Combien ?',
-      dit: 'Il y a ' + pl(n, 'pièce') + ' dans la tirelire. ' + (sens > 0 ? 'On ajoute une pièce.' : 'On enlève une pièce.') + ' Combien y en a-t-il maintenant ?' };
+      dit: 'Il y a ' + pl(n, 'pièce') + ' dans la tirelire. ' + (sens > 0 ? 'On ajoute une pièce.' : 'On enlève une pièce.') + ' Combien y en a-t-il maintenant ? Touche le nombre.' };
   }
   function exPartage(min, max) {
     var total = 2 * ent(Math.ceil(min / 2), Math.floor(max / 2)), id = choisir(['cerise', 'fraise', 'biscuit', 'pomme']), o = OBJETS[id];
     return { t: 'partage', mode: 'monnaie', objet: id, total: total, bourse: { obj: total }, zones: 2, tirer: true,
       solution: [{ obj: total / 2 }, { obj: total / 2 }], cle: 'partage' + total,
       succes: total / 2 + ' et ' + total / 2 + ' : c’est pareil.',
-      consigne: 'Partage les ' + o.des + ' : pareil pour chacun.', dit: 'Partage les ' + o.des + ' entre les deux amis. Chacun doit en avoir autant. Touche un ami pour lui en donner.' };
+      consigne: 'Partage les ' + o.des + ' : pareil pour chacun.', dit: 'Partage les ' + o.des + ' entre les deux amis. Chacun doit en avoir autant. Touche un ami pour lui en donner. Quand tout est donné, touche la coche.' };
   }
 
   /* ───────────── les exercices des 7 ans ───────────── */
@@ -206,7 +206,7 @@
     do { b = {}; valeurs.forEach(function (v) { if (v < cible || (v === cible && alea() < 0.5)) b[v] = ent(2, 5); }); sol = deuxFacons(cible, b); } while (!sol && ++garde < 200);
     if (!sol) { b = {}; valeurs.forEach(function (v) { if (v <= cible) b[v] = Math.min(9, 2 * Math.floor(cible / v)); }); sol = deuxFacons(cible, b); }
     return { t: 'facons', mode: 'monnaie', cible: cible, bourse: b, zones: 2, compteur: true, solution: sol, cle: 'facons' + cible,
-      consigne: 'Fais ' + ecrit(cible) + ' de deux façons différentes.', succes: 'Deux façons de faire ' + ecrit(cible) + ' !' };
+      consigne: 'Fais ' + ecrit(cible) + ' de deux façons différentes : une sur chaque plateau.', succes: 'Deux façons de faire ' + ecrit(cible) + ' !' };
   }
   function exCompare(serre) {
     var p, garde = 0, pas = serre ? 5 : 10;
@@ -348,7 +348,13 @@
     l.push('En tout : <b>' + s + ' ' + unite + '</b>');
     return l;
   }
-  function explique(ex, rep) {
+  // les phrases « 1 € = 100 centimes » : seulement les prix qu'il faut vraiment changer
+  function enCentimes(d) {
+    var g = d.filter(function (x) { return x > 100; });
+    return '1 € = 100 centimes.' + (g.length ? ' Donc ' + g.map(function (x) { return fmt(x) + ' = ' + mille(x) + ' centimes'; }).join(', ') + '.' : '');
+  }
+  // essai : 1 à la première erreur (on montre comment chercher), 2 et plus ensuite (on montre aussi une solution)
+  function explique(ex, rep, essai) {
     var o = ex.objet && OBJETS[ex.objet], l = [], dit = '', n, a, b, d, u;
     switch (ex.t) {
       case 'compte':
@@ -380,28 +386,35 @@
         l = ['Tu as touché ' + nomLe(a) + '.', 'On cherche <b>' + nomLe(ex.v) + '</b>.', jumeau(ex.v) === a ? 'Le nombre est le même : lis bien le mot, « ' + (ex.v < 100 ? 'centime' : 'euro') + ' ».' : 'Regarde le nombre et le mot écrits dessus.']; break;
       case 'vaut':
         d = ex.valeurs.slice().sort(function (x, y) { return x - y; });
-        l = ['1 € = 100 centimes. Donc ' + d.filter(function (x) { return x >= 100; }).map(function (x) { return fmt(x) + ' = ' + mille(x) + ' centimes'; }).join(', ') + '.', 'En centimes : ' + d.map(mille).join(' &lt; '), '<b>' + cap(nomLe(ex.valeurs[ex.solution])) + '</b> vaut le ' + ex.sens + '.']; break;
+        l = [enCentimes(d), 'En centimes : ' + d.map(mille).join(' &lt; '), '<b>' + cap(nomLe(ex.valeurs[ex.solution])) + '</b> vaut le ' + ex.sens + '.']; break;
       case 'total':
         d = ex.pieces.slice().sort(function (x, y) { return y - x; }).map(function (x) { return ex.unite === 'c' ? x : x / 100; });
         l = ['Commence par les plus grosses :'].concat(suite(d, ex.unite === 'c' ? 'centimes' : '€')); break;
       case 'paye': case 'rends':
         a = somme(rep[0]);
+        if (ex.t === 'rends' && essai === 1) {
+          u = ex.prix % 100 ? ex.prix + 100 - ex.prix % 100 : ex.paye;
+          l = ['Compte en avançant, avec les pièces : pars de <b>' + ecrit(ex.prix) + '</b>, ' + (u < ex.paye ? 'va d’abord jusqu’à ' + ecrit(u) + ', puis jusqu’à ' : 'et va jusqu’à ') + '<b>' + ecrit(ex.paye) + '</b>.',
+            a ? 'Sur le plateau : <b>' + ecrit(a) + '</b>. ' + (a < ex.cible ? 'Ce n’est pas assez.' : 'C’est trop.') : 'Le plateau est vide : pose des pièces dessus.'];
+          break;
+        }
         if (ex.t === 'rends') {
           if (ex.prix % 100) { u = 100 - ex.prix % 100; d = ex.prix + u; l = ['Compte en avançant, du prix jusqu’à ' + ecrit(ex.paye) + ' :', fmt(ex.prix) + ' + ' + fmt(u) + ' = ' + fmt(d)]; if (d < ex.paye) l.push(fmt(d) + ' + ' + fmt(ex.paye - d) + ' = ' + fmt(ex.paye)); }
           else l = [fmt(ex.paye) + ' − ' + fmt(ex.prix) + ' = ?', 'Compte en avançant : ' + fmt(ex.prix) + ' + <b>' + fmt(ex.cible) + '</b> = ' + fmt(ex.paye)];
           l.push('Il faut rendre <b>' + ecrit(ex.cible) + '</b>.');
         }
         l.push(a ? 'Sur le plateau : <b>' + ecrit(a) + '</b>. ' + (a < ex.cible ? 'Il manque ' + ecrit(ex.cible - a) + '.' : 'C’est ' + ecrit(a - ex.cible) + ' de trop.') : 'Le plateau est vide : pose des pièces dessus.');
-        if (ex.t === 'paye') l.push('Par exemple : ' + liste(ex.solution[0]).map(fmt).join(' + ') + ' = <b>' + fmt(ex.cible) + '</b>');
+        if (ex.t === 'paye' && essai === 1) l.push('Commence par ' + nomLe(liste(ex.solution[0])[0]).replace(/(\d+) euros?/, '$1 €') + ', puis complète.');
+        else if (ex.t === 'paye') l.push('Par exemple : ' + liste(ex.solution[0]).map(fmt).join(' + ') + ' = <b>' + fmt(ex.cible) + '</b>');
         break;
       case 'facons':
         a = somme(rep[0]); b = somme(rep[1]);
         if (a !== ex.cible || b !== ex.cible) l = [a, b].map(function (s, i) { return 'Plateau ' + (i + 1) + ' : <b>' + (s ? ecrit(s) : 'vide') + '</b>. ' + (s === ex.cible ? 'C’est bon !' : s < ex.cible ? 'Il manque ' + ecrit(ex.cible - s) + '.' : ecrit(s - ex.cible) + ' de trop.'); });
-        else l = ['Les deux plateaux ont les mêmes pièces.', 'Change un plateau. Par exemple : ' + liste(ex.solution[pareil(rep[0], ex.solution[0]) ? 1 : 0]).map(fmt).join(' + ')];
+        else l = ['Les deux plateaux ont les mêmes pièces.', essai === 1 ? 'Sur un plateau, enlève une pièce ou un billet, et remplace-le par d’autres qui valent autant ensemble.' : 'Change un plateau. Par exemple : ' + liste(ex.solution[pareil(rep[0], ex.solution[0]) ? 1 : 0]).map(fmt).join(' + ')];
         break;
       case 'compare':
         d = ex.prix.slice().sort(function (x, y) { return x - y; });
-        l = ['1 € = 100 centimes. Donc ' + d.filter(function (x) { return x >= 100; }).map(function (x) { return fmt(x) + ' = ' + mille(x) + ' centimes'; }).join(', ') + '.', 'En centimes : ' + d.map(mille).join(' &lt; '), '<b>' + cap(OBJETS[ex.objets[ex.solution]].le) + '</b> est le ' + ex.sens + ' cher.']; break;
+        l = [enCentimes(d), 'En centimes : ' + d.map(mille).join(' &lt; '), '<b>' + cap(OBJETS[ex.objets[ex.solution]].le) + '</b> est le ' + ex.sens + ' cher.']; break;
       case 'addition':
         a = ex.a; b = ex.b; d = a - a % 10 + b - b % 10; u = a % 10 + b % 10;
         l = ['Les dizaines : ' + (a - a % 10) + ' + ' + (b - b % 10) + ' = ' + d, 'Les unités : ' + a % 10 + ' + ' + b % 10 + ' = ' + u, d + ' + ' + u + ' = <b>' + (a + b) + '</b>']; break;

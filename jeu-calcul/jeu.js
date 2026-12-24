@@ -51,11 +51,16 @@
   var voix = null;
   function choisirVoix() { try { var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null; } catch (e) { voix = null; } }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+  // ce que la voix lit de travers : les milliers séparés, les unités abrégées, « 1 perle »
+  function lisible(t) {
+    return String(t).replace(/(\d)[ \u00a0](?=\d{3}(?!\d))/g, '$1').replace(/(\d+(?:,\d+)?)[ \u00a0](k?)m(?![a-zà-ÿ’])/g, function (_, n, k) { return n + ' ' + (k ? 'kilo' : '') + 'mètre' + (parseFloat(n.replace(',', '.')) >= 2 ? 's' : ''); })
+      .replace(/(^|[^\d,])1[ \u00a0](?=perle|dizaine|boîte|unité)/g, '$1une ');
+  }
   function dire(texte) {
     if (!mem.son || !window.speechSynthesis || !texte || document.hidden) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(String(texte).replace(/\u2011/g, '-').replace(/−/g, ' moins ').replace(/\+/g, ' plus ').replace(/=/g, ' égale ').replace(/égale {1,2}\?/g, 'égale combien ?').replace(/\? {1,2}plus/g, 'combien plus').replace(/plus {1,2}\?/g, 'plus combien'));
+      var u = new SpeechSynthesisUtterance(lisible(texte).replace(/\u2011/g, '-').replace(/−/g, ' moins ').replace(/\+/g, ' plus ').replace(/=/g, ' égale ').replace(/égale {1,2}\?/g, 'égale combien ?').replace(/\? {1,2}plus/g, 'combien plus').replace(/plus {1,2}\?/g, 'plus combien'));
       u.lang = 'fr-FR'; u.rate = 0.92; if (voix) u.voice = voix;
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix : le texte reste à l'écran */ }
@@ -271,7 +276,7 @@
       z.classList.toggle('active', actif); z.classList.toggle('bouton', p.t === 'touche' || p.t === 'verse'); z.classList.toggle('appel', p.t === 'mets' && p.de.indexOf(id) >= 0); z.classList.remove('elue', 'bonne');
       if (actif) { z.tabIndex = 0; z.setAttribute('role', 'button'); z.setAttribute('aria-label', nommer(id)); } else { z.removeAttribute('tabindex'); z.removeAttribute('role'); z.removeAttribute('aria-label'); }
     });
-    calcul();
+    calcul(); if ($('#avecOeufs')) $('#avecOeufs').hidden = p.t === 'choix';   // d'abord choisir le calcul, ensuite les œufs
     if (p.t === 'choix') r.innerHTML = p.o.map(function (v) { return '<button type="button" class="carte ' + (p.forme || 'nombre') + '" data-v="' + v + '" aria-label="' + (p.forme === 'de' ? 'dé ' : p.forme === 'mains' ? 'doigts : ' : '') + v + '">' + (p.forme === 'de' ? D.de(v) : p.forme === 'mains' ? D.mains(v) : p.forme === 'calcul' ? v.replace(/ /g, '\u00a0') : v + '<span class="points" aria-hidden="true">' + new Array(v + 1).join('<i></i>') + '</span>') + '</button>'; }).join('');
     else if (p.t === 'clavier') r.innerHTML = '<div id="clavier">' + (window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 'e', 0, 'ok'] : [1, 2, 3, 4, 5, 'e', 6, 7, 8, 9, 0, 'ok']).map(function (t) { return t === 'e' ? '<button type="button" class="eff" data-t="e" aria-label="Effacer"><svg viewBox="0 0 24 24"><path d="M9 5h12v14H9l-6-7zM12 9l6 6M18 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg></button>' : t === 'ok' ? '<button type="button" class="ok" data-t="ok">OK</button>' : '<button type="button" data-t="' + t + '">' + t + '</button>'; }).join('') + '</div>';
     else if (p.t === 'pierre') { r.innerHTML = ''; poserPierres(p); }
@@ -279,6 +284,7 @@
     r.dataset.vide = r.innerHTML ? '' : '1';
     bulle(p.dire, aide || ''); battre($('#dragon'));
     ajuster();
+    if (etat.age === 4 && p.bouton) etat.dit += ' Quand tu as fini, touche le bouton.';   // le bouton n'est écrit qu'en lettres
     if (etat.age === 4 || aide) { var t = etat.dit; if (etat.age === 4) plusTard(function () { dire(t); }, 250); }
   }
   function nommer(id) { return { pre: 'la réserve', nid: 'le nid', boite: 'la boîte de 10', part: 'à part', g: 'à gauche', d: 'à droite', x: 'premier groupe', y: 'deuxième groupe', z: 'troisième groupe' }[id] || id; }
