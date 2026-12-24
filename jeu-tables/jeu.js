@@ -79,7 +79,7 @@
   }
 
   // ---------- l'état ----------
-  var J = { age: '4', mode: 'etape', etape: 0, ex: null, i: 0, etoiles: 0, but: 0, erreur: false, dette: false, promesse: false, fini: false, phase: 0, saisie: '', bloque: false, gen: 0,
+  var J = { age: '4', mode: 'etape', etape: 0, ex: null, i: 0, etoiles: 0, but: 0, erreur: false, dette: 0, promesse: false, fini: false, phase: 0, saisie: '', bloque: false, gen: 0,
     surValider: null, surTaille: null, voix: '', rythme: 1, frais: 0, session: null };
   function apres(ms, f) { var g = J.gen; setTimeout(function () { if (g === J.gen) f(); }, ms * J.rythme); }
   function humeur(h) { $('mascotte').dataset.humeur = h || ''; }
@@ -701,12 +701,12 @@
     humeur('joie'); $('scene').classList.add('gagne'); taire();
     if (J.mode === 'tableau') { suiteTableau(premier); return; }
     // À 4 ans, où l'on choisit parmi quelques nombres : après une erreur, la réussite suivante sert à se rattraper (pas d'étoile,
-    // rien de perdu non plus), et les étoiles reviennent à la suivante. Taper au hasard ne remplit donc jamais la rangée d'étoiles.
+    // rien de perdu non plus), et les étoiles reviennent à la suivante. Taper au hasard remplit donc rarement la rangée d'étoiles.
     // L'enfant ne doit pas rester sans comprendre : Mirette le lui dit gentiment, et la rangée d'étoiles le montre (cœur, puis étoile qui attend).
-    var etoile = premier && !J.dette, rattrape = premier && J.dette, b = bilan(J.ex), ecrit = b[0], dit = b[1] || b[0], mot = '', sorte = '';
+    var etoile = premier && !J.dette, rattrape = premier && J.dette === 1, b = bilan(J.ex), ecrit = b[0], dit = b[1] || b[0], mot = '', sorte = '';
     if (J.age === '4') {
-      J.dette = !premier; J.promesse = rattrape;
-      if (!premier) { mot = 'On en refait une ensemble.'; sorte = 'ensemble'; }
+      J.dette = premier ? Math.max(0, J.dette - 1) : Math.min(2, J.dette + 1); J.promesse = rattrape;      // deux erreurs de suite : deux exercices ensemble
+      if (J.dette) { mot = 'On en refait une ensemble.'; sorte = 'ensemble'; }
       else if (rattrape) { ecrit = dit = 'Bravo, tu as compris !'; mot = 'La prochaine étoile est pour toi.'; sorte = 'promesse'; }
     } else if (!premier) { mot = 'Trouvé avec l’aide : l’étoile, ce sera la prochaine fois.'; sorte = 'ensemble'; }
     if (etoile) { J.etoiles++; son.juste(); } else son.ok();
@@ -719,7 +719,7 @@
     quandElleSeTait(lire, 6000, gagne ? finEtape : suivant);
   }
   function lancerEtape(i) {
-    J.mode = 'etape'; J.etape = i; J.etoiles = 0; J.dette = false; J.promesse = false; J.i = 0; J.dernier = null; J.but = T.ETAPES[J.age][i].nb;
+    J.mode = 'etape'; J.etape = i; J.etoiles = 0; J.dette = 0; J.promesse = false; J.i = 0; J.dernier = null; J.but = T.ETAPES[J.age][i].nb;
     ecran('jeu'); delete $('jeu').dataset.mode; $('cote').hidden = true;
     majEtoiles(); suivant();
   }
