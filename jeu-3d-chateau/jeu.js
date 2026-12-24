@@ -793,17 +793,21 @@ function plan() {
   const age = etat.age, f = faites(age), liste = MISSIONS[age], c = $('missions');
   $('planTitre').textContent = age === 4 ? 'Les missions des 4 ans' : 'Les missions des 7 ans';
   c.innerHTML = '';
+  const vides = [];
   const suivante = liste.findIndex((_, i) => !f.includes(i));
   liste.forEach((m, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'mission' + (f.includes(i) ? ' faite' : '') + (i === suivante ? ' suivante' : '');
     b.disabled = !(f.includes(i) || i === suivante || Q.has('tout'));
     b.setAttribute('aria-label', `Mission ${i + 1} : ${m.titre}` + (f.includes(i) ? ' (réussie)' : b.disabled ? ' (à débloquer)' : ''));
-    b.innerHTML = `<img src="${imageDe(m.image)}" alt=""><span class="n">${i + 1}</span><span class="t">${typo(m.titre)}</span>`;
+    const deja = vignettes[m.image.join('+')];
+    b.innerHTML = `<img ${deja ? `src="${deja}"` : ''} alt=""><span class="n">${i + 1}</span><span class="t">${typo(m.titre)}</span>`;
     b.addEventListener('click', () => { Son.pret(); Son.toc(); joue(i); });
     c.appendChild(b);
+    if (!deja) vides.push([b.firstChild, m.image]);
   });
   montre('plan');
+  (async () => { for (const [img, v] of vides) { await souffle(30); if (img.isConnected) img.src = imageDe(v); } })();      // une vignette à la fois : le doigt n'attend pas
   if (age === 4) dire(suivante < 0 ? 'Tu as tout réussi ! Choisis une mission pour rejouer.' : 'Touche la mission qui brille.');
 }
 function majNum() {
@@ -966,6 +970,7 @@ function reprise() { if (tourne || document.hidden) return; tourne = true; derni
 
 // ------------------------------------------------------------------ le démarrage
 let suite = null, toutPret = false;
+const souffle = ms => new Promise(r => setTimeout(r, ms));
 async function demarre() {
   creeRendu($('toile')); taille();
   const jauge = k => { $('jauge').style.width = Math.round(k * 100) + '%'; };
@@ -976,7 +981,6 @@ async function demarre() {
   M.rendu.compile(M.scene, M.cam);
   jauge(0);
   // le château suffit à l'entrée ; les habitants et les vieux châteaux arrivent pendant que l'enfant choisit son âge
-  const souffle = () => new Promise(r => setTimeout(r, 0));
   suite = (async () => {
     let faits = 0;
     const charge = async f => { const g = await new THREE.GLTFLoader().loadAsync(f); jauge(++faits * .45); return g.scene; };
@@ -986,10 +990,10 @@ async function demarre() {
     toutPret = true;
   })();
   suite.catch(e => { montre('charge'); rate(e); });
-  // les vignettes se dessinent d'avance, une à la fois ; le plan fait aussitôt celles qui lui manquent
+  // les vignettes se dessinent d'avance, sans se presser ; le plan fait lui-même celles qui lui manquent
   suite.then(async () => {
-    const vignettes = [...MISSIONS[4], ...MISSIONS[7]].map(m => m.image).concat(['@seigneur', '@forgeron', '@cheval', '@paysan', '#marteau', '#foin', '#seau', '#fanion'].map(n => [n]));
-    for (const v of vignettes) { imageDe(v); await souffle(); }
+    const images = [...MISSIONS[4], ...MISSIONS[7]].map(m => m.image).concat(['@seigneur', '@forgeron', '@cheval', '@paysan', '#marteau', '#foin', '#seau', '#fanion'].map(n => [n]));
+    for (const v of images) { do await souffle(400); while (document.hidden); imageDe(v); }
   }, () => {});
   branche();
   if (Q.has('test')) window.chateauTest = outilsEssai();
