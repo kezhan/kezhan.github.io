@@ -80,7 +80,8 @@ async function toucher(p, sel, quoi) {
   var r = await el.evaluate(function (e) {
     e.scrollIntoView({ block: 'nearest' });
     var b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, d = document.elementFromPoint(x, y);
-    return { x: x, y: y, l: b.width, h: b.height, libre: !!d && (d === e || e.contains(d) || d.contains(e)), dessus: d ? d.tagName + '#' + d.id + '.' + d.className : 'rien' };
+    return { x: x, y: y, l: e.offsetWidth || b.width, h: e.offsetHeight || b.height,   // la taille posée, pas celle d'une animation en cours
+      libre: !!d && (d === e || e.contains(d) || d.contains(e)), dessus: d ? d.tagName + '#' + d.id + '.' + d.className : 'rien' };
   });
   if (!ok(r.libre, p.taille + ' ' + (quoi || sel) + ' : recouvert par ' + r.dessus)) return false;
   ok(r.l >= MIN - 0.5 && r.h >= MIN - 0.5, p.taille + ' ' + (quoi || sel) + ' : cible trop petite (' + Math.round(r.l) + '×' + Math.round(r.h) + ')');
@@ -109,7 +110,7 @@ async function controler(p, ou) {
       Array.prototype.forEach.call(e.querySelectorAll('b, small, .mot'), function (t) { if (visible(t) && t.scrollWidth > t.clientWidth + 1 && getComputedStyle(t).display !== 'inline') pb.push('texte coupé dans ' + nom(e) + ' : « ' + t.textContent + ' »'); });
     });
     if (!document.getElementById('jeu').hidden) {
-      var pl = document.getElementById('plateau').getBoundingClientRect(), M = 10;
+      var pl = document.getElementById('plateau').getBoundingClientRect(), M = 15;   // le cadre du plateau (une ombre) dépasse de 15 px au plus
       ['retour', 'maison', 'num', 'redire', 'son', 'cote'].forEach(function (id) {
         var e = document.getElementById(id); if (!visible(e)) return; var b = e.getBoundingClientRect();
         if (pl.left - M < b.right && pl.right + M > b.left && pl.top - M < b.bottom && pl.bottom + M > b.top) pb.push('le plateau touche #' + id);
@@ -117,7 +118,7 @@ async function controler(p, ou) {
       if (pl.left < 8 || pl.top < 8 || pl.right > W - 8 || pl.bottom > H - 8) pb.push('le plateau sort de l’écran');
       if (pl.width < 250 || pl.height < 120) pb.push('plateau trop petit (' + Math.round(pl.width) + '×' + Math.round(pl.height) + ')');
       // rien du plateau ne dépasse de son cadre
-      Array.prototype.forEach.call(document.querySelectorAll('#plateau button, #plateau .tuile'), function (e) { if (!visible(e)) return; var b = e.getBoundingClientRect(); if (b.left < pl.left - 3 || b.right > pl.right + 3 || b.top < pl.top - 3 || b.bottom > pl.bottom + 3) pb.push('dépasse du plateau : ' + nom(e)); });
+      Array.prototype.forEach.call(document.querySelectorAll('#plateau button, #plateau .tuile'), function (e) { if (!visible(e) || (e.getAnimations && e.getAnimations().length)) return; var b = e.getBoundingClientRect(); if (b.left < pl.left - 3 || b.right > pl.right + 3 || b.top < pl.top - 3 || b.bottom > pl.bottom + 3) pb.push('dépasse du plateau : ' + nom(e)); });
       var bulle = document.getElementById('bulle'); if (bulle.scrollHeight > bulle.clientHeight + 2) pb.push('la consigne est coupée : « ' + bulle.textContent + ' »');
       Array.prototype.forEach.call(document.querySelectorAll('.joueur b, .joueur small, #num'), function (t) { if (visible(t) && t.scrollWidth > t.clientWidth + 1) pb.push('texte coupé : « ' + t.textContent + ' »'); });
       var cote = document.getElementById('cote').getBoundingClientRect(); if (cote.bottom > H + 1 || cote.right > W + 1) pb.push('le panneau sort de l’écran');
@@ -243,7 +244,7 @@ scene('la règle est montrée la première fois, pour chaque jeu, puis la partie
 scene('une partie de morpion entièrement au clavier', async function (t) {
   if (t.doigt) return;
   var p = await ouvrir(t, { memo: vu() });
-  await p.keyboard.press('Tab'); await p.keyboard.press('Tab');
+  for (var k = 0; k < 3; k++) await p.keyboard.press('Tab');   // « Jeux », le son, puis le premier âge
   ok(await p.evaluate(function () { return document.activeElement.classList.contains('age'); }), 'clavier : Tab arrive sur un âge');
   await p.focus('.age[data-age="7"]'); await p.keyboard.press('Enter'); await p.waitForSelector('#etagere:not([hidden])'); await pause(p, 500);
   await p.focus('.boite[data-jeu="morpion"]'); await p.keyboard.press('Enter'); await p.waitForSelector('#prepa:not([hidden])'); await pause(p, 500);
@@ -267,12 +268,14 @@ scene('un coup interdit est expliqué, et rien ne bouge', async function (t) {
   await versEtagere(p, '7');
   async function ouvrirJeu(jeu) { await versPrepa(p, jeu); await regler(p, 'deux', 0, -1); await toucher(p, '#jouer', 'jouer'); await p.waitForSelector('#jeu:not([hidden])'); await pause(p, 700); }
   async function refus(jeu, cle, attendu) {
-    var avant = JSON.stringify((await etat(p)).s); await (await p.$('#plateau [data-c="' + cle + '"]')).click({ force: true }); await pause(p, 300);
+    var avant = JSON.stringify((await etat(p)).s), el = await p.$('#plateau [data-c="' + cle + '"]');
+    if (!ok(!!el, jeu + ' : rien à toucher en ' + cle)) return;
+    await el.click({ force: true }); await pause(p, 300);
     var texte = await p.textContent('#texte');
     ok(JSON.stringify((await etat(p)).s) === avant && attendu.test(texte), jeu + ' : toucher ' + cle + ' → « ' + texte + ' »');
   }
-  await ouvrirJeu('dames'); await refus('dames', 'c1', /à Lune/); await refus('dames', 'c31', /bloqué/);
-  await toucher(p, '#plateau [data-c="c25"]', 'pion'); await refus('dames', 'c14', /ne peut pas aller là/);
+  await ouvrirJeu('dames'); await refus('dames', 'c1', /à Lune/); await refus('dames', 'c30', /bloqué/);
+  await toucher(p, '#plateau [data-c="c25"]', 'pion'); await refus('dames', 'c13', /ne peut pas aller là/);
   await controler(p, 'dames refus'); await toucher(p, '#maison', 'étagère');
   await ouvrirJeu('awale'); await refus('awale', 't8', /à Lune/); await toucher(p, '#maison', 'étagère');
   await ouvrirJeu('nim'); await refus('nim', 's2', /trois cailloux/); await toucher(p, '#maison', 'étagère');
@@ -291,7 +294,7 @@ scene('le coup de pouce change vraiment la partie', async function (t) {
     morpion: function (s) { return s.tour === 1; }, nim: function (s) { return s.tour === 1 && s.n % 4 !== 0; } };
   for (var jeu in attendu) {
     await versPrepa(p, jeu); await regler(p, 'deux', 0, 1);
-    ok(/^Pour Lune : /.test(await p.textContent('#pouceTexte')), jeu + ' : le coup de pouce est annoncé (« ' + await p.textContent('#pouceTexte') + ' »)');
+    ok(/^Lune (a|part|gagne|commence)[ ,]/.test(await p.textContent('#pouceTexte')), jeu + ' : le coup de pouce est annoncé (« ' + await p.textContent('#pouceTexte') + ' »)');
     await toucher(p, '#jouer', 'jouer'); await p.waitForSelector('#jeu:not([hidden])'); await pause(p, 500);
     ok(attendu[jeu]((await etat(p)).s), jeu + ' : coup de pouce pour Lune appliqué');
     ok(await p.$('.joueur.j1 b i') !== null, jeu + ' : le coup de pouce se voit sur l’étiquette');
@@ -299,14 +302,16 @@ scene('le coup de pouce change vraiment la partie', async function (t) {
     await toucher(p, '#maison', 'étagère'); await p.waitForSelector('#etagere:not([hidden])');
   }
   await versPrepa(p, 'quatre'); await regler(p, 'ordi', 3, 0);
-  ok(/^Pour toi : trois pions alignés te suffisent\.$/.test(await p.textContent('#pouceTexte')), 'contre l’ordinateur, le coup de pouce se dit « pour toi » (« ' + await p.textContent('#pouceTexte') + ' »)');
+  ok(/^Tu gagnes dès trois pions alignés\.$/.test(await p.textContent('#pouceTexte')), 'contre l’ordinateur, le coup de pouce se dit à la deuxième personne (« ' + await p.textContent('#pouceTexte') + ' »)');
   await p.context().close();
 });
 
 scene('gagner donne une étoile et un paquet de cartes, une seule fois', async function (t) {
   var p = await ouvrir(t, { memo: vu() });
   await versEtagere(p, '7'); await versPrepa(p, 'nim'); await regler(p, 'ordi', 1, 0);
+  ok(await p.getAttribute('#pouces [data-pouce="0"]', 'aria-pressed') === 'true', 'le coup de pouce « Moi » est choisi');
   await toucher(p, '#jouer', 'jouer'); await p.waitForSelector('#jeu:not([hidden])'); await pause(p, 600);
+  var d = (await etat(p)).s; ok(d.tour === 0 && d.n % 4 !== 0, 'Nim avec coup de pouce : je commence sur un tas gagnant (' + d.n + ' cailloux, tour ' + d.tour + ')');
   var r = await partie(p, { nom: 'nim-paquet' });
   ok(r && /Tu as gagné/.test(r.fin), 'Nim avec coup de pouce et bons coups : gagné (« ' + (r && r.fin) + ' »)');
   ok(await p.isVisible('#paquet') && /cartes\/index\.html\?age=7$/.test(await p.getAttribute('#paquet', 'href')), 'première victoire : le paquet de cartes est offert');
@@ -323,7 +328,7 @@ scene('gagner donne une étoile et un paquet de cartes, une seule fois', async f
   ok(r && /Tu as gagné/.test(r.fin) && !(await p.isVisible('#paquet')), 'deuxième victoire : pas de second paquet');
   // la page rechargée garde les étoiles et rouvre l'écran où l'on était
   await p.reload(); await p.waitForSelector('#prepa:not([hidden])'); ok(/Nim/.test(await p.textContent('#ficheNom')), 'page rechargée pendant une partie : on revient à la préparation du jeu');
-  await p.goBack(); await p.waitForSelector('#etagere:not([hidden])'); ok(await p.$$eval('.boite[data-jeu="nim"] .gagnee', function (l) { return l.length; }) === 1, 'retour : l’étagère, avec l’étoile');
+  await p.goBack(); await p.waitForSelector('#prepa:not([hidden])'); await p.goBack(); await p.waitForSelector('#etagere:not([hidden])'); ok(await p.$$eval('.boite[data-jeu="nim"] .gagnee', function (l) { return l.length; }) === 1, 'retour : l’étagère, avec l’étoile');
   await p.goBack(); await p.waitForSelector('#accueil:not([hidden])'); ok(true, 'retour : le choix de l’âge');
   await controler(p, 'après les retours'); await p.context().close();
 });

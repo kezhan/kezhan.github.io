@@ -266,7 +266,7 @@
       if (cs[0] && cs[0].passe) return 'Tu as fait ' + s.de + ', mais aucun cheval ne peut avancer : tu passes ton tour.';
       return 'Tu as fait ' + s.de + '. Touche le cheval que tu veux avancer de ' + pl(s.de, 'case') + '.' + (s.de === 6 ? ' Et tu rejoueras !' : '');
     },
-    score: function (s, j) { return 'arrivés\u00a0: ' + s.ch[j].filter(function (p) { return p >= s.piste; }).length + '\u00a0/\u00a02'; },
+    score: function (s, j) { return 'arrivés\u00a0: ' + s.ch[j].filter(function (p) { return p >= s.piste; }).length; },
     pourquoi: function (s, c, x) {
       if (c.charAt(0) !== 'h') return '';
       var j = +c.charAt(1), k = +c.charAt(2);

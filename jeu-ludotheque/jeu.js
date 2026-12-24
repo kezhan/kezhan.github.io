@@ -152,9 +152,8 @@
       if (b.dataset.pouce === '1') b.querySelector('b').textContent = C.mode === 'ordi' ? P.ADVERSAIRES[C.niveau - 1].nom : 'Lune';
       if (b.dataset.pouce === '0') b.querySelector('b').textContent = C.mode === 'ordi' ? 'Moi' : 'Soleil';
     });
-    var qui = C.pouce < 0 ? '' : C.mode === 'ordi' ? (C.pouce === 0 ? 'toi' : P.ADVERSAIRES[C.niveau - 1].nom) : N[C.pouce];
-    $('pouceTexte').textContent = insecable(C.pouce < 0 ? 'Pour équilibrer la partie entre un petit et un grand.' : 'Pour ' + qui + ' : ' + D.pouce(C.id, age).replace(/c’est toujours lui qui commence/, qui === 'toi' ? 'c’est toujours toi qui commences' : '$&')
-      .replace(/^il commence/, qui === 'toi' ? 'tu commences' : '$&').replace(/qui lui est/, qui === 'toi' ? 'qui t’est' : '$&').replace(/lui suffisent/, qui === 'toi' ? 'te suffisent' : '$&').replace(/de ses chevaux/, qui === 'toi' ? 'de tes chevaux' : '$&') + '.');
+    var toi = C.mode === 'ordi' && C.pouce === 0, qui = C.mode === 'ordi' ? P.ADVERSAIRES[C.niveau - 1].nom : N[C.pouce];
+    $('pouceTexte').textContent = insecable(C.pouce < 0 ? 'Pour équilibrer la partie entre un petit et un grand.' : (toi ? 'Tu' : qui) + ' ' + D.pouce(C.id, age, toi) + '.');
   }
   $('modes').addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b || tropTot()) return;

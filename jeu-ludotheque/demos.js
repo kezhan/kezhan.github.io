@@ -22,19 +22,19 @@
     awale: 'On y apprend à compter vite et à prévoir où tombera la dernière graine.',
     moulin: 'On y apprend à préparer un plan en plusieurs coups.'
   };
-  // ce que reçoit le joueur aidé (« Coup de pouce pour … : ») ; « à » = à 4 ans / à 7 ans quand cela change
+  // le coup de pouce, dit de deux façons : « Lune commence toujours. » et « Tu commences toujours. »
   D.POUCE = {
-    memoire: { 4: 'une paire d’avance', 7: 'deux paires d’avance' },
-    morpion: 'c’est toujours lui qui commence',
-    dominos: 'l’autre a deux dominos de plus',
-    chevaux: 'un de ses chevaux est déjà en route',
-    quatre: 'trois pions alignés lui suffisent',
-    dames: 'l’autre a deux pions de moins',
-    nim: 'il commence, sur un tas qui lui est favorable',
-    awale: 'quatre graines d’avance',
-    moulin: 'l’autre n’a que sept pions'
+    memoire: { 4: ['part avec une paire d’avance', 'pars avec une paire d’avance'], 7: ['part avec deux paires d’avance', 'pars avec deux paires d’avance'] },
+    morpion: ['commence toujours', 'commences toujours'],
+    dominos: ['a deux dominos de moins que l’autre', 'as deux dominos de moins que l’autre'],
+    chevaux: ['a déjà un cheval en route', 'as déjà un cheval en route'],
+    quatre: ['gagne dès trois pions alignés', 'gagnes dès trois pions alignés'],
+    dames: ['a deux pions de plus que l’autre', 'as deux pions de plus que l’autre'],
+    nim: ['commence, sur un tas favorable', 'commences, sur un tas favorable'],
+    awale: ['part avec quatre graines d’avance', 'pars avec quatre graines d’avance'],
+    moulin: ['a deux pions de plus que l’autre', 'as deux pions de plus que l’autre']
   };
-  D.pouce = function (id, age) { var p = D.POUCE[id]; return typeof p === 'string' ? p : p[age]; };
+  D.pouce = function (id, age, toi) { var p = D.POUCE[id]; if (!Array.isArray(p)) p = p[age]; return p[toi ? 1 : 0]; };
 
   function vide(n, v) { var t = []; for (var i = 0; i < n; i++) t.push(v); return t; }
   function avec(n, v, o) { var t = vide(n, v); Object.keys(o).forEach(function (k) { t[k] = o[k]; }); return t; }

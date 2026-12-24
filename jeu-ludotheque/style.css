@@ -76,15 +76,15 @@ h2 { font-size: clamp(1.5rem, 4.4vw, 2.2rem); }
 
 /* ---- l'étagère ---- */
 #etagere { width: min(900px, 100%); }
-#bilan { margin: 6px 0 12px; font-size: 1.02rem; }
+#bilan { margin: 4px 0 8px; font-size: 1.02rem; }
 #boites { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 16px; }
 #boites[data-n="5"] { grid-template-columns: repeat(5, 1fr); gap: 0 12px; }
-#boites li { padding: 4px 4px 8px; border-bottom: 10px solid var(--bois); margin-bottom: 12px; box-shadow: 0 5px 0 var(--bois2); display: flex; justify-content: center; }
+#boites li { padding: 2px 4px 7px; border-bottom: 10px solid var(--bois); margin-bottom: 10px; box-shadow: 0 5px 0 var(--bois2); display: flex; justify-content: center; }
 .boite { width: 100%; max-width: 230px; display: flex; flex-direction: column; align-items: center; background: var(--fond); color: #fff; border-radius: 16px 16px 6px 6px;
   border: 4px solid var(--encre); padding: 8px 8px 6px; box-shadow: inset 0 -10px 0 rgba(0, 0, 0, .16); transition: transform .15s; }
 .boite:hover, .boite:focus-visible { transform: translateY(-5px) rotate(-1.5deg); }
 .boite:active { transform: translateY(2px); }
-.boite .couvercle { width: 100%; max-width: min(170px, 15vh); }
+.boite .couvercle { width: 100%; max-width: min(170px, 13.5vh); }
 .boite b { font-size: 1.22rem; line-height: 1.05; margin-top: 4px; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
 .boite small { font-size: .86rem; line-height: 1.1; opacity: .95; }
 .etoiles { display: flex; gap: 3px; margin-top: 2px; }
@@ -192,7 +192,7 @@ h2 { font-size: clamp(1.5rem, 4.4vw, 2.2rem); }
 #plateau[data-jeu="nim"] { background: #1f9aa6; }
 #plateau[data-jeu="nim"] { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 #plateau .tas { height: auto; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: calc(var(--pw) * .012); padding: 3% 4% 0; flex: 1; }
-.caillou { width: calc(var(--pw) * .095); min-width: 44px; aspect-ratio: 6 / 5; transform: rotate(var(--t)); transition: transform .15s; }
+.caillou { width: calc(var(--pw) * .095); min-width: 54px; aspect-ratio: 6 / 5; transform: rotate(var(--t)); transition: transform .15s; }
 .caillou.pris { visibility: hidden; } .caillou.vient { animation: part .7s both; pointer-events: none; }
 @keyframes part { to { transform: translateY(-80%) scale(.4); opacity: 0; } }
 #plateau .caillou.possible { transform: translateY(-14%) rotate(var(--t)); }
@@ -226,7 +226,7 @@ h2 { font-size: clamp(1.5rem, 4.4vw, 2.2rem); }
 .moulin { position: relative; }
 .moulin .traits { position: absolute; inset: 0; width: 100%; height: 100%; }
 .moulin .traits g { stroke: var(--bois2); stroke-width: .09; }
-.moulin .point { position: absolute; width: 13.4%; height: 13.4%; left: calc((var(--x) + .5) / 7 * 100%); top: calc((var(--y) + .5) / 7 * 100%); transform: translate(-50%, -50%); border-radius: 50%; }
+.moulin .point { position: absolute; width: 14.6%; height: 14.6%; left: calc((var(--x) + .5) / 7 * 100%); top: calc((var(--y) + .5) / 7 * 100%); transform: translate(-50%, -50%); border-radius: 50%; }
 .moulin .point::before { content: ""; position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--bois2); }
 .moulin .point .pose { position: relative; z-index: 1; }
 .moulin .forme .pose { filter: drop-shadow(0 0 5px var(--or)) drop-shadow(0 0 2px var(--or2)); }
@@ -354,7 +354,7 @@ h2 { font-size: clamp(1.5rem, 4.4vw, 2.2rem); }
   #modes { flex-wrap: wrap; } #modes button { flex: 1 1 40%; max-width: none; flex-direction: row; gap: 6px; flex-wrap: wrap; } #modes .tete, #modes .duo { width: 44px; height: 44px; } #modes .tete svg { width: 42px; } #modes .duo svg { width: 28px; }
   #modes b { text-align: left; } #modes small { flex-basis: 100%; margin-top: -4px; }
   #pouces button { padding: 4px; } #pouces .jeton { width: 24px; } .rang b { font-size: 1rem; }
-  #retour { padding: 0 12px; } #num { padding: 0 12px; font-size: .95rem; }
+  #retour { padding: 0 12px; } #num { padding: 0 10px; font-size: .84rem; white-space: normal; line-height: 1; display: flex; align-items: center; text-align: center; max-width: 7.6em; }
   #mascotte { width: 50px; height: 50px; } #titre { font-size: 1.16rem; } #texte { font-size: 1rem; line-height: 1.15; }
   .joueur { grid-template-columns: 30px 1fr; padding: 3px 6px; border-width: 3px; } .joueur svg { width: 30px; } .joueur b { font-size: .95rem; } .joueur small { font-size: .8rem; }
   .carton { padding: 14px 14px 18px; border-width: 6px; } #bravoImage { height: 64px; } #bravoTexte { font-size: 1.04rem; } #retiens { font-size: .95rem; }
@@ -364,8 +364,9 @@ h2 { font-size: clamp(1.5rem, 4.4vw, 2.2rem); }
 /* ---- téléphone couché : tout se resserre ---- */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
   :root { --cote: 244px; --tete: 56px; --sh: calc(var(--vh) - var(--tete) - 26px - var(--haut) - var(--bas)); --sw: calc(100vw - var(--cote) - 70px - var(--g) - var(--d)); }
+  #barre { top: calc(4px + var(--haut)); }
   #retour, #barre button, #num { height: 44px; min-width: 44px; font-size: .95rem; } #num { line-height: 44px; }
-  main { padding-bottom: calc(8px + var(--bas)); }
+  main { padding-top: calc(var(--tete) + var(--haut)); padding-bottom: calc(8px + var(--bas)); }
   .panneau { padding: 10px 16px 12px; border-width: 6px; border-radius: 22px; box-shadow: 0 6px 0 var(--bois2), 0 14px 26px rgba(58, 42, 28, .3); }
   .ruban { font-size: .7rem; margin: 0 0 2px; } h1 { font-size: 2rem; display: inline; } .histoire { margin: 4px auto 8px; font-size: .98rem; }
   .age { flex-direction: row; flex-wrap: wrap; column-gap: 8px; padding: 6px 10px; max-width: 330px; justify-content: center; } .portrait { padding: 2px 2px 6px; border-bottom-width: 6px; } .portrait span { max-width: 60px; }
