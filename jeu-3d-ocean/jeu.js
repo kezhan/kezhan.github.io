@@ -107,6 +107,7 @@ function choisirVoix() {
   const v = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang));
   voix = v.find(x => /fr[-_]FR/i.test(x.lang) && x.localService) || v.find(x => /fr[-_]FR/i.test(x.lang)) || v[0] || null;
 }
+const puisContinue = () => age === 4 ? ' Touche le bouton pour continuer.' : '';   // le bouton « Continuer » ne se lit pas à 4 ans
 function dire(texte, coupe = true) {
   derniereParole = texte;
   if (garde.muet || !window.speechSynthesis || !texte) return;
@@ -219,9 +220,9 @@ function prendrePhoto(a) {
   $('pAide').textContent = conseil; $('pAide').hidden = !conseil;
   plusTard(() => {
     $('photo').hidden = false; $('pSuite').focus({preventScroll: true});
-    if (bon) { sons.bravo(); dire((mission.bravo ? mission.bravo + ' ' : 'Bravo ! ') + fait); }
-    else if (doux) { sons.oups(); dire(conseil); }
-    else dire(d.nom + '. ' + fait);
+    if (bon) { sons.bravo(); dire((mission.bravo ? mission.bravo + ' ' : 'Bravo ! ') + fait + puisContinue()); }
+    else if (doux) { sons.oups(); dire(conseil + puisContinue()); }
+    else dire(d.nom + '. ' + fait + puisContinue());
   }, calme ? 50 : 320);
   $('pSuite').onclick = () => {
     $('photo').hidden = true; bloque = false; taire();
@@ -250,7 +251,7 @@ function ouvrirQuiz() {
       if (ch.ok) {
         b.classList.add('oui'); sons.bravo();
         [...boite.children].forEach(x => { if (x !== b) x.disabled = true; });
-        const a = $('qAide'); a.textContent = mission.bravo; a.hidden = false; dire(mission.bravo);
+        const a = $('qAide'); a.textContent = mission.bravo; a.hidden = false; dire(mission.bravo + puisContinue());
         $('qSuite').hidden = false; $('qSuite').focus({preventScroll: true});
       } else {
         b.classList.add('non'); b.disabled = true; erreurs++; sons.oups();
@@ -286,7 +287,7 @@ function ouvrirCarnet() {
   });
   $('cCompte').textContent = n + ' / ' + ANIMAUX.length;
   $('cLecture').textContent = fr(n ? 'Touche une photo pour écouter son histoire.' : 'Ton carnet est vide : touche un animal pour le photographier.');
-  $('carnet').hidden = false; $('cFermer').focus({preventScroll: true});
+  $('carnet').hidden = false; $('cFermer').focus({preventScroll: true}); if (age === 4) dire($('cLecture').textContent);
 }
 function fermerCarnet() { $('carnet').hidden = true; bloque = false; taire(); }
 
