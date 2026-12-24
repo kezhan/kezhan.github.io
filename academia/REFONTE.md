@@ -17,9 +17,9 @@ La section « 2 bis » de cette feuille reprend une par une des règles des autr
 ### Fichiers nouveaux (à copier tels quels)
 
 - `style_moderne.css`
-- `js/scene_accueil.js` : construit le paysage de l'accueil, de la création et du choix ; il est caché, donc immobile, sur les autres écrans
+- `js/scene_accueil.js` : construit le paysage de l'accueil (avec le muret devant les Gardiens), et celui de la création et du choix (collines et bosquets, sans le village) ; il est caché, donc immobile, sur les autres écrans
 - `assets/moderne/logo.svg`
-- `assets/moderne/village_ete.webp`, `village_hiver.webp` (du 20 décembre au 6 janvier) : composés avec les dessins du jeu
+- `assets/moderne/village_ete.webp`, `village_hiver.webp` (du 20 décembre au 6 janvier) : composés avec les dessins du jeu ; en hiver, l'Arbre-Monde est redessiné sans fleurs ni fruits, sous la neige
 - `assets/moderne/gardien_1.webp`, `gardien_2.webp` : dessins du jeu, en plus net
 - `assets/moderne/gabarito.woff2`, `figtree.woff2` : polices Google Fonts, licence SIL Open Font 1.1
 - `REFONTE.md`

@@ -305,14 +305,27 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:4px solid #1C
 .hiver .c1{fill:#DCEBF6} .hiver .c2{fill:#EAF3FA} .hiver .c3{fill:#F7FBFE} .hiver .sc-sol{background:linear-gradient(180deg, #F7FBFE, #E4EFF8)}
 #sceneAccueil .sc-village{left:var(--x0); bottom:var(--y0); width:calc(1040 * var(--u)); height:calc(760 * var(--u))}
 .sc-heros{left:var(--x0); bottom:var(--y0); width:calc(900 * var(--u)); height:calc(760 * var(--u))}
-.sc-heros img{position:absolute; bottom:calc(-8 * var(--u)); height:calc(196 * var(--u)); width:auto; left:calc(412 * var(--u)); transform-origin:50% 100%; animation:respire 2.8s ease-in-out infinite}
+.sc-heros img{position:absolute; bottom:calc(38 * var(--u)); height:calc(196 * var(--u)); width:auto; left:calc(412 * var(--u)); transform-origin:50% 100%; animation:respire 2.8s ease-in-out infinite}
 .sc-heros img + img{left:calc(556 * var(--u)); height:calc(190 * var(--u)); animation-delay:-1.3s}
 .sc-neige{inset:0} .sc-neige i{position:absolute; top:-14px; width:var(--t); height:var(--t); border-radius:50%; background:#fff; opacity:.9; animation:neige-tombe var(--d) linear var(--r) infinite}
 .sc-nuage.n4,.sc-nuage.n5{animation:none; will-change:auto}
 @keyframes neige-tombe{to{transform:translate(var(--x), 106vh)}}
-/* behind the creation and the choice: the village is smaller, further, under the titles */
-#sceneAccueil:is([data-ecran="creation"], [data-ecran="choix"]){--u:min(calc(100vh / 1500), calc(100vw / 1300)); --x0:calc(100vw - 800 * var(--u)); --y0:12vh; --sol:15vh}
-#sceneAccueil[data-ecran="creation"] .sc-heros,#sceneAccueil[data-ecran="choix"] .sc-heros{display:none}
+.sc-muret{left:calc(var(--x0) + 384 * var(--u)); bottom:calc(var(--y0) - 22 * var(--u)); width:calc(368 * var(--u)); height:auto; overflow:visible}
+/* création et choix : pas de village coupé par la carte ; des collines plus hautes et deux bosquets au premier plan */
+.sc-bord{display:none; bottom:0; align-items:flex-end; --p:min(1vh, 1.1vw)}
+#sceneAccueil:is([data-ecran="creation"], [data-ecran="choix"]){--u:min(calc(100vh / 900), calc(100vw / 1300)); --sol:25vh; --y0:27vh}
+#sceneAccueil:is([data-ecran="creation"], [data-ecran="choix"]) :is(.sc-village, .sc-heros, .sc-muret){display:none}
+#sceneAccueil:is([data-ecran="creation"], [data-ecran="choix"]) .sc-bord{display:flex}
+#sceneAccueil:is([data-ecran="creation"], [data-ecran="choix"]) .sc-mont.m2{left:auto; right:-6%}
+.sc-bord.g{left:0} .sc-bord.d{right:0; flex-direction:row-reverse}
+.sc-bord img{width:auto; margin-bottom:calc(2 * var(--p))}
+.sc-bord img:nth-child(1){height:calc(34 * var(--p)); margin:0 calc(-3 * var(--p)) calc(9 * var(--p))}
+.sc-bord img:nth-child(2){height:calc(25 * var(--p)); margin:0 calc(-2 * var(--p)) calc(4 * var(--p))}
+.sc-bord img:nth-child(3){height:calc(9 * var(--p)); margin-left:calc(-3 * var(--p)); margin-right:calc(-3 * var(--p))} .sc-bord img:nth-child(4){height:calc(6 * var(--p)); margin-left:calc(3 * var(--p)); margin-right:calc(3 * var(--p))}
+.hiver .sc-bord img:nth-child(3){height:calc(5 * var(--p)); margin-left:0; margin-right:0}
+#sceneAccueil[data-ecran="choix"] .sc-bord img:nth-child(-n+2){display:none}
+#sceneAccueil[data-ecran="choix"] .sc-bord img:nth-child(3){margin-left:0; margin-right:0}
+@media (max-width:999px){ .sc-bord img:nth-child(-n+2){display:none} .sc-bord img:nth-child(3){margin-left:0; margin-right:0} }
 
 /* ===== 4. Accueil ===== */
 #accueil.ecran.plein,#creation.ecran.plein,#choix.ecran.plein{background:none}
@@ -331,7 +344,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:4px solid #1C
 .profil-scene{min-width:136px; height:96px; padding:4px 8px 6px; border-radius:var(--r2); background:linear-gradient(180deg, #BDE6F8 0 62%, #A5DC8C 62%); justify-content:center}
 .profil-scene .sprite{--h:86px !important} .profil-scene .sprite + .sprite{--h:58px !important; margin-left:-8px}
 #btnNouveau{margin:0; min-height:80px; font-size:clamp(24px, 2.6vw, 32px); font-weight:800; border-radius:26px; max-width:460px; white-space:nowrap}
-#accueil:has(.profil) #btnNouveau{min-height:60px; font-size:21px; font-weight:700; border-radius:20px; background:#fff; box-shadow:var(--e1); animation:none}
+#accueil:has(.profil) #btnNouveau{min-height:60px; font-size:21px; font-weight:700; border-radius:20px; background:#fff; color:var(--lagon); box-shadow:inset 0 0 0 3px var(--lagon), var(--e2); animation:none}
 #accueil .ligne{margin:auto 0 0; padding-top:18px; justify-content:flex-start; gap:4px 10px}
 #accueil .ligne a{min-height:48px; padding:8px 14px; font:600 17px var(--texte); background:none; box-shadow:none; color:var(--encre); text-decoration:underline !important; text-decoration-color:rgba(20,48,74,.35) !important; text-underline-offset:4px}
 .version{color:var(--encre); opacity:.7; font-size:13px}
