@@ -72,7 +72,7 @@
     if (!mem.son || !window.speechSynthesis || !txt) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').replace(/×/g, ' fois ').replace(/÷/g, ' partagé en ').replace(/=/g, ' égale '));
+      var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').replace(/×/g, ' fois ').replace(/÷/g, ' divisé par ').replace(/=/g, ' égale '));
       u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = 1.1; if (voix) u.voice = voix;
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix : la consigne reste écrite */ }
@@ -236,8 +236,8 @@
     })();
     var gauche = cree('div', 'gauche'); gauche.appendChild(recette); gauche.appendChild(etagere);
     vue.appendChild(gauche); vue.appendChild(marmite);
-    if (autant) consigne('Mets <b>autant</b> ' + de(ex.ing, 2) + ' que ' + de(ex.modele, 2) + '.');
-    else consigne('Mets <b>' + ex.n + '</b> ' + nom(ex.ing, ex.n) + ' dans le chaudron.', 'Mets ' + nb(ex.n, ex.ing) + ' ' + nom(ex.ing, ex.n) + ' dans le chaudron.');
+    if (autant) consigne('Mets <b>autant</b> ' + de(ex.ing, 2) + ' que ' + de(ex.modele, 2) + '.', 'Mets autant ' + de(ex.ing, 2) + ' que ' + de(ex.modele, 2) + '. Quand tu as fini, touche le bouton.');
+    else consigne('Mets <b>' + ex.n + '</b> ' + nom(ex.ing, ex.n) + ' dans le chaudron.', 'Mets ' + nb(ex.n, ex.ing) + ' ' + nom(ex.ing, ex.n) + ' dans le chaudron. Quand tu as fini, touche le bouton.');
     bouton('Ça y est !', function () {
       var k = dedans.children.length, n = ex.n;
       if (!k) { secouer(etagere); return; }
@@ -376,7 +376,7 @@
     }
     J.surTaille = function () { placer(false); };
     placer(false); requestAnimationFrame(function () { placer(false); g.classList.add('pret'); });
-    consigne('Saute de <b>2 en 2</b> jusqu’au <b>' + ex.max + '</b>.', 'Saute de deux en deux, jusqu’au ' + ex.max + '.');
+    consigne('Saute de <b>2 en 2</b> jusqu’au <b>' + ex.max + '</b>.', 'Fais sauter Mirette de deux en deux, jusqu’au ' + ex.max + '. Touche le nénuphar où elle arrive.');
     sansReponse();
   };
 
@@ -405,7 +405,7 @@
     function maj() {
       sansBadges();
       convives.querySelectorAll('.convive').forEach(function (c, k) { c.classList.remove('trop'); c.querySelector('.reprendre').classList.toggle('la', assiettes[k].children.length > 0); });
-      if (tas.children.length) sansReponse(); else if (zone.className !== 'valide') bouton('C’est pareil ?', verifier);
+      if (tas.children.length) sansReponse(); else if (zone.className !== 'valide') { bouton('C’est pareil ?', verifier); dire('Est-ce que c’est pareil pour chaque hibou ? Si oui, touche le bouton.'); }
     }
     function verifier() {
       var n = assiettes.map(function (a) { return a.children.length; }), max = Math.max.apply(null, n), min = Math.min.apply(null, n);
@@ -516,7 +516,7 @@
   SCENES.horloge = function (ex) {
     vue.className = 's-horloge';
     vue.innerHTML = D.horloge(ex.k) + equation('<b>' + ex.k + '</b> × <b>5</b> = ' + TROU);
-    consigne('La grande aiguille montre le <b>' + ex.k + '</b>. Chaque nombre vaut <b>5 minutes</b> : combien de minutes ?');
+    consigne('La grande aiguille montre le <b>' + ex.k + '</b>. D’un nombre au suivant, il y a <b>5 minutes</b> : combien de minutes ?');
     attendre(ex.rep, function () {
       vue.querySelectorAll('.minute').forEach(function (m) {
         var i = +m.dataset.i;
@@ -752,7 +752,8 @@
   function marquerTableau() {
     dessinerTableau($('cote'));
     var ex = J.ex;
-    [ex.a + 'x' + ex.b, ex.b + 'x' + ex.a].forEach(function (k) { var c = $('cote').querySelector('[data-f="' + k + '"]'); if (c) c.classList.add('ici'); });
+    // tant qu'on cherche, la case du produit ne montre pas la réponse
+    [ex.a + 'x' + ex.b, ex.b + 'x' + ex.a].forEach(function (k) { var c = $('cote').querySelector('[data-f="' + k + '"]'); if (c) { c.classList.add('ici'); if (!J.fini) c.textContent = '?'; } });
   }
   function ouvrirTableau() {
     J.mode = 'tableau'; J.session = { n: 0, justes: 0, file: [], total: 10, vus: [] };
