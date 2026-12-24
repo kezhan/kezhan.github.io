@@ -559,7 +559,7 @@
     missions.forEach(function (x, i) { if (suivant < 0 && !estFait(x) && ouvert(i)) suivant = i; });
     var tout = nb === missions.length && !deja, g = grade(), promu = !deja && g.rang > avant;
     var titre = tout ? 'Toute la caserne te dit bravo\u00a0!' : 'Mission réussie\u00a0!';
-    $('#fete').innerHTML = '<div class="carton' + (offert ? ' plein' : '') + '"><div class="chef">' + D.svg(D.tete('joie')) + '</div><div class="etoiles" aria-label="' + e + ' étoile' + (e > 1 ? 's' : '') + ' sur 3">' + [1, 2, 3].map(function (x) { return '<i' + (x <= e ? '' : ' class="vide"') + '>★</i>'; }).join('') + '</div>' +
+    $('#fete').innerHTML = '<div class="carton' + (offert ? ' garni' : '') + '"><div class="chef">' + D.svg(D.tete('joie')) + '</div><div class="etoiles" aria-label="' + e + ' étoile' + (e > 1 ? 's' : '') + ' sur 3">' + [1, 2, 3].map(function (x) { return '<i' + (x <= e ? '' : ' class="vide"') + '>★</i>'; }).join('') + '</div>' +
       '<h2>' + titre + '</h2>' + (promu ? '<p class="promu">Tu deviens <b>' + g.nom + '</b>\u00a0!</p>' : '') + '<p class="retenir"><b>À retenir\u00a0:</b> ' + m.retenir + '</p>' +
       (offert ? '<div class="cadeau"><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><p><b>' + nb + ' missions réussies\u00a0!</b>' +
         (paquet ? ' Tu gagnes un paquet de cartes.</p><a class="btn or" href="' + paquet + '">Ouvrir mon paquet</a>' : ' Quel beau travail\u00a0!</p>') + '</div>' : '') +
