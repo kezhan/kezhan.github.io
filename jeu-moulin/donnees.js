@@ -119,8 +119,9 @@
   var GRAPHEMES = { voyelles1: ['ou', 'on', 'oi', 'an', 'in'], voyelles2: ['eau', 'ai', 'eu', 'ou', 'oi', 'on', 'an', 'in', 'ain', 'en', 'ei', 'am'], consonnes: ['ch', 'gn', 'ph', 'qu', 'gu', 'll', 'ss'] };
   var PAREILS = [['an', 'en', 'am', 'em'], ['in', 'ain', 'ein', 'im'], ['eau', 'au', 'o'], ['ai', 'ei'], ['on', 'om'], ['ph', 'f'], ['qu', 'c', 'k']];
   // Pièges interdits parce qu'ils fabriquent un vrai mot (m + on = « mon ») ou un mot qui se prononce comme un vrai.
-  var FAUX_AMIS = ['mon', 'pin', 'pan', 'don', 'fin', 'foi', 'fou', 'fan', 'loi', 'lin', 'mai', 'moi', 'mou', 'peau', 'peu', 'pou', 'rai', 'nain', 'gain',
-    'chai', 'baton', 'chapon', 'châtain', 'châton', 'citrin', 'dont', 'doit', 'flair', 'gout', 'gnou', 'gâtai', 'lapon', 'martin', 'menton', 'moison'];
+  var FAUX_AMIS = ['man', 'mon', 'pin', 'pan', 'don', 'fin', 'foi', 'fou', 'fan', 'loi', 'lin', 'mai', 'moi', 'mou', 'peau', 'peu', 'pou', 'rai', 'nain', 'gain',
+    'chai', 'baton', 'chapon', 'châtain', 'châton', 'citrin', 'dont', 'doit', 'flair', 'gout', 'gnou', 'gâtai', 'lapon', 'martin', 'menton', 'moison',
+    'men', 'montasse', 'lapai', 'moulai', 'éteule', 'ballai', 'sapai'];
 
   /* ---------- 7 ans : syllabes en vrac, niveau 3 : des mots longs à deviner ---------- */
   var DEVINETTES = [
@@ -172,7 +173,7 @@
       ['Le ___ du château porte une couronne.', 'roi', ['rat', 'riz']], ['Je suis malade : j’ai de la ___.', 'fièvre', ['chèvre', 'lèvre']],
       ['La ___ nous donne du lait.', 'vache', ['hache', 'tache']], ['Le bébé dort dans son ___.', 'berceau', ['cerceau', 'morceau']],
       ['Le train entre en ___.', 'gare', ['mare', 'rare']], ['Le pirate cherche un ___ sur l’île.', 'trésor', ['tricot', 'tracteur']],
-      ['La sorcière vole sur son ___.', 'balai', ['ballon', 'bateau']], ['Il pleut : ouvre vite ton ___ !', 'parapluie', ['parachute', 'paravent']],
+      ['La sorcière vole sur son ___.', 'balai', ['palais', 'balcon']], ['Il pleut : ouvre vite ton ___ !', 'parapluie', ['parachute', 'paravent']],
       ['Le jardinier arrose les ___.', 'fleurs', ['pleurs', 'fleuves']], ['L’___ tisse sa toile dans un coin.', 'araignée', ['armoire', 'assiette']]],
     3: [['Le moulin ___ très vieux.', 'est', ['et']], ['Le meunier ___ son âne montent la colline.', 'et', ['est']],
       ['Le meunier ___ un grand chapeau.', 'a', ['à']], ['Ce matin, il va ___ la boulangerie.', 'à', ['a']],
@@ -193,13 +194,15 @@
   var GENRES_VOYELLE = [['étoile', 'f'], ['arbre', 'm'], ['école', 'f'], ['avion', 'm'], ['île', 'f'], ['orage', 'm'], ['araignée', 'f'], ['éléphant', 'm'],
     ['oreille', 'f'], ['escalier', 'm'], ['armoire', 'f'], ['ours', 'm'], ['orange', 'f'], ['œuf', 'm'], ['épaule', 'f'], ['oiseau', 'm'],
     ['image', 'f'], ['écureuil', 'm'], ['épée', 'f'], ['éclair', 'm'], ['assiette', 'f'], ['ananas', 'm']];
-  var FEMININS = [['lion', 'lionne', ['lione', 'lionesse']], ['chat', 'chatte', ['chate', 'chatesse']], ['boulanger', 'boulangère', ['boulangeuse', 'boulangesse']],
-    ['prince', 'princesse', ['princeuse', 'princette']], ['danseur', 'danseuse', ['danseure', 'dansrice']], ['voisin', 'voisine', ['voisinne', 'voisineuse']],
-    ['sorcier', 'sorcière', ['sorcieuse', 'sorciesse']], ['magicien', 'magicienne', ['magiciene', 'magicieuse']], ['acteur', 'actrice', ['acteuse', 'acteure']],
-    ['roi', 'reine', ['roie', 'roine']], ['coq', 'poule', ['coque', 'coquette']], ['cheval', 'jument', ['chevale', 'chevalle']],
-    ['loup', 'louve', ['loupe', 'loupette']], ['tigre', 'tigresse', ['tigrette', 'tigreuse']], ['cuisinier', 'cuisinière', ['cuisineuse', 'cuisinierre']],
-    ['ami', 'amie', ['amis', 'amye']], ['chanteur', 'chanteuse', ['chantrice', 'chanteure']], ['fermier', 'fermière', ['fermieuse', 'fermiesse']],
-    ['chien', 'chienne', ['chiene', 'chiennesse']], ['directeur', 'directrice', ['directeuse', 'directeure']]];
+  // [masculin, féminin, pièges] : les pièges sont de vrais mots (un autre féminin, un mot de la même famille, un mot qui ressemble),
+  // jamais une forme inventée : on ne montre pas d'orthographe fausse à un enfant qui apprend à lire.
+  var FEMININS = [['lion', 'lionne', ['lionceau', 'tigresse']], ['chat', 'chatte', ['chaton', 'chienne']], ['boulanger', 'boulangère', ['boulangerie', 'bergère']],
+    ['prince', 'princesse', ['reine', 'pince']], ['danseur', 'danseuse', ['danse', 'chanteuse']], ['voisin', 'voisine', ['cousine', 'voiture']],
+    ['sorcier', 'sorcière', ['sorcellerie', 'fermière']], ['magicien', 'magicienne', ['magie', 'musicienne']], ['acteur', 'actrice', ['action', 'directrice']],
+    ['roi', 'reine', ['rose', 'princesse']], ['coq', 'poule', ['coque', 'cane']], ['cheval', 'jument', ['chèvre', 'biche']],
+    ['loup', 'louve', ['loupe', 'louche']], ['tigre', 'tigresse', ['tige', 'lionne']], ['cuisinier', 'cuisinière', ['cuisine', 'cuillère']],
+    ['ami', 'amie', ['amis', 'âme']], ['chanteur', 'chanteuse', ['chanson', 'danseuse']], ['fermier', 'fermière', ['ferme', 'fermeture']],
+    ['chien', 'chienne', ['chaîne', 'chatte']], ['directeur', 'directrice', ['direction', 'actrice']]];
 
   /* ---------- 7 ans : un ou plusieurs ? ---------- */
   var DETERMINANTS = [['___ chats dorment au soleil.', 'Les', ['Le', 'La']], ['___ moulin tourne dans le vent.', 'Le', ['Les', 'La']],
@@ -208,7 +211,7 @@
     ['___ oiseaux chantent le matin.', 'Les', ['L’', 'Le']], ['___ âne porte les sacs.', 'L’', ['Les', 'La']],
     ['___ ailes du moulin tournent.', 'Les', ['L’', 'La']], ['___ meunier se lève tôt.', 'Le', ['Les', 'La']],
     ['___ souris grignotent le blé.', 'Les', ['La', 'Le']], ['___ farine est toute blanche.', 'La', ['Le', 'Les']]];
-  // [singulier, pluriel, la règle] : les pièges sont fabriqués avec s, x ou rien du tout.
+  // [singulier, pluriel, la règle] : on choisit seulement la lettre de la fin, s ou x (le mot mal écrit n'est jamais affiché).
   var R_OU = 'Les mots en « ou » prennent un s… sauf bijou, caillou, chou, genou, hibou, joujou et pou, qui prennent un x.';
   var R_EAU = 'Les mots en « eau » et en « eu » prennent un x au pluriel.', R_S = 'Au pluriel, on ajoute le plus souvent un s.';
   var PLURIELS_SX = [['hibou', 'hiboux', R_OU], ['chou', 'choux', R_OU], ['genou', 'genoux', R_OU], ['bijou', 'bijoux', R_OU], ['caillou', 'cailloux', R_OU],
@@ -217,12 +220,13 @@
     ['chat', 'chats', R_S], ['moulin', 'moulins', R_S], ['lapin', 'lapins', R_S]];
   var R_AL = 'Les mots en « al » font leur pluriel en « aux ».', R_BAL = 'Exception : bal, carnaval, festival et chacal prennent un s.';
   var R_INV = 'Un mot qui finit déjà par s, x ou z ne change pas au pluriel.';
-  var PLURIELS_AL = [['cheval', 'chevaux', ['chevals', 'chevaus'], R_AL], ['animal', 'animaux', ['animals', 'animaus'], R_AL], ['journal', 'journaux', ['journals', 'journeaux'], R_AL],
-    ['bocal', 'bocaux', ['bocals', 'boceaux'], R_AL], ['hôpital', 'hôpitaux', ['hôpitals', 'hôpitaus'], R_AL], ['canal', 'canaux', ['canals', 'caneaux'], R_AL],
-    ['bal', 'bals', ['baux', 'balx'], R_BAL], ['carnaval', 'carnavals', ['carnavaux', 'carnavalx'], R_BAL], ['festival', 'festivals', ['festivaux', 'festivalx'], R_BAL],
-    ['chacal', 'chacals', ['chacaux', 'chacalx'], R_BAL],
-    ['souris', 'souris', ['sourises', 'sourix'], R_INV], ['nez', 'nez', ['nezs', 'nezes'], R_INV], ['noix', 'noix', ['noixs', 'noixes'], R_INV],
-    ['tapis', 'tapis', ['tapises', 'tapix'], R_INV], ['prix', 'prix', ['prixs', 'prixes'], R_INV], ['bois', 'bois', ['boises', 'boix'], R_INV]];
+  // [singulier, pluriel, pièges, la règle] : les pièges sont de vrais mots (le singulier, un autre mot au pluriel), jamais une forme inventée.
+  var PLURIELS_AL = [['cheval', 'chevaux', ['cheval', 'cheveux'], R_AL], ['animal', 'animaux', ['animal', 'anneaux'], R_AL], ['journal', 'journaux', ['journal', 'journées'], R_AL],
+    ['bocal', 'bocaux', ['bocal', 'bateaux'], R_AL], ['hôpital', 'hôpitaux', ['hôpital', 'hôtels'], R_AL], ['canal', 'canaux', ['canal', 'canards'], R_AL],
+    ['bal', 'bals', ['bal', 'baux'], R_BAL], ['carnaval', 'carnavals', ['carnaval', 'canaux'], R_BAL], ['festival', 'festivals', ['festival', 'festins'], R_BAL],
+    ['chacal', 'chacals', ['chacal', 'chameaux'], R_BAL],
+    ['souris', 'souris', ['sourires', 'souriceaux'], R_INV], ['nez', 'nez', ['nids', 'nœuds'], R_INV], ['noix', 'noix', ['noisettes', 'noyaux'], R_INV],
+    ['tapis', 'tapis', ['tapirs', 'tapisseries'], R_INV], ['prix', 'prix', ['princes', 'prises'], R_INV], ['bois', 'bois', ['boîtes', 'boissons'], R_INV]];
 
   /* ---------- Les sacs à moudre : une activité par sac, trois niveaux chacune ---------- */
   var ACTIVITES = {
@@ -409,7 +413,7 @@
         return { t: 'qcm', forme: 'phrase', phrase: p[0], bon: p[1], choix: melanger([p[1]].concat(p[2]), alea), regle: '' };
       });
       if (niv === 2) return prendre(PLURIELS_SX, LONGUEUR[7], alea).map(function (p) {
-        return { t: 'qcm', forme: 'pluriel', singulier: p[0], bon: p[1], choix: melanger([p[0] + 's', p[0] + 'x', p[0]], alea), regle: p[2] };
+        return { t: 'qcm', forme: 'fin', singulier: p[0], pluriel: p[1], bon: p[1].slice(-1), choix: ['s', 'x'], regle: p[2] };
       });
       return prendre(PLURIELS_AL, LONGUEUR[7], alea).map(function (p) {
         return { t: 'qcm', forme: 'pluriel', singulier: p[0], bon: p[1], choix: melanger([p[1]].concat(p[2]), alea), regle: p[3] };

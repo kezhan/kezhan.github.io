@@ -102,11 +102,11 @@ body[data-age="7"] .sacs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .consigne { flex: none; display: flex; align-items: center; gap: clamp(6px, 1.2vw, 14px); max-width: 60rem; width: 100%; margin: 0 auto; padding: 4px clamp(8px, 1.4vw, 16px) 4px 4px; background: var(--papier); border: 3px solid var(--encre); border-radius: 99px; box-shadow: 0 4px 0 var(--encre); }
 .consigne.saute { animation: saute .35s; }
 @keyframes saute { 40% { transform: scale(1.025); } }
-.consigne-meunier { width: clamp(42px, min(6vw, 11vh), 64px); aspect-ratio: 1; flex: none; border-radius: 50%; border: 3px solid var(--encre); background: #bfe6f7; overflow: hidden; }
+.consigne-meunier { width: clamp(44px, min(6vw, 11vh), 64px); aspect-ratio: 1; flex: none; border-radius: 50%; border: 3px solid var(--encre); background: #bfe6f7; overflow: hidden; }
 .consigne-meunier svg { transform: translateY(6%) scale(1.08); }
 .consigne p { flex: 1; min-width: 0; font-size: clamp(1rem, min(2.3vw, 4.8vh), 1.5rem); line-height: 1.15; font-weight: 800; }
-.redire { width: clamp(42px, min(6vw, 11vh), 56px); aspect-ratio: 1; flex: none; display: grid; place-items: center; border: 3px solid var(--encre); border-radius: 50%; background: var(--ciel); color: #fff; box-shadow: 0 3px 0 var(--encre); }
-.redire:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--encre); } .redire svg { width: 62%; height: 62%; }
+.redire { width: clamp(44px, min(6vw, 11vh), 56px); aspect-ratio: 1; flex: none; display: grid; place-items: center; border: 3px solid var(--encre); border-radius: 50%; background: var(--ciel); color: #fff; box-shadow: 0 3px 0 var(--encre); }
+.redire:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--encre); } .redire svg { width: 28px; height: 28px; }
 .scene { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; padding: clamp(8px, 1.6vmin, 18px); background: rgba(253, 246, 227, .95); border: 4px solid var(--encre); border-radius: 26px; box-shadow: 0 6px 0 var(--encre); overflow: hidden; }
 .scene.entre > :first-child { animation: arrive .35s backwards; }
 .duo { width: 100%; height: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(10px, 3vw, 40px); }
@@ -114,7 +114,8 @@ body[data-age="7"] .sacs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cote-jeu { min-width: 0; display: grid; justify-items: center; align-content: center; gap: clamp(8px, 2.4vh, 22px); }
 
 /* Une image de mot : une carte blanche, avec le mot écrit dessous quand on a trouvé. */
-.carte-mot { position: relative; width: var(--img); aspect-ratio: 1; padding: 7%; display: block; border: 4px solid var(--encre); border-radius: 18%; background: #fff; box-shadow: 0 6px 0 var(--encre); transition: transform .15s, opacity .3s, filter .3s, background .2s; }
+/* --w : la largeur de la carte ; la marge intérieure en dépend (un pourcentage suivrait la largeur du parent, pas celle de la carte). */
+.carte-mot { --w: var(--img); position: relative; width: var(--w); aspect-ratio: 1; padding: calc(var(--w) * .07); display: block; border: 4px solid var(--encre); border-radius: 18%; background: #fff; box-shadow: 0 6px 0 var(--encre); transition: transform .15s, opacity .3s, filter .3s, background .2s; }
 .carte-mot:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 var(--encre); }
 .cote-image .carte-mot, .tableau .carte-mot { background: #fffaf0; }
 .etiquette { position: absolute; left: 50%; bottom: -.55em; transform: translateX(-50%); padding: 0 .6em; white-space: nowrap; border: 3px solid var(--encre); border-radius: 99px; background: var(--or); font-size: clamp(1rem, min(2.4vw, 4.6vh), 1.6rem); font-weight: 800; line-height: 1.3; animation: pop .35s; }
@@ -143,7 +144,7 @@ body[data-age="7"] .sacs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 /* Choisir une image */
 .choix-images { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(8px, 1.8vw, 22px); }
-.choix-images .carte-mot { width: var(--ch); } .choix-images.n4 .carte-mot { width: var(--ch4); }
+.choix-images .carte-mot { --w: var(--ch); } .choix-images.n4 .carte-mot { --w: var(--ch4); }
 
 /* La chasse au son */
 .chasse { width: 100%; height: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(10px, 3vw, 40px); }
@@ -153,7 +154,7 @@ body[data-age="7"] .sacs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .coups.fixes i { animation: none; } .coups.fixes i.neuf { animation: grain-neuf .4s; }
 .grille-images { display: grid; grid-template-columns: repeat(3, var(--gr)); justify-content: center; gap: clamp(8px, 1.5vw, 18px); }
 .grille-images.n4 { grid-template-columns: repeat(2, var(--gr)); }
-.grille-images .carte-mot { width: var(--gr); }
+.grille-images .carte-mot { --w: var(--gr); }
 .grille-images .etiquette { font-size: clamp(.9rem, min(1.9vw, 3.6vh), 1.3rem); }
 
 /* Les questions à choix */
@@ -165,7 +166,7 @@ body[data-age="7"] .sacs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   font-size: clamp(1.25rem, min(3.2vw, 6.4vh), 2.2rem); font-weight: 800; line-height: 1.2; transition: transform .12s, opacity .3s, filter .3s; }
 .tuile:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 var(--encre); }
 .f-lettre .tuile { width: min(15vw, 28vh); min-width: 0; aspect-ratio: 1; padding: 0; font-size: clamp(2.4rem, min(9vw, 17vh), 6rem); line-height: 1; border-radius: 18%; }
-.f-cache .tuile, .f-genre .tuile { min-width: 3.6em; font-size: clamp(1.5rem, min(4.2vw, 8vh), 2.8rem); }
+.f-cache .tuile, .f-genre .tuile, .f-fin .tuile { min-width: 3.6em; font-size: clamp(1.5rem, min(4.2vw, 8vh), 2.8rem); }
 .f-famille .tuiles { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); }
 .f-famille .tuile { padding: .25em 1em; }
 .tuile.intrus { background: #ffd9d2; transform: rotate(-5deg) translateY(-4px); } .tuile.parent { background: var(--vert2); }
@@ -174,6 +175,7 @@ body[data-age="7"] .sacs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .phrase { font-size: clamp(1.3rem, min(3.7vw, 7.4vh), 2.7rem); max-width: 24em; padding: 0 .3em; text-wrap: balance; }
 .transfo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .1em .6em; font-size: clamp(1.45rem, min(4.4vw, 8.4vh), 3rem); }
 .transfo i { font-style: normal; color: var(--rouge); } .transfo > span { white-space: nowrap; }
+.colle .trou { min-width: 1.2em; margin-left: .04em; padding: 0 .12em; } .colle .trou.plein { margin-left: 0; padding: 0; background: none; border-bottom-color: var(--vert); }
 .trou { display: inline-block; min-width: 2.2em; padding: 0 .3em; margin: 0 .08em; border-bottom: 5px solid var(--encre); border-radius: .3em .3em 0 0; background: #fff; color: #b9a98a; text-align: center; letter-spacing: 0; }
 .trou.plein { background: var(--vert2); color: var(--vert); min-width: 0; animation: pop-simple .4s; }
 @keyframes pop-simple { from { transform: scale(.5); } 70% { transform: scale(1.15); } }
@@ -238,13 +240,14 @@ body[data-age="7"] .sacs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 /* ---------- Écrans bas (téléphone couché) ---------- */
 @media (max-height: 520px) {
-  :root { --barre: 50px; --img: min(26vw, 44vh); }
-  .bouton-rond { height: 42px; min-width: 42px; border-width: 2.5px; font-size: .9rem; box-shadow: 0 3px 0 var(--encre); }
+  :root { --barre: 52px; --img: min(26vw, 44vh); }
+  .bouton-rond { height: 44px; min-width: 44px; border-width: 2.5px; font-size: .9rem; box-shadow: 0 3px 0 var(--encre); }
   .consigne { border-radius: 22px; } .consigne p { font-size: clamp(.92rem, 4.6vh, 1.2rem); }
   .scene { border-radius: 20px; padding: 6px 10px; }
   .sac { flex-direction: row; text-align: left; gap: .5em; padding: .3em .6em; min-height: 0; border-radius: 18px 18px 24px 24px; } .sac::before { display: none; }
   .sac-img { width: auto; height: min(70%, 22vh); margin: 0; } .sac-texte small { display: none; } .sac .epis { position: absolute; right: 8px; bottom: 4px; font-size: .8rem; }
   .sac-texte b { font-size: clamp(.95rem, 4.4vh, 1.2rem); }
+  body[data-age="7"] .sac-img { height: min(56%, 17vh); } body[data-age="7"] .sac { gap: .35em; padding: .3em .4em; } body[data-age="7"] .sac-texte b { font-size: clamp(.9rem, 4vh, 1.05rem); }
   .titre-bloc { padding: 10px 16px; border-radius: 22px; } .accroche { display: none; } .ages { margin-top: 8px; }
   .age { padding-bottom: .35em; } .age i { font-size: .85rem; margin-top: .1em; }
   .fournee { grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; text-align: left; justify-items: start; padding: 14px 22px; }
@@ -271,17 +274,17 @@ body[data-age="7"] .sacs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .consigne { border-radius: 26px; }
   .duo, .chasse { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); justify-items: center; gap: clamp(14px, 3.4vh, 34px); align-content: center; }
   .duo { grid-template-rows: auto auto; }
-  .cote-image, .son-vedette { padding-left: 0; }
+  .cote-image, .son-vedette { padding-left: 0; } .duo .cote-jeu { width: 100%; }
   .son-vedette { display: flex; align-items: center; gap: 1em; } .bulle-son { width: min(30vw, 15vh); }
   .chasse { grid-template-rows: auto auto; }
   .grille-images { grid-template-columns: repeat(2, var(--gr)); }
   .tambour { width: min(44vw, 24vh); }
-  .choix-images.n2 .carte-mot { width: min(38vw, 22vh); }
+  .choix-images.n2 .carte-mot { --w: min(38vw, 22vh); }
   .choix-images.n4 { max-width: calc(var(--ch4) * 2 + 30px); }
   .sc-qcm .carte-mot { --img: min(44vw, 22vh); }
   .f-lettre .tuile { width: min(26vw, 13vh); } .f-lettre .tuiles.n4 { max-width: calc(min(26vw, 13vh) * 2 + 40px); }
   .phrase { font-size: clamp(1.3rem, min(5.6vw, 4.4vh), 2.7rem); } .transfo { flex-direction: column; font-size: clamp(1.45rem, min(7vw, 5vh), 3rem); } .transfo i { transform: rotate(90deg); }
-  .tuile { font-size: clamp(1.2rem, min(5vw, 3.6vh), 2.2rem); } .f-cache .tuile, .f-genre .tuile { font-size: clamp(1.5rem, min(7vw, 4.6vh), 2.8rem); }
+  .tuile { font-size: clamp(1.2rem, min(5.8vw, 3.8vh), 2.2rem); } .f-famille .tuile { font-size: clamp(1.15rem, min(5vw, 3.6vh), 2.2rem); } .f-cache .tuile, .f-genre .tuile, .f-fin .tuile { font-size: clamp(1.5rem, min(7vw, 4.6vh), 2.8rem); }
   .mot-trou { font-size: clamp(1.9rem, min(9vw, 6vh), 3.6rem); }
   .cases, .pieces { font-size: clamp(1.3rem, min(5.6vw, 5vh), 2.8rem); } .f-lettres .cases, .f-lettres .pieces { font-size: clamp(1.5rem, min(7.4vw, 5.6vh), 3.2rem); }
   .devinette { width: min(84vw, 26rem); min-height: 0; }

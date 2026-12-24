@@ -283,9 +283,11 @@
       '<div class="coups fixes" id="coups" role="status" aria-label="' + reste + ' mots à trouver">' + q.bons.map(() => '<i class="fantome"></i>').join('') + '</div></div>' +
       '<div class="grille-images n' + q.choix.length + '">' + q.choix.map(k => carteMot(k, { choix: true })).join('') + '</div></div>';
     const texte = 'Trouve les ' + NOMBRES[reste] + ' mots où tu entends ' + g(son) + '.';
-    redire = () => consigne(texte, 'Trouve les ' + NOMBRES[reste] + ' mots où tu entends le son : ' + dit + ' !');
+    redire = () => { consigne(reste === q.bons.length ? texte : 'Il reste ' + (reste > 1 ? NOMBRES[reste] + ' mots' : 'un mot') + ' où tu entends ' + g(son) + '.', false);
+      enchainer([{ t: 'Trouve les mots où tu entends le son : ' + dit + ' !', e: $('#cible') }].concat($$('.choix:not(.eteinte):not(.juste)', scene).map(b => ({ t: MOTS[b.dataset.k].m, e: b })))); };
     consigne(texte, false);
-    if (S.premiere && S.i === 0) enchainer([{ t: 'Trouve les mots où tu entends le son : ' + dit + ' ! Touche une image pour écouter son nom.', e: $('#cible') }]); else dire('Trouve les ' + NOMBRES[reste] + ' mots où tu entends le son : ' + dit + ' !');
+    // Le meunier nomme chaque image (à 4 ans on ne lit pas, et un dessin peut tromper) ; toucher une image l'interrompt.
+    enchainer([{ t: 'Trouve les ' + NOMBRES[reste] + ' mots où tu entends le son : ' + dit + ' !', e: $('#cible') }].concat(q.choix.map(k => ({ t: MOTS[k].m, e: $('.choix[data-k="' + k + '"]', scene) }))));
     $('#cible').onclick = () => { audio(); dire(dit); };
     $$('.choix', scene).forEach(b => {
       b.onclick = () => {
@@ -315,8 +317,9 @@
     if (F === 'famille') { texte = 'Trois mots sont de la même famille. Touche l’intrus !'; }
     if (F === 'phrase') { haut = '<p class="phrase">' + nb(q.phrase).replace('___', TROU) + '</p>'; texte = 'Quel mot manque dans la phrase ?'; }
     if (F === 'genre') { haut = (image ? carteMot(q.mot, { cible: true, label: 'Écouter le mot' }) : '') + '<p class="mot-trou">' + TROU + ' ' + q.texte + '</p>'; texte = g('Un') + ' ou ' + g('une') + ' ?'; voix = maj(q.texte) + ' : un, ou une ?'; }
-    const un = F === 'pluriel' && FEMININS_UN.indexOf(q.singulier) >= 0 ? 'une ' : 'un ';
+    const un = (F === 'pluriel' || F === 'fin') && FEMININS_UN.indexOf(q.singulier) >= 0 ? 'une ' : 'un ';
     if (F === 'feminin') { haut = '<p class="transfo"><span>un ' + q.masculin + '</span><i aria-hidden="true">→</i><span>une ' + TROU + '</span></p>'; texte = 'Quel est le féminin ?'; voix = 'Un ' + q.masculin + '. Quel est le féminin ?'; }
+    if (F === 'fin') { haut = '<p class="transfo"><span>' + un + q.singulier + '</span><i aria-hidden="true">→</i><span>des <span class="colle">' + q.singulier + TROU + '</span></span></p>'; texte = 'Au pluriel : ' + g('s') + ' ou ' + g('x') + ' ?'; voix = maj(un) + q.singulier + ', des ' + q.pluriel + '. Au pluriel, on écrit un s, ou un x ?'; }
     if (F === 'pluriel') { haut = '<p class="transfo"><span>' + un + q.singulier + '</span><i aria-hidden="true">→</i><span>des ' + TROU + '</span></p>'; texte = 'Comment écrit-on le pluriel ?'; }
     scene.classList.add('sc-qcm', 'f-' + F); if (image) scene.classList.add('avec-image');
     scene.innerHTML = '<div class="qcm">' + (haut ? '<div class="tableau">' + haut + '</div>' : '') +
@@ -338,13 +341,13 @@
           else if (F === 'phrase') { const p = q.phrase.replace('___', c); reussi(q.regle ? q.regle : p, !!q.regle, p); }
           else if (F === 'genre') reussi('Oui ! On dit ' + g(c + ' ' + q.texte) + '.', false, 'Oui ! ' + maj(c) + ' ' + q.texte + '.');
           else if (F === 'feminin') reussi('Oui ! Un ' + q.masculin + ', une ' + c + '.');
-          else reussi(q.regle, true, maj(un) + q.singulier + ', des ' + c + '.');
+          else reussi(q.regle, true, maj(un) + q.singulier + ', des ' + (q.pluriel || c) + '.');
           return;
         }
         fautes++; faute(); b.classList.add('faux'); plusTard(() => { b.classList.remove('faux'); b.classList.add('eteinte'); b.disabled = true; }, 600);
         if (fautes >= 2 && q.choix.length > 2) $$('.tuile', scene).find(z => q.choix[+z.dataset.i] === q.bon).classList.add('aide');
         if (F === 'lettre') consigne('Ça, c’est la lettre ' + g(c) + '. Écoute bien le début : ' + g(mot) + '.', 'Ça, c’est la lettre ' + c + '. Écoute bien le début : ' + mot + '.');
-        else if (F === 'cache') consigne(g(q.avant + c + q.apres) + ' ? Ce mot n’existe pas. Essaie encore !', 'Non. Essaie encore !');
+        else if (F === 'cache') consigne('Avec ' + g(c) + ', on ne lit pas ' + g(mot) + '. Écoute bien, et essaie encore !', 'Non. Écoute bien : ' + mot + '. Essaie encore !');
         else if (F === 'famille') consigne(g(maj(c)) + ' est bien de la famille. Cherche encore l’intrus !');
         else if (F === 'genre') consigne('Non : écoute comme ça sonne, et essaie encore.', 'Essaie encore !');
         else consigne('Pas tout à fait. Relis bien, et essaie encore !');
@@ -357,7 +360,7 @@
     const n = q.solution.length, petit = age === '4', lettres = q.forme === 'lettres', enTrop = q.pieces.length - n;
     let cases = q.solution.map(() => null), verrou = q.solution.map(() => false), fautes = 0, fini = false, occupe = false;
     scene.classList.add('sc-ordre', 'f-' + q.forme, 'p' + q.pieces.length);
-    scene.innerHTML = '<div class="duo"><div class="cote-image">' + (q.mot ? carteMot(q.mot, { cible: true, label: petit ? 'Écouter le mot' : 'Image du mot à écrire' }) : '<div class="devinette"><b aria-hidden="true">?</b><p>' + nb(q.indice) + '</p></div>') + '</div>' +
+    scene.innerHTML = '<div class="duo"><div class="cote-image">' + (q.mot ? carteMot(q.mot, { cible: true, label: 'Écouter le mot' }) : '<div class="devinette"><b aria-hidden="true">?</b><p>' + nb(q.indice) + '</p></div>') + '</div>' +
       '<div class="cote-jeu"><div class="cases c' + n + '" id="cases">' + q.solution.map((s, i) => '<button type="button" class="case" data-i="' + i + '"></button>').join('') + '</div>' +
       '<div class="pieces" id="pieces">' + q.pieces.map((p, j) => '<button type="button" class="piece" data-j="' + j + '">' + p + '</button>').join('') + '</div></div></div>';
     const trop = enTrop === 1 ? ' Attention : une ' + (lettres ? 'lettre' : 'syllabe') + ' est en trop !' : enTrop > 1 ? ' Attention : ' + NOMBRES[enTrop] + ' syllabes sont en trop !' : '';
@@ -401,7 +404,7 @@
     $$('.case', scene).forEach(c => {
       c.onclick = () => { const i = +c.dataset.i; if (fini || occupe || verrou[i] || cases[i] === null) return; audio(); cases[i] = null; sons.ote(); dessiner(); };
     });
-    const cible = $('#cible'); if (cible) cible.onclick = () => { if (petit) { audio(); dire(q.texte); } };
+    const cible = $('#cible'); if (cible) cible.onclick = () => { audio(); dire(q.texte); };
     dessiner();
   }
 
@@ -464,5 +467,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) taire(); });
     addEventListener('pagehide', taire);
   }
+  // Pour le joueur automatique (outils/jouer.js) : la question en cours, sans rien pouvoir changer.
+  window.Moulin = { get encours() { return S && !$('#jeu').hidden ? { act: S.act.id, niv: S.niv, i: S.i, n: S.serie.length, q: S.serie[S.i], gagne: !!S.gagne, fautes: S.fautes } : null; } };
   demarrer();
 })();
