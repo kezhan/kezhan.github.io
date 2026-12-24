@@ -21,6 +21,9 @@ window.CasseTetes = function (ctx) {
     var base = n <= 4 ? ['renard', 'lapin', 'grenouille', 'chouette'] : Object.keys(D.ANIMAUX);
     return L.melange(base, hasard).slice(0, n);
   }
+  // L'aide en deux temps : la première fois, elle dit où regarder et comment chercher ; redemandée pour la même case, elle répond.
+  function deuxTemps() { var vu = null; return function (cle) { var deja = vu === cle; vu = cle; return deja; }; }
+  var REDEMANDE = ' Si tu ne trouves pas, redemande-moi.';
   function secoue(e) { if (!e) return; e.classList.remove('secoue'); void e.offsetWidth; e.classList.add('secoue'); }
 
   // =====================================================================================================
@@ -30,7 +33,7 @@ window.CasseTetes = function (ctx) {
     var age = ctx.age(), p = L.creer(niv, 0, hasard), spec = p.spec, n = spec.n, g = L.grille.copie(p.grille);
     var noms = choisirNoms(niv.jetons, n), cases = [], r, c;
     function info(v) { return D.info(noms[v - 1]); }
-    var racine = el('div', 'parterre grille' + (spec.rw ? ' regions' : ''));
+    var racine = el('div', 'parterre grille' + (spec.rw ? ' regions' : '')), deja = deuxTemps();
     for (r = 0; r < n; r++) {
       var rang = el('div', 'rang' + (spec.rw && r % spec.rh === spec.rh - 1 && r < n - 1 ? ' rb' : '')); cases.push([]);
       for (c = 0; c < n; c++) {
@@ -72,30 +75,31 @@ window.CasseTetes = function (ctx) {
       var prefixe = typeof debut === 'string' ? debut : '', r, c;
       for (r = 0; r < n; r++) for (c = 0; c < n; c++) if (g[r][c] && g[r][c] !== p.sol[r][c]) { oter(r, c); secoue(cases[r][c]); prefixe = 'J’ai retiré ce qui bloquait la suite. '; }
       var s = L.grille.pas(g, spec, 3); if (!s) return;
-      var cible = cases[s.r][s.c], le = info(s.v).le, texte, u;
+      var cible = cases[s.r][s.c], le = info(s.v).le, texte, u, dire = deja(s.r + '-' + s.c), manque = niv.jetons === 'fleurs' ? 'Quelle fleur manque ?' : 'Qui manque ?';
       function unite(t, i) { return L.grille.unites(spec).filter(function (x) { return x.t === t && x.i === i; })[0].cases.map(function (q) { return cases[q[0]][q[1]]; }); }
       if (s.type === 'dernier') {
         ctx.montre(unite(s.unite, s.i), 'montre-u');
-        texte = 'Dans ' + LIEU[s.unite] + ', il manque seulement ' + le + ' !';
+        texte = dire ? 'Dans ' + LIEU[s.unite] + ', il manque seulement ' + le + ' !' : 'Regarde ' + LIEU[s.unite] + ' : il n’y a plus qu’une case vide. ' + manque;
       } else if (s.type === 'seul') {
         ctx.montre(unite('ligne', s.r).concat(unite('colonne', s.c)), 'montre-u');
-        if (age === '4') texte = 'Regarde cette case. Dans sa ligne et dans sa colonne, il y a déjà tous les autres : il ne reste que ' + le + ' !';
+        if (age === '4') texte = 'Regarde cette case, sa ligne et sa colonne. ' + (dire ? 'Il y a déjà tous les autres : il ne reste que ' + le + ' !' : manque);
         else {
           var bouts = [];
           if (s.vus.ligne.length) bouts.push('sa ligne a déjà ' + enumere(s.vus.ligne.map(function (v) { return info(v).le; })));
           if (s.vus.colonne.length) bouts.push('sa colonne a déjà ' + enumere(s.vus.colonne.map(function (v) { return info(v).le; })));
           if (s.vus.region.length) bouts.push('son enclos a déjà ' + enumere(s.vus.region.map(function (v) { return info(v).le; })));
-          texte = 'Regarde cette case : ' + bouts.join(', ') + '. Il ne reste que ' + le + '.';
+          texte = 'Regarde cette case : ' + bouts.join(', ') + '. ' + (dire ? 'Il ne reste que ' + le + '.' : manque);
         }
       } else {
         u = unite(s.unite, s.i); ctx.montre(u, 'montre-u');
         var gardes = {}, nbG = 0;   // les jetons déjà posés qui interdisent les autres cases (le même peut en interdire plusieurs)
         s.bloque.forEach(function (q) { if (q.par) { ctx.montre(cases[q.par.r][q.par.c], 'montre-b'); if (!gardes[q.par.r + '-' + q.par.c]) { gardes[q.par.r + '-' + q.par.c] = 1; nbG++; } } });
         texte = 'Dans ' + LIEU[s.unite] + ', où mettre ' + le + ' ? ' + (s.bloque.length > 1 ? 'Les autres cases vides sont interdites' : 'L’autre case vide est interdite') + ' par '
-          + (nbG > 1 ? 'les ' + le.replace(/^(le |la |l’)/, '') + 's qui brillent' : le + ' qui brille') + '. Il ne reste que cette case.';
+          + (nbG > 1 ? 'les ' + le.replace(/^(le |la |l’)/, '') + 's qui brillent' : le + ' qui brille') + (dire ? '. Il ne reste que cette case.' : '. Quelle case reste-t-il ?');
       }
-      ctx.montre(cible, 'montre-c'); if (age === '4') ctx.montre(ctx.pieces.querySelector('.piece[data-v="' + s.v + '"]'), 'montre');
-      ctx.note(prefixe + texte);
+      if (dire || s.type !== 'cache') ctx.montre(cible, 'montre-c');
+      if (age === '4' && dire) ctx.montre(ctx.pieces.querySelector('.piece[data-v="' + s.v + '"]'), 'montre');
+      ctx.note(prefixe + texte + (dire ? '' : REDEMANDE));
     }
     ctx.poseur({ poser: poser, garde: age !== '4', toucher: function (cible) {
       var r = +cible.dataset.r, c = +cible.dataset.c; if (age === '4' || !g[r][c]) return false;
@@ -103,7 +107,7 @@ window.CasseTetes = function (ctx) {
     } });
     var quoi = niv.jetons === 'fleurs' ? 'chaque fleur' : age === '4' ? 'chaque ami' : 'chaque animal';
     return { p: p, noms: noms, indice: indice,
-      consigne: age === '4' ? 'Complète le parterre : ' + quoi + ' une seule fois dans chaque ligne et dans chaque colonne.'
+      consigne: age === '4' ? 'Dans chaque ligne et dans chaque colonne, ' + quoi + ' vient une seule fois. Touche ' + (niv.jetons === 'fleurs' ? 'une fleur' : 'un ami') + ', puis une case vide.'
         : spec.rw ? 'Chaque ligne, chaque colonne et chaque enclos contient ' + quoi + ' une seule fois. Choisis un jeton, puis touche les cases.'
           : 'Chaque ligne et chaque colonne contient ' + quoi + ' une seule fois. Choisis un jeton, puis touche les cases.' };
   };
@@ -128,6 +132,7 @@ window.CasseTetes = function (ctx) {
     ctx.zone.appendChild(racine);
     p.plateau.forEach(function (x, i) { var pc = bouton('piece forme', D.forme(x.f, x.c), maj(nomPiece(x.f, x.c))); pc.dataset.i = i; ctx.pieces.appendChild(pc); });
     ctx.mesure({ cols: p.couleurs.length + 1, rows: p.formes.length + 1, cadre: true, max: 118, pmax: 88 });
+    var deja = deuxTemps();
     function attendu(r, c) { return nomPiece(p.formes[r], p.couleurs[c]); }
     function poser(piece, cible) {
       var x = p.plateau[+piece.dataset.i], r = +cible.dataset.r, c = +cible.dataset.c;
@@ -138,18 +143,19 @@ window.CasseTetes = function (ctx) {
         if (--reste === 0) ctx.gagne();
       } else {
         ctx.montre([enL[r], enC[c]], 'montre-u'); ctx.montre(cible, 'montre-c'); secoue(cible);
-        ctx.faute('Cette case veut ' + attendu(r, c) + ' : regarde la forme tout à gauche, et la couleur tout en haut.');
+        var pbF = x.f !== p.formes[r], pbC = x.c !== p.couleurs[c];
+        ctx.faute('Ce n’est pas la bonne ' + (pbF && pbC ? 'pièce' : pbF ? 'forme' : 'couleur') + '. Ici, on est sur la ligne ' + DU_FORME[p.formes[r]] + ' et dans la colonne ' + D.COULEURS[p.couleurs[c]].f + '.');
       }
     }
     function indice() {
       for (var r = 0; r < cases.length; r++) for (var c = 0; c < cases[r].length; c++) if (cases[r][c].classList.contains('cible')) {
-        ctx.montre([enL[r], enC[c]], 'montre-u'); ctx.montre(cases[r][c], 'montre-c');
-        if (ctx.age() === '4') p.plateau.forEach(function (x, i) { if (x.f === p.formes[r] && x.c === p.couleurs[c]) ctx.montre(ctx.pieces.querySelector('.piece[data-i="' + i + '"]'), 'montre'); });
-        ctx.note('Cette case est sur la ligne ' + DU_FORME[p.formes[r]] + ' et dans la colonne ' + D.COULEURS[p.couleurs[c]].f + '. Il lui faut donc ' + attendu(r, c) + '.'); return;
+        var dire = deja(r + '-' + c); ctx.montre([enL[r], enC[c]], 'montre-u'); ctx.montre(cases[r][c], 'montre-c');
+        if (ctx.age() === '4' && dire) p.plateau.forEach(function (x, i) { if (x.f === p.formes[r] && x.c === p.couleurs[c]) ctx.montre(ctx.pieces.querySelector('.piece[data-i="' + i + '"]'), 'montre'); });
+        ctx.note('Cette case est sur la ligne ' + DU_FORME[p.formes[r]] + ' et dans la colonne ' + D.COULEURS[p.couleurs[c]].f + '. ' + (dire ? 'Il lui faut donc ' + attendu(r, c) + '.' : 'Quelle pièce a cette forme et cette couleur ?' + REDEMANDE)); return;
       }
     }
     ctx.poseur({ poser: poser });
-    return { p: p, indice: indice, consigne: ctx.age() === '4' ? 'Range les pièces : la forme est à gauche, la couleur est en haut.' : 'Range chaque pièce dans sa case : la forme est à gauche, la couleur en haut.' };
+    return { p: p, indice: indice, consigne: ctx.age() === '4' ? 'La forme est à gauche, la couleur est en haut. Touche une pièce, puis sa case.' : 'Range chaque pièce dans sa case : la forme est à gauche, la couleur en haut.' };
   };
 
   // =====================================================================================================
@@ -299,7 +305,7 @@ window.CasseTetes = function (ctx) {
   }
   types.maisons = function (niv) {
     var p = L.creer(niv, 0, hasard), n = p.n, animaux = L.melange(Object.keys(D.ANIMAUX), hasard).slice(0, n), couleurs = L.melange([0, 1, 2, 3], hasard).slice(0, n);
-    var place = [], occupant = [], maisons = [], pieces = [], cartes = [], i;
+    var place = [], occupant = [], maisons = [], pieces = [], cartes = [], deja = deuxTemps(), i;
     var racine = el('div', 'rue'), zi = el('div', 'indices'), zm = el('div', 'maisons');
     p.indices.forEach(function (cl, k) {
       var c = el('div', 'carteIndice ' + cl.t), a = jeton(animaux[cl.a]);
@@ -347,13 +353,16 @@ window.CasseTetes = function (ctx) {
           else if (pour) { ctx.montre(cartes[p.indices.indexOf(pour)], 'montre'); raisons.push(m + ' est pour ' + D.info(animaux[pour.a]).le); }
           else if (occupant[h] >= 0) raisons.push(m + ' est prise'); else raisons.push(m + ' est pour un autre');
         }
-        texte = maj(le) + ' : ' + raisons.join(', ') + '. Il lui reste ' + but + ' !';
+        var dire = deja(a);
+        texte = maj(le) + ' : ' + raisons.join(', ') + '. ' + (dire ? 'Il lui reste ' + but + ' !' : 'Quelle maison lui reste-t-il ?' + REDEMANDE);
       }
-      ctx.montre(maisons[p.sol[a]], 'montre-c'); ctx.montre(pieces[a], 'montre'); ctx.note(retire + texte);
+      if (oui || dire) ctx.montre(maisons[p.sol[a]], 'montre-c');
+      ctx.montre(pieces[a], 'montre'); ctx.note(retire + texte);
     }
     ctx.poseur({ poser: function (piece, cible) { loger(+piece.dataset.a, +cible.dataset.h); if (place.every(function (h) { return h >= 0; })) ctx.apres(750, verifier); },
       toucher: function (cible) { var h = +cible.dataset.h; if (occupant[h] < 0) return false; rendre(occupant[h]); son.ote(); return true; } });
-    return { p: p, animaux: animaux, couleurs: couleurs, indice: indice, consigne: 'Regarde les deux indices, puis mets chaque animal dans sa maison.' };
+    return { p: p, animaux: animaux, couleurs: couleurs, indice: indice, // les indices sont des images : à 4 ans, la voix les dit aussi
+      consigne: p.indices.map(function (cl) { return maj(phraseIndice(cl, animaux, couleurs)) + '.'; }).join(' ') + ' Mets chaque animal dans sa maison.' };
   };
 
   // =====================================================================================================

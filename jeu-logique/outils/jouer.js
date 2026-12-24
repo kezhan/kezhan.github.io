@@ -381,7 +381,9 @@ const epreuves = {
     const page = await ouvrir(nav, 820, 1180, { nom: 'sans voix', avant: () => { Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true }); window.SpeechSynthesisUtterance = undefined; } });
     await allerAu(page, '4', 0);
     if (await page.evaluate(() => !document.querySelector('#redire').hidden)) throw new Souci('le bouton « écouter » reste affiché sans voix');
-    // sans voix, l'aide doit montrer du doigt la pièce à prendre ET la case où la poser
+    // sans voix, l'aide montre d'abord la case, puis, redemandée, la pièce à prendre ET la case où la poser
+    await toucher(page, '#indice'); await attendre(300);
+    if (await page.evaluate(() => document.querySelectorAll('#zone .montre-c').length !== 1 || document.querySelectorAll('#pieces .piece.montre').length)) throw new Souci('la première aide doit montrer la case, sans donner la pièce');
     await toucher(page, '#indice'); await attendre(300);
     const r = await page.evaluate(() => ({ piece: document.querySelectorAll('#pieces .piece.montre').length, cible: document.querySelectorAll('#zone .montre-c').length }));
     if (r.piece !== 1 || r.cible !== 1) throw new Souci('sans voix : l’aide montre ' + r.piece + ' pièce(s) et ' + r.cible + ' case(s) (attendu 1 et 1)');
