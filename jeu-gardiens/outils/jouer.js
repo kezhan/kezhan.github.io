@@ -169,8 +169,43 @@ const JOUE = {
   }
 };
 
+// À 4 ans, on ne lit pas : consigne, objet, erreur, bravo et bouton à toucher doivent être dits, sans couper la phrase d'avant.
+async function voix(nav) {
+  const ctx = await nav.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true, locale: 'fr-FR' });
+  await ctx.addInitScript(() => { window.__dit = []; Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [], cancel: () => window.__dit.push('STOP'), speak: u => window.__dit.push(u.text), addEventListener() {} } }); });
+  const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.on('pageerror', e => note('voix', e.message));
+  const lu = () => page.evaluate(() => { const t = window.__dit; window.__dit = []; return t; });
+  const tape = sel => page.locator(sel).first().tap({ force: true });   // sans attendre la fin des animations qui font signe
+  const veut = (t, re, quoi) => { if (!t.some(x => re.test(x))) note('voix', quoi + ' (' + t.join(' | ') + ')'); };
+  await page.goto(URL0); await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForSelector('html.pret');
+  await tape('.age[data-age="4"]'); await page.waitForTimeout(600); veut(await lu(), /Touche la case jaune.*numéro 1/, 'la carte ne dit pas où toucher');
+  await tape('#jauge .ecoute'); veut(await lu(), /Touche la case jaune/, 'la carte ne se réécoute pas');
+  await tape('.mission.suivante'); await page.waitForTimeout(700); veut(await lu(), /Touche la bonne poubelle.*Où va /, 'la consigne ne nomme pas le premier objet');
+  for (let k = 0; ; k++) {
+    const o = page.locator('.plateau .objet'); if (!await o.count()) break;
+    const bac = await o.first().getAttribute('data-bac');
+    if (k === 0) {
+      await tape('.bac:not([data-bac="' + bac + '"])'); veut(await lu(), /bac/, 'l’erreur n’est pas expliquée');
+      if (!await page.locator('.bac.indice').count()) note('voix', 'la bonne poubelle ne fait pas signe');
+    }
+    await tape('.bac[data-bac="' + bac + '"]'); await page.waitForTimeout(560);
+    if (await page.locator('.bac.indice').count()) note('voix', 'l’indice reste allumé après une bonne réponse : il désigne une poubelle fausse pour l’objet suivant');
+    const t = await lu(); veut(t, /^Oui, /, 'pas de bravo parlé');
+    const i = t.findIndex(x => /^Oui, /.test(x)); if (t.slice(i + 1).includes('STOP')) note('voix', 'le bravo est coupé (' + t.join(' | ') + ')');
+  }
+  await page.waitForSelector('#fin:not([hidden])'); await page.waitForTimeout(800);
+  const t = await lu(); veut(t, /bac du verre.*Touche le cadre jaune.*bouton vert/, 'la fin ne nomme pas les boutons'); if (t.includes('STOP')) note('voix', 'le dernier bravo est coupé');
+  await tape('#fin .ecoute'); veut(await lu(), /Mission réussie/, 'la fin ne se réécoute pas');
+  await tape('#fin-suite'); await page.waitForTimeout(600); veut(await lu(), /numéro 2/, 'la mission suivante n’est pas annoncée');
+  await tape('#btn-son'); if (!(await lu()).includes('STOP')) note('voix', 'couper le son ne fait pas taire la voix');
+  await tape('#jauge .ecoute'); if ((await lu()).some(x => x !== 'STOP')) note('voix', 'son coupé, la voix parle encore');
+  await ctx.close();
+}
+
 (async () => {
   const nav = await chromium.launch();
+  if (AGES.includes('4')) { console.log('— la voix à 4 ans'); try { await voix(nav); } catch (e) { note('voix', 'ARRÊT : ' + e.message.split('\n')[0]); } }
+  if (process.argv.includes('--voix')) TAILLES.length = 0;
   for (const t of TAILLES) {
     console.log('— ' + t.join('x') + (FAUTES ? ' (avec erreurs)' : ''));
     try { await jouerTaille(nav, t); } catch (e) { note(t.join('x'), 'ARRÊT : ' + e.message.split('\n')[0]); }

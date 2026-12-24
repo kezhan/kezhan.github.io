@@ -112,6 +112,8 @@ body[data-age="4"] .m-titre { display: none; }
 #fiche { flex: none; display: flex; align-items: center; gap: 12px; min-height: 3.6em; padding: 8px 16px; background: var(--papier); border: 3px solid var(--encre); border-radius: 20px; box-shadow: 0 4px 0 var(--encre); }
 #redire { flex: none; width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--encre); background: var(--soleil); display: none; place-items: center; padding: 0; box-shadow: 0 3px 0 var(--encre); } #redire svg { width: 30px; height: 30px; }
 body[data-age="4"] #redire { display: grid; }
+.ecoute { display: none; width: 48px; height: 48px; margin: 2px auto 0; place-items: center; padding: 0; border-radius: 50%; border: 3px solid var(--encre); background: var(--soleil); box-shadow: 0 3px 0 var(--encre); } .ecoute svg { width: 28px; height: 28px; }
+body[data-age="4"] .ecoute { display: grid; }
 .fiche-txt { flex: 1; min-width: 0; }
 #titre-mission { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
 #consigne { font-size: 1.12rem; font-weight: 800; line-height: 1.2; } body[data-age="4"] #consigne { font-size: 1.3rem; }

@@ -6,11 +6,11 @@
   'use strict';
 
   var BACS = {
-    verre: { id: 'verre', nom: 'Verre', d: 'bacVerre' },
-    jaune: { id: 'jaune', nom: 'Emballages et papiers', court: 'Bac jaune', d: 'bacJaune' },
-    compost: { id: 'compost', nom: 'Compost', d: 'bacCompost' },
-    reste: { id: 'reste', nom: 'Le reste', d: 'bacReste' },
-    collecte: { id: 'collecte', nom: 'Point de collecte', d: 'bacCollecte' }
+    verre: { id: 'verre', nom: 'Verre', d: 'bacVerre', dans: 'dans le bac du verre', regle: 'Le conteneur à verre ne prend que les bouteilles, les pots et les bocaux en verre.' },
+    jaune: { id: 'jaune', nom: 'Emballages et papiers', court: 'Bac jaune', d: 'bacJaune', dans: 'dans le bac jaune', regle: 'Le bac jaune prend tous les emballages (sauf ceux en verre) et les papiers.' },
+    compost: { id: 'compost', nom: 'Compost', d: 'bacCompost', dans: 'au compost', regle: 'Au compost, on met ce qui pourrit et redevient de la terre, comme les restes de plantes.' },
+    reste: { id: 'reste', nom: 'Le reste', d: 'bacReste', dans: 'dans la poubelle grise' },
+    collecte: { id: 'collecte', nom: 'Point de collecte', d: 'bacCollecte', regle: 'Au point de collecte, on rapporte ce qui a sa propre filière : ce qui contient des produits dangereux, ou ce qui peut resservir.' }
   };
   var NOTE_TRI = 'Les couleurs des bacs et les consignes changent un peu selon les communes : regarde celles de ta ville.';
 
@@ -49,8 +49,8 @@
   function dechet(d, p) { return { d: d, nom: D4[d], p: p }; }
 
   var M4 = [
-    { id: 'tri1', retiens: 'Le verre va dans le bac du verre. Les emballages et les papiers vont dans le bac jaune.', titre: 'Le verre et le bac jaune', icone: 'bacJaune', ville: 'rues', etapes: [{
-      type: 'classer', consigne: 'Mets chaque déchet dans la bonne poubelle.', note: 'Parents : ' + NOTE_TRI.charAt(0).toLowerCase() + NOTE_TRI.slice(1),
+    { id: 'tri1', retiens: 'Le verre va dans le bac du verre. Les autres emballages et les papiers vont dans le bac jaune.', titre: 'Le verre et le bac jaune', icone: 'bacJaune', ville: 'rues', etapes: [{
+      type: 'classer', consigne: 'Touche la bonne poubelle : verte pour le verre, jaune pour les autres emballages et les papiers.', note: 'Parents : ' + NOTE_TRI.charAt(0).toLowerCase() + NOTE_TRI.slice(1),
       bacs: [BACS.verre, BACS.jaune], nb: 6, objets: [o4.bouteilleVerre, o4.journal, o4.bocal, o4.carton, o4.bouteillePlastique, o4.conserve, o4.brique, o4.canette] }] },
     { id: 'maison1', retiens: 'Quand il fait jour, on éteint les lampes : le soleil suffit.', titre: 'Les lumières', icone: 'ampoule', ville: 'energie', etapes: [{
       type: 'maison', soir: false, consigne: 'Il fait jour ! Touche les lampes pour les éteindre.', bravo: 'Bravo ! Le soleil éclaire toute la maison.' }] },
@@ -60,25 +60,25 @@
     { id: 'arbres1', retiens: 'Pour grandir, un arbre a besoin de terre, d’eau et de soleil.', titre: 'Les arbres', icone: 'pousse', ville: 'arbres', etapes: [{
       type: 'planter', outils: false, coins: [170, 390, 610, 830], consigne: 'Touche la terre pour planter un arbre. Touche encore pour l’arroser.', bravo: 'Quatre beaux arbres ! Les oiseaux arrivent.' }] },
     { id: 'tri2', retiens: 'Les épluchures vont au compost. Ce qui ne se recycle pas va dans la poubelle grise.', titre: 'Les quatre poubelles', icone: 'bacCompost', ville: 'transport', etapes: [{
-      type: 'classer', consigne: 'Quatre poubelles ! Mets chaque déchet dans la bonne.', note: 'Parents : ' + NOTE_TRI.charAt(0).toLowerCase() + NOTE_TRI.slice(1),
+      type: 'classer', consigne: 'Quatre poubelles ! La brune, c’est le compost. La grise, c’est pour le reste. Touche la bonne poubelle.', note: 'Parents : ' + NOTE_TRI.charAt(0).toLowerCase() + NOTE_TRI.slice(1),
       bacs: [BACS.verre, BACS.jaune, BACS.compost, BACS.reste], nb: 8, objets: [o4.bocal, o4.brique, o4.banane, o4.brosse, o4.canette, o4.trognon, o4.eponge, o4.bouteilleVerre, o4.journal, o4.carton, o4.bouteillePlastique, o4.conserve] }] },
     { id: 'maison2', retiens: 'On ferme le robinet et on éteint la lumière dès qu’on n’en a plus besoin.', titre: 'Lumières et robinets', icone: 'robinet', ville: 'parc', etapes: [{
-      type: 'maison', soir: true, consigne: 'C’est le soir. Ferme les robinets, et éteins ce qui ne sert à personne.', bravo: 'Bravo ! Plus rien ne coule, plus rien ne brille pour rien.',
+      type: 'maison', soir: true, consigne: 'C’est le soir. Touche les robinets qui coulent, puis les lampes et la télé que personne n’utilise.', bravo: 'Bravo ! Plus rien ne coule, plus rien ne brille pour rien.',
       garde: 'Quelqu’un lit ici : cette lampe est utile. On la laisse allumée.' }] },
-    { id: 'plage2', retiens: 'On ramasse les déchets, mais on laisse les animaux chez eux.', titre: 'Les animaux de la plage', icone: 'crabe', ville: 'vie', etapes: [{
-      type: 'plage', consigne: 'Ramasse les déchets. Laisse les animaux tranquilles !', bravo: 'La plage est propre, et les animaux sont chez eux.',
+    { id: 'plage2', retiens: 'On ramasse les déchets avec un adulte et des gants, et on laisse les animaux chez eux.', titre: 'Les animaux de la plage', icone: 'crabe', ville: 'vie', etapes: [{
+      type: 'plage', consigne: 'Touche les déchets pour les ramasser. Laisse les animaux tranquilles !', bravo: 'La plage est propre, et les animaux sont chez eux.',
       objets: surLaPlage([dechet('bouteillePlastique', 0), { d: 'crabe', nom: 'un crabe', animal: 1, p: 1, dire: 'Le crabe habite ici. On le laisse tranquille.' }, dechet('canette', 2), dechet('gobelet', 3), { d: 'etoile', nom: 'une étoile de mer', animal: 1, p: 4, dire: 'L’étoile de mer est vivante. On la laisse tranquille.' }, dechet('sacPlastique', 9), dechet('conserve', 5),
         { d: 'coquillage', nom: 'un coquillage', animal: 1, p: 6, dire: 'Le coquillage fait partie de la plage. On le laisse là.' }, dechet('brique', 7), dechet('canette', 8), dechet('bouteillePlastique', 10), { d: 'crabe', nom: 'un crabe', animal: 1, p: 11, dire: 'Le crabe habite ici. On le laisse tranquille.' }, dechet('gobelet', 12)]) }] },
     { id: 'jardin', retiens: 'Pour planter un arbre : on creuse, on pose la petite pousse, puis on arrose.', titre: 'Le grand jardin', icone: 'arrosoir', ville: 'facades', etapes: [{
-      type: 'planter', outils: true, coins: [130, 315, 500, 685, 870], consigne: 'Pour chaque arbre : la pelle, la petite pousse, puis l’arrosoir.', bravo: 'Quel beau jardin ! Tu sais planter un arbre.' }] }
+      type: 'planter', outils: true, coins: [130, 315, 500, 685, 870], consigne: 'Pour chaque arbre, touche la pelle, puis la terre. Ensuite, la petite pousse et l’arrosoir.', bravo: 'Quel beau jardin ! Tu sais planter un arbre.' }] }
   ];
 
   /* ====================== 7 ans ====================== */
   var M7 = [
     { id: 'tri', titre: 'Le centre de tri', icone: 'pile', ville: 'rues',
-      savoir: 'Depuis 2024, chaque commune doit proposer une solution pour trier les restes de repas : compost, bac spécial ou point d’apport.',
+      savoir: 'Depuis 2024, les communes doivent proposer une solution pour trier les restes de repas : compost, bac spécial ou point d’apport.',
       etapes: [{ type: 'classer', consigne: 'Trie tout ! Attention aux pièges : certains déchets se rapportent dans un point de collecte.', note: NOTE_TRI,
-        bacs: [BACS.verre, BACS.jaune, BACS.compost, { id: 'reste', nom: 'Ordures ménagères', d: 'bacReste' }, BACS.collecte],
+        bacs: [BACS.verre, BACS.jaune, BACS.compost, { id: 'reste', nom: 'Ordures ménagères', d: 'bacReste', regle: 'Les ordures ménagères, c’est seulement pour ce qui ne peut aller nulle part ailleurs.' }, BACS.collecte],
         nb: 11,   // onze déchets tirés parmi seize : la partie change, les pièges restent
         objets: [
           { d: 'bouteilleVerre', nom: 'Bouteille en verre', bac: 'verre', aide: 'Le verre se recycle à l’infini : les bouteilles vont au conteneur à verre, sans bouchon.' },
@@ -91,7 +91,7 @@
           { d: 'canette', nom: 'Canette', bac: 'jaune', aide: 'Les emballages en métal se recyclent très bien : bac jaune.' },
           { d: 'journal', nom: 'Journal', bac: 'jaune', aide: 'Dans la plupart des communes, les papiers se trient avec les emballages, dans le bac jaune.' },
           { d: 'trognon', nom: 'Trognon de pomme', bac: 'compost', aide: 'Les restes de fruits et de légumes vont au compost ou dans le bac à biodéchets.' },
-          { d: 'assiette', toujours: 1, nom: 'Assiette cassée', bac: 'reste', aide: 'Piège ! La vaisselle ne fond pas comme le verre des bouteilles : elle ne va pas au conteneur à verre, mais aux ordures ménagères (ou à la déchèterie).' },
+          { d: 'assiette', toujours: 1, nom: 'Assiette cassée', bac: 'reste', aide: 'Piège ! La vaisselle ne fond pas comme le verre des bouteilles : elle ne va pas au conteneur à verre, mais aux ordures ménagères, bien emballée pour ne blesser personne.' },
           { d: 'eponge', nom: 'Éponge usée', bac: 'reste', aide: 'Une éponge usée ne se recycle pas : ordures ménagères.' },
           { d: 'pile', toujours: 1, nom: 'Pile', bac: 'collecte', aide: 'Les piles contiennent des métaux qui polluent : on les rapporte dans un point de collecte, par exemple à l’entrée d’un magasin.' },
           { d: 'ampoule', nom: 'Ampoule', bac: 'collecte', aide: 'Les ampoules à LED ou à économie d’énergie se rapportent en magasin ou à la déchèterie.' },
@@ -101,7 +101,7 @@
     { id: 'recycle', titre: 'Une seconde vie', icone: 'boucle', ville: 'facades',
       savoir: 'Recycler, c’est bien. Mais le meilleur déchet est celui qu’on ne produit pas : une gourde, un sac en tissu, un objet réparé…',
       etapes: [{ type: 'classer', produits: true, consigne: 'Que devient chaque déchet une fois recyclé ? Associe-le à sa nouvelle vie.',
-        bacs: [{ id: 'bouteille', nom: 'Bouteille neuve', d: 'bouteilleNeuve' }, { id: 'pull', nom: 'Pull polaire', d: 'pull' }, { id: 'velo', nom: 'Cadre de vélo', d: 'velo' }, { id: 'cahier', nom: 'Cahier', d: 'cahier' }, { id: 'terreau', nom: 'Terre pour le jardin', d: 'terreau' }, { id: 'cle', nom: 'Outil en acier', d: 'cle' }],
+        bacs: [{ id: 'bouteille', nom: 'Bouteille en verre neuve', d: 'bouteilleNeuve', regle: 'Cette bouteille neuve est en verre : il faut du verre pour la fabriquer.' }, { id: 'pull', nom: 'Pull polaire', d: 'pull', regle: 'Un pull polaire est fait avec des fils de plastique.' }, { id: 'velo', nom: 'Vélo en aluminium', d: 'velo', regle: 'Ce cadre de vélo est en aluminium, un métal léger qui ne rouille pas.' }, { id: 'cahier', nom: 'Cahier', d: 'cahier', regle: 'Les pages d’un cahier sont en papier.' }, { id: 'terreau', nom: 'Terre pour le jardin', d: 'terreau', regle: 'Cette terre se forme quand des restes de plantes pourrissent.' }, { id: 'cle', nom: 'Outil en acier', d: 'cle', regle: 'Cet outil est en acier, un métal solide et assez lourd, attiré par les aimants.' }],
         objets: [
           { d: 'bouteilleVerre', nom: 'Bouteille en verre', bac: 'bouteille', aide: 'Le verre fondu redevient du verre, encore et encore, sans s’abîmer : la bouteille redevient bouteille.' },
           { d: 'bouteillePlastique', nom: 'Bouteille en plastique', bac: 'pull', aide: 'Le plastique des bouteilles peut être transformé en fibres pour fabriquer des pulls polaires (ou en nouvelles bouteilles).' },
@@ -156,7 +156,7 @@
       savoir: 'Dans une chaîne alimentaire, chacun dépend des autres. Protéger les plantes et l’eau, c’est protéger tous les animaux.',
       etapes: [
         { type: 'ordonner', mare: '', debut: 'Début de la chaîne', fin: 'Fin de la chaîne', lien: 'est mangé par', consigne: 'Dans la mare, qui mange qui ? Construis la chaîne alimentaire.',
-          aide: 'Indice : une chaîne alimentaire commence toujours par une plante. Le têtard broute les algues, la perche avale le têtard, et le héron pêche la perche.',
+          aide: 'Indice : cette chaîne commence par ce qui pousse grâce au soleil. Le têtard broute les algues, la perche avale le têtard, et le héron pêche la perche.',
           cartes: [{ d: 'algue', nom: 'Algues', detail: 'elles poussent avec le soleil' }, { d: 'tetard', nom: 'Têtard', detail: 'il broute les algues' }, { d: 'perche', nom: 'Perche', detail: 'elle mange des têtards' }, { d: 'heron', nom: 'Héron', detail: 'il pêche les poissons' }] },
         { type: 'quiz', mare: 'abimee', consigne: 'La mare est abîmée…', questions: [{
           q: 'Des produits et des déchets ont été jetés dans la mare : les algues et les plantes meurent. Qui est en difficulté ?',
