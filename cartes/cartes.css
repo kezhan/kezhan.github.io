@@ -21,6 +21,7 @@ p { margin: 0; }
 .barre nav a[aria-current] { background: var(--encre); color: #fff; }
 .ages { display: flex; padding: 4px; border-radius: 999px; background: #fff; }
 .ages button { min-height: 44px; min-width: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: none; font-size: 17px; font-weight: 800; }
+.muet { min-width: 48px; min-height: 48px; border: 0; border-radius: 50%; background: #fff; font-size: 22px; }
 .ages button[aria-pressed="true"] { background: var(--or); }
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4px 14px 12px; }
 .gros { min-height: 56px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--encre); color: #fff; font-size: 21px; font-weight: 800; }
@@ -96,6 +97,9 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4
 .fiche .savoir p + .boutons { margin-top: 16px; }
 .fiche .savoir a.source { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
 .rond { min-width: 56px; min-height: 56px; border: 0; border-radius: 50%; background: var(--or); font-size: 26px; }
+.paquet .boutons, .fin .boutons { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin: 0; }
+.grille + .bandeau { gap: 10px; }
+.bandeau .rond { min-width: 48px; min-height: 48px; font-size: 22px; flex: none; }
 .paquet { flex-direction: column; gap: 12px; color: #fff; text-align: center; }
 .paquet .titre { font-size: 24px; font-weight: 800; }
 .paquet .scene { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; }
@@ -208,6 +212,7 @@ body.imprimer main { display: block; }
 .carte .etapes li { counter-increment: etape; position: relative; padding-left: 11cqw; }
 .carte .etapes li::before { content: counter(etape); position: absolute; left: 0; top: 0; width: 8.4cqw; height: 8.4cqw; border-radius: 50%; background: var(--or); font-size: 6cqw; font-weight: 800; line-height: 8.4cqw; text-align: center; }
 .carte .etapes b { display: block; font-size: 6.4cqw; font-weight: 800; }
+@media (max-width: 500px) { .barre h1 { white-space: normal; font-size: 16px; line-height: 1.05; } }
 @media print {
   @page { size: A4 portrait; margin: 14mm 10mm; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

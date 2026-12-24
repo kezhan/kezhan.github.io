@@ -1,7 +1,7 @@
 // Les Paires : des tuiles à retourner deux par deux. À 4 ans, deux images pareilles ; à 7 ans, l'image et son chiffre clé.
 (function () {
   'use strict';
-  var A = Album, zone = A.un('.jeu'), tuiles, vues, coups, bloque;
+  var A = Album, zone = A.un('.jeu'), tuiles, vues, coups, bloque, dit = '';
 
   function commencer() {
     var grand = A.age() !== '4', cartes = A.melange(A.persos).slice(0, grand ? 9 : 6);
@@ -10,7 +10,8 @@
     zone.innerHTML = '<div class="grille">' + tuiles.map(function (t, k) {
       return '<button type="button" class="tuile" data-k="' + k + '" aria-label="Tuile ' + (k + 1) + '">' +
         (t.image ? '<img src="images/' + t.c.id + '.webp" alt="' + A.echappe(t.c.nom) + '">' : '<span>' + A.echappe(t.c.stat) + '</span>') + '</button>';
-    }).join('') + '</div><p class="bandeau">' + (grand ? 'Retrouve chaque image et son chiffre.' : 'Retrouve les deux images pareilles.') + '</p>';
+    }).join('') + '</div><p class="bandeau">' + (grand ? 'Retrouve chaque image et son chiffre.' : A.boutonRedire() + '<span>Retrouve les deux images pareilles.</span>') + '</p>';
+    dit = 'Touche deux tuiles pour retrouver les deux images pareilles.'; A.ecran(dit);
     mesurer();
   }
   // La plus grande tuile carrée qui laisse tout voir sans défiler.
@@ -34,9 +35,9 @@
     if (paire) {
       [a, k].forEach(function (i) { var t = A.un('[data-k="' + i + '"]', zone); t.classList.remove('vue'); t.classList.add('trouvee'); });
       vues = []; A.son(true);
-      bandeau.innerHTML = '<span><b>' + A.echappe(c.nom) + '</b> : ' + A.echappe(c.fait) + '</span>';
-      if (A.age() === '4') A.dire(c.nom);
-      if (A.tous('.tuile:not(.trouvee)', zone).length === 0) setTimeout(finir, 1400);
+      bandeau.innerHTML = (A.age() === '4' ? A.boutonRedire() : '') + '<span><b>' + A.echappe(c.nom) + '</b> : ' + A.echappe(c.fait) + '</span>';
+      dit = c.nom + '. ' + c.fait; A.ecran('Bravo ! ' + c.nom + '.');
+      if (A.tous('.tuile:not(.trouvee)', zone).length === 0) setTimeout(finir, A.age() === '4' ? 2200 : 1400);
     } else {
       bloque = true;
       setTimeout(function () { vues.forEach(function (i) { var t = A.un('[data-k="' + i + '"]', zone); if (t) { t.classList.remove('vue'); t.setAttribute('aria-label', 'Tuile ' + (i + 1)); } }); vues = []; bloque = false; }, A.age() === '4' ? 1500 : 1100);
@@ -44,12 +45,15 @@
   }
   function finir() {
     A.paquets(1);
+    dit = 'Bravo ! Tu as trouvé toutes les paires en ' + coups + ' coups. Tu gagnes un paquet de cartes. Touche le grand bouton jaune pour ouvrir, ou le bouton bleu pour rejouer.';
     zone.innerHTML = '<div class="fin"><p class="grand">Bravo !</p><p>Toutes les paires en ' + coups + ' coups. Tu gagnes un paquet de cartes.</p>' +
-      '<p><button type="button" class="gros or ouvrir">🎁 Ouvrir</button> <button type="button" class="gros rejouer">Rejouer</button></p></div>';
+      '<p class="boutons">' + (A.age() === '4' ? A.boutonRedire() : '') + '<button type="button" class="gros or ouvrir">🎁 Ouvrir</button> <button type="button" class="gros rejouer">Rejouer</button></p></div>';
+    A.ecran(dit);
   }
   zone.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.k) retourner(+b.dataset.k);
+    if (b.dataset.redire !== undefined) A.redire(dit);
+    else if (b.dataset.k) retourner(+b.dataset.k);
     else if (b.classList.contains('ouvrir')) A.ouvrir(function () { b.remove(); });
     else if (b.classList.contains('rejouer')) commencer();
   });

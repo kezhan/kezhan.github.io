@@ -87,12 +87,31 @@
   }
 
   // La voix du navigateur, pour le petit qui ne lit pas et pour le grand qui vérifie sa lecture.
+  var muet = false; try { muet = localStorage.getItem('cartes-muet') === '1'; } catch (e) { /* sans mémoire */ }
+  function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* pas de voix */ } }
+  function couper(oui) { muet = oui; if (oui) taire(); try { localStorage.setItem('cartes-muet', oui ? '1' : '0'); } catch (e) { /* sans mémoire */ } document.dispatchEvent(new Event('muet')); }
+  window.addEventListener('pagehide', taire);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); });
+  // À 4 ans, chaque écran se dit ; le haut-parleur (data-redire) le redit, et remet le son s'il est coupé.
+  function ecran(texte) { if (age() === '4') dire(texte); }
+  function boutonRedire() { return '<button type="button" class="rond ecoute" data-redire aria-label="Réécouter">🔊</button>'; }
+  function redire(texte) { if (muet) couper(false); dire(texte); }
+  // Ce que fait un pouvoir ou un outil, en mots : « −300 PV » ne se lit pas à 4 ans, et la voix le lirait mal.
+  function effetDit(c) {
+    var e = c.effet;
+    return e.plus ? 'Elle ajoute ' + e.plus + ' points de vie à ta carte.' : e.fois ? 'Elle multiplie par ' + e.fois + ' les points de vie de ta carte.' :
+      e.bouclier ? 'Elle enlève ' + e.bouclier + ' points de vie à la carte adverse.' : e.annule ? 'Elle enlève tous les points de vie de la carte adverse.' :
+      e.moitie ? 'Elle enlève la moitié des points de vie de la carte adverse.' : 'Elle annule la manche : personne ne marque.';
+  }
+  function carteDite(c) { return c.nom + '. ' + (c.sorte === 'perso' ? c.stat.replace(/[.\s]*$/, '. ') : effetDit(c) + ' ') + (c.decrit ? c.decrit + ' ' : '') + c.fait; }
   function dire(texte) {
-    if (!window.speechSynthesis) return;
+    if (muet || !window.speechSynthesis) return;
+    texte = texte.replace(/(^|[\s\u00a0])[−-](?=\d)/g, '$1moins ').replace(/\s*×\s*/g, ' fois ').replace(/\s*\+\s*(?=\d)/g, ' plus ');   // « Bouclier −300 », « Puissance ×3 »
     try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { /* pas de voix : on lit */ }
   }
   var audio;
   function son(juste) {
+    if (muet) return;
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
       (juste ? [660, 880] : [220]).forEach(function (f, k) {
@@ -127,8 +146,8 @@
     var a = lire();
     if (a.depart && !a.paquets) { if (apres) apres(); return; }
     var voile = document.createElement('div'); voile.className = 'paquet';
-    voile.innerHTML = '<p class="titre"></p><div class="scene"></div><button type="button" class="gros"></button>';
-    var ranger = fenetre(voile, 'Paquet de cartes'), scene = un('.scene', voile), bouton = un('button', voile), titre = un('.titre', voile);
+    voile.innerHTML = '<p class="titre"></p><div class="scene"></div><div class="boutons">' + boutonRedire() + '<button type="button" class="gros"></button></div>';
+    var ranger = fenetre(voile, 'Paquet de cartes'), scene = un('.scene', voile), bouton = un('.gros', voile), dit = '', titre = un('.titre', voile);
     bouton.focus({ preventScroll: true });
     function lot() {
       var tirees = [], depart = !lire().depart, n = depart ? 5 : Math.min(5, lire().paquets), etat;
@@ -144,14 +163,17 @@
         return '<div class="gagnee" style="animation-delay:' + (i * 0.15) + 's">' + carte(t.c) + '<p>' + (t.neuve ? 'Nouvelle carte' + { commune: '', rare: ' rare', legendaire: ' légendaire' }[rarete(t.c)] + ' !' : 'Déjà gagnée : une étoile de plus') + '</p></div>';
       }).join('');
       bouton.textContent = lire().paquets ? 'Paquets suivants' : 'Ranger dans l’album';
-      son(true); if (age() === '4') dire(tirees.map(function (t) { return t.c.nom; }).join('. '));
+      dit = (depart ? 'Voici ton paquet de départ : ' : n > 1 ? 'Voici tes nouvelles cartes : ' : 'Voici ta nouvelle carte : ') + tirees.map(function (t) { return t.c.nom; }).join(', ') + '. ' +
+        (n > 1 ? 'Touche une carte pour l’écouter, ou le grand bouton jaune pour ' : 'Touche le grand bouton jaune pour ') + (lire().paquets ? 'ouvrir la suite.' : 'ranger.');
+      un('.ecoute', voile).hidden = age() !== '4'; son(true); ecran(dit);
     }
-    bouton.addEventListener('click', function () { if (lire().paquets) lot(); else { ranger(); if (apres) apres(); } });
+    bouton.addEventListener('click', function () { if (lire().paquets) lot(); else { taire(); ranger(); if (apres) apres(); } });
+    un('.ecoute', voile).addEventListener('click', function () { redire(dit); });
     // À plusieurs, les cartes sont des vignettes : on en touche une pour la lire en grand, on la touche encore pour la reposer.
     voile.addEventListener('click', function (e) {
       var z = e.target.closest('.zoom'), g = !z && !scene.classList.contains('une') && e.target.closest('.gagnee');
-      if (z) z.remove();
-      else if (g) { z = document.createElement('div'); z.className = 'zoom'; z.innerHTML = un('.carte', g).outerHTML; voile.appendChild(z); }
+      if (z) { z.remove(); taire(); }
+      else if (g) { z = document.createElement('div'); z.className = 'zoom'; z.innerHTML = un('.carte', g).outerHTML; voile.appendChild(z); ecran(carteDite(PAR_ID[un('.carte', g).dataset.id])); }
     });
     lot();
   }
@@ -174,7 +196,7 @@
     var jeu = origine();
     h.innerHTML = '<a class="retour" href="' + (jeu ? echappe(jeu) : '../jeux/') + '" aria-label="' + (jeu ? 'Revenir au jeu' : 'Tous les jeux') + '">←</a><h1>Cartes des sciences</h1><nav>' +
       pages.map(function (p) { return '<a href="' + p[0] + '"' + (p[0] === ici ? ' aria-current="page"' : '') + ' data-page="' + p[0] + '">' + p[1] + '</a>'; }).join('') +
-      '</nav><div class="ages" role="group" aria-label="Âge"><button type="button" data-age="4">Petits</button><button type="button" data-age="7">Grands</button></div>';
+      '</nav><div class="ages" role="group" aria-label="Âge"><button type="button" data-age="4">Petits</button><button type="button" data-age="7">Grands</button></div><button type="button" class="muet"></button>';
     document.body.insertBefore(h, document.body.firstChild);
     function montrer() {
       var a = age();
@@ -190,11 +212,14 @@
         montrer(); document.dispatchEvent(new Event('age'));
       });
     });
+    function montrerSon() { var b = un('.muet', h); b.textContent = muet ? '🔇' : '🔊'; b.setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son'); b.setAttribute('aria-pressed', String(muet)); }
+    un('.muet', h).addEventListener('click', function () { couper(!muet); });
+    document.addEventListener('muet', montrerSon); montrerSon();
     if (window.Joueurs && Joueurs.possible && Joueurs.actif()) h.querySelector('.ages').hidden = true;                 // l'âge est celui du joueur
     montrer();
   }
 
   window.Album = { lire: lire, ecrire: ecrire, un: un, tous: tous, nombre: nombre, hasard: hasard, melange: melange, faux: faux, echappe: echappe, age: age, rarete: rarete,
-    effet: effet, carte: carte, dire: dire, son: son, gagner: gagner, etoile: etoile, paquets: paquets, ouvrir: ouvrir, fenetre: fenetre, barre: barre, parId: PAR_ID,
+    effet: effet, carte: carte, dire: dire, ecran: ecran, redire: redire, taire: taire, boutonRedire: boutonRedire, carteDite: carteDite, son: son, gagner: gagner, etoile: etoile, paquets: paquets, ouvrir: ouvrir, fenetre: fenetre, barre: barre, parId: PAR_ID,
     persos: CARTES.filter(function (c) { return c.sorte === 'perso'; }), atouts: CARTES.filter(function (c) { return c.sorte !== 'perso'; }) };
 })();
