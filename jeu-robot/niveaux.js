@@ -5,7 +5,8 @@
  *          « ^ > v < » départ du robot et sa direction.
  * Blocs  : A avancer, G tourner à gauche, D tourner à droite, P ramasser,
  *          R répéter n fois, S « si obstacle » (rocher, trou ou bord de l'île juste devant), F appeler la fonction.
- * Écriture courte d'un programme : « 3(AP) » répète 3 fois avancer-ramasser ; « ?(D) » tourne à droite si obstacle ; « F ».
+ *          T « tant que la voie est libre » (il recommence sa boîte tant qu'il n'y a pas d'obstacle devant ; grandes missions).
+ * Écriture courte d'un programme : « 3(AP) » répète 3 fois avancer-ramasser ; « ?(D) » tourne à droite si obstacle ; « T(A) » avance tant que la voie est libre ; « F ».
  * max    : nombre de blocs disponibles (ceux de la fonction comptent). À 7 ans, c'est lui qui oblige à trouver la boucle.
  * bogue  : un programme faux, déjà posé, à réparer.
  * Rien ne doit être caché à l'écran : la fusée est haute, on ne met ni cristal, ni départ, ni chemin juste derrière elle
@@ -132,9 +133,74 @@
   // 4 ans : le détour à deux virages après les missions à un seul virage. 7 ans : les deux bogues juste après la notion qu'ils réparent.
   var ORDRE = { 4: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 9, 11], 7: [0, 1, 2, 4, 3, 9, 5, 6, 7, 8, 10, 11] };
   [4, 7].forEach(function (age) { NIVEAUX[age].forEach(function (n, i) { n.memo = i; }); NIVEAUX[age] = ORDRE[age].map(function (i) { return NIVEAUX[age][i]; }); });
+  // Les grandes missions, de 9 à 12 ans : elles prolongent la liste des 7 ans, pour un joueur dont l'âge (ou les réussites) s'y prête.
+  // La notion nouvelle est la boucle « tant que », qui regarde le monde au lieu de compter. Chaque île a été prouvée par outils/plus-court.js.
+  var GRANDES = [
+    { g: ['.*..', '...o', '..*#', '.o..', '...*', '....', '##.^'], cmd: 'AGDPR', max: 7, sol: '3(2(A)PGAD)', titre: 'Les grandes marches',
+      autres: [{ g: ['v..#', '..#.', '*..#', '....', '#*.o', '....', '.o*.'] }, { g: ['.v...', '#...#', '.*...', '...o.', 'o.*..', '#.#..', '.o.*.'] }],
+      mot: 'Encore un escalier, mais ses marches sont plus hautes. Trouve le motif, puis mets une boucle dans l’autre.',
+      piste: 'Monte une seule marche avec ton doigt : deux cases tout droit, un cristal, puis un pas de côté.',
+      aide: 'Dans la grande boucle : [ petite boucle 2 fois : avance ], ramasse, à gauche, avance, à droite.',
+      retenir: 'Une boucle peut contenir une autre boucle et d’autres blocs à côté.' },
+    { g: ['#....', '.#.##', '>...*', '.#...', '*...*'], cmd: 'AGDPR', max: 9, sol: '2(4(A)PD2(A)PD)', astuce: true, titre: 'Le tour du lac',
+      mot: 'Les côtés du lac n’ont pas tous la même longueur : un long, un court, un long… Neuf blocs suffisent.',
+      piste: 'Un long côté, puis un court : voilà ce qui se répète.',
+      aide: 'Grande boucle 2 fois : [ 4 fois avance ], ramasse, à droite, [ 2 fois avance ], ramasse, à droite.',
+      retenir: 'Quand deux choses alternent, on les met toutes les deux dans la boucle.' },
+    { g: ['>.*..*', '.....*', '##..o.', '.....*', '.#...#'], cmd: 'AGDPT', max: 7, sol: 'T(AP)DT(AP)', astuce: true, titre: 'Tant que c’est libre',
+      mot: 'Nouveau bloc : « tant que libre ». Boulon recommence la boîte tant que rien ne bloque sa route. Plus besoin de compter les cases !',
+      piste: 'Remplis la boîte « tant que libre » avec avance et ramasse. Boulon s’arrêtera tout seul au bord de l’île.',
+      aide: 'Tant que libre : avance, ramasse. Puis à droite. Puis encore : tant que libre, avance, ramasse.',
+      retenir: 'La boucle « tant que » ne compte pas : elle regarde le monde et s’arrête quand la réponse change.' },
+    { g: ['B#..v', '*o...', '*..#.', '....*', '...oo'], cmd: 'AGDPRT', max: 5, sol: '4(T(AP)D)', titre: 'Le colimaçon',
+      autres: [{ g: ['.**<*', '...#.', '...#.', '..#..', '...#B'] }, { g: ['.#.#.*', '.....*', '..o...', '.o....', 'B...*^'] }],
+      mot: 'Les quatre côtés ont des longueurs différentes, et tu n’as que 5 blocs. « Répète » et « tant que libre » vont bien ensemble !',
+      piste: 'Un côté, c’est toujours pareil : Boulon va jusqu’au bout, puis il tourne.',
+      aide: 'Répète 4 fois : [ tant que libre : avance, ramasse ], puis à droite.',
+      retenir: 'On choisit « répète » quand on sait combien de fois, « tant que » quand on ne le sait pas.' },
+    { g: ['o..*..', 'v....#', '....o.', '.....#', '*..*#.'], cmd: 'AGDPRT', max: 5, sol: '3(T(A)PG)', bogue: '3(T(A)PD)', titre: 'Le bogue du virage',
+      autres: [{ g: ['.#*.*', '.#.#.', 'o..o.', '..o#.', 'o#>.*'] }, { g: ['*..<#', '....#', '...#.', '....#', '*...*'] }],
+      mot: 'Un bogue s’est glissé dans ce programme. Lance-le, regarde le premier virage, puis répare.',
+      piste: 'La boucle est bonne. Regarde de quel côté Boulon devrait tourner après le premier cristal.',
+      aide: 'Enlève « à droite » et mets « à gauche » à la même place, dans la grande boîte.',
+      retenir: 'Une erreur dans une boucle se répète à chaque tour : il suffit de la corriger une fois.' },
+    { g: ['.*.*.v', '......', '##.*.*', '......'], cmd: 'AGDPRF', max: 9, sol: '2(FD)2(FG)', fn: '2(A)P', astuce: true, titre: 'Deux fois à droite, deux fois à gauche',
+      mot: 'Quatre cristaux, toujours à deux cases du précédent. Une fonction et deux boucles : 9 blocs en tout.',
+      piste: 'Dans la fonction, mets ce qui mène d’un cristal au suivant, sans le virage.',
+      aide: 'Fonction : 2 fois avance, puis ramasse. Programme : 2 fois [ étoile, à droite ], puis 2 fois [ étoile, à gauche ].',
+      retenir: 'Une fonction rend le programme plus facile à lire : on voit d’un coup d’œil ce qui change.' },
+    { g: ['....##', '.###..', '...#>*', 'o*....', '**.#o#'], cmd: 'AGDPTS', max: 5, sol: 'T(AP?(D))', titre: 'Le couloir',
+      autres: [{ g: ['..#o.', '#..*.', '*#*<.', '*.o..', '.....'] }, { g: ['..**.*', '*.##.#', '......', '.#....', '...<..'] }],
+      mot: 'Ce couloir tourne sans prévenir, et tu n’as que 5 blocs. Écris un programme qui marche pour tous les couloirs qui tournent à droite.',
+      piste: 'À chaque case : avancer, ramasser, puis regarder s’il faut tourner. Et on continue tant que la voie est libre.',
+      aide: 'Tant que libre : avance, ramasse, puis « si obstacle » avec « à droite » dedans.',
+      retenir: 'Ce programme ne connaît pas le chemin : il le découvre. C’est ainsi que roulent les vrais robots.' },
+    { g: ['.o...*', '.*...*', '...o..', '.^.##.', '.o.#..'], cmd: 'AGDPTF', max: 8, sol: 'FDFGF', fn: 'T(A)P', bogue: 'FDFGF', bogueFn: 'PT(A)', titre: 'Le bogue de la fonction',
+      autres: [{ g: ['*..*..', '#o....', 'o....o', 'o#o*.<', 'o.....'] }],
+      mot: 'Le programme est juste, mais sa fonction a un bogue : Boulon ramasse trop tôt. Trois cristaux à récupérer.',
+      piste: 'Ne touche pas au programme : regarde l’ordre des blocs dans la fonction.',
+      aide: 'Dans la fonction, « ramasse » doit venir après la boîte « tant que libre », pas avant.',
+      retenir: 'Quand on répare une fonction, on répare d’un seul coup tous les endroits qui l’appellent.' },
+    { g: ['>**##.', '...#..', '#.*...', '....o.', '......', '....*B'], cmd: 'AGDPRT', max: 9, sol: '2(T(AP)DT(AP)G)', titre: 'Défi : l’escalier tordu',
+      mot: 'Aucune marche n’a la même taille. Neuf blocs pour tout ramasser et rejoindre la fusée !',
+      piste: 'Une marche : aller au bout, tourner à droite, aller au bout, tourner à gauche.',
+      aide: 'Répète 2 fois : [ tant que libre : avance, ramasse ], à droite, [ tant que libre : avance, ramasse ], à gauche.',
+      retenir: 'Un bon programme décrit la règle, pas les détails : il marche même quand les longueurs changent.' },
+    { g: ['.#*.*.', 'o#....', '.**...', '.o^..#', '...o..', 'B#....'], cmd: 'AGDPTS', max: 8, sol: 'T(AP?(D)?(GG))', titre: 'Défi : le labyrinthe',
+      autres: [{ g: ['.#...*.', '#......', '#..#...', '...***.', '.....^#', 'Bo...o.'] }, { g: ['o..#.#B', '..#.o#.', '#.v..#.', '#......', '.**..**', '.....##'] }],
+      mot: 'Le couloir tourne à droite ou à gauche, et tu n’as que 8 blocs. Écris le programme qui sort de tous les couloirs !',
+      piste: 'S’il y a un obstacle, essaie à droite. Et si c’est encore bouché ? Un demi-tour, et Boulon regarde à gauche.',
+      aide: 'Tant que libre : avance, ramasse, « si obstacle » : à droite, puis encore « si obstacle » : à gauche, à gauche.',
+      retenir: 'Avancer, regarder, choisir, recommencer : avec cette idée, un robot trouve son chemin tout seul.' }
+  ];
+  GRANDES.forEach(function (n, i) { n.memo = NIVEAUX[7].length + i; });
+  // L'âge habituel de chaque mission, qui ouvre la carte plus ou moins loin. Programmer s'apprend notion après notion :
+  // on ne fait donc jamais sauter à un grand la mission qui présente « tant que libre » (la 15e).
+  var AGES = { 4: [3.1, 3.4, 3.7, 4, 4.2, 4.4, 4.6, 4.8, 4.9, 5, 5.2, 5.4],
+    7: [6.2, 6.5, 6.8, 7, 7.2, 7.4, 7.6, 7.8, 8, 8.2, 8.5, 8.8, 9.5, 10.5, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8] };
   // La typographie française : une espace insécable avant ! ? : ; et à l'intérieur des guillemets.
   function typo(t) { return t.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
-  [4, 7].forEach(function (age) { NIVEAUX[age].forEach(function (n) { ['titre', 'dit', 'mot', 'piste', 'aide', 'retenir'].forEach(function (c) { if (n[c]) n[c] = typo(n[c]); }); }); });
+  [NIVEAUX[4], NIVEAUX[7], GRANDES].forEach(function (liste) { liste.forEach(function (n) { ['titre', 'dit', 'mot', 'piste', 'aide', 'retenir'].forEach(function (c) { if (n[c]) n[c] = typo(n[c]); }); }); });
 
   function lire(niv) {
     var cases = [], cristaux = [], depart = null, base = null;
@@ -170,6 +236,9 @@
         } else if (c === '?') {
           i += 2; var e = suite(); i++;
           s.push({ id: id(), t: 'S', c: e });
+        } else if (c === 'T') {
+          i += 2; var l = suite(); i++;
+          s.push({ id: id(), t: 'T', c: l });
         } else { i++; s.push({ id: id(), t: c }); }
       }
       return s;
@@ -177,7 +246,7 @@
     return suite();
   }
   function ecrire(s) {
-    return s.map(function (n) { return n.t === 'R' ? n.n + '(' + ecrire(n.c) + ')' : n.t === 'S' ? '?(' + ecrire(n.c) + ')' : n.t; }).join('');
+    return s.map(function (n) { return n.t === 'R' ? n.n + '(' + ecrire(n.c) + ')' : n.t === 'S' ? '?(' + ecrire(n.c) + ')' : n.t === 'T' ? 'T(' + ecrire(n.c) + ')' : n.t; }).join('');
   }
   function compter(s) { return s.reduce(function (t, n) { return t + 1 + (n.c ? compter(n.c) : 0); }, 0); }
 
@@ -220,6 +289,12 @@
           var bloque = !libre(m, nx, ny);
           note(n, via, 'S', { vrai: bloque, cx: nx, cy: ny });
           if (bloque && !fin) faire(n.c, via, prof);
+        } else if (n.t === 'T') {
+          for (var va = true; va && !fin;) {      // il regarde devant lui avant chaque tour, d'où qu'il soit alors
+            nx = e.x + DIRS[e.d][0]; ny = e.y + DIRS[e.d][1]; va = libre(m, nx, ny);
+            note(n, via, 'T', { vrai: va, cx: nx, cy: ny });
+            if (va && !fin) faire(n.c, via, prof);
+          }
         } else if (n.t === 'F') {
           if (prof < 1) { note(n, via, 'F'); if (!fin) faire(fn || [], n.id, prof + 1); }
         }
@@ -318,7 +393,7 @@
     for (c in plan) v[c] = plan[c];
     if (miroir) {
       g = reflet(g); v.sol = echange(v.sol); v.fn = echange(v.fn); v.bogue = echange(v.bogue); v.bogueFn = echange(v.bogueFn);
-      v.cmd = 'AGDPRSF'.split('').filter(function (t) { return echange(niv.cmd).indexOf(t) >= 0; }).join('');
+      v.cmd = 'AGDPRTSF'.split('').filter(function (t) { return echange(niv.cmd).indexOf(t) >= 0; }).join('');
       ['dit', 'mot', 'piste', 'aide', 'retenir'].forEach(function (n) { v[n] = echangeMots(v[n]); });
     }
     for (q = 0; q < k; q++) g = quart(g);
@@ -335,7 +410,7 @@
     return r.length ? r : [vue(niv, niv, 0, false)];
   }
 
-  var Robot = { NIVEAUX: NIVEAUX, typo: typo, caches: caches, variantes: variantes, DIRS: DIRS, lire: lire, analyser: analyser, ecrire: ecrire, compter: compter,
+  var Robot = { NIVEAUX: NIVEAUX, GRANDES: GRANDES, AGES: AGES, typo: typo, caches: caches, variantes: variantes, DIRS: DIRS, lire: lire, analyser: analyser, ecrire: ecrire, compter: compter,
     executer: executer, plusCourt: plusCourt, libre: libre, id: id, FORMES: FORMES, recouvre: recouvre, cachePar: cachePar };
   if (typeof module !== 'undefined' && module.exports) module.exports = Robot;
   else racine.Robot = Robot;
