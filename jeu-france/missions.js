@@ -263,7 +263,7 @@
         { id: 'q-volcans', rang: 1, t: 'Où sont les volcans endormis d’Auvergne ?', cibles: MASSIFS, bon: 'massif:central', aide: AIDE_MASSIF.central, nomme: 1 }
       ]) },
     { id: 'b5', titre: 'Mers et pays voisins', icone: 'bateau', observe: 1, calques: { massifs: 1, noms: { pays: 1, mers: 1 } },
-      intro: 'En Europe, la France touche huit pays : la Belgique, le Luxembourg, l’Allemagne, la Suisse, l’Italie, Monaco, l’Espagne et Andorre. Elle est bordée par la Manche, l’océan Atlantique et la mer Méditerranée, et même par un petit bout de la mer du Nord, tout en haut.',
+      intro: 'En Europe, la France touche huit pays : la Belgique, le Luxembourg, l’Allemagne, la Suisse, l’Italie, Monaco, l’Espagne et Andorre. Elle est bordée par la Manche, l’océan Atlantique, la mer Méditerranée et, tout en haut, la mer du Nord.',
       retiens: 'En Europe, la France touche huit pays. Elle est bordée par la mer du Nord, la Manche, l’océan Atlantique et la mer Méditerranée.',
       questions: VOISINS.map(function (k) { return { id: k.split(':')[1], t: 'Touche ' + AIDE_VOISIN[k][0] + '.', cibles: VOISINS, bon: k, aide: AIDE_VOISIN[k][1], nomme: 1 }; }) },
     { id: 'b6', titre: 'Voyage en ballon', icone: 'ballon', calques: { villes: ['paris', 'lille', 'brest', 'strasbourg', 'lyon', 'marseille', 'nice', 'toulouse', 'bordeaux', 'rennes', 'nantes'], rose: 1, massifs: 1, noms: { villes: 1 }, garde: { villes: 1 }, ballon: 'paris' },
