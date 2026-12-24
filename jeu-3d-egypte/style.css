@@ -122,7 +122,8 @@ body[data-age="4"] #aide { font-size: 1.4em; }
 .clavier .large { grid-column: span 2; }
 .rangee { display: flex; gap: .4em; align-items: center; justify-content: center; flex-wrap: wrap; width: 100%; }
 #choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); gap: .6em; width: min(100%, 52em); }
-#choix.deux { width: min(100%, 36em); }
+#choix.deux { grid-template-columns: 1fr 1fr; width: min(100%, 44em); }
+.signes { display: inline-flex; }
 .rep { pointer-events: auto; min-height: max(3.5em, 46px); padding: .45em .9em; border-radius: 1.2em; background: var(--papier); color: var(--encre); font-size: 1.12em; font-weight: 700; line-height: 1.13; box-shadow: 0 .28em 0 var(--ombre), 0 .6em 1em rgba(0, 0, 0, .25); display: flex; align-items: center; justify-content: center; gap: .4em; text-align: center; }
 .rep:not(:disabled):active { transform: translateY(.2em); box-shadow: 0 .08em 0 var(--ombre); }
 .rep.essaye { background: #ddd2c0; color: #756a5b; box-shadow: 0 .28em 0 #a99c88; }
@@ -163,6 +164,8 @@ body[data-age="4"] #suite { min-width: 4.4em; min-height: 3.2em; }
   .outil { font-size: 1.05em; } .outil.geant { font-size: 1.2em; min-height: 3.4em; }
   .clavier { grid-template-columns: repeat(14, minmax(44px, 3.6em)); }
   #cherche img { width: 4.6em; height: 4.6em; }
+}
+@media (max-height: 520px), (min-aspect-ratio: 5/4) {
   body.cotes #bas { position: absolute; right: calc(var(--d) + .8em); bottom: calc(var(--bas) + .6em); width: auto; align-items: flex-end; }
   body.cotes #suite { align-self: flex-end; }
 }

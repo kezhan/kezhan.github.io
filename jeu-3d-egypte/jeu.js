@@ -60,11 +60,13 @@ function montre(nom) {
 }
 // La place que prend l'interface : la caméra cadre la scène dans ce qui reste libre.
 export function mesure() {
-  const W = innerWidth, H = innerHeight, bas = e => e.getBoundingClientRect().bottom, vu = e => !e.hidden && e.getBoundingClientRect().height > 0; let h = 0, b = 0, d = 0;
+  const W = innerWidth, H = innerHeight, bas = e => e.getBoundingClientRect().bottom, vu = e => !e.hidden && e.getBoundingClientRect().height > 0; let h = 0, b = 0, d = 0; const k = etat.course;
   if (etat.ecran === 'jeu') {
     const g = $('num').hidden ? $('versPlan') : $('num'); $('jeu').style.setProperty('--cote', Math.max(g.getBoundingClientRect().right, W - $('redire').getBoundingClientRect().left) + 8 + 'px');
-    h = Math.max(bas($('haut')), $('texte').textContent ? bas($('consigne')) : 0, vu($('aide')) ? bas($('aide')) : 0); const l = [...$('bas').children].filter(vu).map(e => e.getBoundingClientRect());
-    if (l.length) { if (H <= 520 && document.body.classList.contains('cotes')) d = W - Math.min(...l.map(r => r.left)); else b = H - Math.min(...l.map(r => r.top)); }
+    h = Math.max(bas($('haut')), $('texte').textContent ? bas($('consigne')) : 0); if (k) { if (k.haut) h = Math.min(H * .4, Math.max(h, k.haut)); k.haut = h; } if (vu($('aide'))) h = Math.max(h, bas($('aide'))); const l = [...$('bas').children].filter(vu).map(e => e.getBoundingClientRect());
+    if (l.length) { if ((H <= 520 || W > H * 1.25) && document.body.classList.contains('cotes')) d = W - Math.min(...l.map(r => r.left)); else b = H - Math.min(...l.map(r => r.top)); }
+    // les points et « Continuer » vont et viennent : la scène garde leur place pour ne pas bouger sans cesse
+    if (k && !d) { if ($('choix').hidden && $('outils').hidden) k.bas = Math.max(b, k.bas || 0); b = Math.max(b, k.bas || 0); }
   } else if (etat.ecran === 'accueil') { h = bas(document.querySelector('.titre')) * .8; b = H - document.querySelector('.pied').getBoundingClientRect().top; }
   if (h + b > H * .7) { const k = H * .7 / (h + b); h *= k; b *= k; } if (d > W * .45) d = W * .45; vue.marge = { h, b, g: 0, d };
 }
@@ -132,9 +134,9 @@ class Course {
 
   // --- la caméra : v = { l: lieu, c, az, el, r, ombre, d: les réglages en écran debout }
   async vue(v, duree = 1.5) {
-    const cadre = () => { mesure(); const m = vue.marge, w = { ...v, ...(innerHeight > innerWidth ? v.d : null) }; if (typeof w.r === 'function') w.r = w.r((innerWidth - m.g - m.d) / (innerHeight - m.h - m.b)); return w; }, w = cadre(), change = M.lieu !== v.l;
+    this.haut = this.bas = 0; const cadre = () => { mesure(); const m = vue.marge, w = { ...v, ...(innerHeight > innerWidth ? v.d : null) }; if (typeof w.r === 'function') w.r = w.r((innerWidth - m.g - m.d) / (innerHeight - m.h - m.b)); return w; }, w = cadre(), change = M.lieu !== v.l;
     const f = () => { if (!this.vivante) return; va(v.l); this.ombre(v); regarde(w, change ? 0 : duree); };
-    this.surTaille = () => { regarde(cadre(), 0); }; if (change && this.entre) { await this.att(fondu(f)); } else { f(); if (vue.vol) await this.att(new Promise(ok => { const a = vue.vol, g = a.fin; a.fin = () => { g(); ok(); }; })); } this.entre = true; this.surPret();
+    this.surTaille = () => { this.haut = this.bas = 0; regarde(cadre(), 0); }; if (change && this.entre) { await this.att(fondu(f)); } else { f(); if (vue.vol) await this.att(new Promise(ok => { const a = vue.vol, g = a.fin; a.fin = () => { g(); ok(); }; })); } this.entre = true; this.surPret();
   }
   ombre(v) { if (v.ombre) ombreVers([v.c[0], 0, v.c[2]], v.ombre); else if (v.l === 'dehors') ombreVers([-12, 0, 20], 78); }
 
@@ -170,16 +172,16 @@ class Course {
   }
   // --- choisir une réponse. options : [{ l: texte, s: signe(s), im: modèle, ok, aide }]
   async choix(o) {
-    this.ecris(o.txt); if (o.montre) this.pointe(o.montre); const z = $('choix'); z.innerHTML = ''; z.hidden = false; z.className = (o.images ? 'images' : '') + (o.options.length === 2 ? ' deux' : ''); etat.attend = { choix: true }; let rep = () => {};
+    this.ecris(o.txt); if (o.montre) this.pointe(o.montre); const z = $('choix'); z.innerHTML = ''; z.hidden = false; z.className = (o.images ? 'images' : '') + (o.options.length === 2 || o.options.length === 4 ? ' deux' : ''); etat.attend = { choix: true }; let rep = () => {};
     if (this.age === 4) rep = this.rappel(() => { const b = [...z.children].find(x => x.dataset.ok); if (b) b.classList.add('montre'); return null; });
     const b = await this.att(new Promise(ok => { for (const p of (o.fixe ? o.options : melange(o.options))) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'rep'; b.innerHTML = [].concat(p.s || []).map(s => svgSigne(s)).join('') + (p.im ? `<img alt="" src="${vignette(p.im)}">` : ''); if (p.l) { const s = document.createElement('span'); s.textContent = typo(p.l); b.append(s); } if (p.nom) b.setAttribute('aria-label', p.nom); if (p.ok) b.dataset.ok = '1';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'rep'; b.innerHTML = (p.s ? `<span class="signes">${[].concat(p.s).map(s => svgSigne(s)).join('')}</span>` : '') + (p.im ? `<img alt="" src="${vignette(p.im)}">` : ''); if (p.l) { const s = document.createElement('span'); s.textContent = typo(p.l); b.append(s); } if (p.nom) b.setAttribute('aria-label', p.nom); if (p.ok) b.dataset.ok = '1';
       b.onclick = () => { if (p.ok) { b.classList.add('bon'); z.querySelectorAll('button').forEach(x => { x.disabled = true; }); ok(p); } else { b.classList.add('essaye'); b.disabled = true; this.aide(p.aide); } }; z.append(b);
     } mesure(); })); rep(); etat.attend = null; this.pointe(null); if (o.fait) await this.att(o.fait()); await this.bravo(b.oui || o.oui); z.hidden = true; z.innerHTML = ''; mesure();
   }
   // --- remettre des étapes dans l'ordre : suite = [{ l, s, im }], aide(attendu, touché)
   async ordre(o) {
-    this.ecris(o.txt); const z = $('choix'); z.innerHTML = ''; z.hidden = false; z.className = o.images ? 'images' : ''; let n = 0; this.points(0, o.suite.length); etat.attend = { ordre: 0 };
+    this.ecris(o.txt); const z = $('choix'); z.innerHTML = ''; z.hidden = false; z.className = o.images ? 'images' : o.suite.length === 4 ? 'deux' : ''; let n = 0; this.points(0, o.suite.length); etat.attend = { ordre: 0 };
     await this.att(new Promise(ok => { for (const i of melange(o.suite.map((_, i) => i))) { const p = o.suite[i], b = document.createElement('button'); b.type = 'button'; b.className = 'rep'; b.dataset.rang = i; b.innerHTML = [].concat(p.s || []).map(s => svgSigne(s)).join('') + (p.im ? `<img alt="" src="${vignette(p.im)}">` : ''); const s = document.createElement('span'); s.textContent = typo(p.l); b.append(s);
       b.onclick = () => { if (i !== n) { this.aide(o.aide(n, i)); return; } n++; etat.attend = { ordre: n }; b.classList.add('bon'); b.disabled = true; s.textContent = n + '. ' + typo(p.l); this.sansAide(); this.points(n, o.suite.length); Son.clic(); if (o.fait) o.fait(i); if (n === o.suite.length) ok(); }; z.append(b); } mesure(); }));
     etat.attend = null; await this.bravo(o.oui); z.hidden = true; z.innerHTML = ''; this.points(0, 0);

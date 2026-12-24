@@ -51,7 +51,7 @@ export function creeRendu(canvas) {
   M.cam = new THREE.PerspectiveCamera(32, 1, .3, 1200);
   hemi = new THREE.HemisphereLight(0xcfe2ff, 0xc79a5c, 1); M.scene.add(hemi);
   soleil = new THREE.DirectionalLight(0xffdca0, 3.4); soleil.castShadow = true; soleil.shadow.radius = 3; M.scene.add(soleil, soleil.target);
-  for (let i = 0; i < 2; i++) { const l = new THREE.PointLight(0xff9a40, 0, 14, 1.6); l.visible = false; lampes.push(l); M.scene.add(l); }
+  for (let i = 0; i < 2; i++) { const l = new THREE.PointLight(0xff9a40, 0, 14, 1.6); l.visible = false; lampes.push(l); M.scene.add(l); } M.lum = lampes;
   return r;
 }
 export function regleQualite(n) {
@@ -65,8 +65,11 @@ export function taille() { const w = innerWidth, h = innerHeight; M.rendu.setSiz
 
 // ------------------------------------------------------------------ la caméra : une vue cadre une boule dans la place laissée libre par l'interface
 export const vue = { c: new V3(), az: .8, el: .3, r: 60, dist: 100, decx: 0, decy: 0, uaz: 0, uel: 0, uz: 1, laz: .6, lel: [.05, 1.2], marge: { h: 0, b: 0, g: 0, d: 0 }, vol: null, sale: true };
-function place() {
-  const W = innerWidth, H = innerHeight, m = vue.marge, lw = Math.max(120, W - m.g - m.d), lh = Math.max(110, H - m.h - m.b);
+const doucem = { h: 0, b: 0, g: 0, d: 0 };
+export function margeNette() { Object.assign(doucem, vue.marge); }
+function place(dt = 1) {
+  const q = calme ? 1 : 1 - Math.exp(-dt * 7); for (const k in doucem) doucem[k] += (vue.marge[k] - doucem[k]) * q;
+  const W = innerWidth, H = innerHeight, m = doucem, lw = Math.max(120, W - m.g - m.d), lh = Math.max(110, H - m.h - m.b);
   const t = Math.tan(M.cam.fov * Math.PI / 360), tv = t * lh / H, th = t * (W / H) * lw / W, k = Math.min(tv, th);
   vue.dist = vue.r / Math.sin(Math.atan(k)) * vue.uz;
   const az = vue.az + vue.uaz, el = borne(vue.el + vue.uel, vue.lel[0], vue.lel[1]), c = vue.c;
@@ -80,7 +83,7 @@ export function regarde(v, duree = 1.6) {                 // v : { c: [x, y, z],
   vue.laz = v.laz ?? .6; vue.lel = v.lel || [Math.max(.04, v.el - .3), Math.min(1.5, v.el + .5)];
   vue.uaz = vue.uel = 0; vue.uz = 1; if (Math.abs(a.az - de.az) > Math.PI) de.az += Math.sign(a.az - de.az) * 6.28318;
   if (calme) duree = 0;
-  if (!duree) { vue.vol = null; vue.c.copy(a.c); vue.az = a.az; vue.el = a.el; vue.r = a.r; place(); return Promise.resolve(); }
+  if (!duree) { vue.vol = null; vue.c.copy(a.c); vue.az = a.az; vue.el = a.el; vue.r = a.r; margeNette(); place(); return Promise.resolve(); }
   if (vue.vol) vue.vol.fin();
   return new Promise(fin => { vue.vol = { t: 0, d: duree, de, a, fin }; });
 }
@@ -194,7 +197,7 @@ function fabriqueEau() {
         float k = 0.55 / (1.0 + d * 0.009); vec3 n = normalize(vec3((a.x + b.x * 0.8 + e.x) * k, 1.0, (a.y + b.y * 0.8 + e.y) * k)); vec3 v = normalize(cameraPosition - w), r = reflect(-v, n); r.y = abs(r.y);
         float f = 0.03 + 0.97 * pow(1.0 - max(dot(n, v), 0.0), 5.0); f = min(f, 0.72);
         vec3 ci = mix(mix(h, mi, smoothstep(0.0, 0.16, r.y)), z, smoothstep(0.1, 0.62, r.y)); float pr = smoothstep(0.0, 2.2, p);
-        vec3 cl = mix(vec3(0.2, 0.36, 0.27), vec3(0.028, 0.15, 0.19), pr); cl = mix(cl, mix(vec3(0.42, 0.26, 0.12), vec3(0.26, 0.15, 0.065), pr), uLimon * 0.85);
+        vec3 cl = mix(vec3(0.2, 0.36, 0.27), vec3(0.028, 0.15, 0.19), pr); cl = mix(cl, mix(vec3(0.34, 0.2, 0.085), vec3(0.26, 0.15, 0.065), pr), uLimon * 0.95); f *= 1.0 - 0.55 * uLimon;
         vec3 c = mix(cl, ci, f); c += vec3(1.0, 0.8, 0.5) * pow(max(dot(r, sol), 0.0), 220.0) * 2.2 + vec3(1.0, 0.85, 0.6) * pow(max(dot(r, normalize(sol + vec3(0.0, -0.2, 0.0))), 0.0), 24.0) * 0.1;
         float ec = smoothstep(0.16, 0.0, abs(p - 0.1 - 0.05 * sin(w.z * 0.9 + uTemps * 1.3))) * 0.35; c = mix(c, vec3(0.95, 0.92, 0.82), ec);
         float al = clamp(smoothstep(0.0, 0.7, p) * 0.94 + f * 0.4 + ec, 0.0, 0.97); c = mix(c, fc, smoothstep(fn, ff, d));
@@ -205,7 +208,7 @@ function fabriqueEau() {
   eau = new THREE.Mesh(g, m); eau.renderOrder = 2; eau.raycast = () => {}; return eau;
 }
 // le niveau de l'eau, le limon et la saison des champs (0 : terre noire, 1 : pousses vertes, 2 : blé mûr)
-export function nil(o) { Object.assign(M.nil, o); uni.uEau.value = M.nil.eau; uni.uLimon.value = M.nil.limon; uni.uSaison.value = M.nil.saison; eau.position.y = M.nil.eau; if (M.ble) { const s = M.nil.saison; M.ble.visible = s > .12 && M.nil.eau < .5; M.ble.material.color.setRGB(...(s < 1 ? [.3, .52, .1] : [.3 + .72 * (s - 1), .52 + .16 * (s - 1), .1 + .1 * (s - 1)])); M.ble.material.userData.h.value = borne(s, .05, 1.3); } }
+export function nil(o) { Object.assign(M.nil, o); uni.uEau.value = M.nil.eau; uni.uLimon.value = M.nil.limon; uni.uSaison.value = M.nil.saison; eau.position.y = M.nil.eau; if (M.boeufs) { const sec = M.nil.eau < .3; M.boeufs.forEach(b => { b.visible = sec; }); M.betes.ibis.visible = sec; M.betes.crocodile.position.y = Math.max(M.betes.crocodile.userData.y ??= M.betes.crocodile.position.y, M.nil.eau - .3); M.betes.hippopotame.position.y = -.75 + M.nil.eau; M.lotus.forEach(l => { l.position.y = M.nil.eau; }); } if (M.ble) { const s = M.nil.saison; M.ble.visible = s > .12 && M.nil.eau < .5; M.ble.material.color.setRGB(...(s < 1 ? [.3, .52, .1] : [.3 + .72 * (s - 1), .52 + .16 * (s - 1), .1 + .1 * (s - 1)])); M.ble.material.userData.h.value = borne(s, .05, 1.3); } }
 
 // ------------------------------------------------------------------ la vallée du Nil et le chantier
 export const LIEUX = { pyramide: [-82, -42], chantier: [-64, 44], sphinx: [-27, -14], piste: 92 };
@@ -231,18 +234,18 @@ function dehors() {
   const m1 = [], m2 = [], vil = (x, z, ry, t) => (t ? m2 : m1).push(pose(x, h(x, z) + .02, z, ry, 1.12));
   const [vx, vz] = VILLAGE; vil(vx + 5.4, vz + 1, 1.2, 0); vil(vx - 1.5, vz - 5.2, .9, 1); vil(vx - 5.6, vz + 3.4, 1.35, 0); vil(vx + 1.2, vz + 7, 1.05, 1);
   M.ville = [-17, 58]; const [wx, wz] = M.ville; vil(wx - 6, wz - 7.5, .55, 1); vil(wx + 2.5, wz - 9, .75, 0); vil(wx - 9, wz + 1.5, 1.05, 0); vil(wx - 16, wz - 9, .8, 0); vil(wx - 4, wz - 17, .7, 1);
-  seme(g, M.proto.maison1, m1); seme(g, M.proto.maison2, m2); pose1(g, 'four', wx + 1.5, h(wx, wz), wz + 1.5, .7, 1.25);
+  seme(g, M.proto.maison1, m1); seme(g, M.proto.maison2, m2); M.four = pose1(g, 'four', wx + 1.5, h(wx, wz), wz + 1.5, .7, 1.25);
   const pe = (n, l) => seme(g, M.proto[n], l.map(([x, z, ry, s = 1.3]) => pose(x, h(x, z), z, ry, s)));
   pe('boulangere', [[wx - 1.4, wz + 2.6, .7], [vx + 1.5, vz + .5, 1.4], [vx + 8.8, vz - 3, .4]]);
   pe('porteur', [[wx + 5.5, wz - 3, 2.2], [wx - 11, wz + 7, -.8], [vx + 9, vz - 9, .9], [vx - 9.5, vz - 3, -1.2], [-30, 84, -1.2], [cx + 30, cz + 20, .4]]);
-  pe('boeuf', [[30, 9, 1.9, 1.05], [33, 13.5, 1.5, 1.0], [18, 14, .6, 1.0]]);
+  M.boeufs = pe('boeuf', [[30, 9, 1.9, 1.05], [33, 13.5, 1.5, 1.0], [18, 14, .6, 1.0]]);
   // les palmiers, les papyrus, les lotus
   const pal = [], libre = (x, z) => Math.hypot(x - vx, z - vz) > 5 && Math.hypot(x - wx, z - wz) > 12;
   for (let i = 0; i < 34; i++) { const z = -150 + r() * 260, x = axeNil(z) - DEMI - 6.5 - r() * 2.6; if ((Math.abs(z - 2) > 15 || r() < .25) && libre(x, z)) pal.push([x, z]); }
   for (let i = 0; i < 30; i++) { const a = r() * 6.28, d = 8.5 + r() * 5; const x = vx + Math.cos(a) * d, z = vz + Math.sin(a) * d; if (i < 11 && Math.sin(a + .6) < .55) pal.push([x, z]); else if (i >= 11) { const z2 = -140 + r() * 250; pal.push([bordDesert(z2) + 2 + r() * 3, z2]); } }
   for (let i = 0; i < 26; i++) { const z = -150 + r() * 260; pal.push([axeNil(z) + DEMI + 6 + r() * 14, z]); }
   pal.sort(() => r() - .5); const lp = seme(g, M.proto.palmier, pal.map(([x, z]) => pose(x, h(x, z) - .1, z, r() * 6.28, .85 + r() * .5)));
-  const pap = [], lot = []; for (let i = 0; i < 170; i++) { const z = -120 + r() * 210, s = r() < .72 ? -1 : 1, x = axeNil(z) + s * (DEMI + .4 + r() * 2.3); if (Math.abs(z - 5) < 11 && s < 0 && r() < .86) continue; pap.push(pose(x, h(x, z), z, r() * 6.28, .8 + r() * .6)); }
+  const pap = [], lot = []; for (let i = 0; i < 170; i++) { const z = -120 + r() * 210, s = r() < .72 ? -1 : 1, x = axeNil(z) + s * (DEMI + .4 + r() * 2.3); if (Math.abs(z - 5) < 11 && s < 0 && (r() < .86 || Math.abs(z - 5) < 8)) continue; pap.push(pose(x, h(x, z), z, r() * 6.28, .8 + r() * .6)); }
   for (let i = 0; i < 70; i++) { const z = -90 + r() * 170, s = r() < .75 ? -1 : 1, x = axeNil(z) + s * (DEMI - 1.2 - r() * 3.4); if (Math.abs(z - 9) < 6 && s < 0) continue; lot.push(pose(x, .02, z, r() * 6.28, 1 + r() * .8)); }
   const lpa = seme(g, M.proto.papyrus, pap), llo = seme(g, M.proto.lotus, lot); llo.forEach(m => { m.castShadow = false; }); M.lotus = llo; M.papyrus = lpa;
   M.allege = [...lp, ...lpa]; M.allege.forEach(m => { m.userData.n = m.count; });
@@ -255,7 +258,7 @@ function dehors() {
   M.bateau = pose1(g, 'bateau', axeNil(10) + 1, .05, 10, 0, 1.15); M.barque = pose1(g, 'barque', axeNil(-18) - 4, .0, -18, .4, 1.3);
   // les animaux, sur la berge
   const bete = (n, x, z, ry, e, y = h(x, z)) => pose1(g, n, x, y, z, ry, e);
-  M.betes = { crocodile: bete('crocodile', PLAGE(0) - .6, 0, .35, 1.15), hippopotame: bete('hippopotame', PLAGE(6) + 5.2, 6, .9, 1.35, -.75), ibis: bete('ibis', PLAGE(10) - .2, 10, 2.5, 1.7) };
+  M.betes = { crocodile: bete('crocodile', PLAGE(.5) - .2, .5, .75, 1.5), hippopotame: bete('hippopotame', PLAGE(6) + 4.6, 7, .9, 1.35, -.75), ibis: bete('ibis', PLAGE(10) - .4, 10.4, 2.5, 1.7) };
   // le pharaon et sa suite, devant le sphinx
   { const [x, z] = [-7.5, -4]; M.pharaon = pose1(g, 'pharaon', x, h(x, z), z, 1.1, 1.75); }
   // la piste des traîneaux
@@ -265,7 +268,7 @@ function dehors() {
     const v = M.proto.verseur.clone(); v.scale.setScalar(1.3); v.position.set(-3.1, .32, -1.15); v.rotation.y = -Math.PI / 2; v.visible = false; eq.add(v); M.verseur = v; }
   // une bande de sable de la piste, dont la couleur dit si elle est sèche, humide ou boueuse
   { const pg = new THREE.PlaneGeometry(56, 5.5, 60, 6); pg.rotateX(-Math.PI / 2); const p = pg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, h(p.getX(i) - 34, p.getZ(i) + pz) + .06); pg.computeVertexNormals();
-    const c = toile(256, 32, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 32); const l = x.createLinearGradient(0, 0, 0, 32); l.addColorStop(0, '#000'); l.addColorStop(.3, 'rgba(0,0,0,0)'); l.addColorStop(.7, 'rgba(0,0,0,0)'); l.addColorStop(1, '#000'); x.fillStyle = l; x.fillRect(0, 0, 256, 32); });
+    const c = toile(256, 32, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 32); const l = x.createLinearGradient(0, 0, 0, 32); l.addColorStop(0, '#000'); l.addColorStop(.3, 'rgba(0,0,0,0)'); l.addColorStop(.7, 'rgba(0,0,0,0)'); l.addColorStop(1, '#000'); x.fillStyle = l; x.fillRect(0, 0, 256, 32); const e = x.createLinearGradient(0, 0, 256, 0); e.addColorStop(0, '#000'); e.addColorStop(.14, 'rgba(0,0,0,0)'); e.addColorStop(.86, 'rgba(0,0,0,0)'); e.addColorStop(1, '#000'); x.fillStyle = e; x.fillRect(0, 0, 256, 32); });
     M.piste = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ color: 0x6b4522, transparent: true, opacity: 0, roughness: 1, alphaMap: texture(c, 0, false), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); M.piste.position.set(-34, 0, pz); M.piste.receiveShadow = true; M.piste.renderOrder = 1; g.add(M.piste); }
   // des oiseaux au loin
   { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .5, 0, 0, -.4, 1.5, .2, 0, 0, 0, .5, 0, 0, -.4, -1.5, .2, 0], 3)); b.computeVertexNormals(); M.oiseaux = new THREE.InstancedMesh(b, new THREE.MeshBasicMaterial({ color: 0xfaf3e4, side: THREE.DoubleSide }), 14); M.oiseaux.frustumCulled = false; g.add(M.oiseaux); bougeOiseaux(0); }
@@ -285,6 +288,7 @@ function lieuCoupe() {
   // la seconde moitié, qui s'écarte pour montrer l'intérieur
   const p = M.proto.pyramide.clone(); const k = 40 / 56; p.scale.set(k * 1.004, 25.46 / 35.7 * 1.004, k * 1.004); const plan = new THREE.Plane(new V3(0, 0, 1), 0);
   p.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.clippingPlanes = [plan]; m.material.clipShadows = true; } }); const cv = new THREE.Group(); cv.add(p); { const b = boite(54, 9, 21, 'pierre'); teinte(b, [.6, .36, .16]); b.position.set(0, -9.02, 10.52); const t = boite(54, .05, 21, 'uni'); teinte(t, [.76, .5, .22]); t.position.set(0, -.045, 10.52); cv.add(b, t); } g.add(cv); M.couvercle = cv; M.planCoupe = plan; M.rendu.localClippingEnabled = true;
+  M.coupe.traverse(m => { if (!m.isMesh) return; if (m.material.name === 'coupe') { m.material = m.material.clone(); m.material.color.setRGB(.66, .6, .56); } if (m.material.name === 'paroi') { m.material = m.material.clone(); m.material.emissive.set(0xff9a2e); m.material.emissiveIntensity = 1.25; } });
   const pal = [[-24, 4], [25, 3], [-25.5, -8], [24, -13], [22.5, -4]].map(([x, z], i) => pose(x, 0, z - 6, i * 2, .55)); seme(g, M.proto.palmier, pal);
   const p1 = M.proto.porteur.clone(); p1.scale.setScalar(.62); p1.position.set(23, 0, -2); p1.rotation.y = .3; g.add(p1);
   return g;
@@ -368,9 +372,9 @@ export function labyrinthe(plan_) {                       // '#' un mur ; tout l
     const f = (a, b, n) => { q(P, [a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], Hm, b[1]], [a[0], Hm, a[1]]); for (let k = 0; k < 6; k++) N.push(...n); const s = (i * 3 + j * 5) % 4 / 4; q(U, [s, 0], [s + .25, 0], [s + .25, 1], [s, 1]); };
     if (!mur(i, j + 1) || j === h - 1) f([x0, z1], [x1, z1], [0, 0, 1]); if (!mur(i, j - 1) || !j) f([x1, z0], [x0, z0], [0, 0, -1]); if (!mur(i + 1, j) || i === w - 1) f([x1, z1], [x1, z0], [1, 0, 0]); if (!mur(i - 1, j) || !i) f([x0, z0], [x0, z1], [-1, 0, 0]);
   }
-  const mk = (p, n, u, m) => { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); b.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); blanc(b, [.86, .68, .44]); const e = new THREE.Mesh(b, m); e.castShadow = e.receiveShadow = true; G.add(e); };
+  const mk = (p, n, u, m) => { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); b.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); blanc(b, [.98, .8, .55]); const e = new THREE.Mesh(b, m); e.castShadow = e.receiveShadow = true; G.add(e); };
   mk(P, N, U, new THREE.MeshStandardMaterial({ map: texLaby, roughness: .95 })); mk(T, TN, TU, matiere('pierre'));
-  const s = boite(w + 1.2, .3, h + 1.2, 'calcaire'); teinte(s, [.7, .53, .33]); s.position.y = -.3; G.add(s); g.add(G); M.ombreSale = 3;
+  const s = boite(w + 1.2, .3, h + 1.2, 'calcaire'); teinte(s, [.4, .26, .15]); s.position.y = -.3; G.add(s); g.add(G); M.ombreSale = 3;
   return { w, h, case: o };
 }
 
@@ -409,7 +413,7 @@ const AMB = {
   dehors: { fond: 0xf3d9a8, brume: [170, 760], hemi: [0xd6e6ff, 0xc99a5e, .72], sol: [0xffcf8a, 4.4], dir: SOL, ombre: 78, cible: [-12, 0, 20], expo: 1.0, env: .22 },
   coupe: { fond: 0xf3d9a8, brume: [110, 330], hemi: [0xd6e6ff, 0xc99a5e, .8], sol: [0xffdba4, 3.7], dir: new V3(-.5, .62, .85), ombre: 40, cible: [0, 0, -4], expo: 1.0, env: .35 },
   atelier: { fond: 0x5a3a24, brume: [40, 90], hemi: [0xffe9c8, 0x9a6a40, 1.25], sol: [0xffdc9c, 5.2], dir: new V3(-.8, .62, .16), ombre: 7, cible: [0, .5, 0], expo: 1.0, env: .22, lampes: [[-2.4, 1.95, -2.35, 5]], rai: [[-4.5, 2.5, -.9], [.2, -.6, -1.75], .5, .85, .3] },
-  tombeau: { fond: 0x120a06, brume: [18, 46], hemi: [0xffc98a, 0x4a2c18, .5], sol: [0xffc27c, 1.5], dir: new V3(.45, .95, .75), ombre: 7, cible: [0, .5, 0], expo: 1.12, env: .1, lampes: [[-2.35, 2.0, -2.0, 15], [2.35, 2.0, -2.0, 15]], rai: [[2.9, 4.6, 2.7], [-.3, .4, -.6], .45, 1.1, .2] },
+  tombeau: { fond: 0x120a06, brume: [18, 46], hemi: [0xffc98a, 0x4a2c18, .5], sol: [0xffc27c, 1.15], dir: new V3(.45, .95, .75), ombre: 7, cible: [0, .5, 0], expo: 1.12, env: .1, lampes: [[-2.35, 1.95, -1.9, 9.5], [2.35, 1.95, -1.9, 9.5]], rai: [[2.9, 4.6, 2.7], [-.3, .4, -.6], .45, 1.1, .13] },
   laby: { fond: 0x120a06, brume: [40, 90], hemi: [0xffcf98, 0x54341e, .72], sol: [0xffc88a, 1.5], dir: new V3(-.45, 1, .5), ombre: 8, cible: [0, 0, 0], expo: 1.05, env: .12, lampes: [[0, 1, 0, 5]] },
   place: { fond: 0xf3d9a8, brume: [60, 260], hemi: [0xd6e6ff, 0xc99a5e, .72], sol: [0xffd79c, 4.2], dir: new V3(-.55, .62, .65), ombre: 13, cible: [0, 0, 0], expo: 1.0, env: .35 },
   musee: { fond: 0x1c2733, brume: [30, 60], hemi: [0xe8eef8, 0x6a5a48, 1.0], sol: [0xfff0d4, 2.6], dir: new V3(-.35, .8, .8), ombre: 5, cible: [0, 1, 0], expo: 1.0, env: .3 },
@@ -444,7 +448,7 @@ export function image(dt) {
     lampes.forEach((l, i) => { if (l.visible) l.intensity = l.userData.i * (1 + .09 * Math.sin(t * 9 + i * 2) + .06 * Math.sin(t * 17.3 + i)); });
   }
   if (poussiere.visible) poussiere.material.uniforms.e.value = M.rendu.domElement.height;
-  vole(dt); place(); if (M.surImage) M.surImage(dt, t);
+  vole(dt); place(dt); if (M.surImage) M.surImage(dt, t);
   if (M.ombreSale > 0) { M.rendu.shadowMap.needsUpdate = true; M.ombreSale--; }
   M.rendu.info.reset(); M.rendu.render(M.scene, M.cam); M.appels = M.rendu.info.render.calls; M.triangles = M.rendu.info.render.triangles;
   if (M.apresImage) M.apresImage();
