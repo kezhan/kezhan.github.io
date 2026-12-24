@@ -455,3 +455,20 @@ Règle des prononciations écrites : accent d’Espagne, comme la voix demandée
 | sandía, piña féminins ; melocotón masculin | confirmé | [sandía](https://dle.rae.es/sand%C3%ADa), [piña](https://dle.rae.es/pi%C3%B1a), [melocotón](https://www.rae.es/diccionario-estudiante/melocot%C3%B3n), RAE | extrait |
 | pastel = gâteau, helado = glace, zumo = jus | confirmé | [pastel](https://www.larousse.fr/dictionnaires/espagnol-francais/pastel/211935), [helado](https://www.larousse.fr/dictionnaires/espagnol-francais/helado/194587), [zumo](https://www.larousse.fr/dictionnaires/espagnol-francais/zumo/235383), Larousse | extrait |
 | Genre de uva, limón, mano ; pluriel peces ; sens de vaso, largo, gallina et des mots de base | non confirmé | cherché pour les premiers, aucun extrait net ; les mots de base n’ont pas été cherchés un par un | — |
+
+## jeu-allemand
+
+Règle des prononciations écrites : allemand standard (voix demandée : `de-DE`) ; « â », « ô » = voyelle longue ; « çh » = le ch doux de ich ; « kh » = le ch de la gorge ; -er final = « a » court.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Les 80 noms : der, die ou das, et le pluriel | confirmé (tous ; quelques-uns ont aussi un autre pluriel, non montré) | [german-nouns 1.2.5, tiré du Wiktionnaire allemand](https://pypi.org/simple/german-nouns/) | données |
+| Pferd, Erdbeere, Montag : genre et pluriel | confirmé | [Pferd](https://www.duden.de/rechtschreibung/Pferd), [Erdbeere](https://www.duden.de/rechtschreibung/Erdbeere), [Montag](https://www.duden.de/rechtschreibung/Montag), Duden | extrait |
+| Hase : a long [ˈhaːzə] | corrigé (« HA-ze » → « HÂ-ze » ; même règle pour Banane, Nase, Vater, Jahre) | [Hase, DWDS](https://www.dwds.de/wb/Hase) | extrait |
+| Zitrone : o long [ʦiˈtʀoːnə] | corrigé (→ « tsi-TRÔ-ne » ; même règle pour rosa et wo) | [Zitrone, DWDS](https://www.dwds.de/wb/Zitrone) | extrait |
+| Orange, Eichhörnchen | confirmé | [Orange, DWDS](https://www.dwds.de/wb/Orange), [Eichhörnchen, DWDS](https://narek.dwds.de/wb/Eichh%C3%B6rnchen) | extrait |
+| Sons des autres mots | confirmé (relus avec l’API) | [ipa-dict, de](https://registry.npmjs.org/ipa-dict) | données |
+| sechzehn, siebzehn sans « s » ni « en » ; einundzwanzig en un mot ; dreißig avec ß | confirmé | [siebzehn](https://www.duden.de/rechtschreibung/siebzehn), [sechzehn](https://www.duden.de/rechtschreibung/sechzehn), [einundzwanzig](https://www.duden.de/rechtschreibung/einundzwanzig), [dreißig](https://www.duden.de/rechtschreibung/dreiszig), Duden | extrait |
+| ß après une voyelle longue ou une diphtongue | confirmé | [Doppel-s und scharfes s, Duden](https://www.duden.de/sprachwissen/rechtschreibregeln/doppel-s-und-scharfes-s) | extrait |
+| Igel = hérisson, Reh = chevreuil | confirmé | [hérisson](https://www.larousse.fr/dictionnaires/francais-allemand/h%C3%A9risson/39593), [chevreuil](https://www.larousse.fr/dictionnaires/francais-allemand/chevreuil/15089), Larousse | extrait |
+| Sens français des autres mots | non confirmé | relus, sans extrait cherché un par un : mots de base | — |

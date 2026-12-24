@@ -51,15 +51,15 @@
   }
   function audible() { return etat.son && !!voixDe; }        // l'enfant entend-il vraiment l'allemand ? sinon on écrit la prononciation
   function majVoix() {
-    var t = !etat.son ? 'Le son est coupé : chaque mot s’affiche avec sa prononciation, à lire par un grand.' : voixDe && voixFr ? 'Les progrès restent sur cet appareil.'
-      : voixDe ? 'Pas de voix française sur cet appareil : un grand lit les consignes.' : 'Pas de voix allemande sur cet appareil : la prononciation est écrite sous chaque mot, à lire par un grand.';
+    var t = !etat.son ? 'Le son est coupé : chaque mot s’affiche avec sa prononciation, à lire par un grand. « çh » est un souffle doux, « kh » gratte la gorge.' : voixDe && voixFr ? 'Les progrès restent sur cet appareil.'
+      : voixDe ? 'Pas de voix française sur cet appareil : un grand lit les consignes.' : 'Pas de voix allemande sur cet appareil : la prononciation est écrite sous chaque mot, à lire par un grand. « çh » est un souffle doux, « kh » gratte la gorge.';
     $('voix').textContent = typo(t); $('voix').classList.toggle('alerte', !etat.son || !(voixDe && voixFr));
   }
   // un texte français avec de l'allemand entre {accolades} → des morceaux, chacun pour sa voix
   function morceaux(t) {
     var out = [], phrase = [], tampon = '', de = false, i, c;
     function fin() { if (tampon.trim()) phrase.push({ l: de ? 'de' : 'fr', t: tampon.trim() }); tampon = ''; }
-    function clore() { fin(); if (phrase.length && !(phrase.some(function (x) { return x.l === 'de'; }) && nbVoix && !voixDe)) out = out.concat(phrase); phrase = []; }     // pas de voix allemande : on ne lit pas une phrase à trous
+    function clore() { fin(); if (phrase.length && !(phrase.some(function (x) { return x.l === 'de'; }) && !voixDe)) out = out.concat(phrase); phrase = []; }     // pas de voix allemande : on ne lit pas une phrase à trous
     for (i = 0; i < t.length; i++) { c = t.charAt(i); if (c === '{') { fin(); de = true; } else if (c === '}') { fin(); de = false; if (/^\s*$/.test(t.slice(i + 1, i + 2)) && /[.!?]$/.test(t.charAt(i - 1))) clore(); } else { tampon += c; if (!de && /[.!?]/.test(c) && /^(\s|$)/.test(t.slice(i + 1, i + 2) || ' ')) clore(); } }
     clore(); return out.filter(function (x) { return /[a-zà-ÿß0-9]/i.test(x.t); });
   }
@@ -69,7 +69,7 @@
     try {
       if (synth.speaking || synth.pending) synth.cancel(); retenues = [];
       parts.forEach(function (q) {
-        var de = q.l === 'de', voix = de ? voixDe : voixFr; if (!q.t || (!voix && nbVoix)) return;             // des voix, mais pas la bonne langue : le silence plutôt qu'un accent faux
+        var de = q.l === 'de', voix = de ? voixDe : voixFr; if (!q.t || (!voix && (de || nbVoix))) return;     // pas de voix allemande connue : le silence (le mot est écrit), jamais une voix française qui lit de l'allemand
         var u = new SpeechSynthesisUtterance(q.t.replace(/[«»]/g, ' ').replace(/…/g, ', ')); u.lang = voix ? code(voix.lang) : de ? 'de-DE' : 'fr-FR'; if (voix) u.voice = voix; u.rate = de ? (q.lent ? 0.6 : 0.82) : 0.98; u.pitch = 1.05; retenues.push(u); synth.speak(u);
       });
     } catch (e) { }
