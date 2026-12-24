@@ -517,3 +517,141 @@ Seulement les noms étrangers et les fêtes qu’ils désignent : la géographie
 | Inde : la diya, petite lampe à huile de Diwali | confirmé | [Diya, Wikipédia](https://en.wikipedia.org/wiki/Diya_%28lamp%29) | extrait |
 | Mexique : Las Posadas, du 16 au 24 décembre ; piñata à sept pointes | confirmé | [Piñatas, NPR](https://www.npr.org/2021/12/22/1064546215) | extrait |
 | Voix : ces noms étaient lus tels quels par la voix française | corrigé (écriture qui guide la voix, et elle prévient que c’est à peu près) | choix du jeu, contrôlé par `verifier.js` | — |
+
+## joueurs/programmes.js (repères scolaires)
+
+Ce que la France, le Luxembourg et la Chine attendent, et à quel âge. Consulté le 24 décembre 2026. Les sites `www.education.gouv.fr`, `eduscol.education.gouv.fr`,
+`men.public.lu`, `script.lu` et `www.moe.gov.cn` étaient fermés à la session : tout vient d’**extraits** de la recherche web, jamais du texte entier.
+L’âge est celui de la fin de l’année ou du cycle : c’est notre calcul, le programme ne donne que la classe. « Non vérifié » : rien trouvé dans une source officielle, la case reste vide.
+
+### Les textes
+
+| Sigle | Pays | Texte | Remarque | Lu |
+|---|---|---|---|---|
+| f1 | France | [Programme de mathématiques du cycle 1, 2024](https://www.education.gouv.fr/sites/default/files/document/Annexe%202%20%E2%80%93%20Programme%20d%E2%80%99enseignement%20pour%20l%E2%80%99acquisition%20des%20premiers%20outils%20math%C3%A9matiques%20du%20cycle%201-403815.pdf) | — | extrait |
+| f2 | France | [Programme de mathématiques du cycle 2, BO n° 41 du 31 octobre 2024](https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf) | — | extrait |
+| f3 | France | [Programme de mathématiques du cycle 3, BO n° 16 du 17 avril 2025](https://www.education.gouv.fr/sites/default/files/programme-de-math-matiques-pour-le-cycle-3-439827.pdf) | Une partie des extraits vient du projet de décembre 2024. | extrait |
+| f6 | France | [Livret d’accompagnement de mathématiques, 6e, 2026](https://eduscol.education.gouv.fr/sites/default/files/document/2026livretaccompagnementmaths6e-pdf-126656.pdf) | — | extrait |
+| f5 | France | [Programme de mathématiques du cycle 4, BO n° 10 du 5 mars 2026](https://www.education.gouv.fr/sites/default/files/document/Annexe%202%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20pour%20le%20cycle%204-480716.pdf) | En vigueur en 5e depuis la rentrée 2026. | extrait |
+| f4e | France | [Attendus de fin d’année de 4e](https://eduscol.education.gouv.fr/sites/default/files/document/16-maths-4e-attendus-eduscol1114746pdf-74682.pdf) | Encore en vigueur en 4e pour 2026-2027. | extrait |
+| f3e | France | [Attendus de fin d’année de 3e](https://eduscol.education.gouv.fr/sites/default/files/document/18-maths-3e-attendus-eduscol1114748pdf-74688.pdf) | Encore en vigueur en 3e pour 2026-2027. | extrait |
+| fl | France | [Programme de spécialité de mathématiques de première générale](https://www.education.gouv.fr/sites/default/files/document/Programme%20de%20math%C3%A9matiques%20de%20premi%C3%A8re%20g%C3%A9n%C3%A9rale-248133.pdf) | Texte d’avant la rentrée 2026. Le nouveau (BO n° 14 du 2 avril 2026) n’a pas pu être lu. | extrait |
+| ff | France | [Programme de français du cycle 2, 2024](https://www.education.gouv.fr/sites/default/files/document/Annexe%203%20%E2%80%93%20Programme%20de%20fran%C3%A7ais%20du%20cycle%202-403818.pdf) | — | extrait |
+| fm | France | [Programmes des cycles 2, 3 et 4 consolidés](https://www.education.gouv.fr/media/29273/download) | La recherche ne dit pas si cette version est toujours en vigueur. | extrait |
+| l26 | Luxembourg | [Plan d’études, enseignement fondamental, 2026](https://script.lu/sites/default/files/2026-02/Plan%20d%27etudes%20-%20Enseignement%20fondamental%20%282026%29.pdf) | En vigueur aux cycles 1 et 2 depuis la rentrée 2026, aux cycles 3 et 4 à la rentrée 2027. | extrait |
+| l11 | Luxembourg | [Plan d’études, école fondamentale, 2011](https://men.public.lu/dam-assets/catalogue-publications/courriers-de-leducation-nationale/numeros-speciaux/plan-etudes-ecoles-fondamentale.pdf) | En vigueur aux cycles 3 et 4 jusqu’à la rentrée 2027. | extrait |
+| ln | Luxembourg | [Niveaux de compétence, cycles 1 à 4](https://men.public.lu/dam-assets/catalogue-publications/enseignement-fondamental/informations-generales/niveaux-competence-c-1-4-fr.pdf) | — | extrait |
+| le | Luxembourg | [Épreuves communes de la fin du cycle 4](https://men.public.lu/dam-assets/catalogue-publications/orientation/informations-generales/epreuves-communes-c4.pdf) | — | extrait |
+| ls | Luxembourg | [Socles de mathématiques, division inférieure du secondaire](https://men.public.lu/dam-assets/catalogue-publications/enseignement-secondaire/apprentissages/mathematiques-division-inferieure-enseignement-secondaire.pdf) | Socles de fin de 6e et de fin de 4e ; une autre page du ministère écrit 6e et 5e. | extrait |
+| c22 | Chine | [Standards de mathématiques de l’enseignement obligatoire, 2022 (义务教育数学课程标准)](http://www.moe.gov.cn/srcsite/A26/s8001/202204/t20220420_619921.html) | Avis officiel. Le texte a été lu dans des citations reprises par des universités et des bureaux d’éducation. Une révision de 2025 est signalée par un site non officiel. | extrait |
+| cl | Chine | [Standards de mathématiques du lycée, 2017 révisés en 2020 (普通高中数学课程标准)](https://www.pep.com.cn/xw/zt/rjwy/gzkb2020/202205/P020220517519489596282.pdf) | — | extrait |
+| cy | Chine | [Standards de chinois de l’enseignement obligatoire, 2022, cités par l’éditeur scolaire public](https://www.pep.com.cn/bks/xxyw/jzjd/202512/W020251202575246044880.pdf) | — | extrait |
+
+### Ce qui reste fragile
+
+- France, cycle 2 : une page du ministère écrit BO n° 40, les autres BO n° 41.
+- France, cycle 4 : le programme de 2026 vaut en 5e à la rentrée 2026, en 4e en 2027, en 3e en 2028. D’ici là, la 4e et la 3e gardent celui de 2020.
+- France, seconde et première : de nouveaux programmes (BO n° 14 du 2 avril 2026) existent ; leurs annexes n’ont pas été lues, les repères de première viennent du texte d’avant.
+- Luxembourg : l’extrait des « Niveaux de compétence » ne dit pas toujours clairement à quel cycle appartient une ligne.
+- Chine : les années vont par deux ou trois (1-2, 3-4, 5-6, 7-9) ; l’âge est donc celui de la fin de l’étape, le plus tardif. Entrée à l’école à six ans révolus (loi sur l’enseignement obligatoire, article 11).
+- Chine : une révision de 2025 est signalée par un site non officiel seulement ; elle n’est pas prise en compte.
+
+### Calcul
+
+| Notion | France | Luxembourg | Chine | Lu |
+|---|---|---|---|---|
+| Compter jusqu’à 5 | 4 ans, avant 4 ans : petits nombres, jusqu’à cinq (f1) | non vérifié | non vérifié | extrait |
+| Compter jusqu’à 10 | 6 ans, maternelle : dénombrer jusqu’à dix, à partir de 4 ans (f1) | non vérifié | non vérifié | extrait |
+| Additions jusqu’à 10 | 7 ans, CP : compléments à 10, décompositions des nombres inférieurs à 10 (f2) | 8 ans, cycle 2 : additions de tête de 0 à 20 (ln) | 8 ans, 1re et 2e années : 20以内数的加减法 (c22) | extrait |
+| Enlever un nombre plus petit que 10 | 7 ans, CP : soustraire un nombre inférieur à 9 (f2) | 8 ans, cycle 2 : soustractions de tête de 0 à 20 (ln) | 8 ans, 1re et 2e années : 20以内数的加减法 (c22) | extrait |
+| Les tables d’addition et les doubles | 7 ans, CP : tables d’addition connues dans les deux sens, doubles (f2) | 8 ans, cycle 2 : répertoire additif de 0 + 0 à 9 + 9 (ln) | 8 ans, 1re et 2e années : 20以内数的加减法 (c22) | extrait |
+| Les nombres jusqu’à 100 | 7 ans, CP : nombres entiers jusqu’à cent (f2) | 8 ans, cycle 2 : décomposer les nombres jusqu’à 100 (l26) | 8 ans, 1re et 2e années : 万以内数 (c22) | extrait |
+| Ajouter un petit nombre | 7 ans, CP : ajouter à un nombre inférieur à 100 un nombre inférieur à 9 (f2) | 8 ans, cycle 2 : additions de tête de 0 à 100 (ln) | 8 ans, 1re et 2e années : 百以内数的加减法 (c22) | extrait |
+| Ajouter ou enlever des dizaines | 8 ans, CE1 : par exemple 234 + 60 ou 541 − 20 (f2) | 8 ans, cycle 2 : calcul de tête de 0 à 100 (ln) | 8 ans, 1re et 2e années : 百以内数的加减法 (c22) | extrait |
+| Additions et soustractions à deux chiffres | 8 ans, CE1 : nombres jusqu’à mille, soustraction posée (f2) | 8 ans, cycle 2 : calcul de tête de 0 à 100 (ln) | 8 ans, 1re et 2e années : 两位数的加减法 (c22) | extrait |
+| Additions et soustractions à trois chiffres | 8 ans, CE1 : nombres jusqu’à mille, soustraction posée (f2) | non vérifié | 8 ans, 1re et 2e années : 三位数的加减法 (c22) | extrait |
+| Les tables de 2, 3, 4, 5 et 10 | 8 ans, CE1 : tables de 1 à 6 et de 10 (f2) | non vérifié | 8 ans, 1re et 2e années : 表内乘除法 (c22) | extrait |
+| Toutes les tables de multiplication | 9 ans, CE2 : toutes les tables, dans les deux sens (f2) | 10 ans, cycle 3 : de 0 × 0 à 10 × 10 (l26) | 8 ans, 1re et 2e années : 表内乘除法 (c22) | extrait |
+| Diviser avec les tables | non vérifié | 10 ans, cycle 3 : l’opération inverse des tables (l26) | 8 ans, 1re et 2e années : 表内乘除法 (c22) | extrait |
+| Additionner de grands nombres | 9 ans, CE2 : nombres jusqu’à dix mille (f2) | 10 ans, cycle 3 : nombres jusqu’à 100 000 (l26) | non vérifié | extrait |
+| Multiplier par un nombre à un chiffre | 9 ans, CE2 : multiplication posée (f2) | 10 ans, cycle 3 : nombres jusqu’à 100 000 (l26) | 10 ans, 3e et 4e années : 两位数乘除三位数 (c22) | extrait |
+| Multiplier par un nombre à deux chiffres | 10 ans, CM1 : poser le produit de deux nombres entiers (f3) | 10 ans, cycle 3 : nombres jusqu’à 100 000 (l26) | 10 ans, 3e et 4e années : 两位数乘除三位数 (c22) | extrait |
+| Diviser un grand nombre | 10 ans, CM1 : division posée par un nombre à un chiffre (f3) | 10 ans, cycle 3 : nombres jusqu’à 100 000 (l26) | 10 ans, 3e et 4e années : 两位数乘除三位数 (c22) | extrait |
+| Les moitiés | non vérifié | non vérifié | non vérifié | — |
+| Trouver le nombre qui manque | non vérifié | non vérifié | non vérifié | — |
+| Multiplier par 10 et par 100 | non vérifié | non vérifié | non vérifié | — |
+| La fraction d’une quantité | 11 ans, CM2 : calculer des fractions de quantités (f3) | non vérifié | non vérifié | extrait |
+| Additions de fractions de même dénominateur | 10 ans, CM1 : fractions de même dénominateur (f3) | 12 ans, cycle 4 : addition et soustraction de fractions (l11) | 10 ans, 3e et 4e années : 同分母分数的加减 (c22) | extrait |
+| Fractions égales | non vérifié | 12 ans, cycle 4 : établir des fractions équivalentes (l11) | non vérifié | extrait |
+| Additions de fractions différentes | 13 ans, 5e : dénominateurs quelconques (f5) | 12 ans, cycle 4 : réduire pour additionner et soustraire (l11) | 12 ans, 5e et 6e années : 分数的四则运算 (c22) | extrait |
+| Multiplier des fractions | 14 ans, 4e : les quatre opérations sur les rationnels (f4e) | 12 ans, cycle 4 : multiplication des fractions (l11) | 12 ans, 5e et 6e années : 分数的四则运算 (c22) | extrait |
+| Diviser des fractions | 14 ans, 4e : les quatre opérations sur les rationnels (f4e) | non vérifié | 12 ans, 5e et 6e années : 分数的四则运算 (c22) | extrait |
+| Additions et soustractions à virgule | 10 ans, CM1 : poser des additions et des soustractions de décimaux (f3) | 10 ans, cycle 3 : additionner et soustraire des décimaux (l11) | 10 ans, 3e et 4e années : 一位小数的加减 (c22) | extrait |
+| Décimaux multipliés ou divisés par 10 | non vérifié | non vérifié | non vérifié | — |
+| Multiplier un nombre à virgule | 11 ans, CM2 : un décimal par un nombre entier (f3) | non vérifié | 12 ans, 5e et 6e années : 小数的四则运算 (c22) | extrait |
+| L’ordre des opérations et les parenthèses | non vérifié | non vérifié | 12 ans, 5e et 6e années : 混合运算 (c22) | extrait |
+| Les pourcentages | 12 ans, 6e : appliquer un pourcentage à un nombre (f3) | 14 ans, 6e du secondaire : calculer des pourcentages (ls) | 12 ans, 5e et 6e années : 理解百分数的意义 (le sens, pas le calcul) (c22) | extrait |
+| La proportionnalité | 12 ans, 6e : résoudre un problème de proportionnalité (f6) | 12 ans, cycle 4 : problème de proportionnalité (le) | non vérifié | extrait |
+| Les probabilités simples | 12 ans, 6e : probabilités dans des cas simples (f6) | non vérifié | 15 ans, 7e à 9e année : 随机事件的概率 (c22) | extrait |
+| Ajouter et enlever des nombres négatifs | 13 ans, 5e : additionner et soustraire des relatifs (f5) | non vérifié | 15 ans, 7e à 9e année : 有理数的运算 (c22) | extrait |
+| Multiplier et diviser des nombres négatifs | 14 ans, 4e : produits et quotients de relatifs (f4e) | non vérifié | 15 ans, 7e à 9e année : 有理数的运算 (c22) | extrait |
+| Les carrés et les cubes | 13 ans, 5e : carrés de 0 à 12, notation du carré et du cube (f5) | non vérifié | non vérifié | extrait |
+| Les puissances | 14 ans, 4e : puissances d’un nombre et de 10 (f4e) | non vérifié | non vérifié | extrait |
+| Remplacer une lettre par un nombre | 13 ans, 5e : valeur d’une expression littérale (f5) | non vérifié | 15 ans, 7e à 9e année : 代数式 (c22) | extrait |
+| Développer une expression | 13 ans, 5e : k(a + b) = ka + kb (f5) | non vérifié | non vérifié | extrait |
+| Les équations du premier degré | 14 ans, 4e : résoudre une équation du premier degré (f4e) | 16 ans, 4e du secondaire : équations linéaires (ls) | 15 ans, 7e à 9e année : 方程 (c22) | extrait |
+| Les racines carrées | 14 ans, 4e : carrés parfaits jusqu’à 144, racine carrée (f4e) | 14 ans, 6e du secondaire : opération inverse du carré (ls) | non vérifié | extrait |
+| Le théorème de Pythagore | 14 ans, 4e : la racine carrée avec Pythagore (f4e) | non vérifié | non vérifié | extrait |
+| Augmenter ou baisser d’un pourcentage | 15 ans, 3e : une hausse de 5 % multiplie par 1,05 (f3e) | non vérifié | non vérifié | extrait |
+| Les fonctions affines | 15 ans, 3e : image et antécédent (f3e) | 16 ans, 4e du secondaire : fonctions affines (ls) | 15 ans, 7e à 9e année : 函数 (c22) | extrait |
+| Le coefficient d’une fonction affine | non vérifié | 16 ans, 4e du secondaire : fonctions affines (ls) | non vérifié | extrait |
+| Équations comme x² = 49 | 15 ans, 3e : équations x² = a (f3e) | 16 ans, 4e du secondaire : équations a·xⁿ = b (ls) | non vérifié | extrait |
+| Équations « produit égal à zéro » | 15 ans, 3e : équations produits (f3e) | non vérifié | non vérifié | extrait |
+| Probabilités à deux épreuves | 15 ans, 3e : une ou deux épreuves (f3e) | non vérifié | non vérifié | extrait |
+| Le carré d’une somme | non vérifié | non vérifié | non vérifié | — |
+| Les équations du second degré | 17 ans, première, spécialité : discriminant, racines (fl) | non vérifié | non vérifié | extrait |
+| Les suites | 17 ans, première, spécialité : terme général, 1 + 2 + … + n (fl) | non vérifié | 18 ans, lycée : 数列 (cl) | extrait |
+| Les dérivées | 17 ans, première, spécialité : dérivées de x² et de x³ (fl) | non vérifié | 18 ans, lycée : 一元函数导数及其应用 (cl) | extrait |
+
+### Lecture et langues
+
+| Notion | France | Luxembourg | Chine | Lu |
+|---|---|---|---|---|
+| Lire les lettres et les sons | 7 ans, CP : lire tous les sons, même les plus complexes (ff) | 8 ans, cycle 2 : langue d’alphabétisation au choix : allemand ou français (l26) | non vérifié | extrait |
+| Lire un texte | 8 ans, CE1 : 90 mots par minute (30 en fin de CP) (ff) | 8 ans, cycle 2 : niveau A1.2 dans la langue d’alphabétisation (l26) | non vérifié | extrait |
+| Écrire à la main | 8 ans, CE1 : copier trois ou quatre phrases lisibles (ff) | non vérifié | non vérifié | extrait |
+| Lire et tracer les caractères chinois | non vérifié | non vérifié | 8 ans, 1re et 2e années : reconnaître 1 600 caractères, en écrire 800 (cy) | extrait |
+| Orthographe, grammaire et mots | non vérifié | non vérifié | non vérifié | — |
+| Allemand | non vérifié | 8 ans, cycle 2 : A1.1 en deuxième langue, si l’alphabétisation est en français (l26) | non vérifié | extrait |
+| Anglais, espagnol et bonjour du monde | non vérifié | non vérifié | non vérifié | — |
+
+### Sciences et nature
+
+| Notion | France | Luxembourg | Chine | Lu |
+|---|---|---|---|---|
+| La matière et les états de l’eau | 9 ans, cycle 2 : reconnaître les trois états et les changements d’état de l’eau (fm) | non vérifié | non vérifié | extrait |
+| Les animaux et les plantes | 9 ans, cycle 2 : le monde vivant, ses interactions, sa diversité, le respecter (fm) | non vérifié | non vérifié | extrait |
+| Les circuits électriques | 9 ans, cycle 2 : réaliser des circuits simples, sans danger (fm) | non vérifié | non vérifié | extrait |
+| Les objets et les machines | 12 ans, cycle 3 : décrire un objet technique, ses fonctions, ses matériaux (fm) | non vérifié | non vérifié | extrait |
+| Le corps et la santé | non vérifié | non vérifié | non vérifié | — |
+| La Terre, l’espace et le passé lointain | non vérifié | non vérifié | non vérifié | — |
+| La lumière, les couleurs et les idées de sciences | non vérifié | non vérifié | non vérifié | — |
+| Internet | non vérifié | non vérifié | non vérifié | — |
+
+### Le monde
+
+| Notion | France | Luxembourg | Chine | Lu |
+|---|---|---|---|---|
+| Le jour, l’heure et le calendrier | 9 ans, cycle 2 : le jour et la nuit, lire l’heure et les dates (fm) | non vérifié | non vérifié | extrait |
+| Se repérer sur un plan, une carte, un globe | 9 ans, cycle 2 : situer un lieu sur une carte ou un globe (fm) | non vérifié | non vérifié | extrait |
+| Le passé des hommes | non vérifié | non vérifié | non vérifié | — |
+| Les pays et leurs habitudes | non vérifié | non vérifié | non vérifié | — |
+| Vivre ensemble | non vérifié | non vérifié | non vérifié | — |
+| Dessiner et regarder des œuvres | non vérifié | non vérifié | non vérifié | — |
+
+### Musique
+
+| Notion | France | Luxembourg | Chine | Lu |
+|---|---|---|---|---|
+| Écouter la musique et en parler | 12 ans, cycle 3 : dire et défendre son avis sur une musique (fm) | non vérifié | non vérifié | extrait |
+| Le rythme et les notes | non vérifié | non vérifié | non vérifié | — |
