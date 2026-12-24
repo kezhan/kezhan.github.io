@@ -1,4 +1,25 @@
 # Nous n'irons plus au bois
+# le refrain, le même après chaque couplet
+_R = dict(
+    fr="""En- trez dans la | dan- se, | voy- ez com- me~on | dan- se.
+        Sau- tez, | dan- sez, | em- bras- sez qui | vous vou- drez.""",
+    en="""Come and join the | dan- cing, | see how we are | dan- cing.
+        Jump up, | dance round, | kiss who- ev- er | you like best.""",
+    it="""En- tra nel- la | dan- za, | guar- da qui che | dan- za.
+        Sal- ta, | dan- za, | e ba- cia chi | tu vor- rai.""",
+    lb="""Kommt all mat eis | dan- zen, | kuckt wéi mir hei | dan- zen.
+        Sprangt hei, | danzt hei, | an dréckt, wien dir | dré- cke wëllt.""",
+    de="""Kommt he- rein zum | Tan- ze, | seht nur, wie wir | tan- zen.
+        Springt nur, | tanzt nur, | und küsst, wen ihr | küs- sen wollt.""",
+    zh="""快 来 一 起 | 跳 舞， | 看 我 们 在 | 跳 舞。
+        跳 吧， | 舞 吧， | 亲 亲 你 喜 | 欢 的 人。""",
+)
+
+
+def _c(**k):
+    return {l: t + '\n        ' + _R[l] for l, t in k.items()}
+
+
 CHANSON = dict(
   titre="Nous n'irons plus au bois",
   dessin='🌳',
@@ -55,6 +76,68 @@ CHANSON = dict(
         快 来 一 起 | 跳 舞， | 看 我 们 在 | 跳 舞。
         跳 吧， | 舞 吧， | 亲 亲 你 喜 | 欢 的 人。""",
   ),
+  couplets=[
+    _c(fr="""La bel- le que | voi- là, | la lais- s'rons- nous | dan- ser~?
+        Mais les lau- riers | du bois, | les lais- s'rons- nous | fa- _ | ner~?""",
+       en="""The pret- ty maid- | en here, | shall we let her | dance on?
+        And lau- rels in | the wood, | shall we let them | all _ | fade?""",
+       it="""La bel- la che | sta qua, | la la- sce- rem | dan- zar?
+        E l'al- lo- ro | lag- giù, | lo la- sce- rem | sfio- _ | rir?""",
+       lb="""Dat schéint Meed- chen, | dat hei, | loos- se mer et | dan- zen?
+        An de Lor- ber | am Bësch, | soll deen e- lo | dré- che | ginn?""",
+       de="""Das schö- ne Mäd- | chen hier, | soll es denn tan- | zen gehn?
+        Der Lor- beer dort | im Wald, | soll er denn welk | und dürr | sein?""",
+       zh="""这 位 美 丽 | 姑 娘， | 让 她 来 跳 | 舞 吗？
+        林 中 那 些 | 月 桂， | 难 道 让 它 | 都 枯 | 萎？"""),
+    _c(fr="""Non, cha- cu- ne~à | son tour | i- ra les ra- | mas- ser.
+        Si la ci- ga- | le~y dort, | ne faut pas la | bles- _ | ser.""",
+       en="""No, each one in | her turn | will ga- ther them | a- gain.
+        If the ci- ca- | da sleeps, | we must do her | no _ | harm.""",
+       it="""No, o- gnu- na | ver- rà | a co- glier- lo | per sé.
+        Se la ci- ca- | la~è lì | che dor- me: non | far- le | mal.""",
+       lb="""Nee, jidd- er- een | kënnt drun | a geet e sam- | me- len.
+        Wann d'Zi- kad do | nach schléift, | dann dot hir jo | net _ | wéi.""",
+       de="""Nein, je- de kommt | mal dran | und sam- melt ihn | dann ein.
+        Schläft die Zi- ka- | de dort, | tut ihr bit- te | ja nicht | weh.""",
+       zh="""不， 人 人 轮 | 流 去， | 把 月 桂 拾 | 起 来。
+        如 果 蝉 在 | 睡 觉， | 千 万 不 要 | 伤 害 | 它。"""),
+    _c(fr="""Le chant du ros- | si- gnol | la vien- dra ré- | veil- ler,
+        et aus- si la | fau- vette | a- vec son doux | go- _ | sier.""",
+       en="""The night- in- gale | will sing | and wake her with | his song,
+        the war- bler too | will come, | sing- ing with her | gen- tle | voice.""",
+       it="""L'u- si- gno- lo | can- tor | la sve- glie- rà | co- sì,
+        poi la ca- pi- | ne- ra | con la vo- ce | tut- ta | d'or.""",
+       lb="""D'Nuech- te- gall séngt | hiert Lidd | a mécht se nees | waak- reg,
+        an och de klen- | ge Vull | mat der léi- wer | schéi- ner | Stëmm.""",
+       de="""Der Sang der Nach- | ti- gall | weckt sie dann wie- | der auf,
+        die Gras- mü- cke | da- zu | mit der zar- ten | Stim- me | auch.""",
+       zh="""夜 莺 唱 起 | 歌 来， | 会 把 它 来 | 唤 醒，
+        还 有 那 只 | 小 莺， | 歌 喉 甜 美 | 又 动 | 听。"""),
+    _c(fr="""Et Jean- ne la | ber- gère | a- vec son blanc | pa- nier,
+        al- lant cueil- lir | la fraise | et la fleur d'é- | glan- _ | tier.""",
+       en="""And Joan the shep- | herd- ess | with bas- ket white | and neat
+        goes pick- ing straw- | ber- ries | and wild ro- ses | from the | briar.""",
+       it="""E Gian- na pa- | sto- ra | col bian- co suo | pa- nier
+        le fra- go- le~a | cer- car | e del- le ro- | se~il bel | fior.""",
+       lb="""D'Schéi- fe- rin Jeanne | kënnt och | mat hi- rem wäi- | sse Kuerf
+        a pléckt Äerd- bier | fir eis, | Rou- se vun der | wël- ler | Heck.""",
+       de="""Jo- han- na, Schä- | fe- rin, | mit ih- rem wei- | ßen Korb,
+        sie pflückt die Erd- | beern ab, | Blü- ten auch vom | Ro- sen- | strauch.""",
+       zh="""牧 羊 姑 娘 | 让 娜， | 提 着 白 色 | 篮 子，
+        去 采 红 红 | 草 莓， | 还 有 野 蔷 | 薇 的 | 花。"""),
+    _c(fr="""Ci- ga- le, ma | ci- gale, | al- lons, il faut | chan- ter,
+        car les lau- riers | du bois | sont dé- jà re- | pous- _ | sés.""",
+       en="""Ci- ca- da, sing | for me, | come on, now you | must sing,
+        be- cause the lau- | rel trees | have al- rea- dy | grown a- | gain.""",
+       it="""Ci- ca- la,~o ci- | ca- la, | an- dia- mo, su, | can- tiam,
+        per- ché nel bo- | sco, sai, | già l'al- lo- ro | ri- spun- | tò.""",
+       lb="""Zi- kad, o léif | Zi- kad, | komm, sang, e- lo | ass Zäit,
+        well de Lor- ber | am Bësch | wiisst e- lo nees | frësch a | gréng.""",
+       de="""Zi- ka- de, komm | he- raus, | nun sing, es ist | so weit,
+        denn dort im Wald, | da wächst | Lor- beer wie- der | frisch und | grün.""",
+       zh="""蝉 儿， 我 的 | 蝉 儿， | 来 吧， 该 歌 | 唱 了，
+        因 为 林 中 | 月 桂， | 已 经 重 新 | 长 出 | 来。"""),
+  ],
   niveaux={
     # La main gauche roule en croches
     8: dict(pedale=True,
