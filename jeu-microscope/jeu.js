@@ -63,7 +63,7 @@
   var etat = { ecran: 'accueil', age: 0, mission: null, file: [], acquis: 0, tour: null, scene: null, depuis: 0, source: null, rate: false, verrou: false, attend: null, quand: 0, dit: '' };
   var minuteries = [];
   function plusTard(f, ms) { var id = setTimeout(function () { minuteries.splice(minuteries.indexOf(id), 1); f(); }, ms); minuteries.push(id); return id; }
-  function ranger1() { if (etat.scene) { etat.scene.detruire(); etat.scene = null; } }
+  function ranger1() { $('#vitrine').innerHTML = ''; if (etat.scene) { etat.scene.detruire(); etat.scene = null; } }
   function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; taire(); ranger1(); etat.verrou = false; etat.attend = null; }
   function montrer(nom) {
     etat.ecran = nom; etat.depuis = performance.now(); document.body.dataset.ecran = nom;
@@ -362,6 +362,6 @@
   window.addEventListener('pagehide', taire);
 
   // pour les essais automatiques : où en est-on, et quelle est la bonne réponse
-  window.Micro = { etat: function () { var t = etat.tour; return { ecran: etat.ecran, age: etat.age, mission: etat.mission && etat.mission.id, acquis: etat.acquis, but: etat.mission && etat.mission.but, verrou: etat.verrou, attend: !!etat.attend, type: t && t.type, bon: t && t.bon, suite: t && t.suite, scene: etat.scene && etat.scene.etat ? etat.scene.etat() : null }; } };
+  window.Micro = { etat: function () { var t = etat.ecran === 'jeu' ? etat.tour : null; return { ecran: etat.ecran, age: etat.age, mission: etat.mission && etat.mission.id, acquis: etat.acquis, but: etat.mission && etat.mission.but, verrou: etat.verrou, attend: !!etat.attend, type: t && t.type, bon: t && t.bon, suite: t && t.suite, scene: etat.scene && etat.scene.etat ? etat.scene.etat() : null }; } };
   accueil();
 })();

@@ -70,11 +70,12 @@
     hote.className = 'instrument plongee' + (libre ? ' libre' : '');
     var s = Champ(hote, function (c, R, tt, dt) {
       if (!jeu.calme()) {
-        var vise = tient || (reste > 0 ? 1 : 0); if (!tient && reste > 0) reste -= dt; v += (vise * 1.25 - v) * Math.min(1, dt * 7); if (Math.abs(v) < 0.004) v = 0; if (v) avancer(v * dt);
+        var vise = tient || (reste > 0 ? 1 : 0); if (reste > 0) reste -= dt; v += (vise * 1.25 - v) * Math.min(1, dt * 7); if (Math.abs(v) < 0.004) v = 0; if (v) avancer(v * dt);
       }
       touches = []; V.monde(c, monde, champ, R, jeu.calme() ? 0 : tt, touches); regle(c, R, champ, s.dpr);
       if (marque) { var m = marque.t ? touches.filter(function (q) { return q.type === marque.t; }).sort(function (a, b) { return Math.hypot(a.x - marque.x, a.y - marque.y) - Math.hypot(b.x - marque.x, b.y - marque.y); })[0] : null; if (m) { var mx = m.x2 === undefined ? m.x : marque.x, my = m.x2 === undefined ? m.y : marque.y; if (m.type === 'nervure') { mx = marque.x; my = marque.y; } anneau(c, mx, my, borne(m.r * 1.25, 16 * s.dpr, R * 0.6), s.dpr); } }
     });
+    (function prepare() { var fini = false, n = setTimeout(function () { if (!fini && (s.R ? (libre || monde === 'feuille') && V.preparer(s.R) : true)) prepare(); }, 160); coupe.push(function () { fini = true; clearTimeout(n); }); })();   // les étages lourds de la feuille, peints d'avance, un par un
     function avancer(d) {
       champ = borne(champ * Math.exp(-d), libre ? 40 : but, libre ? t.max : t.de); if (panneau) maj();
       if (!libre && !arrive && champ <= but * 1.001) { arrive = true; v = tient = reste = 0; plus.disabled = true; plus.classList.add('fini'); if (questions) { questions.hidden = false; plus.hidden = true; } oc.classList.add('cherche'); jeu.son.arrive(); }
@@ -113,7 +114,9 @@
     s.anime(!jeu.calme());
     return { detruire: function () { coupe.forEach(function (f) { f(); }); s.detruire(); }, etat: function () {
       var b = oc.getBoundingClientRect(), R = b.width / 2, q = touches.filter(function (z) { return z.type === t.cible && Math.hypot(z.x, z.y) < s.R * 0.8; }).sort(function (a, b) { return Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y); })[0];
-      return { arrive: arrive, champ: champ, monde: monde, cible: q && [b.left + R + q.x / s.dpr, b.top + R + q.y / s.dpr] };
+      var vide = null, i, x, y, T = touches.filter(function (z) { return z.type === t.cible; });   // un endroit loin de toute bonne réponse, pour se tromper exprès
+      for (i = 0; i < 400 && !vide && t.cible; i++) { x = Math.cos(i * 2.4) * Math.sqrt(i / 400) * s.R * 0.85; y = Math.sin(i * 2.4) * Math.sqrt(i / 400) * s.R * 0.85; if (T.every(function (z) { return distance([x, y], z) > 34 * s.dpr; })) vide = [b.left + R + x / s.dpr, b.top + R + y / s.dpr]; }
+      return { arrive: arrive, champ: champ, monde: monde, vide: vide, cible: q && [b.left + R + q.x / s.dpr, b.top + R + q.y / s.dpr] };
     } };
   }
 

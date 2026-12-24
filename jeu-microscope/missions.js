@@ -53,7 +53,7 @@
   function vueDe(o) { return o === 'feuille' ? 'vue:nervures' : 'vue:' + o; }   // « vue: » = l'image de près, quand le même mot désigne aussi l'objet
   var GENRE = { fourmi: 'e', pomme: 'e', maison: 'e', coccinelle: 'e', fraise: 'e', paramecie: 'e', chat: '', arbre: '', ballon: '', elephant: '' };
   function plus(id, t) { return maj(NOMS[id]) + ' est ' + (GENRE[id] ? 'la' : 'le') + ' plus ' + t + GENRE[id]; }
-  function rang4(a, b, c) { return { type: 'ordre', texte: 'Range du plus petit au plus grand.', suite: [a, b, c], fait: plus(a, 'petit') + '. ' + plus(c, 'grand') + '.' }; }
+  function rang4(a, b, c) { return { type: 'ordre', texte: 'Range du plus petit au plus grand.', suite: [a === 'paramecie' ? 'vue:' + a : a, b, c], fait: plus(a, 'petit') + '. ' + plus(c, 'grand') + '.' }; }
   var NAGE = {
     paramecie: 'La paramécie nage avec ses cils : des petits poils qui rament.', daphnie: 'La daphnie avance par petits bonds.',
     rotifere: 'Le rotifère a deux couronnes de cils. On dirait des roues !', euglene: 'L’euglène nage grâce à son long fil.'

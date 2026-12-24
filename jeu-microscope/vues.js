@@ -420,6 +420,15 @@
     if (touches) for (j = 0; j <= 60; j++) touches.push({ type: 'nervure', grosse: 1, x: (x0 + L * j / 60 + FX) * s, y: FY * s, r: 700 * s });
   }
   var CEL = 26, COX = 4, COY = 15;   // côté d'une cellule (donc environ 45 µm de large) et position de la grille
+  var ETAGES = [1700, 1140, 765, 515, 345], toiles = { R: 0, l: [] };
+  function etage(champ) { for (var i = 0; i < ETAGES.length - 2 && champ <= ETAGES[i + 1]; i++); return i; }
+  function peintEtage(i, R) {
+    if (toiles.R !== R) toiles = { R: R, l: [] }; if (toiles.l[i]) return toiles.l[i];
+    var k = document.createElement('canvas'), r = R * 1.2, c, m = Math.sqrt(ETAGES[i] * ETAGES[i + 1]); k.width = k.height = Math.ceil(2 * r); c = k.getContext('2d'); c.translate(k.width / 2, k.width / 2);
+    cellules(c, m, r, 2 * r / ETAGES[i], ETAGES[i] / 2 * 1.04, 1, null); return (toiles.l[i] = k);
+  }
+  function poseEtage(c, i, R, champ) { var k = peintEtage(i, R), l = R * ETAGES[i] / champ; c.drawImage(k, -l, -l, 2 * l, 2 * l); }
+  function preparer(R) { for (var i = 0; i < ETAGES.length - 1; i++) if (toiles.R !== R || !toiles.l[i]) { peintEtage(i, R); return true; } return false; }   // un étage à la fois ; faux quand tout est prêt
   function mondeFeuille(c, champ, R, t, touches) {
     var s = 2 * R / champ, demi = champ / 2 * 1.04, i, a, p, k;
     if (champ > 45000) {
@@ -438,7 +447,10 @@
       a = fondu(champ, 14000, 6000) * (1 - hc); if (a > 0) { c.globalAlpha = a; reseau(c, demi, 330, 0.6, 60, 90, s, '#86c44c', max(0.5, 34 * s)); c.globalAlpha = 1; if (touches && champ < 14000) mailles(demi, 1500, 700, 300, function (q, r) { p = sommet(q, r, 0, 1500, 0.55); [[q + 1, r - 1], [q, r - 1], [q + 1, r - 2]].forEach(function (v) { var b = sommet(v[0], v[1], 1, 1500, 0.55); touches.push({ type: 'nervure', x: (p[0] + 700) * s, y: (p[1] + 300) * s, x2: (b[0] + 700) * s, y2: (b[1] + 300) * s, r: 65 * s }); }); }); }
       a = fondu(champ, 5000, 2400) * (1 - hc); if (a > 0) { c.globalAlpha = a; c.fillStyle = 'rgba(28,104,34,.5)'; c.beginPath(); k = demi / 26; for (i = 0; i < 700; i++) { var gx = (h(i, 21) * 2 - 1) * 2600, gy = (h(i, 22) * 2 - 1) * 2600; if (abs(gx) < demi && abs(gy) < demi) { c.moveTo(gx * s, gy * s); c.arc(gx * s, gy * s, 26 * s, 0, PI2); } } c.fill(); c.globalAlpha = 1; }
     }
-    if (hc > 0) cellules(c, champ, R, s, demi, hc, touches);
+    if (hc > 0 && champ > 348) {   // des centaines de cellules immobiles : peintes une fois par étage, puis seulement agrandies
+      i = etage(champ); k = ETAGES[i] / ETAGES[i + 1]; p = Math.log(ETAGES[i] / champ) / Math.log(k) / 0.35; if (i > 0 && p < 1) { c.globalAlpha = hc; poseEtage(c, i - 1, R, champ); } c.globalAlpha = hc * (i > 0 ? min(1, p) : 1); poseEtage(c, i, R, champ); c.globalAlpha = 1;
+      if (touches) mailles(demi, CEL, COX, COY, function (q, r) { var x = CEL * 1.732 * (q + r / 2) + COX, y = CEL * 1.5 * r + COY; if (Math.hypot(x, y) < demi) touches.push({ type: 'cellule', x: x * s, y: y * s, r: CEL * 0.86 * s }); });
+    } else if (hc > 0) cellules(c, champ, R, s, demi, hc, touches);
   }
   function coins(q, r) { return [sommet(q, r, 0, CEL, 0.42), sommet(q + 1, r - 1, 1, CEL, 0.42), sommet(q, r + 1, 0, CEL, 0.42), sommet(q, r, 1, CEL, 0.42), sommet(q - 1, r + 1, 0, CEL, 0.42), sommet(q, r - 1, 1, CEL, 0.42)]; }
   function bord(k, cx, cy, u, d) { var i = Math.floor(u) % 6, f = u - Math.floor(u), a = k[i], b = k[(i + 1) % 6], x = a[0] + (b[0] - a[0]) * f + COX, y = a[1] + (b[1] - a[1]) * f + COY; return [cx + (x - cx) * d, cy + (y - cy) * d, Math.atan2(b[1] - a[1], b[0] - a[0])]; }
@@ -464,7 +476,7 @@
       c.fillStyle = '#4c9d3b'; c.beginPath(); L.forEach(function (l) { chloros(l[0], l[1]).ch.forEach(function (p, i) { if (champ > 1000 && i % 2) return; var x = p[0] * s, y = p[1] * s, r = 2.7 * s * (champ > 1000 ? 1.4 : 1); c.moveTo(x + r, y); c.arc(x, y, r, 0, PI2); }); }); c.fill();
     }
     if (champ <= 700) L.forEach(function (l) {
-      var o = chloros(l[0], l[1]); if (champ <= 330) o.ch.forEach(function (p) { chloroplaste(c, p[0] * s, p[1] * s, 2.9 * s, p[2], champ < 130); if (touches) touches.push({ type: 'chloroplaste', x: p[0] * s, y: p[1] * s, r: 2.9 * s }); });
+      var o = chloros(l[0], l[1]); if (champ <= 330) o.ch.forEach(function (p) { if (Math.hypot(p[0], p[1]) > demi + 4) return; chloroplaste(c, p[0] * s, p[1] * s, 2.9 * s, p[2], champ < 130); if (touches) touches.push({ type: 'chloroplaste', x: p[0] * s, y: p[1] * s, r: 2.9 * s }); });
       noyau(c, o.n[0] * s, o.n[1] * s, 4 * s); if (touches) touches.push({ type: 'noyau', x: o.n[0] * s, y: o.n[1] * s, r: 4 * s });
     });
     c.lineJoin = 'round'; reseau(c, demi, CEL, 0.42, COX, COY, s, '#5f8f33', max(0.7, 2.6 * s)); if (champ < 600) reseau(c, demi, CEL, 0.42, COX, COY, s, '#b7d879', 1.5 * s);
@@ -575,6 +587,6 @@
   }
 
   function peindre(c, id, R, t) { if (!V[id]) return; c.save(); if (!ENTIER[id]) c.scale(R, R); c.lineCap = c.lineJoin = 'round'; V[id](c, t || 0, R); c.restore(); }
-  var api = { peindre: peindre, bete: bete, monde: monde, lame: lame, planche: planche, flous: flous, spirogyre: spirogyre, fondClair: fondClair, poussieres: poussieres, flocon: flocon, existe: function (id) { return Object.prototype.hasOwnProperty.call(V, id); }, betes: Object.keys(B), PEUPLE: PEUPLE, liste: Object.keys(V) };
+  var api = { peindre: peindre, preparer: preparer, bete: bete, monde: monde, lame: lame, planche: planche, flous: flous, spirogyre: spirogyre, fondClair: fondClair, poussieres: poussieres, flocon: flocon, existe: function (id) { return Object.prototype.hasOwnProperty.call(V, id); }, betes: Object.keys(B), PEUPLE: PEUPLE, liste: Object.keys(V) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.Vues = api;
 })(typeof window !== 'undefined' ? window : this);
