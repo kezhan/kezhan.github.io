@@ -425,7 +425,7 @@ async function accidents(D) {
   const T = TAILLES[0];
   // a) touches très rapides sur la bonne réponse, puis partout : une seule réponse comptée, pas d'erreur
   {
-    const ou = 'touches rapides', page = await ouvrir(T, { nom: ou }); await choisirAge(page, '7'); await page.evaluate(() => window.__train.aller(1)); await libre(page);
+    const ou = 'touches rapides', page = await ouvrir(T, { nom: ou }); await choisirAge(page, '7'); await page.evaluate(() => window.__train.aller(3)); await libre(page);      // la table de 2
     const q = (await etat(page)).q, c = await centre(page, selPiece(q.a * q.b));
     for (let i = 0; i < 12; i++) await page.touchscreen.tap(c.x, c.y);
     await dort(page, 2800); const e = await etat(page); exige(e.qi === 1 && e.err === 0, ou, 'douze touches sur la bonne réponse = une seule réussite (qi = ' + e.qi + ', erreurs = ' + e.err + ')');
@@ -537,7 +537,7 @@ async function accidents(D) {
   {
     const ou = 'variété', page = await ouvrir(T, { nom: ou }); await choisirAge(page, '7');
     const r = await page.evaluate(() => { const T = window.__train, J = T.etat, places = [0, 0, 0, 0], tirages = {}, parQuestion = {};
-      for (let i = 0; i < 400; i++) { T.aller(1 + i % 3); J.file.forEach(q => { const p = q.choix.indexOf(q.a * q.b); places[p]++; (parQuestion[q.a + 'x' + q.b] = parQuestion[q.a + 'x' + q.b] || {})[p] = 1; }); tirages[J.file.map(q => q.a + 'x' + q.b).join()] = 1; }
+      for (let i = 0; i < 400; i++) { T.aller(3 + i % 3); J.file.forEach(q => { const p = q.choix.indexOf(q.a * q.b); places[p]++; (parQuestion[q.a + 'x' + q.b] = parQuestion[q.a + 'x' + q.b] || {})[p] = 1; }); tirages[J.file.map(q => q.a + 'x' + q.b).join()] = 1; }
       return { places, tirages: Object.keys(tirages).length, figees: Object.keys(parQuestion).filter(k => Object.keys(parQuestion[k]).length < 3).length }; });
     const total = r.places.reduce((a, b) => a + b, 0);
     exige(r.places.every(n => n / total > .19 && n / total < .31), ou, 'place de la bonne réponse sur 1200 questions : ' + r.places.map(n => Math.round(100 * n / total) + ' %').join(', '));
