@@ -191,7 +191,7 @@
     { info: 'Une vache a appris à lire !', img: 'vache', qui: 'Madame Tarin, fermière', quand: 'Cette semaine', ailleurs: 'Non, on ne le trouve nulle part', faible: 'ailleurs', dit: 'On ne trouve cette nouvelle nulle part ailleurs. On n’y croit pas tout de suite.' },
     { info: 'Les biscuits Crocolune sont les meilleurs du monde.', img: 'biscuit', qui: 'La marque qui vend ces biscuits', quand: 'Cette semaine', ailleurs: 'Oui, un client les aime aussi', faible: 'qui', dit: 'Celui qui vend les biscuits a envie que tu les achètes. Il ne dira pas de mal !' },
     { info: 'Demain, toute l’école va au zoo.', img: 'ecole', qui: 'Un message sans nom', quand: 'Ce matin', ailleurs: 'Oui, le zoo attend des classes demain', faible: 'qui', dit: 'On ne sait pas qui a écrit. On demande à la maîtresse ou au maître.' },
-    { info: 'Ce savon rend les cheveux invisibles.', img: 'savon', qui: 'Quelqu’un qui cache son nom', quand: 'Aujourd’hui', ailleurs: 'Oui, une vidéo montre un tour pareil', faible: 'qui', dit: 'Quand quelqu’un cache son nom, on se méfie de ce qu’il raconte.' }
+    { info: 'Les baskets Zoomix font courir plus vite.', img: 'basket', qui: 'La marque qui vend ces baskets', quand: 'Ce mois-ci', ailleurs: 'Oui, un coureur les aime aussi', faible: 'qui', dit: 'La marque veut vendre ses baskets. On demande plutôt à quelqu’un qui ne vend rien.' }
   ];
 
   /* 7 ans : les photos truquées. Les zones sont en unités du dessin (160 sur 100) */
@@ -214,7 +214,7 @@
       { z: [8, 12, 38, 38], dit: 'La montagne est normale, et son reflet aussi.' },
       { z: [118, 10, 34, 40], dit: 'Le sapin est normal, et son reflet aussi.' }] },
     { id: 'enseigne', nom: 'La photo du magasin', zones: [
-      { z: [30, 8, 100, 20], ok: 1, dit: 'Le mot est mal écrit ! Les machines à images mélangent parfois les lettres.' },
+      { z: [20, 3, 100, 26], ok: 1, dit: 'Le mot est mal écrit ! Les machines à images mélangent parfois les lettres.' },
       { z: [28, 38, 42, 36], dit: 'Les pains dans la vitrine sont normaux.' },
       { z: [84, 36, 30, 56], dit: 'La porte est normale : une poignée, une vitre.' },
       { z: [122, 46, 32, 46], dit: 'Le petit arbre dans son pot est normal.' }] },
@@ -243,10 +243,11 @@
     { img: 'puzzle', tag: 'Jeu', titre: 'La devinette du jour', txt: 'Qu’est-ce qui a des dents et ne mord pas ?', dit: 'C’est une devinette, pas une publicité. (Réponse : le peigne !)' },
     { img: 'planete', tag: 'Article', titre: 'Les anneaux de Saturne', txt: 'Ils sont faits de glace et de cailloux.', dit: 'C’est un article : il t’apprend quelque chose, il ne vend rien.' },
     { img: 'livre', tag: 'Article', titre: 'La bibliothèque fête ses 50 ans', txt: 'Gâteau et contes samedi, entrée libre.', dit: 'C’est une nouvelle de la ville. Elle ne vend rien.' },
+    { img: 'violon', tag: 'Article', titre: 'Le violon', txt: 'Ses cordes chantent quand l’archet les frotte.', dit: 'C’est un article : il t’apprend quelque chose, il ne vend rien.' },
     { img: 'basket', pub: 1, tag: 'Publicité', titre: 'Baskets Zoomix', txt: 'Cours plus vite que tes copains !', dit: 'Le mot « Publicité » est écrit en petit. Et des chaussures ne font pas courir plus vite !' },
     { img: 'biscuit', pub: 1, tag: 'Sponsorisé', titre: 'Le goûter des champions', txt: 'Les vrais champions mangent Crocolune.', dit: '« Sponsorisé » veut dire : la marque a payé pour être ici.' },
     { img: 'robot', pub: 1, tag: 'Annonce', titre: 'Robi, le robot rigolo', txt: 'Plus que 2 jours ! Demande-le vite.', dit: '« Annonce », et « demande-le vite » : on te presse pour que tu achètes.' },
-    { img: 'crepe', pub: 2, tag: 'Recette', titre: 'Gâteau au Choco-Zoum', txt: 'En partenariat avec Choco-Zoum.', dit: '« En partenariat » : la marque a payé cette recette. C’est de la publicité.' },
+    { img: 'gateau', pub: 2, tag: 'Recette', titre: 'Gâteau au Choco-Zoum', txt: 'En partenariat avec Choco-Zoum.', dit: '« En partenariat » : la marque a payé cette recette. C’est de la publicité.' },
     { img: 'cubes', pub: 2, tag: 'Article', titre: 'On a testé les cubes Plok', txt: 'Article payé par Plok. Ils sont géniaux !', dit: '« Article payé par Plok » : la marque a payé pour qu’on en dise du bien.' },
     { img: 'velo', pub: 2, tag: 'Jeu', titre: 'Gagne le vélo Vroumi', txt: 'Offert par Vroumi, en vente partout.', dit: 'Ce jeu sert à parler de la marque Vroumi : c’est de la publicité.' }
   ];
@@ -636,7 +637,7 @@
     d.phrases = q.s.map(function (x) { return { mot: x[0], ok: x[1] || 0, dit: x[2] || q.non }; });
   };
   FAIT.robot = function (d, rnd, vus) { d.q = piocher('robot', R.robot, 1, rnd, vus)[0]; d.savoir = d.q.pourquoi; };
-  M.concret = function (manche, rnd, vus) { var d = copie(manche); FAIT[d.t](d, rnd, vus); return d; };
+  M.concret = function (manche, rnd, vus) { var d = copie(manche); FAIT[d.t](d, rnd, vus); typo(d, []); return d; };
 
   /* ═════════ LA TYPOGRAPHIE : espaces insécables devant les signes doubles ═════════ */
   function typo(o, vu) {

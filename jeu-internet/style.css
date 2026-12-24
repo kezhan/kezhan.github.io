@@ -67,7 +67,7 @@ h1 .or { color: var(--or); }
 /* ───────── la carte de la ville ───────── */
 #carte { display: flex; flex-direction: column; gap: 6px; }
 .rang { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; color: #fff; text-shadow: 0 2px 0 rgba(42, 35, 80, .5); }
-.rang .im { width: max(38px, calc(var(--u) * 6)); height: max(34px, calc(var(--u) * 5.4)); }
+.rang .im { width: max(38px, calc(var(--u) * 6)); height: max(42px, calc(var(--u) * 6.6)); }
 .rang b { font-weight: 800; font-size: clamp(18px, calc(var(--u) * 2.9), 34px); margin-right: .5em; } .rang span { font-size: clamp(15px, calc(var(--u) * 2), 24px); }
 .rang p { display: flex; align-items: baseline; flex-wrap: wrap; }
 #plan { position: relative; flex: 1 1 0; min-height: 0; }
@@ -88,7 +88,7 @@ h1 .or { color: var(--or); }
 /* ───────── le jeu : la consigne, puis la scène ───────── */
 #jeu { display: flex; flex-direction: column; gap: max(8px, var(--u)); }
 #consigne { flex: none; display: flex; align-items: center; justify-content: center; gap: max(8px, calc(var(--u) * 1.2)); }
-#tete { flex: none; width: max(58px, calc(var(--u) * 9.4)); height: max(52px, calc(var(--u) * 8.4)); }
+#tete { flex: none; width: max(54px, calc(var(--u) * 9)); height: max(62px, calc(var(--u) * 10.4)); }
 #texte { position: relative; flex: 0 1 auto; min-width: 0; background: #fff; border: var(--trait) solid var(--bord); border-radius: var(--rayon); padding: .5em .9em; font-size: clamp(16px, calc(var(--u) * 2.35), 30px); line-height: 1.22; text-wrap: balance; min-height: 2.6em; display: flex; align-items: center; }
 #texte::before { content: ""; position: absolute; left: -11px; top: 50%; width: 15px; height: 15px; margin-top: -8px; background: inherit; border: solid var(--bord); border-width: 0 0 var(--trait) var(--trait); transform: rotate(45deg); }
 #texte.aide { background: #ffe3d6; } #texte.info { background: #e5f3ff; } #texte.su { background: #dff6dc; }
@@ -101,6 +101,7 @@ h1 .or { color: var(--or); }
 @media (orientation: landscape) and (max-height: 500px) {
   #jeu { flex-direction: row; }
   #consigne { flex: 0 0 clamp(160px, 25%, 250px); flex-direction: column; gap: 6px; }
+  #tete { width: 70px; height: 78px; }
   #texte { width: 100%; font-size: 15.5px; padding: .5em .7em; justify-content: center; text-align: center; min-height: 0; }
   #texte::before { left: 50%; top: -11px; margin: 0 0 0 -8px; border-width: var(--trait) 0 0 var(--trait); }
   #accueil { gap: 10px; } h1 { font-size: 46px; } h1 span { display: inline; }
@@ -123,7 +124,7 @@ h1 .or { color: var(--or); }
 .zone > * { flex: none; }
 .im { display: block; }
 .im > img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.boite > .im, .option > .im, .mobile > .im { flex: 1 1 0; min-height: 42%; width: 100%; min-width: 0; }
+.boite > .im, .option > .im, .mobile > .im, .g-lieux .cible > .im { flex: 1 1 0; min-height: 42%; width: 100%; min-width: 0; }
 .option > .im svg, .mobile > .im svg, .boite > .im svg { position: relative; }
 .mot { flex: none; max-width: 100%; overflow-wrap: break-word; }
 .option, .cible, .mobile, .btn { box-shadow: 0 4px 0 var(--bord); }
@@ -145,7 +146,7 @@ h1 .or { color: var(--or); }
 .t-tri .bac .im { min-height: 40%; } .bac[data-b="gentil"], .bac[data-b="seul"], .bac[data-b="vrai"], .bac[data-b="normal"], .bac[data-b="aide"], .bac[data-b="oui"], .bac[data-b="dire"], .bac[data-b="sans"] { background: #dcf3e0; }
 .bac[data-b="pas"], .bac[data-b="grand"], .bac[data-b="dessin"], .bac[data-b="piege"], .bac[data-b="pire"], .bac[data-b="non"], .bac[data-b="coffre"], .bac[data-b="ecran"] { background: #ffe4cf; }
 .reste { display: flex; gap: 6px; justify-content: center; }
-.reste i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; background: rgba(255, 255, 255, .25); } .reste i.ok { background: var(--or); }
+.reste i { width: 15px; height: 15px; border-radius: 50%; border: 2px solid #fff; background: rgba(255, 255, 255, .25); } .reste i.ok { background: var(--or); }
 .photo { border: 6px solid #fff; border-bottom-width: 12px; background: #fff; box-shadow: 0 2px 0 rgba(42, 35, 80, .35); height: 100%; aspect-ratio: 42 / 34; max-width: 100%; margin: 0 auto; }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .papier { height: 100%; aspect-ratio: 1; max-width: 100%; margin: 0 auto; background: #fff linear-gradient(rgba(79, 159, 232, .16) 1px, transparent 1px) 0 0 / 100% 14px; border: 2px dashed #b9b3d6; padding: 3%; }
@@ -174,8 +175,8 @@ h1 .or { color: var(--or); }
 .pour { font-size: .82em; } .pour b { color: var(--nuit); }
 
 /* réseau */
-.noeud { position: absolute; border-radius: 50%; background: var(--creme); border: var(--trait) solid var(--bord); padding: 9%; box-shadow: 0 4px 0 var(--bord); }
-.noeud .im { width: 100%; height: 100%; } .noeud.but { background: #fff0a8; } .noeud.passe { background: #c9f0c4; } .noeud.libre { background: #e5f3ff; }
+.noeud { position: absolute; border-radius: 50%; background: var(--creme); border: var(--trait) solid var(--bord); padding: 0; box-shadow: 0 4px 0 var(--bord); }
+.noeud .im { position: absolute; inset: 13%; } .noeud.but > .im:first-child { inset: 6% 6% 16%; } .noeud .hote { inset: auto -16% -12% auto; width: 58%; height: 58%; } .noeud.but { background: #fff0a8; } .noeud.passe { background: #c9f0c4; } .noeud.libre { background: #e5f3ff; }
 .porteur { position: absolute; pointer-events: none; z-index: 4; transition: transform .42s cubic-bezier(.4, 0, .3, 1); }
 .toile { inset: 0; } .toile .coupe { stroke-dasharray: none; }
 
@@ -191,7 +192,7 @@ h1 .or { color: var(--or); }
 /* la maison, le soir */
 .facade { background: #c9674f; border: var(--trait) solid var(--bord); border-radius: 10px 10px 0 0; } .toitmaison svg { width: 100%; height: 100%; }
 .piece { position: relative; border: max(4px, calc(var(--u) * .7)) solid #fff; outline: var(--trait) solid var(--bord); border-radius: 8px; overflow: hidden; padding: 0; background: #ffe37a; }
-.piece .im { position: absolute; inset: 14% 10% 0; } .piece.faux { background: #b9b2d8; }
+.piece .im { position: absolute; inset: 14% 10% 0; width: auto; } .piece.faux { background: #b9b2d8; }
 
 /* gestes */
 .geste { inset: 0; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 3); }
@@ -211,7 +212,7 @@ h1 .or { color: var(--or); }
 .vitrine { background: none; border: 0; padding: 0; overflow: visible; } .vitrine > .im { height: 100%; } .file { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 10px; } .file > span { position: relative; } .file .colis { width: 100%; height: 100%; } .file b { position: absolute; left: 0; width: 100%; top: 44%; text-align: center; color: var(--nuit); font-weight: 800; line-height: 1; }
 
 /* les mots, la clé */
-.reglette { display: flex; align-items: center; justify-content: center; gap: 8px; background: #fff; border: var(--trait) solid var(--bord); border-radius: 99px; padding: 6px 14px; } .t-passe .reglette { border-radius: var(--rayon); }
+#scene .reglette { overflow: hidden; flex-direction: row; box-shadow: none; display: flex; align-items: center; justify-content: center; gap: 8px; background: #fff; border: var(--trait) solid var(--bord); border-radius: 99px; padding: 6px 14px; } .t-passe .reglette { border-radius: var(--rayon); }
 .reglette > .im { flex: none; width: 46px; height: 46px; } .fente { flex: 1 1 0; min-width: 0; height: 100%; min-height: 40px; border: 2.500px dashed #a9a2cc; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: var(--f, 18px); line-height: 1.05; overflow: hidden; padding: 2px 4px; } .fente.ok { border-style: solid; border-color: var(--vert2); background: #dff6dc; } .fente .im { width: 100%; flex: 1 1 0; min-height: 0; }
 .bilan { color: #fff; text-align: center; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: clamp(16px, calc(var(--u) * 2.3), 28px); } .bilan b { font-weight: 800; color: var(--or); font-size: 1.25em; }
 .jauge { flex: 0 1 380px; height: max(20px, calc(var(--u) * 2.4)); border-radius: 99px; background: rgba(42, 35, 80, .5); border: 3px solid #fff; overflow: hidden; } .jauge i { display: block; height: 100%; width: 100%; transform-origin: 0 50%; transform: scaleX(.04); background: var(--rouge); transition: transform .4s, background-color .4s; border-radius: 99px; }

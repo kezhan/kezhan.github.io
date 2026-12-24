@@ -96,7 +96,7 @@
       if (o.cols && c !== o.cols) continue;
       var l = Math.ceil(n / c), a = (w - g * (c - 1)) / c, b = (h - g * (l - 1)) / l; if (a <= 0 || b <= 0) continue;
       a = Math.min(a, b * (o.rmax || 99), o.wmax || 9999); b = Math.min(b, a / (o.rmin || 0.01), o.hmax || 9999);
-      var note0 = a * b * (n % c && c < n ? 0.93 : 1); if (!mieux || note0 > mieux.note) mieux = { note: note0, cols: c, lignes: l, w: Math.floor(a), h: Math.floor(b) };
+      var note0 = a * b * (n % c && c < n ? 0.74 : 1); if (!mieux || note0 > mieux.note) mieux = { note: note0, cols: c, lignes: l, w: Math.floor(a), h: Math.floor(b) };
     }
     return mieux;
   }
@@ -571,7 +571,7 @@
 
   /* ═════════ la machine sûre d'elle : vrai ou faux, preuve à l'appui ═════════ */
   T.robot = {
-    debut: function (d) { sons.robot(); scene.innerHTML = '<span class="im machine">' + D.un('robot') + '</span><div class="boite dires"><span class="mot">« ' + d.q.dit + ' »</span><em>Sûr à 100 %</em></div><div class="boite preuves">' + im(d.q.img) + '<span class="mot">' + d.q.preuve + '</span></div><div class="zone"><button type="button" class="option" data-v="1">' + im('pouce') + '<span class="mot">C’est vrai</span></button><button type="button" class="option" data-v="0">' + im('corbeille') + '<span class="mot">C’est faux</span></button></div>'; },
+    debut: function (d) { sons.robot(); scene.innerHTML = '<span class="im machine">' + D.un('robot') + '</span><div class="boite dires"><span class="mot">« ' + d.q.dit + ' »</span><em>Sûr à 100 %</em></div><div class="boite preuves">' + im(d.q.img) + '<span class="mot">' + d.q.preuve + '</span></div><div class="zone"><button type="button" class="option" data-v="1">' + im('coche') + '<span class="mot">C’est vrai</span></button><button type="button" class="option" data-v="0">' + im('croix') + '<span class="mot">C’est faux</span></button></div>'; },
     place: function (w, h) {
       var m = $('.machine', scene), b = $('.dires', scene), p = $('.preuves', scene), z = $('.zone', scene);
       if (w > h * 1.1) { var g = w * 0.47, s = Math.min(h * 0.38, g * 0.36); cadre(m, 0, h * 0.02, s, s); cadre(b, s + 10, 0, g - s - 10, Math.max(s, 96)); var y = Math.max(s, 96) + 12; ranger(z, 0, y, g, h - y, { cols: 2, rmin: 0.8, rmax: 1.5, hmax: 220, f: 27 }); cadre(p, g + 14, 0, w - g - 14, h - 6); }

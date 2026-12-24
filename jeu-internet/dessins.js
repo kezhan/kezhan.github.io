@@ -48,7 +48,7 @@
       '<g class="aile-g">' + g(haut ? 'translate(24 72) rotate(128)' : 'translate(24 72)', p(aile, '#a8653a')) + '</g>' +
       '<g class="aile-d">' + g(haut ? 'translate(96 72) scale(-1 1) rotate(128)' : 'translate(96 72) scale(-1 1)', p(aile, '#a8653a')) + '</g></g>';
   };
-  D.tete = function (h) { return D.svg(D.chouette(h), '8 -6 104 92'); };
+  D.tete = function (h) { return D.svg(D.chouette(h), '6 -6 108 138'); };
   D.entiere = function (h, o) { return D.svg(D.chouette(h, o), '-14 -6 148 142'); };
   // la chouette de profil, en vol, avec une lettre
   D.vol = D.TRAIT + '<g class="envol">' + p('M18 40C6 34 2 26 0 16 14 20 24 26 30 34Z', '#a8653a') + p('M20 44C28 26 56 22 74 34 82 48 66 66 44 64 30 62 20 56 20 44Z', '#c98350') + p('M34 60C44 66 62 62 72 48 60 48 44 50 34 60Z', '#ffe7c2') +
@@ -160,7 +160,8 @@
   G.planete = c(50, 50, 28, '#f0b860') + om('M50 78c18 0 28-14 28-28 0-6-2-12-5-16-2 22-16 36-38 40 4 3 10 4 15 4Z') + l('M26 40q22 8 47-4M23 54q26 8 54-4', '#d48f3e', 4) + p('M24 60C2 72 2 80 14 78 38 76 88 46 97 28 98 20 88 22 76 38 88 32 82 40 66 50 48 62 22 72 24 60Z', K.violet);
   G.basket = p('M8 34c10 6 20 4 24-6l10 8c10 14 24 18 44 20 8 2 10 8 10 16H8Z', K.bleu) + r(4, 70, 92, 14, 6, '#fff') + l('M36 34l-8 9M44 42l-8 9M54 49l-7 9', '#fff', 4) + p('M60 58q14-2 26 0-6 8-26 8Z', K.jaune, ' stroke-width="2"') + om('M4 78h92v1q0 5-6 5H10q-6 0-6-5Z');
   G.biscuit = c(50, 50, 40, '#e2a75b') + om('M50 90c24 0 40-18 40-40 0-6-1-11-3-15 0 26-22 46-50 46 4 6 9 9 13 9Z') + [[34, 34], [58, 28], [70, 50], [48, 52], [32, 62], [58, 72]].map(function (a) { return e(a[0], a[1], 6, 5, K.brun2); }).join('');
-  G.savon = r(10, 44, 80, 40, 16, K.vert) + t(50, 72, 20, 'PLOUF', '#fff') + c(26, 26, 10, 'rgba(191,230,250,.9)') + c(52, 18, 13, 'rgba(191,230,250,.9)') + c(76, 30, 8, 'rgba(191,230,250,.9)') + lu('M44 14q3-5 8-5-4 4-4 9-4 0-4-4Z', 0.9);
+  G.coche = c(50, 50, 42, K.vert) + l('M28 52l15 16 29-34', N, 15) + l('M28 52l15 16 29-34', '#fff', 9);
+  G.croix = c(50, 50, 42, K.rouge) + l('M33 33l34 34M67 33L33 67', N, 15) + l('M33 33l34 34M67 33L33 67', '#fff', 9);
   G.coupe = l('M24 20H8c0 22 10 30 24 30M76 20h16c0 22-10 30-24 30', K.orange, 6) + p('M22 8h56v26c0 22-12 32-28 32S22 56 22 34Z', K.jaune) + r(44, 64, 12, 16, 0, K.orange) + r(28, 80, 44, 13, 4, K.brun) + t(50, 46, 30, '1');
   G.cirque = p('M50 14L6 50l6 42h76l6-42Z', '#fff') + p('M50 14L26 51l4 41h-18L6 50ZM50 14l24 37-4 41h18l6-42Z', K.rouge) + p('M40 92V66q10-12 20 0v26Z', K.nuit) + l('M50 14V2', N, 3) + p('M50 2h16l-5 5 5 5H50Z', K.jaune);
   G.piscine = r(4, 44, 92, 46, 8, '#58c3ee') + l('M12 62q8-7 16 0t16 0 16 0 16 0 14 0M12 76q8-7 16 0t16 0 16 0 16 0 14 0', '#fff', 3.4) + l('M66 60V20q0-10 10-10M84 60V20q0-10 10-10M66 34h18M66 48h18', K.gris2, 5) + c(28, 44, 13, K.rouge) + c(28, 44, 5, '#58c3ee') + l('M19 35l5 5M37 35l-5 5M19 53l5-5M37 53l-5-5', '#fff', 4);
