@@ -39,11 +39,24 @@ try {
   renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
 } catch (e) { renderer = null; }
 
+/* Le modèle voyage compressé (ile.glb.gz, moins de la moitié du poids) ; un navigateur qui ne sait pas le déplier prend ile.glb.
+ * Certains serveurs déplient eux-mêmes un .gz en route : on regarde donc ses deux premiers octets. */
+function telecharger(url) {
+  return fetch(url).then((r) => { if (!r.ok) throw new Error(url + ' : ' + r.status); return r.arrayBuffer(); });
+}
+function chercherModele() {
+  if (typeof DecompressionStream !== 'function') return telecharger('modeles/ile.glb');
+  return telecharger('modeles/ile.glb.gz').then((octets) => {
+    const debut = new Uint8Array(octets, 0, 2);
+    return debut[0] === 0x1f && debut[1] === 0x8b ? new Response(new Blob([octets]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : octets;
+  }).catch(() => telecharger('modeles/ile.glb'));
+}
+
 if (!renderer || !D) sans3d();
 else {
   Promise.all([
     D.pret,
-    new Promise((ok, non) => new GLTFLoader().load('modeles/ile.glb', ok, undefined, non))
+    chercherModele().then((octets) => new Promise((ok, non) => new GLTFLoader().parse(octets, '', ok, non)))
   ]).then(([, gltf]) => demarrer(gltf)).catch((e) => { console.error(e); D.pret.then(sans3d, sans3d); });     /* la liste d'abord, pour ne pas montrer une page vide */
 }
 
@@ -1057,12 +1070,15 @@ function demarrer(gltf) {
     taire();
     voler(vueIle(), 1.4);
   }
+  /* tous les jeux reviennent au sommaire : cette note lui dit de ramener l'enfant sur l'île (voir ../jeux/retour.js) */
+  function noterDepart(l) { if (window.RETOUR) window.RETOUR.noter('ile', l.jeu.dossier); }
   let parti = false;
   function ouvrir(l) {
     if (parti) return;                            /* une seule fois, même si l'enfant tapote */
     parti = true;
     setTimeout(() => { parti = false; }, 4000);   /* (la page revient telle quelle par le bouton « retour ») */
     memoire(l.nom);
+    noterDepart(l);
     taire();
     location.href = l.url;
   }
@@ -1099,6 +1115,7 @@ function demarrer(gltf) {
     memoire(null);
     sauter(l, 1);
     approche = {l, quand: performance.now()};
+    dire('On s\'approche ! Touche le lieu que tu veux.');
     voler({az: etat.az, pol, dist, cible, ox: 0, oy: 0}, 1.1);
     return true;
   }
@@ -1136,7 +1153,7 @@ function demarrer(gltf) {
   etiquette.addEventListener('click', (e) => {
     if (performance.now() - choisiA < 600) { e.preventDefault(); e.stopPropagation(); }
   }, true);
-  etiquette.querySelector('.jouer').addEventListener('click', () => { if (etat.lieu) memoire(etat.lieu.nom); });
+  etiquette.querySelector('.jouer').addEventListener('click', () => { if (etat.lieu) { memoire(etat.lieu.nom); noterDepart(etat.lieu); } });
 
   /* ----- doigts, souris, clavier ---------------------------------------- */
 

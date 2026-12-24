@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jeux</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="retour.js"></script>
 <style>
+@font-face { font-family: "Baloo 2"; font-weight: 400 800; font-display: swap; src: url(../ile-des-jeux/lib/baloo2-latin.woff2) format("woff2"); }
 :root { --encre: #1d2340; --papier: #fff8ec; --or: #f6c85f; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #eef1fb; color: var(--encre); font-family: "Baloo 2", "Space Grotesk", system-ui, sans-serif; }
@@ -33,7 +33,7 @@ a.jeu span { display: block; padding: 4px 14px 14px; line-height: 1.3; }
 <body>
 <main>
 <header><h1>Jeux</h1><nav aria-label="Jeux"><a href="./">Toute l&#x27;année</a><a href="noel.html" aria-current="page">Noël</a></nav></header>
-<p class="dit">Tous les jeux et supports des enfants au même endroit.</p>
+<p class="dit">Six jeux de Noël, à 4 ans comme à 7 ans.</p>
 <ol>
   <li><a class="jeu" href="../jeu-tournee-traineau/">
     <img src="apercus/jeu-tournee-traineau.jpg" alt="" width="640" height="360">
@@ -67,5 +67,11 @@ a.jeu span { display: block; padding: 4px 14px 14px; line-height: 1.3; }
   </a></li>
 </ol>
 </main>
+<script>
+/* on note d'où l'enfant part (voir retour.js), comme au sommaire */
+[].forEach.call(document.querySelectorAll('a.jeu'), function (a) {
+  a.addEventListener('click', function () { if (window.RETOUR) RETOUR.noter('sommaire', a.getAttribute('href').split('/')[1]); });
+});
+</script>
 </body>
 </html>

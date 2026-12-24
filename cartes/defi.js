@@ -21,7 +21,7 @@
     var t = [], plus = Math.random() < 0.6;
     A.melange(A.persos).forEach(function (c) { if (t.length < 3 && !t.some(function (x) { return x.pv === c.pv; })) t.push(c); });
     var tri = t.slice().sort(function (a, b) { return b.pv - a.pv; }), cible = plus ? tri[0] : tri[2];
-    return { enonce: plus ? 'Qui a le plus de PV ?' : 'Qui a le moins de PV ?',
+    return { enonce: plus ? 'Qui a le plus de points de vie (PV) ?' : 'Qui a le moins de points de vie (PV) ?',
       apres: tri.map(function (c) { return A.nombre(c.pv); }).join(' est plus grand que '),
       choix: t.map(function (c) { return { image: vignette(c, true), juste: c === cible }; }) };
   }
