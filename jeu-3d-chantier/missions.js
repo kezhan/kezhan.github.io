@@ -124,7 +124,7 @@ const M4 = {
 
   /* ================================================================ 3. gauche et droite avec le camion */
   camion(J) {
-    const M = J.M, c = J.prendre('camion'), T = M.T; c.placer(20, 0, 0); c.charge = 1; c.vue = 1; c.angle = 0; c.glisse = 0; const P = [[38, 'gauche'], [54, 'droite'], [70, 'gauche']], arches = [];
+    const M = J.M, c = J.prendre('camion'), T = M.T; c.placer(12, 0, 0); c.charge = 1; c.vue = 1; c.angle = 0; c.glisse = 0; const P = [[30, 'gauche'], [50, 'droite'], [70, 'gauche']], arches = [];
     for (const [x, cote] of P) for (const s of [-1, 1]) { const bon = (cote === 'gauche') === (s < 0), a = J.pose('arche', x, 0, s * 3.7, 0, 1), m = M.mat.clone(); m.onBeforeCompile = M.mat.onBeforeCompile; m.color.set(s < 0 ? 0x4aa8ff : 0xff9a3a); a.traverse(o => { if (o.isMesh) o.material = m; }); arches.push({x, s, bon}); }
     for (const [x] of P) for (let k = 0; k < 4; k++) J.pose('cone', x - 9 + k * 3, 0, 0, 0, 1.3); 
     const tas = J.ajoute(J.E.tas()); tas.position.set(84, 0, 0); tas.visible = false; J.pose('barriere', 97, 0, -2, 0, 1.4); J.pose('barriere', 97, 0, 2, 0, 1.4); J.pose('panneau', 93, 0, -6.5, -Math.PI / 2, 1.2);

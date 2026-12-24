@@ -8,7 +8,7 @@
 import { creerMonde, webglPossible, borne, mel, amorti } from './monde.js';
 import { creerEngins } from './engins.js';
 import { MISSIONS } from './donnees.js';
-import { creerMissions } from './missions.js';
+import { creerMissions, bloc, BETON } from './missions.js';
 
 const $ = id => document.getElementById(id);
 const calme = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -133,8 +133,9 @@ function marges() {
   if (ecran === 'jeu') {
     const c = $('mission'); H = c.offsetTop + c.offsetHeight; document.documentElement.style.setProperty('--sousMission', (H + 8) + 'px');
     for (const n of ['jauge', 'balance']) if (!$(n).hidden) H = Math.max(H, $(n).getBoundingClientRect().bottom); 
-    let t = h; for (const b of $('commandes').querySelectorAll('button')) t = Math.min(t, b.getBoundingClientRect().top); B = h - t; if (h < 480) B *= 0.55;
-    if (!$('plan').hidden) { document.documentElement.style.setProperty('--planBas', (h - t) + 'px'); const p = $('plan').getBoundingClientRect(); if (innerWidth > innerHeight) D = (innerWidth - p.left) * 0.6; else B = h - p.top; }
+    let t = h; for (const b of $('commandes').querySelectorAll('button')) t = Math.min(t, b.getBoundingClientRect().top); B = h - t; let ab = B; if (h < 480) B *= 0.8;
+    if (!$('plan').hidden) { document.documentElement.style.setProperty('--planBas', (h - t) + 'px'); const p = $('plan').getBoundingClientRect(); if (innerWidth > innerHeight) D = (innerWidth - p.left) * 0.6; else B = ab = h - p.top; }
+    document.documentElement.style.setProperty('--aideBas', (Math.max(ab, 12) + 10) + 'px');
   } else if (ecran === 'accueil' || ecran === 'menu') { const T = document.querySelector('#' + ecran + ' .titre').getBoundingClientRect(), a = $(ecran === 'menu' ? 'missions' : 'accueil').getBoundingClientRect(); H = T.bottom * 0.92; B = ecran === 'menu' ? (h - a.top) * 0.9 : h - document.querySelector('.ages').getBoundingClientRect().top; }
   m.h = Math.max(0, Math.min(h * 0.42, H)); m.b = Math.max(0, Math.min(h * 0.5, B)); m.d = Math.min(D, innerWidth * 0.45); m.g = 0; M.cam.touchee = 1; eveil = 1;
 }
@@ -296,11 +297,11 @@ function fairePortraits() {
   const pg = p.g.clone(true); pg.position.set(0, 0, 0); const cam = J.prendre('camion'); cam.placer(0, 0, 0); cam.charge = 0.8; cam.vue = 0.8; cam.anime(0.01); const cg = cam.g.clone(true); cg.position.set(0, 0, 0); const b = J.prendre('betonniere'); b.placer(0, 0, 0); b.verse = 0; b.anime(0.01); const bg = b.g.clone(true); bg.position.set(0, 0, 0);
   const r = J.prendre('rouleau'); r.placer(0, 0, 0); r.anime(0.01); const rg = r.g.clone(true); rg.position.set(0, 0, 0); const pel = p.godet.clone(true); pel.rotation.set(0, 0, -0.5); pel.position.set(0, 1.4, 0);
   const murs = (haut) => [P('dalle', 0, 0.3, 0), P('mur_arriere', 0, 0.3, -3.35, Math.PI), P('mur_avant', 0, 0.3, 3.35), P('mur_cote', -5.85, 0.3, 0, -Math.PI / 2), P('mur_cote', 5.85, 0.3, 0, Math.PI / 2)].concat(haut || []), toit = (y) => [P('toit', 0, y, 0), P('toit', 0, y, 0, Math.PI)];
-  const lev = g([P('cale', -0.8, 0, 0), P('rocher', -1.9, 0, 0, 0, 0.8)]), po = P('poutre', 0, 0.55, 0); po.rotation.z = -0.2; lev.add(po); const pl = P('planche', 0, 0.62, 0); pl.scale.set(3.4, 1, 1); pl.rotation.z = 0.36; const ra = g([pl, (() => { const t = P('tonneau', -0.35, 0.98, 0); return t; })()]);
+  const lev = g([P('cale', -0.8, 0, 0), P('rocher', -1.9, 0, 0, 0, 0.8)]), po = P('poutre', 0, 0.55, 0); po.rotation.z = -0.2; lev.add(po); const pl = P('planche', -0.1, 0.62, 0); pl.scale.set(3.4, 1, 1); pl.rotation.z = 0.36; const qr = bloc(M, 1.6, 1.2, 1.8, 0xb9b4a9, BETON); qr.position.set(2.28, 0.6, 0); const ra = g([pl, qr, P('tonneau', -0.65, 0.97, 0)]);
   const planP = document.createElement('canvas'); planP.width = 320; planP.height = 240; { const x = planP.getContext('2d'); x.fillStyle = '#2f6fb3'; x.fillRect(0, 0, 320, 240); x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = 2; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(i * 40, 0); x.lineTo(i * 40, 240); x.moveTo(0, i * 40); x.lineTo(320, i * 40); x.stroke(); } x.strokeStyle = '#fff'; x.lineWidth = 9; x.strokeRect(80, 60, 160, 110); x.fillStyle = '#ffc21a'; for (const [a, q] of [[80, 60], [240, 60], [80, 170], [240, 170]]) { x.beginPath(); x.arc(a, q, 13, 0, 7); x.fill(); } }
   const pou = P('poulie', 0, 0, 0), ch = P('chape', 0, 0, 0), niv = P('niveau', 0, 0.11, 0);
   portraits = M.portraits([['pelleteuse', pg, [0.7, 0.4, 1], 1.25], ['godet', g([pel]), [-0.7, 0.35, 1], 1.15], ['camion', cg, [0.9, 0.45, 1], 1.2], ['rouleau', rg, [0.9, 0.4, 1], 1.2], ['betonniere', bg, [0.7, 0.4, 1], 1.25], ['grue', c('grue'), [0.25, 0.12, 1], 1.35, 0.12],
-    ['ordre', g(murs()), [0.6, 0.6, 1], 1.35], ['toit', g(murs(toit(3.5))), [0.6, 0.42, 1], 1.3], ['toboggan', c('toboggan'), [0.4, 0.4, 1], 1.2], ['clocher', c('clocher'), [0.5, 0.25, 1], 1.25], ['fondations', g([P('coffrage', 0, 0, 0)]), [0.6, 0.55, 1], 1.45], ['levier', lev, [0.15, 0.22, 1], 1.35], ['rampe', ra, [0.25, 0.3, 1], 1.45], ['brouette', c('brouette'), [0.7, 0.5, 1], 1.35], ['niveau', niv, [0.25, 0.45, 1], 1.5], ['poulie', g([pou, ch]), [0.6, 0.2, 1], 1.3],
+    ['ordre', g(murs()), [0.6, 0.6, 1], 1.35], ['toit', g(murs(toit(3.5))), [0.6, 0.42, 1], 1.3], ['toboggan', c('toboggan'), [0.4, 0.4, 1], 1.2], ['clocher', c('clocher'), [0.5, 0.25, 1], 1.25], ['fondations', g([P('coffrage', 0, 0, 0)]), [0.6, 0.55, 1], 1.45], ['levier', lev, [0.15, 0.22, 1], 1.35], ['rampe', ra, [-0.3, 0.3, 1], 1.45], ['brouette', c('brouette'), [0.7, 0.5, 1], 1.35], ['niveau', niv, [0.25, 0.45, 1], 1.5], ['poulie', g([pou, ch]), [0.35, 0.05, 1], 1.35],
     ['ouvriere', c('ouvriere'), [0.9, 0.12, 0.7], 2.1, 0.55], ['ouvrier', c('ouvrier'), [0.9, 0.12, 0.7], 2.1, 0.55]]);
   portraits.plan = planP.toDataURL('image/jpeg', 0.85); for (const n in parc) parc[n].voir(false); cam.charge = 0; cam.vue = 0;
 }
