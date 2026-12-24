@@ -180,7 +180,7 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
   .carton { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; padding: 8px 20px 12px; gap: 3px 14px; max-width: min(96%, 640px); } .carton .chef { width: 50px; } .etoiles { font-size: 26px; } .carton h2 { font-size: 24px; }
   .carton > p, .suite { flex-basis: 100%; } .carton > p { font-size: 15px; } .cadeau { flex-basis: auto; padding: 4px 14px; font-size: 14px; } .cadeau .btn { min-height: 44px; font-size: 16px; padding: 4px 18px; } .suite { margin-top: 2px; gap: 12px; } .suite .btn { min-height: 44px; font-size: 16px; padding: 4px 20px; }
   .enseigne .dit { display: none; } .porte .dessin { width: calc(var(--u) * 11); height: calc(var(--u) * 11); }
-  .fronton .chef { width: 44px; } #carte { gap: 6px; } .plat { flex-direction: row; gap: 8px; padding: 4px 10px 4px 34px; } .plat .image { flex: none; width: 34%; height: 100%; max-height: none; } .plat .nom { flex: 1; min-width: 0; text-align: left; overflow-wrap: break-word; } .plat .etoile { font-size: 22px; top: 0; right: 4px; }
+  .fronton .chef { width: 44px; } #carte { gap: 6px; } .plat { flex-direction: row; gap: 8px; padding: 4px 10px 4px 34px; } .plat .image { flex: none; width: 34%; height: 100%; max-height: none; } #plats { max-width: none; gap: 8px; } .plat .nom { flex: 1; min-width: 0; text-align: left; font-size: 13.5px; } .plat .etoile { font-size: 22px; top: 0; right: 4px; }
 }
 /* ───────── écran debout ───────── */
 @media (orientation: portrait) {

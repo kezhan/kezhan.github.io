@@ -354,7 +354,7 @@
       geo = { bol: bolR, a: cells, pas: pas };
       s += Z('bol', 'Le bol', bolR.x, bolR.y, bolR.w, bolR.h, D.bol(bolR.x, bolR.y, bolR.w, bolR.h), 'fond' + (S.choisi >= 0 && S.lieu[S.choisi] !== -1 ? ' appel' : ''));
       cells.forEach(function (c, j) {
-        var hs = Math.min(c.w * 0.5, c.h * 0.3, 96), ph = Math.min(c.h - hs * 0.86 - 4, Math.max((c.w - 10) * 1.45, 150)), y0 = c.y + (c.h - 4 - hs * 0.86 - ph) / 2, pr = R(c.x + 5, y0 + hs * 0.86, c.w - 10, ph), nb = compte(S.lieu, j);
+        var hs = Math.min(c.w * 0.5, c.h * 0.3, 96), ph = Math.min(c.h - hs * 0.86 - 4, Math.max((c.w - 10) * 1.45, 150, (c.h - hs * 0.86 - 4) * 0.62)), y0 = c.y + (c.h - 4 - hs * 0.86 - ph) / 2, pr = R(c.x + 5, y0 + hs * 0.86, c.w - 10, ph), nb = compte(S.lieu, j);
         var hum = jeu.bloque === 'fin' ? 'joie' : S.triste === j ? 'triste' : '';
         c.plat = pr;
         s += Z('a' + j, 'L’assiette ' + F.AMIS[d.amis[j]].du + ' : ' + nb, pr.x, pr.y, pr.w, pr.h,
@@ -590,7 +590,7 @@
       } else { c = L ? grille(aire, 2, 2) : grille(aire, 2, 1); zs = c[0]; za = c[1]; }
       var Rs = Math.min(zs.w, zs.h) * 0.46, Ra = Math.min(za.w * 0.44, za.h * 0.42), Rp = Math.min(Rs * 0.84, Ra * 0.84), k = S.n || 1;
       if (d.modele) Ra = Math.min(Ra, Math.min(zm.w * 0.44, zm.h * 0.42));
-      Rp = Math.min(Rs * 0.84, Ra * 0.84);
+      Rp = Math.min(Rs * 0.84, Ra * 0.84); Rs = Math.min(Rs, Rp / 0.8);
       var ya = za.cy + Ra * 0.1;
       geo = { s: { x: zs.cx, y: zs.cy, r: Rs }, a: { x: za.cx, y: ya, r: Ra } };
       if (zm) {
