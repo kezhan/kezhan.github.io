@@ -102,9 +102,9 @@ function outilsPage() {
   T.age = function (a) {         // le bouton de cet âge : data-age, sinon son texte
     var l = [].filter.call(document.querySelectorAll('button, a[href], [role="button"], label, input'), T.vu);
     return l.filter(function (e) { return e.dataset.age === String(a); })[0] ||
-      l.filter(function (e) { return new RegExp('(^|\\D)' + a + '\\s*ans').test(e.textContent + ' ' + (e.getAttribute('aria-label') || '')); })[0] || null;
+      l.filter(function (e) { return new RegExp('(^|\\D)' + a + '\\s*ans').test((e.innerText || e.textContent) + ' ' + (e.getAttribute('aria-label') || '')) || [].some.call(e.querySelectorAll('b, span, strong'), function (x) { return x.textContent.trim().indexOf(a + ' ans') === 0; }); })[0] || null;
   };
-  T.exclu = function (e) { return e.tagName === 'A' || /retour|maison|accueil|quitter|fermer|effacer tout|recommencer tout|changer d|imprimer|plein écran|micro\b/i.test([e.id, e.getAttribute('aria-label'), e.textContent].join(' ')) || e.id === 'son'; };
+  T.exclu = function (e) { return e.tagName === 'A' || /maison/.test(e.id) || /retour|accueil|quitter|fermer|effacer tout|recommencer tout|changer d|imprimer|plein écran|micro\b/i.test([e.id, e.getAttribute('aria-label'), e.textContent].join(' ')) || e.id === 'son'; };
   T.deja = {};   // par nom et par place : bien des jeux redessinent leurs boutons à chaque toucher
   T.suivant = function () {      // le prochain élément à toucher : d'abord ce qui fait entrer, sinon le moins touché
     var l = [].filter.call(document.querySelectorAll('button, [role="button"], [data-mission], [data-id]'), function (e) { return T.vu(e) && !e.disabled && !T.exclu(e); });
