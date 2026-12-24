@@ -39,7 +39,7 @@ footer a { color: inherit; display: inline-block; padding: 8px 0; }
   <p class="dit" id="dit">De courtes vidéos pour comprendre le monde. Choisis, regarde, puis reviens jouer !</p>
   <div class="tri" id="tri" role="group" aria-label="Choisir un sujet"></div>
   <ul id="liste"></ul>
-  <footer>Les vidéos appartiennent à leurs auteurs et sont lues sur YouTube : <a href="https://www.youtube.com/@1jour1questionFR">1 jour, 1 question</a>, <a href="https://www.youtube.com/@Cestpassorcierofficiel">C’est pas sorcier</a>, <a href="https://www.youtube.com/@reseaucanope">Réseau Canopé</a>.</footer>
+  <footer>« Les maths en images » : nos films, faits avec <a href="https://www.manim.community/">Manim</a>, la bibliothèque libre née de la chaîne 3Blue1Brown. Les autres vidéos appartiennent à leurs auteurs et sont lues sur YouTube : <a href="https://www.youtube.com/@1jour1questionFR">1 jour, 1 question</a>, <a href="https://www.youtube.com/@Cestpassorcierofficiel">C’est pas sorcier</a>, <a href="https://www.youtube.com/@reseaucanope">Réseau Canopé</a>.</footer>
 </main>
 <script src="liste.js"></script>
 <script src="lecteur.js"></script>
@@ -48,9 +48,9 @@ footer a { color: inherit; display: inline-block; padding: 8px 0; }
   var liste = document.getElementById('liste'), tri = document.getElementById('tri'), themes = [['', 'Toutes']].concat(VIDEOS_THEMES), j = window.Joueurs && Joueurs.actif && Joueurs.actif(), n = j && Joueurs.force ? Joueurs.force(j) : 0;
   if (Cinema.ferme()) { document.getElementById('dit').textContent = 'Le petit cinéma est fermé. Un parent peut l’ouvrir dans l’espace des parents.'; tri.hidden = true; return; }
   // celles du niveau de l'enfant d'abord ; les longues à la fin
-  VIDEOS.map(function (v, i) { return { v: v, r: (v[2] > 400 ? 100 : 0) + (n && v[4] > n + 1 ? 50 : 0) + i / 1000 }; }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) {
+  VIDEOS.map(function (v, i) { return { v: v, r: (v[2] > 400 ? 100 : 0) - (v[3] === 'm' ? 1 : 0) + (n && v[4] > n + 1 ? 50 : 0) + i / 1000 }; }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) {
     var v = x.v, li = document.createElement('li'), b = document.createElement('button'); li.dataset.theme = v[5]; b.type = 'button'; b.className = 'v';
-    b.innerHTML = '<i><img alt="" loading="lazy" width="320" height="180" referrerpolicy="no-referrer"></i><b></b><span></span>'; b.querySelector('img').src = 'https://i.ytimg.com/vi/' + v[0] + '/mqdefault.jpg';
+    b.innerHTML = '<i><img alt="" loading="lazy" width="320" height="180" referrerpolicy="no-referrer"></i><b></b><span></span>'; b.querySelector('img').src = v[3] === 'm' ? 'films/' + v[0] + '.jpg' : 'https://i.ytimg.com/vi/' + v[0] + '/mqdefault.jpg';
     b.querySelector('b').textContent = v[1]; b.querySelector('span').textContent = Cinema.duree(v[2]) + ' · dès ' + v[4] + ' ans'; b.onclick = function () { Cinema.lire(v); }; li.appendChild(b); liste.appendChild(li);
   });
   themes.forEach(function (t, i) {

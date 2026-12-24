@@ -1,8 +1,18 @@
 /* Les vidéos que le site propose : [identifiant YouTube, titre, durée en secondes, source, âge conseillé, thème, jeux où elle est proposée].
  * Rien n'est copié ici : chaque vidéo est lue dans le lecteur de YouTube, sur la chaîne officielle de son auteur, qui compte la vue.
+ * Exception : m, nos propres petits films, qui sont dans films/ avec leurs paroles (.json) lues par la voix du navigateur.
  * q = « 1 jour, 1 question » (Milan presse, France Télévisions) ; c = « C'est pas sorcier » (France Télévisions) ; r = Réseau Canopé (éducation nationale).
  * Ajouter une vidéo : une ligne, puis node videos/verifier.js (titre, chaîne et lecture hors de YouTube sont vérifiés auprès de YouTube). */
 var VIDEOS = [
+  // nos films (films/, faits avec Manim par films/outils) : source m, l'identifiant est le nom du fichier ; sans réseau, sans publicité
+  ['dix', 'Compter plus vite avec dix', 28, 'm', 5, 'maths', 'jeu-calcul jeu-3d-sentier jeu-3d-cubes jeu-poste'],
+  ['pairs', 'Pair ou impair ?', 31, 'm', 6, 'maths', 'jeu-calcul jeu-3d-sentier jeu-logique jeu-rythmes'],
+  ['tables', 'Trois fois cinq, ou cinq fois trois ?', 27, 'm', 7, 'maths', 'jeu-tables jeu-calcul jeu-pixel'],
+  ['partage', 'Partager en parts égales', 43, 'm', 6, 'maths', 'jeu-fractions jeu-patisserie jeu-cuisine'],
+  ['carres', 'Le secret des nombres impairs', 32, 'm', 8, 'maths', 'jeu-tables jeu-logique jeu-3d-cubes jeu-pixel jeu-codes'],
+  ['aires', 'Un triangle dans un rectangle', 30, 'm', 9, 'maths', 'jeu-formes jeu-mesures jeu-ponts'],
+  ['triangle180', 'Les trois coins du triangle', 30, 'm', 10, 'maths', 'jeu-formes jeu-ponts jeu-echecs'],
+  ['pi', 'Le nombre caché dans tous les ronds', 33, 'm', 10, 'maths', 'jeu-formes jeu-mesures jeu-engrenages jeu-fractions'],
   ['RP8QQEMFqps', 'Pourquoi les volcans entrent-ils en éruption ?', 102, 'q', 5, 'terre', 'jeu-3d-volcan jeu-matiere'],
   ['npZLZ93uOKc', 'Pourquoi y a-t-il des tremblements de terre ?', 102, 'q', 6, 'terre', 'jeu-3d-volcan jeu-ponts'],
   ['pM6BtLYju9Y', 'Pourquoi y a-t-il quatre saisons ?', 102, 'q', 5, 'terre', 'jeu-calendrier jeu-meteo jeu-potager jeu-3d-globe'],
@@ -82,8 +92,8 @@ var VIDEOS = [
   ['6NKrlIL1dSM', 'Découvrir le son [m]', 132, 'r', 4, 'ecole', 'jeu-lettres jeu-lecture'],
   ['mLeMHuJNq7I', 'L’accord du déterminant, du nom et de l’adjectif', 208, 'r', 8, 'ecole', 'jeu-grammaire jeu-orthographe']
 ];
-var VIDEOS_SOURCES = { q: '1 jour, 1 question', c: 'C’est pas sorcier', r: 'Réseau Canopé' };
+var VIDEOS_SOURCES = { m: 'le petit cinéma', q: '1 jour, 1 question', c: 'C’est pas sorcier', r: 'Réseau Canopé' };
 var VIDEOS_CHAINES = { q: 'https://www.youtube.com/@1jour1questionFR', c: 'https://www.youtube.com/@Cestpassorcierofficiel', r: 'https://www.youtube.com/@reseaucanope' };
-var VIDEOS_THEMES = [['animaux', 'Les animaux'], ['espace', 'L’espace'], ['terre', 'La Terre et la météo'], ['nature', 'Protéger la nature'], ['corps', 'Le corps et la santé'], ['objets', 'Comment ça marche'], ['histoire', 'L’histoire'],
+var VIDEOS_THEMES = [['maths', 'Les maths en images'], ['animaux', 'Les animaux'], ['espace', 'L’espace'], ['terre', 'La Terre et la météo'], ['nature', 'Protéger la nature'], ['corps', 'Le corps et la santé'], ['objets', 'Comment ça marche'], ['histoire', 'L’histoire'],
   ['arts', 'Les arts et les livres'], ['fetes', 'Les fêtes et l’année'], ['langues', 'Les langues'], ['ecole', 'Comme à l’école']];
 if (typeof module === 'object') module.exports = { VIDEOS: VIDEOS, SOURCES: VIDEOS_SOURCES, THEMES: VIDEOS_THEMES, CHAINES: VIDEOS_CHAINES };

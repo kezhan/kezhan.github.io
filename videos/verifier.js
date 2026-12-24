@@ -12,7 +12,10 @@ const voir = v => new Promise(ok => execFile('curl', ['-s', '-m', '20', '-w', '\
 (async () => {
   const jeux = fs.readdirSync(path.join(__dirname, '..')).filter(d => /^jeu-/.test(d)), couverts = new Set();
   L.VIDEOS.forEach(v => { if (vus.has(v[0])) mauvais.push('en double : ' + v[1]); vus.add(v[0]); if (!L.SOURCES[v[3]] || !L.THEMES.some(t => t[0] === v[5])) mauvais.push('thème ou source : ' + v[1]); v[6].split(' ').forEach(j => { couverts.add(j); if (!jeux.includes(j)) mauvais.push(v[1] + ' : jeu inconnu ' + j); }); });
-  const file = L.VIDEOS.slice(); await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (file.length) await voir(file.shift()); }));
+  const nous = L.VIDEOS.filter(v => v[3] === 'm'); nous.forEach(v => { const f = path.join(__dirname, 'films', v[0]); if (!['.mp4', '.jpg', '.json'].every(x => fs.existsSync(f + x))) return mauvais.push('film incomplet : ' + v[0]);
+    const d = JSON.parse(fs.readFileSync(f + '.json', 'utf8')); if (Math.abs(d.duree - v[2]) > 6) mauvais.push(v[0] + ' dure ' + d.duree + ' s');
+    d.paroles.forEach((p, i) => { const suite = d.paroles[i + 1] ? d.paroles[i + 1][0] : d.duree; if (suite - p[0] < p[1].length * 0.06) mauvais.push(v[0] + ' : « ' + p[1] + ' » n’a que ' + (suite - p[0]).toFixed(1) + ' s'); }); });
+  const file = L.VIDEOS.filter(v => v[3] !== 'm'); await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (file.length) await voir(file.shift()); }));
   console.log(L.VIDEOS.length + ' vidéos, ' + couverts.size + ' jeux couverts sur ' + jeux.length + ' ; sans vidéo : ' + jeux.filter(j => !couverts.has(j)).join(' '));
   mauvais.forEach(m => console.log('RATÉ ' + m)); console.log(mauvais.length ? 'à corriger' : 'tout est bon'); process.exit(mauvais.length ? 1 : 0);
 })();
