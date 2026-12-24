@@ -137,7 +137,8 @@ function marges() {
     const c = $('mission'); H = c.offsetTop + c.offsetHeight; document.documentElement.style.setProperty('--sousMission', (H + 8) + 'px');
     for (const n of ['jauge', 'balance']) if (!$(n).hidden) H = Math.max(H, $(n).getBoundingClientRect().bottom); 
     let t = h; for (const b of $('commandes').querySelectorAll('button')) t = Math.min(t, b.getBoundingClientRect().top); B = h - t; let ab = B; if (h < 480) B *= 0.8;
-    if (!$('plan').hidden) { document.documentElement.style.setProperty('--planBas', (h - t) + 'px'); const p = $('plan').getBoundingClientRect(); if (innerWidth > innerHeight) D = (innerWidth - p.left) * 0.6; else B = ab = h - p.top; }
+    if (!$('plan').hidden) { document.documentElement.style.setProperty('--planBas', (h - t) + 'px'); const p = $('plan').getBoundingClientRect(); if (innerWidth > innerHeight) D = (innerWidth - p.left) * (def.id === 'plan' ? 1 : 0.6);      // en lisant le plan, les repères du chantier ne doivent pas être cachés dessous
+      else B = ab = h - p.top; }
     document.documentElement.style.setProperty('--aideBas', (Math.max(ab, 12) + 10) + 'px');
   } else if (ecran === 'accueil' || ecran === 'menu') { const T = document.querySelector('#' + ecran + ' .titre').getBoundingClientRect(), a = $(ecran === 'menu' ? 'missions' : 'accueil').getBoundingClientRect(); H = T.bottom * 0.92; B = ecran === 'menu' ? (h - a.top) * 0.9 : h - document.querySelector('.ages').getBoundingClientRect().top; }
   m.h = Math.max(0, Math.min(h * 0.42, H)); m.b = Math.max(0, Math.min(h * 0.5, B)); m.d = Math.min(D, innerWidth * 0.45); m.g = 0; M.cam.touchee = 1; eveil = 1;
