@@ -118,7 +118,7 @@ export const MISSIONS = {
           { cible: 'poumons', chemin: 'sang_poumons', de: 0, a: .5, dis: 'Ton sous-marin part du cœur. Le sang va d’abord chercher de l’oxygène : où ?' },
           { cible: 'coeur', chemin: 'sang_poumons', de: .5, a: 1, dis: 'Le sang est chargé d’oxygène. Il retourne vers la pompe : touche-la.' },
           { cible: 'arteres', chemin: 'sang_corps', dis: 'Le cœur l’envoie dans tout le corps. Par quels tuyaux part-il du cœur ?' },
-          { cible: 'veines', chemin: 'sang_retour', dis: 'Le sang a donné son oxygène. Par quels tuyaux revient-il au cœur ?' }
+          { cible: 'veines', chemin: 'sang_retour', dis: 'Le sang a donné de l’oxygène à tout le corps. Par quels tuyaux revient-il au cœur ?' }
         ], oui: 'La boucle est bouclée : le sang repart pour un tour.' },
       { t: 'choix', vue: 'corps', montre: ['organes', 'vaisseaux'], fantome: ['foie', 'estomac', 'grele', 'gros', 'trachee', 'oesophage', 'cerveau'],
         q: 'On dessine les veines en bleu. Mais le sang qui y coule, de quelle couleur est-il ?', options: [
