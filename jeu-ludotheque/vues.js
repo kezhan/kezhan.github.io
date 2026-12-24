@@ -75,7 +75,7 @@
       var i = +c.slice(1), v = s.b[i], cs = R.dames.coups(s), prise = cs.length && cs[0].pris.length;
       if (v && R.dames.proprio(v) !== s.tour) return 'Ce pion est à ' + N[1 - s.tour] + '.';
       if (v) return prise ? 'La prise est obligatoire : c’est un autre pion qui doit sauter.' : 'Ce pion est bloqué pour l’instant.';
-      return x.pre.length ? (prise ? 'Il faut sauter par-dessus un pion de ' + N[1 - s.tour] + '.' : 'Ton pion ne peut pas aller là : une seule case, en biais.') : '';
+      return x.pre.length ? (prise ? 'Il faut sauter par-dessus un pion de ' + N[1 - s.tour] + '.' : 'Ton pion ne peut pas aller là : une seule case, en biais.') : 'Touche d’abord un de tes pions.';
     }
   };
 
@@ -159,7 +159,7 @@
       if (ph === 'pose') return v >= 0 ? 'Ce point est déjà pris.' : '';
       if (v === 1 - s.tour) return 'Ce pion est à ' + N[v] + '.';
       if (v === s.tour) return 'Ce pion est bloqué : aucun point voisin n’est libre.';
-      return x.pre.length ? 'Trop loin : un pion glisse seulement jusqu’au point voisin, le long d’un trait.' : '';
+      return x.pre.length ? 'Trop loin : un pion glisse seulement jusqu’au point voisin, le long d’un trait.' : 'Touche d’abord un de tes pions.';
     }
   };
 
@@ -215,7 +215,7 @@
       if (x.pre.length) return 'De quel côté ? Touche un bout de la chaîne.';
       if (!s.ch.length) return 'Pose le domino que tu veux.';
       var G = s.ch[0][0], D = s.ch[s.ch.length - 1][1];
-      return 'Pose un domino qui porte un ' + G + (G !== D ? ' ou un ' + D : '') + '.';
+      return 'Pose un domino qui porte un ' + G + (G !== D ? ' ou un ' + D : '') + '.' + (G && D ? '' : ' Zéro, c’est le côté vide.');
     },
     score: function (s, j) { return pl(s.mains[j].length, 'domino'); },
     pourquoi: function (s, c) {
