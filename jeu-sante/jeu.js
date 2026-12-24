@@ -89,6 +89,7 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { document.body.classList.add('repos'); clearTimeout(minuteRepos); taire(); fete.stop(); } else reveil();
   });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   window.addEventListener('pagehide', taire);
 
   /* ───────────── les confettis : le canvas ne s'anime que tant qu'il reste des confettis ───────────── */
@@ -406,7 +407,8 @@
       geo = { l: r.left, t: r.top, k: k, dx: (r.width - 600 / k) / 2, dy: (r.height - 420 / k) / 2 };
     }
     function oublier() { geo = null; }
-    window.addEventListener('resize', oublier);
+    if (JEUX.oublier) window.removeEventListener('resize', JEUX.oublier);   // l'écoute du lavage précédent, sinon elle garde tout l'ancien dessin en mémoire
+    JEUX.oublier = oublier; window.addEventListener('resize', oublier);
     function frotter(e) {
       if (etat.finie || (doigt !== null && e.pointerId !== doigt)) return;   // un seul doigt frotte : le second ne compte pas
       if (!svg.isConnected) { window.removeEventListener('resize', oublier); return; }

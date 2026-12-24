@@ -339,6 +339,7 @@
   function actif() { document.body.classList.remove('repos'); clearTimeout(repos); repos = setTimeout(function () { document.body.classList.add('repos'); }, 30000); }
   ['pointerdown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, actif, { passive: true }); }); actif();
   document.addEventListener('visibilitychange', function () { document.body.classList.toggle('cache', document.hidden); if (document.hidden) taire(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   // pour les essais automatiques : où en est-on, et quelle est la bonne réponse d'un calcul
   window.Metiers = { etat: function () { var t = etat.tour; return { ecran: document.body.dataset.ecran, age: +etat.age, mission: etat.mi, tour: etat.ti, tours: etat.tours ? etat.tours.length : 0, type: t && t.type, rep: t && t.rep, fini: etat.fini, erreurs: etat.erreurs }; } };

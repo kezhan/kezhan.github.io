@@ -460,6 +460,7 @@
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
   // onglet caché ou tablette en veille : plus de pluie, plus de voix, plus de clin d'œil
   document.addEventListener('visibilitychange', function () { if (document.hidden) { fete.stop(); if (window.speechSynthesis) speechSynthesis.cancel(); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   // Marcel et Pépite clignent des yeux de temps en temps : une classe posée un instant, pas une animation qui tourne sans fin
   setInterval(function () {
     if (document.hidden || CALME.matches) return;

@@ -558,6 +558,7 @@
     $('#redire').onclick = () => { audio(); dire($('#consigne').dataset.texte); };
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#carnet').hidden) { taire(); $('#carnet').hidden = true; Meteo.reprendre(); } } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) taire(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
     addEventListener('pagehide', taire);
   }
   demarrer();

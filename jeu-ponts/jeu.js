@@ -938,6 +938,7 @@
   window.addEventListener('resize', tailler);
   window.addEventListener('orientationchange', tailler);
   document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); else { dernier = 0; lentes.length = 0; boucle(); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { portraits(); });
   lancerDemo(); tailler(); portraits(); ecran('titre');
   boucle();

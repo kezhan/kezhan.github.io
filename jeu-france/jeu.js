@@ -637,6 +637,7 @@
   $('son').addEventListener('click', function () { mem.son = !mem.son; garder(); majSon(); if (!mem.son) taire(); else son.clic(); });
   majSon();
   document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   window.addEventListener('pagehide', taire);
   if (window.speechSynthesis) { choisirVoix(); if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
 

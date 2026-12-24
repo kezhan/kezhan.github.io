@@ -576,6 +576,7 @@
   majSon();
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', taire);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { taire(); if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : ni voix ni son ; au retour, le son se rouvre
   window.addEventListener('resize', function () { mesurer(); });
   if (window.ResizeObserver) new ResizeObserver(mesurer).observe($('zone'));
 

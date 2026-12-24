@@ -812,6 +812,7 @@
   window.addEventListener('resize', function () { sillage(); if (corps.dataset.ecran === 'mission') ajuster(); });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   document.addEventListener('visibilitychange', function () { if (document.hidden && window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
   // Pour le joueur automatique (outils/jouer.js) : l'étape en cours, à lire seulement.
   window.Tresor = { get encours() { return { ecran: corps.dataset.ecran, age: etat.age, i: etat.i, e: etat.e, def: corps.dataset.ecran === 'mission' ? etat.def : null, trouve: !$('#trouve').hidden, serie: etat.age ? memo.serie[etat.age] || 0 : 0 }; } };
