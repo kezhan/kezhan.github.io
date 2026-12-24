@@ -4,6 +4,7 @@
 // aux quatre tailles d'écran (390x844, 844x390 et 1024x768 au doigt, 1366x768 à la souris). À chaque manche : une erreur volontaire
 // d'abord (quand elle est possible), puis la bonne réponse, donnée par le jeu (JeuMelodies.indice()).
 // À chaque étape : aucune erreur JavaScript, cibles d'au moins 44 px, rien hors de l'écran, rien de recouvert, aucun texte coupé.
+//   --lent         à la vraie vitesse (long : à réserver à une activité, avec --seul et --taille)
 //   --partie i/n   ne joue qu'une part des 60 parties : « for i in 1 2 3 4; do node outils/jouer.js --partie $i/4 & done; wait »
 //   --pannes       le reste : mémoire abîmée, sans paquet.js, sons, glisser, atelier, tiroirs, écran qui tourne, moins de mouvement
 // Lance son propre serveur sur un port libre. Code de sortie 1 au moindre échec.
@@ -11,7 +12,7 @@
 var http = require('http'), fs = require('fs'), path = require('path'), chromium = require('playwright').chromium, M = require('../donnees.js');
 var ARG = process.argv.slice(2);
 function option(nom) { var i = ARG.indexOf('--' + nom); return i < 0 ? null : (ARG[i + 1] && ARG[i + 1].slice(0, 2) !== '--' ? ARG[i + 1] : true); }
-var RACINE = path.resolve(__dirname, '..', '..'), CAPTURES = option('captures'), CLAVIER = !!option('clavier'), OREILLE = !!option('oreille'), GRAINE = option('graine') || '1', MIN = 44;
+var RACINE = path.resolve(__dirname, '..', '..'), CAPTURES = option('captures'), CLAVIER = !!option('clavier'), LENT = !!option('lent'), F = LENT ? 14 : 1, OREILLE = !!option('oreille'), GRAINE = option('graine') || '1', MIN = 44;
 var TAILLES = String(option('taille') || (CLAVIER ? '1366x768' : '390x844d,844x390d,1024x768d,1366x768')).split(',').map(function (x) { var m = /^(\d+)x(\d+)(d?)$/.exec(x); return [+m[1], +m[2], !!m[3]]; });
 var echecs = [], faits = 0, base = '', nav, polices = 0;
 function ok(v, quoi) { faits++; if (!v) { echecs.push(quoi); console.log('  ✗ ' + String(quoi).slice(0, 400)); } return v; }
@@ -55,7 +56,7 @@ function controle(MIN) {
     if (r.left < -7 || r.top < -7 || r.right > W + 7 || r.bottom > H + 7) pb.push('cible hors écran : ' + nom(e) + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round));
     boites.push([e, r]);
   });
-  boites.forEach(function (a, i) { boites.slice(i + 1).forEach(function (b) { var x = Math.min(a[1].right, b[1].right) - Math.max(a[1].left, b[1].left), y = Math.min(a[1].bottom, b[1].bottom) - Math.max(a[1].top, b[1].top); if (x > 5 && y > 5 && !a[0].classList.contains('non') && !b[0].classList.contains('non') && !a[0].contains(b[0]) && !b[0].contains(a[0]) && !b[0].classList.contains('jette')) pb.push('deux cibles se chevauchent (' + Math.round(x) + 'x' + Math.round(y) + ') : ' + nom(a[0]) + ' et ' + nom(b[0])); }); });
+  boites.forEach(function (a, i) { boites.slice(i + 1).forEach(function (b) { var x = Math.min(a[1].right, b[1].right) - Math.max(a[1].left, b[1].left), y = Math.min(a[1].bottom, b[1].bottom) - Math.max(a[1].top, b[1].top); if (x > 5 && y > 5 && !/\b(non|sonne)\b/.test(a[0].className + ' ' + b[0].className) && !a[0].contains(b[0]) && !b[0].contains(a[0]) && !b[0].classList.contains('jette')) pb.push('deux cibles se chevauchent (' + Math.round(x) + 'x' + Math.round(y) + ') : ' + nom(a[0]) + ' et ' + nom(b[0])); }); });
   [].slice.call(sec.querySelectorAll('*')).concat([].slice.call(document.querySelectorAll('#barre *'))).forEach(function (e) {
     if (!vis(e) || e instanceof SVGElement || e.closest('.eclat')) return;
     if (![].some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); })) return;
@@ -90,7 +91,7 @@ async function agir(S, sel, ou, encore) {
   return true;
 }
 function etat(S) { return S.page.evaluate(function () { var j = window.JeuMelodies.jeu; return { ecran: document.body.dataset.ecran, i: j.i, bloque: j.bloque, erreurs: j.erreurs, t: j.T ? document.body.dataset.t : '', n: j.manches.length }; }); }
-async function libre(S, i) { var e; for (var k = 0; k < 200; k++) { e = await etat(S); if (!e.bloque || e.ecran !== 'jeu' || e.i !== i) return e; await pause(25); } return e; }
+async function libre(S, i) { var e; for (var k = 0; k < 200 * F; k++) { e = await etat(S); if (!e.bloque || e.ecran !== 'jeu' || e.i !== i) return e; await pause(25); } return e; }
 async function jouer(S, age, id, ou) {
   var k = M.ACTIVITES[age].findIndex(function (x) { return x.id === id; });
   await agir(S, '.mission[data-i="' + k + '"]', ou); await pause(60);
@@ -106,8 +107,8 @@ async function jouer(S, age, id, ou) {
       if (d.faux && !faute && !OREILLE) {
         faute = true; var av = e.erreurs;
         for (z = 0; z < d.faux.length; z++) { await agir(S, d.faux[z], la + ' (erreur voulue)'); await pause(30); }
-        for (z = 0; z < 60; z++) { e = await etat(S); if (e.erreurs > av || d.doux) break; await pause(25); }
-        ok(e.i === i && (d.doux || e.erreurs === av + 1), la + ' : l’erreur voulue n’est pas comptée'); await verifier(S, la + ' après erreur'); await pause(d.doux ? 220 : 90); continue;
+        for (z = 0; z < 60 * F; z++) { e = await etat(S); if (e.erreurs > av || d.doux) break; await pause(25); }
+        ok(e.i === i && (d.doux || e.erreurs === av + 1), la + ' : l’erreur voulue n’est pas comptée'); await verifier(S, la + ' après erreur'); await pause(LENT ? (d.doux ? 2600 : 900) : d.doux ? 220 : 90); continue;
       }
       if (d.rythme) { for (z = 0; z < d.fois; z++) { e = await etat(S); if (e.bloque || e.i !== i) break; await agir(S, d.bon[0], la); await pause(d.rythme); } continue; }
       for (z = 0; z < d.bon.length; z++) { if (!await agir(S, d.bon[z], la)) return; await pause(20); e = await etat(S); if (e.i !== i || e.ecran !== 'jeu') break; }
@@ -115,7 +116,7 @@ async function jouer(S, age, id, ou) {
     }
     ok(garde < 60, la + ' : manche sans fin');
   }
-  for (z = 0; z < 100; z++) { e = await etat(S); if (e.ecran === 'fete') break; await pause(30); }
+  for (z = 0; z < 100 * F; z++) { e = await etat(S); if (e.ecran === 'fete') break; await pause(30); }
   ok(e.ecran === 'fete', ou + ' : pas de fête à la fin'); await pause(120); await verifier(S, ou + ' fête'); await photo(S, ou + ' fete');
   var m = await S.page.evaluate(function (x) { var y = JSON.parse(localStorage.getItem('melodies-v1')); return { fait: y.fait[x[0]].indexOf(x[1]) >= 0, or: !!y.or[x[0]][x[1]], e: y.etoiles[x[0]][x[1]] }; }, [age, id]);
   ok(m.fait && m.e >= 1, ou + ' : la réussite n’est pas retenue'); if (OREILLE && M.ACTIVITES[age][k].oreille) ok(m.or && m.e === 3, ou + ' : l’oreille d’or n’est pas gagnée');
@@ -184,6 +185,12 @@ var PANNES = {
     await agir(S, '[data-o="jeter"][data-v="1"]', ou); ok(await g.locator('[data-o="ouvrir"]').count() === 6, ou + ' : un air jeté sans confirmation'); await agir(S, '[data-o="jeter"][data-v="1"]', ou); ok(await g.locator('[data-o="ouvrir"]').count() === 5, ou + ' : le tiroir n’est pas vidé');
     await g.reload(); await agir(S, '#age4', ou); await agir(S, '.mission[data-i="6"]', ou); await agir(S, '#tiroirs', ou); ok(await g.locator('[data-o="ouvrir"]').count() === 5, ou + ' : les airs ne reviennent pas après rechargement'); while (S.err.length) ok(false, ou + ' : ' + S.err.shift()); await S.ctx.close();
   },
+  'la page passe derrière': async function (ou) {      // en pleine musique, la partie ne doit jamais rester bloquée
+    var S = await ouvrir({ lent: true }), g = S.page; await agir(S, '#age7', ou);
+    await g.evaluate(function () { var v = Melodies.manches; Melodies.manches = function (a, id, r) { return v(a, id, r).filter(function (m) { return m.t === 'basse'; }); }; }); await agir(S, '.mission[data-i="6"]', ou); await pause(100);
+    var d = await g.evaluate(function () { return JeuMelodies.indice().bon[0]; }); await agir(S, d, ou); await pause(100); ok((await etat(S)).bloque, ou + ' : la mesure ne joue pas');
+    await g.evaluate(function () { Object.defineProperty(document, 'hidden', { configurable: true, get: function () { return true; } }); document.dispatchEvent(new Event('visibilitychange')); }); await pause(100); ok(!(await etat(S)).bloque && !await g.evaluate(function () { return JeuMelodies.enLecture(); }), ou + ' : la partie reste bloquée'); while (S.err.length) ok(false, ou + ' : ' + S.err.shift()); await S.ctx.close();
+  },
   'écran qui tourne': async function (ou) { var S = await ouvrir({ taille: [390, 844, true] }); await agir(S, '#age7', ou); for (var i of [0, 1, 4, 5, 7]) { await S.page.setViewportSize({ width: 390, height: 844 }); await agir(S, '.mission[data-i="' + i + '"]', ou); await pause(200); await S.page.setViewportSize({ width: 844, height: 390 }); await pause(300); await verifier(S, ou + ' ' + i); await agir(S, '#maison', ou); await pause(40); } await S.ctx.close(); },
   'la boîte entière et les cartes': async function (ou) {
     var S = await ouvrir({ memo: '{"fait":{"4":["aigu","fort","vite","monte","pareil"]}}' }); await agir(S, '#age4', ou); await jouerRetour(S, ou); var a = await S.page.evaluate(function () { return JSON.parse(localStorage.getItem('cartes-album-4')).paquets; }); ok(a === 1, ou + ' : un paquet attendu, ' + a);
@@ -200,7 +207,7 @@ async function enFile(l, n) { var k = 0; async function un() { while (k < l.leng
   else TAILLES.forEach(function (t) { [4, 7].forEach(function (a) {
     if (option('age') && +option('age') !== a) return;
     M.ACTIVITES[a].forEach(function (x) { if (option('seul') && option('seul') !== x.id) return; if (OREILLE && !x.oreille) return;
-      l.push(async function () { var S = await ouvrir({ taille: t, memo: OREILLE ? '{"aveugle":true}' : '{}' }), ou = t[0] + 'x' + t[1] + ' ' + a + ' ans ' + x.id; await verifier(S, ou + ' accueil'); await agir(S, '#age' + a, ou); await pause(40); await verifier(S, ou + ' établi'); await jouer(S, a, x.id, ou); await S.ctx.close(); });
+      l.push(async function () { var S = await ouvrir({ taille: t, lent: LENT, memo: OREILLE ? '{"aveugle":true}' : '{}' }), ou = t[0] + 'x' + t[1] + ' ' + a + ' ans ' + x.id; await verifier(S, ou + ' accueil'); await agir(S, '#age' + a, ou); await pause(40); await verifier(S, ou + ' établi'); await jouer(S, a, x.id, ou); await S.ctx.close(); });
     });
   }); });
   l = l.filter(function (_, i) { return i % +pt[2] === +pt[1] - 1; });

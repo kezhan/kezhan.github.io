@@ -196,7 +196,7 @@ G.bulles = function () {
   return [
     { t: 'bulles', n: 4, notes: PENTA.slice(0, 5), timbre: 'boite', bpm: 116, dit: 'Fabrique ta mélodie' + NB + '! Touche une bulle de couleur, elle se pose sur le ruban. Il faut quatre bulles.', apres: 'Voilà ta première mélodie' + NB + '! Elle est jolie.' },
     { t: 'bulles', n: 6, notes: PENTA.slice(0, 5), timbre: 'flute', bpm: 126, dit: 'Encore une' + NB + '! Six bulles, dans l’ordre que tu veux. C’est la flûte qui jouera.', apres: 'Bravo' + NB + '! La flûte aime beaucoup ta mélodie.' },
-    { t: 'bulles', n: 8, notes: PENTA, timbre: 'boite', bpm: 138, danse: true, garder: true, dit: 'Et maintenant, une grande mélodie de huit bulles, pour faire danser la souris.', apres: 'Quelle belle danse' + NB + '! Tu inventes de la musique.' }
+    { t: 'bulles', n: 8, notes: PENTA, timbre: 'boite', bpm: 138, danse: true, garder: true, dit: 'Et maintenant, une grande mélodie de huit bulles, pour faire danser la souris.', apres: 'Quelle belle danse' + NB + '! Ta mélodie est maintenant dans la boîte.' }
   ];
 };
 
@@ -339,7 +339,7 @@ G.basse = function (r) {
     { t: 'ecoute', vue: 'ruban', timbre: 'boite', bpm: 116, quoi: 'basse', bon: bon, guide: 'ours', options: [0, 1].map(function (i) { return { air: M.AIRS.jacques.notes.slice(0, 8), basse: i === bon ? 'bourdon' : null }; }), dit: 'La basse joue tout en bas, sous la mélodie, comme un gros ours. Dans laquelle l’entends-tu' + NB + '?', aide: 'Ici, la mélodie est toute seule. Cherche les notes graves, tout en bas.', apres: 'Oui' + NB + '! La basse porte la mélodie.' },
     m(un(r, [['do', 'sol'], ['sol', 'do']]), ['do', 'sol'], 'Choisis la basse de chaque mesure. Elle va bien quand la mélodie contient la même note.'),
     m(un(r, [['do', 'fa', 'sol', 'do'], ['do', 'sol', 'fa', 'do'], ['fa', 'do', 'sol', 'do']]), ['do', 'fa', 'sol'], 'Quatre mesures, et trois basses possibles' + NB + ': do, fa ou sol.'),
-    { t: 'accomp', air: M.AIRS.jacques.notes, timbre: 'flute', bpm: 126, dit: 'Voici «' + NB + 'Frère Jacques' + NB + '». Essaie les trois accompagnements, et garde celui que tu préfères.', apres: 'Très bon choix' + NB + '! Te voilà chef d’orchestre.' }
+    { t: 'accomp', air: M.AIRS.jacques.notes, timbre: 'flute', bpm: 126, dit: 'Voici «' + NB + 'Frère Jacques' + NB + '». Essaie les trois accompagnements, et garde celui que tu préfères.', apres: 'Très bon choix' + NB + '! Voilà tout un petit orchestre.' }
   ];
 };
 G.atelier = function () { return [{ t: 'atelier', dit: '' }]; };
@@ -374,8 +374,8 @@ M.propose = function (r, a) {                 // une idée de Picot : une petite
   return [s[0], s[1], s[2], s[3], s[4], s[5], s[6], -1];
 };
 M.GRADES = {
-  4: [[0, 'Petite oreille'], [2, 'Oreille curieuse'], [4, 'Oreille fine'], [6, 'Petit inventeur de mélodies']],
-  7: [[0, 'Apprenti réparateur'], [2, 'Bonne oreille'], [4, 'Accordeur'], [6, 'Compositeur en herbe'], [8, 'Maître des mélodies']]
+  4: [[0, 'Petite oreille'], [2, 'Oreille curieuse'], [4, 'Oreille fine'], [6, 'Oreille magique']],
+  7: [[0, 'Oreille débutante'], [2, 'Bonne oreille'], [4, 'Oreille fine'], [6, 'Oreille d’artiste'], [8, 'Oreille de maestro']]
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = M; else racine.Melodies = M;
 })(typeof window !== 'undefined' ? window : this);
