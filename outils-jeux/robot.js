@@ -106,8 +106,11 @@ function Joueur(o, p, ou, vite) {
   // le lien vers l'étagère des jeux, touché pour de bon
   J.retour = async function () {
     await J.paroles(); var u = await p.evaluate(function () { var a = [].filter.call(document.querySelectorAll('a[href]'), function (a) { return /\/jeux\/(index\.html)?$/.test(a.href) && __tous.vu(a) && __tous.atteint(a); })[0]; if (!a) return null; var q = __tous.atteint(a); return { x: q[0], y: q[1] }; });
-    if (!J.verifie(u, 'pas de retour vers ../jeux/ à portée du doigt')) return; J.parti = true; await p.touchscreen.tap(u.x, u.y);
-    J.verifie(await p.waitForURL(/\/jeux\/(index\.html)?$/, { timeout: 30000, waitUntil: 'commit' }).then(function () { return true; }, function () { return false; }), 'le lien de retour ne mène pas aux jeux');
+    if (!J.verifie(u, 'pas de retour vers ../jeux/ à portée du doigt')) return; J.parti = true; var parti = false;
+    for (var k = 0; k < 3 && !parti; k++) {      // même règle que J.touche : un toucher sans effet se recommence
+      if (k) J.dis('retour sans effet, on recommence'); await p.touchscreen.tap(u.x, u.y); parti = await p.waitForURL(/\/jeux\/(index\.html)?$/, { timeout: 10000, waitUntil: 'commit' }).then(function () { return true; }, function () { return false; });
+    }
+    J.verifie(parti, 'le lien de retour ne mène pas aux jeux');
   };
   return J;
 }
