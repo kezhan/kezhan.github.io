@@ -398,7 +398,7 @@ var SCENES = {
     ok(/équilibre/.test(await page.textContent('#texte')), 'sans équilibre, la réponse est refusée avec une aide');
     // les pots : gestes sans effet, et cul-de-sac sans blocage
     await clic(j, '#maison'); await clic(j, '.etabli[data-i="4"]'); await pause(page, 250);
-    for (i = 0; i < 2; i++) { x = await etat(page); await faire(j, x); await page.waitForFunction(function (k) { return window.Mesures.jeu.k !== k; }, x.k, { timeout: 15000 }); await pause(page, 150); }
+    for (i = 0; i < 4 && (x = await etat(page)).d.type !== 'transvaser'; i++) { await faire(j, x); await page.waitForFunction(function (k) { return window.Mesures.jeu.k !== k; }, x.k, { timeout: 15000 }); await pause(page, 150); }
     await toucheZone(j, 'v0'); await toucheZone(j, 't0'); x = await etat(page); ok(x.S.n === 0, 'vider un pot vide ne compte pas comme un geste');
     await toucheZone(j, 'r0'); await toucheZone(j, 'r1'); await toucheZone(j, 't0'); await pause(page, 500);
     await controler(j, 'pots pleins');
