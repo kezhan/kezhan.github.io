@@ -8,7 +8,7 @@
 
   /* ═════════ LES RÉSERVES ═════════ */
 
-  /* 4 ans : à chaque besoin sa machine. pas : les machines qui pourraient aussi convenir (jamais tirées ensemble) */
+  /* 4 ans : à chaque besoin sa machine */
   R.machines = [
     { img: 'photo', mot: 'L’appareil photo', bulle: 'souvenir', veut: 'Lou veut garder l’image du château de sable.', aide: 'Pour garder une image, on prend une photo.' },
     { img: 'telephone', mot: 'Le téléphone', bulle: 'mamieloin', veut: 'Sam veut parler à mamie, qui est loin.', aide: 'Pour parler à quelqu’un qui est loin, on téléphone.' },
@@ -18,7 +18,7 @@
     { img: 'reveil', mot: 'Le réveil', bulle: 'dodo', veut: 'Papa veut se lever à l’heure.', aide: 'Pour se lever à l’heure, il faut quelque chose qui sonne.' },
     { img: 'television', mot: 'La télévision', bulle: 'film', veut: 'La famille veut regarder un film.', aide: 'Pour regarder un film tous ensemble, il faut un grand écran.' },
     { img: 'aspirateur', mot: 'L’aspirateur', bulle: 'miettes', veut: 'Papi veut enlever les miettes du tapis.', aide: 'Pour enlever les miettes, il faut une machine qui aspire.' },
-    { img: 'thermometre', mot: 'Le thermomètre', bulle: 'fievre', veut: 'Maman veut savoir si Tim a de la fièvre.', aide: 'Pour savoir si on a chaud ou froid, on mesure.' }
+    { img: 'thermometre', mot: 'Le thermomètre', bulle: 'fievre', veut: 'Maman veut savoir si Tim a de la fièvre.', aide: 'Pour savoir si on a de la fièvre, on prend sa température.' }
   ];
 
   /* 4 ans : le vrai animal en photo, ou l'animal de dessin animé */
@@ -169,7 +169,7 @@
     { q: 'Combien de temps dort une marmotte en hiver ?', ok: ['marmotte', 'hiver', 'dormir'], non: [['bonjour', 'C’est poli, mais la machine n’a pas besoin de bonjour pour chercher.'], ['truc', '« Truc » veut tout dire et rien dire. Prends un mot précis.'], ['je veux', '« Je veux » ne dit pas ce que tu cherches.']], trouve: 'La marmotte passe environ six mois à hiberner dans son terrier.' },
     { q: 'Comment les abeilles fabriquent-elles le miel ?', ok: ['abeille', 'miel', 'fabriquer'], non: [['chose', '« Chose » est trop vague : la machine trouverait n’importe quoi.'], ['s’il te plaît', 'C’est poli, mais ça n’aide pas la machine à trouver.'], ['très bon', 'On cherche comment il est fait, pas s’il est bon.']], trouve: 'Les abeilles transforment le nectar des fleurs en miel.' },
     { q: 'Quelle est la plus haute montagne du monde ?', ok: ['montagne', 'plus haute', 'monde'], non: [['jolie', 'On cherche la plus haute, pas la plus jolie.'], ['dis-moi', '« Dis-moi » ne dit pas ce que tu cherches.'], ['machin', '« Machin » est trop vague. Prends un mot précis.']], trouve: 'C’est l’Everest, en Asie : 8 849 mètres.' },
-    { q: 'Comment faire pousser des radis sur un balcon ?', ok: ['radis', 'pousser', 'balcon'], non: [['moi', 'La machine n’a pas besoin de savoir que c’est pour toi.'], ['vite vite', 'Se presser n’aide pas à trouver. Prends les mots du sujet.'], ['hier', 'Ta question ne parle pas d’hier.']], trouve: 'On sème les graines dans un pot de terre, et on arrose un peu.' },
+    { q: 'Comment faire pousser des radis sur un balcon ?', ok: ['radis', 'pousser', 'balcon'], non: [['moi', 'La machine n’a pas besoin de savoir que c’est pour toi.'], ['vite vite', 'Se presser n’aide pas à trouver. Prends les mots du sujet.'], ['hier', 'Ta question ne parle pas d’hier.']], trouve: 'On sème les graines dans un pot rempli de terre, et on arrose un peu.' },
     { q: 'Que mange un hérisson dans un jardin ?', ok: ['hérisson', 'manger', 'jardin'], non: [['mignon', 'C’est vrai qu’il est mignon, mais tu cherches ce qu’il mange.'], ['euh', '« Euh » n’aide pas la machine !'], ['un truc', '« Un truc » est trop vague. Prends un mot précis.']], trouve: 'Le hérisson mange surtout des insectes, des vers et des limaces.' }
   ];
   R.doubles = [
@@ -190,9 +190,9 @@
     { info: 'Le record du monde vient d’être battu !', img: 'coupe', qui: 'Une journaliste de sport', quand: 'Il y a dix ans', ailleurs: 'Oui, dans deux journaux de l’époque', faible: 'quand', dit: 'C’était vrai il y a dix ans. Depuis, tout a pu changer.' },
     { info: 'Un dinosaure vivant nage dans le lac !', img: 'dino', qui: 'La gardienne du lac', quand: 'Ce matin', ailleurs: 'Non, personne d’autre n’en parle', faible: 'ailleurs', dit: 'Une nouvelle aussi énorme serait dans tous les journaux. Personne d’autre n’en parle.' },
     { info: 'Une vache a appris à lire !', img: 'vache', qui: 'Madame Tarin, fermière', quand: 'Cette semaine', ailleurs: 'Non, on ne le trouve nulle part', faible: 'ailleurs', dit: 'On ne trouve cette nouvelle nulle part ailleurs. On n’y croit pas tout de suite.' },
-    { info: 'Les biscuits Crocolune sont les meilleurs du monde.', img: 'biscuit', qui: 'La marque qui vend ces biscuits', quand: 'Cette semaine', ailleurs: 'Oui, un client le pense aussi', faible: 'qui', dit: 'Celui qui vend les biscuits a envie que tu les achètes. Il ne dira pas de mal !' },
+    { info: 'Les biscuits Crocolune sont les meilleurs du monde.', img: 'biscuit', qui: 'La marque qui vend ces biscuits', quand: 'Cette semaine', ailleurs: 'Oui, dans un journal de cuisine', faible: 'qui', dit: 'Celui qui vend les biscuits a envie que tu les achètes. Il ne dira pas de mal !' },
     { info: 'Demain, toute l’école va au zoo.', img: 'ecole', qui: 'Un message sans nom', quand: 'Ce matin', ailleurs: 'Oui, le zoo attend des classes demain', faible: 'qui', dit: 'On ne sait pas qui a écrit. On demande à la maîtresse ou au maître.' },
-    { info: 'Les baskets Zoomix font courir plus vite.', img: 'basket', qui: 'La marque qui vend ces baskets', quand: 'Ce mois-ci', ailleurs: 'Oui, un coureur le pense aussi', faible: 'qui', dit: 'La marque veut vendre ses baskets. On demande plutôt à quelqu’un qui ne vend rien.' }
+    { info: 'Les baskets Zoomix sont les plus confortables.', img: 'basket', qui: 'La marque qui vend ces baskets', quand: 'Ce mois-ci', ailleurs: 'Oui, dans un magazine de sport', faible: 'qui', dit: 'La marque veut vendre ses baskets. On écoute plutôt quelqu’un qui ne les vend pas.' }
   ];
 
   /* 7 ans : les photos truquées. Les zones sont en unités du dessin (160 sur 100) */
@@ -232,7 +232,7 @@
   ];
   R.sansdefaut = [
     { img: 'photocadre', txt: 'Cette photo étonnante n’a aucun défaut visible. Est-elle vraie ?', ok: 'On ne sait pas : on cherche d’où elle vient', non: [['Oui, puisqu’elle est jolie', 'Une image inventée peut être très jolie, sans aucun défaut.'], ['Non, toutes les photos sont fausses', 'Beaucoup de photos sont vraies ! On cherche d’où elles viennent.']] },
-    { img: 'photocadre', txt: 'Un copain t’envoie la photo d’un requin dans une rue. Que fais-tu d’abord ?', ok: 'Je cherche qui a pris la photo, et où', non: [['Je l’envoie à tout le monde', 'Si elle est fausse, tu trompes tout le monde. On vérifie avant de partager.'], ['Je la crois : je la vois !', 'Voir une image ne suffit plus : elle peut être truquée.']] },
+    { img: 'photocadre', txt: 'Un copain t’envoie la photo d’un requin dans une rue. Que fais-tu d’abord ?', ok: 'Je cherche avec un adulte d’où elle vient', non: [['Je l’envoie à tout le monde', 'Si elle est fausse, tu trompes tout le monde. On vérifie avant de partager.'], ['Je la crois : je la vois !', 'Voir une image ne suffit plus : elle peut être truquée.']] },
     { img: 'photocadre', txt: 'Une machine peut-elle fabriquer la photo d’une personne qui n’existe pas ?', ok: 'Oui, et on peut s’y tromper', non: [['Non, une photo est toujours vraie', 'Des machines fabriquent des images de gens qui n’existent pas.'], ['Oui, mais on le voit toujours', 'Les défauts deviennent rares. On ne les voit pas toujours.']] }
   ];
 
@@ -245,7 +245,7 @@
     { img: 'planete', tag: 'Article', titre: 'Les anneaux de Saturne', txt: 'Ils sont faits de glace et de cailloux.', dit: 'C’est un article : il t’apprend quelque chose, il ne vend rien.' },
     { img: 'livre', tag: 'Article', titre: 'La bibliothèque fête ses 50 ans', txt: 'Gâteau et contes samedi, entrée libre.', dit: 'C’est une nouvelle de la ville. Elle ne vend rien.' },
     { img: 'violon', tag: 'Article', titre: 'Le violon', txt: 'Ses cordes chantent quand l’archet les frotte.', dit: 'C’est un article : il t’apprend quelque chose, il ne vend rien.' },
-    { img: 'basket', pub: 1, tag: 'Publicité', titre: 'Baskets Zoomix', txt: 'Cours plus vite que tes copains !', dit: 'Le mot « Publicité » est écrit en petit. Et des chaussures ne font pas courir plus vite !' },
+    { img: 'basket', pub: 1, tag: 'Publicité', titre: 'Baskets Zoomix', txt: 'Cours plus vite que tes copains !', dit: 'Le mot « Publicité » est écrit en petit. Et on te promet beaucoup pour que tu achètes.' },
     { img: 'biscuit', pub: 1, tag: 'Sponsorisé', titre: 'Le goûter des champions', txt: 'Les vrais champions mangent Crocolune.', dit: '« Sponsorisé » veut dire : la marque a payé pour être ici.' },
     { img: 'robot', pub: 1, tag: 'Annonce', titre: 'Robi, le robot rigolo', txt: 'Plus que 2 jours ! Demande-le vite.', dit: '« Annonce », et « demande-le vite » : on te presse pour que tu achètes.' },
     { img: 'gateau', pub: 2, tag: 'Recette', titre: 'Gâteau au Choco-Zoum', txt: 'En partenariat avec Choco-Zoum.', dit: '« En partenariat » : la marque a payé cette recette. C’est de la publicité.' },
@@ -276,7 +276,7 @@
   R.bavards = [
     { titre: 'Nino écrit à un joueur qu’il ne connaît pas', qui: 'tim', s: [['Salut !'], ['J’adore les volcans.'], ['Je m’appelle Nino Valbert.', 1, 'Son nom complet permet de le retrouver. Caché !'], ['Et toi, tu aimes quoi ?'], ['J’habite 12 rue des Tilleuls.', 1, 'Son adresse dit où il dort. Caché !']], non: 'Cette phrase ne dit ni qui il est, ni où il est. Elle peut rester.' },
     { titre: 'Anouk écrit sur un forum de dessin', qui: 'lou', s: [['Voici mon dessin de licorne !'], ['Je suis à l’école des Marronniers.', 1, 'Le nom de l’école dit où la trouver. Caché !'], ['J’ai utilisé des feutres.'], ['Appelez-moi au 01 99 00 12 34.', 1, 'Un numéro, ça se garde. Caché !'], ['Vous préférez le bleu ou le rose ?']], non: 'Cette phrase ne dit ni qui elle est, ni où elle est. Elle peut rester.' },
-    { titre: 'Ilyès répond à un inconnu dans un jeu', qui: 'sam', s: [['Bien joué !'], ['Je préfère le niveau de glace.'], ['Tous les mardis, je rentre seul à 17 heures.', 1, 'Un inconnu saurait quand il est seul. Caché !'], ['Mon mot de passe est banane-rigolote.', 1, 'Un mot de passe est secret. Il doit même en changer !'], ['On refait une partie ?']], non: 'Cette phrase ne dit ni qui il est, ni où il est. Elle peut rester.' },
+    { titre: 'Ilyès répond à un inconnu dans un jeu', qui: 'sam', s: [['Bien joué !'], ['Je préfère le niveau de glace.'], ['Tous les mardis, je rentre seul à 17 heures.', 1, 'Un inconnu saurait quand il est seul. Caché !'], ['Mon mot de passe est banane-rigolote.', 1, 'Un mot de passe est secret. Il doit en changer, avec un adulte !'], ['On refait une partie ?']], non: 'Cette phrase ne dit ni qui il est, ni où il est. Elle peut rester.' },
     { titre: 'Jade commente une vidéo de chats', qui: 'zoe', s: [['Trop drôle, ce chat !'], ['Je joue au foot au club de Valjoli.', 1, 'Son club dit où la trouver chaque semaine. Caché !'], ['Le mien dort tout le temps.'], ['Voici ma photo devant ma maison.', 1, 'Cette photo montre son visage et où elle habite. Caché !'], ['J’en veux un autre !']], non: 'Cette phrase ne dit ni qui elle est, ni où elle est. Elle peut rester.' }
   ];
 
@@ -310,7 +310,7 @@
   R.pieges = [
     { titre: 'Un message arrive', qui: 'cadeau', s: [['Bonjour !'], ['Tu as gagné une console !', 1, 'Gagner sans avoir joué ? C’est l’appât du piège.'], ['Vite, il reste 2 minutes !', 1, 'On te presse pour que tu ne réfléchisses pas.'], ['Bonne journée.'], ['Écris ici ton mot de passe.', 1, 'Un vrai cadeau ne demande jamais un mot de passe.']], non: 'Cette phrase est simplement polie. Cherche celles qui poussent au piège.' },
     { titre: 'Une fenêtre s’ouvre dans un jeu', qui: 'coffre', s: [['Coucou, joueur !'], ['1 000 pièces d’or gratuites !', 1, 'Un trésor pour rien : c’est l’appât du piège.'], ['Donne le numéro de carte de tes parents.', 1, 'La carte des parents sert à payer. On ne la donne jamais.'], ['Ne le dis à personne !', 1, 'Un secret à cacher aux parents, c’est un signe de piège.'], ['À bientôt dans le jeu.']], non: 'Cette phrase est simplement polie. Cherche celles qui poussent au piège.' },
-    { titre: 'Un inconnu écrit', qui: 'inconnu', s: [['Bonjour, je dessine aussi.'], ['J’ai un chiot à te donner.', 1, 'Un inconnu qui offre un cadeau : on en parle à un adulte.'], ['Envoie-moi ton adresse.', 1, 'Ton adresse ne se donne pas à un inconnu.'], ['Surtout, n’en parle pas chez toi.', 1, 'Un secret à cacher aux parents, c’est un signe de piège.'], ['Il fait beau aujourd’hui.']], non: 'Cette phrase ne demande rien. Cherche celles qui poussent au piège.' }
+    { titre: 'Un inconnu écrit', qui: 'inconnu', s: [['Bonjour, je dessine aussi.'], ['J’ai un chiot à te donner.', 1, 'Un inconnu qui offre un cadeau : on en parle à un adulte.'], ['Envoie-moi ton adresse.', 1, 'Ton adresse ne se donne pas à un inconnu.'], ['Surtout, n’en parle pas chez toi.', 1, 'Un secret à cacher aux parents, c’est un signe de piège.'], ['Il fait beau aujourd’hui.']], non: 'Cette phrase ne demande rien. Mais un inconnu qui écrit, on en parle à un adulte. Cherche les trois pièges.' }
   ];
   R.courrier = [
     { img: 'mamie', bac: 'normal', mot: 'Mamie : « Merci pour ta carte ! »', aide: 'C’est mamie, tu la connais, et elle ne te demande rien.' },
@@ -319,7 +319,7 @@
     { img: 'gateau', bac: 'normal', mot: 'Ta cousine : « On fait un gâteau dimanche ? »', aide: 'Tu la connais, et elle t’invite avec la famille.' },
     { img: 'cadeau', bac: 'piege', mot: '« Bravo ! Tu es notre millionième visiteur ! »', aide: 'Un cadeau pour rien, sans avoir joué : c’est un piège.' },
     { img: 'cle', bac: 'piege', mot: '« Ton jeu va fermer. Donne ton mot de passe ! »', aide: 'On te fait peur et on demande ta clé : c’est un piège.' },
-    { img: 'smartphone', bac: 'piege', mot: '« Envoie ce message à 10 amis ou malheur ! »', aide: 'Rien ne t’arrivera. Ces chaînes font peur exprès : on ne les envoie pas.' },
+    { img: 'smartphone', bac: 'piege', mot: '« Envoie ce message à 10 amis ou malheur ! »', aide: 'Il n’y aura pas de malheur. Ces messages font peur exprès : montre-les à un adulte.' },
     { img: 'panier', bac: 'piege', mot: '« Baskets à 1 euro, encore 3 minutes ! »', aide: 'Un prix trop beau et on te presse : c’est un piège.' }
   ];
   R.quefaire = [
@@ -391,7 +391,7 @@
       parents: { mot: 'Chaque lettre va à la maison qui porte le même signe. Sur internet aussi, chaque machine a une adresse.', question: 'Comment le facteur sait-il où mettre nos lettres ?' },
       manches: [
         { t: 'poser', quoi: 'adresses', n: 3, mode: 'signe', txt: 'Porte chaque lettre à la maison qui a le même signe.', savoir: 'Bravo ! Le signe, c’est l’adresse.' },
-        { t: 'poser', quoi: 'adresses', n: 3, mode: 'double', txt: 'Regarde bien le signe et la couleur !', savoir: 'Bravo ! Une bonne adresse ne va que dans une seule maison.' },
+        { t: 'poser', quoi: 'adresses', n: 3, mode: 'double', txt: 'Regarde bien le signe et la couleur !', savoir: 'Bravo ! Chaque adresse mène à une seule maison.' },
         { t: 'poser', quoi: 'adresses', n: 4, mode: 'double', txt: 'Quatre lettres pour quatre maisons. Regarde bien !', savoir: 'Toutes les lettres sont arrivées. Quel facteur !' }] },
     { id: 'fenetre', nom: 'La fenêtre surprise', ico: 'cloche', teinte: '#f2789f', retenir: 'Quelque chose s’ouvre et je ne sais pas ce que c’est ? J’appelle un grand.',
       parents: { mot: 'Le bon réflexe à 4 ans : ne pas toucher, et appeler. Remerciez votre enfant chaque fois qu’il vient vous montrer, même pour rien.', question: 'Quel mot dis-tu pour m’appeler quand une fenêtre s’ouvre ?' },
@@ -442,9 +442,9 @@
     { id: 'reseau', nom: 'La ville en réseau', ico: 'reseau', teinte: '#4fc3c7', retenir: 'Internet est un grand réseau : des machines reliées, avec plusieurs chemins possibles.',
       parents: { mot: 'Internet est un réseau de réseaux. Une page demandée voyage jusqu’à un serveur, puis revient. Presque tout ce qui passe d’un continent à l’autre suit des câbles sous-marins.', question: 'Quand on regarde un film en ligne, d’où viennent les images ?' },
       manches: [
-        { t: 'reseau', quoi: 'reseaux', court: 1, txt: 'Trace le chemin le plus court jusqu’au serveur. Un câble est coupé !', savoir: 'Ta demande est arrivée au serveur, et la page revient par le réseau.' },
-        { t: 'reseau', quoi: 'pannes', court: 1, txt: 'Trace le chemin le plus court. Mais attention, un orage arrive…', savoir: 'Une panne ? Le réseau trouve une autre route. C’est sa grande force.' },
-        { t: 'poser', quoi: 'reseaumots', n: 4, txt: 'Relie chaque machine à son travail.', savoir: 'Box, antennes, câbles, serveurs : ensemble, ils forment le réseau.' }] },
+        { t: 'reseau', quoi: 'reseaux', court: 1, txt: 'Va jusqu’au serveur en passant par le moins de relais possible. Un câble est coupé !', savoir: 'Ta demande est arrivée au serveur, et la page revient par le réseau.' },
+        { t: 'reseau', quoi: 'pannes', court: 1, txt: 'Passe encore par le moins de relais possible. Mais attention, un orage arrive…', savoir: 'Une panne ? Le réseau trouve une autre route. C’est sa grande force.' },
+        { t: 'poser', quoi: 'reseaumots', n: 4, txt: 'Associe chaque mot à son explication.', savoir: 'Box, antennes, câbles, serveurs : ensemble, ils forment le réseau.' }] },
     { id: 'chercher', nom: 'Les bons mots', ico: 'loupe', teinte: '#ffca4f', retenir: 'Pour bien chercher, on choisit deux ou trois mots précis.',
       parents: { mot: 'Bien chercher, c’est choisir des mots précis puis lire plusieurs résultats, pas seulement le premier. À cet âge, on cherche à deux.', question: 'Quels mots écririons-nous pour savoir pourquoi le ciel est bleu ?' },
       manches: [
@@ -469,23 +469,23 @@
         { t: 'page', pubs: 2, dur: 0, n: 6, txt: 'Deux publicités se cachent dans cette page. Touche-les.', savoir: '« Publicité », « Annonce », « Sponsorisé » : trois mots pour dire « c’est payé ».' },
         { t: 'page', pubs: 3, dur: 1, n: 6, txt: 'Trois publicités, et elles se déguisent ! Lis les petites lignes.', savoir: 'Une publicité peut ressembler à une recette, à un jeu ou à un article.' },
         { t: 'texte', quoi: 'videos', mode: 'pub', txt: 'Où se cache la publicité dans cette vidéo ? Touche la phrase.', savoir: 'Une personne qu’on aime bien peut aussi être payée pour parler d’une marque.' }] },
-    { id: 'secrets', nom: 'Le coffre à secrets', ico: 'coffre', teinte: '#5f8ee8', retenir: 'Nom, adresse, école, photo : je les garde pour moi.',
+    { id: 'secrets', nom: 'Le coffre à secrets', ico: 'coffre', teinte: '#5f8ee8', retenir: 'Nom, adresse, école, photo : je ne les donne jamais sans l’accord de mes parents.',
       parents: { mot: 'La règle simple : si l’information dit qui je suis ou où me trouver, je demande à un parent d’abord. Un surnom suffit pour jouer.', question: 'Quel surnom rigolo pourrais-tu utiliser dans un jeu, sans dire ton vrai nom ?' },
       manches: [
-        { t: 'tri', quoi: 'secrets', bacs: B.coffre, n: 6, txt: 'Un joueur inconnu te pose des questions. Que peux-tu lui dire ?', savoir: 'Ce qui dit qui tu es, ou où tu es, reste dans le coffre.' },
+        { t: 'tri', quoi: 'secrets', bacs: B.coffre, n: 6, txt: 'Un joueur inconnu te pose des questions. Que peux-tu lui dire ?', savoir: 'Ce qui dit qui tu es, ou où tu es, reste dans le coffre. Un inconnu insiste ? Préviens un adulte.' },
         { t: 'texte', quoi: 'bavards', mode: 'cacher', txt: 'Ce message en dit trop. Touche les deux phrases à cacher.', savoir: 'On peut discuter de ce qu’on aime sans dire qui on est.' },
         { t: 'texte', quoi: 'bavards', mode: 'cacher', txt: 'Encore un message trop bavard. Cache deux phrases.', savoir: 'Relire avant d’envoyer : c’est le réflexe des malins.' }] },
     { id: 'motdepasse', nom: 'La clé secrète', ico: 'cle', teinte: '#9d8df1', retenir: 'Un bon mot de passe est long et secret, sauf pour mes parents.',
       parents: { mot: 'Plusieurs mots tirés au hasard font une clé longue et facile à retenir. Prenez-en une différente pour chaque compte important. Ici, l’enfant n’écrit jamais de vrai mot de passe.', question: 'Où rangeons-nous les mots de passe de la famille ?' },
       manches: [
-        { t: 'passe', n: 4, txt: 'Fabrique une clé solide avec quatre pièces que personne ne peut deviner.', savoir: 'Quatre mots au hasard : c’est long, et personne ne peut deviner.' },
+        { t: 'passe', n: 4, txt: 'Fabrique une clé solide avec quatre pièces que personne ne peut deviner.', savoir: 'Quatre mots au hasard : c’est long, et très difficile à deviner.' },
         { t: 'solide', txt: 'Quel mot de passe est le plus difficile à deviner ?', savoir: 'Le plus long, avec des mots qui n’ont rien à voir entre eux.' },
         { t: 'tri', quoi: 'aqui', bacs: B.aqui, n: 5, txt: 'Qui peut connaître ton mot de passe ?', savoir: 'Tes parents, oui. Les autres, non, même très gentils.' }] },
     { id: 'cadeaux', nom: 'Les cadeaux pièges', ico: 'cadeau', teinte: '#ff7b7b', retenir: 'Trop beau, trop pressé, trop secret ? C’est un piège : je montre à un adulte.',
       parents: { mot: 'Les pièges visent aussi les adultes. Dites à votre enfant qu’il ne sera pas grondé s’il a cliqué : prévenir vite, c’est ce qui aide.', question: 'Pourquoi un piège dit-il toujours « vite » ?' },
       manches: [
-        { t: 'texte', quoi: 'pieges', mode: 'piege', txt: 'C’est un piège ! Touche les trois phrases qui le trahissent.', savoir: 'Trop beau, trop pressé, trop curieux ou trop secret : les signes d’un piège.' },
-        { t: 'tri', quoi: 'courrier', bacs: B.courrier, n: 6, txt: 'Trie le courrier : message normal, ou piège ?', savoir: 'Bravo ! Le courrier des malins est bien rangé.' },
+        { t: 'texte', quoi: 'pieges', mode: 'piege', txt: 'C’est un piège ! Touche les trois phrases qui le trahissent.', savoir: 'Trop beau, trop pressé, trop curieux, trop secret : c’est un piège. Je le montre à un adulte.' },
+        { t: 'tri', quoi: 'courrier', bacs: B.courrier, n: 6, txt: 'Trie le courrier : message normal, ou piège ?', savoir: 'Bravo ! Un piège, on n’y répond pas, et on le montre à un adulte.' },
         { t: 'choix', quoi: 'quefaire', txt: '', savoir: 'On ne touche pas, on montre. Et si on s’est trompé, on le dit.' }] },
     { id: 'robot', nom: 'La machine sûre d’elle', ico: 'robot', teinte: '#4fb0e8', retenir: 'Une machine peut se tromper avec beaucoup d’assurance. C’est à nous de vérifier.',
       parents: { mot: 'Les robots qui parlent composent des phrases probables. Ils peuvent affirmer une erreur sur un ton très sûr. Prenez l’habitude de demander : « où peut-on vérifier ? »', question: 'Et nous, nous arrive-t-il d’être sûrs et de nous tromper ?' },
@@ -494,19 +494,19 @@
         { t: 'robot', txt: 'Elle recommence, toujours très sûre d’elle. Vérifie !', savoir: '' },
         { t: 'robot', txt: 'Encore une phrase. Vrai, ou faux ?', savoir: '' },
         { t: 'choix', quoi: 'robotconseil', txt: '', savoir: 'La machine propose, et toi, tu vérifies.' }] },
-    { id: 'mechant', nom: 'Si on m’embête', ico: 'mcalin', teinte: '#6cc49a', retenir: 'Je ne réponds pas, je garde le message, et j’en parle.',
+    { id: 'mechant', nom: 'Si on m’embête', ico: 'mcalin', teinte: '#6cc49a', retenir: 'Je ne réponds pas, je garde le message, et j’en parle à un adulte.',
       parents: { mot: 'En France, le 3018 aide gratuitement les jeunes et leurs parents contre le harcèlement et les violences en ligne. Votre première phrase compte : « Tu as bien fait de m’en parler. »', question: 'À quels adultes pourrais-tu en parler, à la maison et à l’école ?' },
       manches: [
         { t: 'ordre', quoi: 'mechant', txt: 'Quelqu’un t’écrit des méchancetés. Remets les gestes dans l’ordre.', savoir: 'Ne pas répondre, garder, en parler : trois gestes qui protègent.' },
         { t: 'tri', quoi: 'reagir', bacs: B.reagir, n: 6, txt: 'Est-ce que ça aide, ou est-ce que ça empire ?', savoir: 'En parler, ce n’est pas rapporter. C’est aider.' },
-        { t: 'choix', quoi: 'temoin', txt: '', savoir: 'Derrière chaque écran, il y a une personne qui ressent.' }] },
+        { t: 'choix', quoi: 'temoin', txt: '', savoir: 'Derrière chaque écran, il y a une personne. Un message te fait mal ? Parles-en à un adulte.' }] },
     { id: 'grande', nom: 'La grande tournée', ico: 'chouette', teinte: '#ffb14a', retenir: 'Je réfléchis, je vérifie, je protège mes secrets, et j’en parle.',
       parents: { mot: 'Cette dernière mission mélange tout. Laissez votre enfant vous expliquer ses choix : expliquer, c’est apprendre deux fois.', question: 'Quelle règle de la chouette voudrions-nous adopter dans la famille ?' },
       manches: [
         { t: 'duo', txt: 'Deux messages à livrer en même temps. Lis bien chaque paquet !', savoir: 'Les deux messages sont complets. Belle livraison !' },
-        { t: 'reseau', quoi: 'pannes', court: 1, txt: 'Le chemin le plus court, malgré l’orage !', savoir: 'Le message est passé. Un réseau a toujours plus d’une route.' },
+        { t: 'reseau', quoi: 'pannes', court: 1, txt: 'Passe par le moins de relais possible, malgré l’orage !', savoir: 'Le message est passé. Un réseau a toujours plus d’une route.' },
         { t: 'enquete', txt: 'Une nouvelle à vérifier avant de la livrer.', savoir: '' },
-        { t: 'texte', quoi: 'pieges', mode: 'piege', txt: 'Le dernier message est un piège. Trouve les trois phrases.', savoir: 'Piège découvert ! La ville peut compter sur toi.' }] }
+        { t: 'texte', quoi: 'pieges', mode: 'piege', txt: 'Le dernier message est un piège. Trouve les trois phrases.', savoir: 'Piège découvert ! Maintenant, on n’y répond pas et on le montre à un adulte.' }] }
   ];
   M.ORDRES = {
     peur: [{ img: 'retourner', mot: 'Je retourne l’écran', indice: 'D’abord, on ne regarde plus l’image.' }, { img: 'appelergrand', mot: 'J’appelle un grand', indice: 'L’image est cachée. Qui peut aider, maintenant ?' }, { img: 'mcalin', mot: 'On se fait un câlin', indice: 'Le grand est arrivé. Qu’est-ce qui console ?' }],

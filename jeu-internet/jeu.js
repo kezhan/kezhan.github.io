@@ -189,7 +189,7 @@
     toutArreter();
     var d = M.concret(jeu.m.manches[jeu.i], jeu.rnd, jeu.vus); jeu.d = d; jeu.gagnee = false; jeu.suite = 0; jeu.S = {}; jeu.T = T[d.t]; jeu.quand = Date.now();
     btnSuite.hidden = true; scene.innerHTML = ''; scene.className = 't-' + d.t + (d.genre ? ' g-' + d.genre : ''); majPts(); humeur('');
-    var plus = jeu.T.debut(d) || ''; poser(d.txt, '', true); placer(); dire(d.txt + (plus ? ' ' + plus : ''));
+    var plus = jeu.plus = jeu.T.debut(d) || ''; poser(d.txt, '', true); placer(); dire(d.txt + (plus ? ' ' + plus : ''));
   }
   function placer() { if (jeu.T && jeu.d && document.body.dataset.ecran === 'jeu') { var w = scene.clientWidth, h = scene.clientHeight; if (w > 40 && h > 40) jeu.T.place(w, h, jeu.d); } }
   function faute(aide, elt) {
@@ -280,6 +280,7 @@
       if (d.presents) h = '<div class="boite vitrine file">' + d.presents.map(function (k) { return '<span><span class="colis" style="display:block">' + colis() + '</span><b>' + k + '</b></span>'; }).join('') + '</div>';
       else if (d.img) h = '<div class="boite vitrine">' + im(d.img) + '</div>';
       scene.innerHTML = h + '<div class="zone ' + (tuiles ? 'tuiles' : d.chiffres ? 'chiffres' : 'lignes') + '">' + d.options.map(function (o, k) { return '<button type="button" class="option" data-k="' + k + '" aria-label="' + attr(o.nom || o.mot) + '">' + (o.photo ? photo(o.photo) : o.img ? (d.txt.indexOf('vivre') > 0 ? dessin(o.img) : im(o.img)) : '') + (o.mot ? '<span class="mot">' + o.mot + '</span>' : '') + '</button>'; }).join('') + '</div>';
+      return age === 4 && tuiles && d.options[0].mot ? d.options.map(function (o) { return o.mot; }).join(' Ou bien : ') : '';     // à 4 ans, on ne sait pas lire les réponses
     },
     place: function (w, h, d) {
       var v = $('.vitrine', scene), z = $('.zone', scene), n = d.options.length, tuiles = z.classList.contains('tuiles'), couche = w > h * 1.1;
@@ -375,7 +376,7 @@
       var C = M.plusCourts(g, S.ici), bon = C.some(function (c) { return c[1] === k; });
       if (!bon) {
         if (S.chemin.indexOf(k) >= 0 && S.chemin[S.chemin.length - 2] === k) { if (!glisse) { sons.tic(); poser('Ce relais, tu en viens ! Avance vers le but.', 'info'); } return; }
-        faute(g.cul[k] ? (g.cul[k] === 'phare' ? 'Ce câble s’arrête au phare. La maison est ailleurs.' : 'Ce câble s’arrête à l’arbre. La maison est ailleurs.') : d.court ? 'Par là, le message arriverait aussi, mais il ferait plus d’étapes. Compte les relais jusqu’au serveur.' : 'Plus loin, le câble est coupé. Essaie l’autre côté !', b); return;
+        faute(g.cul[k] ? (g.cul[k] === 'phare' ? 'Ce câble s’arrête au phare. Cherche un autre chemin.' : 'Ce câble s’arrête à l’arbre. Cherche un autre chemin.') : d.court ? 'Par là, le message arriverait aussi, mais il ferait plus d’étapes. Compte les relais jusqu’au serveur.' : 'Plus loin, le câble est coupé. Essaie l’autre côté !', b); return;
       }
       S.ici = k; S.chemin.push(k); S.pas++; sons.vol(); juste(); this.marque(d); placer();
       if (g.panne && !S.panne && k === g.panne.la) {
@@ -488,7 +489,7 @@
 
   /* ═════════ ordre : toucher les étapes de la première à la dernière ═════════ */
   T.ordre = {
-    debut: function (d) { jeu.S = { k: 0 }; scene.innerHTML = '<div class="zone ' + (age === 4 ? 'tuiles' : 'lignes') + '">' + d.melange.map(function (k) { var e = d.etapes[k]; return '<button type="button" class="option etape" data-k="' + k + '"><span class="numero">?</span>' + im(e.img) + '<span class="mot">' + e.mot + '</span></button>'; }).join('') + '</div>'; },
+    debut: function (d) { jeu.S = { k: 0 }; scene.innerHTML = '<div class="zone ' + (age === 4 ? 'tuiles' : 'lignes') + '">' + d.melange.map(function (k) { var e = d.etapes[k]; return '<button type="button" class="option etape" data-k="' + k + '"><span class="numero">?</span>' + im(e.img) + '<span class="mot">' + e.mot + '</span></button>'; }).join('') + '</div>'; return age === 4 ? d.melange.map(function (k) { return d.etapes[k].mot; }).join('. ') + '.' : ''; },
     place: function (w, h) { ranger($('.zone', scene), 0, 0, w, h, age === 4 ? { rmin: 0.72, rmax: 1.1, wmax: 330, f: 26 } : { cols: w > h * 1.3 ? 2 : 1, rmin: 1.6, hmax: 170, wmax: 620, f: 25 }); },
     clic: function (b, d) {
       var S = jeu.S, k = +b.dataset.k; if (!b.classList.contains('etape') || b.classList.contains('fait') || jeu.gagnee) return;
@@ -619,7 +620,9 @@
   $('#missions').addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.mission'); if (!b || b.disabled) return; audio(); sons.tic(); lancer(+b.dataset.i); });
   function reculer() { if (document.body.dataset.ecran === 'carte') accueil(); else carte(); }
   $('#maison').addEventListener('click', function () { audio(); reculer(); }); $('#parents').addEventListener('click', ouvrirCoin);
-  function redire() { audio(); if (jeu.d) { dire(jeu.parle || texte.textContent, true); anime($('#tete'), 'pop'); } }
+  // à 4 ans, tant que la consigne est affichée, on la redit en entier (et non le dernier mot entendu)
+  function redite() { var c = jeu.d.t === 'tri' ? (jeu.d.items[jeu.S.k] || {}).mot : jeu.plus; return age === 4 && !jeu.gagnee && !texte.className ? jeu.d.txt + (c ? ' ' + c : '') : jeu.parle || texte.textContent; }
+  function redire() { audio(); if (jeu.d) { dire(redite(), true); anime($('#tete'), 'pop'); } }
   $('#redire').addEventListener('click', redire); $('#tete').addEventListener('click', redire); btnSuite.addEventListener('click', function () { audio(); suivante(); });
   scene.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('button'); if (!b || b.disabled || !jeu.T || !jeu.d) return; audio();
