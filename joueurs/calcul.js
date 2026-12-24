@@ -9,7 +9,7 @@
  * et se tromper exprès pour regagner ne sert à rien. Après trois semaines sans y revenir, h baisse un peu : réviser rapporte de nouveau.
  * Une erreur ne coûte rien quand on apprend, 1 à 3 points quand le calcul était censé être su (1 au plus avant 6 ans).
  *
- * Gardé dans joueurs-savoirs-ID : { s: { savoir: [m, h, jour, justes, erreurs] }, r: dernières questions, e: série en cours }. */
+ * Gardé dans joueurs-savoirs-ID : { s: { savoir: [m, h, jour, justes, erreurs] }, r: dernières questions, e: série en cours, f: réponses justes d'affilée }. */
 (function (monde) {
   'use strict';
   var J = monde.Joueurs, CLE = 'joueurs-savoirs-';
@@ -204,7 +204,7 @@
   }
 
   /* ---------- ce que sait un joueur ---------- */
-  function lire(id) { var d = J.lire(CLE + id, {}); return { s: d.s && typeof d.s === 'object' ? d.s : {}, r: Array.isArray(d.r) ? d.r : [], e: d.e && typeof d.e === 'object' ? d.e : null }; }
+  function lire(id) { var d = J.lire(CLE + id, {}); return { s: d.s && typeof d.s === 'object' ? d.s : {}, r: Array.isArray(d.r) ? d.r : [], e: d.e && typeof d.e === 'object' ? d.e : null, f: Math.max(0, Math.floor(+d.f) || 0) }; }
   function depart(s, age) { return 0.95 / (1 + Math.exp(-2 * (age + 0.4 - s.age - 0.6))); }
   var JOUR = 864e5;
   function etat(d, s, age) {
@@ -215,15 +215,22 @@
   function range(d, s, e) { d.s[s.id] = [+e.m.toFixed(3), +Math.max(e.h, e.m).toFixed(3), +(Date.now() / JOUR).toFixed(2), e.ok, e.ko]; }
   function gain(h) { return Math.round(5 * Math.pow(1 - h, 1.3)); }
   function perte(m, age) { var p = m >= 0.8 ? 3 : m >= 0.55 ? 2 : m >= 0.35 ? 1 : 0; return age < 6 ? Math.min(1, p) : p; }
+  // l'élan : après six réponses justes d'affilée, un savoir jamais raté est su en deux réponses au lieu de cinq ou six. Celui qui sait déjà monte vite, à tout âge.
+  var ELAN = 6;
   // juste ou non → { points, su } ; ms : le temps mis ; quoi : le texte du calcul, pour ne pas payer deux fois la même question d'affilée
   function noter(id, savoir, juste, ms, quoi) {
     var j = J.un(id), s = PAR[savoir]; if (!j || !s) return { points: 0, su: 0, neuf: false };
-    var age = +j.age, d = lire(id), e = etat(d, s, age), redite = !!quoi && d.r.indexOf(quoi) >= 0, avant = e.m, p;
+    var age = +j.age, d = lire(id), e = etat(d, s, age), elan = d.f >= ELAN && !e.ko, redite = !!quoi && d.r.indexOf(quoi) >= 0, avant = e.m, p;
     if (juste) {
       p = redite ? 0 : gain(e.h);
-      e.m += (1 - e.m) * (redite ? 0.06 : ms > (s.age > 11 ? 75000 : 25000) ? 0.13 : ms > 0 && ms < 5000 ? 0.3 : 0.22); e.ok++;
+      e.m += (1 - e.m) * (redite ? 0.06 : elan ? 0.55 : ms > (s.age > 11 ? 75000 : 25000) ? 0.13 : ms > 0 && ms < 5000 ? 0.3 : 0.22); e.ok++;
       s.avant.forEach(function (k) { var y = etat(d, PAR[k], age), m = y.m + (1 - y.m) * 0.15; if (m <= 0.93) { y.m = m; y.h = Math.max(y.h, m); range(d, PAR[k], y); } });
-    } else { p = -perte(e.m, age); e.m *= 0.65; e.ko++; }
+    } else {
+      p = -perte(e.m, age); e.m *= 0.65; e.ko++;
+      // la descente : raté deux fois et pas su ; les calculs d'avant, supposés sus d'après l'âge mais jamais posés, sont à vérifier d'abord
+      if (e.ko >= 2 && e.m < 0.5) s.avant.forEach(function (k) { var y = etat(d, PAR[k], age); if (y.ok + y.ko || y.m <= 0.5) return; y.m = 0.5; y.h = Math.min(y.h, 0.65); range(d, PAR[k], y); });
+    }
+    d.f = juste ? Math.min(999, d.f + (redite ? 0 : 1)) : 0;
     range(d, s, e);
     if (quoi) { d.r.push(quoi); d.r = d.r.slice(-30); }
     if (!d.e) d.e = { g: 0, p: 0, ok: 0, n: 0, m: '' };
@@ -240,9 +247,9 @@
   }
 
   /* ---------- la question suivante ----------
-   * On reste deux ou trois questions sur le même savoir, puis on change. Une fois sur cinq, on révise un calcul su. Le reste du temps, on
+   * On reste deux ou trois questions sur le même savoir, puis on change. Une fois sur cinq, et plus souvent après trois erreurs d'affilée, on révise un calcul su. Le reste du temps, on
    * prend parmi les quatre premiers savoirs pas encore sus dont ceux d'avant tiennent bien : la difficulté monte toute seule avec l'enfant. */
-  var cours = { id: '', s: '', n: 0, ok: 0 };
+  var cours = { id: '', s: '', n: 0, ok: 0 }, rates = 0;      // rates : erreurs d'affilée ; à partir de trois, plus souvent un calcul su, pour ne pas décourager
   function cle(q) { return q.texte + (q.compte || '') + (q.suite ? ' ' + q.suite : ''); }
   function suivante(id) {
     var j = J.un(id), age = j ? +j.age : 7, d = lire(id), v = {}, l, s = null, q, k; SAVOIRS.forEach(function (x) { v[x.id] = etat(d, x, age); });
@@ -250,7 +257,7 @@
     if (!s) {
       var sus = SAVOIRS.filter(function (x) { return v[x.id].m >= 0.8 && x.id !== cours.s && x.age > age - 3; }), neufs = SAVOIRS.filter(function (x) { return v[x.id].m < 0.8 && x.id !== cours.s && x.avant.every(function (a) { return v[a].m >= 0.55; }); });
       neufs.sort(function (a, b) { return a.age - b.age; });
-      if (sus.length && (Math.random() < 0.2 || !neufs.length)) { sus.sort(function (a, b) { return v[a.id].j - v[b.id].j; }); s = parmi(sus.slice(0, 4)); }
+      if (sus.length && (Math.random() < (rates > 2 ? 0.6 : 0.2) || !neufs.length)) { sus.sort(function (a, b) { return v[a.id].j - v[b.id].j; }); s = parmi(sus.slice(0, 4)); }
       else { l = neufs.slice(0, 4); s = l.length ? l[Math.floor(Math.pow(Math.random(), 1.4) * l.length)] : SAVOIRS.filter(function (x) { return x.age <= age + 1; }).pop(); }
       cours = { id: id, s: s.id, n: 0, ok: 0 };
     }
@@ -258,7 +265,7 @@
     q.cle = cle(q); q.gain = d.r.indexOf(q.cle) >= 0 ? 0 : gain(v[s.id].h); q.risque = perte(v[s.id].m, age); q.nom = s.nom; q.petit = s.age < 5; cours.n++;
     return q;
   }
-  function repondre(id, q, juste, ms) { if (juste) cours.ok++; else cours.ok = 0; return noter(id, q.savoir, juste, ms, q.cle); }
+  function repondre(id, q, juste, ms) { if (juste) { cours.ok++; rates = 0; } else { cours.ok = 0; rates++; } return noter(id, q.savoir, juste, ms, q.cle); }
   function bilan(id) { var j = J.un(id), d = lire(id), age = j ? +j.age : 7; return SAVOIRS.map(function (s) { var e = etat(d, s, age); return { id: s.id, nom: s.nom, age: s.age, m: e.m, h: e.h, justes: e.ok, erreurs: e.ko, vu: !!d.s[s.id] && e.ok + e.ko > 0 }; }); }
 
   monde.Calcul = { SAVOIRS: SAVOIRS, suivante: suivante, repondre: repondre, solder: solder, bilan: bilan, classer: classer, noter: noter, gain: gain, perte: perte, fr: fr, parler: parler, habiller: habiller,

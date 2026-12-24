@@ -41,7 +41,7 @@ function poser() {
 }
 // un texte de calcul dans la page : les fractions en deux étages, les puissances en haut ; trou remplace le « ? »
 function ecrire(e, texte, trou) {
-  const bout = (balise, x) => { const n = document.createElement(balise); if (x !== undefined) n.textContent = x; return n; }; let i = 0;
+  const bout = (balise, x) => { const n = document.createElement(balise); if (x !== undefined) n.textContent = x; return n; }; let i = 0; texte = texte.replace(/ (?=[:;€%])/g, '\u00a0');      // jamais un « : » seul en début de ligne
   for (const m of texte.matchAll(/(\d+|\?)\/(\d+)|([⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ]+)|\?/g)) {
     if (!trou && m[0] === '?') continue; e.append(texte.slice(i, m.index)); i = m.index + m[0].length;
     if (m[2]) { const f = bout('span'), h = bout('span', m[1] === '?' ? '' : m[1]); if (m[1] === '?') h.append(trou); f.className = 'frac'; f.append(h, bout('i', '/'), bout('span', m[2])); e.append(f); }
