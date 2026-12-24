@@ -246,12 +246,12 @@ window.ILE_DES_JEUX = {
     olympiades: "L'îlot des olympiades", maison: "L'îlot de la maison des grands", studio: "L'îlot du studio",
     calcul: "L'îlot des dragons", dessin: "L'îlot du carnet à dessin", internet: "L'îlot de l'antenne", microscope: "L'îlot du microscope",
     metro: "L'îlot du métro", facteurs: "L'îlot des facteurs", espagnol: "L'îlot de la fiesta",
-    chantier: "L'îlot du chantier", egypte: "L'îlot de la pyramide", allemand: "L'îlot du petit train",
+    chantier: "L'îlot du chantier", egypte: "L'îlot de la pyramide", allemand: "L'îlot du petit train", melodies: "L'îlot de la boîte à musique",
     ferme: 'La ferme', grammaire: 'La phrase géante', france: 'La carte de France', abeilles: 'La ruche'
   },
 
   /* Les lieux déjà bâtis pour des jeux qui arrivent : ils sont sur l'île, en décor, et n'attendent que leur jeu.
    * Le jour où le jeu est là : l'ajouter à « jeux » avec ce lieu (ferme et abeilles : quartier sciences ;
    * grammaire : lettres ; france : monde) et retirer le nom d'ici. */
-  enAttente: []
+  enAttente: ['melodies']
 };
