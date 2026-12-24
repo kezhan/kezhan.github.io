@@ -28,6 +28,8 @@ window.ILE_DES_JEUX = {
 
   jeux: [
     /* --- nombres et logique --- */
+    {dossier: 'jeu-metro', titre: "Le métro des explorateurs", quartier: 'monde', lieu: 'metro',
+     texte: "Avec Pistache la taupe, lire le plan, compter les arrêts et trouver le plus court chemin en métro."},
     {dossier: 'jeu-microscope', titre: "Le microscope magique", quartier: 'sciences', lieu: 'microscope',
      texte: "Plonger du visible vers l'invisible : une feuille et ses cellules, une goutte de mare et ses habitants."},
     {dossier: 'jeu-internet', titre: "L'internet malin", quartier: 'sciences', lieu: 'internet',
@@ -240,5 +242,5 @@ window.ILE_DES_JEUX = {
   /* Les lieux déjà bâtis pour des jeux qui arrivent : ils sont sur l'île, en décor, et n'attendent que leur jeu.
    * Le jour où le jeu est là : l'ajouter à « jeux » avec ce lieu (ferme et abeilles : quartier sciences ;
    * grammaire : lettres ; france : monde) et retirer le nom d'ici. */
-  enAttente: ['metro', 'facteurs', 'espagnol']
+  enAttente: ['facteurs', 'espagnol']
 };
