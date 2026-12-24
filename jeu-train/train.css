@@ -212,6 +212,7 @@ body.haut .tourner { display: block; }
 .choix { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .choix button, .choix a, #paquet { display: inline-flex; align-items: center; gap: 8px; min-height: var(--cible); padding: 6px 24px; border-radius: 99px; background: var(--bleu); color: #fff; font-size: 24px; font-weight: 700; text-decoration: none; box-shadow: 0 5px 0 rgba(35, 48, 74, .25); }
 .choix a, .choix #changer { background: #fff; color: var(--encre); }
+.choix #redire-fin { width: var(--cible); padding: 0; justify-content: center; } #redire-fin svg { width: 30px; height: 30px; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; fill: none; } #redire-fin .hp { fill: currentColor; }
 #cadeau { margin: 0 0 14px; }
 #paquet { position: relative; background: var(--or); color: var(--encre); font-size: 28px; padding: 6px 28px 6px 14px; }
 #paquet::after { border-radius: 99px; }

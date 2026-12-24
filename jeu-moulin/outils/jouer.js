@@ -159,7 +159,7 @@ J.chasse = async function (page, q) {
 };
 J.qcm = async function (page, q, deux) {
   var faux = q.choix.map(function (c, i) { return i; }).filter(function (i) { return q.choix[i] !== q.bon; });
-  for (var i = 0; i < (deux ? Math.min(2, faux.length) : 1); i++) { await toucher(page, '.tuile[data-i="' + faux[i] + '"]'); await aide(page, 'une mauvaise réponse', /encore|Écoute bien/i); }
+  for (var i = 0; i < (deux ? Math.min(2, faux.length) : 1); i++) { await toucher(page, '.tuile[data-i="' + faux[i] + '"]'); await aide(page, 'une mauvaise réponse', /Écoute bien|intrus|comment ça sonne|un seul|Pas ici\. «|Cherche qui|Quel mot irait|autre mot|Pas cette fois\. ./i); }
   await controle(page, 'après erreur');
   await page.waitForTimeout(700 / VITE);
   await toucher(page, '.tuile[data-i="' + q.choix.indexOf(q.bon) + '"]');
@@ -217,7 +217,43 @@ async function jouerSac(page, age, id, taille, depuis) {
   return true;
 }
 
+// À 4 ans on ne lit pas : ce qui s'affiche est dit, on peut le réécouter, et la voix se tait quand il faut.
+async function voix4(nav, base) {
+  dit('Voix : une sauvegarde abîmée, la carte, une question, l’étal, la fin');
+  var ctx = await nav.newContext({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' }); await preparer(ctx);
+  await ctx.addInitScript(function () {
+    window.__dit = [];
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: function () { return []; }, addEventListener: function () {}, cancel: function () { window.__dit.push('[stop]'); },
+      speak: function (u) { window.__dit.push(u.text); setTimeout(function () { if (u.onend) u.onend(); }, 30); } } });
+    if (!localStorage.getItem('jeu-moulin-v1')) localStorage.setItem('jeu-moulin-v1', '{"niv":{"4":null,"7":3},"vu":{"4":null}}');
+  });
+  var page = await ctx.newPage(), err = []; page.on('pageerror', function (e) { err.push(String(e)); });
+  tactile = false; ou = 'voix à 4 ans';
+  var entendre = async function (re, quoi) {
+    var bon = await page.waitForFunction(function (s) { return window.__dit.some(function (t) { return new RegExp(s).test(t); }); }, re.source, { timeout: 8000 }).then(function () { return true; }, function () { return false; });
+    ok(bon, ou + ' : ' + quoi + ' (' + (await page.evaluate(function () { return window.__dit.slice(-4).join(' / '); })) + ')'); await page.evaluate(function () { window.__dit = []; });
+  };
+  await page.goto(base); await page.click('.age[data-age="4"]');
+  await entendre(/Choisis un sac.*Celui qui brille/, 'la carte dit quoi faire et quel sac brille');
+  await page.click('#redire-carte'); await entendre(/Choisis un sac/, 'la carte se réécoute');
+  await page.click('.sac[data-id="lettre"]');
+  var q = (await etat(page)).e.q;
+  await entendre(/Par quelle lettre commence/, 'la question est dite');
+  await entendre(new RegExp('^' + q.choix[q.choix.length - 1] + '$'), 'les lettres proposées sont dites');
+  await page.click('#redire'); await page.click('#btn-etal'); await entendre(/étal du boulanger/, 'l’étal est dit');
+  await page.waitForTimeout(2500);
+  ok(!(await page.evaluate(function () { return window.__dit.some(function (t) { return t !== '[stop]'; }); })), ou + ' : la question ne parle pas par-dessus l’étal');
+  await page.click('#fermer-etal'); await page.click('#redire'); await entendre(/Par quelle lettre commence/, 'la question se réécoute après l’étal');
+  await page.click('#btn-retour');
+  await toucher(page, '.sac[data-id="rime"]'); await jouerSerie(page, 4, 'rime', 1, 'voix');
+  await entendre(/touche le bouton vert/, 'la fin nomme le bouton vert');
+  await page.click('#redire-fin'); await entendre(/touche le bouton vert/, 'la fin se réécoute');
+  ok(!err.length, ou + ' : aucune erreur JavaScript (' + err.join(' | ') + ')');
+  await ctx.close();
+}
+
 async function scenes(nav, base) {
+  await voix4(nav, base);
   dit('Scènes : paquet de cartes, rechargement, étal, clavier, sans mémoire');
   var ctx = await nav.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: false, reducedMotion: 'reduce' }); await preparer(ctx);
   var page = await ctx.newPage(), err = [];

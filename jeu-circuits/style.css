@@ -266,6 +266,10 @@ body[data-mode="libre"] #coup-de-pouce { display: none; }
 #dessin-prise { width: min(300px, 80%); height: auto; max-height: 26vh; }
 #compris, .choix button, .choix a { min-height: 54px; padding: 6px 24px; border-radius: 27px; font-weight: 800; font-size: 19px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 #compris { margin-top: 14px; background: var(--menthe); color: #0b2a2f; box-shadow: 0 5px 0 #2b8f7a; font-size: 22px; padding: 6px 36px; }
+.choix-prise { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; } .choix-prise #compris { margin-top: 0; }
+.ecoute { width: 50px; height: 50px; border-radius: 50%; background: var(--encre); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 0 #05091f; }
+#redire-fin { margin-top: 8px; }
+.ecoute svg { width: 26px; height: 26px; fill: var(--creme); stroke: var(--creme); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .choix { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
 .choix button, .choix a { background: var(--encre); color: var(--creme); box-shadow: 0 5px 0 #05091f; }
 #rejouer { background: var(--menthe); color: #0b2a2f; box-shadow: 0 5px 0 #2b8f7a; }

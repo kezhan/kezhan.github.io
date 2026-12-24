@@ -37,8 +37,8 @@ a { color: inherit; }
 @keyframes secoue { 25% { transform: translateX(-6px) rotate(-.6deg); } 60% { transform: translateX(5px) rotate(.5deg); } }
 body[data-age="4"] #consigne { display: none; }
 body[data-age="4"] #num { margin-left: auto; }
-body:not([data-ecran="jeu"]) #consigne, body:not([data-ecran="jeu"]) #num, body:not([data-ecran="jeu"]) #redire { display: none; }
-body:not([data-ecran="jeu"]) #son { margin-left: auto; }
+body:not([data-ecran="jeu"]) #consigne, body:not([data-ecran="jeu"]) #num { display: none; }
+body:not([data-ecran="jeu"]) #redire, body:not([data-ecran="jeu"]) #redire[hidden] + #son { margin-left: auto; }
 
 /* ---- les panneaux ---- */
 main { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 4;

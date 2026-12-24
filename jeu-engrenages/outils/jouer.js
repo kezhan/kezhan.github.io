@@ -194,7 +194,9 @@ async function scenes(nav, base, baseSansPaquet) {
     await J.clic('.roue.mienne .prise'); await dort(200);
     ok(await page.evaluate(() => !document.querySelector('.roue.mienne')), 'toucher une roue posée devrait l’enlever');
     await J.clic('#coup-de-pouce'); await dort(200);
-    ok(await page.evaluate(() => !!document.querySelector('#aides .anneau') && !!document.querySelector('.piece.clin')), 'le coup de pouce ne montre rien');
+    ok(await page.evaluate(() => !!document.querySelector('#aides .anneau') && !document.querySelector('.piece.clin')) && /touche ses voisines/.test(await consigne(J)), 'le premier coup de pouce doit expliquer sans donner la roue');
+    await J.clic('#coup-de-pouce'); await dort(200);
+    ok(await page.evaluate(() => !!document.querySelector('#aides .anneau') && !!document.querySelector('.piece.clin')), 'le deuxième coup de pouce ne montre rien');
     await J.resout('4', 0, 2, 'x'); await J.clic('#suite'); await dort(400);
     // défi 4 : mauvais sens → démonstration puis nouvelle chance, étoiles en moins
     const d = await J.defi('4', 0, 3); await J.clic('#commandes [data-cmd="' + (-d.rep) + '"]'); await dort(4200);
@@ -203,6 +205,37 @@ async function scenes(nav, base, baseSansPaquet) {
     ok(await page.evaluate(() => document.querySelectorAll('#bandeau .etoiles i.vide').length) === 1, 'une erreur devrait coûter une étoile');
     ok(/\u202f!/.test(await page.evaluate(() => document.querySelector('#bandeau p').textContent)), 'espace insécable absente devant « ! »');
     await J.ctx.close();
+  });
+  await scene('voix à 4 ans : choix de l’établi, consigne, conseil, bravo, réécoute, silence', async () => {
+    const J = await ouvre(nav, base, W, H, true), page = J.page;
+    await page.addInitScript(() => {
+      window.__dit = []; window.__tu = 0;
+      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => [{ lang: 'fr-FR', localService: true }], cancel() { window.__tu++; }, speak(u) { window.__dit.push(u.text); }, addEventListener() {} } });
+      window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+    });
+    const dit = () => page.evaluate(() => window.__dit[window.__dit.length - 1] || '');
+    await page.goto(base + JEU); await dort(300); await J.clic('.age[data-age="4"]'); await dort(250);
+    ok(/^Choisis un établi.*bascule/.test(await dit()), 'le choix de l’établi n’est pas dit');
+    let n = await page.evaluate(() => window.__dit.length); await J.clic('#ateliers .ecoute'); await dort(60);
+    ok(await page.evaluate(() => window.__dit.length) === n + 1, 'le choix de l’établi ne se réécoute pas');
+    await J.clic('.atelier[data-i="0"]'); await dort(400); ok(/manège/.test(await dit()), 'la consigne n’est pas dite');
+    await J.resout('4', 0, 0, 'x'); ok(/Bravo.*bouton vert/.test(await dit()), 'le bravo ne dit pas quel bouton toucher');
+    await J.clic('#suite'); await dort(400); await J.clic('#coup-de-pouce'); await dort(100);
+    ok(/touche ses voisines/.test(await dit()), 'le conseil n’est pas dit');
+    n = await page.evaluate(() => window.__tu); await J.clic('#maison'); await dort(100); ok(await page.evaluate(() => window.__tu) > n, 'la voix ne se tait pas en quittant l’établi');
+    await J.clic('#son'); n = await page.evaluate(() => window.__dit.length); await J.clic('.atelier[data-i="1"]'); await dort(300);
+    ok(await page.evaluate(() => window.__dit.length) === n, 'la voix parle alors que le son est coupé');
+    // la bonne roue posée avant ses voisines n’est pas critiquée
+    await J.clic('#maison'); await dort(100);
+    await J.ctx.close();
+  });
+  await scene('la bonne roue posée en premier n’est pas critiquée (4 ans)', async () => {
+    const J = await ouvre(nav, base, W, H, true), page = J.page;
+    await page.goto(base + JEU); await page.evaluate(c => localStorage.setItem(c, JSON.stringify({ fait: { '4': { machines: 2 }, '7': {} } })), CLE); await va(J, '4', 3);
+    const de = await J.centre('#tiroir .piece[data-z="20"]'), vers = await J.centre('.axe[data-cible="1"] .trou');
+    await J.tape(de[0], de[1]); await dort(100); await J.tape(vers[0], vers[1]); await dort(300);
+    ok(await page.evaluate(() => !!document.querySelector('.roue.mienne')), 'la roue du milieu n’a pas été posée');
+    ok(!/ne touche pas/.test(await consigne(J)), 'une bonne roue est critiquée'); await J.ctx.close();
   });
   await scene('la roue la plus rapide (4 ans)', async () => {
     const J = await ouvre(nav, base, W, H, true), page = J.page;

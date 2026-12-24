@@ -55,11 +55,12 @@
     }
     function conseil(e) {
       var l = e.levier, g = l.gauche, dr = l.droite;
-      if (petit) return dr > g ? 'Trop lourd de ce côté ! Rapproche un robot du milieu.' : 'Pas assez lourd de ce côté ! Éloigne un robot du milieu.';
+      if (petit) return dr > g ? 'Trop lourd du côté rose ! Rapproche un robot du milieu.' : 'Pas assez lourd du côté rose ! Éloigne un robot du milieu.';
       if (defi.unSeul) return 'À gauche ' + g + ', à droite ' + dr + ' : il faut un poids plus ' + (dr > g ? 'léger.' : 'lourd.');
       if (defi.but === 'soulever') return dr === g ? 'Égalité, ' + g + ' contre ' + dr + ' : la caisse ne décolle pas encore. Éloigne le poids du pivot.' : 'À gauche ' + g + ', à droite ' + dr + ' : pas assez. Éloigne le poids du pivot.';
       return 'À gauche ' + g + ', à droite ' + dr + ' : ' + (dr > g ? 'rapproche un poids du pivot.' : 'éloigne un poids du pivot.');
     }
+    var nbAides = 0;
     var sc = {
       aideParle: lourd,
       cibleSous: function (pt) {
@@ -86,7 +87,14 @@
         K.message('Non : cette caisse monte, elle est plus légère. La plus lourde descend.', 'dit');
       },
       aide: function () {
-        if (lourd) { var m = monde(fixes[defi.reponse].d, 27); K.anneau(m.x, m.y, 46); K.message('Le côté le plus lourd descend.', 'dit'); return; }
+        if (lourd) { var m = monde(fixes[defi.reponse].d, 27); if (K.erreurs()) K.anneau(m.x, m.y, 46); K.message('Le côté le plus lourd descend. Quelle caisse est en bas ?', 'dit'); return; }
+        // le premier coup de pouce explique ; les suivants montrent la place
+        if (!nbAides++ && !(petit && defi.montre) && !K.erreurs()) {
+          K.message(petit ? 'Plus un robot est loin du milieu, plus il fait pencher la bascule. Essaie une place !' :
+            defi.but === 'soulever' ? 'Multiplie chaque poids par sa distance au pivot : à droite, il faut un total plus grand qu’à gauche.' :
+              'Multiplie chaque poids par sa distance au pivot : il faut le même total des deux côtés.', 'dit');
+          return;
+        }
         for (var n = 0; n < pose.length; n++) {
           var d = defi.solution[n]; if (!d || pose[n] === d) continue;
           if (defi.pieces.some(function (p, k) { return k !== n && p === defi.pieces[n] && pose[k] === d; })) continue;     // un jumeau y est déjà
@@ -102,7 +110,7 @@
         if (Math.abs(a - cible) < 0.012 && Math.abs(va) < 0.03) tCalme += dt; else tCalme = 0;
         if (tCalme > 0.45 && !juge && e.complet) {
           juge = true;
-          if (e.gagne) K.reussi(300); else { K.erreur(); K.son('non'); K.message(conseil(e), 'dit'); K.aideBientot(); }
+          if (e.gagne) K.reussi(300); else { K.erreur(); K.son('non'); K.message(conseil(e), 'dit'); if (K.erreurs() > 1) K.aideBientot(); }
         }
       }
     };
@@ -200,7 +208,7 @@
         var mieux = bons.reduce(function (m, b) { return Math.abs(b - cran) < Math.abs(m - cran) ? b : m; }, bons[0]);
         if (mieux === cran) { K.clinCmd('lache'); return; }
         K.clinCmd(mieux > cran ? 'plus' : 'moins');
-        if (rate || K.age() === '7') K.anneau(XP, SOL - mieux * S.CRAN, 17);
+        if (rate > 1 || K.age() === '7') K.anneau(XP, SOL - mieux * S.CRAN, 17);
       },
       maj: function (dt) {
         if (!anim) return;

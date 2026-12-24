@@ -112,7 +112,7 @@
       p = qui(t.qui); o = OUTILS[t.bon];
       options = [t.bon].concat(t.autres).map(function (k) {
         var x = OUTILS[k];
-        return { cle: k, art: 'o:' + k, nom: sansArticle(x.un), bon: k === t.bon, aide: 'Ça, c’est ' + x.un + '. ' + ilOutil(x) + ' sert ' + x.sert + '. C’est pour ' + pourQui(x) + '.' };
+        return { cle: k, art: 'o:' + k, nom: sansArticle(x.un), dit: x.un, bon: k === t.bon, aide: 'Ça, c’est ' + x.un + '. ' + ilOutil(x) + ' sert ' + x.sert + '. C’est pour ' + pourQui(x) + '.' };
       });
       return { type: 'choix', consigne: p.prenom + ' est ' + p.nom + '. Que lui faut-il pour travailler ?', scene: p.art, etiquette: p.prenom + ', ' + p.nom, options: options,
         bravo: 'Oui ! ' + maj(o.un) + ' : ' + (o.g === 'f' ? 'elle' : 'il') + ' sert ' + o.sert + '.' };
@@ -129,7 +129,7 @@
     if (t.t === 'qui') {     // qui fait cela ? qui appeler ?
       options = [t.bon].concat(t.autres).map(function (s) {
         var x = qui(s);
-        return { cle: s, art: x.art, nom: x.prenom + ', ' + x.nom, bon: s === t.bon, aide: x.lui + ', c’est ' + x.prenom + ', ' + x.le + ' : ' + x.il + ' ' + x.metier.fait + '.' };
+        return { cle: s, art: x.art, nom: x.prenom + ', ' + x.nom, dit: x.le, bon: s === t.bon, aide: x.lui + ', c’est ' + x.prenom + ', ' + x.le + ' : ' + x.il + ' ' + x.metier.fait + '.' };
       });
       p = qui(t.bon);
       return { type: 'choix', consigne: t.indice, scene: t.scene, etiquette: t.etiquette || '', options: options,
@@ -280,7 +280,7 @@
       { t: 'outil', qui: 'facteur:m', bon: 'sacoche', autres: ['truelle', 'fouet', 'ampoule'] },
       { t: 'outil', qui: 'electricien:f', bon: 'tournevis', autres: ['fourche', 'louche', 'livre'] }] },
     { id: 'secours', titre: 'Qui appeler ?', lieu: 'clinique', tours: [
-      { t: 'qui', indice: 'Au feu ! La maison brûle. Qui appeler ?', scene: 'v:feu', bon: 'pompier:m', autres: ['boulanger:f', 'bibliothecaire:m'], bravo: 'On appelle les pompiers. Karim arrive vite pour éteindre le feu.' },
+      { t: 'qui', indice: 'Au feu ! La maison brûle. Qui appeler ?', scene: 'v:feu', bon: 'pompier:m', autres: ['boulanger:f', 'bibliothecaire:m'], bravo: 'On appelle les pompiers : on fait le 18. Karim arrive vite pour éteindre le feu.' },
       { t: 'qui', indice: 'Le chat est malade. Qui peut le soigner ?', scene: 'v:chat', bon: 'veterinaire:f', autres: ['mecanicien:f', 'pilote:m'], bravo: 'Nina est vétérinaire : elle soigne les animaux.' },
       { t: 'qui', indice: 'La voiture est en panne. Qui peut la réparer ?', scene: 'v:panne', bon: 'mecanicien:f', autres: ['medecin:m', 'cuisinier:f'], bravo: 'Zoé est mécanicienne : elle répare les voitures.' },
       { t: 'qui', indice: 'Plus de lumière dans la maison ! Qui peut réparer ?', scene: 'v:noir', bon: 'electricien:m', autres: ['agriculteur:f', 'facteur:m'], bravo: 'Omar est électricien : il répare l’électricité.' },
@@ -337,7 +337,7 @@
       { t: 'qui', indice: 'Le pompier s’est brûlé la main. De qui a-t-il besoin ?', scene: 'p:pompier:m', etiquette: 'Karim, pompier', bon: 'medecin:m', autres: ['veterinaire:f', 'cuisinier:f', 'bibliothecaire:m'], bravo: 'Paul est médecin : il soigne Karim, qui pourra repartir aider les autres.' },
       { t: 'qui', indice: 'La cuisinière n’a plus de légumes pour sa soupe. De qui a-t-elle besoin ?', scene: 'p:cuisinier:f', etiquette: 'Fatou, cuisinière', bon: 'agriculteur:f', autres: ['facteur:f', 'macon:m', 'pilote:m'], bravo: 'Rose est agricultrice : elle fait pousser les légumes que Fatou cuisine.' }] },
     { id: 'mots2', titre: 'Le mot exact', lieu: 'cabinet', tours: [
-      { t: 'vocab', qui: 'macon:f', bon: 'filplomb', autres: ['niveau', 'truelle', 'tournevis'] },
+      { t: 'vocab', qui: 'macon:f', bon: 'filplomb', autres: ['pince', 'truelle', 'tournevis'] },
       { t: 'vocab', qui: 'macon:m', bon: 'niveau', autres: ['filplomb', 'multimetre', 'thermo'] },
       { t: 'vocab', qui: 'electricien:m', bon: 'pince', autres: ['cle', 'tournevis', 'multimetre'] },
       { t: 'vocab', qui: 'boulanger:f', bon: 'banneton', autres: ['casserole', 'pelle', 'collerette'] },
@@ -375,7 +375,7 @@
       { t: 'mot', bon: 'collerette', autres: ['banneton', 'casquemicro', 'otoscope'] },
       { t: 'qcm', q: 'Quel numéro appelle-t-on pour prévenir les pompiers ?', scene: 'v:camion', bravo: 'Le 18 appelle les pompiers. Le 112 marche aussi, partout en Europe.', options: [
         { mot: 'le 18', bon: true }, { mot: 'le 8', aide: 'Il manque un chiffre : le numéro des pompiers en a deux.' }, { mot: 'le 81', aide: 'Les bons chiffres, mais pas dans le bon ordre.' }, { mot: 'le 180', aide: 'Il y a un chiffre en trop : le numéro des pompiers n’en a que deux.' }] },
-      { t: 'calcul', qui: 'facteur:m', texte: 'Hugo distribue le courrier dans 3 rues. Chaque rue a 12 boîtes aux lettres. Il en a déjà rempli 20. Combien de boîtes lui reste-t-il ?', calc: '3*12-20', rep: 16,
+      { t: 'calcul', qui: 'facteur:m', texte: 'Hugo distribue le courrier dans 3 rues. Chaque rue a 12 boîtes aux lettres. Il en a déjà rempli 20. Combien de boîtes lui reste-t-il à remplir ?', calc: '3*12-20', rep: 16,
         aides: ['Deux étapes : d’abord le nombre de boîtes en tout, ensuite on enlève celles déjà remplies.', 'En tout : 12 + 12 + 12 = 36 boîtes. Enlève les 20 déjà remplies.', '36 − 20 = 16. Tape 16.'], bravo: '3 × 12 = 36, et 36 − 20 = 16 boîtes.' }] }
   ];
 

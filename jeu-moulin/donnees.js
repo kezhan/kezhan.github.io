@@ -132,7 +132,7 @@
     ['télévision', ['té', 'lé', 'vi', 'sion'], 'On y regarde des dessins animés.'],
     ['coccinelle', ['coc', 'ci', 'nel', 'le'], 'Petite bête rouge à points noirs.'],
     ['mandarine', ['man', 'da', 'ri', 'ne'], 'Petit fruit orange de l’hiver.'],
-    ['dinosaure', ['di', 'no', 'sau', 're'], 'Animal géant d’il y a très longtemps.'],
+    ['dinosaure', ['di', 'no', 'sau', 're'], 'Animal d’il y a très longtemps, parfois géant.'],
     ['locomotive', ['lo', 'co', 'mo', 'ti', 've'], 'Elle tire les wagons du train.'],
     ['bibliothèque', ['bi', 'bli', 'o', 'thè', 'que'], 'On y emprunte des livres.'],
     ['anniversaire', ['an', 'ni', 'ver', 'sai', 're'], 'Ce jour-là, on souffle ses bougies.'],
@@ -163,7 +163,7 @@
 
   /* ---------- 7 ans : la phrase à trous ---------- [phrase avec ___, bonne réponse, pièges] */
   var PHRASES = {
-    1: [['Le meunier porte un ___ de farine.', 'sac', ['lac', 'bac']], ['Le chat boit du ___.', 'lait', ['lit', 'loup']],
+    1: [['Le meunier porte un ___ de farine.', 'sac', ['lac', 'sel']], ['Le chat boit du ___.', 'lait', ['lit', 'loup']],
       ['La ___ brille dans la nuit.', 'lune', ['dune', 'lime']], ['Il pleut : je mets mon ___.', 'manteau', ['marteau', 'râteau']],
       ['Le ___ fait tourner les ailes du moulin.', 'vent', ['dent', 'gant']], ['La poule a pondu un ___.', 'œuf', ['bœuf', 'neuf']],
       ['Le boulanger fait cuire le ___ dans le four.', 'pain', ['bain', 'main']], ['Mon chien remue la ___ quand il est content.', 'queue', ['roue', 'joue']],
@@ -213,7 +213,7 @@
     ['___ souris grignotent le blé.', 'Les', ['La', 'Le']], ['___ farine est toute blanche.', 'La', ['Le', 'Les']]];
   // [singulier, pluriel, la règle] : on choisit seulement la lettre de la fin, s ou x (le mot mal écrit n'est jamais affiché).
   var R_OU = 'Les mots en « ou » prennent un s… sauf bijou, caillou, chou, genou, hibou, joujou et pou, qui prennent un x.';
-  var R_EAU = 'Les mots en « eau » et en « eu » prennent un x au pluriel.', R_S = 'Au pluriel, on ajoute le plus souvent un s.';
+  var R_EAU = 'Les mots en « eau » et en « eu » prennent un x au pluriel, sauf bleu et pneu.', R_S = 'Au pluriel, on ajoute le plus souvent un s.';
   var PLURIELS_SX = [['hibou', 'hiboux', R_OU], ['chou', 'choux', R_OU], ['genou', 'genoux', R_OU], ['bijou', 'bijoux', R_OU], ['caillou', 'cailloux', R_OU],
     ['trou', 'trous', R_OU], ['clou', 'clous', R_OU], ['bisou', 'bisous', R_OU], ['kangourou', 'kangourous', R_OU],
     ['gâteau', 'gâteaux', R_EAU], ['chapeau', 'chapeaux', R_EAU], ['bateau', 'bateaux', R_EAU], ['feu', 'feux', R_EAU], ['jeu', 'jeux', R_EAU], ['cheveu', 'cheveux', R_EAU],

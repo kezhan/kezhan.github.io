@@ -37,7 +37,9 @@ function verifierTour(brut, age) {
     if (brut.t === 'lieu') { var q = D.qui(brut.qui); if (!q.metier.lieu) pb.push('ce métier n’a pas de lieu'); brut.autres.forEach(function (a) { if (D.LIEUX[a].metier === q.cle) pb.push(a + ' est aussi son lieu'); }); }
     if (brut.t === 'qui') { var b = brut.bon.split(':')[0]; brut.autres.forEach(function (a) { if (a.split(':')[0] === b) pb.push(a + ' fait le même métier que la bonne réponse'); }); }
     if (brut.t === 'vocab' || brut.t === 'mot') brut.autres.forEach(function (a) { if (D.OUTILS[a].sert === D.OUTILS[brut.bon].sert) pb.push(a + ' a la même définition'); });
+    if (brut.bon === 'filplomb' && brut.autres.indexOf('niveau') >= 0) pb.push('un niveau à bulle peut aussi vérifier qu’un mur est vertical');
     if (age === 4 && t.mots) pb.push('des mots à lire à 4 ans');
+    if (age === 4) t.options.forEach(function (o) { if (!(o.dit || o.nom)) pb.push('dessin sans nom à dire : ' + o.cle); });
   } else if (t.type === 'habiller') {
     var bonsH = t.items.filter(function (o) { return o.bon; });
     if (bonsH.length < 3) pb.push('trop peu d’habits');

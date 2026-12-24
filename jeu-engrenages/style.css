@@ -72,6 +72,8 @@ h1 span { display: block; color: var(--or); }
 .age .quoi { font-size: clamp(14px, 2.2vh, 17px); line-height: 1.2; font-weight: 500; }
 
 /* ---------- les ateliers ---------- */
+.ecoute, .carte .choix .ecoute { flex: none; width: 50px; height: 50px; min-height: 0; padding: 0; border-radius: 50%; background: var(--encre); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 #0d1529; }
+.ecoute svg { width: 28px; height: 28px; margin: 0; fill: var(--creme); stroke: var(--creme); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tete { display: flex; align-items: center; justify-content: center; gap: 8px 22px; flex-wrap: wrap; }
 h2 { font-weight: 800; }
 #ateliers h2 { color: var(--creme); font-size: clamp(28px, 6vh, 46px); line-height: 1; text-shadow: 0 4px 0 rgba(8, 30, 38, .6); }

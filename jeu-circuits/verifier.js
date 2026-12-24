@@ -130,5 +130,13 @@ attend('trois ampoules en dérivation : toutes fortes (> 90 %), sans court-circu
 attend('trois ampoules en série : chacune au tiers environ, donc plus faibles qu’à deux', Math.abs(serie3.p[0] - 1 / 3) < 0.02 && serie3.p[0] < serie.p[0]);
 attend('en série, le même courant traverse toutes les ampoules', Math.abs(serie3.p[0] - serie3.p[2]) < 1e-6);
 
+// la sécurité : la carte du début et ce que dit la voix parlent de la pile, de l'eau, de l'adulte et des prises
+var fs = require('fs'), path = require('path'), page = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'), code = fs.readFileSync(path.join(__dirname, 'jeu.js'), 'utf8');
+var carte = (/<section id="prise"[\s\S]*?<\/section>/.exec(page) || [''])[0], parole = (/var PRISE = '([^']*)'/.exec(code) || ['', ''])[1];
+console.log('\n— sécurité —');
+[['carte', carte], ['voix', parole]].forEach(function (x) {
+  attend(x[0] + ' : pile, jamais d’eau, adulte, prises dangereuses', /pile/.test(x[1]) && /jamais d’eau/.test(x[1]) && /adulte/.test(x[1]) && /prises[\s\S]*dangereuses/.test(x[1]));
+});
+
 console.log(erreurs ? '\n' + erreurs + ' problème(s).' : '\nTout est soluble.');
 process.exit(erreurs ? 1 : 0);
