@@ -8,7 +8,10 @@
 //     et qu'aucun autre jeu n'occupe ; il a une image d'aperçu ; il figure dans un sommaire ;
 //   - les lieux nommés dans jeux.js existent tous dans le modèle ;
 //   - les lieux « enAttente » (bâtis pour un jeu qui arrive) sont nommés et modélisés : ils sont comptés à part,
-//     ce ne sont pas des échecs ; le jour où leur jeu est là, il faut les retirer de la liste.
+//     ce ne sont pas des échecs ; le jour où leur jeu est là, il faut les retirer de la liste ;
+//   - le premier contact : les sommaires, l'île et les cartes n'ont que des liens et des images qui existent, ne
+//     demandent rien à un autre site, disent le bon nombre de jeux ; « Pour commencer » propose de vrais jeux ;
+//     ile.glb.gz est bien ile.glb compressé ; les cartes sont complètes et ont leur image.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -98,6 +101,33 @@ console.log('     lieux sans jeu (décor) : ' + (libres.join(', ') || 'aucun'));
 console.log('     emplacements libres pour de futurs lieux : ' + (plan.libres ? plan.libres.length / 4 : 0) + ' (LIBRES dans outils/lieux.py)');
 gltf.nodes.filter((n) => /^lieu_/.test(n.name) && !D.lieux[n.name.slice(5)]).forEach((n) => ok(false, `l'objet ${n.name} de ile.glb n'a pas de nom affiché dans « lieux » (jeux.js)`));
 D.quartiers.forEach((q) => ok(D.jeux.some((j) => j.quartier === q.id), `le quartier « ${q.nom} » a au moins un jeu`));
+
+// ----- le premier contact -----
+const copie = path.join(ILE, 'modeles', 'ile.glb.gz');
+ok(fs.existsSync(copie) && require('zlib').gunzipSync(fs.readFileSync(copie)).equals(glb), 'modeles/ile.glb.gz est bien ile.glb compressé (sinon : gzip -9nk ile.glb)');
+[4, 7].forEach((age) => {
+  const l = (D.depart || {})[age] || [];
+  ok(l.length === 4 && new Set(l).size === 4 && l.every((d) => parDossier[d]), `pour commencer à ${age} ans : ${l.join(', ')}`);
+});
+['jeux/index.html', 'jeux/noel.html', 'ile-des-jeux/index.html', 'cartes/index.html', 'cartes/defi.html', 'cartes/duel.html', 'cartes/paires.html', 'cartes/imprimer.html'].forEach((f) => {
+  if (!existe(SITE, f)) { ok(false, f + ' manque'); return; }
+  const html = fs.readFileSync(path.join(SITE, f), 'utf8'), soucis = [];
+  for (const m of html.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
+    const u = m[1];
+    if (/^(#|data:)/.test(u)) continue;
+    if (/^(https?:)?\/\//.test(u)) { soucis.push('demande un autre site : ' + u); continue; }
+    let cible = path.join(SITE, path.dirname(f), u.split(/[?#]/)[0]);
+    if (/\/$/.test(u.split(/[?#]/)[0]) || u === './') cible = path.join(cible, 'index.html');
+    if (!fs.existsSync(cible)) soucis.push('lien mort : ' + u);
+  }
+  for (const m of html.matchAll(/(\d+) jeux/g)) if (+m[1] !== D.jeux.length) soucis.push(`annonce ${m[1]} jeux au lieu de ${D.jeux.length}`);
+  ok(!soucis.length, `${f} : liens, images et nombre de jeux` + (soucis.length ? ' : ' + soucis.join(' ; ') : ''));
+});
+sommaire.forEach((s) => { if (!existe(SITE, 'jeux', s.image)) ok(false, `${s.dossier} : l'image ${s.image} du sommaire manque`); });
+const cartes = vm.runInNewContext(fs.readFileSync(path.join(SITE, 'cartes', 'cartes.js'), 'utf8') + ';CARTES');
+const ratees = cartes.filter((c) => !existe(SITE, 'cartes', 'images', c.id + '.webp') || !c.nom || !c.fait || !c.decrit || !/^https:/.test(c.source) ||
+  (c.sorte === 'perso' ? !(c.pv > 0) || !c.question || new Set([c.question.bonne].concat(c.question.fausses)).size !== 3 : !c.effet));
+ok(!ratees.length && new Set(cartes.map((c) => c.id)).size === cartes.length, `les ${cartes.length} cartes ont leur image, leur texte, leur source et trois réponses différentes` + (ratees.length ? ' : ' + ratees.map((c) => c.id).join(', ') : ''));
 
 console.log(echecs ? `\n${echecs} ÉCHEC(S)` : '\nTout correspond : ' + D.jeux.length + ' jeux sur l\'île, ' + (sommaire.length - 1) + ' dans les sommaires (hors île).');
 process.exit(echecs ? 1 : 0);

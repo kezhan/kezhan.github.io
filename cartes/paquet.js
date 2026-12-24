@@ -10,9 +10,11 @@
     donner: function (age, raison) {
       age = String(age) === '4' ? '4' : '7';
       try {
-        var cle = 'cartes-album-' + age, a = JSON.parse(localStorage.getItem(cle) || '{}');
-        if (raison) { a.recus = a.recus || {}; if (a.recus[raison]) return ''; a.recus[raison] = 1; }
-        a.paquets = (a.paquets || 0) + 1;
+        var cle = 'cartes-album-' + age, a = null;
+        try { a = JSON.parse(localStorage.getItem(cle)); } catch (e) { /* album abîmé : on repart d'un album neuf */ }
+        if (!a || typeof a !== 'object' || Array.isArray(a)) a = {};
+        if (raison) { if (!a.recus || typeof a.recus !== 'object') a.recus = {}; if (a.recus[raison]) return ''; a.recus[raison] = 1; }
+        a.paquets = (a.paquets > 0 ? Math.floor(a.paquets) : 0) + 1;
         localStorage.setItem(cle, JSON.stringify(a));
         return ici + 'index.html?age=' + age;
       } catch (e) { return ''; }   // navigation privée stricte : pas d'album, pas de paquet annoncé

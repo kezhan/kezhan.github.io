@@ -366,7 +366,7 @@ async function amener(p, nom, l, h) {
   await p.context().close();
 
   p = await ouvrirPage(b);
-  await p.route('**/ile.glb', r => r.abort());
+  await p.route('**/ile.glb*', r => r.abort());
   await p.goto(URL); await p.waitForFunction(() => document.documentElement.classList.contains('sans-3d'), null, { timeout: 30000 });
   ok(!(await p.locator('#toile').isVisible()) && !(await p.locator('#chargement').isVisible()) && await p.locator('#liste-jeux a.jeu').count() === nJeux, 'modèle ile.glb introuvable : la page devient la liste (' + await p.locator('#liste-jeux a.jeu').count() + ' liens)');
   await p.context().close();
