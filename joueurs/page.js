@@ -66,7 +66,7 @@
     var z = $('persos'), c = $('couleurs'); z.textContent = c.textContent = '';
     J.PERSOS.forEach(function (p) { var b = creer('button'); b.type = 'button'; portrait(b, { perso: p[0], couleur: J.COULEURS[0], tenue: {} }, 'tete'); b.setAttribute('aria-label', p[1]); b.setAttribute('aria-pressed', String(modele.perso === p[0])); b.onclick = function () { modele.perso = p[0]; peindre(); dire(p[1] + '.'); }; z.appendChild(b); });
     ['rouge', 'jaune', 'vert', 'bleu', 'violet', 'rose'].forEach(function (n, i) { var b = creer('button'); b.type = 'button'; b.style.setProperty('--c', J.COULEURS[i]); b.setAttribute('aria-label', n); b.setAttribute('aria-pressed', String(modele.couleur === J.COULEURS[i])); b.onclick = function () { modele.couleur = J.COULEURS[i]; peindre(); dire(n + '.'); }; c.appendChild(b); });
-    var z2 = $('annees'); z2.textContent = ''; for (var a = J.AGE_MIN; a <= J.AGE_MAX; a++) (function (n) { var b = creer('button', n); b.type = 'button'; b.dataset.age = n; b.setAttribute('aria-label', n + ' ans'); b.setAttribute('aria-pressed', String(modele.age === n)); b.onclick = function () { modele.age = n; peindre(); dire(n + ' ans.'); }; z2.appendChild(b); })(String(a));
+    var z2 = $('annees'); z2.textContent = ''; for (var a = J.AGE_MIN; a <= J.AGE_MAX; a++) (function (n) { var b = creer('button', n); b.type = 'button'; b.dataset.age = n; b.setAttribute('aria-label', n + ' ans'); b.setAttribute('aria-pressed', String(modele.age === n)); b.onclick = function () { modele.age = n; peindre(); $('valider').scrollIntoView({ block: 'nearest' }); dire(n + ' ans.'); }; z2.appendChild(b); })(String(a));
   }
   $('renoncer').onclick = function () { fermer(); montrer(); };
   $('formulaire').onsubmit = function (e) {
