@@ -271,7 +271,8 @@ async function jouerMachine(page, age, n, o) {
   await page.waitForTimeout(LENT ? 500 : 120); await cap('3-fete');
   await animationsFinies(page); await invariants(page, ou + ' fin'); await cap('3-fin');
   const m = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('fabrique-syllabes')); } catch (e) { return 'interdit'; } });
-  if (m !== 'interdit' && !(m && m.fait && m.fait[age] && m.fait[age][n])) await souci(page, ou, 'la réussite n’est pas gardée en mémoire');
+  const memo = await page.evaluate(([a, k]) => window.Lecture.ETAPES[a][k].memo, [age, n]);   // la case de la machine dans la sauvegarde
+  if (m !== 'interdit' && !(m && m.fait && m.fait[age] && m.fait[age][memo])) await souci(page, ou, 'la réussite n’est pas gardée en mémoire');
   const txt = await page.evaluate(() => document.querySelector('#fin .carton').innerText);
   if (/ [!?:;»]|« /.test(txt)) await souci(page, ou, 'espace sécable sur le carton de fin : ' + JSON.stringify(txt));
   return vus;
@@ -554,7 +555,7 @@ const scenarios = {
   async 'tapotage au hasard'(nav) {
     // un enfant qui tape sur tout, de gauche à droite, sans regarder, ne doit pas finir la machine : trois essais par machine (trois tirages
     // différents) ; la chance peut en laisser passer un, pas deux
-    for (const cas of [[4, 0], [4, 6], [7, 4], [7, 8]]) {
+    for (const cas of [[4, 0], [4, 1], [7, 8], [7, 9]]) {
       const ou = 'tapotage ' + cas[0] + ' ans machine ' + (cas[1] + 1); let finies = 0, arrets = 0;
       for (const graine of [12345, 777, 20240]) {
         const page = await ouvrir(nav, T, { nom: ou, avant: '(function () { var a = ' + graine + '; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();' });

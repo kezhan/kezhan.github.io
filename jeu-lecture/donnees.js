@@ -68,7 +68,7 @@
             var f = casse === 'maj' ? maj : function (x) { return x; };
             out.push({ id: 'lettre-' + c + '-' + ex + '-' + casse, k: 'choix', court: 'Écoute, puis touche la lettre.',
               dit: 'Trouve la lettre qui fait [' + c + '], comme au début du mot : ' + mot(ex) + '.',
-              montre: { son: c, image: ex, legende: mot(ex) }, options: options(f(c), pioche(sans(autres, c), 3, h).map(f), 'lettre', h),
+              montre: { son: c, image: ex, legende: mot(ex) }, options: options(f(c), pioche(sans(autres, c), 2, h).map(f), 'lettre', h),
               aide: function (v) { var x = v.toLowerCase(); return 'Ça, c’est la lettre qui fait [' + x + '], comme dans ' + mot(SONS[x][2]) + '. On cherche [' + c + '], comme dans ' + mot(ex) + '.'; },
               fin: { texte: f(c), image: ex, legende: mot(ex), dit: '[' + c + '], comme ' + mot(ex) + ' !' } });
           });
@@ -80,7 +80,7 @@
   function debuts(h) {   // un son de voyelle, trois dessins
     return NOMS.filter(function (n) { return VOYELLES.indexOf(sonDe(n)) >= 0; }).map(function (n) {
       var s = sonDe(n), faux = [], o;
-      melange(NOMS.filter(function (x) { return sonDe(x) !== s; }), h).forEach(function (x) { if (faux.length < 3 && !faux.some(function (y) { return sonDe(y) === sonDe(x); })) faux.push(x); });
+      melange(NOMS.filter(function (x) { return sonDe(x) !== s; }), h).forEach(function (x) { if (faux.length < 2 && !faux.some(function (y) { return sonDe(y) === sonDe(x); })) faux.push(x); });
       o = options(n, faux, 'image', h);
       return { id: 'debut-' + n, k: 'choix', court: 'Quel dessin commence par ' + affiche('[' + s + ']') + ' ?',
         dit: 'Quel dessin commence par [' + s + '] ? ' + o.map(function (x) { return mot(x.v); }).join(', ') + '.',
@@ -95,7 +95,7 @@
       var s = sonDe(n);
       return { id: 'initiale-' + n, k: 'choix', court: 'Par quelle lettre ça commence ?',
         dit: 'Par quelle lettre commence le mot : ' + mot(n) + ' ?',
-        montre: { image: n, legende: mot(n) }, options: options(s, pioche(sans(ALPHABET, s), 3, h), 'lettre', h),
+        montre: { image: n, legende: mot(n) }, options: options(s, pioche(sans(ALPHABET, s), 2, h), 'lettre', h),
         aide: function (v) { return 'Cette lettre fait [' + v + '], comme dans ' + mot(SONS[v][2]) + '. Écoute bien le début du mot ' + mot(n) + ' : [' + s + ']… ' + mot(n) + '.'; },
         fin: { image: n, legende: mot(n), dit: maj(mot(n).charAt(0)) + mot(n).slice(1) + ' commence par la lettre ' + s + '.' } };
     });
@@ -128,9 +128,8 @@
       var c = sy.charAt(0), v = sy.charAt(1);
       var a = pioche(SYLLABES.filter(function (x) { return x.charAt(0) === c && x !== sy; }), 1, h)[0];
       var b = pioche(SYLLABES.filter(function (x) { return x.charAt(1) === v && x !== sy; }), 1, h)[0];
-      var d = pioche(SYLLABES.filter(function (x) { return x.charAt(0) !== c && x.charAt(1) !== v; }), 1, h)[0];
       return { id: 'syllabe-' + sy, k: 'choix', court: 'Écoute, puis touche la bonne syllabe.', dit: 'Où est écrit : ' + acc(sy) + ' ?',
-        montre: { ecoute: acc(sy), cible: sy }, options: options(sy, [a, b, d], 'syll', h),
+        montre: { ecoute: acc(sy), cible: sy }, options: options(sy, [a, b], 'syll', h),
         aide: function (x) { return 'Là, c’est écrit ' + acc(x) + ' : [' + x.charAt(0) + '] et [' + x.charAt(1) + ']. On cherche ' + acc(sy) + ' : [' + c + '] et [' + v + '].'; },
         fin: { texte: sy, dit: '[' + c + '] et [' + v + '] : ' + acc(sy) + ' !' } };
     });
@@ -140,9 +139,8 @@
     return Object.keys(ATTAQUES).map(function (n) {
       var sy = ATTAQUES[n], c = sy.charAt(0), v = sy.charAt(1);
       var a = c + pioche(sans(VOYELLES, v), 1, h)[0], b = pioche(sans(CONSONNES, c), 1, h)[0] + v;
-      var d = pioche(SYLLABES.filter(function (x) { return x.charAt(0) !== c && x.charAt(1) !== v; }), 1, h)[0];
       return { id: 'attaque-' + n, k: 'choix', court: 'Par quelle syllabe ça commence ?', dit: 'Par quelle syllabe commence le mot : ' + mot(n) + ' ?',
-        montre: { image: n, legende: mot(n) }, options: options(sy, [a, b, d], 'syll', h),
+        montre: { image: n, legende: mot(n) }, options: options(sy, [a, b], 'syll', h),
         aide: function (x) { return 'Là, c’est écrit ' + acc(x) + '. Écoute le début du mot ' + mot(n) + ' : ' + syll(n).map(acc).join('… ') + '. On entend [' + c + '] et [' + v + '].'; },
         fin: { image: n, syllabes: syll(n), fort: 0, dit: maj(mot(n).charAt(0)) + mot(n).slice(1) + ' commence par ' + acc(sy) + '.' } };
     });
@@ -380,10 +378,10 @@
       { titre: 'Six nouvelles lettres', signe: 'p t f v', but: 6, lecon: 'Encore des lettres : [p], [t], [f], [v], [b], [n]. Écoute, puis touche la bonne.', retiens: 'p, t, f, v, b, n : six lettres de plus. Tu en connais déjà quinze !', reserve: L4.d },
       { titre: 'La première lettre', signe: 'm…', but: 6, lecon: 'Regarde le dessin, écoute le mot. Par quelle lettre commence-t-il ?', retiens: 'La première lettre d’un mot s’écrit tout à gauche : m pour moto.', reserve: initiales },
       { titre: 'Compter les syllabes', signe: '1 2 3', but: 6, lecon: 'Les mots se coupent en morceaux : les syllabes. Tape sur le tambour une fois pour chaque morceau.', retiens: 'Une syllabe, c’est un coup de voix. Mo, to : deux syllabes dans moto.', reserve: compter },
-      { titre: 'Souder deux lettres', signe: 'm+a', but: 6, lecon: 'Deux lettres soudées font une syllabe : [m] et [a], ça fait ma. Pose la première lettre, puis la deuxième.', retiens: 'Une consonne et une voyelle soudées font une syllabe : m et a, ma.', reserve: souder },
-      { titre: 'Lire une syllabe', signe: 'li', but: 6, lecon: 'Écoute la syllabe, puis trouve la caisse où elle est écrite.', retiens: 'On lit de gauche à droite : d’abord la consonne, ensuite la voyelle.', reserve: lireSyllabe },
-      { titre: 'La première syllabe', signe: 'mo…', but: 6, lecon: 'Regarde le dessin. Par quelle syllabe commence le mot ?', retiens: 'Un mot commence par une syllabe : mo, comme dans moto.', reserve: attaques },
-      { titre: 'Fabriquer un mot', signe: 'mo+to', but: 5, lecon: 'Deux syllabes soudées font un mot. Attention : une caisse est en trop !', retiens: 'Deux syllabes dans le bon ordre font un mot : mo, to… moto !', reserve: mots2 },
+      { titre: 'Défi : souder deux lettres', signe: 'm+a', but: 6, lecon: 'Deux lettres soudées font une syllabe : [m] et [a], ça fait ma. Pose la première lettre, puis la deuxième.', retiens: 'Une consonne et une voyelle soudées font une syllabe : m et a, ma.', reserve: souder },
+      { titre: 'Défi : lire une syllabe', signe: 'li', but: 6, lecon: 'Écoute la syllabe, puis trouve la caisse où elle est écrite.', retiens: 'On lit de gauche à droite : d’abord la consonne, ensuite la voyelle.', reserve: lireSyllabe },
+      { titre: 'Défi : la première syllabe', signe: 'mo…', but: 6, lecon: 'Regarde le dessin. Par quelle syllabe commence le mot ?', retiens: 'Un mot commence par une syllabe : mo, comme dans moto.', reserve: attaques },
+      { titre: 'Défi : fabriquer un mot', signe: 'mo+to', but: 5, lecon: 'Deux syllabes soudées font un mot. Attention : une caisse est en trop !', retiens: 'Deux syllabes dans le bon ordre font un mot : mo, to… moto !', reserve: mots2 },
       { titre: 'Le grand atelier', signe: '★', but: 7, lecon: 'Tu connais toutes les machines. On mélange tout !', retiens: 'Des lettres aux syllabes, des syllabes aux mots : voilà comment on lit !', reserve: melee([debuts, initiales, compter, souder, lireSyllabe, attaques, mots2], 3) }
     ],
     7: [
@@ -401,6 +399,13 @@
       { titre: 'Le grand atelier', signe: '★', but: 7, lecon: 'Tu connais toutes les machines de la fabrique. On mélange tout !', retiens: 'Sons, lettres muettes, mots, phrases : tu sais lire de tout !', reserve: melee([G7.a, G7.b, G7.c, G7.d, muettes, mots3, vraisMots, G7.m, tris, scenes, ordres], 2) }
     ]
   };
+
+  // L'ordre des machines, du plus simple au plus difficile. La progression est gardée par rang : `memo` est la case d'origine de chaque machine,
+  // elle ne change jamais, et une machine réparée le reste quand l'ordre change.
+  // 4 ans : on tape les syllabes dès le début (moyenne section) ; souder et lire des syllabes, c'est déjà le CP : des défis, à la fin.
+  // 7 ans : les sons, les mots, puis tout de suite les phrases ; les règles d'écriture (lettres muettes, s ou ss, m devant m, b, p) viennent ensuite.
+  var ORDRE = { 4: [0, 6, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11], 7: [0, 1, 2, 3, 6, 5, 9, 10, 4, 8, 7, 11] };
+  [4, 7].forEach(function (a) { var l = ETAPES[a]; l.forEach(function (e, i) { e.memo = i; }); ETAPES[a] = ORDRE[a].map(function (i) { return l[i]; }); });
 
   var api = { IMAGES: IMAGES, SONS: SONS, ETAPES: ETAPES, SYLLABES: SYLLABES, MOTS2: MOTS2, MOTS3: MOTS3, ATTAQUES: ATTAQUES, PHRASES: PHRASES, S: { z: S_Z, ss: S_SS, s: S_S },
     COMME: COMME, CONNUES: CONNUES, MUETTES: MUETTES, mot: mot, leMot: leMot, syll: syll, sonDe: sonDe, parle: parle, affiche: affiche, prononce: prononce, bruitDuS: bruitDuS, pourquoiS: pourquoiS, melange: melange };
