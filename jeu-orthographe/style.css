@@ -93,6 +93,7 @@ h2 { font-size: clamp(26px, 5.2vh, 46px); line-height: 1; }
 .age:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--encre); }
 .age b { font: 800 clamp(64px, 11vh, 96px)/.9 "Baloo 2", sans-serif; color: var(--corail); -webkit-text-stroke: 2.5px var(--encre); paint-order: stroke fill; }
 .age[data-age="7"] b { color: var(--bleu); }
+@media (min-width: 721px) and (min-height: 561px) and (orientation: landscape) { #accueil:has(#entrainer[hidden]) .age b { font-size: clamp(40px, min(7vh, 4.6vw), 64px); } }      /* sans joueur, les deux entrées disent leur âge en entier : « 6 ans et plus » doit tenir */
 .age i { font: 800 24px/1 "Baloo 2", sans-serif; font-style: normal; margin-left: 5px; }
 .age span { display: block; margin-top: 4px; font: 700 clamp(16px, 2.6vh, 22px)/1.15 "Baloo 2", sans-serif; }
 .age em { display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 999px; background: var(--soleil); border: 2.5px solid var(--encre); font: 800 15px/1.2 "Baloo 2", sans-serif; font-style: normal; }
