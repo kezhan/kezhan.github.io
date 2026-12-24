@@ -277,10 +277,10 @@
   M.SEMAINE = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
   M.EMPLOI = { lundi: ['francais', 'maths', 'sport'], mardi: ['maths', 'anglais', 'musique'], mercredi: ['francais', 'dessin'], jeudi: ['maths', 'sciences', 'piscine'], vendredi: ['francais', 'biblio', 'sport'] };
   M.MATIERES = {
-    francais: { mot: 'Français', img: 'cahierRouge', objet: 'Le cahier de français' }, maths: { mot: 'Maths', img: 'cahierBleu', objet: 'Le cahier de maths' },
-    sport: { mot: 'Sport', img: 'baskets', objet: 'Les baskets' }, anglais: { mot: 'Anglais', img: 'cahierViolet', objet: 'Le cahier d’anglais' },
+    francais: { mot: 'Français', img: 'cahierRouge', objet: 'Cahier de français' }, maths: { mot: 'Maths', img: 'cahierBleu', objet: 'Cahier de maths' },
+    sport: { mot: 'Sport', img: 'baskets', objet: 'Les baskets' }, anglais: { mot: 'Anglais', img: 'cahierViolet', objet: 'Cahier d’anglais' },
     musique: { mot: 'Musique', img: 'flute', objet: 'La flûte' }, dessin: { mot: 'Dessin', img: 'peinture', objet: 'La peinture' },
-    sciences: { mot: 'Sciences', img: 'cahierVert', objet: 'Le cahier de sciences' }, piscine: { mot: 'Piscine', img: 'sacPiscine', objet: 'Le sac de piscine' },
+    sciences: { mot: 'Sciences', img: 'cahierVert', objet: 'Cahier de sciences' }, piscine: { mot: 'Piscine', img: 'sacPiscine', objet: 'Le sac de piscine' },
     biblio: { mot: 'Biblio', img: 'livre', objet: 'Le livre à rendre' }
   };
   M.lendemain = function (jour) { return M.SEMAINE[(M.SEMAINE.indexOf(jour) + 1) % 7]; };
@@ -349,8 +349,8 @@
     etiquette.forEach(function (s) { if (M.CHALEUR[s]) chaud = M.CHALEUR[s]; });
     boutons.push({ id: 'lavage', mot: 'Lavage', options: [{ id: 'machine', mot: 'En machine', ok: !main }, { id: 'main', mot: 'À la main', ok: main }], aide: main ? 'La main dans la cuvette : ce vêtement se lave à la main.' : 'Il y a un nombre dans la cuvette : ce vêtement va en machine.' });
     if (chaud) boutons.push({ id: 'chaleur', mot: 'Température', options: [30, 40, 60].map(function (c) { return { id: 'c' + c, mot: c + '°', ok: c <= chaud }; }), aide: 'Trop chaud ! Le nombre dans la cuvette est un maximum : ' + chaud + ' degrés, pas plus.' });
-    if (etiquette.indexOf('secheOui') >= 0 || etiquette.indexOf('sechePas') >= 0) boutons.push({ id: 'seche', mot: 'Sèche-linge', options: OUI_NON(etiquette.indexOf('secheOui') >= 0 ? 'oui' : 'non'), aide: etiquette.indexOf('secheOui') >= 0 ? 'Le rond dans le carré n’est pas barré : le sèche-linge est permis.' : 'Le rond dans le carré est barré : pas de sèche-linge.' });
-    if (etiquette.indexOf('ferOui') >= 0 || etiquette.indexOf('ferPas') >= 0) boutons.push({ id: 'fer', mot: 'Repassage', options: OUI_NON(etiquette.indexOf('ferOui') >= 0 ? 'oui' : 'non'), aide: etiquette.indexOf('ferOui') >= 0 ? 'Le fer n’est pas barré : on peut repasser.' : 'Le fer est barré : on ne repasse pas.' });
+    if (etiquette.indexOf('secheOui') >= 0 || etiquette.indexOf('sechePas') >= 0) boutons.push({ id: 'seche', mot: 'Sèche-linge ?', options: OUI_NON(etiquette.indexOf('secheOui') >= 0 ? 'oui' : 'non'), aide: etiquette.indexOf('secheOui') >= 0 ? 'Le rond dans le carré n’est pas barré : le sèche-linge est permis.' : 'Le rond dans le carré est barré : pas de sèche-linge.' });
+    if (etiquette.indexOf('ferOui') >= 0 || etiquette.indexOf('ferPas') >= 0) boutons.push({ id: 'fer', mot: 'Repassage ?', options: OUI_NON(etiquette.indexOf('ferOui') >= 0 ? 'oui' : 'non'), aide: etiquette.indexOf('ferOui') >= 0 ? 'Le fer n’est pas barré : on peut repasser.' : 'Le fer est barré : on ne repasse pas.' });
     return { t: 'reglage', txt: txt, savoir: savoir, panneau: { p: 'etiquette', img: vet, mot: mot, symboles: etiquette }, boutons: boutons };
   }
   var LINGE = [['tshirtVert', 'Le T-shirt', 'lave40'], ['jean', 'Le jean', 'lave40'], ['chaussettes', 'Les chaussettes', 'lave60'], ['serviette', 'La serviette', 'lave60'], ['pullLaine', 'Le pull en laine', 'laveMain'], ['robe', 'La robe fragile', 'lave30'], ['doudou', 'Le doudou', 'lave30']];

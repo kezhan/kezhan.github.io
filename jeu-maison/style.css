@@ -314,3 +314,6 @@ body[data-age="4"] .f-bacs .zone > .mot, body[data-age="4"] .f-sac .zone > .mot 
 @media (max-height: 600px) and (orientation: portrait) { .f-sac .zone { flex-direction: row; gap: 8px; } .f-sac .zone > .im { height: 100%; width: 40%; flex: none; } .f-sac .zone .dedans { display: none; } }
 @media not all and (min-aspect-ratio: 3/2) { #scene.f-sac.avec-panneau { flex: 1 0 auto; } }
 @media (max-height: 600px) and (orientation: portrait) { .f-sac .zones { display: flex; justify-content: center; } .f-sac .zone { flex: 0 1 220px; height: 76px; } }
+.f-colonnes .zones[data-sens="rangs"] .zone .piece { gap: 2px; padding: 2px 3px; } .f-colonnes .zones[data-sens="rangs"] .zone .piece .im { flex: 0 0 25%; }
+@media (max-height: 600px) and (orientation: portrait) { .f-sac .zone > .im { height: 58px; width: 64px; } }
+.piece .im { min-height: 14px; }
