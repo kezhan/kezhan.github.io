@@ -399,7 +399,7 @@ function h4(n, cible, depart, ic, titre, bravo, guide, evt) {
     consigne: 'Mets la ' + VERTE + ' sur le ' + n + ', puis sonne la cloche.', bravo: bravo };
 }
 function ordre(cartes, titre, depart) {
-  return { type: 'ordre', depart: depart, cartes: cartes, titre: titre, consigne: 'Touche les images dans l’ordre de la journée. Que font les lutins en premier ?', bravo: 'La journée est dans le bon ordre !' };
+  return { type: 'ordre', depart: depart, cartes: cartes, titre: titre, consigne: 'Touche les images dans l’ordre, du matin jusqu’à la nuit. Que font les lutins en premier ?', bravo: 'La journée est dans le bon ordre !' };
 }
 /* À chaque rang, plusieurs variantes de même difficulté : `tirer` en prend une au hasard pour chaque partie. */
 var M4 = [

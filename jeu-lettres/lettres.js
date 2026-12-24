@@ -238,8 +238,8 @@
       { id: 'ronds', titre: 'Les ronds', sous: 'c o a d q g', fiches: serie('cur', ['c', 'o', 'a', 'd', 'q', 'g']) },
       { id: 'ponts', titre: 'Les ponts', sous: 'n m p r v w', fiches: serie('cur', ['n', 'm', 'p', 'r', 'v', 'w']) },
       { id: 'malices', titre: 'Les malicieuses', sous: 's x z é à ç', fiches: serie('cur', ['s', 'x', 'z', 'é', 'à', 'ç']) },
-      { id: 'liaisons1', titre: 'Les liaisons du bas', sous: 'il le un ch ai', fiches: serie('cur', ['il', 'le', 'un', 'ch', 'ai', 'eu']) },
-      { id: 'liaisons2', titre: 'Les liaisons du haut', sous: 'ou on oi br ve', fiches: serie('cur', ['ou', 'on', 'oi', 'br', 've', 'bl']) },
+      { id: 'liaisons1', titre: 'Les liaisons du bas', sous: 'il le un ch ai eu', fiches: serie('cur', ['il', 'le', 'un', 'ch', 'ai', 'eu']) },
+      { id: 'liaisons2', titre: 'Les liaisons du haut', sous: 'ou on oi br ve bl', fiches: serie('cur', ['ou', 'on', 'oi', 'br', 've', 'bl']) },
       // tirage : la page propose ce nombre de mots, pris au hasard dans la liste (ceux qu'on n'a pas encore écrits d'abord)
       { id: 'mots1', titre: 'Petits mots', sous: 'ami lune papa…', tirage: 5, fiches: serie('cur', ['ami', 'lune', 'papa', 'chat', 'vélo', 'moto', 'rose', 'nuit', 'joli', 'pomme']) },
       { id: 'mots2', titre: 'Mots de l’école', sous: 'école livre bravo…', tirage: 5, fiches: serie('cur', ['école', 'livre', 'stylo', 'maman', 'bravo', 'table', 'crayon', 'élève', 'lire', 'mardi']) }

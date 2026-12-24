@@ -88,7 +88,7 @@
       recit: "Au Brésil aussi, Noël tombe en été, et le Père Noël s'appelle Papai Noel. Le soir du 31 décembre, à Rio de Janeiro, une foule habillée de blanc regarde un immense feu d'artifice sur la plage.",
       objet: 'feu', nomObjet: "Un feu d'artifice", teinte: '#ffe9b8' },
     { id: 'canada', pays: 'Canada', le: 'le Canada', lat: 57, lon: -100, genre: 'noel', fete: 'Le courrier du Père Noël',
-      indices: ['Remonte tout en haut du continent américain.', 'Un seul voisin collé : les États-Unis, au sud.', "C'est le deuxième plus grand pays du monde. Il touche trois océans."],
+      indices: ['Remonte tout en haut du continent américain.', 'Un seul grand voisin : les États-Unis, au sud.', "C'est le deuxième plus grand pays du monde. Il touche trois océans."],
       recit: "Au Canada, l'hiver est long et très enneigé. La poste canadienne a donné une adresse au Père Noël, avec un drôle de code postal : H0H 0H0. Chaque année, il répond à un très grand nombre de lettres d'enfants !",
       objet: 'lettre', nomObjet: 'Une lettre', teinte: '#d9efff' },
   ];
@@ -512,7 +512,7 @@
     for (const p of pastilles) {
       const q = projeter(p.lat, p.lon), vis = q.z > 0.16;
       p.el.style.opacity = vis ? 1 : 0; p.el.style.pointerEvents = vis ? 'auto' : 'none'; p.el.tabIndex = vis ? 0 : -1;
-      if (vis) poser(p.el, q, ` scale(${(0.62 + 0.38 * q.z).toFixed(3)})`);
+      if (vis) poser(p.el, q, ` scale(${(0.7 + 0.3 * q.z).toFixed(3)})`);
     }
     if (!elVeh.hidden) {
       const q = projeter(etat.pos.lat, etat.pos.lon);
@@ -670,7 +670,7 @@
   let ecran = 'accueil';
   let partie = 0;                // change à chaque départ et à chaque retour à l'accueil : une réponse encore en vol ne continue pas dans la partie suivante
   const CLE = 'noel-autour-du-monde';
-  const lire = () => { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { return {}; } };
+  const lire = () => { try { const o = JSON.parse(localStorage.getItem(CLE)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
   const ecrire = o => { try { localStorage.setItem(CLE, JSON.stringify({ ...lire(), ...o })); } catch (e) { /* navigation privée : on joue sans mémoire */ } };
   const voyage = () => etat.age === 4 ? VOYAGE4 : VOYAGE7;
 
@@ -690,7 +690,7 @@
     partie++; elVeh.classList.remove('vole'); sensVeh = 1; carteEnCours = null; $('#voile-carte').hidden = true;
     etat.age = age; document.body.dataset.age = age; document.body.dataset.ecran = ecran = 'jeu';
     $('#accueil').hidden = true; $('#final').hidden = true; arreterFeux();
-    const sauve = lire(); etat.faits = reprendre ? Math.min(sauve['p' + age] || 0, voyage().length) : 0;
+    const sauve = lire(); etat.faits = reprendre ? Math.max(0, Math.min(Math.floor(+sauve['p' + age]) || 0, voyage().length)) : 0;      // une mémoire abîmée repart du début
     if (!reprendre) ecrire({ ['p' + age]: 0 });
     etat.questions = construireQuestions();
     etat.iq = etat.questions.findIndex(q => q.etape >= etat.faits);
@@ -781,7 +781,7 @@
 
   // l'aide visuelle : le globe tourne vers la bonne réponse et elle s'illumine
   function montrer() {
-    const q = etat.q, l = lieuCible(q);
+    const q = etat.q, l = lieuCible(q); bulle = null;     // le globe s'en va : la bulle de l'erreur sortirait de l'écran avec lui
     if (q.type === 'animal' || q.type === 'maison') {
       cible = { ...l, halo: true };
       const p = pastilles.find(x => x.dessin === (q.type === 'maison' ? 'maison' : q.s.animal)); if (p) p.el.classList.add('cible');
@@ -913,7 +913,7 @@
     $('#carte-ok').textContent = revoir ? 'Fermer' : "Dans l'album !";
     $('#voile-carte').hidden = false; $('#carte-ok').focus({ preventScroll: true });
     if (!revoir) { sons.tampon(); }
-    dire(`${s.pays || s.lieu}. ${s.recit}`);
+    dire(`${s.pays || s.lieu}. ${s.recit}` + (etat.age === 4 && !revoir && etat.faits === 0 ? ' Touche le bouton rouge pour coller le timbre dans ton album.' : ''));
   }
   $('#carte-dire').onclick = () => { const m = muet; muet = false; dire(`${$('#carte-titre').textContent}. ${$('#carte-fete').textContent}. ${$('#carte-recit').textContent}`); muet = m; };
   $('#carte-ok').onclick = async () => {
@@ -1065,7 +1065,7 @@
   }
   $('#choix-4').innerHTML = animaux.manchot; $('#choix-7').innerHTML = divers.globe;
   document.querySelectorAll('.veh').forEach(b => { b.innerHTML = vehicules[b.dataset.veh]; b.onclick = () => { audio(); sons.clic(); etat.veh = b.dataset.veh; ecrire({ veh: etat.veh }); majAccueil(); }; });
-  document.querySelectorAll('.choix-age').forEach(b => { b.onclick = () => { audio(); sons.clic(); ageChoisi = +b.dataset.age; majAccueil(); dire(b.querySelector('span:last-child').textContent); }; });
+  document.querySelectorAll('.choix-age').forEach(b => { b.onclick = () => { audio(); sons.clic(); ageChoisi = +b.dataset.age; majAccueil(); dire(b.querySelector('span:last-child').textContent + (ageChoisi === 4 ? '. Touche le bouton rouge pour partir !' : '')); }; });
   $('#btn-partir').onclick = () => { if (!ageChoisi) return; audio(); sons.bon(); demarrer(ageChoisi); };
   const majSon = () => { $('#btn-son').innerHTML = muet ? divers.muet : divers.hautParleur; $('#btn-son').setAttribute('aria-pressed', muet); };
   $('#btn-son').onclick = () => { muet = !muet; ecrire({ muet }); if (muet) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } else { audio(); sons.clic(); } majSon(); };

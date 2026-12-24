@@ -252,21 +252,23 @@ body[data-age="4"] .texte-page { font-size: clamp(16px, calc(var(--u) * 2.7), 30
 @media (max-height: 520px) {
   :root { --barre: 50px; --u: min(1vw, 1.75vh); }
   .bouton-rond { height: 44px; min-width: 46px; border-width: 2.5px; font-size: 16px; } .bouton-rond span { display: none; } .pastille { height: 34px; line-height: 34px; font-size: 16px; }
+  body:not([data-ecran="accueil"]) #lien-jeux { display: none; }   /* sans leurs mots, les deux flèches de retour se confondaient : une seule à la fois */
   h1 { font-size: clamp(30px, 12vh, 60px); } .accroche { margin: 4px 0 8px; font-size: 16px; } .age b { font-size: 44px; } .age { padding: 2px 10px 6px; border-radius: 18px; border-width: 3px; } .age i { font-size: 13.5px; }
   #accueil { padding-bottom: 30px; } .vedette { width: min(36vw, 62vh); }
   .titre-rayon { font-size: 17px; margin-bottom: 2px; } .livre-titre { margin-top: 3px; font-size: 13px; } .etoiles i { width: 14px; height: 14px; } .livre.special .livre-titre { min-height: calc(2.1em + 14px); }
-  .livres { --iw: min(calc((var(--rl, 800px) - var(--g) * (var(--cols) - 1)) / var(--cols) - 20px), calc(((var(--rh, 400px) - var(--g) * (var(--rangs) - 1)) / var(--rangs) - 52px) * 1.18)); }
+  .livres { --iw: min(calc((var(--rl, 800px) - var(--g) * (var(--cols) - 1)) / var(--cols) - 20px), calc(((var(--rh, 400px) - var(--g) * (var(--rangs) - 1)) / var(--rangs) - 58px) * 1.18)); }
+  body[data-ecran="rayon"] #etagere { display: none; }   /* les étoiles du second rang se perdaient dans l'étagère */
   .couv { border-width: 3px; box-shadow: inset 7px 0 0 rgba(0, 0, 0, .2), 0 4px 0 var(--encre); }
   .consigne { padding: 2px 8px 2px 4px; border-width: 3px; border-radius: 16px; box-shadow: 0 3px 0 var(--encre); } #consigne-txt { font-size: 15px; } .redire, .relire { height: 44px; min-width: 44px; box-shadow: 0 2px 0 var(--encre); } .relire { font-size: 15px; }
   .scene { margin-top: 9px; } .cadre { border-width: 3px; border-radius: 14px; box-shadow: 0 4px 0 var(--encre); }
-  .texte-page { padding: 6px 12px; font-size: 15.5px; line-height: 1.25; } body[data-age="4"] .texte-page { font-size: 15px; } .cote-texte { gap: 8px; }
+  .texte-page { padding: 6px 12px; font-size: 17px; line-height: 1.25; } body[data-age="4"] .texte-page { font-size: 17px; } .cote-texte { gap: 8px; }
   .gros { min-height: 44px; border-width: 3px; font-size: 16px; padding: 2px 16px; } .rond { width: 46px; height: 46px; border-width: 3px; } .commandes { padding-bottom: 4px; }
   .papier { padding: 6px 12px; font-size: 16px; line-height: 1.22; } .trous { line-height: 1.6; }
   .q-textes .option, .q-liaison .option { min-height: 44px; padding: 3px 14px; font-size: 16px; border-width: 3px; box-shadow: 0 4px 0 var(--encre); } .q-textes .options { gap: 9px; } .puce { font-size: 13px; }
   .q-vf .option { min-height: 54px; font-size: 20px; }
   .cartes { --cols: var(--n); --rangs: 1; --cw: min(calc((var(--sl) - var(--g) * (var(--cols) - 1) - 12px) / var(--cols)), calc((var(--sh) - 66px - var(--g)) / 1.22)); } .carte-a { border-width: 3px; border-radius: 14px; box-shadow: 0 4px 0 var(--encre); }
-  .mini-carte { width: 40px; height: 40px; border-radius: 11px; border-width: 2.5px; } .choisis { padding: 4px 10px; }
-  .cartes { --cw: min(calc((var(--sl) - var(--g) * (var(--cols) - 1) - 12px) / var(--cols)), calc((var(--sh) - 56px - var(--g)) / 1.22)); }
+  .mini-carte { width: 44px; height: 44px; border-radius: 11px; border-width: 2.5px; } .choisis { padding: 4px 10px; }
+  .cartes { --cw: min(calc((var(--sl) - var(--g) * (var(--cols) - 1) - 12px) / var(--cols)), calc((var(--sh) - 60px - var(--g)) / 1.22)); }
   .fin-carte { padding: 12px 18px; border-radius: 20px; } .couv.grande { --iw: min(30vw, 50vh); } .fin-texte h2 { font-size: 22px; } .bravo { font-size: 15.5px; } .actions { margin-top: 4px; } .fin-texte .etoiles i { width: 32px; height: 32px; }
   .paquet svg { width: 32px; height: 40px; } .paquet b { font-size: 15px; } .petit { min-height: 44px; }
   .o-phrases .carte-o { font-size: 14px; } .case > b { width: 28px; height: 28px; font-size: 16px; line-height: 22px; }
@@ -289,9 +291,10 @@ body[data-age="4"] .texte-page { font-size: clamp(16px, calc(var(--u) * 2.7), 30
   .bouton-rond { min-width: 46px; padding: 0 10px; } .barre { gap: 7px; }
 }
 @media (max-aspect-ratio: 1/1) and (max-width: 520px) {
-  :root { --barre: 56px; } .bouton-rond { height: 44px; } .bouton-rond span { display: none; } .pastille { font-size: 16px; padding: 0 12px; } .avec-points .pastille { display: none; } .points { gap: 4px; } .points i { width: 11px; height: 11px; border-width: 2.5px; }
+  :root { --barre: 56px; } .bouton-rond { height: 44px; } .bouton-rond span { display: none; } .pastille { font-size: 15px; padding: 0 10px; } .avec-points .pastille { display: none; } .points { gap: 4px; } .points i { width: 11px; height: 11px; border-width: 2.5px; }
+  body:not([data-ecran="accueil"]) #lien-jeux { display: none; }   /* sans leurs mots, les deux flèches de retour se confondaient : une seule à la fois */
   .consigne { border-width: 3px; padding: 4px 8px 4px 6px; } .relire span { display: none; } .relire { padding: 0; }
-  .texte-page { padding: 10px 14px; } .mini-carte { width: 44px; height: 44px; }
+  .texte-page, body[data-age="4"] .texte-page { padding: 10px 14px; font-size: 20px; } .mini-carte { width: 44px; height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

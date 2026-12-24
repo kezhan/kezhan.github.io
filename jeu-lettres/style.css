@@ -215,6 +215,7 @@ body.bravo #cocci .saute { animation: danse .7s ease-in-out 2; }
   .touche { width: 46px; height: 44px; font-size: 22px; } #prenomLu { min-height: 46px; line-height: 46px; font-size: clamp(22px, 6.4vw, 34px); margin: 4px auto 8px; }
 }
 @media (max-height: 460px) {
+  #craie { font-size: 15px; } #retour span { display: none; }
   .sur, .couverture .petit { display: none; } .age svg { display: none; } .histoire { font-size: 16px; }
   .outil span { display: none; } .outil { min-height: 54px; } .outil.va { min-height: 60px; } #outils { width: 64px; }
   #etoiles i { width: 22px; height: 22px; }
@@ -224,10 +225,13 @@ body.bravo #cocci .saute { animation: danse .7s ease-in-out 2; }
   #outils { width: auto; flex-direction: row; } .outil { flex: 1; min-height: 62px; } .outil.va { min-height: 62px; flex: 1.4; } .outil span { display: block; }
   .ages { flex-direction: column; align-items: center; } .age { width: 100%; flex: none; flex-direction: row; gap: 10px; text-align: left; flex-wrap: wrap; } .age svg { width: 64px; display: block; } .age span { flex-basis: 100%; }
   #retour span { display: none; }
+  #redire { padding: 0 2px; } #redire.long b { font-size: 15px; }
+  body[data-ecran="ecrire"] #retour { display: none; }   /* la maison suffit pour revenir : la consigne a besoin de la place */
   #fiches { grid-template-columns: repeat(2, 1fr); gap: 12px; } .fiche b { font-size: 17px; } .fiche span { font-size: 14px; }
   .copie { padding-left: 52px; } .touche { width: 44px; height: 44px; font-size: 21px; } #clavier { gap: 6px; } #prenom .carton { padding: 14px 10px 18px; }
-  #tableau { gap: 6px; } #craie { white-space: normal; font-size: 15px; line-height: 1.12; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-  #craie small { margin-left: .35em; } #perles { gap: 3px; } #perles i { width: 12px; height: 12px; }
+  h1 { font-size: min(9vh, 52px); } .ages { gap: 20px; }
+  #tableau { gap: 6px; } #craie { white-space: normal; font-size: 14px; line-height: 1.12; }   /* jusqu'à trois lignes : la consigne se lit en entier */
+  #craie small { margin-left: .35em; font-size: 12.5px; } #perles { gap: 3px; } #perles i { width: 12px; height: 12px; }
   #conseil { white-space: normal; width: 94%; text-align: center; line-height: 1.15; }
 }
 @media (prefers-reduced-motion: reduce) {

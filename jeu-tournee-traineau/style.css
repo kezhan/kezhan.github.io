@@ -1,7 +1,7 @@
 /* La tournée du traîneau. Une nuit de Noël en papier découpé : ciel indigo, aurore, neige, blocs de couleur. */
 :root {
   --encre: #1d2340; --papier: #fff8ec; --or: #f6c85f; --rouge: #e4483c; --vert: #2f9e6e;
-  --b: clamp(40px, 9.2vh, 66px);      /* côté d'un bloc du programme */
+  --b: clamp(44px, 9.2vh, 66px);      /* côté d'un bloc du programme */
   --pas: 480ms;                        /* durée d'un pas du traîneau, réglée par le script */
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -256,6 +256,8 @@ body[data-age="4"] .mot { position: absolute; width: 1px; height: 1px; min-heigh
   .rang { --d: clamp(46px, 14vw, 96px); }
   .collines { height: 16vh; }
 }
+body[data-age="7"] #ecouter { display: none; }      /* à 7 ans, on lit */
+@media (max-width: 480px) { #jeu .barre { gap: 7px; } #jeu .rond { width: 46px; height: 46px; } #jeu .puces { gap: 3px; } #jeu .puces i:not(.ici) { width: 10px; height: 10px; } }
 @media (max-height: 470px) {
   .barre { padding-top: 6px; padding-bottom: 2px; }
   .atelier { padding-top: 16px; gap: 6px; border-radius: 22px; }
