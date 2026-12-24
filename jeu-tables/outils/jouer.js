@@ -190,7 +190,7 @@ async function finirEtape(p) {
 
 async function jouerAge(p, age, taille, types) {
   await clic(p, '.age[data-age="' + age + '"]');
-  const n = await p.evaluate(a => Tables.ETAPES[a].length, age);
+  const n = await p.evaluate(a => Tables.etapes(a, false).length, age);
   await p.waitForTimeout(250); await ecran(p, taille.nom + '-carte' + age);
   if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-carte' + age + '-debut.png' });
   if (age === '4') dit((await journal(p, taille.nom + '-carte4')).d.some(x => /Choisis une potion/.test(x)), '4 ans : la carte des potions est annoncée à voix haute');

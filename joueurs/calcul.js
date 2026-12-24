@@ -268,7 +268,10 @@
   function repondre(id, q, juste, ms) { if (juste) { cours.ok++; rates = 0; } else { cours.ok = 0; rates++; } return noter(id, q.savoir, juste, ms, q.cle); }
   function bilan(id) { var j = J.un(id), d = lire(id), age = j ? +j.age : 7; return SAVOIRS.map(function (s) { var e = etat(d, s, age); return { id: s.id, nom: s.nom, age: s.age, m: e.m, h: e.h, justes: e.ok, erreurs: e.ko, vu: !!d.s[s.id] && e.ok + e.ko > 0 }; }); }
 
-  monde.Calcul = { SAVOIRS: SAVOIRS, suivante: suivante, repondre: repondre, solder: solder, bilan: bilan, classer: classer, noter: noter, gain: gain, perte: perte, fr: fr, parler: parler, habiller: habiller,
+  // Calcul.sait('fois69') : à quel point le joueur actif sait ce calcul (0 à 1, d'après son âge tant qu'il ne l'a pas posé) ; null sans joueur
+  function sait(k) { var j = J && J.possible && J.actif(); return j && PAR[k] ? etat(lire(j.id), PAR[k], +j.age).m : null; }
+
+  monde.Calcul = { SAVOIRS: SAVOIRS, suivante: suivante, repondre: repondre, solder: solder, bilan: bilan, classer: classer, noter: noter, gain: gain, perte: perte, fr: fr, parler: parler, habiller: habiller, sait: sait,
     // pour les autres jeux de calcul : Calcul.dit(8, '+', 5, juste, millisecondes) note la réponse du joueur actif ; les points entrent au livre en quittant la page
     dit: function (a, o, b, juste, ms) { var j = J && J.possible && J.actif(), k = classer(+a, o, +b); if (!j || !k) return null; var x = noter(j.id, k, !!juste, ms || 0, a + ' ' + o + ' ' + b); if (x.points) J.annoncer(j, x.points, 0); return x; } };
   if (J && J.possible) {
