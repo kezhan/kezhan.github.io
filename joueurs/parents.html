@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Parents : les points</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="joueurs.js"></script>
+</head>
+<body>
+<main>
+<header><a class="bouton" href="./">← Joueurs</a><h1>Espace des parents</h1></header>
+<p id="message" class="carte" role="status" hidden></p>
+<form class="carte" id="porte" hidden>
+  <h2>Pour les parents</h2><p>Entrez votre code pour ajouter ou enlever des points et voir les comptes.</p>
+  <div class="rang"><label for="code">Code</label><input id="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40"><button class="fort" type="submit" id="entrer">Entrer</button></div>
+</form>
+<div id="espace" hidden>
+  <section class="joueurs" id="liste" aria-label="Choisir un joueur"></section>
+  <div id="livre" hidden style="margin-top:18px">
+    <form class="carte" id="operation">
+      <h2 id="opTitre"></h2>
+      <div class="rang"><label for="nombre">Points</label><input id="nombre" type="number" min="1" max="1000" step="1" value="10" inputmode="numeric" style="width:120px"><span class="rang" id="rapides"></span></div>
+      <h3><label for="motif">Motif</label></h3>
+      <div class="rang"><input id="motif" maxlength="80" list="motifs" placeholder="Pourquoi ?" style="flex:1 1 260px"><datalist id="motifs"></datalist></div>
+      <div class="rang" id="exemples" style="margin-top:10px"></div>
+      <div class="rang" style="margin-top:16px"><button type="button" class="fort" id="ajouter">Ajouter</button><button type="button" class="fort" id="enlever" style="background:#ffd3cb">Enlever</button></div>
+      <p class="note">Le solde ne descend jamais sous zéro. Enlever des points ne reprend pas les habits déjà gagnés.</p>
+    </form>
+    <section class="carte">
+      <h2 id="cTitre"></h2>
+      <div class="totaux" id="totaux"></div>
+      <p class="note" id="juste"></p>
+      <div class="rang" style="margin:12px 0"><label for="mois">Période</label><select id="mois"></select><button type="button" id="csv">Télécharger le tableau (CSV)</button></div>
+      <div class="tableau"><table class="cp"><thead><tr><th>Date</th><th>Motif</th><th class="n">Gagné</th><th class="n">Enlevé</th><th class="n">Solde</th><th></th></tr></thead><tbody id="lignes"></tbody></table></div>
+      <button type="button" id="encore" style="margin-top:12px" hidden>Voir plus</button>
+    </section>
+    <section class="carte"><h2>Ce joueur</h2><div class="rang"><button type="button" id="supprimer"></button></div></section>
+  </div>
+  <section class="carte" style="margin-top:18px">
+    <h2>Garder les parties pour longtemps</h2>
+    <p id="duree"></p>
+    <div class="rang"><button type="button" id="sauver">Télécharger la sauvegarde</button><button type="button" id="reprendre">Reprendre une sauvegarde</button><input type="file" id="fichier" accept="application/json,.json" hidden></div>
+  </section>
+</div>
+</main>
+<script src="parents.js"></script>
+</body>
+</html>

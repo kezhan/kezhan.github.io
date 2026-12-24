@@ -1,0 +1,44 @@
+@font-face { font-family: "Baloo 2"; font-weight: 400 800; font-display: swap; src: url(../ile-des-jeux/lib/baloo2-latin.woff2) format("woff2"); }
+:root { --encre: #1d2340; --papier: #fff8ec; --or: #f6c85f; --vert: #1f7a4a; --rouge: #b3362a; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: #dfe8fb; color: var(--encre); font: 600 18px/1.35 "Baloo 2", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 48px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 18px; }
+h1 { flex: 1 1 auto; margin: 0; font-size: clamp(26px, 5vw, 38px); line-height: 1.1; }
+h2 { margin: 0 0 12px; font-size: 25px; line-height: 1.15; }
+h3 { margin: 18px 0 8px; font-size: 19px; }
+button, .bouton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 4px 20px; border: 3px solid var(--encre); border-radius: 16px; background: #fff; color: inherit; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+button:focus-visible, .bouton:focus-visible, input:focus-visible, select:focus-visible { outline: 4px solid #2f8fd0; outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+.fort { background: var(--or); font-size: 21px; min-height: 58px; }
+.carte { padding: 18px; border-radius: 24px; background: var(--papier); box-shadow: 0 6px 20px rgba(29, 35, 64, .12); margin-bottom: 18px; }
+.rang { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.joueurs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.joueurs button { flex-direction: column; gap: 2px; padding: 12px 8px; border-radius: 24px; border-color: transparent; background: var(--papier); font-size: 21px; box-shadow: 0 6px 20px rgba(29, 35, 64, .12); }
+.joueurs button[aria-pressed="true"] { border-color: var(--encre); background: #ffe9b0; }
+.joueurs svg { width: 100px; height: 110px; } .joueurs small { font-size: 16px; }
+.joueurs .plus { justify-content: center; border: 3px dashed var(--encre); background: transparent; box-shadow: none; } .joueurs .plus b { font-size: 52px; line-height: 1; }
+.moi { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 8px 28px; align-items: center; }
+#perso { padding: 0; border: 0; background: none; width: 100%; } #perso svg { width: 100%; max-height: 400px; }
+#perso.saute svg { animation: saute .6s ease-out; } @keyframes saute { 30% { transform: translateY(-22px) scale(1.03); } 60% { transform: translateY(0) scale(1, .96); } }
+.solde { font-size: clamp(44px, 9vw, 72px); line-height: 1; font-weight: 800; } .solde small { font-size: 24px; }
+.jauge { height: 22px; border: 3px solid var(--encre); border-radius: 14px; background: #fff; overflow: hidden; margin: 10px 0 4px; } .jauge i { display: block; height: 100%; background: var(--or); }
+.habits { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.habits button { flex-direction: column; gap: 0; padding: 6px; background: #fff; font-size: 15px; line-height: 1.1; min-height: 124px; } .habits svg { width: 74px; height: 88px; }
+.habits button[aria-pressed="true"] { background: #ffe9b0; } .habits .ferme svg { filter: grayscale(1); opacity: .35; } .habits .ferme { border-style: dashed; cursor: default; }
+.choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; } .choix button { padding: 6px; border-color: transparent; background: #fff; } .choix svg { width: 70px; height: 76px; }
+.choix button[aria-pressed="true"], .couleurs button[aria-pressed="true"], .deux button[aria-pressed="true"] { border-color: var(--encre); background-color: var(--c, #ffe9b0); box-shadow: 0 0 0 4px var(--or); }
+.couleurs { display: flex; flex-wrap: wrap; gap: 12px; } .couleurs button { width: 54px; min-height: 54px; padding: 0; border-radius: 50%; border-color: #fff; background: var(--c); }
+input, select { min-height: 50px; padding: 0 14px; border: 3px solid var(--encre); border-radius: 14px; background: #fff; color: inherit; font: inherit; max-width: 100%; }
+label { font-weight: 800; }
+.journal { list-style: none; margin: 0; padding: 0; } .journal li { display: flex; gap: 14px; padding: 8px 2px; border-bottom: 2px solid #eadfc9; } .journal b { flex: 0 0 62px; text-align: right; }
+.gain { color: var(--vert); } .perte { color: var(--rouge); }
+.note { margin: 8px 0 0; font-size: 16px; }
+.alerte { padding: 10px 14px; border-radius: 14px; background: #ffe1dc; }
+.totaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 0 0 14px; } .totaux div { padding: 10px 14px; border-radius: 16px; background: #fff; } .totaux b { display: block; font-size: 30px; line-height: 1.1; }
+.tableau { overflow-x: auto; } table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; font-size: 16px; } th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e6e1d6; vertical-align: middle; } td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+tr.annulee td:nth-child(2) { text-decoration: line-through; opacity: .65; } table button { min-height: 44px; padding: 0 12px; border-width: 2px; border-radius: 12px; font-size: 15px; }
+@media (max-width: 620px) { .moi { grid-template-columns: 1fr; text-align: center; } #perso svg { max-height: 270px; } .moi .rang { justify-content: center; } .carte { padding: 14px; }
+  .cp thead { display: none; } .cp, .cp tbody { display: block; } .cp tr { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 8px 10px; border-bottom: 2px solid #eadfc9; } .cp td { padding: 1px 0; border: 0; } .cp td.vide { display: none; } .cp td.m { grid-column: 1 / -1; font-weight: 800; } .cp td.s::before { content: "Solde : "; } .cp td.b { grid-column: 1 / -1; text-align: right; } }
+@media (prefers-reduced-motion: reduce) { #perso.saute svg { animation: none; } }

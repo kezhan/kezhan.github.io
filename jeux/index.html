@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jeux pour apprendre, à 4 ans et à 7 ans</title>
+<script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="85 jeux en français pour apprendre en jouant, à 4 ans comme à 7 ans : un petit choix pour commencer, une recherche et un tri par thème.">
 <link rel="icon" href="data:,">
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -66,7 +67,8 @@ li { position: relative; }
 </head>
 <body>
 <main>
-<header><h1>Jeux</h1><nav aria-label="Jeux"><a href="./" aria-current="page">Toute l&#x27;année</a><a href="noel.html">Noël</a></nav></header>
+<header><h1>Jeux</h1><nav aria-label="Jeux"><a href="./" aria-current="page">Toute l&#x27;année</a><a href="noel.html">Noël</a></nav><span id="qui"></span></header>
+<script>if (window.Joueurs) Joueurs.pastille(document.getElementById('qui'));</script>
 <p class="dit">85 jeux pour apprendre, à 4 ans comme à 7 ans. Dans presque tous, on choisit son âge en entrant.</p>
 <section class="debut" aria-labelledby="titre-debut">
   <div class="tete"><h2 id="titre-debut">Pour commencer</h2><div class="ages" role="group" aria-label="Quel âge ?"></div></div>
