@@ -8,7 +8,7 @@
   const JEUX = { cartes: 'Cartes des sciences', partitions: 'Piano', 'ile-aux-mots': "L'Île aux Mots", academia: 'Académia', 'calendriers-avent': "Calendrier de l'avent" };
   let onglet = 'maths', page = null, pret = false, occupe = 0;
 
-  function nomJeu(d) { const n = d.replace(/^jeu-/, '').replace(/-/g, ' '); return JEUX[d] || n[0].toUpperCase() + n.slice(1); }
+  const nomJeu = (d, g) => JEUX[d] || g.nom || d.replace(/^jeu-/, '').replace(/-/g, ' ');
   function etat(n, courante) {
     const e = P().maitrise[n.id];
     return maitrisee(n) ? 'sue' : n === courante ? 'moment' : e && (e.ok || e.ko) ? 'commencee' : 'avenir';
@@ -34,7 +34,7 @@
   function points() {
     const a = A.lire(), jeux = Object.entries(a.jeux || {}).sort((x, y) => y[1].points - x[1].points).slice(0, 12);
     A.un('.chemin', zone).className = 'chemin gains';
-    A.un('.chemin', zone).innerHTML = '<p class="grand">' + A.nombre(a.points || 0) + ' ⭐</p>' + (jeux.length ? '<ul>' + jeux.map(([d, g]) => '<li><b>' + A.echappe(nomJeu(d)) + '</b><span>' + A.nombre(g.points) + ' ⭐</span><span>' + g.paquets + ' 🎁</span></li>').join('') + '</ul>' : '<p>Joue à un jeu du site : tes points arrivent ici.</p>');
+    A.un('.chemin', zone).innerHTML = '<p class="grand">' + A.nombre(a.points || 0) + ' ⭐</p>' + (jeux.length ? '<ul>' + jeux.map(([d, g]) => '<li><a href="../' + encodeURIComponent(d) + '/">' + A.echappe(nomJeu(d, g)) + '</a><span>' + A.nombre(g.points) + ' ⭐</span><span>' + g.paquets + ' 🎁</span></li>').join('') + '</ul>' : '<p>Joue à un jeu du site : tes points arrivent ici.</p>');
     A.un('.pied', zone).innerHTML = '<a class="gros or" href="../jeux/">Tous les jeux</a>';
   }
 

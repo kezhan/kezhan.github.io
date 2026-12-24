@@ -55,7 +55,7 @@
     a.points = (a.points || 0) + points;
     if (!d) return;
     a.jeux = a.jeux || {}; var g = a.jeux[d] = a.jeux[d] || { points: 0, paquets: 0 };
-    g.points += points; g.paquets += paquets;
+    g.points += points; g.paquets += paquets; g.nom = document.title;
   }
   // points(n) donne n points au personnage qui joue, et rend son total ; points() le lit
   function points(n) {

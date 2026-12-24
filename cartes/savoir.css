@@ -113,7 +113,7 @@
 .notion.commencee i { background: #ffe3a6; } .notion.avenir { color: #56607f; }
 .chemin.gains { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-size: 20px; font-weight: 800; }
 .gains .grand { font-size: 52px; line-height: 1; } .gains ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 360px)); justify-content: center; gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; }
-.gains li { display: flex; gap: 14px; padding: 10px 16px; border-radius: 16px; background: #fff; font-size: 18px; line-height: 1.2; } .gains li b { flex: 1; text-align: left; }
+.gains li { display: flex; gap: 14px; padding: 10px 16px; border-radius: 16px; background: #fff; font-size: 18px; line-height: 1.2; } .gains li a { flex: 1; text-align: left; } .gains li { align-items: center; min-height: 48px; padding: 4px 16px; }
 
 @media (orientation: portrait) {
   .arene { grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
