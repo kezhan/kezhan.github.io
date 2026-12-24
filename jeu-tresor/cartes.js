@@ -84,7 +84,7 @@
   };
 
   // ---------- 4 ans ----------
-  FAB.ou = function (d, r) { var choix = r.melange([d.mot].concat(d.autres)); return { animal: r.un(['crabe', 'tortue']), choix: choix, reponse: choix.indexOf(d.mot) }; };
+  FAB.ou = function (d, r) { var choix = r.melange([d.mot].concat(d.autres)); return { animal: d.animal || r.un(['crabe', 'tortue']), choix: choix, reponse: choix.indexOf(d.mot) }; };
   FAB.range = function () { return {}; };
   FAB.fleches = function (d, r) {
     var t, x, y, ch, dirs, vu, k, opt, v, i;

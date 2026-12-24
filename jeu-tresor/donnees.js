@@ -45,8 +45,8 @@
   // =====================================================================================
   var TROIS = [
     { titre: 'La plage du crabe', tresor: 'coquillage', chute: 'Un joli coquillage rose !', etapes: [
-      { type: 'ou', objet: 'table', mot: 'sur', autres: ['sous'] },
-      { type: 'ou', objet: 'table', mot: 'sous', autres: ['sur'] }
+      { type: 'ou', animal: 'crabe', objet: 'table', mot: 'sur', autres: ['sous'] },
+      { type: 'ou', animal: 'crabe', objet: 'table', mot: 'sous', autres: ['sur'] }
     ] },
     { titre: 'Suis la flèche', tresor: 'piece', chute: 'Une pièce d’or !', etapes: [
       { type: 'fleches', milieu: true, w: 3, h: 1, n: 1 },
