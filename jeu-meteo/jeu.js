@@ -251,6 +251,7 @@
     });
     ecran('carte'); patience(350);
     var ici = ol.querySelector('.ici') || ol.querySelector('button'); if (ici) ici.focus({ preventScroll: true });
+    if (age === '4') dire(ol.querySelector('.ici') ? 'Touche la mission qui brille !' : 'Choisis une mission !');
   }
   function lancer(i) { iM = i; mission = M[age][i]; manches = tirer(mission); iK = 0; erreurs = 0; ecran('jeu'); jouer(); }
 
