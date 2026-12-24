@@ -618,6 +618,8 @@
       narrow = w / h < 0.9;
       camera.fov = narrow ? 42 : w / h < 1.4 ? 34 : 30;
       camera.updateProjectionMatrix();
+      var far = reach(VIEWS[0]) / VIEWS[0].dist;   /* upright phone: the camera steps back, and the haze with it (else the whole site was white) */
+      scene.fog.near = 70 * far; scene.fog.far = 150 * far;
       labels.forEach(function (l) { l.half = 0; });
       again();
       cam.dist = goal.dist;

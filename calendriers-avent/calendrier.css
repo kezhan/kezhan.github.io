@@ -4,13 +4,13 @@
 :root { --cal-ink: #1d2340; --cal-paper: #fff8ec; --cal-gold: #f6c85f; --cal-red: #d8443a; --cal-green: #2f9e6e; }
 
 .cal-retour { position: fixed; z-index: 6; left: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
-  padding: 10px 16px; border-radius: 999px; background: rgba(8, 12, 30, .72); color: #fff; text-decoration: none;
+  padding: 15px 16px; border-radius: 999px; background: rgba(8, 12, 30, .72); color: #fff; text-decoration: none;
   font: 700 15px/1 "Baloo 2", "Space Grotesk", system-ui, sans-serif; }
 .cal-retour:hover, .cal-retour:focus-visible { background: rgba(8, 12, 30, .92); outline: 2px solid var(--cal-gold); }
 /* the ship keeps its map along the bottom of the page: the way back goes under the badge, top right */
 body[data-scene="vaisseau"] .cal-retour { left: auto; bottom: auto; right: 16px; top: 62px; }
 @media (max-width: 600px) {   /* a phone: the title takes the width, the way back goes under it */
-  body[data-scene="vaisseau"] .cal-retour { right: auto; left: 16px; top: calc(clamp(16px, 4vh, 44px) + 80px); }
+  .cal-retour, body[data-scene="vaisseau"] .cal-retour { right: auto; bottom: auto; left: 16px; top: calc(clamp(16px, 4vh, 44px) + 80px); }   /* in the corner below, it covered the button of a week */
 }
 
 .cal-compte { position: fixed; z-index: 6; right: 16px; top: 16px; margin: 0; padding: 8px 14px; border-radius: 999px;
