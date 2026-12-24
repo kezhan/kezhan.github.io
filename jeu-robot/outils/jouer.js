@@ -232,7 +232,7 @@ function programme(page) {                    // ce qui est vraiment posé, relu
       return Array.prototype.filter.call(s.children, function (e) { return e.dataset && e.dataset.id; }).map(function (e) {
         var t = e.dataset.t; if (!e.classList.contains('boite')) return t;
         var dedans = lire(e.querySelector(':scope > .suite'));
-        return t === 'R' ? parseInt(e.querySelector(':scope > .tete .fois').textContent, 10) + '(' + dedans + ')' : '?(' + dedans + ')';
+        return t === 'R' ? parseInt(e.querySelector(':scope > .tete .fois').textContent, 10) + '(' + dedans + ')' : (t === 'T' ? 'T(' : '?(') + dedans + ')';
       }).join('');
     }
     return { main: lire(document.getElementById('prog')), fn: lire(document.getElementById('fn')) };
@@ -549,7 +549,7 @@ scene('glisser les blocs (souris)', async function (nav, base) {
 });
 
 scene('sauvegarde abîmée', async function (nav, base) {
-  var cas = ['pas du json{', '"texte"', '[]', 'null', '42', '{"4":"abc","7":{"length":5}}', '{"4":[99,-1,"x",null,3.5,3],"7":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],"muet":"oui"}', '{"4":[3,3,3,3,3,3,3,3,3,3,3,3]}', '{"4":{"0":3},"7":[[3]],"muet":1}'];
+  var cas = ['pas du json{', '"texte"', '[]', 'null', '42', '{"4":"abc","7":{"length":5}}', '{"4":[99,-1,"x",null,3.5,3],"7":[' + Array(31).join('3,') + '3],"muet":"oui"}', '{"4":[3,3,3,3,3,3,3,3,3,3,3,3]}', '{"4":{"0":3},"7":[[3]],"muet":1}'];
   for (var k = 0; k < cas.length; k++) {
     var j = await ouvrir(nav, base, { memo: cas[k] }), page = j.page;
     await toucher(j, '.age[data-age="4"]'); await attendreEcran(page, 'carte'); await pause(page, 450);
@@ -559,7 +559,7 @@ scene('sauvegarde abîmée', async function (nav, base) {
     var e = await versMission(j, '4', 0), f = await lancer(j, e.niv.sol);
     ok(f.bravo, 'sauvegarde « ' + cas[k].slice(0, 30) + ' » : on joue et on gagne');
     var m = null; try { m = JSON.parse(f.memo); } catch (err) { /* rien */ }
-    ok(m && Array.isArray(m[4]) && Array.isArray(m[7]) && m[4].length <= 12 && m[7].length <= 12 && m[4][0] === 3 && m[4].concat(m[7]).every(function (x) { return x === 0 || x === 1 || x === 2 || x === 3; }) && typeof m.muet === 'boolean', 'sauvegarde « ' + cas[k].slice(0, 30) + ' » : réécrite proprement (' + f.memo + ')');
+    ok(m && Array.isArray(m[4]) && Array.isArray(m[7]) && m[4].length <= 12 && m[7].length <= R.NIVEAUX[7].length + R.GRANDES.length && m[4][0] === 3 && m[4].concat(m[7]).every(function (x) { return x === 0 || x === 1 || x === 2 || x === 3; }) && typeof m.muet === 'boolean', 'sauvegarde « ' + cas[k].slice(0, 30) + ' » : réécrite proprement (' + f.memo + ')');
     ok(!j.erreursJeu().length, 'sauvegarde « ' + cas[k].slice(0, 30) + ' » : aucune erreur ' + j.erreursJeu().join(' | '));
     await j.ctx.close();
   }
