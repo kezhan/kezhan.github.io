@@ -13,12 +13,13 @@
  *   joueurs-image-ID      le portrait en 3D du joueur, fabriqué par la page des joueurs (scene.js) ; sans lui, on montre le dessin plat
  *   joueurs-savoirs-ID    ce que le joueur sait déjà en calcul (calcul.js)
  *   joueurs-francais-ID   ce que le joueur sait déjà en français (francais.js)
+ *   joueurs-acquis-ID     ce que ses jeux ont déjà payé (voir « gagner des points en jouant »)
  *
  * L'âge se choisit de 3 à 12 ans. Les jeux ont deux niveaux : le joueur entre directement dans le sien (5 ans et moins, ou 6 ans et plus), sans question.
- * Les points : une réussite nouvelle dans un jeu = 5 (3 dès 9 ans) ; une mission refaite = 1, une fois par jour et par jeu. Les calculs et le français ont leur propre règle (calcul.js, francais.js). */
+ * Les points : une réussite nouvelle dans un jeu = 5 (3 dès 9 ans), une seule fois même si le jeu recommence à zéro ; une étoile de plus = 1 ; une mission refaite = 1, une fois par jour et par jeu. Les calculs et le français ont leur propre règle (calcul.js, francais.js). */
 (function () {
   'use strict';
-  var CLE = 'joueurs-v1', COMPTE = 'joueurs-compte-', SAC = 'joueurs-sac-', SAVOIRS = 'joueurs-savoirs-', FRANCAIS = 'joueurs-francais-', IMAGE = 'joueurs-image-', TRANSIT = 'joueurs-transit', JOURS = 400;
+  var CLE = 'joueurs-v1', COMPTE = 'joueurs-compte-', SAC = 'joueurs-sac-', SAVOIRS = 'joueurs-savoirs-', FRANCAIS = 'joueurs-francais-', IMAGE = 'joueurs-image-', ACQUIS = 'joueurs-acquis-', TRANSIT = 'joueurs-transit', JOURS = 400;
   var REUSSITE = 5, REFAIT = 1, REFAIT_MAX = 1, AGE_MIN = 3, AGE_MAX = 12, LIGNES_MAX = 3000;
   // les parties à ranger quand on change de joueur : la clé de chaque jeu, seule ou suivie de « -quelque chose ». Rien d'autre sur le site n'est
   // touché (Académia et l'Île aux Mots ont déjà leurs propres enfants). Un nouveau jeu s'ajoute ici ; verifier.js signale un oubli.
@@ -140,9 +141,13 @@
     l.lignes.push(x);
     while (l.lignes.length > LIGNES_MAX) archiver(l);
     if (!ecrire(COMPTE + id, l)) return null;
+    var h = sorte === 'jeu' && nouvelHabit(c.gagne, c.gagne + points), j = un(id);
+    if (h && !j.tenue[h[4]]) { j.tenue[h[4]] = h[2]; modifier(id, { tenue: j.tenue }); }      // un habit gagné se porte tout de suite, si la place est libre : un petit n'a rien à chercher
     copier(id);
+    if (h) x.habit = h[0];                                                       // pour l'annonce ; rien de plus dans le livre
     return x;
   }
+  function nouvelHabit(avant, apres) { return HABITS.filter(function (h) { return avant < h[1] && apres >= h[1]; }).pop() || null; }
   function archiver(l) {      // on ne range que des lignes qui ne seront plus citées : une annulation part avec sa ligne
     var vieux = l.lignes.splice(0, 500), noms = {}, r = l.report;
     vieux.forEach(function (x) { noms[x.n] = x; });
@@ -211,7 +216,7 @@
   }
   function supprimer(id) {
     var d = tout(), a = d.actif === id; d.liste = d.liste.filter(function (j) { return j.id !== id; }); if (a) d.actif = '';
-    cles().forEach(function (k) { if (k === COMPTE + id || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
+    cles().forEach(function (k) { if (k === COMPTE + id || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === ACQUIS + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
     ecrire(CLE, d); cookie('joueur_' + id, '', 0); if (a && d.liste.length) choisir(d.liste[0].id); if (!d.liste.length) cookie('joueur_actif', '', 0);
   }
 
@@ -219,8 +224,9 @@
    * On regarde ce que le jeu enregistre : une mission, une étoile ou une étape de plus qu'avant, c'est une réussite.
    * Les réglages, les dessins gardés et les compteurs ne comptent pas. */
   var JEU = (/\/(jeu-[\w-]+)\/(?:index\.html)?$/.exec(location.pathname) || [])[1] || '';
-  var SANS = /^(son|muet|age|prise|serie|series|vu|vus|paquets|recus|jour|date|galerie|dessins|palette|tour|ou|srs|mots|record|metres|robe|libre|biblio|films|flocons|lettre|boucle|airs|boite|brouillon|songs|slot|eye|prenom|cahier|niveau|mode|parties|aveugle|lire|defis|cours|ecrit|photos|album|carnet|boule|qualite)$/;
-  var SEUL = { 'labo-couleurs': 'tour', 'ecole-des-lettres': 'pages' };          // ces deux jeux n'ont qu'un endroit qui dise « c'est réussi »
+  var SANS = /^(son|muet|age|prise|serie|series|fois|vu|vus|paquets|recus|jour|date|galerie|dessins|palette|tour|ou|srs|mots|record|metres|robe|libre|biblio|films|flocons|lettre|boucle|airs|boite|brouillon|songs|slot|eye|prenom|cahier|niveau|mode|parties|aveugle|lire|defis|cours|ecrit|photos|album|carnet|boule|qualite)$/;
+  var SEUL = { 'labo-couleurs': 'tour', 'ecole-des-lettres': 'pages' };          // ces deux jeux n'ont qu'un endroit qui dise « c'est réussi » ; au labo, trois mélanges en font une aussi (voir trois)
+  function trois(b) { var o = b && b.ou || {}, r = {}; [4, 7].forEach(function (g) { r[g] = Math.floor((+o[g] || 0) / 3); }); return r; }
   function neuf(a, b) {        // y a-t-il dans b une réussite qui n'était pas dans a ?
     if (typeof b === 'number') return b > (typeof a === 'number' ? a : 0);
     if (b === true) return !a;
@@ -233,19 +239,51 @@
     if (b && typeof b === 'object') { a = a && typeof a === 'object' ? a : {}; return Object.keys(b).some(function (k) { return !SANS.test(k) && neuf(a[k], b[k]); }); }
     return false;
   }
-  function pages(a, b, k) { return [4, 7].some(function (g) { var x = a && a[k] && a[k][g], y = b[k] && b[k][g]; return typeof y === 'number' ? y > (x || 0) : !!y && Object.keys(y).some(function (i) { return !(x && x[i]); }); }); }
-  function progres(cle, avant, apres) {
-    if (!partie(cle) || /^(cartes-|jeux-|calendrier)|-(son|muet|dessins?|feuille|journal|qualite)\b/.test(cle)) return false;
-    try { var b = JSON.parse(apres), a = null; if (!b || typeof b !== 'object') return false; try { a = JSON.parse(avant); } catch (e) { return false; } if (SEUL[cle]) return pages(a, b, SEUL[cle]); return neuf(a, b); } catch (e) { return false; }
+  /* Une réussite n'est payée qu'une fois, même si le jeu remet sa progression à zéro (« Recommencer ») ou compte les fois : joueurs-acquis-ID garde, jeu par jeu,
+   * le plus haut déjà atteint, { chemin: nombre }. Un tableau est une liste de réussites (« ~valeur ») s'il s'allonge sans doublon, sinon une case par mission. */
+  var COMPTEURS = { 'horloge-reveillon-v1': 'fini', 'pinceau-panda-v1': 'faites', 'cahier-ecriture': 'fait', 'tournee-traineau-v1': 'bonus', 'labo-couleurs': 'tour' };      // champs qui comptent les fois : seule la première est nouvelle
+  // ici un nombre dit jusqu'où l'on est allé, chaque pas est nouveau ; ailleurs, ce sont les étoiles d'une mission, et mieux la réussir vaut 1 point
+  var ETAPES = /^(circuits-atelier|phare-lumiere|engrenages-atelier|planetes-progres|jeu-3d-ocean|train-voyage|jeu-moulin-v1|labo-couleurs)$/;
+  function utile(cle, x) {      // la partie enregistrée, sans les réglages ni les compteurs
+    var seul = SEUL[cle], o = {};
+    function tailler(x, une) {
+      if (Array.isArray(x)) return x.map(function (y) { return tailler(y, une); });
+      if (x && typeof x === 'object') { var r = {}; Object.keys(x).forEach(function (k) { if (!SANS.test(k)) r[k] = tailler(x[k], une || k === COMPTEURS[cle]); }); return r; }
+      return x === true || une && x ? 1 : x;
+    }
+    if (!x || typeof x !== 'object') return {}; if (!seul) return tailler(x, false);
+    o[seul] = tailler(x[seul], true); if (cle === 'labo-couleurs') o.trois = trois(x); return o;
   }
-  var actifIci = tout().actif, dernier = -1e9, attente = 0;
+  function mot40(v) { return '~' + String(v).slice(0, 40); }
+  function liste(x) { return x.every(function (y, i) { return (typeof y === 'string' || typeof y === 'number') && x.indexOf(y) === i; }); }
+  function sommets(x, c, l) {
+    if (typeof x === 'number') { if (x > 0) l[c] = x; } else if (x && typeof x === 'object') { if (Array.isArray(x) && liste(x)) x.forEach(function (y) { l[c + mot40(y)] = 1; }); Object.keys(x).forEach(function (k) { sommets(x[k], c + '.' + k, l); }); }
+    return l;
+  }
+  function acquis(j, cle, avant, apres) {      // ce que « apres » apporte à ce joueur : 2 du jamais fait, 1 du mieux fait, 0 rien ; et on le retient
+    var tous = lire(ACQUIS + j.id, {}), a = null, b = utile(cle, JSON.parse(apres)), k = tous[cle], l, neuve = 0; if (Array.isArray(tous)) tous = {}; try { a = utile(cle, JSON.parse(avant)); } catch (e) { /* rien avant */ }
+    if (!k || typeof k !== 'object') k = sommets(a, '', {});                   // les parties d'avant ce registre comptent comme déjà payées
+    (function comparer(x, y, c) {
+      if (Array.isArray(y) && y.length > (Array.isArray(x) ? x.length : 0) && liste(y)) neuve = y.some(function (v) { return !k[c + mot40(v)]; }) ? 2 : neuve;
+      else if (y && typeof y === 'object') Object.keys(y).forEach(function (i) { comparer(x && x[i], y[i], c + '.' + i); });
+      else if (typeof y === 'number' && y > (k[c] || 0)) neuve = k[c] && !ETAPES.test(cle) ? Math.max(neuve, 1) : 2;
+    })(a, b, '');
+    l = sommets(b, '', {}); Object.keys(l).forEach(function (c) { if (!(k[c] >= l[c])) k[c] = l[c]; });
+    tous[cle] = k; ecrire(ACQUIS + j.id, tous); return neuve;
+  }
+  function pages(a, b, k) { return [4, 7].some(function (g) { var x = a && a[k] && a[k][g], y = b[k] && b[k][g]; return typeof y === 'number' ? y > (x || 0) : !!y && Object.keys(y).some(function (i) { return !(x && x[i]); }); }); }
+  function suivie(cle) { return partie(cle) && !/^(cartes-|jeux-|calendrier)|-(son|muet|dessins?|feuille|journal|qualite)\b/.test(cle); }
+  function progres(cle, avant, apres) {
+    if (!suivie(cle)) return false;
+    try { var b = JSON.parse(apres), a = null; if (!b || typeof b !== 'object') return false; try { a = JSON.parse(avant); } catch (e) { return false; } if (SEUL[cle]) return pages(a, b, SEUL[cle]) || cle === 'labo-couleurs' && neuf(trois(a), trois(b)); return neuf(a, b); } catch (e) { return false; }
+  }
+  var vues = {}, actifIci = tout().actif, dernier = -1e9, attente = 0;
   function titre() { return (document.title || JEU).split(/ [—–|:-] /)[0].slice(0, 60); }
   function gagner(points, motif) {
     var j = actif(); if (!j || j.id !== actifIci) return;
-    var n = niveau(compte(j.id).gagne).n; if (!mouvement(j.id, points, 'jeu', motif, { j: JEU })) return;
-    var m = niveau(compte(j.id).gagne).n; annoncer(j, points, m > n ? m : 0);
+    var x = mouvement(j.id, points, 'jeu', motif, { j: JEU }); if (x) annoncer(j, points, x.habit || 0);
   }
-  function reussite() { var t = Date.now(); clearTimeout(attente); if (t - dernier < 6000) return; dernier = t; var j = actif(); gagner(j && +j.age >= 9 ? 3 : REUSSITE, titre()); }   // une même réussite s'écrit souvent en deux ou trois fois
+  function reussite(mieux) { var t = Date.now(); clearTimeout(attente); if (t - dernier < 6000) return; dernier = t; var j = actif(); gagner(mieux ? REFAIT : j && +j.age >= 9 ? 3 : REUSSITE, titre() + (mieux ? ' (mieux réussi)' : '')); }   // une même réussite s'écrit souvent en deux ou trois fois
   // appelé par cartes/paquet.js à la fin d'une mission : si rien de nouveau ne s'écrit, c'est une mission refaite
   // neuve : la première fois que cette mission donne son paquet ; c'est une réussite entière, même si la partie enregistrée ne le montre pas
   function mission(neuve) {
@@ -254,7 +292,7 @@
       if (Date.now() - dernier < 6000) return; if (neuve) { reussite(); return; } var j = actif(); if (!j) return;
       var jour = new Date().toDateString(), n = compte(j.id).lignes.filter(function (l) { return l.q === 'jeu' && l.j === JEU && l.r && new Date(l.t).toDateString() === jour; }).length;
       if (n >= REFAIT_MAX) return; dernier = Date.now();
-      if (mouvement(j.id, REFAIT, 'jeu', titre() + ' (refait)', { j: JEU, r: 1 })) annoncer(j, REFAIT, 0);
+      var x = mouvement(j.id, REFAIT, 'jeu', titre() + ' (refait)', { j: JEU, r: 1 }); if (x) annoncer(j, REFAIT, x.habit || 0);
     }, 1500);
   }
   if (S && JEU) {
@@ -263,7 +301,10 @@
       if (actifIci !== tout().actif) return;                                    // on a changé de joueur dans un autre onglet : cette page ne doit plus écrire dans ses parties
       var avant = null; try { avant = S.getItem(cle); } catch (e) { /* illisible */ }
       ecrireBrut.call(S, cle, v);
-      try { if (actifIci && progres(String(cle), avant, String(v))) reussite(); } catch (e) { /* les points ne doivent jamais gêner un jeu */ }
+      try {
+        cle = String(cle); if (!actifIci || !suivie(cle)) return; var neuf = progres(cle, avant, String(v)), j = (neuf || !vues[cle]) && actif(); if (!j) return;
+        vues[cle] = 1; var plus = /^[{[]/.test(v) ? acquis(j, cle, avant, String(v)) : 0; if (neuf && plus) reussite(plus === 1);      // la première écriture de la page est toujours lue : si elle remet tout à zéro, on aura retenu ce qui était fait
+      } catch (e) { /* les points ne doivent jamais gêner un jeu */ }
     };
   }
 
@@ -274,11 +315,11 @@
     if (!mot) {
       mot = document.createElement('div'); mot.id = 'joueurs-mot'; mot.setAttribute('role', 'status'); mot.style.cssText = 'position:fixed;left:0;right:0;top:0;height:0;z-index:2147483000;pointer-events:none';
       (mot.attachShadow ? mot.attachShadow({ mode: 'open' }) : mot).innerHTML = '<style>p{position:absolute;left:50%;top:max(66px,env(safe-area-inset-top));margin:0;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 18px 5px 8px;border-radius:40px;background:#fff8ec;border:3px solid #1d2340;'
-        + 'color:#1d2340;font:800 22px/1.1 "Baloo 2",system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 22px rgba(29,35,64,.3);animation:v .35s ease-out}i{width:44px;height:48px;display:block}svg{width:100%;height:100%}small{font-size:16px;font-weight:700}@keyframes v{from{opacity:0;transform:translate(-50%,-24px)}}@media(prefers-reduced-motion:reduce){p{animation:none}}</style><p></p>';
+        + 'color:#1d2340;font:800 22px/1.1 "Baloo 2",system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 22px rgba(29,35,64,.3);animation:v .35s ease-out}i{width:44px;height:48px;display:block}svg{width:100%;height:100%}.gagne{white-space:normal;width:max-content;max-width:min(340px,calc(100vw - 24px));box-sizing:border-box;border-radius:28px;background:#ffe7ab}.gagne i{flex:none;width:76px;height:104px}small{font-size:16px;font-weight:700}@keyframes v{from{opacity:0;transform:translate(-50%,-24px)}}@media(prefers-reduced-motion:reduce){p{animation:none}}</style><p></p>';
       document.body.appendChild(mot);
     }
     var h = HABITS.filter(function (x) { return x[0] === n; })[0], p = (mot.shadowRoot || mot).querySelector('p');
-    p.innerHTML = '<i>' + dessin(j, 'tete') + '</i>' + '<span>' + (points < 0 ? '−' + -points : '+' + points) + '</span>' + (h ? '<small>Niveau ' + n + ' ! Tu gagnes ' + h[3] + '.</small>' : '<small>' + (Math.abs(points) > 1 ? 'points' : 'point') + '</small>');
+    p.className = h ? 'gagne' : ''; p.innerHTML = '<i>' + (h ? dessin(un(j.id) || j) : dessin(j, 'tete')) + '</i>' + '<span>' + (points < 0 ? '−' + -points : '+' + points) + '</span>' + (h ? '<small>Niveau ' + n + ' ! Tu gagnes ' + h[3] + '.</small>' : '<small>' + (Math.abs(points) > 1 ? 'points' : 'point') + '</small>');
     mot.hidden = false; clearTimeout(finMot); finMot = setTimeout(function () { mot.hidden = true; }, h ? 5000 : 2600);
   }
 
@@ -319,6 +360,8 @@
     if (p) { document.documentElement.setAttribute('data-palier', p); var s = document.createElement('style'); s.textContent = ENTREES + (p === '4' ? GRAND : PETIT) + '{display:none!important}' + ENTREES + '*{margin-inline:auto!important}:is(.ages,.portes,.choix,#ages,#portes):has(>[data-entree]){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}' + ENTREES + '[data-entree]{flex:0 1 420px!important}'; (document.head || document.documentElement).appendChild(s); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', faire); else faire();
     window.addEventListener('load', function () { faire(); setTimeout(faire, 1500); });
+    // l'âge vient du joueur : « Changer d'âge » ne ferait que ramener à l'accueil du jeu, alors il le dit
+    if (j) window.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('button'), function (b) { for (var w = document.createTreeWalker(b, 4), n; (n = w.nextNode());) n.nodeValue = n.nodeValue.replace(/Changer d[’']âge/, 'Accueil'); }); });
   }
   // depuis le sommaire ou l'île : sans joueur, on passe d'abord par « Qui joue ? », qui ouvre ensuite le jeu demandé
   function adresse(url) {
@@ -328,6 +371,7 @@
 
   if (S && /\/jeux\/(?:[\w-]+\.html)?$/.test(location.pathname)) document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href*="jeu-"]'); if (a) a.href = adresse(a.href); }, true);
   if (S && JEU) entrees();
+  if (S && JEU && actif()) { var suite = lire('jeux-derniers', []); ecrire('jeux-derniers', [JEU].concat((Array.isArray(suite) ? suite : []).filter(function (x) { return x !== JEU; })).slice(0, 9)); }      // d'où qu'on vienne (île, liste, page des joueurs), le sommaire sait où reprendre
   if (S) {
     var reste = lire(TRANSIT, null); if (reste && reste.vers && un(reste.vers)) deplacer(reste);
     var jourCopie = new Date().toDateString(); if (tout().liste.length && S.getItem('joueurs-copie') !== jourCopie) { copierTout(); ecrire('joueurs-copie', jourCopie); }     // le cookie repart pour 400 jours

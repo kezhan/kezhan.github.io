@@ -135,6 +135,7 @@
     var d = lire(id), e = d.e, r = { gagne: 0, perdu: 0, justes: 0, total: 0 }; if (!e) return r;
     d.e = null; if (!J.ecrire(CLE + id, d)) return r;
     var x = e.g > 0 && J.mouvement(id, e.g, 'jeu', e.m + ' : ' + e.ok + (e.ok > 1 ? ' justes' : ' juste') + ' sur ' + e.n), y = e.p > 0 && J.mouvement(id, -e.p, 'faute', e.m + ' : erreurs sur ce qui était déjà su');
+    if (x && x.habit) J.annoncer(J.un(id), x.p, x.habit);                       // un nouvel habit : on le montre, porté
     return { gagne: x ? x.p : 0, perdu: y ? -y.p : 0, justes: e.ok, total: e.n };
   }
 
