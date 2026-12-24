@@ -210,11 +210,12 @@ window.ILE_DES_JEUX = {
     metiers: 'La rue des métiers', orthographe: "Le chêne de l'écureuil", corps3d: 'Le sous-marin du corps',
     cuisine: 'Le restaurant des petits chefs', histoires: "L'îlot aux histoires", artistes: "L'îlot des artistes",
     ludotheque: "L'îlot de la ludothèque", mesures: "L'îlot des mesures", fractions: "L'îlot de la pizzeria", rythmes: "L'îlot du carnaval",
+    aeroport: "L'îlot de l'aéroport", pompiers: "L'îlot des pompiers", hasard: "L'îlot de la fête foraine",
     ferme: 'La ferme', grammaire: 'La phrase géante', france: 'La carte de France', abeilles: 'La ruche'
   },
 
   /* Les lieux déjà bâtis pour des jeux qui arrivent : ils sont sur l'île, en décor, et n'attendent que leur jeu.
    * Le jour où le jeu est là : l'ajouter à « jeux » avec ce lieu (ferme et abeilles : quartier sciences ;
    * grammaire : lettres ; france : monde) et retirer le nom d'ici. */
-  enAttente: []
+  enAttente: ['aeroport', 'pompiers', 'hasard']
 };

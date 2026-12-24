@@ -2551,6 +2551,104 @@ def rythmes(f):
     return []
 
 
+def aeroport(f):
+    """L'aéroport des petits pilotes : la piste, le petit avion, la tour de contrôle et la manche à air."""
+    f.boite('#4A4F5C', 0, -1.4, 0, 6.6, 1.5, 0.08)        # la piste et ses bandes
+    for k in range(5):
+        f.boite(BLANC, -2.4 + k * 1.2, -1.4, 0.08, 0.6, 0.14, 0.02)
+    ax, ay, az = -0.6, -1.4, 0.55                         # l'avion
+    f.tube(BLANC, (ax - 1.5, ay, az + 0.15), (ax + 1.2, ay, az), 0.36, r2=0.3, n=8)
+    f.sphere(BLANC, ax + 1.2, ay, az, 0.3, sub=1, ex=1.6)
+    f.sphere('#8FD0F2', ax + 0.75, ay, az + 0.22, 0.24, sub=1, ex=1.5, vitre=True)
+    f.boite(ROUGE, ax - 0.1, ay, az - 0.05, 0.75, 3.6, 0.1)
+    f.boite(ROUGE, ax - 1.5, ay, az + 0.2, 0.45, 1.4, 0.08)
+    f.boite(ROUGE, ax - 1.55, ay, az + 0.3, 0.5, 0.08, 0.7)
+    for s in (-1, 1):
+        f.cyl(NOIR, ax + 0.2, ay + s * 0.5, 0.2, 0.18, 0.12, n=8, rx=pi / 2)
+        f.tube(GRIS, (ax + 0.2, ay + s * 0.5, 0.2), (ax + 0.2, ay + s * 0.3, az - 0.1), 0.04, n=4)
+    f.boite(NOIR, ax + 1.68, ay, az - 0.55, 0.06, 0.14, 1.1, rx=0.5)       # l'hélice
+    f.sphere(JAUNE, ax + 1.72, ay, az, 0.1, sub=0)
+    tx, ty = 2.3, 1.6                                     # la tour de contrôle
+    f.cyl(CREME, tx, ty, 0, 0.6, 2.6, n=8, r2=0.48)
+    f.cyl('#8FD0F2', tx, ty, 2.6, 0.95, 0.7, n=8, r2=1.05, vitre=True)
+    f.cyl(ROUGE, tx, ty, 3.3, 1.12, 0.16, n=8)
+    f.cyl(GRIS, tx, ty, 3.46, 0.04, 0.8, n=4)
+    f.sphere(ROUGE, tx, ty, 4.3, 0.1, sub=0, vitre=True)
+    mx, my = -2.7, 1.5                                    # la manche à air
+    f.cyl(GRIS, mx, my, 0, 0.06, 2.4, n=5)
+    for k, c in enumerate((ROUGE, BLANC, ROUGE, BLANC)):
+        f.cyl(c, mx + 0.2 + k * 0.36, my, 2.25 - k * 0.05, 0.26 - k * 0.04, 0.36, n=8, r2=0.22 - k * 0.04, ry=pi / 2)
+    for k, c in enumerate((BLEU, ORANGE, VERT)):          # les valises
+        f.boite(c, -0.4 + k * 0.75, 1.5, 0, 0.6, 0.35, 0.5 + 0.12 * k)
+        f.boite(NOIR, -0.4 + k * 0.75, 1.5, 0.5 + 0.12 * k, 0.24, 0.08, 0.1)
+    return []
+
+
+def pompiers(f):
+    """La caserne des pompiers : la caserne et sa grande porte, le camion rouge, la grande échelle, la borne."""
+    f.boite(ROUGE, -1.2, 1.3, 0, 3.6, 2.4, 2.4)           # la caserne
+    f.boite(CREME, -1.2, 1.3, 2.4, 3.9, 2.7, 0.25)
+    f.boite('#3A3F4C', -1.2, 0.08, 0, 2.4, 0.1, 1.9)      # la grande porte
+    for k in range(4):
+        f.boite(GRIS, -1.2, 0.02, 0.2 + k * 0.45, 2.3, 0.04, 0.06)
+    f.cyl(GRIS, 0.9, 1.9, 2.65, 0.07, 1.6, n=5)           # le mât et la sirène
+    f.sphere(BLEU, 0.9, 1.9, 4.3, 0.2, sub=0, vitre=True)
+    cx, cy = 1.6, -1.5                                    # le camion
+    f.boite(ROUGE, cx, cy, 0.35, 3.2, 1.3, 1.0)
+    f.boite(ROUGE, cx + 1.15, cy, 1.35, 0.9, 1.3, 0.6)
+    f.boite('#8FD0F2', cx + 1.62, cy, 1.4, 0.04, 1.1, 0.42, vitre=True)
+    f.boite(BLANC, cx, cy - 0.66, 0.75, 3.2, 0.03, 0.16)
+    f.sphere(BLEU, cx + 1.15, cy, 2.02, 0.16, sub=0, vitre=True)
+    for sx in (-1.0, 1.05):
+        for sy in (-0.66, 0.66):
+            f.cyl(NOIR, cx + sx, cy + sy, 0.35, 0.35, 0.2, n=10, rx=pi / 2)
+    for sy in (-0.28, 0.28):                              # la grande échelle, dressée vers l'arrière
+        f.tube(GRIS, (cx + 0.6, cy + sy, 1.4), (cx - 2.2, cy + sy, 3.6), 0.05, n=4)
+    for k in range(7):
+        t = k / 6.0
+        f.tube(GRIS, (cx + 0.6 - 2.8 * t, cy - 0.28, 1.4 + 2.2 * t), (cx + 0.6 - 2.8 * t, cy + 0.28, 1.4 + 2.2 * t), 0.035, n=3)
+    f.tube(JAUNE, (-2.9, -1.6, 0.12), (-0.6, -2.5, 0.12), 0.09, n=5)         # le tuyau et la borne
+    f.cyl(ROUGE, -3.0, -1.5, 0, 0.22, 0.8, n=8)
+    f.sphere(ROUGE, -3.0, -1.5, 0.82, 0.22, sub=0)
+    f.cyl(JAUNE, -2.3, -0.5, 0.5, 0.34, 0.3, n=10, r2=0.4)                   # le casque sur son plot
+    f.sphere(JAUNE, -2.3, -0.5, 0.82, 0.32, sub=1)
+    f.cyl(BOIS, -2.3, -0.5, 0, 0.2, 0.5, n=6)
+    return []
+
+
+def hasard(f):
+    """La fête foraine du hasard : la roue de la chance, le stand de pêche aux canards, les dés."""
+    for s in (-1, 1):                                     # les montants de la roue
+        f.tube(BOIS_F, (s * 1.1, 1.5, 0), (0, 1.5, 2.4), 0.1, n=5)
+    f.cyl(BLANC, 0, 1.5, 2.4, 1.8, 0.16, n=16, rx=pi / 2)                   # la roue : huit pastilles de couleur
+    f.cyl(ROUGE, 0, 1.56, 2.4, 1.92, 0.08, n=16, rx=pi / 2)
+    for k, c in enumerate((ROUGE, JAUNE, BLEU, VERT, ROUGE, ORANGE, ROUGE, VIOLET)):
+        a = (k + 0.5) * 2 * pi / 8
+        f.cyl(c, 1.15 * cos(a), 1.42, 2.4 + 1.15 * sin(a), 0.42, 0.06, n=10, rx=pi / 2)
+    f.cyl(JAUNE, 0, 1.4, 2.4, 0.24, 0.1, n=8, rx=pi / 2)
+    f.cyl(ROUGE, 0, 1.36, 4.2, 0.16, 0.4, n=3, r2=0.0, rx=pi)                # la flèche
+    sx, sy = -2.4, -1.2                                   # le stand de pêche aux canards
+    f.boite(BLEU, sx, sy, 0, 2.0, 1.4, 0.6)
+    f.boite('#6EC6E8', sx, sy, 0.6, 1.8, 1.2, 0.05, vitre=True)
+    for k, (dx, dy) in enumerate(((-0.5, 0.2), (0.3, -0.25), (0.5, 0.3))):
+        f.sphere(JAUNE, sx + dx, sy + dy, 0.75, 0.18, sub=0, ex=1.3)
+        f.sphere(JAUNE, sx + dx + 0.14, sy + dy, 0.95, 0.11, sub=0)
+        f.cyl(ORANGE, sx + dx + 0.26, sy + dy, 0.92, 0.05, 0.1, n=4, ry=pi / 2)
+    for ex_ in (-0.95, 0.95):
+        f.cyl(BLANC, sx + ex_, sy + 0.65, 0, 0.06, 2.3, n=5)
+    for k in range(5):                                    # l'auvent rayé
+        f.boite(ROUGE if k % 2 == 0 else BLANC, sx - 0.8 + k * 0.4, sy + 0.3, 2.2, 0.4, 1.5, 0.1, rx=-0.25)
+    for (dx, dy, c, rz) in ((2.2, -1.6, BLANC, 0.3), (3.0, -0.8, ROUGE, -0.4)):   # deux gros dés
+        f.boite(c, dx, dy, 0, 0.9, 0.9, 0.9, rz=rz)
+        pc = NOIR if c == BLANC else BLANC
+        for (u, v) in ((-0.22, -0.22), (0, 0), (0.22, 0.22)):
+            f.cyl(pc, dx + u * cos(rz) - v * sin(rz), dy + u * sin(rz) + v * cos(rz), 0.9, 0.09, 0.03, n=6)
+    for k, c in enumerate((ROUGE, BLEU, JAUNE, VERT)):    # le bocal de boules
+        f.sphere(c, 0.6 + (k % 2) * 0.3, -2.3 + (k // 2) * 0.28, 0.2 + (k // 2) * 0.22, 0.17, sub=0)
+    f.cyl('#DCEFF8', 0.75, -2.15, 0, 0.5, 0.75, n=10, vitre=True)
+    return []
+
+
 def tresor(f):
     for x, y, r in ((-1.6, 2.2, 1.3), (0.2, 2.7, 1.7), (1.9, 2.1, 1.2)):   # les rochers du fond
         f.sphere(PIERRE, x, y, r * 0.5, r, sub=1, ez=0.9)
@@ -2637,6 +2735,8 @@ LIEUX = [
     ('histoires', 100, round(rivage(radians(100)) + 13.5, 1), 3.6, histoires), ('artistes', 158, round(rivage(radians(158)) + 13.5, 1), 3.6, artistes),
     ('ludotheque', 246, round(rivage(radians(246)) + 13.5, 1), 3.6, ludotheque), ('mesures', 300, round(rivage(radians(300)) + 13.5, 1), 3.6, mesures),
     ('fractions', 273, round(rivage(radians(273)) + 13.5, 1), 3.6, fractions), ('rythmes', 119, round(rivage(radians(119)) + 13.5, 1), 3.6, rythmes),
+    ('aeroport', 40, round(rivage(radians(40)) + 13.5, 1), 3.6, aeroport), ('pompiers', 214, round(rivage(radians(214)) + 13.5, 1), 3.6, pompiers),
+    ('hasard', 323, round(rivage(radians(323)) + 13.5, 1), 3.6, hasard),
     ('tresor', 183, round(rivage(radians(183)) + 13.5, 1), 3.2, tresor),      # sur son îlot, au large du quartier du monde
 ]
 
@@ -2650,7 +2750,8 @@ QUARTIERS = {'nombres': '#F28C38', 'sciences': '#3FA66B', 'lettres': '#4A90D9', 
 # Le sol d'un terre-plein : pavé clair par défaut ; ici, les lieux qui en veulent un autre (None : l'herbe reste).
 SOLS = {'observatoire': None, 'foret': None, 'potager': None, 'dinos': '#F6E4A6', 'safari': '#E8CF86', 'volcan': '#6E5F5A',
         'echecs': '#D9E6C3', 'chateau': None, 'logique': '#E9DFC2', 'ferme': '#E3D29B', 'abeilles': None, 'tresor': '#F6E4A6', 'histoires': '#F6E4A6',
-        'artistes': '#F6E4A6', 'ludotheque': '#F6E4A6', 'mesures': '#F6E4A6', 'fractions': '#F6E4A6', 'rythmes': '#F6E4A6'}
+        'artistes': '#F6E4A6', 'ludotheque': '#F6E4A6', 'mesures': '#F6E4A6', 'fractions': '#F6E4A6', 'rythmes': '#F6E4A6',
+        'aeroport': '#F6E4A6', 'pompiers': '#F6E4A6', 'hasard': '#F6E4A6'}
 
 # Les lieux bâtis sur un îlot : (nom, rayon de l'îlot).
-ILOTS_LIEUX = [('phare', 6.5), ('tresor', 6.2), ('histoires', 6.6), ('artistes', 6.6), ('ludotheque', 6.6), ('mesures', 6.6), ('fractions', 6.6), ('rythmes', 6.6)]
+ILOTS_LIEUX = [('phare', 6.5), ('tresor', 6.2), ('histoires', 6.6), ('artistes', 6.6), ('ludotheque', 6.6), ('mesures', 6.6), ('fractions', 6.6), ('rythmes', 6.6), ('aeroport', 6.6), ('pompiers', 6.6), ('hasard', 6.6)]
