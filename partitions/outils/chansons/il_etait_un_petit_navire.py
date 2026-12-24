@@ -1,5 +1,55 @@
 # Il était un petit navire
 # En 2/4, avec une levée de trois croches (l'ancienne page l'avait en 3/4, avec des valeurs pointées, illisible).
+
+# Les couplets 2 à 6 : (premier vers, chanté deux fois ; deuxième vers, chanté deux fois), puis le refrain « Ohé, ohé »,
+# le même à chaque couplet. La chanson en a d'autres ; ceux-ci racontent l'histoire jusqu'aux petits poissons qui sauvent le mousse.
+REFRAINS = dict(
+  fr="O- hé~! O- hé~! O- hé~! O- hé~! Ma- te- lot, Ma- te- lot na- vi- gue sur les flots.",
+  en="A- hoy! A- hoy! A- hoy! A- hoy! Sai- lor boy, Sai- lor boy, go sail- ing on the waves.",
+  it="O- hé~! O- hé~! O- hé~! O- hé~! Ma- ri- nar, Ma- ri- nar, va' sul- le~on- de del mar.",
+  lb="A- hoi~! A- hoi~! A- hoi~! A- hoi~! Mäi Ma- trous, Mäi Ma- trous, fuer wäit e- wech op d'Mier.",
+  de="A- hoi! A- hoi! A- hoi! A- hoi! See- manns- jung, See- manns- jung, nun fahr hin- aus aufs Meer.",
+  zh="哎 嗨！ 哎 嗨！ 哎 嗨！ 哎 嗨！ 小 水 手， 小 水 手 乘 风 破 浪 航 行。",
+)
+VERS = [
+  dict(
+    fr=("Il par- tit pour un long vo- ya- _ ge,", "Sur la mer Mé- Mé- Mé- di- ter- ra- née,"),
+    en=("On a long, long, long jour- ney it set sail,", "On the sea, Med-, Med-, Med- i- ter- ra- nean,"),
+    it=("E poi par- tì per lun- go viag- _ gio,", "Sul Me- di- ter-, ter-, ter- ra- ne- o mar,"),
+    lb=("Du fuer et fort op eng laang, laang, laang Rees,", "Iw- wer d'Mier, Mëtt-, Mëtt-, Mëtt- el- mier, wäit fort,"),
+    de=("Es fuhr hin- aus auf wei- te Rei- _ se,", "Auf das Meer, Mit-, Mit-, Mit- tel- meer hin- aus,"),
+    zh=("它 出 发 去 很 远 的 旅 _ 行，", "航 行 在 地， 地， 地 中 海 之 上，")),
+  dict(
+    fr=("Au bout de cinq à six se- mai- _ nes,", "Les vi- vres vin- vin- vin- rent à man- quer,"),
+    en=("When five weeks, six weeks on the sea had passed,", "All the food ran, ran, ran out on the ship,"),
+    it=("Do- po cin- que~o sei set- ti- ma- _ ne,", "Non ci fu più, più, più nul- la~a man- giar,"),
+    lb=("No fënn- ef, sechs Wo- chen um Waas- _ ser,", "Du war kee Brout, Brout, Brout méi op dem Schëff,"),
+    de=("Nach fünf, sechs Wo- chen auf dem Mee- _ re,", "Gab es bald nichts, nichts, nichts zu es- sen mehr,"),
+    zh=("过 了 五 六 个 星 期 以 _ 后，", "船 上 的 粮， 粮， 粮 食 都 吃 光，")),
+  dict(
+    fr=("On ti- ra à la cour- te pail- _ le,", "Pour sa- voir qui- qui- qui se- rait man- gé,"),
+    en=("Then the men all drew straws, the short- est straw,", "To de- cide who, who, who would be the meal,"),
+    it=("Si tras- se la pa- glia più cor- _ ta,", "Per sa- per chi, chi, chi si man- ge- rà,"),
+    lb=("Du hu si Stréi- häl- lem ge- zunn, kuerz, laang,", "Dat seet eis wien, wien, wien da giess soll ginn,"),
+    de=("Da zog man Hal- me, kurz und lan- _ ge,", "Sagt uns an, wer, wer, wer ge- ges- sen wird,"),
+    zh=("大 家 就 来 抽 那 短 稻 _ 草，", "看 一 看 谁， 谁， 谁 要 被 吃 掉，")),
+  dict(
+    fr=("Le sort tom- ba sur le plus jeu- _ ne,", "C'est donc lui qui- qui- qui fut dé- si- gné,"),
+    en=("And the short straw fell to the young- est boy,", "It was he who, who, who was cho- sen then,"),
+    it=("La sor- te toc- cò~al più pic- ci- _ no,", "E co- sì lui, lui, lui pre- scel- to fu,"),
+    lb=("An d'Lous ass op dee Jéngs- te ge- _ fall,", "Al- so war hien, hien, hien do- fir be- stëmmt,"),
+    de=("Das Los, es fiel grad auf den Jüng- _ sten,", "Al- so war er, er, er da- zu be- stimmt,"),
+    zh=("结 果 抽 中 最 小 的 少 _ 年，", "就 是 他 被， 被， 被 大 家 选 上，")),
+  dict(
+    fr=("Des p'tits pois- sons dans le na- vi- _ re,", "Sau- tè- rent par- par- par et par mil- liers,"),
+    en=("Lit- tle fish came, came leap- ing on the ship,", "They jumped in by, by, by the thou- sands, look!"),
+    it=("Ma tan- ti pe- sci nel na- vi- _ glio,", "Sal- ta- ron mil-, mil-, mil- le pe- sci~e più,"),
+    lb=("Du spron- ge kleng Fësch an d'Schëff e- _ ran,", "Et wa- ren dau-, dau-, dau- send an nach méi,"),
+    de=("Da spran- gen Fi- sche in das Schiff- _ chen,", "Tau- send und tau-, tau-, tau- send an der Zahl,"),
+    zh=("忽 然 间 小 鱼 跳 进 船 _ 里，", "一 条 条 成， 成， 成 千 又 上 万，")),
+]
+COUPLETS = [{l: ' | '.join([a, a, b, b, REFRAINS[l]]) for l, (a, b) in x.items()} for x in VERS]
+
 CHANSON = dict(
   titre='Il était un petit navire',
   dessin='⛵',
@@ -56,6 +106,7 @@ CHANSON = dict(
         海。 哎 嗨！ 哎 | 嗨！ | 哎 | 嗨！ 哎 | 嗨！ 小 水 | 手， |
         小 水 手 乘 | 风 破 | 浪 航 | 行。""",
   ),
+  couplets=COUPLETS,
   niveaux={
     # la mélodie une octave plus haut, basse d'Alberti
     8: dict(pedale=True,
