@@ -66,7 +66,7 @@ body[data-age="7"] .globe-zone { background: rgba(11, 18, 48, .32); box-shadow: 
   border-radius: 50%; background: var(--fond, #bfe6ff); box-shadow: 0 6px 0 rgba(0, 0, 0, .22), 0 10px 22px rgba(0, 0, 0, .35); pointer-events: auto; touch-action: none;
   transition: opacity .25s, border-color .3s; }
 .pastille > span { display: block; width: 100%; height: 100%; }
-.pastille.vu { border-color: var(--or); }
+.pastille.vu { border-color: var(--or); z-index: -1; }   /* un animal déjà trouvé ne cache jamais celui qu'on cherche */
 .pastille.vu::after { content: ""; position: absolute; right: -6px; top: -6px; width: 26px; height: 26px; border-radius: 50%; background: var(--vert)
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat;
   border: 3px solid #fff; }
@@ -250,7 +250,13 @@ body:not([data-ecran="accueil"]) .source { display: none; }
   .accueil-carte > .choix-veh { grid-column: 1; margin: 0; }
   .accueil-carte > .bouton { grid-column: 1 / 3; justify-self: center; }
   .accueil h1 { font-size: 34px; }
-  .vignette { width: 76px; height: 76px; }
+  .vignette { width: 60px; height: 60px; }
+  /* téléphone couché : écouter et demander un indice restent côte à côte, toujours visibles en bas du carnet, même quand les indices défilent */
+  .carnet { padding: 10px 10px 0; gap: 6px; }
+  body[data-age="4"] .consigne { font-size: 24px; }
+  .carnet .actions { position: sticky; bottom: 0; width: 100%; flex-wrap: nowrap; gap: 8px; padding: 4px 0 8px; background: #fffaee; }
+  .carnet .bouton.son { width: 46px; height: 46px; min-height: 46px; padding: 9px; flex: none; }
+  .carnet .bouton.aide { min-height: 46px; padding: 0 12px; font-size: 16px; white-space: nowrap; }
   .pastille { --t: 60px; padding: 6px; border-width: 4px; }
   .vehicule { --tv: 62px; }
   .indices li { padding: 4px 8px; font-size: 14px; }
@@ -260,8 +266,8 @@ body:not([data-ecran="accueil"]) .source { display: none; }
   .final-timbres { padding: 6px; grid-template-columns: repeat(auto-fit, clamp(34px, 9.5vh, 60px)); gap: 6px; }
   .final-timbres li { font-size: 0; }
   .final-mot { font-size: 14px; line-height: 1.2; }
-  .final .bouton { min-height: 42px; }
-  .final .bouton.son { width: 42px; height: 42px; padding: 9px; }
+  .final .bouton { min-height: 44px; }
+  .final .bouton.son { width: 44px; height: 44px; padding: 9px; }
 }
 @media (orientation: portrait), (max-width: 620px) {
   .scene { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
