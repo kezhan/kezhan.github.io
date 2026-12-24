@@ -179,7 +179,7 @@
   function ajuste() {
     var g = zone.querySelector('.grille.img, .grille.memo, .rang'); if (!g) return;
     var n = g.children.length, W = g.clientWidth, H = g.clientHeight, trou = W < 500 ? 8 : 14, mieux = 0, cols = 1, c, l, t, ratio = g.classList.contains('texte') ? 0.5 : 1;
-    for (c = 1; c <= n; c++) { l = Math.ceil(n / c); t = Math.min((W - trou * (c - 1)) / c, (H - trou * (l - 1)) / l / ratio); if (t > mieux + 0.5) { mieux = t; cols = c; } }
+    for (c = g.classList.contains('deux') ? n : 1; c <= n; c++) { l = Math.ceil(n / c); t = Math.min((W - trou * (c - 1)) / c, (H - trou * (l - 1)) / l / ratio); if (t > mieux + 0.5) { mieux = t; cols = c; } }
     g.style.setProperty('--t', Math.max(48, Math.min(ratio < 1 ? 230 : 300, Math.floor(mieux))) + 'px'); g.style.setProperty('--c', cols); g.style.setProperty('--trou', trou + 'px');
   }
 

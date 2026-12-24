@@ -150,7 +150,6 @@ h1 span { display: inline-block; color: var(--rouge); transform: rotate(-4deg); 
 .grille.etiq.trois { grid-template-columns: repeat(3, minmax(0, 220px)); }
 .grille.etiq .carte { min-height: 74px; padding: 8px 14px; font-size: clamp(21px, 3vw, 32px); font-weight: 800; line-height: 1.1; color: var(--bleu); text-align: center; }
 .grille.etiq.long .carte { min-height: 60px; font-size: clamp(18px, 2.5vw, 26px); }
-.grille.img.deux { --c: 2 !important; }
 #parti { flex: none; opacity: .7; } #parti.pret { opacity: 1; }
 #zone.reponse .carte.pale { display: none; }
 
@@ -326,7 +325,7 @@ h2 { margin: 4px 0 6px; font-size: clamp(20px, 3vw, 30px); color: var(--fete); l
   .texte { flex: none; width: 100%; padding: 12px 10px; border-radius: 22px; } .ages { gap: 8px; } .age { padding: 8px 6px 10px; border-radius: 18px; }
   .age .vignette .l { width: 24px; height: 30px; font-size: 20px; } .age .vignette .hp { width: 34px; height: 34px; } .vignette { gap: 3px; } .age .vignette { height: 56px; }
   .rond span { display: none; }
-  #barre { gap: 6px; } #titre { font-size: 16px; } #perles { gap: 2px; } #perles i { width: 6px; height: 6px; border-width: 1px; } #perles i.ici { transform: scale(1.5); }
+  #barre { gap: 6px; } #titre { font-size: 16px; } #perles { gap: 2px; } #perles i { width: 6px; height: 6px; border-width: 1px; } #perles i.ici { transform: scale(1.5); } #perles.serre { flex-wrap: wrap; max-width: 82px; row-gap: 4px; }
   #motCarte { font-size: 16px; padding: 8px 14px; }
   .grille.etiq.trois { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   /* le clavier : sept touches par rangée, pour que chacune reste assez grande sous le doigt */
