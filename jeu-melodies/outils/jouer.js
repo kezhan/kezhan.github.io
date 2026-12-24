@@ -132,7 +132,11 @@ async function atelier(S, age, ou) {
   ok(await S.page.locator('.col .b').count() === 6, ou + ' : six bulles attendues'); await verifier(S, ou + ' six bulles'); await photo(S, ou + ' bulles');
   for (k = 0; k < 5; k++) await agir(S, '[data-o="timbre"][data-v="' + k + '"]', ou);
   await agir(S, '[data-o="tempo"][data-v="2"]', ou); await agir(S, '[data-o="accomp"][data-v="3"]', ou);
-  if (age === 7) { await agir(S, '[data-o="part"][data-v="1"]', ou); await agir(S, '#de', ou); for (k = 0; k < 5; k++) await agir(S, '[data-o="plus"]', ou); await verifier(S, ou + ' plan de six'); await photo(S, ou + ' plan'); await agir(S, '[data-o="oter"][data-v="2"]', ou); await agir(S, '[data-o="gamme"]', ou); await verifier(S, ou + ' sept notes'); }
+  if (age === 7) { await agir(S, '[data-o="part"][data-v="1"]', ou); await agir(S, '#de', ou); for (k = 0; k < 5; k++) await agir(S, '[data-o="plus"]', ou); var pl = await S.page.locator('.plan-a').textContent(); ok(pl.indexOf('ABBBBB') >= 0, ou + ' : le plan devrait être ABBBBB, on lit ' + pl); await verifier(S, ou + ' plan de six'); await photo(S, ou + ' plan'); await agir(S, '[data-o="oter"][data-v="2"]', ou); await agir(S, '[data-o="gamme"]', ou); await verifier(S, ou + ' sept notes'); }
+  if (age === 7) {                         // après l'écoute de toute la chanson (A d'abord), on doit retrouver la partie B
+    await agir(S, '#jouer', ou); await pause(100); await agir(S, '#jouer', ou);
+    ok(await S.page.locator('.ruban-a.pB').count() === 1 && await S.page.locator('[data-o="part"][data-v="1"].choisie').count() === 1, ou + ' : l’écoute a changé la partie choisie');
+  }
   await agir(S, '#jouer', ou); await pause(100); await agir(S, '#gomme', ou); await agir(S, '#gomme', ou); ok(await S.page.locator('.col .b').count() > 3, ou + ' : la gomme ne rend pas la mélodie');
   await agir(S, '#garder', ou); await pause(250);
   if (age === 7) { var e = await etat(S); ok(e.ecran === 'fete', ou + ' : garder un air ne donne pas la pièce'); await verifier(S, ou + ' fête'); await agir(S, '#encore', ou); await pause(80); }

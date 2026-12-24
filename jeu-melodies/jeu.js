@@ -701,7 +701,7 @@
   }
   var brouillon = { 4: null, 7: null };
   T.atelier = function () {
-    var x = brouillon[age] || (brouillon[age] = memo.brouillon[age] || M.airVide(age)), st = { k: 0, tiroir: -1, liste: false, avant: null, prise: null }, moi;
+    var x = brouillon[age] || (brouillon[age] = memo.brouillon[age] || M.airVide(age)), st = { k: 0, tiroir: -1, liste: false, avant: null, prise: null, retour: null }, moi;
     function g() { return M.GAMMES[x.gamme].notes; }
     function garderAvant() { st.efface = false; st.avant = JSON.stringify(x); }
     function mot(t, h) { $('#texte').innerHTML = t; $('#tete').innerHTML = D.tete(h || ''); jeu.parle = t; }
@@ -712,11 +712,19 @@
       ordre.forEach(function (k) { tenir(M.partie(x, k)).forEach(function (n) { vues.push([k, n.i]); }); });
       taire();
       joue(a, { bpm: M.TEMPOS[x.tempo], timbre: x.timbre, basse: accomp(x.accomp, M.duree(a)), sur: function (i, ms) {
-        var v = vues[i]; if (v[0] !== st.k) { st.k = v[0]; moi.dessine(); }
+        var v = vues[i]; if (v[0] !== st.k) montre(v[0]);
         var c = $('.col[data-c="' + v[1] + '"] .b'); if (c) { c.classList.add('on'); setTimeout(function () { c.classList.remove('on'); }, Math.max(140, ms * 0.8)); }
-      }, fin: boutonJoue });
+      }, fin: function () { revient(); boutonJoue(); } });
+      if (st.retour === null) st.retour = st.k;
       boutonJoue();
     }
+    // pendant l'écoute, le ruban suit la chanson sans refaire les boutons (un doigt est peut-être dessus) ; ensuite il revient à la partie choisie
+    function montre(k) {
+      var r = $('.ruban-a'), i; st.k = k; if (!r) return;
+      r.classList.remove('pA', 'pB', 'pC'); r.classList.add('p' + 'ABC'[k]); for (i = 0; i < M.PAS; i++) dessineCol(i);
+      $$('[data-o="part"]').forEach(function (b) { var oui = +b.dataset.v === k; b.classList.toggle('choisie', oui); b.setAttribute('aria-pressed', oui); });
+    }
+    function revient() { var k = st.retour; st.retour = null; if (k !== null && k !== st.k) montre(k); }
     function boutonJoue() { var b = $('#jouer'); if (b) b.innerHTML = (lecture ? ARRET : LIRE) + '<span>' + (lecture ? 'Stop' : 'Joue' + NB + '!') + '</span>'; }
     function rang(i, y) { var c = colonne(i).getBoundingClientRect(), n = g().length; return Math.max(0, Math.min(n - 1, n - 1 - Math.floor((y - c.top) / c.height * n))); }
     function pose(i, r, chante) { if (x.parts[st.k][i] === r) return; x.parts[st.k][i] = r; dessineCol(i); if (chante !== false && r >= 0) une(x.timbre, g()[r], 0.35); boutons(); }
@@ -762,7 +770,7 @@
       ecoute: null,
       bas: function (e) {
         var c = e.target.closest('.col'); if (!c || (e.button && e.button > 0)) return;
-        e.preventDefault(); audio(); taire(); stop(); boutonJoue(); garderAvant();
+        e.preventDefault(); audio(); taire(); stop(); st.retour = null; boutonJoue(); garderAvant();
         var i = +c.dataset.c, r = rang(i, e.clientY); st.prise = { i: i, id: e.pointerId, y: e.clientY, ote: x.parts[st.k][i] === r, bouge: false };
         c.focus({ preventScroll: true });
         if (!st.prise.ote) pose(i, r);
@@ -784,8 +792,8 @@
       },
       clic: function (b) {
         var o = b.dataset.o, v = +b.dataset.v, n; if (o !== 'jeter') st.jeter = -1;
-        if (b.id === 'jouer') { if (lecture) { stop(); boutonJoue(); } else ecoute(); return; }
-        stop(); taire();
+        if (b.id === 'jouer') { if (lecture) { stop(); revient(); boutonJoue(); } else ecoute(); return; }
+        stop(); revient(); taire();
         if (b.id === 'de') { garderAvant(); x.parts[st.k] = M.propose(hasard, x); rendre(); mot('Voici une idée. Change ce que tu veux, c’est ta mélodie' + NB + '!', 'joie'); ecoute(true); return; }
         if (b.id === 'gomme') {
           if (st.efface && st.avant) { st.efface = false; x = brouillon[age] = M.airPropre(JSON.parse(st.avant), age) || x; st.avant = null; effet('plop'); rendre(); mot('Ouf, ta mélodie est revenue' + NB + '!'); return; }
