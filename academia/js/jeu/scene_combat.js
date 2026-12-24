@@ -83,8 +83,8 @@ class SceneCombat extends Phaser.Scene {
   texte(cible, t, couleur = "#FFFFFF", taille = 1){
     const s = this[cible], r = RATIO;
     if (!s) return;
-    const x = this.add.text(s.x, s.y - s.displayHeight * .5, t, {fontFamily: "Fredoka, sans-serif", fontSize: Math.round(44 * taille * r) + "px",
-      color: couleur, fontStyle: "bold", stroke: "#1D1640", strokeThickness: 8 * r}).setOrigin(.5).setDepth(8);
+    const x = this.add.text(s.x, s.y - s.displayHeight * .5, t, {fontFamily: "Gabarito, Fredoka, sans-serif", fontSize: Math.round(44 * taille * r) + "px",
+      color: couleur, fontStyle: "bold", stroke: "#14304A", strokeThickness: 8 * r}).setOrigin(.5).setDepth(8);
     x.y = Math.max(x.y, 40 * r + x.height / 2 + 24 * r);
     if (TEST) { x.destroy(); return; }
     x.setScale(.3);

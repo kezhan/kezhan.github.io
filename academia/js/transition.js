@@ -18,7 +18,7 @@ function voileEtoileSVG(){
   v.setAttribute("class", "voile-etoile"); v.setAttribute("aria-hidden", "true");
   v.innerHTML = `<defs><mask id="trouEtoile" maskUnits="userSpaceOnUse"><rect x="-10" y="-10" width="100000" height="100000" fill="#fff"/>`
     + `<polygon id="etoileTrou" points="${pts.join(" ")}" fill="#000" stroke="#000" stroke-width=".12" stroke-linejoin="round"/></mask></defs>`
-    + `<rect x="-10" y="-10" width="100000" height="100000" fill="#1D1640" mask="url(#trouEtoile)"/>`;
+    + `<rect x="-10" y="-10" width="100000" height="100000" fill="#14304A" mask="url(#trouEtoile)"/>`;
   v.style.display = "none";
   document.body.append(v);
   return (voileEtoile = {v, trou: v.querySelector("#etoileTrou"), ferme: false});

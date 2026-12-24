@@ -94,8 +94,8 @@ class VieVillage {
       s.tweens.add({targets: k, scaleY: k.base * 1.1, duration: 380, ease: "Sine.easeIn", onComplete: () => {
         if (k.active) s.tweens.add({targets: k, scaleY: k.base * .88, y: k.y + 1.5, duration: 90, yoyo: true, ease: "Quad.easeOut", onComplete: () => { if (k.active) reposCreature(k); }});
       }});
-      const t = s.add.text(k.x, k.y - k.displayHeight - 2, "Atchoum !", {fontFamily: "Fredoka, sans-serif", fontSize: "6px", color: "#FFFFFF",
-        fontStyle: "bold", stroke: "#1D1640", strokeThickness: 2, padding: {x: 1, y: 1}}).setOrigin(.5, 1).setResolution(12).setDepth(9996).setAlpha(0);
+      const t = s.add.text(k.x, k.y - k.displayHeight - 2, "Atchoum !", {fontFamily: "Gabarito, Fredoka, sans-serif", fontSize: "6px", color: "#FFFFFF",
+        fontStyle: "bold", stroke: "#14304A", strokeThickness: 2, padding: {x: 1, y: 1}}).setOrigin(.5, 1).setResolution(12).setDepth(9996).setAlpha(0);
       s.tweens.add({targets: t, alpha: 1, y: t.y - 4, delay: 380, duration: 250, hold: 900, yoyo: true, onComplete: () => t.destroy()});
     }
     MOT_EN_ATTENTE[n.cle] = {mot: m.mot, sens: m.sens};
