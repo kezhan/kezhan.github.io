@@ -525,5 +525,8 @@
   addEventListener('resize', mesurer); addEventListener('orientationchange', () => setTimeout(mesurer, 200));
   if (window.ResizeObserver) { const o = new ResizeObserver(mesurer); o.observe($('#scene')); o.observe($('#livres')); }
   addEventListener('pagehide', taire);
+  document.addEventListener('visibilitychange', () => {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { taire(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
   decorer(); majSon(); accueil();
 })();

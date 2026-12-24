@@ -513,17 +513,23 @@ function accueil() {
 }
 
 // ------------------------------------------------------------------ départ
+function rate(e) {
+  console.error(e);
+  $('chargeTxt').textContent = 'Oh ! L’île n’a pas pu se charger. Vérifie la connexion, puis touche le bouton.';
+  document.querySelector('.jauge').hidden = true; $('recharger').hidden = false; $('recharger').onclick = () => location.reload();
+}
+/** Ouvre un écran qui a besoin de tous les décors : s'il en manque encore, la jauge revient le temps qu'ils arrivent. */
+async function ouvre(f) {
+  if (!M.complet) { montre('charge'); try { await M.reste; } catch (e) { return; } }
+  f();
+}
 async function depart() {
   if (!window.VOLCAN_GL) return;
   try {
     await M.prepare(k => { $('jauge').style.width = Math.round(k * 100) + '%'; });
-  } catch (e) {
-    console.error(e);
-    $('chargeTxt').textContent = 'Oh ! L’île n’a pas pu se charger. Vérifie la connexion, puis touche le bouton.';
-    document.querySelector('.jauge').hidden = true; $('recharger').hidden = false; $('recharger').onclick = () => location.reload();
-    return;
-  }
-  document.querySelectorAll('.age').forEach(b => { b.onclick = () => { etat.age = +b.dataset.age; document.body.setAttribute('data-age', etat.age); Son.clic(); plan(); }; });
+  } catch (e) { rate(e); return; }
+  M.reste.catch(e => { montre('charge'); rate(e); });
+  document.querySelectorAll('.age').forEach(b => { b.onclick = () => { etat.age = +b.dataset.age; document.body.setAttribute('data-age', etat.age); Son.clic(); ouvre(plan); }; });
   $('etapes').addEventListener('click', e => { const c = e.target.closest('.carte'); if (c && !c.disabled) { Son.clic(); lance(+c.dataset.i); } });
   $('changerAge').onclick = () => { Son.clic(); accueil(); };
   $('versPlan').onclick = () => { Son.clic(); fondu(() => plan()); };
@@ -543,7 +549,7 @@ async function depart() {
   const age = +Q.get('age');
   if (age === 4 || age === 7) {
     etat.age = age; document.body.setAttribute('data-age', age);
-    const m = +Q.get('m'); if (m >= 1 && m <= MISSIONS[age].length) lance(m - 1); else plan();
+    const m = +Q.get('m'); ouvre(() => { if (m >= 1 && m <= MISSIONS[age].length) lance(m - 1); else plan(); });
   } else accueil();
   window.__jeu = { etat, M, Son, MISSIONS, ou: (nom, pas) => M.cherche(nom, pas) };
 }

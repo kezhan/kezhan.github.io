@@ -843,6 +843,9 @@
   window.addEventListener('resize', function () { clearTimeout(tRes); tRes = setTimeout(ajuster, 120); });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
   ecran('accueil');
   // pour les essais automatiques (outils/jouer.js) : où en est la partie, rien de plus
   window.__artistes = {

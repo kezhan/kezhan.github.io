@@ -50,6 +50,7 @@
   // ---------- sons doux ----------
   var ctx = null, sortie = null, frotte = null;
   function audio() {
+    if (ctx && ctx.state === 'suspended') ctx.resume();
     if (ctx || !etat.son) return;
     var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     try {
@@ -101,6 +102,9 @@
   function majSon() { $('son').setAttribute('aria-pressed', etat.son ? 'false' : 'true'); $('son').setAttribute('aria-label', etat.son ? 'Couper le son' : 'Remettre le son'); }
   $('son').addEventListener('click', function () { etat.son = !etat.son; garde(); majSon(); if (etat.son) { audio(); SON.clic(); } else { crayon(0); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } } });
   majSon();
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { crayon(0); if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
 
   // ---------- petits dessins ----------
   function ligne(t) { return t.map(function (p) { return p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join('L'); }

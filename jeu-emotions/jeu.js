@@ -592,6 +592,9 @@ $('#suite').addEventListener('click', function () { sons.clic(); apresBravo(true
 $('#versCarte').addEventListener('click', function () { sons.clic(); apresBravo(false); });
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && corps.dataset.ecran === 'jeu' && $('#bravo').hidden && $('#cadeau').hidden) carte(); });
 window.addEventListener('pagehide', chut);
+document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+  if (document.hidden) { chut(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+});
 if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
 majSon(); ecran('accueil');
 })();

@@ -865,6 +865,9 @@ function brancher() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(cadrer);
   if (window.speechSynthesis) { choisirVoix(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
 }
 
 /* ───────────────────────── décor autour ───────────────────────── */
