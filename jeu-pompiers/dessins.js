@@ -25,6 +25,7 @@
 
   /* ───────── ce qui est dangereux ───────── */
   G.allumettes = R(16, 46, 66, 36, K.bleu, 4) + R(16, 70, 66, 12, K.bois2) + petiteFlamme(36, 46, 0.24) + L('M28 38L66 22', K.bois, 5) + C(70, 20, 5, K.rouge) + L('M40 42L80 32', K.bois, 5) + C(84, 31, 5, K.rouge);
+  G.briquetEteint = R(34, 38, 30, 50, K.vert, 6) + R(34, 26, 22, 14, K.gris, 2) + C(60, 31, 6, K.gris2);
   G.briquet = R(34, 38, 30, 50, K.vert, 6) + R(34, 26, 22, 14, K.gris, 2) + C(60, 31, 6, K.gris2) + petiteFlamme(31, 0, 0.28);
   G.couteau = P('M8 56C24 40 44 38 60 40V58H8Z', K.acier) + R(58, 40, 36, 18, K.bois2, 7) + C(68, 49, 2, K.noir, T) + C(82, 49, 2, K.noir, T);
   G.ciseaux = P('M52 52L26 10l-7 5L45 56Z', K.acier) + P('M48 52L74 10l7 5L55 56Z', K.acier) + C(36, 76, 11, 'none', S(K.rouge, 7)) + C(64, 76, 11, 'none', S(K.rouge, 7)) + C(50, 51, 3, K.noir, T);
@@ -48,6 +49,7 @@
   Object.keys(CLP).forEach(function (k) { G['clp_' + k] = clp(CLP[k]); });
   G.produit = P('M28 34h26v8l14 10v38H28Z', K.jaune) + R(32, 22, 18, 12, K.rouge, 3) + ici(32, 50, 0.32, clp(CLP.toxique));
   G.prise = R(22, 24, 56, 56, K.blanc, 12) + C(50, 52, 20, '#f1ede4') + C(42, 54, 3.5, K.noir, T) + C(58, 54, 3.5, K.noir, T) + C(50, 41, 2.5, K.gris2, T) + P('M84 4l-12 18h9l-7 16 18-22h-9z', K.jaune, S(K.noir, 2));
+  G.bougieEteinte = R(38, 46, 24, 40, K.creme, 3) + L('M50 46v-8', K.noir, 3) + O(50, 88, 28, 6, K.bleu);
   G.bougie = R(38, 46, 24, 40, K.creme, 3) + L('M50 46v-8', K.noir, 2.5) + petiteFlamme(36, 6, 0.28) + O(50, 88, 28, 6, K.bleu);
   G.four = R(16, 14, 68, 74, K.gris, 6) + R(26, 40, 48, 38, K.noir, 4) + R(31, 45, 38, 28, K.orange, 3, T) + C(30, 27, 4, K.noir, T) + C(44, 27, 4, K.noir, T) + C(70, 27, 4, K.rouge, T);
   G.verreCasse = P('M18 84l12-38 12 32z', K.ciel) + P('M46 86l8-50 18 44z', K.ciel) + P('M72 64l16-12 2 30z', K.ciel) + P('M34 30l4-10 4 10 10 4-10 4-4 10-4-10-10-4z', K.blanc, S(K.gris2, 2));
@@ -114,6 +116,7 @@
     P('M12 92C12 74 16 66 26 66C36 66 40 74 40 92Z', K.jaune) + L('M36 72l10-12', K.peau, 6) + C(26, 52, 11, K.peau) + P('M15 50c2-10 20-10 22 0-6-3-16-3-22 0z', K.noir) + C(22, 53, 1.6, K.noir, T) + C(30, 53, 1.6, K.noir, T) + O(26, 58, 2.5, 2, K.rouge2, T) +
     L('M40 46l5-4M41 52h7', K.rouge, 3);
   G.toucher = R(32, 44, 38, 44, K.peau, 12) + R(33, 14, 9, 38, K.peau, 4.5) + R(43, 8, 9, 44, K.peau, 4.5) + R(53, 11, 9, 40, K.peau, 4.5) + R(62, 20, 8, 32, K.peau, 4) + R(16, 50, 11, 28, K.peau, 5.5, ' transform="rotate(-35 21 64)"') + R(34, 50, 34, 20, K.peau, 0, T);
+  G.gouter = C(46, 52, 36, K.peau) + P('M12 44C14 10 78 10 80 44 62 30 30 30 12 44Z', K.bois2) + C(34, 48, 3.4, K.noir, T) + C(58, 48, 3.4, K.noir, T) + O(46, 70, 11, 9, K.rouge2) + C(80, 72, 8, K.blanc) + L('M75 72h10', K.gris2, 2);
   G.cacher = R(10, 58, 6, 30, K.bois2) + R(84, 58, 6, 30, K.bois2) + R(16, 60, 68, 26, '#4a4458', 0, T) + C(42, 74, 6, K.blanc, T) + C(58, 74, 6, K.blanc, T) + C(43, 75, 2.6, K.noir, T) + C(59, 75, 2.6, K.noir, T) +
     R(6, 40, 88, 22, K.violet, 7) + R(12, 26, 30, 16, K.blanc, 7);
   function nuage(x, y, s, coul) { return ici(x, y, s, C(30, 56, 18, coul, T) + C(52, 44, 22, coul, T) + C(72, 56, 17, coul, T) + C(50, 62, 18, coul, T)); }

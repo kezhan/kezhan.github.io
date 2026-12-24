@@ -137,7 +137,7 @@
     manches: [
       journee('C’est le matin. Remets les images dans l’ordre : que fait Noé d’abord ?', ['reveil', 'petitDej', 'brosseDents'], 'Je me réveille, je déjeune, puis je me brosse les dents.'),
       journee('C’est le soir. Remets la routine du coucher dans l’ordre.', ['bain', 'pyjama', 'histoire', 'dodo'], 'Le bain, le pyjama, une histoire, et au lit !'),
-      journee('Noé va sortir. Dans quel ordre se prépare-t-il ?', ['chaussettes', 'chaussures', 'manteau', 'partir'], 'Les chaussettes avant les chaussures, puis le manteau, et on ouvre la porte.'),
+      journee('Noé va sortir. Il met son manteau juste avant d’ouvrir la porte. Remets les images dans l’ordre.', ['chaussettes', 'chaussures', 'manteau', 'partir'], 'Les chaussettes avant les chaussures, puis le manteau, et on ouvre la porte.'),
       journee('C’est l’heure du repas. Que fait-on avant, et après ?', ['mains', 'diner', 'brosseDents', 'dodo'], 'On se lave les mains avant de manger, et les dents après.'),
       journee('Et maintenant, le bain tout seul, du début à la fin.', ['deshabille', 'bain', 'seche', 'pyjama'], 'Je me déshabille, je me lave, je me sèche et je mets mon pyjama.')
     ] });
@@ -204,7 +204,7 @@
     fleur: { img: 'fleur', mot: 'La fleur', unite: 'goutte', peu: 'La fleur a encore soif.', trop: 'Trop d’eau pour la fleur !' },
     gamelle: { img: 'gamelle', mot: 'La gamelle de Praline', unite: 'croquette', peu: 'Praline a encore faim.', trop: 'Trop de croquettes ! Praline aurait mal au ventre.' },
     bolEau: { img: 'bolEau', mot: 'Le bol d’eau de Praline', unite: 'goutte', peu: 'Praline veut encore un peu d’eau.', trop: 'Le bol déborde !' },
-    bocalPoisson: { img: 'bocalPoisson', mot: 'Le poisson Bubulle', unite: 'paillette', peu: 'Bubulle n’a rien à manger.', trop: 'Trop de nourriture : l’eau du bocal devient sale.' }
+    bocalPoisson: { img: 'bocalPoisson', mot: 'Le poisson Bubulle', unite: 'paillette', peu: 'Bubulle n’a rien à manger.', trop: 'Trop de nourriture : l’eau devient sale.' }
   };
   M.UNITES = { goutte: ['goutte d’eau', 'gouttes d’eau'], croquette: ['cuillère de croquettes', 'cuillères de croquettes'], paillette: ['pincée de paillettes', 'pincées de paillettes'] };
   function dose(txt, liste, savoir) {
@@ -290,7 +290,7 @@
       var pieces = [pc('trousse', 'La trousse', 'cartable'), pc('agenda', 'L’agenda', 'cartable')];
       cours.forEach(function (m) { pieces.push(pc(M.MATIERES[m].img, M.MATIERES[m].objet, 'cartable')); });
       tire(autres, 3, rnd).forEach(function (m) { pieces.push(pc(M.MATIERES[m].img, M.MATIERES[m].objet, null, { aide: 'Pas de ' + M.MATIERES[m].mot.toLowerCase() + ' ' + demain + '. Relis l’emploi du temps.' })); });
-      var jouet = un([['console', 'La console', 'La console reste à la maison.'], ['doudou', 'Le doudou', 'À sept ans, le doudou attend à la maison.'], ['voiture', 'La petite voiture', 'Les jouets restent à la maison.']], rnd);
+      var jouet = un([['console', 'La console', 'La console reste à la maison.'], ['doudou', 'Le doudou', 'Le doudou attend à la maison, bien au chaud.'], ['voiture', 'La petite voiture', 'Les jouets restent à la maison.']], rnd);
       pieces.push(pc(jouet[0], jouet[1], null, { aide: jouet[2] }));
       return { t: 'depose', forme: 'sac', direct: true, auj: auj, demain: demain, panneau: { p: 'emploi', auj: auj, montre: montre ? demain : '' }, zones: [zn('cartable', 'Le cartable')], pieces: M.melange(pieces, rnd),
         txt: montre ? 'Demain, c’est ' + demain + '. Lis l’emploi du temps et mets dans le cartable ce qu’il faut.' : 'Aujourd’hui, c’est ' + auj + '. Prépare le cartable de Mila pour demain.',
@@ -333,14 +333,14 @@
 
   /* ───────── 4. l'étiquette de lavage ───────── */
   M.SYMBOLES = { lave30: 'Laver à 30 degrés', lave40: 'Laver à 40 degrés', lave60: 'Laver à 60 degrés', laveMain: 'Laver à la main', lavePas: 'Ne pas laver à l’eau',
-    secheOui: 'Sèche-linge permis', sechePas: 'Pas de sèche-linge', ferOui: 'Repassage permis', ferPas: 'Pas de repassage', javelPas: 'Pas d’eau de Javel' };
+    secheOui: 'Sèche-linge permis', sechePas: 'Pas de sèche-linge', ferOui: 'Repassage permis', ferPas: 'Pas de repassage', javelPas: 'Ne pas blanchir' };
   M.CHALEUR = { lave30: 30, lave40: 40, lave60: 60 };
   function symboles(txt, ids, savoir) {
     return function (rnd) {
       var items = [];
       ids.forEach(function (id, k) { items.push({ id: id, img: id, mot: 'Un symbole', k: k, cote: 'g' }); });
       M.melange(ids, rnd).forEach(function (id) { items.push({ id: 'sens-' + id, mot: M.SYMBOLES[id], k: ids.indexOf(id), cote: 'd' }); });
-      return { t: 'relier', forme: 'colonnes', txt: txt, savoir: savoir, aide: 'Ce n’est pas ce que veut dire ce symbole. Observe : la cuvette, c’est le lavage ; le carré, le sèche-linge ; le fer, le repassage.', items: items };
+      return { t: 'relier', forme: 'colonnes', txt: txt, savoir: savoir, aide: 'Ce n’est pas ce que veut dire ce symbole. Observe : la cuvette, c’est le lavage ; le carré avec un rond, le sèche-linge ; le fer, le repassage ; le triangle, blanchir.', items: items };
     };
   }
   var OUI_NON = function (bon) { return [{ id: 'oui', mot: 'Oui' }, { id: 'non', mot: 'Non' }].map(function (o) { o.ok = o.id === bon; return o; }); };
@@ -359,8 +359,8 @@
     retenir: 'chaque vêtement a son étiquette : le nombre dans la cuvette est la température à ne pas dépasser.',
     defi: 'Cherche l’étiquette de ton T-shirt préféré. À combien de degrés se lave-t-il ? A-t-il droit au sèche-linge ?',
     manches: [
-      symboles('Relie chaque symbole à ce qu’il veut dire.', ['lave30', 'laveMain', 'sechePas', 'ferPas'], 'La cuvette parle du lavage, le carré du sèche-linge, le fer du repassage. Une croix : interdit !'),
-      symboles('Encore cinq symboles. Relie-les à leur sens.', ['lave40', 'lavePas', 'secheOui', 'ferOui', 'javelPas'], 'Le triangle, c’est l’eau de Javel. Barré : jamais de Javel.'),
+      symboles('Relie chaque symbole à ce qu’il veut dire.', ['lave30', 'laveMain', 'sechePas', 'ferPas'], 'La cuvette : le lavage. Le carré avec un rond : le sèche-linge. Le fer : le repassage. Une croix : interdit !'),
+      symboles('Encore cinq symboles. Relie-les à leur sens.', ['lave40', 'lavePas', 'secheOui', 'ferOui', 'javelPas'], 'Le triangle parle des produits qui blanchissent, comme l’eau de Javel. Barré : on n’en met pas.'),
       machine('Voici l’étiquette du T-shirt. Règle chaque bouton comme elle le dit, puis valide.', 'tshirtVert', 'Le T-shirt en coton', ['lave40', 'secheOui', 'ferOui'], 'En machine, à 40 degrés au maximum. Sèche-linge et fer permis.'),
       machine('Et pour le pull en laine ? Lis bien son étiquette.', 'pullLaine', 'Le pull en laine', ['laveMain', 'sechePas', 'ferPas'], 'La laine est fragile : à la main, sans sèche-linge, sans fer. Sinon le pull rétrécit !'),
       function (rnd) {
@@ -376,18 +376,18 @@
 
   /* ───────── 5. la liste de courses ───────── */
   M.RAYONS = { fruits: zn('rayonFruits', 'Fruits et légumes'), pain: zn('rayonPain', 'Boulangerie'), frais: zn('rayonFrais', 'Frais'), surgeles: zn('rayonSurgeles', 'Surgelés'), epicerie: zn('rayonEpicerie', 'Épicerie'), hygiene: zn('rayonHygiene', 'Hygiène') };
-  M.PARCOURS = ['fruits', 'pain', 'frais', 'surgeles', 'epicerie', 'hygiene'];      // le chemin de l'entrée à la caisse
+  M.PARCOURS = ['fruits', 'pain', 'frais', 'hygiene', 'epicerie', 'surgeles'];      // le chemin de l'entrée à la caisse
   M.PRODUITS = {
     pomme: ['Pommes', 'fruits'], banane: ['Bananes', 'fruits'], carotte: ['Carottes', 'fruits'], salade: ['Salade', 'fruits'], tomate: ['Tomates', 'fruits'],
     baguette: ['Baguette', 'pain'], croissant: ['Croissants', 'pain'],
-    lait: ['Lait', 'frais'], yaourt: ['Yaourts', 'frais'], fromage: ['Fromage', 'frais'], oeufs: ['Œufs', 'frais'], beurre: ['Beurre', 'frais'],
+    lait: ['Lait frais', 'frais'], yaourt: ['Yaourts', 'frais'], fromage: ['Fromage', 'frais'], beurre: ['Beurre', 'frais'],
     pates: ['Pâtes', 'epicerie'], riz: ['Riz', 'epicerie'], confiture: ['Confiture', 'epicerie'], cereales: ['Céréales', 'epicerie'],
     savon: ['Savon', 'hygiene'], shampoing: ['Shampoing', 'hygiene'], dentifrice: ['Dentifrice', 'hygiene'], papierToilette: ['Papier toilette', 'hygiene'],
     glace: ['Glace', 'surgeles'], petitsPois: ['Petits pois surgelés', 'surgeles']
   };
   var AIDE_RAYON = { fruits: 'les fruits et légumes', pain: 'la boulangerie', frais: 'le rayon frais, au froid', surgeles: 'les surgelés, dans les congélateurs', epicerie: 'l’épicerie, avec les paquets et les bocaux', hygiene: 'le rayon hygiène, pour se laver' };
   function produitsDe(rayons, rnd) { return rayons.map(function (r) { return un(Object.keys(M.PRODUITS).filter(function (p) { return M.PRODUITS[p][1] === r; }), rnd); }); }
-  function zonesPlan() { return ['fruits', 'pain', 'frais', 'hygiene', 'epicerie', 'surgeles'].map(function (r) { return Object.assign({ rayon: r }, M.RAYONS[r]); }); }
+  function zonesPlan() { return ['fruits', 'pain', 'frais', 'surgeles', 'epicerie', 'hygiene'].map(function (r) { return Object.assign({ rayon: r }, M.RAYONS[r]); }); }
   function courses(txt, n, savoir) {
     return function (rnd) {
       var rayons = tire(M.PARCOURS, Math.min(n, 6), rnd), ids = produitsDe(rayons, rnd), k = 0;
@@ -409,7 +409,7 @@
       courses('Voici le plan du magasin. Glisse chaque produit de la liste dans son rayon.', 4, 'Chaque produit a son rayon : les panneaux aident à s’y retrouver.'),
       courses('La liste est plus longue. Dans quel rayon trouve-t-on chaque produit ?', 6, 'Le frais est au froid, les surgelés dans les congélateurs, l’épicerie sur les étagères.'),
       chemin('Suis les flèches du plan. Range la liste dans l’ordre du chemin, puis valide.', 4, 'Dans l’ordre du chemin, on traverse le magasin une seule fois.'),
-      chemin('Cinq produits cette fois. Dans quel ordre les prend-on sans faire demi-tour ?', 5, 'Les surgelés vers la fin : ils restent froids jusqu’à la maison.'),
+      chemin('Cinq produits cette fois. Dans quel ordre les prend-on sans faire demi-tour ?', 5, 'On prend toujours les surgelés en dernier : ils restent froids jusqu’à la maison.'),
       function (rnd) {
         var ids = tire(Object.keys(M.PRODUITS), 5, rnd), oubli = un(ids, rnd), faux = tire(ids.filter(function (i) { return i !== oubli; }), 2, rnd);
         return { t: 'choix', tuiles: true, txt: 'Avant la caisse, on vérifie. Compare la liste et le chariot : qu’a-t-on oublié ?', savoir: 'Vérifier sa liste avant de payer : rien n’est oublié !',
@@ -478,7 +478,7 @@
           zones: ['fruit', 'cereale', 'lait', 'sucre'].map(function (f) { return FAMILLES[f]; }), pieces: M.melange(ids.map(function (id) { var a = aliment(id); a.z = FAMILLES[a.fam].id; a.aide = AIDE_FAM[a.fam]; return a; }), rnd) };
       },
       goute('Compose un goûter équilibré sur le plateau en suivant la recette, puis valide.', ['pomme', 'tartine', 'yaourt', 'eau', 'soda', 'bonbons', 'chips'], 4, 0, 'Un fruit, une tartine, un yaourt et de l’eau : le plein d’énergie jusqu’au dîner.'),
-      suite('Tartine au fromage frais et aux fraises, sans cuisson. Remets les étapes dans l’ordre.', [['mains', 'Je me lave les mains'], ['fraises', 'Je lave les fraises'], ['couteau', 'Je tartine le fromage'], ['tartineFraises', 'Je pose les fraises'], ['eponge', 'Je range et j’essuie']], 'Les mains d’abord, le rangement à la fin : un vrai cuisinier !', false),
+      suite('Tartine au fromage frais et aux fraises. On lave les fraises avant de tartiner. Remets les étapes dans l’ordre.', [['mains', 'Je me lave les mains'], ['fraises', 'Je lave les fraises'], ['couteau', 'Je tartine le fromage'], ['tartineFraises', 'Je pose les fraises'], ['eponge', 'Je range et j’essuie']], 'Les mains d’abord, le rangement à la fin : un vrai cuisinier !', false),
       goute('Plus de pain aujourd’hui ! Compose un autre goûter avec ce qu’il y a.', ['banane', 'clementine', 'cereales', 'lait', 'fromage', 'eau', 'jus', 'chocolat', 'patisserie'], 5, 1, 'Il y a plusieurs bons goûters possibles : l’important, c’est l’équilibre.')
     ] });
 
@@ -487,16 +487,17 @@
   var DECHETS = {
     bouteillePlastique: ['Bouteille en plastique', 'jaune'], carton: ['Carton', 'jaune'], conserve: ['Boîte de conserve', 'jaune'], brique: ['Brique de lait', 'jaune'], journal: ['Journal', 'jaune'], potYaourt: ['Pot de yaourt', 'jaune'],
     bocal: ['Bocal en verre', 'verre'], bouteilleVerre: ['Bouteille en verre', 'verre'],
-    epluchures: ['Épluchures', 'compost'], trognon: ['Trognon de pomme', 'compost'], coquille: ['Coquille d’œuf', 'compost'], sachetThe: ['Sachet de thé', 'compost'],
-    mouchoir: ['Mouchoir sale', 'gris'], eponge: ['Vieille éponge', 'gris'], jouetCasse: ['Jouet cassé', 'gris'],
+    epluchures: ['Épluchures', 'compost'], trognon: ['Trognon de pomme', 'compost'], coquille: ['Coquille d’œuf', 'compost'], sachetThe: ['Sachet de thé en papier', 'compost'],
+    mouchoir: ['Mouchoir sale', 'gris'], eponge: ['Vieille éponge', 'gris'], brosseDents: ['Vieille brosse à dents', 'gris'],
     pile: ['Pile', 'piles'], ampoule: ['Ampoule', 'piles']
   };
   M.DECHETS = DECHETS;
-  var AIDE_BAC = { jaune: 'c’est un emballage ou du papier : bac jaune.', verre: 'c’est du verre : dans le conteneur à verre.', compost: 'ça vient d’un fruit, d’un légume ou d’un œuf : au compost.', gris: 'ça ne se recycle pas : dans le bac gris.', piles: 'c’est dangereux pour la nature : à rapporter au magasin, dans la borne.' };
+  var AIDE_BAC = { jaune: 'c’est un emballage ou du papier : bac jaune.', verre: 'c’est du verre : dans le conteneur à verre.', compost: 'ça vient d’une plante ou d’un œuf : au compost.', gris: 'ça ne se recycle pas : dans le bac gris.', piles: 'c’est dangereux pour la nature : à rapporter au magasin, dans la borne.' };
   function trie(txt, bacs, parBac, savoir) {
     return function (rnd) {
       var ids = [];
-      bacs.forEach(function (b, i) { ids = ids.concat(tire(Object.keys(DECHETS).filter(function (d) { return DECHETS[d][1] === b; }), parBac[i], rnd)); });
+      // un mouchoir en papier peut aussi aller au compost : on ne le propose pas quand ce bac est là
+      bacs.forEach(function (b, i) { ids = ids.concat(tire(Object.keys(DECHETS).filter(function (d) { return DECHETS[d][1] === b && !(d === 'mouchoir' && bacs.indexOf('compost') >= 0); }), parBac[i], rnd)); });
       return { t: 'depose', forme: 'bacs', direct: true, txt: txt, savoir: savoir, zones: bacs.map(function (b) { return BACS[b]; }),
         pieces: M.melange(ids.map(function (id) { var x = DECHETS[id]; return pc(id, x[0], BACS[x[1]].id, { aide: x[0] + ' : ' + AIDE_BAC[x[1]] }); }), rnd) };
     };
@@ -518,7 +519,7 @@
     retenir: 'emballages et papiers dans le bac jaune, le verre à part, les épluchures au compost ; et on sort le bac la veille du camion.',
     defi: 'Demande quel jour passe le camion du bac jaune chez toi, et aide à sortir le bac la veille au soir.',
     manches: [
-      trie('Trie les déchets : glisse chacun dans le bon bac.', ['jaune', 'verre', 'gris'], [3, 2, 2], 'Les emballages au bac jaune, le verre dans son conteneur.'),
+      trie('Trie les déchets : glisse chacun dans le bon bac.', ['jaune', 'verre', 'gris'], [3, 2, 2], 'Emballages au bac jaune, verre dans son conteneur. La couleur des bacs peut changer d’une ville à l’autre.'),
       trie('Deux bacs de plus : le compost, et la borne des piles.', ['jaune', 'verre', 'compost', 'gris', 'piles'], [2, 1, 2, 1, 2], 'Les piles et les ampoules ne vont jamais à la poubelle : on les rapporte au magasin.'),
       sortie(['mardi']), sortie(['lundi', 'jeudi']), sortie(['mercredi', 'vendredi', 'dimanche'])
     ] });
@@ -578,19 +579,19 @@
     retenir: 'un petit mot, une liste : écrire sert à dire merci, à prévenir et à ne rien oublier.',
     defi: 'Écris un vrai petit mot pour quelqu’un de ta famille, et cache-le là où il le trouvera.',
     manches: [
-      phrase('Mamie a fait un gâteau. Écris-lui un mot : touche les étiquettes dans l’ordre, puis valide.', { p: 'duo', duo: ['mamie', 'gateau', 'mila'] }, ['Merci', 'Mamie', 'pour', 'le', 'gâteau !'], [], [], 'Une majuscule au début, un point à la fin : « Merci Mamie pour le gâteau ! »'),
+      phrase('Mamie a fait un gâteau. Écris-lui un mot : touche les étiquettes dans l’ordre, puis valide.', { p: 'duo', duo: ['mamie', 'gateau', 'mila'] }, ['Merci', 'Mamie', 'pour', 'le', 'gâteau !'], [], [], 'Une majuscule au début, un point d’exclamation à la fin : « Merci Mamie pour le gâteau ! »'),
       function (rnd) {
         var manque = [['lait', 'lait'], ['oeufs', 'œufs'], ['baguette', 'pain']], reste = [['pates', 'pâtes'], ['riz', 'riz'], ['confiture', 'confiture']];
         return { t: 'depose', forme: 'sac', direct: true, ecrit: true, txt: 'Le frigo est presque vide. Écris la liste : glisse sur la feuille seulement ce qui manque.', savoir: 'Sur la liste : ce qui manque, et rien d’autre. Maintenant, on n’oubliera rien.',
           panneau: { p: 'note', titre: 'Dans la cuisine', lignes: ['Il n’y a plus de lait.', 'Il n’y a plus d’œufs.', 'Il n’y a plus de pain.', 'Il reste des pâtes, du riz et de la confiture.'] }, zones: [zn('liste', 'La liste de courses')],
-          pieces: M.melange(manque.map(function (x) { return { id: x[0], mot: x[1], z: 'liste' }; }).concat(reste.map(function (x) { return { id: x[0], mot: x[1], aide: 'Il reste encore des ' + x[1] + ' : pas besoin d’en racheter.'.replace('des riz', 'du riz').replace('des confiture', 'de la confiture') }; })), rnd) };
+          pieces: M.melange(manque.map(function (x) { return { id: x[0], mot: x[1], z: 'liste' }; }).concat(reste.map(function (x) { return { id: x[0], mot: x[1], aide: 'Il reste encore ' + ({ riz: 'du ', confiture: 'de la ' }[x[0]] || 'des ') + x[1] + ' : pas besoin d’en racheter.' }; })), rnd) };
       },
-      phrase('Mila va jouer chez Lina. Elle laisse un mot pour prévenir ses parents.', { p: 'note', titre: 'Ce qu’il faut dire', lignes: ['Où je suis : chez Lina.', 'Quand je rentre : à 5 heures.'] }, ['Je suis', 'chez Lina.', 'Je rentre', 'à 5 heures.'], ['demain.'], [[2, 3, 0, 1]], 'Dire où l’on est et quand on rentre : les parents sont rassurés.'),
+      phrase('Papi emmène Mila jouer chez Lina. Elle laisse un mot pour prévenir Maman.', { p: 'note', titre: 'Ce qu’il faut dire', lignes: ['Où je suis : chez Lina.', 'Quand je rentre : à 5 heures.'] }, ['Je suis', 'chez Lina.', 'Je rentre', 'à 5 heures.'], ['demain.'], [[2, 3, 0, 1]], 'Dire où l’on est et quand on rentre : Maman est rassurée.'),
       function (rnd) {
         return { t: 'choix', txt: 'Mila a fini la boîte de céréales. Quel mot colle-t-elle sur le frigo ?', savoir: 'Un petit mot sur le frigo, et celui qui fait les courses est prévenu.', panneau: { p: 'image', img: 'cereales', mot: 'La boîte est vide' },
           options: M.melange([{ id: 'a', mot: 'Il n’y a plus de céréales.', ok: true }, { id: 'b', mot: 'J’aime beaucoup les céréales.', aide: 'C’est vrai, mais ce mot ne dit pas qu’il faut en racheter.' }, { id: 'c', mot: 'Les céréales sont dans le placard.', aide: 'Justement, il n’y en a plus ! Le mot doit le dire.' }], rnd) };
       },
-      phrase('Maman part travailler très tôt. Écris-lui un mot doux pour sa journée.', { p: 'duo', duo: ['mila', 'coeur', 'maman'] }, ['Bonne', 'journée', 'Maman !', 'Je', 't’aime.'], ['Merci'], [], 'Un mot doux trouvé le matin, et toute la journée est plus belle.')
+      phrase('Maman part travailler très tôt. Écris-lui un mot doux pour sa journée.', { p: 'duo', duo: ['mila', 'coeur', 'maman'] }, ['Bonne', 'journée', 'Maman !', 'Je', 't’aime.'], ['Bonsoir'], [[3, 4, 0, 1, 2]], 'Un mot doux trouvé le matin, et toute la journée est plus belle.')
     ] });
 
   M.GRADES = { 4: ['Petit curieux', 'Apprenti débrouillard', 'Débrouillard', 'Presque grand', 'Grand de la maison'], 7: ['Apprenti', 'Débrouillard', 'Bras droit', 'Presque autonome', 'Grand de la maison'] };

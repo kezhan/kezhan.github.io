@@ -16,7 +16,7 @@
   function pris(t, rnd) { return t[Math.floor(rnd() * t.length)]; }
   function melange(t, rnd) { var r = t.slice(), i, j, x; for (i = r.length - 1; i > 0; i--) { j = Math.floor(rnd() * (i + 1)); x = r[i]; r[i] = r[j]; r[j] = x; } return r; }
   function typo(s) {
-    return String(s).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (h|min|€|rails?|minutes?|stations?)(?![a-zà-ü])/g, '$1\u00a0$2').replace(/(\d\u00a0h) (\d)/g, '$1\u00a0$2');
+    return String(s).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (h|min|€|rails?|minutes?|stations?|arrêts?)(?![a-zà-ü])/g, '$1\u00a0$2').replace(/(\d\u00a0h) (\d)/g, '$1\u00a0$2');
   }
   M.typo = typo;
   function hm(t) { var h = Math.floor(t / 60), m = t % 60; return h + ' h ' + (m < 10 ? '0' : '') + m; }
@@ -120,7 +120,7 @@
       if (!ok) pourquoi = 'Tu es arrivé, mais en changeant ' + m.chg + ' fois de ligne. On peut y arriver ' + (b.chg === 0 ? 'sans changer de ligne.' : b.chg === 1 ? 'avec une seule correspondance.' : 'avec ' + b.chg + ' correspondances seulement.');
     } else if (d.but === 'pas') {
       ok = m.pas === b.pas;
-      if (!ok) pourquoi = 'Tu es arrivé en ' + m.pas + ' stations. Il existe un chemin plus court : en ' + b.pas + ' stations. Cherche encore !';
+      if (!ok) pourquoi = 'Tu es arrivé en ' + m.pas + ' arrêts. Il existe un chemin plus court : en ' + b.pas + ' arrêts. Cherche encore !';
     } else {
       ok = m.min === b.min;
       if (!ok) pourquoi = 'Ton trajet dure ' + m.min + ' minutes. Il existe un chemin plus rapide : ' + b.min + ' minutes. Cherche encore !';
@@ -158,7 +158,7 @@
         for (k = 0; k < es.length && !best; k++) { bd = M.chemin(R, a, b, 'pas', es[k]); if (bd && bd.pas > bp.pas && bd.pas <= 9) { best = bd; coupe = es[k]; } }
         if (!best) continue;
         txt = 'Travaux ! La voie est coupée entre ' + nomS(R, R.ar[coupe].a) + ' et ' + nomS(R, R.ar[coupe].b) + '. Trouve le détour le plus court de ' + A + ' à ' + B + '.';
-        savoir = 'Bravo ! Avec ce détour, ' + best.pas + ' stations au lieu de ' + bp.pas + ' : les voyageurs arrivent quand même.';
+        savoir = 'Bravo ! Avec ce détour, ' + best.pas + ' arrêts au lieu de ' + bp.pas + ' : les voyageurs arrivent quand même.';
       } else if (p.but === 'chg') {
         bc = M.chemin(R, a, b, 'chg'); if (bc.chg !== p.chg || bc.pas > 9) continue;
         best = bc; if (bp.chg > bc.chg) mauvais = bp.ch;
@@ -170,15 +170,15 @@
         bc = M.chemin(R, a, b, 'chg'); if (bp.chg < 1 || bp.pas < 4) continue;
         if (strict && bc.pas <= bp.pas) continue;
         best = bp; if (bc.pas > bp.pas) mauvais = bc.ch;
-        txt = 'Trouve le chemin le plus court de ' + A + ' à ' + B + ' : celui qui passe par le moins de stations.';
-        savoir = 'Bravo ! ' + bp.pas + ' stations : impossible de faire plus court.';
+        txt = 'Trouve le chemin le plus court de ' + A + ' à ' + B + ' : celui qui a le moins d’arrêts.';
+        savoir = 'Bravo ! ' + bp.pas + ' arrêts : impossible de faire plus court.';
       } else {
         bm = M.chemin(R, a, b, 'min');
         if (strict && bm.pas <= bp.pas) continue;
         if (bm.pas < 3) continue;
         best = bm; if (bp.min > bm.min) mauvais = bp.ch;
         txt = 'Trouve le chemin le plus rapide de ' + A + ' à ' + B + '. Les nombres sont des minutes : additionne-les !';
-        savoir = 'Bravo ! ' + bm.min + ' minutes : c’est le plus rapide' + (bm.pas > bp.pas ? ', même s’il passe par plus de stations.' : '.');
+        savoir = 'Bravo ! ' + bm.min + ' minutes : c’est le plus rapide' + (bm.pas > bp.pas ? ', même s’il a plus d’arrêts.' : '.');
       }
       var d = { t: 'trajet', R: R, de: a, vers: b, but: p.coupe ? 'pas' : p.but, coupe: p.coupe ? coupe : -1, min: p.but === 'min', meilleur: { pas: best.pas, min: best.min, chg: best.chg }, sol: best.ch, mauvais: mauvais };
       if (!savoir) { var corr = M.mesure(R, best.ch, -1).corr.map(function (s) { return nomS(R, s); }); savoir = corr.length ? 'Bravo ! Tu as changé de ligne à ' + corr.join(' puis à ') + '.' : 'Bravo ! Tu es resté sur la même ligne, sans correspondance.'; }
@@ -358,7 +358,7 @@
       d = { t: 'choix', vue: { sorte: 'tarifs', tarif: t, carnet: true } };
       d.txt = 'Tu vas prendre le métro 10 fois. Qu’est-ce qui coûte le moins cher ?';
       d.rep = melange([{ mot: '10 billets enfant : ' + 10 * t.enfant + ' €', aide: 'Compare : ' + 10 * t.enfant + ' € ou ' + t.carnet + ' € ?' }, { mot: '1 carnet de 10 : ' + t.carnet + ' €', ok: true }], rnd);
-      d.savoir = 'Oui ! Avec le carnet, tu économises ' + (10 * t.enfant - t.carnet) + ' € : acheter en gros coûte moins cher.';
+      d.savoir = 'Oui ! Avec le carnet, tu économises ' + (10 * t.enfant - t.carnet) + ' € : ici, acheter dix billets d’un coup coûte moins cher.';
     } else {
       e = ent(11, 13, rnd);
       d = { t: 'panier', articles: articles(t, true), demande: { adulte: 0, enfant: e }, classe: e };
@@ -475,7 +475,7 @@
   var TRANSPORTS = [{ id: 'bus', le: 'le bus', bruit: 'Le bus klaxonne : pouet pouet !' }, { id: 'metro', le: 'le métro', bruit: 'Le métro file dans le tunnel et sonne avant de fermer ses portes.' }, { id: 'tram', le: 'le tramway', bruit: 'Le tramway fait ding ding avec sa cloche.' },
     { id: 'velo', le: 'le vélo', bruit: 'Le vélo fait dring dring avec sa sonnette.' }, { id: 'bateau', le: 'le bateau', bruit: 'Le bateau fait tuuut avec sa corne.' }];
   var DEVINETTES = [{ q: 'Lequel flotte sur l’eau ?', ok: 'bateau', su: 'Oui ! Le bateau flotte sur l’eau.' }, { q: 'Lequel avance quand on pédale ?', ok: 'velo', su: 'Oui ! Sur le vélo, on pédale pour avancer.' },
-    { q: 'Lequel roule sous la terre, dans un tunnel ?', ok: 'metro', su: 'Oui ! Le métro roule sous la terre, dans un tunnel.' }, { q: 'Lequel roule sur la route, avec de gros pneus et plein de voyageurs ?', ok: 'bus', su: 'Oui ! Le bus roule sur la route avec ses gros pneus.' },
+    { q: 'Lequel roule sous la terre, dans un tunnel ?', ok: 'metro', su: 'Oui ! Le métro roule presque toujours sous la terre, dans des tunnels.' }, { q: 'Lequel roule sur la route, avec de gros pneus et plein de voyageurs ?', ok: 'bus', su: 'Oui ! Le bus roule sur la route avec ses gros pneus.' },
     { q: 'Lequel roule dans la rue, sur des rails, accroché à un fil ?', ok: 'tram', su: 'Oui ! Le tramway roule dans la rue, sur ses rails.' }];
   M.TRANSPORTS = TRANSPORTS; M.DEVINETTES = DEVINETTES;
   function transport(id) { return TRANSPORTS.filter(function (t) { return t.id === id; })[0]; }
@@ -519,12 +519,12 @@
     var n = p.n || 3, couls = melange(COULS4, rnd).slice(0, n), icones = melange(ICONES, rnd).slice(0, n), k = ent(0, n - 1, rnd), d = { t: 'choix' };
     if (p.q === 'icone') {
       d.vue = { sorte: 'panneau', icone: icones[k].id };
-      d.txt = 'Pistache va à la station ' + icones[k].de + '. Monte dans la rame qui porte la même image.';
+      d.txt = 'Pistache va à la station ' + icones[k].de + '. Touche la rame qui porte la même image.';
       d.savoir = 'Oui ! Cette rame va à la station ' + icones[k].de + '.';
       d.rep = couls.map(function (c, i) { return { img: 'rame', coul: c.c, icone: icones[i].id, mot: 'Station ' + icones[i].de, sansMot: true, ok: i === k, aide: 'Cette rame va à la station ' + icones[i].de + '. Cherche l’image de la station ' + icones[k].de + '.' }; });
     } else {
       d.vue = { sorte: 'panneau', coul: couls[k].c };
-      d.txt = 'Pistache prend la ligne ' + couls[k].id + '. Monte dans la rame ' + couls[k].id + '.';
+      d.txt = 'Pistache prend la ligne ' + couls[k].id + '. Touche la rame ' + couls[k].id + ' pour monter.';
       d.savoir = 'Oui ! La rame ' + couls[k].id + ' roule sur la ligne ' + couls[k].id + '.';
       d.rep = couls.map(function (c, i) { return { img: 'rame', coul: c.c, mot: 'Rame ' + c.id, sansMot: true, ok: i === k, aide: 'Cette rame est ' + c.id + '. Cherche la rame ' + couls[k].id + '.' }; });
     }
@@ -547,38 +547,38 @@
     vus.sieges = s;
     tous = melange(melange(ANIMAUX, rnd).concat(melange(ANIMAUX, rnd)).slice(0, deja + q), rnd);
     d = { t: 'wagons', sieges: s, deja: tous.slice(0, deja), quai: tous.slice(deja), coul: pris(COULS4, rnd) };
-    d.txt = deja ? 'Il reste des sièges vides dans le wagon. Remplis-les : un voyageur par siège ! Puis appuie sur Départ.' : 'Le wagon a ' + s + ' sièges. Fais monter un voyageur par siège, puis appuie sur Départ.';
+    d.txt = deja ? 'Il reste des sièges vides dans le wagon. Touche les voyageurs pour les faire monter : un par siège ! Puis appuie sur Départ.' : 'Le wagon a ' + s + ' sièges. Touche les voyageurs pour les faire monter : un par siège ! Puis appuie sur Départ.';
     d.savoir = 'Bravo ! ' + s + ' sièges, ' + s + ' voyageurs : autant de voyageurs que de sièges.';
     return finir(d);
   };
 
   // le ticket et les bons gestes
-  var GESTES = [{ img: 'gPorte', mot: 'Je laisse descendre les voyageurs avant de monter.', bac: 'oui' }, { img: 'gBarre', mot: 'Je me tiens bien à la barre.', bac: 'oui' }, { img: 'gCoeur', mot: 'Je laisse mon siège à la mamie fatiguée.', bac: 'oui' },
-    { img: 'ticket', mot: 'Je composte mon ticket.', bac: 'oui' }, { img: 'gChut', mot: 'Je parle doucement.', bac: 'oui' }, { img: 'gMain', mot: 'Je donne la main sur le quai.', bac: 'oui' },
+  var GESTES = [{ img: 'gPorte', mot: 'Je laisse descendre les voyageurs avant de monter.', bac: 'oui' }, { img: 'gBarre', mot: 'Je me tiens bien à la barre.', bac: 'oui' }, { img: 'gCoeur', mot: 'Je laisse mon siège à une personne fatiguée.', bac: 'oui' },
+    { img: 'ticket', mot: 'Je composte mon ticket.', bac: 'oui' }, { img: 'gChut', mot: 'Je parle doucement.', bac: 'oui' }, { img: 'gMain', mot: 'Je donne la main à un adulte sur le quai.', bac: 'oui' },
     { img: 'gPousse', mot: 'Je pousse tout le monde pour monter le premier.', bac: 'non' }, { img: 'gCourir', mot: 'Je cours sur le quai.', bac: 'non' }, { img: 'gPieds', mot: 'Je mets mes pieds sur le siège.', bac: 'non' },
     { img: 'gCri', mot: 'Je crie très fort dans le wagon.', bac: 'non' }, { img: 'gBord', mot: 'Je m’approche tout au bord du quai.', bac: 'non' }, { img: 'gPapier', mot: 'Je jette mon papier par terre.', bac: 'non' }];
   M.GESTES = GESTES;
   M.GEN.geste = function (rnd, vus, p) {
     var d;
     if (p.q === 'composter') {
-      d = { t: 'choix', vue: { sorte: 'image', img: 'ticket' }, txt: 'Avant de monter, on composte son ticket. Où glisses-tu ton ticket ?', savoir: 'Oui ! Le ticket va dans le composteur : bip, tu peux voyager !' };
+      d = { t: 'choix', vue: { sorte: 'image', img: 'ticket' }, txt: 'Avant de monter, on composte son ticket. Touche la machine où l’on glisse son ticket.', savoir: 'Oui ! Le ticket va dans le composteur : bip, tu peux voyager !' };
       d.rep = melange([{ img: 'composteur', mot: 'composteur', ok: true }, { img: 'poubelle', mot: 'poubelle', aide: 'Non, pas à la poubelle : tu en as besoin pour voyager !' }, { img: 'boite', mot: 'boîte aux lettres', aide: 'La boîte aux lettres, c’est pour le courrier. Cherche la machine à tickets.' }], rnd);
     } else if (p.q === 'quai') {
-      d = { t: 'choix', txt: 'Le métro arrive. Où Pistache doit-elle attendre ?', savoir: 'Oui ! On attend derrière la bande jaune, loin du bord du quai.' };
+      d = { t: 'choix', txt: 'Le métro arrive. Où Pistache doit-elle attendre ? Touche la bonne image.', savoir: 'Oui ! On attend derrière la bande jaune, loin du bord du quai, en donnant la main à un adulte.' };
       d.rep = melange([{ img: 'quaiBon', mot: 'derrière la bande', ok: true }, { img: 'quaiBord', mot: 'au bord', aide: 'Trop près du bord, c’est dangereux ! On reste derrière la bande jaune.' }], rnd);
     } else {
       vus.gestes = vus.gestes || {};
       var libres = GESTES.filter(function (g) { return !vus.gestes[g.img]; }), oui = melange(libres.filter(function (g) { return g.bac === 'oui'; }), rnd), non = melange(libres.filter(function (g) { return g.bac === 'non'; }), rnd);
       var cartes = melange(oui.slice(0, 2).concat(non.slice(0, 2)), rnd);
       cartes.forEach(function (c) { vus.gestes[c.img] = 1; });
-      d = { t: 'tri', cartes: cartes, bacs: [{ id: 'oui', img: 'oui', mot: 'Bon geste' }, { id: 'non', img: 'non', mot: 'Pas bien' }], txt: 'Est-ce un bon geste dans le métro ? Range chaque carte.', aide: 'Réfléchis : est-ce gentil et prudent pour tout le monde ?', savoir: 'Bravo ! Avec de bons gestes, tout le monde voyage bien.' };
+      d = { t: 'tri', cartes: cartes, bacs: [{ id: 'oui', img: 'oui', mot: 'Bon geste' }, { id: 'non', img: 'non', mot: 'Pas bien' }], txt: 'Est-ce un bon geste dans le métro ? Si oui, touche la coche verte. Sinon, touche la croix rouge.', aide: 'Réfléchis : est-ce gentil et prudent pour tout le monde ?', savoir: 'Bravo ! Avec de bons gestes, tout le monde voyage bien.' };
     }
     return finir(d);
   };
 
   // les pictogrammes de la station
   var PICTOS = [{ id: 'pSortie', q: 'Pistache veut sortir de la station. Touche le panneau de la sortie.', le: 'le panneau de la sortie' }, { id: 'pToilettes', q: 'Pistache a envie de faire pipi. Touche le panneau des toilettes.', le: 'le panneau des toilettes' },
-    { id: 'pAscenseur', q: 'Une maman arrive avec une poussette. Touche le panneau de l’ascenseur.', le: 'le panneau de l’ascenseur' }, { id: 'pEscalier', q: 'Pistache veut monter à pied. Touche le panneau de l’escalier.', le: 'le panneau de l’escalier' },
+    { id: 'pAscenseur', q: 'Un papa arrive avec une poussette. Touche le panneau de l’ascenseur.', le: 'le panneau de l’ascenseur' }, { id: 'pEscalier', q: 'Pistache veut monter à pied. Touche le panneau de l’escalier.', le: 'le panneau de l’escalier' },
     { id: 'pBillets', q: 'Pistache n’a plus de ticket. Touche le panneau du guichet des billets.', le: 'le panneau des billets' }, { id: 'pInfo', q: 'Pistache est perdue, elle veut demander son chemin. Touche le panneau des renseignements.', le: 'le panneau des renseignements' },
     { id: 'pPoubelle', q: 'Pistache a fini son goûter. Touche le panneau de la poubelle.', le: 'le panneau de la poubelle' }];
   M.PICTOS = PICTOS;
@@ -608,7 +608,7 @@
       manches: [g('transport', { q: 'nomme' }), g('transport', { q: 'nomme' }), g('transport', { q: 'devinette' }), g('transport', { q: 'son' }), g('transport', { q: 'devinette', n: 4 }), g('transport', { q: 'son', n: 4 })] },
     { id: 'suivre', nom: 'Suis la ligne', ico: 'icoLigne', teinte: '#f7a8b8', retenir: 'Chaque ligne a sa couleur : on la suit du doigt jusqu’à sa station.',
       manches: [g('suivre', { n: 2, croix: 1 }), g('suivre', { n: 3, croix: 2 }), g('suivre', { n: 3, croix: 3 }), g('suivre', { n: 4, croix: 3 })] },
-    { id: 'rame', nom: 'La bonne rame', ico: 'rame', teinte: '#9ad0f5', retenir: 'Avant de monter, on regarde la couleur de la rame et sa destination.',
+    { id: 'rame', nom: 'La bonne rame', ico: 'rame', teinte: '#9ad0f5', retenir: 'Avant de monter, on regarde la couleur de la ligne et la destination de la rame.',
       manches: [g('rame', { q: 'couleur', n: 3 }), g('rame', { q: 'couleur', n: 4 }), g('rame', { q: 'icone', n: 3 }), g('rame', { q: 'icone', n: 4 })] },
     { id: 'arrets', nom: 'Compte les arrêts', ico: 'icoArrets', teinte: '#b5e3a1', retenir: 'Pour descendre au bon endroit, on compte les arrêts : un, deux, trois…',
       manches: [g('arrets', { n: [2, 3], voix: true }), g('arrets', { n: [3, 4], voix: true }), g('arrets', { n: [2, 4, 5] }), g('arrets', { n: [3, 4, 5] })] },
@@ -628,7 +628,7 @@
       manches: [g('trajet', { but: 'chg', chg: 0 }), g('trajet', { but: 'chg', chg: 1 }), g('trajet', { but: 'chg', chg: 1, minPas: 4 })] },
     { id: 'corr2', nom: 'Deux correspondances', ico: 'icoCorr2', teinte: '#f7a8b8', retenir: 'Avant de partir, on prépare son itinéraire : quelles lignes, et où changer.',
       manches: [g('trajet', { but: 'chg', chg: 1, minPas: 4 }), g('trajet', { but: 'chg', chg: 2 }), g('trajet', { but: 'chg', chg: 2, minPas: 5 })] },
-    { id: 'court', nom: 'Le plus court', ico: 'icoCourt', teinte: '#b5e3a1', retenir: 'Le chemin le plus court passe par le moins de stations, même s’il faut changer de ligne.',
+    { id: 'court', nom: 'Le plus court', ico: 'icoCourt', teinte: '#b5e3a1', retenir: 'Ici, le chemin le plus court est celui qui a le moins d’arrêts, même s’il faut changer de ligne.',
       manches: [g('trajet', { but: 'pas' }), g('trajet', { but: 'pas' }), g('trajet', { but: 'pas' })] },
     { id: 'rapide', nom: 'Le plus rapide', ico: 'icoChrono', teinte: '#d6c1f2', retenir: 'Le chemin le plus rapide n’est pas toujours le plus court : on additionne les minutes.',
       manches: [g('trajet', { but: 'min' }), g('trajet', { but: 'min' }), g('trajet', { but: 'min' })] },

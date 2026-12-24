@@ -270,10 +270,10 @@
       if (d.but === 'max') {
         var m = Math.max.apply(null, reglagesAile(d).map(function (k) { return A.portance(k.v, k.angle, k.forme); }));
         if (L >= m) return { ok: true };
-        return { ok: false, aide: fr(S.angle > A.AILE.decroche ? "Trop inclinée, l'aile décroche : l'air ne la suit plus et la portance s'effondre. Redresse-la." : "La flèche verte peut encore grandir. Incline un peu plus l'aile.") };
+        return { ok: false, aide: fr(S.angle > A.AILE.decroche ? "Trop inclinée, l'aile décroche : l'air ne la suit plus et la portance s'effondre. Incline-la moins." : "La flèche verte peut encore grandir. Incline un peu plus l'aile.") };
       }
       if (L > d.poids) return { ok: true };
-      if (S.angle > A.AILE.decroche) return { ok: false, aide: fr("L'aile est trop inclinée : l'air ne la suit plus, elle décroche. Redresse-la un peu.") };
+      if (S.angle > A.AILE.decroche) return { ok: false, aide: fr("L'aile est trop inclinée : l'air ne la suit plus, elle décroche. Incline-la un peu moins.") };
       return { ok: false, aide: fr('La portance (flèche verte) est encore plus petite que le poids (flèche rouge). ' + (d.libre.v && S.v < A.AILE.vmax ? 'Fais souffler le vent plus fort.' : d.libre.angle && S.angle < A.AILE.decroche ? "Incline un peu plus l'aile." : d.libre.forme ? "Essaie l'autre forme d'aile." : 'Change les réglages.')) };
     },
     solution: function (d) {
@@ -290,7 +290,7 @@
     juge: function (d, S) {
       var v = compare(S.L, d.W), h = compare(S.T, d.D), a = [];
       if (v === d.but.v && h === d.but.h) return { ok: true };
-      if (v !== d.but.v) a.push(v === '>' ? "L'avion monte : la portance est plus grande que le poids." : v === '<' ? "L'avion descend : la portance est plus petite que le poids." : "L'avion reste à la même hauteur : portance et poids sont égaux.");
+      if (v !== d.but.v) a.push(v === '>' ? "L'avion se met à monter : la portance est plus grande que le poids." : v === '<' ? "L'avion se met à descendre : la portance est plus petite que le poids." : "L'avion reste à la même hauteur : portance et poids sont égaux.");
       if (h !== d.but.h) a.push(h === '>' ? "Il accélère : la poussée est plus grande que la traînée." : h === '<' ? "Il ralentit : la poussée est plus petite que la traînée." : 'Sa vitesse ne change pas : poussée et traînée sont égales.');
       return { ok: false, aide: fr(a.join(' ')) };
     },
@@ -395,8 +395,8 @@
   };
   F.chute = function (r) {
     var o = function (k) { return { id: k, nom: fr(A.OBJETS[k].nom), t: A.OBJETS[k].t }; };
-    var t = [
-      { a: pris(['caillou', 'bille'], r), b: 'plume', q: 'premier', mot: "Le caillou tombe tout droit. La plume est légère et large : l'air la retient." },
+    var lourd = pris(['caillou', 'bille'], r), t = [
+      { a: lourd, b: 'plume', q: 'premier', mot: maj(A.OBJETS[lourd].nom) + " tombe tout droit. La plume est légère et large : l'air la retient." },
       { a: 'pomme', b: 'feuille', q: 'dernier', mot: "La feuille est légère et plate : l'air la freine, elle se balance en tombant." },
       { a: 'helium', b: pris(['caillou', 'pomme'], r), q: 'monte', mot: "Ce ballon est rempli d'un gaz plus léger que l'air : il monte !" },
       { a: 'boule', b: 'papier', q: 'premier', mot: "C'est le même papier ! Mais la feuille plate est large : l'air la freine plus." },
@@ -427,7 +427,7 @@
       var obj = ech.map(function (e, i) { return { id: 'v' + i, v: e, ech: e, img: 'valise', coul: coul[i], nom: 'une valise' }; });
       return {
         type: 'ranger', decor: 'tapis', sens: p[1], objets: melangePasTrie(obj, r, function (o) { return o.v; }), bouts: p[1] > 0 ? ['petit', 'grand'] : ['grand', 'petit'],
-        dit: fr((k === 0 ? 'Les valises partent en voyage ! ' : '') + (p[1] > 0 ? 'Range-les de la plus petite à la plus grande.' : 'Cette fois, de la plus grande à la plus petite.')),
+        dit: fr((k === 0 ? 'Les valises partent en voyage ! ' : '') + (p[1] > 0 ? 'Range-les de la plus petite à la plus grande.' + (k === 0 ? ' Quand tu as fini, touche la coche.' : '') : 'Cette fois, de la plus grande à la plus petite.')),
         aide: fr(p[1] > 0 ? 'Regarde bien : chaque valise doit être plus grande que celle d\'avant.' : 'Regarde bien : chaque valise doit être plus petite que celle d\'avant.'), vide: 'Il reste des valises à poser sur le tapis.', mot: ''
       };
     });
@@ -474,12 +474,12 @@
       { v: 2, angle: 5, forme: 'bombee', libre: { v: true }, poids: pris([40, 45, 50], r), but: 'porte', dit: "Voici une aile dans la soufflerie. Fais souffler le vent de plus en plus vite, jusqu'à ce que l'aile se soulève. Puis valide.", mot: "Plus l'air passe vite, plus il pousse l'aile vers le haut : cette force s'appelle la portance." },
       { v: 6, angle: 0, forme: 'plate', libre: { angle: true }, poids: 40, but: 'porte', dit: "Le vent ne peut pas souffler plus fort. Incline l'aile pour qu'elle porte… mais pas trop !", mot: "L'aile inclinée dévie l'air vers le bas. En retour, l'air pousse l'aile vers le haut." },
       { v: 7, angle: 5, forme: 'plate', libre: { forme: true }, poids: p3, but: 'porte', dit: "Même vent, même inclinaison. Change la forme de l'aile pour qu'elle se soulève.", mot: "L'aile bombée dévie mieux l'air vers le bas : elle porte plus. C'est la forme des ailes d'avion… et d'oiseau !" },
-      { v: 8, angle: 5, forme: 'bombee', libre: { angle: true }, poids: 0, but: 'max', dit: "Cherche l'inclinaison qui donne la plus grande portance : la flèche verte la plus longue. Essaie toutes les positions.", mot: "Au-delà de 15 degrés, l'air ne suit plus le dessus de l'aile : elle décroche. Les pilotes font très attention à cela." },
+      { v: 8, angle: 5, forme: 'bombee', libre: { angle: true }, poids: 0, but: 'max', dit: "Cherche l'inclinaison qui donne la plus grande portance : la flèche verte la plus longue. Essaie toutes les positions.", mot: "Au-delà de 15 degrés environ, l'air ne suit plus le dessus de l'aile : elle décroche. Les pilotes font très attention à cela." },
       { v: 4, angle: 0, forme: 'plate', libre: { v: true, angle: true, forme: true }, poids: p5, but: 'porte', dit: "Un gros avion, très lourd ! Règle le vent, l'inclinaison et la forme pour que l'aile le soulève.", mot: "Vitesse, inclinaison, forme : voilà les trois secrets de l'aile. C'est pour cela qu'un avion doit rouler vite avant de décoller." }
     ].map(function (d) { d.type = 'aile'; d.libre = { v: !!d.libre.v, angle: !!d.libre.angle, forme: !!d.libre.forme }; d.dit = fr(d.dit); d.mot = fr(d.mot); return d; });
   };
   A.FORCES = {
-    portance: { nom: 'la portance', dit: "La portance pousse l'avion vers le haut : c'est l'air sous les ailes qui le porte." },
+    portance: { nom: 'la portance', dit: "La portance pousse l'avion vers le haut : c'est l'air dévié par les ailes qui le porte." },
     poids: { nom: 'le poids', dit: "Le poids tire l'avion vers le bas : c'est la Terre qui l'attire." },
     poussee: { nom: 'la poussée', dit: "La poussée fait avancer l'avion : elle vient des moteurs." },
     trainee: { nom: 'la traînée', dit: "La traînée retient l'avion vers l'arrière : c'est l'air qui le freine." }
@@ -491,10 +491,10 @@
       objets: melange(Object.keys(A.FORCES), r).map(function (k) { return { id: k, texte: fr(maj(A.FORCES[k].nom.replace(/^(la |le )/, ''))), nom: fr(A.FORCES[k].nom), bac: k, dit: fr(A.FORCES[k].dit) }; })
     }];
     [
-      { but: { v: '>', h: '=' }, dit: "Fais monter l'avion sans changer sa vitesse. Règle la portance et la poussée, puis valide.", mot: "Portance plus grande que le poids : l'avion monte." },
+      { but: { v: '>', h: '=' }, dit: "L'avion doit se mettre à monter, sans changer de vitesse. Règle la portance et la poussée, puis valide.", mot: "Quand la portance devient plus grande que le poids, l'avion se met à monter." },
       { but: { v: '=', h: '=' }, dit: "Vol tout droit, à vitesse constante : équilibre les quatre forces.", mot: "Quand les forces s'équilibrent deux à deux, l'avion vole tout droit sans changer de vitesse." },
       { but: { v: '=', h: '>' }, dit: "Fais accélérer l'avion, sans monter ni descendre.", mot: "Poussée plus grande que la traînée : l'avion accélère." },
-      { but: { v: '<', h: '<' }, dit: "On arrive ! Fais descendre l'avion et ralentis-le en même temps.", mot: "Moins de portance que de poids, moins de poussée que de traînée : l'avion descend en ralentissant." }
+      { but: { v: '<', h: '<' }, dit: "On arrive ! L'avion doit se mettre à descendre et ralentir en même temps.", mot: "Moins de portance que de poids, moins de poussée que de traînée : l'avion se met à descendre et ralentit." }
     ].forEach(function (x) {
       var d = { type: 'forces', W: entre(3, 7, r), D: entre(3, 7, r), but: x.but, dit: fr(x.dit), mot: fr(x.mot) }, k = 0;
       do { d.L0 = entre(2, 8, r); d.T0 = entre(2, 8, r); k++; } while (R.forces.juge(d, { L: d.L0, T: d.T0 }).ok || (k < 40 && (d.L0 === d.W || d.T0 === d.D)));
@@ -522,7 +522,7 @@
     t.push({ type: 'lancer', modele: 'planeur', zone: zone('planeur', 1.5, function (k) { return k.dist >= 4; }), angle0: 60, force0: 5, dit: fr("Voici le planeur, aux ailes larges : il porte bien, mais l'air le freine plus. Fais-le atterrir dans la zone verte."), mot: fr("Les ailes larges du planeur le portent bien, mais l'air le freine davantage.") });
     t.push({ type: 'lancer', modele: 'fleche', zone: zone('fleche', 1, function (k) { return k.dist >= 3 && k.dist <= loin[4]; }), angle0: 0, force0: 1, dit: fr("Lancer de précision avec la flèche : la zone verte est toute petite. Essaie, observe, et recommence."), mot: fr('En plein dans la zone ! Un pilote règle, essaie et corrige.') });
     var a0 = pris([10, 20, 30], r), f0 = pris([3, 4, 5], r);
-    t.push({ type: 'lancer', modele: pris(['fleche', 'planeur'], r), lire: true, zone: [0, 99], angle0: a0, force0: f0, dit: fr("Lance l'avion, puis mesure : à combien de mètres s'est-il posé ? Lis le nombre le plus proche sur la règle."), mot: fr('Bien mesuré ! Les records se mesurent ainsi, du lanceur au nez de l\'avion.') });
+    t.push({ type: 'lancer', modele: pris(['fleche', 'planeur'], r), lire: true, zone: [0, 99], angle0: a0, force0: f0, dit: fr("Lance l'avion, puis mesure : à combien de mètres s'est-il posé ? Lis le nombre le plus proche sur la règle."), mot: fr('Bien mesuré ! On mesure depuis les pieds du lanceur jusqu\'au nez de l\'avion.') });
     return t;
   };
   F.parachute = function (r) {
@@ -544,7 +544,7 @@
     var j = function () { return entre(-1, 1, r) * 10; }, a = j(), gauche = r() < 0.5;
     var t = [
       { x0: 50, etapes: [{ y: [210 + a, 300 + a], tenir: 2 }], dit: "Le brûleur chauffe l'air du ballon : regarde le thermomètre. Monte entre les deux lignes et restes-y 2 secondes.", mot: "L'air chaud prend plus de place : il est plus léger que l'air froid qui l'entoure, alors le ballon monte." },
-      { x0: 50, soupape: true, etapes: [{ y: [340, 430], tenir: 1 }, { poser: true, vmax: 14 }], dit: "Monte dans la bande du haut, puis pose-toi en douceur. La soupape laisse sortir l'air chaud pour descendre ; un peu de flamme freine la descente.", mot: "Quand l'air du ballon refroidit, il redevient lourd et le ballon descend." },
+      { x0: 50, soupape: true, etapes: [{ y: [340, 430], tenir: 1 }, { poser: true, vmax: 14 }], dit: "Monte dans la bande du haut, puis pose-toi en douceur. La soupape laisse sortir l'air chaud pour descendre ; un peu de flamme freine la descente.", mot: "Quand l'air du ballon refroidit, il redevient plus lourd et le ballon descend." },
       { x0: 12, soupape: true, vents: [{ de: 220, a: 999, v: 9 }], montagne: { x: 48, l: 17, h: 170 + a }, etapes: [{ poser: true, vmax: 16, x: [72, 92] }], dit: "Une montgolfière n'a pas de volant ! Monte chercher le vent, là-haut, pour passer la montagne, puis pose-toi sur la cible.", mot: "Le pilote ne peut que monter ou descendre : c'est le vent qui emporte le ballon." },
       { x0: 55, soupape: true, vents: [{ de: 150, a: 220, v: 6 }, { de: 220, a: 999, v: -10 }], etapes: [{ poser: true, vmax: 16, x: [12, 34] }], dit: "Le vent ne souffle pas dans le même sens à toutes les hauteurs. Regarde les flèches, choisis ta hauteur, et pose-toi sur la cible.", mot: "Les vrais pilotes font ainsi : ils changent de hauteur pour trouver un vent qui va du bon côté." },
       { x0: 50, soupape: true, vents: [{ de: 150, a: 230, v: gauche ? -6 : 6 }, { de: 230, a: 999, v: gauche ? 10 : -10 }], etapes: [{ x: gauche ? [8, 30] : [70, 92], y: [30, 120], tenir: 0.6 }, { poser: true, vmax: 16, x: gauche ? [68, 90] : [10, 32] }], dit: "Grand voyage : va d'abord toucher l'étoile, puis pose-toi sur la cible, de l'autre côté.", mot: 'Quel pilote ! Tu sais lire le vent.' }
@@ -599,7 +599,7 @@
     }
     var t = [], d;
     t.push({ type: 'ranger', decor: 'radar', sens: 1, bouts: ['un', 'fin'], objets: avions(3), dit: "Trois avions veulent se poser, mais un seul à la fois ! Le plus proche de l'aéroport passe en premier. Range-les dans l'ordre d'atterrissage.", aide: "Regarde les distances : le plus petit nombre de kilomètres d'abord.", vide: 'Il reste des avions à placer.', mot: "Chacun son tour : c'est le contrôleur qui donne l'ordre d'atterrissage." });
-    d = vent([pris([0, 45, 90, 135], r)]); d.dit = "Regarde la manche à air : elle montre d'où vient le vent. Un avion décolle toujours face au vent. Touche l'avion bien placé."; d.mot = "Face au vent, l'air passe plus vite sur les ailes : l'avion décolle sur une plus courte distance."; t.push(d);
+    d = vent([pris([0, 45, 90, 135], r)]); d.dit = "Regarde la manche à air : le vent entre par le grand bout et ressort par le petit. Un avion décolle face au vent. Touche l'avion bien placé."; d.mot = "Face au vent, l'air passe plus vite sur les ailes : l'avion décolle sur une plus courte distance."; t.push(d);
     d = vent(pris([[0, 90], [45, 135]], r)); d.dit = "Deux pistes se croisent. Quel avion décollera face au vent ? Touche-le."; d.mot = "On atterrit aussi face au vent : l'avion touche le sol moins vite et freine plus court."; t.push(d);
     t.push({ type: 'ranger', decor: 'radar', sens: 1, bouts: ['un', 'fin'], objets: avions(4, true), dit: "Alerte ! Un avion n'a presque plus de carburant : il passe avant tout le monde. Ensuite, du plus proche au plus loin.", aide: "D'abord l'avion au voyant rouge, puis du plus petit nombre de kilomètres au plus grand.", vide: 'Il reste des avions à placer.', mot: "Un avion en difficulté est toujours prioritaire." });
     var besoins = melange([[500, 'petit'], [800, 'petit'], [1000, 'petit'], [1800, 'gros'], [2400, 'gros'], [2800, 'gros']], r).slice(0, 4);

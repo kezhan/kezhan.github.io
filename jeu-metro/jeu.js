@@ -471,7 +471,7 @@
     rendre: function (d, garde) {
       var S = jeu.S, m = M.mesure(d.R, S.ch, d.coupe);
       bas.innerHTML = '<div class="etat"><span class="legende"><i class="de">D</i>' + d.R.st[d.de].nom + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" fill="none"/></svg><i class="vers">A</i>' + d.R.st[d.vers].nom + '</span>' +
-        '<span class="compteurs"><b' + (d.but === 'pas' ? ' class="vise"' : '') + '>' + pl(m.pas, 'station') + '</b><b' + (d.but === 'chg' ? ' class="vise"' : '') + '>' + pl(m.chg, 'changement') + '</b>' + (d.min ? '<b class="vise">' + m.min + '\u00a0min</b>' : '') + '</span>' +
+        '<span class="compteurs"><b' + (d.but === 'pas' ? ' class="vise"' : '') + '>' + pl(m.pas, 'arrêt') + '</b><b' + (d.but === 'chg' ? ' class="vise"' : '') + '>' + pl(m.chg, 'changement') + '</b>' + (d.min ? '<b class="vise">' + m.min + '\u00a0min</b>' : '') + '</span>' +
         '<button type="button" class="btn clair petit" id="annuler"' + (S.ch.length < 2 || jeu.gagnee ? ' disabled' : '') + '>Effacer</button></div>';
       scene.innerHTML = vuePlan(d, { boutons: true, chemin: S.ch, de: d.de, vers: d.vers, min: d.min, coupe: d.coupe });
       if (garde !== undefined) { var f = $('.st[data-s="' + garde + '"]', scene); if (f) f.focus({ preventScroll: true }); }

@@ -19,7 +19,7 @@
       { id: 'pomme', img: 'pomme', x: 102, y: 45, s: 16, mot: 'La pomme', dit: 'La pomme, miam ! Pas de danger.' },
       { id: 'doudou', img: 'doudou', x: 8, y: 78, s: 20, m: 'r', mot: 'Le doudou', dit: 'Le doudou est tout doux. Pas de danger.' },
       { id: 'cubes', img: 'cubes', x: 94, y: 78, s: 18, m: 'r', mot: 'Les cubes', dit: 'Les cubes, c’est pour jouer. Pas de danger.' },
-      { id: 'plante', img: 'plante', x: 92, y: 74, s: 20, m: 'c', mot: 'La plante', dit: 'La plante verte ne risque rien ici. Pas de danger.' }
+      { id: 'plante', img: 'plante', x: 92, y: 74, s: 20, m: 'c', mot: 'La plante', dit: 'La plante verte, on la regarde sans la goûter. Pas de danger ici.' }
     ] },
     sdb: { nom: 'la salle de bain', haut: [6, 4], objets: [
       { id: 'robinet', img: 'robinet', x: 3, y: 31, s: 20, d: 1, m: 'c', mot: 'Le robinet d’eau chaude', dit: 'L’eau très chaude brûle la peau. Un adulte règle la température avant le bain.' },
@@ -66,7 +66,7 @@
       { id: 'tondeuse', img: 'tondeuse', x: 99, y: 44, s: 20, d: 1, mot: 'La tondeuse', dit: 'La lame de la tondeuse coupe. On ne s’en approche jamais quand elle tourne.' },
       { id: 'rateau', img: 'rateau', x: 34, y: 56, s: 18, d: 1, mot: 'Le râteau', dit: 'Un râteau posé dents en l’air : on peut marcher dessus. On le range debout, dents contre le mur.' },
       { id: 'ballon', img: 'ballon', x: 12, y: 80, s: 17, mot: 'Le ballon', dit: 'Le ballon, c’est pour jouer. Pas de danger.' },
-      { id: 'fleur', img: 'fleur', x: 102, y: 78, s: 17, mot: 'La fleur', dit: 'La jolie fleur ne fait de mal à personne. Pas de danger.' }
+      { id: 'fleur', img: 'fleur', x: 102, y: 78, s: 17, mot: 'La fleur', dit: 'La jolie fleur, on la regarde sans la goûter. Pas de danger ici.' }
     ] }
   };
   M.objetsDe = function (piece, mode) { var c = mode === 'ranger' ? 'r' : 'c'; return M.PIECES[piece].objets.filter(function (o) { return !o.m || o.m === c; }); };
@@ -168,7 +168,7 @@
     { img: 'lampe', nom: 'La lampe', pour: 'voir dans le noir et la fumée', savoir: 'Dans la fumée, on ne voit presque rien : chaque pompier porte une lampe.' },
     { img: 'gyro', nom: 'Le gyrophare et la sirène', pour: 'demander le passage sur la route', savoir: 'Lumière bleue et sirène : les autres véhicules s’écartent pour laisser passer les secours.' },
     { img: 'gants', nom: 'Les gants', pour: 'protéger les mains de la chaleur', savoir: 'Les gants des pompiers résistent à la chaleur et aux coupures.' },
-    { img: 'extincteur', nom: 'L’extincteur', pour: 'éteindre un tout petit début de feu', savoir: 'L’extincteur sert aux adultes, sur un tout petit feu qui démarre. Sinon, on sort et on appelle le 18.' }
+    { img: 'extincteur', nom: 'L’extincteur', pour: 'éteindre un tout petit feu sans tuyau', savoir: 'L’extincteur sert aux adultes, sur un tout petit feu qui démarre. Sinon, on sort et on appelle le 18.' }
   ];
 
   /* ═════════════════════════ 4 ANS ═════════════════════════ */
@@ -198,7 +198,7 @@
     retenir: 'Ce qui brûle, coupe ou empoisonne : je n’y touche pas, et j’appelle un adulte.',
     manches: [
       { t: 'tri', n: 4, bacs: BACS_DANGER, items: DANGER, txt: 'Danger, ou pas de danger ?',
-        dire: 'Regarde bien l’objet. Si tu peux jouer avec, touche le pouce vert. Si c’est dangereux, touche la main rouge.', savoir: 'Bravo ! Tu sais reconnaître ce qui est dangereux.' },
+        dire: 'Regarde bien l’objet. S’il n’est pas dangereux, touche le pouce vert. S’il est dangereux, touche la main rouge.', savoir: 'Bravo ! Tu sais reconnaître ce qui est dangereux.' },
       { t: 'tri', n: 5, bacs: BACS_DANGER, items: DANGER, txt: 'Encore ! Danger, ou pas de danger ?', dire: 'Encore ! Le pouce vert : pas de danger. La main rouge : danger.', savoir: 'Bien vu ! Ce qui brûle, ce qui coupe, ce qui empoisonne : danger.' },
       { t: 'tri', n: 6, bacs: BACS_DANGER, items: DANGER, txt: 'Les derniers ! Danger, ou pas de danger ?', dire: 'Les derniers ! Le pouce vert, ou la main rouge ?', savoir: 'Tu as l’œil d’un vrai pompier !' },
       { t: 'choix', img: 'allumettes', txt: 'Tu trouves quelque chose de dangereux. Que fais-tu ?',
@@ -300,11 +300,11 @@
     retenir: 'Un danger ? Je ne touche pas, je ne me cache pas : j’appelle très fort un adulte.',
     manches: [
       appel('allumettes', 'Tu trouves des allumettes par terre. Que fais-tu ?', 'J’appelle un adulte', [['toucher', 'Je joue avec', 'Non, les allumettes peuvent mettre le feu. On n’y touche pas : on appelle un adulte.']], 'Je n’y touche pas, et j’appelle un adulte.'),
-      appel('fumee', 'Ça sent la fumée dans la maison. Que fais-tu ?', 'J’appelle très fort un adulte', [['cacher', 'Je me cache sous mon lit', 'On ne se cache jamais : les grands doivent te trouver tout de suite. On appelle très fort un adulte.']], 'De la fumée ? J’appelle très fort un adulte, et je ne me cache jamais.'),
+      appel('fumee', 'Ça sent la fumée dans la maison. Que fais-tu ?', 'J’appelle très fort un adulte', [['cacher', 'Je me cache sous mon lit', 'On ne se cache jamais : les grands doivent te trouver tout de suite. On appelle très fort un adulte.']], 'De la fumée ? J’appelle très fort un adulte, et on sort ensemble. Je ne me cache jamais.'),
       appel('verreCasse', 'Un verre est tombé. Il est cassé. Que fais-tu ?', 'Je ne bouge pas, j’appelle un adulte', [['toucher', 'Je ramasse les morceaux', 'Non, le verre cassé coupe. On ne touche pas : on appelle un adulte.']], 'Le verre cassé coupe. C’est un adulte qui le ramasse.'),
-      appel('medicaments', 'Tu trouves des pilules. On dirait des bonbons. Que fais-tu ?', 'Je les montre à un adulte', [['pomme', 'Je les goûte', 'Surtout pas ! Ce ne sont pas des bonbons. On n’y goûte pas : on appelle un adulte.']], 'Les médicaments ne sont pas des bonbons. C’est un adulte qui les donne.'),
-      appel('casserole', 'La casserole fume très fort, et personne n’est là. Que fais-tu ?', 'J’appelle très fort un adulte', [['toucher', 'Je prends la casserole', 'Non, la casserole brûle. On n’y touche pas : on appelle très fort un adulte.'], ['cacher', 'Je me cache', 'On ne se cache jamais. On appelle très fort un adulte.']], 'Je ne touche à rien, et j’appelle très fort un adulte.'),
-      appel('detecteur', 'Bip, bip, bip ! Le détecteur de fumée sonne très fort. Que fais-tu ?', 'Je vais vite voir un adulte', [['cacher', 'Je me cache sous la couette', 'On ne se cache jamais quand ça sonne. On va vite voir un adulte.'], ['cubes', 'Je continue à jouer', 'Non, ce bruit dit : attention ! On va vite voir un adulte.']], 'Quand le détecteur sonne, je vais tout de suite voir un adulte.')
+      appel('medicaments', 'Tu trouves des pilules. On dirait des bonbons. Que fais-tu ?', 'Je n’y touche pas, j’appelle un adulte', [['gouter', 'Je les goûte', 'Surtout pas ! Ce ne sont pas des bonbons. On n’y goûte pas : on appelle un adulte.']], 'Les médicaments ne sont pas des bonbons. C’est un adulte qui les donne.'),
+      appel('casserole', 'La casserole fume très fort, et tu es seul dans la cuisine. Que fais-tu ?', 'J’appelle très fort un adulte', [['toucher', 'Je prends la casserole', 'Non, la casserole brûle. On n’y touche pas : on appelle très fort un adulte.'], ['cacher', 'Je me cache', 'On ne se cache jamais. On appelle très fort un adulte.']], 'Je ne touche à rien, je m’éloigne, et j’appelle très fort un adulte.'),
+      appel('detecteur', 'Bip, bip, bip ! Le détecteur de fumée sonne très fort. Que fais-tu ?', 'Je vais vite voir un adulte', [['cacher', 'Je me cache sous la couette', 'On ne se cache jamais quand ça sonne. On va vite voir un adulte.'], ['cubes', 'Je continue à jouer', 'Non, ce bruit dit : attention ! On va vite voir un adulte.']], 'Quand le détecteur sonne, je vais tout de suite voir un adulte, et on sort ensemble.')
     ]
   });
 
@@ -312,7 +312,7 @@
     id: 'lance', nom: 'La lance à eau', ico: 'lance', teinte: '#d3ecfb',
     retenir: 'Ce sont les pompiers qui éteignent le feu. Moi, je sors et j’appelle un adulte.',
     manches: [
-      { t: 'lance', cibles: 3, txt: 'À l’entraînement ! Arrose les flammes en carton.', dire: 'C’est l’entraînement des pompiers ! Vise les flammes en carton, et arrose-les jusqu’à ce qu’elles disparaissent.', savoir: 'Bien visé ! Les pompiers arrosent le bas des flammes.' },
+      { t: 'lance', cibles: 3, txt: 'À l’entraînement ! Arrose les flammes en carton.', dire: 'C’est l’entraînement des pompiers ! Pose ton doigt sur les flammes en carton, et arrose-les jusqu’à ce qu’elles disparaissent.', savoir: 'Bien visé ! Les pompiers arrosent le bas des flammes.' },
       { t: 'lance', cibles: 4, bouge: 1, txt: 'Attention, elles bougent ! Arrose-les toutes.', savoir: 'Bravo ! Tu vises comme un vrai pompier.' },
       { t: 'lance', cibles: 5, bouge: 1, txt: 'Les dernières ! Arrose les cinq flammes.', savoir: 'Tout est éteint ! À la maison, on n’éteint jamais un feu tout seul : on sort et on appelle un adulte.' }
     ]
@@ -323,7 +323,7 @@
     retenir: 'Un animal coincé en hauteur ? On ne grimpe pas : on demande à un adulte.',
     manches: [
       { t: 'echelle', arbres: 1, chats: 1, txt: 'Le chat est coincé ! Monte la grande échelle jusqu’à lui.', dire: 'Miaou ! Le chat est coincé dans l’arbre. Appuie sur la flèche pour monter la grande échelle jusqu’à lui.', savoir: 'Miaou, merci ! La grande échelle monte très haut.' },
-      { t: 'echelle', arbres: 3, chats: 1, txt: 'Dans quel arbre est le chat ? Avance le camion, puis monte l’échelle.', dire: 'Oh ! Dans quel arbre est le chat ? Avance le camion sous le bon arbre, puis monte l’échelle.', savoir: 'Sauvé ! Le camion se gare juste sous l’arbre.' },
+      { t: 'echelle', arbres: 3, chats: 1, txt: 'Dans quel arbre est le chat ? Avance le camion, puis monte l’échelle.', dire: 'Oh ! Dans quel arbre est le chat ? Touche cet arbre : le camion avance. Puis appuie sur la flèche du haut pour monter l’échelle.', savoir: 'Sauvé ! Le camion se gare juste sous l’arbre.' },
       { t: 'echelle', arbres: 3, chats: 2, txt: 'Deux chats sont coincés ! Sauve-les tous les deux.', savoir: 'Les deux chats sont sauvés ! Toi, ne grimpe jamais tout seul : demande à un adulte.' }
     ]
   });
@@ -340,10 +340,10 @@
         { mot: 'Je la verse dans une bouteille d’eau vide', aide: 'Jamais : quelqu’un pourrait la boire par erreur. Un produit reste dans sa bouteille d’origine.' }],
         savoir: 'Un losange rouge : je n’y touche pas. Et un produit ne change jamais de bouteille.' },
       { t: 'choix', img: 'placard', txt: 'Où range-t-on les produits dangereux ?', options: [
-        { mot: 'En hauteur ou dans un placard fermé', ok: 1 },
-        { mot: 'Par terre, sous l’évier ouvert', aide: 'Trop facile à attraper pour un petit. Il faut un endroit en hauteur ou fermé.' },
+        { mot: 'En hauteur, dans un placard fermé à clé', ok: 1 },
+        { mot: 'Par terre, sous l’évier ouvert', aide: 'Trop facile à attraper pour un petit. Il faut un endroit en hauteur et fermé.' },
         { mot: 'Au frigo, à côté du jus de fruits', aide: 'Surtout pas : on pourrait le confondre avec une boisson.' }],
-        savoir: 'En hauteur ou sous clé, dans leur emballage d’origine, loin de ce qui se mange.' }
+        savoir: 'En hauteur et sous clé, dans leur emballage d’origine, loin de ce qui se mange.' }
     ]
   });
 
@@ -353,10 +353,10 @@
     { img: 'fumee', mot: 'Une fumée noire sort de la fenêtre des voisins.', bac: '18', aussi: { '112': E112 + '18 : les pompiers.' }, aide: 'Un incendie : ce sont les pompiers, le 18. Le 112 marche aussi.' },
     { img: 'ambulance', mot: 'Ta grand-mère fait un malaise et ne répond plus.', bac: '15', aussi: { '112': E112 + '15 : le SAMU.', '18': 'Oui, les pompiers viennent aussi : les secours se passent l’appel. Le numéro direct, c’est le 15, le SAMU.' }, aide: 'Une urgence médicale : c’est le SAMU, le 15. Le 18 et le 112 marchent aussi.' },
     { img: 'police', mot: 'Quelqu’un casse la vitre d’une voiture pour la voler.', bac: '17', aussi: { '112': E112 + '17 : la police.' }, aide: 'Un vol, une personne menaçante : c’est la police ou la gendarmerie, le 17.' },
-    { img: 'voiturette', mot: 'Un accident de voiture : des personnes sont blessées.', bac: '18', aussi: { '112': E112 + '18 : les pompiers.', '15': 'Oui, le SAMU vient aussi : les secours se passent l’appel. Pour un accident, on pense d’abord aux pompiers, le 18.' }, aide: 'Un accident avec des blessés : les pompiers, le 18. Le 15 et le 112 marchent aussi.' },
+    { img: 'voiturette', mot: 'Un accident de voiture : des personnes sont blessées.', bac: '18', aussi: { '112': E112 + '18 : les pompiers.', '15': 'Oui, le SAMU vient aussi : les secours se passent l’appel. Pour un accident, on pense d’abord aux pompiers, le 18.', '17': 'Oui, la police vient aussi sur les accidents. Mais pour des blessés, on pense d’abord aux pompiers, le 18.' }, aide: 'Un accident avec des blessés : les pompiers, le 18. Le 15, le 17 et le 112 marchent aussi.' },
     { img: 'europe', mot: 'En vacances en Italie, tu vois un accident.', bac: '112', aide: 'À l’étranger, un seul numéro marche dans toute l’Europe : le 112.' },
     { img: 'ballon', mot: 'Ton ballon est tombé dans le jardin du voisin.', bac: 'aucun', aide: 'Personne n’est en danger : on n’appelle pas les secours. On demande à un adulte.' },
-    { img: 'four', mot: 'Une forte odeur de gaz dans l’immeuble.', bac: '18', aussi: { '112': E112 + '18 : les pompiers.' }, aide: 'Une fuite de gaz : on sort sans rien allumer et on appelle les pompiers, le 18.' },
+    { img: 'four', mot: 'Une forte odeur de gaz dans l’immeuble.', bac: '18', aussi: { '112': E112 + '18 : les pompiers.' }, aide: 'Une fuite de gaz : on sort sans toucher à la lumière ni à la sonnette, et on appelle le 18 une fois dehors.' },
     { img: 'porte', mot: 'Un inconnu essaie de forcer la porte de la maison.', bac: '17', aussi: { '112': E112 + '17 : la police.' }, aide: 'Quelqu’un de menaçant : c’est la police ou la gendarmerie, le 17.' },
     { img: 'produit', mot: 'Ton petit frère a avalé un produit ménager.', bac: '15', aussi: { '112': E112 + '15 : le SAMU.', '18': 'Oui, les pompiers répondent aussi. Le numéro direct, c’est le 15, le SAMU.' }, aide: 'Un empoisonnement : c’est le SAMU, le 15. On ne fait ni boire ni vomir.' },
     { img: 'gateau', mot: 'Tu t’ennuies et tu as envie de faire une blague.', bac: 'aucun', aide: 'Jamais : pendant une blague, une personne vraiment en danger attend au bout du fil.' },
@@ -378,7 +378,7 @@
       { t: 'tri', n: 4, bacs: BACS_SITU, items: SITUATIONS, txt: 'Encore ! Aucun adulte n’est là. Quel numéro ?', savoir: 'En cas de doute, le 112 répond toujours et prévient le bon service.' },
       { t: 'choix', img: 'telephone', txt: 'Appeler le 15, le 17, le 18 ou le 112, est-ce payant ?', options: [
         { mot: 'Non, c’est gratuit, même sans crédit', ok: 1 },
-        { mot: 'Oui, c’est très cher', aide: 'Non : les numéros d’urgence sont gratuits, depuis n’importe quel téléphone.' },
+        { mot: 'Oui, c’est très cher', aide: 'Non : les numéros d’urgence sont gratuits, avec un téléphone fixe ou un portable.' },
         { mot: 'Ça dépend de l’heure', aide: 'Non : ils sont gratuits, jour et nuit.' }],
         savoir: 'Les numéros d’urgence sont gratuits, jour et nuit. Il existe aussi le 114, par SMS, pour les personnes sourdes.' },
       { t: 'choix', img: 'telephone', txt: 'Tu as composé le 18 par erreur, et quelqu’un répond. Que fais-tu ?', options: [
@@ -393,7 +393,7 @@
     id: 'allo', nom: 'Allô, les secours ?', ico: 'bulle', teinte: '#e3dcff',
     retenir: 'Au téléphone : qui je suis, où je suis, ce qui se passe. Je réponds aux questions et je ne raccroche pas le premier.',
     manches: [
-      { t: 'ordre', img: 'telephone', txt: 'Tu appelles les pompiers. Dans quel ordre parles-tu ?', etapes: [
+      { t: 'ordre', img: 'telephone', txt: 'Tu appelles les pompiers. Retiens : qui, où, quoi. Remets les phrases dans cet ordre.', etapes: [
         { mot: 'Qui je suis : « Je m’appelle Léa. »' }, { mot: 'Où je suis : « 3 rue des Lilas, à Nantes. »' }, { mot: 'Ce qui se passe : « La poubelle brûle. »' }],
         savoir: 'Qui, où, quoi : avec ces trois réponses, les secours savent où aller et quoi apporter.' },
       { t: 'choix', img: 'maison', txt: 'Les secours demandent où tu es, mais tu ne connais pas l’adresse. Que dis-tu ?', options: [
@@ -401,7 +401,7 @@
         { mot: '« Je ne sais pas », et je raccroche', aide: 'On ne raccroche pas. On décrit ce qu’on voit autour de soi : un magasin, une école, un panneau.' },
         { mot: 'J’invente une adresse', aide: 'Avec une fausse adresse, les secours iraient au mauvais endroit. On décrit ce qu’on voit.' }],
         savoir: 'Un magasin, une école, un panneau de rue : tout ce qu’on voit aide les secours à nous trouver. Et si tu apprenais ton adresse ?' },
-      { t: 'ordre', img: 'telephone', txt: 'De la fumée sort du garage. Sami appelle le 18. Remets son appel en ordre.', etapes: [
+      { t: 'ordre', img: 'telephone', txt: 'De la fumée sort du garage. Sami appelle le 18. Qui, où, quoi : remets son appel en ordre.', etapes: [
         { mot: '« Allô ? Je m’appelle Sami. »' }, { mot: '« Je suis au 8 rue du Port, à Brest. »' }, { mot: '« De la fumée sort du garage. »' }, { mot: 'Je réponds aux questions.' }],
         savoir: 'Après « qui, où, quoi », le pompier pose des questions : on y répond calmement.' },
       { t: 'tri', n: 5, txt: 'Au téléphone avec les secours, est-ce utile de le dire ?', bacs: [{ id: 'oui', mot: 'Utile', img: 'oui' }, { id: 'non', mot: 'Inutile', img: 'non' }], items: [
@@ -414,7 +414,7 @@
         { mot: 'La couleur de mes chaussettes', bac: 'non', aide: 'Inutile : ça n’aide pas les secours.' },
         { mot: 'Ce que j’ai mangé à midi', bac: 'non', aide: 'Inutile : ça n’aide pas les secours.' }],
         savoir: 'On dit l’essentiel, clairement : qui, où, quoi, combien de personnes.' },
-      { t: 'ordre', img: 'telephone', txt: 'Un appel complet au 18, du début à la fin. Remets tout en ordre.', etapes: [
+      { t: 'ordre', img: 'telephone', txt: 'Un appel complet au 18, du début à la fin. Qui, où, quoi, et ensuite ?', etapes: [
         { mot: 'Je dis mon nom.' }, { mot: 'Je dis où je suis.' }, { mot: 'Je dis ce qui se passe.' }, { mot: 'Je réponds aux questions.' }, { mot: 'Je raccroche quand on me le dit.' }],
         savoir: 'On ne raccroche jamais le premier : le pompier a peut-être encore un conseil à donner.' }
     ]
@@ -449,11 +449,11 @@
         { img: 'sable', mot: 'Le sable', bac: 'non', aide: 'Le sable ne brûle pas.' },
         { img: 'cle', mot: 'La clé en métal', bac: 'non', aide: 'Le métal de la clé ne brûle pas, mais il peut devenir brûlant.' }],
         savoir: 'Bois, papier, tissu, essence : tout ce qui brûle reste loin des flammes et de la chaleur.' },
-      cote('bougie', 'On retourne un verre sur une petite bougie : elle s’éteint. Quel côté du triangle a-t-on enlevé ?', 'air', 'Sous le verre, il n’y a bientôt plus d’oxygène : sans air, la flamme s’étouffe.'),
+      cote('bougie', 'Un adulte retourne un verre sur une petite bougie : elle s’éteint. Quel côté a-t-il enlevé ?', 'air', 'Sous le verre, l’air ne se renouvelle plus : bientôt, il n’y a plus assez d’oxygène, et la flamme s’éteint.'),
       cote('lance', 'Les pompiers arrosent le feu avec beaucoup d’eau. Quel côté du triangle enlèvent-ils ?', 'chaleur', 'L’eau refroidit ce qui brûle : sans chaleur, le feu s’arrête.'),
-      cote('bois', 'En forêt, les pompiers coupent les arbres devant le feu pour faire un chemin vide. Quel côté enlèvent-ils ?', 'combustible', 'Plus rien à brûler : arrivé au chemin vide, le feu s’arrête tout seul.'),
+      cote('bois', 'En forêt, les pompiers coupent les arbres devant le feu pour faire un chemin vide. Quel côté enlèvent-ils ?', 'combustible', 'Arrivé au chemin vide, le feu n’a presque plus rien à brûler : les pompiers peuvent l’arrêter.'),
       { t: 'choix', img: 'casserole', txt: 'L’huile d’une poêle prend feu. Que fait l’adulte ?', options: [
-        { mot: 'Il coupe le feu et pose un couvercle', ok: 1 },
+        { mot: 'Il éteint la plaque et pose un couvercle', ok: 1 },
         { mot: 'Il jette de l’eau dessus', aide: 'Surtout pas : de l’eau sur de l’huile en feu fait jaillir de grandes flammes.' },
         { mot: 'Il porte la poêle dehors', aide: 'On ne déplace pas une poêle en feu : on pourrait se brûler et mettre le feu ailleurs.' }],
         savoir: 'Jamais d’eau sur de l’huile en feu. Un couvercle enlève l’air : le feu s’étouffe.' },
@@ -467,7 +467,7 @@
 
   M.MISSIONS[7].push({
     id: 'fumee', nom: 'Alerte fumée', ico: 'baisser', teinte: '#e4e7ea',
-    retenir: 'Je me baisse sous la fumée, je sors, je ferme les portes, je vais au point de rassemblement. On appelle le 18 dehors.',
+    retenir: 'Je sors baissé, je ferme les portes, je vais au point de rassemblement. Dehors, on appelle le 18 ou le 112.',
     manches: [
       { t: 'choix', img: 'fumee', txt: 'La fumée est chaude : elle monte. Où trouve-t-on l’air le plus frais ?', options: [
         { mot: 'Près du sol : je me baisse', ok: 1 },
@@ -478,9 +478,9 @@
         { mot: 'On la ferme derrière soi', ok: 1 },
         { mot: 'On la laisse grande ouverte', aide: 'Une porte ouverte laisse passer la fumée et l’air qui nourrit le feu. On la ferme.' },
         { mot: 'On ouvre aussi les fenêtres', aide: 'L’air frais attise le feu. On ferme la porte et on sort.' }],
-        savoir: 'Une porte fermée retient le feu et la fumée pendant de longues minutes.' },
-      { t: 'ordre', img: 'sortir', txt: 'Il y a de la fumée dans la maison. Remets les bons gestes en ordre.', etapes: [
-        { mot: 'Je crie « Au feu ! » pour prévenir.' }, { mot: 'Je sors, baissé sous la fumée.' }, { mot: 'Je vais au point de rassemblement.' }, { mot: 'Dehors, on appelle le 18.' }],
+        savoir: 'Une porte fermée retient le feu et la fumée pendant plusieurs minutes.' },
+      { t: 'ordre', img: 'sortir', txt: 'Le feu a pris dans le salon. Le chemin de la sortie est libre. Remets les bons gestes en ordre.', etapes: [
+        { mot: 'Je crie « Au feu ! » pour prévenir.' }, { mot: 'Je sors vite, en me baissant.' }, { mot: 'Je vais au point de rassemblement.' }, { mot: 'Arrivés là, on appelle le 18 ou le 112.' }],
         savoir: 'On sort d’abord, on téléphone ensuite : dehors, à l’abri.' },
       { t: 'tri', n: 6, bacs: BACS_VF, txt: 'Pendant un incendie : à faire, ou à ne pas faire ?', items: [
         { img: 'cacher', mot: 'Me cacher sous le lit ou dans un placard', bac: 'non', aide: 'À ne pas faire : les pompiers ne te trouveraient pas. On sort, ou on se montre à la fenêtre.' },
@@ -489,14 +489,14 @@
         { img: 'porte', mot: 'Fermer les portes derrière moi', bac: 'oui', aide: 'À faire : une porte fermée retient le feu et la fumée.' },
         { img: 'baisser', mot: 'Me baisser sous la fumée', bac: 'oui', aide: 'À faire : l’air respirable est près du sol.' },
         { img: 'rassemblement', mot: 'Attendre au point de rassemblement', bac: 'oui', aide: 'À faire : là, on voit tout de suite si quelqu’un manque.' },
-        { img: 'escalier', mot: 'Descendre par l’escalier', bac: 'oui', aide: 'À faire : s’il n’y a pas de fumée dans l’escalier, c’est le bon chemin.' },
-        { img: 'porte', mot: 'Ouvrir une porte brûlante', bac: 'non', aide: 'À ne pas faire : si la porte est chaude, le feu est derrière. On reste dans la pièce.' }],
+        { img: 'escalier', mot: 'Descendre par l’escalier, s’il est sans fumée', bac: 'oui', aide: 'À faire : l’escalier sans fumée est le bon chemin. L’ascenseur, jamais.' },
+        { img: 'porte', mot: 'Ouvrir une porte brûlante', bac: 'non', aide: 'À ne pas faire : si la porte est chaude, le feu est derrière. On reste dans la pièce et on se montre à la fenêtre.' }],
         savoir: 'Se baisser, sortir, fermer les portes, se retrouver dehors : et ne jamais se cacher.' },
       { t: 'choix', img: 'fenetre', txt: 'Le couloir est plein de fumée : impossible de sortir. Que fais-tu ?', options: [
         { mot: 'Je ferme la porte et je me montre à la fenêtre', ok: 1 },
         { mot: 'Je traverse la fumée en courant', aide: 'Jamais : on ne traverse pas la fumée, même en courant. On reste à l’abri derrière une porte fermée.' },
         { mot: 'Je me cache dans le placard', aide: 'Jamais : les pompiers doivent te voir. On ferme la porte et on se montre à la fenêtre.' }],
-        savoir: 'Porte fermée, un linge au bas de la porte, et on se signale à la fenêtre : les pompiers viennent te chercher.' },
+        savoir: 'Porte fermée, un linge mouillé en bas de la porte, et on se signale à la fenêtre : les pompiers viennent te chercher.' },
       { t: 'choix', img: 'rassemblement', txt: 'À quoi sert le point de rassemblement ?', options: [
         { mot: 'À vérifier que tout le monde est sorti', ok: 1 },
         { mot: 'À regarder le feu de plus près', aide: 'Non : il est loin du danger. On s’y retrouve pour se compter.' },
@@ -516,7 +516,7 @@
     manches: ['cuisine', 'sdb', 'garage', 'jardin'].map(function (p, i) {
       var nom = M.PIECES[p].nom;
       return { t: 'piece', piece: p, mode: 'chercher', txt: 'Cinq dangers se cachent dans ' + nom + '. Trouve-les !',
-        savoir: ['La cuisine est la pièce où il y a le plus d’accidents. Manches tournés, produits rangés : elle est sûre !', 'L’eau et l’électricité ne font pas bon ménage. La salle de bain est sûre !',
+        savoir: ['La cuisine est l’une des pièces les plus dangereuses. Manches tournés, produits rangés : elle est sûre !', 'L’eau et l’électricité ne font pas bon ménage. La salle de bain est sûre !',
           'Au garage, outils et produits se rangent en hauteur, bien fermés.', 'Au jardin aussi, on ouvre l’œil : feu, eau, lames. Bravo, inspecteur !'][i] };
     })
   });
@@ -527,7 +527,7 @@
     manches: [
       { t: 'plan', plan: 'maison', txt: 'Trace le chemin de ta chambre jusqu’au point de rassemblement, dans le jardin.', savoir: 'Voilà ton chemin d’évacuation. À la maison aussi, repère-le à l’avance.' },
       { t: 'plan', plan: 'fumee', txt: 'De la fumée dans le couloir ! Trouve un autre chemin vers le point de rassemblement.', savoir: 'On ne traverse jamais la fumée. C’est pour cela qu’il faut connaître deux sorties.' },
-      { t: 'plan', plan: 'immeuble', txt: 'Dans l’immeuble : rejoins le point de rassemblement, dans la rue, en évitant la fumée.', savoir: 'En cas d’incendie, jamais l’ascenseur : on descend par l’escalier, s’il n’est pas enfumé.' },
+      { t: 'plan', plan: 'immeuble', txt: 'Dans l’immeuble : rejoins le point de rassemblement, dehors, en évitant la fumée.', savoir: 'En cas d’incendie, jamais l’ascenseur : on descend par l’escalier, s’il n’est pas enfumé.' },
       { t: 'plan', plan: 'grande', txt: 'Une grande maison, deux fumées. Quel chemin mène au point de rassemblement ?', savoir: 'Bravo ! Avec ta famille, dessine le plan de ta maison et choisis votre point de rassemblement.' }
     ]
   });
@@ -622,7 +622,7 @@
       if (m.sens === 'usage') return { t: 'choix', img: o.img, txt: o.nom + ' : à quoi ça sert ?', savoir: o.savoir,
         options: [{ mot: 'À ' + o.pour, ok: 1 }].concat(autres.map(function (a) { return { mot: 'À ' + a.pour, aide: 'Non : pour ' + a.pour + ', il faut ' + a.nom.charAt(0).toLowerCase() + a.nom.slice(1) + '.' }; })) };
       return { t: 'choix', txt: 'De quoi le pompier a-t-il besoin pour ' + o.pour + ' ?', savoir: o.savoir, tuiles: 1,
-        options: [{ img: o.img, mot: o.nom, ok: 1 }].concat(autres.map(function (a) { return { img: a.img, mot: a.nom, aide: 'Non : ' + a.nom.charAt(0).toLowerCase() + a.nom.slice(1) + ' sert à ' + a.pour + '.' }; })) };
+        options: [{ img: o.img, mot: o.nom, ok: 1 }].concat(autres.map(function (a) { return { img: a.img, mot: a.nom, aide: 'Non : ' + a.nom.charAt(0).toLowerCase() + a.nom.slice(1) + (/^Les | et /.test(a.nom) ? ' servent à ' : ' sert à ') + a.pour + '.' }; })) };
     }
   };
   // la manche telle qu'on la joue : les tirages sont faits, les réponses mélangées

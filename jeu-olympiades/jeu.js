@@ -550,7 +550,7 @@
 
   /* ───────── parcours : dessus, dessous, autour, entre ───────── */
   T.parcours = {
-    debut: function (d) { this.rendre(d); },
+    debut: function (d) { this.rendre(d); return jeu.i ? '' : 'Touche le rond sur le bon chemin.'; },
     rendre: function (d, choisi) {
       scene.innerHTML = '<div class="vue">' + D.parcours(d.sc, choisi) + '</div>';
       $$('.pastille', scene).forEach(function (g) { g.setAttribute('aria-label', 'Passer ' + M.OU[g.dataset.r]); if (choisi) { g.removeAttribute('tabindex'); g.removeAttribute('role'); g.classList.add('finie'); } });
