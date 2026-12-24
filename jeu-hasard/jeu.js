@@ -129,7 +129,7 @@
       return '<button type="button" class="stand ' + etat + (nouveau === a.id ? ' nouveau' : '') + '" data-i="' + i + '"' + (etat === 'ferme' ? ' disabled' : '') +
         ' aria-label="' + (i + 1) + '. ' + esc(a.nom) + (fait ? ' (réussi)' : etat === 'ferme' ? ' (pas encore ouvert)' : '') + '">' +
         '<span class="toit" aria-hidden="true"></span><span class="num">' + (i + 1) + '</span>' + ic(D.icone[a.id], '0 0 100 100', 'image') + '<span class="nom">' + F.html(a.nom) + '</span>' +
-        (fait ? '<span class="etoile" aria-hidden="true">★</span>' : etat === 'ferme' ? '<span class="cadenas" aria-hidden="true"></span>' : '') + '</button>';
+        (fait ? '<span class="etoile" aria-hidden="true">' + ic(D.lot('etoile', 'jaune')) + '</span>' : etat === 'ferme' ? '<span class="cadenas" aria-hidden="true"></span>' : '') + '</button>';
     }).join('');
     $('#stands').dataset.n = acts.length;
     $('#compte').textContent = memo.fait[age].length + ' / ' + acts.length;
@@ -679,7 +679,7 @@
     noter();
     acts.forEach(function (x, i) { if (suivant < 0 && !estFait(x)) suivant = i; });
     var tout = nb === total;
-    $('#fete').innerHTML = '<div class="carton"><div class="chef">' + ic(D.pomponGrand('joie'), '0 0 120 130') + '</div><div class="etoiles" aria-hidden="true"><i>★</i><i>★</i><i>★</i></div>' +
+    $('#fete').innerHTML = '<div class="carton"><div class="chef">' + ic(D.pomponGrand('joie'), '0 0 120 130') + '</div><div class="etoiles" aria-hidden="true">' + [1, 2, 3].map(function () { return '<i>' + ic(D.lot('etoile', 'jaune')) + '</i>'; }).join('') + '</div>' +
       '<h2>' + (tout && !deja ? 'Toute la fête est gagnée !'.replace(' !', '\u00a0!') : 'Bravo\u00a0!') + '</h2><p>' + (tout && !deja ? 'Tu sais trier, compter et apprivoiser le hasard.' : 'Stand réussi\u00a0: ' + F.html(a.nom.replace(/ \?$/, '')) + '.') + '</p>' +
       (offert ? '<div class="cadeau"><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><p><b>' + nb + ' stands réussis\u00a0!</b>' +
         (paquet ? ' Tu gagnes un paquet de cartes.</p><a class="btn or" href="' + paquet + '">Ouvrir mon paquet</a>' : ' Quel beau travail\u00a0!</p>') + '</div>' : '') +

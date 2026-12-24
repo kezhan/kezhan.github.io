@@ -42,7 +42,7 @@ function servir() {
 var tactile = false, cdp = null, ou = '';
 async function centre(page, sel) {
   var b = await page.locator(sel).first().boundingBox();
-  if (!b) throw new Error('introuvable : ' + sel + ' (' + ou + ')');
+  if (!b) { await capture(page, 'INTROUVABLE'); throw new Error('introuvable : ' + sel + ' (' + ou + ') ; ' + JSON.stringify(await page.evaluate(function () { var v = document.querySelector('section:not([hidden])'); var q = document.querySelector('#versCarte'), r = q && q.getBoundingClientRect(), e = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [v && v.id, location.search, document.activeElement && document.activeElement.id, e && (e.tagName + '.' + e.className + '#' + e.id)]; }))); }
   return { x: b.x + b.width / 2, y: b.y + b.height / 2, b: b };
 }
 async function toucherA(page, x, y) { if (tactile) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); }
@@ -52,6 +52,8 @@ async function glisser(page, selDe, selVers) {
   if (tactile) {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: a.x, y: a.y, id: 1 }] });
     for (i = 1; i <= N; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: a.x + (b.x - a.x) * i / N, y: a.y + (b.y - a.y) * i / N, id: 1 }] });
+    // le doigt s'arrête avant de se lever (sinon Chromium croit à un lancer et avale le toucher suivant)
+    for (i = 0; i < 3; i++) { await page.waitForTimeout(40); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: b.x, y: b.y + (i % 2 ? 0.5 : 0), id: 1 }] }); }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   } else {
     await page.mouse.move(a.x, a.y); await page.mouse.down();
@@ -90,7 +92,7 @@ async function controle(page, quoi) {
       // en hauteur : une ligne entière qui dépasse, ou un texte vraiment rogné (l'interligne serré ne compte pas)
       var lh = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2, trop = e.scrollHeight - e.clientHeight;
       if (texteA && !e.ownerSVGElement && e.clientWidth > 0 && (e.scrollWidth > e.clientWidth + 1 || trop > lh * 0.75 || (trop > 1 && s.overflowY !== 'visible'))) pb.push('texte coupé : ' + nom(e) + ' « ' + e.textContent.slice(0, 40) + ' » ' + e.scrollWidth + '>' + e.clientWidth + ' ' + e.scrollHeight + '>' + e.clientHeight);
-      if ((e.matches('button, a, [role=button], [data-a]')) && !e.disabled && s.pointerEvents !== 'none' && (r.width < MIN - 0.5 || r.height < MIN - 0.5)) pb.push('cible trop petite : ' + nom(e) + ' ' + r2(r));
+      if ((e.matches('button, a, [role=button], [data-a]')) && !e.disabled && s.pointerEvents !== 'none' && ((e.offsetWidth || r.width) < MIN - 0.5 || (e.offsetHeight || r.height) < MIN - 0.5)) pb.push('cible trop petite : ' + nom(e) + ' ' + r2(r));
     });
     if (dansJeu) {
       var z = ['#consigne', '#scene', '#bas'].map(function (q) { return document.querySelector(q); }).filter(vis).map(function (e) { return { e: e, r: e.getBoundingClientRect() }; });
@@ -268,6 +270,7 @@ async function jouerActivite(page, age, idx, id, graine, taille) {
   var f = await etat(page); ok(f.ecran === 'fete', ou + ' : la fête arrive');
   await page.waitForTimeout(80);
   await controle(page, ''); await capture(page, taille + '-' + age + '-' + id + '-fete');
+  await page.waitForTimeout(400);   // en vrai la fête n'arrive qu'après une seconde et demie ; ici (?presse) elle suit le dernier glissé de si près que Chromium avale le toucher
   await toucher(page, '#versCarte');
   return true;
 }

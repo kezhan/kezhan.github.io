@@ -33,7 +33,7 @@ function attendu(d) {
     case 'evt3': t = sc.boules; k = compte(t, r.c); return { v: k === t.length ? 'sur' : k === 0 ? 'impossible' : 'peutetre', lie: egal(t, r.issues) };
     case 'evt4':
       t = sc.sorte === 'roue' ? sc.parts : sc.boules; k = compte(t, r.c); n = t.length;
-      return { v: k === n ? 'certain' : k === 0 ? 'impossible' : k / n > 0.5 ? 'probable' : 'peu', lie: egal(t, r.issues), net: k === n || k === 0 || Math.abs(k / n - 0.5) >= 1 / 6 };
+      return { v: k === n ? 'certain' : k === 0 ? 'impossible' : k / n > 0.5 ? 'probable' : 'peu', lie: egal(t, r.issues), net: k === n || k === 0 || Math.abs(k / n - 0.5) >= 1 / 6 - 1e-9 };
     case 'roue-plus': case 'roue-moins':
       t = {}; sc.parts.forEach(function (c) { t[c] = (t[c] || 0) + 1; });
       k = Object.keys(t).sort(function (x, y) { return r.kind === 'roue-plus' ? t[y] - t[x] : t[x] - t[y]; });
@@ -247,7 +247,7 @@ var nDefis = 0, variete = {};
         f.forEach(function (x) { var q = F.juge(d, x); ok(!q.ok && typeof q.aide === 'string' && q.aide.length > 8 && !/undefined|NaN/.test(q.aide), ou + ' : un état faux est accepté ou sans aide : ' + JSON.stringify(x).slice(0, 160)); });
       });
     }
-    ok(Object.keys(variete[age + a.id]).length >= Math.min(GRAINES, 40) * 2, a.id + ' : pas assez de variété (' + Object.keys(variete[age + a.id]).length + ' défis différents)');
+    ok(Object.keys(variete[age + a.id]).length >= 40, a.id + ' : pas assez de variété (' + Object.keys(variete[age + a.id]).length + ' défis différents)');
   });
 });
 

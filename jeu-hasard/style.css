@@ -105,6 +105,7 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 5.6)); color: var(--
 .stand .image { flex: 1 1 0; min-height: 0; width: 100%; max-height: calc(var(--u) * 15); }
 .stand .nom { font-size: max(12.5px, calc(var(--u) * 1.7)); line-height: 1.12; text-align: center; }
 .stand .num { position: absolute; left: calc(var(--u) * .8); top: calc(var(--u) * 2.8); width: max(22px, calc(var(--u) * 3.2)); height: max(22px, calc(var(--u) * 3.2)); border-radius: 50%; background: var(--encre); color: #fff; display: flex; align-items: center; justify-content: center; font-size: max(12px, calc(var(--u) * 1.8)); line-height: 1; }
+.stand .etoile, .etoiles i { display: block; width: 1em; height: 1em; } .etoile > svg, .etoiles i > svg { display: block; width: 100%; height: 100%; }
 .stand .etoile { position: absolute; right: calc(var(--u) * .8); top: calc(var(--u) * 2.2); font-size: max(24px, calc(var(--u) * 4.2)); color: var(--jaune); text-shadow: 0 2px 0 var(--jaune2); line-height: 1.1; }
 .stand.prochain { box-shadow: 0 0 0 max(3px, calc(var(--u) * .5)) var(--jaune2), 0 calc(var(--u) * .8) 0 var(--bord2), var(--ombre); animation: appel 1.8s ease-in-out infinite; }
 .stand.ferme { background: #eef0ea; box-shadow: none; cursor: default; } .stand.ferme .image, .stand.ferme .nom, .stand.ferme .toit { opacity: .35; filter: grayscale(1); } .stand.ferme .num { background: var(--gris); }
@@ -190,7 +191,7 @@ button.plateau:hover { transform: translateY(-2px); border-color: var(--jaune2);
 /* ── la pêche aux canards ── */
 .peche { display: flex; flex-direction: column; gap: 1.5cqmin; }
 .bassin { flex: 1; min-height: 0; position: relative; container-type: size; overflow: hidden; border-radius: clamp(18px, 6cqmin, 44px); background: radial-gradient(ellipse at 50% 40%, #b9e6f7, #7cc7ea); border: 5px solid #fff; box-shadow: var(--ombre); }
-.vague { position: absolute; left: -10%; right: -10%; height: 30%; opacity: .5; background: radial-gradient(ellipse 14% 40% at 50% 0, transparent 68%, #fff 70% 78%, transparent 80%) 0 0 / 16% 100%; } .v1 { top: 30%; } .v2 { top: 66%; left: -4%; }
+.vague { position: absolute; left: -10%; right: -10%; height: 30%; opacity: .5; background: radial-gradient(ellipse 14% 40% at 50% 0, transparent 68%, #fff 70% 78%, transparent 80%) 0 0 / 16% 100%; } .vague.v1 { top: 30%; } .vague.v2 { top: 66%; left: -4%; }
 .canard { position: absolute; width: clamp(48px, min(19cqw, 27cqh), 128px); aspect-ratio: 1; translate: -50% -50%; animation: flotte 3.2s ease-in-out infinite; border-radius: 30%; }
 .canard:disabled { opacity: .45; }
 @keyframes flotte { 0%, 100% { transform: translateY(-3px) rotate(-4deg); } 50% { transform: translateY(4px) rotate(4deg); } }
@@ -211,7 +212,7 @@ button.plateau:hover { transform: translateY(-2px); border-color: var(--jaune2);
 .foule { flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 4px; }
 .gamin { position: relative; width: clamp(44px, 10cqmin, 76px); height: clamp(44px, 10cqmin, 76px); border-radius: 30%; padding: 2px; background: rgba(255, 255, 255, .6); }
 .gamin.v1, .gamin.v2 { background: #fff; box-shadow: inset 0 0 0 3px var(--jaune); padding: 6px; } .gamin.v2 { box-shadow: inset 0 0 0 3px var(--gris); } .gamin.v2 > svg { opacity: .4; }
-.fait { position: absolute; right: -2px; bottom: -2px; width: 46%; height: 46%; padding: 3px; border-radius: 50%; background: var(--vert); color: #fff; }
+.gamin .fait { position: absolute; right: -2px; bottom: -2px; width: 46%; height: 46%; padding: 3px; border-radius: 50%; background: var(--vert); color: #fff; }
 .feuille { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 .feuille .rang { gap: 6px; min-height: 46px; padding: 1px 4px; border-radius: 10px; } .feuille .rang + .rang { border-top: 2px dashed var(--bord); }
 .feuille .rang.faux { background: #fde3e5; }
