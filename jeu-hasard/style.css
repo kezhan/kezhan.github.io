@@ -91,7 +91,7 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 5.6)); color: var(--
 
 /* ───────── les stands : une vignette par activité ───────── */
 #carte { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.4); }
-.fronton { display: flex; align-items: center; gap: calc(var(--u) * 1.4); flex: none; }
+.fronton { display: flex; align-items: center; gap: calc(var(--u) * 1.4); flex: none; flex-wrap: wrap; justify-content: center; }
 .fronton .chef { width: max(44px, calc(var(--u) * 7)); height: max(44px, calc(var(--u) * 7)); }
 .fronton h2 { font-size: max(20px, calc(var(--u) * 3.8)); font-weight: 800; color: var(--rouge2); line-height: 1; }
 #compte { padding: 0 calc(var(--u) * 1.4); border-radius: 99px; background: var(--jaune); font-size: max(14px, calc(var(--u) * 2.2)); white-space: nowrap; }
@@ -112,6 +112,10 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 5.6)); color: var(--
 .cadenas { position: absolute; right: calc(var(--u) * 1.2); top: calc(var(--u) * 4); width: max(18px, calc(var(--u) * 2.6)); height: max(15px, calc(var(--u) * 2.1)); border-radius: 4px; background: var(--doux); opacity: .6; }
 .cadenas::before { content: ""; position: absolute; left: 18%; right: 18%; bottom: 96%; height: 70%; border: 3px solid var(--doux); border-bottom: 0; border-radius: 99px 99px 0 0; }
 .stand.nouveau .etoile { animation: pop .6s cubic-bezier(.3, 1.7, .5, 1); }
+
+#autrePage { min-height: 46px; margin-left: calc(var(--u) * 1); padding: 0 max(14px, calc(var(--u) * 2)); border-radius: 99px; background: var(--papier); color: var(--encre); font-size: max(15px, calc(var(--u) * 2)); font-weight: 800; white-space: nowrap; box-shadow: 0 4px 0 var(--bord2); }
+/* une fraction, écrite comme dans un cahier */
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1; font-size: .82em; margin: 0 .12em; } .fr i { font-style: normal; font-weight: 800; padding: 0 .2em; } .fr i + i { border-top: .1em solid currentColor; padding-top: .02em; }
 
 /* ───────── un défi : la consigne, la scène, les commandes ───────── */
 #jeu { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: calc(var(--u) * 1.2); }
@@ -278,6 +282,17 @@ button.choixap:hover { transform: translateY(-2px); border-color: var(--jaune2);
   .s-duel.exp { --ap: min(40cqh, 41cqw); } .s-juste.exp { --ap: min(42cqh, 44cqw); } .s-juste.q-de.exp, .s-juste.q-des.exp { --ap: min(36cqh, 50cqw); }
   .reparer { --ap: min(60cqh, 78cqw); flex-wrap: wrap; } .reparer .appareil { order: -1; margin: 0 8%; } .reparer .joueur { flex-basis: 40%; }
 }
+/* les grands stands : une ardoise, un tableau d'issues, une pièce */
+.affiche { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 4cqmin, 40px); } .affiche .appareil { --ap: min(80cqh, 42cqw); }
+.ap-piece { width: calc(var(--ap) * .62); aspect-ratio: 1; }
+.ardoise { display: flex; flex-direction: column; justify-content: center; gap: clamp(6px, 3cqmin, 22px); padding: clamp(10px, 4cqmin, 34px) clamp(14px, 6cqmin, 48px); border-radius: clamp(12px, 4cqmin, 28px); background: var(--encre); color: #fff; border: clamp(4px, 1.4cqmin, 10px) solid var(--bois); }
+.ardoise p { display: flex; align-items: center; gap: .5em; font-size: clamp(17px, 6.4cqmin, 40px); font-weight: 800; line-height: 1.15; } .ardoise .pastille { width: 1em; height: 1em; border-color: #fff; } .affiche.avec .ardoise p { font-size: clamp(16px, 5cqmin, 32px); }
+.scores { display: flex; justify-content: center; align-items: center; gap: clamp(6px, 2.4cqmin, 18px); } .scores b { min-width: 1.9em; padding: .3em .2em; border-radius: .3em; background: #fff; color: var(--encre); text-align: center; font-size: clamp(24px, 10cqmin, 60px); line-height: 1.1; } .scores .cache { background: var(--jaune); } .vers { width: clamp(24px, 8cqmin, 48px); aspect-ratio: 1; }
+.issues { display: grid; grid-template-columns: repeat(calc(var(--c) + 1), minmax(0, 1fr)); gap: clamp(3px, 1cqmin, 8px); width: min(94cqw, 120cqh, 620px) !important; } .qcm.exp .issues { width: min(54cqw, 110cqh, 560px) !important; }
+.issues > span { display: flex; align-items: center; justify-content: center; gap: 4%; height: clamp(40px, 20cqh, 92px); border-radius: clamp(6px, 2cqmin, 14px); } .issues .ci { background: #fff; box-shadow: inset 0 0 0 2px #dfe3ee; } .issues .ci.vu { box-shadow: inset 0 0 0 4px var(--jaune2); background: #fff1c9; }
+.issues .pc, .issues .pastille { width: min(34%, 46px); height: auto; aspect-ratio: 1; } .issues .th .pc, .issues .th .pastille { width: min(44%, 52px); }
+@container scene (max-aspect-ratio: 13/10) { .affiche.avec { flex-direction: column; } .affiche .appareil { --ap: min(46cqh, 70cqw); } .qcm.exp .affiche .appareil { --ap: min(26cqh, 50cqw); } .qcm.exp .ardoise { padding: 6px 16px; gap: 2px; } .qcm.exp .issues { width: min(80cqw, 60cqh) !important; } .qcm.exp .issues > span { height: clamp(28px, 11cqh, 70px); } }
+.rep.phrase { font-size: max(15px, calc(var(--u) * 2)); max-width: 100%; }
 /* lire un diagramme, un pictogramme, un tableau, un arbre */
 .graphe { display: flex; flex-direction: column; align-items: center; width: min(100%, 138cqh); height: 100%; } .graphe svg { flex: 1; min-height: 0; }
 .s-picto .pictovue { width: min(100%, 560px); max-height: 100%; } .s-picto .bh { flex-basis: clamp(26px, 8cqmin, 52px); }
@@ -338,7 +353,7 @@ div.tourk[data-a] { cursor: pointer; } .tourk.appel { border: 3px dashed var(--j
   #jeu:has(#bas[data-vide="1"]) #consigne { grid-row: 1 / 3; }
   #texte { min-height: 0; padding: 5px 9px; font-size: 14.5px; line-height: 1.16; border-radius: 14px; border-top-left-radius: 4px; } #tete { width: 44px; height: 44px; }
   #bas > .btn, #bas > .rep.image:not(.ajoute) { flex: 1 1 100%; min-height: 44px; padding: 3px 12px; font-size: 16px; }
-  #bas > .rep.image:not(.ajoute) { justify-content: flex-start; } #bas > .rep.nombre { flex: 1 1 27%; min-height: 46px; } .rep.dessin { width: 58px; height: 58px; }
+  #bas > .rep.image:not(.ajoute) { justify-content: flex-start; } #bas > .rep.nombre { flex: 1 1 27%; min-height: 46px; } #bas:has(> .rep.nombre:nth-child(4):last-child) > .rep.nombre { flex-basis: 40%; } .rep.dessin { width: 58px; height: 58px; }
   .carton { flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: 92%; padding: 8px 18px 12px; gap: 4px 14px; } .carton .chef { width: 70px; } .carton h2 { font-size: 24px; } .carton > p { flex-basis: 100%; } .suite { flex-basis: 100%; margin-top: 2px; } .cadeau { padding: 4px 12px; }
   #accueil { gap: 8px; } .enseigne { padding: 4px 22px 6px; } .porte { padding: 5px 6px 7px; } .porte .dessin { width: calc(var(--u) * 11); height: calc(var(--u) * 11); }
   #carte { gap: 6px; } .fronton .chef { width: 44px; height: 44px; } .stand { padding-top: calc(var(--u) * 2.8); }

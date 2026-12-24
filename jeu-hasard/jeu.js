@@ -12,9 +12,13 @@
   var GRAINE = (/[?&]graine=(\d+)/.exec(location.search) || [])[1];   // ?graine=3 : toujours les mêmes défis (pour les essais)
   var PRESSE = /[?&]presse\b/.test(location.search);                  // ?presse : pas d'attente entre deux défis (pour les essais)
   var CLE = 'hasard-v1';
+  // l'âge exact du joueur, quand il y en a un : son cran choisit les petits défis de trois ans, les stands déjà ouverts et les grands stands
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
 
   /* ───────── ce qu'on retient (dans ce navigateur seulement) ───────── */
-  var memo = { fait: { 4: [], 7: [] }, paquets: {}, muet: false };
+  var memo = { fait: { 4: [], 7: [], 9: [] }, paquets: {}, muet: false };
   function connus(t, age) {
     var vus = {};
     return (Array.isArray(t) ? t : []).filter(function (id) { var bon = !vus[id] && F.ACT[age].some(function (a) { return a.id === id; }); vus[id] = 1; return bon; });
@@ -22,7 +26,7 @@
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
     if (lu && typeof lu === 'object') {
-      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); }
+      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); memo.fait[9] = connus(lu.fait[9], 9); }
       if (lu.paquets && typeof lu.paquets === 'object' && !Array.isArray(lu.paquets)) memo.paquets = lu.paquets;
       memo.muet = !!lu.muet;
     }
@@ -108,24 +112,30 @@
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(a) { return memo.fait[age].indexOf(a.id) >= 0; }
-  function ouvert(i) { return TOUT || i === 0 || estFait(acts[i]) || estFait(acts[i - 1]); }
+  // les stands trop faciles pour ce joueur sont ouverts d'avance ; le premier à faire vient juste après
+  function avanceStands() { return joueur() ? JR.avance(F.AGES[age]) : 0; }
+  function aFaire() { var i, d = avanceStands(); for (i = d; i < acts.length; i++) if (!estFait(acts[i])) return i; for (i = 0; i < acts.length; i++) if (!estFait(acts[i])) return i; return -1; }
+  // les grands stands : le second tableau de la porte des grands ; une fois commencés, ils restent
+  function grands() { return !!joueur() && (cran() >= 8.8 || memo.fait[9].length > 0 || memo.fait[7].length === F.ACT[7].length); }
+  function ouvert(i) { return TOUT || i <= avanceStands() || estFait(acts[i]) || estFait(acts[i - 1]); }
 
   function accueil() {
     toutArreter(); jeu.d = null;
-    [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + F.ACT[a].length; });
+    [4, 7].forEach(function (a) { var t = a === 7 && grands() ? 9 : a; $('#age' + a + ' .ou').textContent = memo.fait[t].length + ' / ' + F.ACT[t].length; });
+    if (cran() >= 8.8) $('#age7 .quoi').textContent = 'Probabilités, fréquences, pourcentages, moyennes';
     montrer('accueil');
   }
   var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
   function direHors(t) { hors = t; dire(t); }
   function choisirAge(a) {
-    age = a; acts = F.ACT[a]; document.body.dataset.age = a;
+    age = a; acts = F.ACT[a]; document.body.dataset.age = a === 9 ? 7 : a;
     carte(null, true);
     direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis un stand.') : 'Bienvenue à la fête foraine ! Touche le premier stand.');
   }
   function carte(nouveau, muet) {
     toutArreter(); jeu.d = null;
-    var prochain = -1;
-    acts.forEach(function (a, i) { if (prochain < 0 && !estFait(a)) prochain = i; });
+    var prochain = aFaire(), autre = $('#autrePage');
+    autre.hidden = !(age === 9 || age === 7 && (TOUT || grands())); autre.textContent = age === 9 ? 'Premiers stands' : 'Grands stands';
     $('#stands').innerHTML = acts.map(function (a, i) {
       var fait = estFait(a), etat = fait ? 'fait' : i === prochain ? 'prochain' : ouvert(i) ? 'libre' : 'ferme';
       return '<button type="button" class="stand ' + etat + (nouveau === a.id ? ' nouveau' : '') + '" data-i="' + i + '"' + (etat === 'ferme' ? ' disabled' : '') +
@@ -145,7 +155,8 @@
   function lancer(i) {
     toutArreter();
     jeu.i = i; jeu.act = acts[i]; jeu.k = 0;
-    jeu.defis = F.defis(age, jeu.act.id, GRAINE != null ? +GRAINE : Math.floor(Math.random() * 1e6));
+    jeu.petit = age === 4 && !!joueur() && cran() < 4; jeu.neuf = !estFait(jeu.act);
+    jeu.defis = F.defis(age, jeu.act.id, GRAINE != null ? +GRAINE : Math.floor(Math.random() * 1e6), jeu.petit);
     $('#titre').textContent = jeu.act.nom;
     montrer('jeu');
     monter();
@@ -157,7 +168,7 @@
     var d = jeu.d = jeu.defis[jeu.k];
     jeu.T = T[d.type]; jeu.essais = 0; jeu.bloque = false; lacherTout();
     jeu.S = F.init(d); if (jeu.T.init) jeu.T.init(jeu.S, d);
-    F.encours = { d: d, S: jeu.S, age: age, k: jeu.k };   // pour les essais (outils/jouer.js)
+    F.encours = { d: d, S: jeu.S, age: age, k: jeu.k, petit: jeu.petit };   // pour les essais (outils/jouer.js)
     points(); humeur('');
     scene.dataset.type = d.type; scene.classList.remove('non');
     ecrire(d.dit); rendu();
@@ -182,7 +193,7 @@
   // après deux erreurs sur une question à choix, la bonne réponse s'éclaire : l'enfant n'est jamais coincé
   function montrerIndice(S, d) {
     var q = '';
-    if (jeu.essais > 1 && jeu.bloque !== 'fin') {
+    if (jeu.essais > (jeu.petit ? 0 : 1) && jeu.bloque !== 'fin') {
       if ((d.type === 'qcm' || d.type === 'tours') && S.phase === 'q') q = '[data-a="o"][data-i="' + d.bon + '"]';
       else if (d.type === 'peche' && S.phase === 'compte') q = '[data-a="n"][data-i="' + F.aPecher(d).length + '"]';
       else if (d.type === 'suite') { var libre = d.trous.filter(function (t) { return !S.mis[t]; })[0]; if (libre != null) q = '[data-a="opt"][data-i="' + d.options.indexOf(d.motif[libre]) + '"]'; }
@@ -193,6 +204,7 @@
   function avance(ms) { plusTard(function () { jeu.k++; if (jeu.k < jeu.defis.length) monter(); else feter(); }, ms); }
   // réussi : un mot de Pompon, des étoiles ; puis (sauf s'il reste une expérience à faire) le défi suivant
   function bravo(mot, plus) {
+    if (joueur() && jeu.neuf) JR.resultat(jeu.essais <= (jeu.d.type === 'qcm' ? 0 : 1));
     sons.oui(); humeur('joie'); pop($('#tete'));
     var r = scene.getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + r.height / 2, 14);
     var b = pris(['Bravo !', 'Très bien !', 'Oui, c’est ça !', 'Parfait !']) + ' ' + (mot || '');
@@ -331,6 +343,21 @@
       return s + '</div>';
     },
     arbre: function (sc) { var a = D.arbre(sc.theme, sc.A, sc.B, 'points'); return '<div class="arbrevue seul">' + ic(a.svg, '0 0 ' + a.w + ' ' + a.h) + '</div>'; },
+    // une ardoise : ce qu'on sait, et parfois la machine dont on parle
+    affiche: function (sc, d, S) {
+      var m = sc.quoi === 'sac' ? appareil('sac', sc.boules, '', S) : sc.quoi === 'roue' ? appareil('roue', sc.parts, '', S) :
+        sc.quoi === 'mystere' ? '<div class="appareil ap-sac">' + ic(D.sac([]) + '<text x="100" y="160" font-size="96" font-weight="800" text-anchor="middle" fill="' + D.C.encre + '">?</text>', D.VB_SAC) + '</div>' :
+        sc.quoi === 'piece' ? '<div class="appareil ap-piece" data-ap="piece">' + ic(D.piece(sc.cote || 'pile')) + '</div>' : '';
+      return '<div class="affiche' + (m ? ' avec' : '') + '">' + m + '<div class="ardoise">' + (sc.lignes || []).map(function (l, i) { return '<p>' + (sc.couls && sc.couls[i] ? pastille(sc.couls[i]) : '') + '<span>' + F.html(l) + '</span></p>'; }).join('') +
+        (sc.cartes ? '<div class="scores">' + sc.cartes.map(function (v, i) { return (i && sc.fleche ? '<i class="vers">' + ic(D.SIGNE.fleche) + '</i>' : '') + '<b' + (v === '?' ? ' class="cache"' : '') + '>' + v + '</b>'; }).join('') + '</div>' : '') + '</div></div>';
+    },
+    // toutes les issues de deux tirages à la suite, dans un tableau
+    issues: function (sc) {
+      function un(x) { return x === 'pile' || x === 'face' ? '<span class="pc">' + ic(D.piece(x)) + '</span>' : pastille(x); }
+      return '<div class="issues" style="--c:' + sc.B.length + '"><span class="coin"></span>' + sc.B.map(function (b) { return '<span class="th">' + un(b) + '</span>'; }).join('') +
+        sc.A.map(function (a) { return '<span class="th">' + un(a) + '</span>' + sc.B.map(function (b) { return '<span class="ci">' + un(a) + un(b) + '</span>'; }).join(''); }).join('') + '</div>';
+    },
+    disque: function (sc) { return '<div class="appareil ap-roue">' + ic(D.disque(sc.parts, sc.den, sc.traits), D.VB_ROUE) + '</div>'; },
     tickets: function (sc) {
       return '<div class="niveler fixe">' + sc.tours.map(function (k, j) { return '<div class="tourk"><div class="pile">' + pileTickets(k) + '</div><b class="nb">' + k + '</b><span class="qui">' + ic(D.visage(sc.enfants[j])) + '<em>' + F.ENFANTS[sc.enfants[j]].nom + '</em></span></div>'; }).join('') + '</div>';
     }
@@ -343,6 +370,7 @@
     return base + cible;
   }
   function poser(S, anime) {
+    $$('.ci', scene).forEach(function (c, k) { c.classList.toggle('vu', !!S.vu && S.vu[0] === k); });
     $$('.appareil', scene).forEach(function (el, k) {
       var ap = el.getAttribute('data-ap'), v = S.vu ? S.vu[k] : null, e;
       if (ap === 'roue') { e = $('.rot', el); if (anime) void e.getBoundingClientRect(); e.style.transition = anime && !CALME.matches && !PRESSE ? 'transform 1.15s cubic-bezier(.17,.8,.25,1)' : 'none'; e.style.transform = 'rotate(' + ((S.ang && S.ang[k]) || 0) + 'deg)'; }
@@ -351,6 +379,7 @@
         e = v == null ? null : $('.b' + v, el);
         if (e) { var pl = D.placesSac($$('g[class^="b"]', el).length)[v]; e.classList.add('tiree'); e.style.transform = 'translate(' + (172 - pl.x) + 'px,' + (22 - pl.y) + 'px)'; }
       }
+      else if (ap === 'piece') { if (v != null) { el.innerHTML = ic(D.piece(v ? 'face' : 'pile')); if (anime) pop(el); } }
       else if (S.faces) $$('.face', el).forEach(function (f, q) { f.innerHTML = ic(D.de(S.faces[q], f.getAttribute('data-c'))); if (anime) pop(f); });
     });
   }
@@ -361,12 +390,13 @@
       var k = S.C.par[c.cle] || 0, pied = c.enfant ? '<span class="pv">' + ic(D.visage(c.enfant)) + '</span>' : c.coul && e.mode !== 'duel' ? pastille(c.coul) : '<em>' + c.nom + '</em>';
       s += '<div class="col"><b>' + k + '</b><span class="tige"><i style="height:' + Math.round(k / m * 100) + '%;background:' + (c.coul ? D.HEX[c.coul] : c.cle === 'A' ? D.HEX.rouge : c.cle === 'B' ? D.HEX.bleu : D.HEX.violet) + '"></i></span>' + pied + '</div>';
     });
-    return '<p class="total">' + S.C.n + (e.mode === 'des' || d.scene.sorte === 'de' ? ' lancer' : ' essai') + (S.C.n > 1 ? 's' : '') + '</p><div class="cols" data-n="' + e.cats.length + '">' + s + '</div>';
+    return '<p class="total">' + F.mille(S.C.n) + (e.mode === 'des' || d.scene.sorte === 'de' || d.scene.quoi === 'piece' ? ' lancer' : ' essai') + (S.C.n > 1 ? 's' : '') + '</p><div class="cols" data-n="' + e.cats.length + '">' + s + '</div>';
   }
   function nomDuLot(d, k) {
     var s = d.scene.sorte === 'duel' || d.scene.sorte === 'juste' ? d.scene.quoi : d.scene.sorte;
     if (d.scene.sorte === 'juste') return k + ' parties';
-    return s === 'sac' ? (k === 1 ? 'Tirer 1 boule' : 'Tirer ' + k + ' boules') : s === 'roue' ? 'Lancer ' + k + ' fois' : k + ' lancers';
+    if (d.scene.sorte === 'issues') return F.mille(k) + ' essais';
+    return s === 'sac' ? (k === 1 ? 'Tirer 1 boule' : 'Tirer ' + F.mille(k) + ' boules') : s === 'roue' ? 'Lancer ' + F.mille(k) + ' fois' : F.mille(k) + ' lancers';
   }
   function experience(nb, S, d) {
     if (S.occupe) return;
@@ -408,7 +438,7 @@
       if (S.phase === 'q') return d.options.map(function (o, i) {
         if (o.z) return '';
         var img = o.ic ? ic(D.SIGNE[o.ic]) : o.coul ? pastille(o.coul) : o.cat ? ic(D.OBJ[o.cat]) : o.enfant ? ic(D.visage(o.enfant)) : '';
-        return bouton('o', i, img + '<span>' + F.html(o.t) + '</span>', 'rep' + (img ? ' image' : ' nombre') + (o.coul ? ' coul' : ''), o.t);
+        return bouton('o', i, img + '<span>' + F.html(o.t) + '</span>', 'rep' + (img ? ' image' : d.options.some(function (x) { return x.t.length > 14 && !x.ic; }) ? ' phrase' : ' nombre') + (o.coul ? ' coul' : ''), o.t);
       }).join('');
       return d.exp.lots.map(function (k) { return bouton('lot', k, '<span>' + nomDuLot(d, k) + '</span>', 'btn clair', '', S.occupe ? ' disabled' : ''); }).join('') +
         '<button type="button" class="btn or" data-a="suite" data-i=""' + (S.occupe || !S.C.n ? ' disabled' : '') + '><span>Suite</span>' + ic(D.SIGNE.fleche) + '</button>';
@@ -471,10 +501,9 @@
       S.pris.forEach(function (i, k) { panier += bouton('dit', k, ic(D.canard(d.canards[i])) + (S.dit >= k ? '<b>' + (k + 1) + '</b>' : ''), 'pris' + (S.dit === k ? ' pop' : ''), 'Canard pêché'); });
       return '<div class="peche"><div class="bassin"><i class="vague v1"></i><i class="vague v2"></i>' + mare + '</div><div class="panier"><span class="canne">' + ic(D.SIGNE.canne) + '</span><div class="prises">' + panier + '</div></div></div>';
     },
-    bas: function (S) {
+    bas: function (S, d) {
       if (S.phase !== 'compte') return '';
-      var s = ''; for (var v = 1; v <= 6; v++) s += bouton('n', v, v, 'rep nombre', String(v));
-      return s;
+      return (d.nombres || [1, 2, 3, 4, 5, 6]).map(function (v) { return bouton('n', v, v, 'rep nombre', String(v)); }).join('');
     },
     clic: function (a, i, S, d) {
       if (a === 'canard' && S.phase === 'peche') {
@@ -688,14 +717,14 @@
     raison = 'hasard-' + age + '-' + Math.floor(nb / 3);
     if (!deja && nb % 3 === 0 && !memo.paquets[raison]) {
       var demande = false;
-      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(String(age), raison) || ''; demande = true; } } catch (e) { paquet = ''; }
+      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(age === 9 ? '7' : String(age), raison) || ''; demande = true; } } catch (e) { paquet = ''; }
       memo.paquets[raison] = demande ? 1 : 0; offert = true;
     }
     noter();
-    acts.forEach(function (x, i) { if (suivant < 0 && !estFait(x)) suivant = i; });
+    suivant = aFaire();
     var tout = nb === total;
     $('#fete').innerHTML = '<div class="carton"><div class="chef">' + ic(D.pomponGrand('joie'), '0 0 120 130') + '</div><div class="etoiles" aria-hidden="true">' + [1, 2, 3].map(function () { return '<i>' + ic(D.lot('etoile', 'jaune')) + '</i>'; }).join('') + '</div>' +
-      '<h2>' + (tout && !deja ? 'Toute la fête est gagnée !'.replace(' !', '\u00a0!') : 'Bravo\u00a0!') + '</h2><p>' + (tout && !deja ? 'Tu sais trier, compter et apprivoiser le hasard.' : 'Stand réussi\u00a0: ' + F.html(a.nom.replace(/ \?$/, '')) + '.') + '</p>' +
+      '<h2>' + (tout && !deja ? 'Toute la fête est gagnée !'.replace(' !', '\u00a0!') : 'Bravo\u00a0!') + '</h2><p>' + (tout && !deja ? (age === 9 ? 'Fractions, fréquences, pourcentages : tu sais calculer une chance.' : 'Tu sais trier, compter et apprivoiser le hasard.') : 'Stand réussi\u00a0: ' + F.html(a.nom.replace(/ \?$/, '')) + '.') + '</p>' +
       (offert ? '<div class="cadeau"><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><p><b>' + nb + ' stands réussis\u00a0!</b>' +
         (paquet ? ' Tu gagnes un paquet de cartes.</p><a class="btn or" href="' + paquet + '">Ouvrir mon paquet</a>' : ' Quel beau travail\u00a0!</p>') + '</div>' : '') +
       '<div class="suite">' + (suivant >= 0 ? '<button type="button" class="btn" id="suivant">Stand suivant</button>' : '') + '<button type="button" class="btn clair" id="encore">Rejouer</button><button type="button" class="btn clair" id="versCarte">La fête</button></div></div>';
@@ -711,7 +740,8 @@
 
   /* ───────── les boutons de toujours ───────── */
   $('#age4').addEventListener('click', function () { audio(); choisirAge(4); });
-  $('#age7').addEventListener('click', function () { audio(); choisirAge(7); });
+  $('#age7').addEventListener('click', function () { audio(); choisirAge(grands() ? 9 : 7); });
+  $('#autrePage').addEventListener('click', function () { audio(); sons.tic(); choisirAge(age === 9 ? 7 : 9); });
   $('#stands').addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('.stand'); if (!b || b.disabled) return;
     audio(); lancer(+b.getAttribute('data-i'));

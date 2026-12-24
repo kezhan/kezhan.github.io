@@ -65,9 +65,9 @@
 
   // *mot* : un mot important, en gras à l'écran. Les espaces avant ? ! : ; deviennent insécables.
   function html(t) {
-    return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/\*([^*]+)\*/g, '<b>$1</b>');
+    return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/\*([^*]+)\*/g, '<b>$1</b>').replace(/(\d+)\/(\d+)/g, '<span class="fr"><i>$1</i><i>$2</i></span>');
   }
-  function voix(t) { return String(t).replace(/\*/g, '').replace(/−/g, ' moins ').replace(/ \+ /g, ' plus ').replace(/ = /g, ' égale ').replace(/\u00a0/g, ' ').replace(/(^|[^\d,])1 (?=(part|boule|face|façon|fois|victoire|voix)(?![a-zà-ÿ]))/g, '$1une '); }
+  function voix(t) { return String(t).replace(/\*/g, '').replace(/(\d)\u00a0(\d{3})/g, '$1$2').replace(/(\d+)\/(\d+)/g, '$1 sur $2').replace(/ ?%/g, ' pour cent').replace(/ × /g, ' fois ').replace(/ ÷ /g, ' divisé par ').replace(/−/g, ' moins ').replace(/ \+ /g, ' plus ').replace(/ = /g, ' égale ').replace(/\u00a0/g, ' ').replace(/(^|[^\d,])1 (?=(part|boule|face|façon|fois|victoire|voix)(?![a-zà-ÿ]))/g, '$1une '); }
 
   /* ───────── le raisonnement : ce que contient un sac, une roue ───────── */
   function classe3(t, c) { var k = compte(t, c); return k === t.length ? 'sur' : k === 0 ? 'impossible' : 'peutetre'; }
@@ -353,8 +353,13 @@
       dit: 'À toi de préparer le sac ! Mets-y ' + n + ' boules pour que tirer une boule ' + COUL[cs[0]].f + ' soit *' + MOTS4[but] + '*.' };
   }
   function jugeFabrique(d, S) {
-    var cl = classe4(S.b, d.c), k = compte(S.b, d.c), C = COUL[d.c];
+    var cl = classe4(S.b, d.c), k = compte(S.b, d.c), C = COUL[d.c], v;
     if (S.b.length !== d.taille) return { ok: false, aide: 'Il faut ' + d.taille + ' boules dans le sac. Il y en a ' + S.b.length + '.' };
+    if (d.but === 'fraction') {
+      v = d.taille * d.num / d.den;
+      return k === v ? { ok: true, mot: k + ' boule' + s(k) + ' ' + C.f + s(k) + ' sur ' + d.taille + ' : ' + k + '/' + d.taille + ', c’est bien ' + d.num + '/' + d.den + '.' } :
+        { ok: false, aide: 'Ton sac donne ' + k + '/' + d.taille + '. Pour ' + d.num + '/' + d.den + ' : partage les ' + d.taille + ' boules en ' + d.den + ' paquets, et mets ' + d.num + ' paquet' + s(d.num) + ' en ' + C.m + '.' };
+    }
     if (cl === d.but) return { ok: true, mot: cl === 'certain' ? 'Que des boules ' + C.f + 's : c’est certain.' : cl === 'impossible' ? 'Aucune boule ' + C.f + ' : c’est impossible.' :
       k + ' boule' + s(k) + ' ' + C.f + s(k) + ' sur ' + d.taille + ', ' + (cl === 'probable' ? 'plus' : 'moins') + ' de la moitié : c’est ' + MOTS4[cl] + '.' };
     if (cl === 'moitie') return { ok: false, aide: 'Autant de boules ' + C.f + 's que d’autres : une chance sur deux, ni probable, ni peu probable. Change une boule.' };
@@ -507,6 +512,355 @@
   }
   function liste2(t) { return t.slice(0, -1).join(', ') + ' et ' + t[t.length - 1]; }
 
+  /* ═════════ trois ans : les mêmes stands, en tout petit ═════════ */
+  // trois défis au lieu de cinq, deux réponses, jamais plus de quatre choses à compter ou à poser
+  var OUINON = [{ t: 'Oui', v: 'sur', ic: 'oui' }, { t: 'Non', v: 'impossible', ic: 'non' }];
+  var PETIT = {
+    tri: function (r, k) {
+      var cs = melange(r, ['rouge', 'bleu', 'jaune', 'vert']), fs = melange(r, ['balle', 'cube', 'etoile', 'coeur']), forme = k === 2;
+      return { type: 'tri', petit: true, critere: forme ? 'forme' : 'couleur', boites: (forme ? fs : cs).slice(0, 2),
+        objets: melange(r, [0, 0, 1, 1]).map(function (b, i) { return forme ? { f: fs[b], c: cs[0], t: 'moyen' } : { f: k === 1 ? fs[i % 2] : fs[0], c: cs[b], t: 'moyen' }; }),
+        dit: forme ? 'Mets chaque lot dans la boîte qui lui *ressemble*.' : 'Mets chaque lot dans la boîte de sa *couleur*.' };
+    },
+    plus: function (r, k) {
+      var objet = pris(r, ['ballon', 'pomme', 'sucette', 'peluche']), O = OBJETS[objet], g = melange(r, [1, [4, 3, 4][k]].map(function (v) { return k === 2 && v === 1 ? 2 : v; })), bon = plusGrand(g);
+      return qcm({ scene: { sorte: 'groupes', objet: objet, groupes: g, modele: null, serre: [false, false] }, options: g.map(function (v, i) { return { t: 'Le plateau ' + (i + 1), v: v, z: 1 }; }), bon: bon, raison: { kind: 'plus', modele: null },
+        dit: 'Où y a-t-il *beaucoup* ' + O.de + ' ? Touche le plateau qui en a *le plus*.', mot: cap(NOMBRES[g[bon]]) + ' ' + O.des + ' : c’est le plus !', aide: 'Celui-là en a le moins. Regarde l’autre plateau : il en a plus !' });
+    },
+    peche: function (r, k) {
+      var cs = melange(r, ['jaune', 'rouge', 'bleu', 'vert']), n = [2, 3, 2][k], t = zeros(n, cs[0]), autre = n === 2 ? pris(r, [1, 3]) : 2;
+      if (k === 2) t.push(cs[1]);
+      return { type: 'peche', petit: true, canards: melange(r, t), cible: k === 2 ? cs[0] : null, nombres: [Math.min(n, autre), Math.max(n, autre)],
+        dit: k === 2 ? 'Pêche seulement les canards *' + COUL[cs[0]].m + 's*. Touche-les !' : 'Pêche *tous* les canards ! Touche-les.',
+        dit2: 'Combien de canards as-tu pêchés ? ' + cap(NOMBRES[Math.min(n, autre)]) + ', ou ' + NOMBRES[Math.max(n, autre)] + ' ?' };
+    },
+    tours: function (r, k) {
+      var d = gTours(r, 0), nb = melange(r, [1, [3, 2, 3][k]]), L;
+      d.petit = true; d.nb = nb; d.bon = plusGrand(nb); d.objets = []; nb.forEach(function (v, i) { for (var j = 0; j < v; j++) d.objets.push(i); }); d.objets = melange(r, d.objets);
+      L = LOTS[d.sortes[d.bon].f]; d.mot = 'Il y a le plus ' + L.de + ' : ' + NOMBRES[nb[d.bon]] + ' !';
+      d.dit = 'Pose chaque lot sur *sa tour*.'; d.dit2 = 'Quelle tour est *la plus haute* ? Touche-la.';
+      return d;
+    },
+    sac: function (r, k) {
+      var cs = melange(r, ['rouge', 'bleu', 'jaune', 'vert']), c = cs[0], C = COUL[c], oui = k === 0 ? true : k === 1 ? false : r() < 0.5, b = oui ? zeros(3, c) : k === 1 ? zeros(3, cs[1]) : [cs[1], cs[1], cs[2]];
+      return qcm({ scene: { sorte: 'sac', boules: b }, options: OUINON, bon: oui ? 0 : 1, raison: { kind: 'evt3', issues: b, c: c },
+        dit: 'Regarde le sac. Peut-on tirer une boule *' + C.f + '* ? Oui, ou non ?',
+        mot: oui ? 'Toutes les boules sont ' + C.f + 's !' : 'Il n’y a pas de boule ' + C.f + ' dans le sac !',
+        aide: oui ? 'Regarde les boules du sac : elles sont ' + C.f + 's. Alors, c’est oui !' : 'Cherche une boule ' + C.f + ' dans le sac. Il n’y en a pas : alors, c’est non !',
+        exp: urne(b, catsCouleurs(b.concat([c])), [1, 3]), invite: 'Essayons ! Touche le sac pour tirer une boule.' });
+    },
+    roue: function (r, k) {
+      var cs = melange(r, ['rouge', 'bleu', 'jaune', 'vert']), c = cs[0], C = COUL[c], p = k === 0 ? zeros(3, c).concat([cs[1]]) : k === 1 ? zeros(5, c).concat([cs[1]]) : zeros(4, cs[1]), o = melange(r, [c, cs[1]]);
+      return qcm({ scene: { sorte: 'roue', parts: p }, options: o.map(function (x) { return { t: cap(COUL[x].le), v: x, coul: x }; }), bon: o.indexOf(c), raison: { kind: k === 2 ? 'roue-jamais' : 'roue-plus', issues: p },
+        dit: k === 2 ? 'Quelle couleur n’est *pas* sur la roue ? ' + cap(COUL[o[0]].le) + ', ou ' + COUL[o[1]].le + ' ?' : 'Quelle couleur prend *le plus de place* sur la roue ? ' + cap(COUL[o[0]].le) + ', ou ' + COUL[o[1]].le + ' ?',
+        mot: k === 2 ? 'Pas de ' + C.m + ' sur la roue : elle ne tombe jamais dessus !' : cap(C.le) + ' prend le plus de place !',
+        aide: k === 2 ? cap(COUL[cs[1]].le) + ' est sur la roue. Cherche l’autre couleur.' : cap(COUL[cs[1]].le) + ' a une toute petite place. Regarde l’autre couleur !',
+        exp: urne(p, catsCouleurs(k === 2 ? p.concat([c]) : p), [1, 5]), invite: 'Essayons ! Lance la roue.' });
+    },
+    guirlande: function (r, k) {
+      var cs = melange(r, ['rouge', 'bleu', 'jaune', 'vert']), f = k === 1 ? 'lampion' : 'fanion', A = f + '-' + cs[0], B = (k === 2 ? 'lampion' : f) + '-' + cs[1], m = [A, B, A, B, A, B].slice(0, k === 1 ? 5 : 6);
+      return { type: 'suite', petit: true, motif: m, trous: [m.length - 1], options: melange(r, [A, B]), unite: [A, B], dit: 'La guirlande est presque finie. Qu’est-ce qui vient *après* ? Touche-le.', mot: 'La guirlande est complète !' };
+    },
+    parade: function (r, k) { return PETIT[['tri', 'peche', 'roue'][k]](r, [1, 2, 1][k]); }
+  };
+
+  /* ═════════ les grands stands, de neuf à douze ans : la chance se calcule ═════════ */
+  // la probabilité est une fraction ; chaque mauvaise réponse proposée vient d'une vraie erreur, et porte son explication (pq)
+  function pgcd(a, b) { return b ? pgcd(b, a % b) : a; }
+  function fracs(r, bon, pieges, k) {                       // des fractions toutes de valeurs différentes : 1/2 et 2/4 ne se côtoient jamais
+    var t = [{ t: bon[0] + '/' + bon[1], v: bon[0] + '/' + bon[1] }], vus = [bon], o;
+    function met(p) { if (t.length < (k || 4) && p[0] > 0 && p[1] > 0 && vus.every(function (q) { return q[0] * p[1] !== q[1] * p[0]; })) { vus.push(p); t.push({ t: p[0] + '/' + p[1], v: p[0] + '/' + p[1], pq: p[2] }); } }
+    pieges.forEach(met);
+    for (var e = 1; t.length < (k || 4) && e < 12; e++) { if (bon[0] - e > 0) met([bon[0] - e, bon[1]]); if (bon[0] + e < bon[1]) met([bon[0] + e, bon[1]]); met([1, bon[1] + e]); }
+    o = melange(r, t);
+    return { options: o, bon: o.indexOf(t[0]) };
+  }
+  function nbs(r, bon, pieges, k, unite) {                  // des nombres, avec l'explication de chaque piège : [valeur, pourquoi]
+    var pq = {}, o = nombres(r, bon, pieges.map(function (p) { return p[0]; }), k || 4);
+    pieges.forEach(function (p) { if (!pq[p[0]]) pq[p[0]] = p[1]; });
+    o.options.forEach(function (x) { if (x.v !== bon) x.pq = pq[x.v]; x.t = mille(x.v) + (unite || ''); });
+    return o;
+  }
+  function mille(v) { return v < 1000 ? String(v) : Math.floor(v / 1000) + '\u00a0' + ('00' + v % 1000).slice(-3); }
+  function suitExp(d, issues, c, num, den, cats, lots, invite) { d.exp = urne(issues, cats, lots || [10, 1000]); d.invite = invite || 'Vérifions : peu de tirages, puis beaucoup.'; d.raison.c = c; d.raison.num = num; d.raison.den = den; return d; }
+  function sacDe(r, k, n, c, autres) { var t = zeros(k, c), i; for (i = 0; i < n - k; i++) t.push(autres[i % autres.length]); return melange(r, t); }
+  var EVTS = [
+    { dit: 'un nombre pair', f: [2, 4, 6], pas: 'un nombre impair' }, { dit: 'plus de 4', f: [5, 6], pas: '4 ou moins' }, { dit: 'un multiple de 3', f: [3, 6], pas: 'autre chose qu’un multiple de 3' },
+    { dit: '3 ou plus', f: [3, 4, 5, 6], pas: '1 ou 2' }, { dit: 'moins de 6', f: [1, 2, 3, 4, 5], pas: 'un 6' }, { dit: 'un 6', f: [6], pas: 'autre chose qu’un 6' }
+  ];
+
+  // ── la probabilité s'écrit avec une fraction ──
+  function gProba(r, niv) {
+    var cs = melange(r, ['rouge', 'bleu', 'jaune', 'vert']), c = cs[0], C = COUL[c], n, k, b, o, e, p, roue = niv === 1, un = roue ? 'part' : 'boule', d;
+    if (niv === 3) {
+      p = pris(r, [[1, 4, 8], [3, 4, 8], [1, 3, 6], [2, 3, 6], [1, 2, 8]]);
+      return { type: 'fabrique', taille: p[2], couleurs: cs.slice(0, 2), c: c, but: 'fraction', num: p[0], den: p[1],
+        dit: 'Prépare un sac de ' + p[2] + ' boules où la probabilité de tirer une boule *' + C.f + '* est *' + p[0] + '/' + p[1] + '*.' };
+    }
+    if (niv === 2) {
+      e = pris(r, EVTS.slice(0, 5)); k = e.f.length;
+      o = fracs(r, [k, 6], [[1, 6, '1/6, c’est la probabilité d’une seule face. Compte toutes les faces qui conviennent.'], [6 - k, 6, 'Ça, c’est la probabilité du contraire : ' + e.pas + '.'], [k + 1, 6, 'Une face de trop ! Écris les faces qui conviennent, une par une.'], [k - 1, 6, 'Il manque une face. Écris les faces qui conviennent, une par une.']]);
+      d = qcm({ scene: { sorte: 'de' }, options: o.options, bon: o.bon, raison: { kind: 'proba-de', faces: e.f },
+        dit: 'On lance un dé à 6 faces. Quelle est la *probabilité* d’obtenir *' + e.dit + '* ?',
+        mot: k + ' faces conviennent, ' + liste(e.f).replace(' ou ', ' et ') + ', sur 6 faces : ' + k + '/6.', aide: 'Cherche les faces qui conviennent. Leur nombre va en haut de la fraction, et 6 en bas.' });
+      d.exp = urne([1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6].map(function (v) { return { cle: v, nom: String(v) }; }), [30, 1000]); d.invite = 'Vérifions : lance le dé 30 fois, puis 1\u00a0000 fois.'; d.raison.num = k; d.raison.den = 6;
+      return d;
+    }
+    if (niv === 4) {
+      p = pris(r, [[2, 8, 4], [3, 6, 2], [4, 6, 3], [6, 8, 4], [2, 6, 3], [6, 9, 3], [3, 9, 3]]); k = p[0]; n = p[1]; b = sacDe(r, k, n, c, [cs[1]]); e = n / p[2];
+      o = fracs(r, [k / e, p[2]], [[k, n - k, 'En bas de la fraction, il faut toutes les boules, les ' + C.f + 's aussi.'], [n - k, n, 'Ça, c’est la probabilité de ne pas tirer une boule ' + C.f + '.'], [1, n, '1/' + n + ', ce serait une seule boule ' + C.f + '.'], [1, k, 'Compte les boules ' + C.f + 's, puis toutes les boules.']]);
+      return suitExp(qcm({ scene: { sorte: 'sac', boules: b }, options: o.options, bon: o.bon, raison: { kind: 'proba-simple' },
+        dit: 'Quelle est la *probabilité* de tirer une boule *' + C.f + '* ? Les fractions sont écrites *le plus simplement possible*.',
+        mot: k + '/' + n + ', c’est ' + (k / e) + '/' + p[2] + ' : on a divisé ' + k + ' et ' + n + ' par ' + e + '.', aide: 'Il y a ' + n + ' boules en tout. Écris la fraction, puis divise le haut et le bas par le même nombre.' }), b, c, k, n, catsCouleurs(b));
+    }
+    n = pris(r, [5, 7, 8]); k = entre(r, 2, n - 2); if (2 * k === n) k--;
+    b = sacDe(r, k, n, c, roue ? [cs[1], cs[2]] : [cs[1]]);
+    o = fracs(r, [k, n], [[k, n - k, 'Tu as comparé les ' + un + 's ' + C.f + 's aux autres. En bas, il faut toutes les ' + un + 's.'], [n - k, n, 'Ça, c’est la probabilité de ne pas avoir ' + C.le + '.'], [1, n, 'Il y a plus d’une ' + un + ' ' + C.f + '. Compte-les : ce nombre va en haut.']]);
+    return suitExp(qcm({ scene: { sorte: roue ? 'roue' : 'sac', boules: b, parts: b }, options: o.options, bon: o.bon, raison: { kind: 'proba' },
+      dit: roue ? 'On lance la roue. Quelle est la *probabilité* de tomber sur *' + C.le + '* ?' : 'On tire une boule sans regarder. Quelle est la *probabilité* de tirer une boule *' + C.f + '* ? En haut, les ' + C.f + 's ; en bas, toutes les boules.',
+      mot: k + ' ' + un + 's ' + C.f + 's sur ' + n + ' : la probabilité est ' + k + '/' + n + '.', aide: 'Compte les ' + un + 's ' + C.f + 's : c’est le haut de la fraction. Compte toutes les ' + un + 's : c’est le bas.' }), b, c, k, n, catsCouleurs(b));
+  }
+
+  // ── le contraire : les deux probabilités font 1 ──
+  function gContraire(r, niv) {
+    var cs = melange(r, ['rouge', 'bleu', 'jaune', 'vert']), c = cs[0], C = COUL[c], n, k, b, o, e, a, regle = 'Une chose et son contraire : ensemble, leurs probabilités font 1.';
+    if (niv === 0) {
+      n = pris(r, [7, 8, 9]); k = entre(r, 2, 3); b = sacDe(r, k, n, c, [cs[1], cs[2]]);
+      o = fracs(r, [n - k, n], [[k, n, k + '/' + n + ', c’est la probabilité de tirer une ' + C.f + '. On veut toutes les autres boules.'], [k, n - k, 'En bas, il faut toutes les boules du sac.'], [1, n, 'Une seule boule ? Compte toutes celles qui ne sont pas ' + C.f + 's.']]);
+      return suitExp(qcm({ scene: { sorte: 'sac', boules: b }, options: o.options, bon: o.bon, raison: { kind: 'contraire-sac' },
+        dit: 'La probabilité de tirer une boule ' + C.f + ' est ' + k + '/' + n + '. Quelle est la probabilité de *ne pas* tirer une boule ' + C.f + ' ?',
+        mot: k + '/' + n + ' et ' + (n - k) + '/' + n + ' font ' + n + '/' + n + ', c’est-à-dire 1.', aide: regle }), b.map(function (x) { return x === c ? 'oui' : 'non'; }), 'non', n - k, n, [{ cle: 'oui', nom: cap(C.f), coul: c }, { cle: 'non', nom: 'Autre' }]);
+    }
+    if (niv === 1) {
+      n = pris(r, [7, 9, 10, 11]); k = entre(r, 2, 4); if (2 * k === n) k--;
+      o = fracs(r, [n - k, n], [[k, n, 'Ça, c’est la probabilité de gagner.'], [n, n + k, 'Le bas de la fraction ne change pas : on compte toujours en ' + n + 'es.'], [1, 2, 'Gagner ou perdre, ce n’est pas forcément une chance sur deux !']]);
+      return qcm({ scene: { sorte: 'affiche', lignes: ['Gagner : ' + k + '/' + n, 'Perdre : ?'] }, options: o.options, bon: o.bon, raison: { kind: 'contraire-texte' },
+        dit: 'À la loterie de Pompon, on gagne ou on perd. La probabilité de gagner est ' + k + '/' + n + '. Quelle est la probabilité de *perdre* ?',
+        mot: '1 − ' + k + '/' + n + ' = ' + (n - k) + '/' + n + '.', aide: regle + ' Et 1, c’est ' + n + '/' + n + '.' });
+    }
+    if (niv === 2) {
+      k = pris(r, [10, 20, 30, 40, 60, 80, 90]);
+      o = nbs(r, 100 - k, [[k, 'Ça, c’est la probabilité qu’il pleuve.'], [50, 'Pleuvoir ou non, ce n’est pas forcément moitié-moitié.'], [110 - k, 'Vérifie : les deux ensemble doivent faire 100 %.'], [90 - k || 5, 'Vérifie : les deux ensemble doivent faire 100 %.']], 4, ' %');
+      return qcm({ scene: { sorte: 'affiche', lignes: ['Pluie : ' + k + ' %', 'Pas de pluie : ?'] }, options: o.options, bon: o.bon, raison: { kind: 'contraire-pct' },
+        dit: 'La météo annonce ' + k + ' % de chances de pluie pour la fête. Quelle est la probabilité qu’il *ne pleuve pas* ?', mot: '100 − ' + k + ' = ' + (100 - k) + ' : il reste ' + (100 - k) + ' % de chances.', aide: 'En pourcentage, tout ensemble fait 100 %.' });
+    }
+    if (niv === 3) {
+      e = pris(r, EVTS.slice(1).filter(function (x) { return x.f.length !== 3; })); k = e.f.length;
+      o = fracs(r, [6 - k, 6], [[k, 6, 'Ça, c’est la probabilité d’obtenir ' + e.dit + '. On veut le contraire.'], [1, 2, 'Compte les faces : il n’y en a pas autant des deux côtés.'], [1, 6, 'Compte toutes les faces du contraire.'], [6 - k - 1, 6, 'Il manque une face.']]);
+      return qcm({ scene: { sorte: 'de' }, options: o.options, bon: o.bon, raison: { kind: 'contraire-de', faces: e.f },
+        dit: 'On lance un dé. Quelle est la probabilité de *ne pas* obtenir *' + e.dit + '* ?', mot: k === 1 ? 'Le 6, c’est 1/6. Tout le reste : 5/6.' : cap(e.dit) + ', c’est ' + k + '/6. Le contraire : 6/6 − ' + k + '/6 = ' + (6 - k) + '/6.',
+        aide: 'Commence par la probabilité d’obtenir ' + e.dit + ', puis enlève-la à 6/6.' });
+    }
+    n = pris(r, [8, 9, 10]); k = entre(r, 3, 4); a = pris(r, [1, 2]); e = n - k - a;
+    o = fracs(r, [e, n], [[k + a, n, 'Ça, c’est ' + C.le + ' et ' + COUL[cs[1]].le + ' ensemble. Il faut le reste.'], [1, 3, 'Trois couleurs, mais elles n’ont pas la même place.'], [n - k, n, 'Tu as enlevé ' + C.le + ', mais pas ' + COUL[cs[1]].le + '.'], [n - a, n, 'Tu as enlevé ' + COUL[cs[1]].le + ', mais pas ' + C.le + '.']]);
+    return qcm({ scene: { sorte: 'affiche', lignes: [cap(C.le) + ' : ' + k + '/' + n, cap(COUL[cs[1]].le) + ' : ' + a + '/' + n, cap(COUL[cs[2]].le) + ' : ?'], couls: [c, cs[1], cs[2]] }, options: o.options, bon: o.bon, raison: { kind: 'contraire-reste' },
+      dit: 'Une roue cachée a *trois couleurs* seulement. Voici deux probabilités. Quelle est la probabilité de tomber sur *' + COUL[cs[2]].le + '* ?',
+      mot: k + '/' + n + ' + ' + a + '/' + n + ' = ' + (k + a) + '/' + n + '. Pour arriver à 1, il manque ' + e + '/' + n + '.', aide: 'Les trois probabilités ensemble font 1, c’est-à-dire ' + n + '/' + n + '.' });
+  }
+
+  // ── comparer deux chances en comparant deux fractions ──
+  function gChances(r, niv) {
+    var cs = melange(r, ['rouge', 'bleu', 'jaune', 'vert']), c = cs[0], C = COUL[c], sorte = ['sac', 'roue', 'sac', 'sac', 'sac'][niv], un = sorte === 'roue' ? 'la roue' : 'le sac', p, A, B, v, q, m, f, idee, aide;
+    p = pris(r, [[[[2, 5], [2, 7]], [[3, 5], [3, 8]], [[3, 7], [3, 9]], [[4, 7], [4, 10]]], [[[1, 2], [3, 8]], [[1, 2], [5, 8]], [[3, 4], [5, 8]], [[1, 4], [3, 8]], [[2, 3], [5, 9]]], [[[2, 6], [3, 9]], [[2, 4], [5, 10]], [[4, 6], [6, 9]], [[2, 8], [3, 12]], [[2, 5], [4, 10]]],
+      [[[2, 3], [3, 5]], [[1, 2], [3, 5]], [[3, 4], [2, 3]], [[1, 2], [4, 7]], [[2, 5], [1, 2]]], [[[4, 5], [5, 6]], [[3, 4], [4, 5]], [[5, 6], [7, 8]], [[4, 5], [9, 10]]]][niv]);
+    if (r() < 0.5) p = [p[1], p[0]];
+    q = p[0]; m = p[1]; v = compare(q[0], q[1], m[0], m[1]); f = q[1] * m[1] / pgcd(q[1], m[1]);
+    A = sacDe(r, q[0], q[1], c, [cs[1]]); B = sacDe(r, m[0], m[1], c, [cs[1]]);
+    idee = niv === 0 ? 'Même nombre de ' + C.f + 's : le sac où elles sont le moins perdues est le meilleur.' : niv === 4 ? 'Il ne manque que 1/' + q[1] + ' à A et 1/' + m[1] + ' à B. Le plus petit manque gagne.' :
+      'Sur ' + f + ' : A fait ' + q[0] * f / q[1] + '/' + f + ', et B fait ' + m[0] * f / m[1] + '/' + f + '.';
+    aide = niv === 0 ? 'Même nombre de ' + C.f + 's en haut des deux fractions. Regarde le bas : dans quel sac y a-t-il le moins de boules ?' : niv === 4 ? 'Cherche ce qui manque à chaque fraction pour faire 1. Le plus petit manque gagne.' :
+      'Écris les deux fractions, puis mets-les toutes les deux sur ' + f + '.';
+    return qcm({ scene: { sorte: 'duel', quoi: sorte, A: A, B: B, c: c, fr: 1 }, options: [{ t: cap(un) + ' A', v: 'A', z: 1 }, { t: cap(un) + ' B', v: 'B', z: 1 }, { t: 'La même probabilité', v: 'pareil', ic: 'egal' }], bon: ['A', 'B', 'pareil'].indexOf(v), raison: { kind: 'duel9', A: A, B: B, c: c },
+      dit: 'Où la probabilité ' + (sorte === 'roue' ? 'de tomber sur *' + C.le + '*' : 'de tirer une boule *' + C.f + '*') + ' est-elle la plus grande ? Compare les *fractions*.',
+      mot: 'A : ' + q[0] + '/' + q[1] + ', B : ' + m[0] + '/' + m[1] + '. ' + idee, aide: aide,
+      exp: { mode: 'duel', A: A.map(function (z) { return z === c; }), B: B.map(function (z) { return z === c; }), cats: [{ cle: 'A', nom: 'A', coul: c }, { cle: 'B', nom: 'B', coul: c }], lots: [20, 1000] }, invite: 'Vérifions, avec peu d’essais, puis avec beaucoup.' });
+  }
+
+  // ── la fréquence : ce qu'on a vraiment vu ──
+  function gFrequence(r, niv) {
+    var cs = melange(r, ['rouge', 'bleu', 'jaune', 'vert']), c = cs[0], C = COUL[c], n, k, o, d;
+    if (niv === 0) {
+      n = pris(r, [15, 20, 30]); k = entre(r, 4, Math.floor(n / 2) - 1);
+      o = fracs(r, [k, n], [[k, n - k, 'En bas, il faut tous les lancers, et pas seulement les autres.'], [n - k, n, 'Ça, c’est la fréquence de l’autre couleur.'], [1, k, 'Compte tous les lancers : ce nombre va en bas.'], [1, 2, 'Deux couleurs, mais elles ne sont pas sorties autant de fois.']]);
+      return qcm({ scene: { sorte: 'affiche', lignes: [cap(C.le) + ' : ' + k + ' fois', cap(COUL[cs[1]].le) + ' : ' + (n - k) + ' fois'], couls: [c, cs[1]] }, options: o.options, bon: o.bon, raison: { kind: 'freq' },
+        dit: 'On a lancé une roue plusieurs fois et tout noté. La *fréquence*, c’est le nombre de fois où une couleur sort, sur tous les lancers. Quelle est la fréquence du ' + C.m + ' ?',
+        mot: k + ' + ' + (n - k) + ' = ' + n + ' lancers. ' + cap(C.le) + ' est sorti ' + k + ' fois sur ' + n + ' : ' + k + '/' + n + '.', aide: 'Additionne d’abord tous les lancers : c’est le bas de la fraction.' });
+    }
+    if (niv === 1) {
+      d = pris(r, [[10, [3, 4, 6, 7]], [20, [4, 6, 8, 12]], [25, [5, 8, 15]], [50, [10, 20, 35]]]); n = d[0]; k = pris(r, d[1]);
+      o = nbs(r, k * 100 / n, [[k, k + ' fois, ce n’est pas ' + k + ' %. Pour cent, ça veut dire sur 100 tirages.'], [100 - k * 100 / n, 'Ça, c’est la fréquence des autres couleurs.'], [n, n + ', c’est le nombre de tirages.'], [k * 100 / n + 10]], 4, ' %');
+      return qcm({ scene: { sorte: 'affiche', lignes: [n + ' tirages', 'Boules ' + C.f + 's : ' + k], couls: [null, c] }, options: o.options, bon: o.bon, raison: { kind: 'freq-pct' },
+        dit: 'Sur ' + n + ' tirages, une boule ' + C.f + ' est sortie ' + k + ' fois. Quelle est la fréquence, en *pourcentage* ?', mot: k + ' sur ' + n + ', c’est ' + k * 100 / n + ' sur 100 : ' + k * 100 / n + ' %.', aide: 'Pour aller de ' + n + ' à 100, on multiplie par ' + 100 / n + '. Fais pareil avec ' + k + '.' });
+    }
+    if (niv === 2) {
+      k = entre(r, 2, 8); if (k === 5) k = 4; n = k * 100 + pris(r, [-17, -12, -8, 6, 9, 14]);
+      o = nbs(r, k, [[10 - k, 'Ça, c’est le nombre des autres boules.'], [k + 1, 'Avec ' + (k + 1) + ' boules, on attendrait environ ' + (k + 1) * 100 + ' fois.'], [k - 1, 'Avec ' + (k - 1) + (k === 2 ? ' boule' : ' boules') + ', on attendrait environ ' + (k - 1) * 100 + ' fois.']], 4);
+      return qcm({ scene: { sorte: 'affiche', quoi: 'mystere', lignes: ['10 boules dans le sac', '1\u00a0000 tirages', cap(C.le) + ' : ' + n + ' fois'], couls: [null, null, c] }, options: o.options, bon: o.bon, raison: { kind: 'freq-sac' },
+        dit: 'Un sac fermé cache *10 boules*. On en tire une, on la remet, et on recommence 1\u00a0000 fois. Combien y a-t-il *sans doute* de boules ' + C.f + 's ?',
+        mot: n + ' sur 1\u00a0000, c’est tout près de ' + k * 100 + ' sur 1\u00a0000, donc de ' + k + ' sur 10.', aide: 'Cherche une centaine toute proche de ' + n + '. Sur 1\u00a0000 tirages, chaque boule du sac sort environ 100 fois.' });
+    }
+    if (niv === 3) {
+      d = pris(r, [[10, 100, 1000], [5, 50, 2000], [20, 200, 5000]]); o = melange(r, d);
+      return suitExp(qcm({ scene: { sorte: 'affiche', quoi: 'piece', lignes: ['Pile : 1/2', 'Face : 1/2'] }, options: o.map(function (v) { return { t: mille(v) + ' lancers', v: v, pq: 'Avec si peu de lancers, le hasard fait encore de grands écarts.' }; }), bon: o.indexOf(d[2]), raison: { kind: 'freq-grand' },
+        dit: 'On lance une pièce bien équilibrée. Avec combien de lancers la fréquence de pile a-t-elle le plus de chances d’être *tout près de 1/2* ?',
+        mot: 'Plus on lance, plus la fréquence se rapproche de la probabilité. C’est la loi des grands nombres.', aide: 'Avec très peu de lancers, le hasard fait souvent de grands écarts.' }), ['pile', 'face'], 'pile', 1, 2, [{ cle: 'pile', nom: 'Pile' }, { cle: 'face', nom: 'Face' }], [10, 1000], 'Vérifions : lance 10 fois, puis 1\u00a0000 fois.');
+    }
+    k = pris(r, [7, 8]);
+    o = melange(r, [{ t: 'C’est possible : le hasard fait des écarts', v: 'hasard' }, { t: 'La pièce est truquée, c’est sûr', v: 'truquee', pq: 'Non : on sait qu’elle est bien équilibrée. Et 10 lancers, c’est trop peu pour en être sûr.' }, { t: 'Maintenant, face va se rattraper', v: 'rattrape', pq: 'La pièce ne se souvient de rien : au prochain lancer, c’est encore une chance sur deux.' }]);
+    return suitExp(qcm({ scene: { sorte: 'affiche', quoi: 'piece', lignes: ['10 lancers', 'Pile : ' + k + ' fois', 'Face : ' + (10 - k) + ' fois'] }, options: o, bon: o.findIndex(function (x) { return x.v === 'hasard'; }), raison: { kind: 'freq-ecart' },
+      dit: 'Une pièce *bien équilibrée* est tombée ' + k + ' fois sur pile en 10 lancers. Que faut-il en penser ?', mot: 'Avoir exactement 5 piles et 5 faces, cela arrive moins d’une fois sur quatre. Sur 1\u00a0000 lancers, on sera tout près de la moitié.', aide: 'Dix lancers, c’est très peu.' }),
+      ['pile', 'face'], 'pile', 1, 2, [{ cle: 'pile', nom: 'Pile' }, { cle: 'face', nom: 'Face' }], [10, 1000], 'Essaie toi-même : 10 lancers, plusieurs fois, puis 1\u00a0000.');
+  }
+
+  // ── le hasard a-t-il une mémoire ? avec ou sans remise ──
+  function gMemoire(r, niv) {
+    var cs = melange(r, ['rouge', 'bleu', 'jaune', 'vert']), c = cs[0], C = COUL[c], n, k, b, o, x;
+    if (niv === 0) {
+      x = pris(r, ['pile', 'face']); n = entre(r, 4, 6);
+      o = [{ t: 'Pile', v: 'pile' }, { t: 'Face', v: 'face' }, { t: 'Autant de chances', v: 'egal', ic: 'egal' }];
+      o[0].pq = o[1].pq = 'La pièce ne sait pas ce qu’elle a fait avant : elle a toujours deux côtés pareils.';
+      return suitExp(qcm({ scene: { sorte: 'affiche', quoi: 'piece', cote: x, lignes: [n + ' fois ' + x + ' de suite !'] }, options: o, bon: 2, raison: { kind: 'memoire-piece' },
+        dit: 'Une pièce bien équilibrée vient de tomber *' + n + ' fois de suite sur ' + x + '*. Au prochain lancer, qu’est-ce qui a le plus de chances de sortir ?',
+        mot: 'La pièce n’a pas de mémoire : 1/2 pour pile, 1/2 pour face, à chaque lancer.', aide: 'La pièce ne se souvient de rien.' }), ['pile', 'face'], 'pile', 1, 2, [{ cle: 'pile', nom: 'Pile' }, { cle: 'face', nom: 'Face' }], [10, 1000], 'Vérifions en lançant la pièce.');
+    }
+    if (niv === 1) {
+      x = entre(r, 1, 6); n = entre(r, 8, 12);
+      o = fracs(r, [1, 6], [[5, 6, 'Le ' + x + ' n’est pas « en retard » : le dé n’a pas de mémoire.'], [1, 2, 'Sortir ou ne pas sortir, ce n’est pas moitié-moitié : le dé a six faces.'], [1, n, 'Le nombre de lancers déjà faits ne compte pas.']]);
+      return qcm({ scene: { sorte: 'de' }, options: o.options, bon: o.bon, raison: { kind: 'memoire-de' },
+        dit: 'On a déjà lancé le dé ' + n + ' fois, et le ' + x + ' n’est *jamais* sorti. Quelle est la probabilité d’obtenir un ' + x + ' au prochain lancer ?', mot: 'Toujours 1/6 : le dé oublie tout ce qui s’est passé avant.', aide: 'Le dé a-t-il changé ? Il a toujours six faces pareilles.' });
+    }
+    n = pris(r, [6, 7, 8]); k = entre(r, 3, n - 3); if (niv === 4) k = entre(r, 2, n - 3);
+    b = sacDe(r, k, n, c, [cs[1]]); x = niv === 4 ? cs[1] : c;
+    if (niv === 2) o = fracs(r, [k, n], [[k - 1, n - 1, 'Ce serait vrai si on avait gardé la boule. Mais on l’a remise !'], [k - 1, n, 'La boule est revenue dans le sac.'], [n - k, n, 'Ça, c’est l’autre couleur.']]);
+    else if (niv === 3) o = fracs(r, [k - 1, n - 1], [[k, n, 'On a gardé la boule : le sac a changé.'], [k - 1, n, 'Il y a une ' + C.f + ' de moins, mais aussi une boule de moins en tout.'], [k, n - 1, 'Une ' + C.f + ' est sortie : il en reste une de moins.']]);
+    else o = fracs(r, [k, n - 1], [[k, n, 'On a gardé la boule : il y en a une de moins en tout.'], [k - 1, n - 1, 'C’est une ' + COUL[x].f + ' qui est sortie : les ' + C.f + 's sont toujours toutes là.'], [n - 1 - k, n - 1, 'Ça, c’est l’autre couleur.']]);
+    return qcm({ scene: { sorte: 'affiche', quoi: 'sac', boules: b, lignes: ['Tirée : une ' + COUL[x].f, niv === 2 ? 'On la remet.' : 'On la garde.'], couls: [x, null] }, options: o.options, bon: o.bon, raison: { kind: 'memoire-sac', c: c, x: x, remise: niv === 2 },
+      dit: 'Voici le sac au départ. On tire une boule : elle est ' + COUL[x].f + '. On *' + (niv === 2 ? 'la remet' : 'la garde') + '*, et on tire encore. Quelle est maintenant la probabilité de tirer une ' + C.f + ' ?',
+      mot: niv === 2 ? 'La boule est revenue : le sac est comme au début, ' + k + '/' + n + '.' : 'Il reste ' + (n - 1) + ' boules, dont ' + (niv === 3 ? k - 1 : k) + ' ' + C.f + 's : ' + (niv === 3 ? k - 1 : k) + '/' + (n - 1) + '.',
+      aide: niv === 2 ? 'Qu’y a-t-il dans le sac, maintenant que la boule est revenue ?' : 'Imagine le sac sans cette boule. Combien reste-t-il de ' + C.f + 's, et combien de boules en tout ?' });
+  }
+
+  // ── deux tirages à la suite : toutes les issues dans un tableau ──
+  function gDeux(r, niv) {
+    var cs = melange(r, ['rouge', 'bleu', 'jaune', 'vert']), P = ['pile', 'face'], A, B, f, o, cases = [], k, dit, mot, aide, c = cs[0], C = COUL[c], x = pris(r, P);
+    if (niv < 2) { A = P; B = P; } else if (niv === 2) { A = P; B = cs.slice(0, 3); } else { A = cs.slice(0, 3); B = A; }
+    f = [function (a, b) { return a === x && b === x; }, function (a, b) { return a !== b; }, function (a, b) { return a === x && b === c; }, function (a, b) { return a === b; }, function (a, b) { return a === c || b === c; }][niv];
+    A.forEach(function (a) { B.forEach(function (b) { cases.push(f(a, b) ? 'oui' : 'non'); }); }); k = compte(cases, 'oui');
+    dit = ['On lance une pièce *deux fois*. Quelle est la probabilité d’avoir *deux fois ' + x + '* ?', 'On lance une pièce *deux fois*. Quelle est la probabilité d’avoir *une fois pile et une fois face* ?', 'On lance une pièce, puis une roue à trois parts égales. Quelle est la probabilité d’avoir *' + x + '* et *' + C.le + '* ?',
+      'On tire une boule parmi trois, on la remet, et on tire encore. Quelle est la probabilité d’avoir *deux fois la même couleur* ?', 'On tire une boule parmi trois, on la remet, et on tire encore. Quelle est la probabilité d’avoir *au moins une* boule *' + C.f + '* ?'][niv];
+    mot = ['Une seule case sur 4 : 1/4.', 'Pile puis face, ou face puis pile : 2 cases sur 4.', 'Une seule case sur 6 : 1/6.', 'Les 3 cases de la diagonale, sur 9 : 3/9.', '5 cases sur 9 : toute la ligne et toute la colonne ' + C.f + ', et la case du coin ne compte qu’une fois.'][niv];
+    aide = 'Chaque case du tableau est un résultat possible, et toutes ont la même chance. Compte les bonnes cases, puis toutes les cases.';
+    o = fracs(r, [k, cases.length], [[[1, 2, 'Une chance sur deux, c’est pour un seul lancer. Ici, il y en a deux.'], [1, 3, 'On croit voir trois cas, mais une pile et une face, ça arrive de deux façons. Regarde les 4 cases.'], [1, 5, 'On n’additionne pas 2 et 3 : pour chaque côté de la pièce, il y a trois couleurs.'], [1, 9, 'Une case, c’est pour une seule couleur. Compte toutes les paires pareilles.'], [6, 9, 'Une case est comptée deux fois : celle où les deux boules sont ' + C.f + 's.']][niv],
+      [[2, 5], [1, 4, 'Il y a deux cases qui conviennent : pile puis face, et face puis pile.'], [2, 6, 'Compte les cases où il y a à la fois ' + x + ' et ' + C.le + '.'], [2, 9], [4, 9, 'Il en manque une : la case du coin convient aussi.']][niv], [[3, 4, 'Ça, c’est la probabilité d’avoir au moins un autre côté.'], [3, 4], [3, 6, 'Ça, c’est la probabilité d’avoir ' + x + ', avec n’importe quelle couleur.'], [6, 9, 'Ça, c’est la probabilité d’avoir deux couleurs différentes.'], [3, 9, 'Il faut compter la ligne et la colonne.']][niv]]);
+    return suitExp(qcm({ scene: { sorte: 'issues', A: A, B: B }, options: o.options, bon: o.bon, raison: { kind: 'deux', q: niv, x: x, c: c }, dit: dit, mot: mot, aide: aide }), cases, 'oui', k, cases.length, [{ cle: 'oui', nom: 'Oui' }, { cle: 'non', nom: 'Non' }], [20, 1000], 'Vérifions, avec beaucoup d’essais.');
+  }
+
+  // ── le diagramme circulaire et les pourcentages ──
+  function gDisque(r, niv) {
+    var cs = melange(r, ['rouge', 'bleu', 'jaune', 'vert']), c = cs[0], C = COUL[c], p, t, o, k, v, dem = [['la moitié', 2], ['un quart', 4], ['trois quarts', 0]];
+    p = pris(r, [[1, 2, 1], [2, 1, 1], [1, 1, 2]]);                                                   // en quarts : la couleur demandée d'abord
+    if (niv === 0) {
+      t = pris(r, [12, 16, 20, 24, 28, 40]); v = p[0] * t / 4;
+      o = nbs(r, v, [[p[0] === 1 ? t / 2 : t / 4, p[0] === 1 ? 'Ça, c’est la moitié des enfants.' : 'Ça, c’est un quart des enfants.'], [t, t + ', c’est tout le monde.'], [p[0] === 1 ? t * 3 / 4 : t * 3 / 4, 'Ça, c’est trois quarts des enfants.'], [v + 1]], 4);
+      return qcm({ scene: { sorte: 'disque', parts: p.map(function (q, i) { return [cs[i], q]; }), den: 4 }, options: o.options, bon: o.bon, raison: { kind: 'disque-nb', c: c },
+        dit: '*' + t + ' enfants* ont choisi la couleur de leur ballon. Combien ont choisi *' + C.le + '* ?', mot: (p[0] === 1 ? 'Un quart' : 'La moitié') + ' de ' + t + ', c’est ' + v + '.', aide: 'Le disque entier, c’est ' + t + ' enfants. Quelle part du disque est ' + C.f + ' : un quart, la moitié ?' });
+    }
+    if (niv === 1) {
+      p = pris(r, [[3, 4, 1], [3, 2, 3], [5, 2, 1], [1, 4, 3]]); k = p[0];
+      o = fracs(r, [k, 8], [[k, 8 - k, 'En bas, il faut toutes les parts du disque.'], [1, 3, 'Trois couleurs, mais les parts ne sont pas égales.'], [8 - k, 8, 'Ça, ce sont toutes les autres couleurs.']]);
+      return qcm({ scene: { sorte: 'disque', parts: p.map(function (q, i) { return [cs[i], q]; }), den: 8, traits: 1 }, options: o.options, bon: o.bon, raison: { kind: 'disque-fr', c: c },
+        dit: 'Le disque est partagé en 8 parts égales. Quelle *fraction* des enfants a choisi *' + C.le + '* ?', mot: k + (k > 1 ? ' parts' : ' part') + ' sur 8 : ' + k + '/8.', aide: 'Compte les petites parts ' + C.f + 's, puis toutes les parts du disque.' });
+    }
+    if (niv === 2) {
+      p = pris(r, [[1, 2, 1], [2, 1, 1], [3, 1], [1, 3]]); v = p[0] * 25;
+      o = nbs(r, v, [[p[0] === 1 ? 50 : 25, p[0] === 1 ? '50 %, c’est la moitié du disque.' : '25 %, c’est un quart du disque.'], [p[0] === 3 ? 50 : 75, p[0] === 3 ? '50 %, c’est la moitié du disque.' : '75 %, c’est trois quarts du disque.'], [p[0], 'Pour cent, ça veut dire sur 100. Le disque entier, c’est 100 %.'], [10]], 4, ' %');
+      return qcm({ scene: { sorte: 'disque', parts: p.map(function (q, i) { return [cs[i], q]; }), den: 4 }, options: o.options, bon: o.bon, raison: { kind: 'disque-pct', c: c },
+        dit: 'Le disque entier, c’est 100 % des enfants. Quel *pourcentage* a choisi *' + C.le + '* ?', mot: ({ 1: 'Un quart de 100 : 25 %.', 2: 'La moitié de 100 : 50 %.', 3: 'Trois quarts de 100 : 75 %.' })[p[0]], aide: 'Partage 100 comme le disque : la moitié de 100, un quart de 100…' });
+    }
+    if (niv === 3) {
+      k = pris(r, [10, 20, 30]); t = pris(r, [40, 50, 60, 80]); v = k * t / 100;
+      o = nbs(r, v, [[k, k + ' %, ce n’est pas ' + k + ' enfants : c’est ' + k + ' pour 100 enfants.'], [t / 10 === v ? v * 2 : t / 10, t / 10 === v ? 'C’est trop : cherche 10 % d’abord.' : 'Ça, c’est 10 %.'], [t - v, 'Ça, ce sont tous les autres.'], [v + 5]], 4);
+      return qcm({ scene: { sorte: 'affiche', lignes: [t + ' enfants', cap(C.le) + ' : ' + k + ' %'], couls: [null, c] }, options: o.options, bon: o.bon, raison: { kind: 'disque-de' },
+        dit: k + ' % des ' + t + ' enfants ont choisi *' + C.le + '*. Combien d’enfants est-ce ?', mot: '10 % de ' + t + ', c’est ' + t / 10 + (k === 10 ? '.' : '. Donc ' + k + ' %, c’est ' + k / 10 + ' × ' + t / 10 + ' = ' + v + '.'), aide: 'Pour trouver 10 %, on divise par 10. ' + (k === 10 ? 'Essaie avec ' + t + '.' : 'Ensuite, combien de fois 10 % dans ' + k + ' % ?') });
+    }
+    v = pris(r, [3, 4, 5, 6, 7, 8]); t = 4 * v;
+    o = nbs(r, t, [[v * 2, 'Ça, c’est la moitié du disque.'], [v * 3, 'Ça, ce sont tous les autres. Il faut le disque entier.'], [v + 4, 'Un quart, c’est une part sur 4 : il faut multiplier, pas additionner.']], 4);
+    p = pris(r, [[1, 2, 1], [1, 1, 2]]);
+    return qcm({ scene: { sorte: 'disque', parts: p.map(function (q, i) { return [cs[i], q]; }), den: 4 }, options: o.options, bon: o.bon, raison: { kind: 'disque-tout', c: c },
+      dit: '*' + v + ' enfants* ont choisi ' + C.le + '. Combien d’enfants ont répondu *en tout* ?', mot: 'Le ' + C.m + ' est un quart du disque : 4 × ' + v + ' = ' + t + '.', aide: 'Combien de parts comme la ' + C.f + ' faut-il pour remplir tout le disque ?' });
+  }
+
+  // ── la moyenne se calcule, et se trompe parfois ──
+  function gScores(r, niv) {
+    var m, t, o, x, y, k, lib, S0;
+    if (niv === 0) {
+      m = entre(r, 6, 12); x = entre(r, 1, 3); y = entre(r, 1, 3); t = melange(r, [m - x, m + x, m - y, m + y]); S0 = 4 * m; if (x === y) t = melange(r, [m - x, m + x, m, m]);
+      o = nbs(r, m, [[S0, 'Ça, c’est la somme. Il faut encore la partager en 4.'], [Math.max.apply(null, t), 'Ça, c’est le meilleur score.'], [S0 / 2, 'Il y a 4 scores : partage la somme en 4, pas en 2.']], 4);
+      return qcm({ scene: { sorte: 'affiche', cartes: t }, options: o.options, bon: o.bon, raison: { kind: 'moy' }, dit: 'Voici les points de Lila en 4 parties. Quelle est sa *moyenne* ?', mot: t.join(' + ') + ' = ' + S0 + ', et ' + S0 + ' ÷ 4 = ' + m + '.', aide: 'Additionne les 4 scores, puis divise par 4.' });
+    }
+    if (niv === 1) {
+      m = entre(r, 6, 10); do { t = [entre(r, 3, 12), entre(r, 3, 12)]; x = 3 * m - t[0] - t[1]; } while (x < 1 || x > 15 || x === m);
+      o = nbs(r, x, [[m, 'Avec ' + m + ', la moyenne serait-elle juste ? Il faut compenser les deux autres scores.'], [3 * m, 'Ça, c’est le total des 3 parties. Enlève les deux scores connus.'], [t[0] + t[1], 'Ça, c’est la somme des deux scores connus.']], 4);
+      return qcm({ scene: { sorte: 'affiche', cartes: t.concat(['?']), lignes: ['Moyenne : ' + m] }, options: o.options, bon: o.bon, raison: { kind: 'moy-manque' }, dit: 'La moyenne de Tom sur 3 parties est *' + m + '*. Quel est le score caché ?', mot: '3 × ' + m + ' = ' + 3 * m + ' points en tout, et ' + 3 * m + ' − ' + (t[0] + t[1]) + ' = ' + x + '.', aide: 'Une moyenne de ' + m + ' sur 3 parties, c’est comme 3 fois ' + m + ' points. Combien en tout ?' });
+    }
+    if (niv === 2) {
+      m = entre(r, 7, 11); x = pris(r, [m, m + entre(r, 3, 6), m - entre(r, 3, 6)]); k = x === m ? 'pareil' : x > m ? 'monte' : 'baisse';
+      lib = [{ t: 'Elle monte', v: 'monte' }, { t: 'Elle baisse', v: 'baisse' }, { t: 'Elle ne change pas', v: 'pareil' }];
+      lib.forEach(function (q) { q.pq = 'Compare le nouveau score, ' + x + ', avec la moyenne, ' + m + '. Il tire la moyenne vers lui.'; });
+      return qcm({ scene: { sorte: 'affiche', cartes: [x], lignes: ['Moyenne : ' + m, 'Nouveau score :'] }, options: lib, bon: ['monte', 'baisse', 'pareil'].indexOf(k), raison: { kind: 'moy-tire' }, dit: 'La moyenne de Nour est *' + m + '*. Nour fait une nouvelle partie : *' + x + '* points. Que devient sa moyenne ?',
+        mot: k === 'pareil' ? 'Un score égal à la moyenne ne la change pas.' : 'Un score plus ' + (x > m ? 'grand' : 'petit') + ' que la moyenne la tire vers le ' + (x > m ? 'haut' : 'bas') + '.', aide: 'Le nouveau score est-il plus grand ou plus petit que la moyenne ?' });
+    }
+    if (niv === 3) {
+      t = pris(r, [[3, 5, 1, 9], [3, 4, 1, 8], [2, 3, 1, 9], [4, 6, 1, 11], [3, 10, 1, 2], [3, 6, 2, 11]]); k = t[0] + t[2]; S0 = t[0] * t[1] + t[2] * t[3]; m = S0 / k;
+      o = nbs(r, m, [[(t[1] + t[3]) / 2, 'Tu as compté chaque score une seule fois. Mais ' + t[1] + ' est arrivé ' + t[0] + ' fois.'], [S0, 'Ça, c’est la somme. Il faut encore la partager en ' + k + '.'], [t[1], 'Ça, c’est le score le plus fréquent.']], 4);
+      return qcm({ scene: { sorte: 'affiche', lignes: [t[0] + ' fois : ' + t[1] + ' points', t[2] + ' fois : ' + t[3] + ' points'] }, options: o.options, bon: o.bon, raison: { kind: 'moy-poids' }, dit: 'Sacha a joué ' + k + ' parties. Voici ses scores. Quelle est sa *moyenne* ?',
+        mot: t[0] + ' × ' + t[1] + ' + ' + (t[2] > 1 ? t[2] + ' × ' : '') + t[3] + ' = ' + S0 + ', et ' + S0 + ' ÷ ' + k + ' = ' + m + '.', aide: 'Écris les ' + k + ' scores à la suite, additionne-les, puis divise par ' + k + '.' });
+    }
+    k = pris(r, [4, 5]); x = entre(r, 2, 4); y = entre(r, 3, 6);
+    o = nbs(r, x, [[k * x, k * x + ' points de plus, mais partagés entre ' + k + ' parties !'], [y + k * x, 'Ça, c’est le nouveau score.'], [k, k + ', c’est le nombre de parties.'], [0, 'Il y a plus de points en tout : la moyenne change.']], 4);
+    return qcm({ scene: { sorte: 'affiche', cartes: [y, y + k * x], fleche: 1, lignes: [k + ' parties'] }, options: o.options, bon: o.bon, raison: { kind: 'moy-saut' }, dit: 'Pompon a joué ' + k + ' parties. Il corrige un score : *' + y + '* devient *' + (y + k * x) + '*. De combien sa moyenne *augmente*-t-elle ?',
+      mot: (k * x) + ' points de plus, partagés entre ' + k + ' parties : ' + k * x + ' ÷ ' + k + ' = ' + x + '.', aide: 'Combien de points en plus au total ? Partage-les entre les ' + k + ' parties.' });
+  }
+
+  // ── le jeu du forain : ce qu'on peut attendre à la longue ──
+  function jet(k) { return k + ' jeton' + s(k); }
+  function gForain(r, niv) {
+    var cs = melange(r, ['rouge', 'bleu', 'jaune', 'vert']), c = cs[0], C = COUL[c], n, k, b, o, t, g, v, q;
+    if (niv === 0) {
+      n = pris(r, [4, 5, 8]); k = n === 8 ? 3 : pris(r, [1, n - 2]); t = n * pris(r, [5, 10, 20]); v = k * t / n; b = sacDe(r, k, n, c, [cs[1]]);
+      o = nbs(r, v, [[t - v, 'Ça, c’est l’autre couleur.'], [t / 2, 'Ce serait la moitié du temps. ' + cap(C.le) + ' prend-il la moitié de la roue ?'], [t / n, t / n === v ? '' : 'Ça, c’est pour une seule part ' + C.f + '.'], [k]].filter(function (z) { return z[0] !== v; }), 4);
+      return suitExp(qcm({ scene: { sorte: 'roue', parts: b }, options: o.options, bon: o.bon, raison: { kind: 'forain-attendu', t: t }, dit: 'On lance la roue *' + t + ' fois*. Combien de fois peut-on s’attendre *à peu près* à voir *' + C.le + '* ?',
+        mot: k + ' sur ' + n + ', c’est ' + v + ' sur ' + t + '. Environ ' + v + ' fois : le hasard fera un petit écart.', aide: 'Le ' + C.m + ' sort environ ' + k + ' fois sur ' + n + '. Combien de paquets de ' + n + ' lancers y a-t-il dans ' + t + ' ?' }), b, c, k, n, catsCouleurs(b), [t, 1000], 'Vérifions : lance la roue ' + t + ' fois.');
+    }
+    if (niv === 2) {
+      n = pris(r, [4, 5, 6, 8, 10]); k = pris(r, n % 2 ? [1] : [1, 2]); g = entre(r, 1, 3); v = n * g / k; b = sacDe(r, k, n, c, [cs[1]]);
+      o = nbs(r, v, [[g, 'Avec ' + jet(g) + ', le joueur récupère juste sa mise quand il gagne, et perd tout le reste du temps.'], [n * g, 'Il y a ' + k + ' parts gagnantes : le lot se gagne ' + k + ' fois en ' + n + ' tours.'], [n], [v + g, 'C’est un peu trop : le forain perdrait des jetons à la longue.']].filter(function (z) { return z[0] !== v; }), 4);
+      return qcm({ scene: { sorte: 'affiche', quoi: 'roue', parts: b, lignes: ['1 tour : ' + jet(g), cap(C.le) + ' : ? jetons'], couls: [null, c] }, options: o.options, bon: o.bon, raison: { kind: 'forain-lot', c: c, g: g }, dit: 'Chaque tour coûte ' + jet(g) + '. Combien ' + C.le + ' doit-il rapporter pour que le jeu soit *équitable* à la longue ?',
+        mot: n + ' tours coûtent ' + jet(n * g) + ', et ' + C.le + ' sort environ ' + k + ' fois : ' + n * g + (k > 1 ? ' ÷ ' + k + ' = ' + v : '') + '.', aide: 'Imagine ' + n + ' tours où chaque part sort une fois. Combien a-t-on payé ? Le lot doit rendre autant.' });
+    }
+    n = pris(r, [6, 8, 10]);
+    if (niv === 3) {
+      k = 1; b = zeros(1, c).concat(zeros(2, cs[1]), zeros(n - 3, cs[2])); b = melange(r, b);
+      q = pris(r, [[2, 1], [4, 1], [n - 4, 2], [n - 2, 1], [n, 2], [n - 6 || 1, 1]]); g = q[0] + 2 * q[1]; v = g < n ? 'forain' : g > n ? 'joueur' : 'egal';
+      t = { mot: 'Sur ' + n + ' tours : ' + jet(n) + ' payés. On gagne environ ' + q[0] + ' + 2 × ' + q[1] + ' = ' + g + '. ', lignes: ['1 tour : 1 jeton', cap(C.le) + ' : ' + jet(q[0]), cap(COUL[cs[1]].le) + ' : ' + jet(q[1])], couls: [null, c, cs[1]] };
+    } else {
+      k = pris(r, [1, 2]); b = sacDe(r, k, n, c, [cs[1]]); q = niv === 4 ? n / 2 / k * 1 : pris(r, [n / 2 / k, n / k, n / k + 2, Math.max(1, n / 2 - 1)]); if (q !== Math.floor(q)) { k = 1; b = sacDe(r, 1, n, c, [cs[1]]); q = n - 2; }
+      g = q * k; v = g < n ? 'forain' : g > n ? 'joueur' : 'egal';
+      t = { mot: 'Sur ' + n + ' tours : ' + jet(n) + (n > 1 ? ' payés' : '') + '. ' + cap(C.le) + ' sort environ ' + k + ' fois et rapporte ' + g + ' en tout. ', lignes: ['1 tour : 1 jeton', cap(C.le) + ' : ' + jet(q)], couls: [null, c] };
+    }
+    if (niv === 4) {
+      v = (n - g) * 100;
+      o = nbs(r, v, [[g * 100, 'Ça, c’est ce qu’on gagne. Il faut le comparer à ce qu’on a payé.'], [n * 100, 'Ça, c’est ce qu’on paie. Mais on gagne aussi quelques lots.'], [n - g, 'Ça, c’est la perte sur ' + n + ' tours seulement.'], [(n - g) * 10, 'Combien de paquets de ' + n + ' tours y a-t-il dans ' + mille(n * 100) + ' ?']].filter(function (z) { return z[0] !== v; }), 4);
+      return qcm({ scene: { sorte: 'affiche', quoi: 'roue', parts: b, lignes: t.lignes, couls: t.couls }, options: o.options, bon: o.bon, raison: { kind: 'forain-perte', c: c }, dit: 'Un tour coûte 1 jeton. En jouant *' + mille(n * 100) + ' tours*, combien de jetons peut-on s’attendre à *perdre* ?',
+        mot: 'Sur ' + n + ' tours, on paie ' + n + ' et on gagne environ ' + g + ' : ' + (n - g) + ' de perdus. Cent fois plus de tours, cent fois plus de perte.', aide: 'Commence par ' + n + ' tours : combien paie-t-on, et combien gagne-t-on ? Puis multiplie par 100.' });
+    }
+    return qcm({ scene: { sorte: 'affiche', quoi: 'roue', parts: b, lignes: t.lignes, couls: t.couls },
+      options: [{ t: 'Le forain', v: 'forain', pq: 'Compte sur ' + n + ' tours : ce que le joueur paie, puis ce que les lots lui rendent.' }, { t: 'Le joueur', v: 'joueur', pq: 'Un beau lot ne suffit pas : compte aussi tous les tours payés, sur ' + n + ' tours.' }, { t: 'Personne : c’est équitable', v: 'egal', ic: 'egal', pq: 'Compare les jetons payés et les jetons gagnés sur ' + n + ' tours. Est-ce le même nombre ?' }],
+      bon: ['forain', 'joueur', 'egal'].indexOf(v), raison: { kind: 'forain-qui' }, dit: 'Chaque tour coûte 1 jeton. Si on joue *très longtemps*, qui gagne des jetons ?',
+      mot: t.mot + (v === 'forain' ? 'Le forain garde la différence : c’est ainsi dans les vrais jeux d’argent.' : v === 'joueur' ? 'Le joueur y gagne : un vrai forain ne ferait jamais ça !' : 'Autant payé que gagné : c’est équitable.'),
+      aide: 'Imagine ' + n + ' tours où chaque part sort une fois.' });
+  }
+
   /* ───────── les activités ───────── */
   var ACT = {
     4: [
@@ -531,10 +885,25 @@
       { id: 'des', nom: 'Défi : les dés', gen: gDes },
       { id: 'equitable', nom: 'Défi : équitable ou pas ?', gen: gJuste },
       { id: 'moyenne', nom: 'Défi : le partage égal', gen: gMoyenne }
+    ],
+    9: [
+      { id: 'proba', nom: 'La chance en fraction', gen: gProba },
+      { id: 'contraire', nom: 'Le contraire', gen: gContraire },
+      { id: 'chances', nom: 'Comparer deux chances', gen: gChances },
+      { id: 'disque', nom: 'Le disque des votes', gen: gDisque },
+      { id: 'scores', nom: 'Les scores et la moyenne', gen: gScores },
+      { id: 'frequence', nom: 'Dix lancers ou mille ?', gen: gFrequence },
+      { id: 'deux', nom: 'Deux tirages à la suite', gen: gDeux },
+      { id: 'memoire', nom: 'Le hasard se souvient-il ?', gen: gMemoire },
+      { id: 'forain', nom: 'Le secret du forain', gen: gForain },
+      { id: 'finale', nom: 'Le grand feu d’artifice', gen: function (r, k) { return [gChances(r, 4), gMemoire(r, pris(r, [3, 4])), gScores(r, pris(r, [1, 3, 4])), gDeux(r, 4), gForain(r, 4)][k]; } }
     ]
   };
+  // à partir de quel cran chaque stand est à sa place (pour ouvrir d'avance ceux qui seraient trop faciles)
+  var AGES = { 4: [3, 3, 3.5, 3.8, 4, 4.5, 5, 5.5], 7: [6, 6, 6.5, 6.5, 7, 7, 7.5, 7.5, 8, 8.5], 9: [9, 9, 9.5, 9.5, 10, 10.5, 11, 11, 11.5, 12] };
   function graineDe(id) { var h = 7; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return h; }
-  function defis(age, id, graine) {
+  function defis(age, id, graine, petit) {
+    if (petit) { var q = alea((graine | 0) * 7919 + graineDe(id) + 3); return [0, 1, 2].map(function (k) { return PETIT[id](q, k); }); }
     var a = ACT[age].filter(function (x) { return x.id === id; })[0], r = alea((graine | 0) * 7919 + graineDe(id) + age), t = [];
     for (var k = 0; k < 5; k++) t.push(a.gen(r, k));
     return t;
@@ -587,6 +956,7 @@
       case 'qcm':
         if (S.rep === d.bon) return { ok: true, mot: d.mot };
         t = d.aide; v = d.options[S.rep];
+        if (v && v.pq) t = v.pq;
         if (d.raison.kind === 'autant' && v) t = v.v > d.raison.modele ? 'Là, il y en a plus que pour Pompon. Compte bien.' : 'Là, il y en a moins que pour Pompon. Compte bien.';
         return { ok: false, aide: t };
       case 'fabrique': return jugeFabrique(d, S);
@@ -618,7 +988,7 @@
       case 'graphe': S.h = d.nb.map(function (v) { return v / d.unite; }); break;
       case 'qcm': S.rep = d.bon; break;
       case 'fabrique':
-        m = d.but === 'certain' ? d.taille : d.but === 'impossible' ? 0 : d.but === 'probable' ? d.taille - 2 : 2;
+        m = d.but === 'fraction' ? d.taille * d.num / d.den : d.but === 'certain' ? d.taille : d.but === 'impossible' ? 0 : d.but === 'probable' ? d.taille - 2 : 2;
         for (i = 0; i < d.taille; i++) S.b.push(i < m ? d.c : d.couleurs.filter(function (c) { return c !== d.c; })[0]);
         break;
       case 'grille': casesDe(d.somme).forEach(function (k) { S.sel[k] = 1; }); break;
@@ -645,6 +1015,7 @@
       case 'fabrique':
         autre().b.pop(); t.push(init(d));
         k = d.couleurs.filter(function (c) { return c !== d.c; })[0];
+        if (d.but === 'fraction') { for (var z = 0; z <= d.taille; z++) if (z !== d.taille * d.num / d.den) { S = init(d); for (i = 0; i < d.taille; i++) S.b.push(i < z ? d.c : k); t.push(S); } break; }
         ['certain', 'impossible', 'probable', 'peu', 'moitie'].forEach(function (cl) {
           if (cl === d.but) return;
           var m = cl === 'certain' ? d.taille : cl === 'impossible' ? 0 : cl === 'probable' ? d.taille - 1 : cl === 'peu' ? 1 : d.taille / 2;
@@ -672,7 +1043,7 @@
   // sans jamais donner tort au raisonnement : le hasard a le droit de faire des surprises.
   function proche(a, b, n) { return Math.abs(a - b) <= Math.max(2, 1.2 * Math.sqrt(n)); }
   function bilan(d, C) {
-    var K = d.raison.kind, n = C.n, par = function (k) { return C.par[k] || 0; }, c, k, v, t, m, tete, fois = ' fois sur ' + n;
+    var K = d.raison.kind, n = C.n, par = function (k) { return C.par[k] || 0; }, c, k, v, t, m, tete, fois = ' fois sur ' + mille(n);
     if (K === 'evt3' || K === 'evt4') {
       c = d.raison.c; k = par(c); v = K === 'evt3' ? classe3(d.raison.issues, c) : classe4(d.raison.issues, c); t = cap(COUL[c].m) + ' : ' + k + fois + '. ';
       if (v === 'sur' || v === 'certain') return t + 'Toujours, comme prévu !';
@@ -691,7 +1062,13 @@
       if (tete >= 0 && d.exp.cats[tete].cle === c) return t + (K === 'roue-plus' ? 'Comme prévu, c’est ' + COUL[c].le + ' qui sort le plus.' : 'Comme prévu, c’est ' + COUL[c].le + ' qui sort le moins.');
       return t + 'Surprise du hasard ! Mais avec beaucoup de tours, ' + COUL[c].le + (K === 'roue-plus' ? ' passe devant : il a plus de place.' : ' sort le moins : il a moins de place.');
     }
-    if (K === 'duel') {
+    if (d.raison.den) {                                     // les grands stands : ce qu'on a vu, à côté de ce que la fraction annonçait
+      v = d.raison.num / d.raison.den; k = K === 'proba-de' ? somme(d.raison.faces.map(par)) : par(d.raison.c); t = Math.round(v * n);
+      m = mille(k) + ' fois sur ' + mille(n) + ', soit ' + String(Math.round(k * 1000 / n) / 10).replace('.', ',') + ' %. On attendait environ ' + mille(t) + '. ';
+      if (Math.abs(k - v * n) > 2.6 * Math.sqrt(n * v * (1 - v)) + 0.5) return m + 'Quel écart ! Le hasard fait parfois des surprises.';
+      return m + (n < 100 ? 'Avec peu de tirages, l’écart peut être grand. Continue !' : 'Avec beaucoup de tirages, on s’approche de la probabilité.');
+    }
+    if (K === 'duel' || K === 'duel9') {
       v = d.options[d.bon].v; t = 'A : ' + par('A') + fois + '. B : ' + par('B') + fois + '. ';
       if (v === 'pareil') return t + (proche(par('A'), par('B'), n) ? 'C’est proche : les chances sont les mêmes.' : 'Cette fois le hasard a penché d’un côté. Recommence : avec les mêmes chances, ce n’est pas toujours le même qui gagne.');
       return t + ((v === 'A') === (par('A') > par('B')) && par('A') !== par('B') ? 'Comme prévu, ' + v + ' gagne plus souvent.' : 'Le hasard fait des surprises ! Recommence : avec beaucoup de tirages, ' + v + ' passe devant.');
@@ -710,7 +1087,7 @@
   }
 
   var H = {
-    ACT: ACT, defis: defis, init: init, juge: juge, resoudre: resoudre, faux: faux, tirer: tirer, bilan: bilan, html: html, voix: voix, alea: alea,
+    ACT: ACT, AGES: AGES, mille: mille, defis: defis, init: init, juge: juge, resoudre: resoudre, faux: faux, tirer: tirer, bilan: bilan, html: html, voix: voix, alea: alea,
     COUL: COUL, LOTS: LOTS, OBJETS: OBJETS, CATS: CATS, ENFANTS: ENFANTS, ITEMS: ITEMS, NOMBRES: NOMBRES, MOTS4: MOTS4,
     boiteDe: boiteDe, aideTri: aideTri, aPecher: aPecher, aideTours: aideTours, aideSuite: aideSuite, nomItem: nomItem, casesDe: casesDe, facons: facons,
     classe3: classe3, classe4: classe4, compare: compare, compte: compte, somme: somme, distincts: distincts, plusGrand: plusGrand, plusPetit: plusPetit, cap: cap
