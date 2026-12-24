@@ -76,7 +76,7 @@ var QUATRE = [
     M.dire('Regarde les deux bonshommes. Lequel dit : on peut traverser ?');
     await M.choix([{ img: D.bonhommeSeul(false), label: 'Le bonhomme rouge', non: 'Le bonhomme rouge dit : stop ! On attend sur le trottoir.' }, { img: D.bonhommeSeul(true), label: 'Le bonhomme vert', ok: true }]);
     M.sons.oui(); var fin = grandFeu(M, z);
-    M.dire('Attends le bonhomme vert. Les voitures sont arrêtées ? Alors appuie pour traverser.');
+    M.dire('Attends le bonhomme vert. Regarde bien, puis appuie.');
     await passerAuFeu(M, z, 'Le bonhomme est rouge. On attend sur le trottoir, sans bouger.');
     M.dire('On traverse en marchant, sans courir.');
     await ensemble(M, [[1092, 1034]], [[1104, 1020]], 40); z.joueur = false; fin(); M.sons.oui();
@@ -221,7 +221,7 @@ var QUATRE = [
     await ensemble(M, [[1092, 478]], [[1079, 478]], 50); face(M.noa, 0, -1); face(M.papa, 0, -1);
     await M.cadre({ x: 950, y: 330, w: 340, h: 190 });
     var fin = grandFeu(M, z);
-    M.dire('Voici le feu. Attends le bonhomme vert. Les voitures sont arrêtées ? Alors appuie.');
+    M.dire('Voici le feu. Attends le bonhomme vert. Regarde bien, puis appuie.');
     await passerAuFeu(M, z, 'Le bonhomme est rouge. On attend sur le trottoir.');
     M.dire('On traverse la grande avenue en marchant.');
     await ensemble(M, [[1092, 362]], [[1079, 362]], 40); z.joueur = false; fin(); M.sons.oui();
