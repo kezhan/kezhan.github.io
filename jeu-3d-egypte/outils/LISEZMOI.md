@@ -44,3 +44,7 @@ affiche les phrases, `PRENOM=…` change le prénom écrit en hiéroglyphes.
 `cas.cjs` vérifie : sauvegarde abîmée, interdite ou pleine, fichier des cartes absent, ni voix ni son, pas de WebGL,
 mouvements réduits avec premières images lentes, onglet caché, deux doigts, doigt qui tremble, touchers répétés,
 rien faire, quitter chaque mission, tourner l'écran, souris et clavier, paquet donné une seule fois, image lente.
+
+## Sans navigateur
+
+`node verifier.js` déroule les dix-neuf missions avec un joueur automatique et contrôle textes, questions, labyrinthes, nombres et signes.
