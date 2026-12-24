@@ -91,7 +91,7 @@
     '竹子': { p: 'zhúzi', s: 'le bambou', de: 'bambou + un petit 子 qui termine le mot', aide: 'djou-dzeu' },
     '小心': { p: 'xiǎoxīn', s: 'attention !', de: 'petit + cœur', aide: 'siao-sine' },
     '你好': { p: 'nǐ hǎo', s: 'bonjour', de: 'toi + bien', aide: 'ni hao', oral: 'ní hǎo' },
-    '朋友': { p: 'péngyou', s: 'l’ami, l’amie', de: '朋 + 友, deux signes qui veulent dire « ami »', aide: 'peung-yo' },
+    '朋友': { p: 'péngyou', s: 'l’ami, l’amie', de: '朋 + 友, deux signes qui veulent dire «\u00a0ami\u00a0»', aide: 'peung-yo' },
     '谢谢': { p: 'xièxie', s: 'merci', de: 'remercier, deux fois', aide: 'sié-sié' },
     '妈妈': { p: 'māma', s: 'maman', de: 'maman, deux fois', aide: 'ma-ma' },
     '爸爸': { p: 'bàba', s: 'papa', de: 'papa, deux fois', aide: 'ba-ba' },

@@ -710,7 +710,7 @@
     forme: ['Presque ! Regarde le pinceau, puis essaie encore.', 'Pas tout à fait. Regarde bien, tu vas y arriver.']
   };
   var BRAVOS = ['Bravo !', 'Très beau !', 'Quel coup de pinceau !', 'Magnifique !', 'Quel beau trait !'];
-  function fleche() { return etat.age === '4' && J.n < 2 ? ' Touche la grande flèche pour continuer.' : ''; }   // à 4 ans on ne lit pas « Suivant » : on le dit, au début
+  function fleche() { return etat.age === '4' && J.n < 2 ? ' Touche le bouton vert pour continuer.' : ''; }   // à 4 ans on ne lit pas « Suivant » : on le dit, au début
   function unDe(a) { return a[Math.floor(Math.random() * a.length)]; }
   function refuse(type) {
     if (type === 'tape') { bulle('Pose le pinceau sur le point rouge, et glisse jusqu’au bout du trait.', false); return; }   // sans bruit : c'est souvent une main posée par mégarde
@@ -861,7 +861,7 @@
     // composer un mot avec les caractères appris
     mot: function (a) {
       var w = L.MOTS[a.m], cs = Array.from(a.m), leurre = melange(a.parmi.filter(function (c) { return cs.indexOf(c) < 0; })).slice(0, Math.max(2, 5 - cs.length)), rang = 0;
-      bulle('Compose le mot <b>' + w.s + '</b> : ' + riche(w.de) + '.');
+      bulle('Compose le mot <b>' + w.s + '</b> : ' + riche(w.de) + '.', ['Compose le mot : ' + w.s + '.'].concat(w.de.split(/([\u4e00-\u9fff])/).map(function (x) { return H[x] ? lit() && { zh: x } : /[a-zà-ÿ]/i.test(x) ? x : ''; })));   // un signe cité est dit en chinois
       $('quiz').innerHTML = '<div class="mot-sens"><b>' + w.s + '</b><span class="pinyin" id="motPinyin"></span></div><div class="cases">' + cs.map(function () { return '<i class="case"></i>'; }).join('') + '</div>' +
         '<div class="tuiles petites">' + melange(cs.concat(leurre)).map(function (c) { return '<button type="button" class="tuile" data-c="' + c + '">' + signe(c) + '<small>' + L.CAR[c].s + '</small></button>'; }).join('') + '</div>';
       var cases = $('quiz').querySelectorAll('.case');
@@ -945,7 +945,7 @@
     $('etapeSuivante').onclick = function () { SON.clic(); if (!J.revision && suiv) lance(suiv); else versCarte(); };
     $('pandaFin').className = 'panda content';
     SON.fete(); plusTard(SON.pose, 620);
-    parle([J.revision ? 'Révision terminée. Bravo !' : 'Bravo ! Étape réussie.' + (adresse ? ' Tu as gagné un paquet de cartes.' : '') + (etat.age === '4' ? ' Pour continuer, touche le gros bouton.' : '')]);
+    parle([J.revision ? 'Révision terminée. Bravo !' : 'Bravo ! Étape réussie.' + (adresse ? ' Tu as gagné un paquet de cartes.' : '') + (etat.age === '4' ? ' Pour continuer, touche le bouton rouge.' : '')]);
     petales();
   }
   function petales() {
