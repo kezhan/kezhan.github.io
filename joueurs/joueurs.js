@@ -12,12 +12,13 @@
  *
  *   joueurs-image-ID      le portrait en 3D du joueur, fabriqué par la page des joueurs (scene.js) ; sans lui, on montre le dessin plat
  *   joueurs-savoirs-ID    ce que le joueur sait déjà en calcul (calcul.js)
+ *   joueurs-francais-ID   ce que le joueur sait déjà en français (francais.js)
  *
  * L'âge se choisit de 3 à 12 ans. Les jeux ont deux niveaux : le joueur entre directement dans le sien (5 ans et moins, ou 6 ans et plus), sans question.
- * Les points : une réussite nouvelle dans un jeu = 5 (3 dès 9 ans) ; une mission refaite = 1, une fois par jour et par jeu. Les calculs ont leur propre règle (calcul.js). */
+ * Les points : une réussite nouvelle dans un jeu = 5 (3 dès 9 ans) ; une mission refaite = 1, une fois par jour et par jeu. Les calculs et le français ont leur propre règle (calcul.js, francais.js). */
 (function () {
   'use strict';
-  var CLE = 'joueurs-v1', COMPTE = 'joueurs-compte-', SAC = 'joueurs-sac-', SAVOIRS = 'joueurs-savoirs-', IMAGE = 'joueurs-image-', TRANSIT = 'joueurs-transit', JOURS = 400;
+  var CLE = 'joueurs-v1', COMPTE = 'joueurs-compte-', SAC = 'joueurs-sac-', SAVOIRS = 'joueurs-savoirs-', FRANCAIS = 'joueurs-francais-', IMAGE = 'joueurs-image-', TRANSIT = 'joueurs-transit', JOURS = 400;
   var REUSSITE = 5, REFAIT = 1, REFAIT_MAX = 1, AGE_MIN = 3, AGE_MAX = 12, LIGNES_MAX = 3000;
   // les parties à ranger quand on change de joueur : la clé de chaque jeu, seule ou suivie de « -quelque chose ». Rien d'autre sur le site n'est
   // touché (Académia et l'Île aux Mots ont déjà leurs propres enfants). Un nouveau jeu s'ajoute ici ; verifier.js signale un oubli.
@@ -210,7 +211,7 @@
   }
   function supprimer(id) {
     var d = tout(), a = d.actif === id; d.liste = d.liste.filter(function (j) { return j.id !== id; }); if (a) d.actif = '';
-    cles().forEach(function (k) { if (k === COMPTE + id || k === SAVOIRS + id || k === IMAGE + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
+    cles().forEach(function (k) { if (k === COMPTE + id || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
     ecrire(CLE, d); cookie('joueur_' + id, '', 0); if (a && d.liste.length) choisir(d.liste[0].id); if (!d.liste.length) cookie('joueur_actif', '', 0);
   }
 
