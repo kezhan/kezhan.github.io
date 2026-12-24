@@ -221,7 +221,25 @@ async function epreuves(nav) {
     } catch (err) { souci(ou + ' : ' + err.message); }
     await fermer(p, ou);
   }
-  // 8. lien retour
+  // 8. à 4 ans on ne lit pas : la voix dit la consigne, nomme les dessins et le bouton à toucher ; elle se réécoute, et se tait
+  ou = 'voix à 4 ans';
+  p = await ouvrir(nav, { avant: function () { window.__dit = []; Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: function () { return []; }, addEventListener: function () {}, cancel: function () { window.__dit.push('[stop]'); }, speak: function (u) { window.__dit.push(u.text); } } }); } });
+  var entendre = async function (re, quoi) { await pause(250); var l = await p.evaluate(function () { var d = window.__dit; window.__dit = []; return d; }); if (!l.some(function (t) { return re.test(t); })) souci(ou + ', ' + quoi + ' : ' + l.join(' / ')); };
+  await toucher(p, '.age[data-age="4"]', ou); await entendre(/Touche une maison/, 'la ville');
+  await toucher(p, '#missions .pin:nth-child(1)', ou); await entendre(/Que lui faut-il.*, ou une? .*Touche la bonne image/, 'la question nomme les dessins');
+  await toucher(p, '#reponses .option:not([data-bon])', ou); await entendre(/Ça, c’est .* sert/, 'l’erreur');
+  await toucher(p, '#redire', ou); await entendre(/Ça, c’est .*Que lui faut-il/, 'réécouter après une erreur');
+  await toucher(p, '#reponses .option[data-bon]', ou); await entendre(/Oui !.*flèche rouge/, 'la réussite');
+  await toucher(p, '#redire', ou); await entendre(/Oui !.*flèche rouge/, 'réécouter la réussite');
+  for (k = 0; k < 3; k++) { await toucher(p, '#suivant', ou); await pause(150); await toucher(p, '#reponses .option[data-bon]', ou); await pause(150); }
+  await toucher(p, '#suivant', ou); await entendre(/Mission réussie.*paquet.*bouton vert/, 'la fin'); await inspecter(p, ou + ' (bravo)');
+  await toucher(p, '#redireBravo', ou); await entendre(/Mission réussie/, 'réécouter la fin');
+  await toucher(p, '#versVille', ou); await entendre(/^\[stop\]$/, 'quitter la fait taire');
+  await toucher(p, '#son', ou); await entendre(/^\[stop\]$/, 'couper le son la fait taire');
+  await toucher(p, '#missions .pin:nth-child(2)', ou); await pause(300);
+  if (await p.evaluate(function () { return window.__dit.some(function (t) { return t !== '[stop]'; }); })) souci(ou + ' : elle parle, son coupé');
+  await fermer(p, ou);
+  // 9. lien retour
   p = await ouvrir(nav, {}); if (await p.locator('#retour').getAttribute('href') !== '../jeux/') souci('lien retour changé'); await fermer(p, 'retour');
 }
 
