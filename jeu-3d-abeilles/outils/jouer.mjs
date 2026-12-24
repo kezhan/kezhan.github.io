@@ -46,7 +46,7 @@ await p.route('**fonts.g*/**', r => r.fulfill({status: 200, contentType: 'text/c
 const etat = () => p.evaluate(() => window.__ruche.etat());
 const attendre = (f, arg, ms = 90000) => p.waitForFunction(f, arg, {timeout: ms});
 const image = async nom => { if (captures) await p.screenshot({path: path.join(captures, nom + '.png')}); };
-const aide = () => p.evaluate(() => { const a = document.getElementById('aide'); return a.hidden ? '' : a.textContent; });
+const aide = () => p.evaluate(() => { const a = document.getElementById('aide'); return a.hidden ? '' : a.textContent.replace(/\u00a0/g, ' '); });
 const pasDeDebordement = async ou => verifie(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'débordement horizontal (' + ou + ')');
 
 /* toucher un point du monde : s'il est hors de l'écran ou sous l'interface, on s'en approche d'abord au clavier */
@@ -122,7 +122,7 @@ async function quiz(avecErreur) {
 async function finDeMission(age, k, attendu) {
   await attendre(() => !document.getElementById('bravo').hidden, null, 120000);
   await p.waitForTimeout(700);
-  const fait = await p.locator('#bFait').textContent();
+  const fait = (await p.locator('#bFait').textContent()).replace(/\u00a0/g, ' ');      // à l'écran, des espaces insécables
   verifie(fait === attendu.fait, 'le fait affiché n’est pas celui de la mission ' + attendu.id);
   await image(`${age}ans-${W}-m${k + 1}-bravo`); await pasDeDebordement('bravo');
   note(`   ✓ mission ${k + 1} (${attendu.id}) → « ${fait} »`);
@@ -158,8 +158,9 @@ const JOUER = {
       const esp = ['lavande', 'pissenlit', 'bleuet'][i];
       await toucherJusqua(fleur, {especes: [esp]}, () => !!window.__ruche.etat().e.porte); await repos();
       if (i === 0) { await toucherJusqua(fleur, {especes: ['marguerite', 'bleuet']}, () => window.__ruche.etat().erreurs > 0); const t = await aide(); verifie(/ne sert qu/.test(t), 'pollinisation : pas d’explication'); note('     erreur exprès →', t); await repos(); }
+      const porte = await p.evaluate(() => window.__ruche.etat().e.porte);      // sur un petit écran le doigt a pu prendre une fleur voisine
       const src = await p.evaluate(() => window.__ruche.monde.fleurs.indexOf(window.__ruche.etat().e.source));
-      await toucherJusqua(fleur, {especes: [esp], sauf: [src]}, n => window.__ruche.etat().e.n > n, i); await repos();
+      await toucherJusqua(fleur, {especes: [porte], sauf: [src]}, n => window.__ruche.etat().e.n > n, i); await repos();
     }
     await image('7ans-' + W + '-pollinisee');
     await quiz(true);

@@ -20,7 +20,13 @@ const DEPART = {'4:voler': [3, 6], '4:butiner': [-7, 8.5], '4:ruche': [5, 8], '4
 
 /* ---- ce qui est gardé dans le navigateur ---- */
 let garde = {fait: {4: {}, 7: {}}, muet: false};
-try { const g = JSON.parse(localStorage.getItem(CLE) || '{}'); garde = Object.assign(garde, g); garde.fait = Object.assign({4: {}, 7: {}}, g.fait || {}); } catch (e) { /* navigation privée : on joue sans mémoire */ }
+try {      // on ne reprend que ce qu'on reconnaît : une sauvegarde abîmée ne casse rien
+  const g = JSON.parse(localStorage.getItem(CLE) || '{}');
+  if (g && typeof g === 'object') {
+    garde.muet = g.muet === true;
+    for (const a of [4, 7]) { const f = g.fait && g.fait[a]; if (f && typeof f === 'object') for (const m of MISSIONS[a]) if (f[m.id]) garde.fait[a][m.id] = 1; }
+  }
+} catch (e) { /* navigation privée : on joue sans mémoire */ }
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(garde)); } catch (e) { /* tant pis */ } }
 
 /* ---- l'état ---- */
@@ -29,6 +35,10 @@ let monde = null, portraits = {};
 let age = null, iMission = 0, mission = null, e = {}, ecran = 'charge';
 let bloque = false;            // une fenêtre est ouverte ou une animation se joue : on attend
 let aideActive = false, erreurs = 0, tCalme = 0, vite = 1;
+let tour = 0, nFondu = 0;      // tour : change dès qu'on quitte ou relance une mission, pour annuler ce qui était en route
+/* à l'écran, la ponctuation double ne passe jamais seule à la ligne (espace insécable) ; la voix, elle, lit le texte tel quel */
+const typo = t => String(t == null ? '' : t).replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+const ecrire = (el, t) => { el.textContent = typo(t); };
 const minuteries = [];
 const plusTard = (f, ms) => { const id = setTimeout(f, calme ? Math.min(ms, 900) : ms); minuteries.push(id); return id; };
 
@@ -111,7 +121,7 @@ function montrer(nom) {
   if (nom !== 'jeu') { $('bravo').hidden = true; $('quiz').hidden = true; bloque = false; }
 }
 function toutArreter() {
-  minuteries.forEach(clearTimeout); minuteries.length = 0; taire(); bloque = false; mission = null;
+  tour++; minuteries.forEach(clearTimeout); minuteries.length = 0; taire(); bloque = false; mission = null;
   if (monde) { monde.arreter(); monde.signaler([]); }
   $('fleche').hidden = true; $('dChoix').hidden = true; $('etiquettes').textContent = ''; cacherAide(); document.body.classList.remove('aideEnBas');
 }
@@ -119,8 +129,10 @@ function toutArreter() {
 function decor() { $('voile').classList.remove('ferme'); if (monde.lieu !== 'pre') monde.allerA('pre'); monde.rafraichirPre(); monde.placer(0.5, 4.5); }
 function fondu(pendant) {
   if (calme) { pendant(); return; }
+  const f = ++nFondu;
   $('voile').classList.add('ferme');
-  setTimeout(() => { pendant(); setTimeout(() => $('voile').classList.remove('ferme'), 120); }, 400);
+  // quoi qu'il arrive pendant le fondu (retour au rayon, écran tourné, deuxième toucher), le voile se rouvre
+  setTimeout(() => { try { pendant(); } finally { setTimeout(() => { if (f === nFondu) $('voile').classList.remove('ferme'); }, 120); } }, 400);
 }
 
 /* ---- le rayon des missions ---- */
@@ -140,11 +152,11 @@ function ouvrirRayon(parle = true) {
       b.className = 'alv' + (fait ? ' faite' : i === prochaine ? ' suivante' : ouverte ? '' : ' fermee');
       const im = document.createElement('img'); im.alt = ''; im.src = portraits[m.image] || '';
       const n = document.createElement('b'); n.textContent = String(i + 1);
-      const t = document.createElement('span'); t.textContent = m.titre;
+      const t = document.createElement('span'); ecrire(t, m.titre);
       b.append(im, n, t);
       b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + m.titre + (fait ? ' (réussie)' : ouverte ? '' : ' (pas encore ouverte)'));
       if (ouverte) b.onclick = () => { audio(); iMission = i; lancerMission(); };
-      else { b.setAttribute('aria-disabled', 'true'); b.onclick = () => { const t2 = 'Réussis d’abord la mission ' + (prochaine + 1) + ' : c’est l’alvéole qui brille.'; $('rTexte').textContent = t2; dire(t2); }; }
+      else { b.setAttribute('aria-disabled', 'true'); b.onclick = () => { const t2 = 'Réussis d’abord la mission ' + (prochaine + 1) + ' : c’est l’alvéole qui brille.'; ecrire($('rTexte'), t2); dire(t2); }; }
       rang.appendChild(b);
     }
     boite.appendChild(rang);
@@ -152,16 +164,16 @@ function ouvrirRayon(parle = true) {
   const n = faites();
   $('rSur').textContent = age === 4 ? 'Pour les abeilles de 4 ans' : 'Pour les abeilles de 7 ans';
   const texte = n === 0 ? 'Touche l’alvéole qui brille pour commencer !' : n >= L.length ? 'Tout le rayon est plein de miel ! Touche une alvéole pour rejouer.' : 'Déjà ' + n + ' sur ' + L.length + ' ! Touche l’alvéole qui brille pour continuer.';
-  $('rTexte').textContent = texte;
+  ecrire($('rTexte'), texte);
   const ul = $('rFaits'); ul.textContent = '';
-  L.forEach(m => { if (garde.fait[age][m.id]) { const li = document.createElement('li'); li.textContent = m.fait; ul.appendChild(li); } });
+  L.forEach(m => { if (garde.fait[age][m.id]) { const li = document.createElement('li'); ecrire(li, m.fait); ul.appendChild(li); } });
   $('rSavoir').hidden = age === 4 || n === 0; $('rSavoir').open = false;
   if (parle) dire(texte);
 }
 
 /* ---- l'aide ---- */
 function montrerAide(texte, parle = true, bien = false, duree = 9000) {
-  const a = $('aide'); a.textContent = texte; a.hidden = false; a.classList.toggle('bien', bien);
+  const a = $('aide'); ecrire(a, texte); a.hidden = false; a.classList.toggle('bien', bien);
   if (parle) dire(texte);
   clearTimeout(montrerAide.id); montrerAide.id = setTimeout(() => { a.hidden = true; }, duree);
 }
@@ -186,7 +198,7 @@ function nombre(n) {
   if (age === 4) dire(NOMBRES[n] || String(n));
 }
 function consigne(texte, dit, image) {
-  $('mTexte').textContent = texte;
+  ecrire($('mTexte'), texte);
   if (image && portraits[image]) $('mPhoto').src = portraits[image];
   e.dit = dit || texte;
   const carte = $('mission'); carte.classList.remove('neuve'); void carte.offsetWidth; carte.classList.add('neuve');
@@ -197,24 +209,24 @@ function progres() { tCalme = 0; if (age === 4) aideActive = false; }
 /* ---- les questions ---- */
 function ouvrirQuiz(q, apres) {
   bloque = true; monde.arreter(); monde.signaler([]); $('fleche').hidden = true; cacherAide();
-  $('qQuestion').textContent = q.question;
+  ecrire($('qQuestion'), q.question);
   const boite = $('qChoix'); boite.textContent = '';
   const zone = $('qAide'); zone.hidden = true; zone.classList.remove('bien'); $('qSuite').hidden = true;
   let fini = false;
   // les réponses changent de place d'une fois sur l'autre
   const choix = q.choix.map((c, i) => ({c, k: (i * 7 + (erreurs + iMission) * 3) % q.choix.length + i / 10})).sort((a, b) => a.k - b.k).map(x => x.c);
   choix.forEach(ch => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = ch.t; if (ch.ok) b.dataset.ok = '1';
+    const b = document.createElement('button'); b.type = 'button'; ecrire(b, ch.t); if (ch.ok) b.dataset.ok = '1';
     b.onclick = () => {
       if (fini) return;
       if (ch.ok) {
         fini = true; b.classList.add('oui'); sons.bravo();
         [...boite.children].forEach(x => { if (x !== b) x.disabled = true; });
-        zone.textContent = q.bravo; zone.classList.add('bien'); zone.hidden = false; dire(q.bravo);
+        ecrire(zone, q.bravo); zone.classList.add('bien'); zone.hidden = false; dire(q.bravo);
         $('qSuite').hidden = false; $('qSuite').focus({preventScroll: true});
       } else {
         b.classList.add('non'); b.disabled = true; erreurs++; sons.oups();
-        zone.textContent = ch.aide; zone.classList.remove('bien'); zone.hidden = false; dire(ch.aide);
+        ecrire(zone, ch.aide); zone.classList.remove('bien'); zone.hidden = false; dire(ch.aide);
       }
     };
     boite.appendChild(b);
@@ -303,7 +315,7 @@ const TYPES = {
         if (e.n >= mission.bons.length) { bloque = true; plusTard(reussir, 4200); }
       }
     },
-    cibles() { const ids = mission.demandes ? [mission.demandes[e.k].id] : mission.bons.filter(id => !e.vus[id]); return monde.betes.filter(b => ids.includes(b.id)).map(b => ({pos: b.pos, taille: 4})); }
+    cibles() { if (mission.demandes && !mission.demandes[e.k]) return []; const ids = mission.demandes ? [mission.demandes[e.k].id] : mission.bons.filter(id => !e.vus[id]); return monde.betes.filter(b => ids.includes(b.id)).map(b => ({pos: b.pos, taille: 4})); }
   },
   /* la pollinisation : du pollen pris sur une fleur doit arriver sur une autre fleur de la même espèce */
   polliniser: {
@@ -352,7 +364,7 @@ const TYPES = {
     },
     touche(v) {
       const h = v.habitant; if (!h) { montrerAide(age === 4 ? 'Touche une abeille !' : 'Touche une abeille du rayon.'); return; }
-      const dem = mission.demandes[e.k];
+      const dem = mission.demandes[e.k]; if (!dem) return;
       if (h.role !== dem.role) { erreur(mission.autre[h.role]); return; }
       h.joie = 1.2; sons.bravo(); monde.jetRuche(h.x, h.y, 1.2, 0xffffff, 16, {force: 2.2, plat: true, poids: 0}); e.k++; e.n++; progres(); pips(e.n, mission.demandes.length > 1 ? mission.demandes.length : 0, 'Trouvées');
       const fin = e.k >= mission.demandes.length;
@@ -360,7 +372,7 @@ const TYPES = {
       bloque = true;
       plusTard(() => { if (fin) reussir(); else { bloque = false; const s = mission.demandes[e.k]; e.aide = null; consigne(s.texte, s.dit); } }, dem.bravo ? 6500 : 1400);
     },
-    cibles() { const r = mission.demandes[e.k].role; return monde.habitants.filter(h => h.role === r && h.mode !== 'cour').slice(0, 3).map(h => ({pos: posHab(h), taille: 4})); }
+    cibles() { const dem = mission.demandes[e.k]; if (!dem) return []; const r = dem.role; return monde.habitants.filter(h => h.role === r && h.mode !== 'cour').slice(0, 3).map(h => ({pos: posHab(h), taille: 4})); }
   },
   remplir: {
     prepare() {
@@ -402,7 +414,7 @@ const TYPES = {
   cotes: {
     prepare() {
       const cel = monde.cellule(monde.C0, monde.R0); e.cel = cel;
-      monde.installer({abeilles: {ouvriere: 2}, cadre: {x: cel.x, y: cel.y - 0.15, w: 4.4, h: 4.4}, libre: {x: 0, y: 0, w: 9, h: 8}, graine: 2});
+      monde.installer({abeilles: {ouvriere: 0}, cadre: {x: cel.x, y: cel.y - 0.15, w: 4.4, h: 4.4}, libre: {x: 0, y: 0, w: 9, h: 8}, graine: 2});
       for (const c of monde.cellules) if (dansLeBloc(c, 3, 3)) monde.poser(c, c === cel ? 'vide' : ['miel', 'ferme', 'miel', 'pollen', 'ferme'][c.i % 5]);
       monde.allumerCotes(cel); pips(0, 6, 'Côtés');
     },
@@ -494,7 +506,7 @@ const TYPES = {
           '<path d="M50 56L' + fx.toFixed(1) + ' ' + fy.toFixed(1) + '" stroke="#fff" stroke-width="3" stroke-dasharray="4 4" fill="none"/>' +
           '<path d="M50 46l8.5 5v10L50 66l-8.500-5V51z" fill="#f7cf5a" stroke="#8a5a14" stroke-width="2.500"/>' +
           [[-6, 3], [6, 3], [0, -5]].map(([dx, dy]) => '<circle cx="' + (fx + dx).toFixed(1) + '" cy="' + (fy + dy).toFixed(1) + '" r="5.500" fill="#ff5fa2" stroke="#fff" stroke-width="1.500"/><circle cx="' + (fx + dx).toFixed(1) + '" cy="' + (fy + dy).toFixed(1) + '" r="1.800" fill="#ffe14a"/>').join('') + '</svg>';
-        const t = document.createElement('span'); t.textContent = noms[a]; b.appendChild(t);
+        const t = document.createElement('span'); ecrire(t, noms[a]); b.appendChild(t);
         b.onclick = () => {
           if (bloque) return;
           if (a === bon) {
@@ -519,11 +531,13 @@ const TYPES = {
 function lancerMission() {
   toutArreter();
   mission = MISSIONS[age][iMission]; e = {n: 0, n2: 0}; aideActive = false; erreurs = 0; tCalme = 0; bloque = true;
+  const monTour = tour;
   const pret = () => {
+    if (monTour !== tour || !mission) return;      // on est reparti ailleurs pendant le fondu
     if (monde.lieu !== mission.lieu) monde.allerA(mission.lieu);
     if (mission.lieu === 'pre') { monde.rafraichirPre(); const d = DEPART[age + ':' + mission.id] || [0, 5]; monde.placer(d[0], d[1]); }
     montrer('jeu'); bloque = false;
-    $('mNum').textContent = 'Mission ' + (iMission + 1) + ' / ' + MISSIONS[age].length + (age === 7 ? ' · ' + mission.titre : '');
+    ecrire($('mNum'), 'Mission ' + (iMission + 1) + ' / ' + MISSIONS[age].length + (age === 7 ? ' · ' + mission.titre : ''));
     $('bAide').classList.remove('appelle'); $('compteur').textContent = '';
     TYPES[mission.type].prepare();
     const premier = mission.demandes ? mission.demandes[0] : mission;
@@ -539,8 +553,8 @@ function reussir() {
   let adresse = '';
   // un paquet de cartes par mission réussie ; la raison est unique : rejouer la mission n'en redonne pas
   if (nouvelle) { try { if (window.Paquet) adresse = window.Paquet.donner(String(age), 'ruche-3d-' + age + '-' + m.id) || ''; } catch (err) { adresse = ''; } }
-  $('bImage').src = portraits[m.image] || ''; $('bFait').textContent = m.fait;
-  $('bSur').textContent = 'Mission ' + (iMission + 1) + ' réussie !';
+  $('bImage').src = portraits[m.image] || ''; ecrire($('bFait'), m.fait);
+  ecrire($('bSur'), 'Mission ' + (iMission + 1) + ' réussie !');
   $('bPaquet').hidden = !adresse; if (adresse) $('bLien').href = adresse;
   plusTard(() => {
     $('bravo').hidden = false; $('bSuite').focus({preventScroll: true});
@@ -555,10 +569,10 @@ function reussir() {
 }
 function finir() {
   toutArreter(); decor(); montrer('final');
-  $('fTexte').textContent = age === 4
+  const texte = age === 4
     ? 'Tu sais voler, butiner et t’occuper de la ruche comme une vraie abeille. Tout le rayon est plein de miel !'
     : 'Nectar, pollen, alvéoles, reine, miel, danse : tu connais maintenant les secrets de la ruche. Et tu sais comment protéger les abeilles !';
-  sons.fete(); dire($('fTexte').textContent);
+  ecrire($('fTexte'), texte); sons.fete(); dire(texte);
   for (let i = 0; i < 5; i++) plusTard(() => monde.jetPre(monde.abeille.pos.x + (Math.random() - 0.5) * 8, 4 + Math.random() * 3, monde.abeille.pos.z - 3, [0xffc21a, 0xff5fa2, 0xffffff, 0x7cc4ea][i % 4], 26, {force: 3.5, taille: 0.34, duree: 1.8}), i * 350);
 }
 function choisirAge(a) {
@@ -568,14 +582,17 @@ function choisirAge(a) {
 }
 
 /* ---- à chaque image ---- */
-let dernier = 0, enMarche = false, glisse = false, tOiseau = 3;
+let dernier = 0, enMarche = false, glisse = false, idDoigt = -1, tOiseau = 3, idImage = 0, nImage = 0;
 function image(maintenant) {
   if (!enMarche) return;
-  requestAnimationFrame(image);
+  idImage = requestAnimationFrame(image);
+  // derrière un panneau ou une fenêtre, le pré n'est qu'un décor : une image sur deux suffit, la tablette chauffe moins
+  const decorSeul = ecran !== 'jeu' || !$('bravo').hidden || !$('quiz').hidden;
+  monde.mesure(decorSeul);
+  if (decorSeul && (++nImage & 1)) return;
   const dt = Math.min(0.05, Math.max(0.001, (maintenant - dernier) / 1000)); dernier = maintenant;
   for (let k = 0; k < vite; k++) { if (bloque && monde.lieu === 'pre' && monde.abeille.mode === 'vol' && monde.abeille.action <= 0) monde.arreter(); monde.maj(dt); if (mission && !bloque && TYPES[mission.type].tic) TYPES[mission.type].tic(dt); }
   monde.rendre();
-  monde.mesure();
   // les sons de fond : le vent et les oiseaux dehors, le ronron de la ruche dedans
   if (ctx && bzz) {
     const dehors = monde.lieu === 'pre', a = monde.abeille, v = Math.hypot(a.vit.x, a.vit.z);
@@ -614,8 +631,8 @@ function placerFleche(fl, dx, dy) {
 }
 
 function marche(oui) {
-  if (oui && !enMarche && monde) { enMarche = true; dernier = performance.now(); requestAnimationFrame(image); if (ctx && !garde.muet) ctx.resume(); }
-  else if (!oui && enMarche) { enMarche = false; taire(); if (ctx) ctx.suspend(); }
+  if (oui && !enMarche && monde) { enMarche = true; dernier = performance.now(); cancelAnimationFrame(idImage); idImage = requestAnimationFrame(image); if (ctx && !garde.muet) ctx.resume(); }
+  else if (!oui && enMarche) { enMarche = false; cancelAnimationFrame(idImage); taire(); if (ctx) ctx.suspend(); }
 }
 
 /* ---- le doigt, la souris, le clavier ---- */
@@ -628,15 +645,15 @@ function brancher() {
     const v = monde.viser(ev.clientX, ev.clientY);
     onde(ev.clientX, ev.clientY);
     if (monde.lieu === 'ruche') { sons.touche(); TYPES[mission.type].touche(v); }
-    else if (v.type === 'sol') { monde.volerVers(v.pos.x, v.pos.z); glisse = true; try { toile.setPointerCapture(ev.pointerId); } catch (err) { /* vieux navigateur */ } }
+    else if (v.type === 'sol') { monde.volerVers(v.pos.x, v.pos.z); glisse = true; idDoigt = ev.pointerId; try { toile.setPointerCapture(ev.pointerId); } catch (err) { /* vieux navigateur */ } }
     else { monde.allerSur(v); sons.touche(); glisse = false; }
     ev.preventDefault();
   });
   toile.addEventListener('pointermove', ev => {
-    if (!glisse || ecran !== 'jeu' || bloque || monde.lieu !== 'pre') return;
+    if (!glisse || ev.pointerId !== idDoigt || ecran !== 'jeu' || bloque || monde.lieu !== 'pre') return;
     const v = monde.viser(ev.clientX, ev.clientY); if (v.type === 'sol') monde.volerVers(v.pos.x, v.pos.z);
   });
-  const fin = () => { glisse = false; };
+  const fin = ev => { if (ev.pointerId === idDoigt) glisse = false; };
   toile.addEventListener('pointerup', fin); toile.addEventListener('pointercancel', fin);
   toile.addEventListener('contextmenu', ev => ev.preventDefault());
 
@@ -684,7 +701,16 @@ function sansGL() { montrer('sansgl'); }
   try { monde = creerMonde($('toile'), opt); }
   catch (err) { sansGL(); return; }
   $('toile').addEventListener('webglcontextlost', ev => { ev.preventDefault(); marche(false); toutArreter(); sansGL(); });
-  monde.sur.arrive = c => { if (mission && ecran === 'jeu' && !bloque) TYPES[mission.type].arrive && TYPES[mission.type].arrive(c); };
+  $('toile').addEventListener('webglcontextrestored', () => location.reload());      // la carte graphique revient : on repart proprement (la progression est gardée)
+  monde.sur.arrive = c => {
+    if (!mission || ecran !== 'jeu' || bloque) return;
+    const t = TYPES[mission.type], semis = mission.type === 'planter' || mission.type === 'proteger'; if (!t.arrive) return;
+    // l'abeille est allée voir autre chose que ce que la mission demande : on le dit, et on rappelle quoi faire
+    if (c.type === 'bete' && mission.type !== 'betes') { montrerAide('Coucou, ' + BETES[c.ref.id].le + ' ! ' + (e.aide || mission.aide)); return; }
+    if (c.type === 'trou' && !semis) { montrerAide(e.aide || mission.aide); return; }
+    if (c.type === 'ruche' && (semis || mission.type === 'betes')) { montrerAide(e.aide || mission.aide); poseEtRepart(0.5); return; }
+    t.arrive(c);
+  };
   monde.charger(p => { $('avance').style.width = Math.round(p * 100) + '%'; }).then(() => {
     portraits = monde.portraits(['abeille', 'reine', 'larve', 'miel', 'ruche', 'pousse', 'papillon', 'coccinelle', 'pissenlit', 'lavande', 'bleuet', 'coquelicot']);
     $('imgAge4').src = portraits.abeille; $('imgAge7').src = portraits.reine;

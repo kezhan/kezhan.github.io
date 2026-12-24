@@ -34,6 +34,18 @@ dos, 3q, haut ; `seul=` / `sans=` : débuts de noms séparés par des virgules ;
 `lib/three-gltf.min.js` est three.js (paquet npm `three`, version 0.188) et son GLTFLoader réunis en un seul module,
 copié de `jeu-3d-dinos/lib/` (voir son LISEZMOI pour la commande esbuild). Licence MIT dans `lib/LICENSE-three.txt`.
 
+L'export range les couleurs et les normales sur 4 octets (`allege` dans `corpslib.py`), ce que le GLTFLoader sait lire.
+
+## Essais automatiques (Playwright)
+
+    node outils/jouer.js 7 390 844        # joue toutes les missions d'un âge, à une taille, avec une erreur exprès par étape
+    CALME=1 SANS_PAQUET=1 CAPTURES=/tmp/vues DEBUT=2 FIN=4 node outils/jouer.js 4
+    node outils/epreuves.js doigts        # sauvegarde | doigts | tunnel | ecran | divers (sans argument : tout)
+    node outils/mesurer.js                # appels de dessin, triangles, temps par image et délai du doigt, processeur ralenti 4 fois
+    node outils/captures.js apres         # images de outils/avant-apres/
+
+`jouer.js` vérifie aussi que chaque cible répond sur au moins 44 px et chaque bouton aussi. `RACINE=dossier` essaie une autre version.
+
 ## Paramètres d'essai dans l'adresse
 
 | Paramètre | Effet |
@@ -46,7 +58,7 @@ copié de `jeu-3d-dinos/lib/` (voir son LISEZMOI pour la commande esbuild). Lice
 | `?q=0` … `?q=3` | fixe la finesse du rendu (0 = la plus fine) au lieu de la laisser s'adapter |
 
 `window.__jeu` sert aux essais automatiques : `etat` (écran, mission, étape, type d'étape, cibles attendues),
-`ips`, `qualite`, `tourne` (la boucle de rendu tourne-t-elle ?), `mesure()` (appels de dessin et triangles de l'image),
+`ips`, `qualite`, `tourne` (la boucle de rendu tourne-t-elle ?), `vite` (accélère le temps du jeu), `mesure()` (appels de dessin et triangles de l'image),
 `ou(id)` (où toucher pour atteindre une cible), `tunnel()` et `versEcran(x, y)` (pour piloter dans le vaisseau).
 
 La progression est gardée dans `localStorage['voyage-corps']` (`{"4": ["coeur", …], "7": […]}`). Un paquet de cartes
@@ -87,8 +99,8 @@ Chaque mission se termine par une phrase « À retenir ». Toutes les phrases du
 
 | Phrase | Vérification |
 |---|---|
-| Le cœur est dans la poitrine, entre les deux poumons, un peu à gauche. | Position du cœur dans le médiastin, la pointe vers la gauche. |
-| Le bleu, c'est seulement pour le dessin. Dans les veines, le sang est rouge sombre. | Le sang humain est toujours rouge : vif quand il est riche en oxygène, sombre sinon. |
+| Le cœur est dans la poitrine, entre les deux poumons, un peu tourné vers ton côté gauche. | Position du cœur dans le médiastin, la pointe vers la gauche. |
+| Le bleu, c'est seulement pour le dessin. En vrai, le sang des veines est rouge sombre. | Le sang humain est toujours rouge : vif quand il est riche en oxygène, sombre sinon. |
 | La trachée est le tuyau de l'air ; les aliments passent derrière, par l'œsophage. | L'œsophage est situé derrière la trachée. |
 | L'estomac brasse les aliments et les réduit en bouillie. | Brassage et sucs gastriques ; la bouillie s'appelle le chyme. |
 | Le gros intestin reprend l'eau de ce qui reste. | Réabsorption de l'eau dans le côlon. |

@@ -5,7 +5,7 @@
 // c : « c'est » ou « ce sont ». role : ce que ça fait (dit quand on le touche par erreur). ou / ou4 : l'indice pour le trouver.
 export const CIBLES = {
   coeur:     { nom: 'le cœur', c: 'c’est', mailles: ['coeur'], role: 'il pompe le sang',
-               ou: 'Le cœur est dans la poitrine, entre les deux poumons, un peu à gauche.', ou4: 'Le cœur est tout rouge, au milieu de la poitrine.' },
+               ou: 'Le cœur est dans la poitrine, entre les deux poumons, un peu tourné vers ton côté gauche.', ou4: 'Le cœur est tout rouge, au milieu de la poitrine.' },
   poumons:   { nom: 'les poumons', c: 'ce sont', mailles: ['poumon_g', 'poumon_d'], role: 'ils se remplissent d’air',
                ou: 'Les poumons sont les deux grands sacs roses de la poitrine.', ou4: 'Les poumons sont roses, de chaque côté du cœur.' },
   cerveau:   { nom: 'le cerveau', c: 'c’est', mailles: ['cerveau'], role: 'il pense et commande le corps',
@@ -20,7 +20,7 @@ export const CIBLES = {
                ou: 'L’intestin grêle est le long tuyau fin, replié au milieu du ventre.', ou4: 'L’intestin est le long tuyau replié, en bas du ventre.' },
   gros:      { nom: 'le gros intestin', c: 'c’est', mailles: ['gros'], role: 'il reprend l’eau de ce qui reste',
                ou: 'Le gros intestin est le tuyau large et bosselé qui encadre l’intestin grêle.' },
-  foie:      { nom: 'le foie', c: 'c’est', mailles: ['foie'], role: 'il aide à digérer et nettoie le sang', ou: 'Le foie est brun, à droite sous les poumons.' },
+  foie:      { nom: 'le foie', c: 'c’est', mailles: ['foie'], role: 'il aide à digérer et nettoie le sang', ou: 'Le foie est le gros organe brun, juste sous les poumons.' },
   arteres:   { nom: 'les artères', c: 'ce sont', mailles: ['arteres'], role: 'elles emportent le sang du cœur vers le corps',
                ou: 'Les artères sont dessinées en rouge.' },
   veines:    { nom: 'les veines', c: 'ce sont', mailles: ['veines'], role: 'elles ramènent le sang au cœur', ou: 'Les veines sont dessinées en bleu.' },
@@ -75,7 +75,7 @@ export const MISSIONS = {
     ] },
     { id: 'cerveau', titre: 'Le cerveau', vignette: 'cerveau', fait: 'Ton cerveau est dans ta tête. Il te sert à penser.', etapes: [
       { t: 'touche', vue: 'haut', montre: ['organes'], cible: 'cerveau', parmi: ['coeur', 'poumons', 'estomac', 'cerveau'], dis: 'Où est le cerveau ? Touche-le !', oui: 'Oui ! Le cerveau est dans la tête.' },
-      { t: 'tape', vue: 'tete', montre: ['organes'], cible: 'cerveau', n: 3, effet: 'idee', dis: 'Touche le cerveau : il s’allume quand tu penses !', oui: 'Que d’idées là-dedans !' }
+      { t: 'tape', vue: 'tete', montre: ['organes'], cible: 'cerveau', n: 3, effet: 'idee', dis: 'Touche le cerveau pour lui donner des idées !', oui: 'Que d’idées là-dedans !' }
     ] },
     { id: 'os', titre: 'Les os', vignette: 'crane', fait: 'Tes os sont durs. Ils te tiennent debout.', etapes: [
       { t: 'touche', vue: 'corps', montre: ['os'], cible: 'crane', parmi: TOUS_OS, dis: 'Voici tes os ! Touche l’os de la tête.', oui: 'Oui ! C’est le crâne.' },
@@ -113,7 +113,7 @@ export const MISSIONS = {
       ], oui: 'Oui : le cœur est un muscle.' }
     ] },
     { id: 'sang', titre: 'Le voyage du sang', vignette: 'globule', fait: 'Les artères emportent le sang du cœur vers tout le corps. Les veines le ramènent au cœur.', etapes: [
-      { t: 'trajet', vue: 'corps', montre: ['organes', 'vaisseaux'], fantome: ['foie', 'estomac', 'grele', 'gros', 'trachee', 'oesophage', 'cerveau'], mobile: 'sousmarin',
+      { t: 'trajet', vue: 'corps', vuePetit: 'haut', montre: ['organes', 'vaisseaux'], fantome: ['foie', 'estomac', 'grele', 'gros', 'trachee', 'oesophage', 'cerveau'], mobile: 'sousmarin',
         parmi: ['coeur', 'poumons', 'arteres', 'veines', 'cerveau'], suite: [
           { cible: 'poumons', chemin: 'sang_poumons', de: 0, a: .5, dis: 'Ton sous-marin part du cœur. Le sang va d’abord chercher de l’oxygène : où ?' },
           { cible: 'coeur', chemin: 'sang_poumons', de: .5, a: 1, dis: 'Le sang est chargé d’oxygène. Il retourne vers la pompe : touche-la.' },
@@ -122,13 +122,13 @@ export const MISSIONS = {
         ], oui: 'La boucle est bouclée : le sang repart pour un tour.' },
       { t: 'choix', vue: 'corps', montre: ['organes', 'vaisseaux'], fantome: ['foie', 'estomac', 'grele', 'gros', 'trachee', 'oesophage', 'cerveau'],
         q: 'On dessine les veines en bleu. Mais le sang qui y coule, de quelle couleur est-il ?', options: [
-          { t: 'Bleu', aide: 'Le bleu, c’est seulement pour le dessin. Dans les veines, le sang est rouge sombre.' },
+          { t: 'Bleu', aide: 'Le bleu, c’est seulement pour le dessin. En vrai, le sang des veines est rouge sombre.' },
           { t: 'Toujours rouge', ok: true },
           { t: 'Vert', aide: 'Non ! Le sang humain est rouge : rouge vif avec beaucoup d’oxygène, rouge sombre avec peu.' }
-        ], oui: 'Oui : rouge vif dans les artères, rouge sombre dans les veines.' }
+        ], oui: 'Oui : rouge vif quand il porte beaucoup d’oxygène, rouge sombre quand il en a donné.' }
     ] },
     { id: 'air', titre: 'La respiration', vignette: 'poumons', fait: 'Dans les poumons, le sang prend l’oxygène de l’air et rejette le gaz carbonique.', etapes: [
-      { t: 'trajet', vue: 'haut', montre: ['organes'], fantome: ['coeur', 'foie', 'estomac', 'grele', 'gros', 'cerveau'], mobile: 'air', chemin: 'air',
+      { t: 'trajet', vue: 'haut', vuePetit: 'cou', montre: ['organes'], fantome: ['coeur', 'foie', 'estomac', 'grele', 'gros', 'cerveau'], mobile: 'air', chemin: 'air',
         parmi: ['nez', 'trachee', 'oesophage', 'poumons', 'estomac', 'oreilles'], suite: [
           { cible: 'nez', dis: 'Tu inspires. Par où l’air entre-t-il le plus souvent ?' },
           { cible: 'trachee', dis: 'L’air descend dans le cou par un tuyau à anneaux. Lequel ?' },
@@ -143,7 +143,7 @@ export const MISSIONS = {
         parmi: ['bouche', 'oesophage', 'trachee', 'estomac', 'grele', 'gros'], suite: [
           { cible: 'bouche', dis: 'Une bouchée de pomme ! Les dents la croquent, la salive la mouille. Touche la bouche.' },
           { cible: 'oesophage', dis: 'Tu avales. Par quel tuyau la bouchée descend-elle ?' },
-          { cible: 'estomac', dis: 'Elle tombe dans une poche qui la brasse et la réduit en bouillie. Laquelle ?' },
+          { cible: 'estomac', dis: 'Elle arrive dans une poche qui la brasse et la réduit en bouillie. Laquelle ?' },
           { cible: 'grele', dis: 'La bouillie avance dans un tuyau fin, très long et replié. Lequel ?' },
           { cible: 'gros', dis: 'Ce qui reste passe dans un tuyau plus large, qui en reprend l’eau. Lequel ?', jusqua: 'gros_fin' }
         ], oui: 'La pomme a fait tout le chemin de la digestion.' },
@@ -155,7 +155,7 @@ export const MISSIONS = {
     { id: 'squelette', titre: 'Le squelette', vignette: 'cotes', fait: 'Le squelette tient le corps et protège les organes. Un adulte a 206 os ; le plus long est le fémur.', etapes: [
       { t: 'touche', vue: 'corps', montre: ['os'], cible: 'crane', parmi: TOUS_OS, dis: 'Quel os protège ton cerveau, comme un casque ?', oui: 'Oui ! Le crâne protège le cerveau.' },
       { t: 'touche', vue: 'corps', montre: ['os'], cible: 'cotes', parmi: TOUS_OS, dis: 'Quels os forment une cage autour du cœur et des poumons ?', oui: 'Oui ! Les côtes forment la cage thoracique.' },
-      { t: 'touche', vue: 'corps', montre: ['os'], az: 2.3, cible: 'colonne', parmi: TOUS_OS, dis: 'Voici le dos. Quelle pile de petits os le tient droit ?', oui: 'Oui ! La colonne vertébrale, faite de vertèbres.' },
+      { t: 'touche', vue: 'corps', vuePetit: 'haut', montre: ['os'], az: 2.3, cible: 'colonne', parmi: TOUS_OS, dis: 'Voici le dos. Quelle pile de petits os le tient droit ?', oui: 'Oui ! La colonne vertébrale, faite de vertèbres.' },
       { t: 'touche', vue: 'corps', montre: ['os'], cible: 'femur', parmi: TOUS_OS, dis: 'Quel est l’os le plus long du corps ? Il est dans la cuisse.', oui: 'Oui ! Le fémur.' },
       { t: 'choix', vue: 'corps', montre: ['os'], q: 'Combien d’os y a-t-il dans le corps d’un adulte ?', options: [
         { t: '20', aide: 'Bien plus ! Rien que dans une main, il y a 27 os.' },
@@ -175,16 +175,16 @@ export const MISSIONS = {
       ], oui: 'Oui : un muscle tire, il ne pousse jamais.' }
     ] },
     { id: 'sens', titre: 'Les cinq sens', vignette: 'oeil', fait: 'La vue, l’ouïe, l’odorat, le goût et le toucher : les nerfs portent leurs messages au cerveau, qui les comprend.', etapes: [
-      { t: 'touche', vue: 'buste', peau: 1, langue: true, cible: 'nez', parmi: ['yeux', 'nez', 'oreilles', 'langue', 'mains'], image: 'fleur', signal: true, dis: 'Avec quoi sens-tu le parfum d’une fleur ?', oui: 'Le nez : c’est l’odorat.' },
-      { t: 'touche', vue: 'buste', peau: 1, langue: true, cible: 'oreilles', parmi: ['yeux', 'nez', 'oreilles', 'langue', 'mains'], image: 'musique', signal: true, dis: 'Avec quoi entends-tu la musique ?', oui: 'Les oreilles : c’est l’ouïe.' },
-      { t: 'touche', vue: 'buste', peau: 1, langue: true, cible: 'yeux', parmi: ['yeux', 'nez', 'oreilles', 'langue', 'mains'], image: 'arcenciel', signal: true, dis: 'Avec quoi vois-tu l’arc-en-ciel ?', oui: 'Les yeux : c’est la vue.' },
-      { t: 'touche', vue: 'buste', peau: 1, langue: true, cible: 'langue', parmi: ['yeux', 'nez', 'oreilles', 'langue', 'mains'], image: 'citron', signal: true, dis: 'Avec quoi sais-tu que le citron est acide ?', oui: 'La langue : c’est le goût.' },
+      { t: 'touche', vue: 'buste', vuePetit: 'visage', peau: 1, langue: true, cible: 'nez', parmi: ['yeux', 'nez', 'oreilles', 'langue', 'mains'], image: 'fleur', signal: true, dis: 'Avec quoi sens-tu le parfum d’une fleur ?', oui: 'Le nez : c’est l’odorat.' },
+      { t: 'touche', vue: 'buste', vuePetit: 'visage', peau: 1, langue: true, cible: 'oreilles', parmi: ['yeux', 'nez', 'oreilles', 'langue', 'mains'], image: 'musique', signal: true, dis: 'Avec quoi entends-tu la musique ?', oui: 'Les oreilles : c’est l’ouïe.' },
+      { t: 'touche', vue: 'buste', vuePetit: 'visage', peau: 1, langue: true, cible: 'yeux', parmi: ['yeux', 'nez', 'oreilles', 'langue', 'mains'], image: 'arcenciel', signal: true, dis: 'Avec quoi vois-tu l’arc-en-ciel ?', oui: 'Les yeux : c’est la vue.' },
+      { t: 'touche', vue: 'buste', vuePetit: 'visage', peau: 1, langue: true, cible: 'langue', parmi: ['yeux', 'nez', 'oreilles', 'langue', 'mains'], image: 'citron', signal: true, dis: 'Avec quoi sais-tu que le citron est acide ?', oui: 'La langue : c’est le goût.' },
       { t: 'touche', vue: 'buste', peau: 1, langue: true, cible: 'mains', parmi: ['yeux', 'nez', 'oreilles', 'langue', 'mains'], image: 'plume', signal: true, dis: 'Avec quoi sens-tu qu’une plume est douce ?', oui: 'La peau : c’est le toucher.' },
       { t: 'touche', vue: 'haut', montre: ['organes'], cible: 'cerveau', parmi: ['cerveau', 'coeur', 'estomac', 'poumons'], dis: 'Tous ces messages voyagent par les nerfs. Quel organe les reçoit et les comprend ?', oui: 'Oui ! Le cerveau.' }
     ] },
     { id: 'defenses', titre: 'Les défenses', vignette: 'blanc', fait: 'Les globules blancs défendent ton corps contre les microbes. Les globules rouges, eux, transportent l’oxygène.', etapes: [
       { t: 'tunnel', mode: 'microbes', n: 8, dis: 'Alerte ! Des microbes sont entrés dans le sang. Touche-les : le globule blanc ira les avaler.',
-        aideRouge: 'Ça, c’est un globule rouge : il transporte l’oxygène, il faut le laisser passer. Les microbes sont verts ou violets.', oui: 'Plus un seul microbe !' },
+        aideRouge: 'Ça, c’est un globule rouge : il transporte l’oxygène, il faut le laisser passer. Ici, les microbes sont dessinés en vert ou en violet.', oui: 'Plus un seul microbe !' },
       { t: 'choix', monde: 'tunnel', q: 'Quel est le travail des globules rouges ?', options: [
         { t: 'Chasser les microbes', aide: 'Ça, c’est le travail des globules blancs.' },
         { t: 'Transporter l’oxygène', ok: true },

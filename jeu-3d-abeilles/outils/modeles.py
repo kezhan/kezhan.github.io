@@ -543,13 +543,27 @@ def decor():
         a, b = k * 2.399, 0.2 + 0.6 * ((k * 0.618) % 1)
         p.boule((1.5 * math.cos(a) * math.cos(b), 1.2 * math.sin(a) * math.cos(b), 0.8 + 1.0 * math.sin(b)), 0.11, hexa('#ff5a8a'), sub=1)
     p.objet('feuilles', racine)
-    # un rocher, à facettes
+    # un rocher : une grosse pierre arrondie par la pluie, plus claire au-dessus, avec de la mousse dans les creux
     racine = repere('rocher')
     p = Piece()
-    p.boule((0, 0, 0.45), (1.0, 0.8, 0.62), lambda nrm: mel(hexa('#7f8791'), hexa('#c5cbd2'), lisse(-0.6, 0.9, nrm.z + 0.3 * bruit(nrm.x * 3, nrm.y * 3, nrm.z * 3))),
-            sub=2, lisse_=False, forme=lambda nrm: 1 + 0.16 * bruit(nrm.x * 3.3, nrm.y * 3.3, nrm.z * 3.3))
-    p.boule((0.7, 0.4, 0.2), (0.45, 0.4, 0.3), hexa('#9aa2ab'), sub=1, lisse_=False, forme=lambda nrm: 1 + 0.15 * bruit(nrm.x * 4, nrm.y * 4, nrm.z * 4))
-    p.boule((0, 0, 0.98), (0.5, 0.4, 0.1), hexa('#6fae3c'), sub=2)        # un peu de mousse
+
+    def bosses(nrm, g=0.0):          # de grandes bosses douces, jamais de pointes
+        x, y, z = nrm.x, nrm.y, nrm.z
+        return (1 + 0.11 * math.sin(2.6 * x + 1.7 * y + g) * math.cos(2.1 * z - 1.3 * x + g) + 0.05 * math.sin(4.7 * y - 3.1 * z + 2 * g + 1)
+                + 0.03 * math.sin(7.3 * x + 5.1 * z + g) - 0.1 * lisse(0.2, 1.0, -z))
+
+    def tache(nrm, f, g=0.0):
+        return math.sin(f * nrm.x + 1.3 * f * nrm.y * 0.7 + g) * math.cos(f * 0.8 * nrm.y - f * 0.6 * nrm.z + 2 * g + 1)
+
+    def pierre(nrm, g=0.0):
+        gris = mel(hexa('#5d656e'), hexa('#a9b0b5'), lisse(-0.7, 0.9, nrm.z + 0.25 * tache(nrm, 3.4, g)))
+        gris = mel(gris, hexa('#a89f8f'), 0.35 * lisse(-0.2, 0.8, tache(nrm, 7, g)))      # des veines plus chaudes
+        mousse = lisse(0.45, 0.8, nrm.z) * lisse(-0.3, 0.4, tache(nrm, 3.1, g + 1))
+        return mel(gris, mel(hexa('#4f8f2e'), hexa('#8cc24a'), lisse(0.6, 1.0, nrm.z)), 0.85 * mousse)
+
+    p.boule((0, 0, 0.45), (1.0, 0.8, 0.62), pierre, sub=4, forme=bosses)
+    p.boule((0.72, 0.4, 0.2), (0.45, 0.4, 0.3), lambda nrm: pierre(nrm, 3.0), sub=3, forme=lambda nrm: bosses(nrm, 3.0))
+    p.boule((-0.6, -0.5, 0.12), (0.26, 0.22, 0.17), lambda nrm: pierre(nrm, 7.0), sub=2, forme=lambda nrm: bosses(nrm, 7.0))
     p.objet('pierre', racine)
     # un bout de barrière
     racine = repere('barriere')

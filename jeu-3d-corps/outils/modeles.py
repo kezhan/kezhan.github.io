@@ -36,22 +36,26 @@ def peau():
     m.ajoute(*ellipsoide((0, 0, 1.115), (.108, .113, .118), 3))                 # tête
     m.ajoute(*ellipsoide((0, -.01, 1.07), (.092, .098, .075), 3))               # joues, menton
     for s in (-1, 1):
-        m.ajoute(*ellipsoide((s * .108, .012, 1.105), (.014, .02, .03), 2))     # oreilles
+        m.ajoute(*ellipsoide((s * .108, .012, 1.105), (.017, .023, .034), 2))     # oreilles
     m.ajoute(*ellipsoide((0, -.112, 1.078), (.014, .014, .013), 2))             # nez
     m.ajoute(*capsule((0, .005, .95), (0, .005, 1.03), .043))                   # cou
-    m.ajoute(*ellipsoide((0, 0, .86), (.14, .088, .12), 3))                     # poitrine
-    m.ajoute(*ellipsoide((0, -.006, .71), (.128, .094, .13), 3))                # ventre
-    m.ajoute(*ellipsoide((0, .002, .60), (.132, .09, .085), 3))                 # bassin
+    # le torse, d'un seul volume : hanches, taille, poitrine (un solide de révolution aplati)
+    prof, _ = catmull([(.012, 0, .53), (.098, 0, .545), (.133, 0, .6), (.128, 0, .68), (.127, 0, .76), (.139, 0, .855), (.127, 0, .925), (.08, 0, .968), (.012, 0, .98)], 5)
+    V, F = tour([(q[0], q[2]) for q in prof], 40)
+    m.ajoute(np.asarray(V) * A([1, .67, 1]) + A([0, -.003, 0]), F)
     for s in (A([1, 1, 1]), SX):
         m.ajoute(*ellipsoide(EPAULE * s, (.048, .046, .046), 2))
         m.ajoute(*capsule(EPAULE * s, COUDE * s, .042, .036))
         m.ajoute(*capsule(COUDE * s, POIGNET * s, .037, .03))
-        m.ajoute(*ellipsoide(MAIN * s, (.034, .023, .052), 2, rot=(0, math.atan2(U[0], U[2]) * s[0], 0)))
-        m.ajoute(*capsule((MAIN - U * .014 + A([0, -.018, 0])) * s, (MAIN + U * .014 + A([0, -.036, 0])) * s, .012, .01))   # pouce
+        m.ajoute(*ellipsoide((POIGNET + U * .046) * s, (.036, .021, .044), 3, rot=(0, math.atan2(U[0], U[2]) * s[0], 0)))   # la paume
+        for j in range(4):                                                                        # quatre doigts
+            e, bout = (j - 1.5) * .0185, .124 - .007 * abs(j - 1.4)
+            m.ajoute(*capsule((POIGNET + U * .062 + NP * e * .85) * s, (POIGNET + U * bout + NP * e * 1.25 + A([0, -.006, 0])) * s, .0092, .0078))
+        m.ajoute(*capsule((MAIN - U * .014 + A([0, -.014, 0]) + NP * -.02) * s, (MAIN + U * .016 + A([0, -.03, 0]) + NP * -.046) * s, .0115, .0092))   # pouce
         m.ajoute(*capsule(HANCHE * s, GENOU * s, .068, .052))
         m.ajoute(*capsule(GENOU * s, CHEVILLE * s, .052, .04))
         m.ajoute(*ellipsoide(CHEVILLE * s + A([0, -.045, -.03]), (.047, .09, .034), 2))
-    return soude(m, .0075, lisse=8, tris=9000, couleur=lambda P, N: np.tile(hexa('#ffd9c4'), (len(P), 1)))
+    return soude(m, .005, lisse=9, tris=12000, couleur=lambda P, N: np.tile(hexa('#ffd9c4'), (len(P), 1)))
 
 
 def cheveux():
@@ -80,6 +84,8 @@ def visage(objs):
     rose = hexa('#d4566a')
     pts = [(-.034, -.1, 1.058), (-.018, -.108, 1.047), (0, -.111, 1.043), (.018, -.108, 1.047), (.034, -.1, 1.058)]
     m.ajoute(*tube(pts, [.003, .0045, .005, .0045, .003], seg=8), rose)
+    for s in (-1, 1):      # les sourcils
+        m.ajoute(*tube([(s * .025, -.108, 1.139), (s * .042, -.105, 1.142), (s * .06, -.095, 1.132)], [.002, .0038, .002], seg=8), hexa('#7a4a2b'))
     objs.append(m.objet('bouche'))
     repere('bouche', (0, -.112, 1.047))
     repere('nez', (0, -.126, 1.078))
@@ -97,13 +103,14 @@ def cerveau():
     V, F = ico(6)
     P = V * A([.08, .09, .056])
     # deux hémisphères : un sillon au milieu, sur le dessus
-    f = 22.0 / .08
-    g = np.abs(np.sin(P[:, 0] * f * .9 + 1.6 * np.sin(P[:, 1] * f * .55 + 1.1 * np.sin(P[:, 2] * f * .6))) *
-               np.cos(P[:, 2] * f * .7 + 1.4 * np.sin(P[:, 0] * f * .5 + P[:, 1] * f * .35)))
-    creux = 1 - lissage(g / .32)
+    # de longs plis qui serpentent, les mêmes des deux côtés
+    X, Y, Z = np.abs(P[:, 0]), P[:, 1], P[:, 2]
+    phi = 190 * Y + 120 * Z + 2.3 * np.sin(75 * X + 60 * Z + .7) + 1.7 * np.sin(95 * Z - 55 * Y + 1.9) + .5 * np.sin(120 * X - 90 * Y)
+    g = np.abs(np.sin(phi))
+    creux = 1 - lissage(g / .5)
     milieu = np.exp(-(P[:, 0] / .0075) ** 2) * np.clip(V[:, 2] * 1.4 + .75, 0, 1)
     dessous = lissage((-V[:, 2] - .45) / .3)                      # le dessous est lisse et un peu aplati
-    d = .0055 * creux * (1 - dessous) + .012 * milieu
+    d = .0062 * creux * (1 - dessous) + .012 * milieu
     P = P * (1 - d[:, None] / .08)
     P[:, 2] = np.where(P[:, 2] < -.022, -.022 + (P[:, 2] + .022) * .5, P[:, 2])
     rose, fonce = A(hexa('#f7a8b8')), A(hexa('#c96d86'))
@@ -375,25 +382,25 @@ def vaisseaux(objs):
     art, vei = A(hexa('#ef5468')), A(hexa('#5b8fe6'))
     c = A(REPERES['coeur'])
     c = A([c[0], -c[2], c[1]])
-    for nom, coul, dx, dy in (('arteres', art, .0, 0.0), ('veines', vei, -.016, .004)):
+    for nom, coul, dx, dy in (('arteres', art, .0, 0.0), ('veines', vei, -.021, .0)):
         m = Maille()
         o = A([dx, dy, 0])
         bas = [c + A([.02, .04, .03]), (.012, .034, .78), (.008, .034, .7), (.004, .03, .625)] if nom == 'arteres' else [c + A([-.024, .012, -.04]), (-.014, .034, .72), (-.008, .03, .625)]
         m.ajoute(*tube([A(p) + (o if i else 0) for i, p in enumerate(bas)], .008, seg=8), coul)
         for s in (1, -1):
             k = A([s, 1, 1])
-            ob = A([dx * (1 if s > 0 else -1) * .0 + (.011 if nom == 'veines' else 0) * 1, dy, 0])
+            ob = A([-.0155 if nom == 'veines' else 0, dy, 0])
             # vers la jambe
             m.ajoute(*tube([A([.004 * s, .03, .625]) + o, HANCHE * k + A([-.012 * s, .012, .0]) + ob, GENOU * k + A([-.014 * s, .018, 0]) + ob,
                             CHEVILLE * k + A([-.012 * s, .014, .03]) + ob, CHEVILLE * k + A([-.006 * s, -.03, -.01]) + ob],
-                           [.0065, .006, .005, .004, .003], seg=7), coul)
+                           [.0072, .0068, .006, .005, .0038], seg=8), coul)
             # vers le bras
             dep = c + A([.012, .018, .078]) if nom == 'arteres' else c + A([-.026, .008, .07])
-            m.ajoute(*tube([dep, A([.06 * s, .01, .945]) + ob * .5, EPAULE * k + A([-.012 * s, .012, -.01]) + ob * .6, COUDE * k + A([-.012 * s, -.012, 0]) + ob * .6,
+            m.ajoute(*tube([dep, A([.06 * s, .01, .945]) + ob * .5, EPAULE * k + A([-.012 * s, .012, -.01]) + ob * 1.1, COUDE * k + A([-.012 * s, -.012, 0]) + ob * 1.1,
                             POIGNET * k + A([-.004 * s, -.012, 0]) + ob * .5, MAIN * k + A([0, -.012, -.01])],
-                           [.006, .0055, .005, .0042, .0034, .0026], seg=7), coul)
+                           [.0068, .0064, .006, .0053, .0044, .0034], seg=8), coul)
             # vers la tête
-            m.ajoute(*tube([dep, A([.024 * s, .0, .97]) + ob * .4, A([.034 * s, -.012, 1.03]) + ob * .4, A([.052 * s, -.03, 1.075]) + ob * .3, A([.062 * s, -.028, 1.13])],
+            m.ajoute(*tube([dep, A([.024 * s, .0, .97]) + ob * .4, A([.034 * s, -.012, 1.03]) + ob * .7, A([.052 * s, -.03, 1.075]) + ob * .3, A([.062 * s, -.028, 1.13])],
                            [.0055, .005, .0045, .0036, .0026], seg=7), coul)
         objs.append(m.objet(nom))
     repere('arteres', (.012, .0, .70)); repere('veines', (-.03, 0, .70))
@@ -481,19 +488,19 @@ def objets():
     def forme(V, F, bas, haut):
         Nz = V[:, 2] - V[:, 2].mean(); Nz = Nz / (np.abs(Nz).max() + 1e-9)
         coque.ajoute(V, F, melange(bas, haut, lissage(Nz * .7 + .5)))
-    V, F = ellipsoide((0, 0, 0), (.3, .5, .3), 5)
+    V, F = ellipsoide((0, 0, 0), (.3, .5, .3), 4)
     ventre = lissage((-V[:, 2] - .1) / .12)
     coque.ajoute(V, F, melange(melange(jaune, soleil, lissage(V[:, 2] / .3 * .6 + .4)), blanc, ventre))
-    forme(*ellipsoide((0, .34, 0), (.17, .26, .17), 4), jaune, soleil)
+    forme(*ellipsoide((0, .34, 0), (.17, .26, .17), 3), jaune, soleil)
     V, F = tour([(.0, -.03), (.298, -.03), (.31, -.015), (.31, .015), (.298, .03), (.0, .03)], 40)       # la ceinture corail
     V = V @ rotation(math.pi / 2, 0, 0).T
     V[:, 0] *= .985; V[:, 2] *= .985
     coque.ajoute(V + A([0, .12, 0]), F, corail)
     for s in (-1, 1):
-        forme(*ellipsoide((s * .3, .05, -.1), (.085, .24, .085), 4), corail, corail2)                   # les flotteurs
+        forme(*ellipsoide((s * .3, .05, -.1), (.085, .24, .085), 3), corail, corail2)                   # les flotteurs
         forme(*capsule((s * .2, .02, -.06), (s * .3, .05, -.1), .035), corail, corail2)
-        forme(*ellipsoide((s * .13, .48, 0), (.15, .1, .022), 4), corail, corail2)                      # les ailerons
-    forme(*ellipsoide((0, .47, .13), (.024, .12, .16), 4), corail, corail2)                             # la dérive
+        forme(*ellipsoide((s * .13, .48, 0), (.15, .1, .022), 3), corail, corail2)                      # les ailerons
+    forme(*ellipsoide((0, .47, .13), (.024, .12, .16), 3), corail, corail2)                             # la dérive
     forme(*tube([(0, -.02, .25), (0, -.02, .38), (0, -.035, .415), (0, -.09, .42)], [.034, .034, .036, .04], seg=12), corail, corail2)   # le périscope
     coque.ajoute(*ellipsoide((0, -.118, .42), (.03, .012, .03), 2), nuit)
     coque.objet('sm_coque')
