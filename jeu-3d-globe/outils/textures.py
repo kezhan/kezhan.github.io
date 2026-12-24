@@ -91,6 +91,8 @@ def masque_terres(w, h):
         return r
     def trace(a, ton):
         a = deroule(a)
+        # la côte de l'Antarctique fait le tour du monde : on la referme par le pôle Sud, qui est sur la terre ferme
+        if min(q[1] for q in a) < -80 and abs(a[-1][0] - a[0][0]) > 359: a += [[a[-1][0], -90], [a[0][0], -90]]
         xs = [q[0] for q in a]
         for dec in ((0,) if min(xs) >= -180 and max(xs) <= 180 else (-360, 0, 360)):
             d.polygon([((q[0] + dec + 180) / 360 * w, (90 - q[1]) / 180 * h) for q in a], fill=ton)
@@ -176,7 +178,8 @@ CHAINES = [
     (0.24, 1.3, [(34.5, -84.3), (36.5, -82), (38.5, -79.8), (41, -77), (43.5, -73), (45, -70.8)]),                               # Appalaches
     (0.22, 2.4, [(-14, -42), (-18.5, -43.7), (-22.3, -44.7), (-26, -49.8)]),                                                     # plateau du Brésil
     (0.22, 2.0, [(5.5, -61.5), (4.5, -64), (3.5, -65.5)]),                                                                       # plateau des Guyanes
-    (0.50, 2.4, [(-71.5, 163), (-76, 160), (-80.5, 158), (-84, 172), (-85.5, -160), (-85, -130)]),                               # monts Transantarctiques
+    (0.50, 2.4, [(-71.5, 163), (-76, 160), (-80.5, 158), (-84, 172), (-84.6, 180)]),                                             # monts Transantarctiques,
+    (0.50, 2.4, [(-84.6, -180), (-85.5, -160), (-85, -130)]),                                                                    # coupés à la ligne de changement de date
     (0.50, 1.6, [(-64.5, -60.5), (-68, -65.5), (-71.5, -64.5), (-75, -64), (-78.5, -85.5)]),                                     # péninsule Antarctique, Ellsworth
     (0.32, 1.2, [(64.2, -19), (64.7, -17)]),                                                                                     # Islande
     (0.30, 1.1, [(56.8, -5), (57.2, -4)]),                                                                                       # Écosse
