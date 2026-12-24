@@ -56,7 +56,7 @@
   }
 
   /* ───────────── état, minuteries, écrans ───────────── */
-  var etat = { ecran: 'accueil', age: 0, mission: null, file: [], acquis: 0, tour: null, source: null, rate: false, verrou: false, attend: null, dit: '' };
+  var etat = { ecran: 'accueil', age: 0, mission: null, file: [], acquis: 0, tour: null, source: null, rate: false, fautes: 0, question: '', verrou: false, attend: null, dit: '' };
   var minuteries = [];
   function plusTard(f, ms) { var id = setTimeout(function () { minuteries.splice(minuteries.indexOf(id), 1); f(); }, ms); minuteries.push(id); return id; }
   function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; taire(); etat.verrou = false; etat.attend = null; }
@@ -80,7 +80,7 @@
     etat.age = age; etat.mission = null; document.body.dataset.age = age; decor(MI.SAISONS[nbFaits(age) % 4]);
     var faits = nbFaits(age), liste = MI[age];
     $('#carteTitre').textContent = typo(faits === liste.length ? 'Toute la ferme te dit bravo !' : 'Les missions de la ferme');
-    etat.dit = faits === liste.length ? 'Tu as gagné toutes les étoiles. Tu peux rejouer la mission que tu veux.' : (age === 4 ? 'Choisis une mission.' : 'Chaque mission réussie te donne une étoile. Il en faut ' + liste.length + ' !');
+    etat.dit = faits === liste.length ? 'Tu as gagné toutes les étoiles. Tu peux rejouer la mission que tu veux.' : (age === 4 ? 'Touche une image pour choisir une mission.' : 'Chaque mission réussie te donne une étoile. Il en faut ' + liste.length + ' !');
     $('#carteTexte').textContent = typo(etat.dit);
     $('#missions').innerHTML = liste.map(function (m, i) {
       var fait = !!mem.faits[age][m.id], ouvert = i <= faits;
@@ -113,10 +113,18 @@
     if (!etat.file.length) etat.file = preparer(etat.mission);
     var src = etat.file.shift();
     if (etat.source === src && etat.file.length) { etat.file.push(src); src = etat.file.shift(); }
-    etat.source = src; etat.tour = src.gen ? src.gen() : src; etat.rate = false; etat.verrou = false;
+    etat.source = src; etat.tour = src.gen ? src.gen() : src; etat.rate = false; etat.fautes = 0; etat.verrou = false;
     bulle(etat.tour.texte, '', '');
     ({ choix: poserChoix, tri: poserTri, ordre: poserOrdre })[etat.tour.type](etat.tour);
-    if (etat.age === 4) plusTard(function () { dire(etat.tour.texte); }, 250);
+    etat.dit = etat.question = etat.age === 4 ? aVoixHaute(etat.tour) : etat.tour.texte;
+    if (etat.age === 4) plusTard(function () { dire(etat.question); }, 250);
+  }
+  // à 4 ans, on ne lit pas : la voix dit la consigne et le nom de chaque carte (sauf « Où est la vache ? », où ce serait répondre)
+  function aVoixHaute(t) {
+    var l = t.type === 'tri' ? etat.mission.bacs.map(function (b) { return b.nom; }) : t.muet ? [] : tous(t.type === 'ordre' ? '#scene .etape' : '#scene .carte').map(function (b) { return NOMS[b.dataset.v] || b.dataset.v; });
+    if (!l.length) return t.texte;
+    var fin = l.pop(), lien = t.type === 'ordre' ? ' et ' : ' ou ', s = l.join(', ') + lien + fin;
+    return t.texte + ' ' + s.charAt(0).toUpperCase() + s.slice(1) + (t.type === 'ordre' ? '.' : ' ?');
   }
   function bulle(consigne, aide, genre) {
     if (consigne !== null) $('#consigne').textContent = typo(consigne);
@@ -126,8 +134,9 @@
   }
   function secoue(el) { el.classList.remove('secoue'); void el.offsetWidth; el.classList.add('secoue'); }
   function erreur(el, texte) {
-    etat.rate = true; son.aide(); if (el) secoue(el);
+    etat.rate = true; etat.fautes++; son.aide(); if (el) secoue(el);
     bulle(null, texte, 'astuce'); if (etat.age === 4) dire(texte);
+    etat.dit = texte + ' ' + etat.question;   // « réécouter » redit l'aide et la consigne
   }
   function reussi(el) {
     var t = etat.tour, propre = !etat.rate, m = etat.mission;
@@ -177,7 +186,7 @@
     var t = s.tableau, h = '<table><caption>La récolte de la semaine, en cagettes</caption><thead><tr><td></td>' + t.jours.map(function (j, c) { return '<th scope="col" data-c="' + c + '">' + j + '</th>'; }).join('') + '</tr></thead><tbody>';
     t.produits.forEach(function (p, l) {
       h += '<tr><th scope="row" data-l="' + l + '">' + D.svg(p.id) + '<span>' + p.nom.charAt(0).toUpperCase() + p.nom.slice(1) + '</span></th>'
-        + t.v[l].map(function (n, c) { var vu = s.deux ? (c === s.c && s.deux.indexOf(l) >= 0) : ((s.l < 0 || s.l === l) && (s.c < 0 || s.c === c)); return '<td' + (vu ? ' class="vu"' : '') + '>' + n + '</td>'; }).join('') + '</tr>';
+        + t.v[l].map(function (n, c) { var vu = s.croix ? (c === s.c || s.l === l) : s.deux ? (c === s.c && s.deux.indexOf(l) >= 0) : ((s.l < 0 || s.l === l) && (s.c < 0 || s.c === c)); return '<td' + (vu ? ' class="vu"' : '') + '>' + n + '</td>'; }).join('') + '</tr>';
     });
     return h + '</tbody></table>';
   }
@@ -214,6 +223,8 @@
       reussi(b);
     } else {
       b.classList.add('non'); b.disabled = true; $('#scene').classList.add('montre');
+      // d'abord une piste ; la réponse n'est donnée (et montrée) qu'à la deuxième erreur
+      if (!etat.fautes) return erreur(b, MI.piste(etat.mission.id, t, b.dataset.v) || t.fait);
       erreur(b, (t.nomme && NOMS[b.dataset.v] ? 'Ça, c’est ' + NOMS[b.dataset.v] + '. ' : '') + t.fait);
       var bon = tous('#scene .carte').filter(function (c) { return c.dataset.v === String(t.bon); })[0];
       if (bon) bon.classList.add('indice');
@@ -244,6 +255,7 @@
       if (obj) obj.classList.add('parti');
       reussi(bac);
     } else {
+      if (!etat.fautes) return erreur(bac, MI.piste(etat.mission.id, t, bac.dataset.v) || t.fait);
       erreur(bac, t.fait);
       var bon = tous('#scene .bac').filter(function (b) { return b.dataset.v === t.bon; })[0];
       if (bon) bon.classList.add('indice');
@@ -285,13 +297,14 @@
     var k = t.suite.length - faux.length, i0 = cases.map(function (c, i) { var e = c.querySelector('.etape'); return e.dataset.v === t.suite[i]; }).indexOf(false);
     var nom = function (v) { return '« ' + legende(t, v) + ' »'; };
     var texte = (etat.age === 7 ? (k ? (k === 1 ? 'Une carte est à sa place. ' : k + ' cartes sont à leur place. ') : 'Ce n’est pas encore ça. ') : '')
-      + (i0 === 0 ? 'Tout commence par ' + nom(t.suite[0]) + '.' : 'Après ' + nom(t.suite[i0 - 1]) + ', vient ' + nom(t.suite[i0]) + '.');
+      + (!etat.fautes && t.aide ? t.aide : i0 === 0 ? 'Tout commence par ' + nom(t.suite[0]) + '.' : 'Après ' + nom(t.suite[i0 - 1]) + ', vient ' + nom(t.suite[i0]) + '.');
+    var montre = etat.fautes > 0 || !t.aide;
     etat.verrou = true;
     faux.forEach(secoue); erreur(null, texte);
     plusTard(function () {
       faux.forEach(function (e) { sc.querySelector('.reserve').appendChild(e); });
       var prochain = tous('.reserve .etape', sc).filter(function (e) { return e.dataset.v === t.suite[i0]; })[0];
-      if (prochain) prochain.classList.add('indice');
+      if (prochain && montre) prochain.classList.add('indice');
       etat.verrou = false;
     }, 700);
   }

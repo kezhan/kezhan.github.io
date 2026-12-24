@@ -33,6 +33,7 @@ function choix(t, ou, m) {
   var tous = [t.bon].concat(t.faux), img = tous.filter(dessin).length;
   if (!t.mots) veut(img === 0 || img === tous.length, ou, 'mélange de cartes dessinées et de cartes écrites : ' + tous.join(', '));
   if (typeof t.sujet === 'string') { veut(D.existe(t.sujet), ou, 'dessin inconnu : ' + t.sujet); if (!t.sansNom) veut(!!M.NOMS[t.sujet], ou, 'nom inconnu : ' + t.sujet); }
+  aides(t, ou, m, t.fixe ? t.fixe.filter(function (x) { return x !== t.bon; }) : t.faux);
   // les faits
   var s = t.sujet;
   if (m.id === 'bebes') veut(MERE[s] === t.bon, ou, 'la mère de ' + s + ' n’est pas ' + t.bon);
@@ -47,7 +48,19 @@ function choix(t, ou, m) {
   }
   if (m.id === 'saisons') veut(M.SAISONS.indexOf(t.bon) >= 0 && t.fixe === M.SAISONS, ou, 'saison');
 }
+// la première aide existe pour chaque erreur possible, explique (plus de trois mots) et ne nomme pas la bonne réponse
+function nu(x) { return ' ' + String(M.NOMS[x] || x).toLowerCase().replace(/^(les?|la|du|des|en|au|un|une) |^l’/, '').replace(/[.,;:?!]/g, ' ').trim() + ' '; }
+function aides(t, ou, m, faux) {
+  faux.forEach(function (f) {
+    var a = M.piste(m.id, t, f);
+    if (!veut(typeof a === 'string' && /[.!?]$/.test(a) && a.split(' ').length > 3, ou, 'pas d’aide quand on touche « ' + f + ' »')) return;
+    if (m.id === 'trouve' || m.id === 'panier' || typeof t.bon !== 'string') return;
+    veut((' ' + a.toLowerCase().replace(/[.,;:?!«»]/g, ' ').replace(/ l’/g, ' ') + ' ').indexOf(nu(t.bon)) < 0, ou, 'l’aide pour « ' + f + ' » donne la réponse : ' + a);
+    veut(a !== t.fait, ou, 'la première aide répète l’explication finale');
+  });
+}
 function rangement(t, ou, m) {
+  aides(t, ou, m, m.bacs.map(function (b) { return b.id; }).filter(function (b) { return b !== t.bon; }));
   veut(m.bacs && m.bacs.some(function (b) { return b.id === t.bon; }), ou, 'bac inconnu : ' + t.bon);
   veut(D.existe(t.id), ou, 'dessin inconnu : ' + t.id); veut(typeof t.mot === 'string' && t.mot.length > 2, ou, 'étiquette manquante');
   veut(typeof t.fait === 'string' && /[.!]$/.test(t.fait), ou, 'explication manquante'); veut(typeof t.texte === 'string' && t.texte.length > 5, ou, 'consigne manquante');
@@ -59,6 +72,7 @@ function rangee(t, ou, m) {
   veut(t.suite.length >= 3 && distincts(t.suite), ou, 'suite trop courte ou avec un doublon');
   t.suite.forEach(function (v) { veut(D.existe(v), ou, 'dessin inconnu : ' + v); veut(!!((t.legendes && t.legendes[v]) || M.NOMS[v]), ou, 'légende inconnue : ' + v); });
   veut(typeof t.fait === 'string' && /[.!]$/.test(t.fait), ou, 'explication manquante');
+  veut(typeof t.aide === 'string' && t.aide.length > 20, ou, 'première aide manquante');
   if (m.id === 'chaines') t.suite.forEach(function (v, i) { if (i) veut((CHAINES[t.suite[i - 1]] || []).indexOf(v) >= 0, ou, v + ' ne mange pas ' + t.suite[i - 1]); });
   else veut(ORDRES.some(function (o) { return sousSuite(t.suite, o); }), ou, 'ordre inconnu : ' + t.suite.join(' → '));
 }
