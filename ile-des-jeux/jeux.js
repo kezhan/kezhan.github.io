@@ -28,6 +28,8 @@ window.ILE_DES_JEUX = {
 
   jeux: [
     /* --- nombres et logique --- */
+    {dossier: 'jeu-ludotheque', titre: "La ludothèque", quartier: 'nombres', lieu: 'ludotheque',
+     texte: "Neuf jeux de société de toujours, à deux sur la tablette ou contre un adversaire gentil ou réfléchi."},
     {dossier: 'jeu-mesures', titre: "L'atelier des mesures", quartier: 'nombres', lieu: 'mesures',
      texte: "Mesurer, peser et verser avec Bricole le castor : règle, balance, verres gradués et mètre ruban à manipuler."},
     {dossier: 'jeu-artistes', titre: "L'atelier des artistes", quartier: 'monde', lieu: 'artistes',
@@ -210,5 +212,5 @@ window.ILE_DES_JEUX = {
   /* Les lieux déjà bâtis pour des jeux qui arrivent : ils sont sur l'île, en décor, et n'attendent que leur jeu.
    * Le jour où le jeu est là : l'ajouter à « jeux » avec ce lieu (ferme et abeilles : quartier sciences ;
    * grammaire : lettres ; france : monde) et retirer le nom d'ici. */
-  enAttente: ['ludotheque']
+  enAttente: []
 };

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La ludothèque</title>
+<meta name="description" content="Une étagère de jeux de société de toujours, pour les 4 et 7 ans : paires, morpion, dominos, petits chevaux, quatre en ligne, dames, Nim, awalé, moulin. À deux sur le même écran ou contre l’ordinateur.">
+<meta name="theme-color" content="#f6e3c0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- la police arrive sans retenir l’affichage : sans réseau, le jeu s’ouvre tout de suite avec la police du système -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+
+<svg id="decor" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <!-- une salle de jeux : une fenêtre, une guirlande de fanions, un plancher et un tapis -->
+  <g class="fenetre" transform="translate(880 90)">
+    <rect width="200" height="230" rx="18" fill="#bfe3f5" stroke="#8a5a36" stroke-width="12"/>
+    <path d="M100 0v230M0 115h200" stroke="#8a5a36" stroke-width="8"/>
+    <circle cx="150" cy="56" r="24" fill="#ffd23f"/>
+    <path d="M14 200q40 -50 80 -10q30 -30 92 6v22h-172z" fill="#9fd6a8"/>
+  </g>
+  <g class="fanions">
+    <path d="M0 40q300 90 600 30t600 10" fill="none" stroke="#8a5a36" stroke-width="3"/>
+    <g stroke="#3a2a1c" stroke-width="2" stroke-linejoin="round">
+      <path d="M70 58l40 10l-26 34z" fill="#ff7a59"/><path d="M190 86l40 6l-24 36z" fill="#ffd23f"/><path d="M310 100l40 2l-22 38z" fill="#4f8fe0"/>
+      <path d="M430 100l40 -3l-18 40z" fill="#5fbf7a"/><path d="M550 88l40 -8l-14 42z" fill="#b0478f"/><path d="M670 62l40 -6l-16 40z" fill="#ff7a59"/>
+      <path d="M790 48l40 -2l-18 38z" fill="#ffd23f"/><path d="M910 42l40 2l-22 36z" fill="#4f8fe0"/><path d="M1030 44l40 4l-24 34z" fill="#5fbf7a"/>
+    </g>
+  </g>
+  <path d="M0 430h1200v170h-1200z" fill="#d9a66e"/>
+  <path d="M0 430h1200M0 486h1200M0 542h1200M150 430v56M520 430v56M900 430v56M330 486v56M700 486v56M1080 486v56M180 542v58M600 542v58M980 542v58" stroke="#b9854c" stroke-width="3" fill="none"/>
+  <path d="M0 422h1200v12h-1200z" fill="#8a5a36"/>
+  <ellipse cx="600" cy="540" rx="380" ry="46" fill="#c44d58"/><ellipse cx="600" cy="540" rx="330" ry="34" fill="none" stroke="#ffd9a8" stroke-width="5" stroke-dasharray="3 16" stroke-linecap="round"/>
+</svg>
+
+<header id="barre">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux">← Jeux</a>
+  <button type="button" id="maison" aria-label="Retour à l’étagère" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 14h4v4H4zM10 14h4v4h-4zM16 14h4v4h-4z"/></svg>
+  </button>
+  <span id="num" hidden></span>
+  <button type="button" id="redire" aria-label="Écouter encore" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z" fill="none"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" fill="none" stroke-width="2.6"/></svg>
+  </button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+  </button>
+</header>
+
+<main>
+  <section id="accueil" class="panneau">
+    <p class="ruban">Les jeux de toujours</p>
+    <h1>La <span>ludothèque</span></h1>
+    <p class="histoire">Une étagère pleine de jeux de société. Choisis une boîte, et joue à deux sur le même écran ou contre l’ordinateur&nbsp;!</p>
+    <div class="ages">
+      <button type="button" class="age" data-age="4"><span class="portrait" data-portrait="4"></span><b>4 ans</b><span>Paires, morpion, dominos, petits chevaux…</span></button>
+      <button type="button" class="age" data-age="7"><span class="portrait" data-portrait="7"></span><b>7 ans</b><span>Neuf jeux, des dames à l’awalé</span></button>
+    </div>
+  </section>
+
+  <section id="etagere" class="panneau" hidden>
+    <h2>Quelle boîte ouvres-tu&nbsp;?</h2>
+    <p id="bilan" aria-live="polite"></p>
+    <ul id="boites"></ul>
+    <div class="choix"><button type="button" id="changer">Changer d’âge</button></div>
+  </section>
+
+  <section id="prepa" class="panneau" hidden>
+    <div id="fiche">
+      <span id="ficheBoite" aria-hidden="true"></span>
+      <div><h2 id="ficheNom"></h2><p id="ficheApprend"></p></div>
+    </div>
+    <div class="reglage" role="group" aria-labelledby="quiTitre">
+      <h3 id="quiTitre">Qui joue&nbsp;?</h3>
+      <div id="modes" class="rang">
+        <button type="button" data-mode="deux" aria-pressed="false"><span class="duo" aria-hidden="true"></span><b>À deux</b><small>sur le même écran</small></button>
+        <button type="button" data-mode="ordi" data-niveau="1" aria-pressed="false"><span class="tete" aria-hidden="true"></span><b>Doudou</b><small>très gentil</small><i class="battu" aria-hidden="true"></i></button>
+        <button type="button" data-mode="ordi" data-niveau="2" aria-pressed="false"><span class="tete" aria-hidden="true"></span><b>Filou</b><small>malin</small><i class="battu" aria-hidden="true"></i></button>
+        <button type="button" data-mode="ordi" data-niveau="3" aria-pressed="false"><span class="tete" aria-hidden="true"></span><b>Hibou</b><small>réfléchi</small><i class="battu" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="reglage" role="group" aria-labelledby="pouceTitre">
+      <h3 id="pouceTitre">Un coup de pouce&nbsp;?</h3>
+      <div id="pouces" class="rang">
+        <button type="button" data-pouce="-1" aria-pressed="false"><b>Personne</b></button>
+        <button type="button" data-pouce="0" aria-pressed="false"><span class="jeton" aria-hidden="true"></span><b>Soleil</b></button>
+        <button type="button" data-pouce="1" aria-pressed="false"><span class="jeton" aria-hidden="true"></span><b>Lune</b></button>
+      </div>
+      <p id="pouceTexte" aria-live="polite"></p>
+    </div>
+    <div class="choix">
+      <button type="button" id="voirRegle" aria-label="Voir la règle du jeu"><span class="pic">?</span><span class="mot">La règle</span></button>
+      <button type="button" id="jouer" class="grand"><span class="mot">Jouer</span><span class="pic">➜</span></button>
+    </div>
+  </section>
+
+  <section id="jeu" hidden>
+    <div id="scene"><div id="plateau" role="group" aria-label="Le plateau de jeu"></div></div>
+    <aside id="cote">
+      <div id="guide">
+        <div id="mascotte" aria-hidden="true"></div>
+        <div id="bulle" aria-live="polite"><b id="titre"></b><span id="texte"></span></div>
+      </div>
+      <div id="joueurs"></div>
+      <div id="actions">
+        <button type="button" id="indice" aria-label="Montre-moi un bon coup"><span class="pic">★</span><span class="mot">Un bon coup</span></button>
+        <button type="button" id="regle" aria-label="Revoir la règle"><span class="pic">?</span><span class="mot">La règle</span></button>
+        <button type="button" id="recommencer" aria-label="Recommencer la partie"><span class="pic">↺</span><span class="mot">Rejouer</span></button>
+        <button type="button" id="revoir" hidden aria-label="Revoir la démonstration"><span class="pic">↺</span><span class="mot">Revoir</span></button>
+        <button type="button" id="compris" class="grand" hidden><span class="mot">Jouer</span><span class="pic">➜</span></button>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<div id="voile" class="voile" hidden>
+  <section id="bravo" class="carton" role="dialog" aria-labelledby="bravoTitre">
+    <div id="bravoImage" aria-hidden="true"></div>
+    <h2 id="bravoTitre">Bravo&nbsp;!</h2>
+    <p id="bravoTexte"></p>
+    <p id="retiens"><b>Dans ce jeu</b><span id="retiensTexte"></span></p>
+    <a id="paquet" hidden><span class="paquetCartes" aria-hidden="true"><i></i><i></i><i></i></span><span>Première victoire à ce jeu&nbsp;: tu as gagné un paquet de cartes&nbsp;!<b>Ouvrir mon paquet</b></span></a>
+    <div class="choix">
+      <button type="button" id="versEtagere" aria-label="Retour à l’étagère"><span class="mot">L’étagère</span></button>
+      <button type="button" id="plusFort" hidden><span class="mot">Plus fort</span><span class="pic">▲</span></button>
+      <button type="button" id="refaire" class="grand"><span class="pic">↺</span><span class="mot">Rejouer</span></button>
+    </div>
+  </section>
+</div>
+<div id="fete" aria-hidden="true"></div>
+
+<script src="../cartes/paquet.js"></script>
+<script src="regles.js"></script>
+<script src="ia.js"></script>
+<script src="demos.js"></script>
+<script src="dessins.js"></script>
+<script src="vues.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
