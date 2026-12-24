@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Noël autour du monde</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un tour du monde en ballon pour découvrir les pays, les océans et les fêtes de fin d'année. Pour les enfants de 4 et 7 ans.">
+<meta name="description" content="Un tour du monde en ballon pour découvrir les pays, les océans et les fêtes de fin d'année. Pour les enfants de 3 à 12 ans.">
 <meta name="theme-color" content="#0c1433">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,6 +48,8 @@
     <p class="etape" id="etape"></p>
     <div class="vignette" id="vignette"></div>
     <h2 class="consigne" id="consigne"></h2>
+    <div class="figure" id="figure" hidden></div>
+    <div class="reponses" id="reponses" hidden></div>
     <ul class="indices" id="indices"></ul>
     <div class="actions">
       <button class="bouton son" id="btn-dire" type="button" aria-label="Écouter la consigne"></button>
@@ -77,6 +79,7 @@
       <button type="button" class="veh" data-veh="traineau" aria-pressed="false" aria-label="Voyager en traîneau"></button>
     </div>
     <button class="bouton grand" id="btn-partir" type="button" disabled>Choisis ton voyage</button>
+    <button class="lien autre" id="autre-voyage" type="button" hidden></button>
     <p class="note">Aucun compte, aucune donnée envoyée : l'album reste sur cet appareil.</p>
   </div>
 </section>
@@ -141,6 +144,7 @@
 <script src="relief.js"></script>
 <script src="../cartes/paquet.js"></script><!-- les Cartes des sciences du site ; absent, le jeu marche sans -->
 <script src="dessins.js"></script>
+<script src="grands.js"></script><!-- le grand tour et les premiers pas -->
 <script src="jeu.js"></script>
 </body>
 </html>
