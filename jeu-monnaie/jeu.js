@@ -45,7 +45,8 @@
     voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
   }
   function pourVoix(t) {
-    return String(t).replace(/<[^>]+>/g, ' ').replace(/[\u00a0\u202f]/g, ' ').replace(/(\d) (\d{3})\b/g, '$1$2').replace(/&lt;/g, 'plus petit que').replace(/(\d+),(\d\d) €/g, '$1 euros $2').replace(/(\d+) €/g, '$1 euros').replace(/(\d+) c\b/g, '$1 centimes').replace(/−/g, ' moins ').replace(/=/g, ' égale ');
+    return String(t).replace(/<[^>]+>/g, ' ').replace(/[\u00a0\u202f]/g, ' ').replace(/(\d) (\d{3})\b/g, '$1$2').replace(/&lt;/g, 'plus petit que').replace(/(\d+),(\d\d) €/g, function (x, e, c) { return e + (+e > 1 ? ' euros ' : ' euro ') + +c; }).replace(/(\d+) €/g, function (x, e) { return e + (+e > 1 ? ' euros' : ' euro'); })
+      .replace(/\b1 (?=(pièce|pomme|poire|tomate|carotte|cerise|fraise)\b)/g, 'une ').replace(/(\d+) c\b/g, '$1 centimes').replace(/−/g, ' moins ').replace(/=/g, ' égale ');
   }
   function dire(txt, garde) {
     if (!garde) dernierDit = txt;
@@ -302,7 +303,7 @@
     plusTard(etat.i >= nb ? finEtape : poser, long ? 2900 : etat.age === 4 ? 1800 : 1900);
   }
   function rate(rep, el) {
-    var ex = etat.ex, e = M.explique(ex, rep), reste = ex.mode === 'monnaie' || ex.mode === 'tri';
+    var ex = etat.ex, e = M.explique(ex, rep, ex.rates = (ex.rates || 0) + 1), reste = ex.mode === 'monnaie' || ex.mode === 'tri';
     etat.occupe = true; son.oups(); marcel('oh');
     // une erreur : cet exercice ne donnera pas d'étoile, et il faudra une réussite de plus avant la prochaine.
     // Là où l'on peut tomber juste par hasard (choisir, compter, trier, donner, partager), chaque erreur compte ;
