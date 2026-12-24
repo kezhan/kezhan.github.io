@@ -148,7 +148,7 @@ async function reste(b) {
     mesures[n] = { ms: (Date.now() - t) / (e.images - i0), appels: e.appels, triangles: e.triangles, pixels: e.pixels, ombres: e.ombres };
   }
   ok(mesures[0].ms < mesures[3].ms * 0.7 && mesures[0].triangles < mesures[3].triangles && mesures[0].ombres === 0, `mode allégé : ${mesures[3].ms.toFixed(0)} → ${mesures[0].ms.toFixed(0)} ms par image (rendu logiciel), ${mesures[3].triangles} → ${mesures[0].triangles} triangles, sans ombres`);
-  ok(mesures[3].appels <= 60, `${mesures[3].appels} appels de dessin pour tout l'archipel`);
+  ok(mesures[3].appels <= 80, `${mesures[3].appels} appels de dessin pour tout l'archipel`);
   ok(p.erreurs.length === 0, 'aucune erreur dans la console' + liste(p.erreurs));
   await p.context().close();
 

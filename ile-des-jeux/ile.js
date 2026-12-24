@@ -296,9 +296,9 @@ function demarrer(gltf) {
     mer.material.uniforms.uBord.value = tx;
   }
 
-  /* Tout ce qui ne bouge pas (le terrain, le décor, les lieux) est fondu en un seul lot de sommets, découpé en neuf
-   * secteurs que la carte graphique dessine chacun d'un coup : neuf appels de dessin au lieu d'un par lieu, et de près
-   * les secteurs hors du champ sont sautés. Les objets d'origine restent dans la scène sans être dessinés (calque 1) :
+  /* Tout ce qui ne bouge pas (le terrain, le décor, les lieux) est fondu en un seul lot de sommets, découpé en
+   * carrés que la carte graphique dessine chacun d'un coup : une vingtaine d'appels de dessin au lieu d'un par lieu, et de
+   * près les carrés hors du champ sont sautés. Les objets d'origine restent dans la scène sans être dessinés (calque 1) :
    * ils servent à viser, et portent les pièces qui tournent. Un lieu qui saute se déforme dans le shader (« uSauts »). */
   const CALQUE_VISEE = 1;
   const sauts = [new THREE.Vector4(0, 0, 0, 0)];            /* la case 0 : ce qui ne saute jamais */
@@ -307,7 +307,7 @@ function demarrer(gltf) {
     let nS = 0, nI = 0;
     objets.forEach((o) => { nS += o.geometry.attributes.position.count; nI += (o.geometry.index || o.geometry.attributes.position).count; });
     const P = new Float32Array(nS * 3), N = new Int8Array(nS * 4), C = new Uint8Array(nS * 4), Q = new Uint8Array(nS * 4);
-    const secteurs = Array.from({length: 9}, () => []);
+    const COTE = 38, secteurs = new Map();        /* plus petit : plus d'appels ; plus grand : plus de triangles dessinés hors du champ */
     const p = V3(), nor = V3();
     let base = 0;
     objets.forEach((o) => {
@@ -327,7 +327,9 @@ function demarrer(gltf) {
       for (let i = 0; i < n; i += 3) {
         const a = base + (ix ? ix.getX(i) : i), b = base + (ix ? ix.getX(i + 1) : i + 1), c = base + (ix ? ix.getX(i + 2) : i + 2);
         const x = (P[a * 3] + P[b * 3] + P[c * 3]) / 3, z = (P[a * 3 + 2] + P[b * 3 + 2] + P[c * 3 + 2]) / 3;
-        secteurs[Math.hypot(x, z) < 20 ? 8 : Math.floor((Math.atan2(z, x) / TAU + 1) * 8) % 8].push(a, b, c);
+        const cle = Math.round(x / COTE) * 100 + Math.round(z / COTE);
+        if (!secteurs.has(cle)) secteurs.set(cle, []);
+        secteurs.get(cle).push(a, b, c);
       }
       base += ap.count;
       o.layers.set(CALQUE_VISEE);
@@ -335,7 +337,7 @@ function demarrer(gltf) {
     const attributs = {position: new THREE.BufferAttribute(P, 3), normal: new THREE.BufferAttribute(N, 4, true),
       color: new THREE.BufferAttribute(C, 4, true), aLieu: new THREE.BufferAttribute(Q, 4)};
     const mat = peint(null, sauts);
-    secteurs.filter((t) => t.length).forEach((t) => {
+    secteurs.forEach((t) => {
       const g = new THREE.BufferGeometry(), boite = new THREE.Box3();
       Object.keys(attributs).forEach((n) => g.setAttribute(n, attributs[n]));
       g.setIndex(new THREE.BufferAttribute(new Uint32Array(t), 1));
