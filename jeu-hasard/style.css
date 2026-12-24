@@ -188,6 +188,8 @@ button.plateau:hover { transform: translateY(-2px); border-color: var(--jaune2);
 .tasobj { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: clamp(2px, 1.6cqmin, 14px); } .tasobj.serre { gap: 0; }
 .un { width: clamp(26px, 10.5cqmin, 84px); aspect-ratio: 1; flex: none; }
 
+@container scene (max-aspect-ratio: 9/10) { .groupes .rang { flex-direction: column; flex-basis: 86%; } .un { width: clamp(30px, 13.5cqmin, 84px); } }
+
 /* ── la pêche aux canards ── */
 .peche { display: flex; flex-direction: column; gap: 1.5cqmin; }
 .bassin { flex: 1; min-height: 0; position: relative; container-type: size; overflow: hidden; border-radius: clamp(18px, 6cqmin, 44px); background: radial-gradient(ellipse at 50% 40%, #b9e6f7, #7cc7ea); border: 5px solid #fff; box-shadow: var(--ombre); }

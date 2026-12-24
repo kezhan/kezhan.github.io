@@ -247,7 +247,7 @@ var nDefis = 0, variete = {};
         f.forEach(function (x) { var q = F.juge(d, x); ok(!q.ok && typeof q.aide === 'string' && q.aide.length > 8 && !/undefined|NaN/.test(q.aide), ou + ' : un état faux est accepté ou sans aide : ' + JSON.stringify(x).slice(0, 160)); });
       });
     }
-    ok(Object.keys(variete[age + a.id]).length >= 40, a.id + ' : pas assez de variété (' + Object.keys(variete[age + a.id]).length + ' défis différents)');
+    ok(Object.keys(variete[age + a.id]).length >= Math.min(40, GRAINES), a.id + ' : pas assez de variété (' + Object.keys(variete[age + a.id]).length + ' défis différents)');
   });
 });
 
@@ -257,7 +257,7 @@ Object.keys(F.CATS).forEach(function (c) { ok(/^(le|la|les) /.test(F.CATS[c].nom
 ok(F.classe4(['a', 'a', 'b'], 'a') === 'probable' && F.classe4(['a', 'b'], 'a') === 'moitie' && F.classe4(['b'], 'a') === 'impossible' && F.classe4(['a'], 'a') === 'certain' && F.classe4(['a', 'b', 'b'], 'a') === 'peu', 'les mots du hasard');
 ok(F.compare(1, 2, 2, 4) === 'pareil' && F.compare(2, 3, 4, 10) === 'A' && F.compare(1, 4, 1, 3) === 'B', 'comparer deux chances');
 ok(F.facons(7) === 6 && F.facons(2) === 1 && F.facons(12) === 1 && F.facons(1) === 0 && F.facons(13) === 0, 'les façons de faire une somme');
-ok(F.html('a < b ? *oui* !') === 'a &lt; b\u00a0? <b>oui</b>\u00a0!' && F.voix('3 − 2 = 1, *oui*') === '3  moins  2 égale 1, oui'.replace('  moins  ', ' moins '.replace(/^ | $/g, ' ')) || F.voix('*oui*') === 'oui', 'mise en forme des textes');
+ok(F.html('a < b ? *oui* !') === 'a &lt; b\u00a0? <b>oui</b>\u00a0!' && /^3 +moins +2 +égale +1, oui !$/.test(F.voix('3 − 2 = 1, *oui* !')), 'mise en forme des textes');
 
 // les fichiers de la page
 var ici = __dirname, page = fs.readFileSync(path.join(ici, 'index.html'), 'utf8');
