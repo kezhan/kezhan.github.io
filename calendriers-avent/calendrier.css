@@ -67,6 +67,7 @@ body[data-scene="vaisseau"] .cal-retour { left: auto; bottom: auto; right: 16px;
 body.accueil { margin: 0; min-height: 100vh; background: radial-gradient(120% 80% at 50% 0%, #2a3470 0%, #121735 55%, #0a0d22 100%);
   color: #f4f1ff; font-family: "Baloo 2", "Space Grotesk", system-ui, sans-serif; }
 body.accueil header { padding: 28px 16px 8px; max-width: 1180px; margin: 0 auto; }
+body.accueil .vers-jeux { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 12px; padding: 0 18px; border-radius: 22px; background: rgba(255, 255, 255, .12); color: #fff; font: 800 18px/1 "Baloo 2", system-ui, sans-serif; text-decoration: none; }
 body.accueil h1 { margin: 0 0 6px; font: 800 clamp(30px, 4.4vw, 46px)/1.05 "Baloo 2", system-ui, sans-serif; color: var(--cal-gold); }
 body.accueil h2 { max-width: 1180px; margin: 18px auto 0; padding: 0 16px; font: 800 26px/1.1 "Baloo 2", system-ui, sans-serif; color: var(--cal-gold); }
 body.accueil header p { margin: 0; font-size: 17px; line-height: 1.45; color: #d8dcf4; }
