@@ -55,7 +55,7 @@ section { padding: 12px max(16px, env(safe-area-inset-right)) calc(18px + var(--
 .gros.clair { background: var(--feuille); color: var(--encre); box-shadow: 0 5px 0 #cfc3a0, 0 9px 16px rgba(40, 30, 10, .22); }
 .gros svg { width: 26px; height: 26px; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .petit { font-size: 15px; opacity: .75; margin: 0; }
-.lien { text-decoration: underline; font-size: 16px; color: var(--encre2); padding: 8px; }
+.lien { text-decoration: underline; font-size: 16px; color: var(--encre2); padding: 8px; min-height: 44px; }
 
 /* ----- le panda ----- */
 .panda { width: 120px; flex: none; } .panda svg { width: 100%; height: auto; overflow: visible; }
