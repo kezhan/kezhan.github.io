@@ -126,7 +126,7 @@ function ecran(nom) {
   for (const id of ['charge', 'accueil', 'plan', 'jeu', 'fin']) $(id).hidden = id !== nom;
   $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin');
   $('num').hidden = nom !== 'jeu'; $('ouvreAlbum').hidden = !(nom === 'jeu' || nom === 'plan');
-  $('redire').hidden = nom !== 'jeu';
+  $('redire').hidden = nom !== 'jeu' && !(etat.age === 4 && (nom === 'plan' || nom === 'fin'));
   Monde.rythme(nom === 'jeu' ? 1 : 2);                  // derrière un écran de menu, le paysage se contente d'une image sur deux
   mesureZone();
 }
@@ -173,7 +173,7 @@ function plan() {
     $('missions').append(b);
   });
   majCompte(); ecran('plan');
-  if (age === 4) dire(f.length ? 'Choisis une mission !' : 'Touche le numéro un pour partir en safari !', false);
+  if (age === 4) dire(f.length ? 'Choisis une mission !' : 'Touche le numéro un pour partir en safari !');
 }
 
 // ------------------------------------------------------------------ une mission, étape par étape
@@ -402,7 +402,7 @@ function fin() {
   $('finSuite').onclick = () => { Son.toc(); suivante ? mission(i + 1) : plan(); };
   $('finPlan').hidden = !suivante;
   ecran('fin'); Son.bravo();
-  if (age === 4) dire(tout ? 'Bravo ! Tu as réussi toutes les missions !' : 'Bravo ! Mission réussie !', false);
+  if (age === 4) dire((tout ? 'Bravo ! Tu as réussi toutes les missions !' : 'Bravo ! Mission réussie !') + (adresse ? ' Un paquet de cartes t’attend !' : '') + (suivante ? ' Touche le gros bouton pour continuer.' : ''));
 }
 
 // ------------------------------------------------------------------ l'album
@@ -449,7 +449,7 @@ $('son').onclick = () => {
   ecris(s => { s.muet = !Son.actif; });
   if (!Son.actif) { tais(); Son.roule(0); } else { Son.pret(); Son.toc(); }
 };
-$('redire').onclick = () => { Son.pret(); if (dernierDit) dire(dernierDit); const e = etapeIci(); if (e && e.cri && etat.attend === 'photo') setTimeout(() => Son.cri(e.cri), 2200); };
+$('redire').onclick = () => { Son.pret(); if (dernierDit) dire(dernierDit); const e = etat.ecran === 'jeu' && etapeIci(); if (e && e.cri && etat.attend === 'photo') setTimeout(() => Son.cri(e.cri), 2200); };
 $('ecoute').onclick = () => { Son.pret(); const e = etapeIci(); if (e && e.cri) Son.cri(e.cri); };
 $('versPlan').onclick = () => { Son.toc(); plan(); };
 $('finPlan').onclick = () => { Son.toc(); plan(); };

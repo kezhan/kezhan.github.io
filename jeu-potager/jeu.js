@@ -218,11 +218,12 @@
     if (t < garde || (t < gel && e.target.closest && e.target.closest('#scene'))) { e.stopPropagation(); e.preventDefault(); }
   }, true);
   const proteger = ms => { garde = performance.now() + (ms || 450); };
+  const ditJardin = () => cueillies().length ? 'Choisis un carré du potager.' : 'Bienvenue au potager ! Touche le premier carré de terre.';
   function montrer(ecran) {
     toutArreter(); proteger();
     document.body.dataset.ecran = ecran;
     ['accueil', 'jardin', 'jeu'].forEach(e => { $('#' + e).hidden = e !== ecran; });
-    $('#btn-jardin').hidden = ecran === 'accueil'; $('#btn-panier').hidden = ecran === 'accueil';
+    $('#btn-jardin').hidden = ecran === 'accueil'; $('#btn-panier').hidden = ecran === 'accueil'; $('#reecouter').hidden = ecran !== 'jardin' || age !== '4' || !window.speechSynthesis;
     $('#btn-jardin span').textContent = ecran === 'jardin' ? 'Âge' : 'Jardin';
     $('#btn-jardin').setAttribute('aria-label', ecran === 'jardin' ? 'Changer d’âge' : 'Retour au jardin');
     if (ecran !== 'jeu') $('#barre-centre').innerHTML = ecran === 'jardin' ? '<span class="pastille">' + age + ' ans</span>' : '';
@@ -259,6 +260,7 @@
     $$('#saisons .saison').forEach(sec => { const va = () => mettreSaison(sec.dataset.saison); sec.addEventListener('pointerenter', va); sec.addEventListener('focusin', va); });
     $$('#saisons .carre').forEach(b => { b.onclick = () => { audio(); sons.clic(); lancer(missions().find(m => m.id === b.dataset.id)); }; });
     if (prochaine) mettreSaison(prochaine.saison);
+    if (age === '4') dire(ditJardin());
   }
 
   /* ---------- Outils de jeu ---------- */
@@ -817,7 +819,7 @@
     d.innerHTML = '<div class="page-double arrive' + (deja ? '' : ' nouvelle') + '">' + ficheRecolte(m.recolte, m) + '</div>';
     $('#actions', d).innerHTML = gros('fin-suite', saisonFinie ? 'Continuer' : suivante ? 'Mission suivante' : 'Retour au jardin') + (saisonFinie || !suivante ? '' : '<button type="button" class="petit" id="fin-jardin">Le jardin</button>');
     proteger(600); f.hidden = false; f.className = 'voile ouvert s-' + m.saison;
-    sons.fanfare(); plusTard(() => { sons.tampon(); Fete.lancer(110); }, 750); plusTard(() => dire(m.bravo), 1100);
+    sons.fanfare(); plusTard(() => { sons.tampon(); Fete.lancer(110); }, 750); plusTard(() => dire(m.bravo + (age === '4' ? ' Touche le gros bouton pour continuer.' : '')), 1100);
     $('#fin-suite').onclick = () => { sons.clic(); if (saisonFinie) finDeSaison(m.saison); else { fermerFin(); if (suivante) lancer(suivante); else jardin(); } };
     const fj = $('#fin-jardin'); if (fj) fj.onclick = () => { sons.clic(); fermerFin(); jardin(); };
     plusTard(() => { const b = $('#fin-suite'); if (b) b.focus(); }, 900);
@@ -835,7 +837,7 @@
     proteger(500); sons.fanfare(); Fete.lancer(160); plusTard(() => Fete.lancer(120), 700);
     // Au retour de l'album de cartes, l'enfant retrouvera son jardin (et non l'accueil).
     if (paquetRecu) $('#lien-paquet').onclick = () => { try { sessionStorage.setItem(CLE + '-retour', age); } catch (e) { /* rien */ } };
-    plusTard(() => dire(texte + (paquetRecu ? ' Tu gagnes un paquet de cartes des sciences !' : '')), 500);
+    plusTard(() => dire(texte + (paquetRecu ? ' Tu gagnes un paquet de cartes des sciences !' : '') + (age === '4' ? ' Touche le gros bouton pour continuer.' : '')), 500);
     $('#fin-suite').onclick = () => { sons.clic(); fermerFin(); if (suivante) lancer(suivante); else jardin(); };
     $('#fin-suite').focus();
   }
@@ -869,7 +871,8 @@
     mettreSaison(P.SAISON_DU_MOIS[mois]);
     accueil(); majSon();
     const entrer = a => { age = a; document.body.dataset.age = age; oiseaux(); jardin(); };
-    $$('.age').forEach(b => { b.onclick = () => { audio(); sons.clic(); entrer(b.dataset.age); dire(cueillies().length ? 'Choisis un carré du potager.' : 'Bienvenue au potager ! Touche le premier carré de terre.'); }; });
+    $$('.age').forEach(b => { b.onclick = () => { audio(); sons.clic(); entrer(b.dataset.age); dire(ditJardin()); }; });
+    $('#reecouter').onclick = () => { audio(); dire(ditJardin()); };
     $('#btn-jardin').onclick = () => { sons.clic(); if (document.body.dataset.ecran === 'jeu') jardin(); else montrer('accueil'); };
     $('#btn-panier').onclick = ouvrirPanier;
     $('#btn-son').onclick = () => { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else { audio(); sons.clic(); } };

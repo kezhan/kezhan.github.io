@@ -212,6 +212,7 @@ async function controler(nav, base, jeu) {
   return { jeu: jeu, graves: graves, doutes: doutes, sonore: sonore, cles: cles };
 }
 
+if (require.main !== module) { module.exports = { option: option, dossiers: dossiers, serveur: serveur, pause: pause, outilsPage: outilsPage }; return; }   // voix.js s'en sert
 (async function () {
   var tous = dossiers(), liste = args.filter(function (x) { return x[0] !== '-'; }).map(function (x) { return x.replace(/\/$/, ''); });
   if (!liste.length) liste = tous;

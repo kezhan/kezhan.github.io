@@ -77,7 +77,7 @@
   function ecran(nom) {
     document.body.dataset.ecran = nom;
     ['accueil', 'pages', 'ecrire', 'fin', 'cahier', 'prenom'].forEach(function (s) { $(s).hidden = s !== nom; });
-    $('maison').hidden = nom === 'accueil'; tais();
+    $('maison').hidden = nom === 'accueil'; tais(); $('reecouter').hidden = nom !== 'pages' || age !== '4' || !window.speechSynthesis;
     document.body.classList.remove('bravo'); stopDemo(); crayon(0); clearTimeout(minuterie);
     if (nom !== 'ecrire') window.scrollTo(0, 0);
   }
@@ -99,10 +99,12 @@
   [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { audio(); SON.clic(); age = b.dataset.age; lesPages(); }); });
 
   function fichesPrenom() { return etat.prenom.split('').filter(function (c) { return L.capitale(c); }).map(function (c) { return L.fiche('cap', c); }); }
+  var CHOISIR = 'Choisis ta page : touche un dessin.';
+  $('reecouter').addEventListener('click', function () { audio(); dis(CHOISIR); });
   function lesPages() {
     var dejaLa = document.body.dataset.ecran === 'pages';
     ecran('pages'); craie(age === '4' ? 'Choisis ta page' : 'Choisis ta page d’écriture', age + ' ans');
-    if (!dejaLa) dis(age === '4' ? 'Choisis ta page : touche un dessin.' : 'Choisis ta page.');
+    if (!dejaLa) dis(age === '4' ? CHOISIR : 'Choisis ta page.');
     var s = '';
     L.PAGES[age].forEach(function (p, i) {
       var f = p.prenom ? (etat.prenom ? L.fiche('cap', etat.prenom[0]) : L.fiche('cap', 'A')) : p.fiches[p.id === 'ronds' && age === '4' ? 2 : 0];
@@ -422,7 +424,7 @@
     try { if (window.Paquet) adresse = window.Paquet.donner(age, 'lettres-' + age + '-' + page.id + '-' + jour()) || ''; } catch (e) { }
     $('cadeau').hidden = !adresse; $('range').hidden = !!adresse; if (adresse) $('cadeau').href = adresse;
     ajuste();
-    dis('Bravo ! Ta page est finie. Tu as gagné ' + total + (total > 1 ? ' étoiles.' : ' étoile.') + (adresse ? ' Et voici un paquet de cartes pour toi !' : ''));
+    dis('Bravo ! Ta page est finie. Tu as gagné ' + total + (total > 1 ? ' étoiles.' : ' étoile.') + (adresse ? ' Et voici un paquet de cartes pour toi !' : '') + (age === '4' ? ' Touche le gros bouton pour une autre page.' : ''));
     var t = CALME ? 300 : Math.min(5200, retard * 1000 + 300);
     minuterie = setTimeout(function () {
       fin.classList.add('frappe'); SON.tampon(); SON.fete(); confettis();

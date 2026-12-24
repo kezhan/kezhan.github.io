@@ -732,7 +732,7 @@
     $('suite').hidden = dernier; $('suiteTexte').textContent = 'Potion suivante';
     $('suite').onclick = function () { fermerBravo(); lancerEtape(J.etape + 1); };
     $('bravo').hidden = false; son.fanfare(); fete();
-    if (J.age === '4') dire('Bravo ! La potion est réussie.' + (adresse ? ' Tu gagnes un paquet de cartes.' : ''));
+    if (J.age === '4') dire('Bravo ! La potion est réussie.' + (adresse ? ' Tu gagnes un paquet de cartes.' : '') + (dernier ? '' : ' Touche la flèche pour continuer.'));
   }
 
   // ---------- le tableau magique : l'entraînement des 7 ans ----------
@@ -799,7 +799,7 @@
     corps.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu'].forEach(function (s) { $(s).hidden = s !== nom; });
     $('maison').hidden = nom !== 'jeu'; $('etoiles').hidden = nom !== 'jeu';
-    $('redire').hidden = nom !== 'jeu' || !window.speechSynthesis;
+    $('redire').hidden = nom !== 'jeu' && !(nom === 'carte' && J.age === '4') || !window.speechSynthesis;
   }
   function ouvrirCarte() {
     arreter(); ecran('carte'); corps.dataset.age = J.age;
@@ -815,7 +815,7 @@
     });
     $('versTableau').hidden = J.age !== '7';
     if (J.age === '7') dessinerTableau($('miniTableau'), true);
-    if (J.age === '4') dire('Choisis une potion.');
+    if (J.age === '4') dire(J.voix = 'Choisis une potion.');
   }
   function fete() {
     if (CALME.matches) return;

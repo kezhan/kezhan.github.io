@@ -104,7 +104,7 @@
     document.body.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu', 'fete'].forEach(function (k) { $('#' + k).hidden = k !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#redire').hidden = nom !== 'jeu';
+    $('#redire').hidden = nom !== 'jeu' && (age !== 4 || nom === 'accueil');   // à 4 ans, la carte et la fête se réécoutent aussi
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(a) { return memo.fait[age].indexOf(a.id) >= 0; }
@@ -115,12 +115,14 @@
     [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + F.ACT[a].length; });
     montrer('accueil');
   }
+  var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
+  function direHors(t) { hors = t; dire(t); }
   function choisirAge(a) {
     age = a; acts = F.ACT[a]; document.body.dataset.age = a;
-    carte();
-    dire(memo.fait[age].length ? 'Choisis un stand.' : 'Bienvenue à la fête foraine ! Touche le premier stand.');
+    carte(null, true);
+    direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis un stand.') : 'Bienvenue à la fête foraine ! Touche le premier stand.');
   }
-  function carte(nouveau) {
+  function carte(nouveau, muet) {
     toutArreter(); jeu.d = null;
     var prochain = -1;
     acts.forEach(function (a, i) { if (prochain < 0 && !estFait(a)) prochain = i; });
@@ -135,6 +137,7 @@
     $('#compte').textContent = memo.fait[age].length + ' / ' + acts.length;
     $('#carte .chef').innerHTML = ic(D.pompon(memo.fait[age].length === acts.length ? 'joie' : ''), '0 -8 100 110');
     montrer('carte');
+    hors = prochain < 0 ? 'Tout est gagné\u00a0! Choisis un stand pour rejouer.' : 'Touche le stand qui bouge.'; if (age === 4 && !muet) dire(hors);
   }
 
   /* ───────── une activité : cinq défis ───────── */
@@ -687,7 +690,7 @@
     montrer('fete');
     sons.bravo();
     var r = $('#fete .carton').getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + 40, 26);
-    dire('Bravo ! ' + (tout && !deja ? 'Toute la fête est gagnée !' : 'Stand réussi !') + (offert && paquet ? ' Et tu gagnes un paquet de cartes !' : ''));
+    direHors('Bravo ! ' + (tout && !deja ? 'Toute la fête est gagnée !' : 'Stand réussi !') + (offert && paquet ? ' Et tu gagnes un paquet de cartes !' : '') + (age === 4 && suivant >= 0 ? ' Touche le bouton rouge pour continuer.' : ''));
     if ($('#suivant')) $('#suivant').addEventListener('click', function () { audio(); lancer(suivant); });
     $('#encore').addEventListener('click', function () { audio(); lancer(jeu.i); });
     $('#versCarte').addEventListener('click', function () { audio(); carte(a.id); });
@@ -704,6 +707,7 @@
   $('#maison').addEventListener('click', function () { audio(); if (document.body.dataset.ecran === 'carte') accueil(); else carte(); });
   // après une aide, réécouter redonne aussi la question, à l'écran et à voix haute
   function redire() {
+    if (document.body.dataset.ecran !== 'jeu') { audio(); dire(hors); return; }
     audio(); if (!jeu.d) return;
     var t = jeu.voix;
     if (texte.className === 'aide') { t = jeu.consigne + ' ' + t; ecrire(jeu.consigne); }

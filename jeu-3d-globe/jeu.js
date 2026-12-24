@@ -86,6 +86,7 @@ function choisirVoix() {
   const v = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang));
   voix = v.find(x => /fr[-_]FR/i.test(x.lang) && x.localService) || v.find(x => /fr[-_]FR/i.test(x.lang)) || v[0] || null;
 }
+const puisContinue = () => age === 4 ? ' Touche le bouton pour continuer.' : '';   // le bouton « Continuer » ne se lit pas à 4 ans
 function dire(texte, force) {
   if (!force && age !== 4) return;       // les grands lisent ; le bouton haut-parleur lit pour eux s'ils le demandent
   if (garde.muet || !window.speechSynthesis || !texte) return;
@@ -350,7 +351,7 @@ function reussir(h) {
   arrive.then(() => attendre(dernier ? 500 : 150)).then(() => {
     if (ecran !== 'jeu' || etape == null || j !== jeton) return;      // on est parti ailleurs pendant le vol de l'avion
     if (dernier) finMission(etape.bravo);
-    else { bulle(etape.bravo, {bravo: true, suite: etapeSuivante}); dire(etape.bravo); }
+    else { bulle(etape.bravo, {bravo: true, suite: etapeSuivante}); dire(etape.bravo + puisContinue()); }
   });
 }
 
@@ -371,7 +372,7 @@ function ouvrirQuiz() {
       if (ch.ok) {
         b.classList.add('oui'); sons.bravo();
         [...boite.children].forEach(x => { if (x !== b) { x.disabled = true; x.hidden = true; } });
-        a.textContent = typo(etape.bravo); a.classList.add('oui'); a.hidden = false; aRedire = etape.bravo; dire(etape.bravo);
+        a.textContent = typo(etape.bravo); a.classList.add('oui'); a.hidden = false; aRedire = etape.bravo; dire(etape.bravo + puisContinue());
         $('qSuite').hidden = false; $('qSuite').focus({preventScroll: true});
       } else {
         b.classList.add('non'); b.disabled = true; erreurs++; sons.oups();
@@ -423,7 +424,7 @@ function finMission(texte) {
   const f = $('tampon'); f.hidden = false; f.classList.remove('frappe'); void f.offsetWidth; f.classList.add('frappe');
   $('tSuite').focus({preventScroll: true});
   sons.fete(); plusTard(sons.tampon, calme ? 0 : 420);
-  aRedire = t; dire(t);
+  aRedire = t; dire(t + puisContinue());
   $('tSuite').onclick = () => {
     sons.clic(); f.hidden = true; taire();
     if (tout && !deja) finir();
@@ -455,7 +456,7 @@ function ouvrirPasseport() {
   });
   ecrire('pCompte', faites(age) + ' / ' + MISSIONS[age].length);
   $('pLecture').textContent = 'Touche une mission pour la jouer ou la rejouer.';
-  $('passeport').hidden = false; $('pFermer').focus({preventScroll: true});
+  $('passeport').hidden = false; $('pFermer').focus({preventScroll: true}); dire($('pLecture').textContent);
 }
 function fermerPasseport() { $('passeport').hidden = true; taire(); }
 

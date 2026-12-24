@@ -265,7 +265,7 @@ function montre(nom) {
   $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin');
   $('num').hidden = nom !== 'jeu';
   if (nom !== 'jeu' && nom !== 'fin' && M.soir) soir(0);
-  $('redire').hidden = nom !== 'jeu';
+  $('redire').hidden = nom !== 'jeu' && !(etat.age === 4 && (nom === 'plan' || nom === 'fin'));   // les petits réécoutent aussi la carte et le bravo
 }
 function consigne(txt, img, parle = etat.age === 4) {
   $('texte').innerHTML = typo(txt);
@@ -864,7 +864,7 @@ function reussi(i) {
   s.onclick = () => { Son.toc(); joue(reste >= 0 ? reste : i); };
   montre('fin');
   Son.bravo();
-  if (age === 4) dire((tout ? 'Bravo ! Tu as réussi toutes les missions ! ' : 'Bravo ! Mission réussie ! ') + retiens);
+  if (age === 4) dire((tout ? 'Bravo ! Tu as réussi toutes les missions ! ' : 'Bravo ! Mission réussie ! ') + retiens + (reste >= 0 ? ' Touche le gros bouton pour continuer.' : ''));
   else dernierDit = retiens;
 }
 
@@ -914,7 +914,7 @@ function branche() {
   $('changerAge').addEventListener('click', () => { Son.toc(); accueil(); });
   $('versPlan').addEventListener('click', () => { Son.toc(); plan(); });
   $('finPlan').addEventListener('click', () => { Son.toc(); plan(); });
-  $('redire').addEventListener('click', () => { Son.pret(); if (dernierDit) dire(dernierDit, false); if (etat.indice && etat.age === 4) etat.indice(); });
+  $('redire').addEventListener('click', () => { Son.pret(); if (dernierDit) dire(dernierDit, false); if (etat.ecran === 'jeu' && etat.indice && etat.age === 4) etat.indice(); });
   $('son').addEventListener('click', () => {
     Son.actif = !Son.actif;
     $('son').setAttribute('aria-pressed', String(Son.actif));

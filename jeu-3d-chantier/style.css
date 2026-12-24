@@ -22,6 +22,10 @@ svg { stroke: currentColor; fill: currentColor; stroke-width: 2; stroke-linecap:
 #retour { padding: 0 calc(var(--u) * 1.1); }
 #maison, #son, #redire, #bAide { width: calc(var(--u) * 3.6); }
 #son { margin-left: auto; }
+/* à 4 ans, la carte des missions se réécoute aussi (pendant une mission, le bouton est dans la bulle) */
+#reecouter { display: none; background: var(--or); width: calc(var(--u) * 3.6); height: calc(var(--u) * 3.6); min-height: 46px; min-width: 46px; padding: 0; border-radius: 999px; align-items: center; justify-content: center; box-shadow: 0 3px 0 #b97f08; }
+body[data-age="4"][data-ecran="menu"] #reecouter { display: inline-flex; margin-left: auto; }
+body[data-age="4"][data-ecran="menu"] #son { margin-left: 0; }
 #barre svg, #redire svg, #bAide svg { width: 58%; height: 58%; }
 #retour:active, #maison:active, #son:active, #redire:active, #bAide:active { transform: scale(.92); }
 #son .croix { display: none; } #son[aria-pressed="true"] .ondes { display: none; } #son[aria-pressed="true"] .croix { display: block; }

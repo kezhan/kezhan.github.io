@@ -569,7 +569,7 @@ const Miroir = {
     this.juste = ecart(specMiroir(this.i, 0), specMiroir(this.i, o)); this.pose = false;
   },
   phase(etat, t) { this.etat = etat; this.t0 = t; this.annonce = false; },
-  annoncer(bon) { this.annonce = true; bon ? son.bravo() : son.oups(); parler(bon ? 'Bravo\u00a0! C’est pareil des deux côtés.' : 'Regarde ce qui clignote\u00a0: ce n’est pas pareil. Essaie un autre morceau.'); },
+  annoncer(bon) { this.annonce = true; bon ? son.bravo() : son.oups(); parler(bon ? 'Bravo\u00a0! C’est pareil des deux côtés. Touche le gros bouton jaune pour continuer.' : 'Regarde ce qui clignote\u00a0: ce n’est pas pareil. Essaie un autre morceau.'); },
   dessiner(t) {
     const [c, w, h] = ajuster($('#miroir-scene')), v = vueOuverte(w, h * .9, .9); v.y = h * .54;
     const k = Math.min(8, v.s * DPR);

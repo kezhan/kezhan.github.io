@@ -835,6 +835,7 @@ function ecran(nom) {
   ['accueil', 'carte', 'jeu'].forEach(function (id) { $('#' + id).hidden = id !== nom; });
   $('#consigne').hidden = nom !== 'jeu'; $('#etapes').hidden = nom !== 'jeu' || !$('#etapes').children.length;
   $('#maison').hidden = nom !== 'jeu'; $('#retour').hidden = nom === 'jeu';
+  $('#reecouter').hidden = nom !== 'carte' || age !== 4 || !window.speechSynthesis;   // pendant une mission, le bouton est dans la bulle
   $('#bravo').hidden = true; $('#cadeau').hidden = true;
 }
 function arreter() {
@@ -861,6 +862,8 @@ function carte() {
   });
   $('#series').innerHTML = h;
   $('#titreCarte').textContent = 'Les missions des ' + age + ' ans';
+  derniere = age !== 4 ? 'Choisis une mission.' : prochaine < 0 ? 'Tout est réussi ! Choisis une mission pour rejouer.' : 'Touche la mission qui bouge.';
+  if (age === 4) dire(derniere);
 }
 function lancer(i) {
   arreter(); ecran('jeu');
@@ -913,7 +916,7 @@ function reussite(i) {
   suiteApres = { prochain: prochain, serie: serieFinie ? s : -1 };
   $('#bravo').hidden = false; $('#bravo').classList.remove('entre'); void $('#bravo').offsetWidth; $('#bravo').classList.add('entre');
   sons.bravo(); confettis();
-  apres(900, function () { dire($('#bravoTitre').textContent + ' ' + def.savoir); });
+  apres(900, function () { dire($('#bravoTitre').textContent + ' ' + def.savoir + (age === 4 && prochain >= 0 ? ' Touche le gros bouton pour continuer.' : '')); });
   $('#suite').focus();
 }
 function apresBravo(versProchain) {
@@ -939,11 +942,11 @@ function apresBravo(versProchain) {
 function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); corps.classList.toggle('muet', memo.muet); }
 $('#dessin4').innerHTML = '<svg viewBox="-150 -10 300 470" aria-hidden="true">' + D.g('translate(-62,0)', D.enfant(D.ENFANTS[0], { classe: 'coucou' })) + D.g('translate(62,0)', D.enfant(D.ENFANTS[1])) + '</svg>';
 $('#dessin7').innerHTML = '<svg viewBox="-150 -10 300 500" aria-hidden="true">' + D.g('translate(-62,0)', D.enfant(D.ENFANTS[2], { grand: true })) + D.g('translate(62,0)', D.enfant(D.ENFANTS[3], { grand: true, classe: 'coucou' })) + '</svg>';
-$$('.age').forEach(function (b) { b.onclick = function () { age = +b.dataset.age; audio(); sons.pose(); carte(); dire('Choisis une mission.'); }; });
+$$('.age').forEach(function (b) { b.onclick = function () { age = +b.dataset.age; audio(); sons.pose(); carte(); if (age !== 4) dire(derniere); }; });
 $('#series').onclick = function (ev) { var b = ev.target.closest('.mission'); if (b) { audio(); lancer(+b.dataset.i); } };
 $('#changer').onclick = accueil;
 $('#maison').onclick = carte;
-$('#redire').onclick = function () { audio(); dire(derniere); };
+$('#reecouter').onclick = $('#redire').onclick = function () { audio(); dire(derniere); };
 $('#suite').onclick = function () { apresBravo(true); };
 $('#versCarte').onclick = function () { apresBravo(false); };
 $('#son').onclick = function () { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) chut(); else { audio(); sons.pose(); } };

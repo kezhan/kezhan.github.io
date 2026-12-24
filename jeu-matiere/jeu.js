@@ -99,7 +99,7 @@ function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; tair
 function montrer(ecran) {
   document.body.dataset.ecran = ecran;
   ['accueil', 'menu', 'jeu'].forEach(function (k) { $('#' + k).hidden = k !== ecran; });
-  $('#maison').hidden = ecran === 'accueil'; $('#progres').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran !== 'jeu'; $('#carnetB').hidden = ecran === 'accueil';
+  $('#maison').hidden = ecran === 'accueil'; $('#progres').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran !== 'jeu' && !(ecran === 'menu' && age === 4); $('#carnetB').hidden = ecran === 'accueil';
   if (ecran !== 'jeu') { sim = null; simNom = ''; phase = ''; doigt = null; tenu = false; }
 }
 function fait(e) { return !!mem.faits[age][e.id]; }
@@ -128,6 +128,7 @@ function allerMenu() {
     else if (!ok) b.insertAdjacentHTML('beforeend', '<svg class="cadenas" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 19v-5a7 7 0 0 1 14 0v5"/><rect x="9" y="19" width="22" height="16" rx="4"/></svg>');
     li.appendChild(b); ul.appendChild(li);
   });
+  if (age === 4) { texteBulle = prochaine < 0 ? 'Tu as tout essayé ! Choisis une expérience pour recommencer.' : 'Touche l’expérience entourée de jaune.'; dire(texteBulle); }
 }
 function ouvrirCarnet() {
   var ul = $('#pages'); ul.innerHTML = ''; $('#carnetAge').textContent = 'Carnet de laboratoire · ' + age + ' ans · ' + nbFaits() + ' / ' + exps.length;
@@ -314,7 +315,7 @@ function terminer() {
   var sv = $('#suivante'); sv.hidden = suivante < 0; sv.dataset.i = suivante;
   $('#bravo').hidden = false; (suivante < 0 ? $('#versMenu') : sv).focus({ preventScroll: true });
   L.son(tout ? 'fanfare' : 'bravo'); feter();
-  if (age === 4) dire((tout ? 'Bravo ! Ton carnet est complet ! ' : 'Bravo ! Une page de plus dans ton carnet. ') + exp.carnet);
+  if (age === 4) dire((tout ? 'Bravo ! Ton carnet est complet ! ' : 'Bravo ! Une page de plus dans ton carnet. ') + exp.carnet + (suivante < 0 ? '' : ' Touche le gros bouton pour continuer.'));
 }
 
 /* ───────────── la fête : des bulles de toutes les couleurs ───────────── */
@@ -346,7 +347,7 @@ function heros() {
 function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', String(!mem.son)); b.setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
 function demarrer() {
   $('#pipoA').innerHTML = pipo(); $('#pipo').innerHTML = pipo(); $('#pipoB').innerHTML = pipo(); majSon(); heros();
-  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { if (!pret()) return; audio(); L.son('clic'); age = +b.dataset.age; exps = EXP[age]; document.body.dataset.age = age; allerMenu(); if (age === 4) dire('Choisis une expérience.'); }); });
+  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { if (!pret()) return; audio(); L.son('clic'); age = +b.dataset.age; exps = EXP[age]; document.body.dataset.age = age; allerMenu(); }); });
   $('#liste').addEventListener('click', function (e) { var b = e.target.closest('button.exp'); if (b && !b.disabled && pret()) { audio(); L.son('clic'); ouvrir(+b.dataset.i); } });
   $('#choix').addEventListener('click', function (e) { var b = e.target.closest('button.choix'); if (!b || b.disabled || !pret()) return; audio(); if (b.dataset.c !== undefined) conclureAvec(b); else prevoir(b.dataset.r); });
   $('#suite').addEventListener('click', suite);

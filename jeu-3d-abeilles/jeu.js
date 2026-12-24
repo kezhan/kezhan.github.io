@@ -222,7 +222,7 @@ function ouvrirQuiz(q, apres) {
       if (ch.ok) {
         fini = true; b.classList.add('oui'); sons.bravo();
         [...boite.children].forEach(x => { if (x !== b) x.disabled = true; });
-        ecrire(zone, q.bravo); zone.classList.add('bien'); zone.hidden = false; dire(q.bravo);
+        ecrire(zone, q.bravo); zone.classList.add('bien'); zone.hidden = false; dire(q.bravo + (age === 4 ? ' Touche le bouton pour continuer.' : ''));
         $('qSuite').hidden = false; $('qSuite').focus({preventScroll: true});
       } else {
         b.classList.add('non'); b.disabled = true; erreurs++; sons.oups();
@@ -560,7 +560,7 @@ function reussir() {
   plusTard(() => {
     $('bravo').hidden = false; $('bSuite').focus({preventScroll: true});
     sons.bravo();
-    dire('Bravo ! ' + m.fait + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
+    dire('Bravo ! ' + m.fait + (adresse ? ' Tu gagnes un paquet de cartes !' : '') + (age === 4 ? ' Touche le bouton pour continuer.' : ''));
   }, 500);
   $('bSuite').onclick = () => {
     $('bravo').hidden = true; taire();
@@ -675,6 +675,7 @@ function brancher() {
   addEventListener('blur', () => { for (const k in tenues) delete tenues[k]; majTouches(); });
 
   document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { audio(); choisirAge(+b.dataset.age); ouvrirRayon(); }));
+  $('reecouter').onclick = () => { audio(); dire(derniereParole); };
   $('redire').onclick = () => { audio(); dire(mission ? e.dit : derniereParole); };
   $('bAide').onclick = demanderAide;
   $('maison').onclick = () => { if (age) ouvrirRayon(); else { toutArreter(); montrer('accueil'); } };

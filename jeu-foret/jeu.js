@@ -200,7 +200,7 @@
     toutArreter();
     document.body.dataset.ecran = ecran;
     ['accueil', 'carte', 'jeu'].forEach(e => { $('#' + e).hidden = e !== ecran; });
-    $('#btn-carte').hidden = ecran === 'accueil'; $('#btn-carnet').hidden = ecran === 'accueil';
+    $('#btn-carte').hidden = ecran === 'accueil'; $('#btn-carnet').hidden = ecran === 'accueil'; $('#reecouter').hidden = ecran !== 'carte' || age !== '4' || !window.speechSynthesis;
     $('#btn-carte span').textContent = ecran === 'carte' ? 'Âge' : 'Saisons';
     $('#btn-carte').setAttribute('aria-label', ecran === 'carte' ? 'Changer d’âge' : 'Retour à la carte des saisons');
     if (ecran !== 'jeu') $('#barre-centre').innerHTML = ecran === 'carte' ? '<span class="pastille">' + age + ' ans</span>' : '';
@@ -216,6 +216,7 @@
     tourner(); setInterval(() => { if (document.body.dataset.ecran === 'accueil' && !document.hidden) tourner(); }, 3200);
   }
 
+  const ditCarte = () => enquetes().every(estFait) ? 'Toutes les enquêtes sont résolues ! Tu peux rejouer celle que tu veux.' : 'Choisis une enquête : touche une image.';
   function carte() {
     montrer('carte');
     const prochaine = enquetes().find(q => !estFait(q));
@@ -228,6 +229,7 @@
     $$('#saisons .saison').forEach(sec => { const va = () => mettreSaison(sec.dataset.saison); sec.addEventListener('pointerenter', va); sec.addEventListener('focusin', va); });
     $$('#saisons .enquete').forEach(b => { b.onclick = () => { audio(); sons.clic(); lancer(enquetes().find(q => q.id === b.dataset.id)); }; });
     if (prochaine) mettreSaison(prochaine.saison);
+    if (age === '4') dire(ditCarte());
   }
 
   /* ---------- Outils de jeu ---------- */
@@ -503,7 +505,7 @@
     $('#actions', d).innerHTML = '<button class="gros" id="fin-suite">' + (saisonFinie ? 'Continuer' : suivante ? 'Enquête suivante' : 'Retour aux saisons') + '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       (saisonFinie || !suivante ? '' : '<button class="petit" id="fin-carte">Les saisons</button>');
     f.hidden = false; f.className = 'voile ouvert s-' + q.saison;
-    sons.fanfare(); plusTard(() => { sons.tampon(); Fete.lancer(110); }, 750); plusTard(() => dire(q.bravo), 1100);
+    sons.fanfare(); plusTard(() => { sons.tampon(); Fete.lancer(110); }, 750); plusTard(() => dire(q.bravo + (age === '4' ? ' Touche le gros bouton pour continuer.' : '')), 1100);
     const cri = criDe(q.animal); if (cri) plusTard(cri, 2200);
     $('#fin-suite').onclick = () => { sons.clic(); if (saisonFinie) finDeSaison(q.saison); else { fermerFin(); if (suivante) lancer(suivante); else carte(); } };
     const fc = $('#fin-carte'); if (fc) fc.onclick = () => { sons.clic(); fermerFin(); carte(); };
@@ -520,7 +522,7 @@
       (paquetRecu ? '<a class="paquet" id="lien-paquet" href="' + paquetRecu + '">' + ICONES.paquet + '<span><b>Un paquet de Cartes des sciences !</b><small>Touche pour l’ouvrir dans ton album</small></span></a>' : '') +
       '<div class="actions"><button class="gros" id="fin-suite">' + (suivante ? 'Continuer' : 'Retour aux saisons') + '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>';
     sons.fanfare(); Fete.lancer(160); plusTard(() => Fete.lancer(120), 700);
-    plusTard(() => dire(texte + ' ' + s.conseil + (paquetRecu ? ' Tu gagnes un paquet de cartes des sciences !' : '')), 500);
+    plusTard(() => dire(texte + ' ' + s.conseil + (paquetRecu ? ' Tu gagnes un paquet de cartes des sciences !' : '') + (age === '4' ? ' Touche le gros bouton pour continuer.' : '')), 500);
     $('#fin-suite').onclick = () => { sons.clic(); fermerFin(); if (suivante) lancer(suivante); else carte(); };
   }
 
@@ -555,6 +557,7 @@
     $('#btn-carte').onclick = () => { sons.clic(); if (document.body.dataset.ecran === 'jeu') carte(); else montrer('accueil'); };
     $('#btn-carnet').onclick = ouvrirCarnet;
     $('#btn-son').onclick = () => { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else { audio(); sons.clic(); } };
+    $('#reecouter').onclick = () => { audio(); dire(ditCarte()); };
     $('#redire').onclick = () => { audio(); dire($('#consigne').dataset.texte); };
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#carnet').hidden) { taire(); $('#carnet').hidden = true; Meteo.reprendre(); } } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) taire(); });

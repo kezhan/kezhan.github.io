@@ -17,7 +17,7 @@ function ecranDe(nom) {
   for (const id of ['charge', 'accueil', 'plan', 'jeu', 'fin']) $(id).hidden = id !== nom && !(id === 'jeu' && nom === 'fin');
   $('versPlan').hidden = nom !== 'jeu' && nom !== 'fin';
   $('num').hidden = nom !== 'jeu';
-  $('redire').hidden = nom !== 'jeu' && nom !== 'fin';
+  $('redire').hidden = nom !== 'jeu' && nom !== 'fin' && !(nom === 'plan' && E.age === 4);
   if (nom !== 'jeu' && nom !== 'fin') tais();
   E.eco = nom === 'plan' ? 2 : nom === 'fin' ? 3 : 1;
 }
@@ -43,7 +43,7 @@ function plan() {
     li.appendChild(b); liste.appendChild(li);
   });
   ecranDe('plan');
-  if (E.age === 4) dire(suivante !== undefined ? 'Touche la mission qui brille !' : 'Choisis une mission !', false);
+  if (E.age === 4) dire(suivante !== undefined ? 'Touche la mission qui brille !' : 'Choisis une mission !');
 }
 async function lance(i) {
   arrete(); nettoie();
@@ -77,7 +77,7 @@ function reussie(i) {
   ecranDe('fin');
   Son.bravo();
   // à 4 ans on ne lit pas encore : le bravo (et ce qu'il faut retenir) est dit à voix haute, et le bouton haut-parleur le redit
-  dire($('finTitre').textContent + ' ' + $('finTxt').textContent + (adresse ? ' Tu as gagné un paquet de cartes !' : ''), true, age !== 4);
+  dire($('finTitre').textContent + ' ' + $('finTxt').textContent + (adresse ? ' Tu as gagné un paquet de cartes !' : '') + (age === 4 ? ' Touche le gros bouton pour continuer.' : ''), true, age !== 4);
 }
 
 // ------------------------------------------------------------------ les boutons

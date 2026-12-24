@@ -188,6 +188,7 @@
     arrete(); actif = null; redire = null; verrouille(400);          // un double toucher ne doit pas agir sur l'écran qui arrive
     document.body.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu', 'fin'].forEach(function (s) { $(s).hidden = s !== nom; });
+    $('reecouter').hidden = nom !== 'carte' || age !== '4' || !window.speechSynthesis;
     $('maison').hidden = nom === 'accueil'; $('maison').setAttribute('aria-label', nom === 'carte' ? 'Changer d’âge' : 'Revenir à la place de la fête');
     window.scrollTo(0, 0);
   }
@@ -244,13 +245,15 @@
     poseLuz(dernier >= 0 ? dernier : np, true);
   }
   function messageCarte(t) { var p = $('motCarte'); p.textContent = t; p.hidden = !t; clearTimeout(messageCarte.t); if (t) messageCarte.t = setTimeout(function () { p.hidden = true; }, 3200); }
+  var ditCarte = '';
+  $('reecouter').addEventListener('click', function () { audio(); dis([FR(ditCarte)]); });
   function carte() {
     ecran('carte'); enVol = false; messageCarte('');
     var np = prochain(), l = etapes();
     titre(np >= l.length ? 'Toute la fête est allumée\u00a0!' : 'Où va Luz\u00a0?', age + ' ans');
     dessinePlace();
     if (np < l.length && dernier !== np) plusTard(function () { poseLuz(np); dernier = np; if (!CALME) SON.vole(); }, 500);
-    if (age === '4') plusTard(function () { dis([FR(np >= l.length ? 'Tous les lampions sont allumés\u00a0! Touche un stand pour y retourner.' : 'Touche le stand où Luz s’est posée.')]); }, 300);
+    if (age === '4') plusTard(function () { dis([FR(ditCarte = np >= l.length ? 'Tous les lampions sont allumés\u00a0! Touche un stand pour y retourner.' : 'Touche le stand où Luz s’est posée.')]); }, 300);
   }
   function choisitStand(el) {
     if (enVol || !el || tropTot()) return;
@@ -928,7 +931,7 @@
     $('continuer').className = valide ? 'gros' : 'gros clair'; $('rejouer').className = valide ? 'gros clair' : 'gros';
     h = ''; if (valide && !CALME) for (i = 0; i < 28; i++) h += '<i style="left:' + (2 + alea(96)) + '%;background:' + ['#e8423c', '#ffd23f', '#3f8fe0', '#3fae5a', '#ff7fb6', '#8a4fd0'][i % 6] + ';animation-delay:' + (alea(16) / 10) + 's;animation-duration:' + (2.6 + alea(16) / 10) + 's"></i>';
     $('confettis').innerHTML = h;
-    if (valide) { SON.fete(); dis([ES('¡Muy bien! ¡Adiós!')].concat(age === '4' ? [FR('Bravo\u00a0! Un lampion de plus s’allume.')] : [])); }
+    if (valide) { SON.fete(); dis([ES('¡Muy bien! ¡Adiós!')].concat(age === '4' ? [FR('Bravo\u00a0! Un lampion de plus s’allume. Touche le gros bouton pour continuer la fête.')] : [])); }
     else { SON.carte(); dis([ES('¡Otra vez!')].concat(age === '4' ? [FR('Presque\u00a0! Réécoute les mots, puis rejoue.')] : [])); }
   }
   $('finMots').addEventListener('click', function (e) { var b = e.target.closest('.vignette'); if (!b) return; audio(); SON.carte(); dis([ES(E.conArt(b.dataset.id))]); [].forEach.call($('finMots').children, function (x) { x.classList.toggle('lu', x === b); }); });

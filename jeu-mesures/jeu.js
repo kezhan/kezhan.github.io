@@ -131,7 +131,7 @@
     document.body.dataset.ecran = nom;
     ['accueil', 'atelier', 'jeu', 'fete'].forEach(function (k) { $('#' + k).hidden = k !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#redire').hidden = nom !== 'jeu';
+    $('#redire').hidden = nom !== 'jeu' && (age !== 4 || nom === 'accueil');   // à 4 ans, la carte et la fête se réécoutent aussi
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(a) { return memo.fait[age].indexOf(a.id) >= 0; }
@@ -142,12 +142,14 @@
     [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + M.ACT[a].length; });
     montrer('accueil');
   }
+  var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
+  function direHors(t) { hors = t; dire(t); }
   function choisirAge(a) {
     age = a; etablis = M.ACT[a]; document.body.dataset.age = a;
-    atelier();
-    dire(memo.fait[age].length ? 'Choisis un établi.' : 'Bienvenue dans mon atelier\u00a0! Touche le premier établi.');
+    atelier(null, true);
+    direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis un établi.') : 'Bienvenue dans mon atelier\u00a0! Touche le premier établi.');
   }
-  function atelier(nouveau) {
+  function atelier(nouveau, muet) {
     toutArreter(); jeu.d = null;
     var prochain = -1;
     etablis.forEach(function (a, i) { if (prochain < 0 && !estFait(a)) prochain = i; });
@@ -162,6 +164,7 @@
     $('#compte').textContent = memo.fait[age].length + ' / ' + etablis.length;
     $('#atelier .chef').innerHTML = D.castor(memo.fait[age].length === etablis.length ? 'joie' : '');
     montrer('atelier');
+    hors = prochain < 0 ? 'Tout est réussi\u00a0! Choisis un établi pour rejouer.' : 'Touche l’établi qui bouge.'; if (age === 4 && !muet) dire(hors);
   }
 
   /* ───────── un établi : cinq défis ───────── */
@@ -1049,7 +1052,7 @@
     montrer('fete');
     sons.bravo();
     var r = $('#fete .carton').getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + 40, 26);
-    dire('Bravo\u00a0! ' + (tout && !deja ? 'Tout l’atelier est terminé\u00a0!' : 'Établi réussi\u00a0!') + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0!' : ''));
+    direHors('Bravo\u00a0! ' + (tout && !deja ? 'Tout l’atelier est terminé\u00a0!' : 'Établi réussi\u00a0!') + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0!' : '') + (age === 4 && suivant >= 0 ? ' Touche le bouton rouge pour continuer.' : ''));
     if ($('#suivant')) $('#suivant').addEventListener('click', function () { audio(); lancer(suivant); });
     $('#encore').addEventListener('click', function () { audio(); lancer(jeu.i); });
     $('#versAtelier').addEventListener('click', function () { audio(); atelier(a.id); });
@@ -1064,7 +1067,10 @@
     audio(); lancer(+b.getAttribute('data-i'));
   });
   $('#maison').addEventListener('click', function () { audio(); if (document.body.dataset.ecran === 'atelier') accueil(); else atelier(); });
-  function redire() { audio(); if (jeu.d) dire(texte.className === 'aide' ? jeu.voix + ' ' + texte.textContent : texte.className ? texte.textContent : jeu.voix); }
+  function redire() {
+    if (document.body.dataset.ecran !== 'jeu') { audio(); dire(hors); return; }
+    audio(); if (jeu.d) dire(texte.className === 'aide' ? jeu.voix + ' ' + texte.textContent : texte.className ? texte.textContent : jeu.voix);
+  }
   $('#redire').addEventListener('click', redire); $('#tete').addEventListener('click', redire);
   function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
   $('#son').addEventListener('click', function () { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) { if (window.speechSynthesis) speechSynthesis.cancel(); } else { audio(); sons.plop(); } });

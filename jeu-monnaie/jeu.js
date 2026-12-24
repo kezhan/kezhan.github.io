@@ -106,7 +106,7 @@
   function montrer(ecran) {
     etat.ecran = ecran; document.body.dataset.ecran = ecran;
     ['accueil', 'carte', 'jeu'].forEach(function (id) { $('#' + id).hidden = id !== ecran; });
-    $('#maison').hidden = ecran === 'accueil'; $('#etoiles').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran !== 'jeu';
+    $('#maison').hidden = ecran === 'accueil'; $('#etoiles').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran !== 'jeu' && !(ecran === 'carte' && etat.age === 4);
     $('#maison').setAttribute('aria-label', ecran === 'jeu' ? 'Revenir aux étapes' : 'Revenir à l’accueil');
   }
   function icone(nom) {
@@ -130,7 +130,7 @@
         '<span class="etat">' + (fait ? D.etoile : ok ? '' : D.cadenas) + '</span></button></li>';
     }).join('');
     montrer('carte');
-    if (age === 4) dire('Choisis une étape.');
+    if (age === 4) dire(prochain < 0 ? 'Tout est réussi ! Choisis une étape pour rejouer.' : 'Touche l’étape entourée de jaune.');
   }
   function ouvrirEtape(k) {
     toutArreter();
@@ -428,7 +428,7 @@
     var s = $('#suite'); s.textContent = dernier ? 'Rejouer cette étape' : 'Étape suivante'; s.dataset.k = dernier ? k : k + 1;
     $('#bravo').hidden = false;
     son.fanfare(); fete.pluie(fini && !avant ? 70 : 36);
-    dire('Bravo ! Étape réussie. ' + e.retiens + (adresse ? ' Tu gagnes un paquet de cartes.' : ''), true);
+    dire('Bravo ! Étape réussie. ' + e.retiens + (adresse ? ' Tu gagnes un paquet de cartes.' : '') + (age === 4 && !dernier ? ' Touche le gros bouton pour continuer.' : ''), true);
     s.focus();
   }
 

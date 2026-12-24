@@ -420,3 +420,4 @@ button.reglage:disabled { box-shadow: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .nuage, .rayons-fete { animation: none; }
 }
+@media (max-width: 480px) { .barre:has(#reecouter:not([hidden])) .pastille { display: none; } }   /* à 4 ans, le bouton pour réécouter prend la place de l'âge */

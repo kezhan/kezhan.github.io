@@ -164,7 +164,7 @@
     $('#bravo').hidden = true; document.body.classList.remove('fin');
     $('#maison').hidden = nom !== 'jeu';
     $('#progres').hidden = nom !== 'jeu';
-    $('#redire').hidden = nom !== 'jeu' || !window.speechSynthesis;
+    $('#redire').hidden = nom !== 'jeu' && !(nom === 'carte' && etat.age === '4') || !window.speechSynthesis;
     document.body.classList.remove('ecoute'); attendre(350);
     reveil();
   }
@@ -196,7 +196,7 @@
     var tout = n === l.length;
     $('#carteTitre').textContent = T(tout ? 'Diplôme de petit docteur !' : 'Choisis ta mission');
     $('#carteTexte').textContent = tout ? 'Tu as réussi les ' + l.length + ' missions. Tu peux les rejouer quand tu veux.' : n + ' mission' + (n > 1 ? 's' : '') + ' réussie' + (n > 1 ? 's' : '') + ' sur ' + l.length + '.';
-    direSi4(tout ? 'Bravo, tu as ton diplôme de petit docteur ! Tu peux rejouer les missions.' : 'Choisis ta mission.');
+    direSi4(tout ? 'Bravo, tu as ton diplôme de petit docteur ! Tu peux rejouer les missions.' : etat.age === '4' ? 'Touche la mission entourée de jaune.' : 'Choisis ta mission.');
   }
 
   /* ───────────── une mission ───────────── */
@@ -268,7 +268,7 @@
     s.appendChild(document.createTextNode(T(manche.savoir)));
     $('#bulle').className = propre ? 'bravo' : 'presque';
     var b = $('#continuer'); b.hidden = false;
-    direSi4(texte);
+    direSi4(texte + ' Touche le gros bouton pour continuer.');
     plusTard(function () { try { b.focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 350);
   }
   function finMission() {
@@ -288,7 +288,7 @@
     $('#bravo').hidden = false; document.body.classList.add('fin'); attendre(600);
     son.fanfare();
     fete.gerbe(window.innerWidth * 0.3, window.innerHeight * 0.55, 60); fete.gerbe(window.innerWidth * 0.7, window.innerHeight * 0.55, 60);
-    direSi4('Bravo, mission réussie ! ' + m.retenir + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
+    direSi4('Bravo, mission réussie ! ' + m.retenir + (adresse ? ' Tu gagnes un paquet de cartes !' : '') + (suite ? ' Touche le gros bouton pour continuer.' : ''));
     plusTard(function () { try { (suite ? $('#suivante') : $('#versCarte')).focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 350);
   }
 

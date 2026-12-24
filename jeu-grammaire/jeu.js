@@ -268,7 +268,7 @@
     var a2 = $('#aide');
     if (premier) { a2.className = 'bien'; a2.innerHTML = '<b>' + (etat.age === 4 ? 'Bravo !' : 'Exact !') + '</b>' + h(q.bilan); a2.hidden = false; }
     else { a2.className = 'truc vu'; }
-    if (etat.age === 4) dire((premier ? 'Bravo ! ' : 'Oui ! ') + q.bilan, true);
+    if (etat.age === 4) dire((premier ? 'Bravo ! ' : 'Oui ! ') + q.bilan + (premier ? '' : ' Touche le bouton pour continuer.'), true);
     var suite = function () { if (fini()) finMission(); else poser(); };
     if (premier) plusTard(suite, etat.age === 4 ? 2100 : 1500);
     else { var c = $('#continuer'); c.hidden = false; c.onclick = function () { if (c.hidden) return; c.hidden = true; son.clic(); taire(); suite(); }; plusTard(function () { c.focus({ preventScroll: true }); }, 50); }
@@ -312,7 +312,7 @@
     $('#bravo').className = gagne ? 'gagne' : 'presque';
     (suivant ? $('#suivant') : $('#rejouer')).focus({ preventScroll: true });
     var tout = texte + ' À retenir : ' + m.retenir + (adresse ? ' Tu gagnes un paquet de cartes !' : '');
-    if (age === 4) dire(tout); else dernierDit = tout;
+    if (age === 4) dire(tout + (suivant ? ' Touche le gros bouton pour continuer.' : gagne ? '' : ' Touche le gros bouton pour recommencer.')); else dernierDit = tout;
   }
 
   /* ───────────── branchements ───────────── */

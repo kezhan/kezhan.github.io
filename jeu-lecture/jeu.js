@@ -180,7 +180,7 @@
     $('#lecon').hidden = true; $('#fin').hidden = true;
     $('#maison').hidden = ecran === 'accueil';
     $('#maison').setAttribute('aria-label', ecran === 'atelier' ? 'Revenir au plan de la fabrique' : 'Revenir à l’accueil');
-    $('#progres').hidden = ecran !== 'atelier'; $('#redire').hidden = ecran !== 'atelier';
+    $('#progres').hidden = ecran !== 'atelier'; $('#redire').hidden = ecran !== 'atelier' && !(ecran === 'plan' && etat.age === 4);
     if (ecran !== 'atelier') etat.exo = null;
   }
   function majSon() { $('#son').setAttribute('aria-pressed', String(!mem.son)); $('#son').setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
@@ -203,9 +203,10 @@
   function versPlan(parle) {
     montrer('plan'); dessinerPlan();
     var age = etat.age, reste = L.ETAPES[age].filter(function (e, n) { return !mem.fait[age][n]; }).length;
-    if (parle) dire(reste ? 'Choisis une machine.' : 'Toutes les machines tournent. Tu peux rejouer celle que tu veux !');
+    if (parle) dire(reste ? (age === 4 ? 'Touche la machine qui bouge.' : 'Choisis une machine.') : 'Toutes les machines tournent. Tu peux rejouer celle que tu veux !');
   }
 
+  function PUIS() { return etat.age === 4 ? ' Puis touche le gros bouton pour commencer.' : ''; }   // « C’est parti » ne se lit pas à 4 ans
   function ouvrirLecon(n) {
     var e = L.ETAPES[etat.age][n];
     etat.n = n;
@@ -213,7 +214,7 @@
     $('#leconNum').textContent = 'Machine ' + (n + 1); $('#leconTitre').textContent = typo(e.titre); $('#leconSigne').textContent = e.signe;
     $('#leconTexte').textContent = typo(L.affiche(e.lecon)); $('#partir span').textContent = 'C’est parti';
     $('#lecon').hidden = false; $('#partir').focus();
-    dire(e.lecon);
+    dire(e.lecon + PUIS());
   }
 
   /* ───────────── une étape ───────────── */
@@ -475,7 +476,7 @@
     $('#leconNum').textContent = 'Machine ' + (etat.n + 1) + ' · petite pause'; $('#leconTitre').textContent = typo('On souffle un peu !'); $('#leconSigne').textContent = e.signe;
     $('#leconTexte').textContent = typo(L.affiche(CHAUFFE + e.lecon)); $('#partir span').textContent = 'On reprend';
     $('#lecon').hidden = false; $('#partir').focus();
-    dire(CHAUFFE + e.lecon);
+    dire(CHAUFFE + e.lecon + PUIS());
   }
 
   /* ───────────── fin d'une étape : le paquet de cartes ───────────── */
@@ -498,7 +499,7 @@
     son.fanfare();
     var cs = ['#ffc93c', '#ff6b5e', '#3dbb7d', '#3aa7e8', '#fffaf0'];
     fete.gerbe(window.innerWidth * 0.3, window.innerHeight * 0.5, cs, 46, 9, true); fete.gerbe(window.innerWidth * 0.7, window.innerHeight * 0.5, cs, 46, 9, true);
-    dire($('#finTitre').textContent + ' ' + texte + ' À retenir : ' + liste[n].retiens);
+    dire($('#finTitre').textContent + ' ' + texte + ' À retenir : ' + liste[n].retiens + (age === 4 && !derniere ? ' Touche le gros bouton pour continuer.' : ''));
   }
 
   /* ───────────── branchements ───────────── */
@@ -520,8 +521,8 @@
     $('#partir').addEventListener('click', function () { if (tropTot()) return; son.clic(); demarrer(etat.n); });
     // une leçon ouverte par erreur se referme en touchant à côté du carton (pas pendant la pause « la machine a chauffé »)
     $('#lecon').addEventListener('click', function (ev) { if (ev.target !== this || etat.ecran !== 'plan' || tropTot() || Date.now() - leconDepuis < 1200) return; toutArreter(); this.hidden = true; });   // pas dans la seconde qui suit l'ouverture : un double toucher un peu lent ne doit pas la refermer
-    $('#maison').addEventListener('click', function () { if (tropTot()) return; son.clic(); if (etat.ecran === 'atelier') versPlan(false); else montrer('accueil'); });
-    $('#redire').addEventListener('click', function () { if (etat.exo && $('#bulle').dataset.ton !== 'bravo') dire($('#bulle').dataset.ton === 'aide' ? dernier : etat.exo.dit); });
+    $('#maison').addEventListener('click', function () { if (tropTot()) return; son.clic(); if (etat.ecran === 'atelier') versPlan(etat.age === 4); else montrer('accueil'); });
+    $('#redire').addEventListener('click', function () { if (etat.ecran === 'plan') dire(dernier); else if (etat.exo && $('#bulle').dataset.ton !== 'bravo') dire($('#bulle').dataset.ton === 'aide' ? dernier : etat.exo.dit); });
     $('#rivette').addEventListener('click', function () { if (etat.exo && $('#bulle').dataset.ton !== 'bravo') dire($('#bulle').dataset.ton === 'aide' ? dernier : etat.exo.dit); });
     $('#son').addEventListener('click', function () {
       mem.son = !mem.son; noter(); majSon(); majVoix();
