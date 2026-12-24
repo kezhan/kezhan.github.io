@@ -59,7 +59,7 @@ h1 span, .panneau h2 span { color: var(--or); }
 
 /* le menu : une rangée de cartes, comme les planches d'une palissade */
 #menu .titre { margin-bottom: auto; }
-#missions { --c: calc(var(--u) * 7.4); display: grid; grid-template-columns: repeat(9, var(--c)); gap: calc(var(--u) * .55); justify-content: center; flex: none; }
+#missions { --c: min(calc(var(--u) * 7.4), calc((100vw - var(--u) * 7) / 9)); display: grid; grid-template-columns: repeat(9, var(--c)); gap: calc(var(--u) * .55); justify-content: center; flex: none; }
 .mis { position: relative; width: var(--c); padding: calc(var(--u) * .35) calc(var(--u) * .35) calc(var(--u) * .4); border-radius: calc(var(--u) * 1); background: var(--papier); color: var(--encre); display: flex; flex-direction: column; align-items: center; gap: .1em; box-shadow: 0 4px 0 var(--ombre); transition: transform .12s; }
 .mis img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--u) * .7); background: #a9d8ee; }
 .mis span { font-size: calc(var(--u) * 1.12); font-weight: 800; line-height: 1; min-height: 2em; display: flex; align-items: center; text-align: center; }
