@@ -45,8 +45,8 @@ async function ouvrir(nav, base, o) {
   var ctx = await nav.newContext({ viewport: { width: t[0], height: t[1] }, deviceScaleFactor: o.dpr || 1, hasTouch: !!t[2], reducedMotion: o.calme ? 'reduce' : 'no-preference' });
   var page = await ctx.newPage(), erreurs = [];
   page.on('pageerror', function (e) { erreurs.push('pageerror : ' + e.message); });
-  page.on('console', function (m) { if (m.type() === 'error') erreurs.push('console.error : ' + m.text()); });
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.abort(); });
+  page.on('console', function (m) { if (m.type() === 'error' && !(o.sansPaquet && /Failed to load resource/.test(m.text()))) erreurs.push('console.error : ' + m.text()); });
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.fulfill({ status: 200, contentType: 'text/css', body: '' }); });      // pas de réseau pendant les essais
   if (o.sansPaquet) await page.route(/paquet\.js/, function (r) { r.abort(); });
   if (o.init) await page.addInitScript(o.init);
   if (o.memo !== undefined) await page.addInitScript(function (m) { if (!sessionStorage.getItem('pose')) { localStorage.setItem('pompiers-v1', m); sessionStorage.setItem('pose', '1'); } }, o.memo);
@@ -113,7 +113,7 @@ function controleDansLaPage(MIN) {
 }
 var vues = 0;
 async function controle(page, ou) {
-  await page.evaluate(function () { return Promise.all(document.getAnimations().filter(function (a) { return a.effect && a.effect.getComputedTiming().iterations !== Infinity; }).map(function (a) { return a.finished.catch(function () {}); })); });
+  await page.evaluate(function () { return Promise.all(document.getAnimations().filter(function (a) { return a.effect && a.effect.getComputedTiming().iterations !== Infinity; }).map(function (a) { return a.finished.catch(function () {}); }).concat([new Promise(function (r) { setTimeout(r, 30); })])).then(function () {}); });
   var pb = await page.evaluate(controleDansLaPage, MIN);
   ok(pb.length === 0, page.nom + ' — ' + ou + ' : ' + pb.slice(0, 4).join(' | '));
   ok(page.erreurs.length === 0, page.nom + ' — ' + ou + ' : ' + page.erreurs.join(' | ')); page.erreurs.length = 0;
@@ -152,7 +152,7 @@ async function jouerManche(page, ou, clavier) {
     }
   } else if (s.sorte === 'echelle') {
     var dir = function (a) { return clavier ? page.keyboard.press({ h: 'ArrowUp', b: 'ArrowDown', g: 'ArrowLeft', d: 'ArrowRight' }[a]) : appuyer(page, '.manette[data-a="' + a + '"]'); };
-    if (s.arbres > 1 && s.pos !== s.vaA) { for (k = 0; k < 6; k++) await dir('h'); await fauteAttendue('mauvais arbre'); }
+    if (s.arbres > 1 && s.pos !== s.vaA) { for (k = 0; k <= s.haut; k++) await dir('h'); await fauteAttendue('mauvais arbre'); }
     for (k = 0; k < 60; k++) {
       await jusqua(page, async function () { return !(await sol(page)).anim; }, ou + ' descente du chat');
       if ((await etat(page)).gagnee) break;
@@ -304,9 +304,10 @@ async function scenes(nav, base) {
 (async function () {
   var serveur = await servir(), base = 'http://127.0.0.1:' + serveur.address().port, nav = await chromium.launch();
   try {
-    for (var t = 0; t < TAILLES.length; t++) await toutJouer(nav, base, TAILLES[t], false);
-    if (!option('taille') && !SEUL) { await toutJouer(nav, base, [1366, 768, false], true); if (!VITE) await scenes(nav, base); }
-    if (option('scenes')) await scenes(nav, base);
+    if (option('clavier')) await toutJouer(nav, base, [1366, 768, false], true);
+    else for (var t = 0; t < TAILLES.length; t++) await toutJouer(nav, base, TAILLES[t], false);
+    if (!option('taille') && !option('clavier') && !SEUL) { await toutJouer(nav, base, [1366, 768, false], true); if (!VITE) await scenes(nav, base); }
+    if (option('scenes') && (option('taille') || option('clavier') || SEUL)) await scenes(nav, base);
   } catch (e) { ok(false, 'arrêt : ' + (e && e.stack || e)); }
   await nav.close(); serveur.close();
   dit('\n' + faits + ' contrôles, ' + echecs.length + ' échec' + (echecs.length > 1 ? 's' : ''));

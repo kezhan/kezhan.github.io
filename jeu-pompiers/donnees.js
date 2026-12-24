@@ -470,7 +470,7 @@
     retenir: 'Je me baisse sous la fumée, je sors, je ferme les portes, je vais au point de rassemblement. On appelle le 18 dehors.',
     manches: [
       { t: 'choix', img: 'fumee', txt: 'La fumée est chaude : elle monte. Où trouve-t-on l’air le plus frais ?', options: [
-        { img: 'baisser', mot: 'Près du sol : je me baisse', ok: 1 },
+        { mot: 'Près du sol : je me baisse', ok: 1 },
         { mot: 'En hauteur : je monte sur une chaise', aide: 'Non : la fumée monte et s’accumule au plafond. L’air respirable est en bas.' },
         { mot: 'C’est partout pareil', aide: 'Non : la fumée chaude monte. L’air le plus frais est près du sol.' }],
         savoir: 'La fumée est le plus grand danger d’un incendie. On avance baissé, le nez près du sol.' },

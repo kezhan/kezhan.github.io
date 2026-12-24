@@ -285,7 +285,7 @@
       jeu.S = { faits: {}, nb: nb, k: 0, objs: objs };
       scene.innerHTML = '<svg class="piece" viewBox="0 0 120 100" role="group" aria-label="' + attr(p.nom) + '">' + D.TRAIT.replace('"3"', '"1.1"') + D.FOND[d.piece] + (d.mode === 'ranger' ? D.etagere(p.haut[0], p.haut[1]) : '') + '</g>' +
         '<g class="ranges"></g>' + objs.map(function (o) {
-          return '<g class="objet" data-id="' + o.id + '" tabindex="0" role="button" aria-label="' + attr(o.mot) + '" transform="translate(' + o.x + ' ' + o.y + ')"><rect class="zone" width="' + o.s + '" height="' + o.s + '" rx="3"/>' +
+          return '<g class="objet" data-id="' + o.id + '" tabindex="0" role="button" aria-label="' + attr(o.mot) + '" transform="translate(' + o.x + ' ' + o.y + ')"><rect class="zone" x="-.7" y="-.7" width="' + (o.s + 1.4) + '" height="' + (o.s + 1.4) + '" rx="3"/>' +
             '<g transform="scale(' + o.s / 100 + ')">' + D.TRAIT + G[o.img] + '</g></g></g>';
         }).join('') + '</svg>';
       bas.innerHTML = '<div class="compte"><span class="points"></span><b></b></div>';
@@ -346,11 +346,13 @@
     fin: function () { var S = jeu.S; if (S) { cancelAnimationFrame(S.raf); clearInterval(S.pas); } },
     dessine: function () {
       var S = jeu.S, sv = $('svg', scene); if (!sv) return;
-      var w = S.w = scene.clientWidth, h = S.h = scene.clientHeight, t = S.t = borne(Math.min(w, h) * 0.2, 60, 120), sol = h * 0.86, ph = Math.min(h * 0.48, w * 0.5), e = ph / 150;
+      var w = S.w = scene.clientWidth, h = S.h = scene.clientHeight, t = S.t = borne(Math.min(w, h) * 0.27, 66, 130), sol = h * 0.86, ph = Math.min(h * 0.48, w * 0.5), e = ph / 150;
       S.px = w * 0.03; S.py = h - ph - 4; S.mx = S.px + 75 * e; S.my = S.py + 104 * e; S.lg = ph * 0.34;
       sv.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
       var s = D.R(0, 0, w, n(sol), '#d7eefb', 0, D.T) + D.R(0, n(sol), w, n(h - sol), '#c9cfd4', 0, D.T) + D.L('M0 ' + n(sol) + 'H' + w, 'rgba(0,0,0,.15)', 2);
-      s += D.R(n(w * 0.3), n(sol - h * 0.5), n(w * 0.72), n(h * 0.5), '#e9c7a8', 0, D.T) + D.L('M' + n(w * 0.3) + ' ' + n(sol - h * 0.5) + 'H' + w, '#c99a74', 3);
+      s += D.R(n(w * 0.3), n(sol - h * 0.52), n(w * 0.72), n(h * 0.52), '#f0c9b0', 0, D.T) + D.R(n(w * 0.3), n(sol - h * 0.52), n(w * 0.72), n(h * 0.035), K.rouge2, 0, D.T);
+      [0.4, 0.68].forEach(function (f) { s += D.R(n(w * f), n(sol - h * 0.36), n(w * 0.22), n(h * 0.36), '#d9453c', 4, D.T) + D.L('M' + n(w * f) + ' ' + n(sol - h * 0.24) + 'h' + n(w * 0.22) + 'M' + n(w * f) + ' ' + n(sol - h * 0.12) + 'h' + n(w * 0.22), 'rgba(255,255,255,.35)', 2); });
+      s += D.nuage(w * 0.05, h * 0.02, Math.min(w, h) / 420, '#fff');
       S.cibles.forEach(function (c) {
         s += '<g class="cible' + (c.vie ? '' : ' eteinte') + '" data-i="' + c.i + '" transform="translate(' + n(c.fx * w + c.dx) + ' ' + n(c.fy * h) + ')"' + (c.vie ? ' tabindex="0" role="button" aria-label="Flamme en carton"' : '') + '>' + T.lance.flamme(c, t) + '</g>';
       });
@@ -360,7 +362,7 @@
       sv.innerHTML = s;
     },
     flamme: function (c, t) {
-      if (!c.vie) return '<g opacity=".8">' + D.nuage(-t * 0.4, -t * 0.45, t / 125, '#fff') + '</g>';
+      if (!c.vie) return '<g opacity=".9">' + D.nuage(-t * 0.4, -t * 0.45, t / 125, '#fff') + '</g>' + D.L('M' + n(-t * 0.16) + ' 0l' + n(t * 0.12) + ' ' + n(t * 0.12) + 'l' + n(t * 0.22) + ' ' + n(-t * 0.26), K.vert, Math.max(4, t * 0.07));
       var k = (0.5 + c.vie / 6) * t / 100, zone = '<circle class="zone" r="' + n(Math.max(26, t * 0.55)) + '"/>';
       return zone + D.L('M0 ' + n(t * 0.3) + 'V' + n(t * 0.62), K.bois2, Math.max(4, t * 0.07)) + D.R(n(-t * 0.22), n(t * 0.6), n(t * 0.44), n(t * 0.08), K.bois2, 3, D.T) +
         '<g transform="translate(' + n(-50 * k) + ' ' + n(-56 * k) + ') scale(' + n(k * 100) / 100 + ')">' + D.TRAIT + D.P(D.FLAMME, K.orange) + D.P(D.COEUR, K.jaune, D.T) + D.C(42, 66, 3.2, K.noir, D.T) + D.C(58, 66, 3.2, K.noir, D.T) + D.L('M44 74q6 5 12 0', K.noir, 2.5) + '</g></g>';
@@ -397,11 +399,11 @@
   };
 
   /* ───────── echelle : garer le camion sous le bon arbre, monter la grande échelle jusqu'au chat ───────── */
+  var HAUT = 4;                                                        // le nombre de crans de la grande échelle
   T.echelle = {
     debut: function (d) {
       var arbres = M.melange(d.arbres === 1 ? [0] : [0, 1, 2], jeu.rnd), S = jeu.S = { n: d.arbres, pos: 0, L: 0, chats: [], cible: 0, anim: false };
-      for (var i = 0; i < d.chats; i++) S.chats.push({ a: arbres[i], h: 2 + Math.floor(jeu.rnd() * 4), etat: 'haut' });
-      if (d.arbres === 1) S.chats[0].h = 3 + Math.floor(jeu.rnd() * 3);
+      for (var i = 0; i < d.chats; i++) S.chats.push({ a: arbres[i], h: 2 + Math.floor(jeu.rnd() * (HAUT - 1)), etat: 'haut' });
       S.pos = d.arbres === 1 ? 0 : arbres[d.arbres - 1];             // le camion part sous un arbre sans chat
       scene.innerHTML = '<svg class="plein" role="img" aria-label="Le chat dans l’arbre"></svg>';
       function b(a, nom) { return '<button type="button" class="rond manette" data-a="' + a + '" aria-label="' + nom + '">' + fleche(a) + '</button>'; }
@@ -411,26 +413,26 @@
     },
     dessine: function () {
       var S = jeu.S, sv = $('svg', scene); if (!sv) return;
-      var w = scene.clientWidth, h = scene.clientHeight, sol = h * 0.9, u = Math.min((sol - h * 0.06) / 6.7, w / (S.n === 1 ? 5 : 8.6)), s;
+      var w = scene.clientWidth, h = scene.clientHeight, sol = h * 0.9, u = Math.min((sol - h * 0.04) / (HAUT + 1.55), w / (S.n === 1 ? 4.4 : 8.6)), s;
       sv.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-      function ax(i) { return S.n === 1 ? w * 0.62 : w * (0.27 + 0.27 * i) + u * 0.5; }
-      s = D.R(0, 0, w, n(sol), '#d7eefb', 0, D.T) + D.R(0, n(sol), w, n(h - sol), '#a9db8c', 0, D.T) + D.C(n(w * 0.1), n(h * 0.14), n(u * 0.5), K.jaune, D.T);
+      function ax(i) { return S.n === 1 ? w * 0.62 : w * (0.31 + 0.27 * i); }
+      s = D.R(0, 0, w, n(sol), '#d7eefb', 0, D.T) + D.R(0, n(sol), w, n(h - sol), '#a9db8c', 0, D.T) + D.C(n(w * 0.08), n(h * 0.12), n(u * 0.42), K.jaune, D.T) + D.nuage(w * 0.2, h * 0.02, u / 90, '#fff');
       for (var i = 0; i < S.n; i++) {
-        var x = ax(i), haut = sol - 5.7 * u;
-        s += '<g class="arbre" data-i="' + i + '"><rect class="zone" x="' + n(x - 1.6 * u) + '" y="' + n(haut - u) + '" width="' + n(2.6 * u) + '" height="' + n(sol - haut + u) + '"/>' + D.R(n(x - u * 0.2), n(haut), n(u * 0.4), n(sol - haut), K.bois2, 4);
-        for (var l = 2; l <= 5; l++) s += D.L('M' + n(x) + ' ' + n(sol - l * u + u * 0.12) + 'L' + n(x - u * 1.15) + ' ' + n(sol - l * u), K.bois2, n(Math.max(4, u * 0.16))) + D.C(n(x + u * 0.5), n(sol - l * u - u * 0.1), n(u * 0.42), K.vert, D.T);
-        s += D.C(n(x), n(haut - u * 0.1), n(u * 0.85), K.vert) + D.C(n(x - u * 0.7), n(haut + u * 0.35), n(u * 0.55), K.vert) + D.C(n(x + u * 0.75), n(haut + u * 0.3), n(u * 0.6), K.vert) + '</g>';
+        var x = ax(i), haut = sol - (HAUT + 0.75) * u;
+        s += '<g class="arbre" data-i="' + i + '"><rect class="zone" x="' + n(x - 1.65 * u) + '" y="0" width="' + n(2.5 * u) + '" height="' + n(h) + '"/>' + D.R(n(x - u * 0.22), n(haut), n(u * 0.44), n(sol - haut), K.bois2, 4);
+        for (var l = 2; l <= HAUT; l++) s += D.L('M' + n(x) + ' ' + n(sol - l * u + u * 0.14) + 'L' + n(x - u * 1.45) + ' ' + n(sol - l * u), K.bois2, n(Math.max(4, u * 0.16))) + D.C(n(x + u * 0.45), n(sol - l * u - u * 0.1), n(u * 0.4), K.vert, D.T);
+        s += D.C(n(x), n(haut - u * 0.05), n(u * 0.8), K.vert) + D.C(n(x - u * 0.6), n(haut + u * 0.35), n(u * 0.5), K.vert) + D.C(n(x + u * 0.62), n(haut + u * 0.3), n(u * 0.52), K.vert) + '</g>';
       }
       // le camion et sa grande échelle, garés juste sous la branche
-      var lx = ax(S.pos) - u * 0.95, ty = sol - u * 0.95, top = sol - (S.L ? S.L + 0.02 : 1.25) * u, e = u / 100;
-      s += D.L('M' + n(lx - u * 0.17) + ' ' + n(ty) + 'V' + n(top) + 'M' + n(lx + u * 0.17) + ' ' + n(ty) + 'V' + n(top), K.gris2, n(Math.max(3, u * 0.07)));
-      for (var y = ty - u * 0.2; y > top + 2; y -= u * 0.3) s += D.L('M' + n(lx - u * 0.17) + ' ' + n(y) + 'h' + n(u * 0.34), K.gris2, n(Math.max(2.5, u * 0.06)));
-      s += '<g transform="translate(' + n(lx - u * 1.05) + ' ' + n(sol - u * 1.02) + ') scale(' + n(e * 150) / 100 + ' ' + n(e * 130) / 100 + ')">' + D.TRAIT + D.R(6, 40, 64, 36, K.rouge, 4) + D.R(66, 30, 28, 46, K.rouge, 6) + D.R(74, 37, 15, 15, K.ciel, 3) + D.R(74, 20, 10, 10, K.bleu, 4) +
+      var e = u * 0.019, lx = ax(S.pos) - u * 1.1, ty = sol - 48 * e, top = sol - (S.L ? S.L + 0.02 : 1.3) * u;
+      s += D.L('M' + n(lx - u * 0.2) + ' ' + n(ty) + 'V' + n(top) + 'M' + n(lx + u * 0.2) + ' ' + n(ty) + 'V' + n(top), K.gris2, n(Math.max(3, u * 0.08)));
+      for (var y = ty - u * 0.2; y > top + 2; y -= u * 0.3) s += D.L('M' + n(lx - u * 0.2) + ' ' + n(y) + 'h' + n(u * 0.4), K.gris2, n(Math.max(2.5, u * 0.06)));
+      s += '<g transform="translate(' + n(lx - 38 * e) + ' ' + n(sol - 88 * e) + ') scale(' + n(e * 1000) / 1000 + ')">' + D.TRAIT + D.R(6, 40, 64, 36, K.rouge, 4) + D.R(66, 30, 28, 46, K.rouge, 6) + D.R(74, 37, 15, 15, K.ciel, 3) + D.R(74, 20, 10, 10, K.bleu, 4) +
         D.R(6, 60, 88, 6, K.jaune, 0, D.T) + D.C(26, 78, 10, K.noir) + D.C(26, 78, 4, K.gris, D.T) + D.C(74, 78, 10, K.noir) + D.C(74, 78, 4, K.gris, D.T) + '</g></g>';
       S.chats.forEach(function (c, k) {
-        var cx, cy, t = u * 0.92;
-        if (c.etat === 'haut') { cx = ax(c.a) - u * 0.95; cy = sol - c.h * u; } else if (c.etat === 'pris') { cx = lx; cy = top; } else { cx = w - u * (0.8 + k * 1.05); cy = sol + u * 0.1; }
-        s += '<g class="minou' + (c.etat === 'haut' && k === S.cible ? ' appelle' : '') + '" transform="translate(' + n(cx - t / 2) + ' ' + n(cy - t * 0.93) + ') scale(' + n(t) / 100 + ')">' + D.TRAIT + G.chat + '</g></g>';
+        var cx, cy, t = u * 1.15;
+        if (c.etat === 'haut') { cx = ax(c.a) - u * 1.1; cy = sol - c.h * u; } else if (c.etat === 'pris') { cx = lx; cy = top; } else { cx = u * (0.75 + k * 1.2); cy = sol + u * 0.12; }
+        s += '<g transform="translate(' + n(cx - t / 2) + ' ' + n(cy - t * 0.93) + ') scale(' + n(t) / 100 + ')"><g class="minou' + (c.etat === 'haut' && k === S.cible ? ' appelle' : '') + '">' + D.TRAIT + G.chat + '</g></g></g>';
       });
       sv.innerHTML = s;
     },
@@ -442,7 +444,7 @@
         if (p === S.pos || S.n === 1) { sons.tic(); secoue(bouton); return; }
         S.pos = p; S.L = 0; sons.roule();
       } else if (a === 'h') {
-        if (S.L >= 5) {
+        if (S.L >= HAUT) {
           if (S.pos !== c.a) faute('Le chat n’est pas dans cet arbre. Avance le camion sous le bon arbre.', bouton); else sons.tic();
           return;
         }
@@ -463,7 +465,7 @@
       var a = { ArrowUp: 'h', ArrowDown: 'b', ArrowLeft: 'g', ArrowRight: 'd' }[ev.key]; if (!a || ev.target === btnSuite) return false;
       this.action(a, d, $('.manette[data-a="' + a + '"]', bas)); return true;
     },
-    solution: function () { var S = jeu.S, c = S.chats[S.cible] || {}; return { sorte: 'echelle', arbres: S.n, pos: S.pos, L: S.L, vaA: c.a, vaL: c.h, anim: S.anim }; }
+    solution: function () { var S = jeu.S, c = S.chats[S.cible] || {}; return { sorte: 'echelle', arbres: S.n, pos: S.pos, L: S.L, vaA: c.a, vaL: c.h, anim: S.anim, haut: HAUT }; }
   };
 
   /* ───────── plan : tracer le chemin d'évacuation, case par case, sans traverser la fumée ───────── */
@@ -557,7 +559,7 @@
     missions.forEach(function (x, i) { if (suivant < 0 && !estFait(x) && ouvert(i)) suivant = i; });
     var tout = nb === missions.length && !deja, g = grade(), promu = !deja && g.rang > avant;
     var titre = tout ? 'Toute la caserne te dit bravo\u00a0!' : 'Mission réussie\u00a0!';
-    $('#fete').innerHTML = '<div class="carton"><div class="chef">' + D.svg(D.tete('joie')) + '</div><div class="etoiles" aria-label="' + e + ' étoile' + (e > 1 ? 's' : '') + ' sur 3">' + [1, 2, 3].map(function (x) { return '<i' + (x <= e ? '' : ' class="vide"') + '>★</i>'; }).join('') + '</div>' +
+    $('#fete').innerHTML = '<div class="carton' + (offert ? ' plein' : '') + '"><div class="chef">' + D.svg(D.tete('joie')) + '</div><div class="etoiles" aria-label="' + e + ' étoile' + (e > 1 ? 's' : '') + ' sur 3">' + [1, 2, 3].map(function (x) { return '<i' + (x <= e ? '' : ' class="vide"') + '>★</i>'; }).join('') + '</div>' +
       '<h2>' + titre + '</h2>' + (promu ? '<p class="promu">Tu deviens <b>' + g.nom + '</b>\u00a0!</p>' : '') + '<p class="retenir"><b>À retenir\u00a0:</b> ' + m.retenir + '</p>' +
       (offert ? '<div class="cadeau"><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><p><b>' + nb + ' missions réussies\u00a0!</b>' +
         (paquet ? ' Tu gagnes un paquet de cartes.</p><a class="btn or" href="' + paquet + '">Ouvrir mon paquet</a>' : ' Quel beau travail\u00a0!</p>') + '</div>' : '') +

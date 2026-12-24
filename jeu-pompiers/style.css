@@ -178,6 +178,7 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
 .plein { position: absolute; inset: 0; border-radius: calc(var(--u) * 2.4); overflow: hidden; touch-action: none; box-shadow: var(--ombre); background: #fff; }
 .zone { fill: transparent; stroke: none; }
 .objet, .cible, .arbre, .case { cursor: pointer; outline: none; }
+.trace { pointer-events: none; }
 .objet:hover .zone { fill: rgba(255, 255, 255, .28); }
 .objet:focus-visible .zone, .cible:focus-visible .zone { stroke: var(--bleu2); stroke-width: 1.2; fill: rgba(255, 255, 255, .3); } .cible:focus-visible .zone { stroke-width: 4; }
 .objet.non, .case.non { animation: non2 .45s; transform-box: fill-box; } @keyframes non2 { 30% { opacity: .35; } 60% { opacity: 1; } 80% { opacity: .5; } }
@@ -198,6 +199,7 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
 .carton { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1); max-width: min(96%, calc(var(--u) * 78)); max-height: 100%; padding: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 2.6); border-radius: calc(var(--u) * 3.4); background: var(--papier); box-shadow: 0 calc(var(--u) * .9) 0 var(--bord), var(--ombre); text-align: center; }
 .carton .chef { width: calc(var(--u) * 14); height: calc(var(--u) * 14); flex: none; animation: saute 1.2s ease-in-out infinite; }
 .etoiles { display: flex; gap: calc(var(--u) * 1); font-size: max(30px, calc(var(--u) * 6)); line-height: 1; color: var(--jaune); text-shadow: 0 3px 0 var(--jaune2); } .etoiles i { font-style: normal; animation: pop .6s cubic-bezier(.3, 1.7, .5, 1) both; } .etoiles i:nth-child(2) { animation-delay: .15s; transform: translateY(-18%); } .etoiles i:nth-child(3) { animation-delay: .3s; }
+.carton.plein { gap: calc(var(--u) * .7); padding-top: calc(var(--u) * 1.4); padding-bottom: calc(var(--u) * 1.8); } .carton.plein .chef { width: calc(var(--u) * 9); height: calc(var(--u) * 9); } .carton.plein .etoiles { font-size: max(26px, calc(var(--u) * 4.6)); }
 .etoiles i.vide { color: #eadccd; text-shadow: none; }
 .carton h2 { font-size: max(24px, calc(var(--u) * 4.6)); font-weight: 800; color: var(--rouge2); line-height: 1.25; }
 .carton > p { font-size: max(15px, calc(var(--u) * 2.2)); font-weight: 500; line-height: 1.22; }
@@ -228,7 +230,7 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
   .legende { flex-direction: column; align-items: flex-start; gap: 6px; }
   .carton { flex-direction: row; flex-wrap: wrap; justify-content: center; padding: 8px 18px 12px; gap: 4px 14px; max-width: 96%; } .carton .chef { width: 58px; height: 58px; } .carton h2, .carton > p, .suite { flex-basis: 100%; } .carton > .promu { flex-basis: auto; } .suite { margin-top: 2px; }
   .enseigne .dit { display: none; } .porte .dessin { width: calc(var(--u) * 11); height: calc(var(--u) * 11); }
-  .mission { padding-top: 6px; padding-bottom: 5px; } .fronton .chef { width: 44px; height: 44px; } #caserne { gap: 6px; }
+  .mission { padding-top: 6px; padding-bottom: 5px; } .fronton .chef { width: 44px; height: 44px; } #caserne { gap: 6px; } #missions { max-width: 100%; gap: 7px; }
 }
 /* ───────── écran debout ───────── */
 @media (orientation: portrait) {
