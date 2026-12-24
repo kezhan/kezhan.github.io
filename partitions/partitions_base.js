@@ -216,7 +216,7 @@
   }
   // Une chanson bien jouée (deux étoiles au moins) pose un paquet dans l'album des Cartes des sciences de l'enfant :
   // ../cartes/paquet.js le fait (absent, la chanson se joue sans), et le bouton de la bannière emmène l'ouvrir.
-  document.head.appendChild(document.createElement('script')).src = '../cartes/paquet.js';
+  if (!window.Paquet) document.head.appendChild(document.createElement('script')).src = '../cartes/paquet.js';
   function paquet() {
     var adresse = window.Paquet ? window.Paquet.donner(niveau < 3 ? '4' : '7') : '';
     return adresse ? '<p><a class="paquet" href="' + adresse + '">🎁 Tu gagnes un paquet de cartes</a></p>' : '';
@@ -230,6 +230,7 @@
     bravo.innerHTML = '<p class="etoiles" aria-label="' + etoiles + ' sur 3">' + '<i>★</i>'.repeat(etoiles) + '<i class="vide">★</i>'.repeat(3 - etoiles) + '</p><b>' + (!rythme ? 'Bravo !' : etoiles > 1 ? 'Gagné !' : 'Presque !') + '</b><p>' +
       (rythme ? (ratees ? justes + ' notes sur ' + etapes.length + ' en rythme.' : 'Toutes les notes en rythme.') + (etoiles > 1 ? '' : ' Écoute la chanson, puis recommence.') :
         ratees ? justes + ' notes sur ' + etapes.length + ' du premier coup.' : 'Toutes les notes du premier coup.') + '</p>' + (etoiles >= 2 ? paquet() : '');
+    if (window.Points) Points.feter(bravo, etoiles, rythme, niveau, etapes.length);
     bravo.hidden = false;
   }
 

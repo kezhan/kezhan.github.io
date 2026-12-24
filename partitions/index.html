@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
-<link rel="stylesheet" href="partitions.css?v=n10">
+<link rel="stylesheet" href="partitions.css?v=n11">
+<link rel="stylesheet" href="points.css?v=n11">
 </head>
 <body class="accueil">
 <main>
@@ -102,5 +103,7 @@
   choix('rayon', 'francais', function (r) { document.querySelectorAll('.tuiles li').forEach(function (l) { l.hidden = l.getAttribute('data-rayon') !== r; }); });
 })();
 </script>
+<script src="../cartes/paquet.js"></script>
+<script src="points.js?v=n11"></script>
 </body>
 </html>

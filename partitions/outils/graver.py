@@ -26,7 +26,7 @@ class Faute(Exception):
 
 
 def version():
-    return os.environ.get('VERSION') or 'n10'
+    return os.environ.get('VERSION') or 'n11'
 
 
 # ---------------------------------------------------------------- lire la notation (un petit morceau de LilyPond, hauteurs absolues)
@@ -657,6 +657,7 @@ def page(S):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <link rel="stylesheet" href="partitions.css?v=%(v)s">
 <link rel="stylesheet" href="niveaux.css?v=%(v)s">
+<link rel="stylesheet" href="points.css?v=%(v)s">
 <script src="versions.js?v=%(v)s"></script>
 </head>
 <body class="chanson">
@@ -685,6 +686,8 @@ def page(S):
 </main>
 <script>window.CHANSON = %(donnees)s;</script>
 <script src="oreille.js?v=%(v)s"></script>
+<script src="../cartes/paquet.js"></script>
+<script src="points.js?v=%(v)s"></script>
 <script src="niveaux.js?v=%(v)s"></script>
 <script>Versions.jeu();</script>
 </body>

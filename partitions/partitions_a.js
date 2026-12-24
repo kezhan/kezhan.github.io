@@ -360,7 +360,7 @@
   }
   // Une chanson bien jouée (deux étoiles au moins) pose un paquet dans l'album des Cartes des sciences de l'enfant :
   // ../cartes/paquet.js le fait (absent, la chanson se joue sans), et le bouton de la bannière emmène l'ouvrir.
-  document.head.appendChild(document.createElement('script')).src = '../cartes/paquet.js';
+  if (!window.Paquet) document.head.appendChild(document.createElement('script')).src = '../cartes/paquet.js';
   function paquet() {
     var adresse = window.Paquet ? window.Paquet.donner(niveau < 3 ? '4' : '7') : '';
     return adresse ? '<p><a class="paquet" href="' + adresse + '">🎁 Tu gagnes un paquet de cartes</a></p>' : '';
@@ -374,7 +374,7 @@
       (rythme ? (ratees ? justes + ' notes sur ' + etapes.length + ' en rythme.' : 'Toutes les notes en rythme.') + (etoiles > 1 ? '' : ' Écoute la chanson, puis recommence.') :
         ratees ? justes + ' notes sur ' + etapes.length + ' du premier coup.' : 'Toutes les notes du premier coup.') + '</p>' + (etoiles >= 2 ? paquet() : '');
     bravo.className = 'bravo';
-    if (!rythme) { if (clic) { clic.close(); clic = null; } bravo.innerHTML = mots; bravo.hidden = false; return; }
+    if (!rythme) { if (clic) { clic.close(); clic = null; } bravo.innerHTML = mots; if (window.Points) Points.feter(bravo, etoiles, rythme, niveau, etapes.length); bravo.hidden = false; return; }
     var avant = record(etoiles), gagne = etoiles > 1, neige = '', i;
     for (i = 0; i < 18; i++) neige += '<s style="left:' + (i * 5.7 + 1) + '%;--y:' + (i * 37 % 90 + 3) + '%;--t:' + (i * 13 % 9 + 7) + 's;--d:' + (i * 7 % 5 + 5) + 'px"></s>';
     bravo.className = 'bravo fete' + (gagne ? ' gagne' : '');
@@ -383,6 +383,7 @@
       '<p class="choix"><button class="encore" type="button"><span aria-hidden="true">🥁</span> Encore !</button>' + (gagne ? '' : '<button class="reecouter" type="button"><span aria-hidden="true">▶</span> Écouter</button>') + '</p></div></div>';
     bravo.querySelector('.encore').addEventListener('click', function () { aJouer(true); });
     if (!gagne) bravo.querySelector('.reecouter').addEventListener('click', jouer);
+    if (window.Points) Points.feter(bravo, etoiles, rythme, niveau, etapes.length);
     bravo.hidden = false;
     if (clic) carillon(etoiles);
   }

@@ -65,7 +65,7 @@ window.Scene = (function () {
     if (!oui) { feuille.scrollTop = 0; clavier.hidden = true; }
   }
   S.debut = function (quoi) {   // 'ecouter', 'atoi' ou 'rythme'
-    veiller(true); ligne = null;
+    veiller(true); ligne = null; if (window.Points) Points.commencer();
     doc.body.classList.toggle('ecoute', quoi === 'ecouter');
     if (quoi === 'rythme') { plein(false); return; }   // ce mode a sa propre mise en page, avec le sapin
     plein(true); clavier.hidden = quoi !== 'ecouter'; feuille.scrollTop = 0; dire();
