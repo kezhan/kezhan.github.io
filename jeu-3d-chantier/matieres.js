@@ -53,13 +53,13 @@ export function preparer(scene) {
   const fait = new Map(), noeuds = [];
   scene.traverse(o => { if (o.isMesh) noeuds.push(o); });
   for (const o of noeuds) {
-    let g = fait.get(o.geometry.uuid);
+    const cle = o.geometry.uuid + o.scale.x; let g = fait.get(cle);
     if (!g) {
       const p = o.geometry.attributes.position, n = p.count, f = new Float32Array(n * 3), e = o.scale.x, c = o.position;
       for (let i = 0; i < n; i++) { f[i * 3] = p.getX(i) * e + c.x; f[i * 3 + 1] = p.getY(i) * e + c.y; f[i * 3 + 2] = p.getZ(i) * e + c.z; }
       g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(f, 3));
       for (const k of ['normal', 'color']) g.setAttribute(k, o.geometry.attributes[k]);
-      g.setIndex(o.geometry.index); g.computeBoundingSphere(); g.computeBoundingBox(); fait.set(o.geometry.uuid, g);
+      g.setIndex(o.geometry.index); g.computeBoundingSphere(); g.computeBoundingBox(); fait.set(cle, g);
     }
     o.geometry = g; o.scale.set(1, 1, 1); o.position.set(0, 0, 0); o.updateMatrix();
   }

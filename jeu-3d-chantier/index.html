@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le grand chantier en 3D</title>
+<meta name="description" content="Un jeu en 3D pour construire une école, de la terre nue jusqu’au toit : conduire la pelleteuse, le camion-benne, la bétonnière, le rouleau et la grue, et découvrir le levier, la rampe, la poulie et le contrepoids.">
+<meta name="theme-color" content="#f8b013">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="charge">
+
+<canvas id="toile" aria-label="Le chantier en 3D : les engins et l’école en construction"></canvas>
+
+<main>
+  <section id="charge" class="panneau">
+    <p class="sur">Les engins démarrent…</p>
+    <h1>Le grand <span>chantier</span></h1>
+    <div class="barreCharge" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100"><i id="avance"></i></div>
+  </section>
+
+  <section id="sansgl" class="panneau" hidden>
+    <h1>Le grand <span>chantier</span></h1>
+    <p class="histoire" id="sTexte">Oh&nbsp;! Cet appareil ne sait pas dessiner le chantier en 3D. Essaie avec une autre tablette ou un autre navigateur.
+      En attendant, plein d’autres jeux t’attendent&nbsp;!</p>
+    <div class="choix"><a class="grand" href="../jeux/">← Retour aux jeux</a></div>
+  </section>
+
+  <section id="accueil" class="panneau bas" hidden>
+    <div class="titre">
+      <h1>Le grand <span>chantier</span></h1>
+      <p class="histoire">Conduis les engins et construis une école, de la terre nue jusqu’au toit&nbsp;!</p>
+    </div>
+    <div class="ages">
+      <button type="button" class="age" data-age="4"><img alt="" id="imgAge4"><span><b>4 ans</b><small>Je conduis les engins</small></span></button>
+      <button type="button" class="age" data-age="7"><img alt="" id="imgAge7"><span><b>7 ans</b><small>Je soulève des tonnes</small></span></button>
+    </div>
+  </section>
+
+  <section id="menu" class="panneau bas" hidden>
+    <div class="titre">
+      <h2>Mon <span>chantier</span></h2>
+      <p class="histoire" id="mPhrase"></p>
+    </div>
+    <div id="missions"></div>
+    <div class="choix petit"><button type="button" id="bAge">Changer d’âge</button><button type="button" id="bSavoir" hidden>Ce que je sais</button></div>
+  </section>
+
+  <div id="hud" hidden>
+    <div id="mission">
+      <div id="mImage"><img alt="" id="mPhoto"></div>
+      <div class="txt" aria-live="polite">
+        <span id="mNum"></span>
+        <p id="mTexte"></p>
+        <div id="compteur" aria-hidden="true"></div>
+      </div>
+      <button type="button" id="redire" aria-label="Réécouter la consigne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.500 8.500 0 0 1 0 12" fill="none"/></svg></button>
+    </div>
+    <div id="jauge" hidden><b id="jTitre"></b><div class="piste"><i id="jBarre"></i><u id="jLimite"></u></div><span id="jTexte"></span></div>
+    <div id="plan" hidden></div>
+    <div id="balance" hidden></div>
+    <p id="aide" role="status" hidden></p>
+    <button type="button" id="bAide" aria-label="Demander de l’aide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.5a3 3 0 1 1 4.600 2.500c-1 .7-1.600 1.200-1.600 2.500" fill="none"/><circle cx="12" cy="17.800" r=".6"/><circle cx="12" cy="12" r="10" fill="none"/></svg></button>
+    <div id="commandes">
+      <div id="cGauche"></div>
+      <div id="cMilieu"></div>
+      <div id="cDroite"></div>
+    </div>
+  </div>
+
+  <section id="bravo" class="fenetre" role="dialog" aria-modal="true" aria-labelledby="bTitre" hidden>
+    <div class="carte">
+      <figure id="bCadre"><img id="bImage" alt=""></figure>
+      <div class="texte">
+        <p class="sur" id="bSur">Mission réussie&nbsp;!</p>
+        <h2 id="bTitre">À retenir</h2>
+        <p id="bFait"></p>
+        <p id="bPaquet" hidden><a class="grand or" id="bLien" href="../cartes/">Ouvrir mon paquet de cartes</a></p>
+        <button type="button" class="grand" id="bSuite">Continuer</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz" class="fenetre" role="dialog" aria-modal="true" aria-labelledby="qQuestion" hidden>
+    <div class="carte quiz">
+      <p class="sur">Question de chantier</p>
+      <h2 id="qQuestion"></h2>
+      <div id="qChoix"></div>
+      <p id="qAide" class="conseil" role="status" hidden></p>
+      <button type="button" class="grand" id="qSuite" hidden>Continuer</button>
+    </div>
+  </section>
+
+  <section id="savoir" class="fenetre" role="dialog" aria-modal="true" aria-labelledby="vTitre" hidden>
+    <div class="carte quiz">
+      <h2 id="vTitre">Ce que je sais déjà</h2>
+      <ul id="vFaits"></ul>
+      <button type="button" class="grand" id="vFermer">Fermer</button>
+    </div>
+  </section>
+</main>
+
+<nav id="barre">
+  <a id="retour" href="../jeux/">← Jeux</a>
+  <button type="button" id="maison" aria-label="Revenir aux missions" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L12 4l9 7.500M5.500 10v10h13V10M10 20v-5.500h4V20" fill="none"/></svg></button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg></button>
+</nav>
+
+<script src="../cartes/paquet.js"></script>
+<script nomodule>document.getElementById('charge').hidden = true; document.getElementById('sansgl').hidden = false;</script>
+<script type="module" src="jeu.js"></script>
+</body>
+</html>
