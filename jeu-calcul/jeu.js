@@ -591,7 +591,7 @@
   var pl = $('#plateau'); pl.addEventListener('pointerdown', baisse); pl.addEventListener('pointermove', mouvement); pl.addEventListener('pointerup', leve); pl.addEventListener('pointercancel', leve);
   window.addEventListener('keydown', function (e) {
     if (etat.ecran !== 'jeu' || !etat.pas || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (etat.pas.t === 'clavier' && !etat.verrou) { if (/^\d$/.test(e.key)) taper(e.key); else if (e.key === 'Backspace') taper('e'); else if (e.key === 'Enter' && !(e.target.closest && e.target.closest('button'))) taper('ok'); }
+    if (etat.pas.t === 'clavier' && !etat.verrou) { if (/^\d$/.test(e.key)) taper(e.key); else if (e.key === 'Backspace') taper('e'); else if (e.key === 'Enter' && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); taper('ok'); } }   // sans quoi la même frappe presse aussi « Continuer »
     else if (etat.pas.t === 'saut' && !etat.verrou && /^Arrow(Left|Right)$/.test(e.key)) placerDragon(etat.position + (e.key === 'ArrowLeft' ? -1 : 1));
   });
   var attente = 0;
