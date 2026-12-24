@@ -9,6 +9,10 @@
 <meta name="theme-color" content="#2b1d12">
 <link rel="preload" href="lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="lib/three-gltf.min.js">
+<link rel="modulepreload" href="jeu.js">
+<link rel="modulepreload" href="monde.js">
+<link rel="preload" href="modeles/decor.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/vivants.entree.glb.gz" as="fetch" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-ecran="charge">
@@ -39,7 +43,7 @@
     <h1>Les secrets <span>de la pyramide</span></h1>
     <p id="chargeTxt">Le soleil se lève sur le Nil…</p>
     <div class="jauge"><i id="jauge"></i></div>
-    <button type="button" id="recharger" class="gros" hidden>Recharger la page</button>
+    <button type="button" id="recharger" class="gros" hidden>Réessayer</button>
   </section>
 
   <section id="sansgl" class="plein" hidden>
