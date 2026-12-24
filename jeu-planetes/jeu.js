@@ -12,8 +12,8 @@
   // Jupiter 139 820, Saturne 116 460, Uranus 50 724, Neptune 49 244 (valeurs NASA arrondies).
   var A = {
     soleil: { nom: 'le Soleil', court: 'Soleil', r: 100,
-      f4: 'Le Soleil est une étoile. Il nous donne la lumière et la chaleur.',
-      f7: 'Le Soleil est une étoile : une énorme boule de gaz très chaude. Il est environ 109 fois plus large que la Terre.' },
+      f4: 'Le Soleil est une étoile. Il nous donne la lumière et la chaleur. Ne le regarde jamais en face : il abîme les yeux.',
+      f7: 'Le Soleil est une étoile : une énorme boule de gaz très chaude, environ 109 fois plus large que la Terre. Ne le regarde jamais en face : il abîme les yeux.' },
     mercure: { nom: 'Mercure', court: 'Mercure', r: 40,
       f4: 'Mercure est la plus petite planète. C’est la plus proche du Soleil.',
       f7: 'Mercure est la plus petite planète et la plus proche du Soleil. Elle en fait le tour en 88 jours seulement.' },
@@ -58,7 +58,7 @@
   var M4 = [
     { type: 'trouve', cible: 'soleil', choix: ['terre', 'soleil', 'lune'], img: ['fusee', 'soleil', 'doigt'],
       t: 'Où est le Soleil ?', d: 'Touche le Soleil : ta fusée y va !',
-      bravo: 'Oui, c’est le Soleil ! C’est une étoile : elle nous donne la lumière et la chaleur.', visite: ['soleil'] },
+      bravo: 'Oui, c’est le Soleil ! C’est une étoile : elle nous donne la lumière et la chaleur. En vrai, ne le regarde jamais en face : il abîme les yeux.', visite: ['soleil'] },
     { type: 'trouve', cible: 'terre', choix: ['mars', 'lune', 'terre'], img: ['fusee', 'terre', 'doigt'],
       t: 'Où est la Terre ?', d: 'Touche la Terre, notre planète.',
       bravo: 'Oui, c’est la Terre, notre planète ! Elle est bleue à cause de l’eau des océans.', visite: ['terre'] },
@@ -77,21 +77,21 @@
     { type: 'jour', depart: 250, img: ['tourne', 'jour', 'nuit'], visite: [],
       etapes: [
         { h: 12, tol: 45, t: 'Fais le jour !', d: 'Tourne la Terre : mets la maison en face du Soleil.', ok: 'Il fait jour ! La maison est en face du Soleil.' },
-        { h: 0, tol: 45, t: 'Fais la nuit !', d: 'Tourne encore la Terre : cache la maison du Soleil.', ok: 'Il fait nuit.' }],
+        { h: 0, tol: 45, t: 'Fais la nuit !', d: 'Tourne encore la Terre : mets la maison dans l’ombre, dos au Soleil.', ok: 'Il fait nuit.' }],
       bravo: 'Bravo ! La Terre tourne comme une toupie. Face au Soleil, il fait jour. Dos au Soleil, il fait nuit.' },
     { type: 'trouve', cible: 'jupiter', choix: ['mars', 'jupiter', 'terre'], r: { jupiter: 112, terre: 44, mars: 34 }, img: ['fusee', 'jupiter', 'doigt'], ech: 'taille2',
       t: 'Où est Jupiter ?', d: 'Touche la plus grosse planète.',
       bravo: 'Oui, c’est Jupiter, la plus grosse des planètes ! Sa tache rouge est une tempête géante.', visite: ['jupiter'] },
     { type: 'range', critere: 'taille', items: ['lune', 'mars', 'terre', 'jupiter'], r: { lune: 32, mars: 46, terre: 62, jupiter: 96 }, img: ['petitGrand', 'glisse'], ech: 'taille2',
       t: 'Du plus petit au plus grand', d: 'Glisse chaque astre dans le rond à sa taille.',
-      bravo: 'Bravo ! Jupiter est si grosse qu’on pourrait y ranger plus de mille Terres.', visite: [] },
+      bravo: 'Bravo ! Jupiter est énorme : il faudrait plus de mille Terres pour faire une boule aussi grosse.', visite: [] },
     { type: 'poussee', img: ['fusee', 'lune'], ech: 'lancer',
       t: 'Envoie la fusée sur la Lune !', d: 'Choisis la poussée : petite, moyenne ou grande.',
       bravo: 'Bravo, la fusée est sur la Lune ! La Terre attire tout vers elle : c’est la gravité. Il faut pousser fort pour partir… mais pas trop !', visite: [] }
   ];
   var M7 = [
     { type: 'range', critere: 'soleil', items: ['mercure', 'venus', 'terre', 'mars'], img: ['soleil', 'glisse'], ech: 'ordre',
-      t: 'Les quatre planètes de roche', d: 'Range-les de la plus proche du Soleil à la plus lointaine : glisse chaque planète sur son orbite.',
+      t: 'Les quatre planètes de roche', d: 'Range-les de la plus proche du Soleil à la plus lointaine : glisse chaque planète sur son orbite, son chemin autour du Soleil.',
       bravo: 'Mercure, Vénus, la Terre et Mars : ce sont les quatre planètes rocheuses, les plus proches du Soleil.', visite: ['mercure', 'venus', 'terre', 'mars'] },
     { type: 'lancer', niveau: 'lune', img: ['fusee', 'lune'], ech: 'lancer',
       t: 'Cap sur la Lune !', d: 'Tire la flèche pour viser et régler la force, puis décolle. Attention : la Terre attire ta fusée et courbe sa route.',
@@ -101,7 +101,7 @@
       bravo: 'Jupiter et Saturne sont des géantes de gaz. Uranus et Neptune sont des géantes de glace.', visite: ['jupiter', 'saturne', 'uranus', 'neptune'] },
     { type: 'jour', depart: 250, img: ['tourne', 'jour', 'nuit'], visite: ['soleil'],
       etapes: [
-        { h: 12, tol: 20, t: 'Mets la maison à midi', d: 'Fais tourner la Terre : à midi, la maison est juste en face du Soleil.', ok: 'Il est midi : le Soleil est au plus haut dans le ciel de la maison.' },
+        { h: 12, tol: 20, t: 'Mets la maison à midi', d: 'Fais tourner la Terre : à midi, la maison est juste en face du Soleil.', ok: 'Il est midi au soleil : c’est le moment où il est le plus haut dans le ciel.' },
         { h: 0, tol: 20, t: 'Et maintenant, minuit', d: 'À minuit, la maison tourne le dos au Soleil.', ok: 'Il est minuit.' }],
       bravo: 'Ce n’est pas le Soleil qui tourne autour de nous : c’est la Terre qui tourne sur elle-même, un tour en 24 heures.' },
     { type: 'lancer', niveau: 'saturne', img: ['fusee', 'jupiter', 'saturne'], ech: 'lancer',
@@ -115,7 +115,7 @@
     { type: 'phases', depart: 300, img: ['lune', 'glisse'], visite: [],
       etapes: [
         { phi: 180, t: 'Fais une pleine Lune', d: 'Déplace la Lune autour de la Terre. Le Soleil éclaire toujours une moitié de la Lune : où la placer pour voir toute sa face éclairée ?', ok: 'Pleine Lune ! Depuis la Terre, on voit toute la face éclairée.' },
-        { phi: 0, t: 'Fais une nouvelle Lune', d: 'Où placer la Lune pour ne voir que sa face sombre ?', ok: 'Nouvelle Lune : elle nous montre sa face sombre.' }],
+        { phi: 0, t: 'Fais une nouvelle Lune', d: 'Où placer la Lune pour ne voir que sa moitié dans l’ombre ?', ok: 'Nouvelle Lune : la moitié éclairée est de l’autre côté, on ne la voit pas.' }],
       bravo: 'La Lune ne change pas de forme : selon sa place, on voit plus ou moins sa moitié éclairée. En vrai, elle passe un peu au-dessus ou en dessous de la ligne Terre-Soleil : c’est pour cela qu’il n’y a pas d’éclipse chaque mois.' },
     { type: 'phases', depart: 200, img: ['lune', 'glisse'], visite: [],
       etapes: [
@@ -127,7 +127,7 @@
       bravo: 'Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune ! Pour t’en souvenir : « Me Voici Tout Mouillé, J’ai Suivi Un Nuage ».', visite: [] },
     { type: 'lancer', niveau: 'uranus', img: ['fusee', 'uranus'], ech: 'lancer',
       t: 'Le grand voyage', d: 'Jupiter et Saturne attirent toutes les deux ta fusée. Trouve la route jusqu’à Uranus !',
-      bravo: 'Mission réussie ! Voyager 2 est la seule sonde à avoir survolé Uranus, en 1986, puis Neptune, en 1989.', visite: [] }
+      bravo: 'Mission réussie ! La sonde Voyager 2 a été la première à survoler Uranus, en 1986, puis Neptune, en 1989.', visite: [] }
   ];
 
   /* ───────────────────────── sons (Web Audio) et voix ───────────────────────── */
@@ -370,9 +370,9 @@
       ], { duration: 1300, delay: 250 + i * 220, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both' }).onfinish = fin;
     });
   }
-  var avantJournal = null;
+  var avantJournal = null, avantDit = '';
   function ouvrirJournal() {
-    avantJournal = document.activeElement;
+    avantJournal = document.activeElement; avantDit = dernierDit;
     var n = compte();
     $('#journalTitre').textContent = 'Journal de bord : ' + n + ' sur ' + CARNET.length;
     $('#pages').innerHTML = CARNET.map(function (k) {
@@ -382,10 +382,10 @@
     }).join('');
     $('#fiche').innerHTML = n ? '<p class="invite">Touche un autocollant pour écouter ce que tu as découvert.</p>' : '<p class="invite">Ton journal est vide. Pars en mission pour gagner des autocollants !</p>';
     $('#journal').hidden = false; $('#fermer').focus();
-    if (window.speechSynthesis) speechSynthesis.cancel();
+    dire($('#fiche').textContent);
   }
   function fermerJournal() {
-    $('#journal').hidden = true; if (window.speechSynthesis) speechSynthesis.cancel();
+    $('#journal').hidden = true; dernierDit = avantDit;   // « Réécouter » redit la consigne, pas la fiche if (window.speechSynthesis) speechSynthesis.cancel();
     if (avantJournal && avantJournal.focus) avantJournal.focus();
   }
   $('#pages').addEventListener('click', function (e) {
@@ -922,7 +922,7 @@
       if (adresse) { lien.href = adresse; lien.hidden = false; }
       else { noteP.textContent = 'Ton paquet de cartes d’aujourd’hui est déjà dans ton album. Reviens demain pour en gagner un autre !'; noteP.hidden = false; }
     }
-    dire('Mission accomplie, capitaine ! ' + txt + (adresse ? ' Tu as gagné un paquet de cartes des sciences.' : '') + ' Ton journal de bord compte ' + n + ' autocollants.');
+    dire('Mission accomplie, capitaine ! ' + txt + (adresse ? ' Tu as gagné un paquet de cartes des sciences.' : noteP.hidden ? '' : ' ' + noteP.textContent) + ' Ton journal de bord compte ' + n + ' autocollants.');
     setTimeout(function () { var p = versEcran(600, 120); eclats(p.x, p.y, 20); }, 300);
   }
 
