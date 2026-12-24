@@ -240,6 +240,7 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
 @media (max-width: 760px), (orientation: portrait) and (max-width: 1100px) {
   #retour { padding: 0 12px; font-size: 15px; }
   #barre { gap: 6px; } #progres { padding: 5px 8px; }
+  #progres.long { flex-wrap: wrap; justify-content: center; gap: 0 2px; padding: 3px 10px; width: 96px; box-sizing: content-box; } #progres.long li { flex: 0 0 18px; height: 18px; aspect-ratio: auto; line-height: 0; } #progres.long li svg { display: block; width: 18px; height: 18px; }      /* huit étoiles : deux rangées de quatre */
   #accueil { grid-template-columns: 1fr; align-content: safe center; gap: clamp(16px, 2.4vh, 30px); padding-top: 62px; }
   body[data-ecran="accueil"] .sol { bottom: -42vh; }   /* la piste reste sous le texte d'accueil */
   #heros { max-width: min(100%, 44vh); }

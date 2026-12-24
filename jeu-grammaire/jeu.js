@@ -213,6 +213,7 @@
   }
   function majProgres() {
     var r = etat.regle, s = '', i, ol = $('#progres');
+    $('#progres').classList.toggle('long', r.total > 5);
     for (i = 0; i < r.total; i++) s += '<li class="' + (i < etat.resultats.length ? (etat.resultats[i] ? 'or' : 'aidee') : i === etat.resultats.length ? 'ici' : '') + '">' + G.etoile('et') + '</li>';
     ol.setAttribute('aria-label', etat.premiers + ' réussies du premier coup, il en faut ' + r.objectif + ' sur ' + r.total);
     ol.innerHTML = s;
