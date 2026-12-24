@@ -112,8 +112,8 @@ V.tableau = function (d, ou) {
   if (d.mode === 'options') ok(d.options.length === 3 && Object.keys(d.options.reduce(function (s, x) { s[x] = 1; return s; }, {})).length === 3, ou + ' : trois réponses différentes');
   if (d.verif[0] === 'porte') ok(d.options[d.rep] === A.fr('Porte ' + v[k].porte) && d.dit.indexOf(v[k].ville) > 0, ou + ' : porte');
   if (d.verif[0] === 'heure') ok(d.rep === k && d.dit.indexOf(A.fr(A.heure(v[k].h))) > 0, ou + ' : heure');
-  if (d.verif[0] === 'retard') { var m = v[k].h + v[k].retard; ok(v[k].retard > 0 && d.options[d.rep] === Math.floor(m / 60) + ' h ' + ('0' + m % 60).slice(-2) && Math.floor(m / 60) > Math.floor(v[k].h / 60), ou + ' : retard (on doit passer l\'heure)'); ok(v.filter(function (x) { return x.retard; }).length === 1, ou + ' : un seul retard'); }
-  if (d.verif[0] === 'attente') { var att = v[k].h - d.heure; ok(att > 0 && att < 60 && d.options[d.rep] === att + ' minutes' && v.every(function (x) { return !x.retard; }), ou + ' : attente ' + att); }
+  if (d.verif[0] === 'retard') { var m = v[k].h + v[k].retard; ok(v[k].retard > 0 && d.options[d.rep] === A.fr(Math.floor(m / 60) + ' h ' + ('0' + m % 60).slice(-2)) && Math.floor(m / 60) > Math.floor(v[k].h / 60), ou + ' : retard (on doit passer l\'heure)'); ok(v.filter(function (x) { return x.retard; }).length === 1, ou + ' : un seul retard'); }
+  if (d.verif[0] === 'attente') { var att = v[k].h - d.heure; ok(att > 0 && att < 60 && d.options[d.rep] === A.fr(att + ' minutes') && v.every(function (x) { return !x.retard; }), ou + ' : attente ' + att); }
   if (d.verif[0] === 'dernier') { var dep = v.map(A.vraiDepart), max = Math.max.apply(null, dep); ok(dep.indexOf(max) === d.rep && dep.lastIndexOf(max) === d.rep && d.rep !== v.length - 1, ou + ' : le dernier à partir doit être unique, et pas la dernière ligne'); ok(v.filter(function (x) { return x.retard; }).length === 2, ou + ' : deux retards'); }
 };
 V.vent = function (d, ou) {

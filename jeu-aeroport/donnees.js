@@ -7,7 +7,7 @@
 
   /* ───────── petits outils ───────── */
   // apostrophes courbes et espaces insécables avant ! ? : ; (on écrit les textes simplement, ceci les met en forme)
-  function fr(s) { return String(s).replace(/'/g, '\u2019').replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
+  function fr(s) { return String(s).replace(/'/g, '\u2019').replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) h (\d)/g, '$1\u00a0h\u00a0$2').replace(/(\d) (minutes|mètres|m\b|km\b)/g, '$1\u00a0$2'); }
   function alea(g) {                         // un hasard qui se répète : même graine, mêmes défis
     var a = (g >>> 0) + 0x9e3779b9;
     return function () { a |= 0; a = a + 0x6d2b79f5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
