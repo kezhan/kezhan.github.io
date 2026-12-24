@@ -314,6 +314,7 @@ body[data-age="4"] .carton .mot { display: none; } body[data-age="4"] .carton .p
   .nom { font-size: 34px; } .n-pays { font-size: 34px; } .n-regions, .n-lieux { font-size: 27px; }
 }
 
+@media (max-width: 400px) { #progres { gap: 2px; padding: 0; } #progres li { width: 13px; height: 13px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

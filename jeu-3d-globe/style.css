@@ -226,6 +226,9 @@ body[data-saisons] #bulle { bottom: calc(var(--bas) + var(--u) * 2.6 + 52px); } 
   .histoire { margin-bottom: .4em; }
   .sceau { width: calc(var(--u) * 9); height: calc(var(--u) * 9); }
 }
+/* petits téléphones : le titre reste entre les deux boutons, le passeport s'ouvre sous la barre */
+@media (orientation: landscape) and (max-width: 760px) and (max-height: 480px) { h1 { font-size: calc(var(--u) * 4.4); } }
+@media (orientation: portrait) and (max-width: 400px) and (max-height: 700px) { #accueil .sur { display: none; } .carte.livre { margin-top: 48px; max-height: calc(100vh - 70px); } .livre .tete { gap: .5em; } .livre .tete h2 { font-size: 21px; line-height: 1.05; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important; }
 }

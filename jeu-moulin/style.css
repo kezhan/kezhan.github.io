@@ -298,6 +298,8 @@ body[data-age="7"] .sacs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .grains i { width: 13px; height: 18px; }
 }
 
+/* petit téléphone couché : le nom de la mission en entier, sans son niveau */
+@media (orientation: landscape) and (max-width: 760px) and (max-height: 480px) { .pastille.en-jeu i { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .vedette .ailes, .rayons-fete, .ble, .nuage { animation: none !important; }

@@ -293,6 +293,7 @@ body[data-mode="libre"] #coup-de-pouce { display: none; }
   #cartes[data-n="5"] .points, #cartes[data-n="6"] .points { gap: 3px; } #cartes[data-n="5"] .points i, #cartes[data-n="6"] .points i { width: 9px; height: 9px; }
 }
 @media (max-width: 520px) {
+  #fil { gap: 0; }
   #bandeau { padding: 6px 8px 6px 10px; gap: 6px; flex-wrap: wrap; justify-content: center; align-content: center; }
   #bandeau .etoiles i { width: 22px; height: 22px; }
   #bandeau p { flex-basis: 60%; }
@@ -348,6 +349,8 @@ body[data-mode="libre"] #coup-de-pouce { display: none; }
   .carte .choix { margin-top: 8px; }
 }
 
+/* petit téléphone couché : les six établis sur une seule rangée */
+@media (orientation: landscape) and (max-width: 760px) and (max-height: 480px) { .pas { width: 44px; } #fil { gap: 0; } #cartes { gap: 7px; } #cartes[data-n="6"] .atelier, #cartes[data-n="5"] .atelier { width: calc((100vw - 60px) / var(--n, 6) - 6px); max-width: 118px; padding: 6px 2px 8px; } #cartes .atelier b { font-size: 13px; } #cartes .points { gap: 2px; } #cartes .points i { width: 9px; height: 9px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }

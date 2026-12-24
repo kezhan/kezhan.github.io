@@ -144,4 +144,6 @@ body[data-age="4"] #mImage { width: calc(var(--u) * 7.6); height: calc(var(--u) 
   #missions { --c: min(calc(var(--u) * 7.8), 10vw); } #aide { max-width: calc(100vw - var(--b) * 3); } .carte.quiz { gap: calc(var(--u) * .5); }
   #plan { top: calc(var(--haut) + var(--u) * .7 + 52px); width: calc(var(--u) * 19); }
 }
+/* petit téléphone couché : le plan s'ouvre sous la consigne, sans cacher le bouton pour réécouter */
+@media (orientation: landscape) and (max-width: 760px) and (max-height: 480px) { #plan { top: calc(var(--haut) + 92px); } }
 @media (prefers-reduced-motion: reduce) { .grand.or, .mis.suivante, #bAide.appelle, .cmd.montre, .action.montre, .engin.montre, .carte, #mission.neuve { animation: none; } .cmd.montre, .action.montre { box-shadow: 0 0 0 4px #fff, 0 5px 0 4px #a8720a; } }
