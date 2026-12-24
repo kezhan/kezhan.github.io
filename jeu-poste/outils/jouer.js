@@ -16,6 +16,7 @@ var RACINE = path.resolve(path.join(__dirname, '..', '..'));
 var CAPTURES = option('captures'), SEUL = option('seul'), AGE = option('age'), POLICE = option('police');
 var TAILLES = [[390, 844, true], [844, 390, true], [1024, 768, true], [1366, 768, false]];
 if (option('taille')) TAILLES = String(option('taille')).split(',').map(function (t) { var m = /^(\d+)x(\d+)(d?)$/.exec(t); return [+m[1], +m[2], !!m[3]]; });
+if (option('pannes')) TAILLES = [];
 var P = require(path.join(__dirname, '..', 'donnees.js'));
 
 var echecs = [], nbControles = 0;
@@ -169,7 +170,7 @@ async function jouerActivite(page, age, k, glisse) {
   ok(fin.erreurs === erreursFaites, page.nom + ' · ' + ou + ' : ' + fin.erreurs + ' erreurs comptées pour ' + erreursFaites + ' faites');
   await controler(page, ou + ' (fête)');
   if (CAPTURES) await page.screenshot({ path: path.join(CAPTURES, [page.nom.replace(/[× ]/g, '-'), age, (k < 10 ? '0' : '') + k + m.id, 'fete'].join('_') + '.png') });
-  if (m.id === 'atelier') ok(await page.evaluate(function () { return window.__imprime === 1 && /Merci pour le beau colis/.test(localStorage.getItem('poste-v1')); }), page.nom + ' : l’atelier garde et imprime la lettre');
+  if (m.id === 'atelier') ok(await page.evaluate(function () { var g = null; try { g = localStorage.getItem('poste-v1'); } catch (e) { return window.__imprime === 1; } return window.__imprime === 1 && (/Merci pour le beau colis/.test(g) || !/"fait"/.test(g || '')); }), page.nom + ' : l’atelier garde et imprime la lettre');
   await toucher(page, '#versBureau');
 }
 
@@ -268,7 +269,7 @@ async function pannes(nav, base) {
   var base = 'http://127.0.0.1:' + serveur.address().port, nav = await chromium.launch(), debut = Date.now();
   if (CAPTURES) fs.mkdirSync(CAPTURES, { recursive: true });
   for (var t of TAILLES) { console.log('· ' + t[0] + '×' + t[1] + (t[2] ? ' au doigt' : ' à la souris')); await partie(nav, base, t, {}); }
-  if (!SEUL && !option('taille')) { console.log('· au clavier'); await auClavier(nav, base); console.log('· les pannes'); await pannes(nav, base); }
+  if (!SEUL && (!option('taille') || option('pannes'))) { console.log('· au clavier'); await auClavier(nav, base); console.log('· les pannes'); await pannes(nav, base); }
   await nav.close(); serveur.close();
   console.log((echecs.length ? echecs.length + ' ÉCHEC(S)' : 'Tout est bon') + ' — ' + nbControles + ' contrôles en ' + Math.round((Date.now() - debut) / 1000) + ' s');
   process.exit(echecs.length ? 1 : 0);

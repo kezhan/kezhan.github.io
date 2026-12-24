@@ -249,9 +249,9 @@
     plan: function (M, st) {
       var a = M.adr;
       return { bas: '<div class="ref">' + env({ cl: 'adresse', l: [a.qui, a.num + ' ' + a.rue, a.cp + ' ' + a.ville], timbre: 1 }) + '</div>', scene: function (W, H) {
-        var enLigne = W > H * 1.5, w = Math.floor(enLigne ? Math.min((W - 72) / 12, (H - 40) / 1.9, 84) : Math.min((W - 18) / 4, ((H - 20) / 3 - 40) / 1.9, 84));
+        var enLigne = W > H * 1.5, serre = enLigne && W < 640, w = Math.floor(enLigne ? Math.min((W - (serre ? 46 : 104)) / 12, (H - 40) / 1.9, 84) : Math.min((W - 18) / 4, ((H - 20) / 3 - 40) / 1.9, 84));
         function cote(r, nums) { return '<div class="cote">' + nums.map(function (n) { var i = r * 10 + n; return '<button type="button" class="opt mais num' + (st.faux[i] ? ' faux' : '') + '" data-i="' + i + '" data-k="o' + i + '"' + (st.faux[i] ? ' disabled' : '') + ' aria-label="' + attr(n + ' ' + P.RUES[r]) + '"><span class="im">' + D.maison(MURS[(r + 1) % 5], TOITS[r]) + '</span><b class="ini">' + n + '</b></button>'; }).join('') + '</div>'; }
-        return '<div class="plan' + (enLigne ? ' ligne' : '') + '" style="--cw:' + w + 'px">' + P.RUES.map(function (rue, r) { return '<div class="rue">' + cote(r, P.COTES.impair) + '<div class="voie"><b>' + rue + '</b></div>' + cote(r, P.COTES.pair) + '</div>'; }).join('') + '</div>';
+        return '<div class="plan' + (enLigne ? ' ligne' : '') + (serre ? ' serre' : '') + '" style="--cw:' + w + 'px">' + P.RUES.map(function (rue, r) { return '<div class="rue">' + cote(r, P.COTES.impair) + '<div class="voie"><b>' + rue + '</b></div>' + cote(r, P.COTES.pair) + '</div>'; }).join('') + '</div>';
       } };
     },
     image: function (M, st) { return { bas: optsHTML(M, st), scene: function (W, H) { return '<div class="grand" style="--cw:' + Math.floor(Math.min(W, H, 420)) + 'px">' + D.un(M.img) + '</div>'; } }; },
