@@ -48,7 +48,7 @@
   </section>
 
   <section id="tableau" hidden>
-    <h2>La carte des îles <button type="button" id="redireCarte" class="ecoute" aria-label="Réécouter"></button></h2>
+    <h2>La carte des îles <button type="button" id="redireCarte" class="ecoute" aria-label="Réécouter"></button> <button type="button" id="autresIles" hidden>Premières îles</button></h2>
     <div class="mer">
       <svg id="sillage" aria-hidden="true"></svg>
       <ol id="iles"></ol>
@@ -85,7 +85,7 @@
       <div class="milieu">
         <div class="guide" id="guideFin"></div>
         <div class="texte">
-          <p class="sur">Les dix îles sont explorées !</p>
+          <p class="sur" id="sousTitre">Les dix îles sont explorées !</p>
           <h2><span id="grade"></span> <button type="button" id="redireFin" class="ecoute" aria-label="Réécouter"></button></h2>
           <p id="bravo"></p>
           <div id="tresors" aria-hidden="true"></div>
@@ -108,6 +108,8 @@
 <script src="dessins.js"></script>
 <script src="cartes.js"></script>
 <script src="donnees.js"></script>
+<script src="grands.js"></script>
+<script src="grands-jeu.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

@@ -41,6 +41,38 @@
   };
 
   // =====================================================================================
+  //  3 ans : six petites îles, deux réponses à chaque fois. Tout est dit à voix haute.
+  // =====================================================================================
+  var TROIS = [
+    { titre: 'La plage du crabe', tresor: 'coquillage', chute: 'Un joli coquillage rose !', etapes: [
+      { type: 'ou', animal: 'crabe', objet: 'table', mot: 'sur', autres: ['sous'] },
+      { type: 'ou', animal: 'crabe', objet: 'table', mot: 'sous', autres: ['sur'] }
+    ] },
+    { titre: 'Suis la flèche', tresor: 'piece', chute: 'Une pièce d’or !', etapes: [
+      { type: 'fleches', milieu: true, w: 3, h: 1, n: 1 },
+      { type: 'fleches', milieu: true, w: 1, h: 3, n: 1 },
+      { type: 'fleches', milieu: true, w: 3, h: 1, n: 1 }
+    ] },
+    { titre: 'Près ou loin ?', tresor: 'perle', chute: 'Une perle toute ronde !', etapes: [
+      { type: 'pres', mot: 'pres', w: 4, h: 2 },
+      { type: 'pres', mot: 'loin', w: 4, h: 2 }
+    ] },
+    { titre: 'Le tonneau', tresor: 'longuevue', chute: 'Une longue-vue !', etapes: [
+      { type: 'ou', objet: 'tonneau', mot: 'devant', autres: ['derriere'] },
+      { type: 'ou', objet: 'tonneau', mot: 'derriere', autres: ['devant'] }
+    ] },
+    { titre: 'Vu d’en haut', tresor: 'cle', chute: 'Une clé d’or !', etapes: [
+      { type: 'plan', n: 2, distinct: true },
+      { type: 'plan', n: 2, distinct: true },
+      { type: 'plan', n: 2, distinct: true }
+    ] },
+    { titre: 'Le mini-labyrinthe', tresor: 'coffre', chute: 'Le grand coffre est à toi !', etapes: [
+      { type: 'laby', w: 2, h: 2 },
+      { type: 'laby', w: 3, h: 2 }
+    ] }
+  ];
+
+  // =====================================================================================
   //  4 ans : dix îles. On montre, on écoute, on touche : rien à lire.
   // =====================================================================================
   var QUATRE = [
@@ -173,11 +205,13 @@
   // 4 ans : gauche et droite (plutôt grande section) juste avant le grand trésor.
   // 7 ans : la légende avant la rose des vents ; l'échelle, puis les nombres sur les lignes (plutôt cours moyen) après le reste.
   var ORDRE = { 4: [0, 1, 2, 3, 4, 5, 6, 8, 7, 9], 7: [0, 2, 1, 4, 6, 7, 5, 3, 8, 9] };
-  QUATRE.forEach(function (q, i) { q.memo = i; }); SEPT.forEach(function (q, i) { q.memo = i; });
+  TROIS.forEach(function (q, i) { q.memo = i; }); QUATRE.forEach(function (q, i) { q.memo = i; }); SEPT.forEach(function (q, i) { q.memo = i; });
   QUATRE = ORDRE[4].map(function (i) { return QUATRE[i]; }); SEPT = ORDRE[7].map(function (i) { return SEPT[i]; });
 
   var DONNEES = { lieux: LIEUX, mots: MOTS, permis: PERMIS, animaux: ANIMAUX, range: RANGE, objets: OBJETS, temp: TEMP, symboles: SYMBOLES, cardinaux: CARDINAUX, tresors: TRESORS,
-    missions: { '4': QUATRE, '7': SEPT } };
+    missions: { '3': TROIS, '4': QUATRE, '7': SEPT },   // et '9' : les grandes îles, dans grands.js
+    // l'âge où chaque île s'apprend d'habitude, dans l'ordre du jeu : elle sert quand un joueur est choisi (joueurs/joueurs.js)
+    ages: { '4': [4, 4, 4, 4.3, 4.6, 4.6, 5, 5, 5.3, 5.6], '7': [6.5, 7, 7, 7, 7.5, 7.5, 8, 8.5, 8.5, 9] } };
   if (typeof module !== 'undefined' && module.exports) module.exports = DONNEES;
   else racine.TRESOR_DONNEES = DONNEES;
 })(typeof window !== 'undefined' ? window : this);
