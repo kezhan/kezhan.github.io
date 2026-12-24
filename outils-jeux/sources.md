@@ -537,6 +537,15 @@ L’âge est celui de la fin de l’année ou du cycle : c’est notre calcul, l
 | f3e | France | [Attendus de fin d’année de 3e](https://eduscol.education.gouv.fr/sites/default/files/document/18-maths-3e-attendus-eduscol1114748pdf-74688.pdf) | Encore en vigueur en 3e pour 2026-2027. | extrait |
 | fl | France | [Programme de spécialité de mathématiques de première générale](https://www.education.gouv.fr/sites/default/files/document/Programme%20de%20math%C3%A9matiques%20de%20premi%C3%A8re%20g%C3%A9n%C3%A9rale-248133.pdf) | Texte d’avant la rentrée 2026. Le nouveau (BO n° 14 du 2 avril 2026) n’a pas pu être lu. | extrait |
 | ff | France | [Programme de français du cycle 2, 2024](https://www.education.gouv.fr/sites/default/files/document/Annexe%203%20%E2%80%93%20Programme%20de%20fran%C3%A7ais%20du%20cycle%202-403818.pdf) | — | extrait |
+| fo | France | [Programme du cycle 1, langage oral et écrit](https://www.education.gouv.fr/sites/default/files/document/Annexe%201%20%E2%80%93%20Programme%20d%E2%80%98enseignement%20pour%20le%20d%C3%A9veloppement%20et%20la%20structuration%20du%20langage%20oral%20et%20%C3%A9crit%20du%20cycle%201-403812.pdf) | — | extrait |
+| fa1 | France | [Attendus de fin d’année de CE1, français](https://cache.media.education.gouv.fr/file/20/29/9/ensel283_annexe3_1120299.pdf) | Texte d’avant le programme de 2024. | extrait |
+| fa2 | France | [Attendus de fin d’année de CE2, français](https://eduscol.education.gouv.fr/sites/default/files/document/05-francais-ce2-attendus-eduscol1115603pdf-74631.pdf) | Texte d’avant le programme de 2024. | extrait |
+| f3f | France | [Programme de français du cycle 3, BO n° 16 du 17 avril 2025](https://www.education.gouv.fr/sites/default/files/programme-de-fran-ais-pour-le-cycle-3-439824.pdf) | — | extrait |
+| fa5 | France | [Attendus de fin d’année de CM2, français](https://eduscol.education.gouv.fr/sites/default/files/document/09-francais-cm2-attendus-eduscol1114739pdf-74652.pdf) | Texte d’avant le programme de 2025. | extrait |
+| fa5e | France | [Attendus de fin d’année de 5e, français](https://eduscol.education.gouv.fr/sites/default/files/document/13-francais-5e-attendus-eduscol1114743pdf-74673.pdf) | La recherche ne dit pas si ce texte est toujours en vigueur. | extrait |
+| fa4e | France | [Attendus de fin d’année de 4e, français](https://eduscol.education.gouv.fr/sites/default/files/document/15-francais-4e-attendus-eduscolpdf-74679.pdf) | La recherche ne dit pas si ce texte est toujours en vigueur. | extrait |
+| fa3e | France | [Attendus de fin d’année de 3e, français](https://eduscol.education.gouv.fr/sites/default/files/document/17-francais-3e-attendus-eduscolpdf-74685.pdf) | La recherche ne dit pas si ce texte est toujours en vigueur. | extrait |
+| fs | France | [Programme de français de seconde, 2019](https://www.education.gouv.fr/sites/default/files/document/Programme%20de%20fran%C3%A7ais%20de%20seconde%20g%C3%A9n%C3%A9rale%20et%20technologique-251862.pdf) | Il a peut-être été remplacé depuis. | extrait |
 | fm | France | [Programmes des cycles 2, 3 et 4 consolidés](https://www.education.gouv.fr/media/29273/download) | La recherche ne dit pas si cette version est toujours en vigueur. | extrait |
 | l26 | Luxembourg | [Plan d’études, enseignement fondamental, 2026](https://script.lu/sites/default/files/2026-02/Plan%20d%27etudes%20-%20Enseignement%20fondamental%20%282026%29.pdf) | En vigueur aux cycles 1 et 2 depuis la rentrée 2026, aux cycles 3 et 4 à la rentrée 2027. | extrait |
 | l11 | Luxembourg | [Plan d’études, école fondamentale, 2011](https://men.public.lu/dam-assets/catalogue-publications/courriers-de-leducation-nationale/numeros-speciaux/plan-etudes-ecoles-fondamentale.pdf) | En vigueur aux cycles 3 et 4 jusqu’à la rentrée 2027. | extrait |
@@ -554,6 +563,8 @@ L’âge est celui de la fin de l’année ou du cycle : c’est notre calcul, l
 - France, cycle 2 : BO n° 41 du 31 octobre 2024 confirmé par [l’arrêté du 22 octobre 2024](https://www.education.gouv.fr/bo/2024/Hebdo41/MENE2415135A) ; une page du ministère écrit n° 40.
 - France, cycle 4 : le programme de 2026 vaut en 5e à la rentrée 2026, en 4e en 2027, en 3e en 2028. D’ici là, la 4e et la 3e gardent celui de 2020.
 - France, seconde et première : de nouveaux programmes (BO n° 14 du 2 avril 2026) existent ; leurs annexes n’ont pas été lues, les repères de première viennent du texte d’avant.
+- France, français : un extrait place le présent, l’imparfait, le futur et le passé composé d’être, avoir et des verbes en -er dès le CP, un autre les met en fin de CE2. Nous gardons le plus tardif, 9 ans.
+- France, français : les « attendus » de CE1, CE2 et CM2 datent d’avant les programmes de 2024 et 2025 ; une classe peut avoir changé.
 - Luxembourg : l’extrait des « Niveaux de compétence » ne dit pas toujours clairement à quel cycle appartient une ligne.
 - Chine : les années vont par deux ou trois (1-2, 3-4, 5-6, 7-9) ; l’âge est donc celui de la fin de l’étape, le plus tardif. Entrée à l’école à six ans révolus (loi sur l’enseignement obligatoire, article 11).
 - Chine : une révision de 2025 est signalée par un site non officiel seulement ; elle n’est pas prise en compte.
@@ -615,6 +626,56 @@ L’âge est celui de la fin de l’année ou du cycle : c’est notre calcul, l
 | Les suites | 17 ans, première, spécialité : terme général, 1 + 2 + … + n (fl) | non vérifié | 18 ans, lycée : 数列 (cl) | extrait |
 | Les dérivées | 17 ans, première, spécialité : dérivées de x² et de x³ (fl) | non vérifié | 18 ans, lycée : 一元函数导数及其应用 (cl) | extrait |
 
+### Français
+
+Comparé à la France seulement. Rien n’a été cherché pour le Luxembourg et la Chine : le français n’y est pas appris au même moment.
+Tous ces repères viennent d’extraits de recherche ; aucun de ces textes n’a été lu en entier. L’âge où l’entraînement propose un savoir (`joueurs/francais.js`) est notre choix, pas un repère officiel.
+
+| Notion | France | Lu |
+|---|---|---|
+| Comprendre et ranger les mots | non vérifié | — |
+| Un ou une, un ou plusieurs | non vérifié | — |
+| Entendre les syllabes, les rimes et les sons | 6 ans, maternelle : rimes, mots coupés en syllabes, premiers sons, en grande section (fo) | extrait |
+| Connaître les lettres et leur son | 6 ans, maternelle : le nom, la forme et le son des lettres (fo) | extrait |
+| Reconnaître et copier un mot | non vérifié | — |
+| Lire tous les sons | 7 ans, CP : lire tous les sons, même les plus complexes (ff) | extrait |
+| Lire et ordonner une phrase | non vérifié | — |
+| Écrire les mots simples et fréquents | non vérifié | — |
+| La majuscule et la ponctuation | non vérifié | — |
+| Les lettres muettes | 8 ans, CE1 : lettres muettes à la fin des mots (fa1) | extrait |
+| s ou ss, c ou ç, g ou gu | 8 ans, CE1 : valeur des lettres s, c et g selon la lettre voisine (fa1) | extrait |
+| Le pluriel des noms | 8 ans, CE1 : pluriels en -s, et -al, -aux (fa1) | extrait |
+| m devant m, b, p, et l’écriture d’un son | non vérifié | — |
+| Le féminin | non vérifié | — |
+| Passé, présent, futur | non vérifié | — |
+| Trouver le verbe et le sujet | non vérifié | — |
+| Les mots invariables | 9 ans, cycle 2 : mémoriser des mots invariables (ff) | extrait |
+| L’infinitif | 9 ans, CE2 : reconnaître le verbe et donner son infinitif (fa2) | extrait |
+| La nature des mots | 9 ans, cycle 2 : déterminant, nom, adjectif, verbe, pronom personnel sujet (ff) | extrait |
+| Les accords | 9 ans, cycle 2 : accords dans le groupe du nom, pluriel des verbes en -nt (ff) | extrait |
+| Le présent | 9 ans, CE2 : être, avoir, verbes en -er et verbes irréguliers fréquents (fa2) | extrait |
+| Le futur, l’imparfait et le passé composé | 9 ans, CE2 : verbes en -er et verbes irréguliers fréquents (fa2) | extrait |
+| a ou à, et ou est, ou ou où | non vérifié | — |
+| Les pronoms et les préfixes | non vérifié | — |
+| Écrire -er ou -é | non vérifié | — |
+| c’est ou s’est, leur ou leurs | 11 ans, CM2 : homophones, dont c’est et s’est (fa5) | extrait |
+| Le participe passé avec être | 11 ans, CM2 : accord du participe passé avec être (fa5) | extrait |
+| Adverbe, préposition, conjonction | non vérifié | — |
+| Le passé simple et le plus-que-parfait | 11 ans, CM2 : passé simple et plus-que-parfait, au CM1 et au CM2 (f3f) | extrait |
+| Les compléments et l’attribut | 11 ans, CM2 : COD, COI, attribut du sujet (f3f) | extrait |
+| L’impératif | 12 ans, 6e : impératif présent (f3f) | extrait |
+| Le conditionnel, le subjonctif et le passif | 13 ans, 5e : conditionnel et subjonctif présents, reconnaître le passif (fa5e) | extrait |
+| Le participe passé avec avoir | 13 ans, 5e : cas simples (fa5e) | extrait |
+| Les adverbes en -ment | non vérifié | — |
+| Propositions juxtaposées, coordonnées, subordonnées | 14 ans, 4e : les trois façons de relier des propositions (fa4e) | extrait |
+| Le participe passé après « que » | 15 ans, 3e : participe passé avec avoir, COD pronom relatif (fa3e) | extrait |
+| Les propositions subordonnées | non vérifié | — |
+| Les figures de style et les rimes | non vérifié | — |
+| Les pronoms relatifs et la concordance des temps | 16 ans, seconde : relatives avec dont ou auquel, concordance des temps (fs) | extrait |
+| Si j’avais su, je serais venu | non vérifié | — |
+| Cause, but, conséquence, concession | non vérifié | — |
+| quel que ou quelque, verbes pronominaux | non vérifié | — |
+
 ### Lecture et langues
 
 | Notion | France | Luxembourg | Chine | Lu |
@@ -623,7 +684,7 @@ L’âge est celui de la fin de l’année ou du cycle : c’est notre calcul, l
 | Lire un texte | 8 ans, CE1 : 90 mots par minute (30 en fin de CP) (ff) | 8 ans, cycle 2 : niveau A1.2 dans la langue d’alphabétisation (l26) | non vérifié | extrait |
 | Écrire à la main | 8 ans, CE1 : copier trois ou quatre phrases lisibles (ff) | non vérifié | non vérifié | extrait |
 | Lire et tracer les caractères chinois | non vérifié | non vérifié | 8 ans, 1re et 2e années : reconnaître 1 600 caractères, en écrire 800 (cy) | extrait |
-| Orthographe, grammaire et mots | non vérifié | non vérifié | non vérifié | — |
+| Orthographe, grammaire et mots | voir « Français » | non vérifié | non vérifié | — |
 | Allemand | non vérifié | 8 ans, cycle 2 : A1.1 en deuxième langue, si l’alphabétisation est en français (l26) | non vérifié | extrait |
 | Anglais, espagnol et bonjour du monde | non vérifié | non vérifié | non vérifié | — |
 

@@ -49,6 +49,16 @@
     ]
   };
 
+  // les grands établis : neuf ans et plus, seulement avec un joueur, après les neuf de 7 ans
+  M.GRANDS_ACT = [
+    { id: 'virgule', nom: 'Les mesures à virgule' }, { id: 'heures', nom: 'Les heures et les minutes' }, { id: 'contour', nom: 'Le tour des planches' },
+    { id: 'surface', nom: 'La surface à peindre' }, { id: 'doses', nom: 'Les bonnes doses' }, { id: 'echelle', nom: 'L’échelle du plan' },
+    { id: 'volume', nom: 'Remplir la caisse' }, { id: 'angles', nom: 'Le rapporteur' }, { id: 'chantier', nom: 'Le grand chantier' }
+  ];
+  M.GRANDS_ACT.forEach(function (a) { a.dit = a.nom; });
+  // l'âge où chaque établi se joue d'habitude : Joueurs.avance s'en sert pour le départ d'un joueur
+  M.DES = { 4: [3.2, 3.8, 4.2, 4.5, 4.8, 5.2], 7: [6.1, 6.3, 6.6, 6.9, 7.2, 7.4, 7.7, 8, 8.2, 8.6, 8.9, 9.3, 9.7, 10.2, 10.6, 11.1, 11.4, 11.7] };
+
   /* ───────── ce que l'on mesure ───────── */
   // les choses à comparer (4 ans) : le nom, son genre, pour accorder « le plus long » ou « la plus longue »
   M.SORTES = {
@@ -72,7 +82,10 @@
   M.COURTS = [{ nom: 'bougie', dit: 'souffler une bougie' }, { nom: 'ampoule', dit: 'allumer la lumière' }, { nom: 'bulle', dit: 'éclater une bulle de savon' }, { nom: 'porte', dit: 'ouvrir la porte' }, { nom: 'clin', dit: 'cligner des yeux' }];
   M.LONGS = [{ nom: 'nuit', dit: 'dormir toute la nuit' }, { nom: 'fleur', dit: 'regarder une fleur pousser' }, { nom: 'maison', dit: 'construire une maison' }, { nom: 'gateau', dit: 'faire cuire un gâteau' }];
   M.INSTRUMENTS = { regle: 'la règle', ruban: 'le mètre ruban', balance: 'la balance', verre: 'le verre gradué', chrono: 'le chronomètre' };
-  M.UNITES = { mm: 'millimètre', cm: 'centimètre', m: 'mètre', km: 'kilomètre', g: 'gramme', kg: 'kilogramme', L: 'litre', dL: 'décilitre', cL: 'centilitre', s: 'seconde', min: 'minute', h: 'heure' };
+  M.UNITES = { mm: 'millimètre', cm: 'centimètre', m: 'mètre', km: 'kilomètre', g: 'gramme', kg: 'kilogramme', L: 'litre', dL: 'décilitre', cL: 'centilitre', s: 'seconde', min: 'minute', h: 'heure', t: 'tonne', '°': 'degré' };
+  // les unités de deux mots, et ce que l'on compte
+  M.UNITES2 = { 'cm²': 'centimètres carrés', 'm²': 'mètres carrés' };
+  M.unites = function (u) { return M.UNITES2[u] || (M.UNITES[u] ? M.UNITES[u] + 's' : u); };
   // ce que mesure chaque instrument, chaque unité ; et les unités, de la plus petite à la plus grande
   M.SERT = { regle: 'une longueur', ruban: 'une longueur', balance: 'une masse', verre: 'une contenance', chrono: 'une durée' };
   M.MESURE = { mm: 'une longueur', cm: 'une longueur', m: 'une longueur', km: 'une longueur', g: 'une masse', kg: 'une masse', L: 'une contenance', dL: 'une contenance', cL: 'une contenance', s: 'une durée', min: 'une durée', h: 'une durée' };
@@ -287,8 +300,137 @@
     ];
   };
 
-  M.defis = function (age, id, graine) {
-    var d = GEN[age][id](alea((graine || 0) + id.length * 977 + age));
+  /* ───────── les grands établis (9 à 12 ans) ───────── */
+  // dec : 245 centièmes → « 2,45 » ; 250 → « 2,5 » ; 200 → « 2 »
+  function dec(x, base) { var e = Math.floor(x / base), f = String(base + x % base).slice(1).replace(/0+$/, ''); return nombre(e) + (f ? ',' + f : ''); }
+  M.dec = dec;
+  function pb(texte, u, v, calcul, indice, image) {
+    var d = { type: 'probleme', texte: texte, champs: champs([].concat(u), [].concat(v)), calcul: calcul, indice: indice, dit: image && image.dit || 'Lis bien le problème, calcule, puis écris ta réponse.' };
+    if (typeof image === 'string') d.picto = image; else d.figure = image;
+    d.voix = texte; return d;
+  }
+  function hm(min) { return Math.floor(min / 60) ? q(Math.floor(min / 60), 'h') + (min % 60 ? NB + q(min % 60, 'min') : '') : q(min, 'min'); }
+  function fig(genre, o, dit) { o.genre = genre; o.dit = dit || 'Regarde bien le dessin, calcule, puis écris ta réponse.'; return o; }
+  function pas(r, p, a, b) { return p * ent(r, Math.ceil(a / p), Math.floor(b / p)); }
+  function conversion(r, g, u, base, p, a, b) {      // 2,45 m = … cm
+    var x; do { x = pas(r, p, a, b); } while (x % base === 0);
+    var une = '1' + NB + g + ' = ' + q(base, u), reste = x % base, t = dec(x, base) + NB + g + ' = … ' + u;
+    return { type: 'conv', texte: t, champs: champs([u], [x]), memo: une, voix: 'Complète l’égalité. ' + t + NB + '?', dit: 'Complète l’égalité. ' + une + '.',
+      methode: q(Math.floor(x / base), g) + ', c’est ' + q(x - reste, u) + '. Et ' + dec(reste, base) + NB + g + ', c’est ' + q(reste, u) + '.' };
+  }
+  function face(r, g, u, base, p, a, b) {            // 2,5 kg et 2 050 g : même nombre de chiffres ne veut pas dire même mesure
+    var x, y; do { x = pas(r, p, a, b); } while (x % base === 0); y = x + pris(r, [0, -p, p, -p / 2, p / 2]);
+    var c = melange(r, [{ t: dec(x, base) + NB + g, v: x }, { t: q(y, u), v: y }]), d = compare(c[0].t, c[0].v, c[1].t, c[1].v, u);
+    d.memo = '1' + NB + g + ' = ' + q(base, u); return d;
+  }
+  GEN[7].virgule = function (r) {
+    return [conversion(r, 'm', 'cm', 100, 5, 115, 495), conversion(r, 'cm', 'mm', 10, 1, 21, 98), face(r, 'kg', 'g', 1000, 100, 1100, 4900), conversion(r, 'L', 'cL', 100, 5, 105, 395),
+      pris(r, [0, 1]) ? conversion(r, 'km', 'm', 1000, 50, 1050, 6950) : conversion(r, 't', 'kg', 1000, 100, 1100, 9900)];
+  };
+  GEN[7].heures = function (r) {
+    var a = pas(r, 5, 545, 640), d = pas(r, 5, 35, 55), b = pas(r, 5, 500, 560), e = pas(r, 5, 70, 160), n = ent(r, 3, 5), k = pris(r, [25, 35, 40, 45]), c = pas(r, 5, 70, 190), f = pas(r, 5, 840, 990), t = pas(r, 5, 65, 135);
+    if (a % 60 + d < 60) a += 60 - a % 60 - 10;
+    if (b % 60 === 0) b += 25; if ((b + e) % 60 >= b % 60) e += 60 - (e % 60) - 5; while ((b + e) % 60 >= b % 60 || e % 60 === 0) e -= 5;
+    if (n * k % 60 === 0) k = 35; if (c % 60 === 0) c += 5; if (f % 60 >= t % 60) f -= f % 60 - 5; if (t % 60 === 0) t += 25; if ((f - t) % 60 === 0) f += 5;
+    return [
+      pb('Bricole commence à scier à ' + hm(a) + '. Il scie pendant ' + q(d, 'min') + '. À quelle heure a-t-il fini\u00a0?', ['h', 'min'], [Math.floor((a + d) / 60), (a + d) % 60], hm(a) + ' + ' + q(d, 'min') + ' = ' + hm(a + d), 'Va d’abord jusqu’à l’heure juste\u00a0: il faut ' + q(60 - a % 60, 'min') + '. Puis ajoute le reste.', 'chrono'),
+      pb('Un film sur les castors dure ' + q(c, 'min') + '. Combien cela fait-il d’heures et de minutes\u00a0?', ['h', 'min'], [Math.floor(c / 60), c % 60], q(c, 'min') + ' = ' + hm(c), 'Une heure, c’est ' + q(60, 'min') + '. Enlève des paquets de 60.', 'chrono'),
+      pb('L’atelier ouvre à ' + hm(b) + ' et ferme à ' + hm(b + e) + '. Combien de temps reste-t-il ouvert\u00a0?', ['h', 'min'], [Math.floor(e / 60), e % 60], 'de ' + hm(b) + ' à ' + hm(b + e) + ', il y a ' + hm(e), 'De ' + hm(b) + ' à ' + hm(b + 60 - b % 60) + ', il y a ' + q(60 - b % 60, 'min') + '. Continue jusqu’à ' + hm(b + e) + '.', 'porte'),
+      pb('Bricole passe ' + n + ' couches de vernis. Chaque couche sèche en ' + q(k, 'min') + '. Combien de temps de séchage en tout\u00a0?', ['h', 'min'], [Math.floor(n * k / 60), n * k % 60], n + ' × ' + k + ' = ' + n * k + ', et ' + q(n * k, 'min') + ' = ' + hm(n * k), 'Compte d’abord toutes les minutes\u00a0: ' + n + ' fois ' + k + '. Puis enlève des paquets de 60.', 'peinture'),
+      pb('Le gâteau sort du four à ' + hm(f) + '. Il a cuit pendant ' + hm(t) + '. À quelle heure Bricole l’a-t-il mis au four\u00a0?', ['h', 'min'], [Math.floor((f - t) / 60), (f - t) % 60], hm(f) + ' − ' + hm(t) + ' = ' + hm(f - t), 'Recule\u00a0: enlève d’abord ' + q(Math.floor(t / 60), 'h') + ', puis ' + q(t % 60, 'min') + '.', 'gateau')
+    ];
+  };
+  function deuxCotes(r, a, b, c, d) { var x = ent(r, a, b), y; do { y = ent(r, c, d); } while (y >= x); return [x, y]; }
+  function equerre(r) { var L = ent(r, 8, 12), H = ent(r, 6, 9), c = ent(r, 3, L - 3), d = ent(r, 2, H - 2); return { L: L, H: H, c: c, d: d }; }
+  GEN[7].contour = function (r) {
+    var a = deuxCotes(r, 7, 14, 3, 9), k = ent(r, 4, 15), m = deuxCotes(r, 8, 16, 4, 12), e = equerre(r), j = deuxCotes(r, 6, 12, 4, 8);
+    return [
+      pb('Quel est le périmètre de cette planche\u00a0? C’est la longueur de son tour.', 'cm', 2 * (a[0] + a[1]), a[0] + ' + ' + a[1] + ' + ' + a[0] + ' + ' + a[1] + ' = ' + 2 * (a[0] + a[1]), 'Fais le tour avec le doigt\u00a0: il y a quatre côtés, deux longueurs et deux largeurs.', fig('rect', { a: a[0], b: a[1], u: 'cm' })),
+      pb('Ce carreau est un carré. Quel est son périmètre\u00a0?', 'cm', 4 * k, '4 × ' + k + ' = ' + 4 * k, 'Les quatre côtés du carré ont la même longueur.', fig('rect', { a: k, b: k, carre: true, u: 'cm' })),
+      pb('Le périmètre de cette planche est de ' + q(2 * (m[0] + m[1]), 'cm') + '. Combien mesure le côté marqué «\u00a0?\u00a0»\u00a0?', 'cm', m[1], 'la moitié du tour, c’est ' + (m[0] + m[1]) + ', et ' + (m[0] + m[1]) + ' − ' + m[0] + ' = ' + m[1], 'Une longueur et une largeur font la moitié du tour.', fig('rect', { a: m[0], b: m[1], u: 'cm', cache: 'b' })),
+      pb('Quel est le périmètre de cette pièce de bois\u00a0? Deux côtés ne sont pas écrits\u00a0: trouve-les.', 'cm', 2 * (e.L + e.H), e.L + ' + ' + e.H + ' + ' + (e.L - e.c) + ' + ' + e.d + ' + ' + e.c + ' + ' + (e.H - e.d) + ' = ' + 2 * (e.L + e.H), 'En haut, il manque ' + e.L + ' − ' + e.c + '. À droite, il manque ' + e.H + ' − ' + e.d + '.', fig('equerre', { L: e.L, H: e.H, c: e.c, d: e.d, u: 'cm' })),
+      pb('Bricole pose une barrière autour de ce jardin. Il laisse un passage de 2' + NB + 'm pour le portail. Combien de mètres de barrière faut-il\u00a0?', 'm', 2 * (j[0] + j[1]) - 2, 'le tour mesure ' + 2 * (j[0] + j[1]) + ', et ' + 2 * (j[0] + j[1]) + ' − 2 = ' + (2 * (j[0] + j[1]) - 2), 'Calcule le tour complet, puis enlève le passage.', fig('rect', { a: j[0], b: j[1], u: 'm', herbe: true }))
+    ];
+  };
+  GEN[7].surface = function (r) {
+    var a = deuxCotes(r, 5, 9, 3, 7), k = ent(r, 5, 12), m = deuxCotes(r, 6, 12, 3, 9), e = equerre(r), s = deuxCotes(r, 3, 6, 2, 4);
+    return [
+      pb('Quelle est l’aire de ce panneau\u00a0? Chaque carreau mesure 1' + NB + 'm².', 'm²', a[0] * a[1], a[0] + ' × ' + a[1] + ' = ' + a[0] * a[1], 'Compte les carreaux d’une rangée, puis le nombre de rangées, et multiplie.', fig('rect', { a: a[0], b: a[1], u: 'm', carreaux: true })),
+      pb('Ce panneau est un carré. Quelle est son aire\u00a0?', 'm²', k * k, k + ' × ' + k + ' = ' + k * k, 'L’aire, c’est la surface\u00a0: multiplie le côté par lui-même.', fig('rect', { a: k, b: k, carre: true, u: 'm' })),
+      pb('L’aire de ce panneau est de ' + q(m[0] * m[1], 'm²') + '. Combien mesure le côté marqué «\u00a0?\u00a0»\u00a0?', 'm', m[1], m[0] + ' × ' + m[1] + ' = ' + m[0] * m[1], 'Par combien faut-il multiplier ' + m[0] + ' pour trouver ' + m[0] * m[1] + '\u00a0?', fig('rect', { a: m[0], b: m[1], u: 'm', cache: 'b' })),
+      pb('Quelle est l’aire de ce plancher\u00a0?', 'm²', e.L * e.H - e.c * e.d, e.L + ' × ' + e.H + ' = ' + e.L * e.H + ', le coin mesure ' + e.c + ' × ' + e.d + ' = ' + e.c * e.d + ', et ' + e.L * e.H + ' − ' + e.c * e.d + ' = ' + (e.L * e.H - e.c * e.d), 'Imagine le grand rectangle complet, puis enlève le coin qui manque.', fig('equerre', { L: e.L, H: e.H, c: e.c, d: e.d, u: 'm' })),
+      pb('Bricole couvre ce sol avec des dalles carrées de 50' + NB + 'cm de côté. Combien de dalles faut-il\u00a0?', 'dalles', 4 * s[0] * s[1], 2 * s[0] + ' × ' + 2 * s[1] + ' = ' + 4 * s[0] * s[1], 'Dans 1' + NB + 'm, on met 2 dalles. Combien le long de chaque côté\u00a0?', fig('rect', { a: s[0], b: s[1], u: 'm' }))
+    ];
+  };
+  GEN[7].doses = function (r) {
+    var p = ent(r, 5, 9), l = ent(r, 3, 8), n = ent(r, 2, 4), g = ent(r, 3, 9) * 50, n2 = ent(r, 5, 8), a = ent(r, 2, 4), d = pris(r, [8, 12, 15]), t = ent(r, 5, 9), eau = ent(r, 3, 5), tot = pris(r, [2, 3, 7, 8]), k1 = pris(r, [4, 6]), k2 = pris(r, [10, 14]), k = ent(r, 2, 7);
+    if (n2 === n) n2++;
+    return [
+      pb('Avec 1' + NB + 'L de peinture, Bricole couvre ' + q(p, 'm²') + '. Combien de litres faut-il pour ' + q(p * l, 'm²') + '\u00a0?', 'L', l, l + ' × ' + p + ' = ' + p * l, 'Cherche combien de fois ' + p + ' il y a dans ' + p * l + '.', 'peinture'),
+      pb(n + ' boîtes de vis pèsent ' + q(n * g, 'g') + '. Combien pèsent ' + n2 + ' boîtes\u00a0?', 'g', n2 * g, 'une boîte pèse ' + g + ', et ' + n2 + ' × ' + g + ' = ' + nombre(n2 * g), 'Cherche d’abord combien pèse une seule boîte.', 'vis'),
+      pb('Le robinet donne ' + q(d, 'L') + ' par minute. Combien de minutes faut-il pour remplir une cuve de ' + q(d * t, 'L') + '\u00a0?', 'min', t, t + ' × ' + d + ' = ' + d * t, 'Cherche combien de fois ' + d + ' il y a dans ' + d * t + '.', 'seau'),
+      pb('Pour la colle, il faut 1 dose de poudre et ' + eau + ' doses d’eau. Bricole veut ' + q((eau + 1) * tot, 'dL') + ' de colle en tout. Combien de décilitres de poudre met-il\u00a0?', 'dL', tot, 'un mélange fait ' + (eau + 1) + ' doses, et ' + (eau + 1) + ' × ' + tot + ' = ' + (eau + 1) * tot, 'Une dose de poudre et ' + eau + ' doses d’eau, cela fait ' + (eau + 1) + ' doses.', 'verre'),
+      pb('En ' + q(k1, 'min') + ', la scie coupe ' + k1 / 2 * k + ' planches. Combien en coupe-t-elle en ' + q(k2, 'min') + '\u00a0?', 'planches', k2 / 2 * k, 'en ' + q(2, 'min') + ', elle en coupe ' + k + ', et ' + k2 / 2 + ' × ' + k + ' = ' + k2 / 2 * k, 'Cherche d’abord combien elle en coupe en ' + q(2, 'min') + '.', 'chrono')
+    ];
+  };
+  GEN[7].echelle = function (r) {
+    var e = pris(r, [20, 50]), a = ent(r, 3, 8), f = pris(r, [25, 50, 200]), b = ent(r, 3, 8), c = ent(r, 3, 9), v = pris(r, [4, 5, 10]), n = pris(r, [10, 20, 25]), t = ent(r, 4, 12), k = pris(r, [2, 3, 5]), z = ent(r, 5, 12);
+    return [
+      pb('Sur ce plan, 1' + NB + 'cm représente ' + q(e, 'cm') + '. Une barrière mesure ' + q(a, 'cm') + ' sur le plan. Combien de centimètres mesure-t-elle en vrai\u00a0?', 'cm', a * e, a + ' × ' + e + ' = ' + a * e, 'Chaque centimètre du plan vaut ' + q(e, 'cm') + ' en vrai.', 'atelier'),
+      pb('Sur ce plan, 1' + NB + 'cm représente ' + q(f, 'cm') + '. Un mur mesure ' + q(b * f, 'cm') + ' en vrai. Combien de centimètres mesure-t-il sur le plan\u00a0?', 'cm', b, b + ' × ' + f + ' = ' + nombre(b * f), 'Cherche combien de fois ' + f + ' il y a dans ' + nombre(b * f) + '.', 'atelier'),
+      pb('Une allée de ' + q(c * v, 'm') + ' est dessinée par un trait de ' + q(c, 'cm') + '. Combien de mètres représente 1' + NB + 'cm du plan\u00a0?', 'm', v, c + ' × ' + v + ' = ' + c * v, 'Partage ' + c * v + ' en ' + c + ' parts égales.', 'atelier'),
+      pb('Ce plan est à l’échelle 1/' + n + '\u00a0: tout est ' + n + ' fois plus grand en vrai. Une étagère mesure ' + q(t, 'cm') + ' sur le plan. Combien de centimètres mesure-t-elle en vrai\u00a0?', 'cm', t * n, t + ' × ' + n + ' = ' + t * n, 'Multiplie la longueur du plan par ' + n + '.', 'atelier'),
+      pb('Sur la carte, ' + q(k, 'cm') + ' représentent ' + q(1, 'km') + '. L’atelier et la forêt sont à ' + q(k * z, 'cm') + ' l’un de l’autre sur la carte. Combien de kilomètres les séparent\u00a0?', 'km', z, z + ' × ' + k + ' = ' + k * z, 'Cherche combien de fois ' + k + ' il y a dans ' + k * z + '.', 'atelier')
+    ];
+  };
+  GEN[7].volume = function (r) {
+    function boite(a, b, c) { return [ent(r, 3, a), ent(r, 2, b), ent(r, 2, c)]; }
+    var a = boite(4, 3, 3), b = boite(5, 4, 4), h, c = [ent(r, 3, 5), ent(r, 2, 4), ent(r, 3, 5)], x = pris(r, [[40, 20], [50, 20], [50, 30], [40, 30], [60, 50]]), y = pris(r, [20, 30, 40]), f = ent(r, 3, 6), g = ent(r, 2, 4), k = ent(r, 3, 8);
+    while (String(b) === String(a)) b = boite(5, 4, 4);
+    h = ent(r, 1, c[2] - 1);
+    function v(t) { return t[0] * t[1] * t[2]; }
+    function trois(t) { return t[0] + ' × ' + t[1] + ' × ' + t[2] + ' = ' + v(t); }
+    return [
+      pb('Combien de petits cubes y a-t-il dans ce bloc plein\u00a0?', 'cubes', v(a), trois(a), 'Compte les cubes d’un étage, puis multiplie par le nombre d’étages.', fig('cubes', { l: a[0], p: a[1], h: a[2] })),
+      pb('Combien de petits cubes y a-t-il dans ce bloc plein\u00a0?', 'cubes', v(b), trois(b), 'Compte les cubes d’un étage, puis multiplie par le nombre d’étages.', fig('cubes', { l: b[0], p: b[1], h: b[2] })),
+      pb('Cette caisse a une longueur de ' + c[0] + ' cubes, une largeur de ' + c[1] + ' cubes et une hauteur de ' + c[2] + ' cubes. Bricole a déjà rangé ' + h + (h > 1 ? ' étages pleins' : ' étage plein') + '. Combien de cubes manque-t-il\u00a0?', 'cubes', c[0] * c[1] * (c[2] - h), 'un étage a ' + c[0] + ' × ' + c[1] + ' = ' + c[0] * c[1] + ', et ' + (c[2] - h) + ' × ' + c[0] * c[1] + ' = ' + c[0] * c[1] * (c[2] - h), 'Combien de cubes dans un étage\u00a0? Combien d’étages restent vides\u00a0?', fig('cubes', { l: c[0], p: c[1], h: h, vide: c[2] })),
+      pb('Une cuve mesure ' + q(x[0], 'cm') + ' de long, ' + q(x[1], 'cm') + ' de large et ' + q(y, 'cm') + ' de haut. Combien de litres contient-elle\u00a0? Un cube de 10' + NB + 'cm de côté contient 1' + NB + 'L.', 'L', x[0] * x[1] * y / 1000, x[0] / 10 + ' × ' + x[1] / 10 + ' × ' + y / 10 + ' = ' + x[0] * x[1] * y / 1000, 'Compte en cubes de 10' + NB + 'cm\u00a0: ' + x[0] / 10 + ' en longueur, ' + x[1] / 10 + ' en largeur et ' + y / 10 + ' en hauteur.', 'seau'),
+      pb('Un bloc contient ' + f * g * k + ' cubes. Il a ' + f + ' cubes en longueur et ' + g + ' cubes en largeur. Combien d’étages a-t-il\u00a0?', 'étages', k, 'un étage a ' + f + ' × ' + g + ' = ' + f * g + ', et ' + k + ' × ' + f * g + ' = ' + f * g * k, 'Cherche d’abord combien de cubes il y a dans un étage.', fig('cubes', { l: f, p: g, h: 1 }))
+    ];
+  };
+  GEN[7].angles = function (r) {
+    var a = 10 * ent(r, 2, 8), b = 10 * ent(r, 10, 16), c = 10 * ent(r, 3, 15) + 5, d = 5 * ent(r, 4, 14), e = 10 * ent(r, 3, 8), f = 10 * ent(r, 3, 9);
+    if (e === f) f += 10; if (e + f === 90) f += 10;
+    function lit(x, t) { return pb(t, '°', x, 'le trait rouge passe sur ' + x, 'Pars du zéro, à droite, et suis les nombres jusqu’au trait rouge.' + (x % 10 ? ' Un petit trait vaut 5 degrés.' : ''), fig('rapporteur', { a: x }, 'Lis l’angle sur le rapporteur, puis écris ta réponse.')); }
+    return [lit(a, 'Combien de degrés mesure cet angle\u00a0? Lis le nombre sous le trait rouge.'), lit(b, 'Cet angle est plus ouvert qu’un angle droit. Combien de degrés mesure-t-il\u00a0?'), lit(c, 'Le trait rouge passe entre deux nombres. Combien de degrés mesure cet angle\u00a0?'),
+      pb('Un angle droit mesure 90 degrés. Bricole le coupe en deux morceaux. Combien de degrés mesure l’angle marqué «\u00a0?\u00a0»\u00a0?', '°', 90 - d, '90 − ' + d + ' = ' + (90 - d), 'Les deux morceaux ensemble font 90 degrés.', fig('coin', { a: d })),
+      pb('Dans un triangle, les trois angles font ensemble 180 degrés. Combien de degrés mesure l’angle marqué «\u00a0?\u00a0»\u00a0?', '°', 180 - e - f, e + ' + ' + f + ' = ' + (e + f) + ', et 180 − ' + (e + f) + ' = ' + (180 - e - f), 'Ajoute les deux angles écrits, puis complète jusqu’à 180.', fig('triangle', { a: e, b: f }))];
+  };
+  GEN[7].chantier = function (r) {
+    var m = [ent(r, 5, 9), pris(r, [2, 4])], c = pris(r, [2, 5]), t = pris(r, [40, 60, 80]), h = ent(r, 1, 3), n = ent(r, 12, 40), k = pris(r, [15, 25, 35]), camion = 1000, p = ent(r, 3, 6), l = pris(r, [120, 150, 180]), reste, dal = [ent(r, 3, 6), ent(r, 2, 5)], prix = ent(r, 6, 15), v = pris(r, [200, 250]), nb = ent(r, 3, 6);
+    m[0] = c === 5 ? pris(r, [5, 10]) : m[0]; n = Math.min(n, Math.floor(900 / k)); reste = 1000 - nb * v; if (reste <= 0) { nb = 3; reste = 1000 - nb * v; }
+    return [
+      pb('Bricole peint un mur de ' + q(m[0], 'm') + ' sur ' + q(m[1], 'm') + ', en ' + 2 + ' couches. Avec 1' + NB + 'L, il couvre ' + q(c, 'm²') + '. Combien de litres lui faut-il\u00a0?', 'L', 2 * m[0] * m[1] / c, 'une couche fait ' + m[0] + ' × ' + m[1] + ' = ' + m[0] * m[1] + ', deux couches ' + 2 * m[0] * m[1] + ', et ' + 2 * m[0] * m[1] + ' ÷ ' + c + ' = ' + 2 * m[0] * m[1] / c, 'Cherche l’aire du mur, double-la pour les deux couches, puis partage.', 'peinture'),
+      pb('Le camion roule à ' + q(t, 'km') + ' par heure. Combien de kilomètres fait-il en ' + q(h, 'h') + NB + q(30, 'min') + '\u00a0?', 'km', t * h + t / 2, 'en ' + q(h, 'h') + ', ' + t * h + ', en une demi-heure, ' + t / 2 + ', et ' + t * h + ' + ' + t / 2 + ' = ' + (t * h + t / 2), 'Une demi-heure, c’est la moitié du chemin d’une heure.', 'chrono'),
+      pb('Le camion porte au maximum 1' + NB + 't. Bricole y a mis ' + n + ' sacs de ' + q(k, 'kg') + '. Combien de kilogrammes peut-il encore charger\u00a0?', 'kg', 1000 - n * k, n + ' × ' + k + ' = ' + n * k + ', et ' + nombre(1000) + ' − ' + n * k + ' = ' + (1000 - n * k), '1' + NB + 't = ' + q(1000, 'kg') + '. Calcule la masse des sacs, puis enlève-la.', 'sac'),
+      pb('Un terrain rectangulaire mesure ' + q(dal[0] * 10, 'm') + ' sur ' + q(dal[1] * 10, 'm') + '. Bricole plante un piquet tous les ' + q(p > 4 ? 10 : 5, 'm') + ' sur tout le tour. Combien de piquets lui faut-il\u00a0?', 'piquets', 20 * (dal[0] + dal[1]) / (p > 4 ? 10 : 5), 'le tour mesure ' + 20 * (dal[0] + dal[1]) + ', et ' + 20 * (dal[0] + dal[1]) + ' ÷ ' + (p > 4 ? 10 : 5) + ' = ' + 20 * (dal[0] + dal[1]) / (p > 4 ? 10 : 5), 'Calcule d’abord la longueur du tour. Puis partage-la.', 'marteau'),
+      pb('Dans un bidon de 1' + NB + 'm de haut, l’huile monte de ' + q(10, 'cm') + ' quand on verse ' + q(prix, 'L') + '. Le niveau est à ' + q(nb * 10, 'cm') + '. Combien de litres faut-il encore pour le remplir\u00a0?', 'L', (10 - nb) * prix, 'il reste ' + q(100 - nb * 10, 'cm') + ', et ' + (10 - nb) + ' × ' + prix + ' = ' + (10 - nb) * prix, 'Combien de centimètres restent vides\u00a0? Combien de fois ' + q(10, 'cm') + '\u00a0?', 'seau')
+    ];
+  };
+
+  /* ───────── à trois ans (cran sous 4) : trois défis, deux choix, de petits nombres ───────── */
+  var PETIT = {
+    tailles: function (r) { return [touche(r, 'crayon', 'h', 2, 'long'), touche(r, 'echelle', 'v', 2, 'grand'), touche(r, 'crayon', 'h', 2, 'court')]; },
+    cubes: function (r) { return melange(r, ['crayon', 'vis', 'pinceau']).map(function (o, i) { return { type: 'cubes', objet: o, n: i + 2, max: 5, dit: 'Combien de cubes mesure ' + M.SORTES[o].un + '\u00a0? Pose les cubes, puis touche le bon nombre.' }; }); },
+    circuit: function (r) { return GEN[4].circuit(r).slice(0, 3).map(function (d) { var x = d.trou, y = x < 60 ? x + 30 : x - 30; d.planches = melange(r, [x, y]); d.rep = d.planches.indexOf(x); return d; }); },
+    bocaux: function (r) { var t = GEN[4].bocaux(r).slice(0, 3); t[1].niveaux = melange(r, [0, 1]); t[1].q = pris(r, ['plein', 'vide']); t[1].rep = t[1].niveaux.indexOf(t[1].q === 'plein' ? 1 : 0); t[1].dit = 'Touche le bocal ' + t[1].q + '.'; return t; },
+    durees: function (r) { return GEN[4].durees(r).slice(0, 3); },
+    balance: function (r) { return GEN[4].balance(r).slice(0, 3); }
+  };
+
+  // cran : la difficulté du joueur (Joueurs.difficulte), rien sans joueur
+  M.defis = function (age, id, graine, cran) {
+    var petit = +age === 4 && cran > 0 && cran < 4, d = (petit ? PETIT : GEN[age])[id](alea((graine || 0) + id.length * 977 + age));
     d.forEach(function (x, i) { x.k = i; x.act = id; x.age = age; });
     return d;
   };
@@ -328,7 +470,7 @@
         if (!ok) {
           if (d.type === 'circuit') aide = d.planches[e.choix] < d.trou ? 'Trop courte\u00a0: elle tombe dans le trou\u00a0! Essaie une planche plus longue.' : 'Trop longue\u00a0: elle ne rentre pas. Essaie une planche plus courte.';
           else if (d.type === 'lourd') aide = 'Regarde la balance\u00a0: le plateau du plus lourd descend, celui du plus léger remonte.';
-          else if (d.type === 'compare') aide = 'Mets les deux mesures dans la même unité, en ' + M.UNITES[d.pareil] + 's.';
+          else if (d.type === 'compare') aide = 'Mets les deux mesures dans la même unité, en ' + M.unites(d.pareil) + '.' + (d.memo ? ' ' + d.memo + '.' : '');
           else if (d.type === 'sabliers') aide = 'Retourne encore les sabliers, et regarde lequel s’arrête en ' + (d.q === 'long' ? 'dernier.' : 'premier.');
           else if (d.type === 'touche') aide = (d.decale ? 'Attention, elles ne commencent pas au même endroit. ' : '') + 'Regarde ' + M.SORTES[d.sorte].les + ' ' + (d.sens === 'v' ? 'de bas en haut' : 'd’un bout à l’autre') + ', et cherche ' + d.cherche + '.';
           else if (d.type === 'bocaux') aide = { plein: 'Plein\u00a0: l’eau monte jusqu’en haut.', vide: 'Vide\u00a0: il n’y a plus une goutte d’eau.', moitie: 'À moitié plein\u00a0: l’eau s’arrête au milieu.' }[d.q];

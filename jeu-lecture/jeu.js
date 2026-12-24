@@ -309,7 +309,7 @@
     if (etat.doux && exo.options && exo.options.length > 2 && !exo.allege) {   // une mauvaise réponse de moins
       exo.allege = true; exo.options.splice(exo.options.indexOf(exo.options.filter(function (o) { return !o.ok; })[0]), 1);
     }
-    etat.exo = exo; etat.premier = true; etat.essai = 0; etat.tour = (etat.tour || 0) + 1;
+    etat.exo = exo; etat.debut = Date.now(); etat.premier = true; etat.essai = 0; etat.tour = (etat.tour || 0) + 1;
     var a = $('#atelier'), v = $('#vitrine'), c = $('#caisses');
     a.dataset.genre = exo.k; a.dataset.tuiles = exo.genre || ''; a.dataset.forme = exo.options ? exo.options[0].k : '';
     v.classList.remove('fin'); v.innerHTML = vitrine(exo);
@@ -447,9 +447,15 @@
     if (v.length > 120) v.splice(0, v.length - 120);
     noter();
   }
+  // ce que la pièce fait travailler (joueurs/francais.js), d'après le début de son nom. Une seule déclaration par pièce, au premier essai ; une pièce qui revient après une erreur ne compte plus.
+  var SAVOIRS = { debut: 'premier', initiale: 'consonnes', compte: 'syllo', soude: 'syllabe', syllabe: 'syllabe', attaque: 'syllabe', mot2: 'ecrire', ou: 'ouonoi', an: 'anin', ch: 'chgnill', eau: 'graphies', muette: 'muettes', mot3: 'ecrire', vrai: 'motsimple', intrus: 'motsimple', mbp: 'mbp', tri: 'valeurs', scene: 'phrase', ordre: 'ordre' };
+  function declarer(juste) {
+    var exo = etat.exo, p = exo.id.split('-'), s = p[0] === 'lettre' ? (/^[aeiouyéèê]/i.test(p[1]) ? 'voyelles' : 'consonnes') : SAVOIRS[p[0]]; if (exo.declare || !s || !window.Francais) return;
+    exo.declare = true; Francais.dit(s, juste, Date.now() - etat.debut, 'lecture ' + exo.id, exo.options ? exo.options.length : 6);
+  }
   function reussi(origine) {
     var exo = etat.exo, compte = etat.premier, v = $('#vitrine'), f = vitrineFin(exo.fin);
-    geler(); marquerVu(exo.id);
+    geler(); marquerVu(exo.id); if (compte) declarer(true);
     if (compte) { etat.score++; etat.serie = 0; son.soude(); etincelles(origine); }
     else {
       son.repare(); etat.file.splice(Math.min(2, etat.file.length), 0, exo);
@@ -467,7 +473,7 @@
     dire(exo.fin.dit, function () { if (etat.score >= etat.but) finir(); else if (etat.serie >= 3 || (etat.ratees >= 5 && etat.ratees >= etat.score) || etat.doubles >= 2) surchauffe(); else suivant(); });
   }
   function rate(aide, gel) {
-    if (etat.premier) { etat.serie++; etat.ratees++; }   // on compte les pièces ratées (de suite, et en tout : cinq dans une machine, et plus que de réussies, c'est qu'on devine), pas les doigts
+    if (etat.premier) { etat.serie++; etat.ratees++; declarer(false); }   // on compte les pièces ratées (de suite, et en tout : cinq dans une machine, et plus que de réussies, c'est qu'on devine), pas les doigts
     etat.premier = false; etat.essai++;
     son.oups(); humeur('pense'); $('#poste').dataset.voyant = 'jaune';
     ecrire(L.affiche(aide), 'aide');

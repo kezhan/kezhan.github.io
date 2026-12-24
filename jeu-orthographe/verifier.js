@@ -136,6 +136,60 @@ var REMPLACE = { a: 'avait', 'à': 'avait', est: 'était', et: 'était', on: 'il
   });
 });
 
+// ───────── l'entraînement (exercices.js) : chaque question, tirée des centaines de fois, a une seule bonne réponse, et la règle est recalculée ici sans regarder le jeu
+(function () {
+  var fs = require('fs'), path = require('path'), vm = require('vm'), w = { Mots: Mots }; w.window = w; vm.createContext(w);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'exercices.js'), 'utf8'), w); var E = w.Exercices, B = E.BANQUE;
+  lignes.push(''); lignes.push('Entraînement : ' + Object.keys(B).length + ' savoirs');
+  function plein(q) { return q.phrase.replace('_', q.bon); }
+  function fin(note) { return /féminin pluriel/.test(note) ? /es$/ : /féminin singulier/.test(note) ? /e$/ : /masculin pluriel/.test(note) ? /[^e]s$/ : /masculin singulier/.test(note) ? /[^es]$/ : null; }
+  var SONS = [[/(in)$/, 'in'], [/eur$/, 'eur'], [/uit$/, 'ui'], [/eau$/, 'o'], [/our$/, 'our'], [/on$/, 'on']];
+  function son(m) { return SONS.filter(function (x) { return x[0].test(m); })[0][1]; }
+  // les règles qui se recalculent : rendent vrai si la bonne réponse est bien la bonne
+  var REGLE = {
+    mbp: function (q) { var c = q.phrase.charAt(q.phrase.indexOf('_') + 1); return (q.bon === 'm') === /[mbp]/.test(c); },
+    muettes: function (q) { return q.note.normalize('NFD').indexOf((q.phrase.replace('_', '') + q.bon).normalize('NFD').slice(0, 3)) === 0 && q.note.slice(q.phrase.length - 1).indexOf(q.bon) >= 0; },
+    valeurs: function (q) { var i = q.phrase.indexOf('_'), c = q.phrase.charAt(i + 1), b = q.bon, doux = /[eéiy]/.test(c); return b === 'ç' ? /[aou]/.test(c) : b === 'c' ? doux : b === 'gu' ? doux : b === 'ge' ? /[aou]/.test(c) : b === 'g' ? true : /[aeiouéy]/.test(c) && /[aeiouéy]/.test(q.phrase.charAt(i - 1)); },
+    accord: function (q) { var f = fin(q.note); return f.test(q.bon) && q.choix.filter(function (c) { return c !== q.bon; }).every(function (c) { return !f.test(c) || c === 'vieil'; }); },
+    ppetre: function (q) { var f = fin(q.note); return f.test(q.bon) || /é$/.test(q.bon) && /masculin singulier/.test(q.note); },
+    pprelatif: function (q) { return fin(q.note).test(q.bon) || /s$/.test(q.bon) && /masculin pluriel/.test(q.note); },
+    schemarimes: function (q) { var x = q.phrase.split('\n').map(function (l) { return son(l.slice(2)); }); return (x[0] === x[1] ? 'suivies' : x[0] === x[2] ? 'croisées' : 'embrassées') === q.bon && x[0] !== x.filter(function (y) { return y !== x[0]; })[0] && x.filter(function (y) { return y === x[0]; }).length === 2; },
+    erinf: function (q) { return /^(Il va|Il faut|Elle aime|Il vient de|Tu peux) /.test(q.phrase) ? /er$/.test(q.bon) : /^(Elle a|Nous avons|Tu as|Ils ont) /.test(q.phrase) && /é$/.test(q.bon); },
+    pluriel: function (q) { return /[sxz]$/.test(q.bon); },
+    adverbes: function (q) { return /ant$/.test(q.phrase) ? /amment$/.test(q.bon) : /ent$/.test(q.phrase) ? /emment$/.test(q.bon) : /ment$/.test(q.bon); },
+    ordre: function (q) { return B.ordre.phrases.indexOf(q.bon.slice(0, -1)) >= 0; },
+    sujet: function (q) { return q.phrase.toLowerCase().indexOf(q.bon.toLowerCase()) >= 0; },
+    verbe: function (q) { return q.choix.every(function (c) { return q.phrase.toLowerCase().split(/[ .,]/).indexOf(c) >= 0; }); },
+    imperatif: function (q) { return /tu$/.test(q.note) ? !/es$|t$/.test(q.bon) : true; },
+    syllo: function (q) { return E.SYLL[q.img].join('') === LEX[q.img].mot && String(E.SYLL[q.img].length) === q.bon && !/e$/.test(LEX[q.img].mot); },
+    lettre: function (q) { return LEX[q.img].mot.toUpperCase().charAt(0) === q.bon; }, consonnes: function (q) { return LEX[q.img].mot.toUpperCase().charAt(0) === q.bon; },
+    syllabe: function (q) { return LEX[q.img].mot.indexOf(q.bon) === 0; }, ecrire: function (q) { return LEX[q.img].mot === q.bon; }, motsimple: function (q) { return LEX[q.img].mot === q.bon; },
+    voyelles: function (q) { return (LEX[q.img].mot.replace('gue', 'ge').toUpperCase().match(/[AIOUYÉ]/g) || []).every(function (l) { return l === q.bon; }); }
+  };
+  Object.keys(B).forEach(function (s) {
+    var vus = {}, pb = []; function mal(q, t) { if (pb.length < 6) pb.push((q.phrase || q.cle) + ' : ' + t); }
+    for (var i = 0; i < 900; i++) {
+      var q = B[s](); if (vus[q.cle] > 3) continue; vus[q.cle] = (vus[q.cle] || 0) + 1;
+      if (q.cle.indexOf(s + ':') !== 0) mal(q, 'clé'); if (q.choix.length < 2 || q.choix.length > 4 || !sansDoublon(q.choix)) mal(q, 'choix ' + q.choix); if (q.choix.filter(function (c) { return c === q.bon; }).length !== 1) mal(q, 'bonne réponse absente');
+      if (!q.consigne || !q.aide || /undefined|null|NaN/.test(q.consigne + q.aide + (q.phrase || ''))) mal(q, 'texte manquant'); if (q.aide.length > 190) mal(q, 'explication trop longue (' + q.aide.length + ')');
+      if (/['"]|\.\.|  /.test(q.consigne + q.aide + (q.phrase || ''))) mal(q, 'typographie'); if (q.phrase && (q.phrase.match(/_/g) || []).length > 1) mal(q, 'deux trous'); if (/souligné/.test(q.consigne) && !/\[[^\]]+\]/.test(q.phrase)) mal(q, 'rien de souligné');
+      if (q.img && Images.noms.indexOf(q.img) < 0) mal(q, 'dessin ' + q.img); if (q.sorte === 'images' && q.choix.some(function (c) { return Images.noms.indexOf(c.split('*')[0]) < 0; })) mal(q, 'dessin absent');
+      if (REGLE[s] && !REGLE[s](q)) mal(q, 'la règle recalculée dit autre chose que « ' + q.bon + ' »');
+    }
+    dit(!pb.length && Object.keys(vus).length >= 9, s + ' : ' + Object.keys(vus).length + ' questions' + (REGLE[s] ? ', règle recalculée' : '') + (pb.length ? ' — ' + pb.join(' ; ') : ''));
+  });
+  // la conjugaison, recalculée d'après les terminaisons
+  var C = E.CONJ, AV = ['ai', 'as', 'a', 'ons', 'ez', 'ont'], IMP = ['ais', 'ais', 'ait', 'ions', 'iez', 'aient'], n = 0;
+  function formes(t, v) { return C[t][1][v][1].split(' '); }
+  function pareil(t, v, l) { n++; dit(formes(t, v).join(' ') === l.join(' '), t + ', ' + v + ' : ' + l.join(' ')); }
+  Object.keys(C.present[1]).forEach(function (v) { var r = v.slice(0, -2); pareil('present', v, ['e', 'es', 'e', 'ons', 'ez', 'ent'].map(function (x) { return (x === 'ons' ? r.replace(/g$/, 'ge').replace(/c$/, 'ç') : r) + x; })); });
+  Object.keys(C.futur[1]).forEach(function (v) { var r = formes('futur', v)[0].replace(/ai$/, ''); dit(/r$/.test(r), 'radical du futur, ' + v); pareil('futur', v, AV.map(function (x) { return r + x; })); if (C.condit[1][v]) pareil('condit', v, IMP.map(function (x) { return r + x; })); });
+  Object.keys(C.condit[1]).forEach(function (v) { var r = formes('condit', v)[0].replace(/ais$/, ''); pareil('condit', v, IMP.map(function (x) { return r + x; })); });
+  Object.keys(C.imparfait[1]).forEach(function (v) { var p = ['present', 'present3', 'etreavoir'].filter(function (t) { return C[t][1][v]; })[0], r = v === 'être' ? 'ét' : formes(p, v)[3].replace(/ons$/, ''); pareil('imparfait', v, IMP.map(function (x) { return (/^i/.test(x) ? r.replace(/ge$/, 'g') : r) + x; })); });
+  Object.keys(C.subj[1]).forEach(function (v) { var l = formes('subj', v); if (v === 'être' || v === 'avoir') return; dit(/e$/.test(l[0]) && l[1] === l[0] + 's' && l[2] === l[0] && l[5] === l[0] + 'nt' && /ions$/.test(l[3]) && l[4] === l[3].replace(/ions$/, 'iez'), 'subjonctif, ' + v); });
+  dit(n >= 30, 'conjugaison : ' + n + ' tableaux recalculés');
+})();
+
 console.log(lignes.join('\n'));
 console.log('\n' + (soucis ? soucis + ' souci(s) sur ' : 'Tout est bon : ') + total + ' vérifications.');
 process.exit(soucis ? 1 : 0);

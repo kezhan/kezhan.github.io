@@ -585,16 +585,23 @@ li { position: relative; }
 
   /* ----- pour commencer : quatre jeux sûrs par âge ----- */
   var debut = document.querySelector('.debut'), choix = debut.querySelector('ol'), ages = debut.querySelector('.ages');
-  function pourAge(age) {
+  function pourAge(age, liste) {
     choix.textContent = '';
-    D.depart[age].forEach(function (d) { if (parDossier[d]) { var li = tuile(parDossier[d]); li.querySelector('img').loading = 'eager'; li.querySelector('img').fetchPriority = 'high'; choix.appendChild(li); equiper(li, true); } });
+    (liste || D.depart[age]).forEach(function (d) { if (parDossier[d]) { var li = tuile(parDossier[d]); li.querySelector('img').loading = 'eager'; li.querySelector('img').fetchPriority = 'high'; choix.appendChild(li); equiper(li, true); } });
   }
   if (D.depart) {
     // l'âge est celui du joueur ; tant que personne n'est inscrit, on mélange des jeux pour les petits et pour les grands
     var joueur = window.Joueurs && Joueurs.possible && Joueurs.actif(), force = (/[?&]age=([47])\b/.exec(location.search) || [])[1];
     ages.hidden = true;
     if (!joueur && !force) D.depart[4] = [0, 1].reduce(function (l, n) { return l.concat(D.depart[4][n], D.depart[7][n]); }, []);
-    pourAge(force || (joueur ? Joueurs.palier(joueur) : '4'));
+    var a = force || (joueur ? Joueurs.palier(joueur) : '4'), joues = joueur && !force ? derniers().filter(function (d) { return parDossier[d]; }) : [], suite;
+    if (joueur) document.querySelector('p.dit').textContent = joueur.nom + ', chaque jeu s’ouvre à ton niveau. Une réussite nouvelle rapporte des points.';
+    if (joues.length) {      // un joueur qui revient : ses deux derniers jeux, puis deux qu'il n'a pas encore ouverts
+      suite = D.depart[a].slice(); suite.splice(1, 0, 'jeu-3d-sentier'); suite = suite.filter(function (d) { return joues.indexOf(d) < 0; });
+      if (suite.length < 2) suite = suite.concat(D.jeux.map(function (j) { return j.dossier; }).filter(function (d) { return ici[d] && joues.indexOf(d) < 0 && suite.indexOf(d) < 0; }));
+      document.getElementById('titre-debut').textContent = 'On continue ?';
+      pourAge(a, joues.slice(0, 2).concat(suite).slice(0, 4));
+    } else pourAge(a);
   } else debut.hidden = true;
 
   /* ----- de retour d'un jeu : la page se rouvre sur sa tuile ----- */

@@ -80,7 +80,7 @@
   function EN(t) { return { t: t, l: 'en' }; }
   function FR(t) { return { t: t, l: 'fr' }; }
   function dis(parts) {
-    if (!synth || !etat.son || !parts || !parts.length) return;
+    if (!synth || !etat.son || document.hidden || !parts || !parts.length) return;
     try {
       synth.cancel();
       parts.forEach(function (q) {

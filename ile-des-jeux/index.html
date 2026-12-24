@@ -28,7 +28,7 @@
   <header class="barre">
     <h1>L'île des jeux</h1>
     <div class="outils">
-      <span id="qui"></span><script>if (window.Joueurs) Joueurs.pastille(document.getElementById('qui'));</script>
+      <span id="qui"></span><script>if (window.Joueurs) { Joueurs.pastille(document.getElementById('qui')); if (!Joueurs.actif()) document.getElementById('qui').className = 'personne'; }</script>
       <button type="button" id="bouton-heure" class="rond" aria-label="Changer l'heure sur l'île : jour, soir, nuit" title="Jour, soir, nuit">
         <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M4.9 19.1l1.9-1.9M17.2 6.8l1.9-1.9"/></g></svg>
       </button>

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node jeu-robot/outils/plus-court.js : cherche, pour chaque mission, un programme gagnant plus court que la solution
-// annoncée, parmi TOUS les programmes qu'on peut poser (boucles de 2 à 12 tours, « si obstacle », fonction, deux boîtes
+// annoncée, parmi TOUS les programmes qu'on peut poser (boucles de 2 à 12 tours, « tant que », « si obstacle », fonction, deux boîtes
 // l'une dans l'autre au plus). S'il n'y en a pas, le jeu a le droit de dire « impossible de faire plus court ».
 // Les missions marquées « astuce » dans niveaux.js sont celles où un programme plus court existe : le jeu n'y dit pas
 // « impossible de faire plus court ». Code de sortie 1 si une mission n'est pas ce qu'elle annonce.
@@ -13,7 +13,7 @@ var GAGNE = 1, RATE = 2;
 function chercher(niv, K) {
   var m = R.lire(niv), tout = (1 << m.cristaux.length) - 1, cmd = niv.cmd, trouve = null, essais = 0;
   var feuilles = 'AGDP'.split('').filter(function (t) { return cmd.indexOf(t) >= 0; });
-  var boites = 'RS'.split('').filter(function (t) { return cmd.indexOf(t) >= 0; });
+  var boites = 'RST'.split('').filter(function (t) { return cmd.indexOf(t) >= 0; });
   function gagne(s) { return s.m === tout && (!m.base || (s.x === m.base.x && s.y === m.base.y)); }
   function devant(s) { return R.libre(m, s.x + R.DIRS[s.d][0], s.y + R.DIRS[s.d][1]); }
   // la même règle que niveaux.js, mais depuis n'importe quel état
@@ -27,6 +27,7 @@ function chercher(niv, K) {
       else if (n.t === 'P') { for (var k = 0; k < m.cristaux.length; k++) if (m.cristaux[k].x === s.x && m.cristaux[k].y === s.y) s.m |= 1 << k; }
       else if (n.t === 'R') { for (var j = 0; j < n.n; j++) { if (j && ++s.n > 400) return RATE; r = rouler(n.c, s, fn, prof); if (r) return r; } }
       else if (n.t === 'S') { if (!devant(s)) { r = rouler(n.c, s, fn, prof); if (r) return r; } }
+      else if (n.t === 'T') { while (devant(s)) { if (++s.n > 400) return RATE; r = rouler(n.c, s, fn, prof); if (r) return r; } }
       else if (n.t === 'F') { if (prof < 1) { r = rouler(fn, s, fn, prof + 1); if (r) return r; } }
       if (gagne(s)) return GAGNE;
     }
@@ -47,7 +48,7 @@ function chercher(niv, K) {
       if (prof > 0 && reste >= 2) for (var b = 0; b < boites.length; b++) {
         if (aveugle(reste - 1, prof - 1, avecF, function (corps, c) {
           for (var n = 2; n <= (boites[b] === 'R' ? 12 : 2); n++) {
-            pre.push(boites[b] === 'R' ? { t: 'R', n: n, c: corps } : { t: 'S', c: corps });
+            pre.push(boites[b] === 'R' ? { t: 'R', n: n, c: corps } : { t: boites[b], c: corps });
             var r = suite(pre, reste - 1 - c); pre.pop(); if (r) return true;
           }
           return false;
@@ -71,16 +72,25 @@ function chercher(niv, K) {
     }
     if (prof > 0 && reste >= 2) for (var b = 0; b < boites.length; b++) {
       var t = boites[b];
-      if (t === 'S' && devant(s)) {        // pas d'obstacle au premier passage : le corps ne roule pas tout de suite
-        if (haut) continue;                 // tout en haut du programme, un « si » qui ne se déclenche pas ne sert à rien
+      if (t === 'S' ? devant(s) : t === 'T' && !devant(s)) {        // la boîte ne s'ouvre pas au premier passage : son corps ne roule pas tout de suite
+        if (haut) continue;                 // tout en haut du programme, une boîte qui ne s'ouvre pas ne sert à rien
         if (aveugle(reste - 1, prof - 1, !!fn, function (corps, c) {
-          pre.push({ t: 'S', c: corps }); var x = suiteDe(pre, copie(s), reste - 1 - c, prof, fn, haut, memo, voir); pre.pop(); return x;
+          pre.push({ t: t, c: corps }); var x = suiteDe(pre, copie(s), reste - 1 - c, prof, fn, haut, memo, voir); pre.pop(); return x;
         })) return true;
         continue;
       }
       if (pose([], copie(s), reste - 1, prof - 1, fn, false, null, function (corps, apres, c) {
         if (t === 'S') { pre.push({ t: 'S', c: corps.slice() }); var x = suiteDe(pre, copie(apres), reste - 1 - c, prof, fn, haut, memo, voir); pre.pop(); return x; }
         var s3 = copie(apres), corps2 = corps.slice();
+        if (t === 'T') {
+          while (devant(s3)) {
+            if (++s3.n > 400) return false;
+            var w = rouler(corps2, s3, fn, 0); essais++;
+            if (w === GAGNE) { trouve = { pre: pre.concat({ t: 'T', c: corps2 }) }; return true; }
+            if (w) return false;
+          }
+          pre.push({ t: 'T', c: corps2 }); var z = suiteDe(pre, s3, reste - 1 - c, prof, fn, haut, memo, voir); pre.pop(); return z;
+        }
         for (var n = 2; n <= 12; n++) {
           if (++s3.n > 400) break;
           var q = rouler(corps2, s3, fn, 0); essais++;
@@ -122,8 +132,10 @@ function chercher(niv, K) {
 
 if (require.main !== module) { module.exports = chercher; return; }
 var erreurs = 0;
-[4, 7].forEach(function (age) {
-  R.NIVEAUX[age].forEach(function (niv, i) {
+// --groupe 4, 7 ou 9 (les grandes missions) : un seul groupe, pour les lancer côte à côte
+var groupe = process.argv.indexOf('--groupe') > 0 ? process.argv[process.argv.indexOf('--groupe') + 1] : '';
+[4, 7, 9].filter(function (a) { return !groupe || String(a) === groupe; }).forEach(function (age) {
+  (age === 9 ? R.GRANDES : R.NIVEAUX[age]).forEach(function (niv, i) {
     // tourner l'île ou la regarder dans un miroir ne change rien à la longueur des programmes : on essaie chaque île une fois
     var iles = [niv].concat((niv.autres || []).map(function (p) { var v = {}, c; for (c in niv) v[c] = niv[c]; for (c in p) v[c] = p[c]; return v; }));
     iles.forEach(function (v, k) {

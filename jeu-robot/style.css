@@ -1,7 +1,7 @@
 /* Le robot explorateur : la planète est un canvas plein écran ; la barre, l'atelier des blocs et les panneaux flottent dessus. */
 :root {
   --encre: #2b2540; --papier: #fff8ea; --nuit: #15123a; --violet: #4a3f7d; --corail: #ff6b5a; --jaune: #ffd84a; --menthe: #35c9b4; --sable: #efe4cc;
-  --cA: #3d8bfd; --cG: #9b6bff; --cD: #ff9f43; --cP: #14b8a6; --cR: #f2a900; --cS: #f0668d; --cF: #4fbf5f;
+  --cA: #3d8bfd; --cG: #9b6bff; --cD: #ff9f43; --cP: #14b8a6; --cR: #f2a900; --cS: #f0668d; --cF: #4fbf5f; --cT: #8a8f2a;
   --haut: env(safe-area-inset-top, 0px); --bas: env(safe-area-inset-bottom, 0px);
   --g: env(safe-area-inset-left, 0px); --d: env(safe-area-inset-right, 0px);
   --barre: 52px; --b: 54px; --p: 60px; --atelier: clamp(320px, 38vw, 450px);
@@ -76,6 +76,7 @@ h2 { font-size: clamp(1.6rem, 4.6vw, 2.4rem); }
 #balises button b { font-size: 1.7rem; line-height: 1; }
 #balises button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--violet); }
 #balises .ouvert { background: var(--jaune); animation: pouls 1.6s ease-in-out infinite; }
+#balises .calme { animation: none; background: #fff3bd; }
 #balises .fait { background: #d9f6ef; }
 #balises .ferme { background: #e8e2d4; border-color: #b5ae9c; box-shadow: 0 5px 0 #b5ae9c; color: #a39c8a; cursor: default; }
 #balises em { position: absolute; top: -9px; right: -7px; background: var(--corail); color: #fff; font-style: normal; font-weight: 800; font-size: .68rem; padding: 1px 7px; border-radius: 99px; border: 2px solid var(--encre); }
@@ -136,7 +137,7 @@ body[data-age="4"] { --b: clamp(52px, 8.6vmin, 76px); --p: clamp(60px, 10.5vmin,
   touch-action: none; cursor: grab; transition: transform .12s; }
 .bloc > svg, .tete > svg { width: 64%; height: 64%; fill: none; stroke: #fff; stroke-width: 6.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .bloc .plein { fill: #fff; stroke-width: 2; } .bloc .trait { stroke: rgba(43, 37, 64, .35); stroke-width: 2; }
-.b-A { --c: var(--cA); } .b-G { --c: var(--cG); } .b-D { --c: var(--cD); } .b-P { --c: var(--cP); } .b-R { --c: var(--cR); } .b-S { --c: var(--cS); } .b-F { --c: var(--cF); }
+.b-A { --c: var(--cA); } .b-G { --c: var(--cG); } .b-D { --c: var(--cD); } .b-P { --c: var(--cP); } .b-R { --c: var(--cR); } .b-S { --c: var(--cS); } .b-F { --c: var(--cF); } .b-T { --c: var(--cT); }
 .bloc:active { transform: scale(.94); }
 .boite { width: auto; height: auto; display: flex; flex-direction: column; align-items: stretch; padding: 2px 3px 6px 5px; border-radius: 16px; min-width: min(100%, 226px); max-width: 100%; }
 .boite:active { transform: none; }
@@ -156,7 +157,7 @@ body[data-marche] .ote, body[data-marche] .pm { opacity: .35; }
 .fin::before, .fin::after { content: ""; position: absolute; left: 50%; top: 50%; width: 40%; height: 4px; margin: -2px 0 0 -20%; background: rgba(43, 37, 64, .25); border-radius: 3px; }
 .fin::after { transform: rotate(90deg); }
 .boite > .suite { background: rgba(255, 255, 255, .72); min-width: calc(var(--b) + 16px); }
-.b-S.boite { min-width: min(100%, 204px); }
+.b-S.boite, .b-T.boite { min-width: min(100%, 204px); }
 .curseur, .trou { width: var(--b); height: var(--b); flex: none; border-radius: 24%; border: 3px dashed rgba(43, 37, 64, .28); pointer-events: none; }
 .curseur { border-color: var(--encre); background: rgba(255, 255, 255, .7); position: relative; animation: clignote 1.1s ease-in-out infinite; }
 .curseur::before, .curseur::after { content: ""; position: absolute; left: 50%; top: 50%; width: 36%; height: 5px; margin: -2.5px 0 0 -18%; background: var(--encre); border-radius: 3px; }
@@ -242,7 +243,7 @@ body[data-age="4"] .entete { display: none; }
   body[data-age="4"] #partir .mot { font-size: 1.3rem; } body[data-age="4"] #partir svg { width: 30px; height: 30px; }
   body[data-age="7"] #palette { gap: 18px 8px; padding-bottom: 14px; }
   body[data-age="7"] #palette .bloc::after { font-size: .62rem; }
-  .entete h2 { font-size: 1rem; } .tete .mot { display: none; } .b-S .tete .mot { display: block; font-size: .82rem; }
+  .entete h2 { font-size: 1rem; } .tete .mot { display: none; } .b-S .tete .mot, .b-T .tete .mot { display: block; font-size: .82rem; }
   main { padding-top: calc(56px + var(--haut)); padding-bottom: calc(6px + var(--bas)); }
   .panneau { padding: 8px 18px 10px; border-width: 6px; } .age canvas { width: 84px; } .histoire { margin: 4px auto 8px; font-size: 1rem; }
   .ruban { font-size: .72rem; padding: 1px 14px; margin: 0 0 3px; }

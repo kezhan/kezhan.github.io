@@ -2,6 +2,8 @@
 """Sculpte les personnages en 3D : python3 joueurs/outils/modeles.py [renard chat … habits]   (numpy et scikit-image)
 Chaque pièce est un champ de distance (boules, ellipsoïdes, cônes arrondis fondus ensemble), découpé en triangles, peint et ombré
 point par point, puis écrit en .glb compact. Pièces articulées : corps, tete, brasG, brasD, jambeG, jambeD. Mesures : 1 = la largeur d'une tête, y vers le haut, z vers nous."""
+# Après chaque export : node outils-jeux/simplifier-glb.js (voir son en-tête) retire les deux tiers des triangles, sans différence visible ; et min/max
+# doivent y être en valeurs entières de l'accesseur, sinon three.js croit les pièces minuscules et les cache au bord de l'écran.
 import json, os, struct, sys
 import numpy as np
 from skimage.measure import marching_cubes

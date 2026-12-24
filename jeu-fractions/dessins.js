@@ -199,6 +199,12 @@
 
   /* ───────── les vignettes des activités (boîtes de 100 sur 100) ───────── */
   function mini(sorte, x, y, s) { return garn(sorte, x, y, s); }
+  // un gâteau rectangulaire : a[0] colonnes sur a[1] restent, et b[0] lignes sur b[1] de ce reste sont mangées
+  function aire(x, y, w, h, a, b) {
+    var s = '', i, j, cw = w / a[1], ch = h / b[1];
+    for (i = 0; i < a[1]; i++) for (j = 0; j < b[1]; j++) s += '<rect x="' + n(x + i * cw + 1) + '" y="' + n(y + j * ch + 1) + '" width="' + n(cw - 2) + '" height="' + n(ch - 2) + '" rx="4" fill="' + (i >= a[0] ? '#fff' : j < b[0] ? C.rouge : C.jaune || '#ffd23f') + '" stroke="' + (i >= a[0] ? '#d9c7a8' : C.bois2) + '" stroke-width="2"' + (i >= a[0] ? ' stroke-dasharray="5 5"' : '') + '/>';
+    return s;
+  }
   var icone = {
     partage: assiette(28, 58, 24) + assiette(72, 58, 24) + mini('olive', 21, 54, 13) + mini('olive', 35, 62, 13) + mini('olive', 65, 54, 13) + mini('olive', 79, 62, 13) + '<path d="M40 22q10-10 20 0" fill="none" stroke="' + C.rouge + '" stroke-width="4" stroke-linecap="round"/><path d="M57 15l4 8-9 1z" fill="' + C.rouge + '"/>',
     coupe: rond('pizza', 50, 54, 36, 1) + '<path d="M50 10V98" stroke="#fff" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/>' + couteau(50, 34, 50, 2, 9),
@@ -213,7 +219,16 @@
     quantite: rond('nature', 50, 62, 34, 1) + [0, 1, 2].map(function (i) { return mini('olive', 36 + i * 14, 62, 12); }).join('') + [0, 1, 2].map(function (i) { return mini('olive', 36 + i * 14, 14, 12); }).join('') + '<path d="M50 24v8" stroke="' + C.encre + '" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 5"/>',
     equiv: rond('gateau', 26, 44, 22, 2, function (i) { return i === 0; }, 0) + rond('gateau', 74, 44, 22, 4, function (i) { return i < 2; }, 1) + '<path d="M43 40h14M43 49h14" stroke="' + C.encre + '" stroke-width="5" stroke-linecap="round"/>' + frac(26, 82, 1, 2, 15) + frac(74, 82, 2, 4, 15),
     addition: part('tarte', 6, 40, 40, 1, 4, 0) + part('tarte', 54, 40, 40, 1, 4, 0) + '<path d="M41 20h18M50 11v18" stroke="' + C.vert2 + '" stroke-width="6" stroke-linecap="round"/>',
-    bande: barre(8, 46, 84, 20, 4, function (i) { return i < 3; }, 'pizza') + '<path d="M10 76h80M10 70v12M31 72v8M50 72v8M71 72v8M90 70v12" stroke="' + C.encre + '" stroke-width="3" stroke-linecap="round"/>' + roulette(71, 46, 36)
+    bande: barre(8, 46, 84, 20, 4, function (i) { return i < 3; }, 'pizza') + '<path d="M10 76h80M10 70v12M31 72v8M50 72v8M71 72v8M90 70v12" stroke="' + C.encre + '" stroke-width="3" stroke-linecap="round"/>' + roulette(71, 46, 36),
+    // les grandes recettes
+    grandtas: bol(12, 26, 76, 54) + [[26, 44], [42, 40], [58, 42], [74, 46], [34, 58], [50, 56], [66, 60]].map(function (p) { return mini('olive', p[0], p[1], 13); }).join(''),
+    plusquun: rond('pizza', 29, 52, 25, 4) + traits(76, 52, 22, 4) + rond('pizza', 76, 52, 22, 4, function (i) { return i < 1; }),
+    compagrand: frac(22, 48, 5, 8, 26, C.bleu2) + frac(78, 48, 3, 4, 26, C.rouge2) + '<text x="50" y="58" text-anchor="middle" font-size="32" font-weight="800" fill="' + C.encre + '">?</text>',
+    simple: frac(24, 48, 6, 8, 28, C.bleu2) + '<path d="M42 42h16M42 52h16" stroke="' + C.encre + '" stroke-width="5" stroke-linecap="round"/>' + frac(78, 48, 3, 4, 28, C.rouge2),
+    partsdiff: part('pizza', 40, 52, 36, 1, 2, 0) + part('pizza', 58, 58, 36, 0, 6, 0) + '<path d="M42 24h16M50 16v16" stroke="' + C.vert2 + '" stroke-width="6" stroke-linecap="round"/>',
+    virgule: frac(24, 48, 1, 2, 28, C.rouge2) + '<path d="M42 42h12M42 52h12" stroke="' + C.encre + '" stroke-width="5" stroke-linecap="round"/><text x="76" y="58" text-anchor="middle" font-size="28" font-weight="800" fill="' + C.bleu2 + '">0,5</text>',
+    pourcent: rond('pizza', 50, 50, 38, 4, function (i) { return i !== 0; }, 1.5) + '<text x="74" y="36" text-anchor="middle" font-size="30" font-weight="800" fill="' + C.rouge2 + '">%</text>',
+    morceau: aire(16, 20, 68, 60, [2, 3], [1, 2])
   };
   // les dessins des deux portes de l'accueil
   var porte = {
@@ -222,6 +237,6 @@
   };
 
   var D = { C: C, COULEURS: COULEURS, RECETTE: RECETTE, svg: svg, n: n, pol: pol, angles: angles, secteur: secteur, part: part, morceau: morceau, rond: rond, assiette: assiette, planche: planche, traits: traits, garn: garn, tete: tete, pipo: pipo, pipoGrand: pipoGrand,
-    barre: barre, objet: objet, coupe: coupe, couteau: couteau, roulette: roulette, frac: frac, bol: bol, icone: icone, porte: porte, CLOCHE: CLOCHE, COUPER: COUPER };
+    barre: barre, objet: objet, coupe: coupe, couteau: couteau, roulette: roulette, frac: frac, bol: bol, icone: icone, aire: aire, porte: porte, CLOCHE: CLOCHE, COUPER: COUPER };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else racine.Dessins = D;
 })(typeof window !== 'undefined' ? window : this);

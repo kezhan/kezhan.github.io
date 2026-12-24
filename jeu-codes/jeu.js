@@ -7,14 +7,19 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (tag === 'button') e.type = 'button'; return e; }
 
+  // l'âge exact du joueur, quand il y en a un : son cran choisit la fiche de départ, les petites enquêtes de trois ans et les grandes
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+
   // ---------- mémoire locale ----------
   // serie : le numéro de la série en cours pour chaque âge (0 = la première ; ensuite les enquêtes changent)
-  var CLE = 'jeu-codes', memo = { muet: false, fait: { '4': [], '7': [] }, serie: { '4': 0, '7': 0 } };
+  var CLE = 'jeu-codes', memo = { muet: false, fait: { '4': [], '7': [], '9': [] }, serie: { '4': 0, '7': 0, '9': 0 } };   // '9' : les grandes enquêtes
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
     if (lu && typeof lu === 'object') {
       memo.muet = !!lu.muet;
-      ['4', '7'].forEach(function (a) {
+      ['4', '7', '9'].forEach(function (a) {
         if (lu.fait && Array.isArray(lu.fait[a])) memo.fait[a] = lu.fait[a].slice(0, D.enquetes[a].length).map(function (x) { return x ? 1 : 0; });
         if (lu.serie && lu.serie[a] > 0) memo.serie[a] = Math.floor(lu.serie[a]) || 0;
       });
@@ -22,7 +27,7 @@
   } catch (e) { /* pas de mémoire, ou mémoire abîmée : on joue quand même */ }
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* rien */ } }
 
-  var etat = { age: null, i: 0, e: 0, touche: null, fin: [], adresse: '', fautes: 0, pause: false, encore: null, enquetes: null };
+  var etat = { age: null, livre: null, avance: 0, i: 0, e: 0, touche: null, fin: [], adresse: '', fautes: 0, pause: false, encore: null, enquetes: null };
   var minuteries = [], chefBulle = $('#chefBulle'), zone = $('#feuille');
   function apres(ms, f) { var id = setTimeout(f, calme ? Math.min(ms, 250) : ms); minuteries.push(id); return id; }
   function nettoyer(voixContinue) { minuteries.forEach(clearTimeout); minuteries = []; etat.touche = null; etat.pause = false; zone.classList.remove('pause'); etat.fin.forEach(function (f) { f(); }); etat.fin = []; if (window.speechSynthesis && voixContinue !== true) speechSynthesis.cancel(); }
@@ -138,6 +143,10 @@
     miroir: function () { return '<span style="transform:scaleX(-1);display:inline-block">R</span><span style="opacity:.4">|</span><span>R</span>'; },
     deduction: function () { return PION.bien + PION.mal + PION.rien; },
     cesar: function () { return '<svg viewBox="0 0 48 48" style="width:6rem;height:6rem"><circle cx="24" cy="24" r="21" fill="#f4e3b7" stroke="#b99a55" stroke-width="2"/><circle cx="24" cy="24" r="13" fill="#22304a"/><circle cx="24" cy="24" r="4" fill="#f4b72b"/><text x="24" y="8.5" font-size="8" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="#22304a">B</text><text x="24" y="16" font-size="7" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="#fff">A</text></svg>'; },
+    polybe: function () { return '<span>2 · 3</span>'; },
+    binaire: function () { return '<span class="lampions">' + lampions(18) + '</span>'; },
+    grille: function () { return '<svg viewBox="0 0 48 48" style="width:6rem;height:6rem"><path d="M8 8h32v32H8zM8 18.7h32M8 29.3h32M18.7 8v32M29.3 8v32" fill="#f4e3b7" stroke="#22304a" stroke-width="2.5"/><path d="M13.3 12v22m-4-4 4 5 4-5" fill="none" stroke="#d8443a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'; },
+    vigenere: function () { return ICONE.cesar() + '<span>MOT</span>'; },
     morse: function () { return '<span style="letter-spacing:.1em">• — •</span>'; },
     ecrire: function () { return '<svg viewBox="0 0 48 48" style="width:6rem;height:6rem"><path d="M8 40l3-11L32 8l8 8-21 21z" fill="#f4b72b" stroke="#22304a" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 40l3-11 8 8z" fill="#fff7e3" stroke="#22304a" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 12l8 8" stroke="#22304a" stroke-width="2.5"/></svg>'; }
   };
@@ -177,20 +186,26 @@
   var ACCUEIL = 'L’agence des codes secrets ! Le commissaire Moustache cherche un nouvel agent. Tu as quatre ans ? Touche le badge avec les dessins. Tu as sept ans ? Touche le badge avec la roue.';
   function liste() { return etat.enquetes; }
   function nouvelleSerie(a) { memo.fait[a] = []; memo.serie[a] = (memo.serie[a] || 0) + 1; }
-  function faits() { return memo.fait[etat.age] || (memo.fait[etat.age] = []); }
+  function faits() { return memo.fait[etat.livre] || (memo.fait[etat.livre] = []); }
   function place(i) { return liste()[i].memo; }     // la case de la sauvegarde pour l'enquête i
-  function prochaine() { var f = faits(), i; for (i = 0; i < liste().length; i++) if (!f[place(i)]) return i; return -1; }
+  function prochaine() { var f = faits(), i, p = -1; for (i = 0; i < liste().length; i++) if (!f[place(i)] && (p < 0 || p < etat.avance && i >= etat.avance)) p = i; return p; }
   function fil(ici) {
     var o = $('#fil'), f = faits(); o.innerHTML = '';
     liste().forEach(function (q, i) { var li = el('li', (f[q.memo] ? 'ok' : '') + (i === ici ? ' ici' : '')); li.setAttribute('aria-label', 'Enquête ' + (i + 1) + (f[q.memo] ? ' : résolue' : '')); o.appendChild(li); });
   }
   function choisirAge(a) {
-    etat.age = a; corps.dataset.age = a; etat.enquetes = D.serie(a, memo.serie[a]);
-    if (prochaine() < 0) { nouvelleSerie(a); etat.enquetes = D.serie(a, memo.serie[a]); }   // tout était résolu : une nouvelle série, avec d'autres enquêtes
+    etat.age = a; corps.dataset.age = a; choisirLivre(grandes() ? '9' : a);
+  }
+  function grandes() { return etat.age === '7' && !!joueur() && (cran() >= 8.8 || memo.serie['9'] > 0 || memo.fait['9'].some(Boolean)); }
+  function serie() { var s = D.serie(etat.livre, memo.serie[etat.livre]); return etat.age === '4' && joueur() && cran() < 4 ? s.map(D.petit) : s; }
+  function choisirLivre(l) {
+    etat.livre = l; etat.enquetes = serie();
+    if (prochaine() < 0) { nouvelleSerie(l); etat.enquetes = serie(); }   // tout était résolu : une nouvelle série, avec d'autres enquêtes
     garder(); tableau();
   }
   function tableau() {
-    ecran('tableau'); fil(-1);
+    etat.avance = joueur() ? JR.avance(D.ages[etat.age].slice(0, grandes() ? 20 : 10)) - (etat.livre === '9' ? 10 : 0) : 0;
+    ecran('tableau'); fil(-1); $('#autrePage').hidden = !grandes(); $('#autrePage').textContent = etat.livre === '9' ? 'Premières enquêtes' : 'Grandes enquêtes';
     var o = $('#fiches'), f = faits(), p = prochaine(); o.innerHTML = '';
     liste().forEach(function (q, i) {
       var li = el('li'), b = el('button', 'fiche' + (f[q.memo] ? ' ok' : '') + (i === p ? ' prochaine' : ''));
@@ -286,6 +301,8 @@
   function reussi() {
     var q = liste()[etat.i], def = etat.def;
     humeur('content');
+    // un message a une vingtaine de lettres et un coffre à indices se cherche : une petite erreur n'y compte pas
+    if (joueur() && !etat.encore && def.type !== 'ecrire') JR.resultat(etat.fautes <= (def.clair ? 2 : /^(coffre|deduction)$/.test(def.type) ? 1 : 0));
     // À 4 ans, une étape trouvée seulement grâce à l'aide (ou en essayant tout) se rejoue une fois, avec d'autres dessins.
     if (etat.age === '4' && !etat.encore && etat.fautes >= (def.type === 'coffre' ? 3 : 2)) {
       etat.encore = D.varier(def, Math.floor(Math.random() * 1e9) + 1); confettis(14, 0.5, 0.45); parler(oui(def)); apres(500, function () { etape(true); }); return;
@@ -308,15 +325,15 @@
   function fin() {
     ecran('fin'); fil(-1);
     var a = etat.age, j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2), m = $('#medailles'), i, lien = $('#paquet');
-    $('#grade').textContent = a === '4' ? 'Agent junior' : 'Agent spécial';
-    $('#bravo').textContent = a === '4' ? 'Dix enquêtes, dix réussites : aucun coffre ne te résiste !' : 'Symboles, miroir, roue, morse : aucun code ne te résiste !';
+    $('#grade').textContent = a === '4' ? 'Agent junior' : etat.livre === '9' ? 'Maître espion' : 'Agent spécial';
+    $('#bravo').textContent = a === '4' ? 'Dix enquêtes, dix réussites : aucun coffre ne te résiste !' : etat.livre === '9' ? 'Carré, grille, lampes, mot-clé : tu perces les codes des vrais espions !' : 'Symboles, miroir, roue, morse : aucun code ne te résiste !';
     m.innerHTML = ''; for (i = 0; i < liste().length; i++) { var md = el('i'); md.style.setProperty('--i', i); m.appendChild(md); }
     // un paquet de cartes par âge et par jour : rejouer la série le même jour n'en redonne pas
     etat.adresse = '';
-    try { if (window.Paquet && typeof window.Paquet.donner === 'function') etat.adresse = window.Paquet.donner(a, 'jeu-codes-' + a + '-' + jour) || ''; } catch (e) { etat.adresse = ''; }
+    try { if (window.Paquet && typeof window.Paquet.donner === 'function') etat.adresse = window.Paquet.donner(a, 'jeu-codes-' + etat.livre + '-' + jour) || ''; } catch (e) { etat.adresse = ''; }
     lien.hidden = !etat.adresse; if (etat.adresse) lien.href = etat.adresse;
     son.fanfare(); confettis(120); apres(900, function () { confettis(90); }); apres(1900, function () { souffle(0, 0.2, 0.6, 260); confettis(60, 0.75, 0.6); });
-    etat.dit = (a === '4' ? 'Bravo ! Dix enquêtes résolues : te voilà agent junior ! ' : 'Bravo ! Te voilà agent spécial. ') + (etat.adresse ? 'Touche le cadeau pour ouvrir ton paquet de cartes.' : 'Pour rejouer, touche le premier bouton.');
+    etat.dit = (a === '4' ? 'Bravo ! Dix enquêtes résolues : te voilà agent junior ! ' : etat.livre === '9' ? 'Bravo ! Te voilà maître espion. ' : 'Bravo ! Te voilà agent spécial. ') + (etat.adresse ? 'Touche le cadeau pour ouvrir ton paquet de cartes.' : 'Pour rejouer, touche le premier bouton.');
     apres(1200, function () { parler(etat.dit); });
   }
 
@@ -417,13 +434,21 @@
   // =====================================================================================
   function decale(c, k) { return ABC[(ABC.indexOf(c) + k + 26) % 26]; }
   function points(c) { return D.morse[c].split('').map(function (x) { return '<i class="' + (x === '.' ? 'pt' : 'tr') + '"></i>'; }).join(''); }
+  function lampions(n) { return [16, 8, 4, 2, 1].map(function (v) { return '<i class="' + (n & v ? 'on' : 'off') + '"></i>'; }).join(''); }
+  function rangP(c) { var i = D.carre.indexOf(c); return [Math.floor(i / 5) + 1, i % 5 + 1]; }
   function coder(type, c, cle) {
+    if (type === 'vigenere') return decale(c, cle);
+    if (type === 'polybe') return rangP(c).join('');
+    if (type === 'binaire') return lampions(ABC.indexOf(c) + 1);
     if (type === 'symboles') return glyphe(D.symboles[c], { mono: true });
     if (type === 'cesar') return decale(c, cle);
     if (type === 'morse') return points(c);
     return c;
   }
   function nomCode(type, c, cle) {
+    if (type === 'vigenere') return decale(c, cle);
+    if (type === 'polybe') return 'ligne ' + rangP(c)[0] + ', colonne ' + rangP(c)[1];
+    if (type === 'binaire') return [16, 8, 4, 2, 1].map(function (v) { return ABC.indexOf(c) + 1 & v ? 'allumée' : 'éteinte'; }).join(', ');
     if (type === 'symboles') return G[D.symboles[c]].n;
     if (type === 'cesar') return decale(c, cle);
     if (type === 'morse') return D.morse[c].split('').map(function (x) { return x === '.' ? 'point' : 'trait'; }).join(' ');
@@ -461,7 +486,7 @@
     for (i = 0; i < 26; i++) h += '<text class="li">' + ABC[i] + '</text>';
     h += '<circle class="moyeu" r="27"/><path class="fl" d="M-17 -6a18 18 0 0 1 32-4M17 6a18 18 0 0 1-32 4M15-19v9h-9M-15 19v-9h9"/></svg>';
     var boite = el('div', '', h), svg = boite.firstChild, li = svg.querySelectorAll('.li'), lo = svg.querySelectorAll('.lo'), crans = $('.crans', svg), pO = $('.pastO', svg), pI = $('.pastI', svg);
-    R.el = svg; R.vise = -1; R.montreI = false;
+    R.el = svg; R.vise = -1; R.montreI = false; R.regler = function (c) { cle = c; };
     function dessiner() {
       var j, ang;
       for (j = 0; j < 26; j++) { ang = ((j + R.rot) * pas - 90) * Math.PI / 180; li[j].setAttribute('x', (66 * Math.cos(ang)).toFixed(2)); li[j].setAttribute('y', (66 * Math.sin(ang)).toFixed(2)); }
@@ -505,16 +530,18 @@
 
   function decodeur(def, z, api) {
     var type = def.type, clair = def.clair, cle = def.cle || 0, deux = el('div', 'deux'), outil = el('aside', 'outil'), travail = el('div', 'travail'), msg = el('div', 'message'),
-      cases = [], pos = 0, R = null, lampe = null, joue = 0, reflet = null, poche = null, legende = {}, tableM = {}, cleC = null;
+      cases = [], pos = 0, R = null, lampe = null, joue = 0, reflet = null, poche = null, legende = {}, tableM = {}, cleC = null,
+      grille = type === 'grille', roues = type === 'cesar' || type === 'vigenere', cachee = !!def.connu, large = type === 'morse' || type === 'binaire', motCle = null, nl = 0, cellules = [];
+    function cleDe(i) { return type === 'vigenere' ? ABC.indexOf(def.mot[i % def.mot.length]) : cle; }
 
     // --- le message
     if (type === 'miroir') { reflet = el('div', 'reflet'); reflet.setAttribute('role', 'img'); reflet.setAttribute('aria-label', 'Le message écrit en miroir'); }
     clair.split(' ').forEach(function (m) {
       var dm = el('div', 'mot'), rm = reflet ? el('span', 'mot') : null;
       m.split('').forEach(function (c) {
-        var k = el('div', 'case' + (type === 'morse' ? ' large' : '')), l = el('div', 'lettre'), o = { c: c, k: k, l: l, err: 0 };
-        if (type !== 'miroir') { var cd = el('div', 'code' + (type === 'morse' ? ' morse' : ''), coder(type, c, cle)); cd.setAttribute('role', 'img'); cd.setAttribute('aria-label', nomCode(type, c, cle)); k.appendChild(cd); o.cd = cd; }
-        else { o.r = el('span', 'l', c); rm.appendChild(o.r); }
+        var k = el('div', 'case' + (large ? ' large' : '')), l = el('div', 'lettre'), o = { c: c, k: k, l: l, err: 0, cle: cleDe(nl++) };
+        if (type !== 'miroir' && !grille) { var cd = el('div', 'code' + (large ? ' morse' : ''), coder(type, c, o.cle)); cd.setAttribute('role', 'img'); cd.setAttribute('aria-label', nomCode(type, c, o.cle)); k.appendChild(cd); o.cd = cd; }
+        else if (reflet) { o.r = el('span', 'l', c); rm.appendChild(o.r); }
         k.appendChild(l); dm.appendChild(k); cases.push(o);
       });
       msg.appendChild(dm); if (reflet) reflet.appendChild(rm);
@@ -526,13 +553,30 @@
       outil.appendChild(el('h3', '', 'La clé'));
       (def.legende || ABC).split('').forEach(function (c) { var e = el('div', 'cleS', glyphe(D.symboles[c], { mono: true }) + '<i>=</i>' + c); e.setAttribute('role', 'img'); e.setAttribute('aria-label', G[D.symboles[c]].n + ' égale ' + c); legende[c] = e; g.appendChild(e); });
       outil.appendChild(g);
-    } else if (type === 'cesar') {
-      R = roue(cle, function () { viser(); });
+    } else if (type === 'polybe') {
+      var pb = el('div', 'polybe'), li, co;
+      for (li = 0; li <= 5; li++) for (co = 0; co <= 5; co++) {
+        var cp = li && co ? D.carre[(li - 1) * 5 + co - 1] : '', ep = el('div', cp ? 'm' : 'bord', cp || (li ? li : co ? co : ''));
+        if (cp) legende[cp] = ep; pb.appendChild(ep);
+      }
+      outil.appendChild(el('h3', '', 'Le carré')); outil.appendChild(pb); outil.appendChild(el('p', '', '1er chiffre : la ligne. 2e chiffre : la colonne.'));
+    } else if (type === 'binaire') {
+      var tb = el('div', 'tableM');
+      outil.appendChild(el('div', 'valeurs', [16, 8, 4, 2, 1].map(function (v) { return '<span><i class="on"></i>' + v + '</span>'; }).join('')));
+      ABC.split('').forEach(function (c, i) { var e = el('div', 'm num', '<b>' + c + '</b>' + (i + 1)); tableM[c] = e; tb.appendChild(e); }); outil.appendChild(tb);
+    } else if (grille) {
+      var gr = el('div', 'grilleL'), texte = clair.replace(/ /g, ''), nc = texte.length / def.lignes, gi, gj;
+      gr.style.gridTemplateColumns = 'repeat(' + nc + ', 1fr)';
+      for (gi = 0; gi < def.lignes; gi++) for (gj = 0; gj < nc; gj++) { var eg = el('span', '', texte[gj * def.lignes + gi]); cellules[gj * def.lignes + gi] = eg; gr.appendChild(eg); }
+      outil.appendChild(el('h3', '', 'La grille')); outil.appendChild(gr);
+    } else if (roues) {
+      R = roue(cachee ? -1 : cleDe(0), function () { viser(); });
       var reg = el('div', 'reglage'), gche = el('button', '', '◀'), drt = el('button', '', '▶');
       gche.setAttribute('aria-label', 'Tourner la roue d’un cran à gauche'); drt.setAttribute('aria-label', 'Tourner la roue d’un cran à droite');
       gche.addEventListener('click', function () { R.tourner(-1); }); drt.addEventListener('click', function () { R.tourner(1); });
-      cleC = el('div', 'cleC', '<small>clé</small><u class="a">A</u>→<u class="b">' + decale('A', cle) + '</u>');
-      cleC.setAttribute('role', 'img'); cleC.setAttribute('aria-label', 'La clé : le A du milieu va sous le ' + decale('A', cle));
+      cleC = el('div', 'cleC', '<small>clé</small><u class="a">A</u>→<u class="b">' + (cachee ? '?' : decale('A', cleDe(0))) + '</u>');
+      cleC.setAttribute('role', 'img'); cleC.setAttribute('aria-label', cachee ? 'La clé est à trouver' : 'La clé : le A du milieu va sous le ' + decale('A', cleDe(0)));
+      if (def.mot) { motCle = el('div', 'motCle', '<small>mot-clé</small>' + def.mot.split('').map(function (c) { return '<b>' + c + '</b>'; }).join('')); outil.appendChild(motCle); }
       reg.appendChild(gche); reg.appendChild(cleC); reg.appendChild(drt); outil.appendChild(R.el); outil.appendChild(reg);
     } else if (type === 'morse') {
       var sig = el('div', 'signal'), rej = el('button', 'rejouer', 'Signal'), tm = el('div', 'tableM');
@@ -563,16 +607,27 @@
       cases.forEach(function (x, i) { x.k.classList.toggle('ici', i === pos); if (x.r) x.r.classList.toggle('ici', i === pos); });
       Object.keys(legende).forEach(function (c) { legende[c].classList.toggle('vise', !!o && o.err >= 2 && c === o.c); });
       Object.keys(tableM).forEach(function (c) { tableM[c].classList.toggle('vise', !!o && o.err >= 2 && c === o.c); });
-      if (R) { R.vise = o ? ABC.indexOf(decale(o.c, cle)) : -1; R.montreI = !!o && o.err >= 2; R.dessiner(); cleC.classList.toggle('vise', !!o && o.err >= 1 && R.cran() !== cle); }
+      cellules.forEach(function (e, i) { e.classList.toggle('fait', i < pos); e.classList.toggle('vise', !!o && o.err >= 2 && i === pos); });
+      if (R) {
+        if (o && !cachee) R.regler(o.cle);
+        R.vise = o ? ABC.indexOf(decale(o.c, o.cle)) : -1; R.montreI = !!o && o.err >= 2; R.dessiner(); cleC.classList.toggle('vise', !!o && o.err >= 1 && R.cran() !== o.cle);
+        if (motCle && o) { [].forEach.call(motCle.querySelectorAll('b'), function (b, i) { b.classList.toggle('ici', i === pos % def.mot.length); }); $('u.b', cleC).textContent = decale('A', o.cle); cleC.setAttribute('aria-label', 'La clé : le A du milieu va sous le ' + decale('A', o.cle)); }
+        if (cachee) $('u.b', cleC).textContent = R.cran() ? decale('A', R.cran()) : '?';
+      }
       if (poche) { if (o && o.err >= 2) { poche.innerHTML = '<b>' + o.c + '</b>'; poche.classList.add('montre'); } else { poche.innerHTML = '<i>?</i>'; poche.classList.remove('montre'); } }
     }
     function remplir(o, aide) { o.l.innerHTML = '<b>' + o.c + '</b>'; o.k.classList.add(aide ? 'aidee' : 'fait'); o.k.classList.add('fait'); if (o.r) o.r.classList.add('fait'); }
     function avancer() { pos++; if (pos >= cases.length) { viser(); joue++; apres(500, api.ok); return; } viser(); if (lampe) apres(350, function () { signal(false); }); }
     function conseil(o) {
-      if (type === 'cesar' && R.cran() !== cle) return 'Tourne d’abord la roue : le A du milieu doit se placer sous le ' + decale('A', cle) + '.';
+      if (cachee && R.cran() !== cle) return 'Le premier mot est ' + def.connu + ' : son A est caché derrière le ' + decale('A', cle) + '. Place donc le A du milieu sous le ' + decale('A', cle) + '.';
+      if (R && R.cran() !== o.cle && !cachee) return 'Tourne d’abord la roue : le A du milieu doit se placer sous le ' + decale('A', o.cle) + '.';
       if (o.err >= 2) return 'Un coup de pouce : la bonne lettre s’allume.';
       return { symboles: 'Regarde bien le dessin de la case, puis cherche le même dans la clé : sa lettre est écrite à côté.',
         cesar: 'Cherche la lettre codée sur le grand cercle. La vraie lettre est juste en dessous, sur le cercle du milieu.',
+        vigenere: 'Cherche la lettre codée sur le grand cercle. La vraie lettre est juste en dessous, sur le cercle du milieu.',
+        polybe: 'Le premier chiffre donne la ligne, le deuxième donne la colonne. La lettre est là où elles se croisent.',
+        binaire: 'Compte seulement les lampes allumées : la première vaut 16, puis 8, 4, 2 et 1. Ajoute, puis cherche le numéro.',
+        grille: 'Commence en haut à gauche et descends. En bas de la colonne, passe à la suivante.',
         morse: 'Regarde les points et les traits, dans l’ordre, puis cherche les mêmes dans le tableau.',
         miroir: 'Commence par la droite. La lettre à lire est marquée dans le message : imagine-la retournée.' }[type];
     }
@@ -582,7 +637,7 @@
       if (c === o.c) { remplir(o, false); son.lettre(pos); avancer(); return; }
       o.err++; api.erreur(conseil(o)); o.l.classList.remove('non'); void o.l.offsetWidth; o.l.classList.add('non');
       if (b) { b.classList.add('rate'); apres(700, function () { b.classList.remove('rate'); }); }
-      if (R && o.err >= 2 && R.cran() !== cle) R.aller(cle);
+      if (R && o.err >= 2 && R.cran() !== o.cle) R.aller(o.cle);
       if (o.err >= 4) { apres(500, function () { if (cases[pos] === o) { remplir(o, true); avancer(); } }); }   // coup de pouce : la lettre se pose seule
       viser();
     }
@@ -593,7 +648,7 @@
     travail.appendChild(msg); travail.appendChild(kb); deux.appendChild(outil); deux.appendChild(travail); z.appendChild(deux);
     viser(); if (lampe) apres(900, function () { signal(false); });
   }
-  MODULES.symboles = MODULES.cesar = MODULES.morse = MODULES.miroir = decodeur;
+  MODULES.polybe = MODULES.binaire = MODULES.grille = MODULES.vigenere = MODULES.symboles = MODULES.cesar = MODULES.morse = MODULES.miroir = decodeur;
 
   // =====================================================================================
   //  7 ans : la suite de nombres
@@ -655,6 +710,7 @@
     }
     outil.appendChild(el('h3', '', 'Les indices'));
     outil.appendChild(el('div', 'legendeM', '<div>' + PION.bien + '<span>un bon ' + (images ? 'dessin' : 'chiffre') + ', à la bonne place</span></div><div>' + PION.mal + '<span>un bon ' + (images ? 'dessin' : 'chiffre') + ', mais à déplacer</span></div><div>' + PION.rien + '<span>rien de bon dans cet essai</span></div>'));
+    if (n > 3) essais.classList.add('double', 'quatre');
     def.indices.forEach(function (c, i) { essais.appendChild(rangee(c.essai, c, '', i)); });
     function dessiner() {
       var libre = -1;
@@ -674,7 +730,7 @@
       if (r.bien === n) { fini = true; son.ouvre(); cases.forEach(function (c) { c.classList.add('verrou', 'pose'); }); essayer.disabled = true; apres(1500, api.ok); return; }
       // l'aide : l'essai rejoint les indices, avec ses propres pions ; tous les trois essais, une case se dévoile
       fautes++; api.erreur(fautes % 3 === 0 ? 'Un coup de pouce : une bonne case reste posée. Cherche les autres !' : 'Ton essai devient un indice de plus. Cherche d’abord ce qui est impossible, puis ce qui est déjà à sa place.');
-      var d = rangee(choix.slice(), r, 'moi', 0); essais.classList.add('double'); essais.appendChild(d); miens.push(d); if (miens.length > 3) essais.removeChild(miens.shift());
+      var d = rangee(choix.slice(), r, 'moi', 0); essais.classList.add('double'); essais.appendChild(d); miens.push(d); if (miens.length > (n > 3 ? 2 : 3)) essais.removeChild(miens.shift());
       if (fautes % 3 === 0) for (i = 0; i < n; i++) if (!verrou[i]) { verrou[i] = true; break; }
       for (i = 0; i < n; i++) choix[i] = verrou[i] ? def.code[i] : null;
       dessiner();
@@ -761,7 +817,8 @@
   function accueil() { ecran('accueil'); annoncer(ACCUEIL, true); }
   ['#redire', '#reecouter'].forEach(function (s) { $(s).addEventListener('click', function () { audio(); parler(etat.dit); }); });
   if (!window.speechSynthesis) corps.classList.add('sansVoix');
-  $('#rejouer').addEventListener('click', function () { nouvelleSerie(etat.age); etat.enquetes = D.serie(etat.age, memo.serie[etat.age]); garder(); son.tap(); tableau(); });
+  $('#rejouer').addEventListener('click', function () { nouvelleSerie(etat.livre); etat.enquetes = serie(); garder(); son.tap(); tableau(); });
+  $('#autrePage').addEventListener('click', function () { son.tap(); choisirLivre(etat.livre === '9' ? '7' : '9'); });
   $('#changer').addEventListener('click', function () { son.tap(); accueil(); });
   var bSon = $('#son');
   function majSon() { bSon.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); bSon.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
@@ -779,7 +836,8 @@
   document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
     if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
   });
+  if (cran() >= 8.8) $('.badge[data-age="7"] .quoi').textContent = 'Carré des espions, lampes, mot-clé et grands coffres';
   ecran('accueil'); etat.dit = ACCUEIL;   // le navigateur ne laisse pas parler avant le premier toucher : « réécouter » le dit
   // pour les essais automatiques (outils/jouer.js) : où en est la partie, rien de plus
-  window.__codes = { etat: function () { return { ecran: corps.dataset.ecran, age: etat.age, i: etat.i, e: etat.e, tour: etat.tour, fautes: etat.fautes, encore: !!etat.encore, serie: etat.age ? memo.serie[etat.age] : 0, def: etat.def, resolu: !$('#resolu').hidden }; } };
+  window.__codes = { etat: function () { return { ecran: corps.dataset.ecran, age: etat.age, i: etat.i, e: etat.e, tour: etat.tour, fautes: etat.fautes, encore: !!etat.encore, livre: etat.livre, avance: etat.avance, serie: etat.livre ? memo.serie[etat.livre] : 0, def: etat.def, resolu: !$('#resolu').hidden }; } };
 })();

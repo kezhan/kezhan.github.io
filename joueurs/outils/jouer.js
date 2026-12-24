@@ -41,18 +41,21 @@ async function essai(nav, w, h, base) {
 async function reperes(nav, w, h, base) {
   var t = w + 'x' + h + ' repères : ', c = await nav.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1100 }), p = await c.newPage(); p.on('pageerror', function (e) { ok(false, t + 'erreur ' + e.message); });
   await p.goto(base + 'joueurs/parents.html');
+  await p.addScriptTag({ url: base + 'jeu-orthographe/mots.js' }); await p.addScriptTag({ url: base + 'jeu-orthographe/exercices.js' });
   await p.evaluate(function () {
     var g = 11; Math.random = function () { g = g * 16807 % 2147483647; return (g - 1) / 2147483646; };
     [['Peu', 7, 7, 8], ['Fragile', 12, 9, 90], ['Pile', 7, 7.1, 60], ['Loin', 7, 99, 150]].forEach(function (x, i) {
       var id = Joueurs.creer({ nom: x[0], perso: 'chat', couleur: Joueurs.COULEURS[i], age: String(x[1]) }).id, a = {}, k, q; Calcul.SAVOIRS.forEach(function (s) { a[s.id] = s.age; });
       for (k = 0; k < x[3]; k++) { q = Calcul.suivante(id); Calcul.repondre(id, q, a[q.savoir] <= x[2], 9000); } Calcul.solder(id);
+      Francais.SAVOIRS.forEach(function (s) { a[s.id] = s.age; }); for (k = 0; k < [8, 100, 80, 150][i]; k++) { q = Francais.suivante(id, Exercices.BANQUE); Francais.repondre(id, q, a[q.savoir] <= x[2], 9000); } Francais.solder(id);
     });
   });
   await p.reload(); ok(await p.isHidden('#reperes'), t + 'rien avant le code'); await p.fill('#code', CODE); await p.click('#entrer'); await p.waitForSelector('#espace:not([hidden])');
   for (var x of [['Peu', 'Pas encore assez de réponses pour le dire'], ['Fragile', 'À revoir'], ['Pile', 'Dans les repères de son âge'], ['Loin', 'En avance']]) {
     await p.click('#liste button:has-text("' + x[0] + '")'); var m = await p.locator('#rPays b').allTextContents(); ok(m.length === 3 && m[0] === x[1], t + x[0] + ' : ' + m.join(' / ')); ok(/indication, pas une évaluation/.test(await p.textContent('#reperes')), t + 'dit que c’est une indication');
+    var mf = await p.locator('#rPaysF b').allTextContents(); ok(mf.length === 1 && mf[0] === x[1], t + x[0] + ', français : ' + mf.join(' / ')); ok(await p.locator('#francais tr').count() >= 3 && new RegExp('Ce que ' + x[0] + ' sait en français').test(await p.textContent('#fTitre')), t + x[0] + ' : savoirs de français'); ok(await p.locator('#rFrancais tr').count() > 35, t + 'tableau du français');
     await p.evaluate(function () { document.querySelectorAll('#reperes details').forEach(function (d) { d.open = true; }); });
-    var phrases = await p.locator('#rPays p').allTextContents(); ok(phrases.every(function (y) { return !/…\.|\.\.|, [A-ZÉ]/.test(y); }), t + 'ponctuation : ' + phrases.join(' / '));
+    var phrases = await p.locator('#rPays p, #rPaysF p').allTextContents(); ok(phrases.every(function (y) { return !/…\.|\.\.|, [A-ZÉ]/.test(y); }), t + 'ponctuation : ' + phrases.join(' / '));
     var l = await p.evaluate(function () { var l = []; if (document.documentElement.scrollWidth > innerWidth + 1) l.push('déborde en largeur'); document.querySelectorAll('#reperes *').forEach(function (e) { var r = e.getBoundingClientRect(); if (r.width && r.right > innerWidth + 1) l.push('dépasse ' + e.tagName + ' ' + e.textContent.slice(0, 30)); if (r.width && /^(A|SUMMARY|BUTTON)$/.test(e.tagName) && !e.closest('.sources') && r.height < 43.5) l.push('petite cible ' + e.textContent); }); document.querySelectorAll('#reperes a.jeu').forEach(function (a) { if (!/^\.\.\/[\w-]+\/$/.test(a.getAttribute('href'))) l.push('lien ' + a.href); }); return l; });
     ok(!l.length, t + x[0] + ' : ' + l.slice(0, 5).join(', ')); if (D) await p.locator('#reperes').screenshot({ path: path.join(D, w + '-reperes-' + x[0] + '.png') });
   }

@@ -93,6 +93,7 @@ h2 { font-size: clamp(26px, 5.2vh, 46px); line-height: 1; }
 .age:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--encre); }
 .age b { font: 800 clamp(64px, 11vh, 96px)/.9 "Baloo 2", sans-serif; color: var(--corail); -webkit-text-stroke: 2.5px var(--encre); paint-order: stroke fill; }
 .age[data-age="7"] b { color: var(--bleu); }
+@media (min-width: 721px) and (min-height: 561px) and (orientation: landscape) { #accueil:has(#entrainer[hidden]) .age b { font-size: clamp(40px, min(7vh, 4.6vw), 64px); } }      /* sans joueur, les deux entrées disent leur âge en entier : « 6 ans et plus » doit tenir */
 .age i { font: 800 24px/1 "Baloo 2", sans-serif; font-style: normal; margin-left: 5px; }
 .age span { display: block; margin-top: 4px; font: 700 clamp(16px, 2.6vh, 22px)/1.15 "Baloo 2", sans-serif; }
 .age em { display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 999px; background: var(--soleil); border: 2.5px solid var(--encre); font: 800 15px/1.2 "Baloo 2", sans-serif; font-style: normal; }
@@ -213,6 +214,28 @@ h2 { font-size: clamp(26px, 5.2vh, 46px); line-height: 1; }
 .graphies .rep { min-width: clamp(76px, 19cqw, 170px); height: clamp(60px, 20vh, 166px); padding: .1em clamp(14px, 3cqw, 30px) 0; border-radius: 28px; font-size: clamp(32px, 11.5vh, 96px); }
 .graphies.longs .rep { height: clamp(52px, 14vh, 116px); font-size: clamp(21px, min(6.4vh, 5.8cqw), 50px); min-width: 0; }
 
+/* l'entraînement : dix questions choisies pour l'enfant */
+#entrainer { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 616px; min-height: 64px; margin-top: 16px; padding: 8px 20px; border: 4px solid var(--encre); border-radius: 24px; background: #e0d6ff; box-shadow: 0 6px 0 var(--encre); text-align: left; transition: transform .15s, box-shadow .15s; }
+#entrainer:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--encre); }
+#entrainer svg { flex: none; width: 40px; fill: var(--soleil); stroke: var(--encre); stroke-width: 2; stroke-linejoin: round; }
+#entrainer b { display: block; font: 800 clamp(19px, 3vh, 25px)/1.1 "Baloo 2", sans-serif; } #entrainer i { font: 500 clamp(15px, 2.2vh, 19px)/1.2 "Baloo 2", sans-serif; }
+#progres li.rate { background: #cfd7e2; }
+#scene.seul { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); } #scene.seul #cadre { display: none; }
+#zone.t-libre { overflow: auto; justify-content: safe center; gap: clamp(8px, 2.4vh, 28px); }
+.vaut { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 10px; font: 700 clamp(15px, 2.4vh, 20px)/1.2 "Baloo 2", sans-serif; color: #4b5a78; text-align: center; }
+.vaut b { padding: 2px 12px 0; border: 2.5px solid var(--encre); border-radius: 999px; background: var(--soleil); color: var(--encre); }
+.t-libre .phrase { font-size: clamp(22px, min(7vh, 6.4cqw), 58px); line-height: 1.45; } .t-libre .phrase.moyenne { font-size: clamp(21px, min(6vh, 4.8cqw), 46px); } .t-libre .phrase.longue { font-size: clamp(19px, min(4.8vh, 3.8cqw), 36px); }
+.t-libre .phrase mark { background: none; color: #c23a22; text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: .16em; }
+.t-libre .trou { min-width: 1.6em; }
+.reponses .rep { min-width: 88px; min-height: clamp(60px, 11vh, 104px); padding: .2em .7em .1em; border-radius: 24px; font-size: clamp(25px, 6vh, 52px); }
+.reponses.longs .rep { font-size: clamp(20px, min(4.8vh, 4.6cqw), 38px); }
+.reponses.phrases { flex-direction: column; align-items: center; } .reponses.phrases .rep { width: min(100%, 720px); min-height: clamp(52px, 9vh, 88px); font-size: clamp(18px, min(4vh, 4.6cqw), 32px); line-height: 1.15; }
+.reponses .rep.non { opacity: .75; }
+.images.quatre { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1000px; } .images.quatre .rep { max-width: none; }
+.seul .images .rep { max-width: 300px; } .seul .images .rep .img { max-height: 40vh; }
+.trois { display: grid; grid-template-columns: 1fr 1fr; width: 100%; aspect-ratio: 1; place-items: center; } .trois .img:nth-child(3) { grid-column: 1 / 3; width: 50%; }
+.points .rep { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 96px; min-height: 96px; padding: 12px 20px; border-radius: 26px; } .points .rep i { width: clamp(24px, 5vh, 40px); background: var(--corail); }
+
 /* Pépin et sa bulle : la consigne, puis l'aide quand on se trompe */
 #bas { display: flex; align-items: center; gap: clamp(8px, 1.4vw, 16px); min-height: clamp(76px, 15vh, 128px); }
 #pepin { flex: none; width: clamp(62px, 13.5vh, 118px); aspect-ratio: 216 / 224; align-self: flex-end; }
@@ -266,13 +289,20 @@ body[data-age="4"] #consigne { font-size: clamp(18px, 3.8vh, 31px); font-weight:
   #zone { gap: 6px; padding: 6px 10px; } .contexte { font-size: 15px; } .famille { font-size: 14px; padding: 1px 14px 0; border-width: 2px; }
   .motTrou { font-size: clamp(30px, 11vh, 60px); } .graphies .rep { height: clamp(44px, 13vh, 70px); font-size: clamp(26px, 8vh, 44px); box-shadow: 0 4px 0 var(--encre); border-width: 3px; }
   .mots { gap: 6px; } .mots .rep { height: clamp(40px, 12.5vh, 70px); font-size: clamp(24px, 8vh, 40px); border-width: 3px; border-radius: 16px; box-shadow: 0 4px 0 var(--encre); }
-  #bravoTexte { display: none; } #bravo .carton { gap: 6px; padding: 12px 18px; } #bravo { padding: 8px; }
+  #zone.t-libre { gap: 6px; padding: 4px 10px; } .vaut { font-size: 14px; flex-wrap: nowrap; } .t-libre .phrase { font-size: 24px; line-height: 1.35; } .t-libre .phrase.moyenne { font-size: 20px; } .t-libre .phrase.longue { font-size: 17px; }
+  .t-libre .choix { gap: 10px; } .t-libre .rep { border-width: 3px; box-shadow: 0 4px 0 var(--encre); border-radius: 16px; } .reponses .rep { min-height: 46px; font-size: 24px; } .reponses.longs .rep { font-size: 20px; }
+  .seul .reponses.phrases { flex-direction: row; } .seul .reponses.phrases .rep { width: auto; flex: 0 1 calc(50% - 8px); min-height: 46px; font-size: 17px; }
+  .t-libre .images .rep { padding: 4px 8px; gap: 0; } .t-libre .images .rep .img, .t-libre .trois { max-height: 112px; } .t-libre .trois { width: 112px; } .t-libre .trois .img { max-height: 54px; }
+  .points .rep { min-height: 72px; } .t-libre .phrase.vers { font-size: 17px; line-height: 1.15; }
+  #bravo.libre #bravoTexte { display: block; } #bravoTexte { display: none; } #bravo .carton { gap: 6px; padding: 12px 18px; } #bravo { padding: 8px; }
 }
 @media (orientation: portrait), (max-width: 720px) {
   #accueil { grid-template-columns: 1fr; align-content: start; gap: 6px; padding-left: 5vw; padding-right: 5vw; }
   #heros { height: min(30vh, 66vw); order: -1; }
   h1 { font-size: clamp(44px, 15vw, 84px); } .ages { gap: 12px; } .age { min-height: 0; padding: 8px 12px 12px; } .age b { font-size: 60px; }
   #heros .grand { left: 26%; right: 22%; }
+  .images.quatre { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 520px; }
+  .seul .images:not(.quatre) { flex-wrap: wrap; max-width: 520px; } .seul .images:not(.quatre) .rep { flex: 0 0 calc(50% - 12px); } .seul .images .rep .img { max-height: 24vh; }
   #missions { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(132px, 1fr); overflow: auto; }
   #missions[data-n="12"] { grid-template-rows: none; }
   #scene { grid-template-columns: 1fr; grid-template-rows: minmax(110px, 1fr) auto; gap: 14px; }
@@ -287,6 +317,7 @@ body[data-age="4"] #consigne { font-size: clamp(18px, 3.8vh, 31px); font-weight:
   #heros { height: 40vh; }
 }
 @media (max-width: 520px) {
+  #heros { height: 21vh; } h1 { font-size: 46px; } .histoire { margin-top: 6px; font-size: 16px; } #entrainer { margin-top: 12px; }
   #retour { padding: 0 11px; font-size: 15px; } #barre { gap: 6px; } #barre button, #retour { height: 44px; min-width: 44px; }
   #progres li { border-width: 2px; }
   .mission b { font-size: 15px; } .mission .num { width: 32px; height: 32px; font-size: 18px; left: 7px; top: 7px; }
@@ -307,7 +338,7 @@ body[data-age="4"] #consigne { font-size: clamp(18px, 3.8vh, 31px); font-weight:
   #missions[data-n="12"] .mission { padding: 10px 4px 8px; border-radius: 20px; } #missions[data-n="12"] .mission b { font-size: 14px; } #missions[data-n="12"] .etoiles i { width: 19px; }
 }
 @media (max-height: 560px) and (min-width: 600px) {
-  h1 { font-size: 40px; } .histoire { font-size: 16px; margin-top: 4px; } .ages { margin-top: 10px; } .age { min-height: 0; padding: 6px 14px 10px; } .age b { font-size: 46px; } .age span { font-size: 15px; } #accueil { padding-bottom: 10px; }
+  h1 { font-size: 36px; } .histoire { display: none; } .ages { margin-top: 8px; } #entrainer { margin-top: 12px; min-height: 54px; padding: 4px 16px; } #entrainer svg { width: 32px; } .age { min-height: 0; padding: 6px 14px 10px; } .age b { font-size: 46px; } .age span { font-size: 15px; } #accueil { padding-bottom: 10px; }
 }
 
 /* on ne s'agite pas pour rien : tout se fige quand l'onglet est caché ou que personne ne touche l'écran */

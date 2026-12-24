@@ -106,6 +106,8 @@ h1 { font-family: "Pacifico", "Baloo 2", cursive; font-weight: 400; font-size: c
 .fronton .chef { width: calc(var(--u) * 7); height: calc(var(--u) * 7.6); margin: calc(var(--u) * -2.4) 0 0; }
 .fronton h2 { font-family: "Pacifico", "Baloo 2", cursive; font-weight: 400; font-size: calc(var(--u) * 4); color: #fff; text-shadow: 0 calc(var(--u) * .3) 0 var(--fraise2); }
 #compte { padding: 0 calc(var(--u) * 1.4); border-radius: 99px; background: #fff; color: var(--fraise2); font-size: calc(var(--u) * 2.2); }
+#compte { white-space: nowrap; } .fronton .btn { min-height: 44px; padding: 4px 16px; font-size: max(14px, calc(var(--u) * 2)); line-height: 1.1; } .fraction.somme { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: calc(var(--u) * .9); } .fraction.somme .frac { font-size: calc(var(--u) * 5); } .fraction .signes { font-size: calc(var(--u) * 3.4); font-weight: 800; }
+.fronton h2 { white-space: nowrap; } #autrePage:not([hidden]) { flex: 0 1 auto; }
 #etageres { position: relative; width: calc(var(--u) * 92); max-width: 100%; padding: calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 1); border-radius: calc(var(--u) * 3.5);
   background: linear-gradient(135deg, rgba(255, 255, 255, .92), rgba(226, 244, 248, .8)); border: calc(var(--u) * .7) solid #fff; box-shadow: var(--ombre), inset 0 0 calc(var(--u) * 4) rgba(143, 208, 192, .25); }
 #etageres::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;

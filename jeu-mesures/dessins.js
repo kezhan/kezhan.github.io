@@ -275,6 +275,57 @@
 
   // l'image de chaque établi, pour le mur de l'atelier
   function g(t, x) { return '<g transform="' + t + '">' + x + '</g>'; }
+  /* ───────── les figures des grands établis : planches cotées, blocs de cubes, rapporteur ───────── */
+  function figCote(x, y, t, ancre) { return '<text x="' + x + '" y="' + y + '" font-size="19" font-weight="800" text-anchor="' + (ancre || 'middle') + '" fill="' + (t === '?' ? C.rouge : C.encre) + '">' + t + '</text>'; }
+  function figPoly(p, f, s, w) { return '<path d="M' + p.map(function (a) { return a[0].toFixed(1) + ' ' + a[1].toFixed(1); }).join('L') + 'z" fill="' + f + '" stroke="' + s + '" stroke-width="' + (w || 3) + '" stroke-linejoin="round"/>'; }
+  function figPolaire(cx, cy, r, a) { a = a * Math.PI / 180; return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; }
+  function figTrait(a, b, coul, w) { return '<path d="M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'L' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + '" stroke="' + coul + '" stroke-width="' + w + '" stroke-linecap="round" fill="none"/>'; }
+  D.figure = function (f) {
+    var h = '', i, j, k, x, y, w, l, u = '\u00a0' + f.u;
+    if (f.genre === 'rect') {
+      k = Math.min(200 / f.a, 130 / f.b); w = f.a * k; l = f.b * k; x = 46 + (200 - w) / 2; y = 34 + (130 - l) / 2;
+      h = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + l + '" rx="2" fill="' + (f.herbe ? '#cdeab8' : '#f3d3a2') + '" stroke="' + C.bois3 + '" stroke-width="3.5"/>';
+      if (f.carreaux) { for (i = 1; i < f.a; i++) h += figTrait([x + i * k, y], [x + i * k, y + l], C.bois2, 1.5); for (i = 1; i < f.b; i++) h += figTrait([x, y + i * k], [x + w, y + i * k], C.bois2, 1.5); }
+      h += figCote(x + w / 2, y - 9, f.a + u) + (f.carre ? '' : figCote(x + w + 9, y + l / 2 + 7, f.cache === 'b' ? '?' : f.b + u, 'start'));
+      return D.svg(h, '0 0 316 180', 'figure');
+    }
+    if (f.genre === 'equerre') {
+      k = Math.min(190 / f.L, 125 / f.H); w = f.L * k; l = f.H * k; x = 62 + (190 - w) / 2; y = 30; i = f.c * k; j = f.d * k;
+      h = figPoly([[x, y], [x + w - i, y], [x + w - i, y + j], [x + w, y + j], [x + w, y + l], [x, y + l]], '#f3d3a2', C.bois3, 3.5);
+      h += figCote(x + w / 2, y + l + 22, f.L + u) + figCote(x - 9, y + l / 2 + 7, f.H + u, 'end') + figCote(x + w - i / 2, y + j - 8, f.c + u) + figCote(x + w - i - 8, y + j / 2 + 7, f.d + u, 'end');
+      return D.svg(h, '0 0 316 190', 'figure');
+    }
+    if (f.genre === 'cubes') {      // vu de trois quarts : la face de devant, le dessus et le côté ; vide : la hauteur de la caisse à remplir
+      var H = f.vide || f.h; k = Math.min(230 / (f.l + f.p * 0.5), 150 / (H + f.p * 0.42)); x = 20; y = 14 + (H + f.p * 0.42) * k;
+      var P = function (a, b, c) { return [x + (a + b * 0.5) * k, y - (c + b * 0.42) * k]; };
+      var F = function (a, b, c, d, f1) { return figPoly([a, b, c, d], f1, C.bois3, 1.8); };
+      if (f.vide) h += F(P(0, f.p, 0), P(f.l, f.p, 0), P(f.l, f.p, H), P(0, f.p, H), '#f5efe2');
+      for (i = 0; i < f.l; i++) for (j = 0; j < f.h; j++) h += F(P(i, 0, j), P(i + 1, 0, j), P(i + 1, 0, j + 1), P(i, 0, j + 1), '#ffd98a');
+      for (i = 0; i < f.l; i++) for (j = 0; j < f.p; j++) h += F(P(i, j, f.h), P(i + 1, j, f.h), P(i + 1, j + 1, f.h), P(i, j + 1, f.h), '#fff0c4');
+      for (i = 0; i < f.p; i++) for (j = 0; j < f.h; j++) h += F(P(f.l, i, j), P(f.l, i + 1, j), P(f.l, i + 1, j + 1), P(f.l, i, j + 1), '#e9b45e');
+      if (f.vide) [[[0, 0, 0], [0, 0, H]], [[f.l, 0, 0], [f.l, 0, H]], [[f.l, f.p, 0], [f.l, f.p, H]], [[0, 0, H], [f.l, 0, H]], [[f.l, 0, H], [f.l, f.p, H]], [[0, 0, H], [0, f.p, H]], [[0, f.p, H], [f.l, f.p, H]]].forEach(function (s) { h += figTrait(P.apply(null, s[0]), P.apply(null, s[1]), C.bleu, 3); });
+      return D.svg(h, '0 0 ' + Math.ceil(40 + (f.l + f.p * 0.5) * k) + ' ' + Math.ceil(y + 12), 'figure');
+    }
+    if (f.genre === 'rapporteur') {
+      var cx = 160, cy = 162, R = 140;
+      h = '<path d="M' + (cx - R) + ' ' + cy + 'A' + R + ' ' + R + ' 0 0 1 ' + (cx + R) + ' ' + cy + 'z" fill="#e6f3fb" stroke="' + C.acier2 + '" stroke-width="3"/>';
+      for (i = 0; i <= 180; i += 5) h += figTrait(figPolaire(cx, cy, R, i), figPolaire(cx, cy, R - (i % 10 ? 7 : 13), i), C.encre, i % 10 ? 1.4 : 2.2);
+      for (i = 0; i <= 180; i += 10) { k = figPolaire(cx, cy, R - 24, i); h += '<text x="' + k[0].toFixed(1) + '" y="' + (k[1] + (i % 180 ? 4.5 : -2)).toFixed(1) + '" font-size="12.5" font-weight="700" text-anchor="middle" fill="' + C.encre + '">' + i + '</text>'; }
+      k = figPolaire(cx, cy, 44, f.a); h += '<path d="M' + cx + ' ' + cy + 'L' + (cx + 44) + ' ' + cy + 'A44 44 0 0 0 ' + k[0].toFixed(1) + ' ' + k[1].toFixed(1) + 'z" fill="' + C.jaune + '" opacity=".75"/>';
+      h += figTrait([cx, cy], [cx + R + 10, cy], C.encre, 4) + figTrait([cx, cy], figPolaire(cx, cy, R + 12, f.a), C.rouge, 3.2) + '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="' + C.encre + '"/>';
+      return D.svg(h, '0 0 320 176', 'figure');
+    }
+    if (f.genre === 'coin') {
+      var o = [90, 168], a = figPolaire(o[0], o[1], 62, f.a), m = figPolaire(o[0], o[1], 150, f.a), z1 = figPolaire(o[0], o[1], 92, f.a / 2), z2 = figPolaire(o[0], o[1], 92, (90 + f.a) / 2);
+      h = '<path d="M' + o + 'L' + (o[0] + 62) + ' ' + o[1] + 'A62 62 0 0 0 ' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'z" fill="#cfe6f6"/><path d="M' + o + 'L' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'A62 62 0 0 0 ' + o[0] + ' ' + (o[1] - 62) + 'z" fill="' + C.jaune + '"/>';
+      h += figTrait(o, [o[0] + 156, o[1]], C.encre, 4) + figTrait(o, [o[0], o[1] - 156], C.encre, 4) + figTrait(o, m, C.encre, 4) + '<path d="M' + (o[0] - 16) + ' ' + (o[1] - 156) + 'v172h172" fill="none" stroke="' + C.bois2 + '" stroke-width="7" stroke-linejoin="round" opacity=".5"/>' + figCote(z1[0].toFixed(1), (z1[1] + 7).toFixed(1), f.a + '°') + figCote(z2[0].toFixed(1), (z2[1] + 7).toFixed(1), '?');
+      return D.svg(h, '50 0 230 192', 'figure');
+    }
+    // triangle : l'angle a en bas à gauche, l'angle b en bas à droite, le « ? » en haut
+    var ta = Math.tan(f.a * Math.PI / 180), tb = Math.tan(f.b * Math.PI / 180), big = 1 / (1 / ta + 1 / tb), base = Math.min(230, 134 / big), ht = base * big, bx = 45 + (230 - base) / 2, A = [bx, 160], B = [bx + base, 160], T = [bx + ht / ta, 160 - ht];
+    h = figPoly([A, B, T], '#f3d3a2', C.bois3, 3.5) + figCote((A[0] - 6).toFixed(1), 180, f.a + '°') + figCote((B[0] + 6).toFixed(1), 180, f.b + '°') + figCote(T[0].toFixed(1), (T[1] - 7).toFixed(1), '?');
+    return D.svg(h, '0 0 320 188', 'figure');
+  };
   D.etabli = {
     tailles: D.debout('crayon', 22, 92, 44, 16, COULEURS[1]) + D.debout('crayon', 50, 92, 64, 16, COULEURS[2]) + D.debout('crayon', 78, 92, 84, 16, COULEURS[0]),
     cubes: D.long('crayon', 8, 30, 84, 14, COULEURS[1]) + D.cube(8, 48, 28, 0) + D.cube(36, 48, 28, 2) + D.cube(64, 48, 28, 3) + '<path d="M8 84h84" stroke="' + C.bois3 + '" stroke-width="4" stroke-linecap="round"/>',
@@ -285,6 +336,15 @@
     outils: g('scale(.56)', P.regle) + g('translate(44 0) scale(.56)', P.chrono) + g('translate(4 44) scale(.56)', P.balance) + g('translate(48 44) scale(.56)', P.verre),
     convertir: '<rect x="6" y="18" width="88" height="64" rx="8" fill="#35524a" stroke="' + C.bois2 + '" stroke-width="6"/><text x="50" y="46" font-size="19" text-anchor="middle" fill="#fff">1 m</text><text x="50" y="70" font-size="19" text-anchor="middle" fill="#ffe27a">100 cm</text>',
     problemes: '<path d="M14 8h60l14 14v70H14z" fill="#fff" stroke="' + C.bois2 + '" stroke-width="4" stroke-linejoin="round"/><path d="M24 28h40M24 42h52M24 56h30" stroke="' + C.acier + '" stroke-width="5" stroke-linecap="round"/><text x="68" y="86" font-size="36" text-anchor="middle" fill="' + C.rouge + '">?</text>',
+    virgule: '<rect x="8" y="26" width="84" height="48" rx="8" fill="#35524a"/><text x="50" y="62" font-size="34" font-weight="800" text-anchor="middle" fill="#ffe27a">1,5</text>',
+    heures: P.chrono,
+    contour: '<rect x="16" y="26" width="68" height="48" fill="#f3d3a2"/><rect x="16" y="26" width="68" height="48" fill="none" stroke="' + C.rouge + '" stroke-width="6" stroke-dasharray="11 7"/>',
+    surface: '<rect x="14" y="24" width="72" height="54" fill="#cfe6f6" stroke="' + C.bleu + '" stroke-width="4"/><path d="M32 24v54M50 24v54M68 24v54M14 42h72M14 60h72" stroke="' + C.bleu + '" stroke-width="3"/>',
+    doses: P.peinture,
+    echelle: '<rect x="8" y="16" width="84" height="68" rx="6" fill="#2b5f8a"/><path d="M22 66V40h24v26zM46 48h32v18H46z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 76h20M22 72v8M42 72v8" stroke="#ffe27a" stroke-width="3"/>',
+    volume: D.figure({ genre: 'cubes', l: 3, p: 2, h: 2 }).replace(/^<svg viewBox="[\d.]+ [\d.]+ ([\d.]+) ([\d.]+)"[^>]*>/, function (x, a, b) { var k = 88 / Math.max(a, b); return '<g transform="translate(' + (50 - a * k / 2).toFixed(1) + ' ' + (50 - b * k / 2).toFixed(1) + ') scale(' + k.toFixed(3) + ')">'; }).replace('</svg>', '</g>'),
+    angles: '<path d="M8 72a42 42 0 0 1 84 0z" fill="#e6f3fb" stroke="' + C.acier2 + '" stroke-width="4"/><path d="M50 72h40M50 72l24-36" stroke="' + C.rouge + '" stroke-width="5" stroke-linecap="round"/><path d="M66 72a16 16 0 0 0-7-13" fill="none" stroke="' + C.jaune2 + '" stroke-width="5"/>',
+    chantier: '<path d="M10 84h80" stroke="' + C.bois3 + '" stroke-width="6" stroke-linecap="round"/><path d="M20 84V44l30-24l30 24v40" fill="#fff" stroke="' + C.bois2 + '" stroke-width="5" stroke-linejoin="round"/><path d="M42 84V60h16v24" fill="' + C.jaune + '" stroke="' + C.bois3 + '" stroke-width="4"/><path d="M12 48L50 17l38 31" fill="none" stroke="' + C.rouge + '" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
     plan: '<rect x="6" y="14" width="88" height="72" rx="6" fill="#2b5f8a"/><path d="M30 70V44l20-16l20 16v26z" fill="none" stroke="#fff" stroke-width="3.500" stroke-linejoin="round"/><circle cx="50" cy="54" r="6" fill="none" stroke="#fff" stroke-width="3"/><path d="M26 78h48M26 74v8M74 74v8" stroke="#ffe27a" stroke-width="2.500"/>'
   };
 

@@ -55,6 +55,8 @@ function cesar(e) {
   var code = function (t, k) { return t.replace(/[A-Z]/g, function (c) { return String.fromCharCode((c.charCodeAt(0) - 65 + k + 26) % 26 + 65); }); };
   if (!lettres(e.clair)) return 'message hors A-Z';
   if (!(e.cle >= 1 && e.cle <= 25)) return 'clé hors 1-25';
+  // clé à trouver : le premier mot, connu, ne va qu'avec un seul réglage de la roue, et la consigne le donne
+  if (e.connu) { var ks = []; for (var k = 0; k < 26; k++) if (code(code(e.clair, e.cle), -k).indexOf(e.connu + ' ') === 0) ks.push(k); return ks.join() !== String(e.cle) ? 'réglages possibles : ' + ks.join(', ') : e.dit.indexOf(e.connu) < 0 || e.connu[0] !== 'A' ? 'la consigne ne donne pas le mot connu' : ''; }
   if (code(code(e.clair, e.cle), -e.cle) !== e.clair) return 'aller-retour différent';
   if (e.dit && e.dit.indexOf('le A du milieu sous le ' + code('A', e.cle)) < 0) return 'la consigne ne donne pas la bonne clé';
   return '';
@@ -80,9 +82,11 @@ function nombres(e) {
   if (n >= 4 && d.every(function (x, j) { return j === 0 || x - d[j - 1] === d[1] - d[0]; }) && d[1] !== d[0]) note('les bonds grandissent de ' + (d[1] - d[0]), t[n - 1] + d[n - 2] + d[1] - d[0]);
   if (n >= 5 && d[0] !== d[1] && d.every(function (x, j) { return x === d[j % 2]; })) note('deux bonds en alternance', t[n - 1] + d[(n - 1) % 2]);
   if (n >= 4 && tous(function (j) { return j < 2 || t[j] === t[j - 1] + t[j - 2]; })) note('somme des deux précédents', t[n - 1] + t[n - 2]);
+  var kA = d[1] / d[0];
+  if (n >= 4 && kA > 1 && kA % 1 === 0 && d.every(function (x, j) { return j === 0 || x === d[j - 1] * kA; })) note('les bonds sont multipliés par ' + kA, t[n - 1] + d[n - 2] * kA);
   if (Object.keys(vus).length !== 1 || !vus[e.reponse]) return 'règles possibles : ' + (noms.join(' ; ') || 'aucune');
   var suiteEntiere = t.concat([e.reponse]);
-  if (e.sauts.length !== n || !e.sauts.every(function (s, j) { return suiteEntiere[j] + Number(s) === suiteEntiere[j + 1]; })) return 'bonds affichés faux';
+  if (e.sauts.length !== n || !e.sauts.every(function (s, j) { return suiteEntiere[j] + Number(s.replace('−', '-')) === suiteEntiere[j + 1]; })) return 'bonds affichés faux';
   return '';
 }
 function retour(essai, code) { var b = 0, m = 0; essai.forEach(function (x, i) { if (code[i] === x) b++; else if (code.indexOf(x) >= 0) m++; }); return b + '/' + m; }
@@ -105,11 +109,26 @@ function ecrire() {
   for (k = 1; k <= 25; k++) if (!abc.every(function (c, i) { return (((i + k) % 26) - k + 26) % 26 === i; })) return 'décalage ' + k;
   return '';
 }
-var CONTROLES = { suite: suite, intrus: intrus, coffre: coffre, symboles: symboles, cesar: cesar, morse: morse, miroir: miroir, nombres: nombres, deduction: deduction, ecrire: ecrire };
+// les codes des grandes enquêtes : le codage refait ici redonne une seule lettre par signe
+function polybe(e) {
+  var c = D.carre; if (c.length !== 25 || new Set(c).size !== 25 || !/^[A-Z]+$/.test(c)) return 'le carré n’a pas 25 lettres différentes';
+  if (!lettres(e.clair) || !e.clair.replace(/ /g, '').split('').every(function (x) { return c.indexOf(x) >= 0; })) return 'lettre absente du carré';
+  return '';
+}
+function binaire(e) { return lettres(e.clair) && e.clair.split('').every(function (x) { var n = x.charCodeAt(0) - 64; return parseInt(n.toString(2), 2) === n && n < 32; }) ? '' : 'message hors A-Z'; }
+function grille(e) {
+  var t = e.clair.replace(/ /g, ''), L = e.lignes, C = t.length / L, rang = '', i, j;
+  if (!lettres(e.clair) || C % 1 || C < 3) return 'le message ne remplit pas la grille (' + t.length + ' lettres)';
+  for (i = 0; i < L; i++) for (j = 0; j < C; j++) rang += t[j * L + i];
+  if (rang === t || rang.split('').reverse().join('') === t) return 'la grille se lit aussi en lignes';
+  return '';
+}
+function vigenere(e) { return lettres(e.clair) && /^[A-Z]{3,5}$/.test(e.mot) && /[B-Z]/.test(e.mot) ? '' : 'message ou mot-clé hors A-Z'; }
+var CONTROLES = { polybe: polybe, binaire: binaire, grille: grille, vigenere: vigenere, suite: suite, intrus: intrus, coffre: coffre, symboles: symboles, cesar: cesar, morse: morse, miroir: miroir, nombres: nombres, deduction: deduction, ecrire: ecrire };
 
-function controler(age, e) {
+function controler(age, e, milieu) {
   var c = CONTROLES[e.type], pb = c ? c(e) : 'type inconnu';
-  if (!pb && age === '7' && (!e.dit || !e.chute)) pb = 'consigne ou chute manquante';
+  if (!pb && age !== '4' && (!e.dit || !e.chute && !milieu)) pb = 'consigne ou chute manquante';
   return pb;
 }
 function resume(e) {
@@ -119,7 +138,16 @@ function resume(e) {
 // La série 0 (celle du premier passage), puis les suivantes : à 7 ans autant qu'il y a de variantes, à 4 ans
 // 400 tirages. Chaque étape de chaque série doit garder une seule bonne réponse, et deux séries qui se suivent
 // ne doivent pas poser la même chose.
-var SERIES = { '4': 400, '7': 3 };
+var SERIES = { '4': 400, '7': 3, '9': 3 };
+// à 3 ans, chaque enquête de 4 ans a sa petite version : deux choix, trois cartes, un code de deux dessins, et toujours une seule bonne réponse
+(function () {
+  var n, pb = [], nb = 0;
+  for (n = 0; n <= 400; n++) D.serie('4', n).map(D.petit).forEach(function (q, i) { q.etapes.forEach(function (e) {
+    nb++; var r = controler('4', e) || (e.type === 'suite' ? e.choix.length !== 2 : e.type === 'intrus' ? e.cartes.length !== 3 : e.code.length !== 2 || e.touches.length !== 3) && 'trop de choix'; if (r) pb.push(n + '.' + (i + 1) + ' ' + r);
+  }); });
+  dire(!pb.length, '3 ans : ' + nb + ' petits exercices, une seule bonne réponse', pb.slice(0, 4).join(' ; '));
+  dire(D.ages['4'].length === 10 && D.ages['7'].length === 20 && ['4', '7'].every(function (a) { return D.ages[a].every(function (x, i, t) { return !i || x > t[i - 1]; }); }), 'les âges habituels montent, un par enquête');
+})();
 // la montée : à 4 ans trois propositions au plus et un code de cinq dessins au plus, qui ne raccourcit jamais ; à 7 ans, les déductions en « Défi », après les codes
 (function () {
   var long = 0, montee = true, petits = true, places;
@@ -136,7 +164,7 @@ Object.keys(D.enquetes).forEach(function (age) {
   console.log('\n' + age + ' ans : ' + D.enquetes[age].length + ' enquêtes');
   D.serie(age, 0).forEach(function (q, i) {
     q.etapes.forEach(function (e, j) {
-      var pb = controler(age, e);
+      var pb = controler(age, e, j < q.etapes.length - 1);
       if (!pb && JSON.stringify(e) !== JSON.stringify(D.serie(age, 0)[i].etapes[j])) pb = 'la série 0 change d’un tirage à l’autre';
       dire(!pb, (i + 1) + '.' + (j + 1) + ' ' + q.titre + ' [' + e.type + ']', pb);
     });
@@ -145,9 +173,9 @@ Object.keys(D.enquetes).forEach(function (age) {
   for (n = 1; n <= SERIES[age]; n++) {
     s = D.serie(age, n);
     s.forEach(function (q, i) { q.etapes.forEach(function (e, j) {
-      var pb = controler(age, e); if (pb) fautes.push('série ' + n + ', ' + (i + 1) + '.' + (j + 1) + ' : ' + pb + ' (' + resume(e) + ')');
+      var pb = controler(age, e, j < q.etapes.length - 1); if (pb) fautes.push('série ' + n + ', ' + (i + 1) + '.' + (j + 1) + ' : ' + pb + ' (' + resume(e) + ')');
       if (e.type !== 'ecrire') { compares++; if (resume(e) === resume(avant[i].etapes[j])) pareils++; }
-      if (age === '7' && n <= 2) console.log('         série ' + n + ' ' + (i + 1) + '.' + (j + 1) + ' : ' + resume(e));
+      if (age !== '4' && n <= 2) console.log('         série ' + n + ' ' + (i + 1) + '.' + (j + 1) + ' : ' + resume(e));
     }); });
     if (JSON.stringify(s) !== JSON.stringify(D.serie(age, n))) fautes.push('série ' + n + ' : deux tirages différents pour la même graine');
     avant = s;
