@@ -12,8 +12,8 @@
   // Jupiter 139 820, Saturne 116 460, Uranus 50 724, Neptune 49 244 (valeurs NASA arrondies).
   var A = {
     soleil: { nom: 'le Soleil', court: 'Soleil', r: 100,
-      f4: 'Le Soleil est une étoile. Il nous donne la lumière et la chaleur.',
-      f7: 'Le Soleil est une étoile : une énorme boule de gaz très chaude. Il est environ 109 fois plus large que la Terre.' },
+      f4: 'Le Soleil est une étoile. Il nous donne la lumière et la chaleur. Ne le regarde jamais en face : il abîme les yeux.',
+      f7: 'Le Soleil est une étoile : une énorme boule de gaz très chaude, environ 109 fois plus large que la Terre. Ne le regarde jamais en face : il abîme les yeux.' },
     mercure: { nom: 'Mercure', court: 'Mercure', r: 40,
       f4: 'Mercure est la plus petite planète. C’est la plus proche du Soleil.',
       f7: 'Mercure est la plus petite planète et la plus proche du Soleil. Elle en fait le tour en 88 jours seulement.' },
@@ -58,7 +58,7 @@
   var M4 = [
     { type: 'trouve', cible: 'soleil', choix: ['terre', 'soleil', 'lune'], img: ['fusee', 'soleil', 'doigt'],
       t: 'Où est le Soleil ?', d: 'Touche le Soleil : ta fusée y va !',
-      bravo: 'Oui, c’est le Soleil ! C’est une étoile : elle nous donne la lumière et la chaleur.', visite: ['soleil'] },
+      bravo: 'Oui, c’est le Soleil ! C’est une étoile : elle nous donne la lumière et la chaleur. En vrai, ne le regarde jamais en face : il abîme les yeux.', visite: ['soleil'] },
     { type: 'trouve', cible: 'terre', choix: ['mars', 'lune', 'terre'], img: ['fusee', 'terre', 'doigt'],
       t: 'Où est la Terre ?', d: 'Touche la Terre, notre planète.',
       bravo: 'Oui, c’est la Terre, notre planète ! Elle est bleue à cause de l’eau des océans.', visite: ['terre'] },
@@ -77,21 +77,21 @@
     { type: 'jour', depart: 250, img: ['tourne', 'jour', 'nuit'], visite: [],
       etapes: [
         { h: 12, tol: 45, t: 'Fais le jour !', d: 'Tourne la Terre : mets la maison en face du Soleil.', ok: 'Il fait jour ! La maison est en face du Soleil.' },
-        { h: 0, tol: 45, t: 'Fais la nuit !', d: 'Tourne encore la Terre : cache la maison du Soleil.', ok: 'Il fait nuit.' }],
+        { h: 0, tol: 45, t: 'Fais la nuit !', d: 'Tourne encore la Terre : mets la maison dans l’ombre, dos au Soleil.', ok: 'Il fait nuit.' }],
       bravo: 'Bravo ! La Terre tourne comme une toupie. Face au Soleil, il fait jour. Dos au Soleil, il fait nuit.' },
     { type: 'trouve', cible: 'jupiter', choix: ['mars', 'jupiter', 'terre'], r: { jupiter: 112, terre: 44, mars: 34 }, img: ['fusee', 'jupiter', 'doigt'], ech: 'taille2',
       t: 'Où est Jupiter ?', d: 'Touche la plus grosse planète.',
       bravo: 'Oui, c’est Jupiter, la plus grosse des planètes ! Sa tache rouge est une tempête géante.', visite: ['jupiter'] },
     { type: 'range', critere: 'taille', items: ['lune', 'mars', 'terre', 'jupiter'], r: { lune: 32, mars: 46, terre: 62, jupiter: 96 }, img: ['petitGrand', 'glisse'], ech: 'taille2',
       t: 'Du plus petit au plus grand', d: 'Glisse chaque astre dans le rond à sa taille.',
-      bravo: 'Bravo ! Jupiter est si grosse qu’on pourrait y ranger plus de mille Terres.', visite: [] },
+      bravo: 'Bravo ! Jupiter est énorme : il faudrait plus de mille Terres pour faire une boule aussi grosse.', visite: [] },
     { type: 'poussee', img: ['fusee', 'lune'], ech: 'lancer',
       t: 'Envoie la fusée sur la Lune !', d: 'Choisis la poussée : petite, moyenne ou grande.',
       bravo: 'Bravo, la fusée est sur la Lune ! La Terre attire tout vers elle : c’est la gravité. Il faut pousser fort pour partir… mais pas trop !', visite: [] }
   ];
   var M7 = [
     { type: 'range', critere: 'soleil', items: ['mercure', 'venus', 'terre', 'mars'], img: ['soleil', 'glisse'], ech: 'ordre',
-      t: 'Les quatre planètes de roche', d: 'Range-les de la plus proche du Soleil à la plus lointaine : glisse chaque planète sur son orbite.',
+      t: 'Les quatre planètes de roche', d: 'Range-les de la plus proche du Soleil à la plus lointaine : glisse chaque planète sur son orbite, son chemin autour du Soleil.',
       bravo: 'Mercure, Vénus, la Terre et Mars : ce sont les quatre planètes rocheuses, les plus proches du Soleil.', visite: ['mercure', 'venus', 'terre', 'mars'] },
     { type: 'lancer', niveau: 'lune', img: ['fusee', 'lune'], ech: 'lancer',
       t: 'Cap sur la Lune !', d: 'Tire la flèche pour viser et régler la force, puis décolle. Attention : la Terre attire ta fusée et courbe sa route.',
@@ -101,7 +101,7 @@
       bravo: 'Jupiter et Saturne sont des géantes de gaz. Uranus et Neptune sont des géantes de glace.', visite: ['jupiter', 'saturne', 'uranus', 'neptune'] },
     { type: 'jour', depart: 250, img: ['tourne', 'jour', 'nuit'], visite: ['soleil'],
       etapes: [
-        { h: 12, tol: 20, t: 'Mets la maison à midi', d: 'Fais tourner la Terre : à midi, la maison est juste en face du Soleil.', ok: 'Il est midi : le Soleil est au plus haut dans le ciel de la maison.' },
+        { h: 12, tol: 20, t: 'Mets la maison à midi', d: 'Fais tourner la Terre : à midi, la maison est juste en face du Soleil.', ok: 'Il est midi au soleil : c’est le moment où il est le plus haut dans le ciel.' },
         { h: 0, tol: 20, t: 'Et maintenant, minuit', d: 'À minuit, la maison tourne le dos au Soleil.', ok: 'Il est minuit.' }],
       bravo: 'Ce n’est pas le Soleil qui tourne autour de nous : c’est la Terre qui tourne sur elle-même, un tour en 24 heures.' },
     { type: 'lancer', niveau: 'saturne', img: ['fusee', 'jupiter', 'saturne'], ech: 'lancer',
@@ -115,7 +115,7 @@
     { type: 'phases', depart: 300, img: ['lune', 'glisse'], visite: [],
       etapes: [
         { phi: 180, t: 'Fais une pleine Lune', d: 'Déplace la Lune autour de la Terre. Le Soleil éclaire toujours une moitié de la Lune : où la placer pour voir toute sa face éclairée ?', ok: 'Pleine Lune ! Depuis la Terre, on voit toute la face éclairée.' },
-        { phi: 0, t: 'Fais une nouvelle Lune', d: 'Où placer la Lune pour ne voir que sa face sombre ?', ok: 'Nouvelle Lune : elle nous montre sa face sombre.' }],
+        { phi: 0, t: 'Fais une nouvelle Lune', d: 'Où placer la Lune pour ne voir que sa moitié dans l’ombre ?', ok: 'Nouvelle Lune : la moitié éclairée est de l’autre côté, on ne la voit pas.' }],
       bravo: 'La Lune ne change pas de forme : selon sa place, on voit plus ou moins sa moitié éclairée. En vrai, elle passe un peu au-dessus ou en dessous de la ligne Terre-Soleil : c’est pour cela qu’il n’y a pas d’éclipse chaque mois.' },
     { type: 'phases', depart: 200, img: ['lune', 'glisse'], visite: [],
       etapes: [
@@ -127,7 +127,7 @@
       bravo: 'Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune ! Pour t’en souvenir : « Me Voici Tout Mouillé, J’ai Suivi Un Nuage ».', visite: [] },
     { type: 'lancer', niveau: 'uranus', img: ['fusee', 'uranus'], ech: 'lancer',
       t: 'Le grand voyage', d: 'Jupiter et Saturne attirent toutes les deux ta fusée. Trouve la route jusqu’à Uranus !',
-      bravo: 'Mission réussie ! Voyager 2 est la seule sonde à avoir survolé Uranus, en 1986, puis Neptune, en 1989.', visite: [] }
+      bravo: 'Mission réussie ! La sonde Voyager 2 a été la première à survoler Uranus, en 1986, puis Neptune, en 1989.', visite: [] }
   ];
 
   /* ───────────────────────── sons (Web Audio) et voix ───────────────────────── */
@@ -273,9 +273,11 @@
     ['fond', 'corps', 'traces', 'dessus', 'haut'].forEach(function (n) { couches[n] = gr('', scene, { 'class': 'c-' + n }); });
     F = null;
   }
+  // rayon d'une zone à toucher : au moins 44 px à l'écran, même quand la scène est toute petite (téléphone debout)
+  function aire(r) { var m = scene.getScreenCTM(); return Math.max(r, m && m.a ? Math.min(74, 23 / m.a) : 0); }
   function corps(id, x, y, r, parent, opt) {
     var e = gr(D.astre(id, r, opt), parent || couches.corps, { 'class': 'corps' }); tr(e, x, y);
-    el('circle', { r: Math.max(r + 12, 50), 'class': 'touche' }, e);
+    el('circle', { r: aire(Math.max(r + 12, 50)), 'class': 'touche' }, e);
     e._ = { id: id, x: x, y: y, r: r }; return e;
   }
   function nommer(e, txt, dy) {
@@ -343,7 +345,7 @@
     eclats(p.x, p.y, 18);
     $('#decollage').hidden = true;
     consigne(idx === missions.length - 1 ? 'Dernière mission réussie !' : 'Bravo, capitaine !', m.bravo, null, 'bravo');
-    dire(m.bravo);
+    dire(m.bravo + (age === 4 ? ' Touche le bouton vert pour continuer.' : ''));
     tamponner(m.visite || [], p);
     idx++; route(); retenir(age, idx >= missions.length ? 0 : idx);
     var b = $('#suivant');
@@ -370,9 +372,9 @@
       ], { duration: 1300, delay: 250 + i * 220, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both' }).onfinish = fin;
     });
   }
-  var avantJournal = null;
+  var avantJournal = null, avantDit = '';
   function ouvrirJournal() {
-    avantJournal = document.activeElement;
+    avantJournal = document.activeElement; avantDit = dernierDit;
     var n = compte();
     $('#journalTitre').textContent = 'Journal de bord : ' + n + ' sur ' + CARNET.length;
     $('#pages').innerHTML = CARNET.map(function (k) {
@@ -382,10 +384,10 @@
     }).join('');
     $('#fiche').innerHTML = n ? '<p class="invite">Touche un autocollant pour écouter ce que tu as découvert.</p>' : '<p class="invite">Ton journal est vide. Pars en mission pour gagner des autocollants !</p>';
     $('#journal').hidden = false; $('#fermer').focus();
-    if (window.speechSynthesis) speechSynthesis.cancel();
+    dire($('#fiche').textContent);
   }
   function fermerJournal() {
-    $('#journal').hidden = true; if (window.speechSynthesis) speechSynthesis.cancel();
+    $('#journal').hidden = true; dernierDit = avantDit; if (window.speechSynthesis) speechSynthesis.cancel();   // « Réécouter » redit la consigne, pas la fiche
     if (avantJournal && avantJournal.focus) avantJournal.focus();
   }
   $('#pages').addEventListener('click', function (e) {
@@ -393,11 +395,14 @@
     var k = b.dataset.k, txt = age === 4 && document.body.dataset.ecran !== 'titre' ? A[k].f4 : A[k].f7;
     [].forEach.call(document.querySelectorAll('#pages button'), function (x) { x.classList.toggle('lu', x === b); });
     $('#fiche').innerHTML = D.vignette(k) + '<div><b>' + maj(A[k].nom) + '</b><p>' + txt + '</p></div>';
+    $('#fiche').scrollIntoView({ block: 'nearest' });   // écran bas : la fiche s'ouvrait plus bas que la page visible
     SON.tap(); dire(txt);
   });
 
   /* ───────────────────────── mission « trouve » : piloter la fusée vers le bon astre ───────────────────────── */
   var TYPES = {};
+  // un rond à toucher plus grand, là où les astres ont de la place : sur un téléphone tenu debout, tout est trois fois plus petit
+  function large(e, r) { var t = e.querySelector('.touche'); if (+t.getAttribute('r') < r) t.setAttribute('r', r); }
   TYPES.trouve = function (m) {
     var pos = m.choix.length === 3 ? [[450, 340], [730, 230], [1010, 350]] : [[400, 370], [620, 215], [850, 385], [1060, 225]];
     var base = { x: 150, y: 500 }, erreurs = 0, bon = null;
@@ -405,7 +410,7 @@
     sonde = function () { return { cible: m.cible, astres: [].map.call(couches.corps.querySelectorAll('.corps'), function (e) { return e._; }) }; };
     melange(m.choix).forEach(function (id, i) {   // jamais deux fois à la même place : il faut reconnaître l'astre, pas retenir l'endroit
       var r = (m.r && m.r[id]) || A[id].r, x = pos[i][0], y = pos[i][1], e = corps(id, x, y, r);
-      e.classList.add('flotte');
+      e.classList.add('flotte'); large(e, 70);
       if (id === m.cible) bon = e;
       bouton(e, 'Un astre', function () {
         if (occupe) return;
@@ -455,7 +460,7 @@
     slots.forEach(function (s) {
       s.g = gr('', couches.fond, { 'class': 'slot' + (s.plein ? ' plein' : '') + (s.actif === false ? ' loin' : '') }); tr(s.g, s.x, s.y);
       el('circle', { r: s.r + 5, 'class': 'rond' }, s.g);
-      el('circle', { r: Math.max(s.r + 14, 52), 'class': 'touche' }, s.g);
+      el('circle', { r: aire(Math.max(s.r + 14, taille ? 52 : 64)), 'class': 'touche' }, s.g);
       if (s.rang) { var t = el('text', { 'class': 'rang', y: taille ? 0 : -52, 'text-anchor': 'middle' }, s.g); t.textContent = s.rang; }
       if (s.plein || s.actif === false) return;
       bouton(s.g, 'Une place libre', function () { if (choisi && !occupe && !s.plein) essayer(choisi, s); });
@@ -504,7 +509,7 @@
     }
     objs.forEach(function (o) {
       o.x = o.x0; o.y = o.y0;
-      o.g = corps(o.id, o.x, o.y, o.r, couches.dessus); o.g.classList.add('prenable');
+      o.g = corps(o.id, o.x, o.y, o.r, couches.dessus); o.g.classList.add('prenable'); if (!taille) large(o.g, 64);
       o.g.setAttribute('role', 'button'); o.g.setAttribute('tabindex', '0'); o.g.setAttribute('aria-label', 'Un astre à ranger');
       var d = null;
       o.g.addEventListener('pointerdown', function (e) {
@@ -580,6 +585,7 @@
     [['petit', 'Petite poussée', 1], ['moyen', 'Poussée moyenne', 2], ['grand', 'Grande poussée', 3]].forEach(function (c, i) {
       var b = gr('', couches.haut, { 'class': 'pousse' }); tr(b, 520 + i * 170, 545);
       el('rect', { x: -72, y: -52, width: 144, height: 104, rx: 30, 'class': 'fond' }, b);
+      el('rect', { x: -80, y: -aire(52), width: 160, height: 2 * aire(52), 'class': 'touche' }, b);
       gr(D.fusee(), b, { transform: 'translate(0,-20) scale(.95)' });
       for (var q = 0; q <= i; q++) gr('<path d="M0,-17Q12,-3 10,7A10,10 0 1 1 -10,7Q-12,-3 0,-17z" fill="#ff8a2e"/><path d="M0,-5Q6,3 5,8A5,5 0 1 1 -5,8Q-6,3 0,-5z" fill="#ffe27a"/>', b, { transform: 'translate(' + (q - i / 2) * 30 + ',26)' });
       bts[c[0]] = b;
@@ -761,6 +767,7 @@
     // à gauche : dans le sens de la Terre ; à droite : dans l'autre sens
     [[1, -1, 'Faire tourner la Terre dans son sens'], [-1, 1, 'Faire tourner la Terre dans l’autre sens']].forEach(function (b) {
       var g = gr('<circle r="46" class="fond"/><g transform="scale(' + (.82 * b[1]) + ',.82) translate(-32,-32)"><path d="M50,32a18,18 0 1 1 -8,-15" class="trait"/><path d="M44,6v13h-13" class="trait"/></g>', couches.haut, { 'class': 'tourne' });
+      el('circle', { r: aire(46), 'class': 'touche' }, g);
       tr(g, C.x + b[1] * 92, 560); bouton(g, b[2], function () { cran(b[0]); });
     });
     dessine();
@@ -922,7 +929,7 @@
       if (adresse) { lien.href = adresse; lien.hidden = false; }
       else { noteP.textContent = 'Ton paquet de cartes d’aujourd’hui est déjà dans ton album. Reviens demain pour en gagner un autre !'; noteP.hidden = false; }
     }
-    dire('Mission accomplie, capitaine ! ' + txt + (adresse ? ' Tu as gagné un paquet de cartes des sciences.' : '') + ' Ton journal de bord compte ' + n + ' autocollants.');
+    dire('Mission accomplie, capitaine ! ' + txt + (adresse ? ' Tu as gagné un paquet de cartes des sciences.' : noteP.hidden ? '' : ' ' + noteP.textContent) + ' Ton journal de bord compte ' + n + ' autocollants.');
     setTimeout(function () { var p = versEcran(600, 120); eclats(p.x, p.y, 20); }, 300);
   }
 
@@ -951,6 +958,7 @@
   $('#maison').addEventListener('click', function () { SON.tap(); accueil(); });
   $('#redire').addEventListener('click', function () { audio(); dire(dernierDit || ($('#titre').textContent + ' ' + $('#detail').textContent)); });
   $('#carnet').addEventListener('click', function () { SON.tap(); ouvrirJournal(); });
+  $('#journalRedire').addEventListener('click', function () { audio(); dire(dernierDit); });
   $('#fermer').addEventListener('click', fermerJournal);
   $('#journal').addEventListener('click', function (e) { if (e.target === this) fermerJournal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#journal').hidden) fermerJournal(); });
@@ -964,6 +972,9 @@
   });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
   scene.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   // le flottement des astres et de la fusée au repos (voir style.css) ; rien ne tourne si l'onglet est caché ou hors du jeu

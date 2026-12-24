@@ -1,0 +1,720 @@
+# Sources des jeux de connaissances
+
+Relecture des faits, décembre 2026. Une ligne = une affirmation vérifiable du jeu.
+
+**À savoir avant de s’y fier.** Le réseau de la session ne laissait ouvrir aucune page : tout a été lu par la
+recherche web, donc en **extrait seulement**, jamais en entier. C’est un appui plus faible que la lecture de la page.
+Les liens sont ceux que la recherche a renvoyés ; aucun n’est cité de mémoire.
+
+- **confirmé** : un extrait de source dit la même chose.
+- **corrigé** : le texte du jeu a été changé (l’ancien texte est rappelé).
+- **non confirmé** : aucun extrait trouvé ne le dit clairement. Ce n’est ni « faux » ni « vrai ».
+
+Pour les jeux de langues, quelques jeux de données libres ont été **vraiment lus** (paquets npm et PyPI, ouverts hors du site,
+jamais ajoutés au dépôt) : la colonne « Lu » dit alors « données ». Les pages des dictionnaires restent des extraits.
+
+Les évidences (« le couteau coupe ») ne sont pas listées.
+
+## jeu-pompiers
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| 15 SAMU, 18 pompiers, 112 partout en Europe, 114 pour les personnes sourdes | confirmé | [Numéros en cas d’urgence, Service-Public](https://www.service-public.gouv.fr/particuliers/vosdroits/F33954?trk=public_post-text) ; [Les numéros d’urgence, Gendarmerie](https://www.gendarmerie.interieur.gouv.fr/contact/les-numeros-d-urgence) | extrait |
+| Appels d’urgence gratuits, même sans crédit | confirmé | [Journée du 112, Commission européenne](https://france.representation.ec.europa.eu/informations/journee-du-112-un-numero-unique-pour-sauver-des-vies-dans-toute-lue-2022-02-11_fr) | extrait |
+| Au feu : sortir, fermer la porte derrière soi, ne pas prendre l’ascenseur | confirmé | [Prévention des incendies, Ville de Paris](https://www.paris.fr/pages/prevention-des-incendies-2530) ; [Incendies domestiques, MAIF](https://www.maif.fr/conseils-prevention/la-vie-quotidienne/maison/incendies-domestiques) | extrait |
+| Dans la fumée, on se baisse, un linge humide sur le nez | confirmé | [Incendie domestique, pompiers.fr](https://www.pompiers.fr/sites/default/files/publications/file/sqv_incendiedom.pdf) | extrait |
+| Fumée dans le couloir : porte fermée, linge mouillé en bas, se montrer à la fenêtre | confirmé | [Plaquette incendie domestique, préfecture de l’Oise](https://oise.gouv.fr/contenu/telechargement/69193/419709/file/Plaquette%20d'information%20sur%20le%20risque%20d'incendie%20domestique.pdf) ; [Bien réagir en cas d’incendie, Que Choisir](https://www.quechoisir.org/conseils-logement-bien-reagir-en-cas-d-incendie-n50848/) | extrait |
+| Une porte fermée retient le feu plusieurs minutes | non confirmé | la durée n’apparaît dans aucun extrait | — |
+| Un détecteur de fumée est obligatoire dans chaque logement | confirmé | [Détecteur de fumée, Service-Public](https://www.service-public.gouv.fr/particuliers/vosdroits/F19950?successfulShare=true) ; [DAAF, DGCCRF](https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques-et-les-faq/le-detecteur-de-fumee-daaf-equipez-vous) | extrait |
+| Le tester chaque mois ; petits bips = pile à changer | confirmé | [Vos questions, nos réponses, Que Choisir](https://www.quechoisir.org/decryptage-detecteurs-de-fumee-vos-questions-nos-reponses-n9623) ; [Remplacer les piles, Hubo](https://www.hubo.be/fr/aide-et-conseils/electricite/remplacer-pile-detecteur-de-fumee/) | extrait |
+| Feu d’huile : jamais d’eau, on coupe le feu, on couvre, on ne déplace pas | confirmé | [Cuisine, Gouvernement du Québec](https://www.quebec.ca/securite-situations-urgence/securite-incendie/prevenir-incendie/cuisine) ; [Sécurité-incendie et cuisson, Ontario](https://www.ontario.ca/fr/document/guide-de-securite-incendie/securite-incendie-et-cuisson) | extrait |
+| Odeur de gaz : ni interrupteur ni sonnette, on sort, on appelle de dehors | confirmé | [Odeur de gaz, Engie](https://particuliers.engie.fr/gaz-naturel/conseils-gaz-naturel/conseils-normes-securite-gaz-naturel/odeur-de-gaz) ; [Fuite de gaz, Matmut](https://www.matmut.fr/assurance/habitation/conseils/que-faire-en-cas-de-fuite-de-gaz) | extrait |
+| Pictogrammes : comburant attise le feu, corrosif ronge peau, yeux et métaux | confirmé | [Pictogrammes CLP, INRS](https://inrs.fr/dms/inrs/PDF/pictogrammes-CLP/pictogrammes-CLP.pdf) | extrait |
+| White-spirit : exemple de produit très dangereux pour la santé | confirmé | [Fiche toxicologique 324, INRS](https://www.inrs.fr/publications/bdd/fichetox/fiche.html?refINRS=FICHETOX_324) (H304, peut être mortel en cas d’ingestion) | extrait |
+| Exemples : lessive irritante, produits de piscine comburants, feux d’artifice explosifs | non confirmé | pas d’extrait qui relie ces produits à ces pictogrammes | — |
+| La grande échelle monte à 30 mètres | confirmé | [Présentation des moyens élévateurs aériens, école de pompiers (enasis)](https://enasis.fr/pluginfile.php/226007/mod_resource/content/2/3%20-%20Pr%C3%A9sentation%20et%20terminologie%20MEA.pdf) : « classe 30 », 28 m atteints en usage courant | extrait |
+| 30 mètres, à peu près dix étages | non confirmé | simple calcul (3 m par étage), pas de source | — |
+
+## jeu-sante
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Brûlure : eau fraîche qui coule « pendant 15 minutes » | corrigé en « au moins 15 minutes » (fiche, réponse et vrai ou faux) | les sources vont de 10 à 20 minutes : [Brûlure thermique, recommandations 2021 (enasis)](https://enasis.fr/pluginfile.php/126517/mod_resource/content/0/PR%20Br%C3%BBlure%20thermique%20reco%20PS%202021.pdf) ; [Brûlure, sante.fr](https://www.sante.fr/brulure) ; [Que faire en cas de brûlure, Groupama](https://www.groupama.fr/mutuelle-sante/gestes-premiers-secours/brulure/) | extrait |
+| Ni glace, ni beurre, ni dentifrice ; on ne perce pas la cloque | confirmé | [Brûlure, comment réagir, Matmut](https://www.matmut.fr/assurance/accident-vie/conseils/brulure-comment-reagir) ; [Soigner une brûlure, Qare](https://www.qare.fr/sante/brulure/comment-soigner-une-brulure/) | extrait |
+| Saignement de nez : tête en avant, pincer 10 minutes, respirer par la bouche | confirmé | [Saignement de nez, Vidal](https://www.vidal.fr/maladies/nez-gorge-oreilles/saignement-nez/que-faire.html) ; [INSPQ](https://www.inspq.qc.ca/mieux-vivre/sante/premiers-soins/saignement-nez) | extrait |
+| Plaie : mains lavées, eau et savon, pansement | confirmé | [Plaies, Vidal](https://www.vidal.fr/maladies/peau-cheveux-ongles/plaies/que-faire.html) ; [Plaies, sante.fr](https://www.sante.fr/plaies) | extrait |
+| Produit avalé : prévenir même sans douleur, ne pas faire boire ni vomir, appeler le 15, garder l’emballage | confirmé | [Intoxications chez les enfants, ministère de la Santé](https://sante.gouv.fr/intoxications-accidentelles-chez-les-enfants-comment-les-eviter) ; [Anses](https://www.anses.fr/fr/content/intoxications-accidentelles-de-lenfant-quelles-sont-les-plus-frequentes-et-les-plus-graves) | extrait |
+| Secours : dire où l’on est et ce qui se passe ; ne pas raccrocher le premier | confirmé | [Alerter, En Voiture Simone](https://www.envoituresimone.com/code-de-la-route/cours/premiers-secours/alerter) ; [Conseils de prévention des sapeurs-pompiers](https://sapeurs-pompiers35.fr/content/uploads/2017/08/Les-conseils-de-prevention-des-SP.pdf) (« Ne raccrochez jamais le premier ! ») | extrait |
+| Se laver les mains 30 secondes, à l’eau et au savon | confirmé | [Plaie de l’enfant, URML Normandie](https://urml-normandie.org/wp-content/uploads/2024/06/A5-plaie-enfant.pdf) ; [Gestes barrières, CHU de Rouen](https://chu-rouen.fr/wp-content/uploads/sites/66/2020/07/Newsletter_Ma-sante-en-periode-de-deconfinement-les-gestes-barrieres.pdf) | extrait |
+| Éternuer dans son coude ; mouchoir jeté après usage | confirmé | [Gestes barrières, Santé publique France](https://www.santepubliquefrance.fr/les-actualites/2023/gestes-barrieres-adopter-les-bons-reflexes-pour-se-proteger-des-virus-hivernaux) | extrait |
+| Dents : 2 fois par jour, 2 minutes, un petit pois de dentifrice | confirmé | [Hygiène dentaire, Vidal](https://www.vidal.fr/sante/enfants/suivi-medical/proteger-dents/hygiene-dentaire.html) | extrait |
+| Changer de brosse tous les 3 mois environ ; dentiste une fois par an | confirmé | [Brosser les dents de vos enfants, UFSBD](https://www.ufsbd.fr/wp-content/uploads/2024/07/ufsbd-fiche-conseil-patient-Comment-brosser-les-dents-de-vos-enfants.pdf) ; [M’T dents tous les ans, UFSBD](https://ufsbd.fr/wp-content/uploads/2025/04/UFSBD-fiche-patient-Visite-EBD-MTDENTS.pdf) | extrait |
+| 9 à 11 heures de sommeil entre 6 et 12 ans | confirmé | [Affiche écrans, sommeil, activité, académie de La Réunion](https://bloc-note.ac-reunion.fr/9740354s/files/2021/04/affiche_temps_ecran_sommeil_et_activite_physique_entre_6_et_9_ans__.pdf) | extrait |
+| Écrans éteints au moins une heure avant de dormir | confirmé | [Bon usage des écrans, Ville de Nice](https://www.nice.fr/sante/bon-usage-des-ecrans/) | extrait |
+| Au moins 1 heure d’activité par jour | confirmé | [Activité physique des jeunes, ministère de la Santé](https://sante.gouv.fr/activite-physique-et-sportive-un-atout-sante-pour-les-jeunes) | extrait |
+| Féculents à chaque repas, 3 produits laitiers, un verre de jus au plus | confirmé | [Guide 4-11 ans, Manger Bouger](https://www.mangerbouger.fr/content/show/2132/file/DT05-414-24B%20148-5fx210_GUIDE_40P_MANGER_BOUGER_4-11_ANS_bd_v2.pdf) | extrait |
+| Au moins 5 fruits et légumes par jour, par exemple 3 légumes et 2 fruits | confirmé | [Au moins 5 par jour, sante.fr](https://www.sante.fr/nutrition-fruits-et-legumes-au-moins-5-par-jours) | extrait |
+| Assiette : la moitié de légumes, un quart de féculents, un quart de viande, poisson ou œuf | non confirmé | aucun extrait officiel ne donne ce partage | — |
+| Une canette de soda : environ 35 g, 6 ou 7 morceaux de sucre | confirmé | [Les sodas, Medadom](https://info.medadom.com/sante-decomplexee/soda) ; [Teneur en sucre d’une canette, les-calories.com](https://www.les-calories.com/blog/quelle-est-la-teneur-en-sucre-dune-canette-de-coca-cola-de-33cl) | extrait |
+| Éviter le soleil de 12 h à 16 h ; crème toutes les 2 heures et après chaque baignade | confirmé | [Se protéger du soleil, info.gouv.fr](https://www.info.gouv.fr/actualite/comment-se-proteger-du-soleil) ; [Risques solaires, Santé publique France](https://www.santepubliquefrance.fr/presse/2018/risques-solaires-et-cancers-les-habitudes-et-connaissances-des-francais-decryptees) | extrait |
+| Une grande partie des UV traverse les nuages | confirmé | [La crème solaire, Skin Cancer Foundation](https://www.skincancer.org/fr/skin-cancer-prevention/sun-protection/sunscreen/) (jusqu’à 80 %) | extrait |
+
+## jeu-route
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Passage piéton obligatoire s’il y en a un à moins de 50 mètres ; sinon, traverser tout droit | confirmé | [Le piéton et la route, ministère de l’Intérieur](https://interieur.gouv.fr/content/download/7450/70516/file/pieton-route-droits-devoirs.PDF) | extrait |
+| Casque obligatoire à vélo avant 12 ans | confirmé | [Équipements obligatoires à vélo, Service-Public](https://www.service-public.gouv.fr/particuliers/vosdroits/F34169?lang=fr) | extrait |
+| Gilet obligatoire hors agglomération, la nuit ou quand on voit mal | confirmé | [Équipements obligatoires à vélo, justice.fr](https://www.justice.fr/fiche/equipements-obligatoires-velo) | extrait |
+| Écouteurs, casque audio et téléphone en main interdits à vélo | confirmé | [Règles pour les cyclistes, Sécurité routière](https://www.securite-routiere.gouv.fr/reglementation-liee-aux-modes-de-deplacements/velo/regles-de-circulation-pour-les-cyclistes) | extrait |
+| Catadioptres : rouge à l’arrière, blanc à l’avant, orange sur les côtés et les pédales | confirmé | [Circuler à vélo, Sécurité routière](https://www.securite-routiere.gouv.fr/sites/default/files/2022-09/sr_velo_depliant_bd_2022.pdf) | extrait |
+| Deux freins, sonnette, feux obligatoires | confirmé | [Sécurité à vélo, Groupama](https://www.groupama.fr/conseils/famille/faire-du-velo-en-toute-securite-infos-et-conseils) | extrait |
+| Avant 8 ans, vélo permis sur le trottoir, au pas | confirmé | [Réponse ministérielle, Assemblée nationale](https://questions.assemblee-nationale.fr/dyn/14/questions/QANR5L14QE8194.pdf) ; [Vrai ou faux à vélo, Ville de Paris](https://www.paris.fr/pages/securite-a-velo-on-demele-le-vrai-du-faux-32725) | extrait |
+| Jusqu’à 10 ans, on s’assoit à l’arrière, dans son siège | confirmé (il existe des exceptions) | [Dépliant siège auto, Sécurité routière](https://www.securite-routiere.gouv.fr/sites/default/files/2024-11/depliant_siege_auto.pdf) | extrait |
+| Descendre de voiture du côté du trottoir | confirmé | [Le chemin de l’école, Prévention routière](https://preventionroutiere.asso.fr/wp-content/uploads/2019/12/25-PrevR-flyer-num3-CheminEcole-Vdef-web.pdf) | extrait |
+| Descente du bus : ni devant ni derrière, attendre qu’il soit parti | confirmé | [Les transports scolaires, ministère de l’Intérieur](https://www.interieur.gouv.fr/sites/minint/files/medias/documents/2026-01/Les%20transports%20scolaires.pdf) ; [Gendarmerie](https://www.gendarmerie.interieur.gouv.fr/conseils/mobilites-et-transports/les-transports-scolaires-en-toute-securite) | extrait |
+| Angles morts du camion ; il se déporte à gauche avant de tourner à droite | confirmé | [Angles morts expliqués aux collégiens, Ville de Paris](https://www.paris.fr/pages/prevention-routiere-les-dangers-des-angles-morts-expliques-aux-collegiens-34463) ; [Partage de la route, DREAL Normandie](https://www.normandie.developpement-durable.gouv.fr/IMG/pdf/flyer-partage-route-2-roues-vf.pdf) | extrait |
+| À 50 km/h, environ 30 mètres pour s’arrêter | confirmé (25 à 28 m sur route sèche, plus sur route mouillée) | [Distances d’arrêt, Matmut](https://www.matmut.fr/assurance/auto/conseils/comprendre-distances-arret-et-securite-en-voiture) ; [Distance d’arrêt, Ornikar](https://www.ornikar.com/code/cours/circulation/vitesse/distance-arret) | extrait |
+| Triangle : danger ; rond rouge : interdiction ; rond bleu : obligation ; carré bleu : indication | confirmé | [Panneaux, Matmut](https://www.matmut.fr/assurance/auto/conseils/panneaux-signalisation) ; [Les types de panneaux, digiSchool](https://www.digischool.fr/cours/les-types-de-panneaux-acob) | extrait |
+| Protéger, alerter, secourir | confirmé | [Alerter les secours, En Voiture Simone](https://www.envoituresimone.com/code-de-la-route/cours/premiers-secours/alerter) | extrait |
+| Ne pas déplacer un blessé | non confirmé | les extraits lus ne le disent pas mot pour mot | — |
+
+## jeu-ferme
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| « Il aime ronger un os, choisi par un adulte » | corrigé : « jamais un os cuit : c’est dangereux » | [Peut-on donner des os à son chien ?, SantéVet](https://www.santevet.com/articles/peut-on-donner-sans-risque-des-os-a-son-chien) | extrait |
+| Saisons des fruits et des légumes | confirmé (mois exacts non lisibles dans l’extrait) | [Calendrier de saison, Ademe](https://agirpourlatransition.ademe.fr/acteurs-education/enseigner/calendrier-fruits-legumes-saison) | extrait |
+| Saisons des moissons et des vendanges | non confirmé | aucun extrait clair | — |
+
+## jeu-potager
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| « On arrose la salade le soir » | corrigé : « le matin » : l’humidité de la nuit attire les limaces | [Fiche limaces, Draaf Centre-Val de Loire](https://draaf.centre-val-de-loire.agriculture.gouv.fr/IMG/pdf/Fiche_limaces_cle8dd92a-1.pdf) ; [avis différent en plein été (le soir convient), Futura](https://www.futura-sciences.com/maison/questions-reponses/jardinage-heure-faut-il-arroser-jardin-ne-pas-gaspiller-eau-25646/) | extrait |
+| Le jeune tournesol suit le soleil | confirmé | [Le tournesol, Futura](https://www.futura-sciences.com/planete/questions-reponses/fleurs-tournesol-tourne-t-il-vers-soleil-6822/) | extrait |
+| Une graine de haricot germe dans le noir | confirmé | [Germination, Planet-Vie (ENS)](https://planet-vie.ens.fr/node/1334/download/pdf) | extrait |
+| Mâche semée à la fin de l’été, ail planté à l’automne | confirmé | [Potager, Consoglobe](https://www.consoglobe.com/jardin/potager) | extrait |
+| Autres mois de semis et durées de pousse | non confirmé | pas de source trouvée mois par mois | — |
+
+## jeu-gardiens
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Bac jaune : tous les emballages, sauf le verre | confirmé | [Idées reçues sur le tri, ministère de l’Écologie](https://www.ecologie.gouv.fr/actualites/6-idees-recues-tri-recyclage-emballages-plastique) ; [Contenu du bac jaune, Ville de Paris](https://www.paris.fr/pages/que-devient-le-contenu-de-mon-bac-jaune-36008) | extrait |
+| Biodéchets triés à part (depuis 2024) | confirmé | [Le tri des biodéchets, info.gouv.fr](https://www.info.gouv.fr/actualite/biodechets-le-tri-devient-obligatoire) | extrait |
+| La vaisselle cassée ne va pas dans le bac à verre | confirmé | [Dans quelle poubelle jeter, Consoglobe](https://www.consoglobe.com/dans-quelle-poubelle-jeter) | extrait |
+| Le verre se recycle à l’infini | confirmé | [Verre, Selectra](https://climate.selectra.com/fr/empreinte-carbone/recyclage/verre) | extrait |
+| Médicaments non utilisés : à la pharmacie | confirmé | [Mes médicaments non utilisés, ministère de l’Écologie](https://www.ecologie.gouv.fr/je-veux-savoir-faire-mes-medicaments-non-utilises) | extrait |
+| Piles : bac spécial en magasin | confirmé | [Questions sur le recyclage des piles, Corepile](https://www.corepile.fr/assets/uploads/sites/1/6-questions-sur-le-recyclage-des-piles-et-batteries.pdf) | extrait |
+| Vêtements : borne à textiles | confirmé | [Mes vêtements, ministère de l’Écologie](https://www.ecologie.gouv.fr/je-veux-savoir-faire-mes-vetements-textiles-et-chaussures) | extrait |
+| Durée de vie du trognon et du plastique dans la nature | confirmé | [Durée de vie des déchets, RTBF](https://www.rtbf.be/article/la-duree-de-vie-des-dechets-dans-la-nature-9858681) | extrait |
+| Durée de vie du verre dans la nature | confirmé (ordre de grandeur : 4 000 à 5 000 ans) | [Durée de vie des déchets, Consoglobe](https://www.consoglobe.com/duree-vie-dechets-nature-1386-cg/3) | extrait |
+| Durée de vie du chewing-gum et de la boîte de conserve | non confirmé | aucun extrait clair | — |
+| Électricité en France : surtout nucléaire | confirmé | [Électricité en 2025, vie-publique.fr](https://www.vie-publique.fr/en-bref/301656-electricite-production-et-exportations-en-hausse-en-2025) | extrait |
+| Les têtards mangent des algues | confirmé | [Alimentation d’un têtard, Du bocal à l’assiette](https://dubocalalassiette.fr/blog/alimentation-d-un-tetard/) | extrait |
+| La perche mange des têtards | non confirmé | aucun extrait clair | — |
+| Le héron mange des poissons | confirmé | [Hérons cendrés, Nos Oiseaux](https://cdnfiles2.biolovision.net/www.nosoiseaux.ch/pdffiles/infos/Herons_cendres_dans_les_etangs_de_jardin-3082.pdf) | extrait |
+| Ne pas relâcher un poisson rouge dans un étang | confirmé | [Poissons ou amphibiens, info fauna](https://infofauna.ch/fr/francais/conseil-amphibiens-karch/poissons-et-amphibiens-ou-poissons-ou-amphibiens) | extrait |
+| Pas de pain aux canards | confirmé | [Pas de pain aux oiseaux, LPO](https://paca.lpo.fr/blogs/littoral-ouest-varois/files/2025/11/pas-de-pain-aux-oiseaux.pdf) ; [Oiseaux sauvages, Ville de Paris](https://www.paris.fr/pages/pourquoi-il-ne-faut-pas-nourrir-les-oiseaux-sauvages-17891) | extrait |
+
+## jeu-foret
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Tiques : se couvrir et s’inspecter après la balade | confirmé | [Morsures de tiques, Santé.fr](https://sante.fr/comment-eviter-les-morsures-de-tiques) ; [Maladie de Lyme, ministère de la Santé](https://sante.gouv.fr/maladie-de-lyme) | extrait |
+| Champignons : ne rien manger sans avis d’un spécialiste | confirmé | [Cueillette des champignons, Anses](https://www.anses.fr/fr/content/cueillette-des-champignons-vigilance-face-aux-risques-dintoxications) | extrait |
+| Un faon seul n’est pas abandonné : on ne le touche pas | confirmé | [Un faon laissé seul, FFRandonnée](https://www.ffrandonnee.fr/s-informer/actualites/un-faon-laisse-seul-n-est-pas-un-faon-abandonne) | extrait |
+| Le cerf perd ses bois et ils repoussent | confirmé | [Cerf élaphe, OFB](https://ofb.gouv.fr/doc-fiches-especes/cerf-elaphe-cervus-elaphus) | extrait |
+| Le loir dort environ sept mois | confirmé | [Glis glis, Techno-Science](https://www.techno-science.net/fr/definitions/glis-glis) | extrait |
+| Blaireau : repos en hiver, mange des vers | confirmé | [Blaireau, Vikidia](https://fr.vikidia.org/wiki/Blaireau) | extrait |
+| Blaireau : cinq doigts aux longues griffes | non confirmé | aucun extrait clair | — |
+| Le coucou pond dans le nid des autres | confirmé | [Coucou, Larousse](https://www.larousse.fr/encyclopedie/vie-sauvage/coucou/184046) | extrait |
+| L’ours fait des réserves puis dort en hiver | confirmé | [Hibernation des ours, Techno-Science](https://www.techno-science.net/actualite/ours-dorment-ils-vraiment-tout-hiver-N21592.html) | extrait |
+| Empreintes des ongulés | confirmé | [Pister les ongulés, Consoglobe](https://www.consoglobe.com/pister-ongules-astuces-cg) | extrait |
+
+## jeu-meteo
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Orage : s’abriter dans un bâtiment, jamais sous un arbre | confirmé | [Orages, info.gouv.fr](https://www.info.gouv.fr/actualite/orages-comment-se-proteger) ; [Dangers des orages, Météo-France](https://meteofrance.com/comprendre-la-meteo/orages/orages-quels-dangers-et-comment-sen-proteger) | extrait |
+| Attendre 30 minutes après le dernier tonnerre | confirmé | [Foudre, gouvernement du Canada](https://www.canada.ca/fr/environnement-changement-climatique/services/foudre/science/sons-tonnerre.html) | extrait |
+| Trois secondes entre éclair et tonnerre : environ 1 km | confirmé | [Distance de l’orage, Omni Calculator](https://www.omnicalculator.com/fr/physique/calculateur-distance-orage) | extrait |
+| Noms et formes des nuages | confirmé | [Types de nuages, Météo-France](https://meteofrance.com/comprendre-la-meteo/nuages/les-differents-types-de-nuages) | extrait |
+| Le cumulonimbus dépasse 10 km de haut | confirmé | [Types de nuages, IRM](https://www.meteo.be/fr/infos/dico-meteo/types-de-nuages) | extrait |
+| Les saisons viennent de l’inclinaison, pas de la distance au Soleil | confirmé | [Périhélie 2025, IMCCE](https://www.imcce.fr/newsletter/medias/2025/01/docs/Perihelie_2025.pdf) | extrait |
+| 1 mm de pluie = 1 litre par m² | confirmé | [Les précipitations, Météo-France](https://meteofrance.com/meteo-a-z/les-precipitations-pluie-neige-grele) | extrait |
+
+## jeu-3d-ocean
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| « On ne connaît aucune pieuvre qui vive plus profond » (à 5 000 m) | corrigé : « ce sont les dumbos qui vivent le plus profond » : un dumbo a été filmé à près de 7 000 m | [Deepest cephalopod, Guinness World Records](https://www.guinnessworldrecords.com/world-records/763272-deepest-cephalopod) ; [étude, Marine Biology](https://link.springer.com/article/10.1007/s00227-020-03701-1) | extrait |
+| Étages de l’océan : 200, 1 000 et 4 000 m | confirmé | [Layers of the ocean, NOAA](https://noaa.gov/jetstream/ocean/layers-of-ocean) ; [Ocean zones, WHOI](https://www.whoi.edu/know-your-ocean/ocean-topics/how-the-ocean-works/ocean-zones/) | extrait |
+| Environ 2 °C au fond | confirmé | [Océanographie, Universalis](https://www.universalis.fr/encyclopedie/oceanographie/9-des-populations-marines-variees/) | extrait |
+| Cachalot : plus de 1 000 m, environ une heure | confirmé | [Cachalot, Encyclopédie canadienne](https://thecanadianencyclopedia.ca/fr/article/cachalot) ; [Cachalot, Vikidia](https://fr.vikidia.org/wiki/Cachalot) | extrait |
+| Pieuvre : trois cœurs, sang bleu | confirmé | [Le poulpe, Reporterre](https://reporterre.net/Tout-savoir-sur-le-poulpe-en-5-faits-etonnants) | extrait |
+| Méduse : presque toute en eau, ni cerveau, ni cœur, ni os | confirmé | [Jellyfish, NOAA](https://oceanservice.noaa.gov/facts/jellyfish.html) ; [Méduses, SSI](https://www.divessi.com/fr/blog/fascinating-jellyfish-facts-1479) | extrait |
+| Requin : cartilage, dents qui repoussent | confirmé | [Requin, Larousse](https://www.larousse.fr/encyclopedie/divers/requin/87708) ; [Dents de requins, Slate](https://www.slate.fr/story/114143/dents-requins-repoussent) | extrait |
+| Baudroie : la femelle porte la lumière, faite par des bactéries | confirmé | [Anglerfish, Smithsonian](https://ocean.si.edu/ocean-life/fish/meet-tiny-bacteria-give-anglerfishes-their-spooky-glow) | extrait |
+| Le poisson-lanterne monte la nuit | confirmé | [Archimer, Ifremer](https://archimer.ifremer.fr/doc/00730/84228) | extrait |
+| Dumbo de 20 à 30 cm | non confirmé | pas cherché plus loin | — |
+| Baleine à bosse : fanons, chant des mâles | confirmé | [Baleine, Larousse](https://www.larousse.fr/encyclopedie/vie-sauvage/baleine/178164) ; [Chant des baleines à bosse, Futura](https://www.futura-sciences.com/planete/questions-reponses/zoologie-chant-baleines-bosse-cache-t-il-langage-5914/) | extrait |
+| Le rouge devient invisible en profondeur | non confirmé | pas cherché plus loin | — |
+
+## jeu-3d-abeilles
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| La reine pond jusqu’à 2 000 œufs par jour | confirmé | [Abeille, Universalis](https://www.universalis.fr/encyclopedie/abeille/) | extrait |
+| Œuf 3 jours, ouvrière en 21 jours | confirmé | [Abeille, Espace pour la vie (Montréal)](https://espacepourlavie.ca/node/4792) | extrait |
+| Larve : environ 6 jours | confirmé | [Reine et ruche, Compagnie des Sens](https://www.compagnie-des-sens.fr/abeilles-reine-ruche/) | extrait |
+| Le coquelicot donne du pollen, pas de nectar | confirmé | [Coquelicot, Vikidia](https://fr.vikidia.org/wiki/Coquelicot) | extrait |
+| La danse indique la direction et la distance | confirmé | [Danse des abeilles, Universalis](https://www.universalis.fr/encyclopedie/danse-des-abeilles/) | extrait |
+| Le miel mûr contient moins de 20 % d’eau | confirmé | [Teneur en eau, Test Achats](https://www.test-achats.be/sante/alimentation-et-nutrition/aliments/comment-nous-testons/miels/teneur-en-eau) | extrait |
+
+## jeu-3d-chateau
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| « Il fallait souvent cinq à dix ans » pour bâtir | corrigé : « plusieurs années » : Château-Gaillard a pris environ deux ans, un château modeste environ trois | [Château-Gaillard, Drac Normandie](https://www.culture.gouv.fr/regions/drac-normandie/Dossiers/ressources/chateau-gaillard-aux-andelys) ; [Archéologie expérimentale, Hérodote](https://www.herodote.net/Archeologie_experimentale-synthese-2146.php) | extrait |
+| Armure de 20 à 25 kg | confirmé | [Armure d’un chevalier, World History Encyclopedia](https://www.worldhistory.org/trans/fr/2-1244/armure-dun-chevalier-anglais-au-moyen-age/) | extrait |
+| Le chevalier en armure bouge et monte à cheval seul | confirmé (les sources divergent : Futura dit le contraire) | [Les chevaliers, RTBF](https://www.rtbf.be/article/les-chevaliers-du-moyen-age-etaient-ils-vraiment-des-tortues-de-fer-11716538) ; [avis contraire, Futura](https://www.futura-sciences.com/sciences/questions-reponses/moyen-age-moyen-age-composait-equipement-chevalier-5594/) | extrait |
+| L’huile bouillante était rare | confirmé | [Murder holes, Tastes of History](https://www.tastesofhistory.co.uk/post/dispelling-some-myths-mediæval-murder-holes) | extrait |
+| Trébuchet : environ 200 m | confirmé | [Fiche, musée du Génie](https://www.musee-du-genie-angers.fr/fpdb/8852715-doc-fiche-3.pdf) | extrait |
+| Page vers 7 ans, écuyer vers 14, chevalier vers 18 à 21 | confirmé | [Devenir chevalier, World History Encyclopedia](https://www.worldhistory.org/trans/fr/2-1240/comment-devenait-on-chevalier-au-moyen-age) | extrait |
+| De la motte en bois au château de pierre | confirmé | [Motte castrale, World History Encyclopedia](https://www.worldhistory.org/trans/fr/1-17039/motte-castrale/) | extrait |
+| Neuf personnes sur dix sont paysans | confirmé | [Paysans au Moyen Âge, Futura](https://www.futura-sciences.com/sciences/questions-reponses/moyen-age-vivaient-paysans-moyen-age-5471/) | extrait |
+| Tranchoir de pain rassis ; fourchette tardive en France | confirmé | [La fourchette, Alimentarium](https://www.alimentarium.org/fr/story/la-fourchette) ; [Mémoire sur l’alimentation médiévale](https://www.memoireonline.com/04/23/14072/m_LEurope-et-lItalie-au-Moyen-Age-Socit-et-gots-alimentaires13.html) | extrait |
+
+## jeu-3d-fusee
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| L’astronaute en combinaison : 120 kg sur Terre, 20 kg sur la Lune | corrigé : 180 kg et 30 kg : la combinaison lunaire pesait à elle seule 80 à 90 kg | [Pressure suit A7-L, Smithsonian](https://www.si.edu/object/pressure-suit-a7-l-bean-apollo-12-flown%3Anasm_A19711837000) ; [Apollo spacesuit, Wikipédia](https://en.wikipedia.org/wiki/Apollo/Skylab_spacesuit) | extrait |
+| Station : 28 000 km/h, 400 km, un tour en 90 minutes | confirmé | [ISS, Cnes](https://cnes.fr/index%2Ephp/dossiers/iss) ; [ISS, ESA](https://www.esa.int/kids/en/learn/Life_in_Space/Space_Stations/The_International_Space_Station) | extrait |
+| On flotte parce qu’on tombe sans cesse, pas faute de gravité | confirmé | [Orbite, Cnes](https://cnes.fr/dossiers/orbite) | extrait |
+| Trajet vers la Lune : environ 3 jours | confirmé (76 heures pour Apollo 11) | [Apollo 11 departs Earth, History](https://history.com/this-day-in-history/apollo-11-departs-earth) | extrait |
+
+## jeu-planetes
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Vénus la plus chaude, Mercure 88 jours, Neptune 165 ans, Jupiter 11 fois la Terre | confirmé | [Système solaire, Cnes](https://cnes.fr/dossiers/systeme-solaire) ; [Système solaire, Larousse](https://www.larousse.fr/encyclopedie/divers/Syst%C3%A8me_solaire/185915) | extrait |
+| Voyager 2 a survolé Uranus et Neptune (1986, 1989) | confirmé | [Voyager 2, NASA](https://science.nasa.gov/mission/voyager/voyager-2) | extrait |
+| Lune : 27 jours pour un tour, 29,5 entre deux pleines lunes | confirmé | [Éclipses, IMCCE](https://www.imcce.fr/content/medias/publications/ouvrages-pour-tous/Extrait_eclipse_en_lumiere.pdf) ; [Lune, Cnes](https://cnes.fr/dossiers/lune) | extrait |
+| Terre–Lune : 384 000 km | confirmé (ordre de grandeur ; l’extrait donne 381 000 à 383 400) | [La Lune, observatoire de Lyon](https://cral-perso.univ-lyon1.fr/labo/fc/cdroms/docu_astro/mouvements/caracteres_lune.pdf) | extrait |
+| Neptune a les vents les plus rapides | confirmé | [Neptune, Cnes](https://cnes.fr/dossiers/planete-neptune) | extrait |
+| Uranus est couchée sur le côté | confirmé | [Uranus, Cnes](https://cnes.fr/dossiers/planete-uranus) | extrait |
+| La Grande Tache rouge est plus large que la Terre | confirmé (environ 16 000 km, 1,3 fois la Terre ; mais elle rétrécit : à revoir dans quelques années) | [Grande Tache rouge, Futura](https://www.futura-sciences.com/sciences/definitions/astronomie-grande-tache-rouge-6356/) | extrait |
+
+## jeu-3d-dinos
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Trias, Jurassique, Crétacé : limites 201, 145 et 66 millions d’années | confirmé | [Charte stratigraphique 2023, ICS](https://stratigraphy.org/ICSchart/ChronostratChart2023-06French.pdf) | extrait |
+| Début du Trias : 252 millions d’années | non confirmé | date absente des extraits lus | — |
+| Stégosaure : 17 plaques, 4 piques | confirmé | [Stegosaurus, Techno-Science](https://www.techno-science.net/fr/definitions/stegosaurus) | extrait |
+| « Stégosaure : environ 7 m de long » | corrigé : « jusqu’à 9 m » | [Stegosaurus, Natural History Museum](https://www.nhm.ac.uk/discover/dino-directory/Stegosaurus.html) | extrait |
+| T. rex : fin du Crétacé, 12 m | confirmé | [Tyrannosaure, Vikidia](https://fr.vikidia.org/wiki/Tyrannosaure) | extrait |
+| Tricératops : 8 à 9 m | confirmé | [Triceratops, Dimensions](https://www.dimensions.com/element/triceratops) | extrait |
+| Diplodocus : 25 m et plus, dents en crayon | confirmé | [Diplodocus, Futura](https://www.futura-sciences.com/planete/definitions/dinosaure-diplodocus-8773/) ; [Diplodocus, Natural History Museum](https://www.nhm.ac.uk/discover/dino-directory/Diplodocus.html) | extrait |
+| Le ptéranodon n’est pas un dinosaure ; pas de dents | confirmé | [Ptéranodon, Vikidia](https://fr.vikidia.org/wiki/Pt%C3%A9ranodon) | extrait |
+| Platéosaure : il y a environ 210 millions d’années | confirmé | [Plateosaurus, Store norske leksikon](https://snl.no/Plateosaurus) | extrait |
+
+## jeu-3d-safari
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Dromadaire : bosse de graisse, pas d’eau | confirmé | [Dromadaire, Larousse](https://www.larousse.fr/encyclopedie/divers/dromadaire/187903) | extrait |
+| Ours polaire : menacé, peau noire | confirmé | [Ours blanc, Vikidia](https://fr.vikidia.org/wiki/Ours_blanc) | extrait |
+| Éléphant : plus de 100 kg de plantes par jour | confirmé | [Éléphant, Universalis](https://www.universalis.fr/media/elephant-vi060007/) | extrait |
+| Girafe : plus de 5 m, menacée | confirmé | [Girafe, Universalis](https://www.universalis.fr/encyclopedie/girafe/) ; [Girafes menacées, IFAW](https://ifaw.org/fr/journal/girafes-sont-elles-menacees) | extrait |
+| Le zèbre hennit | confirmé (Futura parle plutôt de braiment) | [Cris d’animaux, OQLF](https://vitrinelinguistique.oqlf.gouv.qc.ca/24667/le-vocabulaire/tours-dhorizon-et-autres-explications/tours-dhorizon/noms-de-cris-ou-de-bruits-danimaux) ; [Le cri du zèbre, Futura](https://www.futura-sciences.com/planete/questions-reponses/animaux-appelle-t-on-cri-zebre-ne-ressemble-t-il-aucun-autre-24675/) | extrait |
+| Vipère à cornes : s’enfouit, frotte ses écailles | confirmé | [Vipère à cornes, Techno-Science](https://www.techno-science.net/fr/definitions/vipere-a-cornes) | extrait |
+| Des capucins cassent des noix avec des pierres | confirmé | [Capucins du Brésil, Futura](https://www.futura-sciences.com/planete/actualites/zoologie-capucins-bresil-sont-age-pierre-depuis-moins-700-ans-63546/) | extrait |
+| Toucan : bec énorme mais léger | confirmé | [Toucan, Vikidia](https://fr.vikidia.org/wiki/Toucan) | extrait |
+| Jaguar : plus grand félin d’Amérique, nage bien | confirmé | [Jaguar, Larousse](https://www.larousse.fr/encyclopedie/vie-sauvage/jaguar/178179) | extrait |
+| Jaguar : de moins en moins nombreux, forêt coupée | confirmé | [Proposition jaguar, Convention sur les espèces migratrices](https://www.cms.int/huemul/sites/default/files/document/cms_cop13_doc.27.1.2_proposal-jaguar_f.pdf) | extrait |
+| Le toucan croasse | non confirmé | aucun extrait clair | — |
+| L’éléphant se rafraîchit avec ses oreilles | non confirmé | aucun extrait clair | — |
+
+## jeu-3d-volcan
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Séisme : s’abriter sous un meuble solide, pas d’ascenseur | confirmé | [Risque de séisme, Ville de Nice](https://www.nice.fr/le-risque-de-seisme/) ; [Consignes, préfecture du Cantal](https://www.cantal.gouv.fr/contenu/telechargement/6591/72287/file/Consigne-Securite-Seisme_cle5de75c.pdf) | extrait |
+| Lave : 700 à 1 200 °C | confirmé | [Lave, Techno-Science](https://www.techno-science.net/fr/definitions/lave) | extrait |
+| Lave fluide qui coule, lave épaisse qui explose | confirmé | [Volcans, Futura](https://www.futura-sciences.com/planete/questions-reponses/terre-certains-volcans-explosent-ils-violemment-alors-autres-laissent-couler-leur-lave-paisiblement-25108/) | extrait |
+| Épaisseur de la croûte | confirmé | [Structure de la Terre, Vikidia](https://fr.vikidia.org/wiki/Structure_de_la_Terre) | extrait |
+| Noyau interne solide, presque aussi chaud que la surface du Soleil | confirmé | [Noyau, Larousse](https://www.larousse.fr/encyclopedie/divers/noyau/187111) | extrait |
+| Forage de Kola : 12 km | confirmé | [Kola, Futura](https://www.futura-sciences.com/planete/actualites/croute-terrestre-12-km-sous-nos-pieds-plongee-plus-profond-trou-jamais-creuse-terre-124668/) | extrait |
+| Les plaques avancent de quelques centimètres par an | confirmé | [Vitesse des continents, Futura](https://www.futura-sciences.com/planete/questions-reponses/terre-vitesse-deplacent-continents-16567/) | extrait |
+| Ceinture de feu autour du Pacifique | confirmé | [Ceinture de feu, Futura](https://www.futura-sciences.com/planete/definitions/geologie-ceinture-feu-5165/) | extrait |
+| La pierre ponce flotte grâce à ses bulles | confirmé | [Ponce, Futura](https://www.futura-sciences.com/planete/definitions/geologie-ponce-508/) | extrait |
+| Obsidienne : verre de volcan refroidi vite | confirmé | [Roches volcaniques, StudySmarter](https://www.studysmarter.fr/resumes/geographie/geosciences/roches-volcaniques/) | extrait |
+| Piton de la Fournaise | non confirmé | pas cherché plus loin | — |
+
+## jeu-histoire
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Feu maîtrisé il y a environ 400 000 ans | confirmé | [Terra Amata, Ville de Nice](https://www.nice.fr/lieux/musee-terra-amata/) | extrait |
+| Lascaux : environ 20 000 ans | confirmé | [Lascaux, Drac Nouvelle-Aquitaine](https://www.culture.gouv.fr/regions/drac-nouvelle-aquitaine/actualites/la-grotte-de-lascaux-nous-emerveille-depuis-80-ans) | extrait |
+| Roue vers 3500 av. J.-C. | confirmé | [Invention de la roue, Futura](https://www.futura-sciences.com/sciences/questions-reponses/histoire-date-invention-roue-6799/) | extrait |
+| Écriture en Mésopotamie | confirmé | [Inventions mésopotamiennes, World History Encyclopedia](https://www.worldhistory.org/trans/fr/2-1859/inventions-mesopotamiennes/) | extrait |
+| Le chat et la déesse Bastet | confirmé | [Bastet, World History Encyclopedia](https://www.worldhistory.org/trans/fr/1-15010/bastet/) | extrait |
+| Gaulois : le casque ailé est une légende | confirmé | [Idées reçues sur les Gaulois, Ville de Paris](https://www.paris.fr/pages/5-idees-recues-sur-les-gaulois-27406) | extrait |
+| Gaulois : cochons d’élevage, peu de sanglier | confirmé | [Archéozoologie, Inrap](https://www.inrap.fr/sites/inrap.fr/files/atoms/files/archeozoologie_inrap_octobre2013.pdf) ; [Le sanglier, Slate](https://www.slate.fr/societe/les-gaulois-mangeaient-vraiment-sanglier-oui-non-alimentation-histoire) | extrait |
+| Les menhirs sont bien plus vieux que les Gaulois | confirmé | [Alignements de Carnac, Morbihan Tourisme](https://morbihan.com/decouvrir/le-morbihan-et-ses-perles-bretonnes/56-bonnes-raisons-de-venir/les-alignements-de-carnac) | extrait |
+| Boussole : née en Chine, en Europe plus de mille ans après les Romains | confirmé (premier écrit en Europe vers 1190) | [Boussole, Universalis](https://www.universalis.fr/encyclopedie/boussole/) | extrait |
+| Colomb en 1492 ; maïs, tomate, pomme de terre et cacao viennent d’Amérique | confirmé | [Échange colombien, World History Encyclopedia](https://www.worldhistory.org/trans/fr/1-20738/echange-colombien/) | extrait |
+| Gutenberg vers 1450 ; on imprimait déjà en Asie | confirmé | [Printing press, Live Science](https://www.livescience.com/43639-who-invented-the-printing-press.html) | extrait |
+| Machine à vapeur il y a environ 250 ans ; premier avion en 1903 | confirmé | [Inventions, Interesting Engineering](https://interestingengineering.com/lists/35-inventions-that-changed-the-world) | extrait |
+| Téléphone 1876, ampoule 1879 | confirmé | [Telephone and light patents, National Archives](https://www.archives.gov/education/lessons/telephone-light-patents) | extrait |
+| TGV en 1981 | confirmé | [Mise en service du TGV, Universalis](https://www.universalis.fr/encyclopedie/mise-en-service-du-t-g-v/) | extrait |
+| Tonneaux gaulois en bois | non confirmé | pas cherché plus loin | — |
+| Agriculture il y a environ 10 000 ans | confirmé (de 10 000 à 12 000 ans selon la définition) | [Néolithisation, Universalis](https://www.universalis.fr/encyclopedie/neolithisation-proche-orient-et-turquie-orientale/3-l-apparition-de-la-production-de-subsistance-8300-a-7500-av-j-c/) | extrait |
+| Premiers trains vers 1830 | confirmé | [Premier transport ferroviaire de voyageurs, Universalis](https://www.universalis.fr/encyclopedie/premier-transport-ferroviaire-de-voyageurs/2-des-innovations-majeures/) | extrait |
+| Traverser la France à cheval : plus de deux semaines | non confirmé | pas cherché plus loin | — |
+| Le stylo à bille se répand vers 1950 | confirmé | [Bic Cristal, Le Tribunal du Net](https://www.letribunaldunet.fr/insolite/bic-cristal-1950-histoire-stylo-ecole.html) | extrait |
+| La télévision entre dans les maisons vers 1950 | non confirmé | pas cherché plus loin | — |
+
+## jeu-3d-egypte
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Khéops : environ 147 m, plus de deux millions de blocs | confirmé | [Pyramide de Khéops, Vikidia](https://fr.vikidia.org/wiki/Pyramide_de_Kh%C3%A9ops) ; [Grande Pyramide, World History Encyclopedia](https://www.worldhistory.org/trans/fr/1-15578/grande-pyramide-de-gizeh/) | extrait |
+| Il y a environ 4 600 ans | confirmé (les extraits disent « plus de 4 500 ans » et « vers 2600 av. J.-C. ») | [Diary of Merer, Wikipédia](https://en.wikipedia.org/wiki/Diary_of_Merer) | extrait |
+| La plus haute construction du monde pendant 3 800 ans | confirmé | [Grande Pyramide, Catraca Livre](https://catracalivre.com.br/noticias/grande-piramide-gize-foi-construcao-alta-mundo-cerca/) | extrait |
+| Sable mouillé devant les traîneaux | confirmé | [Egyptian pyramids, université d’Amsterdam](https://iop.uva.nl/content/news/2014/00/prl-egyptian-pyramids.html) | extrait |
+| Journal de Merer, papyrus trouvé en 2013 | confirmé | [Wadi al-Jarf, Smithsonian Magazine](https://www.smithsonianmag.com/history/ancient-egypt-shipping-mining-farming-economy-pyramids-wadi-al-jarf-papyri-180956619/) | extrait |
+| Des ouvriers, pas des esclaves | confirmé | [Who built the pyramids?, Harvard Magazine](https://www.harvardmagazine.com/2003/07/who-built-the-pyramids-html) | extrait |
+| Pierre de Rosette : 1799, trois écritures ; Champollion 1822 | confirmé | [Rosetta Stone, Smithsonian Magazine](https://www.smithsonianmag.com/history/rosetta-stone-hieroglyphs-champollion-decipherment-egypt-180980834/) | extrait |
+| Trois saisons liées au Nil | confirmé | [Telling time, The Met](https://www.metmuseum.org/fr/essays/telling-time-in-ancient-egypt) | extrait |
+| Barrage d’Assouan (1970) : plus de crue | confirmé | [Aswan High Dam, History](https://www.history.com/this-day-in-history/July-21/aswan-high-dam-completed) | extrait |
+| Grande galerie : plus de 8 m de haut | non confirmé | les extraits donnent la longueur (47 m), pas la hauteur | — |
+| Pas encore de dromadaires au temps des pyramides | confirmé (arrivés surtout au Ier millénaire av. J.-C. ; l’UCL signale de rares traces plus anciennes) | [Camel, UCL](https://www.ucl.ac.uk/museums-static/digitalegypt//foodproduction/camel.html) ; [Les vaisseaux du désert, OpenEdition](https://books.openedition.org/momeditions/8457) | extrait |
+| Kémet, « la terre noire » | confirmé | [Kemet, History Collection](https://historycollection.com/kemet-ancient-egypt-real-name-black-land/) | extrait |
+| Djéser : six étages | non confirmé | pas cherché plus loin | — |
+
+## jeu-3d-globe
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Everest : 8 849 m | confirmé | [Everest, RTBF](https://www.rtbf.be/article/le-mont-everest-prend-de-la-hauteur-son-altitude-fixee-desormais-a-8849-metres-10648952) | extrait |
+| Nil et Amazone : lequel est le plus long se discute ; l’Amazone a le plus d’eau | confirmé | [Plus long fleuve, Futura](https://www.futura-sciences.com/planete/questions-reponses/environnement-plus-long-fleuve-monde-8396/) ; [Débit des fleuves, Atlasocio](https://atlasocio.com/classements/geographie/fleuves/classement-fleuves-par-debit-monde.php) | extrait |
+| Andes : plus longue chaîne de montagnes | confirmé | [Andes, Futura](https://www.futura-sciences.com/planete/questions-reponses/planete-plus-longue-chaine-montagnes-monde-17063/) | extrait |
+| Sahara : plus grand désert chaud ; Antarctique : plus grand désert | confirmé | [Déserts, Futura](https://www.futura-sciences.com/planete/questions-reponses/desert-plus-grand-desert-monde-6898/) | extrait |
+| Pacifique : le plus grand océan | confirmé | [Océans, Atlasocio](https://atlasocio.com/classements/geographie/oceans/classement-oceans-par-superficie.php) | extrait |
+| Près de 3 km de glace au pôle Sud | non confirmé | l’extrait donne la moyenne (2 200 à 2 600 m) et le maximum, pas la valeur au pôle | — |
+| Équateur : environ 40 000 km | confirmé | [Équateur, Vikidia](https://fr.vikidia.org/wiki/%C3%89quateur_terrestre) | extrait |
+| Brasília, capitale depuis 1960 | non confirmé | pas cherché plus loin | — |
+| Plus de la moitié des humains vivent en Asie | confirmé | [Répartition de la population, Ined](https://www.ined.fr/fr/tout-savoir-population/memos-demo/paroles-chercheurs/geraldine-duthe-et-valerie-golaz/) | extrait |
+
+## jeu-corps
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| 206 os chez l’adulte, le fémur est le plus long | confirmé | [Os du squelette, Futura](https://www.futura-sciences.com/sante/questions-reponses/corps-humain-os-squelette-os-compte-corps-humain-69/) | extrait |
+| 27 os dans la main | confirmé | [Os de la main, TeachMeAnatomy](https://teachmeanatomy.info/fr/membre-superieur/os/main/) | extrait |
+| L’intestin grêle fait passer la nourriture dans le sang | confirmé | [Intestin grêle, Vidal](https://www.vidal.fr/sante/nutrition/corps-aliments/digestion-aliments/intestin-grele.html) | extrait |
+
+## jeu-3d-corps
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Le cœur est un muscle gros comme le poing | confirmé | [Fonctionnement du cœur, Santé.fr](https://www.sante.fr/node/1875943) | extrait |
+| Artères et veines | confirmé | [Artères et veines, Santé.fr](https://www.sante.fr/node/1875955) | extrait |
+| Le sang n’est jamais bleu : rouge vif ou rouge sombre | confirmé | [Sang bleu ?, Futura](https://www.futura-sciences.com/sante/questions-reponses/corps-humain-voit-on-sang-bleu-veines-2009/) | extrait |
+
+## jeu-france
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Loire : plus long fleuve, environ 1 000 km | confirmé (1 006 ou 1 012 km selon les sources) | [Loire, Wikipédia](https://en.wikipedia.org/wiki/Loire) ; [Loire, Universalis](https://www.universalis.fr/encyclopedie/loire-fleuve-et-bassin/) | extrait |
+| Mont Blanc : environ 4 800 m | confirmé (4 805,59 m en 2023) | [Mesure 2023, La Libre](https://www.lalibre.be/international/europe/2023/10/05/le-mont-blanc-mesure-222-metres-de-moins-quen-2021-F755KUCYNJB2DB7JZRC4JEF64Y/) | extrait |
+| Tour Eiffel : 330 m | confirmé | [330 metres tall, tour Eiffel](https://www.toureiffel.paris/en/news/events/eiffel-tower-grows-330-meters-tall) | extrait |
+| Carnac : environ 3 000 menhirs | confirmé | [Alignements de Carnac, Morbihan Tourisme](https://morbihan.com/decouvrir/le-morbihan-et-ses-perles-bretonnes/56-bonnes-raisons-de-venir/les-alignements-de-carnac) | extrait |
+| Dune du Pilat : la plus haute d’Europe | confirmé | [Dune du Pilat, SNCF Connect](https://www.sncf-connect.com/article/la-dune-du-pilat-67380) | extrait |
+| Nouvelle-Aquitaine : la plus grande région | confirmé | [Nouvelle-Aquitaine, préfecture de région](https://www.prefectures-regions.gouv.fr/nouvelle-aquitaine/Region-et-institutions/Portrait-de-la-region/Geographie) | extrait |
+| Volcans d’Auvergne endormis depuis des milliers d’années | confirmé | [Volcans d’Auvergne, Futura](https://www.futura-sciences.com/planete/questions-reponses/volcan-volcans-auvergne-peuvent-ils-reveiller-15805/) | extrait |
+| 13 régions en métropole | confirmé | [Les 13 régions, Université Laval](https://axl.cefan.ulaval.ca/europe/france_regions.htm) | extrait |
+| Huit pays voisins | non confirmé | les extraits lus n’en donnent pas la liste | — |
+
+## jeu-artistes
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Seurat et Signac, vers 1885 : des points que l’œil mélange | confirmé | [Seurat, The Met](https://www.metmuseum.org/fr/essays/georges-seurat-1859-1891-and-neo-impressionism) | extrait |
+| Matisse, années 1940 : papiers gouachés découpés, épinglés au mur | confirmé | [Matisse, Centre Pompidou](https://www.centrepompidou.fr/en/ressources/oeuvre/cpgXG4j) ; [Matisse, La Libre](https://www.lalibre.be/culture/arts/2026/04/15/quand-matisse-sculptait-la-couleur-et-la-lumiere-JCPMGJUI7NHINEZGQLZZFYNATM/) | extrait |
+| « Dessiner avec des ciseaux » | confirmé | [Papier découpé, Artsper](https://blog.artsper.com/hr/la-minute-arty/papier-decoupe-selon-matisse/) | extrait |
+| Matisse ne pouvait plus rester debout | non confirmé | les extraits parlent seulement d’une santé fragile | — |
+| Mondrian, vers 1920 : lignes noires et couleurs primaires | confirmé | [Mondrian, Universalis](https://www.universalis.fr/encyclopedie/piet-mondrian/5-la-grille/) | extrait |
+| Monet et les impressionnistes, années 1870 | confirmé | [Paris 1874, musée d’Orsay](https://www.musee-orsay.fr/fr/programme/agenda/expositions/paris-1874-inventer-limpressionnisme) | extrait |
+| De loin, des points jaunes et bleus donnent du vert | non confirmé | le mélange par l’œil est confirmé, pas ce vert précis | — |
+
+## cartes
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Scarabée rhinocéros : « soulève 850 fois son poids » | corrigé : « porte 100 fois son poids » | [Strongest animal, Guinness World Records](https://guinnessworldrecords.com/world-records/70653-strongest-animal) ; [Beetle of burden, Discover](https://www.discovermagazine.com/beetle-of-burden-2157) | extrait |
+| Crevette-mante : « coup à 112 km/h » | corrigé : « 80 km/h » | [World’s fastest punch, National Geographic](https://www.nationalgeographic.com/science/article/the-mantis-shrimp-has-the-worlds-fastest-punch) | extrait |
+| Crevette-mante : « voit plus de couleurs que nous » | corrigé : « voit des lumières invisibles pour nous » : elle voit l’ultraviolet, mais distingue moins bien les couleurs que nous | [Peacock mantis shrimp, AMNH](https://www.amnh.org/explore/news-blogs/peacock-mantis-shrimp-facts) ; [Color vision, Nature Photonics](https://www.nature.com/articles/nphoton.2014.70) | extrait |
+| Trieste : « le record du monde » | corrigé : « le record de l’époque » : battu en 2019 | [Deepest dive, Guinness World Records](https://guinnessworldrecords.com/world-records/deepest-descent-in-the-sea-by-a-manned-vessel) | extrait |
+| Trieste : a plongé « jusqu’en 1986 » | corrigé : « a cessé de servir en 1966 » | [Bathyscaph Trieste, US Navy](https://www.history.navy.mil/content/history/museums/nmusn/explore/photography/underwater-search-and-recovery-equipment/bathyscaph-trieste.html) | extrait |
+| Quokka : mange « des insectes » | corrigé : « de l’herbe, des feuilles et des tiges » | [Quokka, Australian Museum](https://australian.museum/learn/animals/mammals/quokka/) | extrait |
+| Lave : « souvent à 20 km/h » | corrigé : « en général à moins de 10 km/h » | [Lava flows, USGS](https://www.usgs.gov/programs/VHP/lava-flows-destroy-everything-their-path) | extrait |
+| Sapin blanc : « le plus haut arbre d’Europe » | corrigé : « un des plus hauts » : un épicéa de Slovénie le dépasse | [Tallest trees, Wikipédia](https://www.wikipedia.com/wiki/Tallest_trees) | extrait |
+| Guépard : « jusqu’à 112 km/h » | corrigé : « plus de 100 km/h » : 103,5 km/h mesurés | [Fastest mammal, Guinness World Records](https://www.guinnessworldrecords.com/world-records/70463-fastest-mammal-on-land-over-short-distances) | extrait |
+| Faucon pèlerin : « 389 km/h » | corrigé : « plus de 300 km/h » : environ 320 km/h, l’essai à 389 est discuté | [Fastest bird, Guinness World Records](https://guinnessworldrecords.com/world-records/70929-fastest-bird-diving) | extrait |
+| Tyrannosaure : « plus de 13 mètres » | corrigé : « jusqu’à 13 mètres » | [Scotty, Guinness World Records](https://www.guinnessworldrecords.com/news/2019/4/scotty-the-dinosaur-skeleton-which-is-a-contender-for-the-largest-t-rex-ever-568750) | extrait |
+| Noyau de la Terre : « plus de 6 000 °C » | corrigé : « environ 6 000 °C » | [Earth’s centre hotter, ESRF](https://www.esrf.fr/news/general/Earth-Center-Hotter) | extrait |
+| Arbres : la nourriture passe par les champignons | corrigé : l’échange est montré, la part des champignons reste discutée | [Wood wide web, Nature](https://www.nature.com/articles/d41586-024-00893-0) | extrait |
+| Tardigrade : vide de l’espace, réveil après 30 ans de gel | confirmé | [First animals to survive space, National Geographic](https://www.nationalgeographic.com/science/article/tardigrades-become-first-animals-to-survive-vacuum-of-space) ; [Frozen 30 years, Phys.org](https://phys.org/news/2016-02-animals-revived-frozen-state-years.html) | extrait |
+| Soleil : 15 millions de degrés, lumière en 8 minutes | confirmé | [Le Soleil, CEA](https://irig.cea.fr/multimedia/Documents/publications/livrets-thematiques/cea_Soleil.pdf) | extrait |
+| Éclair : 30 000 °C, cinq fois la surface du Soleil | confirmé | [Lightning, NOAA](https://www.nesdis.noaa.gov/about/k-12-education/severe-weather/what-causes-lightning-and-thunder) | extrait |
+| Baleine bleue : 30 m, le plus gros animal, cœur de 180 kg | confirmé (cœur : 180 à 200 kg selon les sources) | [Largest heart, Korea Times](https://www.koreatimes.co.kr/world/20150914/worlds-biggest-heart-180kg-of-blue-whale) ; [Largest animal, Guinness World Records](https://guinnessworldrecords.com/world-records/115537-largest-animal) | extrait |
+| Trou noir : la lumière n’en sort pas, première image en 2019 | confirmé | [Première image, Espace pour la vie](https://espacepourlavie.ca/blogue/la-premiere-image-d-un-trou-noir) | extrait |
+| Cerveau : 86 milliards de neurones, messages à 100 m/s | confirmé | [Chiffres clés du cerveau, Futura](https://www.futura-sciences.com/sante/actualites/biologie-votre-cerveau-15-chiffres-cles-51904/) | extrait |
+| Calmar colossal : yeux de 27 cm | confirmé (à égalité avec le calmar géant, dit le Guinness) | [Eyes of the colossal squid, Te Papa](https://www.tepapa.govt.nz/discover-collections/read-watch-play/science/anatomy-colossal-squid/eyes-colossal-squid) | extrait |
+| Baudroie : la femelle attire ses proies avec des bactéries | confirmé | [Anglerfish, Smithsonian](https://ocean.si.edu/ocean-life/fish/meet-tiny-bacteria-give-anglerfishes-their-spooky-glow) | extrait |
+| Rire : premiers rires vers 4 ou 5 mois | confirmé (3 à 5 mois selon les sources) | [Développement de 3 à 6 mois, Santé.fr](https://www.sante.fr/node/1070195) | extrait |
+| Rire contagieux | non confirmé | aucun extrait clair | — |
+| Quetzalcoatlus : 10 à 11 m | confirmé | [Étude, PLOS One (PMC)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2981443) | extrait |
+| Khéops : 137 m aujourd’hui | confirmé (137 à 138,5 m) | [Khéops, collège, académie de Normandie](https://le-castillon-le-pieux.college.ac-normandie.fr/IMG/pdf/Pyramide_de_Kheops_-_Correction.pdf) | extrait |
+| Aurore : vent du Soleil, surtout verte | confirmé | [Aurore polaire, Futura](https://www.futura-sciences.com/sciences/definitions/astronomie-aurore-polaire-16642/) | extrait |
+| Aurore : de 80 à 1 000 km d’altitude | non confirmé | les extraits parlent surtout de 100 à 500 km | — |
+| Tesla : né en 1856, environ 300 brevets | confirmé | [Tesla patents, Tesla Science Foundation](https://teslasciencefoundation.org/patents/) | extrait |
+| Einstein : 1879, relativité en 1905, prix Nobel 1921 | confirmé | [Albert Einstein, fondation Nobel](https://www.nobelprize.org/nobel_prizes/physics/laureates/1921/einstein-bio.html) | extrait |
+| Marie Curie : deux Nobel, radium, petites Curies | confirmé | [Marie Curie, fondation Nobel](https://nobelprize.org/prizes/chemistry/1911/marie-curie) ; [Camions à rayons X, Futura](https://www.futura-sciences.com/sante/actualites/medecine-podcast-decouvrez-etonnants-camions-rayons-x-marie-curie-82921/) | extrait |
+| Lumière : Rømer, 1676 | confirmé | [Rømer, Observatoire de Paris](https://observatoiredeparis.psl.eu/il-y-a-340-ans-romer-demontre.html) | extrait |
+| Dragon de Komodo : 3 m, odorat à plusieurs kilomètres | confirmé | [Dragon de Komodo, Techno-Science](https://www.techno-science.net/fr/definitions/dragon-de-komodo) | extrait |
+| Narval : la défense est une dent sensible | confirmé (son rôle de capteur est discuté) | [L’éperon du narval, Futura](https://www.futura-sciences.com/sante/actualites/vie-mystere-eperon-narval-capteur-temps-reel-7967/) | extrait |
+| Dauphin : un sifflement comme un prénom | confirmé | [Name-like whistles, National Geographic](https://www.nationalgeographic.com/science/article/when-meeting-up-at-sea-bottlenose-dolphins-exchange-name-like-whistles) | extrait |
+| Seiche : change de couleur en moins d’une seconde | confirmé | [La seiche, Futura](https://www.futura-sciences.com/planete/actualites/zoologie-seiche-championne-camouflage-mais-fait-elle-30247) | extrait |
+| Squelette : 270 os chez le bébé, 206 chez l’adulte | confirmé | [Bones, Wikipédia](https://en.wikipedia.org/wiki/List_of_bones_of_the_human_skeleton) | extrait |
+| Renne : les femelles gardent leurs bois plus longtemps ; près de 70 km/h | confirmé (60 à 80 km/h) | [Reindeer, Smithsonian’s National Zoo](https://nationalzoo.si.edu/node/8334) ; [How far do reindeer migrate, Discover Wildlife](https://www.discoverwildlife.com/mammals/how-far-do-reindeer-migrate) | extrait |
+| Raie torpille : jusqu’à 200 volts | confirmé | [Torpille ocellée, Fishipedia](https://www.fishipedia.fr/fr/poissons/torpedo-torpedo) | extrait |
+| Alvéoles penchées pour retenir le miel | confirmé (une étude doute que ce soit utile) | [Étude, Apidologie](https://link.springer.com/article/10.1007/s13592-020-00807-9) | extrait |
+| Salamandre : couleurs d’alerte, peau toxique | confirmé | [Salamandre tachetée, Futura](https://www.futura-sciences.com/planete/actualites/animaux-salamandre-tachetee-petit-dragon-legende-super-heroine-foret-114373/) | extrait |
+| Pop-corn : 180 °C, plus de 5 000 ans | confirmé | [Popcorn, Wikipédia](https://en.wikipedia.org/wiki/Popcorn) ; [Earliest popcorn, Guinness World Records](https://guinnessworldrecords.com/world-records/630494-earliest-popcorn) | extrait |
+| Pieuvre mimétique : serpent de mer, poisson plat, méduse | confirmé | [Mimic octopus, National Geographic](https://www.nationalgeographic.com/animals/invertebrates/facts/mimic-octopus) | extrait |
+| Pieuvre mimétique : plus de 15 animaux | non confirmé | les extraits en citent moins de dix | — |
+| Soie d’araignée : solide comme l’acier, élastique | confirmé | [Toiles d’araignée, Futura](https://www.futura-sciences.com/planete/actualites/araignee-kezako-toiles-araignees-leurs-incroyables-proprietes-90761/) | extrait |
+| Caméléon : cristaux dans la peau | confirmé | [Nano-cristaux, université de Genève](https://www.unige.ch/medias/2015/cdp150310) | extrait |
+| Poisson-archer : jusqu’à 3 m | confirmé | [Underwater sharpshooter, Psychology Today](https://psychologytoday.com/us/blog/animal-minds/202104/the-underwater-sharpshooter) | extrait |
+| Ninja : espions, pas toujours en noir | confirmé | [Ninja, World History Encyclopedia](https://www.worldhistory.org/trans/fr/1-18300/ninja/) | extrait |
+| Flocon : six branches | confirmé | [Snowflake, Met Office](https://www.metoffice.gov.uk/learning/snow/snowflake) | extrait |
+| Vampire : capteurs de chaleur, partage des repas | confirmé | [Entraide des vampires, Reporterre](https://reporterre.net/Les-chauves-souris-vampires-s-entraident-pour-se-nourrir) ; [Sixième sens des vampires, Futura](https://www.futura-sciences.com/planete/actualites/zoologie-sixieme-sens-vampires-enfin-devoile-132372/) | extrait |
+| Maillard, 1911 | confirmé | [Maillard, Société chimique de France](https://new.societechimiquedefrance.fr/wp-content/uploads/2019/12/2016-404-fevrier-p12-this-hd.pdf) | extrait |
+| Feu follet : gaz des marais | confirmé (ce qui l’allume reste discuté) | [Feu follet, Futura](https://www.futura-sciences.com/sciences/questions-reponses/physique-feu-follet-proviennent-ils-13464/) | extrait |
+| Grenouille de verre : globules rouges dans le foie | confirmé | [Glassfrogs, AMNH](https://amnh.org/about/press-center/glassfrogs-transparency) | extrait |
+| Oignon : un gaz pique les yeux | confirmé | [Oignons, Techno-Science](https://www.techno-science.net/fr/actualites/pourquoi-les-oignons-font-ils-pleurer-et-comment-l-eviter-28357) | extrait |
+| Taupe : un os en plus, en faucille | confirmé | [Mole fingers, Phys.org](https://phys.org/news/2011-07-mole-fingers.pdf) | extrait |
+| Colibri : 80 battements d’ailes, cœur à 1 200, vol arrière | confirmé | [Hummingbirds, Discover Wildlife](https://www.discoverwildlife.com/animal-facts/facts-about-hummingbirds) | extrait |
+| Axolotl : fait repousser patte et organes | confirmé | [Axolotl, Marine Biological Laboratory](https://mbl.edu/research/research-organisms/axolotl) | extrait |
+| Dionée : deux touchers en 20 secondes | confirmé | [Venus flytrap, EarthSky](https://earthsky.org/earth/venus-flytrap/) | extrait |
+| Tsunami : 800 km/h au large, jusqu’à 30 m | confirmé | [Tsunami, Futura](https://www.futura-sciences.com/planete/definitions/geographie-tsunami-418/) | extrait |
+| Zéro : l’Inde, puis les Arabes | confirmé | [Longue histoire du zéro, Futura](https://www.futura-sciences.com/sciences/actualites/mathematiques-longue-histoire-zero-91635/) | extrait |
+| Vantablack : tubes de carbone, 2012 | confirmé (projet lancé en 2012, présenté en 2014) | [About, Surrey NanoSystems](https://www.surreynanosystems.com/about) | extrait |
+| Éclipse totale : 8 minutes au plus | confirmé (7 min 32 s au plus) | [Longest eclipse, Live Science](https://www.livescience.com/space/the-sun/whats-the-longest-solar-eclipse-in-history-and-how-does-the-april-2024-total-eclipse-compare) | extrait |
+| Miroir ardent d’Archimède : une légende | confirmé | [Heat ray, Wikipédia](https://en.wikipedia.org/wiki/Archimedes%27_heat_ray) | extrait |
+| Paratonnerre : l’idée de Franklin en 1750 | confirmé | [Lightning rod, IEEE Spectrum](https://spectrum.ieee.org/lightning-rod) | extrait |
+| Encre au jus de citron révélée par la chaleur | confirmé | [Message d’agent secret, Espace des sciences](https://espace-sciences.org/juniors/experiences/un-message-d-agent-secret) | extrait |
+| Autres cartes : pliage, multiplications, addition, bouclier, tour de la Terre par la lumière | confirmé (calcul refait) | [Équateur, Vikidia](https://fr.vikidia.org/wiki/%C3%89quateur_terrestre) | extrait |
+| Levure, chauve-souris, arc-en-ciel, combustion, courant, miroir, illusion, prisme, levier, loupe, casque EEG, aimant, sel, boussole | non confirmé | pas cherché : notions de base, source Wikipédia de la carte non relue | — |
+
+## jeu-anglais
+
+Règle des prononciations écrites : anglais britannique (voix demandée : `en-GB`, sinon une autre voix anglaise) ; « ç » = th soufflé, « z » = th sonore.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Les 104 mots : son, th soufflé ou sonore, a/an | confirmé (API relue mot à mot, recopiée dans `verifier.js`) | [ipa-dict, en_UK](https://registry.npmjs.org/ipa-dict) | données |
+| mouth ≠ mouse | corrigé (tous deux « maouss » ; mouth /maʊθ/ → « maouç », mouse /maʊs/ garde « ss ») | [mouth, Cambridge](https://dictionary.cambridge.org/pronunciation/english/mouth), [mouse, Cambridge](https://dictionary.cambridge.org/us/dictionary/english/mouse) | extrait |
+| three, thirteen, thank you : th soufflé | corrigé (→ « çrii », « çeu-tine », « çannk iou ») | [thirteen, Cambridge](https://dictionary.cambridge.org/pronunciation/english/thirteen) | extrait |
+| zebra se dit « zèb-ra » en anglais britannique | confirmé | [zebra, Cambridge](https://dictionary.cambridge.org/pronunciation/english/zebra) | extrait |
+| trousers = pantalon, toujours pluriel | confirmé | [trousers, Cambridge](https://dictionary.cambridge.org/us/dictionary/english/trousers) | extrait |
+| penguin = manchot (pas pingouin) | confirmé | [penguin, Cambridge anglais-français](https://dictionary.cambridge.org/dictionary/english-french/penguin) | extrait |
+| sheep = mouton | confirmé | [sheep, Cambridge anglais-français](https://dictionary.cambridge.org/dictionary/english-french/sheep) | extrait |
+| Sens français des autres mots | non confirmé | relus, sans extrait cherché un par un : mots de base | — |
+
+## jeu-espagnol
+
+Règle des prononciations écrites : accent d’Espagne, comme la voix demandée (`es-ES`) ; « ç » = z, et c devant e ou i ; « ss » = s ; « rh » = jota ; « rr » roulé.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Accent d’Espagne : z et c doux se disent la langue entre les dents, autrement que le s | corrigé (« ss » partout → « ç » dans gracias, azul, cinco, diez, once à diecinueve, cerdo, pez, manzana, arroz, zumo, marzo, diciembre, hace) | [seseo, RAE](https://www.rae.es/dpd/seseo), [c, RAE](https://www.rae.es/dpd/c) | extrait |
+| Sons de azul, arroz et des autres mots | confirmé | [ipa-dict, es_ES](https://registry.npmjs.org/ipa-dict) | données |
+| Le seseo en Amérique, aux Canaries et dans une partie de l’Andalousie | confirmé | [El seseo y el ceceo, RAE](https://www.rae.es/buen-uso-espa%C3%B1ol/el-seseo-y-el-ceceo) | extrait |
+| oveja | corrigé (« le mouton » → « la brebis ») | [oveja, Larousse](https://www.larousse.fr/dictionnaires/espagnol-francais/oveja/210347) | extrait |
+| el agua, nom féminin | confirmé | [agua, RAE](https://www.rae.es/duda-linguistica/si-agua-es-femenino-por-que-se-dice-el-agua) | extrait |
+| manzana, naranja, fresa féminins ; plátano masculin | confirmé | [manzana](https://www.rae.es/diccionario-estudiante/manzana), [naranja](https://www.rae.es/dhle/naranja), [fresa](https://dle.rae.es/fresa), [plátano](https://www.rae.es/tdhle/pl%C3%A1tano), RAE | extrait |
+| sandía, piña féminins ; melocotón masculin | confirmé | [sandía](https://dle.rae.es/sand%C3%ADa), [piña](https://dle.rae.es/pi%C3%B1a), [melocotón](https://www.rae.es/diccionario-estudiante/melocot%C3%B3n), RAE | extrait |
+| pastel = gâteau, helado = glace, zumo = jus | confirmé | [pastel](https://www.larousse.fr/dictionnaires/espagnol-francais/pastel/211935), [helado](https://www.larousse.fr/dictionnaires/espagnol-francais/helado/194587), [zumo](https://www.larousse.fr/dictionnaires/espagnol-francais/zumo/235383), Larousse | extrait |
+| Genre de uva, limón, mano ; pluriel peces ; sens de vaso, largo, gallina et des mots de base | non confirmé | cherché pour les premiers, aucun extrait net ; les mots de base n’ont pas été cherchés un par un | — |
+
+## jeu-allemand
+
+Règle des prononciations écrites : allemand standard (voix demandée : `de-DE`) ; « â », « ô » = voyelle longue ; « çh » = le ch doux de ich ; « kh » = le ch de la gorge ; -er final = « a » court.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Les 80 noms : der, die ou das, et le pluriel | confirmé (tous ; quelques-uns ont aussi un autre pluriel, non montré) | [german-nouns 1.2.5, tiré du Wiktionnaire allemand](https://pypi.org/simple/german-nouns/) | données |
+| Pferd, Erdbeere, Montag : genre et pluriel | confirmé | [Pferd](https://www.duden.de/rechtschreibung/Pferd), [Erdbeere](https://www.duden.de/rechtschreibung/Erdbeere), [Montag](https://www.duden.de/rechtschreibung/Montag), Duden | extrait |
+| Hase : a long [ˈhaːzə] | corrigé (« HA-ze » → « HÂ-ze » ; même règle pour Banane, Nase, Vater, Jahre) | [Hase, DWDS](https://www.dwds.de/wb/Hase) | extrait |
+| Zitrone : o long [ʦiˈtʀoːnə] | corrigé (→ « tsi-TRÔ-ne » ; même règle pour rosa et wo) | [Zitrone, DWDS](https://www.dwds.de/wb/Zitrone) | extrait |
+| Orange, Eichhörnchen | confirmé | [Orange, DWDS](https://www.dwds.de/wb/Orange), [Eichhörnchen, DWDS](https://narek.dwds.de/wb/Eichh%C3%B6rnchen) | extrait |
+| Sons des autres mots | confirmé (relus avec l’API) | [ipa-dict, de](https://registry.npmjs.org/ipa-dict) | données |
+| sechzehn, siebzehn sans « s » ni « en » ; einundzwanzig en un mot ; dreißig avec ß | confirmé | [siebzehn](https://www.duden.de/rechtschreibung/siebzehn), [sechzehn](https://www.duden.de/rechtschreibung/sechzehn), [einundzwanzig](https://www.duden.de/rechtschreibung/einundzwanzig), [dreißig](https://www.duden.de/rechtschreibung/dreiszig), Duden | extrait |
+| ß après une voyelle longue ou une diphtongue | confirmé | [Doppel-s und scharfes s, Duden](https://www.duden.de/sprachwissen/rechtschreibregeln/doppel-s-und-scharfes-s) | extrait |
+| Igel = hérisson, Reh = chevreuil | confirmé | [hérisson](https://www.larousse.fr/dictionnaires/francais-allemand/h%C3%A9risson/39593), [chevreuil](https://www.larousse.fr/dictionnaires/francais-allemand/chevreuil/15089), Larousse | extrait |
+| Sens français des autres mots | non confirmé | relus, sans extrait cherché un par un : mots de base | — |
+
+## jeu-ecriture et jeu-lettres
+
+Les deux jeux apprennent les mêmes gestes ; `jeu-ecriture/verifier.js` contrôle les modèles des deux. Aucun modèle n’a dû être changé.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Cursive : boucles (b, f, h, k, l) au 3e interligne, t et d au 2e | confirmé (Éduscol le présente comme l’usage, avec d’autres hauteurs possibles) | [La forme des lettres, Éduscol](https://eduscol.education.gouv.fr/sites/default/files/document/ressc1ecritureforme-lettres456435pdf-74256.pdf), [Modèles d’écriture scolaire, Éduscol](https://eduscol.education.gouv.fr/sites/default/files/document/documentaccompagnementpolicesdecaracterescursivesv2295059pdf-76290.pdf) | extrait |
+| a, c, d, g, o, q : pas de trait d’attaque en début de mot | confirmé | [La forme des lettres, Éduscol](https://eduscol.education.gouv.fr/sites/default/files/document/ressc1ecritureforme-lettres456435pdf-74256.pdf) | extrait |
+| Barre du t et point du i : après le mot entier | confirmé | [Le geste d’écriture et la copie, Éduscol](https://eduscol.education.fr/document/14377/download) | extrait |
+| Le fil du mot continue devant une lettre ronde | non confirmé (Éduscol conseille au contraire de lever le crayon devant a, c, d, g, o, q ; les jeux relient les lettres) | [Le geste d’écriture et la copie, Éduscol](https://eduscol.education.fr/document/14377/download) | extrait |
+| Ronds tracés vers la gauche | non confirmé en toutes lettres (Éduscol dit seulement que 2, 3 et 5 tournent vers la droite, à l’inverse des lettres rondes) | [L’écriture, IEN de Chatou](https://ien-chatou.ac-versailles.fr/IMG/pdf/l_ecriture.pdf) | extrait |
+| E : le trait debout, puis les barres du haut, du milieu et du bas | confirmé | [Lettre capitale E, Tizofun](https://www.tizofun-education.com/ressources/exercice-decriture-de-la-lettre-capitale-e-en-maternelle-ms/) | extrait |
+| 4, 5 et 7 en plusieurs traits, les autres chiffres d’un seul | confirmé | [La forme des lettres, Éduscol](https://eduscol.education.gouv.fr/sites/default/files/document/ressc1ecritureforme-lettres456435pdf-74256.pdf) | extrait |
+| 4 : l’oblique et la barre, puis le trait debout ; 7 : la barre du haut, puis l’oblique | confirmé par une fiche de CP, non officielle | [Chiffres à tracer, Imprimer.org](https://imprimer.org/fiches-scolaires/chiffres-a-tracer/) | extrait |
+| Ordre des traits du T (debout d’abord), du F, du chapeau du 5 | non confirmé | cherché, aucun extrait ne le dit ; choix du jeu, à comparer avec l’école | — |
+
+## jeu-chinois
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Pinyin, ton et sens des 60 caractères ; pinyin de 21 mots sur 22 | confirmé | [CC-CEDICT, paquet cedict-json](https://registry.npmjs.org/cedict-json) | données |
+| 我爱你 (wǒ ài nǐ) | confirmé caractère par caractère (la phrase n’a pas d’entrée) | [CC-CEDICT, paquet cedict-json](https://registry.npmjs.org/cedict-json) | données |
+| Nombre de traits et forme des 60 caractères | confirmé (données du jeu identiques) | [hanzi-writer-data 2.0.1](https://registry.npmjs.org/hanzi-writer-data) | données |
+| Ordre, type et sens des 293 traits | confirmé (deux jeux de données d’accord) | [cnchar-order 3.2.6](https://registry.npmjs.org/cnchar-order), [hanzi-writer-data 2.0.1](https://registry.npmjs.org/hanzi-writer-data) | données |
+| De haut en bas, de gauche à droite, le trait couché avant le trait debout | confirmé | [Ordre des traits, StudyCLI](https://studycli.org/fr/chinese-characters/chinese-stroke-order/) | extrait |
+| 小 : le milieu d’abord ; 国 : on ferme en dernier ; 火 : les deux points d’abord | non confirmé par un texte (les extraits ne donnent que la règle générale) ; les deux jeux de données ci-dessus le montrent | — | — |
+| Aides 六, 九, 牛, 水牛, 朋友 | corrigé (iu se lit « iou » : « lio » → « liou », « djio » → « djiou », « nio » → « niou » ; « yo » → « yo-ou », comme pour 友) | [Alphabet pinyin, CEFAN, université Laval](https://axl.cefan.ulaval.ca/asie/chine-alphabet-pinyin.htm) | extrait |
+
+## jeu-tour-du-monde
+
+Seulement les noms étrangers et les fêtes qu’ils désignent : la géographie n’a pas été relue ici.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Brésil : le Père Noël s’appelle Papai Noel | confirmé | [Papai Noel, Toda Matéria](https://www.todamateria.com.br/papai-noel/) | extrait |
+| Rio : une foule en blanc et un feu d’artifice le 31 décembre | confirmé | [Réveillon à Rio, Routard](https://www.routard.com/guide_agenda_detail/12220/reveillon_du_nouvel_an_a_rio_de_janeiro.htm) | extrait |
+| Éthiopie : Genna, Noël le 7 janvier, et un jeu de crosse | confirmé | [Ethiopian Christmas, Wikipédia](https://en.wikipedia.org/wiki/Ethiopian_Christmas) | extrait |
+| Genna se dit avec un g dur | confirmé par une seule page | [Ethiopian holidays, Polyglot Club](https://polyglotclub.com/wiki/Language%2FAmharic%2FCulture%2FEthiopian-Holidays-and-Festivals) | extrait |
+| Philippines : Simbang Gabi, messes avant l’aube du 16 au 24 décembre | confirmé | [Simbang Gabi, Wikipédia](https://en.wikipedia.org/wiki/Simbang_Gabi) | extrait |
+| Le parol, lanterne en forme d’étoile | confirmé | [Simbang Gabi and the parol, SunStar](https://www.sunstar.com.ph/more-articles/simbang-gabi-and-the-parol) | extrait |
+| Égypte : le fanous, lanterne du ramadan | confirmé (en arabe, le pluriel est « fawanis » ; le jeu garde « fanous » en français) | [Fanous, Wikipédia](https://en.wikipedia.org/wiki/Fanous) | extrait |
+| Inde : la diya, petite lampe à huile de Diwali | confirmé | [Diya, Wikipédia](https://en.wikipedia.org/wiki/Diya_%28lamp%29) | extrait |
+| Mexique : Las Posadas, du 16 au 24 décembre ; piñata à sept pointes | confirmé | [Piñatas, NPR](https://www.npr.org/2021/12/22/1064546215) | extrait |
+| Voix : ces noms étaient lus tels quels par la voix française | corrigé (écriture qui guide la voix, et elle prévient que c’est à peu près) | choix du jeu, contrôlé par `verifier.js` | — |
+
+## joueurs/programmes.js (repères scolaires)
+
+Ce que la France, le Luxembourg et la Chine attendent, et à quel âge. Consulté le 24 décembre 2026. Les sites `www.education.gouv.fr`, `eduscol.education.gouv.fr`,
+`men.public.lu`, `script.lu` et `www.moe.gov.cn` étaient fermés à la session : tout vient d’**extraits** de la recherche web, jamais du texte entier.
+L’âge est celui de la fin de l’année ou du cycle : c’est notre calcul, le programme ne donne que la classe. « Non vérifié » : rien trouvé dans une source officielle, la case reste vide.
+
+### Les textes
+
+| Sigle | Pays | Texte | Remarque | Lu |
+|---|---|---|---|---|
+| f1 | France | [Programme de mathématiques du cycle 1, 2024](https://www.education.gouv.fr/sites/default/files/document/Annexe%202%20%E2%80%93%20Programme%20d%E2%80%99enseignement%20pour%20l%E2%80%99acquisition%20des%20premiers%20outils%20math%C3%A9matiques%20du%20cycle%201-403815.pdf) | Paru au BO n° 41 du 31 octobre 2024, en vigueur depuis la rentrée 2025. Le programme de maternelle du BO n° 19 du 7 mai 2026 y renvoie pour les mathématiques. | extrait |
+| f2 | France | [Programme de mathématiques du cycle 2, BO n° 41 du 31 octobre 2024](https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf) | — | extrait |
+| f3 | France | [Programme de mathématiques du cycle 3, BO n° 16 du 17 avril 2025](https://www.education.gouv.fr/sites/default/files/programme-de-math-matiques-pour-le-cycle-3-439827.pdf) | Une partie des extraits vient du projet de décembre 2024. | extrait |
+| f6 | France | [Livret d’accompagnement de mathématiques, 6e, 2026](https://eduscol.education.gouv.fr/sites/default/files/document/2026livretaccompagnementmaths6e-pdf-126656.pdf) | — | extrait |
+| f5 | France | [Programme de mathématiques du cycle 4, BO n° 10 du 5 mars 2026](https://www.education.gouv.fr/sites/default/files/document/Annexe%202%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20pour%20le%20cycle%204-480716.pdf) | En vigueur en 5e depuis la rentrée 2026. | extrait |
+| f4e | France | [Attendus de fin d’année de 4e](https://eduscol.education.gouv.fr/sites/default/files/document/16-maths-4e-attendus-eduscol1114746pdf-74682.pdf) | Encore en vigueur en 4e pour 2026-2027. | extrait |
+| f3e | France | [Attendus de fin d’année de 3e](https://eduscol.education.gouv.fr/sites/default/files/document/18-maths-3e-attendus-eduscol1114748pdf-74688.pdf) | Encore en vigueur en 3e pour 2026-2027. | extrait |
+| fl | France | [Programme de spécialité de mathématiques de première générale](https://www.education.gouv.fr/sites/default/files/document/Programme%20de%20math%C3%A9matiques%20de%20premi%C3%A8re%20g%C3%A9n%C3%A9rale-248133.pdf) | Texte d’avant la rentrée 2026. Le nouveau (BO n° 14 du 2 avril 2026) n’a pas pu être lu. | extrait |
+| ff | France | [Programme de français du cycle 2, 2024](https://www.education.gouv.fr/sites/default/files/document/Annexe%203%20%E2%80%93%20Programme%20de%20fran%C3%A7ais%20du%20cycle%202-403818.pdf) | — | extrait |
+| fo | France | [Programme du cycle 1, langage oral et écrit](https://www.education.gouv.fr/sites/default/files/document/Annexe%201%20%E2%80%93%20Programme%20d%E2%80%98enseignement%20pour%20le%20d%C3%A9veloppement%20et%20la%20structuration%20du%20langage%20oral%20et%20%C3%A9crit%20du%20cycle%201-403812.pdf) | — | extrait |
+| fa1 | France | [Attendus de fin d’année de CE1, français](https://cache.media.education.gouv.fr/file/20/29/9/ensel283_annexe3_1120299.pdf) | Texte d’avant le programme de 2024. | extrait |
+| fa2 | France | [Attendus de fin d’année de CE2, français](https://eduscol.education.gouv.fr/sites/default/files/document/05-francais-ce2-attendus-eduscol1115603pdf-74631.pdf) | Texte d’avant le programme de 2024. | extrait |
+| f3f | France | [Programme de français du cycle 3, BO n° 16 du 17 avril 2025](https://www.education.gouv.fr/sites/default/files/programme-de-fran-ais-pour-le-cycle-3-439824.pdf) | — | extrait |
+| fa5 | France | [Attendus de fin d’année de CM2, français](https://eduscol.education.gouv.fr/sites/default/files/document/09-francais-cm2-attendus-eduscol1114739pdf-74652.pdf) | Texte d’avant le programme de 2025. | extrait |
+| fa5e | France | [Attendus de fin d’année de 5e, français](https://eduscol.education.gouv.fr/sites/default/files/document/13-francais-5e-attendus-eduscol1114743pdf-74673.pdf) | La recherche ne dit pas si ce texte est toujours en vigueur. | extrait |
+| fa4e | France | [Attendus de fin d’année de 4e, français](https://eduscol.education.gouv.fr/sites/default/files/document/15-francais-4e-attendus-eduscolpdf-74679.pdf) | La recherche ne dit pas si ce texte est toujours en vigueur. | extrait |
+| fa3e | France | [Attendus de fin d’année de 3e, français](https://eduscol.education.gouv.fr/sites/default/files/document/17-francais-3e-attendus-eduscolpdf-74685.pdf) | La recherche ne dit pas si ce texte est toujours en vigueur. | extrait |
+| fs | France | [Programme de français de seconde, 2019](https://www.education.gouv.fr/sites/default/files/document/Programme%20de%20fran%C3%A7ais%20de%20seconde%20g%C3%A9n%C3%A9rale%20et%20technologique-251862.pdf) | Il a peut-être été remplacé depuis. | extrait |
+| fm | France | [Programmes des cycles 2, 3 et 4 consolidés](https://www.education.gouv.fr/media/29273/download) | La recherche ne dit pas si cette version est toujours en vigueur. | extrait |
+| l26 | Luxembourg | [Plan d’études, enseignement fondamental, 2026](https://script.lu/sites/default/files/2026-02/Plan%20d%27etudes%20-%20Enseignement%20fondamental%20%282026%29.pdf) | En vigueur aux cycles 1 et 2 depuis la rentrée 2026, aux cycles 3 et 4 à la rentrée 2027. | extrait |
+| l11 | Luxembourg | [Plan d’études, école fondamentale, 2011](https://men.public.lu/dam-assets/catalogue-publications/courriers-de-leducation-nationale/numeros-speciaux/plan-etudes-ecoles-fondamentale.pdf) | En vigueur aux cycles 3 et 4 jusqu’à la rentrée 2027. | extrait |
+| ln | Luxembourg | [Niveaux de compétence, cycles 1 à 4](https://men.public.lu/dam-assets/catalogue-publications/enseignement-fondamental/informations-generales/niveaux-competence-c-1-4-fr.pdf) | — | extrait |
+| le | Luxembourg | [Épreuves communes de la fin du cycle 4](https://men.public.lu/dam-assets/catalogue-publications/orientation/informations-generales/epreuves-communes-c4.pdf) | — | extrait |
+| ls | Luxembourg | [Socles de mathématiques, division inférieure du secondaire](https://men.public.lu/dam-assets/catalogue-publications/enseignement-secondaire/apprentissages/mathematiques-division-inferieure-enseignement-secondaire.pdf) | Socles de fin de 6e et de fin de 4e ; une autre page du ministère écrit 6e et 5e. | extrait |
+| c22 | Chine | [Standards de mathématiques de l’enseignement obligatoire, 2022 (义务教育数学课程标准)](http://www.moe.gov.cn/srcsite/A26/s8001/202204/t20220420_619921.html) | Avis officiel. Le texte a été lu dans des citations reprises par des universités et des bureaux d’éducation. Une révision de 2025 est signalée par un site non officiel. | extrait |
+| cl | Chine | [Standards de mathématiques du lycée, 2017 révisés en 2020 (普通高中数学课程标准)](https://www.pep.com.cn/xw/zt/rjwy/gzkb2020/202205/P020220517519489596282.pdf) | — | extrait |
+| cy | Chine | [Standards de chinois de l’enseignement obligatoire, 2022, cités par l’éditeur scolaire public](https://www.pep.com.cn/bks/xxyw/jzjd/202512/W020251202575246044880.pdf) | — | extrait |
+
+### Ce qui reste fragile
+
+- « Extrait » veut dire vu en extrait de recherche, pas lu dans le texte officiel. Aucun texte n’a été lu en entier.
+- France, maternelle : un nouveau programme est paru au [BO n° 19 du 7 mai 2026](https://www.education.gouv.fr/sites/default/files/document/boenjs19okpdf-516110.pdf), en vigueur à la rentrée 2026. D’après [Éduscol](https://eduscol.education.gouv.fr/4341/enseigner-au-cycle-1), les mathématiques restent celles du BO n° 41 de 2024 : nos repères de maternelle ne changent pas. La version consolidée n’a pas été ouverte.
+- France, cycle 2 : BO n° 41 du 31 octobre 2024 confirmé par [l’arrêté du 22 octobre 2024](https://www.education.gouv.fr/bo/2024/Hebdo41/MENE2415135A) ; une page du ministère écrit n° 40.
+- France, cycle 4 : le programme de 2026 vaut en 5e à la rentrée 2026, en 4e en 2027, en 3e en 2028. D’ici là, la 4e et la 3e gardent celui de 2020.
+- France, seconde et première : de nouveaux programmes (BO n° 14 du 2 avril 2026) existent ; leurs annexes n’ont pas été lues, les repères de première viennent du texte d’avant.
+- France, français : un extrait place le présent, l’imparfait, le futur et le passé composé d’être, avoir et des verbes en -er dès le CP, un autre les met en fin de CE2. Nous gardons le plus tardif, 9 ans.
+- France, français : les « attendus » de CE1, CE2 et CM2 datent d’avant les programmes de 2024 et 2025 ; une classe peut avoir changé.
+- Luxembourg : l’extrait des « Niveaux de compétence » ne dit pas toujours clairement à quel cycle appartient une ligne.
+- Chine : les années vont par deux ou trois (1-2, 3-4, 5-6, 7-9) ; l’âge est donc celui de la fin de l’étape, le plus tardif. Entrée à l’école à six ans révolus (loi sur l’enseignement obligatoire, article 11).
+- Chine : une révision de 2025 est signalée par un site non officiel seulement ; elle n’est pas prise en compte.
+
+### Calcul
+
+| Notion | France | Luxembourg | Chine | Lu |
+|---|---|---|---|---|
+| Compter jusqu’à 5 | 4 ans, avant 4 ans : petits nombres, jusqu’à cinq (f1) | non vérifié | non vérifié | extrait |
+| Compter jusqu’à 10 | 6 ans, maternelle : dénombrer jusqu’à dix, à partir de 4 ans (f1) | non vérifié | non vérifié | extrait |
+| Additions jusqu’à 10 | 7 ans, CP : compléments à 10, décompositions des nombres inférieurs à 10 (f2) | 8 ans, cycle 2 : additions de tête de 0 à 20 (ln) | 8 ans, 1re et 2e années : 20以内数的加减法 (c22) | extrait |
+| Enlever un nombre plus petit que 10 | 7 ans, CP : soustraire un nombre inférieur à 9 (f2) | 8 ans, cycle 2 : soustractions de tête de 0 à 20 (ln) | 8 ans, 1re et 2e années : 20以内数的加减法 (c22) | extrait |
+| Les tables d’addition et les doubles | 7 ans, CP : tables d’addition connues dans les deux sens, doubles (f2) | 8 ans, cycle 2 : répertoire additif de 0 + 0 à 9 + 9 (ln) | 8 ans, 1re et 2e années : 20以内数的加减法 (c22) | extrait |
+| Les nombres jusqu’à 100 | 7 ans, CP : nombres entiers jusqu’à cent (f2) | 8 ans, cycle 2 : décomposer les nombres jusqu’à 100 (l26) | 8 ans, 1re et 2e années : 万以内数 (c22) | extrait |
+| Ajouter un petit nombre | 7 ans, CP : ajouter à un nombre inférieur à 100 un nombre inférieur à 9 (f2) | 8 ans, cycle 2 : additions de tête de 0 à 100 (ln) | 8 ans, 1re et 2e années : 百以内数的加减法 (c22) | extrait |
+| Ajouter ou enlever des dizaines | 8 ans, CE1 : par exemple 234 + 60 ou 541 − 20 (f2) | 8 ans, cycle 2 : calcul de tête de 0 à 100 (ln) | 8 ans, 1re et 2e années : 百以内数的加减法 (c22) | extrait |
+| Additions et soustractions à deux chiffres | 8 ans, CE1 : nombres jusqu’à mille, soustraction posée (f2) | 8 ans, cycle 2 : calcul de tête de 0 à 100 (ln) | 8 ans, 1re et 2e années : 两位数的加减法 (c22) | extrait |
+| Additions et soustractions à trois chiffres | 8 ans, CE1 : nombres jusqu’à mille, soustraction posée (f2) | non vérifié | 8 ans, 1re et 2e années : 三位数的加减法 (c22) | extrait |
+| Les tables de 2, 3, 4, 5 et 10 | 8 ans, CE1 : tables de 1 à 6 et de 10 (f2) | non vérifié | 8 ans, 1re et 2e années : 表内乘除法 (c22) | extrait |
+| Toutes les tables de multiplication | 9 ans, CE2 : toutes les tables, dans les deux sens (f2) | 10 ans, cycle 3 : de 0 × 0 à 10 × 10 (l26) | 8 ans, 1re et 2e années : 表内乘除法 (c22) | extrait |
+| Diviser avec les tables | non vérifié | 10 ans, cycle 3 : l’opération inverse des tables (l26) | 8 ans, 1re et 2e années : 表内乘除法 (c22) | extrait |
+| Additionner de grands nombres | 9 ans, CE2 : nombres jusqu’à dix mille (f2) | 10 ans, cycle 3 : nombres jusqu’à 100 000 (l26) | non vérifié | extrait |
+| Multiplier par un nombre à un chiffre | 9 ans, CE2 : multiplication posée (f2) | 10 ans, cycle 3 : nombres jusqu’à 100 000 (l26) | 10 ans, 3e et 4e années : 两位数乘除三位数 (c22) | extrait |
+| Multiplier par un nombre à deux chiffres | 10 ans, CM1 : poser le produit de deux nombres entiers (f3) | 10 ans, cycle 3 : nombres jusqu’à 100 000 (l26) | 10 ans, 3e et 4e années : 两位数乘除三位数 (c22) | extrait |
+| Diviser un grand nombre | 10 ans, CM1 : division posée par un nombre à un chiffre (f3) | 10 ans, cycle 3 : nombres jusqu’à 100 000 (l26) | 10 ans, 3e et 4e années : 两位数乘除三位数 (c22) | extrait |
+| Les moitiés | non vérifié | non vérifié | non vérifié | — |
+| Trouver le nombre qui manque | non vérifié | non vérifié | non vérifié | — |
+| Multiplier par 10 et par 100 | non vérifié | non vérifié | non vérifié | — |
+| La fraction d’une quantité | 11 ans, CM2 : calculer des fractions de quantités (f3) | non vérifié | non vérifié | extrait |
+| Additions de fractions de même dénominateur | 10 ans, CM1 : fractions de même dénominateur (f3) | 12 ans, cycle 4 : addition et soustraction de fractions (l11) | 10 ans, 3e et 4e années : 同分母分数的加减 (c22) | extrait |
+| Fractions égales | non vérifié | 12 ans, cycle 4 : établir des fractions équivalentes (l11) | non vérifié | extrait |
+| Additions de fractions différentes | 13 ans, 5e : dénominateurs quelconques (f5) | 12 ans, cycle 4 : réduire pour additionner et soustraire (l11) | 12 ans, 5e et 6e années : 分数的四则运算 (c22) | extrait |
+| Multiplier des fractions | 14 ans, 4e : les quatre opérations sur les rationnels (f4e) | 12 ans, cycle 4 : multiplication des fractions (l11) | 12 ans, 5e et 6e années : 分数的四则运算 (c22) | extrait |
+| Diviser des fractions | 14 ans, 4e : les quatre opérations sur les rationnels (f4e) | non vérifié | 12 ans, 5e et 6e années : 分数的四则运算 (c22) | extrait |
+| Additions et soustractions à virgule | 10 ans, CM1 : poser des additions et des soustractions de décimaux (f3) | 10 ans, cycle 3 : additionner et soustraire des décimaux (l11) | 10 ans, 3e et 4e années : 一位小数的加减 (c22) | extrait |
+| Décimaux multipliés ou divisés par 10 | non vérifié | non vérifié | non vérifié | — |
+| Multiplier un nombre à virgule | 11 ans, CM2 : un décimal par un nombre entier (f3) | non vérifié | 12 ans, 5e et 6e années : 小数的四则运算 (c22) | extrait |
+| L’ordre des opérations et les parenthèses | non vérifié | non vérifié | 12 ans, 5e et 6e années : 混合运算 (c22) | extrait |
+| Les pourcentages | 12 ans, 6e : appliquer un pourcentage à un nombre (f3) | 14 ans, 6e du secondaire : calculer des pourcentages (ls) | 12 ans, 5e et 6e années : 理解百分数的意义 (le sens, pas le calcul) (c22) | extrait |
+| La proportionnalité | 12 ans, 6e : résoudre un problème de proportionnalité (f6) | 12 ans, cycle 4 : problème de proportionnalité (le) | non vérifié | extrait |
+| Les probabilités simples | 12 ans, 6e : probabilités dans des cas simples (f6) | non vérifié | 15 ans, 7e à 9e année : 随机事件的概率 (c22) | extrait |
+| Ajouter et enlever des nombres négatifs | 13 ans, 5e : additionner et soustraire des relatifs (f5) | non vérifié | 15 ans, 7e à 9e année : 有理数的运算 (c22) | extrait |
+| Multiplier et diviser des nombres négatifs | 14 ans, 4e : produits et quotients de relatifs (f4e) | non vérifié | 15 ans, 7e à 9e année : 有理数的运算 (c22) | extrait |
+| Les carrés et les cubes | 13 ans, 5e : carrés de 0 à 12, notation du carré et du cube (f5) | non vérifié | non vérifié | extrait |
+| Les puissances | 14 ans, 4e : puissances d’un nombre et de 10 (f4e) | non vérifié | non vérifié | extrait |
+| Remplacer une lettre par un nombre | 13 ans, 5e : valeur d’une expression littérale (f5) | non vérifié | 15 ans, 7e à 9e année : 代数式 (c22) | extrait |
+| Développer une expression | 13 ans, 5e : k(a + b) = ka + kb (f5) | non vérifié | non vérifié | extrait |
+| Les équations du premier degré | 14 ans, 4e : résoudre une équation du premier degré (f4e) | 16 ans, 4e du secondaire : équations linéaires (ls) | 15 ans, 7e à 9e année : 方程 (c22) | extrait |
+| Les racines carrées | 14 ans, 4e : carrés parfaits jusqu’à 144, racine carrée (f4e) | 14 ans, 6e du secondaire : opération inverse du carré (ls) | non vérifié | extrait |
+| Le théorème de Pythagore | 14 ans, 4e : la racine carrée avec Pythagore (f4e) | non vérifié | non vérifié | extrait |
+| Augmenter ou baisser d’un pourcentage | 15 ans, 3e : une hausse de 5 % multiplie par 1,05 (f3e) | non vérifié | non vérifié | extrait |
+| Les fonctions affines | 15 ans, 3e : image et antécédent (f3e) | 16 ans, 4e du secondaire : fonctions affines (ls) | 15 ans, 7e à 9e année : 函数 (c22) | extrait |
+| Le coefficient d’une fonction affine | non vérifié | 16 ans, 4e du secondaire : fonctions affines (ls) | non vérifié | extrait |
+| Équations comme x² = 49 | 15 ans, 3e : équations x² = a (f3e) | 16 ans, 4e du secondaire : équations a·xⁿ = b (ls) | non vérifié | extrait |
+| Équations « produit égal à zéro » | 15 ans, 3e : équations produits (f3e) | non vérifié | non vérifié | extrait |
+| Probabilités à deux épreuves | 15 ans, 3e : une ou deux épreuves (f3e) | non vérifié | non vérifié | extrait |
+| Le carré d’une somme | non vérifié | non vérifié | non vérifié | — |
+| Les équations du second degré | 17 ans, première, spécialité : discriminant, racines (fl) | non vérifié | non vérifié | extrait |
+| Les suites | 17 ans, première, spécialité : terme général, 1 + 2 + … + n (fl) | non vérifié | 18 ans, lycée : 数列 (cl) | extrait |
+| Les dérivées | 17 ans, première, spécialité : dérivées de x² et de x³ (fl) | non vérifié | 18 ans, lycée : 一元函数导数及其应用 (cl) | extrait |
+
+### Français
+
+Comparé à la France seulement. Rien n’a été cherché pour le Luxembourg et la Chine : le français n’y est pas appris au même moment.
+Tous ces repères viennent d’extraits de recherche ; aucun de ces textes n’a été lu en entier. L’âge où l’entraînement propose un savoir (`joueurs/francais.js`) est notre choix, pas un repère officiel.
+
+| Notion | France | Lu |
+|---|---|---|
+| Comprendre et ranger les mots | non vérifié | — |
+| Un ou une, un ou plusieurs | non vérifié | — |
+| Entendre les syllabes, les rimes et les sons | 6 ans, maternelle : rimes, mots coupés en syllabes, premiers sons, en grande section (fo) | extrait |
+| Connaître les lettres et leur son | 6 ans, maternelle : le nom, la forme et le son des lettres (fo) | extrait |
+| Reconnaître et copier un mot | non vérifié | — |
+| Lire tous les sons | 7 ans, CP : lire tous les sons, même les plus complexes (ff) | extrait |
+| Lire et ordonner une phrase | non vérifié | — |
+| Écrire les mots simples et fréquents | non vérifié | — |
+| La majuscule et la ponctuation | non vérifié | — |
+| Les lettres muettes | 8 ans, CE1 : lettres muettes à la fin des mots (fa1) | extrait |
+| s ou ss, c ou ç, g ou gu | 8 ans, CE1 : valeur des lettres s, c et g selon la lettre voisine (fa1) | extrait |
+| Le pluriel des noms | 8 ans, CE1 : pluriels en -s, et -al, -aux (fa1) | extrait |
+| m devant m, b, p, et l’écriture d’un son | non vérifié | — |
+| Le féminin | non vérifié | — |
+| Passé, présent, futur | non vérifié | — |
+| Trouver le verbe et le sujet | non vérifié | — |
+| Les mots invariables | 9 ans, cycle 2 : mémoriser des mots invariables (ff) | extrait |
+| L’infinitif | 9 ans, CE2 : reconnaître le verbe et donner son infinitif (fa2) | extrait |
+| La nature des mots | 9 ans, cycle 2 : déterminant, nom, adjectif, verbe, pronom personnel sujet (ff) | extrait |
+| Les accords | 9 ans, cycle 2 : accords dans le groupe du nom, pluriel des verbes en -nt (ff) | extrait |
+| Le présent | 9 ans, CE2 : être, avoir, verbes en -er et verbes irréguliers fréquents (fa2) | extrait |
+| Le futur, l’imparfait et le passé composé | 9 ans, CE2 : verbes en -er et verbes irréguliers fréquents (fa2) | extrait |
+| a ou à, et ou est, ou ou où | non vérifié | — |
+| Les pronoms et les préfixes | non vérifié | — |
+| Écrire -er ou -é | non vérifié | — |
+| c’est ou s’est, leur ou leurs | 11 ans, CM2 : homophones, dont c’est et s’est (fa5) | extrait |
+| Le participe passé avec être | 11 ans, CM2 : accord du participe passé avec être (fa5) | extrait |
+| Adverbe, préposition, conjonction | non vérifié | — |
+| Le passé simple et le plus-que-parfait | 11 ans, CM2 : passé simple et plus-que-parfait, au CM1 et au CM2 (f3f) | extrait |
+| Les compléments et l’attribut | 11 ans, CM2 : COD, COI, attribut du sujet (f3f) | extrait |
+| L’impératif | 12 ans, 6e : impératif présent (f3f) | extrait |
+| Le conditionnel, le subjonctif et le passif | 13 ans, 5e : conditionnel et subjonctif présents, reconnaître le passif (fa5e) | extrait |
+| Le participe passé avec avoir | 13 ans, 5e : cas simples (fa5e) | extrait |
+| Les adverbes en -ment | non vérifié | — |
+| Propositions juxtaposées, coordonnées, subordonnées | 14 ans, 4e : les trois façons de relier des propositions (fa4e) | extrait |
+| Le participe passé après « que » | 15 ans, 3e : participe passé avec avoir, COD pronom relatif (fa3e) | extrait |
+| Les propositions subordonnées | non vérifié | — |
+| Les figures de style et les rimes | non vérifié | — |
+| Les pronoms relatifs et la concordance des temps | 16 ans, seconde : relatives avec dont ou auquel, concordance des temps (fs) | extrait |
+| Si j’avais su, je serais venu | non vérifié | — |
+| Cause, but, conséquence, concession | non vérifié | — |
+| quel que ou quelque, verbes pronominaux | non vérifié | — |
+
+### Lecture et langues
+
+| Notion | France | Luxembourg | Chine | Lu |
+|---|---|---|---|---|
+| Lire les lettres et les sons | 7 ans, CP : lire tous les sons, même les plus complexes (ff) | 8 ans, cycle 2 : langue d’alphabétisation au choix : allemand ou français (l26) | non vérifié | extrait |
+| Lire un texte | 8 ans, CE1 : 90 mots par minute (30 en fin de CP) (ff) | 8 ans, cycle 2 : niveau A1.2 dans la langue d’alphabétisation (l26) | non vérifié | extrait |
+| Écrire à la main | 8 ans, CE1 : copier trois ou quatre phrases lisibles (ff) | non vérifié | non vérifié | extrait |
+| Lire et tracer les caractères chinois | non vérifié | non vérifié | 8 ans, 1re et 2e années : reconnaître 1 600 caractères, en écrire 800 (cy) | extrait |
+| Orthographe, grammaire et mots | voir « Français » | non vérifié | non vérifié | — |
+| Allemand | non vérifié | 8 ans, cycle 2 : A1.1 en deuxième langue, si l’alphabétisation est en français (l26) | non vérifié | extrait |
+| Anglais, espagnol et bonjour du monde | non vérifié | non vérifié | non vérifié | — |
+
+### Sciences et nature
+
+| Notion | France | Luxembourg | Chine | Lu |
+|---|---|---|---|---|
+| La matière et les états de l’eau | 9 ans, cycle 2 : reconnaître les trois états et les changements d’état de l’eau (fm) | non vérifié | non vérifié | extrait |
+| Les animaux et les plantes | 9 ans, cycle 2 : le monde vivant, ses interactions, sa diversité, le respecter (fm) | non vérifié | non vérifié | extrait |
+| Les circuits électriques | 9 ans, cycle 2 : réaliser des circuits simples, sans danger (fm) | non vérifié | non vérifié | extrait |
+| Les objets et les machines | 12 ans, cycle 3 : décrire un objet technique, ses fonctions, ses matériaux (fm) | non vérifié | non vérifié | extrait |
+| Le corps et la santé | non vérifié | non vérifié | non vérifié | — |
+| La Terre, l’espace et le passé lointain | non vérifié | non vérifié | non vérifié | — |
+| La lumière, les couleurs et les idées de sciences | non vérifié | non vérifié | non vérifié | — |
+| Internet | non vérifié | non vérifié | non vérifié | — |
+
+### Le monde
+
+| Notion | France | Luxembourg | Chine | Lu |
+|---|---|---|---|---|
+| Le jour, l’heure et le calendrier | 9 ans, cycle 2 : le jour et la nuit, lire l’heure et les dates (fm) | non vérifié | non vérifié | extrait |
+| Se repérer sur un plan, une carte, un globe | 9 ans, cycle 2 : situer un lieu sur une carte ou un globe (fm) | non vérifié | non vérifié | extrait |
+| Le passé des hommes | non vérifié | non vérifié | non vérifié | — |
+| Les pays et leurs habitudes | non vérifié | non vérifié | non vérifié | — |
+| Vivre ensemble | non vérifié | non vérifié | non vérifié | — |
+| Dessiner et regarder des œuvres | non vérifié | non vérifié | non vérifié | — |
+
+### Musique
+
+| Notion | France | Luxembourg | Chine | Lu |
+|---|---|---|---|---|
+| Écouter la musique et en parler | 12 ans, cycle 3 : dire et défendre son avis sur une musique (fm) | non vérifié | non vérifié | extrait |
+| Le rythme et les notes | non vérifié | non vérifié | non vérifié | — |

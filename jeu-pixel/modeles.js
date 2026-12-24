@@ -210,7 +210,7 @@
       { id: 'rosace', type: 'sym', titre: 'Deux miroirs', image: I.rosace, axe: 'VH', teintes: { T: ['T', 'B', 'R'], O: ['O', 'P', 'C'] }, fin: 'Un quart suffit : les deux axes font le reste.' },
       { id: 'arbre', type: 'agrandir', titre: 'Le grand pommier', petit: I.arbre, teintes: { R: ['R', 'J', 'O'] }, fin: 'Deux fois plus large et deux fois plus haut : chaque case est devenue un carré de 4 cases.' },
       { id: 'glisse2', type: 'translation', titre: 'L’avion vole', figure: I.avion, cols: 10, rows: 8, de: [1, 0], dx: 5, dy: 3, glisse: 'hv', fin: 'L’avion a glissé de {glisse}.' },
-      { id: 'gateau', type: 'dictee', titre: 'La grande dictée', image: I.gateau, morceaux: true, teintes: { P: ['P', 'C', 'V'] }, fin: 'Un gâteau d’anniversaire ! « De C à H » : toutes les cases entre les deux lettres.' },
+      { id: 'gateau', type: 'dictee', titre: 'La grande dictée', image: I.gateau, morceaux: true, teintes: { P: ['P', 'C', 'V'] }, fin: 'Un gâteau d’anniversaire ! « De C à H » : on colorie C, H et toutes les cases entre les deux.' },
       { id: 'village', type: 'codeLignes', titre: 'Le chef-d’œuvre', image: I.village, retourne: true, fin: 'Une maison, un arbre, le soleil : ton chef-d’œuvre, tout en code !' }
     ]
   };

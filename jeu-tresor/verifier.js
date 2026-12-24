@@ -5,6 +5,7 @@
 var D = require('./donnees.js'), C = require('./cartes.js'), X;
 X = require('./dessins.js').TRESOR_DESSINS;
 var SERIES = 300, erreurs = 0, total = 0, tirages = 0;
+if (D.temp.length !== 4 || !D.temp.every(function (t) { return /\S+ [!…]? ?\S+ \S+/.test(t) && /[.]$/.test(t); })) { erreurs++; console.log('  FAUX chaud ou froid : à 4 ans, chaque température doit dire où est le trésor'); }
 var HAUT = { N: [0, -1], E: [1, 0], S: [0, 1], O: [-1, 0] }, ROSE = 'NESO';
 function dire(ok, quoi, detail) { total++; if (!ok) erreurs++; console.log((ok ? '  ok   ' : '  FAUX ') + quoi + (detail ? ' : ' + detail : '')); }
 function k(c) { return c[0] + ',' + c[1]; }
@@ -184,6 +185,14 @@ Object.keys(D.missions).forEach(function (age) {
   var M = D.missions[age], tresors = M.map(function (q) { return q.tresor; });
   console.log('\n' + age + ' ans : ' + M.length + ' missions');
   dire(M.length === 10 && uniques(tresors) && tresors.every(function (t) { return D.tresors[t]; }) && tresors[9] === 'coffre', 'dix missions, dix trésors différents, le grand coffre à la fin');
+  dire(M.map(function (q) { return q.memo; }).sort().join('') === '0123456789', 'une place de sauvegarde par mission');
+  // la montée : dans une même sorte de carte, les flèches s'allongent et les choix restent à la portée de l'âge ; ce qui dépasse l'âge est un « Défi » en fin de voyage
+  if (age === '4') (function () {
+    var n = 0, bon = true;
+    M.forEach(function (q) { q.etapes.forEach(function (d) { if (d.type === 'fleches') { if (d.n < n || d.n > 6) bon = false; n = d.n; } if (d.type === 'plan' && d.n > 5 || d.type === 'ou' && d.autres.length > 2) bon = false; }); });
+    dire(bon, 'flèches de plus en plus longues (6 au plus), cinq dessins au plus sur le plan');
+  })();
+  M.forEach(function (q, i) { if (q.etapes.some(function (d) { return d.type === 'noeuds' || d.mot === 'gauche'; })) dire(i >= 7 && /^Défi/.test(q.titre), 'défi annoncé, vers la fin : ' + q.titre); });
   M.forEach(function (q, i) {
     if (!q.titre || !q.chute || !q.etapes.length) dire(false, (i + 1) + ' ' + q.titre, 'titre, chute ou étapes manquants');
     q.etapes.forEach(function (def, j) {

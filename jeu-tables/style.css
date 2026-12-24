@@ -347,6 +347,11 @@ body[data-age="4"] #consigne { font-size: clamp(19px, 3.200vmin, 32px); }
 @keyframes pluie { to { transform: translate(var(--dx), 108vh) rotate(540deg); opacity: .6; } }
 
 /* ───────────── en largeur : le clavier (et le tableau) passent à droite ───────────── */
+/* ───────────── les grandes potions : un calcul coupé en morceaux ───────────── */
+.s-grande .appui { width: 100%; }
+.aire { display: flex; gap: 6px; width: min(94%, 620px); } .aire span { display: grid; place-items: center; align-content: center; gap: 2px; min-height: clamp(54px, 15vmin, 130px); padding: 6px 8px; border-radius: 16px; background: var(--menthe); color: var(--encre); text-align: center; }
+.aire span + span { background: var(--or); } .aire b { font: 800 clamp(18px, 4.200vmin, 34px)/1.1 "Baloo 2", sans-serif; white-space: nowrap; } .aire i { font: 800 clamp(18px, 4.200vmin, 34px)/1.1 "Baloo 2", sans-serif; } .aire i::before { content: "= "; }
+
 @media (orientation: landscape) {
   #jeu[data-rep="clavier"] { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "carton carton" "scene reponse" "aide reponse"; }
   #jeu[data-mode="tableau"] { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "carton carton carton" "scene reponse cote" "aide reponse cote"; }

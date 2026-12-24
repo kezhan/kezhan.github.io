@@ -11,6 +11,7 @@
   try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && typeof lu === 'object' && lu.cahier) {      // un cahier abîmé ou d'une version plus ancienne est repris morceau par morceau
       ['cahier', 'pages'].forEach(function (k) { ['4', '7'].forEach(function (a) { var v = lu[k] && lu[k][a]; if (v && typeof v === 'object' && !Array.isArray(v)) etat[k][a] = v; }); });
       etat.son = lu.son !== false; etat.prenom = typeof lu.prenom === 'string' ? lu.prenom.slice(0, 12) : '';
+      ['4', '7'].forEach(function (a) { var c = etat.cahier[a]; Object.keys(c).forEach(function (k) { var o = c[k]; if (!o || !Array.isArray(o.t) || !o.t.every(Array.isArray)) delete c[k]; }); });   // une trace illisible est oubliée, les autres restent
     } } catch (e) { }
   function garde() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { } }
   function jour() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -18,6 +19,7 @@
   // ---------- sons ----------
   var ctx = null, sortie = null, frotte = null;
   function audio() {
+    if (ctx && ctx.state === 'suspended') ctx.resume();
     if (ctx || !etat.son) return;
     var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     try {
@@ -47,6 +49,11 @@
     if (!etat.son || !txt || !window.speechSynthesis) return;
     try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(txt); u.lang = 'fr-FR'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { }
   }
+  function tais() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } }
+  window.addEventListener('pagehide', tais);
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { tais(); crayon(0); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
   function majSon() { $('son').setAttribute('aria-pressed', etat.son ? 'false' : 'true'); $('son').setAttribute('aria-label', etat.son ? 'Couper le son' : 'Remettre le son'); }
   $('son').addEventListener('click', function () { etat.son = !etat.son; garde(); majSon(); if (etat.son) { audio(); SON.clic(); } else { crayon(0); if (window.speechSynthesis) speechSynthesis.cancel(); } });
   majSon();
@@ -74,7 +81,7 @@
   function ecran(nom) {
     document.body.dataset.ecran = nom;
     ['accueil', 'pages', 'ecrire', 'fin', 'cahier', 'prenom'].forEach(function (s) { $(s).hidden = s !== nom; });
-    $('maison').hidden = nom === 'accueil';
+    $('maison').hidden = nom === 'accueil'; tais(); $('reecouter').hidden = nom !== 'pages' || age !== '4' || !window.speechSynthesis;
     document.body.classList.remove('bravo'); stopDemo(); crayon(0); clearTimeout(minuterie);
     if (nom !== 'ecrire') window.scrollTo(0, 0);
   }
@@ -96,10 +103,12 @@
   [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { audio(); SON.clic(); age = b.dataset.age; lesPages(); }); });
 
   function fichesPrenom() { return etat.prenom.split('').filter(function (c) { return L.capitale(c); }).map(function (c) { return L.fiche('cap', c); }); }
+  var CHOISIR = 'Choisis ta page : touche un dessin.';
+  $('reecouter').addEventListener('click', function () { audio(); dis(CHOISIR); });
   function lesPages() {
     var dejaLa = document.body.dataset.ecran === 'pages';
     ecran('pages'); craie(age === '4' ? 'Choisis ta page' : 'Choisis ta page d’écriture', age + ' ans');
-    if (!dejaLa) dis('Choisis ta page.');
+    if (!dejaLa) dis(age === '4' ? CHOISIR : 'Choisis ta page.');
     var s = '';
     L.PAGES[age].forEach(function (p, i) {
       var f = p.prenom ? (etat.prenom ? L.fiche('cap', etat.prenom[0]) : L.fiche('cap', 'A')) : p.fiches[p.id === 'ronds' && age === '4' ? 2 : 0];
@@ -126,7 +135,7 @@
       'ÉÈÊËÀÇÎÏÔÙ-'.split('').forEach(function (c) { s += '<button type="button" class="touche acc" data-c="' + c + '">' + c + '</button>'; });
       $('clavier').innerHTML = s + '<button type="button" class="touche eff" data-c="eff" aria-label="Effacer une lettre">Effacer</button>';
     }
-    majPrenom();
+    majPrenom(); dis('Comment t’appelles-tu ? Touche les lettres de ton prénom. Un grand peut t’aider.');
   }
   function majPrenom() { $('prenomLu').textContent = saisie; $('prenomOk').disabled = !saisie.replace(/-/g, ''); }
   $('clavier').addEventListener('click', function (e) {
@@ -172,7 +181,7 @@
     $('suivant').disabled = true; $('conseil').hidden = true; $('eclats').innerHTML = '';
     craie(libre ? 'Je m’entraîne' : page.titre, f.quoi || (f.genre === 'cur' && f.nom.length > 1 ? 'Sans lever le crayon, puis les points et les barres' : ''));
     mesure(); dessine(); perles();
-    dis(parole(f));
+    dis(parole(f) + (age === '4' && !rang ? '. Suis la coccinelle avec ton doigt, en partant du point vert.' : ''));   // la consigne une fois par page : à 4 ans on ne lit pas
     if (!CALME) minuterie = setTimeout(function () { demo(0, F.traits.length - 1); }, 350);
   }
   function mesure() {
@@ -282,7 +291,7 @@
   }
   $('montre').addEventListener('click', function () { if (T.fini) return; audio(); SON.clic(); conseil(''); demo(T.ti, T.ti, T.prog); });
   $('efface').addEventListener('click', function () { audio(); SON.clic(); fiche(F); });
-  $('redire').addEventListener('click', function () { audio(); dis(parole(F)); });
+  $('redire').addEventListener('click', function () { audio(); dis(parole(F) + (age === '4' ? '. Suis la coccinelle avec ton doigt.' : '')); });
   function conseil(t) { var c = $('conseil'); c.hidden = !t; if (t) { c.textContent = t; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; dis(t); } }   // dit aussi : à 4 ans on ne lit pas encore
 
   // ---------- tracer et juger ----------
@@ -418,8 +427,8 @@
     var adresse = '';
     try { if (window.Paquet) adresse = window.Paquet.donner(age, 'lettres-' + age + '-' + page.id + '-' + jour()) || ''; } catch (e) { }
     $('cadeau').hidden = !adresse; $('range').hidden = !!adresse; if (adresse) $('cadeau').href = adresse;
-ajuste();
-        dis('Bravo ! Ta page est finie. Tu as gagné ' + total + (total > 1 ? ' étoiles.' : ' étoile.') + (adresse ? ' Et voici un paquet de cartes pour toi !' : ''));
+    ajuste();
+    dis('Bravo ! Ta page est finie. Tu as gagné ' + total + (total > 1 ? ' étoiles.' : ' étoile.') + (adresse ? ' Et voici un paquet de cartes pour toi !' : '') + (age === '4' ? ' Touche le gros bouton pour une autre page.' : ''));
     var t = CALME ? 300 : Math.min(5200, retard * 1000 + 300);
     minuterie = setTimeout(function () {
       fin.classList.add('frappe'); SON.tampon(); SON.fete(); confettis();

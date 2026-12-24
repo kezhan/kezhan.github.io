@@ -55,7 +55,7 @@ var preuves = {
     return nb === 1 && p.choix[p.reponse] === bon ? '' : 'propositions en double';
   },
   nombres: function (p) {
-    var s = L.suites.resoudreNombres(p.termes, p.trou);
+    var s = L.suites.resoudreNombres(p.termes, p.trou, p.grand);
     return s.length === 1 && s[0] === p.termes[p.trou] ? '' : 'suite ambiguë (' + s.join(',') + ')';
   },
   matrice: function (p) {
@@ -83,9 +83,24 @@ var preuves = {
 };
 preuves.deduction = preuves.maisons;
 
+// la montée : dans chaque sorte de casse-tête, la taille ne redescend pas ; à 4 ans, sept pièces au plus à choisir
 [4, 7].forEach(function (age) {
-  console.log('\n=== ' + age + ' ans : ' + N[age].length + ' parterres ===');
-  N[age].forEach(function (niv, i) {
+  var vu = {}, bon = true;
+  N[age].forEach(function (niv) {
+    var t = niv.type === 'grille' ? niv.spec.n * 100 + niv.trous : niv.type === 'tableau' ? niv.trous : niv.type === 'laby' ? niv.min : 0;
+    if (t < (vu[niv.type] || 0)) bon = false; vu[niv.type] = t;
+    if (age === 4 && niv.type === 'tableau' && niv.trous + niv.leurres > 6) bon = false;
+  });
+  dire(bon, age + ' ans : la taille monte sans revenir en arrière');
+  dire(/^Défi/.test(N[age][N[age].length - 1].nom), age + ' ans : le dernier parterre est annoncé comme un défi');
+});
+var LISTES = { 4: N[4], 7: N[7], 9: N.grands, 3: N[4].map(N.petit) };
+// les grandes énigmes et celles de trois ans : assez de parterres, des âges qui montent, et de tout petits choix à trois ans
+dire(N.grands.length === 10 && N.ages[4].length === N[4].length && N.ages[7].length === N[7].length + N.grands.length && [4, 7].every(function (a) { return N.ages[a].every(function (x, i, t) { return !i || x > t[i - 1]; }); }), 'les âges habituels montent, un par parterre');
+dire(LISTES[3].every(function (n) { return (n.trous || 0) <= 2 && (n.n || 2) <= 2 && !n.manches; }), '3 ans : deux trous, deux maisons, une manche au plus');
+[4, 7, 9, 3].forEach(function (age) {
+  console.log('\n=== ' + age + ' ans : ' + LISTES[age].length + ' parterres ===');
+  LISTES[age].forEach(function (niv, i) {
     var rates = {}, nbRates = 0, vus = {}, places = {}, nbChoix = 0, t0 = Date.now(), manches = niv.manches || 1, n = 0;
     for (var k = 0; k < PAR; k++) {
       var rnd = L.alea(age * 100000 + i * 1000 + k + 1), manche = k % manches, p = L.creer(niv, manche, rnd), pb;
@@ -99,7 +114,7 @@ preuves.deduction = preuves.maisons;
     if (!placesOk) { nbRates++; rates['bonne réponse mal répartie ' + JSON.stringify(places)] = 1; }
     var varies = Object.keys(vus).length, ms = Math.round((Date.now() - t0) / n);
     // « renouvelés » : sauf pour la balance (dont l'énoncé est fixe), on veut beaucoup de casse-tête différents
-    var assezVaries = niv.type === 'balance' || varies >= Math.min(n * 0.5, niv.type === 'pesees' ? 6 : niv.type === 'maisons' ? 30 : 40);
+    var assezVaries = niv.type === 'balance' || varies >= Math.min(n * 0.5, niv.type === 'pesees' ? 6 : niv.type === 'maisons' ? (niv.n === 2 ? 4 : 30) : 40);
     dire(!nbRates && assezVaries, (i + 1) + '. ' + niv.nom + ' (' + niv.type + ') : ' + (n - nbRates) + '/' + n + ' à solution unique prouvée, ' + varies + ' différents, ' + ms + ' ms pièce' +
       (nbRates ? ' — ' + JSON.stringify(rates) : ''));
   });

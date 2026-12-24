@@ -1,14 +1,13 @@
 // Les points du piano : chaque nouvelle étoile, sur une chanson et à un niveau, donne des points, plus le niveau est haut plus elle en donne ;
 // rejouer une chanson en donne toujours un peu. Une chanson est apprise, à un niveau, dès deux étoiles.
-// Tout est gardé dans le navigateur, un carnet par personnage (../cartes/paquet.js : Joueurs) ; les points vont aussi à son total, commun à tous les jeux.
+// Tout est gardé dans le navigateur, un carnet par personnage (../joueurs/joueurs.js) ; les points vont aussi à son total, commun à tous les jeux.
 window.Points = (function () {
   'use strict';
   var REJOUER = 5, APPRISE = 2, passees = 0;
   var GRADES = [[0, '🌱', 'Graine de pianiste'], [100, '🎵', 'Petit pianiste'], [300, '🎹', 'Pianiste'], [700, '🎶', 'Bon pianiste'], [1500, '🌟', 'Grand pianiste'], [3000, '🏆', 'Virtuose'], [6000, '👑', 'Maestro']];
   function un(s, dans) { return (dans || document).querySelector(s); }
-  // Joueurs vient de cartes/paquet.js (courant, points) ou de joueurs/joueurs.js (actif, mouvement), selon ce que le site charge
-  function qui() { var J = window.Joueurs; return J ? (J.courant || J.actif)() || null : null; }
-  function verser(n) { var J = window.Joueurs; if (J.points) J.points(n); else if (J.mouvement) J.mouvement(qui().id, Math.round(n / 5), 'jeu', 'Piano : ' + document.title.split(' · ')[0], { j: 'partitions' }); }   // là-bas, une réussite vaut 5 : le piano verse à cette échelle
+  function qui() { return window.Joueurs ? Joueurs.courant() : null; }
+  function verser(n) { Joueurs.points(n, 'Piano : ' + document.title.split(' · ')[0]); }
   function objet(cle) { try { return JSON.parse(localStorage.getItem(cle)); } catch (e) { return null; } }
   function garder(cle, o) { try { localStorage.setItem(cle, JSON.stringify(o)); } catch (e) { /* navigation privée : les points ne durent que le temps de la page */ } }
   function parEtoile(niveau) { return 10 + 5 * niveau; }   // niveau : 0 à 9

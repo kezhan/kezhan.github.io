@@ -20,13 +20,14 @@
   var DEPARTS = { '^': 0, '>': 1, 'v': 2, '<': 3 };
 
   // retenir : ce que la mission apprend, dit en une phrase sur le carton « bravo » (et à voix haute à 4 ans).
+  // piste   : à 7 ans, le premier indice : il dit où regarder ; « aide », au deuxième appui, donne presque la solution.
   // autres  : d'autres îles pour la même leçon (la distance ou le nombre de cristaux change) ; le jeu en tire une au hasard.
   // astuce  : il existe un programme encore plus court que la solution, mais tordu ; le jeu ne dit donc pas
   //           « impossible de faire plus court » (outils/plus-court.js le vérifie, dans un sens comme dans l'autre).
   var NIVEAUX = {
     4: [
       { g: ['...', '>.B', '...'], cmd: 'A', max: 3, sol: 'AA', titre: 'Va à la fusée',
-        dit: 'Boulon veut aller à sa fusée. Pose deux flèches, puis appuie sur le gros bouton vert.',
+        dit: 'Boulon veut aller à sa fusée. Touche deux fois la flèche, puis touche le gros bouton vert.',
         retenir: 'Une flèche, c’est un pas : Boulon avance d’une case.' },
       { g: ['....', '>..B', '....'], cmd: 'A', max: 4, sol: 'AAA', titre: 'Plus loin',
         autres: [{ g: ['.....', '>...B', '.....'], max: 5, sol: 'AAAA' }],
@@ -82,45 +83,58 @@
         retenir: 'Pour écrire une boucle, cherche d’abord le motif qui revient.' },
       { g: ['..#B', '.#..', '#...', '>..#'], cmd: 'AGDPR', max: 5, sol: '3(AGAD)', titre: 'L’escalier',
         mot: 'Un escalier : c’est la même marche, trois fois.',
+        piste: 'Monte une seule marche avec ton doigt : quels blocs faut-il ? Répète-les ensuite.',
         aide: 'Une marche : avance, à gauche, avance, à droite. Répète-la.',
         retenir: 'Une boucle peut répéter un motif de plusieurs blocs.' },
       { g: ['......', '>..*.B', '......'], cmd: 'AGDPR', max: 5, sol: '3(A)P2(A)', bogue: '2(A)P2(A)', astuce: true, titre: 'Chasse au bogue',
         mot: 'Ce programme a un bogue : Boulon rate le cristal. Regarde-le partir, puis répare (tu n’as que 5 blocs).',
+        piste: 'Boulon ramasse une case trop tôt. Regarde le nombre de la première boucle.',
         aide: 'Boulon ramasse une case trop tôt. Change le nombre de la première boucle.',
         retenir: 'Un bogue (ou « bug ») est une erreur dans un programme. Pour le trouver, on regarde le programme s’exécuter pas à pas.' },
       { g: ['>.*', '.o.', '*.*'], cmd: 'AGDPR', max: 5, sol: '3(AAPD)', titre: 'Le tour du trou',
         mot: 'Trois cristaux autour du trou. Trouve ce qui se répète sur chaque côté.',
+        piste: 'Fais un seul côté du tour : il finit quand Boulon regarde vers le côté suivant.',
         aide: 'Un côté : avance, avance, ramasse, à droite.',
         retenir: 'Le même motif sert pour chaque côté : on l’écrit une fois, la boucle fait le reste.' },
       { g: ['>...', '###.', 'B...'], cmd: 'AGDPRS', max: 4, sol: '8(?(D)A)', titre: 'Si obstacle',
         mot: 'Nouveau bloc : « si obstacle ». Boulon regarde devant lui : rocher, trou ou vide ? Si oui, il fait ce qu’il y a dans la boîte.',
+        piste: 'À chaque case, Boulon se demande : « Y a-t-il un obstacle devant ? » Si oui, il tourne. Ensuite, il avance.',
         aide: 'Dans « répète » : d’abord « si obstacle » avec « à droite » dedans, puis « avance ». Répète 8 fois.',
         retenir: 'Une condition : les blocs de la boîte « si » ne s’exécutent que si la réponse est oui.' },
       { g: ['##v', '**.', '.#.', '..*'], cmd: 'AGDPRS', max: 5, sol: '8(?(D)AP)', titre: 'Le grand virage',
         mot: 'Les virages ne sont pas à la même distance. Laisse Boulon décider tout seul quand tourner !',
+        piste: 'C’est comme la mission d’avant, avec des cristaux en plus. Où placer « ramasse » ?',
         aide: 'Ramasser sur une case vide ne gêne pas : mets « ramasse » dans la boucle, après « avance ».',
         retenir: 'Grâce à la condition, Boulon s’adapte : le même programme marche sur des chemins différents.' },
       { g: ['..*.*', '.#...', '>.*.#'], cmd: 'AGDPF', max: 8, sol: 'FGFDF', fn: 'AAP', titre: 'Ma fonction',
         mot: 'Nouveau : la fonction. Range dedans les blocs qui reviennent souvent, puis appelle-la avec le bloc étoile.',
+        piste: 'Regarde le chemin jusqu’au premier cristal. Les mêmes blocs servent pour le deuxième et le troisième !',
         aide: 'Dans la fonction : avance, avance, ramasse. Dans le programme : étoile, à gauche, étoile, à droite, étoile.',
         retenir: 'Une fonction est un petit programme rangé à part : on l’écrit une fois, on l’appelle autant de fois qu’on veut.' },
       { g: ['..#v', '.#..', '#..#', 'B.#.'], cmd: 'AGDPR', max: 5, sol: '3(ADAG)', bogue: '3(ADAD)', titre: 'Le bogue de l’escalier',
         mot: 'Encore un bogue ! Boulon se cogne. Trouve le bloc qui ne va pas et remplace-le.',
+        piste: 'Une marche, c’est tourner d’un côté, puis de l’autre. Regarde les deux virages du programme.',
         aide: 'Touche le mauvais bloc pour l’enlever, puis touche le bon bloc : il prend sa place.',
         retenir: 'Déboguer, c’est trouver le bloc fautif et le corriger, sans tout refaire.' },
-      { g: ['*...*', '.ooo.', '.o#o.', '.ooo.', '^...*'], cmd: 'AGDPR', max: 5, sol: '3(4(A)PD)', titre: 'Boucle dans la boucle',
+      { g: ['*...*', '.ooo.', '.o#o.', '.ooo.', '^...*'], cmd: 'AGDPR', max: 5, sol: '3(4(A)PD)', titre: 'Défi : boucle dans la boucle',
         mot: 'Le tour est grand et tu n’as que 5 blocs. Une boîte « répète » peut en contenir une autre…',
+        piste: 'La petite boucle fait avancer Boulon jusqu’au coin. La grande recommence pour chaque côté.',
         aide: 'Grande boucle 3 fois : [ petite boucle 4 fois : avance ], ramasse, à droite.',
         retenir: 'Une boucle dans une boucle : on dit des boucles imbriquées.' },
-      { g: ['*..', '.#.', '*.*', '##.', '>.*'], cmd: 'AGDPRF', max: 9, sol: '2(FG)FDF', fn: '2(A)P', astuce: true, titre: 'La grande expédition',
-        mot: 'Dernière mission : quatre cristaux et seulement 9 blocs. Il te faut une fonction… et une boucle.',
+      { g: ['*..', '.#.', '*.*', '##.', '>.*'], cmd: 'AGDPRF', max: 9, sol: '2(FG)FDF', fn: '2(A)P', astuce: true, titre: 'Défi : la grande expédition',
+        mot: 'Dernière mission : quatre cristaux et seulement 9 blocs. Sers-toi d’une fonction… et d’une boucle.',
+        piste: 'Entre deux cristaux, Boulon fait toujours la même chose : range-la dans la fonction.',
         aide: 'Fonction : répète 2 fois avance, puis ramasse. Programme : répète 2 fois [étoile, à gauche], puis étoile, à droite, étoile.',
-        retenir: 'Séquence, boucle, condition, fonction : avec ces quatre idées, on écrit tous les programmes.' }
+        retenir: 'Séquence, boucle, condition, fonction : avec ces quatre idées, on écrit déjà de vrais programmes.' }
     ]
   };
+  // L'ordre du jeu, du plus simple au plus difficile. « memo » garde la place d'origine : la sauvegarde s'en sert, une réussite déjà notée reste donc la bonne.
+  // 4 ans : le détour à deux virages après les missions à un seul virage. 7 ans : les deux bogues juste après la notion qu'ils réparent.
+  var ORDRE = { 4: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 9, 11], 7: [0, 1, 2, 4, 3, 9, 5, 6, 7, 8, 10, 11] };
+  [4, 7].forEach(function (age) { NIVEAUX[age].forEach(function (n, i) { n.memo = i; }); NIVEAUX[age] = ORDRE[age].map(function (i) { return NIVEAUX[age][i]; }); });
   // La typographie française : une espace insécable avant ! ? : ; et à l'intérieur des guillemets.
   function typo(t) { return t.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
-  [4, 7].forEach(function (age) { NIVEAUX[age].forEach(function (n) { ['titre', 'dit', 'mot', 'aide', 'retenir'].forEach(function (c) { if (n[c]) n[c] = typo(n[c]); }); }); });
+  [4, 7].forEach(function (age) { NIVEAUX[age].forEach(function (n) { ['titre', 'dit', 'mot', 'piste', 'aide', 'retenir'].forEach(function (c) { if (n[c]) n[c] = typo(n[c]); }); }); });
 
   function lire(niv) {
     var cases = [], cristaux = [], depart = null, base = null;
@@ -305,7 +319,7 @@
     if (miroir) {
       g = reflet(g); v.sol = echange(v.sol); v.fn = echange(v.fn); v.bogue = echange(v.bogue); v.bogueFn = echange(v.bogueFn);
       v.cmd = 'AGDPRSF'.split('').filter(function (t) { return echange(niv.cmd).indexOf(t) >= 0; }).join('');
-      ['dit', 'mot', 'aide', 'retenir'].forEach(function (n) { v[n] = echangeMots(v[n]); });
+      ['dit', 'mot', 'piste', 'aide', 'retenir'].forEach(function (n) { v[n] = echangeMots(v[n]); });
     }
     for (q = 0; q < k; q++) g = quart(g);
     v.g = g;

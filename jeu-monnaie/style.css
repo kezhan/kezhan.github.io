@@ -374,3 +374,16 @@ body[data-age="4"] .etape .nom { font-size: clamp(13px, 2vmin, 18px); font-weigh
   .etape .ico { width: min(62%, 130px); --mm: 4.2px; } .etape .ico .billet { --mm: 2.4px; }
   .etape .nom { font-size: 19px; } body[data-age="4"] .etape .nom { font-size: 17px; }
 }
+
+/* le grand marché : le bouton d'une carte à l'autre, le pavé avec la virgule, les lots à comparer */
+.tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; }
+#autrePage { min-height: 46px; border: 3px solid var(--encre); border-radius: 999px; background: var(--soleil); box-shadow: 0 4px 0 var(--encre); padding: 2px 18px; font: 800 18px/1.1 "Baloo 2", sans-serif; color: var(--encre); }
+#autrePage:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+.avec-ok { display: grid; grid-template-columns: minmax(0, 1fr) minmax(72px, 30%); gap: clamp(5px, 1.1vmin, 10px); }
+.avec-ok .ok { border: 3.5px solid var(--encre); border-radius: 18px; background: var(--vert); box-shadow: 0 5px 0 var(--encre); padding: 0; min-height: 46px; }
+.avec-ok .ok svg { width: 34px; height: 34px; margin: auto; display: block; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.avec-ok .ok:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
+.carte.lot { grid-template-rows: minmax(0, 1fr) auto; }
+.carte.lot .cagette { --o: clamp(20px, 4.4vmin, 44px); min-height: 0; }
+.bande[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.touches [data-n=","] { font-size: clamp(34px, 6vmin, 54px); line-height: .6; padding-bottom: 14px; }

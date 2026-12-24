@@ -16,7 +16,7 @@ export const MILIEUX = [
 // tour = le petit circuit que l'animal parcourt (demi-axes en mètres), vit = sa vitesse de marche (m/s)
 export const ANIMAUX = [
   { id: 'lion', nom: 'lion', le: 'le lion', du: 'du lion', un: 'un lion', milieu: 0, dr: 7, s: -2.8, ech: 1.35, tour: [2.6, 1.5], vit: .9, pas: 1.25,
-    classe: 'mammifère', regime: 'carnivore', mange: 'Il chasse des zèbres, des gnous, des antilopes.',
+    classe: 'mammifère', regime: 'carnivore', mange: 'Il chasse des zèbres, des gnous, des antilopes. Ce sont surtout les lionnes qui chassent.',
     signe: 'Le lion a une grosse crinière autour de la tête.',
     fait: 'Seul le mâle porte une crinière. Les lions vivent en famille : une troupe.',
     menace: 'Menacé : la savane sauvage rétrécit et il reste de moins en moins de lions.', cri: 'rugit', verbe: 'Le lion rugit.' },
@@ -28,7 +28,7 @@ export const ANIMAUX = [
   { id: 'girafe', nom: 'girafe', le: 'la girafe', du: 'de la girafe', un: 'une girafe', milieu: 0, dr: 18, s: -6, ech: 1, tour: [3.2, 1.9], vit: 1.0, pas: 2.7,
     classe: 'mammifère', regime: 'herbivore', mange: 'Elle mange les feuilles des acacias, tout en haut.',
     signe: 'La girafe a un très long cou.',
-    fait: 'C’est le plus haut de tous les animaux : plus de 5 mètres. Son long cou attrape les feuilles que les autres n’atteignent pas.',
+    fait: 'C’est le plus haut de tous les animaux : jusqu’à plus de 5 mètres. Son long cou attrape les feuilles que les autres n’atteignent pas.',
     menace: 'Menacée : il y a de moins en moins de girafes, car leur savane devient des champs.', cri: 'presque muette', verbe: 'La girafe est presque muette : elle fait de tout petits bruits.' },
   { id: 'elephant', nom: 'éléphant', le: 'l’éléphant', du: 'de l’éléphant', un: 'un éléphant', milieu: 0, dr: 17.5, s: 7.3, ech: .92, tour: [2.6, 1.6], vit: .8, pas: 3.0,
     classe: 'mammifère', regime: 'herbivore', mange: 'Il mange de l’herbe, des feuilles, des écorces : plus de 100 kilos par jour.',
@@ -52,7 +52,7 @@ export const ANIMAUX = [
     classe: 'mammifère', regime: 'omnivore', mange: 'Il mange de tout : des fruits, des noix, des insectes, des œufs.',
     signe: 'Le singe a une longue queue et un visage clair.',
     fait: 'Très malin : certains capucins se servent de pierres comme d’outils pour casser les noix.',
-    menace: null, cri: 'crie', verbe: 'Le singe crie : hou, hou, ha, ha !' },
+    menace: null, cri: 'crie', verbe: 'Le singe capucin siffle et pousse des cris aigus.' },
   { id: 'caiman', nom: 'caïman', le: 'le caïman', du: 'du caïman', un: 'un caïman', milieu: 1, dr: 8.8, s: 6.5, ech: 1.5, tour: [1.1, 0.45], vit: .35, pas: .5, bas: true,
     classe: 'reptile', regime: 'carnivore', mange: 'Il attrape des poissons et d’autres animaux au bord de l’eau.',
     signe: 'Le caïman est un cousin du crocodile, vert et couvert d’écailles.',
@@ -80,7 +80,7 @@ export const ANIMAUX = [
   { id: 'dromadaire', nom: 'dromadaire', le: 'le dromadaire', du: 'du dromadaire', un: 'un dromadaire', milieu: 3, dr: 13, s: 3.6, ech: 1.15, tour: [3.3, 1.8], vit: .9, pas: 1.9,
     classe: 'mammifère', regime: 'herbivore', mange: 'Il mange des plantes sèches et épineuses.',
     signe: 'Le dromadaire a une bosse sur le dos.',
-    fait: 'Sa bosse n’est pas pleine d’eau : c’est une réserve de graisse. Il peut rester plusieurs jours sans boire.',
+    fait: 'Sa bosse n’est pas pleine d’eau : c’est une réserve de graisse. Il peut rester plusieurs jours sans boire. Aujourd’hui, presque tous les dromadaires vivent avec des humains.',
     menace: null, cri: 'blatère', verbe: 'Le dromadaire blatère.' },
   { id: 'fennec', nom: 'fennec', le: 'le fennec', du: 'du fennec', un: 'un fennec', milieu: 3, dr: 7, s: -1.3, ech: 3.3, tour: [2.3, 1.1], vit: .9, pas: .3,
     classe: 'mammifère', regime: 'omnivore', mange: 'Il mange des insectes, de petits animaux, des fruits et des racines.',
@@ -90,8 +90,8 @@ export const ANIMAUX = [
   { id: 'vipere', nom: 'vipère à cornes', le: 'la vipère à cornes', du: 'de la vipère à cornes', un: 'une vipère à cornes', court: 'vipère', milieu: 3, dr: 6, s: 6.6, ech: 5, tour: [1.8, 0.7], vit: .25, serpent: true,
     classe: 'reptile', regime: 'carnivore', mange: 'Elle avale des lézards et de petits rongeurs.',
     signe: 'La vipère est un serpent : elle n’a pas de pattes.',
-    fait: 'Elle avance de côté sur le sable brûlant et s’y enterre pour se cacher. Attention : son venin est dangereux.',
-    menace: null, cri: 'siffle', verbe: 'La vipère siffle.' }
+    fait: 'Elle avance de côté sur le sable brûlant et s’y enterre pour se cacher. Attention, son venin est dangereux : on ne touche jamais un serpent.',
+    menace: null, cri: 'siffle', verbe: 'La vipère frotte ses écailles : cela fait comme un sifflement.' }
 ];
 export const A = Object.fromEntries(ANIMAUX.map(a => [a.id, a]));
 export const ALBUM = ANIMAUX.filter(a => !a.bebe).map(a => a.id);       // les 14 pages de l'album
@@ -118,24 +118,24 @@ export const MISSIONS = {
     { titre: 'Qui fait ce cri ?', etapes: [
       photo('lion', 0, 'Écoute bien… Qui rugit comme ça ?', 'Cherche un gros chat avec une crinière.', 'Oui ! Le lion rugit.', { cri: 'lion', sansImage: true }),
       photo(estUn('elephant', 'elephanteau'), 0, 'Écoute… Qui fait ce bruit de trompette ?', 'Cherche celui qui souffle dans sa trompe !', 'Oui ! L’éléphant barrit.', { cri: 'elephant', sansImage: true }),
-      photo('capucin', 1, 'Écoute… Qui crie « hou, hou, ha, ha » dans la jungle ?', 'Cherche celui qui a une longue queue et grimpe aux arbres.', 'Oui ! C’est le singe.', { cri: 'capucin', sansImage: true })
+      photo('capucin', 1, 'Écoute… Dans la jungle, qui pousse ces petits cris aigus ?', 'Cherche celui qui a un visage clair et de petites mains.', 'Oui ! C’est le singe.', { cri: 'capucin', sansImage: true })
     ] },
     { titre: 'Petit et grand', etapes: [
       photo('girafe', 0, 'Qui est le plus haut dans la savane ? Touche-le !', 'Regarde qui dépasse tous les autres, avec son long cou.', 'Oui ! La girafe est la plus haute.', { sansImage: true }),
       photo('ours', 2, 'Sur la banquise, qui est le plus gros ? Touche-le !', 'Le plus gros est tout blanc, et bien plus grand que le renard.', 'Oui ! L’ours polaire est énorme.', { sansImage: true }),
-      choix(3, 'Qui est le plus petit ?', [
-        O('', 0, 'Le dromadaire est très grand : plus haut qu’un papa !', { animal: 'dromadaire' }),
+      choix(3, 'Qui est le plus petit : le dromadaire ou le fennec ?', [
+        O('', 0, 'Le dromadaire est très grand : plus haut qu’un adulte !', { animal: 'dromadaire' }),
         O('', 1, '', { animal: 'fennec' })
-      ], 'Oui ! Le fennec est tout petit : il tiendrait dans tes bras.')
+      ], 'Oui ! Le fennec est tout petit : plus petit qu’un chat.')
     ] },
     { titre: 'Le bébé et sa maman', etapes: [
       photo('elephanteau', 0, 'Trouve le bébé éléphant !', 'Le bébé est le plus petit des deux éléphants.', 'Oui ! Le bébé éléphant s’appelle l’éléphanteau.', { sansImage: true, non: { elephant: 'Ça, c’est la maman : elle est très grande. Le bébé est plus petit.' } }),
       photo('ours', 2, 'L’ourson cherche sa maman. Où est-elle ?', 'La maman est la plus grande des deux ours blancs.', 'Oui ! Voilà la maman ourse.', { sansImage: true, non: { ourson: 'Ça, c’est le bébé, l’ourson. Sa maman est plus grande.' } }),
-      choix(0, 'Qui est la maman de ce bébé ?', [
+      choix(0, 'Qui est la maman de ce bébé : la girafe, l’éléphant ou le zèbre ?', [
         O('', 0, 'La girafe a un long cou et des taches. Le bébé est gris, avec une trompe.', { animal: 'girafe' }),
         O('', 1, '', { animal: 'elephant' }),
         O('', 0, 'Le zèbre a des rayures. Le bébé est gris, avec une trompe.', { animal: 'zebre' })
-      ], 'Oui ! Le bébé ressemble à sa maman éléphant.', { image: 'elephanteau' })
+      ], 'Oui ! La maman de l’éléphanteau s’appelle l’éléphante.', { image: 'elephanteau' })
     ] },
     { titre: 'Chaud ou froid ?', etapes: [
       choix(0, 'Le lion vit-il dans le chaud ou dans le froid ?', [O('chaud', 1, '', { icone: 'chaud' }), O('froid', 0, 'Regarde autour du lion : pas de neige, un grand soleil. Il vit dans le chaud.', { icone: 'froid' })], 'Oui ! Dans la savane, il fait chaud.', { vedette: 'lion' }),
@@ -157,11 +157,11 @@ export const MISSIONS = {
       photo('fennec', 3, 'Trouve le fennec !', A.fennec.signe, 'Bravo ! Quelles grandes oreilles !')
     ] },
     { titre: 'Les devinettes', etapes: [
-      photo('girafe', 0, 'Qui a un très, très long cou ?', 'Cherche dans la savane.', 'Oui ! C’est la girafe.', { sansImage: true }),
-      photo('zebre', 0, 'Qui a des rayures noires et blanches ?', 'Cherche dans la savane.', 'Oui ! C’est le zèbre.', { sansImage: true }),
-      photo(estUn('elephant', 'elephanteau'), 0, 'Qui a une trompe ?', 'Cherche dans la savane.', 'Oui ! C’est l’éléphant.', { sansImage: true }),
-      photo('dromadaire', 3, 'Qui a une bosse sur le dos ?', 'Cherche dans le désert.', 'Oui ! C’est le dromadaire.', { sansImage: true }),
-      photo('vipere', 3, 'Qui n’a pas de pattes et glisse sur le sable ?', 'Cherche dans le désert, tout près de la piste.', 'Oui ! C’est la vipère, un serpent.', { sansImage: true })
+      photo('girafe', 0, 'Qui a un très, très long cou ?', 'Regarde qui dépasse tous les autres, dans la savane.', 'Oui ! C’est la girafe.', { sansImage: true }),
+      photo('zebre', 0, 'Qui a des rayures noires et blanches ?', 'Cherche un animal qui ressemble à un petit cheval, dans la savane.', 'Oui ! C’est le zèbre.', { sansImage: true }),
+      photo(estUn('elephant', 'elephanteau'), 0, 'Qui a une trompe ?', 'Cherche un animal tout gris, avec de très grandes oreilles.', 'Oui ! C’est l’éléphant.', { sansImage: true }),
+      photo('dromadaire', 3, 'Qui a une bosse sur le dos ?', 'Cherche le plus grand animal du désert.', 'Oui ! C’est le dromadaire.', { sansImage: true }),
+      photo('vipere', 3, 'Qui n’a pas de pattes et glisse sur le sable ?', 'Cherche un animal qui rampe tout près de la piste, dans le désert.', 'Oui ! C’est la vipère, un serpent. Un serpent, on ne le touche jamais !', { sansImage: true })
     ] }
   ],
 
@@ -198,10 +198,10 @@ export const MISSIONS = {
         O('Une épaisse couche de graisse et une fourrure très serrée', 1),
         O('Il dort tout l’hiver sous la glace', 0, 'Non : l’ours polaire chasse sur la banquise en plein hiver.')
       ], 'Oui ! Sa graisse fait jusqu’à 10 centimètres d’épaisseur, sous une fourrure très dense.', { vedette: 'ours' }),
-      choix(0, 'Pourquoi la girafe a-t-elle un si long cou ?', [
-        O('Pour atteindre les feuilles tout en haut des arbres', 1),
-        O('Pour boire sans se baisser', 0, 'Au contraire ! Pour boire, la girafe doit écarter les pattes avant et se pencher très bas.'),
-        O('Pour nager la tête hors de l’eau', 0, 'La girafe ne va presque jamais dans l’eau.')
+      choix(0, 'À quoi le long cou de la girafe lui sert-il surtout ?', [
+        O('À atteindre les feuilles tout en haut des arbres', 1),
+        O('À boire sans se baisser', 0, 'Au contraire ! Pour boire, la girafe doit écarter les pattes avant et se pencher très bas.'),
+        O('À nager la tête hors de l’eau', 0, 'La girafe ne va presque jamais dans l’eau.')
       ], 'Oui ! Elle mange là où les autres herbivores n’arrivent pas. Et pourtant, son cou n’a que 7 os, comme le tien.', { vedette: 'girafe' }),
       photo('fennec', null, 'Mes immenses oreilles laissent partir la chaleur de mon corps. Photographie-moi.', 'Cherche un petit renard couleur de sable, dans le désert.', 'C’est le fennec ! Ses oreilles lui servent aussi à entendre les insectes sous le sable.')
     ] },
@@ -228,7 +228,7 @@ export const MISSIONS = {
       ordre(1, 'Dans la forêt d’Amazonie, une chaîne surprenante…', ['les fruits', 'le poisson', 'le caïman', 'le jaguar'],
         'Oui ! En Amazonie, des poissons mangent les fruits tombés dans la rivière. Et le jaguar est si fort qu’il chasse même les caïmans.'),
       ordre(3, 'Et dans le désert ?', ['les plantes', 'le criquet', 'le fennec'],
-        'Oui ! Une chaîne alimentaire commence toujours par des plantes ou des algues : elles seules grandissent avec la lumière du soleil, sans manger personne.')
+        'Oui ! Une chaîne alimentaire commence presque toujours par des plantes ou des algues : elles grandissent avec la lumière du soleil, sans manger personne.')
     ] },
     { titre: 'Poils, plumes ou écailles ?', etapes: [
       choix(1, 'Le toucan a des plumes, un bec, et il pond des œufs. C’est…', [
@@ -241,14 +241,14 @@ export const MISSIONS = {
         O('un poisson', 0, 'Il nage, mais il respire de l’air avec des poumons et il allaite son petit : ce n’est pas un poisson.'), O('un mammifère', 1), O('un reptile', 0, 'Un reptile a des écailles. Le phoque a des poils.')
       ], 'Oui ! Des poils et du lait pour les petits : c’est un mammifère, comme toi.', { vedette: 'phoque' }),
       photo('vipere', null, 'Photographie un reptile du désert.', 'Un reptile a des écailles. Dans le désert, cherche un animal sans pattes, tout près de la piste.', 'C’est la vipère à cornes : un serpent, donc un reptile.',
-        { non: id => A[id].classe === 'reptile' ? 'Le caïman est bien un reptile, mais il vit dans la jungle.' : `${Maj(A[id].le)} a des poils${A[id].classe === 'oiseau' ? '… non, des plumes : c’est un oiseau' : ' : c’est un mammifère'}.` }),
+        { non: id => A[id].classe === 'reptile' ? 'Le caïman est bien un reptile, mais il vit dans la jungle.' : `${Maj(A[id].le)} a des ${A[id].classe === 'oiseau' ? 'plumes : c’est un oiseau' : 'poils : c’est un mammifère'}.` }),
       photo(id => A[A[id].bebe || id].classe === 'mammifère' && A[id].milieu === 2, null, 'Photographie un mammifère de la banquise.', 'Sur la banquise, tous les animaux que tu vois ont des poils.', 'Oui ! L’ours, le renard polaire et le phoque sont tous des mammifères.',
         { non: id => `${Maj(A[id].le)} ne vit pas sur la banquise.` })
     ] },
     { titre: 'Sur la piste des empreintes', etapes: [
       photo('zebre', null, 'À qui est cette empreinte ? Trouve l’animal et photographie-le.', 'Cherche un cousin du cheval : il marche sur un seul sabot, tout rond.', 'Oui ! Le zèbre, comme le cheval, marche sur un seul doigt par patte : son sabot.', { empreinte: 'sabot', sansImage: true }),
       photo('lion', null, 'Et celle-ci ? Un gros coussinet, quatre doigts, pas de griffes…', 'Cherche un félin de la savane : il rentre ses griffes en marchant, comme un chat.', 'Oui ! Le lion rentre ses griffes pour marcher : elles ne marquent pas le sol.', { empreinte: 'felin', sansImage: true, non: { jaguar: 'Bien vu, c’est un félin ! Mais cette empreinte a été trouvée dans la savane.' } }),
-      photo('ours', null, 'Une empreinte très large dans la neige : cinq doigts, cinq griffes…', 'Elle est dans la neige : cherche le plus gros animal de la banquise.', 'Oui ! Les pattes de l’ours polaire sont larges comme des raquettes : il ne s’enfonce pas dans la neige.', { empreinte: 'ours', sansImage: true, non: { ourson: 'Presque ! L’ourson a la même empreinte, mais bien plus petite. Celle-ci est très large.' } }),
+      photo('ours', null, 'Une empreinte très large dans la neige : cinq doigts, cinq griffes…', 'L’empreinte est dans la neige : cherche le plus gros animal de la banquise.', 'Oui ! Les pattes de l’ours polaire sont larges comme des raquettes : il ne s’enfonce pas dans la neige.', { empreinte: 'ours', sansImage: true, non: { ourson: 'Presque ! L’ourson a la même empreinte, mais bien plus petite. Celle-ci est très large.' } }),
       photo('dromadaire', null, 'Et celle-ci, dans le sable ? Deux gros doigts posés sur un large coussin…', 'Cherche dans le désert : ce large coussin empêche l’animal de s’enfoncer dans le sable.', 'Oui ! Le pied du dromadaire s’étale sur le sable, comme une raquette.', { empreinte: 'coussin', sansImage: true }),
       photo('toucan', null, 'Une petite dernière : deux doigts vers l’avant, deux vers l’arrière.', 'Cherche un oiseau qui s’agrippe aux branches, dans la jungle.', 'Oui ! Avec deux doigts devant et deux derrière, le toucan serre fort sa branche.', { empreinte: 'oiseau', sansImage: true })
     ] },
@@ -268,7 +268,7 @@ export const MISSIONS = {
         O('On coupe sa forêt', 1),
         O('Il fait trop chaud pour lui', 0, 'Non : le jaguar a toujours vécu dans cette forêt chaude.')
       ], 'Oui. On coupe la forêt pour faire des champs et des élevages : c’est la déforestation. Le jaguar perd sa maison.', { vedette: 'jaguar' }),
-      photo(estUn('elephant', 'elephanteau'), null, 'Photographie le plus gros animal terrestre, menacé par le braconnage.', 'Il vit dans la savane et porte deux défenses en ivoire.', 'C’est l’éléphant d’Afrique. Des gardes le protègent dans de grands parcs.'),
+      photo(estUn('elephant', 'elephanteau'), null, 'Photographie le plus gros animal terrestre, menacé par le braconnage.', 'Cherche dans la savane un géant qui porte deux défenses en ivoire.', 'C’est l’éléphant d’Afrique. Des gardes le protègent dans de grands parcs.'),
       choix(null, 'Comment aider les animaux menacés ?', [
         O('Protéger les endroits où ils vivent', 1),
         O('Les garder tous à la maison', 0, 'Un animal sauvage a besoin de son milieu, de beaucoup d’espace et des siens.'),
@@ -279,9 +279,9 @@ export const MISSIONS = {
       photo('toucan', null, 'Je suis un oiseau. Mon bec est énorme, mais très léger : il est presque creux.', 'Cherche dans la jungle, sur une branche.', 'Le toucan ! Son bec lui sert à cueillir les fruits au bout des branches.', { sansImage: true }),
       photo('vipere', null, 'Je suis un reptile. J’avance de côté sur le sable brûlant.', 'Cherche dans le désert, tout près de la piste.', 'La vipère à cornes ! En avançant de côté, son corps touche à peine le sable brûlant.', { sansImage: true }),
       photo('renard', null, 'Mon pelage est blanc l’hiver et brun-gris l’été.', 'Cherche un petit animal sur la banquise.', 'Le renard polaire ! Il change de pelage pour rester caché toute l’année.', { sansImage: true }),
-      photo('zebre', null, 'Mes rayures sont uniques, comme tes empreintes de doigts.', 'Cherche dans la savane.', 'Le zèbre ! Il n’existe pas deux zèbres avec les mêmes rayures.', { sansImage: true }),
+      photo('zebre', null, 'Mes rayures sont uniques, comme tes empreintes de doigts.', 'Cherche un cousin du cheval, dans la savane.', 'Le zèbre ! Il n’existe pas deux zèbres avec les mêmes rayures.', { sansImage: true }),
       photo('caiman', null, 'Mes yeux et mes narines sont sur le dessus de ma tête : je vois et je respire en restant sous l’eau.', 'Cherche un reptile au bord de l’eau, dans la jungle.', 'Le caïman ! Seul le dessus de sa tête dépasse de l’eau.', { sansImage: true }),
-      photo(estUn('elephant', 'elephanteau'), null, 'Je suis le plus gros animal qui marche sur la terre.', 'Cherche dans la savane.', 'L’éléphant d’Afrique ! Un grand mâle peut peser 6 tonnes, autant que quatre voitures.', { sansImage: true })
+      photo(estUn('elephant', 'elephanteau'), null, 'Je suis le plus gros animal qui marche sur la terre.', 'Cherche dans la savane : il attrape l’herbe et l’eau avec sa trompe.', 'L’éléphant d’Afrique ! Un grand mâle peut peser 6 tonnes, autant que quatre voitures.', { sansImage: true })
     ] }
   ]
 };

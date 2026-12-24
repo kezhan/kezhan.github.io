@@ -16,7 +16,7 @@
   var etat = { age: null, i: 0, e: 0, touche: null, fin: [], adresse: '', dit: '' };
   var minuteries = [];
   function apres(ms, f) { var id = setTimeout(f, calme ? Math.min(ms, 250) : ms); minuteries.push(id); return id; }
-  function nettoyer() { minuteries.forEach(clearTimeout); minuteries = []; etat.touche = null; etat.fin.forEach(function (f) { f(); }); etat.fin = []; if (window.speechSynthesis) speechSynthesis.cancel(); }
+  function nettoyer(parleEncore) { minuteries.forEach(clearTimeout); minuteries = []; etat.touche = null; etat.fin.forEach(function (f) { f(); }); etat.fin = []; if (window.speechSynthesis && !parleEncore) speechSynthesis.cancel(); }
 
   // ---------- sons (Web Audio) ----------
   var ctx = null;
@@ -59,12 +59,12 @@
     var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
     voix = v.filter(function (x) { return x.localService; })[0] || v[0] || null;
   }
-  function parler(t) {
-    if (memo.muet || !window.speechSynthesis || !t) return;
-    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) { /* pas de voix */ }
+  function parler(t, ensuite) {   // ensuite : on attend la fin de la phrase en cours au lieu de la couper
+    if (memo.muet || document.hidden || !window.speechSynthesis || !t) return;
+    try { if (!ensuite) speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) { /* pas de voix */ }
   }
   function petit() { return etat.age === '4'; }
-  function dire(t) { if (petit()) parler(t); }   // les encouragements à voix haute : pour celui qui ne lit pas encore
+  function dire(t, ensuite) { if (petit()) parler(t, ensuite); }   // les encouragements à voix haute : pour celui qui ne lit pas encore
 
   // ---------- confettis ----------
   var toile = $('#confettis'), pinceau = toile.getContext('2d'), bouts = [], tourne = false;
@@ -99,14 +99,14 @@
   }
   function liste() { return D.missions[etat.age]; }
   function faits() { return memo.fait[etat.age] || (memo.fait[etat.age] = []); }
-  function prochaine() { var f = faits(), i; for (i = 0; i < liste().length; i++) if (!f[i]) return i; return -1; }
+  function prochaine() { var f = faits(), i; for (i = 0; i < liste().length; i++) if (!f[liste()[i].memo]) return i; return -1; }
   // rejouer une île déjà gagnée donne une autre carte : on compte les fois (absent des anciennes sauvegardes : zéro)
   function fois() { var f = memo.fois || (memo.fois = {}); return f[etat.age] || (f[etat.age] = []); }
-  function tirage() { return (memo.serie[etat.age] || 0) + 1009 * (fois()[etat.i] || 0); }
+  function tirage() { return (memo.serie[etat.age] || 0) + 1009 * (fois()[liste()[etat.i].memo] || 0); }
   function nouvelleSerie() { memo.fait[etat.age] = []; fois().length = 0; memo.serie[etat.age] = (memo.serie[etat.age] || 0) + 1; garder(); }
   function fil(ici) {
     var o = $('#fil'), f = faits(); o.innerHTML = '';
-    liste().forEach(function (q, i) { var li = el('li', (f[i] ? 'ok' : '') + (i === ici ? ' ici' : '')); li.setAttribute('aria-label', 'Île ' + (i + 1) + (f[i] ? ' : trésor trouvé' : '')); o.appendChild(li); });
+    liste().forEach(function (q, i) { var li = el('li', (f[q.memo] ? 'ok' : '') + (i === ici ? ' ici' : '')); li.setAttribute('aria-label', 'Île ' + (i + 1) + (f[q.memo] ? ' : trésor trouvé' : '')); o.appendChild(li); });
   }
   function choisirAge(a) {
     etat.age = a; corps.dataset.age = a;
@@ -117,15 +117,17 @@
     ecran('tableau'); fil(-1);
     var o = $('#iles'), f = faits(), p = prochaine(), b2 = $('#butin'); o.innerHTML = ''; b2.innerHTML = '';
     liste().forEach(function (q, i) {
-      var li = el('li'), b = el('button', 'ileB' + (f[i] ? ' ok' : '') + (i === p ? ' prochaine' : '')), t = el('li', f[i] ? 'ok' : '', X.tresor(q.tresor));
+      var li = el('li'), b = el('button', 'ileB' + (f[q.memo] ? ' ok' : '') + (i === p ? ' prochaine' : '')), t = el('li', f[q.memo] ? 'ok' : '', X.tresor(q.tresor));
       b.style.setProperty('--i', i);
-      b.innerHTML = '<span class="terre">' + X.ile(i) + (f[i] ? '<span class="prise">' + X.tresor(q.tresor) + '</span>' : '<span class="num">' + (i + 1) + '</span>') + '</span><b>' + q.titre + '</b>';
-      b.setAttribute('aria-label', 'Île ' + (i + 1) + ' : ' + q.titre + (f[i] ? ' (trésor trouvé)' : ''));
+      b.innerHTML = '<span class="terre">' + X.ile(i) + (f[q.memo] ? '<span class="prise">' + X.tresor(q.tresor) + '</span>' : '<span class="num">' + (i + 1) + '</span>') + '</span><b>' + q.titre + '</b>';
+      b.setAttribute('aria-label', 'Île ' + (i + 1) + ' : ' + q.titre + (f[q.memo] ? ' (trésor trouvé)' : ''));
       b.addEventListener('click', function () { audio(); son.tap(); ouvrir(i); });
       li.appendChild(b); o.appendChild(li);
-      t.setAttribute('aria-label', f[i] ? D.tresors[q.tresor] : 'trésor encore caché'); b2.appendChild(t);
+      t.setAttribute('aria-label', f[q.memo] ? D.tresors[q.tresor] : 'trésor encore caché'); b2.appendChild(t);
     });
     sillage(); apres(700, sillage);
+    etat.carte = p < 0 ? 'Tu as trouvé tous les trésors ! Touche une île pour y retourner.' : 'Touche le rond rouge qui bouge : c’est l’île numéro ' + (p + 1) + '.';
+    dire(etat.carte);
   }
   // le sillage du bateau : un pointillé qui relie les îles dans l'ordre
   function sillage() {
@@ -154,7 +156,7 @@
   }
   function consigne(html, parle) {
     var p = $('#consigne'); p.innerHTML = html; soigner(p); etat.dit = p.textContent;
-    if (parle == null ? petit() : parle) parler(etat.dit);
+    if (parle == null ? petit() : parle) parler(etat.dit, true);
   }
   function humeur(h) { guide.classList.remove('content', 'doute'); void guide.offsetWidth; guide.classList.add(h); }
   function ouvrir(i) {
@@ -163,7 +165,7 @@
     etape();
   }
   function etape() {
-    nettoyer();
+    nettoyer(true);   // le bravo de l'étape d'avant se termine, puis vient la consigne
     var q = liste()[etat.i], pas = $('#pas'), j, def;
     def = C.fabriquer(q.etapes[etat.e], C.alea(C.graine(Number(etat.age), etat.i, etat.e, tirage())));
     etat.def = def; $('#trouve').hidden = true;
@@ -187,12 +189,13 @@
     var q = liste()[etat.i];
     humeur('content');
     if (etat.e < q.etapes.length - 1) { confettis(26, 0.5, 0.45); etat.e++; etat.def = null; apres(500, etape); return; }
-    nettoyer();
-    var f = faits(), neuf = !f[etat.i], chute = q.chute; f[etat.i] = 1; fois()[etat.i] = (fois()[etat.i] || 0) + 1; garder();
+    nettoyer(true);
+    var f = faits(), neuf = !f[q.memo], chute = q.chute; f[q.memo] = 1; fois()[q.memo] = (fois()[q.memo] || 0) + 1; garder();
     $('#objet').innerHTML = X.tresor(q.tresor); $('#chute').textContent = typo(chute);
     $('#trouve').hidden = false;
     son.tresor(); apres(500, function () { confettis(80, 0.5, 0.45); fil(etat.i); if (neuf) { var li = $('#fil').children[etat.i]; if (li) li.classList.add('pop'); } });
-    apres(900, function () { parler(chute); });
+    etat.chute = chute + (petit() ? (prochaine() < 0 ? ' Touche le rond vert pour voir ton brevet.' : ' Touche le rond vert pour aller à l’île suivante.') : '');
+    apres(900, function () { parler(etat.chute, true); });
     $('#suite').setAttribute('aria-label', prochaine() < 0 ? 'Voir mon brevet' : 'Île suivante');
     apres(900, function () { $('#suite').focus({ preventScroll: true }); });
   }
@@ -202,7 +205,7 @@
   function fin() {
     ecran('fin'); fil(-1);
     var a = etat.age, j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2), m = $('#tresors'), lien = $('#paquet');
-    $('#grade').textContent = a === '4' ? 'Mousse des sables' : 'Maître des cartes';
+    $('#grade').textContent = a === '4' ? 'Mousse des sables' : 'Capitaine des cartes';
     $('#bravo').textContent = a === '4' ? 'Sur, sous, devant, derrière, à gauche, à droite : tu sais toujours où chercher !' : 'Quadrillage, boussole, légende, échelle : aucune carte ne te résiste !';
     m.innerHTML = ''; liste().forEach(function (q, i) { var s = el('i', '', X.tresor(q.tresor)); s.style.setProperty('--i', i); m.appendChild(s); });
     // un paquet de cartes par âge et par jour : rejouer la série le même jour n'en redonne pas
@@ -210,7 +213,8 @@
     try { if (window.Paquet && typeof window.Paquet.donner === 'function') etat.adresse = window.Paquet.donner(a, 'jeu-tresor-' + a + '-' + jour) || ''; } catch (e) { etat.adresse = ''; }
     lien.hidden = !etat.adresse; if (etat.adresse) lien.href = etat.adresse;
     son.fanfare(); confettis(120); apres(900, function () { confettis(90); }); apres(1900, function () { confettis(60, 0.75, 0.6); });
-    apres(1200, function () { parler(a === '4' ? 'Bravo ! Te voilà mousse des sables !' : 'Bravo ! Te voilà maître des cartes.'); });
+    etat.finale = a === '4' ? 'Bravo ! Tu as trouvé les dix trésors. Te voilà mousse des sables ! ' + (etat.adresse ? 'Touche le bouton jaune pour ouvrir ton paquet de cartes.' : 'Touche « Nouvelles cartes » pour rejouer.') : 'Bravo ! Te voilà capitaine des cartes.';
+    apres(1200, function () { parler(etat.finale); });
   }
 
   // =====================================================================================
@@ -314,6 +318,7 @@
           dire('Oui ! ' + A.Le + ' est ' + ou(m) + '.'); apres(2200, api.ok);
         } else {
           fautes++; api.erreur(b); dire('Ici, ' + A.le + ' est ' + ou(m) + '. Cherche ' + ou(def.mot) + '.');
+          if (fautes >= 2 || def.choix.length === 2) dire('Touche l’image qui brille.', true);
           apres(450, function () { b.classList.add('eteint'); b.disabled = true; if (fautes >= 2 || def.choix.length === 2) cartes[def.reponse].classList.add('halo'); });
         }
       });
@@ -333,7 +338,7 @@
         if (fini) return;
         audio();
         if (m === def.mot) { fini = true; b.innerHTML = X.tresor('piece'); b.classList.remove('halo'); b.classList.add('pleine'); son.bon(); dire('Bravo ! La pièce est ' + D.range[m] + '.'); apres(2200, api.ok); }
-        else { fautes++; api.erreur(b); dire('Là, c’est ' + D.range[m] + '. Cherche ' + D.range[def.mot] + '.'); if (fautes >= 2) spots[def.mot].classList.add('halo'); }
+        else { fautes++; api.erreur(b); dire('Là, c’est ' + D.range[m] + '. Cherche ' + D.range[def.mot] + '.'); if (fautes >= 2) { spots[def.mot].classList.add('halo'); dire('Touche le rond qui brille.', true); } }
       });
       spots[m] = b; sc.appendChild(b);
     });
@@ -343,7 +348,7 @@
   // ---------- suivre un chemin de flèches ----------
   MODULES.fleches = function (def, z, api) {
     var NOMS = { N: 'vers le haut', E: 'vers la droite', S: 'vers le bas', O: 'vers la gauche' }, bande = el('div', 'bande'), pos = 0, fautes = 0, fini = false, ici = def.depart.slice(), G;
-    consigne('Suis les flèches, une par une : touche la case où Lison doit aller.');
+    consigne('Regarde la flèche rouge, puis touche la case où elle emmène Lison.');
     def.dirs.forEach(function (d, i) { var s = el('span', 'fl', X.fleche(d)); s.style.setProperty('--i', i); bande.appendChild(s); });
     bande.setAttribute('role', 'img'); bande.setAttribute('aria-label', 'Les flèches : ' + def.dirs.map(function (d) { return NOMS[d]; }).join(', '));
     function viser() { [].forEach.call(bande.children, function (s, i) { s.classList.toggle('ici', i === pos); s.classList.toggle('fait', i < pos); }); }
@@ -356,7 +361,7 @@
         return;
       }
       fautes++; api.erreur(G.case([x, y])); f.classList.remove('non'); void f.offsetWidth; f.classList.add('non');
-      if (fautes === 1) dire('Regarde la flèche qui brille : elle va ' + NOMS[def.dirs[pos]] + '.');
+      dire(fautes === 1 ? 'Regarde la flèche rouge : elle va ' + NOMS[def.dirs[pos]] + '.' : 'La flèche rouge va ' + NOMS[def.dirs[pos]] + '. Touche la case qui brille.');
       if (fautes >= 2) G.case(bon).classList.add('halo');
     }
     G = grille({ w: def.w, h: def.h, cls: 'sable', surCase: tenter });
@@ -367,7 +372,7 @@
   // ---------- du dessin vu de face au plan vu d'en haut ----------
   MODULES.plan = function (def, z, api) {
     var O = D.objets[def.cible], K = cadre(z, 'Vu de face'), camp = el('div', 'camp n' + def.objets.length), fini = false, fautes = 0, bs = {};
-    consigne('Voici ' + O.le + '. Retrouve-' + (O.f ? 'la' : 'le') + ' sur le plan du camp, dessiné vu d’en haut.');
+    consigne('Voici ' + O.le + '. Touche-' + (O.f ? 'la' : 'le') + ' sur le plan du camp, où tout est dessiné vu d’en haut.');
     K.outil.appendChild(el('div', 'vueFace', X.objet(def.cible, 'face')));
     K.travail.appendChild(el('h3', 'titrePlan', 'Le plan, vu d’en haut'));
     def.objets.forEach(function (o, i) {
@@ -382,7 +387,7 @@
           dire('Oui ! C’est ' + O.le + ', vu' + (O.f ? 'e' : '') + ' d’en haut.'); apres(2200, api.ok);
         } else {
           // l'aide : le dessin de face de ce qu'on a touché s'affiche dans le coin, pour comparer
-          fautes++; api.erreur(b); dire('Ça, c’est ' + D.objets[o].le + '.');
+          fautes++; api.erreur(b); dire('Ça, c’est ' + D.objets[o].le + ', vu d’en haut. Cherche ' + O.le + '.' + (fautes >= 2 ? ' Touche le dessin qui brille.' : ''));
           apres(450, function () { b.appendChild(el('span', 'deFace', X.objet(o, 'face'))); b.disabled = true; b.classList.add('vu'); if (fautes >= 2) bs[def.cible].classList.add('halo'); });
         }
       });
@@ -399,9 +404,9 @@
     function avancer(k, n) {
       var v = C.VEC[C.CARD[k]], bouge = false, suiv;
       while (n-- > 0 && ouvert(ici, k)) { suiv = [ici[0] + v[0], ici[1] + v[1]]; G.ligne([ici, suiv], 'fait'); ici = suiv; bouge = true; if (pareil(ici, def.tresor)) break; }
-      if (!bouge) { chocs++; son.mur(); G.pionEl.classList.remove('non'); void G.pionEl.offsetWidth; G.pionEl.classList.add('non'); if (chocs === 3 || chocs === 7) aide(); return; }
+      if (!bouge) { chocs++; son.mur(); G.pionEl.classList.remove('non'); void G.pionEl.offsetWidth; G.pionEl.classList.add('non'); if (chocs === 3 || chocs === 7) { aide(); dire('Suis les points jaunes.'); } else if (chocs < 3) dire('Il y a un mur. Cherche un autre passage.'); return; }
       G.pion(ici); son.pas(chocs);
-      if (pareil(ici, def.tresor)) { fini = true; G.efface('aide'); apres(300, function () { G.case(ici).querySelector('.objet').innerHTML = X.coffre(true); son.ouvre(); dire('Bravo ! Tu es sorti du labyrinthe.'); }); apres(2200, api.ok); }
+      if (pareil(ici, def.tresor)) { fini = true; G.efface('aide'); apres(300, function () { G.case(ici).querySelector('.objet').innerHTML = X.coffre(true); son.ouvre(); dire('Bravo ! Lison a trouvé le coffre.'); }); apres(2200, api.ok); }
     }
     function aller(x, y) {
       if (fini) return;
@@ -427,7 +432,7 @@
   // ---------- chaud ou froid ----------
   MODULES.chaud = function (def, z, api) {
     var K = cadre(z), jauge = el('ol', 'jauge'), n = 0, fini = false, G, NOMS = ['froid', 'tiède', 'chaud', 'brûlant'];
-    consigne('Le trésor est caché sous le sable. Creuse ! Le thermomètre te dit si tu brûles.');
+    consigne('Le trésor est caché sous le sable. Touche un tas de sable pour creuser.');
     [3, 2, 1, 0].forEach(function (i) { var li = el('li', 'n' + i, X.temp(i) + '<span>' + NOMS[i] + '</span>'); li.dataset.n = i; jauge.appendChild(li); });
     K.outil.appendChild(jauge); K.outil.classList.add('thermo');
     function creuser(x, y, c) {
@@ -436,7 +441,7 @@
       G.pion([x, y]);
       if (!d) { fini = true; G.case(def.tresor).classList.remove('halo'); G.pose([x, y], X.coffre(true), 'pose'); son.ouvre(); dire('Trouvé ! Bravo !'); [].forEach.call(jauge.children, function (li) { li.classList.remove('ici'); }); apres(2200, api.ok); return; }
       c.dataset.vu = 1; c.classList.add('creuse', 'n' + niv); c.insertAdjacentHTML('afterbegin', X.temp(niv)); c.setAttribute('aria-label', c.getAttribute('aria-label') + ' : ' + NOMS[niv]);
-      son.temp(niv); dire(D.temp[niv]); humeur(niv >= 2 ? 'content' : 'doute');
+      son.temp(niv); dire(D.temp[niv] + (n >= 5 ? ' Touche le tas de sable qui brille.' : '')); humeur(niv >= 2 ? 'content' : 'doute');
       [].forEach.call(jauge.children, function (li) { li.classList.toggle('ici', Number(li.dataset.n) === niv); });
       if (++n >= 6) G.case(def.tresor).classList.add('halo');   // après six trous, le bon tas de sable se met à briller
     }
@@ -640,7 +645,7 @@
 
   // ---------- décoder le trajet d'un autre ----------
   MODULES.decoder = function (def, z, api) {
-    var K = cadre(z, 'Le message du guetteur'), L = 'ABC', DEC = [[-0.13, -0.13], [0, 0], [0.13, 0.13]], fini = false, G, rep, traits = [], bouts = [];
+    var K = cadre(z, 'Le message du guetteur'), L = 'ABC', DEC = [[-0.13, -0.13], [0, 0], [0.13, 0.13]], fini = false, G, rep, traits = [], bouts = [], aide = aideT();
     consigne('Le guetteur a envoyé ce message. Quel chemin décrit-il : A, B ou C ?');
     function choisir(i) {
       if (fini || rep.b[i].disabled) return;
@@ -650,13 +655,17 @@
         promener(G, def.routes[i].chemin, function () { apres(900, api.ok); });
         return;
       }
+      def.jambes.some(function (j, n) {   // l'aide : le premier endroit où ce chemin ne suit pas le message
+        var r = def.routes[i].jambes[n]; if (r.d === j.d) return false;
+        aide.textContent = 'Le chemin ' + L[i] + (n ? ' tourne vers ' : ' part vers ') + D.cardinaux[r.d].le + ', mais le message dit : vers ' + D.cardinaux[j.d].le + '.'; return true;
+      });
       api.erreur(rep.b[i]); rep.b[i].disabled = true; rep.b[i].classList.add('eteint'); traits[i].classList.add('eteinte'); bouts[i].classList.add('eteint');
     }
     K.outil.appendChild(el('div', 'code', puces(def.jambes))); K.outil.lastChild.setAttribute('role', 'img'); K.outil.lastChild.setAttribute('aria-label', 'Le message : ' + lire(def.jambes));
     K.outil.appendChild(el('div', 'boiteRose petite', X.rose(0)));
     rep = boutons(L.split('').map(function (l, i) { return '<i class="r' + i + '"></i>' + l; }), 'abc', choisir);
     rep.b.forEach(function (b, i) { b.setAttribute('aria-label', 'Chemin ' + L[i]); });
-    K.outil.appendChild(rep.el);
+    K.outil.appendChild(rep.el); K.outil.appendChild(aide);
     G = ile(def, { syms: [], surCase: function (x, y) { def.routes.forEach(function (r, i) { if (pareil(r.chemin[r.chemin.length - 1], [x, y])) choisir(i); }); } });
     def.routes.forEach(function (r, i) { traits.push(G.ligne(r.chemin, 'route r' + i, DEC[i])); bouts.push(G.pose(r.chemin[r.chemin.length - 1], '<b class="lettreR r' + i + '">' + L[i] + '</b>')); });
     G.case(def.depart).classList.add('depart'); G.pion(def.depart); K.travail.appendChild(G.el);
@@ -786,6 +795,7 @@
   $('#maison').addEventListener('click', function () { son.tap(); if (corps.dataset.ecran === 'tableau') ecran('accueil'); else tableau(); });
   $('#suite').addEventListener('click', suivant);
   $('#redire').addEventListener('click', function () { audio(); parler(etat.dit); });
+  [['#redireCarte', 'carte'], ['#redireChute', 'chute'], ['#redireFin', 'finale']].forEach(function (r) { $(r[0]).innerHTML = $('#redire').innerHTML; $(r[0]).addEventListener('click', function () { audio(); parler(etat[r[1]]); }); });
   $('#rejouer').addEventListener('click', function () { nouvelleSerie(); son.tap(); tableau(); });
   $('#changer').addEventListener('click', function () { son.tap(); ecran('accueil'); });
   var bSon = $('#son');
@@ -801,6 +811,8 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { sillage(); if (corps.dataset.ecran === 'mission') ajuster(); });
   window.addEventListener('resize', function () { sillage(); if (corps.dataset.ecran === 'mission') ajuster(); });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
+  document.addEventListener('visibilitychange', function () { if (document.hidden && window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
   // Pour le joueur automatique (outils/jouer.js) : l'étape en cours, à lire seulement.
   window.Tresor = { get encours() { return { ecran: corps.dataset.ecran, age: etat.age, i: etat.i, e: etat.e, def: corps.dataset.ecran === 'mission' ? etat.def : null, trouve: !$('#trouve').hidden, serie: etat.age ? memo.serie[etat.age] || 0 : 0 }; } };

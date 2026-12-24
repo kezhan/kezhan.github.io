@@ -42,7 +42,7 @@
     { lumiere: { r: 2, v: 2, b: 2 }, niveaux: 2, dit: 'Et pour une lumière toute blanche ?',
       su: 'Rouge, vert et bleu ensemble : du blanc ! En peinture, tout mélanger donne du marron.' },
     { lumiere: { r: 2, v: 1, b: 0 }, niveaux: 3, dit: 'Les projecteurs ont maintenant deux puissances. Éclaire l’écran en orange.',
-      su: 'Beaucoup de rouge, un peu de vert : orange. Les écrans fabriquent toutes leurs couleurs ainsi.' },
+      su: 'Beaucoup de rouge, un peu de vert : orange. Les écrans font toutes leurs couleurs avec du rouge, du vert et du bleu.' },
     { lumiere: { r: 0, v: 2, b: 2 }, niveaux: 2, ombres: true, dit: 'Léon monte sur scène. Fais-lui une ombre verte et une ombre bleue.',
       su: 'Chaque projecteur fait son ombre. Là où Léon cache le vert, il ne reste que le bleu !' }
   ];

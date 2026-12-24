@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Noël autour du monde</title>
+<script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Un tour du monde en ballon pour découvrir les pays, les océans et les fêtes de fin d'année. Pour les enfants de 4 et 7 ans.">
 <meta name="theme-color" content="#0c1433">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -104,6 +105,7 @@
 <!-- Album -->
 <div class="voile" id="voile-album" hidden>
   <div class="album" id="album" role="dialog" aria-modal="true" aria-labelledby="album-titre">
+    <button class="bouton son" id="album-dire" type="button" aria-label="Réécouter"></button>
     <button class="fermer" id="album-fermer" type="button" aria-label="Fermer l'album">×</button>
     <h2 id="album-titre">Mon album de voyage</h2>
     <ul class="timbres" id="album-timbres"></ul>

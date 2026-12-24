@@ -134,7 +134,7 @@
     document.body.dataset.ecran = nom;
     ['accueil', 'foyer', 'jeu', 'fete', 'defis'].forEach(function (id) { $('#' + id).hidden = id !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#redire').hidden = nom !== 'jeu';
+    $('#redire').hidden = nom !== 'jeu' && (age !== 4 || nom === 'accueil');   // à 4 ans, la carte et la fête se réécoutent aussi
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
@@ -147,13 +147,15 @@
     [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + M.MISSIONS[a].length; });
     montrer('accueil');
   }
+  var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
+  function direHors(t) { hors = t; dire(t); }
   function choisirAge(a) {
     age = a; missions = M.MISSIONS[a]; document.body.dataset.age = a;
-    foyer();
-    dire(memo.fait[age].length ? 'Choisis une activité.' : a === 4 ? 'Bienvenue dans la maison des grands\u00a0! Je suis Noé. Touche la première image.' : 'Bienvenue dans la maison des grands\u00a0! Je suis Mila. Choisis la première activité.');
+    foyer(null, true);
+    direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis une activité.') : a === 4 ? 'Bienvenue dans la maison des grands\u00a0! Je suis Noé. Touche la première image.' : 'Bienvenue dans la maison des grands\u00a0! Je suis Mila. Choisis la première activité.');
   }
   function nbDefis() { return Object.keys(memo.defis[age]).length; }
-  function foyer(nouveau) {
+  function foyer(nouveau, muet) {
     toutArreter(); jeu.d = null;
     var prochain = -1, g = grade();
     missions.forEach(function (m, i) { if (prochain < 0 && !estFait(m)) prochain = i; });
@@ -170,6 +172,7 @@
     $('#foyer .chef').innerHTML = D.svg(D.tete(guide(), 'joie'));
     var bd = $('#versDefis'); bd.hidden = !memo.fait[age].length; $('#versDefis b').textContent = nbDefis() + ' / ' + memo.fait[age].length;
     montrer('foyer');
+    hors = prochain < 0 ? 'Tout est réussi\u00a0! Choisis une image pour rejouer.' : 'Touche l’image qui bouge.'; if (age === 4 && !muet) dire(hors);
     var b = $('#pieces .prochain') || $('#pieces .mission'); if (b) b.focus({ preventScroll: true });
   }
   // la liste des défis « en vrai » : on coche ceux qu'on a faits à la maison
@@ -180,12 +183,13 @@
       var ok = !!memo.defis[age][m.id];
       return '<button type="button" class="defi' + (ok ? ' coche' : '') + '" data-id="' + m.id + '" aria-pressed="' + ok + '"><span class="image">' + D.un(m.ico) + '</span><span class="quoi"><b>' + m.nom + '</b>' + m.defi + '</span><span class="case" aria-hidden="true"></span></button>';
     }).join('') + '</div><button type="button" class="btn clair" id="finDefis">Retour à la maison</button></div>';
-    montrer('defis');
+    montrer('defis'); hors = 'Voici tes défis à faire à la maison, en vrai. Touche un défi pour l’écouter et le cocher.'; if (age === 4) dire(hors);
     $('#finDefis').addEventListener('click', function () { audio(); foyer(); });
   }
   function cocher(id, b) {
     if (memo.defis[age][id]) delete memo.defis[age][id]; else { memo.defis[age][id] = 1; sons.oui(); var r = b.getBoundingClientRect(); eclats(r.right - 30, r.top + r.height / 2, 10); }
     noter(); var ok = !!memo.defis[age][id]; b.classList.toggle('coche', ok); b.setAttribute('aria-pressed', ok);
+    if (age === 4) dire(parId(missions, id).defi + (ok ? ' C’est fait, bravo\u00a0!' : ''));
   }
 
   function majPts() { $('#pts').innerHTML = jeu.m.manches.map(function (x, i) { return '<i class="' + (i < jeu.i ? 'ok' : i === jeu.i ? 'ici' : '') + '"></i>'; }).join(''); }
@@ -230,7 +234,7 @@
     jeu.gagnee = true; jeu.bloque = false; sons.oui(); humeur('joie'); finGlisse();
     if (elt && elt.getBoundingClientRect) { var r = elt.getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + r.height / 2, 14); }
     var v = $('#valider'); if (v) v.hidden = true;
-    poser(jeu.d.savoir, 'su');
+    poser(jeu.d.savoir, 'su', jeu.d.savoir + (age === 4 ? ' Touche la flèche pour continuer.' : ''));
     btnSuite.hidden = false; btnSuite.focus({ preventScroll: true });
   }
   function suite() { if (!jeu.gagnee) return; jeu.i++; if (jeu.i >= jeu.m.manches.length) feter(); else manche(); }
@@ -720,7 +724,7 @@
     montrer('fete');
     sons.bravo();
     var r = $('#fete .carton').getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + 40, 26);
-    dire('Bravo\u00a0! ' + titre + (promu ? ' Tu deviens ' + g.nom + '\u00a0!' : '') + ' Et maintenant, ton défi en vrai\u00a0: ' + m.defi + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0!' : ''));
+    direHors('Bravo\u00a0! ' + titre + (promu ? ' Tu deviens ' + g.nom + '\u00a0!' : '') + ' Et maintenant, ton défi en vrai\u00a0: ' + m.defi + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0!' : '') + (age === 4 && suivant >= 0 ? ' Touche le bouton rouge pour continuer.' : ''));
     if ($('#suivant')) $('#suivant').addEventListener('click', function () { audio(); lancer(suivant); });
     $('#encore').addEventListener('click', function () { audio(); lancer(jeu.k); });
     $('#versFoyer').addEventListener('click', function () { audio(); foyer(m.id); });
@@ -735,7 +739,10 @@
   $('#versDefis').addEventListener('click', function () { audio(); defis(); });
   $('#defis').addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.defi'); if (b) { audio(); cocher(b.dataset.id, b); } });
   $('#maison').addEventListener('click', function () { audio(); if (document.body.dataset.ecran === 'foyer') accueil(); else foyer(); });
-  function redire() { audio(); if (jeu.d) dire(jeu.parle || texte.textContent); }
+  function redire() {
+    if (document.body.dataset.ecran !== 'jeu') { audio(); dire(hors); return; }
+    audio(); if (jeu.d) dire(jeu.parle || texte.textContent);
+  }
   $('#redire').addEventListener('click', redire); $('#tete').addEventListener('click', redire);
   btnSuite.addEventListener('click', function () { audio(); suite(); });
   // le « click » ne sert plus qu'au clavier et aux lecteurs d'écran (detail vaut 0) : la souris et le doigt passent par leve()
@@ -757,6 +764,9 @@
   $('#son').addEventListener('click', function () { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) { if (window.speechSynthesis) speechSynthesis.cancel(); } else { audio(); sons.plop(); } });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
 
   // l'accueil : Noé et Mila sur les deux portes, Praline entre les deux
   $('#age4 .dessin').innerHTML = D.svg(D.tete('noe', 'joie'));

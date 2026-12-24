@@ -115,7 +115,7 @@
     document.body.dataset.ecran = nom;
     ['accueil', 'hall', 'jeu', 'fete'].forEach(function (k) { $('#' + k).hidden = k !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#redire').hidden = nom !== 'jeu';
+    $('#redire').hidden = nom !== 'jeu' && (age !== 4 || nom === 'accueil');   // à 4 ans, la carte et la fête se réécoutent aussi
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(a) { return memo.fait[age].indexOf(a.id) >= 0; }
@@ -126,12 +126,14 @@
     [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + A.ACT[a].length; });
     montrer('accueil');
   }
+  var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
+  function direHors(t) { hors = t; dire(t); }
   function choisirAge(a) {
     age = a; acts = A.ACT[a]; document.body.dataset.age = a;
-    hall();
-    dire(memo.fait[age].length ? 'Choisis une porte.' : 'Bienvenue dans mon aéroport\u00a0! Je suis Pilou. Touche la première porte.');
+    hall(null, true);
+    direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis une porte.') : 'Bienvenue dans mon aéroport\u00a0! Je suis Pilou. Touche la première porte.');
   }
-  function hall(nouveau) {
+  function hall(nouveau, muet) {
     toutArreter(); jeu.d = null;
     var prochain = -1;
     acts.forEach(function (a, i) { if (prochain < 0 && !estFait(a)) prochain = i; });
@@ -146,6 +148,7 @@
     $('#compte').textContent = memo.fait[age].length + ' / ' + acts.length;
     $('#hall .chef').innerHTML = D.pilou(memo.fait[age].length === acts.length ? 'joie' : '');
     montrer('hall');
+    hors = prochain < 0 ? 'Tout est réussi\u00a0! Choisis une porte pour rejouer.' : 'Touche la porte qui bouge.'; if (age === 4 && !muet) dire(hors);
   }
 
   /* ───────── une activité : cinq défis ───────── */
@@ -338,7 +341,7 @@
     montrer('fete');
     sons.bravo();
     var r = $('#fete .carton').getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + 40, 26);
-    dire('Bravo\u00a0! ' + (tout && !deja ? 'Tu es un vrai pilote\u00a0!' : 'Porte réussie\u00a0!') + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0!' : ''));
+    direHors('Bravo\u00a0! ' + (tout && !deja ? 'Tu es un vrai pilote\u00a0!' : 'Porte réussie\u00a0!') + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0!' : '') + (age === 4 && suivant >= 0 ? ' Touche le bouton rouge pour continuer.' : ''));
     if ($('#suivant')) $('#suivant').addEventListener('click', function () { audio(); lancer(suivant); });
     $('#encore').addEventListener('click', function () { audio(); lancer(jeu.i); });
     $('#versHall').addEventListener('click', function () { audio(); hall(a.id); });
@@ -353,7 +356,10 @@
     audio(); lancer(+b.getAttribute('data-i'));
   });
   $('#maison').addEventListener('click', function () { audio(); if (document.body.dataset.ecran === 'hall') accueil(); else hall(); });
-  function redire() { audio(); if (suite) { suite(); return; } if (jeu.d) dire(texte.textContent); }
+  function redire() {
+    if (document.body.dataset.ecran !== 'jeu') { audio(); dire(hors); return; }
+    audio(); if (suite) { suite(); return; } if (jeu.d) dire(texte.textContent);
+  }
   $('#redire').addEventListener('click', redire); $('#tete').addEventListener('click', redire);
   texte.addEventListener('click', function () { if (suite) suite(); });
   function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
@@ -361,6 +367,9 @@
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && document.body.dataset.ecran !== 'accueil') { if (document.body.dataset.ecran === 'hall') accueil(); else hall(); } });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
 
   // les portes de l'accueil : un dessin par âge, et Pilou entre les deux
   $('#age4 .dessin').innerHTML = D.svg(D.act.ballon);

@@ -387,3 +387,5 @@ h2 { margin: 4px 0 6px; font-size: clamp(20px, 3vw, 30px); color: var(--fete); l
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .stim > .hp::before { display: none; } .pin.eclate { opacity: 0; } .stand .lampion.allume .halo { opacity: .45; }
 }
+/* téléphone debout : le titre de l'escale passe sur deux lignes plutôt que d'être coupé */
+@media (max-width: 480px) { #titre { font-size: 15px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }

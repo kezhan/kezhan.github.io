@@ -72,15 +72,26 @@
   function choisirVoix() {
     try { var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null; } catch (e) { voix = null; }
   }
-  function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
-  function dire(texte) {
+  var voixSure = false, jeton = 0, direT = 0, enAttente = null;
+  function taire() { jeton++; clearTimeout(direT); enAttente = null; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+  // puis : ce qui suit la phrase, une fois finie (sans voix : après un court instant) ; retard : le temps qu'un bruitage se termine
+  function dire(texte, puis, retard) {
     if (!texte) return;
-    derniereVoix = texte;
-    if (!memo.son || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    taire(); derniereVoix = texte; enAttente = puis || null;
+    var j = jeton;
+    function fini() { if (j !== jeton) return; jeton++; clearTimeout(direT); enAttente = null; if (puis) puis(); }
+    function garde(ms) { clearTimeout(direT); if (puis) direT = setTimeout(fini, ms); }
+    if (!memo.son || document.hidden || !window.speechSynthesis || !window.SpeechSynthesisUtterance) { garde(reduit ? 300 : 620); return; }
+    if (retard) { direT = setTimeout(function () { if (j === jeton) parler(texte, j, fini, garde); }, retard); return; }
+    parler(texte, j, fini, garde);
+  }
+  function parler(texte, j, fini, garde) {
     try {
-      speechSynthesis.cancel();
+      garde(voixSure ? 1500 : 700);        // une voix qui ne démarre jamais ne bloque pas la suite
       var u = new SpeechSynthesisUtterance(texte.replace(/[«»]/g, ''));
       u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92;
+      var partie = false, debut = top(); u.onstart = function () { partie = voixSure = true; if (j === jeton) garde(3000 + 120 * texte.length); }; u.onend = function () { var reste = 500 - (top() - debut); if (reste > 0 && j === jeton) garde(reste); else fini(); };   // jamais plus vite que l'image
+      u.onerror = function () { if (j === jeton) { if (partie) fini(); else garde(reduit ? 300 : 620); } };   // voix en panne : la suite garde son rythme
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix */ }
   }
@@ -320,6 +331,8 @@
   }
 
   // ---------- les écrans ----------
+  var voixMur = '', voixFin = 'Bravo ! Tu as rempli tout le mur de l’atelier. Maintenant, touche le bouton vert pour inventer ta mosaïque.', voixBravo = '', aideDite = '';
+  var voixAtelier = 'Choisis une couleur, puis pose tes carreaux où tu veux. Pour garder ta mosaïque, touche le grand bouton vert.';
   var ecran = 'accueil', J = { age: '4', liste: [], i: 0, e: null, fini: true }, minuteries = [];
   function plusTard(f, ms) { var id = setTimeout(function () { minuteries = minuteries.filter(function (m) { return m !== id; }); f(); }, ms); minuteries.push(id); return id; }
   function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; taire(); cacherAide(); $('#bravo').hidden = true; }
@@ -329,7 +342,8 @@
     $('#maison').hidden = nom === 'accueil';
     $('#maison').setAttribute('aria-label', nom === 'jeu' ? 'Revenir au mur de l’atelier' : 'Revenir à l’accueil');
     $('#progres').hidden = nom !== 'jeu';
-    $('#redire').hidden = true;
+    $('#redire').hidden = !window.speechSynthesis || !(nom === 'atelier' || ((nom === 'mur' || nom === 'fin') && J.age === '4'));
+    document.body.classList.remove('bravo');
     if (nom === 'accueil') heros.lancer(); else heros.arreter();
   }
   function ouvert(age, i) { var l = M.ETAPES[age]; return i === 0 || !!memo.fait[age][l[i].id] || !!memo.fait[age][l[i - 1].id]; }
@@ -353,7 +367,8 @@
     ecrire('#murSur', J.age + ' ans · ' + faits + ' sur ' + J.liste.length);
     ecrire('#murTitre', faits === J.liste.length ? 'Tout le mur est rempli !' : 'Le mur de l’atelier');
     montrer('mur');
-    if (J.age === '4') dire(faits === J.liste.length ? 'Tu as tout réussi ! Touche une mosaïque pour la refaire.' : 'Touche le cadre qui brille.');
+    voixMur = faits === J.liste.length ? 'Tu as tout réussi ! Touche une mosaïque pour la refaire.' : 'Touche le cadre jaune qui brille.';
+    if (J.age === '4') dire(voixMur);
     var ici = ul.querySelector('.ici'); if (ici && ici.scrollIntoView) ici.scrollIntoView({ block: 'nearest' });
   }
   // les petits tableaux du mur sont dessinés une seule fois, quelques-uns par image, pour que le mur s'ouvre sans à-coup
@@ -380,7 +395,7 @@
   // ---------- une étape ----------
   var plateau = new Plateau($('#plateau'), $('#cadre'));
   var aideT = 0;
-  function montrerAide(texte, i) { var a = $('#aide'); a.textContent = typo(texte); a.classList.toggle('haut', i != null && Math.floor(i / J.cols) >= J.rows / 2); a.hidden = false; clearTimeout(aideT); aideT = setTimeout(cacherAide, 9000); }
+  function montrerAide(texte, i) { aideDite = texte; var a = $('#aide'); a.textContent = typo(texte); a.classList.toggle('haut', i != null && Math.floor(i / J.cols) >= J.rows / 2); a.hidden = false; clearTimeout(aideT); aideT = setTimeout(cacherAide, 9000); }
   function cacherAide() { clearTimeout(aideT); $('#aide').hidden = true; }
   function coul(k) { return COUL[k]; }
   function du(k) { return (/^[aeiouh]/.test(COUL[k].nom) ? 'de l’' : 'du ') + COUL[k].nom; }   // du rouge, de l’orange
@@ -388,7 +403,7 @@
 
   function consigne(texte, parle) {
     ecrire('#consigne', texte); J.voix = parle || texte;
-    if (J.age === '4') dire(J.voix);
+    if (J.age === '4') dire(J.voix, null, 150);
   }
   function palette(lettres, hote, P, noms) {
     hote.innerHTML = ''; hote.style.setProperty('--n', lettres.length);
@@ -464,7 +479,7 @@
 
     if (t === 'copie') {
       modele(img, false);
-      consigne('Fais la même mosaïque que le modèle.', 'Regarde le modèle. Fais la même mosaïque, carreau par carreau.');
+      consigne('Fais la même mosaïque que le modèle.', 'Fais la même mosaïque que le modèle. Touche une couleur, puis touche la bonne case.');
     } else if (t === 'suite') {
       for (i = 0; i < cases.length; i++) if (i % cols < e.donne) { cases[i] = J.cible[i]; fixes[i] = 1; }
       consigne(rows > 1 ? 'Continue chaque motif jusqu’au bout.' : 'Continue le motif jusqu’au bout.', 'Regarde bien les couleurs qui se répètent. Continue le motif jusqu’au bout de chaque ligne.');
@@ -587,7 +602,7 @@
     var e = J.e, t = e.type, veut = J.cible[i], a = plateau.cases[i], cols = J.cols, c = i % cols, r = (i - c) / cols, nom = nomDe(i), m, temoin = -1, texte;
     if (J.age === '4') {
       if (t === 'sym') { m = M.miroir(c, r, cols, J.rows, e.axe, e.cote); temoin = m.r * cols + m.c; }
-      if (veut === '.') texte = t === 'sym' ? 'Regarde de l’autre côté du trait : la case en face est vide. Celle-ci reste vide aussi. Prends la gomme.' : 'Sur le modèle, cette case est vide. Prends la gomme pour l’effacer.';
+      if (veut === '.') texte = t === 'sym' ? 'Regarde de l’autre côté du trait : la case en face est vide. Celle-ci reste vide aussi. Touche la gomme, puis cette case.' : 'Sur le modèle, cette case est vide. Touche la gomme, puis cette case.';
       else if (t === 'copie') texte = 'Regarde le modèle : cette case est ' + coul(veut).fem + '.';
       else if (t === 'suite') {
         var ligne = J.cible.slice(r * cols, r * cols + cols).join(''), p = M.periode(ligne), noms = ligne.slice(0, p).split('').map(function (k) { return coul(k).nom; });
@@ -621,7 +636,7 @@
   function aider(i, autres, manque) {
     var ex = expliquer(i), texte = ex.texte;
     if (autres > 0) texte += ' Encore ' + autres + (autres > 1 ? ' autres cases' : ' autre case') + ' à corriger ensuite.';
-    if (manque > 0) texte = 'Pas encore fini : il manque ' + manque + (manque > 1 ? ' cases' : ' case') + '. Par exemple : ' + texte.charAt(0).toLowerCase() + texte.slice(1);
+    if (manque > 0) texte = 'Pas encore fini : il manque ' + manque + (manque > 1 ? ' cases' : ' case') + '. Par exemple : ' + (/^[A-P]\d/.test(texte) ? texte : texte.charAt(0).toLowerCase() + texte.slice(1));   // « A5 » garde sa majuscule
     plateau.dernier = i;
     plateau.clignoter(i, ROUGE, 3200);
     if (ex.temoin >= 0) plateau.clignoter(ex.temoin, BLEU, 3200);
@@ -629,7 +644,7 @@
     if (J.e.type === 'agrandir') clignoterModele(J.anneauModele);
     if (manque > 0) son.clic(); else son.oups();
     montrerAide(texte, i);
-    if (J.age === '4') dire(texte);
+    if (J.age === '4') dire(texte, null, 420);
   }
 
   // --- compter (4 ans) ---
@@ -663,27 +678,32 @@
         var t = J.cible[i] === '.' ? 'Cette case est vide. On compte les cases ' + coul(k).plur + '.' : 'Cette case est ' + coul(J.cible[i]).fem + '. On compte les cases ' + coul(k).plur + '.';
         plateau.clignoter(i, '#9aa3b2', 1200); montrerAide(t, i); dire(t); return;
       }
-      if (plateau.marques[i]) { var d = 'Celle-ci est déjà comptée : c’est la numéro ' + plateau.marques[i] + '.'; montrerAide(d, i); dire(d); return; }
-      cacherAide(); J.n++; plateau.marques[i] = J.n; plateau.pop[i] = top(); son.compte(J.n); dire(String(J.n));
+      if (plateau.marques[i]) { var d = 'Celle-ci est déjà comptée : c’est le numéro ' + plateau.marques[i] + '.'; montrerAide(d, i); dire(d); return; }
+      cacherAide(); J.n++; plateau.marques[i] = J.n; plateau.pop[i] = top(); son.compte(J.n); dire(String(J.n), null, 120);
     };
     plateau.surFin = null;
   }
   // on recompte ensemble : les cases s'allument une à une ; puis d'autres cases, à l'enfant de compter
   function recompter(bon, k) {
-    var cases = [], mots = [], rythme = reduit ? 250 : 520;
+    var cases = [];
     J.cible.forEach(function (v, i) { if (v === k) cases.push(i); });
     J.recompte = true; plateau.marques = {}; J.n = 0;
-    for (var n = 1; n <= bon; n++) mots.push(n);
-    var texte = 'Comptons ensemble : ' + mots.join(', ') + '. Il y a ' + bon + ' cases ' + coul(k).plur + '.';
-    montrerAide(texte); dire(texte);
-    cases.forEach(function (i, n) {
-      plusTard(function () { plateau.marques[i] = n + 1; plateau.pop[i] = top(); son.compte(n + 1); plateau.animer(); }, 500 + n * rythme);
-    });
-    plusTard(function () {
+    montrerAide('Pas tout à fait. Comptons ensemble !');
+    // chaque nombre se dit quand sa case s'allume : la voix et l'image vont du même pas
+    function allumer(n) {
       if (J.fini || ecran !== 'jeu') return;
-      J.e = tirage(J.liste[J.i]); J.encore = true; preparer();
-      montrerAide('On recommence avec d’autres cases. À toi de compter !');
-    }, 500 + cases.length * rythme + (reduit ? 1500 : 2600));
+      if (n < bon) { plateau.marques[cases[n]] = n + 1; plateau.pop[cases[n]] = top(); plateau.animer(); dire(String(n + 1), function () { allumer(n + 1); }); return; }
+      var texte = 'Il y a ' + bon + ' cases ' + coul(k).plur + '. On recommence avec d’autres cases.';
+      montrerAide(texte);
+      dire(texte, function () {
+        plusTard(function () {
+          if (J.fini || ecran !== 'jeu') return;
+          J.e = tirage(J.liste[J.i]); J.encore = true; preparer();
+          montrerAide('À toi de compter !'); aideDite = J.voix;
+        }, memo.son ? 300 : 1800);
+      });
+    }
+    dire('Pas tout à fait. Comptons ensemble !', function () { allumer(0); }, 420);
   }
 
   // --- le nom des cases (7 ans) ---
@@ -772,7 +792,7 @@
     contenu.innerHTML = '';
     contenu.appendChild(el('p', 'compteur', 'Consigne ' + (J.k + 1) + ' sur ' + J.items.length));
     var carte = el('div', 'carte dictee'); carte.appendChild(pastille(it.c, 72)); carte.appendChild(el('b', null, it.texte)); contenu.appendChild(carte);
-    J.voix = it.voix; dire(it.voix);
+    J.voix = it.voix; dire(it.voix, null, J.k ? 350 : 0);
   }
 
   // --- la réussite ---
@@ -792,7 +812,9 @@
       var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
       $('#suivant').setAttribute('aria-label', J.i + 1 < J.liste.length ? 'Étape suivante' : 'Voir tout le mur');
       $('#bravo').hidden = false;
-      if (J.age === '4') dire(mot + ' ' + e.fin);
+      voixBravo = mot + ' ' + e.fin + (adresse ? ' Tu as gagné un paquet de cartes : touche le bouton jaune pour l’ouvrir, ou le bouton vert pour continuer.' : ' Touche le bouton vert pour continuer.');
+      document.body.classList.add('bravo');
+      if (J.age === '4') dire(voixBravo);
       try { $('#suivant').focus({ preventScroll: true }); } catch (err) { /* rien */ }
     }, reduit ? 350 : 1250);
   }
@@ -805,13 +827,13 @@
     J.liste.forEach(function (e) { var li = el('li'), cv = el('canvas'); cv.width = cv.height = 120; vignette(cv, M.imageFinale(e)); li.appendChild(cv); ul.appendChild(li); });
     ecrire('#finTexte', J.age === '4' ? 'Tu as posé tous les carreaux des 12 mosaïques. À toi d’inventer la tienne !' : 'Codes, miroirs, agrandissements, glissements : tu sais tout faire sur un quadrillage. À toi d’inventer !');
     montrer('fin'); son.bravo(); feter();
-    if (J.age === '4') dire('Bravo ! Tu as rempli tout le mur de l’atelier. Maintenant, invente ta mosaïque.');
+    if (J.age === '4') dire(voixFin, null, 800);
   }
 
   // ---------- l'atelier libre ----------
   var toile = new Plateau($('#toile'), $('#cadreLibre'));
   var A = { t: 12, cases: [], histo: [], miroir: false, pot: false }, motT = 0, attenteBtn = null;
-  function mot(texte) { var m = $('#mot'); m.textContent = typo(texte); m.hidden = false; clearTimeout(motT); motT = setTimeout(function () { m.hidden = true; }, 4500); }
+  function mot(texte) { var m = $('#mot'); m.textContent = typo(texte); m.hidden = false; dire(texte, null, 150); clearTimeout(motT); motT = setTimeout(function () { m.hidden = true; }, 4500); }
   // deux touches pour ce qui efface : la première prévient
   function deuxFois(btn, message, action) {
     if (attenteBtn === btn) { attenteBtn = null; btn.classList.remove('attend'); action(); return; }
@@ -833,6 +855,7 @@
     if (oeuvre) { A.t = oeuvre.t; reglerToile(oeuvre.g.split('')); }
     else if (A.cases.length !== A.t * A.t) reglerToile(null);
     requestAnimationFrame(function () { toile.mesurer(); });
+    dire(voixAtelier, null, 150);
   }
   function remplir(i, k) {                 // le pot : toute la zone de même couleur qui touche la case
     var de = A.cases[i], pile = [i], vu = {};
@@ -854,6 +877,7 @@
   };
   toile.surFin = function (trait) { if (!A.pot && !Object.keys(trait.touche).length) A.histo.pop(); };
 
+  function voixGalerie() { return memo.galerie.length ? 'Voici ta galerie. Touche une mosaïque pour la reprendre, ou le bouton vert pour revenir.' : 'Pas encore de mosaïque gardée. Touche le bouton vert pour revenir, puis crée ta mosaïque.'; }
   function ouvrirGalerie() {
     var ul = $('#oeuvres'); ul.innerHTML = '';
     $('#galerieVide').hidden = memo.galerie.length > 0;
@@ -864,12 +888,13 @@
       var jeter = el('button', 'jeter', 'Supprimer'); jeter.type = 'button';
       jeter.addEventListener('click', function () {
         if (jeter.classList.contains('attend')) { memo.galerie.splice(memo.galerie.indexOf(o), 1); noter(); ouvrirGalerie(); return; }
-        jeter.classList.add('attend'); jeter.textContent = typo('Vraiment ?');
+        jeter.classList.add('attend'); jeter.textContent = typo('Vraiment ?'); dire('Tu veux vraiment supprimer cette mosaïque ? Touche encore pour la supprimer.');
         setTimeout(function () { jeter.classList.remove('attend'); jeter.textContent = 'Supprimer'; }, 3500);
       });
       li.appendChild(ouvrir); li.appendChild(jeter); ul.appendChild(li);
     });
     $('#galerie').hidden = false;
+    dire(voixGalerie(), null, 150);
     try { $('#fermer').focus({ preventScroll: true }); } catch (e) { /* rien */ }
   }
 
@@ -971,15 +996,18 @@
     Array.prototype.forEach.call(document.querySelectorAll('.age[data-age]'), function (b) { b.addEventListener('click', function () { son.clic(); ouvrirMur(b.getAttribute('data-age')); }); });
     $('#versAtelier').addEventListener('click', function () { son.clic(); ouvrirAtelier(); });
     $('#maison').addEventListener('click', function () { son.clic(); if (ecran === 'jeu') ouvrirMur(J.age); else { toutArreter(); montrer('accueil'); } });
-    $('#son').addEventListener('click', function () { memo.son = !memo.son; noter(); majSon(); if (!memo.son) taire(); else son.clic(); });
-    $('#redire').addEventListener('click', function () { if (!memo.son) { memo.son = true; noter(); majSon(); } dire(J.voix || derniereVoix); });
+    $('#son').addEventListener('click', function () { memo.son = !memo.son; noter(); majSon(); var suite = enAttente; if (!memo.son) { taire(); if (suite) suite(); } else son.clic(); });
+    $('#redire').addEventListener('click', function () { if (!memo.son) { memo.son = true; noter(); majSon(); } 
+      if (J.recompte && ecran === 'jeu') return;                 // on compte ensemble : la voix parle déjà
+      dire(ecran === 'mur' ? voixMur : ecran === 'fin' ? voixFin : ecran === 'atelier' ? voixAtelier : J.fini ? voixBravo : !$('#aide').hidden && J.age === '4' ? aideDite : J.voix || derniereVoix);
+    });
     presser($('#gomme'), function () { plateau.gomme = !plateau.gomme; this.setAttribute('aria-pressed', plateau.gomme ? 'true' : 'false'); son.clic(); if (J.age === '4') dire(plateau.gomme ? 'La gomme' : coul(plateau.couleur).nom); });
     $('#coup').addEventListener('click', function () {
       if (J.fini) return;
       var f = fautes(); if (!f.length) return;
       var mal = f.filter(function (i) { return plateau.cases[i] !== '.'; });   // d'abord ce qui est mal posé, sinon la prochaine case à faire
       if (mal.length) { aider(mal[0], 0); return; }
-      var i = f[0], ex = expliquer(i), texte = J.e.type === 'copie' ? ex.texte : ex.texte.replace(/^Regarde/, 'Regarde');
+      var i = f[0], ex = expliquer(i), texte = J.e.type === 'copie' ? ex.texte : ex.texte;
       plateau.clignoter(i, '#3fae5a', 3200); if (ex.temoin >= 0) plateau.clignoter(ex.temoin, BLEU, 3200); if (J.e.type === 'copie') clignoterModele(i);
       son.clic(); montrerAide(texte, i); dire(texte);
     });
@@ -1015,17 +1043,19 @@
       if (memo.galerie.some(function (o) { return o.t === A.t && o.g === g; })) { mot('Cette mosaïque est déjà dans ta galerie.'); return; }
       if (memo.galerie.length >= MAX_GALERIE) { mot('Ta galerie est pleine (' + MAX_GALERIE + '). Supprime une mosaïque pour garder celle-ci.'); return; }
       memo.galerie.unshift({ t: A.t, g: g });
-      if (noter()) { mot('Gardée dans ta galerie !'); son.bravo(); toile.vague(); } else { memo.galerie.shift(); mot('Impossible de garder : la mémoire de l’appareil est fermée.'); }
+      if (noter()) { son.bravo(); mot('Gardée dans ta galerie !'); dire('Gardée dans ta galerie !', null, 800); toile.vague(); } else { memo.galerie.shift(); mot('Impossible de garder : la mémoire de l’appareil est fermée.'); }
     });
     $('#voir').addEventListener('click', function () { son.clic(); ouvrirGalerie(); });
-    $('#fermer').addEventListener('click', function () { $('#galerie').hidden = true; son.clic(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#galerie').hidden) $('#galerie').hidden = true; });
+    $('#redireGalerie').innerHTML = $('#redire').innerHTML; $('#redireGalerie').hidden = !window.speechSynthesis;
+    $('#redireGalerie').addEventListener('click', function () { if (!memo.son) { memo.son = true; noter(); majSon(); } dire(voixGalerie()); });
+    $('#fermer').addEventListener('click', function () { $('#galerie').hidden = true; taire(); son.clic(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#galerie').hidden) { $('#galerie').hidden = true; taire(); } });
 
     var rt = 0;
     window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (ecran === 'jeu') plateau.mesurer(); if (ecran === 'atelier') toile.mesurer(); }, 80); });
     window.addEventListener('pagehide', taire);
     // onglet caché : plus de voix, plus de mosaïque qui se pose toute seule ; les autres animations suivent requestAnimationFrame, qui s'arrête de lui-même
-    document.addEventListener('visibilitychange', function () { if (document.hidden) { taire(); heros.arreter(); } else if (ecran === 'accueil') heros.lancer(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { var suite = enAttente; taire(); if (suite) suite(); heros.arreter(); } else if (ecran === 'accueil') heros.lancer(); });
     if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (ecran === 'jeu') { plateau.animer(); if (J.modele) vignette(J.modele.cv, J.modele.img, { etiquettes: J.modele.etiquettes }); } });
     montrer('accueil');

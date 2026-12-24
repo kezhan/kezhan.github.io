@@ -88,7 +88,7 @@
       recit: "Au Brésil aussi, Noël tombe en été, et le Père Noël s'appelle Papai Noel. Le soir du 31 décembre, à Rio de Janeiro, une foule habillée de blanc regarde un immense feu d'artifice sur la plage.",
       objet: 'feu', nomObjet: "Un feu d'artifice", teinte: '#ffe9b8' },
     { id: 'canada', pays: 'Canada', le: 'le Canada', lat: 57, lon: -100, genre: 'noel', fete: 'Le courrier du Père Noël',
-      indices: ['Remonte tout en haut du continent américain.', 'Un seul voisin collé : les États-Unis, au sud.', "C'est le deuxième plus grand pays du monde. Il touche trois océans."],
+      indices: ['Remonte tout en haut du continent américain.', 'Un seul grand voisin : les États-Unis, au sud.', "C'est le deuxième plus grand pays du monde. Il touche trois océans."],
       recit: "Au Canada, l'hiver est long et très enneigé. La poste canadienne a donné une adresse au Père Noël, avec un drôle de code postal : H0H 0H0. Chaque année, il répond à un très grand nombre de lettres d'enfants !",
       objet: 'lettre', nomObjet: 'Une lettre', teinte: '#d9efff' },
   ];
@@ -512,7 +512,7 @@
     for (const p of pastilles) {
       const q = projeter(p.lat, p.lon), vis = q.z > 0.16;
       p.el.style.opacity = vis ? 1 : 0; p.el.style.pointerEvents = vis ? 'auto' : 'none'; p.el.tabIndex = vis ? 0 : -1;
-      if (vis) poser(p.el, q, ` scale(${(0.62 + 0.38 * q.z).toFixed(3)})`);
+      if (vis) poser(p.el, q, ` scale(${(0.7 + 0.3 * q.z).toFixed(3)})`);
     }
     if (!elVeh.hidden) {
       const q = projeter(etat.pos.lat, etat.pos.lon);
@@ -654,12 +654,16 @@
   let voixFr = null;
   const chercherVoix = () => { try { const v = speechSynthesis.getVoices(); voixFr = v.find(x => /^fr[-_]FR/i.test(x.lang)) || v.find(x => /^fr/i.test(x.lang)) || null; } catch (e) { /* pas de synthèse */ } };
   if ('speechSynthesis' in window) { chercherVoix(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', chercherVoix); }
+  // les noms étrangers, au milieu d'une phrase française : la voix française les lit dans une écriture qui la guide, et prévient que c'est à peu près
+  const NOMS_ETRANGERS = [[/Papai Noel/g, 'Papaï Noël'], [/Genna/g, 'Guénna'], [/Simbang Gabi/g, 'Simmbang Gabi'], [/\bparols?\b/g, 'parol'], [/fanous/g, 'fanousse'], [/Diwali/g, 'Diwali'], [/\bdiyas?\b/g, 'diya'], [/Las Posadas/g, 'Lass Possadass'], [/piñata/g, 'pignata']];
+  const pourLaVoix = t => { const u = NOMS_ETRANGERS.reduce((x, [mot, dit]) => x.replace(mot, dit), t); return NOMS_ETRANGERS.some(([mot]) => t.search(mot) >= 0) ? u + ' Ma voix dit les mots étrangers à peu près.' : u; };
+  let prevenu = false;   // l'avertissement se dit une seule fois par visite
   function dire(html) {
     dernierDit = html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
     if (muet || !('speechSynthesis' in window)) return;
     try {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(dernierDit); u.lang = 'fr-FR'; u.rate = etat.age === 4 ? 0.88 : 0.96; if (voixFr) u.voice = voixFr;
+      const u = new SpeechSynthesisUtterance(pourLaVoix(dernierDit).replace(prevenu ? / Ma voix dit les mots étrangers à peu près\.$/ : /$^/, '')); if (/ à peu près\.$/.test(u.text)) prevenu = true; u.lang = 'fr-FR'; u.rate = etat.age === 4 ? 0.88 : 0.96; if (voixFr) u.voice = voixFr;
       speechSynthesis.speak(u);
     } catch (e) { /* tant pis : la consigne reste écrite et dessinée */ }
   }
@@ -670,7 +674,7 @@
   let ecran = 'accueil';
   let partie = 0;                // change à chaque départ et à chaque retour à l'accueil : une réponse encore en vol ne continue pas dans la partie suivante
   const CLE = 'noel-autour-du-monde';
-  const lire = () => { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { return {}; } };
+  const lire = () => { try { const o = JSON.parse(localStorage.getItem(CLE)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
   const ecrire = o => { try { localStorage.setItem(CLE, JSON.stringify({ ...lire(), ...o })); } catch (e) { /* navigation privée : on joue sans mémoire */ } };
   const voyage = () => etat.age === 4 ? VOYAGE4 : VOYAGE7;
 
@@ -690,7 +694,7 @@
     partie++; elVeh.classList.remove('vole'); sensVeh = 1; carteEnCours = null; $('#voile-carte').hidden = true;
     etat.age = age; document.body.dataset.age = age; document.body.dataset.ecran = ecran = 'jeu';
     $('#accueil').hidden = true; $('#final').hidden = true; arreterFeux();
-    const sauve = lire(); etat.faits = reprendre ? Math.min(sauve['p' + age] || 0, voyage().length) : 0;
+    const sauve = lire(); etat.faits = reprendre ? Math.max(0, Math.min(Math.floor(+sauve['p' + age]) || 0, voyage().length)) : 0;      // une mémoire abîmée repart du début
     if (!reprendre) ecrire({ ['p' + age]: 0 });
     etat.questions = construireQuestions();
     etat.iq = etat.questions.findIndex(q => q.etape >= etat.faits);
@@ -781,7 +785,7 @@
 
   // l'aide visuelle : le globe tourne vers la bonne réponse et elle s'illumine
   function montrer() {
-    const q = etat.q, l = lieuCible(q);
+    const q = etat.q, l = lieuCible(q); bulle = null;     // le globe s'en va : la bulle de l'erreur sortirait de l'écran avec lui
     if (q.type === 'animal' || q.type === 'maison') {
       cible = { ...l, halo: true };
       const p = pastilles.find(x => x.dessin === (q.type === 'maison' ? 'maison' : q.s.animal)); if (p) p.el.classList.add('cible');
@@ -913,9 +917,10 @@
     $('#carte-ok').textContent = revoir ? 'Fermer' : "Dans l'album !";
     $('#voile-carte').hidden = false; $('#carte-ok').focus({ preventScroll: true });
     if (!revoir) { sons.tampon(); }
-    dire(`${s.pays || s.lieu}. ${s.recit}`);
+    dire(`${s.pays || s.lieu}. ${s.recit}` + (etat.age === 4 && !revoir && etat.faits === 0 ? ' Touche le bouton rouge pour coller le timbre dans ton album.' : ''));
   }
-  $('#carte-dire').onclick = () => { const m = muet; muet = false; dire(`${$('#carte-titre').textContent}. ${$('#carte-fete').textContent}. ${$('#carte-recit').textContent}`); muet = m; };
+  const boutonCarte = () => etat.age !== 4 || !carteEnCours ? '' : carteEnCours.revoir ? ' Touche le bouton rouge pour fermer.' : ' Touche le bouton rouge pour coller le timbre dans ton album.';   // à 4 ans on ne lit pas le bouton
+  $('#carte-dire').onclick = () => { const m = muet; muet = false; dire(`${$('#carte-titre').textContent}. ${$('#carte-fete').textContent}. ${$('#carte-recit').textContent}${boutonCarte()}`); muet = m; };
   $('#carte-ok').onclick = async () => {
     if (!carteEnCours) return;
     const { revoir } = carteEnCours; carteEnCours = null;
@@ -941,12 +946,15 @@
       : `<li><span class="vide">?</span><small>Étape ${i + 1}</small></li>`).join('');
   }
   $('#album-timbres').onclick = ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; $('#voile-album').hidden = true; ouvrirCarte(voyage()[+b.dataset.i], 'album'); };
-  $('#btn-album').onclick = () => { if (ecran !== 'jeu') return; sons.clic(); majAlbum(); $('#voile-album').hidden = false; $('#album-fermer').focus({ preventScroll: true }); };
-  $('#album-fermer').onclick = () => { $('#voile-album').hidden = true; };
-  $('#voile-album').onclick = ev => { if (ev.target === ev.currentTarget) $('#voile-album').hidden = true; };
+  const ditAlbum = () => 'Voici ton album. ' + (etat.faits ? (etat.faits > 1 ? `Tu as ${etat.faits} timbres. Touche un timbre pour le revoir.` : 'Tu as un timbre. Touche-le pour le revoir.') : 'Il est encore vide.') + ' Pour fermer, touche la croix.';
+  const fermerAlbum = () => { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } $('#voile-album').hidden = true; };
+  $('#btn-album').onclick = () => { if (ecran !== 'jeu') return; sons.clic(); majAlbum(); $('#voile-album').hidden = false; $('#album-fermer').focus({ preventScroll: true }); if (etat.age === 4) dire(ditAlbum()); };
+  $('#album-dire').onclick = () => { const m = muet; muet = false; dire(ditAlbum()); muet = m; };
+  $('#album-fermer').onclick = fermerAlbum;
+  $('#voile-album').onclick = ev => { if (ev.target === ev.currentTarget) fermerAlbum(); };
   $('#album-recommencer').onclick = () => { $('#voile-album').hidden = true; etat.occupe = false; demarrer(etat.age, false); };
   $('#album-accueil').onclick = () => { $('#voile-album').hidden = true; versAccueil(); };
-  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if (!$('#voile-album').hidden) $('#voile-album').hidden = true; else if (carteEnCours && carteEnCours.revoir) $('#carte-ok').click(); } });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if (!$('#voile-album').hidden) fermerAlbum(); else if (carteEnCours && carteEnCours.revoir) $('#carte-ok').click(); } });
 
   /* ======================= La fin du voyage ======================= */
   function finDuVoyage() {
@@ -971,10 +979,11 @@
     try { const j = new Date(), jour = [j.getFullYear(), j.getMonth() + 1, j.getDate()].join('-'); adresse = window.Paquet ? window.Paquet.donner(String(etat.age), `tour-du-monde-${etat.age}-${jour}`) : ''; } catch (e) { /* pas de cartes : le voyage se fête quand même */ }
     $('#final-paquet').hidden = !adresse; if (adresse) $('#final-paquet').href = adresse;
     $('#final').hidden = false; $('#final-rejouer').focus({ preventScroll: true });
-    sons.fete(); lancerFeux(); setTimeout(() => { if (ecran === 'final') dire(mot); }, 5200);
+    sons.fete(); lancerFeux(); setTimeout(() => { if (ecran === 'final') dire(mot + boutonFinal()); }, 5200);
     if (!reduit) v.forEach((_, i) => setTimeout(() => { if (ecran === 'final') ton(880 + i * 40, 0, 0.08, 'triangle', 0.04); }, 500 + i * 160));
   }
-  $('#final-dire').onclick = () => { const m = muet; muet = false; dire($('#final-mot').textContent); muet = m; };
+  $('#final-dire').onclick = () => { const m = muet; muet = false; dire($('#final-mot').textContent + boutonFinal()); muet = m; };
+  function boutonFinal() { return etat.age === 4 ? ' Pour repartir en voyage, touche le grand bouton jaune.' : ''; }
   $('#final-rejouer').onclick = () => versAccueil();
   function versAccueil() {
     try { speechSynthesis.cancel(); } catch (e) { /* rien */ }
@@ -1065,7 +1074,7 @@
   }
   $('#choix-4').innerHTML = animaux.manchot; $('#choix-7').innerHTML = divers.globe;
   document.querySelectorAll('.veh').forEach(b => { b.innerHTML = vehicules[b.dataset.veh]; b.onclick = () => { audio(); sons.clic(); etat.veh = b.dataset.veh; ecrire({ veh: etat.veh }); majAccueil(); }; });
-  document.querySelectorAll('.choix-age').forEach(b => { b.onclick = () => { audio(); sons.clic(); ageChoisi = +b.dataset.age; majAccueil(); dire(b.querySelector('span:last-child').textContent); }; });
+  document.querySelectorAll('.choix-age').forEach(b => { b.onclick = () => { audio(); sons.clic(); ageChoisi = +b.dataset.age; majAccueil(); dire(b.querySelector('span:last-child').textContent + (ageChoisi === 4 ? '. Touche le bouton rouge pour partir !' : '')); }; });
   $('#btn-partir').onclick = () => { if (!ageChoisi) return; audio(); sons.bon(); demarrer(ageChoisi); };
   const majSon = () => { $('#btn-son').innerHTML = muet ? divers.muet : divers.hautParleur; $('#btn-son').setAttribute('aria-pressed', muet); };
   $('#btn-son').onclick = () => { muet = !muet; ecrire({ muet }); if (muet) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } else { audio(); sons.clic(); } majSon(); };
@@ -1073,7 +1082,7 @@
   $('#cachet').innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="rond-cachet" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1-84 0"/></defs>
     <g fill="none" stroke="#1d2340" stroke-width="3"><circle cx="60" cy="60" r="55"/><circle cx="60" cy="60" r="30"/><path d="M36 54q6-6 12 0t12 0 12 0 12 0M36 66q6-6 12 0t12 0 12 0 12 0" stroke-width="2.500"/></g>
     <text font-family="Baloo 2,sans-serif" font-weight="800" font-size="11.5" letter-spacing="1" fill="#1d2340"><textPath href="#rond-cachet" textLength="258" lengthAdjust="spacingAndGlyphs">TOUR DU MONDE ★ DÉCEMBRE ★ PAR AVION ★</textPath></text></svg>`;
-  for (const id of ['btn-dire', 'carte-dire', 'final-dire']) $('#' + id).innerHTML = divers.hautParleur;
+  for (const id of ['btn-dire', 'carte-dire', 'album-dire', 'final-dire']) $('#' + id).innerHTML = divers.hautParleur;
 
   /* ----- vérification des positions : chaque étape doit tomber dans le pays annoncé ----- */
   function verifier() {
@@ -1092,6 +1101,7 @@
   new ResizeObserver(() => { mesurer(); }).observe(zone);
   addEventListener('resize', semer);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   requestAnimationFrame(boucle);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { vignettes.clear(); largeurs.clear(); sale = true; });
 

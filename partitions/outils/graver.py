@@ -686,8 +686,9 @@ def page(S):
 </main>
 <script>window.CHANSON = %(donnees)s;</script>
 <script src="oreille.js?v=%(v)s"></script>
+<script src="../joueurs/joueurs.js"></script>
 <script src="../cartes/paquet.js"></script>
-<script src="points.js?v=n12"></script>
+<script src="points.js?v=n13"></script>
 <script src="niveaux.js?v=%(v)s"></script>
 <script>Versions.jeu();</script>
 </body>

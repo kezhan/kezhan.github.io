@@ -54,8 +54,8 @@ export const MISSIONS = {
     ] },
     { titre: 'Chaud ou froid ?', ico: 'chaud', pas: [
       chaudFroid({ ...ILE, eruption: 'effusive', coulees: 3, cam: 'coulee' }, 'coulee', 'La lave : c’est chaud ou c’est froid ?', 'c', 'Oui ! La lave est brûlante.', 'La lave est très, très chaude. Elle brille comme le feu.'),
-      chaudFroid({ ...COUPE, cam: 'coupe' }, 'chambre', 'Et le magma, sous le volcan ?', 'c', 'Oui ! Le magma est brûlant, lui aussi.', 'Le magma est de la roche fondue. Il est très, très chaud.'),
-      chaudFroid({ ...ILE, coulees: 3, froid: 1, deltas: 3, cam: 'delta' }, 'delta', 'La lave ne coule plus. Elle est devenue de la roche noire. Et maintenant ?', 'f', 'Oui ! La lave a refroidi. Elle est devenue de la roche dure.', 'Regarde : elle ne brille plus. La lave a refroidi, elle est devenue de la roche.')
+      chaudFroid({ ...COUPE, cam: 'coupe' }, 'chambre', 'Et le magma, sous le volcan : chaud ou froid ?', 'c', 'Oui ! Le magma est brûlant, lui aussi.', 'Le magma est de la roche fondue. Il est très, très chaud.'),
+      chaudFroid({ ...ILE, coulees: 3, froid: 1, deltas: 3, cam: 'delta' }, 'delta', 'La lave ne coule plus depuis très, très longtemps. Elle est devenue de la roche noire. Chaud ou froid, maintenant ?', 'f', 'Oui ! Elle a eu tout son temps pour refroidir. C’est de la roche dure.', 'Il s’est passé très, très longtemps : la lave a refroidi. C’est de la roche, maintenant.')
     ] },
     { titre: 'Lave, fumée, roche', ico: 'fumee', pas: [
       { t: 'touche', scene: { ...ILE, eruption: 'effusive', coulees: ['chaud', 'froid'], deltas: [0, 1] }, txt: 'Touche la lave.', bon: ['lave'], aides: { roche: 'Ça, c’est de la roche noire. La lave est orange et elle brille.', fumee: 'Ça, c’est la fumée. La lave est orange et elle coule.' }, aide: 'La lave est orange. Elle coule sur le volcan.', oui: 'Oui ! La lave est de la roche fondue qui coule.' },
@@ -116,7 +116,7 @@ export const MISSIONS = {
         ['Le basalte', 'Le basalte est une roche dure : c’est de la lave déjà refroidie.'],
         ['La cendre', 'Les cendres sont de minuscules morceaux de roche projetés par le volcan.']),
       c('Quelle est la température d’une lave qui coule ?',
-        ['Environ 1 000 °C', 'Oui ! Entre 700 et 1 200 °C selon les volcans : dix fois plus chaud que l’eau qui bout.'],
+        ['Environ 1 000 °C', 'Oui ! Entre 700 et 1 200 °C selon les volcans. L’eau, elle, bout à 100 °C seulement !'],
         ['100 °C, comme l’eau qui bout', 'Bien plus ! À 100 °C, la roche reste parfaitement dure.'],
         ['Un million de degrés', 'Beaucoup moins ! Même le centre de la Terre ne dépasse pas quelques milliers de degrés.'])
     ] },
@@ -139,19 +139,19 @@ export const MISSIONS = {
         ['Elle fond dans l’eau, comme du sucre', 'La lave ne se dissout pas. L’eau lui prend sa chaleur, et elle durcit en roche.'],
         ['Elle fait bouillir toute la mer', 'Seule l’eau toute proche se change en vapeur. La mer est bien trop grande !']),
       c('Comment une île volcanique est-elle née ?',
-        ['Les coulées se sont empilées depuis le fond de la mer, jusqu’à dépasser la surface', 'Oui ! Éruption après éruption, pendant des centaines de milliers d’années, parfois des millions. Les îles d’Hawaï et La Réunion sont nées ainsi.'],
+        ['Les coulées se sont empilées depuis le fond de la mer, jusqu’à dépasser la surface', 'Oui ! Éruption après éruption, souvent pendant des centaines de milliers d’années, parfois des millions. Les îles d’Hawaï et La Réunion sont nées ainsi.'],
         ['Un morceau de continent s’est détaché', 'Certaines îles sont nées ainsi, mais pas les îles volcaniques : elles sont bâties par leur propre lave.'],
         ['Le vent a apporté du sable', 'Du sable ne suffirait pas à bâtir une telle montagne. Ici, tout est fait de lave refroidie.']),
       c('Sur une coulée refroidie, qu’est-ce qui s’installe en premier ?',
-        ['Des lichens, des mousses et des fougères', 'Oui ! Ces petites plantes fabriquent peu à peu de la terre. Plus tard, les arbres pourront pousser.'],
-        ['De grands arbres', 'Les arbres ont besoin de terre. Il faut d’abord que de petites plantes s’installent sur la roche nue.'],
+        ['Des lichens, des mousses et des fougères', 'Oui ! En vivant et en mourant sur la roche, ils fabriquent peu à peu de la terre. Plus tard, les arbres pourront pousser.'],
+        ['De grands arbres', 'Les arbres ont besoin de terre. Il faut d’abord que les lichens et les mousses s’installent sur la roche nue.'],
         ['Plus rien, jamais', 'Si ! Avec le temps, la roche volcanique donne même des sols très fertiles.'])
     ] },
     { titre: 'Trois roches volcaniques', ico: 'roche', pas: [
       { t: 'action', a: 'flotter', scene: { vue: 'roches' }, txt: 'Voici trois roches nées du volcan. Touche-les une à une pour les plonger dans l’eau.', oui: 'Deux roches ont coulé… et une flotte !' },
       { t: 'touche', txt: 'Touche la roche qui flotte.', bon: ['ponce'], aide: 'Observe bien : une seule roche est restée à la surface de l’eau.', oui: 'C’est la pierre ponce. Elle vient d’une lave pleine de bulles de gaz, projetée lors d’une éruption explosive. Refroidie, elle est si pleine de trous qu’elle est plus légère que l’eau.' },
       avec(c('Cette roche noire brille comme du verre. C’est…',
-        ['L’obsidienne', 'Oui ! C’est un verre naturel : de la lave refroidie si vite que les cristaux n’ont pas eu le temps de se former. Ses éclats coupent : les hommes préhistoriques en faisaient des outils.'],
+        ['L’obsidienne', 'Oui ! C’est un verre naturel : de la lave refroidie si vite que les cristaux n’ont pas eu le temps de se former. Ses éclats coupent : les humains de la préhistoire en faisaient des outils.'],
         ['Le basalte', 'Le basalte est sombre lui aussi, mais mat : il ne brille pas comme du verre.'],
         ['La pierre ponce', 'La pierre ponce est claire et pleine de trous. Celle-ci est noire et lisse.']), { montre: 'obsidienne' }),
       avec(c('Celle-ci est sombre, dense et lourde. C’est la roche volcanique la plus répandue sur Terre.',
@@ -175,7 +175,7 @@ export const MISSIONS = {
       { t: 'ordre', txt: 'Du dessus jusqu’au centre : touche les quatre couches dans l’ordre.', suite: ['croute', 'manteau', 'noyau_externe', 'noyau_interne'], aide: 'On part du dessus, là où nous vivons, et on descend couche après couche jusqu’au centre.', oui: 'Croûte, manteau, noyau externe, noyau interne : tu connais la Terre jusqu’au centre !' }
     ] },
     { titre: 'Solide ou liquide ?', ico: 'goutte', pas: [
-      avec(etatCouche('croute', 'La croûte est-elle solide ou liquide ?', 's', 'Oui ! De la roche dure et froide : c’est le sol sous nos pieds.', 'La croûte, c’est le sol sur lequel nous marchons : de la roche dure.'), { scene: TERRE }),
+      avec(etatCouche('croute', 'La croûte est-elle solide ou liquide ?', 's', 'Oui ! De la roche dure : c’est elle qui nous porte, sous nos pieds.', 'La croûte, c’est le sol sur lequel nous marchons : de la roche dure.'), { scene: TERRE }),
       etatCouche('manteau', 'Et le manteau ?', 's', 'Oui, bien vu ! Le manteau est fait de roche solide. Elle est si chaude qu’elle se déforme très lentement, mais elle n’est pas liquide. Le magma ne se forme qu’à quelques endroits.', 'C’est le piège ! Le manteau est fait de roche solide. Elle est si chaude qu’elle se déforme très lentement, mais elle n’est pas liquide. Le magma ne se forme qu’à quelques endroits.'),
       etatCouche('noyau_externe', 'Et le noyau externe ?', 'l', 'Oui ! Du métal fondu, qui tourbillonne. Ses mouvements créent le champ magnétique de la Terre, celui qui oriente les boussoles.', 'Le noyau externe est la seule couche liquide : du fer et du nickel fondus.'),
       etatCouche('noyau_interne', 'Et le noyau interne, tout au centre ?', 's', 'Oui ! Il y fait plus de 5 000 °C, mais la pression est si énorme qu’elle garde le métal solide.', 'On pourrait le croire, car il y fait plus de 5 000 °C. Mais la pression y est si énorme qu’elle garde le métal solide.'),
@@ -193,7 +193,7 @@ export const MISSIONS = {
         ['Jusqu’au noyau', 'Impossible : il faudrait creuser 2 900 km, dans une chaleur et une pression énormes.'])
     ] },
     { titre: 'Les plaques bougent', ico: 'plaques', pas: [
-      { t: 'dis', scene: { vue: 'plaques', plaques: 'repos' }, txt: 'La croûte et le haut du manteau forment une coque rigide, découpée en grandes plaques, comme un puzzle. Ces plaques bougent très lentement, portées par les lents mouvements du manteau.' },
+      { t: 'dis', scene: { vue: 'plaques', plaques: 'repos' }, txt: 'La croûte et le haut du manteau forment une coque rigide, découpée en grandes plaques, comme un puzzle. Ces plaques bougent très lentement, entraînées par les lents mouvements du manteau.' },
       { t: 'action', a: 'plaques', txt: 'Deux plaques peuvent bouger de trois façons. Essaie-les toutes !',
         ecart: 'Les plaques s’écartent : du magma monte dans l’ouverture, refroidit et fabrique de la croûte neuve. C’est ce qui se passe au fond de l’océan Atlantique.',
         rapproche: 'Les plaques se rapprochent : les roches se plissent et se soulèvent. Ainsi sont nées des chaînes de montagnes comme l’Himalaya ou les Alpes.',
@@ -203,7 +203,7 @@ export const MISSIONS = {
         ['Quelques mètres par jour', 'Bien moins vite : on verrait les continents se déplacer ! Elles avancent de quelques centimètres par an.'],
         ['Elles ne bougent pas', 'Si ! Très lentement : quelques centimètres par an. On le mesure avec des satellites.']),
       c('Quand deux plaques se rapprochent, que peut-il se former ?',
-        ['Une chaîne de montagnes', 'Oui ! Les roches, serrées entre les deux plaques, se plissent et s’élèvent.'],
+        ['Une chaîne de montagnes', 'Oui ! Les roches, serrées entre les deux plaques, se plissent et s’élèvent. Parfois aussi, une plaque plonge sous l’autre, et des volcans naissent au-dessus.'],
         ['Un océan tout neuf', 'Un océan s’ouvre au contraire quand deux plaques s’écartent.'],
         ['Rien du tout', 'Si : les roches sont serrées, elles se plissent et se soulèvent.']),
       c('Où trouve-t-on la plupart des volcans et des séismes ?',
@@ -222,7 +222,7 @@ export const MISSIONS = {
         ['Un thermomètre', 'Le thermomètre mesure la température, pas les vibrations du sol.'],
         ['Un télescope', 'Le télescope sert à regarder les étoiles.']),
       c('Un séisme sous la mer peut déclencher…',
-        ['Un tsunami : de très grandes vagues', 'Oui ! Le fond de la mer bouge d’un coup et pousse l’eau, qui part en vagues géantes.'],
+        ['Un tsunami : de très grandes vagues', 'Oui ! Le fond de la mer bouge d’un coup et pousse l’eau. Les vagues partent très vite et grandissent en arrivant près des côtes.'],
         ['Une éclipse', 'Une éclipse, c’est la Lune qui passe devant le Soleil : rien à voir avec les séismes.'],
         ['Un arc-en-ciel', 'L’arc-en-ciel vient de la pluie et du soleil.']),
       c('La terre tremble et tu es dans une maison. Que fais-tu ?',

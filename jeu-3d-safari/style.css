@@ -172,6 +172,9 @@ body[data-age="4"] #milieux button { width: 6em; height: 6em; }
 #fiche li { margin-top: .25em; }
 #fiche .alerte { color: #b23a1c; }
 body[data-age="4"] #fiche ul { font-size: 1.3em; list-style: none; padding: 0; }
+#albumHaut { display: flex; align-items: center; justify-content: center; gap: .8em; }
+#albumRedire { width: 48px; height: 48px; flex: none; padding: 0; border: 0; border-radius: 50%; background: #ffd23c; color: #4a2f14; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#albumRedire svg { width: 28px; height: 28px; stroke: currentColor; fill: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #fermeAlbum { font-size: 1.2em; min-height: max(2.8em, 44px); }
 
 /* téléphone et écrans debout */

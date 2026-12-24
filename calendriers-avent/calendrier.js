@@ -95,7 +95,7 @@
     say: function (k) { return SAY[k]; },
     state: function (d) { return opened[d] ? 'open' : d <= today ? 'ready' : 'locked'; },
     mark: function (d) { opened[d] = true; keep(); },
-    refuse: function (d) { tell(line('wait', d)); },
+    refuse: function (d) { tell(line('wait', d)); dire({ fr: line('wait', d) }, LANGUES[0]); },   // à 4 ans, on ne lit pas le message
     enter: function (d) { tell(line('open', d)); montrer(d); }
   });
   window.monde = world;

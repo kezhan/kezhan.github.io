@@ -1,0 +1,50 @@
+// Vérifie les textes des expériences : node jeu-matiere/verifier.js
+//   chaque essai a une question, un geste et une explication ; à 4 ans, la question dite à voix haute nomme les choix ;
+//   chaque conclusion a une seule bonne phrase, et chaque phrase fausse a une explication qui ne recopie pas la bonne ;
+//   ce que fait chaque objet (flotter, être attiré, se mélanger…) est bien ce que dit l'explication ; les conseils de prudence sont là.
+'use strict';
+global.window = {};
+require('./donnees.js');
+var EXP = window.EXPERIENCES, soucis = 0, nb = 0;
+function ok(v, texte) { nb++; if (!v) { soucis++; console.log('  ✗ ' + texte); } }
+function plat(t) { return t.toLowerCase().replace(/\u00a0/g, ' '); }
+
+// ce que dit la science pour chaque objet : [réponse, ce que l'explication doit dire]
+var VRAI = {
+  bassin: { pomme: 'flotte', caillou: 'coule', bouchon: 'flotte', balle: 'flotte', buche: 'flotte', bille: 'coule', glacon: 'flotte', cle: 'coule', cliege: 'flotte', cfer: 'coule', cbois: 'flotte', cglace: 'flotte', cpate: 'coule', boulepate: 'coule' },
+  aimant: { clou: 1, trombone: 1, ciseaux: 1, crayon: 0, alu: 0, gomme: 0, canette: 0, cuivre: 0 },
+  toucher: { soupe: 'chaud', chocolat: 'chaud', neige: 'froid', glace: 'froid' }
+};
+var RIEN = /n’attire pas|ne l’attire pas|n’est pas attiré/;
+function essai(e, sim, nom, age) {
+  var o = e.o || {}, p = plat(e.pourquoi || '');
+  ok(e.q && e.faire && e.pourquoi, nom + ' : question, geste ou explication manquants');
+  ok(/[.!?»)]$/.test(e.pourquoi || ''), nom + ' : l’explication ne finit pas par un point');
+  ok((e.pourquoi || '').length <= (age === '4' ? 120 : 181) && (e.q || '').length <= (age === '4' ? 96 : 102), nom + ' : texte trop long, il pousserait les boutons hors d’un téléphone couché');
+  if (sim === 'bassin') { var f = VRAI.bassin[o.objet]; ok(f, nom + ' : objet inconnu ' + o.objet); ok(p.indexOf(f) >= 0 && p.indexOf(f === 'flotte' ? 'coule' : 'flotte') < 0, nom + ' : ' + o.objet + ' ' + f + ', mais l’explication dit : ' + p); }
+  if (sim === 'aimant') { var a = VRAI.aimant[o.objet]; ok(a !== undefined, nom + ' : objet inconnu ' + o.objet); ok(RIEN.test(p) === !a, nom + ' : aimant et ' + o.objet + ', l’explication dit : ' + p); }
+  if (sim === 'toucher') ok(p.indexOf(VRAI.toucher[o.objet]) >= 0, nom + ' : ' + o.objet + ' doit être ' + VRAI.toucher[o.objet]);
+  if (age === '4' && e.choix && e.choix[0][0] !== 'oui') e.choix.forEach(function (c) { // le mot le plus long du choix, à sa racine près
+    var mot = plat(c[1]).replace('toujours ', '').split(/[ ’]/).sort(function (x, y) { return y.length - x.length; })[0];
+    ok(plat(e.q).indexOf(mot.slice(0, 3)) >= 0, nom + ' : la question lue à voix haute ne nomme pas « ' + c[1] + ' »');
+  });
+}
+['4', '7'].forEach(function (age) {
+  EXP[age].forEach(function (x) {
+    var nom = age + ' ans, ' + x.id;
+    ok(x.titre && x.carnet, nom + ' : titre ou carnet manquant');
+    x.essais.forEach(function (e, i) { (e.ou || [e]).forEach(function (y) { essai(y, y.sim || x.sim, nom + ' essai ' + (i + 1), age); }); });
+    if (age === '7') ok(x.conclusion, nom + ' : pas de conclusion');
+    if (x.conclusion) {
+      var bons = x.conclusion.choix.filter(function (c) { return c[1]; });
+      ok(bons.length === 1 && x.conclusion.choix[0][1], nom + ' : il faut une seule bonne phrase, la première');
+      x.conclusion.choix.forEach(function (c) { if (!c[1]) { ok(c[2] && c[2].length > 25, nom + ' : la phrase fausse « ' + c[0] + ' » n’est pas expliquée'); ok(plat(c[2] || '').indexOf(plat(bons[0][0]).replace(/\.$/, '')) < 0, nom + ' : l’aide recopie la bonne phrase'); } });
+    }
+  });
+  var tout = plat(JSON.stringify(EXP[age]));
+  ok(!/[a-zà-ÿ]'[a-zà-ÿ]/.test(tout), age + ' ans : apostrophe droite dans un texte');
+  ok(/jamais [^.]*aimant[^.]*bouche/.test(tout), age + ' ans : pas de mise en garde sur les aimants dans la bouche');
+  ok(/brûle/.test(tout) && /adulte/.test(tout), age + ' ans : pas de mise en garde sur le chaud, avec un adulte');
+});
+console.log(soucis ? soucis + ' souci(s) sur ' + nb + ' contrôles.' : 'Les textes des expériences sont en ordre (' + nb + ' contrôles).');
+process.exit(soucis ? 1 : 0);

@@ -82,10 +82,11 @@ function choisirVoix() {
   voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
 }
 var PARLE = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
-function dire(txt) {
+// « suite » : la phrase attend la fin de celle qui est en train d'être dite, au lieu de la couper
+function dire(txt, suite) {
   if (!mem.son || !PARLE) return;
   try {
-    speechSynthesis.cancel();
+    if (!suite) speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' ').replace(/ − /g, ' moins ').replace(/ \+ /g, ' plus '));
     u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.08; if (voix) u.voice = voix;
     speechSynthesis.speak(u);
@@ -394,12 +395,13 @@ function serie(age) {
   return (series[cle] = out);
 }
 
+var DIT_ACCUEIL = 'Le labo des couleurs. Tu as quatre ans ? Touche le 4. Tu as sept ans ? Touche le 7. Pour peindre, touche le pinceau.';
 function montrer(ecran) {
   etat.ecran = ecran; document.body.dataset.ecran = ecran;
   ['accueil', 'labo', 'atelier', 'fin'].forEach(function (e) { $('#' + e).hidden = e !== ecran; });
   $('#maison').hidden = ecran === 'accueil';
   $('#progres').hidden = !(ecran === 'labo' && etat.mode !== 'libre');
-  $('#redire').hidden = ecran !== 'labo' || !PARLE;
+  $('#redire').hidden = !PARLE; etat.dit = '';
   if (ecran !== 'labo') delete document.body.dataset.mode;
   if (ecran === 'labo') { bol.taille(); tailleEcran(); lancerBoucle(); }
 }
@@ -428,7 +430,7 @@ function ouvrirSerie(age) {
 
 function lancer() {
   var d = serie(etat.age)[etat.i], labo = $('#labo');
-  etat.defi = d; etat.erreurs = 0; etat.occupe = false; etat.manche++; etat.juge = '';
+  etat.defi = d; etat.dit = ''; etat.erreurs = 0; etat.occupe = false; etat.manche++; etat.juge = '';
   etat.mode = d.lumiere ? 'lumiere' : 'peinture';
   labo.dataset.mode = etat.mode; labo.dataset.age = etat.age; document.body.dataset.mode = etat.mode;
   $('#progres').hidden = false; majProgres(); aide(''); reaction('');
@@ -455,7 +457,7 @@ function lancer() {
     if (etat.age === 4) {
       var nb = d.base ? C.nom(C.peinture(d.base)) : '';
       consigne(d.base ? 'Léon est ' + nb + '. Il veut devenir ' + (d.geste === 'foncer' ? 'plus foncé' : 'plus clair') + ', comme ' + d.comme + '. Verse ' + (d.gouttes > 1 ? 'deux gouttes' : 'une goutte') + ' du bon pot.'
-        : 'Léon veut devenir <b>' + etat.nomCible + '</b>, comme ' + d.comme + '. Mélange deux peintures !');
+        : 'Léon veut devenir <b>' + etat.nomCible + '</b>, comme ' + d.comme + '. Touche deux pots pour faire le mélange !');
     } else {
       var ks = Object.keys(d.cible);
       if (d.aide === 'recette') {
@@ -583,7 +585,9 @@ function juger() {
   if (etat.age === 4) {
     etat.occupe = true;
     brille(etat.erreurs < 2 ? ks.slice(0, 1) : ks, etat.erreurs >= 2);
-    aide('Ça fait ' + du(C.nom(c)) + '. Essaie avec ' + (etat.erreurs < 2 || ks.length < 2 ? 'le pot qui brille !' : 'les pots qui brillent !'));
+    // dire ce qui s'est passé et ce qu'on cherche, pas seulement quel pot toucher
+    aide(d.base ? (d.geste === 'foncer' ? 'Le blanc éclaircit la couleur. Pour la foncer, prends le pot qui brille !' : 'Le noir fonce la couleur. Pour l’éclaircir, prends le pot qui brille !')
+      : 'Ça fait ' + du(C.nom(c)) + ', et Léon veut ' + du(etat.nomCible) + '. ' + (etat.erreurs < 2 ? 'Prends le pot qui brille et cherche l’autre peinture.' : 'Prends les deux pots qui brillent !'));
     plusTard(function () {
       etat.recette = copie(d.base || {}); son.vide(); bol.regler(etat.recette, etat.cap); majOutils();
       peau(d.base ? C.peinture(d.base) : NEUTRE); etat.occupe = false;
@@ -598,7 +602,7 @@ function juger() {
       var k = b.dataset.pig, ecartK = (d.cible[k] || 0) - (etat.recette[k] || 0);
       if (ecartK) b.dataset.signe = ecartK > 0 ? '+' : '−';
     });
-    aide('Regarde les pots : + il en faut plus, − il y en a trop.');
+    aide('Regarde les pots : le signe + veut dire « encore », le signe − veut dire « trop ».');
   } else { $('#indices').innerHTML = recetteHTML(d.cible, false); brille(ks, true); aide('Voici la recette. Vide le bocal et suis-la goutte à goutte.'); }
 }
 
@@ -635,7 +639,7 @@ function reussi() {
   plusTard(function () {
     $('#bravoTache').innerHTML = tache(); $('#bravoTache').style.setProperty('--c', C.hex(etat.cible));
     $('#bravoMot').textContent = mot; $('#bravoRecette').innerHTML = '<span class="formule">' + h + '</span><span class="phrase">' + phrase + '</span>';
-    $('#bravo').hidden = false; dire(phrase); $('#suivant').focus();
+    $('#bravo').hidden = false; etat.dit = phrase + (etat.age === 4 ? ' Touche la flèche pour continuer.' : ''); dire(etat.dit, true); $('#suivant').focus();
     fete.gerbe(window.innerWidth / 2, window.innerHeight * 0.55, [etat.cible].concat(ARC), 30);
   }, 1100);
 }
@@ -727,7 +731,8 @@ function finir() {
   change(); roue = setInterval(function () { if (etat.ecran !== 'fin') { clearInterval(roue); return; } change(); }, 1100);
   son.fanfare();
   plusTard(function () { fete.gerbe(window.innerWidth * 0.3, window.innerHeight * 0.6, cs, 50); fete.gerbe(window.innerWidth * 0.7, window.innerHeight * 0.6, cs, 50); }, 200);
-  dire('Bravo ! Tu as terminé tous les défis.' + (adresse ? ' Tu gagnes un paquet de cartes des sciences !' : ''));
+  etat.dit = 'Bravo ! Tu as terminé tous les défis.' + (adresse ? ' Tu gagnes un paquet de cartes des sciences ! Touche le premier bouton pour l’ouvrir.' : ' Touche le premier bouton pour peindre avec tes couleurs.');
+  dire(etat.dit);
   var but = adresse ? p : $('#finAtelier'); try { but.focus({ preventScroll: true }); } catch (e) { /* tant pis */ }
 }
 
@@ -744,6 +749,7 @@ function retenir(r) {
 }
 
 /* ───────────── l'atelier libre ───────────── */
+var ATELIER = 'Choisis une couleur, puis peins avec ton doigt. Le bouton avec un plus sert à fabriquer une nouvelle couleur.';
 var atelier = (function () {
   var cv = $('#papier'), ctx = cv.getContext('2d'), PAPIER = '#fffdf6';
   var couleur = PC.bleu, taille = 22, gomme = false, trait = null, piles = [], vide = true;
@@ -803,7 +809,7 @@ var atelier = (function () {
   $('#effacer').addEventListener('click', function () {
     var b = this;
     if (vide) return;
-    if (!surEffacer) { b.textContent = fr('Effacer ? Touche encore'); surEffacer = setTimeout(function () { surEffacer = 0; b.textContent = 'Tout effacer'; }, 3000); return; }
+    if (!surEffacer) { b.textContent = fr('Effacer ? Touche encore'); dire('Tu veux tout effacer ? Touche encore le même bouton.'); surEffacer = setTimeout(function () { surEffacer = 0; b.textContent = 'Tout effacer'; }, 3000); return; }
     clearTimeout(surEffacer); surEffacer = 0; b.textContent = 'Tout effacer'; memo(); blanc(); son.vide();
   });
   $('#sauver').addEventListener('click', function () {
@@ -825,14 +831,14 @@ var atelier = (function () {
         var im = new Image(); im.onload = function () { memo(); ctx.drawImage(im, 0, 0, cv.width, cv.height); vide = false; }; im.src = d.d; $('#galerie').hidden = true;
       });
       li.querySelector('.jeter').addEventListener('click', function () {
-        if (this.dataset.sur) { dessins.splice(dessins.indexOf(d), 1); noterDessins(); galerie(); } else { this.dataset.sur = 1; this.textContent = fr('Sûr ? Touche encore'); }
+        if (this.dataset.sur) { dessins.splice(dessins.indexOf(d), 1); noterDessins(); galerie(); } else { this.dataset.sur = 1; this.textContent = fr('Sûr ? Touche encore'); dire('Tu veux effacer ce dessin ? Touche encore le même bouton.'); }
       });
       ul.appendChild(li);
     });
     $('#galerie').hidden = false; $('#fermer').focus();
   }
   blanc();
-  return { ouvrir: function (c) { if (c) { couleur = c; gomme = false; } palette(); montrer('atelier'); } };
+  return { ouvrir: function (c) { if (c) { couleur = c; gomme = false; } palette(); montrer('atelier'); etat.dit = ATELIER; dire(etat.dit); } };
 })();
 
 var tAnnonce = 0;
@@ -870,10 +876,15 @@ function init() {
   $('#versAtelier').addEventListener('click', function () { audio(); son.clic(); atelier.ouvrir(); });
   $('#maison').addEventListener('click', function () {
     son.clic(); var libre = etat.ecran === 'labo' && etat.mode === 'libre'; toutArreter();
-    if (libre) atelier.ouvrir(); else montrer('accueil');
+    if (libre) atelier.ouvrir(); else { montrer('accueil'); dire(DIT_ACCUEIL); }
   });
+  $('#redire').hidden = !PARLE;
   // réécouter : toujours la consigne, puis l'aide si elle est affichée
-  $('#redire').addEventListener('click', function () { audio(); dire($('#consigne').textContent + ($('#aide').hidden ? '' : ' ' + $('#aide').textContent)); });
+  $('#redire').addEventListener('click', function () {
+    audio();
+    if (etat.ecran === 'accueil') dire(DIT_ACCUEIL);
+    else dire(etat.dit || $('#consigne').textContent + ($('#aide').hidden ? '' : ' ' + $('#aide').textContent) + (etat.mode === 'lumiere' ? ' ' + $('#indices').textContent : ''));
+  });
   $('#son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (!mem.son) taire(); else son.clic(); });
   $('#valider').addEventListener('click', function () { if (!etat.occupe) juger(); });
   $('#vider').addEventListener('click', vider);
@@ -890,6 +901,7 @@ function init() {
   window.addEventListener('resize', function () { fete.taille(); if (etat.ecran === 'labo') { bol.taille(); tailleEcran(); majOutils(); } }, { passive: true });
   window.addEventListener('pagehide', taire);
   document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); else lancerBoucle(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   if (PARLE) { choisirVoix(); try { if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); } catch (e) { /* tant pis */ } }
   fete.taille(); majSon();
   // pour les essais automatiques : ?age=7&defi=6 ouvre directement un défi

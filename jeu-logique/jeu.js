@@ -14,16 +14,27 @@
   function propre(l, nb) { var vus = {}, r = []; if (!Array.isArray(l)) return r; l.forEach(function (x) { if (typeof x === 'number' && x % 1 === 0 && x >= 0 && x < nb && !vus[x]) { vus[x] = 1; r.push(x); } }); return r; }
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
-    if (lu && typeof lu === 'object') { memo.son = lu.son !== false; [4, 7].forEach(function (a) { memo[a].faits = propre(lu[a] && lu[a].faits, N[a].length); }); }
+    if (lu && typeof lu === 'object') { memo.son = lu.son !== false; [4, 7].forEach(function (a) { memo[a].faits = propre(lu[a] && lu[a].faits, N[a].length + (a === 7 ? N.grands.length : 0)); }); }
   } catch (e) { /* pas de mémoire, ou mémoire abîmée : on joue quand même */ }
+  // l'âge exact du joueur, quand il y en a un : son cran choisit le départ, l'aide des tout-petits et l'ouverture des grandes énigmes
+  var JR = window.Joueurs, GRANDS = N[7].length;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* tant pis */ } }
 
   // Les allées : chaque allée terminée donne un paquet de cartes (une seule fois).
   var ALLEES = { 4: [4, 4, 4], 7: [5, 5, 4] };
   var etat = { age: null, niv: 0, manche: 0, erreurs: 0, mod: null, fini: false, texte: '', verrou: 0, replants: 0 };
-  function liste() { return N[etat.age]; }
+  var petits = null, tous = N[7].concat(N.grands), avance = 0, auLoin = false;     // avance : parterres ouverts d'avance ; auLoin : on regarde les grandes énigmes
+  function grandes() { return etat.age === '7' && !!joueur() && (cran() >= 8.8 || memo[7].faits.some(function (i) { return i >= GRANDS; }) || memo[7].faits.length >= GRANDS); }
+  function liste() {
+    if (etat.age === '4' && joueur() && cran() < 4) return petits || (petits = N[4].map(N.petit));
+    return grandes() ? tous : N[etat.age];
+  }
+  function allees() { return ALLEES[etat.age].concat(grandes() ? [5, 5] : []); }
+  function suite() { var i, p = -1, f = faits(), nb = liste().length; for (i = 0; i < nb; i++) if (f.indexOf(i) < 0 && (p < 0 || p < avance && i >= avance)) p = i; return p; }
   function faits() { return memo[etat.age].faits; }
-  function ouvert(i) { var f = faits(), max = -1; f.forEach(function (x) { if (x > max) max = x; }); return i <= max + 1; }
+  function ouvert(i) { var f = faits(), max = -1; f.forEach(function (x) { if (x > max) max = x; }); return i <= Math.max(max + 1, avance); }
 
   // ---------- sons (Web Audio, rien à télécharger) ----------
   var son = (function () {
@@ -65,13 +76,21 @@
   function choisirVoix() {
     try { var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null; } catch (e) { voix = null; }
   }
-  function parler(texte) {
+  // « suite » : la phrase attend la fin de celle qui est en train d'être dite, au lieu de la couper
+  function parler(texte, suite) {
     if (!memo.son || !window.speechSynthesis || !texte) return;
     try {
-      speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(texte.replace(/[«»✓✗]/g, ' ')); u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.1; if (voix) u.voice = voix;
+      if (!suite) speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(prononcer(texte)); u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.1; if (voix) u.voice = voix;
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix : le texte reste affiché */ }
+  }
+  // les signes que la voix lit mal ou pas du tout
+  function prononcer(t) { return t.replace(/✓/g, 'signe oui').replace(/✗/g, 'croix').replace(/\u2212/g, ' moins ').replace(/\+/g, ' plus ').replace(/×/g, ' fois ').replace(/=/g, ' égale ').replace(/[«»]/g, ' ').replace(/ {2,}/g, ' '); }
+  // fait f quand la voix s'est tue (sept secondes d'attente au plus)
+  function ensuite(f) {
+    var fin = Date.now() + 7000;
+    (function voir() { var parle = false; try { parle = memo.son && window.speechSynthesis && speechSynthesis.speaking; } catch (e) { /* rien */ } if (parle && Date.now() < fin) apres(200, voir); else f(); })();
   }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
 
@@ -109,22 +128,26 @@
     ['accueil', 'carte', 'jeu', 'bravo', 'final'].forEach(function (id) { $(id).hidden = id !== ecran && !(id === 'jeu' && ecran === 'bravo'); });
     $('maison').hidden = ecran === 'accueil' || ecran === 'carte';
     var enJeu = ecran === 'jeu' || ecran === 'bravo';
-    $('nomNiv').hidden = !enJeu; $('redire').hidden = !enJeu || !window.speechSynthesis;
+    $('nomNiv').hidden = !enJeu; $('redire').hidden = !window.speechSynthesis;
     $('manches').hidden = !enJeu || (liste()[etat.niv].manches || 1) < 2;
   }
-  function quitter() {
-    annuler(); taire(); lacher(); if (etat.mod && etat.mod.detruire) etat.mod.detruire(); etat.mod = null; pose.config = null; pose.choisi = null; surligne = [];
+  function quitter(voixContinue) {
+    annuler(); if (!voixContinue) taire(); lacher(); if (etat.mod && etat.mod.detruire) etat.mod.detruire(); etat.mod = null; pose.config = null; pose.choisi = null; surligne = [];
     $('zone').innerHTML = ''; $('pieces').innerHTML = ''; $('outil').innerHTML = ''; $('jeu').style.paddingBottom = '';
   }
 
-  function accueil() { clearTimeout(guet); quitter(); etat.age = null; delete document.body.dataset.age; montrer('accueil'); }
+  var ACCUEIL = 'Le jardin des énigmes. Tu as quatre ans ? Touche le lapin. Tu as sept ans ? Touche le renard.';
+  function accueil() { clearTimeout(guet); quitter(); etat.age = null; delete document.body.dataset.age; etat.dit = ACCUEIL; montrer('accueil'); }
   function fleurDe(i) { return ['marguerite', 'tulipe', 'tournesol', 'violette'][i % 4]; }
-  function carte() {
+  function carte(page) {
     clearTimeout(guet); quitter(); montrer('carte');
-    var boite = $('allees'), k = 0, f = faits(), prochain = -1;
+    var boite = $('allees'), k = 0, f = faits(), prochain, deux = grandes();
     boite.innerHTML = '';
-    liste().forEach(function (n, i) { if (prochain < 0 && f.indexOf(i) < 0) prochain = i; });
-    ALLEES[etat.age].forEach(function (nb, a) {
+    avance = joueur() ? JR.avance(N.ages[etat.age].slice(0, liste().length)) : 0; prochain = suite();
+    auLoin = deux && (typeof page === 'boolean' ? page : prochain >= GRANDS);
+    $('autrePage').hidden = !deux; $('autrePage').textContent = auLoin ? 'Premières énigmes' : 'Grandes énigmes';
+    allees().forEach(function (nb, a) {
+      if (deux && auLoin !== a >= ALLEES[7].length) { k += nb; return; }
       var rang = el('ol', 'allee'), complet = true, j;
       for (j = 0; j < nb; j++, k++) {
         var li = el('li'), b = el('button', 'plant'), fait = f.indexOf(k) >= 0;
@@ -140,15 +163,19 @@
     });
     var reste = liste().length - f.length;
     $('carteTexte').textContent = etat.age === '4' ? '' : typo(reste ? 'Encore ' + reste + ' parterre' + (reste > 1 ? 's' : '') + ' à faire fleurir. Un paquet de cartes t’attend au bout de chaque allée.' : 'Tout est fleuri ! Tu peux rejouer : les énigmes changent à chaque fois.');
-    if (etat.age === '4') parler(reste ? 'Touche le parterre qui bouge !' : 'Tout le jardin a fleuri ! Tu peux rejouer.');
+    etat.dit = etat.age !== '4' ? $('carteTexte').textContent : reste ? 'Touche le parterre numéro ' + (prochain + 1) + (reduit ? ' !' : ', celui qui bouge !') : 'Tout le jardin a fleuri ! Touche un parterre pour rejouer.';
+    if (etat.age === '4') parler(etat.dit);
   }
 
   // ---------- la bulle de Lili ----------
-  function bulle(texte, mode, muet) {
+  // « suite » : à voix haute, la phrase vient après celle qui est en train d'être dite
+  function bulle(texte, mode, suite) {
     var c = $('consigne'), b = $('bulle');
-    etat.texte = texte; c.textContent = typo(texte); b.dataset.mode = mode || ''; b.scrollTop = 0; c.scrollTop = 0;
+    // réécouter après une aide redonne aussi la consigne
+    if (!mode) etat.consigne = texte;
+    etat.texte = texte; etat.dit = mode === 'aide' && !etat.fini && etat.consigne ? etat.consigne + ' ' + texte : texte; c.textContent = typo(texte); b.dataset.mode = mode || ''; b.scrollTop = 0; c.scrollTop = 0;
     b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
-    if (etat.age === '4' && !muet) parler(texte);
+    if (etat.age === '4') parler(texte, suite);
     ajuster(); if (window.requestAnimationFrame) requestAnimationFrame(ajuster);   // la bulle a pu changer de hauteur
   }
   // Un texte long : on réduit un peu les lettres plutôt que de faire défiler la bulle (jamais en dessous de 12,5 px).
@@ -250,7 +277,7 @@
 
   // ---------- le déroulement d'un parterre ----------
   // Combien d'erreurs avant de replanter : assez pour apprendre de l'explication, trop peu pour réussir en tapant au hasard.
-  function budget(niv) { var b = niv.type === 'grille' ? (etat.age === '4' && niv.trous <= 5 ? 1 : 2) : niv.type === 'tableau' ? 1 : 0; return Math.max(0, b - etat.replants); }
+  function budget(niv) { var b = niv.type === 'grille' ? (etat.age === '4' && niv.trous <= 5 ? 1 : 2) : niv.type === 'tableau' ? 1 : 0; return Math.max(0, b - Math.min(1, etat.replants)); }
   var VERROU = 1300;   // après une erreur, le temps d'écouter Lili : les touches au hasard ne servent à rien
   var ctx = {
     L: L, D: D, el: el, son: son, typo: typo, apres: apres, montre: montre, calme: calme, reduit: reduit, parler: parler,
@@ -268,10 +295,10 @@
       var niv = liste()[etat.niv];
       etat.verrou = Date.now() + (reduit ? 400 : VERROU);
       if (etat.erreurs > budget(niv) || o.fin) {
-        etat.fini = true; choisir(null);
+        etat.fini = true; choisir(null); if (joueur()) JR.resultat(false);
         // dans un parterre à plusieurs manches, une manche ratée en redonne une à faire : il faut vraiment avoir compris
-        var recule = (niv.manches || 1) > 1 && etat.manche > 0; if (recule) { etat.manche--; majManches(); }
-        bulle(texte + (recule ? ' On en refait une de plus, pour être sûr.' : niv.type !== 'grille' && niv.type !== 'tableau' ? '' : etat.age === '4' ? ' On en plante un nouveau ?' : ' Ce parterre est tout emmêlé : on en plante un nouveau.'), 'aide');
+        var recule = (niv.manches || 1) > 1 && etat.manche > 0 && etat.replants < 2; if (recule) { etat.manche--; majManches(); }
+        bulle(texte + (recule ? ' On en refait une de plus, pour être sûr.' + (etat.age === '4' ? ' Touche la flèche.' : '') : etat.age === '4' ? ' Touche la flèche pour en planter un nouveau.' : niv.type !== 'grille' && niv.type !== 'tableau' ? '' : ' Ce parterre est tout emmêlé : on en plante un nouveau.'), 'aide');
         var b = $('ok'); b.hidden = false; document.body.classList.add('attente'); ajuster(); b.innerHTML = etat.age === '4' ? '<span class="pic">➜</span>' : 'Un nouveau <span class="pic">➜</span>';
         b.setAttribute('aria-label', 'Planter un nouveau casse-tête'); return true;
       }
@@ -280,11 +307,12 @@
     gagne: function () {
       if (etat.fini) return; etat.fini = true; choisir(null); calme();
       var niv = liste()[etat.niv], total = niv.manches || 1;
+      if (joueur()) JR.resultat(!etat.erreurs || niv.type === 'grille');
       etat.manche++; majManches();
       if (etat.manche < total) {
         son.manche(); petales(10);
         bulle(etat.age === '4' ? 'Bien vu ! Encore un.' : etat.manche === total - 1 && niv.reglages ? 'Bien vu ! Encore une, la plus corsée.' : 'Bien vu ! Encore une.', 'bravo');
-        apres(1500, function () { nouvelleManche(false); });
+        apres(1500, function () { nouvelleManche(false, true); });
       } else victoire();
     }
   };
@@ -301,22 +329,24 @@
     $('numNiv').textContent = i + 1; $('titreNiv').textContent = liste()[i].nom;
     montrer('jeu'); nouvelleManche(false);
   }
-  function nouvelleManche(avecAide) {
-    quitter();
+  function nouvelleManche(avecAide, suite) {
+    quitter(suite);
     var niv = liste()[etat.niv];
     etat.erreurs = 0; etat.fini = false; etat.verrou = Date.now() + GEL; $('ok').hidden = true; document.body.classList.remove('attente'); mesure = null; geler();
     document.body.dataset.type = niv.type;
     majManches();
+    // après deux casse-tête ratés dans le même parterre, le suivant a une ou deux cases vides de moins (jamais moins de deux)
+    if (etat.replants > 1 && niv.trous > 2) { var doux = {}, c; for (c in niv) doux[c] = niv[c]; doux.trous = Math.max(2, niv.trous - (niv.trous > 6 ? 2 : 1)); niv = doux; }
     var reglage = niv.reglages ? niv.reglages[etat.manche % niv.reglages.length] : niv;
     etat.mod = types[niv.type](niv, reglage, etat.manche);
     $('indice').hidden = false;
-    bulle(etat.mod.consigne, '');
+    bulle(etat.mod.consigne, '', suite);
     ajuster();
     // après un casse-tête raté, Lili montre par où commencer… sauf si l'enfant s'y est déjà mis
     if (avecAide) {
       var parti = false, note = function () { parti = true; };
       $('jeu').addEventListener('pointerdown', note, true);
-      apres(1600, function () { $('jeu').removeEventListener('pointerdown', note, true); if (!parti && !etat.fini && etat.mod) etat.mod.indice(); });
+      apres(1600, function () { ensuite(function () { $('jeu').removeEventListener('pointerdown', note, true); if (!parti && !etat.fini && etat.mod) etat.mod.indice(); }); });
     }
     veille();
   }
@@ -326,7 +356,7 @@
   $('jeu').addEventListener('pointerdown', function () { if (etat.mod) veille(); }, true);
   $('ok').addEventListener('click', function () { if (Date.now() < etat.verrou) return; son.clic(); etat.replants++; nouvelleManche(true); });
   $('indice').addEventListener('click', function () { if (etat.fini || !etat.mod) return; son.reveil(); son.clic(); calme(); etat.mod.indice(); });
-  $('redire').addEventListener('click', function () { son.reveil(); parler(etat.texte); });
+  $('redire').addEventListener('click', function () { son.reveil(); parler(etat.dit); });
 
   // Ce que chaque sorte d'énigme apprend : dit par Lili (4 ans) ou écrit sur le carton (7 ans) quand le parterre fleurit.
   var RETENIR = {
@@ -347,8 +377,8 @@
     son.bravo(); petales(36);
     // l'allée de ce parterre est-elle entièrement fleurie ? Alors un paquet de cartes, une seule fois pour cette allée.
     var debut = 0, a, adresse = '';
-    for (a = 0; a < ALLEES[age].length; a++) { if (i < debut + ALLEES[age][a]) break; debut += ALLEES[age][a]; }
-    var complete = true, j; for (j = debut; j < debut + ALLEES[age][a]; j++) if (f.indexOf(j) < 0) complete = false;
+    var al = allees(); for (a = 0; a < al.length; a++) { if (i < debut + al[a]) break; debut += al[a]; }
+    var complete = true, j; for (j = debut; j < debut + al[a]; j++) if (f.indexOf(j) < 0) complete = false;
     if (complete && premiere) { try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(age, 'jardin-enigmes-' + age + '-allee-' + (a + 1)) || ''; } catch (e) { adresse = ''; } }
     var tout = f.length >= liste().length;
     apres(1100, function () {
@@ -360,7 +390,9 @@
       $('bravoTexte').textContent = age === '4' ? '' : typo(texte + (lecon ? ' ' + lecon : ''));
       $('suivant').hidden = false; $('suivant').dataset.vers = tout && premiere ? 'final' : i + 1 < liste().length ? 'suite' : 'carte';
       placerBravo();
-      if (age === '4') parler((complete && premiere ? 'Bravo ! Toute l’allée est fleurie.' : 'Bravo ! Le parterre a fleuri.') + (lecon ? ' ' + lecon : '') + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
+      etat.dit = age !== '4' ? $('bravoTitre').textContent + ' ' + $('bravoTexte').textContent
+        : (complete && premiere ? 'Bravo ! Toute l’allée est fleurie.' : 'Bravo ! Le parterre a fleuri.') + (lecon ? ' ' + lecon : '') + (adresse ? ' Tu gagnes un paquet de cartes ! Touche les cartes pour l’ouvrir, ou la flèche pour continuer.' : ' Touche la flèche pour continuer.');
+      if (age === '4') parler(etat.dit, true);
     });
   }
   function finale() {
@@ -371,7 +403,8 @@
     $('finalTexte').textContent = typo(age === '4' ? 'Tu as fait fleurir tous les parterres de Lili. Reviens jouer : les énigmes changent à chaque fois !'
       : 'Grilles, enquêtes, clés, suites et balances : aucune énigme ne t’a résisté. Reviens quand tu veux, elles changent à chaque partie !');
     son.fanfare(); petales(60); apres(1400, function () { petales(40); });
-    parler('Bravo ! Tout le jardin a fleuri !');
+    etat.dit = 'Bravo ! Tout le jardin a fleuri ! ' + $('finalTexte').textContent + (age === '4' ? ' Touche le grand bouton pour rejouer.' : '');
+    parler(age === '4' ? etat.dit : 'Bravo ! Tout le jardin a fleuri !');
   }
 
   // ---------- boutons ----------
@@ -379,6 +412,7 @@
     b.addEventListener('click', function () { son.reveil(); son.clic(); etat.age = b.dataset.age; document.body.dataset.age = etat.age; carte(); });
   });
   $('allees').addEventListener('click', function (ev) { var b = ev.target.closest('.plant'); if (!b || b.disabled) return; son.reveil(); son.clic(); lancer(+b.dataset.i); });
+  $('autrePage').addEventListener('click', function () { son.clic(); carte(!auLoin); });
   $('changer').addEventListener('click', function () { son.clic(); accueil(); });
   $('maison').addEventListener('click', function () { son.clic(); carte(); });
   $('versCarte').addEventListener('click', function () { son.clic(); carte(); });
@@ -401,8 +435,9 @@
   $('lili').innerHTML = D.lili();
   $('portrait4').innerHTML = '<i style="--fond:' + D.ANIMAUX.lapin.fond + '">' + D.animal('lapin') + '</i><i style="--fond:' + D.FLEURS.marguerite.fond + '">' + D.fleur('marguerite') + '</i><i style="--fond:' + D.ANIMAUX.grenouille.fond + '">' + D.animal('grenouille') + '</i>';
   $('portrait7').innerHTML = '<i style="--fond:' + D.ANIMAUX.renard.fond + '">' + D.animal('renard') + '</i><i style="--fond:#fff">' + D.cle(0) + '</i><i style="--fond:' + D.ANIMAUX.chouette.fond + '">' + D.animal('chouette') + '</i>';
-  majSon(); montrer('accueil');
+  if (cran() >= 8.8) document.querySelector('.age[data-age="7"] > span:last-child').textContent = 'Grandes enquêtes, suites, pesées et grilles';
+  majSon(); etat.dit = ACCUEIL; montrer('accueil');
 
   // pour les essais automatiques (aucun effet sur le jeu)
-  window.Jardin = { etat: etat, memo: memo, lancer: lancer, carte: carte };
+  window.Jardin = { etat: etat, memo: memo, lancer: lancer, carte: carte, liste: liste };
 })();

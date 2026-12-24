@@ -220,6 +220,26 @@ async function pauvre(nav) {
   console.log('l’appareil pauvre : fait');
 }
 
+// ---------- 4) la voix : à 4 ans tout se dit, sans couper le bravo, et tout peut se réécouter ----------
+async function parle(nav) {
+  const page = await ouvrir(nav, [1024, 768], () => {
+    window.__dits = []; const s = { getVoices: () => [], cancel: () => window.__dits.push('§'), speak: u => window.__dits.push(u.text), addEventListener() {} };
+    Object.defineProperty(window, 'speechSynthesis', { value: s }); window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  });
+  const dits = async () => (await page.evaluate(() => window.__dits.splice(0))).join(' ');
+  await page.click('#reecouter'); note(/quatre ans.*sept ans/.test(await dits()), 'accueil : « réécouter » dit quel badge toucher');
+  await page.click('.badge[data-age="4"]'); await page.waitForTimeout(200); note(/fiche numéro 1/.test(await dits()), '4 ans : le tableau dit quelle fiche toucher');
+  await page.click('.fiche >> nth=0'); await page.waitForTimeout(300); note(/Regarde bien la suite/.test(await dits()), '4 ans : la consigne est dite');
+  let d = (await etat(page)).def; await page.click('#feuille .plateau button[aria-label="' + await nomG(page, d.choix.find(g => g !== d.reponse)) + '"]'); await page.waitForTimeout(200);
+  note(/petit groupe/.test(await dits()), '4 ans : l’aide est dite'); await page.click('#redire'); note(/Regarde bien la suite.*petit groupe/.test(await dits()), '« réécouter » redit la consigne et l’aide');
+  await page.waitForTimeout(1300); let t = (await etat(page)).tour; await jouerEtape(page, 0); await attendre(page, t => window.__codes.etat().tour !== t, t); await page.waitForTimeout(200);
+  let x = await dits(); note(/Oui ! C’est [^§]*Regarde bien la suite/.test(x), 'le bravo n’est pas coupé par la consigne suivante : ' + x);
+  await jouerEtape(page, 0); await attendre(page, () => window.__codes.etat().resolu); await page.waitForTimeout(1200);
+  note(/Enquête résolue.*Touche la flèche/.test(await dits()), 'enquête résolue : la voix dit quoi toucher');
+  await page.click('#son'); await dits(); await page.click('#redire'); note(!/[a-z]/.test(await dits()), 'son coupé : la voix se tait');
+  note(!page.fautes.length, 'voix : erreur JavaScript ' + page.fautes.join(' | ')); await page.context().close(); console.log('la voix : fait');
+}
+
 (async () => {
   const nav = await chromium.launch();
   // 1) le joueur appliqué, à toutes les tailles d'écran
@@ -237,7 +257,7 @@ async function pauvre(nav) {
     console.log(taille.join('×') + ' : deux parties complètes');
     await page.context().close();
   }
-  if (!arg('taille') || arg('enfant')) { await enfant(nav); await pauvre(nav); }
+  if (!arg('taille') || arg('enfant')) { await enfant(nav); await pauvre(nav); await parle(nav); }
   console.log(controles + ' contrôles, ' + soucis + ' souci(s)');
   await nav.close(); process.exit(soucis ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

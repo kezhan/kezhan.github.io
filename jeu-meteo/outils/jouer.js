@@ -606,7 +606,9 @@ async function scenes(nav, base) {
     await jusqua(page, function (x) { return x.ecran === 'jeu'; }, 3000); await attendre(POSE); e = await etat(page);
     await jouerManche(page, '4', 0, 0, ou, { erreur: true, nom: 'x' });
     r = await page.evaluate(function () { return window.__dit; });
-    ok(r.length >= 3 && r[0] === e.texte.replace(/[\u00a0\u202f]/g, ' ') || r[0] === e.texte, ou, 'la consigne n’est pas lue telle quelle : ' + JSON.stringify(r.slice(0, 3)));
+    // la carte guide d'abord l'enfant vers la mission, puis la consigne est lue mot pour mot
+    ok(r[0] === 'Touche la mission qui brille !', ou, 'la carte n’est pas lue : ' + JSON.stringify(r.slice(0, 3)));
+    ok(r.length >= 4 && (r[1] === e.texte.replace(/[\u00a0\u202f]/g, ' ') || r[1] === e.texte), ou, 'la consigne n’est pas lue telle quelle : ' + JSON.stringify(r.slice(0, 3)));
     ok(r.every(function (x) { return !/[\u202f]/.test(x) && !/<|&[a-z]+;/.test(x); }), ou, 'texte lu avec des signes parasites : ' + JSON.stringify(r));
   });
 

@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La chasse aux mots</title>
+<script src="../joueurs/joueurs.js"></script>
+<script src="../joueurs/francais.js"></script>
 <meta name="description" content="Un jeu d’orthographe et de vocabulaire pour les 4 et 7 ans : premières lettres, syllabes, lettres mobiles, sons qui s’écrivent de plusieurs façons, lettres muettes et homophones, avec Pépin l’écureuil.">
 <meta name="theme-color" content="#bfe6ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,6 +45,7 @@
         <button type="button" class="age" data-age="4"><b>4</b><i>ans</i><span>Les lettres, les sons, les syllabes</span><em id="fait4"></em></button>
         <button type="button" class="age" data-age="7"><b>7</b><i>ans</i><span>Écrire les mots sans se tromper</span><em id="fait7"></em></button>
       </div>
+      <button type="button" id="entrainer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg><span><b>Mon entraînement</b><i id="entrainerTexte"></i></span></button>
     </div>
   </section>
 
@@ -87,6 +90,8 @@
 <script src="../cartes/paquet.js"></script>
 <script src="images.js"></script>
 <script src="mots.js"></script>
+<script src="exercices.js"></script>
 <script src="jeu.js"></script>
+<script src="entrainement.js"></script>
 </body>
 </html>

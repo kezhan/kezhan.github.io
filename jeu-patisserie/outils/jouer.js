@@ -21,6 +21,7 @@ var RACINE = path.resolve(option('racine') || path.join(__dirname, '..', '..'));
 var SCENE = option('scene');                     // --scene mot : seulement les scènes dont le nom contient ce mot
 var CAPTURES = option('captures'), PERF = !!option('perf') || !!option('perf-seule'), VITE = !!option('vite');
 var TAILLES = [[1180, 820], [1024, 768], [820, 1180], [390, 844], [844, 390]];
+var PARTIE = option('partie');                   // --partie anime4, anime7, 1024x768… ou suites : un seul morceau, pour les lancer côte à côte
 var MIN = 44, SEUL = !!option('perf-seule'), SANS12 = !!SCENE;     // --perf-seule : rien que les mesures de fluidité
 
 var echecs = [], faits = 0;
@@ -232,6 +233,7 @@ async function parcours(nav, base, taille, o) {
   if (o.mesure) await controler(j, nomT + ' accueil');
   for (var a = 0; a < 2; a++) {
     var age = a ? 7 : 4;
+    if (o.age && o.age !== age) continue;
     await toucher(j, '#age' + age);
     if (o.mesure) await controler(j, nomT + ' ' + age + 'ans vitrine vide');
     for (var i = 0; i < 10; i++) {
@@ -260,7 +262,7 @@ async function parcours(nav, base, taille, o) {
     if (o.mesure) await controler(j, nomT + ' ' + age + 'ans vitrine pleine');
     await toucher(j, '#maison');
   }
-  ok(await page.locator('#age4 .ou').textContent() === '10 / 10' && await page.locator('#age7 .ou').textContent() === '10 / 10', nomT + ' : l’accueil affiche 10 / 10 aux deux âges');
+  if (!o.age) ok(await page.locator('#age4 .ou').textContent() === '10 / 10' && await page.locator('#age7 .ou').textContent() === '10 / 10', nomT + ' : l’accueil affiche 10 / 10 aux deux âges');
   ok(!j.erreursJeu().length, nomT + ' : erreurs JavaScript : ' + j.erreursJeu().join(' | '));
   await j.ctx.close();
 }
@@ -617,7 +619,7 @@ var SCENES = {
       Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak: function (u) { window.__dit.push(u.text); }, cancel: function () {}, getVoices: function () { return []; }, addEventListener: function () {} } });
     } }), page = j.page, d;
     function dits() { return page.evaluate(function () { var d = window.__dit; window.__dit = []; return d; }); }
-    await toucher(j, '#age4'); d = await dits(); ok(/Bienvenue dans ma pâtisserie/.test(d.join(' ')), '4 ans : la vitrine est annoncée à voix haute');
+    await toucher(j, '#age4'); await pause(page, 400); d = await dits(); ok(/Bienvenue dans ma pâtisserie/.test(d.join(' ')), '4 ans : la vitrine est annoncée à voix haute');
     await toucher(j, '.case[data-i="0"]'); d = await dits(); ok(/Suis la recette/.test(d.join(' ')), '4 ans : la consigne est dite');
     await toucher(j, '#redire'); d = await dits(); ok(d.length === 1 && /Suis la recette/.test(d[0]), 'le bouton micro redit la consigne');
     await avancer(j, 4, 0, 1); d = await dits();
@@ -688,11 +690,11 @@ async function principal() {
   try {
     dit('Serveur : ' + base + '  (racine ' + RACINE + ')');
     dit('\n1. Toutes les recettes, 4 ans puis 7 ans, avec les animations (1180x820, souris)');
-    if (!SEUL && !SANS12) await parcours(nav, base, TAILLES[0], { calme: false, tactile: false, mesure: false });
+    if (!SEUL && !SANS12 && (!PARTIE || /^anime/.test(PARTIE))) await parcours(nav, base, TAILLES[0], { age: PARTIE ? +PARTIE.slice(5) : 0, calme: false, tactile: false, mesure: false });
     dit('\n2. Toutes les recettes à chaque taille, au doigt : cibles >= ' + MIN + ' px, rien hors écran, pas de débordement');
-    var tailles = VITE ? TAILLES.slice(0, 1) : TAILLES;
+    var tailles = PARTIE ? TAILLES.filter(function (x) { return x.join('x') === PARTIE; }) : VITE ? TAILLES.slice(0, 1) : TAILLES;
     for (var t = 0; t < tailles.length && !SEUL && !SANS12; t++) { var n = echecs.length; await parcours(nav, base, tailles[t], { calme: true, tactile: true, mesure: true }); dit('  ' + tailles[t].join('x') + ' : ' + (echecs.length === n ? 'bon' : (echecs.length - n) + ' défaut(s)')); }
-    if (typeof suites === 'function' && !SEUL) await suites(nav, base);
+    if (typeof suites === 'function' && !SEUL && (!PARTIE || PARTIE === 'suites')) await suites(nav, base);
     if (PERF) await mesuresPerf(nav, base);
   } catch (e) { ok(false, 'l’essai s’est arrêté : ' + (e.stack || e)); }
   await nav.close(); srv.close();

@@ -30,6 +30,11 @@ export const NOMS_PAYS = {
   chine: {nom: 'la Chine'}, inde: {nom: 'l’Inde'}, japon: {nom: 'le Japon'}, russie: {nom: 'la Russie'}, australie: {nom: 'l’Australie'},
   groenland: {nom: 'le Groenland'}, arabie: {nom: 'l’Arabie saoudite'}, indonesie: {nom: 'l’Indonésie'}, nouvellezelande: {nom: 'la Nouvelle-Zélande'}
 };
+/* Un pays entouré d'un seul autre : terre.js n'a que le contour extérieur du grand, voici celui du petit (lon, lat…), de même
+ * source (Natural Earth, domaine public). Le Lesotho n'est pas l'Afrique du Sud. */
+export const ENCLAVES = [
+  {dans: 'afriquesud', nom: 'le Lesotho', contour: [28.98, -28.96, 29.32, -29.26, 29.02, -29.74, 28.85, -30.07, 28.29, -30.23, 28.11, -30.55, 27.75, -30.64, 27, -29.88, 27.53, -29.24, 28.07, -28.85, 28.54, -28.65, 28.98, -28.96]}
+];
 export const NOMS_FLEUVES = {
   nil: 'le Nil, en Afrique', amazone: 'l’Amazone, en Amérique du Sud', mississippi: 'le Mississippi, en Amérique du Nord', yangzi: 'le Yangzi Jiang, le « fleuve Bleu », en Chine'
 };
@@ -121,7 +126,7 @@ const M4 = [
 
 /* ---------------------------------------------------------------- 7 ans ----
  * Plusieurs étapes par mission. touche : toucher le bon endroit ; quiz : choisir une réponse ;
- * tourne : faire tourner la Terre jusqu'à ce qu'il fasse nuit quelque part ; saison : changer de mois. */
+ * tourne : faire tourner la Terre, dans son vrai sens (vers l'est), jusqu'à ce que le jour se lève (ou que la nuit tombe) quelque part ; saison : changer de mois. */
 const touche = (texte, cible, vue, etiquette, aide, bravo, plus) => Object.assign({type: 'touche', texte, cible, vue, etiquette, aide, bravo}, plus || {});
 const quiz = (question, choix, bravo, plus) => Object.assign({type: 'quiz', texte: question, choix, bravo}, plus || {});
 
@@ -202,7 +207,7 @@ const M7 = [
       {t: 'Paris', ok: true},
       {t: 'Lyon', aide: 'Lyon est une grande ville de France, mais ce n’est pas la capitale.'},
       {t: 'Marseille', aide: 'Marseille est une grande ville de France, au bord de la mer Méditerranée, mais ce n’est pas la capitale.'}],
-      'Paris ! La capitale est la ville où travaillent le président et le gouvernement d’un pays.', {ville: [48.86, 2.35, 'Paris'], vue: [46.5, 2.5, 1.5], montre: {pays: ['france']}}),
+      'Paris ! La capitale est la ville principale d’un pays. C’est le plus souvent là que travaille son gouvernement.', {ville: [48.86, 2.35, 'Paris'], vue: [46.5, 2.5, 1.5], montre: {pays: ['france']}}),
     quiz('Quelle est la capitale du Japon ?', [
       {t: 'Pékin', aide: 'Pékin est la capitale de la Chine, le pays voisin.'},
       {t: 'Tokyo', ok: true},
@@ -240,7 +245,7 @@ const M7 = [
       {montre: {fleuves: ['nil', 'amazone', 'mississippi', 'yangzi']}, vue: [18, 31.5, 1.3]})]},
   {id: 'montagnes', nom: 'Montagnes et déserts', picto: 'montagne', etapes: [
     touche('Touche le désert du Sahara.', {g: 'sahara'}, [23, 10], 'Sahara',
-      'Le Sahara occupe tout le nord de l’Afrique : c’est la grande étendue jaune.',
+      'Le Sahara occupe presque tout le nord de l’Afrique : c’est la grande étendue jaune.',
       'Le Sahara ! C’est le plus grand désert chaud du monde : il est presque aussi grand que toute l’Europe.'),
     touche('Touche l’Himalaya, la plus haute chaîne de montagnes.', {g: 'ligne', pts: HIMALAYA, tol: 3.2}, [30, 85, 1.3], 'Himalaya',
       'L’Himalaya est en Asie, juste au nord de l’Inde : cherche la longue chaîne blanche de neige.',
@@ -259,9 +264,9 @@ const M7 = [
       'Le Soleil est à droite. Le côté de la Terre qu’il n’éclaire pas est sombre : c’est là qu’il fait nuit.',
       'Oui ! Le Soleil n’éclaire qu’une moitié de la Terre à la fois : là, c’est le jour. Dans l’autre moitié, c’est la nuit.',
       {sinon: () => 'Ici, il fait jour. '}),
-    {type: 'tourne', lieu: [46.5, 2.5], nuit: true, texte: 'Fais tourner la Terre pour que la nuit tombe sur la France.', montre: {pays: ['france']}, vue: [35, -42],
-     aide: 'Fais glisser le globe vers la gauche : quand la France passe du côté sombre, il y fait nuit.',
-     bravo: 'La nuit tombe sur la France ! Personne n’a éteint le Soleil : c’est la Terre qui a tourné.'},
+    {type: 'tourne', lieu: [46.5, 2.5], nuit: false, texte: 'Il fait nuit en France. Fais tourner la Terre pour que le jour se lève.', montre: {pays: ['france']}, vue: [35, 50],
+     aide: 'Fais glisser le globe vers la droite : c’est dans ce sens que la Terre tourne. Quand la France arrive du côté éclairé, le jour se lève.',
+     bravo: 'Le jour se lève sur la France ! Le Soleil n’a pas bougé : c’est la Terre qui a tourné.'},
     quiz('Pourquoi le jour et la nuit se suivent-ils ?', [
       {t: 'Parce que le Soleil s’éteint', aide: 'Le Soleil brille tout le temps ! Il éclaire toujours un côté de la Terre, jamais les deux.'},
       {t: 'Parce que la Terre tourne sur elle-même', ok: true},

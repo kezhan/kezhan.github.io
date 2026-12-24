@@ -49,6 +49,15 @@ Object.keys(F.PETITS).forEach(function (nom) {
   dit(!pb.length && f.pieces.length >= 2 && f.pieces.length <= 6, nom + ' : ' + f.pieces.length + ' pièces' + (pb.length ? ' — ' + pb.join(', ') : ''));
 });
 
+// la montée : chaque place de sauvegarde sert une seule fois, le nombre de pièces des 4 ans ne saute pas de plus de deux
+// d'un défi au suivant dans une étape, et ce qui dépasse le CE1 est annoncé « Défi » dans la dernière étape
+[4, 7].forEach(function (age) {
+  dit(D[age].map(function (d) { return d.memo; }).sort(function (a, b) { return a - b; }).every(function (x, i) { return x === i; }), age + ' ans : une place de sauvegarde par défi');
+});
+D[7].forEach(function (d, i) {
+  var dur = (d.etapes || []).some(function (e) { return (e.parmi || [e]).some(function (x) { return x.quoi === 'perimetre'; }); });
+  if (dur) dit(i >= 2 * D.PAR_ETAPE[7] && /^Défi/.test(d.titre), 'le périmètre attend la dernière étape (' + (i + 1) + '. ' + d.titre + ')');
+});
 [4, 7].forEach(function (age) {
   console.log('Défis des ' + age + ' ans');
   dit(D[age].length >= 10 && D[age].length % D.PAR_ETAPE[age] === 0, D[age].length + ' défis, ' + D[age].length / D.PAR_ETAPE[age] + ' étapes');
@@ -58,6 +67,7 @@ Object.keys(F.PETITS).forEach(function (nom) {
     var plat = function (l) { return l && [].concat.apply([], l.map(function (e) { return e.parmi || [e]; })); }, d0 = d, c;
     d = {}; for (c in d0) d[c] = d0[c]; d.etapes = plat(d0.etapes); d.figures = plat(d0.figures);
     if (!d.retiens) dit(false, (i + 1) + '. pas de phrase à retenir');
+    if (age === 4 && d.dire && d.dire.length > 110) dit(false, (i + 1) + '. consigne trop longue à écouter (' + d.dire.length + ' signes)');
     var n = (i + 1) + '. ' + d.type + ' ';
     if (d.type === 'puzzle' || d.type === 'tangram' || d.type === 'pavage') {
       var existe = age === 4 ? !!F.PETITS[d.figure] : !!(F.DESSINS[d.figure] && S[d.figure]);
@@ -68,6 +78,8 @@ Object.keys(F.PETITS).forEach(function (nom) {
     } else if (d.type === 'angles') {
       var nb = d.figures.map(function (p) { return M.droits(p).length; });
       dit(nb.every(function (x) { return x >= 1; }), n + nb.join(', ') + ' angles droits');
+      // à l'œil, un angle de 80 ou 98 degrés passe pour droit : les autres angles doivent s'en écarter franchement
+      d.figures.forEach(function (p, k) { p.forEach(function (q, s) { var a = M.angle(p, s); if (Math.abs(a - 90) > 1e-6 && Math.abs(a - 90) < 15) dit(false, n + 'figure ' + (k + 1) + ' : angle de ' + Math.round(a) + '°, trop proche de l’angle droit'); }); });
     } else if (d.type === 'mesure') {
       var r = d.etapes.map(function (e) { return e.quoi === 'aire' ? M.aire(e.dessin) : M.bord(e.dessin).length; });
       dit(d.etapes.every(function (e, k) { return r[k] > 0 && (e.quoi === 'aire' || e.dessin.join('').replace(/[#.]/g, '') === '') && r[k] === Math.round(r[k]); }), n + d.etapes.map(function (e, k) { return e.quoi + ' ' + r[k]; }).join(', '));

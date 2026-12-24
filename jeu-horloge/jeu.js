@@ -399,7 +399,7 @@ function h4(n, cible, depart, ic, titre, bravo, guide, evt) {
     consigne: 'Mets la ' + VERTE + ' sur le ' + n + ', puis sonne la cloche.', bravo: bravo };
 }
 function ordre(cartes, titre, depart) {
-  return { type: 'ordre', depart: depart, cartes: cartes, titre: titre, consigne: 'Touche les images dans l’ordre de la journée. Que font les lutins en premier ?', bravo: 'La journée est dans le bon ordre !' };
+  return { type: 'ordre', depart: depart, cartes: cartes, titre: titre, consigne: 'Touche les images dans l’ordre, du matin jusqu’à la nuit. Que font les lutins en premier ?', bravo: 'La journée est dans le bon ordre !' };
 }
 /* À chaque rang, plusieurs variantes de même difficulté : `tirer` en prend une au hasard pour chaque partie. */
 var M4 = [
@@ -431,17 +431,20 @@ function h7(cible, depart, ic, badge, titre, consigne, suite, astuce, evt) {
 function duree(depart, min, ic, badge, titre, consigne, suite, astuce, evt) {
   var m = h7(depart + min, depart, ic, badge, titre, consigne, suite, astuce, evt); m.duree = min; return m;
 }
+/* La première journée des 7 ans se joue en heures, demies et quarts (le programme du CE1) ; seule la dernière mission compte les minutes de cinq en cinq.
+ * Quand l'enfant a déjà terminé une journée, le goûter et les lanternes deviennent des défis en minutes eux aussi : `tirer` choisit. */
+function defi7() { var m = h7.apply(null, arguments); m.defi = true; return m; }
 var compte = function (n) { return [5, 10, 15, 20, 25].slice(0, n / 5).join(', '); };
 function gouter(n) {
-  return h7(960 + n, 930, 'gouter', '4 h ' + n, 'Le goûter est servi à ' + enMots(960 + n) + '.', 'Règle l’horloge sur 4 h ' + n + '.', 'Le chocolat est bien chaud !',
+  return defi7(960 + n, 930, 'gouter', '4 h ' + n, 'Défi ! Le goûter est servi à ' + enMots(960 + n) + '.', 'Règle l’horloge sur 4 h ' + n + '.', 'Le chocolat est bien chaud !',
     'De chiffre en chiffre, la ' + ROUGE + ' compte 5 minutes : ' + compte(n) + '.');
 }
 function lanternes(n) {
-  return h7(1080 - n, 1020, 'lanterne', '6 h moins ' + n, 'Les lutins sortent les lanternes à ' + enMots(1080 - n) + '.', 'Il manque ' + n + ' minutes avant 6 heures.', 'Dans ' + NB[n] + ' minutes, le sapin s’allume !',
+  return defi7(1080 - n, 1020, 'lanterne', '6 h moins ' + n, 'Défi ! Les lutins sortent les lanternes à ' + enMots(1080 - n) + '.', 'Il manque ' + n + ' minutes avant 6 heures.', 'Dans ' + NB[n] + ' minutes, le sapin s’allume !',
     'Moins ' + NB[n] + ' : il manque ' + n + ' minutes. La ' + ROUGE + ' est sur le ' + (12 - n / 5) + ', ' + { 5: 'un chiffre', 10: 'deux chiffres', 20: 'quatre chiffres' }[n] + ' avant le 12.');
 }
 function pereNoel(n) {
-  return duree(1440 - n, n, 'perenoel', '+ ' + n + ' minutes', 'Il est ' + enMots(1440 - n) + '. Le Père Noël passe dans ' + n + ' minutes.', 'Avance l’horloge jusqu’à son passage.', 'Le voilà !',
+  return duree(1440 - n, n, 'perenoel', '+ ' + n + ' minutes', 'Défi ! Il est ' + enMots(1440 - n) + '. Le Père Noël passe dans ' + n + ' minutes.', 'Avance l’horloge jusqu’à son passage.', 'Le voilà !',
     n + ' minutes : la ' + ROUGE + ' avance de ' + n / 5 + ' chiffres, ' + compte(n) + '.');
 }
 var M7 = [
@@ -467,8 +470,14 @@ var M7 = [
       'Moins le quart : la ' + ROUGE + ' est sur le 9. Il reste un quart de tour avant 3 heures.'),
     h7(945, 840, 'luge', '4 h moins le quart', 'La dernière descente de luge part à quatre heures moins le quart.', 'Il manque un quart d’heure avant 4 heures.', 'Accrochez-vous !',
       'Moins le quart : la ' + ROUGE + ' est sur le 9. Il reste un quart de tour avant 4 heures.')],
-  [gouter(10), gouter(20), gouter(25)],
-  [lanternes(5), lanternes(10), lanternes(20)],
+  [h7(975, 930, 'gouter', '4 h 15', 'Le goûter est servi à quatre heures et quart.', 'Règle l’horloge sur 4 h 15.', 'Le chocolat est bien chaud !',
+      'Et quart : la ' + ROUGE + ' fait un quart de tour, jusqu’au 3.'),
+    h7(990, 930, 'gouter', '4 h 30', 'Le goûter est servi à quatre heures et demie.', 'Règle l’horloge sur 4 h 30.', 'Le chocolat est bien chaud !',
+      'Et demie : la ' + ROUGE + ' descend sur le 6.'), gouter(10), gouter(20), gouter(25)],
+  [h7(1050, 1020, 'lanterne', '5 h 30', 'Les lutins sortent les lanternes à cinq heures et demie.', 'Règle l’horloge sur 5 h 30.', 'Que de jolies lumières !',
+      'Et demie : la ' + ROUGE + ' descend sur le 6.'),
+    h7(1065, 1020, 'lanterne', '6 h moins le quart', 'Les lutins sortent les lanternes à six heures moins le quart.', 'Il manque un quart d’heure avant 6 heures.', 'Que de jolies lumières !',
+      'Moins le quart : la ' + ROUGE + ' est sur le 9. Il reste un quart de tour avant 6 heures.'), lanternes(5), lanternes(10), lanternes(20)],
   [duree(1110, 30, 'train', '+ ½ heure', 'Il est six heures et demie. Le dernier train arrive dans une demi-heure.', 'Avance l’horloge jusqu’à l’heure d’arrivée du train.', 'Le dernier train entre en gare !',
       'Une demi-heure, c’est 30 minutes : la ' + ROUGE + ' fait un demi-tour.', 'train'),
     duree(1125, 15, 'train', '+ ¼ d’heure', 'Il est sept heures moins le quart. Le dernier train arrive dans un quart d’heure.', 'Avance l’horloge jusqu’à l’heure d’arrivée du train.', 'Le dernier train entre en gare !',
@@ -487,6 +496,8 @@ function tirer(plan) {
   do {
     var avant = 0, suite = false, dureeAvant = 0;
     liste = plan.map(function (choix) {
+      var fort = memo.fini[7] > 0 && choix.some(function (m) { return m.defi; });
+      choix = choix.filter(function (m) { return !!m.defi === fort; });
       var bons = choix.filter(function (m) { return m.type !== 'heure' || (m.cible > avant && (!m.duree || (m.depart >= avant && m.duree !== dureeAvant))); }),
         m = bons[Math.floor(Math.random() * bons.length)];
       if (m.type !== 'heure') { suite = false; return m; }
@@ -865,6 +876,9 @@ function brancher() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(cadrer);
   if (window.speechSynthesis) { choisirVoix(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
 }
 
 /* ───────────────────────── décor autour ───────────────────────── */

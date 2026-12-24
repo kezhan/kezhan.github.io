@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le grand chantier en 3D</title>
+<script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Un jeu en 3D pour construire une école, de la terre nue jusqu’au toit : conduire la pelleteuse, le camion-benne, la bétonnière, le rouleau et la grue, et découvrir le levier, la rampe, la poulie et le contrepoids.">
 <meta name="theme-color" content="#f8b013">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,7 +80,7 @@
         <h2 id="bTitre">À retenir</h2>
         <p id="bFait"></p>
         <p id="bPaquet" hidden><a class="grand or" id="bLien" href="../cartes/">Ouvrir mon paquet de cartes</a></p>
-        <button type="button" class="grand" id="bSuite">Continuer</button>
+        <div class="gestes"><button type="button" class="redire" id="bRedire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button><button type="button" class="grand" id="bSuite">Continuer</button></div>
       </div>
     </div>
   </section>
@@ -90,7 +91,7 @@
       <h2 id="qQuestion"></h2>
       <div id="qChoix"></div>
       <p id="qAide" class="conseil" role="status" hidden></p>
-      <button type="button" class="grand" id="qSuite" hidden>Continuer</button>
+      <div class="gestes"><button type="button" class="redire" id="qRedire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button><button type="button" class="grand" id="qSuite" hidden>Continuer</button></div>
     </div>
   </section>
 
@@ -98,7 +99,7 @@
     <div class="carte quiz">
       <h2 id="vTitre">Ce que je sais déjà</h2>
       <ul id="vFaits"></ul>
-      <button type="button" class="grand" id="vFermer">Fermer</button>
+      <div class="gestes"><button type="button" class="redire" id="vRedire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button><button type="button" class="grand" id="vFermer">Fermer</button></div>
     </div>
   </section>
 </main>
@@ -106,6 +107,7 @@
 <nav id="barre">
   <a id="retour" href="../jeux/">← Jeux</a>
   <button type="button" id="maison" aria-label="Revenir aux missions" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L12 4l9 7.500M5.500 10v10h13V10M10 20v-5.500h4V20" fill="none"/></svg></button>
+  <button type="button" id="reecouter" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/></svg></button>
   <button type="button" id="son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg></button>
 </nav>
 

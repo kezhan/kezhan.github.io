@@ -69,11 +69,12 @@
     majRedire();
   }
   function taire() { try { if (parole) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
-  function dire(t) {
+  // suite : la phrase attend la fin de la précédente au lieu de la couper
+  function dire(t, suite) {
     if (!memo.son || !parole || !voixFr || !t) return;
-    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/[«»]/g, '').replace(/\u00a0/g, ' ')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { /* pas de voix */ }
+    try { if (!suite) speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/[«»]/g, '').replace(/\u00a0/g, ' ')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { /* pas de voix */ }
   }
-  function majRedire() { $('redire').hidden = document.body.dataset.ecran !== 'jeu' || !parole || !voixFr || !memo.son; }
+  function majRedire() { $('redire').hidden = !parole || !voixFr || !memo.son; }
   if (parole) { choisirVoix(); try { if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); } catch (e) { /* rien */ } }
 
   // ---------- écrans ----------
@@ -87,7 +88,14 @@
     $('num').hidden = ecran !== 'jeu';
     majRedire();
     $('voile').hidden = true; $('promo').hidden = true;
-    if (ecran !== 'jeu') { oublier(); taire(); lacherTout(); J = null; $('fete').innerHTML = ''; }
+    if (ecran !== 'jeu') { oublier(); taire(); lacherTout(); J = null; $('fete').innerHTML = ''; if (pret && (ecran === 'accueil' || age === '4')) dire(texteEcran()); }
+  }
+  // à 4 ans on ne lit pas : le chemin et l'accueil disent aussi quoi toucher (pas avant le premier toucher : le navigateur le refuse)
+  var pret = false, texteCarton = '';
+  function texteEcran() {
+    if (document.body.dataset.ecran === 'accueil') return 'Le royaume des échecs ! Tu as quatre ans ? Touche l’image avec la tour et le roi. Tu as sept ans ? Touche l’image avec le cheval.';
+    var i = 0; while (i < D[age].length && memo.fait[age][i]) i++;
+    return i < D[age].length ? 'Voici le chemin du royaume. Touche le rond qui bouge : c’est le défi ' + (i + 1) + ' !' : 'Tous les défis sont réussis ! Touche celui que tu veux refaire.';
   }
   function ouvert(i) { return i === 0 || memo.fait[age][i] || memo.fait[age][i - 1]; }
   function dessinerCarte() {
@@ -139,11 +147,11 @@
     if (age === '4') { var ph = d.dit.split('. '); return { titre: d.titre, texte: ph[ph.length - 1], voix: d.dit }; }
     var t = D.texte(d, J.depart); return { titre: d.titre, texte: t, voix: t };
   }
-  function redire(avecVoix) {
+  function redire(avecVoix, suite) {
     var c = consigne();
     if (J.defi.type === 'partie') c.texte = etatPartie();
     parler(c.titre, c.texte);
-    if (avecVoix) dire(c.voix);
+    if (avecVoix) dire(c.voix, suite);
   }
 
   // ---------- le plateau ----------
@@ -260,21 +268,21 @@
     majNiveaux();
     chargerManche(true);
   }
-  function chargerManche(avecVoix) {
+  function chargerManche(avecVoix, suite) {
     oublier(); lacherTout();
     var d = J.defi;
     J.m = J.manches[J.manche];
     J.sel = -1; J.coups = 0; J.erreurs = 0; J.indices = 0; J.bloque = false; J.dernier = null; J.fini = false; J.histo = []; J.rep = {};
-    J.sourd = 0; J.agite = 0; J.pense = null;
+    J.sourd = 0; J.agite = 0; J.pense = null; J.conseil = false; J.montre = null;
     $('cartes').hidden = d.type !== 'trouve'; $('cadre').hidden = d.type === 'trouve';
     $('indice').hidden = false;
     majNum();
-    if (d.type === 'trouve') { J.s = null; dessinerCartes(); $('compteurs').innerHTML = ''; redire(avecVoix || age === '4'); return; }
+    if (d.type === 'trouve') { J.s = null; dessinerCartes(); $('compteurs').innerHTML = ''; redire(avecVoix || age === '4', suite); return; }
     J.s = D.depuis(d, J.m); J.depart = J.debut = J.s; J.reste = J.s.etoiles.slice();
     if (d.type === 'danger') { J.cibles = D.enDanger(J.s); J.trouves = []; } else J.trouves = null;
     if (d.type === 'partie') noterPosition();   // la position de départ compte dans les répétitions
     dessinerPlateau(); majCases(); majCompteurs();
-    redire(age === '4' && avecVoix !== false);
+    redire(age === '4' && avecVoix !== false, suite);
     // s'il n'y a qu'une pièce à jouer, elle est déjà choisie : les cases possibles se voient tout de suite
     var miennes = []; J.s.sq.forEach(function (p, k) { if (p && p.c === 'w') miennes.push(k); });
     if (d.type === 'solo' && miennes.length === 1) { J.sel = miennes[0]; majCases(); }
@@ -351,9 +359,9 @@
       glisse = { i: i, x: ev.clientX, y: ev.clientY, actif: false, el: J.el[p.id], id: ev.pointerId, deja: deja, survol: -1 };
       try { plateau.setPointerCapture(ev.pointerId); } catch (e) { /* rien */ }
     } else if (J.sel >= 0) tenter(J.sel, i);
-    else if (p && p.c === 'b') { animer(i, 'non'); aideTexte('Ce sont les pièces noires. Toi, tu joues les blanches.'); assourdir(); }
+    else if (p && p.c === 'b') { animer(i, 'non'); aideTexte('Ce sont les pièces foncées, les noires. Toi, tu joues les blanches.'); assourdir(); }
     else if (p && p.c === 'x') { animer(i, 'non'); aideTexte('C’est un rocher : personne ne peut aller dessus.'); assourdir(); }
-    else { aideTexte(age === '4' ? 'Touche d’abord ta pièce.' : 'Choisis d’abord une de tes pièces.', true); assourdir(600); }
+    else { aideTexte(age === '4' ? 'Touche d’abord ta pièce, puis la case où elle va.' : 'Choisis d’abord une de tes pièces.', true); assourdir(600); }
   });
   plateau.addEventListener('pointermove', function (ev) {
     if (!glisse || ev.pointerId !== glisse.id) return;
@@ -428,7 +436,7 @@
       if (att.length) { fleche(att[0], k); anneau(k); }
       texte = p.t === 'K' ? 'Le roi ne peut pas aller là : cette case est attaquée, il serait en échec.' :
         E.enEchec(s, 'w') ? 'Ton roi est en échec : ce coup ne le sauve pas. Regarde qui l’attaque.' : 'Si ' + nom + ' part, ton roi sera en échec. ' + Nom + ' doit rester pour le protéger.';
-    } else if (cible && cible.c === 'w') texte = 'Cette case est déjà prise par une de tes pièces.';
+    } else if (cible && cible.c === 'w') texte = 'Cette case est déjà occupée par une de tes pièces.';
     else if (cible && cible.c === 'x') { texte = 'C’est un rocher : on ne peut pas aller dessus.'; anneau(a); }
     else if (p.t === 'P') {
       if (f.dy === -1 && f.dx === 0 && cible) { texte = 'Le pion est bloqué : il ne capture pas devant lui, seulement en diagonale.'; anneau(a); }
@@ -618,9 +626,19 @@
   });
 
   // ---------- indices ----------
-  function montrerIndice() {
+  // doucement : l'enfant a touché « indice ». La première fois, on dit comment chercher ; ensuite, on montre.
+  function montrerIndice(doux) {
     if (!J || J.fini) return;
-    var d = J.defi;
+    var d = J.defi, texte = '';
+    if (doux === true && !J.bloque && !J.pense && !J.conseil) {
+      J.conseil = true;
+      if (d.type === 'trouve') texte = D.ALLURE[J.m.cible];
+      if (d.type === 'solo') {
+        var p = J.s.sq[J.sel >= 0 ? J.sel : J.s.sq.findIndex(function (q) { return q && q.c === 'w'; })];
+        texte = D.REGLES[p.t] + (d.max ? ' Compte tes coups dans ta tête avant de jouer.' : d.but === 'promotion' ? ' Suis chaque chemin avec ton doigt.' : ' Regarde les cases marquées : laquelle t’approche d’une étoile ?');
+      }
+      if (texte) { parler(d.titre, texte, 'bien'); son.touche(); if (age === '4') dire(texte); return; }
+    }
     if (d.type === 'trouve') { J.indices++; var b = $('cartes').querySelector('[data-t="' + J.m.cible + '"]'); if (b) b.classList.add('appel'); return; }
     if (J.bloque || J.pense) return;
     J.indices++;
@@ -632,8 +650,8 @@
     var pos = J.s;
     function montre(m) {
       if (!m || J.s !== pos || J.bloque || J.fini) return;
-      if (J.indices === 1 && d.type !== 'solo' && d.type !== 'partie') { anneau(m.de, true); animer(m.de, 'joie'); parler(d.titre, 'Un indice : c’est ' + D.NOMS[m.t] + ' qui doit jouer.', 'bien'); }
-      else { fleche(m.de, m.a, true); J.sel = m.de; majCases(); if (d.type !== 'solo' || age !== '4') parler(d.titre, 'Un indice : essaie ce coup.', 'bien'); }
+      if (J.montre !== pos && d.type !== 'solo') { J.montre = pos;  anneau(m.de, true); animer(m.de, 'joie'); parler(d.titre, 'Un indice : c’est ' + D.NOMS[m.t] + ' qui doit jouer.', 'bien'); }
+      else { fleche(m.de, m.a, true); J.sel = m.de; majCases(); parler(d.titre, age === '4' ? 'Regarde la flèche : touche la case au bout !' : 'Un indice : essaie ce coup.', 'bien'); if (age === '4') dire($('texte').textContent); }
       son.touche();
     }
     // les recherches longues (le plus court chemin, le meilleur coup de la partie) avancent par tranches
@@ -643,7 +661,7 @@
     else if (d.type === 'partie') { if (J.s.tour === 'w') reflechir(E.penser(J.s, 3, function () { return 0; }), function (r) { montre(r.coup); }); }
     else montre(E.coups(J.s).filter(function (c) { return D.juger(d.type, J.s, c).ok; })[0]);
   }
-  $('indice').addEventListener('click', function () { audio(); montrerIndice(); });
+  $('indice').addEventListener('click', function () { audio(); montrerIndice(true); });
   $('recommencer').addEventListener('click', function () { if (!J || tropTot()) return; audio(); $('voile').hidden = true; chargerManche(false); son.pose(); });
 
   // ---------- réussir ----------
@@ -653,7 +671,7 @@
     plusTard(mancheSuivante, delai || 1700);
   }
   function mancheSuivante() {
-    if (J.manche < J.manches.length - 1) { J.manche++; chargerManche(true); }
+    if (J.manche < J.manches.length - 1) { J.manche++; chargerManche(true, true); }
     else reussi();
   }
   function confettis() {
@@ -662,7 +680,7 @@
     for (var k = 0; k < 30; k++) h += '<i style="left:' + (Math.random() * 100) + '%;background:' + couleurs[k % 5] + ';animation-duration:' + (1.6 + Math.random() * 1.6) + 's;animation-delay:' + (Math.random() * 0.5) + 's"></i>';
     f.innerHTML = h; plusTard(function () { f.innerHTML = ''; }, 3800);
   }
-  var FELICITE = ['Bravo !', 'Super !', 'Magnifique !', 'Bien joué !', 'Champion !'];
+  var FELICITE = ['Bravo !', 'Super !', 'Magnifique !', 'Bien joué !', 'Formidable !'];
   function reussi(titre, texte) {
     var i = J.i, d = J.defi, dernier = i === D[age].length - 1, adresse = '';
     J.fini = true;
@@ -701,7 +719,8 @@
     $('refaire').querySelector('.mot').textContent = revanche ? 'Revanche' : d2(J.defi.type);
     $('voile').hidden = false; tEcran = Date.now();
     if (revanche) son.doute(); else { son.fete(); confettis(); }
-    if (age === '4') dire(titre + ' ' + texte + (retiens ? ' ' + retiens : ''));
+    texteCarton = titre + ' ' + texte + (retiens ? ' ' + retiens : '') + (age !== '4' ? '' : adresse ? ' Touche les cartes pour ouvrir ton paquet !' : dernier ? '' : ' Touche la flèche pour continuer.');
+    if (age === '4') dire(texteCarton, J.defi.type === 'trouve');
     var cible = revanche || dernier ? $('refaire') : $('suivant'); try { cible.focus({ preventScroll: true }); } catch (e) { /* rien */ }
   }
   function d2(type) { return type === 'partie' ? 'Rejouer' : 'Refaire'; }
@@ -712,7 +731,11 @@
   // ---------- boutons de la barre, accueil ----------
   function majSon() { var b = $('son'); b.setAttribute('aria-pressed', String(!memo.son)); b.setAttribute('aria-label', memo.son ? 'Couper le son' : 'Remettre le son'); majRedire(); }
   $('son').addEventListener('click', function () { memo.son = !memo.son; garder(); majSon(); if (memo.son) { audio(); son.bon(); } else taire(); });
-  $('redire').addEventListener('click', function () { if (J) { audio(); dire(J.defi.type === 'partie' || J.bloque ? $('texte').textContent : consigne().voix); } });
+  $('redire').addEventListener('click', function () { 
+    audio();
+    var bulle = $('texte').textContent;
+    dire(!J ? texteEcran() : !$('voile').hidden ? texteCarton : !$('promo').hidden ? 'Choisis ce que devient ton pion.' : J.defi.type === 'partie' || J.bloque ? bulle : consigne().voix + ($('bulle').className ? ' ' + bulle : ''));
+  });
   $('maison').addEventListener('click', function () { allerCarte(); });
   $('changer').addEventListener('click', function () { if (!tropTot()) reculer('carte', function () { montrer('accueil'); }); });
   $('etapes').addEventListener('click', function (ev) { var b = ev.target.closest('.pas'); if (b && !b.disabled && !tropTot()) { audio(); lancer(+b.dataset.defi, 'entre'); } });
@@ -722,11 +745,12 @@
   window.addEventListener('pagehide', taire);
   // onglet caché, tablette en veille : la voix se tait
   document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   majSon();
   // au chargement : l'écran de l'entrée d'historique en cours (page rechargée en plein jeu), sinon l'accueil
   var depart = etatHisto();
   if (depart && depart.ecran && depart.ecran !== 'accueil') afficher(depart); else { noter({ ecran: 'accueil' }, true); montrer('accueil'); }
-  tEcran = 0;
+  tEcran = 0; pret = true;
 
   // pour les essais automatiques : lire l'état du jeu sans rien changer
   window.RoyaumeEchecs = { etat: function () { return J; }, age: function () { return age; }, memo: function () { return memo; },

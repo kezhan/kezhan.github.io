@@ -211,6 +211,19 @@ const son = {
   garde() { [5, 6, 7].forEach((g, i) => cloche(GAMME[g], i * .09, .09)); souffle(.1, .7, 900, 5000, .05); },
 };
 
+/* ---------- La voix : à 4 ans on ne lit pas, tout ce qui compte est dit (à 7 ans, on lit) ---------- */
+let consigne = '';
+const taire = () => { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* pas de voix */ } };
+function parler(texte) {
+  if (!memo.son || age !== 4 || !texte || !window.speechSynthesis) return;
+  try { taire(); const u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; u.rate = .92; u.pitch = 1.08; speechSynthesis.speak(u); } catch (e) { /* pas de voix : les images suffisent */ }
+}
+function demander(texte) { consigne = age === 4 ? texte : ''; $('#btn-dire').hidden = !consigne || !window.speechSynthesis; parler(consigne); }   // la consigne de l'écran, que le bouton « bulle » répète
+addEventListener('pagehide', taire);
+document.addEventListener('visibilitychange', () => {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+  if (document.hidden) { taire(); if (AC && AC.state === 'running') AC.suspend(); } else if (AC && AC.state === 'suspended') AC.resume();
+});
+
 /* ---------- La neige : des points, et les flocons de l'enfant ---------- */
 const neige = { cv: $('#neige'), points: [], gros: [], images: [], w: 0, h: 0, fixe: false };
 const hasard = (a, b) => a + Math.random() * (b - a);
@@ -355,7 +368,7 @@ function aller(nom, arg) {
   for (const k in ecrans) $('#ecran-' + k).hidden = k !== nom;
   courant = ecrans[nom]; courant.nom = nom; courant.sale = true;
   $('#lien-jeux').hidden = nom !== 'accueil'; $('#btn-retour').hidden = nom === 'accueil';
-  centreBarre.innerHTML = '';
+  centreBarre.innerHTML = ''; taire(); demander('');
   for (const id of ['hub', 'atelier']) $('#ecran-' + id).classList.toggle('sans-texte', age === 4);
   courant.entrer && courant.entrer(arg);
   change = performance.now();
@@ -364,7 +377,8 @@ function aller(nom, arg) {
 addEventListener('click', e => { if (e.timeStamp - change < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
 $('#btn-retour').addEventListener('click', () => { son.clic(); aller(courant.nom === 'hub' ? 'accueil' : 'hub'); });
 function majSon() { $('#ico-son').setAttribute('href', memo.son ? '#i-son' : '#i-muet'); $('#btn-son').setAttribute('aria-pressed', memo.son); $('#btn-son').setAttribute('aria-label', memo.son ? 'Couper le son' : 'Remettre le son'); }
-$('#btn-son').addEventListener('click', () => { memo.son = !memo.son; noter(); majSon(); son.clic(); });
+$('#btn-son').addEventListener('click', () => { memo.son = !memo.son; noter(); majSon(); son.clic(); if (!memo.son) taire(); });
+$('#btn-dire').addEventListener('click', () => parler(consigne));
 
 /* Accueil : un flocon se déplie tout seul */
 const HEROS = [[9, 'neige'], [7, 'glace'], [5, 'or'], [8, 'neige'], [6, 'rose']];
@@ -412,6 +426,7 @@ const Hub = {
     const adresse = paquet(age), lien = $('#hub-paquet');          // un paquet attend aussi l'enfant qui avait tout fini avant
     lien.hidden = !adresse; if (adresse) lien.href = adresse;
     this.statique();
+    demander(adresse ? 'Bravo\u00a0! Tu as tout réussi. Un paquet de cartes t’attend\u00a0!' : 'Touche une boule pour jouer, ou le grand papier pour découper un flocon.');
     if (fini || adresse) setTimeout(() => { son.bravo(); feter(innerWidth / 2, innerHeight * .4, 90); if (adresse) setTimeout(() => son.garde(), 700); }, 350);
   },
   statique() {
@@ -538,7 +553,7 @@ const Miroir = {
       b.append(document.createElement('canvas')); b.addEventListener('click', () => this.choisir(o, b)); zone.append(b);
     });
     $('#miroir-suivant').hidden = true; $('.miroir').classList.remove('attend');
-    this.statique();
+    this.statique(); demander('Il manque un trou de ce côté. Touche le morceau qui va faire pareil des deux côtés.');
   },
   statique() {
     document.querySelectorAll('#miroir-choix .piece').forEach(b => {
@@ -556,7 +571,8 @@ const Miroir = {
     son.clic(); this.o = o; this.bouton = b; this.etat = 'pose'; this.t0 = 0; b.classList.add('choisie'); $('.miroir').classList.add('attend');
     this.juste = ecart(specMiroir(this.i, 0), specMiroir(this.i, o)); this.pose = false;
   },
-  phase(etat, t) { this.etat = etat; this.t0 = t; },
+  phase(etat, t) { this.etat = etat; this.t0 = t; this.annonce = false; },
+  annoncer(bon) { this.annonce = true; bon ? son.bravo() : son.oups(); parler(bon ? 'Bravo\u00a0! C’est pareil des deux côtés. Touche le gros bouton jaune pour continuer.' : 'Regarde ce qui clignote\u00a0: ce n’est pas pareil. Essaie un autre morceau.'); },
   dessiner(t) {
     const [c, w, h] = ajuster($('#miroir-scene')), v = vueOuverte(w, h * .9, .9); v.y = h * .54;
     const k = Math.min(8, v.s * DPR);
@@ -567,8 +583,8 @@ const Miroir = {
     if (this.etat === 'pose') {
       halo = true;
       if (dt >= .45 || calme) { this.pose = true; this.sprites(k); son.pop(); this.phase(calme ? 'tenu' : 'plie', t); if (!calme) setTimeout(() => son.pli(2), 250); }
-    } else if (this.etat === 'plie') { const q = borne((dt - .3) / .75, 0, 1); pli = -Math.cos(Math.PI * doux(q)); if (q >= 1) { this.phase('tenu', t); bon ? son.bravo() : son.oups(); } }
-    else if (this.etat === 'tenu') { pli = calme ? -1 : 1; montreDiff = !bon; lueur = bon ? 1 : 0; if (calme && dt < .05) bon ? son.bravo() : son.oups(); if (dt > (bon ? 1 : 2.3)) this.phase('deplie', t); }
+    } else if (this.etat === 'plie') { const q = borne((dt - .3) / .75, 0, 1); pli = -Math.cos(Math.PI * doux(q)); if (q >= 1) { this.phase('tenu', t); this.annoncer(bon); } }
+    else if (this.etat === 'tenu') { pli = calme ? -1 : 1; montreDiff = !bon; lueur = bon ? 1 : 0; if (calme && !this.annonce) this.annoncer(bon); if (dt > (bon ? 1 : 2.3)) this.phase('deplie', t); }
     else if (this.etat === 'deplie') {
       const q = calme ? 1 : borne(dt / .65, 0, 1); pli = Math.cos(Math.PI * doux(q));
       if (q >= 1) {
@@ -628,6 +644,7 @@ const At = {
         `<path d="M0 0V-15A15 15 0 0 1 ${p[0].toFixed(2)} ${p[1].toFixed(2)}z" fill="#f6c85f" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><g stroke="currentColor" stroke-width="1.1" stroke-dasharray="2 2" stroke-opacity=".8">${lignes}</g></svg></button>`; }).join('');
     $('#teintes').innerHTML = Object.keys(TEINTES).map(k => `<button type="button" class="teinte" data-t="${k}" aria-label="Papier ${k}" aria-pressed="${k === this.teinte}" style="background:radial-gradient(circle at 35% 30%, ${TEINTES[k][0]}, ${TEINTES[k][1]})"></button>`).join('');
     this.etat = 'plie'; this.panneaux(); this.refaire();
+    demander('Touche le papier pour faire des trous. Puis touche le gros bouton jaune pour le déplier.');
   },
   panneaux() { $('#at-plie').hidden = this.etat !== 'plie'; $('#at-ouvert').hidden = this.etat !== 'ouvert'; $('#at-annuler').disabled = !this.cuts.length; $('#at-deplier').classList.toggle('calme', !this.cuts.length); },
   refaire() { this.k = 0; this.masque = null; this.S = null; this.compo = null; this.sale = true; },
@@ -706,7 +723,7 @@ const At = {
       const dt = (t - this.t0) / 1000, prog = this.sens > 0 ? (dt - .15) / .8 : tot - dt / .3;
       if (this.sens > 0) { const pas = Math.floor(prog); if (pas > this.pas && pas < tot && prog >= 0) { this.pas = pas; son.pli(pas * 2); } }
       deplier(c, this.S, prog, v0, v1);
-      if (this.sens > 0 && prog >= tot + .1) { this.etat = 'ouvert'; this.t0 = t; this.panneaux(); son.bravo(); feter(...centre(cv), 30); $('#at-garder').disabled = false; $('#at-garder').focus({ preventScroll: true }); }
+      if (this.sens > 0 && prog >= tot + .1) { this.etat = 'ouvert'; this.t0 = t; this.panneaux(); son.bravo(); feter(...centre(cv), 30); $('#at-garder').disabled = false; parler('Oh, le beau flocon\u00a0! Touche le cœur pour le garder.'); $('#at-garder').focus({ preventScroll: true }); }
       if (this.sens < 0 && prog <= 0) { this.etat = 'plie'; this.panneaux(); this.sale = true; }
       return;
     }
@@ -766,6 +783,7 @@ function ouvrirGalerie() {
   const g = $('#galerie-grille'); g.innerHTML = ''; g.classList.remove('tri'); $('#galerie-tri').setAttribute('aria-pressed', 'false');
   $('#galerie-vide').hidden = memo.flocons.length > 0; $('#galerie-tri').hidden = !memo.flocons.length;
   $('#galerie').hidden = false;
+  if (!memo.flocons.length) parler('Pas encore de flocon. Découpes-en un, puis touche le cœur pour le garder.');
   memo.flocons.forEach((f, i) => {
     const d = document.createElement('div'), cv = document.createElement('canvas'), b = document.createElement('button'); d.className = 'case'; b.type = 'button';
     b.setAttribute('aria-label', `Jeter le flocon ${i + 1}`); b.innerHTML = '<svg><use href="#i-croix"/></svg>';

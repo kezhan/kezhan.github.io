@@ -16,6 +16,21 @@ const bulle = page => page.evaluate(() => document.getElementById('bulle').hidde
 const pointTerre = page => page.evaluate(() => { const m = __globe.monde, v = m.vue; for (let r = 0; r < 0.8; r += 0.08) for (let a = 0; a < 6.3; a += 0.4) { const x = v.cx + Math.cos(a) * r * v.rayonPx, y = v.cy + Math.sin(a) * r * v.rayonPx, h = m.viser(x, y); if (!h.dehors && !h.animal && m.lieu(h.lat, h.lon) < 10 && m.lieu(h.lat + 2, h.lon) < 10 && m.lieu(h.lat - 2, h.lon + 2) < 10 && document.elementFromPoint(x, y).id === 'toile') return [x, y]; } return null; });
 
 const essais = {
+  async 'un pays enclavé : le Lesotho n’est pas l’Afrique du Sud'() {
+    const { nav, page, doigts, soucis } = await ouvrir(1180, 820);
+    await accueil(page, '?q=2&age=7&m=4'); await pause(1500);
+    const reponse = async (lat, lon) => {
+      await page.evaluate(([la, lo]) => __globe.monde.voir(la, lo, 0.1, 2.2), [lat, lon]); await pause(700);
+      const p = await page.evaluate(([la, lo]) => { const e = __globe.monde.ecran(la, lo, 1); return [e.x, e.y]; }, [lat, lon]);
+      await doigts.toucher(p[0], p[1]); await pause(500);
+      const t = await bulle(page); await pause(2500); return t;
+    };
+    const l = await reponse(-29.6, 28.2), a = await reponse(-28.5, 23.5);
+    verifie(/Lesotho/.test(l) && !/Afrique du Sud/.test(l), 'toucher le Lesotho : « ' + l + ' »');
+    verifie(/Afrique du Sud/.test(a), 'toucher l’Afrique du Sud : « ' + a + ' »');
+    verifie(!soucis.length, 'aucune erreur (' + soucis.join(' ; ') + ')');
+    await nav.close();
+  },
   async 'doigts : un toucher qui tremble, un appui long, un glissé'() {
     const { nav, page, doigts, soucis } = await ouvrir(1180, 820);
     await accueil(page, '?q=2&age=4&m=1'); await pause(1500);

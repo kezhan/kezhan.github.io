@@ -132,11 +132,13 @@
 
   /* ---------- Les écrans ---------- */
   let ecran = 'accueil', enCours = null, epAffichee = '';
+  let question = '';   // la question de l'étape en cours, quand elle s'ajoute à la consigne : elle est dite à voix haute, elle aussi
+  const parole = () => { const c = enCours.dit || enCours.consigne; return question ? c + ' ' + question : c; };
   function montrer(nom) {
     ecran = nom; document.body.dataset.ecran = nom; document.body.dataset.age = age;
     ['accueil', 'machine', 'jeu'].forEach(e => { $('#' + e).hidden = e !== nom; });
     $('#lien-jeux').hidden = nom === 'jeu'; $('#btn-machine').hidden = nom !== 'jeu';
-    $('#btn-age').hidden = nom !== 'machine'; $('#btn-carnet').hidden = nom === 'accueil';
+    $('#btn-age').hidden = nom !== 'machine'; $('#btn-carnet').hidden = nom === 'accueil'; $('#reecouter').hidden = nom !== 'machine' || age !== '4' || !window.speechSynthesis;
     if (nom !== 'jeu') { $('#barre-centre').textContent = ''; document.body.dataset.ep = ''; }
     if (nom === 'jeu') ajuster();
   }
@@ -155,6 +157,8 @@
       '<span class="hublot-mini">' + SC.scene(e.id, { mini: 1 }) + '<span class="verrou" hidden>' + D.icone('cadenas') + '</span><span class="tampon-mini" hidden>Visité</span></span>' +
       '<span class="epoque-nom">' + e.nom + '</span><span class="epoque-quand">' + e.quand + '</span></button><div class="pastilles"></div></div>').join('');
   }
+  let ditMachine = '';
+  $('#reecouter').onclick = () => { sons.clic(); dire(ditMachine); };
   function machine(parle) {
     toutArreter(); enCours = null; preparerEpoques(); montrer('machine'); couvrir();
     const tout = EP.every(e => epFinie(e.id));
@@ -166,7 +170,7 @@
       $('.verrou', el).hidden = ouverte; $('.tampon-mini', el).hidden = !finie;
       $('.pastilles', el).innerHTML = ms.map((m, k) => { const libre = ouverte && (k === 0 || estFait(ms[k - 1])); return '<button class="pastille' + (estFait(m) ? ' faite' : '') + (m === prochaine && ouverte ? ' prochaine' : '') + '" data-mission="' + m.id + '"' + (libre ? '' : ' disabled') + ' aria-label="Mission ' + (k + 1) + '\u00a0: ' + m.titre + (estFait(m) ? ' (réussie)' : '') + '">' + (estFait(m) ? '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : (k + 1)) + '</button>'; }).join('');
     });
-    if (parle && age === '4') plusTard(() => dire(tout ? 'Tu as visité toutes les époques\u00a0! Tu peux rejouer.' : 'Où allons-nous\u00a0? Touche une époque.'), 300);
+    if (parle && age === '4') plusTard(() => dire(ditMachine = tout ? 'Tu as visité toutes les époques\u00a0! Tu peux rejouer.' : 'Où allons-nous\u00a0? Touche une époque.'), 300);
   }
   $('#epoques').addEventListener('click', e => {
     const p = e.target.closest('.pastille'), b = e.target.closest('.epoque-bouton');
@@ -195,7 +199,7 @@
     })(t0);
     // minuteries à part : lancer() arrête toutes les autres
     setTimeout(() => { if (n !== voyageN) return; $('#fin').hidden = true; puis(); v.classList.add('arrive'); }, T * .8);
-    setTimeout(() => { if (n !== voyageN) return; v.hidden = true; Vortex.arreter(); couvrir(); if (age === '4' && enCours) dire(enCours.dit || enCours.consigne); }, T + (VITE ? 0 : 450));
+    setTimeout(() => { if (n !== voyageN) return; v.hidden = true; Vortex.arreter(); couvrir(); if (age === '4' && enCours) dire(parole()); }, T + (VITE ? 0 : 450));
   }
 
   /* ---------- La scène et ses objets ---------- */
@@ -248,7 +252,7 @@
   /* ---------- Lancer une mission ---------- */
   function lancer(m) {
     toutArreter(); cacherAide(); Fete.vider(); $('#fin').hidden = true;
-    enCours = m; const ep = epDe(m.ep); verrou = false; surObjet = null;
+    enCours = m; question = ''; const ep = epDe(m.ep); verrou = false; surObjet = null;
     montrer('jeu'); document.body.dataset.ep = m.ep;
     if (epAffichee !== m.ep || !$('.scene', hublot)) { hublot.innerHTML = SC.scene(m.ep) + '<div class="aide" id="aide-scene" hidden></div>'; epAffichee = m.ep; }
     viderObjets();
@@ -259,9 +263,9 @@
     ajuster(); JEUX[m.type](m, ep); ajuster(); couvrir();
     // le deuxième toucher d'un double toucher sur « Mission suivante » ne doit pas tomber sur la nouvelle mission
     const j = $('#jeu'); j.classList.add('depart'); clearTimeout(tDepart); tDepart = setTimeout(() => j.classList.remove('depart'), 350);
-    if (age === '4' && $('#voyage').hidden) plusTard(() => dire(m.dit || m.consigne), 350);
+    if (age === '4' && $('#voyage').hidden) plusTard(() => dire(parole()), 350);
   }
-  $('#redire').onclick = () => { if (enCours) { sons.clic(); dire(enCours.dit || enCours.consigne); } };
+  $('#redire').onclick = () => { if (enCours) { sons.clic(); dire(parole()); } };
 
   const JEUX = {};
 
@@ -330,7 +334,8 @@
     $('#tableau-dedans').innerHTML = '<div class="habille"><div class="mannequin" id="mannequin"></div><div class="choix-zone"><h3 id="q-habille"></h3><div class="choix" id="choix"></div></div></div>';
     const dessiner = () => { $('#mannequin').innerHTML = D.perso(tenue); };
     const etape = () => {
-      const e = m.etapes[k]; pions(k, m.etapes.length); $('#q-habille').textContent = e.q;
+      const e = m.etapes[k]; pions(k, m.etapes.length); $('#q-habille').textContent = e.q; question = e.q;
+      if (k && age === '4') dire(e.q);   // à 4 ans, on ne sait pas lire la question
       $('#choix').innerHTML = melange(e.choix).map(id => '<button class="carte piece p-' + e.partie + '" data-id="' + id + '">' + D.piece(e.partie, id) + '</button>').join('');
       $$('#choix .carte').forEach(b => { b.onclick = () => {
         const id = b.dataset.id;
@@ -452,7 +457,7 @@
       (suivante ? '<button class="petit" id="fin-machine">La machine</button>' : '') + (age === '7' ? '<button class="petit" id="fin-carnet">Mon carnet</button>' : '') + '</div></div>';
     f.hidden = false; f.className = 'voile ouvert'; couvrir();
     sons.fanfare(); plusTard(() => { if (tampon) sons.tampon(); Fete.lancer(tampon ? 150 : 80); }, 700);
-    if (age === '4') plusTard(() => dire('Bravo\u00a0! ' + m.note + (tampon ? ' Tu gagnes le tampon\u00a0: ' + ep.court + '.' : '')), 900);
+    if (age === '4') plusTard(() => dire('Bravo\u00a0! ' + m.note + (tampon ? ' Tu gagnes le tampon\u00a0: ' + ep.court + '.' : '') + ' Touche le gros bouton pour continuer.'), 900);
     $('#fin-suite').onclick = () => { sons.clic(); if (suivante) { Fete.vider(); if (suivante.ep === m.ep) lancer(suivante); else voyager(epDe(suivante.ep), () => lancer(suivante)); } else { fermerFin(); machine(true); } };
     const fm = $('#fin-machine'); if (fm) fm.onclick = () => { sons.clic(); fermerFin(); machine(true); };
     const fc = $('#fin-carnet'); if (fc) fc.onclick = () => { sons.clic(); ouvrirCarnet(ep.id); };
@@ -477,11 +482,12 @@
 
   /* ---------- La barre ---------- */
   $('#btn-carnet').onclick = () => { sons.clic(); ouvrirCarnet(enCours && enCours.ep); };
-  $('#btn-machine').onclick = () => { sons.clic(); fermerFin(); machine(false); };
+  $('#btn-machine').onclick = () => { sons.clic(); fermerFin(); machine(true); };
   $('#btn-age').onclick = () => { sons.clic(); accueil(); };
   const majSon = () => { const b = $('#btn-son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); };
   $('#btn-son').onclick = () => { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else sons.clic(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) taire(); else { Fete.reprendre(); Vortex.reprendre(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   window.addEventListener('pagehide', taire);
 
   /* ---------- Départ ---------- */

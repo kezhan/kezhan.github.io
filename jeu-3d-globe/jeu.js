@@ -8,7 +8,7 @@
  */
 import { creerMonde, webglPossible, ecart } from './monde.js';
 import { PAYS, FLEUVES } from './terre.js';
-import { MISSIONS, LIEUX, NOMS_PAYS, NOMS_FLEUVES, ANIMAUX, ouVit, AFRIQUE, AMNORD } from './donnees.js';
+import { MISSIONS, LIEUX, NOMS_PAYS, ENCLAVES, NOMS_FLEUVES, ANIMAUX, ouVit, AFRIQUE, AMNORD } from './donnees.js';
 
 const $ = id => document.getElementById(id);
 const calme = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -86,6 +86,7 @@ function choisirVoix() {
   const v = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang));
   voix = v.find(x => /fr[-_]FR/i.test(x.lang) && x.localService) || v.find(x => /fr[-_]FR/i.test(x.lang)) || v[0] || null;
 }
+const puisContinue = () => age === 4 ? ' Touche le bouton pour continuer.' : '';   // le bouton « Continuer » ne se lit pas à 4 ans
 function dire(texte, force) {
   if (!force && age !== 4) return;       // les grands lisent ; le bouton haut-parleur lit pour eux s'ils le demandent
   if (garde.muet || !window.speechSynthesis || !texte) return;
@@ -148,7 +149,9 @@ function dansAnneau(a, lat, lon) {
   }
   return dedans;
 }
+const enclaveDe = (lat, lon) => ENCLAVES.find(e => dansAnneau(e.contour, lat, lon));
 function paysDe(lat, lon) {
+  if (enclaveDe(lat, lon)) return null;
   for (const id in PAYS) for (const a of PAYS[id]) if (dansAnneau(a, lat, lon)) return id;
   return null;
 }
@@ -195,7 +198,8 @@ function estBon(c, h) {
 }
 function decrire(h) {
   if (h.animal) return {nom: ANIMAUX.find(a => a.id === h.animal).nom};
-  const p = paysDe(h.lat, h.lon);
+  const p = paysDe(h.lat, h.lon), enclave = age === 7 && enclaveDe(h.lat, h.lon);
+  if (enclave) return {nom: enclave.nom};
   if (p && age === 7) return NOMS_PAYS[p];
   if (age === 7) for (const id in FLEUVES) if ((etape && etape.cible && etape.cible.g === 'fleuve') && versLigne(FLEUVES[id], h.lat, h.lon) <= 2.4) return {nom: NOMS_FLEUVES[id]};
   return LIEUX[h.code] || {nom: 'la mer'};
@@ -347,7 +351,7 @@ function reussir(h) {
   arrive.then(() => attendre(dernier ? 500 : 150)).then(() => {
     if (ecran !== 'jeu' || etape == null || j !== jeton) return;      // on est parti ailleurs pendant le vol de l'avion
     if (dernier) finMission(etape.bravo);
-    else { bulle(etape.bravo, {bravo: true, suite: etapeSuivante}); dire(etape.bravo); }
+    else { bulle(etape.bravo, {bravo: true, suite: etapeSuivante}); dire(etape.bravo + puisContinue()); }
   });
 }
 
@@ -368,7 +372,7 @@ function ouvrirQuiz() {
       if (ch.ok) {
         b.classList.add('oui'); sons.bravo();
         [...boite.children].forEach(x => { if (x !== b) { x.disabled = true; x.hidden = true; } });
-        a.textContent = typo(etape.bravo); a.classList.add('oui'); a.hidden = false; aRedire = etape.bravo; dire(etape.bravo);
+        a.textContent = typo(etape.bravo); a.classList.add('oui'); a.hidden = false; aRedire = etape.bravo; dire(etape.bravo + puisContinue());
         $('qSuite').hidden = false; $('qSuite').focus({preventScroll: true});
       } else {
         b.classList.add('non'); b.disabled = true; erreurs++; sons.oups();
@@ -420,7 +424,7 @@ function finMission(texte) {
   const f = $('tampon'); f.hidden = false; f.classList.remove('frappe'); void f.offsetWidth; f.classList.add('frappe');
   $('tSuite').focus({preventScroll: true});
   sons.fete(); plusTard(sons.tampon, calme ? 0 : 420);
-  aRedire = t; dire(t);
+  aRedire = t; dire(t + puisContinue());
   $('tSuite').onclick = () => {
     sons.clic(); f.hidden = true; taire();
     if (tout && !deja) finir();
@@ -452,7 +456,7 @@ function ouvrirPasseport() {
   });
   ecrire('pCompte', faites(age) + ' / ' + MISSIONS[age].length);
   $('pLecture').textContent = 'Touche une mission pour la jouer ou la rejouer.';
-  $('passeport').hidden = false; $('pFermer').focus({preventScroll: true});
+  $('passeport').hidden = false; $('pFermer').focus({preventScroll: true}); dire($('pLecture').textContent);
 }
 function fermerPasseport() { $('passeport').hidden = true; taire(); }
 
@@ -563,6 +567,7 @@ function brancher() {
   document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => demarrer(+b.dataset.age)));
   $('redire').onclick = () => { audio(); dire(aRedire, true); };
   $('bPasseport').onclick = ouvrirPasseport;
+  $('qRedire').onclick = $('tRedire').onclick = () => { audio(); dire(aRedire, true); }; $('pRedire').onclick = () => { audio(); dire($('pLecture').textContent, true); };
   $('pFermer').onclick = fermerPasseport;
   $('passeport').addEventListener('click', e => { if (e.target === $('passeport')) fermerPasseport(); });
   $('bAide').onclick = demanderAide;

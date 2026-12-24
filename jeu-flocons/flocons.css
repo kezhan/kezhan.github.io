@@ -254,8 +254,9 @@ h1 span { color: var(--or); }
   .age i { font-size: 14px; } .age span { font-size: 20px; }
   .chemin { gap: 6px; }
   #lien-jeux span { display: none; } #lien-jeux { padding: 0 12px; }
-  #barre-centre { gap: 8px; font-size: 19px; white-space: nowrap; }   /* « Défi 10 » et ses dix points sur une seule ligne */
+  #barre-centre { gap: 12px; font-size: 18px; white-space: nowrap; }   /* « Défi 10 » et ses dix points sur une seule ligne */
   .points { gap: 4px; } .points i { width: 10px; height: 10px; }
+  .outils { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
   .paquet { min-height: 56px; } .bouton.paquet svg:first-child { width: 44px; height: 44px; }
 }
 /* Téléphone couché */
@@ -270,6 +271,8 @@ h1 span { color: var(--or); }
   .bouton.petit { min-height: 44px; font-size: 15px; }
   .groupe { gap: 7px; } .pli { min-height: 44px; } .pli svg { max-height: 44px; }
   .outils { --o: 48px; gap: 6px; } .outil { border-radius: 16px; }
+  .choix { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }      /* les pliages côte à côte : deux fois plus grands, on voit leurs découpes */
+  .pliage:nth-child(3):last-child { grid-column: auto; justify-self: stretch; width: auto; }
   .carte-atelier i { display: none; } .suite { min-height: 48px; padding-top: 4px; }
   #hub-galerie { min-height: 52px; } #hub-galerie canvas { width: 36px; height: 36px; }
 }

@@ -20,7 +20,7 @@ const textes = [];
 })(F, 'Foret');
 const mal = textes.filter(([, t]) => /'/.test(t) || /[^ ][?!;]/.test(t) || /[^ \d]:/.test(t) || / [,.]/.test(t) || /  /.test(t));
 dire(!mal.length, textes.length + ' phrases : apostrophes courbes, espace avant ? ! : ;', mal.map(m => m.join(' → ')).join(' | '));
-const phrases = textes.filter(([ou]) => /bravo|faits|aide|pourquoi|autres|question$/.test(ou)).filter(([, t]) => !/[.!?]$/.test(t));
+const phrases = textes.filter(([ou]) => /bravo|faits|aide|piste|conseil|pourquoi|autres|question$/.test(ou)).filter(([, t]) => !/[.!?]$/.test(t));
 dire(!phrases.length, 'chaque phrase dite finit par un point, un ! ou un ?', phrases.map(m => m.join(' → ')).join(' | '));
 
 ['4', '7'].forEach(age => {
@@ -62,7 +62,7 @@ dire(!phrases.length, 'chaque phrase dite finit par un point, un ! ou un ?', phr
       const ids = q.bacs.map(b => b.id);
       faux(new Set(ids).size !== ids.length, 'cases en double');
       faux(new Set(q.cartes.map(c => c.a)).size !== q.cartes.length, 'animal en double');
-      q.cartes.forEach(c => { faux(!a(c.a), 'carte sans dessin : ' + c.a); faux(!ids.includes(c.bac), 'case inconnue : ' + c.bac); faux(!c.aide, 'carte sans explication : ' + c.a); });
+      q.cartes.forEach(c => { faux(!a(c.a), 'carte sans dessin : ' + c.a); faux(!ids.includes(c.bac), 'case inconnue : ' + c.bac); faux(!c.aide, 'carte sans explication : ' + c.a); faux(!c.piste || /hibern|migr|envol|afrique|dort |s’endort|tout froid/i.test(c.piste), 'première aide absente, ou qui donne la réponse : ' + c.a); });
       ids.forEach(id => faux(q.cartes.filter(c => c.bac === id).length < 2, 'la case ' + id + ' reçoit moins de deux animaux'));
       faux(!q.cartes.some(c => c.a === q.animal), 'l’animal de l’enquête n’est pas dans les cartes');
     } else faux(true, 'type inconnu : ' + q.type);

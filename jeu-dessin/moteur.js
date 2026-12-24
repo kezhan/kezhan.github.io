@@ -98,7 +98,8 @@
     var r = { just: j, part: p, ratio: LT / LM, ok: false, garde: false, raison: '' }, serre = Math.max(boite(M).l, boite(M).h) < 2.2 * tol;
     if (LU < Math.min(18, LM * 0.3)) { r.raison = 'rien'; return r; }
     if (r.ratio > (serre ? 3 : 2.3)) { r.raison = 'gribouille'; return r; }
-    if (j >= 0.8 && p >= (age === 4 ? 0.84 : 0.88) && (!serre || LT > 0.55 * LM)) { r.ok = r.garde = true; return r; }
+    if (j >= 0.8 && p >= (age === 4 ? 0.84 : 0.88) && (!serre || LT > 0.55 * LM) && (!M.ferme || LT > 0.62 * LM)) {   // une moitié de rond n'est pas encore un rond, même sur un petit écran
+      r.ok = r.garde = true; return r; }
     if (j >= 0.84 && p - p0 >= 0.1) { r.garde = true; r.raison = 'suite'; return r; }
     var c = cale(U, M);
     if (justesse(c.p, M, t) > 0.85 && part(M, c.p, t) > 0.85) r.raison = c.s > 1.35 ? 'petit' : c.s < 0.74 ? 'grand' : 'place';

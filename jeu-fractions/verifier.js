@@ -14,7 +14,7 @@ var erreurs = [], dites = {}, comptes = {}, NB = '\u00a0', GRAINES = 400, defisV
 function non(ou, quoi) { if (dites[quoi]) return; dites[quoi] = 1; if (erreurs.length < 80) erreurs.push(ou + ' : ' + quoi); }
 function somme(t) { return t.reduce(function (s, x) { return s + x; }, 0); }
 function proche(a, b) { return Math.abs(a - b) < 1e-9; }
-var DENS = [2, 3, 4, 6, 8];
+var DENS = [2, 3, 4, 6, 8], TOUS = [2, 3, 4, 5, 6, 8, 10, 12];      // TOUS : avec les grandes recettes
 
 /* ───────── les textes ───────── */
 function texte(ou, t) {
@@ -29,7 +29,7 @@ function texte(ou, t) {
   while ((m = re.exec(t))) {
     var q = /^(\d+)\/(\d+)$/.exec(m[1]);
     if (!q) non(ou, 'fraction mal écrite : ' + m[0]);
-    else if (DENS.indexOf(+q[2]) < 0 || +q[1] < 1 || +q[1] > 16) non(ou, 'fraction que la voix ne sait pas dire : ' + m[0]);
+    else if (TOUS.indexOf(+q[2]) < 0 || +q[1] < 1 || +q[1] > 16) non(ou, 'fraction que la voix ne sait pas dire : ' + m[0]);
   }
   var v = F.voix(t), h = F.html(t);
   if (/[{}]|\d\/\d|undefined/.test(v)) non(ou, 'la voix lirait mal « ' + v + ' »');
@@ -57,11 +57,16 @@ function texte(ou, t) {
     if (/'|[^\u00a0][?!:]/.test(a.nom)) non('ACT', 'typographie du nom : ' + a.nom);
   });
 });
-var tousIds = F.ACT[4].concat(F.ACT[7]).map(function (a) { return a.id; });
+(function () {
+  if (F.DES[4].length !== F.ACT[4].length || F.DES[7].length !== F.ACT[7].length + F.GRANDS.length) non('DES', 'un âge par activité');
+  [4, 7].forEach(function (a) { F.DES[a].forEach(function (x, i, t) { if (i && x <= t[i - 1]) non('DES', 'les âges doivent monter'); }); });
+  F.GRANDS.forEach(function (a) { if (!D.icone[a.id]) non('GRANDS', 'pas de vignette pour ' + a.id); if (!a.nom || a.nom.length > 30 || /'|[^\u00a0][?!:]/.test(a.nom)) non('GRANDS', 'nom : ' + a.nom); });
+})();
+var tousIds = F.ACT[4].concat(F.ACT[7], F.GRANDS).map(function (a) { return a.id; });
 if (tousIds.filter(function (x, i) { return tousIds.indexOf(x) !== i; }).length) non('ACT', 'un même nom d’activité aux deux âges');
 
 /* ───────── chaque défi, refait à part ───────── */
-var TYPES = { partage: 1, coupe: 1, choisir: 1, juste: 1, recompose: 1, garnir: 1, servir: 1, qcm: 1, ecrire: 1, comparer: 1, quantite: 1, addition: 1, bande: 1 };
+var TYPES = { partage: 1, coupe: 1, choisir: 1, juste: 1, recompose: 1, garnir: 1, servir: 1, qcm: 1, ecrire: 1, comparer: 1, quantite: 1, addition: 1, bande: 1, nombre: 1, calcul: 1 };
 function compte(t, v) { return t.filter(function (x) { return x === v; }).length; }
 function carteOk(ou, c) {
   if (c.f === 'rond') { if (!F.RONDS[c.sorte] || c.num < 1 || c.num > c.den || 24 % c.den) non(ou, 'carte ronde impossible ' + JSON.stringify(c)); }
@@ -74,11 +79,11 @@ function carteOk(ou, c) {
     else non(ou, 'mode de partage inconnu');
   } else non(ou, 'carte inconnue ' + JSON.stringify(c));
 }
-function controler(ou, d, age) {
-  var i, n, S;
+function controler(ou, d, age, dens) {
+  var i, n, S, DENS = dens || [2, 3, 4, 6, 8];
   if (!TYPES[d.type]) { non(ou, 'type inconnu ' + d.type); return; }
   comptes[d.type] = (comptes[d.type] || 0) + 1;
-  texte(ou, d.dit);
+  texte(ou, d.dit); if (d.plus) texte(ou + ' (voix)', d.plus);
   // le départ ne gagne pas, la solution gagne, les voisins perdent avec une aide
   var r0 = F.juge(d, F.init(d)); if (r0.ok) non(ou, 'le défi est gagné avant d’avoir joué ' + JSON.stringify(d));
   var sol = F.resoudre(d), r = F.juge(d, sol);
@@ -117,7 +122,7 @@ function controler(ou, d, age) {
       if (d.but === 'part') {
         var b = d.cartes[d.bon], v = b.num / b.den;
         if (proche(v, 1) && !/enti/.test(d.dit) || proche(v, 0.5) && !/moitié/.test(d.dit) || !proche(v, 1) && !proche(v, 0.5)) non(ou, 'la consigne ne va pas avec la bonne carte : ' + d.dit);
-        if (d.dit.indexOf(F.RONDS[b.sorte].la) < 0 && d.dit.indexOf(F.RONDS[b.sorte].de) < 0) non(ou, 'la consigne ne nomme pas le bon plat : ' + d.dit);
+        if (d.dit.indexOf(F.RONDS[b.sorte].la) < 0 && d.dit.indexOf(F.RONDS[b.sorte].dela) < 0) non(ou, 'la consigne ne nomme pas le bon plat : ' + d.dit);
         if (d.cartes.filter(function (c) { return c.sorte === b.sorte && proche(c.num / c.den, v); }).length !== 1) non(ou, 'deux cartes identiques');
       }
       var vues = d.cartes.map(function (c) { return JSON.stringify(c); });
@@ -161,8 +166,29 @@ function controler(ou, d, age) {
       if (d.choix.length < 3) non(ou, 'il faut au moins trois réponses');
       var bons = d.choix.filter(function (c) { return proche(c[0] / c[1], d.num / d.den); });
       if (bons.length !== 1 || d.choix[d.bon][0] !== d.num || d.choix[d.bon][1] !== d.den) non(ou, 'une seule bonne réponse attendue ' + JSON.stringify(d.choix));
-      d.choix.forEach(function (c) { if (c[0] < 1 || c[0] > c[1] || DENS.indexOf(c[1]) < 0) non(ou, 'réponse proposée illisible ' + c); });
+      d.choix.forEach(function (c) { if (c[0] < 1 || c[0] > c[1] && !dens || DENS.indexOf(c[1]) < 0) non(ou, 'réponse proposée illisible ' + c); });
       if (d.vue.num !== d.num || d.vue.den !== d.den) non(ou, 'le dessin ne montre pas la fraction demandée');
+      if (d.vue.f === 'mot') { if (!proche(+d.vue.t.replace(',', '.'), d.num / d.den) || d.dit.indexOf(d.vue.t) < 0) non(ou, 'le nombre à virgule n’est pas le bon ' + JSON.stringify(d)); }
+      break;
+    }
+    case 'nombre': {        // refait à partir de la consigne seule
+      var nbs = (d.dit.replace(/\{[^}]*\}/g, '').match(/\d+/g) || []).map(Number), fra = /\{(\d+)\/(\d+)\}/.exec(d.dit), v = -1;
+      if (/entières|entiers/.test(d.dit)) { v = 0; for (n = +fra[1]; n >= +fra[2]; n -= +fra[2]) v++; }
+      else if (/%/.test(d.dit)) { v = nbs[0] * nbs[1] / 100; if (/de moins/.test(d.dit)) v = nbs[0] - v; }
+      else if (fra) v = nbs[0] / +fra[2] * +fra[1];
+      if (v !== Math.round(v) || v < 1 || v > 999 || d.rep !== v) non(ou, 'la réponse devrait être ' + v + ' : ' + JSON.stringify(d));
+      for (i = 0; i <= 999; i++) if (F.juge(d, { haut: String(i), bas: '' }).ok !== (i === v)) non(ou, i + ' est mal jugé');
+      if (d.total && (d.vue.total !== d.total || !proche(d.vue.num / d.vue.den, /%/.test(d.dit) ? nbs[1] / 100 : fra[1] / fra[2]))) non(ou, 'le dessin ne va pas avec la consigne');
+      break;
+    }
+    case 'calcul': {
+      var fs_ = (d.dit.match(/\{\d+\/\d+\}/g) || []).map(function (x) { return x.slice(1, -1).split('/').map(Number); }), w = NaN, u = d.vue;
+      if (d.act === 'partsdiff') w = /\u2212/.test(d.dit) ? fs_[0][0] / fs_[0][1] - fs_[1][0] / fs_[1][1] : fs_[0][0] / fs_[0][1] + fs_[1][0] / fs_[1][1];
+      else if (d.act === 'morceau') { w = fs_[0][0] / fs_[0][1] * fs_[1][0] / fs_[1][1]; if (String(u.a) !== String(fs_[0]) || String(u.b) !== String(fs_[1])) non(ou, 'le gâteau dessiné n’est pas celui de la consigne'); }
+      else if (d.act === 'simple') { w = fs_[0][0] / fs_[0][1]; if (/Simplifie/.test(d.dit) && F.pgcd(d.num, d.den) !== 1) non(ou, 'pas la plus simple'); if (!d.exact || d.den >= fs_[0][1]) non(ou, 'rien à simplifier'); if (!/Simplifie/.test(d.dit) && d.dit.indexOf('des ' + F.PARTS[d.den]) < 0) non(ou, 'la consigne ne dit pas les parts'); }
+      else if (d.act === 'plusquun') w = fs_.length ? (/ (une?|deux|trois) (pizza|tarte|gâteau)/.exec(d.dit) ? { un: 1, une: 1, deux: 2, trois: 3 }[RegExp.$1] : NaN) + fs_[0][0] / fs_[0][1] : u.num / u.den;
+      if (!proche(w, d.num / d.den) || DENS.indexOf(d.den) < 0) non(ou, 'la réponse devrait valoir ' + w + ' : ' + JSON.stringify(d));
+      for (i = 0; i <= 24; i++) for (n = 0; n <= 24; n++) if (F.juge(d, { haut: String(i), bas: String(n) }).ok !== (n > 0 && proche(i / n, w) && (!d.exact || n === d.den))) non(ou, i + '/' + n + ' est mal jugé pour ' + d.dit);
       break;
     }
     case 'ecrire':
@@ -177,6 +203,7 @@ function controler(ou, d, age) {
       if (d.g[0] === d.dr[0] && d.g[1] === d.dr[1]) non(ou, 'deux fractions identiques');
       [d.g, d.dr].forEach(function (f) { if (f[0] < 1 || f[0] > f[1] || DENS.indexOf(f[1]) < 0) non(ou, 'fraction impossible ' + f); });
       if (!F.AMIS[d.amis[0]] || !F.AMIS[d.amis[1]] || d.amis[0] === d.amis[1]) non(ou, 'il faut deux amis différents');
+      if (bonne === '=' && !/=/.test(d.dit)) non(ou, 'les parts sont égales, et la consigne n’en parle pas : ' + d.dit);
       break;
     }
     case 'quantite': {
@@ -185,7 +212,7 @@ function controler(ou, d, age) {
       if (compte(sol.sur, true) !== but) non(ou, 'la solution ne met pas ' + but);
       for (i = 0; i <= d.total; i++) { S = F.init(d); for (n = 0; n < i; n++) S.sur[d.total - 1 - n] = true; if (F.juge(d, S).ok !== (i === but)) non(ou, i + ' sur ' + d.total + ' est mal jugé'); }
       if (d.dit.indexOf(String(d.total)) < 0) non(ou, 'la consigne ne dit pas le total');
-      var a = F.juge(d, F.init(d)).aide; if (a.indexOf(String(d.total / d.den)) < 0) non(ou, 'l’aide ne donne pas la taille d’un paquet : ' + a);
+      var a = F.juge(d, F.init(d)).aide; if (a.indexOf(d.den + ' paquets') < 0 || /par paquet/.test(a)) non(ou, 'l’aide doit dire combien de paquets faire, sans compter à la place de l’enfant : ' + a);
       break;
     }
     case 'addition':
@@ -206,6 +233,16 @@ function controler(ou, d, age) {
 }
 
 [4, 7].forEach(function (age) {
+  // les bornes par âge : trois cartes au plus à 4 ans ; les dénominateurs du cycle 2 à 7 ans, et plus d'une unité seulement au dernier défi
+  F.ACT[age].forEach(function (a) {
+    for (var g = 0; g < 200; g++) F.defis(age, a.id, g).forEach(function (d, k) {
+      var ou = age + ' ans, ' + a.id + ', graine ' + g + ', défi ' + (k + 1);
+      if (age === 4 && d.cartes && d.cartes.length > 3) non(ou, 'plus de trois cartes');
+      if (age === 4 && d.total > 12) non(ou, 'plus de douze choses à partager');
+      if (age === 7 && d.den && [2, 3, 4, 5, 6, 8, 10].indexOf(d.den) < 0) non(ou, 'dénominateur hors du cycle 2 : ' + d.den);
+      if (age === 7 && d.type === 'bande' && d.num > d.den && k < 4) non(ou, 'plus grand que 1 trop tôt');
+    });
+  });
   F.ACT[age].forEach(function (a) {
     var varies = {};
     for (var g = 0; g < GRAINES; g++) {
@@ -218,6 +255,24 @@ function controler(ou, d, age) {
     }
     if (Object.keys(varies).length < 12) non(age + ' ans, ' + a.id, 'pas assez de variété : ' + Object.keys(varies).length + ' défis différents seulement');
   });
+});
+// les grandes recettes, et les séries plus courtes des trois ans
+F.GRANDS.forEach(function (a) {
+  var varies = {};
+  for (var g = 0; g < GRAINES; g++) {
+    var ds = F.defis(7, a.id, g), ou = 'grande recette ' + a.id + ', graine ' + g;
+    if (ds.length !== 5) non(ou, 'il faut cinq défis');
+    ds.forEach(function (d, k) { defisVus++; if (d.k !== k || d.act !== a.id) non(ou, 'défi mal numéroté'); controler(ou + ', défi ' + (k + 1), d, 7, TOUS); if (d.type !== 'comparer') texte(ou + ' (mot)', d.mot); texte(ou + ' (aide)', d.aide); varies[JSON.stringify(d)] = 1; });
+    var t = ds.map(function (d) { return d.type === 'comparer' ? String([d.g, d.dr].map(String).sort()) : d.type + (d.total || '') + JSON.stringify(d.vue); }); if (t.some(function (x, i) { return t.indexOf(x) !== i; })) non(ou, 'deux fois le même défi : ' + t.join(' '));
+  }
+  if (Object.keys(varies).length < 12) non(a.id, 'pas assez de variété');
+});
+F.ACT[4].forEach(function (a) {
+  for (var g = 0; g < GRAINES; g++) {
+    var ds = F.defis(4, a.id, g, 3), ou = '3 ans, ' + a.id + ', graine ' + g; if (ds.length !== 3) non(ou, 'trois défis à trois ans');
+    ds.forEach(function (d, k) { defisVus++; if (d.k !== k) non(ou, 'défi mal numéroté'); if (d.type === 'choisir') { if (d.cartes.length !== 2) non(ou, 'deux cartes à trois ans'); d = JSON.parse(JSON.stringify(d)); if (F.valeurCarte(d.cartes[0]) === F.valeurCarte(d.cartes[1])) non(ou, 'deux bonnes cartes'); var b = d.cartes[d.bon]; if (d.but === 'juste' ? !F.partageJuste(b) : d.but === 'coupe' ? b.pos !== 3 : !proche(b.num / b.den, /moitié/.test(d.dit) ? 0.5 : 1)) non(ou, 'la bonne carte n’est pas la bonne'); } else controler(ou + ', défi ' + (k + 1), d, 4); });
+    if (JSON.stringify(F.defis(4, a.id, g, 6)) !== JSON.stringify(F.defis(4, a.id, g))) non(ou, 'au-dessus de quatre ans, les défis de toujours');
+  }
 });
 Object.keys(TYPES).forEach(function (t) { if (!comptes[t]) non('types', 'aucun défi de type ' + t); });
 
@@ -278,6 +333,7 @@ Object.keys(TYPES).forEach(function (t) { if (!comptes[t]) non('types', 'aucun d
 })();
 
 /* ───────── le bilan ───────── */
+console.log(F.GRANDS.length + ' grandes recettes');
 var nb = F.ACT[4].length + F.ACT[7].length;
 console.log(nb + ' activités (' + F.ACT[4].length + ' à 4 ans, ' + F.ACT[7].length + ' à 7 ans), ' + defisVus + ' défis rejoués sur ' + GRAINES + ' graines');
 console.log(Object.keys(comptes).map(function (k) { return k + ' ' + comptes[k]; }).join(', '));

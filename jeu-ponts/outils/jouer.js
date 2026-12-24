@@ -1,4 +1,4 @@
-// Joue tous les chantiers dans un vrai navigateur : node outils/jouer.js [--captures dossier] [--taille 1180x820] [--url http://…/jeu-ponts/]
+// Joue tous les chantiers dans un vrai navigateur : node outils/jouer.js [--captures dossier] [--taille 1180x820] [--voix oui] [--url http://…/jeu-ponts/]
 // Il faut Playwright (npm i playwright, ou celui de la machine). Sans --url, la page est ouverte depuis le disque.
 // 1) un joueur appliqué, aux deux âges, du premier chantier à l'inauguration puis au chantier libre, à chaque taille d'écran ;
 // 2) un enfant pressé (toutes les erreurs, touches en rafale, objets lâchés n'importe où, retour à la carte et rechargement en plein chantier) ;
@@ -238,8 +238,29 @@ async function pauvre(nav) {
   CAPT_ON = true; console.log('l’appareil pauvre : fait');
 }
 
+// À 4 ans on ne lit pas : chaque écran parle, se réécoute avec #redire, et se tait quand on coupe le son.
+async function voix(nav) {
+  const page = await ouvrir(nav, [1024, 768], 'window.__dit = []; Object.defineProperty(window, "speechSynthesis", { configurable: true, value: { getVoices() { return []; }, cancel() { window.__dit.push("[stop]"); }, speak(u) { window.__dit.push(u.text); } } });');
+  const entendre = async (re, quoi) => {
+    const ok = await page.waitForFunction(s => window.__dit.some(t => new RegExp(s).test(t)), re.source, { timeout: 15000 }).then(() => true, () => false);
+    note(ok, 'voix, ' + quoi + ' : ' + (await page.evaluate(() => window.__dit.slice(-3).join(' / ')))); await page.evaluate(() => { window.__dit = []; });
+  };
+  const redire = async (re, quoi) => { await page.click('#redire'); await entendre(re, quoi + ' se réécoute'); };
+  await page.click('.age[data-age="4"]'); await entendre(/caillou rouge/, 'la carte'); await redire(/caillou rouge/, 'la carte'); await voir(page, 'voix-carte');
+  await page.click('#pierres button.ici'); await entendre(/Touche une planche/, 'la consigne'); await redire(/Touche une planche/, 'la consigne');
+  await seTromper(page, 'planche', 'voix'); await entendre(/Trop (longue|courte)/, 'l’erreur');
+  await resoudre(page, 'planche'); await entendre(/Bravo.*bouton vert/, 'le bravo'); await redire(/bouton vert/, 'le bravo'); await voir(page, 'voix-bravo');
+  await page.click('#son'); note(await page.evaluate(() => window.__dit.indexOf('[stop]') >= 0), 'voix : couper le son la fait taire');
+  await page.evaluate(() => { window.__dit = []; }); await page.click('#suivant'); await page.waitForTimeout(1200);
+  note(await page.evaluate(() => window.__dit.every(t => t === '[stop]')), 'voix : son coupé, rien n’est dit');
+  await page.click('#maison'); await page.click('#changer'); await page.click('.age[data-age="7"]'); await page.waitForTimeout(300);
+  note(await page.locator('#redire').isHidden(), 'à 7 ans, on lit : pas de bouton réécouter');
+  await page.context().close(); console.log('la voix : fait');
+}
+
 (async () => {
   const nav = await chromium.launch();
+  if (arg('voix')) { await voix(nav); console.log(controles + ' contrôles, ' + soucis + ' souci(s)'); await nav.close(); process.exit(soucis ? 1 : 0); }
   for (const taille of TAILLES) {
     const page = await ouvrir(nav, taille);
     await voir(page, 'accueil');
@@ -249,7 +270,7 @@ async function pauvre(nav) {
     console.log(taille.join('×') + ' : deux parties complètes et les deux chantiers libres');
     await page.context().close();
   }
-  if (!arg('taille') || arg('enfant')) { await enfant(nav); await pauvre(nav); }
+  if (!arg('taille') || arg('enfant')) { await voix(nav); await enfant(nav); await pauvre(nav); }
   console.log(controles + ' contrôles, ' + soucis + ' souci(s)');
   await nav.close(); process.exit(soucis ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

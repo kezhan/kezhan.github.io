@@ -53,7 +53,7 @@ function verifierDonnees() {
           exige(q.choix.length > q.trous.length, o, 'il faut au moins un mauvais choix');
           cles.push(['m', q.a, q.trous].join());
         } else if (q.t === 'complete') {
-          exige((q.total === 5 || q.total === 10) && q.la >= 1 && q.la < q.total, o, 'bornes');
+          exige([5, 6, 10].includes(q.total) && q.la >= 1 && q.la < q.total, o, 'bornes');
           let vides = 0; for (let k = q.la + 1; k <= q.total; k++) vides++;
           exige(entiers(q.choix) && sansDouble(q.choix) && q.choix.length === 3 && q.choix.every(x => x >= 1 && x <= 10), o, 'choix');
           exige(compte(q.choix, vides) === 1 && q.la + vides === q.total, o, 'le bon groupe (' + vides + ') doit être proposé une seule fois');
@@ -193,11 +193,12 @@ async function repondre(page, q, erreurs, ou, compteur) {
     exige(v0.wagons.filter(w => /\bnum\b/.test(w.c)).map(w => w.n).join() === suite(1, q.a).filter(n => q.trous.indexOf(n) < 0).join(), ou, 'wagons présents');
     exige(v0.wagons.filter(w => /fantome/.test(w.c)).map(w => w.n).join() === q.trous.join(), ou, 'trous');
     exige(q.trous.every(k => unSeul(valeurs, k)) && valeurs.length > q.trous.length, ou, 'pièces : chaque wagon manquant une seule fois, sans doublon');
-    for (const trou of q.trous) {
+    const ordreTrous = erreurs ? q.trous : q.trous.slice().reverse(), errAvant = (await etat(page)).err;      // sans erreur : on commence par le dernier wagon manquant, c'est juste aussi
+    for (const trou of ordreTrous) {
       const mauvais = valeurs.filter(x => q.trous.indexOf(x) < 0);
       for (let k = 0; k < Math.min(erreurs, mauvais.length) && trou === q.trous[0]; k++) { await toucherPiece(page, mauvais[k]); compteur.erreurs++; await dort(page, 80); exige((await etat(page)).occupe, ou, 'pause après erreur'); await libre(page);
         if (k >= 1) exige((await vue(page)).indices.join() === String(trou), ou, 'après deux erreurs le bon wagon doit s’allumer'); }
-      await toucherPiece(page, trou); await dort(page, 450); if (trou !== q.trous[q.trous.length - 1]) await libre(page);
+      await toucherPiece(page, trou); await dort(page, 450); if (trou !== ordreTrous[ordreTrous.length - 1]) { await libre(page); if (!erreurs) exige((await etat(page)).err === errAvant, ou, 'deux wagons manquent : commencer par le deuxième n’est pas une erreur'); }
     }
   } else if (q.t === 'complete') {
     const voiture = v0.wagons.find(w => /voiture/.test(w.c)), vides = q.total - q.la;
@@ -325,6 +326,8 @@ async function voyage(age, D) {
   exige(fin.retour, ou0, 'lien « Retour aux jeux » vers ../jeux/');
   exige(fin.garde === null, ou0, 'voyage fini : plus rien à reprendre');
   exige(/^Terminus\u00a0! Bravo/.test(fin.dit || ''), ou0, 'le terminus doit être annoncé');
+  await page.evaluate(() => { window.__dit.length = 0; }); await toucher(page, '#redire-fin'); await dort(page, 50);
+  exige(/^Terminus.*Touche le bouton jaune/.test(await page.evaluate(() => window.__dit[0] || '')), ou0, 'le terminus doit se réécouter et nommer le bouton du paquet');
   ponctuation(ou0 + ', terminus', await textesEcran(page));
   await dort(page, 900); (await page.evaluate(mesurer)).forEach(d => faute(ou0 + ', écran final', d));      // le panneau a fini d'arriver
   // refaire le voyage le même jour : pas de deuxième paquet
@@ -422,7 +425,7 @@ async function accidents(D) {
   const T = TAILLES[0];
   // a) touches très rapides sur la bonne réponse, puis partout : une seule réponse comptée, pas d'erreur
   {
-    const ou = 'touches rapides', page = await ouvrir(T, { nom: ou }); await choisirAge(page, '7'); await page.evaluate(() => window.__train.aller(1)); await libre(page);
+    const ou = 'touches rapides', page = await ouvrir(T, { nom: ou }); await choisirAge(page, '7'); await page.evaluate(() => window.__train.aller(3)); await libre(page);      // la table de 2
     const q = (await etat(page)).q, c = await centre(page, selPiece(q.a * q.b));
     for (let i = 0; i < 12; i++) await page.touchscreen.tap(c.x, c.y);
     await dort(page, 2800); const e = await etat(page); exige(e.qi === 1 && e.err === 0, ou, 'douze touches sur la bonne réponse = une seule réussite (qi = ' + e.qi + ', erreurs = ' + e.err + ')');
@@ -534,7 +537,7 @@ async function accidents(D) {
   {
     const ou = 'variété', page = await ouvrir(T, { nom: ou }); await choisirAge(page, '7');
     const r = await page.evaluate(() => { const T = window.__train, J = T.etat, places = [0, 0, 0, 0], tirages = {}, parQuestion = {};
-      for (let i = 0; i < 400; i++) { T.aller(1 + i % 3); J.file.forEach(q => { const p = q.choix.indexOf(q.a * q.b); places[p]++; (parQuestion[q.a + 'x' + q.b] = parQuestion[q.a + 'x' + q.b] || {})[p] = 1; }); tirages[J.file.map(q => q.a + 'x' + q.b).join()] = 1; }
+      for (let i = 0; i < 400; i++) { T.aller(3 + i % 3); J.file.forEach(q => { const p = q.choix.indexOf(q.a * q.b); places[p]++; (parQuestion[q.a + 'x' + q.b] = parQuestion[q.a + 'x' + q.b] || {})[p] = 1; }); tirages[J.file.map(q => q.a + 'x' + q.b).join()] = 1; }
       return { places, tirages: Object.keys(tirages).length, figees: Object.keys(parQuestion).filter(k => Object.keys(parQuestion[k]).length < 3).length }; });
     const total = r.places.reduce((a, b) => a + b, 0);
     exige(r.places.every(n => n / total > .19 && n / total < .31), ou, 'place de la bonne réponse sur 1200 questions : ' + r.places.map(n => Math.round(100 * n / total) + ' %').join(', '));

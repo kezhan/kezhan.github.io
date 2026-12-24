@@ -67,7 +67,7 @@
   function html(t) {
     return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/\*([^*]+)\*/g, '<b>$1</b>');
   }
-  function voix(t) { return String(t).replace(/\*/g, '').replace(/−/g, ' moins ').replace(/ \+ /g, ' plus ').replace(/ = /g, ' égale ').replace(/\u00a0/g, ' '); }
+  function voix(t) { return String(t).replace(/\*/g, '').replace(/−/g, ' moins ').replace(/ \+ /g, ' plus ').replace(/ = /g, ' égale ').replace(/\u00a0/g, ' ').replace(/(^|[^\d,])1 (?=(part|boule|face|façon|fois|victoire|voix)(?![a-zà-ÿ]))/g, '$1une '); }
 
   /* ───────── le raisonnement : ce que contient un sac, une roue ───────── */
   function classe3(t, c) { var k = compte(t, c); return k === t.length ? 'sur' : k === 0 ? 'impossible' : 'peutetre'; }
@@ -135,7 +135,7 @@
       dit: q === 'plus' ? 'Où y a-t-il *le plus* ' + O.de + ' ? Touche le bon plateau.' : q === 'moins' ? 'Où y a-t-il *le moins* ' + O.de + ' ? Touche le bon plateau.' :
         'Regarde les ' + O.des + ' de Pompon. Quel plateau en a *autant* ? Ni plus, ni moins.',
       mot: q === 'autant' ? cap(NOMBRES[modele]) + ' ici, ' + NOMBRES[modele] + ' pour Pompon : c’est autant !' : cap(NOMBRES[g[bon]]) + ' ' + O.des + ' : c’est le ' + q + ' !',
-      aide: 'Compte les ' + O.des + ' de chaque plateau, un par un.' });
+      aide: 'Compte les ' + O.des + ' de chaque plateau, un par un.' + (q === 'autant' ? '' : ' Où y en a-t-il le ' + q + ' ?') });
   }
 
   // ── la pêche aux canards : pêcher, puis compter ce qu'on a pêché ──
@@ -155,7 +155,7 @@
   // ── une tour par sorte : le premier diagramme en barres, avec de vrais objets ──
   function gTours(r, niv) {
     var sortes = melange(r, [{ f: 'balle', c: 'rouge' }, { f: 'etoile', c: 'jaune' }, { f: 'cube', c: 'bleu' }, { f: 'coeur', c: 'vert' }]).slice(0, niv < 2 ? 2 : 3);
-    var nb = niv === 0 ? [entre(r, 1, 2), entre(r, 4, 5)] : niv === 1 ? [entre(r, 2, 3), 5] : niv === 2 ? [1, 3, 5] : niv === 3 ? [2, 4, 5] : [entre(r, 2, 3), 4, 5];
+    var nb = niv === 0 ? [entre(r, 1, 2), entre(r, 4, 5)] : niv === 1 ? [entre(r, 2, 3), 5] : niv === 2 ? [1, 2, 4] : niv === 3 ? [1, 3, 4] : [2, 3, 4];   // jamais plus de neuf lots à poser
     var q = ['plus', 'moins', 'plus', 'moins', 'plus'][niv], objets = [], bon, L;
     nb = melange(r, nb);
     nb.forEach(function (v, i) { for (var j = 0; j < v; j++) objets.push(i); });
@@ -166,7 +166,7 @@
       mot: 'Il y a le ' + q + ' ' + L.de + ' : ' + NOMBRES[nb[bon]] + ' !',
       aide: q === 'plus' ? 'Cherche la tour qui monte le plus haut.' : 'Cherche la tour qui monte le moins haut.' };
   }
-  function aideTours(d, i) { var st = d.sortes[d.objets[i]]; return 'C’est ' + LOTS[st.f].un + ' : pose-le sur la tour des ' + LOTS[st.f].des + '.'; }
+  function aideTours(d, i) { var st = d.sortes[d.objets[i]]; return 'C’est ' + LOTS[st.f].un + ' : pose-' + (/^une/.test(LOTS[st.f].un) ? 'la' : 'le') + ' sur la tour des ' + LOTS[st.f].des + '.'; }
 
   // ── sûr, impossible, peut-être ──
   var OPT3 = [{ t: 'C’est sûr', v: 'sur', ic: 'oui' }, { t: 'Impossible', v: 'impossible', ic: 'non' }, { t: 'Peut-être', v: 'peutetre', ic: 'peut' }];
@@ -231,7 +231,7 @@
 
   // ── le sondage : interroger, et tracer un bâton par réponse ──
   function gSondage(r, niv) {
-    var th = THEMES[(niv + Math.floor(r() * 3)) % 3], k = niv < 2 ? 3 : 4, n = [8, 11, 13, 16, 19][niv], cats = melange(r, th.cats).slice(0, k), nb, rep = [], i, essai = 0, g;
+    var th = THEMES[(niv + Math.floor(r() * 3)) % 3], k = niv < 2 ? 3 : 4, n = [6, 8, 9, 10, 12][niv], cats = melange(r, th.cats).slice(0, k), nb, rep = [], i, essai = 0, g;
     do { nb = zeros(k, 1); for (i = k; i < n; i++) nb[Math.floor(r() * k)]++; essai++; } while ((plusGrand(nb) < 0 || Math.max.apply(null, nb) > 9) && essai < 200);
     nb.forEach(function (v, c) { for (var j = 0; j < v; j++) rep.push(c); });
     g = plusGrand(nb);
@@ -270,19 +270,19 @@
       i = demi ? nb.findIndex(function (x) { return x % 2 === 1; }) : Math.floor(r() * k); v = nb[i];
       o = nombres(r, v, unite === 2 ? [Math.ceil(v / 2), v + 1, v - 1, Math.floor(v / 2)] : [v + 1, v - 1, v + 2]);
       dit = 'Combien d’enfants ont choisi *' + CATS[cats[i]].nom + '* ?';
-      mot = unite === 1 ? 'La barre monte jusqu’à ' + v + '.' : v % 2 ? Math.floor(v / 2) + ' dessin' + s(Math.floor(v / 2)) + ' et un demi : ' + (v - 1) + ' + 1 = ' + v + ' enfants.' : (v / 2) + ' dessin' + s(v / 2) + ', et chaque dessin vaut 2 : ' + v + ' enfants.';
-      aide = style === 'barres' ? 'Suis le haut de la barre jusqu’aux nombres, sur le côté.' : v % 2 ? 'Un dessin vaut 2 enfants, et un demi-dessin vaut 1 enfant.' : 'N’oublie pas : un dessin vaut 2 enfants.';
+      mot = unite === 1 ? 'La barre monte jusqu’à ' + v + '.' : v === 1 ? 'Un demi-dessin, c’est 1 enfant.' : v % 2 ? Math.floor(v / 2) + ' dessin' + s(Math.floor(v / 2)) + ' et un demi : ' + (v - 1) + ' + 1 = ' + v + ' enfants.' : (v / 2) + ' dessin' + s(v / 2) + ', et chaque dessin vaut 2 : ' + v + ' enfants.';
+      aide = style === 'barres' ? 'Cherche la barre ' + de(CATS[cats[i]].nom) + ', et suis le haut de la barre jusqu’aux nombres, sur le côté.' : 'Cherche la ligne ' + de(CATS[cats[i]].nom) + '. ' + (demi ? 'Un dessin vaut 2 enfants, et un demi-dessin vaut 1 enfant.' : 'N’oublie pas : un dessin vaut 2 enfants.');
     } else if (kind === 'diff') {
       i = ordre[0]; j = ordre[entre(r, 1, 3)]; v = nb[i] - nb[j];
       o = nombres(r, v, [nb[i], nb[j], v + 1, v - 1]);
       dit = 'Combien d’enfants *de plus* pour ' + CATS[cats[i]].nom + ' que pour ' + CATS[cats[j]].nom + ' ?';
       mot = nb[i] + ' − ' + nb[j] + ' = ' + v + '.';
-      aide = 'Lis les deux nombres, puis cherche l’écart entre les deux.';
+      aide = 'Lis le nombre ' + de(CATS[cats[i]].nom) + ' et le nombre ' + de(CATS[cats[j]].nom) + ', puis cherche l’écart entre les deux.' + (unite === 2 ? ' Un dessin vaut 2 enfants.' : '');
     } else if (kind === 'total') {
       v = somme(nb); o = nombres(r, v, [v - 1, v + 2, v - Math.min.apply(null, nb), v + 1]);
       dit = 'Combien d’enfants ont répondu *en tout* ?';
       mot = nb.join(' + ') + ' = ' + v + '.';
-      aide = style === 'barres' ? 'Lis chaque barre, puis additionne tout.' : 'Compte les enfants de chaque ligne, puis additionne tout.';
+      aide = style === 'barres' ? 'Lis chaque barre, puis additionne tout.' : 'Un dessin vaut 2 enfants. Compte les enfants de chaque ligne, puis additionne tout.';
     } else {
       bon = kind === 'plus' ? ordre[0] : ordre[k - 1];
       o = { options: cats.map(function (c, q) { return { t: CATS[c].court, v: nb[q], cat: c }; }), bon: bon };
@@ -367,7 +367,7 @@
     if (niv === 0) { x = pris(r, [6, 8]); p = [[x - entre(r, 1, 2), x], [entre(r, 1, 2), x]]; idee = 'Autant de parts sur les deux roues, mais plus de ' + C.m + ' d’un côté.'; }
     else if (niv === 1) { x = entre(r, 2, 3); p = [[x, x + 1], [x, pris(r, [8, 9])]]; idee = 'Autant de boules ' + C.f + 's des deux côtés, mais d’un côté elles sont perdues parmi beaucoup d’autres.'; }
     else if (niv === 2) { p = pris(r, [[[1, 2], [2, 4]], [[2, 4], [4, 8]], [[1, 2], [3, 6]], [[1, 3], [2, 6]]]); idee = p[0][0] * 2 === p[0][1] ? 'La moitié de ' + C.m + ' sur chaque roue : les chances sont les mêmes.' : 'Un tiers de ' + C.m + ' sur chaque roue : les chances sont les mêmes.'; }
-    else if (niv === 3) { p = pris(r, [[[2, 3], [4, 10]], [[3, 4], [5, 10]], [[2, 3], [3, 8]], [[3, 4], [4, 9]]]); idee = 'Attention au piège : un sac a plus de boules ' + C.f + 's, mais encore plus d’autres boules !'; }
+    else if (niv === 3) { p = pris(r, [[[2, 3], [4, 10]], [[3, 4], [5, 10]], [[2, 3], [3, 8]], [[3, 4], [4, 9]]]); idee = 'Attention au piège : un sac a plus de boules ' + C.f + 's, mais il a aussi beaucoup plus d’autres boules !'; }
     else { p = pris(r, [[[3, 4], [5, 10]], [[3, 6], [5, 10]], [[2, 6], [3, 6]], [[1, 4], [2, 8]], [[3, 4], [4, 8]]]); idee = 'On compare la place ' + (sorte === 'roue' ? 'du ' + C.m : 'des boules ' + C.f + 's') + ' dans chaque ' + (sorte === 'roue' ? 'roue' : 'sac') + ', pas seulement leur nombre.'; }
     if (r() < 0.5) p = [p[1], p[0]];
     function fait(q) { var t = zeros(q[0], c).concat(zeros(q[1] - q[0], cs[1])); return sorte === 'roue' && niv !== 2 ? melange(r, t) : sorte === 'roue' ? alterne(t, c) : melange(r, t); }
@@ -392,7 +392,7 @@
     var a, b, x, o, n;
     if (niv === 0) {
       a = entre(r, 1, 3); b = entre(r, 4, 6);
-      return qcm({ scene: { sorte: 'de' }, options: [{ t: 'Le ' + a, v: a }, { t: 'Le ' + b, v: b }, { t: 'Tous pareil', v: 'egal', ic: 'egal' }], bon: 2, raison: { kind: 'de-egal' },
+      return qcm({ scene: { sorte: 'de' }, options: [{ t: 'Le ' + a, v: a }, { t: 'Le ' + b, v: b }, { t: 'Autant de chances', v: 'egal', ic: 'egal' }], bon: 2, raison: { kind: 'de-egal' },
         dit: 'On lance un dé. Quel nombre a *le plus de chances* de sortir ?',
         mot: 'Les six faces du dé sont pareilles : chaque nombre a la même chance.',
         aide: 'Un dé a six faces toutes pareilles. Y en a-t-il une qui tombe plus facilement ?',
@@ -403,7 +403,7 @@
       return qcm({ scene: { sorte: 'des' }, options: o.map(function (v) { return { t: String(v), v: v }; }), bon: o.indexOf(x), raison: { kind: 'somme-impossible' },
         dit: 'On lance deux dés et on additionne les points. Quelle somme est *impossible* ?',
         mot: x === 1 ? 'La plus petite somme, c’est 1 + 1 = 2. Faire 1 est impossible !' : 'La plus grande somme, c’est 6 + 6 = 12. Faire 13 est impossible !',
-        aide: 'Cherche la plus petite somme possible avec deux dés, et la plus grande.' });
+        aide: 'Cherche la plus petite somme possible avec deux dés, et la plus grande. Quelle somme est trop petite, ou trop grande ?' });
     }
     if (niv === 2 || niv === 3) {
       x = niv === 2 ? 7 : pris(r, [3, 4, 10, 11]); n = facons(x);
@@ -414,10 +414,11 @@
     x = pris(r, [[2, 7, 12], [3, 7, 11], [4, 7, 10], [2, 7, 11]]);
     return qcm({ scene: { sorte: 'des' }, options: x.map(function (v) { return { t: String(v), v: v }; }), bon: 1, raison: { kind: 'somme-plus' },
       dit: 'On lance deux dés et on additionne. Quelle somme sort *le plus souvent* ?',
-      mot: 'Il y a ' + facons(7) + ' façons de faire 7, mais seulement ' + facons(x[0]) + ' de faire ' + x[0] + ' et ' + facons(x[2]) + ' de faire ' + x[2] + '.',
+      mot: 'Il y a ' + facons(7) + ' façons de faire 7, mais seulement ' + une(facons(x[0])) + ' de faire ' + x[0] + ' et ' + une(facons(x[2])) + ' de faire ' + x[2] + '.',
       aide: 'Pense à toutes les façons de faire chaque somme avec deux dés. Laquelle en a le plus ?',
       exp: { mode: 'des', cats: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (v) { return { cle: v, nom: String(v) }; }), lots: [100, 1000] }, invite: 'Vérifions : lance les deux dés un grand nombre de fois.' });
   }
+  function une(k) { return k === 1 ? 'une' : k; }          // une façon : « une de faire 12 »
   function casesDe(sm) { var t = []; for (var a = 1; a <= 6; a++) for (var b = 1; b <= 6; b++) if (a + b === sm) t.push(a + '-' + b); return t; }
 
   // ── toutes les combinaisons, avec un arbre ──
@@ -461,7 +462,7 @@
       p = melange(r, zeros(a, ca).concat(zeros(b, cb), zeros(n - a - b, cs[2])));
       issues = p.map(function (z) { return z === ca ? 'A' : z === cb ? 'B' : ''; });
       scene = { sorte: 'juste', quoi: 'roue', parts: p, A: { coul: ca }, B: { coul: cb } };
-      dit = 'On lance la roue. Lila gagne sur ' + COUL[ca].le + ', Tom gagne sur ' + COUL[cb].le + '. Ce jeu est-il *équitable* ?';
+      dit = 'On lance la roue. Lila gagne sur ' + COUL[ca].le + ', Tom gagne sur ' + COUL[cb].le + '. Ce jeu est-il *équitable* ?' + (niv === 0 ? ' Équitable, ça veut dire : autant de chances pour chacun.' : '');
       na = a; nb = b;
       mot = na === nb ? na + ' parts chacun : autant de chances de gagner. Le jeu est équitable.' : 'Lila a ' + na + ' part' + s(na) + ', Tom en a ' + nb + ' : ' + (na > nb ? 'Lila' : 'Tom') + ' gagne plus souvent.';
     } else if (niv === 2) {
@@ -477,7 +478,7 @@
       na = facons(sa); nb = facons(sb);
       scene = { sorte: 'juste', quoi: 'des', A: { somme: sa }, B: { somme: sb } };
       dit = 'On lance deux dés et on additionne. Lila gagne si la somme est ' + sa + ', Tom si la somme est ' + sb + '. Ce jeu est-il *équitable* ?';
-      mot = na === nb ? na + ' façons de faire ' + sa + ', et ' + nb + ' façons de faire ' + sb + ' : c’est équitable.' : na + ' façon' + s(na) + ' de faire ' + sa + ', mais ' + nb + ' de faire ' + sb + ' : ' + (na > nb ? 'Lila' : 'Tom') + ' gagne plus souvent.';
+      mot = na === nb ? na + ' façons de faire ' + sa + ', et ' + nb + ' façons de faire ' + sb + ' : c’est équitable.' : na + ' façon' + s(na) + ' de faire ' + sa + ', mais ' + une(nb) + ' de faire ' + sb + ' : ' + (na > nb ? 'Lila' : 'Tom') + ' gagne plus souvent.';
     }
     return qcm({ scene: scene, options: [{ t: 'Équitable', v: 'pareil', ic: 'egal' }, { t: 'Lila est avantagée', v: 'A', enfant: 'lila' }, { t: 'Tom est avantagé', v: 'B', enfant: 'tom' }],
       bon: na === nb ? 0 : na > nb ? 1 : 2, raison: { kind: 'juste', issues: issues }, dit: dit, mot: mot,
@@ -502,7 +503,7 @@
     return qcm({ scene: { sorte: 'tickets', tours: t, enfants: kids }, options: o.options, bon: o.bon, raison: { kind: 'moyenne', t: t },
       dit: liste2(noms) + ' partagent leurs tickets pour en avoir *autant* chacun. Combien chacun en aura-t-il ?',
       mot: t.join(' + ') + ' = ' + somme(t) + ', et ' + somme(t) + ' partagé en ' + t.length + ', ça fait ' + m + '. La moyenne est ' + m + '.',
-      aide: 'Imagine que les grandes piles donnent des tickets aux petites, jusqu’à ce qu’elles aient toutes la même hauteur.' });
+      aide: 'Imagine que les grandes piles donnent des tickets aux petites, jusqu’à ce qu’elles aient toutes la même hauteur. Combien de tickets dans chaque pile ?' });
   }
   function liste2(t) { return t.slice(0, -1).join(', ') + ' et ' + t[t.length - 1]; }
 
@@ -523,12 +524,13 @@
       { id: 'barres', nom: 'Le diagramme en barres', gen: function (r, k) { return k < 2 ? gGraphe(r, 'barres', k) : gLire(r, 'barres', ['combien', 'diff', 'total'][k - 2], 1); } },
       { id: 'picto', nom: 'Le pictogramme', gen: function (r, k) { return k < 2 ? gGraphe(r, 'picto', k) : k === 2 ? gLire(r, 'picto', 'plus', 2) : k === 3 ? gLire(r, 'picto', 'combien', 2, true) : gLire(r, 'picto', pris(r, ['diff', 'total']), 2); } },
       { id: 'double', nom: 'Le tableau à double entrée', gen: gTable },
-      { id: 'mots', nom: 'Les mots du hasard', gen: function (r, k) { return k === 0 ? gEvt4(r, pris(r, ['certain', 'impossible']), 'sac') : k === 1 ? gEvt4(r, 'probable', 'sac') : k === 2 ? gEvt4(r, 'peu', 'roue') : k === 3 ? gFabrique(r, 'peu') : gFabrique(r, pris(r, ['probable', 'impossible', 'certain'])); } },
-      { id: 'comparer', nom: 'Deux roues, deux sacs', gen: gDuel },
-      { id: 'des', nom: 'Les dés', gen: gDes },
+      // le hasard et la moyenne ne sont pas au programme du CE1 : des défis, posés après les tableaux, les graphiques et les combinaisons
       { id: 'arbre', nom: 'L’arbre des choix', gen: gArbre },
-      { id: 'equitable', nom: 'Équitable ou pas ?', gen: gJuste },
-      { id: 'moyenne', nom: 'Le partage égal', gen: gMoyenne }
+      { id: 'mots', nom: 'Les mots du hasard', gen: function (r, k) { return k === 0 ? gEvt4(r, pris(r, ['certain', 'impossible']), 'sac') : k === 1 ? gEvt4(r, 'probable', 'sac') : k === 2 ? gEvt4(r, 'peu', 'roue') : k === 3 ? gFabrique(r, 'peu') : gFabrique(r, pris(r, ['probable', 'impossible', 'certain'])); } },
+      { id: 'comparer', nom: 'Défi : deux roues, deux sacs', gen: gDuel },
+      { id: 'des', nom: 'Défi : les dés', gen: gDes },
+      { id: 'equitable', nom: 'Défi : équitable ou pas ?', gen: gJuste },
+      { id: 'moyenne', nom: 'Défi : le partage égal', gen: gMoyenne }
     ]
   };
   function graineDe(id) { var h = 7; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return h; }
@@ -691,7 +693,7 @@
     }
     if (K === 'duel') {
       v = d.options[d.bon].v; t = 'A : ' + par('A') + fois + '. B : ' + par('B') + fois + '. ';
-      if (v === 'pareil') return t + (proche(par('A'), par('B'), n) ? 'C’est proche : les chances sont les mêmes.' : 'Cette fois le hasard a penché d’un côté. Recommence : avec les mêmes chances, aucun ne garde l’avance.');
+      if (v === 'pareil') return t + (proche(par('A'), par('B'), n) ? 'C’est proche : les chances sont les mêmes.' : 'Cette fois le hasard a penché d’un côté. Recommence : avec les mêmes chances, ce n’est pas toujours le même qui gagne.');
       return t + ((v === 'A') === (par('A') > par('B')) && par('A') !== par('B') ? 'Comme prévu, ' + v + ' gagne plus souvent.' : 'Le hasard fait des surprises ! Recommence : avec beaucoup de tirages, ' + v + ' passe devant.');
     }
     if (K === 'de-egal') return n + ' lancers : chaque nombre sort à peu près autant. Plus on lance, plus les barres se ressemblent.';
@@ -701,7 +703,7 @@
     }
     if (K === 'juste') {
       v = d.options[d.bon].v; t = 'Lila : ' + par('A') + ' victoire' + s(par('A')) + '. Tom : ' + par('B') + '. ';
-      if (v === 'pareil') return t + (proche(par('A'), par('B'), n) ? 'C’est proche : chacun a autant de chances.' : 'Cette fois le hasard a penché d’un côté. Rejoue : avec autant de chances, aucun ne garde l’avance.');
+      if (v === 'pareil') return t + (proche(par('A'), par('B'), n) ? 'C’est proche : chacun a autant de chances.' : 'Cette fois le hasard a penché d’un côté. Rejoue : avec autant de chances, ce n’est pas toujours le même qui gagne.');
       return t + ((v === 'A') === (par('A') > par('B')) && par('A') !== par('B') ? 'Comme prévu, ' + (v === 'A' ? 'Lila' : 'Tom') + ' gagne plus souvent.' : 'Le hasard fait des surprises ! Rejoue : sur beaucoup de parties, ' + (v === 'A' ? 'Lila' : 'Tom') + ' passe devant.');
     }
     return '';

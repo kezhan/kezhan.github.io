@@ -684,6 +684,15 @@ scene('les mots et leurs dessins', async function (nav, base) {
       if (m.art && !/^an?$/.test(m.art)) pb.push(id + ' : article bizarre');
       if (m.art && (m.art === 'an') !== /^[aeiou]/.test(m.en)) pb.push(id + ' : a/an ne va pas avec ' + m.en);
     });
+    // la prononciation est écrite pour un lecteur français : pas de r final (anglais britannique), pas de consonne finale qu'il croirait muette
+    Object.keys(M).forEach(function (id) { M[id].pron.split(/[ -]/).slice(-1).forEach(function (p) { if (/[aeiouyâèêéïôù]r$|[^t]t$|[aeiouyâèêéïôù]s$|ez$/i.test(p)) pb.push(id + ' : prononciation « ' + M[id].pron + ' » à revoir'); }); });
+    // la couleur s'accorde en français avec chaque vêtement qui peut être teint
+    var ACC = { m: ['rouge', 'bleu', 'vert'], f: ['rouge', 'bleue', 'verte'], mp: ['rouges', 'bleus', 'verts'], fp: ['rouges', 'bleues', 'vertes'] };
+    Object.keys(M).filter(function (id) { return M[id].teint; }).forEach(function (id) {
+      var g = /^une /.test(M[id].fr) ? 'f' : /^un /.test(M[id].fr) ? 'm' : /^des (gants|pantalons)/.test(M[id].fr) ? 'mp' : 'fp';
+      ['red', 'blue', 'green'].forEach(function (c, i) { if (M[c] && A.habille(id, c) !== M[id].fr + ' ' + ACC[g][i]) pb.push('accord : ' + A.habille(id, c)); });
+      if (M.orange && !/ orange$/.test(A.habille(id, 'orange'))) pb.push('accord : ' + A.habille(id, 'orange'));
+    });
     A.LIEUX.forEach(function (l) { l.themes.forEach(function (t) { if (!A.THEMES[t] || A.THEMES[t].length < 4) pb.push(l.id + ' : thème trop court ' + t); }); });
     return pb;
   });

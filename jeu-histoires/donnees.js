@@ -128,7 +128,7 @@
       ],
       vf: [['Dans la lettre, il y a un long message.', false], ['Nouka marche jusqu\'au grand sapin.', true], ['Gaston a préparé un pique-nique.', true], ['À la fin, Nouka est en colère.', false]],
       ordre: ['Nouka trouve une lettre devant sa porte.', 'Elle suit la flèche jusqu\'au grand sapin.', 'Elle arrive au bord de la rivière.', 'Gaston lui offre un pique-nique.'],
-      liaison: '{D\'abord|Enfin|Car}, Nouka trouve une lettre. {Ensuite|D\'abord|Parce que}, elle suit les flèches. {Enfin|D\'abord|Car}, elle retrouve Gaston au bord de l\'eau.',
+      liaison: '{D\'abord|Enfin|Car}, Nouka trouve une lettre. {Ensuite|D\'abord|Parce que}, elle suit la flèche. {Enfin|D\'abord|Car}, elle retrouve Gaston au bord de l\'eau.',
       ponct: [{ qui: 'Gaston pose une question à Nouka.', base: 'Tu viens au pique-nique', bon: '?' }, { qui: 'Gaston crie de joie.', base: 'C\'est une surprise', bon: '!' }],
       autres: ['Nouka se perd dans la forêt', 'Le sapin de Noël']
     },

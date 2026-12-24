@@ -50,6 +50,7 @@
   // ---------- sons doux ----------
   var ctx = null, sortie = null, frotte = null;
   function audio() {
+    if (ctx && ctx.state === 'suspended') ctx.resume();
     if (ctx || !etat.son) return;
     var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     try {
@@ -98,9 +99,14 @@
       speechSynthesis.speak(u); if (sinon) setTimeout(secours, 1500);
     } catch (e) { secours(); }
   }
+  function tais() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } }
+  window.addEventListener('pagehide', tais); document.addEventListener('visibilitychange', function () { if (document.hidden) tais(); });   // la voix se tait quand on quitte
   function majSon() { $('son').setAttribute('aria-pressed', etat.son ? 'false' : 'true'); $('son').setAttribute('aria-label', etat.son ? 'Couper le son' : 'Remettre le son'); }
   $('son').addEventListener('click', function () { etat.son = !etat.son; garde(); majSon(); if (etat.son) { audio(); SON.clic(); } else { crayon(0); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } } });
   majSon();
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { crayon(0); if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
 
   // ---------- petits dessins ----------
   function ligne(t) { return t.map(function (p) { return p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join('L'); }
@@ -140,7 +146,7 @@
   function ecran(nom) {
     document.body.dataset.ecran = nom;
     ['accueil', 'sommaire', 'ecrire', 'fin', 'carnet', 'prenom'].forEach(function (s) { $(s).hidden = s !== nom; });
-    $('maison').hidden = nom === 'accueil';
+    $('maison').hidden = nom === 'accueil'; $('reecouter').hidden = nom !== 'sommaire' || age !== '4' || !window.speechSynthesis;
     stopDemo(); crayon(0); clearTimeout(minuterie); if (window.speechSynthesis && nom !== 'ecrire') { try { speechSynthesis.cancel(); } catch (e) { } }
     if (nom !== 'ecrire') { $('perles').innerHTML = ''; window.scrollTo(0, 0); }
   }
@@ -206,6 +212,7 @@
     });
     $('etapes').innerHTML = s;
     var n = Object.keys(etat.carnet[age]).length; $('nbCarnet').textContent = n ? '(' + n + ')' : '';
+    if (age === '4') dis('Choisis ta page.');
     $('changePrenom').textContent = etat.prenom ? 'Changer le prénom' : 'Mon prénom';
   }
   $('etapes').addEventListener('click', function (e) {
@@ -423,7 +430,8 @@
     if (etape.id === 'dictee') return 'La dictée';
     if (f.txt.length === 1) return (/[A-ZÉÈÀÇ]/.test(f.txt) ? 'La majuscule ' : 'La lettre ') + f.txt;
     if (/ /.test(f.txt)) return 'La phrase';
-    return /^(liaisons|syllabes)/.test(etape.id) ? 'La syllabe ' + f.txt : 'Le mot ' + f.txt;
+    if (/^liaisons/.test(etape.id)) return 'Les lettres ' + f.txt;      // « vr » ou « bl » ne sont pas des syllabes
+    return etape.id === 'syllabes' ? 'La syllabe ' + f.txt : 'Le mot ' + f.txt;
   }
   function consignePhase() {
     var p = T.phase, g = F.genre;
@@ -437,7 +445,7 @@
     if (F.genre === 'geste') return F.dit;
     if (T.phase === 'dictee') return 'Écris le mot : ' + F.txt + '.';
     var nom = F.dit || (nomFiche(F) + '.');
-    if (F.genre === 'cur' && F.txt.length > 1 && !etape.prenom) nom = F.txt + (/ /.test(F.txt) ? '' : '.');
+    if (F.genre === 'cur' && F.txt.length > 1 && !F.dit && !etape.prenom) nom = F.txt + (/ /.test(F.txt) ? '' : '.');
     return (iPhase === 0 ? nom + ' ' : '') + consignePhase();
   }
   // Sur une page étroite (téléphone, tablette debout), un geste de 4 ans ne garde que sa moitié gauche, en plus grand.
@@ -496,6 +504,7 @@
     if (T.phase === 'dictee') { T.indice = true; guides(); dis(parole(), eclair); }
     demoTout();
   });
+  $('reecouter').addEventListener('click', function () { audio(); dis('Choisis ta page.'); });
   $('ecoute').addEventListener('click', function () { if (!T) return; audio(); dis(parole(), T.phase === 'dictee' ? eclair : null); });
   $('efface').addEventListener('click', function () { if (!T) return; audio(); SON.clic(); lance(); });
   $('passe').addEventListener('click', function () { if (!T) return; audio(); SON.clic(); avance(true); });
@@ -841,7 +850,7 @@
     $('cadeau').hidden = !adresse; $('range').hidden = !!adresse; if (adresse) $('cadeau').href = adresse;
     var idx = M.ETAPES[age].indexOf(etape); $('etapeSuivante').textContent = idx < M.ETAPES[age].length - 1 ? 'La page suivante' : 'Retour aux pages';
     SON.fete(); confettis();
-    if (age === '4') dis('Bravo ! Tu as gagné un bon point.');
+    if (age === '4') dis('Bravo ! Tu as gagné un bon point. Touche le gros bouton pour continuer.');
   }
   function confettis() {
     if (CALME) return; var s = '', i, cs = FEUTRES.concat(['#f6c453', '#1f2f9c']);

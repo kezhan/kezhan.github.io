@@ -27,19 +27,27 @@ const parNom = (g, n) => g.getObjectByName(n);
 // ------------------------------------------------------------------ le chargement
 export async function charge(avance) {
   const chargeur = new THREE.GLTFLoader(), tex = new THREE.TextureLoader();
-  const noms = ['fusee', 'decor', 'station', 'interieur', 'objets', 'astronaute', 'lunaire'], images = ['terre', 'terre-mat', 'nuages', 'lune'];
-  let fait = 0;
-  const un = p => p.then(x => { avance(++fait / (noms.length + images.length)); return x; });
-  const [g, t] = await Promise.all([
-    Promise.all(noms.map(n => un(chargeur.loadAsync('modeles/' + n + '.glb')))),
-    Promise.all(images.map(n => un(tex.loadAsync('textures/' + n + '.jpg'))))]);
-  noms.forEach((n, i) => { G[n] = prepare(g[i].scene, n !== 'interieur'); });
-  const T = {}; images.forEach((n, i) => { T[n] = t[i]; t[i].anisotropy = 4; });
+  // le pas de tir et la fusée d'abord : ils suffisent à l'entrée
+  const tas = async noms => {
+    let fait = 0;
+    const g = await Promise.all(noms.map(n => chargeur.loadAsync('modeles/' + n + '.glb').then(x => { avance(++fait / noms.length); return x; })));
+    noms.forEach((n, i) => { G[n] = prepare(g[i].scene, n !== 'interieur'); });
+  };
+  await tas(['fusee', 'decor']);
+  // les autres lieux et les images des astres (vides en attendant) arrivent pendant que l'enfant choisit son âge
+  const T = {}, images = Promise.all(['terre', 'terre-mat', 'nuages', 'lune'].map(n => new Promise((ok, non) => { T[n] = tex.load('textures/' + n + '.jpg', ok, undefined, non); T[n].anisotropy = 4; })));
   T.terre.colorSpace = T.lune.colorSpace = THREE.SRGBColorSpace;
-  lumieres(); ciel(T); pasDeTir(); fusee(); espace(); dedans(); vestiaire(); lune();
+  lumieres(); ciel(T); pasDeTir(); fusee();
   scene.add(fumee.points, feu.points);
   for (const a of acteurs) a.visible = false;
-  aChaqueImage(vit);
+  aChaqueImage(vit); avance(0);
+  const reste = Promise.all([tas(['station', 'interieur', 'objets', 'astronaute', 'lunaire']), images]).then(() => {
+    const deja = acteurs.length;
+    espace(); dedans(); vestiaire(); lune();
+    for (const a of acteurs.slice(deja)) a.visible = false;
+    for (const k in lieux) lieux[k].visible = k === ici;
+  });
+  return { reste };
 }
 
 function lumieres() {
@@ -146,7 +154,7 @@ export function aller(nom, o = {}) {
   const a = Object.assign({}, AMB[nom], o);
   for (const k in lieux) lieux[k].visible = k === nom;
   for (const x of acteurs) x.visible = false;
-  remonte(); G.station.visible = true;
+  remonte(); if (G.station) G.station.visible = true;
   dirSoleil.set(...a.sol).normalize();
   soleil.color.set(a.teinte); soleil.intensity = a.force; appoint.intensity = a.appoint;
   hemi.color.set(a.hemi[0]); hemi.groundColor.set(a.hemi[1]); hemi.intensity = a.hemi[2];

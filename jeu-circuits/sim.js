@@ -15,7 +15,7 @@
   var OBJETS = {
     cle: { nom: 'la clé', court: 'clé', conduit: true, dit: 'La clé est en métal : le courant passe !' },
     cuillere: { nom: 'la cuillère', court: 'cuillère', conduit: true, dit: 'La cuillère est en métal : le courant passe !' },
-    piece: { nom: 'la pièce', court: 'pièce', conduit: true, dit: 'La pièce est en métal : le courant passe !' },
+    piece: { nom: 'la pièce de monnaie', court: 'pièce', conduit: true, dit: 'La pièce de monnaie est en métal : le courant passe !' },
     gomme: { nom: 'la gomme', court: 'gomme', conduit: false, dit: 'La gomme est isolante : elle arrête le courant.' },
     ficelle: { nom: 'la ficelle', court: 'ficelle', conduit: false, dit: 'La ficelle est isolante : elle arrête le courant.' },
     bouchon: { nom: 'le bouchon', court: 'bouchon', conduit: false, dit: 'Le bouchon en liège est isolant : il arrête le courant.' }

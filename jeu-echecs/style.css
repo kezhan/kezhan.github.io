@@ -33,8 +33,10 @@ body[data-ecran="jeu"] #decor .chateau { display: none; }
 #son .croix { display: none; } #son[aria-pressed="true"] .ondes { display: none; } #son[aria-pressed="true"] .croix { display: block; }
 #num { background: var(--or); padding: 0 16px; letter-spacing: .02em; margin-left: auto; }
 #redire { margin-left: 0; }
+body:has(#voile:not([hidden])) #barre { z-index: 9; }   /* on peut réécouter le carton de réussite */
 #barre #son { margin-left: auto; }
 #num:not([hidden]) ~ #son { margin-left: 0; }
+body:not([data-ecran="jeu"]) #redire { margin-left: auto; } body:not([data-ecran="jeu"]) #barre #redire:not([hidden]) ~ #son { margin-left: 0; }
 :focus-visible { outline: 4px solid var(--corail); outline-offset: 3px; }
 
 /* ---- les panneaux ---- */

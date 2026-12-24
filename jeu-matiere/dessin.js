@@ -132,7 +132,7 @@ obj('alu', 'la boule de papier d’aluminium', 100, 92, {}, function (g) {
   g.fillStyle = 'rgba(255,255,255,.8)'; poly(g, [-8, -8, 26, -38, -6, -44]); g.fill(); poly(g, [8, 14, 46, -10, 42, 24]); g.fill();
   poly(g, [-46, 8, -34, -28, -6, -44, 26, -38, 46, -10, 42, 24, 14, 44, -24, 38]); trait(g); g.stroke();
 });
-obj('ciseaux', 'les ciseaux', 170, 90, { fer: 1 }, function (g) {
+obj('ciseaux', 'les ciseaux', 170, 90, { fer: 1, tour: -1.57 }, function (g) {
   g.save(); g.rotate(0.2); poly(g, [-10, -7, 84, -3, 84, 3, -10, 9]); pf(g, '#c9d2e0'); g.restore();
   g.save(); g.rotate(-0.2); poly(g, [-10, -9, 84, -3, 84, 3, -10, 7]); pf(g, '#dfe5ec'); g.restore();
   g.save(); trait(g, 12, ENC); ell(g, -52, -24, 24, 16, 0.2); g.stroke(); ell(g, -52, 24, 24, 16, -0.2); g.stroke(); trait(g, 6, '#ff5a4e'); ell(g, -52, -24, 24, 16, 0.2); g.stroke(); ell(g, -52, 24, 24, 16, -0.2); g.stroke(); g.restore();

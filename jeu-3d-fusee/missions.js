@@ -22,7 +22,7 @@ const PIECES = {
   etage2: { nom: 'le deuxième étage', c: 'Ça, c’est le petit étage', q4: 'Maintenant, le petit étage : il se pose sur le gros.', court: 'Le petit étage, par-dessus',
     q: 'Quelle pièce s’allumera plus haut, quand le premier étage sera vide et lâché ? Elle n’a qu’un seul moteur.', r: 'le deuxième étage : il prend le relais en altitude, avec un seul moteur', fait: 'Le deuxième étage s’allume en altitude, quand le premier est vide.' },
   vaisseau: { nom: 'la capsule', c: 'Ça, c’est la capsule', q4: 'Puis la capsule : c’est là que s’assoit l’astronaute.', court: 'La capsule de l’astronaute',
-    q: 'Quelle pièce emporte l’équipage ? Elle a des hublots.', r: 'la capsule : c’est là que voyage l’équipage', fait: 'La capsule est la seule partie qui va jusqu’au bout du voyage.' },
+    q: 'Quelle pièce emporte l’équipage ? Elle a des hublots.', r: 'la capsule : c’est là que voyage l’équipage', fait: 'La capsule continue le voyage quand tous les étages sont lâchés.' },
   coiffe: { nom: 'la coiffe', c: 'Ça, c’est le chapeau pointu', q4: 'Et le chapeau pointu, tout en haut !', court: 'Le chapeau pointu, tout en haut',
     q: 'Quelle pièce pointue recouvre la capsule pour la protéger du frottement de l’air pendant la montée ?', r: 'la coiffe : ce capuchon pointu protège la capsule pendant la traversée de l’air', fait: 'La coiffe fend l’air. Une fois dans l’espace, elle ne sert plus : on la largue.' }
 };
@@ -55,7 +55,7 @@ async function assembler() {
     etat.etape = n;
     if (a4) consigne(P.court, (i === 0 ? 'On construit la fusée ! ' : '') + P.q4); else consigne(P.q);
     await toucher(ordre.slice(i).map(m => ({ nom: m, objet: objs(m)[0], aussi: objs(m).slice(1), bon: m === n,
-      aide: a4 ? PIECES[m].c + '. Il ira plus haut ! ' + P.q4 : PIECES[m].c.replace('gros étage', 'premier étage').replace('petit étage', 'deuxième étage').replace('le chapeau pointu', 'la coiffe') + ' : ' + PIECES[m].r.split(' : ')[1] + '. Relis bien la question.' })));
+      aide: a4 ? PIECES[m].c + '. Ce morceau ira plus haut ! ' + P.q4 : PIECES[m].c.replace('gros étage', 'premier étage').replace('petit étage', 'deuxième étage').replace('le chapeau pointu', 'la coiffe') + ' : ' + PIECES[m].r.split(' : ')[1] + '. Relis bien la question.' })));
     cacheAide();
     await monteEnPlace(n, place[n]);
     viser({ cible: v3(0, 3.6 + i * .9, 2 - i * .5) });
@@ -140,12 +140,12 @@ async function habiller() {
     consigne('Sans air, le son ne voyage pas. Dehors, comment deux astronautes se parlent-ils ?');
     await choisir([
       { t: 'Par radio', ok: true },
-      { t: 'En criant très fort', aide: 'Même en criant, on n’entendrait rien : le son a besoin d’air pour voyager, et dans l’espace il n’y en a pas.' },
+      { t: 'En criant très fort', aide: 'Même en criant, on n’entendrait rien : le son doit traverser quelque chose, comme l’air ou l’eau. Entre eux deux, il n’y a que du vide.' },
       { t: 'En tapant dans leurs mains', aide: 'Sans air, taper dans ses mains ne fait aucun bruit ! Il faut quelque chose qui traverse le vide.' }]);
     await explique('Par radio ! Les ondes radio, elles, traversent le vide. Il y a un micro et des écouteurs dans le casque.');
     await anime(.6, k => { a.or.rotation.x = mel(0, -1.15, k); });
   }
-  consigne(a4 ? 'L’astronaute est prêt !' : 'Combinaison complète : prêt à sortir dans l’espace.', a4 ? 'Bravo ! L’astronaute est prêt à partir.' : undefined);
+  consigne(a4 ? 'L’astronaute peut partir !' : 'Combinaison complète : on peut sortir dans l’espace.', a4 ? 'Bravo ! L’astronaute peut partir.' : undefined);
   salue(a); vue.tourne = .2;
   await fete(v3(0, 2.4, 0));
   await attends(1.8);
@@ -272,7 +272,7 @@ async function poussee() {
   await choisir([
     { t: 'Elle accélère de plus en plus', ok: true },
     { t: 'Elle ralentit', aide: 'Au contraire ! La poussée reste la même, mais il y a moins de poids à soulever.' },
-    { t: 'Rien ne change', aide: 'Si : chaque seconde, des tonnes de carburant sont brûlées. La fusée s’allège, donc…' }]);
+    { t: 'Rien ne change', aide: 'Si : chaque seconde, les moteurs brûlent énormément de carburant. La fusée s’allège, donc…' }]);
   await explique('Oui : même poussée, moins de poids, donc la fusée file de plus en plus vite.');
   question = false; tableau(null);
   await vol;
@@ -321,7 +321,7 @@ async function separer() {
     allume('etage1', 0); lache('etage1', 5); allume('etage2', 1); vol.v = 9000;
     monte(6, 58, .95, 9.3); viser({ dist: 30 });
     await explique('Bravo ! La fusée est plus légère. Le petit étage s’allume.');
-    consigne('Plus d’air : touche le chapeau !', 'On est sorti de l’air. Le chapeau pointu ne sert plus. Touche-le pour l’ouvrir !');
+    consigne('Presque plus d’air : touche le chapeau !', 'Ici, il n’y a presque plus d’air. Le chapeau pointu ne sert plus. Touche-le pour l’ouvrir !');
     etat.etape = 'coiffe'; await toucher(cibles('coiffe')); cacheAide();
     lache('coiffe', 1.5); vol.v = 16000;
     monte(6, 78, 1.2, 9.3);
@@ -374,7 +374,7 @@ async function separer() {
   await attends(1);
   anime(1.6, k => F.ailes.forEach(a => a.scale.set(1, 1, Math.max(.001, k))));
   Son.oui();
-  if (a4) { consigne('Tu es dans l’espace !', 'Bravo ! Tu es dans l’espace. Regarde : la Terre est toute ronde et toute bleue.'); await attends(1.5); }
+  if (a4) { consigne('Tu es dans l’espace !', 'Bravo ! Tu es dans l’espace. Regarde : la Terre est toute ronde et toute bleue.'); await attends(3); }
   else {
     await explique('Moteur coupé : 28 000 km/h à 400 km d’altitude. La capsule déploie ses panneaux solaires.');
     await newton();
@@ -433,7 +433,7 @@ async function newton() {
   await choisir([
     { t: 'Tout tombe en même temps, autour de la Terre', ok: true },
     { t: 'Il n’y a plus de gravité à 400 km', aide: 'Si, elle est toujours là ! À 400 km, la Terre attire presque aussi fort qu’au sol. C’est elle qui courbe la trajectoire.' },
-    { t: 'Dans l’espace, plus rien n’a de poids nulle part', aide: 'Non : la Terre attire toujours la capsule, c’est même pour ça qu’elle tourne autour. Pense à la chute.' }]);
+    { t: 'L’air de la capsule porte les objets', aide: 'Non : l’air est bien trop léger pour ça. Il y a aussi de l’air dans ta chambre, et rien n’y flotte ! Pense à la chute.' }]);
   await explique('Oui ! La capsule et tout ce qu’elle contient tombent ensemble, sans jamais toucher le sol. Alors tout flotte.');
   await voile(true);
   tient(); ligne.visible = false;
@@ -580,7 +580,7 @@ async function attraper() {
   const cherche = ['pomme', 'ourson', 'gourde', 'lampe', 'cle'], tous = cherche.concat(['tablette', 'brosse']);
   const a = sceneDedans(tous, 1.9);
   consigne('Dans la station, tout flotte !', 'Te voilà dans la station. Ici, tout flotte ! Aide l’astronaute à tout rattraper.');
-  await attends(2.6);
+  await attends(5);
   const restants = tous.slice();
   for (const n of cherche) {
     const C = CHOSES[n];
@@ -612,7 +612,7 @@ async function vivre() {
   while (true) {
     await bouton('C’est bon !');
     if (p >= .97) break;
-    aide(p < .3 ? 'Les panneaux tournent presque le dos au Soleil : ils ne reçoivent presque rien. Tourne-les encore.' : `Seulement ${Math.round(p * 100)} % : les panneaux sont de travers. Mets-les bien face au Soleil, comme un tournesol.`);
+    aide(p < .3 ? 'Les panneaux tournent presque le dos au Soleil : ils ne reçoivent presque rien. Tourne-les encore.' : `Seulement ${Math.round(p * 100)} % : les panneaux sont de travers. Mets-les bien face au Soleil.`);
   }
   $('glisse').hidden = true; Son.oui();
   await explique('Parfait ! Bien face au Soleil, les panneaux reçoivent le plus de lumière : la station a de l’électricité pour ses lampes, ses ordinateurs et sa cuisine.');
@@ -634,12 +634,12 @@ async function vivre() {
     if (e.bon === 'couchage') { Son.oui(); etincelles(30, sac.position, 1.5, .3); } else { restants.splice(restants.indexOf(e.bon), 1); await attrape(G.o[e.bon], a); }
     await explique(e.fait);
   }
-  consigne('La station fait le tour de la Terre en 90 minutes environ. En une journée (24 heures), combien de fois voit-on le Soleil se lever ?');
+  consigne('La station fait le tour de la Terre en 90 minutes environ. En une journée (24 heures), combien de fois environ voit-on le Soleil se lever ?');
   await choisir([
     { t: '16 fois', ok: true },
     { t: '1 fois', aide: 'Une seule fois, c’est sur Terre. La station, elle, fait un tour complet en 1 h 30 : à chaque tour, un lever de Soleil.' },
     { t: '2 fois', aide: 'Bien plus ! Un tour dure 1 h 30. Compte combien de tours tiennent dans 24 heures.' }], false);
-  await explique('16 tours par jour, donc 16 levers et 16 couchers de Soleil ! Pour dormir, chacun s’installe dans une petite cabine sans fenêtre.');
+  await explique('Environ 16 tours par jour, donc environ 16 levers et 16 couchers de Soleil ! Pour dormir, chacun s’installe dans une petite cabine bien sombre.');
   consigne('Tu sais vivre dans une station spatiale !');
   await fete(a.racine.position.clone().add(v3(0, 1, 0)), 40);
   await attends(2);
@@ -683,7 +683,7 @@ async function hublot() {
     cacheAide(); Son.oui();
   };
   consigne('Regarde par le hublot !', 'Regarde par le hublot ! Que vois-tu dans l’espace ?');
-  await attends(2.4);
+  await attends(3.6);
   await demande('terre', 'Touche la Terre', 'Touche la Terre : la grosse boule bleue.', vueA);
   await explique('C’est la Terre ! Notre planète, toute bleue avec ses mers.');
   await demande('lune', 'Touche la Lune', 'Touche la Lune : elle est ronde et grise.', vueA);
@@ -691,10 +691,10 @@ async function hublot() {
   await demande('etoile', 'Touche une étoile', 'Touche une étoile : un petit point qui brille.', vueA);
   await explique('Bravo ! Le ciel est plein d’étoiles.');
   await demande('soleil', 'Touche le Soleil', 'Tourne la tête… Touche le Soleil : il brille très fort !', vueB);
-  await explique('C’est le Soleil ! C’est une étoile aussi, mais tout près de nous : il nous éclaire et nous chauffe.');
+  await explique('C’est le Soleil ! C’est une étoile, bien plus proche de nous que les autres. En vrai, ne le regarde jamais en face : il abîme les yeux.');
   await demande('terre', 'Où est notre maison ?', 'Où est notre maison ? Touche-la.', vueA);
   await explique('Oui ! Nous habitons tous sur la Terre.');
-  await demande('lune', 'Où va-t-on se poser ?', 'Où va-t-on se poser bientôt ? Touche-la.', vueA);
+  await demande('lune', 'Où va-t-on se poser ?', 'Où va-t-on se poser bientôt ? C’est une boule grise pleine de trous. Touche-la.', vueA);
   consigne('Prochain arrêt : la Lune !', 'Oui ! Prochain arrêt : la Lune !');
   await fete(null);
   await attends(2);
@@ -733,7 +733,7 @@ async function cap() {
     { t: 'Environ 3 jours', ok: true },
     { t: 'Environ 3 heures', aide: 'Ce serait trop beau ! Même à des milliers de km/h, 384 000 km, c’est très long. Il faut dormir à bord plusieurs nuits.' },
     { t: 'Environ 3 mois', aide: 'Non, la fusée va bien plus vite qu’une voiture : pas besoin de compter en mois.' }], false);
-  await explique('Environ 3 jours : c’est le temps qu’ont mis les astronautes qui sont allés sur la Lune.');
+  await explique('Environ 3 jours : c’est le temps qu’ont mis les astronautes des missions Apollo. D’autres trajets, moins directs, sont plus longs.');
   // le départ : le moteur s'allume… dans le silence
   const c = G.capsule; c.visible = true; c.scale.setScalar(5); c.rotation.set(0, Math.PI, 0);
   const trajet = k => { c.position.set(mel(16, U * 30 - 14, k), Math.sin(k * Math.PI) * 26, 0); c.rotation.z = -Math.cos(k * Math.PI) * .18; };
@@ -749,15 +749,15 @@ async function cap() {
     { t: 'Un long sifflement', aide: 'Pour siffler, il faut de l’air qui vibre. Dans l’espace, il n’y a pas d’air du tout.' }]);
   allume('capsule', 1); Son.moteur(.35, true);
   const depart = anime(4, k => trajet(k * .5), k => k * k * (3 - 2 * k) * .999, true);
-  await explique('Aucun ! Le son a besoin d’air pour voyager, et dans l’espace il n’y a pas d’air. Dans la capsule, on entend seulement un grondement sourd à travers les parois.');
+  await explique('Aucun ! Le son doit traverser quelque chose : de l’air, de l’eau, du métal… Dehors, c’est le vide. Dans la capsule, on entend un grondement sourd, venu par les parois.');
   await depart; allume('capsule', 0); Son.moteur(0);
   etat.etape = 'elan';
   consigne('À mi-chemin, le moteur est éteint depuis longtemps. Pourtant la capsule avance toujours. Pourquoi ?');
   await choisir([
-    { t: 'Dans le vide, rien ne la freine', ok: true },
-    { t: 'Le vent de l’espace la pousse', aide: 'Il n’y a pas de vent dans l’espace : pas d’air, donc rien qui souffle… et rien qui freine non plus.' },
+    { t: 'Il n’y a pas d’air pour la freiner', ok: true },
+    { t: 'Le vent de l’espace la pousse', aide: 'Il n’y a pas de vent dans l’espace : pas d’air, donc rien qui souffle… et rien qui frotte non plus.' },
     { t: 'Elle roule sur une route invisible', aide: 'Pas de route dans l’espace ! Pense à ce qui arrête un vélo sur Terre : les frottements. Et ici ?' }]);
-  await explique('Oui ! Sur Terre, l’air et le sol freinent tout. Dans le vide, la capsule garde son élan : inutile de garder le moteur allumé.');
+  await explique('Oui ! Sur Terre, l’air et le sol freinent tout. Dans le vide, la capsule garde son élan. La Terre la retient encore un peu, puis la Lune l’attire à son tour.');
   await anime(4, k => trajet(.5 + k * .5), doux, true);
   Son.oui(); suit();
   consigne('Trois jours de voyage… et voilà la Lune !');
@@ -874,7 +874,7 @@ async function alunir() {
     consigne('Touche l’astronaute pour le faire sauter', 'L’astronaute marche sur la Lune ! Touche-le pour le faire sauter. Sur la Lune, on saute très haut, tout doucement.');
     etat.etape = 'sauts';
     for (let i = 0; i < 3; i++) { await toucher([{ nom: 'astro', objet: a.racine, bon: true, marge: 110 }]); await saut(i === 1 ? -1.2 : 1.2, 3.1); }
-    consigne('Là-haut, la Terre !', 'Regarde, là-haut : c’est la Terre, notre maison, toute petite dans le ciel noir.');
+    consigne('Là-haut, la Terre !', 'Regarde, là-haut : c’est la Terre, notre maison, au loin dans le ciel noir.');
     viser({ cible: v3(s.x + 3, 9, -6), dist: 30, az: .06, el: -.12 });
     await attends(3);
   } else {
@@ -886,13 +886,13 @@ async function alunir() {
       { t: '5 cm seulement', aide: 'C’est l’inverse ! Une gravité plus faible te retient moins : tu montes plus haut, pas plus bas.' }], false);
     saut(1.4, 2.42);
     await explique('Six fois plus haut : 6 × 30 cm = 1 m 80. Et tu retombes tout doucement, comme au ralenti.');
-    consigne('Avec sa combinaison, l’astronaute pèse 120 kg sur Terre. Sur la Lune, qu’affiche la balance ?');
+    consigne('Avec sa combinaison, l’astronaute pèse 180 kg sur Terre. Sur la Lune, qu’affiche la balance ?');
     await choisir([
-      { t: '20 kg', ok: true },
-      { t: '120 kg', aide: 'Sur Terre, oui. Mais sur la Lune tout pèse six fois moins : partage 120 en six.' },
-      { t: '720 kg', aide: 'Tu as multiplié par six : c’est l’inverse. Sur la Lune, tout pèse six fois moins.' }], false);
-    await explique('120 ÷ 6 = 20. L’astronaute n’a pas maigri : c’est la Lune, bien plus petite et plus légère que la Terre, qui l’attire moins fort.');
-    consigne('Pas d’air, pas de vent, pas de pluie : ces empreintes de pas resteront là pendant des millions d’années.');
+      { t: '30 kg', ok: true },
+      { t: '180 kg', aide: 'Sur Terre, oui. Mais sur la Lune tout pèse six fois moins : partage 180 en six.' },
+      { t: '1 080 kg', aide: 'Tu as multiplié par six : c’est l’inverse. Sur la Lune, tout pèse six fois moins.' }], false);
+    await explique('180 ÷ 6 = 30. L’astronaute n’a pas maigri : c’est la Lune, bien plus petite et plus légère que la Terre, qui l’attire moins fort.');
+    consigne('Pas d’air, pas de vent, pas de pluie : ces empreintes de pas peuvent rester là pendant des millions d’années.');
     viser({ cible: v3(s.x + 3, 9, -6), dist: 30, az: .06, el: -.12 });
     await saut(1.2, 2.42);
     await attends(2.5);
@@ -929,7 +929,7 @@ export const MISSIONS = {
     { titre: 'Poussée contre poids', ico: 'compte', jouer: poussee, bravo: 'Pour décoller, la poussée doit dépasser le poids. Et plus la fusée s’allège, plus elle accélère.' },
     { titre: 'Jusqu’à l’orbite', ico: 'flamme', jouer: separer, bravo: 'À 28 000 km/h, on tombe tout autour de la Terre : c’est pour cela que tout flotte.' },
     { titre: 'L’amarrage', ico: 'station', jouer: amarrer, bravo: 'Bien en face, tout doucement : amarrage parfait. Dans le vide, rien ne freine.' },
-    { titre: 'Vivre dans la station', ico: 'pomme', jouer: vivre, bravo: 'Panneaux face au Soleil, repas en sachet, sac de couchage au mur, 16 levers de Soleil par jour.' },
+    { titre: 'Vivre dans la station', ico: 'pomme', jouer: vivre, bravo: 'Panneaux face au Soleil, repas en sachet, sac de couchage au mur, environ 16 levers de Soleil par jour.' },
     { titre: 'Cap sur la Lune', ico: 'terre', jouer: cap, bravo: '384 000 km, environ trois jours de voyage, dans le silence du vide.' },
     { titre: 'L’alunissage', ico: 'lune', jouer: alunir, bravo: 'Sur la Lune, tout pèse six fois moins, et tu as posé le module en douceur.' }]
 };

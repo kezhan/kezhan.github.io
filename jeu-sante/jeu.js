@@ -89,6 +89,7 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { document.body.classList.add('repos'); clearTimeout(minuteRepos); taire(); fete.stop(); } else reveil();
   });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   window.addEventListener('pagehide', taire);
 
   /* ───────────── les confettis : le canvas ne s'anime que tant qu'il reste des confettis ───────────── */
@@ -164,7 +165,7 @@
     $('#bravo').hidden = true; document.body.classList.remove('fin');
     $('#maison').hidden = nom !== 'jeu';
     $('#progres').hidden = nom !== 'jeu';
-    $('#redire').hidden = nom !== 'jeu' || !window.speechSynthesis;
+    $('#redire').hidden = nom !== 'jeu' && !(nom === 'carte' && etat.age === '4') || !window.speechSynthesis;
     document.body.classList.remove('ecoute'); attendre(350);
     reveil();
   }
@@ -196,7 +197,7 @@
     var tout = n === l.length;
     $('#carteTitre').textContent = T(tout ? 'Diplôme de petit docteur !' : 'Choisis ta mission');
     $('#carteTexte').textContent = tout ? 'Tu as réussi les ' + l.length + ' missions. Tu peux les rejouer quand tu veux.' : n + ' mission' + (n > 1 ? 's' : '') + ' réussie' + (n > 1 ? 's' : '') + ' sur ' + l.length + '.';
-    direSi4(tout ? 'Bravo, tu as ton diplôme de petit docteur ! Tu peux rejouer les missions.' : 'Choisis ta mission.');
+    direSi4(tout ? 'Bravo, tu as ton diplôme de petit docteur ! Tu peux rejouer les missions.' : etat.age === '4' ? 'Touche la mission entourée de jaune.' : 'Choisis ta mission.');
   }
 
   /* ───────────── une mission ───────────── */
@@ -268,7 +269,7 @@
     s.appendChild(document.createTextNode(T(manche.savoir)));
     $('#bulle').className = propre ? 'bravo' : 'presque';
     var b = $('#continuer'); b.hidden = false;
-    direSi4(texte);
+    direSi4(texte + ' Touche le gros bouton pour continuer.');
     plusTard(function () { try { b.focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 350);
   }
   function finMission() {
@@ -288,7 +289,7 @@
     $('#bravo').hidden = false; document.body.classList.add('fin'); attendre(600);
     son.fanfare();
     fete.gerbe(window.innerWidth * 0.3, window.innerHeight * 0.55, 60); fete.gerbe(window.innerWidth * 0.7, window.innerHeight * 0.55, 60);
-    direSi4('Bravo, mission réussie ! ' + m.retenir + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
+    direSi4('Bravo, mission réussie ! ' + m.retenir + (adresse ? ' Tu gagnes un paquet de cartes !' : '') + (suite ? ' Touche le gros bouton pour continuer.' : ''));
     plusTard(function () { try { (suite ? $('#suivante') : $('#versCarte')).focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 350);
   }
 
@@ -406,7 +407,8 @@
       geo = { l: r.left, t: r.top, k: k, dx: (r.width - 600 / k) / 2, dy: (r.height - 420 / k) / 2 };
     }
     function oublier() { geo = null; }
-    window.addEventListener('resize', oublier);
+    if (JEUX.oublier) window.removeEventListener('resize', JEUX.oublier);   // l'écoute du lavage précédent, sinon elle garde tout l'ancien dessin en mémoire
+    JEUX.oublier = oublier; window.addEventListener('resize', oublier);
     function frotter(e) {
       if (etat.finie || (doigt !== null && e.pointerId !== doigt)) return;   // un seul doigt frotte : le second ne compte pas
       if (!svg.isConnected) { window.removeEventListener('resize', oublier); return; }

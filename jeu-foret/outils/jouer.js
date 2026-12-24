@@ -71,7 +71,7 @@ async function jouer(page, q, age, fautes, capt) {
     if (fautes) {
       const faux = await page.locator('.option:not([data-o="' + q.bon + '"])').first().getAttribute('data-o');
       await page.click('.option[data-o="' + faux + '"]'); await page.waitForTimeout(300);
-      note((await page.textContent('#consigne-txt')).startsWith(q.autres[faux]), q.id + ' : l’erreur « ' + faux + ' » est expliquée');
+      note((await page.textContent('#consigne-txt')).replace(/\u00a0/g, ' ').startsWith(q.autres[faux]), q.id + ' : l’erreur « ' + faux + ' » est expliquée');
       await page.click('.option[data-o="' + q.bon + '"]'); await page.waitForTimeout(400);   // trop tôt : la pause après l'erreur ne laisse pas passer
       note((await etat(page)).essai.etape === 'associe' && !(await etat(page)).fin, q.id + ' : pas de réponse au hasard pendant l’explication');
       await v('associe-aide'); await page.waitForTimeout(1500);
@@ -128,7 +128,8 @@ async function partie(page, age, fautes, capt) {
   note(await page.locator('.vignette-carnet.trouvee').count() === n, age + ' ans : le carnet est complet (' + n + ' animaux)');
   if (capt) await voir(page, age + 'ans-carnet');
   for (let i = 0; i < n; i++) { await page.click('.vignette-carnet >> nth=' + i); await page.waitForSelector('#retour-carnet'); if (capt && (i < 2 || age === '7')) await voir(page, age + 'ans-carnet-fiche-' + i); await page.click('#retour-carnet'); }
-  await page.click('#fermer-carnet');
+  await page.waitForTimeout(900); await page.click('#fermer-carnet');   // le carnet arrive en glissant : un clic forcé trop tôt manquerait la croix
+  await page.waitForSelector('#carnet', { state: 'hidden' });
 }
 
 // L'enfant pressé : il se trompe partout, tape en rafale, lâche les cartes n'importe où, s'en va et revient.

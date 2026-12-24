@@ -66,6 +66,8 @@
     var ici = v.filter(function (x) { return x.localService; });      // une voix de l'appareil, pas un service en ligne
     voix = ici.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || ici[0] || null;
   }
+  // ce que dit la voix à 4 ans, où l’on ne lit pas : consignes, conseils, erreurs, bravos
+  function dit4(t) { if (age === '4') dire(t); }
   function dire(t) {
     if (memo.muet || !window.speechSynthesis || !voix) return;
     try {
@@ -452,6 +454,8 @@
     c.textContent = typo(t); c.className = ton || '';
     if (ton) tMsg = setTimeout(function () { if (e) message(e.libre ? TEXTE_LIBRE : e.defi.dire); }, 6500);
   }
+  var TEXTE_COURT = 'Court-circuit ! Le courant prend un raccourci : la pile chauffe et les ampoules restent éteintes.';
+  var DOUCEMENT = 'Doucement ! Regarde bien par où passe le chemin.';
   var TEXTE_LIBRE = 'Glisse les pièces sur le plan, touche-les pour les tourner. Invente tes circuits !';
 
   function ecarts() {
@@ -474,9 +478,10 @@
   // ce que dit le coup de pouce : où est le souci, et quoi faire
   function texteAide(a) {
     var c = e.cases[a.i], s = e.solution[a.i];
+    if (a.quoi === 'tourne' && e.etaitCourt) return 'Il y a un raccourci : par ce fil, le courant évite l’ampoule. Touche-le pour le tourner !';
     if (a.quoi === 'tourne') return 'Ici, le chemin est coupé : ce fil est mal tourné. Touche-le pour le tourner !';
-    if (a.quoi === 'bascule') return s.ferme ? 'L’interrupteur est ouvert : le courant ne passe pas. Appuie dessus !' : 'Cet interrupteur doit rester ouvert. Appuie dessus !';
-    if (a.quoi === 'pose') return s.t === 'objet' ? 'Il y a un trou dans le chemin. Pose ici un objet en métal !' : 'Il y a un trou dans le chemin. Pose ici le fil qui a cette forme !';
+    if (a.quoi === 'bascule') return s.ferme ? 'L’interrupteur est ouvert : le courant ne passe pas. Appuie dessus !' : 'Cet interrupteur est fermé : il laisse passer le courant vers l’ampoule qui doit être éteinte. Appuie dessus pour l’ouvrir !';
+    if (a.quoi === 'pose') return s.t === 'objet' ? 'Il y a un trou dans le chemin. Le courant traverse les métaux : lequel de ces objets est en métal ?' : 'Il y a un trou dans le chemin. Pose ici le fil qui a cette forme !';
     if (c && c.t === 'objet' && !S.OBJETS[c.quoi].conduit) return S.OBJETS[c.quoi].dit + ' Essaie un objet en métal !';
     return 'Cette pièce ne ferme pas le chemin ici. Regarde la forme qu’il faut !';
   }
@@ -485,14 +490,16 @@
     var l = ecarts(); if (!l.length) return;
     cacheAide();
     var a = l[0], x = a.i % e.w * 100, y = (a.i - a.i % e.w) / e.w * 100, s = e.solution[a.i];
-    if (demandee) { message(texteAide(a), 'aide'); if (age === '4') dire(texteAide(a)); }
+    if (demandee) { message(texteAide(a), 'aide'); dit4(texteAide(a)); }
+    var cherche = s && s.t === 'objet';                   // l’objet conducteur, c’est la question du défi : on ne le montre pas
     var g = '<circle class="anneau" cx="' + (x + 50) + '" cy="' + (y + 50) + '" r="47"/>';
-    if (s && a.quoi !== 'bascule') g += '<g class="spectre ' + (a.quoi === 'tourne' ? 'trait' : 'plein') + '" transform="translate(' + x + ' ' + y + ')">' + svgPiece(s) + '</g>';
+    if (s && a.quoi !== 'bascule' && !cherche) g += '<g class="spectre ' + (a.quoi === 'tourne' ? 'trait' : 'plein') + '" transform="translate(' + x + ' ' + y + ')">' + svgPiece(s) + '</g>';
     if (a.quoi === 'tourne' || a.quoi === 'bascule') g += '<g class="doigt" transform="translate(' + (x + 46) + ' ' + (y + 58) + ')"><g class="tape"><rect class="vide" x="-20" y="-10" width="60" height="70"/>' +
       '<path d="M0 0c0-9 12-9 12 0v17l12 3c5 1 7 5 6 10l-3 14c-1 5-5 8-10 8H6c-4 0-7-2-9-5L-13 30c-3-5 3-9 7-5l6 6z"/></g></g>';
     $('#aides').innerHTML = g;
     if (s && (a.quoi === 'pose' || a.quoi === 'remplace')) e.tiroir.forEach(function (t, n) {
-      var memeSorte = t.p.t === s.t && (s.t !== 'fil' || (t.p.f === s.f && (!e.fixe || S.memesPorts(t.p, s)))) && (s.t !== 'objet' || S.OBJETS[t.p.quoi].conduit);
+      var memeSorte = t.p.t === s.t && (s.t !== 'fil' || (t.p.f === s.f && (!e.fixe || S.memesPorts(t.p, s)))) &&
+        (!cherche || a.quoi === 'pose' || S.OBJETS[t.p.quoi].conduit);      // d’abord tous les objets ; après une erreur, ceux qui conviennent
       if (t.ou < 0 && memeSorte) { var b = $('.piece[data-n="' + n + '"]'); if (b) b.classList.add('clin'); }
     });
     son('aide');
@@ -523,10 +530,10 @@
     if (e.fini) return;
     if (quoi && quoi.objet !== undefined && e.cases[quoi.objet]) {
       var p = e.cases[quoi.objet], o = S.OBJETS[p.quoi], passe = Math.max.apply(null, res.cases[quoi.objet].i.map(Math.abs)) > 0.04 * S.I_NOM;
-      if (!o.conduit) { secoue(quoi.objet, 'refus'); son('non'); message(o.dit, 'dit'); if (!e.libre) programmeAide(3500); e.etaitCourt = res.court; return; }
-      if (passe) message(o.dit, 'oui');
+      if (!o.conduit) { secoue(quoi.objet, 'refus'); son('non'); message(o.dit, 'dit'); dit4(o.dit); if (!e.libre) programmeAide(3500); e.etaitCourt = res.court; return; }
+      if (passe) { message(o.dit, 'oui'); dit4(o.dit); }
     }
-    if (res.court && !e.etaitCourt) { son('bzz'); message('Court-circuit ! Le courant prend un raccourci : la pile chauffe et les ampoules restent éteintes.', 'dit'); }
+    if (res.court && !e.etaitCourt) { son('bzz'); message(TEXTE_COURT, 'dit'); dit4(TEXTE_COURT); }
     e.etaitCourt = res.court;
     if (!e.libre && e.coups % 8 === 0) programmeAide(RAPPEL); else programmeAide();
   }
@@ -586,7 +593,7 @@
         plateau.classList.add('repos'); plusTard(function () { plateau.classList.remove('repos'); }, 1500);
         secoue(i, 'fixe'); son('non'); choisit(null);
         montreAide();
-        message('Doucement ! Regarde bien où le chemin est coupé.', 'aide'); if (age === '4') dire('Doucement ! Regarde bien où le chemin est coupé.');
+        message(DOUCEMENT, 'aide'); dit4(DOUCEMENT);
         return;
       }
     }
@@ -721,6 +728,7 @@
       bandeau('<p><b>' + (juste ? 'Bien vu ! ' : 'Regarde bien : ') + '</b>' + q.explique + '</p><button type="button" class="gros" id="revisse">Revisser l’ampoule</button>');
     }, 700);
   }
+  var VERT = ' Touche le bouton vert pour continuer.';
   function fete() {
     var dernier = num === D[age].length - 1, k = 0;
     son('bravo');
@@ -733,7 +741,7 @@
     var lamp = $('.lampion[data-n="' + num + '"]');
     if (lamp && lamp.offsetParent) { var c = centre(lamp); eclats(c[0], c[1] + 6, 14, COUL[num % 6], 'feu'); }
     bandeau('<span class="etoiles">' + ETOILE + ETOILE + ETOILE + '</span><p>' + e.defi.bravo + '</p><button type="button" class="gros" id="suite">' + (dernier ? 'Voir le jardin' : 'Défi suivant') + FLECHE + '</button>');
-    if (age === '4') dire(e.defi.bravo);
+    dit4(e.defi.bravo + (num < 2 ? VERT : ''));
   }
   bd.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b || !e) return;
@@ -785,7 +793,7 @@
     ecran('jeu'); dessinePlateau(); dessineTiroir(); dessineObjectif();
     majGuirlande(-1); majDecor(memo.fait[age]);
     var res = calcule(); e.etaitCourt = res.court;
-    if (age === '4') dire(defi.dire);
+    dit4(defi.dire);
     programmeAide(defi.montre ? 1600 : 0);
   }
   var MODELE_LIBRE = ['I1', 'L0', 'T0', 'P0', 'A0', 'S0', 'O0:cle', 'O0:gomme'];
@@ -806,14 +814,17 @@
     bd.hidden = true;
     ecran('jeu'); dessinePlateau(); dessineTiroir(); dessineObjectif();
     calcule();
-    if (age === '4') dire(TEXTE_LIBRE);
+    dit4(TEXTE_LIBRE);
   }
   var tFeux = [];
+  function motFin() {
+    return 'Bravo ! ' + $('#mot-fin').textContent + ($('#paquet').hidden ? '' : ' Tu as gagné un paquet de cartes : touche le cadeau !') + ' Pour rejouer, touche le bouton vert.';
+  }
   function final() {
     toutArreter();
     ecran('final'); majDecor(10, true); son('fin');
-    $('#mot-fin').textContent = typo(age === '4' ? 'Tu as fermé tous les chemins : la lumière est partout !' :
-      'Circuit fermé, interrupteur, conducteurs, série et dérivation : tu connais les secrets du courant.');
+    $('#mot-fin').textContent = typo((age === '4' ? 'Tu as fermé tous les chemins : la lumière est partout !' :
+      'Circuit fermé, interrupteur, conducteurs, série et dérivation : tu connais les secrets du courant.') + ' En vrai, on essaie seulement avec une pile et un adulte.');
     var adresse = '', j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2);
     // un paquet de Cartes des sciences par âge et par jour : la raison empêche d'en regagner en boucle
     try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(age, 'circuits-' + age + '-' + jour) || ''; } catch (x) { adresse = ''; }
@@ -823,12 +834,13 @@
       if (document.body.getAttribute('data-ecran') !== 'final') return;
       eclats(innerWidth * (0.1 + Math.random() * 0.8), innerHeight * (0.08 + Math.random() * 0.4), 46, COUL[Math.floor(Math.random() * 6)], 'feu');
     }, 300 + k * 520));
-    if (age === '4') dire('Bravo ! Tout le jardin brille grâce à toi !');
+    dit4(motFin());
   }
+  var PRISE = 'Pour essayer en vrai, on prend seulement une pile, jamais d’eau, et on reste avec un adulte. Les prises de la maison sont très dangereuses : on n’y touche jamais et on n’y met rien ! Tu as compris ? Touche le bouton vert.';
   function commence(f) {
     if (memo.prise) { f(); return; }
     $('#prise').hidden = false;
-    dire('Ici, on joue avec des piles : c’est sans danger. Les prises de la maison, on n’y touche jamais !');
+    dire(PRISE);
     $('#compris').onclick = function () { memo.prise = true; garde(); $('#prise').hidden = true; f(); };
     $('#compris').focus();
   }
@@ -860,6 +872,8 @@
   taille(); window.addEventListener('resize', function () { taille(); ajusteTiroir(); }, { passive: true });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
 
   $$('.age').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -876,7 +890,16 @@
     memo.muet = !memo.muet; garde(); majSon();
     if (memo.muet) { if (window.speechSynthesis) speechSynthesis.cancel(); } else { audio(); son('tic'); }
   });
-  $('#redire').addEventListener('click', function () { if (e) { audio(); dire(e.libre ? TEXTE_LIBRE : e.defi.dire); message(e.libre ? TEXTE_LIBRE : e.defi.dire); } });
+  $('#redire').addEventListener('click', function () { 
+    if (!e) return;
+    audio();
+    // une question, une explication ou un bravo est affiché : c’est lui qu’on relit
+    if (!bd.hidden) { dire($('p', bd).textContent + ($('.rep', bd) ? ' ' + $$('.rep', bd).map(function (b) { return b.textContent; }).join(', ou ') + ' ?' : $('.gros', bd) ? VERT : '')); return; }
+    var t = e.libre ? TEXTE_LIBRE : e.defi.dire;
+    dire(t); message(t);
+  });
+  $('#redire-prise').addEventListener('click', function () { audio(); dire(PRISE); });
+  $('#redire-fin').addEventListener('click', function () { audio(); dire(motFin()); });
   $('#coup-de-pouce').addEventListener('click', function () { audio(); montreAide(true); });
   $('#refaire').addEventListener('click', function () { if (!e) return; if (e.libre) atelier(); else charge(num, true); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && e) choisit(null); });

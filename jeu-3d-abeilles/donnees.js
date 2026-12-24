@@ -46,7 +46,7 @@ const QUATRE = [
   {id: 'ruche', lieu: 'pre', type: 'ruche', image: 'ruche', titre: 'La ruche',
    texte: 'Rentre à la ruche !', dit: 'Ton ventre est plein de nectar. Rentre à la ruche : touche la petite maison.',
    aide: 'Touche la ruche : c’est la petite maison de toutes les couleurs.',
-   fait: 'La ruche est la maison des abeilles. Des milliers d’abeilles y vivent ensemble.'},
+   fait: 'La ruche est la maison de milliers d’abeilles. Une vraie ruche, on la regarde de loin, avec un adulte.'},
   {id: 'pollen', lieu: 'pre', type: 'butiner', image: 'coquelicot', titre: 'Le pollen',
    especes: ['coquelicot'], n: 4, compte: true, pollen: true,
    texte: 'Ramasse le pollen de 4 fleurs rouges.', dit: 'Ramasse le pollen de quatre fleurs rouges. Regarde tes pattes !',
@@ -74,13 +74,13 @@ const QUATRE = [
   {id: 'larves', lieu: 'ruche', type: 'nourrir', image: 'larve', titre: 'Les bébés',
    n: 4,
    texte: 'Donne à manger aux 4 larves.', dit: 'Les bébés ont faim ! Touche les quatre larves pour leur donner à manger.',
-   aide: 'Touche une larve : c’est le petit ver blanc au fond de l’alvéole.',
+   aide: 'Touche une larve : toute blanche, elle ressemble à un petit ver au fond de l’alvéole.',
    fait: 'Le bébé de l’abeille s’appelle une larve. Les ouvrières lui donnent à manger.'},
   {id: 'proteger', lieu: 'pre', type: 'planter', image: 'pousse', titre: 'Je protège',
    n: 5,
    texte: 'Sème 5 fleurs dans le jardin.', dit: 'Aidons les abeilles ! Touche la terre pour semer cinq fleurs.',
    aide: 'Touche un petit trou dans la terre du jardin.',
-   fait: 'Pour aider les abeilles, on peut planter des fleurs.'}
+   fait: 'Pour aider les abeilles, on peut planter des fleurs. Et on les regarde sans les toucher.'}
 ];
 
 const SEPT = [
@@ -121,7 +121,7 @@ const SEPT = [
        {t: 'Pour que le miel ait meilleur goût', aide: 'La forme ne change pas le goût. Pense à la cire : les abeilles la fabriquent avec leur corps, elle est précieuse.'}],
      bravo: 'Oui ! Avec des hexagones, pas de place perdue et très peu de cire dépensée.'},
    // la cire sort en petites écailles de glandes placées sous l'abdomen des ouvrières
-   fait: 'Les alvéoles sont des hexagones en cire : six côtés, aucun trou entre elles, et le moins de cire possible.'},
+   fait: 'Les alvéoles sont des hexagones en cire : six côtés, aucun trou entre elles, et très peu de cire dépensée.'},
   {id: 'roles', lieu: 'ruche', type: 'roles', image: 'reine', titre: 'Qui est qui ?',
    demandes: [
      {role: 'reine', texte: 'Trouve la reine : son abdomen est très long.', dit: 'Trouve la reine. Son abdomen est très long, et l’apiculteur lui a peint un point de couleur sur le dos.',
@@ -134,14 +134,14 @@ const SEPT = [
    aide: 'La reine : très longue, avec un point bleu peint par l’apiculteur. Le faux bourdon : trapu, de gros yeux. L’ouvrière : la plus petite.',
    autre: {reine: 'Ça, c’est la reine : la plus longue, avec son point de couleur.', ouvriere: 'Ça, c’est une ouvrière : la plus petite, et la plus nombreuse.',
            male: 'Ça, c’est un faux bourdon : trapu, avec d’énormes yeux.'},
-   fait: 'Dans une ruche vivent une seule reine, qui pond les œufs, des milliers d’ouvrières, qui font tout le travail, et des faux bourdons, les mâles.'},
+   fait: 'Dans une ruche vivent une seule reine, qui pond les œufs, des milliers d’ouvrières, qui font tout le travail, et des faux bourdons, les mâles. Les vrais bourdons, gros et poilus, sont d’autres insectes.'},
   {id: 'cycle', lieu: 'ruche', type: 'cycle', image: 'larve', titre: 'De l’œuf à l’abeille',
    texte: 'Remets la vie de l’abeille dans l’ordre : touche d’abord l’œuf, puis la suite.',
    dit: 'Voici quatre moments de la vie d’une abeille. Remets-les dans l’ordre : touche d’abord l’œuf, puis ce qui vient après.',
-   aide: 'L’œuf est un minuscule grain blanc. Il en sort une larve, un ver blanc qui grossit. Puis l’alvéole est fermée : c’est la nymphe.',
+   aide: 'L’œuf est un minuscule grain blanc. Il en sort une larve toute blanche, qui ressemble à un ver et grossit. Puis l’alvéole est fermée : c’est la nymphe.',
    etapes: [
      {etat: 'oeuf', nom: 'l’œuf', bravo: 'L’œuf ! La reine en pond un par alvéole. Trois jours plus tard, il en sort…'},
-     {etat: 'larve', nom: 'la larve', bravo: 'La larve ! Ce ver blanc est nourri par les ouvrières et grossit très vite pendant six jours.'},
+     {etat: 'larve', nom: 'la larve', bravo: 'La larve ! Elle ressemble à un ver blanc. Nourrie par les ouvrières, elle grossit très vite pendant six jours.'},
      {etat: 'nymphe', nom: 'la nymphe', bravo: 'La nymphe ! Enfermée sous un bouchon de cire, elle se transforme : pattes, ailes, yeux…'},
      {etat: 'naissance', nom: 'la jeune abeille', bravo: 'La jeune abeille ronge le bouchon et sort de son alvéole !'}],
    // ouvrière : œuf 3 jours, larve 6 jours, alvéole fermée 12 jours = 21 jours
@@ -171,16 +171,22 @@ const SEPT = [
    fait: 'Par sa danse frétillante, une butineuse montre aux autres la direction des fleurs par rapport au soleil. Plus elle frétille longtemps, plus les fleurs sont loin.'},
   {id: 'proteger', lieu: 'pre', type: 'proteger', image: 'pousse', titre: 'Protéger les abeilles',
    n: 4,
-   texte: 'Les abeilles ont besoin de nous. Réponds aux questions, puis sème des fleurs.',
-   dit: 'Les abeilles ont besoin de nous. Réponds aux questions, puis sème des fleurs dans le jardin.',
+   texte: 'Les abeilles ont besoin de nous. Réponds aux trois questions, puis sème des fleurs.',
+   dit: 'Les abeilles ont besoin de nous. Réponds aux trois questions, puis sème des fleurs dans le jardin.',
    texteSemer: 'Sème 4 fleurs dans le jardin : touche la terre.',
    aide: 'Touche un petit trou dans la terre du jardin pour y semer une fleur.',
    questions: [
-     {question: 'Des pucerons mangent les rosiers du jardin. Que faire pour ne pas faire de mal aux abeilles ?',
+     {question: 'Des pucerons boivent la sève des rosiers du jardin. Que faire pour ne pas faire de mal aux abeilles ?',
       choix: [
         {t: 'Laisser les coccinelles manger les pucerons', ok: true},
-        {t: 'Vaporiser un insecticide', aide: 'Un insecticide tue les insectes… tous les insectes, les abeilles aussi. Qui adore manger les pucerons ?'}],
+        {t: 'Vaporiser un insecticide', aide: 'Un insecticide ne choisit pas : il peut tuer aussi les abeilles. Qui adore manger les pucerons ?'}],
       bravo: 'Oui ! Les coccinelles dévorent les pucerons, et les abeilles ne risquent rien.'},
+     {question: 'Une abeille vole tout près de toi. Que faire ?',
+      choix: [
+        {t: 'Rester calme et s’éloigner doucement', ok: true},
+        {t: 'Agiter les bras pour la chasser', aide: 'Les grands gestes l’inquiètent. Si elle se sent en danger, elle peut piquer pour se défendre.'},
+        {t: 'L’attraper pour la regarder', aide: 'Une abeille prise dans la main se croit attaquée : elle peut piquer. On l’observe sans la toucher.'}],
+      bravo: 'Oui ! Une abeille pique pour se défendre. Si tu te fais piquer, va tout de suite voir un adulte.'},
      {question: 'Il fait très chaud et les abeilles ont soif. Comment les aider ?',
       choix: [
         {t: 'Une coupelle d’eau avec des cailloux', ok: true},

@@ -34,6 +34,7 @@
   // ---------- sons (Web Audio, rien à télécharger) ----------
   var son = (function () {
     var ac = null;
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
     function audio() {
       if (!memo.son) return null;
       if (!ac) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; try { ac = new A(); } catch (e) { return null; } }
@@ -74,6 +75,12 @@
   function parler(texte) {
     if (!memo.son || !window.speechSynthesis || !texte) return;
     try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {}
+  }
+  // à 4 ans on ne lit pas : chaque écran dit ce qui est écrit et le bouton à toucher ; #redire le répète
+  var annonce = '';
+  function annoncer(texte, delai) {
+    annonce = age === '4' ? texte : ''; $('redire').hidden = age !== '4' || !window.speechSynthesis;
+    if (annonce) apres(delai, function () { if (annonce === texte) parler(texte); });
   }
   // l'aide dite aux 4 ans après une erreur : pourquoi ça n'a pas marché, et quoi essayer
   function aider(texte) { if (age === '4' && document.body.dataset.ecran === 'jeu') parler(texte); }
@@ -201,11 +208,12 @@
     var libre = index === 'libre';
     if (!libre && memo[age].faits.indexOf(index) < 0) { memo[age].faits.push(index); garder(); }
     apres(libre ? 1.2 : 2.3, function () {
-      if (libre) return montrerBravo('Magnifique !', '', false);
+      if (libre) return montrerBravo('Magnifique !', '', false, '', 'Magnifique ! Ta tour est très haute. Pour recommencer, touche la flèche qui tourne.');
       if (index === CH[age].length - 1 && memo[age].faits.length >= CH[age].length) return montrerFinal();
-      montrerBravo('Bravo !', age === '7' ? (jeu.niv.lecon || LECONS[jeu.niv.forme ? 'forme' : jeu.niv.type] || '') : '', index < CH[age].length - 1);
+      montrerBravo('Bravo !', age === '7' ? (jeu.niv.lecon || LECONS[jeu.niv.forme ? 'forme' : jeu.niv.type] || '') : '', index < CH[age].length - 1, '', 'Bravo ! ' + REUSSITES[jeu.niv.type] + (index < CH[age].length - 1 ? ' Touche le bouton vert pour continuer.' : ' Pour choisir un autre chantier, touche les petits carrés, en haut.'));
     });
   }
+  var REUSSITES = { planche: 'La planche a la bonne longueur.', bascule: 'C’est aussi lourd des deux côtés.', pile: 'La tour est bien droite, elle tient.' };
   var LECONS = {
     pont: 'Un triangle ne peut pas se déformer : chaque poutre retient les deux autres.',
     forme: 'Le carré se couche, le triangle tient bon. Voilà pourquoi les ponts et les grues sont pleins de triangles.',
@@ -479,6 +487,13 @@
     J.montre = { de: [J.choix[niv.solution[0]].bx, BARGE_Y + 50], vers: [J.PX + U, P.SOL - 20] };
     function placeDe(a) { var k = J.droite.indexOf(a); return U + (k - (J.droite.length - 1) / 2) * 52; }
     function charges() { return [{ d: -1, p: poids(J.gauche) }, { d: 1, p: poids(J.droite.filter(function (a) { return a.etat === 'assis'; })) }]; }
+    // les animaux qui, ajoutés à ceux déjà assis, font l'équilibre : ce sont eux qui brillent après deux erreurs
+    function aideA() {
+      if (!J.droite.length) return niv.solution;
+      var manque = poids(J.gauche) - poids(J.droite), reste = J.choix.filter(function (a) { return J.droite.indexOf(a) < 0; });
+      for (var m = 1; m < (1 << reste.length); m++) { var l = reste.filter(function (a, k) { return m & (1 << k); }); if (poids(l) === manque) return l.map(function (a) { return a.i; }); }
+      return [];
+    }
     // ce qui est assis peut-il encore mener à l'équilibre avec ceux qui restent sur la barge ?
     function rattrapable() {
       var manque = poids(J.gauche) - poids(J.droite), reste = J.choix.filter(function (a) { return J.droite.indexOf(a) < 0; });
@@ -507,9 +522,10 @@
     };
     J.dessinerDevant = function (c) {
       D.barge(c, J.barge.x, J.barge.y, J.barge.l, J.barge.h, T);
+      var aide = J.erreurs >= 2 && J.phase === 'jeu' ? aideA() : [];
       J.choix.forEach(function (a) {
         if (a.etat === 'barge' && !(J.prise && J.prise.a === a && J.prise.bouge)) {
-          if (J.erreurs >= 2 && niv.solution.indexOf(a.i) >= 0 && J.phase === 'jeu') { c.fillStyle = 'rgba(255,201,60,' + (0.55 + 0.3 * Math.sin(T * 5)) + ')'; c.beginPath(); c.arc(a.bx, a.by - 26, 46, 0, PI * 2); c.fill(); }
+          if (aide.indexOf(a.i) >= 0) { c.fillStyle = 'rgba(255,201,60,' + (0.55 + 0.3 * Math.sin(T * 5)) + ')'; c.beginPath(); c.arc(a.bx, a.by - 26, 46, 0, PI * 2); c.fill(); }
           D.animal(c, a.type, a.bx, a.by - Math.abs(Math.sin(T * 2.4 + a.i)) * (calme ? 0 : 3), 1, { assis: true });
         } else if (a.etat === 'rentre') D.animal(c, a.type, a.x, a.y, 1, { sansOmbre: true });
       });
@@ -801,25 +817,24 @@
     document.body.dataset.age = age;
     $('consigne').hidden = age !== '7'; $('titre').textContent = niv.titre || ''; $('texte').textContent = niv.consigne || ''; $('consigne').classList.remove('alerte');
     $('num').hidden = false; $('num').textContent = i === 'libre' ? '★' : (i + 1) + ' / ' + CH[age].length;
-    $('redire').hidden = age !== '4' || !window.speechSynthesis;
     ecran('jeu'); tailler();
-    if (age === '4') apres(0.5, function () { parler(niv.dire); });
+    annoncer(niv.dire, 0.5);
   }
-  function montrerBravo(titre, texte, suivant, motRefaire) {
+  function montrerBravo(titre, texte, suivant, motRefaire, voix) {
     $('bravoTitre').textContent = titre; $('bravoTexte').textContent = texte || '';
     $('suivant').hidden = !suivant; $('refaire').querySelector('.mot').textContent = motRefaire || 'Refaire';
     $('refaire').dataset.garde = motRefaire ? '1' : '';
-    document.body.dataset.ecran = 'bravo'; $('bravo').hidden = false; majBoutons();
+    document.body.dataset.ecran = 'bravo'; $('bravo').hidden = false; majBoutons(); annoncer(voix, 0.3);
     if (suivant) $('suivant').focus({ preventScroll: true });
   }
   function montrerFinal() {
     var adresse = '';
     try { if (window.Paquet) adresse = window.Paquet.donner(age, 'ponts-' + age + '-' + new Date().toISOString().slice(0, 10)); } catch (e) {}
     $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
-    $('finalTexte').textContent = age === '4' ? 'Les animaux traversent la rivière grâce à toi.' : 'Dix chantiers, dix ponts qui tiennent : te voilà ingénieur des ponts !';
+    $('finalTexte').textContent = age === '4' ? 'Les animaux traversent la rivière grâce à toi.' : 'Dix chantiers réussis : tu connais maintenant les secrets des ponts qui tiennent !';
     son.fanfare(); confettis(600, 200, 90);
     ecran('final');
-    if (age === '4') apres(1.4, function () { parler('Bravo ! Tous les ponts sont construits. ' + $('finalTexte').textContent); });
+    annoncer('Bravo ! Tous les ponts sont construits. ' + $('finalTexte').textContent + (adresse ? ' Tu as gagné un paquet de cartes : touche les cartes pour l’ouvrir.' : ' Pour jouer encore, touche le bouton vert.'), 1.4);
   }
   function montrerCarte() {
     taire(); var ol = $('pierres'), faits = memo[age].faits, prochain = 0;
@@ -835,6 +850,7 @@
     });
     document.body.dataset.age = age;
     lancerDemo(); ecran('carte');
+    annoncer(prochain < CH[age].length ? 'Voici les chantiers. Touche le caillou rouge qui bouge !' : 'Tous les chantiers sont finis ! Touche le caillou que tu veux refaire, ou le bouton vert pour construire une grande tour.', 0.4);
   }
   function lancerDemo() {      // derrière l'accueil : le grand pont, et des véhicules qui passent
     var niv = CH[7][9]; parts = []; minuteries = []; fete = null;
@@ -858,6 +874,7 @@
     if (secousse) secousse = Math.max(0, secousse - dt);
     majParts(dt);
   }
+  function premier() { return index === 'libre' || !CH[4].slice(0, index).some(function (n) { return n.type === jeu.niv.type; }); }
   function dessiner() {
     var c = ctx; if (!jeu) return;
     c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(arriere, 0, 0);
@@ -875,7 +892,8 @@
     if (jeu.dessinerDevant) jeu.dessinerDevant(c);
     dessinerParts(c);
     // la main qui montre le geste, tant que l'enfant de 4 ans n'a rien touché
-    if (age === '4' && jeu.montre && !jeu.touche && !jeu.prise && jeu.phase === 'jeu' && document.body.dataset.ecran === 'jeu') {
+    // (seulement au premier chantier de chaque sorte : après, elle donnerait la réponse)
+    if (age === '4' && premier() && jeu.montre && !jeu.touche && !jeu.prise && jeu.phase === 'jeu' && document.body.dataset.ecran === 'jeu') {
       var u = (T % 2.6) / 1.7; if (u <= 1.15) { var k = doux(Math.min(1, u)); D.main(c, lerp(jeu.montre.de[0], jeu.montre.vers[0], k) + 8, lerp(jeu.montre.de[1], jeu.montre.vers[1], k) + 34 - 40 * Math.sin(k * PI), 1.25); }
     }
   }
@@ -903,7 +921,7 @@
 
   // ---------- boutons ----------
   Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { age = b.dataset.age; son.pop(); montrerCarte(); }); });
-  $('changer').addEventListener('click', function () { age = null; delete document.body.dataset.age; ecran('titre'); });
+  $('changer').addEventListener('click', function () { taire(); age = null; annoncer(''); delete document.body.dataset.age; ecran('titre'); });
   $('libre').addEventListener('click', function () { son.pop(); ouvrir('libre'); });
   $('finLibre').addEventListener('click', function () { ouvrir('libre'); });
   $('finCarte').addEventListener('click', montrerCarte);
@@ -913,7 +931,7 @@
   $('tester').addEventListener('click', function () { if (jeu && jeu.tester) jeu.tester(); });
   $('effacer').addEventListener('click', function () { if (jeu && jeu.effacer) jeu.effacer(); });
   $('indice').addEventListener('click', function () { if (jeu && jeu.indice) jeu.indice(); });
-  $('redire').addEventListener('click', function () { if (jeu) parler(age === '4' ? jeu.niv.dire : $('texte').textContent); });
+  $('redire').addEventListener('click', function () { parler(annonce); });
   function majSon() { $('son').setAttribute('aria-pressed', memo.son ? 'false' : 'true'); $('son').setAttribute('aria-label', memo.son ? 'Couper le son' : 'Remettre le son'); }
   $('son').addEventListener('click', function () { memo.son = !memo.son; garder(); majSon(); if (memo.son) son.pop(); else taire(); });
   majSon();

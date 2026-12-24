@@ -69,7 +69,7 @@
   function audible() { return etat.son && !!voixEn; }       // l'enfant entend-il vraiment l'anglais ? sinon on écrit le mot et sa prononciation
   function majVoix() {
     document.body.classList.toggle('sans-voix', !audible());
-    var ecrit = 'chaque mot s’affiche avec sa prononciation, pour qu’un grand le lise.';
+    var ecrit = 'chaque mot s’affiche avec sa prononciation, pour qu’un grand le lise. Le «\u00a0ç\u00a0» se dit la langue entre les dents.';
     $('voix').textContent = !etat.son ? 'Le son est coupé\u00a0: ' + ecrit
       : voixEn && voixFr ? 'Rien ne quitte cet appareil\u00a0: les progrès restent ici.'
       : voixEn ? 'Pas de voix française sur cet appareil\u00a0: Kiko dit les mots anglais, et un grand lit les consignes.'
@@ -80,13 +80,13 @@
   function EN(t) { return { t: t, l: 'en' }; }
   function FR(t) { return { t: t, l: 'fr' }; }
   function dis(parts) {
-    if (!synth || !etat.son || !parts || !parts.length) return;
+    if (!synth || !etat.son || document.hidden || !parts || !parts.length) return;
     try {
       synth.cancel();
       parts.forEach(function (q) {
         if (!q || !q.t) return;
         var en = q.l === 'en', voix = en ? voixEn : voixFr;
-        if (!voix && nbVoix > 0) return;                    // des voix, mais pas la bonne langue : mieux vaut le silence qu'un accent faux
+        if (!voix && (en || nbVoix > 0)) return;            // pas de voix anglaise connue : le silence (le mot est écrit), jamais une voix française qui lit de l'anglais
         var u = new SpeechSynthesisUtterance(q.t);
         u.lang = voix ? codeLangue(voix.lang) : (en ? 'en-GB' : 'fr-FR'); if (voix) u.voice = voix; u.rate = en ? 0.8 : 0.95; u.pitch = 1.1;
         synth.speak(u);
@@ -173,6 +173,7 @@
     arrete(); actif = null; redire = null; verrouille(400);          // un double toucher ne doit pas agir sur l'écran qui arrive
     document.body.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu', 'fin'].forEach(function (s) { $(s).hidden = s !== nom; });
+    $('reecouter').hidden = nom !== 'carte' || age !== '4' || !window.speechSynthesis;
     $('maison').hidden = nom === 'accueil'; $('maison').setAttribute('aria-label', nom === 'carte' ? 'Changer d’âge' : 'Revenir à la carte');
     window.scrollTo(0, 0);
   }
@@ -286,13 +287,15 @@
     if (puis) plusTard(puis, loin && !CALME ? 1500 : 250);
   }
   function messageCarte(t) { var p = $('motCarte'); p.textContent = t; p.hidden = !t; clearTimeout(messageCarte.t); if (t) messageCarte.t = setTimeout(function () { p.hidden = true; }, 3200); }
+  var ditCarte = '';
+  $('reecouter').addEventListener('click', function () { audio(); dis([FR(ditCarte)]); });
   function carte() {
     ecran('carte'); enVol = false; messageCarte('');
     var np = prochain();
     titre(np >= LIEUX.length ? 'Tout le voyage est fait\u00a0!' : 'Où va le ballon\u00a0?', age + ' ans');
     dessinePlan();
     if (np < LIEUX.length && dernier !== np) plusTard(function () { volVers(np); }, 500);
-    if (age === '4') plusTard(function () { dis([FR(np >= LIEUX.length ? 'Tu as fait tout le voyage\u00a0! Touche un endroit pour y retourner.' : 'Touche ' + LIEUX[np].nom + ' pour y aller en ballon.')]); }, 300);
+    if (age === '4') plusTard(function () { dis([FR(ditCarte = np >= LIEUX.length ? 'Tu as fait tout le voyage\u00a0! Touche un endroit pour y retourner.' : 'Touche ' + LIEUX[np].nom + ' pour y aller en ballon.')]); }, 300);
   }
   function choisitLieu(el) {
     if (enVol || !el || tropTot()) return;
@@ -510,7 +513,7 @@
     var l = LIEUX[i].id, id, m, en, fr, opts, bon, sec, c, v, c2, v2, parle = i >= 6;
     if (l === 'fete') {
       v = tire(TH.vetements, 2); c = melange(TEINTES).slice(0, 2); id = v[0]; bon = v[0] + '_' + c[0]; en = 'Touch the ' + M[c[0]].en + ' ' + M[v[0]].en + '.'; fr = '';
-      opts = [[v[0], c[0]], [v[0], c[1]], [v[1], c[0]], [v[1], c[1]]].map(function (o) { return { k: o[0] + '_' + o[1], h: A.dessin(o[0], M[o[1]].hex), label: M[o[0]].fr + ' ' + M[o[1]].fr, mot: o[0], img: true, teinte: M[o[1]].hex, en: M[o[1]].en + ' ' + M[o[0]].en, pron: M[o[1]].pron + ' ' + M[o[0]].pron, fr: M[o[0]].fr + ' ' + M[o[1]].fr }; });
+      opts = [[v[0], c[0]], [v[0], c[1]], [v[1], c[0]], [v[1], c[1]]].map(function (o) { return { k: o[0] + '_' + o[1], h: A.dessin(o[0], M[o[1]].hex), label: A.habille(o[0], o[1]), mot: o[0], img: true, teinte: M[o[1]].hex, en: M[o[1]].en + ' ' + M[o[0]].en, pron: M[o[1]].pron + ' ' + M[o[0]].pron, fr: A.habille(o[0], o[1]) }; });
       sec = function () { return A.dessin(v[0], M[c[0]].hex) + '<span class="en" lang="en">' + M[c[0]].en + ' ' + M[v[0]].en + '</span>'; };
     } else {
       id = l === 'plage' ? mot(function (x) { return M[x].ton; }) : mot(); m = M[id]; bon = id;
@@ -656,7 +659,7 @@
     $('continuer').className = valide ? 'gros' : 'gros clair'; $('rejouer').className = valide ? 'gros clair' : 'gros';
     h = ''; if (valide && !CALME) for (i = 0; i < 28; i++) h += '<i style="left:' + (2 + alea(96)) + '%;background:' + ['#e8423c', '#ffd23f', '#3f8fe0', '#4fb04a', '#ff7fb6', '#8a4fd0'][i % 6] + ';animation-delay:' + (alea(16) / 10) + 's;animation-duration:' + (2.6 + alea(16) / 10) + 's"></i>';
     $('confettis').innerHTML = h;
-    if (valide) { SON.fete(); dis([EN('Well done! Goodbye!')].concat(age === '4' ? [FR('Bravo\u00a0! Tu as fini l’escale. Le ballon peut repartir.')] : [])); }
+    if (valide) { SON.fete(); dis([EN('Well done! Goodbye!')].concat(age === '4' ? [FR('Bravo\u00a0! Tu as fini l’escale. Touche le gros bouton pour continuer le voyage.')] : [])); }
     else { SON.carte(); dis([EN('Try again!')].concat(age === '4' ? [FR('Presque\u00a0! Réécoute les mots, puis rejoue.')] : [])); }
   }
   $('finMots').addEventListener('click', function (e) { var b = e.target.closest('.vignette'); if (!b) return; audio(); SON.carte(); dis([EN(M[b.dataset.id].en)]); [].forEach.call($('finMots').children, function (x) { x.classList.toggle('lu', x === b); }); });
@@ -668,6 +671,9 @@
   window.addEventListener('resize', function () { clearTimeout(attente); attente = setTimeout(function () { var e = document.body.dataset.ecran; if (e === 'jeu') ajuste(); else if (e === 'carte' && !enVol) dessinePlan(); }, 120); });
   if (window.ResizeObserver) new ResizeObserver(function () { if (document.body.dataset.ecran === 'jeu') ajuste(); }).observe(zone);   // la bulle grandit quand l'aide s'affiche : les cartes se resserrent
   window.addEventListener('pagehide', function () { if (synth) try { synth.cancel(); } catch (e) { } });
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { if (synth) try { synth.cancel(); } catch (e) { } if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
   if (synth) { choisirVoix(); try { if (synth.addEventListener) synth.addEventListener('voiceschanged', choisirVoix); else synth.onvoiceschanged = choisirVoix; } catch (e) { } }
   setTimeout(function () { voixSures = true; majVoix(); }, synth ? 1500 : 0);          // toujours aucune voix : on le dit
   window.VoyageBallon = { tour: function () { return S && S.tours[S.k]; }, etat: function () { return etat; } };

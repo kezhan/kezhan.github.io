@@ -222,7 +222,7 @@ function ouvrirQuiz(q, apres) {
       if (ch.ok) {
         fini = true; b.classList.add('oui'); sons.bravo();
         [...boite.children].forEach(x => { if (x !== b) x.disabled = true; });
-        ecrire(zone, q.bravo); zone.classList.add('bien'); zone.hidden = false; dire(q.bravo);
+        ecrire(zone, q.bravo); zone.classList.add('bien'); zone.hidden = false; dire(q.bravo + (age === 4 ? ' Touche le bouton pour continuer.' : ''));
         $('qSuite').hidden = false; $('qSuite').focus({preventScroll: true});
       } else {
         b.classList.add('non'); b.disabled = true; erreurs++; sons.oups();
@@ -351,7 +351,8 @@ const TYPES = {
   },
   proteger: {
     prepare() { e.etape = 'questions'; bloque = true; pips(0, 0);
-      plusTard(() => ouvrirQuiz(mission.questions[0], () => ouvrirQuiz(mission.questions[1], () => { e.etape = 'semer'; pips(0, mission.n, 'Fleurs semées'); consigne(mission.texteSemer, mission.texteSemer, 'pousse'); })), 4200); },
+      const poser = i => { if (i < mission.questions.length) return ouvrirQuiz(mission.questions[i], () => poser(i + 1)); e.etape = 'semer'; pips(0, mission.n, 'Fleurs semées'); consigne(mission.texteSemer, mission.texteSemer, 'pousse'); };
+      plusTard(() => poser(0), 4200); },
     arrive(c) { if (e.etape !== 'semer') return; if (c.type === 'trou') semerIci(c.ref, mission.n, reussir); else if (c.type === 'fleur') { sons.aspire(); poseEtRepart(1.0, null, {langue: true}); } },
     cibles() { return e.etape === 'semer' ? TYPES.planter.cibles() : []; }
   },
@@ -403,7 +404,7 @@ const TYPES = {
     },
     touche(v) {
       const cel = v.cellule; if (!cel) return;
-      if (cel.etat !== 'larve') { montrerAide(cel.etat === 'couvain' ? 'Cette alvéole est fermée. Cherche un petit ver blanc !' : 'Cherche un petit ver blanc : c’est une larve.'); return; }
+      if (cel.etat !== 'larve') { montrerAide(cel.etat === 'couvain' ? 'Cette alvéole est fermée. Cherche une larve : elle ressemble à un petit ver blanc.' : 'Cherche une larve : elle ressemble à un petit ver blanc.'); return; }
       if (cel.nourrie) { montrerAide('Cette larve a déjà mangé. Il y en a d’autres !'); return; }
       cel.nourrie = true; cel.joie = 1.4; monde.appeler(cel, false); sons.goutte(); monde.jetRuche(cel.x, cel.y, 0.5, 0xffffff, 12, {force: 1.5, plat: true, poids: 0});
       e.n++; progres(); pips(e.n, mission.n); nombre(e.n);
@@ -559,7 +560,7 @@ function reussir() {
   plusTard(() => {
     $('bravo').hidden = false; $('bSuite').focus({preventScroll: true});
     sons.bravo();
-    dire('Bravo ! ' + m.fait + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
+    dire('Bravo ! ' + m.fait + (adresse ? ' Tu gagnes un paquet de cartes !' : '') + (age === 4 ? ' Touche le bouton pour continuer.' : ''));
   }, 500);
   $('bSuite').onclick = () => {
     $('bravo').hidden = true; taire();
@@ -674,6 +675,7 @@ function brancher() {
   addEventListener('blur', () => { for (const k in tenues) delete tenues[k]; majTouches(); });
 
   document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { audio(); choisirAge(+b.dataset.age); ouvrirRayon(); }));
+  $('reecouter').onclick = $('bRedire').onclick = $('qRedire').onclick = () => { audio(); dire(derniereParole); };
   $('redire').onclick = () => { audio(); dire(mission ? e.dit : derniereParole); };
   $('bAide').onclick = demanderAide;
   $('maison').onclick = () => { if (age) ouvrirRayon(); else { toutArreter(); montrer('accueil'); } };

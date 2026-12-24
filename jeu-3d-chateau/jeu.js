@@ -265,7 +265,7 @@ function montre(nom) {
   $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin');
   $('num').hidden = nom !== 'jeu';
   if (nom !== 'jeu' && nom !== 'fin' && M.soir) soir(0);
-  $('redire').hidden = nom !== 'jeu';
+  $('redire').hidden = nom !== 'jeu' && !(etat.age === 4 && (nom === 'plan' || nom === 'fin'));   // les petits réécoutent aussi la carte et le bravo
 }
 function consigne(txt, img, parle = etat.age === 4) {
   $('texte').innerHTML = typo(txt);
@@ -780,6 +780,11 @@ function accueil() {
   installe({ vue: 'accueil' });
   montre('accueil');
 }
+/** Ouvre un écran qui a besoin de tous les modèles : s'il en manque encore, la jauge revient le temps qu'ils arrivent. */
+async function ouvre(f) {
+  if (!toutPret) { montre('charge'); try { await suite; } catch (e) { return; } }
+  f();
+}
 function plan() {
   etat.jeton++; finIndice(); tais();
   if (fiche.annule) fiche.annule();
@@ -788,17 +793,21 @@ function plan() {
   const age = etat.age, f = faites(age), liste = MISSIONS[age], c = $('missions');
   $('planTitre').textContent = age === 4 ? 'Les missions des 4 ans' : 'Les missions des 7 ans';
   c.innerHTML = '';
+  const vides = [];
   const suivante = liste.findIndex((_, i) => !f.includes(i));
   liste.forEach((m, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'mission' + (f.includes(i) ? ' faite' : '') + (i === suivante ? ' suivante' : '');
     b.disabled = !(f.includes(i) || i === suivante || Q.has('tout'));
     b.setAttribute('aria-label', `Mission ${i + 1} : ${m.titre}` + (f.includes(i) ? ' (réussie)' : b.disabled ? ' (à débloquer)' : ''));
-    b.innerHTML = `<img src="${imageDe(m.image)}" alt=""><span class="n">${i + 1}</span><span class="t">${typo(m.titre)}</span>`;
+    const deja = vignettes[m.image.join('+')];
+    b.innerHTML = `<img ${deja ? `src="${deja}"` : ''} alt=""><span class="n">${i + 1}</span><span class="t">${typo(m.titre)}</span>`;
     b.addEventListener('click', () => { Son.pret(); Son.toc(); joue(i); });
     c.appendChild(b);
+    if (!deja) vides.push([b.firstChild, m.image]);
   });
   montre('plan');
+  (async () => { for (const [img, v] of vides) { await souffle(30); if (img.isConnected) img.src = imageDe(v); } })();      // une vignette à la fois : le doigt n'attend pas
   if (age === 4) dire(suivante < 0 ? 'Tu as tout réussi ! Choisis une mission pour rejouer.' : 'Touche la mission qui brille.');
 }
 function majNum() {
@@ -864,7 +873,7 @@ function reussi(i) {
   s.onclick = () => { Son.toc(); joue(reste >= 0 ? reste : i); };
   montre('fin');
   Son.bravo();
-  if (age === 4) dire((tout ? 'Bravo ! Tu as réussi toutes les missions ! ' : 'Bravo ! Mission réussie ! ') + retiens);
+  if (age === 4) dire((tout ? 'Bravo ! Tu as réussi toutes les missions ! ' : 'Bravo ! Mission réussie ! ') + retiens + (reste >= 0 ? ' Touche le gros bouton pour continuer.' : ''));
   else dernierDit = retiens;
 }
 
@@ -910,11 +919,11 @@ function branche() {
   toile.addEventListener('wheel', e => { e.preventDefault(); vue.b.dist = borne(vue.b.dist * Math.exp(e.deltaY * .0012), vue.base * .45, vue.base * 1.7); vue.touche = performance.now(); }, { passive: false });
   toile.addEventListener('contextmenu', e => e.preventDefault());
 
-  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { Son.pret(); Son.toc(); etat.age = +b.dataset.age; plan(); }));
+  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { Son.pret(); Son.toc(); etat.age = +b.dataset.age; ouvre(plan); }));
   $('changerAge').addEventListener('click', () => { Son.toc(); accueil(); });
   $('versPlan').addEventListener('click', () => { Son.toc(); plan(); });
   $('finPlan').addEventListener('click', () => { Son.toc(); plan(); });
-  $('redire').addEventListener('click', () => { Son.pret(); if (dernierDit) dire(dernierDit, false); if (etat.indice && etat.age === 4) etat.indice(); });
+  $('redire').addEventListener('click', () => { Son.pret(); if (dernierDit) dire(dernierDit, false); if (etat.ecran === 'jeu' && etat.indice && etat.age === 4) etat.indice(); });
   $('son').addEventListener('click', () => {
     Son.actif = !Son.actif;
     $('son').setAttribute('aria-pressed', String(Son.actif));
@@ -960,26 +969,36 @@ function pause() { tourne = false; M.rendu.setAnimationLoop(null); tais(); if (S
 function reprise() { if (tourne || document.hidden) return; tourne = true; dernier = performance.now(); M.rendu.setAnimationLoop(boucle); }
 
 // ------------------------------------------------------------------ le démarrage
+let suite = null, toutPret = false;
+const souffle = ms => new Promise(r => setTimeout(r, ms));
 async function demarre() {
   creeRendu($('toile')); taille();
   const jauge = k => { $('jauge').style.width = Math.round(k * 100) + '%'; };
-  await construis(k => jauge(k * .7));
-  const charge = async (f, k) => { const g = await new THREE.GLTFLoader().loadAsync(f); jauge(k); return g.scene; };
-  const g1 = await charge('modeles/gens.glb', .85), g2 = await charge('modeles/histoire.glb', .95);
-  habille(g1, ''); habille(g2, '');
-  for (const o of [...g1.children, ...g2.children]) protos[o.name] = o;
+  await construis(k => jauge(k));
   M.scene.add(gens, choses, histoire); histoire.visible = false;
   fabriqueEtincelles(); fabriqueMarqueur();
   M.surImage.push(animePersos);
   M.rendu.compile(M.scene, M.cam);
-  for (const age of [4, 7]) for (const m of MISSIONS[age]) imageDe(m.image);
-  for (const n of ['seigneur', 'forgeron', 'cheval', 'paysan']) imageDe(['@' + n]);
-  for (const n of ['marteau', 'foin', 'seau', 'fanion']) imageDe(['#' + n]);
-  jauge(1);
+  jauge(0);
+  // le château suffit à l'entrée ; les habitants et les vieux châteaux arrivent pendant que l'enfant choisit son âge
+  suite = (async () => {
+    let faits = 0;
+    const charge = async f => { const g = await new THREE.GLTFLoader().loadAsync(f); jauge(++faits * .45); return g.scene; };
+    const [g1, g2] = await Promise.all([charge('modeles/gens.glb'), charge('modeles/histoire.glb')]);
+    habille(g1, ''); habille(g2, '');
+    for (const o of [...g1.children, ...g2.children]) protos[o.name] = o;
+    toutPret = true;
+  })();
+  suite.catch(e => { montre('charge'); rate(e); });
+  // les vignettes se dessinent d'avance, sans se presser ; le plan fait lui-même celles qui lui manquent
+  suite.then(async () => {
+    const images = [...MISSIONS[4], ...MISSIONS[7]].map(m => m.image).concat(['@seigneur', '@forgeron', '@cheval', '@paysan', '#marteau', '#foin', '#seau', '#fanion'].map(n => [n]));
+    for (const v of images) { do await souffle(400); while (document.hidden); imageDe(v); }
+  }, () => {});
   branche();
   if (Q.has('test')) window.chateauTest = outilsEssai();
   const age = +Q.get('age'), mi = +Q.get('m');
-  if (age === 4 || age === 7) { etat.age = age; installe({ vue: 'accueil' }); if (mi >= 1 && mi <= 8) joue(mi - 1); else plan(); }
+  if (age === 4 || age === 7) { etat.age = age; installe({ vue: 'accueil' }); ouvre(() => { if (mi >= 1 && mi <= 8) joue(mi - 1); else plan(); }); }
   else accueil();
   reprise();
 }
@@ -1016,7 +1035,8 @@ function outilsEssai() {
   };
 }
 
-if (window.CHATEAU_GL) demarre().catch(e => {
+function rate(e) {
   console.error(e);
   $('chargeTxt').textContent = 'Oh ! Le château n’a pas pu se charger. Vérifie la connexion, puis recharge la page.';
-});
+}
+if (window.CHATEAU_GL) demarre().catch(rate);

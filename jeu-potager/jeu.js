@@ -218,11 +218,12 @@
     if (t < garde || (t < gel && e.target.closest && e.target.closest('#scene'))) { e.stopPropagation(); e.preventDefault(); }
   }, true);
   const proteger = ms => { garde = performance.now() + (ms || 450); };
+  const ditJardin = () => cueillies().length ? 'Choisis un carré du potager.' : 'Bienvenue au potager ! Touche le premier carré de terre.';
   function montrer(ecran) {
     toutArreter(); proteger();
     document.body.dataset.ecran = ecran;
     ['accueil', 'jardin', 'jeu'].forEach(e => { $('#' + e).hidden = e !== ecran; });
-    $('#btn-jardin').hidden = ecran === 'accueil'; $('#btn-panier').hidden = ecran === 'accueil';
+    $('#btn-jardin').hidden = ecran === 'accueil'; $('#btn-panier').hidden = ecran === 'accueil'; $('#reecouter').hidden = ecran !== 'jardin' || age !== '4' || !window.speechSynthesis;
     $('#btn-jardin span').textContent = ecran === 'jardin' ? 'Âge' : 'Jardin';
     $('#btn-jardin').setAttribute('aria-label', ecran === 'jardin' ? 'Changer d’âge' : 'Retour au jardin');
     if (ecran !== 'jeu') $('#barre-centre').innerHTML = ecran === 'jardin' ? '<span class="pastille">' + age + ' ans</span>' : '';
@@ -259,14 +260,17 @@
     $$('#saisons .saison').forEach(sec => { const va = () => mettreSaison(sec.dataset.saison); sec.addEventListener('pointerenter', va); sec.addEventListener('focusin', va); });
     $$('#saisons .carre').forEach(b => { b.onclick = () => { audio(); sons.clic(); lancer(missions().find(m => m.id === b.dataset.id)); }; });
     if (prochaine) mettreSaison(prochaine.saison);
+    if (age === '4') dire(ditJardin());
   }
 
   /* ---------- Outils de jeu ---------- */
   let M = null, scene = null;
-  function consigne(texte, image, muet) {
+  function consigne(texte, image, muet, voix) {   // voix : ce qu'on dit en plus à 4 ans, pour qui ne lit pas les étiquettes
     $('#consigne-txt').textContent = nb(texte); $('#consigne-img').innerHTML = image || ''; $('#consigne-img').hidden = !image;
     const c = $('#consigne'); c.classList.remove('saute'); void c.offsetWidth; c.classList.add('saute');
-    c.dataset.texte = texte; if (!muet) dire(texte);
+    c.dataset.texte = voix && age === '4' ? texte + ' ' + voix : texte; if (!muet) dire(c.dataset.texte);
+  }
+  function enumere(l, lien) { return maj(l.slice(0, -1).join(', ') + ' ' + lien + ' ' + l[l.length - 1]) + (lien === 'ou' ? ' ?' : '.');
   }
   function info(texte, classe, muet, puis, mini) { // une bulle d'aide ou d'explication, en bas de la scène ; puis() : la suite, une fois la bulle dite
     const b = $('#bulle');
@@ -398,7 +402,7 @@
     scene.classList.add('sc-ordre', 'n' + n); if (m.cartes[0].img[0] === 'dessin') scene.classList.add('vignettes-carrees');
     scene.innerHTML = '<div class="rail" id="rail">' + m.cartes.map((c, i) => '<div class="case" data-i="' + i + '"><b>' + (i + 1) + '</b></div>' + (i < n - 1 ? '<i class="fleche-rail">' + FLECHE + '</i>' : '')).join('') + '</div>' +
       '<div class="tas" id="tas">' + ordre.map(i => '<button type="button" class="carte-ordre" data-i="' + i + '" aria-label="Image : ' + m.cartes[i].nom + '"><span class="carte-img">' + imageDe(m.cartes[i]) + '</span><span class="carte-nom">' + nb(maj(m.cartes[i].nom)) + '</span></button>').join('') + '</div>';
-    consigne(m.consigne);
+    consigne(m.consigne, null, false, enumere(ordre.map(i => m.cartes[i].nom), 'et'));
     $$('.carte-ordre', scene).forEach(b => {
       b.onclick = () => {
         if (b.classList.contains('posee')) return; audio();
@@ -435,7 +439,7 @@
       if (i >= objets.length) { carte.hidden = true; plusTard(fin, age === '4' ? 700 : 2600); return; }
       const o = objets[i];
       carte.style.transform = ''; carte.className = 'objet arrive'; carte.dataset.id = o.id; carte.innerHTML = '<span class="objet-img">' + D.d(o.id) + '</span><b>' + nb(nomDe(o.id)) + '</b>';
-      consigne(question(o), D.d(o.id), age === '7' && i > 0 && parle());   // à 7 ans, on laisse la voix finir l'explication d'avant
+      consigne(question(o), D.d(o.id), age === '7' && i > 0 && parle(), m.bacs === 'cuisine' ? '' : enumere(bacs.map(b => b.nom.charAt(0).toLowerCase() + b.nom.slice(1)), 'ou'));   // à 7 ans, on laisse la voix finir l'explication d'avant
     }
     function repondre(b) {
       if (occupe || i >= objets.length) return false; const o = objets[i];
@@ -447,7 +451,7 @@
         return true;
       }
       erreurs++; sons.oups(); secouer(b);
-      info(o.aide || (age === '4' ? 'Pas là. Essaie encore !' : 'Pas tout à fait. Réfléchis encore.'), 'aide-txt');
+      info(o.aide || P.AIDES_BACS[b.dataset.b].replace('{le}', leDe(o.id)), 'aide-txt');
       if (erreurs >= (bacs.length > 2 ? 2 : 1)) $('.bac-tri[data-b="' + o.bac + '"]', scene).classList.add('aide');
       return false;
     }
@@ -465,7 +469,7 @@
       const q = m.manches[k], options = melange([q.bon].concat(q.autres)); let erreurs = 0, fini = false;
       scene.innerHTML = '<div class="zone-objet"><div class="file">' + m.manches.map((z, j) => '<i class="' + (j < k ? 'fait' : j === k ? 'ici' : '') + '"></i>').join('') + '</div><div class="objet scene-carte arrive" id="scene-carte"><span class="objet-img">' + D.d(q.scene) + '</span></div></div>' +
         '<div class="bacs">' + options.map(a => '<button type="button" class="bac-tri ami" data-a="' + a + '"><span class="bac-img">' + D.d(a) + '</span><span class="bac-nom">' + nb(nomDe(a)) + '</span></button>').join('') + '</div>';
-      consigne(q.q, D.d(q.scene));
+      consigne(q.q, D.d(q.scene), false, enumere(options.map(leDe), 'ou'));
       const repondre = b => {
         if (fini || b.disabled) return false;
         if (b.dataset.a === q.bon) {
@@ -476,8 +480,8 @@
           return true;
         }
         erreurs++; sons.oups(); secouer(b); plusTard(() => { b.classList.add('eteinte'); b.disabled = true; }, 500);
-        info('Ce n’est pas ' + leDe(b.dataset.a) + '. Essaie encore !', 'aide-txt');
-        if (erreurs >= 1) $('.ami[data-a="' + q.bon + '"]', scene).classList.add('aide');
+        info(P.AIDES_BETES[b.dataset.a] + ' Cherche une autre petite bête.', 'aide-txt');
+        if (erreurs >= 2) $('.ami[data-a="' + q.bon + '"]', scene).classList.add('aide');
         return false;
       };
       $$('.ami', scene).forEach(b => {
@@ -508,7 +512,7 @@
           return;
         }
         sons.oups(); secouer(b);
-        info('Ça, c’est ' + P.PARTIES.find(z => z.id === b.dataset.id).nom + '. Cherche ' + p.nom + '.', 'aide-txt');
+        info('Ça, c’est ' + P.PARTIES.find(z => z.id === b.dataset.id).nom + '. Cherche ' + p.nom + '. ' + p.role, 'aide-txt');
       };
     });
     demander('Voici un pied de tomate, avec ses racines.');
@@ -793,6 +797,10 @@
   }
 
   /* ---------- Fin de mission : la fiche de la récolte ---------- */
+  // Par-dessus le jardin (panier, fêtes), un bouton redit à 4 ans ce qui vient d'être dit.
+  let ditVoile = '';
+  const direVoile = t => { ditVoile = t; dire(t); };
+  const boutonRedire = () => age === '4' && window.speechSynthesis ? '<button type="button" class="redire" data-redire aria-label="Réécouter">' + $('#redire').innerHTML + '</button>' : '';
   function ficheRecolte(id, m) {
     const r = P.RECOLTES[id];
     return '<div class="page gauche"><span class="ficelle"></span><div class="vignette">' + D.d(id) + '</div><h3 class="nom-recolte">' + nb(r.nom) + '</h3></div>' +
@@ -813,9 +821,9 @@
     const suivante = missions().find(z => !estFait(z));
     const f = $('#fin'), d = $('#fin-dedans');
     d.innerHTML = '<div class="page-double arrive' + (deja ? '' : ' nouvelle') + '">' + ficheRecolte(m.recolte, m) + '</div>';
-    $('#actions', d).innerHTML = gros('fin-suite', saisonFinie ? 'Continuer' : suivante ? 'Mission suivante' : 'Retour au jardin') + (saisonFinie || !suivante ? '' : '<button type="button" class="petit" id="fin-jardin">Le jardin</button>');
+    $('#actions', d).innerHTML = boutonRedire() + gros('fin-suite', saisonFinie ? 'Continuer' : suivante ? 'Mission suivante' : 'Retour au jardin') + (saisonFinie || !suivante ? '' : '<button type="button" class="petit" id="fin-jardin">Le jardin</button>');
     proteger(600); f.hidden = false; f.className = 'voile ouvert s-' + m.saison;
-    sons.fanfare(); plusTard(() => { sons.tampon(); Fete.lancer(110); }, 750); plusTard(() => dire(m.bravo), 1100);
+    sons.fanfare(); plusTard(() => { sons.tampon(); Fete.lancer(110); }, 750); ditVoile = m.bravo + (age === '4' ? ' Touche le gros bouton pour continuer.' : ''); plusTard(() => dire(ditVoile), 1100);
     $('#fin-suite').onclick = () => { sons.clic(); if (saisonFinie) finDeSaison(m.saison); else { fermerFin(); if (suivante) lancer(suivante); else jardin(); } };
     const fj = $('#fin-jardin'); if (fj) fj.onclick = () => { sons.clic(); fermerFin(); jardin(); };
     plusTard(() => { const b = $('#fin-suite'); if (b) b.focus(); }, 900);
@@ -825,15 +833,15 @@
   function finDeSaison(id) {
     toutArreter();
     const s = P.SAISONS.find(z => z.id === id), tout = P.SAISONS.every(z => memo.saisons[age][z.id]), suivante = missions().find(z => !estFait(z)), d = $('#fin-dedans');
-    const texte = tout ? 'Tu as jardiné pendant les quatre saisons. Tu es un vrai jardinier !' : 'Tu as réussi toutes les missions ' + s.du + ' !';
+    const texte = tout ? 'Tu as jardiné pendant les quatre saisons. Tu sais vraiment jardiner !' : 'Tu as réussi toutes les missions ' + s.du + ' !';
     d.innerHTML = '<div class="finale arrive"><div class="medaille s-' + id + '">' + ICONES[id] + '</div><h3>' + (tout ? 'Les quatre saisons !' : nb(maj(s.le) + ' est terminé !')) + '</h3><p>' + nb(texte) + '</p>' +
       '<div class="amis">' + missions().filter(m => m.saison === id).map((m, i) => '<span style="--i:' + i + '">' + D.d(m.recolte) + '</span>').join('') + '</div>' +
       (paquetRecu ? '<a class="paquet" id="lien-paquet" href="' + paquetRecu + '">' + ICONES.paquet + '<span><b>' + nb('Un paquet de Cartes des sciences !') + '</b><small>Touche pour l’ouvrir dans ton album</small></span></a>' : '') +
-      '<div class="actions">' + gros('fin-suite', suivante ? 'Continuer' : 'Retour au jardin') + '</div></div>';
+      '<div class="actions">' + boutonRedire() + gros('fin-suite', suivante ? 'Continuer' : 'Retour au jardin') + '</div></div>';
     proteger(500); sons.fanfare(); Fete.lancer(160); plusTard(() => Fete.lancer(120), 700);
     // Au retour de l'album de cartes, l'enfant retrouvera son jardin (et non l'accueil).
     if (paquetRecu) $('#lien-paquet').onclick = () => { try { sessionStorage.setItem(CLE + '-retour', age); } catch (e) { /* rien */ } };
-    plusTard(() => dire(texte + (paquetRecu ? ' Tu gagnes un paquet de cartes des sciences !' : '')), 500);
+    ditVoile = texte + (paquetRecu ? ' Tu gagnes un paquet de cartes des sciences !' : '') + (age === '4' ? ' Touche le gros bouton pour continuer.' : ''); plusTard(() => dire(ditVoile), 500);
     $('#fin-suite').onclick = () => { sons.clic(); fermerFin(); if (suivante) lancer(suivante); else jardin(); };
     $('#fin-suite').focus();
   }
@@ -844,17 +852,18 @@
     const c = $('#panier'), d = $('#panier-dedans'), liste = recoltes(), ok = cueillies();
     const sommaire = () => {
       d.innerHTML = '<div class="panier-couverture arrive"><header><h2>Mon panier</h2><p>' + ok.length + ' sur ' + liste.length + (ok.length > 1 ? ' récoltes' : ' récolte') + '</p><button type="button" class="fermer" id="fermer-panier" aria-label="Fermer le panier">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"/></svg></button></header><div class="vignettes">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"/></svg></button>' + boutonRedire() + '</header><div class="vignettes">' +
         liste.map((a, i) => { const v = ok.indexOf(a) >= 0; return '<button type="button" class="vignette-panier' + (v ? ' trouvee' : '') + '" style="--i:' + i + '" data-a="' + a + '"' + (v ? '' : ' disabled') + ' aria-label="' + (v ? P.RECOLTES[a].nom : 'Pas encore récolté') + '">' + D.d(a) + '<b>' + (v ? nb(P.RECOLTES[a].nom) : '?') + '</b></button>'; }).join('') + '</div></div>';
       $('#fermer-panier').onclick = () => { sons.clic(); taire(); c.hidden = true; $('#btn-panier').focus(); };
       $$('.vignette-panier.trouvee', d).forEach(b => { b.onclick = () => { sons.pose(); fiche(b.dataset.a); }; });
+      if (age === '4') direVoile('Voici ton panier. ' + (ok.length ? (ok.length > 1 ? 'Tu as ' + ok.length + ' récoltes. Touche une image pour les écouter.' : 'Tu as une récolte. Touche son image pour l’écouter.') : 'Il est encore vide.') + ' Pour fermer, touche la croix.');
       $('#fermer-panier').focus();
     };
     const fiche = a => {
       d.innerHTML = '<div class="page-double arrive">' + ficheRecolte(a, null) + '</div>';
-      $('#actions', d).innerHTML = '<button type="button" class="gros retour" id="retour-panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg>Le panier</button>';
+      $('#actions', d).innerHTML = boutonRedire() + '<button type="button" class="gros retour" id="retour-panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg>Le panier</button>';
       $('#retour-panier').onclick = () => { sons.clic(); taire(); sommaire(); }; $('#retour-panier').focus();
-      dire(P.RECOLTES[a].nom + '. ' + P.RECOLTES[a].faits.join(' '));
+      direVoile(P.RECOLTES[a].nom + '. ' + P.RECOLTES[a].faits.join(' ') + (age === '4' ? ' Touche le gros bouton pour revenir au panier.' : ''));
     };
     sommaire(); c.hidden = false;
   }
@@ -867,16 +876,19 @@
     mettreSaison(P.SAISON_DU_MOIS[mois]);
     accueil(); majSon();
     const entrer = a => { age = a; document.body.dataset.age = age; oiseaux(); jardin(); };
-    $$('.age').forEach(b => { b.onclick = () => { audio(); sons.clic(); entrer(b.dataset.age); dire(cueillies().length ? 'Choisis un carré du potager.' : 'Bienvenue au potager ! Touche le premier carré de terre.'); }; });
+    $$('.age').forEach(b => { b.onclick = () => { audio(); sons.clic(); entrer(b.dataset.age); dire(ditJardin()); }; });
+    $('#reecouter').onclick = () => { audio(); dire(ditJardin()); };
     $('#btn-jardin').onclick = () => { sons.clic(); if (document.body.dataset.ecran === 'jeu') jardin(); else montrer('accueil'); };
     $('#btn-panier').onclick = ouvrirPanier;
     $('#btn-son').onclick = () => { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else { audio(); sons.clic(); } };
     $('#redire').onclick = () => { audio(); dire($('#consigne').dataset.texte); };
+    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-redire]')) { audio(); dire(ditVoile); } });
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
       if (!$('#panier').hidden) { taire(); $('#panier').hidden = true; $('#btn-panier').focus(); } else if (document.body.dataset.ecran === 'jeu' && $('#fin').hidden) jardin();
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden) taire(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
     addEventListener('pagehide', taire);
     garde = 0;
     try { const a = sessionStorage.getItem(CLE + '-retour'); sessionStorage.removeItem(CLE + '-retour'); if (a === '4' || a === '7') entrer(a); } catch (e) { /* rien */ }

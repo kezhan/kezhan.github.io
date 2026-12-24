@@ -1,0 +1,469 @@
+/* Les joueurs : un prénom, un personnage, des points. Chargé dans <head> par tous les jeux, l'île, le sommaire et les cartes :
+ *   <script src="../joueurs/joueurs.js"></script>
+ * Sans joueur créé, ce fichier ne change rien. S'il manque, les jeux marchent quand même.
+ *
+ * Où c'est gardé (tout reste sur l'appareil) :
+ *   joueurs-v1            { actif, courant, repris, liste: [{ id, nom, perso, couleur, age, cree, tenue, tete, academia }] }
+ *                         « courant » (toujours égal à « actif »), « cree » et « tete » viennent des personnages des cartes, réunis ici
+ *                         le 24/12/2026 (voir « reprendre les personnages des cartes ») ; « age » est celui du jour « cree », il avance seul
+ *   cartes-album-ID       l'album de cartes du joueur ; savoir-ID ce qu'il sait dans les cartes ; partitions-points-ID son carnet de piano
+ *   joueurs-compte-ID     le livre de comptes du joueur : { report, lignes } (voir « comptabilité »)
+ *   joueurs-sac-ID:CLE    les parties des joueurs qui ne jouent pas en ce moment ; celles du joueur actif gardent leur nom habituel,
+ *                         les jeux n'ont donc rien à savoir : changer de joueur range les unes et sort les autres
+ *   cookie joueur_ID      une copie du personnage et de son solde, gardée 400 jours (le plus long permis) et renouvelée à chaque
+ *                         visite ; elle ne part que vers le dossier joueurs/. Elle sert si la mémoire des jeux a été effacée.
+ *
+ *   joueurs-image-ID      le portrait en 3D du joueur, fabriqué par la page des joueurs (scene.js) ; sans lui, on montre le dessin plat
+ *   joueurs-savoirs-ID    ce que le joueur sait déjà en calcul (calcul.js)
+ *   joueurs-francais-ID   ce que le joueur sait déjà en français (francais.js)
+ *   joueurs-acquis-ID     ce que ses jeux ont déjà payé (voir « gagner des points en jouant »)
+ *   joueurs-crans-ID      { jeu: correction } ce que ses réussites changent à la difficulté de chaque jeu (voir « la difficulté »)
+ *
+ * L'âge se choisit de 3 à 12 ans. Les jeux ont deux niveaux : le joueur entre directement dans le sien (5 ans et moins, ou 6 ans et plus), sans question.
+ * Les points : une réussite nouvelle dans un jeu = 5 (3 dès 9 ans), une seule fois même si le jeu recommence à zéro ; une étoile de plus = 1 ; une mission refaite = 1, une fois par jour et par jeu. Les calculs et le français ont leur propre règle (calcul.js, francais.js). */
+(function () {
+  'use strict';
+  var CLE = 'joueurs-v1', COMPTE = 'joueurs-compte-', SAC = 'joueurs-sac-', SAVOIRS = 'joueurs-savoirs-', FRANCAIS = 'joueurs-francais-', IMAGE = 'joueurs-image-', ACQUIS = 'joueurs-acquis-', TRANSIT = 'joueurs-transit', JOURS = 400;
+  var REUSSITE = 5, REFAIT = 1, REFAIT_MAX = 1, AGE_MIN = 3, AGE_MAX = 12, LIGNES_MAX = 3000;
+  // les parties à ranger quand on change de joueur : la clé de chaque jeu, seule ou suivie de « -quelque chose ». Rien d'autre sur le site n'est
+  // touché (Académia et l'Île aux Mots ont déjà leurs propres enfants). Un nouveau jeu s'ajoute ici ; verifier.js signale un oubli.
+  var PARTIES = {}; ('aeroport-v1 atelier-du-peintre-1 atelier-du-peintre-dessins atelier-du-peintre-feuille atelier-formes cahier-ecriture calendrier-avent cartes-age'
+    + ' chasse-aux-mots chateau-fort circuits-atelier cirque-mots course-dragons-1 cubes-architecte-v1 echecs-royaume ecole-des-lettres engrenages-atelier fabrique-flocons-v1'
+    + ' fabrique-syllabes ferme-quatre-saisons-1 fiesta-des-mots-espagnol fractions-v1 france-progres gardiens-planete hasard-v1 horloge-reveillon-v1 internet-malin-v1'
+    + ' jardin-enigmes jeu-3d-abeilles jeu-3d-chantier jeu-3d-egypte jeu-3d-globe jeu-3d-ocean jeu-3d-volcan jeu-artistes jeu-codes jeu-corps jeu-emotions jeu-foret-v1'
+    + ' jeu-histoire-v1 jeu-histoires-v1 jeu-monnaie jeu-moulin-v1 jeu-potager-v1 jeu-tresor jeux-age jeux-derniers jeux-tri labo-couleurs labo-matiere ludotheque maison-v1'
+    + ' marche-noel-v1 melodies-v1 mesures-v1 meteo-progres metiers-progres metro-v1 microscope-magique-1 mission-fusee musee-dinos noel-autour-du-monde oiseaux-sur-le-fil'
+    + ' olympiades-v1 orchestre-lutins-v1 patisserie-v1 petit-train-allemand petits-chefs phare-lumiere pinceau-panda-v1 pixel-atelier planetes-journal planetes-muet'
+    + ' planetes-progres pompiers-v1 ponts-progres poste-v1 robot-progres ronde-du-temps route-progres rythmes-v1 safari-3d sante-progres sentier-calculs studio-v1 tables-progres'
+    + ' tournee-traineau-v1 train-muet train-voyage voyage-corps voyage-en-ballon-anglais').split(' ').forEach(function (k) { PARTIES[k] = 1; });
+  function partie(k) { while (k) { if (Object.prototype.hasOwnProperty.call(PARTIES, k)) return true; var i = k.lastIndexOf('-'); k = i > 0 ? k.slice(0, i) : ''; } return false; }
+  var source = document.currentScript ? document.currentScript.src : '', ICI = source.replace(/joueurs\.js.*$/, '') || '../joueurs/';
+  var CHEMIN = ICI.replace(/^[a-z]+:\/\/[^\/]*/, '') || '/', S = null;
+  try { S = window.localStorage; S.getItem(CLE); } catch (e) { S = null; }      // mémoire refusée : pas de joueurs, les jeux marchent
+  var ecrireBrut = S && Storage.prototype.setItem;
+  function lire(k, d) { try { var v = JSON.parse(S.getItem(k)); return v && typeof v === 'object' ? v : d; } catch (e) { return d; } }
+  function ecrire(k, v) { try { ecrireBrut.call(S, k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function entier(x) { x = Math.round(+x); return isFinite(x) ? x : 0; }
+
+  /* ---------- les personnages ---------- */
+  var PERSOS = [['renard', 'Le renard'], ['chat', 'Le chat'], ['lapin', 'Le lapin'], ['ours', 'L’ours'], ['panda', 'Le panda'], ['grenouille', 'La grenouille'], ['lion', 'Le lion'], ['hibou', 'Le hibou']];
+  var COULEURS = ['#e2543b', '#f2a52b', '#3fa66a', '#2f8fd0', '#7a5bd0', '#e0669c'];
+  // un habit par niveau : niveau, points gagnés en tout, identifiant, nom, place (une seule chose par place)
+  var HABITS = [[2, 50, 'noeud', 'le nœud papillon', 'cou'], [3, 120, 'casquette', 'la casquette', 'tete'], [4, 220, 'lunettes', 'les lunettes', 'yeux'], [5, 350, 'echarpe', 'l’écharpe', 'cou'], [6, 520, 'cape', 'la cape', 'dos'],
+    [7, 750, 'magicien', 'le chapeau de magicien', 'tete'], [8, 1050, 'medaille', 'la médaille', 'cou'], [9, 1400, 'ailes', 'les ailes', 'dos'], [10, 2000, 'couronne', 'la couronne', 'tete']];
+  function niveau(gagne) {
+    var n = 1, bas = 0, haut = null;
+    HABITS.forEach(function (h) { if (gagne >= h[1]) { n = h[0]; bas = h[1]; } else if (haut === null) haut = h; });
+    return { n: n, bas: bas, suivant: haut ? { points: haut[1], reste: haut[1] - gagne, id: haut[2], nom: haut[3] } : null };
+  }
+  function el(cx, cy, rx, ry, c, plus) { return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + c + '"' + (plus || '') + '/>'; }
+  function tr(d, c, plus) { return '<path d="' + d + '" fill="' + c + '"' + (plus || '') + '/>'; }
+  var TRAIT = ' stroke="#1d2340" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"', FIL = ' fill="none" stroke="#1d2340" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"';
+  // l'animal : pelage, ventre et museau, puis ses oreilles et ses marques
+  var ANIMAUX = {
+    renard: ['#ee7f33', '#fff3e2', tr('M44 62 34 12 82 38Z', '#ee7f33', TRAIT) + tr('M156 62 166 12 118 38Z', '#ee7f33', TRAIT) + tr('M50 48 44 28 64 40ZM150 48 156 28 136 40Z', '#5b2f22'), tr('M38 82Q58 78 84 98 92 118 100 122 108 118 116 98 142 78 162 82 158 128 100 132 42 128 38 82Z', '#fff3e2')],
+    chat: ['#8b93a7', '#f3f4f8', tr('M46 58 42 12 84 36Z', '#8b93a7', TRAIT) + tr('M154 58 158 12 116 36Z', '#8b93a7', TRAIT) + tr('M54 44 51 26 68 37ZM146 44 149 26 132 37Z', '#f2a6b8'), el(100, 108, 30, 20, '#f3f4f8') + '<path d="M92 34v14M100 32v18M108 34v14M34 96l24 4M34 112l24-3M166 96l-24 4M166 112l-24-3"' + FIL + '/>'],
+    lapin: ['#f2ebe3', '#ffffff', '<g transform="rotate(-9 74 40)">' + el(74, 22, 15, 38, '#f2ebe3', TRAIT) + el(74, 24, 7, 26, '#f5b3c0') + '</g><g transform="rotate(9 126 40)">' + el(126, 22, 15, 38, '#f2ebe3', TRAIT) + el(126, 24, 7, 26, '#f5b3c0') + '</g>', el(100, 110, 27, 18, '#fff') + '<path d="M94 118h12v11H94z" fill="#fff" stroke="#1d2340" stroke-width="3"/>'],
+    ours: ['#a06a3f', '#f0d3ab', el(52, 40, 19, 19, '#a06a3f', TRAIT) + el(148, 40, 19, 19, '#a06a3f', TRAIT) + el(52, 41, 9, 9, '#f0d3ab') + el(148, 41, 9, 9, '#f0d3ab'), el(100, 108, 32, 23, '#f0d3ab')],
+    panda: ['#ffffff', '#ffffff', el(50, 40, 19, 19, '#2a2d3a', TRAIT) + el(150, 40, 19, 19, '#2a2d3a', TRAIT), '<g transform="rotate(24 72 86)">' + el(72, 86, 17, 22, '#2a2d3a') + '</g><g transform="rotate(-24 128 86)">' + el(128, 86, 17, 22, '#2a2d3a') + '</g>'],
+    grenouille: ['#62b84c', '#e6f5c4', el(62, 42, 24, 24, '#62b84c', TRAIT) + el(138, 42, 24, 24, '#62b84c', TRAIT), el(48, 104, 9, 6, '#f19aa0') + el(152, 104, 9, 6, '#f19aa0')],
+    lion: ['#f4b942', '#fff0cd', tr('M100 8Q118 6 126 18 146 14 152 32 172 36 170 56 186 70 176 88 184 108 166 118 162 138 142 138 128 152 100 148 72 152 58 138 38 138 34 118 16 108 24 88 14 70 30 56 28 36 48 32 54 14 74 18 82 6 100 8Z', '#b8602a', TRAIT) + el(50, 46, 14, 14, '#f4b942', TRAIT) + el(150, 46, 14, 14, '#f4b942', TRAIT), el(100, 110, 29, 20, '#fff0cd')],
+    hibou: ['#8a6bb0', '#efe3f7', tr('M50 50 42 14 82 34ZM150 50 158 14 118 34Z', '#8a6bb0', TRAIT), el(73, 84, 27, 27, '#efe3f7') + el(127, 84, 27, 27, '#efe3f7')]
+  };
+  function habit(id, c) {
+    if (id === 'cape') return tr('M66 142Q26 176 24 232 60 244 100 236 140 244 176 232 174 176 134 142Z', c, TRAIT);
+    if (id === 'ailes') return tr('M66 158Q26 116 8 134 4 158 18 168 6 180 22 194 26 212 62 202ZM134 158Q174 116 192 134 196 158 182 168 194 180 178 194 174 212 138 202Z', '#e8f4ff', TRAIT);
+    if (id === 'noeud') return tr('M100 150 72 137V166ZM100 150 128 137V166Z', c, TRAIT) + el(100, 151, 8, 8, '#fff', TRAIT);
+    if (id === 'echarpe') return tr('M58 138Q100 162 142 138L146 154Q132 164 122 166L128 204 104 206 102 170Q76 168 54 154Z', c, TRAIT);
+    if (id === 'medaille') return '<path d="M74 142 100 178 126 142" fill="none" stroke="' + c + '" stroke-width="9"/>' + el(100, 186, 15, 15, '#f6c85f', TRAIT) + tr('M100 176l3 7 7 .5-5.500 4.500 2 7-6.500-4-6.500 4 2-7-5.500-4.500 7-.5Z', '#1d2340');
+    if (id === 'lunettes') return '<g stroke="#1d2340" stroke-width="6" fill="#fff" fill-opacity=".35">' + '<circle cx="73" cy="86" r="21"/><circle cx="127" cy="86" r="21"/><path d="M94 84q6-5 12 0M52 82 36 76M148 82l16-6" fill="none"/></g>';
+    if (id === 'casquette') return tr('M52 54Q54 12 100 12 146 12 148 54Z', c, TRAIT) + tr('M52 54Q92 42 176 60 172 70 146 66 96 58 52 62Z', c, TRAIT) + el(100, 12, 6, 5, '#fff', TRAIT);
+    if (id === 'magicien') return tr('M58 54 104-34 142 54Z', c, TRAIT) + tr('M34 56Q100 36 166 56 164 70 100 66 36 70 34 56Z', c, TRAIT) + tr('M100 10l4 9 10 1-7.500 6.500 2 10-8.500-5-8.500 5 2-10L86 20l10-1Z', '#f6c85f');
+    if (id === 'couronne') return tr('M54 54 48 8 76 28 100 0 124 28 152 8 146 54Q100 42 54 54Z', '#f6c85f', TRAIT) + el(100, 34, 7, 7, '#e2543b') + el(72, 40, 5, 5, '#2f8fd0') + el(128, 40, 5, 5, '#2f8fd0');
+    return '';
+  }
+  // dessin(joueur, 'tete') : le visage seul, pour les pastilles
+  function signature(j) { return [1, j.perso, j.couleur, JSON.stringify(j.tenue || {})].join('|'); }
+  function dessin(j, cadre, plat) {
+    if (cadre === 'tete' && j.id && !plat && S) { var im = lire(IMAGE + j.id, null); if (im && im.s === signature(j) && /^data:image\/(webp|png);base64,[A-Za-z0-9+\/=]+$/.test(im.u)) return '<img class="portrait" src="' + im.u + '" alt="" style="width:100%;height:100%;object-fit:contain;display:block">'; }
+    var a = ANIMAUX[j.perso] || ANIMAUX.renard, c = COULEURS.indexOf(j.couleur) >= 0 ? j.couleur : COULEURS[0], t = j.tenue || {}, p = a[0], tete = cadre === 'tete';
+    var ventre = j.perso === 'panda' ? '#2a2d3a' : p, h = '';
+    if (!tete) h += habit(t.dos, c) + el(76, 236, 24, 13, ventre, TRAIT) + el(124, 236, 24, 13, ventre, TRAIT) + tr('M62 140Q42 190 58 230 100 246 142 230 158 190 138 140Z', p, TRAIT)
+      + tr('M72 178Q100 162 128 178 134 212 122 230 100 236 78 230 66 212 72 178Z', a[1]) + tr('M58 152Q32 170 34 196 46 206 56 192ZM142 152Q168 170 166 196 154 206 144 192Z', ventre, TRAIT);
+    h += a[2] + (j.perso === 'lion' ? el(100, 88, 56, 52, p) : el(100, 84, 66, 58, p, TRAIT)) + a[3];
+    if (j.perso === 'grenouille') h += el(62, 42, 13, 13, '#fff') + el(138, 42, 13, 13, '#fff') + el(64, 43, 7, 8, '#1d2340') + el(136, 43, 7, 8, '#1d2340') + '<path d="M62 98Q100 132 138 98M94 84v1M106 84v1"' + FIL + '/>';
+    else h += el(73, 86, 8, 10, '#1d2340') + el(127, 86, 8, 10, '#1d2340') + el(76, 82, 3, 3.5, '#fff') + el(130, 82, 3, 3.5, '#fff')
+      + (j.perso === 'hibou' ? tr('M88 98h24l-12 20Z', '#f2a52b', TRAIT) : el(100, 101, 9, 6.5, '#1d2340') + '<path d="M100 107v5M100 112q-8 10-17 3M100 112q8 10 17 3"' + FIL + '/>');
+    h += (j.perso === 'grenouille' && t.yeux ? '<g transform="translate(-23 -47) scale(1.230 1.040)">' + habit(t.yeux, c) + '</g>' : habit(t.yeux, c)) + (tete ? '' : habit(t.cou, c)) + habit(t.tete, c);
+    return '<svg viewBox="' + (tete ? '14 -38 172 190' : '0 -38 200 292') + '" aria-hidden="true" focusable="false">' + h + '</svg>';
+  }
+
+  /* ---------- la liste ---------- */
+  function propre(nom) { return String(nom == null ? '' : nom).replace(/[<>&"\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); }
+  function ageJuste(a) { a = entier(a) || 4; return String(Math.max(AGE_MIN, Math.min(AGE_MAX, a))); }
+  function palier(j) { return +j.age <= 5 ? '4' : '7'; }                        // le niveau des jeux qui convient à cet âge
+  var AN = 365.25 * 864e5;
+  function tout() {
+    var d = S && lire(CLE, null), vus = {};
+    if (!d || !Array.isArray(d.liste)) return { actif: '', repris: {}, liste: [] };
+    d.liste = d.liste.filter(function (j) { return j && /^[a-z0-9]{3,16}$/.test(j.id) && !vus[j.id] && (vus[j.id] = 1); }).map(function (j) {
+      var t = Date.parse(j.cree), ans = t ? Math.max(0, Math.floor((Date.now() - t) / AN)) : 0;      // une année passée est un an de plus
+      var x = { id: j.id, nom: propre(j.nom) || 'Joueur', perso: ANIMAUX[j.perso] ? j.perso : 'renard', couleur: COULEURS.indexOf(j.couleur) >= 0 ? j.couleur : COULEURS[0], age: ageJuste(entier(j.age) + ans), tenue: j.tenue && typeof j.tenue === 'object' ? j.tenue : {} };
+      x.cree = new Date(t ? t + ans * AN : Date.now()).toISOString(); if (j.tete) x.tete = String(j.tete); if (j.academia) x.academia = j.academia;
+      return x;
+    });
+    if (!vus[d.actif]) d.actif = '';
+    return { actif: d.actif, repris: d.repris && typeof d.repris === 'object' ? d.repris : {}, liste: d.liste };
+  }
+  function garder(d) {
+    return ecrire(CLE, { actif: d.actif, courant: d.actif || null, repris: d.repris || {}, liste: d.liste.map(function (j) { var x = {}; Object.keys(j).forEach(function (k) { x[k] = j[k]; }); x.age = +ageJuste(j.age); return x; }) });
+  }
+  function un(id) { return tout().liste.filter(function (j) { return j.id === id; })[0] || null; }
+  function actif() { var d = tout(); return d.actif ? un(d.actif) : null; }
+
+  /* ---------- la comptabilité ----------
+   * Chaque mouvement est une ligne qu'on n'efface jamais : { n numéro, t date, p points (+ ou -), q sorte, m motif, j jeu, s solde après, a ligne annulée }.
+   * q : 'jeu' gagné en jouant, 'faute' perdu sur une erreur facile, 'plus' donné par un parent, 'moins' retiré par un parent, 'annule' l'écriture inverse d'une ligne, 'report' retrouvé.
+   * Une erreur se corrige par une écriture inverse, comme dans un vrai livre. Le solde ne descend jamais sous zéro.
+   * Les plus vieilles lignes (au-delà de 3000) sont additionnées dans « report ». */
+  function livre(id) {
+    var c = S && lire(COMPTE + id, null), r = c && c.report && typeof c.report === 'object' ? c.report : {};
+    return { report: { n: Math.max(0, entier(r.n)), jeu: Math.max(0, entier(r.jeu)), plus: Math.max(0, entier(r.plus)), moins: Math.max(0, entier(r.moins)), faute: Math.max(0, entier(r.faute)) },
+      lignes: (c && Array.isArray(c.lignes) ? c.lignes : []).filter(function (l) { return l && isFinite(l.p) && isFinite(l.n); }) };
+  }
+  function compte(id) {
+    var l = livre(id), r = l.report, t = { jeu: r.jeu, plus: r.plus, moins: r.moins, faute: r.faute }, par = {}, s = r.jeu + r.plus - r.moins - r.faute, juste = s >= 0, avant = r.n;
+    l.lignes.forEach(function (x) {
+      par[x.n] = x; s += x.p;
+      if (x.s !== s || x.n !== avant + 1) juste = false; avant = x.n;
+      if (x.q === 'annule') { var o = par[x.a]; if (o) { t[o.q === 'report' ? 'plus' : o.q] -= Math.abs(o.p); o.annulee = true; } else juste = false; }
+      else if (x.q === 'moins' || x.q === 'faute') t[x.q] -= x.p; else t[x.q === 'jeu' ? 'jeu' : 'plus'] += x.p;
+    });
+    if (t.jeu + t.plus - t.moins - t.faute !== s) juste = false;
+    return { solde: s, jeu: t.jeu, plus: t.plus, moins: t.moins, faute: t.faute, gagne: t.jeu + t.plus, lignes: l.lignes, report: r, juste: juste };
+  }
+  function mouvement(id, points, sorte, motif, plus) {
+    points = entier(points); if (!S || !points || !un(id)) return null;
+    var l = livre(id), c = compte(id), d = l.lignes[l.lignes.length - 1];
+    if (c.solde + points < 0) points = -c.solde;                                 // on ne retire que ce qu'il y a
+    if (!points) return null;
+    var x = { n: (d ? d.n : l.report.n) + 1, t: Date.now(), p: points, q: sorte, m: String(motif || '').slice(0, 80), s: c.solde + points };
+    if (plus) Object.keys(plus).forEach(function (k) { x[k] = plus[k]; });
+    l.lignes.push(x);
+    while (l.lignes.length > LIGNES_MAX) archiver(l);
+    if (!ecrire(COMPTE + id, l)) return null;
+    var h = sorte === 'jeu' && nouvelHabit(c.gagne, c.gagne + points), j = un(id);
+    if (h && !j.tenue[h[4]]) { j.tenue[h[4]] = h[2]; modifier(id, { tenue: j.tenue }); }      // un habit gagné se porte tout de suite, si la place est libre : un petit n'a rien à chercher
+    copier(id);
+    if (h) x.habit = h[0];                                                       // pour l'annonce ; rien de plus dans le livre
+    return x;
+  }
+  function nouvelHabit(avant, apres) { return HABITS.filter(function (h) { return avant < h[1] && apres >= h[1]; }).pop() || null; }
+  function archiver(l) {      // on ne range que des lignes qui ne seront plus citées : une annulation part avec sa ligne
+    var vieux = l.lignes.splice(0, 500), noms = {}, r = l.report;
+    vieux.forEach(function (x) { noms[x.n] = x; });
+    l.lignes.forEach(function (x) { if (x.q === 'annule' && noms[x.a]) { noms[x.a].garder = 1; } });
+    vieux.forEach(function (x) {
+      if (x.q === 'annule') { var o = noms[x.a]; if (o) r[o.q === 'jeu' || o.q === 'moins' || o.q === 'faute' ? o.q : 'plus'] -= Math.abs(o.p); }
+      else if (x.q === 'moins' || x.q === 'faute') r[x.q] -= x.p; else r[x.q === 'jeu' ? 'jeu' : 'plus'] += x.p;
+      r.n = x.n;
+    });
+    l.lignes.forEach(function (x) { if (x.q === 'annule' && noms[x.a]) { x.q = noms[x.a].p < 0 ? 'plus' : 'moins'; x.m = 'Correction : ' + x.m; delete x.a; } });
+  }
+  function annuler(id, n) {
+    var c = compte(id), o = c.lignes.filter(function (x) { return x.n === n; })[0];
+    if (!o || o.q === 'annule' || o.annulee || c.solde - o.p < 0) return null;
+    return mouvement(id, -o.p, 'annule', 'Annule la ligne ' + n, { a: n });
+  }
+
+  /* ---------- la copie dans un cookie ---------- */
+  function cookie(nom, v, jours) { try { document.cookie = nom + '=' + encodeURIComponent(v) + '; path=' + CHEMIN + '; max-age=' + Math.round(jours * 86400) + '; samesite=lax' + (location.protocol === 'https:' ? '; secure' : ''); } catch (e) { /* cookies refusés */ } }
+  function copier(id) { var j = un(id), c; if (!j) return; c = compte(id); cookie('joueur_' + id, JSON.stringify([1, j.nom, j.perso, COULEURS.indexOf(j.couleur), j.age, c.jeu, c.plus, c.moins, j.tenue, c.faute]), JOURS); }
+  function copierTout() { var d = tout(); d.liste.forEach(function (j) { copier(j.id); }); if (d.liste.length) cookie('joueur_actif', d.actif, JOURS); }
+  // ne se lit que dans joueurs/ : si la mémoire est vide et qu'il reste des cookies, les joueurs reviennent avec leur solde
+  function retrouver() {
+    if (!S || tout().liste.length) return 0;
+    var l = [], a = '';
+    document.cookie.split('; ').forEach(function (m) {
+      var i = m.indexOf('='), nom = m.slice(0, i), v;
+      try { v = decodeURIComponent(m.slice(i + 1)); if (nom === 'joueur_actif') { a = v; return; } if (!/^joueur_[a-z0-9]{3,16}$/.test(nom)) return; v = JSON.parse(v); } catch (e) { return; }
+      if (!Array.isArray(v) || v[0] !== 1) return;
+      l.push({ id: nom.slice(7), nom: v[1], perso: v[2], couleur: COULEURS[v[3]], age: v[4], tenue: v[8], p: [v[5], v[6], v[7], v[9]].map(function (x) { return Math.max(0, entier(x)); }) });
+    });
+    if (!l.length) return 0;
+    l.forEach(function (j) { var p = j.p; delete j.p; if (p[2] + p[3] > p[0] + p[1]) { p[2] = Math.min(p[2], p[0] + p[1]); p[3] = p[0] + p[1] - p[2]; } if (!S.getItem(COMPTE + j.id)) ecrire(COMPTE + j.id, { report: { n: 0, jeu: p[0], plus: p[1], moins: p[2], faute: p[3] }, lignes: [] }); });
+    garder({ actif: l.some(function (j) { return j.id === a; }) ? a : l[0].id, liste: l });
+    return l.length;
+  }
+
+  /* ---------- changer de joueur : chacun retrouve ses parties ---------- */
+  function cles() { var l = []; for (var i = 0; i < S.length; i++) l.push(S.key(i)); return l; }
+  function bouger(de, vers) { var v = S.getItem(de); if (v === null) return; S.removeItem(de); if (!ecrire(vers, v)) ecrire(de, v); }
+  function deplacer(t) {
+    var p = SAC + t.vers + ':';
+    if (t.de && !t.sorti) { cles().forEach(function (k) { if (partie(k)) bouger(k, SAC + t.de + ':' + k); }); }
+    t.sorti = true; ecrire(TRANSIT, t);
+    cles().forEach(function (k) { if (k.indexOf(p) === 0) bouger(k, k.slice(p.length)); });
+    var d = tout(); d.actif = t.vers; garder(d); S.removeItem(TRANSIT); cookie('joueur_actif', t.vers, JOURS); actifIci = t.vers;
+  }
+  function choisir(id) {
+    var d = tout(); if (!S || !un(id)) return false; if (d.actif === id) return true;
+    var t = { de: d.actif, vers: id, sorti: false }; ecrire(TRANSIT, t); deplacer(t);
+    accorder(); return true;
+  }
+  function accorder() { var j = actif(); if (j) ['jeux-age', 'cartes-age', 'partitions-age'].forEach(function (k) { if (S.getItem(k) !== palier(j)) ecrire(k, palier(j)); }); }     // le sommaire et les cartes suivent l'âge du joueur
+  function creer(o) {
+    if (!S) return null; var d = tout(), id; do id = 'j' + Date.now().toString(36).slice(-6) + Math.floor(Math.random() * 1296).toString(36); while (un(id));
+    if (d.liste.length >= 8) return null;
+    var j = { id: id, nom: propre(o.nom) || 'Joueur', perso: o.perso, couleur: o.couleur, age: o.age, cree: new Date().toISOString(), tenue: {} }, p = palier({ age: ageJuste(o.age) });
+    if (o.tete) j.tete = o.tete; if (o.academia) j.academia = o.academia;
+    if (!d.repris[p] && S.getItem('cartes-album-' + p) !== null && ecrire(album(j), S.getItem('cartes-album-' + p))) d.repris[p] = id;      // l'album d'avant les joueurs, s'il y en a un de cet âge, revient au premier
+    d.liste.push(j);
+    if (!garder(d)) return null;
+    choisir(id); copierTout();                                                  // le premier joueur garde les parties déjà commencées sur l'appareil
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { }); } catch (e) { /* le navigateur décide */ }
+    return un(id);
+  }
+  function modifier(id, o) {
+    var d = tout(); d.liste.forEach(function (j) { if (j.id === id) { if (o.age !== undefined && +o.age !== +j.age) j.cree = new Date().toISOString(); ['nom', 'perso', 'couleur', 'age', 'tenue'].forEach(function (k) { if (o[k] !== undefined) j[k] = o[k]; }); } });
+    garder(d); copier(id); accorder(); return un(id);
+  }
+  function supprimer(id) {
+    var d = tout(), a = d.actif === id; d.liste = d.liste.filter(function (j) { return j.id !== id; }); if (a) d.actif = '';
+    cles().forEach(function (k) { if (k === COMPTE + id || PROPRES.some(function (p) { return k === p + id; }) || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === ACQUIS + id || k === CRANS + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
+    garder(d); cookie('joueur_' + id, '', 0); if (a && d.liste.length) choisir(d.liste[0].id); if (!d.liste.length) cookie('joueur_actif', '', 0);
+  }
+
+  /* ---------- gagner des points en jouant ----------
+   * On regarde ce que le jeu enregistre : une mission, une étoile ou une étape de plus qu'avant, c'est une réussite.
+   * Les réglages, les dessins gardés et les compteurs ne comptent pas. */
+  var JEU = (/\/(jeu-[\w-]+)\/(?:index\.html)?$/.exec(location.pathname) || [])[1] || '';
+  var SANS = /^(son|muet|age|prise|serie|series|fois|vu|vus|paquets|recus|jour|date|galerie|dessins|palette|tour|ou|srs|mots|record|metres|robe|libre|biblio|films|flocons|lettre|boucle|airs|boite|brouillon|songs|slot|eye|prenom|cahier|niveau|mode|parties|aveugle|lire|defis|cours|ecrit|photos|album|carnet|boule|qualite)$/;
+  var SEUL = { 'labo-couleurs': 'tour', 'ecole-des-lettres': 'pages' };          // ces deux jeux n'ont qu'un endroit qui dise « c'est réussi » ; au labo, trois mélanges en font une aussi (voir trois)
+  function trois(b) { var o = b && b.ou || {}, r = {}; [4, 7].forEach(function (g) { r[g] = Math.floor((+o[g] || 0) / 3); }); return r; }
+  function neuf(a, b) {        // y a-t-il dans b une réussite qui n'était pas dans a ?
+    if (typeof b === 'number') return b > (typeof a === 'number' ? a : 0);
+    if (b === true) return !a;
+    if (typeof b === 'string') return false;
+    if (Array.isArray(b)) {
+      a = Array.isArray(a) ? a : [];
+      if (b.length > a.length && b.some(function (x) { return x !== 0 && x !== false && x !== null || a.length || b.length === 1; })) return true;
+      return b.some(function (x, i) { return typeof x === 'number' && b.length === a.length ? x > a[i] : x && typeof x === 'object' && neuf(a[i], x) || x === true && !a[i]; });
+    }
+    if (b && typeof b === 'object') { a = a && typeof a === 'object' ? a : {}; return Object.keys(b).some(function (k) { return !SANS.test(k) && neuf(a[k], b[k]); }); }
+    return false;
+  }
+  /* Une réussite n'est payée qu'une fois, même si le jeu remet sa progression à zéro (« Recommencer ») ou compte les fois : joueurs-acquis-ID garde, jeu par jeu,
+   * le plus haut déjà atteint, { chemin: nombre }. Un tableau est une liste de réussites (« ~valeur ») s'il s'allonge sans doublon, sinon une case par mission. */
+  var COMPTEURS = { 'horloge-reveillon-v1': 'fini', 'pinceau-panda-v1': 'faites', 'cahier-ecriture': 'fait', 'tournee-traineau-v1': 'bonus', 'labo-couleurs': 'tour' };      // champs qui comptent les fois : seule la première est nouvelle
+  // ici un nombre dit jusqu'où l'on est allé, chaque pas est nouveau ; ailleurs, ce sont les étoiles d'une mission, et mieux la réussir vaut 1 point
+  var ETAPES = /^(circuits-atelier|phare-lumiere|engrenages-atelier|planetes-progres|jeu-3d-ocean|train-voyage|jeu-moulin-v1|labo-couleurs)$/;
+  function utile(cle, x) {      // la partie enregistrée, sans les réglages ni les compteurs
+    var seul = SEUL[cle], o = {};
+    function tailler(x, une) {
+      if (Array.isArray(x)) return x.map(function (y) { return tailler(y, une); });
+      if (x && typeof x === 'object') { var r = {}; Object.keys(x).forEach(function (k) { if (!SANS.test(k)) r[k] = tailler(x[k], une || k === COMPTEURS[cle]); }); return r; }
+      return x === true || une && x ? 1 : x;
+    }
+    if (!x || typeof x !== 'object') return {}; if (!seul) return tailler(x, false);
+    o[seul] = tailler(x[seul], true); if (cle === 'labo-couleurs') o.trois = trois(x); return o;
+  }
+  function mot40(v) { return '~' + String(v).slice(0, 40); }
+  function liste(x) { return x.every(function (y, i) { return (typeof y === 'string' || typeof y === 'number') && x.indexOf(y) === i; }); }
+  function sommets(x, c, l) {
+    if (typeof x === 'number') { if (x > 0) l[c] = x; } else if (x && typeof x === 'object') { if (Array.isArray(x) && liste(x)) x.forEach(function (y) { l[c + mot40(y)] = 1; }); Object.keys(x).forEach(function (k) { sommets(x[k], c + '.' + k, l); }); }
+    return l;
+  }
+  function acquis(j, cle, avant, apres) {      // ce que « apres » apporte à ce joueur : 2 du jamais fait, 1 du mieux fait, 0 rien ; et on le retient
+    var tous = lire(ACQUIS + j.id, {}), a = null, b = utile(cle, JSON.parse(apres)), k = tous[cle], l, neuve = 0; if (Array.isArray(tous)) tous = {}; try { a = utile(cle, JSON.parse(avant)); } catch (e) { /* rien avant */ }
+    if (!k || typeof k !== 'object') k = sommets(a, '', {});                   // les parties d'avant ce registre comptent comme déjà payées
+    (function comparer(x, y, c) {
+      if (Array.isArray(y) && y.length > (Array.isArray(x) ? x.length : 0) && liste(y)) neuve = y.some(function (v) { return !k[c + mot40(v)]; }) ? 2 : neuve;
+      else if (y && typeof y === 'object') Object.keys(y).forEach(function (i) { comparer(x && x[i], y[i], c + '.' + i); });
+      else if (typeof y === 'number' && y > (k[c] || 0)) neuve = k[c] && !ETAPES.test(cle) ? Math.max(neuve, 1) : 2;
+    })(a, b, '');
+    l = sommets(b, '', {}); Object.keys(l).forEach(function (c) { if (!(k[c] >= l[c])) k[c] = l[c]; });
+    tous[cle] = k; ecrire(ACQUIS + j.id, tous); return neuve;
+  }
+  function pages(a, b, k) { return [4, 7].some(function (g) { var x = a && a[k] && a[k][g], y = b[k] && b[k][g]; return typeof y === 'number' ? y > (x || 0) : !!y && Object.keys(y).some(function (i) { return !(x && x[i]); }); }); }
+  function suivie(cle) { return partie(cle) && !/^(cartes-|jeux-|calendrier)|-(son|muet|dessins?|feuille|journal|qualite)\b/.test(cle); }
+  function progres(cle, avant, apres) {
+    if (!suivie(cle)) return false;
+    try { var b = JSON.parse(apres), a = null; if (!b || typeof b !== 'object') return false; try { a = JSON.parse(avant); } catch (e) { return false; } if (SEUL[cle]) return pages(a, b, SEUL[cle]) || cle === 'labo-couleurs' && neuf(trois(a), trois(b)); return neuf(a, b); } catch (e) { return false; }
+  }
+  /* ---------- reprendre les personnages des cartes ----------
+   * Jusqu'au 24/12/2026, cartes/paquet.js gardait ses propres personnages dans joueurs-v1 ({ courant, liste: [{ id, nom, age, tete, cree }] }) et leurs points dans
+   * leur album ({ points, jeux: { dossier: { points, paquets, nom } } }). Ils deviennent des joueurs : même nom, même âge, même album, tous leurs points.
+   * Cela se refait sans rien compter deux fois (album.verse dit ce qui est déjà au livre) : une page de cartes restée dans l'ancien état ne perd donc rien non plus. */
+  var PROPRES = ['cartes-album-', 'savoir-', 'partitions-points-'], TETES = { heros_garcon: 0, heros_fille: 1, heros_3: 2, heros_4: 3, heros_5: 4, heros_6: 5, heros_7: 6 };
+  function album(j) { return 'cartes-album-' + j.id; }
+  function gardee(k) { return /^joueurs-/.test(k) && k !== TRANSIT || /^cartes-album-/.test(k) || partie(k) || PROPRES.some(function (p) { return k.indexOf(p) === 0; }); }      // ce que la sauvegarde des parents emporte
+  function reprendre() {
+    var b = lire(CLE, null); if (!b || !Array.isArray(b.liste) || !b.liste.length) return;
+    var anciens = b.liste.filter(function (j) { return j && !ANIMAUX[j.perso]; }), tous = anciens.length === b.liste.length, autre = b.courant && b.courant !== b.actif ? b.courant : '';
+    if (anciens.length) {
+      var pris = b.liste.map(function (j) { return j && j.perso; });
+      anciens.forEach(function (j) {      // chacun un animal différent, tant qu'il en reste : on en change quand on veut
+        var i = TETES[j.tete] || 0, k = 0; while (k < 8 && pris.indexOf(PERSOS[(i + k) % 8][0]) >= 0) k++;
+        j.perso = PERSOS[(i + k) % 8][0]; j.couleur = COULEURS[(i + k) % 6]; pris.push(j.perso);
+      });
+      if (tous) { b.actif = b.liste.some(function (j) { return j && j.id === b.courant; }) ? b.courant : (b.liste[0] || {}).id; autre = ''; }
+      if (!ecrire(CLE, b)) return; garder(tout());
+      if (tous) partager(tout());
+    }
+    tout().liste.forEach(function (j) {
+      var a = lire(album(j), null), du = a ? entier(a.points) - entier(a.verse) : 0, reste = du, x; if (du <= 0) return;
+      if (!a.verse) Object.keys(a.jeux || {}).forEach(function (d) { var g = a.jeux[d] || {}, n = Math.min(reste, entier(g.points)); if (n > 0) { x = mouvement(j.id, n, 'jeu', String(g.nom || d).split(/ [—–|:·-] /)[0].slice(0, 60), { j: d }); if (x) reste -= n; } });
+      if (reste > 0 && mouvement(j.id, reste, 'jeu', 'Points des cartes', { j: 'cartes' })) reste = 0;
+      a.verse = entier(a.points) - reste; ecrire(album(j), a);
+    });
+    if (autre && un(autre)) choisir(autre); else accorder();
+  }
+  // les parties des jeux étaient communes à tous les personnages : chacun en garde une copie, ses progrès ne disparaissent pas
+  function partager(d) {
+    var l = cles().filter(function (k) { return partie(k) && !/-(dessins|feuille)$/.test(k) && !/^(cartes|jeux|partitions)-/.test(k); }), place = cles().reduce(function (n, k) { return n + k.length + (S.getItem(k) || '').length; }, 0);
+    d.liste.forEach(function (j) { if (j.id !== d.actif) l.forEach(function (k) { var v = S.getItem(k), c = SAC + j.id + ':' + k; if (v.length > 1e5 || place + v.length > 3e6 || S.getItem(c) !== null) return; if (ecrire(c, v)) place += c.length + v.length; }); });
+  }
+  if (S) { try { reprendre(); } catch (e) { /* une reprise ratée ne doit jamais empêcher de jouer ; elle recommencera à la page suivante */ } }
+
+  /* ---------- ce qu'attendent les cartes et le piano ----------
+   * Joueurs.courant() le joueur, avec son âge en nombre ; Joueurs.points(n, motif) lui donne des points et rend son total, points() le lit.
+   * n est à l'échelle des cartes, où une bonne réponse vaut 5 et une réussite 20 : au livre, on compte cinq fois moins, comme les autres jeux. */
+  function dossier() { return location.pathname.split('/').slice(0, -1).filter(Boolean).pop() || ''; }
+  function courant() { var j = actif(); if (j) j.age = +j.age; return j; }
+  function points(n, motif) {
+    var j = actif(), x; if (!j) return 0;
+    if (n && Math.round(n / 5) && (x = mouvement(j.id, Math.round(n / 5), 'jeu', motif || titre(), { j: dossier() }))) { if (x.habit) annoncer(j, x.p, x.habit); if (document.dispatchEvent && window.Event) document.dispatchEvent(new Event('points')); }
+    return compte(j.id).solde;
+  }
+  function parJeu(id) {      // { dossier: { points, nom } } : ce que chaque jeu a rapporté
+    var r = {}; compte(id).lignes.forEach(function (x) { if (x.q !== 'jeu' || !x.j) return; var g = r[x.j] = r[x.j] || { points: 0, nom: '' }; g.points += x.p; if (!g.nom) g.nom = x.m.replace(/ \((refait|mieux réussi)\)$/, ''); }); return r;
+  }
+
+  var vues = {}, actifIci = tout().actif, dernier = -1e9, attente = 0;
+  function titre() { return (document.title || JEU).split(/ [—–|:-] /)[0].slice(0, 60); }
+  function gagner(points, motif) {
+    var j = actif(); if (!j || j.id !== actifIci) return;
+    var x = mouvement(j.id, points, 'jeu', motif, { j: JEU }); if (x) annoncer(j, points, x.habit || 0);
+  }
+  function reussite(mieux) { var t = Date.now(); clearTimeout(attente); if (t - dernier < 6000) return; dernier = t; var j = actif(); gagner(mieux ? REFAIT : j && +j.age >= 9 ? 3 : REUSSITE, titre() + (mieux ? ' (mieux réussi)' : '')); }   // une même réussite s'écrit souvent en deux ou trois fois
+  // appelé par cartes/paquet.js à la fin d'une mission : si rien de nouveau ne s'écrit, c'est une mission refaite
+  // neuve : la première fois que cette mission donne son paquet ; c'est une réussite entière, même si la partie enregistrée ne le montre pas
+  function mission(neuve) {
+    if (!JEU || !S) return; clearTimeout(attente);
+    attente = setTimeout(function () {
+      if (Date.now() - dernier < 6000) return; if (neuve) { reussite(); return; } var j = actif(); if (!j) return;
+      var jour = new Date().toDateString(), n = compte(j.id).lignes.filter(function (l) { return l.q === 'jeu' && l.j === JEU && l.r && new Date(l.t).toDateString() === jour; }).length;
+      if (n >= REFAIT_MAX) return; dernier = Date.now();
+      var x = mouvement(j.id, REFAIT, 'jeu', titre() + ' (refait)', { j: JEU, r: 1 }); if (x) annoncer(j, REFAIT, x.habit || 0);
+    }, 1500);
+  }
+  if (S && JEU) {
+    Storage.prototype.setItem = function (cle, v) {
+      if (this !== S) return ecrireBrut.apply(this, arguments);
+      if (actifIci !== tout().actif) return;                                    // on a changé de joueur dans un autre onglet : cette page ne doit plus écrire dans ses parties
+      var avant = null; try { avant = S.getItem(cle); } catch (e) { /* illisible */ }
+      ecrireBrut.call(S, cle, v);
+      try {
+        cle = String(cle); if (!actifIci || !suivie(cle)) return; var neuf = progres(cle, avant, String(v)), j = (neuf || !vues[cle]) && actif(); if (!j) return;
+        vues[cle] = 1; var plus = /^[{[]/.test(v) ? acquis(j, cle, avant, String(v)) : 0; if (neuf && plus) reussite(plus === 1);      // la première écriture de la page est toujours lue : si elle remet tout à zéro, on aura retenu ce qui était fait
+      } catch (e) { /* les points ne doivent jamais gêner un jeu */ }
+    };
+  }
+
+  /* ---------- la difficulté : elle suit l'âge exact et les réussites ----------
+   * Joueurs.difficulte() : un cran continu qui se lit comme un âge (7,4 = « comme à 7 ans et demi »), ou null sans joueur : le jeu garde alors ses deux niveaux habituels.
+   * Joueurs.resultat(juste) après chaque exercice : juste du premier coup monte un peu, une erreur baisse trois fois plus. On se stabilise donc vers trois réussites sur quatre,
+   *   jamais à plus de deux ans de l'âge. Le cran reste dans le code : aucun jeu ne doit le montrer.
+   * Joueurs.avance(ages, savoirs) : combien d'étapes du début de la carte sont ouvertes d'avance ; ages[i] est l'âge où l'étape i s'apprend d'habitude (un an de marge),
+   *   savoirs[i] (facultatif) un savoir de calcul.js qui l'ouvre aussi dès qu'il est su. Une étape ouverte d'avance ne se referme pas, sauf si on baisse l'âge du joueur. */
+  var CRANS = 'joueurs-crans-', CRAN_MAX = 2;
+  function correction(j, jeu) { var c = +lire(CRANS + j.id, {})[jeu]; return isFinite(c) ? Math.max(-CRAN_MAX, Math.min(CRAN_MAX, c)) : 0; }
+  function difficulte(jeu) { var j = S && actif(); return j ? Math.max(AGE_MIN, +j.age + correction(j, jeu || JEU)) : null; }
+  function resultat(juste, jeu) {
+    var j = S && actif(), d, c; jeu = jeu || JEU; if (!j || !jeu) return null; d = lire(CRANS + j.id, {}); if (Array.isArray(d)) d = {};
+    c = correction(j, jeu) + (juste ? 0.08 : -0.24); d[jeu] = +Math.max(-CRAN_MAX, Math.min(CRAN_MAX, c)).toFixed(2); ecrire(CRANS + j.id, d); return difficulte(jeu);
+  }
+  function avance(ages, savoirs) {
+    var j = S && actif(), n = 0, d, m, k; if (!j) return 0; d = difficulte(); m = lire(CRANS + j.id, {}); if (Array.isArray(m)) m = {};
+    while (n < ages.length - 1 && (ages[n] <= d - 1 || savoirs && savoirs[n] && window.Calcul && Calcul.sait(savoirs[n]) >= 0.8)) n++;
+    k = JEU + '>' + palier(j); if (Array.isArray(m[k]) && +m[k][0] <= +j.age && m[k][1] > n) return Math.min(ages.length - 1, entier(m[k][1]));
+    if (n) { m[k] = [+j.age, n]; ecrire(CRANS + j.id, m); } return n;
+  }
+
+  /* ---------- le petit mot « +10 » : il ne gêne ni les doigts ni la voix ---------- */
+  var mot = null, finMot = 0;
+  function annoncer(j, points, n) {
+    if (!document.body) return;
+    if (!mot) {
+      mot = document.createElement('div'); mot.id = 'joueurs-mot'; mot.setAttribute('role', 'status'); mot.style.cssText = 'position:fixed;left:0;right:0;top:0;height:0;z-index:2147483000;pointer-events:none';
+      (mot.attachShadow ? mot.attachShadow({ mode: 'open' }) : mot).innerHTML = '<style>p{position:absolute;left:50%;top:max(66px,env(safe-area-inset-top));margin:0;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 18px 5px 8px;border-radius:40px;background:#fff8ec;border:3px solid #1d2340;'
+        + 'color:#1d2340;font:800 22px/1.1 "Baloo 2",system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 22px rgba(29,35,64,.3);animation:v .35s ease-out}i{width:44px;height:48px;display:block}svg{width:100%;height:100%}.gagne{white-space:normal;width:max-content;max-width:min(340px,calc(100vw - 24px));box-sizing:border-box;border-radius:28px;background:#ffe7ab}.gagne i{flex:none;width:76px;height:104px}small{font-size:16px;font-weight:700}@keyframes v{from{opacity:0;transform:translate(-50%,-24px)}}@media(prefers-reduced-motion:reduce){p{animation:none}}</style><p></p>';
+      document.body.appendChild(mot);
+    }
+    var h = HABITS.filter(function (x) { return x[0] === n; })[0], p = (mot.shadowRoot || mot).querySelector('p');
+    p.className = h ? 'gagne' : ''; p.innerHTML = '<i>' + (h ? dessin(un(j.id) || j) : dessin(j, 'tete')) + '</i>' + '<span>' + (points < 0 ? '−' + -points : '+' + points) + '</span>' + (h ? '<small>Niveau ' + n + ' ! Tu gagnes ' + h[3] + '.</small>' : '<small>' + (Math.abs(points) > 1 ? 'points' : 'point') + '</small>');
+    mot.hidden = false; clearTimeout(finMot); finMot = setTimeout(function () { mot.hidden = true; }, h ? 5000 : 2600);
+  }
+
+  /* ---------- la pastille « qui joue » (sommaire, île) ---------- */
+  function pastille(lieu) {
+    if (!S || !lieu) return; var a = document.createElement('a'), j = actif();
+    a.href = ICI; a.className = 'qui-joue'; a.style.cssText = 'display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 16px 0 8px;border:3px solid #1d2340;border-radius:30px;background:#fff8ec;color:#1d2340;font:800 18px/1.1 "Baloo 2",system-ui,sans-serif;text-decoration:none;white-space:nowrap';
+    if (j) { accorder(); var s = compte(j.id).solde; a.innerHTML = '<span style="width:38px;height:42px;display:block">' + dessin(j, 'tete') + '</span><span></span>'; a.lastChild.textContent = j.nom + ' · ' + s + (s > 1 ? ' points' : ' point'); a.setAttribute('aria-label', j.nom + ', ' + s + ' points. Changer de joueur'); }
+    else { a.style.paddingLeft = '16px'; a.textContent = 'Qui joue ?'; }
+    lieu.appendChild(a); return a;
+  }
+
+  /* ---------- l'âge : on entre dans son niveau sans le choisir ----------
+   * Avec un joueur, le jeu ne montre que l'entrée qui convient à son âge, avec le mot « Jouer ». Sans joueur (mémoire refusée, lien direct),
+   * les deux entrées restent et disent leur vraie étendue : « 3 à 5 ans » et « 6 ans et plus ». */
+  var ENTREES = ':is(.ages,.portes,.choix,#ages,#portes)>', GRAND = ':is([data-age="7"],#age7)', PETIT = ':is([data-age="4"],#age4)';
+  function entrees() {
+    var j = actif(), p = j ? palier(j) : '', lieux = [];
+    function ecrit(b, a) {
+      var large = b.offsetWidth, haut = b.offsetHeight, trop = b.scrollHeight - b.clientHeight, mot = j ? 'Jouer' : a === '4' ? '3 à 5 ans' : '6 ans et plus', l = [], w = document.createTreeWalker(b, 4), n;
+      while ((n = w.nextNode())) l.push(n);
+      for (var i = 0; i < l.length; i++) {
+        var t = l[i].nodeValue.trim(), s = l[i + 1] ? l[i + 1].nodeValue.trim() : '';
+        if (t === a + ' ans' || t === a + '\u00a0ans') { l[i].nodeValue = mot; b.setAttribute('data-entree', '1'); tenir(b, l[i], large, haut, trop); return; }
+        if (t === a && s === 'ans') { l[i].nodeValue = mot; l[i + 1].nodeValue = ''; b.setAttribute('data-entree', '2'); tenir(b, l[i], large, haut, trop); return; }
+      }
+    }
+    function tenir(b, n, large, haut, trop) {      // le mot est plus long que « 4 » : on le rapetisse s'il dépasse de son bouton ou s'il le fait grandir
+      if (!j && large) for (var k = 0, h = n.parentNode; k < 14 && (b.offsetWidth > large + 2 || b.offsetHeight > haut + 2 || b.scrollWidth > b.clientWidth + 2 || b.scrollHeight - b.clientHeight > Math.max(trop, 0) + 2); k++) h.style.fontSize = Math.max(16, Math.floor(parseFloat(getComputedStyle(h).fontSize) * 0.88)) + 'px';
+      var r = document.createRange(), l = b.getBoundingClientRect(), t; r.selectNodeContents(n); t = r.getBoundingClientRect();
+      if (n.parentNode === b || !t.width || !b.offsetWidth) return; var z = l.width / b.offsetWidth, place = (l.right - 14 * z - Math.max(t.left, l.left)) , f = (t.left + t.right) / 2 - (l.left + l.right) / 2;
+      if (Math.abs(f) < 12) place = l.width - 28 * z; if (t.width > place && n.parentNode.style) n.parentNode.style.fontSize = Math.max(18, Math.floor(parseFloat(getComputedStyle(n.parentNode).fontSize) * place / t.width)) + 'px';
+    }
+    function faire() { ['4', '7'].forEach(function (a) { [].forEach.call(document.querySelectorAll(ENTREES + (a === '4' ? PETIT : GRAND)), function (b) {
+      ecrit(b, a); var e = b.getAttribute('aria-label'); if (e && /\b[47] ans\b/.test(e)) b.setAttribute('aria-label', e.replace(/(à |niveau |pour (les )?)?[47] ans/, j ? 'à ton niveau' : a === '4' ? 'de 3 à 5 ans' : 'à 6 ans et plus'));
+      if (lieux.indexOf(b.parentNode) < 0) { lieux.push(b.parentNode); if (window.MutationObserver) new MutationObserver(faire).observe(b.parentNode, { childList: true, subtree: true }); }
+    }); }); }
+    if (p) { document.documentElement.setAttribute('data-palier', p); var s = document.createElement('style'); s.textContent = ENTREES + (p === '4' ? GRAND : PETIT) + '{display:none!important}' + ENTREES + '*{margin-inline:auto!important}:is(.ages,.portes,.choix,#ages,#portes):has(>[data-entree]){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}' + ENTREES + '[data-entree]{flex:0 1 420px!important}'; (document.head || document.documentElement).appendChild(s); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', faire); else faire();
+    window.addEventListener('load', function () { faire(); setTimeout(faire, 1500); });
+    // l'âge vient du joueur : « Changer d'âge » ne ferait que ramener à l'accueil du jeu, alors il le dit
+    if (j) window.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('button'), function (b) { for (var w = document.createTreeWalker(b, 4), n; (n = w.nextNode());) n.nodeValue = n.nodeValue.replace(/Changer d[’']âge/, 'Accueil'); }); });
+  }
+  // depuis le sommaire ou l'île : sans joueur, on passe d'abord par « Qui joue ? », qui ouvre ensuite le jeu demandé
+  function adresse(url) {
+    var d = (/(?:^|\/)(jeu-[\w-]+)\//.exec(url) || [])[1], sans = false; try { sans = !!sessionStorage.getItem('joueurs-sans'); } catch (e) { /* pas de session */ }
+    return !S || !d || sans || actif() ? url : ICI + '?jeu=' + d;
+  }
+
+  if (S && /\/jeux\/(?:[\w-]+\.html)?$/.test(location.pathname)) document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href*="jeu-"]'); if (a) a.href = adresse(a.href); }, true);
+  if (S && JEU) entrees();
+  if (S && JEU && actif()) { var suite = lire('jeux-derniers', []); ecrire('jeux-derniers', [JEU].concat((Array.isArray(suite) ? suite : []).filter(function (x) { return x !== JEU; })).slice(0, 9)); }      // d'où qu'on vienne (île, liste, page des joueurs), le sommaire sait où reprendre
+  if (S) {
+    var reste = lire(TRANSIT, null); if (reste && reste.vers && un(reste.vers)) deplacer(reste);
+    var jourCopie = new Date().toDateString(); if (tout().liste.length && S.getItem('joueurs-copie') !== jourCopie) { copierTout(); ecrire('joueurs-copie', jourCopie); }     // le cookie repart pour 400 jours
+    window.addEventListener('storage', function (e) { if (e.key === CLE && JEU && tout().actif !== actifIci) location.reload(); });
+  }
+  var MOI = { possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
+    compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, mission: mission, annoncer: annoncer, palier: palier, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
+    difficulte: difficulte, resultat: resultat, avance: avance,
+    courant: courant, points: points, parJeu: parJeu, album: album, gardee: gardee, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };
+  // un seul système de joueurs : un vieux cartes/paquet.js qui voudrait poser le sien à la place est ignoré
+  try { Object.defineProperty(window, 'Joueurs', { configurable: true, enumerable: true, get: function () { return MOI; }, set: function () { } }); } catch (e) { window.Joueurs = MOI; }
+})();

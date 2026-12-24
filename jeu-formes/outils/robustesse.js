@@ -199,7 +199,7 @@ const ETAGERE = () => {
     const c = await ouPiece(2);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: Math.round(c[0]), y: Math.round(c[1]), id: 1 }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(c[0] - 40), y: Math.round(c[1] - 40), id: 1 }] });
-    await page.evaluate(() => document.getElementById('indice').click()); await page.waitForTimeout(300);
+    await page.evaluate(() => { const b = document.getElementById('indice'); b.click(); b.click(); }); await page.waitForTimeout(300);   // le premier indice montre, le second place la pièce
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await page.waitForSelector('#bravo:not([hidden])', { timeout: 6000 }).catch(() => note(nom, 'indice pendant qu’un doigt tient la pièce : le défi reste bloqué'));
     await ctx.close(); }

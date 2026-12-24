@@ -52,7 +52,7 @@ const Son = {
     switch (id) {
       case 'lion': n(110, 1.3, 'sawtooth', .16, 0, 58, 24, 500); n(74, 1.3, 'sawtooth', .12, .05, 42, 19, 380); b(1.2, 300, .16, 0, 'lowpass'); break;
       case 'elephant': case 'elephanteau': { const k = id === 'elephant' ? 1 : 1.5; n(330 * k, .28, 'sawtooth', .08, 0, 660 * k, 0, 2400); n(660 * k, .75, 'sawtooth', .1, .26, 520 * k, 28, 2600); n(990 * k, .7, 'square', .03, .28, 780 * k, 28, 3000); break; }
-      case 'capucin': [[520, 0], [520, .2], [820, .42], [820, .6]].forEach(([f, q]) => n(f, .15, 'triangle', .13, q, f * 1.35)); break;
+      case 'capucin': [[1250, 0], [1250, .2], [1700, .42], [1700, .6]].forEach(([f, q]) => n(f, .15, 'triangle', .13, q, f * 1.35)); break;
       case 'zebre': n(950, .22, 'sawtooth', .06, 0, 1150, 0, 2500); n(1100, .7, 'sawtooth', .07, .2, 420, 17, 2500); break;
       case 'girafe': n(170, .5, 'sine', .08, 0, 150, 6); break;
       case 'jaguar': [0, .32, .64].forEach(q => { n(130, .26, 'sawtooth', .13, q, 90, 34, 700); b(.24, 500, .08, q, 'lowpass'); }); break;
@@ -126,7 +126,7 @@ function ecran(nom) {
   for (const id of ['charge', 'accueil', 'plan', 'jeu', 'fin']) $(id).hidden = id !== nom;
   $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin');
   $('num').hidden = nom !== 'jeu'; $('ouvreAlbum').hidden = !(nom === 'jeu' || nom === 'plan');
-  $('redire').hidden = nom !== 'jeu';
+  $('redire').hidden = nom !== 'jeu' && !(etat.age === 4 && (nom === 'plan' || nom === 'fin'));
   Monde.rythme(nom === 'jeu' ? 1 : 2);                  // derrière un écran de menu, le paysage se contente d'une image sur deux
   mesureZone();
 }
@@ -173,7 +173,7 @@ function plan() {
     $('missions').append(b);
   });
   majCompte(); ecran('plan');
-  if (age === 4) dire(f.length ? 'Choisis une mission !' : 'Touche le numéro un pour partir en safari !', false);
+  if (age === 4) dire(f.length ? 'Choisis une mission !' : 'Touche le numéro un pour partir en safari !');
 }
 
 // ------------------------------------------------------------------ une mission, étape par étape
@@ -380,7 +380,7 @@ function verifieOrdre(e) {
   etat.erreurs++; Son.oups();
   const cs = [...$('cases').querySelectorAll('.case')];
   const premier = etat.choisi[0];
-  aide(premier !== 0 ? `Une chaîne alimentaire commence par ce qui grandit grâce au soleil, sans manger personne : ${e.chaine[0]}. Les bonnes cases restent en place, replace les autres.`
+  aide(premier !== 0 ? `Presque toutes les chaînes alimentaires commencent par ce qui grandit grâce au soleil, sans manger personne${etat.erreurs > 1 ? ' : ici, ' + e.chaine[0] : ''}. Les bonnes cases restent en place, replace les autres.`
     : `Bon début ! Maintenant : qui mange ${e.chaine[0]} ? Et qui est le plus fort, tout au bout de la chaîne ? Replace les autres cases.`);
   etat.choisi.forEach((v, i) => { if (v !== i) { cs[i].classList.add('faux'); } });
   const j = etat.jeton; setTimeout(() => { if (j !== etat.jeton || etat.attend !== 'ordre') return; etat.choisi = etat.choisi.map((v, i) => v === i ? v : null); majOrdre(e); }, 900);
@@ -402,10 +402,12 @@ function fin() {
   $('finSuite').onclick = () => { Son.toc(); suivante ? mission(i + 1) : plan(); };
   $('finPlan').hidden = !suivante;
   ecran('fin'); Son.bravo();
-  if (age === 4) dire(tout ? 'Bravo ! Tu as réussi toutes les missions !' : 'Bravo ! Mission réussie !', false);
+  if (age === 4) dire((tout ? 'Bravo ! Tu as réussi toutes les missions !' : 'Bravo ! Mission réussie !') + (adresse ? ' Un paquet de cartes t’attend !' : '') + (suivante ? ' Touche le gros bouton pour continuer.' : ''));
 }
 
 // ------------------------------------------------------------------ l'album
+let albumDit = '';                                      // à 4 ans, l'album parle aussi, et se réécoute
+const direAlbum = t => { albumDit = t; dire(t, false); };
 function ouvreAlbum() {
   const age = etat.age, vus = album(age), p = $('pages'); p.innerHTML = ''; cache('fiche'); tais();
   $('albumCompte').textContent = `${vus.filter(id => ALBUM.includes(id)).length} / ${ALBUM.length}`;
@@ -416,17 +418,18 @@ function ouvreAlbum() {
       const vu = vus.includes(a.id), b = document.createElement('button'); b.type = 'button'; b.className = 'page' + (vu ? '' : ' vide');
       b.innerHTML = vu ? `<img src="${IMG[a.id]}" alt=""><span>${a.court || a.nom}</span>` : '<em>?</em><span>à trouver</span>';
       b.setAttribute('aria-label', vu ? a.nom : 'Un animal à trouver ' + m.dans);
-      b.onclick = () => { Son.pret(); Son.toc(); vu ? fiche(a) : (age === 4 ? dire('Cet animal vit ' + m.dans + '. À toi de le trouver !', false) : ficheVide(m)); };
+      b.onclick = () => { Son.pret(); Son.toc(); vu ? fiche(a) : (age === 4 ? direAlbum('Cet animal vit ' + m.dans + '. À toi de le trouver !') : ficheVide(m)); };
       rang.append(b);
     }
     p.append(rang);
   });
-  $('album').hidden = false; Monde.rythme(3);
+  $('album').hidden = false; Monde.rythme(3); $('albumRedire').hidden = age !== 4;
+  if (age === 4) direAlbum('Voici ton album. Touche une image pour écouter ce qu’elle raconte !');
 }
 function fiche(a) {
   const m = MILIEUX[a.milieu], L = [];
   $('ficheImg').src = IMG[a.id]; $('ficheImg').hidden = false; $('ficheNom').textContent = Maj(a.le);
-  if (etat.age === 4) { L.push(a.signe, `Il vit ${m.dans} : il y fait ${m.temp}.`.replace(/^Il/, /^la /.test(a.le) ? 'Elle' : 'Il'), a.verbe); dire(`${Maj(a.le)}. ${a.signe} ${a.verbe}`, false); setTimeout(() => Son.cri(a.id), 300); }
+  if (etat.age === 4) { L.push(a.signe, `Il vit ${m.dans} : il y fait ${m.temp}.`.replace(/^Il/, /^la /.test(a.le) ? 'Elle' : 'Il'), a.verbe); direAlbum(`${Maj(a.le)}. ${a.signe} ${a.verbe}`); setTimeout(() => Son.cri(a.id), 300); }
   else {
     L.push(`<b>Milieu :</b> ${m.nom.toLowerCase()}, ${m.ou}.`, `<b>Groupe :</b> ${a.classe}${a.regime ? ', ' + a.regime : ''}. ${a.mange}`, a.fait, `<b>Cri :</b> ${a.verbe}`);
     if (a.menace) L.push(`<b class="alerte">${a.menace}</b>`);
@@ -437,6 +440,7 @@ function fiche(a) {
   $('fiche').scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' });
 }
 function ficheVide(m) { $('ficheImg').hidden = true; $('ficheNom').textContent = 'À trouver…'; $('ficheFaits').innerHTML = `<li>Cet animal vit ${m.dans}, ${m.ou}. Va le photographier !</li>`; $('fiche').hidden = false; }
+$('albumRedire').onclick = () => { Son.pret(); if (albumDit) dire(albumDit, false); };
 $('ouvreAlbum').onclick = () => { Son.pret(); Son.toc(); ouvreAlbum(); };
 function fermeAlbum() { tais(); $('album').hidden = true; Monde.rythme(etat.ecran === 'jeu' ? 1 : 2); }
 $('fermeAlbum').onclick = () => { Son.toc(); fermeAlbum(); };
@@ -449,7 +453,7 @@ $('son').onclick = () => {
   ecris(s => { s.muet = !Son.actif; });
   if (!Son.actif) { tais(); Son.roule(0); } else { Son.pret(); Son.toc(); }
 };
-$('redire').onclick = () => { Son.pret(); if (dernierDit) dire(dernierDit); const e = etapeIci(); if (e && e.cri && etat.attend === 'photo') setTimeout(() => Son.cri(e.cri), 2200); };
+$('redire').onclick = () => { Son.pret(); if (dernierDit) dire(dernierDit); const e = etat.ecran === 'jeu' && etapeIci(); if (e && e.cri && etat.attend === 'photo') setTimeout(() => Son.cri(e.cri), 2200); };
 $('ecoute').onclick = () => { Son.pret(); const e = etapeIci(); if (e && e.cri) Son.cri(e.cri); };
 $('versPlan').onclick = () => { Son.toc(); plan(); };
 $('finPlan').onclick = () => { Son.toc(); plan(); };

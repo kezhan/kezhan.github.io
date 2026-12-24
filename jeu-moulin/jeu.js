@@ -15,7 +15,9 @@
   /* ---------- Mémoire ---------- */
   const CLE = 'jeu-moulin-v1';
   let memo = { muet: false, age: '', niv: { 4: {}, 7: {} }, vu: { 4: {}, 7: {} } };
-  try { const lu = JSON.parse(localStorage.getItem(CLE) || '{}'); memo = Object.assign(memo, lu); memo.niv = Object.assign({ 4: {}, 7: {} }, lu.niv); memo.vu = Object.assign({ 4: {}, 7: {} }, lu.vu); } catch (e) { /* mode privé : on joue sans mémoire */ }
+  try { const lu = JSON.parse(localStorage.getItem(CLE) || '{}'); memo = Object.assign(memo, lu); memo.niv = Object.assign({ 4: {}, 7: {} }, lu.niv); memo.vu = Object.assign({ 4: {}, 7: {} }, lu.vu);
+    ['niv', 'vu'].forEach(q => [4, 7].forEach(a => { if (!memo[q][a] || typeof memo[q][a] !== 'object') memo[q][a] = {}; })); }   // une sauvegarde abîmée ne casse pas le jeu
+   catch (e) { /* mode privé : on joue sans mémoire */ }
   const noter = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* rien */ } };
   let age = '';
   const sacs = () => M.activites[age] || [];
@@ -102,11 +104,11 @@
   if ('speechSynthesis' in window) { chercherVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', chercherVoix); }
   const taire = () => { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } };
   // Dit un texte. « fin » est appelée une seule fois, quand la voix a fini — ou, sans voix, après le temps de lire.
-  let tour = 0;
+  let tour = 0, sourd = false;   // sourd : l’étal est ouvert par-dessus la question, la voix de la question attend
   function dire(texte, fin) {
     const ici = tour, debut = Date.now(), mini = fin ? 650 + (texte || '').length * (age === '4' ? 38 : 30) : 0; let fait = false;
     const clore = () => { if (fait) return; fait = true; if (fin && ici === tour) plusTard(fin, Math.max(60, mini - (Date.now() - debut))); };
-    if (memo.muet || !('speechSynthesis' in window) || !texte) { clore(); return; }
+    if (memo.muet || sourd || document.hidden || !('speechSynthesis' in window) || !texte) { clore(); return; }
     try {
       speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte.replace(/[«»]/g, ' ').replace(/___/g, ' ')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = age === '4' ? .86 : .95; u.pitch = 1.08;
       u.onend = clore; u.onerror = clore; speechSynthesis.speak(u);
@@ -161,7 +163,9 @@
         (n > 0 ? '<span class="sac-pain">' + D.pain(a.pain) + '</span>' : '') + '</button>';
     }).join('');
     $$('#sacs .sac').forEach(b => { b.onclick = () => { audio(); sons.clic(); const a = sacs().find(z => z.id === b.dataset.id); lancer(a, Math.min(3, nivFait(a.id) + 1)); }; });
-    if (age === '4' && !memo.vu[age].carte) { memo.vu[age].carte = 1; noter(); plusTard(() => dire('Choisis un sac de mots à moudre !'), 400); }
+    const mot = 'Choisis un sac de mots à moudre !' + (prochain ? ' Celui qui brille, c’est : ' + prochain.titre.replace(/ !$/, '') + '.' : '');
+    $('#redire-carte').onclick = () => { audio(); dire(mot); };
+    if (age === '4') plusTard(() => dire(mot), 400);
   }
 
   /* ---------- Une série : cinq ou six questions tirées d'un sac ---------- */
@@ -220,7 +224,7 @@
     const grain = classe => { const i = document.createElement('i'); i.className = classe || ''; zone.appendChild(i); return i; };
     const vider = () => { coups = 0; zone.innerHTML = ''; valider.disabled = true; zone.setAttribute('aria-label', 'Aucun coup'); };
     const texte = 'Tape les syllabes du mot ' + g(mot) + '.';
-    redire = () => consigne(texte, maj(mot) + '. ' + (S.premiere && S.i === 0 ? 'Tape sur le tambour : un coup pour chaque syllabe. Ensuite, touche le bouton vert.' : 'Tape les syllabes !'));
+    redire = entier => consigne(texte, maj(mot) + '. ' + (S.i === 0 || entier ? 'Tape sur le tambour : un coup pour chaque syllabe. Ensuite, touche le bouton vert.' : 'Tape les syllabes, puis touche le bouton vert !'));
     redire();
     // Le meunier montre : une syllabe, un coup.
     const montre = fin => { vider(); enchainer(q.parts.map(p => ({ t: M.dit(p), avant: () => { grain('montre'); sons.tam(); tambour.classList.remove('frappe'); void tambour.offsetWidth; tambour.classList.add('frappe'); } })), fin); };
@@ -324,7 +328,9 @@
     scene.classList.add('sc-qcm', 'f-' + F); if (image) scene.classList.add('avec-image');
     scene.innerHTML = '<div class="qcm">' + (haut ? '<div class="tableau">' + haut + '</div>' : '') +
       '<div class="tuiles n' + q.choix.length + '">' + q.choix.map((c, i) => '<button type="button" class="tuile" data-i="' + i + '">' + c + '</button>').join('') + '</div></div>';
-    redire = () => consigne(texte, voix);
+    // la première lettre (4 ans) : après la question, le meunier nomme chaque lettre proposée
+    redire = F === 'lettre' ? () => { consigne(texte, false); enchainer([{ t: voix, e: $('#cible') }].concat($$('.tuile:not(.eteinte)', scene).map(b => ({ t: q.choix[+b.dataset.i], e: b })))); }
+      : () => consigne(texte, voix);
     redire();
     const cible = $('#cible'); if (cible) cible.onclick = () => { audio(); dire(mot); };
     const remplir = () => { const t = $('#trou'); if (t) { t.textContent = q.bon; t.classList.add('plein'); } };
@@ -349,8 +355,16 @@
         if (F === 'lettre') consigne('Ça, c’est la lettre ' + g(c) + '. Écoute bien le début : ' + g(mot) + '.', 'Ça, c’est la lettre ' + c + '. Écoute bien le début : ' + mot + '.');
         else if (F === 'cache') consigne('Avec ' + g(c) + ', on ne lit pas ' + g(mot) + '. Écoute bien, et essaie encore !', 'Non. Écoute bien : ' + mot + '. Essaie encore !');
         else if (F === 'famille') consigne(g(maj(c)) + ' est bien de la famille. Cherche encore l’intrus !');
-        else if (F === 'genre') consigne('Non : écoute comme ça sonne, et essaie encore.', 'Essaie encore !');
-        else consigne('Pas tout à fait. Relis bien, et essaie encore !');
+        else if (F === 'genre') consigne('Non, on ne dit pas ' + g(c + ' ' + q.texte) + '. Et l’autre, comment ça sonne ?', 'Non, on ne dit pas : ' + c + ' ' + q.texte + '. Et l’autre, comment ça sonne ?');
+        else if (F === 'phrase') {
+          const regle = M.brut.REGLES_PHRASES[c];
+          consigne(S.act.id === 'pluriel' ? 'Regarde bien la phrase : on parle d’un seul, ou de plusieurs ? Est-ce masculin ou féminin ?'
+            : regle ? 'Pas ici. ' + regle + ' Est-ce que ça marche dans la phrase ?'
+            : S.niv === 3 ? 'Cherche qui fait l’action, puis regarde la fin du verbe.'
+            : 'Relis la phrase avec ' + g(c) + ' : elle ne veut rien dire. Quel mot irait bien ?');
+        }
+        else if (F === 'feminin') consigne(g(maj(c)) + ' est un autre mot. Comment appelle-t-on la femelle ou la femme : un ' + q.masculin + ', une… ?');
+        else consigne('Pas cette fois. ' + q.regle);
       };
     });
   }
@@ -365,7 +379,7 @@
       '<div class="pieces" id="pieces">' + q.pieces.map((p, j) => '<button type="button" class="piece" data-j="' + j + '">' + p + '</button>').join('') + '</div></div></div>';
     const trop = enTrop === 1 ? ' Attention : une ' + (lettres ? 'lettre' : 'syllabe') + ' est en trop !' : enTrop > 1 ? ' Attention : ' + NOMBRES[enTrop] + ' syllabes sont en trop !' : '';
     const texte = petit ? 'Range les syllabes pour écrire ' + g(q.texte) + '.' + trop : !q.mot ? 'Lis la devinette, puis écris le mot avec les syllabes.' + trop : (lettres ? 'Remets les lettres dans l’ordre pour écrire le mot.' : 'Remets les syllabes dans l’ordre pour écrire le mot.') + trop;
-    redire = () => consigne(texte, petit ? maj(q.texte) + '. ' + (S.premiere && S.i === 0 ? 'Touche les syllabes dans l’ordre pour fabriquer le mot.' : 'Fabrique le mot !') + trop : !q.mot ? q.indice + trop : texte);
+    redire = entier => consigne(texte, petit ? maj(q.texte) + '. ' + (S.i === 0 || entier ? 'Touche les syllabes dans l’ordre pour fabriquer le mot.' : 'Fabrique le mot !') + trop : !q.mot ? q.indice + trop : texte);
     redire();
     const dessiner = () => {
       $$('.case', scene).forEach((c, i) => {
@@ -389,7 +403,7 @@
       }, 650);
       const unBon = bons.some(Boolean);
       if (petit) consigne(unBon ? 'Presque ! Les cases vertes sont bonnes. Continue !' : 'Pas dans cet ordre. Écoute bien ' + g(q.texte) + ', et essaie encore.', (unBon ? 'Presque ! ' : 'Pas dans cet ordre. ') + 'Écoute : ' + q.solution.map(M.dit).join(', ') + '.');
-      else consigne(unBon ? 'Pas encore. Les cases vertes sont bonnes : continue !' : 'Ce n’est pas ça. Essaie un autre ordre !');
+      else consigne(unBon ? 'Pas encore. Les cases vertes sont bonnes : continue !' : q.mot ? 'Pas dans cet ordre. Écoute le mot, et cherche d’abord par quoi il commence.' : 'Pas dans cet ordre. Relis la devinette, et cherche d’abord par quoi le mot commence.');
     };
     $$('.piece', scene).forEach(p => {
       p.onclick = () => {
@@ -418,18 +432,19 @@
     if (nouveau && niv === 3) { try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquet = window.Paquet.donner(age, 'moulin-' + age + '-' + act.id) || ''; } catch (e) { paquet = ''; } }
     noter(); majEtal();
     const tout = sacs().every(a => nivFait(a.id) >= 3), f = $('#fin'), d = $('#fin-dedans');
-    const titre = tout && nouveau ? 'Maître meunier !' : nouveau && niv === 1 ? 'Le pain est cuit !' : nouveau ? 'Un épi de plus !' : 'Bien moulu !';
+    const titre = tout && nouveau ? 'Tout est moulu !' : nouveau && niv === 1 ? 'Le pain est cuit !' : nouveau ? 'Un épi de plus !' : 'Bien moulu !';
     const texte = tout && nouveau ? 'Tous les sacs sont moulus, tous les pains sont dorés. Le moulin est fier de toi !'
       : nouveau && niv === 1 ? 'Avec ta farine de mots, le boulanger a cuit ' + pain + '.'
       : nouveau && niv === 3 ? 'Trois épis : ce sac est moulu jusqu’au dernier grain !'
-      : sansFaute ? 'Pas une seule erreur : quel meunier !' : 'Encore de la belle farine de mots pour le boulanger.';
+      : sansFaute ? 'Pas une seule erreur : ta farine est parfaite !' : 'Encore de la belle farine de mots pour le boulanger.';
     d.innerHTML = '<div class="fournee arrive"><div class="four"><span class="lueur"></span><span class="pain-cuit">' + D.pain(act.pain) + '</span></div>' +
       '<h3>' + nb(titre) + '</h3><p class="fin-sac">' + nb(act.titre) + ' · niveau ' + niv + '</p>' + epis(Math.max(avant, niv)).replace('class="epis"', 'class="epis grands' + (nouveau ? ' gagne' + niv : '') + '"') + '<p class="fin-texte">' + nb(texte) + '</p>' +
       (paquet ? '<a class="paquet" id="lien-paquet" href="' + paquet + '">' + ICONES.paquet + '<span><b>Un paquet de cartes !</b><small>Touche pour l’ouvrir dans ton album</small></span></a>' : '') +
-      '<div class="actions"><button type="button" class="gros" id="fin-suite">' + (niv < 3 ? 'Niveau ' + (niv + 1) : 'Rejouer') + ICONES.fleche + '</button><button type="button" class="petit" id="fin-carte">Le moulin</button></div></div>';
+      '<div class="actions"><button type="button" class="redire" id="redire-fin" aria-label="Réécouter">' + $('#redire').innerHTML + '</button><button type="button" class="gros" id="fin-suite">' + (niv < 3 ? 'Niveau ' + (niv + 1) : 'Rejouer') + ICONES.fleche + '</button><button type="button" class="petit" id="fin-carte">Le moulin</button></div></div>';
     f.hidden = false; f.className = 'voile ouvert';
     sons.fanfare(); plusTard(() => { sons.four(); Fete.lancer(tout && nouveau ? 180 : 110); }, 700);
-    plusTard(() => dire(titre + ' ' + texte + (paquet ? ' Tu gagnes un paquet de cartes !' : '')), 900);
+    const mot = titre + ' ' + texte + (paquet ? ' Tu gagnes un paquet de cartes : touche-le pour l’ouvrir !' : '') + (age === '4' ? ' Pour continuer, touche le bouton vert.' : '');
+    plusTard(() => dire(mot), 900); $('#redire-fin').onclick = () => { audio(); dire(mot); };
     $('#fin-suite').onclick = () => { sons.clic(); fermerFin(); lancer(act, Math.min(3, niv + 1)); };
     $('#fin-carte').onclick = () => { sons.clic(); fermerFin(); carte(); };
     plusTard(() => $('#fin-suite').focus({ preventScroll: true }), 900);
@@ -441,14 +456,19 @@
     taire(); sons.clic();
     const e = $('#etal'), d = $('#etal-dedans'), n = painsCuits();
     d.innerHTML = '<div class="etal arrive"><header><h2>L’étal du boulanger</h2><p>' + n + ' sur ' + sacs().length + (n > 1 ? ' pains cuits' : ' pain cuit') + '</p>' +
-      '<button type="button" class="fermer" id="fermer-etal" aria-label="Fermer l’étal">' + ICONES.croix + '</button></header><ul class="pains">' +
+      '<button type="button" class="fermer" id="fermer-etal" aria-label="Fermer l’étal">' + ICONES.croix + '</button>' + (age === '4' ? '<button type="button" class="redire" id="redire-etal" aria-label="Réécouter">' + $('#redire').innerHTML + '</button>' : '') + '</header><ul class="pains">' +
       sacs().map((a, i) => { const k = nivFait(a.id), nom = maj(M.pains[a.pain].replace(/^(le |la |l’)/, ''));
         return '<li class="pain' + (k ? ' cuit' : '') + (k >= 3 ? ' dore' : '') + '" style="--i:' + i + '"><span class="pain-img">' + D.pain(a.pain) + '</span><b aria-hidden="true">' + (k ? nom : '?') + '</b><small aria-hidden="true">' + nb(a.titre) + '</small>' + epis(k) +
           '<span class="lu">' + (k ? nom + ', ' + k + (k > 1 ? ' épis' : ' épi') + ' sur 3' : 'Pain pas encore cuit') + ' : ' + a.titre + '</span></li>'; }).join('') + '</ul>' +
       '<p class="etal-aide">Chaque sac a trois niveaux : un épi par niveau réussi.</p></div>';
+    if (age === '4') {   // à 4 ans, l’étal est dit, et se réécoute
+      const mot = 'Voici l’étal du boulanger. ' + (n ? 'Tu as fait cuire ' + (n > 1 ? NOMBRES[n] + ' pains' : 'un pain') + ' !' : 'Il n’y a pas encore de pain.') + ' Pour revenir, touche la croix.';
+      $('#redire-etal').onclick = () => { audio(); sourd = false; dire(mot); sourd = true; }; dire(mot);
+    }
+    sourd = true;
     $('#fermer-etal').onclick = fermerEtal; e.hidden = false; $('#fermer-etal').focus({ preventScroll: true });
   }
-  const fermerEtal = () => { sons.clic(); taire(); $('#etal').hidden = true; };
+  const fermerEtal = () => { sons.clic(); taire(); sourd = false; $('#etal').hidden = true; };
 
   /* ---------- Démarrage ---------- */
   function majSon() { const b = $('#btn-son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
@@ -462,9 +482,10 @@
     $('#btn-retour').onclick = () => { sons.clic(); if (document.body.dataset.ecran === 'jeu') carte(); else montrer('accueil'); };
     $('#btn-etal').onclick = ouvrirEtal;
     $('#btn-son').onclick = () => { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else { audio(); sons.clic(); } };
-    $('#redire').onclick = () => { audio(); if (S && S.gagne) return; if (redire) { toutArreter(); redire(); } };   // après une bonne réponse, la suite arrive toute seule
+    $('#redire').onclick = () => { audio(); if (S && S.gagne) { if ($('#continuer')) dire($('#consigne-txt').textContent); return; } if (redire) { toutArreter(); redire(true); } };   // après une bonne réponse, la suite arrive toute seule (sauf s’il y a une règle à lire)
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#etal').hidden) fermerEtal(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) taire(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
     addEventListener('pagehide', taire);
   }
   // Pour le joueur automatique (outils/jouer.js) : la question en cours, sans rien pouvoir changer.

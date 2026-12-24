@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>L'île des jeux</title>
+<script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Une île en 3D où chaque lieu est un jeu : on la fait tourner, on touche un lieu, et on joue.">
 <meta name="theme-color" content="#4fa3f0">
 <link rel="preload" href="lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -13,7 +14,10 @@
 <link rel="modulepreload" href="lib/three.core.min.js">
 <link rel="modulepreload" href="lib/GLTFLoader.js">
 <link rel="modulepreload" href="lib/BufferGeometryUtils.js">
-<link rel="preload" href="modeles/ile.glb" as="fetch" type="model/gltf-binary" crossorigin>
+<script>
+(function () { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous';      /* le même choix que dans ile.js */
+  l.href = 'modeles/ile.glb' + (typeof DecompressionStream === 'function' ? '.gz' : ''); document.head.appendChild(l); })();
+</script>
 </head>
 <body>
 <a class="saut" href="#liste">Aller à la liste des jeux</a>
@@ -24,6 +28,7 @@
   <header class="barre">
     <h1>L'île des jeux</h1>
     <div class="outils">
+      <span id="qui"></span><script>if (window.Joueurs) { Joueurs.pastille(document.getElementById('qui')); if (!Joueurs.actif()) document.getElementById('qui').className = 'personne'; }</script>
       <button type="button" id="bouton-heure" class="rond" aria-label="Changer l'heure sur l'île : jour, soir, nuit" title="Jour, soir, nuit">
         <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M4.9 19.1l1.9-1.9M17.2 6.8l1.9-1.9"/></g></svg>
       </button>
@@ -67,10 +72,13 @@
   </header>
   <p class="dit">Les mêmes jeux, en simple liste, rangés par quartier.</p>
   <div id="liste-jeux"><p>La liste arrive…</p></div>
+  <!-- affiché au-dessus de la liste (style.css), mais après elle au clavier, qui va droit au premier jeu -->
+  <p class="depart"><a class="bouton" href="../jeux/">Par où commencer ? Un choix par âge</a></p>
   <noscript><p>Cette page a besoin de JavaScript. Tous les jeux sont aussi sur <a href="../jeux/">le sommaire des jeux</a>.</p></noscript>
 </main>
 
 <script src="jeux.js"></script>
+<script src="../jeux/retour.js"></script>
 <script src="liste.js"></script>
 <script type="module" src="ile.js"></script>
 <script nomodule>document.documentElement.className += ' sans-3d';</script>

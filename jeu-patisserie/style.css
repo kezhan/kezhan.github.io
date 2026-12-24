@@ -49,6 +49,7 @@ p, h1, h2 { margin: 0; }
 #ou .pts i.ici { background: var(--fraise); box-shadow: inset 0 0 0 calc(var(--u) * .35) var(--fraise2); transform: scale(1.25); }
 body:not([data-ecran="jeu"]) #ou + #redire { margin-left: auto; }
 body:not([data-ecran="jeu"]) #son { margin-left: auto; }
+body #redire:not([hidden]) + #son { margin-left: 0; }
 
 main { position: fixed; inset: 0; }
 main > section { position: absolute; inset: 0; padding: calc(var(--haut) + var(--u) * 8) calc(var(--u) * 2) calc(var(--bas) + var(--u) * 2); }
@@ -105,6 +106,8 @@ h1 { font-family: "Pacifico", "Baloo 2", cursive; font-weight: 400; font-size: c
 .fronton .chef { width: calc(var(--u) * 7); height: calc(var(--u) * 7.6); margin: calc(var(--u) * -2.4) 0 0; }
 .fronton h2 { font-family: "Pacifico", "Baloo 2", cursive; font-weight: 400; font-size: calc(var(--u) * 4); color: #fff; text-shadow: 0 calc(var(--u) * .3) 0 var(--fraise2); }
 #compte { padding: 0 calc(var(--u) * 1.4); border-radius: 99px; background: #fff; color: var(--fraise2); font-size: calc(var(--u) * 2.2); }
+#compte { white-space: nowrap; } .fronton .btn { min-height: 44px; padding: 4px 16px; font-size: max(14px, calc(var(--u) * 2)); line-height: 1.1; } .fraction.somme { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: calc(var(--u) * .9); } .fraction.somme .frac { font-size: calc(var(--u) * 5); } .fraction .signes { font-size: calc(var(--u) * 3.4); font-weight: 800; }
+.fronton h2 { white-space: nowrap; } #autrePage:not([hidden]) { flex: 0 1 auto; }
 #etageres { position: relative; width: calc(var(--u) * 92); max-width: 100%; padding: calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 1); border-radius: calc(var(--u) * 3.5);
   background: linear-gradient(135deg, rgba(255, 255, 255, .92), rgba(226, 244, 248, .8)); border: calc(var(--u) * .7) solid #fff; box-shadow: var(--ombre), inset 0 0 calc(var(--u) * 4) rgba(143, 208, 192, .25); }
 #etageres::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
@@ -325,6 +328,7 @@ button.un:hover { transform: scale(1.1) rotate(-5deg); }
 .four .lueur { animation: lueur .7s ease-in-out infinite alternate; } @keyframes lueur { to { opacity: .72; } }
 .four .cuit { transform-box: fill-box; transform-origin: 50% 100%; animation: leve 2.3s ease-out both; } @keyframes leve { from { transform: scale(.7, .25); opacity: .6; } }
 .four .minuteur { transform-origin: 250px 42px; animation: tourne 2.3s linear both; } @keyframes tourne { to { transform: rotate(360deg); } }
+.conseil { width: min(92vw, calc(var(--u) * 70)); margin: calc(var(--u) * 1) 0 0 50%; transform: translateX(-50%); text-align: center; font-weight: 700; font-size: max(16px, calc(var(--u) * 2.6)); line-height: 1.25; }
 #fete.cuit .aufour { animation: sonne .5s; } @keyframes sonne { 25% { transform: rotate(-3deg) scale(1.04); } 75% { transform: rotate(3deg) scale(1.04); } }
 #fete.cuit .lueur { fill: #fff0b8; animation: none; opacity: 1; }
 #fete.sorti .aufour { transform: translateY(40%) scale(.2); opacity: 0; pointer-events: none; }

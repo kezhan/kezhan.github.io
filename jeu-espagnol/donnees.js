@@ -1,7 +1,9 @@
 // ¡Hola! La fiesta des mots : tout l'espagnol du jeu (espagnol d'Espagne, relu mot par mot et contrôlé par verifier.js).
 // Chaque nom porte son genre (m ou f) et son pluriel ; l'article, « un / una » et l'accord de l'adjectif en sont déduits, jamais écrits à la main.
 // La prononciation « à la française » sert quand l'appareil n'a pas de voix espagnole : la syllabe en CAPITALES est celle qu'on appuie,
-// « rh » est le son raclé de la jota, « rr » un r bien roulé.
+// « rh » est le son raclé de la jota, « rr » un r bien roulé. Une seule règle, l'accent d'Espagne, comme la voix demandée (es-ES) :
+// « ç » = le z, et le c devant e ou i (la langue entre les dents) ; « ss » = le s. En Amérique et en Andalousie, « ç » se dit comme « ss » :
+// la fiche « Où parle-t-on espagnol ? » le dit à l'enfant. verifier.js contrôle cette règle lettre par lettre.
 (function () {
   'use strict';
   var MOTS = {}, THEMES = {};
@@ -16,7 +18,7 @@
   theme('saludos', [
     ['hola', 'hola', '', '', 'bonjour, salut', 'O-la'],
     ['adios', 'adiós', '', '', 'au revoir', 'a-DIOSS'],
-    ['gracias', 'gracias', '', '', 'merci', 'GRA-ssi-ass'],
+    ['gracias', 'gracias', '', '', 'merci', 'GRA-çiass'],
     ['porfavor', 'por favor', '', '', 's’il te plaît', 'por fa-BOR'],
     ['buenosdias', 'buenos días', '', '', 'bonjour (le matin)', 'BOUÉ-noss DI-ass'],
     ['buenasnoches', 'buenas noches', '', '', 'bonne nuit', 'BOUÉ-nass NO-tchèss'],
@@ -26,7 +28,7 @@
   // les couleurs : [.., masculin, .., .., français, prononciation, { f: féminin, pls: pluriel masculin, hex }]
   theme('colores', [
     ['rojo', 'rojo', '', '', 'rouge', 'RRO-rho', { f: 'roja', hex: '#e8423c' }],
-    ['azul', 'azul', '', '', 'bleu', 'a-SSOUL', { f: 'azul', hex: '#3f8fe0' }],
+    ['azul', 'azul', '', '', 'bleu', 'a-ÇOUL', { f: 'azul', hex: '#3f8fe0' }],
     ['verde', 'verde', '', '', 'vert', 'BÈR-dé', { f: 'verde', hex: '#3fae5a' }],
     ['amarillo', 'amarillo', '', '', 'jaune', 'a-ma-RI-yo', { f: 'amarilla', hex: '#ffd23f' }],
     ['naranja_c', 'naranja', '', '', 'orange', 'na-RANN-rha', { f: 'naranja', hex: '#ff8a1f' }],
@@ -37,22 +39,22 @@
     ['marron', 'marrón', '', '', 'marron', 'ma-RRONN', { f: 'marrón', hex: '#9a643c' }]
   ]);
   THEMES.colores.forEach(function (id) { MOTS[id].img = 'farol'; MOTS[id].teinte = MOTS[id].hex; });
-  var NB = ['uno,OU-no,un', 'dos,doss,deux', 'tres,trèss,trois', 'cuatro,KOUA-tro,quatre', 'cinco,SSINN-ko,cinq', 'seis,séïss,six', 'siete,SSIÉ-té,sept', 'ocho,O-tcho,huit', 'nueve,NOUÉ-bé,neuf', 'diez,dièss,dix',
-    'once,ONN-ssé,onze', 'doce,DO-ssé,douze', 'trece,TRÉ-ssé,treize', 'catorce,ka-TOR-ssé,quatorze', 'quince,KINN-ssé,quinze', 'dieciséis,dié-ssi-SSÉÏSS,seize', 'diecisiete,dié-ssi-SSIÉ-té,dix-sept', 'dieciocho,dié-ssi-O-tcho,dix-huit', 'diecinueve,dié-ssi-NOUÉ-bé,dix-neuf', 'veinte,BÉÏNN-té,vingt'];
+  var NB = ['uno,OU-no,un', 'dos,doss,deux', 'tres,trèss,trois', 'cuatro,KOUA-tro,quatre', 'cinco,ÇINN-ko,cinq', 'seis,séïss,six', 'siete,SIÉ-té,sept', 'ocho,O-tcho,huit', 'nueve,NOUÉ-bé,neuf', 'diez,dièç,dix',
+    'once,ONN-çé,onze', 'doce,DO-çé,douze', 'trece,TRÉ-çé,treize', 'catorce,ka-TOR-çé,quatorze', 'quince,KINN-çé,quinze', 'dieciséis,dié-çi-SSÉÏSS,seize', 'diecisiete,dié-çi-SSIÉ-té,dix-sept', 'dieciocho,dié-çi-O-tcho,dix-huit', 'diecinueve,dié-çi-NOUÉ-bé,dix-neuf', 'veinte,BÉÏNN-té,vingt'];
   theme('numeros', NB.map(function (s, i) { var l = s.split(','); return ['n' + (i + 1), l[0], '', '', l[2], l[1], { n: i + 1 }]; }));
   theme('animales', [
     ['perro', 'perro', 'm', 'perros', 'le chien', 'PÈ-rro'],
     ['gato', 'gato', 'm', 'gatos', 'le chat', 'GA-to'],
     ['caballo', 'caballo', 'm', 'caballos', 'le cheval', 'ka-BA-yo'],
     ['vaca', 'vaca', 'f', 'vacas', 'la vache', 'BA-ka'],
-    ['cerdo', 'cerdo', 'm', 'cerdos', 'le cochon', 'SSÈR-do'],
+    ['cerdo', 'cerdo', 'm', 'cerdos', 'le cochon', 'ÇÈR-do'],
     ['gallina', 'gallina', 'f', 'gallinas', 'la poule', 'ga-YI-na'],
     ['pato', 'pato', 'm', 'patos', 'le canard', 'PA-to'],
     ['conejo', 'conejo', 'm', 'conejos', 'le lapin', 'ko-NÉ-rho'],
-    ['oveja', 'oveja', 'f', 'ovejas', 'le mouton', 'o-BÉ-rha'],
+    ['oveja', 'oveja', 'f', 'ovejas', 'la brebis', 'o-BÉ-rha'],
     ['burro', 'burro', 'm', 'burros', 'l’âne', 'BOU-rro'],
     ['pajaro', 'pájaro', 'm', 'pájaros', 'l’oiseau', 'PA-rha-ro'],
-    ['pez', 'pez', 'm', 'peces', 'le poisson', 'pèss'],
+    ['pez', 'pez', 'm', 'peces', 'le poisson', 'pèç'],
     ['raton', 'ratón', 'm', 'ratones', 'la souris', 'rra-TONN']
   ]);
   theme('familia', [
@@ -65,7 +67,7 @@
     ['bebe', 'bebé', 'm', 'bebés', 'le bébé', 'bé-BÉ']
   ]);
   theme('frutas', [
-    ['manzana', 'manzana', 'f', 'manzanas', 'la pomme', 'mann-SSA-na'],
+    ['manzana', 'manzana', 'f', 'manzanas', 'la pomme', 'mann-ÇA-na'],
     ['platano', 'plátano', 'm', 'plátanos', 'la banane', 'PLA-ta-no'],
     ['naranja', 'naranja', 'f', 'naranjas', 'l’orange', 'na-RANN-rha'],
     ['fresa', 'fresa', 'f', 'fresas', 'la fraise', 'FRÉ-ssa'],
@@ -83,31 +85,31 @@
     ['huevo', 'huevo', 'm', 'huevos', 'l’œuf', 'OUÉ-bo'],
     ['tomate', 'tomate', 'm', 'tomates', 'la tomate', 'to-MA-té'],
     ['agua', 'agua', 'f', '', 'l’eau', 'A-goua', { el: 'el' }],                              // féminin, mais « el agua » : le a du début est appuyé
-    ['arroz', 'arroz', 'm', '', 'le riz', 'a-RROSS'],
+    ['arroz', 'arroz', 'm', '', 'le riz', 'a-RROÇ'],
     ['pollo', 'pollo', 'm', 'pollos', 'le poulet', 'PO-yo'],
     ['chocolate', 'chocolate', 'm', 'chocolates', 'le chocolat', 'tcho-ko-LA-té'],
-    ['zumo', 'zumo', 'm', 'zumos', 'le jus de fruits', 'SSOU-mo'],
+    ['zumo', 'zumo', 'm', 'zumos', 'le jus de fruits', 'ÇOU-mo'],
     ['pastel', 'pastel', 'm', 'pasteles', 'le gâteau', 'pass-TÈL'],
     ['helado', 'helado', 'm', 'helados', 'la glace', 'é-LA-do']
   ]);
   // le temps qu'il fait : des phrases toutes faites
   theme('tiempo', [
-    ['sol', 'Hace sol.', '', '', 'Il y a du soleil.', 'A-ssé sol'],
-    ['calor', 'Hace calor.', '', '', 'Il fait chaud.', 'A-ssé ka-LOR'],
-    ['frio', 'Hace frío.', '', '', 'Il fait froid.', 'A-ssé FRI-o'],
-    ['viento', 'Hace viento.', '', '', 'Il y a du vent.', 'A-ssé BIÈNN-to'],
+    ['sol', 'Hace sol.', '', '', 'Il y a du soleil.', 'A-çé sol'],
+    ['calor', 'Hace calor.', '', '', 'Il fait chaud.', 'A-çé ka-LOR'],
+    ['frio', 'Hace frío.', '', '', 'Il fait froid.', 'A-çé FRI-o'],
+    ['viento', 'Hace viento.', '', '', 'Il y a du vent.', 'A-çé BIÈNN-to'],
     ['llueve', 'Llueve.', '', '', 'Il pleut.', 'YOUÉ-bé'],
     ['nieva', 'Nieva.', '', '', 'Il neige.', 'NIÉ-ba'],
     ['nublado', 'Está nublado.', '', '', 'Il y a des nuages.', 'èss-TA nou-BLA-do']
   ]);
   theme('dias', [
     ['lunes', 'lunes', 'm', '', 'lundi', 'LOU-nèss'], ['martes', 'martes', 'm', '', 'mardi', 'MAR-tèss'], ['miercoles', 'miércoles', 'm', '', 'mercredi', 'MIÈR-ko-lèss'], ['jueves', 'jueves', 'm', '', 'jeudi', 'RHOUÉ-bèss'],
-    ['viernes', 'viernes', 'm', '', 'vendredi', 'BIÈR-nèss'], ['sabado', 'sábado', 'm', '', 'samedi', 'SSA-ba-do'], ['domingo', 'domingo', 'm', '', 'dimanche', 'do-MINN-go']
+    ['viernes', 'viernes', 'm', '', 'vendredi', 'BIÈR-nèss'], ['sabado', 'sábado', 'm', '', 'samedi', 'SA-ba-do'], ['domingo', 'domingo', 'm', '', 'dimanche', 'do-MINN-go']
   ]);
   theme('meses', [
-    ['enero', 'enero', 'm', '', 'janvier', 'é-NÉ-ro'], ['febrero', 'febrero', 'm', '', 'février', 'fé-BRÉ-ro'], ['marzo', 'marzo', 'm', '', 'mars', 'MAR-sso'], ['abril', 'abril', 'm', '', 'avril', 'a-BRIL'],
+    ['enero', 'enero', 'm', '', 'janvier', 'é-NÉ-ro'], ['febrero', 'febrero', 'm', '', 'février', 'fé-BRÉ-ro'], ['marzo', 'marzo', 'm', '', 'mars', 'MAR-ço'], ['abril', 'abril', 'm', '', 'avril', 'a-BRIL'],
     ['mayo', 'mayo', 'm', '', 'mai', 'MA-yo'], ['junio', 'junio', 'm', '', 'juin', 'RHOU-nio'], ['julio', 'julio', 'm', '', 'juillet', 'RHOU-lio'], ['agosto', 'agosto', 'm', '', 'août', 'a-GOSS-to'],
-    ['septiembre', 'septiembre', 'm', '', 'septembre', 'sèp-TIÈM-bré'], ['octubre', 'octubre', 'm', '', 'octobre', 'ok-TOU-bré'], ['noviembre', 'noviembre', 'm', '', 'novembre', 'no-BIÈM-bré'], ['diciembre', 'diciembre', 'm', '', 'décembre', 'di-SSIÈM-bré']
+    ['septiembre', 'septiembre', 'm', '', 'septembre', 'sèp-TIÈMM-bré'], ['octubre', 'octubre', 'm', '', 'octobre', 'ok-TOU-bré'], ['noviembre', 'noviembre', 'm', '', 'novembre', 'no-BIÈMM-bré'], ['diciembre', 'diciembre', 'm', '', 'décembre', 'di-ÇIÈMM-bré']
   ]);
   THEMES.dias.concat(THEMES.meses).forEach(function (id) { MOTS[id].img = ''; });
   // des objets qui changent de couleur, pour accorder l'article, le nom et la couleur
@@ -181,7 +183,7 @@
   var DIALOGOS = {
     nombre: { titre: 'Deux enfants se rencontrent à la fête.', l: [['¡Hola! ¿Cómo te llamas?', 'Bonjour ! Comment t’appelles-tu ?'], ['Me llamo Luz. ¿Y tú?', 'Je m’appelle Luz. Et toi ?'], ['Me llamo Leo.', 'Je m’appelle Leo.'], ['¡Mucho gusto, Leo!', 'Enchantée, Leo !']] },
     edad: { titre: 'On se demande son âge.', l: [['¿Cuántos años tienes?', 'Quel âge as-tu ?'], ['Tengo siete años. ¿Y tú?', 'J’ai sept ans. Et toi ?'], ['Tengo ocho años.', 'J’ai huit ans.']] },
-    mercado: { titre: 'Au marché, on achète des pommes.', l: [['¡Buenos días! Quiero tres manzanas, por favor.', 'Bonjour ! Je veux trois pommes, s’il te plaît.'], ['Aquí tienes. ¿Algo más?', 'Voilà. Autre chose ?'], ['No, gracias. ¿Cuánto cuesta?', 'Non, merci. Combien ça coûte ?'], ['Cuesta dos euros.', 'Ça coûte deux euros.']] },
+    mercado: { titre: 'Au marché, on achète des pommes.', l: [['¡Buenos días! Quiero tres manzanas, por favor.', 'Bonjour ! Je veux trois pommes, s’il te plaît.'], ['Aquí tienes. ¿Algo más?', 'Voilà. Autre chose ?'], ['No, gracias. ¿Cuánto es?', 'Non, merci. Ça fait combien ?'], ['Son dos euros.', 'Ça fait deux euros.']] },
     tiempo: { titre: 'Quel temps fait-il pour la fête ?', l: [['¿Qué tiempo hace hoy?', 'Quel temps fait-il aujourd’hui ?'], ['Hace sol y hace calor.', 'Il y a du soleil et il fait chaud.'], ['¡Qué bien! Vamos a la fiesta.', 'Chouette ! Allons à la fête.']] },
     fiesta: { titre: 'La fête se termine.', l: [['¿Te gusta la fiesta?', 'Tu aimes la fête ?'], ['¡Sí, me gusta mucho! Gracias.', 'Oui, je l’aime beaucoup ! Merci.'], ['¡De nada! ¡Hasta mañana!', 'De rien ! À demain !']] }
   };
@@ -214,7 +216,7 @@
     { q: 'Dans quel pays se trouve la ville de Madrid ?', bon: 'En Espagne', x: ['Au Mexique', 'En Argentine'], dit: 'Madrid est la capitale de l’Espagne : « España ».', img: 'f_es' },
     { q: 'L’espagnol se parle dans une vingtaine de pays. Sur quel continent y en a-t-il le plus ?', bon: 'En Amérique', x: ['En Asie', 'En Afrique'], dit: 'Mexique, Colombie, Argentine, Pérou, Chili, Cuba… presque tous sont en Amérique.', img: 'f_mx' },
     { q: 'Dans lequel de ces pays parle-t-on espagnol ?', bon: 'En Argentine', x: ['Au Brésil', 'En Italie'], dit: 'En Argentine, on parle espagnol. Au Brésil, juste à côté, on parle portugais.', img: 'f_ar' },
-    { q: 'Le 6 janvier, en Espagne, qui apporte des cadeaux aux enfants ?', bon: 'Les Rois mages', x: ['Le lapin de Pâques', 'La petite souris'], dit: '« Los Reyes Magos » arrivent la nuit du 5 au 6 janvier. La veille, on va les voir défiler.', img: 'gracias' },
+    { q: 'Le 6 janvier, en Espagne, qui apporte des cadeaux aux enfants ?', bon: 'Les Rois mages', x: ['Le lapin de Pâques', 'La petite souris'], dit: '« Los Reyes Magos » passent dans la nuit du 5 au 6 janvier. Le soir du 5, on va les voir défiler.', img: 'gracias' },
     { q: 'En Espagne, aux douze coups de minuit du Nouvel An, on mange douze…', bon: 'grains de raisin', x: ['crêpes', 'bonbons'], dit: '« Las doce uvas » : un grain de raisin à chaque coup de cloche, pour porter chance.', img: 'uvas' },
     { q: 'La tortilla espagnole est une omelette épaisse. Qu’y a-t-il dedans ?', bon: 'Des pommes de terre', x: ['Des fraises', 'Du chocolat'], dit: '« La tortilla de patatas » : des œufs et des pommes de terre. Au Mexique, une tortilla est une galette de maïs.', img: 'huevo' },
     { q: 'La paella vient de la région de Valence. Avec quoi la prépare-t-on ?', bon: 'Avec du riz', x: ['Avec des pâtes', 'Avec du pain'], dit: 'La paella se cuit dans une grande poêle plate : du riz, « el arroz », doré au safran.', img: 'arroz' },
@@ -224,7 +226,7 @@
     { q: 'Au Pérou, en juin, on fête l’Inti Raymi. C’est une très vieille fête…', bon: 'du Soleil', x: ['de la Lune', 'de la pluie'], dit: 'L’Inti Raymi vient du temps des Incas. On le fête à Cuzco, dans les montagnes.', img: 'sol' },
     { q: 'Quel est le pays où le plus de personnes parlent espagnol ?', bon: 'Le Mexique', x: ['L’Espagne', 'Cuba'], dit: 'Au Mexique, plus de cent vingt millions de personnes parlent espagnol : bien plus qu’en Espagne.', img: 'f_mx' }
   ];
-  var PAISES = [['f_es', 'España', 'l’Espagne', 'èss-PA-gna'], ['f_mx', 'México', 'le Mexique', 'MÉ-rhi-ko'], ['f_ar', 'Argentina', 'l’Argentine', 'ar-rhèn-TI-na'], ['f_co', 'Colombia', 'la Colombie', 'ko-LOMM-bia'], ['f_pe', 'Perú', 'le Pérou', 'pé-ROU'], ['f_cl', 'Chile', 'le Chili', 'TCHI-lé'], ['f_cu', 'Cuba', 'Cuba', 'KOU-ba']];
+  var PAISES = [['f_es', 'España', 'l’Espagne', 'èss-PA-gna'], ['f_mx', 'México', 'le Mexique', 'MÉ-rhi-ko'], ['f_ar', 'Argentina', 'l’Argentine', 'ar-rhènn-TI-na'], ['f_co', 'Colombia', 'la Colombie', 'ko-LOMM-bia'], ['f_pe', 'Perú', 'le Pérou', 'pé-ROU'], ['f_cl', 'Chile', 'le Chili', 'TCHI-lé'], ['f_cu', 'Cuba', 'Cuba', 'KOU-ba']];
   // ----- les fiches : une règle ou une découverte, lue par un grand ou par la voix française -----
   var FICHAS = {
     signos: { titre: 'Deux signes à l’envers', img: '', ex: ['¿Cómo te llamas?', '¡Hola!'], texte: 'En espagnol, une question commence par un point d’interrogation à l’envers, et une exclamation par un point d’exclamation à l’envers. On sait tout de suite sur quel ton lire la phrase.' },
@@ -235,9 +237,9 @@
     mercado: { titre: 'Au marché', img: 'cesta', ex: ['Quiero un melocotón, por favor.', '¿Cuánto cuesta?'], texte: '« Quiero », c’est : je veux. On ajoute toujours « por favor ». Pour le prix : « ¿Cuánto cuesta? », combien ça coûte ?' },
     enie: { titre: 'La lettre ñ', img: 'f_es', ex: ['España, niño, piña'], texte: 'L’espagnol a une lettre de plus que le français : le ñ, un n avec une petite vague. Il se dit « gn », comme dans « montagne ».' },
     acentos: { titre: 'L’accent qui appuie', img: '', ex: ['mamá, limón, pájaro'], texte: 'En espagnol, il n’y a qu’un seul accent, toujours penché dans le même sens. Il montre la syllabe qu’on dit plus fort.' },
-    gemelos: { titre: 'Les mots jumeaux', img: 'guitarra', ex: ['la guitarra, el tigre, la música'], texte: 'Beaucoup de mots espagnols ressemblent aux mots français : ils viennent tous les deux du latin. Tu peux les deviner sans les avoir appris.' },
+    gemelos: { titre: 'Les mots jumeaux', img: 'guitarra', ex: ['la guitarra, el tigre, la música'], texte: 'Beaucoup de mots espagnols ressemblent aux mots français, car les deux langues viennent du latin. Tu peux les deviner sans les avoir appris.' },
     falsos: { titre: 'Les faux amis', img: 'gato', ex: ['el gato = le chat'], texte: 'Attention : quelques mots ressemblent à un mot français, mais veulent dire autre chose. On les appelle les faux amis.' },
-    paises: { titre: 'Où parle-t-on espagnol ?', img: 'f_mx', ex: ['España, México, Argentina, Colombia, Perú, Chile, Cuba…'], texte: 'L’espagnol est né en Espagne. Aujourd’hui, on le parle dans une vingtaine de pays, surtout en Amérique. Près de cinq cents millions de personnes le parlent depuis qu’elles sont toutes petites.' },
+    paises: { titre: 'Où parle-t-on espagnol ?', img: 'f_mx', ex: ['España, México, Argentina, Colombia, Perú, Chile, Cuba…'], texte: 'L’espagnol est né en Espagne. Aujourd’hui, on le parle dans une vingtaine de pays, surtout en Amérique. L’accent change un peu : en Espagne, le « z » se dit souvent la langue entre les dents ; en Amérique, il se dit comme un « s ».' },
     fiestas: { titre: 'Chaque pays a ses fêtes', img: 'farol', ex: ['la fiesta = la fête'], texte: 'En Espagne comme en Amérique, chaque ville et chaque village a sa fête : on décore les rues, on fait de la musique et on partage un grand repas.' }
   };
   // ----- la comptine à gestes (originale) -----

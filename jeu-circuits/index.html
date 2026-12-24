@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>L’atelier des guirlandes</title>
+<script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Un jeu pour découvrir les circuits électriques à 4 et 7 ans : pose des fils, des piles, des ampoules et des interrupteurs, et regarde le courant illuminer le jardin.">
 <meta name="theme-color" content="#101a44">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -86,9 +87,9 @@
     <div class="carte">
       <svg viewBox="0 0 300 150" aria-hidden="true" id="dessin-prise"></svg>
       <h2>Avant de commencer</h2>
-      <p>Ici, on joue avec des <b>piles</b> : c’est sans danger.</p>
-      <p>Les <b>prises de la maison</b>, elles, sont très dangereuses : on n’y touche jamais et on n’y met rien !</p>
-      <button type="button" id="compris">D’accord !</button>
+      <p>Pour essayer en vrai : seulement avec une <b>pile</b>, jamais d’eau, et toujours avec un <b>adulte</b>.</p>
+      <p>Les <b>prises de la maison</b> sont très dangereuses : on n’y touche jamais et on n’y met rien !</p>
+      <div class="choix-prise"><button type="button" class="ecoute" id="redire-prise" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button><button type="button" id="compris">D’accord !</button></div>
     </div>
   </section>
 
@@ -97,6 +98,7 @@
       <p class="sur">Tous les défis sont réussis !</p>
       <h2>Le jardin brille de mille feux</h2>
       <p class="histoire" id="mot-fin"></p>
+      <button type="button" class="ecoute" id="redire-fin" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>
       <a id="paquet" hidden>
         <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="12" width="32" height="28" rx="5" fill="#ff7f6e"/><rect x="8" y="12" width="32" height="9" rx="4" fill="#ffd24d"/><path d="M24 12v28" stroke="#fff4dc" stroke-width="4"/><path d="M24 12c-8-9-14 0-6 0zM24 12c8-9 14 0 6 0z" fill="#fff4dc"/></svg>
         <span>Tu as gagné un paquet de <b>Cartes des sciences</b> ! Ouvre-le !</span>

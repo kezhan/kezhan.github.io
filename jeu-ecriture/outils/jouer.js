@@ -309,7 +309,7 @@ async function pannes(b) {
   const badge = await p.evaluate(() => { const e = document.querySelector('.etape[data-i="1"] em'); return e ? e.textContent : ''; });
   await tape(p, '.etape[data-i="1"]'); await p.waitForTimeout(200); const apres = await etat(p);
   note(/continuer/.test(badge) && apres.rang === avant.rang && apres.fiche === avant.fiche, 'après rechargement : la page est marquée « ' + badge + ' » et reprend à la fiche ' + apres.fiche + ' (' + (apres.rang + 1) + 'e)');
-  note((await garde(p)).carnet['7']['coupes/cur:i'] !== undefined, 'après rechargement : la lettre déjà écrite est restée dans le carnet');
+  note((await garde(p)).carnet['7']['boucles/cur:e'] !== undefined, 'après rechargement : la lettre déjà écrite est restée dans le carnet');
   note(p.erreurs.length === 0, 'rechargement : aucune erreur ' + p.erreurs.slice(0, 2).join(' | ')); await p.ctx.close();
   // 4. mouvements réduits
   p = await ouvrir(b, 1024, 768, 'souris', { reducedMotion: 'reduce' }); await p.goto(URL0); await p.waitForTimeout(300);

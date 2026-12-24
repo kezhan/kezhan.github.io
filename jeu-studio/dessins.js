@@ -105,9 +105,11 @@
     o += ell(80, 104, 34, 7, '#c9a063', CT) + trait('M52 103l8 -4M64 106l10 -3M90 106l10 -4M100 102l8 2', '#9c6b3f', 1.6);
     for (i = 0; i < zig.length; i++) d += (i ? 'L' : 'M') + (80 + zig[i][0]) + ' ' + (76 + zig[i][1]);
     if (u > 0) o += g('translate(80 ' + r1(84 - 20 * u) + ')', ell(0, 0, 13, 13, '#ffe066', CT) + rond(-4.5, -3, 1.6, E) + rond(4.5, -3, 1.6, E) + forme('M-3 1l3 4l3 -4z', '#f08030') + trait('M-2 -13q0 -5 3 -6', E, 1.4) + (u > 0.6 ? forme('M-12 2q-8 -2 -9 6q5 2 9 -1z', '#ffd23c') + forme('M12 2q8 -2 9 6q-5 2 -9 -1z', '#ffd23c') : ''));
+    // la coquille est d'abord entière : la fente y avance peu à peu, puis elle se sépare en deux
+    if (u === 0) return o + g('rotate(' + r1(3 * Math.sin(t * 22)) + ' 80 100)', forme('M61 78q1 -26 19 -28q18 2 19 28q2 22 -19 26q-21 -4 -19 -26z', '#fff7e6') + (k > 1 ? trait(d.split('L').slice(0, k).join('L'), E, 2.2) : ''));
     o += forme(d + 'q2 22 -19 26q-21 -4 -19 -26z', '#fff7e6');
     var haut = forme(d + 'L99 78q-1 -26 -19 -28q-18 2 -19 28z', '#fff7e6');
-    o += u > 0 ? g('translate(' + r1(30 * u) + ' ' + r1(-14 * u + 34 * u * u) + ') rotate(' + r1(70 * u) + ' 80 60)', haut) : g('rotate(' + r1(3 * Math.sin(t * 22)) + ' 80 100)', haut + (k > 0 ? trait(d.split('L').slice(0, k + 1).join('L'), E, 1.4) : ''));
+    o += g('translate(' + r1(30 * u) + ' ' + r1(-14 * u + 34 * u * u) + ') rotate(' + r1(70 * u) + ' 80 60)', haut);
     return o;
   };
   F.gonfle = function (t) {

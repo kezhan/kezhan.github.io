@@ -12,18 +12,18 @@
   var POIDS = { souris: 1, lapin: 2, renard: 3, ours: 4 };
 
   var QUATRE = [
-    { type: 'planche', portee: 250, rocher: 96, choix: [170, 320], animal: 'lapin', dire: 'Quelle planche est assez longue ?' },
-    { type: 'planche', portee: 230, rocher: 84, choix: [400, 190, 300], animal: 'souris', dire: 'Ni trop courte, ni trop longue !' },
-    { type: 'bascule', gauche: ['ours'], choix: ['souris', 'ours', 'lapin'], animal: 'renard', solution: [1], dire: 'Qui pèse aussi lourd que l’ours ?' },
-    { type: 'pile', cible: 120, baseL: 150, blocs: [{ l: 120, h: 60 }, { l: 120, h: 60 }], ordre: [0, 1], animal: 'lapin', dire: 'Empile les blocs jusqu’au trait.' },
-    { type: 'planche', portee: 300, rocher: 70, choix: [290, 240, 420, 370], animal: 'renard', dire: 'Regarde bien la longueur.' },
-    { type: 'bascule', gauche: ['souris', 'souris'], choix: ['souris', 'ours', 'souris', 'souris'], animal: 'lapin', solution: [0, 2], dire: 'Autant de souris de chaque côté.' },
-    { type: 'pile', cible: 132, baseL: 190, blocs: [{ l: 80, h: 44 }, { l: 170, h: 44 }, { l: 125, h: 44 }], ordre: [1, 2, 0], animal: 'ours', dire: 'Le plus large en bas.' },
-    { type: 'bascule', gauche: ['ours'], choix: ['lapin', 'souris', 'lapin', 'renard'], animal: 'souris', solution: [0, 2], dire: 'Plusieurs petits pèsent comme un gros.' },
-    { type: 'pile', cible: 132, baseL: 200, blocs: [{ l: 100, h: 33 }, { l: 180, h: 33 }, { l: 60, h: 33 }, { l: 140, h: 33 }], ordre: [1, 3, 0, 2], animal: 'ours', dire: 'Du plus large au plus petit.' },
-    { type: 'planche', portee: 340, rocher: 60, choix: [350, 440, 395, 310], animal: 'ours', dire: 'La dernière planche !' }
+    { type: 'planche', portee: 250, rocher: 96, choix: [170, 320], animal: 'lapin', dire: 'Le lapin veut traverser. Touche une planche assez longue !' },
+    { type: 'planche', portee: 230, rocher: 84, choix: [400, 190, 300], animal: 'souris', dire: 'Touche la bonne planche : ni trop courte, ni trop longue !' },
+    { type: 'bascule', gauche: ['ours'], choix: ['souris', 'ours', 'lapin'], animal: 'renard', solution: [1], dire: 'Qui pèse aussi lourd que l’ours ? Touche-le !' },
+    { type: 'pile', cible: 120, baseL: 150, blocs: [{ l: 120, h: 60 }, { l: 120, h: 60 }], ordre: [0, 1], animal: 'lapin', dire: 'Touche les blocs pour les empiler jusqu’au trait.' },
+    { type: 'planche', portee: 300, rocher: 70, choix: [290, 240, 420, 370], animal: 'renard', dire: 'Regarde bien la largeur de la rivière, puis touche la bonne planche.' },
+    { type: 'bascule', gauche: ['souris', 'souris'], choix: ['souris', 'ours', 'souris', 'souris'], animal: 'lapin', solution: [0, 2], dire: 'Il faut autant de souris de chaque côté. Touche des souris !' },
+    { type: 'pile', cible: 132, baseL: 190, blocs: [{ l: 80, h: 44 }, { l: 170, h: 44 }, { l: 125, h: 44 }], ordre: [1, 2, 0], animal: 'ours', dire: 'Touche les blocs pour les empiler, le plus large en bas.' },
+    { type: 'bascule', gauche: ['ours'], choix: ['lapin', 'souris', 'lapin', 'renard'], animal: 'souris', solution: [0, 2], dire: 'À plusieurs, on peut peser comme l’ours. Touche les animaux qu’il faut !' },
+    { type: 'pile', cible: 132, baseL: 200, blocs: [{ l: 100, h: 33 }, { l: 180, h: 33 }, { l: 60, h: 33 }, { l: 140, h: 33 }], ordre: [1, 3, 0, 2], animal: 'ours', dire: 'Touche les blocs pour les empiler, du plus large au plus petit.' },
+    { type: 'planche', portee: 340, rocher: 60, choix: [350, 440, 395, 310], animal: 'ours', dire: 'C’est la dernière rivière ! Touche la bonne planche pour l’ours.' }
   ];
-  var QUATRE_LIBRE = { type: 'pile', libre: true, baseL: 220, animal: 'souris', dire: 'Construis la plus haute tour !',
+  var QUATRE_LIBRE = { type: 'pile', libre: true, baseL: 220, animal: 'souris', dire: 'Construis la plus haute tour ! Touche les blocs pour les empiler.',
     blocs: [{ l: 190, h: 50 }, { l: 160, h: 50 }, { l: 130, h: 50 }, { l: 110, h: 44 }, { l: 90, h: 44 }, { l: 70, h: 44 }, { l: 54, h: 40 }, { l: 40, h: 40 }] };
 
   var SEPT = [

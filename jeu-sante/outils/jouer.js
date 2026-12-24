@@ -377,6 +377,17 @@ function fausseVoix() {
   window.SpeechSynthesisUtterance = function (t) { this.text = t; };
 }
 
+// après une mission jouée sans jouerMission : finir ce qui reste à refaire, puis revenir à la carte
+async function jouerFin(p, mi, ou) {
+  for (var tour = 0; tour < 12; tour++) {
+    var e = await lire(p); if (e.bravo) break;
+    await jouerManche(p, (await donnees(p, mi, e.manche)).manche, ou);
+    await attendre(p, function (x) { return x.continuer; }, 4000, 'manche non terminée', ou);
+    await toucher(p, '#continuer', ou); await p.waitForTimeout(250);
+  }
+  await toucher(p, '#versCarte', ou); await p.waitForTimeout(400);
+}
+
 async function epreuves(nav, dossier) {
   var p, e, ou, k, q;
 
@@ -563,33 +574,39 @@ async function epreuves(nav, dossier) {
 
   /* 8. la voix : à 4 ans, tout est dit (consigne, réponses proposées, aide, ce qu'on retient) */
   ou = 'voix à 4 ans';
-  p = await ouvrir(nav, { avant: fausseVoix });
+  p = await ouvrir(nav, { avant: fausseVoix, stockage: { 'sante-progres': TOUT_OUVERT } });
   await versCarte(p, '4', ou);
   q = await p.evaluate(function () { return window.__dit.slice(); });
   if (!q.length) souci(ou + ' : la carte des missions n’est pas annoncée');
+  // la mission 1, puis les missions 7 et 8, où l'on parle des médicaments et des produits de la maison
+  for (var mv = 0; mv < 8; mv += (mv ? 1 : 6)) {
+  ou = 'voix à 4 ans, mission ' + (mv + 1);
   await p.evaluate(function () { window.__dit = []; });
-  await toucher(p, '.mission[data-k="0"]', ou); await p.waitForTimeout(300);
+  await toucher(p, '.mission[data-k="' + mv + '"]', ou); await p.waitForTimeout(300);
   var redire = await p.evaluate(function () { var b = document.getElementById('redire'); return !b.hidden && b.getClientRects().length > 0; });
   if (!redire) souci(ou + ' : pas de bouton pour réécouter');
-  var dMission = await donnees(p, 0, -1);
+  var dMission = await donnees(p, mv, -1);
   for (k = 0; k < dMission.n; k++) {
-    e = await lire(p); m = (await donnees(p, 0, e.manche)).manche;
+    e = await lire(p); m = (await donnees(p, mv, e.manche)).manche;
     q = await p.evaluate(function () { return window.__dit.slice(); });
     var dernier = propre(q[q.length - 1] || '');
     if (dernier.indexOf(propre(m.dire || m.txt).replace(/[«»]/g, '').replace(/\s+/g, ' ')) < 0) souci(ou + ' étape ' + (k + 1) + ' : la consigne n’est pas dite (« ' + dernier + ' »)');
     if (m.t === 'choix') (await plan(p, m)).mots.forEach(function (mot) { if (dernier.indexOf(mot) < 0) souci(ou + ' étape ' + (k + 1) + ' : la réponse « ' + mot + ' » n’est pas dite'); });
+    if (m.t === 'tri' && dernier.indexOf((await plan(p, m)).mot) < 0) souci(ou + ' étape ' + (k + 1) + ' : la première carte à ranger n’est pas dite');
     if (k === 2) {   // réécouter
       await p.evaluate(function () { window.__dit = []; }); await toucher(p, '#redire', ou); await p.waitForTimeout(100);
       q = await p.evaluate(function () { return window.__dit.slice(); });
       if (q.length !== 1 || propre(q[0]) !== dernier) souci(ou + ' : « réécouter » ne redit pas la consigne');
     }
-    var f = await jouerManche(p, m, ou, { erreur: m.t !== 'frotte' });
+    var f = await jouerManche(p, m, ou, { erreur: mv === 0 && m.t !== 'frotte' });
     e = await attendre(p, function (x) { return x.continuer; }, 4000, 'manche non terminée', ou);
     q = await p.evaluate(function () { return window.__dit.slice(); });
     if (f.erreur && !q.some(function (t) { return propre(t).indexOf(propre(f.aide).replace(/[«»]/g, '').replace(/\s+/g, ' ')) >= 0; })) souci(ou + ' étape ' + (k + 1) + ' : l’aide n’est pas dite');
     if (propre(q[q.length - 1]).indexOf(propre(m.savoir)) < 0) souci(ou + ' étape ' + (k + 1) + ' : ce qu’on retient n’est pas dit');
     await p.evaluate(function () { window.__dit = []; });
     await toucher(p, '#continuer', ou); await p.waitForTimeout(250);
+  }
+  await jouerFin(p, mv, ou);
   }
   await fermer(p, ou);
   // à 7 ans : rien n'est dit tout seul, mais le bouton lit la consigne

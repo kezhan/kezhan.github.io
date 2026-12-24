@@ -32,9 +32,9 @@
       (pages > 1 ? '<button type="button" class="rond apres-page" aria-label="Après"' + (page < pages - 1 ? '' : ' disabled') + '>›</button>' : '');
   }
   function points() {
-    const a = A.lire(), jeux = Object.entries(a.jeux || {}).sort((x, y) => y[1].points - x[1].points).slice(0, 12);
+    const j = Joueurs.courant(), jeux = Object.entries(j ? Joueurs.parJeu(j.id) : {}).sort((x, y) => y[1].points - x[1].points).slice(0, 12);
     A.un('.chemin', zone).className = 'chemin gains';
-    A.un('.chemin', zone).innerHTML = '<p class="grand">' + A.nombre(a.points || 0) + ' ⭐</p>' + (jeux.length ? '<ul>' + jeux.map(([d, g]) => '<li><a href="../' + encodeURIComponent(d) + '/">' + A.echappe(nomJeu(d, g)) + '</a><span>' + A.nombre(g.points) + ' ⭐</span><span>' + g.paquets + ' 🎁</span></li>').join('') + '</ul>' : '<p>Joue à un jeu du site : tes points arrivent ici.</p>');
+    A.un('.chemin', zone).innerHTML = '<p class="grand">' + A.nombre(Joueurs.points()) + ' ⭐</p>' + (jeux.length ? '<ul>' + jeux.map(([d, g]) => '<li><a href="../' + encodeURIComponent(d) + '/">' + A.echappe(nomJeu(d, g)) + '</a><span>' + A.nombre(g.points) + ' ⭐</span></li>').join('') + '</ul>' : '<p>Joue à un jeu du site : tes points arrivent ici.</p>');
     A.un('.pied', zone).innerHTML = '<a class="gros or" href="../jeux/">Tous les jeux</a>';
   }
 

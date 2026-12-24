@@ -4,13 +4,13 @@
 :root { --cal-ink: #1d2340; --cal-paper: #fff8ec; --cal-gold: #f6c85f; --cal-red: #d8443a; --cal-green: #2f9e6e; }
 
 .cal-retour { position: fixed; z-index: 6; left: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
-  padding: 10px 16px; border-radius: 999px; background: rgba(8, 12, 30, .72); color: #fff; text-decoration: none;
+  padding: 15px 16px; border-radius: 999px; background: rgba(8, 12, 30, .72); color: #fff; text-decoration: none;
   font: 700 15px/1 "Baloo 2", "Space Grotesk", system-ui, sans-serif; }
 .cal-retour:hover, .cal-retour:focus-visible { background: rgba(8, 12, 30, .92); outline: 2px solid var(--cal-gold); }
 /* the ship keeps its map along the bottom of the page: the way back goes under the badge, top right */
 body[data-scene="vaisseau"] .cal-retour { left: auto; bottom: auto; right: 16px; top: 62px; }
 @media (max-width: 600px) {   /* a phone: the title takes the width, the way back goes under it */
-  body[data-scene="vaisseau"] .cal-retour { right: auto; left: 16px; top: calc(clamp(16px, 4vh, 44px) + 80px); }
+  .cal-retour, body[data-scene="vaisseau"] .cal-retour { right: auto; bottom: auto; left: 16px; top: calc(clamp(16px, 4vh, 44px) + 80px); }   /* in the corner below, it covered the button of a week */
 }
 
 .cal-compte { position: fixed; z-index: 6; right: 16px; top: 16px; margin: 0; padding: 8px 14px; border-radius: 999px;
@@ -36,7 +36,7 @@ body[data-scene="vaisseau"] .cal-retour { left: auto; bottom: auto; right: 16px;
 .cal-langues b { font: 800 24px/1.1 "Baloo 2", system-ui, sans-serif; overflow-wrap: anywhere; }
 .cal-langues li.is-fr b { font-size: 30px; }
 .cal-langues span { font: 600 13px/1.2 "Baloo 2", system-ui, sans-serif; color: #5b607a; }
-.cal-fermer { margin-top: 14px; padding: 12px 30px; border: 0; border-radius: 999px; background: var(--cal-ink); color: #fff; cursor: pointer;
+.cal-fermer { min-height: 44px; margin-top: 14px; padding: 12px 30px; border: 0; border-radius: 999px; background: var(--cal-ink); color: #fff; cursor: pointer;
   font: 800 17px/1 "Baloo 2", system-ui, sans-serif; }
 .cal-fermer:focus-visible { outline: 3px solid var(--cal-gold); outline-offset: 2px; }
 
@@ -67,6 +67,7 @@ body[data-scene="vaisseau"] .cal-retour { left: auto; bottom: auto; right: 16px;
 body.accueil { margin: 0; min-height: 100vh; background: radial-gradient(120% 80% at 50% 0%, #2a3470 0%, #121735 55%, #0a0d22 100%);
   color: #f4f1ff; font-family: "Baloo 2", "Space Grotesk", system-ui, sans-serif; }
 body.accueil header { padding: 28px 16px 8px; max-width: 1180px; margin: 0 auto; }
+body.accueil .vers-jeux { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 12px; padding: 0 18px; border-radius: 22px; background: rgba(255, 255, 255, .12); color: #fff; font: 800 18px/1 "Baloo 2", system-ui, sans-serif; text-decoration: none; }
 body.accueil h1 { margin: 0 0 6px; font: 800 clamp(30px, 4.4vw, 46px)/1.05 "Baloo 2", system-ui, sans-serif; color: var(--cal-gold); }
 body.accueil h2 { max-width: 1180px; margin: 18px auto 0; padding: 0 16px; font: 800 26px/1.1 "Baloo 2", system-ui, sans-serif; color: var(--cal-gold); }
 body.accueil header p { margin: 0; font-size: 17px; line-height: 1.45; color: #d8dcf4; }

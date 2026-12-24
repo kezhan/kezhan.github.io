@@ -87,6 +87,9 @@ h1 span { display: block; font-size: 5rem; color: var(--rouge); }
 
 /* ---------- la carte des îles ---------- */
 #tableau { justify-content: center; gap: 1.2rem; }
+.ecoute { display: none; vertical-align: middle; margin-block: -1rem; width: max(5rem, 44px); height: max(5rem, 44px); padding: 0; border-radius: 50%; background: var(--or); color: var(--encre); }
+.ecoute svg { width: 3rem; height: 3rem; margin: auto; display: block; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+body[data-age="4"] .ecoute { display: inline-block; } #redireChute { position: relative; margin-block: 0; }
 #tableau h2 { color: #fff; font-size: 3.6rem; font-weight: 800; text-shadow: 0 .3rem 0 rgba(0, 0, 0, .35); }
 .mer { position: relative; width: 100%; max-width: 112rem; padding: 2rem 1.6rem; border-radius: 2rem; border: 1rem solid var(--bois);
   background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .16), transparent 55%), #2aa3b8; box-shadow: 0 1.4rem 2.6rem rgba(0, 0, 0, .4), inset 0 0 3rem rgba(0, 60, 80, .4); }

@@ -42,17 +42,17 @@
   /* ───────────────────────────── 4 ans ───────────────────────────── */
   var quatre = [
     { id: 'soleil-pluie', titre: 'Soleil et pluie', icone: 'soleil', permute: [[0, 1], [2, 3]], manches: [
-      { type: 'choix', q: 'Fais briller le soleil !', sc: { t: 'nuages' }, options: T2, bon: 'soleil', aides: AIDE_TEMPS, ap: { t: 'soleil' }, savoir: 'Le soleil brille. Il nous donne de la lumière et de la chaleur.' },
+      { type: 'choix', q: 'Fais briller le soleil !', sc: { t: 'nuages' }, options: T2, bon: 'soleil', aides: AIDE_TEMPS, ap: { t: 'soleil' }, savoir: 'Le soleil brille. Il nous donne de la lumière et de la chaleur. Mais on ne le regarde jamais en face !' },
       { type: 'choix', q: 'Fais tomber la pluie !', sc: { t: 'nuages' }, options: T2, bon: 'pluie', aides: AIDE_TEMPS, ap: { t: 'pluie' }, savoir: 'Il pleut ! La pluie tombe des nuages.' },
       { type: 'choix', q: 'Regarde dehors. Quel temps fait-il ?', q2: 'Et maintenant, quel temps fait-il ?', sc: { t: 'soleil' }, options: T2, bon: 'soleil', aides: AIDE_TEMPS, savoir: 'Oui ! Il fait beau : le soleil brille dans le ciel bleu.' },
       { type: 'choix', q: 'Regarde dehors. Quel temps fait-il ?', q2: 'Et maintenant, quel temps fait-il ?', sc: { t: 'pluie' }, options: T2, bon: 'pluie', aides: AIDE_TEMPS, savoir: 'Oui ! Il pleut : des gouttes d’eau tombent des nuages gris.' },
       { type: 'cycle', etapes: 'CYCLE4', q: 'Fabrique la pluie !', sc: { t: 'soleil', s: 'ete' } }
     ] },
     { id: 'neige-vent', titre: 'Neige et vent', icone: 'neige', permute: [[0, 1], [2, 3]], manches: [
-      { type: 'choix', q: 'Fais tomber la neige !', sc: { t: 'nuages', s: 'hiver' }, options: T4, bon: 'neige', aides: AIDE_TEMPS, ap: { t: 'neige' }, savoir: 'Il neige ! La neige tombe quand il fait très froid.' },
+      { type: 'choix', q: 'Fais tomber la neige !', sc: { t: 'nuages', s: 'hiver' }, options: T4, bon: 'neige', aides: AIDE_TEMPS, ap: { t: 'neige' }, savoir: 'Il neige ! La neige tombe quand il fait froid.' },
       { type: 'choix', q: 'Fais souffler le vent !', sc: { t: 'nuages', s: 'automne' }, options: T4, bon: 'vent', aides: AIDE_TEMPS, ap: { t: 'vent' }, savoir: 'Le vent souffle ! Le vent, c’est de l’air qui bouge.' },
       { type: 'choix', q: 'Regarde dehors. Quel temps fait-il ?', q2: 'Et maintenant, quel temps fait-il ?', sc: { t: 'neige', s: 'hiver' }, options: T4, bon: 'neige', aides: AIDE_TEMPS, savoir: 'Oui ! Il neige. Tout devient blanc.' },
-      { type: 'choix', q: 'Regarde dehors. Quel temps fait-il ?', q2: 'Et maintenant, quel temps fait-il ?', sc: { t: 'vent', s: 'automne' }, options: T4, bon: 'vent', aides: AIDE_TEMPS, savoir: 'Oui ! Il y a du vent. Les feuilles s’envolent.' },
+      { type: 'choix', q: 'Les feuilles s’envolent ! Qu’est-ce qui les pousse ?', sc: { t: 'vent', s: 'automne' }, options: T4, bon: 'vent', aides: AIDE_TEMPS, savoir: 'Oui ! C’est le vent qui pousse les feuilles.' },
       { type: 'regle', q: 'Fais venir le grand froid ! Fais descendre le thermomètre tout en bas, jusqu’au flocon.', sc: { t: 'nuages', s: 'printemps' }, tab: { k: 'thermo', v: 15, petit: 1 }, sous: 0,
         savoir: 'Brr ! Quand il fait très froid, l’eau de la flaque gèle et il neige.' },
       { type: 'regle', q: 'Maintenant, fais revenir la chaleur ! Fais monter le thermomètre tout en haut, jusqu’au soleil.', sc: { t: 'neige', s: 'hiver', gel: 1 }, tab: { k: 'thermo', v: -5, petit: 1 }, dessus: 30,
@@ -60,7 +60,7 @@
     ] },
     { id: 'habille', titre: 'Habille Lou', icone: 'bonnet', permute: [[0, 1, 2]], manches: [
       { type: 'multi', genre: 'habit', q: 'Il fait grand soleil. Habille Lou !', sc: { t: 'soleil', vue: 'lou' }, options: ['chapeau', 'bonnet', 'lunettes', 'bottes'], bons: ['chapeau', 'lunettes'],
-        aides: { bonnet: 'Le bonnet tient chaud. Au soleil, Lou aurait trop chaud !', bottes: 'Les bottes, c’est pour la pluie. Aujourd’hui, il n’y a pas de flaques.' }, savoir: 'Un chapeau et des lunettes : Lou est bien protégé du soleil.' },
+        aides: { bonnet: 'Le bonnet tient chaud. Au soleil, Lou aurait trop chaud !', bottes: 'Les bottes, c’est pour la pluie. Aujourd’hui, il n’y a pas de flaques.' }, savoir: 'Un chapeau, des lunettes, et un peu de crème solaire : Lou est bien protégé du soleil.' },
       { type: 'multi', genre: 'habit', q: 'Il pleut. Habille Lou !', sc: { t: 'pluie', vue: 'lou' }, options: ['cire', 'chapeau', 'bottes', 'maillot'], bons: ['cire', 'bottes'],
         aides: { chapeau: 'Le chapeau de soleil serait tout mouillé !', maillot: 'Le maillot de bain, c’est pour se baigner quand il fait chaud.' }, savoir: 'Avec l’imperméable et les bottes, Lou reste au sec.' },
       { type: 'multi', genre: 'habit', q: 'Il neige. Habille Lou !', sc: { t: 'neige', s: 'hiver', vue: 'lou' }, options: ['bonnet', 'maillot', 'moufles', 'manteau'], bons: ['bonnet', 'moufles', 'manteau'],
@@ -69,9 +69,9 @@
     { id: 'orage', titre: 'L’orage', icone: 'orage', manches: [
       { type: 'choix', q: 'Fais gronder l’orage !', sc: { t: 'nuages' }, options: T5, bon: 'orage', aides: AIDE_TEMPS, ap: { t: 'orage' }, savoir: 'C’est l’orage ! On voit l’éclair, puis on entend le tonnerre.' },
       { type: 'choix', q: 'Pendant l’orage, où Lou se met-il à l’abri ?', sc: { t: 'orage' }, options: ['arbre', 'maison'], bon: 'maison',
-        aides: { arbre: 'Jamais sous un arbre pendant l’orage : la foudre peut tomber dessus.' }, savoir: 'Oui ! Pendant l’orage, on rentre à la maison.' },
-      { type: 'choix', q: 'Regarde dehors. Quel temps fait-il ?', sc: { t: 'orage' }, options: T5, bon: 'orage', aides: AIDE_TEMPS, savoir: 'Oui ! C’est l’orage : le ciel est tout noir et l’éclair brille.' },
-      { type: 'choix', q: 'L’orage est fini. Fais revenir le soleil !', sc: { t: 'pluie' }, options: T5, bon: 'soleil', aides: AIDE_TEMPS, ap: { t: 'soleil' }, savoir: 'Le soleil est revenu ! Après l’orage, on peut ressortir.' }
+        aides: { arbre: 'Jamais sous un arbre pendant l’orage : la foudre peut tomber dessus.' }, savoir: 'Oui ! Dès qu’on entend le tonnerre, on rentre à la maison.' },
+      { type: 'choix', q: 'Regarde dehors : un éclair ! Quel temps fait-il ?', sc: { t: 'orage' }, options: T5, bon: 'orage', aides: AIDE_TEMPS, savoir: 'Oui ! C’est l’orage : le ciel est tout noir et l’éclair brille.' },
+      { type: 'choix', q: 'L’orage est fini. Fais revenir le soleil !', sc: { t: 'pluie' }, options: T5, bon: 'soleil', aides: AIDE_TEMPS, ap: { t: 'soleil' }, savoir: 'Le soleil est revenu ! On attend encore un bon moment sans tonnerre, puis on peut ressortir.' }
     ] },
     { id: 'arc', titre: 'L’arc-en-ciel', icone: 'arc', permute: [[2, 3]], manches: [
       { type: 'multi', genre: 'temps', q: 'Pour faire un arc-en-ciel, il faut deux choses. Trouve-les !', sc: { t: 'nuages' }, options: ['soleil', 'neige', 'pluie'], bons: ['soleil', 'pluie'],
@@ -82,13 +82,13 @@
         aides: { vert: 'Le vert est au milieu de l’arc-en-ciel. Cherche la couleur tout en haut, à l’extérieur de l’arc.', violet: 'Le violet est tout en bas. Cherche la couleur tout en haut, à l’extérieur de l’arc.' }, savoir: 'Oui ! Le rouge est toujours tout en haut de l’arc-en-ciel.' },
       { type: 'choix', genre: 'couleur', q: 'Quelle couleur est tout en bas de l’arc-en-ciel ?', q2: 'Et quelle couleur est tout en bas ?', sc: { t: 'pluie', arc: 1 }, options: ['violet', 'jaune', 'rouge'], bon: 'violet',
         aides: { jaune: 'Le jaune est au milieu de l’arc-en-ciel. Cherche la couleur tout en bas, à l’intérieur de l’arc.', rouge: 'Le rouge est tout en haut. Cherche la couleur tout en bas, à l’intérieur de l’arc.' }, savoir: 'Oui ! Le violet est toujours tout en bas, à l’intérieur de l’arc.' },
-      { type: 'choix', q: 'Qu’est-ce qu’on voit dans le ciel ?', sc: { t: 'pluie', arc: 1 }, options: ['neige', 'arc', 'orage'], bon: 'arc', aides: AIDE_TEMPS, savoir: 'Un arc-en-ciel ! Du rouge en haut au violet en bas, il a toutes les couleurs.' }
+      { type: 'choix', q: 'Qu’est-ce qu’on voit dans le ciel ?', sc: { t: 'pluie', arc: 1 }, options: ['neige', 'arc', 'orage'], bon: 'arc', aides: AIDE_TEMPS, savoir: 'Un arc-en-ciel ! Le rouge est en haut, le violet est en bas.' }
     ] },
     { id: 'saisons', titre: 'Les quatre saisons', icone: 'automne', manches: [
       { type: 'choix', q: 'Au printemps, l’arbre est en fleurs. Trouve le printemps !', sc: { t: 'soleil', s: 'hiver' }, options: SAISONS, bon: 'printemps', aides: AIDE_SAISON, ap: { s: 'printemps' }, savoir: 'C’est le printemps : les fleurs poussent.' },
       { type: 'choix', q: 'En été, il fait chaud. L’arbre est vert, avec des fruits. Trouve l’été !', sc: { t: 'soleil', s: 'printemps' }, options: SAISONS, bon: 'ete', aides: AIDE_SAISON, ap: { s: 'ete' }, savoir: 'C’est l’été : il fait chaud, les fruits sont mûrs.' },
       { type: 'choix', q: 'En automne, les feuilles deviennent orange et tombent. Trouve l’automne !', sc: { t: 'soleil', s: 'ete' }, options: SAISONS, bon: 'automne', aides: AIDE_SAISON, ap: { s: 'automne', t: 'vent' }, savoir: 'C’est l’automne : les feuilles tombent.' },
-      { type: 'choix', q: 'En hiver, l’arbre n’a plus de feuilles. Trouve l’hiver !', sc: { t: 'nuages', s: 'automne' }, options: SAISONS, bon: 'hiver', aides: AIDE_SAISON, ap: { s: 'hiver', t: 'neige' }, savoir: 'C’est l’hiver : il fait froid.' },
+      { type: 'choix', q: 'En hiver, l’arbre n’a plus de feuilles. Trouve l’hiver !', sc: { t: 'nuages', s: 'automne' }, options: SAISONS, bon: 'hiver', aides: AIDE_SAISON, ap: { s: 'hiver', t: 'neige' }, savoir: 'C’est l’hiver : il fait froid. Certains arbres, comme le sapin, restent verts.' },
       { type: 'choix', q: 'Après l’hiver, quelle saison revient ?', sc: { t: 'soleil', s: 'hiver' }, options: SAISONS, bon: 'printemps', aide: 'Après l’hiver, les fleurs reviennent. Cherche l’arbre en fleurs.', ap: { s: 'printemps' }, savoir: 'Oui ! Après l’hiver revient le printemps.' }
     ] },
     { id: 'valise', titre: 'La valise de Lou', icone: 'parapluie', permute: [[0, 1, 2]], manches: [
@@ -100,10 +100,10 @@
         aides: { lunettes: 'Pas besoin de lunettes de soleil : le soleil est caché.', maillot: 'Le maillot de bain, c’est pour la plage.', chapeau: 'Le chapeau de soleil serait tout mouillé !' }, savoir: 'Imperméable, bottes et parapluie : Lou peut sauter dans les flaques !' }
     ] },
     { id: 'chef', titre: 'Chef de la station', icone: 'etoile', permute: [[0, 1, 2, 3]], manches: [
-      { type: 'choix', q: 'Regarde dehors. Quel temps fait-il ?', sc: { t: 'vent', s: 'automne' }, options: T5, bon: 'vent', aides: AIDE_TEMPS, savoir: 'Oui ! Le vent souffle fort.' },
+      { type: 'choix', q: 'Les feuilles s’envolent ! Qu’est-ce qui les pousse ?', sc: { t: 'vent', s: 'automne' }, options: T5, bon: 'vent', aides: AIDE_TEMPS, savoir: 'Oui ! Le vent souffle fort.' },
       { type: 'choix', q: 'Il fait très froid et le ciel est gris. Que va-t-il tomber ?', sc: { t: 'nuages', s: 'hiver' }, options: ['soleil', 'neige', 'arc'], bon: 'neige',
         aide: 'Quand il fait très froid, ce sont des flocons blancs qui tombent.', ap: { t: 'neige' }, savoir: 'Oui ! Quand il fait très froid, il neige.' },
-      { type: 'choix', q: 'Regarde l’arbre. C’est quelle saison ?', sc: { t: 'soleil', s: 'automne' }, options: SAISONS, bon: 'automne', aides: AIDE_SAISON, savoir: 'Oui ! Les feuilles sont orange : c’est l’automne.' },
+      { type: 'choix', q: 'Regarde l’arbre. Quelle saison est-ce ?', sc: { t: 'soleil', s: 'automne' }, options: SAISONS, bon: 'automne', aides: AIDE_SAISON, savoir: 'Oui ! Les feuilles sont orange : c’est l’automne.' },
       { type: 'multi', genre: 'temps', q: 'Fabrique un arc-en-ciel !', sc: { t: 'nuages' }, options: T5, bons: ['soleil', 'pluie'],
         aide: 'Pour l’arc-en-ciel, il faut des gouttes de pluie et la lumière du soleil.', ap: { t: 'pluie', arc: 1 }, savoir: 'Du soleil et de la pluie : voilà l’arc-en-ciel !' },
       { type: 'multi', genre: 'habit', q: 'Il pleut. Habille Lou !', sc: { t: 'pluie', vue: 'lou' }, options: ['bonnet', 'bottes', 'lunettes', 'cire', 'parapluie', 'maillot'], bons: ['bottes', 'cire', 'parapluie'],
@@ -125,7 +125,7 @@
   function nuit(s, b) {
     var c = b - s;
     return { q: 'Ce soir, il fait ' + s + ' °C. Pendant la nuit, la température baisse de ' + b + ' degrés. Règle le thermomètre sur la température de la nuit.', tab: { k: 'thermo', v: s }, cible: -c,
-      aide: 'Descends de ' + s + ' degrés pour arriver à 0, puis encore de ' + c + ' degrés sous zéro.', savoir: s + ' − ' + b + ' = −' + c + '. À −' + c + ' °C, il gèle : s’il tombe quelque chose, ce sera de la neige.' };
+      aide: 'Descends de ' + s + ' degrés pour arriver à 0, puis encore de ' + c + ' degrés sous zéro.', savoir: s + ' − ' + b + ' = −' + c + '. À −' + c + ' °C, il gèle : s’il tombe quelque chose, ce sera sans doute de la neige.' };
   }
   var ENTRE = { 45: ['nord-est', 'N (nord)', 'E (est)', 'le nord', 'l’est'], 135: ['sud-est', 'S (sud)', 'E (est)', 'le sud', 'l’est'], 225: ['sud-ouest', 'S (sud)', 'O (ouest)', 'le sud', 'l’ouest'], 315: ['nord-ouest', 'N (nord)', 'O (ouest)', 'le nord', 'l’ouest'] };
   function entre(dir) {
@@ -156,7 +156,7 @@
   function plusFroid(v, faux) {
     var i = v.indexOf(Math.min.apply(null, v));
     return { q: COURBE + 'Quel matin a-t-il fait le plus froid ?', tab: { k: 'courbe', v: v }, calc: 'min', options: [JOURS[faux[0]], JOURS[i], JOURS[faux[1]]], bon: JOURS[i],
-      aide: 'Cherche le point le plus bas de la courbe, puis lis le jour écrit en dessous.', savoir: Maj(JOURS[i]) + ' : ' + moins(v[i]) + ' °C, le point le plus bas de la courbe. Sous zéro, plus le nombre est grand, plus il fait froid.' };
+      aide: 'Cherche le point le plus bas de la courbe, puis lis le jour écrit en dessous.', savoir: Maj(JOURS[i]) + ' : ' + moins(v[i]) + ' °C, le point le plus bas de la courbe. Sous zéro, plus le nombre après le « moins » est grand, plus il fait froid.' };
   }
   function gelees(v, faux) {
     var b = et(v, function (x) { return x < 0; });
@@ -203,7 +203,7 @@
   }
   function tonnerre(sec, autres) {
     var km = sec / 3;
-    return { tab: { k: 'compte', sec: sec }, options: [autres[0] + ' km', km + ' km', autres[1] + ' km'], bon: km + ' km', aide: 'Tu as compté ' + sec + ' secondes. Le son fait 1 km toutes les 3 secondes : combien de fois 3 dans ' + sec + ' ?', savoir: sec + ' secondes ÷ 3 = ' + km + ' km. Plus on compte longtemps, plus l’orage est loin.' };
+    return { tab: { k: 'compte', sec: sec }, options: [autres[0] + ' km', km + ' km', autres[1] + ' km'], bon: km + ' km', aide: 'Tu as compté ' + sec + ' secondes. Le son fait 1 km toutes les 3 secondes : combien de fois 3 dans ' + sec + ' ?', savoir: sec + ' secondes ÷ 3 = ' + km + ' km. Plus on compte longtemps, plus l’orage est loin. Mais dès qu’on entend le tonnerre, on se met à l’abri.' };
   }
   var sept = [
     { id: 'thermo', titre: 'Le thermomètre', icone: 'thermo', manches: [
@@ -240,10 +240,10 @@
         { q: 'Le vent vient de l’est. Vers où pousse-t-il les nuages ?', tab: { k: 'girouette', dir: 90, nuages: -1 }, options: ['vers l’est', 'vers le sud', 'vers l’ouest'], bon: 'vers l’ouest',
           aide: 'Le vent part de l’est et traverse tout le ciel : il emporte les nuages de l’autre côté.', savoir: 'Le vent d’est pousse les nuages vers l’ouest : ils vont à l’opposé de la pointe de la flèche.' }] },
       { type: 'choix', options: ['Elle monte', 'Elle baisse', 'Elle ne change pas'], var: [
-        { q: 'En France, le vent du nord arrive des régions polaires. Quand il souffle, que fait la température ?', tab: { k: 'girouette', dir: 0 }, sc: { t: 'vent', s: 'hiver' }, bon: 'Elle baisse',
-          aide: 'Près du pôle Nord, l’air est glacé. Le vent du nord apporte cet air froid jusqu’à nous.', savoir: 'Le vent du nord apporte de l’air froid : la température baisse.' },
-        { q: 'En France, le vent du sud arrive des pays chauds qui bordent la mer Méditerranée. Quand il souffle, que fait la température ?', tab: { k: 'girouette', dir: 180 }, sc: { t: 'vent', s: 'ete' }, bon: 'Elle monte',
-          aide: 'Au sud, près de la Méditerranée et du désert du Sahara, l’air est chaud. Le vent du sud apporte cet air chaud jusqu’à nous.', savoir: 'Le vent du sud apporte de l’air chaud : la température monte.' }] },
+        { q: 'En France, le vent du nord arrive des régions polaires. Quand il souffle, que fait en général la température ?', tab: { k: 'girouette', dir: 0 }, sc: { t: 'vent', s: 'hiver' }, bon: 'Elle baisse',
+          aide: 'Près du pôle Nord, l’air est glacé. Le vent du nord apporte cet air froid jusqu’à nous.', savoir: 'Le vent du nord apporte de l’air froid : en général, la température baisse.' },
+        { q: 'En France, le vent du sud arrive des pays chauds qui bordent la mer Méditerranée. Quand il souffle, que fait en général la température ?', tab: { k: 'girouette', dir: 180 }, sc: { t: 'vent', s: 'ete' }, bon: 'Elle monte',
+          aide: 'Au sud, près de la Méditerranée et du désert du Sahara, l’air est chaud. Le vent du sud apporte cet air chaud jusqu’à nous.', savoir: 'Le vent du sud apporte de l’air chaud : en général, la température monte.' }] },
       { type: 'choix', q: 'À côté de la girouette, les petites coupelles de l’anémomètre tournent très vite. Qu’est-ce que cela veut dire ?', tab: { k: 'girouette', dir: 225 }, sc: { t: 'vent' }, options: ['Il va faire chaud', 'Le vent souffle fort', 'Il va pleuvoir'], bon: 'Le vent souffle fort',
         aide: 'C’est le vent qui pousse les coupelles. Plus il souffle fort, plus elles tournent vite.', savoir: 'L’anémomètre mesure la vitesse du vent. La girouette, elle, montre d’où il vient.' }
     ] },
@@ -264,7 +264,7 @@
       { type: 'regle', q: 'Réchauffe la glace pour la faire fondre, mais sans faire bouillir l’eau.', sc: { t: 'nuages', s: 'hiver', gel: 1 }, tab: { k: 'bocal', v: -15 }, dessus: 5, sous: 95, ap: { gel: 0, t: 'soleil', s: 'printemps' },
         aide: 'Trop chaud : l’eau bout ! Refroidis-la un peu pour qu’elle reste liquide.', savoir: 'Au-dessus de 0 °C, la glace fond : l’eau redevient liquide.' },
       { type: 'regle', q: 'Maintenant, chauffe l’eau jusqu’à ce qu’elle bouille !', sc: { t: 'soleil', s: 'ete' }, tab: { k: 'bocal', v: 20 }, dessus: 100,
-        savoir: 'À 100 °C, l’eau bout : elle se change en vapeur d’eau, un gaz invisible. Le petit nuage blanc au-dessus, ce sont déjà des gouttelettes.' },
+        savoir: 'À 100 °C, l’eau bout : elle se change en vapeur d’eau, un gaz invisible. Le petit nuage blanc au-dessus, ce sont déjà des gouttelettes. Attention, tout cela brûle !' },
       { type: 'cycle', q: 'Fais tourner le cycle de l’eau.', sc: { t: 'soleil', s: 'ete' } },
       { type: 'ordre', q: 'Remets les quatre étapes du cycle de l’eau dans l’ordre, en commençant par la mer.', sc: { t: 'soleil', s: 'ete' }, options: ['Précipitations', 'Évaporation', 'Ruissellement', 'Condensation'], ordre: ['Évaporation', 'Condensation', 'Précipitations', 'Ruissellement'],
         aides: { 'Évaporation': 'Tout commence quand le Soleil chauffe la mer : l’eau s’évapore.', 'Condensation': 'Une fois en l’air, la vapeur refroidit et forme un nuage : c’est la condensation.',
@@ -278,7 +278,7 @@
         aide: 'Un cycle, c’est une boucle : on revient toujours au point de départ.', savoir: 'Le cycle de l’eau ne s’arrête jamais. L’eau que tu bois a peut-être déjà été un nuage !' }
     ] },
     { id: 'nuages', titre: 'Les nuages', icone: 'cumulus', permute: [[1, 2, 3, 4], [5, 6]], manches: [
-      { type: 'info', q: 'Voici quatre grandes familles de nuages. Observe bien leur forme et leur hauteur, puis continue.', tab: { k: 'album' }, sc: { t: 'soleil' } },
+      { type: 'info', q: 'Voici quatre nuages à connaître. Observe bien leur forme et leur hauteur, puis continue.', tab: { k: 'album' }, sc: { t: 'soleil' } },
       { type: 'choix', q: 'Blanc et bien rond comme une boule de coton. Quel est ce nuage ?', tab: { k: 'nuage', n: 'cumulus' }, sc: { t: 'soleil' }, options: NUAGES, texte: 1, bon: 'cumulus',
         aide: 'Le nuage de beau temps, rond comme du coton, à la base bien plate : c’est le cumulus.', savoir: 'Le cumulus : un nuage de beau temps, bas dans le ciel.' },
       { type: 'choix', q: 'De fins cheveux blancs, très haut dans le ciel. Quel est ce nuage ?', tab: { k: 'nuage', n: 'cirrus' }, sc: { t: 'soleil' }, options: NUAGES, texte: 1, bon: 'cirrus',
@@ -289,8 +289,8 @@
         aide: 'La couche grise et uniforme, très basse : c’est le stratus.', savoir: 'Le stratus : une couche grise et basse. Il donne un temps gris et parfois de la bruine, une pluie très fine.' },
       { type: 'choix', genre: 'nuage', q: 'Lequel de ces nuages apporte l’orage ?', sc: { t: 'nuages' }, options: ['cirrus', 'cumulonimbus', 'cumulus', 'stratus'], bon: 'cumulonimbus',
         aide: 'Le nuage d’orage est le plus gros de tous : sombre, immense, avec un sommet aplati.', ap: { t: 'orage' }, savoir: 'Le cumulonimbus ! Quand il arrive, on rentre se mettre à l’abri.' },
-      { type: 'choix', genre: 'nuage', q: 'Lequel flotte le plus haut, là où l’eau est en glace ?', sc: { t: 'soleil' }, options: ['stratus', 'cumulus', 'cirrus', 'cumulonimbus'], bon: 'cirrus',
-        aide: 'Cherche les fins filaments blancs : ils sont tout en haut du ciel.', savoir: 'Le cirrus. Ses cristaux de glace dessinent de fins cheveux blancs.' }
+      { type: 'choix', genre: 'nuage', q: 'Lequel reste tout entier très haut dans le ciel, là où l’eau est en glace ?', sc: { t: 'soleil' }, options: ['stratus', 'cumulus', 'cirrus', 'cumulonimbus'], bon: 'cirrus',
+        aide: 'Le cumulonimbus monte très haut, mais il commence bas. Cherche les fins filaments blancs, tout en haut du ciel.', savoir: 'Le cirrus. Ses cristaux de glace dessinent de fins cheveux blancs.' }
     ] },
     { id: 'saisons', titre: 'Pourquoi des saisons ?', icone: 'terre', manches: [
       { type: 'info', q: 'La Terre fait le tour du Soleil en un an. Elle est penchée, et toujours du même côté. Touche chaque Terre pour voir la saison en France (le point rouge), puis continue.', tab: { k: 'orbite', libre: 1 }, sc: { t: 'soleil' } },
@@ -316,7 +316,7 @@
         var: [carte2('pluie', 'soleil'), carte2('soleil', 'pluie'), carte2('neige', 'soleil'), carte2('soleil', 'neige')] },
       { type: 'carte', sc: { t: 'vent' }, palette: T5, savoir: 'Sur une carte : nord en haut, sud en bas, est à droite, ouest à gauche.',
         var: [carte4('orage', 'vent', 'soleil', 'pluie'), carte4('pluie', 'soleil', 'vent', 'neige'), carte4('vent', 'orage', 'pluie', 'soleil'), carte4('soleil', 'pluie', 'orage', 'vent')] },
-      { type: 'carte', sc: { t: 'nuages', s: 'hiver' }, palette: T5, savoir: 'Sous 0 °C, les nuages donnent de la neige, pas de la pluie.',
+      { type: 'carte', sc: { t: 'nuages', s: 'hiver' }, palette: T5, savoir: 'Quand il fait bien moins de 0 °C, les nuages donnent de la neige, pas de la pluie.',
         var: [enigme(4, 'sud', 'ouest', 'est'), enigme(6, 'est', 'sud', 'nord'), enigme(2, 'ouest', 'nord', 'sud'), enigme(3, 'nord', 'est', 'ouest')] },
       { type: 'choix', sc: { t: 'vent' }, savoir: 'Les météorologues regardent d’où vient le vent pour prévoir où iront les nuages.', var: [pousse('ouest', 'est'), pousse('est', 'ouest')] },
       { type: 'carte', libre: 1, q: 'À toi ! Invente la météo de demain : pose un pictogramme au nord, au sud, à l’est et à l’ouest de l’île, puis passe à l’antenne.', sc: { t: 'soleil' }, palette: T5 }
@@ -324,20 +324,20 @@
     { id: 'alerte', titre: 'Alerte orage', icone: 'orage', manches: [
       { type: 'choix', q: 'Compte les secondes entre l’éclair et le tonnerre. Le son met environ 3 secondes pour parcourir 1 km. À quelle distance est l’orage ?', sc: { t: 'orage' }, var: [tonnerre(6, [1, 6]), tonnerre(9, [1, 9])] },
       { type: 'choix', q: 'Nouvel éclair ! Compte encore. À quelle distance est l’orage maintenant ?', tab: { k: 'compte', sec: 3 }, sc: { t: 'orage' }, options: ['1 km', '3 km', '9 km'], bon: '1 km',
-        aide: 'Cette fois, 3 secondes seulement. Le son fait 1 km en 3 secondes.', savoir: '3 secondes : 1 km. L’orage se rapproche, il est temps de rentrer !' },
+        aide: 'Cette fois, 3 secondes seulement. Le son fait 1 km en 3 secondes.', savoir: '3 secondes : 1 km. L’orage est tout près ! Il fallait déjà être à l’abri au premier coup de tonnerre.' },
       { type: 'choix', q: 'Pourquoi voit-on l’éclair avant d’entendre le tonnerre ?', sc: { t: 'orage' }, options: ['Le tonnerre part plus tard', 'La lumière va beaucoup plus vite que le son', 'Nos yeux sont plus près que nos oreilles'], bon: 'La lumière va beaucoup plus vite que le son',
         aide: 'L’éclair et le tonnerre partent en même temps. Mais l’un des deux voyage bien plus vite que l’autre…', savoir: 'La lumière arrive presque tout de suite. Le son, lui, avance à environ 340 mètres par seconde.' },
       { type: 'choix', q: 'L’orage arrive. Où se mettre à l’abri ?', sc: { t: 'orage' }, options: ['Sous un grand arbre', 'Au sommet de la colline', 'Dans une maison ou une voiture fermée'], bon: 'Dans une maison ou une voiture fermée',
         aides: { 'Sous un grand arbre': 'Surtout pas ! La foudre frappe souvent ce qui est haut et isolé, comme un arbre.', 'Au sommet de la colline': 'Surtout pas ! Tout en haut, on est le point le plus élevé : c’est là que la foudre risque de tomber.' },
-        savoir: 'Une maison ou une voiture fermée protègent de la foudre. On s’éloigne des arbres et des sommets.' },
+        savoir: 'Une maison ou une voiture fermée protègent de la foudre. On s’éloigne des arbres, des sommets et de l’eau.' },
       { type: 'choix', genre: 'nuage', q: 'Quel nuage fabrique les orages ?', sc: { t: 'orage' }, options: ['cumulus', 'stratus', 'cumulonimbus', 'cirrus'], bon: 'cumulonimbus',
         aide: 'C’est le géant sombre, haut comme une montagne, au sommet aplati.', savoir: 'Le cumulonimbus peut monter à plus de 10 km de haut !' },
       { type: 'choix', q: 'L’orage s’éloigne et le Soleil revient alors qu’il pleut encore. Pour voir l’arc-en-ciel, où doit se trouver le Soleil ?', sc: { t: 'pluie', arc: 1 }, options: ['En face de moi', 'Dans mon dos', 'Juste au-dessus de ma tête'], bon: 'Dans mon dos',
         aide: 'La lumière du Soleil doit entrer dans les gouttes de pluie, puis revenir vers tes yeux.', savoir: 'L’arc-en-ciel apparaît toujours à l’opposé du Soleil : sa lumière entre dans les gouttes, s’y reflète et ressort séparée en couleurs.' },
       { type: 'choix', q: 'Dernier relevé : lis le thermomètre. De gros nuages gris arrivent. Que va-t-il tomber ?', options: ['De la pluie', 'De la neige', 'Rien du tout'], var: [
-        { tab: { k: 'thermo', v: -2 }, sc: { t: 'nuages', s: 'hiver', gel: 1 }, bon: 'De la neige', aide: 'Lis le thermomètre : il fait −2 °C, moins que 0 °C. À cette température, l’eau gèle.', ap: { t: 'neige' }, savoir: 'À −2 °C, sous zéro, il neige. Bravo : tu sais lire le ciel et les instruments comme un vrai météorologue !' },
-        { tab: { k: 'thermo', v: -4 }, sc: { t: 'nuages', s: 'hiver', gel: 1 }, bon: 'De la neige', aide: 'Lis le thermomètre : il fait −4 °C, moins que 0 °C. À cette température, l’eau gèle.', ap: { t: 'neige' }, savoir: 'À −4 °C, sous zéro, il neige. Bravo : tu sais lire le ciel et les instruments comme un vrai météorologue !' },
-        { tab: { k: 'thermo', v: 6 }, sc: { t: 'nuages', s: 'automne' }, bon: 'De la pluie', aide: 'Lis le thermomètre : il fait 6 °C, plus que 0 °C. À cette température, l’eau ne gèle pas.', ap: { t: 'pluie' }, savoir: 'À 6 °C, au-dessus de zéro, il pleut. Bravo : tu sais lire le ciel et les instruments comme un vrai météorologue !' }] }
+        { tab: { k: 'thermo', v: -2 }, sc: { t: 'nuages', s: 'hiver', gel: 1 }, bon: 'De la neige', aide: 'Lis le thermomètre : il fait −2 °C, moins que 0 °C. À cette température, l’eau gèle.', ap: { t: 'neige' }, savoir: 'À −2 °C, sous zéro, il neige. Bravo : tu sais lire le ciel et les instruments comme les météorologues !' },
+        { tab: { k: 'thermo', v: -4 }, sc: { t: 'nuages', s: 'hiver', gel: 1 }, bon: 'De la neige', aide: 'Lis le thermomètre : il fait −4 °C, moins que 0 °C. À cette température, l’eau gèle.', ap: { t: 'neige' }, savoir: 'À −4 °C, sous zéro, il neige. Bravo : tu sais lire le ciel et les instruments comme les météorologues !' },
+        { tab: { k: 'thermo', v: 6 }, sc: { t: 'nuages', s: 'automne' }, bon: 'De la pluie', aide: 'Lis le thermomètre : il fait 6 °C, plus que 0 °C. À cette température, l’eau ne gèle pas.', ap: { t: 'pluie' }, savoir: 'À 6 °C, au-dessus de zéro, il pleut. Bravo : tu sais lire le ciel et les instruments comme les météorologues !' }] }
     ] }
   ];
 

@@ -26,8 +26,18 @@ window.ILE_DES_JEUX = {
     {id: 'monde', nom: 'Monde', couleur: '#e2574c'}
   ],
 
+  /* « Pour commencer », en haut de ../jeux/ : quatre jeux par âge, simples dès le premier écran, un par thème si possible. */
+  depart: {
+    4: ['jeu-couleurs', 'jeu-ferme', 'jeu-formes', 'jeu-melodies'],
+    7: ['jeu-robot', 'jeu-matiere', 'jeu-orthographe', 'jeu-tresor']
+  },
+
   jeux: [
     /* --- nombres et logique --- */
+    {dossier: 'jeu-melodies', titre: "La boîte à mélodies", quartier: 'musique', lieu: 'melodies',
+     texte: "Réparer la boîte à musique de Picot à l'oreille, puis inventer ses propres mélodies."},
+    {dossier: 'jeu-poste', titre: "La poste des petits facteurs", quartier: 'lettres', lieu: 'facteurs',
+     texte: "Avec Plume le pigeon facteur, trier le courrier, coller les timbres et écrire sa vraie lettre."},
     {dossier: 'jeu-espagnol', titre: "¡Hola! La fiesta des mots", quartier: 'lettres', lieu: 'espagnol',
      texte: "Faire la fête avec Luz la luciole et découvrir ses premiers mots d'espagnol, à 4 ans comme à 7 ans."},
     {dossier: 'jeu-allemand', titre: "Guten Tag ! Le petit train de la forêt", quartier: 'lettres', lieu: 'allemand',
@@ -166,6 +176,9 @@ window.ILE_DES_JEUX = {
     {dossier: 'jeu-3d-cubes', titre: "Les cubes de l'architecte", quartier: 'nombres', lieu: 'cubes',
      texte: "Poser des cubes en 3D : recopier, compter, puis construire d'après les vues, les ombres et les patrons."},
 
+    {dossier: 'jeu-3d-sentier', titre: "Le sentier des calculs", quartier: 'nombres', lieu: 'sentier',
+     texte: "Sauter d'île en île en 3D avec son personnage : des calculs qui suivent ce que l'on sait déjà, de 3 à 12 ans."},
+
     /* --- sciences et nature --- */
     {dossier: 'cartes', titre: 'Cartes des sciences', quartier: 'sciences', lieu: 'musee',
      texte: "Des cartes à gagner sur les animaux, l'espace et les savants : un défi, un duel de calcul, des paires.",
@@ -224,7 +237,7 @@ window.ILE_DES_JEUX = {
   lieux: {
     horloge: "La tour de l'horloge", marche: 'Le marché', patisserie: 'La pâtisserie', gare: 'La gare',
     traineau: 'Le chalet du traîneau', flocons: 'La fabrique de flocons', circuits: "L'atelier électrique",
-    codes: 'La tour des codes', cubes: 'Les cubes géants', pont: 'Le grand pont', phare: 'Le phare',
+    codes: 'La tour des codes', cubes: 'Les cubes géants', sentier: 'Les îles volantes', pont: 'Le grand pont', phare: 'Le phare',
     musee: 'Le musée', dinos: 'Le dinosaure', corps: 'La maison du corps', couleurs: "L'atelier des couleurs",
     foret: 'La cabane de la forêt', observatoire: "L'observatoire", ecole: "L'école-château",
     poste: 'La poste des lettres', port: 'Le port', kiosque: 'Le kiosque à musique', piano: 'Le piano géant',
@@ -244,12 +257,12 @@ window.ILE_DES_JEUX = {
     olympiades: "L'îlot des olympiades", maison: "L'îlot de la maison des grands", studio: "L'îlot du studio",
     calcul: "L'îlot des dragons", dessin: "L'îlot du carnet à dessin", internet: "L'îlot de l'antenne", microscope: "L'îlot du microscope",
     metro: "L'îlot du métro", facteurs: "L'îlot des facteurs", espagnol: "L'îlot de la fiesta",
-    chantier: "L'îlot du chantier", egypte: "L'îlot de la pyramide", allemand: "L'îlot du petit train",
+    chantier: "L'îlot du chantier", egypte: "L'îlot de la pyramide", allemand: "L'îlot du petit train", melodies: "L'îlot de la boîte à musique",
     ferme: 'La ferme', grammaire: 'La phrase géante', france: 'La carte de France', abeilles: 'La ruche'
   },
 
   /* Les lieux déjà bâtis pour des jeux qui arrivent : ils sont sur l'île, en décor, et n'attendent que leur jeu.
    * Le jour où le jeu est là : l'ajouter à « jeux » avec ce lieu (ferme et abeilles : quartier sciences ;
    * grammaire : lettres ; france : monde) et retirer le nom d'ici. */
-  enAttente: ['facteurs']
+  enAttente: []
 };

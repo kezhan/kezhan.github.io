@@ -20,14 +20,14 @@
 
   /* ───────── les films : cyc = un cycle qui boucle ; sinon un mouvement du début (0) à la fin (1000) ───────── */
   var FILMS = {
-    fleur: { nom: 'la fleur pousse' },
-    rebond: { nom: 'le ballon rebondit', etapes: { 3: [0, 250, 500], 4: [0, 250, 500, 750] } },
-    soleil: { nom: 'le soleil se lève' },
-    oeuf: { nom: 'le poussin sort de l\'œuf' },
-    gonfle: { nom: 'Grigri gonfle le ballon' },
-    neige: { nom: 'le bonhomme de neige grandit' },
-    fusee: { nom: 'la fusée décolle' },
-    escargot: { nom: 'l\'escargot traverse le chemin' },
+    fleur: { nom: 'la fleur pousse', aide: 'La plante est toute petite, puis elle grandit, et la fleur s\'ouvre à la fin.' },
+    rebond: { nom: 'le ballon rebondit', aide: 'Suis le ballon : il avance toujours vers la droite.', etapes: { 3: [0, 250, 500], 4: [0, 250, 500, 750] } },
+    soleil: { nom: 'le soleil se lève', aide: 'Le soleil monte, et le ciel devient de plus en plus clair.' },
+    oeuf: { nom: 'le poussin sort de l\'œuf', aide: 'La coquille se fend, elle s\'ouvre, puis le poussin sort.' },
+    gonfle: { nom: 'Grigri gonfle le ballon', aide: 'Le ballon devient de plus en plus gros.' },
+    neige: { nom: 'le bonhomme de neige grandit', aide: 'Une boule, puis deux boules, puis la tête et le chapeau.' },
+    fusee: { nom: 'la fusée décolle', aide: 'La fusée monte de plus en plus haut dans le ciel.' },
+    escargot: { nom: 'l\'escargot traverse le chemin', aide: 'L\'escargot avance tout doucement, vers la droite.' },
     lune: { nom: 'la lune grossit' },
     salut: { nom: 'Grigri lève le bras' },
     saut: { nom: 'Grigri saute par-dessus le caillou' },
@@ -58,10 +58,11 @@
   var EMOTIONS = {
     joie: { v: [0, 0], scene: 'cadeau', t: 'Grigri reçoit un cadeau. Il est *content* ! Choisis ses sourcils et sa bouche.', aide: 'Quand on est content, les sourcils sont ronds et la bouche sourit.' },
     triste: { v: [2, 1], scene: 'glace', t: 'Oh ! La glace de Grigri est tombée. Il est *triste*. Choisis ses sourcils et sa bouche.', aide: 'Quand on est triste, les sourcils tombent et la bouche descend.' },
-    colere: { v: [1, 1], scene: 'tour', t: 'La tour de Grigri est cassée. Il est *en colère* ! Choisis ses sourcils et sa bouche.', aide: 'Quand on est en colère, les sourcils se froncent et la bouche descend.' },
+    colere: { v: [1, 1], aussi: [[1, 2]], scene: 'tour', t: 'La tour de Grigri est cassée. Il est *en colère* ! Choisis ses sourcils et sa bouche.', aide: 'Quand on est en colère, les sourcils se froncent et la bouche descend.' },
     surprise: { v: [0, 2], scene: 'boite', t: 'Un diable sort de la boîte ! Grigri est *très étonné*. Choisis ses sourcils et sa bouche.', aide: 'Quand on est étonné, les sourcils montent et la bouche fait un rond.' },
-    peur: { v: [2, 2], scene: 'orage', t: 'Boum ! Un gros orage. Grigri a *peur*. Choisis ses sourcils et sa bouche.', aide: 'Quand on a peur, les sourcils tombent et la bouche fait un rond.' }
+    peur: { v: [2, 2], aussi: [[0, 2], [2, 1]], scene: 'orage', t: 'Boum ! Un gros orage. Grigri a *peur*. Choisis ses sourcils et sa bouche.', aide: 'Quand on a peur, les sourcils tombent et la bouche fait un rond.' }
   };
+  // peur, colère : plusieurs visages se défendent (on a peur les sourcils levés, on crie de colère) ; « aussi » les accepte
   var POSES = {
     cligner: { nom: 'cligner des yeux', suite: ['debout', 'clin', 'debout'], fixes: [0, 2], plus: ['accroupi', 'brasmi'], t: 'Fais *cligner des yeux* Grigri : quelle image va au milieu ?', aide: 'Pour cligner, Grigri ferme les yeux un instant.' },
     sourire: { nom: 'sourire', suite: ['debout', 'sourire', 'rire'], fixes: [0], plus: ['clin'], t: 'Fais *sourire* Grigri, de plus en plus fort : un petit sourire, puis un grand rire.', aide: 'D\'abord le petit sourire, ensuite le grand rire.' },
@@ -76,6 +77,7 @@
     { a: 'panier', b: 'chaton', t: 'Qui dort dans *le panier* ? Choisis, puis fais tourner le disque !', mot: 'Le chaton est dans son panier !' },
     { a: 'feuille', b: 'coccinelle', t: 'Qui se promène sur *la feuille* ? Choisis, puis fais tourner le disque !', mot: 'La coccinelle est sur la feuille !' }
   ];
+  var VIT = { oiseau: 'L\'oiseau aime son perchoir', poisson: 'Le poisson nage dans l\'eau', bouquet: 'Les fleurs ont besoin d\'eau pour leurs tiges', chaton: 'Le chaton aime dormir bien au chaud', coccinelle: 'La coccinelle se pose sur les plantes' };
   var HISTOIRES = {
     pique: { nom: 'le pique-nique', n: 4, t: 'Remets les plans de l\'histoire dans l\'ordre : *le pique-nique de Grigri*.', aide: 'Grigri arrive, il installe sa nappe, un oiseau s\'approche du gâteau, puis ils le partagent.' },
     volant: { nom: 'le cerf-volant', n: 4, t: 'Remets les plans de l\'histoire dans l\'ordre : *le cerf-volant*.', aide: 'Grigri court, le cerf-volant monte, il se coince dans l\'arbre, puis l\'oiseau le décroche.' }
@@ -125,7 +127,7 @@
     return fs.map(function (f, k) {
       var a = cles(f, ns[k]);
       return suite({ t: 'Remets les images dans l\'ordre : *' + FILMS[f].nom + '*.', attendu: a, fixes: [0], palette: derange(a.slice(1), h), film: { cles: a, ips: 2 },
-        aide: 'Regarde bien ce qui change d\'une image à l\'autre.', mot: 'Bravo ! Regarde : ' + FILMS[f].nom + ' !' });
+        aide: FILMS[f].aide, mot: 'Bravo ! Regarde : ' + FILMS[f].nom + ' !' });
     });
   };
   GEN.manque = function (h) {
@@ -135,7 +137,7 @@
       bande[trou] = null;
       deja = pris(a.filter(function (x, i) { return i !== trou; }), h);
       ailleurs = cles(pris(tous.filter(function (x) { return x !== f; }), h), 4)[trou];
-      var d = imgs('Il manque une image ! Laquelle va dans le trou ? Regarde : *' + FILMS[f].nom + '*.', a[trou], [deja, ailleurs], h, { bande: bande }, 'Oui ! Le film est complet.', 'Pas celle-là. Regarde l\'image d\'avant et celle d\'après.');
+      var d = imgs('Il manque une image ! Laquelle va dans le trou ? Regarde : *' + FILMS[f].nom + '*.', a[trou], [deja, ailleurs], h, { bande: bande }, 'Oui ! Le film est complet.', 'Pas celle-là. ' + FILMS[f].aide);
       d.film = { cles: a, ips: 2 };
       return d;
     });
@@ -160,6 +162,7 @@
     return melange(THAUMAS, h).map(function (p) {
       var autres = melange(THAUMAS.filter(function (x) { return x !== p; }), h).slice(0, 2).map(function (x) { return 'th:' + x.b; });
       var d = imgs(p.t, 'th:' + p.b, autres, h, { thauma: 'th:' + p.a }, p.mot + ' Les deux images se mélangent quand le disque tourne.', 'Oh, drôle de mélange ! Essaie une autre image.');
+      d.aides = d.options.map(function (o) { return 'Drôle de mélange ! ' + VIT[o.img.slice(3)] + '. Essaie une autre image.'; });
       d.valide = 'Tourne !'; d.tourne = true;
       return d;
     });
@@ -170,7 +173,8 @@
       var op = melange([s].concat(melange(ids.filter(function (x) { return x !== s; }), h).slice(0, 2)), h);
       return choix({ t: 'Regarde l\'image. Écoute les trois bruits, puis choisis *celui qui va avec l\'image*.',
         sujet: { lecteur: { cles: cles(SONS[s].film, 8), ips: 6 } }, options: op.map(function (x) { return { son: x }; }), bon: op.indexOf(s), valide: 'C\'est celui-là',
-        son: s, mot: 'Oui ! C\'est le bruit pour ' + SONS[s].nom + '.', aide: 'Ce n\'est pas ce bruit-là. Écoute encore les autres.' });
+        son: s, mot: 'Oui ! On entend ' + SONS[s].nom + '.', aide: 'Ce n\'est pas ce bruit-là. Écoute encore les autres.',
+        aides: op.map(function (x) { return 'Ce bruit, c\'est ' + SONS[x].nom + '. Regarde bien l\'image, puis écoute encore les autres.'; }) });
     });
   };
   GEN.poses = function (h) {
@@ -186,7 +190,7 @@
       return { type: 'regle', t: E.t, emotion: e, reglages: [
         { nom: 'Sourcils', options: SOURCILS.map(function (s, i) { return { img: 'visage:' + i + ':x', nom: ['Sourcils ronds', 'Sourcils froncés', 'Sourcils tombants'][i] }; }) },
         { nom: 'Bouche', options: BOUCHES.map(function (s, i) { return { img: 'visage:x:' + i, nom: ['Bouche qui sourit', 'Bouche qui descend', 'Bouche en rond'][i] }; }) }],
-        bon: E.v, depart: [(E.v[0] + 1) % 3, (E.v[1] + 1 + Math.floor(h() * 2)) % 3], apercu: { prefixe: 'emo:' + E.scene, sep: ':', n: 1 }, aide: E.aide, mot: 'Oui ! On voit bien ce que Grigri ressent.' };
+        bon: E.v, aussi: E.aussi || [], depart: [(E.v[0] + 1) % 3, (E.v[1] + 1 + Math.floor(h() * 2)) % 3], apercu: { prefixe: 'emo:' + E.scene, sep: ':', n: 1 }, aide: E.aide, mot: 'Oui ! On voit bien ce que Grigri ressent.' };
     });
   };
   GEN.cinema = function () {
@@ -218,10 +222,10 @@
       mot: 'Bien vu : ' + x + ' images par seconde.', aide: 'Très saccadé : 2. Un peu saccadé : 6. Tout fluide : 24.' }));
     s = pris([2, 3, 5], h); bon = 12 * s;
     d.push(qcm('Un dessin animé à *12 images par seconde* dure *' + s + ' secondes*. Combien de dessins faut-il ?', String(bon), [String(12 + s), String(bon + 12), '12'], h, { img: 'app:pile' },
-      'Oui ! 12 dessins pour chaque seconde : ' + s + ' fois 12 font ' + bon + '.', 'Il faut 12 dessins pour chaque seconde. Compte ' + s + ' fois 12.'));
+      'Oui ! 12 dessins pour chaque seconde : ' + s + ' fois 12 font ' + bon + '.', 'Il faut 12 dessins pour chaque seconde. Additionne : ' + new Array(s + 1).join(' + 12').slice(3) + '.'));
     d.push(h() < 0.5
-      ? qcm('Pourquoi voit-on un *mouvement* alors que ce sont des images fixes ?', 'Les images passent si vite que l\'œil les mélange', ['Le papier bouge tout seul', 'Les dessins sont vivants'], h, { img: 'app:oeil' }, 'Oui ! L\'œil garde chaque image un petit instant : à partir de 12 images par seconde environ, il voit un mouvement.', 'Non. Pense à la vitesse des images.')
-      : qcm('Au cinéma, combien d\'images passent *chaque seconde* ?', '24', ['2', '100'], h, { img: 'app:oeil' }, 'Oui, 24 ! L\'œil garde chaque image un petit instant, alors il voit un mouvement.', 'Rappelle-toi la cadence la plus fluide.'));
+      ? qcm('Pourquoi voit-on un *mouvement* alors que ce sont des images fixes ?', 'Les images passent si vite que le cerveau les relie', ['Le papier bouge tout seul', 'Les dessins sont vivants'], h, { img: 'app:oeil' }, 'Oui ! À partir de 12 images par seconde environ, le cerveau relie les images et voit un mouvement.', 'Non. Pense à la vitesse des images.')
+      : qcm('Au cinéma, combien d\'images passent *chaque seconde* ?', '24', ['2', '100'], h, { img: 'app:oeil' }, 'Oui, 24 ! Elles passent si vite que le cerveau les relie et voit un mouvement.', 'Rappelle-toi la cadence la plus fluide.'));
     return d;
   };
   function marque(o) { o.type = 'marque'; return o; }
@@ -271,10 +275,11 @@
     return d;
   };
   GEN.zoo = function (h) {
+    // jamais l'image « miroir » du cycle (6 - trou) : l'aile qui remonte ressemble trop à l'aile qui descend
     var d = [], f = pris(['oiseau', 'roue'], h), n = pris([8, 10, 12], h);
     function bande(film) {
       var a = cles(film, 6), trou = 1 + Math.floor(h() * 5), b = a.slice(); b[trou] = null;
-      var x = imgs('Voici la bande d\'images d\'un zootrope. Il en manque une : laquelle ?', a[trou], [a[(trou + 3) % 6], a[(trou + 2) % 6] === a[trou] ? a[(trou + 4) % 6] : a[(trou + 2) % 6]], h, { bande: b, boucle: true }, 'Oui ! Quand le tambour tourne, les images s\'enchaînent et la boucle est parfaite.', 'Regarde l\'image juste avant et l\'image juste après.');
+      var x = imgs('Voici la bande d\'images d\'un zootrope. Il en manque une : laquelle ?', a[trou], [a[(trou + 3) % 6], a[(trou + 2) % 6 === (6 - trou) % 6 ? (trou + 4) % 6 : (trou + 2) % 6]], h, { bande: b, boucle: true }, 'Oui ! Quand le tambour tourne, les images s\'enchaînent et la boucle est parfaite.', 'Regarde l\'image juste avant et l\'image juste après.');
       x.film = { cles: cles(film, 12), ips: 12 };
       return x;
     }
@@ -358,10 +363,11 @@
         return mal.length ? { ok: false, aide: d.aide, mal: mal } : { ok: true, mot: d.mot };
       case 'choix':
         if (S.c < 0) return { ok: false, aide: 'Choisis d\'abord une réponse.', vide: 1 };
-        return S.c === d.bon ? { ok: true, mot: d.mot } : { ok: false, aide: d.aide, mal: [S.c] };
+        return S.c === d.bon ? { ok: true, mot: d.mot } : { ok: false, aide: d.aides ? d.aides[S.c] : d.aide, mal: [S.c] };
       case 'cine':
         return d.etape !== 'projection' && S.c < 0 ? { ok: false, aide: 'Touche une image pour choisir.', vide: 1 } : { ok: true, mot: '' };
       case 'regle':
+        if ((d.aussi || []).some(function (v) { return egal(v, S.v); })) return { ok: true, mot: d.mot };
         for (i = 0; i < d.bon.length; i++) if (S.v[i] !== d.bon[i]) mal.push(i);
         return mal.length ? { ok: false, aide: d.aide, mal: mal } : { ok: true, mot: d.mot };
       case 'marque':
@@ -396,7 +402,7 @@
         break;
       case 'choix': r.push(init(d)); d.options.forEach(function (o, k) { if (k !== d.bon) r.push({ c: k }); }); break;
       case 'cine': if (d.etape !== 'projection') r.push(init(d)); break;
-      case 'regle': d.reglages.forEach(function (R, k) { R.options.forEach(function (o, v) { if (v !== d.bon[k]) { c = copie(); c.v[k] = v; r.push(c); } }); }); r.push({ v: d.depart.slice() }); break;
+      case 'regle': d.reglages.forEach(function (R, k) { R.options.forEach(function (o, v) { if (v !== d.bon[k]) { c = copie(); c.v[k] = v; if (!juge(d, c).ok) r.push(c); } }); }); r.push({ v: d.depart.slice() }); break;
       case 'marque': r.push(init(d)); d.pistes.forEach(function (P, p) { d.cases.forEach(function (x, k) { c = copie(); c.m[p][k] = !c.m[p][k]; r.push(c); }); }); break;
     }
     return r;

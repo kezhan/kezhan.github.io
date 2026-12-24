@@ -1,7 +1,7 @@
 """Modélise toute l'île des jeux dans Blender et l'exporte en un seul GLB.
 
     pip install bpy
-    python3 outils/modeliser_ile.py        (écrit modeles/ile.glb)
+    python3 outils/modeliser_ile.py        (écrit modeles/ile.glb et ile.glb.gz)
 ou bien, avec Blender installé :
     blender --background --python outils/modeliser_ile.py
 (vérifié avec Blender / bpy 5.3 ; le résultat est le même à l'octet près d'un lancement à l'autre)
@@ -12,6 +12,7 @@ l'origine que la page copie et anime (arbres, train, bateaux, animaux…).
 Le nœud « plan » porte en propriétés les positions utiles à la page (arbres,
 moutons, lampes, voie ferrée), déjà dans le repère de three.js (y vers le haut).
 """
+import gzip
 import math
 import os
 import random
@@ -506,6 +507,8 @@ if __name__ == '__main__':
                               export_morph=False, export_cameras=False, export_lights=False)
     print('octets avant allègement', os.path.getsize(sortie))
     alleger(os.path.abspath(sortie))
+    with open(sortie, 'rb') as f, open(sortie + '.gz', 'wb') as g:      # la copie compressée que charge la page (sans date : mêmes octets d'une fois à l'autre)
+        g.write(gzip.compress(f.read(), 9, mtime=0))
     tris = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH')
     print('objets', len(bpy.data.objects), 'faces', tris, 'arbres', {k: len(v) // 5 for k, v in plan.items() if k in ('pins', 'feuillus', 'palmiers')})
     print('octets', os.path.getsize(sortie))

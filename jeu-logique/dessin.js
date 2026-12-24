@@ -78,7 +78,8 @@
   // ---------- formes et couleurs ----------
   var COULEURS = [
     { nom: 'rouge', f: 'rouge', hex: '#e9504a', ombre: '#b93530' }, { nom: 'bleu', f: 'bleue', hex: '#3f8fd6', ombre: '#2a69a8' },
-    { nom: 'jaune', f: 'jaune', hex: '#f7c12a', ombre: '#c9930a' }, { nom: 'vert', f: 'verte', hex: '#4fae5a', ombre: '#34803f' }
+    { nom: 'jaune', f: 'jaune', hex: '#f7c12a', ombre: '#c9930a' }, { nom: 'vert', f: 'verte', hex: '#4fae5a', ombre: '#34803f' },
+    { nom: 'violet', f: 'violette', hex: '#9a62c9', ombre: '#6d3f99' }      // la cinquième maison des grandes enquêtes
   ];
   var FORMES = [
     { nom: 'rond', le: 'le rond', un: 'un rond', des: 'ronds', d: '<circle cx="50" cy="50" r="34"/>' },
@@ -86,12 +87,19 @@
     { nom: 'triangle', le: 'le triangle', un: 'un triangle', des: 'triangles', d: '<path d="M50 14 88 80H12Z" stroke-linejoin="round"/>' },
     { nom: 'étoile', le: 'l’étoile', un: 'une étoile', des: 'étoiles', d: '<path d="M50 10 61.5 36 90 39 68.500 58 75 86 50 71.500 25 86 31.500 58 10 39 38.500 36Z" stroke-linejoin="round"/>' }
   ];
+  // Chaque couleur a aussi son motif (rayures, pois, uni, croisillons), pour qui distingue mal le rouge et le vert.
+  // Les motifs eux-mêmes sont définis une fois, dans le décor.
+  D.MOTIFS = '<pattern id="motif0" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="13" fill="#fff"/></pattern>' +
+    '<pattern id="motif1" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="4" fill="#fff"/></pattern>' +
+    '<pattern id="motif3" width="17" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 2h17M2 0v17" stroke="#fff" stroke-width="3.4"/></pattern>' +
+    '<pattern id="motif4" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="4" fill="#fff"/></pattern>';
+  function motif(c, dessin) { return c === 2 || c < 0 ? '' : '<g fill="url(#motif' + c + ')" opacity=".5">' + dessin + '</g>'; }
   // une forme colorée ; c = -1 : silhouette grise (en-tête de ligne) ; taille 0 = petite ; nb = combien (matrices)
   D.forme = function (f, c, o) {
     o = o || {};
     var coul = c < 0 ? { hex: '#fff', ombre: '#8d89a6' } : COULEURS[c], F = FORMES[f];
-    var un = '<g fill="' + coul.hex + '" stroke="' + (c < 0 ? '#8d89a6' : coul.ombre) + '" stroke-width="' + (c < 0 ? 5 : 4.5) + '"' + (c < 0 ? ' stroke-dasharray="1 0"' : '') + '>' + F.d + '</g>' +
-      (c < 0 ? '' : '<g fill="#fff" opacity=".28" transform="translate(50 50) scale(.5) translate(-62 -64)">' + F.d + '</g>');
+    var un = '<g fill="' + coul.hex + '" stroke="' + (c < 0 ? '#8d89a6' : coul.ombre) + '" stroke-width="' + (c < 0 ? 5 : 4.5) + '"' + (c < 0 ? ' stroke-dasharray="1 0"' : '') + '>' + F.d + '</g>' + motif(c, F.d) +
+      (c !== 2 ? '' : '<g fill="#fff" opacity=".28" transform="translate(50 50) scale(.5) translate(-62 -64)">' + F.d + '</g>');
     if (o.nb) {
       var pos = o.nb === 1 ? [[50, 50, 0.62]] : o.nb === 2 ? [[29, 50, 0.44], [71, 50, 0.44]] : [[50, 27, 0.4], [27, 70, 0.4], [73, 70, 0.4]];
       return svg(pos.map(function (p) { return '<g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + p[2] + ') translate(-50 -50)">' + un + '</g>'; }).join(''));
@@ -101,7 +109,7 @@
   };
   D.tache = function (c) {
     var k = COULEURS[c];
-    return svg('<path d="M50 10c16-6 34 4 37 20 3 12 9 22 2 36-8 14-24 24-41 22-16-2-33-8-38-24-4-14 2-26 8-36 6-10 18-14 32-18Z" fill="' + k.hex + '"/><ellipse cx="38" cy="34" rx="12" ry="7" fill="#fff" opacity=".35" transform="rotate(-24 38 34)"/><circle cx="84" cy="84" r="6" fill="' + k.hex + '"/><circle cx="14" cy="22" r="4" fill="' + k.hex + '"/>');
+    return svg('<path d="M50 10c16-6 34 4 37 20 3 12 9 22 2 36-8 14-24 24-41 22-16-2-33-8-38-24-4-14 2-26 8-36 6-10 18-14 32-18Z" fill="' + k.hex + '"/>' + motif(c, '<path d="M50 10c16-6 34 4 37 20 3 12 9 22 2 36-8 14-24 24-41 22-16-2-33-8-38-24-4-14 2-26 8-36 6-10 18-14 32-18Z"/>') + '<ellipse cx="38" cy="34" rx="12" ry="7" fill="#fff" opacity=".35" transform="rotate(-24 38 34)"/><circle cx="84" cy="84" r="6" fill="' + k.hex + '"/><circle cx="14" cy="22" r="4" fill="' + k.hex + '"/>');
   };
 
   // ---------- maisons ----------
@@ -109,7 +117,7 @@
     var k = COULEURS[c];
     return svg('<rect x="64" y="14" width="10" height="20" rx="2" fill="#a9735a"/>' +
       '<rect x="20" y="46" width="60" height="46" rx="4" fill="#fff6e4" stroke="#e3cfa9" stroke-width="2"/><rect x="20" y="84" width="60" height="8" fill="#e8d5b5"/>' +
-      '<path d="M50 10 90 48a3 3 0 0 1-2 5H12a3 3 0 0 1-2-5Z" fill="' + k.hex + '"/><path d="M50 10 90 48a3 3 0 0 1-2 5H50Z" fill="' + k.ombre + '" opacity=".55"/>' +
+      '<path d="M50 10 90 48a3 3 0 0 1-2 5H12a3 3 0 0 1-2-5Z" fill="' + k.hex + '"/><path d="M50 10 90 48a3 3 0 0 1-2 5H50Z" fill="' + k.ombre + '" opacity=".55"/>' + motif(c, '<path d="M50 10 90 48a3 3 0 0 1-2 5H12a3 3 0 0 1-2-5Z"/>') +
       '<path d="M26 40h12M62 40h12M38 30h8M54 30h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>' +
       '<rect x="58" y="62" width="15" height="30" rx="7" fill="' + k.hex + '"/><circle cx="62" cy="78" r="1.8" fill="#fff"/>' +
       '<rect x="27" y="58" width="24" height="22" rx="4" fill="#bfe3f5" stroke="' + k.ombre + '" stroke-width="3"/>' +
@@ -191,7 +199,7 @@
       return '<div class="papillon p' + n + '"><span class="ailes"><i>' + aile + '</i><i>' + aile + '</i></span><b></b></div>';
     }
     return '<div class="calque"><svg class="fond" viewBox="0 0 1200 800" aria-hidden="true" focusable="false">' +
-      '<defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcf0"/><stop offset=".62" stop-color="#e4f6ea"/><stop offset="1" stop-color="#fff3c9"/></linearGradient></defs>' +
+      '<defs>' + D.MOTIFS + '<linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcf0"/><stop offset=".62" stop-color="#e4f6ea"/><stop offset="1" stop-color="#fff3c9"/></linearGradient></defs>' +
       '<rect width="1200" height="800" fill="url(#ciel)"/>' +
       '<path d="M0 470c160-80 320-90 470-34 140 52 260 30 400-20 120-42 240-30 330 14v370H0Z" fill="#a9dd8a"/>' +
       '<g fill="#7cc66a"><circle cx="110" cy="420" r="58"/><circle cx="170" cy="440" r="44"/><circle cx="1010" cy="418" r="52"/><circle cx="1070" cy="440" r="62"/><circle cx="1140" cy="430" r="40"/></g>' +

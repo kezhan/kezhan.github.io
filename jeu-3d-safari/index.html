@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le grand safari</title>
+<script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Un safari en 3D : conduis la jeep dans la savane, la jungle, la banquise et le désert, et photographie les animaux pour remplir ton album. Pour les 4 ans et les 7 ans.">
 <meta name="theme-color" content="#2d3a2a">
 <link rel="preload" href="lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -58,7 +59,7 @@
   <section id="accueil" hidden>
     <p class="sur">Monte dans la jeep, prends ton appareil photo…</p>
     <h1>Le grand <span>safari</span></h1>
-    <p class="histoire">Quatre pays à traverser, quatorze animaux à photographier pour ton album !</p>
+    <p class="histoire">Quatre milieux à traverser, quatorze animaux à photographier pour ton album !</p>
     <div class="ages">
       <button type="button" class="age" data-age="4"><b>4 ans</b><span>Je trouve les animaux, j’écoute leurs cris</span></button>
       <button type="button" class="age" data-age="7"><b>7 ans</b><span>Milieux, repas, empreintes, animaux menacés</span></button>
@@ -92,7 +93,7 @@
 
   <section id="album" hidden role="dialog" aria-label="L’album de photos">
     <div id="albumBoite">
-      <h2>Mon album <small id="albumCompte"></small></h2>
+      <div id="albumHaut"><h2>Mon album <small id="albumCompte"></small></h2><button type="button" id="albumRedire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button></div>
       <div id="pages"></div>
       <div id="fiche" hidden>
         <img id="ficheImg" alt="">

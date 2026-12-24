@@ -64,7 +64,7 @@ h1 { margin: 0; padding: 4px 20px 2px; border: 3px solid var(--encre); border-ra
 #quartiers button:first-child { margin-left: auto; }
 #quartiers button:last-child { margin-right: auto; }
 #quartiers button::before { content: ""; width: 20px; height: 20px; border: 3px solid var(--encre); border-radius: 50%; background: var(--quartier); }
-#quartiers button[aria-pressed="true"] { background: var(--quartier); color: #fff; text-shadow: 0 1px 0 rgba(29, 35, 64, .6); transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 35, 64, .85); }
+#quartiers button[aria-pressed="true"] { background: var(--quartier); transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 35, 64, .85); }
 #quartiers button[aria-pressed="true"]::before { background: #fff; }
 
 #etiquette { position: absolute; right: max(16px, env(safe-area-inset-right)); top: 50%; width: min(320px, 34vw); padding: 0 0 16px; overflow: hidden;
@@ -81,7 +81,7 @@ h1 { margin: 0; padding: 4px 20px 2px; border: 3px solid var(--encre); border-ra
 #etiquette h2 { margin: 2px 16px 0; font-size: 25px; font-weight: 800; line-height: 1.12; }
 #etiquette .quoi { margin: 6px 16px 0; font-size: 17px; line-height: 1.28; }
 #etiquette .jouer { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; margin: 14px 16px 0; border: 3px solid var(--encre); border-radius: 20px;
-  background: #58c26b; color: #fff; font-size: 26px; font-weight: 800; text-decoration: none; text-shadow: 0 2px 0 rgba(29, 35, 64, .45); box-shadow: 0 5px 0 rgba(29, 35, 64, .85); }
+  background: #2c8a45; color: #fff; font-size: 26px; font-weight: 800; text-decoration: none; text-shadow: 0 2px 0 rgba(29, 35, 64, .45); box-shadow: 0 5px 0 rgba(29, 35, 64, .85); }
 #etiquette .jouer::after { content: ""; border: 11px solid transparent; border-left: 17px solid #fff; border-right: 0; filter: drop-shadow(0 2px 0 rgba(29, 35, 64, .45)); }
 #etiquette .jouer:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(29, 35, 64, .85); }
 #etiquette .fermer { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 3px solid var(--encre);
@@ -108,8 +108,12 @@ h1 { margin: 0; padding: 4px 20px 2px; border: 3px solid var(--encre); border-ra
   #etiquette h2 { font-size: 21px; }
   #etiquette .quoi { font-size: 15px; }
   #etiquette .jouer { min-height: 52px; margin: 8px 0 12px; font-size: 22px; }
-  #aide { bottom: 84px; font-size: 17px; }
+  #aide { bottom: 136px; font-size: 17px; }
   #scene.choisi #quartiers { display: none; }
+  /* les cinq quartiers tiennent sur deux rangées : aucun ne se cache hors de l'écran */
+  #quartiers { flex-wrap: wrap; justify-content: center; overflow: visible; pointer-events: none; }
+  #quartiers button { pointer-events: auto; min-height: 48px; }
+  #quartiers button:first-child, #quartiers button:last-child { margin: 0; }
 }
 /* écran bas (tablette 1024 x 600, téléphone couché) */
 @media (max-height: 640px) and (min-width: 701px) {
@@ -121,6 +125,7 @@ h1 { margin: 0; padding: 4px 20px 2px; border: 3px solid var(--encre); border-ra
   .rond { width: 48px; min-height: 48px; }
 }
 @media (max-height: 460px) and (min-width: 701px) {
+  #aide { left: 14px; bottom: 74px; max-width: 170px; padding: 8px 14px; border-radius: 16px; font-size: 16px; line-height: 1.2; white-space: normal; transform: none; }   /* dans le coin, sur l'eau : pas devant les îlots */
   #etiquette { width: min(420px, 52vw); display: grid; grid-template-columns: 40% 1fr; column-gap: 12px; padding: 0 12px 0 0; }
   #etiquette .vignette { grid-row: 1 / 5; aspect-ratio: auto; min-height: 100%; }
   #etiquette .ou, #etiquette h2, #etiquette .quoi, #etiquette .jouer { margin-left: 0; margin-right: 0; }
@@ -133,6 +138,9 @@ h1 { margin: 0; padding: 4px 20px 2px; border: 3px solid var(--encre); border-ra
 #liste { max-width: 1240px; margin: 0 auto; padding: 28px 16px 48px; outline: none; }
 #liste > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
 #liste h2 { margin: 0; font-size: clamp(28px, 4vw, 40px); font-weight: 800; line-height: 1.1; }
+#liste { display: flex; flex-direction: column; }
+#liste-jeux { order: 1; }
+#liste .depart { margin: 6px 0 0; } #liste .depart .bouton { background: var(--or); white-space: normal; }
 #liste .dit { margin: 4px 0 6px; font-size: 18px; }
 #liste h3 { display: flex; align-items: center; gap: 10px; margin: 26px 0 12px; font-size: 24px; font-weight: 800; line-height: 1.1; }
 #liste h3::before { content: ""; width: 22px; height: 22px; border: 3px solid var(--encre); border-radius: 50%; background: var(--quartier); }
@@ -145,6 +153,13 @@ a.jeu img.sans-image { visibility: hidden; }
 a.jeu b { display: block; padding: 10px 14px 0; font-size: 21px; font-weight: 800; line-height: 1.15; }
 a.jeu span { display: block; padding: 4px 14px 14px; line-height: 1.3; }
 #liste .chantier { margin: 28px 0 0; padding: 12px 16px; border-left: 8px solid var(--or); border-radius: 12px; background: #fff; font-size: 17px; }
+
+#liste .aller { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+#liste .aller a { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px 0 12px; border: 3px solid var(--encre); border-radius: 18px; background: var(--papier);
+  font-size: 17px; font-weight: 800; line-height: 1; text-decoration: none; }
+#liste .aller a::before { content: ""; width: 20px; height: 20px; border: 3px solid var(--encre); border-radius: 50%; background: var(--quartier); }
+#liste h3 small { font-size: 17px; font-weight: 600; }
+#liste section { scroll-margin-top: 12px; }
 
 /* sans 3D (pas de WebGL, vieux navigateur) : la liste devient la page */
 .sans-3d #scene { height: auto; min-height: 0; padding: 20px 16px; background: linear-gradient(#4fa3f0, #bfe6ff); }
@@ -160,3 +175,10 @@ a.jeu span { display: block; padding: 4px 14px 14px; line-height: 1.3; }
 
 /* cinq quartiers sur une rangée : on serre quand la place manque */
 @media (max-width: 1080px) { #quartiers { gap: 7px; padding-left: 8px; padding-right: 8px; } #quartiers button { padding: 0 11px 0 8px; font-size: 16px; gap: 6px; } }
+@media (max-width: 700px) { #quartiers { gap: 7px 5px; } #quartiers button { gap: 5px; padding: 0 8px 0 6px; font-size: 14.5px; } #quartiers button::before { width: 15px; height: 15px; border-width: 2.5px; } }
+@media (min-width: 701px) and (max-width: 880px) { #quartiers { gap: 5px; } #quartiers button { padding: 0 9px 0 7px; font-size: 15px; } }
+
+/* « Qui joue ? » : sur un téléphone, seul le visage du personnage reste */
+/* téléphone, personne d'inscrit : « Qui joue ? » passe dessous, sinon il pousse la liste des jeux hors de l'écran */
+@media (max-width: 480px) { #qui.personne { position: absolute; right: 10px; top: calc(max(12px, env(safe-area-inset-top)) + 58px); } }
+@media (max-width: 720px) { .qui-joue span + span { display: none; } .qui-joue:has(span) { padding: 0 6px !important; } }

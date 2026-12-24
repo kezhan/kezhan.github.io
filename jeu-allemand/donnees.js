@@ -3,7 +3,8 @@
 //
 // Prononciation « à la française » (utile surtout quand l'appareil n'a pas de voix allemande) :
 //   MAJUSCULES = la syllabe forte ; h = on souffle ; çh = le « ch » doux de ich ; kh = le « ch » gratté de Buch ;
-//   un e en fin de mot se prononce, comme dans « le » ; nn = le n s'entend, la voyelle ne passe pas par le nez.
+//   un e en fin de mot se prononce, comme dans « le » ; nn = le n s'entend, la voyelle ne passe pas par le nez ;
+//   â, ô, é accentués = la voyelle est longue ; -er en fin de mot = un « a » bref (Vater : FÂ-ta). verifier.js garde la table relue.
 // Dans les textes français, {accolades} = de l'allemand : écrit en couleur, et lu par la voix allemande.
 (function (racine) {
   'use strict';
@@ -20,7 +21,7 @@
     ['tschuess', 'Tschüss!', 'Au revoir !', 'TCHUSS'], ['bitte', 'Bitte!', 'S’il te plaît !', 'BIT-te'], ['gutenacht', 'Gute Nacht!', 'Bonne nuit !', 'GOU-te NAKHT'],
     ['ja', 'Ja!', 'Oui !', 'YÂ'], ['nein', 'Nein!', 'Non !', 'NAÏNN']], { phrase: true });
   noms('foret', [
-    ['fuchs', 'der', 'Fuchs', 'Füchse', 'le renard', 'FOUKS'], ['hase', 'der', 'Hase', 'Hasen', 'le lièvre', 'HA-ze'], ['igel', 'der', 'Igel', 'Igel', 'le hérisson', 'I-guel'],
+    ['fuchs', 'der', 'Fuchs', 'Füchse', 'le renard', 'FOUKS'], ['hase', 'der', 'Hase', 'Hasen', 'le lièvre', 'HÂ-ze'], ['igel', 'der', 'Igel', 'Igel', 'le hérisson', 'I-guel'],
     ['baer', 'der', 'Bär', 'Bären', 'l’ours', 'BÈR'], ['eule', 'die', 'Eule', 'Eulen', 'la chouette', 'OÏ-le'], ['frosch', 'der', 'Frosch', 'Frösche', 'la grenouille', 'FROCH'],
     ['maus', 'die', 'Maus', 'Mäuse', 'la souris', 'MAOUSS'], ['eichhoernchen', 'das', 'Eichhörnchen', 'Eichhörnchen', 'l’écureuil', 'AÏÇH-heurn-çhenn'],
     ['reh', 'das', 'Reh', 'Rehe', 'le chevreuil', 'RÉ'], ['biene', 'die', 'Biene', 'Bienen', 'l’abeille', 'BI-ne']]);
@@ -29,23 +30,23 @@
     ['pferd', 'das', 'Pferd', 'Pferde', 'le cheval', 'PFÉRT'], ['schwein', 'das', 'Schwein', 'Schweine', 'le cochon', 'CHVAÏNN'], ['schaf', 'das', 'Schaf', 'Schafe', 'le mouton', 'CHÂF'],
     ['ente', 'die', 'Ente', 'Enten', 'le canard', 'ÈNN-te'], ['huhn', 'das', 'Huhn', 'Hühner', 'la poule', 'HOUNN']]);
   noms('fruits', [
-    ['apfel', 'der', 'Apfel', 'Äpfel', 'la pomme', 'AP-fel'], ['banane', 'die', 'Banane', 'Bananen', 'la banane', 'ba-NA-ne'], ['birne', 'die', 'Birne', 'Birnen', 'la poire', 'BIR-ne'],
-    ['kirsche', 'die', 'Kirsche', 'Kirschen', 'la cerise', 'KIR-che'], ['erdbeere', 'die', 'Erdbeere', 'Erdbeeren', 'la fraise', 'ÉRT-bé-re'], ['zitrone', 'die', 'Zitrone', 'Zitronen', 'le citron', 'tsi-TRO-ne'],
+    ['apfel', 'der', 'Apfel', 'Äpfel', 'la pomme', 'AP-fel'], ['banane', 'die', 'Banane', 'Bananen', 'la banane', 'ba-NÂ-ne'], ['birne', 'die', 'Birne', 'Birnen', 'la poire', 'BIR-ne'],
+    ['kirsche', 'die', 'Kirsche', 'Kirschen', 'la cerise', 'KIR-che'], ['erdbeere', 'die', 'Erdbeere', 'Erdbeeren', 'la fraise', 'ÉRT-bé-re'], ['zitrone', 'die', 'Zitrone', 'Zitronen', 'le citron', 'tsi-TRÔ-ne'],
     ['orange', 'die', 'Orange', 'Orangen', 'l’orange', 'o-RAN-je'], ['pflaume', 'die', 'Pflaume', 'Pflaumen', 'la prune', 'PFLAOU-me']]);
   noms('corps', [
-    ['nase', 'die', 'Nase', 'Nasen', 'le nez', 'NA-ze'], ['mund', 'der', 'Mund', 'Münder', 'la bouche', 'MOUNNT'], ['auge', 'das', 'Auge', 'Augen', 'l’œil', 'AOU-gue'],
+    ['nase', 'die', 'Nase', 'Nasen', 'le nez', 'NÂ-ze'], ['mund', 'der', 'Mund', 'Münder', 'la bouche', 'MOUNNT'], ['auge', 'das', 'Auge', 'Augen', 'l’œil', 'AOU-gue'],
     ['ohr', 'das', 'Ohr', 'Ohren', 'l’oreille', 'ÔR'], ['hand', 'die', 'Hand', 'Hände', 'la main', 'HANNT'], ['fuss', 'der', 'Fuß', 'Füße', 'le pied', 'FOUSS'],
     ['kopf', 'der', 'Kopf', 'Köpfe', 'la tête', 'KOPF'], ['bauch', 'der', 'Bauch', 'Bäuche', 'le ventre', 'BAOUKH']]);
   mots('couleurs', [
     ['rot', 'rot', 'rouge', 'RÔT'], ['blau', 'blau', 'bleu', 'BLAOU'], ['gelb', 'gelb', 'jaune', 'GUÈLP'], ['gruen', 'grün', 'vert', 'GRUNN'],
-    ['weiss', 'weiß', 'blanc', 'VAÏSS'], ['schwarz', 'schwarz', 'noir', 'CHVARTS'], ['braun', 'braun', 'marron', 'BRAOUNN'], ['rosa', 'rosa', 'rose', 'RO-za']], { couleur: true });
+    ['weiss', 'weiß', 'blanc', 'VAÏSS'], ['schwarz', 'schwarz', 'noir', 'CHVARTS'], ['braun', 'braun', 'marron', 'BRAOUNN'], ['rosa', 'rosa', 'rose', 'RÔ-za']], { couleur: true });
   var HEX = { rot: '#d8392b', blau: '#2f7fc6', gelb: '#f6c62f', gruen: '#3f9b4f', weiss: '#fffdf6', schwarz: '#33302f', braun: '#8a5a35', rosa: '#f29ab8' };
   Object.keys(HEX).forEach(function (k) { M[k].hex = HEX[k]; });
   noms('fete', [
     ['zug', 'der', 'Zug', 'Züge', 'le train', 'TSOUK'], ['boot', 'das', 'Boot', 'Boote', 'le bateau', 'BÔT'], ['kuchen', 'der', 'Kuchen', 'Kuchen', 'le gâteau', 'KOU-khenn'],
     ['geschenk', 'das', 'Geschenk', 'Geschenke', 'le cadeau', 'gue-CHÈNNK'], ['sonne', 'die', 'Sonne', 'Sonnen', 'le soleil', 'ZO-ne'], ['fisch', 'der', 'Fisch', 'Fische', 'le poisson', 'FICH']]);
   noms('famille', [
-    ['mutter', 'die', 'Mutter', 'Mütter', 'la mère', 'MOU-ta'], ['vater', 'der', 'Vater', 'Väter', 'le père', 'FA-ta'], ['schwester', 'die', 'Schwester', 'Schwestern', 'la sœur', 'CHVÈSS-ta'],
+    ['mutter', 'die', 'Mutter', 'Mütter', 'la mère', 'MOU-ta'], ['vater', 'der', 'Vater', 'Väter', 'le père', 'FÂ-ta'], ['schwester', 'die', 'Schwester', 'Schwestern', 'la sœur', 'CHVÈSS-ta'],
     ['bruder', 'der', 'Bruder', 'Brüder', 'le frère', 'BROU-da'], ['oma', 'die', 'Oma', 'Omas', 'la mamie', 'Ô-ma'], ['opa', 'der', 'Opa', 'Opas', 'le papi', 'Ô-pa'], ['baby', 'das', 'Baby', 'Babys', 'le bébé', 'BÉ-bi']]);
   noms('sons', [
     ['eis', 'das', 'Eis', '', 'la glace', 'AÏSS'], ['feuer', 'das', 'Feuer', 'Feuer', 'le feu', 'FOÏ-a'], ['milch', 'die', 'Milch', '', 'le lait', 'MILÇH'], ['buch', 'das', 'Buch', 'Bücher', 'le livre', 'BOUKH'],
@@ -58,28 +59,28 @@
   mots('meteo', [
     ['sonnescheint', 'Die Sonne scheint.', 'Le soleil brille.', 'di ZO-ne CHAÏNNT'], ['regnet', 'Es regnet.', 'Il pleut.', 'èss RÉG-net'], ['schneit', 'Es schneit.', 'Il neige.', 'èss CHNAÏT'],
     ['windig', 'Es ist windig.', 'Il y a du vent.', 'èss ist VINN-diçh'], ['kalt', 'Es ist kalt.', 'Il fait froid.', 'èss ist KALT'], ['warm', 'Es ist warm.', 'Il fait chaud.', 'èss ist VARM'],
-    ['bewoelkt', 'Es ist bewölkt.', 'Le ciel est couvert.', 'èss ist be-VEULKT']], { phrase: true });
+    ['bewoelkt', 'Es ist bewölkt.', 'Le ciel est nuageux.', 'èss ist be-VEULKT']], { phrase: true });
   mots('presente', [
     ['wieheisst', 'Wie heißt du?', 'Comment t’appelles-tu ?', 'vi HAÏSST dou'], ['ichheisse', 'Ich heiße Alex.', 'Je m’appelle Alex.', 'içh HAÏ-sse A-lèks'],
-    ['wiealt', 'Wie alt bist du?', 'Quel âge as-tu ?', 'vi ALT bist dou'], ['ichbin', 'Ich bin sieben Jahre alt.', 'J’ai sept ans.', 'içh binn ZI-benn YA-re alt'],
+    ['wiealt', 'Wie alt bist du?', 'Quel âge as-tu ?', 'vi ALT bist dou'], ['ichbin', 'Ich bin sieben Jahre alt.', 'J’ai sept ans.', 'içh binn ZI-benn YÂ-re alt'],
     ['woher', 'Woher kommst du?', 'D’où viens-tu ?', 'vo-HÉR KOMMST dou'], ['ichkomme', 'Ich komme aus Frankreich.', 'Je viens de France.', 'içh KO-me aouss FRANNK-raïçh'],
     ['wiegehts', 'Wie geht es dir?', 'Comment vas-tu ?', 'vi GUÉT èss dir'], ['gutdanke', 'Gut, danke!', 'Bien, merci !', 'GOUT, DANN-ke']], { phrase: true });
   mots('achats', [
     ['wasmoechtest', 'Was möchtest du?', 'Que voudrais-tu ?', 'vass MEUÇH-test dou'], ['moechteapfel', 'Ich möchte einen Apfel, bitte.', 'Je voudrais une pomme, s’il vous plaît.', 'içh MEUÇH-te AÏ-nenn AP-fel, BIT-te'],
     ['moechtebirne', 'Ich möchte eine Birne, bitte.', 'Je voudrais une poire, s’il vous plaît.', 'içh MEUÇH-te AÏ-ne BIR-ne, BIT-te'], ['waskostet', 'Was kostet das?', 'Combien ça coûte ?', 'vass KOSS-tet dass'],
     ['kostetzwei', 'Das kostet zwei Euro.', 'Ça coûte deux euros.', 'dass KOSS-tet tsvaï OÏ-ro'], ['hierbitte', 'Hier, bitte!', 'Tenez, voilà !', 'HIR, BIT-te']], { phrase: true });
-  mots('interro', [['wer', 'wer', 'qui', 'VÉR'], ['was', 'was', 'quoi', 'VASS'], ['wo', 'wo', 'où', 'VO'], ['wie', 'wie', 'comment', 'VI'], ['wann', 'wann', 'quand', 'VANN']]);
+  mots('interro', [['wer', 'wer', 'qui', 'VÉR'], ['was', 'was', 'quoi', 'VASS'], ['wo', 'wo', 'où', 'VÔ'], ['wie', 'wie', 'comment', 'VI'], ['wann', 'wann', 'quand', 'VANN']]);
   mots('questions', [
     ['weristdas', 'Wer ist das?', 'Qui est-ce ?', 'vér ist DASS'], ['dasistoma', 'Das ist meine Oma.', 'C’est ma mamie.', 'dass ist MAÏ-ne Ô-ma'],
     ['wasistdas', 'Was ist das?', 'Qu’est-ce que c’est ?', 'vass ist DASS'], ['dasistfuchs', 'Das ist ein Fuchs.', 'C’est un renard.', 'dass ist aïnn FOUKS'],
-    ['woistzug', 'Wo ist der Zug?', 'Où est le train ?', 'vo ist dér TSOUK'], ['zugwald', 'Der Zug ist im Wald.', 'Le train est dans la forêt.', 'dér TSOUK ist imm VALT'],
+    ['woistzug', 'Wo ist der Zug?', 'Où est le train ?', 'vô ist dér TSOUK'], ['zugwald', 'Der Zug ist im Wald.', 'Le train est dans la forêt.', 'dér TSOUK ist imm VALT'],
     ['wannzug', 'Wann kommt der Zug?', 'Quand arrive le train ?', 'vann KOMMT dér TSOUK'], ['ammontag', 'Am Montag.', 'Lundi.', 'amm MÔNN-tâk'],
-    ['wowohnst', 'Wo wohnst du?', 'Où habites-tu ?', 'vo VÔNNST dou'], ['ichwohne', 'Ich wohne in Paris.', 'J’habite à Paris.', 'içh VÔ-ne inn pa-RISS'],
+    ['wowohnst', 'Wo wohnst du?', 'Où habites-tu ?', 'vô VÔNNST dou'], ['ichwohne', 'Ich wohne in Paris.', 'J’habite à Paris.', 'içh VÔ-ne inn pa-RISS'],
     ['wiewetter', 'Wie ist das Wetter?', 'Quel temps fait-il ?', 'vi ist dass VÈ-ta']], { phrase: true });
 
   // les mots composés : les morceaux, puis les mots assemblés (c'est le dernier morceau qui donne l'article)
   noms('morceaux', [
-    ['schuh', 'der', 'Schuh', 'Schuhe', 'la chaussure', 'CHOU'], ['regen', 'der', 'Regen', '', 'la pluie', 'RÉ-guenn'], ['schirm', 'der', 'Schirm', 'Schirme', 'le parasol, l’abri', 'CHIRM'],
+    ['schuh', 'der', 'Schuh', 'Schuhe', 'la chaussure', 'CHOU'], ['regen', 'der', 'Regen', '', 'la pluie', 'RÉ-guenn'], ['schirm', 'der', 'Schirm', 'Schirme', 'le parasol, le parapluie', 'CHIRM'],
     ['saft', 'der', 'Saft', 'Säfte', 'le jus', 'ZAFT'], ['schnee', 'der', 'Schnee', '', 'la neige', 'CHNÉ'], ['mann', 'der', 'Mann', 'Männer', 'l’homme', 'MANN'], ['haus', 'das', 'Haus', 'Häuser', 'la maison', 'HAOUSS'],
     ['baum', 'der', 'Baum', 'Bäume', 'l’arbre', 'BAOUM'], ['ball', 'der', 'Ball', 'Bälle', 'le ballon', 'BAL'], ['zahn', 'der', 'Zahn', 'Zähne', 'la dent', 'TSÂNN'],
     ['buerste', 'die', 'Bürste', 'Bürsten', 'la brosse', 'BURSS-te'], ['tasche', 'die', 'Tasche', 'Taschen', 'le sac', 'TA-che']]);
@@ -151,7 +152,7 @@
     { q: 'gutentag', r: 'hallo', sauf: ['tschuess', 'gutdanke', 'ja', 'bitte', 'danke', 'ichheisse'] },
     { q: 'wieheisst', r: 'ichheisse', sauf: [] }, { q: 'wiealt', r: 'ichbin', sauf: [] }, { q: 'woher', r: 'ichkomme', sauf: ['ichwohne'] }, { q: 'wiegehts', r: 'gutdanke', sauf: ['danke', 'ja'] },
     { q: 'wasmoechtest', r: 'moechteapfel', sauf: ['moechtebirne', 'dasistfuchs'] }, { q: 'waskostet', r: 'kostetzwei', sauf: [] },
-    { q: 'weristdas', r: 'dasistoma', sauf: ['dasistfuchs', 'ichheisse'] }, { q: 'wasistdas', r: 'dasistfuchs', sauf: ['dasistoma', 'moechteapfel'] }, { q: 'woistzug', r: 'zugwald', sauf: ['ichwohne', 'ichkomme'] },
+    { q: 'weristdas', r: 'dasistoma', sauf: ['dasistfuchs', 'ichheisse'] }, { q: 'wasistdas', r: 'dasistfuchs', sauf: ['dasistoma', 'moechteapfel'] }, { q: 'woistzug', r: 'zugwald', sauf: ['ichwohne', 'ichkomme', 'hierbitte'] },
     { q: 'wannzug', r: 'ammontag', sauf: [] }, { q: 'wowohnst', r: 'ichwohne', sauf: ['ichkomme', 'zugwald'] }, { q: 'wiewetter', r: 'regnet', sauf: ['gutdanke', 'sonnescheint', 'schneit', 'windig', 'kalt', 'warm', 'bewoelkt'] }];
   // petits dialogues : h = l'habitant, e = l'enfant ; un trou est toujours une réplique de l'enfant. non = à ne pas proposer.
   var DIALOGUES = [
@@ -213,7 +214,7 @@
   // ce que dit l'habitant pour demander ce mot à un petit
   function demande(id) {
     var m = M[id];
-    if (m.nom) return { de: 'Wo ist ' + complet(id) + '?', pr: 'vo ist ' + completPr(id), img: id };
+    if (m.nom) return { de: 'Wo ist ' + complet(id) + '?', pr: 'vô ist ' + completPr(id), img: id };
     if (m.couleur) return { de: maj(m.de) + ', bitte!', pr: m.pr + ', BIT-te', img: id };
     if (m.n) return { de: maj(m.de) + ', bitte!', pr: m.pr + ', BIT-te', img: id };
     return { de: m.de, pr: m.pr, img: id };
@@ -277,7 +278,7 @@
     var ok = function (x) { return M[x].nom || M[x].couleur; }, id = cible(c, ok); if (!id) return null;
     var a = intrus(c, id, 99, function (x) { return ok(x) && famille(x) === famille(id); }); if (a.length < 4) return null;
     var reste = a.slice(0, 2), qui = famille(id) === 'foret';
-    return { type: 'tunnel', consigne: 'Regarde bien le train ! Après le tunnel, il manque quelque chose.', bulle: { de: qui ? 'Wer fehlt?' : 'Was fehlt?', pr: (qui ? 'VÉR' : 'VASS') + ' FÉLT', fr: 'Qui manque ?', libre: true }, montre: melange([id].concat(reste)), bonne: id, opts: melange([id, a[2], a[3]]).map(opt), mots: [id], bravo: voici(id) };
+    return { type: 'tunnel', consigne: 'Regarde bien le train ! Après le tunnel, il manque quelque chose.', bulle: { de: qui ? 'Wer fehlt?' : 'Was fehlt?', pr: (qui ? 'VÉR' : 'VASS') + ' FÉLT', fr: qui ? 'Qui manque ?' : 'Qu’est-ce qui manque ?', libre: true }, montre: melange([id].concat(reste)), bonne: id, opts: melange([id, a[2], a[3]]).map(opt), mots: [id], bravo: voici(id) };
   };
   F.compter = function (c) {
     var id = cible(c, function (x) { return M[x].n >= 2 && M[x].n <= 10; }); if (!id) return null;
@@ -385,7 +386,7 @@
     var com = {}; com[t[0]] = n1; com[t[1]] = n2;
     return { type: 'panier', consigne: 'Remplis le panier du client, puis tire la cloche !', bulle: { de: prix, pr: 'içh MEUÇH-te ' + pp(n1, t[0]) + ' ount ' + pp(n2, t[1]) + ', BIT-te' }, commande: com, rayon: melange(l), mots: t.concat([nid(n1), nid(n2), 'moechteapfel']), bravo: 'Danke!' };
   };
-  var PLP = { apfel: 'ÈP-fel', birne: 'BIR-nenn', banane: 'ba-NA-nenn', kirsche: 'KIR-chenn', orange: 'o-RAN-jenn' };
+  var PLP = { apfel: 'ÈP-fel', birne: 'BIR-nenn', banane: 'ba-NÂ-nenn', kirsche: 'KIR-chenn', orange: 'o-RAN-jenn' };
   F.prix = function (c) {
     var l = nbDispo(c).filter(function (n) { return n > 1 && n < 60; }); if (l.length < 6 || !dans(c.vus, 'kostetzwei')) return null; var q = null, k = 0, n, a; while (k++ < 30) { n = unParmi(l); a = nbVoisins(n, l).slice(0, 2); if (a.length === 2) { q = 1; break; } } if (!q) return null;
     return { type: 'prix', consigne: 'Quel est le bon prix ?', bulle: { de: 'Das kostet ' + nombre(n) + ' Euro.', pr: 'dass KOSS-tet ' + nombrePr(n) + ' OÏ-ro' }, bonne: n, opts: melange([n].concat(a)).map(function (y) { return { id: y, nb: y, euro: true }; }), mots: motsNb(n).concat('kostetzwei'), apres: explique(n) };

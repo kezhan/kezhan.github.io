@@ -119,7 +119,7 @@
     document.body.dataset.ecran = nom;
     ['accueil', 'stade', 'jeu', 'fete'].forEach(function (k) { $('#' + k).hidden = k !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#redire').hidden = nom !== 'jeu';
+    $('#redire').hidden = nom !== 'jeu' && (age !== 4 || nom === 'accueil');   // à 4 ans, la carte et la fête se réécoutent aussi
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
@@ -131,12 +131,14 @@
     [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + M.MISSIONS[a].length; });
     montrer('accueil');
   }
+  var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
+  function direHors(t) { hors = t; dire(t); }
   function choisirAge(a) {
     age = a; missions = M.MISSIONS[a]; document.body.dataset.age = a;
-    stade();
-    dire(memo.fait[age].length ? 'Choisis une épreuve.' : 'Bienvenue aux olympiades des animaux\u00a0! Je suis Bondi, la grenouille. Touche la première épreuve.');
+    stade(null, true);
+    direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis une épreuve.') : 'Bienvenue aux olympiades des animaux\u00a0! Je suis Bondi, la grenouille. Touche la première épreuve.');
   }
-  function stade(nouveau) {
+  function stade(nouveau, muet) {
     toutArreter(); jeu.d = null;
     var prochain = -1, g = grade();
     missions.forEach(function (m, i) { if (prochain < 0 && !estFait(m)) prochain = i; });
@@ -150,6 +152,7 @@
     $('#epreuves').dataset.n = missions.length;
     $('#grade').innerHTML = '<b>' + g.nom + '</b> · ' + memo.fait[age].length + ' / ' + missions.length;
     montrer('stade');
+    hors = prochain < 0 ? 'Tout est réussi\u00a0! Choisis une épreuve pour rejouer.' : 'Touche l’épreuve entourée de jaune.'; if (age === 4 && !muet) dire(hors);
     var b = $('#epreuves .prochain') || $('#epreuves .mission'); if (b) b.focus({ preventScroll: true });
   }
 
@@ -183,7 +186,7 @@
     if (jeu.gagnee) return;
     jeu.gagnee = true; jeu.bloque = false; sons.oui(); humeur('joie');
     if (elt && elt.getBoundingClientRect) { var r = elt.getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + r.height / 2, 14); }
-    poser(mot || jeu.d.savoir, 'su');
+    poser(mot || jeu.d.savoir, 'su', (mot || jeu.d.savoir) + (age === 4 ? ' Touche la flèche pour continuer.' : ''));
     $$('.action', bas).forEach(function (b) { b.disabled = true; });
     btnSuite.hidden = false; btnSuite.focus({ preventScroll: true });
   }
@@ -619,7 +622,7 @@
     montrer('fete');
     sons.bravo();
     var r = $('#fete .carton').getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + 40, 26);
-    dire('Bravo\u00a0! ' + titre + ' Tu gagnes la médaille ' + (med === 'or' ? 'd’or' : med === 'argent' ? 'd’argent' : 'de bronze') + '.' + (promu ? ' Tu deviens ' + g.nom + '\u00a0!' : '') + ' À retenir\u00a0: ' + m.retenir + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0!' : ''));
+    direHors('Bravo\u00a0! ' + titre + ' Tu gagnes la médaille ' + (med === 'or' ? 'd’or' : med === 'argent' ? 'd’argent' : 'de bronze') + '.' + (promu ? ' Tu deviens ' + g.nom + '\u00a0!' : '') + ' À retenir\u00a0: ' + m.retenir + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0!' : '') + (age === 4 && suivant >= 0 ? ' Touche le bouton rouge pour continuer.' : ''));
     if ($('#suivant')) $('#suivant').addEventListener('click', function () { audio(); lancer(suivant); });
     $('#encore').addEventListener('click', function () { audio(); lancer(jeu.k); });
     $('#versStade').addEventListener('click', function () { audio(); stade(m.id); });
@@ -631,7 +634,10 @@
   $('#age7').addEventListener('click', function () { audio(); choisirAge(7); });
   $('#epreuves').addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.mission'); if (!b || b.disabled) return; audio(); lancer(+b.getAttribute('data-i')); });
   $('#maison').addEventListener('click', function () { audio(); if (document.body.dataset.ecran === 'stade') accueil(); else stade(); });
-  function redire() { audio(); if (jeu.d) dire(jeu.parle || texte.textContent); }
+  function redire() {
+    if (document.body.dataset.ecran !== 'jeu') { audio(); dire(hors); return; }
+    audio(); if (jeu.d) dire(jeu.parle || texte.textContent);
+  }
   $('#redire').addEventListener('click', redire); $('#tete').addEventListener('click', redire);
   btnSuite.addEventListener('click', function () { audio(); suite(); });
   function clic(ev) {
@@ -661,6 +667,9 @@
   $('#son').addEventListener('click', function () { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) { if (window.speechSynthesis) speechSynthesis.cancel(); } else { audio(); sons.plop(); } });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
 
   // l'accueil : un dessin par âge, Bondi entre les deux, et les anneaux du stade
   $('#age4 .dessin').innerHTML = D.un('ballonFoot');

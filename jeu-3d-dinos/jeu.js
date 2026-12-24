@@ -500,7 +500,7 @@ function note(age, i) {
 function montre(ecranNom) {
   document.body.dataset.ecran = ecranNom; delete document.body.dataset.etape;
   for (const id of ['charge', 'accueil', 'plan', 'jeu', 'fin']) $(id).hidden = id !== ecranNom;
-  $('versPlan').hidden = !(ecranNom === 'jeu' || ecranNom === 'fin'); $('num').hidden = ecranNom !== 'jeu'; $('redire').hidden = ecranNom !== 'jeu';
+  $('versPlan').hidden = !(ecranNom === 'jeu' || ecranNom === 'fin'); $('num').hidden = ecranNom !== 'jeu'; $('redire').hidden = ecranNom !== 'jeu' && !(etat.age === 4 && (ecranNom === 'plan' || ecranNom === 'fin'));
 }
 function consigne(txt, images, parle = true, dit = '') {
   $('texte').textContent = typo(txt);
@@ -664,7 +664,7 @@ function finSalle(k) {
   $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
   $('finSuite').textContent = tout && k === 1 ? 'Revoir le plan' : 'Continuer la visite';
   $('finSuite').onclick = () => { Son.toc(); plan(); };
-  dire($('finTxt').textContent);
+  dire($('finTxt').textContent + (age === 4 ? ' Touche le gros bouton pour continuer.' : ''));
   etincelles(120, new V3(0, 5, 0), new V3(14, 8, 6), .7);
 }
 
@@ -738,7 +738,7 @@ ETAPES.monte = async function (e) {
   recadre = () => { cadreVue(); plateau(); };
 
   const vig = a.vignette;
-  consigne(age === 4 ? 'Remets les os du squelette à leur place.' : 'Remonte le squelette ' + d.le.replace(/^le /, 'du ') + ' : chaque os à sa place.', ['🦴', vig]);
+  consigne(age === 4 ? 'Glisse les os du squelette à leur place.' : 'Remonte le squelette ' + d.le.replace(/^le /, 'du ') + ' : chaque os à sa place.', ['🦴', vig]);
   const tol = () => Math.min(innerWidth, innerHeight) * (age === 4 ? .17 : .1);
   const mondeDe = p => p.clone().add(st.position);
   let dernierGeste = performance.now(), fini;
@@ -892,7 +892,7 @@ async function vie(id, st) {
   $('ficheFaits').innerHTML = '';
   for (const [ico, t] of (age === 4 ? d.faits4 : d.faits7)) { const li = document.createElement('li'); li.innerHTML = `<i>${ico}</i><span></span>`; li.lastChild.textContent = typo(t); $('ficheFaits').append(li); }
   $('fiche').hidden = false;
-  dire((age === 4 ? d.vie4 : d.vie7) + ' Ses couleurs sont imaginées : personne n’a jamais vu sa vraie peau.');
+  dire((age === 4 ? d.vie4 : d.vie7) + ' Ses couleurs sont imaginées : personne ne l’a jamais vu vivant.');
   await bouton('Continuer ➜');
 }
 

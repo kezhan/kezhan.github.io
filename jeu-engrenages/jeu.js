@@ -83,6 +83,10 @@
     var ici = v.filter(function (x) { return x.localService; });      // une voix de l'appareil, pas un service en ligne
     voix = ici.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || ici[0] || null;
   }
+  // ce que l'écran vient de dire (choix d'un établi, roue d'or, fin) : le bouton haut-parleur le redit
+  var parole = '';
+  function annonce(t) { parole = t; if (age === '4') dire(t); }
+  var VERT = ' Touche le bouton vert pour continuer.';
   function dire(t) {
     if (memo.muet || !window.speechSynthesis || !voix) return;
     try {
@@ -311,7 +315,7 @@
     majFil(num);
     for (k = 0; k < 3; k++) et += '<i' + (k < n ? '' : ' class="vide"') + '>' + G.ETOILE + '</i>';
     bandeau('<span class="etoiles" role="img" aria-label="' + n + (n > 1 ? ' étoiles' : ' étoile') + ' sur 3">' + et + '</span><p>' + G.typo(e.defi.bravo) + '</p><button type="button" class="gros" id="suite">' + (dernier ? 'Terminer' : 'Défi suivant') + G.SUITE + '</button>');
-    if (age === '4') dire(e.defi.bravo);
+    if (age === '4') dire(e.defi.bravo + (num < 2 || dernier ? VERT : ''));
   }
   bd.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b || !e || Date.now() - tBandeau < 500) return;
@@ -380,6 +384,7 @@
     $('#num').textContent = '∞'; $('#titre').textContent = 'Établi libre'; message(TEXTE_LIBRE);
     ecran('jeu'); fil.innerHTML = '';
     e.sc = Scenes.libre(K, e.defi);
+    if (age === '4') dire(TEXTE_LIBRE);
     lance();
   }
 
@@ -396,14 +401,14 @@
     $('#gagne-suite').onclick = function () { if (p) ouvre(p); else final(); };
     ecran('gagne'); son('fin'); $('#gagne-suite').focus();
     for (var k = 0; k < 5; k++) plusTard(function () { eclats(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * (0.15 + Math.random() * 0.3), 34); }, 200 + k * 380);
-    if (age === '4') dire('Bravo ! Établi terminé. Tu gagnes une roue d’or !');
+    annonce('Bravo ! Établi terminé. Tu gagnes une roue d’or ! ' + (p ? 'Touche le bouton vert pour aller à l’établi suivant.' : 'Touche le bouton vert.'));
   }
   function ouvre(at) { atelier = at; var f = fait(age, at); charge(f >= at.defis.length ? 0 : f); }
   var tFeux = [];
   function final() {
     toutArreter(); e = null;
     ecran('final'); son('fin');
-    $('#mot-fin').textContent = G.typo(age === '4' ? 'Les roues tournent, la bascule balance et la bille roule : bravo, petit mécano !' :
+    $('#mot-fin').textContent = G.typo(age === '4' ? 'Les roues tournent, la bascule balance et la bille roule : bravo, tu as tout réparé !' :
       'Sens de rotation, vitesse, leviers, poulies et plan incliné : tu connais les secrets des machines.');
     var adresse = '', j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2);
     // un paquet de Cartes des sciences par âge et par jour : la raison empêche d'en regagner en boucle
@@ -415,7 +420,7 @@
       if (document.body.getAttribute('data-ecran') !== 'final') return;
       eclats(innerWidth * (0.1 + Math.random() * 0.8), innerHeight * (0.08 + Math.random() * 0.4), 40);
     }, 300 + k * 520));
-    if (age === '4') dire('Bravo ! Tout l’atelier tourne grâce à toi !');
+    annonce('Bravo ! ' + $('#mot-fin').textContent + (adresse ? ' Tu as gagné un paquet de cartes : touche le cadeau !' : '') + ' Pour rejouer, touche le bouton vert.');
     $('#rejouer').focus();
   }
 
@@ -441,6 +446,8 @@
     tr.innerHTML = '<svg viewBox="0 0 ' + (x + 10) + ' 72" aria-hidden="true">' + s + '</svg>';
     tr.setAttribute('aria-label', gagnees + (gagnees > 1 ? ' roues d’or gagnées sur ' : ' roue d’or gagnée sur ') + l.length);
     ecran('ateliers');
+    var noms = l.map(function (at) { return at.nom.toLowerCase(); }), der = noms.pop();
+    annonce('Choisis un établi : ' + noms.join(', ') + ' ou ' + der + '.');
   }
   $('#cartes').addEventListener('click', function (ev) { var b = ev.target.closest('.atelier'); if (b) { audio(); ouvre(D.ATELIERS[age][+b.getAttribute('data-i')]); } });
   function accueil() { toutArreter(); clearTimeout(tAide); clearTimeout(tMsg); tFeux.forEach(clearTimeout); e = null; ecran('accueil'); }
@@ -462,6 +469,8 @@
   $('#decor').innerHTML = G.decor(); dessinsAccueil(); majSon();
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
 
   $$('.age').forEach(function (b) { b.addEventListener('click', function () { audio(); age = b.getAttribute('data-age'); listeAteliers(); }); });
   $('#libre').addEventListener('click', function () { audio(); atelierLibre(); });
@@ -475,7 +484,16 @@
     memo.muet = !memo.muet; garde(); majSon();
     if (memo.muet) { if (window.speechSynthesis) speechSynthesis.cancel(); } else { audio(); son('tic'); }
   });
-  $('#redire').addEventListener('click', function () { if (e) { audio(); dire(consigneDeBase()); message(consigneDeBase()); } });
+  $('#redire').addEventListener('click', function () { 
+    if (!e) return;
+    audio();
+    var c = $('#consigne'), p = $('p', bd);
+    // un bravo ou une question est affiché : on le relit ; un conseil : on le redit, puis la consigne
+    if (!bd.hidden && p) { dire(p.textContent + ($('.rep', bd) ? ' ' + $$('.rep', bd).map(function (b) { return b.textContent; }).join(', ou ') + ' ?' : VERT)); return; }
+    if (c.className === 'dit') { dire(c.textContent + ' ' + consigneDeBase()); return; }
+    dire(consigneDeBase()); message(consigneDeBase());
+  });
+  $$('.ecoute').forEach(function (b) { b.addEventListener('click', function () { audio(); dire(parole); }); });
   $('#coup-de-pouce').addEventListener('click', function () { audio(); montreAide(); });
   $('#refaire').addEventListener('click', function () { if (!e) return; if (e.libre) atelierLibre(); else charge(num, true); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && e) choisit(null); });

@@ -102,7 +102,7 @@ function note(age, i) { try { const s = sauve(), f = faites(age); if (!f.include
 function montre(nom) {
   etat.ecran = nom; document.body.setAttribute('data-ecran', nom);
   for (const s of ['charge', 'accueil', 'plan', 'jeu', 'fin']) $(s).hidden = s !== nom;
-  $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin'); $('num').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu';
+  $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin'); $('num').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu' && !(etat.age === 4 && (nom === 'plan' || nom === 'fin'));
   mesure();
 }
 // La place que prend l'interface en haut et en bas : la caméra cadre la scène dans ce qui reste libre.
@@ -487,7 +487,7 @@ function finMission(i) {
   $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
   $('finSuite').hidden = prochaine < 0; $('finSuite').innerHTML = svg('suite') + '<span>Mission suivante</span>';
   $('finSuite').onclick = () => { Son.clic(); lance(prochaine); };
-  if (age === 4) dire('Bravo ! ' + (adresse ? 'Tu gagnes un paquet de cartes !' : ''));
+  if (age === 4) dire(dernierDit = 'Bravo ! ' + (tout && !deja ? 'Tu as tout réussi ! ' : '') + (adresse ? 'Tu gagnes un paquet de cartes ! ' : '') + (prochaine >= 0 ? 'Touche le gros bouton pour continuer.' : ''));
 }
 
 function plan() {
@@ -504,6 +504,7 @@ function plan() {
   }).join('');
   montre('plan');
   M.regle({ vue: 'ile', coupe: false, niveau: 1, eruption: 'repos', coulees: 0, deltas: 0, animaux: false }); M.auto(.1);
+  if (age === 4) dire(dernierDit = suivante >= 0 ? 'Touche la mission entourée pour commencer !' : 'Choisis une mission !');
 }
 
 function accueil() {
@@ -512,17 +513,23 @@ function accueil() {
 }
 
 // ------------------------------------------------------------------ départ
+function rate(e) {
+  console.error(e);
+  $('chargeTxt').textContent = 'Oh ! L’île n’a pas pu se charger. Vérifie la connexion, puis touche le bouton.';
+  document.querySelector('.jauge').hidden = true; $('recharger').hidden = false; $('recharger').onclick = () => location.reload();
+}
+/** Ouvre un écran qui a besoin de tous les décors : s'il en manque encore, la jauge revient le temps qu'ils arrivent. */
+async function ouvre(f) {
+  if (!M.complet) { montre('charge'); try { await M.reste; } catch (e) { return; } }
+  f();
+}
 async function depart() {
   if (!window.VOLCAN_GL) return;
   try {
     await M.prepare(k => { $('jauge').style.width = Math.round(k * 100) + '%'; });
-  } catch (e) {
-    console.error(e);
-    $('chargeTxt').textContent = 'Oh ! L’île n’a pas pu se charger. Vérifie la connexion, puis touche le bouton.';
-    document.querySelector('.jauge').hidden = true; $('recharger').hidden = false; $('recharger').onclick = () => location.reload();
-    return;
-  }
-  document.querySelectorAll('.age').forEach(b => { b.onclick = () => { etat.age = +b.dataset.age; document.body.setAttribute('data-age', etat.age); Son.clic(); plan(); }; });
+  } catch (e) { rate(e); return; }
+  M.reste.catch(e => { montre('charge'); rate(e); });
+  document.querySelectorAll('.age').forEach(b => { b.onclick = () => { etat.age = +b.dataset.age; document.body.setAttribute('data-age', etat.age); Son.clic(); ouvre(plan); }; });
   $('etapes').addEventListener('click', e => { const c = e.target.closest('.carte'); if (c && !c.disabled) { Son.clic(); lance(+c.dataset.i); } });
   $('changerAge').onclick = () => { Son.clic(); accueil(); };
   $('versPlan').onclick = () => { Son.clic(); fondu(() => plan()); };
@@ -542,7 +549,7 @@ async function depart() {
   const age = +Q.get('age');
   if (age === 4 || age === 7) {
     etat.age = age; document.body.setAttribute('data-age', age);
-    const m = +Q.get('m'); if (m >= 1 && m <= MISSIONS[age].length) lance(m - 1); else plan();
+    const m = +Q.get('m'); ouvre(() => { if (m >= 1 && m <= MISSIONS[age].length) lance(m - 1); else plan(); });
   } else accueil();
   window.__jeu = { etat, M, Son, MISSIONS, ou: (nom, pas) => M.cherche(nom, pas) };
 }

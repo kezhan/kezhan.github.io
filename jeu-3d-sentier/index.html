@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le sentier des calculs</title>
+<script src="../joueurs/joueurs.js"></script>
+<script src="../joueurs/calcul.js"></script>
+<meta name="description" content="Ton personnage saute d'île en île en 3D. Les calculs suivent ce que tu sais déjà : les nouveaux rapportent des points, les erreurs faciles en font perdre. De 3 à 12 ans.">
+<meta name="theme-color" content="#8fd0f5">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+<canvas id="toile" aria-hidden="true"></canvas>
+<header id="haut">
+  <a id="retour" class="rond" href="../jeux/">← Jeux</a>
+  <span class="pousse"></span>
+  <span id="bourse" class="rond" role="status" hidden></span>
+  <button type="button" id="redire" class="rond" aria-label="Réécouter"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3.500 9.500h3.600L12 5.400v13.200l-4.900-4.100H3.500z" fill="currentColor"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button>
+  <button type="button" id="son" class="rond" aria-pressed="true" aria-label="Son"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><circle cx="6.500" cy="18" r="2.800" fill="currentColor"/><circle cx="16.500" cy="16" r="2.800" fill="currentColor"/><path class="barre" d="M4 4l16 16" stroke="#e2543b" stroke-width="3" stroke-linecap="round"/></svg></button>
+</header>
+<div id="vole" aria-hidden="true"></div>
+
+<main>
+  <section id="accueil" class="panneau">
+    <h1>Le sentier des calculs</h1>
+    <p id="bonjour"></p>
+    <button type="button" id="jouer" class="gros">Jouer</button>
+    <a id="inscrire" class="gros" href="../joueurs/?jeu=jeu-3d-sentier" hidden>Choisir mon personnage</a>
+    <p class="petit" id="regle">Un calcul nouveau rapporte beaucoup. Un calcul que tu sais déjà ne rapporte plus rien, mais s’y tromper fait perdre des points.</p>
+  </section>
+
+  <section id="jeu" class="panneau" hidden>
+    <div class="tete"><ol id="pas" aria-label="Avancée"></ol><span id="vaut"></span></div>
+    <p id="question" aria-live="polite"></p>
+    <div id="etoiles" hidden></div>
+    <p id="aide" role="status" hidden></p>
+    <div id="choix" hidden></div>
+    <div id="clavier" hidden></div>
+    <button type="button" id="suite" class="gros" hidden>Continuer</button>
+  </section>
+
+  <section id="fin" class="panneau" hidden>
+    <h2 id="finTitre"></h2>
+    <div id="comptes"></div>
+    <p id="appris"></p>
+    <div class="rang"><button type="button" id="encore" class="gros">Continuer le sentier</button><a class="gros clair" href="../joueurs/">Mon personnage</a></div>
+  </section>
+</main>
+<link fetchpriority="low" rel="modulepreload" href="monde.js">
+<link fetchpriority="low" rel="modulepreload" href="../joueurs/perso3d.js">
+<link fetchpriority="low" rel="modulepreload" href="../ile-des-jeux/lib/three.module.min.js">
+<link fetchpriority="low" rel="modulepreload" href="../ile-des-jeux/lib/three.core.min.js">
+<link fetchpriority="low" rel="modulepreload" href="../ile-des-jeux/lib/GLTFLoader.js">
+<link fetchpriority="low" rel="modulepreload" href="../ile-des-jeux/lib/BufferGeometryUtils.js">
+<script type="module" src="jeu.js"></script>
+<noscript><p class="panneau">Ce jeu a besoin de JavaScript.</p></noscript>
+</body>
+</html>

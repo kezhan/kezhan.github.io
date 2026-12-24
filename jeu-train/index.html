@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le petit train des nombres</title>
+<script src="../joueurs/joueurs.js"></script>
+<script src="../joueurs/calcul.js"></script>
 <meta name="description" content="Un petit train traverse le pays de gare en gare : ranger les wagons et compléter à 10 à 4 ans, charger des groupes égaux pour comprendre la multiplication à 7 ans.">
 <meta name="theme-color" content="#a9dcf2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,6 +70,7 @@
     <ol id="pays"></ol>
     <p id="cadeau" hidden><a id="paquet" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="5" width="22" height="30" rx="4" transform="rotate(-10 20 20)" fill="#f5b93a"/><rect x="9" y="5" width="22" height="30" rx="4" transform="rotate(8 20 20)" fill="#e2533b"/><path d="M20 12l2.4 5 5.4.6-4 3.8 1.1 5.4-4.9-2.7-4.9 2.7 1.1-5.4-4-3.8 5.4-.6z" transform="rotate(8 20 20)" fill="#fff6e3"/></svg>Ouvrir mon paquet de cartes</a></p>
     <div class="choix">
+      <button type="button" id="redire-fin" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hp" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>
       <button type="button" id="rejouer">Refaire le voyage</button>
       <button type="button" id="changer">Changer d’âge</button>
       <a href="../jeux/">Retour aux jeux</a>

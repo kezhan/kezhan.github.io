@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La fabrique des syllabes</title>
+<script src="../joueurs/joueurs.js"></script>
+<script src="../joueurs/francais.js"></script>
 <meta name="description" content="Apprendre à lire pas à pas dans une usine joyeuse : les lettres et leur son, les syllabes à souder à 4 ans ; les sons complexes, les lettres muettes, les mots et les phrases à 7 ans.">
 <meta name="theme-color" content="#cfeeee">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -52,7 +54,7 @@
         <button type="button" class="age" data-age="4"><b>4</b><i>ans</i><span>Les lettres et les syllabes</span></button>
         <button type="button" class="age" data-age="7"><b>7</b><i>ans</i><span>Les sons, les mots, les phrases</span></button>
       </div>
-      <p id="sansVoix" role="note" hidden>Pas de voix française sur cet appareil, ou son coupé&nbsp;: tout ce que Rivette dit est écrit dans sa bulle. À 4&nbsp;ans, un grand peut lire la bulle à voix haute.</p>
+      <p id="sansVoix" role="note" hidden>Pas de voix française sur cet appareil, ou son coupé&nbsp;: tout ce que Rivette dit est écrit dans sa bulle. Au début, un grand peut lire la bulle à voix haute.</p>
     </div>
   </section>
 
@@ -89,6 +91,7 @@
 
 <div id="lecon" class="voile" hidden role="dialog" aria-labelledby="leconTitre">
   <div class="carton">
+    <button type="button" class="ecoute petite" aria-label="Réécouter"></button>
     <p class="sur" id="leconNum"></p>
     <h2 id="leconTitre"></h2>
     <p id="leconSigne" aria-hidden="true"></p>
@@ -99,6 +102,7 @@
 
 <div id="fin" class="voile" hidden role="dialog" aria-labelledby="finTitre">
   <div class="carton">
+    <button type="button" class="ecoute petite" aria-label="Réécouter"></button>
     <div id="finRivette" aria-hidden="true"></div>
     <p class="sur" id="finSur">Machine réparée&nbsp;!</p>
     <h2 id="finTitre">Bravo&nbsp;!</h2>

@@ -80,6 +80,7 @@ body.glisse .tourne, body.glisse .tangue, body.glisse .flotte, body.glisse .bala
 .caisse.part { animation: part .35s ease-in forwards; }
 @keyframes part { to { transform: translateY(-60px) scale(.6); opacity: 0; } }
 .capot { transition: transform .5s cubic-bezier(.5, -0.3, .6, 1), opacity .45s; }
+.autre .capot rect:first-child { fill: #e08a1e; }
 .veh.ouvert .capot { transform: translateY(-46px); opacity: 0; }
 .fenetre .tete { transform-box: fill-box; transform-origin: 50% 100%; }
 .fenetre.neuf .tete { animation: monte .45s cubic-bezier(.3, 1.6, .5, 1) backwards; }
@@ -108,7 +109,8 @@ body:not([data-ecran="jeu"]) #quai, body.voyage #quai { transform: translateY(ca
   animation: piece .4s cubic-bezier(.3, 1.5, .5, 1) backwards; }
 @keyframes piece { from { transform: translateY(50px) scale(.7); opacity: 0; } }
 .piece svg { display: block; width: 100%; height: auto; overflow: visible; pointer-events: none; }
-.piece:hover { transform: translateY(-4px); }
+/* sous la souris, l'ombre s'allonge ; la pièce elle-même ne bouge pas, sinon elle fuit le pointeur posé sur son bord et tremble sans fin */
+.piece:hover { box-shadow: 0 9px 0 rgba(35, 48, 74, .26), 0 0 0 4px rgba(35, 48, 74, .16) inset; }
 .piece:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(35, 48, 74, .22), 0 0 0 3px rgba(35, 48, 74, .08) inset; }
 .piece.prise { z-index: 20; transition: none; box-shadow: 0 16px 0 rgba(35, 48, 74, .16); cursor: grabbing; will-change: transform; }
 .piece.partie { visibility: hidden; }
@@ -212,6 +214,7 @@ body.haut .tourner { display: block; }
 .choix { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .choix button, .choix a, #paquet { display: inline-flex; align-items: center; gap: 8px; min-height: var(--cible); padding: 6px 24px; border-radius: 99px; background: var(--bleu); color: #fff; font-size: 24px; font-weight: 700; text-decoration: none; box-shadow: 0 5px 0 rgba(35, 48, 74, .25); }
 .choix a, .choix #changer { background: #fff; color: var(--encre); }
+.choix #redire-fin { width: var(--cible); padding: 0; justify-content: center; } #redire-fin svg { width: 30px; height: 30px; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; fill: none; } #redire-fin .hp { fill: currentColor; }
 #cadeau { margin: 0 0 14px; }
 #paquet { position: relative; background: var(--or); color: var(--encre); font-size: 28px; padding: 6px 28px 6px 14px; }
 #paquet::after { border-radius: 99px; }

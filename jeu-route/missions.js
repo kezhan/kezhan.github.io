@@ -29,6 +29,26 @@ async function donnerMain(M, phrase) {
   await M.cibles([{ x: M.papa.x, y: M.papa.y - 20, r: 24, ok: true, nom: 'Papa' }]);
   M.lies = true; M.sons.oui();
 }
+// à 7 ans, Noa n'est jamais seul sur la route : Papa marche à côté de lui (le plan)…
+function accompagner(M, n, dx, dy) {
+  var p = papa(n.x + dx, n.y + dy); p.ech = n.ech * 1.2; Mo.acteurs.push(p);
+  M.suivre(function () { p.x = n.x + dx; p.y = n.y + dy; p.dx = n.dx; p.dy = n.dy; p.ph = n.ph; p.bouge = n.bouge; return Mo.acteurs.indexOf(p) < 0; }).catch(function () {});
+  return p;
+}
+// … ou roule juste derrière lui, dans sa trace, à « ecart » de distance ; les voitures le voient lui aussi (o.vu)
+function escorte(M, v, ecart) {
+  var p = { genre: 'velo', x: v.x - Math.cos(v.a) * ecart, y: v.y - Math.sin(v.a) * ecart, a: v.a, coul: '#3d8fd1', habit: '#4fa866', casque: '#f4f7fa', sansDecalage: true, ech: 1.8, phares: false, bras: 0 };
+  var trace = [[p.x, p.y], [v.x, v.y]], o = { p: p, vu: { x: p.x, y: p.y, r: 9 } }; Mo.acteurs.push(p);
+  M.suivre(function () {
+    var f = trace[trace.length - 1]; if (Math.hypot(v.x - f[0], v.y - f[1]) > 1) trace.push([v.x, v.y]);
+    var x = v.x, y = v.y, reste = ecart, k = trace.length - 1;
+    for (; k >= 0; k--) { var d = Math.hypot(trace[k][0] - x, trace[k][1] - y); if (d >= reste) { x += (trace[k][0] - x) * reste / d; y += (trace[k][1] - y) * reste / d; break; } reste -= d; x = trace[k][0]; y = trace[k][1]; }
+    if (k > 1) trace.splice(0, k - 1);
+    var ex = x - p.x, ey = y - p.y; if (Math.hypot(ex, ey) > .05) { var da = Math.atan2(ey, ex) - p.a; p.a += Math.atan2(Math.sin(da), Math.cos(da)) * .3; }
+    p.x = x; p.y = y; o.vu.x = x; o.vu.y = y; p.bras = v.bras; return false;
+  }).catch(function () {});
+  return o;
+}
 function sauter(M, a, duree) { var t = 0; return M.suivre(function (dt) { t += dt; a.saut = Math.abs(Math.sin(t * 9)) * 7; if (t > (duree || 1.2)) { a.saut = 0; return true; } }); }
 // le feu piéton montré en grand, tenu à jour
 function grandFeu(M, z) {
@@ -56,7 +76,7 @@ var QUATRE = [
     await donnerMain(M, 'Noa part à l’école avec Papa. Touche Papa pour lui donner la main.');
     M.dire('Où marche-t-on ? Touche le bon endroit.');
     await M.cibles([{ x: 700, y: 1026, r: 20, ok: true, nom: 'Le trottoir' }, { x: 860, y: 980, r: 26, nom: 'La route', non: 'Stop ! Ici, c’est la route : les voitures roulent ici. Nous, on marche sur le trottoir.' }]);
-    M.sons.oui(); M.dire('De quel côté marche Noa ?');
+    M.sons.oui(); M.dire('De quel côté marche Noa : près des maisons, ou près de la route ?');
     await M.choix([{ img: I.maisons, texte: 'Près des maisons', ok: true }, { img: I.bordRoute, texte: 'Près de la route', non: 'Près de la route, c’est la place de Papa. Noa marche du côté des maisons, loin des voitures.' }]);
     M.dire('En route ! Appuie sur le bouton rouge pour s’arrêter avant le bord du trottoir.');
     await ensemble(M, [[900, 1034]], [[912, 1020]], 44);
@@ -69,14 +89,14 @@ var QUATRE = [
     await M.attendre(M.quatre ? 3 : 2);
   } },
 
-{ id: 'bonhomme', titre: 'Le bonhomme vert', img: I.bonhomme, bravo: 'Bien traversé !', regle: 'Bonhomme rouge : j’attends. Bonhomme vert : je traverse, sans courir.',
+{ id: 'bonhomme', titre: 'Le bonhomme vert', img: I.bonhomme, bravo: 'Bien traversé !', regle: 'Bonhomme rouge : j’attends. Bonhomme vert : je regarde si les voitures sont arrêtées, puis je traverse avec un grand, sans courir.',
   jouer: async function (M) {
     var z = C[1][1].zeb.S; duo(M, 984, 1034, 996, 1020, true);
     await M.cadre({ x: 890, y: 930, w: 310, h: 170 });
-    M.dire('Regarde les deux bonshommes. Lequel dit : tu peux traverser ?');
+    M.dire('Regarde les deux bonshommes. Lequel dit : on peut traverser ?');
     await M.choix([{ img: D.bonhommeSeul(false), label: 'Le bonhomme rouge', non: 'Le bonhomme rouge dit : stop ! On attend sur le trottoir.' }, { img: D.bonhommeSeul(true), label: 'Le bonhomme vert', ok: true }]);
     M.sons.oui(); var fin = grandFeu(M, z);
-    M.dire('Attends le bonhomme vert. Puis appuie pour traverser.');
+    M.dire('Attends le bonhomme vert. Regarde bien, puis appuie.');
     await passerAuFeu(M, z, 'Le bonhomme est rouge. On attend sur le trottoir, sans bouger.');
     M.dire('On traverse en marchant, sans courir.');
     await ensemble(M, [[1092, 1034]], [[1104, 1020]], 40); z.joueur = false; fin(); M.sons.oui();
@@ -84,7 +104,7 @@ var QUATRE = [
     await ensemble(M, [[1290, 1034]], [[1302, 1020]], 46);
   } },
 
-{ id: 'gdg', titre: 'Gauche, droite, gauche', img: I.yeux, bravo: 'Noa est à l’école !', regle: 'Avant de traverser, je regarde à gauche, à droite, et encore à gauche.',
+{ id: 'gdg', titre: 'Gauche, droite, gauche', img: I.yeux, bravo: 'Noa est à l’école !', regle: 'Je traverse toujours avec un grand. Avant, on regarde à gauche, à droite, et encore à gauche.',
   jouer: async function (M) {
     var z = Z.ecole; duo(M, 1240, 1034, 1252, 1020, true);
     await M.cadre({ x: 1120, y: 880, w: 440, h: 190 });
@@ -130,7 +150,7 @@ var QUATRE = [
       svg.addEventListener('pointercancel', function () { tient = false; });
       M.suivre(function () { return fini; }, true).catch(rej);
     });
-    M.dire('Clic ! La ceinture est attachée. On peut rouler.'); await M.attendre(2.4);
+    M.dire('Clic ! Un grand vérifie toujours la ceinture. On peut rouler.'); await M.attendre(2.4);
     M.dire('On est arrivés. De quel côté descend Noa ? Touche la bonne porte.');
     M.scene('<svg class="schema" viewBox="0 0 420 300" style="max-height:52vh;width:auto" aria-label="La voiture garée le long du trottoir"><rect width="420" height="300" fill="#727a8b"/><rect x="280" width="140" height="300" fill="#ece2cd"/><rect x="276" width="6" height="300" fill="#b9ad93"/><path d="M130 0v300" stroke="#f6f2e6" stroke-width="4" stroke-dasharray="26 22"/>' +
       '<g transform="translate(84 -10) scale(.9)"><path d="M70 44Q70 14 120 14t50 30V300q0 22-50 22T70 300Z" fill="#e2533b"/><path d="M80 96q40-16 80 0l-6 34H86Z" fill="#bfe3f2"/><path d="M86 268h68l6 22q-40 12-80 0Z" fill="#bfe3f2"/><rect x="82" y="134" width="76" height="130" rx="10" fill="#b53c28"/></g>' +
@@ -187,7 +207,7 @@ var QUATRE = [
     Mo.corps.push({ x: 1342, y: 998, r: 13 });
     await M.marche(b, [[1342, 998]], 40);
     Mo.etat.fige = true; M.sons.stop();
-    M.dire('Le ballon est sur la route ! Que fait Noa ?');
+    M.dire('Le ballon est sur la route ! Noa court le chercher, ou s’arrête et appelle Papa ?');
     await M.choix([{ img: I.cours, texte: 'Courir le chercher', non: 'Stop ! On ne court jamais sur la route, même pour son ballon. Une voiture peut arriver.' }, { img: I.appelle, texte: 'S’arrêter et appeler Papa', ok: true }]);
     Mo.etat.fige = false; M.sons.oui(); M.dire('Papa arrive. Lui, il regarde bien avant d’y aller.');
     await M.marche(M.papa, [[1341, 1060], [1341, 1030]], 60); z.att++;
@@ -209,7 +229,7 @@ var QUATRE = [
     await ensemble(M, [[1092, 928], [1092, 752]], [[1104, 942], [1079, 942], [1079, 762]], 50);
     await M.suivre(function (dt) { auto.x -= 22 * dt; return auto.x <= 1128; });
     M.sons.voiture(); Mo.etat.fige = true;
-    M.dire('Attention ! Une voiture sort du garage. Que fait-on ?');
+    M.dire('Attention ! Une voiture sort du garage. On s’arrête, ou on passe vite devant ?');
     await M.choix([{ img: I.stopMain, texte: 'On s’arrête', ok: true }, { img: I.cours, texte: 'On passe vite devant', non: 'Stop ! Le conducteur ne nous a peut-être pas vus. On s’arrête et on laisse passer la voiture.' }]);
     Mo.etat.fige = false; M.sons.oui(); M.dire('On laisse passer la voiture.');
     var obst = { x: 1056, y: 701, r: 14 };
@@ -221,7 +241,7 @@ var QUATRE = [
     await ensemble(M, [[1092, 478]], [[1079, 478]], 50); face(M.noa, 0, -1); face(M.papa, 0, -1);
     await M.cadre({ x: 950, y: 330, w: 340, h: 190 });
     var fin = grandFeu(M, z);
-    M.dire('Voici le feu. Attends le bonhomme vert, puis appuie pour traverser.');
+    M.dire('Voici le feu. Attends le bonhomme vert. Regarde bien, puis appuie.');
     await passerAuFeu(M, z, 'Le bonhomme est rouge. On attend sur le trottoir.');
     M.dire('On traverse la grande avenue en marchant.');
     await ensemble(M, [[1092, 362]], [[1079, 362]], 40); z.joueur = false; fin(); M.sons.oui();
@@ -268,9 +288,9 @@ async function questionPlan(M, cadre, phrase, routes, depart, arrivee, bravo) {
   var bonne = await M.choix(routes.map(function (r) { return { texte: 'Chemin ' + r.l, classe: r.cl + ' sansImage', ok: r.ok, non: r.non }; }), { classe: 'lettres' });
   Mo.dessus.splice(Mo.dessus.indexOf(f), 1); var r = routes.filter(function (x) { return x.ok; })[0];
   var g = tracer([r], [depart[0], depart[1] + 34], [arrivee[0], arrivee[1] - 40]); Mo.dessus.push(g);
-  var n = noa(depart[0], depart[1]); n.ech = 2.2; Mo.acteurs.push(n);
+  var n = noa(depart[0], depart[1]); n.ech = 2.2; Mo.acteurs.push(n); var avec = accompagner(M, n, -24, -3);
   M.dire(bravo); await M.marche(n, r.p.concat([arrivee]), 230); await sauter(M, n, .8);
-  await M.info(bravo); Mo.dessus.splice(Mo.dessus.indexOf(g), 1); Mo.acteurs.splice(Mo.acteurs.indexOf(n), 1); return bonne;
+  await M.info(bravo); Mo.dessus.splice(Mo.dessus.indexOf(g), 1); Mo.acteurs.splice(Mo.acteurs.indexOf(n), 1); Mo.acteurs.splice(Mo.acteurs.indexOf(avec), 1); return bonne;
 }
 function vision(auto, obstacle, cible) {     // ce que voit le conducteur : la zone cachée derrière un véhicule garé
   return function (g) {
@@ -284,7 +304,7 @@ function vision(auto, obstacle, cible) {     // ce que voit le conducteur : la z
 var SEPT = [
 { id: 'plan', titre: 'Le trajet le plus sûr', img: I.plan, bravo: 'Bon itinéraire !', regle: 'Le chemin le plus court n’est pas toujours le plus sûr : je choisis celui qui traverse sur des passages piétons, si possible avec des feux.',
   jouer: async function (M) {
-    await questionPlan(M, { x: 540, y: 290, w: 800, h: 800, zmax: 1.2 }, 'Noa va de la maison à la boulangerie. Quel chemin est le plus sûr ?', [
+    await questionPlan(M, { x: 540, y: 290, w: 800, h: 800, zmax: 1.2 }, 'Noa va avec Papa de la maison à la boulangerie. Quel chemin est le plus sûr ?', [
       { l: 'A', c: '#e2533b', cl: 'rouge', dec: -5, b: [850, 900], p: [[616, 1030], [690, 1026], [730, 934], [994, 934], [994, 480], [1086, 480], [1215, 480], [1250, 360]], non: 'Le chemin A est le plus court, mais il traverse deux fois hors des passages piétons, dont la grande avenue. Le plus court n’est pas le plus sûr.' },
       { l: 'B', c: '#2f6fd1', cl: 'bleu', dec: 5, ok: true, b: [1130, 700], p: [[616, 1030], [994, 1026], [1086, 1026], [1086, 934], [1086, 480], [1086, 360], [1255, 360]] },
       { l: 'C', c: '#f08a4b', cl: 'orange', dec: 0, b: [690, 420], p: [[616, 1030], [760, 1026], [760, 934], [988, 934], [988, 486], [800, 486], [800, 360], [994, 360], [1086, 354], [1255, 354]], non: 'Le chemin C traverse l’avenue à l’arrêt de bus, sans passage piéton. Un bus arrêté cache les voitures… et il te cache aussi.' }
@@ -296,23 +316,23 @@ var SEPT = [
     ], [1340, 1052], [2206, 916], 'Le chemin A : deux traversées, toutes les deux sur un passage piéton.');
   } },
 
-{ id: 'sansfeu', titre: 'Traverser sans feu', img: I.sansFeu, bravo: 'Belle traversée !', regle: 'Sans feu : je choisis un endroit où je vois loin, je regarde à gauche, à droite, à gauche, et je traverse tout droit quand la route est libre.',
+{ id: 'sansfeu', titre: 'Traverser sans feu', img: I.sansFeu, bravo: 'Belle traversée !', regle: 'Sans feu : je choisis un endroit où je vois loin, je regarde à gauche, à droite, à gauche, et je traverse tout droit quand la route est libre. À mon âge, je le fais avec un adulte.',
   jouer: async function (M) {
-    var n = M.noa = noa(2096, 1042), E = C[2][1].sor.E, O = C[2][1].ent.O, x = 2230; Mo.acteurs.push(n);
+    var E = C[2][1].sor.E, O = C[2][1].ent.O, x = 2230; duo(M, 2096, 1042, 2112, 1037, true); var n = M.noa;
     var t = 1; M.suivre(function (dt) { t -= dt; if (t > 0) return; t = 2.2 + Math.random() * 3.4; var r = Math.random() < .5 ? E : O, v = Mo.injecter(r, Math.random() < .2 ? 'fourgon' : 'voiture'); if (v) v.script = false; }).catch(function () {});
     await M.cadre({ x: 1790, y: 880, w: 600, h: 210 });
-    M.dire('Noa sort du gymnase et va à la médiathèque, en face. Le passage piéton le plus proche est à plus de 50 mètres. A-t-il le droit de traverser ici ?');
+    M.dire('Noa sort du gymnase avec Papa et va à la médiathèque, en face. Le passage piéton le plus proche est à plus de 50 mètres. Ont-ils le droit de traverser ici ?');
     await M.choix([{ texte: 'Oui, en choisissant bien l’endroit', classe: 'sansImage', ok: true }, { texte: 'Non, c’est toujours interdit', classe: 'sansImage', non: 'Quand un passage piéton se trouve à moins de 50 mètres, tu dois l’utiliser. Ici il est plus loin : tu peux traverser, avec beaucoup de prudence.' }]);
     M.dire('Où traverser ? Touche l’endroit où Noa verra le mieux… et sera le mieux vu.');
     await M.cibles([{ x: 1922, y: 1026, r: 20, lettre: 'A', nom: 'Entre deux véhicules garés', non: 'Entre deux véhicules garés, tu ne vois pas la route, et les conducteurs ne te voient pas.' },
       { x: 2076, y: 1026, r: 20, lettre: 'B', nom: 'Juste devant la dernière voiture garée', non: 'Trop près de la voiture garée : elle cache encore un côté de la route. Éloigne-toi pour voir loin des deux côtés.' },
       { x: x, y: 1026, r: 20, lettre: 'C', ok: true, nom: 'Là où la vue est dégagée' }]);
-    await M.marche(n, [[x, 1040], [x, 1018]], 60); face(n, 0, -1);
+    await ensemble(M, [[x, 1040], [x, 1018]], [[x - 15, 1037], [x - 15, 1016]], 60); face(n, 0, -1); face(M.papa, 0, -1);
     M.dire('Au bord du trottoir, regarde à gauche, à droite, puis encore à gauche.');
     await M.regarder(n, 980);
     M.dire('Comment traverse-t-on ?');
     await M.choix([{ texte: 'Tout droit, en marchant', classe: 'sansImage', ok: true }, { texte: 'En biais, c’est plus court', classe: 'sansImage', non: 'En biais, tu restes plus longtemps sur la chaussée. On traverse tout droit, au plus court.' }, { texte: 'En courant très vite', classe: 'sansImage', non: 'En courant, tu peux tomber et tu regardes moins bien. On traverse en marchant d’un bon pas.' }]);
-    M.dire('Ici, les voitures ne s’arrêtent pas pour toi. Appuie quand la route est libre des deux côtés.');
+    M.dire('Ici, sans passage piéton, ne compte pas sur les voitures pour s’arrêter. Appuie quand la route est libre des deux côtés.');
     for (;;) {
       await M.bouton({ img: I.marche, label: 'Je traverse' });
       var danger = null; Mo.vehs.forEach(function (v) { var c = Math.cos(v.a); if (Math.abs(v.y - 980) > 34) return;
@@ -322,21 +342,21 @@ var SEPT = [
       await M.erreur('Stop ! Un véhicule arrive de ' + danger + ', il est trop près. Il te faut le temps de traverser sans courir : attends qu’il soit passé.');
     }
     var c0 = { x: n.x, y: n.y, r: 7 }; Mo.corps.push(c0); M.suivre(function () { c0.x = n.x; c0.y = n.y; }).catch(function () {});
-    await M.marche(n, [[x, 940]], 38); Mo.corps.length = 0; M.sons.oui();
-    await M.marche(n, [[2206, 934], [2206, 914]], 50); await sauter(M, n, .8);
+    await ensemble(M, [[x, 940]], [[x - 15, 938]], 38); Mo.corps.length = 0; M.sons.oui();
+    await ensemble(M, [[2212, 934], [2212, 916]], [[2197, 932], [2197, 914]], 50); await sauter(M, n, .8);
   } },
 
 { id: 'garees', titre: 'Entre deux voitures', img: I.garees, bravo: 'Tu as l’œil !', regle: 'Entre deux véhicules garés, je ne vois rien et personne ne me voit. Je cherche un endroit dégagé.',
   jouer: async function (M) {
-    var n = M.noa = noa(1922, 1034), van = { x: 1864, y: 1024, L: 58, l: 24 }; face(n, 0, -1); Mo.acteurs.push(n);
+    var van = { x: 1864, y: 1024, L: 58, l: 24 }; duo(M, 1922, 1034, 1940, 1038, true); var n = M.noa; face(n, 0, -1); face(M.papa, 0, -1);
     await M.cadre({ x: 1680, y: 910, w: 420, h: 170 });
     Mo.etat.fige = true;
     Mo.vehs.filter(function (v) { return v.x > 1560 && v.x < 2140 && Math.abs(v.y - 980) < 34; }).forEach(Mo.retirer);
     var auto = { genre: 'voiture', x: 1716, y: 996, a: 0, coul: '#3d8fd1', style: 0 }; Mo.acteurs.push(auto);
-    M.dire('Le temps est arrêté. Noa attend entre la camionnette et la voiture rouge. Une voiture bleue arrive. Son conducteur voit-il Noa ?');
-    await M.choix([{ texte: 'Oui, il le voit', classe: 'sansImage', non: 'Non ! La camionnette est plus haute que Noa : elle le cache complètement.' }, { texte: 'Non, il ne le voit pas', classe: 'sansImage', ok: true }]);
+    M.dire('Le temps est arrêté. Noa attend avec Papa entre la camionnette et la voiture rouge. Une voiture bleue arrive. Son conducteur voit-il Noa ?');
+    await M.choix([{ texte: 'Oui, il le voit', classe: 'sansImage', non: 'Non ! La camionnette est plus haute que Noa, et même que Papa : elle les cache complètement.' }, { texte: 'Non, il ne le voit pas', classe: 'sansImage', ok: true }]);
     var f = vision(auto, van, n); Mo.calques.push(f);
-    await M.info('En jaune, ce que voit le conducteur. En rouge, ce que la camionnette lui cache : Noa est en plein dedans.', 'Exact !');
+    await M.info('En jaune, ce que voit le conducteur. En rouge, ce que la camionnette lui cache : Noa et Papa sont en plein dedans.', 'Exact !');
     M.dire('Et Noa : voit-il arriver la voiture bleue ?');
     await M.choix([{ texte: 'Oui', classe: 'sansImage', non: 'Non : la camionnette lui cache la route. C’est le double danger : on ne voit pas, et on n’est pas vu.' }, { texte: 'Non', classe: 'sansImage', ok: true }]);
     M.dire('Double danger : on ne voit pas, et on n’est pas vu. Que vaut-il mieux faire ?');
@@ -344,14 +364,14 @@ var SEPT = [
     M.dire('Et s’il n’y a vraiment aucun autre endroit ? Où s’arrêter pour regarder ?');
     await M.cibles([{ x: 1922, y: 1037, r: 12, lettre: 'A', nom: 'Entre les véhicules, sur le trottoir', non: 'D’ici, tu ne vois que la camionnette. Il faut avancer un peu, mais pas jusqu’à la voie.' },
       { x: 1922, y: 1010, r: 12, lettre: 'B', ok: true, nom: 'Au ras des véhicules garés' }, { x: 1922, y: 983, r: 12, lettre: 'C', nom: 'Sur la voie', non: 'Trop loin ! Là, tu es déjà sur la voie où roulent les voitures.' }]);
-    n.x = 1922; n.y = 1013;
+    n.x = 1922; n.y = 1013; M.papa.x = 1938; M.papa.y = 1014;
     await M.info('Tu avances jusqu’au ras des véhicules garés, sans dépasser. Tu t’arrêtes, tu regardes : maintenant tu vois la route, et le conducteur te voit.', 'C’est ça !');
     Mo.etat.fige = false; Mo.calques.length = 0;
     M.dire('Noa laisse passer la voiture, puis regarde encore à gauche, à droite, à gauche.');
     await M.suivre(function (dt) { auto.x += 78 * dt; return auto.x > 2460; });
   } },
 
-{ id: 'formes', tol: 3, titre: 'Formes et couleurs', img: I.formes, bravo: 'Champion des formes !', regle: 'Rond rouge : interdiction. Triangle : danger. Rond bleu : obligation. Carré bleu : indication.',
+{ id: 'formes', tol: 3, titre: 'Formes et couleurs', img: I.formes, bravo: 'Champion des formes !', regle: 'Rond rouge ou bordé de rouge : interdiction. Triangle : danger. Rond bleu : obligation. Carré bleu : indication.',
   jouer: async function (M) {
     await M.cadre({ x: 560, y: 300, w: 900, h: 560 });
     var fam = ['interdiction', 'danger', 'obligation', 'indication'], lot = [];
@@ -409,17 +429,19 @@ var SEPT = [
     await M.attendre(3); M.finScene();
   } },
 
-{ id: 'velo', titre: 'À vélo dans le quartier', img: I.velo, bravo: 'Quel cycliste !', regle: 'À vélo, je roule à droite sur la piste cyclable, je respecte feux et stops, et je tends le bras avant de tourner.',
+{ id: 'velo', titre: 'À vélo dans le quartier', img: I.velo, bravo: 'Quel cycliste !', regle: 'À vélo, je roule à droite sur la piste cyclable, je respecte feux et stops, et je tends le bras avant de tourner. Sur la route, je roule avec un adulte.',
   jouer: async function (M) {
-    var v = { genre: 'velo', x: 560, y: 478, a: 0, coul: '#e2533b', habit: '#f5b93a', casque: '#3d8fd1', sansDecalage: true, ech: 1.5, phares: false, bras: 0 }; Mo.acteurs.push(v);
+    var v = { genre: 'velo', x: 560, y: 478, a: 0, coul: '#e2533b', habit: '#f5b93a', casque: '#3d8fd1', sansDecalage: true, ech: 1.5, phares: false, bras: 0 }; Mo.acteurs.push(v); var grand = escorte(M, v, 48);
     Mo.calques.push(function (g) { g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(v.x, v.y + 2, 24, 13, 0, 0, 7); g.stroke(); });
     var co = { x: v.x, y: v.y, r: 8 };
     function rouler(points, vit) { var k = 0; return M.suivre(function (dt) { var p = points[k], dx = p[0] - v.x, dy = p[1] - v.y, d = Math.hypot(dx, dy), pas = (vit || 64) * dt, a = Math.atan2(dy, dx), da = Math.atan2(Math.sin(a - v.a), Math.cos(a - v.a)); if (d > 1) v.a += da * Math.min(1, dt * 7); co.x = v.x; co.y = v.y; if (d <= pas) { v.x = p[0]; v.y = p[1]; k++; return k >= points.length; } v.x += dx / d * pas; v.y += dy / d * pas; }); }
+    // un carrefour reste réservé jusqu'à ce que Papa, derrière, soit passé lui aussi
+    function quandPasse(test, faire) { M.jusqua(test).then(faire, function () {}); }
     await M.cadre({ x: 480, y: 340, w: 600, h: 190 });
-    M.dire('Noa part à vélo, casque attaché. Il va vers la droite de l’écran. Où doit-il rouler ?');
+    M.dire('Noa part à vélo, casque attaché. Papa roule juste derrière lui. Ils vont vers la droite de l’écran. Où Noa doit-il rouler ?');
     await M.cibles([{ x: 700, y: 457.5, r: 14, lettre: 'A', ok: true, nom: 'La bande cyclable de droite' }, { x: 800, y: 420, r: 14, lettre: 'B', nom: 'Le milieu de la chaussée', non: 'Au milieu de la chaussée, les voitures te frôlent des deux côtés. Quand il y a une piste ou une bande cyclable, c’est ta place.' },
       { x: 900, y: 382.5, r: 14, lettre: 'C', nom: 'La bande cyclable d’en face', non: 'Cette bande est pour ceux qui roulent dans l’autre sens. À vélo, on roule à droite, dans le sens de la circulation.' }]);
-    await M.info('Sur la bande cyclable, à droite. À savoir : avant 8 ans, tu as aussi le droit de rouler sur le trottoir, au pas, sans gêner les piétons.');
+    await M.info('Sur la bande cyclable, à droite. À savoir : avant 8 ans, tu as aussi le droit de rouler sur le trottoir, au pas, sans gêner les piétons. Et sur la route, un enfant roule avec un adulte.');
     M.dire('En selle ! Le feu de l’avenue approche…');
     await rouler([[600, 457.5], [860, 457.5]]);
     var c = C[1][0]; c.phase = 1; c.t = .4; c.etat = 'oh';
@@ -430,14 +452,14 @@ var SEPT = [
     await M.jusqua(function () { return c.etat === 'h' && !c.zeb.O.n && !c.zeb.E.n; }); c.reserve = true;
     await M.attendre(.5);
     M.cadre({ x: 1040, y: 340, w: 660, h: 200 });
-    await rouler([[1110, 457.5]]); c.reserve = false;
+    await rouler([[1110, 457.5]]); quandPasse(function () { return grand.p.x > 1100; }, function () { c.reserve = false; });
     await rouler([[1540, 457.5]], 78);
     M.dire('Noa va tourner à droite, dans la rue. Quel geste fait-il AVANT de tourner ?');
     await M.choix([{ img: I.brasG, texte: 'Bras gauche tendu', non: 'Le bras gauche annonce qu’on tourne à gauche. Pour tourner à droite, c’est le bras droit.' }, { img: I.brasD, texte: 'Bras droit tendu', ok: true }, { img: I.deuxMains, texte: 'Aucun geste', non: 'Sans geste, personne ne sait où tu vas. Ton bras tendu, c’est ton clignotant.' }]);
     v.bras = 1; var c2 = C[2][0];
     await rouler([[1586, 457.5]], 44); await M.jusqua(function () { return !c2.zeb.S.n && !c2.zeb.O.n; }); c2.reserve = true;
-    await M.attendre(.4); Mo.corps.push(co);
-    await rouler([[1606, 462], [1616, 480], [1618, 520]], 44); v.bras = 0; c2.reserve = false;
+    await M.attendre(.4); Mo.corps.push(co, grand.vu);
+    await rouler([[1606, 462], [1616, 480], [1618, 520]], 44); v.bras = 0; quandPasse(function () { return grand.p.y > 500; }, function () { c2.reserve = false; });
     M.cadre({ x: 1440, y: 620, w: 480, h: 460 });
     // Noa suit les véhicules qui le précèdent : il ne se faufile pas jusqu'au stop
     function file(but, vit) { return M.suivre(function (dt) { var lim = but; Mo.vehs.forEach(function (x) { if (Math.abs(x.x - 1618) < 14 && Math.sin(x.a) > .7 && x.y > v.y && x.y - x.L / 2 - 26 < lim) lim = x.y - x.L / 2 - 26; });
@@ -456,10 +478,10 @@ var SEPT = [
     await M.suivre(function (dt) { patience += dt; var roule = function (q) { return q.v.v > 3 && (q.cote === 'gauche' || q.cote === 'droite'); }, engage = function (x) { return x.engage; };
       if (patience > 7) [996, 964].forEach(function (y) { Mo.approche(1640, y, 620).forEach(function (q) { if (q.d > 170 && !q.v.halte && roule(q)) { q.v.halte = true; retenus.push(q.v); } }); });
       return !Mo.approche(1640, 996, 230).some(roule) && !Mo.approche(1640, 964, 230).some(roule) && !c3.zeb.N.n && !c3.zeb.E.n && !c3.croix.some(function (q) { return q.vehs.length; }) && !Object.keys(c3.ent).some(function (k) { return c3.ent[k].vehs.some(engage); }); });
-    c3.reserve = true; await rouler([[1622, 960], [1650, 996], [1700, 1002]], 50); v.bras = 0; c3.reserve = false; retenus.forEach(function (x) { x.halte = false; });
+    c3.reserve = true; await rouler([[1622, 960], [1650, 996], [1700, 1002]], 50); v.bras = 0; quandPasse(function () { return grand.p.x > 1690; }, function () { c3.reserve = false; retenus.forEach(function (x) { x.halte = false; }); });
     M.cadre({ x: 1600, y: 880, w: 600, h: 220 });
-    await rouler([[2104, 1002]], 70); Mo.corps.length = 0;
-    await rouler([[2130, 1024], [2142, 1042]], 40);
+    await rouler([[2104, 1002]], 70);
+    await rouler([[2130, 1024], [2142, 1040], [2170, 1044]], 40); Mo.corps.length = 0;
   } },
 
 { id: 'angles', titre: 'Les angles morts', img: I.camion, bravo: 'Bien placé !', regle: 'Autour d’un camion ou d’un bus, il y a des zones que le conducteur ne voit pas. Je reste derrière, à distance, jamais sur le côté.',
@@ -482,12 +504,12 @@ var SEPT = [
     await M.bouton({ texte: 'J’ai vu', classe: 'vert sansImage' });
     M.dire('Le camion met son clignotant à droite. Noa, derrière lui, veut aller tout droit. Que fait-il ?');
     await M.choix([{ texte: 'Il le double par la droite, vite', classe: 'sansImage', non: 'Surtout pas ! En tournant, le camion se rabat et son arrière balaie tout le côté droit, là où tu serais invisible.' }, { texte: 'Il attend derrière que le camion ait tourné', classe: 'sansImage', ok: true }]);
-    M.dire('Dernière question. Noa descend du bus et doit traverser la rue. Que fait-il ?');
+    M.dire('Dernière question. Noa descend du bus avec Papa. Ils doivent traverser la rue. Que font-ils ?');
     M.scene('<svg class="schema" viewBox="0 0 640 300" style="max-height:38vh" aria-label="Un bus arrêté, une voiture cachée derrière lui"><rect width="640" height="300" fill="#727a8b"/><rect y="220" width="640" height="80" fill="#ece2cd"/><path d="M0 110h640" stroke="#f6f2e6" stroke-width="3" stroke-dasharray="22 18"/>' +
       '<rect x="210" y="130" width="230" height="80" rx="12" fill="#2f9e8f"/><rect x="220" y="138" width="200" height="64" rx="8" fill="#f7f5ee"/><rect x="424" y="138" width="10" height="64" rx="4" fill="#34435e"/>' +
       '<rect x="40" y="30" width="90" height="48" rx="14" fill="#e2533b"/><rect x="92" y="36" width="20" height="36" rx="6" fill="#34435e"/><path d="M150 54h44M180 42l14 12-14 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path d="M130 54 640 54 640 0 400 0Z" fill="rgba(255,226,110,.0)"/><circle cx="470" cy="248" r="13" fill="#f6d3b3"/><rect x="458" y="258" width="24" height="26" rx="10" fill="#f5b93a"/></svg><p class="fait">La voiture rouge arrive. Le bus la cache : de là où il est, Noa ne peut pas la voir.</p>');
-    await M.choix([{ texte: 'Il traverse devant le bus', classe: 'sansImage', non: 'Devant le bus, tu es dans l’angle mort du chauffeur, et le bus te cache les voitures qui le doublent.' }, { texte: 'Il traverse juste derrière le bus', classe: 'sansImage', non: 'Derrière le bus, tu ne vois pas les voitures qui arrivent, et elles ne te voient pas.' }, { texte: 'Il attend que le bus soit parti', classe: 'sansImage', ok: true }]);
+      '<path d="M130 54 640 54 640 0 400 0Z" fill="rgba(255,226,110,.0)"/><circle cx="470" cy="248" r="13" fill="#f6d3b3"/><rect x="458" y="258" width="24" height="26" rx="10" fill="#f5b93a"/><circle cx="506" cy="238" r="15" fill="#e9b98f"/><path d="M491 236a15 15 0 0 1 30 0q-15-7-30 0Z" fill="#3a2a20"/><rect x="491" y="250" width="30" height="38" rx="12" fill="#4fa866"/><path d="M481 268h11" stroke="#f6d3b3" stroke-width="7" stroke-linecap="round"/></svg><p class="fait">La voiture rouge arrive. Le bus la cache : de là où ils sont, Noa et Papa ne peuvent pas la voir.</p>');
+    await M.choix([{ texte: 'Ils traversent devant le bus', classe: 'sansImage', non: 'Devant le bus, tu es dans l’angle mort du chauffeur, et le bus te cache les voitures qui le doublent.' }, { texte: 'Ils traversent juste derrière le bus', classe: 'sansImage', non: 'Derrière le bus, tu ne vois pas les voitures qui arrivent, et elles ne te voient pas.' }, { texte: 'Ils attendent que le bus soit parti', classe: 'sansImage', ok: true }]);
     M.finScene();
   } },
 

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>L’atelier des mosaïques</title>
+<script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Dessiner case par case sur un quadrillage : modèles, motifs, symétrie, dessins codés, coordonnées, agrandissement et atelier libre. Un jeu pour les 4 et 7 ans.">
 <meta name="theme-color" content="#f6e7cf">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -187,7 +188,7 @@
     <h2>Ma galerie</h2>
     <p id="galerieVide" hidden>Pas encore de mosaïque gardée. Crée-en une, puis touche «&nbsp;Garder&nbsp;».</p>
     <ul id="oeuvres"></ul>
-    <button type="button" id="fermer" class="gros">Fermer</button>
+    <div class="piedGalerie"><button type="button" id="redireGalerie" aria-label="Réécouter"></button><button type="button" id="fermer" class="gros">Fermer</button></div>
   </div>
 </div>
 

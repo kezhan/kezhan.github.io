@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le moulin à mots</title>
+<script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Un moulin qui moud des syllabes et des sons pour fabriquer des mots : syllabes à taper, rimes, lettres mélangées, sons cachés et phrases à trous, pour les enfants de 4 et 7 ans.">
 <meta name="theme-color" content="#7cc4ea">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,7 +62,7 @@
     </section>
 
     <section class="ecran" id="carte" hidden>
-      <h2 class="titre-carte">Quel sac veux-tu moudre ?</h2>
+      <h2 class="titre-carte">Quel sac veux-tu moudre ? <button type="button" class="redire" id="redire-carte" aria-label="Écouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></h2>
       <div class="sacs" id="sacs"></div>
     </section>
 

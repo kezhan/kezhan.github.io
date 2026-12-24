@@ -56,12 +56,15 @@ function cesar(e) {
   if (!lettres(e.clair)) return 'message hors A-Z';
   if (!(e.cle >= 1 && e.cle <= 25)) return 'clé hors 1-25';
   if (code(code(e.clair, e.cle), -e.cle) !== e.clair) return 'aller-retour différent';
+  if (e.dit && e.dit.indexOf('le A du milieu sous le ' + code('A', e.cle)) < 0) return 'la consigne ne donne pas la bonne clé';
   return '';
 }
 function morse(e) {
   var M = D.morse, codes = Object.keys(M).map(function (k) { return M[k]; });
   if (!lettres(e.clair)) return 'message hors A-Z';
   if (codes.length !== 26 || new Set(codes).size !== 26 || !codes.every(function (c) { return /^[.-]{1,4}$/.test(c); })) return 'table morse incorrecte';
+  // l'alphabet morse international, de A à Z
+  if (Object.keys(M).sort().map(function (k) { return M[k]; }).join(' ') !== '.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..') return 'ce n’est pas le morse international';
   return '';
 }
 function miroir(e) { return lettres(e.clair) && e.clair.split('').reverse().reverse().join('') === e.clair ? '' : 'message hors A-Z'; }
@@ -117,6 +120,18 @@ function resume(e) {
 // 400 tirages. Chaque étape de chaque série doit garder une seule bonne réponse, et deux séries qui se suivent
 // ne doivent pas poser la même chose.
 var SERIES = { '4': 400, '7': 3 };
+// la montée : à 4 ans trois propositions au plus et un code de cinq dessins au plus, qui ne raccourcit jamais ; à 7 ans, les déductions en « Défi », après les codes
+(function () {
+  var long = 0, montee = true, petits = true, places;
+  D.enquetes['4'].forEach(function (q) { q.etapes.forEach(function (e) {
+    if (e.type === 'suite' && e.choix.length > 3 || e.type === 'intrus' && e.cartes.length > 5 || e.type === 'coffre' && (e.code.length > 5 || e.touches.length > 6)) petits = false;
+    if (e.type === 'coffre') { if (e.code.length < long) montee = false; long = e.code.length; }
+  }); });
+  dire(petits, '4 ans : pas trop de choix'); dire(montee, '4 ans : les codes s’allongent sans revenir en arrière');
+  places = D.enquetes['7'].map(function (q, i) { return q.etapes[0].type === 'deduction' ? i : -1; }).filter(function (i) { return i >= 0; });
+  dire(places.length === 2 && places.every(function (i) { return i >= 7 && /^Défi/.test(D.enquetes['7'][i].titre); }), '7 ans : les coffres à déduire sont des défis, à la fin');
+  Object.keys(D.enquetes).forEach(function (a) { dire(D.enquetes[a].map(function (q) { return q.memo; }).sort().join('') === '0123456789', a + ' ans : une place de sauvegarde par enquête'); });
+})();
 Object.keys(D.enquetes).forEach(function (age) {
   console.log('\n' + age + ' ans : ' + D.enquetes[age].length + ' enquêtes');
   D.serie(age, 0).forEach(function (q, i) {

@@ -110,8 +110,10 @@
       voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang) && x.localService; })[0] || v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
       parle = !!voix || !toutes.length;
     } catch (e) { parle = false; }
-    var r = $('redire'); if (r) r.hidden = !parle || document.body.getAttribute('data-ecran') !== 'jeu';
+    var r = $('redire'); if (r) r.hidden = !parle || !aRedire();
   }
+  var ditCarte = '';                                  // à 4 ans, la carte et le bravo se réécoutent aussi
+  function aRedire() { var e = document.body.getAttribute('data-ecran'); return e === 'jeu' || age === '4' && (e === 'carte' || e === 'bravo'); }
   function dire(texte) {
     if (!memo.son || !parle || !texte) return;
     try {
@@ -217,7 +219,7 @@
     document.body.setAttribute('data-ecran', nom);
     $('accueil').hidden = nom !== 'accueil'; $('carte').hidden = nom !== 'carte'; $('bravo').hidden = nom !== 'bravo';
     $('pupitre').hidden = nom !== 'jeu'; $('consigne').hidden = nom !== 'jeu'; $('maison').hidden = nom === 'accueil' || nom === 'carte';
-    $('redire').hidden = nom !== 'jeu' || !parle;
+    $('redire').hidden = !parle || !aRedire();
     if (nom !== 'jeu') { $('tableau').hidden = true; $('bulle').hidden = true; ranger(); compteActif = false; }
     mesurer();
   }
@@ -251,6 +253,7 @@
     });
     ecran('carte'); patience(350);
     var ici = ol.querySelector('.ici') || ol.querySelector('button'); if (ici) ici.focus({ preventScroll: true });
+    if (age === '4') dire(ditCarte = ol.querySelector('.ici') ? 'Touche la mission qui brille !' : 'Choisis une mission !');
   }
   function lancer(i) { iM = i; mission = M[age][i]; manches = tirer(mission); iK = 0; erreurs = 0; ecran('jeu'); jouer(); }
 
@@ -268,10 +271,11 @@
     $('bulle').hidden = true; $('options').hidden = true; $('savoir').hidden = false; $('savoirTexte').innerHTML = typo(texte); apres = suite;
     patience(600); mesurer(); $('continuer').focus({ preventScroll: true });
   }
+  var SUITE = ' Touche la flèche pour continuer.';
   function reussir() {
     if (resolu) return; resolu = true; oublier(); son.juste(); if (manche.ap) changer(manche.ap);
     louSaute(); ciel.confettis(window.innerWidth / 2, window.innerHeight * 0.55, 26);
-    montrerSavoir(manche.savoir || 'Bravo !', suivante); if (age === '4') dire(manche.savoir || 'Bravo !');
+    montrerSavoir(manche.savoir || 'Bravo !', suivante); if (age === '4') dire((manche.savoir || 'Bravo !') + SUITE);
   }
   function suivante() { iK++; if (iK < manches.length) jouer(); else finMission(); }
   appui($('continuer'), function () { if (tropTot()) return; son.clic(); var s = apres; apres = null; if (s) s(); });
@@ -566,7 +570,7 @@
       if (e.etiq) $('cEtiq').insertAdjacentHTML('beforeend', '<text class="etiq" x="' + e.etiq[0] + '" y="' + e.etiq[1] + '">' + e.nom + '</text>');
       Array.prototype.forEach.call(document.querySelectorAll('#frise li'), function (li, k) { if (k === ce) li.className = 'fait'; });
       montrerSavoir((e.nom ? '<b>' + e.nom + '.</b> ' : '') + e.savoir, function () { if (ce < CY.length - 1) { ce++; cycleEtape(); } else suivante(); });
-      if (age === '4') dire(e.savoir);
+      if (age === '4') dire(e.savoir + SUITE);
     }, calme ? 200 : 1100);
   }
   function condenser() {
@@ -622,14 +626,14 @@
     poser({ t: 'pluie', arc: 1, s: 'printemps' }, true); ecran('bravo'); patience(600); M.enCours = null;
     if (dernier) son.fanfare(); else son.bravo();
     ciel.confettis(window.innerWidth * 0.3, window.innerHeight * 0.5, 50); ciel.confettis(window.innerWidth * 0.7, window.innerHeight * 0.5, 50);
-    if (age === '4') dire((dernier ? 'Bravo ! Tu es chef de la station !' : 'Bravo ! Mission réussie !') + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
+    if (age === '4') dire(ditCarte = (dernier ? 'Bravo ! Tu es chef de la station !' : 'Bravo ! Mission réussie !') + (adresse ? ' Tu gagnes un paquet de cartes !' : '') + (dernier ? '' : SUITE));
     (dernier ? $('versCarte') : $('suivant')).focus({ preventScroll: true });
   }
 
   /* ───────── boutons ───────── */
   function majSon() { var b = $('son'); b.setAttribute('aria-pressed', memo.son ? 'false' : 'true'); b.setAttribute('aria-label', memo.son ? 'Couper le son' : 'Remettre le son'); }
   $('son').addEventListener('click', function () { memo.son = !memo.son; garder(); majSon(); if (!memo.son) taire(); else son.clic(); });
-  $('redire').addEventListener('click', function () { son.reveil(); dire(!$('bulle').hidden ? $('bulleTexte').textContent : !$('savoir').hidden ? $('savoirTexte').textContent : $('texte').textContent); });
+  $('redire').addEventListener('click', function () { son.reveil(); dire(document.body.getAttribute('data-ecran') !== 'jeu' ? ditCarte : !$('bulle').hidden ? $('bulleTexte').textContent : !$('savoir').hidden ? $('savoirTexte').textContent : $('texte').textContent); });
   $('maison').addEventListener('click', function () { son.clic(); versCarte(); });
   $('changer').addEventListener('click', function () { if (tropTot()) return; son.clic(); versAccueil(); });
   $('refaire').addEventListener('click', function () { if (tropTot()) return; son.clic(); lancer(iM); });

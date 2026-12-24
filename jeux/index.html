@@ -3,11 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jeux</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<title>Jeux pour apprendre en jouant</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="86 jeux en français pour apprendre en jouant : un petit choix pour commencer, une recherche et un tri par thème.">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="retour.js"></script>
+<noscript><style>.debut { display: none; }</style></noscript>
 <style>
+@font-face { font-family: "Baloo 2"; font-weight: 400 800; font-display: swap; src: url(../ile-des-jeux/lib/baloo2-latin.woff2) format("woff2"); }
 :root { --encre: #1d2340; --papier: #fff8ec; --or: #f6c85f; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #eef1fb; color: var(--encre); font-family: "Baloo 2", "Space Grotesk", system-ui, sans-serif; }
@@ -18,7 +22,7 @@ nav { display: flex; gap: 8px; }
 nav a { display: flex; align-items: center; min-height: 46px; padding: 0 18px; border: 3px solid transparent; border-radius: 16px; background: #fff; color: inherit;
   font-size: 18px; font-weight: 800; text-decoration: none; }
 nav a[aria-current="page"] { background: var(--or); border-color: var(--encre); }
-p.dit { margin: 0 0 18px; font-size: 18px; }
+p.dit { margin: 0 0 18px; font-size: 18px; line-height: 1.3; }
 ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
 a.jeu { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 20px; background: var(--papier); color: inherit;
   text-decoration: none; box-shadow: 0 6px 20px rgba(29, 35, 64, .14); }
@@ -36,442 +40,533 @@ a.jeu span { display: block; padding: 4px 14px 14px; line-height: 1.3; }
 .tri button[aria-pressed="true"] { border-color: var(--encre); background: var(--or); }
 .tri button:focus-visible { outline: 3px solid var(--encre); outline-offset: 2px; }
 a.jeu[style] { border-top: 7px solid var(--c); }
-li[hidden] { display: none; }
+li[hidden], [hidden] { display: none !important; }
+h2 { margin: 0; font-size: 25px; line-height: 1.1; }
+.tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 12px; scroll-margin-top: 12px; }
+.debut { margin: 0 0 24px; padding: 14px; border-radius: 22px; background: #fff; min-height: 330px; }      /* sa place est gardée d'avance : la liste ne saute pas, et ses images attendent leur tour */
+.debut ol { grid-template-columns: repeat(4, 1fr); }
+.ages { display: flex; gap: 8px; }
+.ages button { min-height: 48px; padding: 0 20px; border: 3px solid var(--encre); border-radius: 16px; background: #fff; color: inherit; font: inherit; font-size: 20px; font-weight: 800; cursor: pointer; }
+.ages button[aria-pressed="true"] { background: var(--or); }
+.ages button:focus-visible, .ecoute:focus-visible, .cherche input:focus-visible { outline: 3px solid var(--encre); outline-offset: 2px; }
+.cherche { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
+.cherche input { width: 240px; min-width: 0; min-height: 48px; padding: 0 14px; border: 3px solid var(--encre); border-radius: 16px; background: #fff; color: inherit; font: inherit; font-weight: 600; }
+.cherche input::placeholder { color: #5b6284; opacity: 1; }
+.trouve { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
+.trouve:empty { display: none; }
+li { position: relative; }
+.ecoute { position: absolute; right: 6px; top: 12px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 3px solid var(--encre); border-radius: 50%; background: var(--papier); color: var(--encre); cursor: pointer; }
+@media (max-width: 700px) {
+  ol, .debut ol { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .debut { min-height: 660px; padding: 12px; }
+  a.jeu b { padding: 8px 10px 0; font-size: 18px; } a.jeu span { padding: 3px 10px 12px; font-size: 15px; line-height: 1.25; }
+  .cherche { flex: 1 1 100%; } .cherche input { flex: 1; }
+}
 @media (max-width: 480px) { .tri button { flex: 1 1 calc(50% - 4px); padding: 0 10px; font-size: 16px; line-height: 1.1; text-align: left; } .tri button i { flex: none; } }
 </style>
 </head>
 <body>
 <main>
-<header><h1>Jeux</h1><nav aria-label="Jeux"><a href="./" aria-current="page">Toute l&#x27;année</a><a href="noel.html">Noël</a></nav></header>
-<p class="dit">Tous les jeux et supports des enfants au même endroit.</p>
+<header><h1>Jeux</h1><nav aria-label="Jeux"><a href="./" aria-current="page">Toute l&#x27;année</a><a href="noel.html">Noël</a></nav><span id="qui"></span></header>
+<script>if (window.Joueurs) Joueurs.pastille(document.getElementById('qui'));</script>
+<p class="dit">86 jeux pour apprendre. Choisis ton personnage et ton âge : chaque jeu s’ouvre à ton niveau.</p>
+<section class="debut" aria-labelledby="titre-debut">
+  <div class="tete"><h2 id="titre-debut">Pour commencer</h2><div class="ages" role="group" aria-label="Quel âge ?"></div></div>
+  <ol></ol>
+</section>
+<div class="tete" id="tous"><h2>Tous les jeux</h2><label class="cherche" hidden><span>Chercher</span><input type="search" autocomplete="off" enterkeyhint="search" placeholder="chat, heure, piano…"></label></div>
 <div class="tri" role="group" aria-label="Choisir une sorte de jeux" hidden></div>
-<ol>
+<p class="trouve" role="status"></p>
+<ol id="liste">
   <li><a class="jeu" href="../ile-des-jeux/">
-    <img src="apercus/ile-des-jeux.jpg" alt="" width="640" height="360">
+    <img src="apercus/ile-des-jeux.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>L&#x27;île des jeux</b>
     <span>Tous les jeux sur une île en 3D : tourne-la, touche un lieu et envole-toi vers le jeu.</span>
   </a></li>
   <li><a class="jeu" href="../academia/">
-    <img src="apercus/academia.jpg" alt="" width="640" height="360">
+    <img src="apercus/academia.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Académia</b>
     <span>Un village, des compagnons, et des Ombres à consoler en répondant juste.</span>
   </a></li>
   <li><a class="jeu" href="../ile-aux-mots/">
-    <img src="apercus/ile-aux-mots.jpg" alt="" width="640" height="360">
+    <img src="apercus/ile-aux-mots.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>L&#x27;Île aux Mots</b>
     <span>Des jeux parlés pour apprendre l&#x27;anglais, l&#x27;allemand, le luxembourgeois et le chinois.</span>
   </a></li>
   <li><a class="jeu" href="../cartes/">
-    <img src="apercus/cartes.jpg" alt="" width="640" height="360">
+    <img src="apercus/cartes.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Cartes des sciences</b>
     <span>Des cartes à gagner sur les animaux, l&#x27;espace et les savants : un défi, un duel de calcul, des paires.</span>
   </a></li>
   <li><a class="jeu" href="../calendriers-avent/">
-    <img src="apercus/vaisseau.jpg" alt="" width="640" height="360">
+    <img src="apercus/vaisseau.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Calendriers de l&#x27;avent</b>
     <span>Du 1er au 24 décembre, une fenêtre par jour : un mot en cinq langues et les jeux derrière.</span>
   </a></li>
   <li><a class="jeu" href="../partitions/">
-    <img src="apercus/partitions.jpg" alt="" width="640" height="360">
+    <img src="apercus/partitions.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Partitions de piano</b>
     <span>Les chansons connues en dix niveaux, des premières notes au concert : on écoute, on joue, on gagne des points.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-couleurs/">
-    <img src="apercus/jeu-couleurs.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-couleurs.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le labo des couleurs</b>
     <span>Mélanger la peinture avec Léon le caméléon, puis découvrir que la lumière se mélange autrement.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-patisserie/">
-    <img src="apercus/jeu-patisserie.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-patisserie.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La petite pâtisserie</b>
     <span>Verser, peser, couper en parts : mesurer et partager pour remplir la vitrine de gâteaux.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-circuits/">
-    <img src="apercus/jeu-circuits.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-circuits.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>L&#x27;atelier des guirlandes</b>
     <span>Relier piles, fils et ampoules pour faire passer le courant et illuminer le jardin.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-train/">
-    <img src="apercus/jeu-train.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-train.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le petit train des nombres</b>
     <span>Ranger les wagons, compléter à 10, puis charger des groupes égaux : dizaines et tables.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-lettres/">
-    <img src="apercus/jeu-lettres.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-lettres.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>L&#x27;école des lettres</b>
     <span>Tracer au doigt les lignes, les chiffres et les lettres, puis les lettres attachées.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-corps/">
-    <img src="apercus/jeu-corps.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-corps.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Mon corps, quelle machine !</b>
     <span>Les cinq sens, le squelette, le cœur, les poumons et le voyage des aliments.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-planetes/">
-    <img src="apercus/jeu-planetes.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-planetes.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Mission planètes</b>
     <span>Piloter une fusée dans le Système solaire : ranger les planètes, jouer avec la gravité, le jour, la nuit et la Lune.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-codes/">
-    <img src="apercus/jeu-codes.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-codes.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>L&#x27;agence des codes secrets</b>
     <span>Suites, intrus et coffres à images, puis messages codés, morse et codes à deviner avec des indices.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-foret/">
-    <img src="apercus/jeu-foret.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-foret.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Les détectives de la forêt</b>
     <span>Retrouver les animaux à la loupe, lire les empreintes et comprendre qui mange qui, au fil des saisons.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-ponts/">
-    <img src="apercus/jeu-ponts.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-ponts.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Les bâtisseurs de ponts</b>
     <span>Planches, blocs et balances, puis poutres et triangles : construire des ponts qui tiennent.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-3d-ocean/">
-    <img src="apercus/jeu-3d-ocean.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-3d-ocean.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La grande plongée</b>
     <span>Piloter un sous-marin en 3D de la surface jusqu&#x27;aux abysses et photographier les animaux de l&#x27;océan.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-3d-dinos/">
-    <img src="apercus/jeu-3d-dinos.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-3d-dinos.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le musée des dinosaures</b>
     <span>Remonter de grands squelettes en 3D, fouiller au pinceau, comparer les tailles et voir les dinosaures reprendre vie.</span>
   </a></li>
+  <li><a class="jeu" href="../jeu-3d-sentier/">
+    <img src="apercus/jeu-3d-sentier.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le sentier des calculs</b>
+    <span>Sauter d&#x27;île en île en 3D avec son personnage : des calculs qui suivent ce que l&#x27;on sait déjà, de 3 à 12 ans.</span>
+  </a></li>
   <li><a class="jeu" href="../jeu-3d-cubes/">
-    <img src="apercus/jeu-3d-cubes.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-3d-cubes.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Les cubes de l&#x27;architecte</b>
     <span>Poser des cubes en 3D : recopier, compter, puis construire d&#x27;après les vues, les ombres et les patrons.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-echecs/">
-    <img src="apercus/jeu-echecs.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-echecs.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le royaume des échecs</b>
     <span>Apprendre les échecs pièce par pièce, résoudre des mats en un coup, puis jouer une vraie partie.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-robot/">
-    <img src="apercus/jeu-robot.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-robot.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le robot explorateur</b>
     <span>Programmer un petit robot avec des blocs : flèches, boucles, conditions et chasse au bogue.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-anglais/">
-    <img src="apercus/jeu-anglais.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-anglais.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Hello ! Le voyage en ballon</b>
     <span>Premiers mots d&#x27;anglais en montgolfière : écouter, toucher, puis lire, écrire et faire de petites phrases.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-engrenages/">
-    <img src="apercus/jeu-engrenages.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-engrenages.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>L&#x27;atelier des engrenages</b>
     <span>Réparer de drôles de machines : roues dentées, sens et vitesse, puis leviers, poulies et plan incliné.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-potager/">
-    <img src="apercus/jeu-potager.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-potager.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le potager des saisons</b>
     <span>Semer, arroser et récolter, puis faire de vraies expériences : germination, besoins des plantes, pollinisation.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-meteo/">
-    <img src="apercus/jeu-meteo.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-meteo.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La station météo</b>
     <span>Faire la pluie et le beau temps, puis lire thermomètre et girouette, faire tourner le cycle de l&#x27;eau et présenter le bulletin.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-3d-volcan/">
-    <img src="apercus/jeu-3d-volcan.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-3d-volcan.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le volcan et le cœur de la Terre</b>
     <span>Une île volcanique en 3D à couper en deux, faire entrer en éruption, puis descendre jusqu&#x27;au noyau de la Terre.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-histoire/">
-    <img src="apercus/jeu-histoire.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-histoire.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La machine à remonter le temps</b>
     <span>Voyager dans six époques, de la Préhistoire aux premiers trains : objets cachés, intrus, frise et inventions.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-lumiere/">
-    <img src="apercus/jeu-lumiere.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-lumiere.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le phare et les ombres</b>
     <span>Jouer avec les ombres, guider un rayon avec des miroirs, lire un cadran solaire et séparer les couleurs avec un prisme.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-gardiens/">
-    <img src="apercus/jeu-gardiens.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-gardiens.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Les gardiens de la planète</b>
     <span>Trier, éteindre, nettoyer la plage, puis choisir ses énergies et ses trajets : la ville grise redevient verte.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-chinois/">
-    <img src="apercus/jeu-chinois.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-chinois.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le pinceau du panda</b>
     <span>Écrire en chinois : les huit gestes du pinceau, 60 caractères dans le bon ordre des traits, les tons et les premiers mots.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-emotions/">
-    <img src="apercus/jeu-emotions.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-emotions.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le pays des émotions</b>
     <span>Reconnaître la joie, la colère ou la peur, composer des visages, mesurer une émotion et trouver ce qui aide à se calmer.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-formes/">
-    <img src="apercus/jeu-formes.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-formes.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>L&#x27;atelier des formes</b>
     <span>Encastrer rond, carré et triangle, construire maison et fusée, puis relever 14 tangrams, des pavages, périmètres et aires.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-3d-safari/">
-    <img src="apercus/jeu-3d-safari.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-3d-safari.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le grand safari</b>
     <span>En jeep dans quatre milieux en 3D : photographier les animaux, puis découvrir leurs adaptations, leurs repas et leurs empreintes.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-ecriture/">
-    <img src="apercus/jeu-ecriture.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-ecriture.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Mon cahier d&#x27;écriture</b>
     <span>Écrire pour de vrai sur des lignes de cahier : traits et capitales, puis lettres attachées, mots, phrases et dictée.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-route/">
-    <img src="apercus/jeu-route.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-route.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le chemin de l&#x27;école</b>
     <span>Traverser, lire les panneaux, rouler à vélo : la sécurité routière sans jamais d&#x27;accident.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-pixel/">
-    <img src="apercus/jeu-pixel.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-pixel.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>L&#x27;atelier des mosaïques</b>
     <span>Case par case : copier un modèle, lire un dessin codé, faire une symétrie, agrandir.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-monnaie/">
-    <img src="apercus/jeu-monnaie.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-monnaie.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La tirelire et la petite épicerie</b>
     <span>Compter, payer le compte juste, rendre la monnaie : les pièces et les billets en euros.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-solfege/">
-    <img src="apercus/jeu-solfege.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-solfege.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Les oiseaux sur le fil</b>
     <span>Lire la musique : aigu ou grave, les notes sur la portée, les durées, jouer une mélodie.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-3d-globe/">
-    <img src="apercus/jeu-3d-globe.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-3d-globe.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le globe des explorateurs</b>
     <span>Un globe en 3D à faire tourner : continents, océans, pays, jour et nuit, saisons.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-lecture/">
-    <img src="apercus/jeu-lecture.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-lecture.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La fabrique des syllabes</b>
     <span>Apprendre à lire : les lettres et leurs sons, les syllabes, les sons ou, on, an, ch, puis des phrases.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-tables/">
-    <img src="apercus/jeu-tables.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-tables.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>L&#x27;école des petits sorciers</b>
     <span>Compter et doubler à 4 ans ; comprendre puis retenir les tables de multiplication à 7 ans.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-matiere/">
-    <img src="apercus/jeu-matiere.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-matiere.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le labo des petits savants</b>
     <span>Des expériences : ça flotte ou ça coule, les aimants, la glace qui fond, l&#x27;eau qui bout, les mélanges.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-calendrier/">
-    <img src="apercus/jeu-calendrier.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-calendrier.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La ronde du temps</b>
     <span>Le matin et le soir, les jours, les mois, lire un calendrier, les saisons et pourquoi elles changent.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-logique/">
-    <img src="apercus/jeu-logique.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-logique.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le jardin des énigmes</b>
     <span>Des casse-tête de logique : grilles d&#x27;animaux, labyrinthes à clés, suites, qui habite où, pesées.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-3d-fusee/">
-    <img src="apercus/jeu-3d-fusee.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-3d-fusee.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Mission fusée</b>
     <span>En 3D : construire la fusée, décoller, rejoindre la station spatiale et se poser sur la Lune.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-3d-chateau/">
-    <img src="apercus/jeu-3d-chateau.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-3d-chateau.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le château fort</b>
     <span>En 3D : visiter un château du Moyen Âge, le construire, connaître ses habitants et le défendre.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-sante/">
-    <img src="apercus/jeu-sante.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-sante.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Les petits docteurs</b>
     <span>Prendre soin de soi : se laver les mains, les dents, dormir, bien manger, le soleil, les petits bobos, appeler les secours.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-grammaire/">
-    <img src="apercus/jeu-grammaire.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-grammaire.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le cirque des mots</b>
     <span>Grammaire : un ou une, le pluriel, les rimes, puis le verbe, le sujet, les accords et la conjugaison.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-france/">
-    <img src="apercus/jeu-france.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-france.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le tour de France des explorateurs</b>
     <span>La carte de France : mers, montagnes, fleuves, villes, régions, monuments et outre-mer.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-ferme/">
-    <img src="apercus/jeu-ferme.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-ferme.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La ferme des quatre saisons</b>
     <span>Les animaux et leurs petits, d&#x27;où viennent le pain, le lait et le fromage, les récoltes au fil des saisons.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-metiers/">
-    <img src="apercus/jeu-metiers.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-metiers.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La ville des métiers</b>
     <span>Douze métiers, leurs outils et leurs lieux : qui fait quoi, qui a besoin de qui, du blé au pain.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-3d-abeilles/">
-    <img src="apercus/jeu-3d-abeilles.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-3d-abeilles.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La ruche en 3D</b>
     <span>Vole de fleur en fleur et entre dans la ruche : nectar, pollen, reine, alvéoles, miel et danse des abeilles.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-orthographe/">
-    <img src="apercus/jeu-orthographe.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-orthographe.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La chasse aux mots</b>
     <span>Les lettres, les syllabes et l&#x27;orthographe avec Pépin l&#x27;écureuil : o, au, eau, lettres muettes, a ou à, et ou est.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-3d-corps/">
-    <img src="apercus/jeu-3d-corps.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-3d-corps.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le voyage dans le corps</b>
     <span>En sous-marin dans un corps en 3D : le cœur, le sang, les poumons, la digestion, les os, les muscles et les défenses.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-cuisine/">
-    <img src="apercus/jeu-cuisine.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-cuisine.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Les petits chefs du monde</b>
     <span>Fruits, légumes et recettes en images, puis les plats de dix pays sur la carte, les mesures et les quantités à doubler.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-tresor/">
-    <img src="apercus/jeu-tresor.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-tresor.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La carte au trésor</b>
     <span>Lire un plan, suivre la boussole et déchiffrer les cartes pour retrouver les trésors de l&#x27;archipel.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-moulin/">
-    <img src="apercus/jeu-moulin.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-moulin.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le moulin à mots</b>
     <span>Taper les syllabes, chasser les sons et les rimes, puis remettre lettres et mots en ordre au moulin.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-histoires/">
-    <img src="apercus/jeu-histoires.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-histoires.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La fabrique d&#x27;histoires</b>
     <span>Écouter, lire et remettre en ordre douze histoires rigolotes, puis inventer les siennes et les garder.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-artistes/">
-    <img src="apercus/jeu-artistes.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-artistes.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>L&#x27;atelier des artistes</b>
     <span>Peindre par points, coller des papiers, jouer avec l&#x27;ombre et le portrait, puis exposer ses tableaux.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-mesures/">
-    <img src="apercus/jeu-mesures.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-mesures.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>L&#x27;atelier des mesures</b>
     <span>Mesurer, peser et verser avec Bricole le castor : règle, balance, verres gradués et mètre ruban à manipuler.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-ludotheque/">
-    <img src="apercus/jeu-ludotheque.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-ludotheque.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La ludothèque</b>
     <span>Neuf jeux de société de toujours, à deux sur la tablette ou contre un adversaire gentil ou réfléchi.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-fractions/">
-    <img src="apercus/jeu-fractions.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-fractions.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La pizzeria des fractions</b>
     <span>Couper, partager et servir pizzas et gâteaux avec Pipo le souriceau : moitiés, tiers, quarts, fractions.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-rythmes/">
-    <img src="apercus/jeu-rythmes.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-rythmes.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le carnaval des rythmes</b>
     <span>Taper, écouter et compter avec Samba le perroquet : pulsation, noires, croches et boucle de fanfare.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-pompiers/">
-    <img src="apercus/jeu-pompiers.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-pompiers.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La caserne des pompiers</b>
     <span>Avec Pimpon le dalmatien, apprendre les bons réflexes : dangers de la maison, 18 et 112, évacuation.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-hasard/">
-    <img src="apercus/jeu-hasard.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-hasard.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La fête foraine du hasard</b>
     <span>Chez Pompon le lapin forain : trier, compter, construire des diagrammes et apprivoiser le hasard.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-aeroport/">
-    <img src="apercus/jeu-aeroport.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-aeroport.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>L&#x27;aéroport des petits pilotes</b>
     <span>Avec Pilou le manchot pilote, découvrir l&#x27;air, les ailes, la montgolfière et la tour de contrôle.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-olympiades/">
-    <img src="apercus/jeu-olympiades.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-olympiades.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Les olympiades des animaux</b>
     <span>Courir, sauter, lancer et jouer franc jeu avec Bondi la grenouille : le sport et l&#x27;esprit olympique.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-studio/">
-    <img src="apercus/jeu-studio.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-studio.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le studio de dessin animé</b>
     <span>Avec Grigri, fabriquer un dessin animé image par image : poses, bruitages, et son film à la fin.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-maison/">
-    <img src="apercus/jeu-maison.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-maison.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La maison des grands</b>
     <span>Habiller Noé, mettre la table, faire ses lacets, préparer son cartable : devenir grand, puis essayer en vrai.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-calcul/">
-    <img src="apercus/jeu-calcul.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-calcul.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La course des dragons</b>
     <span>Élever un petit dragon qui grandit et vole plus loin à chaque calcul réussi : les ruses du calcul mental.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-dessin/">
-    <img src="apercus/jeu-dessin.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-dessin.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>J&#x27;apprends à dessiner</b>
     <span>Apprendre vraiment à dessiner, au doigt ou au stylet, étape par étape : chat, voiture, renard, dinosaure.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-internet/">
-    <img src="apercus/jeu-internet.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-internet.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>L&#x27;internet malin</b>
     <span>Comprendre comment voyagent les messages et apprendre les bons réflexes en ligne avec la chouette facteur.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-microscope/">
-    <img src="apercus/jeu-microscope.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-microscope.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le microscope magique</b>
     <span>Plonger du visible vers l&#x27;invisible : une feuille et ses cellules, une goutte de mare et ses habitants.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-metro/">
-    <img src="apercus/jeu-metro.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-metro.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le métro des explorateurs</b>
     <span>Avec Pistache la taupe, lire le plan, compter les arrêts et trouver le plus court chemin en métro.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-3d-chantier/">
-    <img src="apercus/jeu-3d-chantier.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-3d-chantier.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le grand chantier en 3D</b>
     <span>Construire une école de la terre nue jusqu&#x27;au toit : pelleteuse, grue, levier, rampe et poulie.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-3d-egypte/">
-    <img src="apercus/jeu-3d-egypte.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-3d-egypte.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Les secrets de la pyramide</b>
     <span>L&#x27;Égypte ancienne en 3D : le Nil et ses champs, le chantier d&#x27;une pyramide, le scribe, un tombeau peint.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-allemand/">
-    <img src="apercus/jeu-allemand.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-allemand.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Guten Tag ! Le petit train de la forêt</b>
     <span>Les premiers mots d&#x27;allemand en petit train : écouter et charger les wagons, der die das, petits dialogues.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-espagnol/">
-    <img src="apercus/jeu-espagnol.jpg" alt="" width="640" height="360" loading="lazy">
+    <img src="apercus/jeu-espagnol.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>¡Hola! La fiesta des mots</b>
     <span>Faire la fête avec Luz la luciole et découvrir ses premiers mots d&#x27;espagnol, à 4 ans comme à 7 ans.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-poste/">
+    <img src="apercus/jeu-poste.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>La poste des petits facteurs</b>
+    <span>Avec Plume le pigeon facteur, trier le courrier, coller les timbres et écrire sa vraie lettre.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-melodies/">
+    <img src="apercus/jeu-melodies.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>La boîte à mélodies</b>
+    <span>Réparer la boîte à musique de Picot à l&#x27;oreille, puis inventer ses propres mélodies.</span>
   </a></li>
 </ol>
 </main>
 <script src="../ile-des-jeux/jeux.js"></script>
 <script>
-/* Les tuiles se trient par quartier, comme sur l'île (les quartiers viennent de ile-des-jeux/jeux.js : rien à écrire ici
-   quand un jeu arrive). Les derniers jeux ouverts sont gardés à part. Sans script, toutes les tuiles restent là. */
+/* Le tri, la recherche, le petit choix pour commencer et la voix. Les quartiers, les jeux de départ et les jeux de Noël viennent
+   de ile-des-jeux/jeux.js : rien à écrire ici quand un jeu arrive. Sans script, toutes les tuiles restent là. */
 (function () {
-  var D = window.ILE_DES_JEUX, barre = document.querySelector('.tri'), liste = document.querySelector('ol');
-  if (!D || !barre) return;
+  var D = window.ILE_DES_JEUX, barre = document.querySelector('.tri'), liste = document.getElementById('liste');
+  if (!D || !barre) { document.querySelector('.debut').hidden = true; return; }
   function lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function garder(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* tant pis */ } }
-  var quartier = {}, couleur = {}, boutons = {};
-  D.jeux.forEach(function (j) { quartier[j.dossier] = j.quartier; });
-  D.quartiers.forEach(function (q) { couleur[q.id] = q.couleur; });
-  var tuiles = [].map.call(liste.children, function (li) {
-    var a = li.querySelector('a.jeu'), d = a.getAttribute('href').replace(/^\.\.\//, '').replace(/\/$/, '');
-    if (couleur[quartier[d]]) a.style.setProperty('--c', couleur[quartier[d]]);
+  function sansAccent(t) { t = t.toLowerCase().replace(/œ/g, 'oe').replace(/[’']/g, ' '); return t.normalize ? t.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : t; }
+  function creer(balise, classe, texte) { var e = document.createElement(balise); if (classe) e.className = classe; if (texte) e.textContent = texte; return e; }
+  var parDossier = {}, quartiers = {}, boutons = {}, tri = 'tout', trouve = document.querySelector('.trouve'), champ = document.querySelector('.cherche input');
+  D.jeux.forEach(function (j) { parDossier[j.dossier] = j; });
+  D.quartiers.forEach(function (q) { quartiers[q.id] = q; });
+  function derniers() { var v = lire('jeux-derniers', []); return Array.isArray(v) ? v : []; }
+
+  /* La voix, pour qui ne lit pas encore : un bouton par tuile dit le titre et la phrase. */
+  var parle = false;
+  try { parle = !!window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function'; } catch (e) { /* pas de voix */ }
+  function dire(texte) {
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) { /* on lit */ }
+  }
+  if (parle) window.addEventListener('pagehide', function () { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } });
+  var HAUT_PARLEUR = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3.5 9.5h3.6L12 5.4v13.2l-4.9-4.1H3.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.6a7.6 7.6 0 0 1 0 10.8"/></g></svg>';
+
+  /* Une tuile : sa couleur, sa voix, et ce qu'on retient quand on l'ouvre (`debut` : elle est dans « Pour commencer »). */
+  function equiper(li, debut) {
+    var a = li.querySelector('a.jeu'), d = a.getAttribute('href').replace(/^\.\.\//, '').replace(/\/$/, ''), j = parDossier[d];
+    var titre = a.querySelector('b').textContent, phrase = a.querySelector('span').textContent;
+    if (j) a.style.setProperty('--c', quartiers[j.quartier].couleur);
     a.addEventListener('click', function () {
       garder('jeux-derniers', [d].concat(derniers().filter(function (x) { return x !== d; })).slice(0, 9));
+      if (window.RETOUR) RETOUR.noter('sommaire', d, debut);
     });
-    return {li: li, dossier: d};
+    if (parle) {
+      var b = creer('button', 'ecoute');
+      b.type = 'button'; b.innerHTML = HAUT_PARLEUR; b.tabIndex = -1;      /* au clavier, on va de jeu en jeu ; un lecteur d'écran lit déjà la tuile */
+      b.setAttribute('aria-label', 'Écouter : ' + titre);
+      b.addEventListener('click', function () { dire(titre + '. ' + phrase); });
+      li.appendChild(b);
+    }
+    return {li: li, dossier: d, quartier: j ? j.quartier : '', mots: sansAccent(titre + ' ' + phrase + ' ' + (j ? quartiers[j.quartier].nom + ' ' + (D.lieux[j.lieu] || '') : ''))};
+  }
+  function tuile(j) {
+    var li = creer('li'), a = creer('a', 'jeu'), img = creer('img');
+    a.href = '../' + j.dossier + '/';
+    img.loading = 'lazy'; img.alt = ''; img.width = 640; img.height = 360; img.src = j.apercu || 'apercus/' + j.dossier + '.jpg';
+    a.appendChild(img); a.appendChild(creer('b', '', j.titre)); a.appendChild(creer('span', '', j.texte));
+    li.appendChild(a);
+    return li;
+  }
+  var tuiles = [].map.call(liste.children, function (li) { return equiper(li); }), ici = {};
+  tuiles.forEach(function (t) { ici[t.dossier] = 1; });
+  /* les jeux de la page Noël : on ne les montre ici que si on les cherche, ou parmi les derniers ouverts */
+  D.jeux.forEach(function (j) {
+    if (ici[j.dossier]) return;
+    var li = tuile(j), t;
+    liste.appendChild(li); t = equiper(li); t.ailleurs = true; tuiles.push(t);
   });
-  function derniers() { var v = lire('jeux-derniers', []); return Array.isArray(v) ? v : []; }
-  function choisir(id) {
-    if (!boutons[id]) id = 'tout';
-    var vus = derniers(), ordre = tuiles;
-    if (id === 'derniers') ordre = tuiles.slice().sort(function (a, b) { return vus.indexOf(a.dossier) - vus.indexOf(b.dossier); });
+
+  /* ----- le tri et la recherche ----- */
+  function montrer() {
+    var vus = derniers(), mots = sansAccent(champ.value).split(/\s+/).filter(Boolean), ordre = tuiles, n = 0;
+    if (tri === 'derniers' && !mots.length) ordre = tuiles.slice().sort(function (a, b) { return vus.indexOf(a.dossier) - vus.indexOf(b.dossier); });
     ordre.forEach(function (t) {
-      t.li.hidden = !(id === 'tout' || (id === 'derniers' ? vus.indexOf(t.dossier) >= 0 : quartier[t.dossier] === id));
+      var oui = mots.length ? mots.every(function (m) { return (' ' + t.mots).indexOf(' ' + m.replace(/(.{3})[sx]$/, '$1')) >= 0; })     /* on cherche dans tous les jeux, au début des mots */
+        : tri === 'derniers' ? vus.indexOf(t.dossier) >= 0 : !t.ailleurs && (tri === 'tout' || t.quartier === tri);
+      t.li.hidden = !oui;
+      if (oui) n++;
       liste.appendChild(t.li);
     });
-    Object.keys(boutons).forEach(function (k) { boutons[k].setAttribute('aria-pressed', String(k === id)); });
-    garder('jeux-tri', id);
+    Object.keys(boutons).forEach(function (k) { boutons[k].setAttribute('aria-pressed', String(!mots.length && k === tri)); });
+    trouve.textContent = !mots.length ? '' : n ? n + (n > 1 ? ' jeux trouvés.' : ' jeu trouvé.') : 'Aucun jeu trouvé. Essaie un autre mot, ou choisis un thème.';
+  }
+  function choisir(id) {
+    tri = boutons[id] ? id : 'tout';
+    champ.value = '';
+    montrer();
+    garder('jeux-tri', tri);
   }
   function bouton(id, nom, c) {
-    var b = document.createElement('button'), i = document.createElement('i');
+    var b = creer('button'), i = creer('i');
     b.type = 'button';
     if (c) i.style.setProperty('--c', c);
     b.appendChild(i); b.appendChild(document.createTextNode(nom));
@@ -482,7 +577,41 @@ li[hidden] { display: none; }
   if (derniers().length) bouton('derniers', 'Mes derniers jeux', '#f6c85f');
   D.quartiers.forEach(function (q) { bouton(q.id, q.nom, q.couleur); });
   barre.hidden = false;
+  champ.parentNode.hidden = false;
+  champ.addEventListener('input', montrer);
+  champ.addEventListener('keydown', function (e) { if (e.key === 'Enter') champ.blur(); });      /* sur un téléphone, le clavier se range et montre les jeux */
+  champ.value = '';
   choisir(lire('jeux-tri', 'tout'));
+
+  /* ----- pour commencer : quatre jeux sûrs par âge ----- */
+  var debut = document.querySelector('.debut'), choix = debut.querySelector('ol'), ages = debut.querySelector('.ages');
+  function pourAge(age, liste) {
+    choix.textContent = '';
+    (liste || D.depart[age]).forEach(function (d) { if (parDossier[d]) { var li = tuile(parDossier[d]); li.querySelector('img').loading = 'eager'; li.querySelector('img').fetchPriority = 'high'; choix.appendChild(li); equiper(li, true); } });
+  }
+  if (D.depart) {
+    // l'âge est celui du joueur ; tant que personne n'est inscrit, on mélange des jeux pour les petits et pour les grands
+    var joueur = window.Joueurs && Joueurs.possible && Joueurs.actif(), force = (/[?&]age=([47])\b/.exec(location.search) || [])[1];
+    ages.hidden = true;
+    if (!joueur && !force) D.depart[4] = [0, 1].reduce(function (l, n) { return l.concat(D.depart[4][n], D.depart[7][n]); }, []);
+    var a = force || (joueur ? Joueurs.palier(joueur) : '4'), joues = joueur && !force ? derniers().filter(function (d) { return parDossier[d]; }) : [], suite;
+    if (joueur) document.querySelector('p.dit').textContent = joueur.nom + ', chaque jeu s’ouvre à ton niveau. Une réussite nouvelle rapporte des points.';
+    if (joues.length) {      // un joueur qui revient : ses deux derniers jeux, puis deux qu'il n'a pas encore ouverts
+      suite = D.depart[a].slice(); suite.splice(1, 0, 'jeu-3d-sentier'); suite = suite.filter(function (d) { return joues.indexOf(d) < 0; });
+      if (suite.length < 2) suite = suite.concat(D.jeux.map(function (j) { return j.dossier; }).filter(function (d) { return ici[d] && joues.indexOf(d) < 0 && suite.indexOf(d) < 0; }));
+      document.getElementById('titre-debut').textContent = 'On continue ?';
+      pourAge(a, joues.slice(0, 2).concat(suite).slice(0, 4));
+    } else pourAge(a);
+  } else debut.hidden = true;
+
+  /* ----- de retour d'un jeu : la page se rouvre sur sa tuile ----- */
+  var venu = window.RETOUR && RETOUR.venu();
+  if (venu && venu.de === 'sommaire' && !venu.liste) tuiles.forEach(function (t) {
+    if (t.dossier !== venu.dossier || t.li.hidden) return;
+    t.li.scrollIntoView({block: 'center'});
+    t.li.querySelector('a').focus({preventScroll: true});
+  });
+  else if (location.hash === '#tous') document.getElementById('tous').scrollIntoView();
 })();
 </script>
 </body>

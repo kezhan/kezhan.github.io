@@ -120,7 +120,7 @@
     document.body.dataset.ecran = nom;
     ['accueil', 'caserne', 'jeu', 'fete'].forEach(function (k) { $('#' + k).hidden = k !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#redire').hidden = nom !== 'jeu';
+    $('#redire').hidden = nom !== 'jeu' && (age !== 4 || nom === 'accueil');   // à 4 ans, la carte et la fête se réécoutent aussi
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
@@ -132,12 +132,14 @@
     [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + M.MISSIONS[a].length; });
     montrer('accueil');
   }
+  var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
+  function direHors(t) { hors = t; dire(t); }
   function choisirAge(a) {
     age = a; missions = M.MISSIONS[a]; document.body.dataset.age = a;
-    caserne();
-    dire(memo.fait[age].length ? 'Choisis une mission.' : 'Bienvenue à la caserne\u00a0! Je suis Pimpon. Touche la première mission.');
+    caserne(null, true);
+    direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis une mission.') : 'Bienvenue à la caserne\u00a0! Je suis Pimpon. Touche la première mission.');
   }
-  function caserne(nouveau) {
+  function caserne(nouveau, muet) {
     toutArreter(); jeu.d = null;
     var prochain = -1, g = grade();
     missions.forEach(function (m, i) { if (prochain < 0 && !estFait(m)) prochain = i; });
@@ -151,6 +153,7 @@
     $('#missions').dataset.n = missions.length;
     $('#grade').innerHTML = '<span class="galons" aria-hidden="true">' + [0, 1, 2, 3].map(function (x) { return '<i' + (x < g.rang ? ' class="or"' : '') + '></i>'; }).join('') + '</span><b>' + g.nom + '</b> · ' + memo.fait[age].length + ' / ' + missions.length;
     montrer('caserne');
+    hors = prochain < 0 ? 'Tout est réussi\u00a0! Choisis une mission pour rejouer.' : 'Touche la mission qui bouge.'; if (age === 4 && !muet) dire(hors);
     var b = $('#missions .prochain') || $('#missions .mission'); if (b) b.focus({ preventScroll: true });
   }
 
@@ -185,7 +188,7 @@
     if (jeu.gagnee) return;
     jeu.gagnee = true; jeu.bloque = false; sons.oui(); humeur('joie');
     if (elt && elt.getBoundingClientRect) { var r = elt.getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + r.height / 2, 14); }
-    poser(jeu.d.savoir, 'su');
+    poser(jeu.d.savoir, 'su', jeu.d.savoir + (age === 4 ? ' Touche la flèche pour continuer.' : ''));
     btnSuite.hidden = false; btnSuite.focus({ preventScroll: true });
   }
   function suite() { if (!jeu.gagnee) return; jeu.i++; if (jeu.i >= jeu.m.manches.length) feter(); else manche(); }
@@ -569,7 +572,7 @@
     montrer('fete');
     sons.bravo();
     var r = $('#fete .carton').getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + 40, 26);
-    dire('Bravo\u00a0! ' + titre + (promu ? ' Tu deviens ' + g.nom + '\u00a0!' : '') + ' À retenir\u00a0: ' + m.retenir + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0!' : ''));
+    direHors('Bravo\u00a0! ' + titre + (promu ? ' Tu deviens ' + g.nom + '\u00a0!' : '') + ' À retenir\u00a0: ' + m.retenir + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0!' : '') + (age === 4 && suivant >= 0 ? ' Touche le bouton rouge pour continuer.' : ''));
     if ($('#suivant')) $('#suivant').addEventListener('click', function () { audio(); lancer(suivant); });
     $('#encore').addEventListener('click', function () { audio(); lancer(jeu.k); });
     $('#versCaserne').addEventListener('click', function () { audio(); caserne(m.id); });
@@ -581,7 +584,10 @@
   $('#age7').addEventListener('click', function () { audio(); choisirAge(7); });
   $('#missions').addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.mission'); if (!b || b.disabled) return; audio(); lancer(+b.getAttribute('data-i')); });
   $('#maison').addEventListener('click', function () { audio(); if (document.body.dataset.ecran === 'caserne') accueil(); else caserne(); });
-  function redire() { audio(); if (jeu.d) dire(jeu.parle || texte.textContent); }
+  function redire() {
+    if (document.body.dataset.ecran !== 'jeu') { audio(); dire(hors); return; }
+    audio(); if (jeu.d) dire(jeu.parle || texte.textContent);
+  }
   $('#redire').addEventListener('click', redire); $('#tete').addEventListener('click', redire);
   btnSuite.addEventListener('click', function () { audio(); suite(); });
   function clic(ev) {
@@ -607,6 +613,9 @@
   $('#son').addEventListener('click', function () { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) { if (window.speechSynthesis) speechSynthesis.cancel(); } else { audio(); sons.plop(); } });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
 
   // les portes de l'accueil : un dessin par âge, et Pimpon entre les deux
   $('#age4 .dessin').innerHTML = D.un('camion');

@@ -30,7 +30,7 @@ body:not([data-ecran="accueil"]) #decor { filter: brightness(.8); }
 
 /* ---------- la barre du haut ---------- */
 #barre { position: relative; z-index: 3; flex: none; height: 7rem; min-height: 54px; padding: 1rem 1.6rem; display: flex; align-items: center; gap: 1.2rem; }
-#retour, #maison, #son, #redire { flex: none; height: 5rem; min-height: 44px; min-width: max(5rem, 44px); border-radius: 2.5rem; background: rgba(255, 247, 227, .95); color: var(--encre);
+#retour, #maison, #son, #reecouter, #redire { flex: none; height: 5rem; min-height: 44px; min-width: max(5rem, 44px); border-radius: 2.5rem; background: rgba(255, 247, 227, .95); color: var(--encre);
   display: inline-flex; align-items: center; justify-content: center; font-weight: 700; text-decoration: none; box-shadow: 0 .4rem 0 rgba(0, 0, 0, .28); }
 #retour { padding: 0 1.8rem; font-size: 2.2rem; }
 #barre svg, #redire svg { width: 3rem; height: 3rem; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -45,6 +45,10 @@ body:not([data-ecran="accueil"]) #decor { filter: brightness(.8); }
 #fil li.pop { animation: pop .7s cubic-bezier(.3, 1.8, .5, 1); }
 @keyframes pop { 40% { transform: scale(2); } }
 body[data-ecran="accueil"] #fil { visibility: hidden; }
+@media (max-width: 480px) {   /* téléphone debout : le tableau et la carte d'agent montrent déjà l'avancée, le fil laisse la place aux boutons */
+  body[data-ecran="tableau"] #fil, body[data-ecran="fin"] #fil { visibility: hidden; width: 0; flex: 1 1 0; overflow: hidden; }
+}
+body[data-ecran="enquete"] #reecouter, body.sansVoix #reecouter { display: none; }   /* pendant une enquête, le bouton est dans la bulle */
 
 main { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; }
 main > section { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 0 3rem calc(2rem + var(--bas)); }

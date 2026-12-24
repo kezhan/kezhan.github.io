@@ -722,7 +722,7 @@ function mEtiquettes(e) {
   ETAPES_DIGESTION.forEach(function (et, k) {
     var nom = et.nom.replace(/^(la |le |l’)/, ''), w = 196;
     cibles.push({ type: 'e' + k, x: 665, y: ys[k], r: 70, vide: '<path class="trait" d="M' + pts[k][0] + ' ' + pts[k][1] + 'L' + (665 - w / 2) + ' ' + ys[k] + '"/><circle cx="' + pts[k][0] + '" cy="' + pts[k][1] + '" r="7" fill="#3b2a4f"/><rect class="trou" x="' + (665 - w / 2) + '" y="' + (ys[k] - 26) + '" width="' + w + '" height="52" rx="26"/>' });
-    pieces.push({ type: 'e' + k, nom: et.nom, ok: maj(et.nom) + '. ' + et.l.join(' '), aide: maj(et.nom) + ' : ' + et.l.join(' ').toLowerCase() + ' Où est-ce ?', pr: 60,
+    pieces.push({ type: 'e' + k, nom: et.nom, ok: maj(et.nom) + '. ' + et.l.join(' '), aide: maj(et.nom) + '. ' + et.l.join(' ') + ' Où est-ce ?', pr: 60,
       svg: '<rect class="etiq" x="' + -w / 2 + '" y="-24" width="' + w + '" height="48" rx="24"/><text class="etiq-t" y="8">' + nom + '</text>' });
   });
   ranger(pieces, ys.map(function (y) { return [878, y]; }));
@@ -806,7 +806,7 @@ function missions(a) {
     { e: 1, titre: 'Il pleut, il mouille', icone: k(centre(D.V.parapluie(), 99, 60), .27), savoir: 'Un vêtement imperméable ne laisse pas passer l’eau.', creer: function () {
       var e = E[1]; return mHabille(e, 'pluie', ['cire', 'bottesPluie', 'parapluie'], [['lunettes', 'Les lunettes de soleil, c’est pour quand le soleil brille fort.'], ['sandales', 'En sandales sous la pluie, les pieds seraient tout mouillés !']],
         'Il pleut ! Habille ' + e.nom + ' pour qu’' + e.il + ' reste au sec.', D.svg(O.nuage())); } },
-    { e: 2, titre: 'Plein soleil', icone: k(O.soleil(), .95), savoir: 'Au soleil, le chapeau met ta tête à l’ombre.', creer: function () {
+    { e: 2, titre: 'Plein soleil', icone: k(O.soleil(), .95), savoir: 'Au soleil, le chapeau met ta tête à l’ombre. Un adulte te met aussi de la crème solaire. Et on ne regarde jamais le soleil !', creer: function () {
       var e = E[2]; return mHabille(e, 'soleil', ['chapeau', 'lunettes', 'sandales'], [['bonnet', 'Le bonnet tient trop chaud quand il fait beau.'], ['manteau', 'Le manteau, c’est pour quand il fait froid.'], ['bottes', 'Les bottes fourrées tiennent trop chaud au soleil.']],
         'Le soleil brille fort ! Habille ' + e.nom + ' pour aller jouer dehors.', D.svg(O.soleil())); } },
     { e: 3, titre: 'Tout propre !', icone: O.bulles(), savoir: 'L’eau et le savon emportent la saleté.', creer: function () { return mFrotte(E[3]); } }
@@ -835,6 +835,7 @@ function ecran(nom) {
   ['accueil', 'carte', 'jeu'].forEach(function (id) { $('#' + id).hidden = id !== nom; });
   $('#consigne').hidden = nom !== 'jeu'; $('#etapes').hidden = nom !== 'jeu' || !$('#etapes').children.length;
   $('#maison').hidden = nom !== 'jeu'; $('#retour').hidden = nom === 'jeu';
+  $('#reecouter').hidden = nom !== 'carte' || age !== 4 || !window.speechSynthesis;   // pendant une mission, le bouton est dans la bulle
   $('#bravo').hidden = true; $('#cadeau').hidden = true;
 }
 function arreter() {
@@ -861,6 +862,8 @@ function carte() {
   });
   $('#series').innerHTML = h;
   $('#titreCarte').textContent = 'Les missions des ' + age + ' ans';
+  derniere = age !== 4 ? 'Choisis une mission.' : prochaine < 0 ? 'Tout est réussi ! Choisis une mission pour rejouer.' : 'Touche la mission qui bouge.';
+  if (age === 4) dire(derniere);
 }
 function lancer(i) {
   arreter(); ecran('jeu');
@@ -913,7 +916,7 @@ function reussite(i) {
   suiteApres = { prochain: prochain, serie: serieFinie ? s : -1 };
   $('#bravo').hidden = false; $('#bravo').classList.remove('entre'); void $('#bravo').offsetWidth; $('#bravo').classList.add('entre');
   sons.bravo(); confettis();
-  apres(900, function () { dire($('#bravoTitre').textContent + ' ' + def.savoir); });
+  apres(900, function () { dire($('#bravoTitre').textContent + ' ' + def.savoir + (age === 4 && prochain >= 0 ? ' Touche le gros bouton pour continuer.' : '')); });
   $('#suite').focus();
 }
 function apresBravo(versProchain) {
@@ -939,11 +942,11 @@ function apresBravo(versProchain) {
 function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); corps.classList.toggle('muet', memo.muet); }
 $('#dessin4').innerHTML = '<svg viewBox="-150 -10 300 470" aria-hidden="true">' + D.g('translate(-62,0)', D.enfant(D.ENFANTS[0], { classe: 'coucou' })) + D.g('translate(62,0)', D.enfant(D.ENFANTS[1])) + '</svg>';
 $('#dessin7').innerHTML = '<svg viewBox="-150 -10 300 500" aria-hidden="true">' + D.g('translate(-62,0)', D.enfant(D.ENFANTS[2], { grand: true })) + D.g('translate(62,0)', D.enfant(D.ENFANTS[3], { grand: true, classe: 'coucou' })) + '</svg>';
-$$('.age').forEach(function (b) { b.onclick = function () { age = +b.dataset.age; audio(); sons.pose(); carte(); dire('Choisis une mission.'); }; });
+$$('.age').forEach(function (b) { b.onclick = function () { age = +b.dataset.age; audio(); sons.pose(); carte(); if (age !== 4) dire(derniere); }; });
 $('#series').onclick = function (ev) { var b = ev.target.closest('.mission'); if (b) { audio(); lancer(+b.dataset.i); } };
 $('#changer').onclick = accueil;
 $('#maison').onclick = carte;
-$('#redire').onclick = function () { audio(); dire(derniere); };
+$('#reecouter').onclick = $('#redire').onclick = function () { audio(); dire(derniere); };
 $('#suite').onclick = function () { apresBravo(true); };
 $('#versCarte').onclick = function () { apresBravo(false); };
 $('#son').onclick = function () { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) chut(); else { audio(); sons.pose(); } };
@@ -955,6 +958,9 @@ document.addEventListener('keyup', function (ev) { if ((ev.key === ' ' || ev.key
 scene.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
 if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
 window.addEventListener('pagehide', chut);
+document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+  if (document.hidden) { chut(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+});
 majSon(); ecran('accueil');
 // pour les essais (verifier.js) : ouvrir une mission directement, savoir ce qu'elle attend, passer des coordonnées de la scène à celles de l'écran
 window.JeuCorps = { lancer: function (a, i) { age = a; liste = missions(a); lancer(i); },

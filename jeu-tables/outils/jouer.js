@@ -190,7 +190,7 @@ async function finirEtape(p) {
 
 async function jouerAge(p, age, taille, types) {
   await clic(p, '.age[data-age="' + age + '"]');
-  const n = await p.evaluate(a => Tables.ETAPES[a].length, age);
+  const n = await p.evaluate(a => Tables.etapes(a, false).length, age);
   await p.waitForTimeout(250); await ecran(p, taille.nom + '-carte' + age);
   if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-carte' + age + '-debut.png' });
   if (age === '4') dit((await journal(p, taille.nom + '-carte4')).d.some(x => /Choisis une potion/.test(x)), '4 ans : la carte des potions est annoncée à voix haute');
@@ -273,6 +273,7 @@ async function jouerTaille(nav, taille) {
     await p.waitForFunction(() => document.querySelector('#vue .equation') && !__tables.etat.fini);
     const e = await etat(p);
     if (q === 0) { await p.waitForTimeout(450); await ecran(p, taille.nom + '-tableau'); if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-tableau.png' }); }
+    if (await p.evaluate(r => [...document.querySelectorAll('#cote .ici')].some(c => c.textContent.trim() === String(r)), e.ex.rep)) soucis.push(taille.nom + ' : le tableau magique montre la réponse de la question posée');
     if (e.ex.revient && e.ex.fait === rate) revenu = true;
     if (q === 1) rate = e.ex.fait;
     await resoudre(p, q === 1, q === 1 ? taille.nom + '-tableau' : '');
@@ -459,7 +460,7 @@ async function navigation(nav) {
   await clic(p, '.age[data-age="4"]'); await clic(p, '.potion[data-i="0"]'); await finirEtape(p);
   dit(!(await p.locator('#paquet').isVisible()) && await p.evaluate(() => typeof Paquet === 'undefined' && __tables.memoire().fait['4'][0] === true), 'sans paquet.js : la potion se termine, aucun paquet annoncé');
   dit(await p.locator('#fete i').count() === 0, 'mouvements réduits : pas de confettis');
-  const anim = await p.evaluate(() => { __tables.etape(7); return getComputedStyle(document.querySelector('.sauteuse')).transitionDuration; });
+  const anim = await p.evaluate(() => { __tables.etape(8); return getComputedStyle(document.querySelector('.sauteuse')).transitionDuration; });
   dit(parseFloat(anim) < 0.01 && !p.erreurs.length, 'mouvements réduits : transitions à ' + anim + ', aucune erreur');
   await p.context().close();
 

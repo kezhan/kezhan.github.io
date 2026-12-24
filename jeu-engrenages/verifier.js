@@ -39,6 +39,7 @@ var verifs = {
       if (j.res.frole.length) frole++;
       if (j.gagne) gagnantes.push(p.join('-'));
     });
+    if (defi.but || defi.axes.some(function (a) { return a.but; }) || (defi.roues || []).some(function (r) { return r.but; })) { if (!defi.indice) soucis.push('pas d’indice qui explique'); }
     if (frole) soucis.push(frole + ' position(s) où deux roues se frôlent sans s’engrener');
     if (gagnantes.indexOf(defi.solution.join('-')) < 0) soucis.push('la solution n’est pas atteignable');
     return permises + ' positions permises, gagnante(s) : ' + gagnantes.join(' | ');

@@ -58,9 +58,9 @@
   const chercherVoix = () => { try { const v = speechSynthesis.getVoices(); voix = v.find(z => /^fr[-_]FR/i.test(z.lang)) || v.find(z => /^fr/i.test(z.lang)) || null; } catch (e) { /* pas de synthèse */ } };
   if (window.speechSynthesis) { chercherVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', chercherVoix); }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
-  function dire(texte, force) {
-    if (memo.muet || !(window.speechSynthesis) || !texte || (age !== '4' && !force)) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte.replace(/’/g, "'").replace(/\u00a0/g, ' ')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.9; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) { /* rien */ }
+  function dire(texte, force, ensuite) {   // ensuite : la phrase attend la fin de la précédente au lieu de la couper
+    if (memo.muet || document.hidden || !(window.speechSynthesis) || !texte || (age !== '4' && !force)) return;
+    try { if (!ensuite) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte.replace(/’/g, "'").replace(/\u00a0/g, ' ')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.9; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) { /* rien */ }
   }
 
   /* ---------- La fête : des feuilles qui tombent ---------- */
@@ -112,7 +112,8 @@
   }
   function accueil() { toutArreter(); age = null; mission = null; document.body.dataset.age = ''; majVille(); montrer('accueil'); }
 
-  let carteNee = 0;
+  let carteNee = 0, carteDite = '', finDite = '', objetDit = '';
+  const ECOUTE = '<button type="button" class="ecoute" aria-label="Réécouter">' + $('#redire').innerHTML + '</button>';
   function carte(nouveau) {
     toutArreter(); mission = null; scene.innerHTML = '';
     carteNee = performance.now();
@@ -125,17 +126,18 @@
         '<span class="m-titre">' + m.titre + '</span>' +
         '<span class="m-etoiles">' + [1, 2, 3].map(k => '<i class="' + (k <= et ? 'on' : '') + '">' + G.d('etoileOr') + '</i>').join('') + '</span></button>';
     }).join('');
-    $('#jauge').innerHTML = '<b>' + (n === liste.length ? 'Ta ville est verte et vivante\u00a0!' : n ? 'Ta ville reverdit' : 'Ta ville est toute grise…') + '</b><span class="jauge-barre" role="img" aria-label="' + n + ' missions réussies sur ' + liste.length + '">' + liste.map((m, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</span>';
+    $('#jauge').innerHTML = '<b>' + (n === liste.length ? 'Ta ville est verte et vivante\u00a0!' : n ? 'Ta ville reverdit' : 'Ta ville est toute grise…') + '</b><span class="jauge-barre" role="img" aria-label="' + n + ' missions réussies sur ' + liste.length + '">' + liste.map((m, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</span>' + ECOUTE;
+    carteDite = n === liste.length ? 'Ta ville est verte et vivante ! Touche une mission pour la rejouer.' : 'Touche la case jaune : c’est la mission numéro ' + (liste.indexOf(suivante) + 1) + '.';
     montrer('carte'); majVille();
     const an = $('#annonce');
     if (nouveau) {
       an.innerHTML = '<span>' + G.d('bien') + '</span><p>' + M.VILLE[nouveau] + '</p>'; an.hidden = false; an.className = 'annonce vue';
-      apres(() => dire(M.VILLE[nouveau]), 300); apres(() => { an.className = 'annonce'; apres(() => { an.hidden = true; }, 500); }, 6500);
-    } else { an.hidden = true; apres(() => dire(n === liste.length ? 'Ta ville est verte et vivante ! Tu peux rejouer les missions.' : 'Choisis une mission.'), 350); }
+      apres(() => { dire(M.VILLE[nouveau]); dire(carteDite, false, true); }, 300); apres(() => { an.className = 'annonce'; apres(() => { an.hidden = true; }, 500); }, 6500);
+    } else { an.hidden = true; apres(() => dire(carteDite), 350); }
   }
   $('#missions').addEventListener('click', ev => {
     const b = ev.target.closest('.mission'); if (!b || performance.now() - carteNee < 450) return;   // pas de mission lancée par le deuxième toucher d'un double toucher
-    if (b.classList.contains('fermee')) { sons.non(); b.classList.remove('refus'); void b.offsetWidth; b.classList.add('refus'); const s = $('.mission.suivante'); if (s) { s.classList.remove('appel'); void s.offsetWidth; s.classList.add('appel'); } dire('Fais d’abord la mission qui brille.'); return; }
+    if (b.classList.contains('fermee')) { sons.non(); b.classList.remove('refus'); void b.offsetWidth; b.classList.add('refus'); const s = $('.mission.suivante'); if (s) { s.classList.remove('appel'); void s.offsetWidth; s.classList.add('appel'); } dire('Cette mission est encore fermée. Touche d’abord la case jaune.'); return; }
     sons.clic(); lancer(M[age].find(m => m.id === b.dataset.id));
   });
 
@@ -149,7 +151,8 @@
     if (parler !== false) dire(texte);
   }
   const aide = (t, parler) => message(t, 'astuce', parler), bien = (t, parler) => message(t, 'bien', parler);
-  $('#redire').addEventListener('click', () => { const a = $('#aide'); dire(a.hidden ? consigneCourante : $('p', a).textContent, true); });
+  $('#redire').addEventListener('click', () => { const a = $('#aide'); dire(a.hidden ? consigneCourante + objetDit : $('p', a).textContent, true); });
+  $('#jauge').addEventListener('click', ev => { if (ev.target.closest('.ecoute')) dire(carteDite, true); });
 
   /* ---------- Petits outils ---------- */
   function melange(t) { const a = t.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
@@ -241,7 +244,7 @@
     };
     const choisir = (o, b) => {
       if (verrou) return;
-      if (seul) { secoue(b, 'saute'); sons.clic(); dire(o.nom); return; }
+      if (seul) { secoue(b, 'saute'); sons.clic(); dire('C’est ' + o.nom + '. Touche la bonne poubelle.'); return; }
       sons.clic(); const meme = choisi && choisi.b === b;
       $$('.objet.choisi', scene).forEach(x => x.classList.remove('choisi')); choisi = null;
       if (!meme) { choisi = { o: o, b: b }; b.classList.add('choisi'); }
@@ -249,6 +252,8 @@
     const suivant = () => {
       const o = file.shift(); if (!o) return;
       const b = creer(o); b.classList.add('arrive'); plateau.innerHTML = ''; plateau.appendChild(b); choisi = { o: o, b: b };
+      objetDit = ' Où va ' + o.nom + ' ?';
+      if (reste < total) dire(objetDit, false, true);   // le premier objet est nommé juste après la consigne
       $$('.file i', scene).forEach((x, i) => x.classList.toggle('fait', i < total - reste));
     };
     if (seul) suivant(); else file.forEach(o => plateau.appendChild(creer(o)));
@@ -258,7 +263,9 @@
       veille(() => seul ? $('.bac[data-bac="' + (choisi ? choisi.o.bac : '') + '"]', scene) : null);
       if (c.dataset.bac === o.bac) {
         sons.ok(); cacherAide(); reste--; choisi = null; verrou = seul; dernierBon = performance.now();
-        if (!seul && o.aide) bien(o.aide, false);   // à 7 ans, on explique aussi quand c'est juste : une bonne réponse au hasard apprend quand même bacs.forEach(x => x.classList.remove('indice'));
+        if (!seul && o.aide) bien(o.aide, false);   // à 7 ans, on explique aussi quand c'est juste : une bonne réponse au hasard apprend quand même
+        bacs.forEach(x => x.classList.remove('indice'));
+        const dans = (e.bacs.find(x => x.id === o.bac) || {}).dans; if (seul && dans) dire('Oui, ' + dans + ' !');
         const bd = $('.bandeau', scene); if (bd && e.repare) bd.className = 'bandeau mare-' + (reste === 0 ? 'reparee' : reste <= total / 2 ? 'mieux' : 'abimee');
         vole(b, $('.bac-img', c), () => {
           b.remove(); secoue(c, 'avale');
@@ -268,7 +275,9 @@
       } else {
         errs++; sons.non(); b.style.transform = ''; secoue(b, 'non'); secoue(c, 'refus');
         const n = (rates.get(o) || 0) + 1; rates.set(o, n);
-        aide(o.aide);
+        const regle = (e.bacs.find(x => x.id === c.dataset.bac) || {}).regle;
+        aide(!seul && n === 1 && regle ? regle + ' Cherche où va cette carte.' : o.aide);   // à 7 ans : d'abord pourquoi c'est faux, la réponse expliquée seulement à la deuxième erreur
+        if (seul) dire('Touche la poubelle qui bouge.', false, true);
         if (seul || n >= 2) { const bon = $('.bac[data-bac="' + o.bac + '"]', scene); if (bon) bon.classList.add('indice'); }
       }
     }
@@ -378,14 +387,14 @@
   /* ----- Planter : la terre, la pousse, l'eau ----- */
   MECA.planter = (e, fini) => {
     const OUTILS = [['pelle', 'La pelle'], ['pousse', 'La petite pousse'], ['arrosoir', 'L’arrosoir']];
-    const MOTS = ['D’abord, on creuse un trou avec la pelle.', 'Le trou est prêt : pose la petite pousse.', 'La petite pousse a soif : prends l’arrosoir.'];
+    const MOTS = ['D’abord, on creuse un trou : touche la pelle, puis la terre.', 'Le trou est prêt : touche la petite pousse, puis le trou.', 'La petite pousse a soif : touche l’arrosoir, puis la pousse.'];
     scene.innerHTML = tableau(G.jardin(e.coins), e.outils ? ' avec-outils' : '') +
       (e.outils ? '<div class="outils" role="group" aria-label="Les outils">' + OUTILS.map((o, i) => '<button type="button" class="outil" data-outil="' + i + '" aria-pressed="false" aria-label="' + o[1] + '">' + G.d(o[0]) + '</button>').join('') + '</div>' : '');
     panorama();
     const svg = $('svg.tableau', scene); let reste = e.coins.length, errs = 0, outil = -1;
     const cherche = () => $('.coin:not([data-etat="3"])', svg);
     const prendre = i => { outil = i; $$('.outil', scene).forEach((b, k) => { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); b.classList.remove('indice'); }); };
-    $$('.outil', scene).forEach(b => b.addEventListener('click', () => { sons.clic(); prendre(+b.dataset.outil); cacherAide(); dire(OUTILS[outil][1]); }));
+    $$('.outil', scene).forEach(b => b.addEventListener('click', () => { sons.clic(); prendre(+b.dataset.outil); cacherAide(); dire(OUTILS[outil][1] + '. Maintenant, touche la terre.'); }));
     const toucher = c => {
       if (!c || !reste) return;
       const etat = +c.dataset.etat; if (etat === 3) return;
@@ -471,7 +480,7 @@
     $('#pas').innerHTML = n > 1 ? mission.etapes.map((x, i) => '<i class="' + (i < iEtape ? 'fait' : i === iEtape ? 'ici' : '') + '"></i>').join('') : '';
     $('#pas').setAttribute('aria-label', n > 1 ? 'Étape ' + (iEtape + 1) + ' sur ' + n : '');
     consigne(e.consigne); scene.className = 'scene m-' + e.type; scene.scrollTop = 0;
-    apres(() => dire(e.consigne), 450);
+    objetDit = ''; apres(() => dire(e.consigne + objetDit), 450);
     MECA[e.type](e, errs => {
       if (mission !== moi) return;
       erreurs += errs; iEtape++; clearTimeout(veilleId);
@@ -480,7 +489,7 @@
   }
 
   function finir() {
-    toutArreter();
+    minuteries.forEach(clearTimeout); minuteries = [];   // la voix finit sa phrase : le bravo n'est pas coupé
     const m = mission, deja = memo.fait[age][m.id] || 0, et = age === '4' ? 3 : erreurs === 0 ? 3 : erreurs <= 3 ? 2 : 1;
     memo.fait[age][m.id] = Math.max(et, deja); noter();
     // Un paquet de Cartes des sciences par mission réussie, une seule fois (le jeu marche aussi sans paquet.js).
@@ -493,10 +502,12 @@
       '<h2>' + typo(titre) + '</h2><p class="fin-texte">' + typo(texte) + '</p>' +
       (age === '7' && m.savoir ? '<div class="savoir"><b>Le sais-tu\u00a0?</b><p>' + m.savoir + '</p></div>' : m.retiens ? '<div class="savoir retiens"><b>À retenir</b><p>' + m.retiens + '</p></div>' : '') +
       (paquet ? '<a class="paquet" id="lien-paquet" href="' + paquet + '"><svg viewBox="0 0 60 70" aria-hidden="true"><rect x="6" y="6" width="48" height="60" rx="7" fill="#3f8fd4"/><rect x="6" y="6" width="48" height="16" rx="7" fill="#2f6fae"/><path d="M30 28l4.5 9.5 10.5 1.2-7.8 7.2 2.1 10.3L30 51l-9.3 5.2 2.1-10.3-7.8-7.2 10.5-1.2Z" fill="#ffcf4a"/></svg><span><b>Un paquet de Cartes des sciences\u00a0!</b><small>Touche pour l’ouvrir dans ton album</small></span></a>' : '') +
-      '<div class="actions"><button type="button" class="gros" id="fin-suite">Voir la ville' + FLECHE + '</button></div></div>';
+      '<div class="actions"><button type="button" class="gros" id="fin-suite">Voir la ville' + FLECHE + '</button>' + ECOUTE + '</div></div>';
     const f = $('#fin'); f.hidden = false; f.className = 'voile ouvert';
     sons.fanfare(); Fete.lancer(tout && premiere ? 160 : 90);
-    apres(() => dire(titre + ' ' + (m.retiens && premiere && !tout ? m.retiens : texte) + (paquet ? ' Tu gagnes un paquet de cartes des sciences !' : '')), 600);
+    finDite = titre + ' ' + (m.retiens || texte) + (paquet ? ' Tu gagnes un paquet de cartes ! Touche le cadre jaune pour l’ouvrir, ou le bouton vert pour voir la ville.' : ' Touche le bouton vert pour voir la ville.');
+    apres(() => dire(finDite, false, true), 600);
+    $('#fin-dedans .ecoute').addEventListener('click', () => dire(finDite, true));
     $('#fin-suite').addEventListener('click', () => { sons.clic(); fermerFin(); carte(premiere ? m.ville : null); });
     apres(() => { try { $('#fin-suite').focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 700);
   }
@@ -508,6 +519,8 @@
   const majSon = () => { const b = $('#btn-son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); };
   $('#btn-son').addEventListener('click', () => { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else { audio(); sons.ok(); } });
   window.addEventListener('pagehide', taire);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) taire(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#fin').hidden) $('#fin-suite').click(); });
 
   majSon(); accueil();

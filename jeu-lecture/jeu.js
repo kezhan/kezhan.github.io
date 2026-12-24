@@ -180,19 +180,21 @@
     $('#lecon').hidden = true; $('#fin').hidden = true;
     $('#maison').hidden = ecran === 'accueil';
     $('#maison').setAttribute('aria-label', ecran === 'atelier' ? 'Revenir au plan de la fabrique' : 'Revenir à l’accueil');
-    $('#progres').hidden = ecran !== 'atelier'; $('#redire').hidden = ecran !== 'atelier';
+    $('#progres').hidden = ecran !== 'atelier'; $('#redire').hidden = ecran !== 'atelier' && !(ecran === 'plan' && etat.age === 4);
     if (ecran !== 'atelier') etat.exo = null;
   }
   function majSon() { $('#son').setAttribute('aria-pressed', String(!mem.son)); $('#son').setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
 
-  function ouverte(age, n) { return n === 0 || !!mem.fait[age][n - 1] || !!mem.fait[age][n]; }
+  function memo(age, n) { return L.ETAPES[age][n].memo; }   // la case de la machine n dans la sauvegarde (voir ORDRE dans donnees.js)
+  function reparee(age, n) { return !!mem.fait[age][memo(age, n)]; }
+  function ouverte(age, n) { return n === 0 || reparee(age, n - 1) || reparee(age, n); }
   function dessinerPlan() {
     var age = etat.age, liste = L.ETAPES[age], prochaine = -1;
-    liste.forEach(function (e, n) { if (prochaine < 0 && !mem.fait[age][n]) prochaine = n; });
+    liste.forEach(function (e, n) { if (prochaine < 0 && !reparee(age, n)) prochaine = n; });
     $('#planSur').textContent = 'L’atelier des ' + age + ' ans';
     $('#autreAge').textContent = 'Atelier des ' + (age === 4 ? 7 : 4) + ' ans';
     $('#machines').innerHTML = liste.map(function (e, n) {
-      var faite = !!mem.fait[age][n], libre = ouverte(age, n);
+      var faite = reparee(age, n), libre = ouverte(age, n);
       return '<li><button type="button" class="machine' + (faite ? ' faite' : '') + (n === prochaine ? ' prochaine' : '') + '" data-etape="' + n + '"' + (libre ? '' : ' disabled') +
         ' aria-label="Machine ' + (n + 1) + ' : ' + echappe(e.titre) + (faite ? ', réussie' : libre ? '' : ', fermée : réussis d’abord la machine ' + n) + '">' +
         '<span class="num">' + (n + 1) + '</span><span class="etat">' + (faite ? I_ETOILE : libre ? '' : I_CADENAS) + '</span>' +
@@ -202,10 +204,11 @@
   }
   function versPlan(parle) {
     montrer('plan'); dessinerPlan();
-    var age = etat.age, reste = L.ETAPES[age].filter(function (e, n) { return !mem.fait[age][n]; }).length;
-    if (parle) dire(reste ? 'Choisis une machine.' : 'Toutes les machines tournent. Tu peux rejouer celle que tu veux !');
+    var age = etat.age, reste = L.ETAPES[age].filter(function (e, n) { return !reparee(age, n); }).length;
+    if (parle) dire(reste ? (age === 4 ? 'Touche la machine qui bouge.' : 'Choisis une machine.') : 'Toutes les machines tournent. Tu peux rejouer celle que tu veux !');
   }
 
+  function PUIS() { return etat.age === 4 ? ' Puis touche le gros bouton pour commencer.' : ''; }   // « C’est parti » ne se lit pas à 4 ans
   function ouvrirLecon(n) {
     var e = L.ETAPES[etat.age][n];
     etat.n = n;
@@ -213,13 +216,13 @@
     $('#leconNum').textContent = 'Machine ' + (n + 1); $('#leconTitre').textContent = typo(e.titre); $('#leconSigne').textContent = e.signe;
     $('#leconTexte').textContent = typo(L.affiche(e.lecon)); $('#partir span').textContent = 'C’est parti';
     $('#lecon').hidden = false; $('#partir').focus();
-    dire(e.lecon);
+    dire(e.lecon + PUIS());
   }
 
   /* ───────────── une étape ───────────── */
   function famille(e) { return e.id.split('-').slice(0, 2).join('-'); }
   function tirer() {
-    var e = L.ETAPES[etat.age][etat.n], cle = etat.age + '-' + etat.n, vus = mem.vus[cle] || [];
+    var e = L.ETAPES[etat.age][etat.n], cle = etat.age + '-' + memo(etat.age, etat.n), vus = mem.vus[cle] || [];
     var r = L.melange(e.reserve(Math.random), Math.random);
     var neufs = r.filter(function (x) { return vus.indexOf(x.id) < 0; }), vieux = r.filter(function (x) { return vus.indexOf(x.id) >= 0; });
     if (neufs.length < e.but) { mem.vus[cle] = []; neufs = r; vieux = []; }
@@ -241,6 +244,7 @@
   function demarrer(n) {
     var e = L.ETAPES[etat.age][n];
     montrer('atelier');
+    etat.doux = etat.chauffe === etat.age + '-' + n;   // la machine vient de chauffer : on reprend avec un choix de moins
     etat.n = n; etat.but = e.but; etat.score = 0; etat.serie = 0; etat.ratees = 0; etat.doubles = 0; etat.file = tirer();
     $('#progres').innerHTML = new Array(e.but + 1).join('<li></li>');
     $('#rivette').innerHTML = D.rivette(); $('#etiquette').innerHTML = '<span>Machine ' + (n + 1) + ' · </span>' + echappe(e.titre);
@@ -302,7 +306,10 @@
     }
   }
   function afficher(exo) {
-    etat.exo = exo; etat.premier = true; etat.essai = 0; etat.tour = (etat.tour || 0) + 1;
+    if (etat.doux && exo.options && exo.options.length > 2 && !exo.allege) {   // une mauvaise réponse de moins
+      exo.allege = true; exo.options.splice(exo.options.indexOf(exo.options.filter(function (o) { return !o.ok; })[0]), 1);
+    }
+    etat.exo = exo; etat.debut = Date.now(); etat.premier = true; etat.essai = 0; etat.tour = (etat.tour || 0) + 1;
     var a = $('#atelier'), v = $('#vitrine'), c = $('#caisses');
     a.dataset.genre = exo.k; a.dataset.tuiles = exo.genre || ''; a.dataset.forme = exo.options ? exo.options[0].k : '';
     v.classList.remove('fin'); v.innerHTML = vitrine(exo);
@@ -435,14 +442,20 @@
   /* ───────────── réussi, raté ───────────── */
   var BRAVOS = ['Soudé !', 'Bravo !', 'Pièce réussie !', 'Parfait !', 'Bien joué !', 'Ça tourne rond !'];
   function marquerVu(id) {
-    var cle = etat.age + '-' + etat.n, v = mem.vus[cle] = mem.vus[cle] || [];
+    var cle = etat.age + '-' + memo(etat.age, etat.n), v = mem.vus[cle] = mem.vus[cle] || [];
     if (v.indexOf(id) < 0) v.push(id);
     if (v.length > 120) v.splice(0, v.length - 120);
     noter();
   }
+  // ce que la pièce fait travailler (joueurs/francais.js), d'après le début de son nom. Une seule déclaration par pièce, au premier essai ; une pièce qui revient après une erreur ne compte plus.
+  var SAVOIRS = { debut: 'premier', initiale: 'consonnes', compte: 'syllo', soude: 'syllabe', syllabe: 'syllabe', attaque: 'syllabe', mot2: 'ecrire', ou: 'ouonoi', an: 'anin', ch: 'chgnill', eau: 'graphies', muette: 'muettes', mot3: 'ecrire', vrai: 'motsimple', intrus: 'motsimple', mbp: 'mbp', tri: 'valeurs', scene: 'phrase', ordre: 'ordre' };
+  function declarer(juste) {
+    var exo = etat.exo, p = exo.id.split('-'), s = p[0] === 'lettre' ? (/^[aeiouyéèê]/i.test(p[1]) ? 'voyelles' : 'consonnes') : SAVOIRS[p[0]]; if (exo.declare || !s || !window.Francais) return;
+    exo.declare = true; Francais.dit(s, juste, Date.now() - etat.debut, 'lecture ' + exo.id, exo.options ? exo.options.length : 6);
+  }
   function reussi(origine) {
     var exo = etat.exo, compte = etat.premier, v = $('#vitrine'), f = vitrineFin(exo.fin);
-    geler(); marquerVu(exo.id);
+    geler(); marquerVu(exo.id); if (compte) declarer(true);
     if (compte) { etat.score++; etat.serie = 0; son.soude(); etincelles(origine); }
     else {
       son.repare(); etat.file.splice(Math.min(2, etat.file.length), 0, exo);
@@ -451,7 +464,7 @@
       if (exo.tuiles && exo.genre !== 'mot') exo.tuiles = L.melange(exo.tuiles, Math.random);
       if (etat.essai >= 2 && (exo.k === 'choix' || exo.k === 'muette')) etat.doubles++;   // encore raté après l'aide : la pièce n'a pas été regardée
       // une pièce ratée demande un peu plus d'entraînement : une pièce de plus à fabriquer (deux au maximum)
-      if (etat.but < L.ETAPES[etat.age][etat.n].but + 2) { etat.but++; var plus = document.createElement('li'); plus.className = 'plus pop'; $('#progres').appendChild(plus); }
+      if (!etat.doux && etat.but < L.ETAPES[etat.age][etat.n].but + 2) { etat.but++; var plus = document.createElement('li'); plus.className = 'plus pop'; $('#progres').appendChild(plus); }
     }
     if (f) { v.innerHTML = f; v.classList.remove('fin'); ajuster(); v.classList.add('fin'); }
     humeur('content'); $('#poste').dataset.voyant = 'vert';
@@ -460,7 +473,7 @@
     dire(exo.fin.dit, function () { if (etat.score >= etat.but) finir(); else if (etat.serie >= 3 || (etat.ratees >= 5 && etat.ratees >= etat.score) || etat.doubles >= 2) surchauffe(); else suivant(); });
   }
   function rate(aide, gel) {
-    if (etat.premier) { etat.serie++; etat.ratees++; }   // on compte les pièces ratées (de suite, et en tout : cinq dans une machine, et plus que de réussies, c'est qu'on devine), pas les doigts
+    if (etat.premier) { etat.serie++; etat.ratees++; declarer(false); }   // on compte les pièces ratées (de suite, et en tout : cinq dans une machine, et plus que de réussies, c'est qu'on devine), pas les doigts
     etat.premier = false; etat.essai++;
     son.oups(); humeur('pense'); $('#poste').dataset.voyant = 'jaune';
     ecrire(L.affiche(aide), 'aide');
@@ -472,19 +485,20 @@
   function surchauffe() {
     var e = L.ETAPES[etat.age][etat.n];
     toutArreter(); geler(); etat.serie = 0; verrouiller(700);
+    etat.chauffe = etat.age + '-' + etat.n;
     $('#leconNum').textContent = 'Machine ' + (etat.n + 1) + ' · petite pause'; $('#leconTitre').textContent = typo('On souffle un peu !'); $('#leconSigne').textContent = e.signe;
     $('#leconTexte').textContent = typo(L.affiche(CHAUFFE + e.lecon)); $('#partir span').textContent = 'On reprend';
     $('#lecon').hidden = false; $('#partir').focus();
-    dire(CHAUFFE + e.lecon);
+    dire(CHAUFFE + e.lecon + PUIS());
   }
 
   /* ───────────── fin d'une étape : le paquet de cartes ───────────── */
   function finir() {
     var age = etat.age, n = etat.n, liste = L.ETAPES[age], derniere = n === liste.length - 1;
-    mem.fait[age][n] = true; noter();
-    var toutes = liste.every(function (e, i) { return mem.fait[age][i]; });
+    mem.fait[age][memo(age, n)] = true; noter();
+    var toutes = liste.every(function (e, i) { return reparee(age, i); });
     var adresse = '';
-    try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(String(age), 'fabrique-syllabes-' + age + '-' + (n + 1)) || ''; } catch (e) { adresse = ''; }
+    try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(String(age), 'fabrique-syllabes-' + age + '-' + (memo(age, n) + 1)) || ''; } catch (e) { adresse = ''; }
     toutArreter(); geler(); verrouiller(700);
     $('#finRivette').innerHTML = D.rivette(); $('#fin').dataset.humeur = 'content';
     $('#finSur').textContent = typo('Machine ' + (n + 1) + ' réparée !');
@@ -498,11 +512,11 @@
     son.fanfare();
     var cs = ['#ffc93c', '#ff6b5e', '#3dbb7d', '#3aa7e8', '#fffaf0'];
     fete.gerbe(window.innerWidth * 0.3, window.innerHeight * 0.5, cs, 46, 9, true); fete.gerbe(window.innerWidth * 0.7, window.innerHeight * 0.5, cs, 46, 9, true);
-    dire($('#finTitre').textContent + ' ' + texte + ' À retenir : ' + liste[n].retiens);
+    dire($('#finTitre').textContent + ' ' + texte + ' À retenir : ' + liste[n].retiens + (age === 4 && !derniere ? ' Touche le gros bouton pour continuer.' : ''));
   }
 
   /* ───────────── branchements ───────────── */
-  function choisirAge(a) { etat.age = a; son.clic(); versPlan(true); }
+  function choisirAge(a) { etat.age = a; document.body.dataset.age = a; son.clic(); versPlan(true); }
   function brancher() {
     tous('#decor .roue').forEach(function (r, i) { r.innerHTML = roue([12, 9, 11][i], ['#ffc93c', '#ff6b5e', '#9be0c5'][i]); });
     $('#hRivette').innerHTML = D.rivette(); $('#pRivette').innerHTML = D.rivette();
@@ -520,8 +534,9 @@
     $('#partir').addEventListener('click', function () { if (tropTot()) return; son.clic(); demarrer(etat.n); });
     // une leçon ouverte par erreur se referme en touchant à côté du carton (pas pendant la pause « la machine a chauffé »)
     $('#lecon').addEventListener('click', function (ev) { if (ev.target !== this || etat.ecran !== 'plan' || tropTot() || Date.now() - leconDepuis < 1200) return; toutArreter(); this.hidden = true; });   // pas dans la seconde qui suit l'ouverture : un double toucher un peu lent ne doit pas la refermer
-    $('#maison').addEventListener('click', function () { if (tropTot()) return; son.clic(); if (etat.ecran === 'atelier') versPlan(false); else montrer('accueil'); });
-    $('#redire').addEventListener('click', function () { if (etat.exo && $('#bulle').dataset.ton !== 'bravo') dire($('#bulle').dataset.ton === 'aide' ? dernier : etat.exo.dit); });
+    $('#maison').addEventListener('click', function () { if (tropTot()) return; son.clic(); if (etat.ecran === 'atelier') versPlan(etat.age === 4); else montrer('accueil'); });
+    $('#redire').addEventListener('click', function () { if (etat.ecran === 'plan') dire(dernier); else if (etat.exo && $('#bulle').dataset.ton !== 'bravo') dire($('#bulle').dataset.ton === 'aide' ? dernier : etat.exo.dit); });
+    tous('.ecoute.petite').forEach(function (b) { b.innerHTML = I_SON; b.addEventListener('click', function () { dire(dernier); }); });   // la leçon, le bravo
     $('#rivette').addEventListener('click', function () { if (etat.exo && $('#bulle').dataset.ton !== 'bravo') dire($('#bulle').dataset.ton === 'aide' ? dernier : etat.exo.dit); });
     $('#son').addEventListener('click', function () {
       mem.son = !mem.son; noter(); majSon(); majVoix();

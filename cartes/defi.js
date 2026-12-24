@@ -2,7 +2,7 @@
 // Le petit écoute un nom et trouve la carte ; le grand lit. Deux questions sur cinq sont au niveau du personnage (savoir.js).
 (function () {
   'use strict';
-  var A = Album, zone = A.un('.jeu'), questions, rang, resultats;
+  var A = Album, zone = A.un('.jeu'), questions, rang, resultats, dit = '';
 
   function parmi(t, n) { return A.melange(t).slice(0, n); }
   function vignette(c) { return '<img src="images/' + c.id + '.webp" alt=""><b>' + A.echappe(c.nom) + '</b>'; }
@@ -48,20 +48,23 @@
     A.un('.apres', zone).innerHTML = '<span><b' + (juste ? '>Oui ! ' : ' class="non">Pas tout à fait. ') + '</b>' + A.echappe(q.apres) + (etoile ? ' Ta carte gagne une étoile ★' : '') +
       '</span><button type="button" class="gros suite">' + (rang + 1 < questions.length ? 'Suivant' : 'Résultat') + '</button>';
     A.son(juste);
-    if (A.age() === '4') A.dire(juste ? 'Bravo !' : 'C’était ' + q.carte.nom);
+    A.ecran((juste ? 'Bravo !' : 'C’était : ' + (q.carte ? q.carte.nom : q.apres) + '.') + ' Touche le bouton bleu pour continuer.');
   }
   function finir() {
     var n = resultats.filter(Boolean).length, gagnes = n === questions.length ? 2 : n >= 3 ? 1 : 0;
     if (gagnes) A.paquets(gagnes);
+    dit = n + (n > 1 ? ' bonnes réponses' : ' bonne réponse') + ' sur ' + questions.length + '. ' + (gagnes ? 'Bravo ! Tu gagnes ' + (gagnes > 1 ? 'deux paquets' : 'un paquet') + ' de cartes. Touche le grand bouton jaune pour ouvrir, ou le bouton bleu pour rejouer.' : 'Il faut 3 bonnes réponses pour gagner un paquet. Touche le bouton bleu pour rejouer.');
     zone.innerHTML = '<div class="fin"><p class="grand">' + n + ' sur ' + questions.length + '</p><p>' +
       (gagnes === 2 ? 'Tout juste ! Tu gagnes 2 paquets de cartes.' : gagnes ? 'Bravo ! Tu gagnes un paquet de cartes.' : 'Il faut 3 bonnes réponses pour gagner un paquet. Encore un essai ?') + '</p>' +
-      '<p>' + (gagnes ? '<button type="button" class="gros or ouvrir">🎁 Ouvrir</button> ' : '') + '<button type="button" class="gros rejouer">Rejouer</button></p></div>';
+      '<p class="boutons">' + (A.age() === '4' ? A.boutonRedire() : '') + (gagnes ? '<button type="button" class="gros or ouvrir">🎁 Ouvrir</button> ' : '') + '<button type="button" class="gros rejouer">Rejouer</button></p></div>';
+    A.ecran(dit);
   }
   function commencer() { questions = null; zone.innerHTML = ''; Question.attendre(zone).then(function () { questions = tirer(); rang = 0; resultats = []; poser(); }); }
 
   zone.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.closest('.q-place')) return;   // la question du moteur s'occupe de ses boutons
-    if (b.classList.contains('ecoute')) { var q = questions[rang]; A.dire((q.voix || q.enonce) + (q.indice && !q.voix ? '. ' + q.indice.replace('=', 'égale') : '')); }
+    if (b.dataset.redire !== undefined) A.redire(dit);
+    else if (b.classList.contains('ecoute')) { var q = questions[rang]; A.redire((q.voix || q.enonce) + (q.indice && !q.voix ? '. ' + q.indice.replace('=', 'égale') : '')); }
     else if (b.dataset.k) repondre(+b.dataset.k);
     else if (b.classList.contains('suite')) { suivante(); }
     else if (b.classList.contains('ouvrir')) A.ouvrir(function () { b.remove(); });

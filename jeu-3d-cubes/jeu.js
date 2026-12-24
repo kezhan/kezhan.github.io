@@ -54,10 +54,10 @@ const SONS = {
 };
 const son = (nom, a) => { if (SONS[nom]) SONS[nom](a); };
 let derniereConsigne = '';
-function dire(texte) {
+function dire(texte, suite) {              // suite : la phrase attend la fin de la précédente au lieu de la couper
   if (!garde.son || !window.speechSynthesis) return;
   try {
-    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; u.rate = 0.95;
+    if (!suite) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; u.rate = 0.95;
     const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u);
   } catch (e) { /* pas de voix : les images et le texte suffisent */ }
 }
@@ -137,10 +137,11 @@ function ecran(nom) {
   if (libre && jeu) document.body.dataset.libre = '1'; else delete document.body.dataset.libre;
   monde.titre(!jeu); cadre();
 }
+const ACCUEIL = 'Bienvenue sur le chantier ! Tu as quatre ans ? Touche l’image avec deux cubes. Tu as sept ans ? Touche l’image avec quatre cubes. Pour construire ce que tu veux, touche le bouton bleu.';
 function accueil() {
   tour++; libre = false; taire(); avancees(); ville();
   monde.preparer({ W: 3, D: 3, mode: 'regarder' }); [[0, 1, 0], [1, 1, 1], [1, 2, 2], [2, 1, 3], [1, 0, 4], [1, 1, 5], [1, 1, 0]].forEach(c => monde.poser(c[0], c[1], { coul: c[2], sansAnim: true, sansHistoire: true }));
-  ecran('titre');
+  ecran('titre'); derniereConsigne = ACCUEIL;
 }
 
 /* ───────── lancer un défi ───────── */
@@ -202,13 +203,15 @@ function vuesLibres() { voulu = vues(monde.hauteurs()); peindreVues(); }
 /* ───────── réussir, se tromper ───────── */
 function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* une voix en panne ne doit rien casser */ }
 }
-const BRAVOS = ['Bravo !', 'Super !', 'Magnifique !', 'Quel architecte !', 'Parfait !'];
+const BRAVOS = ['Bravo !', 'Super !', 'Magnifique !', 'Formidable !', 'Parfait !'];
 
+const APPUIE = () => (garde.faits[age].length >= DEFIS[age].length ? 'Touche la flèche pour voir ta ville !' : 'Touche la flèche pour continuer.');   // à 4 ans on ne lit pas « Suivant »
 function reussi(mot, x) {
   if (gagne) return; gagne = true; monde.gele = true; const d = defi, premiere = !garde.faits[age].includes(d.id);
   son('bravo'); monde.fete(x || 0); monde.effacerDifference(); chantier(false); monde.mode('regarder'); el.verifier.hidden = true;
-  const b = (mot || BRAVOS[(rang + age) % BRAVOS.length]) + ' ' + fait(d); aide(b, true); dire(b);
+  const b = (mot || BRAVOS[(rang + age) % BRAVOS.length]) + ' ' + fait(d); aide(b, true);
   if (premiere) { garde.faits[age].push(d.id); sauver(); }
+  dire(b + (age === 4 ? ' ' + APPUIE() : ''));
   peindreProgres();
   const construit = ['copie', 'vues', 'miroir'].includes(d.type) ? monde.hauteurs() : batiment(d), jeton = tour, parcelle = (age === 7 ? 10 : 0) + rang;
   setTimeout(() => {
@@ -224,8 +227,14 @@ function controler() {
   if (gagne || libre || !defi) return; const d = defi, h = monde.hauteurs(), r = verifier(d, h);
   if (r.ok) { if (d.type === 'vues' && aideVues) peindreVues(vues(h)); reussi(); return; }   // plus de croix ni de pointillés sur une maison juste
   if (d.type === 'vues') { aideVues = true; peindreVues(r.fait); rate(total(h) ? 'Presque ! Pointillés verts : il manque un cube. Croix rouge : un cube en trop.' : 'Pose des cubes sur le plateau, puis vérifie.'); requestAnimationFrame(cadre); return; }
+  if (!essais) {                             // première erreur : dire où chercher ; ensuite seulement, montrer la différence
+    const n = total(r.cible), m = total(h), nb = k => (NOMS_NOMBRES[k] || k) + (k > 1 ? ' cubes' : ' cube');
+    rate(!m ? 'Pose d’abord des cubes : touche une case du plateau.' : d.type === 'miroir' ? 'Pas encore. Un cube collé au miroir a son reflet collé au miroir.'
+      : m !== n ? `Pas encore. Le modèle a ${nb(n)}, et toi ${nb(m)}. ${m < n ? 'Ajoutes-en' : 'Enlèves-en avec la gomme'} !` : 'Le nombre de cubes est bon, mais pas leur place. Compare avec le modèle !');
+    return;
+  }
   monde.difference(r.cible);
-  rate(d.type === 'miroir' ? 'Presque ! Les cubes verts montrent le reflet qui manque, les rouges sont en trop.' : 'Presque ! Les cubes verts manquent, les cubes rouges sont en trop.');
+  rate('Presque ! Les cubes verts manquent. Ceux qui ont une croix sont en trop.');
 }
 function apresGeste() {                     // après chaque cube posé ou retiré
   if (libre) { garde.libre = monde.couleurs(); sauver(); vuesLibres(); return; }
@@ -278,12 +287,13 @@ function toucher(u, objet) {
 function fin(nouvelle) {
   tour++; libre = false; ecran('fin'); ville(); monde.preparer({ W: 3, D: 3, mode: 'regarder' });
   $('#motFinal').textContent = 'Dix bâtiments de plus sur ton île. Bravo, l’architecte\u00a0!';
-  const lien = $('#paquet'); lien.hidden = true;
+  const lien = $('#paquet'); lien.hidden = true; derniereConsigne = 'Ta ville est construite ! Pour rejouer, touche le premier bouton.'; if (!nouvelle) dire(derniereConsigne);
   if (nouvelle) {
-    son('fanfare'); monde.fete(0); dire('Bravo ! Ta ville est construite !');
+    son('fanfare'); monde.fete(0); 
     // un paquet de Cartes des sciences par série terminée ; la raison est unique : revoir cet écran n'en redonne pas
     let adresse = ''; try { adresse = window.Paquet ? window.Paquet.donner(String(age), `cubes-architecte-${age}-serie-${garde.series[age] || 0}`) : ''; } catch (e) { adresse = ''; }
     if (adresse) { lien.href = adresse; lien.hidden = false; }
+    derniereConsigne = 'Bravo ! Ta ville est construite ! ' + (adresse ? 'Touche le gros bouton pour ouvrir ton paquet de cartes.' : 'Pour rejouer, touche le premier bouton.'); dire(derniereConsigne);
   }
 }
 
@@ -296,20 +306,21 @@ if (monde) {
   monde.sur.geste = audio;
   // la carte graphique a repris sa mémoire : si elle ne la rend pas vite, on propose de réveiller le jeu (rien n'est perdu, tout est gardé)
   let sommeil = 0;
-  monde.sur.perdu = () => { clearTimeout(sommeil); sommeil = setTimeout(() => { $('#endormi').hidden = false; }, 2500); };
+  monde.sur.perdu = () => { clearTimeout(sommeil); sommeil = setTimeout(() => { $('#endormi').hidden = false; dire('Le chantier s’est endormi. Touche le gros bouton pour le réveiller !'); }, 2500); };
   monde.sur.retrouve = () => { clearTimeout(sommeil); $('#endormi').hidden = true; };
   $('#reveiller').addEventListener('click', () => location.reload());
   $$('.age').forEach(b => b.addEventListener('click', () => { audio(); son('clic'); commencer(+b.dataset.age); }));
   $('#libre').addEventListener('click', () => { audio(); son('clic'); ouvrirLibre(); });
-  $('#maison').addEventListener('click', () => { son('clic'); accueil(); });
-  $('#changer').addEventListener('click', () => { son('clic'); accueil(); });
+  $('#maison').addEventListener('click', () => { son('clic'); accueil(); dire(ACCUEIL); });
+  $('#changer').addEventListener('click', () => { son('clic'); accueil(); dire(ACCUEIL); });
   $('#rejouer').addEventListener('click', () => { son('clic'); garde.faits[age] = []; garde.series[age] = (garde.series[age] || 0) + 1; sauver(); ville(); commencer(age); });
   $('#son').addEventListener('click', e => {
     garde.son = !garde.son; sauver(); e.currentTarget.setAttribute('aria-pressed', String(!garde.son)); e.currentTarget.setAttribute('aria-label', garde.son ? 'Couper le son' : 'Remettre le son');
     if (!garde.son) taire(); else { audio(); son('clic'); }
   });
   $('#son').setAttribute('aria-pressed', String(!garde.son));
-  $('#redire').addEventListener('click', () => { audio(); dire(derniereConsigne); });
+  $('#redire').addEventListener('click', () => { audio(); dire(gagne ? el.aide.textContent + (age === 4 ? ' ' + APPUIE() : '') : derniereConsigne + (el.aide.textContent ? ' ' + el.aide.textContent : '')); });   // après une erreur : la consigne, puis l'aide
+  $('#reecouter').addEventListener('click', () => { audio(); dire(derniereConsigne); });
   el.verifier.addEventListener('click', () => { audio(); controler(); });
   el.suivant.addEventListener('click', () => {
     if (!gagne || el.suivant.hidden) return;      // un double appui ne saute pas un défi

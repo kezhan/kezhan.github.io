@@ -148,7 +148,7 @@ export const MISSIONS = {
           options: [{ txt: 'À faire flotter des bateaux de guerre', aide: 'Elles sont bien trop petites pour cela. Imagine un ennemi qui veut poser une échelle contre le mur…' }, { txt: 'À décorer le château', aide: 'Elles sont belles, mais elles ont été creusées pour la défense.' }, { txt: 'À empêcher les ennemis d’approcher des murs', ok: 1 }],
           fait: 'Avec ce large fossé, il est très difficile d’appuyer une échelle ou une tour d’assaut contre le mur, ou de creuser un tunnel par-dessous. Beaucoup de châteaux avaient des fossés secs, sans eau.' },
         { t: 'choix', vue: 'porte', decor: { herse: 0 }, dis: 'Le pont-levis est baissé, mais une grille ferme encore la porte. Comment s’appelle-t-elle ?',
-          options: [{ txt: 'La herse', ok: 1 }, { txt: 'La palissade', aide: 'Une palissade est une clôture de pieux en bois plantés dans le sol.' }, { txt: 'Le merlon', aide: 'Le merlon est la partie pleine d’un créneau, en haut du mur.' }],
+          options: [{ txt: 'La herse', ok: 1 }, { txt: 'La palissade', aide: 'Une palissade est une clôture de pieux en bois plantés dans le sol.' }, { txt: 'Le merlon', aide: 'Le merlon est la partie pleine entre deux créneaux, en haut du mur.' }],
           fait: 'La herse est une lourde grille de bois renforcée de fer. Elle glisse de haut en bas dans des rainures : on la lâche et la porte est fermée en un instant.' },
         { t: 'choix', vue: 'tours', decor: { herse: 1 }, dis: 'Pourquoi a-t-on construit des tours rondes plutôt que carrées ?',
           options: [{ txt: 'Parce qu’elles sont plus faciles à bâtir', aide: 'C’est le contraire : tailler des pierres courbes demande plus de travail.' }, { txt: 'Pour que le vent glisse autour', aide: 'Le vent ne fait pas peur à d’aussi gros murs. Pense plutôt aux coins d’une tour carrée…' }, { txt: 'Une tour ronde n’a pas de coin fragile, et on voit tout autour', ok: 1 }],
@@ -167,7 +167,7 @@ export const MISSIONS = {
       ]
     },
     {
-      titre: 'Le chantier', retiens: 'On bâtit de bas en haut : les fondations, les murs, puis les toits. Il fallait souvent cinq à dix ans.', image: ['fondations'], decor: { vue: 'chantier', chantier: true },
+      titre: 'Le chantier', retiens: 'On bâtit de bas en haut : les fondations, les murs, puis les toits. Il fallait plusieurs années.', image: ['fondations'], decor: { vue: 'chantier', chantier: true },
       etapes: [
         { t: 'info', dis: 'Bâtir un château fort en pierre demande plusieurs années et des centaines d’ouvriers. Le maître d’œuvre a tracé le plan au sol. À toi de diriger le chantier !', bouton: 'Au travail !' },
         { t: 'ordre', dis: 'Par quoi commence-t-on ? Touche les travaux dans le bon ordre.',
@@ -178,7 +178,7 @@ export const MISSIONS = {
             { id: 'murs', txt: 'Monter les murs et les tours', avant: ['creuser'], aide: 'Pas encore : sans fondations, les murs s’enfonceraient et se fendraient.', fait: 'Les tailleurs de pierre taillent les blocs ; les maçons les lient avec du mortier, un mélange de chaux, de sable et d’eau. Une grande roue de bois où marchent des hommes, la « cage à écureuil », soulève les pierres.' },
             { id: 'portes', txt: 'Installer la herse et le pont-levis', avant: ['murs'], aide: 'Pas encore : il faut d’abord la porte et ses murs pour y accrocher la herse et les chaînes.', fait: 'La herse est glissée dans ses rainures, le pont-levis est accroché à ses chaînes.' }
           ],
-          fait: 'Le château est terminé ! Sur un vrai chantier, il fallait souvent cinq à dix ans.' }
+          fait: 'Le château est terminé ! Sur un vrai chantier, il fallait plusieurs années.' }
       ]
     },
     {
@@ -233,7 +233,7 @@ export const MISSIONS = {
           fait: 'Le feu est le grand ennemi des châteaux de bois, et l’humidité les fait pourrir. La pierre dure des siècles… mais elle coûte beaucoup plus cher.' },
         { t: 'choix', dis: 'Combien de temps fallait-il pour bâtir un grand château fort en pierre ?',
           options: [{ txt: 'Une semaine', aide: 'Il faut tailler et monter des milliers de pierres, une par une…' }, { txt: 'Plusieurs années', ok: 1 }, { txt: 'Mille ans', aide: 'Personne n’aurait attendu aussi longtemps pour se protéger !' }],
-          fait: 'Souvent cinq à dix ans, avec des centaines d’ouvriers. À la fin du Moyen Âge, les canons deviennent assez puissants pour percer les plus hauts murs : peu à peu, on cesse de bâtir des châteaux forts.' }
+          fait: 'Plusieurs années, avec des centaines d’ouvriers. À la fin du Moyen Âge, les canons deviennent assez puissants pour percer les plus hauts murs : peu à peu, on cesse de bâtir des châteaux forts.' }
       ]
     },
     {

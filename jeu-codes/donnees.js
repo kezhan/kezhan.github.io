@@ -93,8 +93,8 @@
       { type: 'intrus', cartes: [{ g: 'fleche' }, { g: 'fleche' }, { g: 'fleche', s: -1 }, { g: 'fleche' }, { g: 'fleche' }], reponse: 2 }
     ] },
     { titre: 'Le train des indices', etapes: [
-      { type: 'suite', p: 4, ligne: ['lune', 'lune', 'etoile', 'etoile', 'lune', 'lune', 'etoile', Q], choix: ['lune', 'etoile', 'soleil'], reponse: 'etoile' },
-      { type: 'suite', p: 2, ligne: ['carre', 'coeur', 'carre', Q, 'carre', 'coeur'], choix: ['coeur', 'carre', 'rond'], reponse: 'coeur' }
+      { type: 'suite', p: 2, ligne: ['carre', 'coeur', 'carre', Q, 'carre', 'coeur'], choix: ['coeur', 'carre', 'rond'], reponse: 'coeur' },
+      { type: 'suite', p: 4, ligne: ['lune', 'lune', 'etoile', 'etoile', 'lune', 'lune', 'etoile', Q], choix: ['lune', 'etoile', 'soleil'], reponse: 'etoile' }
     ] },
     { titre: 'Le grand coffre de l’agence', etapes: [
       { type: 'suite', p: 3, ligne: ['cle', 'cle', 'etoile', 'cle', 'cle', 'etoile', 'cle', 'cle', Q], choix: ['cle', 'coeur', 'etoile'], reponse: 'etoile' },
@@ -126,7 +126,7 @@
         variantes: [{ clair: 'UN CRABE AVEC UN CHAPEAU', chute: 'Très chic, pour marcher de travers.' },
           { clair: 'UNE TORTUE EN PATINS', chute: 'Cette fois, elle va gagner la course.' }] }
     ] },
-    { titre: 'Le coffre à trois chiffres', etapes: [
+    { titre: 'Défi : le coffre à trois chiffres', etapes: [
       { type: 'deduction', symboles: ['1', '2', '3', '4', '5', '6'], code: ['5', '4', '6'],
         indices: [{ essai: ['1', '2', '3'], bien: 0, mal: 0 }, { essai: ['4', '5', '6'], bien: 1, mal: 2 }, { essai: ['5', '1', '2'], bien: 1, mal: 0 }],
         dit: 'Trois chiffres différents ouvrent le coffre. Un autre agent a déjà fait trois essais : sers-toi de ses indices.',
@@ -162,7 +162,7 @@
         variantes: [{ clair: 'LE VOLEUR EST MAMIE', chute: 'Elle en avait plein les poches.' },
           { clair: 'LE VOLEUR EST LE CHIEN', chute: 'Il a même mangé les papiers.' }] }
     ] },
-    { titre: 'Le coffre à dessins', etapes: [
+    { titre: 'Défi : le coffre à dessins', etapes: [
       { type: 'deduction', symboles: ['etoile', 'lune', 'coeur', 'cle', 'poisson'], code: ['etoile', 'coeur', 'poisson'],
         indices: [{ essai: ['poisson', 'lune', 'cle'], bien: 0, mal: 1 }, { essai: ['etoile', 'cle', 'coeur'], bien: 1, mal: 1 },
           { essai: ['etoile', 'poisson', 'lune'], bien: 1, mal: 1 }],
@@ -177,6 +177,12 @@
         chute: 'Ton message est parti. Tu sais coder comme un vrai agent !' }
     ] }
   ];
+
+  // L'ordre du jeu, du plus simple au plus difficile. « memo » garde la place d'origine : la sauvegarde s'en sert, une réussite déjà notée reste donc la bonne.
+  // Les deux coffres à déduire (plusieurs indices à croiser) viennent après les codes et les suites.
+  var ORDRE = { '4': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], '7': [0, 1, 2, 4, 5, 6, 7, 3, 8, 9] };
+  QUATRE.forEach(function (q, i) { q.memo = i; }); SEPT.forEach(function (q, i) { q.memo = i; });
+  QUATRE = ORDRE['4'].map(function (i) { return QUATRE[i]; }); SEPT = ORDRE['7'].map(function (i) { return SEPT[i]; });
 
   // ---------- d'une série à l'autre, les enquêtes changent ----------
   // La série 0 est celle écrite ci-dessus. Ensuite : à 4 ans les dessins, leur ordre et la place de l'intrus sont
@@ -233,7 +239,7 @@
   function serie(age, n) {
     n = Math.max(0, Math.floor(n) || 0);
     return (age === '4' ? QUATRE : SEPT).map(function (q, i) {
-      return { titre: q.titre, etapes: q.etapes.map(function (e, j) {
+      return { titre: q.titre, memo: q.memo, etapes: q.etapes.map(function (e, j) {
         var o = {}, k, v;
         if (age === '4') return n ? varier(e, n * 7919 + i * 131 + j * 17 + 1) : e;
         v = e.variantes ? [null].concat(e.variantes)[n % (e.variantes.length + 1)] : null;

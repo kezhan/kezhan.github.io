@@ -6,7 +6,7 @@
   /* n : le nom avec son article (lu à voix haute) · c : l'étiquette · i : l'indice donné après une erreur · pl : pluriel */
   var ALIMENTS = {
     pomme: { n: 'la pomme', c: 'pomme', i: 'La pomme est ronde, avec une petite queue.' },
-    banane: { n: 'la banane', c: 'banane', i: 'La banane est jaune et longue.', plus: 'Les bananes poussent en grappe, dans les pays chauds.' },
+    banane: { n: 'la banane', c: 'banane', i: 'La banane est jaune et longue.', plus: 'Les bananes poussent en gros bouquets, les régimes, dans les pays chauds.' },
     fraise: { n: 'la fraise', c: 'fraise', i: 'La fraise est rouge, avec de petits grains dessus.' },
     orange: { n: 'l’orange', c: 'orange', i: 'L’orange est ronde et… orange !' },
     clementine: { n: 'la clémentine', c: 'clémentine', i: 'La clémentine ressemble à une petite orange.' },
@@ -47,7 +47,7 @@
   var BACS = {
     arbre: { nom: 'Sur un arbre', dit: 'Sur un arbre' },
     terre: { nom: 'Dans la terre', dit: 'Dans la terre' },
-    ferme: { nom: 'À la ferme', dit: 'À la ferme' },
+    ferme: { nom: 'À la ferme', dit: 'Chez les animaux de la ferme' },
     mer: { nom: 'Dans la mer', dit: 'Dans la mer' },
     sucre: { nom: 'Sucré', dit: 'C’est sucré' },
     sel: { nom: 'Salé', dit: 'C’est salé' },
@@ -127,7 +127,7 @@
         t('confiture', 'sucre', 'La confiture est sucrée. Ce sont des fruits cuits avec du sucre.'), t('fromage', 'sel', 'Le fromage est salé.'),
         t('miel', 'sucre', 'Le miel est sucré. Ce sont les abeilles qui le fabriquent.'), t('olives', 'sel', 'Les olives sont salées.')], plus: [
         t('glace', 'sucre', 'La glace est sucrée, et très froide !'), t('poulet', 'sel', 'Le poulet rôti est salé.')] }] },
-    { id: 'recette-3', titre: 'Mes premières recettes', icone: 'tartiner', savais: 'Une recette, c’est comme une histoire : il y a un début et une fin.',
+    { id: 'recette-3', titre: 'Mes premières recettes', icone: 'tartiner', savais: 'Une recette, c’est comme une histoire : il y a un début et une fin. Et avant de commencer, on se lave les mains !',
       manches: [
         { type: 'ordre', titre: 'La tartine de confiture', plat: 'croque', etapes: [
           { img: 'pain', txt: 'Prends une tranche de pain.', aide: 'D’abord, il faut le pain !' },
@@ -149,10 +149,10 @@
         { type: 'ordre', titre: 'La soupe de légumes', plat: 'bolsoupe', etapes: [
           { img: 'mains', txt: 'Lave-toi les mains.', aide: 'On commence toujours par se laver les mains.' },
           { img: 'passoireL', txt: 'Lave les légumes.', aide: 'Avant de les cuire, on lave les légumes sous l’eau.' },
-          { img: 'casserole', txt: 'Un adulte fait cuire les légumes.', aide: 'C’est un adulte qui fait cuire les légumes. C’est très chaud !' },
+          { img: 'casserole', txt: 'Un adulte coupe et fait cuire les légumes.', aide: 'C’est un adulte qui coupe et fait cuire les légumes. C’est très chaud !' },
           { img: 'bolsoupe', txt: 'La soupe est prête. Attention, c’est chaud !', aide: 'On sert la soupe à la fin, quand elle est cuite.' }] }] },
     { id: 'marche', titre: 'Le grand marché', icone: 'ferme', savais: 'Tu sais maintenant d’où vient ce que tu manges. Bravo, petit chef !',
-      manches: [{ type: 'tri', consigne: 'Range chaque aliment : d’où vient-il ?', bacs: ['arbre', 'terre', 'ferme', 'mer'], items: [
+      manches: [{ type: 'tri', consigne: 'D’où ça vient ? D’un arbre, de la terre, des animaux de la ferme, ou de la mer ?', bacs: ['arbre', 'terre', 'ferme', 'mer'], items: [
         t('poire', 'arbre', 'La poire pousse sur un arbre : le poirier.'), t('oeuf', 'ferme', 'L’œuf vient de la ferme. C’est la poule qui le pond.'),
         t('oignon', 'terre', 'L’oignon pousse dans la terre.'), t('crabe', 'mer', 'Le crabe vit dans la mer.'),
         t('citron', 'arbre', 'Le citron pousse sur un arbre : le citronnier.'), t('lait', 'ferme', 'Le lait vient de la ferme. C’est la vache qui le donne.'),
@@ -163,7 +163,7 @@
 
   /* ─────────────────────────── 7 ans ─────────────────────────── */
   MISSIONS[7] = [
-    { id: 'cap', titre: 'Cap sur le monde', icone: 'globe', savais: 'Chaque pays a ses plats : on cuisine d’abord ce qui pousse près de chez soi.',
+    { id: 'cap', titre: 'Cap sur le monde', icone: 'globe', savais: 'Chaque pays a ses plats : on cuisine souvent ce qui pousse près de chez soi.',
       manches: [{ type: 'carte', etiquettes: true, plats: ['ratatouille', 'pizza', 'sushi', 'tacos', 'tajine'] }] },
     { id: 'lire', titre: 'Lire une recette', icone: 'livre', savais: 'Une recette a deux parties : la liste des ingrédients, puis les étapes dans l’ordre.',
       manches: [
@@ -200,7 +200,7 @@
         q('Tu viens de casser des œufs crus. Et maintenant ?', ['Je continue sans rien faire', 'Je m’essuie sur mon pantalon', 'Je me relave les mains'], 2, 'L’œuf cru peut porter des microbes : il ne faut pas les promener partout.', 'Oui ! Après l’œuf, la viande ou le poisson crus, on se relave les mains.', 'oeuf'),
         q('Sur le feu, de quel côté tourne-t-on le manche de la casserole ?', ['Vers l’intérieur, au-dessus du plan de travail', 'Vers le bord, pour l’attraper vite', 'Peu importe'], 0, 'Imagine quelqu’un qui passe tout près, et qui accroche le manche…', 'Oui ! Manche tourné vers l’intérieur : personne ne renverse la casserole en passant.', 'casserole')] },
     { id: 'saisons', titre: 'Les quatre saisons', icone: 'automne', savais: 'Un fruit de saison, cueilli près de chez nous, a plus de goût et voyage moins.',
-      manches: [{ type: 'tri', consigne: 'En France, à quelle saison récolte-t-on ces fruits et légumes ?', bacs: ['printemps', 'ete', 'automne', 'hiver'], items: [
+      manches: [{ type: 'tri', consigne: 'En France, à quelle saison récolte-t-on surtout ces fruits et légumes ?', bacs: ['printemps', 'ete', 'automne', 'hiver'], items: [
         t('fraise', 'printemps', 'En France, les fraises mûrissent au printemps, surtout en mai et en juin.'),
         t('potiron', 'automne', 'Le potiron se récolte en automne.'),
         t('tomate', 'ete', 'La tomate a besoin de beaucoup de soleil : elle mûrit en été.'),
@@ -208,7 +208,7 @@
         t('asperge', 'printemps', 'Les asperges sortent de terre au printemps, d’avril à juin.'),
         t('chataigne', 'automne', 'Les châtaignes tombent des arbres en automne, en octobre et en novembre.'),
         t('pasteque', 'ete', 'La pastèque, gorgée d’eau, se récolte en été.'),
-        t('clementine', 'hiver', 'La clémentine arrive en hiver, de novembre à février.')], plus: [
+        t('clementine', 'hiver', 'La clémentine se mange surtout en hiver. En Corse, on la cueille de novembre à janvier.')], plus: [
         t('pomme', 'automne', 'On cueille la plupart des pommes en automne. Bien rangées, elles se gardent tout l’hiver.'), t('orange', 'hiver', 'L’orange est un fruit d’hiver. En France, elle pousse surtout en Corse.')] }] },
     { id: 'double', titre: 'Deux fois plus d’invités', icone: 'double', savais: 'Doubler, c’est ajouter le nombre à lui-même : 150 + 150 = 300.',
       manches: [

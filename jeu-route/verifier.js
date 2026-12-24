@@ -1,0 +1,80 @@
+// node jeu-route/verifier.js : relit toutes les missions du chemin de l'école, aux deux âges, sans navigateur. À chaque question, une
+// bonne réponse et une seule, et une explication pour chaque erreur ; les panneaux ont la forme, la couleur et le sens du Code de la
+// route ; les numéros d'urgence sont justes ; chaque image demandée existe. Sort avec le code 1 si quelque chose ne passe pas.
+'use strict';
+var fs = require('fs'), path = require('path'), vm = require('vm');
+function lire(f) { return fs.readFileSync(path.join(__dirname, f), 'utf8').replace(/\r/g, ''); }
+var bac = {}; vm.createContext(bac); vm.runInContext(lire('dessins.js'), bac); var D = bac.Dessins;
+var source = lire('missions.js'), jeu = lire('jeu.js');
+var n = 0, soucis = [], questions = 0;
+function verif(ok, t) { n++; if (!ok) soucis.push(t); }
+function uniques(t) { return new Set(t).size === t.length; }
+function texte(t, ou, point) {
+  if (typeof t !== 'string' || !t.trim()) { verif(false, ou + ' : texte vide'); return; } var x = t.replace(/<[^<>]+>/g, '').replace(/\u00a0/g, ' ');
+  verif(x === x.trim() && !/ {2}|\b(?:undefined|null|NaN)\b|\[object|�|[<>{}\\]|'|\.\.\./.test(x) && !/[^\s!?…][!?;:»]|«\S/.test(x) && (!point || /[.!?…»]$/.test(x)), ou + ' : signe étrange ou point oublié dans « ' + x + ' »');
+}
+/* lire un bout de code : la fin d'un crochet, ou les morceaux séparés par des virgules, sans se perdre dans les textes */
+function fin(s, i) { for (var p = 0, q = ''; i < s.length; i++) { var c = s[i]; if (q) { if (c === '\\') i++; else if (c === q) q = ''; } else if (c === "'" || c === '"') q = c; else if ('([{'.indexOf(c) >= 0) p++; else if (')]}'.indexOf(c) >= 0 && !--p) return i; } return -1; }
+function morceaux(s) { var t = [], d = 0; for (var i = 0, p = 0, q = ''; i < s.length; i++) { var c = s[i]; if (q) { if (c === '\\') i++; else if (c === q) q = ''; } else if (c === "'" || c === '"') q = c; else if ('([{'.indexOf(c) >= 0) p++; else if (')]}'.indexOf(c) >= 0) p--; else if (c === ',' && !p) { t.push(s.slice(d, i)); d = i + 1; } } if (s.slice(d).trim()) t.push(s.slice(d)); return t; }
+function champ(o, nom) { var m = new RegExp('[{,]\\s*' + nom + ": '((?:[^'\\\\]|\\\\.)*)'").exec(o); return m ? m[1].replace(/\\'/g, "'") : null; }
+
+/* une liste de réponses écrite dans une mission */
+function question(liste, ou, sorte) {
+  var l = morceaux(liste).map(function (o) { return o.trim(); }), bons = l.filter(function (o) { return /[{,] ?ok: true/.test(o); }); questions++;
+  verif(l.length >= 2 && l.length <= 4, ou + ' : ' + l.length + ' réponses'); verif(bons.length === 1, ou + ' : ' + bons.length + ' bonnes réponses au lieu d’une');
+  var noms = l.map(function (o) { return champ(o, 'texte') || champ(o, 'label') || champ(o, 'nom') || champ(o, 'l'); }); verif(noms.every(Boolean) && uniques(noms), ou + ' : une réponse sans nom, ou deux pareilles'); noms.forEach(function (x) { if (x) texte(x, ou); });
+  l.forEach(function (o, i) { var non = champ(o, 'non'); if (bons.indexOf(o) < 0) texte(non, ou + ', « ' + noms[i] + ' »', true); else verif(non === null, ou + ' : la bonne réponse est aussi refusée'); });
+  var lettres = l.map(function (o) { return champ(o, 'lettre'); }).filter(Boolean); if (lettres.length) verif(lettres.join('') === 'ABCD'.slice(0, l.length), ou + ' : lettres ' + lettres.join(''));
+  if (sorte === 'cibles') { var pos = l.map(function (o) { return (/x: ([\w.]+), y: ([\w.]+)/.exec(o) || []).slice(1).join(); }); verif(uniques(pos) && pos.every(Boolean), ou + ' : deux endroits au même point'); }
+}
+
+var CARTES = { 4: morceau('var QUATRE = [', '\n];'), 7: morceau('var SEPT = [', '\n];') };
+function morceau(a, b) { var i = source.indexOf(a), j = source.indexOf(b, i); if (i < 0 || j < 0) { console.log('  ECHEC missions.js a changé : je ne trouve plus « ' + a + ' »'); process.exit(1); } return source.slice(i + a.length, j); }
+var blocs = {};
+[4, 7].forEach(function (age) {
+  var ids = [], M = CARTES[age].split(/\n(?=\{ id: ')/).filter(function (x) { return /^\{ id: '/.test(x); });
+  verif(M.length >= 7, age + ' ans : ' + M.length + ' missions'); 
+  M.forEach(function (m) {
+    var id = champ(m, 'id'), titre = champ(m, 'titre'), ou = age + ' ans, « ' + titre + ' »'; ids.push(id); blocs[id] = m;
+    texte(titre, ou); texte(champ(m, 'bravo'), ou, true); texte(champ(m, 'regle'), ou, true); verif(/jouer: async function \(M\)/.test(m), ou + ' : rien à jouer');
+    var re = /M\.(choix|cibles)\(\[/g, x, k = 0; while ((x = re.exec(m))) { var d = x.index + x[0].length - 1, f = fin(m, d); question(m.slice(d + 1, f), ou + ', question ' + (++k), x[1]); }
+    re = /questionPlan\(M, \{[^}]*\}, '((?:[^'\\]|\\.)*)', \[/g; while ((x = re.exec(m))) { d = x.index + x[0].length - 1; f = fin(m, d); texte(x[1], ou, true); question(m.slice(d + 1, f), ou + ', plan ' + (++k)); }
+    verif(k > 0 || /M\.clicScene\(\)/.test(m), ou + ' : aucune question');
+    // tout ce qui est dit, et toutes les images demandées
+    (m.match(/M\.(?:dire|erreur|info)\('(?:[^'\\]|\\.)*'(?=[,)])/g) || []).forEach(function (t) { texte(t.slice(t.indexOf("'") + 1, -1), ou, true); });
+    (m.match(/\bI\.(\w+)/g) || []).forEach(function (i) { verif(!!D.IMG[i.slice(2)], ou + ' : image manquante ' + i); });
+    (m.match(/D\.panneau\('(\w+)'\)/g) || []).forEach(function (i) { verif(!!D.P[i.slice(11, -2)], ou + ' : panneau manquant ' + i); });
+    (m.match(/M\.sons\.(\w+)/g) || []).forEach(function (s) { verif(new RegExp('\\b' + s.slice(7) + ':').test(jeu), ou + ' : son manquant ' + s); });
+  });
+  verif(uniques(ids), age + ' ans : deux missions ont le même nom de code');
+});
+
+var main = morceau('async function donnerMain', '\n}'); verif(/M\.cibles\(\[\{[^{}]*ok: true[^{}]*\}\]\)/.test(main), 'donner la main : le grand à toucher n’est pas la bonne réponse');
+/* les panneaux : la famille officielle de chacun, écrite ici à part ; la forme et la couleur du dessin doivent suivre */
+var CODE = { stop: 'special', cedez: 'special', sensInterdit: 'interdiction', interditTous: 'interdiction', trente: 'interdiction', interditPietons: 'interdiction', interditVelos: 'interdiction', dangerEnfants: 'danger', dangerPassage: 'danger', dangerFeux: 'danger', dangerVelos: 'danger', dangerAutre: 'danger',
+  pisteObligatoire: 'obligation', cheminPietons: 'obligation', toutDroit: 'obligation', aDroite: 'obligation', passage: 'indication', parking: 'indication', sensUnique: 'indication', pisteConseillee: 'indication', arretBus: 'indication' };
+var ROUGE = '#d2232a', BLEU = '#1456a6';
+Object.keys(D.P).forEach(function (k) {
+  var p = D.P[k], ou = 'panneau ' + p.nom; texte(p.nom, ou); texte(p.sens, ou, true); verif(p.f === CODE[k], ou + ' : rangé dans « ' + p.f + ' », pas « ' + CODE[k] + ' »');
+  var rond = /^<circle/.test(p.d), carre = /^<rect/.test(p.d), rouge = p.d.indexOf(ROUGE) >= 0, bleu = p.d.indexOf(BLEU) >= 0;
+  verif({ interdiction: rond && rouge && !bleu, danger: !rond && !carre && rouge && !bleu, obligation: rond && bleu && !rouge, indication: carre && bleu && !rouge, special: rouge && !bleu }[p.f], ou + ' : la forme ou la couleur ne va pas avec sa famille');
+});
+Object.keys(D.FAMILLES).forEach(function (f) { texte(D.FAMILLES[f].nom, f); texte(D.FAMILLES[f].phrase, f, true); verif(Object.keys(D.P).filter(function (k) { return D.P[k].f === f; }).length >= 2, 'famille ' + f + ' : il faut deux panneaux au moins'); });
+function donnee(id, nom) { var m = new RegExp('var (?:.*, )?' + nom + ' = ([[{])').exec(blocs[id] || ''); if (!m) { verif(false, 'je ne trouve plus ' + nom + ' dans « ' + id + ' »'); return []; } var d = m.index + m[0].length - 1; return vm.runInNewContext('(' + blocs[id].slice(d, fin(blocs[id], d) + 1) + ')'); }
+var Q = donnee('panneaux', 'Q'), NOMS = donnee('panneaux', 'NOMS'); verif(uniques(Q.map(function (q) { return q[0]; })), 'panneaux : deux fois le même à trouver');
+verif(Q.length === { Dix: 10, Douze: 12, Quinze: 15 }[(champ(blocs.panneaux, 'titre') || '').split(' ')[0]], 'panneaux : ' + Q.length + ' questions, le titre en annonce un autre nombre');
+Q.forEach(function (q) { questions++; verif(q.length === 3 && q.every(function (k) { return D.P[k]; }), 'panneaux : panneau inconnu dans ' + q); if (!q.every(function (k) { return D.P[k]; })) return; verif(uniques(q.map(function (k) { return NOMS[k] || D.P[k].nom; })), 'panneaux : deux réponses pareilles pour ' + q[0]); });
+Object.keys(NOMS).forEach(function (k) { texte(NOMS[k], 'panneaux ' + k); verif(!!D.P[k], 'panneaux : nom sans panneau ' + k); });
+
+/* les objets à choisir, les secours, les bruits */
+var velo = donnee('equipement', 'OBJ'), nuit = donnee('nuit', 'OBJ');
+velo.forEach(function (o) { texte(o[1], 'vélo'); verif(!!D.IMG['o_' + o[0]], 'vélo : image manquante ' + o[0]); verif(!o[2] !== !o[3], 'vélo, ' + o[1] + ' : juste ou faux, pas les deux'); texte(o[2] || o[3], 'vélo, ' + o[1], true); verif((['ecouteurs', 'telephone', 'tongs'].indexOf(o[0]) < 0) === !!o[2], 'vélo, ' + o[1] + ' : mal rangé'); });
+nuit.forEach(function (o) { texte(o[1], 'nuit'); verif(!!D.IMG['o_' + o[0]], 'nuit : image manquante ' + o[0]); if (!o[2]) texte(o[3], 'nuit, ' + o[1], true); verif((['sombre', 'capuche'].indexOf(o[0]) < 0) === !!o[2], 'nuit, ' + o[1] + ' : mal rangé'); }); verif(nuit.filter(function (o) { return o[2]; }).length >= 3 && nuit.some(function (o) { return !o[2]; }), 'nuit : trois bons choix, et des pièges');
+verif(donnee('urgence', 'ET').map(function (e) { return e[0]; }).join('') === 'pas', 'accident : protéger, alerter, secourir, dans cet ordre');
+var APPEL = { 15: /SAMU/, 18: /pompiers/, 112: /Europe/ }, appels = donnee('urgence', 'APPELS'); verif(uniques(appels.map(function (a) { return a[0]; })) && appels.length === 3, 'accident : trois numéros différents'); appels.forEach(function (a) { texte(a[1], 'accident', true); verif(APPEL[a[0]] && APPEL[a[0]].test(a[1]), 'accident : le ' + a[0] + ' n’est pas le bon numéro pour « ' + a[1] + ' »'); });
+source.replace(/[Ll]e (15|18|112) pour (le SAMU|les pompiers)/g, function (t, no, qui) { verif((no === '15') === (qui === 'le SAMU') && no !== '112', 'numéro faux : « ' + t + ' »'); });
+Object.keys(D.VEHICULES).forEach(function (k) { var v = D.VEHICULES[k]; texte(v.nom, k); texte(v.bruit, k, true); verif(new RegExp('\\b' + k + ':').test(jeu), k + ' : pas de bruit'); verif(new RegExp('ONO = \\{[^}]*\\b' + k + ": '").test(blocs.bruits || ''), k + ' : bruit jamais écrit'); });
+
+soucis.forEach(function (s) { console.log('  ECHEC ' + s); });
+console.log(soucis.length ? soucis.length + ' erreur(s) sur ' + n + ' contrôles.' : 'Tout est bon : ' + n + ' contrôles, ' + questions + ' questions.');
+process.exit(soucis.length ? 1 : 0);

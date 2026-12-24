@@ -140,7 +140,7 @@
         var k = id.slice(1);
         if (id.charAt(0) === 'o') { S.sel = S.sel === k ? null : k; sons.tic(); var ob = d.objets.filter(function (x) { return x.id === k; })[0]; if (S.sel && o.age() === 4) dire(ob.nom); }
         else if (S.sel) T.tri.poser(S, d, S.sel, k);
-        else { var b = d.bacs.filter(function (x) { return x.id === k; })[0]; dire(b.nom); ecrire(o.age() === 4 ? 'Touche d\u2019abord une image, puis l\u2019endroit où la poser.' : 'Touche d\u2019abord une étiquette ou un avion, puis l\u2019endroit où le poser.', 'aide'); }
+        else { var b = d.bacs.filter(function (x) { return x.id === k; })[0]; dire(o.age() === 4 ? b.nom + '. Touche d\u2019abord une image, puis l\u2019endroit où la poser.' : b.nom); ecrire(o.age() === 4 ? 'Touche d\u2019abord une image, puis l\u2019endroit où la poser.' : 'Touche d\u2019abord une étiquette ou un avion, puis l\u2019endroit où le poser.', 'aide'); }
       },
       poser: function (S, d, id, bac) {
         var ob = d.objets.filter(function (x) { return x.id === id; })[0]; S.sel = null;

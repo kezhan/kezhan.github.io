@@ -190,9 +190,9 @@ function charge(nom) {
 async function demarre() {
   const jauge = k => { $('jauge').style.width = Math.round(k * 100) + '%'; };
   jauge(.08);
-  const corps = await charge('corps'); jauge(.55);
-  const bras = await charge('bras'); jauge(.7);
-  const objets = await charge('objets'); jauge(.9);
+  let part = .08;
+  const pese = (nom, k) => charge(nom).then(g => { jauge(part += k); return g; });
+  const [corps, bras, objets] = await Promise.all([pese('corps', .47), pese('bras', .15), pese('objets', .2)]);
   fabriqueEffets();
   // --- le corps
   for (const o of [...corps.children]) {
@@ -688,7 +688,7 @@ function note(age, id) { try { const s = sauve(), f = faites(age); if (!f.includ
 function montre(nom) {
   etat.ecran = nom; document.body.dataset.ecran = nom;
   for (const id of ['charge', 'accueil', 'plan', 'jeu']) $(id).hidden = id !== nom;
-  $('versPlan').hidden = nom !== 'jeu'; $('num').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu';
+  $('versPlan').hidden = nom !== 'jeu'; $('num').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu' && !(nom === 'plan' && etat.age === 4);
 }
 function consigne(txt, img) {
   $('texte').textContent = typo(txt); dernierDit = txt;
@@ -1075,6 +1075,7 @@ function plan() {
   });
   if (etat.monde !== 'corps') poseMonde('corps');
   couches({ montre: ['organes'] }); cadre('corps', 0, true);
+  dernierDit = suivante < 0 ? 'Tout le voyage est fait, bravo ! Choisis une mission pour rejouer.' : 'Touche la mission qui bouge.'; dire(dernierDit);
   reveil();
 }
 async function joue(i) {
@@ -1100,7 +1101,7 @@ async function joue(i) {
   let adresse = '';
   try { if (window.Paquet) adresse = window.Paquet.donner(String(etat.age), 'corps3d-' + etat.age + '-' + M.id) || ''; } catch (x) {}
   const p = $('paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
-  $('fait').hidden = false; Son.bravo(); dire(M.fait);
+  $('fait').hidden = false; Son.bravo(); dire('Mission réussie ! ' + M.fait + (adresse ? ' Tu gagnes un paquet de cartes !' : '') + ' Touche le bouton pour continuer le voyage.');
   mesureZone(); cadre('haut');
   etincelles(40, new V3(0, .9, .2), .25, .035);
   $('suite').onclick = () => { Son.toc(); plan(); };
