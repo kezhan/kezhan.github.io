@@ -443,7 +443,7 @@ def preparer(nom):
                     j['doigt'] = next(ds, '.'); vus.add(id(j['n'][0]))
         n['total'], n['intro'], n['debuts'] = td, intro, [intro]
         if k >= 8 and len(strophes) > 1:
-            autre = niveaux[8 - 1] if k == 10 else None
+            autre = niveaux[9 - 1] if k == 10 else None
             if autre and autre.get('tonalite') != n.get('tonalite'):
                 autre = None
             td += derouler(n, autre, len(strophes), S)
