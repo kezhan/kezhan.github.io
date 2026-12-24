@@ -72,6 +72,12 @@
 
 <!-- PROFILES: the village drawn behind (js/jeu/vitrine.js), the starters in front -->
 <main id="accueil" class="ecran plein">
+  <!-- back to all the games; a full address and its own style here, like the links below, so that it works from the Android app too -->
+  <style>
+    #accueil#accueil .vers-jeux{position:absolute; top:max(10px, env(safe-area-inset-top)); left:max(12px, env(safe-area-inset-left)); width:auto; min-height:44px; padding:4px 16px; font-size:17px; text-decoration:none}
+    @media (orientation:portrait) and (max-width:700px){ #accueil{padding-top:62px} #accueil .logo{width:min(560px, 78vw)} }
+  </style>
+  <a class="moyen gris vers-jeux" href="https://kezhan.github.io/jeux/">← Jeux</a>
   <h1 class="logo" aria-label="Académia">
     <svg viewBox="0 0 560 170" aria-hidden="true">
       <defs>
