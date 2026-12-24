@@ -153,7 +153,8 @@ body[data-age="4"] .texte-page { font-size: clamp(16px, calc(var(--u) * 2.7), 30
 .q-textes .bas, .q-liaison .bas { width: min(100%, 660px); }
 .q-textes .options { flex-direction: column; align-self: stretch; gap: 10px; }
 .q-textes .option, .q-liaison .option { min-height: 54px; padding: 6px 20px; border-radius: 16px; font-size: clamp(17px, calc(var(--u) * 2.4), 25px); font-weight: 800; line-height: 1.15; text-align: center; display: flex; align-items: center; justify-content: center; gap: 12px; }
-.q-textes .option svg { flex: none; width: 54px; height: 24px; color: var(--violet); }
+.q-textes .option > svg { flex: none; width: 54px; height: 24px; color: var(--violet); }
+.q-textes .option .marque svg, .q-liaison .option .marque svg, .q-vf .option .marque svg { width: 100%; height: 100%; padding: 3px; border-radius: 50%; background: none; color: #fff; }
 .q-ponct .option { justify-content: flex-start; text-align: left; font-weight: 600; }
 .signe { display: inline-block; min-width: 1.1em; margin-left: 2px; padding: 0 4px; border-radius: 8px; background: var(--or); font-weight: 800; text-align: center; }
 .q-titre .qcm { --iw: min(calc(var(--sl) * .4), calc((var(--sh) - 14px) * 1.333)); } .q-titre .cadre { width: var(--iw); }
@@ -192,6 +193,7 @@ body[data-age="4"] .texte-page { font-size: clamp(16px, calc(var(--u) * 2.7), 30
 .o-phrases .ordre { flex-direction: row-reverse; align-items: stretch; gap: clamp(14px, 3vw, 34px); --rh: min(calc((var(--sh) - var(--g) * 3 - 20px) / 4), 92px); }
 .o-phrases .cases, .o-phrases .reserve { flex: 1 1 0; max-width: 520px; grid-template-columns: 1fr; grid-auto-rows: var(--rh); align-content: center; }
 .o-phrases .case { padding-left: 26px; } .o-phrases .carte-o { padding: 2px 12px; font-size: clamp(14px, calc(var(--u) * 2), 21px); font-weight: 800; line-height: 1.08; }
+.o-phrases .carte-o .marque { right: -7px; top: -9px; width: 28px; height: 28px; }
 .o-phrases .case .carte-o { width: calc(100% + 4px); height: calc(100% + 8px); margin: -4px 0 0; }
 
 /* ---------- L'atelier ---------- */

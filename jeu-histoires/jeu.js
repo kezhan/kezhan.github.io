@@ -260,7 +260,7 @@
       const faux = cases.filter(c => +carteDe(c).dataset.v !== +c.dataset.k);
       cases.forEach(c => { const b = carteDe(c); if (faux.indexOf(c) < 0) { b.classList.add('juste'); b.disabled = true; $('.marque', b).innerHTML = ICONES.coche; } });
       if (!faux.length) { sons.bon(); consigne(o.bravo); plusTard(() => fini(errs), pause(o.bravo) + 300); return; }
-      errs++; essais++; sons.oups(); faux.forEach(c => carteDe(c).classList.add('faux'));
+      errs++; essais++; sons.oups(); faux.forEach(c => { const b = carteDe(c); b.classList.add('faux'); $('.marque', b).innerHTML = ICONES.croix; });
       plusTard(() => {
         faux.forEach(c => ranger(carteDe(c))); bloque = false;
         if (essais >= 2) { // un coup de pouce : la première carte mal placée se range toute seule
@@ -362,7 +362,7 @@
         $$('.option', scene).forEach(b => {
           b.onclick = () => {
             if (b.disabled) return; audio();
-            if (b.dataset.m === typo(trous[k][0])) { sons.bon(); k++; if (k < trous.length) { consigne('Oui ! Et le mot suivant ?'); afficher(); } else { $('.papier p', scene).innerHTML = texte(); $$('.option', scene).forEach(z => { z.disabled = true; z.classList.add(z === b ? 'juste' : 'eteinte'); }); consigne('Bravo ! Le texte est complet.'); plusTard(() => fini(errs), 1700); } }
+            if (b.dataset.m === typo(trous[k][0])) { sons.bon(); k++; if (k < trous.length) { consigne('Oui ! Et le mot suivant ?'); afficher(); } else { $('.papier p', scene).innerHTML = texte(); $$('.option', scene).forEach(z => { z.disabled = true; z.classList.add(z === b ? 'juste' : 'eteinte'); }); $('.marque', b).innerHTML = ICONES.coche; consigne('Bravo ! Le texte est complet.'); plusTard(() => fini(errs), 1700); } }
             else { errs++; sons.oups(); b.classList.add('faux'); b.disabled = true; $('.marque', b).innerHTML = ICONES.croix; plusTard(() => { b.classList.remove('faux'); b.classList.add('eteinte'); }, 650); consigne('Ce mot ne va pas ici. Relis la phrase avec un autre mot.'); }
           };
         });
