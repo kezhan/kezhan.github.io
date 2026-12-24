@@ -224,7 +224,7 @@ function bravo(m) {
   // un paquet de cartes par mission réussie ; la raison est unique : rejouer la mission n'en redonne pas
   if (nouvelle) { try { if (window.Paquet) adresse = window.Paquet.donner(String(age), 'chantier-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; } }
   $('bImage').src = portraits[m.image] || ''; ecrire($('bFait'), m.fait); ecrire($('bSur'), 'Mission ' + (iMission + 1) + ' réussie !'); $('bPaquet').hidden = !adresse; if (adresse) $('bLien').href = adresse;
-  ouvre(); $('bravo').hidden = false; $('bSuite').focus({preventScroll: true}); sons.bravo(); dire('Bravo ! ' + m.fait + (adresse ? ' Tu gagnes un paquet de cartes !' : ''));
+  ouvre(); $('bravo').hidden = false; $('bSuite').focus({preventScroll: true}); sons.bravo(); dire('Bravo ! ' + m.fait + (adresse ? ' Tu gagnes un paquet de cartes !' : '') + (age === 4 ? ' Touche le bouton pour continuer.' : ''));
   $('bSuite').onclick = () => { $('bravo').hidden = true; taire(); if (nouvelle && faites(age) >= MISSIONS[age].length) ouvrirMenu(true, true); else if (iMission + 1 < MISSIONS[age].length) { iMission++; lancer(); } else ouvrirMenu(); };
 }
 function ouvrirQuiz(q, apres) {
@@ -232,7 +232,7 @@ function ouvrirQuiz(q, apres) {
   const L = q.choix.map(c => ({c, k: Math.random()})).sort((a, b) => a.k - b.k).map(x => x.c);
   for (const ch of L) {
     const b = document.createElement('button'); b.type = 'button'; ecrire(b, ch.t); if (ch.ok) b.dataset.ok = '1';
-    b.onclick = () => { if (fini) return; zone.hidden = false; if (ch.ok) { fini = true; b.classList.add('oui'); sons.bravo(); [...boite.children].forEach(x => { if (x !== b) x.disabled = true; }); ecrire(zone, q.bravo); zone.classList.add('bien'); dire(q.bravo); $('qSuite').hidden = false; $('qSuite').focus({preventScroll: true}); } else { b.classList.add('non'); b.disabled = true; sons.oups(); ecrire(zone, ch.aide); dire(ch.aide); } };
+    b.onclick = () => { if (fini) return; zone.hidden = false; if (ch.ok) { fini = true; b.classList.add('oui'); sons.bravo(); [...boite.children].forEach(x => { if (x !== b) x.disabled = true; }); ecrire(zone, q.bravo); zone.classList.add('bien'); dire(q.bravo + (age === 4 ? ' Touche le bouton pour continuer.' : '')); $('qSuite').hidden = false; $('qSuite').focus({preventScroll: true}); } else { b.classList.add('non'); b.disabled = true; sons.oups(); ecrire(zone, ch.aide); dire(ch.aide); } };
     boite.appendChild(b);
   }
   ouvre(); $('quiz').hidden = false; dire(q.question); $('qSuite').onclick = () => { $('quiz').hidden = true; taire(); apres(); };
@@ -285,6 +285,7 @@ function brancher() {
   addEventListener('keydown', ev => { let n = TC[ev.key]; if (!n || ecran !== 'jeu' || fenetre()) return; if (n === 'action' && ev.target !== document.body && !ev.target.dataset.cmd) return; if (!dispo[n] && dispo[n.replace('r', 'y')] && !dispo[n]) n = n.replace('r', 'y'); if (!dispo[n]) return; ev.preventDefault(); if (!ev.repeat) tenir('k' + ev.key, n); });
   addEventListener('keyup', ev => lacherCle('k' + ev.key)); addEventListener('blur', relacher);
   document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { audio(); choisirAge(+b.dataset.age); ouvrirMenu(); }));
+  $('reecouter').onclick = () => { audio(); dire(derniereParole); };
   $('redire').onclick = () => { audio(); dire(texteVoix || derniereParole); }; $('bAide').onclick = demanderAide; $('maison').onclick = () => ouvrirMenu(); $('bAge').onclick = ouvrirAccueil;
   $('bSavoir').onclick = () => { const u = $('vFaits'); u.textContent = ''; for (const m of MISSIONS[age]) if (garde.fait[age][m.id]) { const li = document.createElement('li'); ecrire(li, m.fait); u.appendChild(li); } ouvre(); $('savoir').hidden = false; $('vFermer').focus({preventScroll: true}); }; $('vFermer').onclick = () => { $('savoir').hidden = true; };
   const son = $('son'), majSon = () => { son.setAttribute('aria-pressed', garde.muet ? 'true' : 'false'); son.setAttribute('aria-label', garde.muet ? 'Remettre le son' : 'Couper le son'); };
