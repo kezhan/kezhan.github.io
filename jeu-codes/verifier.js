@@ -56,12 +56,15 @@ function cesar(e) {
   if (!lettres(e.clair)) return 'message hors A-Z';
   if (!(e.cle >= 1 && e.cle <= 25)) return 'clé hors 1-25';
   if (code(code(e.clair, e.cle), -e.cle) !== e.clair) return 'aller-retour différent';
+  if (e.dit && e.dit.indexOf('le A du milieu sous le ' + code('A', e.cle)) < 0) return 'la consigne ne donne pas la bonne clé';
   return '';
 }
 function morse(e) {
   var M = D.morse, codes = Object.keys(M).map(function (k) { return M[k]; });
   if (!lettres(e.clair)) return 'message hors A-Z';
   if (codes.length !== 26 || new Set(codes).size !== 26 || !codes.every(function (c) { return /^[.-]{1,4}$/.test(c); })) return 'table morse incorrecte';
+  // l'alphabet morse international, de A à Z
+  if (Object.keys(M).sort().map(function (k) { return M[k]; }).join(' ') !== '.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..') return 'ce n’est pas le morse international';
   return '';
 }
 function miroir(e) { return lettres(e.clair) && e.clair.split('').reverse().reverse().join('') === e.clair ? '' : 'message hors A-Z'; }
