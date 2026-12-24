@@ -46,6 +46,58 @@ CHANSON = dict(
         不 然 猎 人 会 来 找 你， | 带 着 猎 枪 来， _ _
         不 然 猎 人 会 来 找 你， | 带 着 猎 枪 来。""",
   ),
+  couplets=[
+    dict(
+      fr="""
+        Son fu- sil, long comme~u- ne per- che, | ti- re- ra bien fort, | ti- re- ra bien fort~;
+        l'en- cre rou- ge te co- lo- re | et tu se- ras mort, _ _
+        l'en- cre rou- ge te co- lo- re | et tu se- ras mort.""",
+      en="""
+        His big gun, so long and migh- ty, | shoots its shot at you, | shoots its shot at you~;
+        red as ink will be your coat then, | and you're dead, it's true, _ _
+        red as ink will be your coat then, | and you're dead, it's true.""",
+      it="""
+        Il suo gran fu- ci- le lun- go | spa- ra su di te, | spa- ra su di te~;
+        ti co- lo- ra~il ros- so~in- chio- stro | e sei mor- to,~ahi- mè, _ _
+        ti co- lo- ra~il ros- so~in- chio- stro | e sei mor- to,~ahi- mè.""",
+      lb="""
+        Seng laang Flënt, déi grouss a schwéi- er, | schéisst op dech mat Schrout, | schéisst op dech mat Schrout~;
+        an déi rout Tënt fierft däi Pelz dann, | an da bass du dout, _ _
+        an déi rout Tënt fierft däi Pelz dann, | an da bass du dout.""",
+      de="""
+        Sei- ne gro- ße, lan- ge Flin- te | schießt auf dich den Schrot, | schießt auf dich den Schrot,
+        dass dich färbt die ro- te Tin- te | und dann bist du tot, _ _
+        dass dich färbt die ro- te Tin- te | und dann bist du tot.""",
+      zh="""
+        他 的 猎 枪 又 长 又 大， | 砰 砰 打 中 你， | 砰 砰 打 中 你，
+        鲜 红 颜 色 染 满 全 身， | 倒 下 不 再 起， _ _
+        鲜 红 颜 色 染 满 全 身， | 倒 下 不 再 起。"""),
+    dict(
+      fr="""
+        Cher re- nard, je te con- seil- le~: | ne sois plus vo- leur, | ne sois plus vo- leur~!
+        Lais- se donc le rô- ti d'oi- e, | cro- que la sou- ris, _ _
+        lais- se donc le rô- ti d'oi- e, | cro- que la sou- ris.""",
+      en="""
+        Lit- tle fox, take my ad- vice now, | do not steal, I said, | do not steal, I said~!
+        You don't need roast goose for din- ner, | eat a mouse in- stead, _ _
+        you don't need roast goose for din- ner, | eat a mouse in- stead.""",
+      it="""
+        Vol- pe ca- ra, ti con- si- glio~: | non ru- ba- re più, | non ru- ba- re più~!
+        Non ti ser- ve l'o- ca~ar- ro- sto, | man- gia~un to- po tu, _ _
+        non ti ser- ve l'o- ca~ar- ro- sto, | man- gia~un to- po tu.""",
+      lb="""
+        Léi- we Fuuss, looss dir dat so- en~: | sief dach just keen Déif, | sief dach just keen Déif~!
+        Looss de Gän- se- brot do lei- en, | eng Maus ass och gutt, _ _
+        looss de Gän- se- brot do lei- en, | eng Maus ass och gutt.""",
+      de="""
+        Lie- bes Füchs- lein, lass dir ra- ten, | sei doch nur kein Dieb, | sei doch nur kein Dieb~;
+        nimm, du brauchst nicht Gän- se- bra- ten, | mit der Maus vor- lieb, _ _
+        nimm, du brauchst nicht Gän- se- bra- ten, | mit der Maus vor- lieb.""",
+      zh="""
+        亲 爱 狐 狸 听 我 劝 告， | 千 万 别 做 贼， | 千 万 别 做 贼！
+        你 不 需 要 烤 鹅 来 吃， | 老 鼠 也 很 美， _ _
+        你 不 需 要 烤 鹅 来 吃， | 老 鼠 也 很 美。"""),
+  ],
   niveaux={
     # la main gauche roule : basse d'Alberti sous le chant
     8: dict(pedale=True,
