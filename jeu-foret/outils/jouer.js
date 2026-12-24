@@ -71,7 +71,7 @@ async function jouer(page, q, age, fautes, capt) {
     if (fautes) {
       const faux = await page.locator('.option:not([data-o="' + q.bon + '"])').first().getAttribute('data-o');
       await page.click('.option[data-o="' + faux + '"]'); await page.waitForTimeout(300);
-      note((await page.textContent('#consigne-txt')).startsWith(q.autres[faux]), q.id + ' : l’erreur « ' + faux + ' » est expliquée');
+      note((await page.textContent('#consigne-txt')).replace(/\u00a0/g, ' ').startsWith(q.autres[faux]), q.id + ' : l’erreur « ' + faux + ' » est expliquée');
       await page.click('.option[data-o="' + q.bon + '"]'); await page.waitForTimeout(400);   // trop tôt : la pause après l'erreur ne laisse pas passer
       note((await etat(page)).essai.etape === 'associe' && !(await etat(page)).fin, q.id + ' : pas de réponse au hasard pendant l’explication');
       await v('associe-aide'); await page.waitForTimeout(1500);

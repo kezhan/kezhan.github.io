@@ -235,7 +235,7 @@
   // Après une erreur, les réponses se reposent un instant : le temps d'écouter l'explication, et toucher partout au hasard ne fait rien gagner.
   const souffler = ms => { pause = true; plusTard(() => { pause = false; }, ms); };
   function consigne(texte, image, muet) {
-    $('#consigne-txt').textContent = texte; $('#consigne-img').innerHTML = image || ''; $('#consigne-img').hidden = !image;
+    $('#consigne-txt').textContent = texte.replace(/ ([:;!?»])/g, '\u00a0$1'); $('#consigne-img').innerHTML = image || ''; $('#consigne-img').hidden = !image;
     const c = $('#consigne'); c.classList.remove('saute'); void c.offsetWidth; c.classList.add('saute');
     c.dataset.texte = texte; if (!muet) dire(texte);
   }
@@ -322,7 +322,9 @@
     scene.innerHTML = '<div class="duo"><div class="heros" id="heros" tabindex="-1">' + D.animal(q.animal) + '</div><div class="options">' +
       options.map(o => '<button class="option" data-o="' + o + '" aria-label="' + nomDe(o) + '"><span class="option-img">' + (abri ? D.abri(o) : D.objet(o)) + '</span><span class="option-nom">' + nomDe(o) + '</span><i class="doigt" aria-hidden="true"></i></button>').join('') + '</div></div>';
     const heros = $('#heros');
-    consigne(q.question, D.animal(q.animal));
+    // à 4 ans on ne lit pas : la voix nomme aussi les trois images
+    const noms = options.map(o => (O[o] || A[o]).le || nomDe(o).charAt(0).toLowerCase() + nomDe(o).slice(1));
+    consigne(q.question, D.animal(q.animal), true); $('#consigne').dataset.texte = q.question + ' ' + maj(noms[0]) + ', ' + noms[1] + ' ou ' + noms[2] + ' ?'; dire($('#consigne').dataset.texte);
     const repondre = b => {
       if (fini || pause || b.classList.contains('eteinte')) return false;
       if (b.dataset.o === q.bon) {
@@ -336,7 +338,7 @@
       // l'aide : d'abord la raison, dite à voix haute ; à la deuxième erreur, la bonne image brille
       erreurs++; sons.oups(); souffler(1800); b.classList.add('faux'); plusTard(() => { b.classList.remove('faux'); b.classList.add('eteinte'); b.disabled = true; }, 600);
       if (erreurs >= 2) $('.option[data-o="' + q.bon + '"]', scene).classList.add('aide');
-      consigne(q.autres[b.dataset.o] + (erreurs >= 2 ? ' Regarde l’image qui brille.' : ' Essaie encore !'), D.animal(q.animal));
+      consigne(q.autres[b.dataset.o] + (erreurs >= 2 ? ' Regarde l’image qui brille.' : ' Cherche une autre image.'), D.animal(q.animal), true); $('#consigne').dataset.texte = $('#consigne-txt').textContent + ' ' + q.question; dire($('#consigne-txt').textContent);
       return false;
     };
     $$('.option', scene).forEach(b => { b.onclick = () => { audio(); repondre(b); }; });
@@ -443,8 +445,8 @@
         if (--reste === 0) plusTard(() => terminer(q), 3200);
         return true;
       }
-      erreurs[c.a] = (erreurs[c.a] || 0) + 1; refuser(carte); info('Un indice : ' + c.aide, 'aide-txt');
-      if (erreurs[c.a] >= 2 || q.bacs.length === 2) $('.bac[data-b="' + c.bac + '"]', scene).classList.add('aide');
+      erreurs[c.a] = (erreurs[c.a] || 0) + 1; refuser(carte); info(erreurs[c.a] > 1 ? c.aide : 'Un indice : ' + c.piste.charAt(0).toLowerCase() + c.piste.slice(1), 'aide-txt');
+      if (erreurs[c.a] >= 2) $('.bac[data-b="' + c.bac + '"]', scene).classList.add('aide');
       return false;
     });
   }
@@ -469,7 +471,7 @@
       }
       erreurs++; refuser(carte);
       const vraie = q.maillons.indexOf(m);
-      info(i === 0 ? 'Une chaîne alimentaire commence toujours par une plante.' : vraie === 0 ? O[m].plante + ' : sa place est au début.' : 'Cherche : qui mange ' + leDe(q.maillons[vraie - 1]) + ' ?', 'aide-txt');
+      info(i === 0 ? 'Presque toutes les chaînes alimentaires commencent par une plante. Cherche-la !' : vraie === 0 ? O[m].plante + ' : sa place est au début.' : 'Cherche : qui mange ' + leDe(q.maillons[vraie - 1]) + ' ?', 'aide-txt');
       if (i === 0) $('.maillon[data-i="0"]', scene).classList.add('montre');
       if (erreurs >= 2) $('.maillon[data-i="' + vraie + '"]', scene).classList.add('aide');
       return false;
@@ -512,13 +514,13 @@
   function finDeSaison(id) {
     toutArreter();
     const s = F.SAISONS.find(z => z.id === id), tout = F.SAISONS.every(z => memo.saisons[age][z.id]), suivante = enquetes().find(z => !estFait(z)), d = $('#fin-dedans');
-    const texte = tout ? 'Tu as terminé les quatre saisons. Tu es un vrai détective de la forêt !' : 'Tu as résolu toutes les enquêtes ' + (id === 'printemps' ? 'du printemps' : id === 'ete' ? 'de l’été' : id === 'automne' ? 'de l’automne' : 'de l’hiver') + ' !';
-    d.innerHTML = '<div class="finale arrive"><div class="medaille s-' + id + '">' + ICONES[id] + '</div><h3>' + (tout ? 'Les quatre saisons !' : maj(s.le) + ' est terminé !') + '</h3><p>' + texte + '</p>' +
+    const texte = tout ? 'Tu as terminé les quatre saisons. Te voilà détective de la forêt !' : 'Tu as résolu toutes les enquêtes ' + (id === 'printemps' ? 'du printemps' : id === 'ete' ? 'de l’été' : id === 'automne' ? 'de l’automne' : 'de l’hiver') + ' !';
+    d.innerHTML = '<div class="finale arrive"><div class="medaille s-' + id + '">' + ICONES[id] + '</div><h3>' + (tout ? 'Les quatre saisons !' : maj(s.le) + ' est terminé !') + '</h3><p>' + texte + '</p><p class="conseil">' + s.conseil + '</p>' +
       '<div class="amis">' + enquetes().filter(q => q.saison === id).map(q => q.animal).filter((a, i, t) => t.indexOf(a) === i).map((a, i) => '<span style="--i:' + i + '">' + D.animal(a) + '</span>').join('') + '</div>' +
       (paquetRecu ? '<a class="paquet" id="lien-paquet" href="' + paquetRecu + '">' + ICONES.paquet + '<span><b>Un paquet de Cartes des sciences !</b><small>Touche pour l’ouvrir dans ton album</small></span></a>' : '') +
       '<div class="actions"><button class="gros" id="fin-suite">' + (suivante ? 'Continuer' : 'Retour aux saisons') + '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>';
     sons.fanfare(); Fete.lancer(160); plusTard(() => Fete.lancer(120), 700);
-    plusTard(() => dire(texte + (paquetRecu ? ' Tu gagnes un paquet de cartes des sciences !' : '')), 500);
+    plusTard(() => dire(texte + ' ' + s.conseil + (paquetRecu ? ' Tu gagnes un paquet de cartes des sciences !' : '')), 500);
     $('#fin-suite').onclick = () => { sons.clic(); fermerFin(); if (suivante) lancer(suivante); else carte(); };
   }
 

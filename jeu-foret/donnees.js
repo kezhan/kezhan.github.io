@@ -12,7 +12,7 @@
     lapin: { nom: 'Lapin de garenne', le: 'le lapin', du: 'du lapin', il: 'il', empreinte: 'lapin',
       faits: ['Il vit en famille dans un terrier.', 'Il avance par bonds et tape du pied pour prévenir du danger.'] },
     renard: { nom: 'Renard roux', le: 'le renard', du: 'du renard', il: 'il', empreinte: 'renard',
-      faits: ['Les renardeaux naissent au printemps, bien à l’abri sous la terre.', 'Il chasse surtout des mulots, même l’hiver.'] },
+      faits: ['Les renardeaux naissent au printemps, bien à l’abri sous la terre.', 'Il chasse surtout des mulots et des campagnols, même l’hiver.'] },
     pic: { nom: 'Pic épeiche', le: 'le pic', du: 'du pic', il: 'il',
       faits: ['Il grimpe le long des troncs en s’appuyant sur sa queue.', 'Il tambourine sur le bois : toc toc toc !'] },
     ecureuil: { nom: 'Écureuil roux', le: 'l’écureuil', du: 'de l’écureuil', il: 'il', empreinte: 'ecureuil',
@@ -22,7 +22,7 @@
     chouette: { nom: 'Chouette hulotte', le: 'la chouette', du: 'de la chouette', il: 'elle',
       faits: ['Ses grands yeux et ses oreilles très fines repèrent les mulots dans le noir.', 'Elle vole sans bruit et dort le jour, souvent dans un arbre creux.'] },
     chevreuil: { nom: 'Chevreuil', le: 'le chevreuil', du: 'du chevreuil', il: 'il', empreinte: 'chevreuil',
-      faits: ['L’hiver, il mange aussi du lierre et des bourgeons.', 'Son petit s’appelle le faon.'] },
+      faits: ['L’hiver, il mange aussi du lierre et des bourgeons.', 'Son petit s’appelle le faon. Si tu en vois un tout seul, ne le touche pas : sa mère n’est pas loin.'] },
     blaireau: { nom: 'Blaireau', le: 'le blaireau', du: 'du blaireau', il: 'il', empreinte: 'blaireau',
       faits: ['Son terrier a plusieurs entrées, et toute la famille y habite.', 'Il mange beaucoup de vers de terre. L’hiver, il sort moins, mais il n’hiberne pas.'] },
     sanglier: { nom: 'Sanglier', le: 'le sanglier', du: 'du sanglier', il: 'il', empreinte: 'sanglier',
@@ -47,8 +47,11 @@
   };
 
   var SAISONS = [
-    { id: 'printemps', nom: 'Printemps', le: 'le printemps' }, { id: 'ete', nom: 'Été', le: 'l’été' },
-    { id: 'automne', nom: 'Automne', le: 'l’automne' }, { id: 'hiver', nom: 'Hiver', le: 'l’hiver' }
+    // conseil : la prudence en forêt, dite à la fin de chaque saison
+    { id: 'printemps', nom: 'Printemps', le: 'le printemps', conseil: 'En forêt, reste avec un adulte. Les animaux sauvages, on les regarde sans les toucher.' },
+    { id: 'ete', nom: 'Été', le: 'l’été', conseil: 'Après une balade, demande à un adulte de regarder si tu n’as pas de tique sur la peau.' },
+    { id: 'automne', nom: 'Automne', le: 'l’automne', conseil: 'Ne cueille et ne goûte jamais seul un champignon ou une baie : certains sont dangereux. Appelle un adulte.' },
+    { id: 'hiver', nom: 'Hiver', le: 'l’hiver', conseil: 'En hiver, laisse tranquilles les animaux qui dorment : se réveiller leur coûte beaucoup d’énergie.' }
   ];
 
   /* ---------- 4 ans : je retrouve l'animal caché, puis je lui rends son abri ou son repas ----------
@@ -109,12 +112,12 @@
     { id: 'hiver-arrive', saison: 'automne', animal: 'coucou', type: 'tri', titre: 'L’hiver arrive', question: 'L’hiver arrive. Que fait chaque animal ?',
       bacs: HIVER3,
       cartes: [
-        { a: 'herisson', bac: 'hiberne', aide: 'Le hérisson s’endort dans un nid de feuilles jusqu’au printemps.' },
-        { a: 'coucou', bac: 'migre', aide: 'Le coucou mange des chenilles. L’hiver, il n’y en a plus ici : il s’envole vers l’Afrique.' },
-        { a: 'renard', bac: 'reste', aide: 'Le renard a un pelage épais, et il chasse même dans la neige.' },
-        { a: 'loir', bac: 'hiberne', aide: 'Le loir dort plus de six mois, roulé en boule dans un trou.' },
-        { a: 'hirondelle', bac: 'migre', aide: 'L’hirondelle attrape des insectes en vol. L’hiver, elle part en Afrique.' },
-        { a: 'mesange', bac: 'reste', aide: 'La mésange reste ici tout l’hiver et cherche des graines.' }
+        { a: 'herisson', bac: 'hiberne', piste: 'Il mange des insectes, des vers et des limaces : en hiver, il n’y en a presque plus. Et ses petites pattes ne vont pas loin.', aide: 'Le hérisson s’endort dans un nid de feuilles jusqu’au printemps.' },
+        { a: 'coucou', bac: 'migre', piste: 'Il mange des chenilles, et il a de longues ailes.', aide: 'Le coucou mange des chenilles. L’hiver, il n’en trouve plus ici : il s’envole vers l’Afrique.' },
+        { a: 'renard', bac: 'reste', piste: 'Il a un pelage épais, et des mulots courent encore sous la neige.', aide: 'Le renard a un pelage épais, et il chasse même dans la neige.' },
+        { a: 'loir', bac: 'hiberne', piste: 'En automne, il devient très gras. Et il n’a pas d’ailes.', aide: 'Le loir dort plus de six mois, roulé en boule dans un trou.' },
+        { a: 'hirondelle', bac: 'migre', piste: 'Elle attrape des insectes en vol. En hiver, il n’y en a presque plus dans le ciel.', aide: 'L’hirondelle attrape des insectes en vol. L’hiver, elle part en Afrique.' },
+        { a: 'mesange', bac: 'reste', piste: 'Elle vient parfois manger des graines à la mangeoire, même quand il neige.', aide: 'La mésange reste ici tout l’hiver et cherche des graines.' }
       ],
       bravo: 'Bravo ! Le coucou passe l’hiver en Afrique et revient chanter au printemps.' },
     { id: 'chaine-chouette', saison: 'automne', animal: 'chouette', type: 'chaine', titre: 'Qui mange qui ?',
@@ -122,17 +125,17 @@
       bravo: 'Le mulot mange le gland, et la chouette mange le mulot. C’est une chaîne alimentaire !' },
     { id: 'lapin', saison: 'hiver', animal: 'lapin', type: 'empreintes', titre: 'Empreintes', sol: 'neige',
       indices: ['Devant : deux longues pattes arrière, côte à côte', 'Derrière : deux petites pattes avant, l’une après l’autre', 'L’animal avance par bonds'],
-      pourquoi: { renard: 'Le renard ne bondit pas : il pose ses pattes une à une, presque en ligne droite.', chevreuil: 'Le chevreuil laisse des marques de sabots pointus.', ecureuil: 'L’écureuil bondit aussi, mais ses petites pattes avant se posent côte à côte.', herisson: 'En hiver, le hérisson hiberne : il ne laisse pas de traces dans la neige.' },
-      bravo: 'C’est le lapin ! Quand il bondit, ses pattes arrière se posent devant ses pattes avant.' },
+      pourquoi: { renard: 'Quand il trotte, le renard pose ses pattes une à une, presque en ligne droite.', chevreuil: 'Le chevreuil laisse des marques de sabots pointus.', ecureuil: 'L’écureuil bondit aussi, mais ses petites pattes avant se posent côte à côte.', herisson: 'En hiver, le hérisson hiberne : il ne laisse pas de traces dans la neige.' },
+      bravo: 'C’est le lapin ! Quand il bondit, ses pattes arrière se posent devant ses pattes avant. Le lièvre fait pareil, en plus grand.' },
     { id: 'vrai-sommeil', saison: 'hiver', animal: 'ours', type: 'tri', titre: 'Vrai sommeil d’hiver ?', question: 'Qui hiberne vraiment, et qui se repose seulement ?',
-      bacs: [{ id: 'vrai', nom: 'Hiberne vraiment', sous: 'corps tout froid, cœur très lent', icone: 'dodo' }, { id: 'repos', nom: 'Se repose seulement', sous: 'peut se réveiller et ressortir', icone: 'reveil' }],
+      bacs: [{ id: 'vrai', nom: 'Hiberne vraiment', sous: 'corps tout froid, cœur très lent', icone: 'dodo' }, { id: 'repos', nom: 'Se repose seulement', sous: 'corps chaud, se réveille vite', icone: 'reveil' }],
       cartes: [
-        { a: 'herisson', bac: 'vrai', aide: 'Le corps du hérisson devient tout froid, et son cœur bat très lentement.' },
-        { a: 'ours', bac: 'repos', aide: 'L’ours dort dans sa tanière, mais son corps reste presque chaud et il peut se réveiller vite.' },
-        { a: 'loir', bac: 'vrai', aide: 'Le loir dort plus de six mois, tout froid, roulé en boule.' },
-        { a: 'ecureuil', bac: 'repos', aide: 'L’écureuil reste dans son nid quand il gèle, puis ressort manger ses provisions.' },
-        { a: 'chauvesouris', bac: 'vrai', aide: 'La chauve-souris se suspend dans une grotte ou un arbre creux, toute froide, presque sans bouger.' },
-        { a: 'blaireau', bac: 'repos', aide: 'Le blaireau reste dans son terrier quand il gèle, mais il ressort les nuits plus douces.' }
+        { a: 'herisson', bac: 'vrai', piste: 'Il ne mange rien pendant des mois. Pour tenir, son corps doit dépenser très peu.', aide: 'Le corps du hérisson devient tout froid, et son cœur bat très lentement.' },
+        { a: 'ours', bac: 'repos', piste: 'En plein hiver, la femelle met ses petits au monde et les allaite dans la tanière.', aide: 'L’ours dort dans sa tanière, mais son corps reste presque chaud et il peut se réveiller vite.' },
+        { a: 'loir', bac: 'vrai', piste: 'Il passe plus de la moitié de l’année sans manger, sur ses réserves de graisse.', aide: 'Le loir dort plus de six mois, tout froid, roulé en boule.' },
+        { a: 'ecureuil', bac: 'repos', piste: 'Il a caché des provisions. À quoi serviraient-elles s’il ne se levait jamais ?', aide: 'L’écureuil reste dans son nid quand il gèle, puis ressort manger ses provisions.' },
+        { a: 'chauvesouris', bac: 'vrai', piste: 'Il n’y a plus d’insectes à chasser. Son cœur ne bat plus que quelques fois par minute.', aide: 'La chauve-souris se suspend dans une grotte ou un arbre creux, toute froide, presque sans bouger.' },
+        { a: 'blaireau', bac: 'repos', piste: 'On trouve ses traces dehors, même en janvier, les nuits douces.', aide: 'Le blaireau reste dans son terrier quand il gèle, mais il ressort les nuits plus douces.' }
       ],
       bravo: 'Bravo ! L’ours ne dort pas comme le hérisson : son corps reste presque chaud, et il peut se réveiller.' }
   ];
