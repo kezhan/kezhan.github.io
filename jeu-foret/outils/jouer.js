@@ -128,7 +128,8 @@ async function partie(page, age, fautes, capt) {
   note(await page.locator('.vignette-carnet.trouvee').count() === n, age + ' ans : le carnet est complet (' + n + ' animaux)');
   if (capt) await voir(page, age + 'ans-carnet');
   for (let i = 0; i < n; i++) { await page.click('.vignette-carnet >> nth=' + i); await page.waitForSelector('#retour-carnet'); if (capt && (i < 2 || age === '7')) await voir(page, age + 'ans-carnet-fiche-' + i); await page.click('#retour-carnet'); }
-  await page.click('#fermer-carnet');
+  await page.waitForTimeout(900); await page.click('#fermer-carnet');   // le carnet arrive en glissant : un clic forcé trop tôt manquerait la croix
+  await page.waitForSelector('#carnet', { state: 'hidden' });
 }
 
 // L'enfant pressé : il se trompe partout, tape en rafale, lâche les cartes n'importe où, s'en va et revient.
