@@ -1,9 +1,11 @@
 // La station météo : les missions des deux âges. Rien que des données ; jeu.js les joue, verifier.js les relit.
 // Une manche = { type, q (la consigne), sc (le paysage avant), ap (le paysage après la bonne réponse), savoir (ce qu'on retient) }.
 //   choix  : une seule bonne réponse parmi « options » (bon)            multi : toutes les bonnes à trouver (bons)
-//   regle  : régler le thermomètre sur « cible »                         ordre : toucher les étiquettes dans l'ordre
+//   regle  : régler le thermomètre sur « cible » puis valider, ou l'amener sous « sous » / au-dessus de « dessus » (tab.k « bocal » : glace, eau, vapeur)
+//   peins  : colorier l'arc-en-ciel, bande après bande                   ordre : toucher les étiquettes dans l'ordre
 //   orbite : toucher la bonne Terre autour du Soleil                     carte : poser les pictogrammes du bulletin
-//   cycle  : le cycle de l'eau à faire tourner dans le paysage           info  : observer, puis continuer
+//   cycle  : le cycle de l'eau à faire tourner dans le paysage (etapes : la liste d'étapes à suivre, CYCLE par défaut)
+//   info   : observer, puis continuer                                    carte + libre : inventer son bulletin et le présenter
 // D'une partie à l'autre, rien n'est tout à fait pareil : le jeu mélange les réponses de chaque manche, et
 //   var     : des variantes de la manche (chacune remplace des champs) ; le jeu en tire une, pas la même que la dernière fois
 //   suit    : la manche prend la variante de même rang que la manche d'avant (les deux parlent des mêmes mesures)
@@ -43,13 +45,18 @@
       { type: 'choix', q: 'Fais briller le soleil !', sc: { t: 'nuages' }, options: T2, bon: 'soleil', aides: AIDE_TEMPS, ap: { t: 'soleil' }, savoir: 'Le soleil brille. Il nous donne de la lumière et de la chaleur.' },
       { type: 'choix', q: 'Fais tomber la pluie !', sc: { t: 'nuages' }, options: T2, bon: 'pluie', aides: AIDE_TEMPS, ap: { t: 'pluie' }, savoir: 'Il pleut ! La pluie tombe des nuages.' },
       { type: 'choix', q: 'Regarde dehors. Quel temps fait-il ?', q2: 'Et maintenant, quel temps fait-il ?', sc: { t: 'soleil' }, options: T2, bon: 'soleil', aides: AIDE_TEMPS, savoir: 'Oui ! Il fait beau : le soleil brille dans le ciel bleu.' },
-      { type: 'choix', q: 'Regarde dehors. Quel temps fait-il ?', q2: 'Et maintenant, quel temps fait-il ?', sc: { t: 'pluie' }, options: T2, bon: 'pluie', aides: AIDE_TEMPS, savoir: 'Oui ! Il pleut : des gouttes d’eau tombent des nuages gris.' }
+      { type: 'choix', q: 'Regarde dehors. Quel temps fait-il ?', q2: 'Et maintenant, quel temps fait-il ?', sc: { t: 'pluie' }, options: T2, bon: 'pluie', aides: AIDE_TEMPS, savoir: 'Oui ! Il pleut : des gouttes d’eau tombent des nuages gris.' },
+      { type: 'cycle', etapes: 'CYCLE4', q: 'Fabrique la pluie !', sc: { t: 'soleil', s: 'ete' } }
     ] },
     { id: 'neige-vent', titre: 'Neige et vent', icone: 'neige', permute: [[0, 1], [2, 3]], manches: [
       { type: 'choix', q: 'Fais tomber la neige !', sc: { t: 'nuages', s: 'hiver' }, options: T4, bon: 'neige', aides: AIDE_TEMPS, ap: { t: 'neige' }, savoir: 'Il neige ! La neige tombe quand il fait très froid.' },
       { type: 'choix', q: 'Fais souffler le vent !', sc: { t: 'nuages', s: 'automne' }, options: T4, bon: 'vent', aides: AIDE_TEMPS, ap: { t: 'vent' }, savoir: 'Le vent souffle ! Le vent, c’est de l’air qui bouge.' },
       { type: 'choix', q: 'Regarde dehors. Quel temps fait-il ?', q2: 'Et maintenant, quel temps fait-il ?', sc: { t: 'neige', s: 'hiver' }, options: T4, bon: 'neige', aides: AIDE_TEMPS, savoir: 'Oui ! Il neige. Tout devient blanc.' },
-      { type: 'choix', q: 'Regarde dehors. Quel temps fait-il ?', q2: 'Et maintenant, quel temps fait-il ?', sc: { t: 'vent', s: 'automne' }, options: T4, bon: 'vent', aides: AIDE_TEMPS, savoir: 'Oui ! Il y a du vent. Les feuilles s’envolent.' }
+      { type: 'choix', q: 'Regarde dehors. Quel temps fait-il ?', q2: 'Et maintenant, quel temps fait-il ?', sc: { t: 'vent', s: 'automne' }, options: T4, bon: 'vent', aides: AIDE_TEMPS, savoir: 'Oui ! Il y a du vent. Les feuilles s’envolent.' },
+      { type: 'regle', q: 'Fais venir le grand froid ! Fais descendre le thermomètre tout en bas, jusqu’au flocon.', sc: { t: 'nuages', s: 'printemps' }, tab: { k: 'thermo', v: 15, petit: 1 }, sous: 0,
+        savoir: 'Brr ! Quand il fait très froid, l’eau de la flaque gèle et il neige.' },
+      { type: 'regle', q: 'Maintenant, fais revenir la chaleur ! Fais monter le thermomètre tout en haut, jusqu’au soleil.', sc: { t: 'neige', s: 'hiver', gel: 1 }, tab: { k: 'thermo', v: -5, petit: 1 }, dessus: 30,
+        savoir: 'Ouf, il fait chaud ! La glace a fondu et le soleil est revenu.' }
     ] },
     { id: 'habille', titre: 'Habille Lou', icone: 'bonnet', permute: [[0, 1, 2]], manches: [
       { type: 'multi', genre: 'habit', q: 'Il fait grand soleil. Habille Lou !', sc: { t: 'soleil', vue: 'lou' }, options: ['chapeau', 'bonnet', 'lunettes', 'bottes'], bons: ['chapeau', 'lunettes'],
@@ -66,9 +73,11 @@
       { type: 'choix', q: 'Regarde dehors. Quel temps fait-il ?', sc: { t: 'orage' }, options: T5, bon: 'orage', aides: AIDE_TEMPS, savoir: 'Oui ! C’est l’orage : le ciel est tout noir et l’éclair brille.' },
       { type: 'choix', q: 'L’orage est fini. Fais revenir le soleil !', sc: { t: 'pluie' }, options: T5, bon: 'soleil', aides: AIDE_TEMPS, ap: { t: 'soleil' }, savoir: 'Le soleil est revenu ! Après l’orage, on peut ressortir.' }
     ] },
-    { id: 'arc', titre: 'L’arc-en-ciel', icone: 'arc', permute: [[1, 2]], manches: [
+    { id: 'arc', titre: 'L’arc-en-ciel', icone: 'arc', permute: [[2, 3]], manches: [
       { type: 'multi', genre: 'temps', q: 'Pour faire un arc-en-ciel, il faut deux choses. Trouve-les !', sc: { t: 'nuages' }, options: ['soleil', 'neige', 'pluie'], bons: ['soleil', 'pluie'],
         aides: { neige: 'Pas la neige. Il faut des gouttes d’eau, et de la lumière.' }, ap: { t: 'pluie', arc: 1 }, savoir: 'Le soleil éclaire les gouttes de pluie : voilà l’arc-en-ciel !' },
+      { type: 'peins', q: 'Colorie l’arc-en-ciel ! Une bande montre sa couleur : touche la même en bas.', sc: { t: 'pluie', arc: 1 },
+        savoir: 'Rouge, orange, jaune, vert, bleu, indigo, violet : les sept couleurs de l’arc-en-ciel, toujours dans le même ordre.' },
       { type: 'choix', genre: 'couleur', q: 'Quelle couleur est tout en haut de l’arc-en-ciel ?', q2: 'Et quelle couleur est tout en haut ?', sc: { t: 'pluie', arc: 1 }, options: ['vert', 'rouge', 'violet'], bon: 'rouge',
         aides: { vert: 'Le vert est au milieu de l’arc-en-ciel. Cherche la couleur tout en haut, à l’extérieur de l’arc.', violet: 'Le violet est tout en bas. Cherche la couleur tout en haut, à l’extérieur de l’arc.' }, savoir: 'Oui ! Le rouge est toujours tout en haut de l’arc-en-ciel.' },
       { type: 'choix', genre: 'couleur', q: 'Quelle couleur est tout en bas de l’arc-en-ciel ?', q2: 'Et quelle couleur est tout en bas ?', sc: { t: 'pluie', arc: 1 }, options: ['violet', 'jaune', 'rouge'], bon: 'violet',
@@ -138,11 +147,52 @@
     return { q: '1 mm de pluie, c’est 1 litre d’eau tombé sur chaque mètre carré de sol. Il est tombé ' + mm + ' mm. Combien de litres sur 1 mètre carré ?', tab: { k: 'pluvio', mm: mm },
       options: [(mm / 10) + ' litre' + (mm > 10 ? 's' : ''), mm + ' litres', (mm * 10) + ' litres'], bon: mm + ' litres', aide: '1 mm donne 1 litre. Alors ' + mm + ' mm donnent ' + mm + ' fois plus.', savoir: mm + ' mm de pluie = ' + mm + ' litres d’eau sur chaque mètre carré : ' + seaux + ' !' };
   }
+  // Les relevés d'une semaine : la courbe des températures du matin et les barres de pluie. « calc » dit comment retrouver la réponse (verifier.js refait le calcul).
+  var JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+  function Maj(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function moins(v) { return v < 0 ? '−' + (-v) : String(v); }
+  function et(v, test) { return JOURS.filter(function (j, i) { return test(v[i]); }).join(' et '); }
+  var COURBE = 'Voici la température relevée chaque matin, à 8 heures. ';
+  function plusFroid(v, faux) {
+    var i = v.indexOf(Math.min.apply(null, v));
+    return { q: COURBE + 'Quel matin a-t-il fait le plus froid ?', tab: { k: 'courbe', v: v }, calc: 'min', options: [JOURS[faux[0]], JOURS[i], JOURS[faux[1]]], bon: JOURS[i],
+      aide: 'Cherche le point le plus bas de la courbe, puis lis le jour écrit en dessous.', savoir: Maj(JOURS[i]) + ' : ' + moins(v[i]) + ' °C, le point le plus bas de la courbe. Sous zéro, plus le nombre est grand, plus il fait froid.' };
+  }
+  function gelees(v, faux) {
+    var b = et(v, function (x) { return x < 0; });
+    return { q: COURBE + 'Quels matins a-t-il gelé ?', tab: { k: 'courbe', v: v }, calc: 'neg', options: [faux[0], b, faux[1]], bon: b,
+      aide: 'Il gèle quand la température est sous 0 °C : cherche les points dans la zone bleue, sous la ligne du zéro.', savoir: Maj(b) + ' : les deux points sont sous la ligne du zéro. Ces matins-là, les flaques étaient gelées.' };
+  }
+  function remontee(v, a, b, faux) {
+    var e = v[b] - v[a];
+    return { q: COURBE + 'De ' + JOURS[a] + ' à ' + JOURS[b] + ', de combien de degrés la température est-elle montée ?', tab: { k: 'courbe', v: v }, calc: 'ecart:' + a + '-' + b, options: [faux[0] + ' degrés', e + ' degrés', faux[1] + ' degrés'], bon: e + ' degrés',
+      aide: Maj(JOURS[a]) + ', il faisait ' + moins(v[a]) + ' °C, et ' + JOURS[b] + ' ' + v[b] + ' °C. Compte d’abord de ' + moins(v[a]) + ' à 0, puis de 0 à ' + v[b] + '.',
+      savoir: 'De ' + moins(v[a]) + ' à 0, il y a ' + (-v[a]) + ' degrés. De 0 à ' + v[b] + ', il y en a ' + v[b] + '. En tout : ' + e + ' degrés.' };
+  }
+  var BARRES = 'Voici la pluie de toute une semaine. ';
+  function joursSecs(v, faux) {
+    var b = et(v, function (x) { return x === 0; });
+    return { q: BARRES + 'Quels jours n’a-t-il pas plu du tout ?', tab: { k: 'barres', v: v }, calc: 'zeros', options: [faux[0], b, faux[1]], bon: b,
+      aide: 'Quand il ne pleut pas, le pluviomètre reste vide : il n’y a pas de barre au-dessus du jour.', savoir: Maj(b) + ' : pas de barre, 0 mm. Le pluviomètre est resté vide.' };
+  }
+  function hauteur(v, k, faux) {
+    var bas = Math.floor(v[k] / 4) * 4;
+    return { q: BARRES + 'Combien de millimètres est-il tombé ' + JOURS[k] + ' ?', tab: { k: 'barres', v: v }, calc: 'val:' + k, options: [faux[0] + ' mm', v[k] + ' mm', faux[1] + ' mm'], bon: v[k] + ' mm',
+      aide: 'Pars du haut de la barre de ' + JOURS[k] + ' et suis la ligne jusqu’aux nombres, à gauche. D’une ligne à la suivante, on monte de 2 mm.',
+      savoir: v[k] + ' mm : le haut de la barre de ' + JOURS[k] + ' arrive ' + (v[k] % 4 ? 'sur la ligne entre ' + bas + ' et ' + (bas + 4) : 'juste sur la ligne du ' + v[k]) + '.' };
+  }
+  function plusArrose(v, faux) {
+    var i = v.indexOf(Math.max.apply(null, v));
+    return { q: BARRES + 'Quel jour a-t-il plu le plus ?', tab: { k: 'barres', v: v }, calc: 'max', options: [JOURS[faux[0]], JOURS[i], JOURS[faux[1]]], bon: JOURS[i],
+      aide: 'Plus il a plu, plus la barre est haute. Cherche la barre la plus haute.', savoir: Maj(JOURS[i]) + ' : la barre la plus haute, ' + v[i] + ' mm.' };
+  }
+  var T_A = [3, 1, -2, -4, 1, 4, 6], T_B = [2, -1, -5, -3, 0, 3, 5], T_C = [5, 2, 1, -3, -1, 2, 4];
+  var P_A = [4, 0, 10, 8, 0, 16, 2], P_B = [6, 12, 0, 2, 18, 0, 8], P_C = [0, 14, 6, 0, 4, 10, 20];
   var LA = { nord: 'au nord', sud: 'au sud', est: 'à l’est', ouest: 'à l’ouest' }, DU = { soleil: 'du soleil', pluie: 'de la pluie', neige: 'de la neige', vent: 'du vent', orage: 'de l’orage' };
   function carte2(nord, sud) { return { q: 'Prépare la carte : ' + DU[nord] + ' au nord, ' + DU[sud] + ' au sud.', bulletin: { nord: nord, sud: sud } }; }
   function carte4(est, ouest, sud, nord) { return { q: 'Bulletin du jour : ' + est + ' à l’est, ' + ouest + ' à l’ouest, ' + sud + ' au sud et ' + nord + ' au nord.', bulletin: { est: est, ouest: ouest, sud: sud, nord: nord } }; }
   function enigme(froid, soleil, pluie, orage) {
-    var b = { centre: 'neige' }, Maj = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); }; b[soleil] = 'soleil'; b[pluie] = 'pluie'; b[orage] = 'orage';
+    var b = { centre: 'neige' }; b[soleil] = 'soleil'; b[pluie] = 'pluie'; b[orage] = 'orage';
     return { q: 'Au centre, sur la montagne, il fait −' + froid + ' °C et de gros nuages arrivent. ' + Maj(LA[soleil]) + ', pas un nuage. ' + Maj(LA[pluie]) + ', de grosses gouttes. ' + Maj(LA[orage]) + ', des éclairs.', bulletin: b,
       indices: { centre: 'À −' + froid + ' °C, il fait trop froid pour la pluie : ce sont des flocons qui tombent.' } };
   }
@@ -172,7 +222,9 @@
       { type: 'choix', q: 'C’est l’été. Lis bien les petits traits : quelle température fait-il ?', sc: { t: 'soleil', s: 'ete' }, options: ['23 °C', '27 °C', '32 °C'],
         var: [traits(27, 'il fait chaud, on cherche l’ombre.'), traits(23, 'il fait bon, c’est parfait pour jouer dehors.'), traits(32, 'il fait très chaud. On boit beaucoup d’eau et on reste à l’ombre.')] },
       { type: 'choix', sc: { t: 'soleil', s: 'automne' }, var: [ecart(4, 15, [9, 19]), ecart(6, 18, [14, 24]), ecart(3, 12, [7, 15]), ecart(8, 21, [11, 29])] },
-      { type: 'regle', sc: { t: 'nuages', s: 'hiver' }, ap: { gel: 1, t: 'neige' }, var: [nuit(5, 8), nuit(3, 7), nuit(4, 6), nuit(2, 7)] }
+      { type: 'regle', sc: { t: 'nuages', s: 'hiver' }, ap: { gel: 1, t: 'neige' }, var: [nuit(5, 8), nuit(3, 7), nuit(4, 6), nuit(2, 7)] },
+      { type: 'choix', sc: { t: 'nuages', s: 'hiver', gel: 1 },
+        var: [plusFroid(T_B, [1, 3]), gelees(T_A, ['lundi et mardi', 'samedi et dimanche']), remontee(T_A, 3, 6, [2, 6]), gelees(T_C, ['mercredi et jeudi', 'lundi et dimanche']), remontee(T_B, 2, 6, [5, 8]), plusFroid(T_C, [2, 4])] }
     ] },
     { id: 'girouette', titre: 'La girouette', icone: 'girouette', manches: [
       { type: 'choix', q: 'La flèche de la girouette montre d’où vient le vent. D’où vient-il ?', sc: { t: 'vent' }, options: ['du nord', 'de l’est', 'du sud', 'de l’ouest'], var: [
@@ -201,11 +253,18 @@
       { type: 'choix', q: 'On a vidé le pluviomètre chaque soir. Quel jour a-t-il plu le plus ?', sc: { t: 'nuages' }, options: ['lundi', 'mardi', 'mercredi'], fixe: 1,
         aide: 'Cherche le pluviomètre où l’eau monte le plus haut.', var: SEMAINES.map(function (s) { return s[0]; }) },
       { type: 'choix', q: 'Combien de pluie est-il tombé en tout pendant ces trois jours ?', sc: { t: 'nuages' }, suit: 1, var: SEMAINES.map(function (s) { return s[1]; }) },
+      { type: 'choix', sc: { t: 'nuages' }, var: [joursSecs(P_A, ['lundi et dimanche', 'mercredi et samedi']), hauteur(P_B, 1, [10, 16]), plusArrose(P_C, [1, 5]), hauteur(P_A, 3, [6, 12]), joursSecs(P_C, ['mardi et dimanche', 'mercredi et vendredi']), plusArrose(P_B, [1, 6])] },
       { type: 'choix', sc: { t: 'pluie' }, var: [litres(10, 'un grand seau'), litres(20, 'deux grands seaux'), litres(30, 'trois grands seaux')] },
       { type: 'choix', q: 'Où faut-il installer le pluviomètre pour bien mesurer la pluie ?', tab: { k: 'pluvio', mm: 0 }, sc: { t: 'nuages' }, options: ['Sous un arbre', 'Dehors, loin des arbres et des murs', 'Sous le toit de la station'], bon: 'Dehors, loin des arbres et des murs',
         aide: 'Un arbre, un mur ou un toit arrêtent une partie des gouttes. Le pluviomètre doit recevoir toute la pluie.', savoir: 'En terrain dégagé, rien n’arrête les gouttes : la mesure est juste.' }
     ] },
     { id: 'cycle', titre: 'Le cycle de l’eau', icone: 'cycle', manches: [
+      { type: 'regle', q: 'Voici de l’eau à 20 °C. Refroidis-la jusqu’à ce qu’elle gèle : fais glisser le thermomètre, ou touche les boutons.', sc: { t: 'nuages', s: 'hiver' }, tab: { k: 'bocal', v: 20 }, sous: 0, ap: { gel: 1 },
+        savoir: 'À 0 °C, l’eau gèle : elle devient solide. C’est de la glace.' },
+      { type: 'regle', q: 'Réchauffe la glace pour la faire fondre, mais sans faire bouillir l’eau.', sc: { t: 'nuages', s: 'hiver', gel: 1 }, tab: { k: 'bocal', v: -15 }, dessus: 5, sous: 95, ap: { gel: 0, t: 'soleil', s: 'printemps' },
+        aide: 'Trop chaud : l’eau bout ! Refroidis-la un peu pour qu’elle reste liquide.', savoir: 'Au-dessus de 0 °C, la glace fond : l’eau redevient liquide.' },
+      { type: 'regle', q: 'Maintenant, chauffe l’eau jusqu’à ce qu’elle bouille !', sc: { t: 'soleil', s: 'ete' }, tab: { k: 'bocal', v: 20 }, dessus: 100,
+        savoir: 'À 100 °C, l’eau bout : elle se change en vapeur d’eau, un gaz invisible. Le petit nuage blanc au-dessus, ce sont déjà des gouttelettes.' },
       { type: 'cycle', q: 'Fais tourner le cycle de l’eau.', sc: { t: 'soleil', s: 'ete' } },
       { type: 'ordre', q: 'Remets les quatre étapes du cycle de l’eau dans l’ordre, en commençant par la mer.', sc: { t: 'soleil', s: 'ete' }, options: ['Précipitations', 'Évaporation', 'Ruissellement', 'Condensation'], ordre: ['Évaporation', 'Condensation', 'Précipitations', 'Ruissellement'],
         aides: { 'Évaporation': 'Tout commence quand le Soleil chauffe la mer : l’eau s’évapore.', 'Condensation': 'Une fois en l’air, la vapeur refroidit et forme un nuage : c’est la condensation.',
@@ -259,7 +318,8 @@
         var: [carte4('orage', 'vent', 'soleil', 'pluie'), carte4('pluie', 'soleil', 'vent', 'neige'), carte4('vent', 'orage', 'pluie', 'soleil'), carte4('soleil', 'pluie', 'orage', 'vent')] },
       { type: 'carte', sc: { t: 'nuages', s: 'hiver' }, palette: T5, savoir: 'Sous 0 °C, les nuages donnent de la neige, pas de la pluie.',
         var: [enigme(4, 'sud', 'ouest', 'est'), enigme(6, 'est', 'sud', 'nord'), enigme(2, 'ouest', 'nord', 'sud'), enigme(3, 'nord', 'est', 'ouest')] },
-      { type: 'choix', sc: { t: 'vent' }, savoir: 'Les météorologues regardent d’où vient le vent pour prévoir où iront les nuages.', var: [pousse('ouest', 'est'), pousse('est', 'ouest')] }
+      { type: 'choix', sc: { t: 'vent' }, savoir: 'Les météorologues regardent d’où vient le vent pour prévoir où iront les nuages.', var: [pousse('ouest', 'est'), pousse('est', 'ouest')] },
+      { type: 'carte', libre: 1, q: 'À toi ! Invente la météo de demain : pose un pictogramme au nord, au sud, à l’est et à l’ouest de l’île, puis passe à l’antenne.', sc: { t: 'soleil' }, palette: T5 }
     ] },
     { id: 'alerte', titre: 'Alerte orage', icone: 'orage', manches: [
       { type: 'choix', q: 'Compte les secondes entre l’éclair et le tonnerre. Le son met environ 3 secondes pour parcourir 1 km. À quelle distance est l’orage ?', sc: { t: 'orage' }, var: [tonnerre(6, [1, 6]), tonnerre(9, [1, 9])] },
@@ -283,18 +343,30 @@
 
   // Le cycle de l'eau, étape par étape : ce qu'on demande, l'aide si on touche autre chose, ce qu'on retient.
   var CYCLE = [
-    { cible: 'soleil', n: 3, q: 'Qu’est-ce qui chauffe la mer ? Touche-le trois fois pour chauffer l’eau.', aide: 'C’est le Soleil qui chauffe la mer. Touche le Soleil.',
+    { geste: 'chauffe', etiq: [40, 470], cible: 'soleil', n: 3, q: 'Qu’est-ce qui chauffe la mer ? Touche-le trois fois pour chauffer l’eau.', aide: 'C’est le Soleil qui chauffe la mer. Touche le Soleil.',
       nom: 'Évaporation', savoir: 'L’eau chauffée par le Soleil se change en vapeur d’eau, un gaz invisible qui monte dans l’air. (Ici, on l’a dessinée pour la suivre.)' },
-    { cible: 'vapeur', n: 3, q: 'La vapeur monte. Là-haut, l’air est froid : touche chaque bouffée de vapeur pour la refroidir.', aide: 'Touche les bouffées de vapeur qui montent au-dessus de la mer.',
+    { geste: 'refroidit', etiq: [262, 338], cible: 'vapeur', n: 3, q: 'La vapeur monte. Là-haut, l’air est froid : touche chaque bouffée de vapeur pour la refroidir.', aide: 'Touche les bouffées de vapeur qui montent au-dessus de la mer.',
       nom: 'Condensation', savoir: 'En refroidissant, la vapeur redevient de minuscules gouttes d’eau. Ensemble, elles forment un nuage.' },
-    { cible: 'nuage', n: 3, q: 'Le vent pousse le nuage vers la montagne. Touche le nuage pour souffler dessus.', aide: 'Touche le nuage pour le pousser vers la montagne.',
+    { geste: 'pousse', cible: 'nuage', n: 3, q: 'Le vent pousse le nuage vers la montagne. Touche le nuage pour souffler dessus.', aide: 'Touche le nuage pour le pousser vers la montagne.',
       nom: 'Le voyage du nuage', savoir: 'Le vent emporte le nuage. Au-dessus de la montagne, l’air est encore plus froid : les gouttelettes se rassemblent et grossissent.' },
-    { cible: 'nuage', n: 1, q: 'Les gouttes sont devenues trop lourdes pour flotter. Touche le nuage pour le faire pleuvoir.', aide: 'Touche le gros nuage gris au-dessus de la montagne.',
+    { geste: 'pleut', etiq: [700, 268], cible: 'nuage', n: 1, q: 'Les gouttes sont devenues trop lourdes pour flotter. Touche le nuage pour le faire pleuvoir.', aide: 'Touche le gros nuage gris au-dessus de la montagne.',
       nom: 'Précipitations', savoir: 'L’eau retombe : en pluie, ou en neige quand il fait très froid, comme au sommet de la montagne.' },
-    { cible: 'bouee', n: 4, q: 'Suis l’eau de pluie jusqu’à la mer : touche les bouées de la rivière, de la plus haute à la plus basse.', aide: 'L’eau coule toujours vers le bas. Commence par la bouée la plus haute, près de la montagne, puis descends.',
+    { geste: 'bouees', etiq: [640, 668], cible: 'bouee', n: 4, q: 'Suis l’eau de pluie jusqu’à la mer : touche les bouées de la rivière, de la plus haute à la plus basse.', aide: 'L’eau coule toujours vers le bas. Commence par la bouée la plus haute, près de la montagne, puis descends.',
       nom: 'Ruissellement', savoir: 'L’eau descend par les ruisseaux et les rivières jusqu’à la mer. Une partie s’infiltre aussi dans le sol. Et le cycle recommence !' }
   ];
 
-  var M = { 4: quatre, 7: sept, OPT: OPT, CYCLE: CYCLE };
+  // La même histoire pour les petits : trois gestes, pas de mots savants. La vapeur se change toute seule en nuage, et la rivière grossit sous la pluie.
+  var CYCLE4 = [
+    { geste: 'chauffe', auto: 1, ic: 'soleil', cible: 'soleil', n: 3, q: 'Fabrique la pluie ! Touche le soleil trois fois pour chauffer la mer.', aide: 'C’est le soleil qui chauffe la mer. Touche le soleil, tout en haut.',
+      savoir: 'Le soleil chauffe la mer. L’eau monte dans le ciel et fait un nuage.' },
+    { geste: 'pousse', ic: 'vent', cible: 'nuage', n: 3, q: 'Touche le nuage trois fois : le vent le pousse vers la montagne.', aide: 'Touche le nuage blanc, dans le ciel.',
+      savoir: 'Le vent emporte le nuage. Il est devenu gros et gris : il est plein de gouttes d’eau.' },
+    { geste: 'pleut', ic: 'pluie', cible: 'nuage', n: 1, q: 'Touche le gros nuage gris pour faire tomber la pluie !', aide: 'Touche le gros nuage gris, au-dessus de la montagne.',
+      savoir: 'Il pleut ! L’eau coule dans la rivière et retourne à la mer. Et tout recommence !' }
+  ];
+  // Les sept couleurs de l'arc-en-ciel, du haut vers le bas : [nom, avec l'article, teinte].
+  var ARC = [['rouge', 'le rouge', '#e8443a'], ['orange', 'l’orange', '#ff8a2a'], ['jaune', 'le jaune', '#ffd23c'], ['vert', 'le vert', '#4fc26a'], ['bleu', 'le bleu', '#3aa7e8'], ['indigo', 'l’indigo', '#4f5fd0'], ['violet', 'le violet', '#9a55c9']];
+
+  var M = { 4: quatre, 7: sept, OPT: OPT, CYCLE: CYCLE, CYCLE4: CYCLE4, ARC: ARC, JOURS: JOURS, DU: DU, LA: { nord: 'au nord', ouest: 'à l’ouest', est: 'à l’est', sud: 'au sud', centre: 'au centre, sur la montagne' } };
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else racine.METEO = M;
 })(this);

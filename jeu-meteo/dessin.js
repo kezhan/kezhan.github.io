@@ -60,6 +60,7 @@
     s += '<g class="w-lunettes" ' + TR + '><circle cx="-12" cy="-181" r="10" fill="#2b2540"/><circle cx="12" cy="-181" r="10" fill="#2b2540"/><path d="M-2 -182 H2 M-22 -183 L-31 -187 M22 -183 L31 -187"/><path d="M-16 -185 l4 -3 M8 -185 l4 -3" stroke="#fff" stroke-width="2"/></g>';
     s += '<g class="w-echarpe" ' + TR + '><rect x="-25" y="-160" width="50" height="16" rx="8" fill="#e8574a"/><path d="M8 -150 h15 v40 h-15Z" fill="#e8574a"/><path d="M8 -122 h15 M-12 -160 v16 M0 -160 v16" stroke="#fff" stroke-width="3"/></g>';
     s += '<g class="w-bonnet" ' + TR + '><path d="M-34 -192 Q-36 -232 0 -232 Q36 -232 34 -192Z" fill="#e8574a"/><rect x="-37" y="-200" width="74" height="15" rx="7.5" fill="#fff"/><circle cx="0" cy="-238" r="10" fill="#fff"/></g>';
+    s += '<g class="w-micro" ' + TR + '><path d="M47 -95 L40 -128" stroke-width="7"/><path d="M47 -95 L40 -128" stroke="#8d97ad" stroke-width="3"/><ellipse cx="38" cy="-138" rx="10" ry="12.5" fill="#59627b"/><path d="M30 -142 h16 M29.5 -135 h17" stroke="#c9d1e0" stroke-width="2"/></g>';
     s += '<g class="w-chapeau" ' + TR + '><ellipse cx="0" cy="-202" rx="54" ry="11" fill="#f2cf7a"/><path d="M-30 -204 Q-30 -240 0 -240 Q30 -240 30 -204Z" fill="#f2cf7a"/><path d="M-30 -210 Q0 -202 30 -210" stroke="#e8574a" stroke-width="7" fill="none"/></g>';
     return s;
   }
@@ -75,7 +76,7 @@
     for (i = 0; i < 12; i++) s += '<path transform="rotate(' + i * 30 + ')" d="M-8 -74 L0 -' + (i % 2 ? 98 : 110) + ' L8 -74Z" fill="#ffc93c" ' + TR + '/>';
     s += '</g><circle class="disque" r="60" fill="#ffd94f" ' + TR + '/><circle cx="-20" cy="-8" r="5" fill="' + E + '"/><circle cx="20" cy="-8" r="5" fill="' + E + '"/><path d="M-22 14 Q0 34 22 14" fill="none" ' + TR + '/><circle cx="-34" cy="12" r="8" fill="#ff9e5e" opacity=".7"/><circle cx="34" cy="12" r="8" fill="#ff9e5e" opacity=".7"/></g></g>';
     s += '<g class="arc" fill="none" stroke-width="14">';
-    for (i = 0; i < 7; i++) { a = 404 - i * 14; s += '<path d="M' + (780 - a) + ' 600 A' + a + ' ' + a + ' 0 0 1 ' + (780 + a) + ' 600" stroke="' + R[i] + '"/>'; }
+    for (i = 0; i < 7; i++) { a = 404 - i * 14; s += '<path d="M' + (780 - a) + ' 600 A' + a + ' ' + a + ' 0 0 1 ' + (780 + a) + ' 600" class="bande" stroke="' + R[i] + '"/>'; }
     s += '</g>';
     s += '<g class="petits">' + nuage('n1', 420, 150, 0.9) + nuage('n2', 760, 96, 1.15) + nuage('n3', 1040, 190, 0.8) + '</g>';
     s += '<path class="loin" d="M-3000 520 H-200 Q0 430 220 500 T620 470 T1000 500 T1400 460 H4200 V800 H-3000Z"/>';
@@ -148,6 +149,9 @@
     cycle: function () { return '<g fill="none" stroke="#2e8fdc" stroke-width="7" stroke-linecap="round"><path d="M20 62 A32 32 0 0 1 74 28"/><path d="M80 40 A32 32 0 0 1 28 76"/></g><path d="M66 18 L82 26 L70 38Z M34 86 L18 78 L30 66Z" fill="#2e8fdc"/><path d="M50 34 Q36 54 50 62 Q64 54 50 34Z" fill="#5bb8e8" ' + TR + ' stroke-width="2.4"/>'; },
     terre: function () { return '<path d="M66 8 L34 92" ' + TR + '/><circle cx="50" cy="50" r="30" fill="#3d8fe0" ' + TR + '/><path d="M38 30 q10 -6 16 2 q6 6 -2 12 q-10 4 -14 -4Z M54 56 q10 -4 12 6 q0 8 -8 8 q-8 -4 -4 -14Z" fill="#59c26a"/><circle cx="18" cy="18" r="9" fill="#ffd23c" ' + TR + ' stroke-width="2.4"/>'; },
     carte: function () { return '<rect x="8" y="14" width="84" height="72" rx="10" fill="#8fd3f4" ' + TR + '/><path d="M26 54 Q22 34 42 30 Q58 22 70 34 Q82 44 72 60 Q62 74 44 70 Q30 68 26 54Z" fill="#9bd66f" ' + TR + ' stroke-width="2.4"/><circle cx="40" cy="44" r="7" fill="#ffd23c" ' + TR + ' stroke-width="2"/><path d="M56 50 q10 -6 12 4 q-2 6 -12 4Z" fill="#fff" ' + TR + ' stroke-width="2"/>'; },
+    froid: function () { return '<g stroke="#2e8fdc" stroke-width="7" stroke-linecap="round">' + fl(50, 50, 36) + '</g><g stroke="#2e8fdc" stroke-width="5" stroke-linecap="round" fill="none"><path d="M50 26 l-9 -9 M50 26 l9 -9 M50 74 l-9 9 M50 74 l9 9"/></g>'; },
+    goutte: function () { return '<path d="M50 8 Q20 48 22 64 Q26 90 50 92 Q74 90 78 64 Q80 48 50 8Z" fill="#5bb8e8" ' + TR + '/><path d="M38 62 q2 14 14 16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'; },
+    micro: function () { return '<g ' + TR + '><rect x="36" y="8" width="28" height="48" rx="14" fill="#59627b"/><path d="M40 22 h20 M40 32 h20 M40 42 h20" stroke="#c9d1e0" stroke-width="2.6"/><path d="M26 42 q0 26 24 26 t24 -26 M50 68 v20 M34 90 h32" fill="none" stroke-width="5"/></g>'; },
     etoile: function () { return '<path d="M50 8 L61 36 L92 38 L68 58 L76 88 L50 72 L24 88 L32 58 L8 38 L39 36Z" fill="#ffd23c" ' + TR + '/>'; }
   };
   var COULEURS = { rouge: '#e8443a', jaune: '#ffd23c', vert: '#4fc26a', violet: '#9a55c9' };
@@ -167,20 +171,25 @@
     var s = '', t, y;
     s += '<rect class="ombre" x="14" y="18" width="232" height="460" rx="26"/><rect x="14" y="10" width="232" height="460" rx="26" fill="#fff8ea" ' + TR + '/><text x="130" y="42" class="tTitre">°C</text>';
     s += '<path d="M112 56 Q130 40 148 56 V396 Q166 408 166 428 Q166 462 130 462 Q94 462 94 428 Q94 408 112 396Z" fill="#fff" ' + TR + '/>';
-    s += '<rect class="liquide" x="121" y="' + f(yT(o.v)) + '" width="18" height="' + f(424 - yT(o.v)) + '" rx="6" fill="#e8443a"/><circle cx="130" cy="428" r="25" fill="#e8443a"/><circle cx="121" cy="420" r="7" fill="#fff" opacity=".5"/>';
+    s += '<rect class="liquide" x="121" y="' + f(yT(o.v)) + '" width="18" height="' + f(424 - yT(o.v)) + '" rx="6" fill="' + (o.petit ? teinte(o.v) : '#e8443a') + '"/><circle class="bulbe" cx="130" cy="428" r="25" fill="' + (o.petit ? teinte(o.v) : '#e8443a') + '"/><circle cx="121" cy="420" r="7" fill="#fff" opacity=".5"/>';
     for (t = -20; t <= 40; t++) {
       y = f(yT(t));
       s += '<path d="M150 ' + y + ' h' + (t % 10 === 0 ? 26 : t % 5 === 0 ? 18 : 10) + '" stroke="' + E + '" stroke-width="' + (t % 10 === 0 ? 3 : 1.6) + '"/>';
       if (t % 10 === 0) s += '<text x="232" y="' + (y + 7) + '" class="tNum' + (t === 0 ? ' zero' : '') + '">' + (t < 0 ? '−' + (-t) : t) + '</text>';
     }
     s += '<path d="M24 ' + yT(0) + ' H104" stroke="#3aa7e8" stroke-width="2.4" stroke-dasharray="5 5"/><g stroke="#3aa7e8" stroke-width="2.6" stroke-linecap="round">' + fl(50, yT(0) - 18, 10) + '</g>';
+    if (o.petit) { s += '<g transform="translate(52 ' + f(yT(32)) + ')"><g stroke="#f2a03c" stroke-width="3.4" stroke-linecap="round">'; for (t = 0; t < 8; t++) s += '<path transform="rotate(' + t * 45 + ')" d="M0 -15 V-22"/>'; s += '</g><circle r="10.5" fill="#ffd23c" ' + TR + ' stroke-width="2.4"/></g>'; }
     if (o.repere != null) s += '<g class="repere"><path d="M70 ' + yT(o.repere) + ' L52 ' + (yT(o.repere) - 10) + ' V' + (yT(o.repere) + 10) + 'Z M70 ' + yT(o.repere) + ' H110" fill="#3aa7e8" stroke="#3aa7e8" stroke-width="3"/><text x="26" y="' + (yT(o.repere) - 16) + '" class="tPetit">matin</text></g>';
     return svg('0 0 260 480', s, 'class="t-thermo"');
   };
-  tab.reglerThermo = function (racine, v) {
-    var l = racine.querySelector('.liquide'); if (!l) return;
+  function teinte(v) { return v <= 0 ? '#3f8fe0' : v < 12 ? '#36b3ad' : v < 22 ? '#f2a03c' : '#e8443a'; }
+  tab.reglerThermo = function (racine, v, colore) {
+    var l = racine.querySelector('.liquide'), b = racine.querySelector('.bulbe'); if (!l) return;
     l.setAttribute('y', f(yT(v))); l.setAttribute('height', f(424 - yT(v)));
+    if (colore) { l.setAttribute('fill', teinte(v)); if (b) b.setAttribute('fill', teinte(v)); }
   };
+  // la température montrée à une hauteur du dessin (y en unités du viewBox)
+  tab.lireThermo = function (y) { return Math.round((392 - y) / 5.6 - 20); };
   tab.girouette = function (o) {
     var s = '', i, L = [['N', 0], ['E', 90], ['S', 180], ['O', 270]];
     s += '<circle class="ombre" cx="170" cy="178" r="158"/><circle cx="170" cy="170" r="158" fill="#fff8ea" ' + TR + '/><circle cx="170" cy="170" r="112" fill="#fff" ' + TR + ' stroke-width="2"/>';
@@ -225,6 +234,58 @@
     s += '<g transform="translate(336 106) scale(2.15)">' + FORMES.cumulonimbus + '</g><text x="444" y="350" class="tLab">Cumulonimbus</text><text x="444" y="92" class="tAlt" text-anchor="middle">de bas en très haut</text>';
     return svg('0 0 560 400', s, 'class="t-album"');
   };
+  /* le bocal : la même eau, glace, liquide ou vapeur selon la température */
+  function yB(t) { return 372 - (t + 20) * 2.2; }
+  var ETATS = { glace: 'Solide : de la glace', liquide: 'Liquide : de l’eau', vapeur: 'Gaz : de la vapeur d’eau' };
+  function etatEau(v) { return v <= 0 ? 'glace' : v < 100 ? 'liquide' : 'vapeur'; }
+  tab.bocal = function (o) {
+    var s = '', t, y, m = 372;
+    s += '<rect class="ombre" x="6" y="14" width="548" height="412" rx="26"/><rect x="6" y="6" width="548" height="412" rx="26" fill="#fff8ea" ' + TR + '/><text x="92" y="38" class="tTitre">°C</text>';
+    s += '<path d="M80 60 Q92 46 104 60 V374 Q116 381 116 392 Q116 412 92 412 Q68 412 68 392 Q68 381 80 374Z" fill="#fff" ' + TR + '/>';
+    s += '<rect class="liquide" x="86" y="' + f(yB(o.v)) + '" width="12" height="' + f(390 - yB(o.v)) + '" rx="4" fill="' + teinte(o.v / 3) + '"/><circle class="bulbe" cx="92" cy="393" r="14" fill="' + teinte(o.v / 3) + '"/>';
+    for (t = -20; t <= 120; t += 5) {
+      y = f(yB(t));
+      s += '<path d="M106 ' + y + ' h' + (t % 20 === 0 ? 20 : t % 10 === 0 ? 13 : 7) + '" stroke="' + E + '" stroke-width="' + (t % 20 === 0 ? 3 : 1.6) + '"/>';
+      if (t % 20 === 0) s += '<text x="132" y="' + (y + 7) + '" class="tNum g' + (t === 0 ? ' zero' : '') + '">' + (t < 0 ? '−' + (-t) : t) + '</text>';
+    }
+    s += '<text class="tEtat" x="' + m + '" y="48">' + ETATS[etatEau(o.v)] + '</text>';
+    s += '<g class="b-vapeur">' + [[-34, 118, 18], [8, 96, 23], [42, 124, 16], [-4, 136, 15]].map(function (p, i) { return '<circle class="bouffee" style="animation-delay:' + (-i * 0.5) + 's" cx="' + (m + p[0]) + '" cy="' + p[1] + '" r="' + p[2] + '" fill="#fff" stroke="#c9d6e6" stroke-width="2"/>'; }).join('') + '</g>';
+    s += '<rect x="212" y="384" width="320" height="14" rx="6" fill="#b9783f" ' + TR + '/><path d="M' + (m - 92) + ' 384 L' + (m - 80) + ' 336 H' + (m + 80) + ' L' + (m + 92) + ' 384" fill="none" stroke="' + E + '" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>';
+    s += '<g class="b-flamme" style="transform-origin:' + m + 'px 384px"><path d="M' + (m - 26) + ' 384 q-8 -20 9 -34 q0 12 8 14 q-3 -20 11 -31 q3 18 15 26 q9 9 5 25Z" fill="#ff8a2a" ' + TR + ' stroke-width="2.4"/><path d="M' + (m - 10) + ' 384 q-5 -12 8 -21 q1 9 9 13 q4 4 2 8Z" fill="#ffd23c"/></g>';
+    s += '<g class="b-froid" stroke="#3aa7e8" stroke-width="3" stroke-linecap="round">' + fl(m - 116, 300, 12) + fl(m + 118, 290, 12) + fl(m - 128, 236, 8) + fl(m + 132, 226, 8) + '</g>';
+    s += '<path d="M' + (m - 76) + ' 168 v146 q0 20 20 20 h112 q20 0 20 -20 V168" fill="#eef8ff" fill-opacity=".75" ' + TR + ' stroke-width="4"/>';
+    s += '<g class="b-liquide"><path d="M' + (m - 74) + ' 226 q19 -9 37 0 t37 0 t37 0 t37 0 v88 q0 18 -18 18 h-112 q-18 0 -18 -18Z" fill="#5bb8e8"/><path d="M' + (m - 56) + ' 250 v46" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".5"/></g>';
+    s += '<g class="b-bulles">' + [[-46, 312, 7], [-14, 322, 5], [20, 308, 8], [50, 318, 6], [0, 290, 5], [-32, 282, 6], [38, 284, 5]].map(function (p, i) { return '<circle class="bulleB" style="animation-delay:' + (-i * 0.23) + 's" cx="' + (m + p[0]) + '" cy="' + p[1] + '" r="' + p[2] + '" fill="#fff" opacity=".9"/>'; }).join('') + '</g>';
+    s += '<g class="b-glace"><path d="M' + (m - 62) + ' 238 l22 -12 h80 l22 12 v76 q0 14 -14 14 h-96 q-14 0 -14 -14Z" fill="#d6eeff" stroke="#6aaee6" stroke-width="4" stroke-linejoin="round"/><path d="M' + (m - 62) + ' 238 h124 M' + (m - 40) + ' 256 v36 M' + (m + 26) + ' 276 l18 -11" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M' + (m - 18) + ' 284 l14 18 l20 -7" fill="none" stroke="#6aaee6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    return svg('0 0 560 432', s, 'class="t-bocal" data-etat="' + etatEau(o.v) + '" style="--feu:' + f(Math.max(0, Math.min(1.15, (o.v - 10) / 90))) + '"');
+  };
+  tab.reglerBocal = function (racine, v) {
+    var sv = racine.querySelector('.t-bocal'), l = racine.querySelector('.liquide'), b = racine.querySelector('.bulbe'), n = racine.querySelector('.tEtat'); if (!sv) return;
+    l.setAttribute('y', f(yB(v))); l.setAttribute('height', f(390 - yB(v))); l.setAttribute('fill', teinte(v / 3)); b.setAttribute('fill', teinte(v / 3));
+    sv.setAttribute('data-etat', etatEau(v)); sv.style.setProperty('--feu', f(Math.max(0, Math.min(1.15, (v - 10) / 90)))); n.textContent = ETATS[etatEau(v)];
+  };
+  tab.lireBocal = function (y) { return Math.round(((372 - y) / 2.2 - 20) / 5) * 5; };
+
+  /* les relevés de la semaine : les barres de pluie, la courbe des températures */
+  var JR = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
+  function cadre(titre, unite) { return '<rect class="ombre" x="6" y="14" width="548" height="392" rx="26"/><rect x="6" y="6" width="548" height="392" rx="26" fill="#fff8ea" ' + TR + '/><text x="300" y="38" class="tTitre">' + titre + '</text><text x="62" y="62" class="tNum">' + unite + '</text>'; }
+  tab.barres = function (o) {
+    var s = cadre('La pluie de la semaine', 'mm'), i, x, y = function (v) { return 344 - v * 13.4; };
+    for (i = 0; i <= 20; i += 2) { s += '<path d="M72 ' + f(y(i)) + ' H538" stroke="' + (i ? '#dccfae' : E) + '" stroke-width="' + (i ? (i % 4 ? 1.4 : 2.4) : 3.4) + '"/>'; if (i % 4 === 0) s += '<text x="62" y="' + f(y(i) + 7) + '" class="tNum">' + i + '</text>'; }
+    s += '<path d="M72 ' + f(y(20) - 6) + ' V344" stroke="' + E + '" stroke-width="3.4" stroke-linecap="round"/>';
+    o.v.forEach(function (v, k) { x = 86 + k * 65; if (v) s += '<rect x="' + x + '" y="' + f(y(v)) + '" width="40" height="' + f(344 - y(v)) + '" rx="4" fill="#5bb8e8" ' + TR + '/>'; s += '<text x="' + (x + 20) + '" y="376" class="tJour">' + JR[k] + '</text>'; });
+    return svg('0 0 560 412', s, 'class="t-graphe"');
+  };
+  tab.courbe = function (o) {
+    var s = cadre('La température à 8 heures du matin', '°C'), i, pts = '', y = function (v) { return 344 - (v + 6) * 19.2; }, X = function (k) { return 106 + k * 68; };
+    s += '<rect x="72" y="' + f(y(0)) + '" width="466" height="' + f(344 - y(0)) + '" fill="#d6ecff"/>';
+    for (i = -6; i <= 8; i++) { s += '<path d="M72 ' + f(y(i)) + ' H538" stroke="' + (i === 0 ? '#2e8fdc' : '#dccfae') + '" stroke-width="' + (i === 0 ? 3.4 : i % 2 ? 1.2 : 2.2) + '"/>'; if (i % 2 === 0) s += '<text x="62" y="' + f(y(i) + 7) + '" class="tNum' + (i === 0 ? ' zero' : '') + '">' + (i < 0 ? '−' + (-i) : i) + '</text>'; }
+    s += '<path d="M72 ' + f(y(8) - 6) + ' V344" stroke="' + E + '" stroke-width="3.4" stroke-linecap="round"/>';
+    o.v.forEach(function (v, k) { pts += (k ? ' L' : 'M') + X(k) + ' ' + f(y(v)); s += '<path d="M' + X(k) + ' ' + f(y(8)) + ' V344" stroke="#e9dfc4" stroke-width="1.4"/><text x="' + X(k) + '" y="376" class="tJour">' + JR[k] + '</text>'; });
+    s += '<path d="' + pts + '" fill="none" stroke="#e8443a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>';
+    o.v.forEach(function (v, k) { s += '<circle cx="' + X(k) + '" cy="' + f(y(v)) + '" r="8.5" fill="#fff" stroke="#e8443a" stroke-width="5"/>'; });
+    return svg('0 0 560 412', s, 'class="t-graphe"');
+  };
   var ORB = [['ete', 70, 190, 'été', 'fin juin'], ['automne', 280, 305, 'automne', 'fin septembre'], ['hiver', 490, 190, 'hiver', 'fin décembre'], ['printemps', 280, 75, 'printemps', 'fin mars']];
   tab.orbite = function () {
     var s = '', i, et = [[60, 40], [150, 70], [430, 36], [520, 90], [90, 330], [470, 340], [370, 60], [210, 345], [30, 150], [535, 250]];
@@ -240,7 +301,7 @@
         '<circle class="halo" r="46"/><path d="M17.2 -40.5 L-17.2 40.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="22" y="-40" class="tPole">N</text>' +
         '<circle r="27" fill="#3d8fe0" stroke="#fff" stroke-width="2.4"/><g clip-path="url(#cTerre)"><path d="M-6 -22 q12 -6 18 2 q4 8 -4 12 q-12 2 -16 -6Z M-2 6 q10 -2 10 8 q-2 10 -8 10 q-8 -6 -2 -18Z M-26 -6 q8 -2 8 6 q-4 6 -8 2Z" fill="#59c26a"/>' +
         '<path d="M-24.9 10.5 L24.9 -10.5" stroke="#fff" stroke-width="1.4" stroke-dasharray="3 3" opacity=".8"/>' + ombre + '</g><circle cx="7.4" cy="-17.4" r="4.6" fill="#ff4d3d" stroke="#fff" stroke-width="1.6"/>' +
-        '<g class="nomS" transform="translate(' + (o[0] === 'printemps' || o[0] === 'automne' ? '92 -62' : '0 0') + ')"><rect x="-58" y="42" width="116" height="44" rx="10" fill="#fff8ea"/><text y="60" class="tSaison">' + o[3] + '</text><text y="78" class="tMois">' + o[4] + '</text></g></g>';
+        '<g class="nomS" transform="translate(' + (o[0] === 'printemps' || o[0] === 'automne' ? '92 -62' : '0 0') + ')"><rect x="-64" y="42" width="128" height="44" rx="10" fill="#fff8ea"/><text y="60" class="tSaison">' + o[3] + '</text><text y="78" class="tMois">' + o[4] + '</text></g></g>';
     });
     return svg('0 0 560 380', s, 'class="t-orbite"');
   };

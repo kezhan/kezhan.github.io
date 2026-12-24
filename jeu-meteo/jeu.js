@@ -218,8 +218,13 @@
     $('accueil').hidden = nom !== 'accueil'; $('carte').hidden = nom !== 'carte'; $('bravo').hidden = nom !== 'bravo';
     $('pupitre').hidden = nom !== 'jeu'; $('consigne').hidden = nom !== 'jeu'; $('maison').hidden = nom === 'accueil' || nom === 'carte';
     $('redire').hidden = nom !== 'jeu' || !parle;
-    if (nom !== 'jeu') { $('tableau').hidden = true; $('bulle').hidden = true; extra.innerHTML = ''; paysage.removeAttribute('data-cycle'); paysage.classList.remove('crue'); compteActif = false; }
+    if (nom !== 'jeu') { $('tableau').hidden = true; $('bulle').hidden = true; ranger(); compteActif = false; }
     mesurer();
+  }
+  // Ce qu'une manche a pu ajouter au paysage : le cycle de l'eau, l'arc à colorier, la cible d'un glisser.
+  function ranger() {
+    extra.innerHTML = ''; paysage.removeAttribute('data-cycle'); paysage.removeAttribute('data-peins'); paysage.removeAttribute('data-vise'); paysage.classList.remove('crue');
+    Array.prototype.forEach.call(paysage.querySelectorAll('.arc .bande'), function (b) { b.setAttribute('class', 'bande'); });
   }
   function mesurer() {
     var p = $('pupitre'), c = $('consigne'), r = document.documentElement.style;
@@ -269,7 +274,7 @@
     montrerSavoir(manche.savoir || 'Bravo !', suivante); if (age === '4') dire(manche.savoir || 'Bravo !');
   }
   function suivante() { iK++; if (iK < manches.length) jouer(); else finMission(); }
-  $('continuer').addEventListener('click', function () { if (tropTot()) return; son.clic(); var s = apres; apres = null; if (s) s(); });
+  appui($('continuer'), function () { if (tropTot()) return; son.clic(); var s = apres; apres = null; if (s) s(); });
 
   function bouton(o, m) {
     var dessin = !m.texte && D.ic(o), b = el('button', 'opt ' + (dessin ? 'image' : 'texte'));
@@ -280,6 +285,7 @@
   }
   function tableau(t) {
     var T = $('tableau'); compteActif = false;
+    T.classList.remove('antenne');
     if (!t) { T.hidden = true; T.innerHTML = ''; T.removeAttribute('data-k'); return; }
     T.hidden = false; T.setAttribute('data-k', t.k); T.innerHTML = t.k === 'compte' ? D.tab.compte() : D.tab[t.k](t);
     if (t.k === 'orbite') preparerOrbite(t);
@@ -290,13 +296,57 @@
     oublier(); manche = M.enCours = manches[iK]; resolu = false; apres = null; patience(350);
     var m = manche, O = $('options');
     $('bulle').hidden = true; $('savoir').hidden = true; O.hidden = false; O.innerHTML = ''; O.className = '';
-    extra.innerHTML = ''; paysage.removeAttribute('data-cycle'); paysage.classList.remove('crue');
+    ranger();
     document.body.setAttribute('data-type', m.type);
     poser(m.sc); tableau(m.tab);
     $('pas').innerHTML = manches.map(function (x, k) { return '<li class="' + (k < iK ? 'fait' : k === iK ? 'ici' : '') + '"></li>'; }).join('');
     consigne(m.q);
-    ({ choix: mChoix, multi: mMulti, regle: mRegle, ordre: mOrdre, orbite: mOrbite, carte: mCarte, cycle: mCycle, info: mInfo })[m.type](m, O);
+    ({ choix: mChoix, multi: mMulti, regle: mRegle, peins: mPeins, ordre: mOrdre, orbite: mOrbite, carte: mCarte, cycle: mCycle, info: mInfo })[m.type](m, O);
     mesurer();
+  }
+
+  // Faire glisser un bouton du pupitre vers le paysage ou le schéma (un habit vers Lou, un pictogramme vers l'île), au doigt ou à la souris.
+  // Le simple toucher marche toujours : le glisser est un geste en plus, jamais une obligation.
+  function glissable(b, sous, deposer) {
+    var d = null, bouge = false, vise = null;
+    function viser(c) { if (c === vise) return; if (vise && vise !== lou) vise.classList.remove('survol'); vise = c; if (c && c !== lou) c.classList.add('survol'); if (c === lou) paysage.setAttribute('data-vise', '1'); else paysage.removeAttribute('data-vise'); }
+    b.classList.add('glisse');
+    b.addEventListener('pointerdown', function (e) {
+      if (d || resolu || b.disabled || (e.button && e.button !== 0)) return;
+      d = { x: e.clientX, y: e.clientY, id: e.pointerId }; bouge = false; try { b.setPointerCapture(e.pointerId); } catch (z) {}
+    });
+    b.addEventListener('pointermove', function (e) {
+      if (!d || e.pointerId !== d.id) return; var dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!bouge && dx * dx + dy * dy > 196) { bouge = true; b.classList.add('porte'); }
+      if (bouge) { b.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(.86)'; viser(sous(e.clientX, e.clientY)); }
+    });
+    function fin(e) {
+      if (!d || e.pointerId !== d.id) return; d = null; if (!bouge) return;
+      b.classList.remove('porte'); b.style.transform = ''; b.glisse = Date.now(); viser(null);     // le « click » qui suit un glisser ne compte pas
+      var c = e.type === 'pointerup' && !resolu ? sous(e.clientX, e.clientY) : null; if (c) deposer(c);
+    }
+    b.addEventListener('pointerup', fin); b.addEventListener('pointercancel', fin);
+  }
+  // Un bouton qui répond dès que le doigt se relève, sans attendre le « click ». Après un glisser lâché en plein élan, le navigateur
+  // avale en effet le clic du toucher suivant (il croit qu'on arrête un défilement) : « À l'antenne ! » restait alors sans réponse.
+  // Le « click » reste écouté pour la souris, le clavier et les lecteurs d'écran ; celui qui double un toucher déjà compté est ignoré.
+  function appui(b, fn) {
+    var d = null, agi = 0;
+    b.addEventListener('pointerdown', function (e) { d = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+    b.addEventListener('pointercancel', function () { d = null; });
+    b.addEventListener('pointerup', function (e) {
+      var a = d, r; d = null; if (!a || a.id !== e.pointerId) return;
+      r = b.getBoundingClientRect(); if (Math.abs(e.clientX - a.x) > 14 || Math.abs(e.clientY - a.y) > 14 || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      agi = Date.now(); fn();
+    });
+    b.addEventListener('click', function () { if (Date.now() - agi > 700 && !vientDeGlisser(b)) fn(); });
+  }
+  function vientDeGlisser(b) { return b.glisse && Date.now() - b.glisse < 500; }
+  function surLou(x, y) { var r = lou.getBoundingClientRect(); return x > r.left - 34 && x < r.right + 34 && y > r.top - 34 && y < r.bottom + 20 ? lou : null; }
+  function surZone(x, y) {
+    var t = document.elementsFromPoint ? document.elementsFromPoint(x, y) : [], i, z;
+    for (i = 0; i < t.length; i++) { z = t[i].closest && t[i].closest('#tableau .zone'); if (z) return z; }
+    return null;
   }
 
   // Une seule bonne réponse. À 4 ans, une mauvaise carte du temps montre quand même ce qu'elle fait, deux secondes.
@@ -304,7 +354,7 @@
     O.className = m.options.length > 4 ? 'serre' : '';
     m.options.forEach(function (o) {
       var b = bouton(o, m);
-      b.addEventListener('click', function () {
+      appui(b, function () {
         if (resolu || tropTot()) return;
         if (o === m.bon) { b.classList.add('oui'); reussir(); return; }
         rater((m.aides && m.aides[o]) || m.aide || 'Essaie encore.', b);
@@ -320,42 +370,87 @@
     O.className = m.options.length > 4 ? 'serre' : '';
     m.options.forEach(function (o) {
       var b = bouton(o, m);
-      b.addEventListener('click', function () {
+      function essayer() {
         if (resolu || b.disabled || tropTot()) return;
         if (m.bons.indexOf(o) < 0) { rater((m.aides && m.aides[o]) || m.aide || 'Essaie encore.', b); return; }
         b.classList.add('oui'); b.disabled = true; reste--; $('bulle').hidden = true;
         if (m.genre === 'habit') { scene.h.push(o); appliquer(); son.pop(); louSaute(); } else changer({ t: o });
         if (!reste) plusTard(reussir, m.genre === 'habit' ? 500 : 900);
-      });
+      }
+      appui(b, essayer);
+      if (m.genre === 'habit') glissable(b, surLou, essayer);
       O.appendChild(b);
     });
   }
-  // Régler le thermomètre, degré par degré, puis valider.
+  // Régler un thermomètre : en le faisant glisser, avec les boutons ou au clavier.
+  //   cible          : une température exacte, puis « Valider » (7 ans)
+  //   sous / dessus  : il suffit d'y arriver (le grand froid et la chaleur à 4 ans ; le bocal de glace, d'eau et de vapeur à 7 ans)
   function mRegle(m, O) {
-    var v = m.tab.v;
+    var bocal = m.tab.k === 'bocal', petit = !!m.tab.petit, libre = m.cible == null, v = m.tab.v, T = $('tableau'), sv = T.firstChild;
+    var MIN = -20, MAX = bocal ? 120 : 40, CRAN = bocal ? 5 : 1, haut = bocal ? 432 : 480, climat = '', attente = 0, tient = null;
+    function bon(z) { return libre ? (m.sous == null || z <= m.sous) && (m.dessus == null || z >= m.dessus) : z === m.cible; }
+    function peindre() {
+      if (bocal) D.tab.reglerBocal(T, v); else D.tab.reglerThermo(T, v, petit);
+      sv.setAttribute('aria-valuenow', v); sv.setAttribute('aria-valuetext', (v < 0 ? 'moins ' + (-v) : v) + ' degrés');
+      if (bocal) return;
+      if (!petit) { if (!!scene.gel !== (v <= 0)) changer({ gel: v <= 0 ? 1 : 0 }); return; }
+      var c = v <= 0 ? 'froid' : v >= 22 ? 'chaud' : 'doux';        // à 4 ans, tout le paysage suit le thermomètre
+      if (c !== climat) { climat = c; changer({ gel: c === 'froid' ? 1 : 0, t: c === 'froid' ? 'neige' : c === 'chaud' ? 'soleil' : 'nuages', s: c === 'froid' ? 'hiver' : c === 'chaud' ? 'ete' : 'printemps' }); }
+    }
+    function regler(z) {
+      if (resolu) return; z = Math.max(MIN, Math.min(MAX, Math.round(z / CRAN) * CRAN)); if (z === v) return;
+      var avant = v; v = z; son.tic(); peindre(); if (!libre) return;
+      clearTimeout(attente);
+      if (bon(v)) { $('bulle').hidden = true; attente = plusTard(function () { if (bon(v)) reussir(); }, 800); }
+      else if (m.sous != null && m.dessus != null && v > m.sous && avant <= m.sous) rater(m.aide);
+    }
+    climat = petit ? (v <= 0 ? 'froid' : v >= 22 ? 'chaud' : 'doux') : '';
+    sv.classList.add('reglable'); sv.setAttribute('role', 'slider'); sv.setAttribute('tabindex', '0'); sv.removeAttribute('aria-hidden');
+    sv.setAttribute('aria-label', 'Le thermomètre : fais-le glisser vers le haut ou vers le bas'); sv.setAttribute('aria-orientation', 'vertical'); sv.setAttribute('aria-valuemin', MIN); sv.setAttribute('aria-valuemax', MAX);
+    function deY(e) { var r = sv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * haut; regler(bocal ? D.tab.lireBocal(y) : D.tab.lireThermo(y)); }
+    sv.addEventListener('pointerdown', function (e) { if (resolu || tropTot() || (e.button && e.button !== 0)) return; tient = e.pointerId; try { sv.setPointerCapture(e.pointerId); } catch (z) {} son.reveil(); deY(e); });
+    sv.addEventListener('pointermove', function (e) { if (tient === e.pointerId) deY(e); });
+    function lache(e) { if (tient === e.pointerId) tient = null; }
+    sv.addEventListener('pointerup', lache); sv.addEventListener('pointercancel', lache);
+    sv.addEventListener('keydown', function (e) { var d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key]; if (d) { e.preventDefault(); regler(v + d * CRAN); } });
     O.className = 'regle';
-    [[-5, '−5'], [-1, '−1'], [1, '+1'], [5, '+5']].forEach(function (p) {
-      var b = el('button', 'opt pas' + (p[0] < 0 ? ' froid' : ' chaud'), p[1]); b.type = 'button'; b.setAttribute('data-pas', p[0]);
-      b.setAttribute('aria-label', (p[0] < 0 ? 'Baisser de ' : 'Monter de ') + Math.abs(p[0]) + (Math.abs(p[0]) > 1 ? ' degrés' : ' degré'));
-      b.addEventListener('click', function () {
-        if (resolu || tropTot()) return; v = Math.max(-20, Math.min(40, v + p[0])); son.tic(); D.tab.reglerThermo($('tableau'), v);
-        if (!!scene.gel !== (v <= 0)) changer({ gel: v <= 0 ? 1 : 0 });
-      });
+    (petit ? [[-5, 'froid', 'Plus froid'], [5, 'soleil', 'Plus chaud']] : bocal ? [[-20, '−20'], [-5, '−5'], [5, '+5'], [20, '+20']] : [[-5, '−5'], [-1, '−1'], [1, '+1'], [5, '+5']]).forEach(function (p) {
+      var b = el('button', 'opt ' + (petit ? 'image' : 'pas') + (p[0] < 0 ? ' froid' : ' chaud'), petit ? D.ic(p[1]) + '<span class="nom">' + p[2].toLowerCase() + '</span>' : p[1]); b.type = 'button'; b.setAttribute('data-pas', p[0]);
+      b.setAttribute('aria-label', petit ? p[2] : (p[0] < 0 ? 'Baisser de ' : 'Monter de ') + Math.abs(p[0]) + (Math.abs(p[0]) > 1 ? ' degrés' : ' degré'));
+      appui(b, function () { if (resolu || tropTot()) return; regler(v + p[0]); });
       O.appendChild(b);
     });
+    if (libre) return;
     var ok = el('button', 'opt valider', '<span class="mot">Valider</span><span class="pic">✓</span>'); ok.type = 'button'; ok.id = 'valider';
-    ok.addEventListener('click', function () {
+    appui(ok, function () {
       if (resolu || tropTot()) return;
       if (v === m.cible) reussir(); else rater(m.aide + (v > m.cible ? ' Pour l’instant, le liquide est trop haut.' : ' Pour l’instant, le liquide est trop bas.'));
     });
     O.appendChild(ok);
+  }
+  // Colorier l'arc-en-ciel, de la bande du haut à celle du bas : la bande à peindre montre sa couleur, on touche le même pot.
+  function mPeins(m, O) {
+    var bandes = paysage.querySelectorAll('.arc .bande'), k = 0;
+    function viser() { Array.prototype.forEach.call(bandes, function (b, i) { b.setAttribute('class', 'bande' + (i < k ? '' : i === k ? ' vise' : ' vide')); }); }
+    paysage.setAttribute('data-peins', '1'); O.className = 'serre pots';
+    melanger(M.ARC).forEach(function (c) {
+      var b = el('button', 'opt pot', '<span class="tache" style="background:' + c[2] + '"></span><span class="nom">' + c[0] + '</span>'); b.type = 'button'; b.setAttribute('data-o', c[0]); b.setAttribute('aria-label', c[0]);
+      appui(b, function () {
+        if (resolu || b.disabled || tropTot()) return;
+        if (c !== M.ARC[k]) { erreurs++; son.doux(); b.classList.remove('hesite'); void b.offsetWidth; b.classList.add('hesite'); bulle('Ça, c’est ' + c[1] + '. La bande à colorier est d’une autre couleur : regarde-la bien, puis cherche la même.'); return; }
+        b.disabled = true; b.classList.add('oui'); k++; son.pop(); $('bulle').hidden = true; viser();
+        if (k === M.ARC.length) plusTard(reussir, 500); else if (age === '4') dire(c[0] + ' !');
+      });
+      O.appendChild(b);
+    });
+    viser();
   }
   // Toucher les étiquettes dans le bon ordre.
   function mOrdre(m, O) {
     var k = 0; O.className = 'ordre';
     m.options.forEach(function (o) {
       var b = bouton(o, m);
-      b.addEventListener('click', function () {
+      appui(b, function () {
         if (resolu || b.classList.contains('oui') || tropTot()) return;
         if (o !== m.ordre[k]) { erreurs++; son.doux(); b.classList.remove('hesite'); void b.offsetWidth; b.classList.add('hesite'); bulle((m.aides && m.aides[m.ordre[k]]) || m.aide); return; }
         k++; b.classList.add('oui'); b.insertBefore(el('span', 'rang', String(k)), b.firstChild); b.style.order = k; son.pop(); $('bulle').hidden = true;
@@ -366,7 +461,7 @@
   }
   function mInfo(m, O) {
     var b = el('button', 'opt valider', '<span class="mot">J’ai bien observé</span><span class="pic">➜</span>'); b.type = 'button'; b.id = 'observe';
-    b.addEventListener('click', function () { if (tropTot()) return; son.clic(); suivante(); }); O.className = 'seul'; O.appendChild(b); patience(600);
+    appui(b, function () { if (tropTot()) return; son.clic(); suivante(); }); O.className = 'seul'; O.appendChild(b); patience(600);
   }
 
   /* ───────── la Terre autour du Soleil ───────── */
@@ -400,12 +495,14 @@
     var T = $('tableau'), choisi = null, place = {};
     T.hidden = false; T.setAttribute('data-k', 'carte'); T.innerHTML = D.tab.carte(); T.firstChild.classList.add('active');
     O.className = 'serre';
+    function mettre(z, o) { place[z] = o; poserPicto(z, o); son.pop(); $('bulle').hidden = true; }
     m.palette.forEach(function (o) {
       var b = bouton(o, m);
-      b.addEventListener('click', function () {
-        if (resolu || tropTot()) return; son.clic(); choisi = o; $('bulle').hidden = true;
+      appui(b, function () {
+        if (resolu || tropTot() || vientDeGlisser(b)) return; son.clic(); choisi = o; $('bulle').hidden = true;
         Array.prototype.forEach.call(O.querySelectorAll('.image'), function (x) { x.classList.toggle('choisi', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       });
+      glissable(b, surZone, function (g) { mettre(g.getAttribute('data-z'), o); });
       O.appendChild(b);
     });
     Array.prototype.forEach.call(T.querySelectorAll('.zone'), function (g) {
@@ -413,16 +510,22 @@
       function touche() {
         if (resolu || tropTot()) return;
         if (place[z] && (!choisi || place[z] === choisi)) { delete place[z]; poserPicto(z, null); son.clic(); return; }
-        if (!choisi) { bulle('Choisis d’abord un pictogramme en bas, puis touche une région de l’île.'); return; }
-        place[z] = choisi; poserPicto(z, choisi); son.pop();
+        if (!choisi) { bulle('Choisis d’abord un pictogramme en bas, puis touche une région de l’île. Tu peux aussi le faire glisser jusqu’à l’île.'); return; }
+        mettre(z, choisi);
       }
-      g.addEventListener('click', touche);
+      appui(g, touche);
       g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); touche(); } });
     });
-    var ok = el('button', 'opt valider', '<span class="mot">Présenter</span><span class="pic">✓</span>'); ok.type = 'button'; ok.id = 'valider';
-    ok.addEventListener('click', function () {
+    var ok = el('button', 'opt valider', m.libre ? D.ic('micro') + '<span class="mot">À l’antenne !</span>' : '<span class="mot">Présenter</span><span class="pic">✓</span>'); ok.type = 'button'; ok.id = 'valider';
+    appui(ok, function () {
       if (resolu || tropTot()) return;
       var z, manque = [], faux = [], trop = [];
+      if (m.libre) {            // son propre bulletin : il suffit que les quatre côtés de l'île aient leur temps, puis Lou le présente
+        ['nord', 'ouest', 'est', 'sud'].forEach(function (c) { if (!place[c]) manque.push(M.LA[c]); });
+        if (manque.length) { rater('Ton bulletin n’est pas complet. Il manque encore le temps ' + manque.join(manque.length > 2 ? ', ' : ' et ').replace(/, ([^,]*)$/, ' et $1') + '.'); return; }
+        m.savoir = 'Bonjour ! Voici la météo de demain. ' + ['nord', 'ouest', 'est', 'sud', 'centre'].filter(function (c) { return place[c]; }).map(function (c) { return M.LA[c].charAt(0).toUpperCase() + M.LA[c].slice(1) + ', ' + M.DU[place[c]] + '.'; }).join(' ') + ' Bonne journée !';
+        scene.h = ['micro']; appliquer(true); T.classList.add('antenne'); reussir(); if (age !== '4') dire(m.savoir); return;
+      }
       for (z in m.bulletin) { if (!place[z]) manque.push(z); else if (place[z] !== m.bulletin[z]) faux.push(z); }
       for (z in place) if (!m.bulletin[z]) trop.push(z);
       if (!manque.length && !faux.length && !trop.length) { reussir(); return; }
@@ -442,53 +545,60 @@
   }
 
   /* ───────── le cycle de l'eau, à faire tourner soi-même ───────── */
-  var ce = 0, cn = 0, cPause = false;
+  var ce = 0, cn = 0, cPause = false, CY = [];      // CY : les étapes à suivre (les cinq du cycle à 7 ans, trois gestes à 4 ans)
   var VAP = [[120, 170, 300], [220, 265, 285], [320, 360, 305]], TRAJET = [[560, 190, 1], [760, 150, 1.12], [938, 128, 1.3]];
-  var ETIQ = [[40, 470, 'Évaporation'], [262, 338, 'Condensation'], [0, 0, ''], [700, 268, 'Précipitations'], [640, 668, 'Ruissellement']];
   function mCycle(m, O) {
-    extra.innerHTML = D.cycle(); ce = 0; O.className = 'seul frise';
-    O.innerHTML = '<ol id="frise">' + M.CYCLE.map(function (e, k) { return '<li data-k="' + k + '"><span>' + (k + 1) + '</span><b>?</b></li>'; }).join('') + '</ol>';
+    CY = M[m.etapes || 'CYCLE']; extra.innerHTML = D.cycle(); ce = 0; O.className = 'seul frise';
+    O.innerHTML = '<ol id="frise">' + CY.map(function (e, k) { return '<li data-k="' + k + '"><span>' + (k + 1) + '</span>' + (e.nom ? '<b>?</b>' : D.ic(e.ic)) + '</li>'; }).join('') + '</ol>';
+    if (!CY[CY.length - 1].nom) $('cBouees').style.display = 'none';
     cycleEtape();
   }
   function cycleEtape() {
-    var e = M.CYCLE[ce]; cn = 0; cPause = false; paysage.setAttribute('data-cycle', ce); consigne(e.q);
-    Array.prototype.forEach.call(document.querySelectorAll('#frise li'), function (li, k) { li.className = k < ce ? 'fait' : k === ce ? 'ici' : ''; if (k < ce) li.querySelector('b').textContent = M.CYCLE[k].nom; });
+    var e = CY[ce]; cn = 0; cPause = false; paysage.setAttribute('data-cycle', ce); consigne(e.q);
+    Array.prototype.forEach.call(document.querySelectorAll('#frise li'), function (li, k) { li.className = k < ce ? 'fait' : k === ce ? 'ici' : ''; if (k < ce && CY[k].nom) li.querySelector('b').textContent = CY[k].nom; });
     $('options').hidden = false; $('savoir').hidden = true; mesurer();
   }
   function cycleFin() {
-    var e = M.CYCLE[ce]; cPause = true; son.juste();
+    var e = CY[ce]; cPause = true; son.juste();
     plusTard(function () {
-      if (ETIQ[ce][2]) $('cEtiq').insertAdjacentHTML('beforeend', '<text class="etiq" x="' + ETIQ[ce][0] + '" y="' + ETIQ[ce][1] + '">' + ETIQ[ce][2] + '</text>');
-      montrerSavoir('<b>' + e.nom + '.</b> ' + e.savoir, function () { if (ce < M.CYCLE.length - 1) { ce++; cycleEtape(); } else suivante(); });
+      // la flèche reste quand le nuage s'en va : « Condensation » nomme ce qui se passe là, au-dessus de la mer, pas le nuage parti vers la montagne
+      if (e.geste === 'refroidit') $('cEtiq').insertAdjacentHTML('beforeend', '<g class="monte"><path d="M150 500 Q170 400 262 366"/><path d="M262 366 l-24 -4 M262 366 l-14 20"/></g>');
+      if (e.etiq) $('cEtiq').insertAdjacentHTML('beforeend', '<text class="etiq" x="' + e.etiq[0] + '" y="' + e.etiq[1] + '">' + e.nom + '</text>');
+      Array.prototype.forEach.call(document.querySelectorAll('#frise li'), function (li, k) { if (k === ce) li.className = 'fait'; });
+      montrerSavoir((e.nom ? '<b>' + e.nom + '.</b> ' : '') + e.savoir, function () { if (ce < CY.length - 1) { ce++; cycleEtape(); } else suivante(); });
+      if (age === '4') dire(e.savoir);
     }, calme ? 200 : 1100);
+  }
+  function condenser() {
+    var N = $('cNuage');
+    Array.prototype.forEach.call(document.querySelectorAll('.vapeur'), function (v) { v.style.transform = 'translate(360px,250px)'; v.classList.add('fond'); });
+    N.style.transform = 'translate(360px,250px) scale(.9)'; N.style.opacity = 1; N.classList.add('la'); cycleFin();
   }
   function cycleTouche(c, cible) {
     if (cPause || tropTot() || !manche || manche.type !== 'cycle' || document.body.getAttribute('data-ecran') !== 'jeu') return;
-    var e = M.CYCLE[ce], g, k, N = $('cNuage');
+    var e = CY[ce], g, k, N = $('cNuage'), G = $('cGoutte');
     if (c !== e.cible) { rater(e.aide); return; }
     $('bulle').hidden = true;
-    if (ce === 0) {
+    if (e.geste === 'chauffe') {
       k = cn++; $('cVapeurs').insertAdjacentHTML('beforeend', D.vapeur(VAP[k][0])); g = $('cVapeurs').lastChild; son.bulle();
       void g.getBoundingClientRect(); g.style.transform = 'translate(' + VAP[k][1] + 'px,' + VAP[k][2] + 'px)';
-      if (cn === e.n) cycleFin();
-    } else if (ce === 1) {
+      if (cn === e.n) { if (e.auto) { cPause = true; plusTard(function () { Array.prototype.forEach.call(document.querySelectorAll('.vapeur'), function (v) { v.classList.add('froid'); }); plusTard(condenser, 700); }, calme ? 300 : 2300); } else cycleFin(); }
+    } else if (e.geste === 'refroidit') {
       g = cible.closest('.vapeur'); if (!g || g.classList.contains('froid')) return;
       g.classList.add('froid'); son.pop(); cn++;
-      if (cn === e.n) { cPause = true; plusTard(function () {
-        Array.prototype.forEach.call(document.querySelectorAll('.vapeur'), function (v) { v.style.transform = 'translate(360px,250px)'; v.classList.add('fond'); });
-        N.style.transform = 'translate(360px,250px) scale(.9)'; N.style.opacity = 1; N.classList.add('la'); cycleFin();
-      }, 500); }
-    } else if (ce === 2) {
+      if (cn === e.n) { cPause = true; plusTard(condenser, 500); }
+    } else if (e.geste === 'pousse') {
       k = cn++; son.vent(); N.style.transform = 'translate(' + TRAJET[k][0] + 'px,' + TRAJET[k][1] + 'px) scale(' + TRAJET[k][2] + ')'; N.setAttribute('data-gris', cn);
       if (cn === e.n) cycleFin();
-    } else if (ce === 3) {
-      N.classList.add('pleut'); paysage.classList.add('crue'); son.pluie(); cycleFin();
+    } else if (e.geste === 'pleut') {
+      N.classList.add('pleut'); paysage.classList.add('crue'); son.pluie();
+      cycleFin();
     } else {
       g = cible.closest('.bouee'); k = +g.getAttribute('data-k');
       if (g.classList.contains('prise')) return;
       if (k !== cn) { rater(e.aide); return; }
       g.classList.add('prise'); son.pop(); cn++;
-      var G = $('cGoutte'); G.style.opacity = 1; G.style.transform = 'translate(' + (D.BOUEES[k][0] - 938) + 'px,' + (D.BOUEES[k][1] - 468) + 'px)';
+      G.style.opacity = 1; G.style.transform = 'translate(' + (D.BOUEES[k][0] - 938) + 'px,' + (D.BOUEES[k][1] - 468) + 'px)';
       if (cn === e.n) { cPause = true; plusTard(function () { G.style.transform = 'translate(' + (360 - 938) + 'px,' + (668 - 468) + 'px)'; son.pluie(); cycleFin(); }, 700); }
     }
   }
@@ -508,7 +618,7 @@
     var t = dernier ? (age === '4' ? 'Soleil, pluie, neige, vent, orage et saisons : tu connais tout le ciel.' : 'Instruments, nuages, cycle de l’eau, saisons et bulletin : tu sais lire le ciel.')
       : '« ' + mission.titre + ' »' + (n === 3 && age !== '4' ? ', sans aucune erreur !' : ' : bien joué !');
     $('bravoTexte').textContent = typo(t); $('suivant').hidden = dernier;
-    tableau(null); extra.innerHTML = ''; paysage.removeAttribute('data-cycle'); paysage.classList.remove('crue');
+    tableau(null); ranger();
     poser({ t: 'pluie', arc: 1, s: 'printemps' }, true); ecran('bravo'); patience(600); M.enCours = null;
     if (dernier) son.fanfare(); else son.bravo();
     ciel.confettis(window.innerWidth * 0.3, window.innerHeight * 0.5, 50); ciel.confettis(window.innerWidth * 0.7, window.innerHeight * 0.5, 50);

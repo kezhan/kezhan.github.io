@@ -23,16 +23,43 @@ function formesDe(m) { return m.var ? m.var.map(function (v) { var x = {}, c; fo
       formesDe(base).forEach(function (m, v) {
         var ou = age + ' ans, mission ' + (i + 1) + ', manche ' + (k + 1) + (base.var ? ' variante ' + (v + 1) : '') + ' (' + m.type + ')'; formes++;
         texte(m.q, ou + ', consigne'); if (m.q2) texte(m.q2, ou + ', consigne bis');
-        dire(m.type === 'info' || m.type === 'cycle' || !!m.savoir, ou + ' : quelque chose à retenir');
+        dire(m.type === 'info' || m.type === 'cycle' || (m.type === 'carte' && m.libre) || !!m.savoir, ou + ' : quelque chose à retenir');
         if (m.savoir) { texte(m.savoir, ou + ', à retenir'); dire(m.savoir.length >= 20, ou + ' : « ' + m.savoir + ' » ne laisse rien de précis à retenir'); }
         if (m.aide) texte(m.aide, ou + ', aide'); if (m.aides) Object.keys(m.aides).forEach(function (o) { texte(m.aides[o], ou + ', aide « ' + o + ' »'); });
         if (m.options) dire(sansDouble(m.options), ou + ' : une réponse est proposée deux fois');
         if (m.type === 'choix') { dire(m.options.indexOf(m.bon) >= 0, ou + ' : la bonne réponse est proposée'); m.options.forEach(function (o) { dire(o === m.bon || !!((m.aides && m.aides[o]) || m.aide), ou + ' : une aide pour « ' + o + ' »'); }); }
         if (m.type === 'multi') { dire(m.bons.every(function (b) { return m.options.indexOf(b) >= 0; }) && m.bons.length < m.options.length, ou + ' : les bonnes réponses sont proposées, avec des intrus'); m.options.forEach(function (o) { dire(m.bons.indexOf(o) >= 0 || !!((m.aides && m.aides[o]) || m.aide), ou + ' : une aide pour « ' + o + ' »'); }); }
-        if (m.type === 'regle') dire(m.cible >= -20 && m.cible <= 40 && m.cible !== m.tab.v && !!m.aide, ou + ' : cible atteignable');
+        if (m.type === 'regle') {
+          var haut = m.tab.k === 'bocal' ? 120 : 40, cran = m.tab.k === 'bocal' ? 5 : 1, arrive = function (z) { return (m.sous == null || z <= m.sous) && (m.dessus == null || z >= m.dessus); };
+          dire(m.tab.k === 'thermo' || m.tab.k === 'bocal', ou + ' : un thermomètre à régler');
+          dire(m.tab.v >= -20 && m.tab.v <= haut && m.tab.v % cran === 0, ou + ' : départ hors du thermomètre');
+          if (m.cible != null) dire(m.cible >= -20 && m.cible <= haut && m.cible !== m.tab.v && !!m.aide, ou + ' : cible atteignable');
+          else {
+            dire(m.sous != null || m.dessus != null, ou + ' : ni cible, ni « sous », ni « dessus »');
+            dire(!arrive(m.tab.v), ou + ' : déjà gagné au départ');
+            dire([m.sous, m.dessus].every(function (z) { return z == null || (z >= -20 && z <= haut && z % (m.tab.petit ? 5 : cran) === 0); }), ou + ' : seuil impossible à atteindre avec les boutons');
+            if (m.sous != null && m.dessus != null) dire(m.dessus < m.sous && !!m.aide, ou + ' : entre deux seuils, il faut une aide quand on dépasse');
+          }
+        }
+        if (m.type === 'peins') dire(M.ARC.length === 7 && sansDouble(M.ARC.map(function (c) { return c[0]; })) && M.ARC.every(function (c) { return /^(le |l’)/.test(c[1]) && /^#[0-9a-f]{6}$/.test(c[2]); }) && m.sc && m.sc.arc === 1, ou + ' : sept couleurs et un arc dans le ciel');
+        if (m.type === 'cycle') dire(Array.isArray(M[m.etapes || 'CYCLE']), ou + ' : liste d’étapes inconnue');
+        if (m.calc) {            // une lecture de graphique : la réponse se retrouve par le calcul
+          var v = m.tab.v, c = m.calc.split(':'), a, attendu, uniq = function (x) { return v.filter(function (y) { return y === x; }).length === 1; }, liste = function (test) { return M.JOURS.filter(function (j, i) { return test(v[i]); }).join(' et '); };
+          dire(Array.isArray(v) && v.length === 7 && (m.tab.k === 'barres' ? v.every(function (x) { return x >= 0 && x <= 20 && x % 2 === 0; }) : m.tab.k === 'courbe' && v.every(function (x) { return x >= -6 && x <= 8 && x % 1 === 0; })), ou + ' : sept valeurs lisibles sur le graphique');
+          if (c[0] === 'min') { a = Math.min.apply(null, v); dire(uniq(a), ou + ' : deux jours ex æquo'); attendu = M.JOURS[v.indexOf(a)]; }
+          if (c[0] === 'max') { a = Math.max.apply(null, v); dire(uniq(a), ou + ' : deux jours ex æquo'); attendu = M.JOURS[v.indexOf(a)]; }
+          if (c[0] === 'neg') attendu = liste(function (x) { return x < 0; });
+          if (c[0] === 'zeros') attendu = liste(function (x) { return x === 0; });
+          if (c[0] === 'neg' || c[0] === 'zeros') dire(attendu.split(' et ').length === 2, ou + ' : la phrase à retenir parle de deux jours');
+          if (c[0] === 'val') attendu = v[+c[1]] + ' mm';
+          if (c[0] === 'ecart') { a = c[1].split('-'); dire(v[+a[0]] < 0 && v[+a[1]] > 0, ou + ' : l’écart doit traverser le zéro'); attendu = (v[+a[1]] - v[+a[0]]) + ' degrés'; }
+          dire(m.bon === attendu, ou + ' : le graphique donne « ' + attendu + ' » et la bonne réponse est « ' + m.bon + ' »');
+          dire(m.options.filter(function (o) { return o === attendu; }).length === 1, ou + ' : une seule réponse juste');
+        }
         if (m.type === 'ordre') dire(m.ordre.slice().sort().join() === m.options.slice().sort().join() && m.ordre.every(function (o) { return m.aides && m.aides[o]; }), ou + ' : mêmes étiquettes, une aide pour chaque étape');
         if (m.type === 'orbite') dire(['printemps', 'ete', 'automne', 'hiver'].indexOf(m.bon) >= 0 && !!m.aide, ou + ' : une saison à trouver');
-        if (m.type === 'carte') { dire(Object.keys(m.bulletin).length >= 2, ou + ' : au moins deux régions'); Object.keys(m.bulletin).forEach(function (z) { dire(['nord', 'sud', 'est', 'ouest', 'centre'].indexOf(z) >= 0 && m.palette.indexOf(m.bulletin[z]) >= 0, ou + ' : ' + z + ' = ' + m.bulletin[z]); dire(m.q.indexOf(z) >= 0, ou + ' : la consigne ne parle pas de « ' + z + ' »'); }); }
+        if (m.type === 'carte' && m.libre) { dire(m.palette.length >= 4 && m.palette.every(function (o) { return M.DU[o]; }), ou + ' : chaque pictogramme doit pouvoir être annoncé'); ['nord', 'sud', 'est', 'ouest'].forEach(function (z) { dire(M.LA[z] && m.q.indexOf(M.LA[z]) >= 0, ou + ' : la consigne ne parle pas de « ' + z + ' »'); }); }
+        if (m.type === 'carte' && !m.libre) { dire(Object.keys(m.bulletin).length >= 2, ou + ' : au moins deux régions'); Object.keys(m.bulletin).forEach(function (z) { dire(['nord', 'sud', 'est', 'ouest', 'centre'].indexOf(z) >= 0 && m.palette.indexOf(m.bulletin[z]) >= 0, ou + ' : ' + z + ' = ' + m.bulletin[z]); dire(m.q.indexOf(z) >= 0, ou + ' : la consigne ne parle pas de « ' + z + ' »'); }); }
         if (m.tab && m.tab.k === 'thermo') dire(m.tab.v >= -20 && m.tab.v <= 40, ou + ' : température hors du thermomètre');
         if (m.tab && m.tab.k === 'thermo' && m.type === 'choix' && /°C$/.test(m.bon)) dire(m.bon === (m.tab.v < 0 ? '−' + (-m.tab.v) : m.tab.v) + ' °C', ou + ' : le thermomètre montre ' + m.tab.v + ' et la bonne réponse est ' + m.bon);
         if (m.tab && m.tab.k === 'pluvio' && m.type === 'choix' && / mm$/.test(m.bon)) dire(m.bon === m.tab.mm + ' mm' && m.tab.mm <= 50, ou + ' : le pluviomètre montre ' + m.tab.mm + ' et la bonne réponse est ' + m.bon);
@@ -43,8 +70,17 @@ function formesDe(m) { return m.var ? m.var.map(function (v) { var x = {}, c; fo
   });
   console.log(age + ' ans : ' + M[age].length + ' missions, ' + M[age].reduce(function (n, mi) { return n + mi.manches.length; }, 0) + ' manches');
 });
-dire(M.CYCLE.length === 5, 'le cycle de l’eau a cinq étapes');
-M.CYCLE.forEach(function (e, k) { texte(e.q, 'cycle ' + (k + 1) + ', consigne'); texte(e.aide, 'cycle ' + (k + 1) + ', aide'); texte(e.savoir, 'cycle ' + (k + 1) + ', à retenir'); });
+dire(M.CYCLE.length === 5 && M.CYCLE4.length === 3, 'le cycle de l’eau a cinq étapes à 7 ans, trois gestes à 4 ans');
+[['CYCLE', 'cycle'], ['CYCLE4', 'pluie à fabriquer']].forEach(function (c) {
+  M[c[0]].forEach(function (e, k) {
+    var ou = c[1] + ' ' + (k + 1);
+    texte(e.q, ou + ', consigne'); texte(e.aide, ou + ', aide'); texte(e.savoir, ou + ', à retenir');
+    dire(['chauffe', 'refroidit', 'pousse', 'pleut', 'bouees'].indexOf(e.geste) >= 0 && e.n >= 1 && ['soleil', 'vapeur', 'nuage', 'bouee'].indexOf(e.cible) >= 0, ou + ' : geste, cible et nombre de touchers');
+    dire(c[0] === 'CYCLE' ? !!e.nom : !!e.ic && !e.nom && !e.etiq, ou + ' : un nom à 7 ans, un dessin à 4 ans');
+  });
+});
+Object.keys(M.DU).forEach(function (o) { dire(/^(du |de la |de l’)/.test(M.DU[o]), 'bulletin : « ' + M.DU[o] + ' »'); });
+Object.keys(M.LA).forEach(function (z) { dire(/^(au |à l’)/.test(M.LA[z]), 'bulletin : « ' + M.LA[z] + ' »'); });
 Object.keys(M.OPT).forEach(function (o) { dire(!/'/.test(M.OPT[o]), 'étiquette « ' + o + ' »'); });
 console.log(formes + ' formes de manches relues. ' + (erreurs ? erreurs + ' problème(s)' : 'Tout est jouable.'));
 process.exit(erreurs ? 1 : 0);

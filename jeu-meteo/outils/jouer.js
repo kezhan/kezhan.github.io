@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // node jeu-meteo/outils/jouer.js [options]
 // Joue vraiment à « La station météo » dans Chromium (Playwright), avec de vrais touchers : les 8 missions des deux âges,
-// jusqu'au bout, aux 5 tailles d'écran ; une erreur exprès à chaque manche (l'aide doit expliquer) ; puis les bêtises
+// jusqu'au bout, aux 6 tailles d'écran ; une erreur exprès à chaque manche (l'aide doit expliquer) ; puis les bêtises
 // d'un enfant (taper partout, double toucher, deux doigts, retour, rechargement) et les pannes (sauvegarde abîmée,
 // localStorage interdit, pas de paquet.js, pas de voix, son coupé, animations réduites).
 // Relève : erreurs JavaScript et console, page qui déborde, élément hors écran ou recouvert, cibles < 44 px, texte coupé.
@@ -12,8 +12,9 @@
 //   --polices dossier              dossier contenant baloo.css et ses .woff2 (sinon la police de secours du système)
 //   --vite                         une seule taille (1180x820)
 //   --taille 390x844               seulement cette taille
+//   --souris                       joue à la souris (clics et glisser-déposer) au lieu du doigt
 //   --sans-scenes                  seulement les parcours complets
-//   --scenes                       seulement les bêtises et les pannes
+//   --scenes [mot]                 seulement les bêtises et les pannes (celles dont le nom contient ce mot)
 //   --perf [fichier.json]          ajoute les mesures de fluidité (processeur ralenti 4 fois, médiane de 3 passes)
 //   --perf-seule [fichier.json]    rien que les mesures de fluidité ; à lancer sous : flock /tmp/claude-perf.lock node …
 'use strict';
@@ -25,8 +26,9 @@ function option(nom) { var i = ARG.indexOf('--' + nom); return i < 0 ? null : (A
 var RACINE = path.resolve(option('racine') || path.join(__dirname, '..', '..'));
 var CAPTURES = path.resolve(typeof option('captures') === 'string' ? option('captures') : path.join(os.tmpdir(), 'jeu-meteo-captures'));
 var POLICES = typeof option('polices') === 'string' ? path.resolve(option('polices')) : null;
+var SOURIS = option('souris');
 var PERF_SEULE = option('perf-seule'), PERF = option('perf') || PERF_SEULE;
-var TAILLES = [[1180, 820], [820, 1180], [1024, 768], [844, 390], [390, 844]];
+var TAILLES = [[1180, 820], [820, 1180], [1024, 768], [1366, 768], [844, 390], [390, 844]];
 if (option('vite')) TAILLES = [TAILLES[0]];
 if (typeof option('taille') === 'string') TAILLES = [option('taille').split('x').map(Number)];
 var MIN = 44;
@@ -58,8 +60,9 @@ function servir() {
 async function ouvrir(nav, base, o) {
   o = o || {};
   var t = o.taille || TAILLES[0];
-  var ctx = await nav.newContext({ viewport: { width: t[0], height: t[1] }, deviceScaleFactor: 1, hasTouch: true, reducedMotion: o.calme ? 'reduce' : 'no-preference' });
+  var ctx = await nav.newContext({ viewport: { width: t[0], height: t[1] }, deviceScaleFactor: 1, hasTouch: !SOURIS, reducedMotion: o.calme ? 'reduce' : 'no-preference' });
   var page = await ctx.newPage(); page.erreurs = [];
+  if (SOURIS) page.touchscreen.tap = function (x, y) { return page.mouse.click(x, y); };
   page.on('pageerror', function (e) { page.erreurs.push('exception : ' + e.message); });
   page.on('console', function (m) { if (m.type() === 'error' && !(o.sansPaquet && /Failed to load resource/.test(m.text()))) page.erreurs.push('console : ' + m.text()); });
   await page.route(/fonts\.(googleapis|gstatic)\.com/, function (r) {
@@ -116,7 +119,7 @@ function controle(MIN) {
   var p = $('pupitre'), haut = 0, bas = !p.hidden ? R(p).t : H, c = $('consigne');
   // cibles : taille et place
   Array.prototype.forEach.call(document.querySelectorAll('button, a[href], #tableau .terre .halo, #tableau .zone > circle'), function (e) {
-    if (!vis(e) || e.disabled) return; if (e.closest('.tout')) return;
+    if (!vis(e) || e.disabled) return; if (e.closest('.tout, .antenne')) return;   // carte terminée ou rétrécie pour le bulletin : plus rien à toucher
     var r = R(e); if (Math.min(r.w, r.h) < MIN - 0.5) d.push('cible trop petite ' + nom(e.closest('.terre, .zone') || e) + ' ' + Math.round(r.w) + 'x' + Math.round(r.h));
     dedans(e, 'cible');
   });
@@ -187,6 +190,27 @@ async function toucher(page, d, ou, o) {
   await page.touchscreen.tap(r.x, r.y);
   return true;
 }
+// Un vrai glisser au doigt (événements tactiles du navigateur), du centre de la cible « de » jusqu'au point ou à la cible « vers ».
+async function glisser(page, de, vers, ou) {
+  var a = de.x != null ? de : await page.evaluate(cible, de), b = vers.x != null ? vers : await page.evaluate(cible, vers);
+  if (!a || !b) { defaut(ou, 'glisser : cible introuvable ' + JSON.stringify(a ? vers : de)); return false; }
+  if (SOURIS) {
+    await page.mouse.move(a.x, a.y); await page.mouse.down();
+    for (var k = 1; k <= 8; k++) { await page.mouse.move(a.x + (b.x - a.x) * k / 8, a.y + (b.y - a.y) * k / 8); await attendre(16); }
+    await page.mouse.up(); return true;
+  }
+  if (!page.cdp) page.cdp = await page.context().newCDPSession(page);
+  function pt(x, y) { return [{ x: Math.round(x), y: Math.round(y), id: 1 }]; }
+  await page.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(a.x, a.y) });
+  for (var i = 1; i <= 8; i++) { await page.cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8) }); await attendre(16); }
+  await page.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  return true;
+}
+// où toucher le thermomètre (ou celui du bocal) pour lire la valeur v
+function pointThermo(v) {
+  var sv = document.querySelector('#tableau > svg'), r = sv.getBoundingClientRect(), bocal = sv.classList.contains('t-bocal');
+  return { x: r.left + r.width * (bocal ? 92 / 560 : 130 / 260), y: r.top + r.height * (bocal ? (372 - (v + 20) * 2.2) / 432 : (392 - (v + 20) * 5.6) / 480) };
+}
 function etat(page) {
   return page.evaluate(function () {
     var $ = function (i) { return document.getElementById(i); }, b = document.body;
@@ -201,7 +225,7 @@ async function jusqua(page, test, ms, pas) {
 }
 // la manche en cours : celle que le jeu a préparée (tirage au hasard compris), sinon celle de missions.js
 function manche(page, age, i, k) {
-  return page.evaluate(function (a) { var M = window.METEO, m = M.enCours || M[a[0]][a[1]].manches[a[2]]; return JSON.parse(JSON.stringify({ m: m, cycle: M.CYCLE })); }, [age, i, k]);
+  return page.evaluate(function (a) { var M = window.METEO, m = M.enCours || M[a[0]][a[1]].manches[a[2]]; return JSON.parse(JSON.stringify({ m: m, cycle: M[m.etapes || 'CYCLE'], arc: M.ARC })); }, [age, i, k]);
 }
 
 /* ───────── jouer une manche comme un enfant ───────── */
@@ -223,7 +247,42 @@ async function jouerManche(page, age, i, k, ou, o) {
   } else if (m.type === 'multi') {
     if (o.erreur) { mauvais = m.options.filter(function (z) { return m.bons.indexOf(z) < 0; })[0]; await toucher(page, { opt: mauvais }, ou); e = await jusqua(page, function (s) { return s.bulle; }, 1500); aideOk(e, mauvais); await attendre(520); await verifier(page, ou + ' (aide)'); await photo(page, o.nom + '-aide'); }
     else await photo(page, o.nom + '-debut');
-    for (j = 0; j < m.bons.length; j++) { await toucher(page, { opt: m.bons[j] }, ou); await attendre(140); }
+    for (j = 0; j < m.bons.length; j++) {
+      // sans erreur exprès, le premier habit est glissé jusqu'à Lou au lieu d'être touché
+      if (j === 0 && m.genre === 'habit' && !o.erreur) { await glisser(page, { opt: m.bons[0] }, '#lou', ou); await attendre(200); ok(await page.evaluate(function (h) { return document.getElementById('lou').classList.contains('p-' + h); }, m.bons[0]), ou, 'l’habit glissé jusqu’à Lou n’est pas enfilé'); }
+      else await toucher(page, { opt: m.bons[j] }, ou);
+      await attendre(140);
+    }
+  } else if (m.type === 'regle' && m.cible == null) {
+    // pas de « Valider » : il suffit d'amener le thermomètre du bon côté. Avec les boutons, ou (sans erreur exprès) en le faisant glisser.
+    var grand = m.tab.k === 'bocal' ? 20 : 5, petit = m.tab.petit || m.tab.k === 'bocal' ? 5 : 1, but = m.dessus != null ? m.dessus : m.sous; v = m.tab.v;
+    async function aller(z) { while (v !== z) { j = z - v; j = j >= grand ? grand : j <= -grand ? -grand : j > 0 ? petit : -petit; await toucher(page, { pas: j }, ou); v += j; await attendre(70); } }
+    if (o.erreur && m.sous != null && m.dessus != null) { await aller(m.sous + 5); e = await jusqua(page, function (s) { return s.bulle; }, 1500); aideOk(e, 'dépasser'); await attendre(520); await verifier(page, ou + ' (aide)'); await photo(page, o.nom + '-aide'); }
+    else await photo(page, o.nom + '-debut');
+    if (o.erreur) await aller(but);
+    else {
+      await glisser(page, await page.evaluate(pointThermo, v), await page.evaluate(pointThermo, but), ou); await attendre(120);
+      j = +await page.evaluate(function () { return document.querySelector('#tableau > svg').getAttribute('aria-valuenow'); });
+      ok(Math.abs(j - but) <= (m.tab.k === 'bocal' ? 5 : 1), ou, 'le thermomètre glissé au doigt montre ' + j + ' au lieu de ' + but); v = j; await aller(but);
+    }
+  } else if (m.type === 'peins') {
+    var noms = x.arc.map(function (c) { return c[0]; });
+    if (o.erreur) { await toucher(page, { opt: noms[3] }, ou); e = await jusqua(page, function (s) { return s.bulle; }, 1500); aideOk(e, noms[3]); await attendre(520); await verifier(page, ou + ' (aide)'); await photo(page, o.nom + '-aide'); }
+    else await photo(page, o.nom + '-debut');
+    for (j = 0; j < noms.length; j++) { await toucher(page, { opt: noms[j] }, ou); await attendre(380); if (j === 3) await photo(page, o.nom + '-milieu'); }
+  } else if (m.type === 'carte' && m.libre) {
+    var cotes = ['nord', 'ouest', 'est', 'sud'];
+    if (o.erreur) { await toucher(page, { opt: m.palette[0] }, ou); await attendre(90); await toucher(page, { zone: 'nord' }, ou); await attendre(400); await toucher(page, '#valider', ou); e = await jusqua(page, function (s) { return s.bulle; }, 1500); aideOk(e, 'passer à l’antenne trop tôt'); await attendre(520); await verifier(page, ou + ' (aide)'); await photo(page, o.nom + '-aide'); }
+    for (j = o.erreur ? 1 : 0; j < 3; j++) { await toucher(page, { opt: m.palette[j] }, ou); await attendre(90); await toucher(page, { zone: cotes[j] }, ou); await attendre(90); }
+    // le dernier pictogramme est glissé jusqu'à l'île, et « À l'antenne ! » touché tout de suite après : le toucher doit compter
+    await glisser(page, { opt: m.palette[3] }, { zone: 'sud' }, ou);
+    ok(await page.evaluate(function () { return document.querySelector('#tableau .zone[data-z="sud"]').classList.contains('plein'); }), ou, 'le pictogramme glissé sur le sud de l’île n’est pas posé');
+    if (!o.erreur) await photo(page, o.nom + '-debut');
+    await toucher(page, '#valider', ou);
+    e = await jusqua(page, function (s) { return s.savoir; }, 1200); ok(!!e, ou, '« À l’antenne ! » touché juste après un glisser est ignoré'); if (!e) await toucher(page, '#valider', ou);
+    e = await jusqua(page, function (s) { return s.savoir; }, 3000);
+    ok(!!e && /^Bonjour/.test(e.savoirTexte) && /Au nord, /.test(e.savoirTexte) && /Au sud, /.test(e.savoirTexte) && /Bonne journée/.test(e.savoirTexte), ou, 'le bulletin présenté est incomplet : « ' + (e && e.savoirTexte) + ' »');
+    ok(await page.evaluate(function () { return document.getElementById('lou').classList.contains('p-micro'); }), ou, 'Lou n’a pas son micro');
   } else if (m.type === 'regle') {
     if (o.erreur) { await toucher(page, '#valider', ou); e = await jusqua(page, function (s) { return s.bulle; }, 1500); aideOk(e, 'valider sans régler'); await attendre(520); await verifier(page, ou + ' (aide)'); await photo(page, o.nom + '-aide'); }
     else await photo(page, o.nom + '-debut');
@@ -264,17 +323,17 @@ async function jouerManche(page, age, i, k, ou, o) {
       e = await jusqua(page, function (s) { return s.cycle === String(etape) && !s.savoir; }, 4000); ok(!!e, ouE, 'l’étape ne démarre pas');
       await attendre(POSE); await verifier(page, ouE + ' (début)');
       if (o.erreur) {
-        await toucher(page, etape === 0 ? { c: 'mer' } : { c: 'soleil' }, ouE, { discret: true }); e = await jusqua(page, function (s) { return s.bulle; }, 1500); aideOk(e, 'toucher autre chose');
+        await toucher(page, C[etape].cible === 'soleil' ? { c: 'mer' } : { c: 'soleil' }, ouE, { discret: true }); e = await jusqua(page, function (s) { return s.bulle; }, 1500); aideOk(e, 'toucher autre chose');
         await attendre(520); await verifier(page, ouE + ' (aide)'); await photo(page, o.nom + '-e' + (etape + 1) + '-aide');
       } else await photo(page, o.nom + '-e' + (etape + 1) + '-debut');
       for (n = 0; n < C[etape].n; n++) {
-        if (etape === 0) await toucher(page, { c: 'soleil' }, ouE);
-        else if (etape === 1) { await attendre(n ? 150 : 2500); await toucher(page, { vapeur: 0 }, ouE); }
-        else if (etape === 2 || etape === 3) { await attendre(n ? 1500 : 300); await toucher(page, { c: 'nuage' }, ouE); }
+        if (C[etape].geste === 'chauffe') await toucher(page, { c: 'soleil' }, ouE);
+        else if (C[etape].geste === 'refroidit') { await attendre(n ? 150 : 2500); await toucher(page, { vapeur: 0 }, ouE); }
+        else if (C[etape].geste === 'pousse' || C[etape].geste === 'pleut') { await attendre(n ? 1500 : 300); await toucher(page, { c: 'nuage' }, ouE); }
         else { await toucher(page, { bouee: n }, ouE); await attendre(500); }
         await attendre(160);
       }
-      e = await jusqua(page, function (s) { return s.savoir; }, 5000);
+      e = await jusqua(page, function (s) { return s.savoir; }, 8000);
       if (!ok(!!e, ouE, 'l’étape ne se termine pas')) return;
       await attendre(650); await verifier(page, ouE + ' (à retenir)'); await photo(page, o.nom + '-e' + (etape + 1) + '-savoir');
       ok(e.savoirTexte.length > 30, ouE, 'rien de précis à retenir : « ' + e.savoirTexte + ' »');
@@ -362,6 +421,7 @@ async function taperPartout(page, ou, sauf) {
 async function scenes(nav, base) {
   var page, e, ou, cdp, r, a, b;
   async function scene(nom, o, fn) {
+    if (typeof option('scenes') === 'string' && nom.indexOf(option('scenes')) < 0) return;
     ou = 'scène « ' + nom + ' »'; console.log('  · ' + nom);
     page = await ouvrir(nav, base, o);
     try { await fn(); await verifier(page, ou); } catch (err) { defaut(ou, 'le robot s’est arrêté : ' + err.message.split('\n')[0]); }
@@ -369,7 +429,8 @@ async function scenes(nav, base) {
   }
 
   // 1. taper n'importe où ne fait jamais gagner
-  var hasard = [['4', 0, 0, 'choix'], ['4', 2, 0, 'multi'], ['7', 0, 2, 'regle'], ['7', 3, 1, 'ordre'], ['7', 5, 1, 'orbite'], ['7', 6, 0, 'carte'], ['7', 3, 0, 'cycle'], ['7', 7, 0, 'compte']];
+  var hasard = [['4', 0, 0, 'choix'], ['4', 2, 0, 'multi'], ['7', 0, 2, 'regle'], ['7', 3, 4, 'ordre'], ['7', 5, 1, 'orbite'], ['7', 6, 0, 'carte'], ['7', 3, 3, 'cycle'], ['7', 7, 0, 'compte'],
+    ['4', 0, 4, 'pluie à fabriquer'], ['4', 1, 4, 'thermomètre à glisser'], ['4', 4, 1, 'arc à colorier'], ['7', 3, 0, 'bocal'], ['7', 0, 6, 'courbe'], ['7', 6, 4, 'bulletin libre']];
   for (var h = 0; h < hasard.length; h++) await scene('taper partout, ' + hasard[h][3], { memo: TOUT }, async function () {
     var x = hasard[h]; await entrer(page, x[0], x[1], ou); await avancer(page, x[0], x[1], x[2], ou);
     await taperPartout(page, ou, x[3] === 'orbite' ? '.terre' : x[3] === 'carte' || x[3] === 'regle' ? '#valider' : x[3] === 'cycle' ? '[data-c="soleil"]' : '');
@@ -390,7 +451,7 @@ async function scenes(nav, base) {
     ok(e.pas === 1 && !e.savoir && !e.bulle, ou, 'double toucher sur « Continuer » : manche ' + (e.pas + 1) + ', gagnée=' + e.savoir + ', aide=« ' + e.bulle + ' »');
     ok(await page.evaluate(function () { return !document.querySelector('#options .non, #options .oui'); }), ou, 'le double toucher sur « Continuer » a répondu à la manche suivante');
     // on finit la mission, puis double toucher sur « Suivant »
-    for (var k = 1; k < 4; k++) { await jusqua(page, function (s) { return s.pas === k && !s.savoir; }, 4000); await jouerManche(page, '4', 0, k, ou, { nom: 'x' }); }
+    for (var k = 1; k < 5; k++) { await jusqua(page, function (s) { return s.pas === k && !s.savoir; }, 4000); await jouerManche(page, '4', 0, k, ou, { nom: 'x' }); }
     await jusqua(page, function (s) { return s.ecran === 'bravo'; }, 4000); await attendre(700);
     r = await page.evaluate(cible, '#suivant'); await page.touchscreen.tap(r.x, r.y); await attendre(70); await page.touchscreen.tap(r.x, r.y); await attendre(100); await page.touchscreen.tap(r.x, r.y);
     await attendre(900); e = await etat(page);
@@ -440,7 +501,7 @@ async function scenes(nav, base) {
       if (!z) await toucher(page, '#changer', ou); await attendre(600);
     }
     await toucher(page, '#missions button[data-m="0"]', ou); await jusqua(page, function (x) { return x.ecran === 'jeu'; }, 3000);
-    for (var k = 0; k < 6; k++) { await jusqua(page, function (x) { return x.pas === k && !x.savoir; }, 4000); await jouerManche(page, '7', 0, k, ou, { nom: 'x' }); }
+    for (var k = 0; k < 7; k++) { await jusqua(page, function (x) { return x.pas === k && !x.savoir; }, 4000); await jouerManche(page, '7', 0, k, ou, { nom: 'x' }); }
     e = await jusqua(page, function (x) { return x.ecran === 'bravo'; }, 4000); ok(!!e, ou, 'pas de fête');
     r = await page.evaluate(function () { try { var m = JSON.parse(localStorage.getItem('meteo-progres')); return Array.isArray(m[7].faits) && m[7].faits.indexOf(0) >= 0 && Array.isArray(m[4].faits) && m[7].etoiles[0] >= 1 && m[7].etoiles[0] <= 3 && typeof m.son === 'boolean'; } catch (x) { return false; } });
     ok(r, ou, 'la sauvegarde n’est pas réparée après une mission : ' + await page.evaluate(function () { return localStorage.getItem('meteo-progres'); }));
@@ -452,7 +513,7 @@ async function scenes(nav, base) {
   for (var q = 0; q < 2; q++) await scene('localStorage interdit (' + (q ? 'getItem/setItem lèvent' : 'accès refusé') + ')', { init: interdits[q] }, async function () {
     await toucher(page, '.age[data-age="4"]', ou); await jusqua(page, function (x) { return x.ecran === 'carte'; }, 3000); await attendre(500); await toucher(page, '#missions button.ici', ou);
     for (var i = 0; i < 4; i++) {
-      for (var k = 0; k < [4, 4, 3, 4][i]; k++) { await jusqua(page, function (x) { return x.ecran === 'jeu' && x.pas === k && !x.savoir; }, 4000); await jouerManche(page, '4', i, k, ou, { nom: 'x' }); }
+      for (var k = 0; k < [5, 6, 3, 4][i]; k++) { await jusqua(page, function (x) { return x.ecran === 'jeu' && x.pas === k && !x.savoir; }, 4000); await jouerManche(page, '4', i, k, ou, { nom: 'x' }); }
       e = await jusqua(page, function (x) { return x.ecran === 'bravo'; }, 4000); ok(!!e, ou, 'pas de fête à la mission ' + (i + 1)); await attendre(750);
       if (i < 3) await toucher(page, '#suivant', ou);
     }
@@ -465,7 +526,7 @@ async function scenes(nav, base) {
   await scene('paquet.js absent', { sansPaquet: true }, async function () {
     await toucher(page, '.age[data-age="4"]', ou); await jusqua(page, function (x) { return x.ecran === 'carte'; }, 3000); await attendre(500); await toucher(page, '#missions button.ici', ou);
     for (var i = 0; i < 4; i++) {
-      for (var k = 0; k < [4, 4, 3, 4][i]; k++) { await jusqua(page, function (x) { return x.ecran === 'jeu' && x.pas === k && !x.savoir; }, 4000); await jouerManche(page, '4', i, k, ou, { nom: 'x' }); }
+      for (var k = 0; k < [5, 6, 3, 4][i]; k++) { await jusqua(page, function (x) { return x.ecran === 'jeu' && x.pas === k && !x.savoir; }, 4000); await jouerManche(page, '4', i, k, ou, { nom: 'x' }); }
       e = await jusqua(page, function (x) { return x.ecran === 'bravo'; }, 4000); ok(!!e, ou, 'pas de fête à la mission ' + (i + 1)); await attendre(750);
       if (i < 3) await toucher(page, '#suivant', ou);
     }
@@ -487,7 +548,7 @@ async function scenes(nav, base) {
   // 7. retour, rechargement, onglet caché en cours de partie
   await scene('rechargement et retour en cours de partie', {}, async function () {
     await toucher(page, '.age[data-age="4"]', ou); await jusqua(page, function (x) { return x.ecran === 'carte'; }, 3000); await attendre(500); await toucher(page, '#missions button.ici', ou);
-    for (var k = 0; k < 4; k++) { await jusqua(page, function (x) { return x.ecran === 'jeu' && x.pas === k && !x.savoir; }, 4000); await jouerManche(page, '4', 0, k, ou, { nom: 'x' }); }
+    for (var k = 0; k < 5; k++) { await jusqua(page, function (x) { return x.ecran === 'jeu' && x.pas === k && !x.savoir; }, 4000); await jouerManche(page, '4', 0, k, ou, { nom: 'x' }); }
     await jusqua(page, function (x) { return x.ecran === 'bravo'; }, 4000); await attendre(750); await toucher(page, '#suivant', ou);
     await jusqua(page, function (x) { return x.ecran === 'jeu'; }, 3000); await jouerManche(page, '4', 1, 0, ou, { nom: 'x' });
     await page.reload({ waitUntil: 'load' }); await attendre(500); e = await etat(page); ok(e.ecran === 'accueil', ou, 'après rechargement : écran ' + e.ecran);
@@ -519,7 +580,7 @@ async function scenes(nav, base) {
 
   // 8. animations réduites : tout reste jouable (cycle de l'eau et compte de l'orage compris)
   await scene('animations réduites, cycle de l’eau', { memo: TOUT, calme: true }, async function () {
-    await entrer(page, '7', 3, ou); await jouerManche(page, '7', 3, 0, ou, { nom: 'scene-calme-cycle' }); await jusqua(page, function (x) { return x.pas === 1; }, 3000); await jouerManche(page, '7', 3, 1, ou, { nom: 'scene-calme-ordre' });
+    await entrer(page, '7', 3, ou); await avancer(page, '7', 3, 3, ou); await jouerManche(page, '7', 3, 3, ou, { nom: 'scene-calme-cycle' }); await jusqua(page, function (x) { return x.pas === 4; }, 3000); await jouerManche(page, '7', 3, 4, ou, { nom: 'scene-calme-ordre' });
     r = await page.evaluate(function () { return document.getAnimations ? document.getAnimations().filter(function (x) { return x.playState === 'running'; }).length : 0; }); ok(r === 0, ou, r + ' animation(s) tournent malgré prefers-reduced-motion');
   });
   await scene('animations réduites, orage', { memo: TOUT, calme: true }, async function () {
@@ -580,7 +641,7 @@ async function scenes(nav, base) {
     for (var t = 0; t < essais; t++) {
       for (var z = 0; z < 2; z++) {
         var ag = z ? '7' : '4', mi = z ? 0 : 1;
-        if (t || z) { await page.reload({ waitUntil: 'load' }); await attendre(300); }
+        if (t || z) { await page.reload({ waitUntil: 'load' }); await attendre(700); }
         await entrer(page, ag, mi, ou); var x = (await manche(page, ag, mi, 0)).m; e = await etat(page);
         var cle = ag + ':' + JSON.stringify([x.q, e.options]); vus[ag] = vus[ag] || {}; vus[ag][cle] = 1;
         places[ag] = places[ag] || {}; places[ag][e.options.indexOf(x.bon)] = 1;
