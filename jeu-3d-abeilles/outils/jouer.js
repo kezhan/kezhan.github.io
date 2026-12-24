@@ -28,6 +28,7 @@ var chercher = function (J, q, essai) { return J.eval(function (a) {
 }, [q, essai || 0]); };
 async function toucher(J, q, fini, v, ou) {
   for (var k = 0; k < 40; k++) {
+    if (k && await J.eval(fini, v)) return true;      // machine lente : le toucher d'avant a compté pendant qu'on attendait
     var c = await chercher(J, q, k); if (c.x === undefined) { await J.pause(500); continue; }
     if (!c.sol && c.l < 44 && c.h < 44) J.dis(ou + ' : au doigt ' + c.l + 'x' + c.h + ' px pour ' + JSON.stringify(q)); await J.point(c.x, c.y);
     if (c.sol) { await J.attendre(function () { return !__ruche.monde.abeille.but; }, null, '', 1800); continue; }
