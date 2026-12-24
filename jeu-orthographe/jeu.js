@@ -112,7 +112,7 @@
     $('maison').hidden = ecran === 'accueil';
     $('maison').setAttribute('aria-label', ecran === 'jeu' ? 'Revenir aux missions' : 'Changer d’âge');
     $('progres').hidden = ecran !== 'jeu';
-    $('redire').hidden = ecran !== 'jeu' || !window.speechSynthesis;
+    $('redire').hidden = ecran !== 'jeu' && !(ecran === 'carte' && etat.age === 4) || !window.speechSynthesis;
   }
   function majSon() { $('son').setAttribute('aria-pressed', String(!mem.son)); $('son').setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
 
@@ -184,7 +184,7 @@
     Array.prototype.forEach.call($('zone').querySelectorAll('button'), function (b) { b.disabled = true; });
     son.bon(); humeur('joie'); $('cadre').className = 'joie';
     var r = $('cadre').getBoundingClientRect(); fete.gerbe(r.left + r.width / 2, r.top + r.height / 2, 34);
-    bulle('bravo', texte);
+    bulle('bravo', texte, etat.age === 4); if (etat.age === 4) dire(texte + ' Touche la flèche pour continuer.');
     var li = $('progres').children[etat.qi]; if (li) li.className = 'fait pop';
     var s = $('suivant'); s.classList.remove('cache'); s.disabled = false;
     s.setAttribute('aria-label', etat.qi + 1 < etat.q.length ? 'Question suivante' : 'Finir la mission');
