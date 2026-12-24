@@ -109,7 +109,8 @@ body:not([data-ecran="jeu"]) #quai, body.voyage #quai { transform: translateY(ca
   animation: piece .4s cubic-bezier(.3, 1.5, .5, 1) backwards; }
 @keyframes piece { from { transform: translateY(50px) scale(.7); opacity: 0; } }
 .piece svg { display: block; width: 100%; height: auto; overflow: visible; pointer-events: none; }
-.piece:hover { transform: translateY(-4px); }
+/* sous la souris, l'ombre s'allonge ; la pièce elle-même ne bouge pas, sinon elle fuit le pointeur posé sur son bord et tremble sans fin */
+.piece:hover { box-shadow: 0 9px 0 rgba(35, 48, 74, .26), 0 0 0 4px rgba(35, 48, 74, .16) inset; }
 .piece:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(35, 48, 74, .22), 0 0 0 3px rgba(35, 48, 74, .08) inset; }
 .piece.prise { z-index: 20; transition: none; box-shadow: 0 16px 0 rgba(35, 48, 74, .16); cursor: grabbing; will-change: transform; }
 .piece.partie { visibility: hidden; }
