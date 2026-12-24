@@ -25,13 +25,17 @@
 
   /* ---------- les points ---------- */
   var MOTIFS = ['Coup de main à la maison', 'Bien lu, bien écrit', 'Récompense échangée', 'Règle non respectée'];
-  MOTIFS.forEach(function (m) { $('motifs').appendChild(creer('option')).value = m; $('exemples').appendChild(bouton(m, function () { $('motif').value = m; })); });
+  MOTIFS.forEach(function (m) { $('motifs').appendChild(creer('option')).value = m; $('exemples').appendChild(bouton(m, function () { $('motif').value = m; manque(false); })); });
   [5, 10, 20, 50].forEach(function (n) { $('rapides').appendChild(bouton(String(n), function () { $('nombre').value = n; })); });
+  function manque(oui) { $('manque').hidden = !oui; $('motif').setAttribute('aria-invalid', String(oui)); if (oui) { message(''); $('motif').focus(); } }
+  $('motif').addEventListener('input', function () { manque(false); });
   function operer(signe) {
+    manque(false);
     var n = Math.floor(+$('nombre').value), j = J.un(choisi), m = $('motif').value.trim(), avant = J.compte(choisi).solde;
     if (!(n >= 1 && n <= 1000)) { message('Choisissez un nombre de points entre 1 et 1000.'); return; }
+    if (signe < 0 && !m) { manque(true); return; }      // Kezhan, 24/12/2026 : une pénalité se commente ; l'enfant lit ce commentaire dans ses comptes
     if (signe < 0 && !avant) { message(j.nom + ' n’a plus de points : il n’y a rien à enlever.'); return; }
-    var x = J.mouvement(choisi, signe * n, signe > 0 ? 'plus' : 'moins', m || (signe > 0 ? 'Ajouté par un parent' : 'Enlevé par un parent'));
+    var x = J.mouvement(choisi, signe * n, signe > 0 ? 'plus' : 'moins', m || 'Ajouté par un parent');
     if (!x) { message('L’opération n’a pas pu être enregistrée.'); return; }
     $('motif').value = ''; mois = ''; montrer();
     message(signe > 0 ? pts(n) + ' de plus pour ' + j.nom + '. Solde : ' + x.s + '.' : (-x.p < n ? j.nom + ' n’avait que ' + pts(avant) + ' : tout a été enlevé. ' : pts(n) + ' de moins pour ' + j.nom + '. ') + 'Solde : ' + x.s + '.');
