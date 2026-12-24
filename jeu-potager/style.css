@@ -416,6 +416,10 @@ button.reglage:disabled { box-shadow: none; }
   .page-double { grid-template-columns: minmax(0, 1fr); } .page.gauche { border-right: 0; border-bottom: 4px dashed rgba(45, 59, 36, .3); padding-bottom: 8px; } .vignette { width: min(52vw, 26vh); }
   .vignettes { grid-template-columns: repeat(4, minmax(0, 1fr)); } .vignette-panier svg { width: min(100%, 9vh); }
 }
+/* petit téléphone debout : chaque semis garde ses 44 px */
+@media (orientation: portrait) and (max-height: 700px) {
+  .saisons { gap: 4px; } .saison { gap: 2px; padding: 2px 6px 6px; border-width: 3px; } .saison header svg, .ruban { width: 20px; height: 20px; } .saison h3 { font-size: 16px; } .carres { gap: 6px; } .titre-jardin { margin-bottom: 3px; } .carre { min-height: 44px; }
+}
 @media (orientation: portrait) and (min-width: 600px) { .pastille[class*="s-"] b { display: block; } .pastille[class*="s-"] { padding: 0 14px 0 8px; } #btn-jardin span, #lien-jeux span { display: inline; } #btn-jardin, #lien-jeux { padding: 0 14px 0 8px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

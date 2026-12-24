@@ -264,14 +264,14 @@ svg { display: block; }
   .panier { grid-template-columns: repeat(5, 7.2rem); grid-auto-rows: 7.2rem; }
   #comptoir { flex-direction: column; padding: 1.6rem 1.5rem calc(2rem + env(safe-area-inset-bottom, 0px)); min-height: 30rem; justify-content: center; }
   #sources { justify-content: center; gap: 1.2rem; } .caisse { width: 13rem; }
-  .clavier { grid-template-columns: repeat(6, 7rem); } #valider { width: 12rem; height: 12rem; }
+  .clavier { grid-template-columns: repeat(6, 7rem); } .touche { min-height: 44px; } #valider { width: 12rem; height: 12rem; }
   #accueil, #fin { padding: 6rem 1.5rem 1rem; } #accueil h1 span { font-size: 5rem; } #accueil h1 b { font-size: 10rem; } .choix { gap: 2.4rem; } .carte { width: 22rem; } .carte > svg { width: 10rem; }
   .bravo { font-size: 9rem; } #parade svg { width: 9.5rem; } .paquet { height: 9rem; } .carte span { font-size: 3rem; } .carte span svg { height: 3.8rem; }
 }
 /* ---------- téléphone couché : l'atelier prend la place libre au milieu, les touches tiennent sur une ligne ---------- */
 @media (orientation: landscape) and (max-height: 470px) {
   #atelier { flex-basis: 82rem; gap: .8rem; }
-  .clavier { grid-template-columns: repeat(11, 46px); gap: 5px; } .touche { height: 50px; line-height: 50px; } .touche.eff { order: 1; } .touche svg { margin: 0 auto; }
+  .clavier { grid-template-columns: repeat(11, clamp(44px, 6.6vw, 46px)); gap: 5px; } .touche { height: 50px; line-height: 50px; } .touche.eff { order: 1; } .touche svg { margin: 0 auto; }
   .panier { grid-template-columns: repeat(5, 46px); grid-auto-rows: 46px; }
   #rendu .sou { min-width: 50px; height: 50px; } .plateau { min-height: 0; } .plateau.rendre { position: relative; flex: 2.6; }
   .idee { position: absolute; left: 32%; top: .3rem; margin: 0; padding: 0; border: 0; }      /* l'idée monte à côté de « Tu rends » : les pièces gardent leur taille */

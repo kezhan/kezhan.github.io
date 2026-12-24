@@ -48,7 +48,7 @@ body[data-ecran="accueil"] #decor .nuage { animation: derive 26s linear infinite
 #progres li.ici { box-shadow: 0 0 0 4px var(--soleil); }
 #progres li.pop { animation: pop .7s cubic-bezier(.3, 1.8, .5, 1); }
 @keyframes pop { 40% { transform: scale(1.8) rotate(8deg); } }
-@media (max-width: 560px) { #progres li span { display: none; } #progres li { border-width: 2px; } }
+@media (max-width: 560px) { #progres li span { display: none; } #progres { gap: 1px; } #progres li { border-width: 2px; min-width: 5px; } }
 
 main { position: fixed; inset: 0; }
 main > section { position: absolute; inset: 64px 0 0 0; padding: 0 calc(14px + var(--droite)) calc(12px + var(--bas)) calc(14px + var(--gauche)); }
@@ -265,7 +265,7 @@ body.bravo #barre { z-index: 41; } body.bravo #progres { visibility: hidden; }
   .nombre { min-width: 60px; min-height: 54px; font-size: 30px; } .pave .nombre { min-width: 56px; min-height: 46px; font-size: 28px; padding-top: 3px; } .choix.pave { gap: 6px 8px; } .question { font-size: 30px; } .question .pastille { width: 40px; height: 40px; }
   .choix.noms .nombre { min-width: 80px; min-height: 48px; font-size: 26px; } .carte { padding: 6px 16px 4px; } .carte b { font-size: 40px; } .points i { width: 16px; height: 16px; }
   #palette { gap: 5px; grid-template-columns: auto auto; } #paletteLibre { gap: 5px; } #palette.double, #paletteLibre.double { grid-template-columns: auto auto auto; }
-  #accueil .titre { padding: 8px 14px 12px; border-radius: 22px; } #accueil .sur, #accueil .histoire { display: none; } .ages { margin-top: 6px; flex-wrap: nowrap; } .age { flex: 1 1 0; min-width: 0; }
+  #accueil .titre { padding: 8px 14px 12px; border-radius: 22px; } #accueil .sur, #accueil .histoire { display: none; } .ages { margin-top: 6px; flex-wrap: nowrap; } .age { flex: 1 1 0; min-width: 0; } .age.libre { min-width: 104px; }
   #accueil { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); } #outils, #outilsLibre { gap: 6px; } #boutons { gap: 6px; margin-top: 2px; }
   #outils { flex-direction: row; } #boutons { margin: 0; }
   .gros { padding: 9px 12px 7px; font-size: 15px; }
