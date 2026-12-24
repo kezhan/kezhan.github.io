@@ -1,0 +1,158 @@
+/* Les repères scolaires de trois pays, pour l'espace des parents seulement (aucune page d'enfant ne charge ce fichier).
+ *   <script src="programmes.js"></script>  après calcul.js
+ *
+ * Pour chaque notion et chaque pays (F France, L Luxembourg, C Chine) : [âge à la fin de l'année ou du cycle où elle est attendue, classe, source, précision].
+ * Pas de case = « non vérifié » : rien trouvé dans un texte officiel. On ne remplit jamais de mémoire. Le détail et les limites : outils-jeux/sources.md.
+ * Les textes officiels n'ont pas pu être ouverts en entier depuis l'atelier : les repères viennent d'extraits de recherche (lu : 'extrait').
+ *
+ * Âges : France, CP de 6 à 7 ans, puis un an par classe. Luxembourg, cycle 2 : 6 et 7 ans, cycle 3 : 8 et 9, cycle 4 : 10 et 11 ; puis 7e, 6e, 5e, 4e.
+ * Chine, entrée à 6 ans révolus au 1er septembre : fin de 2e année 8 ans, de 4e 10 ans, de 6e 12 ans, de 9e 15 ans, du lycée 18 ans. */
+(function (monde) {
+  'use strict';
+  var LU = '2026-12-24', PAYS = { F: 'France', L: 'Luxembourg', C: 'Chine' };
+  function s(pays, titre, url, note) { return { pays: pays, titre: titre, url: url, lu: 'extrait', date: LU, note: note || '' }; }
+  var EDU = 'https://www.education.gouv.fr/', SCOL = 'https://eduscol.education.gouv.fr/', MEN = 'https://men.public.lu/dam-assets/catalogue-publications/';
+  var SOURCES = {
+    f1: s('F', 'Programme de mathématiques du cycle 1, 2024', EDU + 'sites/default/files/document/Annexe%202%20%E2%80%93%20Programme%20d%E2%80%99enseignement%20pour%20l%E2%80%99acquisition%20des%20premiers%20outils%20math%C3%A9matiques%20du%20cycle%201-403815.pdf'),
+    f2: s('F', 'Programme de mathématiques du cycle 2, BO n° 41 du 31 octobre 2024', EDU + 'sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf'),
+    f3: s('F', 'Programme de mathématiques du cycle 3, BO n° 16 du 17 avril 2025', EDU + 'sites/default/files/programme-de-math-matiques-pour-le-cycle-3-439827.pdf', 'Une partie des extraits vient du projet de décembre 2024.'),
+    f6: s('F', 'Livret d’accompagnement de mathématiques, 6e, 2026', SCOL + 'sites/default/files/document/2026livretaccompagnementmaths6e-pdf-126656.pdf'),
+    f5: s('F', 'Programme de mathématiques du cycle 4, BO n° 10 du 5 mars 2026', EDU + 'sites/default/files/document/Annexe%202%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20pour%20le%20cycle%204-480716.pdf', 'En vigueur en 5e depuis la rentrée 2026.'),
+    f4e: s('F', 'Attendus de fin d’année de 4e', SCOL + 'sites/default/files/document/16-maths-4e-attendus-eduscol1114746pdf-74682.pdf', 'Encore en vigueur en 4e pour 2026-2027.'),
+    f3e: s('F', 'Attendus de fin d’année de 3e', SCOL + 'sites/default/files/document/18-maths-3e-attendus-eduscol1114748pdf-74688.pdf', 'Encore en vigueur en 3e pour 2026-2027.'),
+    fl: s('F', 'Programme de spécialité de mathématiques de première générale', EDU + 'sites/default/files/document/Programme%20de%20math%C3%A9matiques%20de%20premi%C3%A8re%20g%C3%A9n%C3%A9rale-248133.pdf', 'Texte d’avant la rentrée 2026. Le nouveau (BO n° 14 du 2 avril 2026) n’a pas pu être lu.'),
+    ff: s('F', 'Programme de français du cycle 2, 2024', EDU + 'sites/default/files/document/Annexe%203%20%E2%80%93%20Programme%20de%20fran%C3%A7ais%20du%20cycle%202-403818.pdf'),
+    fm: s('F', 'Programmes des cycles 2, 3 et 4 consolidés', EDU + 'media/29273/download', 'La recherche ne dit pas si cette version est toujours en vigueur.'),
+    l26: s('L', 'Plan d’études, enseignement fondamental, 2026', 'https://script.lu/sites/default/files/2026-02/Plan%20d%27etudes%20-%20Enseignement%20fondamental%20%282026%29.pdf', 'En vigueur aux cycles 1 et 2 depuis la rentrée 2026, aux cycles 3 et 4 à la rentrée 2027.'),
+    l11: s('L', 'Plan d’études, école fondamentale, 2011', MEN + 'courriers-de-leducation-nationale/numeros-speciaux/plan-etudes-ecoles-fondamentale.pdf', 'En vigueur aux cycles 3 et 4 jusqu’à la rentrée 2027.'),
+    ln: s('L', 'Niveaux de compétence, cycles 1 à 4', MEN + 'enseignement-fondamental/informations-generales/niveaux-competence-c-1-4-fr.pdf'),
+    le: s('L', 'Épreuves communes de la fin du cycle 4', MEN + 'orientation/informations-generales/epreuves-communes-c4.pdf'),
+    ls: s('L', 'Socles de mathématiques, division inférieure du secondaire', MEN + 'enseignement-secondaire/apprentissages/mathematiques-division-inferieure-enseignement-secondaire.pdf', 'Socles de fin de 6e et de fin de 4e ; une autre page du ministère écrit 6e et 5e.'),
+    c22: s('C', 'Standards de mathématiques de l’enseignement obligatoire, 2022 (义务教育数学课程标准)', 'http://www.moe.gov.cn/srcsite/A26/s8001/202204/t20220420_619921.html', 'Avis officiel. Le texte a été lu dans des citations reprises par des universités et des bureaux d’éducation. Une révision de 2025 est signalée par un site non officiel.'),
+    cl: s('C', 'Standards de mathématiques du lycée, 2017 révisés en 2020 (普通高中数学课程标准)', 'https://www.pep.com.cn/xw/zt/rjwy/gzkb2020/202205/P020220517519489596282.pdf'),
+    cy: s('C', 'Standards de chinois de l’enseignement obligatoire, 2022, cités par l’éditeur scolaire public', 'https://www.pep.com.cn/bks/xxyw/jzjd/202512/W020251202575246044880.pdf')
+  };
+  // une notion : identifiant, nom pour un parent, savoirs de calcul.js (ou jeux), repères par pays
+  function n(id, nom, savoirs, reperes) { return { id: id, nom: nom, savoirs: savoirs ? savoirs.split(' ') : [], jeux: [], F: reperes.F || null, L: reperes.L || null, C: reperes.C || null }; }
+  function g(id, nom, jeux, reperes) { var x = n(id, nom, '', reperes || {}); x.jeux = jeux.split(' '); return x; }
+  var CP = 7, CE1 = 8, CE2 = 9, CM1 = 10, CM2 = 11;
+  var MATIERES = [
+    { id: 'calcul', nom: 'Calcul', mesure: true,
+      jeux: 'jeu-3d-sentier jeu-calcul jeu-tables jeu-train jeu-fractions jeu-monnaie jeu-patisserie jeu-hasard jeu-mesures jeu-marche-noel jeu-tournee-traineau jeu-flocons jeu-formes jeu-pixel jeu-3d-cubes jeu-logique jeu-ludotheque jeu-echecs jeu-robot jeu-codes jeu-ponts'.split(' '),
+      notions: [
+        n('compter5', 'Compter jusqu’à 5', 'compte5', { F: [4, 'avant 4 ans', 'f1', 'petits nombres, jusqu’à cinq'] }),
+        n('compter10', 'Compter jusqu’à 10', 'compte10 apres10', { F: [6, 'maternelle', 'f1', 'dénombrer jusqu’à dix, à partir de 4 ans'] }),
+        n('plus10', 'Additions jusqu’à 10', 'plus5 plus10 ami10', { F: [CP, 'CP', 'f2', 'compléments à 10, décompositions des nombres inférieurs à 10'], L: [8, 'cycle 2', 'ln', 'additions de tête de 0 à 20'], C: [8, '1re et 2e années', 'c22', '20以内数的加减法'] }),
+        n('moins20', 'Enlever un nombre plus petit que 10', 'moins5 moins10 moins20 moinspasse', { F: [CP, 'CP', 'f2', 'soustraire un nombre inférieur à 9'], L: [8, 'cycle 2', 'ln', 'soustractions de tête de 0 à 20'], C: [8, '1re et 2e années', 'c22', '20以内数的加减法'] }),
+        n('tables+', 'Les tables d’addition et les doubles', 'dix double passe', { F: [CP, 'CP', 'f2', 'tables d’addition connues dans les deux sens, doubles'], L: [8, 'cycle 2', 'ln', 'répertoire additif de 0 + 0 à 9 + 9'], C: [8, '1re et 2e années', 'c22', '20以内数的加减法'] }),
+        n('nombres100', 'Les nombres jusqu’à 100', 'apres100', { F: [CP, 'CP', 'f2', 'nombres entiers jusqu’à cent'], L: [8, 'cycle 2', 'l26', 'décomposer les nombres jusqu’à 100'], C: [8, '1re et 2e années', 'c22', '万以内数'] }),
+        n('plus1', 'Ajouter un petit nombre', 'plus20 plus1 plus1r', { F: [CP, 'CP', 'f2', 'ajouter à un nombre inférieur à 100 un nombre inférieur à 9'], L: [8, 'cycle 2', 'ln', 'additions de tête de 0 à 100'], C: [8, '1re et 2e années', 'c22', '百以内数的加减法'] }),
+        n('dizaines', 'Ajouter ou enlever des dizaines', 'dizaines plusdiz moinsdiz', { F: [CE1, 'CE1', 'f2', 'par exemple 234 + 60 ou 541 − 20'], L: [8, 'cycle 2', 'ln', 'calcul de tête de 0 à 100'], C: [8, '1re et 2e années', 'c22', '百以内数的加减法'] }),
+        n('deux', 'Additions et soustractions à deux chiffres', 'plus2 plus2r moins1r moins2 moins2r', { F: [CE1, 'CE1', 'f2', 'nombres jusqu’à mille, soustraction posée'], L: [8, 'cycle 2', 'ln', 'calcul de tête de 0 à 100'], C: [8, '1re et 2e années', 'c22', '两位数的加减法'] }),
+        n('trois', 'Additions et soustractions à trois chiffres', 'plus3 moins3', { F: [CE1, 'CE1', 'f2', 'nombres jusqu’à mille, soustraction posée'], C: [8, '1re et 2e années', 'c22', '三位数的加减法'] }),
+        n('fois5', 'Les tables de 2, 3, 4, 5 et 10', 'fois2 fois510 fois34', { F: [CE1, 'CE1', 'f2', 'tables de 1 à 6 et de 10'], C: [8, '1re et 2e années', 'c22', '表内乘除法'] }),
+        n('fois9', 'Toutes les tables de multiplication', 'fois69', { F: [CE2, 'CE2', 'f2', 'toutes les tables, dans les deux sens'], L: [10, 'cycle 3', 'l26', 'de 0 × 0 à 10 × 10'], C: [8, '1re et 2e années', 'c22', '表内乘除法'] }),
+        n('divise', 'Diviser avec les tables', 'partage divise', { L: [10, 'cycle 3', 'l26', 'l’opération inverse des tables'], C: [8, '1re et 2e années', 'c22', '表内乘除法'] }),
+        n('grands', 'Additionner de grands nombres', 'plus4', { F: [CE2, 'CE2', 'f2', 'nombres jusqu’à dix mille'], L: [10, 'cycle 3', 'l26', 'nombres jusqu’à 100 000'] }),
+        n('fois21', 'Multiplier par un nombre à un chiffre', 'fois21', { F: [CE2, 'CE2', 'f2', 'multiplication posée'], L: [10, 'cycle 3', 'l26', 'nombres jusqu’à 100 000'], C: [10, '3e et 4e années', 'c22', '两位数乘除三位数'] }),
+        n('fois22', 'Multiplier par un nombre à deux chiffres', 'fois22', { F: [CM1, 'CM1', 'f3', 'poser le produit de deux nombres entiers'], L: [10, 'cycle 3', 'l26', 'nombres jusqu’à 100 000'], C: [10, '3e et 4e années', 'c22', '两位数乘除三位数'] }),
+        n('divise2', 'Diviser un grand nombre', 'divise2', { F: [CM1, 'CM1', 'f3', 'division posée par un nombre à un chiffre'], L: [10, 'cycle 3', 'l26', 'nombres jusqu’à 100 000'], C: [10, '3e et 4e années', 'c22', '两位数乘除三位数'] }),
+        n('moities', 'Les moitiés', 'moitie', {}),
+        n('manque', 'Trouver le nombre qui manque', 'trou20 ami100', {}),
+        n('foisdix', 'Multiplier par 10 et par 100', 'foisdix', {}),
+        n('part', 'La fraction d’une quantité', 'part', { F: [CM2, 'CM2', 'f3', 'calculer des fractions de quantités'] }),
+        n('fracmeme', 'Additions de fractions de même dénominateur', 'fracmeme', { F: [CM1, 'CM1', 'f3', 'fractions de même dénominateur'], L: [12, 'cycle 4', 'l11', 'addition et soustraction de fractions'], C: [10, '3e et 4e années', 'c22', '同分母分数的加减'] }),
+        n('fraceg', 'Fractions égales', 'fraceg', { L: [12, 'cycle 4', 'l11', 'établir des fractions équivalentes'] }),
+        n('fracdif', 'Additions de fractions différentes', 'fracdif', { F: [13, '5e', 'f5', 'dénominateurs quelconques'], L: [12, 'cycle 4', 'l11', 'réduire pour additionner et soustraire'], C: [12, '5e et 6e années', 'c22', '分数的四则运算'] }),
+        n('fracfois', 'Multiplier des fractions', 'fracfois', { F: [14, '4e', 'f4e', 'les quatre opérations sur les rationnels'], L: [12, 'cycle 4', 'l11', 'multiplication des fractions'], C: [12, '5e et 6e années', 'c22', '分数的四则运算'] }),
+        n('fracdiv', 'Diviser des fractions', 'fracdiv', { F: [14, '4e', 'f4e', 'les quatre opérations sur les rationnels'], C: [12, '5e et 6e années', 'c22', '分数的四则运算'] }),
+        n('decimaux', 'Additions et soustractions à virgule', 'decimal decimalm', { F: [CM1, 'CM1', 'f3', 'poser des additions et des soustractions de décimaux'], L: [10, 'cycle 3', 'l11', 'additionner et soustraire des décimaux'], C: [10, '3e et 4e années', 'c22', '一位小数的加减'] }),
+        n('foisdec', 'Décimaux multipliés ou divisés par 10', 'foisdec', {}),
+        n('foisdec2', 'Multiplier un nombre à virgule', 'foisdec2', { F: [CM2, 'CM2', 'f3', 'un décimal par un nombre entier'], C: [12, '5e et 6e années', 'c22', '小数的四则运算'] }),
+        n('priorite', 'L’ordre des opérations et les parenthèses', 'priorite parenth', { C: [12, '5e et 6e années', 'c22', '混合运算'] }),
+        n('pourcent', 'Les pourcentages', 'pourcent pourcent2', { F: [12, '6e', 'f3', 'appliquer un pourcentage à un nombre'], L: [14, '6e du secondaire', 'ls', 'calculer des pourcentages'], C: [12, '5e et 6e années', 'c22', '理解百分数的意义 (le sens, pas le calcul)'] }),
+        n('prop', 'La proportionnalité', 'prop', { F: [12, '6e', 'f6', 'résoudre un problème de proportionnalité'], L: [12, 'cycle 4', 'le', 'problème de proportionnalité'] }),
+        n('proba1', 'Les probabilités simples', 'proba1', { F: [12, '6e', 'f6', 'probabilités dans des cas simples'], C: [15, '7e à 9e année', 'c22', '随机事件的概率'] }),
+        n('relatifs', 'Ajouter et enlever des nombres négatifs', 'negatif relplus relmoins', { F: [13, '5e', 'f5', 'additionner et soustraire des relatifs'], C: [15, '7e à 9e année', 'c22', '有理数的运算'] }),
+        n('relfois', 'Multiplier et diviser des nombres négatifs', 'relfois', { F: [14, '4e', 'f4e', 'produits et quotients de relatifs'], C: [15, '7e à 9e année', 'c22', '有理数的运算'] }),
+        n('carre', 'Les carrés et les cubes', 'carre', { F: [13, '5e', 'f5', 'carrés de 0 à 12, notation du carré et du cube'] }),
+        n('puiss', 'Les puissances', 'puiss puissprod puissneg', { F: [14, '4e', 'f4e', 'puissances d’un nombre et de 10'] }),
+        n('valeur', 'Remplacer une lettre par un nombre', 'valeur valeur2', { F: [13, '5e', 'f5', 'valeur d’une expression littérale'], C: [15, '7e à 9e année', 'c22', '代数式'] }),
+        n('dev', 'Développer une expression', 'dev', { F: [13, '5e', 'f5', 'k(a + b) = ka + kb'] }),
+        n('equations', 'Les équations du premier degré', 'eq1 eq2 eq3', { F: [14, '4e', 'f4e', 'résoudre une équation du premier degré'], L: [16, '4e du secondaire', 'ls', 'équations linéaires'], C: [15, '7e à 9e année', 'c22', '方程'] }),
+        n('racine', 'Les racines carrées', 'racine', { F: [14, '4e', 'f4e', 'carrés parfaits jusqu’à 144, racine carrée'], L: [14, '6e du secondaire', 'ls', 'opération inverse du carré'] }),
+        n('pythagore', 'Le théorème de Pythagore', 'pyth pyth2', { F: [14, '4e', 'f4e', 'la racine carrée avec Pythagore'] }),
+        n('evol', 'Augmenter ou baisser d’un pourcentage', 'evol', { F: [15, '3e', 'f3e', 'une hausse de 5 % multiplie par 1,05'] }),
+        n('affine', 'Les fonctions affines', 'affine antec', { F: [15, '3e', 'f3e', 'image et antécédent'], L: [16, '4e du secondaire', 'ls', 'fonctions affines'], C: [15, '7e à 9e année', 'c22', '函数'] }),
+        n('pente', 'Le coefficient d’une fonction affine', 'pente', { L: [16, '4e du secondaire', 'ls', 'fonctions affines'] }),
+        n('x2a', 'Équations comme x² = 49', 'x2a', { F: [15, '3e', 'f3e', 'équations x² = a'], L: [16, '4e du secondaire', 'ls', 'équations a·xⁿ = b'] }),
+        n('pnul', 'Équations « produit égal à zéro »', 'pnul', { F: [15, '3e', 'f3e', 'équations produits'] }),
+        n('proba2', 'Probabilités à deux épreuves', 'proba2', { F: [15, '3e', 'f3e', 'une ou deux épreuves'] }),
+        n('ident', 'Le carré d’une somme', 'ident', {}),
+        n('second', 'Les équations du second degré', 'delta second', { F: [17, 'première, spécialité', 'fl', 'discriminant, racines'] }),
+        n('suites', 'Les suites', 'suitear suitegeo somme', { F: [17, 'première, spécialité', 'fl', 'terme général, 1 + 2 + … + n'], C: [18, 'lycée', 'cl', '数列'] }),
+        n('derivees', 'Les dérivées', 'nbder deriv3', { F: [17, 'première, spécialité', 'fl', 'dérivées de x² et de x³'], C: [18, 'lycée', 'cl', '一元函数导数及其应用'] })
+      ] },
+    { id: 'langue', nom: 'Lecture et langues', mesure: false, notions: [
+      g('sons', 'Lire les lettres et les sons', 'jeu-lettres jeu-lecture', { F: [CP, 'CP', 'ff', 'lire tous les sons, même les plus complexes'], L: [8, 'cycle 2', 'l26', 'langue d’alphabétisation au choix : allemand ou français'] }),
+      g('fluence', 'Lire un texte', 'ile-aux-mots academia jeu-histoires', { F: [CE1, 'CE1', 'ff', '90 mots par minute (30 en fin de CP)'], L: [8, 'cycle 2', 'l26', 'niveau A1.2 dans la langue d’alphabétisation'] }),
+      g('ecrire', 'Écrire à la main', 'jeu-ecriture', { F: [CE1, 'CE1', 'ff', 'copier trois ou quatre phrases lisibles'] }),
+      g('hanzi', 'Lire et tracer les caractères chinois', 'jeu-chinois', { C: [8, '1re et 2e années', 'cy', 'reconnaître 1 600 caractères, en écrire 800'] }),
+      g('orthographe', 'Orthographe, grammaire et mots', 'jeu-orthographe jeu-grammaire jeu-moulin'),
+      g('allemand', 'Allemand', 'jeu-allemand', { L: [8, 'cycle 2', 'l26', 'A1.1 en deuxième langue, si l’alphabétisation est en français'] }),
+      g('langues', 'Anglais, espagnol et bonjour du monde', 'jeu-anglais jeu-espagnol jeu-poste') ] },
+    { id: 'sciences', nom: 'Sciences et nature', mesure: false, notions: [
+      g('matiere', 'La matière et les états de l’eau', 'jeu-matiere jeu-meteo', { F: [CE2, 'cycle 2', 'fm', 'reconnaître les trois états et les changements d’état de l’eau'] }),
+      g('vivant', 'Les animaux et les plantes', 'jeu-ferme jeu-potager jeu-foret jeu-3d-abeilles jeu-3d-ocean jeu-microscope jeu-gardiens', { F: [CE2, 'cycle 2', 'fm', 'le monde vivant, ses interactions, sa diversité, le respecter'] }),
+      g('circuits', 'Les circuits électriques', 'jeu-circuits', { F: [CE2, 'cycle 2', 'fm', 'réaliser des circuits simples, sans danger'] }),
+      g('objets', 'Les objets et les machines', 'jeu-engrenages jeu-ponts jeu-aeroport jeu-3d-chantier', { F: [12, 'cycle 3', 'fm', 'décrire un objet technique, ses fonctions, ses matériaux'] }),
+      g('corps', 'Le corps et la santé', 'jeu-corps jeu-3d-corps jeu-sante'),
+      g('terre', 'La Terre, l’espace et le passé lointain', 'jeu-planetes jeu-3d-fusee jeu-3d-volcan jeu-3d-dinos'),
+      g('lumiere', 'La lumière, les couleurs et les idées de sciences', 'jeu-lumiere jeu-couleurs cartes'),
+      g('internet', 'Internet', 'jeu-internet') ] },
+    { id: 'monde', nom: 'Le monde', mesure: false, notions: [
+      g('temps', 'Le jour, l’heure et le calendrier', 'jeu-horloge jeu-calendrier calendriers-avent', { F: [CE2, 'cycle 2', 'fm', 'le jour et la nuit, lire l’heure et les dates'] }),
+      g('cartes', 'Se repérer sur un plan, une carte, un globe', 'jeu-tresor jeu-metro jeu-3d-globe jeu-france', { F: [CE2, 'cycle 2', 'fm', 'situer un lieu sur une carte ou un globe'] }),
+      g('histoire', 'Le passé des hommes', 'jeu-histoire jeu-3d-egypte jeu-3d-chateau'),
+      g('pays', 'Les pays et leurs habitudes', 'jeu-tour-du-monde jeu-cuisine jeu-3d-safari jeu-olympiades'),
+      g('ensemble', 'Vivre ensemble', 'jeu-emotions jeu-route jeu-maison jeu-metiers jeu-pompiers'),
+      g('arts', 'Dessiner et regarder des œuvres', 'jeu-dessin jeu-artistes jeu-studio') ] },
+    { id: 'musique', nom: 'Musique', mesure: false, notions: [
+      g('ecouter', 'Écouter la musique et en parler', 'jeu-orchestre jeu-melodies', { F: [12, 'cycle 3', 'fm', 'dire et défendre son avis sur une musique'] }),
+      g('rythme', 'Le rythme et les notes', 'jeu-rythmes jeu-solfege partitions') ] }
+  ];
+
+  /* ---------- où en est l'enfant ----------
+   * Seuls comptent les savoirs auxquels il a vraiment répondu, trois fois, ou deux fois de la même façon ; ce que calcul.js suppose d'après l'âge ne compte pas.
+   * Pour un pays, à l'âge a : une notion attendue à a ans ou avant devrait être faite ; à a + 1, elle est en cours ; au-delà, c'est de l'avance.
+   * Le jeu pose surtout des questions à la limite de ce que l'enfant sait : quelques savoirs récents qui ne tiennent pas (m < 0,5), c'est normal.
+   * « à revoir » : au moins deux savoirs attendus deux ans plus tôt ne tiennent pas, ou au moins 12 % de tout ce qui est attendu à son âge (et jamais moins de deux).
+   * « en avance » : au moins deux savoirs prévus deux ans plus tard ou davantage sont sus, et rien d'important n'est à revoir. */
+  var REPONSES = 30, SAVOIRS_MIN = 4;
+  // un savoir compte s'il a trois réponses, ou deux qui disent la même chose. Fragile : pas su, ou raté au moins deux fois sur cinq. Les réponses se tapent : deux justes de suite ne sont pas du hasard.
+  function compte(x) { return !!x && x.vu && (x.justes + x.erreurs >= 3 || x.justes + x.erreurs === 2 && !(x.justes && x.erreurs)); }
+  function fragile(x) { var t = x.justes + x.erreurs; return x.m < 0.5 || t >= 5 && x.erreurs / t >= 0.4; }
+  function situer(bilan, age) {
+    var par = {}, total = 0, mesures = 0, r = { reponses: 0, manque: 0, pays: [] }; age = +age;
+    bilan.forEach(function (x) { par[x.id] = x; if (x.vu) { total += x.justes + x.erreurs; if (compte(x)) mesures++; } });
+    r.reponses = total; r.manque = Math.max(0, REPONSES - total); var assez = total >= REPONSES && mesures >= SAVOIRS_MIN;
+    Object.keys(PAYS).forEach(function (p) {
+      var vus = 0, prevus = 0, anciens = 0, faibles = [], avance = [], v = { pays: p, nom: PAYS[p], verdict: 'inconnu', revoir: [], bientot: [], avance: [], compares: 0 };
+      MATIERES[0].notions.forEach(function (no) {
+        if (!no[p]) return; var a = no[p][0];
+        no.savoirs.forEach(function (k) {
+          if (a <= age) prevus++; var x = par[k]; if (!compte(x)) return; vus++;
+          if (a <= age) { if (fragile(x)) { faibles.push(k); if (a <= age - 2) anciens++; if (v.revoir.indexOf(no.nom) < 0) v.revoir.push(no.nom); } }
+          else if (a === age + 1) { if (fragile(x) && v.bientot.indexOf(no.nom) < 0) v.bientot.push(no.nom); }
+          else if (x.m >= 0.8 && !fragile(x)) { avance.push(k); if (v.avance.indexOf(no.nom) < 0) v.avance.push(no.nom); }
+        });
+      });
+      v.compares = vus;
+      if (assez && vus >= SAVOIRS_MIN) v.verdict = anciens >= 2 || faibles.length >= Math.max(2, prevus * 0.12) ? 'revoir' : avance.length >= 2 ? 'avance' : 'repere';
+      r.pays.push(v);
+    });
+    return r;
+  }
+  var MOTS = { revoir: 'à revoir', repere: 'dans les repères de son âge', avance: 'en avance', inconnu: 'pas encore assez de réponses pour le dire' };
+  monde.Programmes = { PAYS: PAYS, SOURCES: SOURCES, MATIERES: MATIERES, MOTS: MOTS, REPONSES: REPONSES, situer: situer };
+})(window);
