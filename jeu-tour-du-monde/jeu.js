@@ -657,12 +657,13 @@
   // les noms étrangers, au milieu d'une phrase française : la voix française les lit dans une écriture qui la guide, et prévient que c'est à peu près
   const NOMS_ETRANGERS = [[/Papai Noel/g, 'Papaï Noël'], [/Genna/g, 'Guénna'], [/Simbang Gabi/g, 'Simmbang Gabi'], [/\bparols?\b/g, 'parol'], [/fanous/g, 'fanousse'], [/Diwali/g, 'Diwali'], [/\bdiyas?\b/g, 'diya'], [/Las Posadas/g, 'Lass Possadass'], [/piñata/g, 'pignata']];
   const pourLaVoix = t => { const u = NOMS_ETRANGERS.reduce((x, [mot, dit]) => x.replace(mot, dit), t); return NOMS_ETRANGERS.some(([mot]) => t.search(mot) >= 0) ? u + ' Ma voix dit les mots étrangers à peu près.' : u; };
+  let prevenu = false;   // l'avertissement se dit une seule fois par visite
   function dire(html) {
     dernierDit = html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
     if (muet || !('speechSynthesis' in window)) return;
     try {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(pourLaVoix(dernierDit)); u.lang = 'fr-FR'; u.rate = etat.age === 4 ? 0.88 : 0.96; if (voixFr) u.voice = voixFr;
+      const u = new SpeechSynthesisUtterance(pourLaVoix(dernierDit).replace(prevenu ? / Ma voix dit les mots étrangers à peu près\.$/ : /$^/, '')); if (/ à peu près\.$/.test(u.text)) prevenu = true; u.lang = 'fr-FR'; u.rate = etat.age === 4 ? 0.88 : 0.96; if (voixFr) u.voice = voixFr;
       speechSynthesis.speak(u);
     } catch (e) { /* tant pis : la consigne reste écrite et dessinée */ }
   }
