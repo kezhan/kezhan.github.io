@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node outils/jouer.js [--captures dossier] [--graines n] [--seul activite] [--age 4] [--taille 390x844d,1366x768] [--scenes]
-// Joue vraiment au jeu dans Chromium (Playwright) : toutes les activités, aux deux âges, du premier au dernier défi,
+// Joue vraiment au jeu dans Chromium (Playwright) : toutes les activités des deux portes, grands stands compris (--age 9), du premier au dernier défi,
 // à la souris et au doigt, aux quatre tailles d'écran (390x844, 844x390, 1024x768 au doigt, 1366x768 à la souris).
 // Les gestes sont de vrais gestes : on glisse les lots, les tickets ; un défi sur deux se joue en touchant plutôt
 // qu'en glissant. À chaque défi, une erreur volontaire d'abord (Pompon doit aider), puis la bonne réponse.
@@ -203,7 +203,7 @@ J.graphe = async function (page, d) {
   await toucher(page, '#bas [data-a="ok"]');
 };
 J.fabrique = async function (page, d) {
-  var S = F.resoudre(d), i, autre = d.couleurs.filter(function (c) { return c !== d.c; })[0], mauvais = d.but === 'certain' || d.but === 'probable' ? autre : d.c;
+  var S = F.resoudre(d), i, autre = d.couleurs.filter(function (c) { return c !== d.c; })[0], mauvais = d.but === 'fraction' ? d.c : d.but === 'certain' || d.but === 'probable' ? autre : d.c;
   await toucher(page, '#bas [data-a="ok"]'); await aide(page, 'un sac vide');
   for (i = 0; i < d.taille; i++) await toucher(page, '#bas [data-a="met"][data-i="' + mauvais + '"]');
   await toucher(page, '#bas [data-a="met"][data-i="' + mauvais + '"]'); await aide(page, 'une boule de trop');
@@ -255,6 +255,9 @@ J.niveler = async function (page, d, pair) {
     if (coup === 1) ok(JSON.stringify(e.S.t) === JSON.stringify(t), ou + ' : le ticket a changé de pile (' + e.S.t + ' / ' + t + ')');
   }
 };
+
+// les grands stands sont le second tableau de la porte des grands (ouvert à tous par ?tout)
+async function entrer(page, age) { await toucher(page, '#age' + (age === 9 ? 7 : age)); if (age === 9) { await page.waitForTimeout(60); await toucher(page, '#autrePage'); } }
 
 async function jouerActivite(page, age, idx, id, graine, taille) {
   var defis = F.defis(age, id, graine), k;
@@ -345,17 +348,17 @@ async function scenes(nav, base) {
     page.on('pageerror', function (e) { err.push(String(e)); }); page.on('console', function (m) { if (m.type() === 'error' || m.type() === 'warning') err.push(m.text()); });
     cdp = T[2] ? await ctx.newCDPSession(page) : null;
     for (var g = 1; g <= GRAINES; g++) {
-      var ages = AGE ? [+AGE] : [4, 7];
+      var ages = AGE ? [+AGE] : [4, 7, 9];
       for (var ai = 0; ai < ages.length; ai++) {
         var age = ages[ai], acts = F.ACT[age];
         await page.goto(base + '?tout&presse&graine=' + g);
         ou = taille + ' accueil'; await page.waitForTimeout(150); await controle(page, ''); if (g === 1) await capture(page, taille + '-accueil');
-        await toucher(page, '#age' + age);
+        await entrer(page, age);
         ou = taille + ' ' + age + ' ans stands'; await controle(page, ''); if (g === 1) await capture(page, taille + '-' + age + '-stands');
         for (var i = 0; i < acts.length; i++) {
           if (SEUL && acts[i].id !== SEUL) continue;
           var bien = await jouerActivite(page, age, i, acts[i].id, g, taille);
-          if (!bien) { await page.goto(base + '?tout&presse&graine=' + g); await toucher(page, '#age' + age); }
+          if (!bien) { await page.goto(base + '?tout&presse&graine=' + g); await entrer(page, age); }
         }
       }
     }

@@ -225,6 +225,21 @@
     moins: '<path d="M20 50 H80" stroke="currentColor" stroke-width="14" stroke-linecap="round"/>'
   };
 
+  // une pièce : P d'un côté, F de l'autre, et deux métaux pour ne pas les confondre
+  function piece(v) {
+    var pile = v === 'pile';
+    return '<circle cx="50" cy="50" r="45" fill="' + (pile ? HEX.jaune : '#dfe5f1') + '" stroke="' + (pile ? FONCE.jaune : FONCE.gris) + '" stroke-width="6"/><circle cx="50" cy="50" r="35" fill="none" stroke="' + (pile ? FONCE.jaune : FONCE.gris) + '" stroke-width="2.500" stroke-dasharray="3 5"/><text x="50" y="68" font-size="52" font-weight="800" text-anchor="middle" fill="' + C.encre + '">' + (pile ? 'P' : 'F') + '</text>';
+  }
+  // un diagramme circulaire : parts = [[couleur, combien]], sur den parts égales ; traits : on voit chaque petite part
+  function disque(parts, den, traits) {
+    var a = 0, s = '';
+    parts.forEach(function (p) { var b = a + p[1] / den * TAU; s += '<path d="' + secteur(100, 100, 92, a, b) + '" fill="' + HEX[p[0]] + '" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>'; a = b; });
+    if (traits) for (var i = 0; i < den; i++) s += '<path d="M100 100 L' + n(100 + Math.sin(i / den * TAU) * 92) + ' ' + n(100 - Math.cos(i / den * TAU) * 92) + '" stroke="#fff" stroke-width="2.500"/>';
+    return s + '<circle cx="100" cy="100" r="94" fill="none" stroke="' + C.encre + '" stroke-width="4"/>';
+  }
+  function chiffres(h, b, x, y, t) { return '<g font-weight="800" text-anchor="middle" fill="' + C.encre + '" font-size="' + t + '"><text x="' + x + '" y="' + y + '">' + h + '</text><text x="' + x + '" y="' + n(y + t * 1.1) + '">' + b + '</text></g><path d="M' + n(x - t * 0.45) + ' ' + n(y + t * 0.16) + ' H' + n(x + t * 0.45) + '" stroke="' + C.encre + '" stroke-width="4" stroke-linecap="round"/>'; }
+  function jeton(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="11" fill="' + HEX.jaune + '" stroke="' + FONCE.jaune + '" stroke-width="3"/>'; }
+
   /* ───────── les vignettes des activités, les portes de l'accueil ───────── */
   var VB_SAC = '0 0 200 220', VB_ROUE = '0 0 200 200';
   var icone = {
@@ -245,7 +260,17 @@
     des: '<g transform="rotate(-10 30 50)">' + mini(6, 22, 48, 48, de(5, 'rouge')) + '</g><g transform="rotate(12 70 56)">' + mini(46, 34, 48, 48, de(2, 'bleu')) + '</g>',
     arbre: '<g fill="none" stroke="' + C.bois + '" stroke-width="4" stroke-linecap="round"><path d="M50 12 L26 42 M50 12 L74 42 M26 48 L12 78 M26 48 L38 78 M74 48 L62 78 M74 48 L88 78"/></g><circle cx="50" cy="12" r="7" fill="' + C.nuit + '"/><circle cx="26" cy="45" r="9" fill="' + PARF.fraise[0] + '"/><circle cx="74" cy="45" r="9" fill="' + PARF.pistache[0] + '"/>' + [12, 38, 62, 88].map(function (x, i) { return '<circle cx="' + x + '" cy="82" r="9" fill="' + [HEX.jaune, PARF.chocolat[0], HEX.jaune, PARF.chocolat[0]][i] + '"/>'; }).join(''),
     equitable: '<path d="M50 16 V84 M30 88 H70" stroke="' + C.encre + '" stroke-width="5" stroke-linecap="round"/><path d="M14 30 H86" stroke="' + C.encre + '" stroke-width="5" stroke-linecap="round"/><path d="M14 30 L4 58 H24 Z M86 30 L76 58 H96 Z" fill="none" stroke="' + C.encre + '" stroke-width="3" stroke-linejoin="round"/><path d="M2 58 a12 10 0 0 0 24 0 Z" fill="' + HEX.rouge + '"/><path d="M74 58 a12 10 0 0 0 24 0 Z" fill="' + HEX.bleu + '"/><circle cx="50" cy="14" r="6" fill="' + HEX.jaune + '"/>',
-    moyenne: [0, 1, 2].map(function (k) { var s = ''; for (var i = 0; i < 3; i++) s += mini(8 + k * 30, 62 - i * 22, 26, 26, ticket()); return s; }).join('') + '<path d="M4 94 H96" stroke="' + C.encre + '" stroke-width="4" stroke-linecap="round"/>'
+    moyenne: [0, 1, 2].map(function (k) { var s = ''; for (var i = 0; i < 3; i++) s += mini(8 + k * 30, 62 - i * 22, 26, 26, ticket()); return s; }).join('') + '<path d="M4 94 H96" stroke="' + C.encre + '" stroke-width="4" stroke-linecap="round"/>',
+    proba: mini(0, 8, 62, 80, sac(['rouge', 'bleu', 'bleu', 'rouge', 'bleu']), VB_SAC) + chiffres(2, 5, 80, 46, 30),
+    contraire: '<path d="' + secteur(50, 50, 42, 0, TAU / 4) + '" fill="' + HEX.rouge + '"/><path d="' + secteur(50, 50, 42, TAU / 4, TAU) + '" fill="' + CLAIR.bleu + '" stroke="' + FONCE.bleu + '" stroke-width="3" stroke-dasharray="6 5"/><path d="M36 58 l10 10 20 -24" fill="none" stroke="' + C.encre + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0"/><text x="38" y="72" font-size="34" font-weight="800" text-anchor="middle" fill="' + C.encre + '">?</text>',
+    chances: chiffres(2, 3, 22, 44, 34) + chiffres(3, 5, 78, 44, 34) + mini(38, 38, 24, 24, SIGNE.egal || SIGNE.peut),
+    disque: mini(4, 4, 92, 92, disque([['rouge', 1], ['bleu', 2], ['jaune', 1]], 4), VB_ROUE),
+    scores: [[2, 7, -6], [36, 9, 4], [66, 5, -3]].map(function (q) { return '<g transform="rotate(' + q[2] + ' ' + (q[0] + 16) + ' 40)"><rect x="' + q[0] + '" y="18" width="32" height="44" rx="6" fill="#fff" stroke="' + C.encre + '" stroke-width="4"/><text x="' + (q[0] + 16) + '" y="50" font-size="28" font-weight="800" text-anchor="middle" fill="' + FONCE.rouge + '">' + q[1] + '</text></g>'; }).join('') + '<path d="M8 82 H92" stroke="' + HEX.vert + '" stroke-width="7" stroke-linecap="round"/>',
+    frequence: mini(4, 8, 40, 40, piece('pile')) + mini(28, 26, 34, 34, piece('face')) + '<path d="M8 90 L20 66 L32 92 L44 72 L56 84 L70 78 L94 80" fill="none" stroke="' + HEX.violet + '" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>',
+    deux: '<path d="M6 34 H94 M6 64 H94 M36 6 V94 M66 6 V94" stroke="' + C.gris + '" stroke-width="3"/>' + mini(40, 8, 22, 22, piece('pile')) + mini(70, 8, 22, 22, piece('face')) + mini(10, 38, 22, 22, piece('pile')) + mini(10, 68, 22, 22, piece('face')) + '<rect x="38" y="36" width="26" height="26" rx="5" fill="' + HEX.jaune + '"/>',
+    memoire: mini(0, 40, 24, 24, piece('pile')) + mini(23, 40, 24, 24, piece('pile')) + mini(46, 40, 24, 24, piece('pile')) + '<circle cx="85" cy="52" r="12" fill="#fff" stroke="' + C.encre + '" stroke-width="3" stroke-dasharray="5 4"/><text x="85" y="59" font-size="20" font-weight="800" text-anchor="middle" fill="' + C.encre + '">?</text>',
+    forain: mini(2, 6, 66, 66, roue(['rouge', 'bleu', 'bleu', 'bleu', 'bleu', 'bleu', 'bleu', 'bleu']), VB_ROUE) + jeton(62, 82) + jeton(82, 82) + jeton(72, 68) + jeton(18, 86),
+    finale: [[30, 34, 'rouge'], [70, 28, 'jaune'], [54, 66, 'violet']].map(function (q) { var s = ''; for (var i = 0; i < 10; i++) { var a = i / 10 * TAU; s += '<path d="M' + n(q[0] + Math.sin(a) * 7) + ' ' + n(q[1] - Math.cos(a) * 7) + ' L' + n(q[0] + Math.sin(a) * 21) + ' ' + n(q[1] - Math.cos(a) * 21) + '" stroke="' + HEX[q[2]] + '" stroke-width="5" stroke-linecap="round"/>'; } return s; }).join('')
   };
   var porte = {
     4: mini(0, 26, 62, 62, canard('jaune')) + mini(50, 4, 46, 46, lot('balle', 'rouge')) + mini(58, 54, 40, 40, lot('etoile', 'bleu')),
@@ -256,7 +281,7 @@
     C: C, HEX: HEX, FONCE: FONCE, CLAIR: CLAIR, COULEURS: COULEURS, PALETTE: PALETTE, n: n, svg: svg, mini: mini,
     pompon: pompon, pomponGrand: pomponGrand, lot: lot, canard: canard, OBJ: OBJ, ticket: ticket, visage: visage, bonhomme: bonhomme, batons: batons,
     sac: sac, placesSac: placesSac, boule: boule, roue: roue, de: de, pendu: pendu, TROU: TROU, item: item, combo: combo, arbre: arbre, barres: barres,
-    SIGNE: SIGNE, icone: icone, porte: porte, VB_SAC: VB_SAC, VB_ROUE: VB_ROUE
+    piece: piece, disque: disque, SIGNE: SIGNE, icone: icone, porte: porte, VB_SAC: VB_SAC, VB_ROUE: VB_ROUE
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else racine.Dessins = D;
 })(typeof window !== 'undefined' ? window : this);
