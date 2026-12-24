@@ -94,5 +94,53 @@ D[7].forEach(function (d, i) {
   });
   if (age === 7) dit(silhouettes >= 12, silhouettes + ' tangrams sans contour intérieur');
 });
+
+// ── Trois ans : deux pièces ou deux formes, des consignes courtes ──
+console.log('Trois ans');
+dit(D.PETIT.length === D[4].length && D.PETIT.every(function (d, i) { return d.memo === D[4][i].memo; }), 'les douze places de la sauvegarde');
+D.PETIT.forEach(function (d, i) {
+  var ok = d.dire.length <= 70 && !!d.retiens && d.retiens.length <= 60;
+  if (d.type === 'puzzle') ok = ok && F.PETITS[d.figure].pieces.length === 2;
+  else ok = ok && d.type === 'montre' && d.etapes.every(function (e) { return e.l.length === 2 && e.l[0] !== e.l[1] && e.l.indexOf(e.bon) >= 0; });
+  dit(ok, (i + 1) + '. ' + (d.figure || 'touche ' + d.etapes.map(function (e) { return e.bon; }).join(', ')));
+});
+
+// ── De neuf à douze ans : chaque question est refaite à partir du texte et de la figure (outils/repondre.js) ──
+var X = require('./grands.js'), R = require('./outils/repondre.js'), NB = 1500, vues = 0, fautes = {}, parQ = {};
+function faute(t) { fautes[t] = (fautes[t] || 0) + 1; }
+console.log('Grands défis');
+dit(D[9].length === 15 && D[9].length === D.ETAPES[9].length * D.PAR_ETAPE[9] && D[9].every(function (d) { return X.IDS.indexOf(d.id) >= 0 && d.texte.length <= 80 && d.retiens; }), D[9].length + ' défis');
+dit(X.SIX.tous === 35 && X.SIX.bons.length === 11 && X.SIX.bons.every(R.cube) && !X.SIX.faux.some(R.cube), '35 assemblages de six carrés, dont 11 patrons du cube');
+[4, 7, 9].forEach(function (a) { var l = D.AGES[a]; dit(l.length === D[a].length && l.every(function (x, i) { return !i || x >= l[i - 1]; }), 'table des âges de ' + a); });
+D[9].forEach(function (d) {
+  for (var s = 0; s < NB; s++) {
+    var l = X.questions(d.id, s); if (l.length < 3 || l.length > 5) faute(d.id + ' : ' + l.length + ' questions');
+    if (JSON.stringify(l) !== JSON.stringify(X.questions(d.id, s))) faute(d.id + ' : la graine ne rejoue pas la même partie');
+    l.forEach(function (q) {
+      vues++;
+      if (q.miroir) {      // l'image, refaite point par point, tient dans le quadrillage et ne recouvre pas la figure
+        var im = q.segs.map(function (g) { return [0, 2].map(function (k) { var x = g[k], y = g[k + 1]; return q.axe[0] === 'v' ? [6 - x, y] : q.axe[0] === 'h' ? [x, 4 - y] : [y, x]; }).reduce(function (a, b) { return a.concat(b); }); });
+        if (q.segs.some(function (g, i) { return X.image(q.axe, [g[0], g[1]]).concat(X.image(q.axe, [g[2], g[3]])).join() !== im[i].join(); })) faute('miroir : image fausse');
+        if (im.concat(q.segs).some(function (g) { return g.some(function (v, k) { return v < 0 || v >= q.taille[k % 2] || v !== Math.round(v); }); })) faute('miroir : hors du quadrillage');
+        var pa = M.pas(q.segs), pb = M.pas(im); if (Object.keys(pb).some(function (k) { return pa[k]; })) faute('miroir : l’image recouvre la figure');
+        // toute la figure est du même côté de l'axe
+        var cote = q.segs.map(function (g) { return [[g[0], g[1]], [g[2], g[3]]]; }).reduce(function (a, b) { return a.concat(b); }, []).map(function (p) { return Math.sign(q.axe[0] === 'v' ? p[0] - 3 : q.axe[0] === 'h' ? p[1] - 2 : p[0] - p[1]); });
+        if (cote.indexOf(1) >= 0 && cote.indexOf(-1) >= 0) faute('miroir : la figure traverse l’axe');
+        return;
+      }
+      parQ[d.id + ' · ' + q.q.replace(/\d+/g, 'n').replace(/la face [A-F]/, 'la face')] = 1;
+      var p = R.place(q), bons = q.choix.filter(function (c) { return c.ok; });
+      if (bons.length !== 1 || p < 0 || !q.choix[p].ok) faute(d.id + ' : « ' + q.q + ' » attend ' + R.reponse(q) + ', le jeu dit ' + bons.map(function (c) { return c.t; }));
+      if (q.choix.length < 2 || q.choix.some(function (c, i) { return q.choix.some(function (e, j) { return j > i && e.t === c.t; }); })) faute(d.id + ' : réponses en double ou trop peu');
+      q.choix.forEach(function (c) { if (!c.ok && !(c.pq && c.pq.length > 15)) faute(d.id + ' : pas d’explication pour ' + c.t); });
+      var textes = [q.q, q.fin, q.astuce].concat(q.choix.map(function (c) { return c.pq || ''; }), q.choix.map(function (c) { return c.t; }));
+      textes.forEach(function (x) { if (/undefined|NaN|null|  |\d\.\d/.test(x)) faute(d.id + ' : texte abîmé « ' + x + ' »'); if (x.length > 165) faute(d.id + ' : texte trop long (' + x.length + ') « ' + x + ' »'); if (/'/.test(x)) faute('apostrophe droite « ' + x + ' »'); });
+      // l'explication contient la bonne réponse quand c'est un nombre
+      var v = /^[\d,]+/.exec(q.choix[p < 0 ? 0 : p].t); if (v && v[0] !== '0' && d.id !== 'solides' && q.fin.split(/[^\d,]+/).map(function (x) { return x.replace(/,$/, ''); }).indexOf(v[0]) < 0) faute(d.id + ' : la réponse ' + v[0] + ' manque dans « ' + q.fin + ' »');
+    });
+  }
+});
+Object.keys(fautes).slice(0, 30).forEach(function (t) { dit(false, t + ' (' + fautes[t] + ' fois)'); });
+dit(!Object.keys(fautes).length, vues + ' questions refaites, ' + Object.keys(parQ).length + ' énoncés différents');
 console.log(soucis ? soucis + ' souci(s)' : 'Tout est faisable.');
 process.exit(soucis ? 1 : 0);

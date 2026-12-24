@@ -38,6 +38,14 @@
   function carre(x, y, c) { return [[x, y], [x + c, y], [x + c, y + c], [x, y + c]]; }
   function rect(x, y, l, h) { return [[x, y], [x + l, y], [x + l, y + h], [x, y + h]]; }
   var PETITS = {
+    // les figures de deux pièces, pour les plus petits
+    deuxRC: { nom: 'le rond et le carré', anim: 'saute', pieces: [{ n: 'rond', c: [1, 1], r: 1 }, { n: 'carre', p: carre(3.2, 0, 2) }] },
+    deuxTC: { nom: 'le triangle et le rond', anim: 'saute', pieces: [{ n: 'triangle', p: [[0, 2], [2.3, 2], [1.15, 0]] }, { n: 'rond', c: [4.4, 1], r: 1 }] },
+    deuxRR: { nom: 'le grand rond et le petit rond', anim: 'saute', pieces: [{ n: 'rond', c: [1.25, 1.25], r: 1.25 }, { n: 'rond', c: [4, 1.25], r: 0.62, petit: 1 }] },
+    voilier2: { nom: 'un bateau', anim: 'tangue', pieces: [{ n: 'rectangle', p: rect(0, 2.7, 4.4, 1.2) }, { n: 'triangle', p: [[2.1, 0], [2.1, 2.6], [4.2, 2.6]] }] },
+    glace2: { nom: 'une glace', anim: 'hoche', pieces: [{ n: 'triangle', p: [[0.9, 2.35], [3.1, 2.35], [2, 5.1]] }, { n: 'rond', c: [2, 1.25], r: 1.1 }] },
+    poisson2: { nom: 'un poisson', anim: 'nage', yeux: [[3.35, 1.2]], pieces: [{ n: 'rond', c: [2.6, 1.5], r: 1.5 }, { n: 'triangle', p: [[-0.3, 0.2], [-0.3, 2.8], [1.1, 1.5]] }] },
+    sapin2: { nom: 'un sapin', anim: 'hoche', pieces: [{ n: 'triangle', p: [[0, 3], [3.4, 3], [1.7, 0]] }, { n: 'carre', p: carre(1.1, 3, 1.2), petit: 1 }] },
     trous3: { nom: 'les trois formes', anim: 'saute', pieces: [
       { n: 'rond', c: [1, 1], r: 1 }, { n: 'carre', p: carre(2.9, 0, 2) }, { n: 'triangle', p: [[5.8, 2], [7.8, 2], [6.8, 0]] }] },
     trous4: { nom: 'les quatre formes', anim: 'saute', pieces: [

@@ -5,7 +5,7 @@
   'use strict';
   function un() { return { parmi: [].slice.call(arguments) }; }
   function ligne(pts) { return pts.map(function (p, i) { var q = pts[(i + 1) % pts.length]; return [p[0], p[1], q[0], q[1]]; }); }
-  var D = { ETAPES: { 4: ['Les formes', 'Les dessins', 'Les grands dessins'], 7: ['L’apprenti', 'Le compagnon', 'Le maître'] }, PAR_ETAPE: { 4: 4, 7: 9 } };
+  var D = { ETAPES: { 4: ['Les formes', 'Les dessins', 'Les grands dessins'], 7: ['L’apprenti', 'Le compagnon', 'Le maître'], 9: ['Miroirs et figures', 'Aires et périmètres', 'En relief'] }, PAR_ETAPE: { 4: 4, 7: 9, 9: 5 } };
 
   D[4] = [
     { type: 'puzzle', figure: 'trous3', dire: 'Voici un rond, un carré et un triangle. Glisse chaque forme dans son trou.', retiens: 'Le rond n’a pas de coin. Le triangle a trois coins, le carré en a quatre.' },
@@ -84,5 +84,48 @@
   var ORDRE = { 4: [0, 1, 3, 2, 4, 5, 6, 7, 8, 9, 10, 11], 7: [0, 1, 2, 3, 4, 5, 6, 15, 8, 9, 10, 11, 12, 13, 14, 17, 16, 20, 19, 7, 21, 18, 22, 23, 24, 25, 26] };
   [4, 7].forEach(function (a) { D[a].forEach(function (d, i) { d.memo = i; }); D[a] = ORDRE[a].map(function (i) { return D[a][i]; }); });
   D.ORDRE = ORDRE;
+
+  // Trois ans : les mêmes douze places, avec deux pièces, ou deux formes et une question. Tout est dit à voix haute.
+  D.PETIT = [
+    { type: 'puzzle', figure: 'deuxRC', dire: 'Un rond et un carré. Glisse chaque forme dans son trou.', retiens: 'Le rond n’a pas de coin.' },
+    { type: 'puzzle', figure: 'deuxTC', dire: 'Un triangle et un rond. Glisse chaque forme dans son trou.', retiens: 'Le triangle a des coins qui piquent.' },
+    { type: 'montre', dire: 'Regarde bien les deux formes.', retiens: 'Le rond roule, il n’a pas de coin.', etapes: [{ l: ['rond', 'carre'], bon: 'rond' }, { l: ['triangle', 'rond'], bon: 'rond' }] },
+    { type: 'puzzle', figure: 'maison', dire: 'Un triangle et un carré. Fais la maison !', retiens: 'Le toit est un triangle.' },
+    { type: 'puzzle', figure: 'deuxRR', dire: 'Un grand rond et un petit rond. Mets-les dans leur trou.', retiens: 'Grand ou petit, c’est toujours un rond.' },
+    { type: 'puzzle', figure: 'voilier2', dire: 'Un rectangle et un triangle. Fais le bateau !', retiens: 'La voile est un triangle.' },
+    { type: 'montre', dire: 'Regarde bien les deux formes.', retiens: 'Le carré a quatre coins.', etapes: [{ l: ['rond', 'carre'], bon: 'carre' }, { l: ['carre', 'triangle'], bon: 'carre' }] },
+    { type: 'puzzle', figure: 'glace2', dire: 'Miam, une glace ! Le triangle va en bas, le rond en haut.', retiens: 'La boule est un rond.' },
+    { type: 'montre', dire: 'Regarde bien les deux formes.', retiens: 'Le triangle a trois coins.', etapes: [{ l: ['triangle', 'carre'], bon: 'triangle' }, { l: ['rond', 'triangle'], bon: 'triangle' }] },
+    { type: 'puzzle', figure: 'poisson2', dire: 'Un rond et un triangle. Fais le poisson !', retiens: 'La queue du poisson est un triangle.' },
+    { type: 'puzzle', figure: 'sapin2', dire: 'Un triangle et un carré. Fais le sapin !', retiens: 'Le sapin est un triangle.' },
+    { type: 'montre', dire: 'Une grande forme et une petite forme.', retiens: 'Grand ou petit, un carré reste un carré.', etapes: [{ l: ['carre', 'carre petit'], bon: 'carre' }, { l: ['rond petit', 'rond'], bon: 'rond petit' }] }
+  ];
+  D.PETIT.forEach(function (d, i) { d.memo = D[4][i].memo; });
+
+  // De neuf à douze ans : quinze grands défis, dont les questions sont fabriquées dans grands.js.
+  D[9] = [
+    ['axes', 'Les axes de symétrie', 'Un axe de symétrie, c’est un pli : les deux moitiés se recouvrent.', 'Une figure peut avoir plusieurs axes de symétrie, ou aucun.'],
+    ['miroir', 'Le miroir', 'Chaque point et son image sont à la même distance du miroir.', 'Un point et son image sont à la même distance de l’axe, juste en face l’un de l’autre.'],
+    ['angles', 'Mesurer un angle', 'Un angle se mesure en degrés. L’angle droit mesure 90°.', 'Angle aigu : moins de 90°. Angle droit : 90°. Angle obtus : entre 90° et 180°.'],
+    ['famille', 'La famille des quadrilatères', 'Un quadrilatère a 4 côtés. Son nom dépend de ses côtés et de ses angles.', 'Le carré est à la fois un rectangle et un losange.'],
+    ['cercle', 'Le cercle', 'Tous les points d’un cercle sont à la même distance de son centre.', 'Le diamètre est le double du rayon. Le tour mesure environ 3,14 fois le diamètre.'],
+    ['rectangle', 'L’aire du rectangle', 'Un centimètre carré, 1 cm², est un carreau de 1 cm de côté.', 'Aire du rectangle : longueur × largeur.'],
+    ['comparer', 'Aire ou périmètre ?', 'L’aire est l’intérieur, le périmètre est le tour. Compare les deux figures.', 'L’aire et le périmètre ne varient pas ensemble : l’un peut changer sans l’autre.'],
+    ['decoupe', 'Découper pour mesurer', 'Pour une figure compliquée, découpe-la en figures simples.', 'On ajoute les aires des morceaux, on soustrait celle des trous.'],
+    ['triangle', 'L’aire du triangle', 'Un triangle prend la moitié d’un rectangle.', 'Aire du triangle : base × hauteur ÷ 2.'],
+    ['agrandir', 'Agrandir', 'Quand une figure grandit, son tour et son aire ne grandissent pas pareil.', 'Si on double les côtés, le périmètre double, mais l’aire est multipliée par 4.'],
+    ['solides', 'Faces, arêtes, sommets', 'Les traits en pointillé sont cachés derrière le solide.', 'Un cube a 6 faces, 12 arêtes et 8 sommets.'],
+    ['patron', 'Les patrons du cube', 'Un patron est un solide déplié, à plat. Il faut le replier dans sa tête.', 'Il existe 11 patrons différents du cube.'],
+    ['oppose', 'Face à face', 'Deux faces opposées d’un cube ne se touchent jamais.', 'Dans un patron, sur une rangée de 3 cases, la première et la troisième sont opposées.'],
+    ['volume', 'Le volume', 'Le volume, c’est la place que prend un solide. On le compte en petits cubes.', 'Volume du pavé droit : longueur × largeur × hauteur.'],
+    ['maitre', 'Le chef-d’œuvre', 'Cinq questions mélangées. Lis bien chaque figure.', 'Longueur en cm, aire en cm², volume en cm³ : l’unité dit ce que l’on mesure.']
+  ].map(function (x, i) { return { type: x[0] === 'miroir' ? 'miroir' : 'grand', id: x[0], titre: x[1], texte: x[2], retiens: x[3], memo: i }; });
+
+  // l'âge auquel chaque défi convient, dans l'ordre du jeu : ceux qui sont trop faciles pour le joueur sont ouverts d'avance
+  D.AGES = {
+    4: [3, 3, 3.4, 3.7, 4, 4, 4.3, 4.6, 5, 5, 5.3, 5.6],
+    7: [5.6, 5.8, 6, 6, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 7, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8, 8.1, 8.2, 8.3, 8.4],
+    9: [8.5, 8.7, 8.9, 9, 9.3, 9.3, 9.5, 9.8, 10, 10.2, 10.3, 10.6, 11.2, 11.4, 11.6]
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else racine.Defis = D;
 })(this);

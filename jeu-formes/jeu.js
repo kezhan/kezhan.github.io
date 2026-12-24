@@ -6,6 +6,7 @@
   'use strict';
   var G = window.Geo, F = window.Figures, S = window.Solutions, D = window.Defis, M = window.Mesures;
   var NS = 'http://www.w3.org/2000/svg';
+  var GRAINE = (/[?&]graine=(\d+)/.exec(location.search) || [])[1]; if (GRAINE) GRAINE = +GRAINE;      // ?graine=3 : toujours les mêmes grands défis (pour les essais)
   function $(id) { return document.getElementById(id); }
   function svg(nom, attrs, parent) {
     var e = document.createElementNS(NS, nom);
@@ -16,18 +17,26 @@
   function div(classe, parent) { var e = document.createElement('div'); e.className = classe; if (parent) parent.appendChild(e); return e; }
   function vider(e) { while (e.firstChild) e.removeChild(e.firstChild); }
   // la typographie française : une espace insécable avant ? ! : ; » et après «
-  function typo(t) { return String(t === undefined || t === null ? '' : t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/n° /g, 'n°\u00a0'); }
+  function typo(t) { return String(t === undefined || t === null ? '' : t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/n° /g, 'n°\u00a0').replace(/(\d) (cm|dm|m|L)(?![a-zà-ÿ])/g, '$1\u00a0$2'); }
   function ecrire(e, t) { e.textContent = typo(t); }
   var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ───────────── ce que le navigateur garde ───────────── */
-  var CLE = 'atelier-formes', memo = { son: true, 4: { etoiles: [] }, 7: { etoiles: [] } };
+  // l'âge exact du joueur, quand il y en a un : son cran choisit les figures de deux pièces, les défis déjà ouverts et les grands défis
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function defis(age) { return age === '4' && joueur() && cran() < 4 ? D.PETIT : D[age]; }
+  function avance(age) { return joueur() ? JR.avance(D.AGES[age]) : 0; }
+  // les grands défis : la seconde page de la porte des grands ; une fois commencés, ils restent
+  function grands() { return !!joueur() && (cran() >= 8.8 || memo[9].etoiles.some(Boolean) || memo[7].etoiles.filter(Boolean).length === D[7].length); }
+  var CLE = 'atelier-formes', memo = { son: true, 4: { etoiles: [] }, 7: { etoiles: [] }, 9: { etoiles: [] } };
   // une sauvegarde abîmée ne casse rien : on n'en garde que ce qui a la bonne forme
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
     if (lu && typeof lu === 'object') {
       memo.son = lu.son !== false;
-      ['4', '7'].forEach(function (a) {
+      ['4', '7', '9'].forEach(function (a) {
         var e = lu[a] && lu[a].etoiles;
         if (Array.isArray(e)) memo[a].etoiles = D[a].map(function (d, i) { return e[i] === 1 || e[i] === 2 || e[i] === 3 ? e[i] : 0; });
       });
@@ -35,9 +44,14 @@
   } catch (e) {}
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) {} }
   function note3(age, n) { return memo[age].etoiles[D[age][n].memo] || 0; }     // les étoiles du défi n (la sauvegarde garde la place d'origine)
-  function prochain(age) { var n = 0; while (n < D[age].length && note3(age, n)) n++; return Math.min(n, D[age].length - 1); }   // le premier défi pas encore réussi
+  function prochain(age) {      // le premier défi pas encore réussi, à partir de ceux qui conviennent au joueur
+    var n, d = avance(age);
+    for (n = d; n < D[age].length; n++) if (!note3(age, n)) return n;
+    for (n = 0; n < d; n++) if (!note3(age, n)) return n;
+    return D[age].length - 1;
+  }
   // jusqu'où c'est ouvert : autant de défis que de réussites, pour qu'une ancienne partie ne perde rien
-  function ouvert(age) { return Math.min(Math.max(prochain(age), memo[age].etoiles.filter(Boolean).length), D[age].length - 1); }
+  function ouvert(age) { return Math.min(Math.max(prochain(age), avance(age), memo[age].etoiles.filter(Boolean).length), D[age].length - 1); }
 
   /* ───────────── les sons (WebAudio) et la voix ───────────── */
   var ac = null;
@@ -67,10 +81,15 @@
     bravo: function () { [523, 659, 784, 1047].forEach(function (f, i) { note(f, 0.22, i * 0.11, 'triangle', 0.15); }); },
     fanfare: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { note(f, 0.26, i * 0.13, 'triangle', 0.15); }); }
   };
+  // les signes et les unités se disent en toutes lettres
+  function voix(t) {
+    return String(t).replace(/\u00a0/g, ' ').replace(/« \? »/g, 'point d’interrogation').replace(/cm²/g, 'centimètres carrés').replace(/cm³/g, 'centimètres cubes').replace(/dm³/g, 'décimètres cubes')
+      .replace(/(\d) cm\b/g, '$1 centimètres').replace(/(\d) dm\b/g, '$1 décimètre').replace(/(\d) m\b/g, '$1 mètres').replace(/°/g, ' degrés').replace(/ × /g, ' fois ').replace(/ ÷ /g, ' divisé par ').replace(/ − /g, ' moins ').replace(/ \+ /g, ' plus ').replace(/ = /g, ' égale ');
+  }
   // « suite » : la phrase attend la fin de celle qui est en train d'être dite, au lieu de la couper
   function dire(texte, suite) {
     if (!memo.son || !window.speechSynthesis || !texte) return;
-    try { if (!suite) speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {}
+    try { if (!suite) speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(voix(texte)); u.lang = 'fr-FR'; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {}
   }
   // Les 4 ans écoutent la consigne ; si rien ne peut la dire (pas de voix française, son coupé), elle s'affiche.
   var voixFr = false;
@@ -111,7 +130,7 @@
     $('plan').hidden = ecran === 'accueil' || ecran === 'carte';
     $('consigne').hidden = $('num').hidden = ecran !== 'jeu';
     $('redire').hidden = !window.speechSynthesis;
-    E.dit = ecran === 'accueil' ? 'L’atelier des formes. Tu as quatre ans ? Touche le bonhomme. Tu as sept ans ? Touche le renard.' : '';     // ce que redit le bouton pour réécouter, hors des défis
+    E.dit = ecran === 'accueil' ? joueur() ? 'L’atelier des formes. Touche la grande image pour commencer.' : 'L’atelier des formes. Tu as quatre ans ? Touche le bonhomme. Tu as sept ans ? Touche le renard.' : '';     // ce que redit le bouton pour réécouter, hors des défis
     $('pieces').className = '';
     heros.marche(ecran === 'accueil');
   }
@@ -551,13 +570,14 @@
   function reussi(phrase) {
     var age = E.age, n = E.n, d = E.defi, etoiles = E.erreurs + E.aides === 0 ? 3 : (E.erreurs + E.aides <= 3 ? 2 : 1);
     var avant = note3(age, n);
+    if (joueur() && !avant && age !== '9') JR.resultat(etoiles >= 2);      // les grands défis notent chaque question
     memo[age].etoiles[d.memo] = Math.max(avant, etoiles); garder();
     son.bravo();
     // une étape entière réussie : un paquet de cartes, une seule fois par étape
     var par = D.PAR_ETAPE[age], etape = Math.floor(n / par), finie = true, adresse = '';
-    for (var i = etape * par; i < (etape + 1) * par; i++) if (!note3(age, i)) finie = false;
+    for (var i = etape * par; i < (etape + 1) * par; i++) if (!note3(age, i) && i >= avance(age)) finie = false;
     if (finie && n === (etape + 1) * par - 1) {
-      try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(age, 'atelier-formes-' + age + '-etape-' + (etape + 1)) || ''; } catch (e) { adresse = ''; }
+      try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(age === '9' ? '7' : age, 'atelier-formes-' + age + '-etape-' + (etape + 1)) || ''; } catch (e) { adresse = ''; }
     }
     plusTard(function () {
       var b = $('bravo'), dernier = n === D[age].length - 1;
@@ -604,7 +624,7 @@
   function melanger(t) { for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
   function lancer(n) {
     toutArreter();
-    var age = E.age, d = D[age][n];
+    var age = E.age, d = defis(age)[n];
     E.n = n; E.defi = d; E.erreurs = E.aides = E.suite = 0; E.bloque = false; E.fini = false; E.choisie = null; E.montree = null; E.q = 0; E.pieces = []; E.slots = []; E.pret = false;
     d.quiz = !/^(puzzle|tangram|pavage)$/.test(d.type);
     d.guide = d.type === 'puzzle';
@@ -656,7 +676,7 @@
     function boiteVue(x0, y0, x1, y1, m) { fig.setAttribute('viewBox', [(x0 - m) * K, (y0 - m) * K, (x1 - x0 + 2 * m) * K, (y1 - y0 + 2 * m) * K].join(' ')); }
     function texte(x, y, t, parent, classe) { var e = svg('text', { x: x * K, y: y * K, 'class': classe || 'nombre', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, parent || fig); e.textContent = t; return e; }
     function pips() {
-      var o = $('pas'), n = (E.defi.etapes || E.defi.figures).length; vider(o);
+      var o = $('pas'), n = etat.liste.length; vider(o);
       for (var i = 0; i < n; i++) { var li = document.createElement('li'); li.className = i < E.q ? 'fait' : (i === E.q ? 'ici' : ''); o.appendChild(li); }
     }
     // montre les éléments un par un en comptant ; « seul » : un seul visible à la fois
@@ -703,14 +723,70 @@
     }
     function suivante() {
       E.q++; E.bloque = false;
-      if (E.q >= (E.defi.etapes || E.defi.figures).length) {
+      if (E.q >= etat.liste.length) {
         E.fini = true; pips(); fete(window.innerWidth / 2, window.innerHeight / 2);
         reussi({ compte: 'Tu sais compter les côtés et les sommets.', angles: 'Tu reconnais l’angle droit, même penché.', mesure: 'Tu sais mesurer sur le quadrillage.',
-          triangles: 'Aucun triangle ne t’échappe.', reproduire: 'Ta figure est la copie exacte du modèle.' }[E.defi.type]);
+          triangles: 'Aucun triangle ne t’échappe.', reproduire: 'Ta figure est la copie exacte du modèle.', montre: 'Tu connais bien les formes.', miroir: 'Tes images sont parfaites.', grand: 'Défi réussi : ' + String(E.defi.titre).charAt(0).toLowerCase() + String(E.defi.titre).slice(1).replace(/ \?$/, '') + '.' }[E.defi.type]);
         return;
       }
       etape();
     }
+
+    /* trois ans : deux formes, on touche celle qui est demandée */
+    var UNE = { rond: ['le rond', 'Il n’a pas de coin.'], carre: ['le carré', 'Il a quatre coins.'], triangle: ['le triangle', 'Il a trois coins.'] };
+    function montre(e) {
+      var tailles = /petit/.test(e.l.join(' ')), qui = function (k) { var p = k.split(' '); return tailles ? (p[1] ? 'le petit ' : 'le grand ') + UNE[p[0]][0].slice(3) : UNE[p[0]][0]; }, cadres = {};
+      var place = fig.getBoundingClientRect(), debout = place.height > place.width * 1.25;      // téléphone debout : l'une sous l'autre, en plus grand
+      boiteVue(0, 0, debout ? 3 : 6.4, debout ? 6.4 : 3, 0.1);
+      function eclairer() { cadres[e.bon].classList.add('ici'); }
+      e.l.forEach(function (k, i) {
+        var p = k.split(' '), cx = debout ? 1.5 : 1.5 + i * 3.4, cy = debout ? 1.5 + i * 3.4 : 1.5, r = p[1] ? 0.55 : 1.05, c = TEINTES_PETITS[p[0]][0], a = { fill: 'url(#bois-' + c + ')', stroke: melange(COUL[c], '#4a2200', 0.42), 'stroke-width': 8, 'stroke-linejoin': 'round', 'pointer-events': 'none' };
+        var h = cadres[k] = svg('rect', { x: (cx - 1.5) * K, y: (cy - 1.5) * K, width: 3 * K, height: 3 * K, rx: 40, 'class': 'cadre cible', 'data-forme': k, tabindex: 0, role: 'button', 'aria-label': qui(k) }, fig);
+        if (p[0] === 'rond') { a.cx = cx * K; a.cy = cy * K; a.r = r * K; svg('circle', a, fig); }
+        else { a.points = poly(p[0] === 'carre' ? [[cx - r, cy - r], [cx + r, cy - r], [cx + r, cy + r], [cx - r, cy + r]] : [[cx - r * 1.15, cy + r * .9], [cx + r * 1.15, cy + r * .9], [cx, cy - r * 1.1]]); svg('polygon', a, fig); }
+        function touche() {
+          if (E.bloque) return;
+          var t;
+          if (k === e.bon) { E.bloque = true; son.bon(); h.classList.add('bon'); t = 'Oui ! C’est ' + qui(k) + '.'; message(t); dire(t); plusTard(suivante, calme ? 300 : 1900); return; }
+          E.erreurs++; son.doux(); t = 'Ça, c’est ' + qui(k) + '. ' + (tailles ? '' : UNE[p[0]][1] + ' ') + 'Touche ' + qui(e.bon) + ' !'; message(t); dire(t); eclairer();
+        }
+        h.addEventListener('click', touche); h.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); touche(); } });
+      });
+      var q = 'Où est ' + qui(e.bon) + ' ? Touche-le.';
+      ecrire($('question'), q); vider($('reponses')); plusTard(function () { dire(q, true); }, E.q ? 100 : 500);
+      etat.indice = function () { if (E.bloque) return; E.aides++; son.aide(); eclairer(); var t = 'Regarde : ' + qui(e.bon) + ' est entouré.'; message(t); dire(t); };
+    }
+
+    /* de neuf à douze ans : une figure, une question, une explication pour chaque erreur */
+    function grand(e) {
+      var r = $('reponses'), faux = 0; vider(r); etat.montree = false; dessinerGrand();
+      ecrire($('question'), e.q);
+      function montrerTout() { etat.montree = true; window.DessinsGrands.montrer(fig); }
+      e.choix.forEach(function (c, i) {
+        var b = document.createElement('button'); b.type = 'button'; ecrire(b, c.t); b.setAttribute('data-i', i); if (c.t.length > 9) b.className = 'phrase'; r.appendChild(b);
+        b.addEventListener('click', function () {
+          if (E.bloque || b.disabled) return;
+          if (c.ok) {
+            E.bloque = true; b.classList.remove('appel'); b.classList.add('bon'); son.bon(); montrerTout(); message(e.fin);
+            if (joueur() && !note3(E.age, E.n)) JR.resultat(!faux && !etat.aidee);
+            r.querySelectorAll('button').forEach(function (x) { if (x !== b) x.parentNode.removeChild(x); });
+            var s = document.createElement('button'); s.type = 'button'; s.id = 'suite'; s.className = 'phrase'; s.textContent = 'Suite ➜'; r.appendChild(s); var fait = false;
+            s.addEventListener('click', function () { if (fait) return; fait = true; son.clic(); suivante(); }); s.focus({ preventScroll: true });
+          } else {
+            E.erreurs++; faux++; b.disabled = true; b.classList.add('essaye'); son.doux(); message(c.pq);
+            if (faux > 1) { montrerTout(); r.querySelector('[data-i="' + e.choix.map(function (x) { return !!x.ok; }).indexOf(true) + '"]').classList.add('appel'); }
+          }
+        });
+      });
+      etat.aidee = false;
+      etat.indice = function () {
+        if (E.bloque) return;
+        if (!etat.aidee) { etat.aidee = true; E.aides++; son.aide(); message(e.astuce); return; }
+        son.aide(); montrerTout(); message(e.fin); r.querySelector('[data-i="' + e.choix.map(function (x) { return !!x.ok; }).indexOf(true) + '"]').classList.add('appel');
+      };
+    }
+    function dessinerGrand() { var b = fig.getBoundingClientRect(); window.DessinsGrands.dessiner(fig, E.etape.fig, b.width > b.height * 1.15, etat.montree); }
+
     var poly = function (pts) { return pts.map(function (p) { return p[0] * K + ',' + p[1] * K; }).join(' '); };
 
     function compte(e) {
@@ -821,16 +897,18 @@
     }
 
     function reproduire(e) {
-      var W = e.taille[0] - 1, H = e.taille[1] - 1, cote = window.innerWidth - 2 * Z.planche.x > (window.innerHeight - Z.haut - Z.bas) * 0.95,       /* côte à côte si le cadre est plus large que haut, l'un sous l'autre sinon */ ox = cote ? W + 1.6 : 0, oy = cote ? 0 : H + 1.5;
-      var modele = M.pas(e.segs), faits = etat.faits || {}, choisi = null, depart = null, traits = svg('g', {}, null), fantome = svg('g', {}, null);
+      var W = e.taille[0] - 1, H = e.taille[1] - 1, cote = window.innerWidth - 2 * Z.planche.x > (window.innerHeight - Z.haut - Z.bas) * 0.95,       /* côte à côte si le cadre est plus large que haut, l'un sous l'autre sinon */ ox = e.miroir ? 0 : cote ? W + 1.6 : 0, oy = e.miroir ? 0 : cote ? 0 : H + 1.5;
+      var image = function (s) { var a = window.Grands.image(e.axe, [s[0], s[1]]), b = window.Grands.image(e.axe, [s[2], s[3]]); return a.concat(b); };
+      var modele = M.pas(e.miroir ? e.segs.map(image) : e.segs), donne = e.miroir ? M.pas(e.segs) : modele, faits = etat.faits || {}, choisi = null, depart = null, traits = svg('g', {}, null), fantome = svg('g', {}, null);
       etat.faits = faits;
       boiteVue(0, 0, W + ox, H + oy, 0.72);
-      [[0, 0, 'Le modèle'], [ox, oy, 'Ta figure']].forEach(function (o, k) {
+      (e.miroir ? [[0, 0, '']] : [[0, 0, 'Le modèle'], [ox, oy, 'Ta figure']]).forEach(function (o, k) {
         svg('rect', { x: (o[0] - 0.5) * K, y: (o[1] - 0.5) * K, width: (W + 1) * K, height: (H + 1) * K, rx: 26, 'class': k ? 'ardoise a-toi' : 'ardoise' }, fig);
         texte(o[0] + W / 2, o[1] - 0.62, o[2], fig, 'legende');
         for (var y = 0; y <= H; y++) for (var x = 0; x <= W; x++) svg('circle', { cx: (o[0] + x) * K, cy: (o[1] + y) * K, r: 7, 'class': 'clou' }, fig);
       });
-      Object.keys(modele).forEach(function (k) { var s = modele[k]; svg('line', { x1: s[0] * K, y1: s[1] * K, x2: s[2] * K, y2: s[3] * K, 'class': 'baguette' }, fig); });
+      if (e.miroir) { var ax = e.axe[0] === 'v' ? [e.axe[1], -0.5, e.axe[1], H + 0.5] : e.axe[0] === 'h' ? [-0.5, e.axe[1], W + 0.5, e.axe[1]] : [-0.45, -0.45, W + 0.45, H + 0.45]; svg('line', { x1: ax[0] * K, y1: ax[1] * K, x2: ax[2] * K, y2: ax[3] * K, 'class': 'gmiroir' }, fig); }
+      Object.keys(donne).forEach(function (k) { var s = donne[k]; svg('line', { x1: s[0] * K, y1: s[1] * K, x2: s[2] * K, y2: s[3] * K, 'class': 'baguette' }, fig); });
       fig.appendChild(fantome); fig.appendChild(traits);
       function redessine() {
         vider(traits);
@@ -843,16 +921,16 @@
         if (cles.every(function (k) { return modele[k]; })) {
           cles.forEach(function (k) { faits[k] = 1; }); son.toc(); E.suite = 0;
           var reste = Object.keys(modele).length - Object.keys(faits).length;
-          message(reste ? 'Bien ! Encore ' + reste + ' petit' + (reste > 1 ? 's' : '') + ' trait' + (reste > 1 ? 's' : '') + '.' : 'C’est exactement le modèle !');
+          message(reste ? 'Bien ! Encore ' + reste + ' petit' + (reste > 1 ? 's' : '') + ' trait' + (reste > 1 ? 's' : '') + '.' : e.miroir ? 'L’image est complète !' : 'C’est exactement le modèle !');
           redessine();
-          if (fini()) { E.bloque = true; choisi = null; redessine(); etat.faits = null; plusTard(suivante, 1200); }
+          if (fini()) { E.bloque = true; choisi = null; redessine(); etat.faits = null; if (e.miroir && joueur() && !note3(E.age, E.n)) JR.resultat(E.erreurs + E.aides - etat.avant <= 1); plusTard(suivante, 1200); }
           return true;
         }
         // le trait n'est pas sur le modèle : il s'efface doucement, et on dit pourquoi
         E.erreurs++; E.suite++; son.doux();
         var f = svg('line', { x1: (ox + a[0]) * K, y1: (oy + a[1]) * K, x2: (ox + b[0]) * K, y2: (oy + b[1]) * K, 'class': 'baguette faux' }, fantome);
         plusTard(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 900);
-        message('Ce trait n’est pas sur le modèle. Compte les points : pars du même point et arrive au même point.');
+        message(e.miroir ? 'Ce trait n’est pas sur l’image. Compte ' + (e.axe[0] === 'd' ? 'les carreaux en biais, bien en face, ' : 'les carreaux ') + 'jusqu’au miroir, puis autant de l’autre côté.' : 'Ce trait n’est pas sur le modèle. Compte les points : pars du même point et arrive au même point.');
         if (E.suite >= 2) { E.suite = 0; plusTard(function () { etat.indice(true); }, 950); }
         return false;
       }
@@ -869,15 +947,15 @@
         c.addEventListener('pointerup', function () { if (depart && (depart[0] !== x || depart[1] !== y) && !E.bloque && choisi && choisi[0] === depart[0] && choisi[1] === depart[1]) { tracer(depart, [x, y]); choisi = [x, y]; redessine(); } depart = null; });
         c.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); touche(); } });
       })(x, y);
-      $('question').textContent = typo('Reproduis le modèle : touche un point, puis un autre, pour tracer un trait.');
+      $('question').textContent = typo(e.miroir ? e.q : 'Reproduis le modèle : touche un point, puis un autre, pour tracer un trait.');
       vider($('reponses')); redessine();
       etat.indice = function (auto) {
         var reste = Object.keys(modele).filter(function (k) { return !faits[k]; });
         if (!reste.length || (E.bloque && !auto)) return;
-        if (!auto && astuce('Choisis un trait du modèle. Compte les points depuis le bord pour trouver où il commence, puis où il finit.')) return;
+        if (!auto && astuce(e.miroir ? 'Choisis un coin de la figure. Compte les carreaux jusqu’au miroir, puis autant de l’autre côté : c’est son image.' : 'Choisis un trait du modèle. Compte les points depuis le bord pour trouver où il commence, puis où il finit.')) return;
         if (!auto) E.aides++;
         var s = modele[reste[0]]; son.aide(); faits[reste[0]] = 1; choisi = [s[2], s[3]];
-        message('Un coup de main : regarde le trait qui vient d’apparaître. Sur le modèle, compte les points pour trouver où il commence et où il finit.');
+        message(e.miroir ? 'Un coup de main : regarde le trait qui vient d’apparaître, et compte les carreaux de chaque côté du miroir.' : 'Un coup de main : regarde le trait qui vient d’apparaître. Sur le modèle, compte les points pour trouver où il commence et où il finit.');
         redessine(); traits.lastChild && traits.querySelectorAll('line').forEach(function (l, i, tous) { if (i === tous.length - 1) l.classList.add('aide'); });
         if (fini()) { E.bloque = true; choisi = null; redessine(); etat.faits = null; plusTard(suivante, 1400); }
       };
@@ -908,25 +986,40 @@
       });
     }
     function etape() {
-      var d = E.defi, e = E.etape = etat.liste[E.q]; vider(fig); message(''); E.suite = 0; etat.astuce = false; pips();
+      var d = E.defi, e = E.etape = etat.liste[E.q]; vider(fig); message(''); E.suite = 0; etat.astuce = false; etat.avant = E.erreurs + E.aides; pips();
       $('quiz').setAttribute('data-type', d.type);
       if (d.type === 'compte') compte(e);
       else if (d.type === 'mesure') mesure(e);
       else if (d.type === 'triangles') triangles(e);
       else if (d.type === 'angles') angles(e);
+      else if (d.type === 'montre') montre(e);
+      else if (d.type === 'grand') grand(e);
       else reproduire(e);
     }
     return {
-      lancer: function () { etat.faits = null; etat.liste = tirer(E.defi); etape(); },
-      redessiner: function () { boite($('quiz'), { x: Z.planche.x, y: Z.haut, l: window.innerWidth - 2 * Z.planche.x, h: window.innerHeight - Z.haut - Z.bas }); if (E.defi.type === 'reproduire' && fig.firstChild && !E.bloque) etape(); },
+      lancer: function () { etat.faits = null; var d = E.defi; etat.liste = E.questions = d.id ? window.Grands.questions(d.id, GRAINE) : d.type === 'montre' ? d.etapes.map(function (q) { return { bon: q.bon, l: Math.random() < 0.5 ? q.l : q.l.slice().reverse() }; }) : tirer(d); etape(); },
+      redessiner: function () { boite($('quiz'), { x: Z.planche.x, y: Z.haut, l: window.innerWidth - 2 * Z.planche.x, h: window.innerHeight - Z.haut - Z.bas }); if (/^(reproduire|miroir|montre)$/.test(E.defi.type) && fig.firstChild && !E.bloque) { var av = etat.avant; etape(); etat.avant = av; } else if (E.defi.type === 'grand' && fig.firstChild) dessinerGrand(); },
       indice: function () { if (etat.indice && !E.fini) etat.indice(); }
     };
   })();
 
   /* ───────────── la carte des défis ───────────── */
   var carteNee = 0, vignettes = {};
+  var VIG = (function () {
+    var b = ' fill="' + COUL.jaune + '" stroke="#4a2c10" stroke-width="2.6" stroke-linejoin="round"', v = ' fill="none" stroke="#4a2c10" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"', r = ' fill="none" stroke="' + COUL.rouge + '" stroke-width="3" stroke-linecap="round"';
+    function p(d, s) { return '<path d="' + d + '"' + s + '/>'; }
+    return {
+      axes: p('M24 8 42 38H6z', b) + p('M24 3v42', r + ' stroke-dasharray="4 5"'), miroir: p('M20 10 8 18v14l12 6', v) + p('M28 10l12 8v14l-12 6', v + ' opacity=".45"') + p('M24 4v40', r),
+      angles: p('M6 36a18 18 0 0 1 36 0z', b) + p('M24 36 37 14', r), famille: p('M12 6h12v12H12z', b) + p('M36 4l8 9-8 9-8-9z', b) + p('M12 28h26l-6 14H6z', b),
+      cercle: '<circle cx="24" cy="24" r="18"' + b + '/>' + p('M24 24h18', r), rectangle: p('M5 12h38v24H5z', b) + p('M14.500 12v24M24 12v24M33.500 12v24M5 24h38', v + ' opacity=".6"'),
+      comparer: p('M4 14h16v20H4z', b) + p('M27 6h8v28h9v8H27z', b), decoupe: p('M7 6h14v20h20v16H7z', b) + p('M7 26h14', r + ' stroke-dasharray="4 5"'),
+      triangle: p('M5 10h38v28H5z', v) + p('M5 38 30 10l13 28z', b), agrandir: p('M4 30h12v12H4z', b) + p('M20 8h24v34H20z', b) + p('M8 22 16 10M16 10l-6 1M16 10l0 6', r),
+      solides: p('M24 5 42 32 24 43 6 34z', b) + p('M24 5v38', v), patron: p('M4 18h40v10H4zM14 8h10v30H14zM34 18v10', b), oppose: p('M7 17h22v22H7zM7 17l11-10h22L29 17M40 7v22L29 39', b) + p('M12 28h12', r),
+      volume: p('M6 18h22v22H6zM6 18l10-10h22L28 18M38 8v22L28 40M17 18v22M6 29h22', b), maitre: p('M24 4l6 13 14 2-10 10 3 14-13-7-13 7 3-14L4 19l14-2z', b)
+    };
+  })();
   function vignette(d, age) {      // dessinée une seule fois, puis recopiée
-    var k = age + '/' + D[age].indexOf(d);
+    var k = age + '/' + defis(age).indexOf(d) + (defis(age) === D.PETIT ? 'p' : '');
     if (!vignettes[k]) vignettes[k] = dessinerVignette(d, age);
     return vignettes[k].cloneNode(true);
   }
@@ -939,6 +1032,8 @@
         if (sl.rond) { a.cx = sl.c[0]; a.cy = sl.c[1]; a.r = sl.rond; svg('circle', a, g); } else { a.points = sl.pts.map(function (p) { return p.join(','); }).join(' '); svg('polygon', a, g); }
       });
     } else {
+      if (d.type === 'grand' || d.type === 'miroir') { s.innerHTML = VIG[d.id]; return s; }
+      if (d.type === 'montre') { var f0 = d.etapes[0].bon.split(' ')[0], c0 = { fill: COUL[TEINTES_PETITS[f0][0]], stroke: '#4a2c10', 'stroke-width': 3, 'stroke-linejoin': 'round' }; if (f0 === 'rond') { c0.cx = c0.cy = 24; c0.r = 17; svg('circle', c0, s); } else { c0.points = f0 === 'carre' ? '8,8 40,8 40,40 8,40' : '24,7 43,40 5,40'; svg('polygon', c0, s); } return s; }
       var dessins = { compte: 'M24 6 42 20 35 41H13L6 20z', angles: 'M9 8v31h31M9 27h12v12', mesure: 'M8 8h32v32H8zM8 24h32M24 8v32', triangles: 'M24 7 43 40H5zM24 7v33', reproduire: 'M10 38 24 10l14 28' };
       svg('path', { d: dessins[d.type], fill: d.type === 'compte' ? COUL.jaune : 'none', stroke: '#4a2c10', 'stroke-width': 3.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, s);
       if (d.type === 'reproduire') [[10, 38], [24, 10], [38, 38], [10, 10], [38, 10], [24, 38]].forEach(function (p) { svg('circle', { cx: p[0], cy: p[1], r: 3.2, fill: '#4a2c10' }, s); });
@@ -952,7 +1047,7 @@
     D.ETAPES[age].forEach(function (nom, e) {
       var bloc = div('etape', zone), h = document.createElement('h3'), ol = document.createElement('ol');
       h.textContent = 'Étape ' + (e + 1) + ' · ' + nom; bloc.appendChild(h); bloc.appendChild(ol);
-      D[age].slice(e * par, (e + 1) * par).forEach(function (d, k) {
+      defis(age).slice(e * par, (e + 1) * par).forEach(function (d, k) {
         var n = e * par + k, li = document.createElement('li'), b = document.createElement('button'), et = note3(age, n);
         b.type = 'button'; b.setAttribute('data-n', n);
         b.className = et ? 'fait' : (n === ici0 ? 'ici' : '');
@@ -965,7 +1060,8 @@
         li.appendChild(b); ol.appendChild(li);
       });
     });
-    document.body.setAttribute('data-age', age);
+    document.body.setAttribute('data-age', age === '9' ? '7' : age);
+    var autre = $('autrePage'); autre.hidden = !(age === '9' || age === '7' && grands()); autre.textContent = age === '9' ? 'Premiers défis' : 'Grands défis';
     montrer('carte'); carteNee = performance.now();
     E.dit = ou >= D[age].length ? 'Tous les défis sont réussis ! Touche un défi pour le refaire.' : age === '4' ? 'Touche le défi numéro ' + (ici0 + 1) + (calme ? ' !' : ', celui qui bouge !') : 'Touche le défi numéro ' + (ici0 + 1) + ' : ' + D[age][ici0].titre + '.';
     if (age === '4') dire(E.dit);
@@ -1011,7 +1107,9 @@
   }
 
   /* ───────────── les boutons ───────────── */
-  document.querySelectorAll('.age').forEach(function (b) { b.addEventListener('click', function () { E.age = b.getAttribute('data-age'); memo.age = E.age; garder(); son.clic(); carte(); }); });
+  document.querySelectorAll('.age').forEach(function (b) { b.addEventListener('click', function () { E.age = b.getAttribute('data-age'); memo.age = E.age; if (E.age === '7' && grands()) E.age = '9'; garder(); son.clic(); carte(); }); });
+  $('autrePage').addEventListener('click', function () { son.clic(); E.age = E.age === '9' ? '7' : '9'; carte(); });
+  if (cran() >= 8.8) document.querySelector('.age[data-age="7"] > span:last-child').textContent = 'Symétries, aires et patrons';
   $('changer').addEventListener('click', function () { son.clic(); toutArreter(); document.body.removeAttribute('data-age'); montrer('accueil'); });
   $('plan').addEventListener('click', function () { son.clic(); carte(); });
   $('finCarte').addEventListener('click', function () { son.clic(); carte(); });
@@ -1021,7 +1119,7 @@
     if (!E.defi) return;
     // pendant un défi : la consigne, puis l'explication ou la question du moment
     var aide = $('consigne').classList.contains('alerte') ? ' ' + $('texte').textContent : '';
-    dire(E.age === '4' ? E.defi.dire + aide : E.defi.titre + '. ' + E.defi.texte + aide + (E.defi.quiz ? ' ' + $('question').textContent + ' ' + $('message').textContent : ''));
+    dire(E.age === '4' ? E.defi.dire + aide + (E.defi.quiz ? ' ' + $('question').textContent : '') : E.defi.titre + '. ' + E.defi.texte + aide + (E.defi.quiz ? ' ' + $('question').textContent + ' ' + $('message').textContent : ''));
   });
   $('indice').addEventListener('click', function () { if (!E.defi || E.fini) return; if (E.defi.quiz) quiz.indice(); else { E.suite = 0; aider(null, true); } });
   $('retourner').addEventListener('click', retourner);
@@ -1032,7 +1130,7 @@
     son.clic();
     if (E.n >= D[E.age].length - 1) {
       toutArreter(); montrer('fin');
-      var finTexte = E.age === '4' ? 'Tu connais le rond, le carré, le triangle et le rectangle, et tu sais construire avec !' : 'Tangrams, pavages, angles droits, aires et périmètres : les formes n’ont plus de secret pour toi.';
+      var finTexte = E.age === '9' ? 'Axes, angles, aires, volumes et patrons : tu mesures et tu vois dans l’espace.' : E.age === '4' ? 'Tu connais le rond, le carré, le triangle et le rectangle, et tu sais construire avec !' : 'Tangrams, pavages, angles droits, aires et périmètres : les formes n’ont plus de secret pour toi.';
       var gagnees = memo[E.age].etoiles.reduce(function (x, y) { return x + (y || 0); }, 0);
       ecrire($('finTexte'), finTexte + ' Tu as gagné ' + gagnees + ' étoiles sur ' + 3 * D[E.age].length + '.');
       son.fanfare(); fete(window.innerWidth / 2, window.innerHeight / 2);
