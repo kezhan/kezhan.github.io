@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // node joueurs/verifier.js : la comptabilité, le changement de joueur et la détection des réussites, sans navigateur. Code 1 à la moindre erreur.
 'use strict';
-var fs = require('fs'), path = require('path'), vm = require('vm'), R = path.join(__dirname, '..'), n = 0, ko = 0;
+var fs = require('fs'), path = require('path'), vm = require('vm'), X = require('./outils/recalcul.js'), R = path.join(__dirname, '..'), n = 0, ko = 0;
 function ok(v, t) { n++; if (!v) { ko++; console.log('✗ ' + t); } }
 function page(chemin, donnees, cookies) {
   function Storage() { } var m = donnees || new Map(), S = new Storage();
@@ -49,7 +49,7 @@ f.avance(20000); f.J.mission(true); f.files(); ok(f.J.compte(a.id).solde === bas
   for (var i = 0, t = 0, d = 0; i < 30; i++) { d = rep(s7, 45, '+', 56, true); t += d; } ok(d === 0 && t < 20, 'un calcul maîtrisé finit par ne plus rien rapporter (' + t + ')'); ok(rep(s7, 45, '+', 56, false) === -3, 'et s’y tromper coûte 3'); for (i = 0, t = 0; i < 10; i++) t += rep(s7, 45, '+', 56, true); ok(t === 0, 'se tromper exprès ne fait rien regagner');
   w.avance(864e5 * 60); ok(rep(s7, 45, '+', 56, true) > 0, 'deux mois après, réviser rapporte un peu'); ok(C.noter(s7, 'fois69', true, 0, 'z').points > 0 && C.noter(s7, 'fois69', true, 0, 'z').points === 0, 'la même question ne paie pas deux fois');
   var avant = J.compte(s7).solde, r = C.solder(s7), c = J.compte(s7); ok(c.solde === avant + r.gagne - r.perdu && c.juste && r.perdu > 0 && c.faute === r.perdu, 'la série entre au livre en deux lignes'); ok(C.solder(s7).total === 0, 'une seule fois');
-  C.SAVOIRS.forEach(function (s) { ok(s.avant.every(function (a) { return C.SAVOIRS.some(function (y) { return y.id === a && y.age <= s.age; }); }), s.id + ' : savoirs d’avant'); for (var k = 0; k < 150; k++) { var q = C.habiller(s.id, s.tire()), v = q.o === '+' ? q.a + q.b : q.o === '−' ? q.a - q.b : q.o === '×' ? q.a * q.b : q.o === '÷' ? q.a / q.b : q.bon; if (!isFinite(q.bon) || Math.abs(v - q.bon) > 1e-6 || !q.aide || q.aide.indexOf(C.fr(q.bon)) < 0 || q.bon < 0 && s.id !== 'negatif' || (q.bon % 1 && !/decimal/.test(s.id))) { ok(false, s.id + ' : ' + q.texte + ' → ' + q.bon + ' / ' + q.aide); break; } } });
+  C.SAVOIRS.forEach(function (s) { ok(s.avant.every(function (a) { return C.SAVOIRS.some(function (y) { return y.id === a && y.age <= s.age; }); }), s.id + ' : savoirs d’avant'); for (var k = 0; k < 400; k++) { var q = C.habiller(s.id, s.tire()), v = q.o === '+' ? q.a + q.b : q.o === '−' ? q.a - q.b : q.o === '×' ? q.a * q.b : q.o === '÷' ? q.a / q.b : q.bon; if (!isFinite(q.bon) || Math.abs(v - q.bon) > 1e-6 || !q.aide || q.aide.indexOf(q.rep) < 0 || X.juger(q) !== true || !X.tapable(q) || !X.lisible(q.oral.replace(/ \?$/, '')) || !X.lisible(C.parler(q.aide))) { ok(false, s.id + ' : ' + q.texte + ' ' + q.suite + ' → ' + q.rep + ' / ' + q.aide + ' / ' + q.oral + ' / ' + C.parler(q.aide)); break; } } });
   [s4, s7, s10].forEach(function (id) { for (var k = 0, vus = {}; k < 200; k++) { var q = C.suivante(id); vus[q.savoir] = 1; C.repondre(id, q, k % 7 !== 0, 6000); } ok(Object.keys(vus).length > 8 && J.compte(id).juste, 'questions variées et de plus en plus dures'); C.solder(id); });
 })();
 // 6. les jeux : le fichier est chargé partout, et chaque clé est connue

@@ -25,20 +25,16 @@ function joueur(age) {
   var w = { localStorage: s, Storage: Storage, Date: Date, Math: Math, JSON: JSON, console: console, setTimeout: function () {}, clearTimeout: function () {}, location: { pathname: '/jeu-3d-sentier/', protocol: 'http:', search: '', href: 'http://x/jeu-3d-sentier/' }, navigator: {}, addEventListener: function () {}, document: { cookie: '', readyState: 'complete', addEventListener: function () {}, querySelector: function () { return null; }, querySelectorAll: function () { return []; }, getElementById: function () { return null; }, createElement: el, documentElement: el(), head: el(), body: el() } };
   w.window = w; vm.createContext(w); ['joueurs.js', 'calcul.js'].forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(D, '../joueurs', f), 'utf8'), w); }); return w;
 }
-function calcule(q) {      // la réponse, retrouvée depuis le texte affiché
-  var t = q.texte.replace(/[\s\u202f\u00a0]/g, '').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/,(?=\d)/g, '.');
-  if (/=/.test(t) && /\?/.test(t)) { var c = t.split('='); return /^[-\d.+*/?()]+$/.test(t.replace('=', '')) ? { trou: c } : null; }
-  return /^[-\d.+*/()]+$/.test(t) && /[+*/-]/.test(t.slice(1)) ? { valeur: Function('return ' + t.replace(/([+*/-])(-\d+(?:\.\d+)?)/g, '$1($2)'))() } : null;
-}
+var X = require('../joueurs/outils/recalcul.js');      // la réponse, retrouvée depuis le texte affiché, par un autre calcul
 var retrouves = 0, vus = 0;
 [3, 5, 7, 9, 12].forEach(function (age) {
   var w = joueur(age), J = w.Joueurs, C = w.Calcul, premiers = 0, derniers = 0;
   for (var e = 0; e < 12; e++) {
     var avant = J.compte('jessai').solde, plus = 0, moins = 0;
     for (var i = 0; i < 10; i++) {
-      var q = C.suivante('jessai'), c = calcule(q), faux = i === 4 && e % 3 === 0; vus++;
+      var q = C.suivante('jessai'), c = X.juger(q), faux = i === 4 && e % 3 === 0; vus++;
       ok(q.texte && q.oral && q.aide && isFinite(q.bon), age + ' ans : question incomplète ' + JSON.stringify(q));
-      if (c) { retrouves++; if ('valeur' in c) ok(Math.abs(c.valeur - q.bon) < 1e-9, age + ' ans : ' + q.texte + ' donne ' + c.valeur + ', pas ' + q.bon); else { var g = c.trou.map(function (x) { return Function('return ' + x.replace('?', '(' + q.bon + ')'))(); }); ok(Math.abs(g[0] - g[1]) < 1e-9, age + ' ans : ' + q.texte + ' avec ' + q.bon); } }
+      if (c !== null) { retrouves++; ok(c, age + ' ans : ' + q.texte + ' ' + q.suite + ' ne donne pas ' + q.bon); }
       var r = C.repondre('jessai', q, !faux, 3000);
       if (faux) { ok(r.points <= 0 && r.points >= (age < 6 ? -1 : -3), age + ' ans : une erreur donne ' + r.points); moins -= r.points; } else { ok(r.points === q.gain, age + ' ans : annoncé ' + q.gain + ', donné ' + r.points); plus += r.points; }
     }
@@ -50,5 +46,5 @@ var retrouves = 0, vus = 0;
 var w7 = joueur(9); for (var i = 0; i < 40; i++) { w7.Calcul.dit(6, '+', 5, true, 1500); w7.Calcul.dit(6, '+', 3, true, 1500); }
 var a = w7.Calcul.habiller(w7.Calcul.classer(6, '+', 5), { a: 6, o: '+', b: 5 }), b = w7.Calcul.repondre('jessai', a, true, 1500); ok(b.points === 0, '6 + 5 déjà su ne doit plus rien rapporter : ' + b.points);
 var f = w7.Calcul.repondre('jessai', w7.Calcul.habiller(w7.Calcul.classer(6, '+', 5), { a: 6, o: '+', b: 5 }), false, 1500); ok(f.points < 0, '6 + 5 faux quand on le sait doit coûter : ' + f.points);
-ok(retrouves > vus / 3, 'réponses retrouvées par un autre calcul : ' + retrouves + ' sur ' + vus);
+ok(retrouves === vus, 'réponses retrouvées par un autre calcul : ' + retrouves + ' sur ' + vus);
 console.log(n + ' contrôles (' + retrouves + ' réponses recalculées sur ' + vus + '), ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);

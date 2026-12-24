@@ -13,7 +13,7 @@ const son = { touche: () => note(520, 0, 0.07, 'triangle', 0.08), bon: k => { [5
 const parole = () => { try { return window.speechSynthesis; } catch (e) { return null; } };
 function dire(t, toujours) {
   dernierDit = t; const s = parole(); if (!s || muet || !window.SpeechSynthesisUtterance || !(petit || toujours)) return;
-  try { s.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/ − /g, ' moins ').replace(/−/g, 'moins ').replace(/ × /g, ' fois ').replace(/ ÷ /g, ' divisé par ').replace(/ = /g, ' égale ').replace(/\u202f/g, '')), v = s.getVoices().filter(x => /^fr/i.test(x.lang)); u.lang = 'fr-FR'; u.rate = 0.95; if (v[0]) u.voice = v[0]; s.speak(u); } catch (e) { /* pas de voix */ }
+  try { s.cancel(); const u = new SpeechSynthesisUtterance(C ? C.parler(t) : t), v = s.getVoices().filter(x => /^fr/i.test(x.lang)); u.lang = 'fr-FR'; u.rate = 0.95; if (v[0]) u.voice = v[0]; s.speak(u); } catch (e) { /* pas de voix */ }
 }
 function taire() { const s = parole(); if (s) s.cancel(); }
 
@@ -33,32 +33,46 @@ function poser() {
   $('pas').children[n].className = 'ici'; $('aide').hidden = true; $('suite').hidden = true;
   $('vaut').textContent = q.gain ? 'Vaut ' + pts(q.gain) : 'Déjà su : 0 point'; if (petit) $('vaut').textContent = q.gain ? '+' + q.gain : '';
   $('etoiles').hidden = !q.compte; if (q.compte) $('etoiles').innerHTML = ETOILE.repeat(q.compte);
-  $('question').classList.toggle('long', q.texte.length > 13); affiche();
-  const choix = q.petit || petit; $('choix').hidden = !choix; $('clavier').hidden = choix; if (choix) cartes(); else touches();
+  const long = (q.texte + q.suite).length; $('question').classList.toggle('long', long > 12); $('question').classList.toggle('phrase', long > 34); affiche();
+  // un petit qui sait déjà les décimaux ou les négatifs a le clavier
+  const choix = q.petit || (petit && Number.isInteger(q.bon) && q.bon >= 0); $('choix').hidden = !choix; $('clavier').hidden = choix; if (choix) cartes(); else touches();
   if (monde) { monde.poser(ile, etape * SERIE + SERIE); monde.semer(ile + 1, q.gain); }
   ajuster(); debut = performance.now(); dire(q.oral);
 }
+// un texte de calcul dans la page : les fractions en deux étages, les puissances en haut ; trou remplace le « ? »
+function ecrire(e, texte, trou) {
+  const bout = (balise, x) => { const n = document.createElement(balise); if (x !== undefined) n.textContent = x; return n; }; let i = 0;
+  for (const m of texte.matchAll(/(\d+|\?)\/(\d+)|([⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ]+)|\?/g)) {
+    if (!trou && m[0] === '?') continue; e.append(texte.slice(i, m.index)); i = m.index + m[0].length;
+    if (m[2]) { const f = bout('span'), h = bout('span', m[1] === '?' ? '' : m[1]); if (m[1] === '?') h.append(trou); f.className = 'frac'; f.append(h, bout('i', '/'), bout('span', m[2])); e.append(f); }
+    else if (m[3]) e.append(bout('sup', [...m[3]].map(c => c === '⁻' ? '−' : c === 'ⁿ' ? 'n' : '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join(''))); else e.append(trou);
+  }
+  e.append(texte.slice(i));
+}
 function affiche(etat) {
   const e = $('question'), v = saisie === '' ? '?' : saisie.replace('-', '−'); e.textContent = '';
-  const trou = document.createElement('b'); trou.textContent = v; if (etat) trou.className = etat;
+  const trou = document.createElement('b'); if (saisie === '') trou.textContent = v; else ecrire(trou, v); if (etat) trou.className = etat;
   if (q.compte) { e.textContent = q.texte; return; }
-  if (/ \? /.test(q.texte)) { const m = q.texte.split(' ? '); e.append(m[0] + ' ', trou, ' ' + m[1]); } else if (/puis \?$/.test(q.texte)) e.append(q.texte.replace('?', ''), trou); else e.append(q.texte + ' = ', trou);
+  if (q.trou || / \? /.test(q.texte) || /puis \?$/.test(q.texte)) { ecrire(e, q.texte, trou); return; }
+  if (!q.suite) { ecrire(e, q.texte + ' = '); e.append(trou); return; }
+  const l = document.createElement('span'); l.className = 'suite'; ecrire(l, q.suite); l.append(trou, q.unite ? ' ' + q.unite : ''); ecrire(e, q.texte); e.append(l);
 }
 function touches() {
-  const c = $('clavier'); c.textContent = ''; const l = '1234567890'.split(''); if (/decimal/.test(q.savoir)) l.push(','); if (q.savoir === 'negatif') l.push('−');
-  l.concat('⌫', 'OK').forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (t === 'OK') { b.className = 'ok'; b.style.gridColumn = 'span ' + (14 - l.length); } if (t === '⌫') b.setAttribute('aria-label', 'Effacer'); b.onclick = () => taper(t); c.append(b); });
+  const c = $('clavier'); c.textContent = ''; const l = '1234567890'.split(''); l.push(...q.touches);
+  l.concat('⌫', 'OK').forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (t === 'OK') { b.className = 'ok'; b.style.gridColumn = 'span ' + (14 - l.length); } const nom = { '⌫': 'Effacer', ',': 'Virgule', '−': 'Moins', '/': 'Barre de fraction' }[t]; if (nom) b.setAttribute('aria-label', nom); b.onclick = () => taper(t); c.append(b); });
 }
 function cartes() {
   const c = $('choix'), l = new Set([q.bon]); c.textContent = ''; for (const d of [1, -1, 2, -2, 3, -3, 4].sort(() => Math.random() - 0.5)) if (l.size < 4 && q.bon + d >= 0) l.add(q.bon + d);
-  [...l].sort((a, b) => a - b).forEach(v => { const b = document.createElement('button'); b.type = 'button'; b.textContent = v; b.dataset.v = v; b.onclick = () => repondre(v, b); c.append(b); });
+  [...l].sort((a, b) => a - b).forEach(v => { const b = document.createElement('button'); b.type = 'button'; b.textContent = C.fr(v); b.dataset.v = v; b.onclick = () => repondre(v, b); c.append(b); });
 }
+function valeur(s) { const [h, b] = s.replace(',', '.').split('/'); return h === '' || b === '' ? NaN : b === undefined ? +h : +h / +b; }      // « 3/ » ou « 3/0 » : pas encore une réponse
 function taper(t) {
   if (phase !== 'cherche' && phase !== 'refait') return; son.touche();
-  if (t === '⌫') saisie = saisie.slice(0, -1); else if (t === 'OK') { const v = parseFloat(saisie.replace(',', '.').replace('−', '-')); if (isFinite(v)) repondre(v); return; }
-  else if (t === '−') saisie = saisie.charAt(0) === '-' ? saisie.slice(1) : '-' + saisie; else if (t === ',') { if (saisie && !/,/.test(saisie)) saisie += ','; } else if (saisie.length < 7) saisie = (saisie === '0' ? '' : saisie) + t;
+  if (t === '⌫') saisie = saisie.slice(0, -1); else if (t === 'OK') { const v = valeur(saisie); if (isFinite(v)) repondre(v); return; }
+  else if (t === '−') saisie = saisie.charAt(0) === '-' ? saisie.slice(1) : '-' + saisie; else if (t === ',' || t === '/') { if (/\d$/.test(saisie) && !/[,/]/.test(saisie)) saisie += t; } else if (saisie.length < 8) saisie = (saisie === '0' ? '' : saisie) + t;
   affiche();
 }
-addEventListener('keydown', e => { if (document.body.dataset.ecran !== 'jeu' || e.ctrlKey || e.metaKey || e.altKey) return; if (phase === 'suite' && e.key === 'Enter' && document.activeElement !== $('suite')) { e.preventDefault(); $('suite').click(); return; } if ($('clavier').hidden) { const b = $('choix').querySelector('[data-v="' + e.key + '"]'); if (b) b.click(); return; } const t = /^\d$/.test(e.key) ? e.key : { Backspace: '⌫', Enter: 'OK', ',': ',', '.': ',', '-': '−' }[e.key]; if (t && (!/[,−]/.test(t) || $('clavier').textContent.includes(t))) { e.preventDefault(); taper(t); } });
+addEventListener('keydown', e => { if (document.body.dataset.ecran !== 'jeu' || e.ctrlKey || e.metaKey || e.altKey) return; if (phase === 'suite' && e.key === 'Enter' && document.activeElement !== $('suite')) { e.preventDefault(); $('suite').click(); return; } if ($('clavier').hidden) { const b = $('choix').querySelector('[data-v="' + e.key + '"]'); if (b) b.click(); return; } const t = /^\d$/.test(e.key) ? e.key : { Backspace: '⌫', Enter: 'OK', ',': ',', '.': ',', '-': '−', '/': '/' }[e.key]; if (t && (!/[,−/]/.test(t) || $('clavier').textContent.includes(t))) { e.preventDefault(); taper(t); } });
 
 async function repondre(v, bouton) {
   const juste = Math.abs(v - q.bon) < 1e-9, moment = gen;
@@ -76,7 +90,7 @@ async function repondre(v, bouton) {
   if (r.points) { perdu -= r.points; if (J.compte(moi.id).solde + gagne - perdu < 0) perdu = J.compte(moi.id).solde + gagne; envol(r.points); bourse(); }
   if (bouton) bouton.classList.add('non'); else affiche('non');
   $('vaut').textContent = petit ? '' : r.points ? pts(r.points).replace('-', '−') : 'Rien de perdu';
-  $('aide').textContent = petit && q.compte ? 'Compte encore, en touchant les étoiles.' : q.aide; $('aide').hidden = false; ajuster(); dire((petit ? 'Pas tout à fait. ' : '') + $('aide').textContent);
+  const aide = petit && q.compte ? 'Compte encore, en touchant les étoiles.' : q.aide; $('aide').textContent = ''; ecrire($('aide'), aide); $('aide').hidden = false; ajuster(); dire((petit ? 'Pas tout à fait. ' : '') + aide);
   if (!bouton) { await attendre(1100); if (moment !== gen) return; saisie = ''; affiche(); } phase = 'refait';      // on refait le même calcul, sans points, avant d'avancer
 }
 async function avancer(points, moment) {
@@ -88,7 +102,7 @@ function finir() {
   phase = 'fin'; const r = C.solder(moi.id); gagne = perdu = 0; bourse(); const s = J.compte(moi.id).solde;
   $('finTitre').textContent = justes === SERIE ? 'Sans faute, ' + moi.nom + ' !' : justes >= 7 ? 'Bravo, ' + moi.nom + ' !' : 'Étape finie, ' + moi.nom + ' !';
   $('comptes').innerHTML = '<div><b>' + justes + ' / ' + SERIE + '</b>justes</div><div><b class="gain">+' + r.gagne + '</b>gagnés</div><div><b class="perte">−' + r.perdu + '</b>perdus</div>';
-  const niv = J.niveau(J.compte(moi.id).gagne); $('appris').textContent = (sus.length ? 'Maintenant, tu sais : ' + sus.join(', ').toLowerCase() + '. ' : '') + 'Tu as ' + pts(s) + '.' + (niv.suivant ? ' Encore ' + niv.suivant.reste + ' à gagner pour ' + niv.suivant.nom + '.' : '');
+  const niv = J.niveau(J.compte(moi.id).gagne); $('appris').textContent = (sus.length ? 'Maintenant, tu sais : ' + sus.map(x => x.charAt(0).toLowerCase() + x.slice(1)).join(', ') + '. ' : '') + 'Tu as ' + pts(s) + '.' + (niv.suivant ? ' Encore ' + niv.suivant.reste + ' à gagner pour ' + niv.suivant.nom + '.' : '');
   ecran('fin'); son.fete(); dire($('finTitre').textContent + ' ' + $('appris').textContent); if (monde) { monde.coffre(true); monde.perso.jouer('danse'); } $('encore').focus({ preventScroll: true });
 }
 function partir() {
@@ -96,7 +110,7 @@ function partir() {
   if (monde) { monde.coffre(false); monde.effacer(); monde.habiller(etape); } poser();
 }
 $('jouer').onclick = () => { note(1, 0, 0.01); partir(); }; $('encore').onclick = () => { etape++; partir(); };
-$('redire').onclick = () => { const m = muet; muet = false; dire(phase === 'refait' ? $('aide').textContent : phase === 'cherche' ? q.oral : dernierDit, true); muet = m; };
+$('redire').onclick = () => { const m = muet; muet = false; dire(phase === 'refait' ? dernierDit : phase === 'cherche' ? q.oral : dernierDit, true); muet = m; };
 $('son').setAttribute('aria-pressed', String(!muet)); $('son').onclick = () => { muet = !muet; $('son').setAttribute('aria-pressed', String(!muet)); if (muet) taire(); try { localStorage.setItem('sentier-calculs-muet', muet ? '1' : '0'); } catch (e) { /* sans mémoire */ } };
 $('etoiles').onclick = e => { const s = e.target.closest('svg'); if (s) { const k = [...$('etoiles').children].indexOf(s) + 1; s.style.opacity = 0.55; son.touche(); dire(String(k)); } };
 addEventListener('pagehide', taire); document.addEventListener('visibilitychange', () => { if (document.hidden) { taire(); if (audio) audio.suspend(); } }); addEventListener('resize', ajuster);
