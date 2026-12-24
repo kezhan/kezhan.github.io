@@ -42,6 +42,7 @@ h1,h2,h3{font-family:var(--display); margin:0; text-wrap:balance; line-height:1.
 /* header */
 .vers-jeux{flex:none; display:inline-flex; align-items:center; min-height:44px; padding:0 14px; background:var(--paper); color:var(--ink); font-weight:800; font-size:16px; text-decoration:none; white-space:nowrap}
 body:has(#home[hidden]) .vers-jeux{display:none}   /* pendant un jeu, le bouton du jeu ramène à l'île */
+@media (min-width:960px) and (max-width:1120px){ .top:has(~ #home:not([hidden])){gap:10px} .top:has(~ #home:not([hidden])) .brand h1{font-size:32px} }   /* tablette : tout l'en-tête sur une ligne */
 .top{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
 .brand{display:flex; align-items:center; gap:10px}
 .brand h1{font-size:clamp(28px,6vw,44px); color:#fff; text-shadow:3px 3px 0 var(--ink); letter-spacing:.5px}
