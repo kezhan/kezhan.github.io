@@ -49,7 +49,7 @@
   D[4] = [
     { type: 'trouve', titre: 'Qui est qui ?', parmi: ['K', 'R', 'B'], fois: 2, choix: 3,
       retiens: 'Le roi porte une couronne avec une croix. La tour ressemble à un château. Le fou a un chapeau pointu.' },
-    { type: 'solo', but: 'etoiles', piece: 'R', titre: 'La tour', dit: 'La tour va tout droit. Attrape les étoiles !',
+    { type: 'solo', but: 'etoiles', piece: 'R', titre: 'La tour', dit: 'La tour va tout droit. Touche les étoiles qui bougent, ou les ronds !',
       retiens: 'La tour va tout droit : en avant, en arrière ou sur les côtés.',
       plateaux: [['...*', '....', '....', 'R..*'], ['*..*', '....', '....', 'R...'], ['*...', '....', '....', 'R..*']] },
     { type: 'solo', but: 'etoiles', piece: 'R', titre: 'La tour', dit: 'Attrape les trois étoiles avec la tour !',
@@ -68,7 +68,7 @@
       plateaux: [['*...*', '.....', '.....', '.....', 'B...*'], ['..*..', '.....', '*...*', '.....', 'B....']] },
     { type: 'solo', but: 'etoiles', piece: 'B', titre: 'Le fou', dit: 'Le fou ne saute pas par-dessus les rochers. Attrape les étoiles !',
       retiens: 'Le fou non plus ne saute pas par-dessus un obstacle.',
-      plateaux: [['..*..', '.#...', '*...*', '...#.', '..B..'], ['*...*', '.....', '..#..', '.....', 'B...*']] },
+      plateaux: [['..*..', '.#...', '*...*', '...#.', '..B..'], ['..*..', '.#...', '....*', '.....', '*.B..']] },
     { type: 'solo', but: 'etoiles', piece: 'K', titre: 'Le roi', dit: 'Le roi avance d’une seule case. Attrape les étoiles !',
       retiens: 'Le roi avance d’une seule case, dans tous les sens.',
       plateaux: [['..*.', '....', '.*..', 'K...'], ['...*', '.*..', '....', 'K...'], ['.*..', '....', '..*.', 'K...']] },
