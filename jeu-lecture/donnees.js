@@ -43,7 +43,7 @@
   var VOYELLES = ['a', 'i', 'o', 'u', 'é'], CONSONNES = ['m', 'l', 's', 'r', 'p', 't', 'f', 'v', 'b', 'n'];
   // quelques syllabes que la voix lirait de travers quand elles sont seules
   var PRONONCE = { bot: 'beau', teau: 'tôt', 'sée': 'zé', mai: 'mè', son: 'zon', ris: 'ri', dis: 'di', nard: 'nar', pin: 'pain', 'gâ': 'ga', lo: 'l’eau', mo: 'mot', nas: 'nasse',
-    phant: 'fan', llon: 'yon', lon: 'long', cham: 'chan', net: 'nè', gloo: 'glou', 'pée': 'pé', tue: 'tu', leil: 'leille', os: 'osse', sac: 'sac', lat: 'la', pho: 'faux', con: 'con', re: 'reu', te: 'teu', ne: 'neu', me: 'meu', rot: 'ro', ve: 'veu' };
+    phant: 'fan', llon: 'yon', lon: 'long', bal: 'ba', cham: 'chan', net: 'nè', gloo: 'glou', 'pée': 'pé', tue: 'tu', leil: 'leille', os: 'osse', sac: 'sac', lat: 'la', pho: 'faux', con: 'con', re: 'reu', te: 'teu', ne: 'neu', me: 'meu', che: 'cheu', ge: 'jeu', ble: 'bleu', rot: 'ro', ve: 'veu' };
   function prononce(s) { return PRONONCE[s] || s; }
   function acc(s) { return '{' + s + '}'; }   // {lo} : une syllabe, dite « l'eau » par la voix et écrite « lo » à l'écran
   function parle(t) { return String(t).replace(/\{([^}]+)\}/g, function (m, x) { return prononce(x); }).replace(/\[([a-zé]+)\]/g, function (m, s) { return SONS[s] ? SONS[s][0] : s; }).replace(/[«»]/g, ''); }
@@ -205,13 +205,13 @@
     ['vache', 'ch', ['gn', 'ph', 'v'], 'Elle donne du lait.', 'vache'], ['champignon', 'gn', ['ch', 'ph', 'qu'], 'Il pousse dans la forêt.'], ['montagne', 'gn', ['ch', 'ill', 'ph'], 'Plus haute qu’une colline.'],
     ['papillon', 'ill', ['gn', 'ch', 'v'], 'Il vole de fleur en fleur.', 'papillon'], ['grenouille', 'ill', ['ch', 'gn', 'ph'], 'Elle saute dans la mare.'], ['abeille', 'ill', ['ch', 'gn', 'ph'], 'Elle fabrique le miel.'],
     ['bouteille', 'ill', ['ch', 'gn', 'ph'], 'On y met de l’eau.'], ['cheval', 'ch', ['gn', 'ph', 'qu'], 'Il galope.'], ['chocolat', 'ch', ['gn', 'ph', 'qu'], 'Un délice brun et sucré.'],
-    ['peigne', 'gn', ['ch', 'ill', 'ph'], 'Il démêle les cheveux.'], ['araignée', 'gn', ['ch', 'ph', 'qu'], 'Elle tisse une toile.'], ['agneau', 'gn', ['ch', 'ill', 'ph'], 'Le petit du mouton.'],
+    ['peigne', 'gn', ['ch', 'qu', 'ph'], 'Il démêle les cheveux.'], ['araignée', 'gn', ['ch', 'ph', 'qu'], 'Elle tisse une toile.'], ['agneau', 'gn', ['ch', 'ill', 'ph'], 'Le petit du mouton.'],
     ['photo', 'ph', ['ch', 'gn', 'qu'], 'Une image prise avec un appareil.'], ['dauphin', 'ph', ['ch', 'gn', 'qu'], 'Il bondit hors de la mer.'], ['machine', 'ch', ['gn', 'ph', 'qu'], 'Elle travaille dans l’usine.']
   ];
   var EAU_AI = [
     ['bateau', 'eau', ['ai', 'ou', 'oi'], 'Il flotte sur l’eau.', 'bateau'], ['chapeau', 'eau', ['ai', 'oi', 'ou'], 'On le pose sur la tête.', 'chapeau'], ['gâteau', 'eau', ['ou', 'oi'], 'On souffle ses bougies.', 'gateau'],
-    ['maison', 'ai', ['eau', 'ou', 'oi'], 'On y habite.', 'maison'], ['lait', 'ai', ['ou', 'oi', 'eau'], 'Une boisson blanche.'], ['balai', 'ai', ['ou', 'oi', 'eau'], 'Il nettoie le sol.'],
-    ['neige', 'ei', ['ou', 'oi', 'au'], 'Elle tombe en flocons blancs.'], ['reine', 'ei', ['ou', 'au', 'oi'], 'La femme du roi.'], ['jaune', 'au', ['ou', 'oi', 'ai'], 'La couleur du soleil.'],
+    ['maison', 'ai', ['eau', 'ou', 'eu'], 'On y habite.', 'maison'], ['lait', 'ai', ['ou', 'oi', 'eau'], 'Une boisson blanche.'], ['balai', 'ai', ['ou', 'oi', 'eau'], 'Il nettoie le sol.'],
+    ['neige', 'ei', ['ou', 'oi', 'au'], 'Elle tombe en flocons blancs.'], ['reine', 'ei', ['ou', 'au', 'oi'], 'Elle porte une couronne.'], ['jaune', 'au', ['ou', 'oi', 'ai'], 'La couleur du soleil.'],
     ['chaud', 'au', ['ou', 'oi', 'ai'], 'Le contraire de froid.'], ['oiseau', 'eau', ['ou', 'ai', 'oi'], 'Il vole et il chante.'], ['fraise', 'ai', ['ou', 'oi', 'au'], 'Un petit fruit rouge.'],
     ['château', 'eau', ['ou', 'oi'], 'La maison du roi.'], ['épaule', 'au', ['ou', 'oi', 'ai'], 'Elle relie le bras au corps.']
   ];
@@ -231,7 +231,7 @@
     ['tapis', 4, 'tapisser'], ['canard', 5, ''], ['radis', 4, ''], ['bras', 3, 'brassard'], ['drap', 3, 'draperie'], ['sirop', 4, ''], ['lézard', 5, ''], ['petit', 4, 'petite'],
     ['gros', 3, 'grosse'], ['dos', 2, 'dossier'], ['chocolat', 7, 'chocolatier'], ['lourd', 4, 'lourde'], ['froid', 4, 'froide'], ['nuit', 3, ''], ['bois', 3, 'boisé'], ['camp', 3, 'camper'],
     ['long', 3, 'longue'], ['blanc', 4, ''], ['banc', 3, ''], ['pied', 3, ''], ['outil', 4, ''], ['gentil', 5, ''],
-    ['hibou', 0, ''], ['hôtel', 0, ''], ['huit', 0, ''], ['thé', 1, ''], ['sept', 2, ''], ['hiver', 0, ''], ['hamac', 0, ''], ['héron', 0, ''], ['hérisson', 0, ''], ['thon', 1, '']
+    ['hibou', 0, ''], ['hôtel', 0, ''], ['huit', 0, ''], ['thé', 1, ''], ['sept', 2, ''], ['hiver', 0, ''], ['hamac', 0, ''], ['héron', 0, ''], ['hamster', 0, ''], ['thon', 1, '']
   ];
   function muettes() {
     return MUETTES.map(function (d) {
@@ -253,7 +253,7 @@
     ['cho-co-lat', 'ta', 'Un délice brun et sucré.'], ['é-lé-phant', 'pan', 'Il a une trompe.', 'elephant'], ['ca-na-pé', 'po', 'On s’y assoit dans le salon.'],
     ['to-ma-te', 'ta', 'Un fruit rouge du potager.', 'tomate'], ['a-ni-mal', 'mo', 'Le chat en est un.'], ['la-va-bo', 'bi', 'On s’y lave les mains.'],
     ['ci-né-ma', 'mi', 'On y regarde des films.'], ['pa-ra-sol', 'sal', 'Il fait de l’ombre sur la plage.'], ['sa-me-di', 'da', 'Le jour avant dimanche.'],
-    ['ca-rot-te', 'ra', 'Le lapin en raffole.'], ['kan-gou-rou', 'ron', 'Il saute, avec une poche sur le ventre.'], ['con-fi-tu-re', 'ti', 'On l’étale sur le pain.'],
+    ['ca-rot-te', 'ra', 'Un légume orange qui pousse sous la terre.'], ['kan-gou-rou', 'ron', 'Il saute, avec une poche sur le ventre.'], ['con-fi-tu-re', 'ti', 'On l’étale sur le pain.'],
     ['té-lé-pho-ne', 'pa', 'Il sonne, et on dit « allô ».'], ['a-na-nas', 'ni', 'Un fruit avec des feuilles sur la tête.', 'ananas'], ['cham-pi-gnon', 'gna', 'Il pousse dans la forêt.']
   ];
   function mots3(h) {
@@ -262,7 +262,7 @@
       return { id: 'mot3-' + m, k: 'assemble', court: 'Fabrique le mot. Une syllabe est en trop.', dit: 'Fabrique le mot : ' + m + '. Attention, une syllabe est en trop.', ecrit: 'Fabrique le mot de l’indice. Attention, une syllabe est en trop.',
         montre: { indice: d[2], image: d[3] || '' }, tuiles: melange(s.concat([d[1]]), h), solution: s, genre: 'syll', mot: m,
         aide: function (essai, rang) {
-          return essai > 1 ? 'La syllabe numéro ' + (rang + 1) + ' est « ' + s[rang] + ' ». Redis le mot lentement, syllabe après syllabe.'
+          return essai > 1 ? 'La syllabe numéro ' + (rang + 1) + ' est « ' + acc(s[rang]) + ' ». Redis le mot lentement, syllabe après syllabe.'
             : 'Dis le mot lentement en tapant dans tes mains. Quelle syllabe entends-tu en premier ? Et ensuite ?';
         },
         fin: { image: d[3] || '', syllabes: s, dit: s.map(acc).join(', ') + ' : ' + m + ' !' } };
@@ -274,7 +274,7 @@
     ['parapluie', 'parapluse', 'paraploie', 'parupluie'], ['bouteille', 'bouteulle', 'bauteille', 'boutaille'], ['escargot', 'escurgot', 'escargit', 'ascargot'], ['banane', 'banone', 'banine', 'bonane'],
     ['fourmi', 'fourma', 'farmi', 'fourmo'], ['citron', 'citran', 'cotron', 'citrun'], ['girafe', 'girofe', 'garife', 'girafu'], ['poussin', 'poussan', 'paussin', 'poussun']];
   var INTRUS = [['toble', 'table', 'chaise', 'lampe'], ['chavon', 'chien', 'cheval', 'chèvre'], ['jaume', 'rouge', 'vert', 'bleu'], ['sarmedi', 'lundi', 'mardi', 'jeudi'], ['pirche', 'pomme', 'poire', 'pêche'],
-    ['nuoge', 'lune', 'soleil', 'étoile'], ['bros', 'main', 'pied', 'tête'], ['fenâtre', 'porte', 'mur', 'toit'], ['crayin', 'livre', 'cahier', 'stylo'], ['beurri', 'pain', 'lait', 'fromage']];
+    ['nuoge', 'lune', 'soleil', 'étoile'], ['jombe', 'main', 'pied', 'tête'], ['fenâtre', 'porte', 'mur', 'toit'], ['crayin', 'livre', 'cahier', 'stylo'], ['beurri', 'pain', 'lait', 'fromage']];
   function vraisMots(h) {
     return VRAIS.map(function (d) {
       return { id: 'vrai-' + d[0], k: 'choix', court: 'Un seul est un vrai mot. Lequel ?', dit: 'Lis les quatre étiquettes. Une seule porte un vrai mot. Laquelle ?',
@@ -389,16 +389,16 @@
     7: [
       { titre: 'Les sons ou, on, oi', signe: 'ou on oi', but: 6, lecon: 'Deux lettres peuvent faire un seul son : o et u font « ou », o et n font « on », o et i font « oi ». Complète chaque mot.', retiens: '« ou » comme dans loup, « on » comme dans pont, « oi » comme dans roi.', reserve: G7.a },
       { titre: 'Les sons an et in', signe: 'an in', but: 6, lecon: '« an » comme dans maman, « in » comme dans lapin. Le son « an » s’écrit aussi « en », comme dans dent.', retiens: '« an » ou « en » comme dans maman et dent, « in » comme dans lapin.', reserve: G7.b },
-      { titre: 'ch, gn, ill, ph', signe: 'ch gn ill', but: 6, lecon: 'c et h font « ch », g et n font « gn » comme dans montagne, « ill » fait le son de papillon, p et h font « f ».', retiens: '« ch » comme dans chat, « gn » comme dans montagne, « ill » comme dans papillon, « ph » comme dans photo.', reserve: G7.c },
+      { titre: 'ch, gn, ill, ph', signe: 'ch gn ill', but: 6, lecon: 'c et h font [ch], g et n font [gn] comme dans montagne, i, l, l font [ill] comme dans papillon, p et h font [f].', retiens: '« ch » comme dans chat, « gn » comme dans montagne, « ill » comme dans papillon, « ph » comme dans photo.', reserve: G7.c },
       { titre: 'eau, au, ai, ei', signe: 'eau ai', but: 6, lecon: '« eau » et « au » font le son o. « ai » et « ei » font le son è, comme dans maison et neige.', retiens: '« eau » et « au » se lisent o. « ai » et « ei » se lisent è.', reserve: G7.d },
       { titre: 'Les lettres muettes', signe: 'cha(t)', but: 6, lecon: 'Certaines lettres s’écrivent mais ne s’entendent pas : le t de chat, le h de hibou. Touche la lettre muette.', retiens: 'Pour trouver une lettre muette, pense à un mot de la même famille : chat, chaton.', reserve: muettes },
       { titre: 'Fabriquer un mot', signe: 'pan·ta·lon', but: 5, lecon: 'Soude les syllabes dans l’ordre pour fabriquer le mot. Attention : une syllabe est en trop.', retiens: 'Pour écrire un long mot, on le dit syllabe après syllabe.', reserve: mots3 },
-      { titre: 'Mot ou pas mot ?', signe: 'mot ?', but: 6, lecon: 'La machine fabrique parfois des mots qui n’existent pas. Lis bien chaque étiquette, jusqu’au bout.', retiens: 'Un bon lecteur lit toutes les lettres, jusqu’à la dernière.', reserve: vraisMots },
-      { titre: 'm devant m, b, p', signe: 'm b p', but: 6, lecon: 'Devant m, b ou p, on écrit m à la place de n : une lampe, un tambour, emmener. Regarde toujours la lettre d’après.', retiens: 'Devant m, b ou p, on écrit m au lieu de n : lampe, tambour. Sauf dans bonbon !', reserve: G7.m },
-      { titre: 's entre deux voyelles', signe: 's = z', but: 4, lecon: 'Un seul s entre deux voyelles fait « zzz » : une rose. Pour qu’il siffle « sss », on en met deux : une tasse.', retiens: 'Un seul s entre deux voyelles fait [z] : rose. Deux s font [s] : tasse.', reserve: tris },
+      { titre: 'Mot ou pas mot ?', signe: 'mot ?', but: 6, lecon: 'La machine fabrique parfois des mots qui n’existent pas. Lis bien chaque étiquette, jusqu’au bout.', retiens: 'Pour bien lire un mot, on regarde toutes ses lettres, jusqu’à la dernière.', reserve: vraisMots },
+      { titre: 'm devant m, b, p', signe: 'm b p', but: 6, lecon: 'Devant m, b ou p, on écrit m à la place de n : une lampe, un tambour, emmener. Regarde toujours la lettre d’après.', retiens: 'Devant m, b ou p, on écrit m au lieu de n : lampe, tambour. Il y a quelques exceptions, comme bonbon !', reserve: G7.m },
+      { titre: 's entre deux voyelles', signe: 's = z', but: 4, lecon: 'Un seul s entre deux voyelles fait presque toujours « zzz » : une rose. Pour qu’il siffle « sss », on en met deux : une tasse.', retiens: 'Un seul s entre deux voyelles fait presque toujours [z] : rose. Deux s font [s] : tasse.', reserve: tris },
       { titre: 'Lire une phrase', signe: 'Abc.', but: 6, lecon: 'Lis la phrase en entier, puis choisis l’image qui dit la même chose. Chaque petit mot compte !', retiens: 'Dans une phrase, les petits mots comptent : sur, sous, à côté, deux, trois…', reserve: scenes },
       { titre: 'La phrase en ordre', signe: '1 2 3.', but: 4, lecon: 'Les étiquettes sont mélangées. Une phrase commence par une majuscule et finit par un point.', retiens: 'Une phrase commence par une majuscule et finit par un point.', reserve: ordres },
-      { titre: 'Le grand atelier', signe: '★', but: 7, lecon: 'Tu connais toutes les machines de la fabrique. On mélange tout !', retiens: 'Sons, lettres muettes, mots, phrases : tu lis comme un chef !', reserve: melee([G7.a, G7.b, G7.c, G7.d, muettes, mots3, vraisMots, G7.m, tris, scenes, ordres], 2) }
+      { titre: 'Le grand atelier', signe: '★', but: 7, lecon: 'Tu connais toutes les machines de la fabrique. On mélange tout !', retiens: 'Sons, lettres muettes, mots, phrases : tu sais lire de tout !', reserve: melee([G7.a, G7.b, G7.c, G7.d, muettes, mots3, vraisMots, G7.m, tris, scenes, ordres], 2) }
     ]
   };
 

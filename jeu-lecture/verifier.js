@@ -52,6 +52,16 @@ L.PHRASES.forEach(function (p) {
   m.forEach(function (x) { verif(existe(x), 'phrase « ' + p + ' » : « ' + x + ' » absent du dictionnaire'); });
 });
 
+// une seule lettre muette par mot : pas de consonne double, pas de e final, et le h ne se cache pas dans un mot qui a déjà une autre lettre muette
+L.MUETTES.forEach(function (d) {
+  var m = d[0], reste = m.slice(0, d[1]) + m.slice(d[1] + 1);
+  verif(!/([b-df-hj-np-tv-z])\1/.test(m), 'lettre muette : « ' + m + ' » a une consonne double, dont une ne s’entend pas non plus');
+  verif(!/[^é]e$/.test(m), 'lettre muette : le e final de « ' + m + ' » est muet aussi');
+  verif(!/[tdsxzp]$/.test(reste) || ['sept', 'huit'].indexOf(m) >= 0, 'lettre muette : la fin de « ' + m + ' » est muette aussi');
+});
+// un indice ne doit pas contenir le mot à trouver
+L.MOTS3.forEach(function (d) { verif(d[2].toLowerCase().indexOf(d[0].replace(/-/g, '')) < 0, 'indice de ' + d[0] + ' : il donne le mot'); });
+
 Object.keys(L.COMME).forEach(function (g) { verif(L.COMME[g].indexOf(g) >= 0 && existe(L.COMME[g]), 'écriture ' + g + ' : le mot repère « ' + L.COMME[g] + ' » ne la contient pas'); });
 L.MUETTES.forEach(function (d) {
   var l = d[0].charAt(d[1]);
