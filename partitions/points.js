@@ -6,7 +6,9 @@ window.Points = (function () {
   var REJOUER = 5, APPRISE = 2, passees = 0;
   var GRADES = [[0, '🌱', 'Graine de pianiste'], [100, '🎵', 'Petit pianiste'], [300, '🎹', 'Pianiste'], [700, '🎶', 'Bon pianiste'], [1500, '🌟', 'Grand pianiste'], [3000, '🏆', 'Virtuose'], [6000, '👑', 'Maestro']];
   function un(s, dans) { return (dans || document).querySelector(s); }
-  function qui() { return window.Joueurs ? Joueurs.courant() : null; }
+  // Joueurs vient de cartes/paquet.js (courant, points) ou de joueurs/joueurs.js (actif, mouvement), selon ce que le site charge
+  function qui() { var J = window.Joueurs; return J ? (J.courant || J.actif)() || null : null; }
+  function verser(n) { var J = window.Joueurs; if (J.points) J.points(n); else if (J.mouvement) J.mouvement(qui().id, Math.round(n / 5), 'jeu', 'Piano : ' + document.title.split(' · ')[0], { j: 'partitions' }); }   // là-bas, une réussite vaut 5 : le piano verse à cette échelle
   function objet(cle) { try { return JSON.parse(localStorage.getItem(cle)); } catch (e) { return null; } }
   function garder(cle, o) { try { localStorage.setItem(cle, JSON.stringify(o)); } catch (e) { /* navigation privée : les points ne durent que le temps de la page */ } }
   function parEtoile(niveau) { return 10 + 5 * niveau; }   // niveau : 0 à 9
@@ -20,7 +22,7 @@ window.Points = (function () {
       var avant = objet('partitions-points-sans');
       if (avant && avant.points && !avant.repris) {
         c = { points: avant.points, chansons: avant.chansons }; garder(cle, c);
-        avant.repris = j.id; garder('partitions-points-sans', avant); Joueurs.points(c.points);
+        avant.repris = j.id; garder('partitions-points-sans', avant); verser(c.points);
       }
     }
     if (!c || c.repris) c = { points: 0, chansons: {} };
@@ -42,7 +44,7 @@ window.Points = (function () {
     e[rythme ? 1 : 0] += neuves;
     var n = REJOUER + neuves * parEtoile(niveau);
     c.points += n; ecrire(c);
-    if (qui()) Joueurs.points(n);
+    if (qui()) verser(n);
     return { points: n, total: c.points, apprise: !savait && gagnees >= APPRISE, grade: grade(c.points) !== g ? grade(c.points) : null };
   }
   function feter(bravo, gagnees, rythme, niveau, notes) {
