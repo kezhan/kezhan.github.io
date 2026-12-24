@@ -194,7 +194,7 @@ async function faire(j, x) {
       break;
     case 'metre':
       await clic(j, '.choix[data-a="estime"][data-v="' + (d.k % 2 ? d.estime : (d.estime + 1) % 3) + '"]');
-      await page.waitForSelector('.pave');
+      await page.waitForSelector('.pave'); await page.waitForSelector('#sv [data-id="boitier"]');
       S = (await etat(page)).S; g = S.g; o = await scene(page); m = await milieu(page, 'boitier');
       await glisse(j, m, { x: m.x + (d.cm - S.pos) * g.e + 4, y: m.y - 3 }, 12);
       S = (await etat(page)).S;
@@ -235,6 +235,7 @@ async function controler(j, ou) {
     Array.prototype.forEach.call(document.querySelectorAll('button, a'), function (b) {
       if (!vu(b)) return;
       var r = b.getBoundingClientRect(), nom = (b.id || b.className || b.textContent).toString().slice(0, 30);
+      if (b.offsetWidth) r = { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: b.offsetWidth, height: b.offsetHeight };     // la taille au repos : un bouton qui rebondit rétrécit un instant
       if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) mal.push('hors de l’écran : ' + nom + ' ' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.right) + ',' + Math.round(r.bottom));
       if (r.width < MIN - 0.5 || r.height < MIN - 0.5) mal.push('cible trop petite : ' + nom + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
     });
@@ -253,7 +254,7 @@ async function controler(j, ou) {
       });
       var pg = document.getElementById('page');
       if (!pg.hidden && (pg.scrollHeight > pg.clientHeight + 2 || pg.scrollWidth > pg.clientWidth + 2)) mal.push('la fiche déborde de la scène (' + pg.scrollWidth + 'x' + pg.scrollHeight + ' dans ' + pg.clientWidth + 'x' + pg.clientHeight + ')');
-      Array.prototype.forEach.call(pg.querySelectorAll('*'), function (e) { if (!vu(e)) return; var r = e.getBoundingClientRect(); if (r.left < t.left - 2 || r.right > t.right + 2 || r.top < t.top - 2 || r.bottom > t.bottom + 2) mal.push('élément de la fiche hors de la scène : ' + (e.className.baseVal != null ? e.className.baseVal : e.className) + ' ' + e.tagName); });
+      Array.prototype.forEach.call(pg.querySelectorAll('*'), function (e) { if (!vu(e) || e.closest('.fait')) return;     /* le montage fini rebondit : on ne le mesure pas en plein élan */ var r = e.getBoundingClientRect(); if (r.left < t.left - 2 || r.right > t.right + 2 || r.top < t.top - 2 || r.bottom > t.bottom + 2) mal.push('élément de la fiche hors de la scène : ' + (e.className.baseVal != null ? e.className.baseVal : e.className) + ' ' + e.tagName + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round) + ' / ' + [t.left, t.top, t.right, t.bottom].map(Math.round)); });
       if (t.width < 200 || t.height < 150) mal.push('scène trop petite : ' + Math.round(t.width) + 'x' + Math.round(t.height));
       var tx = document.getElementById('texte'); if (tx.scrollHeight > tx.clientHeight + 3) mal.push('la consigne déborde de sa bulle');
     }
@@ -296,7 +297,7 @@ async function jouerEtabli(j, age, i, id, ou) {
     await page.waitForFunction(function (k) { return window.Mesures.jeu.k !== k || document.body.dataset.ecran === 'fete'; }, k, { timeout: 12000 });
   }
   await page.waitForFunction(function () { return document.body.dataset.ecran === 'fete'; }, null, { timeout: 12000 });
-  await pause(page, 150);
+  await pause(page, 450);          // Chromium ignore un toucher qui suit de trop près le geste précédent (les essais vont plus vite qu'un enfant)
   await controler(j, ou + ' ' + id + ' (fête)');
   return true;
 }

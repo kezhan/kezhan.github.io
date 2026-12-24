@@ -171,7 +171,7 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
 .trou { display: inline-block; min-width: 2.2em; padding: 0 .25em; border-radius: .3em; border: 3px dashed #ffe27a; color: #ffe27a; text-align: center; } .trou.signe { min-width: 1.5em; }
 .etiq { padding: .05em .5em; border-radius: .35em; background: var(--creme); color: var(--encre); white-space: nowrap; }
 .memo { font-size: max(15px, calc(var(--u) * 2.3)); font-weight: 500; color: #cfe6dc; padding: .1em 1em; border-radius: 99px; background: rgba(255, 255, 255, .1); }
-.montage { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; } .montage svg { max-width: calc(var(--u) * 60); max-height: 100%; } .montage .pieces { width: min(60%, 60vh); }
+.montage { width: 100%; height: 100%; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; } .montage svg { width: 100%; height: 100%; max-width: calc(var(--u) * 60); max-height: 100%; } .montage .pieces { width: min(60%, 60vh); }
 .montage.fait svg { animation: pop .7s cubic-bezier(.3, 1.7, .5, 1); } .montage.fait .invite { animation: invite 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes invite { 50% { transform: translateY(-4px) rotate(-4deg); } }
 
 /* ───────── la fête ───────── */
@@ -191,8 +191,8 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
   #jeu { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); gap: 8px; } #consigne { grid-column: 1 / -1; }
   #jeu:has(#bas[data-vide="1"]) #scene { grid-column: 1 / -1; }
   #texte { min-height: 0; padding: 4px 14px; } #tete { width: 48px; height: 45px; }
-  .clavier { flex-direction: column; flex-wrap: nowrap; gap: 6px; } .ecrans { flex-direction: column; gap: 5px; } .champ { height: 44px; min-width: 150px; }
-  .pave { grid-template-columns: repeat(3, 1fr); gap: 5px; } .touche { height: 44px; min-width: 48px; }
+  .clavier { flex-direction: column; flex-wrap: nowrap; gap: 4px; padding-bottom: 0; } .ecrans { flex-direction: column; gap: 4px; } .champ { height: 44px; min-width: 150px; }
+  .pave { grid-template-columns: repeat(3, 1fr); gap: 4px 5px; } .touche { height: 44px; min-width: 48px; box-shadow: 0 3px 0 #e3cfa9, var(--ombre); }
   .ecrans:has(.champ + .champ) .champ { height: 44px; } .clavier:has(.champ + .champ) .touche { height: 44px; }
   .nombres { grid-template-columns: repeat(2, 1fr); gap: 5px; } .nombres .touche { height: 44px; min-width: 56px; font-size: 23px; }
   .commandes, .choix2, .choix3 { flex-direction: column; flex-wrap: nowrap; gap: 9px; } .rond { width: 60px; height: 60px; } .rond.petit { width: 52px; height: 52px; }
@@ -216,6 +216,7 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
   .pave { grid-template-columns: repeat(6, 1fr); } .nombres { grid-template-columns: repeat(5, 1fr); }
   .cartes2 { flex-direction: column; } .carte2 { flex: none; width: min(100%, calc(var(--u) * 40)); max-width: none; } .carte2 .picto { width: min(calc(var(--u) * 22), 17vh); height: min(calc(var(--u) * 22), 17vh); }
   .fiche.enonce { flex-direction: column; text-align: center; }
+  .outils { display: flex; flex-wrap: wrap; justify-content: center; } .choix.outil { width: 30%; } .choix.outil .picto { width: 46px; height: 46px; } .choix.outil span { font-size: max(13px, calc(var(--u) * 1.6)); }
   .cadeau { flex-wrap: wrap; justify-content: center; text-align: center; }
 }
 @media (max-width: 900px) and (orientation: landscape) and (min-height: 561px) { .pave { grid-template-columns: repeat(6, 1fr); } }

@@ -288,6 +288,19 @@
     else if (f && jeu.T.fleche) { ev.preventDefault(); jeu.T.fleche(jeu.S, id, f[0], f[1], jeu.d); sale = true; }
   });
   // les boutons de la page et du bas : data-a (une action), data-tenir (on garde le doigt appuyé)
+  // Le doigt agit dès qu'il se lève du bouton : certains navigateurs n'envoient pas de « click » quand le toucher
+  // suit de très près un autre geste. Le « click » du navigateur qui suit est alors ignoré ; celui du clavier passe.
+  var appuye = null, faitA = 0;
+  document.addEventListener('pointerdown', function (ev) { var b = ev.target.closest && ev.target.closest('button,[data-a]'); appuye = b && !b.hasAttribute('data-tenir') ? b : null; }, true);
+  document.addEventListener('pointerup', function (ev) {
+    var b = appuye, e = document.elementFromPoint(ev.clientX, ev.clientY); appuye = null;
+    if (!b || !e || !b.contains(e) || !b.isConnected || b.disabled) return;
+    faitA = performance.now(); b.click();
+  }, true);
+  document.addEventListener('pointercancel', function () { appuye = null; }, true);
+  document.addEventListener('click', function (ev) {
+    if (ev.isTrusted && ev.detail !== 0 && performance.now() - faitA < 600 && ev.target.closest && ev.target.closest('button,[data-a]')) { ev.stopImmediatePropagation(); ev.preventDefault(); }
+  }, true);
   $('#jeu').addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-a]'); if (!b || jeu.bloque || !jeu.d) return;
     audio();
@@ -801,7 +814,7 @@
       var m = marge(w, h), lh = borne(h * 0.2, 44, 62), e = Math.min((w - 2 * m - 56) / 250, (h - 2 * m - 34 - lh - 10) / 104), x0 = Math.max(m, (w - 250 * e - 56) / 2), sol = h - m - 26, mx = x0 + S.pos * e, s = tapis(w, h, sol);
       var ll = Math.min(w - 2 * m - 112, 290), lx = borne(mx, m + 56 + ll / 2, w - m - 56 - ll / 2), cx = Math.min(w - m - 72 * e, x0 + 250 * e + 50 - 72 * e);
       S.g = { x0: x0, e: e, sol: sol };
-      s += '<path d="M' + n(cx - 8) + ' ' + n(sol) + 'v' + n(-100 * e) + 'm-5 0h10m-10 ' + n(100 * e) + 'h10" stroke="' + C.bleu + '" stroke-width="2" fill="none"/><text x="' + n(cx - 14) + '" y="' + n(sol - 50 * e + 5) + '" font-size="15" text-anchor="end" fill="' + C.bleu + '">1' + NB + 'm</text>' + D.castorDebout(cx, sol, 100 * e);
+      s += '<path d="M' + n(cx - 8) + ' ' + n(sol) + 'v' + n(-100 * e) + 'm-5 0h10m-10 ' + n(100 * e) + 'h10" stroke="' + C.bleu + '" stroke-width="2" fill="none"/><text x="' + n(cx - 8) + '" y="' + n(sol - 100 * e - 7) + '" font-size="15" text-anchor="middle" fill="' + C.bleu + '">1' + NB + 'm</text>' + D.castorDebout(cx, sol, 100 * e);
       s += D.grand(d.objet, x0, sol, d.cm * e, e);
       if (S.phase) {
         s += '<rect x="' + n(x0 - 4) + '" y="' + n(sol - 6) + '" width="5" height="18" rx="2" fill="' + C.acier2 + '"/><rect x="' + n(x0) + '" y="' + n(sol + 3) + '" width="' + n(Math.max(0, mx - x0)) + '" height="9" fill="' + C.jaune + '" stroke="' + C.jaune2 + '"/>';
@@ -890,11 +903,11 @@
   T.verser = {
     init: function () { return { niv: 0, tenu: null, bruit: 0 }; },
     vue: function (S, w, h, d) {
-      var m = marge(w, h), hh = Math.min(h - 2 * m - 84, 460), l = Math.min(w * 0.5, hh * 0.72, 300), x = w / 2, y = h - m - 14, f = S.niv / d.cap * 0.9, haut = y - 4 - (hh - 4) * f, s = tapis(w, h, y - 6);
+      var m = marge(w, h), bas0 = h < 320, hh = Math.min(h - 2 * m - (bas0 ? 50 : 84), 460), l = Math.min(w * 0.5, Math.max(hh * 0.72, 170), 300), x = w / 2, y = h - m - 14, f = S.niv / d.cap * 0.9, haut = y - 4 - (hh - 4) * f, s = tapis(w, h, y - 6);
       var coul = d.peinture ? { coul: '#f08a7e', coul2: '#d9645a' } : {};
       coul.grad = { cap: d.cap, pas: d.pas, chiffres: d.chiffres, u: d.u }; coul.plein = 0.9;
       if (S.tenu === 'robinet') s += '<rect class="jet" x="' + n(x - 5) + '" y="' + n(y - hh - 34) + '" width="10" height="' + n(haut - (y - hh - 34)) + '" rx="5" fill="' + (coul.coul || C.eau) + '"/>';
-      s += D.bocal(x, y, l, hh, f, coul) + D.robinet(x, y - hh - 6, Math.min(64, l * 0.6), S.tenu === 'robinet');
+      s += D.bocal(x, y, l, hh, f, coul) + D.robinet(x, y - hh - 6, Math.min(bas0 ? 40 : 64, l * 0.6), S.tenu === 'robinet');
       s += '<rect x="' + n(x + l / 2 - 2) + '" y="' + n(y - 20) + '" width="22" height="12" rx="4" fill="' + C.acier2 + '"/>';
       if (S.tenu === 'bonde' && S.niv > 0) s += '<rect class="jet" x="' + n(x + l / 2 + 12) + '" y="' + n(y - 10) + '" width="7" height="22" rx="3.500" fill="' + (coul.coul || C.eau) + '"/>';
       return s;
