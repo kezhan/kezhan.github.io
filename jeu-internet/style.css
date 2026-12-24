@@ -264,3 +264,5 @@ h1 .or { color: var(--or); }
 @keyframes respire { 45%, 55% { transform: scale(1.1, 1.06); } }
 @keyframes bat { 50% { transform: rotate(-26deg); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* téléphone debout : la clé secrète perd son grand arrondi et son cadenas, les quatre mots ont toute la largeur */
+@media (max-width: 520px) and (orientation: portrait) { #scene .reglette { border-radius: 20px; padding: 6px; gap: 5px; } .reglette > .im { display: none; } .fente { padding: 2px 0; } }
