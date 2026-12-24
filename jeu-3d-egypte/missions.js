@@ -57,7 +57,7 @@ const M4 = [
   { titre: 'Bonjour l’Égypte', im: 'sphinx', bravo: 'Bienvenue en Égypte !',
     retenir: 'Il y a très longtemps, en Égypte, on a construit des pyramides et un grand sphinx. Le roi s’appelait le pharaon.',
     async joue(c) {
-      vallee(c); M.pilote = true; const V = { l: 'dehors', c: [29, 5.6, 6], r: 13, az: 1.22, el: .1, ombre: 34, laz: .35, d: { r: 13.5, c: [34, 6.5, 6.5], el: .12, az: 1.3 } };
+      vallee(c); M.pilote = true; const V = { l: 'dehors', c: [29, 7, 6], r: 14, az: 1.22, el: .06, ombre: 34, laz: .35, d: { r: 13.5, c: [34, 6.5, 6.5], el: .12, az: 1.3 } };
       deplace(c, M.pharaon, 41.5, 12.5, 1.2); deplace(c, M.bateau, 51, 2.5, 2.6, .05); const sc = M.pharaon.scale.x; M.pharaon.scale.setScalar(2.9); c.fin(() => M.pharaon.scale.setScalar(sc)); for (const n of ['ibis', 'crocodile', 'hippopotame']) { M.betes[n].visible = false; } c.fin(() => { for (const n in M.betes) M.betes[n].visible = true; });
       c.ecris('Bonjour ! Nous voici en Égypte, au bord du Nil.'); await c.vue(V, 0); await c.suite('Bonjour ! Nous voici en Égypte, au bord du Nil.');
       const parmi = { pyramide: M.pyramide, sphinx: M.sphinx, bateau: M.bateau, pharaon: M.pharaon }, est = { pyramide: 'Ça, c’est la pyramide : elle est pointue, en haut.', sphinx: 'Ça, c’est le sphinx : il a un corps de lion.', bateau: 'Ça, c’est le bateau, avec sa voile.', pharaon: 'Ça, c’est le pharaon, le roi.' };
@@ -132,7 +132,7 @@ const M4 = [
     async joue(c) {
       S.lieuPlace(); const E = S.etages(); c.fin(() => S.retire(E.g)); const pos = melange([0, 1, 2, 3, 4, 5]), X = innerHeight > innerWidth ? 3.7 : 5.2, reste = {}; E.l.forEach((m, i) => { const k = pos[i]; m.position.set((k % 3 - 1) * X, 0, k < 3 ? 3.6 : 8.6); reste['e' + i] = m; }); const txt = 'Construis une pyramide en escalier. Touche le plus grand étage !';
       if (innerHeight > innerWidth) E.l.forEach((m, i) => { m.scale.setScalar(.72); m.scale.y = 1; });
-      const petit = E.l[0].scale.x; c.ecris(txt); c.points(0, 6); await c.vue({ l: 'place', c: [0, 1, 3], az: 0, el: .4, r: cadre(8.4, 5.5), ombre: 13, laz: .4, d: { r: cadre(6, 7.2) } }, 0);
+      const petit = E.l[0].scale.x; c.ecris(txt); c.points(0, 6); await c.vue({ l: 'place', c: [0, .7, 3.6], az: 0, el: .56, r: cadre(8.2, 5.9), ombre: 13, laz: .4, d: { r: cadre(7, 7.2) } }, 0);
       const nb = ['Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six']; for (let n = 0; n < 6; n++) {
         const m = E.l[n]; if (n < 5) await c.touche({ txt: n ? `${nb[n - 1]} ! Maintenant, le plus grand de ceux qui restent.` : txt, parmi: { ...reste }, bon: 'e' + n, aide: 'Celui-là est trop petit. Il en reste un plus grand !', oui: null }); else await c.touche({ txt: 'Cinq ! Pose le dernier, tout en haut.', parmi: { ...reste }, bon: 'e5', aide: '', oui: null });
         delete reste['e' + n]; const f = glisse(m, new V3(0, n * S.HE, -1.6), 1, 3); await c.anime(1, k => { f(k); const s = petit + (1 - petit) * k; m.scale.set(s, 1, s); }); Son.pose(); c.eclats(new V3(0, n * S.HE + .6, -1.6), 2.4); c.points(n + 1, 6);
