@@ -567,6 +567,7 @@ function brancher() {
   document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => demarrer(+b.dataset.age)));
   $('redire').onclick = () => { audio(); dire(aRedire, true); };
   $('bPasseport').onclick = ouvrirPasseport;
+  $('qRedire').onclick = $('tRedire').onclick = () => { audio(); dire(aRedire, true); }; $('pRedire').onclick = () => { audio(); dire($('pLecture').textContent, true); };
   $('pFermer').onclick = fermerPasseport;
   $('passeport').addEventListener('click', e => { if (e.target === $('passeport')) fermerPasseport(); });
   $('bAide').onclick = demanderAide;
