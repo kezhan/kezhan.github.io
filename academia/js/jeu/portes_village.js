@@ -92,8 +92,8 @@ class PortesVillage {
     // (its meaning in small under it, for the big one who reads)
     const bienvenue = typeof LANGUE_MAISON === "object" && LANGUE_MAISON[p.region] ? MOTS_DU_JEU.bienvenue[LANGUE_MAISON[p.region]] : null;
     if (bienvenue) {
-      const ecrire = (texte, y, taille, couleur) => garder(s.add.text(p.x, y, texte, {fontFamily: "Fredoka, sans-serif", fontSize: taille, color: couleur,
-        fontStyle: "bold", stroke: "#1D1640", strokeThickness: 2, padding: {x: 2, y: 1}}).setOrigin(.5, 1).setResolution(12).setDepth(9700));
+      const ecrire = (texte, y, taille, couleur) => garder(s.add.text(p.x, y, texte, {fontFamily: "Gabarito, Fredoka, sans-serif", fontSize: taille, color: couleur,
+        fontStyle: "bold", stroke: "#14304A", strokeThickness: 2, padding: {x: 2, y: 1}}).setOrigin(.5, 1).setResolution(12).setDepth(9700));
       p.enseigne = ecrire(bienvenue, haut - 26, "6px", "#FFF3B0");
       p.enseigneSens = ecrire(MOTS_DU_JEU.bienvenue.fr, haut - 21, "4px", "#FFFFFF");
     }

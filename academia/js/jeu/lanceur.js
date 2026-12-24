@@ -5,7 +5,7 @@ const tailleToile = () => [Math.round(innerWidth * RATIO), Math.round(innerHeigh
 // a picture that never came is drawn as nothing, never as the engine's black square with a green cross
 const TRANSPARENT = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAC0lEQVR4nGNgQAcAABIAAXfx+gAAAAAASUVORK5CYII=";
 const JEU = new Phaser.Game({
-  type: Phaser.AUTO, parent: "jeu", backgroundColor: "#2B1E5C", images: {missing: TRANSPARENT},
+  type: Phaser.AUTO, parent: "jeu", backgroundColor: "#14304A", images: {missing: TRANSPARENT},
   audio: {noAudio: true},   // the game's voice and sounds do not go through Phaser (no idle audio context)
   scale: {mode: Phaser.Scale.NONE, width: tailleToile()[0], height: tailleToile()[1], zoom: 1 / RATIO},
   scene: [Chargement, Monde, SceneCombat, Vitrine, Traversee]   // Traversee: the boat between the villages (js/jeu/traversee.js)

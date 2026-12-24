@@ -55,6 +55,230 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:4px solid #1C
 .pastille{border-radius:999px}
 .dessin-attente:is(.sprite-hd, img){background-image:radial-gradient(closest-side, rgba(20,80,110,.16) 76%, rgba(20,80,110,0))}
 
+/* ===== 2 bis. Reprise des autres feuilles : les anciens violets, ombres dures et gros contours (relevés un par un) ===== */
+/* style.css */
+.sous{text-shadow:0 2px 6px rgba(20,48,74,.6)}
+.gros:active,.moyen:active,.rond:active{box-shadow:var(--e1)}
+.joker{box-shadow:var(--e1)}
+.ecran.voile{background:rgba(20,48,74,.55)}
+.dessin-attente:is(.sprite-hd, img){background-image:radial-gradient(closest-side, rgba(20,80,110,.3) 76%, rgba(20,80,110,0))}
+.plan-lieu > img.dessin-attente{background-color:#fff}
+.ages button{box-shadow:var(--e1)}
+.choix-heros{box-shadow:var(--e1)}
+.gardien{background:rgba(20,48,74,.6)}
+.dialogue{border:0}
+.dlg-portrait{border:0; background:#D3EEF9}
+.fiche.active{background:var(--or-pale)}
+.fiche-corps small{color:var(--encre2)}
+.fiche-corps .moyen{box-shadow:var(--e2)}
+.charge i{background:#DCE8ED; border:2px solid #A9C4CF}
+.charge i.remplie{background:linear-gradient(135deg, #FFB800, #F2553D)}
+.barrexp{background:#DCE8ED}
+.vignette.active{background:var(--or-pale)}
+.pied-sac small{color:#587084}
+.parents{background:var(--papier2)}
+.onglets{border-bottom:3px solid #DCE8ED}
+.onglets button{color:var(--encre2)}
+.tableau th{color:var(--encre2); border-bottom:2px solid #DCE8ED}
+.tableau td{border-bottom:1px solid #E4EDF1}
+.tableau tr.lien:hover td{background:var(--or-pale)}
+.tableau .total td{border-top:2px solid #DCE8ED}
+.etat-notion{background:#E4EDF1; color:var(--encre2)}
+.vide-parents{color:var(--encre2)}
+@media (max-width:560px){
+  .tableau tr{border-bottom:1px solid #E4EDF1}
+  .tableau td:not(:first-child)::before{color:var(--encre2)}
+}
+.onglets-sac button{color:var(--encre2); box-shadow:var(--e2)}
+.onglets-sac button[aria-selected="true"]{box-shadow:var(--e2)}
+.onglets-sac button:active{box-shadow:var(--e1)}
+.element-coin{border:2px solid #DCE8ED; box-shadow:var(--e1)}
+.attaque-fiche{box-shadow:var(--e1)}
+.attaque-fiche.combo{background:linear-gradient(135deg, #FFE68A, #FFD0B8)}
+.element-fiche{border:2px solid #DCE8ED}
+.attaques-fiche.complete .attaque-fiche{box-shadow:var(--e1)}
+.attaque-fiche small{color:var(--encre2)}
+.forme-sac{box-shadow:var(--e1)}
+.forme-sac.actuelle{background:#FFF1C7}
+.forme-sac.a-venir small{color:#587084}
+.badge-sac{box-shadow:var(--e1)}
+.badge-sac.gagne{background:var(--or-pale)}
+.badge-sac:not(.gagne) b{color:#587084}
+.page-album{color:var(--encre2); box-shadow:var(--e1)}
+.page-album[aria-selected="true"]{background:var(--lagon-pale)}
+.feuille-album{background:radial-gradient(circle at 12px 12px, rgba(11,110,126,.12) 0 2px, transparent 3px) 0 0/24px 24px, #EFF6F8}
+.case-ombre{box-shadow:var(--e1)}
+.case-ombre:not(.vue) b{color:#5C7387}
+.case-ombre.brillante.vue{box-shadow:0 0 0 3px #FFC530, var(--e1)}
+.case-ombre.brillante:not(.vue){background:#fff}
+.sac .collant{box-shadow:0 0 0 3px #D5E2E8, var(--e2)}
+.sac .autocollant small{color:var(--encre2)}
+.sac .autocollant.attend .collant{outline:3px dashed #A9C4CF}
+.album-vide p{color:var(--encre2)}
+.tampon-carte{border:2px solid #D5E2E8}
+.date-carnet{color:#587084}
+.dernieres{color:var(--encre2)}
+.note-parents{color:var(--encre2)}
+.ecouter-mot{background:var(--papier2); box-shadow:var(--e1)}
+.ecouter-mot:active{box-shadow:var(--e1)}
+.portrait-marchand{background:#D3EEF9}
+.cabine{background:linear-gradient(180deg, var(--or-pale), var(--papier2))}
+.cabine-info small{color:var(--encre2)}
+.qui{box-shadow:var(--e1)}
+.qui[aria-pressed="true"]{background:var(--or-pale)}
+.article{box-shadow:var(--e2)}
+.article:active{box-shadow:var(--e1)}
+.article.choisi{background:var(--or-pale)}
+.article img.encore{box-shadow:var(--e1)}
+.mot-etranger{color:#B0321C}
+.sens-mot{color:var(--encre2)}
+.sac .autocollant small.mot-autocollant{color:#B0321C}
+.fiche-corps .origine-nom{color:var(--encre2)}
+.fiche-corps .origine-nom b{color:#B0321C}
+.fiche-corps .mots-element{color:#B0321C}
+.langue-mot{color:var(--encre2); box-shadow:var(--e1)}
+.langue-mot[aria-pressed="true"]{background:var(--lagon-pale)}
+.case-mot{box-shadow:var(--e1)}
+.case-mot:not(.trouve) b{color:#5C7387}
+.case-mot.etoile{box-shadow:0 0 0 3px #FFC530, var(--e1)}
+.case-mot.attend{outline:3px dashed #A9C4CF}
+.dlg-choix .moyen.reponse-conv{box-shadow:0 0 0 3px #D5E2E8, var(--ombre)}
+/* style_combat.css */
+.panneau{box-shadow:var(--e2)}
+.etat{border:0; box-shadow:var(--e2)}
+.etat .pv{border:0}
+.etat .pvtxt{color:var(--encre2)}
+.bulle{border:0}
+.attaque.combo{background:linear-gradient(90deg, #FFE68A, #FFD0B8)}
+.jauge-combo{background:#DCE8ED}
+.jauge-combo i{background:linear-gradient(90deg, #FFB800, #F2553D)}
+.joker{box-shadow:var(--e1)}
+.outil{box-shadow:var(--e1)}
+.ecouter{background:var(--lagon); box-shadow:var(--e2)}
+.ecouter.parle::before,.ecouter.parle::after{border:4px solid var(--lagon)}
+.minuteur{background:#DCE8ED}
+.q-face{background:rgba(11,110,126,.07)}
+.q-cible,.q-propose{background:#DCE8ED}
+.reponse{border:0}
+.q-de{background:rgba(11,110,126,.1)}
+.reponse.lue{background:#DCE8ED; box-shadow:0 0 0 6px rgba(11,110,126,.35)}
+.explication{background:var(--or-pale)}
+@media (prefers-reduced-motion:reduce){
+  .outil.clignote{background:#FFE2DC; box-shadow:0 0 0 5px rgba(242,85,61,.45)}
+}
+.etincelles-combat{background:rgba(20,48,74,.62)}
+.vol-etincelles{color:#FFC530}
+.tampon-revanche b{border:0; box-shadow:var(--e2)}
+.bulle.sage .portrait-sage{background:#D3EEF9; border:0}
+#combat[data-brillante] .attaque.massive{box-shadow:0 0 0 4px #FFC530, var(--ombre)}
+/* style_scenes.css */
+#etatLui .pv::after{background:repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n, 1) - 2px), rgba(20,48,74,.85) calc(100% / var(--n, 1) - 2px) calc(100% / var(--n, 1)))}
+.etat.fache{border-color:var(--corail)}
+#combat[data-mode="cote"] .panneau{box-shadow:var(--e3)}
+.attaque.etoile{background:linear-gradient(160deg, #FFF1B8, #FFD9B0)}
+.astuce{border:0}
+.astuce img{background:#D3EEF9}
+.bandeau-boss{background:linear-gradient(90deg, rgba(20,48,74,.94), rgba(11,110,126,.94))}
+.bandeau-boss .portrait{background:radial-gradient(circle at 50% 40%, #8FD8DE, #0B6E7E)}
+.bandeau-boss small{color:#DCE8ED}
+#fin.bilan{background:rgba(20,48,74,.25)}
+#fin.bilan[data-issue="fatigue"]{background:rgba(12,38,58,.55)}
+.ruban{background:var(--corail); box-shadow:var(--e2); text-shadow:0 2px 0 rgba(20,48,74,.3)}
+.ruban::before,.ruban::after{background:#B9351F}
+.carte.bilan[data-issue="fatigue"] .ruban{background:#3E7FB5}
+.carte.bilan[data-issue="fatigue"] .ruban::before,.carte.bilan[data-issue="fatigue"] .ruban::after{background:#2B6090}
+.carte.bilan[data-issue="fuite"] .ruban{background:#4E8FA8}
+.carte.bilan[data-issue="fuite"] .ruban::before,.carte.bilan[data-issue="fuite"] .ruban::after{background:#356E85}
+.carte.bilan[data-issue="fatigue"]{background:#EAF3FA}
+.moment{background:radial-gradient(ellipse at 50% 44%, #26789A 0%, #14405F 46%, #0B2238 100%)}
+.moment.liberation{background:radial-gradient(ellipse at 50% 44%, #2F87A5 0%, #14405F 50%, #0B2238 100%)}
+.moment.badge{background:radial-gradient(ellipse at 50% 44%, #2F87A5 0%, #164B6B 48%, #0B2238 100%)}
+.medaille img{filter:drop-shadow(0 4px 5px rgba(20,48,74,.18))}
+.mission{box-shadow:var(--e2)}
+.mission:active{box-shadow:var(--e1)}
+.mission-avance > i{background:#DCE8ED; border:3px solid #A9C4CF}
+.mission-avance > i.plein{background:linear-gradient(135deg, #FFC530, #FF9A3C)}
+.mission-barre{background:#DCE8ED}
+.missions-pied{color:var(--encre2)}
+.bulle-village{background:rgba(255,255,255,.96); border:0}
+.bulle-village img{border:0; background:#D3EEF9}
+.annonce-mission img{filter:drop-shadow(0 8px 14px rgba(20,48,74,.45))}
+.annonce-mission b{text-shadow:0 3px 0 var(--encre), 0 0 12px rgba(20,48,74,.6)}
+.bulle-mot{border:0}
+.bulle-mot b{color:#B0321C}
+.bulle-mot small{color:var(--encre2)}
+.bulle-village p .mot-etranger{color:#B0321C}
+.annonce-mission .mot-annonce{border:0}
+.annonce-mission .mot-annonce b{color:#B0321C}
+.annonce-mission .mot-annonce small{color:var(--encre2)}
+.carte-missions .titre3 .missions-jour{color:#B0321C}
+.mission-dessin .mission-portraits img{border:0; background:#D3EEF9}
+.carte-mot{box-shadow:0 0 0 3px #D5E2E8, var(--e2)}
+/* style_jardin.css */
+.jardin-tete h2{background:rgba(20,48,74,.62)}
+.jardin-tete .pastille{background:rgba(20,48,74,.62)}
+.parcelle .sol{filter:drop-shadow(0 4px 5px rgba(20,48,74,.18))}
+.recoltes{background:rgba(255,255,255,.9); box-shadow:var(--e2)}
+.recolte{box-shadow:var(--e1)}
+.bulle-jardin{border:0; box-shadow:var(--e2)}
+.sachet{box-shadow:var(--e2)}
+.sachet small.fr{color:var(--encre2)}
+.parcelle .nom-plante{background:rgba(255,255,255,.94); box-shadow:var(--e1)}
+.compte-recolte{border:0; box-shadow:var(--e2)}
+/* style_chantier.css */
+.chantier-dessin .batiment{filter:drop-shadow(0 4px 5px rgba(20,48,74,.18))}
+.etape-chantier{border:0; background:rgba(255,255,255,.92); box-shadow:var(--e1)}
+.etape-chantier.prochaine{border-color:#B35C00}
+.chantier-bulle{border:0; box-shadow:var(--e2)}
+.chantier-bulle img{border:0; background:#D3EEF9}
+#btnConstruire .vignette{background:rgba(255,255,255,.92)}
+#btnConstruire .prix{background:rgba(20,48,74,.28)}
+/* style_lieux.css */
+.maison-coin{background:var(--or-pale); border:2px solid #F0CF6B; box-shadow:var(--e1)}
+.element-fiche.maison-fiche{background:var(--or-pale); border-color:#F0CF6B}
+.case-trouvaille{box-shadow:var(--e1)}
+.case-trouvaille:not(.gagnee) b{color:#5C7387}
+.case-trouvaille.gagnee{background:radial-gradient(circle at 50% 40%, #fff, #FFF1C2 80%)}
+.reserve-dessin .lieu{filter:drop-shadow(0 4px 5px rgba(20,48,74,.18))}
+.reserve-besoin{border:0; box-shadow:var(--e2)}
+.besoin-niveaux .niv-b{background:#B35C00}
+.besoin-maison{background:var(--or-pale); border:2px solid #F0CF6B}
+#reserve:not([data-etat="ouvert"]) .etape-chantier.trouvaille.prochaine{box-shadow:var(--e1)}
+.niv-palier{background:#B35C00}
+#btnReserve .vignette{background:rgba(255,255,255,.92)}
+/* style_formes.css */
+.exercice .f-tuile.choisie{outline:5px solid var(--lagon)}
+.f-case{background:rgba(11,110,126,.08)}
+.exercice .f-tuile.paire3{background:#FBDDE6}
+.f-courant{border:0; box-shadow:var(--e2)}
+/* style_coupole.css */
+.coupole-nom{border:0}
+.coupole-jour{border:0}
+.coupole-jour[data-jour="0"]{background:#14304A}
+.coupole-boutons .choisi{box-shadow:0 0 0 4px var(--or), var(--e2)}
+/* style_maison.css */
+#chose[data-region="observatoire"]{--mur:#275A80; --mur2:#1C4363; --sol:#4F7A92; --sol2:#41697F}
+.chose-dessin img{filter:drop-shadow(0 4px 5px rgba(20,48,74,.18))}
+.tete-maison{box-shadow:var(--e1)}
+.case-chose{box-shadow:var(--e1)}
+.case-chose:not(.vue) b{color:#5C7387}
+.case-chose.vue{background:radial-gradient(circle at 50% 40%, #fff, #FFF1C2 80%)}
+/* style_quartiers.css */
+.plan-carte{border:0; box-shadow:var(--e2)}
+.plan-lieu img{filter:drop-shadow(0 4px 5px rgba(20,48,74,.18))}
+.plan-nom{background:rgba(20,48,74,.72)}
+/* style_surprises.css */
+.plan-lieu img.plan-brille, .plan-lieu img.plan-visiteur{filter:drop-shadow(0 4px 5px rgba(20,48,74,.18))}
+.plan-lieu img.plan-visiteur{border:0}
+/* style_kleeschen.css */
+.chausson{border:0; background:rgba(255,255,255,.94); box-shadow:var(--e2)}
+.chausson[data-etat="avenir"], .chausson[data-etat="passe"]{background:rgba(255,255,255,.6)}
+.chausson[data-etat="jour"]{border-color:#B35C00}
+.chausson[data-etat="plein"]{background:var(--or-pale)}
+.kleeschen-cadeau{border:0; box-shadow:var(--e2)}
+#noelSapinImage{filter:drop-shadow(0 4px 5px rgba(20,48,74,.18))}
+/* fin de la reprise */
+
 /* ===== 3. La scène de l'accueil (js/scene_accueil.js) =====
    --u : une unité du dessin (900 x 760) à l'écran ; --x0, --y0 : son coin en bas à gauche */
 :root{--u:min(calc(100vh / 820), calc(100vw / 1180)); --x0:calc(100vw - 850 * var(--u)); --y0:calc(56 * var(--u)); --sol:calc(104 * var(--u))}
@@ -84,6 +308,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:4px solid #1C
 .sc-heros img{position:absolute; bottom:calc(-8 * var(--u)); height:calc(196 * var(--u)); width:auto; left:calc(412 * var(--u)); transform-origin:50% 100%; animation:respire 2.8s ease-in-out infinite}
 .sc-heros img + img{left:calc(556 * var(--u)); height:calc(190 * var(--u)); animation-delay:-1.3s}
 .sc-neige{inset:0} .sc-neige i{position:absolute; top:-14px; width:var(--t); height:var(--t); border-radius:50%; background:#fff; opacity:.9; animation:neige-tombe var(--d) linear var(--r) infinite}
+.sc-nuage.n4,.sc-nuage.n5{animation:none; will-change:auto}
 @keyframes neige-tombe{to{transform:translate(var(--x), 106vh)}}
 /* behind the creation and the choice: the village is smaller, further, under the titles */
 #sceneAccueil:is([data-ecran="creation"], [data-ecran="choix"]){--u:min(calc(100vh / 1500), calc(100vw / 1300)); --x0:calc(100vw - 800 * var(--u)); --y0:12vh; --sol:15vh}
@@ -158,6 +383,155 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:4px solid #1C
 .starter .devise{color:var(--lagon); font-weight:600; font-size:15px}
 .starter .gros{font-size:21px; min-height:60px; padding:8px 18px; border-radius:18px}
 .starter.choisi{outline:0; transform:scale(1.04); box-shadow:0 0 0 5px var(--or), var(--e3)}
+
+/* ===== 6. Village : barre du haut, dialogues, bulles ===== */
+.gardien{background:#fff; color:var(--encre); box-shadow:var(--e2); padding:5px 8px 5px 5px; font-weight:700; gap:12px}
+.gardien img{width:52px; height:52px; border:0; background:#D3EEF9}
+.gardien .pastille,.jardin-tete .pastille,.boutique .entete .pastille{background:var(--or-pale); color:#5E3D00; font:700 20px/1.2 var(--titre); padding:8px 14px}
+.jardin-tete h2{background:#fff; color:var(--encre); box-shadow:var(--e2); padding:10px 22px}
+.jardin-tete .pastille{box-shadow:var(--e2)} .jardin-tete .fermer{background:#fff; box-shadow:var(--e2)}
+.dialogue{border-radius:28px; padding:16px; gap:18px; box-shadow:var(--e3)}
+.dlg-portrait{border-radius:20px} .dlg-corps b{color:var(--lagon); font-weight:800}
+.dlg-choix .suite{width:60px; height:60px}
+.bulle-village{border-radius:24px; box-shadow:var(--e3)} .bulle-village img{border-radius:16px} .bulle-village b{color:var(--lagon)}
+.chantier-bulle{border-radius:26px; box-shadow:var(--e3); background:#fff} .chantier-bulle img{border-radius:18px} .chantier-bulle p{font:500 18px/1.35 var(--texte)}
+.bulle-jardin{font:600 19px/1.35 var(--texte); border-radius:22px; box-shadow:var(--e3)}
+.bulle-mot{border:0; border-radius:20px; box-shadow:var(--e3); background:#fff}
+.annonce-mission b{text-shadow:0 2px 10px rgba(12,38,58,.8), 0 0 3px rgba(12,38,58,.9)}
+#btnEquipe{width:68px; height:68px}
+
+/* ===== 7. Combat et questions ===== */
+.etat{border-radius:18px; box-shadow:var(--e2)} .etat b{font-weight:800} .etat .niv{color:var(--encre2)}
+.etat .pv{border:0; background:#DCE6EB} .etat .pv i{background:#23A565; border-radius:999px} .etat .pv i.bas{background:var(--rouge)}
+#etatLui .pv::after{background:repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n, 1) - 3px), #fff calc(100% / var(--n, 1) - 3px) calc(100% / var(--n, 1)))}
+.etat[data-cote]::after,#combat[data-mode="cote"] .etat[data-cote]::after{border:0; border-radius:0 0 4px 0; background:#fff}
+.etat[data-cote="dessus"]::after{bottom:-5px} .etat[data-cote="gauche"]::after{right:-5px} .etat[data-cote="droite"]::after{left:-5px}
+#combat[data-mode="cote"] .etat[data-cote="dessus"]::after{bottom:-4px}
+.etat.fache{box-shadow:0 0 0 4px var(--corail), var(--e2)} .etat.lui.brillante{box-shadow:0 0 0 3px var(--or), var(--e2)}
+@keyframes fache{to{transform:scale(1.03)}}
+.etincelles-combat{background:#fff; color:#5E3D00; box-shadow:var(--e2)}
+.bulle{border-radius:26px; padding:20px 26px; font-weight:600; box-shadow:var(--e3)}
+.panneau{border-radius:32px 32px 0 0; box-shadow:0 -2px 6px rgba(20,48,74,.08), 0 -14px 40px rgba(20,48,74,.18)}
+#combat[data-mode="cote"] .panneau{border-radius:28px 0 0 28px; box-shadow:-14px 0 40px rgba(20,48,74,.18)}
+.attaque{box-shadow:none; border-radius:24px; transition:transform var(--vite)} .attaque:active{transform:scale(.97)}
+.attaque.rapide,.attaque.unique{background:#D3ECF8} .attaque.massive{background:#FFDDD5} .attaque.combo,.attaque.etoile{background:#FFEBAF}
+.attaque small{color:var(--encre); opacity:.85} .attaque .ico{border-radius:16px; background:rgba(255,255,255,.75); padding:7px}
+.attaque[disabled],.attaque.etoile[disabled]{opacity:1; background:#EDF2F5; color:#50687C} .attaque[disabled] small{color:inherit} .attaque[disabled] .ico .icone{opacity:.55}
+.attaque.prete{box-shadow:0 0 0 4px var(--or), var(--e2)} .jauge-combo i{background:var(--or)}
+.titre-bouclier{color:var(--encre2)}
+.outil{background:var(--papier2); box-shadow:none; min-width:64px; height:56px; border-radius:18px}
+.ecouter{background:var(--lagon); transition:transform var(--vite)} .ecouter:active{transform:scale(.94)}
+.minuteur i{background:var(--or)}
+.reponse{border:0; border-radius:24px; background:#F3F8FA; box-shadow:inset 0 0 0 2px #C4D6DE, 0 3px 8px rgba(20,48,74,.08); position:relative; transition:transform var(--vite), background-color var(--vite); font-weight:800}
+.reponse:active{transform:scale(.97)}
+.reponse .q-legende{color:var(--encre2)}
+.reponse.lue{background:var(--lagon-pale); box-shadow:inset 0 0 0 4px var(--lagon)}
+.reponse.juste{background:#D5F4E0; box-shadow:inset 0 0 0 4px #15834A} .reponse.faux{background:#FDE3E1; box-shadow:inset 0 0 0 4px var(--rouge)}
+.reponse.juste::after,.reponse.faux::after{content:""; position:absolute; right:-6px; top:-8px; width:34px; height:34px; border-radius:50%; box-shadow:0 0 0 3px #fff;
+  background:#15834A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.500l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/24px no-repeat}
+.reponse.faux::after{background:var(--rouge) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7l10 10M17 7L7 17' fill='none' stroke='%23fff' stroke-width='3.400' stroke-linecap='round'/%3E%3C/svg%3E") center/24px no-repeat}
+.exercice .f-tuile.choisie{outline:0; box-shadow:inset 0 0 0 4px var(--lagon), var(--e2); background:var(--lagon-pale)}
+.f-courant{box-shadow:inset 0 0 0 3px var(--or), var(--e2); background:#fff}
+.explication{background:var(--or-pale); border-radius:20px; padding:14px 18px; font-size:20px; font-weight:500}
+.astuce::after{border-top-color:#fff}
+.tampon-revanche b{background:var(--vert)}
+.vol-etincelles{color:#fff; text-shadow:0 0 3px #14304A, 0 0 6px #14304A, 0 2px 8px #14304A}
+.bandeau-boss{border:0; background:linear-gradient(90deg, #A3301D, var(--corail)); color:#fff; box-shadow:var(--e3)} .bandeau-boss small{color:#fff} .bandeau-boss .portrait{border:0; background:#FFE0D8}
+
+/* ===== 8. Fin de combat et grands moments ===== */
+#fin.bilan,#fin.bilan[data-issue="fatigue"]{-webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(12,38,58,.55)}
+.carte.bilan{border-radius:32px; padding:22px 26px 26px} .ruban{border-radius:12px; font-weight:800; text-shadow:none; box-shadow:none}
+.carte.bilan[data-issue="victoire"]{background:radial-gradient(circle at 50% 30%, #FFF6D6, #fff 62%)}
+.barrexp{height:16px} .barrexp i{background:#23A565} .carte.bilan .gros{min-width:240px}
+.nom-moment{font-weight:900; text-shadow:0 2px 18px rgba(4,20,34,.7)} .titre-moment{font-weight:800; text-shadow:0 2px 12px rgba(4,20,34,.7)}
+
+/* ===== 9. Sac : équipe, badges, album ===== */
+.onglets-sac{background:var(--papier2); border-radius:22px; padding:5px; gap:4px}
+.onglets-sac button{background:none; box-shadow:none; border-radius:18px; color:var(--encre2)} .onglets-sac button[aria-selected="true"]{background:#fff; color:var(--encre); box-shadow:var(--e2)}
+.onglets-sac button:active{transform:scale(.97); box-shadow:none}
+.fiche{border-radius:24px} .fiche.active,.vignette.active{outline:0; background:var(--or-pale); box-shadow:inset 0 0 0 3px var(--or)}
+.fiche-corps b{font-weight:800} .fiche-corps .suit{color:var(--or-fonce)} .fiche-corps .moyen{box-shadow:0 2px 6px rgba(190,130,0,.3)}
+.fiche-dessin .niv,.vignette .niv{border:0} .element-coin{border:0; box-shadow:var(--e1)}
+.attaque-fiche,.attaques-fiche.complete .attaque-fiche{box-shadow:none} .element-fiche{min-height:44px} button.element-fiche,.maison-fiche{min-height:56px; padding-right:18px} .attaque-fiche.rapide{background:#D3ECF8} .attaque-fiche.massive{background:#FFDDD5} .attaque-fiche.combo{background:#FFDF8A}
+.badge-sac{box-shadow:none} .badge-sac.gagne{outline:0; box-shadow:inset 0 0 0 3px var(--or)}
+.page-album{box-shadow:none} .page-album[aria-selected="true"]{background:var(--lagon); color:#fff; box-shadow:none}
+.feuille-album{background:var(--papier2)}
+.case-ombre,.case-trouvaille,.case-chose,.tete-maison{box-shadow:none} .case-ombre.brillante.vue{box-shadow:inset 0 0 0 3px var(--or)}
+.sac .collant{box-shadow:0 0 0 4px #fff, var(--e2)} .forme-sac.actuelle{outline-color:var(--or)}
+.parents{min-height:56px; border-radius:18px; color:var(--encre2)} .pied-sac small{color:var(--encre2); font-size:15px}
+
+/* ===== 10. Jardin, chantier, lieux, choses, plan, coupole ===== */
+#reserve{background:radial-gradient(120% 60% at 22% 100%, #8AD070 0 99.6%, transparent 100%), radial-gradient(130% 66% at 86% 100%, #A6DD8D 0 99.6%, transparent 100%), linear-gradient(180deg, #7CC8EF, #E3F5F8 60%)}
+#chantier{background:linear-gradient(180deg, #7CC8EF 0, #DDF4FB 36%, #4FB7E2 36%, #7CD0EE 46%, #FBE9C0 46.500%, #EFCF92 100%)}
+#plan{background:linear-gradient(180deg, #7CC8EF 0, #DDF4F8 34%, #9ED98A 34%, #6CC25D 100%)}
+.chose-dessin img{filter:drop-shadow(0 10px 14px rgba(20,48,74,.22))}
+#chose::before{content:""; position:absolute; left:50%; top:4%; width:110vmin; height:70vmin; margin-left:-55vmin; pointer-events:none; background:radial-gradient(closest-side, rgba(255,255,255,.55), rgba(255,255,255,0))}
+#chose[data-region="observatoire"]::before{opacity:.35}
+.plan-carte{border-radius:32px; box-shadow:0 0 0 8px #fff, var(--e3)} .plan-nom{background:#fff; color:var(--encre); box-shadow:var(--e1)}
+.etape-chantier{border-radius:18px; background:#fff; box-shadow:var(--e2)} .etape-chantier.prochaine{border:0; box-shadow:0 0 0 4px var(--or), var(--e2)}
+#btnConstruire .prix{background:rgba(0,0,0,.2)}
+.sachet,.article,.mission,.qui,.recolte{box-shadow:none} .recoltes{background:#fff; box-shadow:var(--e2)}
+.coupole-boutons button:not(.vert){background:#fff} .coupole-boutons .choisi{box-shadow:none} .coupole-boutons .choisi:not(.vert){background:var(--or)}
+.chausson{border:0; border-radius:24px; background:#fff} .chausson[data-etat="jour"]{box-shadow:0 0 0 5px var(--or), var(--e2)}
+#btnExerciceCoupole,.coupole-boutons button{min-height:56px}
+
+/* ===== 11. Missions, boutique, coin des parents ===== */
+.mission{border-radius:24px} .mission.faite{outline:0; box-shadow:inset 0 0 0 4px var(--vert); background:var(--vert-pale)} .mission:active,.article:active{transform:scale(.97); box-shadow:none}
+.article.porte{outline:0; box-shadow:inset 0 0 0 4px var(--vert)} .article.choisi,.qui[aria-pressed="true"]{outline:0; box-shadow:inset 0 0 0 4px var(--or); background:var(--or-pale)}
+.qui{background:var(--papier2)} .cabine .qui{background:#fff} .cabine{background:linear-gradient(180deg, #CDECF9 0 58%, #B9E6A4 58%); } .cabine-scene{background:none} .cabine-info small{color:var(--encre)}
+.onglets{gap:6px; border-bottom:0; background:var(--papier2); border-radius:20px; padding:5px; margin-bottom:14px}
+.onglets button{flex:1 1 auto; min-height:56px; border:0; margin:0; border-radius:16px; color:var(--encre2); padding:8px 14px} .onglets button[aria-selected="true"]{background:#fff; box-shadow:var(--e2)}
+.etat-notion{font-size:14px} .ecouter-mot{box-shadow:none; background:var(--lagon-pale)} .tableau tr.lien:hover td{background:var(--papier2)}
+
+/* grands écrans (tablette, ordinateur) : tout se lit de loin */
+@media (min-width:700px) and (min-height:600px){
+  .dlg-portrait{width:112px; height:112px} .dlg-corps b{font-size:24px} .dlg-corps p{font-size:24px; line-height:1.35} .dialogue{width:min(860px, calc(100% - 40px)); bottom:22px}
+  .bulle-village{width:min(760px, calc(100% - 40px)); bottom:22px; padding:12px 24px 12px 12px; gap:16px} .bulle-village img{width:80px; height:80px} .bulle-village b{font-size:20px} .bulle-village p{font-size:22px}
+  .gardien{font-size:24px} .gardien .pastille{font-size:22px} .jardin-tete h2{font-size:30px} .jardin-tete{padding-top:16px}
+  .panneau{padding:20px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left))} .q-haut{top:-20px; margin-top:-20px; padding-top:20px}
+  .panneau > *{max-width:1240px; width:100%; margin-left:auto; margin-right:auto}
+  .panneau > .suite-fin,.panneau > .jokers{width:auto}
+  .attaque{min-height:116px; padding:14px 18px; gap:16px} .attaque .ico{width:66px; height:66px} .attaque b{font-size:26px; font-weight:800} .attaque small{font-size:17px}
+  .question:not(.corrige):not(.exercice) .reponse{min-height:104px} .explication{font-size:22px} .titre-bouclier{font-size:22px}
+  .ecouter{width:72px; height:72px} .outil{height:60px; min-width:72px; font-size:21px} .reponse .q-legende{font-size:19px} .jokers .joker{font-size:20px}
+  .etat b{font-size:23px} .etat .niv{font-size:17px} .etat .pv{height:15px} .etat .pvtxt{font-size:16px}
+  .ligne-bilan{font-size:20px} .ligne-bilan.fort,.ligne-bilan.evolue{font-size:25px}
+  .chantier-bas{width:min(800px, 100%); gap:18px} .chantier-bulle{padding:14px 26px 14px 14px; gap:18px} .chantier-bulle img{width:92px; height:92px} .chantier-bulle p{font-size:22px} .bulle-jardin{font-size:22px; padding:14px 24px; top:92px}
+  .etape-chantier{width:84px} .coupole-boutons button{min-height:64px; font-size:23px; padding:6px 26px}
+  .plan-nom{font-size:18px; padding:4px 14px} .chausson b{font-size:28px}
+  .carte.large{max-width:1060px; padding:26px} #equipe .sac{padding:22px; min-height:min(640px, calc(100dvh - 60px))} .onglets-sac button{min-height:68px; font-size:24px; max-width:none}
+  .liste-equipe:not(.vignettes){grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:16px} .liste-equipe .fiche{padding:14px 16px 14px 10px} .liste-equipe .fiche-corps .moyen{min-height:56px; font-size:19px}
+  .fiche-corps small{font-size:17px} .attaque-fiche{width:42px; height:42px}
+  .fiche-seule .fiche-dessin{width:230px; height:210px; align-items:center; justify-content:center} .fiche-seule .fiche-dessin > .sprite,.fiche-seule .fiche-dessin > .habille{zoom:1.35} .fiche-seule .fiche-corps{gap:12px} .fiche-seule .fiche-corps > b{font-size:38px} .attaques-fiche.complete .attaque-fiche{min-height:76px} .attaque-fiche b{font-size:21px} .attaque-fiche small{font-size:16px}
+  .badge-sac b{font-size:20px} .compte-sac{font-size:22px} .page-album{min-height:56px; font-size:19px; padding:5px 14px 5px 8px} .compte-page{font-size:15px}
+  .case-ombre b{font-size:20px} .case-trouvaille b,.case-chose b,.tete-maison b{font-size:16px}
+  .missions-liste{gap:18px} .mission{padding:22px 16px} .mission-dessin{width:116px; height:116px} .mission-dessin > .icone,.mission-dessin .mission-jardin{width:104px; height:104px} .mission-dessin .sprite{height:112px} .mission-texte{font-size:23px} .mission-avance > i{width:26px; height:26px} .mission-prix img{width:76px; height:76px} .missions-pied{font-size:19px; margin-top:16px}
+  .carte.boutique{max-width:1120px; --cabine-h:190px; --acc-h:70px; --joker-h:66px} .article{min-height:128px} .article .prix{font-size:21px} .rayon-titre{font-size:21px} .rayon{grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:12px} .cabine-info small{font-size:17px} .cabine-info b{font-size:26px} .qui{width:60px; height:60px}
+  .sachets{gap:16px} .sachet{padding:16px 10px; font-size:22px} .sachet img{height:128px} .sachet small.fr{font-size:17px} .sachet .prix{font-size:21px} .graines{width:min(800px, calc(100% - 40px))}
+  .tableau{font-size:18px} .tableau th{font-size:16px} .tableau td{padding:12px 8px} .onglets button{font-size:20px} .note-parents,.vide-parents{font-size:18px} .reglages b{font-size:20px}
+}
+@media (max-width:560px){ .onglets{gap:2px; padding:4px; border-radius:16px} .onglets button{padding:4px 3px; font-size:15px; border-radius:12px; min-height:52px} .parents{min-height:52px} .etat{padding:6px 10px 8px} .dialogue{padding:12px; gap:12px} .jardin-tete h2{font-size:24px; padding:9px 16px} }
+@media (max-height:500px){ .bulle{padding:10px 14px} .outil{min-width:48px; height:44px} .parents{min-height:44px; padding:2px 12px} .carte.bilan{padding:12px 18px} .onglets button{min-height:46px; padding:4px 10px} .onglets{margin-bottom:8px} .jardin-tete h2{font-size:22px; padding:8px 16px} .gardien img{width:44px; height:44px} #btnEquipe{width:60px; height:60px} .dialogue{padding:10px 12px; gap:12px} .attaque .ico{padding:4px} .chantier-bulle p{font-size:16px} .barrexp{height:12px} .dlg-choix .suite{width:52px; height:52px} .panneau{border-radius:24px 24px 0 0} .reponse{border-radius:18px} .reponse.juste::after,.reponse.faux::after{width:24px; height:24px; background-size:18px; top:-4px; right:-4px} }
+
+/* téléphones : couché, la question remplit le panneau ; debout, attaques en lignes et fiche entière */
+#combat[data-mode="cote"] .panneau:not(.choix):not(.cache){display:flex; flex-direction:column}
+#combat[data-mode="cote"] .panneau > .question{flex:1 0 auto; width:100%; display:flex; flex-direction:column}
+#combat[data-mode="cote"] .question > .q-milieu{flex:1 0 auto; align-items:center}
+#combat[data-mode="cote"] .question:not(.corrige):not(.exercice) .reponse{min-height:84px; font-size:30px}
+#combat[data-mode="cote"] .question.exercice .f-tuile{min-height:58px}
+#combat[data-mode="cote"] .attaque{min-height:80px; padding:8px 14px} #combat[data-mode="cote"] .attaque .ico{width:48px; height:48px}
+@media (max-width:560px) and (orientation:portrait){
+  #combat[data-mode="portrait"] .panneau.choix > .attaques:not(.unique) .attaque{flex-direction:row; text-align:left; gap:14px; padding:10px 16px}
+  #combat[data-mode="portrait"] .attaques:not(.unique) .attaque .ico{width:56px; height:56px} #combat[data-mode="portrait"] .attaques:not(.unique) .attaque b{font-size:22px}
+  .question.corrige .reponse{min-height:52px} .question.corrige .reponses{gap:8px} .explication{font-size:18px; padding:10px 14px}
+  .fiche-seule .fiche-dessin{height:112px} .fiche-seule .puces-fiche{flex-wrap:nowrap; gap:6px} .fiche-seule .element-fiche{min-height:48px; font-size:15px; padding:2px 10px 2px 4px; white-space:nowrap}
+  .fiche-seule .fiche-corps > b{font-size:26px} .fiche-seule .forme-sac{padding:3px 8px 2px}
+}
+@media (max-height:500px){
+  .sac .parents{min-height:48px} .qui{width:46px; height:46px} .cabine{gap:2px}
+  .fiche-seule .element-fiche{min-height:44px; padding:0 14px 0 6px} .fiche-seule .fiche-corps{gap:3px} .fiche-seule .barrexp.petite{height:9px}
+  .sachets{grid-template-columns:repeat(6, minmax(0, 1fr)); gap:8px} .sachet{padding:10px 4px; font-size:15px; min-height:150px} .graines{width:min(800px, calc(100% - 24px))}
+}
 
 /* ===== 11 bis. Tablette debout : tout est plus grand ===== */
 @media (orientation:portrait) and (min-width:600px){

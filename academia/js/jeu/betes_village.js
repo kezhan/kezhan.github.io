@@ -77,8 +77,8 @@ class BetesVillage {
   ecrire(im, mot, sous){
     const s = this.s, v = s.cameras.main.worldView, b = im.getBounds();
     if (this.etiquette) this.etiquette.forEach(t => { s.tweens.killTweensOf(t); t.destroy(); });
-    const style = (taille, couleur) => ({fontFamily: "Fredoka, sans-serif", fontSize: taille + "px", color: couleur, fontStyle: "bold",
-      stroke: "#1D1640", strokeThickness: 2, padding: {x: 1, y: 1}});
+    const style = (taille, couleur) => ({fontFamily: "Gabarito, Fredoka, sans-serif", fontSize: taille + "px", color: couleur, fontStyle: "bold",
+      stroke: "#14304A", strokeThickness: 2, padding: {x: 1, y: 1}});
     const l = [s.add.text(0, 0, mot, style(7, "#FFFFFF"))];
     if (sous) l.push(s.add.text(0, 0, sous, style(4.5, "#FFE9A8")));
     l.forEach(t => t.setOrigin(.5, 0).setResolution(12).setDepth(9997));

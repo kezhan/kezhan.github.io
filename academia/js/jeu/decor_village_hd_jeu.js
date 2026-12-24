@@ -185,8 +185,8 @@ const VILLAGE_HD_JEU = (() => {
   // a house's name: its text (the game's style) on a rounded pill like the interface's (.gardien: #1D1640 at 0.6),
   // hidden until the hero comes near (cadrer)
   function panneau(scene, region, x, y, texte){
-    const t = scene.add.text(0, 0, "", {fontFamily: "Fredoka, sans-serif", fontSize: "7px", color: "#FFFFFF", fontStyle: "bold",
-      stroke: "#1D1640", strokeThickness: 2, padding: {x: 2, y: 1}}).setOrigin(.5).setResolution(12);
+    const t = scene.add.text(0, 0, "", {fontFamily: "Gabarito, Fredoka, sans-serif", fontSize: "7px", color: "#14304A", fontStyle: "bold",
+      padding: {x: 2, y: 1}}).setOrigin(.5).setResolution(12);
     const g = scene.add.graphics();
     const p = scene.add.container(x, y, [g, t]).setDepth(10000);
     Object.assign(p, {region, texte: t, pastille: g, depart: {x, y}});
@@ -195,7 +195,7 @@ const VILLAGE_HD_JEU = (() => {
     if (r && r.enseignes) { p.pres = false; p.setVisible(false); [t, g].forEach(o => o.setAlpha(0)); }
     ecrire(p, texte);
     // the game's font may come after the village (a slow network): the name is written again with it
-    if (document.fonts && document.fonts.load) document.fonts.load('bold 7px "Fredoka"').then(() => { if (p.active) ecrire(p, p.brut); }).catch(() => {});
+    if (document.fonts && document.fonts.load) document.fonts.load('bold 7px "Gabarito"').then(() => { if (p.active) ecrire(p, p.brut); }).catch(() => {});
     return p;
   }
   // the medals won and the open padlock follow the name as drawn icons (js/icones.js, loaded with the village); the
@@ -212,7 +212,7 @@ const VILLAGE_HD_JEU = (() => {
     p.texte.setX(-wi / 2);
     p.icones = dessines ? noms.map((n, i) => sc.add.image(-w / 2 + 3 + wt + i * (T + 1) + T / 2, 0, "ico_" + n).setDisplaySize(T, T).setAlpha(p.texte.alpha)) : [];
     if (p.icones.length) p.add(p.icones);
-    p.pastille.clear().fillStyle(0x1D1640, .6).fillRoundedRect(-w / 2, -h / 2, w, h, h / 2);
+    p.pastille.clear().fillStyle(0xFFFFFF, .95).fillRoundedRect(-w / 2, -h / 2, w, h, h / 2);
     const r = p.scene && p.scene.villageHD;
     const s = r && r.enseignes && r.enseignes[p.region];
     const e = r && r.etiquettesDepart && r.etiquettesDepart[p.region];

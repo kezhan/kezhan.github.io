@@ -10,8 +10,8 @@
   const scene = document.createElement("div");
   scene.id = "sceneAccueil"; scene.className = hiver ? "hiver" : ""; scene.setAttribute("aria-hidden", "true");
   const nuages = [1, 2, 3, 4, 1].map((n, i) => `<i class="sc-nuage n${i + 1}" style="background-image:url(${DOSSIER_HD}/fonds/nuage${n}.png)"></i>`).join("");
-  const flocons = hiver ? `<div class="sc-neige">${Array.from({length: 18}, (_, i) =>
-    `<i style="left:${(i * 37 + 5) % 100}%;--d:${9 + (i * 7) % 8}s;--r:${-(i * 13) % 17}s;--t:${5 + (i * 5) % 6}px;--x:${((i * 29) % 90) - 45}px"></i>`).join("")}</div>` : "";
+  const flocons = hiver ? `<div class="sc-neige">${Array.from({length: 9}, (_, i) =>
+    `<i style="left:${(i * 37 + 5) % 100}%;--d:${9 + (i * 7) % 8}s;--r:${-(i * 13) % 17}s;--t:${6 + (i * 5) % 6}px;--x:${((i * 29) % 90) - 45}px"></i>`).join("")}</div>` : "";
   scene.innerHTML = `<div class="sc-soleil"></div>${nuages}
     <img class="sc-mont m1" src="${DOSSIER_HD}/fonds/loin_montagne1.png" alt=""><img class="sc-mont m2" src="${DOSSIER_HD}/fonds/loin_montagne2.png" alt="">
     <svg class="sc-colline c1" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 90C200 20 380 10 600 70S1020 120 1200 50V200H0Z"/></svg>

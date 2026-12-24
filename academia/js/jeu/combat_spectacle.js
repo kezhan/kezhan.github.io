@@ -199,8 +199,8 @@ SceneCombat.prototype.ultime = function(nom){
     this.tweens.add({targets: grand, alpha: 1, scale: hMax / grand.height, y: H - 4 * r, duration: 420, ease: "Back.easeOut"});
     effetHD(this, "evolution", grand.x, H - hMax * .55, hMax * .8, 20.5);
   }
-  const t = this.add.text(W + 20 * r, H * .3, nom, {fontFamily: "Fredoka, sans-serif", fontSize: Math.round(Math.min(64, W / r / 10) * r) + "px",
-    color: "#FFD45C", fontStyle: "bold", stroke: "#1D1640", strokeThickness: 10 * r}).setOrigin(0, .5).setDepth(22);
+  const t = this.add.text(W + 20 * r, H * .3, nom, {fontFamily: "Gabarito, Fredoka, sans-serif", fontSize: Math.round(Math.min(64, W / r / 10) * r) + "px",
+    color: "#FFD45C", fontStyle: "bold", stroke: "#14304A", strokeThickness: 10 * r}).setOrigin(0, .5).setDepth(22);
   return this.promesse(2500, fin => {
     this.tweens.add({targets: t, x: (W - t.width) / 2, duration: 380, ease: "Cubic.easeOut", onComplete: () => {
       this.tweens.add({targets: t, x: -t.width - 20 * r, duration: 380, delay: 650, ease: "Cubic.easeIn", onComplete: () => t.destroy()});
