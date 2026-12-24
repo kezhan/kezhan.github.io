@@ -9,6 +9,7 @@
 // À chaque défi : aucune erreur JavaScript, cibles tactiles >= 44 px, rien hors de l'écran, aucun texte coupé.
 // Lance son propre serveur statique sur un port libre. Code de sortie 1 au moindre échec.
 //   --vite      une seule taille (1024x768, souris)        --lent   sans ?presse : les vraies attentes entre deux défis
+//   --police    un dossier où se trouvent baloo.css et ses .woff2, pour mesurer les textes avec la vraie police
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path');
 var chromium = require('playwright').chromium;
@@ -17,6 +18,7 @@ var R = require('../donnees.js');
 var ARG = process.argv.slice(2);
 function option(nom) { var i = ARG.indexOf('--' + nom); return i < 0 ? null : (ARG[i + 1] && ARG[i + 1].slice(0, 2) !== '--' ? ARG[i + 1] : true); }
 var RACINE = path.resolve(path.join(__dirname, '..', '..'));
+var POLICE = option('police');
 var CAPTURES = option('captures'), SEUL = option('seul'), LENT = !!option('lent'), GRAINE = +(option('graine') || 1);
 var TAILLES = option('vite') ? [[1024, 768, false]] : [[390, 844, true], [844, 390, true], [1024, 768, true], [1366, 768, false]];
 if (option('taille')) TAILLES = String(option('taille')).split(',').map(function (x) { var m = /^(\d+)x(\d+)(d?)$/.exec(x); return [+m[1], +m[2], !!m[3]]; });
@@ -278,12 +280,18 @@ async function ouvrir(nav, base, t, plus, init) {
   var ctx = await nav.newContext({ viewport: { width: t[0], height: t[1] }, hasTouch: t[2], isMobile: t[2] && t[0] < 900, deviceScaleFactor: 1, reducedMotion: plus && plus.calme ? 'reduce' : 'no-preference' });
   if (init) await ctx.addInitScript(init);
   if (plus && plus.sansPaquet) await ctx.route('**/cartes/paquet.js', function (r) { r.abort(); });
-  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.abort(); });
+  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, function (r) {      // --police dossier : la vraie police, servie depuis un dossier (baloo.css + ses .woff2)
+    if (!POLICE) return r.abort();
+    var u = r.request().url(), f = path.join(POLICE, /googleapis/.test(u) ? 'baloo.css' : path.basename(u.split('?')[0]));
+    if (!fs.existsSync(f)) return r.abort();
+    r.fulfill({ status: 200, contentType: /\.css$/.test(f) ? 'text/css' : 'font/woff2', headers: { 'Access-Control-Allow-Origin': '*' }, body: fs.readFileSync(f) });
+  });
   var page = await ctx.newPage(), ou = t[0] + 'x' + t[1] + (t[2] ? ' doigt' : ' souris') + (plus && plus.nom ? ' ' + plus.nom : '');
   page.on('pageerror', function (e) { echec(ou, 'erreur JavaScript : ' + e.message); });
   page.on('console', function (m) { if (m.type() === 'error' && !/ERR_FAILED|ERR_BLOCKED|Failed to load resource/.test(m.text())) echec(ou, 'console : ' + m.text()); });
   await page.goto(base + '/jeu-rythmes/index.html?essai&graine=' + GRAINE + (LENT || plus && plus.lent ? '' : '&presse') + (plus && plus.tout ? '&tout' : ''));
   await page.waitForFunction(function () { return window.Carnaval; });
+  if (POLICE) { await page.waitForFunction(function () { return document.fonts.check('700 16px "Baloo 2"'); }, null, { timeout: 8000 }).catch(function () { echec(ou, 'la police Baloo 2 ne se charge pas'); }); }
   return { ctx: ctx, page: page, ou: ou };
 }
 

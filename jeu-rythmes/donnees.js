@@ -190,8 +190,8 @@ FAB.figures = function (h) {
   function nom(id) { return { t: 'choix', genre: 'fig-nom', rep: id, choix: melange(R.IDS, h), figure: id, texte: 'Comment s’appelle cette figure' + NB + '?', voix: 'Comment s’appelle cette figure ?' }; }
   function temps(id) { return { t: 'choix', genre: 'fig-temps', rep: String(R.FIG[id].temps), choix: ['1', '2', '3'], figure: id, texte: 'Combien de temps dure ' + R.FIG[id].nom + NB + '?', voix: 'Combien de temps dure ' + R.FIG[id].nom + ' ?' }; }
   function trouver(id) { return { t: 'choix', genre: 'fig-trouver', rep: id, choix: melange(R.IDS, h), figure: id, texte: 'Touche ' + R.FIG[id].nom + '.', voix: 'Touche ' + R.FIG[id].nom + '.' }; }
-  function entendre(id) { return { t: 'choix', genre: 'fig-entendre', rep: id, choix: melange(R.IDS, h), figure: id, bpm: 72, texte: 'La trompette joue ' + NB + '1 figure après les 2 tics. Laquelle' + NB + '?', voix: 'Après deux tics, la trompette joue une figure. Laquelle ? Un soupir, c’est un silence.' }; }
-  function ecrire(id) { return { t: 'choix', genre: 'fig-ecrire', rep: id, choix: melange(R.IDS, h), figure: id, texte: 'Le perroquet dit «' + NB + R.FIG[id].dit + NB + '». Quelle figure faut-il écrire' + NB + '?', voix: 'Le perroquet dit : ' + ({ n: 'ta', c: 'ti ti', b: 'taaa', s: 'chut' })[id] + '. Quelle figure faut-il écrire ?', noms: noms }; }
+  function entendre(id) { return { t: 'choix', genre: 'fig-entendre', rep: id, choix: melange(R.IDS, h), figure: id, bpm: 72, texte: 'La trompette joue une figure après les 2 tics. Laquelle' + NB + '?', voix: 'Après deux tics, la trompette joue une figure. Laquelle ? Un soupir, c’est un silence.' }; }
+  function ecrire(id) { return { t: 'choix', genre: 'fig-ecrire', rep: id, choix: melange(R.IDS, h), figure: id, texte: 'Le perroquet dit «' + NB + R.FIG[id].dit.replace('-', '\u2060-\u2060') + NB + '». Quelle figure faut-il écrire' + NB + '?', voix: 'Le perroquet dit : ' + ({ n: 'ta', c: 'ti ti', b: 'taaa', s: 'chut' })[id] + '. Quelle figure faut-il écrire ?', noms: noms }; }
   return [nom(f[0]), temps(f[1]), trouver(f[2]), entendre(f[3]), ecrire(f[0]), temps(un(['b', 'c'], h)), entendre(un([f[0], f[1]], h))];
 };
 FAB.lire = function (h) {
@@ -257,7 +257,7 @@ R.jugerEcho = function (modele, frappes, strict) {
   return pire <= 0.15 ? { ok: true } : { ok: false, raison: 'forme' };
 };
 // Une partition : attendus et frappes = [{ t (en temps), main }]. Chaque coup attendu cherche sa frappe, à tol près.
-// Un retard régulier (une enceinte sans fil, un doigt prudent) est pardonné jusqu'à 0,2 temps.
+// Un retard régulier (une enceinte sans fil, un doigt prudent) est pardonné jusqu’à 0,12 temps.
 R.jugerFrappes = function (attendus, frappes, tol) {
   var ecarts = [], decale = 0, pris = [], etats, bons = 0;
   attendus.forEach(function (a) {
@@ -265,7 +265,7 @@ R.jugerFrappes = function (attendus, frappes, tol) {
     frappes.forEach(function (f) { if (f.main === a.main && Math.abs(f.t - a.t) <= 0.5 && (mieux === null || Math.abs(f.t - a.t) < Math.abs(mieux))) mieux = f.t - a.t; });
     if (mieux !== null) ecarts.push(mieux);
   });
-  if (ecarts.length) { ecarts.sort(function (x, y) { return x - y; }); decale = Math.max(-0.2, Math.min(0.2, ecarts[Math.floor(ecarts.length / 2)])); }
+  if (ecarts.length) { ecarts.sort(function (x, y) { return x - y; }); decale = Math.max(-0.12, Math.min(0.12, ecarts[Math.floor(ecarts.length / 2)])); }
   etats = attendus.map(function (a) {
     var mieux = -1, d = 9;
     frappes.forEach(function (f, j) { var e = Math.abs(f.t - decale - a.t); if (!pris[j] && f.main === a.main && e <= tol && e < d) { d = e; mieux = j; } });
