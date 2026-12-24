@@ -1,4 +1,4 @@
-// L'atelier du peintre : Fusain le blaireau, les icônes et le décor de l'accueil, en SVG dessiné à la main.
+// J'apprends à dessiner : Fusain le blaireau, les icônes et le décor de l'accueil, en SVG dessiné à la main.
 (function () {
   'use strict';
   var E = '#2b2140';

@@ -1,4 +1,4 @@
-// L'atelier du peintre : le déroulement (accueil, leçons, feuille libre, galerie), le doigt sur la feuille, les sons, la mémoire.
+// J'apprends à dessiner : le déroulement (accueil, leçons, feuille libre, galerie), le doigt sur la feuille, les sons, la mémoire.
 (function () {
   'use strict';
   var T = window.Trait, P = window.Peinture, LE = window.Lecons, D = window.Dessins, ENCRE = P.ENCRE;
@@ -292,10 +292,10 @@
     var e = et(), h = e.def(S.J), b = T.boite(h.clip(S.J)), q = T.reech(p, 8), dans = q.filter(function (z) { return T.dedans(z, h.clip(S.J)); }), clair = e.clair(S.J);
     if (q.length < 3 || perdu && !dans.length) { net(cV); return patiente(); }
     var mal = dans.filter(function (z) { return T.plusPres(z, clair).d < 14; }).length / Math.max(1, dans.length);
-    if (dans.length < 3 || mal > 0.4) { S.essais++; son.aide(); efface(); parole(null, dans.length < 3 ? e.aide : 'Ce côté-là regarde le soleil : garde-le clair. ' + e.aide, 'astuce'); if (S.essais >= 5) return valide(0, e.hachures(S.J)); clearTimeout(attente); attente = setTimeout(montreGeste, 450); return; }
+    if (dans.length < 3 || mal > 0.4) { S.essais++; son.aide(); efface(); parole(null, dans.length < 3 ? e.aide : (e.trop || '') + ' ' + e.aide, 'astuce'); if (S.essais >= 5) return valide(0, e.hachures(S.J)); clearTimeout(attente); attente = setTimeout(montreGeste, 450); return; }
     S.ombre.push(T.simplifie(T.lisse(q, 1), 1)); var tout = S.ombre.reduce(function (a, s) { return a.concat(T.reech(s, 8)); }, []), z = e.sombre(S.J), n = z.filter(function (g) { return T.plusPres(g, tout).d < h.ep / 2 + 8; }).length / z.length;
     net(cV); if (n >= 0.72) { var s = S.ombre; S.ombre = []; return valide(0, s); }
-    scene(); son.trait(2); parole(null, n < 0.4 ? 'Oui, continue à foncer ce côté.' : 'Encore un peu : remplis bien tout ce côté.', 'info'); patiente(); panneauLecon();
+    scene(); son.trait(2); parole(null, e.suite[n < 0.4 ? 0 : 1], 'info'); patiente(); panneauLecon();
   }
   function regardeMotif(p, perdu) {
     var e = et(), b = T.boite(p), cl = T.classe(p), noms = { rond: 'rond', trait: 'trait', vague: 'vague' }; if (perdu) { net(cV); return; }

@@ -1,4 +1,4 @@
-// L'atelier du peintre : peindre un dessin de leçon. Les formes tracées par l'enfant sont remplies de gouache, dans le bon ordre
+// J'apprends à dessiner : peindre un dessin de leçon. Les formes tracées par l'enfant sont remplies de gouache, dans le bon ordre
 // (ce qui est derrière d'abord), sur un décor. Sert aux leçons, aux vignettes, à la galerie et à l'image enregistrée.
 (function () {
   'use strict';

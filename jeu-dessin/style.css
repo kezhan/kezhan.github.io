@@ -1,4 +1,4 @@
-/* L'atelier du peintre */
+/* J'apprends à dessiner */
 :root { --encre: #2b2140; --mur: #d3ebe3; --papier: #fffdf7; --corail: #f2603c; --jaune: #ffc52e; --bleu: #2f7fd6; --vert: #2f8f5b; --bois: #d79a63; --haut: 62px;
   --sg: env(safe-area-inset-left, 0px); --sd: env(safe-area-inset-right, 0px); --sh: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
 * { box-sizing: border-box; margin: 0; }

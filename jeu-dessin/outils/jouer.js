@@ -1,4 +1,4 @@
-// Joue réellement « L'atelier du peintre » dans Chromium (Playwright), avec de vrais contacts tactiles un peu tremblés :
+// Joue réellement « J'apprends à dessiner » dans Chromium (Playwright), avec de vrais contacts tactiles un peu tremblés :
 // toutes les leçons des deux âges jusqu'au bout, une erreur volontaire à chaque genre d'étape, à quatre tailles d'écran, puis des
 // épreuves (rotation en plein trait, paume, deux doigts, stylet, sauvegarde abîmée, interdite ou pleine, mouvement réduit, repos…).
 //   (depuis la racine du site)  python3 -m http.server 8811 &
@@ -85,7 +85,7 @@ async function parcours(nav, w, h) {
     await touche(p, '#versGalerie'); await pause(250); await photo(p, nom + '-galerie-' + age); await inspecter(p, nom + ' galerie'); verifie(await p.locator('.tableau').count() === ids.length, nom + ' : galerie complète à ' + age + ' ans');
     await p.locator('.tableau').nth(2).tap(); await pause(700); await photo(p, nom + '-vue-' + age); await inspecter(p, nom + ' vue'); await touche(p, '#maison');
     var n = await p.evaluate(function (a) { return JSON.parse(localStorage.getItem('cartes-album-' + a)).paquets; }, age); verifie(n === ids.length, nom + ' : ' + n + ' paquets, un par leçon');
-    var octets = await p.evaluate(function (a) { return localStorage.getItem('atelier-du-peintre-dessins-' + a).length; }, age); console.log('  dix dessins : ' + octets + ' caractères');
+    var octets = await p.evaluate(function (a) { return localStorage.getItem('atelier-du-peintre-dessins-' + a).length; }, age); console.log('  dessins gardés : ' + octets + ' caractères');
     if (age === 7) { await touche(p, '.lecon'); await jouerLecon(p, 7, 0, {}); verifie(await p.locator('#paquet').count() === 0, nom + ' : une leçon refaite ne redonne pas de paquet'); await touche(p, '#maison'); }
     await touche(p, '#maison');
   }
@@ -138,7 +138,7 @@ async function epreuves(nav) {
   for (a in cas) { p = await ouvrir(nav, { avant: cas[a], sansPaquet: a === 'ni voix ni son' }); await touche(p, '.age[data-age="4"]'); await touche(p, '.lecon'); await jouerLecon(p, 4, 0, {}); s = await etat(p); if (a === 'stockage plein') await photo(p, 'epreuve-plein'); await touche(p, '#galer'); await pause(100); b = await p.locator('.tableau').count(); verifie(s.mode === 'fin' && b === 1, a + ' : la leçon va au bout, le dessin est visible'); await touche(p, '#maison'); await touche(p, '#versLibre'); await trace(p, [[200, 200], [300, 300], [400, 200]]); await touche(p, '#garde'); await touche(p, '#maison'); await fermer(p, a); }
   }
   if (!EP || EP === 4) {   // mouvement réduit : les vingt leçons vont au bout, l'aide se voit
-  p = await ouvrir(nav, { calme: true }); for (a = 4; a <= 7; a += 3) { if (AGE && a !== AGE) continue; await touche(p, '.age[data-age="' + a + '"]'); await touche(p, '.lecon'); for (b = 0; b < 10; b++) { await jouerLecon(p, a, b, { rate: b % 3 === 0 }); if (b < 9) await touche(p, '#suivante'); } if (a === 4) await photo(p, 'epreuve-calme'); verifie(await p.evaluate(function () { return __atelier.vie() === 0; }), 'mouvement réduit, ' + a + ' ans : dix leçons finies, rien ne bouge sans qu’on le demande'); await touche(p, '#maison'); await touche(p, '#maison'); } await fermer(p, 'mouvement réduit');
+  p = await ouvrir(nav, { calme: true }); for (a = 4; a <= 7; a += 3) { if (AGE && a !== AGE) continue; await touche(p, '.age[data-age="' + a + '"]'); await touche(p, '.lecon'); var N = a === 4 ? 11 : 10; for (b = 0; b < N; b++) { await jouerLecon(p, a, b, { rate: b % 3 === 0 }); if (b < N - 1) await touche(p, '#suivante'); } if (a === 4) await photo(p, 'epreuve-calme'); verifie(await p.evaluate(function () { return __atelier.vie() === 0; }), 'mouvement réduit, ' + a + ' ans : leçons finies, rien ne bouge sans qu’on le demande'); await touche(p, '#maison'); await touche(p, '#maison'); } await fermer(p, 'mouvement réduit');
   }
   if (!EP || EP === 5) {   // au repos, plus rien ne tourne
   p = await ouvrir(nav, { avant: function () { var r = window.requestAnimationFrame; window.__img = 0; window.requestAnimationFrame = function (f) { window.__img++; return r.call(window, f); }; } }); var repos = async function (nom, ms) { await pause(ms); var x = await p.evaluate(function () { window.__img = 0; return 0; }); await pause(1200); x = await p.evaluate(function () { return window.__img + document.getAnimations().filter(function (q) { return q.playState === 'running'; }).length; }); verifie(x === 0, 'au repos (' + nom + ') : aucune animation'); };

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Toutes les vérifications de L'atelier du peintre, trois à la fois. Depuis la racine du site, avec un serveur sur le port 8811 :
+# Toutes les vérifications de J'apprends à dessiner, trois à la fois. Depuis la racine du site, avec un serveur sur le port 8811 :
 #   python3 -m http.server 8811 &      puis   sh jeu-dessin/outils/tout.sh [dossier des captures]
 D="${1:-/tmp/atelier-captures}"; mkdir -p "$D"; J="node jeu-dessin/outils/jouer.js $D"
 { for T in 1180x820 820x1180 844x390 390x844; do for A in 4 7; do echo "--taille=$T --age=$A --sans-epreuves"; done; done

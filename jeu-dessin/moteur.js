@@ -1,4 +1,4 @@
-// L'atelier du peintre : la géométrie, le regard porté sur un tracé, les outils de peinture et le rangement compact des dessins.
+// J'apprends à dessiner : la géométrie, le regard porté sur un tracé, les outils de peinture et le rangement compact des dessins.
 // La feuille mesure toujours 1000 × 800 unités, quelle que soit la taille de l'écran. Un point est un tableau [x, y].
 (function (global) {
   'use strict';

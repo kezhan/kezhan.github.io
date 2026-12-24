@@ -1,4 +1,4 @@
-// L'atelier du peintre : les vingt leçons. Chaque leçon laisse un savoir exact à retenir (« savoir »).
+// J'apprends à dessiner : les vingt et une leçons. Chaque leçon laisse un savoir exact à retenir (« savoir »).
 // Étape : { q: 'trace' (par défaut), 'touche', 'ombre' ou 'motif' ; dit: consigne ; aide: conseil propre à l'étape ; fait: ce qu'on dit après ;
 //   cibles: modèles à tracer (tableau, ou fonction du carnet J quand ils dépendent de ce que l'enfant a dessiné) ;
 //   guide: 'chemin' (pointillés), 'reperes' (quelques points seulement) ou 'rien' }
@@ -146,6 +146,25 @@
     ]
   });
 
+  function rayons(c, x, y, r, a) { for (var i = 0; i < 3; i++) { var b = a + i * PI / 3; K.trait(c, [[x - r * cos(b), y - r * sin(b)], [x + r * cos(b), y + r * sin(b)]], '#8d93a8', 8); } }
+  function route(c, t, v, y) { K.boite(c, -20, y, 1040, 840 - y, 0, '#777c93'); K.boite(c, -20, y, 1040, 12, 0, '#5c6078'); for (var i = -1; i < 6; i++) K.boite(c, i * 220 + 60 - (t * v) % 220, y + 72, 110, 14, 6, '#fdf3d0'); }
+  function defile(x, t, v) { return ((x + 200 - t * v) % 1400 + 1400) % 1400 - 200; }
+  quatre.push({
+    id: 'voiture', titre: 'La voiture', nom: 'ta voiture', intro: 'Tut, tut ! Dessinons une voiture.',
+    savoir: 'Une roue est un rond. Les roues sont posées sur la route, toutes à la même hauteur.', anime: 'En route !',
+    teintes: { A: ['#ef5b4c', '#3f8fdc', '#ffc83d', '#4cae72', '#a26be0'] },
+    decor: function (c, t) { K.ciel(c, '#bfe6fb', '#fdf8ea', 640); K.rond(c, 850, 110, 54, '#ffd75e'); K.nuage(c, defile(120, t, 30), 120, 1); K.nuage(c, defile(620, t, 30), 90, 0.8); K.colline(c, 560, 26, 0.6, '#b9e08f', 1.5); [[60, 2.6], [420, 2.1], [930, 2.8], [1160, 2.2]].forEach(function (q) { K.sapin(c, defile(q[0], t, 170), 640, q[1], '#6fb77c'); }); route(c, t, 420, 655); K.rond(c, 500, 664, 330, 'rgba(43,33,64,.22)', 12); if (t > 0) [0, 1, 2].forEach(function (i) { var u = (t * 1.3 + i / 3) % 1; K.rond(c, 165 - 130 * u, 570 - 46 * u, 9 + 20 * u, 'rgba(255,255,255,' + (0.8 * (1 - u) * dep(t)).toFixed(2) + ')'); }); },
+    bouge: function (x, y, t, n) { return n === 'r1' || n === 'r2' ? [x, y] : [x, y - 7 * Math.abs(sin(t * 7)) * dep(t)]; },
+    devant: function (c, t, J, o) { if (o.t === undefined) return; ['r1', 'r2'].forEach(function (n) { var p = J.de(n); if (p.length) { var b = T.boite(p); rayons(c, b.cx, b.cy, b.l * 0.3, t * 6); } }); },
+    etapes: [
+      { dit: 'Le bas de la voiture : un rectangle, plus large que haut.', aide: 'Quatre traits : descends, va au bout, remonte, reviens.', cibles: [{ p: G([[180, 415], [180, 585], [820, 585], [820, 415]], true), nom: 'bas', fond: 'A', z: 1 }] },
+      { dit: 'Le toit : un grand pont par-dessus.', aide: 'Monte, avance, puis redescends.', cibles: [{ p: C([[305, 412], [345, 300], [430, 245], [570, 245], [655, 300], [695, 412]]), nom: 'toit', fond: 'A', z: 0 }] },
+      { dit: 'Deux roues : deux ronds, posés sur la route.', aide: 'Le rond descend jusqu’à la route.', cibles: [{ p: E(325, 583, 74, 74), nom: 'r1', fond: '#565a70', z: 3 }, { p: E(675, 583, 74, 74), nom: 'r2', fond: '#565a70', z: 3 }] },
+      { dit: 'Une fenêtre dans le toit : un carré.', cibles: [{ p: G([[445, 290], [445, 400], [555, 400], [555, 290]], true), nom: 'fen', fond: '#cdeefb', z: 2 }] },
+      { dit: 'Le phare : un point, tout devant. Et la poignée : un petit trait.', cibles: [{ pt: [780, 470], r: 22, encre: '#fff1a8', nom: 'bas', z: 4 }, { p: L(470, 470, 540, 470), nom: 'bas', z: 4 }] }
+    ]
+  });
+
   quatre.push({
     id: 'bonhomme', titre: 'Le bonhomme', nom: 'ton bonhomme', intro: 'De la tête aux pieds !',
     savoir: 'Les bras partent des épaules, en haut du corps, juste sous la tête.', anime: 'Il te dit bonjour !',
@@ -230,6 +249,29 @@
     ]
   });
 
+  function suite(l) { return l.reduce(function (r, p) { return r.concat(r.length ? C(p).slice(1) : C(p)); }, []); }   // des courbes mises bout à bout, avec des pointes entre elles
+  // referme un trait en suivant, par le plus court, le contour déjà dessiné par l'enfant
+  function borde(J, n, p) { var q = J.de(n), N = q.length, a, b, d, pas, r = [], i; if (N < 3 || p.length < 2) return p; a = T.plusPres(p[p.length - 1], q).i; b = T.plusPres(p[0], q).i; d = (b - a + N) % N; pas = d <= N - d ? 1 : -1; for (i = Math.min(d, N - d); i >= 0; i--, a = (a + pas + N) % N) r.push(q[a]); return p.concat(r); }
+  function tousBords(n) { return function (J, p) { return borde(J, n, T.assemble(p.s)); }; }
+  var TETER = ferme(suite([[[300, 320], [312, 220], [335, 90]], [[335, 90], [395, 130], [430, 178]], [[430, 178], [480, 170], [530, 178]], [[530, 178], [565, 130], [625, 90]], [[625, 90], [648, 220], [660, 320]], [[660, 320], [585, 385], [480, 428]], [[480, 428], [375, 385], [300, 320]]]));
+  sept.push({
+    id: 'renard', titre: 'Le renard', nom: 'ton renard', intro: 'Les mêmes grandes formes, un autre animal.',
+    savoir: 'Avec les mêmes grandes formes, on dessine beaucoup d’animaux. Ce sont les oreilles, le museau et la queue qui changent.', anime: 'Le renard t’écoute !',
+    teintes: { A: ['#ee7f35', '#c9593a', '#8f96ab', '#f0b04a'] },
+    decor: function (c, t) { K.ciel(c, '#fbe3b8', '#fff6e2'); [[70, 3.6], [240, 2.8], [900, 3.8], [740, 2.6]].forEach(function (q, i) { K.sapin(c, q[0], 600, q[1], ['#d89a4a', '#e2b05c', '#cf8640', '#e6bb6c'][i]); }); K.colline(c, 620, 16, 1, '#b9b765'); [0, 1, 2, 3, 4, 5].forEach(function (i) { var y = (120 + i * 190 + t * 60) % 900 - 40, x = 80 + i * 170 + 30 * sin(t * 1.5 + i); c.save(); c.translate(x, y); c.rotate(t * 1.2 + i); K.rond(c, 0, 0, 16, i % 2 ? '#e8763c' : '#d9a13c', 7); c.restore(); }); K.rond(c, 540, 722, 240, 'rgba(43,33,64,.16)', 16); },
+    bouge: function (x, y, t, n) { if (n === 'queue' || n === 'bout') { var h = Math.max(0, (x - 610) / 240); return [x + 10 * h * sin(t * 3) * dep(t), y + 34 * h * sin(t * 3) * dep(t)]; } if (n === 'tete' || n === 'museau') return rot(x, y, 480, 420, 0.09 * sin(t * 1.5) * dep(t)); return [480 + (x - 480) * (1 + 0.015 * sin(t * 2.2)), y]; }, cligne: cligne,
+    etapes: [
+      { dit: 'Deux grandes formes, en trait léger : un ovale couché pour la tête, un ovale debout pour le corps.', cibles: [{ p: E(480, 285, 165, 115), nom: 'c1', cons: true, z: 9 }, { p: E(480, 560, 125, 160), nom: 'c2', cons: true, z: 9 }] },
+      { dit: 'Le contour de la tête : deux oreilles pointues, et un museau pointu en bas.', aide: 'Suis l’ovale. Fais une pointe à chaque oreille, et une au bout du museau.', cibles: [{ p: TETER, nom: 'tete', fond: 'A', z: 3 }] },
+      { dit: 'Le contour du corps : il s’élargit vers le bas.', aide: 'Pars de sous la tête, descends, et remonte de l’autre côté.', cibles: [{ p: suite([[[405, 385], [352, 520], [342, 640], [385, 715]], [[385, 715], [480, 722], [575, 715]], [[575, 715], [618, 640], [608, 520], [555, 385]]]), nom: 'corps', fond: 'A', z: 1 }] },
+      { dit: 'Sa grande queue : elle s’élève, et finit en pointe.', aide: 'Pars du bas du corps, monte jusqu’à la pointe, puis reviens.', cibles: [{ p: suite([[[600, 700], [730, 718], [845, 640], [870, 510], [810, 380]], [[810, 380], [775, 510], [715, 585], [612, 610]]]), nom: 'queue', fond: 'A', z: 0 }] },
+      { dit: 'Le blanc du museau : une courbe de chaque côté, de la joue jusqu’à la pointe.', cibles: [{ p: C([[322, 335], [390, 318], [440, 350], [468, 415]]), nom: 'museau', fond: '#fffaf0', poly: tousBords('tete'), plat: true, z: 4 }, { p: C([[638, 335], [570, 318], [520, 350], [492, 415]]), nom: 'museau', fond: '#fffaf0', poly: tousBords('tete'), plat: true, z: 4 }] },
+      { dit: 'Le blanc de la queue : une ligne en zigzag, d’un bord à l’autre.', guide: 'reperes', cibles: [{ p: G([[778, 505], [797, 475], [820, 512], [843, 475], [868, 505]]), nom: 'bout', fond: '#fffaf0', poly: tousBords('queue'), plat: true, z: 1 }] },
+      { dit: 'Les yeux et la truffe : trois points.', cibles: [{ pt: [408, 282], r: 17, nom: 'tete', oeil: true, z: 5 }, { pt: [552, 282], r: 17, nom: 'tete', oeil: true, z: 5 }, { pt: [480, 418], r: 23, nom: 'tete', z: 5 }] },
+      { dit: 'Et ses deux pattes de devant : deux courbes au milieu du corps.', cibles: [{ p: C([[438, 560], [428, 640], [440, 714]]), nom: 'patte', z: 2 }, { p: C([[522, 560], [532, 640], [520, 714]]), nom: 'patte', z: 2 }] }
+    ]
+  });
+
   function miroir(J, n) { return ferme(J.de(n).map(function (q) { return [1000 - q[0], q[1]]; })); }
   sept.push({
     id: 'papillon', titre: 'Le papillon', nom: 'ton papillon', intro: 'Un côté, puis l’autre, comme dans un miroir.',
@@ -246,31 +288,6 @@
       { dit: 'Deux taches rondes, à gauche : une sur chaque aile.', cibles: [{ p: E(255, 285, 52, 52), nom: 'tg1', fond: 'B', z: 2 }, { p: E(318, 570, 36, 36), nom: 'tg2', fond: 'A', z: 2 }] },
       { dit: 'Leurs doubles, à droite. Attention à la distance !', guide: 'reperes', aide: 'Une tache loin de l’axe a son double loin de l’axe, à la même hauteur.', cibles: function (J) { return [{ p: miroir(J, 'tg1'), nom: 'td1', fond: 'B', z: 2 }, { p: miroir(J, 'tg2'), nom: 'td2', fond: 'A', z: 2 }]; } },
       { dit: 'Pour finir, les deux antennes, symétriques elles aussi.', cibles: [{ p: C([[490, 285], [470, 215], [425, 165], [390, 160]]), nom: 'ant', z: 2 }, { p: C([[510, 285], [530, 215], [575, 165], [610, 160]]), nom: 'ant', z: 2 }] }
-    ]
-  });
-
-  function tete(J) { var p = J.de('tete'), b = p.length ? T.boite(p) : { cx: 500, y: 125, h: 550, l: 400 }; return { x: b.cx, y: b.y, h: b.h, l: b.l, m: b.y + b.h / 2, o: b.l / 5 }; }
-  function moities(c, x, y0, y1, a) { var m = (y0 + y1) / 2, r = Math.min(1, a * 2), s = Math.max(0, a * 2 - 1); [y0, m, y1].forEach(function (y) { K.trait(c, [[x - 24, y], [x + 24, y]], '#e2574c', 6); }); fleche(c, x, y0 + 8, x, y0 + 8 + (m - y0 - 18) * r, '#e2574c'); if (s > 0) fleche(c, x, m + 8, x, m + 8 + (y1 - m - 18) * s, '#2f7fd6'); if (a > 0.9) { texte(c, 'une moitié', x, (y0 + m) / 2 - 2, 0, '#e2574c'); [[(y0 + m) / 2, '#e2574c'], [(m + y1) / 2, '#2f7fd6']].forEach(function (q) { K.boite(c, x - 40, q[0] - 26, 80, 52, 14, '#fffdf7'); texte(c, '½', x, q[0] + 3, 42, q[1]); }); } }
-  sept.push({
-    id: 'visage', titre: 'Le visage', nom: 'ton portrait', intro: 'Où se placent les yeux ? Pas où l’on croit !',
-    savoir: 'Les yeux sont à mi-hauteur de la tête. Entre les deux, il y a à peu près la place d’un œil.', anime: 'Ton portrait te sourit !',
-    teintes: { P: ['#f4cba6', '#dca072', '#b0714a', '#74472e', '#ffe1c9'], A: ['#5a3a2a', '#2b2433', '#d9903c', '#b5472c', '#8a8fa0'] },
-    decor: function (c, t) { c.fillStyle = '#d8ebe4'; c.fillRect(-10, -10, 1020, 820); K.rond(c, 500, 400, 370, '#c6e0d6'); K.poly(c, [[250, 810], [300, 740], [430, 700], [570, 700], [700, 740], [750, 810]], '#4d7fd6'); K.boite(c, 445, 600, 110, 130, 20, '#c9a58a'); },
-    bouge: function (x, y, t, n, p, J) { var k = tete(J), q; if (n === 'oeil' || n === 'pup' ) { q = yeuxFermes(x, y, t, k.m); if (n === 'pup') q[0] += 10 * sin(t * 1.1) * dep(t); return q; } if (n === 'bouche') return [k.x + (x - k.x) * (1 + 0.18 * (0.5 - 0.5 * cos(t * 1.6))), y - 0.12 * Math.abs(x - k.x) * (1 - cos(t * 1.6))]; if (n === 'sourcil') return [x, y - 9 * (1 - cos(t * 1.6))]; return [x, y]; }, cligne: cligne,
-    etapes: [
-      { dit: 'La tête : un ovale debout, un peu comme un œuf.', cibles: [{ p: E(500, 400, 200, 272), nom: 'tete', fond: 'P', z: 1 }] },
-      { q: 'touche', dit: 'À quelle hauteur vont les yeux ? Touche la tête au bon endroit.', bon: function (J) { var k = tete(J); return [k.x, k.m]; },
-        juge: function (x, y, J) { var k = tete(J), e = (y - k.m) / k.h; return Math.abs(e) <= 0.075 ? true : e < 0 ? 'Plus bas ! Au-dessus des yeux, il faut de la place pour le front et les cheveux.' : 'Plus haut ! En dessous, il y aura le nez, la bouche et le menton.'; },
-        montre: function (c, J, a) { var k = tete(J); moities(c, k.x, k.y, k.y + k.h, a); }, fait: 'Exact : les yeux sont à mi-hauteur de la tête !' },
-      { dit: 'Trace la ligne des yeux, en trait léger : elle coupe la tête en deux moitiés.', cibles: function (J) { var k = tete(J); return [{ p: L(k.x - k.l * 0.48, k.m, k.x + k.l * 0.48, k.m), nom: 'ligne', cons: true, z: 9 }]; } },
-      { dit: 'Deux yeux sur la ligne. Laisse entre eux la place d’un troisième œil.', cibles: function (J) { var k = tete(J), r = Math.max(36, k.o * 0.5); return [-1, 1].map(function (g) { return { p: E(k.x + g * r * 2, k.m, r, r * 0.62), nom: 'oeil', fond: '#ffffff', z: 2 }; }); } },
-      { dit: 'Un point au milieu de chaque œil, puis les sourcils.', cibles: function (J) { var k = tete(J), r = Math.max(36, k.o * 0.5); return [-1, 1].map(function (g) { return { pt: [k.x + g * r * 2, k.m], r: r * 0.44, nom: 'pup', oeil: true, z: 3 }; }).concat([-1, 1].map(function (g) { return { p: C([[k.x + g * r * 3, k.m - r * 1.25], [k.x + g * r * 2, k.m - r * 1.65], [k.x + g * r, k.m - r * 1.3]]), nom: 'sourcil', encre: 'A', ep: 15, z: 5 }; })); } },
-      { q: 'touche', dit: 'Et le bas du nez ? Touche l’endroit où il s’arrête.', bon: function (J) { var k = tete(J); return [k.x, k.m + k.h * 0.25]; },
-        juge: function (x, y, J) { var k = tete(J), e = (y - k.m) / k.h; return Math.abs(e - 0.25) <= 0.07 ? true : e < 0.25 ? 'Un peu plus bas : il s’arrête à mi-chemin entre les yeux et le menton.' : 'Un peu plus haut : il faut encore la place de la bouche et du menton.'; },
-        montre: function (c, J, a) { var k = tete(J); moities(c, k.x, k.m, k.y + k.h, a); }, fait: 'Oui : à peu près à mi-chemin entre les yeux et le menton.' },
-      { dit: 'Dessine le nez, puis la bouche, un peu plus près du nez que du menton.', cibles: function (J) { var k = tete(J), y = k.m + k.h * 0.25; return [{ p: C([[k.x - 6, y - 78], [k.x - 26, y - 14], [k.x, y], [k.x + 28, y - 12]]), nom: 'nez', z: 3 }, { p: C([[k.x - 68, y + k.h * 0.07], [k.x - 30, y + k.h * 0.105], [k.x + 30, y + k.h * 0.105], [k.x + 68, y + k.h * 0.07]]), nom: 'bouche', encre: '#c0392f', ep: 14, z: 3 }]; } },
-      { dit: 'Les oreilles : du sourcil jusqu’au bas du nez.', aide: 'En haut, le niveau des sourcils. En bas, le niveau du nez.', cibles: function (J) { var k = tete(J), a = k.m - 46, b = k.m + k.h * 0.25; return [-1, 1].map(function (g) { var x = k.x + g * k.l * 0.475; return { p: C([[x, a + 14], [x + g * 38, a], [x + g * 52, (a + b) / 2 - 20], [x + g * 28, b - 14], [x - g * 8, b]]), nom: 'oreille', fond: 'P', z: 0 }; }); } },
-      { dit: 'Les cheveux : ils couvrent le haut de la tête.', cibles: function (J) { var k = tete(J), l = k.l / 2, y = k.y; return [{ p: C([[k.x - l - 6, k.m - 60], [k.x - l - 14, y + 100], [k.x - l * 0.6, y - 10], [k.x, y - 42], [k.x + l * 0.6, y - 10], [k.x + l + 14, y + 100], [k.x + l + 6, k.m - 60], [k.x + l * 0.72, y + 130], [k.x + l * 0.1, y + 92], [k.x - l * 0.7, y + 128]], true), nom: 'cheveux', fond: 'A', z: 4 }]; } }
     ]
   });
 
@@ -322,6 +339,33 @@
     ]
   });
 
+  // le camion : tout repose sur la ligne où se posent les roues
+  function solDe(J) { var p = J.de('r1'); return p.length ? T.boite(p).Y : 650; }
+  function ombreCamion(J) { return E(510, solDe(J) + 12, 400, 36); }
+  function dansOmbre(J, l) { var y = solDe(J) + 12, r = [], x; for (x = 170; x <= 850; x += 34) l.forEach(function (d) { r.push([x, y + d]); }); return r; }
+  sept.push({
+    id: 'camion', titre: 'Le camion', nom: 'ton camion', intro: 'Des boîtes, des roues, et ça roule !',
+    savoir: 'Un véhicule commence par des boîtes toutes simples. Sur une route plate, vues de côté, ses roues touchent le sol sur une même ligne.', anime: 'Bonne route !',
+    teintes: { A: ['#ffc83d', '#4d9be6', '#9ad14b', '#ef7fa8'], B: ['#ef5b4c', '#2f9e6e', '#8e63d6', '#ff8f3d'] },
+    decor: function (c, t) { K.ciel(c, '#bfe3f7', '#fff3dc', 620); K.nuage(c, defile(200, t, 25), 110, 0.9); K.nuage(c, defile(800, t, 25), 80, 0.7); [[80, 150, 190], [330, 120, 260], [560, 170, 160], [860, 130, 230], [1130, 160, 200]].forEach(function (q, i) { var x = defile(q[0], t, 60); K.boite(c, x - q[1] / 2, 600 - q[2], q[1], q[2] + 30, 6, ['#d5cfe6', '#c7d5e8', '#e3d2de'][i % 3]); for (var a = 0; a < 3; a++) for (var b = 0; b < 2; b++) K.boite(c, x - 40 + b * 50, 622 - q[2] + a * 46, 26, 26, 4, '#f6f1ff'); }); K.colline(c, 598, 8, 1, '#a9d08a', 2); route(c, t, 380, 648); },
+    bouge: function (x, y, t, n) { return n === 'r1' || n === 'r2' || n === 'sol' ? [x, y] : [x, y - 6 * Math.abs(sin(t * 8)) * dep(t)]; },
+    devant: function (c, t, J, o) { if (o.t === undefined) return; ['r1', 'r2'].forEach(function (n) { var p = J.de(n); if (p.length) { var b = T.boite(p); rayons(c, b.cx, b.cy, b.l * 0.17, t * 5); } }); },
+    etapes: [
+      { dit: 'La remorque : une grande boîte, un rectangle.', cibles: [{ p: G([[130, 240], [130, 560], [590, 560], [590, 240]], true), nom: 'boite', fond: 'A', z: 1 }] },
+      { dit: 'La cabine : une boîte plus petite, avec un coin coupé pour le pare-brise.', aide: 'Monte, avance, descends en biais, puis dessine le capot.', cibles: [{ p: G([[615, 560], [615, 320], [745, 320], [800, 435], [880, 455], [880, 560]], true), nom: 'cab', fond: 'B', z: 1 }] },
+      { dit: 'La roue arrière : un rond, moitié sur la remorque, moitié dessous.', cibles: [{ p: E(270, 568, 82, 82), nom: 'r1', fond: '#565a70', z: 4 }] },
+      { q: 'touche', dit: 'La roue avant va sous la cabine. À quelle hauteur touchera-t-elle le sol ? Touche cet endroit.', bon: function (J) { return [745, solDe(J)]; }, juge: function (x, y, J) { var d = y - solDe(J); return x < 600 || x > 900 ? 'Cherche sous la cabine, à droite.' : Math.abs(d) < 46 ? true : d < 0 ? 'Plus bas : ici, la roue serait en l’air !' : 'Plus haut : ici, la roue s’enfoncerait dans la route !'; },
+        montre: function (c, J, a) { var y = solDe(J); fleche(c, 270, y, 270 + 475 * a, y, '#e2574c', 11); }, fait: 'Oui : juste à la même hauteur que la roue arrière.' },
+      { dit: 'Trace cette roue avant, posée sur la même ligne.', guide: 'reperes', cibles: function (J) { return [{ p: E(745, solDe(J) - 82, 82, 82), nom: 'r2', fond: '#565a70', z: 4 }]; } },
+      { dit: 'Les détails, maintenant. Un petit rond au milieu de chaque roue.', guide: 'reperes', cibles: function (J) { return ['r1', 'r2'].map(function (n) { var b = T.boite(J.de(n)); return { p: E(b.cx, b.cy, 34, 34), nom: n, fond: '#dfe3ee', z: 5 }; }); } },
+      { dit: 'La vitre suit la forme de la cabine. Et un point pour le phare.', cibles: [{ p: G([[648, 350], [648, 435], [768, 435], [728, 350]], true), nom: 'cab', fond: '#cdeefb', z: 2 }, { pt: [848, 495], r: 18, encre: '#fff1a8', nom: 'cab', z: 2 }] },
+      { q: 'ombre', dit: 'Fonce la route sous le camion : va et viens avec ton crayon.', aide: 'Fonce seulement la bande de route, juste sous les roues.', fait: 'Avec son ombre, le camion est bien posé sur la route.', trop: 'Reste sous le camion.', suite: ['Oui, continue sous le camion.', 'Encore un peu : va d’une roue à l’autre.'],
+        def: function () { return { hach: true, clip: ombreCamion, clipFixe: true, ep: 34, encre: '#1d1830', nom: 'sol', z: 0 }; },
+        sombre: function (J) { return dansOmbre(J, [-12, 10]); }, clair: function () { return [[-900, -900]]; },
+        hachures: function (J) { var y = solDe(J) + 12; return [-16, 0, 16].map(function (d) { return [[140, y + d], [880, y + d]]; }); } }
+    ]
+  });
+
   // le cadeau : un cube vu de devant, du dessus et de la droite
   var FX = 150, FY = -120;
   function coins(J) { var a = de(J, 'face', 290, 340), b = de(J, 'face', 590, 340), c = de(J, 'face', 590, 640), d = de(J, 'face', 290, 640); return { a: a, b: b, c: c, d: d }; }
@@ -346,78 +390,45 @@
     ]
   });
 
-  // la boule : la lumière vient d'en haut à gauche
-  function boule(J) { var p = J.de('boule'), b = p.length ? T.boite(p) : { cx: 480, cy: 400, l: 350, h: 350, Y: 575 }; return { x: b.cx, y: b.cy, r: (b.l + b.h) / 4, bas: b.Y }; }
-  function soleilX(t) { return 480 - 340 * cos(t * 0.8); }
-  var LUM = [-0.72, -0.69];
-  function grille(J, f) { var b = boule(J), r = [], x, y; for (x = -b.r; x <= b.r; x += 18) for (y = -b.r; y <= b.r; y += 18) if (x * x + y * y < b.r * b.r * 0.88 && f((x * LUM[0] + y * LUM[1]) / b.r)) r.push([b.x + x, b.y + y]); return r; }
+  // la coureuse : d'abord les bâtons, puis on habille chaque bâton
+  var OS = { dos: [[505, 240], [470, 430]], ba: [[503, 270], [600, 345], [690, 275]], bb: [[497, 270], [385, 325], [345, 430]], ja: [[470, 430], [605, 500], [590, 650]], jb: [[470, 430], [415, 575], [275, 600]] };
   sept.push({
-    id: 'boule', titre: 'Ombre et lumière', nom: 'ta boule', intro: 'Un rond devient une boule.',
-    savoir: 'Le côté tourné vers la lumière est clair, l’autre est sombre. Et l’ombre au sol part à l’opposé de la lumière.', anime: 'Le soleil bouge, l’ombre aussi !',
-    teintes: { A: ['#ff8f5c', '#5fb8e8', '#9ad14b', '#d58be0'] },
-    decor: function (c, t, J, o) { var x = soleilX(t), h = 120 + 26 * Math.pow(cos(t * 0.8), 2); K.ciel(c, '#cdeaf8', '#fff4dc', 560); K.boite(c, -20, 520, 1040, 320, 0, '#efd9a8'); K.boite(c, -20, 520, 1040, 10, 0, '#e4c78c'); var g = c.createRadialGradient(x, h, 30, x, h, 190); g.addColorStop(0, 'rgba(255,220,90,.9)'); g.addColorStop(1, 'rgba(255,220,90,0)'); c.fillStyle = g; c.fillRect(x - 190, h - 190, 380, 380); K.rond(c, x, h, 58, '#ffcf3d'); for (var i = 0; i < 10; i++) { var a = i * PI / 5; K.trait(c, [[x + 76 * cos(a), h + 76 * sin(a)], [x + 98 * cos(a), h + 98 * sin(a)]], '#ffb52e', 10); } },
-    bouge: function (x, y, t, n, p, J) { var b = boule(J), u = (480 - soleilX(t)) / 340; if (n === 'sol') return [b.x + (x - b.x) * u, y]; if (n === 'ombre' || n === 'reflet') { var a = Math.atan2(b.y - 130, 480 - soleilX(t)) - Math.atan2(b.y - 130, 340); return rot(x, y, b.x, b.y, a); } return [x, y]; },
+    id: 'course', titre: 'La course', nom: 'ton personnage', intro: 'Dessiner quelqu’un qui bouge !',
+    savoir: 'Pour dessiner quelqu’un qui court, on trace d’abord un bonhomme en bâtons, avec les bras pliés aux coudes et les jambes pliées aux genoux.', anime: 'À fond, jusqu’à l’arrivée !',
+    teintes: { A: ['#ef5b4c', '#3f8fdc', '#4cae72', '#a26be0'], P: ['#b0714a', '#f4cba6', '#dca072', '#74472e', '#ffe1c9'], C: ['#3a2a2e', '#7a4a2c', '#d9903c', '#b5472c'] },
+    decor: function (c, t) { K.ciel(c, '#bfe6fb', '#fdf8ea', 560); K.nuage(c, defile(150, t, 40), 110, 0.9); K.nuage(c, defile(850, t, 40), 150, 0.8); K.colline(c, 545, 16, 1, '#b4dd8d', 1.4); [[120, 2.2], [360, 1.8], [820, 2.3], [1100, 1.9]].forEach(function (q) { K.sapin(c, defile(q[0], t, 150), 585, q[1], '#7dbf86'); }); K.boite(c, -20, 590, 1040, 230, 0, '#e58a62'); [612, 760].forEach(function (y) { K.boite(c, -20, y, 1040, 8, 0, '#fdeee0'); }); [0, 1, 2, 3, 4].forEach(function (i) { K.boite(c, defile(i * 280, t, 480), 690, 90, 7, 3, 'rgba(255,255,255,.5)'); }); K.rond(c, 480, 706, 170, 'rgba(43,33,64,.18)', 13); },
+    bouge: function (x, y, t, n) {
+      var u = (1 - cos(t * 6)) / 2, s = -20 * Math.abs(sin(t * 6)) * dep(t), m = n[0] + n[1], q = [x, y];
+      if (m === 'ja') q = rot(x, y, 470, 430, 0.95 * u); else if (m === 'jb') q = rot(x, y, 470, 430, -0.95 * u); else if (m === 'ba') q = rot(x, y, 503, 270, 1.1 * u); else if (m === 'bb') q = rot(x, y, 497, 270, -1.1 * u); else if (n === 'tete') q = rot(x, y, 505, 240, 0.05 * sin(t * 6));
+      return [q[0], q[1] + s];
+    }, cligne: cligne,
     etapes: [
-      { dit: 'Trace un grand rond, posé sur le sable.', cibles: [{ p: E(480, 400, 175, 175), nom: 'boule', fond: 'A', plat: true, z: 1 }] },
-      { q: 'touche', dit: 'Le soleil est en haut à gauche. Touche l’endroit de la boule qui reçoit le plus de lumière.', bon: function (J) { var b = boule(J); return [b.x + b.r * 0.5 * LUM[0], b.y + b.r * 0.5 * LUM[1]]; },
-        juge: function (x, y, J) { var b = boule(J), u = (x - b.x) / b.r, v = (y - b.y) / b.r; return u * LUM[0] + v * LUM[1] > 0.25 && Math.abs(u * LUM[1] - v * LUM[0]) < 0.62 && Math.hypot(u, v) < 1.25 ? true : 'Suis les rayons du soleil : quel côté de la boule touchent-ils en premier ?'; },
-        montre: function (c, J, a) { var b = boule(J); [-0.35, 0, 0.35].forEach(function (d) { var x0 = 215 + d * 90, y0 = 200 - d * 90, x1 = b.x + b.r * (0.8 * LUM[0] - d * 1.1 * LUM[1]), y1 = b.y + b.r * (0.8 * LUM[1] + d * 1.1 * LUM[0]); fleche(c, x0, y0, x0 + (x1 - x0) * a, y0 + (y1 - y0) * a, '#f0a020', 9); }); }, fait: 'Oui : le côté tourné vers le soleil est le plus clair.' },
-      { dit: 'Laisse un petit rond de lumière à cet endroit : c’est le reflet.', cibles: function (J) { var b = boule(J); return [{ p: E(b.x + b.r * 0.46 * LUM[0], b.y + b.r * 0.46 * LUM[1], 42, 32, -90, -42), nom: 'reflet', fond: '#fffbe6', encre: 'non', plat: true, z: 3 }]; } },
-      { q: 'ombre', dit: 'De l’autre côté, la lumière n’arrive pas. Fonce cette partie : va et viens avec ton crayon.', aide: 'Fonce seulement le côté opposé au soleil, en bas à droite.', fait: 'Ton rond a l’air d’une vraie boule !',
-        def: function (J) { return { hach: true, clip: function (K2) { return K2.de('boule'); }, clipFixe: true, ep: 40, encre: '#4a2f6b', nom: 'ombre', z: 2 }; },
-        sombre: function (J) { return grille(J, function (d) { return d < -0.32; }); }, clair: function (J) { return grille(J, function (d) { return d > 0.12; }); },
-        hachures: function (J) { var b = boule(J), r = [], i; for (i = 0; i < 8; i++) { var d = b.r * (0.36 + i * 0.1), l = Math.sqrt(Math.max(0, b.r * b.r - d * d)), x = b.x - LUM[0] * d, y = b.y - LUM[1] * d; r.push([[x - LUM[1] * l, y + LUM[0] * l], [x + LUM[1] * l, y - LUM[0] * l]]); } return r; } },
-      { q: 'touche', dit: 'Et l’ombre sur le sol : de quel côté de la boule tombe-t-elle ? Touche le sable.', bon: function (J) { var b = boule(J); return [b.x + b.r + 40, b.bas + 14]; },
-        juge: function (x, y, J) { var b = boule(J); return y < 505 ? 'Touche le sable, à côté de la boule.' : x > b.x + 45 ? true : 'La boule arrête la lumière. L’ombre tombe donc du côté opposé au soleil.'; },
-        montre: function (c, J, a) { var b = boule(J); fleche(c, 215, 190, 215 + (b.x + b.r * 1.35 - 215) * a, 190 + (b.bas + 5 - 190) * a, '#f0a020', 9); }, fait: 'Oui, à l’opposé du soleil.' },
-      { dit: 'Trace cette ombre : un ovale couché, qui part de sous la boule.', cibles: function (J) { var b = boule(J); return [{ p: E(b.x + b.r * 0.85, b.bas + 6, b.r * 1.02, 34), nom: 'sol', fond: '#a5855c', encre: '#8a6a45', ep: 5, plat: true, z: 0 }]; } }
+      { dit: 'En trait léger : un ovale pour la tête, un trait penché pour le dos. Quand on court, on se penche en avant.', cibles: [{ p: E(530, 150, 78, 90), nom: 'c0', cons: true, z: 9 }, { p: G(OS.dos), nom: 'c1', cons: true, z: 9 }] },
+      { dit: 'Les bras en bâtons, pliés aux coudes : l’un devant, l’autre derrière.', aide: 'De l’épaule au coude, puis du coude à la main.', cibles: [{ p: G(OS.ba), nom: 'c2', cons: true, z: 9 }, { p: G(OS.bb), nom: 'c3', cons: true, z: 9 }] },
+      { dit: 'Les jambes, pliées aux genoux : l’une devant, l’autre derrière.', aide: 'De la hanche au genou, puis du genou au pied.', cibles: [{ p: G(OS.ja), nom: 'c4', cons: true, z: 9 }, { p: G(OS.jb), nom: 'c5', cons: true, z: 9 }] },
+      { dit: 'Le bonhomme est prêt : on l’habille ! Le maillot, autour du dos.', cibles: [{ p: suite([[[452, 246], [505, 236], [562, 262]], [[562, 262], [552, 350], [530, 450]], [[530, 450], [470, 455], [412, 436]], [[412, 436], [432, 340], [452, 246]]]), nom: 'maillot', fond: 'A', z: 4 }] },
+      { dit: 'Repasse sur les deux bras : ils deviennent épais.', aide: 'Suis le bâton : de l’épaule au coude, puis jusqu’à la main.', cibles: [{ p: G([[530, 292], [600, 345], [690, 275]]), nom: 'ba', encre: 'P', ep: 38, z: 5 }, { p: G([[470, 285], [385, 325], [345, 430]]), nom: 'bb', encre: 'P', ep: 38, z: 1 }] },
+      { dit: 'Pareil pour les jambes, puis un ovale pour chaque chaussure.', cibles: [{ p: G([[490, 442], [605, 500], [590, 640]]), nom: 'ja', encre: '#46527e', ep: 50, z: 3 }, { p: G([[455, 450], [415, 575], [290, 598]]), nom: 'jb', encre: '#46527e', ep: 50, z: 2 }, { p: E(615, 668, 56, 28), nom: 'ja', fond: '#ffc83d', z: 4 }, { p: E(258, 588, 28, 54), nom: 'jb', fond: '#ffc83d', z: 3 }] },
+      { dit: 'Le contour de la tête, puis les cheveux.', cibles: [{ p: E(530, 150, 78, 90), nom: 'tete', fond: 'P', z: 6 }, { p: C([[452, 178], [440, 95], [495, 42], [580, 48], [614, 112], [560, 104], [505, 108], [480, 176]], true), nom: 'tete', fond: 'C', z: 7 }] },
+      { dit: 'Les yeux se placent à mi-hauteur de la tête. Ajoute un sourire, plus bas.', cibles: [{ pt: [530, 152], r: 11, nom: 'tete', oeil: true, z: 8 }, { pt: [578, 152], r: 11, nom: 'tete', oeil: true, z: 8 }, { p: C([[526, 193], [553, 208], [580, 192]]), nom: 'tete', z: 8 }] }
     ]
   });
 
-  // trois arbres de même taille, de plus en plus loin : pieds et cimes filent vers le même point de l'horizon (810, 330)
-  var HOR = 330, ARB = [[210, 690, 1], [510, 510, 0.5], [660, 420, 0.25]];
-  function arbre(k, z, fin) { var a = ARB[k], s = a[2], cy = a[1] - 335 * s; return [{ p: L(a[0], a[1], a[0], cy + 130 * s), nom: 't' + k, encre: '#8a5a3c', ep: 54 * s, z: z }, { p: E(a[0], cy, 128 * s, 145 * s), nom: 'f' + k, fond: K.mele('#5fb35a', '#bfe3d2', fin), ep: Math.max(5, 10 * Math.sqrt(s)), z: z + 0.5 }]; }
+  var DINO = [[70, 600], [190, 525], [330, 395], [480, 345], [600, 368], [680, 285], [722, 190], [768, 135], [835, 130], [882, 175], [866, 215], [808, 235], [768, 325], [708, 465], [620, 560], [480, 598], [330, 578], [220, 598], [70, 600]];
+  function patte(a, h, b, g) { return C([[a, h], [a - 4, h + 80], [a, g], [(a + b) / 2, g + 6], [b, g], [b + 4, h + 80], [b, h - 10]]); }
   sept.push({
-    id: 'loin', titre: 'Près et loin', nom: 'ton allée d’arbres', intro: 'Plus c’est loin, plus ça paraît petit.',
-    savoir: 'Quand deux arbres ont la même taille, le plus loin paraît plus petit. Sur la feuille, son pied est plus près de l’horizon.', anime: 'Bonne promenade !',
-    decor: function (c, t, J, o) {
-      K.ciel(c, '#a9dcf6', '#fff6df', 340); K.nuage(c, 640 + 16 * sin(t * 0.4), 90, 0.8); K.nuage(c, 860 - 10 * sin(t * 0.4), 160, 0.5); c.fillStyle = '#b5dc8a'; c.fillRect(-10, HOR, 1020, 480); c.fillStyle = '#c6e59f'; c.fillRect(-10, HOR, 1020, 60); K.poly(c, [[806, HOR], [814, HOR], [980, 810], [430, 810]], '#f0d9a6');
-      if (!o.fini) { c.setLineDash([5, 15]); K.trait(c, [[210, 690], [810, 330]], 'rgba(43,33,64,.38)', 5); K.trait(c, [[210, 210], [810, 330]], 'rgba(43,33,64,.38)', 5); c.setLineDash([]); K.trait(c, [[-10, HOR], [1010, HOR]], '#6fa95c', 5); }
-      if (o.t !== undefined) { var u = (t * 0.11) % 1, s = 1 / (1 + u * 7), x = 810 - 100 * s, y = HOR + 430 * s, h = 230 * s, p = 0.14 * h * sin(t * 9); K.trait(c, [[x, y - h * 0.4], [x - p, y]], '#46527e', h * 0.11); K.trait(c, [[x, y - h * 0.4], [x + p, y]], '#46527e', h * 0.11); K.boite(c, x - h * 0.14, y - h * 0.78, h * 0.28, h * 0.44, h * 0.1, '#ef5b4c'); K.rond(c, x, y - h * 0.88, h * 0.14, '#7a4a30'); K.poly(c, [[x - h * 0.2, y - h * 0.92], [x + h * 0.2, y - h * 0.92], [x, y - h * 1.12]], '#ffc83d'); }
-    },
-    bouge: function (x, y, t, n) { if (n[0] === 'v') { var u = Math.sin(t * 6) * 10 * dep(t); var c0 = n === 'v1' ? 640 : 760; return [x + 30 * sin(t * 0.5), y - (Math.abs(x - c0) > 14 ? u : 0) + 8 * sin(t)]; } var a = ARB[+n[1]], h = Math.max(0, (a[1] - y) / 480); return n[0] === 'f' ? [x + 18 * h * sin(t * 1.5 + a[0]) * dep(t), y] : [x, y]; },
+    id: 'dino', titre: 'Le dinosaure', nom: 'ton dinosaure', intro: 'Un très long cou, une très longue queue.',
+    savoir: 'Des ovales reliés par de longues courbes deviennent un animal entier. Le diplodocus avait un très long cou et une très longue queue, et il mangeait des plantes.', anime: 'Le sol tremble : le voilà !',
+    teintes: { A: ['#6fb56a', '#5aa9c9', '#c58ad0', '#e39a55'], B: ['#ffd24d', '#ef7f72', '#8fdcc2', '#4d7fa8'] },
+    decor: function (c, t) { K.ciel(c, '#ffdcae', '#fff6df', 620); K.rond(c, 130, 130, 58, '#ffc35c'); K.poly(c, [[180, 620], [330, 300], [400, 300], [560, 620]], '#c99a8e'); K.poly(c, [[330, 300], [400, 300], [415, 332], [380, 350], [355, 330], [322, 345]], '#ef7a4c'); [0, 1, 2].forEach(function (i) { var u = (t * 0.25 + i / 3) % 1; K.rond(c, 365 + 60 * u, 280 - 190 * u, 18 + 34 * u, 'rgba(150,130,140,' + (0.5 * (1 - u)).toFixed(2) + ')'); }); K.colline(c, 610, 14, 1, '#b5cf7f'); [[930, 330], [40, 420]].forEach(function (q, k) { K.trait(c, C([[q[0], 690], [q[0] - 14, 560], [q[0] + 6, q[1]]]), '#a5714b', 24); [-2.7, -2.1, -1.2, -0.5, 0.1].forEach(function (a) { var b = a + 0.05 * sin(t * 1.4 + k), x = q[0] + 6, y = q[1]; K.trait(c, C([[x, y], [x + 60 * cos(b), y + 60 * sin(b) - 12], [x + 112 * cos(b), y + 112 * sin(b) + 30]]), '#5fa863', 20); }); }); K.rond(c, 520, 708, 290, 'rgba(43,33,64,.15)', 17); [90, 260, 760, 940].forEach(function (x, i) { K.herbe(c, x, 750 + (i % 2) * 25, 1.5, '#7fa653', t); }); },
+    bouge: function (x, y, t, n) { var p = Math.max(0, (t * 2.6) % 6.283), s = -5 * Math.abs(sin(t * 2.6)) * dep(t); if (n === 'p1' || n === 'p3') return [x, y - (y > 640 ? 14 : 0) * Math.max(0, sin(p)) * dep(t)]; if (n === 'p2' || n === 'p4') return [x, y - (y > 640 ? 14 : 0) * Math.max(0, -sin(p)) * dep(t)]; var c = Math.max(0, (x - 600) / 280), q = Math.max(0, (330 - x) / 260); return [x + 24 * c * c * sin(t * 1.3) * dep(t), y + s + 20 * c * c * sin(t * 1.3 + 1) * dep(t) - 46 * q * q * (1 - cos(t * 2)) * 0.8]; }, cligne: cligne,
     etapes: [
-      { dit: 'Un arbre tout près de nous. Le tronc d’abord, puis le feuillage : c’est grand !', cibles: arbre(0, 5, 0) },
-      { q: 'touche', dit: 'Un arbre pareil, mais plus loin dans l’allée. Où poser son pied ? Touche l’herbe.', bon: function () { return [510, 510]; }, juge: function (x, y) { return y < 325 ? 'Là, c’est le ciel : l’arbre volerait ! Son pied reste sur l’herbe.' : y < 610 ? true : 'Ici, il serait aussi près que le premier. Plus loin veut dire plus haut sur l’herbe, vers l’horizon.'; },
-        montre: function (c, J, a) { fleche(c, 210, 690, 210 + 300 * a, 690 - 180 * a, '#e2574c', 10); }, fait: 'Oui : plus près de la ligne d’horizon.' },
-      { dit: 'Dessine cet arbre entre les deux lignes. Il paraît deux fois plus petit.', aide: 'Son pied touche la ligne du bas, sa cime touche la ligne du haut.', cibles: arbre(1, 3, 0.25) },
-      { dit: 'Et le dernier, très loin : encore deux fois plus petit.', guide: 'reperes', aide: 'Reste bien entre les deux lignes pointillées.', cibles: arbre(2, 1, 0.5) },
-      { q: 'touche', dit: 'En vrai, les trois arbres sont aussi hauts. Touche celui qui est le plus loin.', bon: function () { return [660, 336]; }, juge: function (x, y) { return Math.hypot(x - 660, y - 350) < 95 ? true : 'Cherche celui qui paraît le plus petit et dont le pied est le plus près de l’horizon.'; }, montre: function (c, J, a) { c.strokeStyle = '#e2574c'; c.lineWidth = 9; c.beginPath(); c.arc(660, 350, 95, 0, 6.29 * a); c.stroke(); }, fait: 'Exact ! Loin, donc petit sur le dessin.' },
-      { dit: 'Deux oiseaux dans le ciel : un grand, tout près, et un petit, plus loin.', cibles: [{ p: C([[560, 165], [595, 125], [640, 160]]).concat(C([[640, 160], [685, 125], [720, 165]])), nom: 'v1', z: 6 }, { p: C([[730, 225], [745, 208], [762, 222]]).concat(C([[762, 222], [779, 208], [794, 225]])), nom: 'v2', z: 6, ep: 6 }] }
-    ]
-  });
-
-  // les rails : le point de fuite est choisi par l'enfant, tout le reste en dépend
-  function fuite(J) { return J.val[1] ? [Math.max(330, Math.min(670, J.val[1][0])), hz(J)] : [500, hz(J)]; }
-  function hz(J) { var p = J.de('hor'); return p.length ? T.boite(p).cy : 300; }
-  function surRail(J, g, y) { var f = fuite(J), x = g < 0 ? 190 : 810; return x + (f[0] - x) * (770 - y) / (770 - f[1]); }
-  function profondeur(J, z) { var h = hz(J); return h + (770 - h) / z; }
-  sept.push({
-    id: 'rails', titre: 'Le point de fuite', nom: 'ta voie ferrée', intro: 'Des rails qui filent jusqu’à l’horizon.',
-    savoir: 'En vrai, les rails ne se touchent jamais : ils sont parallèles. Sur le dessin, ils se rejoignent au point de fuite, sur la ligne d’horizon.', anime: 'Attention, le train arrive !',
-    decor: function (c, t, J) { var h = hz(J); K.ciel(c, '#ffd9b0', '#fff3dd', h); K.rond(c, 790, h - 40, 60, '#ffb35c'); K.poly(c, [[-10, h], [120, h - 90], [240, h - 30], [330, h - 110], [470, h]], '#c5a6c9'); K.poly(c, [[600, h], [700, h - 60], [800, h - 20], [900, h - 100], [1010, h]], '#d3b5d1'); c.fillStyle = '#dcc27f'; c.fillRect(-10, h, 1020, 820); c.fillStyle = '#e6d197'; c.fillRect(-10, h, 1020, 44); [[70, 560], [940, 520], [40, 740], [960, 700], [130, 440], [860, 430]].forEach(function (q) { K.herbe(c, q[0], q[1], (q[1] - h) / 260, '#a88f4e', t); }); },
-    devant: function (c, t, J, o) {
-      if (o.t === undefined) return; var u = (t * 0.16) % 1.25, z = 26 * Math.pow(1 - Math.min(1, u), 2) + 1.28; if (u > 1.12) return; var y = profondeur(J, z), l = surRail(J, 1, y) - surRail(J, -1, y), x = (surRail(J, 1, y) + surRail(J, -1, y)) / 2, w = l * 0.98, H = w * 0.98; if (w < 6) return;
-      c.save(); c.translate(x, y); c.scale(w / 200, w / 200); if (u > 0.98) c.globalAlpha = Math.max(0, 1 - (u - 0.98) / 0.14); K.rond(c, 0, 0, 105, 'rgba(43,33,64,.25)', 9); K.boite(c, -104, -204, 208, 200, 40, K.ENCRE); K.boite(c, -96, -196, 192, 184, 34, '#e2473c'); K.boite(c, -96, -84, 192, 26, 0, '#fff3d6'); K.boite(c, -74, -176, 148, 74, 18, K.ENCRE); K.boite(c, -67, -169, 134, 60, 14, '#bfe6f8'); K.rond(c, -60, -36, 17, '#ffe98a'); K.rond(c, 60, -36, 17, '#ffe98a'); K.boite(c, -84, -14, 168, 16, 6, '#4a4560'); [-1, 1].forEach(function (g) { K.boite(c, g * 80 - 14, -6, 28, 16, 5, K.ENCRE); }); c.restore();
-    },
-    etapes: [
-      { dit: 'La ligne d’horizon : là où le ciel et la terre se touchent. Trace-la bien droite.', cibles: [{ p: L(40, 300, 960, 300), nom: 'hor', ep: 6, encre: '#8d6f4a', z: 0 }] },
-      { q: 'touche', dit: 'Choisis ton point de fuite : touche la ligne d’horizon, vers le milieu.', bon: function (J) { return [500, hz(J)]; }, juge: function (x, y, J) { return Math.abs(y - hz(J)) > 48 ? 'Le point de fuite est sur la ligne d’horizon, ni au-dessus, ni en dessous.' : x < 280 || x > 720 ? 'C’est bien sur l’horizon. Rapproche-toi encore du milieu.' : true; },
-        montre: function (c, J, a) { var h = hz(J); K.trait(c, [[330, h], [330 + 340 * a, h]], '#e2574c', 12); }, fait: 'Voilà ton point de fuite !' },
-      { dit: 'Les deux rails : ils partent d’en bas et filent tous les deux vers ce point.', aide: 'Vise le point de fuite, tout droit.', cibles: function (J) { var f = fuite(J); return [-1, 1].map(function (g) { return { p: L(g < 0 ? 190 : 810, 770, f[0] + g * 5, f[1] + 6), nom: 'rail', encre: '#5b5f78', ep: 13, z: 2 }; }); } },
-      { dit: 'Les traverses, sous les rails : les plus proches d’abord, bien longues.', cibles: function (J) { return [1.06, 1.35].map(function (z) { var y = profondeur(J, z), e = 34 / z; return { p: L(surRail(J, -1, y) - e, y, surRail(J, 1, y) + e, y), nom: 'trav', encre: '#8a5a3c', ep: 34 / z, z: 1 }; }); } },
-      { dit: 'Puis celles du fond : de plus en plus courtes, de plus en plus serrées.', guide: 'reperes', aide: 'D’un rail à l’autre, en dépassant un tout petit peu.', cibles: function (J) { return [1.8, 2.5, 3.8].map(function (z) { var y = profondeur(J, z), e = 34 / z; return { p: L(surRail(J, -1, y) - e, y, surRail(J, 1, y) + e, y), nom: 'trav', encre: '#8a5a3c', ep: 34 / z, z: 1 }; }); } },
-      { dit: 'Des poteaux au bord de la voie : le plus loin est le plus petit.', cibles: function (J) { return [1.25, 2.1, 3.9].map(function (z) { var y = profondeur(J, z), f = fuite(J), x = f[0] - (f[0] - 60) / z; return { p: L(x, y, x, y - 620 / z), nom: 'poteau', encre: '#6b4630', ep: 26 / z + 3, z: 3 }; }); } }
+      { dit: 'Deux ovales en trait léger : un très grand pour le corps, un tout petit pour la tête, loin en haut à droite.', cibles: [{ p: E(480, 472, 205, 122), nom: 'c1', cons: true, z: 9 }, { p: E(805, 183, 76, 50), nom: 'c2', cons: true, z: 9 }] },
+      { dit: 'Le vrai contour : le dos, le long cou, la tête, le ventre, et la queue qui finit en pointe.', aide: 'Relie les ovales par des courbes douces. Tu peux t’arrêter, puis repartir.', fait: 'Tout se tient : on voit déjà l’animal.', cibles: [{ p: ferme(C(DINO)), nom: 'corps', fond: 'A', z: 2 }] },
+      { dit: 'Les deux pattes de notre côté : épaisses comme des troncs.', aide: 'Descends, va jusqu’à l’autre bord, puis remonte.', cibles: [{ p: patte(335, 550, 425, 700), nom: 'p1', fond: 'A', z: 3 }, { p: patte(565, 560, 655, 700), nom: 'p2', fond: 'A', z: 3 }] },
+      { dit: 'Les deux pattes de l’autre côté : le corps en cache le haut. Elles descendent un peu moins bas.', guide: 'reperes', cibles: [{ p: patte(458, 578, 528, 678), nom: 'p3', fond: 'A-', z: 1 }, { p: patte(662, 455, 716, 678), nom: 'p4', fond: 'A-', z: 1 }] },
+      { dit: 'L’œil, et le sourire.', cibles: [{ pt: [822, 168], r: 13, nom: 'corps', oeil: true, z: 4 }, { p: C([[868, 200], [838, 206], [810, 194]]), nom: 'corps', z: 4 }] },
+      { dit: 'Et des taches sur le dos : trois ovales, de tailles différentes.', guide: 'reperes', cibles: [{ p: E(375, 440, 30, 24), nom: 'corps', fond: 'B', z: 4 }, { p: E(480, 415, 44, 32), nom: 'corps', fond: 'B', z: 4 }, { p: E(585, 440, 28, 22), nom: 'corps', fond: 'B', z: 4 }] }
     ]
   });
 
