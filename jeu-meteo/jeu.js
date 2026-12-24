@@ -285,6 +285,7 @@
   }
   function tableau(t) {
     var T = $('tableau'); compteActif = false;
+    T.classList.remove('antenne');
     if (!t) { T.hidden = true; T.innerHTML = ''; T.removeAttribute('data-k'); return; }
     T.hidden = false; T.setAttribute('data-k', t.k); T.innerHTML = t.k === 'compte' ? D.tab.compte() : D.tab[t.k](t);
     if (t.k === 'orbite') preparerOrbite(t);
@@ -523,7 +524,7 @@
         ['nord', 'ouest', 'est', 'sud'].forEach(function (c) { if (!place[c]) manque.push(M.LA[c]); });
         if (manque.length) { rater('Ton bulletin n’est pas complet. Il manque encore le temps ' + manque.join(manque.length > 2 ? ', ' : ' et ').replace(/, ([^,]*)$/, ' et $1') + '.'); return; }
         m.savoir = 'Bonjour ! Voici la météo de demain. ' + ['nord', 'ouest', 'est', 'sud', 'centre'].filter(function (c) { return place[c]; }).map(function (c) { return M.LA[c].charAt(0).toUpperCase() + M.LA[c].slice(1) + ', ' + M.DU[place[c]] + '.'; }).join(' ') + ' Bonne journée !';
-        scene.h = ['micro']; appliquer(true); reussir(); if (age !== '4') dire(m.savoir); return;
+        scene.h = ['micro']; appliquer(true); T.classList.add('antenne'); reussir(); if (age !== '4') dire(m.savoir); return;
       }
       for (z in m.bulletin) { if (!place[z]) manque.push(z); else if (place[z] !== m.bulletin[z]) faux.push(z); }
       for (z in place) if (!m.bulletin[z]) trop.push(z);
@@ -560,6 +561,8 @@
   function cycleFin() {
     var e = CY[ce]; cPause = true; son.juste();
     plusTard(function () {
+      // la flèche reste quand le nuage s'en va : « Condensation » nomme ce qui se passe là, au-dessus de la mer, pas le nuage parti vers la montagne
+      if (e.geste === 'refroidit') $('cEtiq').insertAdjacentHTML('beforeend', '<g class="monte"><path d="M150 500 Q170 400 262 366"/><path d="M262 366 l-24 -4 M262 366 l-14 20"/></g>');
       if (e.etiq) $('cEtiq').insertAdjacentHTML('beforeend', '<text class="etiq" x="' + e.etiq[0] + '" y="' + e.etiq[1] + '">' + e.nom + '</text>');
       Array.prototype.forEach.call(document.querySelectorAll('#frise li'), function (li, k) { if (k === ce) li.className = 'fait'; });
       montrerSavoir((e.nom ? '<b>' + e.nom + '.</b> ' : '') + e.savoir, function () { if (ce < CY.length - 1) { ce++; cycleEtape(); } else suivante(); });

@@ -344,7 +344,9 @@ body[data-age="4"] .nom { position: absolute; width: 1px; height: 1px; overflow:
 .opt.hesite { animation: non .4s; }
 .opt.pas { width: 68px; height: 68px; border-radius: 50%; font-size: 1.4rem; font-weight: 800; }
 .opt.pas.froid { background: #d6efff; } .opt.pas.chaud { background: #ffe0da; }
-.opt.valider { border-radius: 34px; margin-left: 10px; }
+.opt.valider { border-radius: 34px; margin-left: 10px; align-self: center; }
+#tableau.antenne { transform: scale(.58); transform-origin: 50% 0; transition: transform .6s; } #tableau.antenne .tRose { display: none; }
+.monte { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 14; opacity: .95; pointer-events: none; animation: arrive .5s both; } .monte path + path { stroke-dasharray: none; }
 .opt.valider .ic { width: 34px; height: 34px; vertical-align: middle; margin-right: 6px; }
 .regle .opt.image { width: clamp(92px, 15vw, 124px); } .regle .opt.image.froid { background: #d6efff; } .regle .opt.image.chaud { background: #fff1b8; }
 .opt.pot { width: clamp(64px, 10.6vw, 92px); aspect-ratio: 1; border-radius: 50%; padding: 7px; display: grid; }

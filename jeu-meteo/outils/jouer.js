@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // node jeu-meteo/outils/jouer.js [options]
 // Joue vraiment à « La station météo » dans Chromium (Playwright), avec de vrais touchers : les 8 missions des deux âges,
-// jusqu'au bout, aux 5 tailles d'écran ; une erreur exprès à chaque manche (l'aide doit expliquer) ; puis les bêtises
+// jusqu'au bout, aux 6 tailles d'écran ; une erreur exprès à chaque manche (l'aide doit expliquer) ; puis les bêtises
 // d'un enfant (taper partout, double toucher, deux doigts, retour, rechargement) et les pannes (sauvegarde abîmée,
 // localStorage interdit, pas de paquet.js, pas de voix, son coupé, animations réduites).
 // Relève : erreurs JavaScript et console, page qui déborde, élément hors écran ou recouvert, cibles < 44 px, texte coupé.
@@ -12,6 +12,7 @@
 //   --polices dossier              dossier contenant baloo.css et ses .woff2 (sinon la police de secours du système)
 //   --vite                         une seule taille (1180x820)
 //   --taille 390x844               seulement cette taille
+//   --souris                       joue à la souris (clics et glisser-déposer) au lieu du doigt
 //   --sans-scenes                  seulement les parcours complets
 //   --scenes                       seulement les bêtises et les pannes
 //   --perf [fichier.json]          ajoute les mesures de fluidité (processeur ralenti 4 fois, médiane de 3 passes)
@@ -25,8 +26,9 @@ function option(nom) { var i = ARG.indexOf('--' + nom); return i < 0 ? null : (A
 var RACINE = path.resolve(option('racine') || path.join(__dirname, '..', '..'));
 var CAPTURES = path.resolve(typeof option('captures') === 'string' ? option('captures') : path.join(os.tmpdir(), 'jeu-meteo-captures'));
 var POLICES = typeof option('polices') === 'string' ? path.resolve(option('polices')) : null;
+var SOURIS = option('souris');
 var PERF_SEULE = option('perf-seule'), PERF = option('perf') || PERF_SEULE;
-var TAILLES = [[1180, 820], [820, 1180], [1024, 768], [844, 390], [390, 844]];
+var TAILLES = [[1180, 820], [820, 1180], [1024, 768], [1366, 768], [844, 390], [390, 844]];
 if (option('vite')) TAILLES = [TAILLES[0]];
 if (typeof option('taille') === 'string') TAILLES = [option('taille').split('x').map(Number)];
 var MIN = 44;
@@ -58,8 +60,9 @@ function servir() {
 async function ouvrir(nav, base, o) {
   o = o || {};
   var t = o.taille || TAILLES[0];
-  var ctx = await nav.newContext({ viewport: { width: t[0], height: t[1] }, deviceScaleFactor: 1, hasTouch: true, reducedMotion: o.calme ? 'reduce' : 'no-preference' });
+  var ctx = await nav.newContext({ viewport: { width: t[0], height: t[1] }, deviceScaleFactor: 1, hasTouch: !SOURIS, reducedMotion: o.calme ? 'reduce' : 'no-preference' });
   var page = await ctx.newPage(); page.erreurs = [];
+  if (SOURIS) page.touchscreen.tap = function (x, y) { return page.mouse.click(x, y); };
   page.on('pageerror', function (e) { page.erreurs.push('exception : ' + e.message); });
   page.on('console', function (m) { if (m.type() === 'error' && !(o.sansPaquet && /Failed to load resource/.test(m.text()))) page.erreurs.push('console : ' + m.text()); });
   await page.route(/fonts\.(googleapis|gstatic)\.com/, function (r) {
@@ -191,6 +194,11 @@ async function toucher(page, d, ou, o) {
 async function glisser(page, de, vers, ou) {
   var a = de.x != null ? de : await page.evaluate(cible, de), b = vers.x != null ? vers : await page.evaluate(cible, vers);
   if (!a || !b) { defaut(ou, 'glisser : cible introuvable ' + JSON.stringify(a ? vers : de)); return false; }
+  if (SOURIS) {
+    await page.mouse.move(a.x, a.y); await page.mouse.down();
+    for (var k = 1; k <= 8; k++) { await page.mouse.move(a.x + (b.x - a.x) * k / 8, a.y + (b.y - a.y) * k / 8); await attendre(16); }
+    await page.mouse.up(); return true;
+  }
   if (!page.cdp) page.cdp = await page.context().newCDPSession(page);
   function pt(x, y) { return [{ x: Math.round(x), y: Math.round(y), id: 1 }]; }
   await page.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(a.x, a.y) });
