@@ -10,13 +10,14 @@
  *   cookie joueur_ID      une copie du personnage et de son solde, gardée 400 jours (le plus long permis) et renouvelée à chaque
  *                         visite ; elle ne part que vers le dossier joueurs/. Elle sert si la mémoire des jeux a été effacée.
  *
+ *   joueurs-image-ID      le portrait en 3D du joueur, fabriqué par la page des joueurs (scene.js) ; sans lui, on montre le dessin plat
  *   joueurs-savoirs-ID    ce que le joueur sait déjà en calcul (calcul.js)
  *
  * L'âge se choisit de 3 à 12 ans. Les jeux ont deux niveaux : le joueur entre directement dans le sien (5 ans et moins, ou 6 ans et plus), sans question.
  * Les points : une réussite nouvelle dans un jeu = 5 (3 dès 9 ans) ; une mission refaite = 1, une fois par jour et par jeu. Les calculs ont leur propre règle (calcul.js). */
 (function () {
   'use strict';
-  var CLE = 'joueurs-v1', COMPTE = 'joueurs-compte-', SAC = 'joueurs-sac-', SAVOIRS = 'joueurs-savoirs-', TRANSIT = 'joueurs-transit', JOURS = 400;
+  var CLE = 'joueurs-v1', COMPTE = 'joueurs-compte-', SAC = 'joueurs-sac-', SAVOIRS = 'joueurs-savoirs-', IMAGE = 'joueurs-image-', TRANSIT = 'joueurs-transit', JOURS = 400;
   var REUSSITE = 5, REFAIT = 1, REFAIT_MAX = 1, AGE_MIN = 3, AGE_MAX = 12, LIGNES_MAX = 3000;
   // les parties à ranger quand on change de joueur : la clé de chaque jeu, seule ou suivie de « -quelque chose ». Rien d'autre sur le site n'est
   // touché (Académia et l'Île aux Mots ont déjà leurs propres enfants). Un nouveau jeu s'ajoute ici ; verifier.js signale un oubli.
@@ -76,7 +77,9 @@
     return '';
   }
   // dessin(joueur, 'tete') : le visage seul, pour les pastilles
-  function dessin(j, cadre) {
+  function signature(j) { return [1, j.perso, j.couleur, JSON.stringify(j.tenue || {})].join('|'); }
+  function dessin(j, cadre, plat) {
+    if (cadre === 'tete' && j.id && !plat && S) { var im = lire(IMAGE + j.id, null); if (im && im.s === signature(j) && /^data:image\/(webp|png);base64,[A-Za-z0-9+\/=]+$/.test(im.u)) return '<img class="portrait" src="' + im.u + '" alt="" style="width:100%;height:100%;object-fit:contain;display:block">'; }
     var a = ANIMAUX[j.perso] || ANIMAUX.renard, c = COULEURS.indexOf(j.couleur) >= 0 ? j.couleur : COULEURS[0], t = j.tenue || {}, p = a[0], tete = cadre === 'tete';
     var ventre = j.perso === 'panda' ? '#2a2d3a' : p, h = '';
     if (!tete) h += habit(t.dos, c) + el(76, 236, 24, 13, ventre, TRAIT) + el(124, 236, 24, 13, ventre, TRAIT) + tr('M62 140Q42 190 58 230 100 246 142 230 158 190 138 140Z', p, TRAIT)
@@ -207,7 +210,7 @@
   }
   function supprimer(id) {
     var d = tout(), a = d.actif === id; d.liste = d.liste.filter(function (j) { return j.id !== id; }); if (a) d.actif = '';
-    cles().forEach(function (k) { if (k === COMPTE + id || k === SAVOIRS + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
+    cles().forEach(function (k) { if (k === COMPTE + id || k === SAVOIRS + id || k === IMAGE + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
     ecrire(CLE, d); cookie('joueur_' + id, '', 0); if (a && d.liste.length) choisir(d.liste[0].id); if (!d.liste.length) cookie('joueur_actif', '', 0);
   }
 
@@ -270,11 +273,11 @@
     if (!mot) {
       mot = document.createElement('div'); mot.id = 'joueurs-mot'; mot.setAttribute('role', 'status'); mot.style.cssText = 'position:fixed;left:0;right:0;top:0;height:0;z-index:2147483000;pointer-events:none';
       (mot.attachShadow ? mot.attachShadow({ mode: 'open' }) : mot).innerHTML = '<style>p{position:absolute;left:50%;top:max(66px,env(safe-area-inset-top));margin:0;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 18px 5px 8px;border-radius:40px;background:#fff8ec;border:3px solid #1d2340;'
-        + 'color:#1d2340;font:800 22px/1.1 "Baloo 2",system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 22px rgba(29,35,64,.3);animation:v .35s ease-out}svg{width:44px;height:48px}small{font-size:16px;font-weight:700}@keyframes v{from{opacity:0;transform:translate(-50%,-24px)}}@media(prefers-reduced-motion:reduce){p{animation:none}}</style><p></p>';
+        + 'color:#1d2340;font:800 22px/1.1 "Baloo 2",system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 22px rgba(29,35,64,.3);animation:v .35s ease-out}i{width:44px;height:48px;display:block}svg{width:100%;height:100%}small{font-size:16px;font-weight:700}@keyframes v{from{opacity:0;transform:translate(-50%,-24px)}}@media(prefers-reduced-motion:reduce){p{animation:none}}</style><p></p>';
       document.body.appendChild(mot);
     }
     var h = HABITS.filter(function (x) { return x[0] === n; })[0], p = (mot.shadowRoot || mot).querySelector('p');
-    p.innerHTML = dessin(j, 'tete') + '<span>' + (points < 0 ? '−' + -points : '+' + points) + '</span>' + (h ? '<small>Niveau ' + n + ' ! Tu gagnes ' + h[3] + '.</small>' : '<small>' + (Math.abs(points) > 1 ? 'points' : 'point') + '</small>');
+    p.innerHTML = '<i>' + dessin(j, 'tete') + '</i>' + '<span>' + (points < 0 ? '−' + -points : '+' + points) + '</span>' + (h ? '<small>Niveau ' + n + ' ! Tu gagnes ' + h[3] + '.</small>' : '<small>' + (Math.abs(points) > 1 ? 'points' : 'point') + '</small>');
     mot.hidden = false; clearTimeout(finMot); finMot = setTimeout(function () { mot.hidden = true; }, h ? 5000 : 2600);
   }
 
@@ -329,5 +332,5 @@
     window.addEventListener('storage', function (e) { if (e.key === CLE && JEU && tout().actif !== actifIci) location.reload(); });
   }
   window.Joueurs = { possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
-    compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, pastille: pastille, mission: mission, annoncer: annoncer, palier: palier, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres };
+    compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, mission: mission, annoncer: annoncer, palier: palier, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres };
 })();

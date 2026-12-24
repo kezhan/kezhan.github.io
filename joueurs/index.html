@@ -27,7 +27,7 @@
 
 <section id="fiche" hidden style="margin-top:18px">
   <div class="carte moi">
-    <button type="button" id="perso"></button>
+    <div class="estrade"><button type="button" id="perso"></button><button type="button" class="tourne" id="tourneG" aria-label="Tourner à gauche" hidden>↺</button><button type="button" class="tourne" id="tourneD" aria-label="Tourner à droite" hidden>↻</button></div>
     <div>
       <h2 id="bonjour"></h2>
       <div class="solde"><span id="solde"></span> <small id="mot"></small></div>
@@ -40,5 +40,6 @@
 </section>
 </main>
 <script src="page.js"></script>
+<script type="module" src="scene.js"></script>
 </body>
 </html>
