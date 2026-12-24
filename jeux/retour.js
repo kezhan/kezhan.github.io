@@ -16,5 +16,6 @@
   window.RETOUR = {noter: noter, venu: venu};
   if (!/\/jeux\/[^\/]*$/.test(location.pathname)) return;
   var v = venu();
+  if (v && v.de === 'academia') location.replace('../academia/?retour');      // parti par un passage du village (academia/js/passages.js)
   if (v && v.de === 'ile') location.replace('../ile-des-jeux/' + (v.liste ? '#jeu-' + v.dossier : ''));
 })();

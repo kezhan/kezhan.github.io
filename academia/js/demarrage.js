@@ -56,7 +56,7 @@ async function demarrer(){
 // the crossing, the home screen; the new Guardian's two screens go back home), as tests/recette_clavier.py checks
 const FERMETURES = [["dialogue", () => { if (!avancerDialogue()) fermerDialogue(); }], ["grainesJardin", () => { $("grainesJardin").hidden = true; }], ["noel", () => fermerNoel()],
   ["jardin", () => fermerJardin()], ["chantier", () => fermerChantier()], ["reserve", () => fermerLieu()], ["coupole", () => fermerCoupole()],
-  ["chose", () => fermerChose()], ["plan", () => fermerPlan()], ["kleeschen", () => fermerKleeschen()], ["missions", () => fermerMissions()],
+  ["chose", () => fermerChose()], ["passages", () => fermerPassages()], ["plan", () => fermerPlan()], ["kleeschen", () => fermerKleeschen()], ["missions", () => fermerMissions()],
   ["boutique", () => fermerBoutique()], ["parents", () => fermerParents()], ["equipe", () => fermerEquipe()]];
 // true when something was open (a screen busy with its exercise stays, the key or the button does nothing more)
 function fermerOuvert(){
