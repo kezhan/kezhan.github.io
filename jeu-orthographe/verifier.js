@@ -20,6 +20,8 @@ Object.keys(LEX).forEach(function (k) {
   if (l.syll) {
     if (l.syll.join('') !== l.mot) pb.push('syllabes ' + l.syll.join('-') + ' ≠ ' + l.mot);
     if (/e$/.test(l.mot)) pb.push('e muet final : nombre de syllabes discutable');
+    // une syllabe qui commence par une consonne double, ou qui finit par une lettre muette, se lit mal toute seule : il faut dire à la voix quoi lire
+    if (l.syll.length > 1 && l.syll.some(function (s) { return /^([bcdfglmnprst])\1/.test(s) || /[aeiouàâéèêîôû]n?[tds]$/.test(s); }) && !Mots.ORAL[l.syll.join(', ')]) pb.push('prononciation des syllabes à donner dans ORAL');
     if (l.syll.length < 1 || l.syll.length > 4) pb.push('trop de syllabes pour le tambour');
   }
   if (pb.length) dit(false, 'lexique ' + k + ' : ' + pb.join(', '));
@@ -91,6 +93,15 @@ var verifs = {
   }
 };
 
+// les exemples cités après une règle la suivent vraiment
+var REGLES = [
+  [/deux s : ([^.]+)\./, /[aeiouy]ss[aeiouy]/], [/m à la place de n : ([^.]+)\./, /m[mbp]/], [/gu pour entendre « g » : ([^.]+)\./, /gu[eêéi]/],
+  [/« g » toute seule : ([^.]+)\./, /g[aâou]/], [/cédille pour faire « s » : ([^.]+)\./, /ç[aou]/], [/besoin d’un e pour faire « j » : ([^.]+)\./, /ge[ao]/], [/se prononce « s » : ([^.]+)\./, /c[eiy]/]
+];
+function exemples(q) {
+  return REGLES.every(function (r) { var m = r[0].exec(q.aide || ''); return !m || m[1].split(/, | et /).every(function (w) { return r[1].test(w); }); });
+}
+
 // les trucs des homophones, rejoués mécaniquement : la phrase de remplacement citée dans l'explication doit être celle de la question
 var REMPLACE = { a: 'avait', 'à': 'avait', est: 'était', et: 'était', on: 'il', ont: 'avaient', son: 'mon', sont: 'étaient' };
 
@@ -110,6 +121,7 @@ var REMPLACE = { a: 'avait', 'à': 'avait', est: 'était', et: 'était', on: 'il
         var marche = ['a', 'est', 'on', 'ont', 'son', 'sont'].indexOf(cle) >= 0;
         if (q.aide.indexOf('« ' + essai + ' »') < 0 || (q.aide.indexOf('ça marche') >= 0) !== marche) { r.ok = false; r.texte += ' — le truc cité ne correspond pas (« ' + essai + ' »)'; }
       }
+      if (!exemples(q)) { r.ok = false; r.texte += ' — un exemple ne suit pas la règle citée'; }
       dit(r.ok, q.t + ' · ' + r.texte);
     });
   });

@@ -513,12 +513,12 @@
   var M7 = [
     mission(7, 'ponctuation', 'La ponctuation', 'Point, virgule, majuscule', '. ? !', B7.ponctuation, 'Une phrase commence par une majuscule. Elle se termine par un point, un point d’interrogation ou un point d’exclamation.'),
     mission(7, 'natures', 'La nature des mots', 'Nom, verbe, adjectif, déterminant', 'abc', B7.natures, 'Le nom désigne une personne, un animal ou une chose. Le déterminant l’accompagne, l’adjectif dit comment il est. Le verbe dit ce que l’on fait.'),
-    mission(7, 'verbe', 'Le verbe', 'Le trouver dans la phrase', 'V', B7.verbe, 'Le verbe dit ce que fait le sujet. C’est le mot qui change avec le temps : il saute, il sautait, il sautera.'),
+    mission(7, 'verbe', 'Le verbe', 'Le trouver dans la phrase', 'V', B7.verbe, 'Le verbe dit ce que fait le sujet, ou ce qu’il est. C’est le mot qui change avec le temps : il saute, il sautait, il sautera.'),
     mission(7, 'sujet', 'Le sujet', 'Qui est-ce qui… ?', 'S', B7.sujet, 'Pour trouver le sujet, on pose la question « Qui est-ce qui… ? » devant le verbe.'),
     mission(7, 'feminin', 'Masculin, féminin', 'Un lion, une lionne', '-e', B7.feminin, 'Au féminin, on ajoute souvent un e : un ami, une amie. Parfois la fin du mot change : un danseur, une danseuse.'),
     mission(7, 'pluriel', 'Singulier, pluriel', 'Un cheval, des chevaux', '-s -x', B7.pluriel, 'Au pluriel, on ajoute le plus souvent un s. Les noms en -eau prennent un x, les noms en -al font souvent -aux.'),
-    mission(7, 'accords', 'Les accords', 'Le nom et son adjectif', '=', B7.accords, 'L’adjectif s’accorde avec son nom : un e au féminin, un s au pluriel.'),
-    mission(7, 'present', 'Le présent', 'Les verbes en -er', '-er', B7.present, 'Au présent, les verbes en -er se terminent par -e, -es, -e, -ons, -ez, -ent.'),
+    mission(7, 'accords', 'Les accords', 'Le nom et son adjectif', '=', B7.accords, 'L’adjectif s’accorde avec son nom. Le plus souvent, on ajoute un e au féminin et un s au pluriel.'),
+    mission(7, 'present', 'Le présent', 'Les verbes en -er', '-er', B7.present, 'Au présent, les verbes en -er se terminent par -e, -es, -e, -ons, -ez, -ent. Seule exception : le verbe aller.'),
     mission(7, 'etre-avoir', 'Être et avoir', 'Au présent', 'ê·a', B7.etreavoir, 'Être : je suis, tu es, il est, nous sommes, vous êtes, ils sont. Avoir : j’ai, tu as, il a, nous avons, vous avez, ils ont.'),
     mission(7, 'temps', 'Passé, présent, futur', 'Hier, aujourd’hui, demain', 'c-jour', B7.temps, 'Hier, c’est le passé. Maintenant, c’est le présent. Demain, c’est le futur. Le verbe change avec le temps.')
   ];

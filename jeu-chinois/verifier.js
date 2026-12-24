@@ -53,6 +53,15 @@ Object.keys(L.MOTS).forEach(function (m) {
     if (reste.indexOf(nu) === 0) { reste = reste.slice(nu.length); return true; }
     return false;
   });
+  // deux troisièmes tons de suite : le premier se dit au deuxième ton, il faut l'annoncer (et seulement dans ce cas)
+  var tons = Array.from(m).map(function (c) { return L.CAR[c] ? L.CAR[c].t : 0; }), creux = tons.some(function (t, i) { return t === 3 && tons[i + 1] === 3; });
+  dit(creux === !!w.oral, 'mot ' + m + (creux ? ' : deux tons creux de suite, « oral » manque' : ' : « oral » de trop'));
+  if (w.oral) dit(w.oral.split(' ').map(tonDe).join('') === tons.map(function (t, i) { return t === 3 && tons[i + 1] === 3 ? 2 : t; }).join(''), 'mot ' + m + ' : « ' + w.oral + ' » ne suit pas le changement de ton');
+  // la recette doit suffire pour choisir les tuiles, étiquetées avec le sens court : chaque caractère y est cité, par son sens ou lui-même
+  Array.from(m).forEach(function (c, i, cs) {
+    var k = L.CAR[c], jumeau = cs.some(function (d) { return d !== c && L.CAR[d].s === k.s; });
+    dit(w.de.indexOf(c) >= 0 || !jumeau && k.s.split(', ').some(function (s) { return w.de.indexOf(s) >= 0; }), 'mot ' + m + ' : « ' + w.de + ' » ne permet pas de trouver ' + c + ' (' + k.s + ')');
+  });
   dit(bon && !reste, 'mot ' + m + ' : le pinyin « ' + w.p + ' » ne correspond pas à ses caractères');
 });
 Object.keys(L.GESTES).forEach(function (g) { var de = L.GESTES[g].de; dit(H[de[0]] && H[de[0]].medians[de[1]], 'geste ' + g + ' : trait introuvable'); });

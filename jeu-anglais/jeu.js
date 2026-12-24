@@ -510,7 +510,7 @@
     var l = LIEUX[i].id, id, m, en, fr, opts, bon, sec, c, v, c2, v2, parle = i >= 6;
     if (l === 'fete') {
       v = tire(TH.vetements, 2); c = melange(TEINTES).slice(0, 2); id = v[0]; bon = v[0] + '_' + c[0]; en = 'Touch the ' + M[c[0]].en + ' ' + M[v[0]].en + '.'; fr = '';
-      opts = [[v[0], c[0]], [v[0], c[1]], [v[1], c[0]], [v[1], c[1]]].map(function (o) { return { k: o[0] + '_' + o[1], h: A.dessin(o[0], M[o[1]].hex), label: M[o[0]].fr + ' ' + M[o[1]].fr, mot: o[0], img: true, teinte: M[o[1]].hex, en: M[o[1]].en + ' ' + M[o[0]].en, pron: M[o[1]].pron + ' ' + M[o[0]].pron, fr: M[o[0]].fr + ' ' + M[o[1]].fr }; });
+      opts = [[v[0], c[0]], [v[0], c[1]], [v[1], c[0]], [v[1], c[1]]].map(function (o) { return { k: o[0] + '_' + o[1], h: A.dessin(o[0], M[o[1]].hex), label: A.habille(o[0], o[1]), mot: o[0], img: true, teinte: M[o[1]].hex, en: M[o[1]].en + ' ' + M[o[0]].en, pron: M[o[1]].pron + ' ' + M[o[0]].pron, fr: A.habille(o[0], o[1]) }; });
       sec = function () { return A.dessin(v[0], M[c[0]].hex) + '<span class="en" lang="en">' + M[c[0]].en + ' ' + M[v[0]].en + '</span>'; };
     } else {
       id = l === 'plage' ? mot(function (x) { return M[x].ton; }) : mot(); m = M[id]; bon = id;
