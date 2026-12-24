@@ -53,7 +53,7 @@ window.Scene = (function () {
   // ---- la pleine page : la partition prend tout l'écran, une petite barre reste en haut
   var barre = creer('div', 'barre', doc.body, '<button class="quitter" type="button" aria-label="Arrêter et revenir">✕</button><button class="defiler" type="button"></button>' +
     '<button class="vitesse" type="button" aria-label="Vitesse"></button><span class="allume" title="L’écran reste allumé">☀️</span>');
-  var jeJoue = creer('button', 'je_joue', un('.commandes'), '<span aria-hidden="true">☀️</span> Je joue : pleine page, écran allumé');
+  var jeJoue = creer('button', 'je_joue', un('.commandes'), '<span aria-hidden="true">⛶</span> Plein écran');
   un('.lancer').parentNode.insertBefore(jeJoue, un('.lancer').nextSibling);
   function plein(oui) {
     if (doc.body.classList.contains('plein') === oui) return;
