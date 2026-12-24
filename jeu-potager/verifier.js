@@ -60,7 +60,7 @@ function amis(ou, m) {
 }
 function ordre(ou, m) {
   var avant = -1;
-  if (m.cartes.length < 3 || m.cartes.length > 5) non(ou, m.cartes.length + ' images : trop ou trop peu');
+  if (m.cartes.length < 3 || m.cartes.length > 6) non(ou, m.cartes.length + ' images : trop ou trop peu');
   m.cartes.forEach(function (c) {
     if (c.img[0] === 'plante') { if (!D.ESPECES[c.img[1]]) non(ou, 'plante inconnue : ' + c.img[1]); if (c.img[2] <= avant) non(ou, 'les âges de la plante ne croissent pas'); avant = c.img[2]; }
     else if (c.img[0] === 'pommier') { if (!/^(hiver|printemps|ete|automne)$/.test(c.img[1])) non(ou, 'saison inconnue : ' + c.img[1]); }
@@ -102,6 +102,10 @@ function experience(ou, m) {
   if (bons !== 1) non(ou, bons + ' réglages acceptés au lieu d’un seul');
   if (x.obs.length !== 3 || !x.obs.some(function (o) { return o.id === x.bon; })) non(ou, 'observations : il en faut trois, dont la bonne');
   if (new Set(x.obs.map(function (o) { return o.id; })).size !== 3) non(ou, 'deux observations pareilles');
+  x.obs.forEach(function (o) { if (!o.txt || !o.prevu) non(ou, 'observation « ' + o.id + ' » : il faut ce qu’on prévoit et ce qu’on observe'); else if (!/ va /.test(o.prevu)) non(ou, 'une prévision se dit au futur : ' + o.prevu); });
+  // ce qu'on verra dans le pot B doit être ce que dit la bonne observation
+  var vu = x.depart === 'graine' ? (x.facteur === 'lumiere' ? 'pale' : 'graine') : x.facteur === 'eau' ? 'fane' : x.facteur === 'lumiere' ? 'pale' : 'sain';
+  if (vu !== x.bon) non(ou, 'le dessin montrera « ' + vu + ' », la bonne réponse dit « ' + x.bon + ' »');
   return n + ' réglages possibles, 1 seul juste (' + P.FACTEURS[x.facteur].sans + ')';
 }
 function calendrier(ou, m) {
@@ -116,6 +120,56 @@ function calendrier(ou, m) {
     lignes.push('        « ' + t + ' » → ' + P.MOIS[cible]);
     return P.MOIS[semis] + ' + ' + c.duree + ' = ' + P.MOIS[recolte];
   }).join(' ; ');
+}
+function trouve(ou, m) {
+  var cibles = {};
+  m.tours.forEach(function (t) {
+    if (cibles[t.cible]) non(ou, 'deux fois la même cible : ' + t.cible); cibles[t.cible] = 1;
+    [t.cible].concat(t.intrus).forEach(function (id) { dessin(ou, id); nom(ou, id); });
+    if (t.intrus.length < 2 || t.intrus.indexOf(t.cible) >= 0 || new Set(t.intrus).size !== t.intrus.length) non(ou, t.cible + ' : il faut au moins deux intrus différents');
+    if (!t.indice || !t.bravo) non(ou, t.cible + ' : indice ou bravo manquant');
+    if (!/^(il|elle|ils|elles) /.test(t.indice)) non(ou, t.cible + ' : l’indice suit « Cherche … : » et commence par il ou elle');
+  });
+  return m.tours.length + ' images à reconnaître';
+}
+function cueillette(ou, m) {
+  if (['tomate', 'carotte'].indexOf(m.quoi) < 0) return non(ou, 'on ne sait pas cueillir : ' + m.quoi);
+  var d = D.aCueillir(m.quoi, true), v = D.aCueillir(m.quoi, false);
+  if (!d.fruit || !v.fruit || /NaN|undefined/.test(d.derriere + d.fruit + d.devant + v.fruit)) non(ou, 'dessin à cueillir troué');
+  if (m.n < 3 || m.n > 8) non(ou, m.n + ' à cueillir : trop ou trop peu');
+  if (m.vertes) { if (m.vertes >= m.n) non(ou, 'il ne reste rien de mûr'); if (d.fruit === v.fruit) non(ou, 'le fruit vert ressemble au fruit mûr'); ['pasMur', 'murit', 'ensuite'].forEach(function (k) { if (!m[k]) non(ou, 'phrase manquante : ' + k); }); }
+  if (m.compter && (m.n > 8 || m.vertes)) non(ou, 'on ne compte que jusqu’à huit, et sans fruits verts');
+  if (!m.consigne || !m.fini) non(ou, 'consigne ou phrase de fin manquante');
+  return m.n + ' à cueillir' + (m.vertes ? ', dont ' + m.vertes + ' pas encore mûrs' : '') + (m.compter ? ', en comptant' : '');
+}
+function quiz(ou, m) {
+  var q = m.quiz;
+  if (!q.tire || q.tire > q.questions.length) non(ou, 'on tire plus de questions qu’il n’y en a');
+  q.questions.forEach(function (Q, i) {
+    var bons = Q.choix.filter(function (c) { return c.bon; });
+    if (Q.choix.length !== 3 || bons.length !== 1) non(ou, 'question ' + (i + 1) + ' : il faut trois réponses, dont une seule bonne');
+    Q.choix.forEach(function (c) { if (!c.t || (!c.bon && !c.aide)) non(ou, 'question ' + (i + 1) + ' : une mauvaise réponse sans aide'); });
+    if (new Set(Q.choix.map(function (c) { return c.t; })).size !== 3) non(ou, 'question ' + (i + 1) + ' : deux réponses pareilles');
+    if (!Q.q || !Q.expl) non(ou, 'question ' + (i + 1) + ' sans explication'); if (Q.dessin) dessin(ou, Q.dessin);
+  });
+  return q.tire + ' questions tirées parmi ' + q.questions.length;
+}
+function coches(ou, m) {
+  return m.coches.map(function (c, i) {
+    var bons = c.options.filter(function (o) { return o.bon; }).length, ids = {}, dit = (c.q.match(/les (\d) bonnes réponses/) || [])[1];
+    if (!bons || bons === c.options.length) non(ou, 'conclusion ' + (i + 1) + ' : il faut du vrai et du faux');
+    if (+dit !== bons) non(ou, 'conclusion ' + (i + 1) + ' : la consigne annonce ' + dit + ' bonnes réponses, il y en a ' + bons);
+    c.options.forEach(function (o) { dessin(ou, o.dessin); if (ids[o.id]) non(ou, 'option en double : ' + o.id); ids[o.id] = 1; if (!o.nom || !o.aide) non(ou, 'option sans nom ou sans aide : ' + o.id); });
+    if (!c.fin) non(ou, 'conclusion ' + (i + 1) + ' sans phrase de fin');
+    return bons + ' vrais sur ' + c.options.length;
+  }).join(' ; ') + ' à cocher';
+}
+function visite(ou, m) {                   // 4 ans : l'abeille butine chaque fleur une fois
+  var d = P.jardin(m.jardin);
+  if (d.fleurs.some(function (f) { return f.esp !== d.fleurs[0].esp || f.sexe; }) || !P.ESPECES[d.fleurs[0].esp]) non(ou, 'pour les petits, toutes les fleurs sont de la même espèce');
+  if (d.fleurs.length < 4 || d.fleurs.length > 6) non(ou, d.fleurs.length + ' fleurs : trop ou trop peu');
+  if (!m.consigne || !m.fruits) non(ou, 'consigne ou phrase des fruits manquante');
+  return d.fleurs.length + ' fleurs à butiner';
 }
 var etats = 0;
 function butinage(ou, m) {
@@ -149,8 +203,11 @@ function butinage(ou, m) {
 ['4', '7'].forEach(function (age) {
   var M = P.MISSIONS[age], ids = {}, recoltes = {};
   lignes.push('', age + ' ans');
-  if (M.length !== 12) non(age + ' ans', M.length + ' missions au lieu de 12');
-  P.SAISONS.forEach(function (s) { var n = M.filter(function (m) { return m.saison === s.id; }).length; if (n !== 3) non(age + ' ans', n + ' missions pour ' + s.le + ' au lieu de 3'); });
+  if (M.length !== 16) non(age + ' ans', M.length + ' missions au lieu de 16');
+  P.SAISONS.forEach(function (s) { var n = M.filter(function (m) { return m.saison === s.id; }).length; if (n !== 4) non(age + ' ans', n + ' missions pour ' + s.le + ' au lieu de 4'); });
+  // la sauvegarde de la première version du jeu : chaque ancienne mission ouvre des missions qui existent
+  Object.keys(P.ANCIENNES[age]).forEach(function (v) { P.ANCIENNES[age][v].forEach(function (id) { if (!M.some(function (m) { return m.id === id; })) non(age + ' ans', 'l’ancienne mission « ' + v + ' » mène à une mission inconnue : ' + id); }); if (/-/.test(v)) non(age + ' ans', 'ancien identifiant douteux : ' + v); });
+  if (Object.keys(P.ANCIENNES[age]).length !== 8) non(age + ' ans', 'la première version avait 8 missions par âge');
   M.forEach(function (m, i) {
     var ou = age + ' ans / ' + m.id, detail = [];
     if (ids[m.id]) non(ou, 'identifiant en double'); ids[m.id] = 1;
@@ -158,20 +215,27 @@ function butinage(ou, m) {
     var r = P.RECOLTES[m.recolte];
     if (!r || r.faits.length !== 2) non(ou, 'récolte sans fiche complète : ' + m.recolte); dessin(ou, m.recolte);
     if (!m.titre || !m.bravo) non(ou, 'titre ou bravo manquant');
+    if (m.titre.length > 32) non(ou, 'titre trop long pour un carré du jardin : ' + m.titre);
+    if (!/^[peah][47]-[a-z]+$/.test(m.id) || m.id[0] !== { printemps: 'p', ete: 'e', automne: 'a', hiver: 'h' }[m.saison] || m.id[1] !== age) non(ou, 'identifiant mal formé');
     if (m.type === 'pousse') detail.push(pousse(ou, m));
     else if (m.type === 'experience') detail.push(experience(ou, m));
     else if (m.type === 'calendrier') detail.push(calendrier(ou, m));
-    else if (m.type === 'butinage') detail.push(butinage(ou, m));
+    else if (m.type === 'butinage') detail.push(m.simple ? visite(ou, m) : butinage(ou, m));
+    else if (m.type === 'trouve') detail.push(trouve(ou, m));
+    else if (m.type === 'cueillette') detail.push(cueillette(ou, m));
     else {
       if (m.objets) detail.push(tri(ou, m));
       if (m.manches) detail.push(amis(ou, m));
       if (m.cartes) detail.push(ordre(ou, m));
-      if (!detail.length) non(ou, 'mission vide');
+      if (m.quiz) detail.push(quiz(ou, m));
+      if (m.coches) detail.push(coches(ou, m));
+      if (!detail.length && !m.planche) non(ou, 'mission vide');
     }
     lignes.splice(lignes.length - (m.type === 'calendrier' ? m.questions.length : 0), 0, '  ' + String(i + 1).padStart(2) + '. ' + m.saison.padEnd(10) + m.titre.padEnd(30) + (m.planche ? 'planche, ' : '') + detail.join(' ; '));
   });
 });
 
+Object.keys(P.RECOLTES).forEach(function (r) { if (!['4', '7'].some(function (a) { return P.MISSIONS[a].some(function (m) { return m.recolte === r; }); })) non('RECOLTES', 'fiche que personne ne gagne : ' + r); });
 console.log(lignes.join('\n'));
 if (erreurs.length) { console.log('\n' + erreurs.length + ' problème(s) :\n - ' + erreurs.join('\n - ')); process.exit(1); }
 console.log('\nTout le potager est en ordre.');

@@ -302,8 +302,27 @@
     return s + (sexe === 'f' ? '<rect x="42" y="56" width="16" height="30" rx="8" fill="#62b04c"/><path d="M46 62v18" stroke="#b9e08a" stroke-width="2" stroke-linecap="round"/>' : '') + fl + (sexe === 'm' ? '<g fill="#fff3a8"><circle cx="47" cy="37" r="2"/><circle cx="53" cy="38" r="2"/><circle cx="50" cy="43" r="2"/></g>' : '');
   }
 
+  /* ───────── ce qu'on cueille (4 ans), cadre 100 × 140 : ce qui reste en place derrière, le fruit qu'on emporte (cadre 100 × 100), et la terre devant ───────── */
+  Object.assign(I, {
+    tomateVerte: I.tomate.replace('#e5483a', '#9bc94a').replace('#c9362c', '#7fb03a'),
+    panier: '<path d="M22 44q0-32 28-32t28 32" stroke="#a8703a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M8 42h84l-8 44q-1 6-7 6H23q-6 0-7-6z" fill="#d99a5a"/><path d="M62 42h30l-8 44q-1 6-7 6H62z" fill="#c98848"/><path d="M11 56h78M14 70h72" stroke="#a8703a" stroke-width="3"/><path d="M30 42l3 50M50 42v50M70 42l-3 50" stroke="#a8703a" stroke-width="3"/><rect x="4" y="38" width="92" height="9" rx="4.500" fill="#b97a3c"/>',
+    rougeGorge: OMBRE + '<path d="M22 66l-16 10 20-2z" fill="#7a5a3c"/><ellipse cx="48" cy="60" rx="29" ry="26" fill="#9a7650"/><path d="M26 52c6-12 22-14 32-4 6 8 4 22-6 30-14 0-24-10-26-26z" fill="#7a5a3c"/><circle cx="64" cy="36" r="19" fill="#9a7650"/><path d="M52 44c2-10 12-16 22-12 8 4 10 14 6 24-4 12-14 20-26 20-8-8-8-22-2-32z" fill="#f08a24"/><path d="M60 84q14-4 20-18 2 12-6 20z" fill="#f3e3c2"/><circle cx="70" cy="32" r="3.200" fill="#1e2440"/><circle cx="71" cy="31" r="1" fill="#fff"/><path d="M82 34l12 3-12 5z" fill="#3a3a3a"/><path d="M44 86v8M56 86v8" stroke="#6b5a4a" stroke-width="3" stroke-linecap="round"/>',
+    terre: OMBRE + '<path d="M8 86q4-30 26-34 6-14 20-10 16-4 22 12 16 6 16 32z" fill="' + TERRE + '"/><path d="M54 42q16-4 22 12 16 6 16 32H60q10-22-6-44z" fill="' + TERRE2 + '"/><g fill="#b98a5a"><circle cx="30" cy="70" r="3.500"/><circle cx="48" cy="58" r="3"/><circle cx="68" cy="74" r="3.500"/><circle cx="44" cy="80" r="2.400"/></g><path d="M50 44V26" stroke="' + VERT2 + '" stroke-width="4" stroke-linecap="round"/><path d="M50 32C40 32 34 27 32 19q13-1 18 13zM50 28c9 0 15-5 17-13q-13-1-17 13z" fill="#6fbb52"/>',
+    air: '<g stroke="#7cc8f2" stroke-width="7" fill="none" stroke-linecap="round"><path d="M10 38h46a12 12 0 1 0-12-12"/><path d="M10 56h66a12 12 0 1 1-12 12"/><path d="M10 74h30"/></g><path d="M72 30q8-6 14 2-8 6-14-2z" fill="#8fd06a"/><path d="M40 86q8-6 14 2-8 6-14-2z" fill="#e8843a"/>',
+    lune: '<rect x="8" y="8" width="84" height="84" rx="16" fill="#2a2038"/><path d="M62 24a28 28 0 1 0 14 44 24 24 0 0 1-14-44z" fill="#ffe9a8"/><g fill="#fff"><circle cx="28" cy="28" r="2.600"/><circle cx="76" cy="26" r="2"/><circle cx="80" cy="78" r="2.600"/><circle cx="24" cy="72" r="2"/></g>'
+  });
+  function aCueillir(quoi, mur) {
+    if (quoi === 'tomate') return {
+      derriere: '<rect x="47" y="6" width="6" height="130" rx="3" fill="#b98a5a"/><path d="M50 136Q40 100 52 70T48 12" stroke="' + VERT2 + '" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+        feuille(49, 104, -150, 34, 11, '#5aa845', VERT2) + feuille(50, 84, -24, 34, 11, '#62b04c', VERT2) + feuille(52, 44, -30, 30, 10, '#6fbb52', VERT2) + feuille(50, 28, -152, 26, 9, '#6fbb52', VERT2) +
+        '<path d="M50 60q-16-2-22 8" stroke="' + VERT2 + '" stroke-width="3.400" fill="none" stroke-linecap="round"/>',
+      fruit: (mur ? I.tomate : I.tomateVerte).replace(OMBRE, ''), devant: ''
+    };
+    return { derriere: '', fruit: I.carotte.replace(OMBRE, ''), devant: '' };   // la terre des carottes est peinte par style.css, d'un bord à l'autre
+  }
+
   var D = {
-    I: I, ESPECES: ESPECES, plante: plante, pommier: pommier, planteEntiere: planteEntiere, aButiner: aButiner, seg: seg, mel: mel,
+    I: I, ESPECES: ESPECES, plante: plante, pommier: pommier, planteEntiere: planteEntiere, aButiner: aButiner, aCueillir: aCueillir, seg: seg, mel: mel,
     a: function (id) { return !!I[id]; },
     svg: function (inner, vb, cls) { return '<svg viewBox="' + (vb || '0 0 100 100') + '"' + (cls ? ' class="' + cls + '"' : '') + ' aria-hidden="true">' + inner + '</svg>'; },
     d: function (id, cls) { return D.svg(I[id] || '', '0 0 100 100', cls || 'dessin'); },
