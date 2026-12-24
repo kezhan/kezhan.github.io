@@ -204,3 +204,50 @@ Les évidences (« le couteau coupe ») ne sont pas listées.
 | Neptune a les vents les plus rapides | confirmé | [Neptune, Cnes](https://cnes.fr/dossiers/planete-neptune) | extrait |
 | Uranus est couchée sur le côté | confirmé | [Uranus, Cnes](https://cnes.fr/dossiers/planete-uranus) | extrait |
 | La Grande Tache rouge est plus large que la Terre | confirmé (environ 16 000 km, 1,3 fois la Terre ; mais elle rétrécit : à revoir dans quelques années) | [Grande Tache rouge, Futura](https://www.futura-sciences.com/sciences/definitions/astronomie-grande-tache-rouge-6356/) | extrait |
+
+## jeu-3d-dinos
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Trias, Jurassique, Crétacé : limites 201, 145 et 66 millions d’années | confirmé | [Charte stratigraphique 2023, ICS](https://stratigraphy.org/ICSchart/ChronostratChart2023-06French.pdf) | extrait |
+| Début du Trias : 252 millions d’années | non confirmé | date absente des extraits lus | — |
+| Stégosaure : 17 plaques, 4 piques | confirmé | [Stegosaurus, Techno-Science](https://www.techno-science.net/fr/definitions/stegosaurus) | extrait |
+| « Stégosaure : environ 7 m de long » | corrigé : « jusqu’à 9 m » | [Stegosaurus, Natural History Museum](https://www.nhm.ac.uk/discover/dino-directory/Stegosaurus.html) | extrait |
+| T. rex : fin du Crétacé, 12 m | confirmé | [Tyrannosaure, Vikidia](https://fr.vikidia.org/wiki/Tyrannosaure) | extrait |
+| Tricératops : 8 à 9 m | confirmé | [Triceratops, Dimensions](https://www.dimensions.com/element/triceratops) | extrait |
+| Diplodocus : 25 m et plus, dents en crayon | confirmé | [Diplodocus, Futura](https://www.futura-sciences.com/planete/definitions/dinosaure-diplodocus-8773/) ; [Diplodocus, Natural History Museum](https://www.nhm.ac.uk/discover/dino-directory/Diplodocus.html) | extrait |
+| Le ptéranodon n’est pas un dinosaure ; pas de dents | confirmé | [Ptéranodon, Vikidia](https://fr.vikidia.org/wiki/Pt%C3%A9ranodon) | extrait |
+| Platéosaure : il y a environ 210 millions d’années | confirmé | [Plateosaurus, Store norske leksikon](https://snl.no/Plateosaurus) | extrait |
+
+## jeu-3d-safari
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Dromadaire : bosse de graisse, pas d’eau | confirmé | [Dromadaire, Larousse](https://www.larousse.fr/encyclopedie/divers/dromadaire/187903) | extrait |
+| Ours polaire : menacé, peau noire | confirmé | [Ours blanc, Vikidia](https://fr.vikidia.org/wiki/Ours_blanc) | extrait |
+| Éléphant : plus de 100 kg de plantes par jour | confirmé | [Éléphant, Universalis](https://www.universalis.fr/media/elephant-vi060007/) | extrait |
+| Girafe : plus de 5 m, menacée | confirmé | [Girafe, Universalis](https://www.universalis.fr/encyclopedie/girafe/) ; [Girafes menacées, IFAW](https://ifaw.org/fr/journal/girafes-sont-elles-menacees) | extrait |
+| Le zèbre hennit | confirmé (Futura parle plutôt de braiment) | [Cris d’animaux, OQLF](https://vitrinelinguistique.oqlf.gouv.qc.ca/24667/le-vocabulaire/tours-dhorizon-et-autres-explications/tours-dhorizon/noms-de-cris-ou-de-bruits-danimaux) ; [Le cri du zèbre, Futura](https://www.futura-sciences.com/planete/questions-reponses/animaux-appelle-t-on-cri-zebre-ne-ressemble-t-il-aucun-autre-24675/) | extrait |
+| Vipère à cornes : s’enfouit, frotte ses écailles | confirmé | [Vipère à cornes, Techno-Science](https://www.techno-science.net/fr/definitions/vipere-a-cornes) | extrait |
+| Des capucins cassent des noix avec des pierres | confirmé | [Capucins du Brésil, Futura](https://www.futura-sciences.com/planete/actualites/zoologie-capucins-bresil-sont-age-pierre-depuis-moins-700-ans-63546/) | extrait |
+| Toucan : bec énorme mais léger | confirmé | [Toucan, Vikidia](https://fr.vikidia.org/wiki/Toucan) | extrait |
+| Jaguar : plus grand félin d’Amérique, nage bien | confirmé | [Jaguar, Larousse](https://www.larousse.fr/encyclopedie/vie-sauvage/jaguar/178179) | extrait |
+| Jaguar : de moins en moins nombreux, forêt coupée | confirmé | [Proposition jaguar, Convention sur les espèces migratrices](https://www.cms.int/huemul/sites/default/files/document/cms_cop13_doc.27.1.2_proposal-jaguar_f.pdf) | extrait |
+| Le toucan croasse | non confirmé | aucun extrait clair | — |
+| L’éléphant se rafraîchit avec ses oreilles | non confirmé | aucun extrait clair | — |
+
+## jeu-3d-volcan
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Séisme : s’abriter sous un meuble solide, pas d’ascenseur | confirmé | [Risque de séisme, Ville de Nice](https://www.nice.fr/le-risque-de-seisme/) ; [Consignes, préfecture du Cantal](https://www.cantal.gouv.fr/contenu/telechargement/6591/72287/file/Consigne-Securite-Seisme_cle5de75c.pdf) | extrait |
+| Lave : 700 à 1 200 °C | confirmé | [Lave, Techno-Science](https://www.techno-science.net/fr/definitions/lave) | extrait |
+| Lave fluide qui coule, lave épaisse qui explose | confirmé | [Volcans, Futura](https://www.futura-sciences.com/planete/questions-reponses/terre-certains-volcans-explosent-ils-violemment-alors-autres-laissent-couler-leur-lave-paisiblement-25108/) | extrait |
+| Épaisseur de la croûte | confirmé | [Structure de la Terre, Vikidia](https://fr.vikidia.org/wiki/Structure_de_la_Terre) | extrait |
+| Noyau interne solide, presque aussi chaud que la surface du Soleil | confirmé | [Noyau, Larousse](https://www.larousse.fr/encyclopedie/divers/noyau/187111) | extrait |
+| Forage de Kola : 12 km | confirmé | [Kola, Futura](https://www.futura-sciences.com/planete/actualites/croute-terrestre-12-km-sous-nos-pieds-plongee-plus-profond-trou-jamais-creuse-terre-124668/) | extrait |
+| Les plaques avancent de quelques centimètres par an | confirmé | [Vitesse des continents, Futura](https://www.futura-sciences.com/planete/questions-reponses/terre-vitesse-deplacent-continents-16567/) | extrait |
+| Ceinture de feu autour du Pacifique | confirmé | [Ceinture de feu, Futura](https://www.futura-sciences.com/planete/definitions/geologie-ceinture-feu-5165/) | extrait |
+| La pierre ponce flotte grâce à ses bulles | confirmé | [Ponce, Futura](https://www.futura-sciences.com/planete/definitions/geologie-ponce-508/) | extrait |
+| Obsidienne : verre de volcan refroidi vite | confirmé | [Roches volcaniques, StudySmarter](https://www.studysmarter.fr/resumes/geographie/geosciences/roches-volcaniques/) | extrait |
+| Piton de la Fournaise | non confirmé | pas cherché plus loin | — |
