@@ -125,7 +125,7 @@
       { type: 'legende', mode: 'combien', w: 6, h: 5 },
       { type: 'legende', mode: 'trouve', w: 6, h: 5 }
     ] },
-    { titre: 'Défi : les points de rendez-vous', tresor: 'perle', chute: 'D’abord vers la droite, ensuite vers le haut : rendez-vous réussi !', etapes: [
+    { titre: 'Défi : le rendez-vous', tresor: 'perle', chute: 'D’abord vers la droite, ensuite vers le haut : rendez-vous réussi !', etapes: [
       { type: 'noeuds', mode: 'plante', w: 5, h: 4 },
       { type: 'noeuds', mode: 'plante', w: 6, h: 5 },
       { type: 'noeuds', mode: 'lis', w: 6, h: 5 },
