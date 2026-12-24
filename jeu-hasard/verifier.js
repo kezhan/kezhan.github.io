@@ -113,6 +113,11 @@ function forme(d, ou, age) {
   }
   if (!ok(TYPES.indexOf(d.type) >= 0, ou + ' : sorte inconnue ' + d.type)) return;
   texte(d.dit, 'dit', age === 4 ? 150 : 240);
+  // les accords après 0 et 1, et des aides qui tiennent toutes seules (elles remplacent la question à l'écran)
+  [d.dit, d.dit2, d.mot, d.aide].forEach(function (x) { if (x) ok(!/(^|[^\d,])[01] (?!fois|dés|dans)[a-zà-ÿ]+s(?![a-zà-ÿ])/.test(x) && !/(^| )0 dessin/.test(x) && !/seulement 1 de| mais 1 de/.test(x), ou + ' : accord faux : ' + x); });
+  if (d.raison && d.raison.kind === 'lire-diff') ok([d.raison.i, d.raison.j].every(function (q) { return d.aide.indexOf(F.CATS[d.scene.cats[q]].nom.replace(/^les? /, '')) >= 0; }), ou + ' : l’aide ne dit plus quoi comparer : ' + d.aide);
+  if (d.raison && /^lire-/.test(d.raison.kind) && !/plus|moins/.test(d.raison.kind) && d.scene.unite === 2) ok(/vaut 2 enfants/.test(d.aide), ou + ' : l’aide oublie la légende : ' + d.aide);
+  if (d.type === 'tours') d.objets.forEach(function (o, q) { var x = F.aideTours(d, q); ok(/est une /.test(x) === /pose-la /.test(x), ou + ' : pronom faux : ' + x); });
   if (d.type === 'tri') {
     ok(d.objets.length >= 5 && d.objets.length <= 9 && d.boites.length >= 2 && d.boites.length <= 3, ou + ' : tri trop petit ou trop grand');
     t = d.objets.map(function (o, q) { return F.boiteDe(d, q); });
