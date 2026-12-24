@@ -303,7 +303,7 @@
       bravo: 'Un jardin plein de vie se défend tout seul : les gourmands nourrissent les amis du jardin.' },
     { id: 'e7-cycle', saison: 'ete', type: 'cycle', titre: 'De la graine à la graine', recolte: 'pomme',
       consigne: 'Remets la vie du plant de tomate dans l’ordre. Tout commence par une graine.',
-      cartes: [{ img: ['plante', 'tomate', .05], nom: 'la graine' }, { img: ['plante', 'tomate', .22], nom: 'la germination' }, { img: ['plante', 'tomate', .5], nom: 'la jeune plante' },
+      cartes: [{ img: ['plante', 'tomate', .05], nom: 'la graine' }, { img: ['plante', 'tomate', .22], nom: 'la graine germe' }, { img: ['plante', 'tomate', .5], nom: 'la jeune plante' },
         { img: ['plante', 'tomate', .76], nom: 'les fleurs' }, { img: ['plante', 'tomate', 1], nom: 'les fruits' }, { img: ['dessin', 'graines'], nom: 'les nouvelles graines' }],
       aides: ['Tout commence par une graine, semée dans la terre.', 'La graine boit, gonfle et s’ouvre : c’est la germination.', 'Après la germination, la jeune plante déplie sa tige et ses feuilles.',
         'Quand la plante est assez grande, elle fleurit.', 'Pas de fruit sans fleur : chaque fleur pollinisée devient un fruit.', 'Les nouvelles graines se forment dans le fruit : elles arrivent tout à la fin.'],

@@ -162,14 +162,14 @@
 
   let voix = null;
   const chercherVoix = () => { try { const v = speechSynthesis.getVoices(); voix = v.find(z => /^fr[-_]FR/i.test(z.lang)) || v.find(z => /^fr/i.test(z.lang)) || null; } catch (e) { /* pas de synthèse */ } };
-  if ('speechSynthesis' in window) { chercherVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', chercherVoix); }
+  if (window.speechSynthesis) { chercherVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', chercherVoix); }
   const parle = () => { try { return speechSynthesis.speaking; } catch (e) { return false; } };
   const taire = () => { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } };
   /* debut() : la voix a commencé ; fin(dit) : appelé une seule fois, quand la phrase est finie (vrai) ou n'a pas pu être dite (faux). */
   let phrase = null;
   function dire(texte, debut, fin) {
     let clos = false; const clore = dit => { if (!clos) { clos = true; if (fin) fin(dit); } };
-    if (memo.muet || !texte || !('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') return clore(false);
+    if (memo.muet || !texte || !(window.speechSynthesis) || typeof window.SpeechSynthesisUtterance !== 'function') return clore(false);
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(String(texte).replace(/\bpot A\b/g, 'pot a').replace(/…/g, ', ')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = age === '4' ? .88 : .95; u.pitch = 1.1;

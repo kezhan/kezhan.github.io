@@ -181,7 +181,7 @@ h1 span { display: block; } .h1-or { color: var(--or); }
 .fleche-rail { flex: none; width: clamp(12px, 2.4cqw, 26px); color: var(--encre); opacity: .35; } .fleche-rail svg { display: block; width: 100%; } .rail.complete .fleche-rail { opacity: 1; color: #3f8a3a; }
 .carte-ordre { width: var(--c); padding: 0; display: flex; flex-direction: column; border: 4px solid var(--encre); border-radius: 16px; overflow: hidden; background: var(--papier); box-shadow: 0 5px 0 var(--encre); transition: transform .12s, box-shadow .12s; }
 .carte-img { display: block; width: 100%; aspect-ratio: 200 / 260; background: linear-gradient(#cdeefb, #eaf8ff 70%); } .sc-ordre.vignettes-carrees .carte-img { aspect-ratio: 1; background: #fff; padding: 4%; }
-.carte-nom { display: grid; place-items: center; min-height: 2.3em; padding: 0 2px; border-top: 3px solid var(--encre); font-size: clamp(11px, calc(var(--c) * .135), 17px); font-weight: 800; line-height: 1.05; }
+.carte-nom { display: grid; place-items: center; min-height: 2.3em; padding: 0 2px; border-top: 3px solid var(--encre); font-size: clamp(12px, calc(var(--c) * .135), 17px); font-weight: 800; line-height: 1.05; }
 .sc-ordre.vignettes-carrees .carte-nom { min-height: 44px; }
 .carte-ordre:not(.posee):active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
 .carte-ordre.posee { box-shadow: none; } .carte-ordre.aide { animation: appel 1s ease-in-out infinite; border-color: #b9762a; }
@@ -243,14 +243,14 @@ h1 span { display: block; } .h1-or { color: var(--or); }
 .q-carotte .pied { --w: min(92cqw, 62cqh); width: 100%; height: 100%; aspect-ratio: auto; }
 .q-carotte .pied::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(3cqh + var(--w) * .6); z-index: 2; background: linear-gradient(var(--terre) 70%, #6f4728); border-top: 5px solid #a8703a; }
 .q-carotte .a-cueillir:first-child .pied::after { border-bottom-left-radius: 20px; } .q-carotte .a-cueillir:last-child .pied::after { border-bottom-right-radius: 20px; }
-.fruit { position: absolute; left: 6%; top: 43%; width: 44%; aspect-ratio: 1; z-index: 1; transition: transform .45s cubic-bezier(.4, 0, .3, 1), opacity .2s; }
+.pied .fruit { position: absolute; left: 6%; top: 43%; width: 44%; aspect-ratio: 1; z-index: 1; transition: transform .45s cubic-bezier(.4, 0, .3, 1), opacity .2s; }
 .q-carotte .fruit { left: calc(50% - var(--w) / 2); bottom: 3cqh; top: auto; width: var(--w); }
-.fruit.file { z-index: 6; } .sc-cueille.soleil .verte .fruit { animation: murit 1s ease-in-out infinite; }
+.pied .fruit.file { z-index: 6; } .sc-cueille.soleil .verte .fruit { animation: murit 1s ease-in-out infinite; }
 @keyframes murit { 50% { transform: scale(1.2); } } .a-cueillir.mure .fruit { animation: pop .5s; }
 .panier-cueille { flex: none; align-self: flex-end; position: relative; width: clamp(76px, 30cqh, 150px); aspect-ratio: 1; z-index: 4; } .panier-cueille.plein { animation: saute .4s; }
 .panier-cueille b { position: absolute; right: -4px; top: 6%; min-width: 1.7em; padding: 0 5px; border: 3px solid var(--encre); border-radius: 999px; background: var(--tomate); color: #fff; font-size: clamp(18px, 7cqh, 28px); font-weight: 800; line-height: 1.35; text-align: center; }
 @container (max-aspect-ratio: 1/1) {
-  .sc-cueille { flex-direction: column; align-items: center; } .rang-cueille { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); } .q-carotte .rang-cueille { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sc-cueille { flex-direction: column; align-items: center; } .rang-cueille { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); } .q-carotte .rang-cueille { grid-template-columns: repeat(5, minmax(0, 1fr)); } .sc-cueille.q-carotte { justify-content: center; } .q-carotte .rang-cueille { flex: 0 1 46cqh; }
   .panier-cueille { align-self: center; width: clamp(76px, 15cqh, 130px); }
 }
 

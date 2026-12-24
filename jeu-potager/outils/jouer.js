@@ -85,7 +85,7 @@ async function ouvrir(nav, L, H, URL, memoire) {
     if (!sansControle) verifie(await page.evaluate(([s, x, y]) => { const c = document.querySelector(s), t = document.elementFromPoint(x, y); return !!(t && (c === t || c.contains(t))); }, [s, p.x, p.y]), J.ou, 'cible recouverte : ' + s);
     await J.toucher(p.x, p.y);
   };
-  J.attendre = ms => page.waitForTimeout(CALME ? Math.min(ms, 400) : ms);
+  J.attendre = ms => page.waitForTimeout(CALME ? Math.min(ms, 800) : ms);
   J.photo = async nom => { if (CAPTURES) await page.screenshot({ path: path.join(CAPTURES, J.ou + '-' + nom + '.png') }); };
   J.mesure = async nom => {
     const r = await page.evaluate(() => {
@@ -221,10 +221,10 @@ const PHASES = {
     const seq = await J.page.evaluate(nom => { const P = window.Potager; const file = [{ e: P.jardin(nom), s: [] }], vu = {}; while (file.length) { const { e, s } = file.shift(); if (P.jardinFini(e)) return s; for (let i = 0; i < e.fleurs.length; i++) { const r = P.butiner(e, i), k = JSON.stringify(r.etat); if (vu[k]) continue; vu[k] = 1; file.push({ e: r.etat, s: s.concat(i) }); } } return null; }, m.jardin);
     // d'abord une erreur : deux espèces différentes à la suite (ou une fleur femelle sans pollen)
     const piege = await J.page.evaluate(nom => { const P = window.Potager, e = P.jardin(nom); for (let a = 0; a < e.fleurs.length; a++) for (let b = 0; b < e.fleurs.length; b++) { const r = P.butiner(P.butiner(e, a).etat, b); if (r.effet === 'mauvais') return [a, b]; } return null; }, m.jardin);
-    if (piege) { await J.clic('.fleur-b[data-i="' + piege[0] + '"]'); await J.page.waitForTimeout(1000); await J.clic('.fleur-b[data-i="' + piege[1] + '"]'); await J.page.waitForTimeout(CALME ? 800 : 1350); await aideVue(J, J.ou + ' ' + m.id); await P('butin-erreur'); }
+    if (piege) { await J.clic('.fleur-b[data-i="' + piege[0] + '"]'); await J.page.waitForTimeout(1000); await J.clic('.fleur-b[data-i="' + piege[1] + '"]'); await J.page.waitForTimeout(1350); await aideVue(J, J.ou + ' ' + m.id); await P('butin-erreur'); }
     const suite = await J.page.evaluate(([nom, piege]) => { const P = window.Potager; let e = P.jardin(nom); (piege || []).forEach(i => { e = P.butiner(e, i).etat; }); const file = [{ e: e, s: [] }], vu = {}; while (file.length) { const z = file.shift(); if (P.jardinFini(z.e)) return z.s; for (let i = 0; i < z.e.fleurs.length; i++) { const r = P.butiner(z.e, i), k = JSON.stringify(r.etat); if (vu[k]) continue; vu[k] = 1; file.push({ e: r.etat, s: z.s.concat(i) }); } } return null; }, [m.jardin, piege]);
     // 1,35 s entre deux fleurs : le vol de l'abeille, puis le court instant où les touchers sont ignorés après une erreur
-    let k = 0; for (const i of suite || seq) { await J.clic('.fleur-b[data-i="' + i + '"]'); await J.page.waitForTimeout(CALME ? 800 : 1350); if (++k === 2) await P('butin-2'); }
+    let k = 0; for (const i of suite || seq) { await J.clic('.fleur-b[data-i="' + i + '"]'); await J.page.waitForTimeout(1350); if (++k === 2) await P('butin-2'); }
     await J.attendre(3000); await P('butin-fruits');
   },
   async quiz(J, m, P) {
@@ -305,7 +305,7 @@ async function betises(nav, URL) {
     await J.attendre(400);
     verifie(await J.page.evaluate(() => document.querySelectorAll('.table .file i.fait').length <= 1), ou, 'en martelant les paniers, on range plusieurs objets d’un coup');
     // 3. quitter au milieu : plus rien ne parle, plus rien ne bouge, et la mission suivante démarre propre
-    await J.clic('#btn-jardin'); await J.attendre(400); verifie(await J.ecran() === 'jardin', ou, 'le bouton Jardin ne ramène pas au jardin');
+    await J.clic('#btn-jardin'); await J.attendre(800); verifie(await J.ecran() === 'jardin', ou, 'le bouton Jardin ne ramène pas au jardin');
     await J.clic('.carre[data-id="p4-radis"]'); await J.attendre(500); await J.clic('#bac-action'); await J.attendre(200); await J.clic('.outil[data-o="graine"]'); await J.attendre(200);
     await J.page.keyboard.press('Escape'); await J.attendre(2500);
     verifie(await J.ecran() === 'jardin', ou, 'Échap ne ramène pas au jardin'); verifie(await J.page.evaluate(() => document.querySelector('#fin').hidden), ou, 'une fin de mission surgit après avoir quitté');
@@ -336,7 +336,7 @@ async function sauvegarde(nav, URL) {
   let faits = await J.page.evaluate(() => [...document.querySelectorAll('.carre.fait')].map(b => b.dataset.id).sort().join(' '));
   verifie(faits === 'a4-fruits a4-quiestce e4-ou e4-recolte e4-tomate p4-abeille p4-haricot p4-radis', 'sauvegarde', 'l’ancienne progression des 4 ans n’est pas reprise (' + faits + ')');
   verifie(await J.page.evaluate(() => document.querySelector('#btn-son').getAttribute('aria-pressed') === 'true'), 'sauvegarde', 'le son coupé de l’ancienne version est oublié');
-  await J.photo('sauvegarde-ancienne-4'); await J.clic('#btn-jardin'); await J.attendre(300); await J.clic('.age[data-age="7"]'); await J.attendre(500);
+  await J.photo('sauvegarde-ancienne-4'); await J.clic('#btn-jardin'); await J.attendre(800); await J.clic('.age[data-age="7"]'); await J.attendre(500);
   faits = await J.page.evaluate(() => [...document.querySelectorAll('.carre.fait')].map(b => b.dataset.id).sort().join(' '));
   verifie(faits === 'a7-planche h7-chaleur p7-germe', 'sauvegarde', 'l’ancienne progression des 7 ans n’est pas reprise (' + faits + ')');
   // une mission de plus : la sauvegarde est réécrite sans rien perdre, et relue telle quelle
