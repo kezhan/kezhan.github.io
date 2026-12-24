@@ -205,6 +205,7 @@ async function controler(nav, base, jeu) {
   return { jeu: jeu, graves: graves, doutes: doutes, journal: journal };
 }
 
+if (require.main !== module) { module.exports = { presser: presser, fausseVoix: fausseVoix, regards: regards, partage: partage }; return; }   // robot.js s'en sert
 (async function () {
   var liste = args.filter(function (x) { return x[0] !== '-'; }).map(function (x) { return x.replace(/\/$/, ''); }); if (!liste.length) liste = C.dossiers();
   var part = option('part').split('/').map(Number); if (part[1]) liste = liste.filter(function (_, i) { return i % part[1] === part[0] - 1; });
