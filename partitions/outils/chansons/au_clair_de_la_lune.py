@@ -53,6 +53,101 @@ CHANSON = dict(
         我 的 蜡 烛 灭 了， | 家 里 没 有 火。
         请 你 把 门 打 开， | 求 你 行 行 好。""",
   ),
+  couplets=[
+    dict(
+      fr="""
+        Au clair de la lu- ne, | Pier- rot ré- pon- dit~:
+        «~Je n'ai pas de plu- me, | je suis dans mon lit.
+        Va chez la voi- si- ne, | je crois qu'el- le~y est,
+        car dans sa cui- si- ne | on bat le bri- quet.~»""",
+      en="""
+        In the sil- ver moon- light, | Pier- rot said: «~Not I!
+        I have no pen with me, | in my bed I lie.
+        Go and ask the neigh- bour, | she's at home, I think;
+        for with- in her kit- chen | some- one strikes a light.~»""",
+      it="""
+        Al chia- ro di lu- na | ri- spo- se Pier- rot:
+        «~Io non ho la pen- na, | a let- to sto già.
+        Va' dal- la vi- ci- na, | for- se lei ce l'ha,
+        ché nel- la cu- ci- na | bat- te l'ac- cia- rin.~»""",
+      lb="""
+        Hei am klo- re Mound- schäin | sot de Pier- rot dunn:
+        «~Ech hu jo keng Fie- der, | ech lei- en am Bett.
+        Géi dach bei meng No- pesch, | déi ass wuel do- heem,
+        well an hi- rer Ki- chen | gëtt Fei- er ge- maach.~»""",
+      de="""
+        In dem hel- len Mond- schein | sagt Pier- rot ge- schwind:
+        «~Ich hab kei- ne Fe- der, | lieg im Bett, mein Kind.
+        Geh zur Nach- ba- rin doch, | die ist wohl zu Haus,
+        denn in ih- rer Kü- che | schlägt man Feu- er an.~»""",
+      zh="""
+        月 光 多 么 明 亮， | 皮 埃 罗 回 答：
+        我 可 没 有 支 笔， | 已 经 上 了 床。
+        你 去 问 问 邻 居， | 她 大 概 在 家，
+        因 为 她 的 厨 房， | 有 人 在 打 火。"""),
+    dict(
+      fr="""
+        Au clair de la lu- ne, | l'ai- ma- ble Lu- bin
+        frap- pe chez la bru- ne, | elle ré- pond sou- dain~:
+        «~Qui frappe de la sor- te~?~» | Il dit à son tour~:
+        «~Ou- vrez vo- tre por- te | pour le Dieu d'A- mour~!~»""",
+      en="""
+        In the sil- ver moon- light, | gen- tle Lu- bin came,
+        knock- ing at the brown maid's; | quick- ly asked the dame:
+        «~Who is knock- ing that way?~» | He said in re- turn:
+        «~O- pen up your door now | for the God of Love!~»""",
+      it="""
+        Al chia- ro di lu- na | l'a- ma- bil Lu- bin
+        bus- sa dal- la bru- na, | lei ri- spon- de~al- lor:
+        «~Chi~è che bus- sa~a- des- so?~» | E lui di- ce~a lei:
+        «~A- pri- te la por- ta | in no- me d'A- mor!~»""",
+      lb="""
+        Hei am klo- re Mound- schäin | klappt Lu- bin ganz lues
+        bei dem schéi- ne Meed- chen, | an et freet gläich drop:
+        «~Wie klappt do sou haart dann?~» | An hien änt- wert du:
+        «~Maacht mer op är Dier dach | am Numm vun der Léift!~»""",
+      de="""
+        In dem hel- len Mond- schein | klopft Lu- bin gar fein
+        bei der schö- nen Brau- nen, | und sie ruft so- gleich:
+        «~Wer klopft an die Tü- re?~» | Und er sagt da- rauf:
+        «~Öff- net eu- re Tü- re | für den Lie- bes- gott!~»""",
+      zh="""
+        月 光 多 么 明 亮， | 可 爱 的 吕 班
+        敲 响 姑 娘 的 门， | 她 连 忙 问 道：
+        是 谁 这 样 敲 门？ | 他 这 样 回 答：
+        请 你 把 门 打 开， | 为 了 爱 之 神！"""),
+    dict(
+      fr="""
+        Au clair de la lu- ne, | on n'y voit qu'un peu.
+        On cher- cha la plu- me, | on cher- cha du feu.
+        En cher- chant d'la sor- te, | je n'sais c'qu'on trou- va~;
+        mais je sais qu'la por- te | sur eux se fer- ma.""",
+      en="""
+        In the sil- ver moon- light | lit- tle can one see.
+        So they sought the pen there, | and they sought the fire.
+        Seek- ing thus to- ge- ther, | what they found, who knows?
+        But I know the door then | did be- hind them close.""",
+      it="""
+        Al chia- ro di lu- na | po- co si ve- drà.
+        Cer- ca- ron la pen- na | e del fuo- co~an- cor.
+        Co- sì ri- cer- can- do | che tro- va- ron mai?
+        So sol che la por- ta | die- tro si ser- rò.""",
+      lb="""
+        Hei am klo- re Mound- schäin | ge- säit een net vill.
+        Si hunn d'Fie- der ge- sicht | an d'Fei- er der- zou.
+        Wat si do- bäi fonnt hunn, | dat weess ech net méi;
+        mee ech weess, hir Dier ass | hann- ert hin- nen zou.""",
+      de="""
+        In dem hel- len Mond- schein | sieht man nicht sehr weit.
+        Man such- te die Fe- der, | such- te Feu- er auch.
+        Was sie da- bei fan- den, | weiß ich lei- der nicht;
+        doch ich weiß, die Tü- re | fiel hin- ter sie zu.""",
+      zh="""
+        月 光 多 么 明 亮， | 其 实 看 不 清。
+        他 们 找 了 支 笔， | 又 去 找 火 种。
+        这 样 找 来 找 去， | 找 到 了 什 么？
+        我 只 知 道 那 门， | 悄 悄 关 上 了。"""),
+  ],
   niveaux={
     # la main gauche roule ; le chant monte d'une octave pour lui laisser la place
     8: dict(pedale=True,
