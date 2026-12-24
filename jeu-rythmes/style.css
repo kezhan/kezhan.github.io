@@ -190,6 +190,7 @@ body:has(#muet:not([hidden])) #bas:empty { display: block; height: 16px; }
 .carte:has(svg[viewBox$="120 72"]) { aspect-ratio: 120 / 72; }
 .bulle { display: flex; align-items: center; gap: calc(var(--u) * 2); max-height: 100%; }
 .bulle .qui { width: calc(var(--u) * 12); aspect-ratio: 84 / 70; flex: none; } .bulle b { padding: .2em 1em; border-radius: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * .6); background: #fff; box-shadow: var(--ombre); font-size: max(20px, calc(var(--u) * 4.6)); font-weight: 800; color: var(--violet2); white-space: nowrap; }
+.bulle { max-width: 100%; } .bulle b { min-width: 0; } @media (max-width: 520px) and (orientation: portrait) { .bulle b { padding: .3em .55em; font-size: 28px; } }
 .reponses { flex: none; display: flex; justify-content: center; align-items: stretch; gap: calc(var(--u) * 1.8); width: 100%; }
 .rep { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * .3); flex: 1 1 0; min-width: 44px; max-width: calc(var(--u) * 26); min-height: 56px; padding: calc(var(--u) * 1) calc(var(--u) * 1); border-radius: calc(var(--u) * 2.2); background: var(--papier);
   box-shadow: 0 max(4px, calc(var(--u) * .7)) 0 var(--lilas2), var(--ombre); transition: transform .12s, opacity .2s; font-size: max(16px, calc(var(--u) * 2.5)); font-weight: 800; line-height: 1.1; text-align: center; }
