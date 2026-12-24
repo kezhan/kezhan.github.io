@@ -43,6 +43,7 @@ function plan() {
     li.appendChild(b); liste.appendChild(li);
   });
   ecranDe('plan');
+  if (E.age === 4) dire(suivante !== undefined ? 'Touche la mission qui brille !' : 'Choisis une mission !', false);
 }
 async function lance(i) {
   arrete(); nettoie();
@@ -76,7 +77,7 @@ function reussie(i) {
   ecranDe('fin');
   Son.bravo();
   // à 4 ans on ne lit pas encore : le bravo (et ce qu'il faut retenir) est dit à voix haute, et le bouton haut-parleur le redit
-  dire($('finTitre').textContent + ' ' + $('finTxt').textContent, true, age !== 4);
+  dire($('finTitre').textContent + ' ' + $('finTxt').textContent + (adresse ? ' Tu as gagné un paquet de cartes !' : ''), true, age !== 4);
 }
 
 // ------------------------------------------------------------------ les boutons

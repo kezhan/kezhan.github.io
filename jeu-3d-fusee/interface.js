@@ -27,10 +27,10 @@ export function aide(t, bien = false) {
   minuteur = setTimeout(cacheAide, 4500 + t.length * 70);
 }
 export function cacheAide() { aideEl.hidden = true; clearTimeout(minuteur); }
-/** Un mot d'explication après une bonne réponse (vert), qu'on laisse le temps de lire. */
+/** Un mot d'explication après une bonne réponse (vert), qu'on laisse le temps de lire (à 4 ans, d'écouter : la consigne suivante couperait la voix). */
 export async function explique(t, pause) {
   aide(t, true);
-  await attends(pause !== undefined ? pause : E.age === 4 ? 2.4 : 2.2 + t.length * .045);
+  await attends(pause !== undefined ? pause : E.age === 4 ? Math.max(2.4, .8 + t.length * .07) : 2.2 + t.length * .045);
 }
 
 /** Des boutons de réponse. options : [{ t, ok, aide }] ; rend la main quand la bonne est choisie. */

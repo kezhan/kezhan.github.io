@@ -738,7 +738,7 @@ ETAPES.monte = async function (e) {
   recadre = () => { cadreVue(); plateau(); };
 
   const vig = a.vignette;
-  consigne(age === 4 ? 'Remets les os du squelette à leur place.' : 'Remonte le squelette ' + d.le.replace(/^le /, 'du ') + ' : chaque os à sa place.', ['🦴', vig]);
+  consigne(age === 4 ? 'Glisse les os du squelette à leur place.' : 'Remonte le squelette ' + d.le.replace(/^le /, 'du ') + ' : chaque os à sa place.', ['🦴', vig]);
   const tol = () => Math.min(innerWidth, innerHeight) * (age === 4 ? .17 : .1);
   const mondeDe = p => p.clone().add(st.position);
   let dernierGeste = performance.now(), fini;
@@ -892,7 +892,7 @@ async function vie(id, st) {
   $('ficheFaits').innerHTML = '';
   for (const [ico, t] of (age === 4 ? d.faits4 : d.faits7)) { const li = document.createElement('li'); li.innerHTML = `<i>${ico}</i><span></span>`; li.lastChild.textContent = typo(t); $('ficheFaits').append(li); }
   $('fiche').hidden = false;
-  dire((age === 4 ? d.vie4 : d.vie7) + ' Ses couleurs sont imaginées : personne n’a jamais vu sa vraie peau.');
+  dire((age === 4 ? d.vie4 : d.vie7) + ' Ses couleurs sont imaginées : personne ne l’a jamais vu vivant.');
   await bouton('Continuer ➜');
 }
 

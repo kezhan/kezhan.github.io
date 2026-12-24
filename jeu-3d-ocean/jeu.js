@@ -310,7 +310,7 @@ function finir() {
   delete garde.partie[age]; sauver();
   const n = Object.keys(garde.photos).filter(id => animal(id)).length;
   $('fTexte').textContent = fr(age === 4
-    ? 'Tu as retrouvé tous les animaux ! Ton carnet de bord a ' + n + '\u00a0photo' + (n > 1 ? 's' : '') + '.'
+    ? 'Tu as réussi toutes les missions ! Ton carnet de bord a ' + n + '\u00a0photo' + (n > 1 ? 's' : '') + '.'
     : 'Tu as traversé les quatre zones de l’océan, de la lumière jusqu’aux abysses, à près de 5000 mètres. Ton carnet de bord a ' + n + '\u00a0photo' + (n > 1 ? 's' : '') + '.');
   let adresse = '';
   try {
