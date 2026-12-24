@@ -115,6 +115,8 @@ function derouler(id, q, source, pas, exp) {
   });
   // deux parties de suite ne se ressemblent pas, et une partie ne pose jamais deux fois le même défi
   D[age].forEach(function (m) {
+    // un problème ne démarre jamais par les œufs : l'énoncé et le choix du calcul seraient sautés
+    if (m.id === 'probleme') { D.partie(age, m.id).forEach(function (q) { veut(!q.guide && q.pas[0].dire === q.texte, q, 'énoncé jamais montré'); }); m.reserve(Math.random).forEach(function (q) { veut(q.pas[1].aide(99).indexOf(q.perles ? 'perles' : 'œufs') > 0, q, 'aide qui ne parle pas des bons objets'); }); }
     var parties = {}, i; for (i = 0; i < 60; i++) { var l = D.partie(age, m.id).map(function (q) { return q.cle; }); if (new Set(l).size !== l.length) souci({ cle: m.id }, 'défi répété dans une partie'); parties[l.join()] = 1; }
     veut(Object.keys(parties).length > 20, { cle: m.id }, 'parties trop semblables (' + Object.keys(parties).length + ' sur 60)');
   });
