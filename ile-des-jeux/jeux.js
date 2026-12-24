@@ -28,6 +28,8 @@ window.ILE_DES_JEUX = {
 
   jeux: [
     /* --- nombres et logique --- */
+    {dossier: 'jeu-hasard', titre: "La fête foraine du hasard", quartier: 'nombres', lieu: 'hasard',
+     texte: "Chez Pompon le lapin forain : trier, compter, construire des diagrammes et apprivoiser le hasard."},
     {dossier: 'jeu-pompiers', titre: "La caserne des pompiers", quartier: 'monde', lieu: 'pompiers',
      texte: "Avec Pimpon le dalmatien, apprendre les bons réflexes : dangers de la maison, 18 et 112, évacuation."},
     {dossier: 'jeu-rythmes', titre: "Le carnaval des rythmes", quartier: 'musique', lieu: 'rythmes',
@@ -219,5 +221,5 @@ window.ILE_DES_JEUX = {
   /* Les lieux déjà bâtis pour des jeux qui arrivent : ils sont sur l'île, en décor, et n'attendent que leur jeu.
    * Le jour où le jeu est là : l'ajouter à « jeux » avec ce lieu (ferme et abeilles : quartier sciences ;
    * grammaire : lettres ; france : monde) et retirer le nom d'ici. */
-  enAttente: ['aeroport', 'hasard']
+  enAttente: ['aeroport']
 };
