@@ -243,8 +243,8 @@
   function exRends(niveau) {
     var paye, prix;
     if (niveau === 0) { paye = choisir([500, 1000, 1000, 2000]); prix = 100 * ent(1, paye / 100 - 1); }
-    else { paye = choisir([200, 500, 500, 1000]); do { prix = 10 * ent(paye === 200 ? 3 : 11, paye / 10 - 1); } while (prix % 100 === 0); }
-    var rendu = paye - prix, b = niveau === 0 ? { 100: 3, 200: 3, 500: 2, 1000: 1 } : { 10: 3, 20: 3, 50: 2, 100: 3, 200: 3, 500: 1 };
+    else { paye = 100; prix = 5 * ent(2, 18); }   // sur 1 euro, en centimes : l'écriture à virgule (3,40 €) attend le CE2
+    var rendu = paye - prix, b = niveau === 0 ? { 100: 3, 200: 3, 500: 2, 1000: 1 } : { 5: 2, 10: 3, 20: 3, 50: 2 };
     var id = article(prix), o = OBJETS[id];
     return { t: 'rends', mode: 'monnaie', objet: id, prix: prix, paye: paye, cible: rendu, bourse: b, zones: 1, compteur: true, solution: [faire(rendu, b)], cle: 'rends' + prix + '-' + paye,
       consigne: cap(o.le) + ' coûte ' + ecrit(prix) + '. Le client donne ' + ecrit(paye) + '. Rends la monnaie.', succes: ecrit(paye) + ' − ' + ecrit(prix) + ' = ' + ecrit(rendu) };
@@ -293,6 +293,7 @@
   }
 
   /* ───────────── dix étapes par âge ───────────── */
+  // memo : la case de l'étape dans la mémoire (mem.fait), pour les étapes qui ont changé de place ; sinon c'est son rang.
   var ETAPES = {
     4: [
       { titre: 'Compter jusqu’à 5', retiens: 'Pour bien compter, touche chaque objet une seule fois.', icone: 'pomme', nb: 3, tire: function (i) { return exCompte(i ? 2 : 1, i ? 5 : 3, 5); } },
@@ -302,7 +303,7 @@
       { titre: 'Compter jusqu’à 10', retiens: 'Après 9, il y a 10.', icone: 'cerise', nb: 3, tire: function (i) { return exCompte(6 + (i > 1), 8 + i, 10); } },
       { titre: 'Payer à l’épicerie', retiens: 'Pour payer 6 euros, on compte 6 pièces de 1 euro.', icone: 'pain', nb: 3, tire: function (i) { return exDonne(4 + i, 6 + i); } },
       { titre: 'Petites et grandes', retiens: 'La pièce de 1 centime est la plus petite. La pièce de 2 euros est la plus grande.', icone: 'p20', nb: 3, tire: function (i) { return exTri('taille', 5 + (i > 0)); } },
-      { titre: 'Un de plus, un de moins', retiens: 'Un de plus, c’est le nombre d’après. Un de moins, c’est le nombre d’avant.', icone: 'tirelire', nb: 3, tire: function (i) { return exUn(i === 0 ? 1 : i === 1 ? -1 : choisir([1, -1]), i === 0 ? 1 : 3, i === 0 ? 5 : 10); } },
+      { titre: 'Un de plus, un de moins', retiens: 'Un de plus, c’est le nombre d’après. Un de moins, c’est le nombre d’avant.', icone: 'tirelire', nb: 3, tire: function (i) { return exUn(i === 0 ? 1 : i === 1 ? -1 : choisir([1, -1]), i === 0 ? 1 : 3, i === 0 ? 5 : i === 1 ? 8 : 10); } },
       { titre: 'Partager en deux', retiens: 'Partager en deux, c’est donner pareil à chacun.', icone: 'fraise', nb: 3, tire: function (i) { return exPartage(i === 0 ? 2 : 4 + 2 * (i > 1), i === 0 ? 4 : 6 + 4 * (i > 1)); } },
       { titre: 'Le grand marché', retiens: 'Tu sais compter, payer et partager jusqu’à 10.', icone: 'gateau', nb: 4, tire: function (i) { return [function () { return exPlus(3, 10, 1, 3); }, function () { return exDonne(7, 10); }, function () { return exUn(choisir([1, -1]), 5, 10); }, function () { return exPartage(6, 10); }][i % 4](); } }
     ],
@@ -312,14 +313,15 @@
       { titre: 'Payer le compte juste', retiens: 'Le compte juste, c’est donner exactement le prix.', icone: 'pain', nb: 4, tire: function (i) { return i < 2 ? exPaye([100, 200, 500], 300, 900, 100, 3) : exPaye([100, 200, 500, 1000], 1100, 2000, 100, 2); } },
       { titre: 'Les centimes', retiens: 'Il y a 8 pièces : 1, 2, 5, 10, 20 et 50 centimes, 1 et 2 euros.', icone: 'p50', nb: 4, tire: function (i) { return [function () { return exTotal([10, 20, 50], 3, 4, 95, 'c'); }, function () { return exPaye([5, 10, 20, 50], 15, 95, 5, 3); }, function () { return exTotal([1, 2, 5, 10, 20], 4, 5, 60, 'c'); }, function () { return exPaye([1, 2, 5, 10, 20, 50], 11, 99, 1, 3); }][i % 4](); } },
       { titre: 'De plusieurs façons', retiens: '5 euros, c’est un billet de 5, ou bien 2 + 2 + 1.', icone: 'b10', nb: 4, tire: function (i) { return exFacons([choisir([500, 600]), choisir([1000, 800]), choisir([50, 40, 30]), choisir([100, 2000, 70])][i % 4]); } },
-      { titre: 'Comparer des prix', retiens: '1,05 € est plus cher que 95 centimes : 1 €, c’est déjà 100 centimes.', icone: 'confiture', nb: 4, tire: function (i) { return exCompare(i > 1); } },
-      { titre: 'Additions et soustractions', retiens: 'Pour additionner, compte d’abord les dizaines, puis les unités.', icone: 'panier', nb: 4, tire: function (i) { return [exAddition(false), exAddition(true), exSoustraction(false), exSoustraction(true)][i % 4]; } },
-      { titre: 'Rendre la monnaie', retiens: 'Pour rendre la monnaie, compte en avançant, du prix jusqu’à l’argent donné.', icone: 'b20', nb: 4, tire: function (i) { return exRends(i < 2 ? 0 : 1); } },
-      { titre: 'Doubles et moitiés', retiens: 'Le double de 25, c’est 50. La moitié de 50, c’est 25.', icone: 'gateau', nb: 4, tire: function (i) { return [function () { return exDouble(6, 25); }, function () { return exMoitie(20, 88, true); }, function () { return exDouble(26, 50); }, function () { return exMoitie(30, 98, false); }][i % 4](); } },
-      { titre: 'Petits problèmes', retiens: 'Dans un problème, cherche d’abord ce qu’on te demande.', icone: 'cagette', nb: 4, tire: function (i) { return exProbleme(['reste', 'plusieurs', choisir(['manque', 'rendu']), choisir(['moitie', 'reste3'])][i % 4]); } }
+      { titre: 'Additions et soustractions', retiens: 'Pour additionner, compte d’abord les dizaines, puis les unités.', icone: 'panier', nb: 4, memo: 6, tire: function (i) { return [exAddition(false), exAddition(true), exSoustraction(false), exSoustraction(true)][i % 4]; } },
+      { titre: 'Rendre la monnaie', retiens: 'Pour rendre la monnaie, compte en avançant, du prix jusqu’à l’argent donné.', icone: 'b20', nb: 4, memo: 7, tire: function (i) { return exRends(i < 2 ? 0 : 1); } },
+      { titre: 'Doubles et moitiés', retiens: 'Le double de 25, c’est 50. La moitié de 50, c’est 25.', icone: 'gateau', nb: 4, memo: 8, tire: function (i) { return [function () { return exDouble(6, 25); }, function () { return exMoitie(20, 88, true); }, function () { return exDouble(26, 50); }, function () { return exMoitie(30, 98, false); }][i % 4](); } },
+      { titre: 'Petits problèmes', retiens: 'Dans un problème, cherche d’abord ce qu’on te demande.', icone: 'cagette', nb: 4, memo: 9, tire: function (i) { return exProbleme(['reste', 'plusieurs', choisir(['manque', 'rendu']), choisir(['moitie', 'reste3'])][i % 4]); } },
+      { titre: 'Défi\u00a0: comparer des prix', retiens: '1,05 € est plus cher que 95 centimes : 1 €, c’est déjà 100 centimes.', icone: 'confiture', nb: 4, memo: 5, tire: function (i) { return exCompare(i > 1); } }
     ]
   };
   [4, 7].forEach(function (a) { ETAPES[a].forEach(function (e) { e.retiens = typo(e.retiens); }); });
+  function memo(age, k) { var m = ETAPES[age][k].memo; return m === undefined ? k : m; }
   // i : numéro de l'exercice dans l'étape ; evite : la clé du précédent, pour ne pas reposer le même
   function tirer(age, etape, i, evite) {
     var e = ETAPES[age][etape], ex, garde = 0;
@@ -435,7 +437,7 @@
     return { lignes: l.map(typo), dit: typo(dit) };
   }
 
-  return { PIECES: PIECES, BILLETS: BILLETS, OBJETS: OBJETS, GAMME: GAMME, ETAPES: ETAPES, typo: typo, metal: metal, fmt: fmt, ecrit: ecrit, parle: parle, nomDe: nomDe, nomLe: nomLe,
+  return { PIECES: PIECES, BILLETS: BILLETS, OBJETS: OBJETS, GAMME: GAMME, ETAPES: ETAPES, memo: memo, typo: typo, metal: metal, fmt: fmt, ecrit: ecrit, parle: parle, nomDe: nomDe, nomLe: nomLe,
     somme: somme, combien: combien, contient: contient, pareil: pareil, ajoute: ajoute, liste: liste, toutes: toutes, faire: faire,
     tirer: tirer, verifie: verifie, explique: explique, graine: graine };
 });
