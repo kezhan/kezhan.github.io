@@ -350,3 +350,74 @@ Les évidences (« le couteau coupe ») ne sont pas listées.
 | Mondrian, vers 1920 : lignes noires et couleurs primaires | confirmé | [Mondrian, Universalis](https://www.universalis.fr/encyclopedie/piet-mondrian/5-la-grille/) | extrait |
 | Monet et les impressionnistes, années 1870 | confirmé | [Paris 1874, musée d’Orsay](https://www.musee-orsay.fr/fr/programme/agenda/expositions/paris-1874-inventer-limpressionnisme) | extrait |
 | De loin, des points jaunes et bleus donnent du vert | non confirmé | le mélange par l’œil est confirmé, pas ce vert précis | — |
+
+## cartes
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Scarabée rhinocéros : « soulève 850 fois son poids » | corrigé : « porte 100 fois son poids » | [Strongest animal, Guinness World Records](https://guinnessworldrecords.com/world-records/70653-strongest-animal) ; [Beetle of burden, Discover](https://www.discovermagazine.com/beetle-of-burden-2157) | extrait |
+| Crevette-mante : « coup à 112 km/h » | corrigé : « 80 km/h » | [World’s fastest punch, National Geographic](https://www.nationalgeographic.com/science/article/the-mantis-shrimp-has-the-worlds-fastest-punch) | extrait |
+| Crevette-mante : « voit plus de couleurs que nous » | corrigé : « voit des lumières invisibles pour nous » : elle voit l’ultraviolet, mais distingue moins bien les couleurs que nous | [Peacock mantis shrimp, AMNH](https://www.amnh.org/explore/news-blogs/peacock-mantis-shrimp-facts) ; [Color vision, Nature Photonics](https://www.nature.com/articles/nphoton.2014.70) | extrait |
+| Trieste : « le record du monde » | corrigé : « le record de l’époque » : battu en 2019 | [Deepest dive, Guinness World Records](https://guinnessworldrecords.com/world-records/deepest-descent-in-the-sea-by-a-manned-vessel) | extrait |
+| Trieste : a plongé « jusqu’en 1986 » | corrigé : « a cessé de servir en 1966 » | [Bathyscaph Trieste, US Navy](https://www.history.navy.mil/content/history/museums/nmusn/explore/photography/underwater-search-and-recovery-equipment/bathyscaph-trieste.html) | extrait |
+| Quokka : mange « des insectes » | corrigé : « de l’herbe, des feuilles et des tiges » | [Quokka, Australian Museum](https://australian.museum/learn/animals/mammals/quokka/) | extrait |
+| Lave : « souvent à 20 km/h » | corrigé : « en général à moins de 10 km/h » | [Lava flows, USGS](https://www.usgs.gov/programs/VHP/lava-flows-destroy-everything-their-path) | extrait |
+| Sapin blanc : « le plus haut arbre d’Europe » | corrigé : « un des plus hauts » : un épicéa de Slovénie le dépasse | [Tallest trees, Wikipédia](https://www.wikipedia.com/wiki/Tallest_trees) | extrait |
+| Guépard : « jusqu’à 112 km/h » | corrigé : « plus de 100 km/h » : 103,5 km/h mesurés | [Fastest mammal, Guinness World Records](https://www.guinnessworldrecords.com/world-records/70463-fastest-mammal-on-land-over-short-distances) | extrait |
+| Faucon pèlerin : « 389 km/h » | corrigé : « plus de 300 km/h » : environ 320 km/h, l’essai à 389 est discuté | [Fastest bird, Guinness World Records](https://guinnessworldrecords.com/world-records/70929-fastest-bird-diving) | extrait |
+| Tyrannosaure : « plus de 13 mètres » | corrigé : « jusqu’à 13 mètres » | [Scotty, Guinness World Records](https://www.guinnessworldrecords.com/news/2019/4/scotty-the-dinosaur-skeleton-which-is-a-contender-for-the-largest-t-rex-ever-568750) | extrait |
+| Noyau de la Terre : « plus de 6 000 °C » | corrigé : « environ 6 000 °C » | [Earth’s centre hotter, ESRF](https://www.esrf.fr/news/general/Earth-Center-Hotter) | extrait |
+| Arbres : la nourriture passe par les champignons | corrigé : l’échange est montré, la part des champignons reste discutée | [Wood wide web, Nature](https://www.nature.com/articles/d41586-024-00893-0) | extrait |
+| Tardigrade : vide de l’espace, réveil après 30 ans de gel | confirmé | [First animals to survive space, National Geographic](https://www.nationalgeographic.com/science/article/tardigrades-become-first-animals-to-survive-vacuum-of-space) ; [Frozen 30 years, Phys.org](https://phys.org/news/2016-02-animals-revived-frozen-state-years.html) | extrait |
+| Soleil : 15 millions de degrés, lumière en 8 minutes | confirmé | [Le Soleil, CEA](https://irig.cea.fr/multimedia/Documents/publications/livrets-thematiques/cea_Soleil.pdf) | extrait |
+| Éclair : 30 000 °C, cinq fois la surface du Soleil | confirmé | [Lightning, NOAA](https://www.nesdis.noaa.gov/about/k-12-education/severe-weather/what-causes-lightning-and-thunder) | extrait |
+| Baleine bleue : 30 m, le plus gros animal, cœur de 180 kg | confirmé (cœur : 180 à 200 kg selon les sources) | [Largest heart, Korea Times](https://www.koreatimes.co.kr/world/20150914/worlds-biggest-heart-180kg-of-blue-whale) ; [Largest animal, Guinness World Records](https://guinnessworldrecords.com/world-records/115537-largest-animal) | extrait |
+| Trou noir : la lumière n’en sort pas, première image en 2019 | confirmé | [Première image, Espace pour la vie](https://espacepourlavie.ca/blogue/la-premiere-image-d-un-trou-noir) | extrait |
+| Cerveau : 86 milliards de neurones, messages à 100 m/s | confirmé | [Chiffres clés du cerveau, Futura](https://www.futura-sciences.com/sante/actualites/biologie-votre-cerveau-15-chiffres-cles-51904/) | extrait |
+| Calmar colossal : yeux de 27 cm | confirmé (à égalité avec le calmar géant, dit le Guinness) | [Eyes of the colossal squid, Te Papa](https://www.tepapa.govt.nz/discover-collections/read-watch-play/science/anatomy-colossal-squid/eyes-colossal-squid) | extrait |
+| Baudroie : la femelle attire ses proies avec des bactéries | confirmé | [Anglerfish, Smithsonian](https://ocean.si.edu/ocean-life/fish/meet-tiny-bacteria-give-anglerfishes-their-spooky-glow) | extrait |
+| Rire : premiers rires vers 4 ou 5 mois | confirmé (3 à 5 mois selon les sources) | [Développement de 3 à 6 mois, Santé.fr](https://www.sante.fr/node/1070195) | extrait |
+| Rire contagieux | non confirmé | aucun extrait clair | — |
+| Quetzalcoatlus : 10 à 11 m | confirmé | [Étude, PLOS One (PMC)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2981443) | extrait |
+| Khéops : 137 m aujourd’hui | confirmé (137 à 138,5 m) | [Khéops, collège, académie de Normandie](https://le-castillon-le-pieux.college.ac-normandie.fr/IMG/pdf/Pyramide_de_Kheops_-_Correction.pdf) | extrait |
+| Aurore : vent du Soleil, surtout verte | confirmé | [Aurore polaire, Futura](https://www.futura-sciences.com/sciences/definitions/astronomie-aurore-polaire-16642/) | extrait |
+| Aurore : de 80 à 1 000 km d’altitude | non confirmé | les extraits parlent surtout de 100 à 500 km | — |
+| Tesla : né en 1856, environ 300 brevets | confirmé | [Tesla patents, Tesla Science Foundation](https://teslasciencefoundation.org/patents/) | extrait |
+| Einstein : 1879, relativité en 1905, prix Nobel 1921 | confirmé | [Albert Einstein, fondation Nobel](https://www.nobelprize.org/nobel_prizes/physics/laureates/1921/einstein-bio.html) | extrait |
+| Marie Curie : deux Nobel, radium, petites Curies | confirmé | [Marie Curie, fondation Nobel](https://nobelprize.org/prizes/chemistry/1911/marie-curie) ; [Camions à rayons X, Futura](https://www.futura-sciences.com/sante/actualites/medecine-podcast-decouvrez-etonnants-camions-rayons-x-marie-curie-82921/) | extrait |
+| Lumière : Rømer, 1676 | confirmé | [Rømer, Observatoire de Paris](https://observatoiredeparis.psl.eu/il-y-a-340-ans-romer-demontre.html) | extrait |
+| Dragon de Komodo : 3 m, odorat à plusieurs kilomètres | confirmé | [Dragon de Komodo, Techno-Science](https://www.techno-science.net/fr/definitions/dragon-de-komodo) | extrait |
+| Narval : la défense est une dent sensible | confirmé (son rôle de capteur est discuté) | [L’éperon du narval, Futura](https://www.futura-sciences.com/sante/actualites/vie-mystere-eperon-narval-capteur-temps-reel-7967/) | extrait |
+| Dauphin : un sifflement comme un prénom | confirmé | [Name-like whistles, National Geographic](https://www.nationalgeographic.com/science/article/when-meeting-up-at-sea-bottlenose-dolphins-exchange-name-like-whistles) | extrait |
+| Seiche : change de couleur en moins d’une seconde | confirmé | [La seiche, Futura](https://www.futura-sciences.com/planete/actualites/zoologie-seiche-championne-camouflage-mais-fait-elle-30247) | extrait |
+| Squelette : 270 os chez le bébé, 206 chez l’adulte | confirmé | [Bones, Wikipédia](https://en.wikipedia.org/wiki/List_of_bones_of_the_human_skeleton) | extrait |
+| Renne : les femelles gardent leurs bois plus longtemps ; près de 70 km/h | confirmé (60 à 80 km/h) | [Reindeer, Smithsonian’s National Zoo](https://nationalzoo.si.edu/node/8334) ; [How far do reindeer migrate, Discover Wildlife](https://www.discoverwildlife.com/mammals/how-far-do-reindeer-migrate) | extrait |
+| Raie torpille : jusqu’à 200 volts | confirmé | [Torpille ocellée, Fishipedia](https://www.fishipedia.fr/fr/poissons/torpedo-torpedo) | extrait |
+| Alvéoles penchées pour retenir le miel | confirmé (une étude doute que ce soit utile) | [Étude, Apidologie](https://link.springer.com/article/10.1007/s13592-020-00807-9) | extrait |
+| Salamandre : couleurs d’alerte, peau toxique | confirmé | [Salamandre tachetée, Futura](https://www.futura-sciences.com/planete/actualites/animaux-salamandre-tachetee-petit-dragon-legende-super-heroine-foret-114373/) | extrait |
+| Pop-corn : 180 °C, plus de 5 000 ans | confirmé | [Popcorn, Wikipédia](https://en.wikipedia.org/wiki/Popcorn) ; [Earliest popcorn, Guinness World Records](https://guinnessworldrecords.com/world-records/630494-earliest-popcorn) | extrait |
+| Pieuvre mimétique : serpent de mer, poisson plat, méduse | confirmé | [Mimic octopus, National Geographic](https://www.nationalgeographic.com/animals/invertebrates/facts/mimic-octopus) | extrait |
+| Pieuvre mimétique : plus de 15 animaux | non confirmé | les extraits en citent moins de dix | — |
+| Soie d’araignée : solide comme l’acier, élastique | confirmé | [Toiles d’araignée, Futura](https://www.futura-sciences.com/planete/actualites/araignee-kezako-toiles-araignees-leurs-incroyables-proprietes-90761/) | extrait |
+| Caméléon : cristaux dans la peau | confirmé | [Nano-cristaux, université de Genève](https://www.unige.ch/medias/2015/cdp150310) | extrait |
+| Poisson-archer : jusqu’à 3 m | confirmé | [Underwater sharpshooter, Psychology Today](https://psychologytoday.com/us/blog/animal-minds/202104/the-underwater-sharpshooter) | extrait |
+| Ninja : espions, pas toujours en noir | confirmé | [Ninja, World History Encyclopedia](https://www.worldhistory.org/trans/fr/1-18300/ninja/) | extrait |
+| Flocon : six branches | confirmé | [Snowflake, Met Office](https://www.metoffice.gov.uk/learning/snow/snowflake) | extrait |
+| Vampire : capteurs de chaleur, partage des repas | confirmé | [Entraide des vampires, Reporterre](https://reporterre.net/Les-chauves-souris-vampires-s-entraident-pour-se-nourrir) ; [Sixième sens des vampires, Futura](https://www.futura-sciences.com/planete/actualites/zoologie-sixieme-sens-vampires-enfin-devoile-132372/) | extrait |
+| Maillard, 1911 | confirmé | [Maillard, Société chimique de France](https://new.societechimiquedefrance.fr/wp-content/uploads/2019/12/2016-404-fevrier-p12-this-hd.pdf) | extrait |
+| Feu follet : gaz des marais | confirmé (ce qui l’allume reste discuté) | [Feu follet, Futura](https://www.futura-sciences.com/sciences/questions-reponses/physique-feu-follet-proviennent-ils-13464/) | extrait |
+| Grenouille de verre : globules rouges dans le foie | confirmé | [Glassfrogs, AMNH](https://amnh.org/about/press-center/glassfrogs-transparency) | extrait |
+| Oignon : un gaz pique les yeux | confirmé | [Oignons, Techno-Science](https://www.techno-science.net/fr/actualites/pourquoi-les-oignons-font-ils-pleurer-et-comment-l-eviter-28357) | extrait |
+| Taupe : un os en plus, en faucille | confirmé | [Mole fingers, Phys.org](https://phys.org/news/2011-07-mole-fingers.pdf) | extrait |
+| Colibri : 80 battements d’ailes, cœur à 1 200, vol arrière | confirmé | [Hummingbirds, Discover Wildlife](https://www.discoverwildlife.com/animal-facts/facts-about-hummingbirds) | extrait |
+| Axolotl : fait repousser patte et organes | confirmé | [Axolotl, Marine Biological Laboratory](https://mbl.edu/research/research-organisms/axolotl) | extrait |
+| Dionée : deux touchers en 20 secondes | confirmé | [Venus flytrap, EarthSky](https://earthsky.org/earth/venus-flytrap/) | extrait |
+| Tsunami : 800 km/h au large, jusqu’à 30 m | confirmé | [Tsunami, Futura](https://www.futura-sciences.com/planete/definitions/geographie-tsunami-418/) | extrait |
+| Zéro : l’Inde, puis les Arabes | confirmé | [Longue histoire du zéro, Futura](https://www.futura-sciences.com/sciences/actualites/mathematiques-longue-histoire-zero-91635/) | extrait |
+| Vantablack : tubes de carbone, 2012 | confirmé (projet lancé en 2012, présenté en 2014) | [About, Surrey NanoSystems](https://www.surreynanosystems.com/about) | extrait |
+| Éclipse totale : 8 minutes au plus | confirmé (7 min 32 s au plus) | [Longest eclipse, Live Science](https://www.livescience.com/space/the-sun/whats-the-longest-solar-eclipse-in-history-and-how-does-the-april-2024-total-eclipse-compare) | extrait |
+| Miroir ardent d’Archimède : une légende | confirmé | [Heat ray, Wikipédia](https://en.wikipedia.org/wiki/Archimedes%27_heat_ray) | extrait |
+| Paratonnerre : l’idée de Franklin en 1750 | confirmé | [Lightning rod, IEEE Spectrum](https://spectrum.ieee.org/lightning-rod) | extrait |
+| Encre au jus de citron révélée par la chaleur | confirmé | [Message d’agent secret, Espace des sciences](https://espace-sciences.org/juniors/experiences/un-message-d-agent-secret) | extrait |
+| Autres cartes : pliage, multiplications, addition, bouclier, tour de la Terre par la lumière | confirmé (calcul refait) | [Équateur, Vikidia](https://fr.vikidia.org/wiki/%C3%89quateur_terrestre) | extrait |
+| Levure, chauve-souris, arc-en-ciel, combustion, courant, miroir, illusion, prisme, levier, loupe, casque EEG, aimant, sel, boussole | non confirmé | pas cherché : notions de base, source Wikipédia de la carte non relue | — |
