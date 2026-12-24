@@ -37,7 +37,7 @@
   function tete(nom, h) {
     var c = ANIMAUX[nom].coul;
     if (nom === 'lapin') return O(36, 22, 9, 21, c) + O(36, 24, 4, 14, K.rose, T) + O(64, 22, 9, 21, c) + O(64, 24, 4, 14, K.rose, T) + O(50, 63, 30, 27, c) + joues(70) + C(50, 66, 2.8, K.rose, T) + visage(h, 58);
-    if (nom === 'tortue') return P('M14 88Q50 50 86 88Q50 100 14 88Z', K.bois) + L('M34 80l8 10M66 80l-8 10', K.bois2, 2.5) + O(50, 50, 27, 29, c) + joues(60) + visage(h, 48);
+    if (nom === 'tortue') return O(50, 70, 42, 24, K.bois) + L('M22 62q8 14 4 26M78 62q-8 14-4 26M38 90l4-10M62 90l-4-10', K.bois2, 2.5) + O(50, 48, 27, 28, c) + joues(60) + visage(h, 48);
     if (nom === 'renard') return P('M22 42 24 10 46 28Z', c) + P('M78 42 76 10 54 28Z', c) + P('M27 34l1-15 10 9z', K.noir, T) + P('M73 34l-1-15-10 9z', K.noir, T) + O(50, 61, 32, 27, c) + O(33, 73, 13, 10, K.blanc, T) + O(67, 73, 13, 10, K.blanc, T) + O(50, 66.5, 4, 3, K.noir, T) + visage(h, 57);
     if (nom === 'ours') return C(26, 33, 11, c) + C(26, 33, 5, K.creme, T) + C(74, 33, 11, c) + C(74, 33, 5, K.creme, T) + C(50, 59, 31, c) + O(50, 71, 14, 11, K.creme, T) + O(50, 65.5, 4.5, 3.3, K.noir, T) + visage(h, 56);
     if (nom === 'souris') return C(24, 33, 17, c) + C(24, 33, 9, K.rose, T) + C(76, 33, 17, c) + C(76, 33, 9, K.rose, T) + O(50, 63, 27, 26, c) + L('M24 68l-12-3M24 73l-12 3M76 68l12-3M76 73l12 3', K.gris2, 2) + C(50, 66, 3, K.rose, T) + visage(h, 58);
@@ -189,7 +189,7 @@
     },
     // le bac à sable et la règle : la marque est à v.val mètres
     regle: function (v) {
-      var x = function (m) { return 14 + (m - v.min) / (v.max - v.min) * 192; }, s = R(4, 6, 212, 52, K.sable, 6) + R(4, 64, 212, 40, '#ffe7a3', 5), i, m;
+      var x = function (m) { return 22 + (m - v.min) / (v.max - v.min) * 176; }, s = R(4, 6, 212, 52, K.sable, 6) + R(4, 64, 212, 40, '#ffe7a3', 5), i, m;
       for (i = 0; i <= Math.round((v.max - v.min) * 10); i++) {
         m = v.min + i / 10;
         s += R(x(m) - (i % 10 ? 0.6 : 1), 64, i % 10 ? 1.2 : 2, i % 10 === 0 ? 15 : i % 5 === 0 ? 11 : 7, K.noir, 0, T);
@@ -232,7 +232,7 @@
     var bx = sc === 'plot' || sc === 'plots' ? 100 : sc === 'pont' ? 14 : 30, by = sc === 'plot' || sc === 'plots' ? 122 : 86;
     s += ici(bx - 13, by - 22, 0.26, bondi(choisi ? 'joie' : ''));
     noms.forEach(function (k, i) {
-      s += '<g role="button" tabindex="0" class="pastille" data-r="' + k + '" aria-label="' + k + '">' + C(ch[k][1], ch[k][2], 13, COUL[i], S(K.blanc, 3)) + P('M' + (ch[k][1] - 5) + ' ' + ch[k][2] + 'h9m-4-4 4 4-4 4', 'none', S(K.blanc, 3)) + '</g>';
+      s += '<g role="button" tabindex="0" class="pastille" data-r="' + k + '" aria-label="' + k + '">' + C(ch[k][1], ch[k][2], 15, COUL[i], S(K.blanc, 3)) + P('M' + (ch[k][1] - 5) + ' ' + ch[k][2] + 'h9m-4-4 4 4-4 4', 'none', S(K.blanc, 3)) + '</g>';
     });
     return svg(s, '0 -6 200 148');
   }

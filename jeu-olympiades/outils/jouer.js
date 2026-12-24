@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node outils/jouer.js [--vite] [--captures dossier] [--seul epreuve] [--age 4] [--taille 390x844d,1366x768] [--clavier]
+// node outils/jouer.js [--vite] [--captures dossier] [--seul epreuve] [--age 4] [--taille 390x844d,1366x768] [--clavier | --calme | --pannes]
 // Joue vraiment au jeu dans Chromium (Playwright) : toutes les épreuves, aux deux âges, de la première à la dernière manche,
 // au doigt et à la souris, aux quatre tailles d'écran (390x844, 844x390, 1024x768 au doigt, 1366x768 à la souris), puis au clavier.
 // À chaque manche : une erreur volontaire d'abord, puis la bonne réponse. Et à chaque étape : aucune erreur JavaScript,
@@ -112,7 +112,9 @@ function controleDansLaPage(MIN) {
 }
 var vues = 0;
 async function controle(page, ou) {
-  await page.evaluate(function () { return Promise.all(document.getAnimations().filter(function (a) { return a.effect && a.effect.getComputedTiming().iterations !== Infinity && a.effect.getComputedTiming().duration < 2000; }).map(function (a) { return a.finished.catch(function () {}); }).concat([new Promise(function (r) { setTimeout(r, 30); })])).then(function () {}); });
+  for (var tourA = 0; tourA < 6; tourA++) {
+  var encore = await page.evaluate(function () { return Promise.all(document.getAnimations().filter(function (a) { return a.effect && a.effect.getComputedTiming().iterations !== Infinity && a.effect.getComputedTiming().duration < 2000; }).map(function (a) { return a.finished.catch(function () {}); }).concat([new Promise(function (r) { setTimeout(r, 30); })])).then(function () { return document.getAnimations().some(function (a) { var t = a.effect && a.effect.getComputedTiming(); return t && t.iterations !== Infinity && t.duration < 2000 && a.playState === 'running'; }); }); });
+  if (!encore) break; }
   var pb = await page.evaluate(controleDansLaPage, MIN);
   ok(pb.length === 0, page.nom + ' — ' + ou + ' : ' + pb.slice(0, 4).join(' | '));
   ok(page.erreurs.length === 0, page.nom + ' — ' + ou + ' : ' + page.erreurs.join(' | ')); page.erreurs.length = 0;
@@ -128,7 +130,7 @@ async function jouerManche(page, ou, clavier) {
     await jusqua(page, async function () { return (await etat(page)).erreurs > avant; }, ou + ' : l’erreur volontaire (' + quoi + ') doit être comptée', 5000);
     var x = await etat(page); ok(x.erreurs === avant + 1 && x.classe === 'aide' && !x.gagnee, page.nom + ' — ' + ou + ' : l’erreur volontaire (' + quoi + ') doit être signalée, sans rien casser (' + x.erreurs + '/' + (avant + 1) + ' ' + x.classe + ')'); avant = x.erreurs; await controle(page, ou + ' erreur');
   }
-  async function quand(bon, quoi) { return jusqua(page, async function () { var z = await sol(page); return z.prete !== false && z.bon === bon; }, ou + ' : ' + quoi, 15000); }
+  async function quand(cle, quoi) { return jusqua(page, async function () { return (await sol(page))[cle]; }, ou + ' : ' + quoi, 15000); }
   if (s.sorte === 'choix') {
     if (s.faux.length) { await touche('.option[data-k="' + s.faux[0] + '"]'); await fauteAttendue('mauvaise réponse'); }
     await touche('.option[data-k="' + s.bon[0] + '"]');
@@ -165,9 +167,9 @@ async function jouerManche(page, ou, clavier) {
     await jusqua(page, async function () { return (await sol(page)).pret; }, ou + ' : les battements réécoutés');
     await touche('.option[data-v="' + s.bon + '"]');
   } else if (s.sorte === 'adresse') {
-    await quand(false, 'le mauvais moment'); await action(); await fauteAttendue('mauvais moment');
+    await quand('mauvais', 'le mauvais moment'); await action(); await fauteAttendue('mauvais moment');
     for (k = 0; k < 6; k++) {
-      await quand(true, 'le bon moment'); await action();
+      await quand('bon', 'le bon moment'); await action();
       var gagne = false, fin = Date.now() + 2500;
       while (Date.now() < fin) { var y = await etat(page); if (y.gagnee) { gagne = true; break; } if (y.erreurs > avant) { avant = y.erreurs; break; } await attendre(40); }
       if (gagne) break;
@@ -257,7 +259,9 @@ async function pannes(nav, base) {
 (async function () {
   var serveur = await servir(), base = 'http://127.0.0.1:' + serveur.address().port, nav = await chromium.launch(), i;
   try {
-    if (CLAVIER) await toutJouer(nav, base, [1366, 768, false], true);
+    if (option('pannes')) await pannes(nav, base);
+    else if (option('calme')) await toutJouer(nav, base, [390, 844, true], false, { calme: true, graine: 9 });
+    else if (CLAVIER) await toutJouer(nav, base, [1366, 768, false], true, { graine: 7 });
     else {
       for (i = 0; i < TAILLES.length; i++) await toutJouer(nav, base, TAILLES[i], false, { graine: i + 1 });
       if (!VITE && !SEUL && !option('taille')) {

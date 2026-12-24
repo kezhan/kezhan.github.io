@@ -203,7 +203,7 @@
     debut: function (d) {
       scene.innerHTML = d.vue ? '<div class="vue">' + D.vue(d.vue) + '</div>' : d.table ? tableau(d) : d.img ? '<div class="vue image">' + D.un(d.img) + '</div>' : '<div class="vue image">' + D.svg(D.bondi(''), '0 0 100 150') + '</div>';
       var imgs = d.rep.every(function (r) { return r.img; });
-      var courts = d.rep.every(function (r) { return r.mot.length <= 9; });
+      var courts = d.rep.every(function (r) { return r.mot.length <= 8; });
       bas.innerHTML = '<div class="reps ' + (imgs ? 'tuiles' : courts ? 'courts' : 'textes') + '" data-n="' + d.rep.length + '">' + d.rep.map(function (r, k) {
         return '<button type="button" class="option" data-k="' + k + '">' + (r.img ? '<span class="dessin">' + D.un(r.img) + '</span>' : '') + '<span class="mot">' + r.mot + '</span></button>';
       }).join('') + '</div>';
@@ -328,7 +328,7 @@
   /* ───────── pouls : compter les battements du cœur ───────── */
   T.pouls = {
     debut: function (d) {
-      var moi = this, n = d.n, ch = [n - 1, n, n + 1];
+      var moi = this, n = d.n, ch = [d.de, d.de + 1, d.de + 2];
       jeu.S = { pret: false, tour: 0 };
       scene.innerHTML = '<div class="coeur" id="coeur">' + D.un('coeur') + '</div>';
       bas.innerHTML = '<div class="reps nombres" data-n="3">' + ch.map(function (v) { return '<button type="button" class="option" data-v="' + v + '" disabled><span class="mot">' + v + '</span></button>'; }).join('') + '</div><button type="button" class="btn clair petit" id="revoir" disabled>Réécouter</button>';
@@ -347,7 +347,7 @@
       if (+b.dataset.v === d.n) { b.classList.add('bon'); $$('button', bas).forEach(function (x) { if (x !== b) x.disabled = true; }); gagne(b, d.n + ' battements. ' + d.savoir); }
       else { b.classList.add('faux'); b.disabled = true; faute('Ce n’est pas ' + b.dataset.v + '. Touche « Réécouter » et compte encore.', b); }
     },
-    solution: function (d) { return { sorte: 'pouls', bon: d.n, faux: d.n + 1, pret: jeu.S.pret }; }
+    solution: function (d) { return { sorte: 'pouls', bon: d.n, faux: d.n === d.de ? d.n + 1 : d.n - 1, pret: jeu.S.pret }; }
   };
 
   /* ───────── les épreuves d'adresse : une boucle d'animation commune ───────── */
@@ -358,10 +358,10 @@
   /* ───────── moment : appuyer quand le coureur est dans la zone (saut en longueur, en hauteur, passage du témoin) ───────── */
   T.moment = {
     debut: function (d) {
-      var S = jeu.S = { large: 1, duree: d.duree, t0: maintenant() + 900, x: -10, fini: false, zc: d.mode === 'relais' ? 112 : 116 }, moi = this;
+      var S = jeu.S = { large: 1, duree: d.duree, t0: maintenant() + 900, x: -10, fini: false, zc: d.mode === 'relais' ? 112 : d.mode === 'hauteur' ? 86 : 110 }, moi = this;
       var s = D.R(0, 86, 200, 24, K.piste, 6) + D.R(0, 97, 200, 1.5, K.blanc, 0, D.T);
       if (d.mode === 'longueur') s += '<rect id="sable" y="86" height="24" fill="' + K.sable + '" rx="4"/><rect id="zone" y="86" height="24" fill="' + K.blanc + '"/><rect id="limite" y="86" height="24" width="4" fill="' + K.rouge + '" stroke="none"/>';
-      if (d.mode === 'hauteur') s += '<rect id="zone" y="86" height="24" fill="' + K.vert + '"/><g id="barre">' + D.L('M0 110V40M26 110V40', K.gris2, 4) + D.L('M0 52H26', K.rouge, 4) + D.R(34, 92, 44, 18, K.bleu, 6) + '</g>';
+      if (d.mode === 'hauteur') s += '<rect id="zone" y="86" height="24" fill="' + K.vert + '"/><g id="barre">' + D.L('M0 110V40M26 110V40', K.gris2, 4) + D.L('M0 52H26', K.rouge, 4) + D.R(34, 94, 60, 16, K.bleu, 6) + '</g>';
       if (d.mode === 'relais') s += '<rect id="zone" y="86" height="24" fill="' + K.jaune + '" opacity=".85"/><g id="ami">' + D.ici(0, 0, 0.38, D.athlete('lapin')) + '</g>';
       s += '<g id="coureur">' + (d.mode === 'relais' ? D.ici(0, 0, 0.38, D.athlete('renard', { temoin: true })) : D.ici(0, 0, 0.36, D.bondi(''))) + '</g>';
       scene.innerHTML = '<div class="vue">' + D.svg(s, '0 0 200 120') + '</div>';
@@ -382,7 +382,7 @@
       if (S.anim) {
         k = borne((t - S.anim.t) / 750, 0, 1);
         if (d.mode === 'relais') { place($('#ami', scene), S.anim.ami + k * 80, 100 - 53); place($('#coureur', scene), S.anim.x + k * 10 - 19, 100 - h); }
-        else place($('#coureur', scene), S.anim.x + k * (d.mode === 'hauteur' ? 62 : 52) - 18, 100 - h - Math.sin(k * Math.PI) * (d.mode === 'hauteur' ? 56 : 36) - (d.mode === 'hauteur' ? k * 14 : 0));
+        else place($('#coureur', scene), S.anim.x + k * (S.anim.vers - S.anim.x) - 18, 100 - h - Math.sin(k * Math.PI) * (d.mode === 'hauteur' ? 56 : 36) - (d.mode === 'hauteur' ? k * 12 : 0));
         if (k >= 1) { S.anim = null; S.arret = true; gagne($('#coureur', scene)); }
         return;
       }
@@ -398,7 +398,7 @@
       if (jeu.gagnee || S.fini) return;
       if (this.dedans(d)) {
         S.fini = true; if (d.mode === 'relais') { sons.pose(); $('#ami', scene).innerHTML = D.ici(0, 0, 0.38, D.athlete('lapin', { temoin: true, h: 'joie' })); $('#coureur', scene).innerHTML = D.ici(0, 0, 0.38, D.athlete('renard', { h: 'joie' })); } else sons.saut();
-        S.anim = { t: maintenant(), x: S.x, ami: z[1] - 12 };
+        S.anim = { t: maintenant(), x: S.x, ami: z[1] - 12, vers: d.mode === 'hauteur' ? z[1] + 64 : Math.min(186, z[1] + 34 + (z[1] - S.x)) };
         return;
       }
       var tot = S.x < z[0], quoi = d.mode === 'relais' ? 'Roux n’était pas encore dans la zone jaune.' : d.mode === 'hauteur' ? 'Bondi n’était pas encore sur la marque verte.' : 'Bondi n’était pas encore sur la planche blanche.';
@@ -407,7 +407,7 @@
     },
     touche: function (ev, d) { if (espace(ev)) { this.appui(d); return true; } return false; },
     fin: finBoucle,
-    solution: function (d) { return { sorte: 'adresse', bon: this.bon(d), prete: true }; }
+    solution: function (d) { var S = jeu.S; return { sorte: 'adresse', bon: this.bon(d), mauvais: !S.fini && !S.anim && !S.arret && !this.dedans(d) && maintenant() > S.t0 }; }
   };
 
   /* ───────── lancer : doser sa force, appuyer quand la flèche est dans le vert ───────── */
@@ -452,7 +452,7 @@
     },
     touche: function (ev, d) { if (espace(ev)) { this.appui(d); return true; } return false; },
     fin: finBoucle,
-    solution: function (d) { return { sorte: 'adresse', bon: this.bon(d), prete: !jeu.S.vol }; }
+    solution: function (d) { var S = jeu.S; return { sorte: 'adresse', bon: this.bon(d), mauvais: !S.vol && !S.arret && Math.abs(S.g - d.cible) > S.tol + 0.04 }; }
   };
 
   /* ───────── sprint : appuyer vite pour courir, ou doucement pour traverser la poutre ───────── */
@@ -507,7 +507,7 @@
       gagne(c);
     },
     touche: function (ev, d) { if (espace(ev)) { this.appui(d); return true; } return false; },
-    solution: function () { return { sorte: 'adresse', bon: jeu.S.vert, prete: true }; }
+    solution: function () { return { sorte: 'adresse', bon: jeu.S.vert, mauvais: !jeu.S.vert }; }
   };
 
   /* ───────── chrono : arrêter le chronomètre quand le coureur passe la ligne ───────── */
@@ -545,7 +545,7 @@
     },
     touche: function (ev, d) { if (espace(ev)) { this.appui(d); return true; } return false; },
     fin: finBoucle,
-    solution: function (d) { return { sorte: 'adresse', bon: this.bon(d), prete: jeu.S.etat === 'course' && jeu.S.t < 0.6 }; }
+    solution: function (d) { var S = jeu.S; return { sorte: 'adresse', bon: this.bon(d), mauvais: S.etat === 'course' && S.t < d.duree - S.tol - 0.4 }; }
   };
 
   /* ───────── parcours : dessus, dessous, autour, entre ───────── */

@@ -139,13 +139,13 @@ function manche(d, age, ou) {
     if (d.forme !== 'podium' && !d.indices && d.cartes[0].v === undefined) ok(d.bon.join() === 'a,b,c,d', ou + ' : les étapes sont dans l’ordre écrit');
   }
   if (d.t === 'suite') { ok(d.gestes.length >= 2 && d.gestes.length <= 4, ou + ' : deux à quatre gestes'); d.gestes.forEach(function (g, i) { ok(!!M.GESTES[g], ou + ' : geste connu'); ok(!i || g !== d.gestes[i - 1], ou + ' : pas deux fois le même geste à la suite'); }); texte(d.aide, 'aide', ou); }
-  if (d.t === 'pouls') ok(d.n >= 3 && d.n <= 8 && d.tempo >= 350, ou + ' : des battements qu’on peut compter');
+  if (d.t === 'pouls') ok(d.n >= 3 && d.n <= 8 && d.tempo >= 350 && d.de >= 2 && d.n >= d.de && d.n <= d.de + 2, ou + ' : des battements qu’on peut compter');
   if (d.t === 'moment') {
     ok(['longueur', 'hauteur', 'relais'].indexOf(d.mode) >= 0, ou + ' : mode connu');
     // la zone, traversée à vitesse constante, doit rester ouverte assez longtemps pour un enfant
-    var ms = d.zone * 200 / 215 * d.duree, zc = d.mode === 'relais' ? 112 : 116;
+    var ms = d.zone * 200 / 215 * d.duree, zc = d.mode === 'relais' ? 112 : d.mode === 'hauteur' ? 86 : 110;
     ok(ms >= (age === 4 ? 600 : 250), ou + ' : la zone reste ouverte ' + Math.round(ms) + ' ms');
-    ok(zc - d.zone * 200 > 20 && zc + d.zone * 200 < 190, ou + ' : la zone tient sur la piste, même élargie après deux essais');
+    ok(zc - d.zone * 200 > 20 && zc + d.zone * 200 + (d.mode === 'hauteur' ? 38 : 0) < 190, ou + ' : la zone tient sur la piste, même élargie après deux essais');
   }
   if (d.t === 'lancer') {
     ok(d.cible - d.tol >= 0 && d.cible + d.tol <= 1, ou + ' : toute la zone verte est sur la jauge');
