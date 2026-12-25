@@ -34,8 +34,10 @@ function commande(p, matiere, debut){
   for (let k = 0; k < 40 && !autre; k++) { const x = affirmation(pick(base, 1)[0]); if (x && x.vraie && !images.has(x.vraie)) autre = x.vraie; }
   return {type: "commande", l, autre, langue: l[0].lang, texte: `${debut} : écoute, et sers-la dans l'ordre !`, explication: l.map(x => `${x.mot} ${x.image}`).join(", ") + "."};
 }
+const derniereEpreuve = {};
 function epreuveDuChef(region){
-  const f = EPREUVES[region.id], p = P(); if (TEST || !f || !p) return null; if (p.age < 6 && !LANGUES_ETRANGERES.includes(region.matiere)) return epreuvePetit(region); const exp = f(p);
+  const f = EPREUVES[region.id], p = P(); if (TEST || !f || !p) return null; if (p.age < 6 && !LANGUES_ETRANGERES.includes(region.matiere)) return epreuvePetit(region); const k = derniereEpreuve[region.id] = region.id in derniereEpreuve ? !derniereEpreuve[region.id] : Math.random() < .5;   // les deux épreuves du chef, l'une après l'autre
+  const exp = (k && p.age >= 6 && EPREUVES2[region.id](p)) || f(p);
   return exp && {genere: true, defi: true, epreuve: true, matiere: region.matiere, notion: "", mecaniques: ["massive"], langue: "fr", visuel: "", question: exp.texte, dire: exp.texte, reponse: "", distracteurs: [], explication: exp.explication, exp};
 }
 
@@ -77,9 +79,9 @@ function gCommande(J){
     indice: v => { const i = premierFaux(v, im); return i ? `Le début est bon. La suite : « ${l.slice(i).map(x => x.mot).join(" », « ")} ».` : `Regarde les mots : « ${l.map(x => x.mot).join(" », « ")} ».`; }, bravo: () => "Tu as tout compris à l'oreille !"};
 }
 function gSemaine(J){
-  const {l, d} = J.q.exp, C = casesOrdre(J, shuffle([...l]).map(v => ({v, dom: texteDom(v)})), l.length, {classe: "jours"});
-  return {consigne: d ? `Commence par ${JOURS_FR[d]}, puis lance !` : "Commence par lundi, puis lance !", valeur: C.lire, juste: v => premierFaux(v, l) < 0, cible: () => C.rang, boule: () => l[l.length - 1], montrer: () => C.mettre(l), bonne: () => "Voici le bon ordre :",
-    indice: v => { const i = premierFaux(v, l); return `${JOURS_FR[d + i].charAt(0).toUpperCase() + JOURS_FR[d + i].slice(1)}, ce n'est pas « ${v[i]} ». Cherche encore !`; }, bravo: () => l.length === 7 ? "Toute la semaine en allemand !" : "Les jours sont dans l'ordre !"};
+  const {l, d, noms = JOURS_FR.slice(d, d + l.length)} = J.q.exp, C = casesOrdre(J, shuffle([...l]).map(v => ({v, dom: texteDom(v)})), l.length, {classe: "jours"});
+  return {consigne: `Commence par ${noms[0]}, puis lance !`, valeur: C.lire, juste: v => premierFaux(v, l) < 0, cible: () => C.rang, boule: () => l[l.length - 1], montrer: () => C.mettre(l), bonne: () => "Voici le bon ordre :",
+    indice: v => { const i = premierFaux(v, l); return `${majuscule(noms[i])}, ce n'est pas « ${v[i]} ». Cherche encore !`; }, bravo: () => l.length === 7 ? "Toute la semaine en allemand !" : "Tout est dans l'ordre !"};
 }
 const laTerre = x => x === "Terre" ? "la Terre" : x;
 function gPlanetes(J){

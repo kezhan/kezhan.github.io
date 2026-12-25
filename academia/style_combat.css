@@ -366,3 +366,10 @@
 @media (max-height:500px){ .g-plus.mini{min-height:36px; font-size:13px; padding:2px 6px} .g-flotteur small{font-size:12px} }
 @media (prefers-reduced-motion:reduce){ .g-flotteur > span{transition:none} }
 @media (max-height:500px){ .g-bassin{padding:2px 6px} .g-eau-bleue{top:34px; height:50px} .g-flotteur > span{font-size:28px; height:32px} .g-flotteur.haut > span{transform:translateY(12px)} .g-flotteur.bas > span{transform:translateY(48px)} .g-flotteur small{margin-top:50px} .g-choix{flex-wrap:nowrap; gap:3px} .g-plus.mini{padding:2px 4px; font-size:12px} }
+/* deuxièmes épreuves des chefs : calculs à ranger, robot à programmer */
+.calculs .g-case{min-width:96px; min-height:50px; font-size:22px} .g-tuiles.calculs .g-tuile{font-size:22px; min-height:48px}
+.g-terrain{position:relative; display:grid; grid-template-columns:repeat(var(--w), 46px); gap:0; border-radius:12px; overflow:hidden; border:3px solid #7C97A8} .g-sol{height:42px; display:grid; place-items:center; font-size:24px; background:#DDF2DC; box-shadow:inset 0 0 0 1px #A9CFA9} .g-sol.roc{background:#D5D9DD}
+.g-bonhomme{position:absolute; font-size:30px; line-height:1; transform:translate(-50%,-50%); transition:left .12s linear, top .12s linear} .fleches .g-case{min-width:46px; min-height:46px; font-size:24px; padding:2px} .g-tuiles.fleches .g-tuile{min-width:46px; min-height:46px; font-size:24px; padding:2px}
+@media (max-width:520px){ .g-cases.calculs{gap:4px} .calculs .g-case{min-width:70px; font-size:18px; padding:2px 4px} .g-tuiles.calculs .g-tuile{font-size:18px; padding:4px 8px} .calculs .g-entre{font-size:18px} .fleches .g-case,.g-tuiles.fleches .g-tuile{min-width:42px} .g-cases.fleches,.g-tuiles.fleches{gap:4px} }
+@media (max-height:500px){ .g-terrain{grid-template-columns:repeat(var(--w), 40px)} .g-sol{height:27px; font-size:17px} .g-bonhomme{font-size:20px} .fleches .g-case,.g-tuiles.fleches .g-tuile{min-width:38px; min-height:34px; font-size:18px} .calculs .g-case{min-height:38px; min-width:72px; font-size:18px} .g-tuiles.calculs .g-tuile{font-size:18px; min-height:38px} }
+@media (prefers-reduced-motion:reduce){ .g-bonhomme{transition:none} }

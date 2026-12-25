@@ -14,7 +14,7 @@ La réponse est l'attaque : l'enfant la fabrique, et elle vole jusqu'à l'Ombre 
 - [x] Le bouclier : renvoyer les affirmations fausses (calculs, mots, phrases) ou estimer un résultat (`academia/js/question_parades.js`)
 - [x] Les six chefs : un combat en trois temps, qui finit par une épreuve propre à chaque maison (`academia/js/question_chefs.js`)
 - [x] Une épreuve du chef pour les moins de 6 ans, sans rien à lire
-- [ ] Une deuxième épreuve par chef pour varier
+- [x] Une deuxième épreuve par chef, tirée en alternance (`academia/js/question_chefs2.js`)
 - [x] Le combo : une chaîne de trois questions d'une même famille, où chaque réponse aide la suivante (`academia/js/combo_famille.js`)
 
 ## 1. Combats d'Académia (demandé le 25 décembre)
